@@ -122,7 +122,7 @@ function monthPRs(ym){
         const w=+x.w||0, reps=+x.reps||0;
         if(!(w>0&&reps>0))return;
         const k=en.exId+':'+reps, had=mine[k];
-        if(!had||w>had.w||(w===had.w&&s.date<had.date))
+        if(!had||(exAsst(en.exId)?w<had.w:w>had.w)||(w===had.w&&s.date<had.date))
           mine[k]={date:s.date,id:en.exId,w:w,reps:reps};
       });
     });
@@ -140,11 +140,12 @@ function monthPRs(ym){
         const w=+x.w||0, reps=+x.reps||0;
         if(!(w>0&&reps>0))return;
         const k=en.exId+':'+reps;
-        if(!(best[k]>=w))best[k]=w;
+        if(exAsst(en.exId)?!(best[k]<=w):!(best[k]>=w))best[k]=w;
       });
     });
   });
-  return Object.keys(mine).filter(function(k){return mine[k].w>(best[k]||0)})
+  /* an assisted movement logs the help: there the record is less help than anywhere outside the month (audit T1) */
+  return Object.keys(mine).filter(function(k){const m=mine[k];return exAsst(m.id)?(best[k]==null||m.w<best[k]):m.w>(best[k]||0)})
     .map(function(k){return mine[k]})
     .sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(a.id<b.id?-1:1)});
 }

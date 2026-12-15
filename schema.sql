@@ -398,7 +398,7 @@ CREATE TABLE IF NOT EXISTS garmin_records (
   ext_id      TEXT NOT NULL,
   date        TEXT,
   device_name TEXT,
-  data        TEXT NOT NULL,                -- JSON, the app's own field names
+  data        TEXT NOT NULL,                -- JSON, the app's own field names; a 'stress' row may also hold bbm, the day's Body Battery curve, server-only (garminData strips it)
   updated_at  INTEGER NOT NULL,
   PRIMARY KEY (user_id, source_type, kind, ext_id)
 );

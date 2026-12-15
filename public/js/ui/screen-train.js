@@ -444,6 +444,22 @@ function beginDay(m,dayIdx,week,off){
   VW=null;LOGY=0;save();openLog();
 }
 
+/* A workout with nothing in it and no plan behind it: exercises are added as
+   it goes (addEntry). It belongs to no plan and no week, so like a workout off
+   plan it moves no block on and feeds no progression; it is history. Its name
+   is "Workout · 14 Dec", written in the language it was started in, the way
+   an imported workout's is (data/workout-import.js); the header reads it
+   afresh from title.empty. */
+function beginEmpty(){
+  if(ST.draft){openLog();return}
+  sndPlay('start');
+  const date=today();
+  ST.draft={id:uid(),date:date,started:Date.now(),mesoId:null,week:0,dayIdx:0,fb:{},
+    dayName:t('train.emptyTitle',{date:fmtD(date)}),title:{empty:true},
+    entries:[],plan:planSnapshot([]),rest:null,fin:{}};
+  VW=null;LOGY=0;save();openLog();
+}
+
 /* ============================================================
    SCREEN: logger
    ============================================================ */
@@ -1605,6 +1621,7 @@ function draftTitle(d){
   if(!d)return'—';
   const T=d.title;
   if(!T||typeof T!=='object')return d.dayName||'—';
+  if(T.empty)return t('train.emptyTitle',{date:fmtD(d.date)});
   const name=dayBare(T.name);
   if(T.off)return t('plans.offLogTitle',{name});
   return T.dl?t('train.logTitleDl',{n:T.n,name}):t('train.logTitle',{n:T.n,name,w:T.w});

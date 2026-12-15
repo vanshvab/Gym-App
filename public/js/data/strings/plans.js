@@ -11,6 +11,12 @@ strings('plans',{
   /* the screen */
   newProgram:   ['New program', 'Нова програма'],
   newFolder:    ['New folder', 'Нова папка'],
+  /* a workout with no plan behind it, exercises added as it goes (Ivan, 14 Dec) */
+  emptyStart:   ['Start empty workout', 'Почати порожнє тренування'],
+  emptySub:     ['No plan, add as you go', 'Без плану, вправи по ходу'],
+  /* the two sections of the screen */
+  quickStart:   ['Quick start', 'Швидкий старт'],
+  programs:     ['Programs', 'Програми'],
   noFolder:     ['No folder', 'Без папки'],
   none:         ['No programs yet', 'Програм ще немає'],
   noneSub:      ['Take a ready one, build your own or bring one over from another app.', 'Візьми готову, склади свою або перенеси з іншого застосунку.'],

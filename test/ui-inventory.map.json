@@ -1730,6 +1730,111 @@
   "block": "lib",
   "view": "як є"
  },
+ "location-proposed|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "loc",
+  "block": "loc",
+  "view": "як є"
+ },
+ "location-proposed|button|City": {
+  "tab": "me",
+  "mode": null,
+  "screen": "loc",
+  "block": "loc",
+  "view": "як є"
+ },
+ "location-proposed|button|Country": {
+  "tab": "me",
+  "mode": null,
+  "screen": "loc",
+  "block": "loc",
+  "view": "як є"
+ },
+ "location-proposed|button|Remove location": {
+  "tab": "me",
+  "mode": null,
+  "screen": "loc",
+  "block": "loc",
+  "view": "як є"
+ },
+ "location-proposed|button|Set Sweden as my country": {
+  "tab": "me",
+  "mode": null,
+  "screen": "loc",
+  "block": "loc",
+  "view": "як є"
+ },
+ "location-proposed|button|Use my location": {
+  "tab": "me",
+  "mode": null,
+  "screen": "loc",
+  "block": "loc",
+  "view": "як є"
+ },
+ "location-proposed|switch|Show local offers": {
+  "tab": "me",
+  "mode": null,
+  "screen": "loc",
+  "block": "loc",
+  "view": "як є"
+ },
+ "location-proposed|switch|Visible to friends": {
+  "tab": "me",
+  "mode": null,
+  "screen": "loc",
+  "block": "loc",
+  "view": "як є"
+ },
+ "location|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "loc",
+  "block": "loc",
+  "view": "як є"
+ },
+ "location|button|City": {
+  "tab": "me",
+  "mode": null,
+  "screen": "loc",
+  "block": "loc",
+  "view": "як є"
+ },
+ "location|button|Country": {
+  "tab": "me",
+  "mode": null,
+  "screen": "loc",
+  "block": "loc",
+  "view": "як є"
+ },
+ "location|button|Remove location": {
+  "tab": "me",
+  "mode": null,
+  "screen": "loc",
+  "block": "loc",
+  "view": "як є"
+ },
+ "location|button|Use my location": {
+  "tab": "me",
+  "mode": null,
+  "screen": "loc",
+  "block": "loc",
+  "view": "як є"
+ },
+ "location|switch|Show local offers": {
+  "tab": "me",
+  "mode": null,
+  "screen": "loc",
+  "block": "loc",
+  "view": "як є"
+ },
+ "location|switch|Visible to friends": {
+  "tab": "me",
+  "mode": null,
+  "screen": "loc",
+  "block": "loc",
+  "view": "як є"
+ },
  "log|button|Add exercise": {
   "tab": "train",
   "mode": "gym",
@@ -3620,6 +3725,13 @@
   "block": "plans",
   "view": "як є"
  },
+ "plans|button|Start empty workout": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plans",
+  "block": "plans",
+  "view": "як є"
+ },
  "plans|button|Upper/Lower": {
   "tab": "train",
   "mode": "gym",
@@ -3807,6 +3919,34 @@
   "mode": "log",
   "screen": "portion",
   "block": "portion",
+  "view": "як є"
+ },
+ "search-city|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "search-city|textbox|Search for a city": {
+  "tab": "me",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "search-country|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "search-country|textbox|Search for a country": {
+  "tab": "me",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "sheet:activity|button|# Dec #": {
@@ -4614,6 +4754,48 @@
   "block": "label camera",
   "view": "як є"
  },
+ "sheet:location remove|button|Cancel": {
+  "tab": "me",
+  "mode": null,
+  "screen": "loc",
+  "block": "location remove",
+  "view": "як є"
+ },
+ "sheet:location remove|button|Close": {
+  "tab": "me",
+  "mode": null,
+  "screen": "loc",
+  "block": "location remove",
+  "view": "як є"
+ },
+ "sheet:location remove|button|Remove": {
+  "tab": "me",
+  "mode": null,
+  "screen": "loc",
+  "block": "location remove",
+  "view": "як є"
+ },
+ "sheet:location still here|button|Close": {
+  "tab": "me",
+  "mode": null,
+  "screen": "loc",
+  "block": "location still here",
+  "view": "як є"
+ },
+ "sheet:location still here|button|Update…": {
+  "tab": "me",
+  "mode": null,
+  "screen": "loc",
+  "block": "location still here",
+  "view": "як є"
+ },
+ "sheet:location still here|button|Yes, still here": {
+  "tab": "me",
+  "mode": null,
+  "screen": "loc",
+  "block": "location still here",
+  "view": "як є"
+ },
  "sheet:new food|button|Close": {
   "tab": "food",
   "mode": "log",
@@ -5116,6 +5298,13 @@
   "mode": "log",
   "screen": "scanSheet",
   "block": "scan",
+  "view": "як є"
+ },
+ "sheet:settings signed in|button|Location": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setSheet",
+  "block": "settings signed in",
   "view": "як є"
  },
  "sheet:sign in|button|Close": {

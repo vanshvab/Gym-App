@@ -59,11 +59,15 @@ function paceOf(a){
 const actsIn=(from,to)=>acts().filter(a=>a.date>=from&&a.date<to&&
   !(a.type==='strength'&&ST.sessions.some(s=>s.date===a.date)));
 
+/* n, dur, dist: the cardio of the week. A strength session the watch
+   recorded on a day the logger has none is strength, not cardio: `st` counts
+   it, for the card to add to the logged sessions (26 Oct 2025 read
+   "Strength 0 · Cardio 12 · 5.3 h" for one gym session and eleven rides). */
 function actWeek(n){
   const st=weekStart(today()), out=[];
   for(let i=n-1;i>=0;i--){const ws=addDays(st,-7*i);
-    const list=actsIn(ws,addDays(ws,7));
-    out.push({ws,n:list.length,dur:sum(list.map(a=>a.dur||0)),dist:sum(list.map(a=>a.dist||0))});}
+    const all=actsIn(ws,addDays(ws,7)), list=all.filter(a=>a.type!=='strength');
+    out.push({ws,n:list.length,st:all.length-list.length,dur:sum(list.map(a=>a.dur||0)),dist:sum(list.map(a=>a.dist||0))});}
   return out;
 }
 

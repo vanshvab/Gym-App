@@ -2,36 +2,6 @@
  "_": "test/compare-rule.test.js — lines that build a comparison outside domain/compare.js (an arrow in code, or ok/warn/bad/up/down picked by a sign). offenders: the comparisons audit of 15 Dec (audit code C1–C12) and lines the scan found beside it, each with the fix the rule asks for. allowed: checked, judged against a target or not a comparison. Matched by file and the whole code line (whitespace collapsed), never by line number. Only gets shorter: move a line onto cmpPeriod(), then node test/compare-rule.test.js --shrink.",
  "offenders": [
   {
-   "file": "ui/screen-progress.js",
-   "line": "else line='<span class=\"tnddl '+(d>0?'ok':'warn')+'\">'+esc(t(d>0?(m?'trend.upM':'trend.upW'):(m?'trend.downM':'trend.downW'),{d:trdDiff(met,Math.abs(d))}))+'</span>';",
-   "audit": "C1, C2",
-   "fix": "Trend headline: the column against the one before it, ok/warn by sign. Use cmpPeriod({series, period: TRDPER(), unit}) — last finished week/month against the average of the finished ones; the open one only as soFar; no colour on sets, volume, time."
-  },
-  {
-   "file": "data/strings/prog.js",
-   "line": "upW: ['▲ {d} vs the week before','▲ {d} до попереднього тижня'],",
-   "audit": "C1",
-   "fix": "trend.upW: goes when the headline says cmpSay(...).vs"
-  },
-  {
-   "file": "data/strings/prog.js",
-   "line": "downW: ['▼ {d} vs the week before','▼ {d} до попереднього тижня'],",
-   "audit": "C1",
-   "fix": "trend.downW: as trend.upW"
-  },
-  {
-   "file": "data/strings/prog.js",
-   "line": "upM: ['▲ {d} vs the month before','▲ {d} до попереднього місяця'],",
-   "audit": "C2",
-   "fix": "trend.upM: goes when the 1-year headline says cmpSay(...).vs / .soFar"
-  },
-  {
-   "file": "data/strings/prog.js",
-   "line": "downM: ['▼ {d} vs the month before','▼ {d} до попереднього місяця'],",
-   "audit": "C2",
-   "fix": "trend.downM: as trend.upM"
-  },
-  {
    "file": "ui/screen-exercise.js",
    "line": "(f.length>1?'<span class=\"exdelta'+(same?'':up?' up':' down')+'\">'+(same?'=':(up?'▲ +':'▼ −')+fmt(Math.abs(dv)))+'</span>':'')+'</div>'+",
    "audit": "C3",

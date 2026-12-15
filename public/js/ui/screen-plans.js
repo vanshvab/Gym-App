@@ -29,13 +29,17 @@ function plansEntry(){
 
 function viewPlans(){
   const G=planGroups(m=>tr(m.name)), L=planList(), folders=G.filter(g=>g.folder), loose=G[G.length-1].plans;
-  /* Two separate buttons of the same weight, each with what it makes drawn in
-     front of its name and a clear gap between them. A black one beside a grey
-     one, glued edge to edge, read as a switch (Ivan, 14 Dec: «Це не зрозуміло
-     чи кнопки чи свічі. І що вони роблять», picked «Варіант а»). */
-  const mk=(id,ic,label,fn)=>'<button type="button" class="k-btn" id="'+id+'" onclick="'+uiAttr(fn)+'">'+icon(ic,20)+'<span>'+esc(label)+'</span></button>';
-  const parts=['<div class="placts">'+mk('plnew','clipboardPlus',t('plans.newProgram'),"go('how')")+
-    mk('plnewfolder','folderPlus',t('plans.newFolder'),"go('planFolder')")+'</div>'];
+  /* Two sections: starting now, and the programmes. "Quick start" is one row
+     of the list kind — an empty workout, exercises added as it goes — and the
+     programmes' own section carries the two ways to make one as square icon
+     buttons in its header, each named for VoiceOver (Ivan, 15 Dec: picked Q1
+     over a black full-width button, «Дивний дизайн. Треба краще»). Before it
+     they were two named buttons side by side (14 Dec, «Варіант а»). */
+  const ib=(id,ic,label,fn)=>'<button type="button" class="k-btn" id="'+id+'" aria-label="'+esc(label)+'" onclick="'+uiAttr(fn)+'">'+icon(ic,20)+'</button>';
+  const parts=['<div class="k-group" id="plquick"><div class="k-sec">'+esc(t('plans.quickStart'))+'</div>'+
+      uiList([uiRow({pic:uiPic('plus'),raw:true,attr:'id="plempty"',label:esc(t('plans.emptyStart')),sub:esc(t('plans.emptySub')),chev:true,onclick:'planEmptyStart()'})])+'</div>',
+    '<div class="k-head plhead" id="plprogs"><div class="k-sec">'+esc(t('plans.programs'))+'</div><span class="k-headr">'+
+      ib('plnew','clipboardPlus',t('plans.newProgram'),"go('how')")+ib('plnewfolder','folderPlus',t('plans.newFolder'),"go('planFolder')")+'</span></div>'];
   /* Every place a programme can be dropped is marked data-dropf (plan-drag.js):
      each folder, and the programmes in none. */
   const groups=folders.map(planFolderBlock);
@@ -48,6 +52,12 @@ function viewPlans(){
     value:String(L.archived.length),chev:true,onclick:'planArchiveSheet()'})])+'</div>');
   return uiScreen({title:t('plans.title'),body:parts.join(''),
     right:'<button type="button" class="iconbtn plain" id="plsort" aria-label="'+esc(t('plans.sortBtn'))+'" onclick="planSortSheet()">'+icon('sliders',20)+'</button>'});
+}
+/* The empty workout: an open one is finished or thrown away first, the same
+   question every other start asks (ui/plan-switch.js). */
+function planEmptyStart(){
+  if(ST.draft){planDraftFirst();return}
+  beginEmpty();
 }
 /* One folder: its head — a tap folds it, the dots open its menu — and under
    it its programmes and the way to add one. Folded shut, it still says how

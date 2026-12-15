@@ -13,8 +13,14 @@
    logic the Worker repeats.                                               */
 const fs=require('fs'),path=require('path');
 const src=fs.readFileSync(path.join(__dirname,'..','public','js','domain','explain.js'),'utf8');
-const A=new Function('return (function(){'+src+
-  ';return{explainBrief,explainGiven,explainInvented,explainFallback,EXPLAIN_FREE,EXPLAIN_RULES,explainable,explainTemplate}})()')();
+/* A rule written as keys (key:1) reads its words from data/strings/coach.js
+   through t(); here t() gives the English of the real strings file. */
+const STR={};
+new Function('strings',fs.readFileSync(path.join(__dirname,'..','public','js','data','strings','coach.js'),'utf8'))(
+  (area,o)=>Object.keys(o).forEach(k=>{STR[area+'.'+k]=o[k]}));
+const tEn=k=>{const e=STR[k];return Array.isArray(e)?e[0]:k};
+const A=new Function('t','return (function(){'+src+
+  ';return{explainBrief,explainGiven,explainInvented,explainFallback,EXPLAIN_FREE,EXPLAIN_RULES,explainable,explainTemplate}})()')(tEn);
 
 let pass=0,fail=0;
 function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
@@ -97,9 +103,12 @@ t('every verdict that asks for action has a template of its own',function(){
   codes.forEach(c=>ok(A.EXPLAIN_RULES[c],'no template for '+c));
 });
 t('a template is a why and one to three actions, short enough to read',function(){
-  Object.entries(A.EXPLAIN_RULES).forEach(function([k,r]){
+  Object.keys(A.EXPLAIN_RULES).forEach(function(k){
+    const r=A.explainTemplate({code:k,k:'warn'});
     ok(typeof r.why==='string'&&r.why.length>20,k+': no why');
-    ok(r.do.length>=1&&r.do.length<=3,k+': '+r.do.length+' actions');
+    ok(![r.why].concat(r.do).some(x=>/^coach\.\w+$/.test(x)),k+': a key with no words in data/strings/coach.js');
+    const n0=A.EXPLAIN_RULES[k].do.length;
+    ok(n0>=1&&n0<=3,k+': '+n0+' actions');
     const n=(r.why+' '+r.do.join(' ')).split(/\s+/).length;
     ok(n<=80,k+' is '+n+' words');
   });

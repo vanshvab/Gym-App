@@ -85,6 +85,9 @@ function statsDayVol(date){
             zero:[m…], tone:{m: band}} */
 function statsWeekView(ws,day){
   const end=addDays(ws,6), wk=volumeOf(statsSessions(ws,end));
+  /* The week's status is volZone, as on the zones card (the volume review,
+     Ivan 14-15 Dec): `hip` decides the glutes' MEV for that week. */
+  const hip=hipDriveIn(statsSessions(ws,end));
   const dv=day?statsDayVol(day):null;
   const days=[];
   for(let i=0;i<7;i++){const d=addDays(ws,i);days.push({date:d,sets:countSets(ST.sessions.filter(s=>s.date===d))})}
@@ -98,7 +101,7 @@ function statsWeekView(ws,day){
       tone[k]=b?b.k:'sec';
     }
     const shown=dv?dd:w;
-    if(shown>0||(!dv&&i>0))rows.push({m:k,day:dd,week:w,ind:i,st:volStatus(k,w)});
+    if(shown>0||(!dv&&i>0))rows.push({m:k,day:dd,week:w,ind:i,st:volZone(k,w,i,hip)});
     else zero.push(k);
   });
   rows.sort((a,b)=>(b.day||0)-(a.day||0)||b.week-a.week||a.m.localeCompare(b.m));
@@ -160,7 +163,7 @@ function statsSummaryNote(s){
 function statsWeekNote(v){
   const hit=v.rows.filter(r=>r.week>0);
   if(!hit.length)return null;
-  const zone=hit.filter(r=>r.st==='prod'||r.st==='over').length, low=hit.filter(r=>r.st==='below').length,
+  const zone=hit.filter(r=>r.st==='prod'||r.st==='over').length, low=hit.filter(r=>r.st==='below'||r.st==='low'||r.st==='slow').length,
     hi=hit.filter(r=>r.st==='above').length;
   if(addDays(v.ws,6)>=today())return{k:'stats.noteWeekSoFar',p:{n:zone,of:hit.length,hi:hi}};
   return{k:'stats.noteWeek',p:{n:zone,of:hit.length,low:low,hi:hi}};

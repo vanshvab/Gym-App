@@ -48,7 +48,8 @@ on the coach as a separate (usually paid) account type, as in TrainingPeaks Coac
   1. Дані Garmin тренерові: без відповіді — будується порада: **не показувати й написати в Garmin**.
   2. ~~Платно чи ні~~ — закрито: окремий акаунт тренера, 1 атлет безкоштовно, ціни потім.
   3. ~~Фото атлета для тренера~~ — закрито: так, але лише ті, що ти обираєш сам (1.8).
-  4. ~~Неповнолітні~~ — закрито («Неповнолітні ок.»): лише 18+, як зараз. Виправ, якщо мав на увазі інше.
+  4. ~~Неповнолітні~~ — закрито (15 грудня: «тренер може тренувати і 16-річних … зробити відповідно до європейської
+     політики»): тренер — з 16 років (вік згоди GDPR за замовчуванням, ст. 8), молодше — ні. Перед запуском юрист.
   5. ~~Кілька тренерів~~ — закрито («Чому ні?»): так, до трьох, у кожного свої дозволи.
   6. Оцінка — **відкрито**: що це таке, пояснюємо окремо. Порада: **три рівні словами** / 1–5 / лише коментар.
   7. ~~Відповідь тренерові~~ — закрито («так»): наявний чат між тренером і атлетом.
@@ -185,11 +186,16 @@ Rules:
 
 ### 1.4 Minors
 
-The app is for people 18 and over (`public/privacy.html`, "Age"; terms). Stage 1 keeps that: no parental-consent flow
-is built. The grant route reads the birth year from the athlete's snapshot and refuses with `coach.age` when it says
-under 18; when it is missing, the consent screen carries its own "I am 18 or over" confirmation, stored with the grant.
-Coaching of under-18s is a separate decision with a separate legal text (Q4). **Unverified:** what Norwegian law
-requires for a minor's consent to share health data with an adult who is not their parent — legal, before any change.
+Ivan, 15 Dec (Q4): «Я думаю, що тренер може тренувати і шести на 16-річних, але зали приймають людей щось там 16 …
+зробити відповідно до європейської політики». **Coaching is open from 16.** GDPR Art. 8 sets 16 as the default age at
+which a person consents alone to an online service; a member state may lower it to 13 (Norway chose 13), never raise
+it, so 16 needs no parental consent anywhere in the EEA. Under 16 is refused: no parental-consent flow is built. The
+grant route reads the birth year from the athlete's snapshot and refuses with `coach.age` when it says under 16; when it
+is missing, the consent screen carries its own "I am 16 or over" confirmation, stored with the grant.
+The app itself is 18+ today (`public/privacy.html`, "Age"; terms; the body-fat estimate stays 18+). Opening coaching at
+16 means opening the app at 16: the privacy policy and terms change with it. **Unverified, legal before launch:** that
+explicit consent to share health data (Art. 9) with a coach at 16 is valid without a parent in Norway and the EEA; the
+app-store age rating; what the coach terms must say about coaching a minor. Under 16 stays out of scope.
 
 ### 1.5 The athlete limit (1 free, for now)
 
@@ -270,7 +276,7 @@ by itself; sharing a day shares the photos it holds at that moment.
 - That consent is recorded as its own `coach_grant_log` row (`cat = 'photos'`), separate from every category. Each share
   and each unshare is a further row with the photo id, so the log shows exactly which photo was shared when.
 - Withdrawing the `photos` consent (one switch under the coach's row) unshares all of them at once.
-- The 18+ rule of 1.4 applies unchanged.
+- The 16+ rule of 1.4 applies unchanged.
 
 **Storage — the minimal path.** Photos are not on the server today (`SECURITY.md`, «Фото»: IndexedDB on the phone,
 `data/photos.js`, re-encoded to 1600 px, so EXIF and GPS are already gone). Only shared ones are uploaded:
@@ -400,8 +406,8 @@ Legal texts needed — written by 🛡 with Opus (legal), English first, Ukraini
 1. The consent wording per category (five short texts, the `supps` text, the city question and the one screen's frame),
    versioned.
 2. Coach terms: confidentiality, no onward sharing, no export or screenshots of athletes' data beyond coaching, what
-   happens at the end, "not medical advice", adults only.
-3. Privacy policy: new section (coach sharing, the access log, retention), and the 18+ line restated for coaching.
+   happens at the end, "not medical advice", athletes 16 and over and what coaching a minor asks of the coach.
+3. Privacy policy: new section (coach sharing, the access log, retention), and the age line changed to 16+ (1.4).
 4. Terms of use: the coach relationship, that the app is not a party to any arrangement between coach and athlete.
    Plus the photo consent text (1.8) and, in the coach terms, no saving or forwarding of an athlete's photos.
 5. The coach's legal role — own controller or acting for the athlete — and what that requires of us (a question for
@@ -655,7 +661,7 @@ Ivan answered on 14 Dec; his words are in each row. Open: **Q6**. Q1 has no answ
 | Q1 | Garmin data shown to a coach | **A: not shown in Stage 1; write to Garmin and ask** · B: shown | See the note below. |
 | Q2 | Paid or free | **Answered 14 Dec:** a separate coach account; **1 athlete free for now**, prices and the system later (Ivan: «Тоді так і робимо. Покі 1 людина безкоштовно. Потім придумаємо ціни та систему.») | Built as 1.5 and D9; no "free forever" promise; no billing designed. Money between coach and athlete stays outside the app. |
 | Q3 | Can a coach see the athlete's photos | **Answered 14 Dec:** yes, but only the photos the athlete chooses (Ivan: «Фото, так, але користувач обирає сам») | Built as 1.8: off by default, shared one by one or a day at a time, unshared at once, its own Art. 9 consent, server copy only while shared, encrypted, never to AI. |
-| Q4 | Minors | **Answered:** «Неповнолітні ок.» — read as: the recommendation stands, **18+ only, as the app is today** (the coordinator told Ivan this reading so he can correct it) | B needs a legal text and an identity step we do not have. |
+| Q4 | Minors | **Answered** (15 Dec, correcting the first reading of «Неповнолітні ок.»): «тренер може тренувати і … 16-річних … зробити відповідно до європейської політики» — **16+**, the GDPR Art. 8 default (1.4); under 16 refused | Legal check before launch (1.4). |
 | Q5 | Several coaches per athlete | **Answered:** «Чому ні?» — **yes, up to 3, each with own grants** | A strength coach plus a dietitian is the common case. |
 | Q6 | The grade | **Open** — Ivan: «Оцінка? Що? Що це?»; being explained to him. Recommendation unchanged: **A: three levels in words (on plan · needs work · off plan)** · B: 1–5 · C: comment only | Three levels fit the app's only judging colours (`ok` / `warn` / `bad`); a 5-point scale invites false precision. |
 | Q7 | Talking back | **Answered:** «так» — **the existing chat opens between a linked coach and athlete** | One small server rule instead of a second chat. |
@@ -702,7 +708,7 @@ get their rows in `docs/team/owners.md` (shared file, one ticket at a time) in t
 |---|---|---|---|
 | 0 | Legal: texts 1–8 of section 3, the Garmin letter, `docs/legal-questions.md`. No code | 🛡 + Opus legal | — (Ivan reads) |
 | 1 | `schema.sql` + `worker/coaching.js`: coach role and profile, links and invites, the athlete limit; block ends a link; account erase | 🛡 | `worker-coaching-links`: **another person's link, token, id → the same 404**; **the 2nd athlete is refused with `coach.limit`**, two concurrent accepts → one active; a client without the role cannot act as coach; bio > 300 and non-https / IP / `javascript:` links refused; profile 404 to anyone not invited or linked; `coach_profile` report clears bio and link; `account-erase` |
-| 2 | Grants, consent texts, grant log, `coachGate`, the `coach:` route field | 🛡 | `worker-coaching-grants`: **revocation — off, and the very next read is 403**; the one-screen answer writes one grant and one log row per ticked category and none for an unticked one; `city` and `supps` are each their own row; **ticking `nutrition` alone grants nothing from `supps`**; only the athlete can grant; outdated `v` = off; under-18 refused; routes-table rule |
+| 2 | Grants, consent texts, grant log, `coachGate`, the `coach:` route field | 🛡 | `worker-coaching-grants`: **revocation — off, and the very next read is 403**; the one-screen answer writes one grant and one log row per ticked category and none for an unticked one; `city` and `supps` are each their own row; **ticking `nutrition` alone grants nothing from `supps`**; only the athlete can grant; outdated `v` = off; under-16 refused; routes-table rule |
 | 3 | Projections per category (`worker/coaching-view.js`), Garmin filter | 🛡, ⌚ reviews the Garmin part | allowlist test on a real de-identified state; Starter data, photo days, private store absent; **supplements and medicines absent from every projection unless `supps` is on, and side effects (`fx`) absent even then**; numbers equal the athlete's own screen for the same data |
 | 4 | Access log + its athlete route + cron sweep | 🛡 | **the log**: every coach read route leaves exactly one row; none without a read; the coach cannot read or clear it |
 | 5 | Client data layer `data/coaching.js`, strings `data/strings/coaching.js` (English first) | 🛡, 🌐 | contract tests against recorded replies; `cyrillic-literals` |
@@ -726,5 +732,5 @@ Order that cannot change: 0 before 6 (no consent screen without its legal text);
 ## 9. What this spec does not decide
 
 The look of any screen; the legal wording; prices, paid tiers and billing (only that the limit is read from one place);
-a public coach directory; coaching for under-18s; AI for coaches (photos included); the
+a public coach directory; coaching for under-16s; AI for coaches (photos included); the
 Stage 2 bike toolkit itself (another audit covers that gap) — only that it fits these entities.

@@ -1697,23 +1697,21 @@ html[data-pal="classic"][data-theme="light"]{--cy-p:color-mix(in srgb,var(--fg) 
 .pexsum .readout b{font-size:var(--fs-xl);line-height:1.1;font-variant-numeric:tabular-nums}
 .pexsum .readout span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pextog{margin-top:var(--sp-3);width:100%;border-radius:var(--r-md,14px);background:var(--tile)}
-/* Analytics › Gym › Trend (Ivan, 14 Dec: option A). Monochrome: the columns are the text colour, faint, and the
-   one read is full; ok / warn only on the change. The headline has fixed lines so the chart under it stays put
-   while a finger reads the columns. Bars rise once when the chart is drawn; reduce-motion: they stand. */
+/* Analytics › Gym › Trend (Ivan, 14 Dec: option A; 15 Dec: T1). Monochrome: the columns are the text colour,
+   faint, and the one read is full; nothing judges in colour. The headline has fixed lines so the chart under it
+   stays put while a finger reads the columns. Bars rise once when the chart is drawn; reduce-motion: they stand. */
 #progtrend{display:flex;flex-direction:column;gap:var(--sp-3)}
-.tndhead{display:flex;flex-direction:column;gap:2px;min-height:150px}
-.tndhead.tnd-stim{min-height:168px}
-.tndwhen{font-size:var(--fs-sm);color:var(--fg-2);font-variant-numeric:tabular-nums;min-height:18px}
+.tndhead{display:flex;flex-direction:column;gap:2px}
+.tndwhen{display:flex;flex-wrap:wrap;gap:0 var(--sp-3);font-size:var(--fs-sm);line-height:18px;color:var(--fg-2);font-variant-numeric:tabular-nums;min-height:18px}
 .tndbig{display:flex;align-items:baseline;gap:6px;min-height:46px}
 .tndbig b{font-family:var(--font-display);font-size:var(--fs-3xl);line-height:1.1;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .tndbig span{font-size:var(--fs-md);color:var(--fg-2)}
-.tndline{display:flex;flex-wrap:wrap;gap:0 var(--sp-3);font-size:var(--fs-sm);line-height:18px;min-height:18px;font-variant-numeric:tabular-nums}
-.tnd-stim .tndline{min-height:36px}
+/* two lines at most, neutral: the count of sets judges nothing (Ivan, 15 Dec) — room for both, so reading a
+   column never moves the chart; on stimulating reps the no-RIR sentence may take two lines of its own */
+.tndlines{display:flex;flex-direction:column;font-size:var(--fs-sm);line-height:18px;min-height:36px;font-variant-numeric:tabular-nums}
+.tnd-stim .tndlines{min-height:54px}
 .tnddl{color:var(--fg-2)}
-.tnddl.ok,.tnddl.warn{font-weight:600}
-.tnddl.ok{color:var(--ok)} .tnddl.warn{color:var(--warn)}
 .tndpr{color:var(--fg-2)}
-.tndfacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px var(--sp-3);font-size:var(--fs-sm);line-height:18px;color:var(--fg-2);font-variant-numeric:tabular-nums}
 .tndchart{touch-action:pan-y;-webkit-user-select:none;user-select:none;color:var(--fg-2)}
 .tndchart text{font-size:11px;font-variant-numeric:tabular-nums}
 .tndgrid{stroke:currentColor;stroke-width:.5;opacity:.16;stroke-dasharray:2 3}
@@ -1721,6 +1719,10 @@ html[data-pal="classic"][data-theme="light"]{--cy-p:color-mix(in srgb,var(--fg) 
 .tndyl,.tndxl{fill:var(--fg-3)}
 .tndbar{fill:color-mix(in srgb,var(--fg) 30%,transparent);transform-box:fill-box;transform-origin:50% 100%;animation:tndrise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0ms);transition:fill .12s}
 .tndbar.on{fill:var(--fg)}
+/* the week or month still going: an outline, "so far" (it is never judged against a whole one) */
+.tndbar.so{fill:none;stroke:var(--fg-2);stroke-width:1.2;stroke-dasharray:3 2}
+.tndbar.so.on{stroke:var(--fg)}
+.tndreading .tndbar.so:not(.on){fill:none}
 .tndreading .tndbar:not(.on){fill:color-mix(in srgb,var(--fg) 22%,transparent)}
 .tndnorir{fill:none;stroke:var(--fg-3);stroke-width:1;stroke-dasharray:2 2}
 .tndnorir.on{stroke:var(--fg)}
@@ -1738,8 +1740,18 @@ html[data-pal="classic"][data-theme="light"]{--cy-p:color-mix(in srgb,var(--fg) 
 @media (prefers-reduced-motion:reduce){.tndbar{animation:none}.tndrule,.tndbar{transition:none}}
 /* the period: four equal segments that fit the narrowest card, so it never slides (Ivan: «не кругами») */
 .tndper .k-segrow{grid-auto-columns:minmax(0,1fr)}
+/* the five metrics under the chart (T1): a tap makes a row the chart's; the chosen one has the area's mark */
+.tndlist{display:flex;flex-direction:column}
+.tndcap{display:flex;justify-content:space-between;gap:var(--sp-3);padding-bottom:var(--sp-1);border-bottom:1px solid var(--line);font-size:var(--fs-sm);color:var(--fg-2)}
+.tndrow{display:grid;grid-template-columns:4px minmax(0,1fr) auto minmax(72px,auto);align-items:center;gap:var(--sp-3);min-height:44px;width:100%;
+  padding:0;background:none;border:0;border-bottom:1px solid var(--line);color:var(--fg);font:inherit;font-size:var(--fs-md);text-align:left;cursor:pointer}
+.tndrow:last-child{border-bottom:0}
+.tndmk{width:4px;height:20px}
+.tndrow.on .tndmk{background:var(--acc)}
+.tndrow.on .tndnm{font-weight:600}
+.tndrow b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.tndvs{font-size:var(--fs-sm);color:var(--fg-2);text-align:right;font-variant-numeric:tabular-nums}
 .tndmus{display:flex;flex-direction:column;gap:var(--sp-2)}
-.tndmus:not(:empty){padding-top:var(--sp-3);border-top:1px solid var(--line)}
 .tndmh{font-size:var(--fs-sm);color:var(--fg-2)}
 .tndmr{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,9fr) 28px;align-items:center;gap:var(--sp-2);min-height:28px;font-size:var(--fs-md)}
 .tndmr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -4060,9 +4072,8 @@ button[aria-busy="true"]:disabled{opacity:1}
 .k-bar>.grow,.k-bar>.k-field{flex:1 1 auto}
 /* My programs (ui/screen-plans.js): two ways to add, then every folder as a head
    (fold · name · count · menu) over its rows. Spacing is the kit's tokens only. */
-.placts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--sp-3)}
-.placts .k-btn{padding:0 var(--sp-3);min-width:0;justify-content:flex-start}
-.placts .k-btn svg{flex:none}.placts .k-btn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* the Programs header: its two make-buttons are icons, 44 px square (Ivan, 15 Dec, Q1) */
+.plhead>.k-sec{margin:0}.plhead .k-btn{width:var(--tap);padding:0;color:var(--fg)}
 .plfhead{display:flex;align-items:center;gap:var(--sp-1);min-height:var(--tap)}
 .plftog{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:var(--sp-2);min-height:var(--tap);padding:0;border:0;
   background:none;color:var(--fg);font:inherit;text-align:left}
@@ -4297,6 +4308,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/kit.js"></script>
 <script src="js/data/strings/learn.js"></script>
 <script src="js/data/strings/lift.js"></script>
+<script src="js/data/strings/location.js"></script>
 <script src="js/data/strings/mus.js"></script>
 <script src="js/data/strings/nd.js"></script>
 <script src="js/data/strings/net.js"></script>
@@ -4363,6 +4375,8 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/cycle.js"></script>
 <script src="js/domain/meal-windows.js"></script>
 <script src="js/domain/day.js"></script>
+<script src="js/data/tz-country.js"></script>
+<script src="js/domain/geo.js"></script>
 <script src="js/domain/activities.js"></script>
 <script src="js/domain/endur-stats.js"></script>
 <script src="js/domain/thresholds.js"></script>
@@ -4474,6 +4488,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-supps.js"></script>
 <script src="js/ui/screen-meals.js"></script>
 <script src="js/ui/screen-day.js"></script>
+<script src="js/ui/screen-location.js"></script>
 <script src="js/ui/screen-cycle.js"></script>
 <script src="js/ui/screen-wizard.js"></script>
 <script src="js/ui/screen-activities.js"></script>

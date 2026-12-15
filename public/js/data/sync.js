@@ -169,7 +169,8 @@ function syncMerge(a,b,d,inRec){
    carrying `at` is a decision: if this device holds a newer one than the
    state arriving, this device keeps it. Which records those are is listed
    here, once. */
-const SYNC_DECISIONS=[['food','phase'],['learn','dec','*'],['profile','lmSet','*'],['profile','swapRun','*'],['thr','*'],['exAliases','*']];
+const SYNC_DECISIONS=[['food','phase'],['learn','dec','*'],['profile','lmSet','*'],['profile','swapRun','*'],['thr','*'],['exAliases','*'],
+  ['profile','loc'],['profile','locShare'],['profile','locOffers'],['profile','locCoach']];   // where I am from, and its switches (domain/geo.js)
 /* A path ending in '*' stands for every key of that object: each answer to
    a learned proposal (learn.dec, one per muscle and goal) and each muscle's
    hand landmarks (profile.lmSet) is a decision of its own, stamped with `at`,

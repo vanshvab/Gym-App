@@ -19,6 +19,13 @@
         sit in a shared track (no common background around them);
      5. 44 px tall at least, and the label is not cut off.
 
+   On 15 Dec he picked Q1 for the whole screen (a "Quick start" section, then
+   a "Programs" section): the two became square icon buttons in the Programs
+   header, named for VoiceOver by aria-label. So now: 1 by aria-label, 2 and
+   3 as they were, 4 a gap of at least 8 px (--sp-2, the gap of the kit's
+   header actions), 5 a 44 × 44 square, and 6 both stand in the Programs
+   header.
+
      node test/plans-create-buttons.test.js                                 */
 const {boot,must}=require('./probe.js');
 
@@ -45,12 +52,11 @@ const NAME={en:{plnew:'New program',plnewfolder:'New folder'},uk:{plnew:'Нов�
       const out={};
       for(const id of ['plnew','plnewfolder']){
         const b=document.getElementById(id), r=b.getBoundingClientRect(), cs=getComputedStyle(b);
-        const lab=b.querySelector('span');
-        out[id]={tag:b.tagName, name:(b.getAttribute('aria-label')||b.textContent).trim(), onclick:b.getAttribute('onclick'),
+        out[id]={tag:b.tagName, name:(b.getAttribute('aria-label')||'').trim(), onclick:b.getAttribute('onclick'),
           paths:[...b.querySelectorAll('svg path')].map(p=>p.getAttribute('d')),
           primary:b.classList.contains('primary'), bg:cs.backgroundColor, fg:cs.color,
-          l:r.left, r:r.right, top:r.top, h:r.height,
-          cut:lab?lab.scrollWidth>lab.clientWidth+0.5:true};
+          l:r.left, r:r.right, top:r.top, h:r.height, w:r.width,
+          inHead:!!b.closest('#plprogs')};
       }
       const p=document.getElementById('plnew').parentElement, pb=getComputedStyle(p).backgroundColor;
       out.sameParent=p===document.getElementById('plnewfolder').parentElement;
@@ -59,10 +65,10 @@ const NAME={en:{plnew:'New program',plnewfolder:'New folder'},uk:{plnew:'Нов�
     const at=lang+' '+dev+': ';
     for(const id of ['plnew','plnewfolder']){
       const b=m[id];
-      is([b.tag,b.name],['BUTTON',NAME[lang][id]],at+id+' is a button named by its own text');
+      is([b.tag,b.name],['BUTTON',NAME[lang][id]],at+id+' is a button named "'+NAME[lang][id]+'" for VoiceOver');
       ok(LUCIDE[id].every(d=>b.paths.indexOf(d)>=0),at+id+' carries its own icon ('+(id==='plnew'?'clipboard-plus':'folder-plus')+')');
-      ok(b.h>=44,at+id+' is at least 44 px tall (got '+b.h+')');
-      is(b.cut,false,at+id+' shows its whole name');
+      ok(b.h>=44&&Math.abs(b.w-b.h)<0.5,at+id+' is a square at least 44 px (got '+b.w+'x'+b.h+')');
+      is(b.inHead,true,at+id+' stands in the Programs header');
     }
     is(m.plnew.onclick,"go('how')",at+'New program still opens the choice of how to make one');
     is(m.plnewfolder.onclick,"go('planFolder')",at+'New folder still opens the folder form');
@@ -70,7 +76,7 @@ const NAME={en:{plnew:'New program',plnewfolder:'New folder'},uk:{plnew:'Нов�
     is(m.plnew.bg,m.plnewfolder.bg,at+'both have the same background');
     is(m.plnew.fg,m.plnewfolder.fg,at+'both have the same text colour');
     const gap=Math.min(Math.abs(m.plnewfolder.l-m.plnew.r),Math.abs(m.plnew.l-m.plnewfolder.r));
-    ok(gap>=12,at+'a clear gap between them, at least 12 px (got '+gap+')');
+    ok(gap>=8,at+'a clear gap between them, at least 8 px (got '+gap+')');
     is(m.track,false,at+'no shared track drawn behind the two');
     ok(a.clean(),at+'nothing threw'+(a.errors.length?': '+a.errors[0]:''));
     await a.close();
