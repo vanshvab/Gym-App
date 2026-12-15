@@ -280,7 +280,7 @@ function lastPerf(exId,beforeId){
     return s.entries.some(e=>e.exId===exId&&!e.rec&&workSets(e).length);
   }).sort((a,b)=>a.date<b.date?1:(a.date>b.date?-1:(b.started||0)-(a.started||0)));
   if(!ss.length)return null;
-  const s=ss[0],en=s.entries.find(e=>e.exId===exId&&!e.rec&&workSets(e).length);
+  const s=ss[0],en=exEntryOf(s,exId,e=>!e.rec&&workSets(e).length);   /* every entry of it that session (audit T10) */
   return{date:s.date,week:s.week,entry:en,top:topSet(en,s.date)};
 }
 function firstWeekTop(m,exId){
@@ -364,8 +364,8 @@ function liftSteps(exId){
   }).sort((a,b)=>a.date<b.date?1:(a.date>b.date?-1:0)).reverse();
   const out=[];
   for(let i=1;i<ss.length;i++){
-    const a=topSet(ss[i-1].entries.find(e=>e.exId===exId&&!e.rec&&workSets(e).length),ss[i-1].date);
-    const b=topSet(ss[i].entries.find(e=>e.exId===exId&&!e.rec&&workSets(e).length),ss[i].date);
+    const a=topSet(exEntryOf(ss[i-1],exId,e=>!e.rec&&workSets(e).length),ss[i-1].date);   /* every entry (audit T10) */
+    const b=topSet(exEntryOf(ss[i],exId,e=>!e.rec&&workSets(e).length),ss[i].date);
     if(!a||!b||!(a.L>0)||!(b.L>0))continue;
     const pct=(b.L-a.L)/a.L;
     if(pct<=0.001)continue;                       // only steps up say anything about a ceiling
