@@ -55,6 +55,8 @@ function gxTable(){
     const k=c.key+'|'+c.names[v[1]];
     rev[k]=k in rev?null:id;
   });
+  /* more of Garmin's names for a movement the map already names (generated, checked there not to collide) */
+  Object.keys(typeof GX_ALSO!=='undefined'?GX_ALSO:{}).forEach(k=>{rev[k]=k in rev?null:GX_ALSO[k]});
   return GX_REV=rev;
 }
 /* the catalogue id the table names for this watch exercise, or null */
@@ -66,4 +68,9 @@ function gxTableId(e){
 function gxCategoryIds(e){
   const k=gxKeys(e); if(!k)return[];
   return Object.keys(GX_MAP).filter(id=>GX_MAP[id][0]===GX_CAT[k.cat]);
+}
+/* the movements the table says to offer first for this watch exercise (GX_NEAR), never chosen by themselves */
+function gxNearIds(e){
+  const k=gxKeys(e); if(!k||!k.name||typeof GX_NEAR==='undefined')return[];
+  return(GX_NEAR[k.cat+'|'+k.name]||[]).slice();
 }

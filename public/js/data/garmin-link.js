@@ -51,7 +51,9 @@ function gxCandidates(e){
   const same=findExByName(name)||findExByName(bare);
   const ranked=pool.map((x,i)=>({id:x.id,i:i,s:Math.round(fit(x)*20)/20+(inCat.has(x.id)?GX_CAT_BONUS:0),c:inCat.has(x.id)}))
     .filter(r=>r.c||r.s>EXM_MIN).sort((a,c)=>c.s-a.s||a.i-c.i).map(r=>r.id);
-  return(same?[same.id]:[]).concat(ranked.filter(id=>!same||id!==same.id)).slice(0,GX_CANDS);
+  /* The table's closest movement for a Garmin name none of ours quite is (GX_NEAR) comes first. */
+  const lead=gxNearIds(e).filter(id=>exById(id)).concat(same?[same.id]:[]);
+  return lead.filter((id,i)=>lead.indexOf(id)===i).concat(ranked.filter(id=>lead.indexOf(id)<0)).slice(0,GX_CANDS);
 }
 
 /* The person matched a watch exercise with one of ours. Kept as a decision. */
