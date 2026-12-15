@@ -61,12 +61,12 @@ function trdRecords(since){
     (by[en.exId]=by[en.exId]||[]).push({s,sets})})});
   const out={};                                       // session id → [{exId,n}]
   Object.keys(by).forEach(exId=>{
-    const rows=by[exId];
+    const rows=by[exId], up=!exAsst(exId), gt=(a,b)=>up?a>b:a<b;   /* assisted: less help is better, as liftNewBests (audit T1) */
     /* per day: the sets of each session, so a session can be left out of its own «before» */
     const days={};rows.forEach(r=>{(days[r.s.date]=days[r.s.date]||[]).push(r)});
     const order=Object.keys(days).sort();
     let topW=null;const exact={};                    // everything on days before this one
-    const add=(acc,x)=>{const w=x.w||0;if(acc.top==null||w>acc.top)acc.top=w;if(acc.ex[x.reps]==null||w>acc.ex[x.reps])acc.ex[x.reps]=w};
+    const add=(acc,x)=>{const w=x.w||0;if(acc.top==null||gt(w,acc.top))acc.top=w;if(acc.ex[x.reps]==null||gt(w,acc.ex[x.reps]))acc.ex[x.reps]=w};
     order.forEach(d=>{
       const list=days[d];
       /* one session per (session, movement): a movement logged twice in a session is one call of liftNewBests */
@@ -77,18 +77,18 @@ function trdRecords(since){
         let bex=exact,btop=topW;
         if(sess.length>1){const acc={top:topW,ex:Object.assign({},exact)};sess.forEach(o=>{if(o!==me)o.sets.forEach(x=>add(acc,x))});bex=acc.ex;btop=acc.top}
         if(btop==null){return}                       // a first time is not a record
-        let n=0,myTop=null;me.sets.forEach(x=>{const w=x.w||0;if(myTop==null||w>myTop)myTop=w});
-        if(myTop!=null&&myTop>btop)n=1;
+        let n=0,myTop=null;me.sets.forEach(x=>{const w=x.w||0;if(myTop==null||gt(w,myTop))myTop=w});
+        if(myTop!=null&&gt(myTop,btop))n=1;
         /* for each rep count done before: the heaviest for that many reps or more, before against with this
            session — one walk down the rep counts, both sides at once */
         const ks=Object.keys(bex).map(Number).sort((x,y)=>y-x), ms=me.sets.map(x=>[+x.reps,x.w||0]).sort((x,y)=>y[0]-x[0]);
         let bm=null,mb=null,mi=0;
-        ks.forEach(k=>{if(bm==null||bex[k]>bm)bm=bex[k];
-          while(mi<ms.length&&ms[mi][0]>=k){if(mb==null||ms[mi][1]>mb)mb=ms[mi][1];mi++}
-          if(mb!=null&&mb>bm)n++});
+        ks.forEach(k=>{if(bm==null||gt(bex[k],bm))bm=bex[k];
+          while(mi<ms.length&&ms[mi][0]>=k){if(mb==null||gt(ms[mi][1],mb))mb=ms[mi][1];mi++}
+          if(mb!=null&&gt(mb,bm))n++});
         if(n){const id=me.s.id;(out[id]=out[id]||[]).push({exId,n})}
       });
-      sess.forEach(o=>o.sets.forEach(x=>{const w=x.w||0;if(topW==null||w>topW)topW=w;if(exact[x.reps]==null||w>exact[x.reps])exact[x.reps]=w}));
+      sess.forEach(o=>o.sets.forEach(x=>{const w=x.w||0;if(topW==null||gt(w,topW))topW=w;if(exact[x.reps]==null||gt(w,exact[x.reps]))exact[x.reps]=w}));
     });
   });
   return out;

@@ -144,10 +144,23 @@ function weekStreak(asOf){
   return n;
 }
 const countSets=ss=>sum(ss.map(s=>sum((s.entries||[]).map(e=>workSets(e).length))));
+/* All of one movement's entries in one session, read as one. Two Hevy titles
+   can be the same movement (Seated Cable Row V Grip and Bar Wide Grip — the
+   catalogue folds variations into one history), so a session can hold it
+   twice; reading only the first left 29 working sets in 10 sessions out of
+   the exercise page, its chart, the record check and last time's numbers
+   (audit T10). `keep` narrows which entries count. The entry itself when
+   there is one; with more, a copy of the first carrying all their sets in
+   order — for reading, never stored. */
+function exEntryOf(s,exId,keep){
+  const l=((s&&s.entries)||[]).filter(e=>e&&e.exId===exId&&(!keep||keep(e)));
+  if(l.length<2)return l[0]||null;
+  return Object.assign({},l[0],{sets:[].concat(...l.map(e=>e.sets||[]))});
+}
 function exTrend(exId,lim){
   return ST.sessions.filter(s=>s.entries.some(e=>e.exId===exId))
     .sort((a,b)=>a.date<b.date?1:-1).slice(0,lim||18).map(s=>{
-      const en=s.entries.find(e=>e.exId===exId),t=topSet(en,s.date);
+      const en=exEntryOf(s,exId),t=topSet(en,s.date);
       return{date:s.date,e1rm:t?t.e1rm:0,w:t?t.w:0,reps:t?t.reps:0,rir:t?setRIR(t):null,
         vol:volOf(en),stim:stimOf(en.sets).stim,sets:workSets(en).length,repsTot:sum(workSets(en).map(x=>x.reps||0)),
         fail:workSets(en).some(x=>x.fail)};
@@ -250,7 +263,7 @@ function exSeries(exId,by,n){
     const row={a,b,label,y,n:0,sets:0,reps:0,vol:0,stim:0,unrated:0,top:0,e1rm:0};
     ST.sessions.forEach(s=>{
       if(s.date<a||s.date>=b)return;
-      const en=(s.entries||[]).find(e=>e.exId===exId); if(!en)return;
+      const en=exEntryOf(s,exId); if(!en)return;
       const ws=workSets(en); if(!ws.length)return;
       row.n++;row.sets+=ws.length;
       ws.forEach(x=>{row.reps+=x.reps||0;if((x.w||0)>row.top)row.top=x.w||0});

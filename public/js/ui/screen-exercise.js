@@ -78,10 +78,13 @@ function exTable(rows){
    set it came from and how far it sits from the real best. One selector,
    liftBests (domain/records.js), so Analytics and the session summary agree. */
 const liftKg=v=>fmtNum(Math.round(v*10)/10);
+/* A record's day, with the year when it is not this year: on 15 Dec 2026 a
+   rep record of 16 Dec 2025 read "16 Dec", as if it were tomorrow (audit U6). */
+const exDay=d=>d?fmtD(d)+(d.slice(0,4)!==today().slice(0,4)?' '+d.slice(0,4):''):'';
 const liftSet=(w,reps)=>t('lift.set',{w:liftKg(w),reps});
 function liftEstLines(e){
   if(!e)return[];
-  const set=liftSet(e.w,e.reps), date=fmtD(e.date);
+  const set=liftSet(e.w,e.reps), date=exDay(e.date);
   const from=e.rir>0?t('lift.fromRir',{set,rir:e.rir,date}):t('lift.from',{set,date});
   const d=Math.round(e.above*10)/10;
   const rel=Math.abs(d)<0.05?t('lift.same'):d>0?t('lift.above',{d:liftKg(d)}):t('lift.below',{d:liftKg(-d)});
@@ -96,22 +99,22 @@ function liftLine(B){
 function exRecords(P,id){
   const B=liftBests(id), r=B.real, e=B.est;
   const tile=(lab,v,u,d,ab)=>'<div class="exrec"><span class="tiny dim">'+esc(tr(lab))+(ab?abbrInfo(ab):'')+'</span><b class="num">'+v+(u?'<i>'+esc(tr(u))+'</i>':'')+'</b>'+
-    '<span class="tiny dim">'+(d?esc(fmtD(d)):'&nbsp;')+'</span></div>';
+    '<span class="tiny dim">'+(d?esc(exDay(d)):'&nbsp;')+'</span></div>';
   let h='<div class="sectitle">'+esc(t('lift.records'))+'</div><div class="exrecs exbest">'+
     '<div class="exrec" data-k="real" title="'+esc(t('lift.realNote'))+'"><span class="tiny dim">'+esc(t('lift.real'))+'</span>'+
-      (r?'<b class="num">'+liftKg(r.w)+'<i>'+esc(t('lift.setUnit',{reps:r.reps}))+'</i></b><span class="tiny dim">'+esc(fmtD(r.date))+'</span>'
+      (r?'<b class="num">'+liftKg(r.w)+'<i>'+esc(t('lift.setUnit',{reps:r.reps}))+'</i></b><span class="tiny dim">'+esc(exDay(r.date))+'</span>'
         :'<b class="num">—</b><span class="tiny dim">&nbsp;</span>')+'</div>'+
     '<div class="exrec" data-k="est" title="'+esc(t('lift.estNote'))+'"><span class="tiny dim">'+esc(t('lift.est'))+abbrInfo('E1RM')+'</span>'+
       (e?'<b class="num">'+esc(t('lift.estKg',{kg:liftKg(e.kg)}))+'</b>'+liftEstLines(e).map(l=>'<span class="tiny dim">'+esc(l)+'</span>').join('')
         :'<b class="num">—</b><span class="tiny dim">&nbsp;</span>')+'</div></div>';
   if(B.target)h+='<p class="sm exgoal" data-k="target" style="margin:8px 0 0;color:var(--ok)">'+esc(t('lift.target',{lo:liftKg(B.target.lo),hi:liftKg(B.target.hi)}))+'</p>';
   h+='<div class="exrecs" style="margin-top:10px">'+
-    (P.bsv?'<div class="exrec"><span class="tiny dim">'+esc(tr('Найкращий сет'))+'</span><b class="num">'+esc(P.bsvS.split(' кг × ')[0])+'<i>'+esc(tr('кг'))+' × '+esc(P.bsvS.split(' кг × ')[1]||'')+'</i></b><span class="tiny dim">&nbsp;</span></div>':'')+
+    (P.bsv?'<div class="exrec"><span class="tiny dim">'+esc(tr('Найкращий сет'))+'</span><b class="num">'+esc(fmtNum(+P.bsvS.split(' кг × ')[0]))+'<i>'+esc(tr('кг'))+' × '+esc(P.bsvS.split(' кг × ')[1]||'')+'</i></b><span class="tiny dim">&nbsp;</span></div>':'')+
     tile('Обʼєм за сесію',P.bses?Math.round(P.bses).toLocaleString(LOC()):'—',P.bses?'кг':'',P.bsesD)+'</div>';
   const reps=Object.keys(B.reps).map(Number).sort((a,b)=>a-b);
   if(reps.length)h+='<div class="sectitle">'+esc(t('lift.repsHead'))+'</div><div class="exreps">'+
     reps.map(n=>{const x=B.reps[n];return'<div class="exrep" data-n="'+n+'"><span class="tiny dim">'+esc(t('lift.reps',{n}))+'</span><b class="num">'+liftKg(x.w)+'<i>'+esc(t('lift.kgU'))+'</i></b>'+
-      '<span class="tiny dim">'+esc(fmtD(x.date))+'</span></div>'}).join('')+'</div>';
+      '<span class="tiny dim">'+esc(exDay(x.date))+'</span></div>'}).join('')+'</div>';
   return h;
 }
 /* What the lifter is told about long-muscle-length, and nothing beyond what is
@@ -200,8 +203,8 @@ function viewExBody(ex){
   const hist=ST.sessions.filter(s=>s.entries.some(e=>e.exId===id)).slice(0,12);
   if(!hist.length)h+='<p class="muted sm">Ще не виконувалась.</p>';
   hist.forEach(s=>{
-    const en=s.entries.find(e=>e.exId===id);
-    h+='<div class="card" style="margin-bottom:10px"><div class="spread"><b class="sm">'+fmtD(s.date)+'</b>'+
+    const en=exEntryOf(s,id);   /* every entry of it that session (audit T10) */
+    h+='<div class="card" style="margin-bottom:10px"><div class="spread"><b class="sm">'+exDay(s.date)+'</b>'+
       '<span class="tiny dim">'+esc(s.dayName||'')+'</span></div>'+
       '<div class="tiny muted" style="margin-top:6px">'+en.sets.map(x=>
         (x.warm?'<span class="dim">W </span>':'')+fmtNum(x.w)+'×'+x.reps+(x.fail?' <span class="dim">до відмови</span>':(x.rir!==''&&x.rir!=null?' <span class="dim">@'+(x.rir>=5?'5+':x.rir)+'</span>':''))
