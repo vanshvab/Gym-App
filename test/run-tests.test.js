@@ -2,7 +2,7 @@
    passed, and — after another session's push arrives — which tests could see
    a difference and must run again. A wrong "skip" ships an untested tree;
    a wrong "passed" ships a broken one. */
-const {affected,verdict}=require('../scripts/run-tests.js');
+const {affected,verdict,failReport,FAIL_TAIL}=require('../scripts/run-tests.js');
 let pass=0,fail=0;
 function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
@@ -46,6 +46,40 @@ t('after a rebase only a test reading BOTH changes runs again',()=>{
   is(both('test/worker-security.test.js',['worker/index.js'],['public/js/ui/kit.js']),false);
   is(both('test/swipe-row.test.js',['worker/index.js'],['public/js/ui/kit.js']),false);
   is(both('test/swipe-row.test.js',['public/index.html'],['public/js/ui/kit.js']),true,'a test that reads both runs');
+});
+
+/* The red on PR #71 (test/food-entry-edit.test.js, shard 5/6) printed only
+   "page.tap: Timeout 30000ms exceeded": the call log under it, which names the
+   element Playwright waited for, was filtered away. The lines here are the
+   shape Playwright prints for such a timeout. */
+const PW_TIMEOUT=['PASS opens the day','FAIL edits an entry: page.tap: Timeout 30000ms exceeded.','Call log:',
+  "  - waiting for locator('#fdEdit .save')",
+  '    - locator resolved to <button class="save">Save</button>',
+  '  - attempting tap action',
+  '    - <div id="scrim">…</div> intercepts pointer events',
+  '','1 passed, 1 failed',''].join('\n');
+t('a red test shows the call log Playwright printed under its timeout',()=>{
+  const rep=failReport({file:'test/food-entry-edit.test.js',line:'1 passed, 1 failed',out:PW_TIMEOUT});
+  for(const l of ["waiting for locator('#fdEdit .save')",'<div id="scrim">…</div> intercepts pointer events','attempting tap action','Call log:'])
+    is(rep.includes(l),true,'missing from the report: '+l);
+  is(rep.split('\n')[0],'FAILED test/food-entry-edit.test.js | 1 passed, 1 failed','the FAILED line ci-run-shard.sh reads is first and unchanged');
+});
+t('no line of a test\'s output can pass for the runner\'s own FAILED or summary line',()=>{
+  const out='FAILED something else\n3 test files, 3 passed, 0 failed\n1 passed, 1 failed';
+  const rep=failReport({file:'test/x.test.js',line:'1 passed, 1 failed',out}).split('\n');
+  is(rep.filter(l=>/^FAILED /.test(l)).length,1);
+  is(rep.filter(l=>/^[0-9]+ test files, [0-9]+ passed, [0-9]+ failed/.test(l)).length,0);
+});
+t('a long output keeps its last lines whole and says how many came before',()=>{
+  const out=Array.from({length:FAIL_TAIL+50},(_,i)=>'line '+(i+1)).join('\n');
+  const rep=failReport({file:'test/x.test.js',line:'(no summary line)',out}).split('\n');
+  is(rep.length,1+1+FAIL_TAIL,'FAILED line, the note, then the tail');
+  is(rep[1],'    (50 earlier lines not shown)');
+  is(rep[2],'    line 51');is(rep[rep.length-1],'    line '+(FAIL_TAIL+50));
+});
+t('on GitHub the output folds under the FAILED line',()=>{
+  const rep=failReport({file:'test/x.test.js',line:'0 passed, 1 failed',out:'FAIL a: b\n0 passed, 1 failed'},true).split('\n');
+  is([rep[0],rep[1],rep[rep.length-1]],['FAILED test/x.test.js | 0 passed, 1 failed','::group::output of test/x.test.js','::endgroup::']);
 });
 
 console.log(`\n${pass} passed, ${fail} failed`);
