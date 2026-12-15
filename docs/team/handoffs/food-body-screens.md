@@ -114,6 +114,10 @@ The history of this area before Claude Code is in `food-design-d.md`.
     and inherited `overflow:hidden` from `.pfusfx span`; Chromium cut 1 px, iOS the whole descender. `.pfg` is
     `flex:none` and never ellipsizes, so it is `overflow:visible` now. Test `test/food-bar-grams-whole.test.js` (glyph
     ink vs every clipping box, SE/13/Pro Max, en/uk; the defect put back: 6 red).
+  - (3) and the strip under the field shipped 15 Dec after Ivan's «Ок» on the pictures (PR "Food card: the Add bar moves
+    with the number pad…"): `padBarMove` in kit.js moves the bar by transform in step with the pad (open, tap, drag
+    away); `html.pad{--safe-b:0px}` in index.html. Test `test/food-pad-bar-step.test.js` (@serial; each defect put back:
+    6 red). What follows is the finding as it was:
   - (3) found, not shipped (kit.js is zone design): the pad rises 180 ms from below while the bar jumps at once to
     `--padh` — up to 248 px of the page shows between them; on a drag release `--padh` drops to 0 at once and the pad
     slides down OVER the bar (overlap up to 158 px). A prototype (`padBarMove` in kit.js: the bar animated by transform
