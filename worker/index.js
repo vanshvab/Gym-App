@@ -160,6 +160,16 @@ async function sendLetter(env, email, subject, html) {
    scanner following every link in an inbox only ever GETs it — and it no
    longer shows the code, which is kept only as a hash. Signing in here is a
    POST of the link's own one-time token, which only the mailbox has. */
+/* A request a browser sent from another site. Browsers name where a POST
+   came from in Sec-Fetch-Site and Origin; either one saying "not this
+   origin" (an opaque "null" included) is enough. A client that sends
+   neither is not a browser following a page, and is let through. */
+function crossSite(req, url) {
+  const site = req.headers.get('sec-fetch-site');
+  if (site && site !== 'same-origin') return true;
+  const origin = req.headers.get('origin');
+  return !!origin && origin !== url.origin;
+}
 function loginPage(ready, token, msg, status = 200) {
   const body = ready
     ? `<p class="lead">Увійти в OVERHUMAN у цьому браузері?</p>
@@ -1972,6 +1982,10 @@ async function serveRequest(req, env, ctx) {
     if (url.pathname === '/api/auth/browser-login' && req.method === 'POST') {
       /* Anything that is not a posted form is a page that cannot sign anyone
          in — said as 400 on the page, never thrown as a 500. */
+      /* Only the page /login drew may post here: a form sent from another
+         site is refused before the token is read, and the token stays good
+         for the person who opens their own letter. */
+      if (crossSite(req, url)) return loginPage(null, null, 'Відкрий посилання з листа ще раз.', 403);
       const form = await readForm(req);
       if (!form) return loginPage(null, null, 'Посилання неповне.', 400);
       const t = str(form.get('t'), 100);
