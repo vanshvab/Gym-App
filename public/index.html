@@ -1329,10 +1329,11 @@ html.chat-open nav.tabbar,html.chat-open #wbar{display:none!important}
 .cl-replybar .iconbtn{flex:none}
 /* Clean: black and white, the iMessage tail */
 .cl-clean .clb.me{background:var(--fg);color:var(--bg)}
-.cl-clean .clb.you{background:var(--tile);color:var(--fg)}
+/* the friend's bubble: the classic chat's surface, 15% of the text colour into the page (the card surface was 10-12 apart from it, test/layout-fit.test.js) */
+.cl-clean .clb.you{background:color-mix(in srgb,var(--fg) 15%,var(--bg));color:var(--fg)}
 .cl-clean .clb.tail::after{content:"";position:absolute;bottom:0;width:14px;height:17px}
 .cl-clean .clb.me.tail::after{right:-6px;background:var(--fg);clip-path:path("M0 0 C0 10 4 16 14 17 C8 17 0 13 0 4 Z")}
-.cl-clean .clb.you.tail::after{left:-6px;background:var(--tile);clip-path:path("M14 0 C14 10 10 16 0 17 C6 17 14 13 14 4 Z")}
+.cl-clean .clb.you.tail::after{left:-6px;background:color-mix(in srgb,var(--fg) 15%,var(--bg));clip-path:path("M14 0 C14 10 10 16 0 17 C6 17 14 13 14 4 Z")}
 /* chat backgrounds — our own, drawn here; nothing fetched */
 .clbg-plain{background:var(--bg)}
 .clbg-dots{background:radial-gradient(color-mix(in srgb,var(--fg) 13%,transparent) 1px,transparent 1.6px) 0 0/18px 18px,var(--bg)}
