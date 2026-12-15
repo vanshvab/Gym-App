@@ -40,6 +40,7 @@ function viewFor(cur,ob){
     if(cur.screen==='suppOwn')return viewSuppOwn(cur.params);
     if(cur.screen==='progImport')return viewProgImport();
     if(cur.screen==='history')return viewHistory();
+    if(cur.screen==='sessEdit')return viewSessEdit(cur.params);   // edit a finished workout (ui/screen-profile.js)
     if(cur.screen==='swap')return viewSwap(cur.params);
     if(cur.screen==='weekly')return viewWeekly(cur.params);
     if(cur.screen==='cycle')return viewCycle(cur.params);       // the whole cycle (ui/screen-cycle.js)

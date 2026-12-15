@@ -4166,6 +4166,22 @@ button[aria-busy="true"]:disabled{opacity:1}
 }
 .k-bar>.k-btn{flex:0 0 auto}
 .k-bar>.grow,.k-bar>.k-field{flex:1 1 auto}
+/* Editing a finished workout (ui/screen-profile.js, audit TRK-6): the date, then start and length; each
+   movement its name and a delete, then one row per set — mark, the numbers, delete. Kit tokens only. */
+.se-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--sp-3) var(--sp-2);align-items:start}
+.se-fields>.k-field:first-child{grid-column:1/-1}
+.se-ex{display:flex;flex-direction:column;gap:var(--sp-2)}
+.se-exh{display:flex;align-items:center;gap:var(--sp-2)}
+.se-exh .k-exbtn{flex:1 1 auto;min-width:0}
+.se-row{display:grid;gap:var(--sp-2);align-items:center}
+.se-three{grid-template-columns:28px 1fr 1fr 1fr var(--tap)}
+.se-two{grid-template-columns:28px 1fr 1fr var(--tap)}
+.se-one{grid-template-columns:28px 1fr var(--tap)}
+.se-row input{height:var(--tap);padding:0 var(--sp-2);text-align:center}
+.se-row .iconbtn,.se-exh .iconbtn{width:var(--tap);height:var(--tap);background:none}
+.se-m{text-align:center;font-weight:700;color:var(--fg-2)}
+.se-hd{font-size:var(--fs-xs);font-weight:600;color:var(--fg-2);text-align:center}
+.se-hd>span{display:inline-flex;align-items:center;justify-content:center}
 /* My programs (ui/screen-plans.js): two ways to add, then every folder as a head
    (fold · name · count · menu) over its rows. Spacing is the kit's tokens only. */
 /* the Programs header: its two make-buttons are icons, 44 px square (Ivan, 15 Dec, Q1) */
@@ -4415,6 +4431,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/profile.js"></script>
 <script src="js/data/strings/prog.js"></script>
 <script src="js/data/strings/ready.js"></script>
+<script src="js/data/strings/sedit.js"></script>
 <script src="js/data/strings/share.js"></script>
 <script src="js/data/strings/stats.js"></script>
 <script src="js/data/strings/supp.js"></script>

@@ -812,6 +812,8 @@ function histOpen(id){
   const st=sessionStats(s);
   let h='<div class="hsheet"><div class="hhead"><div class="grow"><b>'+esc(histName(s))+'</b>'+
     '<span class="tiny dim">'+fmtD(s.date)+(s.week?' · тиждень '+s.week:'')+(s.place?' · '+esc(s.place):'')+'</span></div>'+
+    /* Edit, as Hevy and Strong have it (audit TRK-6): a typo stayed in records and volume for good. */
+    '<button type="button" class="iconbtn" aria-label="'+esc(t('sedit.edit'))+'" onclick="histEdit(\''+s.id+'\')">'+icon('edit',20)+'</button>'+
     '</div>'+
     '<div class="hstats"><div><b class="num">'+(s.durationMin||0)+'</b><span>хв</span></div>'+
     '<div><b class="num">'+st.sets+'</b><span>робочих сетів</span></div>'+
@@ -845,6 +847,192 @@ function histDel(id){
     dropRec('sess',id);
     ST.sessions=ST.sessions.filter(x=>x.id!==id);save();closeSheet();render()});
 }
+
+/* ── Editing a finished workout (audit TRK-6, 15 Dec) ─────────────────────
+   A finished workout could only be deleted whole: 102.5 typed for 92.5, or
+   one rep too many, stayed in records, the estimated max, volume and the
+   progression for good. Hevy and Strong both let a finished workout be
+   edited, and so does this: weight, reps and reserve of a set, a set or a
+   movement added or taken out, the date, start, length and note.
+
+   A screen of its own (it takes typing), built from the kit. The working copy
+   lives in the form-draft layer as one field, se_doc: drawn with the workout
+   as it was, so the Save test (uiDirty) and the draft both see any change —
+   a set typed, added or removed — and a page iOS reloaded comes back with it.
+   The visible fields write into that copy and are not kept on their own.
+
+   Saved, the record is replaced whole and stamped `at` (a decision): the
+   merge takes a stamped record whole from whoever decided later, sets and
+   movements inside it included (data/sync.js, syncMerge), so a set taken out
+   stays out on the other device. Records, the estimated max, volume, the
+   weekly report and the next session's loads are all read from the sessions
+   when they are drawn, so they follow. What the session's feedback already
+   did to the plan is left as it was: that answer was about how the muscle
+   felt, which an edit of a number does not change. */
+let SEDIT=null;     // {id, orig, doc}: this screen's working copy; the draft se:<id> is what keeps it
+const seTrack=exId=>exTrack(exById(exId));
+const seTime=ms=>{if(!(ms>0))return'';const d=new Date(ms);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function seDocOf(s){
+  return{date:s.date||'',time:seTime(s.started),dur:s.durationMin!=null&&s.durationMin!==''?String(s.durationMin):'',note:s.note||'',
+    entries:JSON.parse(JSON.stringify(s.entries||[])).map(function(en){
+      en.sets=(en.sets||[]).filter(function(x){return x&&x.done!==false});return en})};
+}
+function seOpen(id){
+  const s=ST.sessions.find(function(x){return x.id===id}); if(!s)return null;
+  if(SEDIT&&SEDIT.id===id)return SEDIT;
+  const orig=seDocOf(s), r=formDraftOf('se:'+id);
+  let doc=orig;
+  if(r&&r.f&&r.f.se_doc)try{const x=JSON.parse(r.f.se_doc);if(x&&Array.isArray(x.entries))doc=x}catch(e){}
+  SEDIT={id:id,orig:JSON.stringify(orig),doc:doc};
+  return SEDIT;
+}
+function histEdit(id){
+  if(!ST.sessions.some(function(x){return x.id===id}))return;
+  SEDIT=null;
+  closeSheet();go('sessEdit',{id:id});
+}
+/* The working copy into the draft and the Save test, after any change. */
+function seKeep(){
+  const ta=$('#se_doc'); if(!ta||!SEDIT)return;
+  ta.value=JSON.stringify(SEDIT.doc);
+  try{uiFormKeep()}catch(e){}
+  if(typeof uiDirty==='function')uiDirty(ta);
+}
+function seNum(v){const n=decNum(v);return v===''||n===null||isNaN(n)?'':n}
+function seVal(ei,si,k,v){
+  const en=SEDIT&&SEDIT.doc.entries[ei], x=en&&en.sets[si]; if(!x)return;
+  const n=seNum(v);
+  if(k==='w')x.w=n===''?'':Math.round(n/wK(en.exId)*1000)/1000;
+  else if(k==='reps')x.reps=n===''?'':Math.round(n);
+  else if(k==='rir'){x.rir=n===''?'':Math.max(0,Math.round(n));x.fail=x.rir===0}
+  else if(k==='km')x.km=n;
+  else if(k==='min')x.sec=n===''?'':Math.round(n*60);
+  else if(k==='sec')x.sec=n===''?'':Math.round(n);
+  /* Typed over by the person: a number the import flagged as odd is now confirmed. */
+  delete x.odd;
+  seKeep();
+}
+function seField(k,v){if(!SEDIT)return;SEDIT.doc[k]=String(v==null?'':v);seKeep()}
+function seAddSet(ei){
+  const en=SEDIT&&SEDIT.doc.entries[ei]; if(!en)return;
+  const last=en.sets[en.sets.length-1]||{};
+  en.sets.push({w:last.w!=null?last.w:'',reps:last.reps!=null?last.reps:'',rir:'',km:last.km!=null?last.km:'',sec:last.sec!=null?last.sec:'',done:true});
+  seKeep();render();
+}
+/* A set goes at once and Undo puts it back, as in the live workout: nothing is
+   written until Save, and asking before each would be a sheet per tap. */
+function seDelSet(ei,si){
+  const en=SEDIT&&SEDIT.doc.entries[ei]; if(!en||!en.sets[si])return null;
+  const was=en.sets.splice(si,1)[0];
+  seKeep();render();
+  return function(){const e2=SEDIT&&SEDIT.doc.entries[ei];if(!e2)return;e2.sets.splice(si,0,was);seKeep();render()};
+}
+function seDelEx(ei){
+  const en=SEDIT&&SEDIT.doc.entries[ei]; if(!en)return;
+  confirmSheet(t('sedit.delExQ'),t('sedit.delExBody',{name:exTitle(en.exId)}),t('sedit.delExOk'),function(){
+    if(!SEDIT)return;SEDIT.doc.entries.splice(ei,1);seKeep();render()});
+}
+function seAddEx(){
+  pickExercise(function(id){
+    if(!SEDIT||!exById(id))return;
+    SEDIT.doc.entries.push({exId:id,sets:[{w:'',reps:'',rir:'',done:true}]});
+    seKeep();render();
+  });
+}
+function seDirtyNow(){return!!SEDIT&&JSON.stringify(SEDIT.doc)!==SEDIT.orig}
+function seBack(){
+  const id=SEDIT&&SEDIT.id;
+  const leave=function(){SEDIT=null;if(id)uiFormDone('se:'+id);navBack()};
+  if(!seDirtyNow())return leave();
+  confirmSheet(t('sedit.discardQ'),t('sedit.discardB'),t('sedit.discard'),leave);
+}
+function seSave(){
+  const E=SEDIT; if(!E)return;
+  const i=ST.sessions.findIndex(function(x){return x.id===E.id}); if(i<0)return;
+  const s=ST.sessions[i], d=E.doc;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d.date||'')||d.date>today()){toast(t('sedit.future'),{kind:'warn'});return}
+  const entries=d.entries.map(function(en){
+    const tk=seTrack(en.exId);
+    return Object.assign({},en,{sets:en.sets.filter(function(x){return setHasWork(x,tk)}).map(function(x){return Object.assign({},x,{done:true})})});
+  }).filter(function(en){return en.sets.length});
+  if(!entries.length){toast(t('sedit.empty'),{kind:'warn'});return}
+  const dur=Math.max(0,Math.round(+String(d.dur).replace(',','.')||0));
+  const out=Object.assign({},s,{date:d.date,entries:entries,note:String(d.note||'').trim(),durationMin:dur,at:Date.now()});
+  if(/^\d{2}:\d{2}$/.test(d.time||'')){
+    const st=new Date(d.date+'T'+d.time+':00').getTime();
+    if(isFinite(st)){out.started=st;out.ended=st+dur*60000}
+  }
+  /* Newest first, as commitSession keeps them, also when the date moved. */
+  ST.sessions.splice(i,1);
+  let at=ST.sessions.findIndex(function(x){return x.date<=out.date}); if(at<0)at=ST.sessions.length;
+  ST.sessions.splice(at,0,out);
+  /* The friends' feed holds a row per workout: it is sent again. */
+  try{CL().synced[out.id]=0}catch(e){}
+  save();
+  uiFormDone('se:'+E.id);SEDIT=null;
+  haptic('ok');toast(t('sedit.saved'),{kind:'ok'});
+  navBack();
+  try{cloudPush()}catch(e){}
+}
+function seSetRow(en,ei,x,si,tk){
+  const n=si+1, mk=setMark(x,en,si);
+  const inp=function(id,k,val,label,mode){
+    return'<input type="text" inputmode="'+(mode||'decimal')+'" autocomplete="off" data-nodraft id="'+id+'" aria-label="'+esc(label)+'" value="'+esc(val===''||val==null?'':String(val))+'"'+
+      ' oninput="seVal('+ei+','+si+',\''+k+'\',this.value)">';
+  };
+  let cells;
+  if(tk==='dist')cells=inp('se_w_'+ei+'_'+si,'km',x.km,t('sedit.kmA',{n:n}))+inp('se_r_'+ei+'_'+si,'min',x.sec>0?Math.round(x.sec/6)/10:'',t('sedit.minA',{n:n}));
+  else if(tk==='time')cells=inp('se_r_'+ei+'_'+si,'sec',x.sec,t('sedit.secA',{n:n}),'numeric');
+  else if(tk==='dur')cells=inp('se_r_'+ei+'_'+si,'min',x.sec>0?Math.round(x.sec/6)/10:'',t('sedit.minA',{n:n}));
+  else cells=inp('se_w_'+ei+'_'+si,'w',x.w===''||x.w==null?'':wShow(x.w,en.exId),t('sedit.wA',{n:n}))+
+    inp('se_r_'+ei+'_'+si,'reps',x.reps,t('sedit.rA',{n:n}),'numeric')+
+    inp('se_i_'+ei+'_'+si,'rir',x.warm?'':(x.fail?0:x.rir),t('sedit.iA',{n:n}),'numeric');
+  const dk=delKey('','',function(){return seDelSet(ei,si)},t('sedit.setGone',{n:n}));
+  return'<div class="se-row se-'+(tk==='dist'?'two':(tk==='time'||tk==='dur')?'one':'three')+'"><span class="se-m num">'+mk+'</span>'+cells+
+    '<button type="button" class="iconbtn" aria-label="'+esc(t('sedit.delSet',{n:n}))+'" onclick="askDel(\''+dk+'\')">'+icon('trash',18)+'</button></div>';
+}
+function seExBlock(en,ei){
+  const tk=seTrack(en.exId), name=exTitle(en.exId);
+  const head=tk==='dist'?[t('sedit.km'),t('sedit.min')]:tk==='time'?[t('sedit.sec')]:tk==='dur'?[t('sedit.min')]:
+    [t('sedit.kg'),t('sedit.reps'),'RIR'];
+  return'<section class="se-ex">'+
+    '<div class="se-exh">'+uiExBtn({id:en.exId,size:34,onclick:"openEx('"+esc(en.exId)+"')"})+
+      '<button type="button" class="iconbtn" aria-label="'+esc(t('sedit.delEx',{name:name}))+'" onclick="seDelEx('+ei+')">'+icon('trash',18)+'</button></div>'+
+    '<div class="se-row se-'+(head.length===2?'two':head.length===1?'one':'three')+' se-hd"><span>'+esc(t('sedit.set'))+'</span>'+
+      head.map(function(h){return'<span>'+esc(h)+(h==='RIR'?abbrInfo('RIR'):'')+'</span>'}).join('')+'<span></span></div>'+
+    en.sets.map(function(x,si){return seSetRow(en,ei,x,si,tk)}).join('')+
+    (trackHasSets(tk)?uiBtn(t('sedit.addSet'),'seAddSet('+ei+')','ghost'):'')+
+    '</section>';
+}
+function viewSessEdit(p){
+  const E=seOpen(p&&p.id);
+  if(!E){NAV.pop();return viewBroken(new Error('sessEdit'))}
+  const d=E.doc, dirty=seDirtyNow();
+  const fields=uiList([
+    '<div class="k-row se-fields">'+uiField({id:'se_date',label:t('sedit.date'),type:'date',value:d.date,oninput:"seField('date',this.value)"})+
+      uiField({id:'se_time',label:t('sedit.start'),type:'time',value:d.time,oninput:"seField('time',this.value)"})+
+      uiField({id:'se_dur',label:t('sedit.dur'),mode:'numeric',value:d.dur,oninput:"seField('dur',this.value)"})+'</div>'
+  ]);
+  const note='<label class="k-field"><span class="k-flabel">'+esc(t('sedit.note'))+'</span>'+
+    '<textarea id="se_note" data-nodraft rows="2" placeholder="'+esc(t('sedit.notePh'))+'" oninput="seField(\'note\',this.value)">'+esc(d.note||'')+'</textarea></label>';
+  setTimeout(function(){
+    const ta=$('#se_doc'); if(!ta||!SEDIT||SEDIT.id!==E.id)return;
+    ta.value=JSON.stringify(SEDIT.doc);
+    uiFormDraft('se:'+E.id,'.k-screen');
+    ['se_date','se_time','se_dur'].forEach(function(id){const el=$('#'+id);if(el)el.setAttribute('data-nodraft','')});
+    if(typeof uiDirty==='function')uiDirty(ta);
+  },0);
+  return uiScreen({title:t('sedit.edit'),back:'seBack()',
+    body:uiStack(fields,note,
+      d.entries.map(seExBlock).join(''),
+      uiBtn(t('sedit.addEx'),'seAddEx()'))+
+      '<textarea id="se_doc" hidden aria-label="'+esc(t('sedit.form'))+'">'+esc(E.orig)+'</textarea>',
+    bar:'<button type="button" class="k-btn primary grow'+(dirty?'':' k-idle')+'" data-save onclick="seSave()">'+esc(t('sedit.save'))+'</button>'});
+}
+if(typeof uiFormDef==='function')uiFormDef('se',{get title(){return t('sedit.form')},open:function(f,id){
+  const k=String(id||'').slice(3);
+  if(k&&ST.sessions.some(function(x){return x.id===k})){SEDIT=null;go('sessEdit',{id:k})}else formDraftDrop(id);
+}});
 
 /* Their own photo, from the phone's library or camera. Cut to a centred
    square and kept small (256 px JPEG, ~15 KB) right in the profile, so it
