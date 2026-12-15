@@ -161,10 +161,13 @@ function finStrength(sess){
        out when its numbers equal the record line's (Ivan, 15 Dec: «Да, звісно»). */
     const same=top&&B.real&&top.w===B.real.w&&top.reps===B.real.reps;
     const what=[top&&!same?t('lift.newTop',{set:liftSet(top.w,top.reps)}):'',rp?t('lift.newReps',{n:rp.n,w:liftKg(rp.w)}):''].filter(Boolean);
+    /* The badge sits right after the name, on its line, and drops under a long one — not floating
+       in the middle of the row (Ivan, 15 Dec: «Мені подобається варіант Б»). */
     rows.push('<div class="lrow" data-ex="'+esc(en.exId)+'"'+(nb.length?' data-best="1"':'')+'><div class="grow" style="min-width:0">'+
-      '<span class="nm sm">'+usr(exNameIn(exById(en.exId)))+'</span><div class="tiny dim num">'+esc(line)+'</div>'+
-      what.map(w=>'<div class="tiny num" style="color:var(--ok)">'+esc(w)+'</div>').join('')+'</div>'+
-      (nb.length?'<span class="pill ok">'+icon('star',14)+'<span>'+esc(t('lift.newBest'))+'</span></span>':'')+'</div>');
+      '<div class="finnm"><span class="nm sm">'+usr(exNameIn(exById(en.exId)))+'</span>'+
+      (nb.length?'<span class="finpr">'+icon('star',11)+'<span>'+esc(t('lift.newBest'))+'</span></span>':'')+'</div>'+
+      '<div class="tiny dim num">'+esc(line)+'</div>'+
+      what.map(w=>'<div class="tiny num" style="color:var(--ok)">'+esc(w)+'</div>').join('')+'</div></div>');
   });
   return rows.length?'<div class="sectitle">'+esc(t('lift.strength'))+abbrInfo('E1RM')+'</div><div class="card finstr">'+rows.join('')+'</div>':'';
 }

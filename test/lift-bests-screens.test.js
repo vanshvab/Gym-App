@@ -56,7 +56,8 @@ const WANT={
       await a.page.evaluate(()=>{
         ST.draft={id:'q_sum',date:'2026-02-12',start:Date.now()-3600e3,dayName:'',entries:[
           {exId:'s_bench_press',sets:[{w:127.5,reps:1,done:true,rir:0},{w:100,reps:6,done:true,rir:2}]},
-          {exId:'s_deadlift',sets:[{w:140,reps:5,done:true}]}]};
+          {exId:'s_deadlift',sets:[{w:140,reps:5,done:true}]},
+          {exId:'s_iso_lateral_lat_pulldown',sets:[{w:70,reps:10,done:true}]}]};
         NAV=[{screen:'finish',params:{}}];render()});
       await a.page.waitForTimeout(150);
       const bench=await a.textOf('.finstr [data-ex="s_bench_press"]');
@@ -74,6 +75,30 @@ const WANT={
       const bench=await a.textOf('.finstr [data-ex="s_bench_press"]');
       ok(W.rec.test(bench),'record line missing: '+bench);
       ok(!W.top.test(bench),'the heaviest set repeats the record: '+bench);
+    });
+    /* What Ivan saw (15 Dec): the «☆ Новий рекорд» pill floating in the vertical middle of the row,
+       beside the grey and green lines. Picked variant B: right after the name, on its line; under a
+       name too long to leave room. The long one is 68 × 10 beaten by 70 × 10 in the real export. */
+    await t(lang+': the new-record badge sits on the name\'s line, not in the middle of the row',async()=>{
+      const g=await a.value(`(function(){const r=document.querySelector('.finstr [data-ex="s_bench_press"]'),
+        n=r.querySelector('.nm'),b=r.querySelector('.finpr,.pill');if(!b)return null;
+        const R=r.getBoundingClientRect(),N=n.getBoundingClientRect(),B=b.getBoundingClientRect();
+        return {nc:(N.top+N.bottom)/2,bc:(B.top+B.bottom)/2,rc:(R.top+R.bottom)/2,bl:B.left,nr:N.right}})()`);
+      ok(g,'no badge on the bench row');
+      ok(Math.abs(g.bc-g.nc)<=3,'badge not on the name line: '+JSON.stringify(g));
+      ok(g.bl>=g.nr,'badge not after the name: '+JSON.stringify(g));
+      ok(Math.abs(g.bc-g.rc)>6,'badge in the middle of the row: '+JSON.stringify(g));
+    });
+    await t(lang+': under a long name the badge drops below the name, left-aligned with it',async()=>{
+      const g=await a.value(`(function(){const r=document.querySelector('.finstr [data-ex="s_iso_lateral_lat_pulldown"]'),
+        n=r.querySelector('.nm'),b=r.querySelector('.finpr,.pill'),l=r.querySelector('.tiny.dim');if(!b)return null;
+        const N=n.getBoundingClientRect(),B=b.getBoundingClientRect(),L=l.getBoundingClientRect();
+        return {nb:N.bottom,nl:N.left,nr:N.right,bt:B.top,bb:B.bottom,bl:B.left,lt:L.top}})()`);
+      ok(g,'no badge on the long-name row');
+      const under=g.bt>=g.nb-1&&g.bb<=g.lt+1&&Math.abs(g.bl-g.nl)<=1, beside=g.bl>=g.nr&&g.bb<=g.nb+3&&g.bt>=g.nb-24;
+      /* «Вертикальна тяга в тренажері з незалежними важелями» leaves no room on a 390 pt screen;
+         the English name is short enough to keep the badge beside it */
+      ok(lang==='uk'?under:(under||beside),'badge neither beside nor under the name: '+JSON.stringify(g));
     });
     await t(lang+': no page errors',async()=>{ok(!a.errors.length,a.errors.join(' | '))});
     await a.close();
