@@ -2003,6 +2003,41 @@
   "block": "log",
   "view": "як є"
  },
+ "log|slider|Back · soreness now": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log|slider|Biceps · soreness now": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log|slider|Chest · soreness now": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log|slider|Front delts · soreness now": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log|slider|Triceps · soreness now": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
  "log|textbox|Reps, set #": {
   "tab": "train",
   "mode": "gym",

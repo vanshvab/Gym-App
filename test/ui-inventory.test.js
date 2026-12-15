@@ -71,7 +71,7 @@ function INV(o){
     /* numbers and dates move with the data, not with the design */
     return n.replace(/\d+([.,:]\d+)*/g,'#').slice(0,48);
   };
-  const SEL='button,a[href],a[onclick],input:not([type=hidden]),select,textarea,[role=button],[role=tab],[role=switch],[role=checkbox],[role=radio],[role=menuitem],[onclick]';
+  const SEL='button,a[href],a[onclick],input:not([type=hidden]),select,textarea,[role=button],[role=tab],[role=switch],[role=checkbox],[role=radio],[role=slider],[role=menuitem],[onclick]';
   [...o.root.querySelectorAll(SEL)].forEach(function(e){
     if(!vis(e))return;
     /* a clickable wrapper around real buttons is not itself a control */
