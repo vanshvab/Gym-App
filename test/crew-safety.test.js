@@ -32,7 +32,8 @@ async function wire(page,W){
     await route.fulfill({status:res.status,headers:hdr,body:Buffer.from(await res.arrayBuffer())});
   });
 }
-const SIGNIN=u=>`CL().token=${JSON.stringify(u.token)};CL().user={handle:${JSON.stringify(u.handle)},name:${JSON.stringify(u.handle)}};`;
+/* signed in, with the one-time «who sees your workouts» already answered (screen-crew.js visFirstAsk) */
+const SIGNIN=u=>`CL().token=${JSON.stringify(u.token)};CL().user={handle:${JSON.stringify(u.handle)},name:${JSON.stringify(u.handle)}};ST.settings.feedVis={v:'all',at:1};`;
 const q=(W,sql,...a)=>W.DB.db.prepare(sql).all(...a);
 const CYR=/[А-Яа-яІіЇїЄєҐґ]/;
 

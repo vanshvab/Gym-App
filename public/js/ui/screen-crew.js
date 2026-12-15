@@ -33,12 +33,19 @@ function viewCrew(){
   /* The beta draws the Clean look (ui/crew-look.js, Ivan 13 Dec); the classic design draws these.
      Feed and Together keep their content inside the look's root (its 44 px taps). */
   const clean=crewLook()==='clean', wrap=function(x){return clean?'<div class="cl-root cl-clean">'+x+'</div>':x};
-  if(CREW==='feed')return h+wrap(renderFeed(d));
+  /* The Feed: the server's copy of who sees your workouts kept in step, and the
+     question asked the first time it opens (visFirstAsk, below). */
+  if(CREW==='feed'){visPush();visFirstAsk();return h+wrap(renderFeed(d))}
   if(CREW==='friends')return h+(clean?clFriends(d):renderFriends(d));
   if(CREW==='invites')return h+wrap(renderInvites(d));
   return h+(clean?clChats(d):renderChats(d));
 }
-function setCrew(k){CREW=k;CREWDATA[k]=undefined;delete CREWBUSY[k];CHAT=null;render()}
+function setCrew(k){CREW=k;CREWDATA[k]=undefined;delete CREWBUSY[k];CHAT=null;if(k==='feed'&&!FIND.busy)FIND.data=undefined;render()}
+/* Beside the title on the Feed: Find athletes (the person with a plus). */
+function crewHeadRight(){
+  if(!signedIn()||CREW!=='feed')return'';
+  return'<button type="button" class="iconbtn fa-head" aria-label="'+esc(t('crew.find.title'))+'" onclick="findOpen()">'+icon('userPlus',22)+'</button>';
+}
 async function loadCrew(){
   const k=CREW;
   const route={feed:'feed',friends:'friends',invites:'invites',chats:'messages'}[k];
@@ -47,28 +54,231 @@ async function loadCrew(){
   if(CREW===k)renderBg();
 }
 
-/* ---------- feed ---------- */
+/* ---------- feed ----------
+   A post as Hevy draws one (Ivan, 15 Dec: «Ці ок»; his screenshot of the old
+   card: a big «you» pill, the programme as a huge pill, the movements as a
+   run-on paragraph). Who and when, the title with its records, three numbers
+   with their names over them, the first three movements as the mannequin with
+   «5 сетів · Name», how many more, and the likes and comments in words beside
+   the icons. The programme is a quiet line under the title. */
+const FEED_EX=3;                          // movements drawn on a card; the rest are counted
 function renderFeed(d){
   const f=d.feed||[];
-  if(!f.length)return'<div class="empty"><b>'+esc(t('crew.feedEmpty'))+'</b>'+
+  const strip=findStrip();
+  if(!f.length)return strip+'<div class="empty"><b>'+esc(t('crew.feedEmpty'))+'</b>'+
     '<p class="sm">'+esc(t('crew.feedEmptyHow'))+'</p></div>';
-  return'<div class="feed">'+f.map(w=>
-    '<div class="card fcard">'+
-      '<div class="spread"><div class="favrow">'+avaFor(w.handle,w.name,w.ava)+'<div><b class="sm">'+esc(w.name)+'</b>'+
-      (w.mine?' <span class="pill">'+esc(t('crew.you'))+'</span>':'')+
-      '<div class="tiny dim">@'+esc(w.handle)+' · '+fmtD(w.date)+'</div></div></div>'+
-      (w.meso?'<span class="pill cool">'+esc(w.meso)+(w.week?' W'+w.week:'')+'</span>':'')+'</div>'+
-      '<div class="ftitle">'+(w.title?usr(w.title):esc(t('crew.workout')))+'</div>'+
-      '<div class="row tiny muted fstats">'+
-      '<span>'+esc(t('crew.stat.time'))+' <b class="num">'+esc(t('crew.min',{n:w.duration_min||0}))+'</b></span>'+
-      '<span>'+esc(t('crew.stat.sets'))+' <b class="num">'+(w.sets||0)+'</b></span>'+
-      (w.stim!=null?'<span>'+esc(t('crew.stat.stim'))+' <b class="num">'+w.stim+'</b></span>'
-        :'<span>'+esc(t('crew.stat.volume'))+' <b class="num">'+esc(t('crew.kg',{n:Math.round(w.volume_kg||0)}))+'</b></span>')+'</div>'+
-      (w.exercises&&w.exercises.length?'<div class="tiny dim fexs">'+
-        w.exercises.map(e=>esc(e.sets+' × ')+usr(e.name)).join(' · ')+'</div>':'')+
-      feedActions(w)+
-      '</div>').join('')+'</div>';
+  return'<div class="feed">'+strip+f.map(feedCard).join('')+'</div>';
 }
+/* "5h ago" while it is the day it was trained, then "Yesterday", then the date. */
+function feedWhen(w){
+  const at=+w.at||0, day=at?new Date(at):null;
+  const same=day&&iso(day)===w.date;
+  if(same){
+    const s=Math.max(0,(Date.now()-at)/1000);
+    if(s<90)return t('crew.ago.now');
+    if(s<3600)return t('crew.ago.min',{n:Math.round(s/60)});
+    if(s<86400)return t('crew.ago.h',{n:Math.floor(s/3600)});
+  }
+  if(w.date===addDays(today(),-1))return t('crew.ago.yday');
+  return fmtD(w.date);
+}
+function feedDur(min){
+  const m=Math.max(0,Math.round(+min||0));
+  return m<60?t('crew.min',{n:m}):t('crew.hm',{h:Math.floor(m/60),m:m%60});
+}
+/* The poster's movement, read by the reader: the catalogue's own entry when the
+   post carries its id (or names it exactly), so it is drawn as the mannequin and
+   named in the reader's language; the name as it was sent otherwise. */
+function feedEx(x){
+  const id=x&&x.id, byId=id&&typeof exById==='function'?exById(id):null;
+  const e=byId||(x&&x.name?CAT.find(function(c){return c.name===x.name||(hasOwn(EXN,c.id)&&EXN[c.id][0]===x.name)}):null);
+  return{e:e,name:e?esc(exNameIn(e)):usr(x&&x.name||'')};
+}
+function feedCard(w){
+  const ex=(w.exercises||[]), n=Math.max(+w.ex_n||0,ex.length), more=n-Math.min(FEED_EX,ex.length);
+  const stat=function(k,v){return'<span class="fcol"><span>'+esc(t(k))+'</span><b class="num">'+esc(v)+'</b></span>'};
+  const counts=[w.likes?t('crew.nLikes',{n:w.likes}):'',w.comments?t('crew.nComments',{n:w.comments}):''].filter(Boolean).join(' · ');
+  const menu=w.mine?'':'<button type="button" class="fact fmenu" aria-label="'+esc(t('crew.more'))+'" onclick="safMore({handle:\''+esc(w.handle)+'\',kind:\'workout\',id:\''+esc(w.id)+'\',friend:'+(w.friend!==false)+'})">'+icon('more',20)+'</button>';
+  return'<article class="card fcard" data-w="'+esc(w.id)+'">'+
+    '<div class="fhead">'+avaFor(w.handle,w.name,w.ava)+'<div class="grow"><b class="fname">'+usr(w.name)+'</b>'+
+      '<span class="fwhen">'+esc(feedWhen(w))+'</span></div>'+menu+'</div>'+
+    '<div class="ftrow"><h3 class="ftitle grow">'+(w.title?usr(w.title):esc(t('crew.workout')))+'</h3>'+
+      (w.prs>0?'<span class="fpr">'+icon('star',12)+esc(t('crew.nPrs',{n:w.prs}))+'</span>':'')+'</div>'+
+    (w.meso?'<p class="fmeso">'+usr(w.meso)+(w.week?' · W'+(+w.week):'')+'</p>':'')+
+    '<div class="fcols">'+stat('crew.stat.time',feedDur(w.duration_min))+
+      stat('crew.stat.volume',t('crew.kg',{n:Math.round(w.volume_kg||0)}))+
+      stat('crew.stat.sets',String(w.sets||0))+
+      (w.stim!=null?stat('crew.stat.stim',String(w.stim)):'')+'</div>'+
+    (ex.length?'<div class="fexl">'+ex.slice(0,FEED_EX).map(function(x){const r=feedEx(x);
+      return'<div class="fexr">'+exPic(r.e||{name:x.name},36,{fig:1})+'<span><b>'+esc(t('crew.nSets',{n:+x.sets||0}))+'</b> · '+r.name+'</span></div>'}).join('')+
+      (more>0?'<p class="fmore">'+esc(t('crew.moreEx',{n:more}))+'</p>':'')+'</div>':'')+
+    '<div class="ffoot"><span class="fcount">'+esc(counts)+'</span>'+feedActions(w)+'</div>'+
+  '</article>';
+}
+/* ---------- Find athletes: the strip on the Feed, its screen, following ----------
+   The server lists only open adults (worker/social.js); this side draws them and
+   keeps the answer for the visit. Asked once per Feed visit and on the screen;
+   arrives after an await, so it redraws with renderBg(). */
+const FIND={data:undefined,busy:false,err:null};
+const FIND_STRIP=10;                     // faces in the strip; the screen has the lists
+function findCity(){const p=typeof locPlace==='function'?locPlace():null;return p&&+p.cityId>0?+p.cityId:0}
+async function findLoad(){
+  if(FIND.busy)return; FIND.busy=true;
+  const c=findCity();
+  try{FIND.data=await api('discover'+(c?'?city='+c:''));FIND.err=null}
+  catch(e){FIND.data=null;FIND.err=e}
+  FIND.busy=false;
+  renderBg();
+}
+function findWant(){if(FIND.data===undefined&&!FIND.busy&&signedIn())setTimeout(findLoad,0)}
+function findWhy(p){
+  const w=p.why||{};
+  if(w.k==='mutual')return t('crew.find.mutual',{n:w.n});
+  if(w.k==='via')return t('crew.find.via',{name:w.name||''});
+  if(w.k==='active')return t('crew.find.active',{n:w.n});
+  if(w.k==='city'){const pl=typeof locPlace==='function'?locPlace():null;return t('crew.find.city',{city:pl?locCityLabel(pl):''})}
+  return'';
+}
+/* Everyone the server suggested, once each: friends of friends, the same city, the most active. */
+function findPeople(){
+  const d=FIND.data||{}, seen={}, out=[];
+  [].concat(d.know||[],d.near||[],d.active||[]).forEach(function(p){if(!seen[p.handle]){seen[p.handle]=1;out.push(p)}});
+  return out;
+}
+function findBtn(p,cls){
+  const on=p.rel==='accepted', req=p.rel==='pending';
+  return uiBtn(t(on?'crew.find.following':req?'crew.find.requested':'crew.find.follow'),
+    "findFollow('"+esc(p.handle)+"',this)",(on||req?'fa-sec':'primary')+(cls?' '+cls:''),' data-h="'+esc(p.handle)+'"');
+}
+function findStrip(){
+  findWant();
+  const ps=findPeople().slice(0,FIND_STRIP);
+  if(!ps.length)return'';
+  return'<section class="fa-grp"><div class="fa-sech"><h3>'+esc(t('crew.find.title'))+'</h3>'+
+    '<button type="button" class="fa-all" onclick="findOpen()">'+esc(t('crew.find.all'))+'</button></div>'+
+    '<div class="hstrip fa-strip">'+ps.map(function(p){
+      return'<div class="fa-pcard">'+avaFor(p.handle,p.name,0,'fa-ava')+'<b>'+usr(p.name)+'</b><small>'+esc(findWhy(p))+'</small>'+findBtn(p)+'</div>';
+    }).join('')+'</div></section>';
+}
+function findOpen(){go('athletes')}
+function findRow(p){
+  return'<div class="fa-row">'+avaFor(p.handle,p.name,0,'fa-ava')+'<span class="grow"><b>'+usr(p.name)+'</b><small>'+esc(findWhy(p)||'@'+p.handle)+'</small></span>'+findBtn(p)+'</div>';
+}
+function findList(title,ps){return ps.length?'<div class="k-group"><div class="k-sec">'+esc(title)+'</div><div class="k-list fa-list">'+ps.map(findRow).join('')+'</div></div>':''}
+function viewAthletes(){
+  findWant();
+  const d=FIND.data, city=findCity();
+  const bar='<button type="button" class="cl-search fa-search" onclick="openSearch(\'athletes\')">'+icon('search',18)+'<span>'+esc(t('crew.find.search'))+'</span></button>';
+  let body;
+  if(d===undefined)body=uiSkel(4);
+  else if(d===null)body='<div class="empty"><p class="sm">'+esc(FIND.err&&FIND.err.status===429?t('crew.find.many'):t('crew.err.other'))+'</p>'+uiBtn(t('crew.retry'),'FIND.data=undefined;findLoad()','primary')+'</div>';
+  else{
+    /* Location: asked for once, on a card, until a city is set; then the same city instead. */
+    const loc=city?findList(t('crew.find.near'),d.near||[]):
+      '<section class="fa-ask"><h3>'+esc(t('crew.find.locT'))+'</h3><p>'+esc(t('crew.find.locSub'))+'</p>'+
+      uiBtn(t('crew.find.locBtn'),"go('loc')",'primary')+'<p class="fa-note">'+esc(t('crew.find.locSafe'))+'</p></section>';
+    const none=!(d.know||[]).length&&!(d.active||[]).length&&!(d.near||[]).length;
+    body=uiStack(findList(t('crew.find.know'),d.know||[]),loc,findList(t('crew.find.activeT'),d.active||[]),
+      none?'<p class="cl-quiet">'+esc(t('crew.find.none'))+'</p>':'');
+  }
+  return uiScreen({title:t('crew.find.title'),body:uiStack(bar,body)});
+}
+/* Follow, take a request back, unfollow: one button, its state from the server. */
+async function findFollow(h,el){
+  const all=findPeople().concat(Object.keys(CL_LOOK).map(function(k){return CL_LOOK[k]}));
+  const p=all.find(function(x){return x&&x.handle===h})||{handle:h,rel:'none'};
+  const was=p.rel||p.follow||'none';
+  try{
+    const r=await uiBusy(el,function(){return api('follow',{method:was==='none'?'POST':'DELETE',body:{handle:h}})});
+    all.forEach(function(x){if(x&&x.handle===h){x.rel=r.status;x.follow=r.status}});
+    /* their workouts join the feed: it is read again when it is next drawn */
+    if(r.status==='accepted'||was==='accepted')CREWDATA.feed=undefined;
+    const box=document.getElementById('slive'), u=CL_LOOK[h];
+    if(box&&u)box.innerHTML=tr(findFound(u));
+    render();
+  }catch(e){toast(e.status===429?t('crew.find.many'):t('crew.err.other'),{kind:'warn'})}
+}
+/* ---------- who sees your workouts ----------
+   Ivan: «Усі і по дефолту. Але людина може це змінити», «Ні, не при реєстрації.
+   Коли відкриває цей екран. Або десь з налаштувань.» A decision, stored with `at`
+   (SYNC_DECISIONS settings.feedVis): asked once, the first time the Feed opens
+   with Everyone ready to confirm — the choice is shown, not made silently (GDPR
+   Art. 25) — and kept in Settings → Privacy after that. Until it is confirmed
+   the server keeps the account closed (worker/social.js).
+   Under 18 (Ivan, 15 Dec, «Це ок», as on Instagram): one more answer, shown only
+   then, stored in the same record with the same `at` — whether to appear among
+   Active athletes (off until the person turns it on). The same-city list never
+   shows an under-18, whatever is chosen; the server holds that. */
+function visRec(){const v=ST.settings&&ST.settings.feedVis;return v&&typeof v==='object'&&(v.v==='all'||v.v==='approve')?v:null}
+function visOf(){const r=visRec();return r?r.v:'all'}
+function visAnswered(){const r=visRec();return!!(r&&r.at>0)}
+function visTeen(){const r=visRec();return!!(r&&r.teen===true)}
+function visMinor(){return typeof ageMinorNow==='function'&&ageMinorNow()}
+function visSet(v,teen){
+  ST.settings.feedVis={v:v==='approve'?'approve':'all',at:Date.now(),teen:teen==null?visTeen():teen===true};
+  save();VISSENT=false;visPush();
+}
+/* The server holds its own copy, which decides who may follow: sent when the
+   choice changes and once per visit to the Feed (another phone may have changed
+   it, and the city follows the Location screen's "Visible" switch). */
+let VISSENT=false, VISASKED=false, VISPICK='all', VISTEEN=false;
+function visPush(){
+  if(VISSENT||!signedIn()||!visAnswered())return;
+  VISSENT=true;
+  const r=visRec(), sh=typeof locShared==='function'?locShared():null, pl=typeof locPlace==='function'?locPlace():null;
+  api('social/me',{method:'POST',body:{vis:r.v,teen:r.teen===true,at:r.at,city_id:sh&&pl&&+pl.cityId>0?+pl.cityId:null}}).catch(function(){VISSENT=false});
+}
+function visOpt(v,on,run){
+  return'<button type="button" class="visopt'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" onclick="'+run+'(\''+v+'\')">'+
+    '<span class="visic">'+icon(v==='all'?'globe':'lock',20)+'</span>'+
+    '<span class="grow"><b>'+esc(t(v==='all'?'crew.vis.all':'crew.vis.approve'))+'</b><small>'+esc(t(v==='all'?(visMinor()?'crew.vis.allSubTeen':'crew.vis.allSub'):'crew.vis.approveSub'))+'</small></span>'+
+    '<span class="visradio" aria-hidden="true"></span></button>';
+}
+/* first: the one-time question on the Feed; otherwise the section of Settings. */
+function visSheet(first){
+  const cur=first?VISPICK:visOf(), run=first?'visPick':'visTap';
+  let h=first?'':'<button class="backlink" onclick="setSheet()">‹ '+esc(t('crew.vis.settings'))+'</button>';
+  h+='<h3 id="vissh">'+esc(t(first?'crew.vis.q':'crew.vis.title'))+'</h3>'+
+    '<div class="visopts" role="radiogroup" aria-label="'+esc(t('crew.vis.title'))+'">'+visOpt('all',cur==='all',run)+visOpt('approve',cur==='approve',run)+'</div>';
+  if(visMinor()&&cur==='all')h+='<div class="visteen">'+switchRow(t('crew.vis.teen'),first?VISTEEN:visTeen(),first?'visTeenPick':'visTeenTap',{sub:t('crew.vis.teenSub')})+'</div>';
+  if(first)h+='<div class="visgo">'+uiBtn(t('crew.vis.confirm'),'visConfirm()','primary')+'<p class="fa-note">'+esc(t('crew.vis.later'))+'</p></div>';
+  sheet(h);
+}
+function visPick(v){VISPICK=v==='approve'?'approve':'all';visSheet(true)}
+function visConfirm(){visSet(VISPICK,VISPICK==='all'&&visMinor()&&VISTEEN);closeSheet();render()}
+function visTap(v){visSet(v);visSheet(false)}
+function visTeenPick(on){VISTEEN=on==='1';visSheet(true)}
+function visTeenTap(on){visSet(visOf(),on==='1');visSheet(false)}
+function visFirstAsk(){
+  if(VISASKED||visAnswered()||!signedIn())return;
+  VISASKED=true; VISPICK='all'; VISTEEN=false;
+  setTimeout(function(){if(CREW==='feed'&&!visAnswered())visSheet(true)},0);
+}
+/* Settings → Privacy: one row that says the choice and opens it. */
+function visRow(){
+  if(!signedIn())return'';
+  return'<div class="setsec">'+esc(t('crew.vis.privacy'))+'</div><button class="card idsum" id="p_vis" onclick="visSheet(false)"><span class="grow" style="min-width:0">'+
+    '<b>'+esc(t('crew.vis.title'))+'</b><small>'+esc(t(visOf()==='approve'?'crew.vis.approve':'crew.vis.all'))+'</small></span>'+icon('fwd',16)+'</button>';
+}
+/* People asking to follow, answered on the Friends tab. */
+function followAsks(d){
+  const a=(d&&d.follow_requests)||[];
+  if(!a.length)return'';
+  return'<div class="k-group fa-asks"><div class="k-sec">'+esc(t('crew.follow.asks'))+'</div><div class="k-list">'+a.map(function(p){
+    return'<div class="cl-person cl-req">'+avaFor(p.handle,p.name,0,'cl-ava')+clWho(p)+
+      '<span class="cl-reqacts">'+uiBtn(t('crewlook.accept'),"followRespond('"+esc(p.handle)+"',true,this)",'primary sm')+
+      uiBtn(t('crewlook.decline'),"followRespond('"+esc(p.handle)+"',false,this)",'sm')+'</span></div>';
+  }).join('')+'</div></div>';
+}
+async function followRespond(h,yes,el){
+  try{
+    await uiBusy(el,function(){return api('follow/respond',{method:'POST',body:{handle:h,accept:!!yes}})});
+    if(yes)toast(t('crew.follow.ok',{h:h}),{kind:'ok'});
+    const d=CREWDATA.friends; if(d&&d.follow_requests)d.follow_requests=d.follow_requests.filter(function(x){return x.handle!==h});
+    render();
+  }catch(e){toast(t('crew.err.other'),{kind:'warn'})}
+}
+
 /* The row under a workout. Icons, not worded buttons: three full-width
    buttons stacked under every card turned a feed into a column of calls to
    action, and a heart needs no label in any language. The count sits beside
@@ -84,11 +294,13 @@ function feedAct(on,name,n,label,call,warm){
     icon(name,21,0,on)+(n?'<span class="num tiny">'+n+'</span>':'')+'</button>';
 }
 function feedActions(w){
+  /* The counts are said in words on the left; the icons carry none. A message
+     is for a friend (messages are friends-only on the server); the ⋯ moved up
+     beside the name. */
   return'<div class="facts">'+
-    feedAct(w.liked,'heart',w.likes,t('crew.like'),'toggleLike(\''+w.id+'\','+(w.liked?'false':'true')+')',true)+
-    feedAct(false,'comment',w.comments,t('crew.comments'),'openComments(\''+w.id+'\')')+
-    (w.mine?'':feedAct(false,'send',0,t('crew.message'),'openChat(\''+esc(w.handle)+'\')'))+
-    (w.mine?'':feedAct(false,'more',0,t('crew.more'),'safMore({handle:\''+esc(w.handle)+'\',kind:\'workout\',id:\''+esc(w.id)+'\',friend:true})'))+
+    feedAct(w.liked,'heart',0,t('crew.like'),'toggleLike(\''+w.id+'\','+(w.liked?'false':'true')+')',true)+
+    feedAct(false,'comment',0,t('crew.comments'),'openComments(\''+w.id+'\')')+
+    (w.mine||w.friend===false?'':feedAct(false,'send',0,t('crew.message'),'openChat(\''+esc(w.handle)+'\')'))+
     '</div>';
 }
 /* ---------- comments ---------- */
@@ -189,6 +401,7 @@ function renderFriends(d){
   const who=f=>({pic:avaFor(f.handle,f.name,f.ava,'fava-lg'),label:esc(f.name),sub:'@'+esc(f.handle),raw:true,cls:'crewrow'});
   const more=(f,friend)=>'<button class="iconbtn" aria-label="'+esc(t('crew.more'))+'" onclick="safMore({handle:\''+esc(f.handle)+'\','+
     (friend?'name:\''+esc(f.name).replace(/'/g,'')+'\',':'')+'kind:\'user\''+(friend?',friend:true':'')+'})">'+icon('more',16)+'</button>';
+  h+=followAsks(d);
   if(inc.length)h+='<div class="sectitle frsec">'+esc(t('crew.requestsIn'))+'</div>'+uiList(inc.map(f=>uiRow(Object.assign(who(f),{cls:'crewrow req',
     end:more(f,false)+'<span class="reqact"><button class="btn sm primary" onclick="respondFriend(\''+esc(f.handle)+'\',true)">'+esc(t('crew.accept'))+'</button>'+
       '<button class="btn sm ghost" onclick="respondFriend(\''+esc(f.handle)+'\',false)">'+esc(t('crew.decline'))+'</button></span>'}))));

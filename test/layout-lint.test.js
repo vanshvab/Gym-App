@@ -163,6 +163,28 @@ const SCREENS=[
 ].concat(
   /* the new design (beta): its tabs, modes and screens, last — they leave the setting on (test/sweep.js) */
   require('./sweep.js').ND_SCREENS.map(([id,go])=>({id,go})));
+/* The Feed signed in (Ivan, 15 Dec «Ці ок»): post cards with long names, a long title, records and the
+   programme; the Find athletes strip; the Find athletes screen; the one-time «Хто бачить твої тренування».
+   Signed in only for the drawing: the session is dropped on the next tick, so no screen drawn after these
+   (another language, theme or iPhone) is drawn signed in. Nothing is fetched: the answers are in place. */
+const CREW_SIGN="CL().token='t';CL().user={handle:'ivan',name:'Ivan'};ST.settings.feedVis={v:'all',at:1};VISASKED=true;VISSENT=true;"+
+  "setTimeout(function(){CL().token=null;CL().user=null},0);";
+const CREW_DATA="var __id=function(n){return(CAT.find(function(e){return e.name===n})||{}).id};FIND.busy=false;"+
+  "FIND.data={know:[{handle:'taras.m',name:'Taras Melnyk',why:{k:'mutual',n:3},rel:'none'},{handle:'oleksandra.bondarenko_lift',name:'Oleksandra Bondarenko-Hrytsenko',why:{k:'via',name:'Masha Kovalenko-Sydorenko'},rel:'accepted'}],"+
+  "active:[{handle:'dmytro',name:'Dmytro Savchenko',why:{k:'active',n:5},rel:'none'},{handle:'iryna.fit',name:'Iryna Shevchuk',why:{k:'active',n:4},rel:'pending'}],near:[]};"+
+  "CREWDATA={feed:{feed:[{id:'w1',handle:'oleksandra.bondarenko_lift',name:'Oleksandra Bondarenko-Hrytsenko',friend:false,date:today(),at:Date.now()-2*3600e3,"+
+  "title:'D3 · Upper Light · W1 · Shoulders and arms finisher',meso:'Hybrid Upper/Lower Split · 2',week:1,duration_min:104,sets:26,volume_kg:18420,stim:67,prs:2,likes:12,liked:true,comments:3,ex_n:6,"+
+  "exercises:[{id:__id('Bench Press'),name:'Bench Press',sets:4},{id:__id('Romanian Deadlift'),name:'Romanian Deadlift',sets:3},{name:'Single Arm Dumbbell Row With A Very Long Name',sets:2}]},"+
+  "{id:'w2',handle:'ivan',name:'Ivan',mine:true,date:addDays(today(),-1),at:Date.now()-26*3600e3,title:'Push day',duration_min:58,sets:16,volume_kg:6150,stim:null,likes:0,comments:0,ex_n:1,exercises:[{name:'Pull Up',sets:4}]}]}};"+
+  "CREWBUSY={};CREW='feed';CHAT=null;";
+const CREW_SCREENS=[
+  /* the posts and the strip only: the tab switch above them is the crew's own, not this change's */
+  {id:'crew-feed', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}]", root:'.feed'},
+  {id:'athletes',  go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}},{screen:'athletes'}]"}];
+const CREW_SHEETS=[
+  {id:'sheet:vis first', go:CREW_SIGN.replace("ST.settings.feedVis={v:'all',at:1};","ST.settings.feedVis=null;")+"NAV=[];render();VISPICK='all';visSheet(true)"},
+  /* under 18 (Ivan, 15 Dec, «Це ок»): the extra switch; the birth year goes back on the next tick */
+  {id:'sheet:vis teen', go:CREW_SIGN+"var __b=ST.profile.born;ST.profile.born=2009;setTimeout(function(){ST.profile.born=__b},0);NAV=[];render();VISPICK='all';VISTEEN=false;visSheet(true)"}];
 
 /* Runs inside the page. Returns [{c, s, d}]. */
 function LINT(o){
@@ -374,7 +396,7 @@ async function main(part){
   const found={}; // key -> first context
   for(const [dev,w,h] of DEVICES)for(const lang of LANGS){
     await pg.setViewportSize({width:w,height:h});
-    for(const S of (part==='sheets'?SHEETS:SCREENS)){
+    for(const S of (part==='sheets'?SHEETS.concat(CREW_SHEETS):SCREENS.concat(CREW_SCREENS))){
       const sheet=S.id.startsWith('sheet:');
       /* Full rules: with the keyboard on the iPhone 13. The sideways rules:
          with the keyboard on every iPhone. */
@@ -442,5 +464,5 @@ async function main(part){
   await P.close();
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 }
-module.exports={main,SCREENS,SHEETS,LINT_CLOCK,LINT};
+module.exports={main,SCREENS,SHEETS,CREW_SCREENS,CREW_SHEETS,LINT_CLOCK,LINT};
 if(require.main===module)main(process.argv.includes('--sheets')?'sheets':'screens');

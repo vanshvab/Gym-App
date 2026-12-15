@@ -484,6 +484,32 @@ CREATE INDEX IF NOT EXISTS idx_invite_attr_by ON invite_attr(invited_by, at);
 CREATE TABLE IF NOT EXISTS social_hits (user_id TEXT NOT NULL, kind TEXT NOT NULL, at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_social_hits ON social_hits(user_id, kind, at);
 
+-- Following (worker/social.js): one row per follower and person followed.
+-- status 'accepted' shows the person's workouts in the follower's feed;
+-- 'pending' is a request the person followed has not answered yet.
+CREATE TABLE IF NOT EXISTS follows (
+  follower_id TEXT NOT NULL,
+  followee_id TEXT NOT NULL,
+  status      TEXT NOT NULL,          -- 'pending' | 'accepted'
+  created_at  INTEGER NOT NULL,
+  PRIMARY KEY (follower_id, followee_id)
+);
+CREATE INDEX IF NOT EXISTS idx_follows_followee ON follows(followee_id, status);
+-- Who sees a person's workouts (vis 'all' | 'approve', vis_at when they chose it)
+-- and the city they can be found in by people of the same city: a city id from
+-- the app's city list, only while they show it, never coordinates. No row: the
+-- person has not answered yet, and is treated as 'approve' and never listed.
+-- teen_open: an account not known to be 18+ chose to appear in Active athletes
+-- (off unless it says so; it is never in the same-city list).
+CREATE TABLE IF NOT EXISTS social_prefs (
+  user_id   TEXT PRIMARY KEY,
+  vis       TEXT NOT NULL,
+  vis_at    INTEGER NOT NULL,
+  city_id   INTEGER,
+  teen_open INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_social_prefs_city ON social_prefs(city_id);
+
 -- Which version of this file the database has been brought up to
 -- (worker/schema.js). The Worker applies this file to its own database on the
 -- first request an isolate serves: every CREATE above, then any column a table
