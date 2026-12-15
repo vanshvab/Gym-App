@@ -30,9 +30,37 @@ strings('lift',{
   /* the session summary */
   strength:  ['Strength','Сила'],
   newBest:   ['New best','Новий рекорд'],
-  newTop:    ['Heaviest set yet: {set}','Найважчий сет: {set}'],
   newReps:   {en:{one:'Heaviest for {n} rep: {w} kg',other:'Heaviest for {n} reps: {w} kg'},
               uk:{one:'Найбільша вага на {n} повтор: {w} кг',few:'Найбільша вага на {n} повтори: {w} кг',many:'Найбільша вага на {n} повторів: {w} кг',other:'Найбільша вага на {n} повтору: {w} кг'}},
+  /* One signed scale for a pull-up, a chin-up and a dip done three ways (Ivan, 15 Dec:
+     «В гравітрона там мінусові данні», «Роби як вважаю за потрібним … буде професійно»):
+     the help of the assisted machine is minus, bodyweight 0, added weight plus. */
+  realNoteS: ['Your best set: the least help, or the most weight added','Найкращий сет: найменша допомога або найбільша додаткова вага'],
+  signKg:    ['{v} kg','{v} кг'],
+  lineS:     ['Best {best} · estimate {kg} kg','Рекорд {best} · оцінка {kg} кг'],
+  newRepsS:  {en:{one:'Best for {n} rep: {w} kg',other:'Best for {n} reps: {w} kg'},
+              uk:{one:'Найкраще на {n} повтор: {w} кг',few:'Найкраще на {n} повтори: {w} кг',many:'Найкраще на {n} повторів: {w} кг',other:'Найкраще на {n} повтору: {w} кг'}},
+  bestSet:   ['Best set','Найкращий сет'],
+  toFail:    ['to failure','до відмови'],
+  signInfo:  ['What the sign means','Що означає знак'],
+  signTitle: ['Estimated max, counted from bodyweight','Орієнтовний максимум від ваги тіла'],
+  signWhat:  ['What one rep could carry above your bodyweight, worked out from a recent set of 10 reps or fewer.',
+              'Скільки один повтор, імовірно, витримає понад вагу тіла. Рахується з недавнього сету до 10 повторів.'],
+  signPlus:  ['{v} kg: one rep with no help and about {a} kg more on a belt.','{v} кг — один повтор без допомоги і ще приблизно {a} кг на поясі.'],
+  signZero:  ['{v}: exactly your bodyweight.','{v} — рівно власна вага.'],
+  signMinus: ['{v} kg: one rep still needs {a} kg of help from the assisted machine.','{v} кг — одному повтору ще потрібна допомога тренажера {a} кг.'],
+  signHow:   ['The load counted is your bodyweight plus the added weight, or minus the help.',
+              'Рахується навантаження: вага тіла плюс додаткова вага або мінус допомога.'],
+  famPullup: ['All pull-ups','Усі підтягування'],
+  famChinup: ['All chin-ups','Усі підтягування зворотним хватом'],
+  famDip:    ['All dips','Усі віджимання на брусах'],
+  famNote:   ['Assisted is minus, bodyweight is 0, added weight is plus. Each point is that session’s estimated max.',
+              'Гравітрон — мінус, власна вага — 0, додаткова вага — плюс. Кожна точка — орієнтовний максимум тренування.'],
+  kindAsst:  ['assisted','гравітрон'],
+  kindBw:    ['bodyweight','власна вага'],
+  kindAdd:   ['weighted','з вагою'],
+  kindDate:  ['{kind} · {date}','{kind} · {date}'],
+  chartTwo:  ['A line needs at least 2 points','Для лінії потрібно щонайменше 2 точки'],
 });
 /* The exercise page's progression card and its table (ui/screen-exercise.js). */
 strings('exp',{

@@ -29,7 +29,7 @@ function prs(exId){
     });
     if(sv>bses){bses=sv;bsesD=s.date}
   });
-  return{hw,hwD,b1,b1D,bsv,bsvS,bses,bsesD,byReps};
+  return{hw,hwD,b1,b1D,bsv,bsvS,bsw,bsr,bses,bsesD,byReps};
 }
 /* ---------- real best and estimated max (Ivan, 14 Dec) ----------
    Two answers, never one field: what was actually lifted, and what the formula
@@ -59,7 +59,7 @@ function liftBests(exId,asOf,o){
       if(isWork(x)&&x.reps>0&&x.w>=0)sets.push({x,date:s.date});
     })});
   });
-  const out={real:null,reps:{},est:null,target:null};
+  const out={real:null,reps:{},est:null,target:null,exId:exId};
   if(!sets.length)return out;
   const first=(a,b)=>a.date<b.date, asst=exAsst(exId), beats=(a,b)=>asst?a<b:a>b;
   sets.forEach(({x,date})=>{
@@ -73,13 +73,13 @@ function liftBests(exId,asOf,o){
     if(!p||beats(w,p.w)||(w===p.w&&date<p.date))out.reps[n]={w,reps:x.reps,date};
   }));
   const last=sets.reduce((m,o)=>o.date>m?o.date:m,''), from=addDays(last,-LIFT_RECENT);
-  let ek=0;
+  let ek=0; const p0=d=>bwPart(exId,d);
   sets.forEach(({x,date})=>{
     if(date<from||x.reps+setRIR(x)>EST_MAX_REPS)return;   /* reps in reserve count: 10 × RIR 2 reads as a 12-rep max */
     const full=e1rm(loadOf(x,exId,date),x.reps,setRIR(x)), kg=extFor(full,exId,date), e=out.est;
     /* assisted: the least help, compared before extFor stops it at 0 (with no weigh-in, the help itself) */
     const p=asst?bwPart(exId,date):0, key=asst?(p?p-full:kg):-kg;
-    if(!e||key<ek-1e-9||(Math.abs(key-ek)<=1e-9&&date>e.date)){out.est={kg,w:x.w||0,reps:x.reps,rir:setRIR(x),date};ek=key}
+    if(!e||key<ek-1e-9||(Math.abs(key-ek)<=1e-9&&date>e.date)){out.est={kg,w:x.w||0,reps:x.reps,rir:setRIR(x),date,sig:liftSigned(exId)&&p0(date)?full-p0(date):null};ek=key}
   });
   const e=out.est, r=out.real;
   if(e){
@@ -137,4 +137,61 @@ function sessionStats(sess){
     vol+=setTon(en.exId,x);sets++})});
   const st=sessionStim(sess);
   return{vol:Math.round(vol),sets,stim:st.stim,unrated:st.unrated};
+}
+
+/* ---------- one signed scale for the ways a bar movement is loaded ----------
+   Ivan, 15 Dec: «В гравітрона там мінусові данні -5 чи 13 кг це треба вказувати»,
+   «Підтягування йде також або з власною вагою, або з додатковою або в гравітроні»,
+   then «Роби як вважаю за потрібним … буде професійно». A pull-up, a chin-up and a
+   dip are done three ways: in the assisted machine, with bodyweight only, with
+   weight added. Shown on one scale — the help minus, bodyweight 0, added weight
+   plus — they read as one line of strength. Display only: a set keeps the number
+   Hevy logged (the help, positive), and the three stay separate movements
+   (decision 2026-12-13, one movement = one entry): they are joined only on the
+   family card of the exercise page. The estimate is the same Epley (S15, S16) on
+   the load really moved, bodyweight ± the logged number, read as what one rep
+   would carry above bodyweight: +11 kg, 0, or −5 kg (one rep still needs 5 kg of
+   help). */
+const LIFT_FAM={s_assisted_pull_up:'pullup',s_pull_up:'pullup',s_weighted_pull_up:'pullup',
+  s_assisted_chin_up:'chinup',s_chin_up:'chinup',s_weighted_chin_up:'chinup',
+  s_assisted_dip:'dip',s_dip:'dip',s_weighted_dip:'dip'};
+/* Is this movement shown on the signed scale: any assisted one, and the families above. */
+const liftSigned=exId=>!!(exId&&(LIFT_FAM[exId]||exAsst(exId)));
+/* A logged number on the signed scale: help is minus. */
+const liftSignW=(exId,w)=>exAsst(exId)?-(+w||0):(+w||0);
+/* The family of a movement, read across its members up to a day: the best set on
+   the signed scale (the closest to — or furthest above — bodyweight, then more reps,
+   then the first day), the estimate on top of bodyweight from the last 6 weeks
+   (as liftBests), and one point per session: that session's estimated max on top
+   of bodyweight, every point without the reserve when any lacks it (audit T8).
+   null for a movement outside a family, or one whose family has fewer than two
+   members trained (nothing to join). */
+function famBests(exId,asOf){
+  const f=LIFT_FAM[exId]; if(!f)return null;
+  const ids=Object.keys(LIFT_FAM).filter(k=>LIFT_FAM[k]===f), day=asOf||today(), sets=[], used={}, per={};
+  (ST.sessions||[]).forEach(s=>{
+    if(!s||!s.date||s.date>day)return;
+    (s.entries||[]).forEach(en=>{if(!en||ids.indexOf(en.exId)<0)return;
+      (en.sets||[]).forEach(x=>{if(!(isWork(x)&&x.reps>0))return;
+        const v=liftSignW(en.exId,x.w), p=bwPart(en.exId,s.date);
+        sets.push({x,date:s.date,exId:en.exId,v,p});used[en.exId]=1;
+        if(!p)return;
+        const r=setRIR(x), L=loadOf(x,en.exId,s.date), q=per[s.id]||(per[s.id]={date:s.date,at:s.started||0,full:null,bare:null,rated:false});
+        if(x.reps+(r||0)<=EST_MAX_REPS){const v1=e1rm(L,x.reps,r)-p;if(q.full==null||v1>q.full){q.full=v1;q.rated=r!=null}}
+        if(x.reps<=EST_MAX_REPS){const v0=e1rm(L,x.reps,0)-p;if(q.bare==null||v0>q.bare)q.bare=v0}
+      })});
+  });
+  if(Object.keys(used).length<2)return null;
+  let real=null;
+  sets.forEach(o=>{if(!real||o.v>real.v||(o.v===real.v&&(o.x.reps>real.reps||(o.x.reps===real.reps&&o.date<real.date))))real={v:o.v,reps:o.x.reps,date:o.date,exId:o.exId}});
+  const last=sets.reduce((m,o)=>o.date>m?o.date:m,''), from=addDays(last,-LIFT_RECENT);
+  let est=null;
+  sets.forEach(o=>{const r=setRIR(o.x);if(!o.p||o.date<from||o.x.reps+(r||0)>EST_MAX_REPS)return;
+    const sig=e1rm(loadOf(o.x,o.exId,o.date),o.x.reps,r)-o.p;
+    if(!est||sig>est.sig+1e-9||(Math.abs(sig-est.sig)<=1e-9&&o.date>est.date))est={sig,v:o.v,reps:o.x.reps,rir:r,date:o.date,exId:o.exId}});
+  const pts=Object.keys(per).map(k=>per[k]).filter(q=>q.full!=null||q.bare!=null)
+    .sort((a,b)=>a.date<b.date?-1:(a.date>b.date?1:a.at-b.at));
+  const bare=pts.some(q=>q.full==null||!q.rated);
+  const series=pts.map(q=>({date:q.date,v:Math.round((bare?q.bare:q.full)*10)/10})).filter(q=>!isNaN(q.v));
+  return{fam:f,ids,used:Object.keys(used),real,est,series,bare};
 }

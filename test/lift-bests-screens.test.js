@@ -52,7 +52,7 @@ const WANT={
       ok(row.indexOf(W.line)>=0,'row: '+row);
     });
 
-    await t(lang+': the session summary stars a real record and keeps the estimate an estimate',async()=>{
+    await t(lang+': the session summary stars a real record once and keeps the estimate an estimate',async()=>{
       await a.page.evaluate(()=>{
         ST.draft={id:'q_sum',date:'2026-02-12',start:Date.now()-3600e3,dayName:'',entries:[
           {exId:'s_bench_press',sets:[{w:127.5,reps:1,done:true,rir:0},{w:100,reps:6,done:true,rir:2}]},
@@ -62,6 +62,9 @@ const WANT={
       await a.page.waitForTimeout(150);
       const bench=await a.textOf('.finstr [data-ex="s_bench_press"]');
       ok(W.star.test(bench),'bench: '+bench);
+      /* said once (Ivan, 15 Dec, the summary without the repeat): the line names 127.5 × 1 as the
+         best, beside its star, and no second "Heaviest set yet" line repeats it */
+      ok(!W.top.test(bench),'the new top set is said twice: '+bench);
       ok(await a.value("!!document.querySelector('.finstr [data-ex=\"s_bench_press\"][data-best]')"),'no star mark');
       const dl=await a.textOf('.finstr [data-ex="s_deadlift"]');
       ok(!W.star.test(dl),'140 × 5 beats nothing of 170 × 2 — no star: '+dl);
