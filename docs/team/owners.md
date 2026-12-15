@@ -214,6 +214,7 @@ ai          public/js/domain/coach.js
 ai          public/js/domain/weekly.js
 ai          worker/ai-coach.js
 ai          worker/body-ai.js
+ai          worker/ai-fault.js
 ai          worker/mcp.js
 
 body        public/js/domain/bodyfat.js

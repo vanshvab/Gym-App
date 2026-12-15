@@ -76,8 +76,11 @@ const SETUP=[constOf('AI_UP'),constOf('AI_PRICE'),constOf('AI_PRICE_FALLBACK'),c
 const GUARD={};
 /* worker/lib/ (sha256, once) is an ES module too, reached through LIB. */
 const LIB={};
+/* worker/ai-fault.js: what a refusal from Anthropic was, and the owner's letter. */
+const FAULT={};
 const API=new Function('now','uid','crypto','fetch','setTimeout','clearTimeout','AbortController','TextEncoder','aiGuard','aiBudgetWatch','guardLimits','sha256','once','consentGranted',
   'aiMinor','MINOR_SYSTEM','minorScreen','minorSignal','minorLog',
+  'aiFault','aiFaultOf','aiKeyAlarm','aiKeyOk',
   SETUP+';return{aiLimits,aiProviders,aiCost,aiRoom,aiAsk,aiHash,aiCall,aiTier}')(
   ()=>Date.now(), ()=>'id'+Math.random(), require('crypto').webcrypto, fakeFetch,
   setTimeout, clearTimeout, AbortController, TextEncoder,
@@ -86,7 +89,9 @@ const API=new Function('now','uid','crypto','fetch','setTimeout','clearTimeout',
   /* The person here has consented to AI (the gate itself: test/worker-consent.test.js). */
   async()=>true,
   /* ... and is an adult: the under-18 rules have their own test (test/age-16.test.js). */
-  async()=>'', '', ()=>'', ()=>'', async()=>{});
+  async()=>'', '', ()=>'', ()=>'', async()=>{},
+  /* worker/ai-fault.js, the real module (loaded below, reached through FAULT) */
+  (...a)=>FAULT.aiFault(...a), (...a)=>FAULT.aiFaultOf(...a), (...a)=>FAULT.aiKeyAlarm(...a), (...a)=>FAULT.aiKeyOk(...a));
 
 const ENV=o=>Object.assign({
   AI_IMPORT_KEY:'sk-claude', AI_IMPORT_MODEL:'claude-haiku-5-5',
@@ -103,6 +108,7 @@ function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);
 
 (async()=>{
   Object.assign(GUARD,await import(require('path').join(__dirname,'..','worker','ai-guard.js')));
+  Object.assign(FAULT,await import(require('path').join(__dirname,'..','worker','ai-fault.js')));
   Object.assign(LIB,await import(require('path').join(__dirname,'..','worker','lib','crypto.js')),await import(require('path').join(__dirname,'..','worker','lib','db.js')));
 
 await t('with nothing configured the layer is simply absent',async()=>{
