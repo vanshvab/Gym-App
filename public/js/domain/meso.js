@@ -340,9 +340,9 @@ function firstWeekTop(m,exId){
    for a stack; a plain number still works as a fixed step and nothing at all
    as the old guess (2.5 above 20 kg, 1 below). Everything returned is rounded
    to the gram, so 0.1 x 146 is 14.6 and never 14.600000000000001 (TL5). */
-const DB_RACK={lo:1,hi:2.5,at:10};      // @source S91 — dumbbell rack steps and where they change
-const LADDER_SEEN=2;                    // @source S91 — sessions a load needs before it can set a stack's step
-const LADDER_MIN=3;                     // @source S91 — positions before the log's ladder is trusted
+const DB_RACK={lo:1,hi:2.5,at:10};      // @source S112 — dumbbell rack steps and where they change
+const LADDER_SEEN=2;                    // @source S112 — sessions a load needs before it can set a stack's step
+const LADDER_MIN=3;                     // @source S112 — positions before the log's ladder is trusted
 const r3=x=>Math.round(x*1000)/1000;
 const loadStep=(w,step)=>{
   if(step&&typeof step==='object'){
@@ -806,7 +806,7 @@ function perfByMuscle(m,sess){
 
    sore/pump are asked. perf is measured (above). Without a soreness answer
    nothing is added: no reading, no change.                                   */
-// @source S92
+// @source S113
 const ADD={'00':[2,2,1],'01':[1,1,0],'10':[1,1,1],'11':[1,1,0]};   // [soreness][perf] -> by pump 0,1,2, sets for the WEEK
 function setChange(sore,perf,pump){
   if(perf===3)return{d:0,why:'drop'};
