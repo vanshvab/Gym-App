@@ -19,7 +19,7 @@ import { bodyAiRoute } from './body-ai.js';
 import { accountRoute } from './account.js';
 import { consentRoute, consentGranted } from './consent.js';
 import { ageRoute, accountAge, MINOR_SYSTEM, minorScreen, minorSignal, minorLog } from './age.js';
-import { safetyRoute, safetyTables, notBlockedSql, blockBetween, isOwner } from './safety.js';
+import { safetyRoute, safetyTables, notBlockedSql, blockBetween, isOwner, notHiddenSql, modRefusal } from './safety.js';
 import { inviteRoute, inviteWho } from './invite.js';
 import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpGrantRevoke, mcpSweep } from './mcp.js';
 import { garminStatus, garminConnect, garminCallback, garminDisconnect, garminWaitlist, garminData, garminWebhook, garminPersonalKey, garminPersonalPull, garminCron, garminCapture, garminWorkouts } from './garmin.js';
@@ -1389,6 +1389,8 @@ const ROUTES = checkRoutes([
   { method: ['GET', 'POST', 'DELETE'], path: 'blocks', auth: 'user', handler: async ({ env, p, method, body, me }) => safetyRoute(env, me, p, method, body, SAFETY_DEP) },
   { method: ['GET', 'POST'], path: 'reports', auth: 'user', handler: async ({ env, p, method, body, me }) => safetyRoute(env, me, p, method, body, SAFETY_DEP) },
   { method: 'POST', path: 'reports/resolve', auth: 'user', handler: async ({ env, p, method, body, me }) => safetyRoute(env, me, p, method, body, SAFETY_DEP) },
+  /* What the owner decided about me, with the rule and where to appeal (DSA Art. 17). */
+  { method: ['GET', 'POST'], path: 'mod/notice', auth: 'user', handler: async ({ env, p, method, body, me }) => safetyRoute(env, me, p, method, body, SAFETY_DEP) },
   /* Invite links (one per person, revocable), accepting one, and looking a person up by exact nickname (worker/invite.js). */
   { method: ['GET', 'POST'], path: 'invite/link', auth: 'user', handler: async ({ env, url, p, method, body, me }) => inviteRoute(env, me, p, method, body, url, INVITE_DEP) },
   /* public: who is behind an invite link, shown before the person has an account (worker/invite.js) */
@@ -1584,6 +1586,8 @@ const ROUTES = checkRoutes([
 
   /* --- workouts --- */
   { method: 'POST', path: 'workouts', auth: 'user', handler: async ({ env, body, me }) => {
+    /* A suspended or banned person posts nothing (worker/safety.js); the phone keeps them unsent. */
+    const held = await modRefusal(env, me); if (held) return held;
     const items = recs(body.workouts, 50);
     /* A workout id is the whole table's primary key, so an id that is already
        someone else's row is answered as refused and left as it is: the update
@@ -1624,10 +1628,11 @@ const ROUTES = checkRoutes([
               w.payload, u.handle, u.name, a.v AS ava,
               (SELECT COUNT(*) FROM likes l WHERE l.workout_id = w.id) AS likes,
               (SELECT COUNT(*) FROM likes l WHERE l.workout_id = w.id AND l.user_id = ?1) AS liked,
-              (SELECT COUNT(*) FROM comments c WHERE c.workout_id = w.id AND ${notBlockedSql('c.user_id', '?1')}) AS comments
+              (SELECT COUNT(*) FROM comments c WHERE c.workout_id = w.id AND ${notBlockedSql('c.user_id', '?1')} AND ${notHiddenSql('comment', 'c.id', 'c.user_id', '?1')}) AS comments
        FROM workouts w JOIN users u ON u.id = w.user_id
        LEFT JOIN avatars a ON a.user_id = w.user_id
-       WHERE w.user_id = ?1 OR w.user_id IN (SELECT friend_id FROM friends WHERE user_id = ?1 AND status = 'accepted')
+       WHERE (w.user_id = ?1 OR w.user_id IN (SELECT friend_id FROM friends WHERE user_id = ?1 AND status = 'accepted'))
+         AND ${notHiddenSql('workout', 'w.id', 'w.user_id', '?1')}
        ORDER BY w.date DESC, w.created_at DESC LIMIT 40`
     ).bind(me.id).all();
     return json({
@@ -1663,7 +1668,8 @@ const ROUTES = checkRoutes([
       const { results } = await env.DB.prepare(
         `SELECT c.id, c.user_id, c.body, c.created_at, u.handle, u.name
            FROM comments c JOIN users u ON u.id = c.user_id
-          WHERE c.workout_id = ?1 AND ${notBlockedSql('c.user_id', '?2')} ORDER BY c.created_at LIMIT 200`
+          WHERE c.workout_id = ?1 AND ${notBlockedSql('c.user_id', '?2')} AND ${notHiddenSql('comment', 'c.id', 'c.user_id', '?2')}
+          ORDER BY c.created_at LIMIT 200`
       ).bind(wid, me.id).all();
       return json({
         comments: (results || []).map(r => ({
@@ -1673,6 +1679,7 @@ const ROUTES = checkRoutes([
       });
     }
     if (method === 'POST') {
+      const held = await modRefusal(env, me); if (held) return held;
       const text = String(body.body || '').trim().slice(0, 500);
       if (!text) return bad('Порожній коментар');
       const id = crypto.randomUUID();
@@ -1827,9 +1834,10 @@ const ROUTES = checkRoutes([
     const other = await env.DB.prepare('SELECT id, handle, name FROM users WHERE handle = ?1').bind(h).first();
     if (!other) return bad('Користувача не знайдено', 404);
     if (!(await areFriends(env, me.id, other.id))) return bad('Листування доступне лише друзям', 403);
+    await safetyTables(env);
     const { results } = await env.DB.prepare(
       `SELECT id, from_id, body, created_at FROM messages
-       WHERE (from_id=?1 AND to_id=?2) OR (from_id=?2 AND to_id=?1)
+       WHERE ((from_id=?1 AND to_id=?2) OR (from_id=?2 AND to_id=?1)) AND ${notHiddenSql('message', 'messages.id', 'from_id', '?1')}
        ORDER BY created_at DESC LIMIT 100`
     ).bind(me.id, other.id).all();
     await env.DB.prepare('UPDATE messages SET read_at=?1 WHERE from_id=?2 AND to_id=?3 AND read_at IS NULL')
@@ -1842,6 +1850,7 @@ const ROUTES = checkRoutes([
 
   { method: 'POST', path: 'messages', auth: 'user', handler: async ({ env, url, later, body, me }) => {
     const h = String(body.to || '').trim().toLowerCase();
+    const held = await modRefusal(env, me); if (held) return held;
     const text = String(body.body || '').trim().slice(0, 2000);
     if (!text) return bad('Порожнє повідомлення');
     const other = await env.DB.prepare('SELECT id FROM users WHERE handle = ?1').bind(h).first();
