@@ -455,7 +455,7 @@ function weekReportCard(){
   let h='<div class="card fdweek wrcard" id="fd_week" style="margin-top:12px">'+
     head('<span class="wrpill '+st+'">'+esc(t(st==='in'?'food.wrIn':st==='over'?'food.wrOver':'food.wrUnder'))+'</span>')+
     '<div class="wrbig num">'+esc(fdSign(k.diff))+'<small> '+esc(t('food.wrKcal'))+'</small></div>'+
-    '<div class="wrsub">'+esc(t('food.wrVerdictSub',{band:fdNum(k.band),n:w.inDay.length,of:of}))+'</div>'+
+    '<div class="wrsub">'+esc(t('food.wrVerdictSub',{band:fdNum(k.band),n:w.inDay.length,of:of,pct:fmtNum((w.mode==='pro'?FOOD_PRO_EXACT:FOOD_BAND.kcal[0])*100)}))+'</div>'+
     wrDays(w,pro)+wrMacros(w)+wrAdvice(w);
   /* the service lines, small, at the end */
   h+='<p class="wrfoot">'+counted;
@@ -536,7 +536,7 @@ function wrLines(w,pro){
   }
   L.push(t(w.kcal.ok?'food.wrSoftKcalIn':'food.wrSoftKcalOut',{diff:fdSign(w.kcal.diff),band:fdNum(w.kcal.band),n:of}));
   const outDays=w.days.filter(function(x){return x.state==='ok'&&w.inDay.indexOf(x.d)<0});
-  L.push(t('food.wrSoftDays',{n:w.inDay.length,of:of})+(outDays.length?' '+t('food.wrSoftDaysOut',{list:outDays.map(function(x){return fdWeekday(x.d)+' ('+fdSign(x.e.kcal.diff)+')'}).join(', ')}):''));
+  L.push(t('food.wrSoftDays',{n:w.inDay.length,of:of,pct:fmtNum((w.mode==='pro'?FOOD_PRO_EXACT:FOOD_BAND.kcal[0])*100)})+(outDays.length?' '+t('food.wrSoftDaysOut',{list:outDays.map(function(x){return fdWeekday(x.d)+' ('+fdSign(x.e.kcal.diff)+')'}).join(', ')}):''));
   if(w.drift)L.push(t('food.wrDrift',{n:w.drift.n,of:of,dir:t(w.drift.dir>0?'food.wrDirUp':'food.wrDirDn')}));
   let pl=t('food.wrSoftP',{avg:fdNum(w.p.avg),n:w.pHit.length,of:of});
   if(w.pShort.length){const v=w.pShort.map(function(x){return-x.diff});pl+=' '+t('food.wrSoftPShort',{lo:Math.min.apply(null,v),hi:Math.max.apply(null,v)})}
@@ -1235,7 +1235,7 @@ function dashWeek(){
   const max=Math.max.apply(null,ds.map(x=>Math.max(+x.t.kcal||0,(+x.g.kcal||0)*1.3)))||1;
   const od=foodDay(), ot=dayTotals(od), og=dayTargets(od);
   let h='<div class="wkhead"><div class="dashttl">'+esc(t('food.wkTitle'))+'</div>'+
-    (og.kcal>0?'<span class="wktgt num"><i aria-hidden="true"></i>'+esc(t('food.wkTarget',{n:fmtNum(fnum(og.kcal))}))+'</span>':'')+'</div>'+
+    (og.kcal>0?'<span class="wktgt num"><i aria-hidden="true"></i>'+esc(t('food.wkTarget',{day:fdWeekday(od),n:fmtNum(fnum(og.kcal))}))+'</span>':'')+'</div>'+
     '<div class="dwbody"><div class="dwgrid">';
   ds.forEach(function(x,i){
     const kc=fnum(x.t.kcal), goal=fnum(x.g.kcal), over=goal>0?kc-goal:0;
@@ -1318,7 +1318,7 @@ function insights(ck){
         spark(measureNeeds(win).fed.slice().reverse(),'var(--hi)'),fnum(e.tdee),esc(t('food.kcalDay')))
       : insightCard(esc(t('food.expTitle')),esc(t('food.expDays',{n:win})),'<div class="tiny dim">'+(measureNeedsText().map(esc).join(' ')||esc(measureRuleText()))+'</div>','—','');
 
-  h+=tw.length>1 ? insightCard(esc(t('food.trendTitle')),esc(t('food.trendSpan')),spark(tw,'var(--signal)'),fmtNum(fnum(tw[tw.length-1],2)),esc(t('food.kgU')))
+  h+=tw.length>1 ? insightCard(esc(t('food.trendTitle')),esc(t('food.trendSpan')),spark(tw,'var(--signal)'),fmtNum(fnum(tw[tw.length-1],1)),esc(t('food.kgU')))
       : insightCard(esc(t('food.trendTitle')),esc(t('food.trendSpan')),'<div class="tiny dim">'+esc(t('food.needMoreW'))+'</div>','—','');
 
   /* A surplus or a deficit is not good or bad without the phase's aim, so the
@@ -1334,19 +1334,23 @@ function insights(ck){
 /* The realised rate against the band of the chosen preset: where it sits
    between the edges, and the verdict in the colour the coach would use. */
 function goalProgressCard(ck){
-  const pc=ck&&ck.pace;
-  if(!pc)return insightCard('Прогрес до цілі','темп проти плану','<div class="tiny dim">Даних замало</div>','—','');
+  /* The model's verdict when there is a check-in, else the same verdict on the
+     weight trend alone (paceNow, audit N9): weighing without logging food is
+     still a pace to judge, and the coach already judged it. */
+  const pc=(ck&&ck.pace)||(typeof paceNow==='function'?paceNow():null);
+  const T=esc(t('food.goalTitle')), S=esc(t('food.goalSub'));
+  if(!pc)return insightCard(T,S,'<div class="tiny dim">'+esc(t('food.fewData'))+'</div>','—','');
   /* The track runs from slower to faster, whichever way the phase goes: on a
      cut the slow edge of the band is the one nearer zero. */
   const span=(pc.hi-pc.lo)||0.01, cut=pc.kind==='cut';
   const pos=clamp((cut?pc.hi-pc.got:pc.got-pc.lo)/span,-0.5,1.5), left=clamp((pos+0.5)/2*100,0,100);
   const good=pc.status==='on'||pc.status==='edge', col=pc.status==='early'?'var(--cool)':(good?'var(--ok)':'var(--warn)');
-  return insightCard('Прогрес до цілі','темп проти плану',
+  return insightCard(T,S,
     '<div class="mtrack" style="position:relative;overflow:visible">'+
       '<div style="position:absolute;left:25%;width:50%;top:0;bottom:0;border-radius:999px;background:var(--accent-dim)"></div>'+
       '<div style="position:absolute;left:calc('+left.toFixed(1)+'% - 4px);top:-2px;width:8px;height:12px;border-radius:4px;background:'+col+'"></div></div>'+
-    '<div class="tiny dim num" style="margin-top:7px">'+(cut?sgn(pc.hi,2)+'…'+sgn(pc.lo,2):sgn(pc.lo,2)+'…'+sgn(pc.hi,2))+' — ціль</div>',
-    sgn(pc.got,2),'кг/тиждень');
+    '<div class="tiny dim num" style="margin-top:7px">'+esc(t('food.goalBand',{band:cut?sgn(pc.hi,2)+'…'+sgn(pc.lo,2):sgn(pc.lo,2)+'…'+sgn(pc.hi,2)}))+'</div>',
+    sgn(pc.got,2),esc(t('food.kgWeekU')));
 }
 
 /* ---------- habits ---------- */
@@ -2132,7 +2136,7 @@ function pfMore(g){
   if(!Object.keys(n).length)
     return PF.src==='base'||PF.q||PF.fdc?'<p class="tiny muted" id="pf_wait" style="margin-top:16px">'+uiWaitIn('Завантажую повний склад з USDA…')+'</p>'
       :'<p class="tiny muted" style="margin-top:16px">Детального складу для цього продукту немає: на упаковці тільки калорії й БЖВ.</p>';
-  const ctx={kcal:+dayTargets(foodDay()).kcal||0,kg:pfKg(),female:pfFemale(),age:(typeof ageNow==='function'?ageNow():null)};
+  const dt=dayTargets(foodDay()), ctx={kcal:+dt.kcal||0,fib:+dt.fib||0,kg:pfKg(),female:pfFemale(),age:(typeof ageNow==='function'?ageNow():null)};   // fib: the day's fibre target is the reference (audit N11)
   /* the three macro groups in the macro colours (decision M1); vitamins, minerals and the rest keep theirs */
   const GC={carb:'var(--macro-carbs)',fat:'var(--macro-fat)',amino:'var(--macro-protein)'};
   GC.vit='var(--violet,#a78bfa)';GC.min='var(--pink,#f472b6)';GC.other='var(--hi)';

@@ -113,6 +113,11 @@ t('a deload week keeps ×0.92 on each day',()=>{
   const m={id:'m1',active:true,weeks:1,days:[{name:'A',slots:[]}],closed:{1:1}};
   A.ST.mesos.push(m);
   ok(A.isDeload(m,A.mesoWeek(m)),'precondition: the block is in its deload week');
+  /* A past week is a deload by what its own sessions were logged as, not by
+     the block's week today (audit N1): unmarked, it is an ordinary week… */
+  ok(week().every(x=>x.kind!=='deload'),'a past week whose sessions were not the deload');
+  /* …and logged as the block's deload week (week 2 of a one-week block), it is one. */
+  A.ST.sessions.forEach(s=>{s.mesoId='m1';s.week=2});
   const w=week();
   ok(w.every(x=>x.kind==='deload'),'kind deload');
   is(w.map(x=>x.c),[297,297,188,296,296,188,188].map(c=>Math.round(c*0.92)));

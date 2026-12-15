@@ -22,7 +22,9 @@
    An activity with neither calories nor minutes cannot be counted, so its
    day is not complete.
    FAT-FREE MASS — leanMass(); without a body-fat figure the same assumption
-   as dietFloor (FFM_ASSUME: 85 % men, 78 % women), flagged.
+   as dietFloor (FFM_ASSUME: 85 % men, 78 % women; sex not stated, the whole
+   bodyweight, as dietFloor reads it — audit N21: this used 78 % there while
+   the floor used 100 %), flagged.
 
    THRESHOLDS — DIET.SEX: men 25, women 30, sex not stated 30.
    STATES (§5.2):
@@ -66,7 +68,7 @@ function eaFfm(d,s){
   const lean=leanMass();
   if(lean&&lean.ffm>0)return{kg:lean.ffm,assumed:false};
   const w=eaWeight(d,s), a=FFM_ASSUME[SEX()];
-  return w?{kg:Math.round(w*(a||FFM_ASSUME.f)*10)/10,assumed:true}:null;
+  return w?{kg:Math.round(w*(a||1)*10)/10,assumed:true}:null;
 }
 const eaMetOf=a=>a.type==='ski'&&/cross_country|backcountry|skate/.test(String(a.gtype||''))?MET.skiXC:MET[a.type];
 

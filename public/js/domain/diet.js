@@ -327,51 +327,70 @@ function dietMacros(o){
     if(k*o.ffm>=base){p=k*o.ffm;bind='ffm'}else{p=base;bind='bw'}
   }else if(kind==='cut'){p=(o.perKg||P.cutNoFFM)*w;bind='bwcut'}
   else{p=base;bind='base'}
+  /* A level the person picked is the figure, not a floor under the engine's
+     own: Ivan, 15 Dec, «Воно має працювати» — he chose his grams per kilogram
+     and the plan counted the lean-mass rule instead. The engine's figure stays
+     beside it as a note when it would ask for more (a target the person set
+     is theirs: the app may warn, never overrule). */
+  let engP=null;
+  if(o.mine&&o.perKg>0){engP=Math.round(p);p=o.perKg*w;bind='mine'}
   p=Math.round(p);
-  if(bind==='ffm')why.p={calc:fmtFix(k,2)+' г/кг × '+dietFix(o.ffm,1)+' кг безжирової маси = '+p+' г',
+  /* The arithmetic lines are keys with the numbers formatted for the
+     language (audit N25: "2,6 г/кг × 83.3 кг" mixed a comma and a dot). */
+  const F1=x=>fmtFix(x,1), F2=x=>fmtFix(x,2);
+  const pBw=(perKg)=>t('food.calcPerKg',{perKg:F1(perKg),w:F1(w),g:p});
+  if(bind==='mine'){
+    why.p={calc:pBw(o.perKg),
+      text:[t('food.protWhyMine',{perKg:F1(o.perKg)})],src:['morton2018']};
+    if(engP>p)why.p.text.push(t(kind==='cut'?'food.protWhyMineCut':'food.protWhyMineLow',{g:engP}));
+  }
+  else if(bind==='ffm')why.p={calc:t('food.calcPerKgFfm',{perKg:F2(k),ffm:F1(o.ffm),g:p}),
     text:[t('food.protWhyFfm')],
     src:['helmsProtein']};
-  else if(bind==='bw')why.p={calc:fmtFix(o.perKg||P.base,1)+' г/кг × '+dietFix(w,1)+' кг = '+p+' г',
+  else if(bind==='bw')why.p={calc:pBw(o.perKg||P.base),
     /* the g/kg the line above multiplies by, not a literal 2.0 (audit N5) */
-    text:[t('food.protWhyBw',{perKg:fmtFix(o.perKg||P.base,1)})],
+    text:[t('food.protWhyBw',{perKg:F1(o.perKg||P.base)})],
     src:['helmsProtein','morton2018']};
-  else if(bind==='bwcut')why.p={calc:fmtFix(o.perKg||P.cutNoFFM,1)+' г/кг × '+dietFix(w,1)+' кг = '+p+' г',
+  else if(bind==='bwcut')why.p={calc:pBw(o.perKg||P.cutNoFFM),
     text:[t('food.protWhyBwCut')],
     src:['helmsProtein','morton2018']};
-  else why.p={calc:fmtFix(o.perKg||P.base,1)+' г/кг × '+dietFix(w,1)+' кг = '+p+' г',
-    text:[t('food.protWhyBase')],
+  else why.p={calc:pBw(o.perKg||P.base),
+    text:[t('food.protWhyBase',{perKg:F1(o.perKg||P.base)})],
     src:['morton2018','nippardBulk']};
   const meal=Math.round(p/meals);
-  why.meal={calc:p+' г ÷ '+meals+' = '+meal+' г ('+dietFix(meal/w,2)+' г/кг)',
-    text:['Орієнтир на один прийом їжі — 0,4–0,55 г/кг, щонайменше чотири рази на день. Це зручний розклад, а не межа засвоєння.'],
+  why.meal={calc:t('food.calcMeal',{g:p,n:meals,meal,perKg:F2(meal/w)}),
+    text:[t('food.whyMeal')],
     src:['schoenfeld2018']};
 
   /* fat: a share of calories and an absolute floor, whichever is higher */
   const share=kind==='cut'?F.pctCut:F.pct, byPct=share*kcal/9, byKg=F.perKg*w;
   const f=Math.round(Math.max(byPct,byKg)), fBind=byPct>=byKg?'pct':'perkg';
-  if(fBind==='perkg')why.f={calc:fmtFix(F.perKg,1)+' г/кг × '+dietFix(w,1)+' кг = '+f+' г',
-    text:['Відсоток від калорій дав би менше, ніж 0,5 г на кілограм ваги, тому діє абсолютна підлога.'],src:['iraki2019']};
-  else if(kind==='cut')why.f={calc:Math.round(share*100)+'% × '+kcal+' ккал ÷ 9 = '+f+' г',
-    text:['Жир на нижній межі, яку називає Ніппард: 20% калорій. У дефіциті решту краще віддати вуглеводам — на них тримаються тренування.'],
+  const fPct=()=>t('food.calcFatPct',{pct:Math.round(share*100),kcal:fmtNum(kcal),g:f});
+  if(fBind==='perkg')why.f={calc:t('food.calcPerKg',{perKg:F1(F.perKg),w:F1(w),g:f}),
+    text:[t('food.whyFatFloor')],src:['iraki2019']};
+  else if(kind==='cut')why.f={calc:fPct(),
+    text:[t('food.whyFatCut')],
     src:['nippardRecomp','helms2014']};
-  else why.f={calc:Math.round(share*100)+'% × '+kcal+' ккал ÷ 9 = '+f+' г',
-    text:['Жир — чверть калорій: середина діапазону Ніппарда 20–30%. Нижче за 20% він не радить, а кожен грам вище — мінус два грами вуглеводів.'],
+  else why.f={calc:fPct(),
+    text:[t('food.whyFatBase')],
     src:['nippardBulk']};
 
   /* carbohydrate: the remainder */
   let c=Math.round((kcal-p*4-f*9)/4), over=0;
   if(c<0){over=-c*4;c=0}
-  why.c={calc:'('+kcal+' − '+p*4+' − '+f*9+') ÷ 4 = '+c+' г ('+dietFix(c/w,1)+' г/кг)',
-    text:['Вуглеводи — усе, що лишилось після білка й жиру. По днях тренувань вони розкладаються, як і раніше: тижнева сума та сама.'],
+  why.c={calc:t('food.calcCarb',{kcal:fmtNum(kcal),p4:fmtNum(p*4),f9:fmtNum(f*9),g:c,perKg:F1(c/w)}),
+    text:[t('food.whyCarb')],
     src:['nippardBulk','iraki2019']};
   const thin=c/w<DIET.CARB.thinPerKg;
-  if(thin)why.c.text.push('Це менше ніж 3 г/кг: важкі тренування можуть просісти.');
+  if(thin)why.c.text.push(t('food.whyCarbThin',{perKg:fmtNum(DIET.CARB.thinPerKg)}));
 
-  /* fibre: from calories */
+  /* fibre: from calories, never under the day's least for the sex (NNR 2023:
+     25 g for a woman, 35 g for a man). The text names the least that was
+     applied, not a fixed 25 (audit N11). */
   const fibMin=dietSex(o.sex).fibre;
-  const mj=kcal*4.184/1000, fib=Math.max(fibMin,Math.round(mj*DIET.FIBRE.perMJ));
-  why.fib={calc:kcal+' ккал = '+dietFix(mj,1)+' МДж × '+DIET.FIBRE.perMJ+' = '+Math.round(mj*DIET.FIBRE.perMJ)+' г',
-    text:['Клітковина — щонайменше 3 г на мегаджоуль їжі й не менше ніж 25 г на день. Щоденник її ще не рахує: це орієнтир, а не лічильник.'],
+  const mj=kcal*4.184/1000, byMJ=Math.round(mj*DIET.FIBRE.perMJ), fib=Math.max(fibMin,byMJ);
+  why.fib={calc:t('food.calcFib',{kcal:fmtNum(kcal),mj:F1(mj),per:fmtNum(DIET.FIBRE.perMJ),g:byMJ}),
+    text:[t(fib>byMJ?'food.whyFibMin':'food.whyFib',{per:fmtNum(DIET.FIBRE.perMJ),min:fibMin})],
     src:['nnr2023']};
 
   return{kcal,p,f,c,fib,meals,meal,

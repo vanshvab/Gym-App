@@ -491,11 +491,20 @@ t('the lifter picks the grams per kilogram, and the choice is on the evidence',(
   is(B.PROT_LEVELS.map(l=>l.bw),[1.6,2.0,2.4],'plateau, upper half, above the interval');
   B.PROT_LEVELS.forEach(l=>{
     ok(l.cut>l.bw,l.id+': a deficit raises protein, it never lowers it');
-    ok(l.d&&l.d.length>30,l.id+' says what the choice means');
+    /* the texts are keys now (audit N29): read what the person reads */
+    const d=B.t(l.d), n=B.t(l.n);
+    ok(d!==l.d&&d.length>30,l.id+' says what the choice means: '+d);
+    ok(n!==l.n&&n.length>0,l.id+' has a name: '+n);
   });
   /* the one that buys nothing says so */
   const sure=B.PROT_LEVELS.filter(l=>l.id==='sure')[0];
-  ok(/не дає|certainty|певність/.test(sure.d),'"with margin" admits it buys no muscle: '+sure.d);
+  ok(/не дає|certainty|певність/.test(B.t(sure.d)),'"with margin" admits it buys no muscle: '+B.t(sure.d));
+  /* the minimum says what Morton et al. 2018 found: gains level off near
+     1.6 g/kg and below it there is less gain — not a loss (audit N29) */
+  const min=B.PROT_LEVELS.filter(l=>l.id==='min')[0], md=B.t(min.d);
+  ok(/Morton/.test(md),'"minimum" names its source: '+md);
+  ok(/приріст менший|build less/.test(md),'"minimum" says less gain below it: '+md);
+  ok(!/втрат|lose|loss/.test(md),'"minimum" does not promise a loss below it: '+md);
 });
 
 t('a choice that does nothing until some future event is a broken setting',()=>{
