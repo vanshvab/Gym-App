@@ -48,6 +48,12 @@ New tasks wait here until their area chat is free. When a chat closes, its succe
 **Rough timing:** 3–5 days after the current wave (🏋 is busy with O13 swaps + draft.js).
 
 ## 📸 Friends & social (Ivan, 11 Dec) — new 📸 chat
+**Local, from the city in Location (Ivan, 15 Dec: «подивитися, де розміщені твої друзі… хто ще займається з твого міста… можливо, ти їх знаєш… які клуби розміщені в твоїй локації… доєднатися до Voss Long Cycle Club, Voss MTB Club, Mova Sport»). Paused until Ivan says go; it needs the 1,000+ city list (claude/cities-1000).**
+- **Friends map:** where friends are, at city level only, and only for those who turned on `locShare`.
+- **People from your city** in Feed ("you may know them"), opt-in to be found. Nobody is listed by default (GDPR: consent, Art. 6(1)(a)).
+- **Clubs in your location:** groups people create or join (a cycling club, an MTB club, a gym). Each has a name, a sport, a city and members. Joining is open or by request, and there is a club feed.
+- **Legal first:** discoverability is opt-in; 16–17-year-olds stay out of "people near you" unless the lawyer says otherwise; a report and block button.
+
 1. **Bug, soon — sent to 🎨 after the Analytics fix:**
    - the friends list breaks: a long name or code and the email go under the "Message" button, and the button covers the text;
    - the avatar is too small.
