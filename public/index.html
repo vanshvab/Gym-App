@@ -472,15 +472,20 @@ main{padding-block:8px 44px;
    figure against the goal with what is left, one capsule, one row — two amounts and the back arrow. The capsule is
    the text colour and turns ok at the goal; it grows or shrinks from where it was when a tap changed it
    (.fx, --p0 → --p), and under reduce-motion it simply stands at the new value. */
-.wcard{display:flex;flex-direction:column;gap:var(--sp-2);margin-top:var(--sp-4);padding-top:var(--sp-3)}
+/* Variant B (Ivan, 15 Dec, «Важко її знайти кожного разу» — then, of the pictures: «Це ок»): the one surface that
+   carries a hue. A faint --water over the tile, the drop and the big figure in --water, so the card is found by
+   colour among the grey ones. Text on it is still --fg / --fg-2. */
+.wcard{display:flex;flex-direction:column;gap:var(--sp-2);margin-top:var(--sp-4);padding-top:var(--sp-3);
+  background:color-mix(in srgb,var(--water) 12%,var(--tile))}
+.wcard .wbar{background:color-mix(in srgb,var(--water) 14%,var(--meter-track))}
 .whead{display:flex;align-items:center;gap:var(--sp-2);min-height:var(--tap);margin-right:calc(-1 * var(--sp-3))}
-.wdrop{flex:none;display:grid;place-items:center;color:var(--fg)}
+.wdrop{flex:none;display:grid;place-items:center;color:var(--water)}
 .wttl{font-size:var(--fs-lg);font-weight:700;flex:1;min-width:0}
 .wgear{color:var(--fg-2)}
 .wcard .num{font-variant-numeric:tabular-nums}
 .wfig{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-2);min-width:0}
 .wnum{font-size:var(--fs-md);font-weight:500;color:var(--fg-2);white-space:nowrap;min-width:0}
-.wnum b{font-family:var(--font-brand);font-size:var(--fs-2xl);font-weight:700;letter-spacing:-.02em;color:var(--fg)}
+.wnum b{font-family:var(--font-brand);font-size:var(--fs-2xl);font-weight:700;letter-spacing:-.02em;color:var(--water)}
 .wpill{flex:none;font-size:var(--fs-sm);font-weight:500;color:var(--fg-2);white-space:nowrap}
 .wpill::first-letter{text-transform:uppercase}
 .wpill.ok{color:var(--ok);font-weight:600}
