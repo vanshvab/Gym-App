@@ -21,8 +21,10 @@
                         backup, and with it the decisions inside — data/sync.js guards a
                         decision only where its parent exists):
                         locShare  — visible to friends (off until turned on)
-                        locOffers — show local offers (on until turned off; GDPR Art. 21(2):
-                                    objecting to direct marketing is one switch away)
+                        locOffers — offers and tips from local partners and clubs (on unless stored off; no switch
+                                    on screen since Ivan, 15 Dec: they are part of the terms;
+                                    an "off" stored before still holds. Objecting: remove the
+                                    location, or write to us — privacy.html)
                         locCoach  — whether a coach the athlete links may see it, asked when
                                     the coach is linked (docs/team/specs/coach-accounts.md);
                                     absent until then.
@@ -50,9 +52,13 @@ function locPref(k,st){
   const p=((st||ST)||{}).profile, v=p&&LOC_PREF_KEY[k]&&p[LOC_PREF_KEY[k]];
   return v&&typeof v==='object'&&typeof v.on==='boolean'?v.on:LOC_PREF_DEF[k];
 }
-/* The selector a future offers card reads: on unless the person said no.
+/* The selector a future offers card reads: on unless the person said no (an "off"
+   stored before 15 Dec still holds; there is no switch on screen since then).
    Off, and not offered, for anyone known to be under 18 (domain/age-policy.js,
-   Ivan 15 Dec: the app opens at 16, marketing stays 18+). */
+   Ivan 15 Dec: the app opens at 16, marketing stays 18+).
+   @todo where offers get picked and shown: every offer a partner pays for is labelled as an
+   offer / ad and names that partner (DSA Art. 26; the Unfair Commercial Practices
+   Directive's ban on hidden advertising). No user-visible text for it yet. */
 function localOffersOn(st){
   if(typeof ageMinorNow==='function'&&ageMinorNow())return false;
   return locPref('offers',st)!==false;

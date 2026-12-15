@@ -391,15 +391,16 @@ const CONTROLS=[
    do:"NAV=[];TAB='prog';render();document.querySelectorAll('.k-seg [role=tab]')[3].click()",
    read:"({v:viewOf('stats.scope',''),g:scopeOf('stats.scope',STATS_SCOPES,'gym')})",
    also:x=>is(x.g,'run','the screen\'s getter did not read the stored mode')},
-  /* Location (ui/screen-location.js, docs/redesign/location.md): the city picked from the list, and its two switches */
+  /* Location (ui/screen-location.js, docs/redesign/location.md): the city picked from the list, the friends switch, a stored offers off */
   {name:'Location: Bergen picked in the city search',
    do:"NAV=[{screen:'loc',params:{}}];render();locFindCity();LOC_CITIES=[[3161732,'Bergen',60.39,5.32,'NO','\u0411\u0435\u0440\u0433\u0435\u043d',294]];locPickCity(3161732)",
    read:"({c:ST.profile.loc.city,cc:ST.profile.loc.country,s:ST.profile.loc.source,at:ST.profile.loc.at>0,line:locLine(),lang:LANGUAGE()})",
    also:x=>{is([x.c,x.cc,x.s,x.at],['Bergen','NO','list',true],'the stored place');is(x.line,(x.lang==='uk'?'\u0411\u0435\u0440\u0433\u0435\u043d':'Bergen')+', '+new Intl.DisplayNames([x.lang],{type:'region'}).of('NO'),'the row in Settings')}},
-  {name:'Location: Show local offers switched off',
-   do:"NAV=[{screen:'loc',params:{}}];render();document.querySelectorAll('#view .swrow')[1].click()",
+  /* no switch on screen since 15 Dec (Ivan: «Не повинно бути цього свіча»); an "off" already stored still holds */
+  {name:'Location: local offers off, already in the state',
+   do:"ST.profile.locOffers={on:false,at:Date.now()};save();NAV=[{screen:'loc',params:{}}];render()",
    read:"({on:localOffersOn(),at:ST.profile.locOffers.at>0})",
-   also:x=>is(x,{on:false,at:true},'the screen\'s getter did not read the stored switch')},
+   also:x=>is(x,{on:false,at:true},'the reader did not honour the stored off')},
   {name:'Location: Visible to friends switched on',
    do:"NAV=[{screen:'loc',params:{}}];render();document.querySelectorAll('#view .swrow')[0].click()",
    read:"({on:locPref('share'),shared:locShared()})",

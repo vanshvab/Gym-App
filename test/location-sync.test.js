@@ -86,10 +86,11 @@ const sess=(id,date)=>({id,date,name:'Day '+id,entries:[]});
     is(B.ST.sessions.map(s=>s.id),['a1'],'the workout history came along untouched');
   });
 
-  t('"Show local offers" turned off survives the other device changing the city and pushing',async()=>{
+  /* No switch on screen since 15 Dec (Ivan: part of the terms); an "off" already stored is put in the state as it is. */
+  t('an offers "off" already stored survives the other device changing the city and pushing',async()=>{
     const {A,B}=await two();
     tick(); A.locSetPlace({country:'NO',city:'Oslo',source:'list'}); await A.syncNow(false); await B.syncNow(true);
-    tick(); A.locPrefSet('offers',false); await A.syncNow(false);          // the phone: offers off
+    tick(); A.ST.profile.locOffers={on:false,at:Date.now()}; A.save(); await A.syncNow(false);   // the phone: offers off, from the state
     tick(); B.locSetPlace({country:'NO',city:'Bergen',source:'list'});      // the laptop, not synced since: a new city
     await B.syncNow(false);                                                 // 409, merged, sent again
     is(B.localOffersOn(),false,'the laptop turned offers back on');
