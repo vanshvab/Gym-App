@@ -622,6 +622,9 @@ function workoutsRun(text,batch,a){
         done:true, warm:type.indexOf('warm')>=0,
         fail:type.indexOf('fail')>=0||(!isNaN(rpe)&&rpe>=10)};
       if(km)st.km=km; if(sec)st.sec=sec;
+      /* Hevy's "dropset" is the logger's drop set (s.drop): part of the set
+         before it, not a set of its own (audit TL10). */
+      if(type.indexOf('drop')>=0)st.drop=true;
       if(bad){st.odd=bad;mine.push({ex:sx?sx.name:name,w:w,reps:reps,why:bad,set:st})}
       en.sets.push(st);
     });

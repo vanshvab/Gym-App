@@ -94,7 +94,8 @@ t('where nothing was measured the adductors are not booked: box, Anderson, goble
 t('the muscle landmarks and the targets did not move: quads stay the only target, adductors keep 0 / 0 / 8 / 12',()=>{
   is(A.exById('s_back_squat').pri,['quads']); is(A.exById('s_leg_press').pri,['quads']);
   const L=A.MUS.adduct; is([L.mv,L.mev,L.mav,L.mrv],[0,0,8,12],'adductors: ');
-  const H=A.MUS.hams; is([H.mv,H.mev,H.mav,H.mrv],[3,4,12,16],'hamstrings: ');
+  /* rpstrength.com hamstring guide, 15 Dec 2026: MV 0-2, MEV 2-4, MAV 2-8, MRV 8-14 — by the file's rule 2 / 4 / 8 / 11 (audit TL7) */
+  const H=A.MUS.hams; is([H.mv,H.mev,H.mav,H.mrv],[2,4,8,11],'hamstrings: ');
 });
 
 /* The owner's export, counted off the CSV: a work set is a row that is not a warm-up and has reps. */

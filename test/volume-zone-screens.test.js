@@ -47,10 +47,14 @@ const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-
         await p.screen("ST.settings.newDesign=false;TAB='prog';NAV=[];VWK=0;viewSet('mus.look','zones');ST.settings.distMode='group';DZ_OPEN=null",'#progvol .dz-row');
         const r=await p.page.evaluate(()=>{
           const row=[...document.querySelectorAll('#progvol .dz-row')].find(b=>b.getAttribute('onclick').indexOf("'shoulders'")>=0);
-          return row?{word:row.querySelector('.dz-st').textContent,low:t('dist.gr.low'),slow:t('dist.gr.slow')}:null});
+          const ws=weekStart(today()), d=distSets(weekSessions(ws),1);
+          return row?{word:row.querySelector('.dz-st').textContent,low:t('dist.gr.low'),slow:t('dist.gr.slow'),loss:t('dist.gr.loss'),
+            sd:(d.dir.sdelt||0)+(d.ind.sdelt||0),run:volLossRuns(ws).sdelt}:null});
         ok(r,'no Shoulders row');
         ok(r.word!==r.slow,'Shoulders read "'+r.word+'"');
-        is(r.word,r.low,'Shoulders ');
+        /* Since 15 Dec (Ivan: «де нічого не росте, тобто де ти деградуєш»; S114): side delts under their keeping line
+           of 4 this week and for 3 finished weeks before it make the group "shrinking"; otherwise "too little". */
+        is(r.word,r.sd<4&&r.run>=3?r.loss:r.low,'Shoulders (side delts '+r.sd+' this week, '+r.run+' weeks under before) ');
       });
 
       await t(lang+': the radar\'s spoken label names the groups short of the growth zone',async()=>{

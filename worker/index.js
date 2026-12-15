@@ -21,6 +21,7 @@ import { consentRoute, consentGranted } from './consent.js';
 import { ageRoute, accountAge, MINOR_SYSTEM, minorScreen, minorSignal, minorLog } from './age.js';
 import { safetyRoute, safetyTables, notBlockedSql, blockBetween, isOwner } from './safety.js';
 import { inviteRoute, inviteWho } from './invite.js';
+import { reactRoute, reactionsFor } from './reactions.js';
 import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpGrantRevoke, mcpSweep } from './mcp.js';
 import { garminStatus, garminConnect, garminCallback, garminDisconnect, garminWaitlist, garminData, garminWebhook, garminPersonalKey, garminPersonalPull, garminCron, garminCapture, garminWorkouts } from './garmin.js';
 import { sha256Hex as sha256, randomHex, sixDigits, sameHex, uid } from './lib/crypto.js';
@@ -1702,7 +1703,7 @@ const ROUTES = checkRoutes([
     /* The owner also gets the number of open reports: the friends tab is where they are acted on. */
     const mod = isOwner(env, me) ? await env.DB.prepare("SELECT COUNT(*) AS n FROM reports WHERE status = 'open'").first() : null;
     const { results } = await env.DB.prepare(
-      `SELECT f.friend_id, f.status, f.requested_by, u.handle, u.name, u.last_seen, a.v AS ava
+      `SELECT f.friend_id, f.status, f.requested_by, f.created_at, u.handle, u.name, u.last_seen, a.v AS ava
        FROM friends f JOIN users u ON u.id = f.friend_id
        LEFT JOIN avatars a ON a.user_id = f.friend_id WHERE f.user_id = ?1`
     ).bind(me.id).all();
@@ -1713,6 +1714,8 @@ const ROUTES = checkRoutes([
         incoming: r.status === 'pending' && r.requested_by !== me.id, last_seen: r.last_seen,
         // the photo's version, for friends only: a request does not show it yet
         ava: r.status === 'accepted' && r.ava != null ? r.ava : null,
+        // since when you are friends (a friend's profile); a request has no such date
+        since: r.status === 'accepted' ? r.created_at : null,
       })),
     });
   } },
@@ -1734,8 +1737,8 @@ const ROUTES = checkRoutes([
       const inc = await env.DB.prepare('SELECT requested_by FROM friends WHERE user_id = ?1 AND friend_id = ?2').bind(me.id, other.id).first();
       if (existing.status === 'pending' && inc && inc.requested_by === other.id) {
         await env.DB.batch([
-          env.DB.prepare(`UPDATE friends SET status='accepted' WHERE user_id=?1 AND friend_id=?2`).bind(me.id, other.id),
-          env.DB.prepare(`UPDATE friends SET status='accepted' WHERE user_id=?1 AND friend_id=?2`).bind(other.id, me.id),
+          env.DB.prepare(`UPDATE friends SET status='accepted', created_at=?3 WHERE user_id=?1 AND friend_id=?2`).bind(me.id, other.id, now()),
+          env.DB.prepare(`UPDATE friends SET status='accepted', created_at=?3 WHERE user_id=?1 AND friend_id=?2`).bind(other.id, me.id, now()),
         ]);
         later(notify(env, other.id, { kind: 'friend', title: me.name || me.handle, body: L('Тепер ви друзі', 'You are now friends'), tag: 'fr-' + me.handle, url: '/?open=friends' }, url.origin));
         return json({ status: 'accepted' });
@@ -1768,8 +1771,9 @@ const ROUTES = checkRoutes([
       /* The conditions are repeated in the UPDATE, so two answers arriving at
          once cannot both win: the second touches no row. */
       const [r1] = await env.DB.batch([
-        env.DB.prepare(`UPDATE friends SET status='accepted' WHERE user_id=?1 AND friend_id=?2 AND status='pending' AND requested_by=?2`).bind(me.id, other.id),
-        env.DB.prepare(`UPDATE friends SET status='accepted' WHERE user_id=?1 AND friend_id=?2 AND status='pending' AND requested_by=?1`).bind(other.id, me.id),
+        /* created_at becomes the moment the friendship began: a profile says "Friends since" */
+        env.DB.prepare(`UPDATE friends SET status='accepted', created_at=?3 WHERE user_id=?1 AND friend_id=?2 AND status='pending' AND requested_by=?2`).bind(me.id, other.id, now()),
+        env.DB.prepare(`UPDATE friends SET status='accepted', created_at=?3 WHERE user_id=?1 AND friend_id=?2 AND status='pending' AND requested_by=?1`).bind(other.id, me.id, now()),
       ]);
       if (!r1 || !r1.meta || !r1.meta.changes) return bad('На цей запит вже відповіли', 409);
       later(notify(env, other.id, { kind: 'friend', title: me.name || me.handle, body: L('Запит у друзі прийнято', 'Friend request accepted'), tag: 'fr-' + me.handle, url: '/?open=friends' }, url.origin));
@@ -1821,11 +1825,17 @@ const ROUTES = checkRoutes([
     ).bind(me.id, other.id).all();
     await env.DB.prepare('UPDATE messages SET read_at=?1 WHERE from_id=?2 AND to_id=?3 AND read_at IS NULL')
       .bind(now(), other.id, me.id).run();
+    /* each message's reactions (worker/reactions.js), only where there are some */
+    const rx = await reactionsFor(env, (results || []).map(m => m.id), me, other);
     return json({
       with: { handle: other.handle, name: other.name || other.handle },
-      messages: (results || []).reverse().map(m => ({ id: m.id, mine: m.from_id === me.id, body: m.body, at: m.created_at })),
+      messages: (results || []).reverse().map(m => Object.assign({ id: m.id, mine: m.from_id === me.id, body: m.body, at: m.created_at },
+        rx[m.id] ? { reactions: rx[m.id] } : {})),
     });
   } },
+
+  /* A reaction to a message, changed or taken back (worker/reactions.js). */
+  { method: 'POST', path: 'messages/react', auth: 'user', handler: async ({ env, body, me }) => reactRoute(env, me, body, { areFriends }) },
 
   { method: 'POST', path: 'messages', auth: 'user', handler: async ({ env, url, later, body, me }) => {
     const h = String(body.to || '').trim().toLowerCase();

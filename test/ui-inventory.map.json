@@ -785,6 +785,118 @@
   "block": "newExSheet",
   "view": "як є"
  },
+ "exHist|button|# Nov": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exHist|button|# sessions": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exHist|button|#RM": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exHist|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exHist|button|Edit exercise": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exHist|button|Months": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exHist|button|Reps": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exHist|button|Sessions": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exHist|button|Stim.": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exHist|button|Volume": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exHist|button|Weeks": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exHist|button|Weight": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exHist|button|What is #RM": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exHist|tab|Statistics": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exHist|tab|Technique": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exHist|textbox|Notes on this exercise": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
  "exList|button|#s Bicep Curl": {
   "tab": "train",
   "mode": "gym",
@@ -1247,7 +1359,161 @@
   "block": "exList",
   "view": "як є"
  },
+ "exNever|button|#RM": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exNever|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exNever|button|Edit exercise": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exNever|button|Months": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exNever|button|Reps": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exNever|button|See the technique": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exNever|button|Sessions": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exNever|button|Stim.": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exNever|button|Volume": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exNever|button|Weeks": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exNever|button|Weight": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exNever|button|What is #RM": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exNever|tab|Statistics": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exNever|tab|Technique": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exNever|textbox|Notes on this exercise": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exTech|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exTech|button|Edit exercise": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exTech|button|Play the technique video for Bench Press": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exTech|tab|Statistics": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "exTech|tab|Technique": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "ex|button|# sessions": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
  "ex|button|#RM": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "ex|button|Back": {
   "tab": "train",
   "mode": "gym",
   "screen": "ex",
@@ -1318,6 +1584,20 @@
   "view": "як є"
  },
  "ex|button|‹ Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "ex|tab|Statistics": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "ex",
+  "block": "ex",
+  "view": "як є"
+ },
+ "ex|tab|Technique": {
   "tab": "train",
   "mode": "gym",
   "screen": "ex",
@@ -1435,6 +1715,34 @@
   "screen": "search",
   "block": "search",
   "view": "як є"
+ },
+ "friend|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "новий"
+ },
+ "friend|button|Call a joint session": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "новий"
+ },
+ "friend|button|Message": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "новий"
+ },
+ "friend|button|More": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "новий"
  },
  "history|button|#": {
   "tab": "train",

@@ -285,7 +285,7 @@ function dzMuscles(a,mode,was){
           '<span class="dz-st wk-'+radarTone(x.state)+'">'+esc(t(RADAR_ST[x.state]))+'</span>'+
           '<span class="dz-mr">'+esc(t('dist.ofRange',{v:x.n,lo:x.mev,hi:x.mrv}))+'</span></div>'+
         dzTrack(x.pos,radarTone(x.state),was&&was[x.k]!=null?was[x.k]:null)+
-        '<p class="k-sub dz-adv">'+(x.ind>0?esc(t('dist.indirect',{v:x.ind}))+'. ':'')+esc(tr(vcAdvice(x.k,x.n,x.ind,x.hip)))+'</p></div>';
+        '<p class="k-sub dz-adv">'+(x.ind>0?esc(t('dist.indirect',{v:x.ind}))+'. ':'')+esc(tr(vcAdvice(x.k,x.n,x.ind,x.hip,x.run)))+'</p></div>';
     }).join('')+'</div>';
 }
 
@@ -293,7 +293,7 @@ function dzMuscles(a,mode,was){
 function dzCard(o){
   const per=dzPer(), mode=radarMode(), w=dzWindow(per,o.to);
   const cur=dzSets(per,w.from,w.to), pre=dzSets(per,w.pFrom,w.pTo);
-  const shape=distShape(cur.dir,cur.ind,mode,cur.hip);
+  const shape=distShape(cur.dir,cur.ind,mode,cur.hip,volLossRuns(weekStart(w.to)));
   const rows=mode==='group'?DZ_ORDER.map(function(k){return shape.find(function(a){return a.k===k})}).filter(Boolean)
     .concat(shape.filter(function(a){return DZ_ORDER.indexOf(a.k)<0})):shape;
   /* The period before is drawn only when there was training in it. */
@@ -358,17 +358,17 @@ function musLookSeg(place){
   return'<div class="ml-seg">'+uiSeg({items:MUS_LOOKS.map(function(l){return[l,t(MUS_LOOK_KEY[l]),MUS_LOOK_ICON[l]]}),
     cur:musLook(place),id:'muslook-'+place,label:t('dist.look.label'),act:"musLookSet({v},'"+place+"')"})+'</div>';
 }
-/* The muscles a column chart shows: every one with work, and every one that is not optional. */
-const musColKeys=(dir,ind)=>Object.keys(MUS).filter(function(k){return(dir&&dir[k])||(ind&&ind[k])||!MUS[k].opt});
+/* The muscles a column chart shows: every one with work, every one that is not optional, and every one losing size. */
+const musColKeys=(dir,ind,run)=>Object.keys(MUS).filter(function(k){return(dir&&dir[k])||(ind&&ind[k])||!MUS[k].opt||(run&&run[k]>=LOSS_WEEKS)});
 
 /* The weekly report: its period is the report's week, stepped by the report's
    own ‹ ›. The zone bars add their Block / Year ending on that week; the
    columns and the radar draw that week as they always did. */
 function musVolWeekly(f,prev,title){
-  const look=musLook('weekly'), d=f.dist;
+  const look=musLook('weekly'), d=f.dist, run=volLossRuns(weekStart(f.to));
   let card;
-  if(look==='cols')card='<div class="card ml-cols">'+volChart(d.dir,d.ind,musColKeys(d.dir,d.ind),{hip:d.hip})+'</div>';
-  else if(look==='radar')card=radarCard({dir:d.dir,ind:d.ind,hip:d.hip,prev:prev&&prev.dist?prev.dist.dir:null,weeks:1,
+  if(look==='cols')card='<div class="card ml-cols">'+volChart(d.dir,d.ind,musColKeys(d.dir,d.ind,run),{hip:d.hip,run:run})+'</div>';
+  else if(look==='radar')card=radarCard({dir:d.dir,ind:d.ind,hip:d.hip,run:run,prev:prev&&prev.dist?prev.dist.dir:null,weeks:1,
     names:radarWeekNames(f.to===weeklyWindow(new Date()).to)});
   else card=dzCard({to:f.to,now:f.to===weeklyWindow(new Date()).to});
   return'<div class="k-sec">'+esc(title)+'</div>'+musLookSeg('weekly')+card;
@@ -380,6 +380,6 @@ function musVolWeekly(f,prev,title){
 function musVolProg(look,wk,v,vi,head){
   const top='<div class="k-list ml-week">'+head+'</div>';
   const end=addDays(wk,6), now=today();
-  if(look==='radar')return top+radarCard({dir:v,ind:vi,hip:hipDriveIn(weekSessions(wk)),prev:weeklyVol(addDays(wk,-7)),weeks:1,names:radarWeekNames(now>=wk&&now<=end)});
+  if(look==='radar')return top+radarCard({dir:v,ind:vi,hip:hipDriveIn(weekSessions(wk)),run:volLossRuns(wk),prev:weeklyVol(addDays(wk,-7)),weeks:1,names:radarWeekNames(now>=wk&&now<=end)});
   return top+dzCard({to:end,now:now>=wk&&now<=end});
 }

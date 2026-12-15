@@ -57,7 +57,7 @@ function healthCells(){
     wbig=wfig(bw[0].kg); wcap=t('nd.weightDone');
     if(bw[1]&&bw[1].kg!=null){
       const d=Math.round((bw[0].kg-bw[1].kg)*10)/10;
-      wcap=(d>0?'+':d<0?'\u2212':'')+fmtNum(Math.abs(d),{maximumFractionDigits:1})+' '+kg;
+      wcap=t('nd.weightSince',{d:(d>0?'+':d<0?'\u2212':'')+fmtNum(Math.abs(d),{maximumFractionDigits:1})+' '+kg,date:fmtDate(bw[1].date)});
     }
   }else if(bw.length&&bw[0].kg!=null){ wbig=wfig(bw[0].kg); wcap=t('nd.weightLast',{d:fmtDate(bw[0].date)}) }
   cells.push({k:'weight',ttl:t('nd.weightT'),pic:'weight',big:wbig,cap:wcap,act:t('nd.logWeight'),done:!!logged,onclick:'healthToWeight()'});

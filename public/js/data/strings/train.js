@@ -83,6 +83,17 @@ strings('train',{
   daysLeft:         {en:{one:'{n} day left', other:'{n} days left'},
                      uk:{one:'лишається {n} день', few:'лишаються {n} дні', many:'лишається {n} днів', other:'лишається {n} дня'}},
   doRest:           ['Do the days left', 'Зробити дні, що лишились'],
+  /* the (i) on the overdue-week card (overdueInfo, ui/screen-train.js) */
+  overdueInfo:      ['How a plan week works', 'Як працює тиждень програми'],
+  overdueP1:        ['A plan week ends when its days are done, not on Sunday. A 4-day week started on Monday and trained Monday, Wednesday and Saturday is still open the next Tuesday: one day is left.', 'Тиждень програми закінчується, коли зроблено його дні, а не в неділю. Тиждень на 4 дні, почали в понеділок і тренувались у понеділок, середу та суботу, — у вівторок наступного тижня він ще триває: лишається один день.'],
+  overdueP2:        ['Do the days left opens one day: the one whose muscles are the most rested. Train it, and the next day you come back the card offers the next one.', '«Зробити дні, що лишились» відкриває один день — той, чиї мʼязи найбільше відпочили. Потренуй його, а коли прийдеш наступного разу, картка запропонує наступний.'],
+  overdueP3:        ['End week records the days left as skipped. Next week the muscles of those days do not get more sets: they repeat this week. You can take the week back until the first set of the next week.', '«Завершити тиждень» записує дні, що лишились, як пропущені. Наступного тижня мʼязи цих днів не отримують більше сетів — повторюють цей тиждень. Повернути тиждень можна, доки в наступному немає жодного сету.'],
+  overdueP4:        ['Do not squeeze the missed days in back to back, and do not train the same muscles two days running: a muscle needs about 48 hours to recover. A day missed now and then costs little: the plan simply goes on from where you are.', 'Не надолужуй пропущені дні підряд і не тренуй ті самі мʼязи два дні поспіль: мʼязу треба близько 48 годин на відновлення. Пропущений іноді день мало що змінює: програма просто йде далі з того місця, де ти є.'],
+  /* the finish: why a muscle's sets did not move (FBWHY, ui/screen-train.js) */
+  fbWeek:           ['this week’s change is already in the plan: sets move once a week', 'зміну на цей тиждень уже внесено: сети змінюються раз на тиждень'],
+  fbNoSlot:         ['no day of the plan trains this muscle as its target', 'жоден день програми не тренує цей мʼяз як цільовий'],
+  /* the logger's load target (suggestLoad, domain/meso.js) */
+  whyRange:         ['Above the rep range: more weight, and the reps come down as the weight catches up', 'Вище діапазону повторів: більше ваги, а повтори знижуються, поки вага наздоганяє'],
 
   /* the lifter's plans (ui/plan-sheet.js) */
   planSub:          ['{days} days · {ex} exercises', 'Днів: {days} · вправ: {ex}'],
@@ -148,6 +159,7 @@ strings('fin',{
                uk:{one:'{n} сет не відмічено — він не збережеться.', few:'{n} сети не відмічено — вони не збережуться.', many:'{n} сетів не відмічено — вони не збережуться.', other:'{n} сету не відмічено — вони не збережуться.'}},
   backToTick: ['Back to tick them', 'Повернутися й відмітити'],
   howWent:    ['How it went', 'Як зайшло'],
+  save:       ['Save workout', 'Зберегти тренування'],
 });
 
 /* the exercise form: make one, or change one (ui/screen-exercise.js) */
@@ -222,16 +234,6 @@ strings('rest',{
   soundSub: ['Beeps on the last 5 seconds while the app is open', 'Сигнали на останніх 5 секундах, коли апка відкрита'],
   on:       ['On', 'Увімк.'],
   off:      ['Off', 'Вимк.'],
-});
-
-/* swapping a movement that already has sets done (screen-swap.js swapPick) */
-strings('swapq',{
-  title:   {en:{one:'{n} set already done', other:'{n} sets already done'},
-            uk:{one:'{n} сет уже зроблено', few:'{n} сети вже зроблено', many:'{n} сетів уже зроблено', other:'{n} сета вже зроблено'}},
-  all:     ['Replace everything', 'Замінити все'],
-  allSub:  ['The done sets move to {name}', 'Зроблені сети перейдуть до вправи {name}'],
-  keep:    ['Keep the done sets as {name}', 'Лишити зроблені як {name}'],
-  keepSub: ['{name} goes in after it with the sets left', '{name} піде після неї з рештою сетів'],
 });
 
 /* the running workout's bar on other screens (ui/workout-bar.js) */

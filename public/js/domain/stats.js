@@ -81,17 +81,17 @@ function statsDayVol(date){
    single day's 4 sets of biceps are neither under MEV nor in the zone.
    With a day picked, only the muscles trained that day are lit; the table
    gives that day's sets beside the week's.
-   Returns {ws, day, days:[{date, sets}], rows:[{m, day, week, ind, st}],
+   Returns {ws, day, days:[{date, sets}], rows:[{m, day, week, ind, st, run}],
             zero:[m…], tone:{m: band}} */
 function statsWeekView(ws,day){
   const end=addDays(ws,6), wk=volumeOf(statsSessions(ws,end));
   /* The week's status is volZone, as on the zones card (the volume review,
      Ivan 14-15 Dec): `hip` decides the glutes' MEV for that week. */
-  const hip=hipDriveIn(statsSessions(ws,end));
+  const hip=hipDriveIn(statsSessions(ws,end)), run=volLossRuns(ws);
   const dv=day?statsDayVol(day):null;
   const days=[];
   for(let i=0;i<7;i++){const d=addDays(ws,i);days.push({date:d,sets:countSets(ST.sessions.filter(s=>s.date===d))})}
-  const keys=Object.keys(MUS).filter(k=>!MUS[k].opt||wk.dir[k]||wk.ind[k]);
+  const keys=Object.keys(MUS).filter(k=>!MUS[k].opt||wk.dir[k]||wk.ind[k]||run[k]>=LOSS_WEEKS);
   const rows=[], zero=[], tone={};
   keys.forEach(k=>{
     const w=wk.dir[k]||0, i=wk.ind[k]||0, dd=dv?(dv.dir[k]||0):null;
@@ -100,8 +100,9 @@ function statsWeekView(ws,day){
       const b=w>0?bodyBand(k,w):null;
       tone[k]=b?b.k:'sec';
     }
-    const shown=dv?dd:w;
-    if(shown>0||(!dv&&i>0))rows.push({m:k,day:dd,week:w,ind:i,st:volZone(k,w,i,hip)});
+    const shown=dv?dd:w, st=volZone(k,w,i,hip,run[k]);
+    /* A muscle losing size is a row of the week even with nothing in it. */
+    if(shown>0||(!dv&&(i>0||st==='loss')))rows.push({m:k,day:dd,week:w,ind:i,st:st,run:run[k]||0});
     else zero.push(k);
   });
   rows.sort((a,b)=>(b.day||0)-(a.day||0)||b.week-a.week||a.m.localeCompare(b.m));
@@ -163,7 +164,7 @@ function statsSummaryNote(s){
 function statsWeekNote(v){
   const hit=v.rows.filter(r=>r.week>0);
   if(!hit.length)return null;
-  const zone=hit.filter(r=>r.st==='prod'||r.st==='over').length, low=hit.filter(r=>r.st==='below'||r.st==='low'||r.st==='slow').length,
+  const zone=hit.filter(r=>r.st==='prod'||r.st==='over').length, low=hit.filter(r=>r.st==='below'||r.st==='low'||r.st==='slow'||r.st==='loss').length,
     hi=hit.filter(r=>r.st==='above').length;
   if(addDays(v.ws,6)>=today())return{k:'stats.noteWeekSoFar',p:{n:zone,of:hit.length,hi:hi}};
   return{k:'stats.noteWeek',p:{n:zone,of:hit.length,low:low,hi:hi}};

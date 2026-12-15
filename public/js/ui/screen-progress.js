@@ -17,7 +17,7 @@ function progBody(){
 /* The week's volume card: chart, body and its own ‹ › — redrawn in place. */
 function progVolHTML(){
   const wk=addDays(weekStart(today()),-7*VWK),v=weeklyVol(wk),vi=weeklyInd(wk);
-  const ks=Object.keys(MUS).filter(k=>v[k]||vi[k]||!MUS[k].opt);
+  const run=volLossRuns(wk), ks=Object.keys(MUS).filter(k=>v[k]||vi[k]||!MUS[k].opt||run[k]>=LOSS_WEEKS);
   /* The same numbers as the bars under it, as a picture: what this week has
      actually been spent on, readable without going down the list. */
   const wl=VWK?fmtD(wk)+' – '+fmtD(addDays(wk,6)):tr('Цей тиждень');
@@ -25,7 +25,7 @@ function progVolHTML(){
     '<b>'+esc(wl)+'</b><button class="iconbtn sm" aria-label="Наступний тиждень" data-k="vc-next" onclick="vcWeek(-1,this)" '+(VWK?'':'disabled')+'>'+icon('fwd',16)+'</button></div>';
   /* the zone bars or the radar, when the person picked one of them (ui/charts.js musVolProg; Ivan, 14 Dec) */
   const look=musLook('prog'); if(look!=='cols')return musVolProg(look,wk,v,vi,head);
-  return volChart(v,vi,ks,{head,hip:hipDriveIn(weekSessions(wk))})+'<div class="vcbody">'+progBody()+'</div>';
+  return volChart(v,vi,ks,{head,hip:hipDriveIn(weekSessions(wk)),run})+'<div class="vcbody">'+progBody()+'</div>';
 }
 /* ---------- Trend (Analytics › Gym; Ivan, 14 Dec: option A) ----------
    «Тренди, треба професійніше, детальніше, з кращим дизайном і слайдером» — and, on the period control, «не кругами».

@@ -92,6 +92,19 @@ function lastFloor(k,had){
   const L=MUS[k]; if(!L||L.opt)return 0;
   return Math.min(had,Math.max(L.mv,2));
 }
+/* The floor under every muscle's DIRECT sets, whatever the stage (audit TL8,
+   on top of #104's whole-week rule, which Ivan approved on 15 Dec): its MV,
+   the sets RP says keep what was built, and never more than the plan gave it.
+   #104 holds a muscle's whole week, direct plus half of each assisting set,
+   so the assisting work of rows and face pulls could stand in for all but two
+   of a rear delt's nine direct sets; the landmarks are direct-set numbers
+   (muscles.js), and the direct work is what the muscle was trained by.
+   Glutes keep no direct floor: with a squat, leg press or deadlift in the week
+   their MEV is zero direct sets (mevAlone). @source S21 */
+function directFloor(k,had){
+  const L=MUS[k]; if(!L)return 0;
+  return Math.min(had,L.mev===0&&L.mevAlone?0:L.mv||0);
+}
 const copyDays=days=>days.map(d=>({name:d.name,slots:d.slots.map(s=>Object.assign({},s))}));
 /* A muscle's whole week from the movements: direct sets, plus IND_SET for each
    set it assists in, added by volFrac (training.js) — the same count the
@@ -135,24 +148,45 @@ function rebuildDays(days,want){
        report. A set is taken only if its own muscle keeps its floor and no
        muscle the movement also trains or assists falls under its last floor. */
     let F=fracWeek(units); const hadF=fracWeek(mkUnits());
+    const dirOf=us=>{const o={};us.forEach(u=>{if(u.vol&&u.sets>0)u.pri.forEach(k=>o[k]=(o[k]||0)+u.sets)});return o};
+    const hadD=dirOf(mkUnits());
     const room=(k,floorFn)=>(F[k]||0)-floorFn(k,hadF[k]||0);
-    const keeps=u=>u.pri.every(j=>j===u.k||(F[j]||0)-1>=lastFloor(j,hadF[j]||0)||!u.vol)&&
-      u.sec.every(j=>(F[j]||0)-IND_SET>=lastFloor(j,hadF[j]||0)||!u.vol);
-    const cut=(k,floorFn)=>{
+    const keeps=(u,mv)=>{const D=dirOf(units);
+      return u.pri.every(j=>!mv||!u.vol||(D[j]||0)-1>=directFloor(j,hadD[j]||0))&&
+      u.pri.every(j=>j===u.k||(F[j]||0)-1>=lastFloor(j,hadF[j]||0)||!u.vol)&&
+      u.sec.every(j=>(F[j]||0)-IND_SET>=lastFloor(j,hadF[j]||0)||!u.vol)};
+    const cut=(k,floorFn,mv)=>{
       if(!(W[k]>0)||room(k,floorFn)<1)return false;
-      const us=units.filter(u=>u.k===k&&u.sets>0&&keeps(u)).sort((a,b)=>(b.sets-a.sets)||(b.di-a.di)||(b.si-a.si));
+      const us=units.filter(u=>u.k===k&&u.sets>0&&keeps(u,mv)).sort((a,b)=>(b.sets-a.sets)||(b.di-a.di)||(b.si-a.si));
       if(!us.length)return false;
       us[0].sets--;W[k]--;trimmed[k]=(trimmed[k]||0)+1;F=fracWeek(units);
       if(!W[k])dropped[k]=1;
       return true;
     };
     /* Take one set from the muscle with the most room above its floor. */
-    const trimOne=(ks,floorFn)=>{
+    const trimOne=(ks,floorFn,mv)=>{
       const c=ks.filter(k=>W[k]>0&&room(k,floorFn)>=1).sort((a,b)=>(room(b,floorFn)-room(a,floorFn))||(W[b]-W[a])||(a<b?-1:1));
-      return c.some(k=>cut(k,floorFn));
+      return c.some(k=>cut(k,floorFn,mv));
     };
-    const trimAny=ks=>trimOne(ks,holdFloor)||trimOne(ks.filter(k=>MUS[k]&&MUS[k].opt),lastFloor)||trimOne(ks,lastFloor);
-    while(sum(Object.keys(W).map(k=>W[k]))>SESSION_SETS*n){if(!trimAny(Object.keys(W)))break}
+    /* The stages, in order. While the week can hold it, every muscle keeps
+       its MV in direct sets (directFloor). A week that cannot — two days for
+       a whole body, where the MVs alone add up past two sessions — is trimmed
+       again from the start in #104's order: the muscles growing keep MEV on the whole week, then
+       the ones RP says grow on indirect work give way, then the rest go to
+       maintenance; the report names each. */
+    const opt=ks=>ks.filter(k=>MUS[k]&&MUS[k].opt);
+    const over=()=>sum(Object.keys(W).map(k=>W[k]))>SESSION_SETS*n;
+    const was={sets:units.map(u=>u.sets),W:Object.assign({},W),trimmed:Object.assign({},trimmed),dropped:Object.assign({},dropped)};
+    while(over()){if(!(trimOne(Object.keys(W),holdFloor,1)||trimOne(opt(Object.keys(W)),lastFloor,1)))break}
+    if(over()){
+      units.forEach((u,i)=>{u.sets=was.sets[i]});
+      Object.keys(W).forEach(k=>{W[k]=was.W[k]});
+      Object.keys(trimmed).forEach(k=>{if(!(k in was.trimmed))delete trimmed[k];else trimmed[k]=was.trimmed[k]});   // a scratch tally of this attempt, not stored
+      Object.keys(dropped).forEach(k=>{if(!(k in was.dropped))delete dropped[k]});   // a scratch tally of this attempt, not stored
+      F=fracWeek(units);
+      const trimAny=ks=>trimOne(ks,holdFloor,0)||trimOne(opt(ks),lastFloor,0)||trimOne(ks,lastFloor,0);
+      while(over()){if(!trimAny(Object.keys(W)))break}
+    }
 
     /* t[k][d] — sets of muscle k on day d. */
     const t={}, tot=Array(n).fill(0), off={};

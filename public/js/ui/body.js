@@ -162,9 +162,9 @@ function bodyMap(weights,o){
       '<div class="bmfig" data-s="f">'+f0+'</div>'+
       '<div class="bmfig" data-s="b">'+b0+'</div>'+
     '</div>'+
-    '<div class="bmsw" role="tablist">'+
-      '<button type="button"'+(side==='f'?' class="on"':'')+' onclick="bodyFlip(\''+id+'\',\'f\',this)">Спереду</button>'+
-      '<button type="button"'+(side==='b'?' class="on"':'')+' onclick="bodyFlip(\''+id+'\',\'b\',this)">Ззаду</button>'+
+    /* the kit's one switch (uiSeg): 44 px items, the shared pill */
+    '<div class="bmsw">'+uiSeg({id:id+'sw',label:t('a11y.bodyMap'),cur:side,act:"bodyFlip('"+id+"',{v},this)",
+      items:[['f',t('body.front')],['b',t('body.back')]]})+
     '</div></div>';
 }
 function bodyTap(e,fn){
@@ -176,8 +176,9 @@ function bodyFlip(id,s,btn){
   const el=document.getElementById(id); if(!el)return;
   uiKeep(btn,function(){
     el.setAttribute('data-side',s);
-    const b=el.querySelectorAll('.bmsw button');
-    b[0].classList.toggle('on',s==='f'); b[1].classList.toggle('on',s==='b');
+    const b=el.querySelectorAll('.bmsw [role=tab]'), i=s==='f'?0:1, pill=el.querySelector('.bmsw .k-segpill');
+    b.forEach(function(x,k){x.setAttribute('aria-selected',String(k===i))});
+    if(pill)pill.style.gridColumn=String(i+1);
   });
 }
 

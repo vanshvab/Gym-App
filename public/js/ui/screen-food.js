@@ -63,6 +63,7 @@ function viewFood(){
   const phFresh=curPhase().fresh;
   if(phFresh)h+=phaseCard(ck);
   h+=waterCard();
+  h+=caffeineCard();   // the day's caffeine from the food log, under the water (Ivan, 15 Dec)
   h+=suppCard();
   if(!phFresh)h+=phaseCard(ck);
   h+=modelNotes(ck);

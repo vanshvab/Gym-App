@@ -45,11 +45,15 @@ ok(A.ST.sessions.length===145,'ASSUMPTION BROKEN: the real export imports 145 wo
 /* the bar's four zones under the picture's four names */
 const ZONE={below:'low',prod:'mev',over:'mav',above:'over'};
 const work=x=>!!(x&&x.done&&!x.warm&&!x.odd&&(x.reps>0||x.sec>0||x.km>0));
+/* A drop set carries on the set before it and is not a set of its own (audit TL10): counted
+   here by the same rule, written apart — a done work set counts unless it is a drop with a work set
+   of the movement before it. */
+const counted=(sets,isW)=>{let n=0,p=false;(sets||[]).forEach(x=>{if(!isW(x))return;if(!(x.drop&&p))n++;p=true});return n};
 function direct(ws){
   const o={},end=A.addDays(ws,7);
   A.ST.sessions.forEach(s=>{if(s.date<ws||s.date>=end)return;s.entries.forEach(en=>{const e=A.exById(en.exId);if(!e||!A.exCountsVolume(e))return;
     /* every target muscle: a close-grip bench is a direct set for triceps and chest (S24), a dip for chest and triceps (S20) */
-    const n=en.sets.filter(work).length;if(n)e.pri.forEach(k=>o[k]=(o[k]||0)+n)})});
+    const n=counted(en.sets,work);if(n)e.pri.forEach(k=>o[k]=(o[k]||0)+n)})});
   return o;
 }
 

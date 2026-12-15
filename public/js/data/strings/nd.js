@@ -42,6 +42,8 @@ strings('nd',{
   logWeight:  ['Log weight','Додати вагу'],
   weightLast: ['Last logged {d}','Востаннє записано {d}'],
   weightNone: ['No weight yet','Ваги ще немає'],
+  /* The change on the tile says what it is measured from: "−0.6 kg" alone read as a second, different loss beside Body's "−0.3 kg/week" (audit TRK-9). */
+  weightSince:['{d} since {date}','{d} з {date}'],
   foodT:      ['Food','Харчування'],
   foodKcal:   ['{n} kcal','{n} ккал'],
   foodLeftCap:['left','лишилось'],

@@ -214,9 +214,14 @@ t('a movement with no weigh-in behaves as it always did',()=>{
 });
 
 /* ---------- set progression table ---------- */
+/* The values are a muscle's change for the WEEK (audit TL3): rpstrength.com,
+   "Training Volume Landmarks for Muscle Growth": "1s on both metrics: Add 2-3
+   sets next week", "2s or mix of 1-2: Add 1 set next week". Only never sore
+   with the reps beaten easily is a 1 on both; never sore at the planned reps
+   is a mix of 1 and 2, so one set. */
 t('RP set progression: soreness x performance, pump picks inside the range',()=>{
   is(A.setChange(0,0,0).d,2);is(A.setChange(0,0,2).d,1);
-  is(A.setChange(0,1,0).d,2);is(A.setChange(0,1,1).d,1);is(A.setChange(0,1,2).d,0);
+  is(A.setChange(0,1,0).d,1,'never sore, on plan: a mix of 1 and 2, one set');is(A.setChange(0,1,1).d,1);is(A.setChange(0,1,2).d,0);
   is(A.setChange(1,0,1).d,1);is(A.setChange(1,1,0).d,1);is(A.setChange(1,1,2).d,0);
   is(A.setChange(2,0,0).d,0,'healed just in time: no add');
   is(A.setChange(3,1,0).d,0,'still sore: no add');
@@ -249,8 +254,12 @@ t('good recovery adds sets to the muscle, on that day, from next week on',()=>{
   is(B.plannedDirect(m,2).chest,8,'week 1 has no soreness reading: no change');
   run(1,1,{'Incline Dumbbell Press':[[26,10,3],[26,10,3],[26,10,3]],'Seated Cable Row':[[60,10,3],[60,10,3],[60,10,3]]},{chest:{sore:0,pump:0}});
   is(B.plannedDirect(m,1).chest,8,'the week already trained is untouched');
-  is(B.plannedDirect(m,2).chest,10,'+2 on day B');
-  is(B.plannedDirect(m,5).chest,10,'carried forward');
+  /* never sore, no earlier week to score the reps against (read as planned),
+     weak pump: one set for the week, on the day carrying the fewest chest
+     sets — B has 3, A has 3 + 2 */
+  is(B.plannedDirect(m,2).chest,9,'+1 for the week, on day B');
+  is(B.plannedDirect(m,5).chest,9,'carried forward');
+  is(m.days[1].slots[0].ws[1],4,'the incline press on day B takes it');
   is(m.days[0].slots[0].ws[1],3,'day A unchanged');
   is(B.mesoWeek(m),2,'week 1 done, on to week 2');
 });
@@ -1931,10 +1940,16 @@ t('the five per cent cap survives the rounding, and the step comes from the log'
   is(B.loadStep(20),2.5,'the default above 20 kg');
   is(B.loadStep(20,2),2,'a 2 kg rack');
   is(B.loadStep(8),1,'and 1 kg under 20');
-  B.ST.sessions=[sess('2026-01-18',16,10,2),sess('2026-01-25',18,10,2),sess('2026-02-01',20,12,3)];
-  const top=B.suggestLoad(ex,null,1,{date:'2026-02-01',lo:8,hi:12});
+  /* A cable stack has no rack to go by: its step is the log's (loadLadder). */
+  const cx=id('Cable Lateral Raise');
+  const csess=(date,w,reps,rir)=>({id:'c'+date,date,week:1,dayIdx:0,entries:[{exId:cx,sets:[S2(w,reps,rir)]}]});
+  B.ST.sessions=[csess('2026-01-18',16,10,2),csess('2026-01-25',18,10,2),csess('2026-02-01',20,12,3)];
+  const top=B.suggestLoad(cx,null,1,{date:'2026-02-01',lo:8,hi:12});
   is(top.k,'top','at the top of the rep range the engine adds weight');
-  is(top.w,22,'and it adds this gym\'s 2 kg, not an assumed 2.5');
+  is(top.w,22,'and it adds this stack\'s 2 kg, not an assumed 2.5');
+  /* A dumbbell goes by the rack whatever the log holds (audit TL4). */
+  B.ST.sessions=[sess('2026-01-18',16,10,2),sess('2026-01-25',18,10,2),sess('2026-02-01',20,12,3)];
+  is(B.suggestLoad(ex,null,1,{date:'2026-02-01',lo:8,hi:12}).w,22.5,'20 kg dumbbells go to 22.5, the next on the rack');
 });
 
 /* ---------- the engine learns each lift's own ceiling ---------- */
@@ -2546,8 +2561,8 @@ t('a plan started the simple way trains: weeks follow one another and sets still
   is(B.plansNextWeek(m,2),true);
   let r=run(2,0,DAY_A(10,2),{chest:{sore:0,pump:0},back:{sore:1,pump:1}});
   const chest=r.find(x=>x.k==='chest');
-  is([chest.why,chest.d],['add',2],'same table as a block');
-  is([B.plannedDirect(m,2).chest,B.plannedDirect(m,3).chest],[8,10],'added from next week on, this week untouched');
+  is([chest.why,chest.d],['add',1],'same table as a block');
+  is([B.plannedDirect(m,2).chest,B.plannedDirect(m,3).chest],[8,9],'added from next week on, this week untouched');
   run(2,1,DAY_B(10,2));
   /* a long run: no week is the last, none is a deload, the reserve never moves */
   const seen={};
@@ -2559,7 +2574,7 @@ t('a plan started the simple way trains: weeks follow one another and sets still
   is([B.mesoFinished(m),B.isDeload(m,B.mesoWeek(m))],[false,false]);
   is(m.rirs.length,m.weeks);ok(m.rirs.every(x=>x===2),'flat');
   ok(m.days.every(d=>d.slots.every(s=>s.ws.length===m.weeks)),'every slot holds every week');
-  is(B.plannedDirect(m,15).chest,10,'what feedback added in week 2 is still there in week 15');
+  is(B.plannedDirect(m,15).chest,9,'what feedback added in week 2 is still there in week 15');
   is(B.ST.sessions.filter(s=>s.mesoId===m.id).length,28);
   /* closing a week by hand moves on the same way */
   B.closeWeek(m,15);is([B.mesoWeek(m),m.weeks],[16,16]);

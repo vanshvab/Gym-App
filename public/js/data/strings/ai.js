@@ -29,6 +29,9 @@ strings('swap',{
   srcAsking:  ['Picking the best options…','Підбираю найкращі варіанти…'],
   srcLimit:   ['{why} Picked by the rules.','{why} Підібрано за правилами.'],
   why:        ['Why are you swapping it?','Чому міняєш?'],
+  /* Ivan, 15 Dec («Да, да, звісно»): a correction, first in the list; the sets move with it. */
+  rWrong:     ['Logged the wrong exercise','Не та вправа в записі'],
+  rWrongSub:  ['The sets were done on another one — they move to it','Сети зроблено на іншій вправі — вони перейдуть на неї'],
   rLater:     ['Do it later','Зробити пізніше'],
   rLaterSub:  ['It goes to the end of this workout, nothing else changes','Піде в кінець цього тренування, більше нічого не міняється'],
   rBusy:      ['The equipment is taken','Зайнято'],

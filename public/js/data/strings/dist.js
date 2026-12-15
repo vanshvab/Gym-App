@@ -59,8 +59,12 @@ strings('dist',{
   range:        ['{lo}–{hi} a week','{lo}–{hi} на тиждень'],
   ofRange:      ['{v} of {lo}–{hi}','{v} з {lo}–{hi}'],
 
+  /* Losing size: under the keeping line for 3 weeks and more (training.js
+     volLossRuns; Ivan, 15 Dec). 'Too little' says it does not grow, not that
+     it shrinks, so it says "to grow" beside it. */
+  'st.loss':    ['Losing muscle','Втрачаєш мʼяз'],
   'st.none':    ['Not trained','Не тренується'],
-  'st.low':     ['Too little','Замало'],
+  'st.low':     ['Too little to grow','Замало для росту'],
   'st.slow':    ['Slow growth','Повільний ріст'],
   'st.below':   ['Below MEV','Нижче MEV'],
   'st.prod':    ['In the growth zone','У зоні росту'],
@@ -69,6 +73,7 @@ strings('dist',{
 
   /* The same five, said about a group of muscles. The muscle named beside the
      line is the one the word is about. */
+  'gr.loss':    ['A muscle is shrinking','Є мʼяз, що зменшується'],
   'gr.none':    ['A muscle with no work','Є мʼяз без роботи'],
   'gr.low':     ['A muscle gets too little','Є мʼяз, якому замало'],
   'gr.slow':    ['A muscle grows slowly','Є мʼяз, що росте повільно'],
@@ -76,6 +81,22 @@ strings('dist',{
   'gr.prod':    ['All in the growth zone','Усі в зоні росту'],
   'gr.over':    ['All at the top of the range','Усі на верхньому краї'],
   'gr.above':   ['All over MRV','Усі понад MRV'],
+
+  /* The chip over the weekly chart, after its count, and the (i) beside
+     "Losing muscle" (ui/volchart.js volLossSheet). */
+  'chip.loss':  ['shrinking','зменшуються'],
+  'loss.title': ['Why “losing”','Чому «втрачаєш»'],
+  'loss.now':   {en:{one:'{muscle}: {n} set a week, and keeping it takes at least {min}.',other:'{muscle}: {n} sets a week, and keeping it takes at least {min}.'},
+                 uk:{one:'{muscle}: {n} сет на тиждень, а для збереження треба щонайменше {min}.',few:'{muscle}: {n} сети на тиждень, а для збереження треба щонайменше {min}.',
+                     many:'{muscle}: {n} сетів на тиждень, а для збереження треба щонайменше {min}.',other:'{muscle}: {n} сета на тиждень, а для збереження треба щонайменше {min}.'}},
+  'loss.weeks': {en:{one:'It has been under that for {n} week in a row. After {w} or more such weeks a muscle starts to shrink.',
+                     other:'It has been under that for {n} weeks in a row. After {w} or more such weeks a muscle starts to shrink.'},
+                 uk:{one:'Уже {n} тиждень поспіль менше. Через {w}+ таких тижні мʼяз починає зменшуватись.',
+                     few:'Уже {n} тижні поспіль менше. Через {w}+ таких тижні мʼяз починає зменшуватись.',
+                     many:'Уже {n} тижнів поспіль менше. Через {w}+ таких тижні мʼяз починає зменшуватись.',
+                     other:'Уже {n} тижня поспіль менше. Через {w}+ таких тижні мʼяз починає зменшуватись.'}},
+  'loss.back':  ['Three weeks off cost almost nothing; ten weeks off leave a muscle measurably smaller. Back at {min} sets a week or more, it returns quickly.',
+                 'Три тижні перерви майже нічого не забирають, а після десяти мʼяз помітно менший. Повернешся до {min} і більше сетів на тиждень — він швидко відновиться.'],
 
   /* Balance. Each line names both counts, so the number is the argument. */
   'bal.pushpull.a': ['More pressing than pulling: {hi} sets to {lo}','Жимів більше, ніж тяг: {hi} проти {lo}'],

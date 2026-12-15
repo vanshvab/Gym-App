@@ -122,10 +122,12 @@ t('the table MRV is the middle of RP\'s range, MEV and MAV the upper ends (muscl
   /* RP's rows, MEV | MAV | MRV, as quoted in muscles.js. */
   const RP={chest:[[4,6],[6,16],[16,24]],triceps:[[4,6],[6,16],[16,20]],traps:[[0,4],[4,12],[12,20]],forearm:[[0,8],[8,24],[24,30]],
     sdelt:[[6,8],[8,24],[24,30]],quads:[[4,6],[6,14],[14,18]],rdelt:[[0,4],[4,12],[12,20]],calves:[[4,6],[6,16],[16,24]],
-    fdelt:[[0,2],[4,8],[8,12]],abs:[[0,4],[4,12],[12,20]],biceps:[[8,10],[14,20],[20,26]]};
+    fdelt:[[0,2],[4,8],[8,12]],abs:[[0,4],[4,12],[12,20]],biceps:[[8,10],[14,20],[20,26]],
+    /* rpstrength.com hamstring guide, read 15 Dec 2026 (audit TL7): MEV 2-4, MAV 2-8, MRV 8-14 */
+    hams:[[2,4],[2,8],[8,14]]};
   Object.keys(RP).forEach(k=>{const r=RP[k],L=T(k);
     is([L.mev,L.mav,L.mrv],[r[0][1],r[1][1],(r[2][0]+r[2][1])/2],k)});
-  ['back','hams'].forEach(k=>is([T(k).mav,T(k).mrv],{back:[20,25],hams:[12,16]}[k],k+': RP gives single numbers by frequency'));
+  ['back'].forEach(k=>is([T(k).mav,T(k).mrv],{back:[20,25]}[k],k+': RP gives single numbers by frequency'));
   /* glutes: RP's current glute guide (S21, read 14 Dec 2026) is a range again,
      MEV 6-8 | MAV 8-24 | MRV 24-30: MAV its upper end 24, MRV the middle 27.
      The table MEV stays 0 (glutes optional when squats and deadlifts run). */

@@ -14,12 +14,26 @@
           added into the landmark comparison, which would move RP's scale.
    Warm-up sets count toward neither.                                         */
 const IND_SET=0.5;   // @source S20 — what one set gives each assisting muscle
+/* The sets a movement counts in one session. A drop set (s.drop: in the
+   logger, or Hevy's "dropset") is the set before it carried on at a lighter
+   load, not a set of its own (audit TL10): Ivan's face pull of 15 Sep, one
+   set and two drops, is one set, where it counted three toward MEV and MRV.
+   RP and Nippard use the drop as an intensity technique on the last set;
+   neither counts it as another set. A drop with no set before it in the
+   movement still counts, as the set it is. This is the count held against the
+   landmarks; a workout's total of sets (countSets) still counts every row
+   ticked, as Hevy's does. */
+function setsCounted(en){
+  let n=0,prev=false;
+  workSets(en).forEach(x=>{if(!(x.drop&&prev))n++;prev=true});
+  return n;
+}
 function volumeOf(sessions){
   const dir={},ind={};
   sessions.forEach(s=>(s.entries||[]).forEach(en=>{
     const ex=exById(en.exId);if(!ex)return;
     if(!exCountsVolume(ex))return;   // cardio and warm-ups are not hypertrophy volume
-    const n=workSets(en).length;if(!n)return;
+    const n=setsCounted(en);if(!n)return;
     ex.pri.forEach(k=>dir[k]=(dir[k]||0)+n);
     (ex.sec||[]).forEach(k=>ind[k]=(ind[k]||0)+n*IND_SET);
   }));
@@ -54,6 +68,8 @@ function volStatus(k,n){
        maintenance, from the assisting work.
    volZone answers with one of
      none   nothing, direct or assisting
+     loss   under the muscle's keeping line, for LOSS_WEEKS finished weeks
+            before this one too: losing size (below)
      low    fractional under FRAC_MIN: too little
      slow   direct under MEV, fractional FRAC_MIN or more
      prod / over / above   direct against MEV, MAV, MRV, as volStatus says
@@ -87,9 +103,13 @@ function mevFor(k,hip){
   if(hip===false&&!L.set&&MUS[k]&&MUS[k].mevAlone!=null)return MUS[k].mevAlone;
   return L.mev;
 }
-function volZone(k,dir,ind,hip){
+function volZone(k,dir,ind,hip,run){
   const L=lm(k); if(!L)return'none';
   const d=+dir||0, f=volFrac(d,ind);
+  /* Losing size: under the line this week AND for LOSS_WEEKS finished weeks
+     before it (volLossRuns). One week of nothing stays "not trained". */
+  const line=volLossLine(k);
+  if(line>0&&f<line&&(+run||0)>=LOSS_WEEKS)return'loss';
   if(f<=0)return'none';
   if(d>L.mrv)return'above';
   if(f<FRAC_MIN)return'low';
@@ -99,6 +119,55 @@ function volZone(k,dir,ind,hip){
      week) still grows on its assisting work, as RP says (D2).             */
   if(d<mevFor(k,hip))return d>0?'slow':'low';
   return d<=L.mav?'prod':'over';
+}
+/* ---------- losing size: a run of weeks under what keeps a muscle ----------
+   Ivan, 15 Dec: «пишеться muscle growth slowly, too little… А повинно бути
+   також значення, де нічого не росте, тобто де ти деградуєш». S114:
+     - the line is the muscle's maintenance volume (RP's MV, S21), but never
+       above FRAC_MIN: from 4 fractional sets a week a muscle still grows on
+       average (Pelland 2025, S20), so 4–8 sets of biceps is "slow", never
+       "losing"; young lifters kept their size for 32 weeks on a ninth of
+       their training volume (Bickel 2011);
+     - a muscle with MV 0 (traps, rear and front delts, abs, the opt muscles)
+       is kept by the work around it and never reads "losing";
+     - it takes a run of weeks, not one: three weeks with no training at all
+       cost no measurable size (Ogasawara 2011), ten weeks did (Halonen 2024).
+       So the week is "losing" only once LOSS_WEEKS finished weeks in a row
+       before it were under the line, and the week itself is too — a deload,
+       a holiday week or one missed week never reads as loss;
+     - only a muscle the record shows trained at the line or more before the
+       run can lose anything: weeks before the first logged session, or a
+       muscle never trained in the history, are not a run.            */
+const LOSS_WEEKS=3;   // @source S114 — finished weeks in a row under the line before a muscle reads "losing"
+function volLossLine(k){
+  const M=MUS[k], mv=M&&+M.mv||0;
+  return mv>0?Math.min(mv,FRAC_MIN):0;
+}
+/* For the week starting `ws` (a Monday): per muscle, how many finished weeks
+   right before it were under the line, counted back to the last week at or
+   over it. 0 when no such week is in the record. */
+function volLossRuns(ws){
+  return stMemo('volLossRuns',[ws],function(){
+    const by={}; let first=null;
+    ST.sessions.forEach(function(s){
+      if(!s||!s.date||s.date>=ws)return;
+      const w=weekStart(s.date);(by[w]||(by[w]=[])).push(s);
+      if(first==null||w<first)first=w;
+    });
+    const out={}, open={}, keys=Object.keys(MUS).filter(function(k){return volLossLine(k)>0});
+    keys.forEach(function(k){out[k]=0;open[k]=true});
+    if(first==null)return out;
+    for(let w=addDays(ws,-7);w>=first&&keys.some(function(k){return open[k]});w=addDays(w,-7)){
+      const v=by[w]?volumeOf(by[w]):{dir:{},ind:{}};
+      keys.forEach(function(k){
+        if(!open[k])return;
+        if(volFrac(v.dir[k],v.ind[k])<volLossLine(k))out[k]++; else open[k]=false;
+      });
+    }
+    /* Reached the first week of the record still under: never trained here. */
+    keys.forEach(function(k){if(open[k])out[k]=0});
+    return out;
+  });
 }
 const plannedWeeklyVol=(m,w)=>plannedDirect(m,w);
 function plannedIndirect(m,w){
@@ -187,17 +256,41 @@ function exE1(en,date){
    `key`: exTrend keeps `e1rm` as the top set's estimate, which the progress
    list and its sparkline read (another screen's question), and puts the
    chart's in `e1c`; exSeries feeds only the exercise chart, so it is `e1rm`. */
+/* A period whose sets give a bare estimate but no full one (30 kg × 10 with
+   2 in reserve: 12 reps counting the reserve, past EST_MAX_REPS) has no RIR
+   point either: it counts as unrated, so every point is drawn bare. Before,
+   only the periods with a full estimate were asked, and Ivan's Incline
+   Dumbbell Press drew one week and "needs at least 2 records" over a table
+   of three (15 Dec). */
 function exE1Pick(rows,key){
-  const pts=rows.filter(r=>r.e1x&&r.e1x.full>0), bare=pts.some(r=>!r.e1x.rated);
+  const bare=rows.some(r=>r.e1x&&r.e1x.bare>0&&!(r.e1x.full>0&&r.e1x.rated));
   rows.forEach(r=>{const x=r.e1x;r[key]=x?Math.round((bare?x.bare:x.full)*10)/10:0;r.e1bare=bare;delete r.e1x});
   return rows;
+}
+/* The biggest single set, weight × reps, in the session volume's terms (volOf):
+   a chart of it next to heaviest weight and 1RM, as Hevy draws (Ivan, 15 Dec:
+   «Не всі дані, що є в Hevy»). */
+function exBestSetVol(en){return Math.max(0,...workSets(en).map(x=>(x.w||0)*(x.reps||0)))}
+/* Everything the lifter has done of one movement, and the best estimated 1RM of
+   any session (the chart's estimate, exE1; with the reserve when the set had one). */
+function exLifetime(exId){
+  const out={n:0,sets:0,reps:0,vol:0,e1:0,e1D:''};
+  ST.sessions.forEach(s=>{
+    const en=exEntryOf(s,exId); if(!en)return;
+    const ws=workSets(en); if(!ws.length)return;
+    out.n++;out.sets+=ws.length;ws.forEach(x=>{out.reps+=x.reps||0});out.vol+=volOf(en);
+    const e=exE1(en,s.date), v=e.full>0?e.full:e.bare;
+    if(v>out.e1){out.e1=Math.round(v*10)/10;out.e1D=s.date}
+  });
+  out.vol=Math.round(out.vol);
+  return out;
 }
 function exTrend(exId,lim){
   return exE1Pick(ST.sessions.filter(s=>s.entries.some(e=>e.exId===exId))
     .sort((a,b)=>a.date<b.date?1:-1).slice(0,lim||18).map(s=>{
       const en=exEntryOf(s,exId),t=topSet(en,s.date);
       return{date:s.date,e1rm:t?t.e1rm:0,e1x:exE1(en,s.date),w:t?t.w:0,reps:t?t.reps:0,rir:t?setRIR(t):null,
-        vol:volOf(en),stim:stimOf(en.sets).stim,sets:workSets(en).length,repsTot:sum(workSets(en).map(x=>x.reps||0)),
+        vol:volOf(en),bsv:exBestSetVol(en),stim:stimOf(en.sets).stim,sets:workSets(en).length,repsTot:sum(workSets(en).map(x=>x.reps||0)),
         fail:workSets(en).some(x=>x.fail)};
     }).reverse(),'e1c');
 }
@@ -325,14 +418,14 @@ function exSeries(exId,by,n){
     }else{
       a=addDays(weekStart(t0),-7*i);b=addDays(a,7);label=fmtD(a);y=+a.slice(0,4);
     }
-    const row={a,b,label,y,n:0,sets:0,reps:0,vol:0,stim:0,unrated:0,top:0,e1rm:0,e1x:null};
+    const row={a,b,label,y,n:0,sets:0,reps:0,vol:0,bsv:0,stim:0,unrated:0,top:0,e1rm:0,e1x:null};
     ST.sessions.forEach(s=>{
       if(s.date<a||s.date>=b)return;
       const en=exEntryOf(s,exId); if(!en)return;
       const ws=workSets(en); if(!ws.length)return;
       row.n++;row.sets+=ws.length;
       ws.forEach(x=>{row.reps+=x.reps||0;if((x.w||0)>row.top)row.top=x.w||0});
-      row.vol+=volOf(en);
+      row.vol+=volOf(en);row.bsv=Math.max(row.bsv,exBestSetVol(en));
       const st=stimOf(en.sets);row.stim+=st.stim;row.unrated+=st.unrated;
       const x=exE1(en,s.date),p=row.e1x;
       if(!p)row.e1x=x;else{if(x.full>0)p.rated=(p.full>0?p.rated:true)&&x.rated;p.full=Math.max(p.full,x.full);p.bare=Math.max(p.bare,x.bare)}   /* rated only when every session of the period is */
