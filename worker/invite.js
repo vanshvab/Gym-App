@@ -53,8 +53,9 @@ export async function inviteTables(env) {
   ]));
 }
 
-/* One more call of this kind by this person; false when over the limit. */
-async function socialAllowed(env, me, kind, max, win) {
+/* One more call of this kind by this person; false when over the limit.
+   Also counts reactions (reactions.js). */
+export async function socialAllowed(env, me, kind, max, win) {
   const t = now();
   await env.DB.prepare('DELETE FROM social_hits WHERE user_id = ?1 AND kind = ?2 AND at < ?3').bind(me.id, kind, t - win).run();
   const c = await env.DB.prepare('SELECT COUNT(*) AS n FROM social_hits WHERE user_id = ?1 AND kind = ?2').bind(me.id, kind).first();
