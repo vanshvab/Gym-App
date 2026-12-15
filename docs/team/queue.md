@@ -202,6 +202,31 @@ New tasks wait here until their area chat is free. When a chat closes, its succe
    - one import job's parts counted as one AI request against the per-minute guard (now a long guide waits a minute between rounds) — touches the limits, so 🛡 Tech Lead's zone;
    - reading scanned PDFs (no text layer) as pictures, page by page — paid vision calls per page; today they are refused honestly with "add screenshots".
 
+## 🎯 Core promise — what the app was built to do (Ivan, 15 Dec: «це все має саме так працювати… це ж логіка цього застосунку»)
+Each is P1: the app claims it, so a gap here is a bug, not a feature. Check what exists first (rule 9).
+1. **Readiness changes today's plan.** `domain/day-ready.js` (sleep, HRV → one rep more in reserve) exists, but `ui/ready-hint.js` `readyLines` is never called (audit L15). Wire it into the logger, and fold `recoveryWeek` into the same rule. Add the food, cycle and soreness inputs only where a source backs them.
+2. **Plateau detection.** A lift with no e1RM gain over N sessions at a steady RIR is flagged. Suggest a variation swap or a deload, by RP/Nippard rules. Source rows are needed for N and the threshold.
+3. **Personal exercise ranking.** `domain/ex-progress.js` already reads which movements move. Rank them by the person's own progress rate per muscle, and offer a swap for a stalled one (`domain/swap.js`).
+4. **"It hurts" and "I'm ill" (Ivan, 15 Dec: «воно має бути або захворів, або болить»).**
+   - **Pain: built.** Soreness check-in → «Біль у суглобі чи гострий біль» → `domain/avoid.js` injuries: the exercise is marked, a swap is offered and its weight stops climbing. Check that it also works from inside the logger, on the exercise itself.
+   - **Illness: missing for training.** Today `EVENT_KINDS.ill` only stops the expenditure measurement. An "I'm ill" mark must also:
+     - pause progression, so missed sessions do not count as failures;
+     - propose rest;
+     - on return, propose an easier first week (reduced load and sets, by evidence).
+     All of this is a proposal the person accepts, per the rule below.
+Each needs a test on combined data (rule E).
+
+**The rule over all four (Ivan, 15 Dec):** «застосунок повинен підлаштовуватись, але людина повинна завжди погоджуватися».
+- The app never changes a plan by itself. It proposes: "We recommend X". Examples of X: raise the weight, swap this exercise, take a deload.
+- Every proposal shows:
+  - the reason in plain words;
+  - the data it rests on, with the number of days or sessions behind it;
+  - the source behind the rule.
+- A proposal appears only once the minimum data window the source asks for is met. With too little data there is no proposal.
+- Every proposal offers the same actions: **Accept**, **Decline**, **Later** (it comes back after a set time) and **Ask AI** (the coach explains or adjusts it).
+- Each answer is stored, synced and stamped (`at`). A declined proposal is not asked again until new data changes it.
+- This is one shared proposal component used by every module, never one per screen.
+
 ## 🏋 Training & programs
 1. **In progress:** O13 swaps + O19/O20/O21 + draft.js on the T38 time model.
 2. **T44 → T43** for onboarding (see "Onboarding" above). Ahead of item 3: the first run matters to every new user.

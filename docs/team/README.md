@@ -7,6 +7,9 @@ Coding work moved from claude.ai chats to Claude Code (Ivan, 13 Dec, 16:33). Thi
 - `areas.md`: the areas, and the files and directories each one owns (like CODEOWNERS).
 - `owners.md`: the same as a machine-readable map, one owner per file; `ship.sh` warns when a ticket touches another zone's files. Set your zone: `git config overhuman.zone <zone>`.
 
+## Audit
+- Weekly self-audit: `audit/README.md` (playbook), `audit/findings.md` (ledger), `decisions.md` (settled decisions), `../architecture/logic-map.md` (where each number comes from).
+
 ## Work
 - `queue.md`: tasks waiting for their area.
 - `p0/`: open P0 briefs, each with its Definition of Done:
