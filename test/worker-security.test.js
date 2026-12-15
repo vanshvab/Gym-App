@@ -531,6 +531,31 @@ t('the sign-in letter is sent with a deadline: a Resend that never answers is gi
   if(!sig.aborted)sig.dispatchEvent(new Event('abort'));
   is((await p).status,502);
 });
+/* ---------- the letter's link signs in only from its own page ----------
+   The sign-in form was accepted from any site, so a page elsewhere could
+   post a valid link token and sign the visitor's browser into an account
+   they did not choose. The /login page posts same-origin; nothing else may. */
+t('a sign-in link posted from another site does not sign the browser in',async()=>{
+  const M=mailbox(), W=await boot({net:M.net,env:MAILENV});
+  await W.call('POST','auth/request',{email:'ivan@example.no'});
+  const {token}=M.last();
+  const post=h=>W.fetchRaw(new Request('https://overhuman.app/api/auth/browser-login',{method:'POST',
+    headers:Object.assign({'content-type':'application/x-www-form-urlencoded'},h),body:'t='+token}));
+  const sessions=()=>W.DB.db.prepare('SELECT COUNT(*) n FROM sessions').get().n, before=sessions();
+  for(const h of [{'sec-fetch-site':'cross-site','origin':'https://elsewhere.example'},
+                  {'sec-fetch-site':'same-site','origin':'https://www.overhuman.app'},
+                  {'origin':'https://elsewhere.example'},
+                  {'origin':'null'}]){
+    const r=await post(h);
+    is(r.status,403,'from '+JSON.stringify(h));
+    ok(!r.headers.get('location'),'no hand-over code is given');
+  }
+  is(W.DB.db.prepare('SELECT used_at FROM login_codes').get().used_at,null,'the link is not spent');
+  const own=await post({'sec-fetch-site':'same-origin','origin':'https://overhuman.app'});
+  is(own.status,303,'the person opening their own letter still signs in');
+  ok(/^\/\?signin=/.test(own.headers.get('location')||''));
+  is(sessions(),before,'no session until the app trades the code');
+});
 (async()=>{
   for(const [n,f] of T){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
   console.log(`\n${pass} passed, ${fail} failed`);
