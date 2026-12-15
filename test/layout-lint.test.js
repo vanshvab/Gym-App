@@ -156,6 +156,7 @@ const SCREENS=[
   {id:'weeklyApplied',go:"const m=ST.mesos.find(x=>x.active);if(m.weeks<6){m.weeks=6;m.days.forEach(d=>d.slots.forEach(s=>{while(s.ws.length<6)s.ws.push(s.ws[s.ws.length-1])}))}NAV=[{screen:'weekly'}];render();const d=weeklyDecisions(weeklyFacts(weeklyWindow(new Date()).from))[0];if(d)weeklyApplyTap(d.id)"},
   {id:'search-exercises', go:"NAV=[{screen:'exList',params:{}}];openSearch('exlist');"},
   /* Location in the profile (Ivan, 14 Dec): the screen, a country proposed, its two searches */
+  {id:'friend',    go:"CREWDATA.friends={friends:[{handle:'masha',name:'Masha Kovalenko-Sydorenko',status:'accepted',since:Date.now()-9e8,last_seen:Date.now()}]};CREWDATA.feed={feed:[{id:'w1',handle:'masha',date:'2026-12-06',title:'Legs · heavy day',duration_min:62,sets:18,volume_kg:9840},{id:'w2',handle:'masha',date:'2026-12-04',title:'Chest and back',duration_min:55,sets:16,volume_kg:7210}]};NAV=[{screen:'crew',params:{}},{screen:'friend',params:{handle:'masha'}}]"},
   {id:'location', go:"ST.profile.loc={country:'NO',city:'Oslo',cityUk:'Осло',cityId:3143244,source:'pick',confirmed:1,at:1,checkedAt:Date.now()};NAV=[{screen:'loc',params:{}}]"},
   {id:'location-proposed', go:"ST.profile.loc={country:'NO',city:'Oslo',cityUk:'Осло',cityId:3143244,source:'pick',confirmed:1,at:1,checkedAt:Date.now()};NAV=[{screen:'loc',params:{cc:'SE'}}]"},
   {id:'search-city', go:"NAV=[{screen:'search',params:{id:'locCity',cc:'NO'}}]"},

@@ -97,10 +97,70 @@ function clChatBtn(p){
   return'<button type="button" class="iconbtn cl-msg" aria-label="'+esc(t('crewlook.messageTo',{name:clName(p)}))+'" '+
     'onclick="openChat(\''+esc(p.handle)+'\')">'+icon('comment',20)+'</button>';
 }
-/* One friend: avatar, words, then the actions in their own column. */
+/* One friend: avatar, words, then the actions in their own column. The face
+   and the words are one button that opens the friend's profile (Ivan, 15 Dec:
+   «Я також чомусь не можу перейти на профіль друга»). */
 function clPerson(p){
   const ava=avaFor(p.handle,clName(p),p.ava,'cl-ava');
-  return'<div class="cl-person">'+ava+clWho(p)+'<span class="cl-acts">'+clChatBtn(p)+clMore(p,true)+'</span></div>';
+  return'<div class="cl-person">'+clOpenBtn(p,ava+clWho(p),'cl-popen')+'<span class="cl-acts">'+clChatBtn(p)+clMore(p,true)+'</span></div>';
+}
+/* A button around whatever names a friend (their face, their name) that opens their profile. */
+function clOpenBtn(p,inner,cls){
+  return'<button type="button" class="'+cls+'" aria-label="'+esc(t('crewlook.prof.open',{name:clName(p)}))+'" '+
+    'onclick="clProfOpen(\''+esc(p.handle)+'\')">'+inner+'</button>';
+}
+function clProfOpen(h){if(SHEET)closeSheet();go('friend',{handle:String(h)})}
+
+/* ---------- a friend's profile ----------
+   A screen of its own (Back returns where it was opened: the chat, the
+   friends list). Only what the server serves: the face, the name, the
+   nickname, online now, since when you are friends, and the workouts they
+   shared, out of the feed. Message, a joint session, and More (report, block,
+   unfriend: the safety sheet as everywhere else). */
+let CLFEEDWANT=false;
+function clFeedList(){
+  const d=CREWDATA.feed;
+  if(d===undefined&&!CREWBUSY.feed&&!CLFEEDWANT){
+    CLFEEDWANT=true;
+    setTimeout(async function(){
+      try{const r=await api('feed');if(CREWDATA.feed===undefined)CREWDATA.feed=r}catch(e){}
+      CLFEEDWANT=false;
+      if(CREWDATA.feed!==undefined&&NAV.length&&NAV[NAV.length-1].screen==='friend')renderBg();
+    },0);
+  }
+  return d===undefined?null:((d||{}).feed||[]);
+}
+function clProfWho(h){
+  const f=clFriendsList().find(function(x){return x.handle===h});
+  if(f)return f;
+  const w=CHAT&&CHAT.handle===h&&CHAT.data&&CHAT.data.with;
+  return w?{handle:w.handle,name:w.name}:{handle:h,name:h};
+}
+function clWorkRow(w){
+  const bits=[fmtD(w.date),t('crew.min',{n:w.duration_min||0}),t('crewlook.prof.sets',{n:w.sets||0})];
+  if(w.volume_kg)bits.push(t('crew.kg',{n:Math.round(w.volume_kg)}));
+  return uiRow({label:w.title?usr(w.title):esc(t('crew.workout')),raw:true,sub:esc(bits.join(' · ')),pic:uiPic('train')});
+}
+function viewFriend(p){
+  const h=String((p||{}).handle||''), f=clProfWho(h);
+  const since=f.since?t('crewlook.prof.since',{date:new Date(f.since).toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'numeric'})}):'';
+  const on=clOnline(h);
+  const status=(on||since)?'<span class="cl-pstat">'+(on?'<span class="cl-pdot" aria-hidden="true"></span>'+esc(t('crewlook.online')):'')+
+    (on&&since?' · ':'')+esc(since)+'</span>':'';
+  const hero='<div class="cl-phero">'+avaFor(h,clName(f),f.ava!=null?f.ava:clAvaV(h),'cl-ava cl-pava')+
+    '<b class="cl-pname">'+usr(clName(f))+'</b><span class="cl-h">@'+usr(h)+'</span>'+status+'</div>';
+  const feed=clFeedList(), mine=feed?feed.filter(function(w){return w.handle===h}):null;
+  const works=mine===null?uiSkel(2):mine.length?uiList(mine.slice(0,10).map(clWorkRow)):'<p class="cl-quiet">'+esc(t('crewlook.prof.noWorkouts'))+'</p>';
+  const body=uiStack(hero,uiBtn(t('crewlook.message'),"clProfChat('"+esc(h)+"')",'primary'),
+    '<div class="k-group"><div class="k-sec">'+esc(t('crewlook.prof.workouts'))+'</div>'+works+'</div>',
+    uiList([uiRow({label:esc(t('crewlook.prof.call')),raw:true,pic:uiPic('calendar'),onclick:"newInvite('"+esc(h)+"')",chev:true})],t('crewlook.prof.together')));
+  return'<div class="cl-root cl-clean cl-prof">'+uiScreen({right:clMore(f,f.status==='accepted'),body:body})+'</div>';
+}
+/* Message: back to the thread when the profile was opened from it, otherwise the thread opens over the profile. */
+function clProfChat(h){
+  const under=NAV.length>1?NAV[NAV.length-2]:null;
+  if(under&&under.screen==='chat'&&CHAT&&CHAT.handle===h){navBack();return}
+  openChat(h,true);
 }
 /* A request to answer: the two answers under the name, never beside it. */
 function clAsk(p){
@@ -215,8 +275,8 @@ function clChat(){
   if(d===undefined)return h+'</div>'+uiWait(t('crewlook.loading'))+'</div>';
   if(d===null)return h+'</div><p class="muted sm center cl-off">'+esc(t('crew.offline'))+'</p></div>';
   const w=d.with;
-  h+=avaFor(w.handle,clName(w),clAvaV(w.handle),'cl-ava cl-headava')+
-    '<div class="grow chatwho"><b>'+usr(clName(w))+'</b><span>@'+usr(w.handle)+'</span></div>'+
+  h+=clOpenBtn(w,avaFor(w.handle,clName(w),clAvaV(w.handle),'cl-ava cl-headava')+
+    '<span class="grow chatwho"><b>'+usr(clName(w))+'</b><span>@'+usr(w.handle)+'</span></span>','cl-headbtn grow')+
     '<button class="iconbtn plain" aria-label="'+esc(t('crewlook.bg'))+'" onclick="clBgSheet()">'+icon('image',22)+'</button>'+
     '<button class="iconbtn plain" aria-label="'+esc(t('crew.more'))+'" onclick="safMore({handle:\''+esc(w.handle)+'\',kind:\'user\'})">'+icon('more',22)+'</button></div>';
   h+='<div class="thread" id="thread">'+clThread()+'</div>';
@@ -248,7 +308,7 @@ function clThread(){
     const m=r.m, side=m.mine?'me':'you', nx=rs[i+1];
     const first=r.first||!!r.day, last=r.last||!!(nx&&nx.day);
     if(r.day)h+='<div class="cl-day"><span>'+esc(clDay(m.at))+'</span></div>';
-    if(first)h+='<div class="cl-run '+side+'">'+(side==='you'?'<span class="cl-runava">'+avaFor(w.handle,clName(w),clAvaV(w.handle),'cl-ava')+'</span>':'')+'<div class="cl-bubs">';
+    if(first)h+='<div class="cl-run '+side+'">'+(side==='you'?clOpenBtn(w,avaFor(w.handle,clName(w),clAvaV(w.handle),'cl-ava'),'cl-runava'):'')+'<div class="cl-bubs">';
     const pos=first&&last?'solo':first?'top':last?'end':'mid';
     const st=i===lastMine?clStatus(m):null;
     h+='<div class="clb '+side+' '+pos+(last?' tail':'')+(m.pending?' pend':'')+'" data-mid="'+esc(String(m.id))+'">'+
