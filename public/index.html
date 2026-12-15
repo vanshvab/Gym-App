@@ -3326,6 +3326,24 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 .mtile .mtrack{display:block}
 .mtile .mfill{display:block;height:100%;border-radius:inherit}
 .mt-l{font-size:clamp(10px,3vw,11px);color:var(--fg-3);line-height:1.25}
+/* The Day card fills the height the strip gives every card (Ivan, 15 Dec:
+   one height for all; the Day card had ~110 px empty under the macros). */
+.dday{display:flex;flex-direction:column}
+/* Variant 3: the hero takes the rest of the card, a larger ring, eaten and target each on a line, and macro tiles
+   under it — figure large, the target under it,
+   a thicker bar and what is left at the tile's foot. */
+.dv3{gap:16px;margin-top:12px}
+.dv3 .dringbox{flex-basis:clamp(112px,38vw,150px);width:clamp(112px,38vw,150px)}
+.dv3 .dringbox .dring{max-width:150px}
+.dv3 .dringbox b{font-size:var(--fs-2xl)}
+.dv3 .dsub{flex-direction:column;gap:6px;margin-top:14px;font-size:var(--fs-sm)}
+.dday .dhero{flex:1 1 auto}
+.dday .mtiles{margin-top:18px}
+.dday .mtile{padding:14px 12px 12px;gap:6px}
+.dday .mtile b{font-size:clamp(20px,6vw,24px);line-height:1.1;margin-top:4px}
+.dday .mtile b small{display:block;margin-top:3px}
+.dday .mtile .mtrack{height:8px;margin-top:6px}
+.dday .mt-l{font-size:var(--fs-xs)}
 /* ---- add food: tiles, saved row, food rows ---- */
 .acts4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
 .acts4 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:78px;

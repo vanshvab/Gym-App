@@ -1084,7 +1084,7 @@ function foodDash(){
   const d=foodDay(), t=dayTotals(d), g=dayTargets(d);
   return'<div class="dash">'+
     '<div class="dashrow" id="dashrow" onscroll="dashDot(this)">'+
-      '<section class="dashcard">'+dashDay(t,g,d)+'</section>'+
+      '<section class="dashcard dday">'+dashDay(t,g,d)+'</section>'+
       '<section class="dashcard">'+dashWeek()+'</section>'+
       '<section class="dashcard">'+dashEnergy()+'</section>'+
     '</div><div class="dashdots" id="dashdots">'+
@@ -1143,7 +1143,10 @@ function dashDay(t,g,d){
   const ev=has&&d&&d<=today()&&dayFood(d).length?dayEval(d):null, open=d===today(), kc=devCls(ev&&ev.kcal,open);
   const pct=has?Math.round(t.kcal/g.kcal*100):0;
   let h='<div class="dashttl">День</div>'+
-    '<div class="dhero"><div class="grow">'+
+    /* Variant 3 (Ivan, 15 Dec: «Однакова висота для всіх карток, але конкретно
+       цю треба покращити»): a larger ring, eaten and the target on lines of
+       their own, and taller macro tiles that take the rest of the card. */
+    '<div class="dhero dv3"><div class="grow">'+
       /* With no target yet, what was eaten is the headline: it is the one
          number there is, and a bare dash above it hid a logged day. */
       (has?'<b class="num dbig'+kc+fdLen(Math.abs(left))+'">'+fmtNum(fnum(Math.abs(left))).toLocaleString(LOC())+'</b>'+
