@@ -107,7 +107,7 @@ function statsOpenRow(){
 }
 
 /* ---------- 2. muscles by day ---------- */
-const STATS_ST_KEY={none:'stats.stNone',below:'stats.stBelow',prod:'stats.stIn',over:'stats.stTop',above:'stats.stAbove'};
+const STATS_ST_KEY={none:'stats.stNone',low:'dist.st.low',slow:'dist.st.slow',below:'stats.stBelow',prod:'stats.stIn',over:'stats.stTop',above:'stats.stAbove'};
 function statsBodyHTML(){
   const cur=weekStart(today()), ws=STATS_UI.ws&&STATS_UI.ws<=cur?STATS_UI.ws:cur;
   const day=STATS_UI.day&&STATS_UI.day>=ws&&STATS_UI.day<=addDays(ws,6)?STATS_UI.day:null;

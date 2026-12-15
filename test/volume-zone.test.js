@@ -21,7 +21,7 @@ const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js'].co
  'domain/muscles.js','domain/catalog.js','domain/garmin-ex.js','domain/exercise-names.js',
  'domain/exercise-search.js','domain/exercise-detail.js','domain/exercise-text.js','domain/exercise-merge.js',
  'domain/load.js','domain/stimulus.js','domain/meso.js','domain/session.js',
- 'domain/validate.js','domain/records.js','domain/training.js','domain/session-volume.js','domain/distribution.js',
+ 'domain/validate.js','domain/records.js','domain/training.js','domain/session-volume.js','domain/distribution.js','domain/body-map.js','domain/stats.js',
  'domain/import-formats.js','domain/imports.js','data/strings/ai.js','data/ai-limit.js','data/import.js','data/import-ai.js','data/hevy.js','data/ex-match.js','data/strings/food.js']);
 function boot(){
   const mem={};
@@ -202,6 +202,23 @@ t('the week of 23 Mar 2026: glutes too little (3), hamstrings too little (3), ba
   is([v.dir.glutes||0,v.ind.glutes],[0,3]); is([v.dir.hams,v.ind.hams||0],[3,0]);
   is([v.dir.back,v.ind.back||0],[9,0]); is([v.dir.biceps,v.ind.biceps],[5,4.5]);
   is(['glutes','hams','back','biceps'].map(k=>A.volZone(k,v.dir[k],v.ind[k],hip)),['low','low','slow','slow']);
+});
+t('Statistics says Below MEV while the zones card says slow growth (week of 23 Mar 2026)',()=>{
+  /* What Ivan would see: the same week, biceps 5 direct + 4.5 assisting, read
+     "slow growth" on the zones card and "Below MEV" on Statistics; front delts
+     0 + 4.5 read "too little" there and "no sets" here. Both screens now read
+     the one rule. Expected by the rule, by hand: biceps 5 + 4.5 = 9.5 >= 4,
+     5 < MEV 10, direct > 0 -> slow; front delts 0 direct, 4.5 assisting ->
+     too little; back 9 + 0 >= 4, 9 < 10 -> slow; chest 11 >= MEV 6 -> growth. */
+  const v=A.statsWeekView('2026-03-23'), st=k=>(v.rows.find(r=>r.m===k)||{}).st;
+  is(['biceps','fdelt','back','chest'].map(st),['slow','low','slow','prod']);
+  const d=A.distSets(week('2026-03-23'),1);
+  const zones={};A.distShape(d.dir,d.ind,'muscle',d.hip).forEach(a=>{zones[a.k]=a.state});
+  ['biceps','back','chest'].forEach(k=>is([k,st(k)],[k,zones[k]],'Statistics against the zones card: '));
+  /* the note's "under MEV" counts the too-little and the slow-growth rows */
+  const hit=v.rows.filter(r=>r.week>0), under=hit.filter(r=>r.st==='low'||r.st==='slow').length;
+  ok(under>0,'ASSUMPTION BROKEN: nothing under MEV that week');
+  is(A.statsWeekNote(v).p.low,under,'the note: ');
 });
 t('the week of 1 Sep 2025: glutes grow on 6.5 assisting sets, biceps slow at 7 direct + 8 assisting',()=>{
   const ss=week('2025-09-01'), v=A.volumeOf(ss), hip=A.hipDriveIn(ss);
