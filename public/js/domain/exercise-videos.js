@@ -42,6 +42,14 @@
    id is in test/fixtures/video-check.json, and the test holds EXVID to
    exactly that file's 'ok' set.
 
+   Audit, 15 Dec (second pass, same method; for the one chapter, Jeff
+   Nippard's RDL, the chapter itself was watched at 1:35, 2:20, 3:05 and
+   3:55): all 197 entries exist, embed and name the recorded channel and
+   title. One showed another variant: the single-leg hip thrust clip holds a
+   dumbbell across the hips, so it left the bodyweight card and went to
+   Single Leg Dumbbell Hip Thrust, which it matches exactly (shoulders on a
+   box, one foot planted, dumbbell on the hips). The count stays 197.
+
    Layer rule: files under domain/ and core/ never touch the DOM.
 */
 const EXVID_CHANNELS={
@@ -210,9 +218,9 @@ const EXVID={
   s_single_arm_kettlebell_swing:{videoId:'sxtfgmzhXvE',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"How To Do A One Arm Kettlebell Swing"},
   s_single_arm_lat_pulldown:{videoId:'LPahgWM7eUU',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-11',how:'title+frames',title:"How To Do Single Lat Pulldowns"},
   s_single_leg_calf_raise:{videoId:'_gEx2ijsmNM',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-11',how:'title+frames',title:"Single Leg Stair Claves"},
+  s_single_leg_dumbbell_hip_thrust:{videoId:'1u-b25VJVFU',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-15',how:'title+frames',title:"How To Do Single Leg Hip Thrusts"},
   s_single_leg_extension:{videoId:'82IuSLk5zNc',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"How To Do A Single Leg Extension"},
   s_single_leg_glute_bridge:{videoId:'sVfp4LN9niA',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-11',how:'title+frames',title:"How To Do A Single Leg Glute Bridge"},
-  s_single_leg_hip_thrust:{videoId:'1u-b25VJVFU',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-11',how:'title+frames',title:"How To Do Single Leg Hip Thrusts"},
   s_single_leg_press:{videoId:'sxF9BcDt-yY',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"How To Do A Single Leg Press"},
   s_single_leg_romanian_deadlift:{videoId:'hk80eAoQshc',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-11',how:'title+frames',title:"How To Do A Single Leg Deadlift"},
   s_sit_up:{videoId:'T3XsCC2Td1g',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"How To Do Sit Ups"},
@@ -276,7 +284,7 @@ const EXVID_NONE={
   s_goblet_squat:'audit 14 Dec, the clip that was here was wrong: holds a kettlebell at the chest; the card describes one dumbbell',
   s_machine_lateral_raise:'audit 14 Dec, the clip that was here was wrong: a standing plate-loaded raise machine gripped by handles; the card describes a seated machine with pads on the outsides of the arms',
   s_pendlay_row:'audit 14 Dec, the clip that was here was wrong: the bar stays in the air around knee height with the torso at about 45 degrees: a bent-over row, not a row that starts every rep from the floor with the torso horizontal',
-  s_single_leg_dumbbell_hip_thrust:'audit 14 Dec, the clip that was here was wrong: shoulders on the floor, not on a bench: the single-leg dumbbell glute bridge, not the hip thrust the card describes'
+  s_single_leg_hip_thrust:'audit 15 Dec, the clip that was here was wrong: the lifter holds a dumbbell across the hips; the card is the bodyweight single-leg hip thrust (the clip moved to Single Leg Dumbbell Hip Thrust)'
 };
 
 const EXVID_HOST='https://www.youtube-nocookie.com/embed/';
