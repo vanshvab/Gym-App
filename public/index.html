@@ -4060,9 +4060,8 @@ button[aria-busy="true"]:disabled{opacity:1}
 .k-bar>.grow,.k-bar>.k-field{flex:1 1 auto}
 /* My programs (ui/screen-plans.js): two ways to add, then every folder as a head
    (fold · name · count · menu) over its rows. Spacing is the kit's tokens only. */
-.placts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--sp-3)}
-.placts .k-btn{padding:0 var(--sp-3);min-width:0;justify-content:flex-start}
-.placts .k-btn svg{flex:none}.placts .k-btn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* the Programs header: its two make-buttons are icons, 44 px square (Ivan, 15 Dec, Q1) */
+.plhead>.k-sec{margin:0}.plhead .k-btn{width:var(--tap);padding:0;color:var(--fg)}
 .plfhead{display:flex;align-items:center;gap:var(--sp-1);min-height:var(--tap)}
 .plftog{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:var(--sp-2);min-height:var(--tap);padding:0;border:0;
   background:none;color:var(--fg);font:inherit;text-align:left}

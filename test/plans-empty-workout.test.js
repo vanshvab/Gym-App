@@ -8,9 +8,13 @@
    Through the running app (test/probe.js), on the shared lifter fixture
    (9 sessions, the block "Upper/Lower" on at week 4, 0 of 3 days done this
    week), in both languages:
-     1. My programs shows a button #plempty named "Start empty workout" /
-        "Почати порожнє тренування", with Lucide's play drawing, 44 px tall at
-        least, its name not cut; it sits above New program / New folder.
+     1. My programs (Ivan's pick of 15 Dec, Q1: a "Quick start" section with
+        one row, then a "Programs" section) shows the row #plempty: a button
+        named "Start empty workout" / "Почати порожнє тренування", with
+        "No plan, add as you go" / "Без плану, вправи по ходу" under it,
+        Lucide's plus drawing, 44 px tall at least, its name not cut, inside
+        the Quick start section and above the Programs header that holds New
+        program / New folder.
      2. A tap opens the logger with a workout of no exercises, no plan
         (mesoId null), week 0, titled "Workout · <date>" / "Тренування ·
         <date>" in the header; the plan's state is not touched.
@@ -35,7 +39,8 @@ const is=(got,want,what)=>{if(JSON.stringify(got)===JSON.stringify(want)){pass++
   else{fail++;console.log('FAIL '+what+' — got '+JSON.stringify(got)+', want '+JSON.stringify(want))}};
 const ok=(c,what)=>is(!!c,true,what);
 
-const PLAY='M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z';
+const PLUS=['M5 12h14','M12 5v14'];
+const SUB={en:'No plan, add as you go',uk:'Без плану, вправи по ходу'};
 const NAME={en:'Start empty workout',uk:'Почати порожнє тренування'};
 const WORD={en:'Workout',uk:'Тренування'};
 /* The date as the header writes it: today, short month — the same Intl format as fmtD. */
@@ -53,13 +58,15 @@ const PLAN="JSON.stringify((function(){const m=ST.mesos.find(x=>x.active);return
 
     /* 1 */
     await a.screen("TAB='train';NAV=[{screen:'plans',params:{}}]",'#plempty');
-    const b=await a.value(`(function(){const b=document.getElementById('plempty'),r=b.getBoundingClientRect(),n=document.getElementById('plnew').getBoundingClientRect(),s=b.querySelector('span');
-      return{tag:b.tagName,name:b.textContent.trim(),paths:[...b.querySelectorAll('svg path')].map(p=>p.getAttribute('d')),h:r.height,above:r.bottom<=n.top,cut:s.scrollWidth>s.clientWidth+0.5}})()`);
-    is([b.tag,b.name],['BUTTON',NAME[lang]],at+'"Start empty workout" is a button named by its own text');
-    ok(b.paths.indexOf(PLAY)>=0,at+'it carries Lucide\'s play drawing');
+    const b=await a.value(`(function(){const b=document.getElementById('plempty'),r=b.getBoundingClientRect(),hd=document.getElementById('plprogs'),s=b.querySelector('.k-label');
+      return{tag:b.tagName,name:b.innerText.split('\\n')[0].trim(),sub:(b.querySelector('.k-sub')||{}).textContent,paths:[...b.querySelectorAll('svg path')].map(p=>p.getAttribute('d')),h:r.height,
+        inQuick:!!b.closest('#plquick'),above:!!hd&&r.bottom<=hd.getBoundingClientRect().top,headHolds:!!hd&&hd.contains(document.getElementById('plnew'))&&hd.contains(document.getElementById('plnewfolder')),
+        cut:s.scrollWidth>s.clientWidth+0.5}})()`);
+    is([b.tag,b.name,b.sub],['BUTTON',NAME[lang],SUB[lang]],at+'"Start empty workout" is a row button named by its own text, with its line under it');
+    ok(PLUS.every(d=>b.paths.indexOf(d)>=0),at+'it carries Lucide\'s plus drawing');
     ok(b.h>=44,at+'it is at least 44 px tall (got '+b.h+')');
     is(b.cut,false,at+'its whole name shows');
-    ok(b.above,at+'it sits above New program / New folder');
+    is([b.inQuick,b.above,b.headHolds],[true,true,true],at+'it stands in Quick start, above the Programs header that holds New program / New folder');
 
     /* 2 */
     await a.tap('#plempty');
