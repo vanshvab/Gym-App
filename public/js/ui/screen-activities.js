@@ -316,13 +316,21 @@ function recChart(m,mode){
     const ya=Y(m.avg).toFixed(1);
     g+='<line x1="0" y1="'+ya+'" x2="'+W+'" y2="'+ya+'" stroke="var(--fg)" stroke-width="1" stroke-dasharray="3 4" opacity=".55"/>';
   } else {
-    const L=40,R=6,T=10,B=22;
+    const R=6,T=10,B=22;
     const vals=has.map(p=>p.v), mx=Math.max.apply(null,vals), mn=Math.min.apply(null,vals);
     const mid=(mx+mn)/2, span=Math.max(mx-mn,Math.abs(mid)*0.06,1), y0=mid-span*0.62, y1=mid+span*0.62;
+    /* The axis ticks: low, middle and high of the fitted range; sleep on whole hours ("7 h"), as a sleep axis reads,
+       each at its true height (a duration such as "7 h 2 min" was cut off at the card's edge). */
+    let ticks=[0,.5,1].map(q=>y0+(y1-y0)*q), tl=v=>m.k==='steps'?t('rec.kSteps',{v:coachN(v/1000,1)}):f(v);
+    if(m.k==='sleep'){const h0=Math.ceil(y0/60),h1=Math.floor(y1/60),st=[1,2,3,4,6].find(s=>(h1-h0)/s<4)||6,hs=[];
+      for(let h=h0;h<=h1;h+=st)hs.push(h*60);
+      if(hs.length)ticks=hs,tl=v=>t('rcv.hOnly',{h:v/60});}
+    /* the gutter is as wide as the widest tick label (11 px figures, about 6.6 px a character) */
+    const L=Math.max(40,Math.ceil(Math.max.apply(null,ticks.map(v=>tl(v).length))*6.6)+8);
     const X=i=>L+i*(W-L-R)/(n-1), Y=v=>T+(1-(v-y0)/(y1-y0))*(H-T-B);
-    [0,.5,1].forEach(q=>{const v=y0+(y1-y0)*q,y=Y(v).toFixed(1);
+    ticks.forEach(v=>{const y=Y(v).toFixed(1);
       g+='<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="currentColor" stroke-width=".5" opacity=".18"/>'+
-        '<text x="'+(L-6)+'" y="'+(+y+3.5)+'" font-size="11" text-anchor="end" fill="var(--fg-3)">'+esc(m.k==='steps'?t('rec.kSteps',{v:coachN(v/1000,1)}):f(v))+'</text>'});
+        '<text x="'+(L-6)+'" y="'+(+y+3.5)+'" font-size="11" text-anchor="end" fill="var(--fg-3)">'+esc(tl(v))+'</text>'});
     const path=arr=>{let d='',pen=false;arr.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);pen=true});return d};
     const raw=pts.map(p=>p.v);
     if(mode==='q'){
@@ -391,7 +399,7 @@ function recRowLine(x,cls){
 }
 function recSlide(m,S){
   const d=recDelta(m);
-  const cell=(l,x)=>'<div><span class="tiny dim">'+esc(t(l))+'</span><b class="num">'+esc(recFmt(m.k,x.v))+'</b><small>'+esc(recDay(x.date))+'</small></div>';
+  const cell=(l,x)=>'<div><span class="tiny dim">'+esc(t(l))+'</span><b class="num">'+recValHtml(m.k,x.v)+'</b><small>'+esc(recDay(x.date))+'</small></div>';
   return'<section class="recslide" data-k="'+m.k+'" aria-label="'+esc(recN(m.k))+'">'+
     '<div class="rechead"><div class="grow"><button class="recn" onclick="recInfo(\''+m.k+'\')">'+esc(recN(m.k))+''+uiInfoGlyph()+'</button>'+
       '<small class="'+d.cls+'">'+(d.arrow?'<span class="recarr">'+d.arrow+'</span> '+esc(d.txt)+' '+esc(t(REC_PREV[S.mode])):esc(d.txt))+'</small></div>'+

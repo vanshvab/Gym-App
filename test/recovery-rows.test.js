@@ -111,6 +111,19 @@ const DEV=[['SE',375,667],['13',390,844],['Pro Max',430,932]];
           ok(!r.lint.length,'layout: '+r.lint.slice(0,4).join(' | '));ok(!r.a11y.length,'a11y: '+r.a11y.slice(0,4).join(' | '));
         });
       }
+      if(dev==='SE')for(const per of ['month','q'])await t(lang+' · SE · '+per+': every slide\'s axis label is whole inside the chart and Best / Worst never break inside a value («ı 2 min», «9 год 37 / хв» seen)',async()=>{
+        const r=await pg.evaluate(a=>{ST.daily=a.days;ST.settings.newDesign=true;viewSet('rec.period',a.per);ST.settings.recK='sleep';NAV=[];TAB='health';render();
+          return[...document.querySelectorAll('.rec .recslide')].map(sl=>{const svg=sl.querySelector('svg.recchart'),vb=svg?svg.viewBox.baseVal:null;
+            const ax=svg?[...svg.querySelectorAll('text[text-anchor="end"]')].map(x=>{const b=x.getBBox();return{s:x.textContent,x:b.x,r:b.x+b.width,w:vb.width}}):[];
+            const bw=[...sl.querySelectorAll('.recbw>div b')].map(b=>{const rg=document.createRange();rg.selectNodeContents(b);const R=[...rg.getClientRects()].filter(q=>q.width>0);
+              const top=Math.min(...R.map(q=>q.top)),bot=Math.min(...R.map(q=>q.bottom));return{s:b.textContent,lines:R.some(q=>q.top>=bot-1)?2:1,over:b.scrollWidth>b.parentNode.clientWidth+1}});
+            return{k:sl.dataset.k,ax,bw}})},{days:DAYS,per});
+        ok(r.length===6,'slides: '+r.map(x=>x.k));
+        for(const sl of r){ok(sl.ax.length>=1,sl.k+': no axis labels');
+          sl.ax.forEach(x=>ok(x.x>=0&&x.r<=x.w,sl.k+': axis label "'+x.s+'" runs from '+x.x.toFixed(1)+' to '+x.r.toFixed(1)+' of 0..'+x.w));
+          sl.bw.forEach(b=>{ok(b.lines===1,sl.k+': "'+b.s+'" breaks over two lines');ok(!b.over,sl.k+': "'+b.s+'" is wider than its cell')});}
+        const s=r.find(x=>x.k==='sleep');ok(s.bw.length===3&&/\d/.test(s.bw[0].s),'ASSUMPTION BROKEN: no Best / Worst on the sleep slide');
+      });
       await t(lang+' · '+dev+': a tap on a row moves the slider to that card and marks only that row; the pick is kept',async()=>{
         await drawReal('sleep','light');
         await pg.evaluate(()=>document.querySelector('.rec .recrow[data-k="stress"]').click());
