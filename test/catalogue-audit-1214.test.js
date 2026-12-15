@@ -173,7 +173,8 @@ t('duplicates are folded: each old id and old name reaches the movement it was t
 });
 
 /* Hevy titles of the owner's real export and the id each landed on BEFORE the renames
-   (origin/main c61aeeb7): ids are what history is stored under, so a rename may change
+   (origin/main c61aeeb7; «Triceps Dip (Weighted)» lands on s_dip since the volume review
+   folded s_triceps_dip into it, PR #80): ids are what history is stored under, so a rename may change
    none of them. No title moves on purpose in this change. */
 const BEFORE=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','hevy-title-ids-1213.json'),'utf8'));
 const MOVED={};

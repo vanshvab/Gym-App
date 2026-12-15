@@ -305,6 +305,9 @@ function catIndex(){
   if(typeof EX_MERGED_FROM!=='undefined')EX_MERGED_FROM.forEach(g=>{
     const k=fullKey(g.name),to=exById(g.to);
     if(to&&!_byName.has(k))_byName.set(k,to);
+    /* and by its bare name, so "Triceps Dip (Weighted)" still lands where "Triceps Dip" went */
+    const b=normName(g.name);
+    if(to&&!_byBare.has(b))_byBare.set(b,[to]);
   });
 }
 /* Returns {ex, v} for a Hevy title, or null when the catalogue has no match

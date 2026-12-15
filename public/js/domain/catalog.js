@@ -103,6 +103,27 @@
                  goblet, dumbbell, band and bodyweight squats, every
                  single-leg squat, split squat and lunge. Wide and sumo
                  stances already carried the adductors.
+     glutes      half a set from every squat and leg press, deep ones
+                 included: RP counts no squat as direct glute work (its glute
+                 MEV is zero when squats are in the week), so a full set here
+                 would put squats on RP's direct-set glute scale.
+
+   THE REST OF THE VOLUME REVIEW (Ivan, 14 Dec: "Беремо всі мої рекомендації
+   по об'єму? — Так") — @source S20.
+     dips        chest and triceps both the target, front delts assisting
+                 (McKenzie 2022). One dip: the upright Triceps Dip is folded
+                 into Dip (domain/exercise-merge.js). The bench dip is
+                 triceps, with chest assisting and no front delts.
+     lunges      quads the target, glutes assisting, hamstrings nothing —
+                 the squat argument (they hardly change length) carries over.
+     deadlifts   glutes assisting in every deadlift, the sumo ones included
+                 (Krause Neto 2025); the sumo's target is the hamstrings, as
+                 in the conventional deadlift.
+     back ext.   a 45- or 90-degree hyperextension: erectors the target,
+                 hamstrings and glutes assisting, whatever the technique
+                 (Andersen 2021, Schellenberg 2017) — Glute Focused Back
+                 Extension is folded into Back Extension. The seated or lying
+                 back extension machine trains the erectors alone.
 
    Left at 0 although popular opinion calls them stretch lifts, because
    neither a trial nor the geometry above supports a tag: the Bayesian,
@@ -144,7 +165,7 @@ const CAT=[
  X('Machine Chest Press',['chest'],['triceps'],'machine'),
  X('Cable Fly',['chest'],[],'cable','isolation',{len:1}),
  X('Pec Deck',['chest'],[],'machine','isolation',{len:1}),
- X('Dip',['chest'],['triceps','fdelt'],'bodyweight','compound',{len:1}),
+ X('Dip',['chest','triceps'],['fdelt'],'bodyweight','compound',{len:1}),
  X('Pull Up',['back'],['biceps'],'bodyweight'),
  X('Chin Up',['back'],['biceps'],'bodyweight'),
  X('Lat Pulldown',['back'],['biceps'],'cable','compound',{vr:['width','grip']}),
@@ -231,8 +252,8 @@ const CAT=[
  X('Archer Push Up',['chest'],['triceps','fdelt'],'bodyweight','compound'),
  X('Weighted Push Up',['chest'],['triceps','fdelt'],'bodyweight','compound'),
  X('Ring Push Up',['chest'],['triceps','fdelt','abs'],'bodyweight','compound'),
- X('Weighted Dip',['chest'],['triceps','fdelt'],'bodyweight','compound'),
- X('Assisted Dip',['chest'],['triceps','fdelt'],'machine','compound'),
+ X('Weighted Dip',['chest','triceps'],['fdelt'],'bodyweight','compound'),
+ X('Assisted Dip',['chest','triceps'],['fdelt'],'machine','compound'),
  X('Wide Grip Bench Press',['chest'],['triceps','fdelt'],'barbell','compound',{rirMin:1}),
  X('Smith Machine Decline Press',['chest'],['triceps','fdelt'],'smith','compound'),
  X('Iso-Lateral Chest Press',['chest'],['triceps','fdelt'],'machine','compound'),
@@ -280,7 +301,7 @@ const CAT=[
  X('Machine Pullover',['back'],['chest','triceps'],'machine','isolation'),
  X('Back Extension',['erectors'],['glutes','hams'],'bodyweight','compound'),
  X('Weighted Back Extension',['erectors'],['glutes','hams'],'plate','compound'),
- X('Back Extension Machine',['erectors'],['glutes','hams'],'machine','compound'),
+ X('Back Extension Machine',['erectors'],[],'machine','compound'),
  X('Superman',['erectors'],['glutes'],'bodyweight','isolation'),
  X('Negative Pull Up',['back'],['biceps'],'bodyweight','compound'),
  X('Underhand Dumbbell Row',['back'],['biceps','rdelt'],'dumbbell','compound'),
@@ -393,8 +414,8 @@ const CAT=[
  X('Tate Press',['triceps'],[],'dumbbell','isolation',{rirMin:1}),
  X('Dumbbell Kickback',['triceps'],[],'dumbbell','isolation'),
  X('Cable Kickback',['triceps'],[],'cable','isolation'),
- X('Bench Dip',['triceps'],['chest','fdelt'],'bodyweight','compound'),
- X('Triceps Dip',['triceps'],['chest','fdelt'],'bodyweight','compound'),
+ X('Bench Dip',['triceps'],['chest'],'bodyweight','compound'),
+ X('Triceps Dip',['chest','triceps'],['fdelt'],'bodyweight','compound'),
  X('Machine Triceps Dip',['triceps'],['chest'],'machine','compound'),
  X('Triceps Extension Machine',['triceps'],[],'machine','isolation'),
  X('JM Press',['triceps'],['chest'],'barbell','compound',{rirMin:1}),
@@ -430,16 +451,16 @@ const CAT=[
  X('Safety Bar Squat',['quads'],['glutes','adduct','back'],'barbell','compound',{rirMin:1}),
  X('Barbell Hack Squat',['quads'],['glutes'],'barbell','compound',{rirMin:1}),
  X('Barbell Step Up',['quads'],['glutes'],'barbell','compound',{rirMin:1}),
- X('Barbell Walking Lunge',['quads'],['glutes','hams'],'barbell','compound',{rirMin:1}),
- X('Barbell Reverse Lunge',['quads'],['glutes','hams'],'barbell','compound',{rirMin:1}),
+ X('Barbell Walking Lunge',['quads'],['glutes'],'barbell','compound',{rirMin:1}),
+ X('Barbell Reverse Lunge',['quads'],['glutes'],'barbell','compound',{rirMin:1}),
  X('Thruster',['quads'],['fdelt','glutes','triceps'],'barbell','compound',{rirMin:1}),
  X('Goblet Squat',['quads'],['glutes'],'dumbbell','compound'),
  X('Dumbbell Squat',['quads'],['glutes'],'dumbbell','compound'),
  X('Kettlebell Goblet Squat',['quads'],['glutes'],'kettlebell','compound'),
  X('Dumbbell Sumo Squat',['quads'],['glutes'],'dumbbell','compound',{id:'s_sumo_squat',was:'Sumo Squat'}),
  X('Dumbbell Lunge',['quads'],['glutes'],'dumbbell','compound'),
- X('Walking Lunge',['quads'],['glutes','hams'],'dumbbell','compound'),
- X('Reverse Lunge',['quads'],['glutes','hams'],'dumbbell','compound'),
+ X('Walking Lunge',['quads'],['glutes'],'dumbbell','compound'),
+ X('Reverse Lunge',['quads'],['glutes'],'dumbbell','compound'),
  X('Dumbbell Split Squat',['quads'],['glutes'],'dumbbell','compound'),
  X('Front Foot Elevated Split Squat',['quads'],['glutes'],'dumbbell','compound'),
  X('Dumbbell Step Up',['quads'],['glutes'],'dumbbell','compound'),
@@ -503,9 +524,9 @@ const CAT=[
  X('Cable Hip Abduction',['abduct'],['glutes'],'cable','isolation'),
  X('Banded Lateral Walk',['abduct'],['glutes'],'band','isolation'),
  X('Reverse Hyperextension',['glutes'],['hams','erectors'],'machine','compound'),
- X('Glute Focused Back Extension',['glutes'],['hams','erectors'],'bodyweight','compound'),
+ X('Glute Focused Back Extension',['erectors'],['glutes','hams'],'bodyweight','compound'),
  X('Kettlebell Swing',['glutes'],['hams','back'],'kettlebell','compound'),
- X('Sumo Deadlift',['glutes'],['quads','hams','back'],'barbell','compound',{rirMin:1}),
+ X('Sumo Deadlift',['hams'],['glutes','quads','back'],'barbell','compound',{rirMin:1}),
  X('Curtsy Lunge',['glutes'],['quads'],'dumbbell','compound'),
  X('Dumbbell Lateral Lunge',['glutes'],['quads'],'dumbbell','compound',{id:'s_lateral_lunge',was:'Lateral Lunge'}),
  X('Frog Pump',['glutes'],[],'bodyweight','isolation'),
@@ -686,7 +707,7 @@ const CAT=[
  X('Press Under',['fdelt'],['triceps','traps'],'barbell','compound'),
  X('Reverse Grip Concentration Curl',['biceps'],['forearm'],'dumbbell','isolation'),
  X('Reverse Plank',['glutes'],['hams','erectors'],'bodyweight','isolation'),
- X('Ring Dip',['chest'],['triceps','fdelt'],'bodyweight','compound'),
+ X('Ring Dip',['chest','triceps'],['fdelt'],'bodyweight','compound'),
  X('Ring Pull Up',['back'],['biceps'],'bodyweight','compound'),
  X('Bodyweight Russian Twist',['obliques'],['abs'],'bodyweight','isolation'),
  X('Scapular Pull Up',['traps'],['back'],'bodyweight','isolation'),
@@ -773,12 +794,12 @@ const CAT=[
  X('B Stance Romanian Deadlift',['hams'],['glutes','erectors'],'dumbbell','compound'),
  X('Landmine Romanian Deadlift',['hams'],['glutes','erectors'],'barbell','compound',{rirMin:1}),
  X('Trap Bar Romanian Deadlift',['hams'],['glutes','erectors'],'barbell','compound',{rirMin:1}),
- X('Kettlebell Sumo Deadlift',['glutes'],['quads','hams','back'],'kettlebell','compound'),
+ X('Kettlebell Sumo Deadlift',['hams'],['glutes','quads','back'],'kettlebell','compound'),
  X('Snatch Grip Deadlift',['hams'],['back','glutes','traps'],'barbell','compound',{rirMin:1}),
  X('Single Leg Seated Leg Curl',['hams'],[],'machine','isolation'),
  X('Single Leg Lying Leg Curl',['hams'],[],'machine','isolation'),
- X('Sliding Reverse Lunge',['quads'],['glutes','hams'],'bodyweight','compound'),
- X('Deficit Reverse Lunge',['quads'],['glutes','hams'],'dumbbell','compound'),
+ X('Sliding Reverse Lunge',['quads'],['glutes'],'bodyweight','compound'),
+ X('Deficit Reverse Lunge',['quads'],['glutes'],'dumbbell','compound'),
  X('Barbell Lateral Lunge',['quads'],['glutes','adduct'],'barbell','compound',{rirMin:1,id:'s_barbell_side_lunge',was:'Barbell Side Lunge'}),
  X('Banded Hip Thrust',['glutes'],['hams','abduct'],'band','compound'),
  X('B Stance Hip Thrust',['glutes'],['hams'],'barbell','compound'),
