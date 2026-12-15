@@ -414,3 +414,12 @@ strings('exflt',{
   new:       ['New exercise', 'Нова вправа'],
   techPic:   ['{name}: how it is done, start and finish', '{name}: як виконувати, початок і кінець'],
 });
+
+/* Strange data in the logger (domain/validate.js): the plate-step check. {w} and
+   {step} come formatted the language's way (kgStr). */
+strings('odd',{
+  stepOff:   ['{w} kg does not fit the {step} kg steps you have loaded this movement in so far.',
+              '{w} кг не лягає на крок {step} кг, яким досі змінювалась вага в цій вправі.'],
+  stepAny:   ['{w} kg — ordinary plates and machine steps cannot make that load.',
+              '{w} кг — звичайними млинцями й кроком тренажера таку вагу не скласти.'],
+});

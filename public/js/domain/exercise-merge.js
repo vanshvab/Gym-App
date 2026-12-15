@@ -182,6 +182,18 @@ function exMergeState(s){
     });
   };
   walk(s);
+  /* The lifter's answers to the logger's strange-set questions (domain/validate.js)
+     are keyed "<exId>|<flag code>": the movement is the part before the bar. The
+     newer answer wins when both movements had one. */
+  const ok=s.oddOk;
+  if(ok&&typeof ok==='object'&&!Array.isArray(ok))Object.keys(ok).forEach(key=>{
+    const i=key.indexOf('|'); if(i<0)return;
+    const id=key.slice(0,i), to=exMergedId(id); if(to===id)return;
+    const nk=to+key.slice(i);
+    ok[nk]=Object.prototype.hasOwnProperty.call(ok,nk)?exMergeValue(ok[nk],ok[key]):ok[key];
+    delete ok[key];
+    n++;
+  });
   return n;
 }
 

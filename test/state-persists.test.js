@@ -363,6 +363,11 @@ const CONTROLS=[
    do:"if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}NAV=[{screen:'log',params:{}}];render();const id='s_plank';let i=ST.draft.entries.findIndex(e=>e.exId===id);if(i<0){ST.draft.entries.push({exId:id,src:null,note:'',rest:60,ss:null,tgt:{sec:60},sets:[newSetFor('time','')]});i=ST.draft.entries.length-1}save();render();exMenu(i);stimBeepSheet(i);stimEverySet(i,40)",
    read:"({v:(ST.settings.ibeep||{}).s_plank,g:stimEvery('s_plank')})",
    also:x=>is(x.g,40,'the getter did not read the stored interval')},
+  /* Ivan, 15 Dec: «Якщо людина увела що це правильно. Ти апка запам'ятовує і не питає більше». */
+  {name:'"it is correct" tapped under a 27.3 kg assisted pull-up',
+   do:"if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}NAV=[{screen:'log',params:{}}];const id='s_assisted_pull_up';ST.draft.entries.push({exId:id,src:null,note:'',rest:120,ss:null,tgt:{},sets:[0,1,2].map(()=>({w:27.3,reps:15,rir:'',done:true,warm:false}))});save();render();const k=ST.draft.entries.length-1;document.querySelector('#odd_'+k+'_2 .oddok').click()",
+   read:"(function(){const k=ST.draft.entries.findIndex(e=>e.exId==='s_assisted_pull_up');return{ok:((ST.oddOk||{})['s_assisted_pull_up|step']||{}).ok,asked:[0,1,2].filter(i=>draftVerdict(ST.draft,k,i)).length}})()",
+   also:x=>is(x,{ok:true,asked:0},'the answer was not kept, or the other sets still ask')},
   {name:'the sound at the end of the rest switched off in the rest sheet',
    do:"if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}NAV=[{screen:'log',params:{}}];render();ST.settings.restSound=true;editRest(0);restSoundToggle();closeSheet()",
    read:"ST.settings.restSound"},
