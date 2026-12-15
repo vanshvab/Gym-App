@@ -179,6 +179,29 @@ t('removing a reported workout takes its likes and comments with it',async()=>{
   is(['workouts','likes','comments'].map(x=>rows(W,'SELECT COUNT(*) n FROM '+x)[0].n),[0,0,0]);
 });
 
+t('removing a reported workout leaves it alone once it is no longer the reported person\'s',async()=>{
+  const W=await world(), o=W.user('owner'), a=W.user('anna'), b=W.user('bjorn'), c=W.user('carl');
+  await W.friends(a,b);await W.workout(b,'wb1','tittel');
+  await W.call('POST','likes',{workout_id:'wb1'},a);await W.comment(a,'wb1','hei');
+  await W.call('POST','reports',{kind:'workout',id:'wb1',reason:'spam'},a);
+  const id=(await W.call('GET','reports',undefined,o)).data.reports[0].id;
+  /* The row now stands for another person's workout under the same id. */
+  W.DB.db.prepare('UPDATE workouts SET user_id=? WHERE id=?').run(c.id,'wb1');
+  is((await W.call('POST','reports/resolve',{id,action:'remove'},o)).data,{ok:true});
+  is(['workouts','likes','comments'].map(x=>rows(W,'SELECT COUNT(*) n FROM '+x)[0].n),[1,1,1],'carl\'s workout and what is on it stay');
+  is((await W.call('GET','reports',undefined,o)).data.reports.length,0,'the report is closed');
+});
+
+t('removing a reported comment or message takes only what the reported person wrote',async()=>{
+  const W=await world(), o=W.user('owner'), a=W.user('anna'), b=W.user('bjorn');
+  await W.friends(a,b);await W.workout(a,'wa1','Legs');
+  const cid=await W.comment(b,'wa1','stygt');
+  await W.call('POST','reports',{kind:'comment',id:cid,reason:'abuse'},a);
+  W.DB.db.prepare('UPDATE comments SET user_id=? WHERE id=?').run(a.id,cid);
+  const id=(await W.call('GET','reports',undefined,o)).data.reports[0].id;
+  await W.call('POST','reports/resolve',{id,action:'remove'},o);
+  is(rows(W,'SELECT COUNT(*) n FROM comments')[0].n,1,'a comment that is not bjorn\'s stays');
+});
 t('more than 30 reports a day from one person is refused',async()=>{
   const W=await world(), a=W.user('anna');
   for(let i=0;i<30;i++){W.user('u'+i);is((await W.call('POST','reports',{kind:'user',id:'u'+i,reason:'spam'},a)).status,200)}
