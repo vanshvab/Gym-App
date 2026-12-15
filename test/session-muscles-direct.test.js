@@ -51,7 +51,8 @@ const work=x=>!!(x&&x.done&&!x.warm&&!x.odd&&(x.reps>0||x.sec>0||x.km>0));
 function direct(ss){
   const o={};
   ss.forEach(s=>(s.entries||[]).forEach(en=>{const e=A.exById(en.exId);if(!e||!A.exCountsVolume(e))return;
-    const n=(en.sets||[]).filter(work).length;if(n)o[e.pri[0]]=(o[e.pri[0]]||0)+n}));
+    /* every target muscle takes the set whole: a dip is chest and triceps (S20) */
+    const n=(en.sets||[]).filter(work).length;if(n)e.pri.forEach(k=>{o[k]=(o[k]||0)+n})}));
   return o;
 }
 /* A logged workout opened again as the running one: the same entries, nothing in ST.sessions under its id. */

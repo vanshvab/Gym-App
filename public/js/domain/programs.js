@@ -180,23 +180,26 @@ const P_BRO5=[
    two sets a visit, eight sets in week 1 on four and six days and six on
    three — sits under the nine a week of Conley et al. 1997 and starts low
    because the neck is usually untrained and gets very sore.                  */
+/* Biceps on the bases: RP's biceps maintenance is 8 sets a week (S21, read
+   14 Dec 2026; the volume review Ivan took, 14 Dec), so the held week plans 8 —
+   4 + 4 on upper/lower and push/pull/legs, 3 + 3 + 2 on full body.           */
 const P_BASE=[
-  ['Верх A',['press',3,6,10],['row',3,6,10],['lateral',3,12,20],['bicep',3,10,15],['tricep',2,10,15]],
+  ['Верх A',['press',3,6,10],['row',3,6,10],['lateral',3,12,20],['bicep',4,10,15],['tricep',2,10,15]],
   ['Низ A',['squat',3,6,10],['hinge',2,6,10],['calf',2,10,15]],
-  ['Верх B',['incline',3,8,12],['pull',3,8,12],['lateral',3,15,25],['bicep',3,10,15],['tricep',2,12,20]],
+  ['Верх B',['incline',3,8,12],['pull',3,8,12],['lateral',3,15,25],['bicep',4,10,15],['tricep',2,12,20]],
   ['Низ B',['squat',3,10,15],['legcurl',2,10,15],['calf',2,12,20]]
 ];
 const P_BASE_FB=[
-  ['Все тіло A',['squat',3,6,10],['press',3,6,10],['row',3,8,12],['lateral',2,12,20],['bicep',2,10,15],['calf',2,10,15]],
-  ['Все тіло B',['hinge',2,6,10],['incline',3,8,12],['pull',3,8,12],['lateral',2,15,25],['bicep',2,10,15],['tricep',2,10,15]],
+  ['Все тіло A',['squat',3,6,10],['press',3,6,10],['row',3,8,12],['lateral',2,12,20],['bicep',3,10,15],['calf',2,10,15]],
+  ['Все тіло B',['hinge',2,6,10],['incline',3,8,12],['pull',3,8,12],['lateral',2,15,25],['bicep',3,10,15],['tricep',2,10,15]],
   ['Все тіло C',['squat',3,10,15],['legcurl',2,10,15],['lateral',2,12,20],['bicep',2,12,20],['tricep',2,12,20],['calf',2,12,20]]
 ];
 const P_BASE_PPL=[
   ['Штовхай A',['press',3,6,10],['lateral',3,12,20],['tricep',2,10,15]],
-  ['Тягни A',['row',2,6,10],['pull',2,8,12],['bicep',3,10,15]],
+  ['Тягни A',['row',2,6,10],['pull',2,8,12],['bicep',4,10,15]],
   ['Ноги A',['squat',3,6,10],['hinge',2,6,10],['calf',2,10,15]],
   ['Штовхай B',['incline',3,8,12],['lateral',3,15,25],['tricep',2,12,20]],
-  ['Тягни B',['pull',2,8,12],['row',2,10,15],['bicep',3,10,15]],
+  ['Тягни B',['pull',2,8,12],['row',2,10,15],['bicep',4,10,15]],
   ['Ноги B',['squat',3,10,15],['legcurl',2,10,15],['calf',2,12,20]]
 ];
 /* The programs a focus can ride on, each with its maintenance week. */
@@ -345,9 +348,12 @@ const P_YARD3=[
   ['Все тіло B',['hpull',3,6,12],['hpush',3,8,15],['hsquat',3,10,20],['hrow',3,8,15],['hglute',2,10,20],['habs',2,10,20],['hcalf',2,12,25],['htri',2,10,20]],
   ['Все тіло C',['hrow',3,10,20],['hpull',3,8,15],['hdip',3,8,15],['hsquat',3,12,25],['hham',2,6,12],['habs',2,12,25],['hcalf',2,15,25],['htri',2,12,25]]
 ];
+/* A dip is chest AND triceps (S20, the volume review, 14 Dec), so the first push
+   day's triceps extension is 2 sets: weeks 3-4 then stay at the triceps MRV of
+   18 instead of 19.                                                          */
 const P_YARD4=[
   ['Тягни A',['hpull',4,5,10],['hrow',4,8,15],['hham',3,5,10],['habs',3,8,15]],
-  ['Штовхай A',['hdip',4,6,12],['hpush',3,8,15],['hsquat',3,8,15],['htri',3,8,15],['hcalf',3,10,20]],
+  ['Штовхай A',['hdip',4,6,12],['hpush',3,8,15],['hsquat',3,8,15],['htri',2,8,15],['hcalf',3,10,20]],
   ['Тягни B',['hpull',3,8,15],['hrow',4,10,20],['hham',3,6,12],['hglute',3,10,20],['habs',3,12,25]],
   ['Штовхай B',['hpush',4,10,20],['hdip',3,8,15],['hsquat',3,12,25],['htri',3,12,25],['hcalf',3,12,25]]
 ];
@@ -380,7 +386,7 @@ const PROGRAMS=[
    who:'Турнік і бруси. Три дні, кожна група на кожному тренуванні.',
    why:'Два найкращі рухи без залу — підтягування й бруси — тут основні. Прогрес іде сходинками руху, а не кілограмами: до відмови без ваги ріст такий самий, як із залізом (Lasevicius та ін., 2018).',
    cover:'Прямо: спина, груди, квадрицепс, сідничні, литки, прес, трицепс. Непрямо: біцепс, передні й задні дельти, трапеції. Біцепс стегна — двічі на тиждень, не тричі: без обтяження його тягне лише нордик, а нордик дає стільки руйнування, що третій такий день за тиждень не встигає відновитись. Не тренує середні дельти — закривається гумкою або будь-яким вантажем.'},
-  {id:'yard4',n:'Майданчик · тягни й штовхай · 4 дні',per:4,freq:2,time:'75–100',home:1,gap:['sdelt','biceps'],
+  {id:'yard4',n:'Майданчик · тягни й штовхай · 4 дні',per:4,freq:2,time:'75–95',home:1,gap:['sdelt','biceps'],
    who:'Той самий майданчик, але чотири коротші тренування.',
    why:'Верх ділиться на тягу й жим, ноги розкладено по обох днях: окремий день ніг на майданчику виходить коротким і бідним.',
    cover:'Покриття те саме, що в програмі на три дні: біцепс працює непрямо в підтягуваннях і тягах, прямих згинань немає. Не тренує середні дельти.'},

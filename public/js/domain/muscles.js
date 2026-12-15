@@ -34,11 +34,22 @@
      rdelt    0-4 | 0-4  | 4-12  | 12-20      calves   2-4 | 4-6  | 6-16  | 16-24
      fdelt    0-2 | 0-2  | 4-8   | 8-12       abs      0-4 | 0-4  | 4-12  | 12-20
      biceps   6-8 | 8-10 | 14-20 | 20-26
-   Three guides give MRV by weekly frequency instead of one row:
+     glutes   2-6 | 6-8  | 8-24  | 24-30      (RP's current glute guide)
+   Two guides give MRV by weekly frequency instead of one row:
      back     MV 6, MEV 10, MRV about 20 at two sessions a week, 25 at three
      hams     MV 3, MEV 4,  MRV about 12 at two sessions, 16 at three
-     glutes   MEV zero direct sets, MRV about 12 at two sessions, 18 at three
-   For those mav is the two-session figure and mrv the three-session one.
+   For those mav is the two-session figure and mrv the three-session one
+   (RP also gives back 30 / 35 and hams 18 at four and five-plus sessions;
+   nothing here reads weekly frequency yet).
+
+   Glutes (Ivan, 14 Dec: "Ок по нових нормах для сідничних", then "Беремо всі
+   мої рекомендації по об'єму? — Так"). The row is RP's current guide (mv 6,
+   mev 8, mav 24, mrv 27 by the rule above). The same guide says glutes grow
+   from quad and hamstring work alone, and RP's MEV for them is zero direct
+   sets when squats, leg presses or deadlifts are in the week, six to eight
+   otherwise. So `mev` stays 0 — the week WITH that work — and `mevAlone` is
+   the MEV of a week without it (8, the top of 6-8). mevFor() (training.js)
+   picks between them; nothing else reads mevAlone.
 
    These count DIRECT sets only. RP: a set counts toward a muscle when that
    muscle is the prime mover or is isolated. Indirect work is tracked beside it
@@ -81,6 +92,7 @@
      tibialis  No RP guide and little literature. Included because the calf
                raise trains the other side of the shin and nothing else here
                covers it.                                                      */
+// @source S21 — RP volume landmarks, read 14 Dec 2026 (docs/science/sources.md)
 const MUS={
   chest:  {n:'Груди',          mv:4, mev:6,  mav:16, mrv:20},
   back:   {n:'Спина',          mv:6, mev:10, mav:20, mrv:25},
@@ -89,12 +101,12 @@ const MUS={
   sdelt:  {n:'Середні дельти', mv:6, mev:8,  mav:24, mrv:27},
   rdelt:  {n:'Задні дельти',   mv:0, mev:4,  mav:12, mrv:16, opt:1},
   fdelt:  {n:'Передні дельти', mv:0, mev:2,  mav:8,  mrv:10, opt:1},
-  biceps: {n:'Біцепс',         mv:6, mev:10, mav:20, mrv:23},
+  biceps: {n:'Біцепс',         mv:8, mev:10, mav:20, mrv:23},
   triceps:{n:'Трицепс',        mv:4, mev:6,  mav:16, mrv:18},
   forearm:{n:'Передпліччя',    mv:0, mev:8,  mav:24, mrv:27, opt:1},
   quads:  {n:'Квадрицепс',     mv:4, mev:6,  mav:14, mrv:16},
   hams:   {n:'Біцепс стегна',  mv:3, mev:4,  mav:12, mrv:16},
-  glutes: {n:'Сідничні',       mv:0, mev:0,  mav:12, mrv:18, opt:1},
+  glutes: {n:'Сідничні',       mv:6, mev:0,  mav:24, mrv:27, opt:1, mevAlone:8},
   abduct: {n:'Відвідні',       mv:0, mev:0,  mav:8,  mrv:12, opt:1, prov:1},
   adduct: {n:'Привідні',       mv:0, mev:0,  mav:8,  mrv:12, opt:1, prov:1},
   calves: {n:'Литки',          mv:4, mev:6,  mav:16, mrv:20},
