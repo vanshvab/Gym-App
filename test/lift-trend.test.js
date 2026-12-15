@@ -17,6 +17,9 @@
        the best of the 3 before, six sessions at least, in the last 56 days,
        the newest within 42; RIR added to reps only when every compared
        session's top set carries one;
+     - a step of equipment (audit T9): from the first session (two before it at
+       least) where it and every later one sit under 0.75 of the median of all
+       before it, the lift is read from there as a new start;
      - 2.5 %: (30 + 11) / (30 + 10) = 1.025, one rep at ten; a change of at
        least that is up or down, and only when at least 8 of the 9 pairs
        (each of the last 3 sessions against each of the 3 before; a tie half)
@@ -79,8 +82,16 @@ function mine(exId,asOf){
       const b=ep(+x.w||0,x.reps||0);if(b>bare)bare=b});
     if(full>0)rows.push({date:s.date,at:s.started||0,full,bare,rated});
   });
-  if(rows.length<6)return null;
   rows.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.at-b.at);
+  /* another stack or attachment (audit T9): from the first session where it and every one
+     after it are under three quarters of the median of all before it (two at least,
+     estimate without reserve), the lift is a new start */
+  for(let i=2;i<rows.length;i++){
+    const b=rows.slice(0,i).map(r=>r.bare).sort((x,y)=>x-y), m=b.length;
+    const med=m%2?b[(m-1)/2]:(b[m/2-1]+b[m/2])/2;
+    if(rows.slice(i).every(r=>r.bare<0.75*med)){rows.splice(0,i);break}
+  }
+  if(rows.length<6)return null;
   if(rows[rows.length-1].date<plus(asOf,-42))return null;
   const use=rows.slice(-6), all=use.every(r=>r.rated);
   const v=use.map(r=>all?r.full:r.bare), a=v.slice(0,3), b=v.slice(3);

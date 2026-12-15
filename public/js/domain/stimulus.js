@@ -56,6 +56,17 @@ function setRIR(s){
 /* Reps for a lift; seconds or kilometres for a hold or cardio. */
 const isWork=s=>!!(s&&s.done&&!s.warm&&(s.reps>0||s.sec>0||s.km>0)&&!s.odd);
 const workSets=en=>((en&&en.sets)||[]).filter(isWork);
+/* The sets a COUNT of sets reads: a movement that is volume (exCountsVolume —
+   lifts and holds). A timed block of warming up or cardio is a part of the
+   session, not a set: Ivan's "Warm Up", one block in 125 of 145 sessions, made
+   "Sets" read 188 for 30 days that held 178 working sets, and "RIR not
+   logged" counted it every time (audit T6). Volume per muscle already left it
+   out. */
+const entryCounted=en=>{
+  const ex=en&&typeof exById==='function'?exById(en.exId):null;
+  return !(ex&&typeof exCountsVolume==='function'&&!exCountsVolume(ex));
+};
+const countedSets=en=>entryCounted(en)?workSets(en):[];
 /* Estimated one-rep max: Epley, w × (1 + reps/30), with the reps left in
    reserve counted as reps the lifter could still have done — 100 kg × 5 at
    RIR 1 is 100 × (1 + 6/30) = 120 kg. A set that was a true single (one rep,
@@ -87,7 +98,7 @@ function stimOf(sets){
 }
 function sessionStim(sess){
   const out={stim:0,rated:0,unrated:0};
-  ((sess&&sess.entries)||[]).forEach(en=>{const s=stimOf(en.sets);out.stim+=s.stim;out.rated+=s.rated;out.unrated+=s.unrated});
+  ((sess&&sess.entries)||[]).forEach(en=>{const s=stimOf(countedSets(en));out.stim+=s.stim;out.rated+=s.rated;out.unrated+=s.unrated});
   return out;
 }
 function stimIn(from,to){

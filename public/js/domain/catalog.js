@@ -118,7 +118,10 @@
                  the squat argument (they hardly change length) carries over.
      deadlifts   glutes assisting in every deadlift, the sumo ones included
                  (Krause Neto 2025); the sumo's target is the hamstrings, as
-                 in the conventional deadlift.
+                 in the conventional deadlift, and like every hinge it gives
+                 the erectors, not the lats, its half set (S24; audit T11,
+                 15 Dec: the two sumo rows were the last of the family still
+                 booking `back`).
      back ext.   a 45- or 90-degree hyperextension: erectors the target,
                  hamstrings and glutes assisting, whatever the technique
                  (Andersen 2021, Schellenberg 2017) — Glute Focused Back
@@ -547,7 +550,7 @@ const CAT=[
  X('Reverse Hyperextension',['glutes'],['hams','erectors'],'machine','compound'),
  X('Glute Focused Back Extension',['erectors'],['glutes','hams'],'bodyweight','compound'),
  X('Kettlebell Swing',['glutes'],['hams','erectors'],'kettlebell','compound'),
- X('Sumo Deadlift',['hams'],['glutes','quads','back'],'barbell','compound',{rirMin:1}),
+ X('Sumo Deadlift',['hams'],['glutes','quads','erectors'],'barbell','compound',{rirMin:1}),
  X('Curtsy Lunge',['glutes'],['quads'],'dumbbell','compound'),
  X('Dumbbell Lateral Lunge',['quads'],['glutes','adduct'],'dumbbell','compound',{id:'s_lateral_lunge',was:'Lateral Lunge'}),
  X('Frog Pump',['glutes'],[],'bodyweight','isolation'),
@@ -815,7 +818,7 @@ const CAT=[
  X('B Stance Romanian Deadlift',['hams'],['glutes','erectors'],'dumbbell','compound'),
  X('Landmine Romanian Deadlift',['hams'],['glutes','erectors'],'barbell','compound',{rirMin:1}),
  X('Trap Bar Romanian Deadlift',['hams'],['glutes','erectors'],'barbell','compound',{rirMin:1}),
- X('Kettlebell Sumo Deadlift',['hams'],['glutes','quads','back'],'kettlebell','compound'),
+ X('Kettlebell Sumo Deadlift',['hams'],['glutes','quads','erectors'],'kettlebell','compound'),
  X('Snatch Grip Deadlift',['hams'],['erectors','glutes','traps'],'barbell','compound',{rirMin:1}),
  X('Single Leg Seated Leg Curl',['hams'],[],'machine','isolation'),
  X('Single Leg Lying Leg Curl',['hams'],[],'machine','isolation'),
@@ -971,6 +974,7 @@ Object.keys(LEN1).forEach(g=>LEN1[g].forEach(n=>{
      Neck work lifts the head: 0.08.
    Everything else is geometry and judgement, and is marked `~` in this table
    rather than dressed up as a measurement.                                   */
+// @source S72
 const BWF={
   /* hanging and pressing on the bars: the whole lifter, less what stays still */
   s_pull_up:1,s_chin_up:1,s_wide_grip_pull_up:1,s_neutral_grip_pull_up:1,

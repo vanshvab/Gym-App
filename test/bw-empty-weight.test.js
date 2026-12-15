@@ -94,7 +94,10 @@ const WARN={uk:'Внеси вагу і повтори',en:'Enter weight and reps
         const d=ST.draft, en=d.entries[0], s=en.sets[0];
         s.rir=2;
         const sess={id:'bw-t',date:d.date||today(),entries:[{exId:en.exId,sets:[s]}]};
-        const st=sessionStats(sess), mu=sessionMuscles(sess);
+        /* sets per muscle as the volume screens count them (volumeOf: direct, plus assisting at IND_SET);
+           sessionMuscles, which counted the same, was dead code and left in audit T18 */
+        const st=sessionStats(sess), v=volumeOf([sess]), mu={};
+        [v.dir,v.ind].forEach(o=>Object.keys(o).forEach(k=>{mu[k]=(mu[k]||0)+o[k]}));
         const bw=bwOn(sess.date);
         return{vol:st.vol,sets:st.sets,mu:{erectors:mu.erectors,glutes:mu.glutes,hams:mu.hams},bw,
           load:loadOf(s,en.exId,sess.date),e1:e1rm(loadOf(s,en.exId,sess.date),s.reps,setRIR(s)),pr:isPR(en.exId,s,d.id)};

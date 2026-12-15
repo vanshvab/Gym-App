@@ -83,9 +83,10 @@ t('the full real workout export imports every workout, set, warm-up and RPE',()=
   /* Hevy's RPE is the app's reps in reserve, 10 - RPE: 8 -> 2, 10 -> 0. Counts per
      RPE value taken from the raw export: 10:144 9.5:43 9:118 8.5:49 8:202 7.5:30 7:127 6:18 */
   const byRir={};sets.forEach(x=>{if(x.rir!==''&&x.rir!=null)byRir[x.rir]=(byRir[x.rir]||0)+1});
-  /* the app keeps whole reps in reserve, so a half RPE rounds to the next whole RIR:
-     9.5 -> 1 (43+118=161), 8.5 -> 2 (49+202=251), 7.5 -> 3 (30+127=157) */
-  is(byRir,{0:144,1:161,2:251,3:157,4:18},'reps in reserve from RPE: ');
+  /* a half RPE is a half rep in reserve (audit T15, wave 2): 9.5 -> 0.5, 8.5 -> 1.5,
+     7.5 -> 2.5, each value with its own count from the export above */
+  const inOrder=o=>Object.fromEntries(Object.entries(o).sort((a,b)=>a[0]-b[0]));   /* the half values are not array-index keys: compare them in one order */
+  is(inOrder(byRir),{0:144,0.5:43,1:118,1.5:49,2:202,2.5:30,3:127,4:18},'reps in reserve from RPE: ');
 });
 
 t('importing the full export a second time adds nothing',()=>{

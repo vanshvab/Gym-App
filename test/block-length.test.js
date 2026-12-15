@@ -13,7 +13,8 @@
      · to 7 weeks: rirSchedule(7,3,0) — four steps and three extra weeks, at
        2, 3, 1 — is 3 3 2 2 1 1 0; weeks 1–2 keep 3 2, weeks 3–7 take the
        schedule's 2 2 1 1 0, none above the week before → 3 2 2 2 1 1 0;
-       a slot of 3 sets a week carries 3 into weeks 6–7, the deload keeps 2;
+       a slot of 3 sets a week carries 3 into weeks 6–7, the deload keeps its
+       half, floor(3/2) = 1 (audit T18: half the sets, never more);
      · to 3 weeks: rirSchedule(3,3,0) = 3, round(1.5)=2, 0 → keep 3 2, then 0;
      · to 2 weeks: refused down to 3 (the floor, and two weeks are kept);
      · the deload week and a finished block cannot be resized.
@@ -42,7 +43,7 @@ const M="ST.mesos.find(x=>x.active)";
     is(await a.value("blockWeeksMin("+M+")"),3,'not shorter than 3: the floor, and two weeks are kept');
     await a.value("(blockSetWeeks("+M+",7),1)");
     is(await a.value("(function(){const m="+M+";const sl=m.days[0].slots[0];return [m.weeks,m.rirs,sl.ws.length,sl.ws[5],sl.ws[6],sl.dl]})()"),
-      [7,[3,2,2,2,1,1,0],7,3,3,2],'to 7 weeks: RIR 3 2 2 2 1 1 0, the new weeks carry the last count, the deload keeps its sets');
+      [7,[3,2,2,2,1,1,0],7,3,3,1],'to 7 weeks: RIR 3 2 2 2 1 1 0, the new weeks carry the last count, the deload keeps its sets');
     await a.value("(blockSetWeeks("+M+",3),1)");
     is(await a.value("(function(){const m="+M+";return [m.weeks,m.rirs,m.days[0].slots[0].ws.length]})()"),[3,[3,2,0],3],'to 3 weeks: the trained weeks keep 3 2, the last is 0');
     await a.value("(blockSetWeeks("+M+",2),1)");

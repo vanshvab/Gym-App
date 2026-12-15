@@ -32,7 +32,7 @@ const weekSessions=ws=>{const end=addDays(ws,7);return ST.sessions.filter(s=>s.d
    it is left out wherever sessions are COUNTED. The import judges
    (FRAG_SETS), stores the judgement on the session as `frag`, and the person
    can overrule it — a single heavy top set is a session too. */
-const FRAG_SETS=3;
+const FRAG_SETS=3;   // @source S75
 const sessionCounted=s=>!(s&&s.frag&&!s.frag.ok);
 const weeklyVol=ws=>volumeOf(weekSessions(ws)).dir;
 const weeklyInd=ws=>volumeOf(weekSessions(ws)).ind;
@@ -143,7 +143,7 @@ function weekStreak(asOf){
   }
   return n;
 }
-const countSets=ss=>sum(ss.map(s=>sum((s.entries||[]).map(e=>workSets(e).length))));
+const countSets=ss=>sum(ss.map(s=>sum((s.entries||[]).map(e=>countedSets(e).length))));   /* lifts and holds, not a timed block (audit T6) */
 /* All of one movement's entries in one session, read as one. Two Hevy titles
    can be the same movement (Seated Cable Row V Grip and Bar Wide Grip — the
    catalogue folds variations into one history), so a session can hold it
@@ -157,14 +157,49 @@ function exEntryOf(s,exId,keep){
   if(l.length<2)return l[0]||null;
   return Object.assign({},l[0],{sets:[].concat(...l.map(e=>e.sets||[]))});
 }
+/* The estimated 1RM a chart draws for one session's entry, two ways:
+     full  Epley with the reps in reserve counted, over sets of EST_MAX_REPS
+           reps or fewer counting the reserve (S16, as the Records tile);
+     bare  the same without the reserve, over sets of EST_MAX_REPS reps or fewer;
+   `rated` when the best full set had a RIR. Both in the terms the Records tile
+   uses (extFor): the weight on the bar or the belt, the lifter's own weight
+   left out — one estimated 1RM per exercise page (audit T2: the chart said
+   115.9 kg for a weighted pull-up, the tile ~29.4 kg). An assisted movement
+   keeps the whole load until Ivan picks its wording (the help would read
+   upside down on a chart). Past ten reps Epley's error grows, so those sets
+   give no point (audit T8: 64 kg × 14 charted as 93.9). */
+function exE1(en,date){
+  const exId=en&&en.exId, ctx=exId?{exId:exId,date:date}:null, asst=exId&&exAsst(exId);
+  let full=0,bare=0,rated=false;
+  workSets(en).forEach(x=>{
+    const L=loadIn(x,ctx), r=setRIR(x), reps=x.reps||0;
+    if(!(reps>0))return;
+    const k=v=>asst||!exId?v:extFor(v,exId,date);
+    if(reps+(r||0)<=EST_MAX_REPS){const f=k(e1rm(L,reps,r));if(f>full){full=f;rated=r!=null}}
+    if(reps<=EST_MAX_REPS){const b=k(e1rm(L,reps,0));if(b>bare)bare=b}
+  });
+  return{full,bare,rated};
+}
+/* Like against like (audit T8): RIR adds 3-10 % to an estimate on its own, so
+   a chart that mixes sessions with and without it draws a set at RIR 3 as high
+   as the same weight done to failure. When any point in view has no RIR, every
+   point is drawn without it, as liftTrend compares. The chart's value goes in
+   `key`: exTrend keeps `e1rm` as the top set's estimate, which the progress
+   list and its sparkline read (another screen's question), and puts the
+   chart's in `e1c`; exSeries feeds only the exercise chart, so it is `e1rm`. */
+function exE1Pick(rows,key){
+  const pts=rows.filter(r=>r.e1x&&r.e1x.full>0), bare=pts.some(r=>!r.e1x.rated);
+  rows.forEach(r=>{const x=r.e1x;r[key]=x?Math.round((bare?x.bare:x.full)*10)/10:0;r.e1bare=bare;delete r.e1x});
+  return rows;
+}
 function exTrend(exId,lim){
-  return ST.sessions.filter(s=>s.entries.some(e=>e.exId===exId))
+  return exE1Pick(ST.sessions.filter(s=>s.entries.some(e=>e.exId===exId))
     .sort((a,b)=>a.date<b.date?1:-1).slice(0,lim||18).map(s=>{
       const en=exEntryOf(s,exId),t=topSet(en,s.date);
-      return{date:s.date,e1rm:t?t.e1rm:0,w:t?t.w:0,reps:t?t.reps:0,rir:t?setRIR(t):null,
+      return{date:s.date,e1rm:t?t.e1rm:0,e1x:exE1(en,s.date),w:t?t.w:0,reps:t?t.reps:0,rir:t?setRIR(t):null,
         vol:volOf(en),stim:stimOf(en.sets).stim,sets:workSets(en).length,repsTot:sum(workSets(en).map(x=>x.reps||0)),
         fail:workSets(en).some(x=>x.fail)};
-    }).reverse();
+    }).reverse(),'e1c');
 }
 /* ---------- is a lift moving: the one rule ----------
    The Analysis card, the progress list and the weekly report each used to
@@ -207,7 +242,7 @@ const LIFT_DAYS=56, LIFT_RECENT=42, LIFT_K=3, LIFT_MIN=2*LIFT_K, LIFT_STEP=0.025
 /* The sessions liftTrend reads: those of the LIFT_DAYS to `asOf` that count as evidence (no deload week, no
    recovery entry, no week 1 of a block, a rated or bare best). One function, so the Progress screen can say
    how many such sessions a movement has when the rule says "too few". */
-function liftRows(exId,asOf){
+function liftRowsAll(exId,asOf){
   const to=asOf||today(), since=addDays(to,-LIFT_DAYS), rows=[];
   ST.sessions.forEach(s=>{
     if(!s||!s.date||s.date<since||s.date>to)return;
@@ -224,6 +259,36 @@ function liftRows(exId,asOf){
     if(full>0)rows.push({date:s.date,at:s.started||0,full:full,bare:bare,rated:rated});
   });
   return rows;
+}
+/* A change of machine, cable or attachment (audit T9). On 28 Jun 2025 the
+   overhead cable extension went from 54-64 kg to 23-36 kg for the same reps:
+   a different stack, not a strength loss, yet liftTrend read it "down 41.8 %"
+   and it led the weekly report and the coach. Strength does not fall by a
+   quarter from one session to the next; a load does when the equipment
+   changes. So when every session from some point on sits more than
+   LIFT_GEAR below the median of the sessions before it (two at least, the
+   estimate without RIR), the lift is read from that point only, as a new
+   start, and liftGear() names the day so a screen can say the drop may be
+   the equipment. The quarter is our judgement (D): far past the 2.5 % step
+   and the 8 % session scatter of S13. */
+const LIFT_GEAR=0.25;   // @source S13
+function liftGearAt(rows){
+  for(let i=2;i<rows.length;i++){
+    const before=rows.slice(0,i).map(r=>r.bare).sort((a,b)=>a-b), after=rows.slice(i);
+    const med=before.length%2?before[(before.length-1)/2]:(before[before.length/2-1]+before[before.length/2])/2;
+    if(med>0&&Math.max.apply(null,after.map(r=>r.bare))<(1-LIFT_GEAR)*med)return i;
+  }
+  return -1;
+}
+const liftSort=rows=>rows.sort((a,b)=>a.date<b.date?-1:(a.date>b.date?1:a.at-b.at));
+function liftRows(exId,asOf){
+  const rows=liftSort(liftRowsAll(exId,asOf)), i=liftGearAt(rows);
+  return i>0?rows.slice(i):rows;
+}
+/* The day a lift's load stepped down as a whole (see LIFT_GEAR), or null. */
+function liftGear(exId,asOf){
+  const rows=liftSort(liftRowsAll(exId,asOf)), i=liftGearAt(rows);
+  return i>0?rows[i].date:null;
 }
 function liftTrend(exId,asOf){
   const to=asOf||today(), rows=liftRows(exId,to);
@@ -260,7 +325,7 @@ function exSeries(exId,by,n){
     }else{
       a=addDays(weekStart(t0),-7*i);b=addDays(a,7);label=fmtD(a);y=+a.slice(0,4);
     }
-    const row={a,b,label,y,n:0,sets:0,reps:0,vol:0,stim:0,unrated:0,top:0,e1rm:0};
+    const row={a,b,label,y,n:0,sets:0,reps:0,vol:0,stim:0,unrated:0,top:0,e1rm:0,e1x:null};
     ST.sessions.forEach(s=>{
       if(s.date<a||s.date>=b)return;
       const en=exEntryOf(s,exId); if(!en)return;
@@ -269,12 +334,13 @@ function exSeries(exId,by,n){
       ws.forEach(x=>{row.reps+=x.reps||0;if((x.w||0)>row.top)row.top=x.w||0});
       row.vol+=volOf(en);
       const st=stimOf(en.sets);row.stim+=st.stim;row.unrated+=st.unrated;
-      const ts=topSet(en,s.date);if(ts&&ts.e1rm>row.e1rm)row.e1rm=ts.e1rm;
+      const x=exE1(en,s.date),p=row.e1x;
+      if(!p)row.e1x=x;else{if(x.full>0)p.rated=(p.full>0?p.rated:true)&&x.rated;p.full=Math.max(p.full,x.full);p.bare=Math.max(p.bare,x.bare)}   /* rated only when every session of the period is */
     });
-    row.vol=Math.round(row.vol);row.e1rm=Math.round(row.e1rm*10)/10;
+    row.vol=Math.round(row.vol);
     out.push(row);
   }
-  return out;
+  return exE1Pick(out,'e1rm');
 }
 function weekHistory(n){
   const st=weekStart(today()),out=[];
@@ -306,10 +372,11 @@ function failAudit(days){
      block that ends as written. unratedSess: the sessions the unrated sets
      sit in. */
   let tot=0,fail=0,failOff=0,over=0,unrated=0,unratedSess=0;
-  ST.sessions.filter(s=>s.date>=since).forEach(s=>{
+  const to=today();   /* a session dated after today is not in "the last 28 days" (audit T18) */
+  ST.sessions.filter(s=>s.date>=since&&s.date<=to).forEach(s=>{
     const m=ST.mesos.find(x=>x.id===s.mesoId);
     let un=0;
-    s.entries.forEach(en=>workSets(en).forEach(x=>{
+    s.entries.forEach(en=>countedSets(en).forEach(x=>{
       const r=setRIR(x); if(r==null){unrated++;un++;return}
       const t=m?targetRIR(m,s.week||1,en.exId):2;
       tot++;

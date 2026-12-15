@@ -298,7 +298,7 @@ t('deloadAdvice: systemic, with the evidence and the same before/after table; Ap
   ok(a,'no advice');
   is([a.why,a.week,a.next,a.atMRV,a.evidence.strength.down.length],['systemic',3,4,[],3]);
   /* one slot of 3 sets: next week as planned vs the deload's half of week 1 */
-  is(a.sets.after,Math.max(1,Math.round(m.days[0].slots[0].ws[0]/2)));
+  is(a.sets.after,Math.max(1,Math.floor(m.days[0].slots[0].ws[0]/2)));   /* half, never more (audit T18) */
   is(a.days[0].rows[0].after.rir,A.DELOAD_RIR);
   ok(A.deloadStart(m,NOW),'Apply refused');
   is([m.ended.why,m.ended.week,m.weeks],['systemic',3,3]);

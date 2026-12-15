@@ -645,13 +645,13 @@ t('deload advice: the muscles at their ceiling, and next week before against the
   is([a.week,a.next,a.planned],[2,3,5]);
   is(a.atMRV.slice().sort(),['back','chest']);
   /* AFTER is RP's deload as the engine builds it: half of week 1's sets per
-     slot, 3 → round(1.5) = 2, at a reserve of 5 — four slots, 8 sets. */
-  a.days.forEach(d=>d.rows.forEach(r=>is([r.after.sets,r.after.rir],[2,5])));
-  is(a.sets.after,8);
+     slot, never more: 3 → 1.5 → 1 (audit T18, wave 2), at a reserve of 5 — four slots, 4 sets. */
+  a.days.forEach(d=>d.rows.forEach(r=>is([r.after.sets,r.after.rir],[1,5])));
+  is(a.sets.after,4);
   /* BEFORE is the plan's own week 3 for each slot. */
   a.days.forEach((d,di)=>d.rows.forEach((r,si)=>is(r.before.sets,m.days[di].slots[si].ws[2])));
   is(a.sets.before,a.days.reduce((x,d)=>x+d.rows.reduce((y,r)=>y+r.before.sets,0),0));
-  is(a.muscles.chest.after,4,'two chest slots at 2 sets');
+  is(a.muscles.chest.after,2,'two chest slots at 1 set');
 });
 t('deload: start, then undo puts the planned weeks back exactly; too late once the deload is trained',()=>{
   const {api:B}=boot(), {m,run}=fatigued(B);
@@ -659,7 +659,7 @@ t('deload: start, then undo puts the planned weeks back exactly; too late once t
   ok(B.deloadStart(m));
   is([m.weeks,B.isDeload(m,3),m.ended.week,m.ended.planned,m.ended.undone],[2,true,2,5,false]);
   ok(m.ended.at>1e12,'the decision carries no time, so the sync cannot tell it from an older one');
-  is(B.plannedSets(m,0,0,3),2,'the deload week is not RP\'s half of week 1');
+  is(B.plannedSets(m,0,0,3),1,'the deload week is not RP\'s half of week 1 (3 → 1)');
   is(B.deloadAdvice(m),null,'advice for a block already deloading');
   ok(B.deloadCanUndo(m));
   const t1=m.ended.at;

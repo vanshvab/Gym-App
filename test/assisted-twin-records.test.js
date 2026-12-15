@@ -130,6 +130,10 @@ t('Seated Cable Row, 15 Sep 2025 on the exercise page: 5 sets, 53 reps, 3727 kg 
 t('Seated Cable Row, 15 Sep 2025: the top set is 80 × 8 of the wide grip, ~104 kg',()=>{
   const r=A.exTrend(ROW,400).find(x=>x.date==='2025-09-15');
   ok(r&&r.w===80&&r.reps===8&&near(r.e1rm,104),JSON.stringify(r));
+  /* The chart point is read without the reserve, as every point of this lift's chart is
+     (some of its sessions have none logged; audit T8, wave 2): 79 × 9 → 79 × 39/30 = 102.7,
+     above 80 × 8 → 80 × 38/30 = 101.3. */
+  ok(r.e1bare===true&&r.e1c===102.7,'chart '+r.e1c);
 });
 t('Seated Cable Row: 79 × 10 on 23 Sep 2025 is no record — 80 × 10 was done with the wide grip',()=>{
   const s=sessOn('2025-09-23',ROW), x=s.entries.filter(e=>e.exId===ROW).flatMap(e=>A.workSets(e)).find(x=>x.w===79&&x.reps===10);

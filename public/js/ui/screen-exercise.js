@@ -11,11 +11,15 @@
    SCREEN: exercise card
    ============================================================ */
 let EXMETRIC='e1rm', EXPER='week';
-const EXM={e1rm:'Орієнтовний 1ПМ',w:'Найбільша вага',reps:'Повторення',vol:'Обʼєм',stim:'Стимулюючі повтори'};
+const EXM={e1rm:'exp.mE1rm',w:'exp.mW',reps:'exp.mReps',vol:'exp.mVol',stim:'exp.mStim'};
 const EXKEY={e1rm:'e1rm',w:'top',reps:'reps',vol:'vol',stim:'stim'};
-const EXPERS={session:'Сесії',week:'Тижні',month:'Місяці'};
-const EXMS={e1rm:'1ПМ',w:'Вага',reps:'Повтори',vol:'Обʼєм',stim:'Стим.'};
-const EXUNIT={e1rm:'кг',w:'кг',reps:'повт.',vol:'кг',stim:'повт.'};
+const EXPERS={session:'exp.pSession',week:'exp.pWeek',month:'exp.pMonth'};
+const EXMS={e1rm:'exp.tE1rm',w:'exp.tW',reps:'exp.tReps',vol:'exp.tVol',stim:'exp.tStim'};
+const EXUNIT={e1rm:'exp.uKg',w:'exp.uKg',reps:'exp.uReps',vol:'exp.uKg',stim:'exp.uReps'};
+/* The estimated 1RM is drawn in the Records tile's terms (domain/training.js
+   exE1): for a movement that carries the lifter's own weight, the weight added
+   on top of it — and the label says so (audit T2). */
+const exMLabel=id=>EXMETRIC==='e1rm'&&id&&!exAsst(id)&&exBwf(id)>0?t('exp.mE1rmBw'):t(EXM[EXMETRIC]);
 let EXALL=false;
 /* A filter tap redraws in place: the page stays where the thumb is. */
 function exSet(k,v){if(k==='m')EXMETRIC=v;else if(k==='p')EXPER=v;else EXALL=!EXALL;const y=window.scrollY;render();window.scrollTo(0,y)}
@@ -28,47 +32,48 @@ const musLine=(e)=>(e.pri&&e.pri.length?e.pri.map(mn).join(', '):'—');
 /* One row per session, week or month, in a single shape. */
 function exRows(id){
   if(EXPER==='session')return exTrend(id,24).map(x=>({label:fmtD(x.date),y:x.date.slice(0,4),sets:x.sets,reps:x.repsTot,
-    top:x.w,vol:x.vol,stim:x.stim,e1rm:x.e1rm}));
+    top:x.w,vol:x.vol,stim:x.stim,e1rm:x.e1c}));   /* the chart's one estimate (audit T2, T8) */
   return exSeries(id,EXPER,12);
 }
-function exChart(rows){
-  const k=EXKEY[EXMETRIC], lab=EXM[EXMETRIC], filled=rows.filter(r=>r.sets>0);
-  if(!filled.length)return'<p class="muted sm center" style="padding:18px 0">Ще не виконувалась.</p>';
+function exChart(rows,id){
+  const k=EXKEY[EXMETRIC], lab=exMLabel(id), filled=rows.filter(r=>r.sets>0);
+  if(!filled.length)return'<p class="muted sm center" style="padding:18px 0">'+esc(t('exp.empty'))+'</p>';
   if(EXMETRIC==='e1rm'||EXMETRIC==='w'||EXPER==='session')
     return lineChart(filled.filter(r=>r[k]>0).map(r=>({l:r.label,v:Math.round(r[k]*10)/10})),{label:lab});
   return barChart(rows.map(r=>({l:String(r.label).split(' ')[0],v:r[k]})),{label:lab});
 }
 /* The figure in view, big, with how far it moved over the range shown. */
-function exProgress(rows){
-  const k=EXKEY[EXMETRIC], f=rows.filter(r=>r.sets>0&&r[k]>0);
+function exProgress(rows,id){
+  const k=EXKEY[EXMETRIC], f=rows.filter(r=>r.sets>0&&r[k]>0), lab=exMLabel(id);
   const fmt=v=>EXMETRIC==='vol'?fmtNum(Math.round(v)):fmtNum(Math.round(v*10)/10);
-  const span={session:tr('за')+' '+f.length+' '+plural3(f.length,'сесію','сесії','сесій'),week:tr('за 12 тижнів'),month:tr('за 12 місяців')}[EXPER];
-  let hero='<div class="exhero"><div><b class="num">—</b></div><span class="tiny dim">'+esc(tr(EXM[EXMETRIC]))+abbrInfo({e1rm:'E1RM',stim:'STIM'}[EXMETRIC])+'</span></div>';
+  const span={session:t('exp.spanS',{n:f.length}),week:t('exp.spanW'),month:t('exp.spanM')}[EXPER];
+  const ab=abbrInfo({e1rm:'E1RM',stim:'STIM'}[EXMETRIC]);
+  let hero='<div class="exhero"><div><b class="num">—</b></div><span class="tiny dim">'+esc(lab)+ab+'</span></div>';
   if(f.length){
     const last=f[f.length-1][k], first=f[0][k], dv=last-first, up=dv>0, same=Math.abs(dv)<0.05;
-    hero='<div class="exhero"><div class="exhv"><b class="num">'+fmt(last)+'</b><i>'+esc(tr(EXUNIT[EXMETRIC]))+'</i>'+
+    hero='<div class="exhero"><div class="exhv"><b class="num">'+fmt(last)+'</b><i>'+esc(t(EXUNIT[EXMETRIC]))+'</i>'+
       (f.length>1?'<span class="exdelta'+(same?'':up?' up':' down')+'">'+(same?'=':(up?'▲ +':'▼ −')+fmt(Math.abs(dv)))+'</span>':'')+'</div>'+
-      '<span class="tiny dim">'+esc(tr(EXM[EXMETRIC]))+abbrInfo({e1rm:'E1RM',stim:'STIM'}[EXMETRIC])+' · '+esc(tr('останнє'))+(f.length>1?' · '+esc(span):'')+'</span></div>';
+      '<span class="tiny dim">'+esc(lab)+ab+' · '+esc(t('exp.latest'))+(f.length>1?' · '+esc(span):'')+'</span></div>';
   }
   return'<div class="card exprog">'+
-    '<div class="seg exseg" role="group">'+Object.keys(EXMS).map(m=>'<button aria-pressed="'+(EXMETRIC===m)+'" onclick="exSet(\'m\',\''+m+'\')">'+esc(tr(EXMS[m]))+'</button>').join('')+'</div>'+
-    hero+'<div class="chartbox">'+exChart(rows)+'</div>'+
-    '<div class="seg exseg sm" role="group">'+Object.keys(EXPERS).map(p=>'<button aria-pressed="'+(EXPER===p)+'" onclick="exSet(\'p\',\''+p+'\')">'+esc(tr(EXPERS[p]))+'</button>').join('')+'</div></div>';
+    '<div class="seg exseg" role="group">'+Object.keys(EXMS).map(m=>'<button aria-pressed="'+(EXMETRIC===m)+'" onclick="exSet(\'m\',\''+m+'\')">'+esc(t(EXMS[m]))+'</button>').join('')+'</div>'+
+    hero+'<div class="chartbox">'+exChart(rows,id)+'</div>'+
+    '<div class="seg exseg sm" role="group">'+Object.keys(EXPERS).map(p=>'<button aria-pressed="'+(EXPER===p)+'" onclick="exSet(\'p\',\''+p+'\')">'+esc(t(EXPERS[p]))+'</button>').join('')+'</div></div>';
 }
 /* The same rows as numbers, newest first: five, the rest a tap away. */
 function exTable(rows){
   const all=rows.filter(r=>r.sets>0).reverse().slice(0,24);
   if(!all.length)return'';
   const f=EXALL?all:all.slice(0,5);
-  const head={session:'Сесія',week:'Тиждень',month:'Місяць'}[EXPER];
-  let h='<div class="card extab"><div class="extr exth"><span>'+esc(tr(head))+'</span><span>'+esc(tr('Сети'))+'</span><span>'+esc(tr('Повт.'))+'</span><span>'+esc(tr('Макс, кг'))+'</span><span>'+esc(tr('Обʼєм, кг'))+'</span></div>';
+  const head={session:'exp.hSession',week:'exp.hWeek',month:'exp.hMonth'}[EXPER];
+  let h='<div class="card extab"><div class="extr exth"><span>'+esc(t(head))+'</span><span>'+esc(t('exp.hSets'))+'</span><span>'+esc(t('exp.hReps'))+'</span><span>'+esc(t('exp.hMax'))+'</span><span>'+esc(t('exp.hVol'))+'</span></div>';
   f.forEach(r=>{
     h+='<div class="extr"><span>'+esc(r.label)+(EXPER==='session'?'':'<i> '+esc(String(r.y))+'</i>')+'</span>'+
       '<span class="num">'+r.sets+'</span><span class="num">'+r.reps+'</span>'+
       '<span class="num">'+(r.top?fmtNum(Math.round(r.top*10)/10):'—')+'</span>'+
       '<span class="num">'+(r.vol?fmtNum(Math.round(r.vol)):'—')+'</span></div>';
   });
-  if(all.length>5)h+='<button class="exmore" onclick="exSet(\'all\')">'+esc(tr(EXALL?'Згорнути':'Показати все'))+' · '+all.length+'</button>';
+  if(all.length>5)h+='<button class="exmore" onclick="exSet(\'all\')">'+esc(t(EXALL?'exp.less':'exp.all'))+' · '+all.length+'</button>';
   return h+'</div>';
 }
 /* Records as tiles: the number first, what it is and when under it. The
@@ -186,7 +191,7 @@ function viewExBody(ex){
 
 
   /* progression: one figure to watch, how it moved, the chart, the period */
-  h+='<div class="sectitle">Прогресія</div>'+exProgress(rows);
+  h+='<div class="sectitle">Прогресія</div>'+exProgress(rows,id);
   const tb=exTable(rows);
   if(tb)h+=tb;
   h+=exRecords(P,id);
@@ -201,7 +206,7 @@ function viewExBody(ex){
 
   h+='<div class="sectitle">Історія</div>';
   const hist=ST.sessions.filter(s=>s.entries.some(e=>e.exId===id)).slice(0,12);
-  if(!hist.length)h+='<p class="muted sm">Ще не виконувалась.</p>';
+  if(!hist.length)h+='<p class="muted sm">'+esc(t('exp.empty'))+'</p>';
   hist.forEach(s=>{
     const en=exEntryOf(s,id);   /* every entry of it that session (audit T10) */
     h+='<div class="card" style="margin-bottom:10px"><div class="spread"><b class="sm">'+exDay(s.date)+'</b>'+

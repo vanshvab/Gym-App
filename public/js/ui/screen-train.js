@@ -811,7 +811,7 @@ function doneSet(ei,si,opt){
        movement follows at once; the rest starts after the last of the group. */
     const later=opt&&opt.pad&&en.sets.some((x,j)=>j>si&&x.done);
     if(trackHasSets(tk)&&ssLast(ei)&&!later)startRest(s.warm?warmRest(en):en.rest,ei);
-    if(isPR(en.exId,s,ST.draft.id)){toast('Новий рекорд',{kind:'event',icon:'star',sub:tr(exTitle(en.exId))+' · '+kgStr(wShow(s.w,en.exId))+' '+tr('кг')+' × '+s.reps});
+    if(isPR(en.exId,s,ST.draft.id,ST.draft.date)){toast('Новий рекорд',{kind:'event',icon:'star',sub:tr(exTitle(en.exId))+' · '+kgStr(wShow(s.w,en.exId))+' '+tr('кг')+' × '+s.reps});
       /* The record's star is filled yellow (Ivan, 14 Dec); only this toast, not every event. */
       const isl=$('#island');if(isl)isl.classList.add('tk-pr')}
     else if(ST.draft.rest)restPushHint();
@@ -1359,7 +1359,15 @@ function finishSession(update){
    view is the shape that answers its own question; one grid stretched over
    all four answers none of them. Week and month page back with the arrows. */
 let ACTOFF=0;
-const ACT_RANGES=[['w','Тиждень'],['m','Місяць'],['q','3 міс'],['y','Рік']];
+/* One counted phrase drawn as a large number with its words beside it: the key
+   holds the whole phrase ('{n} active days'), so the words agree with the number
+   in both languages; the number it prints is taken out and set large. */
+function actNum(key,n){
+  const s=t(key,{n:n}), num=fmtNum(n), i=s.indexOf(num);
+  const words=i<0?s:(s.slice(0,i)+s.slice(i+num.length)).trim();
+  return'<div><b class="num">'+esc(num)+'</b><span>'+esc(words)+'</span></div>';
+}
+const ACT_RANGES=[['w','train.actW'],['m','train.actM'],['q','train.actQ'],['y','train.actY']];
 function actRange(){return (ST.settings&&ST.settings.actRange)||'m'}
 function setActRange(r){ST.settings.actRange=r;ACTOFF=0;save();render()}
 function actShift(n){ACTOFF=Math.min(0,ACTOFF+n);render()}
@@ -1385,13 +1393,13 @@ function activityCard(){
   let lifted=0,active=0;
   for(let d=W.from;d<=W.to&&d<=now;d=addDays(d,1)){if(D.sets[d])lifted++;if(D.sets[d]||D.move[d])active++}
   const span=Math.max(1,(Math.min(+new Date(W.to),+new Date(now))-new Date(W.from))/864e5+1);
-  const avg=lifted/(span/7);
+  const avg=lifted/(span/7), open=r==='m'&&W.to>now;
   const st=activityStats(1);
   let title='';
   if(r==='w')title=fmtD(W.from)+' – '+fmtD(W.to);
   else if(r==='m')title=new Date(W.from+'T12:00:00').toLocaleDateString(LOC(),{month:'long',year:'numeric'});
-  else if(r==='q')title='Останні 3 місяці';
-  else title='Останні 12 місяців';
+  else if(r==='q')title=t('train.actLast3');
+  else title=t('train.actLast12');
   const nav=(r==='w'||r==='m')?'<div class="row" style="gap:6px">'+
     '<button class="iconbtn sm" aria-label="'+esc(tr('Назад'))+'" onclick="actShift(-1)">'+icon('back',16)+'</button>'+
     '<button class="iconbtn sm" aria-label="'+esc(tr('Далі'))+'" '+(ACTOFF>=0?'disabled':'')+' onclick="actShift(1)">'+icon('fwd',16)+'</button></div>':'';
@@ -1401,15 +1409,15 @@ function activityCard(){
   else if(r==='q')body=actHeat(W,D);
   else body=actYear(W,D);
   return'<div class="tile w2 act">'+
-    '<div class="spread" style="width:100%"><div class="cap" style="margin-top:0">Активність</div></div>'+
+    '<div class="spread" style="width:100%"><div class="cap" style="margin-top:0">'+esc(t('train.actTitle'))+'</div></div>'+
     '<div class="seg" style="margin-top:12px">'+ACT_RANGES.map(([k,l])=>
-      '<button aria-pressed="'+(r===k)+'" onclick="setActRange(\''+k+'\')">'+l+'</button>').join('')+'</div>'+
+      '<button aria-pressed="'+(r===k)+'" onclick="setActRange(\''+k+'\')">'+esc(t(l))+'</button>').join('')+'</div>'+
     '<div class="spread acthead"><b>'+esc(title)+'</b>'+nav+'</div>'+
     '<div class="actstats'+(r==='w'?'':' x4')+'">'+
       '<div><b class="num">'+lifted+'</b><span>'+wordSessions(lifted)+'</span></div>'+
-      '<div><b class="num">'+active+'</b><span>'+
-        plural3(active,'активний день','активні дні','активних днів')+'</span></div>'+
-      (r==='w'?'':'<div><b class="num">'+fmtNum(fnum(avg,1))+'</b><span>на тиждень</span></div>')+
+      actNum('train.actDays',active)+
+      (r==='w'?'':open?actNum('train.actSoFar',Math.round(span))
+        :'<div><b class="num">'+fmtNum(fnum(avg,1))+'</b><span>'+esc(t('train.actPerWk'))+'</span></div>')+
       '<div><b class="num">'+st.streak+'</b><span>'+esc(t('train.streakLabel'))+uiInfo({label:t('train.streakTitle'),onclick:'actStreakInfo()'})+'</span></div>'+
     '</div>'+body+'</div>';
 }
