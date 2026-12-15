@@ -9,7 +9,8 @@
    · Its screen (go('loc', {cc})) sets the city and the country through the shared full-screen
      search, or "Use my location": the phone's position is turned into the nearest city of
      public/data/cities.json ON THE PHONE and dropped in the same function — only the city's name
-     and country are kept. Visible to friends, Show local offers: two switches.
+     and country are kept. Visible to friends: one switch (local offers have none:
+     they are part of the terms, Ivan 15 Dec).
    · On app open, signed in, at most once in 30 days: the network's country (the Worker reads it
      off the request, worker/index.js location/guess) and the time zone's. Nothing set and both
      agree: that country is the guess. Set and both point elsewhere: "Still in …?", once.
@@ -63,21 +64,21 @@ function viewLoc(p){
     onclick:'locGps(this)',attr:'id="loc_gps"'})]);
   const share=locPref('share')===true;
   const fr=uiList([switchRow(t('location.friends'),share,'locShareS',{sub:t(share?'location.friendsOn':'location.friendsOff')})]);
-  const offers=typeof ageMinorNow==='function'&&ageMinorNow()?'':uiList([switchRow(t('location.offers'),localOffersOn(),'locOffersS',{sub:t('location.offersSub')})]);
+  /* No offers switch here (Ivan, 15 Dec: «Це взагалі не питання а умови використання», «Не повинно бути цього свіча»):
+     local offers are part of the service under the terms. An "off" stored before stays honoured (localOffersOn). */
   let foot='';
   /* "14 груд." already ends the sentence: its own full stop serves for both. */
   if(pl)foot=t(pl.source==='net'&&!pl.confirmed?'location.footGuess':'location.footSet',{date:fmtDate(pl.at||pl.checkedAt)}).replace('..','.');
   else if(l&&l.source==='none')foot=t('location.footNone');
   /* Removing is rare: a trash icon in the header, as on a food entry, never a big red button (Ivan, 15 Dec: «Менше акценту… сховано за кнопку / іконку»). */
   const rm=pl?'<button type="button" class="iconbtn del" id="loc_rm" aria-label="'+esc(t('location.remove'))+'" onclick="locRemoveAsk()">'+icon('trash',18)+'</button>':'';
-  return uiScreen({title:t('location.title'),right:rm,body:uiStack('<p class="muted sm">'+esc(t('location.lead'))+'</p>',ask,rows,keep,use,fr,offers,
+  return uiScreen({title:t('location.title'),right:rm,body:uiStack('<p class="muted sm">'+esc(t('location.lead'))+'</p>',ask,rows,keep,use,fr,
     foot?'<p class="tiny dim" id="loc_foot">'+esc(foot)+'</p>':'')});
 }
 function locParams(){const c=NAV.length?NAV[NAV.length-1]:null;return c&&c.screen==='loc'?(c.params||{}):{}}
 
 /* ---------- the switches and removing ---------- */
 function locShareS(v){locPrefSet('share',v==='1');render()}
-function locOffersS(v){locPrefSet('offers',v==='1');render()}
 function locRemoveAsk(){
   confirmSheet(t('location.removeQ'),t('location.removeBody'),t('location.removeOk'),function(){locClear();render()});
 }

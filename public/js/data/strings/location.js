@@ -18,8 +18,6 @@ strings('location',{
   friends:      ['Visible to friends', 'Бачать друзі'],
   friendsOff:   ['Off: only you see it.', 'Вимкнено: бачиш лише ти.'],
   friendsOn:    ['Your friends see your city and country.', 'Друзі бачать твоє місто й країну.'],
-  offers:       ['Show local offers', 'Показувати місцеві пропозиції'],
-  offersSub:    ['Tours and discounts near you, only inside the app.', 'Тури й знижки поруч, лише в застосунку.'],
   footSet:      ['Set by you on {date}. Once a month the app checks whether it still fits.',
                  'Вказано тобою {date}. Раз на місяць застосунок перевіряє, чи це досі так.'],
   footGuess:    ['Guessed from your connection on {date}. Once a month the app checks whether it still fits.',

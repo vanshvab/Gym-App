@@ -66,15 +66,29 @@ const sheetUp=P=>P.page.evaluate(()=>!!document.querySelector('#scrim .sheetc #l
     await P.close();
   });
 
-  await t('"Show local offers" switched off is in storage the moment it is tapped, and still off after a reload',async()=>{
-    const P=await app({lang:'uk'});
+  /* Ivan, 15 Dec: «Це взагалі не питання а умови використання», «Не повинно бути цього свіча»: local offers are
+     part of the terms, so the screen has no switch for them. An "off" stored before (another device, an old
+     backup) is still honoured: it is put in the state here, not tapped. */
+  await t('an offers "off" already in the state is still off after a reload, and the screen draws no switch for it',async()=>{
+    const P=await app({lang:'uk',state:"ST.profile.loc={country:'NO',city:'Voss',source:'list',confirmed:true,at:Date.now()};"});
     await P.screen("go('loc')",'#loc_gps');
     is(await P.value('localOffersOn()'),true,'on until the person says no');
-    await P.page.evaluate(()=>document.querySelectorAll('#view .swrow')[1].click());
+    await P.page.evaluate(()=>{ST.profile.locOffers={on:false,at:Date.now()};save()});
     is(await P.value("(JSON.parse(localStorage.getItem(KEY)).profile.locOffers||{}).on"),false,'not written through to storage');
     await P.page.reload({waitUntil:'load'}); await P.page.waitForTimeout(800);
     is(await P.value('localOffersOn()'),false,'came back on after the reload');
-    is(await P.value("document.querySelectorAll('#view .swrow')[1].getAttribute('aria-checked')"),'false','the switch on the screen');
+    is(await P.value("document.querySelectorAll('#view .swrow').length"),1,'switches on the screen');
+    await P.close();
+  });
+
+  for(const lang of ['en','uk'])await t('the Location screen has no "Show local offers" switch ('+lang+')',async()=>{
+    const P=await app({lang,state:"ST.profile.loc={country:'NO',city:'Voss',source:'list',confirmed:true,at:Date.now()};"});
+    await P.screen("go('loc')",'#loc_gps');
+    const sw=await P.page.evaluate(()=>[...document.querySelectorAll('#view .swrow')].map(r=>r.textContent.replace(/\s+/g,' ').trim()));
+    is(sw.length,1,'switches: '+JSON.stringify(sw));
+    is(await P.value("document.querySelector('#view .swrow').textContent.indexOf(t('location.friends'))>=0"),true,'the one switch left is "Visible to friends"');
+    const txt=(await P.textOf('#view')).replace(/\s+/g,' ');
+    ok(!/Show local offers|Показувати місцеві пропозиції|Tours and discounts|Тури й знижки/.test(txt),'the offers switch is still drawn: '+txt);
     await P.close();
   });
 
