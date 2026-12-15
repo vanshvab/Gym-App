@@ -78,7 +78,7 @@ function suppPick(){
     h+='<div class="setsec">'+esc(tr(g[1]))+'</div><div class="menu">';
     SUPPS.filter(x=>x.g===g[0]).forEach(function(x){
       const on=suppHas(x.id);
-      h+='<div class="sppick"><button class="grow spinfo" onclick="suppAbout(\''+x.id+'\')"><b>'+esc(tr(x.n))+'</b><span>'+esc(tr(x.dose))+' · '+esc(tr(SUPP_ON[x.on]))+'</span></button>'+
+      h+='<div class="sppick"><button class="grow spinfo" onclick="suppAbout(\''+x.id+'\')"><b>'+esc(tr(x.n))+'</b><span>'+esc(tr(suppTx(x.dose)))+' · '+esc(tr(SUPP_ON[x.on]))+'</span></button>'+
         '<button class="sptog" aria-pressed="'+on+'" aria-label="'+esc(tr(on?'Прибрати':'Додати'))+'" onclick="suppToggle(\''+x.id+'\')">'+icon(on?'check':'plus',18)+'</button></div>';
     });
     h+='</div>';
@@ -106,10 +106,10 @@ function suppAbout(id){
   const d=suppDef(id); if(!d)return;
   const on=suppHas(id);
   sheet('<h3>'+esc(tr(d.n))+'</h3>'+
-    '<div class="spfacts"><div><span>'+esc(tr('Доза'))+'</span><b>'+esc(tr(d.dose))+'</b></div><div><span>'+esc(tr('Ідеальний час'))+'</span><b class="num">'+suppIdeal(id)+'</b></div>'+
+    '<div class="spfacts"><div><span>'+esc(tr('Доза'))+'</span><b>'+esc(tr(suppTx(d.dose)))+'</b></div><div><span>'+esc(tr('Ідеальний час'))+'</span><b class="num">'+suppIdeal(id)+'</b></div>'+
     '<div><span>'+esc(tr('Ефект'))+'</span><b>'+esc(tr(d.effect==='acute'?'того ж дня':'за тижні'))+'</b></div></div>'+
-    '<p class="sm" style="margin:14px 0 0;color:var(--fg-2)">'+esc(tr(d.why))+'</p>'+
-    '<p class="tiny dim" style="margin:8px 0 0">'+esc(tr(d.tip))+'</p>'+
+    '<p class="sm" style="margin:14px 0 0;color:var(--fg-2)">'+esc(tr(suppTx(d.why)))+'</p>'+
+    '<p class="tiny dim" style="margin:8px 0 0">'+esc(tr(suppTx(d.tip)))+'</p>'+
     '<button class="btn block '+(on?'':'primary')+'" style="margin-top:16px" onclick="suppToggle(\''+id+'\')">'+esc(tr(on?'Прибрати':'Додати'))+'</button>'+
     '<button class="linkbtn" style="display:block;margin:12px auto 0" onclick="suppPick()">'+esc(tr('Назад'))+'</button>'+
     suppMedNote());
@@ -122,13 +122,13 @@ function suppDetail(id){
   if(d.custom){suppOwn(id);return}
   const ideal=suppIdeal(id);
   sheet('<h3>'+esc(tr(d.n))+'</h3>'+
-    (d.why?'<p class="sm" style="margin:0 0 6px;color:var(--fg-2)">'+esc(tr(d.why))+'</p>':
+    (d.why?'<p class="sm" style="margin:0 0 6px;color:var(--fg-2)">'+esc(tr(suppTx(d.why)))+'</p>':
       '<p class="tiny dim" style="margin:0 0 6px">'+esc(tr('Своє: доза й час — твої. Застосунок нічого не радить і цілей через це не міняє, лише показує закономірності.'))+'</p>')+
     '<div class="card setcard" style="margin-top:10px">'+
     dtField('sp_time',{kind:'time',value:x.time,label:'Час',onpick:v=>{suppSet(id,{time:v});save();render();suppSync()}})+
-    (ideal?'<p class="tiny dim" style="margin:-4px 0 8px">'+esc(tr('Ідеально'))+': <b class="num">'+ideal+'</b> — '+esc(tr(d.tip))+
+    (ideal?'<p class="tiny dim" style="margin:-4px 0 8px">'+esc(tr('Ідеально'))+': <b class="num">'+ideal+'</b> — '+esc(tr(suppTx(d.tip)))+
       (x.auto===false&&x.time!==ideal?' <button class="linkbtn" onclick="suppSet(\''+id+'\',{auto:true});save();suppDetail(\''+id+'\');render();suppSync()">'+esc(tr('Повернути'))+'</button>':'')+'</p>':'')+
-    '<label class="setrow2 setinline"><span>'+esc(tr('Доза'))+'</span><input type="text" class="sptimein" value="'+esc(x.dose||'')+'" onchange="suppSet(\''+id+'\',{dose:this.value});save();render()"></label>'+
+    '<label class="setrow2 setinline"><span>'+esc(tr('Доза'))+'</span><input type="text" class="sptimein" value="'+esc(suppTx(x.dose||''))+'" onchange="suppSet(\''+id+'\',{dose:this.value});save();render()"></label>'+
     pillRow('Коли',[['all','Щодня'],['train','Дні тренувань']],x.days,'suppDaysS_'+id.replace(/[^a-z0-9_]/gi,''))+
     '</div><button class="btn block" style="margin-top:14px" onclick="closeSheet()">'+esc(tr('Готово'))+'</button>');
   window['suppDaysS_'+id.replace(/[^a-z0-9_]/gi,'')]=function(v){suppSet(id,{days:v});save();suppDetail(id);render();suppSync()};

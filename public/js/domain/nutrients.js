@@ -25,6 +25,7 @@
 
    Layer rule: files under domain/ and core/ never touch the DOM.
 */
+/* @source S70 */
 const NUTRIENTS=[
   /* key, uk name, en name, unit, group, OFF key, FDC number(s), DRI male, DRI female */
   ['fiber','Клітковина','Fiber','g','carb','fiber','291',38,25],
@@ -127,7 +128,15 @@ function nutFromFDC(list){
 function nutRef(d,ctx){
   ctx=ctx||{};
   if(d.grp==='amino'){const w=+ctx.kg||75;return d.m?nutR2(d.m*w/1000):null}
-  if(d.k==='fiber'&&ctx.kcal>0)return Math.round(ctx.kcal/1000*14);
+  /* Fibre: one reference everywhere (audit N11; Ivan, 15 Dec: «так, роби
+     професійно») — the day's fibre target (dietMacros: NNR 2023, 3 g per MJ and
+     never under 35 g for a man, 25 g for a woman), or with no target that
+     daily least. It used to be 14 g per 1000 kcal of the day (29 g on a rest
+     day, 37 on a training day) beside a target of 35 and a table row of 38. */
+  if(d.k==='fiber'){
+    if(+ctx.fib>0)return Math.round(+ctx.fib);
+    if(typeof dietSex==='function')return dietSex(ctx.female?'f':(ctx.sex||'m')).fibre;
+  }
   const age=+ctx.age;
   if(age>0){
     const hit=NUT_AGE.find(function(r){return r[0]===d.k&&age>=r[1]&&age<=r[2]&&(r[3]==='*'||r[3]===(ctx.female?'f':'m'))});
@@ -139,6 +148,7 @@ function nutRef(d,ctx){
 /* Where the adult figure above (19-50) is not the one for this age:
    [key, from, to, 'm' | 'f' | '*', figure] — the NIH tables for 19-30, 51-70
    and 71 and over. Under 19 they differ more and the app is for adults. */
+/* @source S70 */
 const NUT_AGE=[
   ['magnesium',19,30,'m',400],['magnesium',19,30,'f',310],
   ['iron',51,200,'f',8],

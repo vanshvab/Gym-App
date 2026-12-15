@@ -22,9 +22,10 @@
    Layer rule: files under domain/ and core/ never touch the DOM.
 */
 
-/* 35 ml per kg of bodyweight, which is the middle of the range the usual
-   references give for an adult who trains (EFSA's adequate intake works out
-   near 30 for a sedentary adult; training and sweat push it up). It is a
+/* 35 ml of DRINKS per kg of bodyweight (the tracker counts drinks only).
+   EFSA's adequate intake is 2.5 L a day of total water for men, about a fifth
+   to a quarter of it from food, so about 2 L of drinks for a sedentary man;
+   training and sweat push it up (S12, audit N15). It is a
    STARTING POINT shown as a suggestion, never a target set behind the
    lifter's back: the goal is whatever he says it is. */
 const WATER_PER_KG=35;  // @source S12

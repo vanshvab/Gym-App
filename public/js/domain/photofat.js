@@ -27,8 +27,8 @@
    the tape method's error is about 3.5 points and a photo's 3–5, so a gap
    over 5 is more than either explains on its own.                         */
 
-const PF_FLOOR={m:6,f:14};
-const PF_GAP=5;
+const PF_FLOOR={m:6,f:14};   // @source S62
+const PF_GAP=5;   // @source S62
 const PF_PROMPT=2;                                    // the version of the question put to the model (worker BODYAI.promptV): part of the cache key, so a better brief is asked once per set
 const PF_POSES=['front','side','back'];
 const PF_NOTES=['lighting_differs','pose_differs','distance_differs','clothing_differs','blurry','partial_body','heavy_clothing','pump_or_flex',
@@ -62,8 +62,19 @@ function pfRecord(r,meta){
     comparable:comparable,trend:trend,notes:(Array.isArray(r.notes)?r.notes:[]).filter(n=>PF_NOTES.indexOf(n)>=0),at:m.at};
 }
 
+/* The one number a photo reading stands for: the model's best guess (pt) when
+   it gave one inside its own range, else the middle of the range (a record
+   from before pt existed). The photo screen draws pt, and the body card, the
+   calorie floor, lean-mass protein and the gap to the tape now use the same
+   number — they used the midpoint, 15.0 beside a drawn 13.2 (audit N12; Ivan,
+   15 Dec: «ок, напевно, треба професійно»). Why the guess and not the middle:
+   the range is the model's doubt around its estimate, and a doubt need not be
+   symmetric, so its middle is not an estimate anyone made. @source S62 */
+function pfPoint(rec){
+  return rec&&Number.isFinite(rec.pt)&&rec.pt>=rec.lo&&rec.pt<=rec.hi?rec.pt:(rec.lo+rec.hi)/2;
+}
 function pfRead(rec,sex,navy){
-  const mid=(rec.lo+rec.hi)/2;
+  const mid=pfPoint(rec);
   const floor=PF_FLOOR[sex]||null;
   const gap=typeof navy==='number'?Math.round(Math.abs(mid-navy)*10)/10:null;
   return{mid:mid,low:floor!=null&&mid<floor,floor:floor,gap:gap,apart:gap!=null&&gap>PF_GAP};

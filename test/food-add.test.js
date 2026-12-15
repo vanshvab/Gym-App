@@ -115,10 +115,11 @@ t('USDA nutrients: numbers mapped, omega-3 summed from its parts',()=>{
     {nutrientNumber:'851',value:0.04},{nutrientNumber:'621',value:0.04},{nutrient:{number:'504'},amount:1.08}]);
   eq([m.per.kcal,m.per.p,m.nut.b12,m.nut.leu,m.nut.o3],[155,12.6,1.11,1.08,0.08]);
 });
-t('daily references: amino acids scale with bodyweight, fibre with kcal, sex where it differs',()=>{
+t('daily references: amino acids scale with bodyweight, fibre is the day\'s fibre target, sex where it differs',()=>{
   const d=k=>X.NUTRIENTS.find(x=>x.k===k);
   eq(X.nutRef(d('leu'),{kg:80}),3.12);
-  eq(X.nutRef(d('fiber'),{kcal:3000}),42);
+  /* one fibre reference since 15 Dec (audit N11; S01/S70): the day's fibre target, not 14 g per 1000 kcal (3000 kcal → 42) */
+  eq(X.nutRef(d('fiber'),{kcal:3000,fib:36}),36);
   eq([X.nutRef(d('iron'),{}),X.nutRef(d('iron'),{female:true})],[8,18]);
   eq(X.nutRef(d('chol'),{}),null);
 });

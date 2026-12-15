@@ -566,7 +566,7 @@ function targetsFor(tdee,ph,w,lean){
      the owner's real week (claude/qa/algo-audit-nutrition.md, N1). */
   const t=dietTarget({tdee,weight:w,kind:ph.kind,pct:ph.pct,ffm:lean?lean.ffm:null,sex:SEX(),exKcal:measuredExKcal()});
   const m=dietMacros({kcal:t.kcal,weight:w,ffm:lean?lean.ffm:null,bf:lean?lean.pct:null,sex:SEX(),
-    kind:ph.kind,pct:ph.pct,meals:mealsPerDay(),perKg:protPerKg(ph.kind)});
+    kind:ph.kind,pct:ph.pct,meals:mealsPerDay(),perKg:protPerKg(ph.kind),mine:protChosen()});
   return{t,m};
 }
 /* A starting guess at expenditure, for the weeks before there is anything to
@@ -575,7 +575,7 @@ function targetsFor(tdee,ph,w,lean){
    marked as an estimate everywhere; the first check-in replaces it with the
    measured figure. Without it the targets sat at whatever was there before —
    for some people an old default of 3000 kcal, on a cut. */
-const EST_ACTIVITY=1.55;
+const EST_ACTIVITY=1.55;   // @source S64
 /* Keeps the starting guess current until the first measurement: on the
    first run, over the old 3000/175 default, and when weight, height or age
    have moved the guess by 50 kcal or more. Never over targets set by hand. */
@@ -597,11 +597,14 @@ function estimateTdee(w){
    + 5 for a man, −161 for a woman, the midpoint −78 when sex is not stated.
    Missing height or age take the population middle. Also the resting share
    that energy.js takes off a watch's calories. */
+/* @source S64 — the equation's coefficients, and the population middles for a
+   missing height (cm) and age (years) */
+const MSJ={kg:10,cm:6.25,age:5,m:5,f:-161,x:-78,hM:178,hF:164,hX:171,age0:30};
 function bmrEstimate(w){
   if(!(w>0))return null;
-  const sx=SEX(), h=(typeof HEIGHT==='function'&&HEIGHT())||(sx==='f'?164:sx==='m'?178:171);
-  const a=(typeof ageNow==='function'&&ageNow())||30;
-  return 10*w+6.25*h-5*a+(sx==='m'?5:sx==='f'?-161:-78);
+  const sx=SEX(), h=(typeof HEIGHT==='function'&&HEIGHT())||(sx==='f'?MSJ.hF:sx==='m'?MSJ.hM:MSJ.hX);
+  const a=(typeof ageNow==='function'&&ageNow())||MSJ.age0;
+  return MSJ.kg*w+MSJ.cm*h-MSJ.age*a+(sx==='m'?MSJ.m:sx==='f'?MSJ.f:MSJ.x);
 }
 /* After the phase changed: the same planned expenditure, the new rate. With
    no measurement yet, the same arithmetic runs on the starting guess, and
@@ -617,14 +620,16 @@ function retarget(){
     const g=styleTargets({kcal:m.kcal,p:m.p,c:m.c,f:m.f,fib:m.fib});
     if(g)f.goals=g;
     f.estTdee=est;
-    logTargets({kcal:m.kcal,p:m.p,c:m.c,f:m.f,tdee:est,why:'estimate',kind:ph.kind,preset:ph.preset});
+    if(g)logTargets({kcal:g.kcal,p:g.p,c:g.c,f:g.f,tdee:est,why:'estimate',kind:ph.kind,preset:ph.preset});
     return Object.assign({stop:x.t.stop},f.goals);
   }
   const x=targetsFor(plan.tdee,ph,w,leanMass()), m=x.m;
   const g=styleTargets({kcal:m.kcal,p:m.p,c:m.c,f:m.f,fib:m.fib});
   if(g)f.goals=g;
   plan.kcal=m.kcal;plan.phase=ph.id;plan.floor=cutFloor(ph,w);
-  logTargets({kcal:m.kcal,p:m.p,c:m.c,f:m.f,tdee:Math.round(plan.tdee),why:'phase',kind:ph.kind,preset:ph.preset});
+  /* The journal holds the targets in force (targetOver, dayTargetOn read it):
+     what was written, never the engine's figure under targets kept by hand. */
+  if(g)logTargets({kcal:g.kcal,p:g.p,c:g.c,f:g.f,tdee:Math.round(plan.tdee),why:'phase',kind:ph.kind,preset:ph.preset});
   return Object.assign({stop:x.t.stop},f.goals);
 }
 /* The calorie floor that goes with the plan — on a cut only. It is kept so
@@ -680,7 +685,23 @@ function checkIn(){
   /* The target over the same days as the intake it is subtracted from — the
      model's window, e.days — not a fixed fortnight: with a 28-day window a
      target changed between day 15 and day 28 was split wrongly (audit N4). */
-  const from=addDays(today(),-e.days), target=targetOver(from,today());
+  const from=addDays(today(),-e.days);
+  let target=targetOver(from,today());
+  /* When the journal does not reach back over the whole window the split was
+     dropped (null). It can still be said honestly over the days that have
+     both: each counted day's intake minus the target recorded for THAT day,
+     averaged — as long as those days are as many as a measurement itself needs
+     (measureNeeds). The split reads intake − target, so the target passed on
+     is the one that gives that mean difference (audit N4). */
+  if(target==null){
+    const h=foodState().checkins.filter(x=>x.kcal>0&&isDay(x.date));
+    const dif=[];
+    for(let i=1;i<=e.days;i++){
+      const d=addDays(today(),-i), k=dayTotals(d).kcal, x=h.find(c=>c.date<=d);
+      if(x&&k>0&&dayCounted(d,k))dif.push(k-x.kcal);
+    }
+    if(dif.length&&dif.length>=measureNeeds(e.days).needFood)target=e.intake-avg(dif);
+  }
   const att=plan?dietAttribute({got:e.rate,want:t.perWeek,intake:e.intake,target,tdee:e.tdee,planTdee:plan.tdee}):null;
   /* The verdict on the pace is judged on the one pace every screen shows —
      weightPace(), 21 days, with its own slope error — not on the model's
@@ -866,49 +887,51 @@ function protInForce(){
    The rule for opening its mouth at all: a week of real days, a miss that is
    large enough to matter, and one line about it. Never a scold, never a
    streak to protect, and never about weight — only about what they control. */
-const REAL_DAYS=7;
-const REAL_PROT=0.85;   /* under this share of the protein target, often */
-const REAL_KCAL=0.12;   /* this far off calories, in either direction */
+const REAL_DAYS=7;   // @source S61
+/* One protein bar for every screen that says whether protein was reached
+   (audit N10: the weekly report said "on target" at 90 %, the day card asked
+   for 100 %, Strategy pushed under 85 %). Ivan, 15 Dec: «Роби професійно».
+   A day within 10 % under its protein target counts as reached: the logged
+   grams carry an error of that size or more (a label may be 20 % off, and a
+   portion is a guess), so a smaller gap is not something the log can show;
+   and every level's target already sits above the plateau the evidence finds
+   (Morton 2018, 1.62 g/kg), so the margin lives in the target, not here.
+   @source S60 */
+const PROT_NEAR=0.9;
+const REAL_PROT=PROT_NEAR;   /* under this share of the protein target, often (S60) */
+const REAL_KCAL=0.12;   /* this far off calories, in either direction  @source S61 */
 function realVsPlan(days){
   const f=foodState(), g=f.goals||{};
   if(!(g.kcal>0))return null;
   const n=Math.max(3,Math.min(28,Math.round(days)||REAL_DAYS));
   const out=[];
   for(let i=0;i<n;i++){
-    const d=addDays(today(),-i-1), t=dayTotals(d);
-    if(t.kcal>0)out.push(t);
+    /* each day against the targets in force that day (dayTargetOn, audit N1) */
+    const d=addDays(today(),-i-1), t=dayTotals(d), gd=dayTargetOn(d);
+    if(t.kcal>0&&gd.kcal>0)out.push({kcal:t.kcal,p:t.p,gk:+gd.kcal,gp:+gd.p||0});
   }
   if(out.length<3)return null;           /* three real days before a verdict */
   const avg=function(k){return out.reduce(function(s,t){return s+t[k]},0)/out.length};
-  const kcal=avg('kcal'), p=avg('p');
-  return{days:out.length,kcal:Math.round(kcal),p:Math.round(p),
-    kcalOff:(kcal-g.kcal)/g.kcal,
-    protHit:g.p>0?p/g.p:1,
+  const kcal=avg('kcal'), p=avg('p'), gk=avg('gk'), gp=avg('gp');
+  return{days:out.length,kcal:Math.round(kcal),p:Math.round(p),goalKcal:Math.round(gk),goalP:Math.round(gp),
+    kcalOff:(kcal-gk)/gk,
+    protHit:gp>0?p/gp:1,
     /* how many of the days cleared the protein bar at all */
-    protDays:g.p>0?out.filter(function(t){return t.p>=g.p*REAL_PROT}).length:out.length};
+    protDays:gp>0?out.filter(function(t){return t.gp>0&&t.p>=t.gp*PROT_NEAR-1e-9}).length:out.length};
 }
 /* One line, or nothing. Nothing is the common answer and that is correct. */
 function realPush(days){
   const r=realVsPlan(days);
   if(!r)return null;
-  const g=foodState().goals||{};
+  const P={n:r.days,p:r.p,goal:r.goalP,kcal:fmtNum(r.kcal),gk:fmtNum(r.goalKcal),hit:r.protDays};
   /* Protein first: it is the one macro where missing actually costs muscle,
      and the one most often missed. */
-  if(r.protHit<REAL_PROT)return{k:'push',
-    t:'Білка стабільно менше, ніж у плані',
-    d:'За '+r.days+' дн. у середньому '+r.p+' г замість '+g.p+'. Це та частина, де недобір справді коштує мʼязів — калорії пробач собі, білок ні.'};
-  if(r.protDays<=Math.floor(r.days/2))return{k:'push',
-    t:'Білок тримається через день',
-    d:'Норму взято в '+r.protDays+' з '+r.days+' днів. Рівно — працює краще, ніж ривками.'};
-  if(r.kcalOff>REAL_KCAL)return{k:'push',
-    t:'Їси більше, ніж плановано',
-    d:'У середньому '+r.kcal+' проти '+g.kcal+' ккал. Якщо вага йде як треба — на чекапі план це наздожене. Якщо ні — ось причина.'};
-  if(r.kcalOff<-REAL_KCAL)return{k:'push',
-    t:'Їси менше, ніж плановано',
-    d:'У середньому '+r.kcal+' проти '+g.kcal+' ккал. На масі це просто відсутність маси.'};
+  if(r.protHit<PROT_NEAR)return{k:'push',t:t('food.rpProtLowT'),d:t('food.rpProtLow',P)};
+  if(r.protDays<=Math.floor(r.days/2))return{k:'push',t:t('food.rpProtHalfT'),d:t('food.rpProtHalf',P)};
+  if(r.kcalOff>REAL_KCAL)return{k:'push',t:t('food.rpOverT'),d:t('food.rpOver',P)};
+  if(r.kcalOff<-REAL_KCAL)return{k:'push',t:t('food.rpUnderT'),d:t('food.rpUnder',P)};
   /* Earned, so it is said. */
-  return{k:'ok',t:'Тримаєш план',
-    d:'За '+r.days+' дн. білок і калорії в межах. Це і є та частина, яку видно на вазі через місяць.'};
+  return{k:'ok',t:t('food.rpOkT'),d:t('food.rpOk',P)};
 }
 
 /* ---------- how much protein, by the lifter's own choice ----------
@@ -931,28 +954,41 @@ function realPush(days){
    Said plainly rather than hidden: a person who picks "sure" is told that
    the extra grams buy certainty, not growth. That is the difference between
    offering a choice and flattering one. */
+/* @source S65 */
 const PROT_LEVELS=[
-  {id:'min', n:'Мінімум',    bw:1.6, cut:2.0,
-   d:'Там, де приріст виходить на плато (Morton та ін., 2018). Менше — вже втрати.'},
-  {id:'best',n:'Ідеально',   bw:2.0, cut:2.2,
-   d:'Верхня половина того самого інтервалу. Запас є, місце для вуглеводів теж.'},
-  {id:'sure',n:'З запасом',  bw:2.4, cut:2.6,
-   d:'Вище за верх довірчого інтервалу. Більше мʼязів це не дає — дає певність, що точно не замало. Платиш місцем для вуглеводів.'}
+  {id:'min', n:'food.plMinN', bw:1.6, cut:2.0, d:'food.plMinD'},
+  {id:'best',n:'food.plBestN',bw:2.0, cut:2.2, d:'food.plBestD'},
+  {id:'sure',n:'food.plSureN',bw:2.4, cut:2.6, d:'food.plSureD'}
 ];
 const protLevel=()=>{
   const v=(ST.food||{}).prot;
   return PROT_LEVELS.some(function(l){return l.id===v})?v:'best';
 };
 const protPick=()=>PROT_LEVELS.filter(function(l){return l.id===protLevel()})[0];
+/* True once the person has picked a level (food.prot holds one): from then on
+   the level's g/kg is the protein target, not a floor under the engine's
+   lean-mass figure (Ivan, 15 Dec: «Воно має працювати»). Untouched, the
+   engine's own rule runs as before. */
+const protChosen=()=>PROT_LEVELS.some(function(l){return l.id===(ST.food||{}).prot});
 function setProtLevel(v){
   if(!PROT_LEVELS.some(function(l){return l.id===v}))return false;
-  foodState().prot=v;
+  const f=foodState(); f.prot=v;
   /* The number in force changes with the choice rather than at the next
      check-in: a setting that does nothing until some future event is a
      setting the person will believe is broken. retarget() rebuilds the four
-     from the plan already measured, and leaves them alone when there is no
-     plan yet — there is nothing to recompute from. */
+     from the plan or the starting estimate. */
   retarget();
+  /* With the targets kept by hand (manual) or protein held by the person
+     (macros), retarget writes nothing, and the level used to change nothing at
+     all. Picking a level IS a protein decision: protein becomes the level ×
+     today's trend weight, calories stay where they are and carbohydrate takes
+     the difference. */
+  const st=dietStyle(), g=f.goals||{}, w=trendAt(trendSeries(30),today());
+  if((st==='manual'||st==='macros')&&w>0&&g.kcal>0){
+    const p=Math.round(protPerKg(curPhase().kind)*w), fat=+g.f||0;
+    f.goals=Object.assign({},g,{p:p,c:Math.max(0,Math.round((g.kcal-p*4-fat*9)/4))});
+    logTargets({kcal:f.goals.kcal,p:f.goals.p,c:f.goals.c,f:f.goals.f,why:'prot'});
+  }
   return save();
 }
 /* The grams per kilogram this choice means right now, deficit included. */
@@ -969,7 +1005,8 @@ function acceptCheckIn(c){
   if(g)f.goals=g;
   f.plan={tdee:Math.round(c.cor.tdee),n:c.cor.n,held:c.cor.held,
     date:c.moved?today():(old.date||today()),last:c.moved?c.cor.why:(old.last||null),
-    kcal:c.kcal,phase:c.phase.id,floor:cutFloor(c.phase,c.w)};
+    kcal:c.kcal,phase:c.phase.id,floor:cutFloor(c.phase,c.w),
+    days:c.measured.days};     // the window it was measured over, for "over N days" later (audit N3)
   logTargets({kcal:c.kcal,p:c.p,c:c.c,f:c.f,tdee:Math.round(c.cor.tdee),raw:c.measured.tdee,intake:c.measured.intake,
     rate:c.measured.rate,want:c.perWeek,step:c.cor.step,why:c.cor.why,kind:c.phase.kind,preset:c.phase.preset});
   /* Accepting a check-in confirms the rate is in use. It is written as a
@@ -1099,6 +1136,17 @@ function raiseToFloor(){
 /* The pace of the phase, or null when there is nothing to judge it with. */
 function phasePace(){
   const c=checkIn(); return c?c.pace:null;
+}
+/* The pace verdict with or without the model: the check-in's when there is one,
+   else the same dietPace judged on weightPace() alone — the 21-day line every
+   screen shows — the way the coach card already does (coach.js). Someone who
+   weighs but logs no food was told "too little data" on Food › Analytics while
+   the coach judged the very same pace (audit N9). null with no pace. */
+function paceNow(){
+  const pc=phasePace(); if(pc)return pc;
+  const wp=typeof weightPace==='function'?weightPace():null; if(!wp)return null;
+  const ph=curPhase();
+  return dietPace({kind:ph.kind,preset:ph.preset,weight:wp.kg,rate:wp.perWeek,rateSe:wp.se,daysIn:phaseDays(ph),window:DIET.LOOP.minWindow});
 }
 /* Everything the engine has to say right now, as coach lines. */
 function nutritionStatus(){
@@ -1250,6 +1298,40 @@ function clearPlanDay(d){delete planMarksEdit()[d]}
 /* Targets for one day. The weekly total is unchanged — carbohydrate is
    moved off the week's rest days onto its training days, in proportion, so
    seven days still add up to seven times the daily goal. */
+/* The day's targets as they stood ON that day (Ivan, 15 Dec, «ТАК»: each day
+   is judged by the target in force that day). A target changed on Friday
+   turned Monday's "+578 kcal over" into "−12" (audit N1). The journal of
+   targets (food.checkins, newest first, every writer logs to it — see
+   logTargets) says what was in force: the newest entry dated on or before d.
+   Today and later, and any day older than the journal, use the targets in
+   force now. A field an old entry does not carry is taken from today's. The
+   weekly report reads this too (domain/weekly.js). */
+function dayTargetOn(d){
+  const g=foodState().goals||{};
+  if(!isDay(d)||d>=today())return g;
+  const x=(foodState().checkins||[]).find(function(c){return c&&c.kcal>0&&isDay(c.date)&&c.date<=d});
+  if(!x)return g;
+  const pick=k=>(+x[k]>0||x[k]===0)&&isFinite(+x[k])?+x[k]:g[k];
+  return{kcal:+x.kcal,p:pick('p'),c:pick('c'),f:pick('f'),fib:g.fib};
+}
+/* Was the training week starting ws0 a deload? This week: the block's week in
+   progress, as before. An earlier week: what its own sessions were logged as —
+   the block's current week said nothing about a past one (audit N1). */
+function weekDeload(ws0){
+  if(ws0>=weekStart(today())){
+    const m=ST.mesos.find(x=>x.active);
+    return !!(m&&isDeload(m,mesoWeek(m)));
+  }
+  const end=addDays(ws0,7);
+  return ST.sessions.some(function(s){
+    if(!(s.date>=ws0&&s.date<end)||!s.mesoId)return false;
+    const mm=ST.mesos.find(x=>x.id===s.mesoId);
+    return !!(mm&&s.week>=1&&isDeload(mm,s.week));
+  });
+}
+/* A deload week's carbohydrate, as a share of the ordinary day's: less work,
+   less fuel. @source S67 */
+const DELOAD_CARB=0.92;
 function dayTargets(d){
   /* On a cut no day is under the energy floor — also when the targets in
      force were written before the floor rose (more training measured, a
@@ -1257,7 +1339,7 @@ function dayTargets(d){
      the same rule dietTarget applies, held here because targets are written
      only at a phase change or a check-in. A target typed by hand is the
      lifter's own and stays as typed; the check-in says it is under the floor. */
-  const g=dayGoalsFloored(foodState().goals);
+  const g=dayGoalsFloored(dayTargetOn(d));
   if(ST.settings.cycleCarbs===false)return Object.assign({},g,{kind:'flat'});
   /* Nothing to go on — no session in four weeks and no day marked — means
      no schedule to follow: guessing training days for someone who has not
@@ -1268,8 +1350,7 @@ function dayTargets(d){
   if(!known)return Object.assign({},g,{kind:'flat'});
   const kinds=fuelWeekKinds(ws0), days=Object.keys(kinds).sort();
 
-  const m=ST.mesos.find(x=>x.active);
-  const deload=m&&isDeload(m,mesoWeek(m));
+  const deload=weekDeload(ws0);
   /* Carbohydrate follows the kind of day (domain/fuel.js, docs/brain-spec.md
      §4): the week's total is shared 3:5:7:9 over rest, training, hard and
      long days, no day under 0.75 or over 1.75 of the mean. On a cut no single
@@ -1282,7 +1363,7 @@ function dayTargets(d){
   if(!split)return Object.assign({},g,{kind:'flat'});
   const k=kinds[d]||'rest', t=k!=='rest';
   let c=split[days.indexOf(d)];
-  if(deload&&!(fl&&g.kcal+(Math.round(c*0.92)-g.c)*4<fl))c=Math.round(c*0.92);   // less work, less fuel
+  if(deload&&!(fl&&g.kcal+(Math.round(c*DELOAD_CARB)-g.c)*4<fl))c=Math.round(c*DELOAD_CARB);   // less work, less fuel
   const kcal=g.kcal+(c-g.c)*4;
   return {kcal,p:g.p,f:g.f,c,fib:g.fib,kind:deload?'deload':(t?(k==='train'?'train':'hard'):'rest')};
 }
@@ -1317,6 +1398,7 @@ const DAYKIND={train:'день тренування',hard:'день важког
    of the remaining days' targets and, on a cut, above the floor. Otherwise
    the overrun is simply stated; nothing is "made up".
    ============================================================ */
+/* @source S66 */
 const FOOD_BAND={kcal:[0.05,50],f:[0.05,3],c:[0.05,8]}, FOOD_WEEK_BAND=0.03, FOOD_EVEN_CAP=0.10, FOOD_P_OVER=0.10, FOOD_PRO_EXACT=0.01;
 function foodMode(){return ST.settings&&ST.settings.foodMode==='pro'?'pro':'soft'}
 function foodBand(k,goal){const b=FOOD_BAND[k];return b?Math.max(Math.abs(goal)*b[0],b[1]):0}
@@ -1342,11 +1424,12 @@ function dayEval(d,mode){
   const one=function(k){
     const goal=Math.round(+g[k]||0), v=Math.round(+t[k]||0), diff=v-goal, pct=goal?diff/goal*100:0;
     let band, ok;
-    if(k==='p'){band=0;ok=mode==='pro'?Math.abs(pct)<=FOOD_PRO_EXACT*100:(diff>=0&&pct<=FOOD_P_OVER*100)}
+    /* protein: reached within PROT_NEAR (S60) under, up to FOOD_P_OVER over (audit N10) */
+    if(k==='p'){band=0;ok=mode==='pro'?Math.abs(pct)<=FOOD_PRO_EXACT*100:(v>=goal*PROT_NEAR-1e-9&&pct<=FOOD_P_OVER*100)}
     else{band=foodBand(k,goal);ok=mode==='pro'?Math.abs(pct)<=FOOD_PRO_EXACT*100:Math.abs(diff)<=band}
     /* The grade is measured against the soft band in both modes: the same
        deviation is the same size whichever way it is said. */
-    const ref=k==='p'?Math.max(goal*0.05,5):foodBand(k,goal);
+    const ref=k==='p'?Math.max(goal*(1-PROT_NEAR),5):foodBand(k,goal);
     const off=k==='p'&&diff>0?Math.max(0,diff-goal*FOOD_P_OVER):Math.abs(diff);
     const grade=off<=ref?0:off<=2*ref?1:2;
     return{k:k,v:v,goal:goal,diff:diff,pct:Math.round(pct*10)/10,band:Math.round(band),ok:ok,grade:grade};

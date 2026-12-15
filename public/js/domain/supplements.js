@@ -22,12 +22,13 @@
 
    Layer rule: files under domain/ and core/ never touch the DOM.          */
 
+/* @source S71 */
 const SUPPS=[
   {id:'creatine',  g:'train', n:'Креатин',            dose:'5 г',        at:'any',  days:'all',   effect:'chronic', on:'train',
    why:'Найкраще досліджена добавка для сили й маси: +5–10 % у силі та трохи більше приросту мʼязів за місяці. Час не важить — важить щоденність, і в дні відпочинку теж.',
    tip:'Будь-коли, щодня. Можна з їжею або протеїном. Перші тижні вага +1–2 кг — це вода в мʼязах.'},
   {id:'caffeine',  g:'train', n:'Кофеїн',             dose:'200 мг',     at:'pre',  pre:45, days:'train', effect:'acute', on:'train',
-   why:'3–6 мг на кг за 30–60 хвилин до тренування додають кілька повторів і зменшують відчуття зусилля.',
+   why:'supp.cat.cafWhy',   // says why 200 mg beside the studies' 3–6 mg/kg (audit N13)
    tip:'За 45 хвилин до тренування. Не пізніше ніж за 8 годин до сну — інакше платиш сном.'},
   {id:'citrulline',g:'train', n:'Цитрулін малат',     dose:'6–8 г',      at:'pre',  pre:60, days:'train', effect:'acute', on:'train',
    why:'Невеликий, але повторюваний ефект: на 1–2 повтори більше в підходах до відмови й менше крепатури.',
@@ -41,9 +42,9 @@ const SUPPS=[
   {id:'omega3',    g:'health',n:'Омега-3',            dose:'1–3 г EPA+DHA', at:'meal', days:'all', effect:'chronic', on:'recovery',
    why:'Серце, суглоби, трохи менше крепатури. Рахується EPA+DHA, а не «риб’ячий жир» на етикетці.',
    tip:'З їжею — менше відрижки й краще засвоюється.'},
-  {id:'magnesium', g:'sleep', n:'Магній (гліцинат)',  dose:'200–400 мг', at:'bed',  days:'all',   effect:'acute', on:'sleep',
+  {id:'magnesium', g:'sleep', n:'Магній (гліцинат)',  dose:'supp.cat.mgDose', at:'bed',  days:'all',   effect:'acute', on:'sleep',
    why:'Нестача часта в тих, хто багато потіє. У декого помітно покращує сон.',
-   tip:'За годину до сну. Гліцинат чи цитрат — не оксид.'},
+   tip:'supp.cat.mgTip'},   // the top dose no longer above the supplemental upper limit, SUPP_MG_UL (audit N13)
   {id:'zma',       g:'sleep', n:'ZMA',                dose:'1 порція',   at:'bed',  days:'all',   effect:'acute', on:'sleep',
    why:'Цинк + магній + B6. Тестостерон не піднімає (дослідження не підтвердились), але прибирає нестачу цинку й магнію; у декого кращий сон.',
    tip:'Перед сном натщесерце. Не разом із молочним і кальцієм — вони заважають засвоєнню цинку.'},
@@ -112,8 +113,8 @@ const SUPPS=[
              https://examine.com/faq/what-are-tudcas-main-benefits/
            effects in healthy adults unknown (ADDF Cognitive Vitality)
              https://www.alzdiscovery.org/uploads/cognitive_vitality_media/Tauroursodeoxycholic-Acid-Cognitive-Vitality-For-Researchers.pdf  */
-  {id:'iron',      g:'health',n:'Залізо',             dose:'100 мг (1 таблетка)', at:'wake', days:'all', effect:'chronic', on:'energy',
-   why:'Лікує й попереджає нестачу заліза. Нестачу показує аналіз крові: феритин нижче 30 мкг/л. Без нестачі користі немає, тож спершу аналіз.',
+  {id:'iron',      g:'health',n:'Залізо',             dose:'supp.cat.feDose', at:'wake', days:'all', effect:'chronic', on:'energy',
+   why:'supp.cat.feWhy',    // only as prescribed; no dose above the upper limit without one, SUPP_FE_UL (audit N13)
    tip:'Вранці натщесерце або між прийомами їжі, ковтати цілою з пів склянкою води, стоячи чи сидячи. Овочі, молочне, кава й чай — щонайменше через 2 години. Кальцій теж заважає засвоєнню. Через день засвоюється краще, ніж щодня — обговори це з лікарем.'},
   {id:'copper',    g:'health',n:'Мідь (хелат)',       dose:'2,5 мг (1 таблетка)', at:'meal', days:'all', effect:'chronic', on:'energy',
    why:'Нестача міді рідкісна: норма 0,9 мг на день, а жінки з їжею отримують у середньому 1,1 мг. Довгий прийом великих доз цинку може знизити мідь і дати анемію.',
@@ -401,11 +402,26 @@ function suppStock(id){
   const days=pd?Math.floor(left/per/pd+1e-9):null;
   return{left,days,low:days!=null&&days<=SUPP_LOW_DAYS};
 }
+/* A catalogue text that is a key (supp.cat.…) read in the language; anything
+   else — the old Ukrainian literals, a dose the person typed — as it is. */
+const suppTx=v=>typeof v==='string'&&/^supp\.cat\.[A-Za-z]+$/.test(v)?t(v):v;
+/* Upper limits for what a supplement adds (audit N13; Ivan, 15 Dec: «ок»):
+   magnesium from supplements 250 mg a day (EFSA; the US limit is 350 mg),
+   elemental iron 45 mg a day (US IOM) — over it only on a prescription.
+   @source S63 */
+const SUPP_MG_UL=250, SUPP_FE_UL=45;
+/* The largest milligram figure in a dose as typed: "200–400 мг" → 400. */
+function suppMgTop(s){
+  const x=String(s||'').replace(/,/g,'.'), i=x.search(/\s*(мг|mg)/);   // мг or mg
+  if(i<0)return null;
+  const m=x.slice(0,i).match(/\d+(?:\.\d+)?/g);
+  return m?Math.max.apply(null,m.map(Number)):null;
+}
 /* The dose as the person reads it: "2 мг", "2,5 мг", "1 капс."; the old
    free-text dose as it was typed; empty when left to the doctor. */
 function suppDoseText(id){
   const def=suppDef(id); if(!def)return'';
-  if(!def.custom||def.unit==null){const x=suppMine().find(y=>y.id===id);return String((x&&x.dose)||def.dose||'')}
+  if(!def.custom||def.unit==null){const x=suppMine().find(y=>y.id===id);return String(suppTx((x&&x.dose)||def.dose||''))}
   if(def.amount==null)return'';
   return t(SUPP_UNIT_N[def.unit],{v:fmtNum(def.amount,{maximumFractionDigits:3})});
 }
@@ -423,6 +439,13 @@ function suppNotes(){
   if(has('zma'))out.push({k:'cool',id:'zma',t:'ZMA без молочного',p:'Кальцій заважає засвоєнню цинку: не запивай молоком і не їж сир за 2 години до ZMA.'});
   if(has('vitd')&&has('omega3'))out.push({k:'cool',id:'vitd',t:'D3 і омега-3 разом',p:'Обидва засвоюються з жиром — зручно приймати разом із найситнішим прийомом їжі.'});
   if(has('creatine')&&has('caffeine'))out.push({k:'cool',id:'creatine',t:'Креатин і кофеїн',p:'Сумісні: давня теза, що кофеїн «гасить» креатин, на практиці не підтвердилась.'});
+  /* A dose kept from the old catalogue (200–400 mg) or typed above the
+     supplemental limit is said, with the limit; iron over its limit only on a
+     prescription (audit N13). The dose stays the person's. */
+  const mg=has('magnesium'), mgTop=mg&&suppMgTop(suppTx(mg.dose));
+  if(mgTop>SUPP_MG_UL)out.push({k:'warn',id:'magnesium',t:t('supp.note.mgUlT'),p:t('supp.note.mgUl',{mg:mgTop,ul:SUPP_MG_UL})});
+  const fe=has('iron'), feTop=fe&&suppMgTop(suppTx(fe.dose));
+  if(fe)out.push({k:feTop>SUPP_FE_UL?'warn':'cool',id:'iron',t:t('supp.note.feT'),p:t(feTop>SUPP_FE_UL?'supp.note.feOver':'supp.note.fe',{mg:feTop,ul:SUPP_FE_UL})});
   if(has('ashwagandha'))out.push({k:'cool',id:'ashwagandha',t:'Ашваганда',p:'Якщо приймаєш ліки для щитоподібної, від тиску чи заспокійливі — спершу лікар.'});
   return out;
 }

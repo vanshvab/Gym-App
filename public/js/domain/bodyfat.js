@@ -31,7 +31,7 @@
 
    Layer rule: files under domain/ and core/ never touch the DOM.          */
 
-const BF_ERR={m:3.5,f:3.7};               // one standard error, percentage points
+const BF_ERR={m:3.5,f:3.7};               // one standard error, percentage points  @source S69
 const BF_LOG=Math.log10;
 const bfIn=(v,lo,hi)=>typeof v==='number'&&isFinite(v)&&v>=lo&&v<=hi;
 
@@ -115,8 +115,8 @@ function bfSummary(sex,height,ms){
    Only the newest reading of each kind is used. Two tape readings a week
    apart share the same bias (the same tape, the same hands), so counting
    both would claim a precision that is not there.                         */
-const BF_PHOTO_SE={low:5,medium:4,high:3.5};
-const BF_FORBES_C=10.4;          // kg
+const BF_PHOTO_SE={low:5,medium:4,high:3.5};   // @source S69
+const BF_FORBES_C=10.4;          // kg  @source S69
 const BF_CARRY_DAYS=42;
 const BF_FRAC_ERR=0.25;          // ± share of the weight change that is fat
 const BF_GAP=5;                  // points apart: said, never averaged silently
@@ -149,7 +149,8 @@ function bfCombine(o){
   if(tape)parts.push({kind:'tape',date:tape.date,v:tape.bf,se:BF_ERR[o.sex]});
   const ph=(o.photos||[]).filter(r=>r&&within(r.date)&&Number.isFinite(r.lo)&&Number.isFinite(r.hi))
     .sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0)[0];
-  if(ph)parts.push({kind:'photo',date:ph.date,v:(ph.lo+ph.hi)/2,lo:ph.lo,hi:ph.hi,se:BF_PHOTO_SE[ph.conf]||5});
+  /* the photo's own best guess, the number its screen draws (pfPoint in photofat.js, audit N12) */
+  if(ph)parts.push({kind:'photo',date:ph.date,v:Number.isFinite(ph.pt)&&ph.pt>=ph.lo&&ph.pt<=ph.hi?ph.pt:(ph.lo+ph.hi)/2,lo:ph.lo,hi:ph.hi,se:BF_PHOTO_SE[ph.conf]||5});
   /* A figure the person typed (profile.bf: from a scan, a coach, the card itself) is their own
      decision. It is never averaged in — it may be this very card's number copied, and counting
      it again would shrink the ± for nothing. When it is newer than every reading here it stands

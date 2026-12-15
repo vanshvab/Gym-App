@@ -159,7 +159,9 @@ const text=html=>"(function(){var d=document.createElement('div');d.innerHTML="+
     ok(!/396 of the 251/.test(w.card),w.card);
   });
   T('U3: the week line says the band is what is allowed, as the Ukrainian does',()=>{
-    ok(/allowed for the week: ±[\d,]+ kcal · 2 of 5 days within the daily range/.test(w.card),w.card);
+    /* wave 2: the day's allowance is named (±5 % of the day's own target), not "the daily range" */
+    ok(/allowed for the week: ±[\d,]+ kcal · 2 of 5 days within ±5% of their own target/.test(w.card),w.card);
+    ok(!/daily range|day range/.test(w.card),w.card);
     ok(!/may be off/.test(w.card),w.card);
   });
 

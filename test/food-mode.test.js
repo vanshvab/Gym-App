@@ -61,13 +61,17 @@ t('case B, +350 kcal and +45 g fat: out of the band; fat is the largest move (+4
   const s=A.dayEval('2026-12-10','soft'), p=A.dayEval('2026-12-10','pro');
   is([s.kcal.diff,s.kcal.pct,s.kcal.ok,s.f.diff,s.f.pct],[350,14,false,45,64.3]);
   is([s.top,s.topKcal],['f',405]);
-  is([s.p.diff,s.p.ok,p.p.ok],[-4,false,false],'a protein shortfall is never inside a band');
+  /* one protein bar since 15 Dec (S60, audit N10; Ivan: «Роби професійно»): 4 g short of 180 is
+     within 10 %, so reached in the soft mode; the pro mode keeps ±1 % */
+  is([s.p.diff,s.p.ok,p.p.ok],[-4,true,false],'a 4 g shortfall is inside the 10 % protein bar, not inside pro\'s 1 %');
   is([s.kcal.grade,s.f.grade],[2,2],'+350 is past twice ±125; +45 g fat past twice ±3.5');
 });
-t('protein in the soft mode: any shortfall is off, up to +10% over is fine, beyond is not',()=>{
+t('protein in the soft mode: down to 90 % of the target is reached (S60), up to +10% over is fine, beyond either is not',()=>{
   const A=boot('2026-12-11T12:00:00');
+  /* target 180 g: 0.9 × 180 = 162, 1.1 × 180 = 198 */
+  eat(A,'2026-12-05',2500,161,70,288);eat(A,'2026-12-06',2500,162,70,288);
   eat(A,'2026-12-07',2500,179,70,288);eat(A,'2026-12-08',2500,198,70,288);eat(A,'2026-12-09',2500,199,70,288);
-  is(['2026-12-07','2026-12-08','2026-12-09'].map(d=>A.dayEval(d,'soft').p.ok),[false,true,false],'179 · 198 (=+10%) · 199');
+  is(['2026-12-05','2026-12-06','2026-12-07','2026-12-08','2026-12-09'].map(d=>A.dayEval(d,'soft').p.ok),[false,true,true,true,false],'161 · 162 (=−10%) · 179 · 198 (=+10%) · 199');
 });
 t('a small target keeps a band in units: fat 20 g has ±3 g, not ±1 g',()=>{is(Math.round(boot('2026-12-11T12:00:00').foodBand('f',20)*10)/10,3)});
 
