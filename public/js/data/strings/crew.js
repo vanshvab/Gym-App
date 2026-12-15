@@ -6,6 +6,8 @@ strings('crew',{
   needAccountWhy:['Training is logged without one. An account is for friends, the feed, messages and joint sessions.',
                  'Тренування пишуться й без нього. Акаунт потрібен для друзів, стрічки, повідомлень і спільних тренувань.'],
   signIn:       ['Sign in by email', 'Увійти поштою'],
+  /* the banner for a new message while the app is open (ui/pulse-ui.js) */
+  open:         ['Open', 'Відкрити'],
   'tab.feed':   ['Feed', 'Стрічка'],
   'tab.chats':  ['Chats', 'Чати'],
   'tab.friends':['Friends', 'Друзі'],

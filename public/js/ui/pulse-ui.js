@@ -40,8 +40,10 @@ async function crewQuiet(k){
 onData('pulse',function(p){
   const was=p.was, L=p.last;
   if(p.primed&&!pushLive()){
+    /* The whole banner is the way in, not only its button: a tap on it opens the
+       thread over where the person is (Ivan, 15 Dec). */
     if(L&&L.id!==p.lastSeen&&!(CHAT&&CHAT.handle===L.handle))
-      toast(L.name,{kind:'info',sub:L.body,action:{label:tr('Відкрити'),fn:function(){openChat(L.handle)}}});
+      toast(L.name,{kind:'info',sub:L.body,action:{label:t('crew.open'),whole:true,fn:function(){openTarget('chat:'+L.handle,true)}}});
     else if(PULSE.requests>was.requests)
       toast(tr('Новий запит у друзі'),{kind:'info',action:{label:tr('Відкрити'),fn:function(){openTarget('friends')}}});
     else if(PULSE.invites>was.invites)
@@ -82,7 +84,9 @@ function openFromUrl(){
   try{OPENWANT=decodeURIComponent(m[1])}catch(e){OPENWANT=m[1]}
   history.replaceState(null,'',location.pathname+location.hash);
 }
-function openTarget(v){
+/* `over`: a notice tapped while the app was somewhere — a thread opens over
+   that place, and Back returns there (screen-crew.js openChat). */
+function openTarget(v,over){
   if(!v)return;
   if(!signedIn()&&!/^(body|measure|supps|log|train|water|start|water-add|weekly)$/.test(v))return;
   closeSheet&&$('#scrim .sheetc')&&closeSheet();
@@ -111,7 +115,7 @@ function openTarget(v){
   if(v==='garmin'){TAB='me';CHAT=null;if(typeof garminOpen==='function'){NAV=[];garminOpen()}return}
   if(v==='body'||v==='measure'){TAB='me';CHAT=null;NAV=[{screen:'body',params:{}}];render();if(v==='measure'&&typeof msSheet==='function')msSheet();return}
   const c=/^chat:([a-z0-9_.-]{2,32})$/i.exec(v);
-  if(c){openChat(c[1].toLowerCase());return}
+  if(c){openChat(c[1].toLowerCase(),!!over);return}
   const k={friends:'friends',invites:'invites',chats:'chats',feed:'feed'}[v]||'chats';
   TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;setCrew(k);
 }
@@ -174,10 +178,27 @@ window.addEventListener('focus',function(){pulse()});
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){
   const d=e.data||{};
   if(d.pulse){if(!document.hidden)pulse();chatTick()}
-  if(d.open)openTarget(String(d.open).replace(/^.*[?&]open=/,'').replace(/&.*$/,'').replace(/%3A/i,':'));
+  if(d.open){
+    const v=String(d.open).replace(/^.*[?&]open=/,'').replace(/&.*$/,'').replace(/%3A/i,':');
+    /* A tap the worker kept for a page that had not started (d.cold), or one
+       that reaches a page only just started with nothing touched yet: the app
+       opened for it, so it opens the way a link does — Back is the list. */
+    if(d.cold||openJustStarted()){OPENWANT=v;openFlush()}
+    else openTarget(v,true);
+  }
 });
+/* Started a moment ago and not touched since: no place the person was in. */
+let OPENTOUCHED=false;
+document.addEventListener('pointerdown',function(){OPENTOUCHED=true},{capture:true,passive:true});
+function openJustStarted(){return !OPENTOUCHED&&typeof performance!=='undefined'&&performance.now()<10000}
+/* Started by the system for a tapped notice, at its own address rather than
+   the notice's: the worker kept the tap (sw.js noticeOpen); ask for it. */
+function openAskWorker(){
+  try{navigator.serviceWorker.ready.then(function(r){if(r.active)r.active.postMessage({notice:'ask'})}).catch(function(){})}catch(e){}
+}
 document.addEventListener('DOMContentLoaded',function(){
   openFromUrl();
+  if(!OPENWANT&&'serviceWorker' in navigator)openAskWorker();
   setTimeout(function(){
     openFlush();if(!document.hidden)pulse();
     /* A subscription can be rotated by the browser; re-sent quietly, so the
