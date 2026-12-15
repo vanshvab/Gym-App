@@ -300,7 +300,9 @@ function recChart(m,mode){
   const tone=v=>m.k==='sleep'?(v<360?'var(--bad)':(v<420?'var(--warn)':'var(--hi)')):'var(--hi)';
   let g='';
   if(mode==='week'){
-    const T=20,B=22,y0=H-B,mx=Math.max.apply(null,has.map(p=>p.v))*1.02||1, step=W/n, bw=Math.min(step*0.56,26);
+    /* sleep's value over a bar is two short lines, hours over minutes ("7 h" / "3 min"): on one line it ran into the
+       next column on an iPhone SE; the top keeps room for the second line */
+    const two=m.k==='sleep', T=two?32:20,B=22,y0=H-B,mx=Math.max.apply(null,has.map(p=>p.v))*1.02||1, step=W/n, bw=Math.min(step*0.56,26);
     const Y=v=>y0-(v/mx)*(y0-T);
     g+='<line x1="0" y1="'+y0+'" x2="'+W+'" y2="'+y0+'" stroke="currentColor" stroke-width=".7" opacity=".22"/>';
     pts.forEach((p,i)=>{
@@ -311,7 +313,7 @@ function recChart(m,mode){
       const y=Y(p.v);
       g+='<rect x="'+(cx-bw/2).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(2,y0-y).toFixed(1)+'" rx="4" fill="'+tone(p.v)+'"/>'+
         '<text x="'+cx.toFixed(1)+'" y="'+(y-5).toFixed(1)+'" font-size="11" text-anchor="middle" fill="currentColor" opacity=".9">'+
-        esc(m.k==='steps'?t('rec.kSteps',{v:coachN(p.v/1000,1)}):f(p.v))+'</text>';
+        (two?recBarHM(p.v,cx,y-5):esc(m.k==='steps'?t('rec.kSteps',{v:coachN(p.v/1000,1)}):f(p.v)))+'</text>';
     });
     const ya=Y(m.avg).toFixed(1);
     g+='<line x1="0" y1="'+ya+'" x2="'+W+'" y2="'+ya+'" stroke="var(--fg)" stroke-width="1" stroke-dasharray="3 4" opacity=".55"/>';
@@ -353,6 +355,13 @@ function recChart(m,mode){
       g+='<text x="'+X(xl[0]).toFixed(1)+'" y="'+(H-6)+'" font-size="11" text-anchor="'+xl[1]+'" fill="var(--fg-3)">'+esc(fmtD(pts[xl[0]].date))+'</text>'});
   }
   return'<svg class="chart recchart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(recN(m.k))+'" style="color:var(--fg-2)">'+g+'</svg>';
+}
+/* A sleep bar's value as two lines ending at y: "7 h" over "3 min"; a whole hour or under an hour is one line. */
+function recBarHM(v,x,y){
+  v=Math.round(v);const h=Math.floor(v/60),mi=v%60;
+  if(!h||!mi)return esc(rcvHM(v));
+  return'<tspan x="'+x.toFixed(1)+'" y="'+(y-12).toFixed(1)+'">'+esc(t('rcv.hOnly',{h:h}))+'</tspan>'+
+    '<tspan x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'">'+esc(t('rcv.mOnly',{m:mi}))+'</tspan>';
 }
 function recPeriodCard(S){
   if(!S||!S.metrics.length)return'<div class="card rec"><p class="muted sm" style="margin:0;padding:16px">'+esc(t('rec.noPeriod'))+'</p></div>';
