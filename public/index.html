@@ -1396,6 +1396,16 @@ html.chat-open nav.tabbar,html.chat-open #wbar{display:none!important}
 .srchback{flex:0 0 auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;
   border:0;background:transparent;color:var(--fg);border-radius:14px}
 .srchead #shead:empty{display:none}
+/* The field's own ✕ (screen-search.js): an icon, a 44 px target, flush with
+   the field's right edge. The browser's native clear button is hidden so
+   there is one ✕, the same on every phone (iOS Safari draws none). */
+.srch .searchbox{padding-right:0}
+.srch .searchbox input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.srchclr{flex:0 0 auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;
+  border:0;background:transparent;color:var(--fg-3);border-radius:14px}
+/* Off, it keeps its place: the field must not change width when the first
+   letter is typed (test/search-steady.test.js). */
+.srchclr.off{visibility:hidden;pointer-events:none}
 .srchead #shead{margin-top:10px}
 .srchbody{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
   padding:12px max(16px,env(safe-area-inset-left,0px)) 16px}
@@ -4203,7 +4213,7 @@ button[aria-busy="true"]:disabled{opacity:1}
    a card all answer the same way and nothing changes size or position. */
 @media (min-width:768px) and (hover:hover){
   [onclick]{cursor:pointer}
-  :is(.btn,.k-btn,.k-chip,.iconbtn,.flt,.seg button,.sheetx,.k-back,.srchback,.chatback,.k-icon,.cambtn,
+  :is(.btn,.k-btn,.k-chip,.iconbtn,.flt,.seg button,.sheetx,.k-back,.srchback,.srchclr,.chatback,.k-icon,.cambtn,
       button.card,.card[onclick],.daycard,.metile,.hcard,.anrow,.exmore,.stsct,.wkopen,button.k-row,.k-row[onclick],
       .lrow[onclick],button.lrow,.wk[onclick],.dcell,.dtbtn,.choice,.menu button,nav.tabbar button,.seclink,.spadd,.wkmain):not(:disabled):hover{
     background-image:linear-gradient(var(--hov),var(--hov))}

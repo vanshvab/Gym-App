@@ -19,6 +19,7 @@ strings('a11y',{
   setRir:     ['Reps in reserve, set {n}','Запас повторів, сет {n}'],
   bodyWeight: ['Body weight, kg','Вага тіла, кг'],
   exSearch:   ['Search exercises','Пошук вправ'],
+  searchClear:['Clear search','Очистити пошук'],
   exNote:     ['Notes on this exercise','Нотатки до вправи'],
   dayName:    ['Day name','Назва дня'],
   message:    ['Message','Повідомлення'],
