@@ -243,6 +243,37 @@ async function shareSheet(spec){
    ============================================================ */
 const SHARE_FMT={story:[360,640],post:[360,450],square:[360,360]};
 const SHARE_KINDS=['photo','best','fact'];
+/* Every key the card reads is written out whole, so a search for it finds
+   its use: an id names its key through these tables, never by gluing. */
+const SHARE_KIND_KEY={photo:'share.kind.photo',best:'share.kind.best',fact:'share.kind.fact'};
+const SHARE_FMT_KEY={story:'share.fmt.story',post:'share.fmt.post',square:'share.fmt.square'};
+const SHARE_LEAD_KEY=['share.lead0','share.lead1','share.lead2'];
+const SHARE_THING_KEY={
+  barbell:'share.thing.barbell',plate:'share.thing.plate',labrador:'share.thing.labrador',
+  grizzly:'share.thing.grizzly',piano:'share.thing.piano',polarbear:'share.thing.polarbear',
+  cow:'share.thing.cow',helicopter:'share.thing.helicopter',cessna:'share.thing.cessna',
+  curiosity:'share.thing.curiosity',libertybell:'share.thing.libertybell',horse:'share.thing.horse',
+  hippo:'share.thing.hippo',car:'share.thing.car',rhino:'share.thing.rhino',
+  elephant:'share.thing.elephant',hubble:'share.thing.hubble',bus:'share.thing.bus',
+  humpback:'share.thing.humpback',b737:'share.thing.b737',locomotive:'share.thing.locomotive',
+  bluewhale:'share.thing.bluewhale',b747:'share.thing.b747',liberty:'share.thing.liberty',
+  a380:'share.thing.a380',iss:'share.thing.iss',mriya:'share.thing.mriya',
+  shuttle:'share.thing.shuttle',saturnv:'share.thing.saturnv',eiffel:'share.thing.eiffel',
+  pisa:'share.thing.pisa',titanic:'share.thing.titanic',carrier:'share.thing.carrier'
+};
+const SHARE_WHAT_KEY={
+  barbell:'share.what.barbell',plate:'share.what.plate',labrador:'share.what.labrador',
+  grizzly:'share.what.grizzly',piano:'share.what.piano',polarbear:'share.what.polarbear',
+  cow:'share.what.cow',helicopter:'share.what.helicopter',cessna:'share.what.cessna',
+  curiosity:'share.what.curiosity',libertybell:'share.what.libertybell',horse:'share.what.horse',
+  hippo:'share.what.hippo',car:'share.what.car',rhino:'share.what.rhino',
+  elephant:'share.what.elephant',hubble:'share.what.hubble',bus:'share.what.bus',
+  humpback:'share.what.humpback',b737:'share.what.b737',locomotive:'share.what.locomotive',
+  bluewhale:'share.what.bluewhale',b747:'share.what.b747',liberty:'share.what.liberty',
+  a380:'share.what.a380',iss:'share.what.iss',mriya:'share.what.mriya',
+  shuttle:'share.what.shuttle',saturnv:'share.what.saturnv',eiffel:'share.what.eiffel',
+  pisa:'share.what.pisa',titanic:'share.what.titanic',carrier:'share.what.carrier'
+};
 
 function shareText(L,c,s,x,y,max,align){
   const s0=String(s==null?'':s);s=shareClip(c,s0,max);
@@ -435,13 +466,19 @@ function shareCardBest(L,c,col,spec,W,H){
   sharePill(L,c,col,t('lift.newBest'),L.left,y);
   if(y<L.top+14)L.over.push('best-top');
 }
-function shareThingName(id,n){return t('share.thing.'+id,{n:n})}
+/* The noun for a count, as the language says it after that number: the key
+   holds the whole phrase ("{n} grizzly bears"), the card draws the number
+   large on its own line, so the noun line is the phrase after the number. */
+function shareThingName(id,n){
+  const s=t(SHARE_THING_KEY[id],{n:n}), k=fmtNum(n);
+  return s.indexOf(k)===0?s.slice(k.length).trim():s;
+}
 function shareCardFact(L,c,col,spec,W,H){
   const d=spec.data, f=spec.fact, p=f.day, fmt=spec.fmt;
   shareHead(L,c,col,d,L.top,false);
   let y=L.top+(fmt==='square'?30:44);
   c.fillStyle=col.acc;c.font=shareFont(12,700);
-  shareText(L,c,t('share.lead'+f.lead).toUpperCase(),L.left,y,L.right-L.left);
+  shareText(L,c,t(SHARE_LEAD_KEY[f.lead]).toUpperCase(),L.left,y,L.right-L.left);
   y+=20;
   c.fillStyle=col.fg2;c.font=shareFont(14,500);
   shareText(L,c,t('share.volSets',{kg:shareKgText(d.vol),n:d.sets}),L.left,y,L.right-L.left);
@@ -464,7 +501,7 @@ function shareCardFact(L,c,col,spec,W,H){
     b-=8;
   }
   c.fillStyle=col.fg3;c.font=shareFont(10.5,500);
-  const calc=t('share.calc',{total:shareKgText(p.total),kg:shareKgText(p.kg),what:t('share.what.'+p.id)});
+  const calc=t('share.calc',{total:shareKgText(p.total),kg:shareKgText(p.kg),what:t(SHARE_WHAT_KEY[p.id])});
   const lines=shareWrap(c,calc,L.right-L.left,2);
   for(let i=lines.length-1;i>=0;i--){shareText(L,c,lines[i],L.left,b,L.right-L.left);b-=15}
   b-=6;
@@ -558,8 +595,8 @@ async function shareFinSheet(){
   const spec=shareFinSpec(); if(!spec)return;
   const n=++SHARE_FIN_N;
   SHARE_SPEC=spec;
-  const kinds=SHARE_KINDS.filter(k=>spec.can[k]).map(k=>[k,t('share.kind.'+k)]);
-  const fmts=Object.keys(SHARE_FMT).map(k=>[k,t('share.fmt.'+k)]);
+  const kinds=SHARE_KINDS.filter(k=>spec.can[k]).map(k=>[k,t(SHARE_KIND_KEY[k])]);
+  const fmts=Object.keys(SHARE_FMT).map(k=>[k,t(SHARE_FMT_KEY[k])]);
   let ph='';
   if(spec.kind==='photo'){
     ph='<div class="k-sec">'+esc(t('share.photo'))+'</div><div class="sharephotos">'+

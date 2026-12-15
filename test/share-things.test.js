@@ -173,8 +173,12 @@ t('the list of pictures and the folder agree: every listed picture is there, eve
 t('every object has both languages and a source row',function(){
   const reg=fs.readFileSync(path.join(__dirname,'..','docs','science','sources.md'),'utf8');
   const dom=fs.readFileSync(path.join(ROOT,'domain','share-things.js'),'utf8');
+  const card=fs.readFileSync(path.join(ROOT,'ui','share-card.js'),'utf8');
   const miss=[];
   A.SHARE_THINGS.forEach(x=>{
+    /* The card names each key in full (SHARE_THING_KEY, SHARE_WHAT_KEY): an
+       object missing there would draw no noun. */
+    ['thing','what'].forEach(k=>{if(card.indexOf(x.id+":'share."+k+'.'+x.id+"'")<0)miss.push(x.id+': not in the card\'s '+k+' table')});
     ['thing.','what.'].forEach(k=>{
       const e=A.STR['share.'+k+x.id];
       if(!e||!e.en||!e.uk)miss.push(x.id+': no '+k+' in both languages');
