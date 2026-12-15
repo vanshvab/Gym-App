@@ -28,7 +28,7 @@ const STATE=`(()=>{const e=NAV[NAV.length-1];return {screen:e&&e.screen,
   tech:!!document.querySelector('#view .extech'),map:!!document.querySelector('#view .exbody'),
   hist:!!document.querySelector('#exhist'),rows:document.querySelectorAll('#view .exhrow').length,sets:document.querySelectorAll('#view .exhsets').length,
   edit:!!document.querySelector('#exedit')}})()`;
-const STATS={tab:0,prog:true,recs:true,note:true,tech:false,map:false};
+const STATS={tab:0,prog:true,recs:true,note:true,tech:false,map:true};   // the map is on both tabs (Ivan: «схему можна дублювати у статистиці»)
 const TECH={tab:1,prog:false,recs:false,note:false,tech:true,map:true};
 const pick=(s,o)=>Object.fromEntries(Object.keys(o).map(k=>[k,s[k]]));
 
@@ -121,6 +121,28 @@ for(const lang of ['uk','en']){
     ok(await P.says('#view .exprog','Ще не виконувалась','Not performed yet'),'the not-done message');
     await P.tap('.extotech button');
     is(pick(await P.value(STATE),TECH),TECH,'one tap to the technique');
+  });
+
+  /* Ivan, 15 Dec, Incline Dumbbell Press: the 1RM chart said "Потрібно щонайменше
+     2 записи" over a table of three weeks. The weeks of 30 kg × 10 with 2-3 in
+     reserve have an estimate only without the reserve (12-13 reps counting it, past
+     ten), and the chart asked only the week that had one with it. */
+  await t(lang+': the 1RM chart said it needs at least 2 records while the table showed three weeks of sets',async()=>{
+    await P.screen(`NAV=[];TAB='train';EXMETRIC='e1rm';EXPER='week';go('ex',{id:'${ID}'})`,'#view .exprog');
+    const weeks=await P.value(`exSeries('${ID}','week',12).filter(r=>r.sets>0).length`);
+    const pts=await P.value(`exSeries('${ID}','week',12).filter(r=>r.sets>0&&r.e1rm>0).length`);
+    ok(weeks>=2,'ASSUMPTION: the seed has at least two weeks of the lift: '+weeks);
+    is(pts,weeks,'a 1RM point for every week the table shows');
+    ok(!(await P.says('#view .exprog','щонайменше 2','at least 2')),'the chart still asks for two records');
+  });
+
+  await t(lang+': Bests and All time count what the history holds',async()=>{
+    await P.screen(`NAV=[];TAB='train';go('ex',{id:'${ID}'})`,'#view .exlife');
+    /* worked from the seed's sets: every working set of the lift, summed by hand in the page */
+    const want=await P.value(`(()=>{let n=0,sets=0,reps=0,vol=0;ST.sessions.forEach(s=>{const ws=[].concat(...s.entries.filter(e=>e.exId==='${ID}').map(e=>e.sets)).filter(x=>!x.warm);if(!ws.length)return;n++;sets+=ws.length;ws.forEach(x=>{reps+=x.reps;vol+=x.w*x.reps})});return [n,sets,reps,Math.round(vol)]})()`);
+    const got=await P.page.$$eval('#view .exlife .exrec b',b=>b.map(x=>+x.firstChild.textContent.replace(/[^0-9]/g,'')));
+    is(got,want,'sessions, sets, reps, volume');
+    ok(await P.value(`!!document.querySelector('#view .exbests [data-k=hw]')`),'heaviest weight');
   });
 
   await t(lang+': no page errors',async()=>{ok(P.clean(),P.errors.join(' ; '))});
