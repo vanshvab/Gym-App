@@ -262,6 +262,21 @@ strings('kbar',{
   prevSet: ['Set {n} as last time: {v}', 'Сет {n} як минулого разу: {v}'],
 });
 
+/* the set timer of a timed set (screen-train.js stim*) */
+strings('stim',{
+  start:   ['Start the timer, set {n}', 'Запустити таймер, сет {n}'],
+  pause:   ['Pause the timer, set {n}: {t} left', 'Поставити таймер на паузу, сет {n}: лишилось {t}'],
+  resume:  ['Resume the timer, set {n}: {t} left', 'Продовжити таймер, сет {n}: лишилось {t}'],
+  none:    ['Enter a time first', 'Спершу внеси час'],
+  bar:     ['Set {t}', 'Сет {t}'],
+  beep:    ['Interval beep', 'Сигнал через проміжок'],
+  beepSub: ['A short beep every few seconds while the set timer runs, with the app open.', 'Короткий сигнал через рівні проміжки, поки йде таймер сету й застосунок відкритий.'],
+  off:     ['Off', 'Вимкнено'],
+  every:   ['Every {n} s', 'Кожні {n} с'],
+  other:   ['Other', 'Інше'],
+  done:    ['Done', 'Готово'],
+});
+
 /* sounds of the three moments (ui/sounds.js) */
 strings('snd',{
   title:    ['Sounds', 'Звуки'],

@@ -98,7 +98,7 @@ function renderWorkoutBar(){
       '<span class="wkdot" aria-hidden="true"></span>'+
       '<span class="wktxt"><b>'+esc(c?exTitle(c.exId):draftTitle(d))+'</b>'+
       '<i>'+where+' · '+esc(draftTitle(d))+'</i></span>'+
-      '<span class="wktime"><b class="num" id="wkclock"></b><i class="num" id="wkrest"></i></span>'+
+      '<span class="wktime"><b class="num" id="wkclock"></b><i class="num" id="wkrest"></i><i class="num wkset" id="wkset"></i></span>'+
     '</button>'+
     '<button class="wkx" onclick="cancelDraft()" aria-label="Відхилити тренування" title="Відхилити тренування">'+
       '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
@@ -111,4 +111,7 @@ function tickWorkoutBar(){
   const now=Date.now(), left=restLeft(d.rest,now), r=$('#wkrest');
   c.textContent=fmtClock(elapsedSec(d.started,now));
   if(r){r.textContent=left?tr('Відпочинок')+' '+fmtClock(left):'';r.hidden=!left}
+  /* A set timer that runs or stands paused (screen-train.js stim*). */
+  const st=d.stimer, sl=st?stimLeft(st,now):0, se=$('#wkset');
+  if(se){se.textContent=sl?t('stim.bar',{t:fmtClock(sl)}):'';se.hidden=!sl}
 }

@@ -740,6 +740,22 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
     });
   });
 
+  /* The set timer's interval beep is one answer per movement (Ivan, 15 Dec:
+     «кожні 30-40 секунд щоб воно робило Пік»): switched off on one phone, it
+     must not come back on from the phone that still has it on. */
+  t('an interval beep switched off on one device stays off after the other syncs',async()=>{
+    const W=await world(), A=W.dev();
+    A.ST.settings.ibeep={s_plank:30,s_stretching:40}; A.save(); await A.syncNow(true);
+    const B=W.dev(); await B.syncNow(true);
+    is((B.ST.settings.ibeep||{}).s_plank,30,'the beep did not reach the second device');
+    A.ST.settings.ibeep=Object.assign({},A.ST.settings.ibeep,{s_plank:0}); A.save();     // off here
+    /* meanwhile the other phone picks 20 s for another movement, and gets there first */
+    B.ST.settings.ibeep=Object.assign({},B.ST.settings.ibeep,{s_stretching:20}); B.save(); await B.syncNow(false);
+    await A.syncNow(false); await B.syncNow(true); await A.syncNow(true);
+    is([A.ST.settings.ibeep.s_plank,B.ST.settings.ibeep.s_plank],[0,0],'off came back on: ');
+    is([A.ST.settings.ibeep.s_stretching,B.ST.settings.ibeep.s_stretching],[20,20],'the other movement\'s choice was lost: ');
+  });
+
   t('without a session there is no state to read or write',async()=>{
     const W=await world();
     const r=await worker.fetch(new Request('https://overhuman.app/api/state'),W.env);
