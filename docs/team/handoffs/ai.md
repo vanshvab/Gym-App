@@ -18,8 +18,8 @@ Statistics audit fixes, zone ai (Ivan: «Перевір всі правила к
 
 - The new notes give the direction of the intake change, not "200–300 kcal": that figure was worked out for a flat
   trend, and a falling 1.4 kg a week is far from flat. A figure would need a rule (Ivan's yes).
-- The Worker refuses a weekly request with no lift `state`: an old cached client gets the rules' summary only until
-  it updates, instead of an AI text that can contradict the screen.
+- The Worker still takes a lift with no `state` (an old cached client keeps its AI summary) but refuses an unknown
+  value; the prompt tells the AI not to call the direction of a lift that has no state.
 
 ## Open
 
