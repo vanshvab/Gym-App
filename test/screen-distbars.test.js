@@ -190,7 +190,10 @@ const SIZES={se:{width:320,height:568},i13:{width:390,height:844},max:{width:430
     const wk=await p.page.evaluate(function(){return weeklyWindow(new Date())});
     await p.screen("TAB='prog';NAV=[{screen:'weekly'}]",'#dzcard');
     const look=await p.page.evaluate(LOOK);
-    t(lang+': the real week is 11–17 April',function(){is(wk,{from:'2026-04-11',to:'2026-04-17'})});
+    /* Saturday 18 April, 20:00, the report due on Fridays at 18:00: the seven whole days
+       before the due Friday, 10–16 April (audit N2, Ivan «Так»: the due day is not over
+       at 18:00, so it is no longer counted). Its one session is 11 April, as before. */
+    t(lang+': the real week is 10–16 April',function(){is(wk,{from:'2026-04-10',to:'2026-04-16'})});
     t(lang+': every row of Ivan\'s week — sets, state and bar — as worked out by hand',function(){
       is(look.rows.map(function(r){return r.knob}),WANT.map(function(w){return w.tone}),'states');
       look.rows.forEach(function(r,i){near(r.bar,WANT[i].bar,.006,WANT[i].name+' bar')});
