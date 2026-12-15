@@ -1084,7 +1084,7 @@ function foodDash(){
   const d=foodDay(), t=dayTotals(d), g=dayTargets(d);
   return'<div class="dash">'+
     '<div class="dashrow" id="dashrow" onscroll="dashDot(this)">'+
-      '<section class="dashcard">'+dashDay(t,g,d)+'</section>'+
+      '<section class="dashcard dday">'+dashDay(t,g,d)+'</section>'+
       '<section class="dashcard">'+dashWeek()+'</section>'+
       '<section class="dashcard">'+dashEnergy()+'</section>'+
     '</div><div class="dashdots" id="dashdots">'+
