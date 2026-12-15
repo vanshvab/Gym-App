@@ -102,7 +102,21 @@ function locKm(lat1,lon1,lat2,lon2){
   const a=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(lat1*r)*Math.cos(lat2*r)*Math.sin(dLo/2)*Math.sin(dLo/2);
   return 2*LOC_EARTH_KM*Math.asin(Math.min(1,Math.sqrt(a)));
 }
-/* rows: public/data/cities.json's rows, [id, name, lat, lon, cc, uk, popK]. */
+/* public/data/cities.json as it arrives (docs/redesign/location-data.py): grouped by country, each
+   row [idStep, name, lat100, lon100, uk, popK] with the id written as the step from the one before.
+   Back into the rows the search reads, [id, name, lat, lon, cc, uk, popK], biggest town first,
+   each with its two names already folded for the search behind them (172 000 towns: folding them
+   on every keystroke is what would make typing slow). */
+function locRows(d){
+  const out=[], by=d&&d.cc;
+  if(!by||typeof by!=='object')return out;
+  for(const cc of Object.keys(by)){
+    let id=0;
+    for(const r of by[cc]||[]){id+=+r[0]||0;const uk=r[4]||'';out.push([id,r[1],r[2]/100,r[3]/100,cc,uk,+r[5]||0,locFold(r[1]),uk?locFold(uk):''])}
+  }
+  return out.sort((a,b)=>b[6]-a[6]||a[0]-b[0]);
+}
+/* rows: locRows(public/data/cities.json), [id, name, lat, lon, cc, uk, popK]. */
 function locNearest(rows,lat,lon){
   let best=null,bd=Infinity;
   for(const c of rows||[]){const d=locKm(lat,lon,c[2],c[3]);if(d<bd){bd=d;best=c}}
@@ -110,19 +124,26 @@ function locNearest(rows,lat,lon){
 }
 /* Search the list: name or Ukrainian name, start of a word first, then the country already
    chosen, then the bigger city. At most `max` rows. */
-function locFold(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\u2019'\u02bc`]/g,'').replace(/\u0451/g,'\u0435')}   // ё reads as е to a search
+/* Letters that carry no accent to strip (ø is not o with a mark in Unicode): they read as the
+   letters a keyboard without them would type, so «Tromso» finds Tromsø. */
+const LOC_PLAIN={'\u00f8':'o','\u00e6':'ae','\u0153':'oe','\u00df':'ss','\u0142':'l','\u0111':'d','\u00f0':'d','\u00fe':'th','\u0131':'i'};
+function locFold(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\u2019'\u02bc`]/g,'').replace(/\u0451/g,'\u0435')   // ё reads as е to a search
+  .replace(/[\u00f8\u00e6\u0153\u00df\u0142\u0111\u00f0\u00fe\u0131]/g,ch=>LOC_PLAIN[ch])}
 function locFind(rows,q,cc,max){
   q=locFold(q).trim(); if(!q)return[];
-  const out=[];
+  max=max||30;
+  /* rows come biggest first (locRows), so each of the four ranks keeps that order as it fills,
+     and once the best rank holds `max` towns nothing later can come before them. */
+  const rank=[[],[],[],[]];
   for(const c of rows||[]){
-    const a=locFold(c[1]), b=c[5]?locFold(c[5]):'';
+    const a=c.length>7?c[7]:locFold(c[1]), b=c.length>7?c[8]:c[5]?locFold(c[5]):'';
     const ia=a.indexOf(q), ib=b?b.indexOf(q):-1;
     if(ia<0&&ib<0)continue;
     const start=ia===0||ib===0||(ia>0&&/[\s-]/.test(a[ia-1]))||(ib>0&&/[\s-]/.test(b[ib-1]));
-    out.push([start?0:1,cc&&c[4]===cc?0:1,-(c[6]||0),c]);
+    rank[(start?0:2)+(cc&&c[4]===cc?0:1)].push(c);
+    if(rank[0].length>=max)break;
   }
-  out.sort((x,y)=>x[0]-y[0]||x[1]-y[1]||x[2]-y[2]);
-  return out.slice(0,max||30).map(x=>x[3]);
+  return rank[0].concat(rank[1],rank[2],rank[3]).slice(0,max);
 }
 
 /* ---------- writing: the only places the records are made ---------- */

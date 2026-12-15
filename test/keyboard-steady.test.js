@@ -39,6 +39,8 @@ const CASES=[
      must bring it above the keyboard and typing must not move it. */
   {id:'finish note', go:"NAV=[];beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));NAV=[{screen:'finish',params:{}}]", input:'#fin_note'},
   {id:'program note', go:"NAV=[{screen:'planLook',params:{id:ST.mesos[0].id}}]", input:'#pl_note'},
+  /* The city search: 172 000 towns since 15 Dec (cities1000), the results redrawn on every letter. */
+  {id:'city search', go:"NAV=[{screen:'search',params:{id:'locCity',cc:'NO'}}]", input:'#sq'},
 ];
 const FIELD='input[type=text]:not([readonly]),input[type=number],input[type=search],input[type=email],input:not([type]),textarea';
 
@@ -60,8 +62,9 @@ const FIELD='input[type=text]:not([readonly]),input[type=number],input[type=sear
       await pg.waitForTimeout(250);
       /* The sheet's entrance and the keyboard's settling are finished before
          anything is measured: a sheet still sliding in read 1.5 px off in
-         about one run of four under the parallel runner. */
-      await pg.evaluate(()=>document.getAnimations().forEach(x=>x.finish()));
+         about one run of four under the parallel runner. A spinner (the city
+         list loading) never ends and cannot be finished: it is left turning. */
+      await pg.evaluate(()=>document.getAnimations().forEach(x=>{if(x.effect&&x.effect.getComputedTiming().endTime!==Infinity)x.finish()}));
       const scope=(await pg.$('#scrim .sheet'))?'#scrim ':'#view ';
       let sel=C.input;
       if(!sel){
@@ -71,7 +74,7 @@ const FIELD='input[type=text]:not([readonly]),input[type=number],input[type=sear
         sel=id;
       }
       await P.keyboard(kb,sel);
-      await pg.evaluate(()=>document.getAnimations().forEach(x=>x.finish()));
+      await pg.evaluate(()=>document.getAnimations().forEach(x=>{if(x.effect&&x.effect.getComputedTiming().endTime!==Infinity)x.finish()}));
       const a=await measure(sel);
       ok(a.f,'the field is gone');
       ok(a.f.t>=0&&a.f.b<=a.vv+1,'the field is not above the keyboard: '+a.f.t+'…'+a.f.b+' of '+a.vv);

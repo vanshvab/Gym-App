@@ -2,7 +2,7 @@
 
    Ivan, 14 Dec: «Береться раз. Не постійно трекати. Перевіряти раз на місяць чи кілька.»
    On the real data the app ships: public/js/data/tz-country.js (IANA zone.tab) and
-   public/data/cities.json (GeoNames cities15000). Expected values are worked out by hand:
+   public/data/cities.json (GeoNames cities1000). Expected values are worked out by hand:
    the distances from the radius (one degree of a meridian = π·R/180), the cities from a map.
 
      node test/location.test.js */
@@ -22,11 +22,11 @@ function domain(){
   vm.createContext(ctx);
   for(const f of ['public/js/data/tz-country.js','public/js/domain/geo.js'])
     vm.runInContext(fs.readFileSync(path.join(ROOT,f),'utf8'),ctx,{filename:f});
-  vm.runInContext('globalThis.__g={locTzCountry,locCc,locDue,locVerdict,locKm,locNearest,locFind,locSetPlace,locClear,locGuess,locChecked,locPrefSet,'+
+  vm.runInContext('globalThis.__g={locRows,locTzCountry,locCc,locDue,locVerdict,locKm,locNearest,locFind,locSetPlace,locClear,locGuess,locChecked,locPrefSet,'+
     'locPlace,locPref,localOffersOn,locShared,locCoachAnswer,locSummary,LOC_RECHECK_MS,LOC_RETRY_MS,get ST(){return ST},set ST(v){ST=v}}',ctx);
   const G=ctx.__g; G.saves=()=>saves; return G;
 }
-const CITIES=JSON.parse(fs.readFileSync(path.join(ROOT,'public','data','cities.json'),'utf8')).rows;
+const CITIES=domain().locRows(JSON.parse(fs.readFileSync(path.join(ROOT,'public','data','cities.json'),'utf8')));
 const D=864e5;
 
 t('the time zone says the country, from the real zone.tab — and UTC says none',()=>{
@@ -57,8 +57,10 @@ t('"Use my location" turns a position into the nearest city of the real list',()
   is(name(G.locNearest(CITIES,59.9111,10.7528)),'Oslo','Oslo Central Station');
   is(name(G.locNearest(CITIES,60.3975,5.3235)),'Bergen','Bryggen, Bergen');
   is(name(G.locNearest(CITIES,50.4501,30.5234)),'Kyiv','Maidan, Kyiv');
-  /* The North Atlantic halfway to Iceland: no city within 300 km. */
-  is(G.locNearest(CITIES,64.0,-2.0),null,'out at sea');
+  /* The Norwegian Sea halfway to Iceland: no town within 300 km. (64° N 2° W was the point while the
+     list held only cities of 15 000+; Kirkja on the Faroes, 1 000 people, is 290 km from it.) The
+     nearest towns to 66° N 2° W, from cities1000.txt by hand, are all more than 450 km away. */
+  is(G.locNearest(CITIES,66.0,-2.0),null,'out at sea');
 });
 
 t('the city list: names in Ukrainian only where they are sure, never a Russian spelling',()=>{
@@ -78,6 +80,47 @@ t('the city search: the start of a word first, the country already chosen first,
   is(G.locFind(CITIES,'kyiv','',1).map(c=>c[1]),['Kyiv']);
   is(G.locFind(CITIES,'trom','NO',1).map(c=>c[1]),['Tromsø'],'ø without the accent typed');
   is(G.locFind(CITIES,'','NO',5),[],'nothing typed, nothing found');
+});
+
+/* Ivan, 15 Dec: «я не можу обрати місто Восс чи будь-яке інше місто. Воно обирає лише Берген, Осло,
+   якісь великі місця.» The list was GeoNames cities15000, and Voss has 5 571 people. */
+t('a Norwegian town of 6,000 (Voss) could not be found',()=>{
+  const G=domain();
+  /* GeoNames' own row for Voss (cities1000.txt): 3131329, 60.62869, 6.41474, NO, 5 571 people.
+     By hand: 60.63, 6.41 to a hundredth of a degree, 6 thousand people. */
+  is(G.locFind(CITIES,'Voss','NO',1),[[3131329,'Voss',60.63,6.41,'NO','',6,'voss','']],'typed with Norway chosen');
+  ok(G.locFind(CITIES,'voss','',5).some(c=>c[0]===3131329),'typed with no country chosen');
+  /* A smaller town still: Sandnessjøen, 5 778 people, typed as a Norwegian keyboard and as an English one. */
+  is(G.locFind(CITIES,'Sandnessjøen','NO',1).map(c=>c[0]),[3140301]);
+  is(G.locFind(CITIES,'sandnessjoen','NO',1).map(c=>c[0]),[3140301]);
+});
+
+t('the places of 15,000 or more still come first: the small towns added below them push none out',()=>{
+  const G=domain();
+  /* Each of these starts more than thirty cities of 15 000+ people (San…, Ber…, New…), so all
+     thirty found are of that size; and the list itself runs biggest first. */
+  for(const q of ['san','ber','new'])
+    ok(G.locFind(CITIES,q,'',30).every(c=>c[6]>=15),q+': a town under 15 000 among the first thirty');
+  is(G.locFind(CITIES,'berg','NO',2).map(c=>c[1]),['Bergen','Berger'],'Bergen (294 000) before Berger (1 000)');
+  is(G.locFind(CITIES,'os','NO',1).map(c=>c[1]),['Oslo']);
+  ok(CITIES.every((c,i)=>!i||CITIES[i-1][6]>=c[6]),'the rows run biggest first');
+  ok(CITIES.length>150000,'cities1000 has about 170 000 rows, got '+CITIES.length);
+});
+
+t('letters with marks are found typed with them and without: Tromsø, Ålesund, Svolvær',()=>{
+  const G=domain();
+  for(const q of ['Tromsø','Tromso','tromsø','TROMSO'])is(G.locFind(CITIES,q,'',1).map(c=>c[0]),[3133895],q);
+  for(const q of ['Ålesund','Alesund','alesund'])is(G.locFind(CITIES,q,'NO',1).map(c=>c[0]),[3163392],q);
+  for(const q of ['Svolvær','svolvaer'])is(G.locFind(CITIES,q,'NO',1).map(c=>c[0]),[3135020],q);
+});
+
+t('Ukrainian names are still found, the new small towns included',()=>{
+  const G=domain();
+  is(G.locFind(CITIES,'київ','',1).map(c=>c[0]),[703448]);
+  is(G.locFind(CITIES,'осло','',1).map(c=>c[0]),[3143244]);
+  is(G.locFind(CITIES,'берген','',1).map(c=>c[0]),[3161732]);
+  /* Yaremche, 8 094 people, was not in cities15000: its Ukrainian name is matched by transliteration. */
+  is(G.locFind(CITIES,'яремче','',1).map(c=>[c[0],c[1],c[5]]),[[709701,'Yaremche','Яремче']]);
 });
 
 t('the check is due once in 30 days, and a day after the signals disagreed',()=>{

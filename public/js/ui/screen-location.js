@@ -17,7 +17,7 @@
 
    The records and their rules: domain/geo.js. */
 
-let LOC_CITIES=null;        // the city list, once loaded (never with the page: ~1.5 MB, only when asked)
+let LOC_CITIES=null;        // the city list, once loaded (never with the page: 172 000 towns, 2.1 MB gzipped, only when asked)
 let LOC_LOADING=null, LOC_LOADERR=false, LOC_OPENING=false;
 
 /* ---------- names ---------- */
@@ -91,7 +91,7 @@ function locLoad(){
   if(LOC_LOADING)return LOC_LOADING;
   LOC_LOADERR=false;
   LOC_LOADING=fetch('data/cities.json').then(function(r){if(!r.ok)throw new Error('cities '+r.status);return r.json()})
-    .then(function(d){LOC_CITIES=Array.isArray(d&&d.rows)?d.rows:[];return LOC_CITIES})
+    .then(function(d){LOC_CITIES=locRows(d);return LOC_CITIES})
     .catch(function(){LOC_LOADERR=true;return null})
     .then(function(x){LOC_LOADING=null;
       /* The search that asked is still open: its results are drawn in place, the field untouched. */

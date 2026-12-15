@@ -1,10 +1,11 @@
-cities.json — the cities of 15 000 people or more.
+cities.json — the towns of 1 000 people or more.
 
 Data: GeoNames (https://www.geonames.org/), licensed under Creative Commons Attribution 4.0
-(CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). Taken from the geonamescache 3.0.2
-package (MIT), which ships GeoNames' cities15000 as JSON.
+(CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). Taken from GeoNames' own dump,
+cities1000.zip (https://download.geonames.org/export/dump/cities1000.zip).
 
 Changed by OVERHUMAN: only the id, name, coordinates (rounded to 0.01 degree), country,
-population (in thousands) and a Ukrainian name are kept; the Ukrainian names inside Ukraine are
-matched back from GeoNames' alternate names by transliteration, and those of a few cities outside
-Ukraine are written by hand. Built by docs/redesign/location-data.py.
+population (in thousands) and a Ukrainian name are kept; rows are grouped by country with each id
+written as the step from the one before; the Ukrainian names inside Ukraine are matched back from
+GeoNames' alternate names by transliteration, and those of a few cities outside Ukraine are
+written by hand. Built by docs/redesign/location-data.py.

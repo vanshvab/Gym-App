@@ -1,15 +1,17 @@
 """OVERHUMAN — builds the two data files behind Location (docs/redesign/location.md).
 
-  public/data/cities.json      the cities of 15 000 people or more, from GeoNames (geonames.org),
-                               CC BY 4.0; read from the geonamescache 3.0.2 package (MIT), which
-                               ships GeoNames' cities15000 as JSON. Coordinates to 0.01 degree.
+  public/data/cities.json      the towns of 1 000 people or more, from GeoNames (geonames.org),
+                               CC BY 4.0: the dump's cities1000.txt, unchanged, from
+                               https://download.geonames.org/export/dump/cities1000.zip.
+                               Coordinates to 0.01 degree. (Until 15 Dec it was cities15000 via the
+                               geonamescache package, and a town like Voss, 6 000 people, was not in it.)
   public/js/data/tz-country.js which country a phone's time zone is in, from the IANA tz
                                database's zone.tab (public domain) and the old names in
                                tzdata.zi that link to a zone in it (Europe/Kiev -> UA).
 
-  python3 -I docs/redesign/location-data.py <cities15000.json> <zone.tab> <tzdata.zi> <repo root>
+  python3 -I docs/redesign/location-data.py <cities1000.txt> <zone.tab> <tzdata.zi> <repo root>
 
-Ukrainian names: GeoNames' alternate names in the package carry no language, so a Cyrillic one
+Ukrainian names: GeoNames' alternate names in the dump carry no language, so a Cyrillic one
 is never taken on trust (it may be Russian or Belarusian). Inside Ukraine the English name is the
 national transliteration of the Ukrainian one, so the Cyrillic name that transliterates back to it
 exactly is taken; outside Ukraine only the hand-written names in HAND below. Everything else is
@@ -17,7 +19,14 @@ shown under its English name in both languages.
 """
 import json, sys, re, os
 src, ztab, tzzi, root = sys.argv[1:5]
-d = json.load(open(src, encoding='utf-8'))
+# cities1000.txt: one place per line, tab-separated (readme.txt of the dump): 0 geonameid, 1 name,
+# 2 asciiname, 3 alternatenames (comma-separated), 4 latitude, 5 longitude, 8 country code, 14 population
+d = []
+for line in open(src, encoding='utf-8'):
+    f = line.rstrip('\n').split('\t')
+    if len(f) < 15: continue
+    d.append({'geonameid': f[0], 'name': f[1], 'alternatenames': [a for a in f[3].split(',') if a],
+              'latitude': f[4], 'longitude': f[5], 'countrycode': f[8], 'population': int(f[14] or 0)})
 CYR = re.compile(r'^[Ѐ-ӿ’\'\- ]+$')
 
 import unicodedata
@@ -72,16 +81,26 @@ def uk_name(alts, name, cc, gid):
         hits = [a for a in hits if score(a) == best]
     return hits[0] if len(set(hits)) == 1 else ''
 rows = []
-for k, v in d.items():
+for v in d:
     if not v.get('name') or not v.get('countrycode'):
         continue
     rows.append([int(v['geonameid']), v['name'], round(float(v['latitude']), 2), round(float(v['longitude']), 2),
                  v['countrycode'], uk_name(v.get('alternatenames') or [], v['name'], v['countrycode'], int(v['geonameid'])), int(round((v.get('population') or 0) / 1000))])
-rows.sort(key=lambda r: -r[6])
-meta = {'source': 'GeoNames cities15000 (geonames.org), via the geonamescache 3.0.2 package (MIT)',
+rows.sort(key=lambda r: (-r[6], r[0]))
+# The file is lean, 172 000 towns: rows are grouped by country (the code is said once), sorted by id
+# inside it with each id written as the step from the one before, and the coordinates are whole
+# hundredths of a degree. locRows() in public/js/domain/geo.js turns it back into
+# [id, name, lat, lon, cc, uk, popK], biggest first. Raw 5.8 MB, 2.1 MB gzipped (JSON as before: 7.9 / 2.9).
+by = {}
+for r in sorted(rows, key=lambda r: (r[4], r[0])):
+    prev = by.setdefault(r[4], [0, []])
+    prev[1].append([r[0] - prev[0], r[1], int(round(r[2] * 100)), int(round(r[3] * 100)), r[5], r[6]])
+    prev[0] = r[0]
+meta = {'source': 'GeoNames cities1000 (geonames.org), https://download.geonames.org/export/dump/cities1000.zip',
         'licence': 'CC BY 4.0, https://creativecommons.org/licenses/by/4.0/',
-        'fields': ['id', 'name', 'lat', 'lon', 'cc', 'uk', 'popK']}
-json.dump({'meta': meta, 'rows': rows}, open(os.path.join(root, 'public', 'data', 'cities.json'), 'w', encoding='utf-8'),
+        'fields': ['idStep', 'name', 'lat100', 'lon100', 'uk', 'popK'], 'grouped': 'cc'}
+json.dump({'meta': meta, 'cc': {cc: by[cc][1] for cc in sorted(by)}},
+          open(os.path.join(root, 'public', 'data', 'cities.json'), 'w', encoding='utf-8'),
           ensure_ascii=False, separators=(',', ':'))
 
 zones = {}
