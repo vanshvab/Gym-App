@@ -122,14 +122,48 @@ function draftCursor(d){
    it cannot draw throws before the tab bar is rendered — a blank page with no
    way back to the button that would throw the workout away.
    Returns the draft, repaired in place, or null when nothing is left of it. */
+/* ---------- the rest after a working set ----------
+   One answer, read live: the rest chosen for this movement (in the workout,
+   en.rest; in the plan, slot.rest) and otherwise the one in Settings. A rest
+   is stored on an entry or a slot only when the person picked it for that
+   movement; everything else holds null and follows Settings, so changing the
+   setting changes the next timer — in a running workout and in every plan
+   (Ivan, 15 Dec: «І я не певен що таймер в налаштуваннях працює в
+   тренуванні» — it did not: the setting was copied into every slot and entry
+   when they were made). 150 s is the store's own default (core/store.js). */
+function restDefault(){return(ST.settings&&ST.settings.rest>0)?ST.settings.rest:150}
+function restFor(x){return(x&&x.rest>0)?x.rest:restDefault()}
+/* Before 15 Dec every slot and entry was made holding a copy of the setting,
+   so a copy cannot be told from a choice. Once per plan (and per draft), where
+   the state arrives: a rest equal to the setting as it stands is the copy and
+   becomes null. Nothing anyone sees changes at that moment — restFor gives
+   the same number — and from then on it follows Settings. A rest that differs
+   is kept: that one was picked. The record is marked (restOwn) so it is done
+   once: after it, a rest equal to the setting may well be a choice. Returns
+   true when it changed something. */
+function restOwnPlan(m){
+  if(!m||typeof m!=='object'||m.restOwn)return false;
+  const def=restDefault();
+  (Array.isArray(m.days)?m.days:[]).forEach(d=>(d&&Array.isArray(d.slots)?d.slots:[]).forEach(sl=>{
+    if(sl&&(!(sl.rest>0)||sl.rest===def))sl.rest=null}));
+  m.restOwn=true;return true;
+}
+function normalizeRest(){
+  let moved=false;
+  (Array.isArray(ST.mesos)?ST.mesos:[]).forEach(m=>{if(restOwnPlan(m))moved=true});
+  return moved;
+}
+
 function normalizeDraft(d){
   if(!d||typeof d!=='object')return null;
   if(!Array.isArray(d.entries))d.entries=[];
   d.entries=d.entries.filter(en=>en&&typeof en==='object'&&en.exId);
-  const rest=(ST.settings&&ST.settings.rest)||150;
+  /* A rest is a choice or nothing (restFor); a draft from before 15 Dec has
+     the setting copied into every entry, taken back once (restOwnPlan). */
+  const own=!!d.restOwn, def=restDefault();
   d.entries.forEach(en=>{
     en.sets=Array.isArray(en.sets)?en.sets.filter(s=>s&&typeof s==='object'):[];
-    if(!(en.rest>0))en.rest=rest;
+    if(!(en.rest>0)||(!own&&en.rest===def))en.rest=null;
     if(typeof en.note!=='string')en.note='';
   });
   if(!(d.started>0))d.started=Date.now();
@@ -140,6 +174,7 @@ function normalizeDraft(d){
   if(!d.fin||typeof d.fin!=='object')d.fin={};
   if(d.plan&&!Array.isArray(d.plan))delete d.plan;
   if(!restLeft(d.rest,Date.now()))d.rest=null;
+  d.restOwn=true;
   return d;
 }
 
@@ -179,7 +214,9 @@ function routineChanges(d){
     /* A recovery session is halved by the engine for one day only; its set
        count is not the plan's and is never written back. */
     if(!p.rec&&n>0&&n!==p.sets)out.push({t:'sets',exId:en.exId,src:en.src,from:p.sets,to:n});
-    if((en.rest||0)!==(p.rest||0))out.push({t:'rest',exId:en.exId,src:en.src,from:p.rest||0,to:en.rest||0});
+    /* Compared as the timer would run them: a movement left on the Settings
+       rest has nothing to write back, whatever that rest is today. */
+    if(restFor(en)!==restFor(p))out.push({t:'rest',exId:en.exId,src:en.src,from:restFor(p),to:restFor(en)});
     if((en.note||'')!==(p.note||''))out.push({t:'note',exId:en.exId,src:en.src,from:p.note||'',to:en.note||''});
   });
   plan.forEach((p,i)=>{if(!used[i])out.push({t:'remove',exId:p.exId,src:i})});

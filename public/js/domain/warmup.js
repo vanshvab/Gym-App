@@ -36,7 +36,7 @@ const WARM_BAR={barbell:20,smith:20};
 const WARM_REST_MIN=60, WARM_REST_MAX=90;
 function warmRest(en){
   if(en&&en.wrest>0)return en.wrest;
-  const r=(en&&en.rest>0)?en.rest:((ST.settings&&ST.settings.rest)||150);
+  const r=restFor(en);
   return Math.min(WARM_REST_MAX,Math.max(WARM_REST_MIN,Math.round(r/2/15)*15));
 }
 
