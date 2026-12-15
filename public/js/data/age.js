@@ -30,6 +30,9 @@ async function ageDeclare(decl){
   if(typeof BDAY==='function'&&BDAY())body.bday=BDAY();
   else if(typeof BORN==='function'&&BORN())body.born=BORN();
   const r=await api('age',{method:'POST',body:body});
+  /* Only the Worker's record is an answer (worker/age.js always says decl). A reply without it — an
+     older Worker, a page in between — would otherwise be read as "under 16" and shut an adult out. */
+  if(!r||typeof r.decl!=='boolean')throw new Error('age: the reply carries no answer');
   CL().age={decl:!!r.decl,born:r.born==null?null:r.born,bday:r.bday||null,at:r.at||Date.now()};
   save();
   return r;

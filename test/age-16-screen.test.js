@@ -89,6 +89,18 @@ async function run(lang){
   o.ivanFirst=await p.page.evaluate(()=>document.querySelector('#scrim .cnsheet').getAttribute('data-consent'));
   o.ivanRow=W.DB.db.prepare('SELECT decl,bday FROM account_age WHERE user_id=?').get(ivan.id);
   await p.close();
+
+  /* A reply that is no answer — an older Worker, a page in between, anything without decl. The adult
+     with a date in the profile was shut out as under 16 by an empty reply (typing-survives, 15 Dec). */
+  const adult=W.user('adult','Adult',{consent:false,age:false});
+  p=await boot({lang,seed:'lifter',state:SIGNIN(adult)+AGED(30)});
+  await wire(p.page,W,[]);
+  await p.page.route('**/api/age',r=>r.fulfill({status:200,contentType:'application/json',body:'{}'}));
+  await p.page.reload({waitUntil:'load'});
+  await p.page.waitForTimeout(1500);
+  o.blank=await gate(p.page);
+  o.blankAge=await p.page.evaluate(()=>CL().age);
+  await p.close();
   return o;
 }
 
@@ -106,6 +118,8 @@ async function run(lang){
       is(o.teenRow.decl,1); is(o.teenRow.bday,null); is(o.teen.under,false)});
     t(lang+': asked "are you 16 or over" although the birth date was in the profile',()=>{
       is(o.ivanFirst,'sync','the first question'); is(o.ivanRow&&o.ivanRow.decl,1); is(o.ivanRow&&o.ivanRow.bday,bdayOf(30))});
+    t(lang+': an adult with a birth date is not shut out as under 16 by a reply that carries no answer',()=>{
+      is(o.blank.under,false,'the under-16 screen'); ok(!(o.blankAge&&o.blankAge.decl===false),'stored '+JSON.stringify(o.blankAge))});
     if(lang==='en')t('en: nothing Ukrainian in the question or on the age screen',()=>{
       ok(!CYR.test(o.qText),o.qText); ok(!CYR.test(o.kid.text),o.kid.text)});
   }
