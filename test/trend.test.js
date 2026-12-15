@@ -4,10 +4,13 @@
    On Ivan's real Hevy export (test/fixtures/real/hevy-ivan-full-anon.csv, 1 May 2025 – 6 May 2026), the page's
    clock frozen the day after his last workout, so every number is fixed:
 
-   - the headline's number and its change against the week before, and the dashed average, equal what is
-     counted straight off the CSV here in Node (working sets: every row that is not a warm-up and has reps,
-     a time or a distance; volume: kg × reps of those rows; weeks start on Monday) — never off the screen's
-     own selectors;
+   - the headline (Ivan, 15 Dec: T1 and the comparison rule he approved): the average of the period's finished
+     weeks, the same number of weeks before it, the week still going against the same days of the week before,
+     no arrow and no colour that judges; the dashed average; each column read out — all equal what is counted
+     straight off the CSV here in Node (working sets: every row that is not a warm-up and has reps, a time or a
+     distance; volume: kg × reps of those rows; weeks start on Monday) — never off the screen's own selectors;
+   - the three things Ivan saw on 15 Dec, each its own test: «▲» when the week before was empty, an unfinished week
+     judged against a whole one, a year that compared a month with a month;
    - the record dots are liftNewBests, read in one pass (trdRecords): the pass equals the one-call-at-a-time
      function for every session of the year;
    - the finger on the chart: dragged sideways, the reading snaps to the column under the finger (the column
@@ -84,18 +87,25 @@ function csvWeek(a){
     ok(Object.keys(ODD).every(a=>a<addD(CUR,-7*26)),'a flagged set falls inside the half year read below: '+JSON.stringify(ODD));
   });
 
-  await t('12 wk, sets: the headline is this week\'s sets and its change against last week, from the CSV',async()=>{
-    const now=csvWeek(CUR), prev=csvWeek(addD(CUR,-7));
-    ok(now.sets>0&&now.sessions>0,'precondition: this week has workouts in the CSV');
-    const h=await pg.evaluate(()=>{const e=document.querySelector('#progtrend .tndhead');
-      const l=e.querySelector('.tndline .tnddl');return{big:e.querySelector('.tndbig b').textContent,line:l.textContent,cls:l.className,when:e.querySelector('.tndwhen').textContent}});
-    eq(h.big,String(now.sets),'the big number');
-    eq(h.when,'This week','the headline names the week');
-    const d=now.sets-prev.sets;
-    ok(d!==0,'precondition: the two weeks differ ('+now.sets+' / '+prev.sets+')');
-    ok(h.line.indexOf(String(Math.abs(d)))>=0,'the line "'+h.line+'" does not carry the change '+Math.abs(d));
-    ok(/\bok\b/.test(h.cls)===(d>0)&&/\bwarn\b/.test(h.cls)===(d<0),'the change is coloured '+h.cls+' for '+d);
-    ok((d>0?/▲/:/▼/).test(h.line),'the arrow does not point the way of '+d+': '+h.line);
+  /* The headline, as Ivan approved it on 15 Dec (T1): the average of the period's finished weeks, against as many
+     finished weeks right before it; the week still going only against the same days of the week before; no colour
+     that judges. Every number from the CSV, in Node. */
+  const mean=(a)=>a.reduce((s,x)=>s+x,0)/a.length;
+  const head=()=>pg.evaluate(()=>{const e=document.querySelector('#progtrend .tndhead');
+    return{when:e.querySelector('.tndwhen').textContent,big:e.querySelector('.tndbig b').textContent,unit:e.querySelector('.tndbig span').textContent,
+      lines:[...e.querySelectorAll('.tnddl')].map(l=>l.textContent),judged:document.querySelectorAll('#progtrend .ok,#progtrend .warn').length,
+      text:document.querySelector('#progtrend').textContent}});
+  const fmt=n=>n.toLocaleString('en-US');
+  /* the sets of the CSV from day a up to (not including) day b */
+  const csvSpan=(a,b)=>SETS.filter(x=>x.date>=a&&x.date<b).length;
+
+  await t('12 wk, sets: the big number is the average of the 11 finished weeks; the line is the 11 weeks before, from the CSV',async()=>{
+    const done=[],before=[];for(let i=1;i<=11;i++){done.push(csvWeek(addD(CUR,-7*i)).sets);before.push(csvWeek(addD(CUR,-7*(11+i))).sets)}
+    const h=await head();
+    eq(h.big,fmt(Math.round(mean(done))),'the big number ('+done.join('+')+' / 11)');
+    ok(/a week/.test(h.unit),'the unit says a week: '+h.unit);
+    eq(h.lines[0],'vs '+fmt(Math.round(mean(before)))+' a week in the 11 weeks before','the comparison ('+before.join('+')+' / 11)');
+    eq(h.judged,0,'a colour that judges in the card');
   });
 
   await t('12 wk, sets: the dashed average is the mean of the 11 finished weeks, from the CSV',async()=>{
@@ -105,47 +115,109 @@ function csvWeek(a){
     eq(got,want,'the average ('+s+' sets / 11 weeks)');
   });
 
-  await t('6 mo, volume: the headline, its change and the average are the CSV\'s kg × reps',async()=>{
-    await P.screen("viewSet('prog.period','6m');viewSet('prog.metric','vol');TAB='prog';NAV=[]",'#progtrend .tndchart');
-    const now=csvWeek(CUR), prev=csvWeek(addD(CUR,-7));
-    let s=0;for(let i=1;i<=25;i++)s+=csvWeek(addD(CUR,-7*i)).vol;
-    const r=await pg.evaluate(()=>({big:document.querySelector('#progtrend .tndbig').textContent,line:document.querySelector('#progtrend .tndline .tnddl').textContent,
-      avg:document.querySelector('#progtrend .tndavgv').textContent}));
-    const big=now.vol>=10000?(Math.round(now.vol/100)/10).toLocaleString('en-US')+'t':Math.round(now.vol).toLocaleString('en-US')+'kg';
-    eq(r.big.replace(/[\s,  ]/g,''),big.replace(/,/g,''),'this week\'s volume');
-    const d=Math.round(now.vol-prev.vol), dk=Math.abs(d)>=10000?String(Math.round(Math.abs(d)/100)/10):String(Math.abs(d));
-    ok(r.line.replace(/[\s,  ]/g,'').indexOf(dk)>=0,'the change '+d+' kg is not in "'+r.line+'"');
-    const avg=s/25, want=avg>=1000?String(Math.round(avg)/1000):String(Math.round(avg));
-    /* the axis writes a thousand kg as 1 (tonnes); the label keeps the app's own number format */
-    const got=r.avg.replace(/[\s,  ]/g,'');
-    ok(Math.abs(parseFloat(got)-(avg>=1000?Math.round(avg)/1000:Math.round(avg)))<0.05,'the average '+got+' against '+want+' (mean of 25 finished weeks)');
+  /* Ivan, 15 Dec: «Завжди показує що прогресую, хоч це і не правда» — this week had 10 sets in four days, the
+     week before none, and the card said «▲ 10 sets vs the week before» in green. */
+  await t('the trend says ▲ when the week before was empty — it must not: no arrow, no colour, the open week is not the headline',async()=>{
+    await P.screen("viewSet('prog.period','4w');viewSet('prog.metric','sets');TAB='prog';NAV=[]",'#progtrend .tndchart');
+    ok(csvWeek(CUR).sets>0&&csvWeek(addD(CUR,-7)).sets===0,'precondition: this week has sets in the CSV and the week before none');
+    const h=await head();
+    const arrow=h.text.match(/.{0,20}[▲▼].{0,30}/);
+    ok(!arrow,'an arrow in the card: '+(arrow&&arrow[0]));
+    eq(h.judged,0,'a colour that judges in the card');
+    const done=[1,2,3].map(i=>csvWeek(addD(CUR,-7*i)).sets);
+    eq(h.big,fmt(Math.round(mean(done))),'the big number is the 3 finished weeks ('+done.join('+')+' / 3), not this week');
   });
 
-  /* Every column read in turn, as the finger reads it: its own number and its change against the column before
-     (the first one against the week before the chart), from the CSV; and one headline height for all of them, on
-     the sets chart and on the stimulating-reps one, where a week with no RIR writes a longer line. */
-  await t('12 wk: every column read out says its week\'s sets and the change against the week before, from the CSV; the headline never changes height',async()=>{
+  await t('an unfinished week is not judged against a whole one: it is said against the same days of the week before',async()=>{
+    const days=Math.round((new Date(TODAY)-new Date(CUR))/864e5)+1, prev=addD(CUR,-7);
+    const v=csvSpan(CUR,addD(TODAY,1)), p=csvSpan(prev,addD(prev,days));
+    const h=await head();
+    eq(h.lines[1],'First '+days+' days of this week: '+v+' · last week: '+p,'the open week ('+days+' days)');
+    const done=[1,2,3].map(i=>csvWeek(addD(CUR,-7*i)).sets), before=[4,5,6].map(i=>csvWeek(addD(CUR,-7*i)).sets);
+    eq(h.lines[0],'vs '+fmt(Math.round(mean(before)))+' a week in the 3 weeks before','the finished weeks against the 3 before');
+    /* the column still going is an outline, never a full bar */
+    const so=await pg.evaluate(()=>{const b=[...document.querySelectorAll('#progtrend .tndbar')];return{last:b[b.length-1].classList.contains('so'),n:b.filter(x=>x.classList.contains('so')).length}});
+    ok(so.last&&so.n===1,'the open week is drawn as "so far": '+JSON.stringify(so));
+  });
+
+  /* Ivan, 15 Dec: «Обрав рік а порівнює з попереднім місяцем» — with 1 yr chosen the card said «This month ·
+     54 sets · ▼ 54 sets vs the month before»: half a December against all of November. */
+  await t('choosing a year does not compare a month with a month',async()=>{
+    await P.screen("viewSet('prog.period','1y');viewSet('prog.metric','sets');TAB='prog';NAV=[]",'#progtrend .tndchart');
+    const mon=k=>{const d=new Date(TODAY+'T12:00:00Z');d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()-k);return d.toISOString().slice(0,10)};
+    const mSets=k=>csvSpan(mon(k),mon(k-1));
+    const done=[];for(let k=1;k<=11;k++)done.push(mSets(k));
+    const h=await head();
+    ok(/12 months/.test(h.when),'the headline names the year: '+h.when);
+    eq(h.big,fmt(Math.round(mean(done))),'the big number is the 11 finished months ('+done.join('+')+' / 11)');
+    ok(/a month/.test(h.unit),'a month on average: '+h.unit);
+    ok(!/[▲▼]/.test(h.text)&&!h.judged,'an arrow or a colour in the card');
+    /* the 11 months before the year are not in the log (it starts on 1 May 2025): no comparison, the last full month as it was */
+    eq(h.lines[0],'Last full month, April: '+mSets(1),'the line under the number');
+    const days=+TODAY.slice(8), v=csvSpan(mon(0),addD(TODAY,1)), p=csvSpan(mon(1),addD(mon(1),days));
+    eq(h.lines[1],'First '+days+' days of this month: '+v+' · last month: '+p,'May so far against the same days of April');
+    ok(p!==mSets(1),'precondition: the same days of April ('+p+') are not all of April ('+mSets(1)+')');
+  });
+
+  await t('stimulating reps with no RIR in the period: no number and nothing to compare',async()=>{
+    await P.screen("viewSet('prog.period','4w');viewSet('prog.metric','stim');TAB='prog';NAV=[]",'#progtrend .tndchart');
+    ok([1,2,3].every(i=>!csvWeek(addD(CUR,-7*i)).rated),'precondition: no RPE in the 3 finished weeks of the CSV');
+    const h=await head(), row=await pg.evaluate(()=>{const r=document.querySelector('#progtrend .tndrow[data-m="stim"]');return{v:r.querySelector('b').textContent,vs:r.querySelector('.tndvs').textContent}});
+    eq(h.big,'—','the big number');
+    eq(h.lines.length,0,'lines under it: '+h.lines.join(' | '));
+    eq(row.vs,'','the list row compares: '+JSON.stringify(row));
+    await P.screen("viewSet('prog.metric','sets');viewSet('prog.period','12w');TAB='prog';NAV=[]",'#progtrend .tndchart');
+  });
+
+  await t('6 mo, volume: the average of the 25 finished weeks and the 25 before are the CSV\'s kg × reps',async()=>{
+    await P.screen("viewSet('prog.period','6m');viewSet('prog.metric','vol');TAB='prog';NAV=[]",'#progtrend .tndchart');
+    const done=[],before=[];for(let i=1;i<=25;i++){done.push(csvWeek(addD(CUR,-7*i)).vol);before.push(csvWeek(addD(CUR,-7*(25+i))).vol)}
+    const h=await head(), avg=mean(done), pv=mean(before);
+    const kg=v=>v>=10000?String(Math.round(v/100)/10):String(Math.round(v));
+    eq(h.big.replace(/[\s,  ]/g,''),kg(avg),'the average a week ('+Math.round(avg)+' kg)');
+    ok(h.lines[0].replace(/[\s,  ]/g,'').indexOf(kg(pv))>=0,'the 25 weeks before ('+Math.round(pv)+' kg) are not in "'+h.lines[0]+'"');
+    const got=(await pg.evaluate(()=>document.querySelector('#progtrend .tndavgv').textContent)).replace(/[\s,  ]/g,'');
+    ok(Math.abs(parseFloat(got)-(avg>=1000?Math.round(avg)/1000:Math.round(avg)))<0.05,'the dashed average '+got);
+  });
+
+  /* Every column read in turn, as the finger reads it: its own number, the period's average under it, never an
+     arrow or a colour; the list under the chart says that column's numbers; one headline height for all of them,
+     on the sets chart and on the stimulating-reps one, where a week with no RIR writes a longer line. */
+  await t('12 wk: every column read out says its week\'s sets and the period average, from the CSV; the list follows; the headline never changes height',async()=>{
     await P.screen("viewSet('prog.period','12w');viewSet('prog.metric','sets');TAB='prog';NAV=[]",'#progtrend .tndchart');
     const got=await pg.evaluate(()=>{const c=document.querySelector('#progtrend'),st=trdState(c),o=[];
-      for(let i=1;i<st.rows.length;i++){trdShow(c,i);const h=c.querySelector('.tndhead'),l=h.querySelector('.tndline .tnddl');
-        o.push({a:st.rows[i].a,big:h.querySelector('.tndbig b').textContent,line:l.textContent,cls:l.className,h:h.getBoundingClientRect().height})}
+      for(let i=1;i<st.rows.length;i++){trdShow(c,i);const h=c.querySelector('.tndhead');
+        o.push({a:st.rows[i].a,big:h.querySelector('.tndbig b').textContent,lines:[...h.querySelectorAll('.tnddl')].map(l=>l.textContent),
+          judged:c.querySelectorAll('.ok,.warn').length,row:c.querySelector('.tndrow[data-m="sets"] b').textContent,h:h.getBoundingClientRect().height})}
       trdShow(c,null);return o});
     eq(got.length,12,'columns');
-    let moved=0;
+    let s=0;for(let i=1;i<=11;i++)s+=csvWeek(addD(CUR,-7*i)).sets;
+    const avg='Period average: '+fmt(Math.round(s/11))+' a week';
     got.forEach(g=>{
-      const now=csvWeek(g.a).sets, d=now-csvWeek(addD(g.a,-7)).sets;
-      eq(g.big,String(now),'the week of '+g.a);
-      if(!d)ok(!/[▲▼]/.test(g.line)&&!/\b(ok|warn)\b/.test(g.cls),'the week of '+g.a+' did not change and says "'+g.line+'"');
-      else{ok((d>0?/▲/:/▼/).test(g.line)&&g.line.indexOf(String(Math.abs(d)))>=0,'the week of '+g.a+': change '+d+', the line says "'+g.line+'"');
-        ok(/\b(ok|warn)\b/.test(g.cls)&&g.cls.indexOf(d>0?'ok':'warn')>=0,'the week of '+g.a+' is coloured '+g.cls);moved++}
+      const now=csvWeek(g.a).sets;
+      eq(g.big,fmt(now),'the week of '+g.a);
+      eq(g.row,fmt(now),'the list row for the week of '+g.a);
+      eq(g.lines[0],avg,'the week of '+g.a);
+      ok(!g.lines.some(l=>/[▲▼]/.test(l))&&!g.judged,'the week of '+g.a+' is judged: '+g.lines.join(' | '));
     });
-    ok(moved>=4,'precondition: weeks that changed ('+moved+')');
     ok(new Set(got.map(g=>g.h.toFixed(1))).size===1,'the headline height moved: '+[...new Set(got.map(g=>g.h.toFixed(1)))].join(', '));
     const stim=await pg.evaluate(()=>{viewSet('prog.metric','stim');uiRedraw('progtrend',progTrendHTML());
       const c=document.querySelector('#progtrend'),st=trdState(c),o=[];
       for(let i=1;i<st.rows.length;i++){trdShow(c,i);o.push(c.querySelector('.tndhead').getBoundingClientRect().height)}
       trdShow(c,null);viewSet('prog.metric','sets');return o});
     ok(new Set(stim.map(h=>h.toFixed(1))).size===1,'stimulating reps: the headline height moved: '+[...new Set(stim.map(h=>h.toFixed(1)))].join(', '));
+  });
+
+  await t('the list under the chart: a tap on a row makes it the chart\'s metric, and it is kept',async()=>{
+    await P.screen("viewSet('prog.period','12w');viewSet('prog.metric','sets');TAB='prog';NAV=[]",'#progtrend .tndchart');
+    const rows=await pg.evaluate(()=>[...document.querySelectorAll('#progtrend .tndrow')].map(r=>({m:r.dataset.m,h:r.getBoundingClientRect().height,on:r.getAttribute('aria-checked')})));
+    eq(rows.map(r=>r.m).join(','),'sets,stim,vol,n,dur','the five metrics');
+    ok(rows.every(r=>r.h>=44),'a row under 44 px: '+JSON.stringify(rows));
+    await pg.tap('#progtrend .tndrow[data-m="vol"]');await P.settled();
+    const r=await pg.evaluate(()=>({kept:viewOf('prog.metric',''),on:document.querySelector('#progtrend .tndrow[data-m="vol"]').getAttribute('aria-checked'),
+      label:document.querySelector('#progtrend .tndchart').getAttribute('aria-label')}));
+    eq(r.kept,'vol','prog.metric');eq(r.on,'true','the row is marked');ok(/Volume/.test(r.label),'the chart is not volume: '+r.label);
+    await pg.evaluate(()=>trdMetric('sets',null));await P.settled();
   });
 
   await t('every record dot: one pass over the year says what liftNewBests says for each session',async()=>{
@@ -179,6 +251,7 @@ function csvWeek(a){
       sel:c.__trd?c.__trd.sel:null}});
   /* the column whose hit area is under (x, y), as the browser finds it */
   const under=(x,y)=>pg.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);return e&&e.classList.contains('tndhit')?+e.dataset.i:null},[x,y]);
+  const DEFWHEN=await pg.evaluate(()=>document.querySelector('#progtrend .tndwhen').textContent);
   const cols=await pg.evaluate(()=>[...document.querySelectorAll('#progtrend .tndhit')].map(h=>{const r=h.getBoundingClientRect();return{i:+h.dataset.i,l:r.left,w:r.width,y:r.top+r.height*0.6}}));
 
   await t('the finger: dragged sideways the reading snaps to the column under it; the chart stays put; the headline keeps its height',async()=>{
@@ -215,7 +288,7 @@ function csvWeek(a){
     await pg.touchscreen.tap(cols[k].l+cols[k].w/2,cols[k].y);await pg.waitForTimeout(80);
     const s1=await look();
     eq(s1.sel,null,'still reading a column');
-    eq(s1.when,'This week','the headline is back');
+    eq(s1.when,DEFWHEN,'the headline is back');
     ok(!s1.vis,'the reading line is still shown');
     ok(s0.when!==s1.when,'precondition: it was reading another week');
   });
@@ -236,7 +309,7 @@ function csvWeek(a){
     ok(a.txt.indexOf(String(csvWeek(a.wk).sets))>=0&&a.txt.indexOf(a.when.split(' ')[0])>=0,'the spoken value "'+a.txt+'" is not that week ('+a.when+', '+csvWeek(a.wk).sets+' sets)');
     await pg.keyboard.press('Home');eq(await pg.evaluate(()=>document.querySelector('#progtrend').__trd.sel),1,'Home');
     await pg.keyboard.press('Enter');eq((await look()).sel,null,'Enter');
-    eq((await look()).when,'This week','the headline is back');
+    eq((await look()).when,DEFWHEN,'the headline is back');
     /* a mouse: a click reads the column under it, a second click on it puts the headline back */
     await pg.waitForTimeout(700);
     const c5=await pg.evaluate(()=>{const r=document.querySelector('#progtrend .tndhit[data-i="5"]').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]});
@@ -248,7 +321,7 @@ function csvWeek(a){
     await P.screen("viewSet('prog.period','1y');viewSet('prog.period','6m');viewSet('prog.metric','stim');TAB='prog';NAV=[]",'#progtrend .tndchart');
     let a=null;for(let i=25;i>=1&&!a;i--){const w=addD(CUR,-7*i),x=csvWeek(w);if(x.sets>0&&!x.rated)a=w}
     ok(a,'precondition: the CSV has a week with sets and no RPE in the last half year');
-    const r=await pg.evaluate(a=>{const c=document.querySelector('#progtrend'),rows=trdState(c).rows,i=rows.findIndex(r=>r.a===a);
+    const r=await pg.evaluate(a=>{const c=document.querySelector('#progtrend'),rows=trdState(c).rows,i=rows.findIndex(r=>r&&r.a===a);
       const h=c.querySelector('.tndhit[data-i="'+i+'"]');trdShow(c,i);
       const hx=+h.getAttribute('x')+(+h.getAttribute('width'))/2, at=q=>[...c.querySelectorAll(q)].some(b=>Math.abs(+b.getAttribute('x')+(+b.getAttribute('width'))/2-hx)<0.6);
       return{i,big:c.querySelector('.tndbig b').textContent,stub:at('.tndnorir'),bar:at('.tndbar'),lab:c.querySelector('.tndchart').getAttribute('aria-valuetext')}},a);

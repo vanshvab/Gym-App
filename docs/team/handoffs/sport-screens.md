@@ -1,5 +1,23 @@
 # Sport screens — handoff
 
+## State (15 Dec): Trend is T1
+
+Ivan picked T1 on 15 Dec («Т1. Але це всі тренди? Ми мали більше данних. Більше візуалу. Хіба ні?») after two rounds
+of pictures (S1 range slider / S2 swipe cards, then T1 list / T2 menus / T3 one card). Branch `sport/trend-t1`.
+- Trend card: the period on top; the average of the period's finished weeks (months) a week (month), «vs N a week in
+  the K weeks before» only when the log reaches that far (else the last full week or month as it was), the week or
+  month still going only against the same days of the one before it; no arrow, no ok/warn colour. Chart unchanged
+  (records, empty tick, no-RIR stub, average, scrub `role="slider"`), the open column a dashed "so far" outline.
+  The five metrics as a list under the chart (`role="radio"`, kept as `prog.metric`): with no finger, the period's
+  average and the one before; reading a column, that column's numbers and the period average (the old four facts).
+  The record count sits by the dates. Sets by muscle is its own block (#progtrmus) and follows the lit column.
+- Workouts are an average with one decimal (0.7 a week): every row of the list then means the same thing.
+- Stim reps average only the weeks with RIR; none in the period: "—" and no comparison.
+- The comparison is this card's helper (`trdData`/`trdMean`), to be swapped for `domain/compare.js` (`cmpPeriod`)
+  once that is on main.
+- Regression tests in `trend.test.js`: «the trend says ▲ when the week before was empty», «an unfinished week is
+  not judged against a whole one», «choosing a year does not compare a month with a month»; each fails on #72.
+
 ## State (14 Dec)
 
 Analytics › Gym › Trend (option A) and Progress by exercise (option P2) are built as Ivan approved them on 14 Dec:
