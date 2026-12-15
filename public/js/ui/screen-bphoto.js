@@ -194,15 +194,13 @@ function bpCamSync(screen){
 }
 /* The camera was refused: the viewfinder says why, the shutter goes, and the
    gallery becomes the main button (design audit D11). The screen is drawn
-   again as it is without a camera, the bar in one piece fading in: nothing on
-   it slides to its new place. */
+   again as it is without a camera, the bar in one piece: nothing on it slides
+   to its new place. No fade: a button half faded in reads at 4.15:1, under the
+   4.5 every text needs (a11y-lint, photo camera, red on #123). */
 function bpCamRefused(){
   BPCAM_NO=true;
   const c=NAV[NAV.length-1]; if(!c||c.screen!=='bpCam')return;
   if(typeof renderBg==='function')renderBg();
-  /* The buttons fade in, not the bar: its backing stays solid over the page. */
-  if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  document.querySelectorAll('.k-bar>*').forEach(function(e){if(e.animate)e.animate([{opacity:0},{opacity:1}],{duration:180,easing:'ease-out'})});
 }
 function bpCamStop(){
   if(CAM.owner==='bpcam'||CAM.paused==='bpcam')camClose();
