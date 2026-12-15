@@ -14,7 +14,8 @@ strings('coach',{
   indirect:    ['indirect sets: {n}', 'непрямих сетів: {n}'],
   noSet:       ['not a single set', 'жодного сету'],
   oneSession:  ['sets in one session: {n}', 'сетів за одне тренування: {n}'],
-  pace:        ['{sign}{kg} kg/week · {pct}% of bodyweight', '{sign}{kg} кг/тиждень · {pct}% ваги'],
+  /* The percent carries the same sign as the kilograms: −1.39 kg is −1.64 %, never 1.64 % (audit U5/N23). */
+  pace:        ['{sign}{kg} kg/week · {sign}{pct}% of bodyweight', '{sign}{kg} кг/тиждень · {sign}{pct}% ваги'],
 
   nodataT:     ['No data yet', 'Даних ще немає'],
   nodataP:     ['Log 2–3 workouts. Then advice worked out from your own numbers — sets, weight, reps — appears here.',
@@ -39,7 +40,8 @@ strings('coach',{
   overmrvPRun: ['MRV is the ceiling: past that many sets a week the muscle can no longer recover, and results fall instead of growing. This counts the sets done together with the ones still in this week’s plan. Take 2–4 sets a week off these groups. If you already feel tired all over, do a light week.',
                 'MRV — стеля: більше сетів на тиждень м’яз уже не встигає відновити, і результати падають замість росту. Тут пораховано зроблені сети разом із тими, що ще стоять у плані на цей тиждень. Забери в цих груп по 2–4 сети на тиждень. Якщо втома вже відчувається в усьому тілі — зроби легкий тиждень.'],
 
-  failS:       ['{n} of {tot} sets in 28 days · {pct}%', '{n} із {tot} сетів за 28 днів · {pct}%'],
+  /* {tot} counts the sets that carry a RIR, and the line says so (audit T16). */
+  failS:       ['{n} of {tot} sets with RIR in 28 days · {pct}%', '{n} із {tot} сетів із RIR за 28 днів · {pct}%'],
   failT:       ['Too many sets to failure', 'Забагато сетів до відмови'],
   failP:       ['These are sets where you had nothing left for another rep, though the plan did not ask for it. Failure tires you far more than a set with 1–2 reps in reserve and gives almost as much growth. So you burn out sooner and get less useful work done. Stop at the RIR in the week’s plan; failure, if anywhere, on the last set of an exercise.',
                 'Це сети, де сил на ще один повтор уже не було, хоча план цього не вимагає. Відмова втомлює значно сильніше, ніж сет із 1–2 повторами в запасі, а росту дає майже стільки ж. Через це ти швидше видихаєшся і встигаєш зробити менше корисної роботи. Зупиняйся на RIR, який стоїть у плані тижня; до відмови — хіба останній сет вправи.'],
@@ -47,9 +49,21 @@ strings('coach',{
   rirlowP:     ['In these sets the reserve (RIR) was smaller than the week’s target — say the target was RIR 3 and you logged RIR 1. The first weeks of a block should be moderate: the reserve is what lets you add weight or reps every week. Give everything at the start and there is nowhere left to grow. Take a little less weight, or stop a rep or two earlier.',
                 'У цих сетах запас (RIR) менший за ціль тижня. Наприклад, ціль RIR 3, а записано RIR 1. Перші тижні блоку мають бути помірними: запас потрібен, щоб щотижня додавати вагу чи повтори. Якщо на старті все віддати, далі рости нема куди. Візьми трохи меншу вагу або зупиняйся на повтор-два раніше.'],
   rirokT:      ['RIR within the plan', 'RIR у межах плану'],
-  rirokS:      ['to failure off plan: {n} of {tot} sets in 28 days', 'до відмови поза планом: {n} із {tot} сетів за 28 днів'],
+  rirokS:      ['to failure off plan: {n} of {tot} sets with RIR in 28 days', 'до відмови поза планом: {n} із {tot} сетів із RIR за 28 днів'],
   rirokP:      ['You stop your sets where the plan asks: with a few reps in reserve and no needless failure. That way fatigue builds gradually and you have the strength for the whole block.',
                 'Ти зупиняєш сети там, де просить план: із запасом у кілька повторів, без зайвих відмов. Так втома росте поступово, і сил вистачає на весь блок.'],
+
+  /* No session of the 28 days was in a block: each set is measured against
+     RIR 2, and there is no plan to be within (audit T16). */
+  failPNo:     ['These are sets where you had nothing left for another rep. With no program, each set is measured against RIR 2: two reps left in reserve. Failure tires you far more than a set with 1–2 reps in reserve and gives almost as much growth. So you burn out sooner and get less useful work done. Stop with two reps in reserve; failure, if anywhere, on the last set of an exercise.',
+                'Це сети, де сил на ще один повтор уже не було. Без програми кожен сет порівнюється з RIR 2 — двома повторами в запасі. Відмова втомлює значно сильніше, ніж сет із 1–2 повторами в запасі, а росту дає майже стільки ж. Через це ти швидше видихаєшся і встигаєш зробити менше корисної роботи. Зупиняйся, коли в запасі два повтори; до відмови — хіба останній сет вправи.'],
+  rirlowTNo:   ['Sets heavier than RIR 2', 'Сети важчі за RIR 2'],
+  rirlowPNo:   ['In these sets the reserve (RIR) was under 2 — say you logged RIR 1 or 0. With no program, each set is measured against RIR 2. The reserve is what lets you add weight or reps every week; give everything now and there is nowhere left to grow. Take a little less weight, or stop a rep or two earlier.',
+                'У цих сетах запас (RIR) менший за 2 — наприклад, записано RIR 1 чи 0. Без програми кожен сет порівнюється з RIR 2. Запас потрібен, щоб щотижня додавати вагу чи повтори; якщо віддати все зараз, далі рости нема куди. Візьми трохи меншу вагу або зупиняйся на повтор-два раніше.'],
+  rirokTNo:    ['Reserve on target: RIR 2', 'Запас у межах цілі: RIR 2'],
+  rirokSNo:    ['to failure: {n} of {tot} sets with RIR in 28 days', 'до відмови: {n} із {tot} сетів із RIR за 28 днів'],
+  rirokPNo:    ['With no program, each set is measured against RIR 2: two reps left in reserve. You stop your sets around there, with no needless failure. That way fatigue builds gradually and you keep the strength to add weight or reps.',
+                'Без програми кожен сет порівнюється з RIR 2 — двома повторами в запасі. Ти зупиняєш сети приблизно там, без зайвих відмов. Так втома росте поступово, і сил вистачає, щоб додавати вагу чи повтори.'],
 
   undermevT:   ['Fewer sets than MEV', 'Сетів менше за MEV'],
   slowmevT:    ['Slow growth', 'Повільний ріст'],
@@ -76,10 +90,12 @@ strings('coach',{
   strdownPCut: ['The numbers are e1RM: an estimate of the weight you could lift once. On the left, your best result before; on the right, your best over the last three sessions. A 5% drop is roughly two reps fewer at the same weight. The usual cause is fatigue or short sleep, and on a cut also too big a calorie deficit. If several exercises drop at once, take a lighter week. If it is one, check your form and whether the weight is too heavy.',
                 'Числа — це e1RM: оцінка ваги, яку ти підіймеш на один раз. Ліворуч — найкращий результат раніше, праворуч — найкращий за три останні тренування. Падіння на 5% — це приблизно мінус два повтори з тією ж вагою. Найчастіше причина — втома або недосип, а на сушці ще й завеликий дефіцит калорій. Якщо падає одразу кілька вправ — зроби легший тиждень. Якщо одна — перевір техніку і чи не завелика вага.'],
   flatT:       ['No progress', 'Без прогресу'],
-  flatS:       {en:{one:'{n} exercise · 3 sessions without a gain',other:'{n} exercises · 3 sessions without a gain'},
-                uk:{one:'{n} вправа · 3 тренування без приросту',few:'{n} вправи · 3 тренування без приросту',many:'{n} вправ · 3 тренування без приросту',other:'{n} вправи · 3 тренування без приросту'}},
-  flatP:       ['The numbers are e1RM: an estimate of the weight you could lift once. On the left, your best result before; on the right, your best over the last three sessions. In these exercises it has not grown, in weight or in reps. Next time try adding one rep or the smallest weight step. If that does not work, check sleep and food first. If the exercise still stands still, swap it for a similar one in the next block.',
-                'Числа — це e1RM: оцінка ваги, яку ти підіймеш на один раз. Ліворуч — найкращий результат раніше, праворуч — найкращий за три останні тренування. У цих вправах він не зріс ні вагою, ні повторами. Спробуй наступного разу додати один повтор або найменший крок ваги. Не виходить — спершу перевір сон і їжу. Якщо вправа стоїть далі, заміни її на схожу в наступному блоці.'],
+  /* Only lifts whose best moved less than one rep in ten (audit T4: +7.6 % and
+     −19 % were listed as "without a gain"). */
+  flatS:       {en:{one:'{n} exercise · 3 sessions without a clear gain',other:'{n} exercises · 3 sessions without a clear gain'},
+                uk:{one:'{n} вправа · 3 тренування без помітного приросту',few:'{n} вправи · 3 тренування без помітного приросту',many:'{n} вправ · 3 тренування без помітного приросту',other:'{n} вправи · 3 тренування без помітного приросту'}},
+  flatP:       ['The numbers are e1RM: an estimate of the weight you could lift once. On the left, your best result before; on the right, your best over the last three sessions. In these exercises it moved by less than one rep in ten (2.5 %), up or down: it is standing still. Next time try adding one rep or the smallest weight step. If that does not work, check sleep and food first. If the exercise still stands still, swap it for a similar one in the next block.',
+                'Числа — це e1RM: оцінка ваги, яку ти підіймеш на один раз. Ліворуч — найкращий результат раніше, праворуч — найкращий за три останні тренування. У цих вправах різниця менша за один повтор із десяти (2,5 %) — вгору чи вниз: вправа стоїть. Спробуй наступного разу додати один повтор або найменший крок ваги. Не виходить — спершу перевір сон і їжу. Якщо вправа стоїть далі, заміни її на схожу в наступному блоці.'],
 
   /* bodyweight against the goal, when the diet phase has nothing to measure with */
   paceLine:    {en:{one:'{pace} · weigh-ins: {w} over {n} day',other:'{pace} · weigh-ins: {w} over {n} days'},
@@ -125,6 +141,20 @@ strings('coach',{
                 "Вага зростає — отже, зараз ти їси більше, ніж витрачаєш, навіть якщо здається, що їжі мало."],
   cutupDo1:    ["Reaching the target pace takes a lower daily intake than now.",
                 "Щоб вийти на цільовий темп, потрібно їсти менше, ніж зараз."],
+  /* The right way, but slower than the band (U4: a slow gain read "Weight is
+     not rising … the trend is flat", a slow loss "barely moving … flat"). */
+  bulkunderT:  ["Weight is rising slower than the target pace",
+                "Вага зростає повільніше за цільовий темп"],
+  bulkunderP:  ["The target pace for your gain is {plo}–{phi}% of bodyweight a week: {lo}–{hi} kg for you. Your trend is rising, but slower than that: you eat a little more than you burn, not enough for the target pace. Reaching it takes a higher daily intake than now. The next check-in recalculates the targets from these days.",
+                "Цільовий темп набору — {plo}–{phi}% ваги на тиждень: для тебе {lo}–{hi} кг. Твій тренд зростає, але повільніше: ти їси трохи більше, ніж витрачаєш, та цього замало для цільового темпу. Щоб вийти на нього, потрібно їсти більше, ніж зараз. Наступний чек-ін перерахує цілі з цих днів."],
+  bulkunderWhy:["Your weight is going up, but slower than the target pace: you eat only a little more than you burn.",
+                "Вага зростає, але повільніше за цільовий темп: ти їси лише трохи більше, ніж витрачаєш."],
+  cutunderT:   ["Weight is falling slower than the target pace",
+                "Вага знижується повільніше за цільовий темп"],
+  cutunderP:   ["The target pace on your cut is {plo}–{phi}% of bodyweight a week: {lo}–{hi} kg for you. Your trend is falling, but slower than that: there is a deficit, smaller than the target pace needs. Reaching it takes a lower daily intake than now; training volume does not need to change for it. The next check-in recalculates the targets from these days.",
+                "Цільовий темп сушки — {plo}–{phi}% ваги на тиждень: для тебе {lo}–{hi} кг. Твій тренд знижується, але повільніше: дефіцит є, проте менший, ніж потрібно для цільового темпу. Щоб вийти на нього, потрібно їсти менше, ніж зараз; обʼєм тренувань для цього змінювати не потрібно. Наступний чек-ін перерахує цілі з цих днів."],
+  cutunderWhy: ["Your weight is going down, but slower than the target pace: the deficit is smaller than the pace needs.",
+                "Вага знижується, але повільніше за цільовий темп: дефіцит менший, ніж потрібно для цього темпу."],
   bulkfastT:   ["Weight is rising faster than the target pace",
                 "Вага зростає швидше за цільовий темп"],
   bulkfastP:   ["The target pace for your gain is {plo}–{phi}% of bodyweight a week: {lo}–{hi} kg for you. Muscle grows no faster with more food; the gain above this pace is stored mostly as fat. A 200–300 kcal lower daily intake corresponds to the target pace.",

@@ -26,3 +26,27 @@ Statistics audit fixes, zone ai (Ivan: «Перевір всі правила к
 - A bulk that gains but too slowly (for example +0.05 kg a week) still reads "Weight is not rising … the trend is
   flat"; a cut that loses too slowly reads "barely moving … flat". Both are near-true; not in U4's finding.
 - explain.js still holds Ukrainian literal templates for every other code (brains' zone).
+
+## Wave 2 (15 Dec, branch wave2/coach)
+
+Ivan: «Всі неточності чи помилки теж виправити по всіх аналізах»; N2 «Так»; N1 «ТАК».
+
+- U5/N23: the pace percent carries its sign; bodyWeight block references recaptured (that block only).
+- N2/U11: the weekly report covers seven whole days ending the day BEFORE the due day (default Fri 18:00 → Fri–Thu),
+  so it reads the same at Friday 19:00 and Saturday morning; the header names the weekdays ("пт, 4 груд. – чт, 10 груд.").
+  The Worker's push key moved with it (first day = due day − 7). A stored AI summary keyed by the old Saturday start is
+  not reused for the week of the change (one new AI call).
+- N1 (weekly side): food is judged against `dayTargets(d)`, which on wave2/food reads the targets in force on the day
+  (`dayTargetOn`, nutrition's; older than the journal → today's targets).
+- N10: "Protein on target" uses the food engine's one bar (`weeklyProtLow`: reached from `PROT_NEAR` = 90 % of the
+  target in the simple mode, S60; ±`FOOD_PRO_EXACT` in the strict one), the same as the day card.
+- U10: no sets decision for a week with no workout; the before → after figure reads "Plan 9 → 11"; MEV/MRV get (i).
+- U26/U27: pace row "↓ 0.17 kg/week" (arrow, no second sign); "What didn’t go well" / "Що не вдалося".
+- T4: "No progress" lists only lifts whose best moved under one rep in ten (LIFT_STEP); flat-but-disagreeing lifts
+  (+7.6 %, −19 %) are not called anything.
+- T16: no session of the 28 days in a block → "Reserve on target: RIR 2" and no-plan texts; counts say "sets with RIR".
+- U4 rest: `bulkunder` / `cutunder` notes for a slow gain / slow loss (keyed explain templates).
+
+Open: U20 (two labels for one zero state) is radar.js/dist strings (design); "target 2154 kcal" is nutrition.js
+nutritionCoach (nutrition); the failtoomuch/rirlow "Why" templates in explain.js still mention the plan with no
+program; the slow-growth note colour waits for Ivan.

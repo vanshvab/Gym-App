@@ -258,14 +258,15 @@ export async function weeklyPrefsRoute(env, me, body, dep) {
    time zone they chose it in, Friday 18:00 when they never chose), who used
    the app this week, and who has not heard yet for this week. Each of them
    gets one push, recorded in weekly_push so a later run stays silent. The
-   week is keyed by its first day — the report's seven days end today. */
+   week is keyed by its first day — the report's seven days end the day
+   before (domain/weekly.js weeklyWindow: the due day is not over yet). */
 export const WEEKLY_PUSH = { dow: 4, hour: 18, window: 4 };
 export function weeklyLocal(tz, now) {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit',
     day: '2-digit', hour: '2-digit', hourCycle: 'h23', weekday: 'short' }).formatToParts(new Date(now)).map(x => [x.type, x.value]));
   const date = p.year + '-' + p.month + '-' + p.day;
   const dow = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(p.weekday);
-  const from = new Date(Date.parse(date + 'T00:00:00Z') - 6 * 864e5).toISOString().slice(0, 10);
+  const from = new Date(Date.parse(date + 'T00:00:00Z') - 7 * 864e5).toISOString().slice(0, 10);
   return { dow, hour: +p.hour, date, from };
 }
 export async function runWeekly(env, origin, dep) {

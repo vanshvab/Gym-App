@@ -43,7 +43,7 @@ ok(A.importCommit([A.importInspect('workouts.csv',csv)],{}),'the verified Hevy a
 const SS=A.ST.sessions;
 
 /* ---------- when the report is due ---------- */
-t('the report\'s seven days, for every hour of six weeks and every report day, against a brute-force walk back',()=>{
+t('the report\'s seven whole days end the day before it is due, for every hour of six weeks and every report day, against a brute-force walk back',()=>{
   const start=new Date(2026,10,2,0,0);
   for(let dow=0;dow<7;dow++)for(const hour of [0,7,18,23]){
     for(let h=0;h<6*7*24;h+=1){
@@ -53,6 +53,7 @@ t('the report\'s seven days, for every hour of six weeks and every report day, a
       const d=new Date(now.getFullYear(),now.getMonth(),now.getDate());
       while(((d.getDay()+6)%7)!==dow)d.setDate(d.getDate()-1);
       if(iso(d)===iso(now)&&now.getHours()<hour)d.setDate(d.getDate()-7);
+      d.setDate(d.getDate()-1);                  // the due day is not over: the week ends the day before
       const to=iso(d); d.setDate(d.getDate()-6);
       is(A.weeklyWindow(now,{dow,hour}),{from:iso(d),to:to},now+' dow '+dow+' '+hour+':00');
     }
@@ -170,6 +171,20 @@ t('every muscle under MEV is in one decision: at least what it lacks up to two s
   is(under.map(x=>directOf(m,x.m,m.weeks)),under.map(x=>{const it=up.items.find(i=>i.m===x.m);return last[under.indexOf(x)]+it.to-it.was}),'carried to the end of the block');
   ok(A.weeklyUndo(undo),'undo refused on an untouched plan');
   is(wsOf(m),ws,'undo did not put the plan back exactly');
+});
+/* What Ivan saw (audit U10): "+2 sets: back, biceps, calves, chest, hamstrings,
+   quads, side delts, triceps · these muscles got less than MEV this week" under
+   "No workouts logged this week". The same real block and the thin real week:
+   the sets decision is there when the week was trained, and gone for a week
+   with no workout in it (the week after the last imported session). */
+t('a week with no workout gets no "+2 sets" decision: the muscles were missed, the plan is not thin',()=>{
+  const m=blockFromReal();
+  ok(A.weeklyDecisions(A.weeklyFacts(thin.from)).some(d=>d.kind==='setsUp'),'the trained thin week lost its decision');
+  const empty=plus(dates[dates.length-1],1), f=A.weeklyFacts(empty);
+  is(f.sessions.done,0,'the week after the last session has a workout');
+  ok(f.volume.length&&f.volume.every(x=>x.v===0&&x.v<x.mev),'the empty week is not under MEV everywhere — the check would be vacuous');
+  is(A.weeklyDecisions(f).filter(d=>d.kind==='setsUp'||d.kind==='setsDown'),[],'sets decided for a week with no workout');
+  is(A.weeklySummary(f,[]).bad.map(x=>x.k),['weekly.noWorkouts']);
 });
 t('undo refuses, writing nothing, once the plan has moved on',()=>{
   const m=blockFromReal(), up=A.weeklyDecisions(A.weeklyFacts(thin.from)).find(d=>d.kind==='setsUp');
@@ -373,7 +388,7 @@ t('one push at the chosen day and hour in the chosen time zone, Friday 18:00 wit
     at('2026-12-11T17:15:00Z'); await W.runWeekly(env,'https://x',pdep);
     at('2026-12-11T17:30:00Z'); await W.runWeekly(env,'https://x',pdep);         // the cron again
     is(sent.map(x=>x.u),['u2','u1'],'u1 on Friday once; u3 has not opened the app in a month');
-    is(sent[1].msg.url,'/?open=weekly'); is(sent[1].msg.tag,'weekly-2026-12-05','the week is keyed by its first day');
+    is(sent[1].msg.url,'/?open=weekly'); is(sent[1].msg.tag,'weekly-2026-12-04','the week is keyed by its first day: Friday 4 to Thursday 10, the days before the report');
   }finally{Date.now=real}
 });
 

@@ -162,9 +162,17 @@ function coach(){
   const fa=failAudit(28);
   if(fa.tot>=20){
     const pf=Math.round(fa.failOff/fa.tot*100), po=Math.round(fa.po);
-    if(pf>25)say({k:'bad',code:'failtoomuch',t:t('coach.failT'),s:t('coach.failS',{n:fa.failOff,tot:fa.tot,pct:pf}),p:t('coach.failP')});
-    else if(po>45)say({k:'warn',code:'rirlow',t:t('coach.rirlowT'),s:t('coach.failS',{n:fa.over,tot:fa.tot,pct:po}),p:t('coach.rirlowP')});
-    else say({k:'ok',code:'rirok',t:t('coach.rirokT'),s:t('coach.rirokS',{n:fa.failOff,tot:fa.tot}),p:t('coach.rirokP')});
+    /* failAudit measures a set of a session that belongs to no block against
+       RIR 2. When none of the 28 days was in a block there is no plan to be
+       "within", so the words say RIR 2 (audit T16). The count is of the sets
+       that carry a RIR, and the line says so: "3 of 142 sets" read as all
+       sets while 691 were done. */
+    const since=addDays(today(),-28);
+    const planned=ST.sessions.some(s=>s.date>=since&&s.mesoId&&ST.mesos.some(x=>x.id===s.mesoId));
+    const k=(withPlan,noPlan)=>planned?withPlan:noPlan;
+    if(pf>25)say({k:'bad',code:'failtoomuch',t:t('coach.failT'),s:t('coach.failS',{n:fa.failOff,tot:fa.tot,pct:pf}),p:t(k('coach.failP','coach.failPNo'))});
+    else if(po>45)say({k:'warn',code:'rirlow',t:t(k('coach.rirlowT','coach.rirlowTNo')),s:t('coach.failS',{n:fa.over,tot:fa.tot,pct:po}),p:t(k('coach.rirlowP','coach.rirlowPNo'))});
+    else say({k:'ok',code:'rirok',t:t(k('coach.rirokT','coach.rirokTNo')),s:t(k('coach.rirokS','coach.rirokSNo'),{n:fa.failOff,tot:fa.tot}),p:t(k('coach.rirokP','coach.rirokPNo'))});
   }
 
   // 4. food and training together (the diet's own pace, its stops, its length)
@@ -186,9 +194,15 @@ function coach(){
   }
 
   // 5. the lifts of the plan: falling, or standing still
-  const down=[],flat=[];
+  /* liftTrend's 'flat' is "no clear change": either the best moved less than
+     one rep at ten (LIFT_STEP), or it moved more but the sessions disagree.
+     Only the first is standing still. The card used to list Iso-Lateral Row
+     117.2 → 126.1 kg (+7.6 %) and Smith Machine Shrug 192 → 156 kg (−19 %)
+     under "3 sessions without a gain" (audit T4); a lift that moved that much
+     with the sessions split is not called anything. */
+  const down=[],flat=[], still=tr=>Math.abs(tr.d)<LIFT_STEP*100-1e-7;
   coachLiftIds(m).forEach(id=>{
-    const trend=coachLiftTrend(id); if(!trend||trend.state==='up')return;
+    const trend=coachLiftTrend(id); if(!trend||trend.state==='up'||(trend.state==='flat'&&!still(trend)))return;
     const ex=exById(id);
     (trend.state==='down'?down:flat).push({l:exNameIn(ex),raw:1,t:t('coach.e1rmChange',{from:r1(trend.ref),to:r1(trend.now)}),d:trend.now/trend.ref});
   });
@@ -226,6 +240,8 @@ function coach(){
     const dir=+Math.abs(bp.perWeek).toFixed(2)===0?0:(bp.perWeek>0?1:-1);
     if(g==='cut'){
       if(!ok&&pc.status!=='fast'&&dir>0)say({k:'bad',code:'cutup',t:t('coach.cutupT'),s:line,p:t('coach.cutupP',band)});
+      /* Falling, but slower than the band: not "barely moving", not flat. */
+      else if(!ok&&pc.status!=='fast'&&dir<0)say({k:'warn',code:'cutunder',t:t('coach.cutunderT'),s:line,p:t('coach.cutunderP',band)});
       else{
       if(!ok&&pc.status!=='fast')say({k:bp.pct>=0?'bad':'warn',code:'cutslow',t:t('coach.cutslowT'),s:line,p:t('coach.cutslowP',band)});
       else if(!ok)say({k:'warn',code:'cutfast',t:t('coach.cutfastT'),s:line,p:t('coach.cutfastP',band)});
@@ -233,6 +249,8 @@ function coach(){
       }
     } else if(!nc.some(x=>x.t==='Маса без профіциту')||bp.pct>=0.1){
       if(!ok&&pc.status!=='fast'&&dir<0)say({k:'warn',code:'bulkdown',t:t('coach.bulkdownT'),s:line,p:t('coach.bulkdownP',band)});
+      /* Rising, but slower than the band: not "not rising", not flat. */
+      else if(!ok&&pc.status!=='fast'&&dir>0)say({k:'warn',code:'bulkunder',t:t('coach.bulkunderT'),s:line,p:t('coach.bulkunderP',band)});
       else if(!ok&&pc.status!=='fast')say({k:'warn',code:'bulkslow',t:t('coach.bulkslowT'),s:line,p:t('coach.bulkslowP',band)});
       else if(!ok)say({k:'warn',code:'bulkfast',t:t('coach.bulkfastT'),s:line,p:t('coach.bulkfastP',band)});
       else say({k:'ok',code:'bulkok',t:t('coach.bulkokT'),s:line,p:t('coach.bulkokP',band)});

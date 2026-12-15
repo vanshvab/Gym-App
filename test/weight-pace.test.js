@@ -42,7 +42,8 @@ const SEED="ST.profile.bw=[];"+JSON.stringify(FIX.weighins)+".forEach(function(w
      without it, R3); the new design is everyone's default since 14 Dec, so the classic is the switch off. */
   "ST.settings.newDesign=false;ST.settings.newDesignAll=1;";
 /* Ukrainian writes the decimal with a comma (Intl, uk-UA), English with a dot. */
-const WANT={uk:'−1,39 кг/тиждень · 1,64% ваги',en:'−1.39 kg/week · 1.64% of bodyweight'};
+/* The percent carries the minus too: it used to read "1.64%" beside "−1.39" (audit U5/N23). */
+const WANT={uk:'−1,39 кг/тиждень · −1,64% ваги',en:'−1.39 kg/week · −1.64% of bodyweight'};
 
 async function read(lang){
   const p=await boot({lang,seed:'lifter',state:SEED});
