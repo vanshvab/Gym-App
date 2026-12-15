@@ -14,9 +14,12 @@
 
    Matching is deliberately strict. A movement gets a Garmin exercise NAME only
    when the words are the same (our name + its equipment = Garmin's words,
-   nothing more, nothing less, plural ignored). Every movement gets a CATEGORY
-   by the rules below; a FIT workout step with a category and no name is valid
-   and the watch shows the category. */
+   nothing more, nothing less, plural ignored) and Garmin's category does not
+   name other equipment, or where BYNAME gives it by hand (checked name by name
+   on 15 Dec: the same equipment, body position and grip family, nothing near).
+   Every movement gets a CATEGORY by the rules below; a FIT workout step with a
+   category and no name is valid and the watch shows the category. A movement
+   with no category stops the script unless NONE_WHY says why. */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const src = process.argv[2];
 if (!src) { console.error('usage: node scripts/garmin-exercises.js <fitsdk>/src/profile.js'); process.exit(2); }
@@ -82,7 +85,8 @@ const RULES = [
 /* by the target muscle, when the name says nothing */
 const BYMUS = { chest: 'benchPress', back: 'row', lats: 'pullUp', traps: 'shrug', quads: 'squat', hams: 'legCurl', glutes: 'hipRaise', calves: 'calfRaise',
   biceps: 'curl', triceps: 'tricepsExtension', fdelt: 'shoulderPress', sdelt: 'lateralRaise', rdelt: 'lateralRaise', abs: 'crunch', obliques: 'chop',
-  forearms: 'curl', lowback: 'hyperextension', adductors: 'hipStability', abductors: 'hipStability', neck: 'shoulderStability' };
+  forearms: 'curl', lowback: 'hyperextension', adductors: 'hipStability', abductors: 'hipStability', neck: 'shoulderStability',
+  neckflex: 'shoulderStability' };
 
 /* by hand, where neither the words nor the rules decide; null = Garmin has no category for it */
 const BYID = { s_superman: 'hyperextension', s_dead_hang: 'pullUp', s_plate_pinch: 'carry', s_hand_gripper: 'carry',
@@ -90,6 +94,17 @@ const BYID = { s_superman: 'hyperextension', s_dead_hang: 'pullUp', s_plate_pinc
   s_cool_down: 'warmUp', s_stretching: 'warmUp', s_mobility: 'warmUp', s_foam_rolling: 'warmUp',
   s_elliptical: 'elliptical', s_stair_climber: 'stairStepper', s_ski_erg: 'cardio', s_running: 'run',
   s_tibialis_raise: null, s_weighted_tibialis_raise: null, s_band_dorsiflexion: null, s_seated_tibialis_raise: null, s_tib_bar_raise: null };
+/* Why a movement has no Garmin code at all: written into GX_NONE beside its id. A movement that no entry, rule or
+   muscle gives a category, and that has no reason here, stops the script, so a new catalogue movement is never left
+   out silently. */
+const NONE_WHY = {
+  s_tibialis_raise: 'Garmin has no category for the tibialis',
+  s_weighted_tibialis_raise: 'Garmin has no category for the tibialis',
+  s_seated_tibialis_raise: 'Garmin has no category for the tibialis',
+  s_tib_bar_raise: 'Garmin has no category for the tibialis',
+  /* warmUp/ankleDorsiflexionWithBand is the same movement, but the reader leaves warm-ups out of a strength session */
+  s_band_dorsiflexion: 'Garmin has the banded dorsiflexion only as a warm-up, which is not read back as a set',
+};
 /* The movements added on 11 Dec for names Garmin lists: its exact exercise name where one of its names is this
    movement under other words (the word match above cannot see "Board Press" = barbellBoardBenchPress), else only the
    category. A name that is not in that category's table stops the script. */
@@ -115,7 +130,6 @@ const BYNAME = {
   s_wide_grip_barbell_shrug: ['shrug','wideGripBarbellShrug'],
   s_single_leg_back_extension: ['hyperextension','singleLegBackExtension'],
   s_single_arm_cable_row_with_rotation: ['row','singleArmCableRowAndRotation'],
-  s_alternating_dumbbell_shoulder_press: ['shoulderPress','alternatingDumbbellShoulderPress'],
   s_cheat_curl: ['curl','cheatingBarbellBicepsCurl'],
   s_alternating_incline_dumbbell_curl: ['curl','alternatingInclineDumbbellBicepsCurl'],
   s_behind_the_back_reverse_wrist_curl: ['curl','behindTheBackBarbellReverseWristCurl'],
@@ -196,6 +210,138 @@ const BYNAME = {
   s_dumbbell_curl: ['curl','dumbbellBicepsCurl'],
   s_overhead_dumbbell_extension: ['tricepsExtension','overheadDumbbellTricepsExtension'],
   s_stiff_leg_deadlift: ['deadlift','barbellStraightLegDeadlift'],
+  /* 15 Dec, the whole table checked by hand against the profile (Ivan: «Давай так і зробимо»). A movement takes
+     Garmin's exercise name only where it is that very movement: the same equipment, the same body position, the
+     same grip family. A near one keeps the category alone. Where Garmin names a seated twin (seatedDumbbellShoulderPress,
+     seatedCalfRaise, seatedBarbellShoulderPress), its name without "seated" is the standing lift.
+     First, the pairs that were wrong or filed under the wrong category: */
+  s_alternating_dumbbell_shoulder_press: ['shoulderPress'],  // the seated press, was Garmin's standing one (Ivan, 14 Dec: seated and standing are two movements)
+  s_donkey_kick: ['hipStability'],  // bodyweight, was the banded donkey kick
+  s_fire_hydrant: ['hipStability'],  // bodyweight, was the banded fire hydrant
+  s_around_the_world: ['flye'],  // a dumbbell, was the sandbag around-the-world
+  s_reverse_plank: ['plank'],  // bodyweight, was the suspension (TRX) reverse plank
+  s_elbow_to_knee: ['crunch','elbowToKneeCrunch'],  // the crunch, was the hanging knees-to-elbows
+  s_swimming: ['cardio'],  // was the Pilates "swimming" back exercise; a swim is cardio, not a set read back
+  /* Garmin names the jumping jack only under cardio, and the reader leaves cardio and warm-up out of a strength
+     session (domain/garmin.js), so the set would not come back: it keeps the jumping category it had. */
+  s_jumping_jack: ['plyo'],
+  s_kettlebell_press: ['shoulderPress'],  // pressed overhead, was filed as a bench press
+  s_assisted_dip: ['tricepsExtension'],  // Garmin files dips under triceps extension, as the dip itself
+  s_prone_y_raise: ['shoulderStability'],  // Garmin files the Y, T, I and W raises under shoulder stability
+  s_prone_t_raise: ['shoulderStability'],  // Garmin files the Y, T, I and W raises under shoulder stability
+  s_cable_upright_row: ['shrug'],  // Garmin's upright rows are under shrug, as our other two
+  s_decline_sit_up: ['sitUp'],  // a sit-up, as the sit-up
+  s_battle_ropes: ['battleRope'],  // Garmin has a category for the ropes
+  s_kettlebell_thruster: ['squat'],  // Garmin's thrusters are under squat
+  s_press_under: ['olympicLift'],  // a snatch drill, not a bench press
+  s_l_sit_hold: ['core'],  // Garmin's L-sit is under core, as our L Sit
+  s_sled_pull: ['sled'],  // Garmin has a category for the sled; a pull is not its forward drag for certain
+  s_high_knees: ['plyo'],  // running in place, was a squat; not cardio, which the reader leaves out of a strength session
+  s_high_knee_skips: ['plyo'],  // skipping, was a squat; not cardio, which the reader leaves out of a strength session
+  /* Garmin's crunch "leg extensions" is an ab exercise lying on the floor; it has no machine leg extension */
+  s_leg_extension: ['squat'],
+  /* Then the movements that had the category alone and have their own name in Garmin's list: */
+  s_hip_thrust: ['hipRaise','barbellHipThrustWithBench'],
+  s_incline_dumbbell_curl: ['curl','inclineDumbbellBicepsCurl'],
+  s_ab_wheel: ['core','kneelingAbWheel'],
+  s_plank: ['plank','plank'],
+  s_decline_dumbbell_press: ['benchPress','declineDumbbellBenchPress'],
+  s_neutral_grip_dumbbell_press: ['benchPress','neutralGripDumbbellBenchPress'],
+  s_smith_machine_incline_press: ['benchPress','inclineSmithMachineBenchPress'],
+  s_dumbbell_fly: ['flye','dumbbellFlye'],
+  s_incline_dumbbell_fly: ['flye','inclineDumbbellFlye'],
+  s_decline_dumbbell_fly: ['flye','declineDumbbellFlye'],
+  s_wide_push_up: ['pushUp','wideHandsPushUp'],
+  s_knee_push_up: ['pushUp','kneelingPushUp'],
+  s_clap_push_up: ['pushUp','clappingPushUp'],
+  s_reverse_grip_lat_pulldown: ['pullUp','reverseGripPulldown'],
+  s_band_pulldown: ['bandedExercises','latpull'],
+  s_single_arm_dumbbell_row: ['row','singleArmNeutralGripDumbbellRow'],
+  s_bent_over_dumbbell_row: ['row','bentOverRowWithDumbell'],
+  s_wide_grip_cable_row: ['row','wideGripSeatedCableRow'],
+  s_underhand_cable_row: ['row','underhandGripCableRow'],
+  s_inverted_row: ['row','invertedRow'],
+  s_band_row: ['bandedExercises','row'],
+  s_superman: ['hyperextension','supermanFromFloor'],
+  s_behind_the_back_barbell_shrug: ['shrug','behindTheBackShrug'],
+  s_band_lateral_raise: ['bandedExercises','lateralRaise'],
+  s_dumbbell_scaption_raise: ['lateralRaise','scaption'],
+  s_dumbbell_shoulder_press: ['shoulderPress','dumbbellShoulderPress'],
+  s_smith_machine_shoulder_press: ['shoulderPress','smithMachineOverheadPress'],
+  s_seated_overhead_press: ['shoulderPress','seatedBarbellShoulderPress'],
+  s_plate_front_raise: ['shoulderPress','weightPlateFrontRaise'],
+  s_rear_delt_fly: ['lateralRaise','bentOverLateralRaise'],
+  s_chest_supported_rear_delt_fly: ['flye','faceDownInclineReverseFlye'],
+  s_seated_rear_delt_fly: ['lateralRaise','seatedRearLateralRaise'],
+  s_band_pull_apart: ['bandedExercises','pullApart'],
+  s_band_face_pull: ['bandedExercises','facePull'],
+  s_ez_bar_curl: ['curl','standingEzBarBicepsCurl'],
+  s_alternating_dumbbell_curl: ['curl','alternatingDumbbellBicepsCurl'],
+  s_rope_hammer_curl: ['curl','cableHammerCurl'],
+  s_concentration_curl: ['curl','oneArmConcentrationCurl'],
+  s_cable_preacher_curl: ['curl','preacherCurlWithCable'],
+  s_band_curl: ['bandedExercises','curl'],
+  s_kettlebell_curl: ['curl','kettlebellBicepsCurl'],
+  s_reverse_grip_pushdown: ['tricepsExtension','reverseGripTricepsPressdown'],
+  s_overhead_ez_bar_extension: ['tricepsExtension','ezBarOverheadTricepsExtension'],
+  s_dumbbell_skull_crusher: ['tricepsExtension','dumbbellLyingTricepsExtension'],
+  s_cable_skull_crusher: ['tricepsExtension','cableLyingTricepsExtension'],
+  s_ez_bar_skull_crusher: ['tricepsExtension','lyingEzBarTricepsExtension'],
+  s_zercher_squat: ['squat','zercherSquat'],
+  s_kettlebell_goblet_squat: ['squat','kettlebellSquat'],
+  s_bodyweight_squat: ['squat','airSquat'],
+  s_jump_squat: ['plyo','bodyWeightJumpSquat'],
+  s_wall_sit: ['squat','bodyWeightWallSquat'],
+  s_bodyweight_lunge: ['lunge','lunge'],
+  s_sled_push: ['sled','push'],
+  s_backward_sled_drag: ['sled','backwardDrag'],
+  s_single_leg_romanian_deadlift: ['deadlift','singleLegRomanianDeadliftWithDumbbell'],
+  s_slider_leg_curl: ['legCurl','slidingLegCurl'],
+  s_stability_ball_leg_curl: ['legCurl','swissBallHipRaiseAndLegCurl'],
+  s_glute_bridge: ['hipRaise','hipRaise'],
+  s_barbell_glute_bridge: ['hipRaise','barbellHipThrustOnFloor'],
+  s_single_leg_glute_bridge: ['hipRaise','singleLegHipRaise'],
+  s_cable_hip_abduction: ['hipStability','standingCableHipAbduction'],
+  s_banded_lateral_walk: ['bandedExercises','lateralBandWalks'],
+  s_lateral_lunge: ['lunge','dumbbellSideLunge'],
+  s_banded_clamshell: ['bandedExercises','clamShells'],
+  s_single_leg_calf_raise: ['calfRaise','singleLegStandingCalfRaise'],
+  s_dumbbell_calf_raise: ['calfRaise','standingDumbbellCalfRaise'],
+  s_barbell_calf_raise: ['calfRaise','standingBarbellCalfRaise'],
+  s_reverse_crunch: ['crunch','reverseCrunch'],
+  s_sit_up: ['sitUp','sitUp'],
+  s_bicycle_crunch: ['crunch','bicycleCrunch'],
+  s_side_plank: ['plank','sidePlank'],
+  s_lying_leg_raise: ['legRaise','lyingStraightLegRaise'],
+  s_dumbbell_side_bend: ['core','weightedSideBend'],
+  s_mountain_climber: ['plank','mountainClimber'],
+  s_side_lying_hip_abduction: ['hipStability','sideLyingLegRaise'],
+  s_banded_hip_adduction: ['bandedExercises','legAdduction'],
+  s_adductor_slide: ['hipStability','slidingHipAdduction'],
+  s_ninety_ninety_external_rotation: ['shoulderStability','90DegreeCableExternalRotation'],
+  s_ball_slam: ['plyo','medicineBallSlam'],
+  s_bear_crawl: ['plank','bearCrawl'],
+  s_suspension_biceps_curl: ['suspension','curl'],
+  s_burpee_over_the_bar: ['totalBody','totalBodyBurpeeOverBar'],
+  s_band_chest_fly: ['bandedExercises','fly'],
+  s_suspension_chest_fly: ['suspension','chestFly'],
+  s_band_chest_press: ['bandedExercises','chestPress'],
+  s_clean: ['olympicLift','barbellSquatClean'],
+  s_clean_and_press: ['olympicLift','cleanAndPress'],
+  s_band_deadlift: ['bandedExercises','deadlift'],
+  s_band_front_raise: ['bandedExercises','frontRaise'],
+  s_suspension_jack_knife: ['core','trxSuspendedJackknife'],
+  s_jumping_lunge: ['plyo','alternatingJumpLunge'],
+  s_kettlebell_snatch: ['olympicLift','singleArmKettlebellSnatch'],
+  s_shoulder_taps: ['plank','straightArmPlankWithShoulderTouch'],
+  s_band_squat: ['bandedExercises','squat'],
+  s_suspension_squat: ['suspension','squat'],
+  s_suspension_triceps_extension: ['suspension','tricepPress'],
+  s_downward_dog: ['pose','downwardFacingDog'],
+  s_spiderman: ['plank','spidermanPlank'],  // our card: a plank bringing each knee to the elbow on the same side
+  s_elliptical: ['elliptical','elliptical'],
+  s_stair_climber: ['stairStepper','stairStepper'],
+  s_running: ['run','run'],
 };
 /* Read back only: more of Garmin's names for a movement that already has its one name above (a workout sent to
    the watch carries that one). "Weighted" is how the watch says a load was used on the same lift; Garmin's plain
@@ -208,6 +354,18 @@ const ALSO = {
   'calfRaise/weightedSeatedCalfRaise': 's_seated_calf_raise',
   'calfRaise/weightedStandingCalfRaise': 's_standing_calf_raise',
   'lateralRaise/weightedRingDip': 's_ring_dip',
+  /* 15 Dec: another of Garmin's words for a movement named above */
+  'pushUp/wideGripPushUp': 's_wide_push_up',
+  'row/seatedUnderhandGripCableRow': 's_underhand_cable_row',
+  'curl/standingAlternatingDumbbellCurls': 's_alternating_dumbbell_curl',
+  'tricepsExtension/reverseGripPressdown': 's_reverse_grip_pushdown',
+  'row/bandedFacePulls': 's_band_face_pull',
+  'pushUp/chestPressWithBand': 's_band_chest_press',
+  'squat/squatsWithBand': 's_band_squat',
+  'plyo/jumpSquat': 's_jump_squat',
+  'lunge/weightedCurtsyLunge': 's_curtsy_lunge',
+  'olympicLift/splitJerk': 's_split_jerk',
+  'lateralRaise/barMuscleUp': 's_muscle_up',
 };
 /* Offered first, never chosen: the closest movement of ours for a Garmin name that is not quite any of them.
    The word match ranked these out of the three it offers. */
@@ -220,6 +378,11 @@ const NEAR = {
   'squat/plieSquat': ['s_sumo_squat'],
   'squat/weightedPlieSquat': ['s_sumo_squat'],
 };
+/* A word match is taken only where Garmin's category does not name other equipment: the bodyweight donkey kick and
+   fire hydrant once took the banded ones' names, the reverse plank the suspension one's. */
+const EQCAT = { bandedExercises: e => e.eq === 'band', suspension: e => /^suspension\b/i.test(e.name), sandbag: () => false,
+  sled: e => /\bsled\b/i.test(e.name), battleRope: e => /\bbattle rope/i.test(e.name) };
+const eqFits = (e, c) => !EQCAT[c] || EQCAT[c](e);
 const map = {}, stats = { named: 0, cat: 0, none: [] };
 for (const e of OURS) {
   if (e.id in BYNAME) {
@@ -229,16 +392,17 @@ for (const e of OURS) {
   }
   const w = words(e.name), eq = EQW[e.eq] || [];
   const want = key(Array.from(new Set(w.concat(eq))));
-  const hit = BY[want] || BY[key(w)];
+  const hit = (BY[want] || BY[key(w)] || []).filter(([c]) => eqFits(e, c));
   let cat = null, sub = null;
-  if (hit && hit.length === 1) { cat = hit[0][0]; sub = NAMES[cat][hit[0][1]]; stats.named++; }
+  if (hit.length === 1) { cat = hit[0][0]; sub = NAMES[cat][hit[0][1]]; stats.named++; }
   else {
     const n = e.name.toLowerCase();
-    if (e.id in BYID) { cat = BYID[e.id]; if (cat) stats.cat++; else stats.none.push(e.id); if (cat) map[e.id] = [CAT[cat]]; continue; }
+    if (e.id in BYID) { cat = BYID[e.id]; if (cat) stats.cat++; else if (NONE_WHY[e.id]) stats.none.push(e.id); else throw new Error('BYID: ' + e.id + ' has no reason in NONE_WHY'); if (cat) map[e.id] = [CAT[cat]]; continue; }
     for (const [re, c] of RULES) if (re.test(n)) { cat = c; break; }
     if (!cat) cat = BYMUS[(e.pri || [])[0]] || null;
     if (cat) stats.cat++; else stats.none.push(e.id);
   }
+  if (!cat && !NONE_WHY[e.id]) throw new Error('no Garmin category for ' + e.id + ' (' + e.name + '): give it one in BYNAME or a reason in NONE_WHY');
   if (cat) map[e.id] = sub == null ? [CAT[cat]] : [CAT[cat], sub];
 }
 
@@ -275,8 +439,8 @@ lines.push('   Layer rule: files under domain/ never touch the DOM. */');
 lines.push('const GX_CAT=' + JSON.stringify(CAT) + ';');
 lines.push('const GX_NAME=' + JSON.stringify(NAMES) + ';');
 lines.push('const GX_MAP=' + JSON.stringify(map) + ';');
-lines.push('/* Movements Garmin has no category for (the tibialis): sent as a plain step with the name only. */');
-lines.push('const GX_NONE=' + JSON.stringify(stats.none) + ';');
+lines.push('/* Movements Garmin has no code for, each with the reason: sent as a plain step with the name only. */');
+lines.push('const GX_NONE=' + JSON.stringify(Object.fromEntries(stats.none.map(id => [id, NONE_WHY[id]]))) + ';');
 lines.push('/* Read back only: more Garmin names ("category|name") for a movement GX_MAP already names — the loaded variant, another word for the same lift. */');
 lines.push('const GX_ALSO=' + JSON.stringify(also) + ';');
 lines.push('/* Offered first when the watch names this, never chosen for the person: the closest movement of ours. */');
