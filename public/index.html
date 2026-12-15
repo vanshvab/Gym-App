@@ -1741,6 +1741,9 @@ details.why p span{display:block;color:var(--fg-3);font-size:var(--fs-xs);margin
 .island.tk-warn .iwell{color:var(--warn)}
 .island.tk-bad .iwell{color:var(--bad)}
 .island.tk-event .iwell{color:var(--isl-fg)}
+/* A new record (doneSet, class tk-pr): the star filled in --warn (Ivan, 14 Dec: «зафарбуй зірочку жовтим на рекорд»). */
+.island.tk-pr .iwell{color:var(--warn)}
+.island.tk-pr .iwell svg{fill:currentColor}
 .island.tk-event{animation:toastIn .28s cubic-bezier(.2,.9,.3,1) both}
 .island.tk-event b{font-size:var(--fs-md,17px)}
 .island .itext{grid-column:2;grid-row:1}
@@ -2767,6 +2770,10 @@ body.search-open .wkbar,html.kb .wkbar{display:none}
 .exnote.has{color:var(--fg-2)}
 .exrest{display:inline-flex;align-items:center;gap:6px;min-height:32px;font-size:var(--fs-sm);font-weight:600;color:var(--hi)}
 .extarget{margin:8px 0 2px;padding:10px 12px;border-radius:12px;background:var(--ctl);font-size:var(--fs-sm)}
+/* The advice card's yellow edge (Ivan, 14 Dec: «жовту плажку на пораду»): a 3px strip in --warn, drawn inside, the size unchanged. */
+.extarget{box-shadow:inset 3px 0 0 var(--warn)}
+/* The rest chip's stopwatch in --warn (the chip that opens editRest) (Ivan, 14 Dec: «І цю іконку також жовтим»); its text and background unchanged. */
+.exchips .chipbtn[onclick^="editRest("] svg{color:var(--warn)}
 .extarget b{display:block}
 .extarget span{display:block;color:var(--fg-2);margin-top:2px}
 .oddslot:empty{display:none}
