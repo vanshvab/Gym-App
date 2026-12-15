@@ -9,9 +9,9 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/exercise-videos.js','domain/load.js','domain/stimulus.js',
   'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
-  'domain/activities.js','domain/stations.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/session-time.js','domain/coach.js','domain/swap.js','domain/weekly.js','domain/stats.js','domain/draft.js','domain/recovery.js',
+  'domain/activities.js','domain/stations.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/session-time.js','domain/coach.js','domain/swap.js','domain/weekly.js','domain/compare.js','domain/stats.js','domain/draft.js','domain/recovery.js',
   /* the words of the notes (core/lang.js reads the device below: Ukrainian, as these tests were written) */
-  'data/strings/coach.js','data/strings/mus.js','data/strings/food.js'];
+  'data/strings/coach.js','data/strings/cmp.js','data/strings/mus.js','data/strings/food.js'];
 
 /* `extra` goes into the sandbox as it stands — the nutrition tests pass a
    clock of their own (a Date they can move) to live through weeks of check-ins. */

@@ -1,0 +1,142 @@
+{
+ "_": "test/compare-rule.test.js — lines that build a comparison outside domain/compare.js (an arrow in code, or ok/warn/bad/up/down picked by a sign). offenders: the comparisons audit of 15 Dec (audit code C1–C12) and lines the scan found beside it, each with the fix the rule asks for. allowed: checked, judged against a target or not a comparison. Matched by file and the whole code line (whitespace collapsed), never by line number. Only gets shorter: move a line onto cmpPeriod(), then node test/compare-rule.test.js --shrink.",
+ "offenders": [
+  {
+   "file": "ui/screen-progress.js",
+   "line": "else line='<span class=\"tnddl '+(d>0?'ok':'warn')+'\">'+esc(t(d>0?(m?'trend.upM':'trend.upW'):(m?'trend.downM':'trend.downW'),{d:trdDiff(met,Math.abs(d))}))+'</span>';",
+   "audit": "C1, C2",
+   "fix": "Trend headline: the column against the one before it, ok/warn by sign. Use cmpPeriod({series, period: TRDPER(), unit}) — last finished week/month against the average of the finished ones; the open one only as soFar; no colour on sets, volume, time."
+  },
+  {
+   "file": "data/strings/prog.js",
+   "line": "upW: ['▲ {d} vs the week before','▲ {d} до попереднього тижня'],",
+   "audit": "C1",
+   "fix": "trend.upW: goes when the headline says cmpSay(...).vs"
+  },
+  {
+   "file": "data/strings/prog.js",
+   "line": "downW: ['▼ {d} vs the week before','▼ {d} до попереднього тижня'],",
+   "audit": "C1",
+   "fix": "trend.downW: as trend.upW"
+  },
+  {
+   "file": "data/strings/prog.js",
+   "line": "upM: ['▲ {d} vs the month before','▲ {d} до попереднього місяця'],",
+   "audit": "C2",
+   "fix": "trend.upM: goes when the 1-year headline says cmpSay(...).vs / .soFar"
+  },
+  {
+   "file": "data/strings/prog.js",
+   "line": "downM: ['▼ {d} vs the month before','▼ {d} до попереднього місяця'],",
+   "audit": "C2",
+   "fix": "trend.downM: as trend.upM"
+  },
+  {
+   "file": "ui/screen-exercise.js",
+   "line": "(f.length>1?'<span class=\"exdelta'+(same?'':up?' up':' down')+'\">'+(same?'=':(up?'▲ +':'▼ −')+fmt(Math.abs(dv)))+'</span>':'')+'</div>'+",
+   "audit": "C3",
+   "fix": "Exercise hero: first bucket against last, green/red by sign. Latest finished bucket against the mean of the window (cmpPeriod), partial bucket out; colour only for e1RM through rule {src:\"S13\", judge: liftTrend verdict}."
+  },
+  {
+   "file": "domain/stats.js",
+   "line": "return{d:d,dir:d>0?'up':(d<0?'down':'same')};",
+   "audit": "C4",
+   "fix": "statsSummary dir by sign against a period partly before the record. Pass since = first record; no \"up/down\" when the earlier period is not wholly recorded; neutral words."
+  },
+  {
+   "file": "data/strings/stats.js",
+   "line": "up: ['↑ {v} on the period before','↑ {v} до попереднього'],",
+   "audit": "C4",
+   "fix": "stats.up: arrow and \"the period before\" — replaced by cmp keys once statsSummary moves"
+  },
+  {
+   "file": "data/strings/stats.js",
+   "line": "down: ['↓ {v} on the period before','↓ {v} до попереднього'],",
+   "audit": "C4",
+   "fix": "stats.down: as stats.up"
+  },
+  {
+   "file": "ui/screen-activities.js",
+   "line": "return{cls:m.good>0?'ok':(m.good<0?'bad':''),arrow:m.dir>0?'↑':'↓',txt:how};",
+   "audit": "C7",
+   "fix": "Recovery rows: steps and stress painted ok/bad, unsourced thresholds. Colour only HRV / RHR / sleep through a sourced rule; steps and stress neutral (unit \"steps\")."
+  },
+  {
+   "file": "ui/screen-strategy.js",
+   "line": "(flat||!d?'':'<span class=\"pgdd '+(d>0?'up':'down')+'\">'+(d>0?'+':'−')+fmtNum(fnum(Math.abs(d)))+' '+esc(tr('до середнього'))+'</span>')+'</div>'+",
+   "audit": "C9",
+   "fix": "\"+300 vs average\" painted ok green: a planned shift is not judged. Neutral class, as .pgdd.down."
+  },
+  {
+   "file": "ui/screen-body.js",
+   "line": "if(ph.kind==='cut')return d<0?'good':'bad';",
+   "audit": "C11",
+   "fix": "Tape tone on any 0.1 cm change against one check-in. Tone only past a sourced threshold (≈1 cm) or two agreeing check-ins."
+  },
+  {
+   "file": "ui/screen-body.js",
+   "line": "if(ph.kind==='bulk')return d>0?'bad':'';",
+   "audit": "C11",
+   "fix": "as the line above, for a bulk"
+  },
+  {
+   "file": "domain/recovery.js",
+   "line": "if(worse&&!better)say({id:'trend',k:worse>=2?'bad':'warn',w:75,",
+   "audit": "scan (C7 family)",
+   "fix": "Found by the scan, not in the audit: 30 days against the one 30 days before, coloured bad/warn with unsourced thresholds (5 %, 2 bpm, 20 min, stress 4). Register the thresholds or say it neutrally."
+  },
+  {
+   "file": "domain/recovery.js",
+   "line": "if(d<=-5)say({id:'aftertrain',k:d<=-12?'warn':'ok',w:d<=-12?70:30,",
+   "audit": "scan (C7 family)",
+   "fix": "Found by the scan, not in the audit: mornings after training against mornings after rest, warn past an unsourced −12 %. Register the threshold (sources.md) or leave it neutral."
+  }
+ ],
+ "allowed": [
+  {
+   "file": "ui/screen-food.js",
+   "line": "'<span class=\"pill '+(left<0?'bad':'ok')+'\">'+(left<0?'+'+(-left)+' понад':left+' лишилось')+'</span></div>'+",
+   "why": "Kcal left against the day's goal: judged against a target."
+  },
+  {
+   "file": "ui/screen-weekly.js",
+   "line": "const st=weeklyPaceState(w), arrow=w.pace<0?'↓ ':(w.pace>0?'↑ ':'');",
+   "why": "The weekly pace arrow beside weeklyPaceState: judged against the phase band (audit: found sound)."
+  },
+  {
+   "file": "domain/coach.js",
+   "line": "if(!ok&&pc.status!=='fast')say({k:bp.pct>=0?'bad':'warn',code:'cutslow',t:t('coach.cutslowT'),s:line,p:t('coach.cutslowP',band)});",
+   "why": "Cut too slow: judged against the phase pace band."
+  },
+  {
+   "file": "domain/activities.js",
+   "line": "M.push({k:'sleep',v:sl.v.total,base:b!=null?Math.round(b*60):null,lvl:h<6?'bad':(h<7?'warn':'ok'),",
+   "why": "Last night's sleep against fixed hours (6 h, 7 h), not a comparison of periods."
+  },
+  {
+   "file": "domain/activities.js",
+   "line": "M.push({k:'hrv',v:hv.v,base:b,dev:d,lvl:d==null?'none':(d<=-20?'bad':(d<=-10?'warn':'ok')),series:dailySeries('hrv',14,last)});",
+   "why": "HRV today against the person's own norm (audit: recovery day card found sound). Thresholds −10/−20 % still in the science-sources baseline."
+  },
+  {
+   "file": "domain/activities.js",
+   "line": "M.push({k:'rhr',v:rh.v,base:b,dev:d,lvl:d==null?'none':(d>=8?'bad':(d>=5?'warn':'ok')),series:dailySeries('rhr',14,last)});",
+   "why": "Resting pulse today against the person's own norm (as HRV above). Thresholds 5/8 bpm still in the science-sources baseline."
+  },
+  {
+   "file": "domain/activities.js",
+   "line": "M.push({k:'bb',v:w,base:base('bb',x=>x&&x.wake!=null?x.wake:null),lvl:w<25?'bad':(w<50?'warn':'ok'),series:dailySeries('bb',14,last,x=>x&&x.wake!=null?x.wake:null)});",
+   "why": "Body Battery on waking against fixed bands (25, 50), not a comparison of periods."
+  },
+  {
+   "file": "ui/screen-meso.js",
+   "line": "(di>0?'<button onclick=\"planMoveDay(peM(),'+di+','+(di-1)+');closeSheet();peRedraw()\"><span>Перемістити вище</span><i>↑</i></button>':'')+",
+   "why": "Not a comparison: the move-day-up button's arrow."
+  },
+  {
+   "file": "ui/screen-meso.js",
+   "line": "(di<n-1?'<button onclick=\"planMoveDay(peM(),'+di+','+(di+1)+');closeSheet();peRedraw()\"><span>Перемістити нижче</span><i>↓</i></button>':'')+",
+   "why": "Not a comparison: the move-day-down button's arrow."
+  }
+ ]
+}
