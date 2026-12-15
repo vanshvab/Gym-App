@@ -355,6 +355,11 @@ function matchHevy(title){
   if(al){
     const nm=Array.isArray(al)?al[0]:al, v=Array.isArray(al)?al[1]:null;
     const ex=_byName.get(fullKey(nm));
+    /* A variant the catalogue holds as a movement of its own (varOf + the same v) is that
+       movement: "Seated Cable Row - Bar Wide Grip" is Wide Grip Cable Row, not Seated Cable
+       Row with a wide handle (coordinator, 15 Dec). */
+    const own=ex&&v&&CAT.find(e=>e.varOf===ex.id&&e.v&&JSON.stringify(e.v)===JSON.stringify(v));
+    if(own)return{ex:own,v:null};
     if(ex)return{ex,v};
   }
   const whole=_byName.get(fk);

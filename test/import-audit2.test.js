@@ -101,6 +101,15 @@ t('importing the same export again changes nothing',()=>{
 });
 
 /* ---------- H4, H5, H8 ---------- */
+t('Seated Cable Row - Bar Wide Grip from Hevy lands on Wide Grip Cable Row, not Seated Cable Row',()=>{
+  const A=boot();
+  A.hevyImport(WK);
+  const sets=id=>A.ST.sessions.reduce((n,s)=>n+s.entries.filter(e=>e.exId===id).reduce((m,e)=>m+e.sets.length,0),0);
+  /* grep -c in the file: 47 rows "Seated Cable Row - Bar Wide Grip", 13 rows "Triceps Rope Pushdown" */
+  is(sets('s_wide_grip_cable_row'),47,'every wide-grip row set on the catalogue movement: ');
+  is(A.ST.sessions.some(s=>s.entries.some(e=>e.exId==='s_seated_cable_row'&&e.v&&e.v.handle==='wide')),false,'none left as Seated Cable Row + wide handle: ');
+  is(sets('s_rope_pushdown'),13,'the same for Triceps Rope Pushdown: ');
+});
 t('a name settled once in another import means the same in a Hevy file',()=>{
   const A=boot();
   A.ST.exAliases={[A.exmKey('Cable Crossover')]:{id:'s_cable_fly',at:1}};
