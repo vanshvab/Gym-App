@@ -2106,7 +2106,7 @@ function pfBody(g){
   /* Past the limit, what to fix takes the place of the day's line — the same
      slot, so nothing above or below it moves. */
   if(over)return h+'<div class="pfday" id="pf_day"><p class="tiny" id="pf_over" role="alert">'+esc(pfOverText())+'</p></div>';
-  if(!(+tg.kcal>0))return h+'<div class="pfday" id="pf_day"><p class="tiny muted" id="pf_notarget">'+esc(t('food.dayLater')+' '+measureRuleText())+'</p></div>';
+  if(!(+tg.kcal>0))return h+'<div class="pfday" id="pf_day"><p class="tiny muted" id="pf_notarget">'+esc(t('food.dayLater'))+'</p></div>';
   const eaten=+dayTotals(d).kcal||0, after=eaten+(over?0:kc), left=Math.round(+tg.kcal-after);
   const w=function(x){return Math.max(0,Math.min(100,x/+tg.kcal*100)).toFixed(1)+'%'};
   h+='<div class="pfday" id="pf_day">'+

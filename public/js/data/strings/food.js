@@ -155,6 +155,9 @@ strings('food',{
   /* macros a source leaves out (🍽 food tracker) */
   kcalEaten:    ['kcal eaten', 'ккал спожито'],
   noTargetYet:  ['No target yet', 'Цілі ще немає'],
+  /* one or two lines at most: it shares the portion sheet's two-line slot with
+     the over-limit warning (test/food-page-steady), so the start rule
+     (food.modelRule) is said on the phase card and Strategy, not here */
   dayLater:     ['What is left of the day shows once your targets are worked out.', 'Залишок на день покажу, коли цілі буде розраховано.'],
   searchOffline:['No connection, so the shop database can’t be searched. What is already on this phone is above.', 'Немає зʼєднання, тож базу магазинів не перевірити. Те, що вже є на телефоні, — вище.'],
   searchDown:   ['The shop database isn’t answering right now. Try again in a minute, or scan the label.', 'База магазинів зараз не відповідає. Спробуй за хвилину або відскануй етикетку.'],
