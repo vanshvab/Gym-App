@@ -25,9 +25,6 @@ strings('lift',{
   /* one line in Analytics, the same two numbers */
   line:      ['Best {best} · ~{kg} kg est.','Рекорд {best} · оцінка ~{kg} кг'],
   lineReal:  ['Best {best}','Рекорд {best}'],
-  /* what the trend beside it is read from (domain/training.js liftTrend) */
-  sessions:  {en:{one:'{n} session',other:'{n} sessions'},
-              uk:{one:'{n} сесія',few:'{n} сесії',many:'{n} сесій',other:'{n} сесії'}},
   fewCount:  ['{n} of {need} sessions in 8 weeks','{n} із {need} сесій за 8 тижнів'],
   fewOld:    ['last trained {date}, over 6 weeks ago','остання {date}, понад 6 тижнів тому'],
   /* the session summary */

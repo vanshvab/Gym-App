@@ -58,11 +58,18 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
     ok(r.kept,what+': the whole screen was redrawn for a change in one card');
   };
 
-  await P.screen("TAB='prog';NAV=[];progRange('w',null);VWK=0",'#progtrend');
-  await t('Progress → Trend: By month and back to By week keep the switch under the finger, the card redrawn alone',async()=>{
-    check(await tapAt('button[onclick^="progRange(\'m\'"]',300,'.anlist',"PRANGE()==='m'"),'By month');
-    check(await tapAt('button[onclick^="progRange(\'w\'"]',300,'.anlist',"PRANGE()==='w'"),'By week');
-    check(await tapAt('button[onclick^="progRange(\'m\'"]',600,'.anlist',"PRANGE()==='m'"),'By month, low on the screen');
+  await P.screen("TAB='prog';NAV=[];progRange('12w',null);VWK=0",'#progtrend');
+  /* Since 14 Dec the period is one segmented control (4 wk · 12 wk · 6 mo · 1 yr; Ivan: «не кругами») in place of
+     By week / By month; the claim is the same for every segment. */
+  await t('Progress → Trend: the period (1 yr, back to 12 wk, 4 wk) keeps the switch under the finger, the card redrawn alone',async()=>{
+    check(await tapAt('button[onclick^="progRange(\'1y\'"]',300,'.anlist',"TRDPER()==='1y'&&PRANGE()==='m'"),'1 yr');
+    check(await tapAt('button[onclick^="progRange(\'12w\'"]',300,'.anlist',"TRDPER()==='12w'&&PRANGE()==='w'"),'12 wk');
+    check(await tapAt('button[onclick^="progRange(\'1y\'"]',600,'.anlist',"TRDPER()==='1y'"),'1 yr, low on the screen');
+    check(await tapAt('button[onclick^="progRange(\'4w\'"]',300,'.anlist',"TRDPER()==='4w'"),'4 wk');
+  });
+  await t('Progress → Trend: the metric switch keeps the control under the finger, the card redrawn alone',async()=>{
+    check(await tapAt('button[onclick^="trdMetric(\'vol\'"]',300,'.anlist',"TRDMET()==='vol'"),'Volume');
+    check(await tapAt('button[onclick^="trdMetric(\'sets\'"]',300,'.anlist',"TRDMET()==='sets'"),'Sets');
   });
   await t('Progress → weekly volume: ‹ and › keep the arrow under the finger, the card redrawn alone',async()=>{
     check(await tapAt('button[onclick^="vcWeek(1"]',300,'#progtrend','VWK===1'),'previous week');
