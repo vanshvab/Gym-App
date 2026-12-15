@@ -291,7 +291,7 @@ function judgeSet(s,ctx){
    loads move in (their greatest common step, from two loads up) is taken as
    this machine's own — 25 and 27.3 kg give 0.1 kg — so a load on it is not
    doubted even after the answer has aged. */
-// @source S77
+// @source S111
 const ODD_OK_DAYS=30;
 const oddRec=(exId,code)=>(ST.oddOk||{})[exId+'|'+code];
 /* Said, and recently enough, for this movement and this kind of question. */

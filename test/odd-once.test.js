@@ -18,7 +18,7 @@
      · The answer is stored as ST.oddOk['s_assisted_pull_up|step'] =
        {ok:true, at:<the moment>} — a value, stamped.
      · Next workout (the first saved through commitSession): 27.3 again → no flag.
-     · 31 days after the answer (ODD_OK_DAYS 30, S77): the question may come
+     · 31 days after the answer (ODD_OK_DAYS 30, S111): the question may come
        back — but the step is learned. History 25 kg and 27.3 kg: gcd(2500,
        2730) = 10 → 0.1 kg; 27.3 and 29.9 lie on it (no flag), 27.35 does not
        (2735 mod 10 = 5 → 'step').
