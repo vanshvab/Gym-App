@@ -189,6 +189,40 @@ t('the finished session keeps the mark, and the plan sees a swap',()=>{
   const s=A.ST.sessions.find(x=>x.id==='d');
   is(s.entries[0].was,'s_bench_press','the history lost the mark');
 });
+/* Ivan, 15 Dec: he logged incline bench, did flat, swapped the exercise — and
+   «то, що я заповнюю, воно просто стирає». In place (a correction) a weight he
+   typed and has not ticked stays; a weight the logger suggested (s.as.w) or an
+   empty one takes the new movement's suggestion. A real substitution ('keep')
+   still takes the suggestion: load does not carry between movements. */
+const sugFor=(d,id)=>{const m=A.ST.mesos.find(x=>x.id===d.mesoId),en=d.entries[0];
+  return A.suggestLoad(id,m,d.week,{dayIdx:d.dayIdx,lo:en.tgt.lo,hi:en.tgt.hi,rec:en.rec})};
+t('a weight typed before swapping the exercise was replaced by the suggestion',()=>{
+  const d=freshDraft(), en=d.entries[0], to='s_incline_dumbbell_press';
+  const sg=sugFor(d,to); ok(sg&&sg.w>0&&sg.w!==77.5,'the fixture gives no distinct suggestion for '+to+': '+JSON.stringify(sg));
+  en.sets[0].done=true; en.sets[0].reps=8;
+  en.sets[1].w=77.5; en.sets[1].reps=8; en.sets[1].as={w:false,reps:false};   // typed, not ticked
+  en.sets[2].w=80; en.sets[2].as={w:true,reps:false};                          // the logger's suggestion
+  is(A.draftSwap(d,0,to,'all'),0);
+  is(en.sets[0].w,80,'a done set changed');
+  is([en.sets[1].w,en.sets[1].reps,!!en.sets[1].done],[77.5,8,false],'the typed weight was replaced');
+  is(en.sets[1].as.w,false,'the typed weight is drawn as a suggestion');
+  is([en.sets[2].w,en.sets[2].as.w],[sg.w,true],'a suggested weight was kept from the old movement');
+});
+t('with no set done, a typed weight survives the swap too; an empty one takes the suggestion',()=>{
+  const d=freshDraft(), en=d.entries[0], to='s_incline_dumbbell_press', sg=sugFor(d,to);
+  en.sets[0].w=70; en.sets[0].as={w:false,reps:false};
+  en.sets[1].w=''; en.sets[1].as={w:false,reps:false};
+  is(A.draftSwap(d,0,to),0);
+  is(en.sets[0].w,70,'the typed weight was replaced');
+  is(en.sets[1].w,sg.w,'an empty weight did not take the suggestion');
+});
+t('a real substitution ("keep what\'s done") gives the new movement the suggestion, not the old typed weight',()=>{
+  const d=freshDraft(), en=d.entries[0], to='s_incline_dumbbell_press', sg=sugFor(d,to);
+  en.sets[0].done=true; en.sets[0].reps=8;
+  en.sets[1].w=77.5; en.sets[1].as={w:false,reps:false};
+  const at=A.draftSwap(d,0,to,'keep');
+  is(d.entries[at].sets.map(s=>s.w),[sg.w,sg.w],'the old movement\'s weight was carried to a different movement');
+});
 t('nothing happens for a movement that does not exist or is the same one',()=>{
   const d=freshDraft();
   is(A.draftSwap(d,0,'s_nope'),-1); is(A.draftSwap(d,0,'s_bench_press'),-1); is(A.draftSwap(d,99,'s_squat'),-1);
