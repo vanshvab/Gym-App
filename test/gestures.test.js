@@ -69,8 +69,11 @@ const ok=(c,what)=>is(!!c,true,what);
   /* ---------- the ends do not wrap ----------
      A flick at the last tab landing on the first is disorienting: there is no
      bar animation here to show it happened. */
-  await root('train');
-  is(await after(()=>swipe(200,400,150,0)),'train','right from the first tab stays put');
+  /* The first tab of the bar: Health in the new design, everyone's since 14 Dec (Ivan: "Він вже має
+     бути у всіх"; tab order Health · Sport · Food · Analytics · More, Ivan 10 Dec). */
+  is(await p.evaluate(()=>SWIPE_TABS[0]),'health','the first swipe tab is Health: the new design is on by default');
+  await root('health');
+  is(await after(()=>swipe(200,400,150,0)),'health','right from the first tab stays put');
   await root('me');
   is(await after(()=>swipe(200,400,-150,0)),'me','left from the last tab stays put');
 

@@ -44,7 +44,8 @@ const WANT={
 };
 
 async function run(lang){
-  const p=await boot({lang,seed:'lifter',state:SEED});
+  /* The Strategy tab is the classic design's (the new design is everyone's since 14 Dec; the classic is the switch off). */
+  const p=await boot({lang,seed:'lifter',state:SEED+';ST.settings.newDesign=false;ST.settings.newDesignAll=1;'});
   if(!p)return null;
   const o={lang};
   o.n=await p.value('(function(){var n=measureNeeds(usableWindow());return {days:n.days,food:n.food,need:n.needFood}})()');
