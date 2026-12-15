@@ -95,6 +95,8 @@ function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
 
     /* The first rest of a lifter whose phone will not say when it ends offers
        to turn notifications on — once, and never to someone who has them on. */
+    /* The set is 2.5 kg × 1, no record: a record's toast takes the island instead of the hint and leaves
+       the hint for the next rest (doneSet: record, else hint) — the records page's rule since audit T7. */
     await t('one hint to turn notifications on, at the first rest · '+dev,async()=>{
       const r=await pg.evaluate(async()=>{
         const wait=()=>new Promise(r=>setTimeout(r,120));
@@ -102,7 +104,7 @@ function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
         CL().token='t';CL().user={id:'u'};ST.settings.restHint=false;ST.settings.push=false;
         const st=pushState();
         const a=ST.draft.entries, tick=()=>{const k=a.findIndex(en=>!en.ss&&en.sets.some(s=>!s.done&&!s.warm));if(k<0)return false;
-          const si=a[k].sets.findIndex(s=>!s.done&&!s.warm),s=a[k].sets[si];if(s.w==='')s.w=30;if(s.reps==='')s.reps=12;skipRest();doneSet(k,si);return true};
+          const si=a[k].sets.findIndex(s=>!s.done&&!s.warm),s=a[k].sets[si];s.w=2.5;s.reps=1;skipRest();doneSet(k,si);return true};
         document.querySelectorAll('.island').forEach(e=>e.remove());
         const t1=tick();await wait();const first=island(), flag=ST.settings.restHint;
         document.querySelectorAll('.island').forEach(e=>e.remove());
