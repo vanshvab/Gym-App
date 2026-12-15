@@ -434,25 +434,70 @@ function uiBar(html){return'<div class="k-bar">'+html+'</div>'}
      padOpen(el)     open on a field (a tap on the field does this)
      padClose()      put it away (Done, hide, Back, a redraw without it)  */
 const PAD_KEYS=[['1'],['2'],['3'],['del'],['4'],['5'],['6'],['sp'],['7'],['8'],['9'],['/'],['.'],['0'],['hide'],['done']];
+/* The set pad (data-pad="set"): the workout logger's weight and reps (Ivan,
+   15 Dec: «клавіатура займає пів екрану… багато кнопок, які не виконують
+   жодної функції… треба зробити мінімалістично, зручно»; and iOS's own bar
+   over its keyboard, «треба прибрати»). A web page cannot take that bar off
+   the system keyboard, so these fields never raise it: digits, the decimal
+   separator, delete, one step down and up (data-step), hide, and Next — the
+   next field of the same group (data-padgroup) not marked data-padskip, or
+   Done on the last. Four rows, the height of the food pad. */
+const PAD_SET=[['1'],['2'],['3'],['del'],['4'],['5'],['6'],['dn'],['7'],['8'],['9'],['up'],['hide'],['.'],['0'],['next']];
 function uiPadField(o){
   return'<input type="text" inputmode="none" autocomplete="off" data-pad id="'+o.id+'" maxlength="'+(o.max||10)+'"'+
     (o.sug?' data-sug':'')+' value="'+esc(o.value==null?'':String(o.value))+'" aria-label="'+esc(o.label||'')+'"'+
     (o.oninput?' oninput="'+uiAttr(o.oninput)+'"':'')+(o.attrs||'')+'>';
 }
 function padSep(){return(typeof LOC==='function'&&/^(uk|ru|nb|no|de|fr|es|it|pl)/.test(LOC()))?',':'.'}
-function padHtml(){
-  const L=function(k){return k==='del'?t('a11y.padDel'):k==='sp'?t('a11y.padSpace'):k==='hide'?t('a11y.padHide'):k==='done'?t('a11y.padDone'):k==='.'?padSep():k};
-  return'<div class="kpad" id="kpad" role="group" aria-label="'+esc(t('a11y.pad'))+'">'+PAD_KEYS.map(function(x){
-    const k=x[0], face=k==='del'?'⌫':k==='sp'?'␣':k==='hide'?icon('down',22):k==='done'?esc(t('a11y.padDone')):esc(L(k));
-    return'<button type="button" class="kpk'+(k==='done'?' done':(/^\d$/.test(k)?'':' fn'))+'" data-k="'+esc(k)+'" aria-label="'+esc(L(k))+'">'+face+'</button>';
+function padKind(el){return el&&el.getAttribute('data-pad')==='set'?'set':''}
+function padHtml(kind){
+  const L=function(k){return k==='del'?t('a11y.padDel'):k==='sp'?t('a11y.padSpace'):k==='hide'?t('a11y.padHide'):k==='done'?t('a11y.padDone'):
+    k==='next'?t('a11y.padNext'):k==='dn'?t('a11y.padLess'):k==='up'?t('a11y.padMore'):k==='.'?padSep():k};
+  const keys=kind==='set'?PAD_SET:PAD_KEYS;
+  return'<div class="kpad'+(kind?' k-'+kind:'')+'" id="kpad" data-kind="'+kind+'" role="group" aria-label="'+esc(t('a11y.pad'))+'">'+keys.map(function(x){
+    const k=x[0], face=k==='del'?'⌫':k==='sp'?'␣':k==='hide'?icon('down',22):k==='done'||k==='next'?'<span>'+esc(L(k))+'</span>':
+      k==='dn'?'−':k==='up'?'+':esc(L(k));
+    return'<button type="button" class="kpk'+(k==='done'||k==='next'?' done':(/^\d$/.test(k)?'':' fn'))+'" data-k="'+esc(k)+'" aria-label="'+esc(L(k))+'">'+face+'</button>';
   }).join('')+'</div>';
+}
+/* The field Next goes to: the following one of the same group, in the
+   order of the page, that is not skipped (a ticked set). */
+function padNextOf(el){
+  const g=el&&el.getAttribute('data-padgroup'); if(!g)return null;
+  const all=[...document.querySelectorAll('[data-pad][data-padgroup]')].filter(function(x){
+    return x===el||(x.getAttribute('data-padgroup')===g&&!x.hasAttribute('data-padskip')&&!x.disabled)});
+  return all[all.indexOf(el)+1]||null;
+}
+/* The field (with the row it stands in, data-padrow) brought into the part
+   of the screen the header and the pad leave free — and only if it is not
+   wholly there already: a field in sight does not move the page at all
+   (Ivan, 15 Dec: the logger «дуже сильно стрибає»). One that is not is
+   scrolled the least that shows it: up to just above the pad, or down to
+   just under the header. */
+function padReveal(el){
+  if(!el||el.closest('.k-bar'))return;
+  const p=document.getElementById('kpad'), row=el.closest('[data-padrow]')||el, r=row.getBoundingClientRect();
+  const vv=window.visualViewport, vh=vv?vv.offsetTop+vv.height:window.innerHeight;
+  const bar=document.querySelector('#view .k-bar'), hd=document.querySelector('.appbar');
+  const hb=hd?Math.max(0,hd.getBoundingClientRect().bottom):0;
+  const pb=vh-(p?p.offsetHeight:0)-(bar&&bar.offsetHeight?bar.offsetHeight:0);
+  const gap=8;
+  let d=0;
+  if(r.top<hb+gap)d=r.top-hb-gap;
+  else if(r.bottom>pb-gap)d=Math.min(r.bottom-pb+gap,r.top-hb-gap);
+  if(Math.abs(d)<1)return;
+  const calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({top:Math.max(0,window.scrollY+d),behavior:calm?'auto':'smooth'});
 }
 function padOpen(el){
   if(!el)return;
   PADEL=el; PADFRESH=true;
+  const kind=padKind(el);
   let p=document.getElementById('kpad');
+  /* Another field's pad (food's after a set's) is drawn again for this one. */
+  if(p&&p.getAttribute('data-kind')!==kind){p.remove();p=null}
   const fresh=!p;
-  if(!p){document.body.insertAdjacentHTML('beforeend',padHtml());p=document.getElementById('kpad');
+  if(!p){document.body.insertAdjacentHTML('beforeend',padHtml(kind));p=document.getElementById('kpad');
     /* Keys never take the focus, so nothing else on the page reacts. */
     p.addEventListener('pointerdown',function(e){e.preventDefault()});
     /* A key acts on the finger lifting (a held-down pointer gives no click
@@ -480,6 +525,11 @@ function padOpen(el){
      «Ок», 15 Dec). */
   padBarMove(fresh?p.offsetHeight:0,0,180);
   try{el.setSelectionRange(0,el.value.length)}catch(_){}
+  /* Next says Done on the last field of its group. */
+  const nx=p.querySelector('[data-k="next"]');
+  if(nx){const last=!padNextOf(el), lb=last?t('a11y.padDone'):t('a11y.padNext');
+    nx.setAttribute('aria-label',lb);nx.firstChild.textContent=lb}
+  padReveal(el);
   if(typeof haptic==='function')haptic('tap');
 }
 /* A drag of the page takes the pad away (Ivan, 14 Dec, after MacroFactor:
@@ -549,7 +599,24 @@ function padKey(k){
   const el=PADEL; if(!el||!document.contains(el)){padClose();return}
   if(k==='hide'){padClose();return}
   if(k==='done'){padClose();const f=window[el.getAttribute('data-done')||''];if(typeof f==='function')f();return}
+  if(k==='next'){
+    const nx=padNextOf(el);
+    if(!nx){padClose();try{el.blur()}catch(_){}return}
+    try{nx.focus({preventScroll:true})}catch(_){}
+    padOpen(nx);return;
+  }
   let v=PADFRESH?'':el.value;
+  if(k==='up'||k==='dn'){
+    /* One step from what is in the box, or from the grey number when it is empty. */
+    const st=+el.getAttribute('data-step')||1, cur=decNum(el.value!==''?el.value:(el.placeholder||''));
+    const n=Math.max(0,Math.round(((cur==null||isNaN(cur)?0:cur)+(k==='up'?st:-st))*100)/100);
+    PADFRESH=false;el.classList.remove('fresh');
+    el.value=String(n).replace('.',padSep());
+    try{el.setSelectionRange(el.value.length,el.value.length)}catch(_){}
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+    if(typeof haptic==='function')haptic('tap');
+    return;
+  }
   if(k==='del')v=PADFRESH?'':v.slice(0,-1);
   else{
     const ch=k==='sp'?' ':k==='.'?padSep():k;
@@ -583,9 +650,15 @@ if(typeof document!=='undefined'&&document.addEventListener){
     const box=t.closest('label,.fdamt');
     return box&&box.querySelector('[data-pad]');
   };
-  let padUp=0;
+  let padUp=0, padDown=null;
+  /* A finger that scrolls the logger over its sets is not a tap on a field: the pad opens only for a
+     finger that lifts where it touched down, the page unmoved (sticky-steady: a fling that began on
+     a set's box brought the pad up and threw the tab bar off). */
+  document.addEventListener('pointerdown',function(e){padDown=e.isPrimary?{x:e.clientX,y:e.clientY,sy:window.scrollY}:padDown},true);
   document.addEventListener('pointerup',function(e){
     if(e.pointerType==='mouse'||!e.isPrimary)return;
+    const d=padDown; padDown=null;
+    if(d&&(Math.abs(e.clientX-d.x)>10||Math.abs(e.clientY-d.y)>10||Math.abs(window.scrollY-d.sy)>2))return;
     const f=padFor(e.target); if(!f)return;
     padUp=Date.now();padOpen(f);
     /* The bar has just risen onto the pad, so the click that follows this
@@ -606,7 +679,7 @@ if(typeof document!=='undefined'&&document.addEventListener){
   document.addEventListener('keydown',function(e){
     if(!PADEL||e.target!==PADEL||e.metaKey||e.ctrlKey||e.altKey)return;
     const k=e.key;
-    const m=/^\d$/.test(k)?k:k===','||k==='.'?'.':k==='/'?'/':k===' '?'sp':k==='Backspace'?'del':k==='Enter'?'done':k==='Escape'?'hide':null;
+    const m=/^\d$/.test(k)?k:k===','||k==='.'?'.':k==='/'?'/':k===' '?'sp':k==='Backspace'?'del':k==='Enter'?(padKind(PADEL)==='set'?'next':'done'):k==='Escape'?'hide':null;
     if(!m)return;
     e.preventDefault();padKey(m);
   });
@@ -742,7 +815,9 @@ function uiInfo(o){
    the first key typed after the focus still replaces the value: a digit
    starts the number again, Backspace empties it. One delegated listener,
    here, for every field drawn now or later. */
-const SELALL_Q='input[inputmode=decimal],input[inputmode=numeric],input[type=number],input[data-selall]';
+/* input[data-pad]: the set pad's fields are inputmode=none (no system keyboard), and still a number box:
+   a hardware keyboard's first key replaces what is there, as the pad's own first key does (hint-vs-typed). */
+const SELALL_Q='input[inputmode=decimal],input[inputmode=numeric],input[type=number],input[data-pad],input[data-selall]';
 let SELFRESH=null, SELAT=0;
 function selAllField(e){
   return!!(e&&e.matches&&e.matches(SELALL_Q)&&!e.matches('[data-noselall],[readonly],[disabled]'));

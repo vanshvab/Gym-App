@@ -476,6 +476,20 @@ function beginEmpty(){
 const WPAIR_EQ={dumbbell:1,kettlebell:1};
 function wPair(exId){const e=exById(exId);return !!(e&&WPAIR_EQ[e.eq])}
 function wSingle(exId){const e=exById(exId);return !!e&&/single[ _-]?arm|one[ _-]?arm|unilateral|одн(ією|ою) рук/i.test(e.id+' '+(e.name||'')+' '+exTitle(e.id))}
+/* One side at a time on anything else — a cable, a machine, a landmine: the
+   kg typed is what one arm or one leg moves, stored as typed (wK 1) and
+   counted as typed, like one dumbbell (friend's feedback, forwarded by Ivan,
+   15 Dec: «Повинна бути така ж сама логіка, як з гантелями. Ми вводимо одну
+   руку чи обидві?… на всіх single side вправах»). The catalogue has no
+   field for it, so the name says it: "single arm / leg", "one arm / leg",
+   "unilateral" (also in the lifter's language). -> 'arm', 'leg', 'side' or ''. */
+function wSide(exId){
+  const e=exById(exId); if(!e)return'';
+  const n=e.id+' '+(e.name||'')+' '+exTitle(e.id);
+  if(/single[ _-]?arm|one[ _-]?arm|одн(ією|ою) рук/i.test(n))return'arm';   // cyr-ok a lifter's own name, in their language
+  if(/single[ _-]?leg|one[ _-]?leg|одн(ією|ою) ног/i.test(n))return'leg';   // cyr-ok a lifter's own name, in their language
+  return/unilateral/i.test(n)?'side':'';
+}
 /* '' (not answered yet: shown as one), 'one' or 'both'. */
 function wMode(exId){
   if(!wPair(exId))return'';
@@ -490,10 +504,14 @@ function wSet(exId,mode){
   const a=Object.assign({},ST.settings.wmode||{});a[exId]=mode;ST.settings.wmode=a;
 }
 function wChip(ei){
-  const en=ST.draft.entries[ei]; if(!wPair(en.exId))return'';
+  const en=ST.draft.entries[ei];
+  if(!wPair(en.exId)){
+    const sd=exTrack(exById(en.exId))==='wr'&&wSide(en.exId);
+    return sd?'<span class="chipbtn static">'+icon('barbell',16)+'<span>'+esc(t(sd==='arm'?'wmode.chipArm':sd==='leg'?'wmode.chipLeg':'wmode.chipSide'))+'</span></span>':'';
+  }
   const k=wMode(en.exId)==='both'?'wmode.chipBoth':'wmode.chipOne';
-  return wSingle(en.exId)?'<span class="chipbtn static">'+icon('barbell',18)+'<span>'+esc(t('wmode.chipOne'))+'</span></span>':
-    '<button class="chipbtn" onclick="wSheet('+ei+')">'+icon('barbell',18)+'<span>'+esc(t(k))+'</span></button>';
+  return wSingle(en.exId)?'<span class="chipbtn static">'+icon('barbell',16)+'<span>'+esc(t('wmode.chipOne'))+'</span></span>':
+    '<button class="chipbtn" onclick="wSheet('+ei+')">'+icon('barbell',16)+'<span>'+esc(t(k))+'</span></button>';
 }
 /* The question, and the same choice from the chip. w: the weight just typed,
    so the answer reads in his own number ("30 kg each" / "15 kg each"). */
@@ -580,10 +598,10 @@ function viewLog(){
     if(en.was&&exById(en.was))h+='<div class="tiny dim exwas">'+esc(tr('замість'))+' '+esc(exTitle(en.was))+'</div>';
     if(en.rec)h+='<span class="pill warn" style="margin-top:6px">Відновлювальна</span>';
     /* Rest between sets means nothing for a single block of cardio. */
-    h+='<div class="exchips">'+(trackHasSets(exTrack(exById(en.exId)))?'<button class="chipbtn" onclick="editRest('+ei+')">'+icon('timer',18)+'<span>Відпочинок: '+fmtDur(en.rest)+'</span></button>':'')+
-       '<button class="chipbtn" onclick="editNote('+ei+')">'+icon('note',18)+'<span>Нотатка</span></button>'+wChip(ei)+
+    h+='<div class="exchips">'+(trackHasSets(exTrack(exById(en.exId)))?'<button class="chipbtn" onclick="editRest('+ei+')">'+icon('timer',16)+'<span>Відпочинок: '+fmtDur(en.rest)+'</span></button>':'')+
+       '<button class="chipbtn" onclick="editNote('+ei+')">'+icon('note',16)+'<span>Нотатка</span></button>'+wChip(ei)+
        /* A barbell lift: what goes on each side, for every set (domain/plates.js). */
-       (exById(en.exId)&&exById(en.exId).eq==='barbell'?'<button class="chipbtn" data-plates="'+ei+'" onclick="plateSheet('+ei+')">'+icon('plate',18)+'<span>'+esc(t('plates.chip'))+'</span></button>':'')+
+       (exById(en.exId)&&exById(en.exId).eq==='barbell'?'<button class="chipbtn" data-plates="'+ei+'" onclick="plateSheet('+ei+')">'+icon('plate',16)+'<span>'+esc(t('plates.chip'))+'</span></button>':'')+
        '</div>';
     if(en.note)h+='<button class="exnote has" onclick="editNote('+ei+')">'+icon('note',16)+'<span>'+esc(en.note)+'</span></button>';
     if(tl||en.hint)h+='<div class="extarget">'+(tl?'<b class="num">'+tl+'</b>':'')+(en.hint?'<span>'+esc(en.hint)+'</span>':'')+'</div>';
@@ -621,19 +639,29 @@ function viewLog(){
          ticks the set: shown as the placeholder — dim — never as typed. */
       const sugW=!s.done&&setSug(s,'w'), sugR=!s.done&&setSug(s,'reps');
       const dk=en.sets.length>1?delKey('','',function(){return rmSet(ei,si)},t('train.setRemoved',{n:si+1})):'';
-      h+='<div class="setwrap"><div class="setrow '+(s.done?'done':'')+'"'+(dk?' data-del="'+dk+'"':'')+'>'+
+      /* The app's own set pad (kit.js, data-pad="set"), never the system
+         keyboard: iOS put its own bar over it, half the screen went, and the
+         page jumped as the keyboard and the browser each scrolled to the box
+         (Ivan, 15 Dec). The group gives Next its order; a ticked set is skipped. */
+      const PK=st=>'autocomplete="off" data-pad="set" data-padgroup="log" data-step="'+st+'"'+(s.done?' data-padskip':'');
+      h+='<div class="setwrap"><div class="setrow '+(s.done?'done':'')+'" data-padrow'+(dk?' data-del="'+dk+'"':'')+'>'+
         '<button class="n" data-t="'+setMark(s,en,si)+'" onclick="setTypeSheet('+ei+','+si+')" aria-label="Тип сета">'+setMark(s,en,si)+'</button>'+
-        '<div class="prev">'+prevCell+'</div>'+
+        /* Last time's numbers, a tap puts them in the row ("as last time",
+           once the ⇄ key on the keyboard's bar: Ivan, 15 Dec, «Кнопка зі
+           стрілочками не зробила нічого» — on a set with no last time it had
+           nothing to put, and here there is then nothing to tap). */
+        (ps&&!s.done?'<button type="button" class="prev" onclick="logPrev('+ei+','+si+')" aria-label="'+esc(t('kbar.prevSet',{n:si+1,v:String(prevCell).replace(/<[^>]+>/g,'')}))+'">'+prevCell+'</button>':
+          '<div class="prev">'+prevCell+'</div>')+
         (tk==='dur'?'<span></span>'+
           /* One block, in minutes: nothing else is asked for. */
-          '<input type="text" inputmode="decimal" autocomplete="off" aria-label="'+esc(t('a11y.setMin',{n:si+1}))+'" id="sr_'+ei+'_'+si+'" value="'+(s.sec>0?Math.round(s.sec/6)/10:'')+'" placeholder="'+(en.tgt&&en.tgt.sec?Math.round(en.tgt.sec/60):(ps&&ps.sec?Math.round(ps.sec/60):'хв'))+'" oninput="setVal('+ei+','+si+',\'min\',this.value)">':
+          '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setMin',{n:si+1}))+'" id="sr_'+ei+'_'+si+'" value="'+(s.sec>0?Math.round(s.sec/6)/10:'')+'" placeholder="'+(en.tgt&&en.tgt.sec?Math.round(en.tgt.sec/60):(ps&&ps.sec?Math.round(ps.sec/60):'хв'))+'" oninput="setVal('+ei+','+si+',\'min\',this.value)">':
         tk==='time'?'<span></span>'+
-          '<input type="number" inputmode="numeric" aria-label="'+esc(t('a11y.setSec',{n:si+1}))+'" id="sr_'+ei+'_'+si+'" value="'+(s.sec===''||s.sec==null?'':s.sec)+'" placeholder="'+((en.tgt&&en.tgt.sec)||(ps&&ps.sec)||'сек')+'" oninput="setVal('+ei+','+si+',\'sec\',this.value)">':
+          '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setSec',{n:si+1}))+'" id="sr_'+ei+'_'+si+'" value="'+(s.sec===''||s.sec==null?'':s.sec)+'" placeholder="'+((en.tgt&&en.tgt.sec)||(ps&&ps.sec)||'сек')+'" oninput="setVal('+ei+','+si+',\'sec\',this.value)">':
         tk==='dist'?
-          '<input type="text" inputmode="decimal" autocomplete="off" aria-label="'+esc(t('a11y.setKm',{n:si+1}))+'" id="sw_'+ei+'_'+si+'" value="'+(s.km===''||s.km==null?'':s.km)+'" placeholder="'+((ps&&ps.km)||'км')+'" oninput="setVal('+ei+','+si+',\'km\',this.value)">'+
-          '<input type="text" inputmode="decimal" autocomplete="off" aria-label="'+esc(t('a11y.setMin',{n:si+1}))+'" id="sr_'+ei+'_'+si+'" value="'+(s.sec>0?Math.round(s.sec/6)/10:'')+'" placeholder="'+(en.tgt&&en.tgt.sec?Math.round(en.tgt.sec/60):(ps&&ps.sec?Math.round(ps.sec/60):'хв'))+'" oninput="setVal('+ei+','+si+',\'min\',this.value)">':
-        '<input type="text" inputmode="decimal" autocomplete="off"  step="0.5" aria-label="'+esc(t('a11y.setW',{n:si+1}))+'" id="sw_'+ei+'_'+si+'"'+bad('w')+' data-prev="'+(ps&&ps.w!==''&&ps.w!=null?wShow(ps.w,en.exId):'')+'" value="'+(s.w===''||sugW?'':wShow(s.w,en.exId))+'" placeholder="'+(sugW?wShow(s.w,en.exId):tk==='reps'?'0':pw)+'" oninput="setVal('+ei+','+si+',\'w\',this.value)">'+
-        '<input type="number" inputmode="numeric" aria-label="'+esc(t('a11y.setReps',{n:si+1}))+'" id="sr_'+ei+'_'+si+'"'+bad('reps')+' data-prev="'+(ps&&ps.reps?ps.reps:'')+'" value="'+(s.reps===''||sugR?'':s.reps)+'" placeholder="'+(sugR?s.reps:pr)+'" oninput="setVal('+ei+','+si+',\'reps\',this.value)">')+
+          '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setKm',{n:si+1}))+'" id="sw_'+ei+'_'+si+'" value="'+(s.km===''||s.km==null?'':s.km)+'" placeholder="'+((ps&&ps.km)||'км')+'" oninput="setVal('+ei+','+si+',\'km\',this.value)">'+
+          '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setMin',{n:si+1}))+'" id="sr_'+ei+'_'+si+'" value="'+(s.sec>0?Math.round(s.sec/6)/10:'')+'" placeholder="'+(en.tgt&&en.tgt.sec?Math.round(en.tgt.sec/60):(ps&&ps.sec?Math.round(ps.sec/60):'хв'))+'" oninput="setVal('+ei+','+si+',\'min\',this.value)">':
+        '<input type="text" inputmode="none" '+PK(2.5)+' aria-label="'+esc(t('a11y.setW',{n:si+1}))+'" id="sw_'+ei+'_'+si+'"'+bad('w')+' data-prev="'+(ps&&ps.w!==''&&ps.w!=null?wShow(ps.w,en.exId):'')+'" value="'+(s.w===''||sugW?'':wShow(s.w,en.exId))+'" placeholder="'+(sugW?wShow(s.w,en.exId):tk==='reps'?'0':pw)+'" oninput="setVal('+ei+','+si+',\'w\',this.value)">'+
+        '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setReps',{n:si+1}))+'" id="sr_'+ei+'_'+si+'"'+bad('reps')+' data-prev="'+(ps&&ps.reps?ps.reps:'')+'" value="'+(s.reps===''||sugR?'':s.reps)+'" placeholder="'+(sugR?s.reps:pr)+'" oninput="setVal('+ei+','+si+',\'reps\',this.value)">')+
         (eff&&timed?'<span></span>':'')+
         (eff&&!timed?'<button class="fbtn'+(v&&v.flags.some(x=>x.field==='rir')?' oddin':'')+'" aria-label="'+esc(t('a11y.setRir',{n:si+1}))+'" id="sf_'+ei+'_'+si+'" aria-pressed="'+(!!s.fail)+'" onclick="rirPad('+ei+')">'+
           (s.fail?'0':(s.rir===''?icon('effort',20):effortLabel(rirToShown(s.rir))))+'</button>':'')+
@@ -718,6 +746,20 @@ function setVal(ei,si,k,v){
   s[k]=(v===''||n===null||isNaN(n))?'':(k==='w'?Math.round(n/wK(ST.draft.entries[ei].exId)*1000)/1000:n);
   save();updateHeader();refreshOdd(ei);
 }
+/* The row as last time: each box of the set takes last time's number, as if
+   typed (setVal), and the boxes show it at once without drawing the list again. */
+function logPrev(ei,si){
+  const d=ST.draft, en=d&&d.entries[ei], s=en&&en.sets[si]; if(!s||s.done)return;
+  const prev=lastPerf(en.exId,d.id), pw=prev?prev.entry.sets.filter(x=>!x.warm):[];
+  const wi=en.sets.slice(0,si).filter(x=>!x.warm).length, ps=!s.warm&&pw[wi]&&pw[wi].done?pw[wi]:null;
+  if(!ps)return;
+  const tk=exTrack(exById(en.exId)), put=(id,k,v)=>{const el=$('#'+id+'_'+ei+'_'+si);if(el)el.value=v;setVal(ei,si,k,v)};
+  if(tk==='time')put('sr','sec',String(ps.sec||''));
+  else if(tk==='dur')put('sr','min',ps.sec>0?String(Math.round(ps.sec/6)/10):'');
+  else if(tk==='dist'){put('sw','km',ps.km===''||ps.km==null?'':String(ps.km));put('sr','min',ps.sec>0?String(Math.round(ps.sec/6)/10):'')}
+  else{put('sw','w',ps.w===''||ps.w==null?'':String(wShow(ps.w,en.exId)));put('sr','reps',ps.reps===''||ps.reps==null?'':String(ps.reps))}
+  if(typeof haptic==='function')haptic('tap');
+}
 /* ---------- strange data ----------
    The judgement is domain/validate.js; this only draws it. A flagged box gets
    a coloured edge and one sentence under the row. Nothing is refused: the set
@@ -774,7 +816,8 @@ function logShowEntry(ei){
 function oddFocus(ei,si,f){
   if(!onLog())openLog();
   const el=$('#'+(f==='w'?'sw_':'sr_')+ei+'_'+si); if(!el)return;
-  el.scrollIntoView({block:'center'});el.focus();if(el.select)el.select();
+  el.scrollIntoView({block:'center'});el.focus({preventScroll:true});
+  if(el.hasAttribute('data-pad')&&typeof padOpen==='function')padOpen(el);else if(el.select)el.select();
 }
 /* What the boxes show greyed when they are empty: the target, else last
    time's working set at the same place. A tick on an empty row takes those,
@@ -934,6 +977,43 @@ function addEntry(id){
   ST.draft.entries.push({exId:id,src:null,sets:[newSetFor(tk,sg?sg.w:'')],
     note:'',rest:ST.settings.rest,hint:null,ss:null,tgt:timed?{w:null,reps:null,rir:null,sec:ts.sec}:{w:null,reps:null,rir:null,lo:rr[0],hi:rr[1]}});
   save();closeSheet();render();
+  /* From where the logger was, down to the movement just added, as Hevy does
+     (Ivan, 15 Dec: «замість того щоб залишитись там де було/ опуститись
+     вниз на додану вправу»). */
+  logGlideTo(ST.draft.entries.length-1);
+}
+/* The glide down to a movement just added (Ivan, 15 Dec: «воно має
+   відкриватися на новій вправі… плавно, красиво, чітко, як в професійних
+   додатках… не різко… не має лагати»). The logger is drawn where it was;
+   then one scroll of 340 ms, easing out like iOS, ends with the movement's
+   name just under the header and its first set in sight. With reduce-motion
+   it is placed at once. A finger on the screen stops it: the page is theirs. */
+let LOGGLIDE=0;
+function logGlideTo(ei){
+  const el=document.querySelector('.exhead[data-ei="'+ei+'"]'); if(!el||!onLog())return;
+  const bar=document.querySelector('.appbar'), hb=bar?bar.getBoundingClientRect().bottom:0;
+  const max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
+  const from=window.scrollY, to=Math.min(max,Math.max(0,from+el.getBoundingClientRect().top-hb-12));
+  if(Math.abs(to-from)<1)return;
+  const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  cancelAnimationFrame(LOGGLIDE);
+  if(calm){window.scrollTo(0,to);return}
+  const dur=340, ease=x=>1-Math.pow(1-x,3);
+  let el0=0, last=0;
+  const stop=function(){cancelAnimationFrame(LOGGLIDE);LOGGLIDE=0;off()};
+  const off=function(){window.removeEventListener('touchstart',stop);window.removeEventListener('wheel',stop)};
+  window.addEventListener('touchstart',stop,{passive:true,once:true});window.addEventListener('wheel',stop,{passive:true,once:true});
+  const step=function(now){
+    /* Timed frame by frame, and a late frame (the page drawn just before is
+       heavy) moves it no more than two frames' worth: a hitch is a pause,
+       never a jump. */
+    if(last)el0+=Math.min(34,Math.max(0,now-last));
+    last=now;
+    const x=Math.min(1,el0/dur);
+    window.scrollTo(0,Math.round(from+(to-from)*ease(x)));
+    if(x<1)LOGGLIDE=requestAnimationFrame(step);else{LOGGLIDE=0;off()}
+  };
+  LOGGLIDE=requestAnimationFrame(step);
 }
 /* One movement of a running workout: a short list of what can be done with
    it, each with its icon, and taking it out apart in red at the bottom.
@@ -1209,7 +1289,7 @@ function restCue(){
   if(!r){if(RESTFAST){clearInterval(RESTFAST);RESTFAST=0}return}
   if(r.end!==RESTCUE.end)RESTCUE={end:r.end,last:99};
   const now=Date.now(), left=Math.ceil((r.end-now)/1000);
-  if(left<=6&&left>0&&!RESTFAST)RESTFAST=setInterval(function(){restCue();drawRest();if(typeof logKbRest==='function')logKbRest()},200);
+  if(left<=6&&left>0&&!RESTFAST)RESTFAST=setInterval(function(){restCue();drawRest()},200);
   if(document.hidden)return;
   if(left>=1&&left<=5&&left<RESTCUE.last){RESTCUE.last=left;restBeep(false);haptic('tap')}
   /* The end: the sound chosen for it (ui/sounds.js — a beep unless changed). */
@@ -1638,91 +1718,17 @@ function draftTitle(d){
   return T.dl?t('train.logTitleDl',{n:T.n,name}):t('train.logTitle',{n:T.n,name,w:T.w});
 }
 
-/* ---------- typing a set: the bar on the keyboard ----------
+/* ---------- typing a set ----------
    Ivan, 7 Dec: with the number pad up the tab bar stayed over it and the
-   header ate the rest, the list jumped at every move between fields, and
-   the pad's ✓ only closed it. Hevy and Strong answer this with a bar of
-   their own on the keyboard; so does this:
-     − / +   one step (2.5 kg, or one rep) from what is in the box;
-     ↺       last time's number for this set (the Previous column);
-     Далі ✓  the next box — weight, reps, then the next set's weight.
-   Kept on the system number pad rather than a keypad of our own: the same
-   keyboard as every other number in the app (a portion, a measurement),
-   with VoiceOver, dictation and a hardware keyboard as they are. Its keys
-   never take the focus (pointerdown is held), so the keyboard stays up and
-   moving on is a tap, not a new keyboard.
-
-   The box being typed into stands in one place: its row is brought to a
-   fixed line above the bar (one more row visible under it), smoothly, as
-   the keyboard rises and at every move. A move inside the row does not
-   scroll; to the next set the page glides by one row. While the keyboard is
-   up the header keeps only the totals row (index.html, html.kb .appbar.log)
-   — a transform, nothing under it reflows. */
-const LOGKB_Q='#view input[id^="sw_"],#view input[id^="sr_"]';
-function logKbField(e){return!!(e&&e.matches&&e.matches(LOGKB_Q))}
-function logKbBar(){
-  let b=document.getElementById('numbar'); if(b)return b;
-  b=document.createElement('div');b.id='numbar';b.className='numbar';b.setAttribute('role','toolbar');
-  b.setAttribute('aria-label',t('kbar.name'));
-  b.innerHTML='<span class="nbrest num" id="nbrest"></span>'+
-    '<button class="nbk" data-k="dn" aria-label="'+esc(t('kbar.less'))+'">−</button>'+
-    '<button class="nbk" data-k="up" aria-label="'+esc(t('kbar.more'))+'">+</button>'+
-    '<button class="nbk" data-k="prev" aria-label="'+esc(t('kbar.prev'))+'">'+icon('repeat',18)+'</button>'+
-    '<button class="nbk next" data-k="next"><span>'+esc(t('kbar.next'))+'</span>'+icon('check',18)+'</button>';
-  /* Held: the box keeps the focus, the keyboard stays up. */
-  const hold=function(e){if(e.target.closest&&e.target.closest('button'))e.preventDefault()};
-  b.addEventListener('pointerdown',hold);b.addEventListener('mousedown',hold);
-  b.addEventListener('click',function(e){const k=e.target.closest&&e.target.closest('button');if(k)logKbKey(k.getAttribute('data-k'))});
-  document.body.appendChild(b);
-  return b;
-}
-function logKbKey(k){
-  const f=document.activeElement; if(!logKbField(f))return;
-  if(k==='next'){
-    const all=[...document.querySelectorAll(LOGKB_Q)].filter(x=>x===f||!x.closest('.setrow.done'));
-    const nx=all[all.indexOf(f)+1];
-    if(nx){nx.focus({preventScroll:true});logKbKeep(nx)}else f.blur();
-    return;
-  }
-  let v;
-  if(k==='prev'){v=f.getAttribute('data-prev');if(v===''||v==null)return}
-  else{
-    const w=f.id.indexOf('sw_')===0, cur=decNum(f.value!==''?f.value:(f.placeholder||'')), st=w?2.5:1;
-    v=String(Math.max(0,Math.round(((cur==null||isNaN(cur)?0:cur)+(k==='up'?st:-st))*100)/100));
-  }
-  f.value=v; f.dispatchEvent(new Event('input',{bubbles:true}));
-  try{f.setSelectionRange(f.value.length,f.value.length)}catch(x){}
-}
-/* The fixed line: the focused row's bottom one row and a gap above the bar. */
-function logKbLine(row){
-  const vv=window.visualViewport, nb=document.getElementById('numbar');
-  const bot=(vv?vv.offsetTop+vv.height:innerHeight)-(nb&&nb.offsetHeight||0);
-  return bot-row.getBoundingClientRect().height-12;
-}
-function logKbKeep(f){
-  f=f||document.activeElement;
-  if(!logKbField(f)||!document.documentElement.classList.contains('kb'))return;
-  const row=f.closest('.setwrap')||f, d=row.getBoundingClientRect().bottom-logKbLine(row);
-  if(Math.abs(d)<2)return;
-  const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  window.scrollTo({top:Math.max(0,window.scrollY+d),behavior:calm?'auto':'smooth'});
-}
-function logKbSync(){
-  const on=onLog()&&logKbField(document.activeElement);
-  document.body.classList.toggle('numbar-on',on);
-  if(on){logKbBar();logKbRest()}
-}
-function logKbRest(){
-  const el=document.getElementById('nbrest'); if(!el)return;
-  const left=ST.draft?restLeft(ST.draft.rest,Date.now()):0;
-  el.textContent=left?fmtClock(left):'';
-}
-if(typeof document!=='undefined'&&document.addEventListener){
-  document.addEventListener('focusin',function(e){
-    logKbSync();
-    if(logKbField(e.target))requestAnimationFrame(function(){logKbKeep(e.target)});
-  });
-  document.addEventListener('focusout',function(){setTimeout(logKbSync,0)});
-  document.addEventListener('kb:up',function(){logKbSync();requestAnimationFrame(function(){logKbKeep()})});
-  setInterval(function(){if(document.body.classList.contains('numbar-on'))logKbRest()},1000);
-}
+   header ate the rest, and the list jumped at every move between fields.
+   A bar of our own on the system keyboard (− / + / last time / Next) fixed
+   some of it, but iOS keeps its own bar (^ v ✓) on that keyboard, the two
+   bars and the keys took half the screen, the page showed between them, and
+   the keyboard, the browser and this screen each scrolled to the box (Ivan,
+   15 Dec: «дуже сильно стрибає… дуже дратує людей», «клавіатура займає пів
+   екрану… багато кнопок, які не виконують жодної функції… мінімалістично»).
+   So a set's fields are on the app's own pad (kit.js, data-pad="set"):
+   digits, the separator, delete, − / +, hide and Next; no system keyboard,
+   no viewport change, and a box already in sight does not move the page.
+   "As last time" went: it did nothing on a set with no last time (Ivan's
+   video), and the Previous column and the grey number already show it. */

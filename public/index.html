@@ -307,22 +307,11 @@ body.sheet-open .appbar{transform:scale(.94);filter:brightness(.7) blur(3px)}
 /* Typing a set: the header keeps only the totals row. The whole bar slides
    up by the title row (a transform — nothing under it reflows) and the title
    (or the rest row) fades, so the status bar shows only the bar's colour.
-   The rest still counts on the keyboard's bar (#numbar). */
+   With the set pad (kit.js) the header stays whole: the rest row shows. */
 .appbar.log{transition:transform .26s cubic-bezier(.2,.8,.2,1)}
 .appbar.log .grow,.appbar.log .restrow{transition:opacity .2s ease-out}
 html.kb .appbar.log{transform:translateY(calc(-1 * var(--abar)))}
 html.kb .appbar.log .grow,html.kb .appbar.log .restrow{opacity:0;pointer-events:none}
-/* The bar on the keyboard (screen-train.js logKbBar): on its edge, one tap
-   high, never taking the focus from the box. */
-.numbar{display:none;position:fixed;left:0;right:0;bottom:var(--kbh,0px);z-index:40;height:52px;box-sizing:border-box;
-  align-items:center;gap:var(--sp-2);padding:4px max(12px,env(safe-area-inset-left,0px));
-  background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:saturate(160%) blur(20px);backdrop-filter:saturate(160%) blur(20px);
-  border-top:1px solid var(--line)}
-html.kb body.numbar-on .numbar{display:flex}
-.numbar .nbrest{flex:1;min-width:0;font-weight:700;color:var(--rest-fg)}
-.numbar .nbk{min-width:var(--tap);height:var(--tap);flex:none;border-radius:var(--r-sm);background:var(--ctl);color:var(--fg);
-  font-size:var(--fs-lg);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px}
-.numbar .nbk.next{background:var(--accent);color:var(--accent-ink);font-size:var(--fs-md)}
 @media (prefers-reduced-motion:reduce){.appbar.log,.appbar.log .grow,.appbar.log .restrow{transition:none}}
 /* The rest timer, while it runs, IS the first row of the logger's bar: it
    takes the place of the title and the day at their height (the title row is
@@ -2232,6 +2221,9 @@ label.field>span,div.field>span{display:block;font-size:var(--fs-sm);color:var(-
 .setrow .prev{font-size:var(--fs-sm);color:var(--fg-3);text-align:center;line-height:1.15;
   font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .setrow .prev .x{color:var(--fg-3)}
+/* Last time's numbers as a tap (logPrev): the same text, a control's height. */
+button.prev{background:none;border:0;padding:0;min-height:40px;font:inherit;font-size:var(--fs-sm);color:var(--fg-3);border-radius:var(--r-sm)}
+button.prev:active{background:var(--ctl)}
 /* The set-type marker. A letter rather than a colour alone, so it survives a
    greyscale screen and a colour-blind reader. */
 .setrow .n[data-t="W"],.mk[data-t="W"]{color:var(--warn)}
@@ -2903,7 +2895,14 @@ body.search-open .wkbar,html.kb .wkbar{display:none}
 /* ---- a set that does not make sense: highlighted, explained, never refused ---- */
 .setwrap{display:flex;flex-direction:column;gap:4px}
 .setrow[data-del]{position:relative;touch-action:pan-y}
-.exchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+/* One line of chips under a movement's name (Ivan, 15 Dec: «Там де коментар
+   що треба в один рядок, то якщо не влазить то треба слайдер»): a little
+   tighter, and what does not fit is swiped sideways inside the strip only
+   (HSCROLL in the layout lint). */
+.exchips{display:flex;gap:6px;flex-wrap:nowrap;margin-top:12px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.exchips::-webkit-scrollbar{display:none}
+.exchips .chipbtn{flex:none;padding:0 12px;gap:6px;white-space:nowrap}
 .chipbtn.static{background:none}
 .prow{display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-3) var(--sp-4);border-radius:var(--r-sm);background:var(--ctl)}
 .prow p{margin:0}
