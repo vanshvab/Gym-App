@@ -240,7 +240,9 @@ function recSrc(date){
   /* Through Garmin Connect: the device named, and no archive to re-import. */
   const dd=(ST.daily||{})[date]||{};
   if(dd.via)return'<div class="recsrc">'+uiInfoGlyph()+'<span>'+esc(t('garmin.recAuto',{device:garminSrc(dd.dev),date:fmtD(date)}))+'</span></div>';
-  return'<div class="recsrc">'+uiInfoGlyph()+'<span>'+esc(age>1?t('rec.srcOld',{date:fmtD(date),n:age}):t('rec.srcAt',{date:fmtD(date)}))+'. '+
+  return'<div class="recsrc">'+uiInfoGlyph()+'<span>'+esc(age>1?t('rec.srcOld',{date:fmtD(date),n:age}):t('rec.srcAt',{date:fmtD(date)}))+
+    /* ' · ' after a date: the Ukrainian one ends in a dot ("06 груд."), so '. ' printed two (as before the keys). */
+    (age>1?'. ':' · ')+
     esc(t('rec.srcNote'))+'</span>'+
     '<button class="btn sm ghost" onclick="importFilesSheet()">'+esc(t('rec.update'))+'</button></div>';
 }

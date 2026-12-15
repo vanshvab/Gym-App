@@ -6,7 +6,6 @@
  "domain/bodyfat.js BF_CARRY_DAYS",
  "domain/bodyfat.js BF_FRAC_ERR",
  "domain/bodyfat.js BF_GAP",
- "domain/cardio-rest.js CARDIO_REST",
  "domain/catalog.js X",
  "domain/coach.js COACH_ORDER",
  "domain/day.js DAY_DEFAULTS",
