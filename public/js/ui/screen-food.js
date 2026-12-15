@@ -1143,7 +1143,10 @@ function dashDay(t,g,d){
   const ev=has&&d&&d<=today()&&dayFood(d).length?dayEval(d):null, open=d===today(), kc=devCls(ev&&ev.kcal,open);
   const pct=has?Math.round(t.kcal/g.kcal*100):0;
   let h='<div class="dashttl">День</div>'+
-    '<div class="dhero"><div class="grow">'+
+    /* Variant 3 (Ivan, 15 Dec: «Однакова висота для всіх карток, але конкретно
+       цю треба покращити»): a larger ring, eaten and the target on lines of
+       their own, and taller macro tiles that take the rest of the card. */
+    '<div class="dhero dv3"><div class="grow">'+
       /* With no target yet, what was eaten is the headline: it is the one
          number there is, and a bare dash above it hid a logged day. */
       (has?'<b class="num dbig'+kc+fdLen(Math.abs(left))+'">'+fmtNum(fnum(Math.abs(left))).toLocaleString(LOC())+'</b>'+
@@ -1152,10 +1155,7 @@ function dashDay(t,g,d){
           '<span>'+esc(tr('ціль'))+' '+g.kcal.toLocaleString(LOC())+'</span></div>'
       :dashEaten(t.kcal))+'</div>'+
       '<div class="dringbox">'+dashRing(t.kcal,g.kcal,ev&&!(open&&ev.kcal.diff<0)?ev.kcal.grade:0)+'<b class="num'+kc+'">'+(has?pct+'%':'')+'</b></div></div>';
-  /* Variant 2 (Ivan, 15 Dec: «Однакова висота для всіх карток, але конкретно
-     цю треба покращити»): the three macros as full-width rows that share the
-     height the strip gives the card, each with a thicker bar. */
-  h+='<div class="mtiles dvrows">';
+  h+='<div class="mtiles">';
   [['Білок','p',g.p,'var(--macro-protein)'],['Жири','f',g.f,'var(--macro-fat)'],['Вуглеводи','c',g.c,'var(--macro-carbs)']]
     .forEach(function(r){
       const v=t[r[1]], goal=r[2], p=goal>0?Math.min(100,v/goal*100):0, rest=goal-v;
