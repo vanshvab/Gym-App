@@ -27,6 +27,8 @@
      the history shows "instead of …". If sets were already done, they stay
      with the movement they were done on and the rest move to a new entry
      right after it — a set done on the bench press is a bench press set.
+     In place (a correction), a weight the lifter typed and has not ticked
+     stays; only empty or suggested weights take the new suggestion.
 
    An AI may reorder the candidates and word a reason (data/ai-coach.js);
    it chooses only among these, by id.                                     */
@@ -254,6 +256,15 @@ function draftSwap(d,ei,id,how){
   if(en.tgt&&en.tgt.sec!=null)tgt.sec=en.tgt.sec;
   const done=en.sets.filter(s=>s.done), left=en.sets.filter(s=>!s.done);
   const fresh=s=>Object.assign({},s,{w:sg?sg.w:'',done:false,as:{w:!!(sg&&sg.w>0),reps:false}});
+  /* A correction ("logged the wrong exercise", Ivan, 15 Dec: «А тут то, що я
+     заповнюю, воно просто стирає»): the sets were done on the new movement all
+     along, so a weight the lifter typed but has not ticked yet stays. Typed
+     means there is a weight and the logger did not fill it in itself (s.as.w,
+     screen-train.js setSug); an empty or suggested one takes the new
+     movement's suggestion. A real substitution ('keep') does not carry load:
+     a different movement, a different history. */
+  const typedW=s=>s.w!==''&&s.w!=null&&s.w!==0&&!(s.as&&s.as.w===true);
+  const corrected=s=>typedW(s)?Object.assign({},s,{done:false,as:{w:false,reps:false}}):fresh(s);
   if(done.length&&how==='keep'){
     /* Sets already done stay where they were done. The rest go on. */
     if(!left.length)left.push(Object.assign({},en.sets[en.sets.length-1]));
@@ -269,6 +280,6 @@ function draftSwap(d,ei,id,how){
   const orig=en.was||en.exId;
   en.was=orig===id?null:orig;
   en.exId=id; en.hint=sg?sg.why:null; en.tgt=tgt;
-  en.sets=en.sets.map(s=>s.done?s:fresh(s));
+  en.sets=en.sets.map(s=>s.done?s:corrected(s));
   return ei;
 }

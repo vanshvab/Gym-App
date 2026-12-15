@@ -136,7 +136,7 @@ function swapPick(ei,id){
   sheet('<h3>'+esc(t('swapq.title',{n}))+'</h3>'+
     uiList([
       uiRow({label:esc(t('swapq.all')),sub:esc(t('swapq.allSub',{name:nw})),raw:true,chev:true,cls:'wk-wrap',onclick:'swapApply('+ei+','+q+",'all')"}),
-      uiRow({label:esc(t('swapq.keep',{name:old})),sub:esc(t('swapq.keepSub',{name:nw})),raw:true,chev:true,cls:'wk-wrap',onclick:'swapApply('+ei+','+q+",'keep')"})]));
+      uiRow({label:esc(t('swapq.keep')),sub:esc(t('swapq.keepSub',{old:old,name:nw})),raw:true,chev:true,cls:'wk-wrap',onclick:'swapApply('+ei+','+q+",'keep')"})]));
 }
 function swapApply(ei,id,how){
   const d=ST.draft, from=d.entries[ei]&&d.entries[ei].exId;
