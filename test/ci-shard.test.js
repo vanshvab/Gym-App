@@ -5,7 +5,7 @@
    balance, and the workflow to the same shard count and the same runner
    ship.sh uses. */
 const fs=require('fs'),path=require('path');
-const {allTests,plan,weigher,median}=require('../scripts/ci-shard.js');
+const {allTests,plan,ciPlan,shardMs,JOBS,isSerial,weigher,median}=require('../scripts/ci-shard.js');
 const ROOT=path.join(__dirname,'..');
 let pass=0,fail=0;
 function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
@@ -15,6 +15,8 @@ function ok(c,m){if(!c)throw new Error(m)}
 const TESTS=allTests(ROOT);
 const W=JSON.parse(fs.readFileSync(path.join(ROOT,'scripts/ci-weights.json'),'utf8'));
 const weightOf=weigher(ROOT,W,TESTS);
+const YML=fs.readFileSync(path.join(ROOT,'.github/workflows/ci.yml'),'utf8');
+const SHARDS=+(/^\s*SHARDS:\s*(\d+)/m.exec(YML)||[])[1];
 
 t('the suite is every test/*.test.js, as run-tests.js runs it',()=>{
   const want=fs.readdirSync(path.join(ROOT,'test')).filter(f=>f.endsWith('.test.js')).map(f=>'test/'+f).sort();
@@ -31,27 +33,70 @@ t('every test lands in exactly one shard, for 1 to 12 shards',()=>{
 });
 
 t('no shard is empty while there are more tests than shards',()=>{
-  plan(TESTS,6,weightOf).forEach((s,i)=>ok(s.files.length>0,'shard '+(i+1)+' is empty'));
+  ok(SHARDS>=1,'SHARDS missing in ci.yml');
+  ciPlan(ROOT,TESTS,SHARDS,weightOf).forEach((s,i)=>ok(s.files.length>0,'shard '+(i+1)+' of '+SHARDS+' is empty'));
 });
 
 /* Greedy list scheduling bound (Graham 1966): the longest shard is at most
-   the average plus the single longest test. Checked on the real weights and
-   on 300 generated sets, against that bound worked out here, not read off
-   the plan. */
+   the average plus the single longest test. A shard runs JOBS files at a time
+   and its @serial files alone after them, so "the average" is of the work as
+   the machine sees it — a @serial file whole, any other one JOBS-th of it —
+   and the bound still holds: the shard a file goes to ends no later than the
+   least loaded one would, which is at most its load (<= the average) plus that
+   file or the longest file already in it. Checked on the real weights (the
+   whole suite and PR-sized picks of it) and on 300 generated sets, against
+   that bound worked out here, not read off the plan. */
 t('the longest shard stays within average + longest test',()=>{
-  function check(tests,n,w){
-    const total=tests.reduce((a,x)=>a+w(x),0), longest=Math.max(...tests.map(w));
-    const worst=Math.max(...plan(tests,n,w).map(s=>s.ms));
-    ok(worst<=total/n+longest+1e-6,`${n} shards: ${worst} > ${total/n}+${longest}`);
+  function check(tests,n,w,jobs,ser){
+    const eff=tests.reduce((a,x)=>a+(ser(x)?w(x):w(x)/jobs),0), longest=Math.max(...tests.map(w));
+    const p=plan(tests,n,w,{jobs,serial:ser}), worst=Math.max(...p.map(s=>s.ms));
+    ok(worst<=eff/n+longest+1e-6,`${n} shards, ${jobs} at a time: ${worst} > ${eff/n}+${longest}`);
+    is(p.reduce((a,s)=>a+s.files.length,0),tests.length,'every test placed');
   }
-  for(let n=2;n<=8;n++)check(TESTS,n,weightOf);
+  const ser=x=>isSerial(ROOT,x);
+  for(let n=2;n<=SHARDS+2;n++){check(TESTS,n,weightOf,1,()=>false);check(TESTS,n,weightOf,JOBS,ser)}
   let seed=7;const rnd=()=>(seed=(seed*1103515245+12345)%2147483648)/2147483648;
-  for(let k=0;k<300;k++){
-    const m=1+Math.floor(rnd()*60), n=1+Math.floor(rnd()*9), w={};
-    const ts=Array.from({length:m},(_,i)=>'test/g'+i+'.test.js');
-    ts.forEach(x=>w[x]=1+Math.floor(rnd()*rnd()*300000));
-    check(ts,n,x=>w[x]);
+  for(let k=0;k<40;k++){   // a PR's pick: a few dozen of the real tests
+    const pick=TESTS.filter(()=>rnd()<0.1);if(pick.length)check(pick,SHARDS,weightOf,JOBS,ser);
   }
+  for(let k=0;k<300;k++){
+    const m=1+Math.floor(rnd()*60), n=1+Math.floor(rnd()*12), jobs=1+Math.floor(rnd()*5), w={}, s={};
+    const ts=Array.from({length:m},(_,i)=>'test/g'+i+'.test.js');
+    ts.forEach(x=>{w[x]=1+Math.floor(rnd()*rnd()*300000);s[x]=rnd()<0.2});
+    check(ts,n,x=>w[x],jobs,x=>s[x]);
+  }
+});
+
+/* How a shard is timed, worked out by hand: four 100 s files four at a time
+   take 100 s; a 400 s file with three 10 s ones takes 400 s, not 430/4; a
+   @serial file adds its whole time after them. */
+t('a shard is timed as run-tests.js runs it: JOBS at a time, then @serial alone',()=>{
+  is(shardMs({ser:0,par:400,top:100},4),100);
+  is(shardMs({ser:0,par:430,top:400},4),400);
+  is(shardMs({ser:150,par:400,top:100},4),250);
+  is(shardMs({ser:0,par:300,top:100},1),300,'one at a time: the plain sum');
+});
+
+/* What was seen (15 Dec, run 49631473053, all green): shard 3 held desktop and
+   week-build, both @serial, and took 623 s; shard 4 took 273 s. Raw seconds
+   were summed as if a @serial file shared the machine. Four 100 s files and a
+   100 s @serial one, two shards, four at a time: the four fit in one shard in
+   100 s, the @serial file takes the other — not 200 s for a shard holding it. */
+t('a @serial file is not counted as shared: the shards of one run end together',()=>{
+  const w={'test/a.test.js':100,'test/b.test.js':100,'test/c.test.js':100,'test/d.test.js':100,'test/s.test.js':100};
+  const p=plan(Object.keys(w),2,x=>w[x],{jobs:4,serial:x=>x==='test/s.test.js'});
+  is(p.map(s=>s.files),[['test/a.test.js','test/b.test.js','test/c.test.js','test/d.test.js'],['test/s.test.js']]);
+  is(p.map(s=>s.ms),[100,100]);
+});
+
+/* The split ci.yml runs is the one its shards run: JOBS here is the JOBS the
+   shard step gives run-tests.js, and @serial is read as run-tests.js reads it. */
+t('ci-shard.js times a shard as ci.yml and run-tests.js run it',()=>{
+  ok(new RegExp('JOBS='+JOBS+' scripts/ci-run-shard\\.sh "\\$\\{files\\[@\\]\\}"').test(YML),'ci.yml runs '+JOBS+' at a time in a shard');
+  const rt=fs.readFileSync(path.join(ROOT,'scripts/run-tests.js'),'utf8');
+  ok(rt.includes("/^\\s*@serial:/m.test(fs.readFileSync(path.join(ROOT,file),'utf8').split('\\n').slice(0,40).join('\\n'))"),'run-tests.js reads @serial from the first 40 lines, as ci-shard.js does');
+  ok(TESTS.some(f=>isSerial(ROOT,f))&&TESTS.some(f=>!isSerial(ROOT,f)),'the suite has both kinds');
+  ok(isSerial(ROOT,'test/perf-budget.test.js'),'perf-budget is @serial');
 });
 
 t('the heaviest test opens a shard of its own when there is room',()=>{
@@ -68,7 +113,7 @@ t('an unmeasured test weighs the median of its kind, not zero',()=>{
 });
 
 t('the same inputs give the same plan (every shard computes it alone)',()=>{
-  is(plan(TESTS,6,weightOf),plan(TESTS.slice().reverse(),6,weightOf));
+  is(ciPlan(ROOT,TESTS,SHARDS,weightOf),ciPlan(ROOT,TESTS.slice().reverse(),SHARDS,weightOf));
 });
 
 t('weights name only tests that exist',()=>{
@@ -131,7 +176,7 @@ t('the PR selection is split whole, and only a PR runs less than everything',()=
   const {execFileSync}=require('child_process'),os=require('os');
   const picked=['test/body.test.js','test/scan.test.js','test/plans.test.js','test/ci-select.test.js'];
   const f=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'cis-')),'p.txt');fs.writeFileSync(f,picked.join('\n')+'\n');
-  const got=[];for(let i=1;i<=6;i++)got.push(...execFileSync('node',['scripts/ci-shard.js',String(i),'6','--from',f],{cwd:ROOT,encoding:'utf8'}).split('\n').filter(Boolean));
+  const got=[];for(let i=1;i<=SHARDS;i++)got.push(...execFileSync('node',['scripts/ci-shard.js',String(i),String(SHARDS),'--from',f],{cwd:ROOT,encoding:'utf8'}).split('\n').filter(Boolean));
   is(got.slice().sort(),picked.slice().sort(),'every picked test once');
   const y=fs.readFileSync(path.join(ROOT,'.github/workflows/ci.yml'),'utf8');
   ok(/if \[ "\$\{\{ github\.event_name \}\}" = "pull_request" \]; then\n(\s*(#.*|base=.*)\n)*\s*node scripts\/ci-select\.js/.test(y),'only pull_request goes through ci-select');

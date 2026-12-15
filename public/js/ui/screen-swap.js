@@ -101,7 +101,7 @@ function swapSrcKey(){
 function swapLoad(ei,from,keep){
   const d=ST.draft, en=d.entries[ei], lv=ST.profile.level&&ST.profile.level.strength;
   SWAP_UI.ei=ei; SWAP_UI.from=from; SWAP_UI.ai=null;
-  const o={taken:d.entries.map(x=>x.exId),busy:SWAP_UI.busy,level:lv,lo:en.tgt&&en.tgt.lo,hi:en.tgt&&en.tgt.hi};
+  const o={taken:d.entries.map(x=>x.exId),busy:SWAP_UI.busy,level:lv,lo:entryRange(en)[0],hi:entryRange(en)[1]};
   SWAP_UI.rule=swapCandidates(from,o);
   SWAP_UI.near=SWAP_UI.rule.length?[]:swapNear(from,o);
   if(!keep&&SWAP_UI.step==='why')return;                 // the answer to "why" comes first, the AI is asked after it

@@ -2579,6 +2579,11 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
    into the tile's edge. */
 .exthumb.mt svg.up{-webkit-mask-image:linear-gradient(#000 80%,transparent 98%);mask-image:linear-gradient(#000 80%,transparent 98%)}
 .exthumb.mt svg.lo{-webkit-mask-image:linear-gradient(to top,#000 84%,transparent 99%);mask-image:linear-gradient(to top,#000 84%,transparent 99%)}
+/* A row of a list of movements (exRowHTML) is drawn only when it is near the
+   screen: sixty masked mannequins styled, laid out and painted at once were the
+   grey pause after a muscle group was chosen (Ivan, 15 Dec). The size it keeps
+   until then is the row's own (a 48 px picture), so the list does not jump. */
+.k-row.exrow{content-visibility:auto;contain-intrinsic-size:auto 48px}
 .exthumb i{display:block;width:86%;height:86%;background:var(--fg);
   -webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}
 
