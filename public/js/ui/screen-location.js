@@ -68,9 +68,10 @@ function viewLoc(p){
   /* "14 груд." already ends the sentence: its own full stop serves for both. */
   if(pl)foot=t(pl.source==='net'&&!pl.confirmed?'location.footGuess':'location.footSet',{date:fmtDate(pl.at||pl.checkedAt)}).replace('..','.');
   else if(l&&l.source==='none')foot=t('location.footNone');
-  const rm=pl?'<button type="button" class="btn block ghost danger" id="loc_rm" onclick="locRemoveAsk()">'+esc(t('location.remove'))+'</button>':'';
-  return uiScreen({title:t('location.title'),body:uiStack('<p class="muted sm">'+esc(t('location.lead'))+'</p>',ask,rows,keep,use,fr,offers,
-    foot?'<p class="tiny dim" id="loc_foot">'+esc(foot)+'</p>':'',rm)});
+  /* Removing is rare: a trash icon in the header, as on a food entry, never a big red button (Ivan, 15 Dec: «Менше акценту… сховано за кнопку / іконку»). */
+  const rm=pl?'<button type="button" class="iconbtn del" id="loc_rm" aria-label="'+esc(t('location.remove'))+'" onclick="locRemoveAsk()">'+icon('trash',18)+'</button>':'';
+  return uiScreen({title:t('location.title'),right:rm,body:uiStack('<p class="muted sm">'+esc(t('location.lead'))+'</p>',ask,rows,keep,use,fr,offers,
+    foot?'<p class="tiny dim" id="loc_foot">'+esc(foot)+'</p>':'')});
 }
 function locParams(){const c=NAV.length?NAV[NAV.length-1]:null;return c&&c.screen==='loc'?(c.params||{}):{}}
 
