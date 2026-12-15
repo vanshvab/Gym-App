@@ -52,7 +52,7 @@ function viewFood(){
   if(checkInDue()&&ck)
     h+='<button class="card" style="margin-top:12px;width:100%;text-align:left;border-color:var(--hi)" onclick="checkInSheet()">'+
        '<div class="spread"><div><b class="sm">'+esc(t('food.checkinDue'))+'</b>'+
-       '<div class="tiny muted" style="margin-top:3px">'+esc(t('food.checkinDueSub',{n:14}))+'</div></div>'+
+       '<div class="tiny muted" style="margin-top:3px">'+esc(t('food.checkinDueSub',{n:ck.measured.days}))+'</div></div>'+
        '<span class="pill acc">'+esc(t('food.open'))+'</span></div></button>';
 
   /* A phase with no rate chosen says the day's targets — the big numbers at
@@ -142,9 +142,10 @@ function phaseCard(ck){
   /* Until the first check-in is accepted the targets on this screen are not
      the model's: either the ones the app starts with, or typed in by hand. */
   const g=ST.food.goals, unset=!(+g.kcal>0);
-  const origin=ST.food.plan?'':(ck?'Цілі ще не розраховані моделлю. Дані для цього вже є: відкрий чек-ін.'
-    :(unset?'Цілі ще не розраховані.':'Цілі задано вручну, модель їх ще не рахувала.')+
-      ' Модель почне рахувати, коли буде тиждень записаної їжі й два тижні зважувань.');
+  /* "Set by hand" only when they were: the app's own estimate says so (goalSource,
+     audit N7), and the start rule is the engine's own (measureRuleText, audit N8). */
+  const origin=ST.food.plan?'':(ck?t('food.originCk')
+    :(unset?t('food.originNone'):t(goalsEstimated()?'food.originEst':'food.originHand'))+' '+measureRuleText());
   return'<button class="card" style="margin-top:14px;width:100%;text-align:left" onclick="go(\'strategy\')">'+
     head+'<span class="tiny dim">'+esc(tr('Стратегія'))+' ›</span></div>'+
     '<div class="row wrap" style="gap:8px;align-items:center;margin-top:2px">'+
@@ -152,7 +153,7 @@ function phaseCard(ck){
       '<span class="pill">'+when+'</span></div>'+
     (ph.kind==='maintain'?'':'<div class="tiny muted num" style="margin-top:6px">'+rate+'</div>')+
     phaseNextLine(ph)+
-    (origin?'<div class="tiny dim" style="margin-top:10px">'+esc(tr(origin))+'</div>':'')+
+    (origin?'<div class="tiny dim" style="margin-top:10px">'+esc(origin)+'</div>':'')+
     '</button>';
 }
 /* What the engine needs said on this screen: stops and warnings only. The
@@ -514,7 +515,10 @@ function wrAdvice(w){
   const kk=Math.abs(w.kcal.avgDiff), cand=['p','f','c'].map(function(m){return{m:m,k:w[m].avgDiff*per[m]*dir}}).sort(function(a,b){return b.k-a.k})[0];
   if(!(cand.k>0)||cand.k<kk/2)return'';
   const x=w[cand.m], big=w.days.filter(function(d){return d.state==='ok'}).sort(function(a,b){return (b.e.kcal.diff-a.e.kcal.diff)*dir})[0];
-  return'<div class="wradv"><p class="sm">'+esc(t(dir>0?'food.wrAdviceOver':'food.wrAdviceUnder',{macro:t(cand.m==='p'?'food.mPl':cand.m==='f'?'food.mFl':'food.mCl'),
+  /* One macro can be further off than the whole day when another pulls the
+     other way; then "{mk} of {kk}" would be a part bigger than its whole (audit U2). */
+  const all=Math.round(cand.k)>kk;
+  return'<div class="wradv"><p class="sm">'+esc(t(dir>0?(all?'food.wrAdviceOverAll':'food.wrAdviceOver'):(all?'food.wrAdviceUnderAll':'food.wrAdviceUnder'),{macro:t(cand.m==='p'?'food.mPl':cand.m==='f'?'food.mFl':'food.mCl'),
       avg:fdNum(x.avg),goal:fdNum(x.avgGoal),mk:fdNum(Math.round(cand.k)),kk:fdNum(kk)}))+'</p>'+
     uiBtn(t(dir>0?'food.wrBiggest':'food.wrSmallest',{day:fdWeekdayLong(big.d)}),"pickDay('"+big.d+"')",'primary')+'</div>';
 }
@@ -1163,7 +1167,7 @@ function dashEnergy(){
   const b=(typeof energyBalance==='function')?energyBalance(30):null;
   let h='<div class="dashttl">'+esc(t('food.balTitle'))+'</div>';
   if(!b)
-    return h+'<p class="tiny muted" style="margin:10px 0 0">'+esc(t('food.balNone'))+'</p>'+
+    return h+'<p class="tiny muted" style="margin:10px 0 0">'+esc(t('food.balNone')+' '+measureRuleText())+'</p>'+
       '<div class="eqrow" style="margin-top:14px"><div><b class="num">—</b><span>'+esc(t('food.balFood'))+'</span></div>'+
       '<span class="eq">−</span><div><b class="num">—</b><span>'+esc(t('food.expTitle'))+'</span></div>'+
       '<span class="eq">=</span><div><b class="num">—</b><span>'+esc(t('food.balDiff'))+'</span></div></div>';
@@ -1301,23 +1305,28 @@ function spark(vals,col){
 function insights(ck){
   const e=ck?ck.measured:expenditure(14), s=trendSeries(28), eb=e?{diff:Math.round(e.intake-e.tdee)}:null;
   const tw=s.filter(x=>x.trend!=null).slice(-14).map(x=>x.trend);
-  let h='<div class="sectitle">Аналітика</div>'+
+  let h='<div class="sectitle">'+esc(t('food.anTitle'))+'</div>'+
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">';
 
   /* The measured figure with the width of its own doubt beside it; with no
      measurement, what exactly is missing instead of a number. */
-  const se=ck&&ck.noise?fnum(ck.noise.tdeeSe):0;
-  h+=e ? insightCard(esc(t('food.expTitle')),esc(se?t('food.exp14se',{se:se}):t('food.exp14')),
+  /* The window is the one the figure was measured over — e.days: 14, 21 or
+     28 — never a fixed "14 days" (audit N3); with no figure, the window the
+     model would use now. */
+  const se=ck&&ck.noise?fnum(ck.noise.tdeeSe):0, win=e?e.days:usableWindow();
+  h+=e ? insightCard(esc(t('food.expTitle')),esc(se?t('food.expDaysSe',{n:win,se:se}):t('food.expDays',{n:win})),
         spark(measureNeeds(14).fed.slice().reverse(),'var(--hi)'),fnum(e.tdee),esc(t('food.kcalDay')))
-      : insightCard(esc(t('food.expTitle')),esc(t('food.exp14')),'<div class="tiny dim">'+(measureNeedsText().map(esc).join(' ')||esc(t('food.needDefault')))+'</div>','—','');
+      : insightCard(esc(t('food.expTitle')),esc(t('food.expDays',{n:win})),'<div class="tiny dim">'+(measureNeedsText().map(esc).join(' ')||esc(measureRuleText()))+'</div>','—','');
 
-  h+=tw.length>1 ? insightCard('Тренд ваги','за 14 днів',spark(tw,'var(--signal)'),fmtNum(fnum(tw[tw.length-1],2)),'кг')
-      : insightCard('Тренд ваги','за 14 днів','<div class="tiny dim">Потрібно більше зважувань.</div>','—','');
+  h+=tw.length>1 ? insightCard(esc(t('food.trendTitle')),esc(t('food.trendSpan')),spark(tw,'var(--signal)'),fmtNum(fnum(tw[tw.length-1],2)),esc(t('food.kgU')))
+      : insightCard(esc(t('food.trendTitle')),esc(t('food.trendSpan')),'<div class="tiny dim">'+esc(t('food.needMoreW'))+'</div>','—','');
 
-  h+=eb ? insightCard('Енергобаланс','за 14 днів',
-        '<div class="mtrack"><div class="mfill" style="width:'+Math.min(100,Math.abs(eb.diff)/600*100)+'%;background:'+(eb.diff>0?'var(--warn)':'var(--cool)')+'"></div></div>',
-        sgn(eb.diff),(eb.diff>0?'ккал профіцит':'ккал дефіцит'))
-      : insightCard('Енергобаланс','за 14 днів','<div class="tiny dim">Даних замало</div>','—','');
+  /* A surplus or a deficit is not good or bad without the phase's aim, so the
+     bar is neutral: ok/warn/bad judge only against a target (audit N14). */
+  h+=eb ? insightCard(esc(t('food.balTitle')),esc(t('food.expDays',{n:win})),
+        '<div class="mtrack"><div class="mfill" style="width:'+Math.min(100,Math.abs(eb.diff)/600*100)+'%;background:var(--cool)"></div></div>',
+        sgn(eb.diff),esc(t(eb.diff>0?'food.balSurplus':'food.balDeficit')))
+      : insightCard(esc(t('food.balTitle')),esc(t('food.expDays',{n:win})),'<div class="tiny dim">'+esc(t('food.fewData'))+'</div>','—','');
 
   h+=goalProgressCard(ck);
   return h+'</div>';
@@ -1352,14 +1361,16 @@ function habitGrid(days){
 function habits(){
   const w=habit(30,loggedWeight), f=habit(30,loggedFood);
   const wk=d=>d.slice(-7).filter(x=>x.hit).length;
-  return'<div class="sectitle">Звички</div>'+
+  /* wk() counts the last seven days, so that is what the label says — not
+     "this week", which on a Tuesday showed last week's days (audit U1). */
+  return'<div class="sectitle">'+esc(t('food.habTitle'))+'</div>'+
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+
-    '<div class="card"><b class="sm">Зважування</b><div class="tiny dim">за 30 днів</div>'+
+    '<div class="card"><b class="sm">'+esc(t('food.habWeigh'))+'</b><div class="tiny dim">'+esc(t('food.habSpan'))+'</div>'+
     '<div style="margin:10px 0 8px">'+habitGrid(w)+'</div>'+
-    '<b class="num sm">'+wk(w)+'/7</b> <span class="tiny dim">цього тижня</span></div>'+
-    '<div class="card"><b class="sm">Записи їжі</b><div class="tiny dim">за 30 днів</div>'+
+    '<b class="num sm">'+wk(w)+'/7</b> <span class="tiny dim">'+esc(t('food.habLast7'))+'</span></div>'+
+    '<div class="card"><b class="sm">'+esc(t('food.habFood'))+'</b><div class="tiny dim">'+esc(t('food.habSpan'))+'</div>'+
     '<div style="margin:10px 0 8px">'+habitGrid(f)+'</div>'+
-    '<b class="num sm">'+wk(f)+'/7</b> <span class="tiny dim">цього тижня</span></div></div>';
+    '<b class="num sm">'+wk(f)+'/7</b> <span class="tiny dim">'+esc(t('food.habLast7'))+'</span></div></div>';
 }
 
 /* ---------- quick add: numbers without a product ---------- */
@@ -2095,7 +2106,7 @@ function pfBody(g){
   /* Past the limit, what to fix takes the place of the day's line — the same
      slot, so nothing above or below it moves. */
   if(over)return h+'<div class="pfday" id="pf_day"><p class="tiny" id="pf_over" role="alert">'+esc(pfOverText())+'</p></div>';
-  if(!(+tg.kcal>0))return h+'<div class="pfday" id="pf_day"><p class="tiny muted" id="pf_notarget">'+esc(t('food.dayLater'))+'</p></div>';
+  if(!(+tg.kcal>0))return h+'<div class="pfday" id="pf_day"><p class="tiny muted" id="pf_notarget">'+esc(t('food.dayLater')+' '+measureRuleText())+'</p></div>';
   const eaten=+dayTotals(d).kcal||0, after=eaten+(over?0:kc), left=Math.round(+tg.kcal-after);
   const w=function(x){return Math.max(0,Math.min(100,x/+tg.kcal*100)).toFixed(1)+'%'};
   h+='<div class="pfday" id="pf_day">'+

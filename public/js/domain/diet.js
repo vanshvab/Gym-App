@@ -329,16 +329,17 @@ function dietMacros(o){
   else{p=base;bind='base'}
   p=Math.round(p);
   if(bind==='ffm')why.p={calc:fmtFix(k,2)+' г/кг × '+dietFix(o.ffm,1)+' кг безжирової маси = '+p+' г',
-    text:['У дефіциті білка треба більше: 2,3–3,1 г на кілограм безжирової маси, і що суворіший дефіцит та менше жиру, то ближче до верху.'],
+    text:[t('food.protWhyFfm')],
     src:['helmsProtein']};
   else if(bind==='bw')why.p={calc:fmtFix(o.perKg||P.base,1)+' г/кг × '+dietFix(w,1)+' кг = '+p+' г',
-    text:['За безжировою масою вийшло б менше, ніж у профіциті, а в дефіциті білок не опускають: лишається 2,0 г на кілограм ваги.'],
+    /* the g/kg the line above multiplies by, not a literal 2.0 (audit N5) */
+    text:[t('food.protWhyBw',{perKg:fmtFix(o.perKg||P.base,1)})],
     src:['helmsProtein','morton2018']};
   else if(bind==='bwcut')why.p={calc:fmtFix(o.perKg||P.cutNoFFM,1)+' г/кг × '+dietFix(w,1)+' кг = '+p+' г',
-    text:['У дефіциті білка треба більше. Оцінки відсотка жиру немає, тому беру верх діапазону для всієї ваги. З оцінкою число рахуватиметься від безжирової маси: 2,3–3,1 г/кг.'],
+    text:[t('food.protWhyBwCut')],
     src:['helmsProtein','morton2018']};
   else why.p={calc:fmtFix(o.perKg||P.base,1)+' г/кг × '+dietFix(w,1)+' кг = '+p+' г',
-    text:['Без дефіциту приріст мʼязів виходить на плато близько 1,6 г/кг, а верх довірчого інтервалу — 2,2 г/кг. Ніппард називає ті самі 1,6–2,2. Беру 2,0: верхня половина діапазону, і вуглеводам ще лишається місце.'],
+    text:[t('food.protWhyBase')],
     src:['morton2018','nippardBulk']};
   const meal=Math.round(p/meals);
   why.meal={calc:p+' г ÷ '+meals+' = '+meal+' г ('+dietFix(meal/w,2)+' г/кг)',

@@ -155,7 +155,7 @@ strings('food',{
   /* macros a source leaves out (🍽 food tracker) */
   kcalEaten:    ['kcal eaten', 'ккал спожито'],
   noTargetYet:  ['No target yet', 'Цілі ще немає'],
-  dayLater:     ['What is left of the day shows once your targets are worked out (a week of food, two of weigh-ins).', 'Залишок на день покажу, коли цілі буде розраховано (тиждень їжі, два тижні зважувань).'],
+  dayLater:     ['What is left of the day shows once your targets are worked out.', 'Залишок на день покажу, коли цілі буде розраховано.'],
   searchOffline:['No connection, so the shop database can’t be searched. What is already on this phone is above.', 'Немає зʼєднання, тож базу магазинів не перевірити. Те, що вже є на телефоні, — вище.'],
   searchDown:   ['The shop database isn’t answering right now. Try again in a minute, or scan the label.', 'База магазинів зараз не відповідає. Спробуй за хвилину або відскануй етикетку.'],
   tooMuch:      ['Too much for one entry — up to {max}. Check the amount.', 'Забагато для одного запису — до {max}. Перевір кількість.'],
@@ -420,14 +420,21 @@ strings('food',{
   needBefore:   ['No weigh-in at the start of the window: there is nothing to measure the weight change from.', 'Немає зважування на початок вікна: рух ваги нема від чого відміряти.'],
   needWeigh:    ['Weigh-ins in the first half of the window: {a}, in the second: {b}. At least {need} in each are needed, otherwise the weight change is guessed, not measured.',
                  'Зважувань за першу половину вікна: {a}, за другу: {b}. Потрібно щонайменше по {need} — інакше рух ваги не виміряний, а домислений.'],
-  needDefault:  ['At least 7 days of logged food and weigh-ins are needed.', 'Потрібно 7+ днів записаної їжі та зважувань.'],
+  /* When the model starts, said one way everywhere (audit N8): the numbers are
+     measureNeeds' own on its shortest window (measureRule, domain/nutrition.js).
+     The Ukrainian forms fit the values it gives today — 14, 7 and 2. */
+  modelRule:    ['The model starts once the last {days} days hold {food} days of logged food, {weigh} weigh-ins in each half of them and one more on or before the first day.',
+                 'Модель почне рахувати, коли за останні {days} днів буде {food} днів записаної їжі, по {weigh} зважування в кожній їх половині й ще одне — у перший день або раніше.'],
   expTitle:     ['Expenditure', 'Витрати'],
-  exp14:        ['last 14 days', 'за 14 днів'],
-  exp14se:      ['last 14 days · ±{se} kcal', 'за 14 днів · ±{se} ккал'],
+  /* the window the figure was measured over: 14, 21 or 28 days, never a fixed 14 (audit N3) */
+  expDays:      {en:{one:'last {n} day', other:'last {n} days'},
+                 uk:{one:'за {n} день', few:'за {n} дні', many:'за {n} днів', other:'за {n} дня'}},
+  expDaysSe:    {en:{one:'last {n} day · ±{se} kcal', other:'last {n} days · ±{se} kcal'},
+                 uk:{one:'за {n} день · ±{se} ккал', few:'за {n} дні · ±{se} ккал', many:'за {n} днів · ±{se} ккал', other:'за {n} дня · ±{se} ккал'}},
   kcalDay:      ['kcal/day', 'ккал/день'],
   balTitle:     ['Energy balance', 'Енергобаланс'],
-  balNone:      ['Expenditure has not been measured yet. That takes at least two weeks of logged food and weigh-ins: the model works expenditure out from them, not from a formula.',
-                 'Витрати ще не виміряні. Для цього треба щонайменше два тижні записаної їжі й зважувань — модель рахує витрати з них, а не з формули.'],
+  balNone:      ['Expenditure has not been measured yet: the model works it out from your logged food and weigh-ins, not from a formula.',
+                 'Витрати ще не виміряні: модель рахує їх із записаної їжі й зважувань, а не з формули.'],
   balSpan:      ['Last 30 days, per day', 'За 30 днів, на день'],
   balFood:      ['Food', 'Їжа'],
   balDiff:      ['Difference', 'Різниця'],
@@ -438,13 +445,20 @@ strings('food',{
   wrUnder:      ['Under', 'Недобір'],
   wrKcal:       ['kcal', 'ккал'],
   wrG:          ['g', 'г'],
-  wrVerdictSub: ['the week may be off by ±{band} kcal · {n} of {of} days in the day range', 'на тиждень допустимо ±{band} ккал · {n} з {of} днів у денних межах'],
+  wrVerdictSub: ['allowed for the week: ±{band} kcal · {n} of {of} days within the daily range', 'на тиждень допустимо ±{band} ккал · {n} з {of} днів у денних межах'],
   wrDaySaid:    ['{diff} kcal against the target', '{diff} ккал від цілі'],
   wrPHitShort:  ['target hit on {n} of {of} days', 'ціль — {n} з {of} днів'],
   wrMacroIn:    ['in range', 'в межах'],
   wrPct:        ['{v} % against the target', '{v} % від цілі'],
   wrAdviceOver: ['Most of it is {macro}: {avg} g a day against {goal}, about {mk} of the {kk} kcal a day over.', 'Найбільше — {macro}: {avg} г на день проти {goal}, це ≈{mk} з {kk} ккал перебору на день.'],
   wrAdviceUnder:['Most of the gap is {macro}: {avg} g a day against {goal}, about {mk} of the {kk} kcal a day short.', 'Найбільше бракує — {macro}: {avg} г на день проти {goal}, це ≈{mk} з {kk} ккал недобору на день.'],
+  /* the same, when that one macro is further off than the whole day — the
+     others pull the other way — so "{mk} of {kk}" would be a part bigger than
+     its whole (audit U2) */
+  wrAdviceOverAll: ['Most of it is {macro}: {avg} g a day against {goal}, about {mk} kcal a day over on its own, while the whole day is {kk} kcal over.',
+                    'Найбільше — {macro}: {avg} г на день проти {goal}, це ≈{mk} ккал перебору на день саме по собі, а весь день — на {kk} ккал понад ціль.'],
+  wrAdviceUnderAll:['Most of the gap is {macro}: {avg} g a day against {goal}, about {mk} kcal a day short on its own, while the whole day is {kk} kcal short.',
+                    'Найбільше бракує — {macro}: {avg} г на день проти {goal}, це ≈{mk} ккал недобору на день саме по собі, а весь день — на {kk} ккал менше за ціль.'],
   wrBiggest:    ['The biggest day — {day}', 'Найбільший день — {day}'],
   wrSmallest:   ['The smallest day — {day}', 'Найменший день — {day}'],
   /* the weekly check-in, in words (domain/nutrition.js checkInNote). The
@@ -603,4 +617,53 @@ strings('food',{
                  'Ти витрачаєш близько {tdee} ккал на день. Приблизно з {sugg} ккал рухатимешся в обраному темпі; твоя ціль — {kcal}.'],
   revApply:     ['Apply {sugg} kcal', 'Застосувати {sugg} ккал'],
   revApplied:   ['Your target is now {kcal} kcal — still yours', 'Твоя ціль тепер {kcal} ккал — і далі твоя'],
+
+  /* Food › Analytics and Habits (audit N3, N14, U1) */
+  anTitle:      ['Analytics', 'Аналітика'],
+  trendTitle:   ['Weight trend', 'Тренд ваги'],
+  trendSpan:    ['last 14 days', 'за 14 днів'],
+  needMoreW:    ['Needs more weigh-ins.', 'Потрібно більше зважувань.'],
+  kgU:          ['kg', 'кг'],
+  balSurplus:   ['kcal surplus', 'ккал профіцит'],
+  balDeficit:   ['kcal deficit', 'ккал дефіцит'],
+  fewData:      ['Not enough data', 'Даних замало'],
+  habTitle:     ['Habits', 'Звички'],
+  habWeigh:     ['Weigh-in', 'Зважування'],
+  habFood:      ['Food logging', 'Записи їжі'],
+  habSpan:      ['last 30 days', 'за 30 днів'],
+  /* the count beside it is of the last seven days, not of the calendar week (audit U1) */
+  habLast7:     ['in the last 7 days', 'за останні 7 днів'],
+
+  /* the phase card: where the targets came from (audit N7) */
+  originCk:     ['The model has not worked the targets out yet. The data for it is there: open the check-in.', 'Цілі ще не розраховані моделлю. Дані для цього вже є: відкрий чек-ін.'],
+  originNone:   ['The targets have not been worked out yet.', 'Цілі ще не розраховані.'],
+  originHand:   ['The targets were set by hand; the model has not worked them out yet.', 'Цілі задано вручну, модель їх ще не рахувала.'],
+  originEst:    ['The targets are a starting estimate; the model has not measured them yet.', 'Цілі — стартова оцінка, модель їх ще не виміряла.'],
+
+  /* the check-in sheet: the window it measured over (audit N3) */
+  ciFrom:       {en:{one:'Expenditure is computed from your intake and weight movement over {n} day, not from a formula.', other:'Expenditure is computed from your intake and weight movement over {n} days, not from a formula.'},
+                 uk:{one:'Витрати пораховані з твого харчування і руху ваги за {n} день, не з формули.', few:'Витрати пораховані з твого харчування і руху ваги за {n} дні, не з формули.', many:'Витрати пораховані з твого харчування і руху ваги за {n} днів, не з формули.', other:'Витрати пораховані з твого харчування і руху ваги за {n} дня, не з формули.'}},
+
+  /* Strategy: the sentences around the model's start rule (audit N8) */
+  stratNoWeek:  ['There is no week yet: until the engine has measured your expenditure there is nothing to lay out.', 'Тижня ще немає: поки рушій не виміряв витрати, розкладати нема чого.'],
+  stratLogIt:   ['Log food and weigh in.', 'Записуй їжу і зважуйся.'],
+  srcEst:       ['This is an estimate for now: the model will measure your real expenditure.', 'Поки що це оцінка: справжні витрати модель виміряє.'],
+  whyEstTdee:   ['A starting estimate from weight, height, age and sex (Mifflin–St Jeor × 1.55 — training several times a week and daily walking). Then the model replaces it with a real measurement.',
+                 'Стартова оцінка з ваги, зросту, віку й статі (Mifflin–St Jeor × 1,55 — тренування кілька разів на тиждень і щоденна ходьба). Потім модель замінить її справжнім виміром.'],
+  notMeasured:  ['Not measured yet.', 'Ще не виміряно.'],
+  overDays:     {en:{one:'over {n} day', other:'over {n} days'},
+                 uk:{one:'за {n} день', few:'за {n} дні', many:'за {n} днів', other:'за {n} дня'}},
+  ckNone:       ['None yet. The first check-in is when the model can first compare the plan with what happened.', 'Ще жодного. Перший чек-ін — це коли модель уперше зможе порівняти план із тим, що сталось.'],
+  /* today's macros: a difference from the week's average carries its unit, so it never reads as a share (audit U9) */
+  gDelta:       ['{v} g', '{v} г'],
+
+  /* why the protein figure is what it is (domain/diet.js dietMacros; audit N5) */
+  protWhyFfm:   ['A deficit needs more protein: 2.3–3.1 g per kilogram of fat-free mass, and the harder the deficit and the leaner the lifter, the nearer the top.',
+                 'У дефіциті білка треба більше: 2,3–3,1 г на кілограм безжирової маси, і що суворіший дефіцит та менше жиру, то ближче до верху.'],
+  protWhyBw:    ['By fat-free mass it would come out lower than in a surplus, and protein is not lowered in a deficit: it stays at {perKg} g per kilogram of bodyweight.',
+                 'За безжировою масою вийшло б менше, ніж у профіциті, а в дефіциті білок не опускають: лишається {perKg} г на кілограм ваги.'],
+  protWhyBwCut: ['A deficit needs more protein. There is no body-fat estimate, so the top of the range for total bodyweight is used. With an estimate the figure will be worked out from fat-free mass: 2.3–3.1 g/kg.',
+                 'У дефіциті білка треба більше. Оцінки відсотка жиру немає, тому беру верх діапазону для всієї ваги. З оцінкою число рахуватиметься від безжирової маси: 2,3–3,1 г/кг.'],
+  protWhyBase:  ['Outside a deficit muscle gain plateaus near 1.6 g/kg, and the top of the confidence interval is 2.2 g/kg. Nippard gives the same 1.6–2.2. 2.0 is used: the upper half of the range, with room still left for carbohydrate.',
+                 'Без дефіциту приріст мʼязів виходить на плато близько 1,6 г/кг, а верх довірчого інтервалу — 2,2 г/кг. Ніппард називає ті самі 1,6–2,2. Беру 2,0: верхня половина діапазону, і вуглеводам ще лишається місце.'],
 });
