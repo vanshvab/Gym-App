@@ -351,6 +351,25 @@ function recoveryPatternsCalc(mode,off){
     }
   }
 
+  /* 6b. caffeine late in the day against the night that follows (Rule E: the
+     food log's caffeine through caffeineDay, late by the supplements' own
+     rule, cafLate). Only logged days count, so a day without coffee is a day
+     with none, not one nobody wrote down; said only when the nights after
+     late days are shorter by CAF_SLEEP_DIFF minutes or more. */
+  if(typeof caffeineDay==='function'){
+    const cp=[];
+    for(let i=0;i<RCV_LOOK-1;i++){
+      const d=addDays(lookFrom,i), y=rcvVal(next(d),'sleep'); if(y==null)continue;
+      const tk=dayTotals(d); if(!(tk.kcal>0)||!dayCounted(d,tk.kcal))continue;
+      const c=caffeineDay(d);
+      cp.push({late:c.lastMin!=null&&cafLate(c.lastMin,cafBed(d)),y:y});
+    }
+    const cs=rcvSplit(cp,p=>p.late,p=>!p.late);
+    if(cs&&cs.b-cs.a>=CAF_SLEEP_DIFF)say({id:'caffeine',k:'warn',w:62,
+      t:t('food.cafPatT',{a:rcvHM(cs.a),b:rcvHM(cs.b),h:CAF_SLEEP_GAP/60}),
+      p:t('food.cafPatP',{n:cs.na,m:cs.nb,h:CAF_SLEEP_GAP/60})});
+  }
+
   /* 7. a day's stress and steps against the night that follows */
   const dayPairs=(kx,ky)=>{const o=[];for(let i=0;i<RCV_LOOK-1;i++){const d=addDays(lookFrom,i),x=rcvVal(d,kx),y=rcvVal(next(d),ky);if(x!=null&&y!=null)o.push({x:x,y:y})}return o};
   const ss=rcvThirds(dayPairs('stress','sleep')), sh=rcvThirds(dayPairs('stress','hrv'));

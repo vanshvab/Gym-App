@@ -431,3 +431,46 @@ function suppSync(){
   },800);
 }
 document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){try{if(suppMine().length)suppSync()}catch(e){}},1500)});
+
+/* ---------- caffeine of the day, under the water card ----------
+   Ivan, 15 Dec: coffee and energy drinks are logged as food; under the water
+   card the day shows only the caffeine total and the time of the last dose
+   («Да-да-да, було б чудово»). One line, drawn only on a day with caffeine;
+   a tap opens what was counted, the limits and the bedtime rule. The figure
+   is coloured only past a limit (400 mg a day, 200 mg at once). */
+function caffeineCard(){
+  const d=typeof foodDay==='function'?foodDay():today(), c=caffeineDay(d);
+  if(!(c.mg>0))return'';
+  const over=c.mg>CAF_EFSA.day||c.items.some(function(x){return x.mg>CAF_EFSA.dose});
+  const val=c.last?t('food.cafVal',{mg:fmtNum(c.mg),time:c.last}):t('food.cafMg',{mg:fmtNum(c.mg)});
+  /* one sentence, one key: the figures inside it are drawn as figures, the words stay as the language has them */
+  const SEP='\u0001', parts=t('food.cafLine',{v:SEP}).split(SEP), line=t('food.cafLine',{v:val});
+  return'<div class="cafcard">'+uiList([uiRow({raw:true,onclick:"caffeineInfo('"+d+"')",
+    label:esc(parts[0])+'<span class="num'+(over?' cafover':'')+'">'+esc(val)+'</span>'+esc(parts[1]||''),
+    attr:'aria-label="'+uiAttr(line+(over?', '+t('food.cafOverShort'):''))+'"',end:uiInfoGlyph()})])+'</div>';
+}
+/* Where a typical figure came from, one key per kind. */
+const CAF_SRC_KEY={espresso:'food.cafSrc_espresso',instant:'food.cafSrc_instant',filter:'food.cafSrc_filter',
+  green:'food.cafSrc_green',black:'food.cafSrc_black',cola:'food.cafSrc_cola',energy:'food.cafSrc_energy'};
+/* The (i): each entry counted with where its figure came from, the EFSA
+   limits with a number, and the 8-hour rule against the usual bedtime. */
+function caffeineInfo(d){
+  d=d||today();
+  const c=caffeineDay(d), bed=cafBed(d), late=caffeineLate(d);
+  const mg=v=>t('food.cafMg',{mg:fmtNum(v)});
+  const rows=c.items.map(function(x){
+    const sub=x.src==='own'?t('food.cafSrcOwn'):x.shots?t('food.cafSrcShot',{n:x.shots,v:CAF_TYPICAL.find(r=>r.k===x.k).shot}):
+      t(CAF_SRC_KEY[x.k],{v:CAF_TYPICAL.find(r=>r.k===x.k).per100});
+    return uiRow({label:esc(x.name),raw:true,sub:esc((x.t!=null?cafHM(x.t)+' · ':'')+sub),value:mg(x.mg)});
+  });
+  const big=c.items.filter(function(x){return x.mg>CAF_EFSA.dose});
+  let h='<h3>'+esc(t('food.cafTitle'))+'</h3>'+uiList(rows)+
+    '<p class="sm'+(c.mg>CAF_EFSA.day?' cafover':'')+'">'+esc(t(c.mg>CAF_EFSA.day?'food.cafDayOver':'food.cafDay',{mg:fmtNum(c.mg),lim:CAF_EFSA.day}))+'</p>';
+  if(big.length)h+='<p class="sm cafover">'+esc(t('food.cafDoseOver',{mg:fmtNum(big[0].mg),lim:CAF_EFSA.dose}))+'</p>';
+  if(late&&late.late)h+='<p class="sm cafover">'+esc(t('food.cafLateFood',{last:late.last,bed:late.bed,h:CAF_SLEEP_GAP/60}))+'</p>';
+  h+='<p class="sm muted">'+esc(t('food.cafRule',{h:CAF_SLEEP_GAP/60,bed:cafHM(bed%1440),by:cafHM(((bed-CAF_SLEEP_GAP)%1440+1440)%1440)}))+'</p>'+
+    '<p class="sm muted">'+esc(t('food.cafLimits',{day:CAF_EFSA.day,dose:CAF_EFSA.dose}))+'</p>'+
+    '<p class="sm muted">'+esc(t('food.cafTeen',{k:CAF_EFSA.teenPerKg,mg:CAF_EFSA.teenPerKg*60}))+'</p>'+
+    '<p class="tiny dim">'+esc(t('food.cafHow'))+'</p>';
+  sheet(h);
+}
