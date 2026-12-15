@@ -249,7 +249,11 @@ main,.appbar{transition:transform .38s cubic-bezier(.2,.9,.25,1),filter .3s ease
    sheet put you somewhere you had never scrolled to. `overscroll-behavior:
    contain` on the sheet stops the scroll chaining out of it to begin with. */
 html.sheet-open,body.sheet-open{overflow:hidden}
-html.sheet-open{scrollbar-gutter:stable}
+/* No scrollbar gutter is kept by the lock. A fixed layer stops at the gutter,
+   so where a scrollbar takes room the sheet's backdrop ended 15 px short and a
+   light strip of the page showed down the right (15 Dec, the chat: 375 px of
+   390). A phone draws its scrollbar over the page and never had one; a wide
+   screen keeps its gutter all the time (the desktop block below). */
 /* the guard's one-frame reset of a page left blurred (ui/shell.js scrimGuard) */
 html.unstick main,html.unstick .appbar{transition:none!important;transform:none!important;filter:none!important}
 #scrim,.sheet,.sheetc{overscroll-behavior:contain}
@@ -395,6 +399,11 @@ main{padding-block:8px 44px;
 /* A hint of espresso lifting off the tile, not a grey wash. */
 .tile.acc{background:var(--tile)}
 .tile .cap{font-size:13px;font-weight:500;color:var(--fg);line-height:1.25;min-width:0;margin-top:9px}
+/* A caption ending in an (i): the (i)'s 44 px finger area reaches 14.5 px past
+   the glyph (kit .k-info), past the caption's edge. The caption takes that
+   much of the tile's own padding, so the area lies inside it and the words
+   wrap exactly where they did. */
+.tile .cap:has(.k-info){margin-right:-14.5px;padding-right:14.5px}
 .tile .sub{font-size:13px;color:var(--fg-3);margin-top:1px}
 .tile .big{font-family:var(--font-brand);font-weight:700;font-size:36px;line-height:1;
   letter-spacing:-.02em;font-variant-numeric:tabular-nums}
@@ -1092,11 +1101,16 @@ button.bpslot{font:inherit;padding:0}
 @container (max-width:300px){
   .bm[data-side="f"] .bmfig[data-s="b"],
   .bm[data-side="b"] .bmfig[data-s="f"]{display:none}
-  .bmsw{display:flex;gap:6px;justify-content:center;margin-top:10px}
-  .bmsw button{flex:0 0 auto;min-height:32px;padding:0 12px;border:0;border-radius:10px;
-    background:var(--ctl);color:var(--fg-2);font-family:var(--font-text);
+  /* Each choice is 44 px tall for the finger and still looks 32: 6 px of clear
+     border above and below, the plate painted inside it (background-clip), its
+     corners 10 px round inside (10px/16px outside). The switch's margins give
+     the 12 px back, so nothing around it moves. */
+  .bmsw{display:flex;gap:6px;justify-content:center;margin:4px 0 -6px}
+  .bmsw button{flex:0 0 auto;min-height:44px;padding:0 12px;border:0;border-radius:10px/16px;
+    border-block:6px solid transparent;
+    background:var(--ctl) padding-box;color:var(--fg-2);font-family:var(--font-text);
     font-size:var(--fs-sm);font-weight:500}
-  .bmsw button.on{background:var(--accent);color:var(--accent-ink)}
+  .bmsw button.on{background:var(--accent) padding-box;color:var(--accent-ink)}
 }
 .chip{width:34px;height:34px;border-radius:12px;background:var(--tile-2);
   display:grid;place-items:center;color:var(--fg-2);flex:0 0 auto}
@@ -3103,10 +3117,19 @@ textarea{resize:vertical;min-height:76px}
 /* A five-point answer in one row. Five word-labels per question wrapped to
    two lines each, so "four taps" filled a screen; the words are still there,
    but only the chosen one is spelled out. */
-.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
-.scale button{height:38px;border-radius:11px;background:var(--tile-2);border:1px solid var(--line);
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:3px 0 -3px}
+/* 44 px tall for the finger, 38 to the eye: 3 px of clear border above and
+   below, the chip painted inside it (background-clip) with its 1 px line drawn
+   as an inset shadow, corners 11 px round inside (11px/14px outside). The
+   scale's margins give the 6 px back, so the rows keep their spacing. */
+.scale button{height:44px;border-radius:11px/14px;background:var(--tile-2) padding-box;border:0;
+  border-block:3px solid transparent;box-shadow:inset 0 0 0 1px var(--line);
   font-size:15px;font-weight:500;color:var(--fg-2)}
-.scale button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.scale button[aria-pressed="true"]{background:var(--accent) padding-box;color:var(--accent-ink);box-shadow:none}
+/* "Don't ask about this" under the scales: 44 px for the finger, 38 to the eye, the same way (3 px of clear
+   border above and below). Its gap above is the page's own, so it is lifted 3 px (translate, which a press's
+   scale composes with) and the margin under it takes back the 6 px: the plate stays exactly where it was. */
+.scale~.btn.sm{min-height:44px;border-radius:11px/14px;border-block:3px solid transparent;background-clip:padding-box;translate:0 -3px;margin-bottom:-6px}
 
 #scanvideo{width:100%;border-radius:var(--r);background:#000;aspect-ratio:4/3;object-fit:cover}
 
