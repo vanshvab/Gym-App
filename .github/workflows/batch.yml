@@ -1,0 +1,114 @@
+# The batch programme (Ivan, 15 Dec): jobs that read the repository and send
+# it to Claude through the Message Batches API at half price, then bring the
+# answers back as PROPOSALS in a pull request. Nothing here changes the app;
+# Ivan approves each proposal himself.
+#
+#   "I added the GitHub Actions secret ANTHROPIC_BATCH_KEY ... add a
+#    workflow_dispatch workflow that runs a script from scripts/batch/ with the
+#    secret, polls until the batch ends, and opens a PR with the results, plus
+#    a cost line (tokens × price) in the PR description."
+#   "Run a pilot of 10 items first."  "Stop the whole programme at $90 spent."
+#   "Never print, log or commit the key."
+#
+# How to run: Actions → batch → Run workflow → pick job and mode (pilot
+# first) → Run. A run that outlives the job (a batch can take up to 24 h)
+# says so in its summary with the batch id: run it again with that batch_id
+# to resume it — the batch is never sent twice.
+#
+# The key: secret ANTHROPIC_BATCH_KEY reaches ONE step, "Run the batch", as
+# ANTHROPIC_API_KEY. Nothing is installed in that step (the SDK is installed
+# before it, scripts off, from scripts/batch/package-lock.json), the runner
+# reads the key only through the SDK and starts no child process with it.
+# The repository is public and so are these logs: they hold counts, ids,
+# token totals and cost only.
+#
+# Spending: docs/batch/ledger.json, kept also on branch batch/ledger (pushed
+# by every run, so an unmerged PR still counts). A run whose ceiling would
+# take the programme over $90 is refused before anything is sent. The
+# account's own limit is $100 a month; ours stops first.
+name: batch
+
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: 'Which job (muscles = catalogue)'
+        type: choice
+        required: true
+        options: [catalogue, muscles, strings, sources, stores, food, formulas, texts]
+      mode:
+        description: 'pilot = 10 items first; full = everything'
+        type: choice
+        required: true
+        default: pilot
+        options: [pilot, full]
+      batch_id:
+        description: 'Resume this batch instead of sending a new one (from a summary that says "still running")'
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  pull-requests: write
+
+# One run at a time, none cancelled: the ledger is read and written in turn.
+concurrency:
+  group: batch-programme
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  batch:
+    name: batch ${{ inputs.job }} ${{ inputs.mode }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.0
+
+      - name: Install the SDK (no key in this step)
+        working-directory: scripts/batch
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      # $0 parts that need no model, before anything is sent.
+      - name: Language mix in the strings files (no model)
+        if: inputs.job == 'strings'
+        run: node scripts/batch/mix-scan.js --out "$RUNNER_TEMP/mix.md"
+      - name: Browser for the rendered scan (no key)
+        if: inputs.job == 'strings' || inputs.job == 'texts'
+        run: |
+          npm i --no-save --ignore-scripts --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Language mix and abbreviations on the rendered app (no model)
+        if: inputs.job == 'strings' || inputs.job == 'texts'
+        run: |
+          flag=''; [ "${{ inputs.job }}" = texts ] && flag=--abbr
+          timeout 1500 node scripts/batch/mix-render.js $flag --out "$RUNNER_TEMP/render.md" \
+            || echo "### Rendered scan: did not finish (see the step log)" > "$RUNNER_TEMP/render.md"
+      - name: Gather the $0 reports
+        run: cat "$RUNNER_TEMP"/mix.md "$RUNNER_TEMP"/render.md > "$RUNNER_TEMP/extra.md" 2>/dev/null || true
+
+      - name: Run the batch
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_BATCH_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          JOB: ${{ inputs.job }}
+          MODE: ${{ inputs.mode }}
+          BATCH_ID: ${{ inputs.batch_id }}
+        run: |
+          node scripts/batch/run.js --job "$JOB" --mode "$MODE" --batch-id "$BATCH_ID" \
+            --run-id "$GITHUB_RUN_ID" --wait-min 300 --extra-md "$RUNNER_TEMP/extra.md" --state "$RUNNER_TEMP/state.json"
+
+      - name: Branch and pull request (no key in this step)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/batch/publish.sh "$RUNNER_TEMP/state.json"
