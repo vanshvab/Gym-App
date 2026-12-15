@@ -108,10 +108,8 @@ function viewWater(){
 }
 function waterField(id,label,value,place){
   return'<label class="k-field"><span class="k-flabel">'+esc(label)+'</span>'+
-    /* A number only: the app's own pad, not the system keyboard (Ivan, 15 Dec: «там, де потрібно ввести цифри, саме
-       в фудлогері, теж потрібна така ж кастомна клавіатура»). The <label> around it names it, as before. */
-    uiPadField({id:id,value:String(value),label:'',max:6,oninput:'uiDirty(this)',
-      attrs:' data-selall'+(place!==''?' placeholder="'+esc(String(place))+'"':'')})+'</label>';
+    '<input type="number" id="'+id+'" inputmode="numeric" min="0" step="1" autocomplete="off" oninput="uiDirty(this)" value="'+esc(String(value))+'"'+
+    (place!==''?' placeholder="'+esc(String(place))+'"':'')+'></label>';
 }
 function setWaterUnitS(u){setWaterUnit(u);render()}
 /* Only what was changed is written: a field read back through fl oz and saved untouched would move the goal
@@ -119,10 +117,9 @@ function setWaterUnitS(u){setWaterUnit(u);render()}
 function waterSave(){
   const f=id=>{const e=$(id);return e&&e.value!==e.defaultValue?e.value:null};
   const g=f('#w_goal'), a=f('#w_serve'), b=f('#w_serve2');
-  /* decNum: the pad writes the reader's separator (16,9 fl oz in Ukrainian), which waterToMl's + read as nothing */
-  if(g!=null)setWaterGoal(waterToMl(decNum(g)));
-  if(a!=null)setWaterServe(waterToMl(decNum(a)));
-  if(b!=null)setWaterServe2(waterToMl(decNum(b)));
+  if(g!=null)setWaterGoal(waterToMl(g));
+  if(a!=null)setWaterServe(waterToMl(a));
+  if(b!=null)setWaterServe2(waterToMl(b));
   uiFormDone('water');
   render();
 }

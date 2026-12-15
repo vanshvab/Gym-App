@@ -476,9 +476,7 @@ function renderSheet(){
   if(s){if(s.__drag&&s.__drag.abort)s.__drag.abort();scrimRelease(s)}
   sheetState(!!SHEET);
   if(typeof navHistory==='function')navHistory();   // a sheet is a step the browser's back can take (ui/nav.js)
-  /* The app's number pad goes with a sheet's field when the sheet goes (pulled down, replaced): kitFit puts it away
-     once its field is gone, or moves it onto the same field drawn again (kit.js). */
-  if(!SHEET){camGuard();if(typeof kitFit==='function')kitFit();return}
+  if(!SHEET){camGuard();return}
   const d=document.createElement('div');d.className='scrim';d.id='scrim';
   /* No close button on a sheet (Ivan, 7 Dec: "these crosses go everywhere").
      A sheet is left the iOS way: pulled down by its grab bar or head, a tap on
@@ -503,10 +501,6 @@ function renderSheet(){
   dragToClose(d);
   sheetDraftWatch(d);
   camGuard();          // new content in the sheet: a camera whose video was replaced is off
-  /* A sheet that comes without the pad's field (one opened over a screen's pad) puts the pad away, so the pad
-     never stands over a sheet it does not type into; one that draws the same field again keeps it (kitFit). */
-  if(typeof padClose==='function'&&PADEL&&!d.contains(PADEL)&&!(PADEL.id&&d.querySelector('[data-pad]#'+CSS.escape(PADEL.id))))padClose();
-  else if(typeof kitFit==='function')kitFit();
 }
 
 /* Drag the sheet down to close it.
