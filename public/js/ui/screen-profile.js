@@ -449,6 +449,8 @@ function idSheet(keep){
   const nm=ST.profile.name||'', ini=nm.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'O';
   sheet('<button class="backlink" onclick="setSheet()">‹ '+esc(tr('Налаштування'))+'</button><h3>'+esc(tr('Профіль'))+'</h3>'+
     '<div class="avaedit">'+avaHtml('meava',ini)+'<button class="avalink" onclick="avaTap()">'+esc(tr(ST.profile.avatar?'Змінити фото':'Додати фото'))+'</button></div>'+
+    /* where the photo stands with friends: checking, waiting for review, not shown (data/avatars.js) */
+    '<div id="avamod" aria-live="polite">'+(typeof avaModLine==='function'?avaModLine():'')+'</div>'+
     meIdentity(keep)+
     '<button class="btn block primary holds" id="p_save" style="margin-top:12px" hidden onclick="saveProfile()">'+esc(tr('Зберегти зміни'))+'</button>'+
     (signedIn()?'<button class="btn block ghost danger" style="margin-top:12px" onclick="signOutAsk()">'+esc(tr('Вийти з акаунта'))+'</button>':''));

@@ -39,7 +39,17 @@ async function wire(page,W,calls){
 const SIGNIN=u=>`CL().token=${JSON.stringify(u.token)};CL().user={handle:${JSON.stringify(u.handle)},name:${JSON.stringify(u.handle)}};`;
 
 (async function(){
-  const W=await H.boot();
+  /* Since 15 Dec a photo reaches friends only once the 18+ check allowed it
+     (worker/moderation.js): Claude Haiku is stood in with the Messages API's
+     own envelope, answering "allow". test/photo-check.test.js covers the
+     other answers. */
+  const allow=async function(url,init){
+    if(!/^https:\/\/api\.anthropic\.com\/v1\/messages$/.test(url))throw new Error('unexpected host '+url);
+    return new Response(JSON.stringify({id:'msg_01XFDUDYJgAACzvnptvVoYEL',type:'message',role:'assistant',model:JSON.parse(init.body).model,
+      content:[{type:'text',text:'{"verdict":"allow","category":"none"}'}],stop_reason:'end_turn',stop_sequence:null,
+      usage:{input_tokens:612,output_tokens:14}}),{status:200,headers:{'content-type':'application/json'}});
+  };
+  const W=await H.boot({net:allow,env:{AI_IMPORT_KEY:'sk-test'}});
   const ivan=W.user('ivan','Ivan'), masha=W.user('masha','Masha');
   await W.call('POST','friends/request',{handle:'masha'},ivan);
   await W.call('POST','friends/respond',{handle:'ivan',accept:true},masha);
