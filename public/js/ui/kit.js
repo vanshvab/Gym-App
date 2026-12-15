@@ -650,9 +650,15 @@ if(typeof document!=='undefined'&&document.addEventListener){
     const box=t.closest('label,.fdamt');
     return box&&box.querySelector('[data-pad]');
   };
-  let padUp=0;
+  let padUp=0, padDown=null;
+  /* A finger that scrolls the logger over its sets is not a tap on a field: the pad opens only for a
+     finger that lifts where it touched down, the page unmoved (sticky-steady: a fling that began on
+     a set's box brought the pad up and threw the tab bar off). */
+  document.addEventListener('pointerdown',function(e){padDown=e.isPrimary?{x:e.clientX,y:e.clientY,sy:window.scrollY}:padDown},true);
   document.addEventListener('pointerup',function(e){
     if(e.pointerType==='mouse'||!e.isPrimary)return;
+    const d=padDown; padDown=null;
+    if(d&&(Math.abs(e.clientX-d.x)>10||Math.abs(e.clientY-d.y)>10||Math.abs(window.scrollY-d.sy)>2))return;
     const f=padFor(e.target); if(!f)return;
     padUp=Date.now();padOpen(f);
     /* The bar has just risen onto the pad, so the click that follows this
