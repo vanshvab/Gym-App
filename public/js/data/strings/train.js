@@ -225,17 +225,6 @@ strings('rest',{
   off:      ['Off', 'Вимк.'],
 });
 
-/* swapping a movement that already has sets done (screen-swap.js swapPick) */
-strings('swapq',{
-  title:   {en:{one:'{n} set already done', other:'{n} sets already done'},
-            uk:{one:'{n} сет уже зроблено', few:'{n} сети вже зроблено', many:'{n} сетів уже зроблено', other:'{n} сета вже зроблено'}},
-  /* Ivan, 15 Dec («Да, да-да»): the two answers say why — a correction or a real swap. */
-  all:     ['Logged the wrong exercise — move everything', 'Не та вправа в записі — перенести все'],
-  allSub:  ['Sets, weights and reps go to {name}', 'Сети, вага й повтори перейдуть до вправи {name}'],
-  keep:    ['Switching exercise — keep what\'s done', 'Заміна вправи — залишити зроблене'],
-  keepSub: ['Done sets stay under {old}, {name} gets the sets left', 'Зроблені сети залишаться у вправі {old}, а {name} отримає решту сетів'],
-});
-
 /* the running workout's bar on other screens (ui/workout-bar.js) */
 strings('wkb',{
   setOf:   ['Set {n} of {of}', 'Сет {n} із {of}'],
