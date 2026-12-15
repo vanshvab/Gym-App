@@ -10,7 +10,9 @@ async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){conso
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 (async()=>{
   let P;
-  try{P=await boot({lang:'en',seed:'lifter',page:{viewport:{width:390,height:664},colorScheme:'dark'},state:"ST.settings.theme='dark'"})}catch(e){P=null}
+  try{P=await boot({lang:'en',seed:'lifter',page:{viewport:{width:390,height:664},colorScheme:'dark'},state:"ST.settings.theme='dark';"+
+    /* the classic chat (.bub), where Ivan saw it; the new design is everyone's since 14 Dec, so the classic is the switch off */
+    "ST.settings.newDesign=false;ST.settings.newDesignAll=1;"})}catch(e){P=null}
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
   const pg=P.page;
   await pg.evaluate(()=>{const n=Date.now();CHAT={id:'x',data:{with:{name:'m',handle:'m'},messages:[{at:n-60000,mine:false,body:'hi'},{at:n-1000,mine:true,body:'hey'}]},pending:[],draft:''};NAV=[{screen:'chat'}];TAB='me';render()});

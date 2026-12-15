@@ -33,7 +33,9 @@ async function wire(page,W){
   const SIGN="CL().token="+JSON.stringify(me.token)+";CL().user={handle:'masha',name:'Masha'};";
   const dir=process.env.SHOTS;if(dir)fs.mkdirSync(dir,{recursive:true});
   for(const dev of [['se',375,667],['13',390,844],['max',430,932]])for(const lang of ['en','uk'])for(const theme of ['dark','light']){
-    const A=await boot({lang,seed:'none',state:SIGN+"ST.settings.theme='"+theme+"';",page:{viewport:{width:dev[1],height:dev[2]}}});
+    const A=await boot({lang,seed:'none',state:SIGN+"ST.settings.theme='"+theme+"';"+
+      /* the classic friends rows (.crewrow); the new design's Clean look is test/crew-look.test.js. Classic = the switch off since 14 Dec */
+      "ST.settings.newDesign=false;ST.settings.newDesignAll=1;",page:{viewport:{width:dev[1],height:dev[2]}}});
     if(!A){console.log('SKIP: playwright is not installed here');process.exit(0)}
     await wire(A.page,W);
     await A.screen("TAB='crew';CREW='friends';CREWDATA={};NAV=[]",'.crewseg');

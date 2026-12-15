@@ -37,7 +37,10 @@ function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' 
 
 const FIX=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-bodyweight-anon.json'),'utf8'));
 const SEED="ST.profile.bw=[];"+JSON.stringify(FIX.weighins)+".forEach(function(w){addBW(w.kg,addDays(today(),-w.daysAgo))});"+
-  "ST.profile.goal='cut';";
+  "ST.profile.goal='cut';"+
+  /* The twelve-week chart's Weight mode lives in the classic More tab (the new design draws the chart
+     without it, R3); the new design is everyone's default since 14 Dec, so the classic is the switch off. */
+  "ST.settings.newDesign=false;ST.settings.newDesignAll=1;";
 /* Ukrainian writes the decimal with a comma (Intl, uk-UA), English with a dot. */
 const WANT={uk:'−1,39 кг/тиждень · 1,64% ваги',en:'−1.39 kg/week · 1.64% of bodyweight'};
 

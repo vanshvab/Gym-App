@@ -354,6 +354,29 @@ try{
 }catch(e){}
 if(CL().token)cloudPush();
 navWrapSheets();   // the sheets that can be drawn again (ui/nav.js)
+/* ---------- the new design for everyone ----------
+   Ivan, 14 Dec: "Він вже має бути у всіх" — the new design is what everyone
+   gets. ndOn() (ui/tabs.js) now reads a missing setting as on. A stored false
+   is an answer (CLAUDE.md, State), but while the design was opt-in the switch
+   stood off by default, and a false from then is mostly someone who tried it
+   and flipped it back. So that false is moved once: newDesign becomes true and
+   newDesignAll records that the move was made. Both are plain settings, so
+   save() stamps them and the sync carries them like any decision; nothing is
+   deleted. A person who switches the design after this carries newDesignAll
+   too (setNdS, screen-profile.js), so their false is never moved again.
+   Run where state arrives, never on a read: after the page has loaded (the
+   sync's baseline is taken first, so the move is stamped as a change made
+   now), and — when signed in — after the account's copy has been merged in
+   (syncApply, data/sync.js), so a newer false chosen on another device is
+   seen before anything is moved. Returns whether it moved anything. */
+function ndMoveAll(){
+  const s=ST&&ST.settings;
+  if(!s||s.newDesign!==false||s.newDesignAll)return false;
+  s.newDesign=true; s.newDesignAll=1; save();
+  if(typeof renderBg==='function')renderBg();   // nobody tapped for this redraw
+  return true;
+}
+window.addEventListener('load',function(){if(!(typeof signedIn==='function'&&signedIn()))try{ndMoveAll()}catch(e){}});
 /* The table of tabs first, then the place: restoreUI() asks tabResolve() whether
    a saved tab exists, and the beta's Health is not in the classic table that
    is loaded until tabsApply() runs. Without this a restart from Health landed

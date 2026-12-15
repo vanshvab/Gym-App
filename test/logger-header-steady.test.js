@@ -62,6 +62,12 @@ const RECORDER=`window.__rec=[];window.__recOn=true;(function f(){if(!window.__r
       state:"beginDay(ST.mesos.find(m=>m.active),0,4);"});
     if(!a){console.log('SKIP: playwright is not installed here');process.exit(0)}
     const p=a.page;
+    /* The app bar off the workout, before one is opened: what "one row again" comes back to. In the
+       new design (everyone's since 14 Dec) Sport docks its segmented switch into the bar, so the
+       height is read off the app rather than assumed to be the classic single row. */
+    const bar0=await p.evaluate(()=>{NAV=[];TAB='train';render();const ab=document.querySelector('.appbar');
+      return{log:ab.classList.contains('log'),row:document.getElementById('barRow').innerHTML,h:ab.getBoundingClientRect().height}});
+    ok(!bar0.log&&bar0.row===''&&bar0.h>0,tag+'off the workout, before one is opened, the app bar has no totals row',JSON.stringify(bar0));
     await a.screen('openLog()','.logbar');
     await p.evaluate(()=>document.fonts.ready);
     await p.evaluate(()=>{window.__shifts=[];new PerformanceObserver(l=>{l.getEntries().forEach(e=>{if(!e.hadRecentInput)window.__shifts.push(e.value)})}).observe({type:'layout-shift',buffered:false})});
@@ -169,7 +175,7 @@ const RECORDER=`window.__rec=[];window.__recOn=true;(function f(){if(!window.__r
     /* 6. Leaving the workout takes the totals row away with it. */
     const off=await p.evaluate(async(FR)=>{const frames=()=>eval(FR);NAV=[];TAB='train';render();await frames();
       const ab=document.querySelector('.appbar');return{log:ab.classList.contains('log'),row:document.getElementById('barRow').innerHTML,h:ab.getBoundingClientRect().height}},FRAMES);
-    ok(!off.log&&off.row===''&&off.h<100,tag+'off the workout the app bar is one row again',JSON.stringify(off));
+    ok(!off.log&&off.row===''&&Math.abs(off.h-bar0.h)<1,tag+'off the workout the app bar is one row again',JSON.stringify(off)+' before the workout '+JSON.stringify(bar0));
 
     ok(a.clean(),tag+'nothing threw'+(a.errors.length?': '+a.errors[0]:''));
     await a.close();

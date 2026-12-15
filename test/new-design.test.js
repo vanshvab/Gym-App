@@ -1,9 +1,10 @@
-/* The new design (beta) — Settings → App → "New design (beta)".
+/* The new design — Settings → App → "New design".
 
-   Ivan, 10 Dec: "the prototype has to be deployed". It ships behind a switch that
-   is OFF unless the person turns it on, so this test holds four claims:
+   Ivan, 10 Dec: "the prototype has to be deployed". It shipped behind a switch;
+   since 14 Dec ("Він вже має бути у всіх") it is ON for everyone and the switch
+   takes a person back. This test holds four claims:
 
-     1. OFF is today's app. With the switch never touched the bar, the swipe and
+     1. OFF is the classic app. With the switch turned off the bar, the swipe and
         every tab's root are what they were; and turning it on and off again
         leaves no trace (the roots draw the same markup as before).
      2. The arithmetic of the sport screens (domain/endur-stats.js) agrees with a
@@ -89,9 +90,14 @@ function rnd(seed){let x=seed;return()=>{x=(x*1103515245+12345)%2147483648;retur
   const roots=()=>pg.evaluate(()=>{const n=h=>h.replace(/\bbm\d+\b/g,'bm#');const out={};
     [['train',viewTrain],['food',viewFood],['strat',viewStrategy],['prog',viewProg],['me',viewMe]].forEach(([k,f])=>{TAB=k;NAV=[];out[k]=[n(viewFor(null,null)),n(f())]});TAB='train';return out});
 
-  /* ---------- 1. off is today's app ---------- */
-  await t('off unless turned on: the setting is not there, the bar is today\'s five',async function(){
-    eq(await pg.evaluate(()=>[ST.settings.newDesign===undefined||ST.settings.newDesign===false,ndOn()]),[true,false],'setting / ndOn');
+  /* ---------- 1. off is the classic app ---------- */
+  /* Ivan, 14 Dec: "Він вже має бути у всіх" — never touched is ON now; off is the
+     person's own switch (test/new-design-everyone.test.js holds the default). */
+  await t('on by default, the classic five once the person switches it off',async function(){
+    eq(await pg.evaluate(()=>[ST.settings.newDesign,ndOn()]),[undefined,true],'setting never touched / ndOn');
+    eq(await bar(),['health','train','food','prog','me'],'tab bar by default');
+    await pg.evaluate(()=>{setNdS('0');closeSheet()});
+    eq(await pg.evaluate(()=>[ST.settings.newDesign,ndOn()]),[false,false],'switched off / ndOn');
     eq(await bar(),['train','food','strat','prog','me'],'tab bar');
     eq(await pg.evaluate(()=>SWIPE_TABS.slice()),['train','food','prog','me'],'swipe');
   });

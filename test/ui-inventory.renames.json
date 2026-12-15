@@ -40,5 +40,7 @@
  {"from":"tab-prog|button|Current","to":"tab-prog|tab|Current","allowed":"дозвіл Івана, 2026-12-14",
   "why":"Progress by exercise: the Current / All pill chips became the kit's segmented control, same two choices, same setting (exProgAll). Ivan, 14 Dec: «Тренди, треба професійніше, детальніше, з кращим дизайном і слайдером»; on the pictures: «Тренди A, Прогрес P2? Ок, але не кругами. Заради бога.»"},
  {"from":"tab-prog|button|All","to":"tab-prog|tab|All","allowed":"дозвіл Івана, 2026-12-14",
-  "why":"Progress by exercise: All, the second segment of the same switch. Ivan, 14 Dec: «Тренди, треба професійніше, детальніше, з кращим дизайном і слайдером»; on the pictures: «Тренди A, Прогрес P2? Ок, але не кругами. Заради бога.»"}
+  "why":"Progress by exercise: All, the second segment of the same switch. Ivan, 14 Dec: «Тренди, треба професійніше, детальніше, з кращим дизайном і слайдером»; on the pictures: «Тренди A, Прогрес P2? Ок, але не кругами. Заради бога.»"},
+ {"from":"sheet:profile|switch|New design (beta)","to":"sheet:profile|switch|New design","allowed":"дозвіл Івана, 2026-12-14",
+  "why":"Settings › App: the new design is on for everyone (Ivan, 14 Dec: «Він вже має бути у всіх»), so the switch drops \"(beta)\": Ivan, 14 Dec: «Це вже не бета». The switch stays, so a person can go back"}
 ]
