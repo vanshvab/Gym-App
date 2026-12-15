@@ -98,6 +98,7 @@ export const NOT_PERSONAL = {
   oauth_flow: 'a sign-in in progress (state, PKCE verifier), ten minutes, before anyone is known',
   push_vapid: 'the server\'s own key pair for Web Push',
   mcp_clients: 'apps that registered to offer sign-in (Claude registers itself): a name and return addresses, no user id',
+  schema_meta: 'which version of schema.sql the database has been brought up to (worker/schema.js): a hash and a time; no user id',
   research:   'anonymous pooled patterns under a code made on the phone; the server cannot link it to an account (withdrawn from the phone)',
 };
 
