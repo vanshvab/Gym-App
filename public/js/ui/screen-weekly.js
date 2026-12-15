@@ -114,7 +114,7 @@ function weeklyWeightHTML(f,prev){
   }
   /* water days of the cycle in this week (ui/screen-cycle.js; rule E) */
   const cyn=typeof cycleWeekNote==='function'?cycleWeekNote(f.week,f.to):'';
-  if(cyn)rows.push(uiRow({label:esc(cyn),raw:true,cls:'wk-wrap'}));
+  if(cyn)rows.push(uiRow({label:esc(cyn),raw:true,cls:'wk-wrap',onclick:"go('cycle')",chev:true,attr:'data-cycle="weekly"'}));
   return uiList(rows,title);
 }
 function weeklyFoodHTML(f,prev,isNow){
