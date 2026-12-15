@@ -48,11 +48,15 @@ ok(A.ST.sessions.length===145,'ASSUMPTION BROKEN: the real export imports 145 wo
 
 /* The separate rule: direct work sets per muscle over a list of sessions. */
 const work=x=>!!(x&&x.done&&!x.warm&&!x.odd&&(x.reps>0||x.sec>0||x.km>0));
+/* A drop set carries on the set before it and is not a set of its own (audit TL10): counted
+   here by the same rule, written apart — a done work set counts unless it is a drop with a work set
+   of the movement before it. */
+const counted=(sets,isW)=>{let n=0,p=false;(sets||[]).forEach(x=>{if(!isW(x))return;if(!(x.drop&&p))n++;p=true});return n};
 function direct(ss){
   const o={};
   ss.forEach(s=>(s.entries||[]).forEach(en=>{const e=A.exById(en.exId);if(!e||!A.exCountsVolume(e))return;
     /* every target muscle takes the set whole: a dip is chest and triceps (S20), a close-grip bench triceps and chest (S24) */
-    const n=(en.sets||[]).filter(work).length;if(n)e.pri.forEach(k=>{o[k]=(o[k]||0)+n})}));
+    const n=counted(en.sets,work);if(n)e.pri.forEach(k=>{o[k]=(o[k]||0)+n})}));
   return o;
 }
 /* A logged workout opened again as the running one: the same entries, nothing in ST.sessions under its id. */

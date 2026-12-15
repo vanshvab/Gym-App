@@ -81,6 +81,10 @@ t('one phone holds every source whole: 145 workouts, 43 weigh-ins, 8 tape days, 
 const EFF=[1.30,1.15,1.00,0.85,0.70,0.50], LEGS=['quads','hams','glutes','erectors'];
 const kindOf=ex=>!ex||!ex.t?0.8:ex.t==='isolation'?0.6:ex.t!=='compound'?0.8:(ex.pri||[]).some(m=>LEGS.includes(m))?1.5:1.0;
 const isWorkRaw=s=>!!(s&&s.done&&!s.warm&&!s.odd&&(s.reps>0||s.sec>0||s.km>0));
+/* A drop set carries on the set before it and is not a set of its own (audit TL10): counted
+   here by the same rule, written apart — a done work set counts unless it is a drop with a work set
+   of the movement before it. */
+const counted=(sets,isW)=>{let n=0,p=false;(sets||[]).forEach(x=>{if(!isW(x))return;if(!(x.drop&&p))n++;p=true});return n};
 const rirRaw=s=>s.fail?0:(typeof s.rir==='number'&&s.rir>=0?s.rir:null);
 t('training load: the gym part of every real day is the sets counted by the rule',()=>{
   const days=A.loadDays('2000-01-01',TODAY), want={}, bad=[];
@@ -154,7 +158,7 @@ t('sets per muscle on every real Monday–Sunday week: direct 1, assisting 0.5, 
   Object.keys(weeks).forEach(ws=>{
     const dir={},ind={};
     weeks[ws].forEach(s=>(s.entries||[]).forEach(en=>{const ex=A.exById(en.exId);if(!ex||!A.exCountsVolume(ex))return;
-      const n=(en.sets||[]).filter(isWorkRaw).length;if(!n)return;
+      const n=counted(en.sets,isWorkRaw);if(!n)return;
       ex.pri.forEach(k=>dir[k]=(dir[k]||0)+n);(ex.sec||[]).forEach(k=>{if(!ex.pri.includes(k))ind[k]=(ind[k]||0)+n/2})}));
     const v=A.volumeOf(weeks[ws]);
     Object.keys(A.MUS).forEach(k=>{if((v.dir[k]||0)!==(dir[k]||0)||(v.ind[k]||0)!==(ind[k]||0))bad.push(ws+' '+k+': '+(v.dir[k]||0)+'/'+(v.ind[k]||0)+' want '+(dir[k]||0)+'/'+(ind[k]||0))});

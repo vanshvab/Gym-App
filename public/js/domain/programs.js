@@ -292,12 +292,15 @@ const FOCUS={
       {first:[['tricep',3,12,20]],last:[['bicep',3,12,20]]},
       {first:[['bicep',4,10,15]],last:[['tricep',2,10,15]]},
       {}]}},
+  /* Hamstrings in this focus come to 8 direct sets a week, RP's MAV top (2-8,
+     rpstrength.com hamstring guide; muscles.js, audit TL7): the hinge and
+     the last leg curl carry two sets each, where they had three. */
   legs:{n:'Ноги',mus:['quads','hams'],on:{
     ul4:[
       {last:[['legext',3,12,20]]},
-      {first:[['squat',3,6,10],['hinge',3,6,10],['legext',2,12,20],['legcurl',2,10,15]]},
+      {first:[['squat',3,6,10],['hinge',2,6,10],['legext',2,12,20],['legcurl',2,10,15]]},
       {last:[['legcurl',2,12,20]]},
-      {first:[['squat',3,10,15],['legcurl',3,10,15],['legext',2,15,25]]}],
+      {first:[['squat',3,10,15],['legcurl',2,10,15],['legext',2,15,25]]}],
     fb3:[
       {first:[['squat',3,6,10],['legcurl',3,10,15]]},
       {first:[['hinge',3,6,10],['legext',3,12,20]]},
@@ -305,10 +308,10 @@ const FOCUS={
     ppl6:[
       {last:[['legext',3,12,20]]},
       {},
-      {first:[['squat',3,6,10],['hinge',3,6,10],['legext',2,12,20],['legcurl',2,10,15]]},
+      {first:[['squat',3,6,10],['hinge',2,6,10],['legext',2,12,20],['legcurl',2,10,15]]},
       {last:[['legcurl',2,12,20]]},
       {},
-      {first:[['squat',3,10,15],['legcurl',3,10,15],['legext',2,15,25]]}]}},
+      {first:[['squat',3,10,15],['legcurl',2,10,15],['legext',2,15,25]]}]}},
   glutes:{n:'Сідничні',mus:['glutes'],on:{
     ul4:[
       {last:[['thrust',3,8,12]]},

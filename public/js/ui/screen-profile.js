@@ -481,7 +481,7 @@ function delSession(id){
     const gone=ST.sessions.find(s=>s.id===id);
     if(gone&&gone.photo)photoDel(gone.photo);
     dropRec('sess',id);
-    ST.sessions=ST.sessions.filter(s=>s.id!==id);save();render();
+    ST.sessions=ST.sessions.filter(s=>s.id!==id);feedbackForget(id);save();render();
   });
 }
 
@@ -843,7 +843,7 @@ function histDel(id){
   confirmSheet('Видалити тренування?','Запис зникне з історії та зі статистики. Дію не відмінити.','Видалити',()=>{
     const s=ST.sessions.find(x=>x.id===id);if(s&&s.photo)photoDel(s.photo);
     dropRec('sess',id);
-    ST.sessions=ST.sessions.filter(x=>x.id!==id);save();closeSheet();render()});
+    ST.sessions=ST.sessions.filter(x=>x.id!==id);feedbackForget(id);save();closeSheet();render()});
 }
 
 /* Their own photo, from the phone's library or camera. Cut to a centred

@@ -83,6 +83,11 @@ strings('train',{
   daysLeft:         {en:{one:'{n} day left', other:'{n} days left'},
                      uk:{one:'лишається {n} день', few:'лишаються {n} дні', many:'лишається {n} днів', other:'лишається {n} дня'}},
   doRest:           ['Do the days left', 'Зробити дні, що лишились'],
+  /* the finish: why a muscle's sets did not move (FBWHY, ui/screen-train.js) */
+  fbWeek:           ['this week’s change is already in the plan: sets move once a week', 'зміну на цей тиждень уже внесено: сети змінюються раз на тиждень'],
+  fbNoSlot:         ['no day of the plan trains this muscle as its target', 'жоден день програми не тренує цей мʼяз як цільовий'],
+  /* the logger's load target (suggestLoad, domain/meso.js) */
+  whyRange:         ['Above the rep range: more weight, and the reps come down as the weight catches up', 'Вище діапазону повторів: більше ваги, а повтори знижуються, поки вага наздоганяє'],
 
   /* the lifter's plans (ui/plan-sheet.js) */
   planSub:          ['{days} days · {ex} exercises', 'Днів: {days} · вправ: {ex}'],

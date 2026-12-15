@@ -113,7 +113,7 @@ function ownFrac(sessions){
   const f={};
   sessions.forEach(s=>s.entries.forEach(en=>{
     const ex=A.exById(en.exId); if(!ex||!A.exCountsVolume(ex))return;
-    const n=A.workSets(en).length;   // which sets are work sets is not under test here
+    const n=A.setsCounted(en);   // which sets are work sets (and that a drop set is part of the one before it) is not under test here
     ex.pri.forEach(k=>f[k]=(f[k]||0)+n);
     ex.sec.forEach(k=>f[k]=(f[k]||0)+n/2);
   }));

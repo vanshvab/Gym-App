@@ -268,11 +268,16 @@ const WEEKS=(()=>{const M={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8
   rowsCsv.slice(1).forEach(r=>{const m=/^(\d+) (\w+) (\d{4})/.exec(r[col('start_time')]||'');if(!m)return;
     const d=new Date(Date.UTC(+m[3],M[m[2]],+m[1])),dow=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-dow);w.add(d.toISOString().slice(0,10))});
   return w.size})();
+/* One of the 28 close-grip rows is Hevy's "dropset" straight after a set of the same workout: part of
+   that set, not a set of its own toward the landmarks (audit TL10), so the chest gets 27. Counted off the
+   CSV: a dropset row whose previous row is the same workout and exercise. */
+const DROP3=rowsCsv.slice(1).filter((r,i,a)=>r[col('exercise_title')]==='Bench Press - Close Grip (Barbell)'&&r[col('set_type')]==='dropset'&&
+  i>0&&a[i-1][col('exercise_title')]===r[col('exercise_title')]&&a[i-1][col('start_time')]===r[col('start_time')]).length;
 /* The expected change per group, in sets over the whole history: target sets, assisting sets × 0.5. */
 const WANT={
   P1:{ind:{traps:N.P1*0.5}},
   P2:{ind:{back:-N.P2*0.5,erectors:N.P2*0.5}},
-  P3:{dir:{chest:N.P3},ind:{chest:-N.P3*0.5}},
+  P3:{dir:{chest:N.P3-DROP3},ind:{chest:-(N.P3-DROP3)*0.5}},
   P4:{ind:{fdelt:N.P4*0.5}},
   P5:{ind:{fdelt:N.P5*0.5}},
   P6:{ind:{back:-N.P6*0.5,traps:-N.P6*0.5}},
@@ -310,9 +315,10 @@ t('Ivan\'s week: rows add 3.1 sets to the traps, close grip 0.57 target sets to 
   const before=withBefore([].concat(...Object.values(GROUPS)),()=>A.volumeOf(A.ST.sessions));
   const d=diff(after,before), wk=x=>+(x/WEEKS).toFixed(2);
   is(wk(N.P1*0.5),3.11,'P1 alone, traps a week: ');
-  is(wk(d.dir.chest),0.57,'chest target a week: ');
-  is(sorted(d.dir),{abs:-4,chest:28,obliques:4},'all groups, target sets: ');
-  is(sorted(d.ind),{abs:2,back:-34.5,chest:-14,erectors:24,fdelt:47,traps:142},'all groups, assisting sets x 0.5: ');
+  is(DROP3,1,'the close-grip drop set: ');
+  is(wk(d.dir.chest),0.55,'chest target a week (27 sets over 49 weeks; 28 before the drop set was read as part of its set): ');
+  is(sorted(d.dir),{abs:-4,chest:28-DROP3,obliques:4},'all groups, target sets (the close-grip drop set is part of its set): ');
+  is(sorted(d.ind),{abs:2,back:-34.5,chest:-(28-DROP3)*0.5,erectors:24,fdelt:47,traps:142},'all groups, assisting sets x 0.5: ');
 });
 
 console.log('');
