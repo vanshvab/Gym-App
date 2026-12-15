@@ -157,7 +157,10 @@ function finStrength(sess){
     if(!line)return;
     const nb=liftNewBests(en.exId,sess), top=nb.find(x=>x.kind==='top'),
       rp=nb.filter(x=>x.kind==='reps'&&!(top&&x.w===top.w)).sort((a,b)=>b.n-a.n)[0];   /* the top set already says it */
-    const what=[top?t('lift.newTop',{set:liftSet(top.w,top.reps)}):'',rp?t('lift.newReps',{n:rp.n,w:liftKg(rp.w)}):''].filter(Boolean);
+    /* "Heaviest set yet: 55 kg × 8" under "Best 55 kg × 8" said the same thing twice: it is left
+       out when its numbers equal the record line's (Ivan, 15 Dec: «Да, звісно»). */
+    const same=top&&B.real&&top.w===B.real.w&&top.reps===B.real.reps;
+    const what=[top&&!same?t('lift.newTop',{set:liftSet(top.w,top.reps)}):'',rp?t('lift.newReps',{n:rp.n,w:liftKg(rp.w)}):''].filter(Boolean);
     rows.push('<div class="lrow" data-ex="'+esc(en.exId)+'"'+(nb.length?' data-best="1"':'')+'><div class="grow" style="min-width:0">'+
       '<span class="nm sm">'+usr(exNameIn(exById(en.exId)))+'</span><div class="tiny dim num">'+esc(line)+'</div>'+
       what.map(w=>'<div class="tiny num" style="color:var(--ok)">'+esc(w)+'</div>').join('')+'</div>'+
