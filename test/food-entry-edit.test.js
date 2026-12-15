@@ -20,12 +20,27 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
 (async()=>{
   let P;
   try{P=await boot({lang:'en',seed:'lifter',clockRun:'2026-12-06T19:30:00',
-    page:{viewport:{width:390,height:844},hasTouch:true,isMobile:true}})}
+    page:{viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'block'}})}
   catch(e){console.log('boot failed: '+e.message);P=null}
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
   const pg=P.page;
   pg.on('pageerror',e=>console.log('PAGEERR '+String(e.stack).split('\n').slice(0,4).join(' | ')));
   const ev=(f,a)=>pg.evaluate(f,a);
+  /* A tap that times out says, on its FAIL line, what the page held at that
+     moment. Under CI load (PR #71, 14 Dec; PR "share your link", same day) the
+     only line kept was "page.tap: Timeout 30000ms exceeded": run-tests.js keeps
+     FAIL lines and drops Playwright's call log, and the file run again alone
+     was green — so nothing said which element was missing or what covered it. */
+  const tap0=pg.tap.bind(pg);
+  pg.tap=async(sel,o)=>{try{return await tap0(sel,o)}catch(e){
+    const s=await ev(q=>{const el=document.querySelector(q), r=el&&el.getBoundingClientRect();
+      const at=r&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+      const sh=document.querySelector('#scrim .sheetc');
+      return JSON.stringify({there:!!el,box:r&&[r.x,r.y,r.width,r.height].map(Math.round),
+        hit:at?at.tagName+'#'+at.id+'.'+String(at.className).slice(0,40):null,covered:!!(el&&at&&!el.contains(at)),
+        sheet:sh?sh.textContent.slice(0,60):null,nav:NAV.map(n=>n.screen),tab:TAB,fday:FDAY,picked:Object.keys(FSEL),
+        entries:ST.food.log.map(x=>x.date)})},sel).catch(x=>'page gone: '+x.message);
+    throw new Error(String(e.message).split('\n')[0]+' | '+sel+' | '+s)}};
   const settle=()=>pg.waitForTimeout(250);
   const log=()=>ev(()=>ST.food.log.map(x=>({id:x.id,g:x.g,date:x.date,t:x.t==null?null:x.t,qty:x.qty==null?null:x.qty,unit:x.unit==null?null:x.unit,at:x.at||0})));
   const fresh=async()=>{
