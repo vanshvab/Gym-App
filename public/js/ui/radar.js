@@ -37,13 +37,13 @@ let RADAR_OPEN=null;                     // the axis opened in the list, in memo
 /* The keys written out in full, not built from pieces: a key assembled at
    runtime cannot be seen by test/strings.test.js, which is how a string ends
    up defined and never used, or used and never defined. */
-const RADAR_ST={none:'dist.st.none',low:'dist.st.low',slow:'dist.st.slow',below:'dist.st.below',prod:'dist.st.prod',over:'dist.st.over',above:'dist.st.above'};
+const RADAR_ST={loss:'dist.st.loss',none:'dist.st.none',low:'dist.st.low',slow:'dist.st.slow',below:'dist.st.below',prod:'dist.st.prod',over:'dist.st.over',above:'dist.st.above'};
 /* The same five states said about a GROUP. The worst member decides, so
    "below" means one of its muscles is under MEV while the others may be fine,
    and "prod" means every one of them is at least in the zone. Saying "not
    trained" about arms that logged eight sets is a sentence that contradicts
    the number beside it, which is what this exists to avoid. */
-const RADAR_GR={none:'dist.gr.none',low:'dist.gr.low',slow:'dist.gr.slow',below:'dist.gr.below',prod:'dist.gr.prod',over:'dist.gr.over',above:'dist.gr.above'};
+const RADAR_GR={loss:'dist.gr.loss',none:'dist.gr.none',low:'dist.gr.low',slow:'dist.gr.slow',below:'dist.gr.below',prod:'dist.gr.prod',over:'dist.gr.over',above:'dist.gr.above'};
 const RADAR_BAL={
   pushpull:{a:'dist.bal.pushpull.a',b:'dist.bal.pushpull.b',why:'dist.balWhy.pushpull'},
   updown:  {a:'dist.bal.updown.a',  b:'dist.bal.updown.b',  why:'dist.balWhy.updown'},
@@ -184,7 +184,7 @@ function radarSvg(cur,prev,mode,names){
    something, in the order the list shows them, then each period by name with
    the sets of every axis — the picture is those two lists side by side. */
 function radarAlt(cur,mode,prev,names){
-  const bad=cur.filter(function(a){return a.state==='none'||a.state==='below'||a.state==='low'||a.state==='slow'});
+  const bad=cur.filter(function(a){return a.state==='loss'||a.state==='none'||a.state==='below'||a.state==='low'||a.state==='slow'});
   const over=cur.filter(function(a){return a.state==='above'});
   const part=[];
   if(bad.length)part.push(t('dist.altLow',{v:bad.map(function(a){return radarLow(radarName(a.k,mode))}).join(', ')}));
@@ -209,7 +209,7 @@ const radarWeekNames=now=>now?[t('dist.leg.thisWeek'),t('dist.leg.lastWeek')]:[t
    `names` the two periods as the legend says them. */
 function radarCard(o){
   const mode=radarMode();
-  const cur=distShape(o.dir,o.ind,mode,o.hip);
+  const cur=distShape(o.dir,o.ind,mode,o.hip,o.run);
   /* The period before is drawn only when there was training in it. An empty
      one draws a shape collapsed into the middle and a legend promising a
      comparison that is not on the chart. */
@@ -260,7 +260,7 @@ function radarRows(a,mode){
   /* The weakest muscle is named only where the word is about a muscle that
      needs something. "All in the growth zone · traps" points at a muscle with
      nothing wrong with it. */
-  const point=a.state==='none'||a.state==='below'||a.state==='low'||a.state==='slow'||a.state==='above';
+  const point=a.state==='loss'||a.state==='none'||a.state==='below'||a.state==='low'||a.state==='slow'||a.state==='above';
   const sub='<span class="wk-'+radarTone(a.state)+'">'+esc(word)+'</span>'+
     (one?' · '+esc(t('dist.range',{lo:a.parts[0].mev,hi:a.parts[0].mrv}))
         :(point?' · '+esc(radarLow(mnIn(a.worst))):''));
@@ -269,7 +269,7 @@ function radarRows(a,mode){
   if(open)h+='<div class="rdrdet">'+a.parts.map(function(x){
     return'<p class="rdrmus"><b>'+esc(mnIn(x.k))+'</b> <span class="num">'+esc(t('dist.ofRange',{v:x.n,lo:x.mev,hi:x.mrv}))+'</span>'+
       (x.ind>0?' <span class="k-sub">'+esc(t('dist.indirect',{v:x.ind}))+'</span>':'')+
-      '<span class="rdradv">'+esc(tr(vcAdvice(x.k,x.n,x.ind,x.hip)))+'</span></p>';
+      '<span class="rdradv">'+esc(tr(vcAdvice(x.k,x.n,x.ind,x.hip,x.run)))+'</span></p>';
   }).join('')+'</div>';
   return h;
 }
@@ -278,7 +278,9 @@ function radarRows(a,mode){
    be: it is not a warning on its own, so it reads as in the zone. */
 /* 'low' (too little) and 'slow' (slow growth from assisting work) are both
    in the warning colour: Ivan, 15 Dec, «А, підсвічувати». */
-const radarTone=st=>st==='above'?'bad':(st==='none'||st==='below'||st==='low'||st==='slow'?'warn':'ok');
+/* 'loss' (losing size, a run of weeks under the keeping line) judges, in bad:
+   Ivan, 15 Dec, «де нічого не росте, тобто де ти деградуєш». */
+const radarTone=st=>st==='above'||st==='loss'?'bad':(st==='none'||st==='below'||st==='low'||st==='slow'?'warn':'ok');
 
 /* The balance lines. distBalance says nothing unless the difference is real,
    so an empty answer draws nothing rather than "balanced", which would be a

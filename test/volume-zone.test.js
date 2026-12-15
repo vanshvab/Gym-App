@@ -215,8 +215,8 @@ t('Statistics says Below MEV while the zones card says slow growth (week of 23 M
   const d=A.distSets(week('2026-03-23'),1);
   const zones={};A.distShape(d.dir,d.ind,'muscle',d.hip).forEach(a=>{zones[a.k]=a.state});
   ['biceps','back','chest'].forEach(k=>is([k,st(k)],[k,zones[k]],'Statistics against the zones card: '));
-  /* the note's "under MEV" counts the too-little and the slow-growth rows */
-  const hit=v.rows.filter(r=>r.week>0), under=hit.filter(r=>r.st==='low'||r.st==='slow').length;
+  /* the note's "under MEV" counts the too-little, slow-growth and losing rows (losing: Ivan, 15 Dec) */
+  const hit=v.rows.filter(r=>r.week>0), under=hit.filter(r=>r.st==='low'||r.st==='slow'||r.st==='loss').length;
   ok(under>0,'ASSUMPTION BROKEN: nothing under MEV that week');
   is(A.statsWeekNote(v).p.low,under,'the note: ');
 });
@@ -226,5 +226,42 @@ t('the week of 1 Sep 2025: glutes grow on 6.5 assisting sets, biceps slow at 7 d
   is(['glutes','hams','back','biceps'].map(k=>A.volZone(k,v.dir[k],v.ind[k],hip)),['prod','prod','prod','slow']);
 });
 
+/* ---------- losing size (Ivan, 15 Dec; S114) ----------
+   Line = min(MV, 4): chest MV 4 -> 4, hamstrings MV 3 -> 3, biceps MV 8 -> 4, traps MV 0 -> none.
+   LOSS_WEEKS 3: three finished weeks under the line before this week. */
+t('volZone at the losing edges, worked by hand',()=>{
+  is(A.LOSS_WEEKS,3,'ASSUMPTION BROKEN: LOSS_WEEKS ');
+  is([A.volLossLine('chest'),A.volLossLine('hams'),A.volLossLine('biceps'),A.volLossLine('traps')],[4,3,4,0]);
+  const cases=[
+    ['chest',2,0,3,'loss'],   // 2 < 4, 3 weeks under before
+    ['chest',2,0,2,'low'],    // only 2 weeks: too little to grow, not losing
+    ['chest',0,0,0,'none'],   // one week of nothing: not trained
+    ['chest',0,0,3,'loss'],   // nothing now, 3 weeks under before
+    ['chest',4,0,5,'slow'],   // 4 = the line: kept
+    ['chest',3,1,9,'slow'],   // 3 direct + 1 fractional from assisting = 4: kept
+    ['hams',2.5,0,3,'loss'],  // 2.5 < 3
+    ['hams',3,0,3,'low'],     // 3 = hamstrings' line
+    ['biceps',5,0,10,'slow'], // 5 >= 4: slow growth, never losing although under MV 8
+    ['biceps',3,0,3,'loss'],
+    ['traps',0,0,20,'none'],  // MV 0: never losing
+  ];
+  cases.forEach(c=>is(A.volZone(c[0],c[1],c[2],undefined,c[3]),c[4],c.join(' ')+': '));
+});
+t('a muscle trained below maintenance reads "too little" instead of "losing"',()=>{
+  /* Ivan saw only "Too little" / "Slow growth" — nothing for shrinking. The
+     real record, then weeks with nothing after its last session. */
+  const dates=A.ST.sessions.map(s=>s.date).sort(), last=A.weekStart(dates[dates.length-1]);
+  let f=0; A.ST.sessions.filter(s=>A.weekStart(s.date)===last).forEach(s=>(s.entries||[]).forEach(en=>{
+    const ex=A.exById(en.exId); if(!ex||!A.exCountsVolume(ex))return; const n=A.workSets(en).length;
+    if(ex.pri.indexOf('chest')>=0)f+=n; else if((ex.sec||[]).indexOf('chest')>=0)f+=n*0.5}));
+  ok(f>=4,'ASSUMPTION BROKEN: chest trained in the last week of the record ('+f+')');
+  const w4=A.addDays(last,7*4), run=A.volLossRuns(w4);
+  is(run.chest,3,'three empty finished weeks after the last session: ');
+  is(A.volZone('chest',0,0,undefined,run.chest),'loss');
+  is(A.volZone('chest',0,0,undefined,A.volLossRuns(A.addDays(last,7*3)).chest),'none','two weeks: ');
+  is(A.volLossRuns(A.weekStart(dates[0])).chest,0,'before the record nothing is known: ');
+  const v=A.statsWeekView(w4); ok(v.rows.some(r=>r.m==='chest'&&r.st==='loss'),'stats week lists chest as losing');
+  ok(A.distShape({},{},'group',undefined,run).some(a=>a.state==='loss'),'zone bars say a group is losing');
+});
 console.log('\n'+pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);
