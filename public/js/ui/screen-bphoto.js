@@ -106,6 +106,19 @@ function bpSetDay(which,d){
 /* ---------- camera ---------- */
 let BPCAM=null;                 // {stream, facing} while the camera is open
 let BPTICK=null;                // the self-timer, while it counts down
+/* The camera was refused (or there is none) in this run of the app. The screen
+   is then drawn without it from its first frame: the shutter and the flip are
+   not there, the gallery is the main button. Asked again only once the
+   permission changes. Drawing it with the camera and taking it away a moment
+   later slid the gallery button 68 px across the bar (Ivan, 15 Dec: «екрани не
+   повинні стрибати ніде ніяк»). */
+let BPCAM_NO=false;
+if(typeof navigator!=='undefined'&&navigator.permissions&&navigator.permissions.query){
+  try{navigator.permissions.query({name:'camera'}).then(function(p){
+    const set=function(){BPCAM_NO=p.state==='denied';const c=NAV[NAV.length-1];if(c&&c.screen==='bpCam'&&typeof renderBg==='function')renderBg()};
+    BPCAM_NO=p.state==='denied';p.onchange=set;
+  }).catch(function(){})}catch(e){}
+}
 const bpCamSet=()=>{const s=ST.settings;return{
   ghost:s.bpGhost!==false, timer:[0,3,10].indexOf(s.bpTimer)>=0?s.bpTimer:0, facing:s.bpFacing==='user'?'user':'environment'}};
 /* The pose to take next: the one asked for, else the first one today lacks. */
@@ -124,7 +137,8 @@ function bpGuideId(pose,day){
 }
 function viewBpCam(params){
   const day=bpCamDay(params), pose=bpNextPose(params&&params.pose,day), cs=bpCamSet(), gid=cs.ghost?bpGuideId(pose,day):null;
-  const okCam=!!(typeof navigator!=='undefined'&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+  const hasCam=!!(typeof navigator!=='undefined'&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+  const okCam=hasCam&&!BPCAM_NO, denied=hasCam&&BPCAM_NO;
   const done=(bpList().find(x=>x.date===day)||{poses:[]}).poses.length;
   const shoot=t('body.shoot');
   const fig=(pose!=='side'&&typeof bodyFig==='function')?bodyFig(bodyData(),pose==='back'?'b':'f',null):'';
@@ -132,14 +146,14 @@ function viewBpCam(params){
   const frame='<span class="bpframe"><svg viewBox="0 0 300 400" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">'+
     '<path d="M14 56V14h42M244 14h42v42M286 344v42h-42M56 386H14v-42"/></svg></span>';
   const stage='<div class="bpcam'+(cs.facing==='user'?' mirror':'')+'" id="bpcam" data-pose="'+pose+'">'+
-    (okCam?'<video id="bpvid" playsinline muted autoplay></video>':'<span class="bpnone">'+esc(t('body.noCam'))+'</span>')+
-    (gid?'<img class="bpghost" data-photo="'+gid+'" alt="">':'<span class="bpfig'+(fig?'':' bpsil')+'">'+(fig||bpSilSvg(pose))+'</span>')+
-    frame+'<span class="bpguide"></span></div>';
+    (okCam?'<video id="bpvid" playsinline muted autoplay></video>':'<span class="bpnone">'+esc(t(denied?'body.camDenied':'body.noCam'))+'</span>')+
+    (denied?'':(gid?'<img class="bpghost" data-photo="'+gid+'" alt="">':'<span class="bpfig'+(fig?'':' bpsil')+'">'+(fig||bpSilSvg(pose))+'</span>')+
+    frame+'<span class="bpguide"></span>')+'</div>';
   const body=uiStack(
     uiChips(BP_POSES.map(p=>[p,bpPoseName(p)+(bpHas(bpList().find(x=>x.date===day),p)?' ✓':'')]),pose,'bpCamPose'),
     stage,
     '<p class="sm bpposetip">'+bpPoseIcon(pose,26)+'<span>'+esc(bpPoseTip(pose))+'</span></p>',
-    '<p class="tiny dim" id="bpcammsg">'+esc(done?t('body.saved',{done:done}):t('body.camTip'))+'</p>')+
+    '<p class="tiny dim" id="bpcammsg">'+esc(done&&!denied?t('body.saved',{done:done}):t('body.camTip'))+'</p>')+
     uiStack(
       uiList([
         switchRow(t('body.ghost'),cs.ghost,'bpCamGhost'),
@@ -161,7 +175,7 @@ function bpCamFlip(){ST.settings.bpFacing=bpCamSet().facing==='user'?'environmen
    is the one on top, and a redraw hands the same stream to the new <video>. */
 function bpCamSync(screen){
   if(screen!=='bpCam'){bpTickStop();bpCamStop();return}
-  const v=document.getElementById('bpvid'); if(!v)return;
+  const v=document.getElementById('bpvid'); if(!v||BPCAM_NO)return;
   const facing=bpCamSet().facing, live=camStream('bpcam');
   /* A redraw hands the same stream to the new <video>; one camera for the
      app (ui/camera.js), so a flip stops the old stream before the new one. */
@@ -179,17 +193,16 @@ function bpCamSync(screen){
   });
 }
 /* The camera was refused: the viewfinder says why, the shutter goes, and the
-   gallery becomes the main button (design audit D11). */
+   gallery becomes the main button (design audit D11). The screen is drawn
+   again as it is without a camera, the bar in one piece fading in: nothing on
+   it slides to its new place. */
 function bpCamRefused(){
-  const v=document.getElementById('bpvid');
-  if(v){const s=document.createElement('span');s.className='bpnone';s.textContent=t('body.camDenied');v.replaceWith(s)}
-  document.querySelectorAll('#bpcam .bpguide,#bpcam .bpfig,#bpcam .bpghost,#bpcam .bpframe').forEach(e=>e.remove());
-  const m=document.getElementById('bpcammsg'); if(m)m.textContent=t('body.camTip');
-  const sh=document.getElementById('bpshoot'); if(sh)sh.remove();
-  const fl=document.querySelector('.k-bar label.k-btn');
-  if(fl){fl.classList.add('primary','grow');fl.removeAttribute('aria-label');
-    if(!fl.querySelector('.bpgl')){const s=document.createElement('span');s.className='bpgl';s.textContent=t('body.gallery');fl.insertBefore(s,fl.querySelector('input'))}}
-  const fp=document.querySelector('.k-bar button[onclick="bpCamFlip()"]'); if(fp)fp.remove();
+  BPCAM_NO=true;
+  const c=NAV[NAV.length-1]; if(!c||c.screen!=='bpCam')return;
+  if(typeof renderBg==='function')renderBg();
+  /* The buttons fade in, not the bar: its backing stays solid over the page. */
+  if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.k-bar>*').forEach(function(e){if(e.animate)e.animate([{opacity:0},{opacity:1}],{duration:180,easing:'ease-out'})});
 }
 function bpCamStop(){
   if(CAM.owner==='bpcam'||CAM.paused==='bpcam')camClose();
