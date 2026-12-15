@@ -101,7 +101,7 @@ twice or dropped. State of origin/main 0164c12d (15 Dec 2026).
 | TL4 | progression | P1 | Load step = GCD of all loads | in-progress 08a7e0cd |
 | TL5 | progression | P2 | Float noise 14.600000000000001 | in-progress 08a7e0cd |
 | TL6 | progression | P1 | Rep clamp + 5 % cap leaves reps short | in-progress 08a7e0cd |
-| TL7 | landmarks | P1 | Hamstring landmarks past RP guide's MRV | in-progress 08a7e0cd (contradicts D033: question to Ivan) |
+| TL7 | landmarks | P1 | Hamstring landmarks past RP guide's MRV | approved by Ivan, 15 Dec («Новий, новий посібник RP. Да, новий посібник RP.»): hamstrings follow rpstrength.com's hamstring guide (D033); in-progress 08a7e0cd |
 | TL8 | progression | P2 | Time trim holds MEV against fractional sets | in-progress 08a7e0cd (contradicts D036: question to Ivan) |
 | TL9 | progression | P2 | "Set ceiling" when muscle has no slot | in-progress 08a7e0cd |
 | TL10 | import | P2 | Drop sets count as full sets | in-progress 08a7e0cd |
