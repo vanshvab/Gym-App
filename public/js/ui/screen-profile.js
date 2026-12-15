@@ -872,8 +872,12 @@ function histDel(id){
 let SEDIT=null;     // {id, orig, doc}: this screen's working copy; the draft se:<id> is what keeps it
 const seTrack=exId=>exTrack(exById(exId));
 const seTime=ms=>{if(!(ms>0))return'';const d=new Date(ms);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+/* The start: kept, or worked back from the end and the length; a workout that has neither has none. */
+const seStartOf=s=>s.started>0?s.started:(s.ended>0&&+s.durationMin>0?s.ended-s.durationMin*60000:0);
+/* 12.12.2026 in Ukrainian, 12 Dec 2026 in English: the app's format, not the phone's. */
+const seDateShown=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'')?fmtDateOf(LOC(),LANGUAGE()==='en'?{day:'numeric',month:'short',year:'numeric'}:{day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(d+'T00:00:00')):'';
 function seDocOf(s){
-  return{date:s.date||'',time:seTime(s.started),dur:s.durationMin!=null&&s.durationMin!==''?String(s.durationMin):'',note:s.note||'',
+  return{date:s.date||'',time:seTime(seStartOf(s)),dur:s.durationMin!=null&&s.durationMin!==''?String(s.durationMin):'',note:s.note||'',
     entries:JSON.parse(JSON.stringify(s.entries||[])).map(function(en){
       en.sets=(en.sets||[]).filter(function(x){return x&&x.done!==false});return en})};
 }
@@ -889,7 +893,8 @@ function seOpen(id){
 function histEdit(id){
   if(!ST.sessions.some(function(x){return x.id===id}))return;
   SEDIT=null;
-  closeSheet();go('sessEdit',{id:id});
+  /* A workout is the Training tab's: the bar shows that tab while it is edited, not More. */
+  closeSheet();TAB='train';go('sessEdit',{id:id});
 }
 /* The working copy into the draft and the Save test, after any change. */
 function seKeep(){
@@ -912,7 +917,9 @@ function seVal(ei,si,k,v){
   delete x.odd;
   seKeep();
 }
-function seField(k,v){if(!SEDIT)return;SEDIT.doc[k]=String(v==null?'':v);seKeep()}
+function seField(k,v){if(!SEDIT)return;SEDIT.doc[k]=String(v==null?'':v);seKeep();
+  const el=$('#se_'+k+'_shown');
+  if(el){const x=k==='date'?seDateShown(SEDIT.doc.date):SEDIT.doc.time;el.textContent=x||t('sedit.noStart');el.classList.toggle('none',!x)}}
 function seAddSet(ei){
   const en=SEDIT&&SEDIT.doc.entries[ei]; if(!en)return;
   const last=en.sets[en.sets.length-1]||{};
@@ -1008,21 +1015,23 @@ function viewSessEdit(p){
   const E=seOpen(p&&p.id);
   if(!E){NAV.pop();return viewBroken(new Error('sessEdit'))}
   const d=E.doc, dirty=seDirtyNow();
-  const fields=uiList([
-    '<div class="k-row se-fields">'+uiField({id:'se_date',label:t('sedit.date'),type:'date',value:d.date,oninput:"seField('date',this.value)"})+
-      uiField({id:'se_time',label:t('sedit.start'),type:'time',value:d.time,oninput:"seField('time',this.value)"})+
-      uiField({id:'se_dur',label:t('sedit.dur'),mode:'numeric',value:d.dur,oninput:"seField('dur',this.value)"})+'</div>'
-  ]);
+  const pick=function(k,type,label,shown){
+    return'<label class="k-field"><span class="k-flabel">'+esc(label)+'</span><span class="se-pick">'+
+      '<span class="se-shown'+(shown?'':' none')+'" id="se_'+k+'_shown" aria-hidden="true">'+esc(shown||t('sedit.noStart'))+'</span>'+
+      '<input type="'+type+'" id="se_'+k+'" data-nodraft aria-label="'+esc(label)+'" value="'+esc(d[k]||'')+'" oninput="seField(\''+k+'\',this.value)"></span></label>';
+  };
+  const fields='<div class="se-fields">'+pick('date','date',t('sedit.date'),seDateShown(d.date))+pick('time','time',t('sedit.start'),d.time)+
+    uiField({id:'se_dur',label:t('sedit.dur'),mode:'numeric',value:d.dur,oninput:"seField('dur',this.value)"})+'</div>';
   const note='<label class="k-field"><span class="k-flabel">'+esc(t('sedit.note'))+'</span>'+
     '<textarea id="se_note" data-nodraft rows="2" placeholder="'+esc(t('sedit.notePh'))+'" oninput="seField(\'note\',this.value)">'+esc(d.note||'')+'</textarea></label>';
   setTimeout(function(){
     const ta=$('#se_doc'); if(!ta||!SEDIT||SEDIT.id!==E.id)return;
     ta.value=JSON.stringify(SEDIT.doc);
     uiFormDraft('se:'+E.id,'.k-screen');
-    ['se_date','se_time','se_dur'].forEach(function(id){const el=$('#'+id);if(el)el.setAttribute('data-nodraft','')});
+    ['se_dur'].forEach(function(id){const el=$('#'+id);if(el)el.setAttribute('data-nodraft','')});
     if(typeof uiDirty==='function')uiDirty(ta);
   },0);
-  return uiScreen({title:t('sedit.edit'),back:'seBack()',
+  return uiScreen({title:t('sedit.edit'),compact:true,back:'seBack()',
     body:uiStack(fields,note,
       d.entries.map(seExBlock).join(''),
       uiBtn(t('sedit.addEx'),'seAddEx()'))+

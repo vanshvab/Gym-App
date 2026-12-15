@@ -3816,6 +3816,8 @@ html.kb body:not(.k-hasbar){padding-bottom:var(--kbroom,0px)}
 .k-headr{display:flex;align-items:center;gap:var(--sp-2)}
 .k-back{display:inline-flex;align-items:center;justify-content:center;width:var(--tap);height:var(--tap);margin-left:-12px;color:var(--fg);background:none}
 .k-title{margin:0;font-size:var(--fs-2xl);font-weight:700;line-height:1.15}
+.k-htitle{flex:1 1 auto;min-width:0;margin:0;font-size:var(--fs-md);font-weight:700;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.k-hsp{flex:0 0 var(--tap)}
 /* uiTitle: a screen's title (and its line under it) as one block with the one
    gap to the first block — the same --sp-4 a uiScreen's title has. The first
    block brings no margin of its own, so nothing glues to the title or floats
@@ -4168,8 +4170,15 @@ button[aria-busy="true"]:disabled{opacity:1}
 .k-bar>.grow,.k-bar>.k-field{flex:1 1 auto}
 /* Editing a finished workout (ui/screen-profile.js, audit TRK-6): the date, then start and length; each
    movement its name and a delete, then one row per set — mark, the numbers, delete. Kit tokens only. */
-.se-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--sp-3) var(--sp-2);align-items:start}
-.se-fields>.k-field:first-child{grid-column:1/-1}
+.se-fields{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,.8fr);gap:var(--sp-2)}
+/* Date and start: the app's own format drawn, the native picker laid over it, transparent, in the same grid cell. */
+.se-pick{display:grid}
+.se-pick>*{grid-area:1/1}
+.se-pick>input{opacity:0;width:100%;min-width:0;height:var(--tap);padding:0}
+.se-shown{display:flex;align-items:center;box-sizing:border-box;height:var(--tap);padding:0 var(--sp-3);border-radius:var(--r-sm);background:var(--tile-2);
+  border:1px solid var(--line);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.se-shown.none{color:var(--ph);font-weight:400}
+.se-fields input[inputmode]{height:var(--tap);padding:0 var(--sp-3)}
 .se-ex{display:flex;flex-direction:column;gap:var(--sp-2)}
 .se-exh{display:flex;align-items:center;gap:var(--sp-2)}
 .se-exh .k-exbtn{flex:1 1 auto;min-width:0}
