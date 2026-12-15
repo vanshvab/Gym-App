@@ -329,14 +329,18 @@ function clSwipeMove(e){
   const dx=e.clientX-s.x, dy=e.clientY-s.y;
   if(!s.on){if(Math.abs(dy)>10){CLSW=null;return}if(dx<10)return;s.on=true}
   s.dx=Math.max(0,Math.min(CL_SWIPE+16,dx));
-  s.b.classList.add('sw');
+  /* No class for "following the finger": .sw is the settings switch (a 51x31
+     pill, index.html), and on a bubble it squeezed the message into a column
+     of letters the moment a swipe began (Ivan, 15 Dec). Inline, like the
+     transform it goes with, it cannot meet another screen's rule. */
+  s.b.style.transition='none';
   s.b.style.transform='translateX('+s.dx+'px)';
   s.b.classList.toggle('arm',s.dx>=CL_SWIPE);
 }
 function clSwipeEnd(e){
   const s=CLSW; if(!s||e.pointerId!==s.id)return;
   CLSW=null;
-  s.b.style.transform='';s.b.classList.remove('arm','sw');
+  s.b.style.transform='';s.b.style.transition='';s.b.classList.remove('arm');
   if(s.on&&s.dx>=CL_SWIPE)clReplyTo(s.b.getAttribute('data-mid'));
 }
 if(typeof document!=='undefined'){
