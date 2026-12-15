@@ -17,6 +17,11 @@ async function ageLoad(){
     const r=await api('age');
     CL().age=r&&typeof r.decl==='boolean'?{decl:r.decl,born:r.born==null?null:r.born,bday:r.bday||null,at:r.at||0}:null;
     save();
+    /* The account never answered, but the profile has the date: the date IS the
+       answer (Ivan, 15 Dec: asked "16 or over?" with his birth date set). It is
+       recorded once, here where the account's answer arrives; the server works
+       out 16+ from the date itself. */
+    if(CL().age===null&&typeof BORN==='function'&&BORN())await ageDeclare(true);
   }catch(e){/* offline: what this device already has stands */}
 }
 /* Answer the question, with the profile's date when there is one. */

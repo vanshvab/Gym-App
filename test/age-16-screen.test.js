@@ -4,10 +4,11 @@
    Expected:
      - a profile whose date of birth says 15 shows the age screen and nothing
        else: no tab bar, no way round it; 16 shows the app;
-     - a signed-in account that never answered is asked "Are you 16 or over?"
+     - a signed-in account with no date of birth that never answered is asked "Are you 16 or over?"
        before the two consents; "I'm under 16" is kept on the server, closes
        the app and nothing is sent to the account's copy; "I'm 16 or over" is
-       kept and the consents follow;
+       kept and the consents follow; with a date in the profile nothing is asked:
+       the date is the answer (Ivan, 15 Dec);
      - in English nothing on the age screen or the question is Ukrainian.
    If Playwright is missing it says so and exits 0. */
 const {boot}=require('./probe.js');
@@ -69,7 +70,7 @@ async function run(lang){
 
   /* signed in, never answered: "I'm 16 or over" */
   const teen=W.user('teen','Teen',{consent:false,age:false});
-  p=await boot({lang,seed:'lifter',state:SIGNIN(teen)+AGED(16)});
+  p=await boot({lang,seed:'lifter',state:SIGNIN(teen)});
   await wire(p.page,W,[]);
   await p.page.reload({waitUntil:'load'});
   await p.page.waitForSelector('#scrim .cnsheet[data-consent="age"]',{timeout:8000});
@@ -77,6 +78,16 @@ async function run(lang){
   await p.page.waitForSelector('#scrim .cnsheet[data-consent="sync"]',{timeout:8000});
   o.teenRow=W.DB.db.prepare('SELECT decl,bday FROM account_age WHERE user_id=?').get(teen.id);
   o.teen=await gate(p.page);
+  await p.close();
+
+  /* Ivan, 15 Dec: the birth date was in the profile and the app still asked. */
+  const ivan=W.user('ivan','Ivan',{consent:false,age:false});
+  p=await boot({lang,seed:'lifter',state:SIGNIN(ivan)+AGED(30)});
+  await wire(p.page,W,[]);
+  await p.page.reload({waitUntil:'load'});
+  await p.page.waitForSelector('#scrim .cnsheet',{timeout:8000});
+  o.ivanFirst=await p.page.evaluate(()=>document.querySelector('#scrim .cnsheet').getAttribute('data-consent'));
+  o.ivanRow=W.DB.db.prepare('SELECT decl,bday FROM account_age WHERE user_id=?').get(ivan.id);
   await p.close();
   return o;
 }
@@ -92,7 +103,9 @@ async function run(lang){
       is(o.kidRow&&o.kidRow.decl,0); is(o.kid.under,true); is(o.kidAfterReload.under,true)});
     t(lang+': under 16 nothing is sent to the account\'s copy',()=>is(o.kidPushed,0));
     t(lang+': "I\'m 16 or over" is kept with the profile\'s date, and the consents follow',()=>{
-      is(o.teenRow.decl,1); is(o.teenRow.bday,bdayOf(16)); is(o.teen.under,false)});
+      is(o.teenRow.decl,1); is(o.teenRow.bday,null); is(o.teen.under,false)});
+    t(lang+': asked "are you 16 or over" although the birth date was in the profile',()=>{
+      is(o.ivanFirst,'sync','the first question'); is(o.ivanRow&&o.ivanRow.decl,1); is(o.ivanRow&&o.ivanRow.bday,bdayOf(30))});
     if(lang==='en')t('en: nothing Ukrainian in the question or on the age screen',()=>{
       ok(!CYR.test(o.qText),o.qText); ok(!CYR.test(o.kid.text),o.kid.text)});
   }
