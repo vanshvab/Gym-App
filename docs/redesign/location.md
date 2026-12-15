@@ -61,14 +61,16 @@ Everything lives in the synced state (`ST.profile`), so it is exported, imported
 
 ### The city list
 
-GeoNames `cities15000` (every place with ≥ 15 000 people, 34 006 rows), **CC BY 4.0**, taken from the PyPI package
-`geonamescache` 3.0.2 (MIT), which ships the GeoNames dump unchanged. Built by `docs/redesign/location-data.py` into
-`public/data/cities.json` (`[id, name, lat, lon, cc, uk, popK]`, coordinates rounded to 0.01°, sorted by population;
-1.56 MB, loaded only when the search or "Use my location" opens) with its attribution in
-`public/data/cities.LICENSE.txt` and on the privacy page. Time zone → country: `zone.tab` plus the `tzdata.zi` links
-(public domain) → `public/js/data/tz-country.js`.
+GeoNames `cities1000` (every place with ≥ 1 000 people, 172 415 rows; until 15 Dec `cities15000`, 34 006 rows, where
+Ivan could not find Voss, 6 000 people), **CC BY 4.0**, from GeoNames' own dump (`download.geonames.org/export/dump`).
+Built by `docs/redesign/location-data.py` into `public/data/cities.json`: grouped by country, each row
+`[idStep, name, lat100, lon100, uk, popK]` (the id as the step from the one before, coordinates in whole hundredths of
+a degree); `locRows()` in `domain/geo.js` turns it back into `[id, name, lat, lon, cc, uk, popK]`, biggest first.
+5.8 MB, 2.1 MB gzipped, one file, loaded only when the search or "Use my location" opens, then cached by the service
+worker. Its attribution is in `public/data/cities.LICENSE.txt` and on the privacy page. Time zone → country: `zone.tab`
+plus the `tzdata.zi` links (public domain) → `public/js/data/tz-country.js`.
 
-Ukrainian city names: Ukrainian cities by matching the KMU-2010 transliteration back to their English name (406
+Ukrainian city names: Ukrainian cities by matching the KMU-2010 transliteration back to their English name (3 593
 names in all); forty foreign capitals and large cities written by hand; every other city is shown in English.
 GeoNames' own "uk" alternate names were not used: many are Russian or historical forms.
 
