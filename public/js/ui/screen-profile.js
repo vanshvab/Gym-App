@@ -34,29 +34,24 @@ function viewMe(){
     '<div><b class="num">'+ST.sessions.length+'</b><span>'+esc(tr('тренувань'))+'</span></div>'+
     '<div><b class="num">'+streak+'</b><span>'+esc(tr('тижнів поспіль'))+'</span></div>'+
     '<div><b class="num">'+(bw?fmtNum(bw.kg)+'<small>'+esc(tr('кг'))+'</small>':'—')+'</b><span>'+esc(tr('вага'))+'</span></div></div>';
-  const nd=ndOn();              // the new design: the chart is in Analytics, the strip in Sport, Body in Health (R1, R2)
-  if(!nd)h+=meChart();
+  /* the twelve-week chart is in Analytics, the history strip in Sport, Body in Health (R1, R2) */
   const inj=injuries().length, lp=learnProposals().length;
   /* Each thing in one place only. History is the strip below, weight is in
      the chart above, settings are the gear in the header. */
   const T=[
     ['crew','Друзі',acc?(PULSE.unread?'Нових повідомлень: '+PULSE.unread:PULSE.requests?'Запитів у друзі: '+PULSE.requests:PULSE.invites?'Запрошень: '+PULSE.invites:'Стрічка й повідомлення'):'Увійти поштою',acc?"go('crew')":'authSheet()',acc?PULSE.requests+PULSE.unread+PULSE.invites:0],
-    nd?null:['ruler','Тіло',msIsDue()?'Час замірів':'Вага, заміри, фото',"go('body')",msIsDue()&&msSet().on?1:0],
-    nd?null:['barbell','Вправи','Каталог і рекорди',"go('exList')"],
     /* The screen that holds sleep, HRV, resting heart rate, Body Battery,
        readiness and everything that is not a lifting session. It existed,
        it was routed, and nothing in the app led to it: Ivan imported a
        Garmin archive, the data landed correctly, and he could not find a
        single number of it. A screen with no way in is a screen that is not
        there. */
-    /* new design: the tile moves to Analytics · Overall → «Усі активності» (Ivan, 11 Dec; ia.md 7 №3) */
-    nd?null:['heart','Активності',actsSub(),"go('acts')"],
+    /* the list of all activities is Analytics · Overall → «Усі активності» (Ivan, 11 Dec; ia.md 7 №3) */
     ['person','Зал і стан',inj?'Травм: '+inj:'Що обходити','gymSheet()'],
     /* the cycle, one tap to all of it (Ivan, 14 Dec: "Може є сенс додати в more?"); its own icon, the ring */
     (typeof cycleMoreTile==='function'?cycleMoreTile():null),
-    ['trendUp','Мої межі',lp?t('learn.props',{n:lp}):t('learn.tile'),"go('learn')",lp],
-    /* new design: becomes the row «Імпорт і експорт» of More · Data below (Ivan, 11 Dec; ia.md 7 №3) */
-    nd?null:['download','Імпорт і дані','Перенести, копія','dataSheet()']
+    ['trendUp','Мої межі',lp?t('learn.props',{n:lp}):t('learn.tile'),"go('learn')",lp]
+    /* import and data is the row «Імпорт і експорт» of More · Data below (Ivan, 11 Dec; ia.md 7 №3) */
   ].filter(Boolean);
   h+='<div class="metiles">'+T.map(([ic,t,sub,fn,n])=>'<button class="metile" onclick="'+fn+'">'+
     '<span class="metic">'+(ic.charAt(0)==='<'?ic:icon(ic,20))+'</span>'+badge(n||0)+'<b>'+esc(tr(t))+'</b><span>'+esc(tr(sub))+'</span></button>').join('')+'</div>';
@@ -170,15 +165,9 @@ function setSheet(){
       '<button class="btn sm" onclick="mealSheet()">'+
       esc(tr(typeof mwOn==='function'&&mwOn()?'Налаштовано':'Налаштувати'))+'</button></div>'+
     '</div>';
-  /* new design: one row to More · Data → Connections, where Garmin and Claude now live (Ivan, 11 Dec) */
-  if(ndOn())h+=sec('Інтеграції')+'<button class="card idsum" id="p_conn" onclick="closeSheet();connectOpen()"><span class="grow" style="min-width:0"><b>'+esc(t('nd.conn'))+'</b>'+
+  /* one row to More · Data → Connections, where Garmin and Claude live (Ivan, 11 Dec) */
+  h+=sec('Інтеграції')+'<button class="card idsum" id="p_conn" onclick="closeSheet();connectOpen()"><span class="grow" style="min-width:0"><b>'+esc(t('nd.conn'))+'</b>'+
     '<small>'+esc(t('nd.connSub'))+'</small></span>'+icon('fwd',16)+'</button>';
-  /* Garmin Connect: its own screen (ui/screen-garmin.js). */
-  else h+=sec('Інтеграції')+'<button class="card idsum" id="p_garmin" onclick="closeSheet();garminOpen()"><span class="grow" style="min-width:0"><b translate="no">'+esc(GARMIN_NAME)+'</b>'+
-    '<small>'+esc(typeof garminRowSub==='function'?garminRowSub():'')+'</small></span>'+icon('fwd',16)+'</button>'+
-    /* Claude: its own screen (ui/screen-claude.js). */
-    '<button class="card idsum" id="p_claude" onclick="closeSheet();claudeOpen()"><span class="grow" style="min-width:0"><b translate="no">'+esc(CLAUDE_NAME)+'</b>'+
-    '<small>'+esc(typeof claudeRowSub==='function'?claudeRowSub():'')+'</small></span>'+icon('fwd',16)+'</button>';
   if(signedIn()){
     const ps=typeof pushState==='function'?pushState():'none';
     h+=sec('Сповіщення')+'<button class="card idsum" onclick="notifSheet()"><span class="grow" style="min-width:0"><b>'+esc(tr('Сповіщення'))+'</b>'+

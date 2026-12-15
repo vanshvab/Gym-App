@@ -11,7 +11,8 @@
       (a hostile or buggy server); the screen must still show only the name and the handle.
 
    Mutation checked by hand: selecting u.email in the friends query, or drawing f.email in
-   renderFriends, turns the matching case red. */
+   clFriends (ui/crew-look.js; the classic renderFriends went with the classic design, 15 Dec),
+   turns the matching case red. */
 const H=require('./worker-harness.js');
 const {boot}=require('./probe.js');
 let pass=0,fail=0;
@@ -66,7 +67,7 @@ function leaks(what,res){
     const out=await A.page.evaluate(function(a){
       const d={friends:[{handle:'ivan',name:'Ivan',status:'accepted',email:a.e,mail:a.e,ava:null},
                         {handle:'olga',name:'Olga',status:'pending',incoming:true,email:a.e}]};
-      const box=document.createElement('div');box.innerHTML=renderFriends(d);return box.innerHTML+' '+box.textContent;
+      const box=document.createElement('div');box.innerHTML=clFriends(d);return box.innerHTML+' '+box.textContent;
     },{e:SECRET});
     NEEDLES.forEach(function(n){ok(out.indexOf(n)<0,'the friends list shows "'+n+'"')});
     ok(/Ivan/.test(out)&&/@ivan/.test(out),'the list lost the name or handle');

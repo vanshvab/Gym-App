@@ -24,18 +24,10 @@
      area     whose hue is in force while it is open (Ivan, 14 Dec, the Calm palette): health,
               train, food, stats or more; html[data-area] carries it and index.html turns it into
               --acc. Strategy and More have none: they span every area, like Apple's Settings */
-const TABS_CLASSIC=[
-  {id:'train', label:'Тренування', icon:'train', area:'train', root:function(){return viewTrain()},    bar:true,  swipe:true,  desk:true, restore:true, gym:true},
-  {id:'food',  label:'Їжа',        icon:'food',  area:'food',  root:function(){return viewFood()},     bar:true,  swipe:true,  desk:true, restore:true},
-  {id:'strat', label:'Стратегія',  icon:'meso',  area:'more',  root:function(){return viewStrategy()}, bar:true,  swipe:false, desk:true, restore:true},
-  {id:'prog',  label:'Прогрес',    icon:'prog',  area:'stats', root:function(){return viewProg()},     bar:true,  swipe:true,  desk:true, restore:true},
-  {id:'me',    label:'Більше',     icon:'more',  area:'more',  root:function(){return viewMe()},       bar:true,  swipe:true,  desk:true, restore:true, badge:true},
-  {id:'crew',  label:'Друзі',      icon:'crew',  area:'more',  root:function(){return viewCrew()},     bar:false, swipe:false, desk:true, restore:false}
-];
-/* The new design (beta, Settings → App; architecture.md § 2): Health first,
-   Sport, Food and Analytics with their switches, More. The ids that already
-   existed keep their names — saved places and the tests name them — and only
-   their root and label change. `caption` puts the name under the icon (Q8). */
+/* The one design (Ivan, 15 Dec: «Тут повинен бути просто один дизайн»): Health
+   first, Sport, Food and Analytics with their switches, More. The ids that
+   existed in the classic design keep their names — saved places and the tests
+   name them. `caption` puts the name under the icon (Q8). */
 const TABS_NEW=[
   {id:'health',label:'nd.tabHealth',icon:'heart', area:'health', root:function(){return viewHealth()},   bar:true,  swipe:true,  desk:true, restore:true, caption:true},
   {id:'train', label:'nd.tabSport', icon:'train', area:'train', root:function(){return viewSport()},    bar:true,  swipe:true,  desk:true, restore:true, gym:true, caption:true},
@@ -44,36 +36,13 @@ const TABS_NEW=[
   {id:'me',    label:'nd.tabMore',  icon:'more',  area:'more',  root:function(){return viewMe()},       bar:true,  swipe:true,  desk:true, restore:true, badge:true, caption:true},
   {id:'crew',  label:'Друзі',       icon:'crew',  area:'more',  root:function(){return viewCrew()},     bar:false, swipe:false, desk:true, restore:false}
 ];
-/* The live table every reader uses. It holds the classic rows until the first
-   render() asks ndOn(); tabsApply() swaps the rows in place, so no reader
-   keeps a stale copy. */
-const TABS=TABS_CLASSIC.slice();
-/* Whether the new design is on. It is the one design (Ivan, 15 Dec: "ця штука,
-   її взагалі не повинна бути. Тут повинен бути просто один дизайн… Він не
-   повинен бути доступний, лише новий. Для всіх."): on for everyone, whatever
-   ST.settings.newDesign holds — a false from an old device, arriving by sync,
-   changes nothing. The Settings switch is gone; the stored field is left as it
-   is (a read never writes) and ndMoveAll (app.js) still turns an old false into
-   true where state arrives. The classic table and its code paths stay until
-   the later cleanup ticket. */
-function ndOn(){return true}
-/* The rows for the setting, and a tab that no longer exists is resolved:
-   Strategy becomes Food, Health becomes the cold tab.
-   Called at the start of every render(); does nothing when nothing changed. */
-let TABS_ND=false;
-function tabsApply(){
-  const on=ndOn(); if(on===TABS_ND)return false;
-  TABS_ND=on; TABS.splice(0,TABS.length,...(on?TABS_NEW:TABS_CLASSIC));
-  if(typeof SWIPE_TABS!=='undefined')SWIPE_TABS.splice(0,SWIPE_TABS.length,...tabIds(x=>x.swipe));
-  if(typeof TAB!=='undefined'&&!(tabOf(TAB)&&tabOf(TAB).bar)&&TAB!=='crew'){
-    TAB=on&&TAB==='strat'?'food':tabGym();     // a saved Strategy tab opens Food; a draw writes nothing
-  }
-  return true;
-}
+/* The live table every reader uses. */
+const TABS=TABS_NEW.slice();
 /* A label is a key of the new design ('nd.…', t()) or a phrase of the old one (tr()). */
 const tabLabel=l=>/^nd\./.test(l)?t(l):tr(l);
 /* A name that is not a tab of its own and where it leads. */
-const TAB_ALIAS={crew:{tab:'me',nav:[{screen:'crew',params:{}}]}};
+/* strat: the classic design's Strategy tab, a place an old phone may have saved; it is Food's Strategy mode now */
+const TAB_ALIAS={crew:{tab:'me',nav:[{screen:'crew',params:{}}]},strat:{tab:'food',nav:[]}};
 const tabOf=id=>TABS.find(x=>x.id===id)||null;
 const tabIds=pick=>TABS.filter(pick).map(x=>x.id);
 const tabGym=()=>(TABS.find(x=>x.gym)||TABS[0]).id;

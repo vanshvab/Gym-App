@@ -100,8 +100,8 @@ function viewTrainBody(m){
 
   /* The rest of the training section as one grouped list, each row with what
      is behind it: an icon, the name and a line from the data. */
-  /* the new design: the history strip moves here from More, between the days and Manage (ia.md 3.1) */
-  if(ndOn())h+=historyStrip();
+  /* the history strip, between the days and Manage (ia.md 3.1) */
+  h+=historyStrip();
   h+=trainManage(m,w);
   h+=garminSendBlock(m,w);           // a block of its own: ui/garmin-send.js
   return h;
@@ -115,9 +115,6 @@ function trainManage(m,w){
       sub:t('train.planLine',{n:sets,name:m.name||''})}),
     uiRow({pic:uiPic('barbell'),label:'Вправи',onclick:"go('exList')",chev:true,rawSub:true,
       sub:own?t('train.exSubOwn',{n:CAT.length,c:own}):t('train.exSub',{n:CAT.length})}),
-    /* new design: all activities live in Analytics · Overall only (Ivan, 11 Dec; ia.md 3.1 №10) */
-    ndOn()?null:uiRow({pic:uiPic('heart'),label:'Активності',onclick:"go('acts')",chev:true,rawSub:true,
-      sub:last?t('train.actLast',{what:what,date:fmtDate(last.date)}):t('train.actNone')}),
     uiRow({pic:uiPic('download'),label:'Інша програма',onclick:"go('how')",chev:true,rawSub:true,sub:t('train.otherSub')})
   ].filter(Boolean))+'</div>';
 }

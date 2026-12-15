@@ -30,7 +30,6 @@ function viewSport(){
 /* The line under the wordmark for a Sport mode other than Gym (the Gym's is its plan, in app.js):
    the mode's name and its week in one figure. null where the Gym's own line applies. */
 function sportBarSub(){
-  if(!ndOn())return null;
   const sc=scopeOf('sport.scope',SPORT_SCOPES,'gym');
   if(sc==='gym')return null;
   const ws=weekStart(today()), w=endurSum(sportActs(acts(),sc),sc,ws,addDays(ws,7));

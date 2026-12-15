@@ -592,10 +592,6 @@ function syncApply(state){
      win every later merge by sheer coincidence of having synced. */
   syncBaseReset();
   save();
-  /* The new design for everyone (app.js ndMoveAll): after the baseline, so the
-     move is stamped as this device's change, and after the merge, so a newer
-     false from another device is already here and is kept. */
-  if(typeof ndMoveAll==='function')try{ndMoveAll()}catch(e){}
 }
 /* Never synced on this device: what the account holds wins every setting, and
    this device's records are added to it — a fresh phone's blank profile must
