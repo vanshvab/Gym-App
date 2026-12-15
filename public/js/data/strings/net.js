@@ -2,8 +2,8 @@
    (data/api.js). English first, Ukrainian beside it (core/lang.js). */
 strings('net',{
   updTitle:    ['The app is updating','Застосунок оновлюється'],
-  updBody:     ['Part of the new version has not arrived yet. Your workout and all your data are safe on this phone — reload to finish the update.',
-                'Частина нової версії ще не завантажилась. Тренування й усі дані на телефоні в безпеці — перезавантаж, щоб завершити оновлення.'],
+  updBody:     ['Sorry for the trouble. Part of the new version has not arrived yet. Your workout and all your data are safe on this phone — reload to finish the update.',
+                'Вибач за незручності. Частина нової версії ще не завантажилась. Тренування й усі дані на телефоні в безпеці — перезавантаж, щоб завершити оновлення.'],
   updReload:   ['Reload the app','Перезавантажити застосунок'],
   updStart:    ['Back to the start','На початок'],
   offline:     ['You are offline. Your training is saved on this phone; this part needs the connection.',
