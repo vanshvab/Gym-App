@@ -13,6 +13,9 @@
       gallery button slid 68 px. Once refused, the screen is drawn without the
       camera from its first frame: back to it from another screen, no frame ever
       shows the shutter.
+   3. "the number pad stays up over the food-when sheet": the portion's amount pad
+      hid the lower half of the sheet and of its time section. A sheet that opens
+      or changes takes away a pad whose field is not inside it.
 
    @serial: it reads the sheet's position frame by frame; a loaded machine drops frames. */
 const {boot}=require('./probe.js');
@@ -62,8 +65,10 @@ const near=(a,b,d)=>Math.abs(a-b)<=(d||1);
     const end=out[out.length-1];
     if(!(end.lay<top0-40))throw new Error('ASSUMPTION BROKEN: the parent sheet is not taller (section top '+Math.round(top0)+', parent '+Math.round(end.lay)+')');
     if(!near(out[0].top,top0,1))throw new Error('the first frame drew the sheet at '+Math.round(out[0].top)+', it was at '+Math.round(top0));
-    const mid=out.filter(f=>f.top<top0-2&&f.top>end.lay+2);
-    if(mid.length<3)throw new Error('only '+mid.length+' frames between '+Math.round(top0)+' and '+Math.round(end.lay)+': '+out.map(f=>Math.round(f.top)).join(' '));
+    /* Judged by time, not by how many frames a loaded machine managed to draw: every frame painted
+       in its first 120 ms (of 250; it eases out, so the last ones are a pixel from the end) is on its way, at neither end. */
+    const way=out.filter(f=>f.t>20&&f.t<120), stuck=way.filter(f=>!(f.top<top0-2&&f.top>end.lay+2));
+    if(!way.length||stuck.length)throw new Error('frames inside the glide not on the way ('+Math.round(top0)+' to '+Math.round(end.lay)+'): '+out.map(f=>Math.round(f.t)+'ms '+Math.round(f.top)).join(', '));
     for(let i=1;i<out.length;i++)if(out[i].top>out[i-1].top+0.5)throw new Error('it went back down on the way: '+out.map(f=>Math.round(f.top)).join(' '));
     if(!near(end.top,end.lay,0.5))throw new Error('it did not land on its place: drawn at '+end.top+', laid out at '+end.lay);
   });
@@ -76,8 +81,8 @@ const near=(a,b,d)=>Math.abs(a-b)<=(d||1);
     const end=out[out.length-1];
     if(!(end.lay>top0+40))throw new Error('ASSUMPTION BROKEN: the section is not shorter (sheet '+Math.round(top0)+', section '+Math.round(end.lay)+')');
     if(!near(out[0].top,top0,1))throw new Error('the first frame drew the sheet at '+Math.round(out[0].top)+', it was at '+Math.round(top0));
-    const mid=out.filter(f=>f.top>top0+2&&f.top<end.lay-2);
-    if(mid.length<3)throw new Error('only '+mid.length+' frames on the way: '+out.map(f=>Math.round(f.top)).join(' '));
+    const way=out.filter(f=>f.t>20&&f.t<120), stuck=way.filter(f=>!(f.top>top0+2&&f.top<end.lay-2));
+    if(!way.length||stuck.length)throw new Error('frames inside the glide not on the way: '+out.map(f=>Math.round(f.t)+'ms '+Math.round(f.top)).join(', '));
     const gap=out.filter(f=>f.bottom<vh-1);
     if(gap.length)throw new Error('the page showed under the sheet: its bottom at '+gap.map(f=>Math.round(f.bottom)).join(' ')+' of '+vh);
   });
@@ -101,6 +106,29 @@ const near=(a,b,d)=>Math.abs(a-b)<=(d||1);
     await pg.mouse.up();await pg.waitForTimeout(900);
     const left=await pg.evaluate(()=>({sheet:!!SHEET,scrim:!!document.getElementById('scrim')}));
     if(left.sheet||left.scrim)throw new Error('the sheet is still open after a 400 px pull');
+  });
+
+  /* 3. "the number pad stays up over the food-when sheet": the portion's amount pad, opened on the page,
+     stood over the sheet and its time section and hid their lower half, and stayed when the section
+     stepped back. A sheet covers the page, so a pad for a field on the page goes when one opens. */
+  await t('the number pad does not stay over the food-when sheet: after its time section steps back the sheet is whole',async()=>{
+    await pg.evaluate(()=>{if(SHEET)closeSheet();if(typeof padClose==='function')padClose();NAV=[];
+      openPortion({name:'Tine · Lettmelk 0,5% fett',src:'off',per:{kcal:37,p:3.6,f:0.5,c:4.7},nut:{}});render()});
+    await pg.waitForTimeout(500);
+    await pg.evaluate(()=>{if(typeof padClose==='function')padClose()});
+    await pg.click('#pf_q');await pg.waitForTimeout(300);
+    const up=await pg.evaluate(()=>!!document.getElementById('kpad')&&PADEL&&PADEL.id==='pf_q');
+    if(!up)throw new Error('ASSUMPTION BROKEN: a tap on the amount did not bring up the number pad');
+    await pg.evaluate(()=>{pfWhenSheet();pfWhenTime()});await pg.waitForTimeout(500);
+    if(!(await pg.evaluate(()=>!!NAVPARENT&&!!document.querySelector('#scrim .sheet'))))throw new Error('ASSUMPTION BROKEN: the time section did not open');
+    await pg.evaluate(()=>sheetSoftClose());await pg.waitForTimeout(600);
+    const got=await pg.evaluate(()=>{
+      const s=document.querySelector('#scrim .sheet'), r=s.getBoundingClientRect(), hid=[];
+      for(let y=Math.ceil(r.top)+8;y<Math.min(innerHeight,r.bottom)-4;y+=24){const e=document.elementFromPoint(r.left+r.width/2,y);if(!e||!s.contains(e))hid.push(y+':'+(e?(e.id||e.className||e.tagName):'none'))}
+      return{pad:!!document.getElementById('kpad'),padel:!!PADEL,bottom:Math.round(r.bottom),vh:innerHeight,hid:hid}});
+    if(got.pad||got.padel)throw new Error('the number pad is still up over the sheet');
+    if(got.bottom>got.vh+1)throw new Error('the sheet runs past the screen: bottom '+got.bottom+' of '+got.vh);
+    if(got.hid.length)throw new Error('the sheet is covered at '+got.hid.slice(0,5).join(', '));
   });
 
   await t('the gallery button does not slide across the bar: back on the refused camera, no frame shows the shutter',async()=>{

@@ -232,7 +232,7 @@ function sheet(html){
   const c=SHEET&&$('#scrim .sheetc');
   const to=navSheetShown(html,c&&c.parentNode?c.parentNode.scrollTop:null);   // ui/nav.js: the scroll this sheet comes back to
   SHEET=html;
-  if(c&&c.parentNode){const sh=c.parentNode,y=sh.scrollTop,top0=sheetSizeFrom(sh);sheetFix(sh);sheetAtRest(sh.parentNode);c.innerHTML=tr(html);sh.scrollTop=to!=null?to:y;sheetSizeGlide(sh,top0);camGuard();return}
+  if(c&&c.parentNode){const sh=c.parentNode,y=sh.scrollTop,top0=sheetSizeFrom(sh);sheetFix(sh);sheetAtRest(sh.parentNode);c.innerHTML=tr(html);sheetPadAside(sh.parentNode);sh.scrollTop=to!=null?to:y;sheetSizeGlide(sh,top0);camGuard();return}
   renderSheet();
   if(to!=null){const sh=$('#scrim .sheet');if(sh)sh.scrollTop=to}
 }
@@ -278,6 +278,21 @@ function sheetSizeGlide(sh,top0){
     {duration:250,easing:'cubic-bezier(.2,.8,.2,1)'});
   n.__glide=a;
   a.onfinish=a.oncancel=function(){if(n.__glide===a)n.__glide=null};
+}
+/* The app's number pad belongs to the field it was opened on. A sheet covers the
+   page, so a pad left up for a field on the page stood over the sheet and hid its
+   lower half ("food when": the portion's amount pad over the whole sheet, before
+   and after its time section). When a sheet opens or its content is replaced, the
+   pad stays only for a field inside the sheet — the same field drawn again (same
+   id) keeps it, as after a redraw of a screen (kitFit) — and goes otherwise. */
+function sheetPadAside(scrim){
+  if(typeof PADEL==='undefined'||!PADEL||typeof padClose!=='function'||!scrim)return;
+  if(!document.contains(PADEL)){
+    const again=PADEL.id&&document.getElementById(PADEL.id);
+    if(again&&again.hasAttribute('data-pad')&&scrim.contains(again)){PADEL=again;again.classList.add('padon');return}
+    padClose();return;
+  }
+  if(!scrim.contains(PADEL))padClose();
 }
 /* A sheet whose body is a long list with a search on top (the exercise picker)
    is a fixed-height column: the head stays put, only the list scrolls. A sheet
@@ -471,6 +486,7 @@ function renderSheet(){
   });
   document.body.appendChild(d);
   sheetFix(d.querySelector('.sheet'));
+  sheetPadAside(d);
   fitScrim();
   dragToClose(d);
   sheetDraftWatch(d);
