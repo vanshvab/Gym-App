@@ -1,0 +1,174 @@
+/* OVERHUMAN — Location, the arithmetic and the rules (domain/geo.js, docs/redesign/location.md).
+
+   Ivan, 14 Dec: «Береться раз. Не постійно трекати. Перевіряти раз на місяць чи кілька.»
+   On the real data the app ships: public/js/data/tz-country.js (IANA zone.tab) and
+   public/data/cities.json (GeoNames cities15000). Expected values are worked out by hand:
+   the distances from the radius (one degree of a meridian = π·R/180), the cities from a map.
+
+     node test/location.test.js */
+const fs=require('fs'),path=require('path'),vm=require('vm');
+const ROOT=path.join(__dirname,'..');
+let pass=0,fail=0;
+function t(n,f){try{f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
+function ok(c,m){if(!c)throw new Error(m||'not true')}
+function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
+function near(a,b,d,m){if(!(Math.abs(a-b)<=d))throw new Error((m||'')+' got '+a+' want '+b+' ±'+d)}
+
+/* The domain as the app loads it, with a store whose save() counts. */
+function domain(){
+  let saves=0;
+  const ctx={console,Math,Date,JSON,Object,Array,String,Number,RegExp,Intl,isFinite,
+    ST:{profile:{name:'',bw:[],ms:[]}},save:()=>{saves++}};
+  vm.createContext(ctx);
+  for(const f of ['public/js/data/tz-country.js','public/js/domain/geo.js'])
+    vm.runInContext(fs.readFileSync(path.join(ROOT,f),'utf8'),ctx,{filename:f});
+  vm.runInContext('globalThis.__g={locTzCountry,locCc,locDue,locVerdict,locKm,locNearest,locFind,locSetPlace,locClear,locGuess,locChecked,locPrefSet,'+
+    'locPlace,locPref,localOffersOn,locShared,locCoachAnswer,locSummary,LOC_RECHECK_MS,LOC_RETRY_MS,get ST(){return ST},set ST(v){ST=v}}',ctx);
+  const G=ctx.__g; G.saves=()=>saves; return G;
+}
+const CITIES=JSON.parse(fs.readFileSync(path.join(ROOT,'public','data','cities.json'),'utf8')).rows;
+const D=864e5;
+
+t('the time zone says the country, from the real zone.tab — and UTC says none',()=>{
+  const G=domain();
+  is(['Europe/Oslo','Europe/Kyiv','Europe/Kiev','America/Toronto','Europe/Stockholm','UTC','Etc/GMT+1',''].map(G.locTzCountry),
+     ['NO','UA','UA','CA','SE','','','']);
+});
+
+t('the network country: two letters, and XX (unknown) and T1 (Tor) are none',()=>{
+  const G=domain();
+  is(['no','NO','XX','T1','NOR','',null].map(G.locCc),['NO','NO','','','','','']);
+});
+
+t('the distance is the great circle: a degree of a meridian and a quarter of the equator, by hand',()=>{
+  const G=domain(), R=6371.0088;
+  near(G.locKm(0,0,1,0),Math.PI*R/180,0.001,'one degree of latitude (111.195 km)');
+  near(G.locKm(0,0,0,90),Math.PI*R/2,0.01,'a quarter of the equator (10 007.56 km)');
+  /* Oslo to Bergen against the spherical law of cosines, an independent formula. */
+  const r=Math.PI/180, a=[59.91,10.75], b=[60.39,5.32];
+  const loc=R*Math.acos(Math.sin(a[0]*r)*Math.sin(b[0]*r)+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r));
+  near(G.locKm(a[0],a[1],b[0],b[1]),loc,0.01,'Oslo–Bergen');
+  near(loc,305,5,'Oslo–Bergen is about 305 km on a map');
+});
+
+t('"Use my location" turns a position into the nearest city of the real list',()=>{
+  const G=domain();
+  const name=c=>c&&c[1];
+  is(name(G.locNearest(CITIES,59.9111,10.7528)),'Oslo','Oslo Central Station');
+  is(name(G.locNearest(CITIES,60.3975,5.3235)),'Bergen','Bryggen, Bergen');
+  is(name(G.locNearest(CITIES,50.4501,30.5234)),'Kyiv','Maidan, Kyiv');
+  /* The North Atlantic halfway to Iceland: no city within 300 km. */
+  is(G.locNearest(CITIES,64.0,-2.0),null,'out at sea');
+});
+
+t('the city list: names in Ukrainian only where they are sure, never a Russian spelling',()=>{
+  const by={}; CITIES.forEach(c=>{if(!by[c[1]+c[4]])by[c[1]+c[4]]=c});
+  const uk=(n,cc)=>(by[n+cc]||[])[5];
+  is(['Kyiv','Odesa','Dnipro','Lviv','Kharkiv','Lutsk','Kerch','Uman'].map(n=>uk(n,'UA')),
+     ['Київ','Одеса','Дніпро','Львів','Харків','Луцьк','Керч','Умань']);
+  is([uk('Oslo','NO'),uk('Bergen','NO'),uk('Paris','FR'),uk('Moscow','RU'),uk('Minsk','BY')],['Осло','Берген','Париж','',''],
+     'outside Ukraine only the names written by hand');
+  ok(!CITIES.some(c=>/[ыэёъ]/.test(c[5]||'')),'a Russian letter in a Ukrainian name');
+});
+
+t('the city search: the start of a word first, the country already chosen first, bigger first',()=>{
+  const G=domain();
+  is(G.locFind(CITIES,'berg','NO',3).map(c=>c[1]).slice(0,1),['Bergen']);
+  is(G.locFind(CITIES,'київ','',1).map(c=>c[1]),['Kyiv'],'searched in Ukrainian');
+  is(G.locFind(CITIES,'kyiv','',1).map(c=>c[1]),['Kyiv']);
+  is(G.locFind(CITIES,'trom','NO',1).map(c=>c[1]),['Tromsø'],'ø without the accent typed');
+  is(G.locFind(CITIES,'','NO',5),[],'nothing typed, nothing found');
+});
+
+t('the check is due once in 30 days, and a day after the signals disagreed',()=>{
+  const G=domain(), now=Date.UTC(2026,11,14);
+  G.ST.profile.loc={country:'NO',city:'Oslo',source:'list',confirmed:1,at:now-90*D,checkedAt:now-29*D};
+  is(G.locDue(G.ST,now,0),false,'29 days');
+  G.ST.profile.loc.checkedAt=now-31*D;
+  is(G.locDue(G.ST,now,0),true,'31 days');
+  is(G.locDue(G.ST,now,now-12*3600e3),false,'disagreed 12 hours ago');
+  is(G.locDue(G.ST,now,now-25*3600e3),true,'disagreed 25 hours ago');
+  G.ST.profile.loc={country:'',city:'',source:'none',confirmed:1,at:now-D,checkedAt:now-400*D};
+  is(G.locDue(G.ST,now,0),false,'removed: never asked again, never guessed');
+  delete G.ST.profile.loc;
+  is(G.locDue(G.ST,now,0),true,'never asked: the guess is due');
+  is([G.LOC_RECHECK_MS,G.LOC_RETRY_MS],[30*D,D]);
+});
+
+t('the verdict: guessed only when both signals agree, asked only when both point elsewhere',()=>{
+  const G=domain(), now=Date.UTC(2026,11,14);
+  is([G.locVerdict(G.ST,'NO','NO'),G.locVerdict(G.ST,'SE','NO'),G.locVerdict(G.ST,'','NO'),G.locVerdict(G.ST,'NO','')],
+     ['guess','retry','retry','retry'],'nothing stored');
+  G.ST.profile.loc={country:'NO',city:'Oslo',source:'list',confirmed:1,at:now-90*D,checkedAt:now-31*D};
+  is(G.locVerdict(G.ST,'NO','NO'),'checked','both still say Norway');
+  is(G.locVerdict(G.ST,'SE','NO'),'checked','a VPN in Sweden, the phone in Norway: it still fits');
+  is(G.locVerdict(G.ST,'NO','SE'),'checked','the clock set to Sweden by hand');
+  is(G.locVerdict(G.ST,'SE','SE'),'ask','both now say Sweden: the person is asked');
+  is(G.locVerdict(G.ST,'SE','DE'),'retry','they disagree with each other: nothing');
+});
+
+t('a guess never overwrites anything, is not stamped, and a removal is a value',()=>{
+  const G=domain(), now=Date.UTC(2026,11,14);
+  ok(G.locGuess('NO',now),'nothing stored: guessed');
+  is([G.ST.profile.loc.country,G.ST.profile.loc.source,G.ST.profile.loc.confirmed,G.ST.profile.loc.at],['NO','net',0,0],'the app\'s guess carries at 0');
+  ok(!G.locGuess('SE',now),'a second guess over the first');
+  G.locClear();
+  is([G.ST.profile.loc.source,G.ST.profile.loc.country],['none',''],'removed is written down');
+  ok(G.ST.profile.loc.at>0,'and stamped: it travels to the other devices');
+  ok(!G.locGuess('NO',now),'a guess over a removal');
+  is(G.locPlace(),null,'removed reads as nothing set');
+});
+
+t('no coordinates are ever kept: whatever is handed to the writer, only these fields are stored',()=>{
+  const G=domain();
+  G.locSetPlace({country:'no',city:'Oslo',cityId:3143244,source:'gps',lat:59.9111,lon:10.7528,accuracy:35,coords:{latitude:59.9}});
+  is(Object.keys(G.ST.profile.loc).sort(),['at','checkedAt','city','cityId','cityUk','confirmed','country','source']);
+  ok(!/59\.9|10\.75/.test(JSON.stringify(G.ST)),'a coordinate is in the state');
+  is(G.ST.profile.loc.country,'NO');
+});
+
+t('the switches: offers on until turned off, friends off until turned on, the coach unasked; each stamped',()=>{
+  const G=domain();
+  is([G.localOffersOn(),G.locPref('share'),G.locCoachAnswer(),G.locShared()],[true,false,null,null],'nothing answered');
+  G.locSetPlace({country:'NO',city:'Oslo',source:'list'});
+  G.locPrefSet('offers',false); G.locPrefSet('share',true); G.locPrefSet('coach',false);
+  is([G.localOffersOn(),G.locShared(),G.locCoachAnswer()],[false,{country:'NO',city:'Oslo'},false]);
+  ['locOffers','locShare','locCoach'].forEach(k=>ok(G.ST.profile[k].at>0&&typeof G.ST.profile[k].on==='boolean',k+' is a value with its time'));
+  G.locPrefSet('offers',true);
+  is(G.ST.profile.locOffers.on,true,'turned back on is a value, not a deleted field');
+  const s=G.locSummary();
+  is([s.country,s.city,s.source,s.share,s.offers,s.coach],['NO','Oslo','list',true,true,false],'the one shape the admin panel reads');
+});
+
+t('reading writes nothing',()=>{
+  const G=domain();
+  const before=JSON.stringify(G.ST), n=G.saves();
+  G.locPlace();G.localOffersOn();G.locShared();G.locSummary();G.locDue(G.ST,Date.now(),0);G.locVerdict(G.ST,'NO','NO');
+  is(JSON.stringify(G.ST),before,'a read changed the state');
+  is(G.saves(),n,'a read saved');
+});
+
+/* Static: the position is asked for in one place, on a tap, and never watched. */
+t('the Geolocation API: one getCurrentPosition, in ui/screen-location.js, and no watchPosition anywhere',()=>{
+  const files=[];
+  (function walk(d){for(const f of fs.readdirSync(d)){const p=path.join(d,f);
+    if(fs.statSync(p).isDirectory()){if(f!=='vendor')walk(p)}else if(f.endsWith('.js'))files.push(p)}})(path.join(ROOT,'public','js'));
+  const watch=[], get=[];
+  for(const f of files){const s=fs.readFileSync(f,'utf8'),r=path.relative(path.join(ROOT,'public','js'),f);
+    if(/watchPosition/.test(s))watch.push(r);
+    const n=(s.match(/getCurrentPosition\(/g)||[]).length; if(n)get.push(r+':'+n)}
+  is(watch,[],'watchPosition');
+  is(get,['ui/screen-location.js:1']);
+  /* and the one call is reached only from the button's handler */
+  const ui=fs.readFileSync(path.join(ROOT,'public','js','ui','screen-location.js'),'utf8');
+  is((ui.match(/locPosition\(\)/g)||[]).length,2,'locPosition is defined once and called once (locGpsWork)');
+  ok(!/locGps\(|locPosition\(/.test(ui.slice(ui.indexOf('async function locOnOpen'))),'the check on app open reaches the Geolocation API');
+});
+
+t('the security headers let this page, and only this page, ask for the position',()=>{
+  const h=fs.readFileSync(path.join(ROOT,'public','_headers'),'utf8'), w=fs.readFileSync(path.join(ROOT,'worker','headers.js'),'utf8');
+  ok(/geolocation=\(self\)/.test(h)&&/geolocation=\(self\)/.test(w),'geolocation is not allowed for self in both');
+});
+
+console.log('\n'+pass+' passed, '+fail+' failed');
+process.exit(fail?1:0);

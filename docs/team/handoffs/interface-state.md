@@ -25,3 +25,36 @@
 ## Open
 
 - An offline signed-in device with a legacy `false` stays classic until its first successful pull.
+
+## Location in the profile (15 Dec)
+
+Updated 15 Dec 2026 (session of the Location ticket).
+
+### State
+
+- **Location in the profile** — built on branch `loc-build` (worktree `/home/user/wt-location`), spec
+  `docs/redesign/location.md` (Ivan's eight answers of 14 Dec, verbatim, in its section 8). Ivan said «Ок» on 15 Dec after seeing the
+  built screens (the offers card, «Досі тут: Осло?», the Update… proposal included).
+  - Model: `ST.profile.loc` and the switches `ST.profile.locShare` / `locOffers` / `locCoach`, all in
+    `SYNC_DECISIONS`; readers and writers in `public/js/domain/geo.js`; the screen, its searches, "Use my location" and
+    the 30-day check in `public/js/ui/screen-location.js`; `GET /api/location/guess` in `worker/index.js`.
+  - City list: GeoNames cities15000 (CC BY 4.0) → `public/data/cities.json`, built by
+    `docs/redesign/location-data.py`.
+
+### Decisions
+
+- A guess the app made is stored with `at:0`: it is not a decision and loses to any decision on any device.
+- Removal is `source:'none'`, a value; a `none` is never guessed over.
+- The switches sit directly on `ST.profile`, not under one parent: `syncKeepDecisions` guards a decision only where its
+  parent object exists, so an old backup without the parent would have brought back none of them
+  (`test/location-sync.test.js` restored-backup case).
+- Ukrainian city names only where sure (UA cities by KMU-2010 transliteration, forty by hand); GeoNames' "uk" names
+  are often Russian or historical and are not used.
+- Ukrainian declines city names, so the question is «Досі тут: Осло?» and the body «…показує країну Швеція».
+
+### Open
+
+- Not built here, each its own ticket: the friend card line (reads `locShared()`), the offers (read
+  `localOffersOn()`), the admin panel (reads `locSummary()`), the coach question (writes `locCoach`).
+- The privacy text is unreviewed by a lawyer (L1, L3, L4 of the spec are in `docs/legal-questions.md`).
+- The 1.56 MB city list is fetched on demand; whether the service worker should cache it was not decided.

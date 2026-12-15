@@ -95,6 +95,8 @@ const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TA
     {id:'sheet:food unit',go:"NAV=[];openPortion({name:'Tine · Lettmelk 0,5% fett',src:'off',per:{kcal:37,p:3.6,f:0.5,c:4.7},nut:{}});render();pfUnitSheet()"},
     {id:'sheet:food unit pack',go:"NAV=[];openPortion({name:'Folkets · Kjøttdeig',src:'off',per:{kcal:235,p:17,f:18,c:0.5},nut:{},units:[{n:'порція (140g)',g:140},{n:'упаковка (400 г)',g:400}]});render();pfUnitSheet()"},
     {id:'sheet:food dri',go:"NAV=[];openPortion({name:'Tine · Lettmelk 0,5% fett',src:'off',per:{kcal:37,p:3.6,f:0.5,c:4.7},nut:{}});render();pfDriInfo()"},
+    {id:'sheet:location still here',go:"NAV=[];TAB='me';render();ST.profile.loc={country:'NO',city:'Oslo',cityUk:'Осло',cityId:3143244,source:'pick',confirmed:1,at:1,checkedAt:Date.now()};locAsk('SE')"},
+    {id:'sheet:location remove',go:"NAV=[];TAB='me';render();ST.profile.loc={country:'NO',city:'Oslo',cityUk:'Осло',cityId:3143244,source:'pick',confirmed:1,at:1,checkedAt:Date.now()};locRemoveAsk()"},
     {id:'sheet:coach why',go:"NAV=[];TAB='prog';render();var i=Math.max(0,COACHLIST.findIndex(function(x){return x.code==='undermev'}));coachSheet(i);coachWhy(i)"}]);
 /* go: code that opens the screen. root: the layer to lint when the screen is
    a full-screen layer over the page. input: a field, if it takes typing. */
@@ -152,7 +154,12 @@ const SCREENS=[
      report carries its decisions — as offered, then applied with Undo. */
   {id:'weeklyFocus',  go:"const m=ST.mesos.find(x=>x.active);if(m.weeks<6){m.weeks=6;m.days.forEach(d=>d.slots.forEach(s=>{while(s.ws.length<6)s.ws.push(s.ws[s.ws.length-1])}))}NAV=[{screen:'weekly'}]"},
   {id:'weeklyApplied',go:"const m=ST.mesos.find(x=>x.active);if(m.weeks<6){m.weeks=6;m.days.forEach(d=>d.slots.forEach(s=>{while(s.ws.length<6)s.ws.push(s.ws[s.ws.length-1])}))}NAV=[{screen:'weekly'}];render();const d=weeklyDecisions(weeklyFacts(weeklyWindow(new Date()).from))[0];if(d)weeklyApplyTap(d.id)"},
-  {id:'search-exercises', go:"NAV=[{screen:'exList',params:{}}];openSearch('exlist');"}
+  {id:'search-exercises', go:"NAV=[{screen:'exList',params:{}}];openSearch('exlist');"},
+  /* Location in the profile (Ivan, 14 Dec): the screen, a country proposed, its two searches */
+  {id:'location', go:"ST.profile.loc={country:'NO',city:'Oslo',cityUk:'Осло',cityId:3143244,source:'pick',confirmed:1,at:1,checkedAt:Date.now()};NAV=[{screen:'loc',params:{}}]"},
+  {id:'location-proposed', go:"ST.profile.loc={country:'NO',city:'Oslo',cityUk:'Осло',cityId:3143244,source:'pick',confirmed:1,at:1,checkedAt:Date.now()};NAV=[{screen:'loc',params:{cc:'SE'}}]"},
+  {id:'search-city', go:"NAV=[{screen:'search',params:{id:'locCity',cc:'NO'}}]"},
+  {id:'search-country', go:"NAV=[{screen:'search',params:{id:'locCountry'}}]"}
 ].concat(
   /* the new design (beta): its tabs, modes and screens, last — they leave the setting on (test/sweep.js) */
   require('./sweep.js').ND_SCREENS.map(([id,go])=>({id,go})));

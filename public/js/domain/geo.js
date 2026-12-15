@@ -1,0 +1,160 @@
+/* OVERHUMAN — Location: where a person is from (docs/redesign/location.md).
+
+   Ivan, 14 Dec: «Ще має бути локація. Щоб розуміти хто звідки. Береться раз. Не постійно трекати.
+   Перевіряти раз на місяць чи кілька.» and «Локація для профілю. Щоб давати якісні поради навколо
+   щодо турів чи якісь локальні знижки.»
+
+   What is kept is a country and at most a city — never coordinates, never a history of places.
+   Three records, all in the synced state, all decisions in the sense of data/sync.js:
+
+     ST.profile.loc     the place, one decision taken whole:
+                        {country, city, cityUk, cityId, source, confirmed, at, checkedAt}
+                        city is the English name (GeoNames) or what was typed; cityUk the
+                        Ukrainian name where the list has one.
+                        source: 'net' (guessed from the connection, at:0 — the app's guess is
+                        not a decision), 'gps', 'list', 'typed', or 'none' (removed: a value,
+                        never a missing field, so it is never guessed over).
+                        checkedAt: the last monthly check; moving it does not move `at`.
+     ST.profile.locShare, .locOffers, .locCoach
+                        the switches, each its own decision {on, at}, each directly on the
+                        profile (a parent object of their own would be lost whole by an old
+                        backup, and with it the decisions inside — data/sync.js guards a
+                        decision only where its parent exists):
+                        locShare  — visible to friends (off until turned on)
+                        locOffers — show local offers (on until turned off; GDPR Art. 21(2):
+                                    objecting to direct marketing is one switch away)
+                        locCoach  — whether a coach the athlete links may see it, asked when
+                                    the coach is linked (docs/team/specs/coach-accounts.md);
+                                    absent until then.
+
+   Absent records read as their defaults; only the writers below create them (a read never
+   writes). Pure: no DOM, no network. */
+
+/* Ivan, 14 Dec: «Перевіряти раз на місяць» — checked at most once in 30 days (a product decision).
+   @source S24 */
+const LOC_RECHECK_MS=30*24*3600*1000;
+/* The connection and the time zone disagreed (a VPN): try again tomorrow, not on every open. @source S24 */
+const LOC_RETRY_MS=24*3600*1000;
+/* "Use my location" finds no city further away than this: the person picks it instead. @source S24 */
+const LOC_NEAR_KM=300;
+/* The mean Earth radius (IUGG), for the haversine distance. @source S24 */
+const LOC_EARTH_KM=6371.0088;
+const LOC_PREF_DEF={share:false,offers:true};
+const LOC_PREF_KEY={share:'locShare',offers:'locOffers',coach:'locCoach'};
+
+/* ---------- reading ---------- */
+function locRec(st){const p=((st||ST)||{}).profile;const l=p&&p.loc;return l&&typeof l==='object'&&!Array.isArray(l)?l:null}
+/* The place, or null when nothing is set (never asked, or removed). */
+function locPlace(st){const l=locRec(st);return l&&l.source!=='none'&&l.country?l:null}
+function locPref(k,st){
+  const p=((st||ST)||{}).profile, v=p&&LOC_PREF_KEY[k]&&p[LOC_PREF_KEY[k]];
+  return v&&typeof v==='object'&&typeof v.on==='boolean'?v.on:LOC_PREF_DEF[k];
+}
+/* The selector a future offers card reads: on unless the person said no. */
+function localOffersOn(st){return locPref('offers',st)!==false}
+/* What a friend may see: what the person set, only while sharing is on. */
+function locShared(st){const p=locPlace(st);return p&&locPref('share',st)===true?{country:p.country,city:p.city||''}:null}
+/* The coach's answer, for coach accounts: true, false, or null while never asked. */
+function locCoachAnswer(st){const v=locPref('coach',st);return typeof v==='boolean'?v:null}
+/* One account's location in one plain object — the shape the owner's admin panel reads
+   (a separate spec). Nothing in it but what the person can see on their own screen. */
+function locSummary(st){
+  const l=locRec(st), p=locPlace(st);
+  return{country:p?p.country:'',city:p?p.city||'':'',cityId:p?p.cityId||0:0,
+    source:l?l.source:'',confirmed:!!(l&&l.confirmed),at:l?l.at||0:0,
+    share:locPref('share',st)===true,offers:localOffersOn(st),coach:locCoachAnswer(st)};
+}
+
+/* ---------- the two signals ---------- */
+/* The country of an IANA time zone (data/tz-country.js), '' when it has none (UTC, Etc/…). */
+function locTzCountry(tz){tz=String(tz||'');return typeof LOC_TZ!=='undefined'&&Object.prototype.hasOwnProperty.call(LOC_TZ,tz)?LOC_TZ[tz]:''}
+/* A country code as the network gives it: two capital letters; XX (unknown) and T1 (Tor) are none. */
+function locCc(x){x=String(x||'').toUpperCase();return /^[A-Z]{2}$/.test(x)&&x!=='XX'&&x!=='T1'?x:''}
+/* Whether the app-open check is due now. `lastTry` is the last time the two signals disagreed. */
+function locDue(st,now,lastTry){
+  const l=locRec(st);
+  if(l&&l.source==='none')return false;
+  if(now-(+lastTry||0)<LOC_RETRY_MS)return false;
+  return !l||!l.country||now-(+l.checkedAt||0)>=LOC_RECHECK_MS;
+}
+/* What the check does with the network's country and the time zone's:
+     'guess'   nothing is stored yet and both say the same country
+     'checked' the stored country still fits one of them
+     'ask'     both agree on another country: the person is asked, never changed silently
+     'retry'   the signals disagree with each other, or one is missing (a VPN): nothing now */
+function locVerdict(st,net,tz){
+  net=locCc(net);tz=locCc(tz);
+  const l=locRec(st);
+  if(!l||!l.country)return net&&net===tz?'guess':'retry';
+  if(net===l.country||tz===l.country)return'checked';
+  return net&&net===tz?'ask':'retry';
+}
+
+/* ---------- the nearest city, on the phone ---------- */
+/* Great-circle distance in km (haversine). */
+function locKm(lat1,lon1,lat2,lon2){
+  const r=Math.PI/180, dLa=(lat2-lat1)*r, dLo=(lon2-lon1)*r;
+  const a=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(lat1*r)*Math.cos(lat2*r)*Math.sin(dLo/2)*Math.sin(dLo/2);
+  return 2*LOC_EARTH_KM*Math.asin(Math.min(1,Math.sqrt(a)));
+}
+/* rows: public/data/cities.json's rows, [id, name, lat, lon, cc, uk, popK]. */
+function locNearest(rows,lat,lon){
+  let best=null,bd=Infinity;
+  for(const c of rows||[]){const d=locKm(lat,lon,c[2],c[3]);if(d<bd){bd=d;best=c}}
+  return best&&bd<=LOC_NEAR_KM?best:null;
+}
+/* Search the list: name or Ukrainian name, start of a word first, then the country already
+   chosen, then the bigger city. At most `max` rows. */
+function locFold(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\u2019'\u02bc`]/g,'').replace(/\u0451/g,'\u0435')}   // ё reads as е to a search
+function locFind(rows,q,cc,max){
+  q=locFold(q).trim(); if(!q)return[];
+  const out=[];
+  for(const c of rows||[]){
+    const a=locFold(c[1]), b=c[5]?locFold(c[5]):'';
+    const ia=a.indexOf(q), ib=b?b.indexOf(q):-1;
+    if(ia<0&&ib<0)continue;
+    const start=ia===0||ib===0||(ia>0&&/[\s-]/.test(a[ia-1]))||(ib>0&&/[\s-]/.test(b[ib-1]));
+    out.push([start?0:1,cc&&c[4]===cc?0:1,-(c[6]||0),c]);
+  }
+  out.sort((x,y)=>x[0]-y[0]||x[1]-y[1]||x[2]-y[2]);
+  return out.slice(0,max||30).map(x=>x[3]);
+}
+
+/* ---------- writing: the only places the records are made ---------- */
+/* A place the person chose. Coordinates never come here: only what the person can read. */
+function locSetPlace(o){
+  const now=Date.now(), cc=locCc(o&&o.country);
+  if(!cc)return false;
+  const src=['gps','list','typed'].indexOf(o.source)>=0?o.source:'list';
+  ST.profile.loc={country:cc,city:String(o.city||'').trim().slice(0,80),cityUk:String(o.cityUk||'').slice(0,80),
+    cityId:+o.cityId||0,source:src,confirmed:1,at:now,checkedAt:now};
+  save();return true;
+}
+/* Removed: a value with its time, so it travels and is never guessed over. */
+function locClear(){
+  const now=Date.now();
+  ST.profile.loc={country:'',city:'',cityUk:'',cityId:0,source:'none',confirmed:1,at:now,checkedAt:now};
+  save();
+}
+/* The guess from the connection, only where nothing was ever decided. Not stamped: at 0, any
+   decision of the person's on another device is newer. */
+function locGuess(cc,now){
+  cc=locCc(cc); if(!cc||locRec())return false;
+  ST.profile.loc={country:cc,city:'',cityUk:'',cityId:0,source:'net',confirmed:0,at:0,checkedAt:now||Date.now()};
+  save();return true;
+}
+/* The monthly check found it still fits, or the question was put: not asked again for 30 days.
+   `confirm`: the person said "Yes, still here" — a decision, so it is stamped. */
+function locChecked(now,confirm){
+  const l=locRec(); if(!l)return;
+  now=now||Date.now();
+  const n=Object.assign({},l,{checkedAt:now});
+  if(confirm){n.confirmed=1;n.at=now}
+  ST.profile.loc=n; save();
+}
+/* A switch: share, offers, coach. Stored as a value with `at`, never deleted. */
+function locPrefSet(k,on){
+  if(!LOC_PREF_KEY[k])return;
+  ST.profile[LOC_PREF_KEY[k]]={on:!!on,at:Date.now()};
+  save();
+}

@@ -40,6 +40,12 @@ const SCREENS=[
   ['search: food',     "NAV=[{screen:'search',params:{id:'food'}}]"],
   ['search: exercise', "window.__pick=function(){};window.__pickm='';window.__pickeq='';window.__pickn=0;"+
                        "NAV=[{screen:'search',params:{id:'exercise'}}]"],
+  /* Location in the profile (Ivan, 14 Dec): the screen with a city set, the same with a new
+     country proposed by the 30-day check, and its two full-screen searches. */
+  ['location',          "ST.profile.loc={country:'NO',city:'Oslo',cityUk:'Осло',cityId:3143244,source:'pick',confirmed:1,at:1,checkedAt:Date.now()};NAV=[{screen:'loc',params:{}}]"],
+  ['location: proposed',"ST.profile.loc={country:'NO',city:'Oslo',cityUk:'Осло',cityId:3143244,source:'pick',confirmed:1,at:1,checkedAt:Date.now()};NAV=[{screen:'loc',params:{cc:'SE'}}]"],
+  ['search: city',      "NAV=[{screen:'search',params:{id:'locCity',cc:'NO'}}]"],
+  ['search: country',   "NAV=[{screen:'search',params:{id:'locCountry'}}]"],
   /* openBuilder() takes a plan to start from now, not a mode: the RP choice
      moved to its own screen. Passing 'rp' here threw, which is this test
      being out of date rather than the app being broken. */
@@ -145,6 +151,8 @@ const LANG_SHEETS=[
   ['plan: one-off', "planSwitch({off:planOffOf(ST.mesos[0]),go:function(){}});planOffSheet()"],
   ['plan: return',  "planReturnSheet(ST.mesos[0].id,{kind:'restart',gap:20,week:4,canRepeat:true})"],
   ['account',  "CL().token='t';CL().user={handle:'ivan',name:'Ivan'};editAccount()"],
+  ['location: still here', "ST.profile.loc={country:'NO',city:'Oslo',cityUk:'Осло',cityId:3143244,source:'pick',confirmed:1,at:1,checkedAt:Date.now()};locAsk('SE')"],
+  ['location: remove',     "ST.profile.loc={country:'NO',city:'Oslo',cityUk:'Осло',cityId:3143244,source:'pick',confirmed:1,at:1,checkedAt:Date.now()};locRemoveAsk()"],
   ['filter: muscles',       "window.__exm='';window.__exeq='';NAV=[{screen:'exList',params:{}}];render();fltOpen('ex','m')"],
   ['filter: a muscle group',"window.__exm='arms';NAV=[{screen:'exList',params:{}}];render();fltOpen('ex','m')"],
   ['filter: equipment',     "window.__exm='';window.__exeq='';NAV=[{screen:'exList',params:{}}];render();fltOpen('ex','eq')"],

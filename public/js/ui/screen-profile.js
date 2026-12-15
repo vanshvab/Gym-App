@@ -138,6 +138,8 @@ function setSheet(){
     avaHtml('idav',(nm||'?').trim().charAt(0).toUpperCase())+
     '<span class="grow" style="min-width:0"><b>'+esc(nm||tr('Без імені'))+'</b><small>'+esc(acc&&acc.email?acc.email:tr('Не увійдено'))+'</small></span>'+
     icon('fwd',16)+'</button>';
+  /* Where they are from, signed in only (ui/screen-location.js). */
+  if(typeof locRow==='function')h+=locRow();
   /* The routine every time in the app is read from (ui/screen-day.js). */
   h+=dayLinkRow();
   h+=sec('Тренування')+'<div class="card setcard">'+
