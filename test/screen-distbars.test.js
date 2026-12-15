@@ -159,14 +159,24 @@ const SIZES={se:{width:320,height:568},i13:{width:390,height:844},max:{width:430
        arms (5/10 + 5/8 + 1+1/10)/3 = .742    → .312                biceps under MEV
        core 2/4 = .5                          → .210                abs under MEV
        legs (2/6 + 2/4 + 3/6)/3 = .444        → .187                quads under MEV
-       back (0 + 2/4)/2 = .25                 → .105                back: no work      */
+       back (0 + 2/4)/2 = .25                 → .105                back: no work
+     The word, since the volume review (volZone, training.js; Ivan 14-15 Dec):
+     fractional = direct + half of each assisting set; under 4 is too little;
+     direct under MEV with at least one direct set is slow growth. Assisting
+     that week: back 1 (RDL), traps 1 (face pull), side 1.5 (machine press),
+     front 4.5 (bench, incline, machine press), biceps 1 (reverse curl),
+     forearms 2.5 (hammer curl, shrug), triceps 6, hams 1 (back extension).
+       shoulders: side 2 + 1.5 = 3.5 < 4 → too little (the worst)
+       arms: biceps 5 + 1 = 6, 5 < MEV 10 → slow growth (the worst)
+       core: abs 2 → too little; legs: quads 2 → too little;
+       back: lats 0 + 1 = 1 → too little (no longer "no work": the RDL helps) */
   const WANT=[
     {name:'Chest',n:'9 sets',st:'In the growth zone',tone:'ok',bar:.492},
-    {name:'Shoulders',n:'7 sets',st:'A muscle under MEV',tone:'warn',bar:.268},
-    {name:'Arms',n:'17 sets',st:'A muscle under MEV',tone:'warn',bar:.312},
-    {name:'Core',n:'2 sets',st:'Below MEV',tone:'warn',bar:.210},
-    {name:'Legs',n:'7 sets',st:'A muscle under MEV',tone:'warn',bar:.187},
-    {name:'Back',n:'2 sets',st:'A muscle with no work',tone:'warn',bar:.105}];
+    {name:'Shoulders',n:'7 sets',st:'A muscle gets too little',tone:'warn',bar:.268},
+    {name:'Arms',n:'17 sets',st:'A muscle grows slowly',tone:'warn',bar:.312},
+    {name:'Core',n:'2 sets',st:'Too little',tone:'warn',bar:.210},
+    {name:'Legs',n:'7 sets',st:'A muscle gets too little',tone:'warn',bar:.187},
+    {name:'Back',n:'2 sets',st:'A muscle gets too little',tone:'warn',bar:.105}];
   const ivan=async function(lang,o){
     o=o||{};
     const p=await boot({lang:lang,seed:'none',clock:'2026-04-18T20:00:00',
@@ -206,7 +216,8 @@ const SIZES={se:{width:320,height:568},i13:{width:390,height:844},max:{width:430
       const op=await p.page.evaluate(LOOK);
       t('a tap on Arms opens biceps, forearms and triceps, worst first, each with its own numbers and advice',function(){
         is(op.open.map(function(m){return m.text}),
-          ['Biceps Below MEV 5 of 10–23','Forearms Below MEV 5 of 8–27','Triceps In the growth zone 7 of 6–18']);
+          /* biceps 5 + 1 and forearms 5 + 2.5: under MEV with direct work, slow growth */
+          ['Biceps Slow growth 5 of 10–23','Forearms Slow growth 5 of 8–27','Triceps In the growth zone 7 of 6–18']);
         is(op.open.map(function(m){return m.tone}),['warn','warn','ok']);
         op.open.forEach(function(m){ok(m.adv.length>10&&/\d/.test(m.adv),'no advice with a number: '+m.text)});
       });

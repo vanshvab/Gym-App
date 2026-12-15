@@ -103,7 +103,7 @@ save();`;
     const facts=await p.page.evaluate(function(){
       const f=weeklyFacts(weeklyWindow(new Date()).from);
       const was=weeklyFacts(addDays(weeklyWindow(new Date()).from,-7));
-      return{dir:f.dist.dir,shape:distShape(f.dist.dir,f.dist.ind,radarMode()),
+      return{dir:f.dist.dir,shape:distShape(f.dist.dir,f.dist.ind,radarMode(),f.dist.hip),
         prev:distShape(was.dist.dir,null,radarMode()),bal:distBalance(f.dist.dir),
         names:[t('dist.leg.thisWeek'),t('dist.leg.lastWeek')]};
     });
@@ -203,13 +203,13 @@ save();`;
   if(p){
     await p.screen("NAV=[{screen:'weekly'}]",'#rdrcard');
     const before=await p.page.evaluate(LOOK);
-    const which=before.rows.findIndex(function(r){return/muscle with/.test(r.sub)});
+    const which=before.rows.findIndex(function(r){return/A muscle /.test(r.sub)});
     await p.page.evaluate(function(i){document.querySelectorAll('#rdrlist .k-row')[i].click()},which);
     await p.page.waitForTimeout(250);
     const after=await p.page.evaluate(LOOK);
     const facts=await p.page.evaluate(function(){
       const f=weeklyFacts(weeklyWindow(new Date()).from);
-      return{shape:distShape(f.dist.dir,f.dist.ind,'group').slice().sort(function(a,b){return a.pos-b.pos}),
+      return{shape:distShape(f.dist.dir,f.dist.ind,'group',f.dist.hip).slice().sort(function(a,b){return a.pos-b.pos}),
         bal:distBalance(f.dist.dir),
         balRows:[...document.querySelectorAll('.k-screen .k-list .k-row')].map(function(e){
           return(e.querySelector('.k-label')||{textContent:''}).textContent})};

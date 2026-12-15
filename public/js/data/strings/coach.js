@@ -52,6 +52,9 @@ strings('coach',{
                 'Ти зупиняєш сети там, де просить план: із запасом у кілька повторів, без зайвих відмов. Так втома росте поступово, і сил вистачає на весь блок.'],
 
   undermevT:   ['Fewer sets than MEV', 'Сетів менше за MEV'],
+  slowmevT:    ['Slow growth', 'Повільний ріст'],
+  slowmevS:    ['{groups} · under MEV, {min}+ counting assisting sets', '{groups} · менше за MEV, з допоміжними {min}+'],
+  slowmevP:    ['These muscles get fewer direct sets than MEV, but counting half of each set where they assist, they reach {min} or more a week: enough to hold them or grow slowly. For full growth, add direct sets up to MEV.', 'Ці мʼязи отримують менше прямих сетів, ніж MEV, але з половиною кожного сету, де вони допомагають, мають {min} і більше на тиждень: цього досить, щоб утримати їх або повільно рости. Для повного росту додай прямих сетів до MEV.'],
   undermevSRun:['{groups} · done + this week’s plan', '{groups} · зроблене + план тижня'],
   undermevSWk: ['{groups} · last week', '{groups} · минулий тиждень'],
   /* one group under MEV (…One) or several; {muscle} is the furthest behind and {sets} how many sets it lacks,

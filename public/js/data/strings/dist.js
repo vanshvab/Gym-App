@@ -60,6 +60,8 @@ strings('dist',{
   ofRange:      ['{v} of {lo}–{hi}','{v} з {lo}–{hi}'],
 
   'st.none':    ['Not trained','Не тренується'],
+  'st.low':     ['Too little','Замало'],
+  'st.slow':    ['Slow growth','Повільний ріст'],
   'st.below':   ['Below MEV','Нижче MEV'],
   'st.prod':    ['In the growth zone','У зоні росту'],
   'st.over':    ['Top of the range','Верхній край'],
@@ -68,6 +70,8 @@ strings('dist',{
   /* The same five, said about a group of muscles. The muscle named beside the
      line is the one the word is about. */
   'gr.none':    ['A muscle with no work','Є мʼяз без роботи'],
+  'gr.low':     ['A muscle gets too little','Є мʼяз, якому замало'],
+  'gr.slow':    ['A muscle grows slowly','Є мʼяз, що росте повільно'],
   'gr.below':   ['A muscle under MEV','Є мʼяз нижче MEV'],
   'gr.prod':    ['All in the growth zone','Усі в зоні росту'],
   'gr.over':    ['All at the top of the range','Усі на верхньому краї'],

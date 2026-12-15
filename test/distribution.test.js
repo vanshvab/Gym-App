@@ -19,7 +19,9 @@
      5. a group is reported by its worst muscle, so a dead rear delt is not
         averaged away by three working heads;
      6. indirect sets never move the comparison (volumeOf, training.js) —
-        doubling them changes no position and no state;
+        doubling them changes no position; since the volume review (Ivan,
+        14-15 Dec) they move a state only across the 4-set floor, from "too
+        little" to "slow growth" (volZone, training.js);
      7. a balance line appears only where the difference is real, and the
         ratio is the one in the data.
 
@@ -165,12 +167,12 @@ t('a group is the mean of its own muscles\' positions — a landmark is never su
 
 t('a group is reported by its worst muscle, and the muscles are listed worst first',function(){
   const sets=A.distSets(WEEK,1);
-  const shape=A.distShape(sets.dir,sets.ind,'group');
+  const shape=A.distShape(sets.dir,sets.ind,'group',sets.hip);
   shape.forEach(function(g){
     const worst=g.mus.slice().sort(function(a,b){
       return A.distPos(sets.dir[a]||0,A.lm(a))-A.distPos(sets.dir[b]||0,A.lm(b));
     })[0];
-    is(g.state,A.volStatus(worst,sets.dir[worst]||0),g.k+' state (worst member is '+worst+'):');
+    is(g.state,A.volZone(worst,sets.dir[worst]||0,sets.ind[worst]||0,sets.hip),g.k+' state (worst member is '+worst+'):');
     for(let i=1;i<g.parts.length;i++)ok(g.parts[i-1].pos<=g.parts[i].pos,g.k+' lists '+g.parts[i].k+' after a better muscle');
   });
   /* The real case it exists for: three deltoid heads trained and one not.
@@ -182,13 +184,23 @@ t('a group is reported by its worst muscle, and the muscles are listed worst fir
   ok(g.pos>1,'the mean still reads '+g.pos+', which is why the state cannot come from the mean');
 });
 
-t('indirect sets do not move the comparison',function(){
+t('indirect sets do not move the comparison, and move a state only from too little to slow growth',function(){
   const sets=A.distSets(WEEK,1);
-  const a=A.distShape(sets.dir,sets.ind,'group');
+  const a=A.distShape(sets.dir,sets.ind,'group',sets.hip);
   const doubled={};Object.keys(sets.ind).forEach(function(k){doubled[k]=sets.ind[k]*4});
-  const b=A.distShape(sets.dir,doubled,'group');
-  is(b.map(function(x){return[x.k,x.pos,x.state]}),a.map(function(x){return[x.k,x.pos,x.state]}),
+  const b=A.distShape(sets.dir,doubled,'group',sets.hip);
+  is(b.map(function(x){return[x.k,x.pos]}),a.map(function(x){return[x.k,x.pos]}),
     'four times the indirect sets changed the shape:');
+  /* What more assisting work may do, by the rule: lift a muscle with direct
+     sets off the 4-set floor to slow growth, or into the zone where this
+     week's MEV is 0. Never past what its direct sets reach. */
+  b.forEach(function(g,i){g.parts.forEach(function(x){
+    const was=a[i].parts.find(function(y){return y.k===x.k}).state;
+    if(was===x.state)return;
+    const mev0=A.mevFor(x.k,sets.hip)===0;
+    ok(was==='low'&&(x.state==='slow'&&x.n>0||x.state==='prod'&&mev0),
+      x.k+': '+was+' became '+x.state+' on assisting sets alone ('+x.n+' direct)');
+  })});
   ok(b.some(function(x){return x.ind>0}),'the real week has no indirect sets, so this test proves nothing');
   ok(b.filter(function(x){return x.ind>0})[0].ind>a.filter(function(x){return x.ind>0})[0].ind,
     'the indirect count itself is not being shown');
@@ -224,13 +236,13 @@ t('a balance line appears only where the difference is real, with the ratio in t
 
 t('the detailed axes are the muscles that got direct work, and each carries its own landmarks',function(){
   const sets=A.distSets(WEEK,1);
-  const shape=A.distShape(sets.dir,sets.ind,'muscle');
+  const shape=A.distShape(sets.dir,sets.ind,'muscle',sets.hip);
   const want=Object.keys(A.MUS).filter(function(k){const L=A.lm(k);return L&&L.mev>0&&(sets.dir[k]||0)>0});
   is(shape.map(function(x){return x.k}).sort(),want.sort(),'the detailed axes:');
   shape.forEach(function(x){
     const L=A.lm(x.k);
     is([x.parts[0].mev,x.parts[0].mav,x.parts[0].mrv],[L.mev,L.mav,L.mrv],x.k+' landmarks:');
-    is(x.state,A.volStatus(x.k,sets.dir[x.k]),x.k+' state:');
+    is(x.state,A.volZone(x.k,sets.dir[x.k],sets.ind[x.k]||0,sets.hip),x.k+' state:');
   });
 });
 

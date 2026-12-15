@@ -25,7 +25,7 @@ function progVolHTML(){
     '<b>'+esc(wl)+'</b><button class="iconbtn sm" aria-label="Наступний тиждень" data-k="vc-next" onclick="vcWeek(-1,this)" '+(VWK?'':'disabled')+'>'+icon('fwd',16)+'</button></div>';
   /* the zone bars or the radar, when the person picked one of them (ui/charts.js musVolProg; Ivan, 14 Dec) */
   const look=musLook('prog'); if(look!=='cols')return musVolProg(look,wk,v,vi,head);
-  return volChart(v,vi,ks,{head})+'<div class="vcbody">'+progBody()+'</div>';
+  return volChart(v,vi,ks,{head,hip:hipDriveIn(weekSessions(wk))})+'<div class="vcbody">'+progBody()+'</div>';
 }
 /* ---------- Trend (Analytics › Gym; Ivan, 14 Dec: option A) ----------
    «Тренди, треба професійніше, детальніше, з кращим дизайном і слайдером» — and, on the period control, «не кругами».

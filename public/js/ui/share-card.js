@@ -158,7 +158,7 @@ function shareRadar(c,col,axes,y){
   axes.forEach(function(a,i){
     const p=at(i,r*Math.min(a.pos,3.6)/3);
     c.beginPath(); c.arc(p[0],p[1],3,0,7);
-    c.fillStyle=a.state==='above'?col.bad:(a.state==='none'||a.state==='below'?col.warn:col.hi);
+    c.fillStyle=a.state==='above'?col.bad:(a.state==='none'||a.state==='below'||a.state==='low'||a.state==='slow'?col.warn:col.hi);
     c.fill();
   });
   c.font=shareFont(10,600); c.fillStyle=col.fg2;

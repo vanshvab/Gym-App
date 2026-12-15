@@ -2794,20 +2794,29 @@ t('a week is judged with the sets still planned for it, not as if the other days
   is(B.weeklyVol(B.weekStart(B.today())).quads||0,0,'no quad set is logged yet');
   ok(!note(B,'Сетів менше за MEV'),'chest 6/6 done and quads 6/6 planned: the plan is AT the minimum, which is where a block starts');
   /* The same Monday on a plan that really is short: the muscle is named with
-     what the week will give it, and it is not a zero. */
+     what the week will give it, and it is not a zero. Since the volume review
+     (volZone, Ivan 14-15 Dec) 4 to 5 direct quad sets are slow growth, said
+     apart as information; under 4 (the squat assists no other quad work) is
+     too little, the warning. */
   m.days[1].slots[0].ws=[4,4,4,4];
+  ok(!note(B,'Сетів менше за MEV'),'4 planned quad sets are not "too little"');
+  const sl=note(B,'Повільний ріст');
+  ok(sl&&sl.k==='cool','4 of 6 is slow growth, information');
+  is(sl.items.map(x=>[x.k,x.v,x.of]),[['quads',4,6]],'quads at the 4 sets planned, against 6');
+  m.days[1].slots[0].ws=[3,3,3,3];
   const n=note(B,'Сетів менше за MEV');
   ok(n&&n.k==='warn','a plan below the minimum is said');
-  is(n.items.map(x=>[x.k,x.v,x.of]),[['quads',4,6]],'quads at the 4 sets planned, against 6');
+  is(n.items.map(x=>[x.k,x.v,x.of]),[['quads',3,6]],'quads at the 3 sets planned, against 6');
   /* Done sets are what was done, planned or not. */
   B.ST.sessions=[];trainDay(B,m,1,1);B.ST.sessions[0].entries[0].sets.pop();
-  is(note(B,'Сетів менше за MEV').items.map(x=>[x.k,x.v]),[['quads',3]],'3 done of the 4 planned, chest still to come at 6');
+  is(note(B,'Сетів менше за MEV').items.map(x=>[x.k,x.v]),[['quads',2]],'2 done of the 3 planned, chest still to come at 6');
 });
 t('a muscle the plan leaves out is named apart from one it under-doses',()=>{
   const {api:B}=boot();
   const m=B.newMeso({name:'t',weeks:4,days:[{name:'A',slots:[{exId:id('Bench Press'),sets:6},{exId:id('Barbell Row'),sets:6}]}]});
   B.activateMeso(m);trainDay(B,m,1,0,{back:1});
-  const under=note(B,'Сетів менше за MEV'), none=note(B,'Без прямих сетів у плані');
+  const under=note(B,'Повільний ріст'), none=note(B,'Без прямих сетів у плані');
+  /* back 6 of 10 direct: under MEV with 6 sets, slow growth since the volume review */
   is(under.items.map(x=>x.k),['back'],'back 6 of 10: under-dosed');
   ok(none&&none.k==='cool','the muscles with no direct work are information, not a warning');
   const ks=none.items.map(x=>x.k);
@@ -2816,16 +2825,17 @@ t('a muscle the plan leaves out is named apart from one it under-doses',()=>{
   ok(/3/.test(none.items.find(x=>x.k==='biceps').t),'biceps: the six rows count as three indirect sets');
   /* A deload halves the sets on purpose: nothing is held against the minimum. */
   for(let w=1;w<=4;w++){m.closed[w]=1}
-  ok(B.isDeload(m,B.mesoWeek(m))&&!note(B,'Сетів менше за MEV')&&!note(B,'Без прямих сетів у плані'),'the deload week is not scolded');
+  ok(B.isDeload(m,B.mesoWeek(m))&&!note(B,'Сетів менше за MEV')&&!note(B,'Повільний ріст')&&!note(B,'Без прямих сетів у плані'),'the deload week is not scolded');
 });
 t('with no plan only a finished week is held against the minimum',()=>{
   const {api:B}=boot();
   const wk=B.weekStart(B.today()), ses=(d,n)=>({id:B.uid(),date:d,entries:[{exId:id('Bench Press'),sets:Array.from({length:n},()=>S(80,10,2))}]});
   B.ST.sessions=[ses(wk,2)];
   ok(!note(B,'Сетів менше за MEV'),'this week is not over: 2 chest sets so far say nothing');
-  B.ST.sessions=[ses(wk,2),ses(B.addDays(wk,-5),2),ses(B.addDays(wk,-7),2)];
+  /* 3 chest sets last week: under the 4-set floor, too little (4 would be slow growth) */
+  B.ST.sessions=[ses(wk,2),ses(B.addDays(wk,-5),1),ses(B.addDays(wk,-7),2)];
   const n=note(B,'Сетів менше за MEV');
-  is(n.items.map(x=>[x.k,x.v,x.of]),[['chest',4,6]],'last week, whole: 4 of 6');
+  is(n.items.map(x=>[x.k,x.v,x.of]),[['chest',3,6]],'last week, whole: 3 of 6');
 });
 t('only the lifts trained now are checked for a plateau, over the last weeks',()=>{
   const {api:B}=boot();

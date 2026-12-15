@@ -285,7 +285,7 @@ function dzMuscles(a,mode,was){
           '<span class="dz-st wk-'+radarTone(x.state)+'">'+esc(t(RADAR_ST[x.state]))+'</span>'+
           '<span class="dz-mr">'+esc(t('dist.ofRange',{v:x.n,lo:x.mev,hi:x.mrv}))+'</span></div>'+
         dzTrack(x.pos,radarTone(x.state),was&&was[x.k]!=null?was[x.k]:null)+
-        '<p class="k-sub dz-adv">'+(x.ind>0?esc(t('dist.indirect',{v:x.ind}))+'. ':'')+esc(tr(vcAdvice(x.k,x.n)))+'</p></div>';
+        '<p class="k-sub dz-adv">'+(x.ind>0?esc(t('dist.indirect',{v:x.ind}))+'. ':'')+esc(tr(vcAdvice(x.k,x.n,x.ind,x.hip)))+'</p></div>';
     }).join('')+'</div>';
 }
 
@@ -293,7 +293,7 @@ function dzMuscles(a,mode,was){
 function dzCard(o){
   const per=dzPer(), mode=radarMode(), w=dzWindow(per,o.to);
   const cur=dzSets(per,w.from,w.to), pre=dzSets(per,w.pFrom,w.pTo);
-  const shape=distShape(cur.dir,cur.ind,mode);
+  const shape=distShape(cur.dir,cur.ind,mode,cur.hip);
   const rows=mode==='group'?DZ_ORDER.map(function(k){return shape.find(function(a){return a.k===k})}).filter(Boolean)
     .concat(shape.filter(function(a){return DZ_ORDER.indexOf(a.k)<0})):shape;
   /* The period before is drawn only when there was training in it. */
@@ -367,8 +367,8 @@ const musColKeys=(dir,ind)=>Object.keys(MUS).filter(function(k){return(dir&&dir[
 function musVolWeekly(f,prev,title){
   const look=musLook('weekly'), d=f.dist;
   let card;
-  if(look==='cols')card='<div class="card ml-cols">'+volChart(d.dir,d.ind,musColKeys(d.dir,d.ind))+'</div>';
-  else if(look==='radar')card=radarCard({dir:d.dir,ind:d.ind,prev:prev&&prev.dist?prev.dist.dir:null,weeks:1,
+  if(look==='cols')card='<div class="card ml-cols">'+volChart(d.dir,d.ind,musColKeys(d.dir,d.ind),{hip:d.hip})+'</div>';
+  else if(look==='radar')card=radarCard({dir:d.dir,ind:d.ind,hip:d.hip,prev:prev&&prev.dist?prev.dist.dir:null,weeks:1,
     names:radarWeekNames(f.to===weeklyWindow(new Date()).to)});
   else card=dzCard({to:f.to,now:f.to===weeklyWindow(new Date()).to});
   return'<div class="k-sec">'+esc(title)+'</div>'+musLookSeg('weekly')+card;
@@ -380,6 +380,6 @@ function musVolWeekly(f,prev,title){
 function musVolProg(look,wk,v,vi,head){
   const top='<div class="k-list ml-week">'+head+'</div>';
   const end=addDays(wk,6), now=today();
-  if(look==='radar')return top+radarCard({dir:v,ind:vi,prev:weeklyVol(addDays(wk,-7)),weeks:1,names:radarWeekNames(now>=wk&&now<=end)});
+  if(look==='radar')return top+radarCard({dir:v,ind:vi,hip:hipDriveIn(weekSessions(wk)),prev:weeklyVol(addDays(wk,-7)),weeks:1,names:radarWeekNames(now>=wk&&now<=end)});
   return top+dzCard({to:end,now:now>=wk&&now<=end});
 }
