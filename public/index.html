@@ -3746,6 +3746,9 @@ html.kb nav.tabbar{transform:translateY(100%);opacity:0;visibility:hidden;pointe
   transition:transform .25s cubic-bezier(.4,0,1,1),opacity .2s ease-in,visibility 0s .25s}
 @media (prefers-reduced-motion:reduce){nav.tabbar,html.kb nav.tabbar{transition:none}}
 html.kb body{padding-bottom:0}
+/* A page with no bottom bar keeps, under the keyboard, the room it had for the tab bar (kit.js vvSync): a page
+   scrolled to its end is not pulled down by it as a field is tapped (P0, 15 Dec). */
+html.kb body:not(.k-hasbar){padding-bottom:var(--kbroom,0px)}
 .k-screen{display:flex;flex-direction:column;gap:var(--sp-4)}
 .k-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);min-height:var(--tap)}
 .k-headr{display:flex;align-items:center;gap:var(--sp-2)}
@@ -4025,7 +4028,7 @@ input[data-sug]{color:var(--ph)!important;font-weight:400!important}
 /* With the keyboard up (iOS lays it over the page) the page gets the
    keyboard's height at its end, so its last line can still be scrolled above
    the bar; 0 otherwise. */
-body.k-hasbar main{padding-bottom:var(--kbh,0px)}
+body.k-hasbar main{padding-bottom:max(var(--kbh,0px),var(--kbhold,0px))}
 /* Nothing moves sideways. overflow-y:auto on its own turns overflow-x to auto
    as well (CSS computes the other axis that way), and iOS then lets a finger
    drag a whole sheet, page or search sideways and bounce it back. Every
