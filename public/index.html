@@ -636,6 +636,11 @@ button.bpslot{font:inherit;padding:0}
 .bfaitips p{margin:0}
 .bfaithumb{cursor:default;aspect-ratio:1}
 .bpslot svg{color:var(--fg-3)}
+/* The mannequin of a pose (bpMan, screen-bphoto.js), Ivan 15 Dec: the exercise thumbnails' two greys, mixed from the
+   surface it stands on, nothing lit. Its height says how big; the width follows the figure. */
+.bpman{display:block;flex:0 0 auto;width:auto;--bm-sil:color-mix(in srgb,var(--fg) 14%,var(--tile-2));--bm-base:color-mix(in srgb,var(--fg) 38%,var(--tile-2))}
+.bpslot .bpman{height:66%}
+.bpposetip .bpman{height:44px;--bm-sil:color-mix(in srgb,var(--fg) 14%,var(--bg));--bm-base:color-mix(in srgb,var(--fg) 38%,var(--bg))}
 .bpframe{display:grid;pointer-events:none;color:rgba(255,255,255,.7)}
 .bpframe svg{width:100%;height:100%}
 .bpsil svg{height:100%;width:auto;color:rgba(255,255,255,.4)}
