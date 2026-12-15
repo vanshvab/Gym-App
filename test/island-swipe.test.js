@@ -1,8 +1,9 @@
 /* OVERHUMAN — the island (Undo / info message) is swiped away with a finger
 
    What Ivan asked for (11 Dec): the island with Undo sat over the logger and
-   could only be flicked DOWN, toward the tab bar it stands on. Now it goes
-   with a swipe up or sideways too, stays 4–5 s, a swipe only hides it — the
+   could only be flicked DOWN, toward the tab bar it stands on. Then it went
+   with a swipe up or sideways too; since 15 Dec it moves along one line only,
+   left or right («щоб була одна траєкторія»). It stays 4–5 s, a swipe only hides it — the
    deleted set stays deleted, Undo is the button — the page under it does not
    scroll, VoiceOver has a "Hide" button, and with reduce-motion it leaves
    without an animation.
@@ -58,14 +59,21 @@ async function islandAt(p){return centre(p,'#island .itext')}
     is(await a.value(weights),before.slice(1),lang+': and the set stays deleted (a swipe is not Undo)');
     is(await a.value('window.scrollY'),y0,lang+': the page under it did not scroll sideways or down');
 
-    /* 2. Up: gone, page still. */
+    /* 2. One line only (Ivan, 15 Dec): a drag up does not move or hide it,
+       a drag to the right hides it, and a diagonal drag moves it along x only. */
     before=await delFirst(a);
     await p.evaluate(()=>window.scrollTo(0,120));
     const y1=await a.value('window.scrollY');
     c=await islandAt(p);
     await swipe(p,c.x,c.y,0,-90);
-    is(await a.value(island),false,lang+': a swipe up hides the island');
+    ok(await a.value(island),lang+': a swipe up leaves the island in place');
     is(await a.value('window.scrollY'),y1,lang+': and the page did not scroll with the finger');
+    await p.evaluate(()=>{const e=document.getElementById('island');window.__ty=[];
+      new MutationObserver(()=>window.__ty.push(e.style.transform)).observe(e,{attributes:true,attributeFilter:['style']})});
+    c=await islandAt(p);
+    await swipe(p,c.x,c.y,160,70);
+    is(await a.value(island),false,lang+': a diagonal swipe to the right hides it');
+    is(await a.value("window.__ty.some(t=>/translate\\(|translateY/.test(t))"),false,lang+': and it travelled along x only, never up or down');
     is(await a.value(weights),before.slice(1),lang+': the set stays deleted');
 
     /* 3. A finger that barely moves is not a swipe: the island snaps back and stays. */
