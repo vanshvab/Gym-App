@@ -50,7 +50,8 @@ t('the day\'s FIT steps, by hand: exercise, rest, a repeat pointing back; a supe
 t('a held movement goes by time; one set needs no repeat; a slot with no sets this week is left out',()=>{
   const m=gwDay('Core',[{exId:'s_plank',rest:45},{exId:'s_bench_press',repLow:8,repHigh:8,rest:90}],
     {sets:i=>[1,0][i],name:nameOf,timed:id=>id==='s_plank'?60:0,load:()=>null});
-  is(gwFitSteps(m),[{messageIndex:0,intensity:0,wktStepName:'Plank',durationType:0,durationValue:60000,exerciseCategory:19},
+  /* plank 19 / plank 43 in the FIT SDK 21.223 profile: since 15 Dec the plank carries Garmin's own name, not the category alone */
+  is(gwFitSteps(m),[{messageIndex:0,intensity:0,wktStepName:'Plank',durationType:0,durationValue:60000,exerciseCategory:19,exerciseName:43},
     {messageIndex:1,intensity:1,durationType:0,durationValue:45000}]);
 });
 t('the lifter\'s own movement goes with its name only; the range is kept on the step for the screen',()=>{

@@ -36,12 +36,12 @@ const draft=ids=>({mesoId:'m',week:1,dayIdx:0,entries:ids.map(id=>({exId:id,sets
 /* ---- 1. the reason first ---- */
 t('the reasons come in the order the sheet shows them; "no feel" only after three workouts with the movement',()=>{
   fresh();const id=byName('Bench Press').id;
-  is(A.swapReasons(id),['later','busy','gone','hurts','plain']);
+  is(A.swapReasons(id),['wrong','later','busy','gone','hurts','plain']);
   for(let i=0;i<2;i++)A.ST.sessions.push({date:'2026-12-0'+(i+1),entries:[{exId:id,sets:[]}]});
   A.exUsage._c=null;
   is(A.swapReasons(id).indexOf('nofeel'),-1,'two workouts are a habit forming, not a reason');
   A.ST.sessions.push({date:'2026-12-03',entries:[{exId:id,sets:[]}]});A.exUsage._c=null;
-  is(A.swapReasons(id),['later','busy','gone','hurts','nofeel','plain']);
+  is(A.swapReasons(id),['wrong','later','busy','gone','hurts','nofeel','plain']);
 });
 
 /* ---- 2. a busy station, not a busy exercise ---- */
