@@ -244,16 +244,31 @@ const RATE = {
   claude:   { max: 3000, win: 60 * 1000 },
   invite:   { max: 30, win: 15 * 60 * 1000 },             // who is behind an invite link, before an account (worker/invite.js)                // Claude's sign-in calls: every Claude user comes from Anthropic's few addresses
 };
+/* The network an address stands for. An IPv6 address is counted by its /64:
+   one connection is normally handed a whole /64, so each address in it is
+   the same caller. IPv4 is the address itself. */
+function ipNet(ip) {
+  ip = String(ip || '').trim().toLowerCase();
+  if (ip.indexOf(':') < 0) return ip;
+  const four = ip.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);      // an IPv4 address written as IPv6
+  if (four) return four[1];
+  const [head, tail] = ip.split('::');
+  const h = head ? head.split(':') : [], tl = tail != null && tail !== '' ? tail.split(':') : [];
+  const groups = tail == null ? h : h.concat(Array(Math.max(0, 8 - h.length - tl.length)).fill('0'), tl);
+  return groups.slice(0, 4).map(g => (parseInt(g, 16) || 0).toString(16)).join(':') + '::/64';
+}
 async function rateAllowed(env, req, bucket) {
-  const ip = req.headers.get('cf-connecting-ip') || req.headers.get('x-real-ip') || '';
+  const ip = ipNet(req.headers.get('cf-connecting-ip') || req.headers.get('x-real-ip') || '');
   if (!ip) return true;
   await authTables(env);
   const R = RATE[bucket], k = await sha256(bucket + ':' + ip), t = now();
   await env.DB.prepare('DELETE FROM rate_hits WHERE k = ?1 AND at < ?2').bind(k, t - R.win).run();
-  const c = await env.DB.prepare('SELECT COUNT(*) AS n FROM rate_hits WHERE k = ?1').bind(k).first();
-  if (c && c.n >= R.max) return false;
-  await env.DB.prepare('INSERT INTO rate_hits (k, at, until) VALUES (?1, ?2, ?3)').bind(k, t, t + R.win).run();
-  return true;
+  /* Counted and recorded in one statement: calls arriving together cannot
+     all read the count from before any of them. */
+  const r = await env.DB.prepare(
+    'INSERT INTO rate_hits (k, at, until) SELECT ?1, ?2, ?3 WHERE (SELECT COUNT(*) FROM rate_hits WHERE k = ?1) < ?4'
+  ).bind(k, t, t + R.win, R.max).run();
+  return !!(r && r.meta && r.meta.changes);
 }
 const ipAllowed = (env, req) => rateAllowed(env, req, 'auth');
 const tooMany = () => bad('Забагато запитів з цієї мережі. Спробуй пізніше', 429);
@@ -269,16 +284,30 @@ async function consumeCode(env, email, code) {
   ).bind(email, now()).first();
   if (!row) return { error: 'Код не знайдено або він застарів', status: 401 };
   if (row.attempts >= MAX_ATTEMPTS) return { error: 'Забагато спроб. Запроси новий код', status: 429 };
+  /* The attempt is claimed before the code is compared, in one statement that
+     also checks both limits, so answers sent at the same moment each take a
+     try of their own: no two of them can read the same count. A right code
+     gives its try back below, so the counts stay wrong guesses only. */
+  const claim = await env.DB.prepare(
+    `UPDATE login_codes SET attempts = attempts + 1
+      WHERE id = ?1 AND used_at IS NULL AND attempts < ?2
+        AND (SELECT COALESCE(SUM(attempts), 0) FROM login_codes WHERE email = ?3 AND created_at > ?4) < ?5
+      RETURNING attempts`
+  ).bind(row.id, MAX_ATTEMPTS, email, now() - 24 * 3600 * 1000, CODE_FAILS_DAY).first();
+  if (!claim) {
+    const again = await env.DB.prepare(
+      'SELECT COALESCE(SUM(attempts), 0) AS n FROM login_codes WHERE email = ?1 AND created_at > ?2'
+    ).bind(email, now() - 24 * 3600 * 1000).first();
+    if (again && again.n >= CODE_FAILS_DAY) return { error: 'Забагато невдалих спроб. Спробуй завтра', status: 429 };
+    return { error: 'Забагато спроб. Запроси новий код', status: 429 };
+  }
   const typed = str(code, 12);
   /* A row written before codes were hashed lives at most ten minutes. */
   const good = row.code_hash ? sameHex(await codeHash(row.id, typed), row.code_hash)
     : !!row.code && sameHex(row.code, typed);
-  if (!good) {
-    await env.DB.prepare('UPDATE login_codes SET attempts = attempts + 1 WHERE id = ?1').bind(row.id).run();
-    return { error: 'Код не збігається', status: 401 };
-  }
+  if (!good) return { error: 'Код не збігається', status: 401 };
   /* Single use even when two answers arrive together. */
-  const r = await env.DB.prepare('UPDATE login_codes SET used_at = ?1 WHERE id = ?2 AND used_at IS NULL').bind(now(), row.id).run();
+  const r = await env.DB.prepare('UPDATE login_codes SET used_at = ?1, attempts = attempts - 1 WHERE id = ?2 AND used_at IS NULL').bind(now(), row.id).run();
   if (!r || !r.meta || !r.meta.changes) return { error: 'Код не знайдено або він застарів', status: 401 };
   return { ok: true };
 }
