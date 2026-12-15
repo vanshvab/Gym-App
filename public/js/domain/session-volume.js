@@ -35,7 +35,7 @@ function sessPlanVolume(d){
     const plan=sets.length, done=sets.filter(isWork).length;
     const row=function(k){return out[k]||(out[k]={plan:0,done:0,iplan:0,idone:0})};
     (ex.pri||[]).forEach(function(k){const o=row(k);o.plan+=plan;o.done+=done});
-    (ex.sec||[]).forEach(function(k){if((ex.pri||[]).indexOf(k)>=0)return;const o=row(k);o.iplan+=plan*0.5;o.idone+=done*0.5});
+    (ex.sec||[]).forEach(function(k){if((ex.pri||[]).indexOf(k)>=0)return;const o=row(k);o.iplan+=plan*IND_SET;o.idone+=done*IND_SET});
   });
   return out;
 }

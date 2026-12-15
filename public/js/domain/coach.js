@@ -61,7 +61,7 @@ function coachWeek(m){
       ex.pri.forEach(k=>{(days[k]=days[k]||{})[di]=1});
       if(isDone)return;
       ex.pri.forEach(k=>left[k]=(left[k]||0)+n);
-      (ex.sec||[]).forEach(k=>ind[k]=(ind[k]||0)+n*0.5);
+      (ex.sec||[]).forEach(k=>ind[k]=(ind[k]||0)+n*IND_SET);
     });
   });
   return{w,done:vol.dir,left,ind,days,daysDone,dayCount:m.days.length};

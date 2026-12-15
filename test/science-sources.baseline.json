@@ -111,7 +111,6 @@
  "domain/meso.js PLAIN_RIR",
  "domain/meso.js SLOT_MAX",
  "domain/muscle-rest.js SORE_LEVELS",
- "domain/muscles.js MUS",
  "domain/nutrients.js NUTRIENTS",
  "domain/nutrients.js NUT_AGE",
  "domain/nutrients.js NUT_SCALE",

@@ -125,7 +125,11 @@ t('the table MRV is the middle of RP\'s range, MEV and MAV the upper ends (muscl
     fdelt:[[0,2],[4,8],[8,12]],abs:[[0,4],[4,12],[12,20]],biceps:[[8,10],[14,20],[20,26]]};
   Object.keys(RP).forEach(k=>{const r=RP[k],L=T(k);
     is([L.mev,L.mav,L.mrv],[r[0][1],r[1][1],(r[2][0]+r[2][1])/2],k)});
-  ['back','hams','glutes'].forEach(k=>is([T(k).mav,T(k).mrv],{back:[20,25],hams:[12,16],glutes:[12,18]}[k],k+': RP gives single numbers by frequency'));
+  ['back','hams'].forEach(k=>is([T(k).mav,T(k).mrv],{back:[20,25],hams:[12,16]}[k],k+': RP gives single numbers by frequency'));
+  /* glutes: RP's current glute guide (S21, read 14 Dec 2026) is a range again,
+     MEV 6-8 | MAV 8-24 | MRV 24-30: MAV its upper end 24, MRV the middle 27.
+     The table MEV stays 0 (glutes optional when squats and deadlifts run). */
+  is([T('glutes').mav,T('glutes').mrv],[24,(24+30)/2],'glutes: RP\'s current range');
 });
 
 /* The whole program library under the new ceiling. Every program, and every

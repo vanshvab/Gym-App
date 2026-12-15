@@ -30,6 +30,12 @@
 
 /* old id -> kept id, sorted by old id. */
 const EX_MERGED={
+  /* Ivan, 14 Dec ("Беремо всі мої рекомендації по об'єму? — Так"), on the
+     volume review (docs/science/sources.md S20): the review books one dip and
+     one 45-degree hyperextension, with no split by torso lean or by technique,
+     so each pair below is now the same movement with the same muscles. */
+  s_glute_focused_back_extension:'s_back_extension',
+  s_triceps_dip:'s_dip'
 };
 
 /* What was folded at load: [{id, name, uk, to}] — the old id, its English and
