@@ -3620,6 +3620,13 @@
   "block": "plans",
   "view": "як є"
  },
+ "plans|button|Start empty workout": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plans",
+  "block": "plans",
+  "view": "як є"
+ },
  "plans|button|Upper/Lower": {
   "tab": "train",
   "mode": "gym",

@@ -34,7 +34,12 @@ function viewPlans(){
      one, glued edge to edge, read as a switch (Ivan, 14 Dec: «Це не зрозуміло
      чи кнопки чи свічі. І що вони роблять», picked «Варіант а»). */
   const mk=(id,ic,label,fn)=>'<button type="button" class="k-btn" id="'+id+'" onclick="'+uiAttr(fn)+'">'+icon(ic,20)+'<span>'+esc(label)+'</span></button>';
-  const parts=['<div class="placts">'+mk('plnew','clipboardPlus',t('plans.newProgram'),"go('how')")+
+  /* A workout with no plan, on its own line above the two that make things:
+     the one black button here, so it reads as "start", not as half of a
+     switch (Ivan, 14 Dec: «Start empty workout, додай в my programs. Лише там»). */
+  const parts=['<div class="k-stack" id="plemptybox"><button type="button" class="k-btn primary" id="plempty" onclick="planEmptyStart()">'+
+      icon('play',20)+'<span>'+esc(t('plans.emptyStart'))+'</span></button></div>',
+    '<div class="placts">'+mk('plnew','clipboardPlus',t('plans.newProgram'),"go('how')")+
     mk('plnewfolder','folderPlus',t('plans.newFolder'),"go('planFolder')")+'</div>'];
   /* Every place a programme can be dropped is marked data-dropf (plan-drag.js):
      each folder, and the programmes in none. */
@@ -48,6 +53,12 @@ function viewPlans(){
     value:String(L.archived.length),chev:true,onclick:'planArchiveSheet()'})])+'</div>');
   return uiScreen({title:t('plans.title'),body:parts.join(''),
     right:'<button type="button" class="iconbtn plain" id="plsort" aria-label="'+esc(t('plans.sortBtn'))+'" onclick="planSortSheet()">'+icon('sliders',20)+'</button>'});
+}
+/* The empty workout: an open one is finished or thrown away first, the same
+   question every other start asks (ui/plan-switch.js). */
+function planEmptyStart(){
+  if(ST.draft){planDraftFirst();return}
+  beginEmpty();
 }
 /* One folder: its head — a tap folds it, the dots open its menu — and under
    it its programmes and the way to add one. Folded shut, it still says how

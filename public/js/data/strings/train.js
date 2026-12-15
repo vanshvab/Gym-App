@@ -38,6 +38,8 @@ strings('train',{
   pickPlan:         ['Choose a programme', 'Обрати програму'],
   logTitle:         ['D{n} · {name} · W{w}', 'Д{n} · {name} · Т{w}'],
   logTitleDl:       ['D{n} · {name} · Deload', 'Д{n} · {name} · Розвантаження'],
+  /* an empty workout, started from My programs: no plan, no day */
+  emptyTitle:       ['Workout · {date}', 'Тренування · {date}'],
   dropSet:          ['− Set', '− Сет'],
   dropSetA:         ['Remove the last set', 'Прибрати останній сет'],
   nextDay:          ['Next', 'Далі'],
