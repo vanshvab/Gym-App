@@ -88,7 +88,7 @@ const signedIn=()=>!!(CL().token&&CL().user);
 /* A session exists, whichever door it came through. The account's data comes
    first (rev 0, no hash): on a second device that is what fills it. */
 function authKeep(r){
-  CL().token=r.token;CL().user=r.user;CL().rev=0;CL().hash=null;save();
+  CL().token=r.token;CL().user=r.user;CL().lastUid=r.user&&r.user.id||'';CL().rev=0;CL().hash=null;save();
 }
 /* Signed out: this phone forgets the account. The next account on this phone
    has not been sent the photo yet. */

@@ -45,9 +45,37 @@ async function authLanding(){
   if(err){toast(err);return false}
   try{
     const r=await api('auth/exchange',{method:'POST',body:{code}});
+    if(authMergeAsk(r))return true;
     authLanded(r);
     return true;
   }catch(e){toast(tr(e.message)||'Не вдалось завершити вхід');return false}
+}
+/* A sign-in that arrived through the address bar (a letter's link, Google)
+   was not typed on this phone, so before anything this phone holds goes to
+   the account, the person is asked — when the phone has records of its own
+   and the account is not the one it last used. Nothing is synced or pushed
+   until they say yes; No signs the new session out again. The six-digit code
+   typed here is the person's own act and is not asked about. */
+function authHasData(){
+  return typeof SYNC_HISTORY!=='undefined'&&SYNC_HISTORY.some(h=>{const v=h[1](ST);return Array.isArray(v)&&v.length>0});
+}
+function authMergeAsk(r){
+  const was=CL().lastUid||(CL().user&&CL().user.id)||'';
+  if(!r||!r.user||!authHasData()||was===r.user.id)return false;
+  window.__authAsk=r;
+  const who='@'+r.user.handle;
+  sheet('<h3>'+esc(t('auth.mergeTitle',{who}))+'</h3>'+
+    '<p class="muted sm">'+esc(t('auth.mergeBody',{who}))+'</p>'+
+    '<div class="row" style="margin-top:14px"><button class="btn grow" onclick="authMergeNo()">'+esc(t('auth.mergeNo'))+'</button>'+
+    '<button class="btn primary grow" onclick="authMergeYes()">'+esc(t('auth.mergeYes'))+'</button></div>');
+  return true;
+}
+function authMergeYes(){const r=window.__authAsk;window.__authAsk=null;if(r)authLanded(r)}
+function authMergeNo(){
+  const r=window.__authAsk;window.__authAsk=null;closeSheet();
+  /* The session the link made is ended on the server; this phone never kept it. */
+  if(r&&r.token)fetch('/api/auth/logout',{method:'POST',headers:{authorization:'Bearer '+r.token}}).catch(()=>{});
+  toast(t('auth.mergeKept'));
 }
 /* What happens once a session exists, whichever door it came through. */
 function authLanded(r){
