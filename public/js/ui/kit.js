@@ -646,8 +646,11 @@ function padOpen(el){
   document.querySelectorAll('[data-pad].padon').forEach(function(x){x.classList.remove('padon')});
   el.classList.add('padon','fresh');
   const r=document.documentElement;
-  r.classList.add('pad');
+  /* The room first, then the class: html.pad drops the tab bar's room from the
+     page at once, and with --padh not yet set a page scrolled to its end was
+     clamped up by that much — the field jumped 64 px (food phase, 15 Dec). */
   r.style.setProperty('--padh',p.offsetHeight+'px');
+  r.classList.add('pad');
   kitFit();
   /* A pad that comes in slides up from below (kpadin, 180 ms ease-out); the
      bar rides on it the same way instead of jumping to its final place and

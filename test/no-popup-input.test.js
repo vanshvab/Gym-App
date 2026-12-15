@@ -75,7 +75,8 @@ t('no popup carries a search',function(){
 
 t('the popups that still take typing are the ones listed, and no others',function(){
   const has=Object.keys(P).filter(function(n){
-    return /<input|<textarea/.test(P[n].body);
+    /* the app's own number pad is typing too (kit.js uiPadField, and the food area's boxes around it) */
+    return /<input|<textarea|uiPadField\(|fdPadBox\(|fdPadField\(/.test(P[n].body);
   }).sort();
   const want=STILL_TYPING.slice().sort();
   const added=has.filter(n=>want.indexOf(n)<0);
