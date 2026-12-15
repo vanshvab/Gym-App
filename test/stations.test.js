@@ -160,6 +160,39 @@ t('for every place and every number of days, the programme onboarding picks surv
   is(bad.slice(0,12),[]);
 });
 
+/* ---- 6. what the home plan's hamstring slot really trains (Ivan, 15 Dec: «Сам розберись, професійно») ----
+   The Nordic Curl needs an anchor. With no equipment the only bodyweight isolation that named the hamstrings as its
+   target used to be Downward Dog, so fixPlan() made a home plan "train" the hamstrings with a yoga stretch. The stretch
+   is no longer a set (S24, P10); the slider leg curl stands on a towel or socks, so it is the stand-in, set for set.
+   Expected by hand: every Nordic Curl slot of the programme becomes s_slider_leg_curl with the same sets, and the
+   week's hamstring direct sets are the Nordic Curl sets the programme wrote. */
+t('a home plan trains the hamstrings with a real hamstring movement, not a yoga stretch',()=>{
+  const nordic=byName('Nordic Curl').id, slider=byName('Slider Leg Curl').id, dog=byName('Downward Dog').id;
+  const cases=[['home',2],['home',3],['home',4],['home',5],['home',6],['street',2]];
+  cases.forEach(([place,days])=>{
+    const have=A.STATION_PRESET[place].slice();
+    const pick=A.obProgram({place,have},days);
+    fresh(have.slice());
+    const prog=A.programDays(pick.id,'',pick.per), fixed=A.fixPlan(prog).days, tag=place+' '+days+'d '+pick.id+': ';
+    let want=0,got=0;
+    prog.forEach((d,di)=>d.slots.forEach((s,si)=>{
+      if(s.exId!==nordic)return; want+=s.sets;
+      const f=fixed[di].slots.find(x=>x.exId===slider);
+      ok(f,tag+d.name+': the Nordic Curl was not replaced by the slider leg curl');
+      is(f.sets,s.sets,tag+d.name+' sets: ');
+    }));
+    ok(want>0,'ASSUMPTION BROKEN: '+tag+'the programme has no Nordic Curl');
+    fixed.forEach(d=>d.slots.forEach(s=>{
+      ok(s.exId!==dog,tag+'Downward Dog is in the plan');
+      const e=A.exById(s.exId); ok(e&&A.exCountsVolume(e),tag+s.exId+' is not a working set');
+      if(e.pri.indexOf('hams')>=0)got+=s.sets;
+    }));
+    is(got,want,tag+'hamstring direct sets a week: ');
+  });
+  fresh(A.STATION_PRESET.garage.concat(['nordic']));
+  is(A.exBlocked(nordic),null,'with an anchor the Nordic Curl stays: ');
+});
+
 (async()=>{
 for(const [n,f] of T){try{await f();pass++;console.log('ok  ',n)}catch(e){fail++;console.log('FAIL',n,'—',e.message)}}
 console.log(pass+' passed, '+fail+' failed');process.exit(fail?1:0);

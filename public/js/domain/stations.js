@@ -247,7 +247,9 @@ function stationNeed(ex){
     else if(has(/^Nordic Curl/))add('nordic');
     else if(has(/Back Extension/))add('hyper');
     else if(has(/Ab Wheel/))add('abwheel');
-    else if(has(/Slider|Stability Ball|Adductor Slide/))add('ball');
+    /* The slider leg curl needs no kit: a towel or socks on a smooth floor slide as well as sliders do, and its own
+       technique says so (Ivan's choice, 15 Dec: until then the home plan's hamstrings were a yoga stretch). */
+    else if(has(/Slider|Stability Ball|Adductor Slide/)&&!has(/^Slider Leg Curl$/))add('ball');
     else if(has(/Box Jump|Bench Dip|Decline (Crunch|Sit Up|Push Up)|Incline Push Up/))add(has(/Box Jump/)?'box':'bench');
     /* extra weight has to hang on something: a belt, a vest, a dumbbell between the feet (ALT) */
     if(has(/^Weighted (Pull Up|Chin Up|Dip)$/))add('dipbelt');
