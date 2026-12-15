@@ -63,23 +63,42 @@ function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       const sp=sndPlay;sndPlay=function(k){__heard.push(['snd',k]);try{return sp.apply(this,arguments)}catch(e){}}};
     await pg.evaluate(SETUP);await pg.waitForTimeout(300);
     await pg.evaluate(EAR);
+    /* Stop the page's clock a moment ahead of where it is. Only then does runFor
+       fire each timer on its own time; a jump (pauseAt) fires every timer due on
+       the way at the moment it lands. A machine slow enough to pass that moment
+       first is asked again. */
+    const FREEZE=async()=>{for(;;){const now=await pg.evaluate(()=>Date.now());
+      try{await pg.clock.pauseAt(now+300);return}catch(e){if(!/past/.test(e.message))throw e}}};
     const S=()=>pg.evaluate(()=>{const b=document.getElementById('stb_0_0'), s=ST.draft.entries[0].sets[0];
       return{btn:b&&b.textContent.trim(),lab:b&&b.getAttribute('aria-label'),st:ST.draft.stimer,sec:s.sec,done:s.done,rest:!!ST.draft.rest}});
 
     await t('Stretching had no countdown: the play key of a timed set starts one from its target · '+at,async()=>{
       const b=await S();
       ok(b.btn===''&&b.lab,'the key is not there or has no name: '+JSON.stringify(b));
-      await pg.tap('#stb_0_0');await pg.clock.runFor(5000);
-      const a=await S();
-      is([a.st&&a.st.total,a.btn],[60,'0:55']);
+      /* The page's clock stands still from before the tap, then runs on to the
+         very tick 55 s are left: the key says 0:55 there, not the 0:56 a redraw
+         a quarter second behind still showed. */
+      await FREEZE();
+      /* The landing of the freeze lines every repeating timer up on itself; the
+         tap comes 137 ms later, off that beat, as a thumb would. */
+      await pg.clock.runFor(137);
+      await pg.tap('#stb_0_0');
+      const T=await pg.evaluate(()=>[Date.now(),ST.draft.stimer&&ST.draft.stimer.end]);
+      await pg.clock.runFor(T[1]-55000-T[0]);
+      const a=await S(), left=await pg.evaluate(()=>fmtClock(stimLeft(ST.draft.stimer,Date.now())));
+      await pg.clock.resume();
+      is([a.st&&a.st.total,a.btn,left],[60,'0:55','0:55']);
     });
     await t('the time left shows in the workout bar away from the logger · '+at,async()=>{
-      await pg.evaluate(()=>{NAV=[];TAB='health';render()});await pg.clock.runFor(1000);
+      await pg.evaluate(()=>{NAV=[];TAB='health';render()});
+      /* The page's clock is stopped and run 1.3 s on, each timer on its own time;
+         the bar and the time left are read on that one frozen tick: the same second. */
+      await FREEZE();await pg.clock.runFor(1300);
       const r=await pg.evaluate(()=>{const e=document.getElementById('wkset');return{bar:e&&!e.hidden?e.textContent:null,left:fmtClock(stimLeft(ST.draft.stimer,Date.now()))}});
+      await pg.clock.resume();
       await pg.evaluate(()=>{TAB='train';openLog()});await pg.clock.runFor(250);
-      /* Read a moment apart, so within a second of each other. */
-      const sec=x=>+x.split(':')[0]*60+ +x.split(':')[1], b=r.bar&&r.bar.match(/(\d+:\d\d)$/);
-      ok(r.bar&&/^(Set|Сет) 0:5\d$/.test(r.bar)&&b&&Math.abs(sec(b[1])-sec(r.left))<=1,'the bar says '+r.bar+', the timer '+r.left);
+      const b=r.bar&&r.bar.match(/(\d+:\d\d)$/);
+      ok(r.bar&&/^(Set|Сет) 0:5\d$/.test(r.bar)&&b&&b[1]===r.left,'the bar says '+r.bar+', the timer '+r.left);
     });
     await t('a tap pauses it and nothing moves; another goes on · '+at,async()=>{
       await pg.tap('#stb_0_0');const a=await S();await pg.clock.runFor(7000);const b=await S();

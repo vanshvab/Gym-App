@@ -1353,6 +1353,7 @@ function stimDraw(){
   if(STIMDRAWN&&STIMDRAWN!==id){const b=document.getElementById(STIMDRAWN),m=/^stb_(\d+)_(\d+)$/.exec(STIMDRAWN);if(b&&m)stimPaint(b,null,+m[1],+m[2])}
   STIMDRAWN=id;
   const b=id&&document.getElementById(id); if(b)stimPaint(b,st,st.ei,st.si);
+  stimSchedule();
 }
 function stimTap(ei,si){
   const d=ST.draft; if(!d)return;
@@ -1410,7 +1411,17 @@ function stimEverySet(ei,v){
   ST.settings.ibeep=Object.assign({},ST.settings.ibeep||{},{[en.exId]:Math.max(0,Math.round(+v||0))});
   save();closeSheet();
 }
-setInterval(function(){if(ST.draft&&ST.draft.stimer&&ST.draft.stimer.end){stimCue();stimDraw();tickWorkoutBar()}},250);
+/* The next redraw lands on the countdown's own next whole second. A fixed
+   250 ms beat lagged it by up to a quarter second, so the key could still say
+   0:56 when 55 s were left while the bar, drawn later, already said 0:55.
+   The beeps and the end fall on whole seconds too, so they come on time. */
+let STIMT=0;
+function stimSchedule(){
+  clearTimeout(STIMT); STIMT=0;
+  const st=ST.draft&&ST.draft.stimer; if(!st||!st.end)return;
+  const r=stimRem(st,Date.now());
+  STIMT=setTimeout(function(){STIMT=0;stimCue();stimDraw();tickWorkoutBar()},r<=0?0:(r%1000)||1000);
+}
 
 /* ---------- finish: feedback belongs to the muscle group ----------
    RP reads soreness, pump and performance per muscle group. Two are asked;
