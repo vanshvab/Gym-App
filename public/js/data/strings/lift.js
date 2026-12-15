@@ -70,6 +70,8 @@ strings('exp',{
   /* the exercise page: two tabs, Statistics first (Ivan, 15 Dec) */
   tabs:     ['Exercise page','Сторінка вправи'],
   tabStats: ['Statistics','Статистика'],
+  metricLabel: ['What the chart shows','Що показує графік'],
+  periodLabel: ['Chart period','Період графіка'],
   tabTech:  ['Technique','Техніка'],
   toTech:   ['See the technique','Переглянути техніку'],
   /* History, folded to one row (Ivan, 15 Dec: «щоб вона відкривалася по кліку») */

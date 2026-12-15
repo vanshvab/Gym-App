@@ -56,9 +56,9 @@ function exProgress(rows,id){
       '<span class="tiny dim">'+esc(lab)+ab+' · '+esc(t('exp.latest'))+(f.length>1?' · '+esc(span):'')+'</span></div>';
   }
   return'<div class="card exprog">'+
-    '<div class="seg exseg" role="group">'+Object.keys(EXMS).map(m=>'<button aria-pressed="'+(EXMETRIC===m)+'" onclick="exSet(\'m\',\''+m+'\')">'+esc(t(EXMS[m]))+'</button>').join('')+'</div>'+
+    uiSeg({id:'exmetric',label:t('exp.metricLabel'),cur:EXMETRIC,act:"exSet('m',{v})",items:Object.keys(EXMS).map(m=>[m,t(EXMS[m])])})+
     hero+'<div class="chartbox">'+exChart(rows,id)+'</div>'+
-    '<div class="seg exseg sm" role="group">'+Object.keys(EXPERS).map(p=>'<button aria-pressed="'+(EXPER===p)+'" onclick="exSet(\'p\',\''+p+'\')">'+esc(t(EXPERS[p]))+'</button>').join('')+'</div></div>';
+    uiSeg({id:'exper',label:t('exp.periodLabel'),cur:EXPER,act:"exSet('p',{v})",items:Object.keys(EXPERS).map(p=>[p,t(EXPERS[p])])})+'</div>';
 }
 /* The same rows as numbers, newest first: five, the rest a tap away. */
 function exTable(rows){
