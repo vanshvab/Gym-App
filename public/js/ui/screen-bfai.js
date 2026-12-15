@@ -241,7 +241,7 @@ function bfaiContext(){
   const wp=typeof weightPace==='function'?weightPace():null;
   const rows=(ST.profile.ms||[]).filter(r=>r&&r.date).slice().sort((a,b)=>a.date<b.date?1:-1), m=rows[0]||{};
   const n=v=>Number.isFinite(+v)&&+v>0?+v:undefined;
-  return{kg:wp?Math.round(wp.kg*10)/10:undefined,kgWeek:wp?Math.round(wp.perWeek*100)/100:undefined,waist:n(m.waist),neck:n(m.neck),abdomen:n(m.abdomen)};
+  return{kg:wp?Math.round(wp.kg*10)/10:undefined,kgWeek:wp?Math.round(wp.perWeek*100)/100:undefined,waist:n(m.waist),neck:n(m.neck),abdomen:n(m.abdomen),hips:n(m.hips)};
 }
 async function bfaiSend(set){
   const out={};
