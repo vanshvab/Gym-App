@@ -326,11 +326,11 @@ const EXN={
  s_romanian_deadlift:['Румунська тяга','rdl, румунка, румунська станова, румынская тяга, румынка'],
  s_lying_leg_curl:['Згинання ніг лежачи','leg curl, prone leg curl, згинання, сгибание ног, сгибание ног лежа'],
  s_seated_leg_curl:['Згинання ніг сидячи','seated hamstring curl'],
- s_stiff_leg_deadlift:['Станова тяга на прямих ногах','sldl, straight leg deadlift, straight leg deadlift'],
+ s_stiff_leg_deadlift:['Станова тяга на прямих ногах','sldl, straight leg deadlift, мертва тяга, мертвая тяга'], // cyr-ok: catalogue name and the words people type to find it (search aliases, never drawn)
  s_dumbbell_romanian_deadlift:['Румунська тяга з гантелями','db rdl, romanian deadlift dumbbell'],
  s_single_leg_romanian_deadlift:['Румунська тяга на одній нозі','single leg rdl, one leg rdl'],
  s_smith_machine_romanian_deadlift:['Румунська тяга в машині Сміта','smith rdl, romanian deadlift smith machine, deadlift smith machine'],
- s_good_morning:['Нахили зі штангою на плечах','good mornings, ранковий нахил'],
+ s_good_morning:['Нахили зі штангою на плечах','good mornings, ранковий нахил, гуд морнінг'], // cyr-ok: catalogue name and the words people type to find it (search aliases, never drawn)
  s_deficit_deadlift:['Станова тяга з підвищення','deficit pull'],
  s_dumbbell_deadlift:['Станова тяга з гантелями','db deadlift, deadlift dumbbell'],
  s_kettlebell_deadlift:['Станова тяга з гирею','kb deadlift'],
@@ -377,7 +377,7 @@ const EXN={
  s_hanging_leg_raise:['Підйом ніг у висі','вис підйом ніг, hanging raise, hlr'],
  s_ab_wheel:['Ролик для преса','ab roller, rollout, колесо'],
  s_plank:['Планка','планка'],
- s_crunch:['Скручування','скручування, ab crunch'],
+ s_crunch:['Скручування','скручування, ab crunch, кранчі'], // cyr-ok: catalogue name and the words people type to find it (search aliases, never drawn)
  s_weighted_crunch:['Скручування з обтяженням','plate crunch'],
  s_decline_crunch:['Скручування на похилій лаві','decline ab crunch, decline crunch weighted'],
  s_machine_crunch:['Скручування в тренажері','ab machine, crunch machine, crunch machine'],

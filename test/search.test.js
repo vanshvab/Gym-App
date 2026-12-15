@@ -87,6 +87,40 @@ t('every synonym in the table actually fires',()=>{
   is(dead,[],'synonyms that find nothing:');
 });
 
+t('"triceps extentio" said Nothing found until the last letter was typed',()=>{
+  /* A friend of Ivan's, 15 Dec, Add exercise in a workout: typing
+     "triceps extentio" showed "Nothing found", and the movements appeared
+     only once the word was finished. Every prefix of the query, from the
+     moment the second word has started, must find a Triceps Extension
+     movement — with the typo ("extentio", t for s) and without it. The
+     expected ids are the catalogue's triceps extensions: a target of
+     triceps and "Extension" in the English name, counted off the data. */
+  const ext=new Set(O.CAT.filter(e=>(e.pri||[]).indexOf('triceps')>=0&&/Triceps Extension/.test(e.name)).map(e=>e.id));
+  ok(ext.size>=3,'the catalogue has triceps extensions: '+ext.size);
+  ['triceps extentio','triceps extensio'].forEach(full=>{
+    for(let i='triceps e'.length;i<=full.length;i++){
+      const q=full.slice(0,i), r=O.searchEx(q,O.CAT);
+      ok(r.length,'"'+q+'" found nothing');
+      ok(ext.has(r[0].id),'"'+q+'" put '+r[0].name+' first, not a triceps extension');
+    }
+  });
+  /* Order-free, as in Hevy and Strong. */
+  ok(ext.has(first('extentio triceps')),'"extentio triceps" ');
+});
+
+t('a typo in the word being typed still finds the lift, in Ukrainian too',()=>{
+  /* «розгимання» is «розгинання» with one letter wrong; half typed, it is
+     a prefix of nothing, and only the near miss on the start of the word
+     can find it. */
+  ok(O.searchEx('трицепс розгиман',O.CAT).some(e=>e.pri.indexOf('triceps')>=0),'«трицепс розгиман» ');
+  ok(within('bench pres','s_bench_press',3),'"bench pres" ');
+  /* A real match still beats a near miss: the near-miss pass is reached
+     only when nothing matched exactly. */
+  is(first('triceps pushdown'),'s_triceps_pushdown','"triceps pushdown" ');
+  /* Short stubs stay strict: four letters do not reach for near misses. */
+  is(O.searchEx('trxc',O.CAT).length,0,'"trxc" ');
+});
+
 /* ---------- narrowing ---------- */
 
 t('every muscle and every piece of equipment belongs to exactly one group',()=>{
