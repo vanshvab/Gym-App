@@ -74,14 +74,27 @@ t('nothing else is asked: no Workers AI, even when its binding is there',async()
   await W.call('POST','food/label',{image:IMG,step:1},me);
   is(ran,0);
 });
-t('a provider that is down, rate-limited or hangs gives {off:"down"} and costs nothing; the phone then asks step 2',async()=>{
-  for(const bad of [503,429,'hang']){
+t('a provider that is down or rate-limited gives {off:"down"} and costs nothing; the phone then asks step 2',async()=>{
+  for(const bad of [503,429]){
     const seen=[];const W=await boot({net:net({deepseek:bad},seen),env:ENV}),me=W.user('ivan');
     const r=await W.call('POST','food/label',{image:IMG,step:1},me);
-    const slow=bad==='hang';
-    is([r.data.off,r.data.reason,r.data.provider,r.data.status],[true,slow?'slow':'down','deepseek',slow?0:bad],String(bad));
+    is([r.data.off,r.data.reason,r.data.provider,r.data.status],[true,'down','deepseek',bad],String(bad));
     is(W.DB.db.prepare('SELECT COUNT(*) n FROM ai_calls').get().n,0,'released, not counted: '+bad);
   }
+});
+/* A call cut at our deadline was sent, and the provider bills it as a rule:
+   it is counted at its reservation. DeepSeek flash is $0.30 in and $1.20 out
+   per 1M tokens; the reservation is at least the picture (1 600 tokens in)
+   and the 700 tokens asked for: 0.0016 × 0.30 + 0.0007 × 1.20
+   = $0.00048 + $0.00084 = $0.00132, plus the prompt's own tokens. */
+t('a label read that times out is counted at its estimate, not released',async()=>{
+  const seen=[];const W=await boot({net:net({deepseek:'hang'},seen),env:ENV}),me=W.user('ivan');
+  const r=await W.call('POST','food/label',{image:IMG,step:1},me);
+  is([r.data.off,r.data.reason,r.data.provider,r.data.status],[true,'slow','deepseek',0]);
+  const rows=W.DB.db.prepare('SELECT provider,model,tok_in,tok_out,usd FROM ai_calls').all();
+  is(rows.length,1,'a timed-out call left no row');
+  is([rows[0].provider,rows[0].model,rows[0].tok_in,rows[0].tok_out],['deepseek','deepseek-flash',0,0]);
+  ok(rows[0].usd>=0.00132&&rows[0].usd<0.01,'counted at '+rows[0].usd);
 });
 t('each step is cached on its own, by the picture: the same photo again costs nothing',async()=>{
   const seen=[];const W=await boot({net:net({deepseek:ANSWER,claude:ANSWER},seen),env:ENV}),me=W.user('ivan');
@@ -115,18 +128,25 @@ t('no keys: {off:"unset"}, so the phone says it cannot read labels here',async()
 });
 /* What Ivan saw on 7 Dec: a clear label, "the table could not be read", and
    no way to tell why. A provider that refuses the request now says so, with
-   its status and its own short reason, so the phone can show it.
+   its status and its error type (never its message), so the phone can show it.
    Except Claude refusing the ACCOUNT (key, credit, spend limit): that cause
    goes to the owner's letter only (Ivan, 15 Dec: «лише мені, не
    користувачам, бо не професійно»; worker/ai-fault.js), so the phone hears
    'provider' with no status and no text. A 4xx is not billed: neither call
    stays on the ledger — a refusal kept as 'reserved' was 9 Dec's bug. */
-t('a provider that refuses (4xx) says who, the status and its own reason; a refused Claude key says nothing of the cause; neither stays on the ledger',async()=>{
+t('a provider that refuses (4xx) says who, the status and its error type, never its message on screen or in the log; a refused Claude key says nothing of the cause; neither stays on the ledger',async()=>{
   const seen=[];const W=await boot({net:net({deepseek:{status:400,type:'invalid_request_error',message:'image input is not supported by this model'},
-    claude:{status:401,type:'authentication_error',message:'invalid x-api-key'}},seen),env:ENV}),me=W.user('ivan');
-  const a=await W.call('POST','food/label',{image:IMG,step:1},me), b=await W.call('POST','food/label',{image:IMG,step:2},me);
-  is([a.data.reason,a.data.provider,a.data.status,a.data.why],['refused','deepseek',400,'image input is not supported by this model']);
+    claude:{status:401,type:'authentication_error',message:'invalid x-api-key sk-ant-***abcd'}},seen),env:ENV}),me=W.user('ivan');
+  const logs=[],keep={log:console.log,warn:console.warn,error:console.error};
+  ['log','warn','error'].forEach(k=>{console[k]=(...a)=>logs.push(a.map(String).join(' '))});
+  let a,b;
+  try{a=await W.call('POST','food/label',{image:IMG,step:1},me);b=await W.call('POST','food/label',{image:IMG,step:2},me)}
+  finally{Object.assign(console,keep)}
+  is([a.data.reason,a.data.provider,a.data.status,a.data.why],['refused','deepseek',400,'invalid_request_error']);
   is([b.data.reason,b.data.provider,b.data.status,b.data.why],['provider','claude',0,'']);
+  const all=JSON.stringify([a.data,b.data])+'\n'+logs.join('\n');
+  for(const m of ['not supported','x-api-key','sk-ant'])ok(all.indexOf(m)<0,'the provider\'s message got out: '+m);
+  ok(logs.some(l=>/400/.test(l))&&logs.some(l=>/401/.test(l)),'the status is not logged: '+logs.join(' | '));
   is(W.DB.db.prepare("SELECT COUNT(*) n FROM ai_calls WHERE kind='label'").get().n,0,'a refused call stayed on the ledger');
 });
 t('an answer wrapped in a sentence still counts and is cached',async()=>{
