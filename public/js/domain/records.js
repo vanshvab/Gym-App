@@ -51,6 +51,7 @@ function prs(exId){
    N reps, and the estimate the least help one rep would need (audit T1: the
    most help, 20 kg × 8, the weakest set of its day, read as the record). */
 const EST_MAX_REPS=10;   // @source S16
+const EST_ROUGH_REPS=15;  // @source S16
 function liftBests(exId,asOf,o){
   const day=asOf||today(), sets=[], skip=o&&o.skip;
   (ST.sessions||[]).concat((o&&o.add)||[]).forEach(s=>{
@@ -59,7 +60,7 @@ function liftBests(exId,asOf,o){
       if(isWork(x)&&x.reps>0&&x.w>=0)sets.push({x,date:s.date});
     })});
   });
-  const out={real:null,reps:{},est:null,target:null,exId:exId};
+  const out={real:null,reps:{},est:null,best:null,target:null,exId:exId};
   if(!sets.length)return out;
   const first=(a,b)=>a.date<b.date, asst=exAsst(exId), beats=(a,b)=>asst?a<b:a>b;
   sets.forEach(({x,date})=>{
@@ -74,19 +75,49 @@ function liftBests(exId,asOf,o){
   }));
   const last=sets.reduce((m,o)=>o.date>m?o.date:m,''), from=addDays(last,-LIFT_RECENT);
   let ek=0; const p0=d=>bwPart(exId,d);
-  sets.forEach(({x,date})=>{
-    if(date<from||x.reps+setRIR(x)>EST_MAX_REPS)return;   /* reps in reserve count: 10 × RIR 2 reads as a 12-rep max */
+  /* Up to EST_MAX_REPS reps first; only when the window has none, sets up to EST_ROUGH_REPS, the
+     estimate then marked rough (Reynolds 2006: the error grows past 10 reps). Ivan, 15 Dec: a lighter
+     block of 12-15 reps left the Now tile empty or on an old set. */
+  const estPass=lim=>sets.forEach(({x,date})=>{
+    if(date<from||x.reps+setRIR(x)>lim)return;   /* reps in reserve count: 10 × RIR 2 reads as a 12-rep max */
     const full=e1rm(loadOf(x,exId,date),x.reps,setRIR(x)), kg=extFor(full,exId,date), e=out.est;
     /* assisted: the least help, compared before extFor stops it at 0 (with no weigh-in, the help itself) */
     const p=asst?bwPart(exId,date):0, key=asst?(p?p-full:kg):-kg;
     if(!e||key<ek-1e-9||(Math.abs(key-ek)<=1e-9&&date>e.date)){out.est={kg,w:x.w||0,reps:x.reps,rir:setRIR(x),date,sig:liftSigned(exId)&&p0(date)?full-p0(date):null};ek=key}
   });
-  const e=out.est, r=out.real;
+  estPass(EST_MAX_REPS);
+  if(!out.est){estPass(EST_ROUGH_REPS);if(out.est)out.est.rough=true}
+  /* The best estimate ever, from any day: what the estimate now is held against
+     (Ivan, 15 Dec, Dumbbell Bench Press: «Real best 40 кг на 9 разів, і estimated max
+     39 кг, типу 1 кг under your real best … на чому воно базується, не дуже розумію»).
+     The page said the estimate sat 1 kg under the real best, a one-rep estimate set
+     against the weight of a nine-rep set: 40 × 9 is itself worth ~52 kg once. Like
+     with like: an estimate against an estimate. On the signed scale (assisted, bodyweight
+     and weighted pull-ups, chin-ups, dips) both are read above bodyweight. */
+  {
+    let bk=0;
+    const bestPass=lim=>sets.forEach(({x,date})=>{
+      if(x.reps+setRIR(x)>lim)return;
+      const full=e1rm(loadOf(x,exId,date),x.reps,setRIR(x)), kg=extFor(full,exId,date), b=out.best;
+      /* the estimate's own key: lower is better; on the signed scale, the most above bodyweight */
+      const p=asst?bwPart(exId,date):0, key=asst?(p?p-full:kg):-kg;
+      if(!b||key<bk-1e-9||(Math.abs(key-bk)<=1e-9&&date<b.date)){out.best={kg,w:x.w||0,reps:x.reps,rir:setRIR(x),date,sig:liftSigned(exId)&&p0(date)?full-p0(date):null};bk=key}
+    });
+    bestPass(EST_MAX_REPS);
+    if(!out.best){bestPass(EST_ROUGH_REPS);if(out.best)out.best.rough=true}
+  }
+  const e=out.est, r=out.real, b=out.best;
+  /* how good an estimate is, higher better: on the signed scale its sig, else the kg (less help, assisted) */
+  const good=x=>x.sig!=null?x.sig:(asst?-x.kg:x.kg);
   if(e){
     e.above=e.kg-r.w;
+    /* the estimate now against the best estimate ever, in kg (0: this is the best one; below 0: under it) */
+    e.vsBest=b&&(e.sig!=null)===(b.sig!=null)?good(e)-good(b):null; e.best=b;
     e.recent=last>=addDays(day,-LIFT_RECENT);
     const ex=exById(exId);
-    if(e.recent&&e.above>0&&!exAsst(exId)&&ex&&ex.t==='compound'){   /* a single is a goal on a main lift, not on an isolation one */
+    /* A single to aim for: today's estimate is the best estimate yet (like with like) and above the
+       heaviest weight ever moved, so the single would be a new heaviest lift. */
+    if(e.recent&&e.above>0&&b&&e.vsBest>-1e-9&&!exAsst(exId)&&ex&&ex.t==='compound'){   /* a single is a goal on a main lift, not on an isolation one */
       const q=loadStep(e.kg,0), lo=Math.ceil((r.w+e.kg)/2/q-1e-9)*q, hi=Math.floor(e.kg/q+1e-9)*q;
       if(hi>r.w&&lo<=hi)out.target={lo:Math.max(lo,r.w+q),hi};
     }

@@ -4,7 +4,8 @@
    page, Analytics (the progress list) and the session summary now read one selector,
    liftBests, and must say the same two numbers. On the owner's real Hevy export, the clock
    at 12 Feb 2026, his bench (worked by hand in test/lift-bests.test.js):
-     real best 125 kg × 1 (18 Dec 2025); estimate ~130 kg from 100 × 9 on 11 Feb, +5 kg;
+     real best 125 kg × 1 (18 Dec 2025); estimate ~130 kg from 100 × 9 on 11 Feb, the best estimated
+     single yet (100 × 39/30 = 130, first done 8 Feb; held against estimates, not the 125 kg set — Ivan, 15 Dec);
      a 127.5–130 kg single within reach.
    A session summed up that day with a 127.5 kg single beats the 125 kg single: a real record,
    starred; its estimate stays an estimate. Both languages.
@@ -18,10 +19,10 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
 async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
 
 const WANT={
-  en:{real:/125\s*kg × 1/, est:/~130 kg/, from:/from 100 kg × 9, 11 Feb/, above:/\+5 kg above your real best/,
+  en:{real:/125\s*kg × 1/, est:/~130 kg/, from:/from 100 kg × 9, 11 Feb/, above:/Your best yet/, best1:/~130 kg\s*from 100 kg × 9, 0?8 Feb/,
       target:/A 127\.5–130 kg single is within reach/, line:'Best 125 kg × 1 · estimate ~130 kg', star:/New best/,
       top:/Heaviest set yet/, rec:/Best 127\.5 kg × 1/},
-  uk:{real:/125\s*кг × 1/, est:/~130 кг/, from:/з 100 кг × 9, 11 лют/, above:/на 5 кг більше за реальний рекорд/,
+  uk:{real:/125\s*кг × 1/, est:/~130 кг/, from:/з 100 кг × 9, 11 лют/, above:/Твій найкращий досі/, best1:/~130 кг\s*з 100 кг × 9, 0?8 лют/,
       target:/127,5–130 кг на один повтор/, line:'Рекорд 125 кг × 1 · оцінка ~130 кг', star:/Новий рекорд/,
       top:/Найважчий сет/, rec:/Рекорд 127,5 кг × 1/},
 };
@@ -42,6 +43,8 @@ const WANT={
       ok(W.real.test(real),'real: '+real);
       ok(W.est.test(est)&&W.from.test(est)&&W.above.test(est),'est: '+est);
       ok(!/~/.test(real),'the real best carries no estimate mark: '+real);
+      const b1=await a.textOf('.exbest [data-k="best1"]');ok(W.best1.test(b1),'best estimated single: '+b1);
+      ok(!/real best|реальний рекорд/.test(est),'the estimate is not set against the real best: '+est);
       ok(W.target.test(await a.textOf('[data-k="target"]')),'target');
     });
 

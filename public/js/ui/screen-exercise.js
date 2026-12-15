@@ -106,12 +106,29 @@ const liftSgn=(v,plus)=>{const r=Math.round(v*10)/10;return plus?(fmtSigned(r)||
 const liftSetOf=(id,w,reps)=>id&&liftSigned(id)?t('lift.set',{w:liftSgn(liftSignW(id,w),true),reps}):liftSet(w,reps);
 function liftEstLines(e,id,r){
   if(!e)return[];
-  const sg=id&&liftSigned(id)&&e.sig!=null&&r;
   const set=liftSetOf(id,e.w,e.reps), date=exDay(e.date);
   const from=e.rir>0?t('lift.fromRir',{set,rir:e.rir,date}):t('lift.from',{set,date});
-  const d=Math.round((sg?e.sig-liftSignW(id,r.w):e.above)*10)/10;
-  const rel=Math.abs(d)<0.05?t('lift.same'):d>0?t('lift.above',{d:liftKg(d)}):t('lift.below',{d:liftKg(-d)});
-  return e.recent?[from,rel]:[from,t('lift.old',{date})];
+  const out=[from];
+  if(e.rough)out.push(t('lift.rough'));
+  /* Like with like (Ivan, 15 Dec: «… 1 кг under your real best … на чому воно базується»): now against
+     the best estimated single (both above bodyweight on the signed scale), never against the weight of
+     a set done for more reps. Grey: a fact, not a verdict. */
+  if(!e.recent)out.push(t('lift.old',{date}));
+  else if(e.vsBest!=null)out.push(e.vsBest>-0.05?t('lift.isBest'):t('lift.underBest',{d:liftKg(-Math.round(e.vsBest*10)/10)}));
+  return out;
+}
+/* An estimate as the tile prints it: above bodyweight on the signed scale, else the kg. */
+const liftEstKg=x=>x.sig!=null?t('lift.signKg',{v:liftSgn(x.sig,true)}):t('lift.estKg',{kg:liftKg(x.kg)});
+/* The estimate's (i): the three numbers in plain words, with this movement's own sets as the example. */
+function liftEstInfo(id){
+  const B=liftBests(id), e=B.est, b=B.best, r=B.real, wk=Math.round(LIFT_RECENT/7), dash='—';
+  const est=x=>x?liftEstKg(x)+', '+liftSetOf(id,x.w,x.reps):dash;
+  let h='<h3>'+esc(t('lift.records'))+'</h3><p>'+esc(t('lift.estNote',{real:r?liftSetOf(id,r.w,r.reps):dash,best:est(b),now:est(e),max:EST_MAX_REPS,wk}))+'</p>';
+  const x=b||e;
+  if(x&&x.sig==null)h+='<p>'+esc(t('lift.estHow',{set:liftSet(x.w,x.reps),kg:liftKg(x.kg)}))+'</p>';
+  if(e&&e.rir==null)h+='<p>'+esc(t('lift.estNoRir'))+'</p>';
+  if(e&&b&&e.vsBest!=null&&e.vsBest<-0.05)h+='<p>'+esc(t('lift.estOlder',{wk}))+'</p>';
+  sheet(h);
 }
 /* The same two numbers in one line (Analytics, the session summary). */
 function liftLine(B){
@@ -130,9 +147,14 @@ function exRecords(P,id){
     '<div class="exrec" data-k="real" title="'+esc(t(sg?'lift.realNoteS':'lift.realNote'))+'"><span class="tiny dim">'+esc(t('lift.real'))+'</span>'+
       (r?'<b class="num">'+W(r.w)+'<i>'+esc(t('lift.setUnit',{reps:r.reps}))+'</i></b><span class="tiny dim">'+esc(exDay(r.date))+'</span>'
         :'<b class="num">—</b><span class="tiny dim">&nbsp;</span>')+'</div>'+
-    '<div class="exrec" data-k="est" title="'+esc(t('lift.estNote'))+'"><span class="tiny dim">'+esc(t('lift.est'))+(es?liftSignInfo():abbrInfo('E1RM'))+'</span>'+
-      (e?'<b class="num">'+esc(es?t('lift.signKg',{v:liftSgn(e.sig,true)}):t('lift.estKg',{kg:liftKg(e.kg)}))+'</b>'+liftEstLines(e,id,r).map(l=>'<span class="tiny dim">'+esc(l)+'</span>').join('')
-        :'<b class="num">—</b><span class="tiny dim">&nbsp;</span>')+'</div></div>';
+    '<div class="exrec" data-k="best1"><span class="tiny dim">'+esc(t('lift.best1'))+'</span>'+
+      (B.best?'<b class="num">'+esc(liftEstKg(B.best))+'</b><span class="tiny dim">'+esc(t('lift.from',{set:liftSetOf(id,B.best.w,B.best.reps),date:exDay(B.best.date)}))+'</span>'
+        :'<b class="num">—</b><span class="tiny dim">&nbsp;</span>')+'</div>'+
+    '<div class="exrec" data-k="est" style="grid-column:1/-1"><span class="tiny dim">'+esc(t('lift.est'))+
+      /* the same (i), named as before, opening this block's own explanation; the signed scale keeps its own */
+      (es?liftSignInfo():abbrInfo('E1RM').split("abbrSheet('E1RM')").join("liftEstInfo('"+id+"')"))+'</span>'+
+      (e?'<b class="num">'+esc(liftEstKg(e))+'</b>'+liftEstLines(e,id,r).map(l=>'<span class="tiny dim">'+esc(l)+'</span>').join('')
+        :'<b class="num">—</b><span class="tiny dim">'+(r?esc(t('lift.none',{max:EST_ROUGH_REPS,wk:Math.round(LIFT_RECENT/7)})):'&nbsp;')+'</span>')+'</div></div>';
   if(B.target)h+='<p class="sm exgoal" data-k="target" style="margin:8px 0 0;color:var(--ok)">'+esc(t('lift.target',{lo:liftKg(B.target.lo),hi:liftKg(B.target.hi)}))+'</p>';
   h+='<div class="exrecs" style="margin-top:10px">'+
     (P.bsv?'<div class="exrec"><span class="tiny dim">'+esc(t('lift.bestSet'))+'</span><b class="num">'+esc(W(P.bsw))+'<i>'+esc(t('lift.setUnit',{reps:P.bsr}))+'</i></b><span class="tiny dim">&nbsp;</span></div>':'')+
