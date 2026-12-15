@@ -260,6 +260,17 @@ Each needs a test on combined data (rule E).
    - **Hand-off from ⌚:** the parts reader (`piParts` / `piReadParts` / `piMergeParts` in data/program-import.js) already returns days in page order with their week in the name; T52 (rule-based table reader, AI only for pages the rule could not read) plugs in before it.
    - **Tests:** both of Ivan's real programs give the numbers in program-import.md §2; a 12-week guide gives 1 mesocycle × N weeks, not N × days; sync of the plan between devices.
 
+5. **My gyms: equipment tied to the gym you are in (Ivan, 15 Dec, from a new user's feedback «Прив'язка доступного спорядження до локації/залу»). Not a priority — after the P0 logger fixes. Owner 🏋 (avoid.js, stations.js), with 🧩 for the picker.**
+   - **Ivan:** «щоб можна було мати власні зали, умовно 5, в які я ходжу, або створити новий зал. І обрати, яке в кожному залі спорядження, і перед стартом тренування обирати, в якому ти залі зараз тренуєшся… щоб автоматично розуміти, що там є… побудувати розумно, прогнати кілька тестів».
+   - **Now:** one gym record (`gymState()` / `gymEdit()` in domain/avoid.js: `have` stations, `no` blocked movements, `eq`, plate/bar setup in plates.js).
+   - **Wanted:**
+     - several gyms (home, main gym, a hotel…), each with a name, its stations (`have`), blocked movements, plates and bar; create, rename, archive (never delete history: past workouts keep the gym they were done in);
+     - before a workout starts: which gym today — last used by default, and the one whose saved location is nearest when Location is on (domain/geo.js; ask, never switch silently);
+     - the plan and swaps for that session read that gym's equipment; loads step by that gym's plates/dumbbells;
+     - the current single record becomes the first gym (migration, no data lost).
+   - **Rule E:** synced (a stamped list, `at`), exported/imported, every module reads the gym of the session through one selector.
+   - **Tests:** migration of the single gym; two gyms with different stations give different swaps for the same day; the gym of a past session stays after editing gyms; sync across two devices; state-persists for the chosen gym.
+
 ## 🎨 Design & layout
 **In progress / priority (11 Dec, beta):**
 - spacing between blocks on every tab;
