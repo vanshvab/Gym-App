@@ -187,10 +187,10 @@ function setSheet(){
   /* Theme, language and units are set once and then left alone: one row
      that says what they are, the switches a tap away. */
   const thN={'':'Як у системі',dark:'Темна',light:'Світла'}[ST.settings.theme||''];
-  h+=sec('Застосунок')+'<div class="card setcard" id="p_nd">'+switchRow(t('nd.toggle'),ndOn(),'setNdS',{sub:t('nd.toggleSub')})+'</div>'+
+  h+=sec('Застосунок')+
     /* the tab shortcuts as a list, for whoever never holds a tab (ui/tabs.js, viewTabsc) */
-    (ndOn()?'<button class="card idsum" id="p_tabsc" onclick="closeSheet();go(\'tabsc\')"><span class="grow" style="min-width:0"><b>'+esc(t('tabsc.settingsRow'))+'</b>'+
-      '<small>'+esc(t('tabsc.settingsSub'))+'</small></span>'+icon('fwd',16)+'</button>':'')+
+    '<button class="card idsum" id="p_tabsc" onclick="closeSheet();go(\'tabsc\')"><span class="grow" style="min-width:0"><b>'+esc(t('tabsc.settingsRow'))+'</b>'+
+      '<small>'+esc(t('tabsc.settingsSub'))+'</small></span>'+icon('fwd',16)+'</button>'+
     '<button class="card idsum" onclick="appSheet()"><span class="grow" style="min-width:0">'+
     '<b>'+esc(tr('Тема, мова, одиниці'))+'</b><small>'+esc(tr(thN))+' · '+(LANGUAGE()==='en'?'English':'Українська')+' · '+esc(tr('кг'))+'</small></span>'+icon('fwd',16)+'</button>';
   /* Asked only of someone it can concern; the answer is already intimate. */
@@ -207,15 +207,6 @@ function setSheet(){
   if(typeof askVersion==='function')askVersion();
 }
 const EFFORT_SHORT={rir:'RIR',rpe:'RPE',none:'Не питати'};
-/* The new design, on or off: a value either way (CLAUDE.md, State). Turning it on
-   from Strategy lands on Food in its Strategy mode — the same page. A tap is an
-   answer given after the design became everyone's, so it carries newDesignAll
-   and the one-time move (ndMoveAll, app.js) never touches it. */
-function setNdS(v){
-  const on=v==='1';
-  if(on&&TAB==='strat'&&viewOf('food.scope','log')!=='strategy')viewSet('food.scope','strategy');
-  ST.settings.newDesign=on;ST.settings.newDesignAll=1;save();setSheet();render();
-}
 function setWarmS(v){ST.settings.countWarm=v==='1';save();setSheet();render()}
 /* Off is stored as false, never as a missing field (CLAUDE.md, State). */
 function setAutoWarmS(v){ST.settings.autoWarm=v==='1';save();setSheet();render()}

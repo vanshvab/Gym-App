@@ -19,14 +19,18 @@
         a reload: the move happens once.
      5. Signed in, the move runs where the account's copy arrives (syncApply): an
         arriving legacy false is moved; an arriving false that carries
-        newDesignAll (chosen after the move, on another device) is kept. */
+        newDesignAll (chosen after the move, on another device) is kept as stored.
+     6. Ivan, 15 Dec: «ця штука, її взагалі не повинна бути. Тут повинен бути
+        просто один дизайн… Він не повинен бути доступний, лише новий. Для всіх.»
+        Settings has no design switch, and no stored false — chosen on this
+        device or arriving by sync from an old one — brings the classic app back. */
 const {boot,must}=require('./probe.js');
 let pass=0,fail=0;
 async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+'\n    '+e.message)}}
 function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error(m+': got '+x+', expected '+y)}
 const VIEW={viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,timezoneId:'Europe/Oslo'};
 /* The new design's bar, written out by hand from Ivan's order (10 Dec): Health · Sport · Food · Analytics · More. */
-const NEW_BAR=['health','train','food','prog','me'], OLD_BAR=['train','food','strat','prog','me'];
+const NEW_BAR=['health','train','food','prog','me'];
 const bar=pg=>pg.evaluate(()=>{NAV=[];render();return [...document.querySelectorAll('#tabbar > button')].map(b=>((b.getAttribute('onclick')||'').match(/setTab\('(\w+)'\)/)||[])[1])});
 const reload=async pg=>{await pg.reload({waitUntil:'load'});await pg.waitForTimeout(700)};
 
@@ -55,11 +59,16 @@ const reload=async pg=>{await pg.reload({waitUntil:'load'});await pg.waitForTime
     eq(await pg.evaluate(()=>[ST.settings.newDesign,ndOn()]),[undefined,true],'setting / ndOn');
     eq(await bar(pg),NEW_BAR,'tab bar');
   });
-  await t('the switch still goes back: off from the new default stays off across a reload, never moved',async function(){
-    await pg.evaluate(()=>{setNdS('0');closeSheet()});
+  await t('one design: Settings has no design switch, and a false chosen on an old device still opens the new design after a reload',async function(){
+    const r=await pg.evaluate(()=>{setSheet();const sh=document.querySelector('#scrim .sheet');
+      const out={sheet:!!sh,row:!!document.querySelector('#p_nd'),fn:typeof setNdS,
+        text:sh?/New design|Новий дизайн/.test(sh.textContent):null};closeSheet();return out});
+    eq(r,{sheet:true,row:false,fn:'undefined',text:false},'the Settings sheet');
+    await pg.evaluate(()=>{ST.settings.newDesign=false;ST.settings.newDesignAll=1;save()});
     await reload(pg);
-    eq(await pg.evaluate(()=>[ST.settings.newDesign,ndOn()]),[false,false],'newDesign / ndOn');
-    eq(await bar(pg),OLD_BAR,'the classic bar the person chose');
+    eq(await pg.evaluate(()=>[ST.settings.newDesign,ndOn()]),[false,true],'stored false kept as it is / ndOn');
+    eq(await bar(pg),NEW_BAR,'tab bar');
+    await pg.evaluate(()=>{delete ST.settings.newDesignAll;save()});
   });
 
   /* ---------- 3. a stored false is moved once, stamped, and the move syncs ---------- */
@@ -87,13 +96,11 @@ const reload=async pg=>{await pg.reload({waitUntil:'load'});await pg.waitForTime
   });
 
   /* ---------- 4. once ---------- */
-  await t('moved once: the person switching it off afterwards stays off across a reload, and the field is kept',async function(){
-    await pg.evaluate(()=>{setNdS('0');closeSheet()});
+  await t('moved once: a false stored after the move is left as it is, and the app is still in the new design',async function(){
+    await pg.evaluate(()=>{ST.settings.newDesign=false;save()});
     await reload(pg);
-    eq(await pg.evaluate(()=>[ST.settings.newDesign,ST.settings.newDesignAll,ndOn()]),[false,1,false],'newDesign / newDesignAll / ndOn');
-    eq(await bar(pg),OLD_BAR,'the classic bar the person chose');
-    await pg.evaluate(()=>{setNdS('1');closeSheet()});
-    eq(await pg.evaluate(()=>[ST.settings.newDesign,ndOn()]),[true,true],'and back on');
+    eq(await pg.evaluate(()=>[ST.settings.newDesign,ST.settings.newDesignAll,ndOn()]),[false,1,true],'newDesign / newDesignAll / ndOn');
+    eq(await bar(pg),NEW_BAR,'the one bar');
   });
 
   /* ---------- 5. signed in: where the account's copy arrives ---------- */
@@ -106,7 +113,7 @@ const reload=async pg=>{await pg.reload({waitUntil:'load'});await pg.waitForTime
       syncApply(chosen);
       return [a,[ST.settings.newDesign,ST.settings.newDesignAll,ndOn()]]});
     eq(r[0],[true,1,true,true],'legacy false: newDesign / newDesignAll / ndOn / stamped');
-    eq(r[1],[false,1,false],'a false chosen after the move');
+    eq(r[1],[false,1,true],'a false chosen after the move: kept as stored, the design is still the new one');
   });
   if(P.errors.length){console.log('FAIL page errors: '+P.errors.slice(0,3).join(' | '));fail++}
   await P.close();

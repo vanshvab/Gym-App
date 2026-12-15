@@ -3,10 +3,6 @@
    Nothing here names a figure the app does not compute: what is not built yet
    says so ("soon"), it never shows a made-up number. */
 strings('nd',{
-  /* Not a beta any more (Ivan, 14 Dec: «Це вже не бета»): on for everyone, off goes back. */
-  toggle:     ['New design','Новий дизайн'],
-  toggleSub:  ['Health first, Sport with cycling, running and swimming, Analytics with a switch. Your data stays the same; switch it off to go back to the previous design.',
-               'Здоровʼя першим, Спорт із вело, бігом і плаванням, Аналітика з перемикачем. Дані ті самі; вимкни, щоб повернутися до попереднього дизайну.'],
   tabHealth:  ['Health','Здоровʼя'],
   tabSport:   ['Sport','Спорт'],
   tabFood:    ['Food','Їжа'],

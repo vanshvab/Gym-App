@@ -48,11 +48,15 @@ const TABS_NEW=[
    render() asks ndOn(); tabsApply() swaps the rows in place, so no reader
    keeps a stale copy. */
 const TABS=TABS_CLASSIC.slice();
-/* Whether the new design is on. It is everyone's design (Ivan, 14 Dec: "Він вже
-   має бути у всіх"): on unless the person switched it off — a stored false. A
-   false kept from the days it was opt-in is moved once where state arrives
-   (ndMoveAll, app.js); a read never writes. */
-function ndOn(){return !!(typeof ST!=='undefined'&&ST.settings&&ST.settings.newDesign!==false)}
+/* Whether the new design is on. It is the one design (Ivan, 15 Dec: "ця штука,
+   її взагалі не повинна бути. Тут повинен бути просто один дизайн… Він не
+   повинен бути доступний, лише новий. Для всіх."): on for everyone, whatever
+   ST.settings.newDesign holds — a false from an old device, arriving by sync,
+   changes nothing. The Settings switch is gone; the stored field is left as it
+   is (a read never writes) and ndMoveAll (app.js) still turns an old false into
+   true where state arrives. The classic table and its code paths stay until
+   the later cleanup ticket. */
+function ndOn(){return true}
 /* The rows for the setting, and a tab that no longer exists is resolved:
    Strategy becomes Food, Health becomes the cold tab.
    Called at the start of every render(); does nothing when nothing changed. */
@@ -62,7 +66,7 @@ function tabsApply(){
   TABS_ND=on; TABS.splice(0,TABS.length,...(on?TABS_NEW:TABS_CLASSIC));
   if(typeof SWIPE_TABS!=='undefined')SWIPE_TABS.splice(0,SWIPE_TABS.length,...tabIds(x=>x.swipe));
   if(typeof TAB!=='undefined'&&!(tabOf(TAB)&&tabOf(TAB).bar)&&TAB!=='crew'){
-    TAB=on&&TAB==='strat'?'food':tabGym();     // the Strategy mode itself is chosen by setNdS(), a person's tap — a draw writes nothing
+    TAB=on&&TAB==='strat'?'food':tabGym();     // a saved Strategy tab opens Food; a draw writes nothing
   }
   return true;
 }

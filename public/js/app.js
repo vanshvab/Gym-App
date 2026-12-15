@@ -383,8 +383,8 @@ navWrapSheets();   // the sheets that can be drawn again (ui/nav.js)
    and flipped it back. So that false is moved once: newDesign becomes true and
    newDesignAll records that the move was made. Both are plain settings, so
    save() stamps them and the sync carries them like any decision; nothing is
-   deleted. A person who switches the design after this carries newDesignAll
-   too (setNdS, screen-profile.js), so their false is never moved again.
+   deleted. Since 15 Dec there is no switch at all (Ivan: "Тут повинен бути просто один
+   дизайн"): ndOn() is always on, and this move only tidies the stored field.
    Run where state arrives, never on a read: after the page has loaded (the
    sync's baseline is taken first, so the move is stamped as a change made
    now), and — when signed in — after the account's copy has been merged in
