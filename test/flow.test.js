@@ -237,6 +237,11 @@ t('the first run can be left at every step, and going back never strands anyone'
   /* later, from the first question */
   let a=atWhat();a.tap('Пізніше — покажи застосунок');
   is([a.st.onboard.done,a.st.mesos.length,a.tabs,a.top],[true,0,true,null]);
+  /* With no plan the first run ends on Health, the first tab (Ivan, 15 Dec:
+     «Згоден з тобою»; test/onboard-skip-tab.test.js). Sport is one tap of the
+     tab bar away, and there it stands with no plan and says how to get one. */
+  is(a.js('TAB'),'health','skipping the plan lands on Health');
+  a.js("setTab('train')");
   ok(a.view.indexOf('З чого почнемо')>=0&&a.has('Обрати готову програму'),'the tab stands with no plan and says how to get one');
   a.tap('Обрати готову програму');ok(a.view.indexOf('Що тренуємо?')>=0&&a.has('‹ Назад'),'and the same question is one tap away');
 
