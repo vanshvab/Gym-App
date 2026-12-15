@@ -111,6 +111,98 @@ T2.push(['a script that index.html loads but does not exist fails the install, l
   finally{fs.readFileSync=real}
 }]);
 
+/* ---------- one build, whole ----------
+   15 Dec, Ivan mid-workout (1:18:11, 19 sets): the logger drew «That screen
+   could not be drawn … Can't find variable: uiStep». uiStep lives in kit.js
+   and arrived in the same deploy as the screen-train.js that calls it; the
+   phone ran the new screen-train.js with the old kit.js. The worker served
+   each file network-first with that file's own cache fallback, so one script
+   could come from one deploy and the next from another. Now a deploy stamps
+   its id on every address and in every file (scripts/stamp-sw.js), and the
+   worker installs one build whole or not at all. Stamped here exactly the way
+   the deploy stamps, on copies in memory. */
+const {stamp:stampSw,stampHtml,stampJs}=require('../scripts/stamp-sw.js');
+const PUBD=path.join(__dirname,'..','public');
+/* The deploy of build `id`: index.html and its scripts as Cloudflare would
+   hold them after the build step, with `stale` files still the previous
+   build's. */
+function deployed(id,stale,oldId){
+  const html0=fs.readFileSync(path.join(PUBD,'index.html'),'utf8');
+  const {html,files}=stampHtml(html0,id);
+  const map={'index.html':html};
+  for(const f of files){const src=fs.readFileSync(path.join(PUBD,f),'utf8');map[f]=stampJs(src,(stale||[]).includes(f)?oldId:id)}
+  return {map,files};
+}
+async function installBuild(sw,map){
+  const cached=new Map(), handlers={}; let deleted=[];
+  const fetchFile=async u=>{const rel=String(u).replace(/^\.\//,'').replace(/\?.*$/,'')||'index.html';
+    const key=rel==='/'?'index.html':rel;
+    if(map[key]!=null)return {ok:true,status:200,text:async()=>map[key]};
+    const f=path.join(PUBD,key);
+    return fs.existsSync(f)&&fs.statSync(f).isFile()?{ok:true,status:200,text:async()=>fs.readFileSync(f,'utf8')}:{ok:false,status:404,text:async()=>''}};
+  const self={addEventListener:(k,f)=>handlers[k]=f,skipWaiting:()=>Promise.resolve(),clients:{claim:()=>Promise.resolve()}};
+  const caches={open:async()=>({
+      addAll:async reqs=>{for(const r of reqs){const res=await fetchFile(r.url);if(!res.ok)throw new Error('addAll: '+r.url+' is '+res.status);cached.set(r.url,await res.text())}},
+      match:async u=>cached.has(u)?{text:async()=>cached.get(u)}:undefined}),
+    delete:async k=>{deleted.push(k);cached.clear();return true},keys:async()=>[]};
+  class Req{constructor(u,o){this.url=u;this.opt=o}}
+  new Function('self','caches','fetch','Request','Response',sw)(self,caches,fetchFile,Req,class{});
+  let done;handlers.install({waitUntil:p=>done=p});
+  let err=null;try{await done}catch(e){err=e}
+  return {err,cached,deleted};
+}
+T2.push(['a deploy whose scripts all carry its build installs, every script under its ?v= address',async()=>{
+  const {map,files}=deployed('bbbbbbb');
+  const r=await installBuild(stampSw(SW,'bbbbbbb'),map);
+  ok(!r.err,'install failed: '+(r.err&&r.err.message));
+  ok(r.cached.has('./js/ui/kit.js?v=bbbbbbb')&&r.cached.has('./js/ui/screen-train.js?v=bbbbbbb'),'kit.js and screen-train.js cached under the build address');
+  is2(files.filter(f=>!r.cached.has('./'+f+'?v=bbbbbbb')).length,0,'every script cached');
+}]);
+T2.push(["Can't find variable: uiStep — a stale kit.js under the new build fails the install, the old worker stays",async()=>{
+  const {map}=deployed('bbbbbbb',['js/ui/kit.js'],'aaaaaaa');
+  ok(map['js/ui/kit.js'].trimEnd().endsWith('/* overhuman-build aaaaaaa */'),'the fixture really holds the old kit.js');
+  const r=await installBuild(stampSw(SW,'bbbbbbb'),map);
+  ok(r.err,'a mixed set installed — the phone would run new screen-train.js with old kit.js');
+  ok(/kit\.js/.test(r.err.message),'the error names the file: '+r.err.message);
+  ok(r.deleted.length===1&&/^overhuman-v\d+-bbbbbbb$/.test(r.deleted[0]),'the half-filled cache is dropped: '+r.deleted.join());
+}]);
+T2.push(['an index.html from another build than the worker is not installed either',async()=>{
+  const {map}=deployed('aaaaaaa');
+  const r=await installBuild(stampSw(SW,'bbbbbbb'),map);
+  ok(r.err&&/not build bbbbbbb/.test(r.err.message),'installed a worker over another build’s page: '+(r.err&&r.err.message));
+}]);
+/* The page itself: what the running worker answers for a stamped script. */
+async function serve(sw,url,{cache={},net}){
+  const handlers={}, put=[];
+  const self={addEventListener:(k,f)=>handlers[k]=f,location:{origin:'https://overhuman.app',href:'https://overhuman.app/'},skipWaiting:()=>Promise.resolve(),clients:{claim:()=>Promise.resolve()}};
+  const caches={match:async r=>{const u=typeof r==='string'?r:r.url;return cache[u]?new Response(cache[u]):undefined},
+    open:async()=>({put:async(r,res)=>{put.push([r.url||r,await res.text()])}})};
+  let calls=0;
+  const fetchNet=async r=>{calls++;const body=net(calls);return new Response(body,{status:200,headers:{'content-type':'text/javascript'}})};
+  new Function('self','caches','fetch','Request','Response',sw)(self,caches,fetchNet,Request,Response);
+  let p;handlers.fetch({request:new Request(url),respondWith:x=>p=x});
+  const res=await p; await new Promise(r=>setTimeout(r,5));
+  return {res,calls,put};
+}
+const KIT='https://overhuman.app/js/ui/kit.js?v=bbbbbbb';
+T2.push(['the page is never handed a script from another build: stale twice is a network error, not old code',async()=>{
+  const r=await serve(SW,KIT,{net:()=>'function old(){}\n/* overhuman-build aaaaaaa */\n'});
+  ok(r.res.type==='error','served '+r.res.type+' '+r.res.status+' — old code under the new address');
+  is2(r.calls,2,'asked once more past every cache before giving up');
+  is2(r.put.length,0,'nothing stale kept');
+}]);
+T2.push(['a stale answer followed by the right build is served and kept',async()=>{
+  const good='function uiStep(){}\n/* overhuman-build bbbbbbb */\n';
+  const r=await serve(SW,KIT,{net:n=>n===1?'function old(){}\n/* overhuman-build aaaaaaa */\n':good});
+  is2(await r.res.text(),good);
+  is2(r.put.length,1,'kept for offline');
+}]);
+T2.push(['a stamped script already in the cache is served from it without the network',async()=>{
+  const r=await serve(SW,KIT,{cache:{[KIT]:'cached'},net:()=>{throw new Error('network asked')}});
+  is2(await r.res.text(),'cached');is2(r.calls,0,'network calls');
+}]);
+function is2(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
+
 (async()=>{
   for(const [n,f] of T2){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
   console.log('');
