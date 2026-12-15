@@ -321,7 +321,7 @@ function bpSlots(d){
   return'<div class="bpslots">'+BP_POSES.map(function(p){
     const has=r.poses.indexOf(p)>=0;
     return'<button type="button" class="bpslot'+(has?' has':'')+'" data-pose="'+p+'" aria-label="'+esc(bpPoseName(p))+'" onclick="bpSlotTap(\''+p+'\')">'+
-      (has?'<img data-miss="'+esc(t('body.notHereShort'))+'" data-photo="'+bpId(d,p)+'" alt="">':bpPoseIcon(p,34))+
+      (has?'<img data-miss="'+esc(t('body.notHereShort'))+'" data-photo="'+bpId(d,p)+'" alt="">':bpMan(p))+
       '<span>'+esc(bpPoseName(p))+'</span></button>';
   }).join('')+'</div>';
 }
