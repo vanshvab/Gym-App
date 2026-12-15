@@ -259,6 +259,7 @@ strings('kbar',{
   less: ['One step less', 'На крок менше'],
   more: ['One step more', 'На крок більше'],
   prev: ['As last time', 'Як минулого разу'],
+  prevSet: ['Set {n} as last time: {v}', 'Сет {n} як минулого разу: {v}'],
   next: ['Next', 'Далі'],
 });
 

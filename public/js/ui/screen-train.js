@@ -621,19 +621,29 @@ function viewLog(){
          ticks the set: shown as the placeholder — dim — never as typed. */
       const sugW=!s.done&&setSug(s,'w'), sugR=!s.done&&setSug(s,'reps');
       const dk=en.sets.length>1?delKey('','',function(){return rmSet(ei,si)},t('train.setRemoved',{n:si+1})):'';
-      h+='<div class="setwrap"><div class="setrow '+(s.done?'done':'')+'"'+(dk?' data-del="'+dk+'"':'')+'>'+
+      /* The app's own set pad (kit.js, data-pad="set"), never the system
+         keyboard: iOS put its own bar over it, half the screen went, and the
+         page jumped as the keyboard and the browser each scrolled to the box
+         (Ivan, 15 Dec). The group gives Next its order; a ticked set is skipped. */
+      const PK=st=>'autocomplete="off" data-pad="set" data-padgroup="log" data-step="'+st+'"'+(s.done?' data-padskip':'');
+      h+='<div class="setwrap"><div class="setrow '+(s.done?'done':'')+'" data-padrow'+(dk?' data-del="'+dk+'"':'')+'>'+
         '<button class="n" data-t="'+setMark(s,en,si)+'" onclick="setTypeSheet('+ei+','+si+')" aria-label="Тип сета">'+setMark(s,en,si)+'</button>'+
-        '<div class="prev">'+prevCell+'</div>'+
+        /* Last time's numbers, a tap puts them in the row ("as last time",
+           once the ⇄ key on the keyboard's bar: Ivan, 15 Dec, «Кнопка зі
+           стрілочками не зробила нічого» — on a set with no last time it had
+           nothing to put, and here there is then nothing to tap). */
+        (ps&&!s.done?'<button type="button" class="prev" onclick="logPrev('+ei+','+si+')" aria-label="'+esc(t('kbar.prevSet',{n:si+1,v:String(prevCell).replace(/<[^>]+>/g,'')}))+'">'+prevCell+'</button>':
+          '<div class="prev">'+prevCell+'</div>')+
         (tk==='dur'?'<span></span>'+
           /* One block, in minutes: nothing else is asked for. */
-          '<input type="text" inputmode="decimal" autocomplete="off" aria-label="'+esc(t('a11y.setMin',{n:si+1}))+'" id="sr_'+ei+'_'+si+'" value="'+(s.sec>0?Math.round(s.sec/6)/10:'')+'" placeholder="'+(en.tgt&&en.tgt.sec?Math.round(en.tgt.sec/60):(ps&&ps.sec?Math.round(ps.sec/60):'хв'))+'" oninput="setVal('+ei+','+si+',\'min\',this.value)">':
+          '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setMin',{n:si+1}))+'" id="sr_'+ei+'_'+si+'" value="'+(s.sec>0?Math.round(s.sec/6)/10:'')+'" placeholder="'+(en.tgt&&en.tgt.sec?Math.round(en.tgt.sec/60):(ps&&ps.sec?Math.round(ps.sec/60):'хв'))+'" oninput="setVal('+ei+','+si+',\'min\',this.value)">':
         tk==='time'?'<span></span>'+
-          '<input type="number" inputmode="numeric" aria-label="'+esc(t('a11y.setSec',{n:si+1}))+'" id="sr_'+ei+'_'+si+'" value="'+(s.sec===''||s.sec==null?'':s.sec)+'" placeholder="'+((en.tgt&&en.tgt.sec)||(ps&&ps.sec)||'сек')+'" oninput="setVal('+ei+','+si+',\'sec\',this.value)">':
+          '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setSec',{n:si+1}))+'" id="sr_'+ei+'_'+si+'" value="'+(s.sec===''||s.sec==null?'':s.sec)+'" placeholder="'+((en.tgt&&en.tgt.sec)||(ps&&ps.sec)||'сек')+'" oninput="setVal('+ei+','+si+',\'sec\',this.value)">':
         tk==='dist'?
-          '<input type="text" inputmode="decimal" autocomplete="off" aria-label="'+esc(t('a11y.setKm',{n:si+1}))+'" id="sw_'+ei+'_'+si+'" value="'+(s.km===''||s.km==null?'':s.km)+'" placeholder="'+((ps&&ps.km)||'км')+'" oninput="setVal('+ei+','+si+',\'km\',this.value)">'+
-          '<input type="text" inputmode="decimal" autocomplete="off" aria-label="'+esc(t('a11y.setMin',{n:si+1}))+'" id="sr_'+ei+'_'+si+'" value="'+(s.sec>0?Math.round(s.sec/6)/10:'')+'" placeholder="'+(en.tgt&&en.tgt.sec?Math.round(en.tgt.sec/60):(ps&&ps.sec?Math.round(ps.sec/60):'хв'))+'" oninput="setVal('+ei+','+si+',\'min\',this.value)">':
-        '<input type="text" inputmode="decimal" autocomplete="off"  step="0.5" aria-label="'+esc(t('a11y.setW',{n:si+1}))+'" id="sw_'+ei+'_'+si+'"'+bad('w')+' data-prev="'+(ps&&ps.w!==''&&ps.w!=null?wShow(ps.w,en.exId):'')+'" value="'+(s.w===''||sugW?'':wShow(s.w,en.exId))+'" placeholder="'+(sugW?wShow(s.w,en.exId):tk==='reps'?'0':pw)+'" oninput="setVal('+ei+','+si+',\'w\',this.value)">'+
-        '<input type="number" inputmode="numeric" aria-label="'+esc(t('a11y.setReps',{n:si+1}))+'" id="sr_'+ei+'_'+si+'"'+bad('reps')+' data-prev="'+(ps&&ps.reps?ps.reps:'')+'" value="'+(s.reps===''||sugR?'':s.reps)+'" placeholder="'+(sugR?s.reps:pr)+'" oninput="setVal('+ei+','+si+',\'reps\',this.value)">')+
+          '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setKm',{n:si+1}))+'" id="sw_'+ei+'_'+si+'" value="'+(s.km===''||s.km==null?'':s.km)+'" placeholder="'+((ps&&ps.km)||'км')+'" oninput="setVal('+ei+','+si+',\'km\',this.value)">'+
+          '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setMin',{n:si+1}))+'" id="sr_'+ei+'_'+si+'" value="'+(s.sec>0?Math.round(s.sec/6)/10:'')+'" placeholder="'+(en.tgt&&en.tgt.sec?Math.round(en.tgt.sec/60):(ps&&ps.sec?Math.round(ps.sec/60):'хв'))+'" oninput="setVal('+ei+','+si+',\'min\',this.value)">':
+        '<input type="text" inputmode="none" '+PK(2.5)+' aria-label="'+esc(t('a11y.setW',{n:si+1}))+'" id="sw_'+ei+'_'+si+'"'+bad('w')+' data-prev="'+(ps&&ps.w!==''&&ps.w!=null?wShow(ps.w,en.exId):'')+'" value="'+(s.w===''||sugW?'':wShow(s.w,en.exId))+'" placeholder="'+(sugW?wShow(s.w,en.exId):tk==='reps'?'0':pw)+'" oninput="setVal('+ei+','+si+',\'w\',this.value)">'+
+        '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setReps',{n:si+1}))+'" id="sr_'+ei+'_'+si+'"'+bad('reps')+' data-prev="'+(ps&&ps.reps?ps.reps:'')+'" value="'+(s.reps===''||sugR?'':s.reps)+'" placeholder="'+(sugR?s.reps:pr)+'" oninput="setVal('+ei+','+si+',\'reps\',this.value)">')+
         (eff&&timed?'<span></span>':'')+
         (eff&&!timed?'<button class="fbtn'+(v&&v.flags.some(x=>x.field==='rir')?' oddin':'')+'" aria-label="'+esc(t('a11y.setRir',{n:si+1}))+'" id="sf_'+ei+'_'+si+'" aria-pressed="'+(!!s.fail)+'" onclick="rirPad('+ei+')">'+
           (s.fail?'0':(s.rir===''?icon('effort',20):effortLabel(rirToShown(s.rir))))+'</button>':'')+
@@ -718,6 +728,20 @@ function setVal(ei,si,k,v){
   s[k]=(v===''||n===null||isNaN(n))?'':(k==='w'?Math.round(n/wK(ST.draft.entries[ei].exId)*1000)/1000:n);
   save();updateHeader();refreshOdd(ei);
 }
+/* The row as last time: each box of the set takes last time's number, as if
+   typed (setVal), and the boxes show it at once without drawing the list again. */
+function logPrev(ei,si){
+  const d=ST.draft, en=d&&d.entries[ei], s=en&&en.sets[si]; if(!s||s.done)return;
+  const prev=lastPerf(en.exId,d.id), pw=prev?prev.entry.sets.filter(x=>!x.warm):[];
+  const wi=en.sets.slice(0,si).filter(x=>!x.warm).length, ps=!s.warm&&pw[wi]&&pw[wi].done?pw[wi]:null;
+  if(!ps)return;
+  const tk=exTrack(exById(en.exId)), put=(id,k,v)=>{const el=$('#'+id+'_'+ei+'_'+si);if(el)el.value=v;setVal(ei,si,k,v)};
+  if(tk==='time')put('sr','sec',String(ps.sec||''));
+  else if(tk==='dur')put('sr','min',ps.sec>0?String(Math.round(ps.sec/6)/10):'');
+  else if(tk==='dist'){put('sw','km',ps.km===''||ps.km==null?'':String(ps.km));put('sr','min',ps.sec>0?String(Math.round(ps.sec/6)/10):'')}
+  else{put('sw','w',ps.w===''||ps.w==null?'':String(wShow(ps.w,en.exId)));put('sr','reps',ps.reps===''||ps.reps==null?'':String(ps.reps))}
+  if(typeof haptic==='function')haptic('tap');
+}
 /* ---------- strange data ----------
    The judgement is domain/validate.js; this only draws it. A flagged box gets
    a coloured edge and one sentence under the row. Nothing is refused: the set
@@ -774,7 +798,8 @@ function logShowEntry(ei){
 function oddFocus(ei,si,f){
   if(!onLog())openLog();
   const el=$('#'+(f==='w'?'sw_':'sr_')+ei+'_'+si); if(!el)return;
-  el.scrollIntoView({block:'center'});el.focus();if(el.select)el.select();
+  el.scrollIntoView({block:'center'});el.focus({preventScroll:true});
+  if(el.hasAttribute('data-pad')&&typeof padOpen==='function')padOpen(el);else if(el.select)el.select();
 }
 /* What the boxes show greyed when they are empty: the target, else last
    time's working set at the same place. A tick on an empty row takes those,
@@ -1209,7 +1234,7 @@ function restCue(){
   if(!r){if(RESTFAST){clearInterval(RESTFAST);RESTFAST=0}return}
   if(r.end!==RESTCUE.end)RESTCUE={end:r.end,last:99};
   const now=Date.now(), left=Math.ceil((r.end-now)/1000);
-  if(left<=6&&left>0&&!RESTFAST)RESTFAST=setInterval(function(){restCue();drawRest();if(typeof logKbRest==='function')logKbRest()},200);
+  if(left<=6&&left>0&&!RESTFAST)RESTFAST=setInterval(function(){restCue();drawRest()},200);
   if(document.hidden)return;
   if(left>=1&&left<=5&&left<RESTCUE.last){RESTCUE.last=left;restBeep(false);haptic('tap')}
   /* The end: the sound chosen for it (ui/sounds.js — a beep unless changed). */
@@ -1638,91 +1663,17 @@ function draftTitle(d){
   return T.dl?t('train.logTitleDl',{n:T.n,name}):t('train.logTitle',{n:T.n,name,w:T.w});
 }
 
-/* ---------- typing a set: the bar on the keyboard ----------
+/* ---------- typing a set ----------
    Ivan, 7 Dec: with the number pad up the tab bar stayed over it and the
-   header ate the rest, the list jumped at every move between fields, and
-   the pad's ✓ only closed it. Hevy and Strong answer this with a bar of
-   their own on the keyboard; so does this:
-     − / +   one step (2.5 kg, or one rep) from what is in the box;
-     ↺       last time's number for this set (the Previous column);
-     Далі ✓  the next box — weight, reps, then the next set's weight.
-   Kept on the system number pad rather than a keypad of our own: the same
-   keyboard as every other number in the app (a portion, a measurement),
-   with VoiceOver, dictation and a hardware keyboard as they are. Its keys
-   never take the focus (pointerdown is held), so the keyboard stays up and
-   moving on is a tap, not a new keyboard.
-
-   The box being typed into stands in one place: its row is brought to a
-   fixed line above the bar (one more row visible under it), smoothly, as
-   the keyboard rises and at every move. A move inside the row does not
-   scroll; to the next set the page glides by one row. While the keyboard is
-   up the header keeps only the totals row (index.html, html.kb .appbar.log)
-   — a transform, nothing under it reflows. */
-const LOGKB_Q='#view input[id^="sw_"],#view input[id^="sr_"]';
-function logKbField(e){return!!(e&&e.matches&&e.matches(LOGKB_Q))}
-function logKbBar(){
-  let b=document.getElementById('numbar'); if(b)return b;
-  b=document.createElement('div');b.id='numbar';b.className='numbar';b.setAttribute('role','toolbar');
-  b.setAttribute('aria-label',t('kbar.name'));
-  b.innerHTML='<span class="nbrest num" id="nbrest"></span>'+
-    '<button class="nbk" data-k="dn" aria-label="'+esc(t('kbar.less'))+'">−</button>'+
-    '<button class="nbk" data-k="up" aria-label="'+esc(t('kbar.more'))+'">+</button>'+
-    '<button class="nbk" data-k="prev" aria-label="'+esc(t('kbar.prev'))+'">'+icon('repeat',18)+'</button>'+
-    '<button class="nbk next" data-k="next"><span>'+esc(t('kbar.next'))+'</span>'+icon('check',18)+'</button>';
-  /* Held: the box keeps the focus, the keyboard stays up. */
-  const hold=function(e){if(e.target.closest&&e.target.closest('button'))e.preventDefault()};
-  b.addEventListener('pointerdown',hold);b.addEventListener('mousedown',hold);
-  b.addEventListener('click',function(e){const k=e.target.closest&&e.target.closest('button');if(k)logKbKey(k.getAttribute('data-k'))});
-  document.body.appendChild(b);
-  return b;
-}
-function logKbKey(k){
-  const f=document.activeElement; if(!logKbField(f))return;
-  if(k==='next'){
-    const all=[...document.querySelectorAll(LOGKB_Q)].filter(x=>x===f||!x.closest('.setrow.done'));
-    const nx=all[all.indexOf(f)+1];
-    if(nx){nx.focus({preventScroll:true});logKbKeep(nx)}else f.blur();
-    return;
-  }
-  let v;
-  if(k==='prev'){v=f.getAttribute('data-prev');if(v===''||v==null)return}
-  else{
-    const w=f.id.indexOf('sw_')===0, cur=decNum(f.value!==''?f.value:(f.placeholder||'')), st=w?2.5:1;
-    v=String(Math.max(0,Math.round(((cur==null||isNaN(cur)?0:cur)+(k==='up'?st:-st))*100)/100));
-  }
-  f.value=v; f.dispatchEvent(new Event('input',{bubbles:true}));
-  try{f.setSelectionRange(f.value.length,f.value.length)}catch(x){}
-}
-/* The fixed line: the focused row's bottom one row and a gap above the bar. */
-function logKbLine(row){
-  const vv=window.visualViewport, nb=document.getElementById('numbar');
-  const bot=(vv?vv.offsetTop+vv.height:innerHeight)-(nb&&nb.offsetHeight||0);
-  return bot-row.getBoundingClientRect().height-12;
-}
-function logKbKeep(f){
-  f=f||document.activeElement;
-  if(!logKbField(f)||!document.documentElement.classList.contains('kb'))return;
-  const row=f.closest('.setwrap')||f, d=row.getBoundingClientRect().bottom-logKbLine(row);
-  if(Math.abs(d)<2)return;
-  const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  window.scrollTo({top:Math.max(0,window.scrollY+d),behavior:calm?'auto':'smooth'});
-}
-function logKbSync(){
-  const on=onLog()&&logKbField(document.activeElement);
-  document.body.classList.toggle('numbar-on',on);
-  if(on){logKbBar();logKbRest()}
-}
-function logKbRest(){
-  const el=document.getElementById('nbrest'); if(!el)return;
-  const left=ST.draft?restLeft(ST.draft.rest,Date.now()):0;
-  el.textContent=left?fmtClock(left):'';
-}
-if(typeof document!=='undefined'&&document.addEventListener){
-  document.addEventListener('focusin',function(e){
-    logKbSync();
-    if(logKbField(e.target))requestAnimationFrame(function(){logKbKeep(e.target)});
-  });
-  document.addEventListener('focusout',function(){setTimeout(logKbSync,0)});
-  document.addEventListener('kb:up',function(){logKbSync();requestAnimationFrame(function(){logKbKeep()})});
-  setInterval(function(){if(document.body.classList.contains('numbar-on'))logKbRest()},1000);
-}
+   header ate the rest, and the list jumped at every move between fields.
+   A bar of our own on the system keyboard (− / + / last time / Next) fixed
+   some of it, but iOS keeps its own bar (^ v ✓) on that keyboard, the two
+   bars and the keys took half the screen, the page showed between them, and
+   the keyboard, the browser and this screen each scrolled to the box (Ivan,
+   15 Dec: «дуже сильно стрибає… дуже дратує людей», «клавіатура займає пів
+   екрану… багато кнопок, які не виконують жодної функції… мінімалістично»).
+   So a set's fields are on the app's own pad (kit.js, data-pad="set"):
+   digits, the separator, delete, − / +, hide and Next; no system keyboard,
+   no viewport change, and a box already in sight does not move the page.
+   "As last time" went: it did nothing on a set with no last time (Ivan's
+   video), and the Previous column and the grey number already show it. */
