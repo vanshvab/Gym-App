@@ -2538,7 +2538,6 @@ Object.assign(DICT,{
   "груд.": "Dec",
   "Чому так і що робити?": "Why, and what to do about it?",
   "Думаю…": "Thinking…",
-  "Пояснення від AI. Висновок і всі числа — від застосунку.": "Explained by AI. The verdict and every number come from the app.",
   "Ліміт AI на сьогодні вичерпано, тому тут загальна порада для такого пункту.": "Today's AI limit is used up, so this is the general advice for this kind of finding.",
   "Загальна порада для такого пункту.": "General advice for this kind of finding.",
   "Повтори падають у половині груп або більше. Це означає, що втома вже більша, ніж тіло встигає зняти за тиждень, і нові сети лише її додають.": "Reps are falling in half of the muscle groups or more. Fatigue is now more than your body can clear in a week, and more sets only add to it.",

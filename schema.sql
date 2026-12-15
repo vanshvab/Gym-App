@@ -310,6 +310,28 @@ CREATE TABLE IF NOT EXISTS consents (
   PRIMARY KEY (user_id, kind)
 );
 
+-- The account's age (worker/age.js; the app is 16+, some things 18+). `decl`
+-- 1 = "I am 16 or over", 0 = "I am under 16"; the date of birth when known.
+-- A date under 18 is never moved older by the client. Created by the Worker.
+CREATE TABLE IF NOT EXISTS account_age (
+  user_id  TEXT PRIMARY KEY,
+  decl     INTEGER NOT NULL,
+  born     INTEGER,
+  bday     TEXT,
+  at       INTEGER NOT NULL
+);
+
+-- AI calls for accounts not known to be 18 (worker/age.js): who, which
+-- feature, when and a code ('call', 'signal', 'screened'). Never a prompt, a
+-- reply or anything typed. Kept 90 days.
+CREATE TABLE IF NOT EXISTS ai_minor_log (
+  user_id  TEXT NOT NULL,
+  kind     TEXT NOT NULL,
+  code     TEXT NOT NULL,
+  at       INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_ai_minor_log_at ON ai_minor_log(at);
+
 -- Blocking and reporting between people (worker/safety.js; App Store 1.2).
 -- A block is one row per direction it was made in; either row keeps the two
 -- apart. A report keeps a copy of what was reported (`content`), so the owner

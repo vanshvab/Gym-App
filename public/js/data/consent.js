@@ -16,6 +16,9 @@ function consentOk(kind){const c=consentOf(kind);return !!(c&&c.granted)}
    (a page that did not come from the Worker) changes nothing. */
 async function consentLoad(){
   if(!signedIn())return;
+  /* The account's age is read at the same moment (data/age.js): it is asked
+     before the consents, and it decides what the app opens. */
+  if(typeof ageLoad==='function')await ageLoad();
   try{
     const r=await api('consents');
     if(r&&Object.prototype.hasOwnProperty.call(r,'sync')&&Object.prototype.hasOwnProperty.call(r,'ai')){

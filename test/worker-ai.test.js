@@ -77,13 +77,16 @@ const GUARD={};
 /* worker/lib/ (sha256, once) is an ES module too, reached through LIB. */
 const LIB={};
 const API=new Function('now','uid','crypto','fetch','setTimeout','clearTimeout','AbortController','TextEncoder','aiGuard','aiBudgetWatch','guardLimits','sha256','once','consentGranted',
+  'aiMinor','MINOR_SYSTEM','minorScreen','minorSignal','minorLog',
   SETUP+';return{aiLimits,aiProviders,aiCost,aiRoom,aiAsk,aiHash,aiCall,aiTier}')(
   ()=>Date.now(), ()=>'id'+Math.random(), require('crypto').webcrypto, fakeFetch,
   setTimeout, clearTimeout, AbortController, TextEncoder,
   (...a)=>GUARD.aiGuard(...a), (...a)=>GUARD.aiBudgetWatch(...a), (...a)=>GUARD.guardLimits(...a),
   (...a)=>LIB.sha256Hex(...a), (...a)=>LIB.once(...a),
   /* The person here has consented to AI (the gate itself: test/worker-consent.test.js). */
-  async()=>true);
+  async()=>true,
+  /* ... and is an adult: the under-18 rules have their own test (test/age-16.test.js). */
+  async()=>'', '', ()=>'', ()=>'', async()=>{});
 
 const ENV=o=>Object.assign({
   AI_IMPORT_KEY:'sk-claude', AI_IMPORT_MODEL:'claude-haiku-5-5',

@@ -287,7 +287,10 @@ function obnWeek(){
 
 /* ---------- the body: three typed fields, one form draft ---------- */
 function obnSex(v){ST.profile.sex=v==='f'||v==='m'?v:'';onboard().sexAns=true;save();render()}
-function obnBday(v){if(!v)return;ST.profile.born=+v.slice(0,4);ST.profile.bday=v;save();render()}
+function obnBday(v){if(!v)return;
+  /* A date under 16 closes the app, so it is read back first (ui/screen-age.js). */
+  const keep=d=>{ST.profile.born=+d.slice(0,4);ST.profile.bday=d;save();if(typeof ageSync==='function')ageSync();render()};
+  if(typeof ageBdayCheck==='function')ageBdayCheck(v,keep);else keep(v)}
 function obnBodyDraft(){if(obnAt()==='body'&&document.getElementById('obn_h'))uiFormDraft('onboard:body','.obn')}
 function obnBodyDone(){
   const val=id=>String((document.getElementById(id)||{}).value||'').replace(',','.');

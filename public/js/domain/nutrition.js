@@ -452,9 +452,19 @@ const cutWeeks=ph=>ph&&ph.kind==='cut'&&phaseDays(ph)!=null?Math.max(0,phaseDays
    the length of the same phase archives nothing; a different kind closes the
    old phase and opens a new one. The measured expenditure carries across —
    the body did not reset because the goal did — and targets follow at once. */
+/* Under 18 the app never sets a calorie deficit (domain/age-policy.js; the
+   first run already swaps a cut for a recomposition, domain/onboard-flow.js):
+   a cut asked for by someone known to be 16 or 17 becomes maintenance, and the
+   answer says so (`swapped`), wherever it was asked — the phase screen, the
+   wizard, a plan for a later day. */
+function phaseKindFor(k){
+  const kind=dietKind(k);
+  return kind==='cut'&&typeof ageMinorNow==='function'&&ageMinorNow()?'maintain':kind;
+}
 function startPhase(o){
   o=o||{};
-  const f=ST.food, cur=curPhase(), kind=dietKind(o.kind||cur.kind);
+  const f=ST.food, cur=curPhase(), asked=dietKind(o.kind||cur.kind), kind=phaseKindFor(asked);
+  if(kind!==asked)o=Object.assign({},o,{preset:undefined});
   /* Starting now answers any phase that was planned for later: it is dropped
      as a value (null), so the drop travels to the other device. */
   cur.next=null;
@@ -480,7 +490,7 @@ function startPhase(o){
   f.phase.at=Date.now();
   phaseNote('startPhase',f.phase);
   const targets=retarget(); save();
-  return{phase:f.phase,targets};
+  return{phase:f.phase,targets,swapped:kind!==asked};
 }
 /* ---------- a phase planned for a later day ----------
    Ivan, 13 Dec: «plan the phase from next Monday». Until that day nothing
@@ -501,9 +511,9 @@ function phaseStartRange(kind){
 }
 function planPhase(o){
   o=o||{};
-  const cur=curPhase(), kind=dietKind(o.kind||cur.kind), r=phaseStartRange(kind);
+  const cur=curPhase(), asked=dietKind(o.kind||cur.kind), kind=phaseKindFor(asked), r=phaseStartRange(kind);
   if(!isDay(o.start)||o.start<=today()||o.start>r.max)return null;
-  const p=dietPreset(kind,o.preset), at=Date.now();
+  const p=dietPreset(kind,kind===asked?o.preset:undefined), at=Date.now();
   cur.next={id:uid(),kind,preset:p.id,weeks:o.weeks>0?Math.round(o.weeks):null,start:o.start,at};
   cur.at=at;                           // planning is a decision about the running phase
   phaseNote('planPhase',cur,{note:kind+'/'+p.id+' from '+o.start});

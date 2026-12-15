@@ -192,10 +192,19 @@ which a person consents alone to an online service; a member state may lower it 
 it, so 16 needs no parental consent anywhere in the EEA. Under 16 is refused: no parental-consent flow is built. The
 grant route reads the birth year from the athlete's snapshot and refuses with `coach.age` when it says under 16; when it
 is missing, the consent screen carries its own "I am 16 or over" confirmation, stored with the grant.
-The app itself is 18+ today (`public/privacy.html`, "Age"; terms; the body-fat estimate stays 18+). Opening coaching at
-16 means opening the app at 16: the privacy policy and terms change with it. **Unverified, legal before launch:** that
-explicit consent to share health data (Art. 9) with a coach at 16 is valid without a parent in Norway and the EEA; the
-app-store age rating; what the coach terms must say about coaching a minor. Under 16 stays out of scope.
+The app opens at 16 (Ivan, 15 Dec 2026: «переводь на 16+»; branch `claude/age-16`): the privacy policy and terms say
+16+, the account answers "I am 16 or over" at sign-in and keeps it with the date of birth on the server
+(`worker/age.js`), and the age decides on the server, never from a request. Stays 18+ in coaching: **being a coach**
+(`ageAllows('coach')`, `domain/age-policy.js`; the coach terms carry obligations) and **sharing body or progress photos
+with a coach** (`ageAllows('coachPhotos')`) — the coach routes, when built, read `accountAge()` and refuse both under 18.
+The research and its sources: `docs/legal/age-16-research.md`.
+
+**Health-data consent at 16 is unverified, and it is the first question for the lawyer** (`docs/legal-questions.md`,
+section 11, A1): whether a 16–17-year-old's own explicit consent (Art. 9(2)(a)) to share health data with a coach is
+valid without a parent in Norway and the EEA. The research reads it as very probably valid (pasient- og
+brukerrettighetsloven § 4-3 puts health autonomy at 16; the GDPR sets no age for Art. 9), but no page saying so could be
+opened, and nothing in coaching for 16–17-year-olds launches before a lawyer confirms it. Also before launch: the
+app-store age rating; what the coach terms must say about coaching a minor (A4). Under 16 stays out of scope.
 
 ### 1.5 The athlete limit (1 free, for now)
 

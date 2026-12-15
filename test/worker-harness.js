@@ -68,6 +68,13 @@ async function boot(opts){
     DB.db.prepare('INSERT INTO sessions (token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)')
       .run(crypto.createHash('sha256').update(token).digest('hex'),id,1,Date.now()+1e10);
     if(!(o&&o.consent===false))['sync','ai'].forEach(k=>DB.db.prepare('INSERT INTO consents (user_id,kind,granted,at,v) VALUES (?,?,1,1,?)').run(id,k,'1'));
+    /* ... and is an adult on record (worker/age.js: the app is 16+, some of it
+       18+). A test about age passes {born:2009} or {bday:'2009-05-01'}, or
+       {age:false} for an account that never answered. */
+    if(!(o&&o.age===false)){
+      const bday=o&&o.bday||null, born=bday?+bday.slice(0,4):(o&&o.born)||1990;
+      DB.db.prepare('INSERT INTO account_age (user_id,decl,born,bday,at) VALUES (?,?,?,?,1)').run(id,o&&o.decl===0?0:1,born,bday);
+    }
     return{id,handle,token};
   }
   /* body: an object is sent as JSON; a string is sent as it is, so a

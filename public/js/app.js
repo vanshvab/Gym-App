@@ -14,6 +14,8 @@ function viewFor(cur,ob){
      screen put back (Ivan, 14 Dec): who invited you, and an account to answer
      it with. ui/crew-look.js. */
   if(typeof invShown==='function'&&invShown())return viewInvite();
+  /* Under 16 the app is this one screen (domain/age-policy.js, ui/screen-age.js). */
+  if(typeof ageBlocked==='function'&&ageBlocked())return viewAgeUnder();
   if(cur){
     if(cur.screen==='log')return viewLog();
     if(cur.screen==='finish')return viewFinish();
@@ -129,7 +131,7 @@ function render(){
      Every other screen names itself in its first line, and a second, global
      title above it cost ~120px of a phone screen to repeat the block name.
      The first run keeps only its step counter: the wordmark is on the page. */
-  const showBar=!inv&&(ob||(!cur&&TAB==='train')||(cur&&(cur.screen==='log'||cur.screen==='finish')));
+  const showBar=!inv&&!(typeof ageBlocked==='function'&&ageBlocked())&&(ob||(!cur&&TAB==='train')||(cur&&(cur.screen==='log'||cur.screen==='finish')));
   const bar=$('.appbar'), bt=$('#barTitle');
   if(bar&&bar.classList)bar.classList.toggle('hide',!showBar);
   /* The logger's totals ride in the app bar as its second row (logBarHtml). */
@@ -189,7 +191,7 @@ function render(){
   camGuard();                         // and any camera whose element is gone is off (ui/camera.js)
   try{kitFit()}catch(e){}
   /* The first run is one question at a time: no tabs to wander off into. */
-  $('#tabbar').style.display=ob||inv?'none':'';
+  $('#tabbar').style.display=ob||inv||(typeof ageBlocked==='function'&&ageBlocked())?'none':'';
   renderTabs();
   /* The running workout follows the lifter to every screen but its own. */
   try{renderWorkoutBar();drawRest();hydratePhotos();vcReveal()}catch(e){}

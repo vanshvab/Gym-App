@@ -263,10 +263,17 @@ async function bodyAiCall(env, model, d, why, limit) {
   finally { clearTimeout(timer); }
 }
 
-/* dep: {json, bad, aiTables, aiReserve, aiSettle, aiRelease, aiCost} from the Worker. */
+/* dep: {json, bad, aiTables, aiReserve, aiSettle, aiRelease, aiCost, ageOf} from the Worker. */
 export async function bodyAiRoute(env, me, body, dep) {
   const d = bodyAiBody(body, new Date().getUTCFullYear());
   if (d.error) return dep.json({ error: d.error }, d.error === 'bodyai.minor' ? 403 : 400);
+  /* The age the phone sent is not enough on its own (Ivan, 15 Dec 2026: the app
+     opens at 16, this stays 18+): the account's own record must say 18 too
+     (worker/age.js). A record that is missing is not 18. */
+  if (dep.ageOf) {
+    const a = await dep.ageOf(env, me && me.id);
+    if (!a || a.cls !== 'adult') return dep.json({ error: 'bodyai.minor' }, 403);
+  }
   if (!env.AI_IMPORT_KEY) return dep.json({ off: true, reason: 'bodyai.unset' });
   await dep.aiTables(env);
   const model = env.BODY_AI_MODEL || BODYAI.model, strong = env.BODY_AI_ESCALATE || BODYAI.escalate;

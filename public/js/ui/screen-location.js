@@ -63,7 +63,7 @@ function viewLoc(p){
     onclick:'locGps(this)',attr:'id="loc_gps"'})]);
   const share=locPref('share')===true;
   const fr=uiList([switchRow(t('location.friends'),share,'locShareS',{sub:t(share?'location.friendsOn':'location.friendsOff')})]);
-  const offers=uiList([switchRow(t('location.offers'),localOffersOn(),'locOffersS',{sub:t('location.offersSub')})]);
+  const offers=typeof ageMinorNow==='function'&&ageMinorNow()?'':uiList([switchRow(t('location.offers'),localOffersOn(),'locOffersS',{sub:t('location.offersSub')})]);
   let foot='';
   /* "14 груд." already ends the sentence: its own full stop serves for both. */
   if(pl)foot=t(pl.source==='net'&&!pl.confirmed?'location.footGuess':'location.footSet',{date:fmtDate(pl.at||pl.checkedAt)}).replace('..','.');

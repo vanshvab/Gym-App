@@ -12,13 +12,16 @@ let CONSENTTRY=0;                     // waits for another sheet to close, a few
 function consentAsk(next0){
   if(!signedIn())return;
   const c=CL().consent; if(!c)return;                 // not read from the account yet
-  const next=c.sync===null?'sync':(c.ai===null?'ai':null);
+  /* Under 16 nothing more is asked (ui/screen-age.js); the age itself is asked
+     first, once the account's answer is known to be missing (null, not undefined). */
+  if(typeof ageBlocked==='function'&&ageBlocked()){CONSENTQ=null;return}
+  const next=CL().age===null&&typeof ageQHtml==='function'?'age':c.sync===null?'sync':(c.ai===null?'ai':null);
   if(!next){CONSENTQ=null;return}
   /* Another sheet is open (a link opened at sign-in, a friend request): the
      question waits for it rather than replacing it. */
   if(SHEET&&!CONSENTQ&&!next0){if(CONSENTTRY++<20)setTimeout(consentAsk,1500);return}
   CONSENTQ=next;
-  sheet(consentHtml(next));
+  sheet(next==='age'?ageQHtml():consentHtml(next));
 }
 /* Each question's keys, written out whole (test/strings.test.js reads them). */
 const CONSENT_K={
