@@ -154,70 +154,117 @@ function viewEx(p){
   const ex=exById(p.id); if(!ex)return uiScreen({body:'<p>'+esc(tr('Вправу не знайдено'))+'</p>'});
   return uiScreen({body:viewExBody(ex)});
 }
+/* Statistics and Technique are two tabs (Ivan, 15 Dec: «Техніка має бути окремим
+   свічем. Завжди має показуватися статистика перша … Не все відразу, не все в одну
+   кашу»). Every open of the page starts on Statistics; while the person stays on
+   it, what they picked survives iOS stopping the app. So the choice is kept for
+   the VISIT: the page's own entry in NAV (which the app restores after a reload,
+   core/resume.js) gets a token on the first tap, and the view key holds
+   "<token>:<value>". A new open has no token and reads the default. The History
+   fold works the same way, so it is folded again on every new open. */
+function exVisit(){const e=NAV[NAV.length-1];return e&&e.screen==='ex'?e:null}
+function exViewFor(params,k,def){
+  const v=params&&params.visit, s=String(viewOf('ex.'+k,''));
+  return v&&s.indexOf(v+':')===0?s.slice(v.length+1):def;
+}
+function exView(k,def){const e=exVisit();return exViewFor(e&&e.params,k,def)}
+function exViewSet(k,val){
+  const e=exVisit(); if(!e)return;
+  if(!e.params.visit)e.params.visit=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  viewSet('ex.'+k,e.params.visit+':'+val);
+}
+/* The tab of a visit: 'stats' unless Technique was picked on it. */
+function exTabOf(params){return exViewFor(params,'tab','stats')==='tech'?'tech':'stats'}
+function exTabSet(v){exViewSet('tab',v==='tech'?'tech':'stats');const y=window.scrollY;render();window.scrollTo(0,y)}
+/* History: folded to one row; open, one row per session; a session opened shows its sets. */
+function exHistSet(open){exViewSet('hist',open?'1':'0');const y=window.scrollY;render();window.scrollTo(0,y)}
+function exHistOne(sid){exViewSet('histOne',exView('histOne','')===sid?'':sid);const y=window.scrollY;render();window.scrollTo(0,y)}
+function exHistSum(en){
+  const work=en.sets.filter(x=>!x.warm);
+  const best=work.reduce((b,x)=>!b||(+x.w||0)>(+b.w||0)||((+x.w||0)===(+b.w||0)&&(+x.reps||0)>(+b.reps||0))?x:b,null);
+  if(!best)return t('exp.histSets',{n:work.length});
+  const set=(+best.w||0)>0?liftSet(+best.w,best.reps):t('lift.reps',{n:best.reps});
+  return t('exp.histRow',{n:work.length,set});
+}
+function exHistHTML(id){
+  const hist=ST.sessions.filter(s=>s.entries.some(e=>e.exId===id)).slice(0,12);
+  let h='<div class="sectitle">Історія</div>';
+  if(!hist.length)return h+'<p class="muted sm">'+esc(t('exp.empty'))+'</p>';
+  const open=exView('hist','0')==='1', one=exView('histOne','');
+  const rows=[uiRow({label:esc(t('exp.histN',{n:hist.length})),raw:true,onclick:'exHistSet('+(open?0:1)+')',
+    attr:'id="exhist" aria-expanded="'+open+'"',end:icon(open?'up':'down',16)})];
+  if(open)hist.forEach(s=>{
+    const en=exEntryOf(s,id);   /* every entry of it that session (audit T10) */
+    const sid=String(s.id||s.date), on=one===sid;
+    rows.push(uiRow({label:esc(exDay(s.date)),sub:esc([s.dayName||'',exHistSum(en)].filter(Boolean).join(' · ')),raw:true,cls:'exhrow',
+      onclick:"exHistOne(this.dataset.s)",attr:'data-s="'+esc(sid)+'" aria-expanded="'+on+'"',end:icon(on?'up':'down',16)}));
+    if(on)rows.push('<div class="k-row exhsets"><span class="tiny muted">'+en.sets.map(x=>
+        (x.warm?'<span class="dim">W </span>':'')+fmtNum(x.w)+'×'+x.reps+(x.fail?' <span class="dim">до відмови</span>':(x.rir!==''&&x.rir!=null?' <span class="dim">@'+(x.rir>=5?'5+':x.rir)+'</span>':''))
+      ).join(' · ')+'</span></div>');
+  });
+  return h+uiList(rows);
+}
 function viewExBody(ex){
-  const id=ex.id, P=prs(id), rows=exRows(id);
+  const id=ex.id, P=prs(id), rows=exRows(id), tab=exTabOf(exVisit()&&exVisit().params);
   const d=exDetail(id,LANGUAGE()==='en'?'en':'uk');
   /* The English name under the Ukrainian one, the way gyms say it — a name in
      another language, marked as such (lang, translate="no"), not interface. */
   const sub=LANGUAGE()==='uk'&&exTitle(ex)!==ex.name?'<p class="tiny dim" lang="en" translate="no" style="margin-top:2px">'+esc(ex.name)+'</p>':'';
 
   let h='';
-  /* The technique is the first thing on the card, not one tap behind a
-     button: the movement playing, start and finish, under the name, and the
-     steps right under it (Ivan: "where did the technique videos go?" — they
-     were behind a small button). A movement the photo set has no frames for
-     shows its steps alone; frames that cannot load take their box with them. */
-  /* Ivan, 13 Dec: if there is a video, the photo is not needed — a movement
-     with a verified technique video shows the video alone (ui/exercise-video.js);
-     the photo frames are for movements without one. */
-  const vid=typeof exVideoHTML==='function'?exVideoHTML(ex):'';
-  const fr=!vid&&typeof exFrames==='function'?exFrames(ex.id,ex):null;
   h+='<div class="exhead2"><div class="grow" style="min-width:0"><h2>'+esc(exShown(ex))+'</h2>'+sub+'</div></div>';
-  if(fr)h+='<div class="exframe extop'+(fr.fig?' fig':'')+'" role="img" aria-label="'+esc(t('exflt.techPic',{name:exShown(ex)}))+'">'+
-    '<img src="'+esc(fr[0])+'" alt="" decoding="async"'+(fr.fig?'':' onerror="this.parentNode.remove()"')+'><img src="'+esc(fr[1])+'" alt="" decoding="async"></div>';
-  /* the technique video, in the place of the frames (ui/exercise-video.js) */
-  h+=vid;
-  if(d)h+='<p class="sm" style="margin-top:12px">'+esc(d.desc)+'</p><div class="extech">'+exTechHTML(d)+'</div>';
-  else if(ex.custom)h+='<p class="tiny dim" style="margin-top:12px">Власна вправа: опису немає. Свої нотатки — нижче.</p>';
+  h+='<div class="extabs">'+uiSeg({id:'extab',label:t('exp.tabs'),cur:tab,act:'exTabSet({v})',
+    items:[['stats',t('exp.tabStats'),'prog'],['tech',t('exp.tabTech'),'play']]})+'</div>';
 
-  /* The names, and the same thing drawn: full strength for what the movement
-     is for, a little under half for what it also uses. */
-  h+='<div class="card exbody" style="margin-top:12px">'+bodyMap(bodyForEx(ex),{sex:SEX&&SEX()})+
-     '<div class="exmus"><div><span class="tiny dim"><i class="lgdot p"></i>'+esc(tr('Цільові'))+'</span><b class="sm">'+esc(musLine(ex))+'</b></div>'+
-     (ex.sec&&ex.sec.length?'<div><span class="tiny dim"><i class="lgdot s"></i>'+esc(tr('Допоміжні'))+'</span><b class="sm">'+esc(ex.sec.map(mn).join(', '))+'</b></div>':'')+
-     '</div></div>';
-  h+='<p class="tiny muted" style="margin-top:4px">'+esc(eqLabel(ex.eq))+' · '+(ex.t==='compound'?'Базова':'Ізоляція')+(ex.custom?' · своя':'')+'</p>';
-  h+=exLenNote(ex);
+  if(tab==='tech'){
+    /* The technique: the movement playing, start and finish, and the steps
+       right under it (Ivan: "where did the technique videos go?" — they were
+       behind a small button). A movement the photo set has no frames for
+       shows its steps alone; frames that cannot load take their box with them. */
+    /* Ivan, 13 Dec: if there is a video, the photo is not needed — a movement
+       with a verified technique video shows the video alone (ui/exercise-video.js);
+       the photo frames are for movements without one. */
+    const vid=typeof exVideoHTML==='function'?exVideoHTML(ex):'';
+    const fr=!vid&&typeof exFrames==='function'?exFrames(ex.id,ex):null;
+    if(fr)h+='<div class="exframe extop'+(fr.fig?' fig':'')+'" role="img" aria-label="'+esc(t('exflt.techPic',{name:exShown(ex)}))+'">'+
+      '<img src="'+esc(fr[0])+'" alt="" decoding="async"'+(fr.fig?'':' onerror="this.parentNode.remove()"')+'><img src="'+esc(fr[1])+'" alt="" decoding="async"></div>';
+    /* the technique video, in the place of the frames (ui/exercise-video.js) */
+    h+=vid;
+    if(d)h+='<p class="sm" style="margin-top:12px">'+esc(d.desc)+'</p><div class="extech">'+exTechHTML(d)+'</div>';
+    else if(ex.custom)h+='<p class="tiny dim" style="margin-top:12px">Власна вправа: опису немає. Свої нотатки — нижче.</p>';
 
+    /* The names, and the same thing drawn: full strength for what the movement
+       is for, a little under half for what it also uses. */
+    h+='<div class="card exbody" style="margin-top:12px">'+bodyMap(bodyForEx(ex),{sex:SEX&&SEX()})+
+       '<div class="exmus"><div><span class="tiny dim"><i class="lgdot p"></i>'+esc(tr('Цільові'))+'</span><b class="sm">'+esc(musLine(ex))+'</b></div>'+
+       (ex.sec&&ex.sec.length?'<div><span class="tiny dim"><i class="lgdot s"></i>'+esc(tr('Допоміжні'))+'</span><b class="sm">'+esc(ex.sec.map(mn).join(', '))+'</b></div>':'')+
+       '</div></div>';
+    h+='<p class="tiny muted" style="margin-top:4px">'+esc(eqLabel(ex.eq))+' · '+(ex.t==='compound'?'Базова':'Ізоляція')+(ex.custom?' · своя':'')+'</p>';
+    h+=exLenNote(ex);
+  }else{
+    /* progression: one figure to watch, how it moved, the chart, the period */
+    h+='<div class="sectitle">Прогресія</div>'+exProgress(rows,id);
+    /* A movement never done: the chart says so, and the technique is one tap away. */
+    if(!ST.sessions.some(s=>s.entries.some(e=>e.exId===id)))
+      h+='<div class="extotech">'+uiBtn(t('exp.toTech'),"exTabSet('tech')")+'</div>';
+    const tb=exTable(rows);
+    if(tb)h+=tb;
+    h+=exRecords(P,id);
 
-  /* progression: one figure to watch, how it moved, the chart, the period */
-  h+='<div class="sectitle">Прогресія</div>'+exProgress(rows,id);
-  const tb=exTable(rows);
-  if(tb)h+=tb;
-  h+=exRecords(P,id);
+    /* notes: the text is put in after the draw (afterRenderEx), because the
+       translation layer rewrites whatever is in the markup. */
+    const nt=ST.exNotes&&ST.exNotes[id];
+    h+='<div class="sectitle">Нотатки</div><div class="card">'+
+      '<textarea id="exnote" aria-label="'+esc(t('a11y.exNote'))+'" data-id="'+esc(id)+'" maxlength="2000" rows="4" placeholder="Налаштування тренажера, хват, що відчуваєш, на що зважати наступного разу" '+
+        'oninput="exNoteInput(this)" onblur="exNoteSave(this.dataset.id,this.value)"></textarea>'+
+      '<p class="tiny dim" id="exnotestate" style="margin-top:6px">'+(nt&&nt.d?'Збережено '+esc(fmtD(nt.d)):'Зберігається на цьому пристрої')+'</p></div>';
 
-  /* notes: the text is put in after the draw (afterRenderEx), because the
-     translation layer rewrites whatever is in the markup. */
-  const nt=ST.exNotes&&ST.exNotes[id];
-  h+='<div class="sectitle">Нотатки</div><div class="card">'+
-    '<textarea id="exnote" aria-label="'+esc(t('a11y.exNote'))+'" data-id="'+esc(id)+'" maxlength="2000" rows="4" placeholder="Налаштування тренажера, хват, що відчуваєш, на що зважати наступного разу" '+
-      'oninput="exNoteInput(this)" onblur="exNoteSave(this.dataset.id,this.value)"></textarea>'+
-    '<p class="tiny dim" id="exnotestate" style="margin-top:6px">'+(nt&&nt.d?'Збережено '+esc(fmtD(nt.d)):'Зберігається на цьому пристрої')+'</p></div>';
-
-  h+='<div class="sectitle">Історія</div>';
-  const hist=ST.sessions.filter(s=>s.entries.some(e=>e.exId===id)).slice(0,12);
-  if(!hist.length)h+='<p class="muted sm">'+esc(t('exp.empty'))+'</p>';
-  hist.forEach(s=>{
-    const en=exEntryOf(s,id);   /* every entry of it that session (audit T10) */
-    h+='<div class="card" style="margin-bottom:10px"><div class="spread"><b class="sm">'+exDay(s.date)+'</b>'+
-      '<span class="tiny dim">'+esc(s.dayName||'')+'</span></div>'+
-      '<div class="tiny muted" style="margin-top:6px">'+en.sets.map(x=>
-        (x.warm?'<span class="dim">W </span>':'')+fmtNum(x.w)+'×'+x.reps+(x.fail?' <span class="dim">до відмови</span>':(x.rir!==''&&x.rir!=null?' <span class="dim">@'+(x.rir>=5?'5+':x.rir)+'</span>':''))
-      ).join(' · ')+'</div></div>';
-  });
+    h+=exHistHTML(id);
+  }
 
   /* Every movement can be changed: one's own in place, a built-in by the
-     lifter's own correction kept beside the catalogue. Only one's own can go. */
+     lifter's own correction kept beside the catalogue. Only one's own can go.
+     Below both tabs. */
   h+='<div class="row" style="margin-top:14px"><button class="btn grow" id="exedit" onclick="newExSheet({id:this.dataset.id})" data-id="'+esc(id)+'">'+esc(t('exform.editEx'))+'</button>'+
     (ex.custom?'<button class="btn sm danger grow" onclick="delEx(this.dataset.id)" data-id="'+esc(id)+'">Видалити</button>':'')+'</div>';
   return h;
