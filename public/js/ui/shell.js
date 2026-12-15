@@ -149,7 +149,7 @@ const ISLAND_MS=4500;
 function islandJustSwiped(el){return !!el.swipedAt&&Date.now()-el.swipedAt<400}
 function islandCalm(){return typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches}
 /* The island is thrown away with a finger, sideways only: left or right, along
-   one line (Ivan, 15 Dec: «щоб я міг свайпнути тільки або вправо, або вліво…
+   one line (Ivan, 15 Dec: «…свайпнути тільки або вправо, або вліво…
    щоб була одна траєкторія»). It follows the finger along x and never along y;
    a drag up or down leaves it in place. A swipe only
    hides it — what the message is about stays done (a deleted set stays
