@@ -23,7 +23,7 @@ strings('lift',{
   old:       ['Last done {date} — an old estimate','Востаннє {date} — оцінка вже стара'],
   target:    ['A {lo}–{hi} kg single is within reach','{lo}–{hi} кг на один повтор — уже в межах досяжного'],
   /* one line in Analytics, the same two numbers */
-  line:      ['Best {best} · ~{kg} kg est.','Рекорд {best} · оцінка ~{kg} кг'],
+  line:      ['Best {best} · estimate ~{kg} kg','Рекорд {best} · оцінка ~{kg} кг'],   /* no bare "est." (clarity U22) */
   lineReal:  ['Best {best}','Рекорд {best}'],
   fewCount:  ['{n} of {need} sessions in 8 weeks','{n} із {need} сесій за 8 тижнів'],
   fewOld:    ['last trained {date}, over 6 weeks ago','остання {date}, понад 6 тижнів тому'],
@@ -34,3 +34,38 @@ strings('lift',{
   newReps:   {en:{one:'Heaviest for {n} rep: {w} kg',other:'Heaviest for {n} reps: {w} kg'},
               uk:{one:'Найбільша вага на {n} повтор: {w} кг',few:'Найбільша вага на {n} повтори: {w} кг',many:'Найбільша вага на {n} повторів: {w} кг',other:'Найбільша вага на {n} повтору: {w} кг'}},
 });
+/* The exercise page's progression card and its table (ui/screen-exercise.js). */
+strings('exp',{
+  mE1rm:    ['Estimated 1RM','Орієнтовний 1ПМ'],
+  mE1rmBw:  ['Estimated 1RM on top of bodyweight','Орієнтовний 1ПМ понад вагу тіла'],
+  mW:       ['Heaviest weight','Найбільша вага'],
+  mReps:    ['Reps','Повторення'],
+  mVol:     ['Volume','Обʼєм'],
+  mStim:    ['Stimulating reps','Стимулюючі повтори'],
+  tE1rm:    ['1RM','1ПМ'],
+  tW:       ['Weight','Вага'],
+  tReps:    ['Reps','Повтори'],
+  tVol:     ['Volume','Обʼєм'],
+  tStim:    ['Stim.','Стим.'],
+  uKg:      ['kg','кг'],
+  uReps:    ['reps','повт.'],
+  pSession: ['Sessions','Сесії'],
+  pWeek:    ['Weeks','Тижні'],
+  pMonth:   ['Months','Місяці'],
+  hSession: ['Session','Сесія'],
+  hWeek:    ['Week','Тиждень'],
+  hMonth:   ['Month','Місяць'],
+  hSets:    ['Sets','Сети'],
+  hReps:    ['Reps','Повт.'],
+  hMax:     ['Max, kg','Макс, кг'],
+  hVol:     ['Volume, kg','Обʼєм, кг'],
+  empty:    ['Not performed yet.','Ще не виконувалась.'],
+  latest:   ['latest','останнє'],
+  spanS:    {en:{one:'over {n} session',other:'over {n} sessions'},
+             uk:{one:'за {n} сесію',few:'за {n} сесії',many:'за {n} сесій',other:'за {n} сесії'}},
+  spanW:    ['over 12 weeks','за 12 тижнів'],
+  spanM:    ['over 12 months','за 12 місяців'],
+  less:     ['Collapse','Згорнути'],
+  all:      ['Show all','Показати все'],
+});
+

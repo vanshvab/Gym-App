@@ -155,7 +155,7 @@ t('the rows the review re-booked carry its muscles',()=>{
     s_barbell_walking_lunge:[['quads'],['glutes']], s_barbell_reverse_lunge:[['quads'],['glutes']],
     s_walking_lunge:[['quads'],['glutes']], s_reverse_lunge:[['quads'],['glutes']],
     s_sliding_reverse_lunge:[['quads'],['glutes']], s_deficit_reverse_lunge:[['quads'],['glutes']],
-    s_sumo_deadlift:[['hams'],['glutes','quads','back']], s_kettlebell_sumo_deadlift:[['hams'],['glutes','quads','back']]};
+    s_sumo_deadlift:[['hams'],['glutes','quads','erectors']], s_kettlebell_sumo_deadlift:[['hams'],['glutes','quads','erectors']]};   /* erectors, not back, as every hinge (S24, audit T11) */
   Object.keys(want).forEach(id=>{const e=A.exById(id);ok(e&&e.id===id,'no '+id);is([id,e.pri,e.sec],[id].concat(want[id]))});
 });
 t('no lunge counts toward hamstrings, no deadlift counts glutes as its target',()=>{

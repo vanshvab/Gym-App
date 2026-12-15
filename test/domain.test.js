@@ -307,7 +307,7 @@ t('accumulation ends when half the trained muscles are at MRV',()=>{
   const A1={'Dumbbell Bench Press':[[30,10,3]],'Cable Fly':[[15,15,3]],'Lat Pulldown':[[60,10,3]]},B1={'Incline Dumbbell Press':[[26,10,3]],'Seated Cable Row':[[60,10,3]]};
   run(1,0,A1);run(1,1,B1);run(2,0,A1);
   ok(B.endAccumulation(m),'endAccumulation');is(m.weeks,2);is(B.isDeload(m,3),true);is(B.mesoWeek(m),3,'deload is next');
-  is(B.rirFor(m,2),2,'past weeks keep their targets');is(B.plannedSets(m,0,0,3),2,'deload = half of week 1');
+  is(B.rirFor(m,2),2,'past weeks keep their targets');is(B.plannedSets(m,0,0,3),1,'deload = half of week 1, never more: 3 sets → 1.5 → 1 (audit T18)');
 });
 
 t('the week follows what was trained, not the calendar',()=>{
@@ -347,7 +347,7 @@ t('the last accumulation week plans nothing, but still measures',()=>{
   const before=B.plannedDirect(m,5).chest;
   const r=dayA(5,10,3,{chest:{sore:0,pump:0}});
   is(r.find(x=>x.k==='chest').why,'last');is(B.plannedDirect(m,5).chest,before);
-  is(B.plannedSets(m,0,0,6),2,'deload count is not touched by feedback');
+  is(B.plannedSets(m,0,0,6),1,'deload count is not touched by feedback (3 sets → 1, half never more)');
 });
 
 /* ---------- load and reps for next time ---------- */
@@ -2610,7 +2610,7 @@ t('a plan started as a mesocycle still ramps and deloads',()=>{
   is(m.rirs,A.rirSchedule(m.weeks,3,0),'3 down to 0');
   ok(m.rirs.every((x,i)=>!i||x<=m.rirs[i-1])&&m.rirs[0]===3&&m.rirs[m.weeks-1]===0,'it ramps');
   is([B.isDeload(m,m.weeks),B.isDeload(m,m.weeks+1),B.rirFor(m,m.weeks+1),B.totalWeeks(m)],[false,true,B.DELOAD_RIR,m.weeks+1]);
-  is(B.plannedSets(m,0,0,m.weeks+1),Math.max(1,Math.round(m.days[0].slots[0].ws[0]/2)),'deload is half of week 1');
+  is(B.plannedSets(m,0,0,m.weeks+1),Math.max(1,Math.floor(m.days[0].slots[0].ws[0]/2)),'deload is half of week 1, never more');
   is(sorted(B.plannedDirect(m,1)),sorted(direct(days)),'week 1 is the program’s own');
   /* weeks and RIR chosen by hand are what the block gets */
   const own=started({weeks:5,startRIR:2,endRIR:1}).m;

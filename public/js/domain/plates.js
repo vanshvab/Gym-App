@@ -8,7 +8,8 @@
 
    A load is made greedily from the heaviest plate down, which is exact for
    every standard set (25/20/15/10/5/2.5/1.25 and the pound-free subsets of
-   it). What cannot be made is said, with the nearest load that can. */
+   it); for an odd set it falls back to an exact search (platesFor). What
+   cannot be made is said, with the nearest load that can. */
 
 const PLATE_ALL=[25,20,15,10,5,2.5,2,1.25,1,0.5];
 const PLATE_DEFAULT=[25,20,15,10,5,2.5,1.25];
@@ -47,6 +48,19 @@ function platesFor(total,bar,plates){
   (plates||[]).slice().sort((a,b)=>b-a).forEach(p=>{
     while(rest+1e-9>=p){out.side.push(p);rest=Math.round((rest-p)*1000)/1000}
   });
+  /* Greedy is exact for the standard sets, not for every gym: with plates of 5
+     and 2 a 32 kg load on a 20 kg bar is 2 + 2 + 2 a side, which greedy (5,
+     then nothing that fits 1) called "cannot be made" (audit T18). When greedy
+     leaves a rest, the fewest plates that make the side exactly are searched
+     in 0.25 kg units, as plateNearest counts them. */
+  if(rest>1e-6){
+    const U=4, list=(plates||[]).map(p=>Math.round(p*U)).filter(p=>p>0).sort((a,b)=>b-a), want=Math.round((total-bar)/2*U);
+    if(list.length&&Math.abs(want-(total-bar)/2*U)<1e-6){
+      const n=new Array(want+1).fill(Infinity), by=new Array(want+1).fill(0); n[0]=0;
+      for(let v=1;v<=want;v++)for(const p of list)if(v>=p&&n[v-p]+1<n[v]){n[v]=n[v-p]+1;by[v]=p}
+      if(n[want]<Infinity){const side=[];for(let v=want;v>0;v-=by[v])side.push(by[v]/U);out.side=side.sort((a,b)=>b-a);rest=0}
+    }
+  }
   out.total=Math.round((bar+2*out.side.reduce((a,b)=>a+b,0))*1000)/1000;
   out.exact=rest<1e-6;
   return out;

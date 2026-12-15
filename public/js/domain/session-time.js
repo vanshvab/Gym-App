@@ -23,6 +23,7 @@
    Nothing is added and nothing is reordered. What ends below MEV is named
    with numbers (belowMev) — the plan never claims a volume it cannot hold. */
 
+// @source S74
 const TIME={base:8,warm:1,warmSets:2,
   perSet:{compound:6,isolation:3,unknown:4.5,superset:2},
   floor:2,                 // sets an exercise keeps while it stays in the plan
@@ -168,7 +169,7 @@ function timeRange(days,scale){
   const r5=x=>Math.round(x/5)*5, lo=r5(Math.min.apply(null,m)), hi=r5(Math.max.apply(null,m));
   return lo===hi?String(lo):lo+'–'+hi;
 }
-const TIME_CHOICES=[30,45,60,75,90];
+const TIME_CHOICES=[30,45,60,75,90];   // @source S74
 /* The days, fitted to `min` minutes a session (0 = no limit), with the scale
    from the person's own sessions. */
 function programFit(days,min,sessions){

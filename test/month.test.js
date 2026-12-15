@@ -49,6 +49,8 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))
 const A=boot();
 const csv=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.csv'),'utf8');
 ok(A.importCommit([A.importInspect('workouts.csv',csv)],{}),'the real Hevy adapter refused the real file');
+/* A block of minutes or kilometres with no muscle, as the catalogue books it (track dur / dist). */
+const BLOCK=en=>{const e=A.CAT.find(x=>x.id===en.exId);return !!e&&(e.track==='dur'||e.track==='dist')};
 const SS=A.ST.sessions.slice();
 ok(SS.length>=5,'the fixture carried only '+SS.length+' sessions');
 
@@ -83,10 +85,12 @@ t('the totals are the month\'s own, counted again here',function(){
      not a warm-up, not marked odd, and with something on it — reps, seconds
      or kilometres, because a plank and a row are both sets that were done.
      Kilograms are only ever weight × reps. */
+  /* "Sets" leaves out a block of minutes or kilometres with no muscle, as the catalogue
+     books it (Warm Up is minutes, track dur; audit T6); its kilograms are none anyway. */
   let sets=0, kg=0;
   mine.forEach(x=>(x.entries||[]).forEach(en=>(en.sets||[]).forEach(q=>{
     if(!q||!q.done||q.warm||q.odd||!(q.reps>0||q.sec>0||q.km>0))return;
-    sets++; if(q.w>0&&q.reps>0)kg+=q.w*q.reps;
+    if(!BLOCK(en))sets++; if(q.w>0&&q.reps>0)kg+=q.w*q.reps;
   })));
   is(s.cur.sets,sets,'working sets in '+YM+':');
   is(s.cur.volume,Math.round(kg),'kilograms lifted in '+YM+':');
@@ -114,7 +118,7 @@ t('every day of the month has a cell, on the right weekday',function(){
   is(trained,real,'the days marked as trained:');
   d.filter(x=>x.trained).forEach(function(x){
     const n=SS.filter(s=>s.date===x.date).reduce((a,s)=>a+(s.entries||[]).reduce((b,en)=>
-      b+(en.sets||[]).filter(q=>q&&q.done&&!q.warm&&!q.odd&&(q.reps>0||q.sec>0||q.km>0)).length,0),0);
+      b+(BLOCK(en)?0:(en.sets||[]).filter(q=>q&&q.done&&!q.warm&&!q.odd&&(q.reps>0||q.sec>0||q.km>0)).length),0),0);
     is(x.sets,n,x.date+' sets:');
     ok(x.id,x.date+' has no workout to open');
   });

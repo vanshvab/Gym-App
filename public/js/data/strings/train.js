@@ -12,6 +12,22 @@ strings('train',{
   manage:       ['Manage', 'Керування'],
   /* the Activity card */
   streakLabel:  ['week streak', 'тижнів серії'],
+  /* the Activity card (ui/screen-train.js activityCard) */
+  actTitle:     ['Activity','Активність'],
+  actW:         ['Week','Тиждень'],
+  actM:         ['Month','Місяць'],
+  actQ:         ['3 mo','3 міс'],
+  actY:         ['Year','Рік'],
+  actLast3:     ['Last 3 months','Останні 3 місяці'],
+  actLast12:    ['Last 12 months','Останні 12 місяців'],
+  /* the number is drawn large, the words beside it (actNum in screen-train.js) */
+  actDays:      {en:{one:'{n} active day',other:'{n} active days'},
+                 uk:{one:'{n} активний день',few:'{n} активні дні',many:'{n} активних днів',other:'{n} активного дня'}},
+  /* a per-week average over a month only half gone read "0.5 a week" (clarity U14):
+     an unfinished month says how many of its days have gone instead */
+  actPerWk:     ['workouts a week','тренувань на тиждень'],
+  actSoFar:     {en:{one:'{n} day of the month so far',other:'{n} days of the month so far'},
+                 uk:{one:'{n} день місяця позаду',few:'{n} дні місяця позаду',many:'{n} днів місяця позаду',other:'{n} дня місяця позаду'}},
   streakTitle:  ['Week streak', 'Серія тижнів'],
   streakBody:   ['The streak counts weeks in a row with at least one workout or other activity. If you trained in each of the last 3 weeks, the streak is 3. The current week never breaks it: with no workout yet it simply waits until Sunday.',
                  'Серія — це скільки тижнів поспіль містили хоча б одне тренування або іншу активність. Якщо тренування були кожного з останніх 3 тижнів, серія — 3. Поточний тиждень її не обриває: поки тренування ще не було, він просто чекає до неділі.'],

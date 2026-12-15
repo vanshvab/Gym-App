@@ -19,7 +19,7 @@ async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail+
 
 const WANT={
   en:{real:/125\s*kg × 1/, est:/~130 kg/, from:/from 100 kg × 9, 11 Feb/, above:/\+5 kg above your real best/,
-      target:/A 127\.5–130 kg single is within reach/, line:'Best 125 kg × 1 · ~130 kg est.', star:/New best/,
+      target:/A 127\.5–130 kg single is within reach/, line:'Best 125 kg × 1 · estimate ~130 kg', star:/New best/,
       top:/Heaviest set yet: 127\.5 kg × 1/},
   uk:{real:/125\s*кг × 1/, est:/~130 кг/, from:/з 100 кг × 9, 11 лют/, above:/на 5 кг більше за реальний рекорд/,
       target:/127,5–130 кг на один повтор/, line:'Рекорд 125 кг × 1 · оцінка ~130 кг', star:/Новий рекорд/,

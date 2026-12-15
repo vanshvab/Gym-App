@@ -22,7 +22,7 @@ const MUSCLE_DAY_MAX=12;        // [GUIDE] "8-12 set per muscle per session maxi
 const DAY_MAX=30;               // second-hand: a published summary of RP's book puts the usual  @source S09
                                 // session ceiling near 25 sets and calls 30+ suspect. No add past it.
 const DELOAD_RIR=5;             // a deload set is nowhere near failure  @source S09
-const PLAIN_RIR=2;              // the reserve of a plan run without a block (see "a plan run without a block")
+const PLAIN_RIR=2;              // the reserve of a plan run without a block (see "a plan run without a block")  @source S73
 
 /* ---------- RIR across the accumulation phase ----------
    [GUIDE] "keep reps stable from week to week while letting your RIR decline
@@ -151,7 +151,7 @@ function newMeso(o){
       const sl={exId:s.exId,repLow:s.repLow||rr[0],repHigh:s.repHigh||rr[1],note:s.note||'',
         rest:s.rest||ST.settings.rest,
         ws:wk?Array.from({length:weeks},(_,i)=>clamp(Math.round(wk[Math.min(i,wk.length-1)])||n,1,SLOT_MAX)):Array(weeks).fill(n),
-        dl:wk&&s.dlw>0?clamp(Math.round(s.dlw),1,SLOT_MAX):Math.max(1,Math.round(n/2))};
+        dl:wk&&s.dlw>0?clamp(Math.round(s.dlw),1,SLOT_MAX):Math.max(1,Math.floor(n/2))};   /* the deload is half the sets, never more: 3 sets were rounded up to 2 (audit T18) */
       if(s.ss)sl.ss=s.ss;
       return sl;
     })}))};
@@ -287,7 +287,7 @@ function firstWeekTop(m,exId){
   const ss=ST.sessions.filter(s=>s.mesoId===m.id&&s.week>=1&&s.week<=m.weeks&&
       s.entries.some(e=>e.exId===exId&&!e.rec&&workSets(e).length))
     .sort((a,b)=>(a.week-b.week)||(a.date<b.date?-1:1));
-  return ss.length?topSet(ss[0].entries.find(e=>e.exId===exId&&!e.rec&&workSets(e).length),ss[0].date):null;
+  return ss.length?topSet(exEntryOf(ss[0],exId,e=>!e.rec&&workSets(e).length),ss[0].date):null;   /* every entry (audit T10) */
 }
 
 /* ---------- load and rep target for the next session ----------
@@ -346,6 +346,7 @@ const floorLoad=(w,step)=>{const q=loadStep(w,step);return Math.floor(w/q+1e-9)*
    Computed from the log rather than stored as a running number. The history
    is small enough, it is reproducible, and a log corrected later corrects
    the rate — a stored EWMA would carry the mistake forever. */
+// @source S73
 const LIFT={
   obs:6,          // week-on-week steps before the ceiling moves from the default at all
   cap0:0.05,      // where everyone starts: RP's five per cent
@@ -580,7 +581,7 @@ function perfBaseline(m,sess,exId){
     !isDeload(m,s.week)&&s.entries.some(e=>e.exId===exId&&!e.rec&&workSets(e).length));
   if(!c.length)return null;
   c.sort((a,b)=>(b.week-a.week)||((a.dayIdx===sess.dayIdx?0:1)-(b.dayIdx===sess.dayIdx?0:1))||(a.date<b.date?1:-1));
-  return{sess:c[0],entry:c[0].entries.find(e=>e.exId===exId&&!e.rec&&workSets(e).length)};
+  return{sess:c[0],entry:exEntryOf(c[0],exId,e=>!e.rec&&workSets(e).length)};   /* every entry of it, in order (audit T10) */
 }
 function perfOfEntry(m,sess,en){
   const base=perfBaseline(m,sess,en.exId); if(!base)return null;
@@ -594,9 +595,13 @@ function perfOfEntry(m,sess,en){
    short, otherwise the mean of the rest. null when there is nothing to compare
    with — week 1, or a movement new to the plan. */
 function perfByMuscle(m,sess){
-  const acc={};
-  sess.entries.forEach(en=>{
-    if(en.rec)return;
+  const acc={}, seen={};
+  /* A movement logged under two titles in one session (Seated Cable Row V Grip and
+     Bar Wide Grip) is one entry here, as in the baseline: each half used to be
+     paired with the baseline's first entry and its sets scored twice (audit T10). */
+  sess.entries.forEach(e0=>{
+    if(e0.rec||seen[e0.exId])return; seen[e0.exId]=1;
+    const en=exEntryOf(sess,e0.exId,e=>!e.rec);
     const ex=exById(en.exId), p=ex&&perfOfEntry(m,sess,en); if(!p)return;
     ex.pri.forEach(k=>{acc[k]=(acc[k]||[]).concat(p.scores)});
   });
@@ -630,6 +635,7 @@ function perfByMuscle(m,sess){
 
    sore/pump are asked. perf is measured (above). Without a soreness answer
    nothing is added: no reading, no change.                                   */
+// @source S73
 const ADD={'00':[2,2,1],'01':[2,1,0],'10':[2,1,1],'11':[1,1,0]};   // [soreness][perf] -> by pump 0,1,2
 function setChange(sore,perf,pump){
   if(perf===3)return{d:0,why:'drop'};

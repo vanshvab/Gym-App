@@ -58,12 +58,15 @@ t('all time on the real export: workouts, minutes, kilograms and sets, counted a
   const by={};
   R.forEach(r=>{(by[r.start_time]=by[r.start_time]||[]).push(r)});
   const work=r=>r.set_type!=='warmup'&&(+r.reps>0||+r.duration_seconds>0||+r.distance_km>0);
+  /* "Sets" leaves out a block of minutes or kilometres with no muscle — the catalogue
+     books "Warm Up" as minutes (track dur), and this file has 6 such rows (audit T6) */
+  const block=r=>{const e=A.CAT.find(x=>x.name===r.exercise_title);return !!e&&(e.track==='dur'||e.track==='dist')};
   /* A training day has at least FRAG_SETS (3) working sets — the import's
      own rule for a fragment, restated: fewer is a fragment, not a day. */
   const days=Object.keys(by).filter(k=>by[k].filter(work).length>=3);
   const minutes=days.reduce((a,k)=>a+Math.max(0,Math.round((when(by[k][0].end_time)-when(k))/60000)),0);
   const kg=Math.round(R.filter(work).reduce((a,r)=>a+((+r.weight_kg>0&&+r.reps>0)?(+r.weight_kg)*(+r.reps):0),0));
-  const sets=R.filter(work).length;
+  const sets=R.filter(r=>work(r)&&!block(r)).length;
   const got=A.statsTotals('2000-01-01',LAST);
   is({w:got.workouts,m:got.minutes,v:got.volume,s:got.sets},{w:days.length,m:minutes,v:kg,s:sets});
   is(A.statsSummary('all',LAST).prev,null,'all time has nothing before it');

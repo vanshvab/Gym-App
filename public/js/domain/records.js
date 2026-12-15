@@ -106,22 +106,20 @@ function liftNewBests(exId,sess){
     if(b&&better(a.w,b.w))out.push({kind:'reps',n:+n,w:a.w})});
   return out;
 }
-function isPR(exId,set,beforeId){
-  if(!set.w||!set.reps||set.warm||set.odd)return false;
-  /* assisted: a record is less help than ever before for these reps (audit T1);
-     every entry of the movement in a session counts (audit T10) */
-  if(exAsst(exId)){
-    let least=null;
-    ST.sessions.forEach(s=>{if(s.id===beforeId)return;
-      const en=exEntryOf(s,exId);if(!en)return;
-      (en.sets||[]).forEach(x=>{const w=x.w||0;if(isWork(x)&&x.reps===set.reps&&(least==null||w<least))least=w})});
-    return least!=null&&set.w<least;
-  }
-  let best=0;
-  ST.sessions.forEach(s=>{if(s.id===beforeId)return;
-    const en=exEntryOf(s,exId);if(!en)return;
-    (en.sets||[]).forEach(x=>{if(isWork(x)&&x.reps===set.reps&&x.w>best)best=x.w})});
-  return set.w>best&&best>0;
+/* The logger's "New record" toast: one rule with the records page and the
+   session summary (audit T7). The set is a record when, added to the session,
+   it raises the real best or the best weight for any number of reps it covers
+   (liftNewBests: the heaviest for AT LEAST N reps). The toast used its own
+   rule, the same rep count and strictly heavier, and fired on 54 of Ivan's
+   sets the records page never listed: Hammer Curl 17.5 kg × 11 after 22.5 kg
+   had been done for 11 and more. An assisted movement is the other way round
+   (less help), and an unassisted set on it, 0 kg of help, counts too. */
+function isPR(exId,set,beforeId,date){
+  if(!set)return false;
+  const x=Object.assign({},set,{w:+set.w||0,reps:+set.reps||0,done:true});
+  if(!(x.reps>0)||x.warm||x.odd)return false;
+  if(!(x.w>0)&&!exAsst(exId))return false;
+  return liftNewBests(exId,{id:beforeId==null?'__pr':beforeId,date:date||today(),entries:[{exId:exId,sets:[x]}]}).length>0;
 }
 /* A session in three numbers: working sets, stimulating reps, and how many of
    those sets had no RIR to judge. `vol` (tonnage) stays only because the
@@ -133,19 +131,10 @@ const countWarm=()=>!!(typeof ST!=='undefined'&&ST.settings&&ST.settings.countWa
 function sessionStats(sess){
   let vol=0,sets=0;
   const cw=countWarm();
-  (sess.entries||[]).forEach(en=>((en&&en.sets)||[]).forEach(x=>{
+  (sess.entries||[]).forEach(en=>{if(!entryCounted(en))return;   /* a timed block is no set (audit T6) */
+    ((en&&en.sets)||[]).forEach(x=>{
     if(!(isWork(x)||(cw&&x.warm&&x.done!==false&&x.reps>0)))return;
-    vol+=(x.w||0)*(x.reps||0);sets++}));
+    vol+=(x.w||0)*(x.reps||0);sets++})});
   const st=sessionStim(sess);
   return{vol:Math.round(vol),sets,stim:st.stim,unrated:st.unrated};
-}
-function sessionMuscles(sess){
-  const out={};
-  (sess.entries||[]).forEach(en=>{
-    const ex=exById(en.exId);if(!ex)return;
-    const n=workSets(en).length;
-    ex.pri.forEach(k=>out[k]=(out[k]||0)+n);
-    (ex.sec||[]).forEach(k=>out[k]=(out[k]||0)+n*0.5);
-  });
-  return out;
 }

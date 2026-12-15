@@ -618,7 +618,7 @@ function workoutsRun(text,batch,a){
       const sx=exById(en.exId), bad=(km||sec)&&!reps?null:oddValue(w,reps,sx?sx.eq:'other');
       if(sx&&sx.custom&&!sx.track&&!reps&&(km||sec))sx.track=km?'dist':'time';
       const st={w,reps,
-        rir:isNaN(rpe)?'':clamp(Math.round(10-rpe),0,5),
+        rir:isNaN(rpe)?'':clamp(Math.round((10-rpe)*2)/2,0,5),   /* RPE 8.5 is 1.5 in reserve, not 2 (audit T15) */
         done:true, warm:type.indexOf('warm')>=0,
         fail:type.indexOf('fail')>=0||(!isNaN(rpe)&&rpe>=10)};
       if(km)st.km=km; if(sec)st.sec=sec;
