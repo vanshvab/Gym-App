@@ -251,6 +251,9 @@ strings('wmode',{
   bothSub:  ['{kg} kg in each hand', 'По {kg} кг у кожній руці'],
   chipOne:  ['kg: one dumbbell', 'кг: 1 гантель'],
   chipBoth: ['kg: both together', 'кг: обидві разом'],
+  chipArm:  ['kg: one arm', 'кг: одна рука'],
+  chipLeg:  ['kg: one leg', 'кг: одна нога'],
+  chipSide: ['kg: one side', 'кг: одна сторона'],
 });
 
 /* the bar on the keyboard while a set is typed (screen-train.js logKbBar) */

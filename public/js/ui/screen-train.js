@@ -476,6 +476,20 @@ function beginEmpty(){
 const WPAIR_EQ={dumbbell:1,kettlebell:1};
 function wPair(exId){const e=exById(exId);return !!(e&&WPAIR_EQ[e.eq])}
 function wSingle(exId){const e=exById(exId);return !!e&&/single[ _-]?arm|one[ _-]?arm|unilateral|одн(ією|ою) рук/i.test(e.id+' '+(e.name||'')+' '+exTitle(e.id))}
+/* One side at a time on anything else — a cable, a machine, a landmine: the
+   kg typed is what one arm or one leg moves, stored as typed (wK 1) and
+   counted as typed, like one dumbbell (friend's feedback, forwarded by Ivan,
+   15 Dec: «Повинна бути така ж сама логіка, як з гантелями. Ми вводимо одну
+   руку чи обидві?… на всіх single side вправах»). The catalogue has no
+   field for it, so the name says it: "single arm / leg", "one arm / leg",
+   "unilateral" (also in the lifter's language). -> 'arm', 'leg', 'side' or ''. */
+function wSide(exId){
+  const e=exById(exId); if(!e)return'';
+  const n=e.id+' '+(e.name||'')+' '+exTitle(e.id);
+  if(/single[ _-]?arm|one[ _-]?arm|одн(ією|ою) рук/i.test(n))return'arm';   // cyr-ok a lifter's own name, in their language
+  if(/single[ _-]?leg|one[ _-]?leg|одн(ією|ою) ног/i.test(n))return'leg';   // cyr-ok a lifter's own name, in their language
+  return/unilateral/i.test(n)?'side':'';
+}
 /* '' (not answered yet: shown as one), 'one' or 'both'. */
 function wMode(exId){
   if(!wPair(exId))return'';
@@ -490,7 +504,11 @@ function wSet(exId,mode){
   const a=Object.assign({},ST.settings.wmode||{});a[exId]=mode;ST.settings.wmode=a;
 }
 function wChip(ei){
-  const en=ST.draft.entries[ei]; if(!wPair(en.exId))return'';
+  const en=ST.draft.entries[ei];
+  if(!wPair(en.exId)){
+    const sd=exTrack(exById(en.exId))==='wr'&&wSide(en.exId);
+    return sd?'<span class="chipbtn static">'+icon('barbell',16)+'<span>'+esc(t('wmode.chip'+(sd==='arm'?'Arm':sd==='leg'?'Leg':'Side')))+'</span></span>':'';
+  }
   const k=wMode(en.exId)==='both'?'wmode.chipBoth':'wmode.chipOne';
   return wSingle(en.exId)?'<span class="chipbtn static">'+icon('barbell',16)+'<span>'+esc(t('wmode.chipOne'))+'</span></span>':
     '<button class="chipbtn" onclick="wSheet('+ei+')">'+icon('barbell',16)+'<span>'+esc(t(k))+'</span></button>';
