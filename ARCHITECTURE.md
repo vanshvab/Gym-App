@@ -245,6 +245,7 @@ public/
 | `worker/headers.js` | Заголовки безпеки (CSP, HSTS…) для кожної відповіді |
 | `worker/oauth.js` | Вхід через Google: PKCE, state, одноразовий обмін |
 | `worker/ai-guard.js` | Захист ШІ від зловживань: темп на акаунт, денна стеля акаунта (лише проти зловживань), листи власнику |
+| `worker/ai-fault.js` | Why Claude refused the account (spend limit, no credits, key revoked): one letter a day to the owner; the hourly sweep of stale AI reservations |
 | `worker/ai-coach.js` | ШІ-функції коуча: заміна вправи, тижневий підсумок, чернетка блоку |
 | `worker/import-ai.js` | Читання програми чи тренувань моделлю у фіксовану форму |
 | `worker/body-ai.js` | Оцінка жиру за фото — лише за згодою, лише Claude |

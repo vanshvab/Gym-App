@@ -46,7 +46,10 @@
    the abuse guards — no allowance of its own any more: Ivan, 7 Dec, "so
    people do not keep running into it") → one call → check.
    Error codes, never sentences: bodyai.consent, bodyai.minor, bodyai.body,
-   bodyai.photo, bodyai.limit, bodyai.unset, bodyai.down, bodyai.unclear.   */
+   bodyai.photo, bodyai.limit, bodyai.unset, bodyai.down, bodyai.unclear,
+   bodyai.provider (the key, its permission or its credit failed;
+   worker/ai-fault.js).                                                       */
+import { aiFaultOf, aiKeyAlarm, aiKeyOk } from './ai-fault.js';
 
 export const BODYAI = {
   model: 'claude-sonnet-5-5',
@@ -243,7 +246,9 @@ export function bodyAiRead(text, d) {
 }
 export const bodyAiParse = (text, d) => bodyAiRead(text, d).ok || null;
 
-/* One call to Claude with the pictures. Throws nothing: {text,tin,tout} or {down:true}. */
+/* One call to Claude with the pictures. Throws nothing: {text,tin,tout} or
+   {down:true}; a non-ok reply also carries its fault (worker/ai-fault.js):
+   refused for any 4xx but 429, key for a key, permission or credit fault. */
 async function bodyAiCall(env, model, d, why, limit) {
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), Math.min(BODYAI.timeout, limit));
   const img = x => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: x.data } });
@@ -254,8 +259,12 @@ async function bodyAiCall(env, model, d, why, limit) {
       body: JSON.stringify({ model, max_tokens: BODYAI.maxTokens, system: BODYAI_SYSTEM, messages: [{ role: 'user',
         content: bodyAiImages(d).map(img).concat([{ type: 'text', text: bodyAiPrompt(d, why) }]) }] }),
     });
-    if (!res.ok) return { down: true, refused: res.status >= 400 && res.status < 500 && res.status !== 429 };
+    if (!res.ok) {
+      const f = await aiFaultOf(res);
+      return { down: true, refused: f.cls !== 'busy', fault: f };
+    }
     const j = await res.json();
+    await aiKeyOk(env, 'claude');
     const text = ((j.content || []).find(x => x.type === 'text') || {}).text || '';
     const u = j.usage || {};
     return { text, stop: j.stop_reason || '', tin: u.input_tokens || 0, tout: u.output_tokens || 0 };
@@ -287,13 +296,21 @@ export async function bodyAiRoute(env, me, body, dep) {
      not a photo — usually a model being careful with a normal fitness photo)
      skips straight to the stronger model. */
   const plan = [{ model, why: null }, { model, why: 'x' }, { model: strong, why: 'x' }];
-  let tin = 0, tout = 0, usd = 0, last = model, why = null, answered = false, soft = null, out = null;
+  let tin = 0, tout = 0, usd = 0, last = model, why = null, answered = false, soft = null, out = null, keyFault = false;
   const t0 = Date.now();
   for (let i = 0; i < plan.length && !out; i++) {
     const left = BODYAI.budget - (Date.now() - t0);
     if (left <= BODYAI.minLeft && i > 0) break;
     const r = await bodyAiCall(env, plan[i].model, d, answered && plan[i].why ? why : null, left);
-    if (r.down) { if (r.refused) break; why = 'down'; continue; }
+    if (r.down) {
+      /* The key, its permission or its credit: named, the owner told once a
+         day, and the person hears 'bodyai.provider' — the app's own
+         "did not answer" (Ivan's estimate, 15 Dec: «The estimate service did
+         not answer» while the key failed and nobody knew). */
+      if (r.fault) await aiKeyAlarm(env, 'claude', r.fault, 'bodyfat_photo');
+      if (r.fault && r.fault.cls === 'key') { keyFault = true; break; }
+      if (r.refused) break; why = 'down'; continue;
+    }
     answered = true; last = plan[i].model;
     tin += r.tin; tout += r.tout; usd += dep.aiCost(plan[i].model, r.tin, r.tout);
     const rd = r.stop === 'refusal' ? { why: 'declined' } : bodyAiRead(r.text, d);
@@ -308,7 +325,7 @@ export async function bodyAiRoute(env, me, body, dep) {
   if (!out && soft) out = soft;                        // the stronger model could not do better: say what was said
   if (!out) {
     await dep.aiRelease(env, seat.id);                 // nothing came of it: nothing is counted
-    return dep.json({ off: true, reason: answered ? 'bodyai.unclear' : 'bodyai.down' });
+    return dep.json({ off: true, reason: answered ? 'bodyai.unclear' : keyFault ? 'bodyai.provider' : 'bodyai.down' });
   }
   await dep.aiSettle(env, seat.id, { provider: 'claude', model: last, tin, tout, usd });
   return dep.json(out);
