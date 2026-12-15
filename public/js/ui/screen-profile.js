@@ -138,8 +138,6 @@ function setSheet(){
     avaHtml('idav',(nm||'?').trim().charAt(0).toUpperCase())+
     '<span class="grow" style="min-width:0"><b>'+esc(nm||tr('Без імені'))+'</b><small>'+esc(acc&&acc.email?acc.email:tr('Не увійдено'))+'</small></span>'+
     icon('fwd',16)+'</button>';
-  /* Where they are from, signed in only (ui/screen-location.js). */
-  if(typeof locRow==='function')h+=locRow();
   /* The routine every time in the app is read from (ui/screen-day.js). */
   h+=dayLinkRow();
   h+=sec('Тренування')+'<div class="card setcard">'+
@@ -388,6 +386,12 @@ function meIdentity(keep){
         icon:'calendar',empty:by?'Уточнити дату':'Вказати дату',onpick:bdayPick})+'</span></div>';
   const ht=HEIGHT();
   h+='<label class="idrow"><span class="idk">'+esc(tr('Зріст'))+'</span><span class="idv idnum"><input type="number" id="p_ht" inputmode="numeric" min="120" max="230" value="'+(keep&&keep.height!=null?esc(keep.height):(ht||''))+'" placeholder="—" onchange="setHeight(this.value)"><i>'+esc(tr('см'))+'</i></span></label>';
+  /* Where they are from, signed in only (ui/screen-location.js): a line of who they are, so it sits
+     here and not in Settings (Ivan, 15 Dec: «Це треба щоб було в налаштуванні профілю»). The same
+     row as before — #p_loc, its line, locOpen() — drawn in the card's own style. */
+  if(signedIn()&&typeof locLine==='function')
+    h+='<button type="button" class="idrow" id="p_loc" onclick="locOpen()"><span class="idk">'+esc(t('location.title'))+'</span>'+
+      '<span class="idv"><b>'+esc(locLine())+'</b></span>'+icon('fwd',16)+'</button>';
   return h+'</div>';
 }
 function bdayLong(d){return new Date(d+'T00:00:00').toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'}).replace(/\s*р\.$/,'')}

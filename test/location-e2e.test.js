@@ -46,7 +46,7 @@ const sheetUp=P=>P.page.evaluate(()=>!!document.querySelector('#scrim .sheetc #l
   /* ---------- set the city on the screen, reload, still there ---------- */
   await t('a city picked in the search is still there after the app is closed and reopened',async()=>{
     const P=await app({lang:'en'});
-    await P.sheet('setSheet()','#p_loc');
+    await P.sheet('idSheet()','#p_loc');
     is((await P.textOf('#p_loc')).replace(/\s+/g,' ').trim(),'Location Not set','the row before');
     await P.tap('#p_loc');
     must(await P.page.$('#loc_city'),'the Location screen did not open from its row');
@@ -60,7 +60,7 @@ const sheetUp=P=>P.page.evaluate(()=>!!document.querySelector('#scrim .sheetc #l
     await P.page.reload({waitUntil:'load'}); await P.page.waitForTimeout(800);
     is(await P.value("NAV.length?NAV[NAV.length-1].screen:''"),'loc','the app did not come back to the Location screen');
     is(await P.value('[ST.profile.loc.country,ST.profile.loc.city,ST.profile.loc.source]'),['NO','Bergen','list']);
-    await P.sheet('setSheet()','#p_loc');
+    await P.sheet('idSheet()','#p_loc');
     is((await P.textOf('#p_loc')).replace(/\s+/g,' ').trim(),'Location Bergen, Norway','the row after the reload');
     ok(P.clean(),P.errors.join(' ; '));
     await P.close();
@@ -124,7 +124,7 @@ const sheetUp=P=>P.page.evaluate(()=>!!document.querySelector('#scrim .sheetc #l
     await P.page.waitForTimeout(2000);                          // the boot's own check asks; that sheet is put away
     await P.page.evaluate(()=>closeSheet()); await P.page.waitForTimeout(400);
     await P.page.evaluate(t0=>{ST.profile.loc.checkedAt=t0-31*864e5;save()},T0);
-    await P.sheet('setSheet()','#p_loc');
+    await P.sheet('idSheet()','#p_loc');
     is(await P.value('locOnOpen()'),'wait');
     is(await P.value('ST.profile.loc.checkedAt'),T0-31*D,'the check was spent without asking');
     await P.close();
@@ -146,7 +146,7 @@ const sheetUp=P=>P.page.evaluate(()=>!!document.querySelector('#scrim .sheetc #l
     const P=await app({net:'NO',tz:'Europe/Oslo'});
     await P.page.waitForTimeout(2000);
     is(await P.value('[ST.profile.loc.country,ST.profile.loc.city,ST.profile.loc.source,ST.profile.loc.at]'),['NO','','net',0]);
-    await P.sheet('setSheet()','#p_loc');
+    await P.sheet('idSheet()','#p_loc');
     is((await P.textOf('#p_loc')).replace(/\s+/g,' ').trim(),'Location Norway · guessed');
     await P.close();
   });
@@ -155,7 +155,7 @@ const sheetUp=P=>P.page.evaluate(()=>!!document.querySelector('#scrim .sheetc #l
     const P=await app({net:'NO'});
     await P.page.evaluate(()=>{CL().token=null;CL().user=null;save()});
     is(await P.value('locOnOpen()'),'');
-    await P.sheet('setSheet()','h3');
+    await P.sheet('idSheet()','h3');
     ok(!(await P.page.$('#p_loc')),'the row is drawn without an account');
     await P.close();
   });

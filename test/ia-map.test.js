@@ -57,7 +57,7 @@ const SCREEN_OF={
   'sheet:food when':'pfWhenSheet','sheet:food when time':'pfWhenSheet',
   /* Location in the profile (Ivan, 14 Dec): its screen, searches, its two questions, and Settings signed in */
   location:'loc','location-proposed':'loc','search-city':'search','search-country':'search',
-  'sheet:location still here':'loc','sheet:location remove':'loc','sheet:settings signed in':'setSheet',
+  'sheet:location still here':'loc','sheet:location remove':'loc','sheet:settings signed in':'setSheet','sheet:profile signed in':'idSheet',
   'sheet:food unit':'pfUnitSheet','sheet:food unit pack':'pfUnitSheet','sheet:food dri':'pfDriInfo'
 };
 /* Where the tab roots and the bar live (ia.md § 1: each present tab page is a mode of its tab, drawn whole). */
