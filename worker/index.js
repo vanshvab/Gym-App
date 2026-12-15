@@ -22,7 +22,7 @@ import { ageRoute, accountAge, MINOR_SYSTEM, minorScreen, minorSignal, minorLog 
 import { safetyRoute, safetyTables, notBlockedSql, blockBetween, isOwner } from './safety.js';
 import { inviteRoute, inviteWho } from './invite.js';
 import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpGrantRevoke, mcpSweep } from './mcp.js';
-import { garminStatus, garminConnect, garminCallback, garminDisconnect, garminWaitlist, garminData, garminWebhook, garminPersonalKey, garminPersonalPull, garminCron, garminCapture, garminWorkouts } from './garmin.js';
+import { garminStatus, garminConnect, garminCallback, garminDisconnect, garminWaitlist, garminData, garminWebhook, garminPersonalKey, garminPersonalPull, garminCron, garminCapture, garminWorkouts, gmStateFromCookie } from './garmin.js';
 import { sha256Hex as sha256, randomHex, sixDigits, sameHex, uid } from './lib/crypto.js';
 import { json } from './lib/http.js';
 import { once } from './lib/db.js';
@@ -1368,7 +1368,7 @@ const ROUTES = checkRoutes([
   /* --- Garmin Connect (worker/garmin.js, docs/GARMIN.md) --- */
   { method: 'GET', path: 'integrations/garmin/status', auth: 'user', handler: async ({ env, me }) => garminStatus(env, me) },
   { method: 'POST', path: 'integrations/garmin/connect', auth: 'user', handler: async ({ env, url, me }) => garminConnect(env, url, me) },
-  { method: 'GET', path: 'integrations/garmin/oauth/callback', auth: 'public', handler: async ({ env, url, later }) => garminCallback(env, url, later) },
+  { method: 'GET', path: 'integrations/garmin/oauth/callback', auth: 'public', handler: async ({ req, env, url, later }) => garminCallback(env, url, later, gmStateFromCookie(req.headers.get('cookie'))) },
   { method: 'POST', path: 'integrations/garmin/disconnect', auth: 'user', handler: async ({ env, url, me }) => garminDisconnect(env, url, me) },
   { method: ['POST', 'DELETE'], path: 'integrations/garmin/waitlist', auth: 'user', handler: async ({ env, method, me }) => garminWaitlist(env, me, method) },
   { method: ['GET', 'DELETE'], path: 'integrations/garmin/capture', auth: 'user', handler: async ({ env, method, me }) => garminCapture(env, me, method) },
