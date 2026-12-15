@@ -214,19 +214,26 @@ async function openReports(env) {
 async function resolveReport(env, me, body) {
   const action = String(body.action || '');
   if (action !== 'remove' && action !== 'dismiss') return fail('report.action');
-  const r = await env.DB.prepare("SELECT id, kind, target_id FROM reports WHERE id = ?1 AND status = 'open'")
+  const r = await env.DB.prepare("SELECT id, kind, target_id, target_user_id FROM reports WHERE id = ?1 AND status = 'open'")
     .bind(String(body.id || '').slice(0, 80)).first();
   if (!r) return fail('report.gone', 404);
   if (action === 'remove' && r.kind === 'user') return fail('report.action');
   const stmts = [];
   if (action === 'remove') {
-    if (r.kind === 'comment') stmts.push(env.DB.prepare('DELETE FROM comments WHERE id = ?1').bind(r.target_id));
-    if (r.kind === 'message') stmts.push(env.DB.prepare('DELETE FROM messages WHERE id = ?1').bind(r.target_id));
-    if (r.kind === 'workout') stmts.push(
-      env.DB.prepare('DELETE FROM likes WHERE workout_id = ?1').bind(r.target_id),
-      env.DB.prepare('DELETE FROM comments WHERE workout_id = ?1').bind(r.target_id),
-      env.DB.prepare('DELETE FROM workout_photos WHERE workout_id = ?1').bind(r.target_id),
-      env.DB.prepare('DELETE FROM workouts WHERE id = ?1').bind(r.target_id));
+    /* Only what the reported person wrote is removed: each delete names the
+       author the report was about, so a row that belongs to someone else by
+       the time the owner acts is left alone. */
+    const u = r.target_user_id;
+    if (r.kind === 'comment') stmts.push(env.DB.prepare('DELETE FROM comments WHERE id = ?1 AND user_id = ?2').bind(r.target_id, u));
+    if (r.kind === 'message') stmts.push(env.DB.prepare('DELETE FROM messages WHERE id = ?1 AND from_id = ?2').bind(r.target_id, u));
+    if (r.kind === 'workout') {
+      const his = 'EXISTS (SELECT 1 FROM workouts WHERE id = ?1 AND user_id = ?2)';
+      stmts.push(
+        env.DB.prepare(`DELETE FROM likes WHERE workout_id = ?1 AND ${his}`).bind(r.target_id, u),
+        env.DB.prepare(`DELETE FROM comments WHERE workout_id = ?1 AND ${his}`).bind(r.target_id, u),
+        env.DB.prepare(`DELETE FROM workout_photos WHERE workout_id = ?1 AND ${his}`).bind(r.target_id, u),
+        env.DB.prepare('DELETE FROM workouts WHERE id = ?1 AND user_id = ?2').bind(r.target_id, u));
+    }
   }
   /* Every open report about the same thing is closed with it. */
   stmts.push(env.DB.prepare(
