@@ -117,6 +117,13 @@ function bfSummary(sex,height,ms){
    both would claim a precision that is not there.                         */
 const BF_PHOTO_SE={low:5,medium:4,high:3.5};   // @source S69
 const BF_FORBES_C=10.4;          // kg  @source S69
+/* A body-fat % from a smart scale or another app's file (profile.ms[].fat, typed in the
+   check-in's "Fat, %" or imported), stored and read by nothing until audit B1 (15 Dec).
+   Most of them are bioimpedance; against a four-compartment criterion such devices
+   estimate a person's % with a standard error of about 3 to 7.5 points, so 4.5 — a
+   little worse than the tape, as for a photo of middling confidence.
+   @source S32 */
+const BF_SCALE_SE=4.5;
 const BF_CARRY_DAYS=42;
 const BF_FRAC_ERR=0.25;          // ± share of the weight change that is fat
 const BF_GAP=5;                  // points apart: said, never averaged silently
@@ -149,6 +156,9 @@ function bfCombine(o){
   if(tape)parts.push({kind:'tape',date:tape.date,v:tape.bf,se:BF_ERR[o.sex]});
   const ph=(o.photos||[]).filter(r=>r&&within(r.date)&&Number.isFinite(r.lo)&&Number.isFinite(r.hi))
     .sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0)[0];
+  const sc=(o.ms||[]).filter(r=>r&&typeof r.date==='string'&&within(r.date)&&+r.fat>=3&&+r.fat<=60)
+    .sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0)[0];
+  if(sc)parts.push({kind:'scale',date:sc.date,v:+sc.fat,se:BF_SCALE_SE});
   /* the photo's own best guess, the number its screen draws (pfPoint in photofat.js, audit N12) */
   if(ph)parts.push({kind:'photo',date:ph.date,v:Number.isFinite(ph.pt)&&ph.pt>=ph.lo&&ph.pt<=ph.hi?ph.pt:(ph.lo+ph.hi)/2,lo:ph.lo,hi:ph.hi,se:BF_PHOTO_SE[ph.conf]||5});
   /* A figure the person typed (profile.bf: from a scan, a coach, the card itself) is their own

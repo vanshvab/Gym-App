@@ -73,7 +73,7 @@ export function importPrompt(d) {
     '"technique":string,"minutes":int|null,"km":number|null,"note":string,"conf":0..1}]}],"unknownText":[string]}';
   const workouts =
     '{"kind":"workouts","items":[{"date":"YYYY-MM-DD"|null,"title":string,"exercises":[{"raw":string,"name":string,"minutes":number|null,"km":number|null,' +
-    '"sets":[{"w":number|null,"unit":"kg"|"lb"|null,"reps":int|null,"rir":number|null,"rpe":number|null,' +
+    '"sets":[{"w":number|null,"unit":"kg"|"lb"|null,"reps":int|null,"sec":int|null,"rir":number|null,"rpe":number|null,' +
     '"type":"normal"|"warmup"|"drop"|"failure"}]}]}]}';
   const which = d.kind === 'program' ? 'a training PROGRAM (a plan of days and exercises)'
     : d.kind === 'workouts' ? 'LOGGED WORKOUTS (sets that were actually done, with weights)'

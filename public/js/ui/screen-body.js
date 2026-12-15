@@ -195,7 +195,7 @@ function bodyFat(){
     '<button class="iconbtn bfinfo" aria-label="'+esc(t('body.bfInfoTitle'))+'" onclick="bfInfo()">'+uiInfoGlyph()+'</button></div>';
   const rows=[];
   c.parts.forEach(function(p){
-    rows.push(uiRow({label:p.kind==='tape'?t('body.bfFromTape'):p.kind==='entered'?t('body.bfFromEntered'):t('body.bfFromPhoto'),sub:fmtD(p.date),
+    rows.push(uiRow({label:p.kind==='tape'?t('body.bfFromTape'):p.kind==='entered'?t('body.bfFromEntered'):p.kind==='scale'?t('body.bfFromScale'):t('body.bfFromPhoto'),sub:fmtD(p.date),
       value:p.kind!=='photo'?t('body.bfPm',{v:bfOne(p.v),se:p.se}):t('body.aiRange',{lo:fmtNum(p.lo),hi:fmtNum(p.hi)})}));
   });
   const wp=typeof weightPace==='function'?weightPace():null;
