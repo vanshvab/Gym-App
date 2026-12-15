@@ -14,11 +14,11 @@
        draw no target bar (.extarget) — in Ukrainian and in English;
      · a movement added by hand to a PLAN's day keeps the bar it had
        (Ціль: 5–10 повт. for a push-up: repRange of a bodyweight compound);
-     · nothing that decides moves. For the same inputs, the old stored target
-       {lo:5,hi:10} and the new one ({lo:null,hi:null,free:true}) give the
-       same verdict on every set below, the same load suggested on a swap,
-       and the same range to the swap list (entryRange = [5,10] for a push-up,
-       [8,12] for a machine compound, [10,20] for an isolation).
+     · the logic that needs a range reads it from the catalogue (entryRange =
+       [5,10] for a push-up, [8,12] for a machine compound, [10,20] for an
+       isolation), so a swap suggests the same load as before;
+     · the one check that read the range as "the plan for this set" is not
+       asked with no plan (worked numbers beside its cases below).
 
      node test/empty-workout-target.test.js                               */
 const fs=require('fs'),path=require('path'),vm=require('vm');
@@ -54,17 +54,27 @@ function vmBoot(){
   const NEW=()=>({w:null,reps:null,rir:null,lo:null,hi:null,free:true});
   is([PUSH,MROW,CURL].map(id=>A.entryRange({exId:id,tgt:NEW()})),[[5,10],[8,12],[10,20]],'entryRange reads the catalogue range for a movement nobody set a target for');
   is(A.entryRange({exId:PUSH,tgt:{lo:6,hi:8}}),[6,8],'and the plan\'s own range where there is one');
-  /* thin history (nothing logged): the reps check reads the range. 15, 21, 25 and 60 reps of push-ups. */
-  const cases=[[PUSH,[S(0,15),S(0,21),S(0,25),S(0,60)]],[GRAV,[S(27.3,15),S(27.3,26),S(12,27)]],[CURL,[S(20,12),S(20,45)]]];
-  cases.forEach(function(c){
-    const verdicts=tg=>{
-      const d={id:'e1',date:'2026-12-15',started:Date.now(),mesoId:null,week:0,dayIdx:0,fb:{},rest:null,fin:{},
-        entries:[{exId:c[0],src:null,note:'',rest:120,ss:null,rec:false,tgt:tg,sets:c[1].map(s=>Object.assign({},s))}]};
-      A.ST.draft=d;
-      return c[1].map((s,i)=>{const v=A.draftVerdict(d,0,i);return v?v.flags.map(f=>f.code+':'+f.msg):null});
-    };
-    is(verdicts(NEW()),verdicts(OLD(c[0])),c[0]+': the same verdict on every set, before and after');
-  });
+  /* Thin history (nothing logged). With no plan there is no "plan for this set": the plan-range
+     reps check (the thin branch of rule 2, validate.js) is not asked of a free entry; the lifter's own
+     history, the plate step, the swap and the coarse limits still are (coordinator's decision, 15 Dec).
+     By hand: push-ups 15 / 21 / 25 / 60 — the old stored 5–10 flagged 21, 25 and 60 (> max(2×10, 10+10));
+     now none, and 151 (> 150, nobody does that without load) still is. Assisted pull-up 27.3 × 15,
+     27.3 × 26, 12 × 27: the step (2730 mod 25 = 5) on both 27.3 rows; 26 reps after 15 at the same load
+     is past 15 + 2 in reserve + 2 (today's own sets, rule 4), no longer against "8–12"; the swap on
+     12 × 27 (12 under half of 27.3 and 27 within 27.3 ± 25 %). Cable curl 20 × 12 then 20 × 45: the same
+     rule 4 on the second (45 > 12 + 2 + 2). 60 kg × 51: past 50 reps under load (not a swap: 51 < 60). */
+  const verdicts=(id,sets,tg)=>{
+    const d={id:'e1',date:'2026-12-15',started:Date.now(),mesoId:null,week:0,dayIdx:0,fb:{},rest:null,fin:{},
+      entries:[{exId:id,src:null,note:'',rest:120,ss:null,rec:false,tgt:tg,sets:sets.map(s=>Object.assign({},s))}]};
+    A.ST.draft=d;
+    return sets.map((s,i)=>{const v=A.draftVerdict(d,0,i);return v?v.flags.map(f=>f.code):null});
+  };
+  is(verdicts(PUSH,[S(0,15),S(0,21),S(0,25),S(0,60)],OLD(PUSH)),[null,['reps_hi'],['reps_hi'],['reps_hi']],'the old stored range flagged push-ups against a plan nobody had');
+  is(verdicts(PUSH,[S(0,15),S(0,21),S(0,25),S(0,60)],NEW()),[null,null,null,null],'a hand-added push-up at 21 reps with no history is not flagged');
+  is(verdicts(PUSH,[S(0,151)],NEW()),[['reps_hi']],'151 push-ups in one set still is');
+  is(verdicts(GRAV,[S(27.3,15),S(27.3,26),S(12,27)],NEW()),[['step'],['today_reps','step'],['swap']],'the assisted pull-up: today\'s own sets, the step and the swap still asked; 26 reps not against a plan');
+  is(verdicts(CURL,[S(20,12),S(20,45)],NEW()),[null,['today_reps']],'the cable curl: 45 after 12 at the same load, against today\'s own set');
+  is(verdicts(CURL,[S(60,51)],NEW()),[['reps_hi']],'and 51 reps under load still is');
   /* a swap: the load suggested for the new movement, from the same range */
   /* the new movement's own history, so there is something to suggest: weighted pull-ups, 3 sessions */
   A.ST.sessions=['2026-11-20','2026-11-27','2026-12-04'].map((dt,i)=>({id:'h'+i,date:dt,entries:[{exId:'s_weighted_pull_up',sets:[S(10+2.5*i,8),S(10+2.5*i,7)]}]}));

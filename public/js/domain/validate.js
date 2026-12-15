@@ -335,8 +335,11 @@ function draftVerdict(d,ei,si,cache){
   const ex=exById(en.exId), m=ST.mesos.find(x=>x.id===d.mesoId);
   const key=en.exId, p=(cache&&cache[key])||exProfile(en.exId,d.id);
   if(cache)cache[key]=p;
-  const rr=entryRange(en), tgt=Object.assign({},en.tgt,{lo:rr[0],hi:rr[1]});   // the range a hand-added movement no longer stores
-  const v=judgeSet(s,{p,i:si,eq:ex?ex.eq:'other',tgt,step:oddStep(en.exId,p),
+  /* A movement added by hand with no plan behind it (tgt.free) has no range: the
+     check "N reps — the plan for this set is 5–10" is not asked of it, there being
+     no plan (Ivan, 15 Dec: «Це empty workout»). The lifter's own history and the
+     hard limits still are. */
+  const v=judgeSet(s,{p,i:si,eq:ex?ex.eq:'other',tgt:en.tgt,step:oddStep(en.exId,p),
     easy:!!en.rec||!!(m&&isDeload(m,d.week)),
     others:en.sets.map((o,i)=>Object.assign({i},o)).filter(o=>o.i!==si)});
   if(!v)return null;
