@@ -256,17 +256,41 @@ function exE1(en,date){
    `key`: exTrend keeps `e1rm` as the top set's estimate, which the progress
    list and its sparkline read (another screen's question), and puts the
    chart's in `e1c`; exSeries feeds only the exercise chart, so it is `e1rm`. */
+/* A period whose sets give a bare estimate but no full one (30 kg × 10 with
+   2 in reserve: 12 reps counting the reserve, past EST_MAX_REPS) has no RIR
+   point either: it counts as unrated, so every point is drawn bare. Before,
+   only the periods with a full estimate were asked, and Ivan's Incline
+   Dumbbell Press drew one week and "needs at least 2 records" over a table
+   of three (15 Dec). */
 function exE1Pick(rows,key){
-  const pts=rows.filter(r=>r.e1x&&r.e1x.full>0), bare=pts.some(r=>!r.e1x.rated);
+  const bare=rows.some(r=>r.e1x&&r.e1x.bare>0&&!(r.e1x.full>0&&r.e1x.rated));
   rows.forEach(r=>{const x=r.e1x;r[key]=x?Math.round((bare?x.bare:x.full)*10)/10:0;r.e1bare=bare;delete r.e1x});
   return rows;
+}
+/* The biggest single set, weight × reps, in the session volume's terms (volOf):
+   a chart of it next to heaviest weight and 1RM, as Hevy draws (Ivan, 15 Dec:
+   «Не всі дані, що є в Hevy»). */
+function exBestSetVol(en){return Math.max(0,...workSets(en).map(x=>(x.w||0)*(x.reps||0)))}
+/* Everything the lifter has done of one movement, and the best estimated 1RM of
+   any session (the chart's estimate, exE1; with the reserve when the set had one). */
+function exLifetime(exId){
+  const out={n:0,sets:0,reps:0,vol:0,e1:0,e1D:''};
+  ST.sessions.forEach(s=>{
+    const en=exEntryOf(s,exId); if(!en)return;
+    const ws=workSets(en); if(!ws.length)return;
+    out.n++;out.sets+=ws.length;ws.forEach(x=>{out.reps+=x.reps||0});out.vol+=volOf(en);
+    const e=exE1(en,s.date), v=e.full>0?e.full:e.bare;
+    if(v>out.e1){out.e1=Math.round(v*10)/10;out.e1D=s.date}
+  });
+  out.vol=Math.round(out.vol);
+  return out;
 }
 function exTrend(exId,lim){
   return exE1Pick(ST.sessions.filter(s=>s.entries.some(e=>e.exId===exId))
     .sort((a,b)=>a.date<b.date?1:-1).slice(0,lim||18).map(s=>{
       const en=exEntryOf(s,exId),t=topSet(en,s.date);
       return{date:s.date,e1rm:t?t.e1rm:0,e1x:exE1(en,s.date),w:t?t.w:0,reps:t?t.reps:0,rir:t?setRIR(t):null,
-        vol:volOf(en),stim:stimOf(en.sets).stim,sets:workSets(en).length,repsTot:sum(workSets(en).map(x=>x.reps||0)),
+        vol:volOf(en),bsv:exBestSetVol(en),stim:stimOf(en.sets).stim,sets:workSets(en).length,repsTot:sum(workSets(en).map(x=>x.reps||0)),
         fail:workSets(en).some(x=>x.fail)};
     }).reverse(),'e1c');
 }
@@ -394,14 +418,14 @@ function exSeries(exId,by,n){
     }else{
       a=addDays(weekStart(t0),-7*i);b=addDays(a,7);label=fmtD(a);y=+a.slice(0,4);
     }
-    const row={a,b,label,y,n:0,sets:0,reps:0,vol:0,stim:0,unrated:0,top:0,e1rm:0,e1x:null};
+    const row={a,b,label,y,n:0,sets:0,reps:0,vol:0,bsv:0,stim:0,unrated:0,top:0,e1rm:0,e1x:null};
     ST.sessions.forEach(s=>{
       if(s.date<a||s.date>=b)return;
       const en=exEntryOf(s,exId); if(!en)return;
       const ws=workSets(en); if(!ws.length)return;
       row.n++;row.sets+=ws.length;
       ws.forEach(x=>{row.reps+=x.reps||0;if((x.w||0)>row.top)row.top=x.w||0});
-      row.vol+=volOf(en);
+      row.vol+=volOf(en);row.bsv=Math.max(row.bsv,exBestSetVol(en));
       const st=stimOf(en.sets);row.stim+=st.stim;row.unrated+=st.unrated;
       const x=exE1(en,s.date),p=row.e1x;
       if(!p)row.e1x=x;else{if(x.full>0)p.rated=(p.full>0?p.rated:true)&&x.rated;p.full=Math.max(p.full,x.full);p.bare=Math.max(p.bare,x.bare)}   /* rated only when every session of the period is */

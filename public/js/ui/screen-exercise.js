@@ -11,11 +11,11 @@
    SCREEN: exercise card
    ============================================================ */
 let EXMETRIC='e1rm', EXPER='week';
-const EXM={e1rm:'exp.mE1rm',w:'exp.mW',reps:'exp.mReps',vol:'exp.mVol',stim:'exp.mStim'};
-const EXKEY={e1rm:'e1rm',w:'top',reps:'reps',vol:'vol',stim:'stim'};
+const EXM={e1rm:'exp.mE1rm',w:'exp.mW',bsv:'exp.mBsv',reps:'exp.mReps',vol:'exp.mVol',stim:'exp.mStim'};
+const EXKEY={e1rm:'e1rm',w:'top',bsv:'bsv',reps:'reps',vol:'vol',stim:'stim'};
 const EXPERS={session:'exp.pSession',week:'exp.pWeek',month:'exp.pMonth'};
-const EXMS={e1rm:'exp.tE1rm',w:'exp.tW',reps:'exp.tReps',vol:'exp.tVol',stim:'exp.tStim'};
-const EXUNIT={e1rm:'exp.uKg',w:'exp.uKg',reps:'exp.uReps',vol:'exp.uKg',stim:'exp.uReps'};
+const EXMS={e1rm:'exp.tE1rm',w:'exp.tW',bsv:'exp.tBsv',reps:'exp.tReps',vol:'exp.tVol',stim:'exp.tStim'};
+const EXUNIT={e1rm:'exp.uKg',w:'exp.uKg',bsv:'exp.uKg',reps:'exp.uReps',vol:'exp.uKg',stim:'exp.uReps'};
 /* The estimated 1RM is drawn in the Records tile's terms (domain/training.js
    exE1): for a movement that carries the lifter's own weight, the weight added
    on top of it — and the label says so (audit T2). */
@@ -32,7 +32,7 @@ const musLine=(e)=>(e.pri&&e.pri.length?e.pri.map(mn).join(', '):'—');
 /* One row per session, week or month, in a single shape. */
 function exRows(id){
   if(EXPER==='session')return exTrend(id,24).map(x=>({label:fmtD(x.date),y:x.date.slice(0,4),sets:x.sets,reps:x.repsTot,
-    top:x.w,vol:x.vol,stim:x.stim,e1rm:x.e1c}));   /* the chart's one estimate (audit T2, T8) */
+    top:x.w,vol:x.vol,bsv:x.bsv,stim:x.stim,e1rm:x.e1c}));   /* the chart's one estimate (audit T2, T8) */
   return exSeries(id,EXPER,12);
 }
 function exChart(rows,id){
@@ -45,7 +45,7 @@ function exChart(rows,id){
 /* The figure in view, big, with how far it moved over the range shown. */
 function exProgress(rows,id){
   const k=EXKEY[EXMETRIC], f=rows.filter(r=>r.sets>0&&r[k]>0), lab=exMLabel(id);
-  const fmt=v=>EXMETRIC==='vol'?fmtNum(Math.round(v)):fmtNum(Math.round(v*10)/10);
+  const fmt=v=>EXMETRIC==='vol'||EXMETRIC==='bsv'?fmtNum(Math.round(v)):fmtNum(Math.round(v*10)/10);
   const span={session:t('exp.spanS',{n:f.length}),week:t('exp.spanW'),month:t('exp.spanM')}[EXPER];
   const ab=abbrInfo({e1rm:'E1RM',stim:'STIM'}[EXMETRIC]);
   let hero='<div class="exhero"><div><b class="num">—</b></div><span class="tiny dim">'+esc(lab)+ab+'</span></div>';
@@ -204,6 +204,15 @@ function exHistHTML(id){
   });
   return h+uiList(rows);
 }
+/* The body map with the muscle legend: the target at full strength, what the
+   movement also uses a little under half. One drawing for both tabs; `small`
+   is the Statistics tab's compact form. */
+function exMusHTML(ex,small){
+  return'<div class="card exbody'+(small?' exbody-sm':'')+'">'+bodyMap(bodyForEx(ex),{sex:SEX&&SEX()})+
+    '<div class="exmus"><div><span class="tiny dim"><i class="lgdot p"></i>'+esc(tr('Цільові'))+'</span><b class="sm">'+esc(musLine(ex))+'</b></div>'+
+    (ex.sec&&ex.sec.length?'<div><span class="tiny dim"><i class="lgdot s"></i>'+esc(tr('Допоміжні'))+'</span><b class="sm">'+esc(ex.sec.map(mn).join(', '))+'</b></div>':'')+
+    '</div></div>';
+}
 function viewExBody(ex){
   const id=ex.id, P=prs(id), rows=exRows(id), tab=exTabOf(exVisit()&&exVisit().params);
   const d=exDetail(id,LANGUAGE()==='en'?'en':'uk');
@@ -211,7 +220,7 @@ function viewExBody(ex){
      another language, marked as such (lang, translate="no"), not interface. */
   const sub=LANGUAGE()==='uk'&&exTitle(ex)!==ex.name?'<p class="tiny dim" lang="en" translate="no" style="margin-top:2px">'+esc(ex.name)+'</p>':'';
 
-  let h='';
+  let h='<div class="expage">';
   h+='<div class="exhead2"><div class="grow" style="min-width:0"><h2>'+esc(exShown(ex))+'</h2>'+sub+'</div></div>';
   h+='<div class="extabs">'+uiSeg({id:'extab',label:t('exp.tabs'),cur:tab,act:'exTabSet({v})',
     items:[['stats',t('exp.tabStats'),'prog'],['tech',t('exp.tabTech'),'play']]})+'</div>';
@@ -235,13 +244,12 @@ function viewExBody(ex){
 
     /* The names, and the same thing drawn: full strength for what the movement
        is for, a little under half for what it also uses. */
-    h+='<div class="card exbody" style="margin-top:12px">'+bodyMap(bodyForEx(ex),{sex:SEX&&SEX()})+
-       '<div class="exmus"><div><span class="tiny dim"><i class="lgdot p"></i>'+esc(tr('Цільові'))+'</span><b class="sm">'+esc(musLine(ex))+'</b></div>'+
-       (ex.sec&&ex.sec.length?'<div><span class="tiny dim"><i class="lgdot s"></i>'+esc(tr('Допоміжні'))+'</span><b class="sm">'+esc(ex.sec.map(mn).join(', '))+'</b></div>':'')+
-       '</div></div>';
+    h+=exMusHTML(ex);
     h+='<p class="tiny muted" style="margin-top:4px">'+esc(eqLabel(ex.eq))+' · '+(ex.t==='compound'?'Базова':'Ізоляція')+(ex.custom?' · своя':'')+'</p>';
     h+=exLenNote(ex);
   }else{
+    /* the same map, compact, near the top (Ivan, 15 Dec: «схему можна дублювати у статистиці») */
+    h+=exMusHTML(ex,true);
     /* progression: one figure to watch, how it moved, the chart, the period */
     h+='<div class="sectitle">Прогресія</div>'+exProgress(rows,id);
     /* A movement never done: the chart says so, and the technique is one tap away. */
@@ -250,6 +258,7 @@ function viewExBody(ex){
     const tb=exTable(rows);
     if(tb)h+=tb;
     h+=exRecords(P,id);
+    h+=exBestsHTML(P,id);
 
     /* notes: the text is put in after the draw (afterRenderEx), because the
        translation layer rewrites whatever is in the markup. */
@@ -265,9 +274,34 @@ function viewExBody(ex){
   /* Every movement can be changed: one's own in place, a built-in by the
      lifter's own correction kept beside the catalogue. Only one's own can go.
      Below both tabs. */
-  h+='<div class="row" style="margin-top:14px"><button class="btn grow" id="exedit" onclick="newExSheet({id:this.dataset.id})" data-id="'+esc(id)+'">'+esc(t('exform.editEx'))+'</button>'+
+  h+='<div class="row"><button class="btn grow" id="exedit" onclick="newExSheet({id:this.dataset.id})" data-id="'+esc(id)+'">'+esc(t('exform.editEx'))+'</button>'+
     (ex.custom?'<button class="btn sm danger grow" onclick="delEx(this.dataset.id)" data-id="'+esc(id)+'">Видалити</button>':'')+'</div>';
-  return h;
+  return h+'</div>';
+}
+/* What Hevy shows of a movement and the page did not (Ivan, 15 Dec: «Не всі
+   дані, що є в Hevy»): the heaviest weight, the best estimated 1RM, the biggest
+   set and session, and everything done of it. A figure that cannot be worked
+   out is left out. An assisted movement logs the help, so its weights read on
+   the signed scale: −20 kg is 20 kg of help, and less help is the record. */
+function exBestsHTML(P,id){
+  const L=exLifetime(id); if(!L.n)return'';
+  const asst=exAsst(id), kg=v=>(asst&&v>0?'−':'')+liftKg(v);
+  const tile=(k,lab,v,u,d,ab)=>'<div class="exrec" data-k="'+k+'"><span class="tiny dim">'+esc(t(lab))+(ab?abbrInfo(ab):'')+'</span><b class="num">'+v+(u?'<i>'+esc(t(u))+'</i>':'')+'</b>'+
+    '<span class="tiny dim">'+(d?esc(d):'&nbsp;')+'</span></div>';
+  const best=[
+    P.hwD?tile('hw','exp.bHeavy',kg(P.hw),'exp.uKg',exDay(P.hwD)):'',
+    L.e1>0&&!asst?tile('e1','exp.bE1',liftKg(L.e1),'exp.uKg',exDay(L.e1D),'E1RM'):'',
+    P.bsv>0&&!asst?tile('bsv','exp.bSetVol',fmtNum(Math.round(P.bsv)),'exp.uKg',(m=>m?liftSet(+m[1],m[2]):'')(/^(\S+)\D+(\d+)$/.exec(P.bsvS||''))):'',
+    P.bses>0&&!asst?tile('bses','exp.bSesVol',fmtNum(Math.round(P.bses)),'exp.uKg',exDay(P.bsesD)):''
+  ].filter(Boolean);
+  const tot=[
+    tile('n','exp.lSessions',fmtNum(L.n),'',''),
+    tile('sets','exp.lSets',fmtNum(L.sets),'',''),
+    tile('reps','exp.lReps',fmtNum(L.reps),'',''),
+    L.vol>0&&!asst?tile('vol','exp.lVol',fmtNum(L.vol),'exp.uKg',''):''
+  ].filter(Boolean);
+  return(best.length?'<div class="sectitle">'+esc(t('exp.bests'))+'</div><div class="exrecs exbests">'+best.join('')+'</div>':'')+
+    '<div class="sectitle">'+esc(t('exp.lifetime'))+'</div><div class="exrecs exlife">'+tot.join('')+'</div>';
 }
 /* The technique in a sheet: the movement playing on top (start and finish
    crossfading), the steps and the mistakes under it. */
