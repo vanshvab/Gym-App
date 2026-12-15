@@ -55,7 +55,7 @@ function planNewSlot(m,exId,o){
   const n=trackHasSets(tk)?clamp(Math.round(o.sets)||(ts?ts.sets:3),1,SLOT_MAX):1;
   const w=Math.min(mesoWeek(m),m.weeks);
   return{exId,repLow:o.repLow||rr[0],repHigh:o.repHigh||rr[1],note:o.note||'',
-    rest:o.rest||ST.settings.rest,
+    rest:o.rest>0?o.rest:null,
     ws:Array.from({length:m.weeks},(_,j)=>trackHasSets(tk)?(j+1>=w?n:0):1),
     dl:trackHasSets(tk)?Math.max(1,Math.round(n/2)):1,...(ts?{sec:o.sec||ts.sec}:{})};
 }

@@ -139,7 +139,7 @@ function newMeso(o){
   const flat=plain?clamp(o.startRIR==null?PLAIN_RIR:Math.round(o.startRIR),0,4):0;
   const sR=plain?flat:(o.startRIR==null?3:o.startRIR), eR=plain?flat:(o.endRIR==null?0:o.endRIR);
   const m={id:uid(),name:o.name,weeks,start:o.start||today(),goal:o.goal||ST.profile.goal,
-    startRIR:sR,endRIR:eR,rirs:rirSchedule(weeks,sR,eR),active:true,
+    startRIR:sR,endRIR:eR,rirs:rirSchedule(weeks,sR,eR),active:true,restOwn:true,
     kind:o.kind||'rp',tpl:o.tpl||null,focus:o.focus||null,mus:{},closed:{},
     days:o.days.filter(d=>d.slots.length).map(d=>({name:dayBare(d.name),slots:d.slots.map(s=>{
       const rr=repRange(exById(s.exId)), n=clamp(Math.round(s.sets)||3,1,SLOT_MAX);
@@ -149,7 +149,7 @@ function newMeso(o){
          author wrote it; a slot whose sets the lifter changed ramps from there. */
       const wk=Array.isArray(s.wk)&&s.wk.length&&s.wk[0]===n?s.wk:null;
       const sl={exId:s.exId,repLow:s.repLow||rr[0],repHigh:s.repHigh||rr[1],note:s.note||'',
-        rest:s.rest||ST.settings.rest,
+        rest:s.rest>0?s.rest:null,              /* null: the rest in Settings, read live (restFor) */
         ws:wk?Array.from({length:weeks},(_,i)=>clamp(Math.round(wk[Math.min(i,wk.length-1)])||n,1,SLOT_MAX)):Array(weeks).fill(n),
         dl:wk&&s.dlw>0?clamp(Math.round(s.dlw),1,SLOT_MAX):Math.max(1,Math.floor(n/2))};   /* the deload is half the sets, never more: 3 sets were rounded up to 2 (audit T18) */
       if(s.ss)sl.ss=s.ss;

@@ -416,7 +416,7 @@ function beginDay(m,dayIdx,week,off){
     const rir=rec||dl||timed?null:Math.max(targetRIR(m,week,sl.exId),back?2:0);
     const sets=[];
     for(let i=0;i<n;i++)sets.push(newSetFor(tk,sg?sg.w:''));
-    return{exId:sl.exId,src:si,sets,note:sl.note||'',rest:sl.rest||ST.settings.rest,hint:sg?sg.why:null,ss:groups[si],rec,
+    return{exId:sl.exId,src:si,sets,note:sl.note||'',rest:sl.rest>0?sl.rest:null,hint:sg?sg.why:null,ss:groups[si],rec,
       tgt:{w:sg?sg.w:null,reps:sg?sg.reps:null,rir,lo:timed?null:(sl.repLow||null),hi:timed?null:(sl.repHigh||null),sec:timed?(sl.sec||ts.sec):null}};
   });
   /* Today's soreness answers from the home screen stand in the workout's
@@ -438,9 +438,9 @@ function beginDay(m,dayIdx,week,off){
   ST.draft=off?
     {id:uid(),date:today(),started:Date.now(),mesoId:null,week:0,dayIdx:0,fb:soreFb,
       off:{from:m.name||'',day:dayBare(day.name)},dayName:dayBare(day.name),title:{off:true,name:dayBare(day.name)},
-      entries,plan:planSnapshot(entries),rest:null,fin:{}}:
+      entries,plan:planSnapshot(entries),rest:null,restOwn:true,fin:{}}:
     {id:uid(),date:today(),started:Date.now(),mesoId:m.id,week,dayIdx,fb:soreFb,
-    dayName:'D'+(dayIdx+1)+' · '+dayBare(day.name)+' · '+(dl?'DELOAD':'W'+week),title:{n:dayIdx+1,name:dayBare(day.name),w:week,dl:!!dl},entries,plan:planSnapshot(entries),rest:null,fin:{}};
+    dayName:'D'+(dayIdx+1)+' · '+dayBare(day.name)+' · '+(dl?'DELOAD':'W'+week),title:{n:dayIdx+1,name:dayBare(day.name),w:week,dl:!!dl},entries,plan:planSnapshot(entries),rest:null,restOwn:true,fin:{}};
   VW=null;LOGY=0;save();openLog();
 }
 
@@ -456,7 +456,7 @@ function beginEmpty(){
   const date=today();
   ST.draft={id:uid(),date:date,started:Date.now(),mesoId:null,week:0,dayIdx:0,fb:{},
     dayName:t('train.emptyTitle',{date:fmtD(date)}),title:{empty:true},
-    entries:[],plan:planSnapshot([]),rest:null,fin:{}};
+    entries:[],plan:planSnapshot([]),rest:null,restOwn:true,fin:{}};
   VW=null;LOGY=0;save();openLog();
 }
 
@@ -598,7 +598,7 @@ function viewLog(){
     if(en.was&&exById(en.was))h+='<div class="tiny dim exwas">'+esc(tr('замість'))+' '+esc(exTitle(en.was))+'</div>';
     if(en.rec)h+='<span class="pill warn" style="margin-top:6px">Відновлювальна</span>';
     /* Rest between sets means nothing for a single block of cardio. */
-    h+='<div class="exchips">'+(trackHasSets(exTrack(exById(en.exId)))?'<button class="chipbtn" onclick="editRest('+ei+')">'+icon('timer',16)+'<span>Відпочинок: '+fmtDur(en.rest)+'</span></button>':'')+
+    h+='<div class="exchips">'+(trackHasSets(exTrack(exById(en.exId)))?'<button class="chipbtn" onclick="editRest('+ei+')">'+icon('timer',16)+'<span>Відпочинок: '+fmtDur(restFor(en))+'</span></button>':'')+
        '<button class="chipbtn" onclick="editNote('+ei+')">'+icon('note',16)+'<span>Нотатка</span></button>'+wChip(ei)+
        /* A barbell lift: what goes on each side, for every set (domain/plates.js). */
        (exById(en.exId)&&exById(en.exId).eq==='barbell'?'<button class="chipbtn" data-plates="'+ei+'" onclick="plateSheet('+ei+')">'+icon('plate',16)+'<span>'+esc(t('plates.chip'))+'</span></button>':'')+
@@ -857,7 +857,7 @@ function doneSet(ei,si,opt){
        gets the shorter one (warmup.js warmRest). Inside a superset the next
        movement follows at once; the rest starts after the last of the group. */
     const later=opt&&opt.pad&&en.sets.some((x,j)=>j>si&&x.done);
-    if(trackHasSets(tk)&&ssLast(ei)&&!later)startRest(s.warm?warmRest(en):en.rest,ei);
+    if(trackHasSets(tk)&&ssLast(ei)&&!later)startRest(s.warm?warmRest(en):restFor(en),ei);
     if(isPR(en.exId,s,ST.draft.id,ST.draft.date)){toast('Новий рекорд',{kind:'event',icon:'star',sub:tr(exTitle(en.exId))+' · '+kgStr(wShow(s.w,en.exId))+' '+tr('кг')+' × '+s.reps});
       /* The record's star is filled yellow (Ivan, 14 Dec); only this toast, not every event. */
       const isl=$('#island');if(isl)isl.classList.add('tk-pr')}
@@ -980,7 +980,7 @@ function addEntry(id){
   const tk=exTrack(exById(id)), timed=!trackHasReps(tk), ts=trackSlot(tk);
   const sg=timed?null:suggestLoad(id,null,0,{}), rr=repRange(exById(id));
   ST.draft.entries.push({exId:id,src:null,sets:[newSetFor(tk,sg?sg.w:'')],
-    note:'',rest:ST.settings.rest,hint:null,ss:null,tgt:timed?{w:null,reps:null,rir:null,sec:ts.sec}:{w:null,reps:null,rir:null,lo:rr[0],hi:rr[1]}});
+    note:'',rest:null,hint:null,ss:null,tgt:timed?{w:null,reps:null,rir:null,sec:ts.sec}:{w:null,reps:null,rir:null,lo:rr[0],hi:rr[1]}});
   save();closeSheet();render();
   /* From where the logger was, down to the movement just added, as Hevy does
      (Ivan, 15 Dec: «замість того щоб залишитись там де було/ опуститись
@@ -1094,7 +1094,7 @@ function editNote(ei){
 function saveNote(ei){ST.draft.entries[ei].note=$('#nt').value;save();closeSheet();render()}
 function editRest(ei){
   const en=ST.draft.entries[ei];
-  const cur=en.rest||ST.settings.rest||150;
+  const cur=restFor(en);
   /* A movement with warm-ups gets the second wheel: the shorter rest after a
      warm-up set (warmup.js warmRest — what it would be is where it opens). */
   const warm=en.sets.some(x=>x.warm);

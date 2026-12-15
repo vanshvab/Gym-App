@@ -2516,7 +2516,9 @@ t('a plan started the simple way is a whole plan: one flag, a flat reserve, no d
   is([m.startRIR,m.endRIR,m.rirs],[B.PLAIN_RIR,B.PLAIN_RIR,[B.PLAIN_RIR]],'no ramp is the existing fields saying so');
   is(B.PLAIN_RIR,2);
   is(m.days.map(d=>d.slots.map(s=>s.ws)),[[[3],[2],[3]],[[3],[3]]],'the sets asked for, one week held');
-  ok(m.days.every(d=>d.slots.every(s=>B.exById(s.exId)&&s.repLow>0&&s.repHigh>=s.repLow&&s.rest>0)),'every slot is trainable');
+  ok(m.days.every(d=>d.slots.every(s=>B.exById(s.exId)&&s.repLow>0&&s.repHigh>=s.repLow&&B.restFor(s)>0)),'every slot is trainable');
+  /* No rest was picked, so every slot follows the one in Settings (Ivan, 15 Dec: the setting did not reach the workout). */
+  is(m.days.map(d=>d.slots.map(s=>s.rest)),[[null,null,null],[null,null]],'the Settings rest copied into the plan');
   /* nothing about it is a block */
   for(let w=1;w<=30;w++){
     is(B.isDeload(m,w),false,'week '+w+' is not a deload');

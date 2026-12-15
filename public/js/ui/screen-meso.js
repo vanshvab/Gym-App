@@ -391,7 +391,7 @@ function viewMesoEdit(p){
     h+='<div class="peslots" data-sort="peSort" data-sortarg="'+di+'">';
     d.slots.forEach((s,si)=>{
       h+='<div class="peslot" data-sortrow>'+uiExBtn({id:s.exId,size:34,cls:'peslotname',onclick:'peSlot('+di+','+si+')',
-        sub:'<span class="tiny dim num">'+slotAmount(s)+' · '+fmtDur(s.rest||ST.settings.rest)+(s.note?' · '+esc(tr('нотатка')):'')+'</span>'})+
+        sub:'<span class="tiny dim num">'+slotAmount(s)+' · '+fmtDur(restFor(s))+(s.note?' · '+esc(tr('нотатка')):'')+'</span>'})+
         '<button class="iconbtn sm" aria-label="−" onclick="peSets('+di+','+si+',-1)">−</button>'+
         '<b class="num pesetn">'+plannedSets(m,di,si,w)+'</b>'+
         '<button class="iconbtn sm" aria-label="+" onclick="peSets('+di+','+si+',1)">+</button></div>';
@@ -507,7 +507,7 @@ function slotAmount(sl){
 function peSlot(di,si){
   const m=peM(), sl=m&&m.days[di]&&m.days[di].slots[si]; if(!sl)return;
   window.__pe={di,si,open:null};
-  const ex=exById(sl.exId), rest=sl.rest||ST.settings.rest, tk=exTrack(ex);
+  const ex=exById(sl.exId), rest=restFor(sl), tk=exTrack(ex);
   sheet('<div class="pesh">'+
       '<button class="peshpic" aria-label="'+esc(tr('Як виконувати'))+'" onclick="closeSheet();go(\'ex\',{id:\''+sl.exId+'\'})">'+exPic(ex,64)+'</button>'+
       '<div class="grow" style="min-width:0"><h3>'+esc(exTitle(sl.exId))+'</h3>'+
@@ -547,7 +547,7 @@ function peOpen(k){
     w.innerHTML='<div class="whband"></div>'+wheelHtml('pe_lo',PE_REPS,sl.repLow-1)+'<span class="whsep">–</span>'+wheelHtml('pe_hi',PE_REPS,sl.repHigh-1)+'<span class="whunit">'+esc(tr('повт.'))+'</span>';
     wheelBind('pe_lo',i=>peReps(i+1,null));wheelBind('pe_hi',i=>peReps(null,i+1));
   }else{
-    const cur=sl.rest||ST.settings.rest;
+    const cur=restFor(sl);
     w.innerHTML='<div class="whband"></div>'+wheelHtml('pe_rs',PE_REST,Math.max(0,PE_REST.indexOf(Math.round(cur/15)*15)),fmtDur)+'<span class="whunit">'+esc(tr('хв'))+'</span>';
     wheelBind('pe_rs',i=>{planSetRest(peM(),p.di,p.si,PE_REST[i]);const v=$('#pe_tv');if(v)v.textContent=fmtDur(PE_REST[i]);peRedraw()});
   }

@@ -37,7 +37,7 @@ function garminWorkoutsFor(m,w,d){
   const out=[];
   weeks.forEach(wk=>m.days.forEach((day,di)=>{
     if(d>=0&&di!==d)return;
-    const model=gwDay((m.name?m.name+' · ':'')+'D'+(di+1)+' '+dayBare(day.name)+' · W'+wk,day.slots,{
+    const model=gwDay((m.name?m.name+' · ':'')+'D'+(di+1)+' '+dayBare(day.name)+' · W'+wk,day.slots.map(sl=>Object.assign({},sl,{rest:restFor(sl)})),{   /* a slot's rest is null when it follows Settings (session.js restFor) */
       sets:si=>plannedSets(m,di,si,wk),name:id=>exNameIn(id,'en'),
       load:id=>{const sl=day.slots.find(s=>s.exId===id)||{};const s=suggestLoad(id,m,wk,{lo:sl.repLow,hi:sl.repHigh});return s?{w:s.w,reps:s.reps}:null},
       timed:()=>0});
