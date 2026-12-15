@@ -5,6 +5,7 @@ strings('sedit',{
   form:      ['Edit workout','Зміни в тренуванні'],
   date:      ['Date','Дата'],
   start:     ['Start','Початок'],
+  noStart:   ['Not set','Не вказано'],
   dur:       ['Minutes','Хвилин'],
   note:      ['Note','Нотатка'],
   notePh:    ['How it went','Як минуло'],
