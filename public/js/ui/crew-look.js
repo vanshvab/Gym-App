@@ -311,8 +311,9 @@ function clThread(){
     if(first)h+='<div class="cl-run '+side+'">'+(side==='you'?clOpenBtn(w,avaFor(w.handle,clName(w),clAvaV(w.handle),'cl-ava'),'cl-runava'):'')+'<div class="cl-bubs">';
     const pos=first&&last?'solo':first?'top':last?'end':'mid';
     const st=i===lastMine?clStatus(m):null;
-    h+='<div class="clb '+side+' '+pos+(last?' tail':'')+(m.pending?' pend':'')+'" data-mid="'+esc(String(m.id))+'">'+
-      clQuote(m)+'<span class="cl-txt">'+usr(m.body)+'</span>'+'</div>';
+    const rx=clRxOf(m);
+    h+='<div class="clb '+side+' '+pos+(last?' tail':'')+(m.pending?' pend':'')+(rx.length?' rx':'')+'" data-mid="'+esc(String(m.id))+'">'+
+      clQuote(m)+'<span class="cl-txt">'+usr(m.body)+'</span>'+clRxBadge(m,rx)+'</div>';
     if(last){
       if(m.pending)h+='<div class="cl-meta">'+uiWaitIn(t('crewlook.sending'))+'</div>';
       else h+='<div class="cl-meta">'+esc(clTime(m.at))+(st?' · '+esc(st.text):'')+'</div>';
@@ -402,7 +403,134 @@ function clSwipeEnd(e){
   s.b.style.transform='';s.b.style.transition='';s.b.classList.remove('arm');
   if(s.on&&s.dx>=CL_SWIPE)clReplyTo(s.b.getAttribute('data-mid'));
 }
+/* ---------- reactions (Ivan, 15 Dec: «реакції на повідомлення смайлами, як у
+   iMessage»; the design approved: «всі дизайни круті») ----------
+   Press and hold a message, or tap it twice: a bar of six quick emoji and +
+   for more stands over it, the rest of the thread dimmed. One reaction per
+   person: the same emoji again takes it back. The badge on the corner shows
+   them; a tap on it lists who reacted, and one's own row takes it back.
+   The server keeps the decision with its time (worker/reactions.js). */
+const CL_RX=['❤️','👍','😂','💪','🔥','😮'];
+const CL_RXMORE=['🙏','👏','🙌','🤝','😍','🥳','😎','🤯','😅','🤣','😢','😤','🤔','👀','💯','✅','⚡','💥','🏆','🥇','🎉','👌','🫡','🧠','💤','🥩','🍗','🥦','✌️','👎'];
+const CL_HOLD=450;                       // ms a finger rests on a message before the bar opens
+/* One's own choices on their way to the server, by message id: shown over
+   whatever a live redraw brings until the server has answered, so a reaction
+   never blinks out because a thread fetched a moment before it arrived. */
+const CLRXP={};
+function clRxOf(m){
+  let a=((m&&m.reactions)||[]).filter(function(x){return x&&x.emoji});
+  const p=m&&CLRXP[String(m.id)];
+  if(p){a=a.filter(function(x){return!x.mine});if(p.emoji)a=a.concat([{handle:p.handle,emoji:p.emoji,at:p.at,mine:true}])}
+  return a;
+}
+function clRxBadge(m,rx){
+  if(!rx.length)return'';
+  const kinds=[]; rx.forEach(function(x){if(kinds.indexOf(x.emoji)<0)kinds.push(x.emoji)});
+  const mine=rx.some(function(x){return x.mine});
+  return'<button type="button" class="cl-rxb'+(mine?' mine':'')+'" aria-label="'+esc(t('crewlook.rx.count',{n:rx.length})+' '+kinds.join(' '))+'" '+
+    'onclick="clRxWho(\''+esc(String(m.id))+'\')"><span class="cl-rxpill">'+esc(kinds.slice(0,3).join(''))+
+    (rx.length>1?'<b>'+rx.length+'</b>':'')+'</span></button>';
+}
+function clMsg(id){return(((CHAT||{}).data||{}).messages||[]).find(function(x){return String(x.id)===String(id)})||null}
+/* The bar over the message held. A layer of the conversation, not a sheet: the
+   message stays where it is, lifted above the dimmed thread. */
+function clRxOpen(id){
+  const m=clMsg(id), b=document.querySelector('#thread .clb[data-mid="'+String(id).replace(/"/g,'')+'"]'), v=document.getElementById('chatv');
+  if(!m||!b||!v||SHEET)return;
+  clRxClose();
+  const r=b.getBoundingClientRect(), vr=v.getBoundingClientRect();
+  const mine=(clRxOf(m).find(function(x){return x.mine})||{}).emoji||'';
+  const up=r.top-vr.top>120;
+  const y=Math.round(up?r.top-vr.top-60:r.bottom-vr.top+8);
+  const side=m.mine?'right:'+Math.round(Math.max(8,vr.right-r.right))+'px':'left:'+Math.round(Math.max(8,r.left-vr.left-8))+'px';
+  const lift=b.cloneNode(true); lift.classList.remove('sw','arm','rxheld'); lift.style.transform='';
+  const btns=CL_RX.map(function(e){return'<button type="button" class="cl-rxe'+(e===mine?' on':'')+'" aria-pressed="'+(e===mine)+'" aria-label="'+esc(t('crewlook.rx.give',{e:e}))+'" onclick="clReact(\''+esc(String(id))+'\',\''+e+'\')">'+e+'</button>'}).join('');
+  v.insertAdjacentHTML('beforeend','<div class="cl-rx" id="clrx"><button type="button" class="cl-rxdim" aria-label="'+esc(t('crewlook.rx.close'))+'" onclick="clRxClose()"></button>'+
+    '<div class="cl-rxlift '+(m.mine?'me':'you')+'" style="top:'+Math.round(r.top-vr.top)+'px;left:'+Math.round(r.left-vr.left)+'px;width:'+Math.round(r.width)+'px"></div>'+
+    '<div class="cl-rxbar" role="group" aria-label="'+esc(t('crewlook.rx.title'))+'" style="top:'+y+'px;'+side+'">'+btns+
+    '<button type="button" class="cl-rxe cl-rxmore" aria-label="'+esc(t('crewlook.rx.more'))+'" onclick="clRxMore(\''+esc(String(id))+'\')">'+icon('plus',20)+'</button></div></div>');
+  document.querySelector('#clrx .cl-rxlift').appendChild(lift);
+  b.classList.add('rxheld');                       // the lifted copy stands in its place
+  /* never past the screen's edge: the bar slides in from the side it would leave */
+  const bar=document.querySelector('#clrx .cl-rxbar'), br=bar.getBoundingClientRect();
+  if(br.right>vr.right-8){bar.style.left='';bar.style.right='8px'}
+  else if(br.left<vr.left+8){bar.style.right='';bar.style.left='8px'}
+  if(typeof haptic==='function')haptic('light');
+}
+function clRxClose(){
+  const x=document.getElementById('clrx');if(x)x.remove();
+  document.querySelectorAll('#thread .clb.rxheld').forEach(function(b){b.classList.remove('rxheld')});
+}
+/* + : more emoji, a short choice with no typing, so a sheet (the bar closes first: one popup at a time). */
+function clRxMore(id){
+  clRxClose();
+  sheet('<div class="cl-rxsheet">'+uiStack('<h3>'+esc(t('crewlook.rx.title'))+'</h3>',
+    '<div class="cl-rxgrid">'+CL_RX.concat(CL_RXMORE).map(function(e){
+      return'<button type="button" class="cl-rxe" aria-label="'+esc(t('crewlook.rx.give',{e:e}))+'" onclick="closeSheet();clReact(\''+esc(String(id))+'\',\''+e+'\')">'+e+'</button>'}).join('')+'</div>')+'</div>');
+}
+/* Choose, change or take back (the same emoji again): shown at once, sent with
+   the moment it was chosen, put back as it was if the server says no. */
+async function clReact(id,e){
+  clRxClose();
+  const m=clMsg(id); if(!m||!CHAT)return;
+  const me=(CL().user||{}).handle||'', key=String(m.id), h=CHAT.handle;
+  const cur=(clRxOf(m).find(function(x){return x.mine})||{}).emoji||'';
+  const p={handle:me,emoji:cur===e?'':e,at:Date.now()};
+  CLRXP[key]=p;
+  clRxDraw();
+  if(typeof haptic==='function')haptic('light');
+  let ok=true;
+  try{await api('messages/react',{method:'POST',body:{id:m.id,emoji:p.emoji,at:p.at}})}catch(err){ok=false}
+  if(CLRXP[key]!==p)return;                       // chosen again meanwhile: that answer decides
+  if(ok){try{const fresh=await api('messages?with='+encodeURIComponent(h));if(CHAT&&CHAT.handle===h)CHAT.data=fresh}catch(err){}}
+  if(CLRXP[key]!==p)return;
+  delete CLRXP[key];
+  if(CHAT&&CHAT.handle===h)clRxDraw();
+  if(!ok)toast(t('crewlook.rx.failed'),{kind:'warn'});
+}
+function clRxDraw(){const th=document.getElementById('thread'),y=th?th.scrollTop:0;chatRedraw();if(th)th.scrollTop=y}
+/* Who reacted: a short list, so a sheet. One's own row takes it back. */
+function clRxWho(id){
+  const m=clMsg(id); if(!m)return;
+  clRxClose();
+  const w=((CHAT||{}).data||{}).with||{}, me=CL().user||{};
+  const rows=clRxOf(m).map(function(x){
+    const p=x.mine?{handle:me.handle,name:me.name||me.handle}:{handle:x.handle,name:clName(w.handle===x.handle?w:{handle:x.handle})};
+    return uiRow({label:x.mine?esc(t('crewlook.you')):usr(p.name),raw:true,sub:x.mine?esc(t('crewlook.rx.tapRemove')):'',pic:avaFor(p.handle,p.name,x.mine?0:clAvaV(x.handle),'cl-ava cl-rxava'),
+      end:'<span class="cl-rxone" aria-hidden="true">'+esc(x.emoji)+'</span>',
+      onclick:x.mine?"closeSheet();clReact('"+esc(String(m.id))+"','"+x.emoji+"')":null});
+  });
+  sheet('<div class="cl-rxsheet">'+uiStack('<h3>'+esc(t('crewlook.rx.title'))+'</h3>',uiList(rows),uiBtn(t('crewlook.bgDone'),'closeSheet()'))+'</div>');
+}
+/* Press and hold: the bar opens once the finger has rested CL_HOLD without moving. */
+let CLHOLD=null;
+function clHoldStart(e){
+  const b=e.target&&e.target.closest&&e.target.closest('#thread .clb');
+  if(!b||b.classList.contains('pend')||(e.target.closest&&e.target.closest('.cl-rxb')))return;
+  clHoldEnd();
+  CLHOLD={x:e.clientX,y:e.clientY,id:e.pointerId,t:setTimeout(function(){
+    const mid=b.getAttribute('data-mid'); CLHOLD=null; CLSW=null;
+    b.style.transform='';b.classList.remove('arm','sw');
+    clRxOpen(mid);
+  },CL_HOLD)};
+}
+function clHoldMove(e){const h=CLHOLD;if(h&&e.pointerId===h.id&&Math.hypot(e.clientX-h.x,e.clientY-h.y)>8)clHoldEnd()}
+function clHoldEnd(){if(CLHOLD){clearTimeout(CLHOLD.t);CLHOLD=null}}
+function clDouble(e){
+  const b=e.target&&e.target.closest&&e.target.closest('#thread .clb');
+  if(!b||b.classList.contains('pend')||(e.target.closest&&e.target.closest('.cl-rxb')))return;
+  clRxOpen(b.getAttribute('data-mid'));
+}
+/* What a redraw of the open thread must notice: a new message, or a reaction given, changed or taken back. */
+function chatSig(d){
+  return((d&&d.messages)||[]).map(function(m){return m.id+':'+clRxOf(m).map(function(x){return x.handle+x.emoji}).join(',')}).join('|');
+}
 if(typeof document!=='undefined'){
+  document.addEventListener('pointerdown',clHoldStart,{passive:true});
+  document.addEventListener('pointermove',clHoldMove,{passive:true});
+  document.addEventListener('pointerup',clHoldEnd,{passive:true});
+  document.addEventListener('pointercancel',clHoldEnd,{passive:true});
+  document.addEventListener('dblclick',clDouble);
   document.addEventListener('pointerdown',clSwipeStart,{passive:true});
   document.addEventListener('pointermove',clSwipeMove,{passive:true});
   document.addEventListener('pointerup',clSwipeEnd,{passive:true});
