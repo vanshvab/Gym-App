@@ -145,25 +145,50 @@ function queryVariants(t){
   return v;
 }
 const starts=(words,v)=>words.some(w=>w.startsWith(v));
-/* One edit apart: a letter swapped, dropped, added, or two transposed.
-   A phone's autocorrect does this to gym words constantly — "Overhead"
-   becomes "Overheard", which is a real word, so nothing flags it and the
-   search simply finds nothing. Short words are excluded: at three letters
-   one edit reaches too far, and "row" would match "raw" and "bow". */
-function oneEdit(a,b){
+/* A phone's autocorrect slips on gym words constantly — "Overhead" becomes
+   "Overheard", which is a real word, so nothing flags it and the search
+   simply found nothing. How many slips a typed word may carry and still be
+   the word: none up to three letters, where one edit reaches too far ("row"
+   would be "raw" and "bow"), one from four to seven, two from eight
+   ("extnesoin" is two swapped pairs away from "extension"). Counted on what
+   was typed. */
+const typoBudget=w=>w.length>=8?2:w.length>=4?1:0;
+/* At most k edits apart (restricted Damerau-Levenshtein: a letter swapped,
+   dropped, added, or two neighbours transposed each count one). Rows are cut
+   short as soon as every cell is over the budget. */
+function editsWithin(a,b,k){
   if(a===b)return true;
   const la=a.length, lb=b.length;
-  if(la<4||lb<4||Math.abs(la-lb)>1)return false;
-  let i=0,j=0,e=0;
-  while(i<la&&j<lb){
-    if(a.charAt(i)===b.charAt(j)){i++;j++;continue}
-    if(++e>1)return false;
-    if(la===lb){
-      if(a.charAt(i+1)===b.charAt(j)&&a.charAt(i)===b.charAt(j+1)){i+=2;j+=2;continue}
-      i++;j++;
-    } else if(la>lb) i++; else j++;
+  if(!k||Math.abs(la-lb)>k)return false;
+  let p2=null, p1=[], cur;
+  for(let j=0;j<=lb;j++)p1.push(j);
+  for(let i=1;i<=la;i++){
+    cur=[i]; let low=i;
+    for(let j=1;j<=lb;j++){
+      const c=a.charAt(i-1)===b.charAt(j-1)?0:1;
+      let v=Math.min(p1[j]+1,cur[j-1]+1,p1[j-1]+c);
+      if(p2&&i>1&&j>1&&a.charAt(i-1)===b.charAt(j-2)&&a.charAt(i-2)===b.charAt(j-1))v=Math.min(v,p2[j-2]+1);
+      cur.push(v); if(v<low)low=v;
+    }
+    if(low>k)return false;
+    p2=p1; p1=cur;
   }
-  return e+(la-i)+(lb-j)<=1;
+  return p1[lb]<=k;
+}
+/* The word as a whole, within its budget. */
+const nearWord=(n,v)=>n.length>=4&&editsWithin(n,v,typoBudget(v));
+/* A query word may be a word not finished yet (every word already matches
+   as a prefix in the strict pass), so a near miss is also looked for against
+   the START of each name word: "extentio" is one letter off the first eight
+   letters of "extension". Without this the search said "Nothing found" all
+   the way through a word and found the movement only when its last letter
+   was typed (a friend of Ivan's, 15 Dec: "triceps extentio"). Five letters
+   at least, so a stub does not reach everything. */
+function nearPrefix(n,v){
+  const k=typoBudget(v);
+  if(v.length<5||!k)return false;
+  for(let l=v.length-k;l<=v.length+k;l++)if(n.length>=l&&editsWithin(n.slice(0,l),v,k))return true;
+  return false;
 }
 /* Points for one query word against one movement; 0 means it does not match.
    The near-miss pass is only reached when the whole query found nothing at
@@ -184,7 +209,8 @@ function wordScore(w,x,fuzzy){
      the raw Cyrillic against an English alias could never find it. */
   if(!best&&fuzzy&&w.length>=4){
     const vs=queryVariants(w).filter(v=>v.length>=4);
-    if(vs.some(v=>x.names.some(n=>oneEdit(n,v))||x.aliasWords.some(n=>oneEdit(n,v))))best=15;
+    if(vs.some(v=>x.names.some(n=>nearWord(n,v))||x.aliasWords.some(n=>nearWord(n,v))))best=15;
+    else if(vs.some(v=>x.names.some(n=>nearPrefix(n,v))||x.aliasWords.some(n=>nearPrefix(n,v))))best=12;
   }
   return best;
 }
@@ -194,11 +220,18 @@ function wordScore(w,x,fuzzy){
 function searchEx(q,list){
   const all=list||allEx(), qf=fold(q);
   if(!qf)return all.slice();
-  /* Strict first. Only when that finds nothing does the near-miss pass run,
+  /* Strict first. Only when that finds little does the near-miss pass run,
      so an exact search is never diluted by words that are merely close, and
-     the cost of comparing letters is paid only on a query that failed. */
+     the cost of comparing letters is paid only on a query that nearly failed. */
   const hit=searchPass(all,qf,false);
-  return hit.length?hit:searchPass(all,qf,true);
+  if(hit.length>=5)return hit;
+  /* A handful of strict matches is not proof the query was spelled right:
+     «пуловер» found the EZ-bar pullover by its Ukrainian name and hid the
+     dumbbell one, «пулловер», one letter away. So a short list is followed by
+     the near misses, after every strict match — a typo still never outranks
+     a real one. */
+  const seen=new Set(hit.map(e=>e.id));
+  return hit.concat(searchPass(all,qf,true).filter(e=>!seen.has(e.id)));
 }
 function searchPass(all,qf,fuzzy){
   const words=qf.split(' '), qc=qf.replace(/ /g,'');

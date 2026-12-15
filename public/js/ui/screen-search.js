@@ -71,6 +71,12 @@ function viewSearch(p){
             'placeholder="'+esc(tr(d.placeholder||'Пошук'))+'" aria-label="'+esc(d.label?d.label():tr(d.title||'Пошук'))+'" '+
             'value="'+esc(q)+'" oninput="searchTyped()" '+
             'onkeydown="if(event.key===\'Enter\'){event.preventDefault();searchGo()}">'+
+          /* ✕ empties the field in one tap (a friend of Ivan's, 15 Dec: «Хоча б
+             хрестик для обнулення, щоб не прибирати руками»). Shown only while
+             there is text. pointerdown is cancelled so the field keeps the
+             focus and the keyboard stays up. */
+          '<button type="button" class="srchclr'+(q?'':' off')+'" onpointerdown="event.preventDefault()" onclick="searchClear()" '+
+            'aria-label="'+esc(t('a11y.searchClear'))+'"'+(q?'':' aria-hidden="true" tabindex="-1"')+'>'+icon('close',18)+'</button>'+
         '</label>'+
       '</div>'+
       '<div id="shead">'+(d.head?tr(d.head(q)):'')+'</div>'+
@@ -109,6 +115,24 @@ function searchKeep(){
   return function(){const n=$('#sres');if(n&&SEARCH_ID===id&&Math.abs(n.scrollTop-y)>=1)n.scrollTop=y};
 }
 
+/* Empty the field and draw what an empty search shows, as if every letter
+   had been deleted by hand. The field keeps the focus. */
+function searchClear(){
+  const i=$('#sq'); if(!i)return;
+  i.value='';
+  searchTyped();
+  i.focus();
+}
+/* The ✕ is there only while there is something to clear. Off, it keeps its
+   place (so the field does not change width under the typing) but cannot be
+   seen, tapped, tabbed to or read out. */
+function searchClrSync(q){
+  const b=$('.srchclr'); if(!b)return;
+  b.classList.toggle('off',!q);
+  if(q){b.removeAttribute('aria-hidden');b.removeAttribute('tabindex')}
+  else{b.setAttribute('aria-hidden','true');b.tabIndex=-1}
+}
+
 function closeSearch(){
   const i=$('#sq'); if(i)i.blur();
   back();
@@ -121,6 +145,7 @@ function searchTyped(){
   const d=SEARCHES[SEARCH_ID]; if(!d)return;
   const q=searchNow();
   SEARCHQ[SEARCH_ID]=q;
+  searchClrSync(q);
   const loc=$('#slocal'), head=$('#shead'), stat=$('#sstat'), live=$('#slive');
   if(head&&d.head)head.innerHTML=tr(d.head(q));
   if(loc)loc.innerHTML=tr(d.body(q));
