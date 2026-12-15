@@ -21,6 +21,7 @@ import { consentRoute, consentGranted } from './consent.js';
 import { ageRoute, accountAge, MINOR_SYSTEM, minorScreen, minorSignal, minorLog } from './age.js';
 import { safetyRoute, safetyTables, notBlockedSql, blockBetween, isOwner } from './safety.js';
 import { inviteRoute, inviteWho } from './invite.js';
+import { reactRoute, reactionsFor } from './reactions.js';
 import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpGrantRevoke, mcpSweep } from './mcp.js';
 import { garminStatus, garminConnect, garminCallback, garminDisconnect, garminWaitlist, garminData, garminWebhook, garminPersonalKey, garminPersonalPull, garminCron, garminCapture, garminWorkouts } from './garmin.js';
 import { sha256Hex as sha256, randomHex, sixDigits, sameHex, uid } from './lib/crypto.js';
@@ -1824,11 +1825,17 @@ const ROUTES = checkRoutes([
     ).bind(me.id, other.id).all();
     await env.DB.prepare('UPDATE messages SET read_at=?1 WHERE from_id=?2 AND to_id=?3 AND read_at IS NULL')
       .bind(now(), other.id, me.id).run();
+    /* each message's reactions (worker/reactions.js), only where there are some */
+    const rx = await reactionsFor(env, (results || []).map(m => m.id), me, other);
     return json({
       with: { handle: other.handle, name: other.name || other.handle },
-      messages: (results || []).reverse().map(m => ({ id: m.id, mine: m.from_id === me.id, body: m.body, at: m.created_at })),
+      messages: (results || []).reverse().map(m => Object.assign({ id: m.id, mine: m.from_id === me.id, body: m.body, at: m.created_at },
+        rx[m.id] ? { reactions: rx[m.id] } : {})),
     });
   } },
+
+  /* A reaction to a message, changed or taken back (worker/reactions.js). */
+  { method: 'POST', path: 'messages/react', auth: 'user', handler: async ({ env, body, me }) => reactRoute(env, me, body, { areFriends }) },
 
   { method: 'POST', path: 'messages', auth: 'user', handler: async ({ env, url, later, body, me }) => {
     const h = String(body.to || '').trim().toLowerCase();
