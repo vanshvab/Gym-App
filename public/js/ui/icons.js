@@ -161,7 +161,9 @@ const EX_ICON={
    same tone the equipment drawings light their working part with, so it inverts with the theme as they do. The
    24-px glyph sits in a 34-px field: in a 64-px list tile it is about 42 px wide, in the logger's 40 px about 26. */
 function exIconSprite(){
-  if(typeof document==='undefined'||!document.body||document.getElementById('exisprite'))return;
+  /* A render outside the browser (the flow tests' small DOM) gets the rows without the sprite, as eqSprite does. */
+  if(typeof document==='undefined'||!document.body||typeof document.getElementById!=='function'||
+    typeof document.createElement!=='function'||document.getElementById('exisprite'))return;
   const d=document.createElement('div');
   d.innerHTML='<svg id="exisprite" class="spritebox" width="0" height="0" aria-hidden="true" focusable="false">'+
     Object.keys(EX_ICON).map(k=>'<symbol id="exi-'+k+'" viewBox="-5 -5 34 34"><g fill="none" stroke="var(--bm-hi)" stroke-width="1.75" '+
