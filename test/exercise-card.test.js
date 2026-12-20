@@ -37,20 +37,20 @@ for(const lang of ['en','uk']){
   await stubs(P.page);
   await t(lang+': Dumbbell Bench Press has a video and a photo set — the card shows the video only',async()=>{
     ok(await P.page.evaluate(()=>!!exVideo('s_dumbbell_bench_press')&&!!exFrames('s_dumbbell_bench_press')),'both a video and frames exist for this movement');
-    await P.screen("go('ex',{id:'s_dumbbell_bench_press'})",'.exvid');
+    await P.screen("go('ex',{id:'s_dumbbell_bench_press'});exTabSet('tech')",'.exvid');
     await P.page.waitForTimeout(300);
     is(await P.page.$$eval('#view .exframe',x=>x.length),0,'photo frames on a card with a video');
     is(await P.page.$$eval('#view .exvid',x=>x.length),1,'video box');
   });
   await t(lang+': Cable Lateral Raise has frames and no video — the photo stays',async()=>{
     ok(await P.page.evaluate(()=>!exVideo('s_cable_lateral_raise')&&!!exFrames('s_cable_lateral_raise')),'frames and no video');
-    await P.screen("go('ex',{id:'s_cable_lateral_raise'})",'.exhead2');
+    await P.screen("go('ex',{id:'s_cable_lateral_raise'});exTabSet('tech')",'.exhead2');
     await P.page.waitForTimeout(300);
     is(await P.page.$$eval('#view .exframe img',x=>x.length),2,'the two frames');
     is(await P.page.$$eval('#view .exvid',x=>x.length),0,'video box');
   });
   await t(lang+': the tap shows the video\'s own poster under the player in the same box; nothing moves',async()=>{
-    await P.screen("go('ex',{id:'s_dumbbell_bench_press'})",'.exvid');
+    await P.screen("go('ex',{id:'s_dumbbell_bench_press'});exTabSet('tech')",'.exvid');
     const box=()=>P.page.$eval('#view .exvid',b=>{const r=b.getBoundingClientRect(),n=document.querySelector('#view .extech');return[Math.round(r.top),Math.round(r.height),n?Math.round(n.getBoundingClientRect().top):-1]});
     const before=await box();
     await P.page.tap('#view .exvid-play');
@@ -76,7 +76,7 @@ for(const design of ['old','beta'])for(const [ph,vp] of Object.entries(PHONES))f
   await stubs(P.page);
   await t(design+' · '+ph+' · '+(wk?'workout running':'no workout')+': at the end of Dumbbell Bench Press the last line stands above the bars',async()=>{
     if(wk)await P.page.evaluate(()=>{NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))});
-    await P.screen("NAV.push({screen:'ex',params:{id:'s_dumbbell_bench_press'}});TAB='train'",'.exvid');
+    await P.screen("NAV.push({screen:'ex',params:{id:'s_dumbbell_bench_press'}});TAB='train';exTabSet('tech')",'.exvid');
     await P.page.waitForTimeout(400);
     const r=await P.page.evaluate(()=>{
       window.scrollTo(0,1e7);
