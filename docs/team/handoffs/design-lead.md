@@ -1,6 +1,13 @@
 # 🎨 Design Lead — kit and layout (14 Dec 2026, night)
 
 
+## The online mark on a face (20 Dec 2026)
+Ivan, 20 Dec: «Він якийсь незрозуміло працює на кожному елементі… на деяких він transparent, частково на деяких він типу Z-індекс має вищий, ніж сама іконка… Воно має бути всюди виглядати адекватно»; of the picture: «Випускай виправлений значок.»
+- Cause: the outline on a face without a photo (`.avasil`) has a drop-shadow filter, which paints it in a layer above the mark, so the shoulders covered the mark on outline faces and not on photos.
+- `index.html`, one rule by `.cl-dot`: `--dot: clamp(10px,26%,16px)` of the face, bottom-right, `position:relative; z-index:1`, opaque; the ring is a 2.5 px notch masked out of the face (`.cl-face:has(>.cl-dot)>.fava`, mask + composite), so it is whatever surface is behind. Drawn only by `clFace()` (Chats strip and thread rows).
+- Test: `test/online-mark.test.js` (real Worker; uk 13 and en SE, dark and light; on top via elementFromPoint, opacity 1, corner and size ±1 px, the ring's pixel from a real screenshot equals the surface beside the face). Main's CSS put back: 6 fail.
+- Not verified: a real iPhone (mask-composite needs iOS 15.4+).
+
 ## Avatars — rounded squares, a gradient and an outline when there is no photo (20 Dec 2026)
 Ivan, 20 Dec: «мені не подобається, реалізація колом, будь-якої аватарки на будь-якому екрані. Треба зробити, прямокутником, з закругленими краями. Всюди.»; then of people with no photo «вони повинні бути якимсь градієнтом… Але в одній гамі»; of the two variants «саме силует людини, а не ініціали. Так виглядає цікавіше.»; of the online dots «Тоді виправляй».
 - `index.html`: `--ava-r:24%` (corner as a share of the side, every size 28–96 px) on `.fava`, `.idav`, `.meava` and their `img`, and on the Chats strip's «+ Add» tile (`.cl-plus`, with `--ava-bg` / `--ava-edge` so it does not blend into the light page). Online dots `.cl-dot` / `.cl-pdot` are rounded squares (30%).
