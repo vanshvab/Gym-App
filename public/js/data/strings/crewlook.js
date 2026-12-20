@@ -79,4 +79,20 @@ strings('crewlook',{
   loading:     ['Loading…', 'Завантажую…'],
   write:       ['Message', 'Повідомлення'],
   send:        ['Send', 'Надіслати'],
+  /* a friend's profile */
+  'prof.open':  ['Open {name}’s profile', 'Відкрити профіль: {name}'],
+  'prof.since': ['Friends since {date}', 'Друзі з {date}'],
+  'prof.workouts':['Workouts', 'Тренування'],
+  'prof.noWorkouts':['No workouts shared yet.', 'Ще немає тренувань, якими поділились.'],
+  'prof.sets':  {en:{one:'{n} set',other:'{n} sets'},uk:{one:'{n} підхід',few:'{n} підходи',many:'{n} підходів',other:'{n} підходу'}},
+  'prof.together':['Together', 'Разом'],
+  'prof.call':  ['Call a joint session', 'Покликати на спільне тренування'],
+  /* reactions */
+  'rx.title':   ['Reactions', 'Реакції'],
+  'rx.give':    ['React with {e}', 'Реакція {e}'],
+  'rx.more':    ['More reactions', 'Більше реакцій'],
+  'rx.close':   ['Close', 'Закрити'],
+  'rx.tapRemove':['Tap to remove', 'Торкнись, щоб прибрати'],
+  'rx.count':   {en:{one:'{n} reaction',other:'{n} reactions'},uk:{one:'{n} реакція',few:'{n} реакції',many:'{n} реакцій',other:'{n} реакції'}},
+  'rx.failed':  ['The reaction did not go through. Try again.', 'Реакцію не надіслано. Спробуй ще раз.'],
 });

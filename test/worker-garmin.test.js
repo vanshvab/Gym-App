@@ -65,9 +65,12 @@ async function net(url,init){
   const q=sql=>W.DB.db.prepare(sql).all();
   /* Connect: the app is given Garmin's URL; the browser comes back with code and state. */
   const start=async who=>{const r=await W.call('POST','integrations/garmin/connect',{},who);return r};
-  const back=async(startRes,code)=>{
+  /* The browser that asked carries the cookie the connect answer set. */
+  const pin=startRes=>((startRes.headers.get('set-cookie')||'').match(/^oh_gm=[0-9a-f]+/)||[''])[0];
+  const back=async(startRes,code,cookie)=>{
     const u=new URL(startRes.data.url), state=u.searchParams.get('state');
-    const res=await W.fetchRaw(new Request('https://overhuman.app/api/integrations/garmin/oauth/callback?code='+code+'&state='+state));
+    const res=await W.fetchRaw(new Request('https://overhuman.app/api/integrations/garmin/oauth/callback?code='+code+'&state='+state,
+      {headers:{cookie:cookie===undefined?pin(startRes):cookie}}));
     await W.settle(); return res.headers.get('location');
   };
 
@@ -79,6 +82,17 @@ async function net(url,init){
     ok(u.searchParams.get('code_challenge').length===43,'a SHA-256 challenge');
     is(await back(r,'anna'),'/?garmin=connected');
   });
+  await t('a Garmin approval coming back in a browser that did not start the connection links nothing',async()=>{
+    const r=await start(owner); is(r.status,200);
+    const sc=r.headers.get('set-cookie')||'';
+    ok(/^oh_gm=[0-9a-f]{48}; Path=\/api\/integrations\/garmin; Max-Age=600; HttpOnly; Secure; SameSite=Lax$/.test(sc),'the state is pinned to the browser: '+sc);
+    const other=await start(d);                                     // another account's own flow and cookie
+    is(await back(r,'owner',''),'/?garmin=expired','no cookie');
+    is(await back(r,'owner',pin(other)),'/?garmin=expired','another flow\'s cookie');
+    is(q("SELECT COUNT(*) n FROM garmin_connections WHERE user_id='"+owner.id+"'")[0].n,0,'nothing linked');
+    is(q("SELECT used_at FROM garmin_oauth_flow WHERE user_id='"+owner.id+"'")[0].used_at,null,'the flow is left for the browser that started it');
+    W.DB.db.prepare('DELETE FROM garmin_oauth_flow WHERE user_id IN (?,?)').run(owner.id,d.id);
+  });
   await t('the tokens are sealed at rest: no token in the database in the clear',async()=>{
     const row=q("SELECT * FROM garmin_connections WHERE user_id='"+a.id+"'")[0];
     is([row.status,row.garmin_user_id],['active','G-anna']);
@@ -87,7 +101,7 @@ async function net(url,init){
   await t('a state used once cannot be used again',async()=>{
     const r=await start(b); const first=await back(r,'bohdan'); is(first,'/?garmin=connected');
     const u=new URL(r.data.url);
-    const again=await W.fetchRaw(new Request('https://overhuman.app/api/integrations/garmin/oauth/callback?code=x&state='+u.searchParams.get('state')));
+    const again=await W.fetchRaw(new Request('https://overhuman.app/api/integrations/garmin/oauth/callback?code=x&state='+u.searchParams.get('state'),{headers:{cookie:pin(r)}}));
     is(again.headers.get('location'),'/?garmin=expired');
   });
   await t('the cap (2 here): the third person is refused with 409 and put on the waitlist',async()=>{
@@ -100,10 +114,11 @@ async function net(url,init){
     const r=await start(d); is(r.status,409,'Dana: the free slot is held for Chris');
     const rc=await start(c); is(rc.status,200,'Chris may connect');
     /* Dana started earlier on another phone… simulated: a flow row for Dana. */
-    W.DB.db.prepare("INSERT INTO garmin_oauth_flow (state,user_id,verifier,created_at,expires_at) VALUES ('st-dana',?,'verifier-dana',1,?)").run(d.id,Date.now()+60000);
+    const stDana='d'.repeat(48);
+    W.DB.db.prepare("INSERT INTO garmin_oauth_flow (state,user_id,verifier,created_at,expires_at) VALUES (?,?,'verifier-dana',1,?)").run(stDana,d.id,Date.now()+60000);
     is(await back(rc,'chris'),'/?garmin=connected');
     NETLOG.length=0;
-    const res=await W.fetchRaw(new Request('https://overhuman.app/api/integrations/garmin/oauth/callback?code=dana&state=st-dana'));await W.settle();
+    const res=await W.fetchRaw(new Request('https://overhuman.app/api/integrations/garmin/oauth/callback?code=dana&state='+stDana,{headers:{cookie:'oh_gm='+stDana}}));await W.settle();
     is(res.headers.get('location'),'/?garmin=full');
     ok(NETLOG.some(x=>/DELETE .*user\/registration/.test(x)),'Garmin not told to drop the extra registration');
     is(q("SELECT COUNT(*) n FROM garmin_connections WHERE status='active'")[0].n,2,'never more than the cap');

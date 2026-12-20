@@ -60,7 +60,8 @@ async function chatTick(){
   let fresh=null; try{fresh=await api('messages?with='+encodeURIComponent(h))}catch(e){}
   CHATBUSY=false;
   if(!fresh||!CHAT||CHAT.handle!==h)return;
-  const lastId=m=>{const a=(m&&m.messages)||[];return a.length?a[a.length-1].id:''};
+  /* a new message, or a reaction given or taken back (chatSig, ui/crew-look.js) */
+  const lastId=m=>{if(typeof chatSig==='function')return chatSig(m);const a=(m&&m.messages)||[];return a.length?a[a.length-1].id:''};
   if(lastId(fresh)===lastId(CHAT.data))return;
   CHAT.data=fresh;
   const t=$('#thread'); if(!t){renderBg();return}

@@ -1436,6 +1436,34 @@
   "block": "search",
   "view": "як є"
  },
+ "friend|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "новий"
+ },
+ "friend|button|Call a joint session": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "новий"
+ },
+ "friend|button|Message": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "новий"
+ },
+ "friend|button|More": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "новий"
+ },
  "history|button|#": {
   "tab": "train",
   "mode": "gym",

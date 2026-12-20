@@ -36,9 +36,13 @@ const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.
     const b=await boot({lang,seed:'lifter',state:"beginDay(ST.mesos.find(m=>m.active),0,4);ST.draft.entries[0].sets[0].done=true;"});
     const open=await b.value("ST.draft.entries.reduce((n,en)=>n+en.sets.filter(s=>!s.done).length,0)");
     await b.screen("openLog();go('finish')",'#finopen');
-    const r=await b.value("(function(){const w=document.querySelector('#finopen'),back=w.nextElementSibling,save=back&&back.nextElementSibling;"+
+    /* Save is pinned in the kit's bottom bar since 15 Dec (Ivan: «зроби щоб вона їздила за тб по екрану»), so
+       "right above Save" is what the eye sees: with the warning on screen, Save stands below it, in sight. */
+    await b.page.evaluate(()=>document.querySelector('#finopen').scrollIntoView({block:'center'}));await b.page.waitForTimeout(150);
+    const r=await b.value("(function(){const w=document.querySelector('#finopen'),back=w.nextElementSibling,save=document.querySelector('#finsave');"+
+      "const wr=w.getBoundingClientRect(),sr=save&&save.getBoundingClientRect();"+
       "return{warn:getComputedStyle(w.querySelector('svg')).color!==getComputedStyle(document.body).color,n:(w.textContent.match(/\\d+/)||[])[0],"+
-      "next:back&&back.id,save:!!(save&&/finishSession/.test(save.getAttribute('onclick')||save.innerHTML))}})()");
+      "next:back&&back.id,save:!!(save&&/finishSession/.test(save.getAttribute('onclick')||save.innerHTML)&&wr.bottom<=sr.top&&sr.bottom<=innerHeight&&wr.top>=0)}})()");
     is(r,{warn:true,n:String(open),next:'finback',save:true},lang+': the '+open+' unticked sets are said in the warning colour right above Save, with the way back');
     await b.page.click('#finback');await b.page.waitForTimeout(150);
     is(await b.value("NAV[NAV.length-1]&&NAV[NAV.length-1].screen"),'log',lang+': "Back to tick them" returns to the workout');

@@ -2,6 +2,13 @@
 
 Area: architecture, worker/API, sync, CI, `scripts/ship.sh` and the merge queue (`docs/team/areas.md`).
 
+## Batch programme (15 Dec, Ivan: "add a workflow_dispatch workflow ... opens a PR with the results, plus a cost line"; "Stop the whole programme at $90 spent.")
+- `.github/workflows/batch.yml` (dispatch only: job, mode pilot|full, batch_id to resume) → `scripts/batch/run.js` → PR `batch/<job>-<mode>-<run_id>`, no auto-merge, `docs/batch/**` only (`publish.sh` refuses anything else; falls back to the compare link if GITHUB_TOKEN may not open PRs).
+- Jobs (`scripts/batch/jobs/`): catalogue (alias muscles, Sonnet), strings (en+uk review, Sonnet; plus `mix-scan.js` and `mix-render.js` at $0), sources (Opus + web_search/web_fetch), stores (Sonnet per item + one Opus judgement, two batches), food (script + Haiku), formulas (Opus), texts (Sonnet on script-picked candidates). No security job: the repo is public.
+- Money: `lib.js` (prices, ceiling, cap). Ledger `docs/batch/ledger.json`, also on branch `batch/ledger` (pushed at submit with the ceiling, at the end with the real cost) so an unmerged PR still counts. Refused when spent + ceiling > $90.
+- The key: only the "Run the batch" step; SDK pinned in `scripts/batch/package-lock.json`, installed in an earlier step with scripts off; children get an env without it. Test: `test/ci-batch.test.js`.
+- Open: never dispatched from a session (the proxy blocks Actions); the first pilot is Ivan's. A PR opened by GITHUB_TOKEN gets no `ci` run (GitHub does not trigger workflows from it): close and reopen it to run ci before merging, or leave it unmerged (the ledger branch holds the spend).
+
 ## Landed
 - **Merge queue**, `scripts/ship-queue.js`:
   - Commits: b2986e8 (the queue), 75d114f (a test that a ticket adds no longer counts as "main itself fails").
