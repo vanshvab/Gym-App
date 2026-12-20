@@ -822,6 +822,7 @@ strings('food',{
   cafMetaNone:  ['Nothing yet · fine until {cut}', 'Ще нічого · можна до {cut}'],
   cafMetaNoTime:['No time logged · fine until {cut}', 'Без часу · можна до {cut}'],
   cafDrinks:    {en:{one:'{n} drink', other:'{n} drinks'}, uk:{one:'{n} напій', few:'{n} напої', many:'{n} напоїв', other:'{n} напою'}},
+  cafSources:   {en:{one:'{n} source', other:'{n} sources'}, uk:{one:'{n} джерело', few:'{n} джерела', many:'{n} джерел', other:'{n} джерела'}},
   cafNow:       ['now', 'зараз'],
   cafMore:      ['More caffeine sources', 'Більше джерел кофеїну'],
   cafSet:       ['Caffeine card settings', 'Налаштування картки кофеїну'],
