@@ -175,7 +175,6 @@ function kitFit(){
   const ks=document.querySelectorAll('.k-screen.has-bar');
   document.body.classList.toggle('k-hasbar',ks.length>0);
   if(!ks.length)return;
-  const vh=(window.visualViewport?window.visualViewport.height:window.innerHeight)||0;
   const bar=document.getElementById('tabbar'), bs=bar&&getComputedStyle(bar);
   const nav=bs&&bs.display!=='none'&&bs.visibility!=='hidden'&&!document.documentElement.classList.contains('kb')?bar.offsetHeight:0;
   /* The number pad is a fixed layer the body already keeps room for
@@ -184,6 +183,9 @@ function kitFit(){
      it: the page above the pad scrolled and jumped under the finger — on
      focus, on a key, on a flick — while the pad and the bar stood still. */
   const pad=document.documentElement.classList.contains('pad')?(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--padh'))||0):0;
+  /* The pad stands on the layout viewport's bottom edge, so with it up the page is measured from there, not from
+     the top of a keyboard that is on its way down under it (html.kb.pad, index.html). */
+  const vh=(pad?window.innerHeight:window.visualViewport?window.visualViewport.height:window.innerHeight)||0;
   ks.forEach(function(k){
     /* Measured as it stands and written only when it differs: clearing it
        first shortened the page for a moment, and a page scrolled near its end
@@ -621,6 +623,10 @@ function padReveal(el){
 }
 function padOpen(el){
   if(!el)return;
+  /* A field under an open sheet gets no pad: the pad never stands over a sheet it does not type into
+     (renderSheet, shell.js). An open deferred to after the drawing (the portion's amount) came up once a sheet
+     had opened over the page and lifted that sheet by the pad's height (food when, 15 Dec). */
+  if(typeof SHEET!=='undefined'&&SHEET){const sc=document.getElementById('scrim');if(!sc||!sc.contains(el))return}
   PADEL=el; PADFRESH=true;
   const kind=padKind(el);
   let p=document.getElementById('kpad');

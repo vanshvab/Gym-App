@@ -80,9 +80,15 @@ const SURF=[
           const sh=await rect('#scrim .sheet');
           ok(sh.t>=-1&&Math.abs(sh.b-pad.t)<=1,'the sheet does not stand on the pad: '+sh.t+'…'+sh.b+', pad at '+pad.t);
         }else{
-          ok(Math.abs(a.t-before.t)<=1,f+' moved when the pad came up: '+before.t+' → '+a.t);
-          const bar=await ev(()=>{const b=document.querySelector('.k-bar');if(!b||getComputedStyle(b).display==='none')return null;return Math.round(b.getBoundingClientRect().bottom)});
-          if(bar!=null)ok(Math.abs(bar-pad.t)<=1,'the bottom bar is not on the pad: '+bar+' vs '+pad.t);
+          const bar=await ev(()=>{const b=document.querySelector('.k-bar');if(!b||getComputedStyle(b).display==='none')return null;const r=b.getBoundingClientRect();return{t:Math.round(r.top),b:Math.round(r.bottom)}});
+          if(bar!=null)ok(Math.abs(bar.b-pad.t)<=1,'the bottom bar is not on the pad: '+bar.b+' vs '+pad.t);
+          /* The field stays where it was when the pad and the bar standing on it leave it in sight; a field the
+             bar would cover (the recipe's servings, low on a page too short to scroll it up) moves only the least
+             that shows it, to 8 px above the bar (kit.js padReveal) — and is never left under the bar. */
+          const free=bar!=null?bar.t:pad.t;
+          ok(a.b<=free,f+' is under the bottom bar: field ends at '+a.b+', the bar starts at '+free);
+          if(before.b<=free-8)ok(Math.abs(a.t-before.t)<=1,f+' moved when the pad came up: '+before.t+' → '+a.t);
+          else ok(Math.abs(a.b-(free-8))<=1,f+' was not moved the least that shows it: ends at '+a.b+', the bar starts at '+free);
         }
         const sh0=S.sheet?await rect('#scrim .sheet'):null;
         for(const k of ['1','2','3','.','5'])await key(k);
