@@ -1695,6 +1695,13 @@
   "block": "search",
   "view": "як є"
  },
+ "foodSearch|button|Own": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
  "foodSearch|button|Own food": {
   "tab": "food",
   "mode": "log",
@@ -4683,6 +4690,27 @@
   "screen": "pfDriInfo",
   "block": "food dri",
   "view": "новий"
+ },
+ "sheet:food own|button|Close": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodOwnSheet",
+  "block": "food own",
+  "view": "як є"
+ },
+ "sheet:food own|button|Own dish": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodOwnSheet",
+  "block": "food own",
+  "view": "як є"
+ },
+ "sheet:food own|button|Own food": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodOwnSheet",
+  "block": "food own",
+  "view": "як є"
  },
  "sheet:food unit pack|button|Close": {
   "tab": "food",
