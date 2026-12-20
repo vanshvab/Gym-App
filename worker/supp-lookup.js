@@ -140,7 +140,7 @@ export const SUPP_LABEL_PROMPT = [
 
 /* POST /api/ai/supp-label — below the session gate. body {image} only. */
 export async function suppLabelRoute(env, me, body, dep) {
-  if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).some(k => k !== 'image')) return dep.bad('Очікується лише image');
+  if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).some(k => k !== 'image')) return dep.bad('Очікується зображення: data:image/jpeg|png|webp у base64');   // the one message the app has in both languages; nothing but {image} is taken
   const img = String(body.image || '');
   if (!dep.aiImageParts(img)) return dep.bad('Очікується зображення: data:image/jpeg|png|webp у base64');
   if (img.length > SUPP_LABEL.maxBytes) return dep.bad('Зображення завелике', 413);

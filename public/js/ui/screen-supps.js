@@ -412,7 +412,7 @@ function soCompHtml(d){
     '</div>'+
     '<div class="k-chips soingchips'+hide(any)+'">'+SO_ING_PICK.map(k=>'<button type="button" class="k-chip" onclick="soIngAdd(\''+k+'\')">'+icon('plus',14)+esc(t(SO_ING_K[k]))+'</button>').join('')+
       '<button type="button" class="k-chip" onclick="soIngAdd(null)">'+icon('plus',14)+esc(t('supp.comp.other'))+'</button></div>'+
-    '<p class="sm somsg socafnote'+hide(!cn)+'" id="so_cafnote">'+icon('info',14)+'<span>'+esc(cn)+'</span></p>'+
+    '<p class="sm somsg socafnote'+hide(!cn)+'" id="so_cafnote">'+uiInfoGlyph()+'<span>'+esc(cn)+'</span></p>'+
     '<input id="so_ing" class="sohide" aria-hidden="true" tabindex="-1" value="'+esc(rows.length?JSON.stringify(rows):'')+'">'+
     '<input id="so_ai" class="sohide" aria-hidden="true" tabindex="-1" value="">'+
     '<p class="tiny dim somsg socafold'+hide(!cafOn||!!cn)+'">'+esc(t('supp.own.cafNote'))+'</p></div>';
@@ -517,7 +517,7 @@ function suppOwnScan(){suppOwn();soScan()}
    the one way a home-screen app gets a photo on iOS. */
 function soScan(){
   const i=document.createElement('input');
-  i.type='file';i.accept='image/jpeg,image/png,image/webp,image/heic,image/heif';i.setAttribute('capture','environment');i.setAttribute('aria-hidden','true');i.tabIndex=-1;i.className='sohide';
+  i.type='file';i.accept='image/jpeg,image/png,image/webp,image/heic,image/heif';i.setAttribute('aria-hidden','true');i.tabIndex=-1;i.className='sohide';
   i.onchange=function(){const f=i.files&&i.files[0];i.remove();if(f)soScanRead(f)};
   document.body.appendChild(i);i.click();
 }
