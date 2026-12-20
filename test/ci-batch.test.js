@@ -248,9 +248,9 @@ t('catalogue: every answer is kept with its reason; one that agrees is "agreed: 
   ok(/s_lateral_raise[^\n]*side delts abduct the arm/.test(rep.markdown),'the reason is blank where no muscle moved');
   ok(/answers:rep\.answers/.test(fs.readFileSync(path.join(ROOT,'scripts/batch/run.js'),'utf8')),'run.js does not write the answers into the JSON');
 });
-t('catalogue: the one-side pattern is the one the kg counting reads (wSide / wSingle in ui/screen-train.js)',()=>{
-  const src=fs.readFileSync(path.join(ROOT,'public/js/ui/screen-train.js'),'utf8');
-  for(const w of ['single[ _-]?arm','one[ _-]?arm','single[ _-]?leg','one[ _-]?leg','unilateral'])ok(src.indexOf(w)>=0,'screen-train.js no longer reads '+w);
+t('catalogue: the one-side pattern is the one the kg counting reads (exSide in domain/training.js, behind wSide / wSingle)',()=>{
+  const src=fs.readFileSync(path.join(ROOT,'public/js/domain/training.js'),'utf8');
+  for(const w of ['single[ _-]?arm','one[ _-]?arm','single[ _-]?leg','one[ _-]?leg','unilateral'])ok(src.indexOf(w)>=0,'training.js no longer reads '+w);
   const re=jobs.catalogue.ONE_SIDE_NAME;
   ok(re.test('Single Arm Dumbbell Row')&&re.test('one-leg press')&&re.test('Unilateral Leg Press'));
   ok(!re.test('Concentration Curl')&&!re.test('Kroc Row'),'a name with no side word read as one-side');

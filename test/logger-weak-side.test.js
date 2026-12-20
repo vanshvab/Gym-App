@@ -6,7 +6,7 @@
 
    The cue is the second line of the Target box while none of the movement's
    working sets is ticked. Cable Lateral Raise says nothing about one side in
-   its name, so the catalogue list ONE_SIDE (domain/training.js) carries it; a
+   its name, so the catalogue's `side` (domain/catalog.js SIDE) carries it; a
    one-arm cable row is caught by its name; a barbell bench press, both arms at
    once, has no cue. After the first ticked set the cue is gone. */
 const {boot}=require('./probe.js');
