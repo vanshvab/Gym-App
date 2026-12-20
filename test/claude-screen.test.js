@@ -18,11 +18,23 @@ const SIGNIN="CL().token='tok';CL().user={handle:'anna',name:'Anna'};";
 (async()=>{
   for(const lang of ['en','uk']){
     let P;
-    try{P=await boot({lang,seed:'lifter',clockRun:'2026-12-09T10:00:00',state:SIGNIN,page:{viewport:{width:320,height:640},hasTouch:true,isMobile:true}})}
+    /* The server's answers below are stood in with page.route, and Playwright
+       does not promise to route the requests of a page a service worker
+       controls (the app's worker installs and claims the page a moment after
+       boot). On a loaded CI runner one browser's /api/claude calls went past
+       the stand-in to the test's file server and came back 404 — "The request
+       did not go through (404)", "This request has expired" — three English
+       cases red, the same file green alone (PR #188, job 156316813789,
+       20 Dec). garmin-screen went red the same way on 14 Dec and has blocked
+       the worker since, as api-errors, exercise-card and food-entry-edit do. */
+    try{P=await boot({lang,seed:'lifter',clockRun:'2026-12-09T10:00:00',state:SIGNIN,page:{viewport:{width:320,height:640},hasTouch:true,isMobile:true,serviceWorkers:'block'}})}
     catch(e){console.log('boot failed: '+e.message);P=null}
     if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
     const pg=P.page, ev=(f,a)=>pg.evaluate(f,a), w=ms=>pg.waitForTimeout(ms);
     let GRANTS=[]; const calls=[], BASE=pg.url();
+    /* What reached the file server instead of the stand-in: whatever the cause,
+       the last case names it rather than leaving a 404 to be guessed at. */
+    const leaked=[]; P.srv.on('request',q=>{if(/^\/api\/claude\//.test(q.url))leaked.push(q.method+' '+q.url)});
     await pg.route('**/api/claude/**',async route=>{
       const u=new URL(route.request().url()), p=u.pathname.replace('/api/claude/','');calls.push(route.request().method()+' '+p+' '+(route.request().postData()||''));
       const J=(o,s)=>route.fulfill({status:s||200,contentType:'application/json',body:JSON.stringify(o)});
@@ -75,6 +87,10 @@ const SIGNIN="CL().token='tok';CL().user={handle:'anna',name:'Anna'};";
     await t(lang+': an expired request says so instead of asking',async()=>{
       await ev(()=>{NAV=[{screen:'claude',params:{ask:'dead'}}];TAB='me';CASK=null;render()});await loaded('CASK');
       ok(/expired|застарів/.test(await ev(()=>document.querySelector('.k-screen').innerText)));
+    });
+    await t(lang+': every /api/claude call was answered by the stand-in, none reached the file server',async()=>{
+      eq(await ev(()=>!!(navigator.serviceWorker&&navigator.serviceWorker.controller)),false,'a service worker controls the page');
+      eq(leaked,[],'past the stand-in');ok(calls.length>=6,'the stand-in answered only '+calls.length+' calls: '+calls.join('|'));
     });
     await t(lang+': no page errors',async()=>{if(P.errors.length)throw new Error(P.errors.join(' | '))});
     await P.close();
