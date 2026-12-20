@@ -1,4 +1,29 @@
 {
  "cap": 90,
- "runs": []
+ "runs": [
+  {
+   "job": "catalogue",
+   "mode": "pilot",
+   "run_id": "50648675425",
+   "commit": "26e51ad1407c8da4388ff18d4fefe5ac85f83d4c",
+   "date": "2026-12-20T16:13:51.201Z",
+   "batch_id": "msgbatch_015UwHRLg7xZNoQC6skHhKso",
+   "stage": 1,
+   "model": "claude-sonnet-5-5",
+   "status": "ended",
+   "estimate_usd": 0.42,
+   "tokens": {
+    "claude-sonnet-5-5": {
+     "input": 24328,
+     "output": 1462,
+     "cacheRead": 0,
+     "cacheWrite": 0,
+     "searches": 0
+    }
+   },
+   "cost_usd": 0.0316,
+   "ended": "2026-12-20T16:15:55.384Z",
+   "failed": 0
+  }
+ ]
 }
