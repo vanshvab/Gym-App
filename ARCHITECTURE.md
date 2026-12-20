@@ -83,6 +83,7 @@ public/
 | `domain/exercise-search.js` | Пошук двома мовами, назва для екрана, своя вправа |
 | `domain/exercise-detail.js` | Опис, техніка й помилки кожної вправи, обома мовами |
 | `domain/exercise-videos.js` | Technique video per movement: YouTube id, chapter, channel, when it was checked; the nocookie player address |
+| `domain/share-things.js` | Картка «цікавий факт» для поширення тренування: тоннаж сесії як кількість відомих предметів (маси з `docs/science/sources.md`, S77–S110), які предмети підходять до ваги (`shareFits`) |
 | `domain/exercise-text.js` | Власна техніка й виправлена назва вправи з ключів `exd.*` / `exn.*` (`data/strings/exd-<діапазон>.js`, англійська перша) замість спільного шаблону родини; аудит каталогу 11.12 |
 | `domain/exercise-merge.js` | Одна вправа — один запис каталогу (Іван, 13.12): мапа старий id → залишений (`EX_MERGED`), стара назва стає словом пошуку, а весь стан (сети, програми, мезоцикли, обране, нотатки, імпорт) переходить на залишений id при завантаженні й після синку |
 | `domain/meso.js` | Рушій RP: спад RIR, приріст сетів за фідбеком, локальний MRV, делоад, підказка ваги й повторів |
@@ -214,6 +215,7 @@ public/
 | `data/i18n.js` | Старий словник `DICT` (укр → англ) для екранів, ще не переведених на ключі |
 | `data/strings/*.js` | Тексти за ключами для `t()`, по областях |
 | `data/ex-images.js` | Фото вправ (free-exercise-db, закріплена версія) |
+| `data/body-things-art.js` | Які предмети картки «цікавий факт» мають свій малюнок у `public/img/things/` і його тип; пише `scripts/things-import.js`, руками не правити |
 | `data/eq-icons.js` | Ілюстрації обладнання |
 | `data/food-icons.js` | Ілюстрації продуктів (Fluent Emoji, MIT) |
 | `data/body-male.js`, `data/body-female.js` | Векторні мапи м'язів із Figma |
