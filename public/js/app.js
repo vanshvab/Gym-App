@@ -75,6 +75,11 @@ function viewFor(cur,ob){
     if(cur.screen==='recHow')return viewRecImprove();
     if(cur.screen==='endurHist')return viewEndurHist(cur.params);
     /* More · Data in the new design: connections, and import & export (ui/screen-connect.js) */
+    /* Settings and its sections, screens since 20 Dec (ui/screen-profile.js) */
+    if(cur.screen==='settings')return viewSettings();
+    if(cur.screen==='setApp')return viewSetApp();
+    if(cur.screen==='setNotif')return viewSetNotif();
+    if(cur.screen==='setId')return viewSetId();
     if(cur.screen==='connect')return viewConnect();
     if(cur.screen==='dataio')return viewDataIo();
     if(cur.screen==='tabsc')return viewTabsc();                // Settings → Tab shortcuts (ui/tabs.js)

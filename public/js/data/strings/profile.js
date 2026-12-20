@@ -2,6 +2,16 @@
    English first, Ukrainian beside it (core/lang.js). */
 strings('profile',{
   since: ['Member since {date}', 'З нами з {date}'],
+  /* Settings and its sections are screens of their own (Ivan, 20 Dec): their titles */
+  settings: ['Settings', 'Налаштування'],
+  app: ['Theme, language, units', 'Тема, мова, одиниці'],
+  notif: ['Notifications', 'Сповіщення'],
+  id: ['Profile', 'Профіль'],
+  /* Theme, language, units: the units row; Profile: the sex switch's name for VoiceOver */
+  units: ['Units', 'Одиниці'],
+  kg: ['kg', 'кг'],
+  lbLater: ['pounds — later', 'фунти — пізніше'],
+  sex: ['Sex', 'Стать'],
   /* More · «Needs you»: one row per part of the More tab's number (ui/screen-profile.js meNeeds). */
   needs: ['Needs you', 'Чекає на тебе'],
   req:   ['Friend requests', 'Запити в друзі'],

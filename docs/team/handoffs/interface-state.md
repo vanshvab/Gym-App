@@ -76,3 +76,32 @@ Updated 15 Dec 2026 (session of the Location ticket).
 - Open: the chat LIST's own per-thread unread still counts a held message; learn proposals carry a badge on
   their More tile but are not in More's count (not in Ivan's list); `ui-inventory --grow` on main adds 1540
   controls nobody committed and `ia-map --write` then fails on routes missing from ia.md — not committed.
+
+## Settings is a screen (20 Dec)
+
+Ivan, 20 Dec, of the Settings sheet: «Дивно працює. Попереднє меню тоді не має напевно бути попапом. Треба виправити.»
+Of the pictures: «Це мене влаштовує, виглядає наче гарно, немає ніяких зауважень».
+
+### State
+
+- Settings is the screen `settings` (`viewSettings()`, `ui/screen-profile.js`), drawn with `uiScreen`. Its sections are the
+  screens `setApp` (theme, language, units), `setNotif` and `setId` (Profile), pushed over it with `go()`. Back
+  returns to Settings at the same scroll, and Settings' Back returns to More.
+- `setSheet()`, `appSheet()`, `notifSheet()` and `idSheet()` keep their names, so every caller still works:
+  - `setSheet()` closes any sheet. If Settings is already in the stack with only its sections above it, it cuts back
+    to Settings; otherwise it calls `go('settings')`.
+  - The other three call `setOpen(screen)`.
+  - None of them is in `SHEET_RETURN` any more (`ui/nav.js`, design zone, by the coordinator's ticket).
+- The Profile form keeps its draft through `uiFormDef('pid')` / `uiFormDraft('pid','.k-screen')` / `uiFormDone('pid')`.
+- The two-or-three-answer rows (Theme, Language, Units, Profile › Sex) are the kit's `uiSeg`:
+  - Before, they were hand-drawn `.seg`, which layout-lint's `seg` rule flags.
+  - The `.setpage` rules in `index.html` draw them as they looked before.
+  - `setSegRow()` draws one row; `segPick()` is the sex choice.
+- Regression test: `test/nav-back.test.js` › "settings is a screen and its sections open over it without jumping".
+
+### Open
+
+- Ivan wants Settings regrouped into folders like iPhone Settings, each opening its own screen. This is a separate
+  task, with mockups first.
+- Settings still carries `settings|seg` baseline lines for `#p_fmode` and the cycle row: two hand-drawn `.seg` that came
+  over from the sheet. They can move to `uiSeg` the same way.

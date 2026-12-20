@@ -62,18 +62,18 @@ async function run(lang){
   await p.page.reload({waitUntil:'load'});await p.page.waitForTimeout(1500);
   o.askedAgain=await asked();
 
-  /* Settings → Private: the copy on */
-  await p.sheet('setSheet()');
-  o.rows=await p.page.evaluate(()=>[...document.querySelectorAll('#scrim .swrow')].filter(r=>/consent(Sync|Ai)S/.test(r.getAttribute('onclick')||'')).map(r=>r.getAttribute('aria-checked')));
-  await p.page.evaluate(()=>[...document.querySelectorAll('#scrim .swrow')].find(r=>/consentSyncS/.test(r.getAttribute('onclick')||'')).click());
+  /* Settings → Private: the copy on (Settings is a screen since 20 Dec) */
+  await p.sheet('setSheet()','#view .setpage');
+  o.rows=await p.page.evaluate(()=>[...document.querySelectorAll('#view .swrow')].filter(r=>/consent(Sync|Ai)S/.test(r.getAttribute('onclick')||'')).map(r=>r.getAttribute('aria-checked')));
+  await p.page.evaluate(()=>[...document.querySelectorAll('#view .swrow')].find(r=>/consentSyncS/.test(r.getAttribute('onclick')||'')).click());
   await p.page.waitForFunction(()=>CL().consent&&CL().consent.sync&&CL().consent.sync.granted,null,{timeout:8000});
   await p.page.waitForTimeout(1200);
   o.pushedWith=calls.filter(c=>c==='POST /api/state').length;
   o.copyWith=q('SELECT COUNT(*) n FROM user_state_parts').n;
 
   /* and off: asked first, then the copy is gone and the phone keeps its data */
-  await p.sheet('setSheet()');
-  await p.page.evaluate(()=>[...document.querySelectorAll('#scrim .swrow')].find(r=>/consentSyncS/.test(r.getAttribute('onclick')||'')).click());
+  await p.sheet('setSheet()','#view .setpage');
+  await p.page.evaluate(()=>[...document.querySelectorAll('#view .swrow')].find(r=>/consentSyncS/.test(r.getAttribute('onclick')||'')).click());
   await p.page.waitForSelector('#scrim .btn.danger',{timeout:4000});
   o.confirm=await p.page.evaluate(()=>document.querySelector('#scrim .sheetc').innerText);
   await p.page.click('#scrim .btn.danger');

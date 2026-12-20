@@ -132,6 +132,11 @@ const SCREENS=[
   {id:'acts',      go:"NAV=[{screen:'acts'}]"},
   {id:'body',      go:"NAV=[{screen:'body'}]"},
   {id:'day',       go:"NAV=[{screen:'day'}]"},
+  /* Settings and its sections, screens since 20 Dec (Ivan: «Попереднє меню тоді не має напевно бути попапом») */
+  {id:'settings',  go:"NAV=[{screen:'settings'}]"},
+  {id:'setApp',    go:"NAV=[{screen:'settings'},{screen:'setApp'}]"},
+  {id:'setNotif',  go:"NAV=[{screen:'settings'},{screen:'setNotif'}]"},
+  {id:'setId',     go:"NAV=[{screen:'settings'},{screen:'setId'}]", input:'#p_n'},
   /* the water card's gear: its entries, the week, the goal and the two amounts (14 Dec) */
   {id:'water',     go:"TAB='food';setWaterOn(true);if(!waterEntries(today()).length){waterAdd(250);waterAdd(500)}NAV=[{screen:'water'}]", input:'#w_goal'},
   {id:'bpCmp',     go:"ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];NAV=[{screen:'body'},{screen:'bpCmp'}]"},
