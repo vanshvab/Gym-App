@@ -78,7 +78,7 @@ const GUARD={};
 const LIB={};
 /* worker/ai-fault.js: what a refusal from Anthropic was, and the owner's letter. */
 const FAULT={};
-const API=new Function('now','uid','crypto','fetch','setTimeout','clearTimeout','AbortController','TextEncoder','aiGuard','aiBudgetWatch','guardLimits','sha256','once','consentGranted',
+const API=new Function('now','uid','crypto','fetch','setTimeout','clearTimeout','AbortController','TextEncoder','aiGuard','aiBudgetWatch','guardLimits','sha256','once','consentGranted','aiFeatOff',
   'aiMinor','MINOR_SYSTEM','minorScreen','minorSignal','minorLog',
   'aiFault','aiFaultOf','aiKeyAlarm','aiKeyOk',
   SETUP+';return{aiLimits,aiProviders,aiCost,aiRoom,aiAsk,aiHash,aiCall,aiTier}')(
@@ -88,6 +88,8 @@ const API=new Function('now','uid','crypto','fetch','setTimeout','clearTimeout',
   (...a)=>LIB.sha256Hex(...a), (...a)=>LIB.once(...a),
   /* The person here has consented to AI (the gate itself: test/worker-consent.test.js). */
   async()=>true,
+  /* ... and has not turned this one feature off (that gate: test/worker-ai-feat.test.js). */
+  async()=>false,
   /* ... and is an adult: the under-18 rules have their own test (test/age-16.test.js). */
   async()=>'', '', ()=>'', ()=>'', async()=>{},
   /* worker/ai-fault.js, the real module (loaded below, reached through FAULT) */
