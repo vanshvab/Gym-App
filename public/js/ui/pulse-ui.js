@@ -53,6 +53,16 @@ onData('pulse',function(p){
 });
 /* ---------- an open thread, live ---------- */
 let CHATBUSY=false;
+/* What the server's copy of a thread does not hold and this phone does: the quote of a reply
+   (the server keeps no reply_to yet, ui/crew-look.js clSend). The tick takes the server's copy
+   whole, so without this a reply lost its quote the moment the next message arrived. A reply
+   sent this visit is matched by its words (clKeepReplies); one already on screen keeps its own,
+   by id, however long ago it was sent. */
+function chatCarry(old,fresh){
+  if(typeof clKeepReplies==='function')clKeepReplies(fresh);
+  const had={};((old&&old.messages)||[]).forEach(function(m){if(m&&m.reply)had[m.id]=m.reply});
+  ((fresh&&fresh.messages)||[]).forEach(function(m){if(m&&!m.reply&&had[m.id])m.reply=had[m.id]});
+}
 async function chatTick(){
   if(CHATBUSY||!CHAT||!CHAT.data||document.hidden||!signedIn())return;
   CHATBUSY=true;
@@ -63,6 +73,7 @@ async function chatTick(){
   /* a new message, or a reaction given or taken back (chatSig, ui/crew-look.js) */
   const lastId=m=>{if(typeof chatSig==='function')return chatSig(m);const a=(m&&m.messages)||[];return a.length?a[a.length-1].id:''};
   if(lastId(fresh)===lastId(CHAT.data))return;
+  chatCarry(CHAT.data,fresh);
   CHAT.data=fresh;
   const t=$('#thread'); if(!t){renderBg();return}
   const nearEnd=t.scrollHeight-t.scrollTop-t.clientHeight<160;

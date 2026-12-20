@@ -72,3 +72,7 @@ Updated 15 Dec 2026 (session of the Location ticket).
 - Open: `ui-inventory --grow` on main adds 1540 controls nobody committed and `ia-map --write` then fails on
   routes not in `docs/redesign/ia.md` — not committed here; the rows only appear when something waits, which
   the lint's seed does not have.
+- Same PR: a reply lost its quote the moment the next message arrived — `chatTick` (`ui/pulse-ui.js`) took the
+  server's copy whole and the server keeps no reply_to. `chatCarry(old,fresh)` now runs `clKeepReplies` and keeps
+  each message's quote by id from the copy on screen. Regression: `test/reply-keeps-quote.test.js`. This was the
+  race that turned `chat-reply-bubble.test.js` red on CI.
