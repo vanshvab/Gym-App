@@ -441,7 +441,8 @@ function meIdentity(keep){
     :'<div class="idrow"><span class="idk">'+esc(tr('Пошта'))+'</span><span class="idv"><button class="btn sm" onclick="closeSheet();authSheet()">'+esc(tr('Увійти поштою'))+'</button></span></div>';
   h+=sx
     ?'<button class="idrow"'+why('Стать задається один раз: від неї залежать формули й норми')+'><span class="idk">'+esc(tr('Стать'))+'</span><span class="idv"><b>'+esc(tr(sx==='m'?'Чоловік':'Жінка'))+'</b></span></button>'
-    :'<div class="idrow"><span class="idk">'+esc(tr('Стать'))+'</span><span class="idv"><span class="seg" id="p_sx" data-v="">'+[['m','Чоловік'],['f','Жінка']].map(o=>'<button aria-pressed="false" onclick="segPick(this,\''+o[0]+'\')">'+esc(tr(o[1]))+'</button>').join('')+'</span></span></div>';
+    :'<button type="button" class="idrow" id="p_sx" data-v="" onclick="sexAsk()"><span class="idk">'+esc(t('profile.sex'))+'</span>'+
+      '<span class="idv"><span id="p_sxv" class="muted">'+esc(t('profile.sexNone'))+'</span></span>'+icon('fwd',16)+'</button>';
   /* A set date of birth opens the change request on a tap. */
   const bd=BDAY();
   h+=bd
@@ -495,9 +496,19 @@ function restStep(d){
   const el=$('#p_rest'); if(el)el.textContent=fmtRest(PREST);
   ST.settings.rest=PREST; save();
 }
-function segPick(btn,v){
-  const g=btn.parentNode; g.dataset.v=v;
-  Array.prototype.forEach.call(g.children,b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));
+/* Sex, not set yet (Ivan, 20 Dec, variant C: «Я б обрав би варіант… C, напевно»): the row opens a short choice;
+   the pick waits on the row for Save, which asks to confirm it, as it is set once. */
+function sexAsk(){
+  const r=$('#p_sx'), cur=r?r.dataset.v:'';
+  sheet('<h3>'+esc(t('profile.sex'))+'</h3><div class="menu">'+[['m','profile.male'],['f','profile.female']].map(function(o){
+    return'<button type="button" aria-pressed="'+(cur===o[0])+'" onclick="sexPick(\''+o[0]+'\')"><span>'+esc(t(o[1]))+'</span>'+(cur===o[0]?icon('check',20,0,1):'')+'</button>'}).join('')+'</div>');
+}
+function sexPick(v){
+  closeSheet();
+  const r=$('#p_sx'), s=$('#p_sxv'); if(!r||(v!=='m'&&v!=='f'))return;
+  r.dataset.v=v;
+  if(s){s.className='';s.innerHTML='<b>'+esc(t(v==='m'?'profile.male':'profile.female'))+'</b>'}
+  r.dispatchEvent(new Event('change'));
 }
 function setEffort(k){
   ST.settings.effort=EFFORT_SCALES[k]?k:'rir';
@@ -530,7 +541,7 @@ function idWire(){
   const dirty=()=>{const sx=$('#p_sx');return !!((n&&n.value.trim()&&n.value.trim()!==(p.name||''))||(sx&&sx.dataset.v))};
   const upd=()=>{if(b)b.hidden=!dirty()};
   if(n)n.addEventListener('input',upd);
-  const sx=$('#p_sx'); if(sx)sx.addEventListener('click',()=>setTimeout(upd,0));
+  const sx=$('#p_sx'); if(sx)sx.addEventListener('change',upd);
   if(typeof uiFormDraft==='function')uiFormDraft('pid','.k-screen');
   upd();
 }
@@ -546,7 +557,7 @@ function saveProfile(){
     save();
     window.__sx=sx;
     return sheet('<h3>'+esc(tr('Стать'))+': '+esc(tr(sx==='m'?'Чоловік':'Жінка'))+'?</h3><p class="muted sm">'+esc(tr('Змінити її потім не можна.'))+'</p>'+
-      '<div class="row" style="margin-top:14px"><button class="btn grow" onclick="setSheet()">'+esc(tr('Назад'))+'</button>'+
+      '<div class="row" style="margin-top:14px"><button class="btn grow" onclick="closeSheet()">'+esc(tr('Назад'))+'</button>'+
       '<button class="btn primary grow" onclick="sexSave()">'+esc(tr('Підтвердити'))+'</button></div>');
   }
   if(typeof uiFormDone==='function')uiFormDone('pid');

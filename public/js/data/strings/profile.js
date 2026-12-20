@@ -11,6 +11,11 @@ strings('profile',{
   units: ['Units', 'Одиниці'],
   kg: ['kg', 'кг'],
   lbLater: ['pounds — later', 'фунти — пізніше'],
+  /* Profile: sex, not set yet — a row that opens a short choice (variant C, Ivan 20 Dec) */
+  sex: ['Sex', 'Стать'],
+  sexNone: ['Not set', 'Не вказано'],
+  male: ['Male', 'Чоловік'],
+  female: ['Female', 'Жінка'],
   /* More · «Needs you»: one row per part of the More tab's number (ui/screen-profile.js meNeeds). */
   needs: ['Needs you', 'Чекає на тебе'],
   req:   ['Friend requests', 'Запити в друзі'],

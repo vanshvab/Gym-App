@@ -875,6 +875,10 @@ button.bpslot{font:inherit;padding:0}
 .sheet .setcard{background:var(--tile-2);padding:4px 16px}
 .setinline{display:flex;align-items:center;gap:12px}
 .setinline>span:first-child{flex:1}
+/* A row with its explanation under it (Settings · Private, «Спільні закономірності»): the hairline goes under the
+   explanation, not between them (Ivan, 20 Dec: «треба зробити відступ від лінії, вона прилипла»). */
+.setrow2.setinline:has(+p.tiny){border-bottom:0;padding-bottom:var(--sp-3)}
+.setrow2.setinline+p.tiny{padding-bottom:var(--sp-3);border-bottom:1px solid var(--line)}
 .sheet .setinline .istep,.setinline .istep{display:flex;width:auto}
 .setinline b{min-width:48px;text-align:right;font-family:var(--font-brand);font-weight:700;font-size:var(--fs-md)}
 .mehead{cursor:pointer}

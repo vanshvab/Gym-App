@@ -37,6 +37,7 @@
      seg         a segmented switch (role=tablist, or .seg with two buttons or more) not drawn by the
                  kit's one component, uiSeg (Ivan, 11 Dec 21:16: «one size, pinned, glass, icons»).
                  Today's others are on the list, which only shrinks as screens move onto uiSeg
+     sep         a paragraph that starts on the separator line of the row above it, closer than --sp-2
      x-wide      content wider than a layer (page, sheet, search, chat): the
                  second way a screen ends up dragged or cut off at the side
 
@@ -310,6 +311,16 @@ function LINT(o){
       const gap=b.top>=a.top?b.top-a.bottom:a.top-b.bottom;
       if(gap>-0.5&&gap<7.5)out.push({c:'tight',s:sel(P)+' / '+sel(C),d:'gap '+gap.toFixed(1)});
     });
+  });
+  /* sep: a paragraph that starts on a separator line — the border under the row before it — closer than --sp-2
+     (Ivan, 20 Dec, Settings · Private: «треба зробити відступ від лінії, вона прилипла»). 'tight' sees controls and
+     surfaces only; a row's hairline is neither. */
+  paras.forEach(function(P){
+    let S=P.previousElementSibling; while(S&&!vis(S))S=S.previousElementSibling; if(!S)return;
+    const st=cs(S), w=parseFloat(st.borderBottomWidth)||0;
+    if(w<0.5||st.borderBottomStyle==='none'||/rgba\([^)]*,\s*0\)$|transparent/.test(st.borderBottomColor))return;
+    const gap=P.getBoundingClientRect().top-S.getBoundingClientRect().bottom;
+    if(gap>-0.5&&gap<7.5)out.push({c:'sep',s:sel(S)+' / '+sel(P),d:'gap '+gap.toFixed(1)});
   });
   /* stick: a card and the heading of the next block right under it, with no
      space between them (Ivan, 11 Dec, on the beta's Health: Weight under How
