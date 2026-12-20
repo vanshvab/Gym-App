@@ -900,6 +900,43 @@ t('a set that contradicts the others of the same exercise today',()=>{
     '12 reps with one left, then 25 at the same weight');
   is(codes(judge(S(60,11,null),{p:long,i:1,others:[first]})),null,'fewer than before is normal');
 });
+/* Ivan, 20 Dec, the live logger on Lower Light D4: 205 × 8 twice, then a
+   typo, 2058 × 8, and the fourth set still to come. Three warnings: under the
+   two correct sets "Your other sets today are around 1,131.5 kg, and this one
+   is 205" — the mean of 205 and the impossible 2058 — and under the typo the
+   load past anything lifted. «Якийсь спам помилками, замість однієї. Проблема
+   лише з одним полем.» Worked by hand: a set's others are the filled working
+   sets beside it, less any that are themselves past what anybody lifts
+   (2058 > 700, the machine line). Set 1 then has only 205 beside it: quiet.
+   Set 3 is past 700: load_hi, and nothing else is asked of the same box. */
+t('one mistyped weight shows one warning, on that set only',()=>{
+  const verdicts=ws=>{
+    const {B,d}=liveDraft();
+    d.entries[0].exId=id('Leg Press');
+    d.entries[0].sets=ws.map((w,i)=>w===''?{w:'',reps:'',rir:'',done:false,warm:false,fail:false}
+      :{w,reps:i===3?12:8,rir:'',done:i<3,warm:false,fail:false});
+    return ws.map((_,si)=>codes(B.draftVerdict(d,0,si)));
+  };
+  /* as he saw it: the fourth set planned, nothing typed in it yet */
+  is(verdicts([205,205,2058,'']),[null,null,['load_hi'],null],'only the 2058 warns');
+  /* and once the fourth is typed in, 245 × 12 */
+  is(verdicts([205,205,2058,245]),[null,null,['load_hi'],null],'still only the 2058');
+  /* the impossible set is no evidence at all, even twice: 205 then 2058 and
+     2058 leaves nothing beside the 205 to measure it by */
+  is(verdicts([205,2058,2058,'']),[null,['load_hi'],['load_hi'],null],'the correct set is not judged by the typos');
+  /* a real single outlier still warns, on itself only: 50 among 205s. Set 3's
+     others are 205 and 205, median 205, and 50 < 102.5 (half of it): today_w.
+     Set 1's others are 205 and 50: one agrees, one does not — no majority
+     against it, so it is not the odd one (before, their median 127.5 made
+     205 > 191.25 look odd). */
+  const {B,d}=liveDraft();
+  d.entries[0].exId=id('Leg Press');
+  d.entries[0].sets=[205,205,50].map(w=>({w,reps:8,rir:'',done:true,warm:false,fail:false}));
+  is([0,1,2].map(si=>codes(B.draftVerdict(d,0,si))),[null,null,['today_w']],'the 50 warns, the 205s do not');
+  const f=B.draftVerdict(d,0,2).flags[0];
+  is(f.field,'w');is(f.fix,'warm');
+  ok(/205/.test(f.msg)&&/50/.test(f.msg),'it names the 205 the others are around: '+f.msg);
+});
 t('an RIR that does not square with what was performed',()=>{
   const long=A.profileOf([H('2026-11-02',[S(60,20,2),S(60,18,1),S(60,15,0)]),
     H('2026-11-09',[S(60,20,2),S(60,18,1),S(60,15,0)]),
