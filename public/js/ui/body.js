@@ -166,9 +166,16 @@ function bodyMap(weights,o){
        the map's number as a word of its own (seg-bm3-sw): VIEW_VOLATILE (app.js)
        reads 'bm' + n as the same drawing, so a background redraw keeps the
        nodes; 'bm3sw' was a new node on every redraw. */
-    '<div class="bmsw">'+uiSeg({id:id+'-sw',label:t('a11y.bodyMap'),cur:side,act:"bodyFlip('"+id+"',{v},this)",
-      items:[['f',t('body.front')],['b',t('body.back')]]})+
-    '</div></div>';
+    /* o.sw 'plain': the finish screen keeps its two buttons as they look on
+       main (plates 32 px, 44 to the finger, test/finish-layout.test.js); moving
+       it onto uiSeg changes its look, which is Ivan's to decide. */
+    (o.sw==='plain'
+      ?'<div class="bmsw plain" role="tablist">'+
+        '<button type="button"'+(side==='f'?' class="on"':'')+' onclick="bodyFlip(\''+id+'\',\'f\',this)">'+esc(t('body.front'))+'</button>'+
+        '<button type="button"'+(side==='b'?' class="on"':'')+' onclick="bodyFlip(\''+id+'\',\'b\',this)">'+esc(t('body.back'))+'</button></div>'
+      :'<div class="bmsw">'+uiSeg({id:id+'-sw',label:t('a11y.bodyMap'),cur:side,act:"bodyFlip('"+id+"',{v},this)",
+        items:[['f',t('body.front')],['b',t('body.back')]]})+'</div>')+
+    '</div>';
 }
 function bodyTap(e,fn){
   const p=e.target.closest&&e.target.closest('[data-g]');
@@ -179,6 +186,8 @@ function bodyFlip(id,s,btn){
   const el=document.getElementById(id); if(!el)return;
   uiKeep(btn,function(){
     el.setAttribute('data-side',s);
+    const plain=el.querySelectorAll('.bmsw.plain>button');
+    if(plain.length){plain[0].classList.toggle('on',s==='f');plain[1].classList.toggle('on',s==='b');return}
     const b=el.querySelectorAll('.bmsw [role=tab]'), i=s==='f'?0:1, pill=el.querySelector('.bmsw .k-segpill');
     b.forEach(function(x,k){x.setAttribute('aria-selected',String(k===i))});
     if(pill)pill.style.gridColumn=String(i+1);

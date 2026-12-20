@@ -1104,6 +1104,16 @@ button.bpslot{font:inherit;padding:0}
   .bm[data-side="f"] .bmfig[data-s="b"],
   .bm[data-side="b"] .bmfig[data-s="f"]{display:none}
   .bmsw{display:flex;justify-content:center;margin-top:var(--sp-3)}
+  /* the finish screen's two buttons (bodyMap o.sw 'plain'): each choice is 44 px
+     tall for the finger and still looks 32: 6 px of clear border above and below,
+     the plate painted inside it (background-clip), its corners 10 px round inside
+     (10px/16px outside). The switch's margins give the 12 px back. */
+  .bmsw.plain{gap:6px;margin:4px 0 -6px}
+  .bmsw.plain>button{flex:0 0 auto;min-height:44px;padding:0 12px;border:0;border-radius:10px/16px;
+    border-block:6px solid transparent;
+    background:var(--ctl) padding-box;color:var(--fg-2);font-family:var(--font-text);
+    font-size:var(--fs-sm);font-weight:500}
+  .bmsw.plain>button.on{background:var(--accent) padding-box;color:var(--accent-ink)}
 }
 .chip{width:34px;height:34px;border-radius:12px;background:var(--tile-2);
   display:grid;place-items:center;color:var(--fg-2);flex:0 0 auto}
