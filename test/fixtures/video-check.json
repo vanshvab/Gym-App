@@ -706,9 +706,9 @@
    "note": "holds a plate on the working side; the card allows adding a weight on that side"
   },
   "s_single_leg_dumbbell_hip_thrust": {
-   "videoId": "CSXVj047Ss4",
-   "verdict": "wrong",
-   "note": "shoulders on the floor, not on a bench: the single-leg dumbbell glute bridge, not the hip thrust the card describes"
+   "videoId": "1u-b25VJVFU",
+   "verdict": "ok",
+   "note": "audit 15 Dec: the clip taken off Single Leg Hip Thrust: shoulders on a box, one foot planted, a dumbbell across the hips, exactly this card; oEmbed 200, PureGym. The clip here before (CSXVj047Ss4) was wrong on 14 Dec: shoulders on the floor, a glute bridge."
   },
   "s_single_leg_extension": {
    "videoId": "82IuSLk5zNc",
@@ -721,7 +721,8 @@
   },
   "s_single_leg_hip_thrust": {
    "videoId": "1u-b25VJVFU",
-   "verdict": "ok"
+   "verdict": "wrong",
+   "note": "audit 15 Dec: the lifter holds a dumbbell across the hips; the card is the bodyweight single-leg hip thrust (catalog.js counts it as body weight). The clip moved to Single Leg Dumbbell Hip Thrust."
   },
   "s_single_leg_press": {
    "videoId": "sxF9BcDt-yY",

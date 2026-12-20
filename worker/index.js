@@ -22,6 +22,7 @@ import { ageRoute, accountAge, MINOR_SYSTEM, minorScreen, minorSignal, minorLog 
 import { safetyRoute, safetyTables, notBlockedSql, blockBetween, isOwner, notHiddenSql, modRefusal } from './safety.js';
 import { photoRoute, photoResolve, heldCount, sexualText } from './moderation.js';
 import { inviteRoute, inviteWho } from './invite.js';
+import { socialRoute, socialTables, canSeeWorkouts, followRequests, followStateOf, canMessage, chatStateOf, chatRequests } from './social.js';
 import { reactRoute, reactionsFor } from './reactions.js';
 import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpGrantRevoke, mcpSweep } from './mcp.js';
 import { garminStatus, garminConnect, garminCallback, garminDisconnect, garminWaitlist, garminData, garminWebhook, garminPersonalKey, garminPersonalPull, garminCron, garminCapture, garminWorkouts, gmStateFromCookie } from './garmin.js';
@@ -1289,11 +1290,13 @@ const OA_DEPS = { userForEmail, userById: (e, id) =>
   e.DB.prepare('SELECT * FROM users WHERE id = ?1').bind(id).first() };
 /* Deleting the account: the letter with its code. */
 const ERASE_DEP = env => ({ mail: (to, code, lang) => sendEraseEmail(env, to, code, lang) });
-const SAFETY_DEP = { areFriends, ownerAlert };
+/* Who may see a workout: oneself, a friend, an accepted follower (worker/social.js). */
+const canSee = (env, a, b) => canSeeWorkouts(env, a, b, areFriends);
+const SAFETY_DEP = { areFriends, canSee, ownerAlert };
 /* 18+ moderation of the photos others see (worker/moderation.js): the same ledger, ceilings and cache as every AI call. */
 const MOD_DEP = { aiTables, aiReserve, aiSettle, aiRelease, aiCost, ageOf: (env, id) => accountAge(env, id, stateProfile) };
 /* Invite links and the exact-nickname lookup (worker/invite.js, 🎨F; for 🛡 review). */
-const INVITE_DEP = { areFriends, notifyFriend: async (env, uid, me, origin) => {
+const INVITE_DEP = { areFriends, followState: followStateOf, chatState: chatStateOf, notifyFriend: async (env, uid, me, origin) => {
   try { await notify(env, uid, { kind: 'friend', title: me.name || me.handle, body: L('Тепер ви друзі', 'You are now friends'), tag: 'fr-' + me.handle, url: '/?open=friends' }, origin); } catch (e) {}
 } };
 
@@ -1444,6 +1447,15 @@ const ROUTES = checkRoutes([
   { method: 'GET', path: 'invite/peek', auth: 'user', handler: async ({ env, url, p, method, body, me }) => inviteRoute(env, me, p, method, body, url, INVITE_DEP) },
   { method: 'POST', path: 'invite/accept', auth: 'user', handler: async ({ env, url, p, method, body, me }) => inviteRoute(env, me, p, method, body, url, INVITE_DEP) },
   { method: 'GET', path: 'users/lookup', auth: 'user', handler: async ({ env, url, p, method, body, me }) => inviteRoute(env, me, p, method, body, url, INVITE_DEP) },
+  /* Following, who sees one's workouts, Find athletes (worker/social.js). */
+  { method: ['GET', 'POST'], path: 'social/me', auth: 'user', handler: async ({ env, url, p, method, body, me }) => socialRoute(env, me, p, method, body, url) },
+  { method: ['POST', 'DELETE'], path: 'follow', auth: 'user', handler: async ({ env, url, p, method, body, me }) => socialRoute(env, me, p, method, body, url) },
+  { method: 'POST', path: 'follow/respond', auth: 'user', handler: async ({ env, url, p, method, body, me }) => socialRoute(env, me, p, method, body, url) },
+  { method: 'GET', path: 'discover', auth: 'user', handler: async ({ env, url, p, method, body, me }) => socialRoute(env, me, p, method, body, url) },
+  /* messages only after a follow and a yes (worker/social.js, Ivan 15 Dec) */
+  { method: 'POST', path: 'chat/ask', auth: 'user', handler: async ({ env, url, p, method, body, me }) => socialRoute(env, me, p, method, body, url) },
+  { method: 'POST', path: 'chat/respond', auth: 'user', handler: async ({ env, url, p, method, body, me }) => socialRoute(env, me, p, method, body, url) },
+  { method: 'DELETE', path: 'chat', auth: 'user', handler: async ({ env, url, p, method, body, me }) => socialRoute(env, me, p, method, body, url) },
   { method: 'POST', path: /^account\/erase(?:\/request)?$/, auth: 'user', handler: async ({ env, p, method, body, me }) => accountRoute(env, me, p, method, body, ERASE_DEP(env)) },
 
   { method: 'GET', path: 'me', auth: 'user', handler: async ({ me }) => json({ user: pub(me), email: me.email }) },
@@ -1678,32 +1690,46 @@ const ROUTES = checkRoutes([
   } },
 
   { method: 'GET', path: 'feed', auth: 'user', handler: async ({ env, p, me }) => {
-    await avatarTables(env); await safetyTables(env);
+    await avatarTables(env); await safetyTables(env); await socialTables(env);
     /* Friends are joined in SQL, not bound one parameter each: D1 allows 100
-       bound parameters, so a person with 99 friends got a 500 for a feed. */
+       bound parameters, so a person with 99 friends got a 500 for a feed.
+       People followed with an ACCEPTED follow are in it too (worker/social.js):
+       a request waiting for an answer shows nothing. */
     const { results } = await env.DB.prepare(
       `SELECT w.id, w.user_id, w.date, w.title, w.meso, w.week, w.duration_min, w.volume_kg, w.sets,
-              w.payload, u.handle, u.name, a.v AS ava,
+              w.payload, w.created_at, u.handle, u.name, a.v AS ava,
+              EXISTS (SELECT 1 FROM friends fr WHERE fr.user_id = ?1 AND fr.friend_id = w.user_id AND fr.status = 'accepted') AS friend,
               (SELECT COUNT(*) FROM likes l WHERE l.workout_id = w.id) AS likes,
               (SELECT COUNT(*) FROM likes l WHERE l.workout_id = w.id AND l.user_id = ?1) AS liked,
               (SELECT COUNT(*) FROM comments c WHERE c.workout_id = w.id AND ${notBlockedSql('c.user_id', '?1')} AND ${notHiddenSql('comment', 'c.id', 'c.user_id', '?1')}) AS comments
        FROM workouts w JOIN users u ON u.id = w.user_id
        LEFT JOIN avatars a ON a.user_id = w.user_id
-       WHERE (w.user_id = ?1 OR w.user_id IN (SELECT friend_id FROM friends WHERE user_id = ?1 AND status = 'accepted'))
+       WHERE (w.user_id = ?1 OR w.user_id IN (SELECT friend_id FROM friends WHERE user_id = ?1 AND status = 'accepted')
+          OR w.user_id IN (SELECT followee_id FROM follows WHERE follower_id = ?1 AND status = 'accepted'))
+         AND ${notBlockedSql('w.user_id', '?1')}
          AND ${notHiddenSql('workout', 'w.id', 'w.user_id', '?1')}
        ORDER BY w.date DESC, w.created_at DESC LIMIT 40`
     ).bind(me.id).all();
+    /* Whether I may write to each author not a friend: follow, then a yes, then the chat. */
+    const chat = {};
+    for (const r of results || []) if (!r.friend && r.user_id !== me.id && !(r.user_id in chat)) chat[r.user_id] = await chatStateOf(env, me, r.user_id);
     return json({
       feed: (results || []).map(r => {
         let p = {}; try { p = JSON.parse(r.payload) || {}; } catch { p = {}; }
         return {
-          id: r.id, mine: r.user_id === me.id, handle: r.handle, name: r.name || r.handle, ava: r.ava != null ? r.ava : null,
-          date: r.date, title: r.title, meso: r.meso, week: r.week,
+          /* The photo is a friend's to see (worker/avatar.js): someone only followed shows the letter. */
+          id: r.id, mine: r.user_id === me.id, friend: !!r.friend, handle: r.handle, name: r.name || r.handle,
+          ava: r.ava != null && (r.friend || r.user_id === me.id) ? r.ava : null,
+          date: r.date, at: r.created_at, title: r.title, meso: r.meso, week: r.week,
           duration_min: r.duration_min, volume_kg: r.volume_kg, sets: r.sets,
           likes: r.likes, liked: !!r.liked, comments: r.comments,
           // Stimulating reps travel in the payload; rows written before them have none.
           stim: Number.isFinite(p.stim) ? p.stim : null,
           exercises: (Array.isArray(p.exercises) ? p.exercises : []).slice(0, 6),
+          ex_n: Array.isArray(p.exercises) ? p.exercises.length : 0,
+          // Lifts with a new record in the session (data/api.js toPayload); older rows have none.
+          prs: Number.isFinite(p.prs) ? p.prs : null,
+          chat: r.user_id === me.id ? null : r.friend ? 'friend' : chat[r.user_id],
         };
       }),
     });
@@ -1716,7 +1742,7 @@ const ROUTES = checkRoutes([
     const wid = String((method === 'GET' ? url.searchParams.get('workout_id') : body.workout_id) || '');
     const w = await env.DB.prepare('SELECT user_id FROM workouts WHERE id = ?1').bind(wid).first();
     if (!w) return bad('Тренування не знайдено', 404);
-    if (w.user_id !== me.id && !(await areFriends(env, me.id, w.user_id)))
+    if (!(await canSee(env, me.id, w.user_id)))
       return bad('Це тренування тобі не видно', 403);
 
     if (method === 'GET') {
@@ -1763,7 +1789,7 @@ const ROUTES = checkRoutes([
     const wid = String(body.workout_id || '');
     const w = await env.DB.prepare('SELECT user_id FROM workouts WHERE id = ?1').bind(wid).first();
     if (!w) return bad('Тренування не знайдено', 404);
-    if (w.user_id !== me.id && !(await areFriends(env, me.id, w.user_id)))
+    if (!(await canSee(env, me.id, w.user_id)))
       return bad('Це тренування тобі не видно', 403);
     if (method === 'POST')
       await env.DB.prepare('INSERT OR IGNORE INTO likes (workout_id,user_id,created_at) VALUES (?1,?2,?3)')
@@ -1789,6 +1815,10 @@ const ROUTES = checkRoutes([
     ).bind(me.id).all();
     return json({
       blocked: nb ? nb.n : 0, reports: mod ? mod.n : null,
+      /* People asking to follow (worker/social.js), answered on the same tab. */
+      follow_requests: await followRequests(env, me),
+      /* People asking to write to me: follow, then a yes, then the chat. */
+      chat_requests: await chatRequests(env, me),
       friends: (results || []).map(r => ({
         handle: r.handle, name: r.name || r.handle, status: r.status,
         incoming: r.status === 'pending' && r.requested_by !== me.id, last_seen: r.last_seen,
@@ -1890,14 +1920,27 @@ const ROUTES = checkRoutes([
                 (SELECT created_at FROM messages m WHERE (m.from_id=u.id AND m.to_id=?1) OR (m.to_id=u.id AND m.from_id=?1)
                  ORDER BY m.created_at DESC LIMIT 1) AS last_at,
                 (SELECT COUNT(*) FROM messages m WHERE m.from_id=u.id AND m.to_id=?1 AND m.read_at IS NULL) AS unread
-         FROM friends f JOIN users u ON u.id=f.friend_id
-         WHERE f.user_id=?1 AND f.status='accepted'`
+         FROM users u
+         WHERE u.id IN (SELECT friend_id FROM friends WHERE user_id=?1 AND status='accepted'
+                        UNION SELECT owner_id FROM chat_perms WHERE asker_id=?1 AND status='ok'
+                        UNION SELECT asker_id FROM chat_perms WHERE owner_id=?1 AND status='ok'
+                        UNION SELECT to_id FROM messages WHERE from_id=?1
+                        UNION SELECT from_id FROM messages WHERE to_id=?1)
+           AND ${notBlockedSql('u.id', '?1')}`
       ).bind(me.id).all();
       return json({ threads: (results || []).sort((a, b) => (b.last_at || 0) - (a.last_at || 0)) });
     }
     const other = await env.DB.prepare('SELECT id, handle, name FROM users WHERE handle = ?1').bind(h).first();
     if (!other) return bad('Користувача не знайдено', 404);
-    if (!(await areFriends(env, me.id, other.id))) return bad('Листування доступне лише друзям', 403);
+    /* A thread is read while new messages are allowed, or when there already is one
+       (a yes taken back stops new messages; the old ones stay). Never across a block. */
+    const can = await canMessage(env, me.id, other.id);
+    if (!can) {
+      const had = (await blockBetween(env, me.id, other.id)) ? null : await env.DB.prepare(
+        'SELECT 1 FROM messages WHERE (from_id=?1 AND to_id=?2) OR (from_id=?2 AND to_id=?1) LIMIT 1').bind(me.id, other.id).first();
+      if (!had) return bad('Листування доступне лише друзям', 403);
+    }
+    const mine = await env.DB.prepare("SELECT 1 FROM chat_perms WHERE asker_id=?1 AND owner_id=?2 AND status='ok'").bind(other.id, me.id).first();
     await safetyTables(env);
     const { results } = await env.DB.prepare(
       `SELECT id, from_id, body, created_at FROM messages
@@ -1910,13 +1953,15 @@ const ROUTES = checkRoutes([
     const rx = await reactionsFor(env, (results || []).map(m => m.id), me, other);
     return json({
       with: { handle: other.handle, name: other.name || other.handle },
+      can_send: can, revoke: !!mine,
       messages: (results || []).reverse().map(m => Object.assign({ id: m.id, mine: m.from_id === me.id, body: m.body, at: m.created_at },
         rx[m.id] ? { reactions: rx[m.id] } : {})),
     });
   } },
 
-  /* A reaction to a message, changed or taken back (worker/reactions.js). */
-  { method: 'POST', path: 'messages/react', auth: 'user', handler: async ({ env, body, me }) => reactRoute(env, me, body, { areFriends }) },
+  /* A reaction to a message, changed or taken back (worker/reactions.js). Whoever may
+     write in the thread may react in it: friends, or a chat the owner allowed. */
+  { method: 'POST', path: 'messages/react', auth: 'user', handler: async ({ env, body, me }) => reactRoute(env, me, body, { areFriends: canMessage }) },
 
   { method: 'POST', path: 'messages', auth: 'user', handler: async ({ env, url, later, body, me }) => {
     const h = String(body.to || '').trim().toLowerCase();
@@ -1926,7 +1971,7 @@ const ROUTES = checkRoutes([
     if (sexualText(text)) return fail('text.sexual');
     const other = await env.DB.prepare('SELECT id FROM users WHERE handle = ?1').bind(h).first();
     if (!other) return bad('Користувача не знайдено', 404);
-    if (!(await areFriends(env, me.id, other.id))) return bad('Писати можна лише друзям', 403);
+    if (!(await canMessage(env, me.id, other.id))) return fail('chat.ask', 403);
     await env.DB.prepare('INSERT INTO messages (id,from_id,to_id,body,created_at) VALUES (?1,?2,?3,?4,?5)')
       .bind(uid(), me.id, other.id, text, now()).run();
     later(notify(env, other.id, { kind: 'msg', title: me.name || me.handle, body: text.slice(0, 140), tag: 'dm-' + me.handle, url: '/?open=chat:' + me.handle }, url.origin));

@@ -53,7 +53,7 @@ function viewFinishBody(d,o){
      work was done; this says where it went. */
   const done=(sess&&sess.entries)||d.entries;
   h+='<div class="card" style="margin-top:14px"><div class="sectitle" style="margin:0 0 8px">Що зачепили</div>'+
-     '<div class="finbody">'+bodyMap(bodyForSets(done),{sex:SEX()})+'</div>'+
+     '<div class="finbody">'+bodyMap(bodyForSets(done),{sex:SEX(),sw:'plain'})+'</div>'+
      '<div class="bmlg"><span><i class="p"></i>'+esc(tr('Цільові'))+'</span><span><i class="s"></i>'+esc(tr('Допоміжні'))+'</span></div></div>';
 
   h+=finStrength(Object.assign({},sess||draftDone(),{date:f.date||d.date}));

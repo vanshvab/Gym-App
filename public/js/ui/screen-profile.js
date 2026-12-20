@@ -140,6 +140,8 @@ function setSheet(){
     icon('fwd',16)+'</button>';
   /* The routine every time in the app is read from (ui/screen-day.js). */
   h+=dayLinkRow();
+  /* Who sees your workouts (ui/screen-crew.js), signed in only. */
+  if(typeof visRow==='function')h+=visRow();
   h+=sec('Тренування')+'<div class="card setcard">'+
     '<div class="setrow2"><span>'+esc(tr('Як питати про зусилля'))+'</span><div class="seg">'+
       Object.keys(EFFORT_SCALES).map(k=>'<button aria-pressed="'+(eff===k)+'" onclick="setEffort(\''+k+'\')">'+esc(tr(EFFORT_SHORT[k]||EFFORT_SCALES[k].n))+'</button>').join('')+'</div>'+
