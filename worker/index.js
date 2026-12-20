@@ -25,6 +25,7 @@ import { photoRoute, photoResolve, heldCount, sexualText } from './moderation.js
 import { inviteRoute, inviteWho, socialWithin, PENDING_OUT_MAX } from './invite.js';
 import { socialRoute, socialTables, canSeeWorkouts, followRequests, followStateOf, canMessage, chatStateOf, chatRequests } from './social.js';
 import { reactRoute, reactionsFor } from './reactions.js';
+import { competeRoute } from './compete.js';
 import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpGrantRevoke, mcpSweep } from './mcp.js';
 import { garminStatus, garminConnect, garminCallback, garminDisconnect, garminWaitlist, garminData, garminWebhook, garminPersonalKey, garminPersonalPull, garminCron, garminCapture, garminWorkouts, gmStateFromCookie } from './garmin.js';
 import { sha256Hex as sha256, randomHex, sixDigits, sameHex, uid } from './lib/crypto.js';
@@ -1576,6 +1577,10 @@ const ROUTES = checkRoutes([
   /* messages only after a follow and a yes (worker/social.js, Ivan 15 Dec) */
   { method: 'POST', path: 'chat/ask', auth: 'user', handler: async ({ env, url, p, method, body, me }) => socialRoute(env, me, p, method, body, url) },
   { method: 'POST', path: 'chat/respond', auth: 'user', handler: async ({ env, url, p, method, body, me }) => socialRoute(env, me, p, method, body, url) },
+  /* friend competitions: the board, the 1-on-1 Compare, the weekly plan shared by consent (worker/compete.js) */
+  { method: 'GET', path: 'compete', auth: 'user', handler: async ({ env, url, p, method, body, me }) => competeRoute(env, me, p, method, body, url, SAFETY_DEP) },
+  { method: 'GET', path: 'compete/vs', auth: 'user', handler: async ({ env, url, p, method, body, me }) => competeRoute(env, me, p, method, body, url, SAFETY_DEP) },
+  { method: 'POST', path: 'compete/plan', auth: 'user', handler: async ({ env, url, p, method, body, me }) => competeRoute(env, me, p, method, body, url, SAFETY_DEP) },
   { method: 'DELETE', path: 'chat', auth: 'user', handler: async ({ env, url, p, method, body, me }) => socialRoute(env, me, p, method, body, url) },
   { method: 'POST', path: /^account\/erase(?:\/request)?$/, auth: 'user', handler: async ({ env, p, method, body, me }) => accountRoute(env, me, p, method, body, ERASE_DEP(env)) },
 
