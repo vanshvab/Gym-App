@@ -205,6 +205,9 @@ function setSheet(){
      that says what they are, the switches a tap away. */
   const thN={'':'Як у системі',dark:'Темна',light:'Світла'}[ST.settings.theme||''];
   h+=sec('Застосунок')+'<div class="card setcard" id="p_nd">'+switchRow(t('nd.toggle'),ndOn(),'setNdS',{sub:t('nd.toggleSub')})+'</div>'+
+    /* the tab shortcuts as a list, for whoever never holds a tab (ui/tabs.js, viewTabsc) */
+    (ndOn()?'<button class="card idsum" id="p_tabsc" onclick="closeSheet();go(\'tabsc\')"><span class="grow" style="min-width:0"><b>'+esc(t('tabsc.settingsRow'))+'</b>'+
+      '<small>'+esc(t('tabsc.settingsSub'))+'</small></span>'+icon('fwd',16)+'</button>':'')+
     '<button class="card idsum" onclick="appSheet()"><span class="grow" style="min-width:0">'+
     '<b>'+esc(tr('Тема, мова, одиниці'))+'</b><small>'+esc(tr(thN))+' · '+(LANGUAGE()==='en'?'English':'Українська')+' · '+esc(tr('кг'))+'</small></span>'+icon('fwd',16)+'</button>';
   /* Asked only of someone it can concern; the answer is already intimate. */

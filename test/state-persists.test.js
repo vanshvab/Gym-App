@@ -425,11 +425,26 @@ const CONTROLS=[
    do:"NAV=[];TAB='train';go('ex',{id:'s_bench_press'});document.querySelectorAll('#seg-extab [role=tab]')[1].click();exHistSet(1)",
    read:"(()=>{const v=String(viewOf('ex.tab','')).split(':')[0], p={visit:v};return {tab:exTabOf(p),hist:exViewFor(p,'hist','0'),fresh:exTabOf({})}})()",
    also:x=>is(x,{tab:'tech',hist:'1',fresh:'stats'},'the screen\'s getter did not read the visit\'s tab, or a new open did not start on Statistics')},
+  /* the tab shortcuts (ui/tabs.js): the one-time hint, shown the second time the open tab is tapped (Ivan, 20 Dec) */
+  {name:'the tab shortcuts hint, seen after tapping the open Food tab twice',
+   do:"ST.settings.newDesign=true;ST.settings.tabscHint=false;save();NAV=[];TAB='food';render();const b=()=>document.querySelector('#tabbar button[data-tab=\"food\"]');b().click();b().click()",
+   read:"({v:ST.settings.tabscHint,g:tscHintSeen()})",
+   also:x=>is(x,{v:true,g:true},'the hint is not kept as seen')},
   /* the crew (ui/crew-look.js): a chat's background */
   {name:'a chat background, Dusk picked in its sheet',
    do:"clBgSet('dusk');closeSheet()",
    read:"({v:viewOf('chat.bg',''),g:chatBg()})",
-   also:x=>is(x.g,'dusk','the getter did not read the stored background')}
+   also:x=>is(x.g,'dusk','the getter did not read the stored background')},
+  /* the workout share sheet on the finish screen (ui/share-card.js): which card, which size, the photo on or off */
+  {name:'Share workout: the fun-fact card in 1:1 picked in its sheet, the photo left out',
+   do:"NAV=[];if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}"+
+      "const s0=ST.draft.entries[0].sets[0];if(!s0.done){s0.w=s0.w||40;s0.reps=s0.reps||8;s0.done=true;save()}"+
+      "shareFinKind('fact');shareFinFmt('square');shareFinPhotoUse('off');closeSheet()",
+   read:"({k:viewOf('share.kind',''),f:viewOf('share.fmt',''),p:viewOf('share.photo',''),g:(function(){const s=shareFinSpec();return s&&[s.kind,s.fmt,s.usePhoto,s.can.fact]})()})",
+   /* With no picture of an object in the app yet, the fun fact is not offered and the sheet draws the photo card;
+      the choice is kept for when the pictures come. */
+   also:x=>{is([x.k,x.f,x.p],['fact','square','off'],'the stored choices');
+     is(x.g,[x.g[3]?'fact':'photo','square',false,x.g[3]],'the sheet\'s getter did not read the stored choices')}}
 ];
 
 (async function(){
