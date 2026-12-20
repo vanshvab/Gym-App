@@ -104,3 +104,16 @@ Written 14 Dec, 19:30. A2 has stopped and the work moves to Claude Code. A fresh
 - Her number is her plan. The app warns once and recommends with Apply / Keep mine. It never clamps, overrides or auto-changes her kcal; the same holds for the macros style.
 - The code computes every number; AI only explains.
 - The two Cyrillic baselines stay as on main in feature commits (one-line JSON conflicts in every queue); shrinking them is its own ticket.
+
+## 20 Dec — supplement rows answer on one segmented pair (variant B)
+
+- Ivan, 20 Dec: «Коли є supplements, в тебе є хрестики і галочки, і вони дуже погано виглядають»; of four pictured
+  variants he chose B («варіанті B, мені подобається він»), and of the built screens «Да-да-да, звісно, випускай».
+- `suppCard` (ui/screen-supps.js): each row's ✕ and ✓ sit in one `.spseg` strip (role=group, `supp.card.answer`), two
+  equal 44 px halves, the kit switch's radii (`--seg-r` outside, `--r-sm` inside). Only the answer given lights up:
+  taken ✓ on `--ok`, skipped ✕ in `--bad` on `--seg-on`. `suppTick` unchanged (the lit half again clears it).
+  Names from `supp.card.skip` / `supp.card.taken` — the same words as before, so ui-inventory needs no rename.
+- Tests: `test/supp-tick-pair.test.js` («supplement ✕/✓ were two mismatched grey circles», en/uk × dark/light; 17 fail
+  with the old CSS back); a row in `test/state-persists.test.js` (Taken and Skipped tapped, reloaded, still there).
+- Not `uiSeg`: that is a tablist that picks one value; this pair is two pressed-toggles with "none" as a state.
+- Open: the mockups of A, C and D are in the scratchpad only; nothing else of them was built.
