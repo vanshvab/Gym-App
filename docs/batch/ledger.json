@@ -58,8 +58,20 @@
    "batch_id": "msgbatch_01QjxpKNCYuxLQgp7k6bnYMr",
    "stage": 1,
    "model": "claude-sonnet-5-5",
-   "status": "submitted",
-   "estimate_usd": 25.83
+   "status": "ended",
+   "estimate_usd": 25.83,
+   "tokens": {
+    "claude-sonnet-5-5": {
+     "input": 1609784,
+     "output": 99992,
+     "cacheRead": 0,
+     "cacheWrite": 0,
+     "searches": 0
+    }
+   },
+   "cost_usd": 2.1097,
+   "ended": "2026-12-20T18:26:44.675Z",
+   "failed": 0
   }
  ]
 }
