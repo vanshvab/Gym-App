@@ -579,26 +579,24 @@ function weightPaceText(p){
 }
 
 /* ---------- one side at a time ----------
-   Movements normally done one arm or one leg at a time whose name does not say
-   so ("Cable Lateral Raise", a lunge, a split squat). The logger shows them the
-   cue "start with your weaker side, then match its reps with the stronger one"
-   (Ivan, 15 Dec: «Почни зі слабшої і зроби сильнішою стільки ж… Давай тільки
-   це»). A list of catalogue ids, checked against CAT; a name with "single
-   arm / leg", "one arm / leg" or "unilateral" is caught by exOneSide itself.
-   Only the cue reads this: how the kg is counted stays with wSide / wPair. */
-const ONE_SIDE=new Set([
-  's_cable_lateral_raise','s_behind_the_back_cable_lateral_raise','s_cross_body_cable_y_raise',
-  's_concentration_curl','s_reverse_grip_concentration_curl','s_kroc_row','s_meadows_row','s_cable_kickback',
-  's_bulgarian_split_squat','s_barbell_bulgarian_split_squat','s_dumbbell_split_squat','s_barbell_split_squat',
-  's_front_foot_elevated_split_squat','s_smith_machine_split_squat','s_bodyweight_split_squat',
-  's_dumbbell_lunge','s_walking_lunge','s_reverse_lunge','s_barbell_lunge','s_barbell_walking_lunge',
-  's_barbell_reverse_lunge','s_smith_machine_lunge','s_bodyweight_lunge','s_curtsy_lunge','s_lateral_lunge',
-  's_barbell_side_lunge','s_deficit_reverse_lunge','s_sliding_reverse_lunge','s_overhead_dumbbell_lunge',
-  's_barbell_step_up','s_dumbbell_step_up','s_dumbbell_lateral_step_up','s_pistol_squat','s_assisted_pistol_squat',
-  's_standing_leg_curl','s_cable_leg_curl','s_cable_glute_kickback','s_standing_cable_glute_kickback',
-  's_machine_glute_kickback','s_glute_kickback_on_floor'
-]);
-function exOneSide(exId){
-  const e=exById(exId); if(!e)return false;
-  return ONE_SIDE.has(e.id)||/single[ _-]?(arm|leg)|one[ _-]?(arm|leg)|unilateral/i.test(e.id+' '+(e.name||''));
+   Is a movement done one arm or one leg at a time, and is the kg typed that
+   one limb's? -> 'arm', 'leg', 'side' (the name says "unilateral"),
+   'stance' (split stance: one leg works, the load is carried whole) or ''.
+   The catalogue says it with `side` (domain/catalog.js SIDE, Ivan, 20 Dec:
+   «Так, вносимо»); a movement with no `side`, a built-in whose name says it or
+   one the lifter made, is read off its name: "single / one arm / leg",
+   "unilateral", also in the lifter's language. The one reading for the kg
+   (wSide, wSingle in ui/screen-train.js) and the weaker-side cue (exOneSide). */
+const SIDE_ARM_RE=/single[ _-]?arm|one[ _-]?arm|одн(ією|ою) рук/i;   // cyr-ok a lifter's own name, in their language
+const SIDE_LEG_RE=/single[ _-]?leg|one[ _-]?leg|одн(ією|ою) ног/i;   // cyr-ok a lifter's own name, in their language
+const SIDE_ANY_RE=/unilateral/i;
+function exSide(exId){
+  const e=exById(exId); if(!e)return'';
+  if(e.side==='arm'||e.side==='leg'||e.side==='stance')return e.side;
+  const n=e.id+' '+(e.name||'')+' '+(typeof exTitle==='function'?exTitle(e.id):'');
+  if(SIDE_ARM_RE.test(n))return'arm';
+  if(SIDE_LEG_RE.test(n))return'leg';
+  return SIDE_ANY_RE.test(n)?'side':'';
 }
+/* The weaker-side cue: any movement done one side at a time. */
+const exOneSide=exId=>!!exSide(exId);

@@ -480,26 +480,20 @@ function beginEmpty(){
    A single-arm movement holds one dumbbell by definition: not asked. */
 const WPAIR_EQ={dumbbell:1,kettlebell:1};
 function wPair(exId){const e=exById(exId);return !!(e&&WPAIR_EQ[e.eq])}
-function wSingle(exId){const e=exById(exId);return !!e&&/single[ _-]?arm|one[ _-]?arm|unilateral|одн(ією|ою) рук/i.test(e.id+' '+(e.name||'')+' '+exTitle(e.id))}
+function wSingle(exId){const s=exSide(exId);return s==='arm'||s==='side'}
 /* One side at a time on anything else — a cable, a machine, a landmine: the
    kg typed is what one arm or one leg moves, stored as typed (wK 1) and
    counted as typed, like one dumbbell (friend's feedback, forwarded by Ivan,
    15 Dec: «Повинна бути така ж сама логіка, як з гантелями. Ми вводимо одну
-   руку чи обидві?… на всіх single side вправах»). The catalogue has no
-   field for it, so the name says it: "single arm / leg", "one arm / leg",
-   "unilateral" (also in the lifter's language). -> 'arm', 'leg', 'side' or ''. */
-function wSide(exId){
-  const e=exById(exId); if(!e)return'';
-  const n=e.id+' '+(e.name||'')+' '+exTitle(e.id);
-  if(/single[ _-]?arm|one[ _-]?arm|одн(ією|ою) рук/i.test(n))return'arm';   // cyr-ok a lifter's own name, in their language
-  if(/single[ _-]?leg|one[ _-]?leg|одн(ією|ою) ног/i.test(n))return'leg';   // cyr-ok a lifter's own name, in their language
-  return/unilateral/i.test(n)?'side':'';
-}
-/* The weaker-side cue: a movement done one side at a time (the catalogue's
-   list, or its name), in reps, while none of its sets is ticked. */
+   руку чи обидві?… на всіх single side вправах»). The catalogue's `side`, or
+   the name (exSide, domain/training.js). A split stance carries the load
+   whole, so it has no chip. -> 'arm', 'leg', 'side' or ''. */
+function wSide(exId){const s=exSide(exId);return s==='stance'?'':s}
+/* The weaker-side cue: a movement done one side at a time (exSide: the
+   catalogue's `side`, or its name), in reps, while none of its sets is ticked. */
 function wWeakFirst(en){
   const e=exById(en.exId); if(!e||!trackHasReps(exTrack(e)))return false;
-  if(!(exOneSide(e.id)||wSide(e.id)||wSingle(e.id)))return false;
+  if(!exOneSide(e.id))return false;
   return !(en.sets||[]).some(s=>s.done&&!s.warm);
 }
 /* '' (not answered yet: shown as one), 'one' or 'both'. */
