@@ -72,5 +72,4 @@ async function aiFeatSync(){
   }
   if(took){save();if(typeof renderBg==='function')renderBg()}
 }
-/* Each start, signed in: after the consents and the first sync have had their turn. */
-if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('load',()=>{setTimeout(()=>{try{aiFeatSync()}catch(e){}},5000)});
+/* Each start, signed in, app.js calls aiFeatSync once the consents and the first sync have had their turn. */
