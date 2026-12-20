@@ -36,6 +36,7 @@ function viewMe(){
     '<div><b class="num">'+(bw?fmtNum(bw.kg)+'<small>'+esc(tr('кг'))+'</small>':'—')+'</b><span>'+esc(tr('вага'))+'</span></div></div>';
   const nd=ndOn();              // the new design: the chart is in Analytics, the strip in Sport, Body in Health (R1, R2)
   if(!nd)h+=meChart();
+  if(nd)h+=meNeeds();
   const inj=injuries().length, lp=learnProposals().length;
   /* Each thing in one place only. History is the strip below, weight is in
      the chart above, settings are the gear in the header. */
@@ -63,6 +64,21 @@ function viewMe(){
   if(nd)h+=ndDataGroup();          // Connections + Import and export, one group (ui/screen-connect.js)
   if(!nd)h+=historyStrip();
   return h;
+}
+/* More · «Needs you»: what the More tab's badge is made of, one row each, so the number on the tab
+   has a place on the screen that says what it is (Ivan, 20 Dec, variant A). The rows are the More
+   tab's list from tabNeeds (ui/pulse-ui.js), the same list its badge adds up; nothing waiting, no
+   section. The measurement check-in is Health's (its card there), never More's (Ivan, 20 Dec:
+   «тільки в Health його можна робити»). */
+const ME_NEED={friends:['userPlus','profile.req','profile.reqN',"setCrew('friends');go('crew')"],chats:['comment','profile.msg','profile.msgN',"setCrew('chats');go('crew')"],
+  invites:['calendar','profile.inv','profile.invN',"setCrew('invites');go('crew')"],learn:['trendUp','profile.learn','learn.props',"go('learn')"]};
+function meNeeds(){
+  const rows=tabNeeds('me').filter(function(x){return ME_NEED[x.k]}).map(function(x){
+    const d=ME_NEED[x.k];
+    return uiRow({pic:uiPic(d[0]),raw:true,label:esc(t(d[1])),onclick:d[3],cls:'k-wrapv',
+      attr:'data-need="'+x.k+'" aria-label="'+esc(t(d[2],{n:x.n}))+'"',end:badge(x.n),chev:true});
+  });
+  return rows.length?uiBlocks([uiStack(uiList(rows,t('profile.needs')))]):'';
 }
 /* What the Activities tile says it holds, out of what is actually there:
    the watch's figures when an archive has been imported, the activities

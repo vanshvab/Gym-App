@@ -58,3 +58,21 @@ Updated 15 Dec 2026 (session of the Location ticket).
   `localOffersOn()`), the admin panel (reads `locSummary()`), the coach question (writes `locCoach`).
 - The privacy text is unreviewed by a lawyer (L1, L3, L4 of the spec are in `docs/legal-questions.md`).
 - The 1.56 MB city list is fetched on demand; whether the service worker should cache it was not decided.
+
+## Tab badges: each tab counts what it shows (20 Dec, PR #202)
+
+- Ivan, 20 Dec: «в More досі світиться одиничка… нічого не бачу»; «тільки в Health його можна робити»; «значок має
+  світитися, якщо там щось є. І відноситься до того блоку».
+- One source: `tabNeeds(tab)` / `tabNeedN(tab)` / `tabNeedAll()` (`ui/pulse-ui.js`). Health: the check-in due
+  (`pulseMs()`, its `bodyDue` card). More: friend requests, new messages, workout invites (`pulseOf`), drawn as
+  More · «Needs you» rows (`meNeeds`, variant A). Sport, Food, Analytics: nothing asks today — empty lists, nothing
+  invented. Old design (no Health tab): the check-in stays with More, where its Body tile is.
+- `renderTabs` (`ui/tabs.js`, design zone, one line) draws `badge(tabNeedN(x.id))` on every tab; `appBadge` is
+  `tabNeedAll()`. `pulseTotal()` (`data/pulse.js`, tech zone) is the same sum built from the same selectors.
+- Worker (tech zone, minimal): `/api/pulse` unread keeps to what the thread shows (not held, not across a block);
+  a thread's ties on `created_at` are settled by `rowid` (two sends in one millisecond came back reversed on CI).
+- Chat: `chatCarry` keeps a reply's quote when the 3-second tick takes the server's copy; a tick whose answer comes back after the thread changed on this phone (a report, a send) is dropped, so a reported message never comes back (report-everywhere, 1 in 24).
+- Tests: `tab-badge-has-its-items`, `worker-unread-is-shown`, `worker-thread-order`, `reply-keeps-quote`, `report-stays-gone`.
+- Open: the chat LIST's own per-thread unread still counts a held message; learn proposals carry a badge on
+  their More tile but are not in More's count (not in Ivan's list); `ui-inventory --grow` on main adds 1540
+  controls nobody committed and `ia-map --write` then fails on routes missing from ia.md — not committed.

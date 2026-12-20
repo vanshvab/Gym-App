@@ -2071,10 +2071,12 @@ html[data-pal="classic"][data-theme="light"]{--cy-p:color-mix(in srgb,var(--fg) 
 .metile{min-width:0}
 .metile:last-child:nth-child(odd){grid-column:1/-1;min-height:0}
 .mehgear{flex:0 0 auto;margin-left:auto}
-.badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;
+/* A count: a rounded rectangle, never a circle (Ivan, 20 Dec: «Червоненькі, їх зробити теж не кружками, а прямокутниками з
+   округленими краями»). 5px is about 30% of its 16-18px height: one digit a small rounded square, more a rounded rectangle. */
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:5px;
   background:#D93636;color:#fff;font-size:11px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 nav.tabbar button{position:relative}
-nav.tabbar .badge{position:absolute;top:8px;left:50%;margin-left:6px;box-shadow:0 0 0 2px var(--bg)}
+nav.tabbar .badge{position:absolute;top:8px;left:50%;margin-left:6px;box-shadow:0 0 0 1px var(--bg)}   /* a thin ring off the icon (Ivan, 20 Dec: «повинна бути тонша обводка») */
 .metile{position:relative}
 .metile>.badge{position:absolute;top:14px;right:14px}
 .crewseg{display:flex;width:100%;margin-bottom:16px}
@@ -4206,6 +4208,10 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 .k-blk>:last-child{margin-bottom:0}
 /* a block group after the More tiles (More · Data, new design) keeps the block gap */
 .metiles+.k-blocks{margin-top:var(--sp-6)}
+/* More · «Needs you» (new design) sits between the stats and the tiles, the tiles' own 18px under it */
+.mestats+.k-blocks{margin-top:var(--sp-5)}
+/* its rows say all of what waits on the narrowest phone: label and line under it wrap, never an ellipsis (rule 12) */
+.mestats+.k-blocks .k-sub{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
 .k-sec{font-size:var(--fs-sm);font-weight:600;color:var(--fg-2);margin-bottom:calc(var(--sp-2) - var(--sp-3))}
 .k-group{display:flex;flex-direction:column;gap:var(--sp-2);min-width:0}
 .k-group>.k-sec{margin:0}
