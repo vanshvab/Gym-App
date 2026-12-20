@@ -16,7 +16,7 @@
    Layer rule: UI only. */
 
 const bpPoseName=p=>p==='side'?t('body.side'):p==='back'?t('body.back'):t('body.front');
-/* A pose is shown by the app's mannequin (Ivan, 15 Dec: «Немає маникена тут. Я писав про це давно»): the grey figure
+/* A pose is shown by the app's mannequin (Ivan, 15 Dec: "No mannequin here. I wrote about it long ago"): the grey figure
    of the body map and the exercise thumbnails, plain, nothing lit. It is the one shared sprite of the thumbnails
    (mtSprite, ui/muscle-icon.js) and a <use> per picture, framed in the body map's own box (bodySpan, bodyScale) so the
    front and the back are the same size. Its size comes from where it stands (.bpman in index.html). */
@@ -24,8 +24,8 @@ function bpManVb(s){
   const fig=bodyData(), sp=bodySpan(fig,s), sc=bodyScale(fig);
   return [sp[0]+sp[2]/2-sc[0]/2,sp[1]+sp[3]/2-sc[1]/2,sc[0],sc[1]].map(Math.round).join(' ');
 }
-/* The body map has no figure in profile. The side is the figure Ivan sent for it (his own upload, 15 Dec: «я ж скидав
-   збоку»), drawn facing left and mirrored about its own middle to face right («він має дивитись вправо»): its
+/* The body map has no figure in profile. The side is the figure Ivan sent for it (his own upload, 15 Dec: "I did send
+   the side one"), drawn facing left and mirrored about its own middle to face right ("it should face right"): its
    silhouette and dark details ('s') and its muscle plates ('m'), in paint order, coordinates rounded to a tenth. Painted in the mannequin's two greys and framed like the front and the back: the same share of
    the box from the crown to the soles, the box the same shape. BP_SIDE_BOX is the figure's extent in its own units. */
 const BP_SIDE_BOX=[327.9,63.1,198.9,1166.2];
