@@ -2,7 +2,10 @@
 
    Off unless the person turned it on AND agreed to send photos to the AI
    (the app asks once, on its own screen; the request carries consent:true
-   and is refused without it). What travels: the photos of ONE check-in —
+   and is refused without it). The server checks its own records too: the
+   account's AI consent, and the body-photo consent, which the first request
+   writes down (worker/consent.js, kind bodyai) and which, once withdrawn,
+   refuses the estimate. What travels: the photos of ONE check-in —
    front, side and back in ONE request, which is more accurate than three
    separate guesses; a pose that is missing is left out — and optionally the
    earlier check-in to compare, the sex, the age in years, the height. Nothing else about the person, no account details.
@@ -35,9 +38,15 @@
    not_photo), the same photos go once to the stronger model (BODY_AI_ESCALATE,
    Opus by default). Only then does the person hear "could not estimate"
    (bodyai.unclear: nothing usable came back; bodyai.down: the service did not
-   answer). A call that ends without an estimate is released — it costs the
-   person nothing against the allowance. One estimate, however many attempts it
-   took, is ONE entry in the ledger, with the tokens of all of them.
+   answer). Every attempt the provider answered, or that was cut at our
+   deadline after it was sent, was paid for, so it is counted in money: one
+   estimate, however many attempts it took and whether or not it gave a
+   number, is ONE entry in the ledger with the tokens and cost of all of
+   them. One that ends without an estimate does not use up the strong
+   allowance (tier 'failed'), but it counts toward the abuse guards and the
+   money caps. Only a request no attempt of which reached Claude is released.
+   The reservation is made at the most the plan can cost (every attempt, the
+   stronger model's included) and settled to what was spent.
    Only the reason CODE of a failed attempt is logged, never content.
 
    Order: session → consent and age → the photos → the shared AI ledger
@@ -332,7 +341,8 @@ export const bodyAiParse = (text, d) => bodyAiRead(text, d).ok || null;
 
 /* One call to Claude with the pictures. Throws nothing: {text,tin,tout} or
    {down:true}; a non-ok reply also carries its fault (worker/ai-fault.js):
-   refused for any 4xx but 429, key for a key, permission or credit fault. */
+   refused for any 4xx but 429, key for a key, permission or credit fault;
+   slow when it was sent and cut at our deadline (usually billed). */
 async function bodyAiCall(env, model, d, why, limit) {
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), Math.min(BODYAI.timeout, limit));
   const img = x => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: x.data } });
@@ -352,11 +362,12 @@ async function bodyAiCall(env, model, d, why, limit) {
     const text = ((j.content || []).find(x => x.type === 'text') || {}).text || '';
     const u = j.usage || {};
     return { text, stop: j.stop_reason || '', tin: u.input_tokens || 0, tout: u.output_tokens || 0 };
-  } catch (e) { return { down: true }; }
+  } catch (e) { return { down: true, slow: !!(e && e.name === 'AbortError') }; }
   finally { clearTimeout(timer); }
 }
 
-/* dep: {json, bad, aiTables, aiReserve, aiSettle, aiRelease, aiCost, ageOf} from the Worker. */
+/* dep: {json, bad, aiTables, aiReserve, aiSettle, aiRelease, aiCost, ageOf,
+   consentGranted, consentNote} from the Worker. */
 export async function bodyAiRoute(env, me, body, dep) {
   const d = bodyAiBody(body, new Date().getUTCFullYear());
   if (d.error) return dep.json({ error: d.error }, d.error === 'bodyai.minor' ? 403 : 400);
@@ -367,19 +378,27 @@ export async function bodyAiRoute(env, me, body, dep) {
     const a = await dep.ageOf(env, me && me.id);
     if (!a || a.cls !== 'adult') return dep.json({ error: 'bodyai.minor' }, 403);
   }
+  /* The consents on the account's record, not only the request's word: the
+     AI consent, and the body-photo one, written down the first time. */
+  await dep.consentNote(env, me.id, 'bodyai', '1');
+  if (!(await dep.consentGranted(env, me.id, 'ai')) || !(await dep.consentGranted(env, me.id, 'bodyai')))
+    return dep.json({ error: 'bodyai.consent' }, 403);
   if (!env.AI_IMPORT_KEY) return dep.json({ off: true, reason: 'bodyai.unset' });
   await dep.aiTables(env);
   const model = env.BODY_AI_MODEL || BODYAI.model, strong = env.BODY_AI_ESCALATE || BODYAI.escalate;
-  const est = dep.aiCost(model, bodyAiEstIn(d), BODYAI.maxTokens);
-  const seat = await dep.aiReserve(env, me, 'bodyfat_photo', est, model);
-  if (seat.no) return dep.json({ error: 'bodyai.limit', limit: seat.no, retry: seat.retry }, 429);
-
   /* The attempts, in order: the model; the model again, told why it failed; the
      stronger model, told the same. A soft refusal on the first try (no body /
      not a photo — usually a model being careful with a normal fitness photo)
      skips straight to the stronger model. */
   const plan = [{ model, why: null }, { model, why: 'x' }, { model: strong, why: 'x' }];
-  let tin = 0, tout = 0, usd = 0, last = model, why = null, answered = false, soft = null, out = null, keyFault = false;
+  /* The input of one call (bodyAiEstIn: the images and the brief's text). The
+     reservation is the most the plan can cost, at the stronger model's tier. */
+  const inTok = bodyAiEstIn(d);
+  const est = plan.reduce((s, p) => s + dep.aiCost(p.model, inTok, BODYAI.maxTokens), 0);
+  const seat = await dep.aiReserve(env, me, 'bodyfat_photo', est, strong);
+  if (seat.no) return dep.json({ error: 'bodyai.limit', limit: seat.no, retry: seat.retry }, 429);
+
+  let tin = 0, tout = 0, usd = 0, last = model, why = null, answered = false, billed = false, soft = null, out = null, keyFault = false;
   const t0 = Date.now();
   for (let i = 0; i < plan.length && !out; i++) {
     const left = BODYAI.budget - (Date.now() - t0);
@@ -392,6 +411,8 @@ export async function bodyAiRoute(env, me, body, dep) {
          not answer» while the key failed and nobody knew). */
       if (r.fault) await aiKeyAlarm(env, 'claude', r.fault, 'bodyfat_photo');
       if (r.fault && r.fault.cls === 'key') { keyFault = true; break; }
+      /* sent and cut at our deadline: billed as a rule, counted at its estimate */
+      if (r.slow) { billed = true; last = plan[i].model; usd += dep.aiCost(plan[i].model, inTok, BODYAI.maxTokens); }
       if (r.refused) break; why = 'down'; continue;
     }
     answered = true; last = plan[i].model;
@@ -407,7 +428,11 @@ export async function bodyAiRoute(env, me, body, dep) {
   }
   if (!out && soft) out = soft;                        // the stronger model could not do better: say what was said
   if (!out) {
-    await dep.aiRelease(env, seat.id);                 // nothing came of it: nothing is counted
+    /* Paid for and nothing usable (an answer, or an attempt cut at our
+       deadline): counted in money, not against the strong allowance. Nothing
+       billed (no answer, a refusal, a key fault): released. */
+    if (answered || billed) await dep.aiSettle(env, seat.id, { provider: 'claude', model: last, tin, tout, usd, tier: 'failed' });
+    else await dep.aiRelease(env, seat.id);
     return dep.json({ off: true, reason: answered ? 'bodyai.unclear' : keyFault ? 'bodyai.provider' : 'bodyai.down' });
   }
   await dep.aiSettle(env, seat.id, { provider: 'claude', model: last, tin, tout, usd });

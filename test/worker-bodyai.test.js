@@ -137,12 +137,20 @@ const GOOD=(o)=>JSON.stringify(Object.assign({refuse:null,range_low:14,range_hig
       const r=await post(req()); is(r.data,{refuse:k});}
   });
   const rows=()=>W.DB.db.prepare("SELECT COUNT(*) n FROM ai_calls WHERE kind='bodyfat_photo'").get().n;
-  const lastRow=()=>W.DB.db.prepare("SELECT model,tok_in,tok_out,usd FROM ai_calls WHERE kind='bodyfat_photo' ORDER BY created_at DESC, rowid DESC LIMIT 1").get();
-  await t('a reply that is never the shape asked for, from any of the three attempts: "unclear", never shown, never counted',async function(){
+  const lastRow=()=>W.DB.db.prepare("SELECT model,tok_in,tok_out,usd,tier,provider FROM ai_calls WHERE kind='bodyfat_photo' ORDER BY created_at DESC, rowid DESC LIMIT 1").get();
+  /* Each attempt was answered, so each was paid for. Published prices per 1M
+     tokens: Sonnet $2 in, $10 out; Opus $10 in, $50 out. Every reply here is
+     3412 in and 61 out:
+       Sonnet 0.003412 × 2 + 0.000061 × 10 = 0.006824 + 0.00061 = 0.007434
+       Opus   0.003412 × 10 + 0.000061 × 50 = 0.03412 + 0.00305 = 0.03717
+       two Sonnet and one Opus = 0.014868 + 0.03717 = $0.052038 */
+  await t('a reply that is never the shape asked for, from any of the three attempts: "unclear", never shown, and the three paid attempts are ONE ledger row with their cost',async function(){
     for(const x of ['You look lean, about 15%.',GOOD({range_low:10,range_high:30}),GOOD({confidence:'sure'}),'{"refuse":"ugly"}',GOOD({range_low:null})]){
       REPLY=x; const n=SENT.length, before=rows(); const r=await post(req());
       is(r.data,{off:true,reason:'bodyai.unclear'},x.slice(0,30)); is(SENT.length-n,3,'attempts: sonnet, sonnet again, opus');
-      is(rows(),before,'a failed estimate was counted');
+      is(rows()-before,1,'the paid attempts left no row');
+      const row=lastRow(); is([row.provider,row.model,row.tok_in,row.tok_out,row.tier],['claude','claude-opus-5-5',3*3412,3*61,'failed']);
+      ok(Math.abs(row.usd-0.052038)<1e-9,'cost '+row.usd);
     }
   });
   await t('a ```json fence or a sentence around the object is read; a range a point past the ends is pulled back, not thrown away',async function(){
@@ -176,12 +184,31 @@ const GOOD=(o)=>JSON.stringify(Object.assign({refuse:null,range_low:14,range_hig
     is((await post(req())).data,{refuse:'no_body'}); is(SENT.length-n,2);
     for(const k of ['minor','several_people']){REPLY=JSON.stringify({refuse:k}); n=SENT.length; is((await post(req())).data,{refuse:k}); is(SENT.length-n,1,k)}
   });
-  await t('Claude down, slow or overloaded: a reason, never a 500, and the call is not counted',async function(){
-    for(const x of ['timeout',529,500]){
+  await t('Claude down or overloaded: a reason, never a 500, and the call is not counted',async function(){
+    for(const x of [529,500]){
       REPLY=x; const before=W.DB.db.prepare("SELECT COUNT(*) n FROM ai_calls WHERE kind='bodyfat_photo'").get().n;
       const r=await post(req()); is([r.status,r.data.reason],[200,'bodyai.down'],String(x));
       is(W.DB.db.prepare("SELECT COUNT(*) n FROM ai_calls WHERE kind='bodyfat_photo'").get().n,before,'counted a call that never happened');
     }
+  });
+  /* A timed-out attempt was sent; the provider bills it as a rule. It is
+     counted at its estimate (#190's reserve: an image is 1600 tokens, the
+     brief and the request with the retry line are a token per 3.5 characters)
+     and the 1000 asked for out. One photo, so x = 1600 + ⌈chars / 3.5⌉ in:
+       Sonnet x × 2/1M + 0.001 × 10 = 0.000002·x + 0.01
+       Opus   x × 10/1M + 0.001 × 50 = 0.00001·x + 0.05
+       three attempts timed out: 2 Sonnet + 1 Opus = 0.000014·x + 0.07
+     (with the old 600 tokens of text, x = 2200: $0.1008). */
+  await t('a body-fat estimate that times out is counted at its estimate, and the person hears "down"',async function(){
+    const M=await import('../worker/body-ai.js');
+    const chars=M.BODYAI_SYSTEM.length+M.bodyAiPrompt(M.bodyAiBody(req(),new Date().getUTCFullYear()),'x').length;
+    const x=1600+Math.ceil(chars/3.5), usd=0.000014*x+0.07;
+    ok(chars>9000,'the brief and the request are '+chars+' characters');
+    REPLY='timeout'; const n=SENT.length, before=rows();
+    const r=await post(req()); is([r.status,r.data.reason],[200,'bodyai.down']); is(SENT.length-n,3);
+    is(rows()-before,1,'a timed-out call left no row');
+    const row=lastRow(); is([row.tok_in,row.tok_out,row.tier],[0,0,'failed']);
+    ok(Math.abs(row.usd-usd)<1e-9,'cost '+row.usd+', expected '+usd);
   });
   await t('nothing of the photo is kept: no cache row, and the ledger holds only kind, model and tokens',async function(){
     is(W.DB.db.prepare('SELECT COUNT(*) n FROM ai_cache').get().n,0);
@@ -281,10 +308,11 @@ const GOOD=(o)=>JSON.stringify(Object.assign({refuse:null,range_low:14,range_hig
     try{
       M.BODYAI.budget=120; M.BODYAI.minLeft=30; DELAY=100; REPLY='no json at all';
       let n=SENT.length, before=rows(); const r=await post(req());
-      is(SENT.length-n,1,'a second attempt was started with 20 ms of the budget left'); is(r.data,{off:true,reason:'bodyai.unclear'}); is(rows(),before,'a failed estimate was counted');
+      is(SENT.length-n,1,'a second attempt was started with 20 ms of the budget left'); is(r.data,{off:true,reason:'bodyai.unclear'}); is(rows()-before,1,'the paid attempt was not counted');
       /* an attempt that hangs is cut at what is left of the budget, not at the full 30 s */
       M.BODYAI.budget=100; M.BODYAI.minLeft=10; DELAY=900; n=SENT.length; const t0=Date.now(); const r2=await post(req());
       ok(Date.now()-t0<600,'the hanging attempt ran '+(Date.now()-t0)+' ms'); is(SENT.length-n,1); is(r2.data,{off:true,reason:'bodyai.down'});
+      is(rows()-before,2,'the attempt cut at the deadline was not counted');
     }finally{DELAY=0;M.BODYAI.budget=keep.b;M.BODYAI.minLeft=keep.m}
     ok(keep.b>=60000&&keep.b<=80000,'the real budget must leave room under the app\'s 90 s limit: '+keep.b);
   });

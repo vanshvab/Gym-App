@@ -68,7 +68,11 @@ DEEPSEEK_MODEL = "deepseek-flash"
 #   AI_DAY_USD      a SIGNAL: a letter to ALERT_EMAIL at 50/80/100 %, nobody
 #                   is refused for it
 #   AI_DAY_USD_MAX  the breaker: past it in 24 h every AI call is refused
-#                   (a loop in our own code), with its own letter
+#                   (a loop in our own code), with its own letter. It counts
+#                   accounts older than AI_NEW_DAYS only
+#   AI_NEW_DAYS / AI_NEW_DAY_USD  accounts younger than this many days share
+#                   one pool of this many $ a day; when it is full only new
+#                   accounts wait, and ALERT_EMAIL gets a letter
 #   AI_MAX_TOKENS / AI_IN_CHARS / AI_IMG_CACHE_D  one call's output, its input
 #                   (cut before it is paid for), how long a cached answer lives
 AI_STRONG_DAY  = "30"
@@ -78,6 +82,8 @@ AI_BURST_JOB   = "30"
 AI_USER_DAY_USD = "2"
 AI_DAY_USD     = "5"
 AI_DAY_USD_MAX = "25"
+AI_NEW_DAYS    = "7"
+AI_NEW_DAY_USD = "5"
 AI_MAX_TOKENS  = "600"
 AI_IN_CHARS    = "8000"
 AI_IMG_CACHE_D = "30"
@@ -182,6 +188,8 @@ AI_BURST_JOB   = "30"
 AI_USER_DAY_USD = "2"
 AI_DAY_USD     = "5"
 AI_DAY_USD_MAX = "25"
+AI_NEW_DAYS    = "7"
+AI_NEW_DAY_USD = "5"
 AI_MAX_TOKENS  = "600"
 AI_IN_CHARS    = "8000"
 AI_IMG_CACHE_D = "30"

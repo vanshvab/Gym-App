@@ -1,6 +1,6 @@
 /* OVERHUMAN — consents the server keeps, so they hold on every device.
 
-   Two decisions, each asked once with its own screen, each changeable in
+   Three decisions, each asked once with its own screen, each changeable in
    Settings (legal R3; GDPR Art. 9(2)(a) explicit consent for health data,
    Art. 7(1) able to show it; App Store 5.1.2(i) consent before personal data
    goes to a third-party AI):
@@ -15,8 +15,13 @@
            verdict, a typed supplement name, a label or program the person
            sends) to Anthropic, or DeepSeek as a fallback. Without it every
            aiAsk / aiAskImage answers {off:true, reason:'consent'} and the
-           feature uses its rules and templates. The body-fat estimate has
-           its own, stronger consent (worker/body-ai.js) and is not gated here.
+           feature uses its rules and templates. The body-fat estimate needs
+           this one too, and its own on top (bodyai).
+     bodyai the body-fat estimate may send progress photos to Anthropic. The
+           app asks on its own screen and every request carries consent:true;
+           the first such request writes this record (worker/body-ai.js), so
+           the server can show when it was given. A record withdrawn through
+           POST /api/consents refuses the estimate until it is given again.
 
    The record is the decision, when, and which version of the wording was
    shown (`v`), so a change in wording can ask again.
@@ -28,7 +33,7 @@
 import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
 
-export const CONSENT_KINDS = ['sync', 'ai'];
+export const CONSENT_KINDS = ['sync', 'ai', 'bodyai'];
 
 export async function consentTables(env) {
   return once(env, 'consent', e => e.DB.prepare(`CREATE TABLE IF NOT EXISTS consents (
@@ -42,6 +47,15 @@ export async function consentGranted(env, userId, kind) {
   await consentTables(env);
   const r = await env.DB.prepare('SELECT granted FROM consents WHERE user_id = ?1 AND kind = ?2').bind(userId, kind).first();
   return !!(r && r.granted);
+}
+
+/* Writes a consent the person gave inside a feature's own request, the first
+   time only: an answer already on record (a withdrawal included) is kept. */
+export async function consentNote(env, userId, kind, v) {
+  if (!userId || CONSENT_KINDS.indexOf(kind) < 0) return;
+  await consentTables(env);
+  await env.DB.prepare('INSERT INTO consents (user_id, kind, granted, at, v) VALUES (?1, ?2, 1, ?3, ?4) ON CONFLICT(user_id, kind) DO NOTHING')
+    .bind(userId, kind, Date.now(), String(v || '1').slice(0, 20)).run();
 }
 
 export async function consentRoute(env, me, p, method, body) {

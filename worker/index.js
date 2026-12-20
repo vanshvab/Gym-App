@@ -14,11 +14,11 @@ import { swapRoute, weeklyRoute, weeklyPrefsRoute, runWeekly, draftRoute } from 
 import { suppLookupRoute } from './supp-lookup.js';
 import { avatarRoute, avatarTables } from './avatar.js';
 import { importStructureRoute } from './import-ai.js';
-import { aiGuard, aiBudgetWatch, ownerAlert } from './ai-guard.js';
+import { aiGuard, aiBudgetWatch, ownerAlert, guardLimits } from './ai-guard.js';
 import { aiFault, aiFaultOf, aiKeyAlarm, aiKeyOk, aiSweep } from './ai-fault.js';
 import { bodyAiRoute } from './body-ai.js';
 import { accountRoute } from './account.js';
-import { consentRoute, consentGranted } from './consent.js';
+import { consentRoute, consentGranted, consentNote } from './consent.js';
 import { ageRoute, accountAge, MINOR_SYSTEM, minorScreen, minorSignal, minorLog } from './age.js';
 import { safetyRoute, safetyTables, notBlockedSql, blockBetween, isOwner, notHiddenSql, modRefusal } from './safety.js';
 import { photoRoute, photoResolve, heldCount, sexualText } from './moderation.js';
@@ -156,7 +156,14 @@ async function sendLetter(env, email, subject, html) {
     body: JSON.stringify({ from, to: [email], subject, html,
       headers: { 'X-Entity-Ref-ID': randomHex(12) } }),
   }); } catch (e) { console.log('resend unreachable', e && e.name); return false; }
-  if (!res.ok) { console.log('resend failed', res.status, await res.text()); return false; }
+  /* The status and Resend's error name (a fixed code), never its message:
+     a provider's text has no place in a log. */
+  if (!res.ok) {
+    let name = '';
+    try { const j = await res.json(); name = j && typeof j.name === 'string' && /^[a-z_]{1,40}$/.test(j.name) ? j.name : '' } catch (e) {}
+    console.log('resend failed', res.status, name);
+    return false;
+  }
   return true;
 }
 
@@ -479,10 +486,15 @@ async function aiRoom(env, me, own) {
       return { no: 'strong', retry: Math.max(1000, (r ? r.created_at : t) + 24 * 3600 * 1000 - t) };
     }
   }
+  /* The breaker counts the accounts past their first days (this call's own
+     reservation included when its account is one of them). New accounts
+     have their own shared pool (worker/ai-guard.js), so fresh sign-ups
+     cannot switch AI off for everyone. */
   const spent = await env.DB.prepare(
-    'SELECT COALESCE(SUM(usd),0) AS usd FROM ai_calls WHERE created_at > ?1 AND id != ?2'
-  ).bind(day, oid).first();
-  if ((spent && spent.usd || 0) + (own ? own.usd || 0 : 0) >= L.dayUsdMax) return { no: 'breaker', retry: 3600 * 1000 };
+    `SELECT COALESCE(SUM(a.usd),0) AS usd FROM ai_calls a LEFT JOIN users u ON u.id = a.user_id
+      WHERE a.created_at > ?1 AND (u.created_at IS NULL OR u.created_at <= ?2)`
+  ).bind(day, t - guardLimits(env).newDays * 86400e3).first();
+  if ((spent && spent.usd || 0) >= L.dayUsdMax) return { no: 'breaker', retry: 3600 * 1000 };
   return null;
 }
 /* The abuse guard (worker/ai-guard.js): null, or { no, retry } — the refusal
@@ -511,10 +523,12 @@ async function aiReserve(env, me, kind, estUsd, model, job) {
   if (no) { await aiRelease(env, id); return no; }
   return { id };
 }
-/* What the call really was, written over its reservation. */
+/* What the call really was, written over its reservation. r.tier 'failed'
+   (a paid call that gave nothing usable) counts in money and in the abuse
+   guards, but not against the strong allowance. */
 async function aiSettle(env, id, r) {
   await env.DB.prepare('UPDATE ai_calls SET provider = ?2, model = ?3, tok_in = ?4, tok_out = ?5, usd = ?6, tier = ?7 WHERE id = ?1')
-    .bind(id, r.provider || '', r.model || '', r.tin | 0, r.tout | 0, r.usd || 0, aiTier(r.model)).run();
+    .bind(id, r.provider || '', r.model || '', r.tin | 0, r.tout | 0, r.usd || 0, r.tier === 'failed' ? 'failed' : aiTier(r.model)).run();
   /* Tells Ivan when the day's spending crosses half, 80 % and all of the
      signal, and when it reaches the breaker (worker/ai-guard.js). */
   const L = aiLimits(env);
@@ -600,7 +614,9 @@ async function aiCall(env, name, prompt, maxTokens, opt) {
     };
   } catch (e) {
     if (e && e.retry === false) throw e;
-    throw { retry: true };          /* abort, network, bad JSON: try the next */
+    /* abort, network, bad JSON: try the next. A call cut at our deadline was
+       sent and is usually billed, so it says so (slow). */
+    throw { retry: true, slow: !!(e && e.name === 'AbortError') };
   } finally { clearTimeout(timer); }
 }
 
@@ -663,12 +679,13 @@ async function aiAsk(env, me, kind, prompt, opt) {
 
   /* What the earlier steps already cost: a reply that failed the caller's
      check (opt.next) was still paid for. */
-  let spent = 0, tin = 0, tout = 0, reached = false, keyFault = false;
+  let spent = 0, tin = 0, tout = 0, reached = false, keyFault = false, replied = false;
   for (const step of steps) {
     try {
       const r = await aiCall(env, step.up, body, maxOut,
         { model: step.model, images: opt.images, json: opt.json, timeout: opt.timeout, kind,
           think: AI_NO_THINK.includes(kind) ? false : undefined, system: minor ? MINOR_SYSTEM : undefined });
+      replied = true;
       spent += aiCost(r.model, r.tin, r.tout); tin += r.tin; tout += r.tout;
       r.usd = spent;
       await aiSettle(env, seat.id, { provider: r.provider, model: r.model, tin, tout, usd: spent });
@@ -700,16 +717,21 @@ async function aiAsk(env, me, kind, prompt, opt) {
           return { off: true, reason: e.key ? 'provider' : 'refused' };
         }
       }
+      /* Cut at our deadline: the provider usually bills it anyway, so it is
+         counted at this step's estimate, the most it could have cost. */
+      if (e && e.slow) {
+        spent += aiCost(step.model, Math.ceil(body.length / 4) + picTok, maxOut);
+        await aiSettle(env, seat.id, { provider: step.up, model: step.model, tin, tout, usd: spent });
+      }
       /* try the next provider */
     }
   }
   /* Nothing was paid for — nobody answered, or every answer was a refusal:
-     the call counts nothing. Paid for and refused by the check: it stays
-     counted (aiSettle wrote it), and says so. */
-  if (!spent) {
-    await aiRelease(env, seat.id);
-    return { off: true, reason: keyFault ? 'provider' : reached ? 'refused' : 'down' };
-  }
+     the call counts nothing. Paid for (an answer refused by the check, or a
+     step cut at our deadline): it stays counted (aiSettle wrote it), and
+     says so. */
+  if (!spent) await aiRelease(env, seat.id);
+  if (!replied) return { off: true, reason: keyFault ? 'provider' : reached ? 'refused' : 'down' };
   return { off: true, reason: 'shape' };
 }
 /* ---------- asking a model about a picture ----------
@@ -758,12 +780,14 @@ async function aiCallImage(env, name, prompt, dataUrl, maxTokens, system, kind) 
         : { model, max_tokens: maxTokens, temperature: 0, thinking: { type: 'disabled' }, response_format: { type: 'json_object' }, messages: [{ role: 'user', content }] }),
     });
     if (!res.ok) {
-      /* The provider's own short reason ("image input is not supported",
-         "invalid x-api-key") travels back with the status, so the phone can
-         say what really happened. It is the provider's text about our
-         request, never the photo or anything the person wrote. */
+      /* Only the status and the provider's error TYPE (a fixed code such as
+         "invalid_request_error") travel back and into the log, so the phone
+         can tell a refused request from a provider having a bad day. The
+         provider's message never does: it is free text about our request
+         and our key, and has no place on a screen or in a log (ai-fault.js
+         reads it only to name a key fault, and does not keep it). */
       let why = '', j = null;
-      try { j = await res.json(); why = String((j.error && (j.error.message || j.error.type)) || j.message || '').slice(0, 160) } catch (x) {}
+      try { j = await res.json(); const ty = j && j.error && j.error.type; why = typeof ty === 'string' && /^[a-z_]{1,40}$/.test(ty) ? ty : '' } catch (x) {}
       console.warn('ai image', name, model, res.status, why);
       /* Claude's key, permission or credit fault is named (worker/ai-fault.js). */
       const f = claude ? aiFault(res.status, j) : null;
@@ -780,7 +804,7 @@ async function aiCallImage(env, name, prompt, dataUrl, maxTokens, system, kind) 
   } catch (e) {
     if (e && (e.retry === false || e.status)) throw e;
     const slow = e && e.name === 'AbortError';
-    console.warn('ai image', name, model, slow ? 'timeout' : 'network', String(e && e.message || '').slice(0, 120));
+    console.warn('ai image', name, model, slow ? 'timeout' : 'network');
     throw { retry: true, slow };
   } finally { clearTimeout(timer); }
 }
@@ -805,7 +829,8 @@ async function aiAskImage(env, me, kind, name, prompt, dataUrl, opt) {
   }
   const maxOut = opt.maxTokens || L.maxTokens;
   const model = env[AI_UP[name].model];
-  const seat = await aiReserve(env, me, kind, aiCost(model, AI_IMG_TOKENS + Math.ceil(prompt.length / 4), maxOut), model);
+  const est = aiCost(model, AI_IMG_TOKENS + Math.ceil(prompt.length / 4), maxOut);
+  const seat = await aiReserve(env, me, kind, est, model);
   if (seat.no) return { off: true, reason: 'limit', limit: seat.no, retry: seat.retry, provider: name };
   let settled = false;
   try {
@@ -824,16 +849,21 @@ async function aiAskImage(env, me, kind, name, prompt, dataUrl, opt) {
     /* provider: Claude's key, permission or credit failed (worker/ai-fault.js);
        refused: the provider said no to this request (4xx — a model that
        takes no pictures); down: it did not answer (5xx, 429, a network
-       error); slow: past AI_IMG_TIMEOUT. None of them is billed, so each is
-       released — a refusal used to stay 'reserved' for ever (9 Dec). */
+       error); none of them is billed, so each is released — a refusal used
+       to stay 'reserved' for ever (9 Dec). slow: past AI_IMG_TIMEOUT; it was
+       sent and is usually billed, so it is kept at its reserved estimate. */
     const out = { off: true, provider: name, model, status: (e && e.status) || 0, why: (e && e.why) || '' };
-    if (!settled) await aiRelease(env, seat.id);
+    if (!settled && !(e && e.slow)) await aiRelease(env, seat.id);
     /* The cause (spend limit, credit, key) is for the owner's letter only
        (Ivan, 15 Dec: «лише мені, не користувачам, бо не професійно»): the
        phone gets no status and no provider text, and says "didn't answer". */
     if (e && e.key) return Object.assign(out, { reason: 'provider', status: 0, why: '' });
     if (e && e.retry === false) return Object.assign(out, { reason: 'refused' });
-    return Object.assign(out, { reason: e && e.slow ? 'slow' : 'down' });
+    if (e && e.slow) {
+      await aiSettle(env, seat.id, { provider: name, model, tin: 0, tout: 0, usd: est });
+      return Object.assign(out, { reason: 'slow' });
+    }
+    return Object.assign(out, { reason: 'down' });
   }
 }
 /* Every number an explanation is allowed to say: the ones the rules counted,
@@ -872,7 +902,7 @@ function aiInventedNumber(text, given) {
 /* What worker/ai-coach.js is given instead of importing this file. */
 const AI_DEP = { aiAsk, aiHash: s => aiHash(s), aiProviders, json, bad };
 /* Body fat from photos has its own call (pictures, one provider, no cache) but the same ledger. */
-const BODY_AI_DEP = { json, bad, aiTables, aiReserve, aiSettle, aiRelease, aiCost, ageOf: (env, id) => accountAge(env, id, stateProfile) };
+const BODY_AI_DEP = { json, bad, aiTables, aiReserve, aiSettle, aiRelease, aiCost, ageOf: (env, id) => accountAge(env, id, stateProfile), consentGranted, consentNote };
 /* SHA-256 of whatever is being asked about, for the cache key. */
 async function aiHash(s) { return sha256(s); }
 
