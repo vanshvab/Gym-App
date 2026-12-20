@@ -164,17 +164,31 @@ function exEntryOf(s,exId,keep){
    `rated` when the best full set had a RIR. Both in the terms the Records tile
    uses (extFor): the weight on the bar or the belt, the lifter's own weight
    left out — one estimated 1RM per exercise page (audit T2: the chart said
-   115.9 kg for a weighted pull-up, the tile ~29.4 kg). An assisted movement
-   keeps the whole load until Ivan picks its wording (the help would read
-   upside down on a chart). Past ten reps Epley's error grows, so those sets
-   give no point (audit T8: 64 kg × 14 charted as 93.9). */
+   115.9 kg for a weighted pull-up, the tile ~29.4 kg). A movement on the signed
+   scale (liftSigned, records.js — assisted, bodyweight and weighted pull-ups,
+   chin-ups and dips) is read as what one rep carries above bodyweight, which can
+   be 0 or below it (−5: one rep still needs 5 kg of help; Ivan, 15 Dec, the chart
+   plots the estimate); its "no point" is null, not 0. Past ten reps Epley's error
+   grows, so those sets give no point (audit T8: 64 kg × 14 charted as 93.9). */
 function exE1(en,date){
   const exId=en&&en.exId, ctx=exId?{exId:exId,date:date}:null, asst=exId&&exAsst(exId);
+  const p=exId&&liftSigned(exId)?bwPart(exId,date):0;
+  if(p){
+    let full=null,bare=null,rated=false;
+    workSets(en).forEach(x=>{
+      const L=loadIn(x,ctx), r=setRIR(x), reps=x.reps||0;
+      if(!(reps>0))return;
+      if(reps+(r||0)<=EST_MAX_REPS){const f=e1rm(L,reps,r)-p;if(full==null||f>full){full=f;rated=r!=null}}
+      if(reps<=EST_MAX_REPS){const b=e1rm(L,reps,0)-p;if(bare==null||b>bare)bare=b}
+    });
+    return{full,bare,rated,signed:true};
+  }
   let full=0,bare=0,rated=false;
+  if(asst)return{full,bare,rated};   /* help with no weigh-in to set it against: no point */
   workSets(en).forEach(x=>{
     const L=loadIn(x,ctx), r=setRIR(x), reps=x.reps||0;
     if(!(reps>0))return;
-    const k=v=>asst||!exId?v:extFor(v,exId,date);
+    const k=v=>!exId?v:extFor(v,exId,date);
     if(reps+(r||0)<=EST_MAX_REPS){const f=k(e1rm(L,reps,r));if(f>full){full=f;rated=r!=null}}
     if(reps<=EST_MAX_REPS){const b=k(e1rm(L,reps,0));if(b>bare)bare=b}
   });
@@ -187,15 +201,20 @@ function exE1(en,date){
    `key`: exTrend keeps `e1rm` as the top set's estimate, which the progress
    list and its sparkline read (another screen's question), and puts the
    chart's in `e1c`; exSeries feeds only the exercise chart, so it is `e1rm`. */
+const exE1Has=x=>!!x&&(x.signed?x.full!=null:x.full>0);
+const exE1HasBare=x=>!!x&&(x.signed?x.bare!=null:x.bare>0);
 /* A period whose sets give a bare estimate but no full one (30 kg × 10 with
    2 in reserve: 12 reps counting the reserve, past EST_MAX_REPS) has no RIR
    point either: it counts as unrated, so every point is drawn bare. Before,
    only the periods with a full estimate were asked, and Ivan's Incline
    Dumbbell Press drew one week and "needs at least 2 records" over a table
-   of three (15 Dec). */
+   of three (15 Dec).
+   On the signed scale (assisted help minus, bodyweight 0) a zero or a minus
+   is a value, not "none". */
 function exE1Pick(rows,key){
-  const bare=rows.some(r=>r.e1x&&r.e1x.bare>0&&!(r.e1x.full>0&&r.e1x.rated));
-  rows.forEach(r=>{const x=r.e1x;r[key]=x?Math.round((bare?x.bare:x.full)*10)/10:0;r.e1bare=bare;delete r.e1x});
+  const bare=rows.some(r=>exE1HasBare(r.e1x)&&!(exE1Has(r.e1x)&&r.e1x.rated));
+  rows.forEach(r=>{const x=r.e1x, v=x?(bare?x.bare:x.full):null;
+    r[key]=x&&x.signed?(v==null?null:Math.round(v*10)/10):(v?Math.round(v*10)/10:0);r.e1bare=bare;delete r.e1x});
   return rows;
 }
 /* The biggest single set, weight × reps, in the session volume's terms (volOf):
@@ -349,17 +368,18 @@ function exSeries(exId,by,n){
     }else{
       a=addDays(weekStart(t0),-7*i);b=addDays(a,7);label=fmtD(a);y=+a.slice(0,4);
     }
-    const row={a,b,label,y,n:0,sets:0,reps:0,vol:0,bsv:0,stim:0,unrated:0,top:0,e1rm:0,e1x:null};
+    const row={a,b,label,y,n:0,sets:0,reps:0,vol:0,bsv:0,stim:0,unrated:0,top:0,lo:null,e1rm:0,e1x:null};
     ST.sessions.forEach(s=>{
       if(s.date<a||s.date>=b)return;
       const en=exEntryOf(s,exId); if(!en)return;
       const ws=workSets(en); if(!ws.length)return;
       row.n++;row.sets+=ws.length;
-      ws.forEach(x=>{row.reps+=x.reps||0;if((x.w||0)>row.top)row.top=x.w||0});
+      ws.forEach(x=>{row.reps+=x.reps||0;if((x.w||0)>row.top)row.top=x.w||0;if(row.lo==null||(x.w||0)<row.lo)row.lo=x.w||0});   /* lo: the least help, for an assisted movement */
       row.vol+=volOf(en);row.bsv=Math.max(row.bsv,exBestSetVol(en));
       const st=stimOf(en.sets);row.stim+=st.stim;row.unrated+=st.unrated;
       const x=exE1(en,s.date),p=row.e1x;
-      if(!p)row.e1x=x;else{if(x.full>0)p.rated=(p.full>0?p.rated:true)&&x.rated;p.full=Math.max(p.full,x.full);p.bare=Math.max(p.bare,x.bare)}   /* rated only when every session of the period is */
+      const mx=(a,b)=>a==null?b:(b==null?a:Math.max(a,b));
+      if(!p)row.e1x=x;else{if(exE1Has(x))p.rated=(exE1Has(p)?p.rated:true)&&x.rated;p.full=mx(p.full,x.full);p.bare=mx(p.bare,x.bare)}   /* rated only when every session of the period is */
     });
     row.vol=Math.round(row.vol);
     out.push(row);

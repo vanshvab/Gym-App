@@ -150,6 +150,8 @@ function setSheet(){
       '<b class="num" id="p_rest">'+fmtRest(PREST)+'</b>'+
       '<span class="istep"><button aria-label="−" onclick="restStep(-1)">'+icon('minus',18)+'</button><i></i><button aria-label="+" onclick="restStep(1)">'+icon('plus',18)+'</button></span></div>'+
     switchRow(t('warm.auto'),autoWarmOn(),'setAutoWarmS',{sub:t('warm.autoSub')})+
+    /* warm-up and cool-down blocks: the answer, the question a tap away (ui/screen-train.js wcRow) */
+    (typeof wcRow==='function'?wcRow():'')+
     soundsRow()+
     switchRow('Рахувати розминкові сети в підсумках',!!ST.settings.countWarm,'setWarmS',{sub:'Сети й тоннаж у тренуванні, історії та графіках. В обʼєм за тиждень проти MEV/MAV/MRV і в прогресію розминка не йде ніколи.'})+
     (typeof asksWellbeing==='function'?switchRow('Питати «Як день» після тренування',asksWellbeing(),'setWellS'):'')+
@@ -813,7 +815,9 @@ function histOpen(id){
   const s=ST.sessions.find(x=>x.id===id);if(!s)return;
   const st=sessionStats(s);
   let h='<div class="hsheet"><div class="hhead"><div class="grow"><b>'+esc(histName(s))+'</b>'+
-    '<span class="tiny dim">'+fmtD(s.date)+(s.week?' · тиждень '+s.week:'')+(s.place?' · '+esc(s.place):'')+'</span></div>'+
+    '<span class="tiny dim">'+fmtD(s.date)+(s.week?' · тиждень '+s.week:'')+(s.place?' · '+esc(s.place):'')+
+    /* where it came from, when another app logged it: a watch's sets read differently from a set-by-set log (audit G3) */
+    (sessImported(s)&&s.src!=='photo'?' · '+esc(sessionSrc(s)):'')+'</span></div>'+
     /* Edit, as Hevy and Strong have it (audit TRK-6): a typo stayed in records and volume for good. */
     '<button type="button" class="iconbtn" aria-label="'+esc(t('sedit.edit'))+'" onclick="histEdit(\''+s.id+'\')">'+icon('edit',20)+'</button>'+
     '</div>'+

@@ -87,6 +87,11 @@ t('the full real workout export imports every workout, set, warm-up and RPE',()=
      7.5 -> 2.5, each value with its own count from the export above */
   const inOrder=o=>Object.fromEntries(Object.entries(o).sort((a,b)=>a[0]-b[0]));   /* the half values are not array-index keys: compare them in one order */
   is(inOrder(byRir),{0:144,0.5:43,1:118,1.5:49,2:202,2.5:30,3:127,4:18},'reps in reserve from RPE: ');
+  /* What Ivan saw (audit 2, H3 and H6, 15 Dec): the 57 "dropset" rows arrived with no drop
+     mark, and the 144 sets at RPE 10 were marked as failed reps. Hevy's own set types in the
+     raw export: dropset 57, failure 15 — those, and only those. */
+  is(sets.filter(x=>x.drop).length,57,'drop sets keep their type: ');
+  is(sets.filter(x=>x.fail).length,15,'failure is Hevy\'s "failure" type, not RPE 10: ');
 });
 
 t('importing the full export a second time adds nothing',()=>{

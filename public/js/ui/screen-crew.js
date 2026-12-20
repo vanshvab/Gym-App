@@ -521,6 +521,7 @@ async function toggleLike(id,on){
 
 /* ---------- friends ---------- */
 function renderFriends(d){
+  if(typeof clInvPrefetch==='function')clInvPrefetch();
   const fr=d.friends||[];
   const inc=fr.filter(f=>f.status==='pending'&&f.incoming);
   const out=fr.filter(f=>f.status==='pending'&&!f.incoming);
@@ -559,15 +560,22 @@ function addFriendPrompt(pre){
     '<div id="fr_msg" class="tiny muted center"></div>');
 }
 /* ---------- invite by link ----------
-   A nickname typed from memory is one letter away from a request sent to a
-   stranger. A link carries it exactly, and opens the app on the request with
-   the field already filled. */
+   "Share your link" gives the personal invite link (?inv=<token>, ui/crew-look.js
+   clInvUrl): whoever opens it and says yes is a friend at once, with nothing
+   for the inviter to accept (Ivan, 14 Dec: he shared his link, a friend signed
+   up through it, and he still had to accept a request). The token is 128 random
+   bits the person chose to send; a nickname link (?add=) can be guessed, so it
+   stays a request the other side accepts, and is still opened. The token is
+   fetched ahead (clInvPrefetch) so the system share sheet opens on the tap
+   itself: iOS refuses one opened after a slow network wait. */
 function inviteLink(handle){
   return location.origin+'/?add='+encodeURIComponent(handle||(CL().user||{}).handle||'');
 }
 async function shareInvite(){
   const h=(CL().user||{}).handle; if(!h)return;
-  const url=inviteLink(h);
+  const tok=await clInvToken();
+  if(!tok){toast(t('crew.noNet'),{kind:'warn'});return}
+  const url=clInvUrl(tok);
   const data={title:'OVERHUMAN',text:t('crew.inviteText',{h:h}),url:url};
   /* The system sheet where there is one: it reaches the messenger the two of
      them actually use, which no in-app list could guess. Clipboard otherwise,

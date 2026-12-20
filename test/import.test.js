@@ -152,7 +152,10 @@ t('undo takes back exactly one import and nothing else',()=>{
   is(JSON.stringify(snap()),afterWorkouts,'undoing the measurements must leave the workouts alone: ');
   A.undoImport(w.id);
   is(JSON.stringify(snap()),empty,'undoing both must return to where we started: ');
-  is(A.ST.imports.length,0,'the ledger empties with them: ');
+  /* taken back, each entry stays on the ledger marked, so a sync cannot bring it back and the
+     undo can be run again (audit 2, G1); the list offers none of them, nothing of theirs is left */
+  ok(A.ST.imports.length===2&&A.ST.imports.every(b=>b.undone),'both entries stay, marked undone');
+  is(A.importsLive().length,0,'the ledger offers nothing to take back: ');
 });
 
 t('undo leaves a session the lifter logged afterwards alone',()=>{
@@ -288,7 +291,7 @@ t('MacroFactor rows become per-100 g entries, and the day adds up to what the fi
   is(A.dayTotals('2025-03-01'),{kcal:902,p:105,c:55,f:28},'the day is the sum of the Calories column, not of per-100 values: ');
   /* no Meal column: Time groups the entries into sittings */
   is(log.map(x=>x.meal),['Прийом 08:10','Прийом 08:10','Прийом 13:00','Прийом 21:40'],'meals from the clock: ');
-  is(log.map(x=>x.t),['08:10','08:20','13:00','21:40']);
+  is(log.map(x=>x.t),[490,500,780,1300],'the clock as minutes since midnight, as every entry carries it (audit N1): ');
   ok(log.every(x=>x.src==='MacroFactor'&&x.imp===A.ST.imports[0].id),'every entry says which app and which import');
   is(A.ST.food.recent.length,0,'a history from another app is not what was eaten recently');
 });
@@ -590,7 +593,7 @@ t('several files go in as one import, ordered by date, and come out one at a tim
   /* the rest together */
   A.undoImportGroup(res.group);
   is(snap(A),[0,0,0,0,0]);
-  is(A.ST.imports.length,0);
+  is(A.importsLive().length,0,'nothing left to take back (the entries stay, marked undone — audit 2, G1): ');
 });
 
 t('coverage shows the stretches and the gaps between sources',()=>{

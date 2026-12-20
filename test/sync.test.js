@@ -579,6 +579,23 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
     is(C.ST.profile.name,'Ivan','this device\'s own change was lost');
   });
 
+  /* "Add a warm-up and cool-down?" is asked once on any device (Ivan, 15 Dec:
+     «питання не повторюється»). A "no" given on the phone is a value, false,
+     and it has to reach the laptop and beat the laptop's earlier "yes", or
+     the laptop would go on adding the blocks — or ask again. */
+  t('a "no" to warm-up and cool-down blocks reaches the other device and is not asked again there',async()=>{
+    const W=await world(), A=W.dev();
+    A.save(); await A.syncNow(true);
+    const C=W.dev(); await C.syncNow(true);
+    is(C.ST.settings.warmCool,undefined,'the laptop starts unanswered');
+    C.ST.settings.warmCool=true; C.save(); await C.syncNow(true);   // first a yes on the laptop
+    await A.syncNow(true);
+    is(A.ST.settings.warmCool,true,'the yes did not reach the phone');
+    A.ST.settings.warmCool=false; A.save(); await A.syncNow(true);  // then a no on the phone
+    C.ST.profile.name='Ivan'; C.save(); await C.syncNow(false);    // both sides changed: merged
+    is(C.ST.settings.warmCool,false,'the laptop kept its older yes over the newer no');
+  });
+
   /* Deleting something is a decision too, and it has to travel.
 
      Arrays are joined by id, so anything the other device still has comes

@@ -280,15 +280,18 @@ function parseHevyRoutines(routines,folders){
   const progs=[];
   byFolder.forEach((list,k)=>{
     list.sort((a,b)=>(a.index||0)-(b.index||0));
-    progs.push({name:fname[k]||'',source:'hevy',days:list.map(r=>({name:ptNorm(r.title||''),items:(r.exercises||[]).map(e=>{
+    /* Hevy numbers a routine's supersets 0, 1, …; a day here names them A, B, … in order (audit H7). */
+    const ssOf=r=>{const ids=[];(r.exercises||[]).forEach(e=>{if(e.superset_id!=null&&ids.indexOf(e.superset_id)<0)ids.push(e.superset_id)});
+      return e=>{const i=e.superset_id==null?-1:ids.indexOf(e.superset_id);return i>=0&&i<6?'ABCDEF'[i]:null}};
+    progs.push({name:fname[k]||'',source:'hevy',days:list.map(r=>{const ss=ssOf(r);return{name:ptNorm(r.title||''),items:(r.exercises||[]).map(e=>{
       const work=(e.sets||[]).filter(s=>s.type!=='warmup');
       const rr=work.map(s=>s.rep_range).find(x=>x&&x.start!=null);
       const reps=work.map(s=>s.reps).filter(x=>x>0);
       const lo=rr?rr.start:(reps.length?Math.min.apply(null,reps):null);
       const hi=rr?(rr.end!=null?rr.end:rr.start):(reps.length?Math.max.apply(null,reps):null);
       return{name:ptNorm(e.title||''),hevyId:e.exercise_template_id||null,sets:work.length||null,repLow:lo,repHigh:hi,
-        rest:e.rest_seconds>=15?Math.round(e.rest_seconds/15)*15:null,note:ptNorm(e.notes||'')};
-    }).filter(it=>it.name&&!PT_NOT_MOVEMENT.test(it.name))})).filter(d=>d.items.length)});
+        rest:e.rest_seconds>=15?Math.round(e.rest_seconds/15)*15:null,note:ptNorm(e.notes||''),superset:ss(e)};
+    }).filter(it=>it.name&&!PT_NOT_MOVEMENT.test(it.name))}}).filter(d=>d.items.length)});
   });
   return progs.filter(p=>p.days.length);
 }

@@ -163,10 +163,21 @@ class Probe{
      only visualViewport shrinks (Chromium resizing the window is the Android
      way, and hides the iOS bugs). px > 0 raises a keyboard that tall, 0 lowers
      it. The app's one keyboard listener, vvSync(), is run as the real event
-     would run it. */
+     would run it. iOS raises the keyboard only for a field that has the
+     focus, and the kit counts a keyboard only then (kit.js vvSync): the field
+     is focused first, as the tap does it; with no field named and none
+     focused, a stand-in field takes the focus while the keyboard is up. */
   async keyboard(px,focus){
     await this.page.evaluate(function(a){
       if(!window.__realVV)window.__realVV=window.visualViewport;
+      const stand=document.getElementById('probe-kbfield');
+      if(a.px>0){
+        const e=a.focus&&document.querySelector(a.focus);
+        if(e)e.focus({preventScroll:true});
+        else if(!vvTyping()){const f=stand||document.createElement('input');f.id='probe-kbfield';f.type='text';f.setAttribute('aria-label','probe');
+          f.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+          if(!stand)document.body.appendChild(f);f.focus({preventScroll:true})}
+      }else if(stand){stand.blur();stand.remove()}
       if(a.px>0){
         const h=innerHeight-a.px;
         Object.defineProperty(window,'visualViewport',{configurable:true,value:{width:innerWidth,height:h,offsetTop:0,offsetLeft:0,

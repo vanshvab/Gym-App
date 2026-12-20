@@ -305,6 +305,10 @@ function normalizeFood(){
     const last=f.checkins.reduce((a,x)=>!a||x.date>a.date?x:a,null);
     if(last&&last.why==='manual'&&last.kcal===f.goals.kcal)f.style='manual';
   }
+  /* An entry's clock is minutes since midnight. Entries imported before 15 Dec
+     carried the file's time as text ("08:00"), which every meal and hour view
+     read as no time at all (audit N1); turned into minutes once, here. */
+  (Array.isArray(f.log)?f.log:[]).forEach(x=>{if(x&&typeof x.t==='string')x.t=clockMin(x.t)});
   /* Recents and favourites that are base foods follow the corrected rows (domain/food-base.js). */
   if(typeof baseRefresh==='function')baseRefresh(f);
   return f;

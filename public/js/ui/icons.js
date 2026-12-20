@@ -136,7 +136,7 @@ Object.assign(ICON,{
 
 /* The movements that name no muscle (catalogue: the cardio machines, warm-up, cool-down, stretching, mobility,
    foam rolling, walk, run, swim, jump rope, and the drills: downward dog, high knees, high knee skips,
-   jumping jack). Their tile showed the drawing of their equipment field, which for a
+   jumping jack; battle ropes, a block of minutes). Their tile showed the drawing of their equipment field, which for a
    treadmill was a weight stack and for stretching a push-up. Tabler Icons 3.59.0, outline set (MIT License,
    Copyright (c) 2020-2026 Paweł Kuna, LICENSES.md), every path copied verbatim from icons/outline/<name>.svg; the key
    is the Tabler file name. Never redrawn here: Ivan rejected our own drawings («Жахливо», 15 Dec). */
@@ -157,7 +157,8 @@ const EX_ICON={
 "yoga": "<path d=\"M4 20h4l1.5 -3\" /><path d=\"M17 20l-1 -5h-5l1 -7\" /><path d=\"M4 10l4 -1l4 -1l4 1.5l4 1.5\" /><path d=\"M10.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" />",
 "walk": "<path d=\"M11 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /><path d=\"M7 21l3 -4\" /><path d=\"M16 21l-2 -4l-3 -3l1 -6\" /><path d=\"M6 12l2 -3l4 -1l3 3l3 1\" />",
 "run": "<path d=\"M11.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /><path d=\"M4 17l5 1l.75 -1.5\" /><path d=\"M15 21v-4l-4 -3l1 -6\" /><path d=\"M7 12v-3l5 -1l3 3l3 1\" />",
-"run-sprint": "<path d=\"M14.007 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M7 17l5 1l.75 -1.5\" /><path d=\"M18 21v-4l-4 -3l1 -6\" /><path d=\"M10 12v-3l5 -1l3 3l3 1\" /><path d=\"M10 5h-4\" /><path d=\"M6 10h-4\" />"
+"run-sprint": "<path d=\"M14.007 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M7 17l5 1l.75 -1.5\" /><path d=\"M18 21v-4l-4 -3l1 -6\" /><path d=\"M10 12v-3l5 -1l3 3l3 1\" /><path d=\"M10 5h-4\" /><path d=\"M6 10h-4\" />",
+"ripple": "<path d=\"M3 7c3 -2 6 -2 9 0s6 2 9 0\" /><path d=\"M3 17c3 -2 6 -2 9 0s6 2 9 0\" /><path d=\"M3 12c3 -2 6 -2 9 0s6 2 9 0\" />",
 };
 /* One copy on the page, a <use> per row (the rule for every list picture), in a .spritebox so it takes no line
    under the page (without it the SE bottom bar stood 22 px off its edge). The line is the tile's own --bm-hi, the

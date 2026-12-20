@@ -16,6 +16,9 @@
 
      node test/week-flow.test.js                                           */
 const {boot,must}=require('./probe.js');
+/* The warm-up / cool-down question (ui/screen-train.js wcAsk) is asked once, at a first start; this
+   lifter answered it long ago, so the week's flow is not under its sheet (as test/logger-offline.test.js). */
+const WC_ANSWERED='ST.settings.warmCool=false;';
 
 let pass=0,fail=0;
 const is=(got,want,what)=>{if(JSON.stringify(got)===JSON.stringify(want)){pass++;console.log('PASS '+what)}
@@ -28,7 +31,7 @@ const heroDay="(function(){const b=document.querySelector('.hero .btn.primary');
 
 (async()=>{
   for(const lang of ['uk','en']){
-    const a=await boot({lang,seed:'none',state:"activateMeso(programMeso('ppl6',null,6));"});
+    const a=await boot({lang,seed:'none',state:"activateMeso(programMeso('ppl6',null,6));"+WC_ANSWERED});
     if(!a){console.log('SKIP: playwright is not installed here');process.exit(0)}
     const p=a.page;
     must(await a.value("ST.mesos.find(m=>m.active).days.length")===6,'the PPL program should have 6 days');
@@ -72,7 +75,7 @@ const heroDay="(function(){const b=document.querySelector('.hero .btn.primary');
      no chest day left this week → D1 next week. By index it was D4 this week,
      a day already trained. */
   {
-    const a=await boot({lang:'uk',seed:'none',state:"activateMeso(programMeso('ppl6',null,6));"});
+    const a=await boot({lang:'uk',seed:'none',state:"activateMeso(programMeso('ppl6',null,6));"+WC_ANSWERED});
     const nx=await a.value("(function(){const m=ST.mesos.find(x=>x.active),k='chest';"+
       "const chk=function(c){if(!c)throw new Error('the PPL program should train chest on D1 and D4 only')};"+
       "chk(m.days.map((d,i)=>muscleSlots(m,i,k).length>0).join()==='true,false,false,true,false,false');"+

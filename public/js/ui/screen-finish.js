@@ -158,9 +158,12 @@ function finStrength(sess){
     const nb=liftNewBests(en.exId,sess), top=nb.find(x=>x.kind==='top'),
       rp=nb.filter(x=>x.kind==='reps'&&!(top&&x.w===top.w)).sort((a,b)=>b.n-a.n)[0];   /* the top set already says it */
     /* "Heaviest set yet: 55 kg × 8" under "Best 55 kg × 8" said the same thing twice: it is left
-       out when its numbers equal the record line's (Ivan, 15 Dec: «Да, звісно»). */
+       out when its numbers equal the record line's (Ivan, 15 Dec: «Да, звісно»). A rep record under it
+       stays, on the signed scale where the movement is (assisted help minus, added weight plus). */
     const same=top&&B.real&&top.w===B.real.w&&top.reps===B.real.reps;
-    const what=[top&&!same?t('lift.newTop',{set:liftSet(top.w,top.reps)}):'',rp?t('lift.newReps',{n:rp.n,w:liftKg(rp.w)}):''].filter(Boolean);
+    const sg=liftSigned(en.exId);
+    const what=[top&&!same?t('lift.newTop',{set:liftSet(top.w,top.reps)}):'',
+      rp?t(sg?'lift.newRepsS':'lift.newReps',{n:rp.n,w:sg?liftSgn(liftSignW(en.exId,rp.w),true):liftKg(rp.w)}):''].filter(Boolean);
     /* The badge sits right after the name, on its line, and drops under a long one — not floating
        in the middle of the row (Ivan, 15 Dec: «Мені подобається варіант Б»). */
     rows.push('<div class="lrow" data-ex="'+esc(en.exId)+'"'+(nb.length?' data-best="1"':'')+'><div class="grow" style="min-width:0">'+

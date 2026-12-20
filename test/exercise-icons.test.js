@@ -24,7 +24,7 @@ const FIRST={
   footsteps:'M4 16.5a2.5 2.5 0 0 0 5 0a1.5 1.5 0 0 0 -1.5 -1.5h-2a1.5 1.5 0 0 0 -1.5 1.5',
   kayak:'M6.414 6.414a2 2 0 0 0 0 -2.828l-1.414 -1.414l-2.828 2.828l1.414 1.414a2 2 0 0 0 2.828 0',
   'stairs-up':'M22 6h-5v5h-5v5h-5v5h-5', 'ski-jumping':'M17 17.5l-5 -4.5v-6l5 4',
-  'jump-rope':'M6 14v-6a3 3 0 1 1 6 0v8a3 3 0 0 0 6 0v-6', massage:'M3 16a2 2 0 1 0 4 0a2 2 0 1 0 -4 0',
+  'jump-rope':'M6 14v-6a3 3 0 1 1 6 0v8a3 3 0 0 0 6 0v-6', ripple:'M3 7c3 -2 6 -2 9 0s6 2 9 0', massage:'M3 16a2 2 0 1 0 4 0a2 2 0 1 0 -4 0',
   swimming:'M14 8a2 2 0 1 0 4 0a2 2 0 1 0 -4 0', snowflake:'M10 4l2 1l2 -1',
   flame:'M12 10.941c2.333 -3.308 .167 -7.823 -1 -8.941c0 3.395 -2.235 5.299 -3.667 6.706c-1.43 1.408 -2.333 3.294 -2.333 5.588c0 3.704 3.134 6.706 7 6.706c3.866 0 7 -3.002 7 -6.706c0 -1.712 -1.232 -4.403 -2.333 -5.588c-2.084 3.353 -3.257 3.353 -4.667 2.235',
   stretching:'M14 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0', yoga:'M4 20h4l1.5 -3',
@@ -35,7 +35,8 @@ const WANT={s_treadmill:'treadmill',s_stationary_bike:'bike',s_assault_bike:'bik
   s_rowing_machine:'kayak',s_stair_climber:'stairs-up',s_ski_erg:'ski-jumping',s_jump_rope:'jump-rope',
   s_foam_rolling:'massage',s_swimming:'swimming',s_warm_up:'flame',s_cool_down:'snowflake',
   s_stretching:'stretching',s_mobility:'yoga',s_walk:'walk',s_running:'run',
-  s_downward_dog:'yoga',s_high_knees:'run-sprint',s_high_knee_skips:'run-sprint',s_jumping_jack:'stretching-2'};
+  s_downward_dog:'yoga',s_high_knees:'run-sprint',s_high_knee_skips:'run-sprint',s_jumping_jack:'stretching-2',
+  s_battle_ropes:'ripple'};   /* a block of minutes since the stand-ins audit: two ropes in waves */
 /* no honest Tabler glyph: a plank and a lying toe touch keep the bodyweight drawing, a body on the floor */
 const FLOOR=['s_spiderman','s_toe_touch'];
 

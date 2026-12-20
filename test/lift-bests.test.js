@@ -84,18 +84,18 @@ t('a set above 10 reps never feeds the estimate: 10 Aug 2025 reads 120.0 (100 ×
   ok(b.est&&near(b.est.kg,120)&&b.est.reps===6,JSON.stringify(b.est));
   ok(b.real.w===120&&b.real.reps===2&&b.target==null,JSON.stringify(b));
 });
-t('an old estimate is still shown but is not recent, and gives no target',()=>{
+t('a year on there is no estimate now, only the day the lift was last done, and no target',()=>{
   const b=B('2026-12-14');
-  ok(b.est&&b.est.recent===false&&b.target==null,JSON.stringify(b.est));
+  ok(b.est===null&&b.last&&b.target==null,JSON.stringify(b));
 });
 t('deadlift on 5 Jan 2026: ~186.7 from 160 × 5 the week before, a 180–185 single within reach',()=>{
   const b=A.liftBests('s_deadlift','2026-01-05');
   ok(b.real.w===170&&b.real.reps===2&&near(b.est.kg,160*35/30)&&b.est.reps===5,JSON.stringify(b));
   ok(b.target&&b.target.lo===180&&b.target.hi===185,JSON.stringify(b.target));
 });
-t('the same deadlift estimate a year later is above the best but old: no target',()=>{
+t('the same deadlift a year later: no estimate now (last done 28 Dec 2025), no target; the best single stays',()=>{
   const b=A.liftBests('s_deadlift','2026-12-14');
-  ok(b.est&&b.est.above>0&&b.est.recent===false&&b.target==null,JSON.stringify(b));
+  ok(b.est===null&&b.last==='2025-12-28'&&b.target==null&&b.best&&Math.abs(b.best.kg-160*35/30)<0.05,JSON.stringify(b));
 });
 t('the 18 Dec 2025 session set a real record: the 125 kg single beat 120 × 2',()=>{
   const s=A.ST.sessions.find(x=>x.date==='2025-12-18'&&x.entries.some(e=>e.exId===BENCH));

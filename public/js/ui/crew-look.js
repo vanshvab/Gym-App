@@ -178,6 +178,7 @@ function clFriends(d){
   const out=fr.filter(function(f){return f.status==='pending'&&!f.incoming});
   const ok=fr.filter(function(f){return f.status==='accepted'});
   const me=(CL().user||{}).handle||'';
+  clInvPrefetch();
   const blocks=[];
   blocks.push('<div class="k-group">'+uiList([
     uiRow({label:esc(t('crewlook.yourHandle')),raw:true,end:'<span class="cl-mine">@'+usr(me)+'</span>'}),
@@ -242,8 +243,8 @@ function clThreadRow(x){
 function clChats(d){
   const th=d.threads||[];
   const parts=[clSearchBar(),clStrip(th)];
-  if(!th.length)parts.push('<div class="empty"><b>'+esc(t('crewlook.noChats'))+'</b><p class="sm">'+esc(t('crewlook.noChatsHow'))+'</p>'+
-    uiBtn(t('crewlook.invite'),'shareInvite()','primary')+'</div>');
+  if(!th.length){clInvPrefetch();parts.push('<div class="empty"><b>'+esc(t('crewlook.noChats'))+'</b><p class="sm">'+esc(t('crewlook.noChatsHow'))+'</p>'+
+    uiBtn(t('crewlook.invite'),'shareInvite()','primary')+'</div>')}
   else parts.push('<div class="k-list">'+th.map(clThreadRow).join('')+'</div>');
   return'<div class="cl-root cl-clean">'+uiStack.apply(null,parts)+'</div>';
 }
@@ -640,12 +641,25 @@ searchDef('athletes',{
 
 /* ---------- the invite link: share, copy, QR, a new link ---------- */
 let CLINV=null;                          // {token} while the sheet is open
+let CLINVTOK=null;                       // the live invite token, fetched ahead for "Share your link" (screen-crew.js)
+let CLINVWANT=false;
+/* Asked once per visit, when a screen with "Share your link" is drawn. */
+function clInvPrefetch(){
+  if(CLINVTOK||CLINVWANT||!signedIn())return;
+  CLINVWANT=true;
+  api('invite/link').then(function(r){CLINVTOK=r.token},function(){}).then(function(){CLINVWANT=false});
+}
+async function clInvToken(){
+  if(CLINVTOK)return CLINVTOK;
+  try{CLINVTOK=(await api('invite/link')).token}catch(e){CLINVTOK=null}
+  return CLINVTOK;
+}
 const CL_QR='js/vendor/qrcode-generator-2.0.4.js';
 const clInvUrl=function(tok){return location.origin+'/?inv='+tok};
 async function clInviteSheet(){
   CLINV={token:null};
   sheet('<div class="cl-invsheet">'+uiStack('<h3>'+esc(t('crewlook.invite'))+'</h3>',uiWait(t('crewlook.loading')))+'</div>');
-  try{CLINV.token=(await api('invite/link')).token}catch(e){toast(t('crew.err.other'),{kind:'warn'});closeSheet();return}
+  try{CLINV.token=CLINVTOK=(await api('invite/link')).token}catch(e){toast(t('crew.err.other'),{kind:'warn'});closeSheet();return}
   clInviteDraw();
 }
 function clQrSvg(text){
@@ -685,7 +699,7 @@ function clInviteRevokeAsk(){
     uiBtn(t('crewlook.newLink'),'clInviteRevoke(this)','danger'),uiBtn(t('crew.back'),'clInviteDraw()'))+'</div>');
 }
 async function clInviteRevoke(el){
-  try{const r=await uiBusy(el,function(){return api('invite/link',{method:'POST',body:{revoke:true}})});CLINV.token=r.token;toast(t('crewlook.newLinkDone'),{kind:'ok'})}
+  try{const r=await uiBusy(el,function(){return api('invite/link',{method:'POST',body:{revoke:true}})});CLINV.token=CLINVTOK=r.token;toast(t('crewlook.newLinkDone'),{kind:'ok'})}
   catch(e){toast(t('crew.err.other'),{kind:'warn'})}
   clInviteDraw();
 }

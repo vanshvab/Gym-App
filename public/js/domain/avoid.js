@@ -233,8 +233,10 @@ function subFor(exId,used){
   const e=exById(exId); if(!e)return null;
   const taken=used||[], use=exUsage();
   const pri=e.pri.join('|');
+  /* reps for reps, a hold for a hold (audit 2 X2: Leg Extension 3 × 10-15 became Wall Sit 3 × 10-15) */
+  const kind=typeof swapKind==='function'?swapKind:()=>'';
   const pool=allEx().filter(x=>
-    x.id!==exId && !exBlocked(x.id) && x.t===e.t && x.pri.join('|')===pri && taken.indexOf(x.id)<0);
+    x.id!==exId && !exBlocked(x.id) && x.t===e.t && x.pri.join('|')===pri && taken.indexOf(x.id)<0 && kind(x)===kind(e));
   if(!pool.length)return null;
   /* There is deliberately no bonus here for a one-sided movement when a limb
      is out, though an earlier version of this function carried one, weighted
@@ -254,7 +256,16 @@ function subFor(exId,used){
      have. Training the
      working side is a real thing to do — it goes in as the lifter's own
      logged movement, not as a substitution the app made for them. */
+  /* The movement pattern first (audit 2 X1): with no history the first back compound in the catalogue,
+     Pull Up, took every row's place, and a garage plan had no row in the week. Then the helpers it shares
+     (2 × Jaccard, as swapCandidates), so a row keeps its rear delts and traps. swap.js holds both rules. */
+  const pat=typeof exPat==='function'?exPat:()=>null, pos=typeof exPos==='function'?exPos:()=>null, es=e.sec||[];
+  const shared=x=>{const xs=x.sec||[], u=es.concat(xs.filter(k=>es.indexOf(k)<0));return u.length?xs.filter(k=>es.indexOf(k)>=0).length/u.length:1};
   const score=x=>
+    (pat(x)===pat(e)?10:0) +                  // the same pattern: a row for a row
+    2*shared(x) +                             // the same helpers
+    (pos(e)&&pos(x)===pos(e)?3:0) +           // overhead for overhead, seated for seated (X6)
+    (x.weak&&!e.weak?-5:0) +                  // a light drill is a last resort (X17)
     (e.len&&x.len?2:0) +                      // keeps the lengthened property
     (e.g&&x.g===e.g?2:0) +                    // the same movement family
     (x.eq!==e.eq?1:0) +                       // off the equipment that failed
