@@ -31,8 +31,14 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
 
 /* The date of birth of someone who turned `n` yesterday (UTC). */
 function bdayOf(n){const d=new Date();d.setUTCHours(12,0,0,0);d.setUTCFullYear(d.getUTCFullYear()-n);d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)}
-/* ... and of someone who turns `n` tomorrow: still n-1. */
-function bdayBefore(n){const d=new Date();d.setUTCHours(12,0,0,0);d.setUTCFullYear(d.getUTCFullYear()-n);d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10)}
+/* ... and of someone who turns `n` tomorrow on the PHONE's calendar: still n-1.
+   Only the phone reads it, and the phone counts in its own local days, so
+   tomorrow is the local tomorrow. Worked out in UTC it was wrong for the hours
+   when the two calendars differ: CI at 23:30 UTC on 20 Dec, with the phone
+   already on 21 Dec, made "turns 16 tomorrow" a birthday today, and the test
+   read 16 for someone a day short of it. */
+function bdayBefore(n){const d=new Date();d.setHours(12,0,0,0);d.setFullYear(d.getFullYear()-n);d.setDate(d.getDate()+1);
+  const p=x=>String(x).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
 
 /* ---------- the phone: the real domain files ---------- */
 const DOMAIN=['core/dates.js','core/store.js','core/drafts.js','core/private.js',
