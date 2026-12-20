@@ -108,7 +108,16 @@ function toPayload(s){
   return{id:s.id,date:s.date,title:s.dayName||'Тренування',
     meso:(ST.mesos.find(m=>m.id===s.mesoId)||{}).name||'',week:s.week||0,
     duration_min:s.durationMin||0,volume_kg:st.vol,sets:st.sets,
-    payload:{stim:st.stim,exercises:s.entries.map(e=>({name:exName(e.exId),sets:e.sets.filter(x=>!x.warm).length}))}};
+    /* id: the feed card draws each movement as the mannequin and names it in the
+       reader's language; prs: lifts with a new record, the card's star (liftNewBests,
+       the rule of the session summary). */
+    payload:{stim:st.stim,prs:toPayloadPrs(s),exercises:s.entries.map(e=>({id:e.exId,name:exName(e.exId),sets:e.sets.filter(x=>!x.warm).length}))}};
+}
+function toPayloadPrs(s){
+  if(typeof liftNewBests!=='function')return 0;
+  const seen={};let n=0;
+  (s.entries||[]).forEach(e=>{if(!e||seen[e.exId])return;seen[e.exId]=1;try{if(liftNewBests(e.exId,s).length)n++}catch(x){}});
+  return n;
 }
 async function cloudPush(force){
   if(!signedIn())return;

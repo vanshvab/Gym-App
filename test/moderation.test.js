@@ -6,9 +6,10 @@
    rules (worker/safety.js, public/js/domain/moderation.js; DSA Art. 16-17):
      - ten reasons, the six old ones still valid, so a stored report still reads;
      - what you report leaves YOUR screen at once;
-     - 3 different people within 7 days hide it from everyone but its author
-       until the owner decides (2 do not), with an urgent letter to the owner;
-       a report about a minor's safety is urgent on the first report;
+     - 3 different people within 7 days send the owner an urgent letter (2 do
+       not) and hide it from nobody who did not report (Ivan, 15 Dec: «Баню
+       повністю я»); one report about a minor's safety or sexual content hides
+       it from everyone but its author until the owner decides, urgently;
      - warn, suspend (7 days: no posting, comments, messages, not found) and
        ban (for good), each a stamped decision with its rule, read by the
        person with the appeal address;
@@ -104,35 +105,59 @@ const report=(W,who,kind,id,reason)=>W.call('POST','reports',{kind,id,reason},wh
     ok((await feed(u.bjorn)).includes('wb'),'and his workout');
   });
 
-  await t('two people reporting do not hide it from everyone; the third within 7 days does, with an urgent letter', async()=>{
+  /* Ivan, 15 Dec: «не може людина забанити когось просто так. Лише як
+     відгородити себе від особи. Баню повністю я» — many reports alert the
+     owner and hide nothing from those who did not report. */
+  await t('three different people within 7 days send the owner one urgent letter and hide it from nobody who did not report; two send none', async()=>{
     const {W,u,cid}=await stage();
     await report(W,u.carl,'comment',cid,'selling');
     await report(W,u.dina,'comment',cid,'spam');
-    ok(await seen(W,u.anna,cid),'after 2: Anna still sees it');
-    ok(await seen(W,u.erik,cid),'after 2: Erik still sees it');
-    is(q(W,"SELECT COUNT(*) n FROM mod_holds")[0].n,0,'no hold after 2');
     is(q(W,"SELECT COUNT(*) n FROM owner_alerts WHERE k LIKE 'urgent:%'")[0].n,0,'no urgent letter after 2');
     await report(W,u.erik,'comment',cid,'selling');
-    ok(!(await seen(W,u.anna,cid)),'after 3: hidden from Anna, who reported nothing');
-    is(await feedCount(W,u.anna),0,'and not counted under her card');
-    ok(await seen(W,u.bjorn,cid),'its author still sees it');
-    is(q(W,"SELECT COUNT(*) n FROM owner_alerts WHERE k LIKE 'urgent:hold:comment:%'")[0].n,1,'one urgent letter');
-    const n=(await W.call('GET','mod/notice',undefined,u.bjorn)).data;
-    is(n.notices.map(x=>[x.action,x.reason]),[['hold','selling']],'Bjorn is told it is held, on the rule most reporters gave');
-    /* the owner dismisses: visible again */
-    const rid=q(W,"SELECT id FROM reports WHERE reporter_id=?",u.carl.id)[0].id;
-    await W.call('POST','reports/resolve',{id:rid,action:'dismiss'},u.owner);
-    ok(await seen(W,u.anna,cid),'dismissed: Anna sees it again');
+    is(q(W,"SELECT COUNT(*) n FROM owner_alerts WHERE k LIKE 'urgent:many:comment:%'")[0].n,1,'one urgent letter after 3');
+    ok(await seen(W,u.anna,cid),'after 3: Anna, who reported nothing, still sees it');
+    is(await feedCount(W,u.anna),1,'and it is counted under her card');
+    ok(!(await seen(W,u.carl,cid))&&!(await seen(W,u.erik,cid)),'each reporter still does not');
+    is(q(W,"SELECT COUNT(*) n FROM mod_holds")[0].n,0,'no hold');
+    is((await W.call('GET','mod/notice',undefined,u.bjorn)).data.notices,[],'nothing was decided about Bjorn');
+    const list=(await W.call('GET','reports',undefined,u.owner)).data.reports;
+    is([list.length,list.every(r=>r.urgent&&r.people===3&&!r.held)],[3,true],'the queue marks them urgent, 3 people, not held');
   });
 
-  await t('three reports spread over more than 7 days do not hide it', async()=>{
+  await t('three reports spread over more than 7 days send no urgent letter', async()=>{
     const {W,u,cid}=await stage();
     await report(W,u.carl,'comment',cid,'spam');
     W.DB.db.prepare('UPDATE reports SET created_at=? WHERE reporter_id=?').run(Date.now()-8*DAY,u.carl.id);
     await report(W,u.dina,'comment',cid,'spam');
     await report(W,u.erik,'comment',cid,'spam');
+    is(q(W,"SELECT COUNT(*) n FROM owner_alerts WHERE k LIKE 'urgent:%'")[0].n,0);
     ok(await seen(W,u.anna,cid),'Anna still sees it');
-    is(q(W,"SELECT COUNT(*) n FROM mod_holds")[0].n,0);
+  });
+
+  for(const why of ['sexual','minor'])
+  await t('one report for '+why+' hides it from everyone but its author until the owner decides, with an urgent letter and a notice', async()=>{
+    const {W,u,cid}=await stage();
+    await report(W,u.carl,'comment',cid,why);
+    const rid=q(W,'SELECT id FROM reports')[0].id;
+    is(q(W,"SELECT COUNT(*) n FROM owner_alerts WHERE k LIKE ?",'urgent:'+rid+':%')[0].n,1,'an urgent letter');
+    ok(!(await seen(W,u.anna,cid)),'hidden from Anna, who reported nothing');
+    is(await feedCount(W,u.anna),0,'and not counted under her card');
+    ok(await seen(W,u.bjorn,cid),'its author still sees it');
+    const n=(await W.call('GET','mod/notice',undefined,u.bjorn)).data;
+    is(n.notices.map(x=>[x.action,x.reason]),[['hold',why]],'Bjorn is told it is held, on that rule');
+    await W.call('POST','reports/resolve',{id:rid,action:'dismiss'},u.owner);
+    ok(await seen(W,u.anna,cid),'dismissed: Anna sees it again');
+  });
+
+  await t('one report for any other reason hides it from nobody but the reporter', async()=>{
+    const {W,u,cid}=await stage();
+    for(const why of ['spam','selling','abuse','hate','propaganda','violence','impersonation','other']){
+      const by=W.user('r_'+why); await W.call('POST','friends/request',{handle:'anna'},by);await W.call('POST','friends/respond',{handle:by.handle,accept:true},u.anna);
+      W.DB.db.prepare('DELETE FROM reports').run();
+      await report(W,by,'comment',cid,why);
+      ok(await seen(W,u.anna,cid),why+': Anna still sees it');
+    }
+    is(q(W,"SELECT COUNT(*) n FROM mod_holds")[0].n,0,'no hold');
   });
 
   await t('a report about a minor\'s safety alerts the owner urgently on the first report, and is first in the queue', async()=>{
@@ -185,9 +210,8 @@ const report=(W,who,kind,id,reason)=>W.call('POST','reports',{kind,id,reason},wh
   await t('the person is told what was decided, on which rule, until when, and where to appeal; read once', async()=>{
     const {W,u,cid}=await stage();
     await report(W,u.carl,'comment',cid,'selling');
-    await report(W,u.dina,'comment',cid,'selling');
-    await report(W,u.erik,'comment',cid,'selling');     // held first: that notice is answered by the decision
     const rid=q(W,'SELECT id FROM reports')[0].id;
+    await report(W,u.dina,'comment',cid,'sexual');      // held first: that notice is answered by the decision
     await W.call('POST','reports/resolve',{id:rid,action:'suspend'},u.owner);
     const n=(await W.call('GET','mod/notice',undefined,u.bjorn)).data;
     is(n.appeal,APPEAL);

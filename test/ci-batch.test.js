@@ -85,9 +85,14 @@ t('the ceiling counts every request at its whole max_tokens, priced by its own m
 /* ---------- the pilot ---------- */
 const jobs=R.JOBS;
 const sel=(id,mode)=>R.select(jobs[id],jobs[id].items(ROOT),mode);
-t('pilot: catalogue = the first 10 movements of CAT, in its order (catalog.js, from Bench Press)',()=>{
-  is(sel('catalogue','pilot').map(e=>e.name),['Bench Press','Incline Barbell Press','Incline Dumbbell Press','Dumbbell Bench Press',
-    'Close Grip Bench Press','Machine Chest Press','Cable Fly','Pec Deck','Dip','Pull Up']);
+t('pilot: catalogue = a fixed set covering Ivan\'s fixed points (squat, leg press, hinge, lunge, back extension, dip) and four others',()=>{
+  /* Not the first 10 of CAT: those were all chest and back, and none of the
+     fixed points but the dip was asked. */
+  const p=sel('catalogue','pilot');
+  is(p.map(e=>e.name),['Back Squat','Leg Press','Romanian Deadlift','Dumbbell Lunge','Back Extension','Dip',
+    'Single Arm Dumbbell Row','Dumbbell Curl','Lateral Raise','Standing Calf Raise']);
+  ok(p.find(e=>e.id==='s_single_arm_dumbbell_row').oneSideName,'the pilot\'s unilateral row is not read as one-side');
+  is(p.find(e=>e.id==='s_dip').pri,['chest','triceps']);
   is(R.jobOf('muscles').id,'catalogue','the alias "muscles" does not reach the catalogue job');
 });
 t('pilot: strings = the first 10 keys of train.js, both languages, in one request',()=>{
@@ -186,6 +191,43 @@ t('catalogue: old → new per muscle at 1 / 0.5 / 0, only where it moved — Iva
   const it={pri:['quads'],sec:['glutes','adduct']};
   is(jobs.catalogue.diff(it,{primary:['quads'],secondary:['glutes','hams']}),[{muscle:'adduct',old:0.5,new:0},{muscle:'hams',old:0,new:0.5}]);
   is(jobs.catalogue.diff(it,{primary:['quads'],secondary:['adduct','glutes']}),[]);
+});
+t('catalogue: Dip ↔ Weighted Dip and Pull Up ↔ Weighted Pull Up are not duplicate candidates — a load word is never set aside',()=>{
+  /* QA on pilot run 50648675425: "weighted" was a stop word, so these were
+     paired, though each is its own entry (Hevy titles, Garmin codes, the dip
+     belt, history per id). */
+  const C=jobs.catalogue.loadCatalogue(ROOT).CAT.filter(e=>e.pri.length), d=jobs.catalogue.dupCandidates(C);
+  const pair=(a,b)=>(d.get(a)||[]).some(x=>x.id===b)||(d.get(b)||[]).some(x=>x.id===a);
+  for(const [a,b] of [['s_dip','s_weighted_dip'],['s_pull_up','s_weighted_pull_up'],['s_chin_up','s_weighted_chin_up'],['s_push_up','s_weighted_push_up']]){
+    ok(C.some(e=>e.id===a)&&C.some(e=>e.id===b),a+' or '+b+' left the catalogue');
+    ok(!pair(a,b),a+' and '+b+' offered as duplicates');
+  }
+  for(const w of jobs.catalogue.LOAD_WORDS)ok(!jobs.catalogue.STOP.has(w),'"'+w+'" is set aside when names are matched');
+  ok(pair('s_cable_pallof_press','s_pallof_press'),'a real candidate (Pallof Press with and without "cable") is no longer found');
+});
+t('catalogue: the prompt says a different way of loading is a separate entry, not a duplicate',()=>{
+  const sys=R.requestsOf(jobs.catalogue,sel('catalogue','pilot'))[0].params.system;
+  ok(/different way of loading[^\n]*SEPARATE entry and NOT a duplicate/.test(sys),'the loading rule is missing');
+  ok(/Dip and Weighted Dip/.test(sys)&&/assisted/i.test(sys));
+});
+t('catalogue: every answer is kept with its reason; one that agrees is "agreed: N" in the report',()=>{
+  /* Dip answered exactly as the catalogue has it; Back Squat answered with hams 0.5. */
+  const its=sel('catalogue','pilot'), cid=it=>jobs.catalogue.buildRequest(it).custom_id;
+  const dip=its.find(e=>e.id==='s_dip'), sq=its.find(e=>e.id==='s_back_squat'), lr=its.find(e=>e.id==='s_lateral_raise');
+  const base={changed:false,confidence:'high',duplicate_of:'',one_side:false,names_match:true,notes:''};
+  const res={ok:[{id:cid(dip),data:{...base,primary:['chest','triceps'],secondary:['fdelt'],equipment:'bodyweight',reason:'dips: chest and triceps are the prime movers'}},
+                 {id:cid(sq),data:{...base,changed:true,confidence:'low',primary:['quads'],secondary:['glutes','adduct','hams'],equipment:'barbell',reason:'test reason'}},
+                 {id:cid(lr),data:{...base,primary:['sdelt'],secondary:[],equipment:'dumbbell',names_match:false,reason:'side delts abduct the arm',notes:'names differ'}}],failed:[]};
+  const rep=jobs.catalogue.report(its,res);
+  is(rep.answers.length,3,'answers kept');
+  const a=rep.answers.find(x=>x.id==='s_dip');
+  ok(a&&a.agreed===true,'the agreed answer was dropped');
+  is([a.primary,a.secondary,a.reason,a.confidence],[['chest','triceps'],['fdelt'],'dips: chest and triceps are the prime movers','high']);
+  is(rep.proposals.map(p=>p.id),['s_lateral_raise','s_back_squat']);
+  ok(/^agreed: 1 \(`s_dip`\)/m.test(rep.markdown),'the report does not say "agreed: 1"');
+  ok(rep.markdown.includes('test reason'),'the reason of a finding is not in the table');
+  ok(/s_lateral_raise[^\n]*side delts abduct the arm/.test(rep.markdown),'the reason is blank where no muscle moved');
+  ok(/answers:rep\.answers/.test(fs.readFileSync(path.join(ROOT,'scripts/batch/run.js'),'utf8')),'run.js does not write the answers into the JSON');
 });
 t('catalogue: the one-side pattern is the one the kg counting reads (wSide / wSingle in ui/screen-train.js)',()=>{
   const src=fs.readFileSync(path.join(ROOT,'public/js/ui/screen-train.js'),'utf8');

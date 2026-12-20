@@ -143,7 +143,7 @@ for(const lang of ['en','uk']){
   await P.page.route(/i\.ytimg\.com/,r=>r.fulfill({status:404,body:''}));
 
   await t(lang+': opening the card asks YouTube for nothing and shows our own box, no iframe',async()=>{
-    await P.screen("go('ex',{id:'s_bench_press'})",'.exvid');
+    await P.screen("go('ex',{id:'s_bench_press'});exTabSet('tech')",'.exvid');
     await P.page.waitForTimeout(400);
     is(yt,[],'requests before the tap:');
     is(await P.page.$$eval('iframe',f=>f.length),0,'iframes before the tap');
@@ -179,7 +179,7 @@ for(const lang of ['en','uk']){
   });
   await t(lang+': offline the box says it needs the internet and opens no player',async()=>{
     await P.page.context().setOffline(true);
-    await P.screen("go('ex',{id:'s_lat_pulldown'})",'.exvid');
+    await P.screen("go('ex',{id:'s_lat_pulldown'});exTabSet('tech')",'.exvid');
     const n=yt.length;
     is(await P.page.$$eval('.exvid-play.off',x=>x.length),1,'offline face drawn');
     await P.page.tap('.exvid-play');
@@ -195,7 +195,7 @@ for(const lang of ['en','uk']){
     is(await P.page.$$eval('.exvid iframe',f=>f.length),1,'plays once back online');
   });
   await t(lang+': a movement with no video draws no box',async()=>{
-    await P.screen("go('ex',{id:'s_cable_lateral_raise'})",'.exhead2');
+    await P.screen("go('ex',{id:'s_cable_lateral_raise'});exTabSet('tech')",'.exhead2');
     is(await P.page.$$eval('.exvid',x=>x.length),0);
   });
   await t(lang+': no page errors',async()=>is(P.errors,[]));
