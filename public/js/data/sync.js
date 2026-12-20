@@ -1048,6 +1048,16 @@ function syncByTime(out,local,server){
 saveHook('before',syncNoteChanges);
 saveHook('before',function(){syncRemember(ST)});
 saveHook('after',function(){syncSoon()});
+/* What lives only on this phone — the cycle and day records (core/private.js) — follows
+   the owner of the state the moment it changes, so the next draw shows the new owner's
+   and never the last one's (Ivan, 20 Dec 2026: «Дані акаунта ніколи не переходять в інший
+   акаунт»), and nobody's photos join the account signed into (data/photos.js). */
+let SYNC_DEVOWN=null;
+saveHook('after',function(){
+  const o=syncOwner(); if(o===SYNC_DEVOWN)return; SYNC_DEVOWN=o;
+  if(typeof privOwner==='function')privOwner(o);
+  if(typeof photoJoin==='function')photoJoin();
+});
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible'&&Date.now()-LASTPULL>30000)syncNow(true);
   if(document.visibilityState==='hidden'&&SYNCT){clearTimeout(SYNCT);SYNCT=null;syncNow(false)}
