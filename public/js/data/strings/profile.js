@@ -7,11 +7,10 @@ strings('profile',{
   app: ['Theme, language, units', 'Тема, мова, одиниці'],
   notif: ['Notifications', 'Сповіщення'],
   id: ['Profile', 'Профіль'],
-  /* Theme, language, units: the units row; Profile: the sex switch's name for VoiceOver */
+  /* Theme, language, units: the units row */
   units: ['Units', 'Одиниці'],
   kg: ['kg', 'кг'],
   lbLater: ['pounds — later', 'фунти — пізніше'],
-  sex: ['Sex', 'Стать'],
   /* More · «Needs you»: one row per part of the More tab's number (ui/screen-profile.js meNeeds). */
   needs: ['Needs you', 'Чекає на тебе'],
   req:   ['Friend requests', 'Запити в друзі'],

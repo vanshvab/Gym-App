@@ -163,10 +163,12 @@ function setSheet(){
   if(typeof askVersion==='function')askVersion();
 }
 /* A section: drawn again where it is when it is already on top, else pushed. */
+/* A section of Settings: true when it has to be pushed (the caller writes the go() itself, so the route is
+   reachable as written — test/reachable.test.js); already on top, it is drawn again in place. */
 function setOpen(scr){
   if(SHEET)closeSheet();
-  if(setTop()===scr){render();return}
-  go(scr);
+  if(setTop()===scr){render();return false}
+  return true;
 }
 function viewSettings(){
   PREST=ST.settings.rest||150;
@@ -233,7 +235,7 @@ function viewSettings(){
   const thN={'':'Як у системі',dark:'Темна',light:'Світла'}[ST.settings.theme||''];
   h+=sec('Застосунок')+'<div class="card setcard" id="p_nd">'+switchRow(t('nd.toggle'),ndOn(),'setNdS',{sub:t('nd.toggleSub')})+'</div>'+
     /* the tab shortcuts as a list, for whoever never holds a tab (ui/tabs.js, viewTabsc) */
-    (ndOn()?'<button class="card idsum" id="p_tabsc" onclick="closeSheet();go(\'tabsc\')"><span class="grow" style="min-width:0"><b>'+esc(t('tabsc.settingsRow'))+'</b>'+
+    (ndOn()?'<button class="card idsum" id="p_tabsc" onclick="go(\'tabsc\')"><span class="grow" style="min-width:0"><b>'+esc(t('tabsc.settingsRow'))+'</b>'+
       '<small>'+esc(t('tabsc.settingsSub'))+'</small></span>'+icon('fwd',16)+'</button>':'')+
     '<button class="card idsum" onclick="appSheet()"><span class="grow" style="min-width:0">'+
     '<b>'+esc(tr('Тема, мова, одиниці'))+'</b><small>'+esc(tr(thN))+' · '+(LANGUAGE()==='en'?'English':'Українська')+' · '+esc(tr('кг'))+'</small></span>'+icon('fwd',16)+'</button>';
@@ -279,7 +281,7 @@ function setLangS(l){setLang(l);appSheet()}
    lets them through at all, then each kind in its group, then quiet hours.
    With the main switch off nothing below it is shown — there is nothing to
    tune yet. The hours appear only once quiet hours are on. */
-function notifSheet(){setOpen('setNotif')}
+function notifSheet(){if(setOpen('setNotif'))go('setNotif')}
 function viewSetNotif(){
   const st=typeof pushState==='function'?pushState():'none', on=st==='on';
   const sec=t=>'<div class="setsec">'+esc(tr(t))+'</div>';
@@ -338,7 +340,7 @@ function notifSetSupp(v){suppState().remind=v==='1';save();suppSync();notifSheet
 function notifSetMeasure(v){ST.settings.msRemind=v==='1';save();remindSync();notifSheet()}
 function notifSetQuiet(v){notifPrefs().quiet.on=v==='1';save();notifSync();notifSheet()}
 function notifQuietStep(k,d){const q=notifPrefs().quiet;q[k]=((q[k]+d)%24+24)%24;save();notifSync();notifSheet()}
-function appSheet(){setOpen('setApp')}
+function appSheet(){if(setOpen('setApp'))go('setApp')}
 function viewSetApp(){
   return uiScreen({title:t('profile.app'),body:
     '<div class="setpage"><div class="card setcard">'+
@@ -439,7 +441,7 @@ function meIdentity(keep){
     :'<div class="idrow"><span class="idk">'+esc(tr('Пошта'))+'</span><span class="idv"><button class="btn sm" onclick="closeSheet();authSheet()">'+esc(tr('Увійти поштою'))+'</button></span></div>';
   h+=sx
     ?'<button class="idrow"'+why('Стать задається один раз: від неї залежать формули й норми')+'><span class="idk">'+esc(tr('Стать'))+'</span><span class="idv"><b>'+esc(tr(sx==='m'?'Чоловік':'Жінка'))+'</b></span></button>'
-    :'<div class="idrow"><span class="idk">'+esc(tr('Стать'))+'</span><span class="idv"><span id="p_sx" data-v="">'+uiSeg({id:'p_sx',label:t('profile.sex'),items:[['m',tr('Чоловік')],['f',tr('Жінка')]],cur:'',act:'segPick(this,{v})'})+'</span></span></div>';
+    :'<div class="idrow"><span class="idk">'+esc(tr('Стать'))+'</span><span class="idv"><span class="seg" id="p_sx" data-v="">'+[['m','Чоловік'],['f','Жінка']].map(o=>'<button aria-pressed="false" onclick="segPick(this,\''+o[0]+'\')">'+esc(tr(o[1]))+'</button>').join('')+'</span></span></div>';
   /* A set date of birth opens the change request on a tap. */
   const bd=BDAY();
   h+=bd
@@ -493,11 +495,9 @@ function restStep(d){
   const el=$('#p_rest'); if(el)el.textContent=fmtRest(PREST);
   ST.settings.rest=PREST; save();
 }
-/* The sex switch on Profile (uiSeg inside #p_sx): the choice waits for Save, so it is marked here, not saved. */
 function segPick(btn,v){
-  const g=btn.closest('[data-v]')||btn.parentNode; g.dataset.v=v;
-  Array.prototype.forEach.call(btn.parentNode.children,b=>{if(b.tagName==='BUTTON')b.setAttribute('aria-selected',b===btn?'true':'false')});
-  if(typeof segSettle==='function')segSettle(g);
+  const g=btn.parentNode; g.dataset.v=v;
+  Array.prototype.forEach.call(g.children,b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));
 }
 function setEffort(k){
   ST.settings.effort=EFFORT_SCALES[k]?k:'rir';
@@ -509,7 +509,7 @@ function sexSave(){
 }
 /* The profile on its own: the save button appears only once something in it
    has actually been changed, and goes again if the change is undone. */
-function idSheet(){setOpen('setId')}
+function idSheet(){if(setOpen('setId'))go('setId')}
 /* Typing on it is kept as it is typed and when the page is hidden (ui/form-draft.js). */
 if(typeof uiFormDef==='function')uiFormDef('pid',{get title(){return t('profile.id')},open:function(){idSheet()}});
 function viewSetId(keep){
