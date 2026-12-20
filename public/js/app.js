@@ -105,6 +105,14 @@ function render(){
      the screen already on shows no motion. */
   let motion=null;
   try{motion=ntBegin(was,SCREENTAB,NAVDEPTH,now)}catch(e){motion=null;try{ntFinish()}catch(_){}}
+  /* The area's hue (<html data-area>, ui/tabs.js) is set before the page is
+     drawn, not after it by renderTabs(): changed after the first layout it
+     restyled the whole document and the next read of a size (vcHold) laid it
+     all out a second time — 14–18 ms of the old-design Progress draw at 4×
+     (perf-budget, 20 Dec). renderTabs() then finds it already right.
+     After ntBegin: the page that leaves keeps the hue it had (ntGhost reads
+     --acc off <html>), so the first frame of the slide is the old screen. */
+  if(typeof tabsArea==='function'&&typeof document!=='undefined')tabsArea(document.documentElement);
   /* The full-screen search covers everything, so the page under it must not
      scroll: with it loose, the document's scrollbar comes and goes and the
      search's own field shifts sideways by a pixel or two as you type. */

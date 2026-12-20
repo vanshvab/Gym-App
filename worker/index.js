@@ -1526,10 +1526,12 @@ const ROUTES = checkRoutes([
   /* --- everything below needs a session --- */
 
   /* --- the profile photo friends see (worker/avatar.js) --- */
-  { method: ['GET', 'POST', 'DELETE'], path: 'avatar', auth: 'user', handler: async ({ env, p, method, body, me }) => avatarRoute(env, me, p, method, body, areFriends, MOD_DEP) },
+  /* A suspended or banned person uploads no photo, as they post nothing else
+     (worker/safety.js modRefusal); reading and deleting their own stay open. */
+  { method: ['GET', 'POST', 'DELETE'], path: 'avatar', auth: 'user', handler: async ({ env, p, method, body, me }) => (method === 'POST' && await modRefusal(env, me)) || avatarRoute(env, me, p, method, body, areFriends, MOD_DEP) },
   { method: 'GET', path: /^avatar\/.+$/, auth: 'user', handler: async ({ env, p, method, body, me }) => avatarRoute(env, me, p, method, body, areFriends, MOD_DEP) },
   /* --- a workout's photo, through the 18+ check (worker/moderation.js) --- */
-  { method: ['GET', 'POST'], path: 'photo', auth: 'user', handler: async ({ env, url, method, body, me }) => photoRoute(env, me, method, body, url, MOD_DEP) },
+  { method: ['GET', 'POST'], path: 'photo', auth: 'user', handler: async ({ env, url, method, body, me }) => (method === 'POST' && await modRefusal(env, me)) || photoRoute(env, me, method, body, url, MOD_DEP) },
 
   /* --- deleting the account and everything about the person (worker/account.js) --- */
   /* --- Garmin Connect (worker/garmin.js, docs/GARMIN.md) --- */

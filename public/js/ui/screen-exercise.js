@@ -223,11 +223,15 @@ function exTabSet(v){exViewSet('tab',v==='tech'?'tech':'stats');const y=window.s
 /* History: folded to one row; open, one row per session; a session opened shows its sets. */
 function exHistSet(open){exViewSet('hist',open?'1':'0');const y=window.scrollY;render();window.scrollTo(0,y)}
 function exHistOne(sid){exViewSet('histOne',exView('histOne','')===sid?'':sid);const y=window.scrollY;render();window.scrollTo(0,y)}
+/* The best set of a session is the highest on the signed scale (the coordinator, 20 Dec, by Ivan's scale):
+   for an assisted movement the least help, −5 before −13; for every other the most weight. Ties go to
+   more reps. */
 function exHistSum(en){
-  const work=en.sets.filter(x=>!x.warm);
-  const best=work.reduce((b,x)=>!b||(+x.w||0)>(+b.w||0)||((+x.w||0)===(+b.w||0)&&(+x.reps||0)>(+b.reps||0))?x:b,null);
+  const work=en.sets.filter(x=>!x.warm), id=en.exId, sg=liftSigned(id), sw=x=>sg?liftSignW(id,x.w):(+x.w||0);
+  const best=work.reduce((b,x)=>!b||sw(x)>sw(b)||(sw(x)===sw(b)&&(+x.reps||0)>(+b.reps||0))?x:b,null);
   if(!best)return t('exp.histSets',{n:work.length});
-  const set=(+best.w||0)>0?liftSet(+best.w,best.reps):t('lift.reps',{n:best.reps});
+  const set=sg&&(+best.w||0)?liftSetOf(id,best.w,best.reps):
+    (+best.w||0)>0?liftSet(+best.w,best.reps):t('lift.reps',{n:best.reps});
   return t('exp.histRow',{n:work.length,set});
 }
 function exHistHTML(id){
