@@ -25,8 +25,11 @@ function suppCard(){
     h+='<div class="sprow'+(tk===true?' on':'')+'">'+
       '<span class="sptime num'+(late?' late':'')+'">'+esc(x.time)+'</span>'+
       '<button class="spname" onclick="suppDetail(\''+x.id+'\')"><b>'+esc(def.custom?def.n:tr(def.n))+'</b><span>'+esc(suppCardSub(x,d))+'</span></button>'+
-      '<button class="spno" aria-label="'+esc(tr('Пропущено'))+'" aria-pressed="'+(tk===false)+'" onclick="suppTick(\''+x.id+'\',false)"'+off+'>'+icon('close',14)+'</button>'+
-      '<button class="spck" aria-label="'+esc(tr('Прийнято'))+'" aria-pressed="'+(tk===true)+'" onclick="suppTick(\''+x.id+'\',true)"'+off+'>'+icon('check',18)+'</button></div>';
+      /* Skipped | Taken as one segmented pair; only the answer given lights up
+         (Ivan, 20 Dec, variant B: «мені подобається він»). */
+      '<div class="spseg" role="group" aria-label="'+esc(t('supp.card.answer'))+'">'+
+      '<button class="spno" aria-label="'+esc(t('supp.card.skip'))+'" aria-pressed="'+(tk===false)+'" onclick="suppTick(\''+x.id+'\',false)"'+off+'>'+icon('close',16)+'</button>'+
+      '<button class="spck" aria-label="'+esc(t('supp.card.taken'))+'" aria-pressed="'+(tk===true)+'" onclick="suppTick(\''+x.id+'\',true)"'+off+'>'+icon('check',16)+'</button></div></div>';
   });
   /* what runs out, and where the next injection goes */
   suppCustom().forEach(function(c){
