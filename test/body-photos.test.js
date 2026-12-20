@@ -144,7 +144,7 @@ const REFUSED=`navigator.mediaDevices.getUserMedia=function(){return Promise.rej
       ST.profile.bp=ST.profile.bp.filter(x=>x.date==='2026-12-06');save();
       const out={};
       ['front','side'].forEach(function(pose){NAV=[{screen:'body',params:{}},{screen:'bpCam',params:{pose:pose}}];render();
-        out[pose]={ghost:!!document.querySelector('.bpghost'),svg:!!document.querySelector('.bpfig svg'),lines:!!document.querySelector('.bpguide'),frame:!!document.querySelector('.bpframe svg'),tip:!!document.querySelector('.bpposetip svg')&&document.querySelector('.bpposetip span').textContent.length>20}});
+        out[pose]={ghost:!!document.querySelector('.bpghost'),svg:!!document.querySelector('.bpfig svg'),lines:!!document.querySelector('.bpguide'),frame:!!document.querySelector('.bpframe svg'),tip:!!document.querySelector('.bpposetip svg.bpman')&&document.querySelector('.bpposetip span').textContent.length>20}});
       NAV=[];render();
       return out;
     });
@@ -172,7 +172,9 @@ const REFUSED=`navigator.mediaDevices.getUserMedia=function(){return Promise.rej
       const card=document.querySelector('.bhead')&&document.querySelector('.bhead').parentElement.innerText;
       const change=!!document.querySelector('.bhead button');
       msSheet();
-      const tiles=[].map.call(document.querySelectorAll('.bpslot'),b=>({pose:b.dataset.pose,svgs:b.querySelectorAll('svg').length,path:(b.querySelector('svg')||{innerHTML:''}).innerHTML}));
+      const tiles=[].map.call(document.querySelectorAll('.bpslot'),b=>({pose:b.dataset.pose,svgs:b.querySelectorAll('svg').length,path:(b.querySelector('svg')||{innerHTML:''}).innerHTML,
+        man:!!b.querySelector('svg.bpman'),uses:[].map.call(b.querySelectorAll('use'),u=>(u.getAttribute('href')||'').replace(/^#mtsprite-[mf]-/,'')),
+        drawn:[].map.call(b.querySelectorAll('use'),u=>{const g=document.querySelector(u.getAttribute('href'));return g?g.querySelectorAll('path').length:0})}));
       bpSlotTap('front');
       const first={open:document.querySelector('.bprulebox').open,rules:document.querySelectorAll('.bprule').length,icons:document.querySelectorAll('.bprule svg').length};
       bpRulesDone();const seen=ST.settings.bpRulesSeen;
@@ -184,6 +186,14 @@ const REFUSED=`navigator.mediaDevices.getUserMedia=function(){return Promise.rej
       is(tips.hasCard,true); is(tips.change,false);
       is(tips.tiles.map(x=>[x.pose,x.svgs]),[['front',1],['side',1],['back',1]]);
       ok(new Set(tips.tiles.map(x=>x.path)).size===3,'the three tiles show the same picture');
+    });
+    /* Ivan, 15 Dec, of the measurements sheet: «Немає маникена тут. Я писав про це давно». An empty tile showed a
+       stick figure; it shows the app's mannequin — the front and the back from the thumbnails' shared sprite, the
+       silhouette and the muscles, nothing lit — and the side its profile in the same greys. */
+    t(lang+': no mannequin on the empty photo tiles — each tile shows the mannequin of its pose',function(){
+      is(tips.tiles.map(x=>[x.pose,x.man]),[['front',true],['side',true],['back',true]]);
+      is(tips.tiles[0].uses,['sf','af']); is(tips.tiles[2].uses,['sb','ab']);
+      ok(tips.tiles[0].drawn.every(n=>n>0)&&tips.tiles[2].drawn.every(n=>n>0),'the sprite the tiles point at is not on the page: '+JSON.stringify(tips.tiles.map(x=>x.drawn)));
       is(tips.first,{open:true,rules:6,icons:6}); is(tips.seen,true); is(tips.later,{open:false,rules:6});
     });
 

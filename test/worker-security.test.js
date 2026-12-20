@@ -531,6 +531,60 @@ t('the sign-in letter is sent with a deadline: a Resend that never answers is gi
   if(!sig.aborted)sig.dispatchEvent(new Event('abort'));
   is((await p).status,502);
 });
+/* ---------- a published workout is changed only by the person who posted it ----------
+   A workout's id is the table's primary key and comes from the app, so the
+   same id sent by another account updated the first person's row in place:
+   its title and exercises then showed in their friends' feeds as theirs. */
+const WK=(id,title)=>({workouts:[{id,date:'2026-12-08',title,meso:'M1',week:2,duration_min:50,volume_kg:4200,sets:18,payload:{exercises:[{name:'Squat',sets:4}]}}]});
+const wrow=(W,id)=>W.DB.db.prepare('SELECT user_id,title,volume_kg FROM workouts WHERE id=?').get(id)||null;
+
+t('another account cannot change a workout someone else published',async()=>{
+  const W=await boot(), a=W.user('anna'), b=W.user('bjorn');
+  is((await W.call('POST','workouts',WK('wa1','Legs'),a)).data,{saved:1,refused:[]});
+  const r=await W.call('POST','workouts',WK('wa1','Changed'),b);
+  is(wrow(W,'wa1'),{user_id:a.id,title:'Legs',volume_kg:4200},'her row is as she posted it');
+  is(r.status,200,'answered, so the app does not resend it forever');
+  is(r.data,{saved:0,refused:['wa1']},'the answer says the id was refused');
+});
+
+t('the person who posted a workout can still update it',async()=>{
+  const W=await boot(), a=W.user('anna'), b=W.user('bjorn');
+  await W.call('POST','workouts',WK('wa1','Legs'),a);
+  await W.call('POST','workouts',WK('wb1','Push'),b);
+  const r=await W.call('POST','workouts',{workouts:[...WK('wa1','Legs and core').workouts,...WK('wa2','Pull').workouts]},a);
+  is(r.data,{saved:2,refused:[]});
+  is(wrow(W,'wa1').title,'Legs and core'); is(wrow(W,'wa2').user_id,a.id);
+  /* A mixed batch: her own ids are saved, the other person's is not. */
+  const m=await W.call('POST','workouts',{workouts:[...WK('wa1','Legs again').workouts,...WK('wb1','Not his').workouts]},a);
+  is(m.data,{saved:1,refused:['wb1']});
+  is([wrow(W,'wa1').title,wrow(W,'wb1').title,wrow(W,'wb1').user_id],['Legs again','Push',b.id]);
+});
+
+/* ---------- the letter's link signs in only from its own page ----------
+   The sign-in form was accepted from any site, so a page elsewhere could
+   post a valid link token and sign the visitor's browser into an account
+   they did not choose. The /login page posts same-origin; nothing else may. */
+t('a sign-in link posted from another site does not sign the browser in',async()=>{
+  const M=mailbox(), W=await boot({net:M.net,env:MAILENV});
+  await W.call('POST','auth/request',{email:'ivan@example.no'});
+  const {token}=M.last();
+  const post=h=>W.fetchRaw(new Request('https://overhuman.app/api/auth/browser-login',{method:'POST',
+    headers:Object.assign({'content-type':'application/x-www-form-urlencoded'},h),body:'t='+token}));
+  const sessions=()=>W.DB.db.prepare('SELECT COUNT(*) n FROM sessions').get().n, before=sessions();
+  for(const h of [{'sec-fetch-site':'cross-site','origin':'https://elsewhere.example'},
+                  {'sec-fetch-site':'same-site','origin':'https://www.overhuman.app'},
+                  {'origin':'https://elsewhere.example'},
+                  {'origin':'null'}]){
+    const r=await post(h);
+    is(r.status,403,'from '+JSON.stringify(h));
+    ok(!r.headers.get('location'),'no hand-over code is given');
+  }
+  is(W.DB.db.prepare('SELECT used_at FROM login_codes').get().used_at,null,'the link is not spent');
+  const own=await post({'sec-fetch-site':'same-origin','origin':'https://overhuman.app'});
+  is(own.status,303,'the person opening their own letter still signs in');
+  ok(/^\/\?signin=/.test(own.headers.get('location')||''));
+  is(sessions(),before,'no session until the app trades the code');
+});
 (async()=>{
   for(const [n,f] of T){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
   console.log(`\n${pass} passed, ${fail} failed`);

@@ -44,12 +44,15 @@ export const ERASE = [
   ['workout_photos',   'DELETE FROM workout_photos WHERE user_id = ?1 OR workout_id IN (SELECT id FROM workouts WHERE user_id = ?1)'],
   ['workouts',         'DELETE FROM workouts WHERE user_id = ?1'],
   ['friends',          'DELETE FROM friends WHERE user_id = ?1 OR friend_id = ?1'],
+  ['reactions',        'DELETE FROM reactions WHERE user_id = ?1 OR message_id IN (SELECT id FROM messages WHERE from_id = ?1 OR to_id = ?1)'],
   ['messages',         'DELETE FROM messages WHERE from_id = ?1 OR to_id = ?1'],
   ['consents',         'DELETE FROM consents WHERE user_id = ?1'],
   ['account_age',      'DELETE FROM account_age WHERE user_id = ?1'],
   ['ai_minor_log',     'DELETE FROM ai_minor_log WHERE user_id = ?1'],
   ['blocks',           'DELETE FROM blocks WHERE user_id = ?1 OR blocked_id = ?1'],
   ['reports',          'DELETE FROM reports WHERE reporter_id = ?1 OR target_user_id = ?1'],
+  ['mod_holds',        'DELETE FROM mod_holds WHERE target_user_id = ?1'],
+  ['mod_actions',      'DELETE FROM mod_actions WHERE user_id = ?1'],
   ['invite_reminded',  'DELETE FROM invite_reminded WHERE invite_id IN (SELECT id FROM invites WHERE host_id = ?1)'],
   ['invite_guests',    'DELETE FROM invite_guests WHERE user_id = ?1 OR invite_id IN (SELECT id FROM invites WHERE host_id = ?1)'],
   ['invites',          'DELETE FROM invites WHERE host_id = ?1'],
@@ -143,9 +146,15 @@ export async function accountRoute(env, me, p, method, body, dep) {
   const row = await env.DB.prepare('SELECT code_hash, tries, expires_at FROM account_erase WHERE user_id = ?1').bind(me.id).first();
   if (!row || row.expires_at <= t) return out({ error: 'erase.code' }, 400);
   if (row.tries >= ERASE_TRIES) return out({ error: 'erase.locked' }, 429);
+  /* The try is claimed before the code is compared, in one statement, so
+     answers sent at the same moment cannot all read the same count. */
+  const claim = await env.DB.prepare(
+    'UPDATE account_erase SET tries = tries + 1 WHERE user_id = ?1 AND tries < ?2 AND expires_at > ?3 RETURNING tries'
+  ).bind(me.id, ERASE_TRIES, t).first();
+  if (!claim) return out({ error: 'erase.locked' }, 429);
   if (!sameHex(await eraseHash(me.id, code), row.code_hash)) {
-    await env.DB.prepare('UPDATE account_erase SET tries = tries + 1 WHERE user_id = ?1').bind(me.id).run();
-    return out({ error: row.tries + 1 >= ERASE_TRIES ? 'erase.locked' : 'erase.code' }, row.tries + 1 >= ERASE_TRIES ? 429 : 400);
+    const locked = claim.tries >= ERASE_TRIES;
+    return out({ error: locked ? 'erase.locked' : 'erase.code' }, locked ? 429 : 400);
   }
   /* All or nothing (one batch). If it fails, nothing went; say so in a code. */
   try { await eraseUser(env, me); }

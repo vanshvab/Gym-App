@@ -2,6 +2,13 @@
 
 Area: architecture, worker/API, sync, CI, `scripts/ship.sh` and the merge queue (`docs/team/areas.md`).
 
+## Batch programme (15 Dec, Ivan: "add a workflow_dispatch workflow ... opens a PR with the results, plus a cost line"; "Stop the whole programme at $90 spent.")
+- `.github/workflows/batch.yml` (dispatch only: job, mode pilot|full, batch_id to resume) → `scripts/batch/run.js` → PR `batch/<job>-<mode>-<run_id>`, no auto-merge, `docs/batch/**` only (`publish.sh` refuses anything else; falls back to the compare link if GITHUB_TOKEN may not open PRs).
+- Jobs (`scripts/batch/jobs/`): catalogue (alias muscles, Sonnet), strings (en+uk review, Sonnet; plus `mix-scan.js` and `mix-render.js` at $0), sources (Opus + web_search/web_fetch), stores (Sonnet per item + one Opus judgement, two batches), food (script + Haiku), formulas (Opus), texts (Sonnet on script-picked candidates). No security job: the repo is public.
+- Money: `lib.js` (prices, ceiling, cap). Ledger `docs/batch/ledger.json`, also on branch `batch/ledger` (pushed at submit with the ceiling, at the end with the real cost) so an unmerged PR still counts. Refused when spent + ceiling > $90.
+- The key: only the "Run the batch" step; SDK pinned in `scripts/batch/package-lock.json`, installed in an earlier step with scripts off; children get an env without it. Test: `test/ci-batch.test.js`.
+- Open: never dispatched from a session (the proxy blocks Actions); the first pilot is Ivan's. A PR opened by GITHUB_TOKEN gets no `ci` run (GitHub does not trigger workflows from it): close and reopen it to run ci before merging, or leave it unmerged (the ledger branch holds the spend).
+
 ## Landed
 - **Merge queue**, `scripts/ship-queue.js`:
   - Commits: b2986e8 (the queue), 75d114f (a test that a ticket adds no longer counts as "main itself fails").
@@ -33,6 +40,7 @@ Area: architecture, worker/API, sync, CI, `scripts/ship.sh` and the merge queue 
 - New job `setup` (beside `plan`) restores or fetches Playwright + CfT and the apt .debs (key: package list + ImageOS/ImageVersion) and is the only job that saves either cache. Shards restore and only install (`scripts/ci-setup.sh`; a shard on another runner image, or with nothing restored, fetches its own, bounded by ci-fetch.sh).
 - `scripts/ci-shard.js` times a shard as run-tests.js runs it: @serial files whole + max(rest / 4, longest). Raw sums had put desktop + week-build (both @serial) on one shard: 623 s. Weights refreshed from 6 green main runs (36 shard logs) + 2 PR runs for the 12 tests new today: 457 of 457 measured.
 - SHARDS 6 -> 10. Floor now: `scrim-sweep-sheets` (~532 s) and `scrim-guard` (~513 s) each alone on a shard; the other 8 plan at ~387 s. Under 5 min needs those two files split (zone `any`, not done here).
+- Then (coordinator, same goal) the two floor files were split for CI speed: `scrim-guard` into 3 parts (source+guard+settings sheets+reloads / pills en / pills uk), `scrim-sweep-sheets` into 3 (cases dealt round-robin). Case bodies live unchanged in `test/scrim-cases.js`; `node <part> --list` prints a part's cases; `test/scrim-split.test.js` enumerates the old files' 139 + 176 cases by hand and fails on a case in no part or in two. Weights of the parts are the CI-measured whole files divided by case count (refresh from the next main run). Plan: 10 shards at ~338 s each.
 - Tests: `test/ci-shard.test.js` (bound proven for the new model, hand-worked shard times, the 623 s regression), `test/ci-fetch.test.js` (rules now over both jobs + ci-setup.sh; the ".." path and a saving shard are red).
 - This session's Chrome is 158.0.8127.88, ci.yml pins .107: `CI pins the browser this machine runs` is red HERE only (green on CI); not changed.
 

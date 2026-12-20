@@ -45,6 +45,7 @@ async function loadCrew(){
   try{CREWDATA[k]=await api(route);CREWERR[k]=null}catch(e){CREWDATA[k]=null;CREWERR[k]=e}
   delete CREWBUSY[k];
   if(CREW===k)renderBg();
+  if(CREWDATA[k])safNoticeCheck();
 }
 
 /* ---------- feed ---------- */
@@ -145,7 +146,7 @@ async function sendComment(){
     c.list=(await api('comments?workout_id='+encodeURIComponent(c.id))).comments||[];
     commCount(c.id,c.list.length);
     commDraw();render();
-  }catch(e){c.draft=body;toast(e.message)}
+  }catch(e){c.draft=body;if(!safModErr(e))toast(e.message)}
 }
 async function delComment(cid){
   const c=COMM; if(!c)return;
@@ -262,42 +263,97 @@ function unfriend(handle,name){
    One sheet of actions for a person or something of theirs, then the next
    step drawn into the same sheet (a popup never opens over another): the
    reasons, then the thank-you with the offer to block. Choices only, no
-   typing. o = {handle, name?, kind: 'workout'|'comment'|'user', id?,
+   typing. o = {handle, name?, kind: 'workout'|'comment'|'message'|'user', id?,
    friend?, back?} — back:'comments' returns to the comments sheet once the
-   report is sent. */
+   report is sent.
+   Reasons, their order and the owner's actions: domain/moderation.js (Ivan,
+   15 Dec: «Мають бути репорти на людей. Якщо вони щось продають чи спамлять,
+   чи пропагандою займаються, ображають інших і так далі»). */
 let SAF=null;
-/* code → key, each key written out whole (test/strings.test.js) */
-const SAF_WHY={spam:'crew.why.spam',abuse:'crew.why.abuse',sexual:'crew.why.sexual',hate:'crew.why.hate',violence:'crew.why.violence',other:'crew.why.other'};
+/* code → key, each key written out whole (test/strings.test.js); the sheet's order is MOD_REASONS */
+const SAF_WHY={spam:'crew.why.spam',selling:'crew.why.selling',abuse:'crew.why.abuse',hate:'crew.why.hate',propaganda:'crew.why.propaganda',
+  sexual:'crew.why.sexual',violence:'crew.why.violence',impersonation:'crew.why.impersonation',minor:'crew.why.minor',other:'crew.why.other'};
+const SAF_WHYD={spam:'crew.whyd.spam',selling:'crew.whyd.selling',abuse:'crew.whyd.abuse',hate:'crew.whyd.hate',propaganda:'crew.whyd.propaganda',
+  sexual:'crew.whyd.sexual',violence:'crew.whyd.violence',impersonation:'crew.whyd.impersonation',minor:'crew.whyd.minor',other:'crew.whyd.other'};
 const SAF_KIND={comment:'crew.kind.comment',message:'crew.kind.message',workout:'crew.kind.workout',user:'crew.kind.user'};
 function safMore(o){SAF=o;safDraw()}
+/* The one "⋯" for a person or something of theirs, wherever they appear —
+   a feed card, a comment, a chat, a request, a row of people found. Opens the
+   same sheet: report, block, and unfriend for a friend.
+   o as safMore's; opt {size, cls}. */
+function safMenu(o,opt){
+  const p=opt||{}, q={handle:String(o.handle||''),kind:o.kind||'user'};
+  if(o.id!=null)q.id=String(o.id);
+  if(o.name)q.name=String(o.name).replace(/['"<>]/g,'');
+  if(o.friend)q.friend=true;
+  if(o.back)q.back=String(o.back);
+  return'<button type="button" class="iconbtn plain safmenu'+(p.cls?' '+p.cls:'')+'" aria-label="'+esc(t('crew.more'))+'" '+
+    'onclick="safMore('+esc(JSON.stringify(q))+')">'+icon('more',p.size||20)+'</button>';
+}
 /* Where "Back" and "Done" return to: the comments sheet this came from, or nowhere. */
 function safDone(){const o=SAF;SAF=null;if(o&&o.back==='comments'&&COMM)commDraw();else closeSheet()}
 function safDraw(){
   const o=SAF; if(!o)return;
   const h=o.handle, rows=[];
-  const what={workout:t('crew.reportPost'),comment:t('crew.reportComment'),user:t('crew.reportUser',{h:h})}[o.kind];
+  const what={workout:t('crew.reportPost'),comment:t('crew.reportComment'),message:t('crew.reportMessage'),user:t('crew.reportUser',{h:h})}[o.kind];
   if(what)rows.push(uiRow({label:esc(what),raw:true,pic:uiPic('warn'),onclick:'safReasons()',cls:'safreport'}));
+  /* In their conversation: one of the messages they sent, picked from the last few. */
+  if(o.kind==='user'&&safTheirs(h).length)rows.push(uiRow({label:esc(t('crew.reportMessage')),raw:true,pic:uiPic('comment'),onclick:'safMsgPick()',cls:'safreportmsg'}));
   rows.push(uiRow({label:esc(t('crew.block',{h:h})),raw:true,pic:uiPic('close'),onclick:'safBlockAsk()',cls:'safblock'}));
   if(o.friend)rows.push(uiRow({label:esc(t('crew.unfriend')),raw:true,pic:uiPic('trash'),onclick:"SAF=null;unfriend('"+esc(h)+"','"+esc(o.name||h).replace(/'/g,'')+"')",cls:'safunfriend'}));
   sheet('<div class="safsheet">'+uiStack('<h3>@'+usr(h)+'</h3>',uiList(rows),uiBtn(t(o.back?'crew.back':'crew.cancel'),'safDone()'))+'</div>');
 }
+/* The messages the other person sent in the open conversation, newest first. */
+function safTheirs(h){
+  const d=CHAT&&CHAT.handle===h&&CHAT.data;
+  return d&&Array.isArray(d.messages)?d.messages.filter(function(m){return!m.mine&&!m.pending}).slice(-8).reverse():[];
+}
+function safMsgPick(){
+  const o=SAF; if(!o)return;
+  const list=safTheirs(o.handle);
+  sheet('<div class="safsheet">'+uiStack('<h3>'+esc(t('crew.pickMessage'))+'</h3>',
+    uiList(list.map(m=>uiRow({label:usr(String(m.body||'').slice(0,120)),raw:true,sub:esc(commWhen(m.at)),
+      onclick:"safMsgSet('"+esc(String(m.id))+"')",cls:'safmsg'}))),
+    uiBtn(t('crew.back'),'safDraw()'))+'</div>');
+}
+function safMsgSet(id){
+  const o=SAF; if(!o)return;
+  SAF=Object.assign({},o,{kind:'message',id:id,from:o});
+  safReasons();
+}
 function safReasons(){
   const o=SAF; if(!o)return;
+  const order=typeof MOD_REASONS!=='undefined'?MOD_REASONS:Object.keys(SAF_WHY);
   sheet('<div class="safsheet">'+uiStack('<h3>'+esc(t('crew.why'))+'</h3>',
-    uiList(Object.keys(SAF_WHY).map(k=>uiRow({label:esc(t(SAF_WHY[k])),raw:true,onclick:"safSend('"+k+"',this)",cls:'safwhy','attr':'data-why="'+k+'"'}))),
-    uiBtn(t('crew.back'),'safDraw()'))+'</div>');
+    uiList(order.filter(k=>SAF_WHY[k]).map(k=>uiRow({label:esc(t(SAF_WHY[k])),raw:true,sub:esc(t(SAF_WHYD[k])),
+      onclick:"safSend('"+k+"',this)",cls:'safwhy','attr':'data-why="'+k+'"'}))),
+    uiBtn(t('crew.back'),o.from?'safBackFrom()':'safDraw()'))+'</div>');
+}
+/* Back from the reasons for a message picked out of a conversation: the person's sheet again. */
+function safBackFrom(){if(SAF&&SAF.from)SAF=SAF.from;safDraw()}
+/* What was reported leaves the reporter's screen at once; the server hides it from them too. */
+function safHideLocal(o){
+  if(o.kind==='comment'&&COMM&&Array.isArray(COMM.list)){COMM.list=COMM.list.filter(function(m){return m.id!==o.id});commCount(COMM.id,COMM.list.length)}
+  if(o.kind==='workout'&&CREWDATA.feed&&Array.isArray(CREWDATA.feed.feed))CREWDATA.feed.feed=CREWDATA.feed.feed.filter(function(w){return w.id!==o.id});
+  if(o.kind==='message'&&CHAT&&CHAT.data&&Array.isArray(CHAT.data.messages)){
+    CHAT.data.messages=CHAT.data.messages.filter(function(m){return String(m.id)!==String(o.id)});
+    if(document.getElementById('thread'))chatRedraw();
+  }
 }
 async function safSend(reason,el){
   const o=SAF; if(!o)return;
   try{
     await uiBusy(el,()=>api('reports',{method:'POST',body:{kind:o.kind,id:o.kind==='user'?o.handle:o.id,reason:reason}}));
     if(SAF!==o)return;
+    safHideLocal(o);
+    if(o.kind==='workout'&&CREW==='feed')renderBg();
     sheet('<div class="safsheet safthanks">'+uiStack('<h3>'+esc(t('crew.done'))+'</h3>','<p class="sm">'+esc(t('crew.reported'))+'</p>',
       uiBtn(t('crew.block',{h:o.handle}),'safBlockAsk()','danger'),uiBtn(t('crew.done'),'safDone()','primary'))+'</div>');
   }catch(e){toast(safErr(e),{kind:'warn'})}
 }
 function safErr(e){
-  const k={'report.own':'crew.err.report.own','report.gone':'crew.err.report.gone','report.many':'crew.err.report.many'}[e&&e.code];
+  const k={'report.own':'crew.err.report.own','report.gone':'crew.err.report.gone','report.many':'crew.err.report.many',
+    'mod.suspended':'crew.err.mod.suspended','mod.banned':'crew.err.mod.banned'}[e&&e.code];
   return t(k||'crew.err.other');
 }
 function safBlockAsk(){
@@ -336,29 +392,95 @@ async function safUnblock(h,el){
   }catch(e){toast(safErr(e),{kind:'warn'})}
 }
 /* The owner's queue: what was reported, by whom, about whom, and the copy of
-   it kept when it was reported. Remove takes the content; dismiss closes. */
+   it kept when it was reported. Urgent first (a minor's safety, or hidden from
+   everyone after several reports). Remove takes the content; warn, suspend and
+   ban take it too and tell the person why, with where to appeal; dismiss closes. */
 async function safReports(){
   sheet('<div class="safsheet">'+uiStack('<h3>'+esc(t('crew.reports'))+'</h3>',uiWait(t('crew.loading')))+'</div>');
   let list=null;
   try{list=(await api('reports')).reports||[]}catch(e){toast(safErr(e),{kind:'warn'});return}
   if(!$('#scrim .safsheet'))return;
   sheet('<div class="safsheet">'+uiStack('<h3>'+esc(t('crew.reports'))+'</h3>',
-    list.length?list.map(r=>'<div class="card safrep">'+uiStack(
-      '<b class="sm">'+esc(t(SAF_KIND[r.kind]||SAF_KIND.user))+'</b>',
-      '<span class="tiny dim">'+esc(t('crew.reportBy',{by:r.by||'—',about:r.about||'—',why:t(SAF_WHY[r.reason]||SAF_WHY.other)}))+'</span>',
+    list.length?list.map(r=>'<div class="card safrep'+(r.urgent?' urgent':'')+'" data-rid="'+esc(r.id)+'">'+uiStack(
+      '<b class="sm">'+(r.urgent?'<span class="pill bad safurgent">'+esc(t('crew.urgent'))+'</span> ':'')+esc(t(SAF_KIND[r.kind]||SAF_KIND.user))+'</b>',
+      '<span class="tiny dim">'+esc(t('crew.reportBy',{by:r.by||'—',about:r.about||'—',why:t(SAF_WHY[r.reason]||SAF_WHY.other)}))+
+        (r.people>1?' · '+esc(t('crew.people',{n:r.people})):'')+(r.held?' · '+esc(t('crew.held')):'')+'</span>',
       '<p class="sm safcopy">'+usr(r.content||'')+'</p>',
       '<div class="k-chips">'+(r.kind==='user'?'':uiBtn(t('crew.remove'),"safResolve('"+esc(r.id)+"','remove',this)",'danger sm'))+
+        uiBtn(t('crew.warn'),"safResolve('"+esc(r.id)+"','warn',this)",'sm')+
+        uiBtn(t('crew.suspend',{n:MOD_SUSPEND_DAYS}),"safResolveAsk('"+esc(r.id)+"','suspend','"+esc(r.about||'')+"')",'danger sm')+
+        uiBtn(t('crew.ban'),"safResolveAsk('"+esc(r.id)+"','ban','"+esc(r.about||'')+"')",'danger sm')+
         uiBtn(t('crew.dismiss'),"safResolve('"+esc(r.id)+"','dismiss',this)",'sm')+'</div>')+'</div>').join('')
       :'<p class="sm muted">'+esc(t('crew.reportsNone'))+'</p>',
     uiBtn(t('crew.done'),'closeSheet()'))+'</div>');
 }
+/* Suspend and ban ask first: they take away posting, comments and messages. */
+function safResolveAsk(id,action,h){
+  confirmSheet(t(action==='ban'?'crew.banQ':'crew.suspendQ',{h:h||'—'}),
+    t(action==='ban'?'crew.banWhat':'crew.suspendWhat',{n:MOD_SUSPEND_DAYS}),t(action==='ban'?'crew.ban':'crew.suspend',{n:MOD_SUSPEND_DAYS}),
+    function(){safResolve(id,action,null)});
+}
 async function safResolve(id,action,el){
   try{
-    await uiBusy(el,()=>api('reports/resolve',{method:'POST',body:{id:id,action:action}}));
+    const go=()=>api('reports/resolve',{method:'POST',body:{id:id,action:action}});
+    await (el?uiBusy(el,go):go());
     CREWDATA.friends=undefined;delete CREWBUSY.friends;
     safReports();
     if(CREW==='friends')render();
   }catch(e){toast(safErr(e),{kind:'warn'})}
+}
+
+/* ---------- what the owner decided about me (DSA Art. 17) ----------
+   A decision about a person comes with its reasons: what was decided, on which
+   rule, about what, when, whether a person or the app decided it, until when,
+   and where to appeal. It never says who reported. Asked for once a visit when
+   the crew opens, and again when the server refuses a post, comment or message
+   because the account is suspended or banned. */
+let SAFNOTE=null;                      // {notices, restricted, appeal} while the sheet is open
+let SAFNOTE_ASKED=false;
+async function safNoticeCheck(force){
+  if(!force&&SAFNOTE_ASKED)return;
+  SAFNOTE_ASKED=true;
+  let r=null; try{r=await api('mod/notice')}catch(e){return}
+  if(!r||(!(r.notices||[]).length&&!(force&&r.restricted)))return;
+  /* A popup never opens over another: wait for the next visit if one is up. */
+  if(!force&&document.querySelector('#scrim .sheetc'))return;
+  SAFNOTE=r;safNoticeDraw();
+}
+function safNoticeOne(n,appeal){
+  const until=n.until?fmtD(new Date(n.until).toISOString().slice(0,10)):'';
+  const head={hold:'crew.mod.hold',remove:'crew.mod.remove',warn:'crew.mod.warn',suspend:'crew.mod.suspend',ban:'crew.mod.ban'}[n.action]||'crew.mod.remove';
+  const body={hold:'crew.mod.holdWhat',remove:'crew.mod.removeWhat',warn:'crew.mod.warnWhat',suspend:'crew.mod.suspendWhat',ban:'crew.mod.banWhat'}[n.action]||'crew.mod.removeWhat';
+  const when=fmtD(new Date(n.at||Date.now()).toISOString().slice(0,10));
+  return'<div class="card safnote" data-act="'+esc(n.action)+'">'+uiStack(
+    '<h3>'+esc(t(head,{date:until}))+'</h3>',
+    '<p class="sm">'+esc(t(body))+'</p>',
+    '<p class="sm safrule"><b>'+esc(t('crew.mod.rule',{rule:t(SAF_WHY[n.reason]||SAF_WHY.other)}))+'</b><br>'+esc(t(SAF_WHYD[n.reason]||SAF_WHYD.other))+'</p>',
+    n.kind?'<p class="tiny dim">'+esc(t('crew.mod.about',{kind:t(SAF_KIND[n.kind]||SAF_KIND.user)}))+'</p>':'',
+    n.content?'<p class="sm safcopy">'+usr(n.content)+'</p>':'',
+    '<p class="tiny dim">'+esc(t(n.action==='hold'?'crew.mod.auto':'crew.mod.person',{date:when}))+'</p>',
+    '<p class="sm safappeal">'+esc(t('crew.mod.appeal',{mail:appeal}))+'</p>')+'</div>';
+}
+function safNoticeDraw(){
+  const r=SAFNOTE; if(!r)return;
+  const appeal=r.appeal||MOD_APPEAL, list=(r.notices||[]).slice();
+  /* Refused while suspended, with the notice already read: the decision in force, again. */
+  if(!list.length&&r.restricted)list.push({action:r.restricted.action,reason:r.restricted.reason,until:r.restricted.until,at:null});
+  sheet('<div class="safsheet safnotice">'+uiStack(list.map(n=>safNoticeOne(n,appeal)).join(''),
+    '<a class="btn safmail" href="mailto:'+esc(appeal)+'">'+esc(t('crew.mod.write'))+'</a>',
+    uiBtn(t('crew.mod.ok'),'safNoticeRead()','primary'))+'</div>');
+}
+async function safNoticeRead(){
+  const r=SAFNOTE; SAFNOTE=null; closeSheet();
+  if(!r)return;
+  for(const n of (r.notices||[]))if(n.id){try{await api('mod/notice',{method:'POST',body:{id:n.id}})}catch(e){}}
+}
+/* A refusal because the account is suspended or banned: the reasons, not a bare error. */
+function safModErr(e){
+  if(!e||(e.code!=='mod.suspended'&&e.code!=='mod.banned'))return false;
+  toast(safErr(e),{kind:'warn'});
+  safNoticeCheck(true);
+  return true;
 }
 
 /* ---------- messages ---------- */
@@ -526,7 +648,7 @@ async function sendMsg(){
   }catch(e){
     CHAT.pending=(CHAT.pending||[]).filter(function(x){return x.id!==tmp.id});
     CHAT.draft=body;if(el){el.value=body;chatGrow(el)}chatRedraw();
-    toast(e.message);
+    if(!safModErr(e))toast(e.message);
   }
 }
 
@@ -560,7 +682,8 @@ function renderInvites(d){
   });
   return h+'</div>';
 }
-async function newInvite(){
+/* pre: the nickname already ticked (from a friend's profile). */
+async function newInvite(pre){
   if(!CREWDATA.friends){try{CREWDATA.friends=await api('friends')}catch(e){}}
   const fr=((CREWDATA.friends||{}).friends||[]).filter(f=>f.status==='accepted');
   if(!fr.length){toast(t('crew.addFirst'));setCrew('friends');return}
@@ -571,7 +694,7 @@ async function newInvite(){
     '<label class="field"><span>'+esc(t('crew.where'))+'</span><input type="text" id="iv_pl" placeholder="'+esc(t('crew.wherePh'))+'"></label>'+
     '<label class="field"><span>'+esc(t('crew.note'))+'</span><input type="text" id="iv_nt" placeholder="'+esc(t('crew.notePh'))+'"></label>'+
     '<div class="sectitle">'+esc(t('crew.whoCall'))+'</div><div id="iv_g">'+
-    fr.map(f=>'<div class="lrow"><button class="chk" id="g_'+esc(f.handle)+'" aria-checked="false" '+
+    fr.map(f=>'<div class="lrow"><button class="chk" id="g_'+esc(f.handle)+'" aria-checked="'+(f.handle===pre)+'" '+
       'onclick="var b=this;b.setAttribute(\'aria-checked\',b.getAttribute(\'aria-checked\')===\'true\'?\'false\':\'true\')">✓</button>'+
       '<span class="grow sm">'+usr(f.name||f.handle)+' <span class="dim">@'+esc(f.handle)+'</span></span></div>').join('')+'</div>'+
     '<button class="btn block primary" onclick="createInvite()">'+esc(t('crew.sendInvite'))+'</button>'+

@@ -220,6 +220,7 @@ ai          worker/mcp.js
 body        public/js/domain/bodyfat.js
 body        public/js/domain/photofat.js
 body        public/js/domain/body-map.js
+body        public/js/domain/moderation.js
 body        public/js/data/photos.js
 body        public/js/data/avatars.js
 body        public/js/data/body-*.js

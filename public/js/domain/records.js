@@ -134,7 +134,7 @@ function sessionStats(sess){
   (sess.entries||[]).forEach(en=>{if(!entryCounted(en))return;   /* a timed block is no set (audit T6) */
     ((en&&en.sets)||[]).forEach(x=>{
     if(!(isWork(x)||(cw&&x.warm&&x.done!==false&&x.reps>0)))return;
-    vol+=(x.w||0)*(x.reps||0);sets++})});
+    vol+=setTon(en.exId,x);sets++})});
   const st=sessionStim(sess);
   return{vol:Math.round(vol),sets,stim:st.stim,unrated:st.unrated};
 }

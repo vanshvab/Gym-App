@@ -66,6 +66,22 @@ Written 14 Dec, 19:30. A2 has stopped and the work moves to Claude Code. A fresh
    - "Keep mine" hides it;
    - the second device shows the same.
 
+## Caffeine of the day (15 Dec, branch `claude/caffeine-day`, waiting for Ivan's yes on the pictures)
+
+- Ivan, 15 Dec: coffee and energy drinks are logged as food; under the water card only the day's caffeine and the
+  time of the last dose («Да-да-да, було б чудово»).
+- Domain (`domain/nutrients.js`): `caffeineDay(d)` → `{mg, last, lastMin, items}`; the entry's own `nut.caffeine`
+  first, else `CAF_TYPICAL` by base food or name (S117), else nothing; decaf, herbal tea and coffee-flavoured foods
+  never get a figure (`CAF_NOT`). Time = the entry's `t`, else its meal's time. `CAF_EFSA` (S115), `CAF_SLEEP_GAP`
+  and `cafLate` (S116) are the one 8-hour rule: `suppNotes` reads it too (and now treats a bedtime after midnight as
+  that night's — before, a 00:30 bedtime made an 08:00 dose "late").
+- Rule E: `suppNotes` warns on caffeine logged late today; `recoveryPatternsCalc` (brains zone, touched minimally)
+  says a caffeine pattern only with 5 late and 5 other logged days and nights 20 min or more shorter.
+- UI: `caffeineCard()` / `caffeineInfo()` in `ui/screen-supps.js`, one call in `screen-food.js` (foodui zone), two CSS
+  lines in `index.html` (shared). Pictures: scratchpad `caffeine/`.
+- Open: no real logged day with coffee exists in the repo (the test day is built with `addFood` on the base list's
+  USDA coffee row); USDA/EFSA hosts were refused here, so S115–S117 are marked NOT VERIFIED.
+
 ## Waiting for Ivan's pick
 
 - **N6, protein thresholds.** g/kg on a cut vs maintenance; options in `claude/qa/algo-audit-nutrition.md`. No picture.

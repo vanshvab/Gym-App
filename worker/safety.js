@@ -23,6 +23,31 @@
    and either removes the reported content or dismisses the report. Nobody
    else can: 403.
 
+   MODERATION (Ivan, 15 Dec: «Мають бути репорти на людей. Якщо вони щось
+   продають чи спамлять, чи пропагандою займаються, ображають інших і так
+   далі»; DSA Art. 16 notice and action, Art. 17 statement of reasons). The
+   reasons and numbers are public/js/domain/moderation.js, shared with the phone.
+     - Whatever a person reported is hidden from THEM at once (notHiddenSql).
+     - Nobody but the owner hides anything from others (Ivan, 15 Dec: «не може
+       людина забанити когось просто так. Лише як відгородити себе від особи.
+       Баню повністю я»). When MOD_HOLD_REPORTERS different people reported
+       the same thing within MOD_HOLD_DAYS the owner gets an urgent letter, and
+       it stays visible to everyone who did not report it.
+     - The one exception (the coordinator's proposal, Ivan: «Це ок»): a report
+       about a minor's safety or sexual content (MOD_HOLD_REASONS) holds the
+       thing at once — hidden from everyone but its author until the owner
+       decides (mod_holds) — with an urgent letter and a notice to the author.
+     - Besides remove and dismiss the owner can warn, suspend (MOD_SUSPEND_DAYS:
+       no posting, comments, messages, nor being found — discoverableSql) or
+       ban (the same, for good). Warn, suspend and ban also take the reported
+       content down. Every decision but dismiss is a stamped row of mod_actions
+       (who it is about, what, on which rule, when, until when) and the person
+       reads it as a notice with the rule and where to appeal (MOD_APPEAL).
+     - Nothing the reported person can read names who reported them: the
+       notice carries the decision and the rule, never a reporter.
+     - One reporter makes at most REPORTS_PER_DAY reports a day and at most
+       REPORTS_PER_PERSON_DAY about one person.
+
    Routes (all need a session; the router has answered 401 already):
      GET    /api/blocks                          → {blocked:[{handle,name,at}]}
      POST   /api/blocks    {handle}              → {status:'blocked'}
@@ -30,16 +55,26 @@
      POST   /api/reports   {kind,id,reason}      → {ok:true}
             kind: comment | message | workout (id = its id) | user (id = nickname)
      GET    /api/reports                         → {reports:[…]}       owner only
-     POST   /api/reports/resolve {id,action}     → {ok:true}           owner only
+     POST   /api/reports/resolve {id,action,reason?} → {ok:true}       owner only
             action: remove (the comment, message or workout goes) | dismiss
+                    | warn | suspend | ban (the content goes too, when there is any);
+            reason: the rule the decision rests on, the report's own by default
+     GET    /api/mod/notice                      → {notices:[…], restricted, appeal}
+            the decisions about me I have not read yet, and a suspension or ban in force
+     POST   /api/mod/notice {id}                 → {ok:true}           read
    Errors are codes, turned into words on the phone (rule 14). */
 import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
 import { uid } from './lib/crypto.js';
+import MOD from '../public/js/domain/moderation.js';
 
-export const REPORT_REASONS = ['spam', 'abuse', 'sexual', 'hate', 'violence', 'other'];
+/* Every reason, old ones first in meaning: a report stored before the new
+   reasons came keeps reading. The order the sheet shows is MOD.MOD_REASONS. */
+export const REPORT_REASONS = MOD.MOD_REASONS.slice();
 export const REPORT_KINDS = ['comment', 'message', 'workout', 'user'];
 export const REPORTS_PER_DAY = 30;            // per person: more than this is not reporting
+export const REPORTS_PER_PERSON_DAY = 5;      // about one person, from one reporter: not a brigade of one
+export const MOD_APPEAL = MOD.MOD_APPEAL;
 const DAY = 24 * 3600 * 1000;
 const CONTENT_MAX = 2000;
 
@@ -55,6 +90,14 @@ export async function safetyTables(env) {
       created_at INTEGER NOT NULL, resolved_at INTEGER, action TEXT,
       UNIQUE (reporter_id, kind, target_id))`),
     e.DB.prepare('CREATE INDEX IF NOT EXISTS idx_reports_open ON reports(status, created_at)'),
+    e.DB.prepare('CREATE INDEX IF NOT EXISTS idx_reports_target ON reports(kind, target_id)'),
+    e.DB.prepare(`CREATE TABLE IF NOT EXISTS mod_holds (
+      kind TEXT NOT NULL, target_id TEXT NOT NULL, target_user_id TEXT NOT NULL, created_at INTEGER NOT NULL,
+      PRIMARY KEY (kind, target_id))`),
+    e.DB.prepare(`CREATE TABLE IF NOT EXISTS mod_actions (
+      id TEXT PRIMARY KEY, user_id TEXT NOT NULL, action TEXT NOT NULL, reason TEXT NOT NULL,
+      kind TEXT, target_id TEXT, content TEXT, created_at INTEGER NOT NULL, until INTEGER, seen_at INTEGER)`),
+    e.DB.prepare('CREATE INDEX IF NOT EXISTS idx_mod_actions_user ON mod_actions(user_id, created_at)'),
   ]));
 }
 
@@ -73,6 +116,42 @@ export async function blockBetween(env, a, b) {
   return results.some(r => r.user_id === a) ? 'by-me' : 'by-them';
 }
 
+/* SQL that is true when the thing in column `idCol` (of `kind`, written by
+   the user in `authorCol`) may be shown to the user bound as `p`: they have
+   not reported it, and it is not held for review — its author still sees it. */
+export const notHiddenSql = (kind, idCol, authorCol, p) =>
+  `NOT EXISTS (SELECT 1 FROM reports rh WHERE rh.kind = '${kind}' AND rh.target_id = ${idCol} AND rh.reporter_id = ${p})` +
+  ` AND (${authorCol} = ${p} OR NOT EXISTS (SELECT 1 FROM mod_holds mh WHERE mh.kind = '${kind}' AND mh.target_id = ${idCol}))`;
+
+/* A suspension in force or a ban, as SQL over mod_actions row `x`. */
+const inForce = `(x.action = 'ban' OR (x.action = 'suspend' AND x.until > CAST(strftime('%s','now') AS INTEGER) * 1000))`;
+
+/* SQL that is true when the user in column `col` may be found by others
+   (suggestions, lists of people, a nickname looked up): not suspended, not
+   banned, and not a profile held for review. */
+export const discoverableSql = col =>
+  `NOT EXISTS (SELECT 1 FROM mod_actions x WHERE x.user_id = ${col} AND ${inForce})` +
+  ` AND NOT EXISTS (SELECT 1 FROM mod_holds mh WHERE mh.kind = 'user' AND mh.target_user_id = ${col})`;
+
+/* The suspension or ban in force for this user, or null:
+   {action, reason, until} (until null for a ban). */
+export async function restriction(env, userId) {
+  await safetyTables(env);
+  const r = await env.DB.prepare(
+    `SELECT x.action, x.reason, x.until FROM mod_actions x WHERE x.user_id = ?1 AND ${inForce}
+      ORDER BY (x.action = 'ban') DESC, x.until DESC LIMIT 1`
+  ).bind(userId).first();
+  return r ? { action: r.action, reason: r.reason, until: r.action === 'ban' ? null : r.until } : null;
+}
+
+/* The answer to a suspended or banned person who tries to post, comment or
+   write: the decision, the rule and where to appeal — or null to go on. */
+export async function modRefusal(env, me) {
+  const r = await restriction(env, me.id);
+  if (!r) return null;
+  return json({ error: r.action === 'ban' ? 'mod.banned' : 'mod.suspended', reason: r.reason, until: r.until, appeal: MOD_APPEAL }, 403);
+}
+
 export function isOwner(env, me) {
   const owner = String(env.OWNER_EMAIL || '').trim().toLowerCase();
   return !!owner && !!me && String(me.email || '').toLowerCase() === owner;
@@ -84,10 +163,11 @@ const clip = s => String(s == null ? '' : s).slice(0, CONTENT_MAX);
 /* The route, or null when the path is not this module's.
    dep.areFriends(env, a, b), dep.ownerAlert(env, key, subject, text). */
 export async function safetyRoute(env, me, p, method, body, dep) {
-  if (p !== 'blocks' && p !== 'reports' && p !== 'reports/resolve') return null;
+  if (p !== 'blocks' && p !== 'reports' && p !== 'reports/resolve' && p !== 'mod/notice') return null;
   await safetyTables(env);
   body = body || {};
   if (p === 'blocks') return blocksRoute(env, me, method, body);
+  if (p === 'mod/notice') return noticeRoute(env, me, method, body);
   if (p === 'reports' && method === 'POST') return reportRoute(env, me, body, dep);
   if (!isOwner(env, me)) return fail('report.owner', 403);
   if (p === 'reports' && method === 'GET') return openReports(env);
@@ -135,23 +215,73 @@ async function reportRoute(env, me, body, dep) {
   const target = await reportTarget(env, me, kind, id, dep);
   if (target.error) return fail(target.error, target.status);
 
-  const recent = await env.DB.prepare('SELECT COUNT(*) AS n FROM reports WHERE reporter_id = ?1 AND created_at > ?2')
-    .bind(me.id, Date.now() - DAY).first();
-  if (recent && recent.n >= REPORTS_PER_DAY) return fail('report.many', 429);
+  const t0 = Date.now();
+  const recent = await env.DB.prepare(
+    'SELECT COUNT(*) AS n, SUM(CASE WHEN target_user_id = ?3 THEN 1 ELSE 0 END) AS about FROM reports WHERE reporter_id = ?1 AND created_at > ?2'
+  ).bind(me.id, t0 - DAY, target.userId).first();
+  if (recent && (recent.n >= REPORTS_PER_DAY || (recent.about || 0) >= REPORTS_PER_PERSON_DAY)) return fail('report.many', 429);
 
   const rid = uid();
   const r = await env.DB.prepare(
     `INSERT OR IGNORE INTO reports (id, reporter_id, kind, target_id, target_user_id, reason, content, created_at)
      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)`
-  ).bind(rid, me.id, kind, target.id, target.userId, reason, clip(target.content), Date.now()).run();
+  ).bind(rid, me.id, kind, target.id, target.userId, reason, clip(target.content), t0).run();
   /* A repeat is one report: nothing new stored, no second letter. */
-  if (r && r.meta && r.meta.changes === 1 && dep && dep.ownerAlert) {
-    await dep.ownerAlert(env, 'report:' + rid, `Report: ${kind} (${reason})`,
+  const fresh = !!(r && r.meta && r.meta.changes === 1);
+  const alert = dep && dep.ownerAlert;
+  const urgent = MOD.MOD_URGENT.indexOf(reason) >= 0;
+  if (fresh && alert) {
+    await alert(env, (urgent ? 'urgent:' : 'report:') + rid, `${urgent ? 'URGENT · ' : ''}Report: ${kind} (${reason})`,
       `@${me.handle} reported a ${kind} by @${target.handle}.\nReason: ${reason}\n\n` +
       `What was reported:\n${clip(target.content)}\n\nReport ${rid}. ` +
-      `Act on it in the app: Friends → Reports (remove the content or dismiss). Apple expects a response within 24 hours.`);
+      `Act on it in the app: Friends → Reports (remove, warn, suspend, ban or dismiss). ` +
+      (reason === 'minor' ? 'A child may be at risk: look now, and report to the police if a child is in danger.'
+        : urgent ? 'Look now: it is hidden from everyone but its author until you decide.' : 'Apple expects a response within 24 hours.'));
   }
+  if (fresh && MOD.modHolds(reason)) await holdNow(env, kind, target, reason, t0);
+  if (fresh) await alertIfMany(env, kind, target, t0, alert);
   return json({ ok: true });
+}
+
+/* A minor's safety or sexual content: held from everyone but its author until
+   the owner decides, once, with one notice to its author (what is held and on
+   which rule; never by whom). The report's own letter is already urgent. */
+async function holdNow(env, kind, target, reason, t0) {
+  const h = await env.DB.prepare('INSERT OR IGNORE INTO mod_holds (kind, target_id, target_user_id, created_at) VALUES (?1, ?2, ?3, ?4)')
+    .bind(kind, target.id, target.userId, t0).run();
+  if (!h || !h.meta || h.meta.changes !== 1) return;
+  await env.DB.prepare(
+    `INSERT INTO mod_actions (id, user_id, action, reason, kind, target_id, content, created_at)
+     VALUES (?1, ?2, 'hold', ?3, ?4, ?5, ?6, ?7)`
+  ).bind(uid(), target.userId, reason, kind, target.id, ownWords(kind, target.content), t0).run();
+}
+/* Enough different people within the window: one urgent letter to the owner.
+   Nothing is hidden by it — only the owner decides that. */
+async function alertIfMany(env, kind, target, t0, alert) {
+  if (!alert) return;
+  const { results } = await env.DB.prepare(
+    "SELECT reporter_id, created_at, reason FROM reports WHERE kind = ?1 AND target_id = ?2 AND status = 'open'"
+  ).bind(kind, target.id).all();
+  const list = (results || []).map(x => ({ by: x.reporter_id, at: x.created_at }));
+  if (!MOD.modMany(list, t0)) return;
+  const why = topReason(results);
+  await alert(env, 'urgent:many:' + kind + ':' + target.id, `URGENT · Many reports: ${kind} by @${target.handle}`,
+    `${list.length} people reported a ${kind} by @${target.handle} within ${MOD.MOD_HOLD_DAYS} days (most said: ${why}). ` +
+    `It is still visible to everyone who did not report it: only you decide.\n\nWhat was reported:\n${clip(target.content)}\n\n` +
+    `Act on it in the app: Friends → Reports.`);
+}
+/* What the person is shown of the thing a decision is about: their own
+   comment or workout title. Never a message (its only possible reporter is
+   the one it was sent to) nor the copy kept for a profile report (it holds
+   what was said to the reporter): the notice must not point at anyone. */
+function ownWords(kind, content) {
+  return kind === 'comment' || kind === 'workout' ? clip(content) : '';
+}
+/* The reason most reporters gave (the first given on a tie). */
+function topReason(rows) {
+  const n = {}; let best = 'other';
+  (rows || []).forEach(x => { n[x.reason] = (n[x.reason] || 0) + 1; if (n[x.reason] > (n[best] || 0)) best = x.reason; });
+  return best;
 }
 
 /* What is being reported, if the reporter may see it:
@@ -199,39 +329,86 @@ async function reportTarget(env, me, kind, id, dep) {
 }
 
 /* ---------- the owner ---------- */
+/* Urgent first (a minor's safety or sexual content, which is held, or reported
+   by MOD_HOLD_REPORTERS people or more), then oldest first. */
 async function openReports(env) {
   const { results } = await env.DB.prepare(
-    `SELECT r.id, r.kind, r.target_id, r.reason, r.content, r.created_at, a.handle AS by_handle, t.handle AS about_handle
+    `SELECT r.id, r.kind, r.target_id, r.reason, r.content, r.created_at, a.handle AS by_handle, t.handle AS about_handle,
+            (SELECT COUNT(DISTINCT o.reporter_id) FROM reports o WHERE o.kind = r.kind AND o.target_id = r.target_id AND o.status = 'open') AS people,
+            EXISTS (SELECT 1 FROM mod_holds h WHERE h.kind = r.kind AND h.target_id = r.target_id) AS held
        FROM reports r LEFT JOIN users a ON a.id = r.reporter_id LEFT JOIN users t ON t.id = r.target_user_id
       WHERE r.status = 'open' ORDER BY r.created_at ASC LIMIT 100`
   ).all();
-  return json({ reports: (results || []).map(r => ({
+  const list = (results || []).map(r => ({
     id: r.id, kind: r.kind, reason: r.reason, content: r.content, at: r.created_at,
     by: r.by_handle || null, about: r.about_handle || null,
-  })) });
+    people: r.people || 1, held: !!r.held,
+    urgent: !!r.held || MOD.MOD_URGENT.indexOf(r.reason) >= 0 || (r.people || 1) >= MOD.MOD_HOLD_REPORTERS,
+  }));
+  list.sort((a, b) => (b.urgent - a.urgent) || (a.at - b.at));
+  return json({ reports: list });
 }
 
 async function resolveReport(env, me, body) {
   const action = String(body.action || '');
-  if (action !== 'remove' && action !== 'dismiss') return fail('report.action');
-  const r = await env.DB.prepare("SELECT id, kind, target_id FROM reports WHERE id = ?1 AND status = 'open'")
+  if (MOD.MOD_ACTIONS.indexOf(action) < 0) return fail('report.action');
+  const r = await env.DB.prepare("SELECT id, kind, target_id, target_user_id, reason, content FROM reports WHERE id = ?1 AND status = 'open'")
     .bind(String(body.id || '').slice(0, 80)).first();
   if (!r) return fail('report.gone', 404);
   if (action === 'remove' && r.kind === 'user') return fail('report.action');
+  const why = body.reason == null || body.reason === '' ? r.reason : String(body.reason);
+  if (REPORT_REASONS.indexOf(why) < 0) return fail('report.reason');
+  const t0 = Date.now();
   const stmts = [];
-  if (action === 'remove') {
-    if (r.kind === 'comment') stmts.push(env.DB.prepare('DELETE FROM comments WHERE id = ?1').bind(r.target_id));
-    if (r.kind === 'message') stmts.push(env.DB.prepare('DELETE FROM messages WHERE id = ?1').bind(r.target_id));
-    if (r.kind === 'workout') stmts.push(
-      env.DB.prepare('DELETE FROM likes WHERE workout_id = ?1').bind(r.target_id),
-      env.DB.prepare('DELETE FROM comments WHERE workout_id = ?1').bind(r.target_id),
-      env.DB.prepare('DELETE FROM workout_photos WHERE workout_id = ?1').bind(r.target_id),
-      env.DB.prepare('DELETE FROM workouts WHERE id = ?1').bind(r.target_id));
+  /* The decision, stamped, with its rule: what the person is told (Art. 17). */
+  if (action !== 'dismiss') stmts.push(env.DB.prepare(
+    `INSERT INTO mod_actions (id, user_id, action, reason, kind, target_id, content, created_at, until)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)`
+  ).bind(uid(), r.target_user_id, action, why, r.kind, r.target_id, ownWords(r.kind, r.content), t0,
+    action === 'suspend' ? t0 + MOD.MOD_SUSPEND_DAYS * DAY : null));
+  if (action !== 'dismiss' && r.kind !== 'user') {
+    /* Only what the reported person wrote is removed: each delete names the
+       author the report was about, so a row that belongs to someone else by
+       the time the owner acts is left alone. */
+    const u = r.target_user_id;
+    if (r.kind === 'comment') stmts.push(env.DB.prepare('DELETE FROM comments WHERE id = ?1 AND user_id = ?2').bind(r.target_id, u));
+    if (r.kind === 'message') stmts.push(env.DB.prepare('DELETE FROM messages WHERE id = ?1 AND from_id = ?2').bind(r.target_id, u));
+    if (r.kind === 'workout') {
+      const his = 'EXISTS (SELECT 1 FROM workouts WHERE id = ?1 AND user_id = ?2)';
+      stmts.push(
+        env.DB.prepare(`DELETE FROM likes WHERE workout_id = ?1 AND ${his}`).bind(r.target_id, u),
+        env.DB.prepare(`DELETE FROM comments WHERE workout_id = ?1 AND ${his}`).bind(r.target_id, u),
+        env.DB.prepare(`DELETE FROM workout_photos WHERE workout_id = ?1 AND ${his}`).bind(r.target_id, u),
+        env.DB.prepare('DELETE FROM workouts WHERE id = ?1 AND user_id = ?2').bind(r.target_id, u));
+    }
   }
-  /* Every open report about the same thing is closed with it. */
+  /* Every open report about the same thing is closed with it, and a hold lifted. */
   stmts.push(env.DB.prepare(
     "UPDATE reports SET status = 'closed', resolved_at = ?1, action = ?2 WHERE kind = ?3 AND target_id = ?4 AND status = 'open'"
-  ).bind(Date.now(), action, r.kind, r.target_id));
+  ).bind(t0, action, r.kind, r.target_id));
+  stmts.push(env.DB.prepare('DELETE FROM mod_holds WHERE kind = ?1 AND target_id = ?2').bind(r.kind, r.target_id));
+  /* The "held while we look" notice is answered by this decision: not shown on top of it. */
+  stmts.push(env.DB.prepare("UPDATE mod_actions SET seen_at = ?1 WHERE action = 'hold' AND kind = ?2 AND target_id = ?3 AND seen_at IS NULL")
+    .bind(t0, r.kind, r.target_id));
   await env.DB.batch(stmts);
   return json({ ok: true });
+}
+
+/* ---------- the person a decision is about ---------- */
+/* What was decided about me and not read yet, the restriction in force, and
+   where to appeal. Built from mod_actions alone: no reporter in it. */
+async function noticeRoute(env, me, method, body) {
+  if (method === 'POST') {
+    await env.DB.prepare('UPDATE mod_actions SET seen_at = ?1 WHERE id = ?2 AND user_id = ?3 AND seen_at IS NULL')
+      .bind(Date.now(), String(body.id || '').slice(0, 80), me.id).run();
+    return json({ ok: true });
+  }
+  const { results } = await env.DB.prepare(
+    'SELECT id, action, reason, kind, content, created_at, until FROM mod_actions WHERE user_id = ?1 AND seen_at IS NULL ORDER BY created_at DESC LIMIT 10'
+  ).bind(me.id).all();
+  return json({
+    notices: (results || []).map(x => ({ id: x.id, action: x.action, reason: x.reason, kind: x.kind, content: x.content || '', at: x.created_at, until: x.until || null })),
+    restricted: await restriction(env, me.id),
+    appeal: MOD_APPEAL,
+  });
 }

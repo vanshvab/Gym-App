@@ -42,7 +42,7 @@ const SCREENS=[
 ];
 /* Popups that need nothing set up first. */
 const POPUPS=['setSheet','appSheet','notifSheet','gymSheet','dataSheet',
-  'suppPick','phaseSheet','goalsSheet','bwSheet','msSheet','planDraftFirst','planSortSheet'];
+  'suppPick','phaseSheet','goalsSheet','bwSheet','msSheet','planDraftFirst','planSortSheet','caffeineInfo'];
 
 (async function(){
   /* A place set (Location), so its screen draws its whole self: switches, the line under them, Remove. */
@@ -54,6 +54,9 @@ const POPUPS=['setSheet','appSheet','notifSheet','gymSheet','dataSheet',
     /* Everything the sync would send, which is the state that matters: a
        rewrite inside it is what makes a device believe it has news. */
     const snap=()=>JSON.stringify(typeof syncSnapshot==='function'?syncSnapshot():ST);
+    /* An espresso at 16:10 today, logged BEFORE the first snapshot (logging is a write the person makes), so
+       the food tab draws the day's caffeine line under the water card and caffeineInfo() has a drink to list. */
+    addFood({name:'Еспресо',g:30,per:{kcal:1,p:0.1,c:0,f:0},t:16*60+10});
     let prev=snap();
     const moved=[];
     /* Which part moved, so the report names the field rather than saying
@@ -81,13 +84,15 @@ const POPUPS=['setSheet','appSheet','notifSheet','gymSheet','dataSheet',
       step('popup '+fn+'()');
     }
     /* And the readings that were the actual offenders, called directly. */
-    const reads=['foodState','curPhase','dayTargets','coach','trainingLimits','nutritionStatus','leanMass'];
+    const reads=['foodState','curPhase','dayTargets','coach','trainingLimits','nutritionStatus','leanMass','caffeineDay','caffeineLate','suppNotes'];
     for(const fn of reads){
       if(typeof window[fn]!=='function')continue;
       try{window[fn](typeof today==='function'?today():undefined)}catch(e){}
       step(fn+'()');
     }
-    return{moved:moved,drew:a.screens.length};
+    TAB='food';NAV=[];render();await wait();
+    const caf=!!document.querySelector('.cafcard');
+    return{moved:moved,drew:a.screens.length,caf:caf};
   },{screens:SCREENS,popups:POPUPS});
 
   t('every screen and popup draws without changing what is stored',function(){
@@ -96,6 +101,7 @@ const POPUPS=['setSheet','appSheet','notifSheet','gymSheet','dataSheet',
   t('and the screens really were drawn',function(){
     ok(r.drew===SCREENS.length,'only '+r.drew+' of '+SCREENS.length+' were drawn');
   });
+  t('the food tab drew the caffeine line (so its reading was measured above)',function(){ok(r.caf,'no .cafcard on the food tab')});
   t('nothing threw',function(){ok(p.clean(),p.errors.join(' ; '))});
 
   await p.close();

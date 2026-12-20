@@ -110,6 +110,15 @@ CREATE TABLE IF NOT EXISTS messages (
 );
 CREATE INDEX IF NOT EXISTS idx_msg_from ON messages(from_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_msg_to   ON messages(to_id, created_at DESC);
+-- One reaction per person per message (worker/reactions.js). Taken back = emoji ''
+-- with a newer `at`, never a DELETE: the later decision wins on every phone.
+CREATE TABLE IF NOT EXISTS reactions (
+  message_id TEXT NOT NULL,
+  user_id    TEXT NOT NULL,
+  emoji      TEXT NOT NULL,
+  at         INTEGER NOT NULL,
+  PRIMARY KEY (message_id, user_id)
+);
 
 -- A session two or more people agree to train at a set time.
 CREATE TABLE IF NOT EXISTS invites (
@@ -358,6 +367,31 @@ CREATE TABLE IF NOT EXISTS reports (
   UNIQUE (reporter_id, kind, target_id)
 );
 CREATE INDEX IF NOT EXISTS idx_reports_open ON reports(status, created_at);
+CREATE INDEX IF NOT EXISTS idx_reports_target ON reports(kind, target_id);
+-- Moderation (worker/safety.js, public/js/domain/moderation.js; DSA Art. 16-17).
+-- A hold: what enough different people reported, hidden from everyone but its
+-- author until the owner decides. A decision about a person (hold, remove,
+-- warn, suspend, ban), stamped with its rule, read by that person as a notice.
+CREATE TABLE IF NOT EXISTS mod_holds (
+  kind           TEXT NOT NULL,
+  target_id      TEXT NOT NULL,
+  target_user_id TEXT NOT NULL,
+  created_at     INTEGER NOT NULL,
+  PRIMARY KEY (kind, target_id)
+);
+CREATE TABLE IF NOT EXISTS mod_actions (
+  id         TEXT PRIMARY KEY,
+  user_id    TEXT NOT NULL,                -- whom the decision is about
+  action     TEXT NOT NULL,                -- 'hold' | 'remove' | 'warn' | 'suspend' | 'ban'
+  reason     TEXT NOT NULL,                -- the rule (MOD_REASONS)
+  kind       TEXT,
+  target_id  TEXT,
+  content    TEXT,                         -- their own comment or workout title, nothing else
+  created_at INTEGER NOT NULL,
+  until      INTEGER,                      -- a suspension's end
+  seen_at    INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_mod_actions_user ON mod_actions(user_id, created_at);
 
 -- Deleting an account (worker/account.js): the emailed confirmation code, as a
 -- hash, one per person, for 10 minutes. Created by the Worker if missing.
