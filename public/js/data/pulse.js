@@ -17,8 +17,12 @@
    and the poll's timers are ui/pulse-ui.js. */
 
 let PULSE={requests:0,unread:0,invites:0,last:null}, PULSEPRIMED=false, PULSELASTID=null;
-const pulseTotal=()=>(signedIn()?PULSE.requests+PULSE.unread+PULSE.invites:0)+(typeof msIsDue==='function'&&!(typeof onboardStep==='function'&&onboardStep())&&msIsDue()&&msSet().on?1:0);
 const pulseOf=k=>signedIn()?({chats:PULSE.unread,friends:PULSE.requests,invites:PULSE.invites}[k]||0):0;
+/* The measurement check-in being due counts as one (not while the first run is still asking). */
+const pulseMs=()=>typeof msIsDue==='function'&&!(typeof onboardStep==='function'&&onboardStep())&&msIsDue()&&msSet().on?1:0;
+/* The More tab's number. More · «Needs you» draws one row per part of it, from these same
+   selectors, so the rows add up to it (ui/screen-profile.js meNeeds). */
+const pulseTotal=()=>pulseOf('friends')+pulseOf('chats')+pulseOf('invites')+pulseMs();
 let PULSEBUSY=false;
 async function pulse(){
   if(PULSEBUSY||!signedIn())return;   // the screen asks only while it is visible (ui/pulse-ui.js)

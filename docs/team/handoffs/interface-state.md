@@ -58,3 +58,17 @@ Updated 15 Dec 2026 (session of the Location ticket).
   `localOffersOn()`), the admin panel (reads `locSummary()`), the coach question (writes `locCoach`).
 - The privacy text is unreviewed by a lawyer (L1, L3, L4 of the spec are in `docs/legal-questions.md`).
 - The 1.56 MB city list is fetched on demand; whether the service worker should cache it was not decided.
+
+## More · «Needs you» (20 Dec)
+
+- Ivan approved variant A (mockup `p1-A`): in the new design More draws «Needs you» / «Чекає на тебе»
+  between the stats and the tiles, only when something waits — one `uiRow` per part of the tab's number:
+  measurements due → `msSheet()`, friend requests / new messages / workout invites → `setCrew(k);go('crew')`.
+- `pulseTotal()` (`data/pulse.js`) is now `pulseOf('friends')+pulseOf('chats')+pulseOf('invites')+pulseMs()`;
+  `meNeeds()` (`ui/screen-profile.js`) reads the same four selectors, so the rows always add up to the badge.
+  Old design and the badge are unchanged. Strings: `profile.needs/msDue/msSub/req/msg/inv` + plural
+  `reqN/msgN/invN` (VoiceOver labels with the count).
+- Regression: `test/more-badge-has-a-row.test.js` (each kind of count, en/uk; fails with the section removed).
+- Open: `ui-inventory --grow` on main adds 1540 controls nobody committed and `ia-map --write` then fails on
+  routes not in `docs/redesign/ia.md` — not committed here; the rows only appear when something waits, which
+  the lint's seed does not have.

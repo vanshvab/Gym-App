@@ -4039,6 +4039,10 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 .k-blk>:last-child{margin-bottom:0}
 /* a block group after the More tiles (More · Data, new design) keeps the block gap */
 .metiles+.k-blocks{margin-top:var(--sp-6)}
+/* More · «Needs you» (new design) sits between the stats and the tiles, the tiles' own 18px under it */
+.mestats+.k-blocks{margin-top:var(--sp-5)}
+/* its rows say all of what waits on the narrowest phone: label and line under it wrap, never an ellipsis (rule 12) */
+.mestats+.k-blocks .k-sub{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
 .k-sec{font-size:var(--fs-sm);font-weight:600;color:var(--fg-2);margin-bottom:calc(var(--sp-2) - var(--sp-3))}
 .k-group{display:flex;flex-direction:column;gap:var(--sp-2);min-width:0}
 .k-group>.k-sec{margin:0}

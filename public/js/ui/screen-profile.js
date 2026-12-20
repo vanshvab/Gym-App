@@ -36,6 +36,7 @@ function viewMe(){
     '<div><b class="num">'+(bw?fmtNum(bw.kg)+'<small>'+esc(tr('кг'))+'</small>':'—')+'</b><span>'+esc(tr('вага'))+'</span></div></div>';
   const nd=ndOn();              // the new design: the chart is in Analytics, the strip in Sport, Body in Health (R1, R2)
   if(!nd)h+=meChart();
+  if(nd)h+=meNeeds();
   const inj=injuries().length, lp=learnProposals().length;
   /* Each thing in one place only. History is the strip below, weight is in
      the chart above, settings are the gear in the header. */
@@ -63,6 +64,22 @@ function viewMe(){
   if(nd)h+=ndDataGroup();          // Connections + Import and export, one group (ui/screen-connect.js)
   if(!nd)h+=historyStrip();
   return h;
+}
+/* More · «Needs you»: what the More tab's number is made of, one row each, so the number on the
+   tab has a place on the screen that says what it is. In the new design the Body tile that carried
+   the measurement check-in is gone from More, and the tab's 1 had no visible source (Ivan, 20 Dec,
+   variant A). Each row reads the selector pulseTotal() adds up (data/pulse.js), so the rows' badges
+   always come to the tab's number; nothing waiting, no section. */
+function meNeeds(){
+  const rows=[], ms=pulseMs();
+  if(ms)rows.push(uiRow({pic:uiPic('ruler'),raw:true,label:esc(t('profile.msDue')),sub:esc(t('profile.msSub')),
+    onclick:'msSheet()',cls:'k-wrapv',attr:'data-need="ms"',end:badge(ms),chev:true}));
+  [['friends','userPlus','profile.req','profile.reqN'],['chats','comment','profile.msg','profile.msgN'],['invites','calendar','profile.inv','profile.invN']].forEach(function(x){
+    const n=pulseOf(x[0]);
+    if(n)rows.push(uiRow({pic:uiPic(x[1]),raw:true,label:esc(t(x[2])),onclick:"setCrew('"+x[0]+"');go('crew')",cls:'k-wrapv',
+      attr:'data-need="'+x[0]+'" aria-label="'+esc(t(x[3],{n:n}))+'"',end:badge(n),chev:true}));
+  });
+  return rows.length?uiBlocks([uiStack(uiList(rows,t('profile.needs')))]):'';
 }
 /* What the Activities tile says it holds, out of what is actually there:
    the watch's figures when an archive has been imported, the activities
