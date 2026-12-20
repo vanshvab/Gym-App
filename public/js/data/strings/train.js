@@ -148,6 +148,7 @@ strings('fin',{
                uk:{one:'{n} сет не відмічено — він не збережеться.', few:'{n} сети не відмічено — вони не збережуться.', many:'{n} сетів не відмічено — вони не збережуться.', other:'{n} сету не відмічено — вони не збережуться.'}},
   backToTick: ['Back to tick them', 'Повернутися й відмітити'],
   howWent:    ['How it went', 'Як зайшло'],
+  save:       ['Save workout', 'Зберегти тренування'],
 });
 
 /* the exercise form: make one, or change one (ui/screen-exercise.js) */
@@ -222,16 +223,6 @@ strings('rest',{
   soundSub: ['Beeps on the last 5 seconds while the app is open', 'Сигнали на останніх 5 секундах, коли апка відкрита'],
   on:       ['On', 'Увімк.'],
   off:      ['Off', 'Вимк.'],
-});
-
-/* swapping a movement that already has sets done (screen-swap.js swapPick) */
-strings('swapq',{
-  title:   {en:{one:'{n} set already done', other:'{n} sets already done'},
-            uk:{one:'{n} сет уже зроблено', few:'{n} сети вже зроблено', many:'{n} сетів уже зроблено', other:'{n} сета вже зроблено'}},
-  all:     ['Replace everything', 'Замінити все'],
-  allSub:  ['The done sets move to {name}', 'Зроблені сети перейдуть до вправи {name}'],
-  keep:    ['Keep the done sets as {name}', 'Лишити зроблені як {name}'],
-  keepSub: ['{name} goes in after it with the sets left', '{name} піде після неї з рештою сетів'],
 });
 
 /* the running workout's bar on other screens (ui/workout-bar.js) */

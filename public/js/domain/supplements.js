@@ -433,7 +433,13 @@ function suppNotes(){
   const s=suppState(), m=suppMine(), has=id=>m.find(x=>x.id===id), out=[];
   const bed=hm(s.bed)||1380;
   const caf=has('caffeine');
-  if(caf){const t=hm(caf.time);if(t!=null&&bed-t<8*60)out.push({k:'warn',id:'caffeine',t:'Кофеїн пізно',p:'Менше ніж за 8 годин до сну. Половина дози ще в крові, коли лягаєш: сон коротший і мілкіший. Тренуєшся ввечері — менша доза або без нього.'})}
+  /* Late is one rule with the food's caffeine (cafLate, domain/nutrients.js). */
+  if(caf){const t=hm(caf.time);if(cafLate(t,bed))out.push({k:'warn',id:'caffeine',t:'Кофеїн пізно',p:'Менше ніж за 8 годин до сну. Половина дози ще в крові, коли лягаєш: сон коротший і мілкіший. Тренуєшся ввечері — менша доза або без нього.'})}
+  /* Rule E: the caffeine already drunk today, from the food log (caffeineDay),
+     read by the same rule — said once, and only when the stack's own dose
+     did not already say it. */
+  const cl=typeof caffeineLate==='function'?caffeineLate(today()):null;
+  if(cl&&cl.late&&!out.some(n=>n.id==='caffeine'))out.push({k:'warn',id:'caffeine',t:t('food.cafLateT'),p:t('food.cafLateFood',{last:cl.last,bed:cl.bed,h:CAF_SLEEP_GAP/60})});
   if(has('zma')&&has('multi'))out.push({k:'warn',id:'zma',t:'Цинк двічі',p:'І ZMA, і мультивітаміни містять цинк. Разом легко вийти за 40 мг на день — перевір етикетки або прибери одне.'});
   if(has('zma')&&has('magnesium'))out.push({k:'warn',id:'magnesium',t:'Магній двічі',p:'ZMA уже містить магній. Окремий магній поверх — зайве; лиши щось одне.'});
   if(has('zma'))out.push({k:'cool',id:'zma',t:'ZMA без молочного',p:'Кальцій заважає засвоєнню цинку: не запивай молоком і не їж сир за 2 години до ZMA.'});

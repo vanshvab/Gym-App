@@ -24,9 +24,13 @@
      range stays, the week's RIR target is the week's (with the new
      movement's own floor), the load is worked out again because a different
      movement has a different history. `was` records what it replaced, so
-     the history shows "instead of …". If sets were already done, they stay
+     the history shows "instead of …". If sets were already done (for any
+     reason but "logged the wrong exercise"), they stay
      with the movement they were done on and the rest move to a new entry
      right after it — a set done on the bench press is a bench press set.
+     "Wrong exercise" moves every set, done ones as logged, and adds no mark.
+     In place (a correction), a weight the lifter typed and has not ticked
+     stays; only empty or suggested weights take the new suggestion.
 
    An AI may reorder the candidates and word a reason (data/ai-coach.js);
    it chooses only among these, by id.                                     */
@@ -140,6 +144,10 @@ function swapPlan(exId,o){
 }
 
 /* ---------- the reason, asked first ----------
+   wrong   "logged the wrong exercise" (Ivan, 15 Dec): a correction, not a
+           swap. Every set moves to the movement it was really done on, done
+           sets as logged; it counts toward no swap statistics and blocks
+           nothing (swapHow, draftSwap 'wrong');
    later   this workout only, the movement goes to the end, volume unchanged;
    busy    this workout only, the whole station is out of the list;
    gone    not in this gym: blocked for good, replaced in every day, Undo;
@@ -148,10 +156,20 @@ function swapPlan(exId,o){
            movement, earlier it is getting used to it, not a reason;
    plain   no reason: offered from the next block, allowed now. */
 function swapReasons(exId){
-  const r=['later','busy','gone','hurts'];
+  const r=['wrong','later','busy','gone','hurts'];
   if(swapSeen(exId)>=SWAP_TRACKED)r.push('nofeel');
   r.push('plain');
   return r;
+}
+
+/* How the swap is done, decided by the reason — there is no second question
+   (дозвіл Івана, 15 Dec: «Навіщо мені 2 варіанти?» — the two-option sheet
+   went). "Wrong exercise" moves everything in place; any other reason, with
+   sets already done, keeps them under the movement they were done on and puts
+   the new one right after it; with nothing done the swap is in place. */
+function swapHow(en,why){
+  if(why==='wrong')return'wrong';
+  return en&&en.sets&&en.sets.some(s=>s.done)?'keep':'all';
 }
 
 /* The body region "it hurts" files a movement under: the first region whose
@@ -238,9 +256,13 @@ function swapWhyKeys(codes){
 
    A swap is in place (Ivan, 7 Dec: "it makes a new one and leaves the old
    one"): same place, same sets, those already done stay done as typed.
-   how === 'keep' — chosen by the lifter when sets are done — leaves the done
-   sets under the old movement and puts the new one right after it with the
-   sets still to do. */
+   how === 'keep' — any reason but "wrong exercise", when sets are done
+   (swapHow) — leaves the done sets under the old movement and puts the new
+   one right after it with the sets still to do.
+   how === 'wrong' — a correction: in place like 'all', but it is not a
+   swap, so it adds no "instead of …" mark. A mark left by an earlier real
+   swap of this slot stays (the plan still had that movement); correcting
+   to the planned movement itself clears it. */
 function draftSwap(d,ei,id,how){
   const en=d&&d.entries&&d.entries[ei];
   if(!en||!exById(id)||en.exId===id)return -1;
@@ -254,6 +276,15 @@ function draftSwap(d,ei,id,how){
   if(en.tgt&&en.tgt.sec!=null)tgt.sec=en.tgt.sec;
   const done=en.sets.filter(s=>s.done), left=en.sets.filter(s=>!s.done);
   const fresh=s=>Object.assign({},s,{w:sg?sg.w:'',done:false,as:{w:!!(sg&&sg.w>0),reps:false}});
+  /* A correction ("logged the wrong exercise", Ivan, 15 Dec: «А тут то, що я
+     заповнюю, воно просто стирає»): the sets were done on the new movement all
+     along, so a weight the lifter typed but has not ticked yet stays. Typed
+     means there is a weight and the logger did not fill it in itself (s.as.w,
+     screen-train.js setSug); an empty or suggested one takes the new
+     movement's suggestion. A real substitution ('keep') does not carry load:
+     a different movement, a different history. */
+  const typedW=s=>s.w!==''&&s.w!=null&&s.w!==0&&!(s.as&&s.as.w===true);
+  const corrected=s=>typedW(s)?Object.assign({},s,{done:false,as:{w:false,reps:false}}):fresh(s);
   if(done.length&&how==='keep'){
     /* Sets already done stay where they were done. The rest go on. */
     if(!left.length)left.push(Object.assign({},en.sets[en.sets.length-1]));
@@ -266,9 +297,9 @@ function draftSwap(d,ei,id,how){
   }
   /* Swapping back to the movement that was replaced is no swap at all.
      Written as a value, never deleted: a missing field cannot travel. */
-  const orig=en.was||en.exId;
-  en.was=orig===id?null:orig;
+  if(how==='wrong')en.was=en.was&&en.was!==id?en.was:null;
+  else{const orig=en.was||en.exId; en.was=orig===id?null:orig}
   en.exId=id; en.hint=sg?sg.why:null; en.tgt=tgt;
-  en.sets=en.sets.map(s=>s.done?s:fresh(s));
+  en.sets=en.sets.map(s=>s.done?s:corrected(s));
   return ei;
 }
