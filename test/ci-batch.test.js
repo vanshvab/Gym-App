@@ -205,6 +205,24 @@ t('catalogue: Dip ↔ Weighted Dip and Pull Up ↔ Weighted Pull Up are not dupl
   for(const w of jobs.catalogue.LOAD_WORDS)ok(!jobs.catalogue.STOP.has(w),'"'+w+'" is set aside when names are matched');
   ok(pair('s_cable_pallof_press','s_pallof_press'),'a real candidate (Pallof Press with and without "cable") is no longer found');
 });
+t('catalogue: High-to-Low ↔ Low-to-High Cable Fly and twist Down-to-Up ↔ Up-to-Down are not duplicate candidates — word order counts',()=>{
+  /* Same words in a different order are a different direction of pull, so a
+     different movement. Pallof Press with and without "cable" (same words,
+     same order) is still a candidate. */
+  const C=jobs.catalogue.loadCatalogue(ROOT).CAT.filter(e=>e.pri.length), d=jobs.catalogue.dupCandidates(C);
+  const pair=(a,b)=>(d.get(a)||[]).some(x=>x.id===b)||(d.get(b)||[]).some(x=>x.id===a);
+  for(const [a,b] of [['s_high_to_low_cable_fly','s_low_to_high_cable_fly'],['s_cable_twist_down_to_up','s_cable_twist_up_to_down']]){
+    ok(C.some(e=>e.id===a)&&C.some(e=>e.id===b),a+' or '+b+' left the catalogue');
+    ok(!pair(a,b),a+' and '+b+' offered as duplicates');
+  }
+  ok(pair('s_cable_pallof_press','s_pallof_press'),'a real candidate is no longer found');
+  /* The muscles-and-equipment path too: same muscles, same equipment, all words shared, order reversed. */
+  const x=(id,name)=>({id,name,eq:'cable',pri:['chest'],sec:[]});
+  const d2=jobs.catalogue.dupCandidates([x('a','High to Low Fly Press'),x('b','Low to High Fly Press Hold')]);
+  ok(!d2.get('a'),'reversed words with the same muscles offered as duplicates');
+  const sys=R.requestsOf(jobs.catalogue,sel('catalogue','pilot'))[0].params.system;
+  ok(/opposite direction[^\n]*NOT duplicates/.test(sys),'the direction rule is missing from the prompt');
+});
 t('catalogue: the prompt says a different way of loading is a separate entry, not a duplicate',()=>{
   const sys=R.requestsOf(jobs.catalogue,sel('catalogue','pilot'))[0].params.system;
   ok(/different way of loading[^\n]*SEPARATE entry and NOT a duplicate/.test(sys),'the loading rule is missing');

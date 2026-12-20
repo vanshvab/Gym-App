@@ -41,7 +41,7 @@ function loadCatalogue(root){
    the source so the two cannot drift. */
 const ONE_SIDE_NAME=/single[ _-]?(arm|leg)|one[ _-]?(arm|leg)|unilateral/i;
 /* Duplicate candidates by script: the same name once equipment words, word
-   order and punctuation are set aside, or the same muscles and equipment
+   punctuation are set aside (word order kept), or the same muscles and equipment
    with most words shared. A word that says how the movement is LOADED
    (weighted, assisted, band, machine, bodyweight) is never set aside: Dip and
    Weighted Dip, Pull Up and Weighted Pull Up are separate entries on purpose
@@ -53,12 +53,15 @@ function dupCandidates(cat){
   const out=new Map(), add=(a,b,why)=>{const x=out.get(a.id)||[];if(!x.some(y=>y.id===b.id))x.push({id:b.id,name:b.name,why});out.set(a.id,x)};
   for(let i=0;i<cat.length;i++)for(let j=i+1;j<cat.length;j++){
     const a=cat[i],b=cat[j]; if(a.varOf===b.id||b.varOf===a.id||(a.varOf&&a.varOf===b.varOf))continue;
-    const wa=words(a.name),wb=words(b.name), key=x=>x.slice().sort().join(' ');
+    /* Word order counts: High-to-Low and Low-to-High Cable Fly, a twist Down
+       to Up and Up to Down, are different movements with the same words. */
+    const wa=words(a.name),wb=words(b.name), key=x=>x.join(' ');
     let why='';
     if(wa.length&&key(wa)===key(wb)&&a.eq===b.eq)why='same words, same equipment';
     else if(a.eq===b.eq&&a.pri.join()===b.pri.join()&&a.sec.slice().sort().join()===b.sec.slice().sort().join()){
       const A=new Set(wa),B=new Set(wb),inter=[...A].filter(w=>B.has(w)).length,uni=new Set([...A,...B]).size;
-      if(uni&&inter/uni>=0.8)why='same muscles and equipment, '+inter+' of '+uni+' words shared';
+      const order=x=>x.filter(w=>A.has(w)&&B.has(w)).join(' ');
+      if(uni&&inter/uni>=0.8&&order(wa)===order(wb))why='same muscles and equipment, '+inter+' of '+uni+' words shared';
     }
     if(why){add(a,b,why);add(b,a,why)}
   }
@@ -93,6 +96,7 @@ const SYSTEM=[
 ...Object.keys(GLOSS).map(k=>'- '+k+': '+GLOSS[k]),
 'Also check, for the same exercise: (a) duplicate — is it the same movement as one of the listed candidates under another name (same prime mover, same joint actions, same equipment)? (b) equipment — is the equipment value right? (values: barbell, dumbbell, machine, cable, smith, kettlebell, band, bodyweight, plate, other); (c) one_side — is it done one arm or one leg at a time? The app counts the kg of a one-side movement only when its English name says "single arm", "one arm", "single leg", "one leg" or "unilateral", so a one-side movement whose name does not say so is a finding; (d) names — do the English and the Ukrainian name mean the same movement?',
 'A different way of loading the same movement (bodyweight, added weight such as a dip belt, assisted, band, machine) is a SEPARATE entry and NOT a duplicate: Dip and Weighted Dip, Pull Up and Weighted Pull Up, Pull Up and Assisted Pull Up each keep their own entry, history and import names.',
+'So is the same movement in the opposite direction: High-to-Low and Low-to-High Cable Fly, a cable twist Down to Up and Up to Down, are different movements, NOT duplicates.',
 'Never propose removing an exercise, a feature or a visual (the owner\'s rule: nothing goes); a duplicate is reported for the owner to decide, never as a deletion.',
 'Answer with the JSON object only: "primary" and "secondary" are the full lists you propose (a muscle never in both), "changed" says whether that differs from the current lists, "confidence" is high/medium/low, "reason" is one short line naming the biomechanical reason or study; "duplicate_of" is the id of the candidate it duplicates or empty; "equipment" is the right equipment value; "one_side" is true or false; "names_match" is true or false, with "notes" saying in one line what is wrong with the duplicate, equipment, one-side or names, or empty.'
 ].join('\n');
