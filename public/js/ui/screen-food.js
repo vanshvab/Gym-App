@@ -408,7 +408,7 @@ function dayCleanCard(d){
     const names=bad.slice(0,3).map(function(x){return q[0]+String(x.name||'').slice(0,30)+q[1]}).join(', ');
     title=pro?t('food.cleanProT'):t('food.cleanGapSoftT');
     body=t(pro?'food.cleanGapPro':'food.cleanGapSoft',{n:bad.length,what:miss.join(', '),names:names});
-    if(bad[0])acts.push([t('food.cleanFix'),"editEntry('"+safeId(bad[0].id)+"')"]);
+    if(bad[0])acts.push([t('food.cleanFix'),"foodFixOpen('"+safeId(bad[0].id)+"')"]);
     acts.push([t('food.cleanExclude'),"fDayExclude('"+id+"')"]);
   }else if(why==='partial'){
     if(m&&m.by==='me'){title=pro?t('food.cleanProT'):t('food.cleanOut');body=t('food.cleanMine');
@@ -2324,6 +2324,7 @@ function editEntry(id){
   uiFormDraft('fe:'+id,'.k-screen');
 }
 function viewFoodEdit(p){
+  if(p&&p.fix)return viewFoodFix(p);
   const e=foodEntry(p&&p.id);
   if(!e)return uiScreen({title:t('food.entryEdit'),body:''});
   const units=FEU=entryUnits(e);
@@ -2391,6 +2392,58 @@ function feCopy(){
   if(e)toast(t('food.entryCopied',{date:e.date===today()?t('food.today'):e.date}),{kind:'ok'});
 }
 if(typeof uiFormDef==='function')uiFormDef('fe',{title:'Змінити запис',open:function(f,id){const k=String(id||'').slice(3);if(k&&foodEntry(k))editEntry(k);else formDraftDrop(id)}});
+
+/* ---------- completing a food the source left numbers out of ----------
+   «Доповнити продукт» on a day with gaps used to open the entry's editor,
+   which changes only the amount, day and time: the missing protein, carbs or
+   fat could not be typed anywhere. It opens this instead — the food's numbers
+   per 100 g, the known ones filled in, the missing ones marked. Saved, the
+   numbers become the person's own copy of the food (ST.food.custom, found
+   first by its code next time) and the entry carries them. Nothing is shared.
+   A screen of its own, not a popup, because it takes typing. It rides the
+   'foodedit' route with fix:1, so Back returns to the day it came from. */
+const FC_KEYS=[['kcal','fc_k'],['p','fc_p'],['c','fc_c'],['f','fc_f']];
+function foodFixOpen(id){
+  if(!foodEntry(id))return;
+  go('foodedit',{id:id,fix:1});
+  uiFormDraft('fc:'+id,'.k-screen');
+}
+function viewFoodFix(p){
+  const e=foodEntry(p&&p.id);
+  if(!e)return uiScreen({title:t('food.cleanFix'),body:''});
+  const per=e.per||{};
+  const v=function(k){return macroKnown(per[k])&&!(k==='kcal'&&!(+per[k]>0))?fnum(+per[k],1):''};
+  const miss=FC_KEYS.filter(function(x){return v(x[0])===''});
+  const mk=function(k){return miss.some(function(x){return x[0]===k})?' class="nfmark" aria-invalid="true"':''};
+  const what=miss.map(function(x){return{kcal:t('food.kcal'),p:t('food.mPl'),f:t('food.mFl'),c:t('food.mCl')}[x[0]]}).join(', ');
+  const box=function(k,id,label){return fdPadBox(id,label,v(k),'uiDirty(this)',mk(k))};
+  const body=uiStack(
+    '<div class="phead">'+foodIcon(e.name,52)+'<div class="grow"><h3 style="margin:0">'+usr(e.name)+'</h3></div></div>',
+    '<p class="tiny muted" id="fc_note">'+esc(t('food.fixNote'))+'</p>',
+    miss.length?'<p class="sm" id="fc_miss">'+esc(t('food.fixMissing',{what:what}))+'</p>':'',
+    '<div class="row">'+box('kcal','fc_k',t('food.lblKcal'))+box('p','fc_p',t('food.goalsP'))+'</div>',
+    '<div class="row">'+box('c','fc_c',t('food.goalsC'))+box('f','fc_f',t('food.goalsF'))+'</div>');
+  const bar=uiBtn(t('food.entrySave'),'fcSave()','primary k-idle',' data-save');
+  return uiScreen({title:t('food.cleanFix'),body:body,bar:bar});
+}
+function fcSave(){
+  const top=NAV[NAV.length-1], id=top&&top.params&&top.params.id, e=foodEntry(id);
+  if(!e)return;
+  /* A box left empty is still unknown, not 0; a typed 0 is a 0. */
+  const val=function(el){const r=String((($('#'+el)||{}).value)||'').trim();if(!r)return null;const x=decNum(r);return x>=0?x:null};
+  const per={kcal:val('fc_k'),p:val('fc_p'),c:val('fc_c'),f:val('fc_f')};
+  if(!(per.kcal>0)){toast(t('food.fixKcal'));return}
+  const own=Object.assign(foodCore(e),{src:'custom',per:per});
+  delete own.base;
+  ST.food.custom=[own].concat((ST.food.custom||[]).filter(function(x){return foodKey(x)!==foodKey(own)})).slice(0,200);
+  /* The entry is a decision: stamped, so the merge takes this one whole. */
+  Object.assign(e,{per:per,at:Date.now()});
+  save();
+  uiFormDone('fc:'+id);
+  back();
+  toast(t('food.fixSaved'),{kind:'ok'});
+}
+if(typeof uiFormDef==='function')uiFormDef('fc',{get title(){return t('food.cleanFix')},open:function(f,id){const k=String(id||'').slice(3);if(k&&foodEntry(k))foodFixOpen(k);else formDraftDrop(id)}});
 
 /* ---------- a recipe ----------
    A screen of its own: name, the ingredients (each picked through the same
