@@ -135,3 +135,18 @@ Area: architecture, worker/API, sync, CI, `scripts/ship.sh` and the merge queue 
 - Never wrap ship.sh in `timeout`. Run it with `run_in_background` and let it wait: it may be the session that runs the batch.
 - The full run takes about 22 minutes on 2 cores. Hub files (index.html, i18n.js, top-level code in store.js / kit.js / app.js) make catch-ups large.
 - A test that measures time or frames gets `@serial: <why>` in its first lines. Never "retry until green" (decision 12 Dec, 01:38).
+
+## 15-20 Dec — server security fixes (Ivan: «Виправляй усе»)
+- Landed: #159 (669b5c6f) a feed workout is updated only by its owner, report removals bound to the reported author;
+  #160 (134c9111) the email link's sign-in form refuses a cross-site post (Sec-Fetch-Site / Origin);
+  #161 (716e33d9) sign-in and erase codes claim a try atomically before comparing, rate limits count IPv6 by /64;
+  #162 (dac34eaa) Garmin connect state pinned to the browser (cookie oh_gm); #166 (4d9b64d9) pulse preview follows
+  the friend list, at most 2 new weekly reports in 7 days; this PR: WK_LIMITS and SOCIAL_LIMITS, feed posts need
+  the sync consent, DELETE /api/workouts.
+- Decisions: email-link sign-in is not cookie-bound (the link is often opened in another browser or the mail app's
+  own); the Origin check covers the cross-site case. The weekly week stays the phone's (tz, report day); the
+  server bounds the count instead.
+- Open: the sign-in confirmation popup is on branch `claude/signin-merge-confirm` (not merged; a visual change
+  waiting for Ivan). A UI button for deleting one published workout waits for Ivan. The Garmin webhook secret
+  stays in the URL path (Garmin's push configuration takes a URL only). The "Send to feed" button in
+  ui/account.js toasts success even when the post is refused (owner of ui/account.js).

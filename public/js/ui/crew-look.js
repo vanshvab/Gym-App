@@ -185,6 +185,10 @@ function clFriends(d){
     uiRow({label:esc(t('crewlook.add')),raw:true,pic:uiPic('plus'),onclick:'clAddOpen()',chev:true}),
     uiRow({label:esc(t('crewlook.share')),raw:true,pic:uiPic('share'),onclick:'shareInvite()',chev:true})])+
     '<p class="cl-note">'+esc(t('crewlook.shareWhy'))+'</p></div>');
+  /* people asking to follow (ui/screen-crew.js followAsks) */
+  if(typeof followAsks==='function'&&followAsks(d))blocks.push(followAsks(d));
+  /* people asking to write (ui/screen-crew.js chatAsks) */
+  if(typeof chatAsks==='function'&&chatAsks(d))blocks.push(chatAsks(d));
   if(inc.length)blocks.push(clGroup(t('crewlook.incoming'),'<div class="k-list">'+inc.map(clAsk).join('')+'</div>'));
   if(ok.length)blocks.push(clGroup(t('crewlook.friends'),'<div class="k-list">'+ok.map(clPerson).join('')+'</div>'));
   if(out.length)blocks.push(clGroup(t('crewlook.sent'),'<div class="k-list">'+out.map(clSent).join('')+'</div>'));
@@ -281,6 +285,7 @@ function clChat(){
     '<button class="iconbtn plain" aria-label="'+esc(t('crewlook.bg'))+'" onclick="clBgSheet()">'+icon('image',22)+'</button>'+
     '<button class="iconbtn plain" aria-label="'+esc(t('crew.more'))+'" onclick="safMore({handle:\''+esc(w.handle)+'\',kind:\'user\'})">'+icon('more',22)+'</button></div>';
   h+='<div class="thread" id="thread">'+clThread()+'</div>';
+  if(typeof chatClosed==='function'&&chatClosed())return h+chatClosedNote()+'</div>';
   h+='<div class="cl-compose"><div id="clreply">'+clReplyBar()+'</div>'+
     '<div class="composer"><textarea id="msg_in" rows="1" maxlength="2000" aria-label="'+esc(t('a11y.message'))+'" '+
     'placeholder="'+esc(t('crewlook.write'))+'" oninput="chatGrow(this)" '+
@@ -606,6 +611,31 @@ searchDef('crewAdd',{
     const u=r&&r.user;
     if(!u){put('<p class="cl-quiet">'+esc(t('crewlook.nobody',{h:h}))+'</p>');return}
     CL_LOOK[u.handle]=u; put(clFoundRow(u));
+  }
+});
+
+/* The search on Find athletes (ui/screen-crew.js viewAthletes), here because
+   screen-search.js loads after screen-crew.js: the shared full-screen search, an exact nickname
+   (the server finds nobody by a few letters, worker/invite.js). */
+function findFound(u){
+  return'<div class="k-list fa-list">'+findRow(Object.assign({},u,{rel:u.follow||'none',why:null}))+'</div>';
+}
+searchDef('athletes',{
+  get placeholder(){return t('crew.find.search')},
+  label:function(){return t('crew.find.search')},
+  body:function(q){
+    const h=String(q||'').trim().replace(/^@/,'').toLowerCase();
+    return h.length<2?'<p class="cl-quiet">'+esc(t('crewlook.nickHow'))+'</p>':'<p class="cl-quiet">'+uiWaitIn(t('crewlook.looking'))+'</p>';
+  },
+  live:async function(q,show){
+    const st=document.getElementById('sstat'); if(st)st.innerHTML='';
+    const h=String(q||'').trim().replace(/^@/,'').toLowerCase();
+    if(!/^[a-z0-9_.-]{2,32}$/.test(h))return;
+    const put=function(html){const loc=document.getElementById('slocal');if(loc)loc.innerHTML='';show(html)};
+    let r=null; try{r=await api('users/lookup?handle='+encodeURIComponent(h))}catch(e){put('<p class="cl-quiet">'+esc(t('crew.err.other'))+'</p>');return}
+    const u=r&&r.user;
+    if(!u){put('<p class="cl-quiet">'+esc(t('crewlook.nobody',{h:h}))+'</p>');return}
+    CL_LOOK[u.handle]=u; put(findFound(u));
   }
 });
 

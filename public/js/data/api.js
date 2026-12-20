@@ -23,6 +23,9 @@ const API_TIMEOUT={normal:30000,slow:90000,slowPaths:/^(ai\/|import\/(vision|sug
 /* The sentence for a key, or the key itself where core/lang.js is not loaded
    (a headless harness), which is what t() returns for a key it does not know. */
 const apiSay=(k,p)=>typeof t==='function'?t(k,p):k;
+/* Server codes a screen shows as they come (tr(e.message)): the sentence for
+   each, in the reader's language. e.code stays the code. */
+const SRV_SAY={'social.many':'net.tooMany'};
 async function api(path,opts){
   opts=opts||{};
   const h=Object.assign({},opts.headers||{});
@@ -49,7 +52,7 @@ async function api(path,opts){
   if(!res.ok){
     const er=data&&data.error, said=typeof er==='string'?er:(er&&typeof er.message==='string'?er.message:'');
     const e=res.status>=500&&(!said||res.status===500)?fail('server',apiSay('net.server'),res.status)
-      :fail(er&&er.code||(/^[a-z][a-z_]*(\.[a-z_]+)+$/.test(said)?said:(res.status>=500?'server':'refused')),said||apiSay('net.failed',{n:res.status}),res.status);
+      :fail(er&&er.code||(/^[a-z][a-z_]*(\.[a-z_]+)+$/.test(said)?said:(res.status>=500?'server':'refused')),(SRV_SAY[said]&&apiSay(SRV_SAY[said]))||said||apiSay('net.failed',{n:res.status}),res.status);
     e.data=data;throw e;
   }
   return data;
@@ -108,7 +111,16 @@ function toPayload(s){
   return{id:s.id,date:s.date,title:s.dayName||'Тренування',
     meso:(ST.mesos.find(m=>m.id===s.mesoId)||{}).name||'',week:s.week||0,
     duration_min:s.durationMin||0,volume_kg:st.vol,sets:st.sets,
-    payload:{stim:st.stim,exercises:s.entries.map(e=>({name:exName(e.exId),sets:e.sets.filter(x=>!x.warm).length}))}};
+    /* id: the feed card draws each movement as the mannequin and names it in the
+       reader's language; prs: lifts with a new record, the card's star (liftNewBests,
+       the rule of the session summary). */
+    payload:{stim:st.stim,prs:toPayloadPrs(s),exercises:s.entries.map(e=>({id:e.exId,name:exName(e.exId),sets:e.sets.filter(x=>!x.warm).length}))}};
+}
+function toPayloadPrs(s){
+  if(typeof liftNewBests!=='function')return 0;
+  const seen={};let n=0;
+  (s.entries||[]).forEach(e=>{if(!e||seen[e.exId])return;seen[e.exId]=1;try{if(liftNewBests(e.exId,s).length)n++}catch(x){}});
+  return n;
 }
 async function cloudPush(force){
   if(!signedIn())return;

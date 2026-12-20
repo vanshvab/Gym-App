@@ -47,6 +47,22 @@ test('fmtSigned: a plus, a real minus (U+2212), and no sign on a zero',()=>{
   if(/-/.test(uk.fmtSigned(-5,0)))throw new Error('a hyphen-minus came out');
 });
 
+/* fmtNum keeps one formatter per language and pattern (perf-budget, 20 Dec: a new Intl.NumberFormat per
+   number was a sixth of the old-design Progress draw). A kept formatter must never answer for another
+   language or another pattern: the language switched in the same page, the decimals asked differently. */
+test('a kept number formatter answers only for its own language and pattern',()=>{
+  const ctx={console,Math,Date,JSON,Object,Array,String,Number,RegExp,Intl,isNaN,isFinite,Error,
+    localStorage:{getItem:()=>null,setItem(){},removeItem(){}}};
+  vm.createContext(ctx);
+  vm.runInContext(['core/dates.js','core/store.js','core/drafts.js','core/lang.js'].map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+
+    ';globalThis.A={fmtNum,fmtFix,set:l=>{ST.settings.lang=l}};',ctx);
+  const A=ctx.A;
+  A.set('en'); is(A.fmtNum(1234.5),'1,234.5'); is(A.fmtFix(2.5,1),'2.5'); is(A.fmtNum(1.23456),'1.23','two decimals at most');
+  A.set('uk'); is(A.fmtNum(1234.5),'1\u00a0234,5','the language switched: the English formatter is not reused');
+  is(A.fmtFix(2.5,1),'2,5'); is(A.fmtFix(2.5,0),'3','another pattern, another formatter'); is(A.fmtNum(1.23456),'1,23');
+  A.set('en'); is(A.fmtNum(1234.5),'1,234.5','and back');
+});
+
 test('no toFixed() writes a number into text',()=>{
   const bad=[];
   (function walk(d){fs.readdirSync(d).forEach(f=>{const p=path.join(d,f);
