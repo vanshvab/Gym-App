@@ -42,21 +42,82 @@ function pblank(){return{
   ask:true
 }}
 
-let PBROKEN=false;
-function ploadPrivate(){
+/* ---------- whose store it is ----------
+   Ivan, 20 Dec 2026: «Дані акаунта ніколи не переходять в інший акаунт.» The main
+   state carries its owner (data/sync.js, CL().owner). This store never goes to an
+   account, so it cannot come back from one: it stays on the phone, one per owner, and
+   only the owner of the phone's state sees theirs. Nobody's ('' — signed out, or a
+   phone from before accounts) lives under PKEY itself; an account's under PKEY@id.
+     · signing out of A: A's store stays on the phone, hidden, and is A's again when A
+       signs back in. Nothing is deleted and nothing is shown to the next account.
+     · signing in over nobody's store: it joins that account's, once (as the state does).
+     · the account deleted: its data stays on the phone and is nobody's now (the
+       promise of ui/screen-erase.js), so the store goes with it.
+   A store kept under PKEY before this rule is nobody's, and so joins the owner the
+   phone already has when this first runs: nothing is lost.
+   data/sync.js tells this store when the owner changes (privOwner); a reading never
+   moves anything. */
+let POWN='';
+const pkeyOf=o=>o?PKEY+'@'+o:PKEY;
+const pOwnerNow=()=>typeof syncOwner==='function'?syncOwner():'';
+function pread(key){
   let r=null;
-  try{r=localStorage.getItem(PKEY)}catch(e){return}      // storage blocked: run from memory
-  if(!r)return;
-  try{PRIV=Object.assign(pblank(),JSON.parse(r))}
+  try{r=localStorage.getItem(key)}catch(e){return null}
+  if(!r)return null;
+  try{return Object.assign(pblank(),JSON.parse(r))}
   catch(e){
     /* Moved aside rather than overwritten, for the same reason as the main
        store: it is the only copy, and a later version may read it. */
     PBROKEN=true;
-    try{localStorage.setItem(PKEY+'.broken',r);localStorage.removeItem(PKEY)}catch(e2){}
+    try{localStorage.setItem(key+'.broken',r);localStorage.removeItem(key)}catch(e2){}
+    return null;
   }
 }
+/* `from` joins `into`: nothing of either is lost; where both answered, `into` wins. */
+function pjoin(into,from){
+  if(!from)return into;
+  const out=into||pblank();
+  if(!out.cycle&&from.cycle)out.cycle=from.cycle;
+  (from.periods||[]).forEach(function(d){if(out.periods.indexOf(d)<0)out.periods.push(d)});
+  out.periods.sort();
+  Object.keys(from.ends||{}).forEach(function(k){if(!(k in out.ends))out.ends[k]=from.ends[k]});
+  Object.keys(from.days||{}).forEach(function(d){out.days[d]=Object.assign({},from.days[d],out.days[d]||{})});
+  if(from.ask===false&&!into)out.ask=false;
+  return out;
+}
+let PBROKEN=false;
+function ploadPrivate(){
+  const o=pOwnerNow();
+  POWN=o;
+  /* Nobody's store, with an owner on the phone: it is theirs (written before this rule,
+     or before the sign-in that made them the owner). */
+  if(o){
+    const nobody=pread(PKEY);
+    if(nobody){
+      try{localStorage.setItem(pkeyOf(o),JSON.stringify(pjoin(pread(pkeyOf(o)),nobody)));localStorage.removeItem(PKEY)}catch(e){}
+    }
+  }
+  const mine=pread(pkeyOf(o));
+  PRIV=mine||pblank();
+}
+/* The phone's owner changed (data/sync.js). how: 'give' — the store goes with the
+   phone's state to the new owner (the account was deleted); otherwise it stays with
+   the one leaving, and nobody's joins the account signed into. */
+function privOwner(next,how){
+  next=next?String(next):'';
+  if(next===POWN)return;
+  const prev=POWN, cur=PRIV;
+  let mine=pread(pkeyOf(next));
+  if(how==='give'||(!prev&&next)){
+    /* what is stored, and what is in memory should storage have refused the last write */
+    mine=pjoin(pjoin(mine,pread(pkeyOf(prev))),cur);
+    try{localStorage.setItem(pkeyOf(next),JSON.stringify(mine));localStorage.removeItem(pkeyOf(prev))}catch(e){}
+  }
+  POWN=next;
+  PRIV=mine||pblank();
+}
 function psave(){
-  try{localStorage.setItem(PKEY,JSON.stringify(PRIV));return true}
+  try{localStorage.setItem(pkeyOf(POWN),JSON.stringify(PRIV));return true}
   catch(e){return false}
 }
 
@@ -109,7 +170,14 @@ function lastCycleLen(){
    data rather than in a screen, where a second screen could miss a field. */
 function wipePrivate(){
   PRIV=pblank();
+  /* Every owner's store on this phone: "Clear everything erases all data on the phone,
+     the private cycle and day records included" (public/privacy.html). */
   try{localStorage.removeItem(PKEY);localStorage.removeItem(PKEY+'.broken')}catch(e){}
+  try{
+    const ks=[];
+    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(PKEY+'@')===0)ks.push(k)}
+    ks.forEach(function(k){localStorage.removeItem(k)});
+  }catch(e){}
   return true;
 }
 

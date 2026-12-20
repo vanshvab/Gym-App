@@ -113,8 +113,13 @@ function authKeep(r){
    else to be: it stays on the phone and belongs to nobody now. */
 function authForget(keepData){
   if(!keepData&&typeof syncStartOver==='function'){syncStartOver('');return}
+  /* What never went to the account stays with its data: nobody's now (core/private.js,
+     data/photos.js). */
+  const was=typeof syncOwner==='function'?syncOwner():'';
+  if(typeof privOwner==='function')privOwner('','give');
   ST.settings.avaSent='';
   CL().token=null;CL().user=null;CL().synced={};CL().rev=0;CL().hash=null;CL().owner='';CL().ownerName='';save();
+  if(was&&typeof photoGive==='function')photoGive(was);
 }
 /* What a nickname may be, in one place, so the screen and the check cannot
    drift apart. The server enforces the same rule; this is here so that the

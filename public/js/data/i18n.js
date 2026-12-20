@@ -672,7 +672,6 @@ Object.assign(DICT,{
   "Акаунт додає друзів, стрічку й спільні тренування.": "An account adds friends, the feed and joint sessions.",
   "Ще не у стрічці:": "Not in the feed yet:",
   "Усі тренування у стрічці": "Every workout is in the feed",
-  "На сервер іде підсумок для друзів; самі записи лишаються на цьому пристрої.": "The server gets a summary for friends; the logs themselves stay on this device.",
   "Надіслати у стрічку": "Send to the feed",
   "Надіслано": "Sent",
   "Вкажи робочу адресу пошти": "Enter a working email address",
