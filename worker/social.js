@@ -69,7 +69,7 @@ import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
 import { blockBetween, notBlockedSql, discoverableSql, safetyTables } from './safety.js';
 import { ageTables, ageYears, AGE } from './age.js';
-import { socialAllowed, inviteTables } from './invite.js';
+import { socialAllowed, socialWithin, PENDING_OUT_MAX, inviteTables } from './invite.js';
 
 export const FOLLOWS_PER_DAY = 200;           // per person: more than this is not following people
 export const DISCOVER_PER_HOUR = 60;          // per person: Find athletes, the strip and the screen
@@ -304,6 +304,14 @@ export async function socialRoute(env, me, p, method, body, url, dep) {
     if (!(await socialAllowed(env, me, 'follow', FOLLOWS_PER_DAY, DAY))) return fail('social.many', 429);
     const open = (await visOf(env, other.id)) === 'all' && (await isAdult(env, other.id));
     const status = open ? 'accepted' : 'pending';
+    /* A request to a closed account waits for its owner, like a friend
+       request: it counts in the same daily budget, and at most
+       PENDING_OUT_MAX of one's own wait for an answer at once. */
+    if (status === 'pending') {
+      if (!(await socialWithin(env, me, 'request'))) return fail('social.many', 429);
+      const w = await env.DB.prepare("SELECT COUNT(*) AS n FROM follows WHERE follower_id = ?1 AND status = 'pending'").bind(me.id).first();
+      if (w && w.n >= PENDING_OUT_MAX) return fail('social.many', 429);
+    }
     await env.DB.prepare('INSERT OR IGNORE INTO follows (follower_id, followee_id, status, created_at) VALUES (?1, ?2, ?3, ?4)')
       .bind(me.id, other.id, status, Date.now()).run();
     return json({ status });
@@ -328,6 +336,9 @@ export async function socialRoute(env, me, p, method, body, url, dep) {
     if (st === 'follow') return fail('chat.follow', 403);
     if (st === 'closed') return fail('chat.closed', 403);
     if (!(await socialAllowed(env, me, 'chatask', CHAT_ASKS_PER_DAY, DAY))) return fail('social.many', 429);
+    /* at most PENDING_OUT_MAX of one's own asks wait for an answer at once */
+    const w = await env.DB.prepare("SELECT COUNT(*) AS n FROM chat_perms WHERE asker_id = ?1 AND status = 'pending'").bind(me.id).first();
+    if (w && w.n >= PENDING_OUT_MAX) return fail('social.many', 429);
     await env.DB.prepare("INSERT OR IGNORE INTO chat_perms (asker_id, owner_id, status, at) VALUES (?1, ?2, 'pending', ?3)")
       .bind(me.id, other.id, Date.now()).run();
     return json({ chat: 'pending' });
