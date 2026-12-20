@@ -148,7 +148,7 @@ const SO_K={
   kind:{daily:'supp.kind.daily',every:'supp.kind.every',weekdays:'supp.kind.weekdays',cycle:'supp.kind.cycle',train:'supp.kind.train',prn:'supp.kind.prn'},
   site:{abdL:'supp.site.abdL',abdR:'supp.site.abdR',thighL:'supp.site.thighL',thighR:'supp.site.thighR',armL:'supp.site.armL',armR:'supp.site.armR'},
   sched:{daily:'supp.sched.daily',train:'supp.sched.train',prn:'supp.sched.prn'},
-  err:{name:'supp.err.name',amount:'supp.err.amount',every:'supp.err.every',days:'supp.err.days',cycle:'supp.err.cycle',times:'supp.err.times',stock:'supp.err.stock'}};
+  err:{name:'supp.err.name',amount:'supp.err.amount',every:'supp.err.every',days:'supp.err.days',cycle:'supp.err.cycle',times:'supp.err.times',stock:'supp.err.stock',caf:'supp.err.caf'}};
 let SO_ID=null;                    // the record being edited, or null for a new one
 function suppOwn(id){
   SO_ID=id||null;SO_INFO=null;
@@ -277,7 +277,7 @@ function soField(id,label,value,o){
   o=o||{};
   return'<label class="k-field'+(o.cls?' '+o.cls:'')+'"><span class="k-flabel">'+esc(label)+'</span>'+
     '<input type="'+(o.type||'text')+'" id="'+id+'"'+(o.mode?' inputmode="'+o.mode+'"':'')+(o.max?' maxlength="'+o.max+'"':'')+
-    ' autocomplete="off"'+(o.place?' placeholder="'+esc(o.place)+'"':'')+' value="'+esc(value==null?'':String(value))+'" oninput="uiDirty(this)" onchange="uiDirty(this)"></label>';
+    ' autocomplete="off"'+(o.place?' placeholder="'+esc(o.place)+'"':'')+' value="'+esc(value==null?'':String(value))+'" oninput="'+(o.sync?'soSync();':'')+'uiDirty(this)" onchange="uiDirty(this)"></label>';
 }
 function viewSuppOwn(p){
   const id=p&&p.id||null, d=id?suppCustom().find(x=>x.id===id):null, x=id?suppMine().find(y=>y.id===id):null;
@@ -292,7 +292,7 @@ function viewSuppOwn(p){
   for(let i=0;i<SO_TIMES;i++)tf+='<label class="sotime'+(i<Math.max(1,times.length)?'':' sohide')+'" data-i="'+i+'"><span class="k-flabel">'+esc(t('supp.own.timeN',{n:i+1}))+'</span>'+
     '<input type="time" id="so_t'+i+'" value="'+esc(times[i]||'')+'" aria-label="'+esc(t('supp.own.timeN',{n:i+1}))+'" oninput="uiDirty(this)" onchange="uiDirty(this)"></label>';
   const body=uiStack(
-    soField('so_n',t('supp.own.name'),d?d.n:'',{max:40,place:t('supp.own.namePh')}),
+    soField('so_n',t('supp.own.name'),d?d.n:'',{max:40,place:t('supp.own.namePh'),sync:1}),
     '<div class="solookrow">'+uiBtn(t('supp.look.btn'),'soLook(this)','ghost')+'</div><div id="so_look">'+soLookHtml(d?d.n:'',SO_INFO)+'</div>',
     '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.form'))+'</span>'+soChips('form',SUPP_FORMS.map(f=>[f,t(SO_K.form[f])]),form)+'</div>',
     '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.dose'))+'</span><div class="sorow">'+
@@ -301,6 +301,11 @@ function viewSuppOwn(p){
       '<label class="k-field grow"><span class="k-flabel">'+esc(t('supp.own.unit'))+'</span><select id="so_unit" onchange="uiDirty(this)">'+
         SUPP_UNITS.map(u=>'<option value="'+u+'"'+((d?d.unit:'mg')===u?' selected':'')+'>'+esc(t(SO_K.unit[u]))+'</option>').join('')+'</select></label></div>'+
       '<p class="tiny dim somsg">'+esc(t('supp.own.doseNote'))+'</p></div>',
+    /* caffeine a serving, asked the moment a caffeine pill or a pre-workout is added (Ivan, 20 Dec: «питання в момент»);
+       counted on the caffeine card under the water (domain/nutrients.js cafSuppDoses) */
+    '<div class="k-field'+(d&&(d.caf!=null||CAF_SUPP_RX.test(d.n||''))?'':' sohide')+'" data-caf="1">'+
+      soField('so_caf',t('supp.own.caf'),d&&d.caf!=null?String(d.caf):'',{mode:'numeric'})+
+      '<p class="tiny dim somsg">'+esc(t('supp.own.cafNote'))+'</p></div>',
     '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.sched'))+'</span>'+soChips('kind',SUPP_KINDS.map(k=>[k,t(SO_K.kind[k])]),sc.kind)+
       '<div class="'+dep('every')+'">'+soField('so_every',t('supp.own.every'),sc.every||7,{mode:'numeric'})+'</div>'+
       '<div class="'+dep('weekdays')+'">'+soChips('wd',[1,2,3,4,5,6,7].map(n=>[String(n),wd[n-1]]),(sc.days||[]).map(String),'checkbox')+'</div>'+
@@ -337,6 +342,8 @@ function soSync(){
   /* a time field with a value is always shown, so a draft brings all of them back */
   root.querySelectorAll('.sotime').forEach(l=>{if(l.querySelector('input').value)l.classList.remove('sohide')});
   const more=root.querySelector('.soaddt'); if(more)more.classList.toggle('sohide',!root.querySelector('.sotime.sohide'));
+  const nm=root.querySelector('#so_n'), cf=root.querySelector('#so_caf'), cb=root.querySelector('[data-caf]');
+  if(cb)cb.classList.toggle('sohide',!(nm&&CAF_SUPP_RX.test(nm.value))&&!(cf&&cf.value));
 }
 function soMoreTime(){const l=document.querySelector('.soform .sotime.sohide');if(l){l.classList.remove('sohide');const i=l.querySelector('input');i.focus()}soSync()}
 /* The form as the model takes it. Numbers typed with a comma are numbers. */
@@ -350,7 +357,7 @@ function soRead(){
     sched:{kind,start:$v('so_start')||today(),every:num($v('so_every')),on:num($v('so_on')),off:num($v('so_off')),
       days:[...root.querySelectorAll('input[name="so_wd"]:checked')].map(i=>+i.value)},
     times:kind==='prn'?[]:times,rotate:!!(root.querySelector('#so_rot_1')||{}).checked,
-    stock:{left:num($v('so_left'))},note:$v('so_note'),on:pick('on'),effect:pick('eff'),
+    stock:{left:num($v('so_left'))},note:$v('so_note'),on:pick('on'),effect:pick('eff'),caf:num($v('so_caf')),
     info:SO_INFO&&SO_INFO.cls?{cls:SO_INFO.cls,status:SO_INFO.status}:(SO_INFO===null?null:undefined)};
 }
 /* The schedule in a few words: "раз на 7 днів", "Пн, Чт · 2 рази на день". */
@@ -363,7 +370,7 @@ function suppSchedText(id){
 }
 function suppOwnSave(){
   const o=soRead(), err=suppCustomError(o);
-  if(err){toast(t(SO_K.err[err]),{kind:'warn'});return}
+  if(err){toast(t(SO_K.err[err],{lim:CAF_ODD}),{kind:'warn'});return}
   const d=suppSaveCustom(o,SO_ID); if(!d)return;
   uiFormDone('so:'+(SO_ID||'new'));
   save();back();suppSync();
@@ -434,37 +441,109 @@ document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){tr
 
 /* ---------- caffeine of the day, under the water card ----------
    Ivan, 15 Dec: coffee and energy drinks are logged as food; under the water
-   card the day shows only the caffeine total and the time of the last dose
-   («Да-да-да, було б чудово»). One line, drawn only on a day with caffeine;
-   a tap opens what was counted, the limits and the bedtime rule. The figure
-   is coloured only past a limit (400 mg a day, 200 mg at once). */
+   card the day's caffeine and the time of the last dose («Да-да-да, було б
+   чудово»). Ivan, 20 Dec, of the pictures, variant C: «Мені подобається
+   найбільший варіант… Оцей найбільше мені подобається візуально, дуже гарно».
+   The Water card's sibling: a faint --caffeine over the tile, the cup and the
+   figure in --caffeine. The figure against EFSA's 400 mg (S115), whether the
+   last dose is clear of bedtime by 8 hours (S116), the day from 06:00 to
+   bedtime with each dose where it was had, and three drinks in one tap.
+   Pills and pre-workouts ticked in Supplements are on it too (caffeineDay).
+   The figure turns warn past a limit (400 mg a day, 200 mg at once). */
+/* an id as it may ride in an inline handler: only the characters an id is made of (as screen-food.js safeId) */
+const cafSid=s=>String(s==null?'':s).replace(/[^A-Za-z0-9_-]/g,'');
 function caffeineCard(){
-  const d=typeof foodDay==='function'?foodDay():today(), c=caffeineDay(d);
-  if(!(c.mg>0))return'';
-  const over=c.mg>CAF_EFSA.day||c.items.some(function(x){return x.mg>CAF_EFSA.dose});
-  const val=c.last?t('food.cafVal',{mg:fmtNum(c.mg),time:c.last}):t('food.cafMg',{mg:fmtNum(c.mg)});
-  /* one sentence, one key: the figures inside it are drawn as figures, the words stay as the language has them */
-  const SEP='\u0001', parts=t('food.cafLine',{v:SEP}).split(SEP), line=t('food.cafLine',{v:val});
-  return'<div class="cafcard">'+uiList([uiRow({raw:true,onclick:"caffeineInfo('"+d+"')",
-    label:esc(parts[0])+'<span class="num'+(over?' cafover':'')+'">'+esc(val)+'</span>'+esc(parts[1]||''),
-    attr:'aria-label="'+uiAttr(line+(over?', '+t('food.cafOverShort'):''))+'"',end:uiInfoGlyph()})])+'</div>';
+  if(!cafCardOn())return'';
+  const d=typeof foodDay==='function'?foodDay():today(), ahead=d>today(), dq="'"+d+"'";
+  const c=caffeineDay(d), L=caffeineLate(d), bed=cafBed(d), lim=CAF_EFSA.day;
+  const over=c.mg>lim||c.items.some(function(x){return x.mg>CAF_EFSA.dose});
+  const cut=cafHM(((bed-CAF_SLEEP_GAP)%1440+1440)%1440), late=!!(L&&L.late), p=Math.min(1,c.mg/lim);
+  const status=t(late?'food.cafLatePill':'food.cafClear');
+  const meta=!c.items.length?t('food.cafMetaNone',{cut:cut}):c.last==null?t('food.cafMetaNoTime',{cut:cut}):
+    late?t('food.cafMetaLate',{t:c.last,h:Math.round(L.before/6)/10}):t('food.cafMetaOk',{t:c.last,cut:cut});
+  /* the figure is one key: the number in it is drawn large, the rest stays as the language has it */
+  const SEP='\u0001', fig=t('food.cafFig',{v:SEP,lim:lim}).split(SEP), line=t('food.cafFig',{v:c.mg,lim:lim});
+  const qb=function(id){const x=cafDrink(id), mg=cafDrinkMg(x);
+    return'<button class="btn" aria-label="'+esc(t('food.cafAddA',{name:t(CAF_Q_KEY[id]),mg:mg}))+'" onclick="cafQuick(\''+id+'\','+dq+')"'+(ahead?' disabled':'')+'>'+
+      '<span class="cafbl"><b>'+esc(t(CAF_Q_KEY[id]))+'</b><small>'+icon(CAF_ICON[id],16)+'<span class="num">'+esc(t('food.cafMg',{mg:mg}))+'</span></small></span></button>'};
+  return'<div class="card cafcard" id="cafcard">'+
+    '<div class="whead"><span class="cafic">'+icon('cafCup',20)+'</span><b class="wttl">'+esc(t('food.cafName'))+'</b>'+
+      '<button class="k-icon wgear" aria-label="'+esc(t('food.cafMore'))+'" onclick="cafMoreOpen()"'+(ahead?' disabled':'')+'>'+icon('plus',20)+'</button>'+
+      '<button class="k-icon wgear" aria-label="'+esc(t('food.cafSet'))+'" onclick="cafGear()">'+icon('settings',20)+'</button></div>'+
+    '<div class="caffig" role="text" aria-label="'+esc(line+', '+status+(over?', '+t('food.cafOverShort'):'')+'. '+meta)+'">'+
+      '<span class="cafnum" aria-hidden="true">'+esc(fig[0])+'<b class="num'+(over?' cafover':'')+'">'+esc(fmtNum(c.mg))+'</b>'+esc(fig[1]||'')+'</span>'+
+      '<span class="cafpill '+(late?'warn':'ok')+'" aria-hidden="true">'+icon(late?'warn':'cafMoon',14)+esc(status)+'</span></div>'+
+    '<div class="wbar cafbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(p*100)+'" aria-label="'+esc(t('food.cafName'))+'" style="--p:'+p.toFixed(4)+'"><i></i></div>'+
+    cafTimeline(c,d,bed)+
+    /* named for what it opens, so its name stays the same whatever the day says (the meta is read with the figure) */
+    '<button type="button" class="cafmeta" aria-label="'+esc(t('food.cafTitle'))+'" onclick="caffeineInfo('+dq+')"><span aria-hidden="true">'+esc(meta)+'</span>'+
+      '<span class="cafmr">'+(c.items.length?esc(t('food.cafDrinks',{n:c.items.length})):'')+icon('fwd',14)+'</span></button>'+
+    '<div class="cafbtns">'+CAF_QUICK.map(qb).join('')+'</div></div>';
+}
+const CAF_Q_KEY={espresso:'food.cafQ_espresso',coffee:'food.cafQ_coffee',energy:'food.cafQ_energy'};
+const CAF_G_KEY={coffee:'food.cafG_coffee',tea:'food.cafG_tea',soda:'food.cafG_soda'};
+const CAF_ICON={espresso:'cafCup',espresso2:'cafCup',coffee:'cafMug',americano:'cafMug',cappuccino:'cafCup',latte:'cafMug',latte2:'cafMug',
+  tea:'cafMug',green:'cafMug',cola:'glass',energy:'cafBolt',energy2:'cafBolt'};
+/* The day from 06:00 to half an hour past bedtime. Doses close in time are
+   one bar, as tall as their milligrams together against one 200 mg dose
+   (S115) and never taller than the strip, so a day of 25 espressos draws a
+   few full bars and the list (the row under it) holds every one. */
+const CAF_MERGE=30;   // minutes: about one bar's width on the strip (a drawing measure, not a decision)
+function cafTimeline(c,d,bed){
+  const t0=6*60, b=bed<12*60?bed+1440:bed, t1=b+30;
+  const at=function(m){return b>=1440&&m<t0?m+1440:m};
+  const X=function(m){return(Math.max(0,Math.min(1,(at(m)-t0)/(t1-t0)))*100).toFixed(2)+'%'};
+  const bars=[];
+  c.items.filter(function(x){return x.t!=null}).map(function(x){return{t:at(x.t),mg:x.mg}}).sort(function(a,b){return a.t-b.t})
+    .forEach(function(x){const g=bars[bars.length-1];if(g&&x.t-g.t<=CAF_MERGE)g.mg+=x.mg;else bars.push({t:x.t,mg:x.mg})});
+  const cutM=b-CAF_SLEEP_GAP, cutX=(cutM-t0)/(t1-t0);
+  const isNow=d===today(), now=at(minsNow()), showNow=isNow&&now>=t0&&now<=t1;
+  return'<div class="caftl" aria-hidden="true"><div class="caftrk"><span class="caflate" style="left:'+X(cutM)+'"></span>'+
+    bars.map(function(g){return'<span class="cafdose" style="left:'+X(g.t)+';height:'+Math.max(5,Math.min(22,Math.round(g.mg/CAF_EFSA.dose*22)))+'px"></span>'}).join('')+'</div>'+
+    (showNow?'<span class="cafnow" style="left:'+X(now)+'"></span><span class="caftop" style="left:'+X(now)+'">'+esc(t('food.cafNow'))+'</span>':'')+
+    '<span class="caflab l0">'+esc(cafHM(t0))+'</span>'+
+    (cutX>0.16&&cutX<0.84?'<span class="caflab" style="left:'+X(cutM)+'">'+esc(cafHM(((cutM%1440)+1440)%1440))+'</span>':'')+
+    '<span class="caflab l1">'+icon('cafMoon',14)+esc(cafHM(bed%1440))+'</span></div>';
+}
+/* One tap: the drink is logged at this minute on the open day, the island
+   says what it added and offers to take exactly that entry back. */
+function cafQuick(id,d){
+  d=d||today(); if(d>today())return;
+  const from=caffeineDay(d).mg, e=cafDrinkAdd(id,d);
+  if(!e){haptic('bad');return}
+  haptic('tap');render();
+  cafAddedToast(e,from,d);
+}
+function cafAddedToast(e,from,d){
+  const c=cafOfEntry(e), mg=c?Math.round(c.mg):0;
+  toast(t('food.cafAdded',{name:e.name,mg:mg}),{kind:'ok',icon:'cafCup',sub:t('food.cafAddedSub',{a:from,b:caffeineDay(d).mg,lim:CAF_EFSA.day}),
+    action:{label:t('food.cafUndo'),fn:function(){undoAddFood(e);render()}}});
 }
 /* Where a typical figure came from, one key per kind. */
 const CAF_SRC_KEY={espresso:'food.cafSrc_espresso',instant:'food.cafSrc_instant',filter:'food.cafSrc_filter',
   green:'food.cafSrc_green',black:'food.cafSrc_black',cola:'food.cafSrc_cola',energy:'food.cafSrc_energy'};
 /* The (i): each entry counted with where its figure came from, the EFSA
    limits with a number, and the 8-hour rule against the usual bedtime. */
+/* The list behind the card: each counted entry with where its figure came
+   from, Edit and Remove; then the EFSA limits with a number and the 8-hour
+   rule against the usual bedtime. A dose from Supplements is the same tick
+   as there: Edit opens it there, Remove marks it not taken. */
 function caffeineInfo(d){
   d=d||today();
-  const c=caffeineDay(d), bed=cafBed(d), late=caffeineLate(d);
+  const c=caffeineDay(d), bed=cafBed(d), late=caffeineLate(d), dq="'"+d+"'";
   const mg=v=>t('food.cafMg',{mg:fmtNum(v)});
   const rows=c.items.map(function(x){
-    const sub=x.src==='own'?t('food.cafSrcOwn'):x.shots?t('food.cafSrcShot',{n:x.shots,v:CAF_TYPICAL.find(r=>r.k===x.k).shot}):
+    const sub=x.src==='supp'?t('food.cafSrcSupp',{mg:x.mg}):x.src==='own'?t('food.cafSrcOwn'):x.shots?t('food.cafSrcShot',{n:x.shots,v:CAF_TYPICAL.find(r=>r.k===x.k).shot}):
       t(CAF_SRC_KEY[x.k],{v:CAF_TYPICAL.find(r=>r.k===x.k).per100});
-    return uiRow({label:esc(x.name),raw:true,sub:esc((x.t!=null?cafHM(x.t)+' · ':'')+sub),value:mg(x.mg)});
+    const name=x.src==='supp'&&x.cat?tr(x.name):x.name;
+    const ref=x.src==='supp'?"'"+cafSid(x.sid)+"'":"'"+cafSid(x.id)+"'";
+    const end='<span class="cafed"><button type="button" aria-label="'+esc(t('food.cafEditA',{name:name}))+'" onclick="cafEdit('+(x.src==='supp'?1:0)+','+ref+')">'+icon('edit',18)+'</button>'+
+      '<button type="button" class="del" aria-label="'+esc(t('food.cafRmA',{name:name}))+'" onclick="cafRmAsk('+(x.src==='supp'?1:0)+','+ref+','+dq+')">'+icon('trash',18)+'</button></span>';
+    return uiRow({label:esc(name),raw:true,pic:'<span class="cafpic">'+icon(x.src==='supp'?'pill':'cafCup',20)+'</span>',
+      sub:esc((x.t!=null?cafHM(x.t)+' · ':'')+sub),value:mg(x.mg),end:end});
   });
   const big=c.items.filter(function(x){return x.mg>CAF_EFSA.dose});
-  let h='<h3>'+esc(t('food.cafTitle'))+'</h3>'+uiList(rows)+
+  let h='<h3>'+esc(t('food.cafTitle'))+'</h3>'+(rows.length?uiList(rows):'')+
     '<p class="sm'+(c.mg>CAF_EFSA.day?' cafover':'')+'">'+esc(t(c.mg>CAF_EFSA.day?'food.cafDayOver':'food.cafDay',{mg:fmtNum(c.mg),lim:CAF_EFSA.day}))+'</p>';
   if(big.length)h+='<p class="sm cafover">'+esc(t('food.cafDoseOver',{mg:fmtNum(big[0].mg),lim:CAF_EFSA.dose}))+'</p>';
   if(late&&late.late)h+='<p class="sm cafover">'+esc(t('food.cafLateFood',{last:late.last,bed:late.bed,h:CAF_SLEEP_GAP/60}))+'</p>';
@@ -474,3 +553,83 @@ function caffeineInfo(d){
     '<p class="tiny dim">'+esc(t('food.cafHow'))+'</p>';
   sheet(h);
 }
+/* Edit: a food entry on its own screen, a supplement where it lives. */
+function cafEdit(supp,id){
+  if(supp){const def=suppDef(id);if(def&&def.custom){closeSheet();suppOwn(id)}else suppDetail(id);return}
+  closeSheet();editEntry(id);
+}
+/* Remove asks first, in the same sheet (a popup never opens over another). */
+function cafRmAsk(supp,id,d){
+  const c=caffeineDay(d), x=c.items.find(function(y){return supp?y.sid===id:cafSid(y.id)===id});
+  if(!x)return;
+  const name=supp&&x.cat?tr(x.name):x.name, dq="'"+d+"'";
+  sheet('<h3>'+esc(t('food.cafRmQ',{name:name}))+'</h3><p class="muted sm">'+
+    esc(t(supp?'food.cafRmSupp':'food.cafRmFood',{time:x.t!=null?cafHM(x.t):'—',mg:x.mg}))+'</p>'+
+    uiStack(uiBtn(t('food.cafRm'),'cafRm('+(supp?1:0)+",'"+id+"',"+dq+')','danger block'),uiBtn(t('food.cafCancel'),'caffeineInfo('+dq+')','block')));
+}
+function cafRm(supp,id,d){
+  const c=caffeineDay(d), x=c.items.find(function(y){return supp?y.sid===id:cafSid(y.id)===id});
+  if(!x){closeSheet();return}
+  const name=supp&&x.cat?tr(x.name):x.name;
+  closeSheet();
+  if(supp){
+    /* the same tick as in Supplements: one dose fewer, never below none */
+    suppMark(id,d,false);save();render();suppSync();
+    toast(t('food.cafRemoved',{name:name}),{kind:'info',icon:'trash',action:{label:t('food.cafUndo'),fn:function(){suppMark(id,d,true);save();render();suppSync()}}});
+    return;
+  }
+  const back=rmFood(id);
+  toast(t('food.cafRemoved',{name:name}),{kind:'info',icon:'trash',action:back?{label:t('food.cafUndo'),fn:back}:null});
+}
+/* The gear: show or hide the card, and where bedtime comes from. */
+function cafGear(){
+  sheet('<h3>'+esc(t('food.cafGearT'))+'</h3><div class="card setcard">'+switchRow(t('food.cafShow'),cafCardOn(),'cafCardS',{sub:t('food.cafShowSub')})+'</div>'+
+    uiList([uiRow({raw:true,label:esc(t('food.cafBed')),sub:esc(t('food.cafBedSub')),value:cafHM(cafBed()%1440),chev:1,onclick:'dayOpen()'})]));
+}
+function cafCardS(v){ST.settings.cafCard=v==='1';save();cafGear();render()}
+/* Settings › Nutrition calls this one (ui/screen-profile.js). */
+function setCafCardS(v){ST.settings.cafCard=v==='1';save();if(typeof setSheet==='function')setSheet();render()}
+
+/* ---------- More: every caffeine source, a screen of its own ----------
+   Ivan, 20 Dec: «кава є різна… дабл еспресо… дабл латте… чай… предтрени…
+   кофеїн таблетками» and «зроби так, щоб це було зручно, щоб не було
+   перенаповнено». Short groups, the most used first; supplements are opened
+   where they live; anything else as a number in mg. A screen, since it takes
+   typing (CLAUDE.md: a popup takes no keyboard). */
+function cafMoreOpen(){go('cafmore');uiFormDraft('cafmore','.k-screen')}
+function viewCafMore(){
+  const d=typeof foodDay==='function'?foodDay():today(), use=cafDrinkUse();
+  const grp=function(g){
+    const list=CAF_DRINKS.filter(function(x){return x.grp===g}).map(function(x,i){return{x:x,i:i,n:use[x.id]||0}})
+      .sort(function(a,b){return b.n-a.n||a.i-b.i});
+    return uiList(list.map(function(o){const x=o.x, mg=cafDrinkMg(x), name=cafDrinkName(x);
+      return uiRow({raw:true,pic:'<span class="cafpic">'+icon(CAF_ICON[x.id],20)+'</span>',label:esc(name),sub:esc(t('food.cafPortion',{ml:x.g,mg:mg})),
+        attr:'aria-label="'+uiAttr(t('food.cafAddA',{name:name,mg:mg}))+'"',onclick:"cafMoreAdd('"+x.id+"')",end:'<span class="cafplus">'+icon('plus',20)+'</span>'})}),t(CAF_G_KEY[g]));
+  };
+  const sup=cafSuppMine().map(function(s){const def=suppDef(s.id), name=def.custom?def.n:tr(def.n);
+    return uiRow({raw:true,pic:'<span class="cafpic">'+icon('pill',20)+'</span>',label:esc(name),
+      sub:esc(s.mg?t('food.cafSuppDose',{mg:s.mg,n:suppDoneCount(s.id,d)}):t('food.cafSuppNoMg')),
+      onclick:def.custom?"suppOwn('"+s.id+"')":"suppDetail('"+s.id+"')",chev:1})});
+  sup.push(uiRow({raw:true,pic:'<span class="cafpic">'+icon('plus',20)+'</span>',label:esc(t('food.cafSuppAdd')),onclick:'suppOwn()',chev:1}));
+  const body=uiStack(grp('coffee'),grp('tea'),grp('soda'),uiList(sup,t('food.cafG_supp')),
+    '<div class="k-group"><div class="k-sec">'+esc(t('food.cafG_own'))+'</div>'+
+      uiField({id:'caf_mg',label:t('food.cafOwnLbl'),mode:'numeric',oninput:'uiDirty(this)'})+'</div>');
+  return uiScreen({title:t('food.cafMoreT'),body:'<div class="cafmore">'+body+'</div>',
+    bar:uiBtn(t('food.cafOwnBtn'),'cafOwnSave()','primary k-idle',' data-save')});
+}
+function cafMoreAdd(id){
+  const d=typeof foodDay==='function'?foodDay():today(); if(d>today())return;
+  const from=caffeineDay(d).mg, e=cafDrinkAdd(id,d);
+  if(!e){haptic('bad');return}
+  haptic('tap');uiFormDone('cafmore');back();
+  cafAddedToast(e,from,d);
+}
+function cafOwnSave(){
+  const d=typeof foodDay==='function'?foodDay():today(), v=decNum(($('#caf_mg')||{}).value);
+  if(!cafMgOk(v)){toast(t('food.cafOwnOdd',{lim:CAF_ODD}),{kind:'warn'});return}
+  const from=caffeineDay(d).mg, e=cafOwnAdd(v,d);
+  if(!e){haptic('bad');return}
+  haptic('tap');uiFormDone('cafmore');back();
+  cafAddedToast(e,from,d);
+}
+if(typeof uiFormDef==='function')uiFormDef('cafmore',{get title(){return t('food.cafMoreT')},open:function(){cafMoreOpen()}});

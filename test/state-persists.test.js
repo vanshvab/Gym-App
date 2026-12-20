@@ -224,6 +224,11 @@ const CONTROLS=[
    do:"setWaterOn(true);NAV=[{screen:'water',params:{}}];render();document.querySelectorAll('.wscr [role=switch]')[1].click()",
    read:"({s:ST.settings.sounds.water,c:sndChoice('water')})",
    also:x=>is(x,{s:'none',c:'none'},'the sound switched off did not come back off')},
+  /* Ivan, 15 Dec: on/off for optional cards (caffeine, water); the caffeine card's gear, its switch row (20 Dec) */
+  {name:'the caffeine card switched off on its gear\'s switch row',
+   do:"NAV=[];setTab('food');render();document.querySelector('#cafcard .whead .wgear:last-child').click();document.querySelector('#scrim [role=switch]').click()",
+   read:"({s:ST.settings.cafCard,on:cafCardOn()})",
+   also:x=>is([x.s,x.on],[false,false],'the card switched off did not come back off')},
   {name:'the water tracker and its goal',
    do:"ST.water.on=true;ST.water.goal=3000;ST.water.serve=330;setWaterUnit('floz')",
    read:"({on:ST.water.on,goal:ST.water.goal,serve:ST.water.serve,unit:ST.water.unit})"},

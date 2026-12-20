@@ -163,6 +163,8 @@ function setSheet(){
       '<p class="tiny dim" style="margin:8px 0 0">'+esc(t(fm==='pro'?'food.modeProSub':'food.modeSoftSub'))+'</p></div>'+
     switchRow('Більше вуглеводів у дні тренувань',cc==='on','setCCS2',{sub:'Тижнева сума та сама — змінюється лише розподіл по днях'})+
     switchRow('Трекер води',waterOn(),'setWaterS')+
+    /* the caffeine card under the water (Ivan, 15 Dec: a switch for optional cards; ui/screen-supps.js) */
+    (typeof cafCardOn==='function'?switchRow(t('food.cafSetRow'),cafCardOn(),'setCafCardS',{sub:t('food.cafSetSub')}):'')+
     /* The hours themselves are asked in a sheet of their own: four questions
        with the proposed plan under them reads as help, four more fields in a
        column of settings reads as homework. */

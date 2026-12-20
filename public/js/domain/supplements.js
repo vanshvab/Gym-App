@@ -196,6 +196,8 @@ function suppCustomError(o){
   if(sc.kind!=='prn'&&!raw.length)return'times';
   const l=o.stock&&o.stock.left!=null&&o.stock.left!==''?+o.stock.left:null;
   if(l!=null&&!(isFinite(l)&&l>=0&&l<1e6))return'stock';
+  /* caffeine a serving (a pill or a pre-workout): empty, or a real dose (domain/nutrients.js CAF_ODD) */
+  if(o.caf!=null&&o.caf!==''&&!(typeof cafMgOk==='function'&&cafMgOk(o.caf)))return'caf';
   return'';
 }
 function suppSaveCustom(o,id){
@@ -214,6 +216,8 @@ function suppSaveCustom(o,id){
     custom:true,g:'own',days:sched.kind==='train'?'train':'all',
     effect:o.effect==='acute'?'acute':o.effect==='chronic'?'chronic':(was&&was.effect)||'chronic',
     on:SUPP_ON[o.on]?o.on:(was&&SUPP_ON[was.on]?was.on:'energy'),why:'',tip:'',
+    /* mg of caffeine a serving, counted on the caffeine card (Ivan, 20 Dec); a value either way, null = not said */
+    caf:o.caf!=null&&o.caf!==''?Math.round(+o.caf):(o.caf===undefined&&was?(was.caf==null?null:was.caf):null),
     at:Date.now()});
   /* `at` on a catalogue item is its timing anchor ('pre', 'bed' …); on a
      record of one's own it is the decision stamp the merge reads. Custom items
