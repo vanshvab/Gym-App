@@ -1,0 +1,256 @@
+{
+ "job": "catalogue",
+ "mode": "pilot",
+ "run_id": "50652846327",
+ "batch_id": "msgbatch_01Q15A13RSkvGjYxc9iybzuC",
+ "stage2_batch_id": null,
+ "cost": {
+  "claude-sonnet-5-5": {
+   "input": 25423,
+   "output": 1462,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "searches": 0
+  }
+ },
+ "failures": [],
+ "proposals": [],
+ "answers": [
+  {
+   "id": "s_back_extension",
+   "name": "Back Extension",
+   "uk": "Гіперекстензія",
+   "agreed": true,
+   "changes": [],
+   "other": [],
+   "notes": "",
+   "confidence": "high",
+   "reason": "Matches the owner's fixed point for back extension: erectors 1, hamstrings 0.5, glutes 0.5.",
+   "primary": [
+    "erectors"
+   ],
+   "secondary": [
+    "glutes",
+    "hams"
+   ],
+   "old_primary": [
+    "erectors"
+   ],
+   "old_secondary": [
+    "glutes",
+    "hams"
+   ]
+  },
+  {
+   "id": "s_dumbbell_lunge",
+   "name": "Dumbbell Lunge",
+   "uk": "Випади вперед з гантелями",
+   "agreed": true,
+   "changes": [],
+   "other": [],
+   "notes": "Lunges alternate legs or are done in sequence, with the load held in both hands, so the total load is counted once and no single-leg label is needed. Ukrainian name specifies forward lunges, which matches the standard lunge.",
+   "confidence": "high",
+   "reason": "Lunges are quad-dominant with glutes assisting (fixed point: lunges glutes 0.5); adductor and hamstring contribution is minor.",
+   "primary": [
+    "quads"
+   ],
+   "secondary": [
+    "glutes"
+   ],
+   "old_primary": [
+    "quads"
+   ],
+   "old_secondary": [
+    "glutes"
+   ]
+  },
+  {
+   "id": "s_romanian_deadlift",
+   "name": "Romanian Deadlift",
+   "uk": "Румунська тяга",
+   "agreed": true,
+   "changes": [],
+   "other": [],
+   "notes": "",
+   "confidence": "high",
+   "reason": "RDL is a hip hinge: hamstrings are the prime mover (long-head lengthening under load), glutes and erectors assist; matches the owner's hinge rules (glutes 0.5, erectors assist, not lats).",
+   "primary": [
+    "hams"
+   ],
+   "secondary": [
+    "glutes",
+    "erectors"
+   ],
+   "old_primary": [
+    "hams"
+   ],
+   "old_secondary": [
+    "glutes",
+    "erectors"
+   ]
+  },
+  {
+   "id": "s_single_arm_dumbbell_row",
+   "name": "Single Arm Dumbbell Row",
+   "uk": "Тяга гантелі однією рукою",
+   "agreed": true,
+   "changes": [],
+   "other": [],
+   "notes": "",
+   "confidence": "high",
+   "reason": "Single-arm DB row: lats/teres major are prime movers, with rear delt, elbow flexors and mid traps assisting (EMG: Fenwick 2009, Lehman 2004).",
+   "primary": [
+    "back"
+   ],
+   "secondary": [
+    "rdelt",
+    "biceps",
+    "traps"
+   ],
+   "old_primary": [
+    "back"
+   ],
+   "old_secondary": [
+    "rdelt",
+    "biceps",
+    "traps"
+   ]
+  },
+  {
+   "id": "s_dumbbell_curl",
+   "name": "Dumbbell Curl",
+   "uk": "Згинання рук з гантелями",
+   "agreed": true,
+   "changes": [],
+   "other": [],
+   "notes": "",
+   "confidence": "high",
+   "reason": "Dumbbell curl is an elbow flexion isolation for biceps/brachialis; brachioradialis and grip forearm work is a reasonable secondary.",
+   "primary": [
+    "biceps"
+   ],
+   "secondary": [
+    "forearm"
+   ],
+   "old_primary": [
+    "biceps"
+   ],
+   "old_secondary": [
+    "forearm"
+   ]
+  },
+  {
+   "id": "s_standing_calf_raise",
+   "name": "Standing Calf Raise",
+   "uk": "Підйом на носки стоячи в тренажері",
+   "agreed": true,
+   "changes": [],
+   "other": [],
+   "notes": "",
+   "confidence": "high",
+   "reason": "Standing calf raise is an ankle plantarflexion isolation; gastrocnemius and soleus are the only prime movers, nothing else does substantial assisting work.",
+   "primary": [
+    "calves"
+   ],
+   "secondary": [],
+   "old_primary": [
+    "calves"
+   ],
+   "old_secondary": []
+  },
+  {
+   "id": "s_dip",
+   "name": "Dip",
+   "uk": "Віджимання на брусах",
+   "agreed": true,
+   "changes": [],
+   "other": [],
+   "notes": "",
+   "confidence": "high",
+   "reason": "Matches the owner's fixed point for dips: chest 1, triceps 1, front delt 0.5; the lean-forward dip loads the sternal pecs and triceps as co-prime movers.",
+   "primary": [
+    "chest",
+    "triceps"
+   ],
+   "secondary": [
+    "fdelt"
+   ],
+   "old_primary": [
+    "chest",
+    "triceps"
+   ],
+   "old_secondary": [
+    "fdelt"
+   ]
+  },
+  {
+   "id": "s_leg_press",
+   "name": "Leg Press",
+   "uk": "Жим ногами",
+   "agreed": true,
+   "changes": [],
+   "other": [],
+   "notes": "",
+   "confidence": "high",
+   "reason": "Leg press is a knee-dominant squat pattern: quads prime mover, glutes and adductor magnus assist; hamstrings 0 per owner's fixed point.",
+   "primary": [
+    "quads"
+   ],
+   "secondary": [
+    "glutes",
+    "adduct"
+   ],
+   "old_primary": [
+    "quads"
+   ],
+   "old_secondary": [
+    "glutes",
+    "adduct"
+   ]
+  },
+  {
+   "id": "s_back_squat",
+   "name": "Back Squat",
+   "uk": "Присідання зі штангою на спині",
+   "agreed": true,
+   "changes": [],
+   "other": [],
+   "notes": "",
+   "confidence": "high",
+   "reason": "Back squat is knee-extension dominant with glutes and adductor magnus assisting at depth (Kubo 2019); hamstrings 0 per owner's fixed point.",
+   "primary": [
+    "quads"
+   ],
+   "secondary": [
+    "glutes",
+    "adduct"
+   ],
+   "old_primary": [
+    "quads"
+   ],
+   "old_secondary": [
+    "glutes",
+    "adduct"
+   ]
+  },
+  {
+   "id": "s_lateral_raise",
+   "name": "Lateral Raise",
+   "uk": "Махи гантелями в сторони",
+   "agreed": true,
+   "changes": [],
+   "other": [],
+   "notes": "",
+   "confidence": "high",
+   "reason": "Dumbbell lateral raise isolates the lateral deltoid; traps and supraspinatus assist only as stabilisers/minor contributors, not substantial hypertrophy contributors.",
+   "primary": [
+    "sdelt"
+   ],
+   "secondary": [],
+   "old_primary": [
+    "sdelt"
+   ],
+   "old_secondary": []
+  }
+ ]
+}

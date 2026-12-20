@@ -1,4 +1,53 @@
 {
  "cap": 90,
- "runs": []
+ "runs": [
+  {
+   "job": "catalogue",
+   "mode": "pilot",
+   "run_id": "50648675425",
+   "commit": "26e51ad1407c8da4388ff18d4fefe5ac85f83d4c",
+   "date": "2026-12-20T16:13:51.201Z",
+   "batch_id": "msgbatch_015UwHRLg7xZNoQC6skHhKso",
+   "stage": 1,
+   "model": "claude-sonnet-5-5",
+   "status": "ended",
+   "estimate_usd": 0.42,
+   "tokens": {
+    "claude-sonnet-5-5": {
+     "input": 24328,
+     "output": 1462,
+     "cacheRead": 0,
+     "cacheWrite": 0,
+     "searches": 0
+    }
+   },
+   "cost_usd": 0.0316,
+   "ended": "2026-12-20T16:15:55.384Z",
+   "failed": 0
+  },
+  {
+   "job": "catalogue",
+   "mode": "pilot",
+   "run_id": "50652846327",
+   "commit": "253d1db9b77629172456efe5beb66e82f9e52a5a",
+   "date": "2026-12-20T16:55:38.303Z",
+   "batch_id": "msgbatch_01Q15A13RSkvGjYxc9iybzuC",
+   "stage": 1,
+   "model": "claude-sonnet-5-5",
+   "status": "ended",
+   "estimate_usd": 0.42,
+   "tokens": {
+    "claude-sonnet-5-5": {
+     "input": 25423,
+     "output": 1462,
+     "cacheRead": 0,
+     "cacheWrite": 0,
+     "searches": 0
+    }
+   },
+   "cost_usd": 0.0327,
+   "ended": "2026-12-20T16:57:41.572Z",
+   "failed": 0
+  }
+ ]
 }
