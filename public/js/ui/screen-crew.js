@@ -272,6 +272,39 @@ function followAsks(d){
       uiBtn(t('crewlook.decline'),"followRespond('"+esc(p.handle)+"',false,this)",'sm')+safMenu({handle:p.handle,name:p.name,kind:'user'})+'</span></div>';
   }).join('')+'</div></div>';
 }
+/* People asking to write to me, answered on the Friends tab. */
+function chatAsks(d){
+  const a=(d&&d.chat_requests)||[];
+  if(!a.length)return'';
+  return'<div class="k-group fa-asks"><div class="k-sec">'+esc(t('crew.chat.asks'))+'</div><div class="k-list">'+a.map(function(p){
+    return'<div class="cl-person cl-req">'+avaFor(p.handle,p.name,0,'cl-ava')+clWho(p)+
+      '<span class="cl-reqacts">'+uiBtn(t('crew.chat.allow'),"chatRespond('"+esc(p.handle)+"',true,this)",'primary sm')+
+      uiBtn(t('crewlook.decline'),"chatRespond('"+esc(p.handle)+"',false,this)",'sm')+safMenu({handle:p.handle,name:p.name,kind:'user'})+'</span></div>';
+  }).join('')+'</div></div>';
+}
+async function chatRespond(h,yes,el){
+  try{
+    await uiBusy(el,function(){return api('chat/respond',{method:'POST',body:{handle:h,allow:!!yes,at:Date.now()}})});
+    if(yes)toast(t('crew.chat.allowed',{h:h}),{kind:'ok'});
+    const d=CREWDATA.friends; if(d&&d.chat_requests)d.chat_requests=d.chat_requests.filter(function(x){return x.handle!==h});
+    render();
+  }catch(e){toast(t('crew.err.other'),{kind:'warn'})}
+}
+/* Take a yes back: new messages stop both ways, what is written stays. */
+function chatStopAsk(h){
+  SAF=null;
+  confirmSheet(t('crew.chat.stopQ',{h:h}),t('crew.chat.stopWhat'),t('crew.chat.stopOk'),function(){chatStop(h)});
+}
+async function chatStop(h){
+  try{
+    await api('chat',{method:'DELETE',body:{handle:h,at:Date.now()}});
+    if(CHAT&&CHAT.handle===h&&CHAT.data){CHAT.data.can_send=false;CHAT.data.revoke=false}
+    render();
+  }catch(e){toast(t('crew.err.other'),{kind:'warn'})}
+}
+/* Where new messages are closed, the field gives way to a line that says so. */
+function chatClosed(){const d=CHAT&&CHAT.data;return!!(d&&d.can_send===false)}
+function chatClosedNote(){return'<p class="muted sm center chatclosed">'+esc(t('crew.chat.closed'))+'</p>'}
 async function followRespond(h,yes,el){
   try{
     await uiBusy(el,function(){return api('follow/respond',{method:'POST',body:{handle:h,accept:!!yes}})});
@@ -296,14 +329,33 @@ function feedAct(on,name,n,label,call,warm){
     icon(name,21,0,on)+(n?'<span class="num tiny">'+n+'</span>':'')+'</button>';
 }
 function feedActions(w){
-  /* The counts are said in words on the left; the icons carry none. A message
-     is for a friend (messages are friends-only on the server); the ⋯ moved up
-     beside the name. */
+  /* The counts are said in words on the left; the icons carry none. The ⋯
+     moved up beside the name. A message (Ivan, 15 Dec: follow first, then the
+     person allows it, then the chat): a friend, or someone who said yes — the icon opens
+     the chat; someone followed who has not been asked — the icon asks; asked
+     and waiting — «Request sent» in its place; otherwise nothing. */
   return'<div class="facts">'+
     feedAct(w.liked,'heart',0,t('crew.like'),'toggleLike(\''+w.id+'\','+(w.liked?'false':'true')+')',true)+
     feedAct(false,'comment',0,t('crew.comments'),'openComments(\''+w.id+'\')')+
-    (w.mine||w.friend===false?'':feedAct(false,'send',0,t('crew.message'),'openChat(\''+esc(w.handle)+'\')'))+
+    feedChat(w)+
     '</div>';
+}
+function feedChat(w){
+  if(w.mine)return'';
+  const c=w.chat||(w.friend===false?'':'friend');
+  if(c==='friend'||c==='ok')return feedAct(false,'send',0,t('crew.message'),'openChat(\''+esc(w.handle)+'\')');
+  if(c==='ask')return feedAct(false,'send',0,t('crew.chat.ask'),'chatAsk(\''+esc(w.handle)+'\',this)');
+  if(c==='pending')return'<span class="fsent tiny dim">'+esc(t('crew.chat.sent'))+'</span>';
+  return'';
+}
+/* Ask someone I follow whether I may write: the feed's cards of that person say "sent" after. */
+async function chatAsk(h,el){
+  try{
+    const r=await uiBusy(el,function(){return api('chat/ask',{method:'POST',body:{handle:h}})});
+    ((CREWDATA.feed&&CREWDATA.feed.feed)||[]).forEach(function(w){if(w.handle===h)w.chat=r.chat});
+    if(r.chat==='ok'||r.chat==='friend'){openChat(h);return}
+    toast(t('crew.chat.sent'),{kind:'ok'});render();
+  }catch(e){toast(t(e&&e.status===429?'crew.find.many':'crew.err.other'),{kind:'warn'})}
 }
 /* ---------- comments ---------- */
 /* Held open while the sheet is: the list is fetched once per opening and the
@@ -403,7 +455,7 @@ function renderFriends(d){
   const who=f=>({pic:avaFor(f.handle,f.name,f.ava,'fava-lg'),label:esc(f.name),sub:'@'+esc(f.handle),raw:true,cls:'crewrow'});
   const more=(f,friend)=>'<button class="iconbtn" aria-label="'+esc(t('crew.more'))+'" onclick="safMore({handle:\''+esc(f.handle)+'\','+
     (friend?'name:\''+esc(f.name).replace(/'/g,'')+'\',':'')+'kind:\'user\''+(friend?',friend:true':'')+'})">'+icon('more',16)+'</button>';
-  h+=followAsks(d);
+  h+=followAsks(d)+chatAsks(d);
   if(inc.length)h+='<div class="sectitle frsec">'+esc(t('crew.requestsIn'))+'</div>'+uiList(inc.map(f=>uiRow(Object.assign(who(f),{cls:'crewrow req',
     end:more(f,false)+'<span class="reqact"><button class="btn sm primary" onclick="respondFriend(\''+esc(f.handle)+'\',true)">'+esc(t('crew.accept'))+'</button>'+
       '<button class="btn sm ghost" onclick="respondFriend(\''+esc(f.handle)+'\',false)">'+esc(t('crew.decline'))+'</button></span>'}))));
@@ -514,6 +566,8 @@ function safDraw(){
   /* In their conversation: one of the messages they sent, picked from the last few. */
   if(o.kind==='user'&&safTheirs(h).length)rows.push(uiRow({label:esc(t('crew.reportMessage')),raw:true,pic:uiPic('comment'),onclick:'safMsgPick()',cls:'safreportmsg'}));
   rows.push(uiRow({label:esc(t('crew.block',{h:h})),raw:true,pic:uiPic('close'),onclick:'safBlockAsk()',cls:'safblock'}));
+  if(CHAT&&CHAT.data&&CHAT.data.revoke&&CHAT.data.with&&CHAT.data.with.handle===h)
+    rows.push(uiRow({label:esc(t('crew.chat.stop',{h:h})),raw:true,pic:uiPic('lock'),onclick:"chatStopAsk('"+esc(h)+"')",cls:'safchat'}));
   if(o.friend)rows.push(uiRow({label:esc(t('crew.unfriend')),raw:true,pic:uiPic('trash'),onclick:"SAF=null;unfriend('"+esc(h)+"','"+esc(o.name||h).replace(/'/g,'')+"')",cls:'safunfriend'}));
   sheet('<div class="safsheet">'+uiStack('<h3>@'+usr(h)+'</h3>',uiList(rows),uiBtn(t(o.back?'crew.back':'crew.cancel'),'safDone()'))+'</div>');
 }
@@ -777,6 +831,7 @@ function viewChat(){
   /* Messages still on their way out are shown in place, greyed, so the thread
      answers immediately and a slow network is visible rather than silent. */
   h+='<div class="thread" id="thread">'+chatThread()+'</div>';
+  if(chatClosed())return h+chatClosedNote()+'</div>';
   h+='<div class="composer"><textarea id="msg_in" rows="1" maxlength="2000" aria-label="'+esc(t('a11y.message'))+'" '+
      'placeholder="'+esc(t('crew.writeMessage'))+'" oninput="chatGrow(this)" '+
      'onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();sendMsg()}">'+
@@ -862,7 +917,8 @@ async function sendMsg(){
   }catch(e){
     CHAT.pending=(CHAT.pending||[]).filter(function(x){return x.id!==tmp.id});
     CHAT.draft=body;if(el){el.value=body;chatGrow(el)}chatRedraw();
-    if(!safModErr(e))toast(e.message);
+    if(e&&e.code==='chat.ask')toast(t('crew.chat.err'));
+    else if(!safModErr(e))toast(e.message);
   }
 }
 

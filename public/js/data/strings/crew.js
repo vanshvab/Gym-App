@@ -211,6 +211,18 @@ strings('crew',{
   /* people who asked to follow, on the Friends tab */
   'follow.asks':['Want to follow you', 'Хочуть стежити за тобою'],
   'follow.ok':  ['@{h} now follows you', '@{h} тепер стежить за тобою'],
+  /* messages: follow, then a yes, then the chat (Ivan, 15 Dec) */
+  'chat.ask':   ['Ask to message', 'Попросити написати'],
+  'chat.sent':  ['Request sent', 'Запит надіслано'],
+  'chat.asks':  ['Want to message you', 'Хочуть писати тобі'],
+  'chat.allow': ['Allow', 'Дозволити'],
+  'chat.allowed':['@{h} can message you now', '@{h} тепер може писати тобі'],
+  'chat.stop':  ['Stop messages from @{h}', 'Закрити повідомлення від @{h}'],
+  'chat.stopQ': ['Stop new messages from @{h}?', 'Закрити нові повідомлення від @{h}?'],
+  'chat.stopWhat':['What you have already written stays. They can’t ask again.', 'Те, що ви вже написали, залишиться. Знову попросити не вийде.'],
+  'chat.stopOk':['Stop', 'Закрити'],
+  'chat.closed':['New messages are closed', 'Нові повідомлення закрито'],
+  'chat.err':   ['You can write once they allow it', 'Писати можна, коли людина дозволить'],
   warn:         ['Warn', 'Попередити'],
   suspend:      {en:{one:'Suspend {n} day',other:'Suspend {n} days'},uk:{one:'Призупинити на {n} день',few:'Призупинити на {n} дні',many:'Призупинити на {n} днів',other:'Призупинити на {n} дня'}},
   ban:          ['Ban', 'Заблокувати назавжди'],

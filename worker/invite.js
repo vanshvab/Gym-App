@@ -159,7 +159,9 @@ export async function inviteRoute(env, me, p, method, body, url, dep) {
     }
     /* Following (worker/social.js): 'accepted' | 'pending' | 'none', for Find athletes. */
     const follow = dep.followState ? await dep.followState(env, me, u.id) : 'none';
-    return json({ user: { handle: u.handle, name: u.name || u.handle, relation: rel, follow: follow } });
+    /* Messages (worker/social.js): 'friend' | 'ok' | 'pending' | 'ask' | 'follow'. */
+    const chat = dep.chatState ? await dep.chatState(env, me, u.id) : 'follow';
+    return json({ user: { handle: u.handle, name: u.name || u.handle, relation: rel, follow: follow, chat: chat } });
   }
   return null;
 }

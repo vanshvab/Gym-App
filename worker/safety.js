@@ -198,6 +198,7 @@ async function blocksRoute(env, me, method, body) {
     env.DB.prepare('INSERT OR IGNORE INTO blocks (user_id, blocked_id, created_at) VALUES (?1, ?2, ?3)').bind(me.id, other.id, Date.now()),
     env.DB.prepare('DELETE FROM friends WHERE (user_id = ?1 AND friend_id = ?2) OR (user_id = ?2 AND friend_id = ?1)').bind(me.id, other.id),
     env.DB.prepare('DELETE FROM follows WHERE (follower_id = ?1 AND followee_id = ?2) OR (follower_id = ?2 AND followee_id = ?1)').bind(me.id, other.id),
+    env.DB.prepare('DELETE FROM chat_perms WHERE (asker_id = ?1 AND owner_id = ?2) OR (asker_id = ?2 AND owner_id = ?1)').bind(me.id, other.id),
     env.DB.prepare(`DELETE FROM invite_guests WHERE
         (user_id = ?2 AND invite_id IN (SELECT id FROM invites WHERE host_id = ?1))
      OR (user_id = ?1 AND invite_id IN (SELECT id FROM invites WHERE host_id = ?2))`).bind(me.id, other.id),
