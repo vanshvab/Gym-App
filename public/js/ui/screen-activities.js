@@ -100,11 +100,12 @@ function actDelAsk(id){
 function actWeekCard(){
   const w=actWeek(1)[0], st=ST.sessions.filter(s=>s.date>=weekStart(today())&&(typeof sessionCounted!=='function'||sessionCounted(s))).length+w.st;
   const steps=dailyAvg('steps',7,addDays(today(),-1));
-  const c=(l,v)=>'<div><span class="tiny dim">'+esc(l)+'</span><b class="num">'+esc(v)+'</b></div>';
+  /* the unit stays small beside the figure, as main drew it (<i>) */
+  const c=(l,v,u)=>'<div><span class="tiny dim">'+esc(l)+'</span><b class="num">'+esc(v)+(u?'<i>'+esc(u)+'</i>':'')+'</b></div>';
   let g='';
   if(st)g+=c(t('acts.wkStrength'),String(st));
   if(w.n)g+=c(t('acts.wkCardio'),String(w.n))+c(t('acts.wkCardioTime'),actTime(w.dur));
-  if(w.dist)g+=c(t('acts.dist'),t('acts.km',{v:fmtNum(Math.round(w.dist*10)/10)}));
+  if(w.dist)g+=c(t('acts.dist'),fmtNum(Math.round(w.dist*10)/10),t('nd.km'));
   const st7=steps!=null?c(t('acts.steps7'),Math.round(steps).toLocaleString(LOC())):'';
   return'<div class="sectitle">'+esc(t('acts.wkTitle'))+'</div>'+
     (g?'<div class="card actgrid">'+g+st7+'</div>':
