@@ -2,6 +2,11 @@
 
 Area: architecture, worker/API, sync, CI, `scripts/ship.sh` and the merge queue (`docs/team/areas.md`).
 
+## perf-budget flake (20 Dec)
+- Cause: the old-design Progress draw got ~1.6× heavier with #72 (9dc5cc89, 14 Dec: Trend slider chart + Progress by exercise; bisected 1b99ab5..main on the median ratio, 1.8 → 3.0 locally). On a quiet CI runner it then read 2.8–3.1 copies (red on main 14 Dec under coverage, 16 Dec nightly, and on #173/#174 alone). The old measure (fastest of 5 draws ÷ median of 7 copies taken in a burst) mixed two statistics, so a loaded machine read the same code at 1.0–1.7 and hid it.
+- Fixes: #184 fmtNum keeps one Intl.NumberFormat per language+pattern (core/lang.js, languages zone; CI diag run 50652452069: old prog en 2.70→2.31, uk 2.25→1.95). This PR: perf-budget reads the median of 9 paired rounds (copy, then draw) after 2 warm-up rounds; RATIO 3 unchanged. An injected extra deep copy in viewProg reads 3.7 → red.
+- Open, other zones: the rest of the old prog draw is two forced layouts per render — `segSettle` (ui/kit.js, design) reads offsetLeft, then `renderTabs` writes and `vcReveal`/`vcHold` (ui/volchart.js, sport) read getBoundingClientRect again (~20% of the draw); and `coach()` → `nutritionCoach` on Progress (~12%). The "copies" yardstick also scales with runner hardware (copy 31 ms on one runner type, 55 ms on another; ratio 2.9 vs 2.6 for the same code).
+
 ## Batch programme (15 Dec, Ivan: "add a workflow_dispatch workflow ... opens a PR with the results, plus a cost line"; "Stop the whole programme at $90 spent.")
 - `.github/workflows/batch.yml` (dispatch only: job, mode pilot|full, batch_id to resume) → `scripts/batch/run.js` → PR `batch/<job>-<mode>-<run_id>`, no auto-merge, `docs/batch/**` only (`publish.sh` refuses anything else; falls back to the compare link if GITHUB_TOKEN may not open PRs).
 - Jobs (`scripts/batch/jobs/`): catalogue (alias muscles, Sonnet), strings (en+uk review, Sonnet; plus `mix-scan.js` and `mix-render.js` at $0), sources (Opus + web_search/web_fetch), stores (Sonnet per item + one Opus judgement, two batches), food (script + Haiku), formulas (Opus), texts (Sonnet on script-picked candidates). No security job: the repo is public.
