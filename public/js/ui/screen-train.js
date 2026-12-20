@@ -631,13 +631,15 @@ function viewLog(){
     h+='<div class="sets'+(eff?'':' noeffort')+'" style="margin-top:10px"><div class="sethead">'+
        '<span>Сет</span><span>Минуле</span><span>'+c1+'</span><span>'+c2+'</span>'+
        (eff?'<span>'+(timed?'':effortName()+(ei===0?abbrInfo(effortName()):''))+'</span>':'')+'<span>'+icon('check',16)+'</span></div>';
-    /* "Last time" lines up working set with working set: warm-ups, here or
-       in the last session, would otherwise shift every row by their count. */
-    const prevWork=prev?prev.entry.sets.filter(x=>!x.warm):[];
+    /* "Last time" lines up each row with last time's set of the same kind at
+       the same place among that kind — warm-up with warm-up, working with
+       working, drop with drop (prevSetAt, domain/meso.js; Ivan, 20 Dec). */
     en.sets.forEach((s,si)=>{
-      const wi=en.sets.slice(0,si).filter(x=>!x.warm).length;
-      const ps=!s.warm&&prevWork[wi]&&prevWork[wi].done?prevWork[wi]:null;
+      const ps=prevSetAt(prev&&prev.entry,en.sets,si);
       const pw=ps?wShow(ps.w,en.exId):'кг', pr=(en.tgt&&en.tgt.reps!=null)?en.tgt.reps:(ps?ps.reps:'повт');
+      /* A working row's greyed reps are the target; a warm-up's or a drop's
+         are last time's of its own kind first — the target is not theirs. */
+      const prK=setRun(s)!=='n'&&ps?ps.reps:pr;
       /* Last time, in a column of its own. It used to be the placeholder
          inside the weight box, which disappears the moment anything is typed
          — exactly when it is wanted, because you enter the weight and then
@@ -676,7 +678,7 @@ function viewLog(){
           '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setKm',{n:si+1}))+'" id="sw_'+ei+'_'+si+'" value="'+(s.km===''||s.km==null?'':decBox(s.km))+'" placeholder="'+decBox((ps&&ps.km)||'км')+'" oninput="setVal('+ei+','+si+',\'km\',this.value)">'+
           '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setMin',{n:si+1}))+'" id="sr_'+ei+'_'+si+'" value="'+(s.sec>0?decBox(Math.round(s.sec/6)/10):'')+'" placeholder="'+(en.tgt&&en.tgt.sec?Math.round(en.tgt.sec/60):(ps&&ps.sec?Math.round(ps.sec/60):'хв'))+'" oninput="setVal('+ei+','+si+',\'min\',this.value)">':
         '<input type="text" inputmode="none" '+PK(2.5)+' aria-label="'+esc(t('a11y.setW',{n:si+1}))+'" id="sw_'+ei+'_'+si+'"'+bad('w')+' data-prev="'+(ps&&ps.w!==''&&ps.w!=null?wShow(ps.w,en.exId):'')+'" value="'+(s.w===''||sugW?'':decBox(wShow(s.w,en.exId)))+'" placeholder="'+(sugW?decBox(wShow(s.w,en.exId)):tk==='reps'?'0':decBox(pw))+'" oninput="setVal('+ei+','+si+',\'w\',this.value)">'+
-        '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setReps',{n:si+1}))+'" id="sr_'+ei+'_'+si+'"'+bad('reps')+' data-prev="'+(ps&&ps.reps?ps.reps:'')+'" value="'+(s.reps===''||sugR?'':s.reps)+'" placeholder="'+(sugR?s.reps:pr)+'" oninput="setVal('+ei+','+si+',\'reps\',this.value)">')+
+        '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setReps',{n:si+1}))+'" id="sr_'+ei+'_'+si+'"'+bad('reps')+' data-prev="'+(ps&&ps.reps?ps.reps:'')+'" value="'+(s.reps===''||sugR?'':s.reps)+'" placeholder="'+(sugR?s.reps:prK)+'" oninput="setVal('+ei+','+si+',\'reps\',this.value)">')+
         (eff&&timed?stimBtn(ei,si,s):'')+
         (eff&&!timed?'<button class="fbtn'+(v&&v.flags.some(x=>x.field==='rir')?' oddin':'')+'" aria-label="'+esc(t('a11y.setRir',{n:si+1}))+'" id="sf_'+ei+'_'+si+'" aria-pressed="'+(!!s.fail)+'" onclick="rirSet('+ei+','+si+')">'+
           (s.fail?'0':(s.rir===''?icon('effort',20):effortLabel(rirToShown(s.rir))))+'</button>':'')+
@@ -765,8 +767,7 @@ function setVal(ei,si,k,v){
    typed (setVal), and the boxes show it at once without drawing the list again. */
 function logPrev(ei,si){
   const d=ST.draft, en=d&&d.entries[ei], s=en&&en.sets[si]; if(!s||s.done)return;
-  const prev=lastPerf(en.exId,d.id), pw=prev?prev.entry.sets.filter(x=>!x.warm):[];
-  const wi=en.sets.slice(0,si).filter(x=>!x.warm).length, ps=!s.warm&&pw[wi]&&pw[wi].done?pw[wi]:null;
+  const prev=lastPerf(en.exId,d.id), ps=prevSetAt(prev&&prev.entry,en.sets,si);
   if(!ps)return;
   const tk=exTrack(exById(en.exId)), put=(id,k,v)=>{const el=$('#'+id+'_'+ei+'_'+si);if(el)el.value=v;setVal(ei,si,k,v)};
   if(tk==='time')put('sr','sec',String(ps.sec||''));
@@ -841,10 +842,12 @@ function oddFocus(ei,si,f){
    as Hevy does (Ivan, 7 Dec). Kept as one dumbbell, like everything stored. */
 function setGuess(en,si){
   const s=en.sets[si], prev=lastPerf(en.exId,ST.draft.id);
-  const wi=en.sets.slice(0,si).filter(x=>!x.warm).length;
-  const pw=prev?prev.entry.sets.filter(x=>!x.warm):[];
-  const ps=!s.warm&&pw[wi]&&pw[wi].done?pw[wi]:null, tg=en.tgt||{};
-  return{w:tg.w>0?tg.w:(ps&&ps.w!==''&&ps.w!=null?ps.w:''),reps:tg.reps!=null&&tg.reps!==''?tg.reps:(ps?ps.reps:'')};
+  const ps=prevSetAt(prev&&prev.entry,en.sets,si), tg=en.tgt||{};
+  const pW=ps&&ps.w!==''&&ps.w!=null?ps.w:'', pR=ps?ps.reps:'';
+  /* A working set: the target first, as before. A warm-up or a drop: last
+     time's set of its kind first; the target only where there was none. */
+  if(setRun(s)!=='n'&&ps)return{w:pW,reps:pR};
+  return{w:tg.w>0?tg.w:pW,reps:tg.reps!=null&&tg.reps!==''?tg.reps:pR};
 }
 /* opt.pad: ticked by choosing its RIR in the pad. The rest then starts only
    for the latest set ticked, never again for one re-rated before it. */
@@ -930,7 +933,22 @@ function setType(ei,si,k){
   s.warm=k==='warm'; s.drop=k==='drop';
   if(k==='fail'){s.fail=true;s.rir=0}
   else if(s.fail||s.rir===0){s.fail=false;s.rir=''}
+  typeRefill(ST.draft.entries[ei],si);
   save();closeSheet();render();
+}
+/* A row whose kind changed takes the numbers of its new kind and place
+   (setFillFor, domain/meso.js) — only in a box the lifter has not typed in:
+   an empty one, or one the app filled (setSug). What they typed stays.
+   Whatever goes in is the app's suggestion again, drawn dim, so changing the
+   kind back puts that kind's numbers back. A ticked set keeps its numbers. */
+function typeRefill(en,si){
+  const s=en&&en.sets[si], tk=s&&exTrack(exById(en.exId)); if(!s||s.done||(tk!=='wr'&&tk!=='reps'))return;
+  const f=setFillFor(en,si,(lastPerf(en.exId,ST.draft.id)||{}).entry); if(!f)return;
+  ['w','reps'].forEach(k=>{
+    if(f[k]==null||f[k]===''||!(s[k]===''||s[k]==null||setSug(s,k)))return;
+    s[k]=f[k];s.as=Object.assign({},s.as,{[k]:true});
+    if(k==='w')s.gw=f.gw!=null?f.gw:null;
+  });
 }
 /* Remove one set, not only the last. The row that is wrong is rarely the one
    at the bottom. */
