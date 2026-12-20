@@ -223,6 +223,7 @@ const ND_SCREENS=[
   ['nd-improve',       nd("NAV=[{screen:'recHow',params:{}}]")],
   ['nd-connect',       nd("NAV=[{screen:'connect'}]")],
   ['nd-dataio',        nd("NAV=[{screen:'dataio'}]")],
+  ['nd-tabsc',         nd("NAV=[{screen:'tabsc'}]")],      // Settings → Tab shortcuts (ui/tabs.js)
   /* The cycle (🌸). The 13 most recent period starts of the real Period Calendar
      export (test/fixtures/real/period-calendar-deidentified.pc), every gap kept and
      the whole run moved 211 days later so the last start falls just before the
