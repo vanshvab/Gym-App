@@ -6644,6 +6644,13 @@
   "block": "strategy",
   "view": "як є"
  },
+ "suppOwn|button|Another ingredient": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "suppOwn",
+  "block": "suppOwn",
+  "view": "як є"
+ },
  "suppOwn|button|Another time": {
   "tab": "food",
   "mode": "log",
@@ -6658,7 +6665,56 @@
   "block": "suppOwn",
   "view": "як є"
  },
+ "suppOwn|button|Beta-alanine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "suppOwn",
+  "block": "suppOwn",
+  "view": "як є"
+ },
+ "suppOwn|button|Caffeine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "suppOwn",
+  "block": "suppOwn",
+  "view": "як є"
+ },
+ "suppOwn|button|Calories": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "suppOwn",
+  "block": "suppOwn",
+  "view": "як є"
+ },
+ "suppOwn|button|Creatine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "suppOwn",
+  "block": "suppOwn",
+  "view": "як є"
+ },
+ "suppOwn|button|L-citrulline": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "suppOwn",
+  "block": "suppOwn",
+  "view": "як є"
+ },
  "suppOwn|button|Look it up": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "suppOwn",
+  "block": "suppOwn",
+  "view": "як є"
+ },
+ "suppOwn|button|Protein": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "suppOwn",
+  "block": "suppOwn",
+  "view": "як є"
+ },
+ "suppOwn|button|Scan the label": {
   "tab": "food",
   "mode": "log",
   "screen": "suppOwn",

@@ -11,7 +11,7 @@ import { oauthStart, oauthCallback, oauthExchange, issueExchange, oauthSweep, OA
 import { readBody, readForm, str, list, recs } from './input.js';
 import { secure } from './headers.js';
 import { swapRoute, weeklyRoute, weeklyPrefsRoute, runWeekly, draftRoute } from './ai-coach.js';
-import { suppLookupRoute } from './supp-lookup.js';
+import { suppLookupRoute, suppLabelRoute } from './supp-lookup.js';
 import { avatarRoute, avatarTables } from './avatar.js';
 import { importStructureRoute } from './import-ai.js';
 import { aiGuard, aiBudgetWatch, ownerAlert, guardLimits } from './ai-guard.js';
@@ -1679,6 +1679,8 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'ai/swap', auth: 'user', handler: async ({ env, body, me }) => swapRoute(env, me, body, AI_DEP) },
   /* what a supplement or medicine of one's own is, from its name only (worker/supp-lookup.js) */
   { method: 'POST', path: 'ai/supp-lookup', auth: 'user', handler: async ({ env, body, me }) => suppLookupRoute(env, me, body, AI_DEP) },
+  /* a supplement's label from a photo, Claude only (worker/supp-lookup.js) */
+  { method: 'POST', path: 'ai/supp-label', auth: 'user', handler: async ({ env, body, me }) => suppLabelRoute(env, me, body, { aiAskImage, aiImageParts, aiHash: s => aiHash(s), json, bad }) },
   { method: 'POST', path: 'ai/weekly', auth: 'user', handler: async ({ env, body, me }) => weeklyRoute(env, me, body, AI_DEP) },
   { method: 'POST', path: 'ai/weekly-prefs', auth: 'user', handler: async ({ env, body, me }) => weeklyPrefsRoute(env, me, body, AI_DEP) },
   { method: 'POST', path: 'ai/draft', auth: 'user', handler: async ({ env, body, me }) => draftRoute(env, me, body, AI_DEP) },
