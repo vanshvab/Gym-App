@@ -17,8 +17,8 @@
    The classes, the same as the phone's:
      under    below 16, or answered "I am under 16" with no later date of 16+:
               no AI, no copy kept in the account
-     minor    16 or 17: the child-safety brief on every Claude call, Claude only
-              (no DeepSeek), no cache shared with adults, the reply screened,
+     minor    16 or 17: the child-safety brief on every Claude call,
+              no cache shared with adults, the reply screened,
               no body-photo AI, no Claude connector
      unknown  no date and no answer: treated as a minor for AI (Anthropic counts
               anyone under 18 as a minor, and an unknown age is not 18)

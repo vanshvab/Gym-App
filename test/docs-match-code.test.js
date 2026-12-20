@@ -264,7 +264,7 @@ function claims(doc) {
      A host not in this table is a new third party: name it on the privacy
      page (both languages) and add it here. */
   const PROVIDER = {
-    'api.anthropic.com': 'Anthropic', 'api.deepseek.com': 'DeepSeek', 'api.resend.com': 'Resend',
+    'api.anthropic.com': 'Anthropic', 'api.resend.com': 'Resend',
     'accounts.google.com': 'Google', 'oauth2.googleapis.com': 'Google', 'api.nal.usda.gov': 'USDA',
     'api.hevyapp.com': 'Hevy', 'hevy.com': 'Hevy', 'api.cloudflare.com': 'Cloudflare',
     '*.openfoodfacts.org': 'Open Food Facts', 'images.openfoodfacts.org': 'Open Food Facts', 'cdn.jsdelivr.net': 'jsDelivr',
@@ -289,7 +289,7 @@ function claims(doc) {
       if (SECT['privacy.' + l].indexOf(PROVIDER[h]) < 0) missing.push(PROVIDER[h] + ' (' + l + ')');
     }));
     is([...new Set(missing)], [], 'not named on the privacy page:');
-    ok(hosts.has('api.deepseek.com') && hosts.has('api.anthropic.com'), 'the host reader no longer sees the AI providers (self-check)');
+    ok(hosts.has('api.anthropic.com'), 'the host reader no longer sees the AI provider (self-check)');
   });
 
   await t('the numbers the legal pages state equal the code', () => {

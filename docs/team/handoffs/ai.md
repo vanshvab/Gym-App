@@ -1,5 +1,27 @@
 # Handoff: ai (AI in the app)
 
+## DeepSeek removed (20 Dec 2026)
+
+Ivan: «Тоді відключай, відключай DeepSeek» — AI requests go only to Anthropic («граємо безпечно, жодних штрафів»).
+
+- `worker/index.js`: `AI_UP` holds Claude alone; the OpenAI-style request and reply branches are gone from `aiCall`
+  and `aiCallImage`; `AI_PROVIDERS` defaults to `claude` and an old `claude,deepseek` setting is filtered to Claude.
+  The DeepSeek prices left `AI_PRICE`; the ledger, reservations and limits are unchanged.
+- Explanations, swaps, weekly, column matching: the fallback was DeepSeek; no other Anthropic model is configured
+  for them, so Claude down is `{off}` and the feature shows its rule-made answer.
+- Import reader (`IMP_PLAN`): Haiku alone for pictures and text. Sonnet as a second step was not chosen: every part of
+  a long PDF would then count against the strong allowance (aiAsk reserves at the dearest step), and Sonnet 5.5
+  refuses `thinking:{type:'disabled'}`, which the import read needs.
+- Food label: one read by Claude Haiku; the phone no longer asks step 2. The Worker still takes `step` 2 from an old
+  cached script and answers it from the same cache entry (the cache key is the picture and the prompt version).
+- `test/ai-hosts.test.js` guards it: every Worker host known, Anthropic the only AI provider, AI_UP Anthropic only,
+  no other model API host anywhere in worker/, public/, wrangler.toml, AI_PROVIDERS and IMP_PLAN Claude only.
+- Regression "AI fallback sent the request to DeepSeek" in worker-ai, worker-label, worker-import, food-label-flow
+  and age-16.
+
+Open: the secret `DEEPSEEK_API_KEY` is still set on the Worker; Ivan removes it himself. `food.labelStep2` and
+`food.labelFail_models` ("The reading models…") stay as they were; the second step's wait line is no longer shown.
+
 ## Body-fat photo brief v3 (15 Dec 2026, branch claude/bodyai-brief on claude/age-16)
 
 Ivan: «AI-аналіз з фото треба зробити… якісні промпти, щоб воно знало, куди дивитися, що дивитися, як дивитися»,

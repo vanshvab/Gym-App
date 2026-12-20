@@ -375,23 +375,21 @@ async function areFriends(env, a, b) {
 
 /* ---------- the AI layer: who answers, and what it is allowed to cost ----------
 
-   Two providers behind one shape. The domain never learns which answered:
-   aiAsk() takes a prompt and returns text, or null, and a caller that cared
-   would be a caller that breaks the day the order in AI_PROVIDERS changes.
+   One provider: Anthropic. AI requests go to Anthropic and nowhere else
+   (Ivan, 20 Dec: «Тоді відключай, відключай DeepSeek»); AI_UP holds that one
+   host, and test/ai-hosts.test.js fails on any other model host in worker/.
+   The domain never learns which model answered: aiAsk() takes a prompt and
+   returns text, or {off}. Without its key the layer is off and every feature
+   shows its rule-made answer — the app keeps working with nothing configured.
 
-   ORDER is a variable, not code. AI_PROVIDERS = "claude,deepseek" means
-   Claude first; swapping them needs a deploy, not an edit. A provider with
-   no key is skipped silently — that is how the whole layer stays optional
-   and how the app keeps working with nothing configured at all.
-
-   WHAT COUNTS AS "TRY THE NEXT ONE": no key, 429, any 5xx, a timeout, or a
-   reply that is not JSON. A 400 does NOT: a request this provider refused as
-   malformed will be refused by the next one too, and retrying it only spends
-   money twice to get the same answer.
+   A route with a fixed plan of models (opt.plan) tries them in order: a 429,
+   any 5xx, a timeout or a reply that is not JSON moves to the next. A 400
+   does NOT: a request refused as malformed would be refused again, and
+   retrying it only spends money twice to get the same answer.
 
    MONEY. Ivan's rule (7 Dec): no limits by model for the everyday ones, so
    nobody keeps running into a wall. What is left:
-     the light models (Haiku, DeepSeek)  no allowance at all — a label scan,
+     the light models (Haiku)  no allowance at all — a label scan,
                          an import, an explanation are never refused for
                          being too many
      the strong ones (Sonnet, Opus and up)  a generous allowance a day
@@ -414,7 +412,6 @@ async function areFriends(env, a, b) {
 
 const AI_UP = {
   claude:   { url: 'https://api.anthropic.com/v1/messages', key: 'AI_IMPORT_KEY',    model: 'AI_IMPORT_MODEL' },
-  deepseek: { url: 'https://api.deepseek.com/chat/completions', key: 'DEEPSEEK_API_KEY', model: 'DEEPSEEK_MODEL' },
 };
 /* Prices per 1M tokens, only to keep a running total against the day's
    budget. They are not billing: a number here that drifts from the real
@@ -425,8 +422,6 @@ const AI_PRICE = {
   'claude-haiku-5-5':  { in: 0.10, out: 0.50 },
   'claude-sonnet-5-5': { in: 2.00, out: 10.00 },
   'claude-opus-5-5':   { in: 10.00, out: 50.00 },
-  'deepseek-flash':    { in: 0.30, out: 1.20 },
-  'deepseek-v4-pro':   { in: 1.32, out: 3.96 },
 };
 const AI_PRICE_FALLBACK = { in: 1.00, out: 4.00 };   /* an unknown model is assumed dear */
 /* Which models have an allowance: Sonnet and anything above it. Decided by
@@ -449,7 +444,7 @@ function aiLimits(env) {
   };
 }
 function aiProviders(env) {
-  return String(env.AI_PROVIDERS || 'claude,deepseek').split(',')
+  return String(env.AI_PROVIDERS || 'claude').split(',')
     .map(s => s.trim().toLowerCase())
     .filter(p => AI_UP[p] && env[AI_UP[p].key] && env[AI_UP[p].model]);
 }
@@ -550,17 +545,15 @@ async function aiRelease(env, id) {
   await env.DB.prepare('DELETE FROM ai_calls WHERE id = ?1').bind(id).run();
 }
 
-/* The message content for one provider: plain text, or text with pictures
-   in the provider's own format (Anthropic: image blocks with base64;
-   DeepSeek, OpenAI-style: image_url parts with the data URL). */
-function aiContent(claude, prompt, images) {
+/* The message content: plain text, or Anthropic's base64 image blocks
+   followed by the text. */
+function aiContent(prompt, images) {
   if (!images || !images.length) return prompt;
   const parts = images.map(u => {
     const m = /^data:(image\/(?:jpeg|png|webp));base64,(.*)$/.exec(u) || [];
-    return claude ? { type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } }
-      : { type: 'image_url', image_url: { url: u } };
+    return { type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } };
   });
-  return claude ? parts.concat([{ type: 'text', text: prompt }]) : [{ type: 'text', text: prompt }].concat(parts);
+  return parts.concat([{ type: 'text', text: prompt }]);
 }
 /* Reads that copy, not reason: what is on the page goes into a fixed JSON
    shape, and the app checks every row itself. Both import models think by
@@ -568,12 +561,10 @@ function aiContent(claude, prompt, images) {
    answer exists — Ivan, 14 Dec: «Не розпізнає навіть звичайний текст з аі»
    (a pasted program came back "the reader's answer made no sense": the
    6000-token budget was spent thinking, the JSON came back empty or cut).
-   Each provider's own documented switch turns it off:
-     Claude Haiku 5.5 — thinking is on by default; {type:'disabled'} is
-       accepted at effort high or below (the default effort is medium)
-       https://platform.claude.com/docs/en/build-with-claude/thinking
-     DeepSeek — thinking mode is on by default; {type:'disabled'}
-       https://api-docs.deepseek.com/guides/thinking_mode (as aiCallImage). */
+   The documented switch turns it off: on Claude Haiku 5.5 thinking is on by
+   default, and {type:'disabled'} is accepted at effort high or below (the
+   default effort is medium)
+   https://platform.claude.com/docs/en/build-with-claude/thinking */
 const AI_NO_THINK = ['import'];
 /* One provider, once. Returns {text,tin,tout} or throws {retry:true} when
    the next provider should be tried instead. opt: {model} to ask a fixed
@@ -586,41 +577,34 @@ async function aiCall(env, name, prompt, maxTokens, opt) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), opt.timeout || AI_TIMEOUT);
   try {
-    const claude = name === 'claude';
-    const content = aiContent(claude, prompt, opt.images);
+    const content = aiContent(prompt, opt.images);
     const res = await fetch(up.url, {
       method: 'POST',
       signal: ctl.signal,
-      headers: claude
-        ? { 'content-type': 'application/json', 'x-api-key': env[up.key], 'anthropic-version': '2023-06-01' }
-        : { 'content-type': 'application/json', authorization: 'Bearer ' + env[up.key] },
+      headers: { 'content-type': 'application/json', 'x-api-key': env[up.key], 'anthropic-version': '2023-06-01' },
       body: JSON.stringify(Object.assign(
-        { model, max_tokens: maxTokens, messages: (!claude && opt.system ? [{ role: 'system', content: opt.system }] : []).concat([{ role: 'user', content }]) },
-        claude && opt.system ? { system: opt.system } : {},
-        opt.think === false ? { thinking: { type: 'disabled' } } : {},
-        !claude && opt.json ? { response_format: { type: 'json_object' } } : {})),
+        { model, max_tokens: maxTokens, messages: [{ role: 'user', content }] },
+        opt.system ? { system: opt.system } : {},
+        opt.think === false ? { thinking: { type: 'disabled' } } : {})),
     });
     /* 429 and 5xx are this provider having a bad day; 4xx is our request,
        and the next provider would refuse it the same way — except a key,
        permission or credit fault (worker/ai-fault.js), which is ours and is
        named: logged, the owner told once a day, the app told 'provider'. */
     if (!res.ok) {
-      const f = claude ? await aiFaultOf(res)
-        : { status: res.status, type: 'http_' + res.status, cls: res.status === 429 || res.status >= 500 ? 'busy' : 'request' };
-      if (claude) await aiKeyAlarm(env, name, f, opt.kind);
+      const f = await aiFaultOf(res);
+      await aiKeyAlarm(env, name, f, opt.kind);
       if (f.cls === 'busy') throw { retry: true };
       throw { retry: false, key: f.cls === 'key' };
     }
     const d = await res.json();
-    if (claude) await aiKeyOk(env, name);
-    const text = claude
-      ? (((d.content || []).find(x => x.type === 'text') || {}).text || '')
-      : (((d.choices || [])[0] || {}).message || {}).content || '';
+    await aiKeyOk(env, name);
+    const text = ((d.content || []).find(x => x.type === 'text') || {}).text || '';
     const u = d.usage || {};
     return {
       text: String(text || ''),
-      tin: u.input_tokens || u.prompt_tokens || 0,
-      tout: u.output_tokens || u.completion_tokens || 0,
+      tin: u.input_tokens || 0,
+      tout: u.output_tokens || 0,
       model, provider: name,
     };
   } catch (e) {
@@ -747,10 +731,9 @@ async function aiAsk(env, me, kind, prompt, opt) {
 }
 /* ---------- asking a model about a picture ----------
    The same reservation, ledger and cache as aiAsk, for a question that comes
-   with an image. One provider per call, named by the caller: the label reader
-   asks DeepSeek first and Claude second, and decides on the phone whether the
-   first answer was good enough (domain/food-label.js checks it), so each step
-   is its own call, reserved, counted and cached on its own. */
+   with an image, one call each, reserved, counted and cached on its own. The
+   label reader asks Claude Haiku, and the phone decides whether the answer
+   holds (domain/food-label.js checks it). */
 const AI_IMG_TOKENS = 1600;   /* what one ~1600 px photo costs as input, for the estimate only */
 function aiImageParts(dataUrl) {
   const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ''));
@@ -764,31 +747,16 @@ async function aiCallImage(env, name, prompt, dataUrl, maxTokens, system, kind) 
      30 s for a step, so the phone hears the real reason, not its own timeout. */
   const timer = setTimeout(() => ctl.abort(), AI_IMG_TIMEOUT);
   try {
-    const claude = name === 'claude';
-    /* Each provider's own documented shape for an image in a message:
-       Anthropic's base64 image block, and the OpenAI-style image_url part
-       DeepSeek's chat endpoint takes. */
-    const content = claude
-      ? [{ type: 'image', source: { type: 'base64', media_type: img.type, data: img.b64 } }, { type: 'text', text: prompt }]
-      : [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: dataUrl } }];
+    /* Anthropic's documented shape for an image in a message: a base64 image block. */
+    const content = [{ type: 'image', source: { type: 'base64', media_type: img.type, data: img.b64 } }, { type: 'text', text: prompt }];
     const res = await fetch(up.url, {
       method: 'POST', signal: ctl.signal,
-      headers: claude
-        ? { 'content-type': 'application/json', 'x-api-key': env[up.key], 'anthropic-version': '2023-06-01' }
-        : { 'content-type': 'application/json', authorization: 'Bearer ' + env[up.key] },
-      body: JSON.stringify(claude
-        /* No temperature: on Claude Haiku 5.5 a non-default temperature is a
-           400 on every request ("temperature must be 1" on 2023-06-01;
-           https://platform.claude.com/docs/en/build-with-claude/thinking),
-           so the label reader's second step was refused before it read. */
-        ? Object.assign({ model, max_tokens: maxTokens, messages: [{ role: 'user', content }] }, system ? { system } : {})
-        /* DeepSeek's thinking mode is ON by default (effort high): the model
-           reasons first, and that reasoning spends max_tokens and the 25 s
-           before a word of the answer exists — a label then comes back empty
-           or not at all. Reading a table is copying, not reasoning, and the
-           phone checks the numbers itself (domain/food-label.js), so it is
-           switched off. https://api-docs.deepseek.com/guides/thinking_mode */
-        : { model, max_tokens: maxTokens, temperature: 0, thinking: { type: 'disabled' }, response_format: { type: 'json_object' }, messages: [{ role: 'user', content }] }),
+      headers: { 'content-type': 'application/json', 'x-api-key': env[up.key], 'anthropic-version': '2023-06-01' },
+      /* No temperature: on Claude Haiku 5.5 a non-default temperature is a
+         400 on every request ("temperature must be 1" on 2023-06-01;
+         https://platform.claude.com/docs/en/build-with-claude/thinking),
+         so the label reader was refused before it read. */
+      body: JSON.stringify(Object.assign({ model, max_tokens: maxTokens, messages: [{ role: 'user', content }] }, system ? { system } : {})),
     });
     if (!res.ok) {
       /* Only the status and the provider's error TYPE (a fixed code such as
@@ -800,18 +768,16 @@ async function aiCallImage(env, name, prompt, dataUrl, maxTokens, system, kind) 
       let why = '', j = null;
       try { j = await res.json(); const ty = j && j.error && j.error.type; why = typeof ty === 'string' && /^[a-z_]{1,40}$/.test(ty) ? ty : '' } catch (x) {}
       console.warn('ai image', name, model, res.status, why);
-      /* Claude's key, permission or credit fault is named (worker/ai-fault.js). */
-      const f = claude ? aiFault(res.status, j) : null;
+      /* A key, permission or credit fault is named (worker/ai-fault.js). */
+      const f = aiFault(res.status, j);
       if (f) await aiKeyAlarm(env, name, f, kind);
       throw { retry: f ? f.cls === 'busy' : res.status === 429 || res.status >= 500, status: res.status, why, key: !!f && f.cls === 'key' };
     }
     const d = await res.json();
-    if (claude) await aiKeyOk(env, name);
-    const text = claude
-      ? (((d.content || []).find(x => x.type === 'text') || {}).text || '')
-      : (((d.choices || [])[0] || {}).message || {}).content || '';
+    await aiKeyOk(env, name);
+    const text = ((d.content || []).find(x => x.type === 'text') || {}).text || '';
     const u = d.usage || {};
-    return { text: String(text || ''), tin: u.input_tokens || u.prompt_tokens || 0, tout: u.output_tokens || u.completion_tokens || 0, model, provider: name };
+    return { text: String(text || ''), tin: u.input_tokens || 0, tout: u.output_tokens || 0, model, provider: name };
   } catch (e) {
     if (e && (e.retry === false || e.status)) throw e;
     const slow = e && e.name === 'AbortError';
@@ -825,11 +791,10 @@ async function aiCallImage(env, name, prompt, dataUrl, maxTokens, system, kind) 
 async function aiAskImage(env, me, kind, name, prompt, dataUrl, opt) {
   opt = opt || {};
   if (me && !(await consentGranted(env, me.id, 'ai'))) return { off: true, reason: 'consent', provider: name };
-  /* As in aiAsk: under 16 nothing; not known to be 18, Claude only (a label
-     the phone meant for DeepSeek goes to Claude instead), with the brief. */
+  /* As in aiAsk: under 16 nothing; not known to be 18, the brief goes with
+     the call, nothing is shared through the cache, and the reply is screened. */
   const minor = await aiMinor(env, me);
   if (minor === 'under') return { off: true, reason: 'age', provider: name };
-  if (minor && name !== 'claude') name = 'claude';
   const L = aiLimits(env);
   if (!aiProviders(env).includes(name)) return { off: true, reason: 'unset', provider: name };
   await aiTables(env);
@@ -1292,7 +1257,7 @@ async function hevyLink(body, env, mayRender) {
    answer is strict JSON and is NOT trusted as it comes: the phone checks it
    (domain/food-label.js — energy against 4/4/9/2 with fibre, ranges, the
    sum of the grams, saturates under fat, sugars under carbohydrate) and asks
-   the second model, or the person, when it does not hold. Bump the version
+   the person when it does not hold. Bump the version
    when the wording changes: it is part of the cache key. */
 const AI_LABEL_V = 'label-2';
 /* The JSON object in a model's answer: the whole answer, or the span from
@@ -1728,22 +1693,21 @@ const ROUTES = checkRoutes([
     return json({ text: String(r.text || '').trim(), cached: !!r.cached });
   } },
 
-  /* A photo of a nutrition declaration, read by a model. `step` 1 asks
-     DeepSeek (V4.1 Flash, which sees images), `step` 2 asks Claude Haiku —
-     the phone moves to step 2 when step 1 fails, times out, or its answer
-     does not pass the check in domain/food-label.js. Nothing else reads
-     labels any more: no Tesseract, no Workers AI. Each step is reserved,
-     counted and cached on its own (the cache key is the picture, the step
-     and the prompt version). */
+  /* A photo of a nutrition declaration, read by Claude Haiku; the phone then
+     checks the answer (domain/food-label.js). Nothing else reads labels: no
+     Tesseract, no Workers AI. AI requests go only to Anthropic (Ivan, 20 Dec:
+     «відключай DeepSeek»), so there is one step; `step` 2, which a phone with
+     the older script still sends, is the same question to the same model,
+     and the cache key (the picture and the prompt version, not the step)
+     answers it from the first read for nothing. */
   { method: 'POST', path: 'food/label', auth: 'user', handler: async ({ env, body, me }) => {
     const img = String(body.image || '');
     if (!aiImageParts(img)) return bad('Очікується зображення: data:image/jpeg|png|webp у base64');
     if (img.length > 8 * 1024 * 1024) return bad('Зображення завелике', 413);
     const step = body.step === 2 ? 2 : body.step === 1 || body.step == null ? 1 : 0;
     if (!step) return bad('step: 1 або 2');
-    const name = step === 1 ? 'deepseek' : 'claude';
-    const hash = await aiHash(AI_LABEL_V + ':' + step + ':' + img);
-    const r = await aiAskImage(env, me, 'label', name, AI_LABEL_PROMPT, img, {
+    const hash = await aiHash(AI_LABEL_V + ':' + img);
+    const r = await aiAskImage(env, me, 'label', 'claude', AI_LABEL_PROMPT, img, {
       hash, maxTokens: 700,
       /* Only an answer that holds a JSON object with per100 is kept; whether
          its numbers hold is the phone's call, after it arrives. */

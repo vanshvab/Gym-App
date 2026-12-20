@@ -48,23 +48,28 @@ function makeDB(){
     const o={};D.db.prepare('SELECT hash,text,created_at FROM ai_cache').all().forEach(r=>o[r.hash]={text:r.text,created_at:r.created_at});return o}});
   return D;
 }
-/* Every provider's reply is scripted, so a test can say "Claude is down". */
+/* Every reply is scripted, by model or by provider, so a test can say
+   "Haiku is down". A request to any host but Anthropic (and Resend, for the
+   owner's letter) is recorded as 'other' and answered as if it worked, so a
+   call that should never have left shows up in CALLS. */
 let PLAN={};
 const CALLS=[];
 const MAILS=[];
 async function fakeFetch(url,opt){
   /* Resend, for the letter to Ivan when the day's spend passes the signal. */
   if(/resend\.com/.test(url)){MAILS.push(JSON.parse(opt.body));return{ok:true,status:200,json:async()=>({id:'m'})}}
-  const who=/anthropic/.test(url)?'claude':'deepseek';
-  CALLS.push({who,body:opt&&opt.body,headers:opt&&opt.headers});
-  const p=PLAN[who];
+  const who=/^https:\/\/api\.anthropic\.com\//.test(url)?'claude':'other';
+  const model=(()=>{try{return JSON.parse(opt.body).model}catch(e){return ''}})();
+  CALLS.push({who,url,model,body:opt&&opt.body,headers:opt&&opt.headers});
+  const p=model in PLAN?PLAN[model]:PLAN[who];
   if(!p)return{ok:true,status:200,json:async()=>claudeBody('{"cols":{}}')};
   if(p==='timeout'){const e=new Error('aborted');e.name='AbortError';throw e}
   if(typeof p==='number')return{ok:false,status:p,json:async()=>({})};
-  return{ok:true,status:200,json:async()=>(who==='claude'?claudeBody(p):dsBody(p))};
+  return{ok:true,status:200,json:async()=>claudeBody(p)};
 }
 const claudeBody=t=>({content:[{type:'text',text:t}],usage:{input_tokens:1000,output_tokens:200}});
-const dsBody=t=>({choices:[{message:{content:t}}],usage:{prompt_tokens:1000,completion_tokens:200}});
+/* Two Anthropic models in a fixed plan, as a route with its own plan names them. */
+const TWO=[{up:'claude',model:'claude-haiku-5-5'},{up:'claude',model:'claude-sonnet-5-5'}];
 
 const SETUP=[constOf('AI_UP'),constOf('AI_PRICE'),constOf('AI_PRICE_FALLBACK'),constOf('AI_STRONG'),constOf('aiTier'),constOf('AI_NO_THINK'),
   'const AI_TIMEOUT=50;',
@@ -95,8 +100,10 @@ const API=new Function('now','uid','crypto','fetch','setTimeout','clearTimeout',
 
 const ENV=o=>Object.assign({
   AI_IMPORT_KEY:'sk-claude', AI_IMPORT_MODEL:'claude-haiku-5-5',
-  DEEPSEEK_API_KEY:'sk-ds', DEEPSEEK_MODEL:'deepseek-flash',
-  AI_PROVIDERS:'claude,deepseek'},o||{});
+  AI_PROVIDERS:'claude'},o||{});
+/* What the live Worker's settings held before 20 Dec: a second provider in the
+   order, with a key and a model. The code must send it nothing. */
+const OLD={AI_PROVIDERS:'claude,deepseek',DEEPSEEK_API_KEY:'sk-ds',DEEPSEEK_MODEL:'deepseek-flash'};
 const ME={id:'u1'};
 
 let pass=0,fail=0;
@@ -112,59 +119,80 @@ function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);
   Object.assign(LIB,await import(require('path').join(__dirname,'..','worker','lib','crypto.js')),await import(require('path').join(__dirname,'..','worker','lib','db.js')));
 
 await t('with nothing configured the layer is simply absent',async()=>{
-  const env=Object.assign(ENV(),{DB:makeDB(),AI_IMPORT_KEY:'',DEEPSEEK_API_KEY:''});
+  const env=Object.assign(ENV(OLD),{DB:makeDB(),AI_IMPORT_KEY:''});
   is(API.aiProviders(env),[],'no keys, no providers');
   is(await API.aiAsk(env,ME,'import','hi'),{off:true,reason:'unset'});
 });
 
 await t('a provider with a key but no model is skipped, not tried',async()=>{
-  const env=Object.assign(ENV({DEEPSEEK_MODEL:''}),{DB:makeDB()});
-  is(API.aiProviders(env),['claude'],'half-configured is not configured');
+  const env=Object.assign(ENV({AI_IMPORT_MODEL:''}),{DB:makeDB()});
+  is(API.aiProviders(env),[],'half-configured is not configured');
 });
 
-await t('the order is a variable, and the first one answers',async()=>{
+await t('Claude answers, and it is the only one asked',async()=>{
   PLAN={claude:'{"cols":{"a":"b"}}'};CALLS.length=0;
-  const env=Object.assign(ENV(),{DB:makeDB()});
+  const env=Object.assign(ENV(OLD),{DB:makeDB()});
   const r=await API.aiAsk(env,ME,'import','hi');
-  is(r.provider,'claude');
-  is(CALLS.map(c=>c.who),['claude'],'the second was never called');
-  /* reversed without touching a line of code */
-  PLAN={deepseek:'{"cols":{}}'};CALLS.length=0;
-  const env2=Object.assign(ENV({AI_PROVIDERS:'deepseek,claude'}),{DB:makeDB()});
-  const r2=await API.aiAsk(env2,ME,'import','hi');
-  is(r2.provider,'deepseek');
-  is(r2.model,'deepseek-flash');
+  is([r.provider,r.model],['claude','claude-haiku-5-5']);
+  is(CALLS.map(c=>c.who),['claude']);
 });
 
-await t('429, 5xx and a timeout hand over to the next provider',async()=>{
+/* Ivan, 20 Dec: «Тоді відключай, відключай DeepSeek». The live settings still
+   named DeepSeek second, with its key, so every Claude 429, 5xx or timeout sent
+   the same request on to it. Now nothing goes anywhere but Anthropic: the call
+   is {off}, the feature shows its rule-made answer, and nothing is counted. */
+await t('AI fallback sent the request to DeepSeek',async()=>{
   for(const bad of [429,500,503,'timeout']){
-    PLAN={claude:bad,deepseek:'{"cols":{}}'};CALLS.length=0;
-    const env=Object.assign(ENV(),{DB:makeDB()});
-    const r=await API.aiAsk(env,ME,'import','hi');
-    is(r.provider,'deepseek','claude '+bad+' should fall through');
-    is(CALLS.map(c=>c.who),['claude','deepseek'],'in order, once each');
+    PLAN={claude:bad};CALLS.length=0;
+    const DB=makeDB();
+    const r=await API.aiAsk(Object.assign(ENV(OLD),{DB}),ME,'explain','hi');
+    is(CALLS.map(c=>c.url),['https://api.anthropic.com/v1/messages'],'Claude '+bad+', and nobody after it: ');
+    is([r.off,r.reason],[true,'down'],'Claude '+bad+': ');
+    /* A call cut at our deadline was sent and is usually billed: it stays on
+       the ledger as Claude's, at its estimate. Anything else is taken back. */
+    is(DB.rows.map(x=>x.provider),bad==='timeout'?['claude']:[],'the ledger after Claude '+bad+': ');
+  }
+  /* DeepSeek alone in the order is not a provider at all. */
+  PLAN={};CALLS.length=0;
+  is(await API.aiAsk(Object.assign(ENV(Object.assign({},OLD,{AI_PROVIDERS:'deepseek'})),{DB:makeDB()}),ME,'explain','hi'),{off:true,reason:'unset'});
+  is(CALLS.length,0,'no request at all');
+  is(API.aiProviders(ENV(OLD)),['claude']);
+  /* A route's own plan that names it is cut to the steps that exist. */
+  PLAN={claude:'{"cols":{}}'};CALLS.length=0;
+  const r=await API.aiAsk(Object.assign(ENV(OLD),{DB:makeDB()}),ME,'import','hi',{plan:[{up:'deepseek',model:'deepseek-flash'},{up:'claude',model:'claude-haiku-5-5'}]});
+  is([r.provider,CALLS.map(c=>c.who)],['claude',['claude']]);
+});
+
+await t('in a plan of two Claude models, 429, 5xx and a timeout hand over to the next',async()=>{
+  for(const bad of [429,500,503,'timeout']){
+    PLAN={'claude-haiku-5-5':bad,'claude-sonnet-5-5':'{"cols":{}}'};CALLS.length=0;
+    const env=Object.assign(ENV(),{DB:makeDB(),AI_STRONG_DAY:'1000'});
+    const r=await API.aiAsk(env,ME,'import','hi',{plan:TWO});
+    is(r.model,'claude-sonnet-5-5','haiku '+bad+' should fall through');
+    is(CALLS.map(c=>c.model),['claude-haiku-5-5','claude-sonnet-5-5'],'in order, once each');
   }
 });
 
 await t('a 400 does not: the next one would refuse it too',async()=>{
-  PLAN={claude:400,deepseek:'{"cols":{}}'};CALLS.length=0;
-  const env=Object.assign(ENV(),{DB:makeDB()});
-  const r=await API.aiAsk(env,ME,'import','hi');
+  PLAN={'claude-haiku-5-5':400,'claude-sonnet-5-5':'{"cols":{}}'};CALLS.length=0;
+  const env=Object.assign(ENV(),{DB:makeDB(),AI_STRONG_DAY:'1000'});
+  const r=await API.aiAsk(env,ME,'import','hi',{plan:TWO});
   is(r.off,true);is(r.reason,'refused');
-  is(CALLS.map(c=>c.who),['claude'],'money is not spent twice on the same bad request');
+  is(CALLS.map(c=>c.model),['claude-haiku-5-5'],'money is not spent twice on the same bad request');
 });
 
-await t('every provider down is reported, not thrown',async()=>{
-  PLAN={claude:500,deepseek:503};
+await t('every model down is reported, not thrown',async()=>{
+  PLAN={claude:500};
   const env=Object.assign(ENV(),{DB:makeDB()});
   is(await API.aiAsk(env,ME,'import','hi'),{off:true,reason:'down'});
 });
 
-await t('the caller cannot tell who answered, beyond being told',async()=>{
+await t('the caller cannot tell which model answered, beyond being told',async()=>{
   PLAN={claude:'{"cols":{}}'};
   const a=await API.aiAsk(Object.assign(ENV(),{DB:makeDB()}),ME,'import','hi');
-  PLAN={deepseek:'{"cols":{}}'};
-  const b=await API.aiAsk(Object.assign(ENV({AI_PROVIDERS:'deepseek'}),{DB:makeDB()}),ME,'import','hi');
+  PLAN={'claude-haiku-5-5':503,'claude-sonnet-5-5':'{"cols":{}}'};
+  const b=await API.aiAsk(Object.assign(ENV(),{DB:makeDB(),AI_STRONG_DAY:'1000'}),ME,'import','hi',{plan:TWO});
+  is(b.model,'claude-sonnet-5-5');
   is(Object.keys(a).sort(),Object.keys(b).sort(),'one shape from both');
 });
 
@@ -182,18 +210,15 @@ await t('the key goes in the header the provider expects, and only there',async(
   await API.aiAsk(Object.assign(ENV(),{DB:makeDB()}),ME,'import','hi');
   is(CALLS[0].headers['x-api-key'],'sk-claude','Claude takes x-api-key');
   ok(!String(CALLS[0].body).includes('sk-'),'never in the body');
-  PLAN={deepseek:'{"cols":{}}'};CALLS.length=0;
-  await API.aiAsk(Object.assign(ENV({AI_PROVIDERS:'deepseek'}),{DB:makeDB()}),ME,'import','hi');
-  is(CALLS[0].headers.authorization,'Bearer sk-ds','DeepSeek takes a bearer token');
-  ok(!String(CALLS[0].body).includes('sk-'),'never in the body');
+  ok(!('authorization' in CALLS[0].headers),'and in no other header');
 });
 
-await t('an import read asks both providers with thinking off; any other question is left as it was',async()=>{
+await t('an import read asks with thinking off; any other question is left as it was',async()=>{
   /* Ivan, 14 Dec: «Не розпізнає навіть звичайний текст з аі». Both import
      models think by default and spend the answer's max_tokens doing it. The
      documented switch on each is {thinking:{type:'disabled'}}; Claude Haiku 5.5
      refuses any non-default temperature, so none is sent. */
-  for(const who of ['claude','deepseek']){
+  for(const who of ['claude']){
     PLAN={[who]:'{"cols":{}}'};CALLS.length=0;
     await API.aiAsk(Object.assign(ENV({AI_PROVIDERS:who}),{DB:makeDB()}),ME,'import','hi');
     const b=JSON.parse(CALLS[0].body);
@@ -358,9 +383,9 @@ await t('only the breaker refuses, for a loop in our own code',async()=>{
   const r=await API.aiAsk(env,ME,'import','q');
   is([r.reason,r.limit],['limit','breaker']); ok(r.retry>0,'with a time to try again');
 });
-await t('which models are strong: Sonnet, Opus and up by name; Haiku and DeepSeek are not',async()=>{
-  is(['claude-sonnet-5-5','claude-opus-5-5','claude-mythos-5-2','claude-haiku-5-5','deepseek-flash','deepseek-v4-pro'].map(API.aiTier),
-    ['strong','strong','strong','light','light','light']);
+await t('which models are strong: Sonnet, Opus and up by name; Haiku is not',async()=>{
+  is(['claude-sonnet-5-5','claude-opus-5-5','claude-mythos-5-2','claude-haiku-5-5'].map(API.aiTier),
+    ['strong','strong','strong','light']);
 });
 
 await t('what a call cost is written down, so the budget can be counted',async()=>{
@@ -521,7 +546,7 @@ await t('a burst of requests at once cannot pass the ceiling',async()=>{
   ok(DB.rows.every(r=>r.provider==='claude'&&r.usd>0),'each settled with its real provider and cost');
 });
 await t('a call nobody could answer leaves nothing on the ledger',async()=>{
-  PLAN={claude:503,deepseek:503};
+  PLAN={claude:503};
   const DB=makeDB();
   const r=await API.aiAsk(Object.assign(ENV(),{DB}),ME,'import','q');
   is(r.reason,'down'); is(DB.rows.length,0,'the reservation is taken back');
