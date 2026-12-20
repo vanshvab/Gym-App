@@ -40,6 +40,7 @@ strings('lift',{
   /* the session summary */
   strength:  ['Strength','Сила'],
   newBest:   ['New best','Новий рекорд'],
+  newTop:    ['Heaviest set yet: {set}','Найважчий сет: {set}'],
   newReps:   {en:{one:'Heaviest for {n} rep: {w} kg',other:'Heaviest for {n} reps: {w} kg'},
               uk:{one:'Найбільша вага на {n} повтор: {w} кг',few:'Найбільша вага на {n} повтори: {w} кг',many:'Найбільша вага на {n} повторів: {w} кг',other:'Найбільша вага на {n} повтору: {w} кг'}},
   /* One signed scale for a pull-up, a chin-up and a dip done three ways (Ivan, 15 Dec:

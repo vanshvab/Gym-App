@@ -92,7 +92,11 @@ function vvSync(){
      either end shifts offsetTop — no keyboard in any of it. Read as one, it
      lifted the food card's Add bar by that much on every frame of a scroll
      (Ivan, 15 Dec: «нижня плашка ... досі тремтить. При скролі»). */
-  const was=r.classList.contains('kb'), kb=vvTyping()&&vvBase(vv.height)-vv.height>KB_MIN;
+  /* Once up, it stays up until the height comes back, whatever has the focus: iOS takes the focus off the
+     field first and lowers the keyboard after, and focusout runs vvSync (below) in between. Dropped there,
+     the glide and the sheet's hold were taken against the short height and the page landed in one frame
+     as the keyboard went down (layout-stability, iPhone SE: activity, new food, profile, quick add). */
+  const was=r.classList.contains('kb'), kb=(vvTyping()||was)&&vvBase(vv.height)-vv.height>KB_MIN;
   /* As the keyboard goes, a page with a bottom bar loses the keyboard's height it had at its end.
      Scrolled into that room, the page used to land in one frame; the room is held first (before
      --kbh falls, or the browser clamps the scroll at once) and the page glides down, as an

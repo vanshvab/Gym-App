@@ -111,7 +111,7 @@ function musIcon(e,size){
    EX_ICON); the rest keep their equipment's drawing. */
 const EX_ART={
   s_treadmill:'treadmill', s_stationary_bike:'bike', s_assault_bike:'bike', s_elliptical:'footsteps',
-  s_rowing_machine:'kayak', s_stair_climber:'stairs-up', s_ski_erg:'ski-jumping', s_jump_rope:'jump-rope',
+  s_rowing_machine:'kayak', s_stair_climber:'stairs-up', s_ski_erg:'ski-jumping', s_jump_rope:'jump-rope', s_battle_ropes:'ripple',
   s_foam_rolling:'massage', s_swimming:'swimming', s_warm_up:'flame', s_cool_down:'snowflake',
   s_stretching:'stretching', s_mobility:'yoga', s_walk:'walk', s_running:'run',
   /* the drills that count no sets (#94). Spiderman (in a plank) and the lying toe touch have no honest Tabler glyph:
