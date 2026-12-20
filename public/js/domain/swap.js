@@ -36,12 +36,64 @@
    it chooses only among these, by id.                                     */
 
 const SWAP_SHOW=5, SWAP_POOL=8;
+/* The most «already known» may add to a stand-in's score: below the shared helpers' 2 (audit 2 X6). @source S31 */
+const SWAP_KNOWN_MAX=1.5;
 /* The reason codes, in the order they are said. */
 const SWAP_WHY=['same','part','family','len','eq','strength','known'];
 /* Each reason's words, by key (data/strings/ai.js): the screen says them in
    the reader's language. */
 const SWAP_WHY_KEY={same:'swap.whySame',part:'swap.whyPart',family:'swap.whyFamily',len:'swap.whyLen',eq:'swap.whyEq',strength:'swap.whyStrength',known:'swap.whyKnown'};
 const swapBase=x=>x&&(x.varOf||x.id);
+
+/* ---------- the movement, not only the muscle (audit 2, X1 X2 X6 X7 X9) ----------
+   One muscle key covers movements that are not interchangeable. RP books every
+   pull to «back», but a programme keeps a vertical and a horizontal pull, and the
+   row carries rear-delt and trap work a pulldown does not (Nippard's and RP's
+   templates both program the two as separate slots). «forearm» holds wrist
+   flexion, its opposite and a grip hold; «neck» extension and lateral flexion;
+   «abs» lifting the legs and curling the trunk. exPat names the pattern where a
+   muscle key holds more than one; a stand-in that changes it is said as a change
+   («part»), not as the same thing. null: the key holds one pattern. */
+function exPat(e){
+  if(!e||!e.pri||!e.pri.length)return null;
+  const n=String(e.name||''), m=e.pri[0], has=r=>r.test(n);
+  if(m==='back'&&e.t==='compound')return has(/pull ?-?up|chin ?-?up|pulldown|muscle up|vertical traction|front lever/i)?'vpull':(has(/row/i)?'hpull':null);
+  if(m==='forearm'){
+    if(has(/reverse wrist|wrist extension/i))return'wext';
+    if(has(/wrist curl/i))return'wflex';
+    if(has(/reverse curl|hammer|zottman/i))return'elbow';
+    if(has(/hang|pinch|gripper|farmer|carry|finger|roller/i))return'grip';
+    return'rot';
+  }
+  if(m==='neck'){
+    if(has(/lateral/i))return'nlat';
+    if(has(/isometric|hold/i))return'niso';
+    if(has(/extension/i))return'next';
+    return'nflex';
+  }
+  if(m==='abs'){
+    if(has(/leg raise|knee raise|reverse crunch|toes to bar|flutter|scissors|jack knife/i))return'hipflex';
+    if(has(/crunch|sit ?up|v up|hollow rock/i))return'trunk';
+    return null;
+  }
+  return null;
+}
+/* Where the joint sits while the target works, where a trial says it matters:
+   the triceps overhead (Maeo 2023, S20's len 2) and the hamstrings seated (Maeo
+   2021). A preference inside the same pattern, scored, never a filter. */
+function exPos(e){
+  if(!e||!e.pri||!e.pri.length)return null;
+  const n=String(e.name||''), m=e.pri[0];
+  if(m==='triceps'&&e.t==='isolation')return/overhead|french/i.test(n)?'oh':'side';
+  if(m==='hams'&&/leg curl/i.test(n))return/seated/i.test(n)?'seated':'knee';
+  return null;
+}
+/* A held position is not a set of reps (audit 2 X2): Leg Extension 3 × 10-15
+   became Wall Sit 3 × 10-15, Hanging Leg Raise became Plank. RP counts sets taken
+   close to failure in a rep range; a hold has no reps for the progression to read.
+   So a stand-in is counted the same way as the original: reps for reps, time for
+   time (draft.js already leaves holds out of a new draft). */
+const swapKind=e=>{const k=exTrack(e);return k==='time'?'time':(k==='dist'||k==='dur')?k:'reps'};
 
 /* The place a movement is done at. A Smith machine and a cable stack are one
    piece of kit each, so a taken one takes every movement on it. A machine is
@@ -57,7 +109,8 @@ function swapStation(e){
      a rack, a bench, a machine, a cable column. Loose weight is not "busy" as a station; a movement that needs
      only that falls through to the older rule below, which knows the classes. */
   const need=stationNeed(e).map(id=>STATIONS.find(x=>x.id===id)).filter(x=>x&&x.group!=='free'&&x.group!=='small'&&x.group!=='cardio');
-  if(need.length)return need[0].id;
+  /* one leg-curl station in the list, but a seated and a lying curl are two machines in most gyms (audit 2 X16) */
+  if(need.length)return need[0].id==='legcurl'?'legcurl:'+(exPos(e)||'knee'):need[0].id;
   if(e.eq==='smith'||e.eq==='cable')return e.eq;
   if(e.eq==='machine')return'machine:'+(e.g||swapBase(e));
   return null;
@@ -72,16 +125,17 @@ function swapCandidates(exId,o){
   const e=exById(exId); if(!e||!e.pri||!e.pri.length)return[];
   const taken=o.taken||[], use=typeof exUsage==='function'?exUsage():{};
   const station=o.busy?swapStation(e):null, tracked=swapSeen(exId)>=SWAP_TRACKED;
-  const pri=e.pri.slice().sort().join('|'), main=e.pri[0];
+  const pri=e.pri.slice().sort().join('|'), main=e.pri[0], pat=exPat(e), pos=exPos(e);
   const blocked=id=>typeof exBlocked==='function'&&!!exBlocked(id);
   const cat=allEx(), order={}; cat.forEach((x,i)=>{order[x.id]=i});
   const pool=cat.filter(x=>
-    x.id!==exId && x.pri && x.pri.length && x.t===e.t &&
+    x.id!==exId && x.pri && x.pri.length && x.t===e.t && swapKind(x)===swapKind(e) &&
     taken.indexOf(x.id)<0 && !blocked(x.id) &&
     !(swapBase(x)===swapBase(e)&&x.eq===e.eq) &&
     !(station&&swapStation(x)===station));
   const rank=x=>{
-    const tier=x.pri.slice().sort().join('|')===pri?0:(x.pri.indexOf(main)>=0?1:2);
+    /* the same muscles in another pattern (a pulldown for a row) is a change, said as one */
+    const tier=x.pri.slice().sort().join('|')===pri&&exPat(x)===pat?0:(x.pri.indexOf(main)>=0?1:2);
     const why=[tier===0?'same':'part'];
     if(e.g&&x.g===e.g)why.push('family');
     if(e.len&&x.len)why.push('len');
@@ -98,7 +152,11 @@ function swapCandidates(exId,o){
        goes below one that can, inside its tier. */
     let fit=1;
     if(o.lo>0&&o.hi>0){const r=repRange(x);if(r[0]>o.hi||r[1]<o.lo)fit=0}
-    const score=(e.g&&x.g===e.g?2:0)+(e.len&&x.len?2:0)+2*shared+Math.min(3,(use[x.id]||0)/4);
+    /* What is known counts, but below what is the same (audit 2 X6: usage alone put five arm-at-side
+       extensions ahead of the overhead ones for the overhead cable extension). A light drill with no
+       load to progress (Svend Press, Around the World) goes last (X17). */
+    const score=(e.g&&x.g===e.g?2:0)+(e.len&&x.len?2:0)+(pos&&exPos(x)===pos?3:0)+2*shared+
+      Math.min(SWAP_KNOWN_MAX,(use[x.id]||0)/4)-(x.weak&&!e.weak?5:0);
     return{id:x.id,tier,fit,score,why,n:use[x.id]||0};
   };
   const all=pool.map(rank).filter(c=>c.tier<2)
@@ -127,7 +185,7 @@ function swapNear(exId,o){
   const e=exById(exId); if(!e||!e.pri||!e.pri.length)return[];
   const taken=o.taken||[], main=e.pri[0], station=o.busy?swapStation(e):null;
   const es=e.sec||[], cat=allEx(), order={}; cat.forEach((x,i)=>{order[x.id]=i});
-  const rows=cat.filter(x=>x.id!==exId&&x.pri&&x.pri.indexOf(main)>=0&&taken.indexOf(x.id)<0&&
+  const rows=cat.filter(x=>x.id!==exId&&x.pri&&x.pri.indexOf(main)>=0&&taken.indexOf(x.id)<0&&swapKind(x)===swapKind(e)&&
     !(typeof exBlocked==='function'&&exBlocked(x.id))&&!(station&&swapStation(x)===station)).map(x=>{
     const have=(x.pri||[]).concat(x.sec||[]);
     const lost=es.some(k=>have.indexOf(k)<0);

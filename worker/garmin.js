@@ -369,7 +369,13 @@ const TYPE = { RUNNING: 'run', TRAIL_RUNNING: 'run', TRACK_RUNNING: 'run', STREE
   CYCLING: 'bike', ROAD_BIKING: 'bike', MOUNTAIN_BIKING: 'bike', GRAVEL_CYCLING: 'bike', INDOOR_CYCLING: 'spin', VIRTUAL_RIDE: 'spin',
   LAP_SWIMMING: 'swim', OPEN_WATER_SWIMMING: 'swim', SWIMMING: 'swim', HIKING: 'hike', WALKING: 'walk',
   RESORT_SKIING_SNOWBOARDING: 'ski', RESORT_SKIING: 'ski', CROSS_COUNTRY_SKIING: 'ski', BACKCOUNTRY_SKIING: 'ski', SNOWBOARDING: 'snowboard',
-  STRENGTH_TRAINING: 'strength', FITNESS_EQUIPMENT: 'other' };
+  STRENGTH_TRAINING: 'strength', FITNESS_EQUIPMENT: 'other',
+  /* The rest of what the archive reader knows (GARMIN_TYPE, domain/garmin.js): read here as 'other',
+     the same walk was a walk or "other" by which of the two arrived first (audit G5, 15 Dec). */
+  ULTRA_RUN: 'run', CYCLOCROSS: 'bike', E_BIKE_FITNESS: 'bike', E_BIKE_MOUNTAIN: 'bike', BMX: 'bike', RECUMBENT_CYCLING: 'bike',
+  MOUNTAINEERING: 'hike', CASUAL_WALKING: 'walk', SPEED_WALKING: 'walk',
+  RESORT_SNOWBOARDING: 'snowboard', BACKCOUNTRY_SNOWBOARDING: 'snowboard',
+  RESORT_SKIING_SNOWBOARDING_WS: 'ski', CROSS_COUNTRY_SKIING_WS: 'ski', SKATE_SKIING_WS: 'ski' };
 const num = (v, d) => { v = +v; if (!isFinite(v)) return undefined; const k = Math.pow(10, d || 0); return Math.round(v * k) / k; };
 const localIso = (sec, off) => { const v = (+sec + (+off || 0)) * 1000; return isFinite(v) && sec ? new Date(v).toISOString() : null; };
 const clean = o => { Object.keys(o).forEach(k => { if (o[k] === undefined || o[k] === null || (typeof o[k] === 'number' && !isFinite(o[k]))) delete o[k]; }); return o; };

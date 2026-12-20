@@ -178,6 +178,7 @@ function clFriends(d){
   const out=fr.filter(function(f){return f.status==='pending'&&!f.incoming});
   const ok=fr.filter(function(f){return f.status==='accepted'});
   const me=(CL().user||{}).handle||'';
+  clInvPrefetch();
   const blocks=[];
   blocks.push('<div class="k-group">'+uiList([
     uiRow({label:esc(t('crewlook.yourHandle')),raw:true,end:'<span class="cl-mine">@'+usr(me)+'</span>'}),
@@ -242,8 +243,8 @@ function clThreadRow(x){
 function clChats(d){
   const th=d.threads||[];
   const parts=[clSearchBar(),clStrip(th)];
-  if(!th.length)parts.push('<div class="empty"><b>'+esc(t('crewlook.noChats'))+'</b><p class="sm">'+esc(t('crewlook.noChatsHow'))+'</p>'+
-    uiBtn(t('crewlook.invite'),'shareInvite()','primary')+'</div>');
+  if(!th.length){clInvPrefetch();parts.push('<div class="empty"><b>'+esc(t('crewlook.noChats'))+'</b><p class="sm">'+esc(t('crewlook.noChatsHow'))+'</p>'+
+    uiBtn(t('crewlook.invite'),'shareInvite()','primary')+'</div>')}
   else parts.push('<div class="k-list">'+th.map(clThreadRow).join('')+'</div>');
   return'<div class="cl-root cl-clean">'+uiStack.apply(null,parts)+'</div>';
 }
@@ -640,12 +641,25 @@ searchDef('athletes',{
 
 /* ---------- the invite link: share, copy, QR, a new link ---------- */
 let CLINV=null;                          // {token} while the sheet is open
+let CLINVTOK=null;                       // the live invite token, fetched ahead for "Share your link" (screen-crew.js)
+let CLINVWANT=false;
+/* Asked once per visit, when a screen with "Share your link" is drawn. */
+function clInvPrefetch(){
+  if(CLINVTOK||CLINVWANT||!signedIn())return;
+  CLINVWANT=true;
+  api('invite/link').then(function(r){CLINVTOK=r.token},function(){}).then(function(){CLINVWANT=false});
+}
+async function clInvToken(){
+  if(CLINVTOK)return CLINVTOK;
+  try{CLINVTOK=(await api('invite/link')).token}catch(e){CLINVTOK=null}
+  return CLINVTOK;
+}
 const CL_QR='js/vendor/qrcode-generator-2.0.4.js';
 const clInvUrl=function(tok){return location.origin+'/?inv='+tok};
 async function clInviteSheet(){
   CLINV={token:null};
   sheet('<div class="cl-invsheet">'+uiStack('<h3>'+esc(t('crewlook.invite'))+'</h3>',uiWait(t('crewlook.loading')))+'</div>');
-  try{CLINV.token=(await api('invite/link')).token}catch(e){toast(t('crew.err.other'),{kind:'warn'});closeSheet();return}
+  try{CLINV.token=CLINVTOK=(await api('invite/link')).token}catch(e){toast(t('crew.err.other'),{kind:'warn'});closeSheet();return}
   clInviteDraw();
 }
 function clQrSvg(text){
@@ -685,7 +699,7 @@ function clInviteRevokeAsk(){
     uiBtn(t('crewlook.newLink'),'clInviteRevoke(this)','danger'),uiBtn(t('crew.back'),'clInviteDraw()'))+'</div>');
 }
 async function clInviteRevoke(el){
-  try{const r=await uiBusy(el,function(){return api('invite/link',{method:'POST',body:{revoke:true}})});CLINV.token=r.token;toast(t('crewlook.newLinkDone'),{kind:'ok'})}
+  try{const r=await uiBusy(el,function(){return api('invite/link',{method:'POST',body:{revoke:true}})});CLINV.token=CLINVTOK=r.token;toast(t('crewlook.newLinkDone'),{kind:'ok'})}
   catch(e){toast(t('crew.err.other'),{kind:'warn'})}
   clInviteDraw();
 }
@@ -736,14 +750,28 @@ function invInApp(){
   return!!(window.TelegramWebviewProxy||window.TelegramWebview)||/Telegram|Instagram|FBAN|FBAV|FB_IAB|Line\/|MicroMessenger|; wv\)/i.test(ua);
 }
 /* Whose link it is. A nickname needs no question (it is in the link); a token
-   is asked once per visit, without an account (invite/who). */
+   is asked once per visit, without an account (invite/who).
+   A question that failed for a reason other than "no such link" (no
+   connection, a server error) is asked again, up to INV_TRIES times
+   INV_RETRY apart: it used to be kept for the whole visit, and one failed
+   answer left the invitation nameless — "someone invited you" — until the
+   app was opened again (crew-invite.test.js, CI 15 Dec). An answer that
+   arrives for a link no longer on screen (dropped, or replaced by another)
+   is thrown away rather than written over the current one. */
+const INV_RETRY=2500, INV_TRIES=3;
 function invWho(p){
   if(p.k==='add')return{who:{handle:p.v,name:p.v},gone:false};
-  if(INVWHO&&INVWHO.v===p.v)return INVWHO;
-  INVWHO={v:p.v,who:null,gone:false,load:true};
-  api('invite/who?token='+p.v).then(function(r){INVWHO={v:p.v,who:r,gone:false}},function(e){
-    /* No connection: the landing stays generic and the link is kept. */
-    INVWHO={v:p.v,who:null,gone:!!(e&&(e.status===404||e.status===400))};
+  const had=INVWHO&&INVWHO.v===p.v?INVWHO:null;
+  if(had&&!(had.err&&had.tries<INV_TRIES&&Date.now()-had.at>=INV_RETRY))return had;
+  const v=p.v, tries=(had&&had.tries||0)+1;
+  INVWHO={v:v,who:had&&had.who||null,gone:false,load:true,tries:tries};
+  const mine=function(){return INVWHO&&INVWHO.v===v};
+  api('invite/who?token='+v).then(function(r){if(mine())INVWHO={v:v,who:r,gone:false}},function(e){
+    if(!mine())return;
+    const gone=!!(e&&(e.status===404||e.status===400));
+    /* No connection: the landing stays generic for now and the link is kept. */
+    INVWHO={v:v,who:null,gone:gone,err:!gone,tries:tries,at:Date.now()};
+    if(!gone&&tries<INV_TRIES)setTimeout(function(){if(mine()&&invPending())renderBg()},INV_RETRY);
   }).then(function(){renderBg()});
   return INVWHO;
 }

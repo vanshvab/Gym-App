@@ -115,7 +115,6 @@
  "domain/onboard-flow.js OB_MOBILITY",
  "domain/onboard-flow.js OB_RANGES",
  "domain/onboard-flow.js OB_STYLE",
- "domain/photofat.js PF_PROMPT",
  "domain/plan-edit.js PLAN_DAY_MAX",
  "domain/plan-folders.js FOLDER_NAME_MAX",
  "domain/plan-folders.js PLAN_NOTE_MAX",

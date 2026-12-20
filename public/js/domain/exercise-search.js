@@ -84,6 +84,14 @@ const MUS_WORDS={
   calves:'литки литка calves calf',abs:'прес живіт кор abs core abdominals'};
 /* The front of the neck answers to the same words as the neck. */
 MUS_WORDS.neckflex=MUS_WORDS.neck;
+/* Audit 2 X20: six muscles had no words, so «obliques», «lower back» or «привідні» found only a
+   movement with that word in its name. Search words, matched and never shown. */
+MUS_WORDS.erectors='поперек розгиначі спини erectors lower back spinal';   // cyr-ok search words in the reader's language, matched, never shown
+MUS_WORDS.cuff='ротаторна манжета ротатори rotator cuff rotators';       // cyr-ok search words in the reader's language, matched, never shown
+MUS_WORDS.obliques='косі бічні obliques side abs core';                  // cyr-ok search words in the reader's language, matched, never shown
+MUS_WORDS.adduct='привідні приводять внутрішня стегна adductors inner thigh'; // cyr-ok search words in the reader's language, matched, never shown
+MUS_WORDS.abduct='відвідні відведення зовнішня стегна abductors outer hip';  // cyr-ok search words in the reader's language, matched, never shown
+MUS_WORDS.tibialis='гомілка передня великогомілковий tibialis shin';        // cyr-ok search words in the reader's language, matched, never shown
 
 /* One entry per movement, rebuilt only when its name, muscles or equipment change. */
 const _SIDX=new Map();
@@ -331,7 +339,9 @@ function filterEx(list,f){
 const EX_TRACKS=['wr','reps','time','dist','dur'];
 const EX_HOLD_IDS={s_plank:1,s_side_plank:1,s_weighted_plank:1,s_hollow_hold:1,s_copenhagen_plank:1,
   s_weighted_side_plank:1,s_front_lever_hold:1,s_handstand_hold:1,s_dead_hang:1,s_wall_sit:1,
-  s_isometric_neck_hold:1,s_l_sit_hold:1,s_reverse_plank:1};
+  s_isometric_neck_hold:1,s_l_sit_hold:1,s_reverse_plank:1,
+  /* audit 2 X14: held, not repped — they were logged weight × reps */
+  s_elevated_feet_plank:1,s_extended_plank:1,s_side_plank_with_leg_lift:1,s_spanish_squat:1};
 const EX_DIST_RE=/\b(treadmill|cycling|bike|biking|cycle|spin|running|run|jog|jogging|walking|walk|hike|hiking|rowing machine|rower|erg|elliptical|cross trainer|stair ?master|stair climber|stepper|swim|swimming|skierg|ski erg|assault|airdyne|бігова|доріжка|велотренажер|велосипед|біг|ходьба|еліпс|гребний)\b/i;
 const EX_HOLD_RE=/\b(plank|hold|dead hang|hang|wall sit|l-sit|hollow|планка|утримання|вис)\b/i;
 /* One block of time: a warm-up, a cool-down, stretching, mobility. Matched

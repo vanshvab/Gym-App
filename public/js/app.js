@@ -61,7 +61,8 @@ function viewFor(cur,ob){
     if(cur.screen==='friend')return viewFriend(cur.params);   // a friend's profile (ui/crew-look.js)
     if(cur.screen==='crew'){if(CHAT){CHAT=null;if(CREW==='chats')crewQuiet('chats')}}
     if(cur.screen==='crew')return uiBack()+uiTitle(esc(tr('Друзі')),{right:typeof crewHeadRight==='function'?crewHeadRight():''})+viewCrew();
-    if(cur.screen==='athletes')return viewAthletes();          // Find athletes (ui/screen-crew.js)
+    if(cur.screen==='athletes')return viewAthletes();
+    if(cur.screen==='post')return viewPost();                  // a post, whole (ui/screen-crew.js)          // Find athletes (ui/screen-crew.js)
     if(cur.screen==='progReview')return viewProgReview();
     if(cur.screen==='run')return viewRun();
     if(cur.screen==='lib')return viewLib(cur.params);
@@ -104,6 +105,14 @@ function render(){
      the screen already on shows no motion. */
   let motion=null;
   try{motion=ntBegin(was,SCREENTAB,NAVDEPTH,now)}catch(e){motion=null;try{ntFinish()}catch(_){}}
+  /* The area's hue (<html data-area>, ui/tabs.js) is set before the page is
+     drawn, not after it by renderTabs(): changed after the first layout it
+     restyled the whole document and the next read of a size (vcHold) laid it
+     all out a second time — 14–18 ms of the old-design Progress draw at 4×
+     (perf-budget, 20 Dec). renderTabs() then finds it already right.
+     After ntBegin: the page that leaves keeps the hue it had (ntGhost reads
+     --acc off <html>), so the first frame of the slide is the old screen. */
+  if(typeof tabsArea==='function'&&typeof document!=='undefined')tabsArea(document.documentElement);
   /* The full-screen search covers everything, so the page under it must not
      scroll: with it loose, the document's scrollbar comes and goes and the
      search's own field shifts sideways by a pixel or two as you type. */
@@ -192,6 +201,7 @@ function render(){
   try{segSettle()}catch(e){}         // the segmented switches: live item in view, the pill's slide (ui/kit.js)
   try{fSelMount()}catch(e){}
   try{afterRenderEx()}catch(e){}
+  try{postAfterRender()}catch(e){}   // the post screen's comment field keeps what is typed (ui/screen-crew.js)
   try{chatFit()}catch(e){}
   try{plansAfterRender(now)}catch(e){}  // the folder name form keeps what is typed (ui/screen-plans.js)
   try{bpCamSync(now)}catch(e){}       // the camera runs only on its own screen

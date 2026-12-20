@@ -286,3 +286,62 @@ the top of the file), unmodified. It draws the QR code of a personal invite link
 on the phone (ui/crew-look.js), so the link never goes to a third-party QR
 service. Loaded only when the invite sheet opens. "QR Code" is a registered
 trademark of DENSO WAVE INCORPORATED.
+
+## NSFWJS, its model, and TensorFlow.js — the 18+ check on the phone
+
+`public/js/data/body-photocheck.js` checks a photo on the phone before it is
+shared (Ivan, 15 Dec 2026: «Контент 18+ має присікатись»). It loads, only
+then, three vendored files; nothing comes from a CDN, and nothing about the
+photo leaves the phone for this check.
+
+**TensorFlow.js 4.22.0** (`public/js/vendor/tfjs-4.22.0/tf.min.js`, the
+`@tensorflow/tfjs` union bundle from npm, unchanged) — Google LLC. Apache
+License 2.0. https://github.com/tensorflow/tfjs — the licence header is kept
+at the top of the file.
+
+**NSFWJS 4.4.0** — Infinite Red, Inc. MIT. https://github.com/infinitered/nsfwjs
+Only the hosted MobileNetV2 model is used (`public/js/vendor/nsfwjs-4.4.0/mobilenet_v2/`,
+`model.json` and `group1-shard1of1` from the repository's `models/mobilenet_v2`;
+the weights are byte for byte those bundled in the npm package 4.4.0, SHA-256
+8e7dddbb16acacc1bf1601b1b8a761e730ff934b7f2d7771312b2f000e5f5f13). The few lines
+that feed it a picture (pixels to 0–1, resized to 224 × 224, corners aligned;
+the class order drawing, hentai, neutral, porn, sexy) follow NSFWJS's
+`infer()`; the library's own code is not shipped. Its LICENSE is in
+`public/js/vendor/nsfwjs-4.4.0/LICENSE`.
+
+**nsfw_model** — the trained weights NSFWJS serves. Copyright (c) 2020 The
+nsfw_model Developers. MIT (its LICENSE.md, kept beside the weights as
+`LICENSE-nsfw_model.md`). https://github.com/GantMan/nsfw_model — its
+LICENSE.md notes that the project contains third-party material under other
+licences; the weights themselves are released under the MIT terms. The
+training images are not distributed by that project or by us.
+
+```
+MIT License
+
+Copyright (c) 2019 Infinite Red, Inc.
+Copyright (c) 2020 The nsfw_model Developers
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+The test pictures `test/fixtures/fitness-shirtless-body-up.jpg` and
+`test/fixtures/fitness-lower-back-curl.jpg` are `exercises/Body-Up/0.jpg` and
+`exercises/Lower_Back_Curl/0.jpg` of free-exercise-db at the pinned commit
+above (public domain, the Unlicense).

@@ -318,6 +318,7 @@ function trainBento(m,w){
       '<h3 style="margin:4px 0 0;font-size:28px">'+esc(next.name)+'</h3>'+
       '<div class="tiny muted" style="margin-top:5px">'+ex+' '+exWord(ex)+' · '+sets+' '+setWord(sets)+
         ' · у тижні зроблено '+inWeek+' з '+planned+'</div>'+
+      wadvRow(m,nextIdx)+
       '<button class="btn block primary" style="margin-top:14px" onclick="startDay(\''+m.id+'\','+nextIdx+','+w+')">Почати</button>'+
       (openDays(m,w).length>1?'<button class="btn block ghost" id="otherday" style="margin-top:8px" onclick="otherDaySheet(\''+m.id+'\')">'+esc(t('train.otherDay'))+'</button>':'')+
       soreBlock(m,w,nextIdx)+
@@ -367,10 +368,11 @@ function startDay(mesoId,dayIdx,week){
   sndPlay('start');
   const m=ST.mesos.find(x=>x.id===mesoId);
   if(dayDone(m,week,dayIdx)){
-    confirmSheet('Цей день уже записано','Почати його ще раз? У тижні зʼявиться друге тренування цього дня.','Почати ще раз',function(){beginDay(m,dayIdx,week)});
+    confirmSheet('Цей день уже записано','Почати його ще раз? У тижні зʼявиться друге тренування цього дня.','Почати ще раз',function(){beginDay(m,dayIdx,week);wcAsk()});
     return;
   }
   beginDay(m,dayIdx,week);
+  wcAsk();
 }
 /* An empty set in the shape its movement records. */
 /* Which of a set's numbers the app filled in (s.as {w,reps}), rather than
@@ -441,6 +443,9 @@ function beginDay(m,dayIdx,week,off){
       entries,plan:planSnapshot(entries),rest:null,restOwn:true,fin:{}}:
     {id:uid(),date:today(),started:Date.now(),mesoId:m.id,week,dayIdx,fb:soreFb,
     dayName:'D'+(dayIdx+1)+' · '+dayBare(day.name)+' · '+(dl?'DELOAD':'W'+week),title:{n:dayIdx+1,name:dayBare(day.name),w:week,dl:!!dl},entries,plan:planSnapshot(entries),rest:null,restOwn:true,fin:{}};
+  /* The warm-up and cool-down blocks, after the plan snapshot: they are not
+     the plan's, and the snapshot's rows are matched by slot index. */
+  wcApply(ST.draft);
   VW=null;LOGY=0;save();openLog();
 }
 
@@ -620,6 +625,7 @@ function viewLog(){
        Target box until the movement's first set is ticked (Ivan, 15 Dec). */
     const wk=wWeakFirst(en)?'<span class="exweak">'+esc(t('wmode.weakFirst'))+'</span>':'';
     if(tl||en.hint||wk)h+='<div class="extarget">'+(tl?'<b class="num">'+tl+'</b>':'')+(en.hint?'<span>'+esc(en.hint)+'</span>':'')+wk+'</div>';
+    h+=wcLogHtml(d,ei);
 
     const tk=exTrack(exById(en.exId)), timed=!trackHasReps(tk);
     /* The columns follow what the movement records: a hold has seconds, a
@@ -875,7 +881,9 @@ function doneSet(ei,si,opt){
        movement follows at once; the rest starts after the last of the group. */
     const later=opt&&opt.pad&&en.sets.some((x,j)=>j>si&&x.done);
     if(trackHasSets(tk)&&ssLast(ei)&&!later)startRest(s.warm?warmRest(en):restFor(en),ei);
-    if(isPR(en.exId,s,ST.draft.id,ST.draft.date)){toast('Новий рекорд',{kind:'event',icon:'star',sub:tr(exTitle(en.exId))+' · '+kgStr(wShow(s.w,en.exId))+' '+tr('кг')+' × '+s.reps});
+    /* the weight on the signed scale where the movement is on it: help minus, added weight plus (Ivan, 15 Dec) */
+    const sgn=liftSigned(en.exId)&&+s.w?(exAsst(en.exId)?'\u2212':'+'):'';
+    if(isPR(en.exId,s,ST.draft.id,ST.draft.date,ST.draft)){toast(t('lift.newBest'),{kind:'event',icon:'star',sub:tr(exTitle(en.exId))+' · '+sgn+kgStr(wShow(s.w,en.exId))+' '+t('lift.kgU')+' × '+s.reps});
       /* The record's star is filled yellow (Ivan, 14 Dec); only this toast, not every event. */
       const isl=$('#island');if(isl)isl.classList.add('tk-pr')}
     else if(ST.draft.rest)restPushHint();
@@ -1879,3 +1887,102 @@ function draftTitle(d){
    no viewport change, and a box already in sight does not move the page.
    "As last time" went: it did nothing on a set with no last time (Ivan's
    video), and the Previous column and the grey number already show it. */
+
+/* ---------- warm-up advice and the warm-up / cool-down blocks ----------
+   Ivan, 15 Dec: «Може під кожне тренування пропонувати людині робити
+   заминку-розминку, якщо вона не передбачена … питання не повторюється»,
+   and the advice before each day: what to warm up and how long, from the
+   day's own movements and order (domain/warmup.js warmupAdvice). */
+function wadvLine(l){
+  const p=Object.assign({},l.p);
+  ['ex','a','b'].forEach(k=>{if(p[k])p[k]=exTitle(p[k])});
+  return t(l.k,p);
+}
+function wadvHtml(adv){
+  return'<div class="k-stack wadv">'+adv.lines.map(l=>'<p class="sm" style="margin:0">'+esc(wadvLine(l))+'</p>').join('')+'</div>';
+}
+/* The day card: one row that says how long and what, the advice a tap away. */
+function wadvRow(m,dayIdx){
+  const day=m&&m.days&&m.days[dayIdx], adv=day?warmupAdvice(day):null;
+  if(!adv||!adv.lines.length)return'';
+  const R={legs:'wadv.rLegs',hinge:'wadv.rHinge',push:'wadv.rPush',pull:'wadv.rPull'};
+  return'<div id="wadvrow" style="margin-top:12px">'+uiList([uiRow({pic:uiPic('flame'),label:t('wadv.sum',{min:adv.min}),
+    sub:adv.regions.map(r=>t(R[r])).join(' · '),rawSub:true,chev:true,onclick:"wadvSheet('"+safeId(m.id)+"',"+dayIdx+")"})])+'</div>';
+}
+function wadvSheet(mid,dayIdx){
+  const m=ST.mesos.find(x=>x.id===mid), day=m&&m.days[dayIdx]; if(!day)return;
+  sheet('<h3>'+esc(t('wadv.title'))+' · '+esc(dayBare(day.name))+'</h3>'+wadvHtml(warmupAdvice(day)));
+}
+/* The blocks, added to a new workout when the answer is yes and the plan
+   has none of its own. A block carries `wc`, so the finish never offers to
+   write it into the plan (domain/session.js routineChanges). Before the
+   first heavy lift its ramp-up sets go in when the automatic warm-up sets
+   are off — the general part is not a substitute for them. */
+function wcBlock(exId,kind,min){
+  return{exId,wc:kind,sets:[newSetFor('dur','')],note:'',rest:ST.settings.rest||150,hint:null,ss:null,rec:false,
+    tgt:{w:null,reps:null,rir:null,lo:null,hi:null,sec:min*60}};
+}
+function wcApply(d){
+  if(!d||wcChoice()!==true)return;
+  const has=wcHas(d);
+  if(!has.warm){
+    if(!autoWarmOn()){
+      const i=warmupTargets(d.entries)[0], en=i!=null?d.entries[i]:null;
+      if(en&&!en.sets.some(s=>s.warm)){
+        const W=+(en.tgt.w||(en.sets[0]&&en.sets[0].w)||0);
+        en.sets=warmupRamp(W,exById(en.exId)).map(r=>Object.assign(newSetFor('wr',r.w),{reps:r.reps,warm:true,gw:r.w,as:{w:true,reps:true}})).concat(en.sets);
+      }
+    }
+    d.entries.unshift(wcBlock(WC_WARM_ID,'warm',warmupAdvice(d).min||WC_GEN_MIN));
+  }
+  if(!has.cool)d.entries.push(wcBlock(WC_COOL_ID,'cool',WC_COOL_MIN));
+}
+/* Asked once, right after a planned workout starts, when its plan has no
+   warm-up or no cool-down. The logger is drawn underneath; nothing else is
+   open, so this is the only popup. Pulled down unanswered, it asks next time. */
+function wcAsk(){
+  const d=ST.draft; if(!d||wcChoice()!==null)return;
+  const has=wcHas(d); if(has.warm&&has.cool)return;
+  wcSheet(false);
+}
+function wcSheet(fromSet){
+  const cur=wcChoice();
+  sheet((fromSet?'<button class="backlink" onclick="setSheet()">‹ '+esc(t('wc.back'))+'</button>':'')+
+    '<h3 id="wcq">'+esc(t('wc.q'))+'</h3><p class="muted sm">'+esc(t('wc.qSub'))+'</p>'+
+    '<div class="row" style="margin-top:14px">'+
+      '<button class="btn grow'+(cur===false?' primary':'')+'" id="wcno" aria-pressed="'+(cur===false)+'" onclick="wcPick(false,'+(fromSet?1:0)+')">'+esc(t('wc.no'))+'</button>'+
+      '<button class="btn grow'+(cur!==false?' primary':'')+'" id="wcyes" aria-pressed="'+(cur===true)+'" onclick="wcPick(true,'+(fromSet?1:0)+')">'+esc(t('wc.yes'))+'</button></div>');
+}
+/* The answer is a value either way: false is "no", never a missing field.
+   A yes during a fresh workout adds the blocks to it at once. */
+function wcPick(v,fromSet){
+  ST.settings.warmCool=!!v;
+  if(v&&ST.draft&&!fromSet&&!ST.draft.entries.some(en=>en.sets.some(s=>s.done)))wcApply(ST.draft);
+  save();
+  if(fromSet){setSheet();render();return}
+  closeSheet();render();
+}
+/* The Settings row (ui/screen-profile.js setSheet): what was chosen, the
+   question a tap away. */
+function wcRow(){
+  const c=wcChoice();
+  return'<div class="setrow2 setinline" id="p_wc"><span>'+esc(t('wc.set'))+'</span>'+
+    '<button class="btn sm" onclick="wcSheet(true)">'+esc(t(c===true?'wc.on':c===false?'wc.off':'wc.unset'))+'</button></div>';
+}
+/* In the logger: the advice inside the warm-up block, the cool-down's one
+   honest line, and a skip for this workout alone — the standing choice stays. */
+function wcLogHtml(d,ei){
+  const en=d.entries[ei]; if(!en)return'';
+  let h='';
+  if(en.wc==='warm'||en.exId===WC_WARM_ID){
+    const adv=warmupAdvice(d);
+    if(adv.lines.length)h+=wadvHtml(adv);
+  }
+  if(en.wc==='cool'||en.exId===WC_COOL_ID)h+='<div class="k-stack wadv"><p class="sm" style="margin:0">'+esc(t('wadv.cool',{min:WC_COOL_MIN}))+'</p></div>';
+  if(en.wc&&!en.sets.some(s=>s.done))h+='<button class="btn sm ghost" data-wcskip="'+ei+'" onclick="wcSkip('+ei+')">'+esc(t('wc.skip'))+'</button>';
+  return h?'<div class="k-stack" style="margin-top:10px">'+h+'</div>':'';
+}
+function wcSkip(ei){
+  const d=ST.draft, en=d&&d.entries[ei]; if(!en||!en.wc)return;
+  d.entries.splice(ei,1);save();render();
+}

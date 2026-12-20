@@ -125,4 +125,9 @@ strings('imp',{
   skip:         ["Don't carry this over",'Не переносити цю вправу'],
   unskip:       ['Carry this over','Переносити цю вправу'],
   added:        {en:{one:'{n} new exercise added',other:'{n} new exercises added'},uk:{one:'Додано {n} нову вправу',few:'Додано {n} нові вправи',many:'Додано {n} нових вправ',other:'Додано {n} нової вправи'}},
+  /* a workout file (data/hevy.js) */
+  noWeightCol:  ['The file names a weight column, "{col}", that is not in it. Nothing was imported, so no set is stored as 0 kg.',
+                 'Файл називає стовпець ваги «{col}», якого в ньому немає. Нічого не імпортовано, тож жоден сет не записано як 0 кг.'],
+  wkUpdated:    {en:{one:'{n} workout in the file differs from the copy here, so it was updated from the file. Undo puts it back as it was.',other:'{n} workouts in the file differ from the copies here, so they were updated from the file. Undo puts them back as they were.'},
+                 uk:{one:'{n} тренування у файлі відрізняється від того, що тут, тож його оновлено з файла. Скасування поверне як було.',few:'{n} тренування у файлі відрізняються від тих, що тут, тож їх оновлено з файла. Скасування поверне як було.',many:'{n} тренувань у файлі відрізняються від тих, що тут, тож їх оновлено з файла. Скасування поверне як було.',other:'{n} тренування у файлі відрізняється від того, що тут, тож його оновлено з файла. Скасування поверне як було.'}},
 });

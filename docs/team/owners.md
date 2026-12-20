@@ -214,6 +214,7 @@ ai          public/js/domain/coach.js
 ai          public/js/domain/weekly.js
 ai          worker/ai-coach.js
 ai          worker/body-ai.js
+ai          worker/ai-fault.js
 ai          worker/mcp.js
 
 body        public/js/domain/bodyfat.js
@@ -232,6 +233,8 @@ body        public/js/ui/camera.js
 body        worker/avatar.js
 body        worker/safety.js
 body        worker/invite.js
+body        worker/moderation.js
+body        public/js/domain/photo-nsfw.js
 
 cycle       public/js/domain/cycle.js
 cycle       public/js/data/cycle-*.js

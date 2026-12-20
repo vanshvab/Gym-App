@@ -2,7 +2,10 @@
 
    Off unless the person turned it on AND agreed to send photos to the AI
    (the app asks once, on its own screen; the request carries consent:true
-   and is refused without it). What travels: the photos of ONE check-in —
+   and is refused without it). The server checks its own records too: the
+   account's AI consent, and the body-photo consent, which the first request
+   writes down (worker/consent.js, kind bodyai) and which, once withdrawn,
+   refuses the estimate. What travels: the photos of ONE check-in —
    front, side and back in ONE request, which is more accurate than three
    separate guesses; a pose that is missing is left out — and optionally the
    earlier check-in to compare, the sex, the age in years, the height. Nothing else about the person, no account details.
@@ -35,9 +38,15 @@
    not_photo), the same photos go once to the stronger model (BODY_AI_ESCALATE,
    Opus by default). Only then does the person hear "could not estimate"
    (bodyai.unclear: nothing usable came back; bodyai.down: the service did not
-   answer). A call that ends without an estimate is released — it costs the
-   person nothing against the allowance. One estimate, however many attempts it
-   took, is ONE entry in the ledger, with the tokens of all of them.
+   answer). Every attempt the provider answered, or that was cut at our
+   deadline after it was sent, was paid for, so it is counted in money: one
+   estimate, however many attempts it took and whether or not it gave a
+   number, is ONE entry in the ledger with the tokens and cost of all of
+   them. One that ends without an estimate does not use up the strong
+   allowance (tier 'failed'), but it counts toward the abuse guards and the
+   money caps. Only a request no attempt of which reached Claude is released.
+   The reservation is made at the most the plan can cost (every attempt, the
+   stronger model's included) and settled to what was spent.
    Only the reason CODE of a failed attempt is logged, never content.
 
    Order: session → consent and age → the photos → the shared AI ledger
@@ -46,14 +55,17 @@
    the abuse guards — no allowance of its own any more: Ivan, 7 Dec, "so
    people do not keep running into it") → one call → check.
    Error codes, never sentences: bodyai.consent, bodyai.minor, bodyai.body,
-   bodyai.photo, bodyai.limit, bodyai.unset, bodyai.down, bodyai.unclear.   */
+   bodyai.photo, bodyai.limit, bodyai.unset, bodyai.down, bodyai.unclear,
+   bodyai.provider (the key, its permission or its credit failed;
+   worker/ai-fault.js).                                                       */
+import { aiFaultOf, aiKeyAlarm, aiKeyOk } from './ai-fault.js';
 
 export const BODYAI = {
   model: 'claude-sonnet-5-5',
   maxImgB64: 1600 * 1024,                // one photo as base64, ~1.2 MB of JPEG
   minImgBytes: 2000,
   maxTokens: 1000,                       // room for the zone-by-zone reading before the range
-  promptV: 2,                            // the brief's version; the app keys its saved estimates by it (PF_PROMPT in photofat.js)
+  promptV: 3,                            // the brief's version; the app keys its saved estimates by it (PF_PROMPT in photofat.js)
   escalate: 'claude-opus-5-5',
   timeout: 30000,                        // one attempt
   budget: 75000,                         // all attempts together: the app gives up at 90 s, and a reply it no longer waits for is paid for and lost
@@ -115,7 +127,7 @@ export function bodyAiBody(b, year) {
   /* Context for plausibility, numbers only; anything out of range is left out, never an error. */
   const num = (v, lo, hi, dp) => typeof v === 'number' && isFinite(v) && v >= lo && v <= hi ? Math.round(v * dp) / dp : null;
   const ctx = { kg: num(b.kg, 30, 300, 10), kgWeek: num(b.kgWeek, -3, 3, 100), waist: num(b.waist, 40, 220, 10),
-    neck: num(b.neck, 20, 70, 10), abdomen: num(b.abdomen, 40, 220, 10) };
+    neck: num(b.neck, 20, 70, 10), abdomen: num(b.abdomen, 40, 220, 10), hips: num(b.hips, 50, 220, 10) };
   const nowS = set(b.now, b.pose);
   if (nowS.error) return { error: nowS.error };
   if (nowS.none) return { error: 'bodyai.photo' };
@@ -135,38 +147,105 @@ export function bodyAiImages(d) {
   return out;
 }
 
-/* The brief the model works under. It describes what each stage of leanness LOOKS
-   like — the model reads the photo against descriptions, it does not invent
-   numbers — and says what bends a photo, so the range widens when it should.
+/* The tape, worked into the two anchors the brief reads against (version 3).
+   Code works them out; the model only reads the photos beside them (rule E):
+     whtr   waist ÷ height. 0.5 is the boundary past which central fat carries
+            risk (Ashwell, Gunn & Gibson 2012, Obes Rev 13:275, meta-analysis).
+     rfm    relative fat mass, 64 − 20 × height ÷ waist, + 12 for a woman: one
+            equation fitted on DXA body fat in NHANES (Woolcott & Bergman
+            2018, Sci Rep 8:10980). Needs only the waist and the height.
+     navy   the US Navy equation for men (Hodgdon & Beckett 1984, NHRC 84-11),
+            and for women (NHRC 84-29), the same as navyBf in
+            public/js/domain/bodyfat.js; a woman's needs her hips.
+   The waist is the waist, or the abdomen when only that was taken; the Navy
+   abdomen of a man is the abdomen, or the waist; a woman's Navy reads the
+   waist itself and the hips (bfSites does the same). Each anchor
+   is left out when its inputs are missing or out of the range a body measures.
+   @source S27 */
+export function bodyAiAnchors(sex, height, c) {
+  c = c || {};
+  const waist = c.waist != null ? c.waist : c.abdomen, abd = c.abdomen != null ? c.abdomen : c.waist, out = {};
+  if (!height || waist == null) return out;
+  out.whtr = Math.round(waist / height * 100) / 100;
+  const rfm = 64 - 20 * height / waist + (sex === 'f' ? 12 : 0);
+  if (rfm >= 2 && rfm <= 60) out.rfm = Math.round(rfm * 10) / 10;
+  if (sex === 'm' && c.neck != null && abd != null && abd - c.neck > 0) {
+    const d = 1.0324 - 0.19077 * Math.log10(abd - c.neck) + 0.15456 * Math.log10(height);
+    const bf = 495 / d - 450;
+    if (bf >= 2 && bf <= 60) out.navy = Math.round(bf * 10) / 10;
+  }
+  if (sex === 'f' && c.neck != null && c.waist != null && c.hips != null && c.waist + c.hips - c.neck > 0) {
+    const d = 1.29579 - 0.35004 * Math.log10(c.waist + c.hips - c.neck) + 0.22100 * Math.log10(height);
+    const bf = 495 / d - 450;
+    if (bf >= 2 && bf <= 60) out.navy = Math.round(bf * 10) / 10;
+  }
+  return out;
+}
+
+/* The brief the model works under. It says where to look, per sex and per
+   pose, what each stage of leanness LOOKS like — the model reads the photo
+   against descriptions, it does not invent numbers — how to read the tape
+   anchors without copying them, how wide a range to give and when to say
+   "low". Every rule in it is in docs/science/sources.md, row S27: visual
+   estimates by trained raters land about 2.3 points from the criterion and
+   two raters 2.7 apart (Eckerson 1992); a vision model trained for it, 2.2
+   (Majmudar 2022); the tape about 3.5 (Hodgdon 1984), reading men 2.5 low and
+   women 1–2 high against DXA (Potter 2022); fat sits on the belly, flanks and
+   lower back in men and on the hips and thighs in women, moving to the middle
+   after menopause (Karastergiou 2012); the depth of the belly in profile
+   tracks the fat inside it (Kvist 1988); a phone close to the body widens
+   what is near it (Ward 2018).
    Raising BODYAI.promptV (and PF_PROMPT in the app) makes every saved estimate
    a different question, so the new brief is asked once for each set. */
 export const BODYAI_SYSTEM = [
   'You are a specialist in body-composition assessment from progress photos, working inside a strength-training app for natural lifters. You estimate body-fat percentage from what is visible, the way an experienced physique coach or a DXA technologist reading photos would, and you are honest about how rough that is.',
   '',
-  'PURPOSE AND LIMITS. The result is a visual estimate, typically 3-5 percentage points either way, and not a DXA scan. You judge body composition only. Never comment on looks or attractiveness, never say a body should be leaner, never give medical advice. Photos of a person in shorts, swimwear or a sports top are ordinary progress photos and are estimated normally.',
+  'PURPOSE AND LIMITS. The result is a visual estimate and not a DXA scan. In studies, trained people estimating from looks land about 2-3 percentage points from the lab value on average and disagree with each other by about as much; a single reading can be 5 points off. You judge body composition only. Never comment on looks or attractiveness, never say a body should be leaner, never give medical advice. Photos of a person in shorts, swimwear or a sports top are ordinary progress photos and are estimated normally.',
+  '',
+  'WHERE TO LOOK. Read these landmarks in every photo where they are visible, and note for each how clear it is and how sure you are.',
+  'MEN store fat first on the abdomen, the flanks and the lower back, and lose it there last:',
+  '- abdomen: are the abs separated, and how far down (upper abs only, or the lower abs too)? Is the skin over them flat, soft or folded?',
+  '- obliques and flanks: is there a line where the obliques meet the hip (the iliac "V"), or does soft tissue spill over the waistband?',
+  '- lower back (back view): the fat pad just above the hip bone on each side, the last fat a man loses. Flat with a visible spinal groove, a soft pad, or a fold?',
+  '- serratus: the finger-like muscles on the ribs below the armpit show only when lean, usually about 12 % or less.',
+  '- vascularity: veins on the forearms, biceps and lower abdomen show when lean, but heat, a pump and genetics also raise them. Never decide on veins alone.',
+  '- chest: a sharp lower edge of the pectorals, or a soft, rounded lower chest.',
+  '- silhouette (front): the waist against the shoulders and hips. A waist wider than the hips is a sign of central fat.',
+  'WOMEN carry about 8 to 10 points more essential fat, and store it first on the hips, the thighs, the buttocks and the backs of the arms; after menopause more of it moves to the abdomen:',
+  '- lower abdomen below the navel: flat, soft, or rounded; abs lines appear only when quite lean, so their absence says little above about 22 %.',
+  '- hips and outer thighs: the curve from waist to hip and the outer thigh; separation between the quadriceps.',
+  '- inner thighs and the backs of the arms (triceps): softness there rises early.',
+  '- back (back view): the fold at the bra line and above the hips.',
+  '- breast size depends mostly on gland tissue and genes: do not read it as body fat.',
+  '- silhouette: the waist against the hips. A waist that no longer narrows above the hips is a sign of central fat.',
+  'SIDE VIEW, both sexes: the depth of the abdomen in profile is the best single sign of fat inside the belly, which the front view hides. A belly that projects past the line of the chest in a relaxed stance means more fat than the arms and legs suggest: weigh the abdomen over the limbs, even when the limbs look lean.',
+  '',
+  'HOW TO WEIGH THE POSES. Front: abs, obliques, serratus, chest and the waist-to-hip silhouette. Side: the depth of the abdomen and the lower back; it decides the abdomen together with the front. Back: the lower-back fat pad, the flanks above the hip bone, the bra-line fold. When the side view is missing, the depth of the belly is unknown: widen the range upward. When the back view is missing, the lower back is unknown: widen the range. With one angle only, confidence is low.',
   '',
   'REFERENCE LOOKS (anchors to read the photo against, not numbers to copy; the body is read by zone, never by one feature).',
   'MEN:',
   '- about 8 %: veins clear over the arms, shoulders and often abdomen; abs sharply separated, serratus and lower-abs lines visible, skin looks thin over the muscle; no soft fold anywhere.',
-  '- about 10-12 %: top two or three abs clearly visible, a diagonal line at the hip (the iliac "V") readable, flanks lean, a little vascularity in the arms; lower abs flat without lines.',
-  '- about 15 %: outline of the abs still visible but soft and rounded at the edges, waist straight, no deep lines at the hip, shoulders and arms show the muscle heads only when tensed or in good light.',
+  '- about 10-12 %: top two or three abs clearly visible, the iliac "V" readable, flanks lean, a little vascularity in the arms; lower abs flat without lines; the lower back flat.',
+  '- about 15 %: outline of the abs still visible but soft and rounded at the edges, waist straight, no deep lines at the hip, a slight pad above the hip bone from behind; shoulders and arms show the muscle heads only when tensed or in good light.',
   '- about 20 %: no abs lines, soft flanks, the waist curves out slightly, a fold begins at the lower back and the belly rounds when standing relaxed.',
-  '- 25 % and above: the abdomen projects forward, folds at the lower back and flanks, the waist is wider than the chest-to-hip line, arms and chest are rounded with no separation.',
-  'WOMEN: the same signs appear about 8 to 10 points higher, because healthy women carry more essential fat (breasts, hips, thighs). Read the equivalents:',
-  '- about 16-18 %: abs outlined, clear waist, rounded but lean hips and thighs, shoulders and back show definition.',
+  '- 25 % and above: the abdomen projects forward in profile, folds at the lower back and flanks, the waist is wider than the hips, arms and chest are rounded with no separation.',
+  'WOMEN: the same signs appear about 8 to 10 points higher. Read the equivalents:',
+  '- about 16-18 %: abs outlined, clear waist, rounded but lean hips and thighs with some separation, shoulders and back show definition.',
   '- about 20-22 %: flat stomach, faint abs lines only in good light, soft lower abdomen, a distinct waist.',
-  '- about 25-27 %: soft stomach with no lines, flanks and thighs rounded, a small fold at the waist when seated or bending.',
+  '- about 25-27 %: soft stomach with no lines, flanks and thighs rounded, backs of the arms soft, a small fold at the waist when seated or bending.',
   '- 32 % and above: stomach and flanks project, folds at the waist and back, thighs and arms rounded with no separation.',
   '',
-  'METHOD. Before any number, read every visible zone in every photo: abdomen and lower belly; flanks and obliques; lower back (back view); chest; arms and shoulders (are the heads of the deltoid, biceps and triceps separated?); thighs and hips; face and neck (fullness under the jaw). For each zone note how defined it looks and how sure you are, which depends on light, angle and what is covered. Then derive ONE range from the zones together, weighting the abdomen, flanks and lower back most, since fat is stored there first in men and in the hips and thighs in women. Give a point estimate inside the range. The range must be at least 4 points wide; make it wider when photos are poor, only one angle is given or the zones disagree.',
+  'METHOD. Before any number, read every visible zone in every photo: abdomen and lower belly; the belly in profile; flanks and obliques; lower back; serratus; chest; arms and shoulders (are the heads of the deltoid, biceps and triceps separated?); hips and thighs; face and neck (fullness under the jaw). Then derive ONE range from the zones together, weighting most the zones where this sex stores fat first (men: abdomen, flanks, lower back; women: hips, thighs, lower abdomen, backs of the arms). Give a point estimate inside the range.',
   '',
-  'WHAT BENDS A PHOTO. Name these in your reading and widen the range for them. A flexed or tensed pose, or a pump straight after a workout, makes a body look leaner than it is. Overhead light, or light from one side, carves shadows and exaggerates definition; flat or dim light hides it. A wide-angle phone lens close to the body distorts proportions, wider near the camera. A warm filter, high contrast or skin smoothing change how defined skin looks. Distance and camera height change how the waist reads. Clothing, a loose waistband, or a belt covers or creates lines. The stance (relaxed against pushed-out, leaning, hips tilted, a held breath) changes the abdomen a lot. Hair, tan and body hair change contrast.',
+  'THE TAPE. You may be given weight, its weekly trend, tape measurements, and anchors the app worked out from the tape: the waist-to-height ratio (0.5 and above means fat gathered at the middle), relative fat mass (an equation fitted on DXA from waist and height) and, for men, the US Navy estimate. Each of these is off by about 3-4 points for one person, and the Navy tends to read men about 2.5 points low against DXA. They are not the answer: your estimate stays a visual one and is never copied or computed from them. Use them to check your reading: if your visual range sits more than about 5 points from them, look again at the zones they speak about, the belly in profile above all. If you still disagree after that, keep your visual reading, lower the confidence, and widen the range on the side of the tape. A large waist for the height with a lean-looking front photo usually means the belly hides depth the front cannot show.',
   '',
-  'CONTEXT. You may be given weight, its weekly trend, and tape measurements of the waist, neck and abdomen. They are only a plausibility check: your estimate stays a visual one and is never copied or computed from them. If your reading and the context point more than about 5 points apart, say so through lower confidence and a wider range rather than moving to the tape.',
+  'HOW WIDE. The range is at least 4 points wide. 4-5 points for three sharp, well-lit, matching angles that agree; 6-8 for ordinary photos or one missing angle; up to 10-12 for one angle, poor light, heavy clothing or zones that disagree. Very lean (men under 8 %, women under 16 %) and high (men over 30 %, women over 38 %) bodies are harder to read from looks: the landmarks are gone or all the same; widen there.',
+  '',
+  'WHAT BENDS A PHOTO. Name these in your reading and widen the range for them. A flexed or tensed pose, or a pump straight after a workout, makes a body look leaner than it is. Overhead light, or light from one side, carves shadows and exaggerates definition; flat or dim light hides it. A wide-angle phone lens close to the body distorts proportions, wider near the camera. A warm filter, high contrast or skin smoothing change how defined skin looks. Distance and camera height change how the waist reads. Clothing, a loose waistband, or a belt covers or creates lines. The stance (relaxed against pushed-out, leaning, hips tilted, a held breath or a sucked-in belly) changes the abdomen a lot. Hair, tan and body hair change contrast.',
   '',
   'COMPARING TWO CHECK-INS. First decide whether they are comparable at all: same pose, light, distance, time of day, clothing, camera height. If not, say they are not comparable and why, and give no trend. If they are, go zone by zone and say whether each looks leaner, the same or softer, and note signs of muscle gain (fuller shoulders, arms, chest, glutes and thighs with a waist that holds). A visible change smaller than the error of the method (about 3 points) is "same": a photo cannot say that. When the zones disagree, or the change is not clear, the trend is "unclear".',
   '',
-  'CONFIDENCE. "high" only with three sharp, well-lit, matching angles; "medium" for ordinary progress photos; "low" for one angle, poor light, heavy clothing, a flexed pose or zones that disagree.',
+  'CONFIDENCE. "high" only with three sharp, well-lit, matching angles whose zones agree and, when tape anchors are given, a reading within about 5 points of them. "medium" for ordinary progress photos. "low" for any of: one angle only; no side view when the belly may project; poor or harsh light; heavy clothing; a flexed or pumped pose; zones that disagree; a reading more than 5 points from the tape after a second look; a very lean or very high body as above.',
   '',
   'PHOTO QUALITY AND TIPS. For each angle you see, rate light, frame, pose, background, focus and clothing with the fixed words in the schema. Then give two or three tips for the next shoot, chosen only from the codes in the schema, the most useful first. Keep every text field to those codes; no sentences.',
   '',
@@ -184,17 +263,34 @@ export function bodyAiPrompt(d, why) {
   if (c.waist != null) bits.push('waist ' + c.waist + ' cm');
   if (c.neck != null) bits.push('neck ' + c.neck + ' cm');
   if (c.abdomen != null) bits.push('abdomen ' + c.abdomen + ' cm');
+  if (c.hips != null) bits.push('hips ' + c.hips + ' cm');
+  const a = bodyAiAnchors(d.sex, d.height, c), an = [];
+  if (a.whtr != null) an.push('waist-to-height ratio ' + a.whtr);
+  if (a.rfm != null) an.push('relative fat mass ' + a.rfm + ' %');
+  if (a.navy != null) an.push('US Navy tape estimate ' + a.navy + ' %');
   const poses = d.poses.join('|');
   const q = '{"front":{"light":"ok|dark|harsh","frame":"ok|partial|close","pose":"ok|tilted|flexed","background":"ok|busy","focus":"ok|blurry","clothing":"ok|heavy"}}';
   return [
     'The person is ' + who + '. The photos are ONE check-in of the same person' + (d.poses.length > 1 ? ' from several angles: use all of them together for ONE estimate.' : ' (a single angle).') + ' ' + list,
     bits.length ? 'Context (numbers only, for a plausibility check; the estimate stays visual, do not copy or derive it from them): ' + bits.join(', ') + '.' : '',
+    an.length ? 'Tape anchors worked out by the app, each about 3-4 points either way (read them as THE TAPE section says, never copy them): ' + an.join(', ') + '.' : '',
     d.prev ? 'Two check-ins are given. Before judging any change, decide whether EARLIER and NOW are comparable (same light, pose, distance, time of day, clothing). If not, list why in notes, set comparable false and trend "unclear". If comparable, set trend to "leaner", "same", "fuller" or "unclear" for NOW against EARLIER, and give the change by zone in "change" (zone code: "leaner", "same" or "softer"). The range is for the NOW photos only.'
            : 'There is no earlier check-in: set comparable, trend and change to null.',
-    'Give ONE RANGE for the NOW photos, never one number, plus a point inside it. Zone codes: abdomen, flanks, lower_back, chest, arms, shoulders, thighs, face.',
+    'Give ONE RANGE for the NOW photos, never one number, plus a point inside it. Zone codes: abdomen, belly_profile, flanks, lower_back, serratus, chest, arms, shoulders, hips, thighs, face.',
     'Notes may only be codes from: ' + BODYAI_NOTES.join(', ') + '. Tips (at most 3, for the next shoot) only from: ' + TIPS.join(', ') + '.',
     'Answer with ONLY this JSON, no other text, in this order (read the zones first, then the range): {"refuse":null,"zones":[{"z":"abdomen","v":"sharp|defined|soft|rounded","c":"low|medium|high"}],"range_low":0,"range_high":0,"point":0,"confidence":"low|medium|high","comparable":null,"trend":null,"change":null,"quality":' + q.replace('"front"', '"' + poses.split('|')[0] + '"') + ',"notes":[],"tips":[]}',
   ].filter(Boolean).concat(why ? ['Your previous answer could not be used (' + why + '). Answer again with ONLY the JSON object. range_low and range_high are numbers between 3 and 50, at most 15 apart. If you are unsure, still give your best range and set confidence to "low". Do not refuse unless one of the listed refusal reasons clearly applies.'] : []).join('\n');
+}
+
+/* The input tokens a call is reserved for before it is made: an image is about
+   1 600 tokens at the size the app sends; the text — the brief and the request,
+   with the retry's added line — is counted at 3.5 characters a token, a little
+   more than English plain text takes, so the reserve is not under the bill.
+   The brief is about 9 600 characters since version 3 (the reserve used to
+   count 600 tokens of text, a quarter of it). The settled row has the real
+   count; this only keeps the allowance honest before the call. */
+export function bodyAiEstIn(d) {
+  return bodyAiImages(d).length * 1600 + Math.ceil((BODYAI_SYSTEM.length + bodyAiPrompt(d, 'x').length) / 3.5);
 }
 
 /* The model's reply, checked: {ok} or {why} — why is a code ('json', 'shape',
@@ -243,7 +339,10 @@ export function bodyAiRead(text, d) {
 }
 export const bodyAiParse = (text, d) => bodyAiRead(text, d).ok || null;
 
-/* One call to Claude with the pictures. Throws nothing: {text,tin,tout} or {down:true}. */
+/* One call to Claude with the pictures. Throws nothing: {text,tin,tout} or
+   {down:true}; a non-ok reply also carries its fault (worker/ai-fault.js):
+   refused for any 4xx but 429, key for a key, permission or credit fault;
+   slow when it was sent and cut at our deadline (usually billed). */
 async function bodyAiCall(env, model, d, why, limit) {
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), Math.min(BODYAI.timeout, limit));
   const img = x => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: x.data } });
@@ -254,16 +353,21 @@ async function bodyAiCall(env, model, d, why, limit) {
       body: JSON.stringify({ model, max_tokens: BODYAI.maxTokens, system: BODYAI_SYSTEM, messages: [{ role: 'user',
         content: bodyAiImages(d).map(img).concat([{ type: 'text', text: bodyAiPrompt(d, why) }]) }] }),
     });
-    if (!res.ok) return { down: true, refused: res.status >= 400 && res.status < 500 && res.status !== 429 };
+    if (!res.ok) {
+      const f = await aiFaultOf(res);
+      return { down: true, refused: f.cls !== 'busy', fault: f };
+    }
     const j = await res.json();
+    await aiKeyOk(env, 'claude');
     const text = ((j.content || []).find(x => x.type === 'text') || {}).text || '';
     const u = j.usage || {};
     return { text, stop: j.stop_reason || '', tin: u.input_tokens || 0, tout: u.output_tokens || 0 };
-  } catch (e) { return { down: true }; }
+  } catch (e) { return { down: true, slow: !!(e && e.name === 'AbortError') }; }
   finally { clearTimeout(timer); }
 }
 
-/* dep: {json, bad, aiTables, aiReserve, aiSettle, aiRelease, aiCost, ageOf} from the Worker. */
+/* dep: {json, bad, aiTables, aiReserve, aiSettle, aiRelease, aiCost, ageOf,
+   consentGranted, consentNote} from the Worker. */
 export async function bodyAiRoute(env, me, body, dep) {
   const d = bodyAiBody(body, new Date().getUTCFullYear());
   if (d.error) return dep.json({ error: d.error }, d.error === 'bodyai.minor' ? 403 : 400);
@@ -274,26 +378,43 @@ export async function bodyAiRoute(env, me, body, dep) {
     const a = await dep.ageOf(env, me && me.id);
     if (!a || a.cls !== 'adult') return dep.json({ error: 'bodyai.minor' }, 403);
   }
+  /* The consents on the account's record, not only the request's word: the
+     AI consent, and the body-photo one, written down the first time. */
+  await dep.consentNote(env, me.id, 'bodyai', '1');
+  if (!(await dep.consentGranted(env, me.id, 'ai')) || !(await dep.consentGranted(env, me.id, 'bodyai')))
+    return dep.json({ error: 'bodyai.consent' }, 403);
   if (!env.AI_IMPORT_KEY) return dep.json({ off: true, reason: 'bodyai.unset' });
   await dep.aiTables(env);
   const model = env.BODY_AI_MODEL || BODYAI.model, strong = env.BODY_AI_ESCALATE || BODYAI.escalate;
-  /* An image is about 1 600 tokens at the size the app sends. */
-  const est = dep.aiCost(model, bodyAiImages(d).length * 1600 + 600, BODYAI.maxTokens);
-  const seat = await dep.aiReserve(env, me, 'bodyfat_photo', est, model);
-  if (seat.no) return dep.json({ error: 'bodyai.limit', limit: seat.no, retry: seat.retry }, 429);
-
   /* The attempts, in order: the model; the model again, told why it failed; the
      stronger model, told the same. A soft refusal on the first try (no body /
      not a photo — usually a model being careful with a normal fitness photo)
      skips straight to the stronger model. */
   const plan = [{ model, why: null }, { model, why: 'x' }, { model: strong, why: 'x' }];
-  let tin = 0, tout = 0, usd = 0, last = model, why = null, answered = false, soft = null, out = null;
+  /* The input of one call (bodyAiEstIn: the images and the brief's text). The
+     reservation is the most the plan can cost, at the stronger model's tier. */
+  const inTok = bodyAiEstIn(d);
+  const est = plan.reduce((s, p) => s + dep.aiCost(p.model, inTok, BODYAI.maxTokens), 0);
+  const seat = await dep.aiReserve(env, me, 'bodyfat_photo', est, strong);
+  if (seat.no) return dep.json({ error: 'bodyai.limit', limit: seat.no, retry: seat.retry }, 429);
+
+  let tin = 0, tout = 0, usd = 0, last = model, why = null, answered = false, billed = false, soft = null, out = null, keyFault = false;
   const t0 = Date.now();
   for (let i = 0; i < plan.length && !out; i++) {
     const left = BODYAI.budget - (Date.now() - t0);
     if (left <= BODYAI.minLeft && i > 0) break;
     const r = await bodyAiCall(env, plan[i].model, d, answered && plan[i].why ? why : null, left);
-    if (r.down) { if (r.refused) break; why = 'down'; continue; }
+    if (r.down) {
+      /* The key, its permission or its credit: named, the owner told once a
+         day, and the person hears 'bodyai.provider' — the app's own
+         "did not answer" (Ivan's estimate, 15 Dec: «The estimate service did
+         not answer» while the key failed and nobody knew). */
+      if (r.fault) await aiKeyAlarm(env, 'claude', r.fault, 'bodyfat_photo');
+      if (r.fault && r.fault.cls === 'key') { keyFault = true; break; }
+      /* sent and cut at our deadline: billed as a rule, counted at its estimate */
+      if (r.slow) { billed = true; last = plan[i].model; usd += dep.aiCost(plan[i].model, inTok, BODYAI.maxTokens); }
+      if (r.refused) break; why = 'down'; continue;
+    }
     answered = true; last = plan[i].model;
     tin += r.tin; tout += r.tout; usd += dep.aiCost(plan[i].model, r.tin, r.tout);
     const rd = r.stop === 'refusal' ? { why: 'declined' } : bodyAiRead(r.text, d);
@@ -307,8 +428,12 @@ export async function bodyAiRoute(env, me, body, dep) {
   }
   if (!out && soft) out = soft;                        // the stronger model could not do better: say what was said
   if (!out) {
-    await dep.aiRelease(env, seat.id);                 // nothing came of it: nothing is counted
-    return dep.json({ off: true, reason: answered ? 'bodyai.unclear' : 'bodyai.down' });
+    /* Paid for and nothing usable (an answer, or an attempt cut at our
+       deadline): counted in money, not against the strong allowance. Nothing
+       billed (no answer, a refusal, a key fault): released. */
+    if (answered || billed) await dep.aiSettle(env, seat.id, { provider: 'claude', model: last, tin, tout, usd, tier: 'failed' });
+    else await dep.aiRelease(env, seat.id);
+    return dep.json({ off: true, reason: answered ? 'bodyai.unclear' : keyFault ? 'bodyai.provider' : 'bodyai.down' });
   }
   await dep.aiSettle(env, seat.id, { provider: 'claude', model: last, tin, tout, usd });
   return dep.json(out);

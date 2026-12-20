@@ -14,12 +14,14 @@ import { swapRoute, weeklyRoute, weeklyPrefsRoute, runWeekly, draftRoute } from 
 import { suppLookupRoute } from './supp-lookup.js';
 import { avatarRoute, avatarTables } from './avatar.js';
 import { importStructureRoute } from './import-ai.js';
-import { aiGuard, aiBudgetWatch, ownerAlert } from './ai-guard.js';
+import { aiGuard, aiBudgetWatch, ownerAlert, guardLimits } from './ai-guard.js';
+import { aiFault, aiFaultOf, aiKeyAlarm, aiKeyOk, aiSweep } from './ai-fault.js';
 import { bodyAiRoute } from './body-ai.js';
 import { accountRoute } from './account.js';
-import { consentRoute, consentGranted } from './consent.js';
+import { consentRoute, consentGranted, consentNote } from './consent.js';
 import { ageRoute, accountAge, MINOR_SYSTEM, minorScreen, minorSignal, minorLog } from './age.js';
 import { safetyRoute, safetyTables, notBlockedSql, blockBetween, isOwner, notHiddenSql, modRefusal } from './safety.js';
+import { photoRoute, photoResolve, heldCount, sexualText } from './moderation.js';
 import { inviteRoute, inviteWho, socialWithin, PENDING_OUT_MAX } from './invite.js';
 import { socialRoute, socialTables, canSeeWorkouts, followRequests, followStateOf, canMessage, chatStateOf, chatRequests } from './social.js';
 import { reactRoute, reactionsFor } from './reactions.js';
@@ -154,7 +156,14 @@ async function sendLetter(env, email, subject, html) {
     body: JSON.stringify({ from, to: [email], subject, html,
       headers: { 'X-Entity-Ref-ID': randomHex(12) } }),
   }); } catch (e) { console.log('resend unreachable', e && e.name); return false; }
-  if (!res.ok) { console.log('resend failed', res.status, await res.text()); return false; }
+  /* The status and Resend's error name (a fixed code), never its message:
+     a provider's text has no place in a log. */
+  if (!res.ok) {
+    let name = '';
+    try { const j = await res.json(); name = j && typeof j.name === 'string' && /^[a-z_]{1,40}$/.test(j.name) ? j.name : '' } catch (e) {}
+    console.log('resend failed', res.status, name);
+    return false;
+  }
   return true;
 }
 
@@ -477,10 +486,15 @@ async function aiRoom(env, me, own) {
       return { no: 'strong', retry: Math.max(1000, (r ? r.created_at : t) + 24 * 3600 * 1000 - t) };
     }
   }
+  /* The breaker counts the accounts past their first days (this call's own
+     reservation included when its account is one of them). New accounts
+     have their own shared pool (worker/ai-guard.js), so fresh sign-ups
+     cannot switch AI off for everyone. */
   const spent = await env.DB.prepare(
-    'SELECT COALESCE(SUM(usd),0) AS usd FROM ai_calls WHERE created_at > ?1 AND id != ?2'
-  ).bind(day, oid).first();
-  if ((spent && spent.usd || 0) + (own ? own.usd || 0 : 0) >= L.dayUsdMax) return { no: 'breaker', retry: 3600 * 1000 };
+    `SELECT COALESCE(SUM(a.usd),0) AS usd FROM ai_calls a LEFT JOIN users u ON u.id = a.user_id
+      WHERE a.created_at > ?1 AND (u.created_at IS NULL OR u.created_at <= ?2)`
+  ).bind(day, t - guardLimits(env).newDays * 86400e3).first();
+  if ((spent && spent.usd || 0) >= L.dayUsdMax) return { no: 'breaker', retry: 3600 * 1000 };
   return null;
 }
 /* The abuse guard (worker/ai-guard.js): null, or { no, retry } — the refusal
@@ -509,10 +523,12 @@ async function aiReserve(env, me, kind, estUsd, model, job) {
   if (no) { await aiRelease(env, id); return no; }
   return { id };
 }
-/* What the call really was, written over its reservation. */
+/* What the call really was, written over its reservation. r.tier 'failed'
+   (a paid call that gave nothing usable) counts in money and in the abuse
+   guards, but not against the strong allowance. */
 async function aiSettle(env, id, r) {
   await env.DB.prepare('UPDATE ai_calls SET provider = ?2, model = ?3, tok_in = ?4, tok_out = ?5, usd = ?6, tier = ?7 WHERE id = ?1')
-    .bind(id, r.provider || '', r.model || '', r.tin | 0, r.tout | 0, r.usd || 0, aiTier(r.model)).run();
+    .bind(id, r.provider || '', r.model || '', r.tin | 0, r.tout | 0, r.usd || 0, r.tier === 'failed' ? 'failed' : aiTier(r.model)).run();
   /* Tells Ivan when the day's spending crosses half, 80 % and all of the
      signal, and when it reaches the breaker (worker/ai-guard.js). */
   const L = aiLimits(env);
@@ -574,10 +590,18 @@ async function aiCall(env, name, prompt, maxTokens, opt) {
         !claude && opt.json ? { response_format: { type: 'json_object' } } : {})),
     });
     /* 429 and 5xx are this provider having a bad day; 4xx is our request,
-       and the next provider would refuse it the same way. */
-    if (res.status === 429 || res.status >= 500) throw { retry: true };
-    if (!res.ok) throw { retry: false };
+       and the next provider would refuse it the same way — except a key,
+       permission or credit fault (worker/ai-fault.js), which is ours and is
+       named: logged, the owner told once a day, the app told 'provider'. */
+    if (!res.ok) {
+      const f = claude ? await aiFaultOf(res)
+        : { status: res.status, type: 'http_' + res.status, cls: res.status === 429 || res.status >= 500 ? 'busy' : 'request' };
+      if (claude) await aiKeyAlarm(env, name, f, opt.kind);
+      if (f.cls === 'busy') throw { retry: true };
+      throw { retry: false, key: f.cls === 'key' };
+    }
     const d = await res.json();
+    if (claude) await aiKeyOk(env, name);
     const text = claude
       ? (((d.content || []).find(x => x.type === 'text') || {}).text || '')
       : (((d.choices || [])[0] || {}).message || {}).content || '';
@@ -590,7 +614,9 @@ async function aiCall(env, name, prompt, maxTokens, opt) {
     };
   } catch (e) {
     if (e && e.retry === false) throw e;
-    throw { retry: true };          /* abort, network, bad JSON: try the next */
+    /* abort, network, bad JSON: try the next. A call cut at our deadline was
+       sent and is usually billed, so it says so (slow). */
+    throw { retry: true, slow: !!(e && e.name === 'AbortError') };
   } finally { clearTimeout(timer); }
 }
 
@@ -653,12 +679,13 @@ async function aiAsk(env, me, kind, prompt, opt) {
 
   /* What the earlier steps already cost: a reply that failed the caller's
      check (opt.next) was still paid for. */
-  let spent = 0, tin = 0, tout = 0, reached = false;
+  let spent = 0, tin = 0, tout = 0, reached = false, keyFault = false, replied = false;
   for (const step of steps) {
     try {
       const r = await aiCall(env, step.up, body, maxOut,
-        { model: step.model, images: opt.images, json: opt.json, timeout: opt.timeout,
+        { model: step.model, images: opt.images, json: opt.json, timeout: opt.timeout, kind,
           think: AI_NO_THINK.includes(kind) ? false : undefined, system: minor ? MINOR_SYSTEM : undefined });
+      replied = true;
       spent += aiCost(r.model, r.tin, r.tout); tin += r.tin; tout += r.tout;
       r.usd = spent;
       await aiSettle(env, seat.id, { provider: r.provider, model: r.model, tin, tout, usd: spent });
@@ -677,18 +704,34 @@ async function aiAsk(env, me, kind, prompt, opt) {
       ).bind(opt.hash, kind, r.text, now()).run();
       return r;
     } catch (e) {
-      /* A refused request still reached a provider, so it stays counted.
-         With opt.next (a route whose fixed models differ in what they
-         accept — one sees pictures, one may not) the next model is tried. */
-      if (e && e.retry === false) { reached = true; if (!opt.next) return { off: true, reason: 'refused' }; }
+      /* A refused request (4xx) is not billed, so nothing is counted: the
+         reservation is released, never left 'reserved' (it was, for every
+         call while the Claude key failed, 9 Dec). A key, permission or
+         credit fault says 'provider'. With opt.next (a route whose fixed
+         models differ in what they accept — one sees pictures, one may
+         not) the next model is tried. */
+      if (e && e.retry === false) {
+        reached = true; if (e.key) keyFault = true;
+        if (!opt.next) {
+          if (!spent) await aiRelease(env, seat.id);
+          return { off: true, reason: e.key ? 'provider' : 'refused' };
+        }
+      }
+      /* Cut at our deadline: the provider usually bills it anyway, so it is
+         counted at this step's estimate, the most it could have cost. */
+      if (e && e.slow) {
+        spent += aiCost(step.model, Math.ceil(body.length / 4) + picTok, maxOut);
+        await aiSettle(env, seat.id, { provider: step.up, model: step.model, tin, tout, usd: spent });
+      }
       /* try the next provider */
     }
   }
-  /* Nothing reached a provider: the call never happened and counts nothing.
-     Reached and refused, or paid for and refused by the check: it stays
-     counted, and says so. */
-  if (!spent && !reached) { await aiRelease(env, seat.id); return { off: true, reason: 'down' }; }
-  if (!spent) return { off: true, reason: 'refused' };
+  /* Nothing was paid for — nobody answered, or every answer was a refusal:
+     the call counts nothing. Paid for (an answer refused by the check, or a
+     step cut at our deadline): it stays counted (aiSettle wrote it), and
+     says so. */
+  if (!spent) await aiRelease(env, seat.id);
+  if (!replied) return { off: true, reason: keyFault ? 'provider' : reached ? 'refused' : 'down' };
   return { off: true, reason: 'shape' };
 }
 /* ---------- asking a model about a picture ----------
@@ -702,7 +745,7 @@ function aiImageParts(dataUrl) {
   const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ''));
   return m ? { type: m[1], b64: m[2] } : null;
 }
-async function aiCallImage(env, name, prompt, dataUrl, maxTokens, system) {
+async function aiCallImage(env, name, prompt, dataUrl, maxTokens, system, kind) {
   const up = AI_UP[name], model = env[up.model], img = aiImageParts(dataUrl);
   if (!img) throw { retry: false };
   const ctl = new AbortController();
@@ -737,16 +780,22 @@ async function aiCallImage(env, name, prompt, dataUrl, maxTokens, system) {
         : { model, max_tokens: maxTokens, temperature: 0, thinking: { type: 'disabled' }, response_format: { type: 'json_object' }, messages: [{ role: 'user', content }] }),
     });
     if (!res.ok) {
-      /* The provider's own short reason ("image input is not supported",
-         "invalid x-api-key") travels back with the status, so the phone can
-         say what really happened. It is the provider's text about our
-         request, never the photo or anything the person wrote. */
-      let why = '';
-      try { const j = await res.json(); why = String((j.error && (j.error.message || j.error.type)) || j.message || '').slice(0, 160) } catch (x) {}
+      /* Only the status and the provider's error TYPE (a fixed code such as
+         "invalid_request_error") travel back and into the log, so the phone
+         can tell a refused request from a provider having a bad day. The
+         provider's message never does: it is free text about our request
+         and our key, and has no place on a screen or in a log (ai-fault.js
+         reads it only to name a key fault, and does not keep it). */
+      let why = '', j = null;
+      try { j = await res.json(); const ty = j && j.error && j.error.type; why = typeof ty === 'string' && /^[a-z_]{1,40}$/.test(ty) ? ty : '' } catch (x) {}
       console.warn('ai image', name, model, res.status, why);
-      throw { retry: res.status === 429 || res.status >= 500, status: res.status, why };
+      /* Claude's key, permission or credit fault is named (worker/ai-fault.js). */
+      const f = claude ? aiFault(res.status, j) : null;
+      if (f) await aiKeyAlarm(env, name, f, kind);
+      throw { retry: f ? f.cls === 'busy' : res.status === 429 || res.status >= 500, status: res.status, why, key: !!f && f.cls === 'key' };
     }
     const d = await res.json();
+    if (claude) await aiKeyOk(env, name);
     const text = claude
       ? (((d.content || []).find(x => x.type === 'text') || {}).text || '')
       : (((d.choices || [])[0] || {}).message || {}).content || '';
@@ -755,7 +804,7 @@ async function aiCallImage(env, name, prompt, dataUrl, maxTokens, system) {
   } catch (e) {
     if (e && (e.retry === false || e.status)) throw e;
     const slow = e && e.name === 'AbortError';
-    console.warn('ai image', name, model, slow ? 'timeout' : 'network', String(e && e.message || '').slice(0, 120));
+    console.warn('ai image', name, model, slow ? 'timeout' : 'network');
     throw { retry: true, slow };
   } finally { clearTimeout(timer); }
 }
@@ -780,12 +829,14 @@ async function aiAskImage(env, me, kind, name, prompt, dataUrl, opt) {
   }
   const maxOut = opt.maxTokens || L.maxTokens;
   const model = env[AI_UP[name].model];
-  const seat = await aiReserve(env, me, kind, aiCost(model, AI_IMG_TOKENS + Math.ceil(prompt.length / 4), maxOut), model);
+  const est = aiCost(model, AI_IMG_TOKENS + Math.ceil(prompt.length / 4), maxOut);
+  const seat = await aiReserve(env, me, kind, est, model);
   if (seat.no) return { off: true, reason: 'limit', limit: seat.no, retry: seat.retry, provider: name };
+  let settled = false;
   try {
-    const r = await aiCallImage(env, name, prompt, dataUrl, maxOut, minor ? MINOR_SYSTEM : undefined);
+    const r = await aiCallImage(env, name, prompt, dataUrl, maxOut, minor ? MINOR_SYSTEM : undefined, kind);
     r.usd = aiCost(r.model, r.tin, r.tout);
-    await aiSettle(env, seat.id, r);
+    await aiSettle(env, seat.id, r); settled = true;
     if (minor) {
       await minorLog(env, me.id, kind, 'call');
       if (minorScreen(r.text)) { await minorLog(env, me.id, kind, 'screened'); return { off: true, reason: 'screened', provider: name, model: r.model }; }
@@ -795,14 +846,24 @@ async function aiAskImage(env, me, kind, name, prompt, dataUrl, opt) {
     ).bind(opt.hash, kind, r.text, now()).run();
     return { text: r.text, provider: r.provider, model: r.model };
   } catch (e) {
-    /* refused: the provider said no to this request (4xx — a bad key, a
-       model that takes no pictures); down: it did not answer (5xx, 429, a
-       network error); slow: past AI_IMG_TIMEOUT. A refused call is kept in
-       the ledger, the others cost nothing and are released. */
+    /* provider: Claude's key, permission or credit failed (worker/ai-fault.js);
+       refused: the provider said no to this request (4xx — a model that
+       takes no pictures); down: it did not answer (5xx, 429, a network
+       error); none of them is billed, so each is released — a refusal used
+       to stay 'reserved' for ever (9 Dec). slow: past AI_IMG_TIMEOUT; it was
+       sent and is usually billed, so it is kept at its reserved estimate. */
     const out = { off: true, provider: name, model, status: (e && e.status) || 0, why: (e && e.why) || '' };
+    if (!settled && !(e && e.slow)) await aiRelease(env, seat.id);
+    /* The cause (spend limit, credit, key) is for the owner's letter only
+       (Ivan, 15 Dec: «лише мені, не користувачам, бо не професійно»): the
+       phone gets no status and no provider text, and says "didn't answer". */
+    if (e && e.key) return Object.assign(out, { reason: 'provider', status: 0, why: '' });
     if (e && e.retry === false) return Object.assign(out, { reason: 'refused' });
-    await aiRelease(env, seat.id);
-    return Object.assign(out, { reason: e && e.slow ? 'slow' : 'down' });
+    if (e && e.slow) {
+      await aiSettle(env, seat.id, { provider: name, model, tin: 0, tout: 0, usd: est });
+      return Object.assign(out, { reason: 'slow' });
+    }
+    return Object.assign(out, { reason: 'down' });
   }
 }
 /* Every number an explanation is allowed to say: the ones the rules counted,
@@ -841,7 +902,7 @@ function aiInventedNumber(text, given) {
 /* What worker/ai-coach.js is given instead of importing this file. */
 const AI_DEP = { aiAsk, aiHash: s => aiHash(s), aiProviders, json, bad };
 /* Body fat from photos has its own call (pictures, one provider, no cache) but the same ledger. */
-const BODY_AI_DEP = { json, bad, aiTables, aiReserve, aiSettle, aiRelease, aiCost, ageOf: (env, id) => accountAge(env, id, stateProfile) };
+const BODY_AI_DEP = { json, bad, aiTables, aiReserve, aiSettle, aiRelease, aiCost, ageOf: (env, id) => accountAge(env, id, stateProfile), consentGranted, consentNote };
 /* SHA-256 of whatever is being asked about, for the cache key. */
 async function aiHash(s) { return sha256(s); }
 
@@ -1037,6 +1098,7 @@ async function hevyImport(body) {
         id: r.id, title: r.title, folder_id: r.folder_id, index: r.index,
         exercises: (r.exercises || []).map(e => ({
           title: e.title, exercise_template_id: e.exercise_template_id, rest_seconds: e.rest_seconds, notes: e.notes,
+          superset_id: e.superset_id == null ? null : e.superset_id,   // a superset is how the day is done (audit H7)
           sets: (e.sets || []).map(x => ({ type: x.type, reps: x.reps, rep_range: x.rep_range || null }))
         }))
       }));
@@ -1302,9 +1364,56 @@ const OA_DEPS = { userForEmail, userById: (e, id) =>
   e.DB.prepare('SELECT * FROM users WHERE id = ?1').bind(id).first() };
 /* Deleting the account: the letter with its code. */
 const ERASE_DEP = env => ({ mail: (to, code, lang) => sendEraseEmail(env, to, code, lang) });
+/* A post as the feed and the post screen give it. `whole`: every set of every
+   movement, each only {w, r, k, pr} — weight (for a body-weight movement the
+   added kilos, `bw`; for an assisted one the help, `asst`), reps, the kind
+   (w warm-up, d drop, f failure) and a record mark. The feed carries the
+   movements' names and set counts only. */
+const POST_EX_FEED = 6;                     // movements a feed card receives; the card draws 3 and counts the rest
+const POST_SETS_MAX = 40;                   // sets per movement on the post screen
+const KINDS = { w: 1, d: 1, f: 1 };
+function postSet(x) {
+  const w = +(x && x.w), r = +(x && x.r);
+  return {
+    w: Number.isFinite(w) && w >= 0 && w < 2000 ? Math.round(w * 100) / 100 : 0,
+    r: Number.isFinite(r) && r >= 0 && r < 1000 ? Math.round(r) : 0,
+    k: KINDS[x && x.k] ? x.k : '', pr: x && x.pr === 1 ? 1 : 0,
+  };
+}
+function postEx(x, whole) {
+  const o = { id: typeof x.id === 'string' ? x.id.slice(0, 80) : undefined, name: String(x.name || '').slice(0, 120), sets: x.sets | 0 };
+  if (whole) {
+    if (x.bw === 1) o.bw = 1;
+    if (x.asst === 1) o.asst = 1;
+    if (Array.isArray(x.rows)) o.rows = x.rows.slice(0, POST_SETS_MAX).map(postSet);
+  }
+  return o;
+}
+function postRow(r, me, chat, whole) {
+  let p = {}; try { p = JSON.parse(r.payload) || {}; } catch { p = {}; }
+  const ex = Array.isArray(p.exercises) ? p.exercises.filter(x => x && typeof x === 'object') : [];
+  return {
+    /* The photo is a friend's to see (worker/avatar.js): someone only followed shows the letter. */
+    id: r.id, mine: r.user_id === me.id, friend: !!r.friend, handle: r.handle, name: r.name || r.handle,
+    ava: r.ava != null && (r.friend || r.user_id === me.id) ? r.ava : null,
+    date: r.date, at: r.created_at, title: r.title, meso: r.meso, week: r.week,
+    duration_min: r.duration_min, volume_kg: r.volume_kg, sets: r.sets,
+    likes: r.likes, liked: !!r.liked, comments: r.comments,
+    // Stimulating reps travel in the payload; rows written before them have none.
+    stim: Number.isFinite(p.stim) ? p.stim : null,
+    exercises: (whole ? ex : ex.slice(0, POST_EX_FEED)).map(x => postEx(x, whole)),
+    ex_n: ex.length,
+    // Lifts with a new record in the session (data/api.js toPayload); older rows have none.
+    prs: Number.isFinite(p.prs) ? p.prs : null,
+    chat: r.user_id === me.id ? null : r.friend ? 'friend' : (chat || null),
+  };
+}
+
 /* Who may see a workout: oneself, a friend, an accepted follower (worker/social.js). */
 const canSee = (env, a, b) => canSeeWorkouts(env, a, b, areFriends);
 const SAFETY_DEP = { areFriends, canSee, ownerAlert };
+/* 18+ moderation of the photos others see (worker/moderation.js): the same ledger, ceilings and cache as every AI call. */
+const MOD_DEP = { aiTables, aiReserve, aiSettle, aiRelease, aiCost, ageOf: (env, id) => accountAge(env, id, stateProfile) };
 /* Invite links and the exact-nickname lookup (worker/invite.js, 🎨F; for 🛡 review). */
 const INVITE_DEP = { areFriends, followState: followStateOf, chatState: chatStateOf, notifyFriend: async (env, uid, me, origin) => {
   try { await notify(env, uid, { kind: 'friend', title: me.name || me.handle, body: L('Тепер ви друзі', 'You are now friends'), tag: 'fr-' + me.handle, url: '/?open=friends' }, origin); } catch (e) {}
@@ -1417,8 +1526,12 @@ const ROUTES = checkRoutes([
   /* --- everything below needs a session --- */
 
   /* --- the profile photo friends see (worker/avatar.js) --- */
-  { method: ['POST', 'DELETE'], path: 'avatar', auth: 'user', handler: async ({ env, p, method, body, me }) => avatarRoute(env, me, p, method, body, areFriends) },
-  { method: 'GET', path: /^avatar\/.+$/, auth: 'user', handler: async ({ env, p, method, body, me }) => avatarRoute(env, me, p, method, body, areFriends) },
+  /* A suspended or banned person uploads no photo, as they post nothing else
+     (worker/safety.js modRefusal); reading and deleting their own stay open. */
+  { method: ['GET', 'POST', 'DELETE'], path: 'avatar', auth: 'user', handler: async ({ env, p, method, body, me }) => (method === 'POST' && await modRefusal(env, me)) || avatarRoute(env, me, p, method, body, areFriends, MOD_DEP) },
+  { method: 'GET', path: /^avatar\/.+$/, auth: 'user', handler: async ({ env, p, method, body, me }) => avatarRoute(env, me, p, method, body, areFriends, MOD_DEP) },
+  /* --- a workout's photo, through the 18+ check (worker/moderation.js) --- */
+  { method: ['GET', 'POST'], path: 'photo', auth: 'user', handler: async ({ env, url, method, body, me }) => (method === 'POST' && await modRefusal(env, me)) || photoRoute(env, me, method, body, url, MOD_DEP) },
 
   /* --- deleting the account and everything about the person (worker/account.js) --- */
   /* --- Garmin Connect (worker/garmin.js, docs/GARMIN.md) --- */
@@ -1447,6 +1560,7 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'reports/resolve', auth: 'user', handler: async ({ env, p, method, body, me }) => safetyRoute(env, me, p, method, body, SAFETY_DEP) },
   /* What the owner decided about me, with the rule and where to appeal (DSA Art. 17). */
   { method: ['GET', 'POST'], path: 'mod/notice', auth: 'user', handler: async ({ env, p, method, body, me }) => safetyRoute(env, me, p, method, body, SAFETY_DEP) },
+  { method: 'POST', path: 'reports/photo', auth: 'user', handler: async ({ env, body, me }) => isOwner(env, me) ? photoResolve(env, body) : fail('report.owner', 403) },
   /* Invite links (one per person, revocable), accepting one, and looking a person up by exact nickname (worker/invite.js). */
   { method: ['GET', 'POST'], path: 'invite/link', auth: 'user', handler: async ({ env, url, p, method, body, me }) => inviteRoute(env, me, p, method, body, url, INVITE_DEP) },
   /* public: who is behind an invite link, shown before the person has an account (worker/invite.js) */
@@ -1639,6 +1753,8 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'me', auth: 'user', handler: async ({ env, body, me }) => {
     const name = str(body.name, 40) || null;
     let handle = str(body.handle, 60).toLowerCase();
+    /* Others read both: nothing clearly sexual (worker/moderation.js). */
+    if (sexualText(name) || sexualText(handle && handle.replace(/_/g, ' '))) return fail('text.sexual');
     if (handle && handle !== me.handle) {
       if (!validHandle(handle)) return bad('Нікнейм: 3–20 символів, латиниця, цифри, _');
       const taken = await env.DB.prepare('SELECT 1 FROM users WHERE handle = ?1').bind(handle).first();
@@ -1704,15 +1820,20 @@ const ROUTES = checkRoutes([
          sets=excluded.sets, payload=excluded.payload
        WHERE workouts.user_id = excluded.user_id`
     );
+    /* A title friends would read that is clearly sexual is not shared: the
+       workout is, under no title (worker/moderation.js). The sync runs in the
+       background, so the answer names them (`untitled`) rather than failing the batch. */
+    const untitled = valid.filter(w => sexualText(str(w.title, 120)) || sexualText(str(w.meso, 60))).map(w => str(w.id, 40));
     const batch = fit.map(([w, payload]) => stmt.bind(
       str(w.id, 40), me.id, str(w.date, 10),
-      str(w.title, 120), str(w.meso, 60),
+      untitled.includes(str(w.id, 40)) ? '' : str(w.title, 120), untitled.includes(str(w.id, 40)) ? '' : str(w.meso, 60),
       w.week | 0, w.duration_min | 0, +w.volume_kg || 0, w.sets | 0,
       payload, now()
     ));
     if (batch.length) await env.DB.batch(batch);
-    if (over.length) return json({ error: 'workouts.full', saved: batch.length, refused: [...theirs], over }, 429);
-    return json({ saved: batch.length, refused: [...theirs] });
+    const extra = untitled.length ? { untitled } : {};
+    if (over.length) return json({ error: 'workouts.full', saved: batch.length, refused: [...theirs], over, ...extra }, 429);
+    return json({ saved: batch.length, refused: [...theirs], ...extra });
   } },
   /* One published workout taken back by the person who posted it, with what
      friends left on it. Someone else's id, or one that is not there, is 404. */
@@ -1753,26 +1874,35 @@ const ROUTES = checkRoutes([
     /* Whether I may write to each author not a friend: follow, then a yes, then the chat. */
     const chat = {};
     for (const r of results || []) if (!r.friend && r.user_id !== me.id && !(r.user_id in chat)) chat[r.user_id] = await chatStateOf(env, me, r.user_id);
-    return json({
-      feed: (results || []).map(r => {
-        let p = {}; try { p = JSON.parse(r.payload) || {}; } catch { p = {}; }
-        return {
-          /* The photo is a friend's to see (worker/avatar.js): someone only followed shows the letter. */
-          id: r.id, mine: r.user_id === me.id, friend: !!r.friend, handle: r.handle, name: r.name || r.handle,
-          ava: r.ava != null && (r.friend || r.user_id === me.id) ? r.ava : null,
-          date: r.date, at: r.created_at, title: r.title, meso: r.meso, week: r.week,
-          duration_min: r.duration_min, volume_kg: r.volume_kg, sets: r.sets,
-          likes: r.likes, liked: !!r.liked, comments: r.comments,
-          // Stimulating reps travel in the payload; rows written before them have none.
-          stim: Number.isFinite(p.stim) ? p.stim : null,
-          exercises: (Array.isArray(p.exercises) ? p.exercises : []).slice(0, 6),
-          ex_n: Array.isArray(p.exercises) ? p.exercises.length : 0,
-          // Lifts with a new record in the session (data/api.js toPayload); older rows have none.
-          prs: Number.isFinite(p.prs) ? p.prs : null,
-          chat: r.user_id === me.id ? null : r.friend ? 'friend' : chat[r.user_id],
-        };
-      }),
-    });
+    return json({ feed: (results || []).map(r => postRow(r, me, chat[r.user_id])) });
+  } },
+
+  /* One post, whole: every set as it was done, for the post screen. Served
+     exactly where the feed would serve it (canSee); otherwise nobody by that
+     id. Each set says only weight, reps, kind and a record mark — the body
+     weight is never in it: a weighted pull-up's set is the added kilos. */
+  { method: 'GET', path: 'workout', auth: 'user', handler: async ({ env, url, me }) => {
+    await avatarTables(env); await safetyTables(env); await socialTables(env);
+    const id = String(url.searchParams.get('id') || '').slice(0, 40);
+    const r = id && await env.DB.prepare(
+      `SELECT w.id, w.user_id, w.date, w.title, w.meso, w.week, w.duration_min, w.volume_kg, w.sets,
+              w.payload, w.created_at, u.handle, u.name, a.v AS ava,
+              EXISTS (SELECT 1 FROM friends fr WHERE fr.user_id = ?2 AND fr.friend_id = w.user_id AND fr.status = 'accepted') AS friend,
+              (SELECT COUNT(*) FROM likes l WHERE l.workout_id = w.id) AS likes,
+              (SELECT COUNT(*) FROM likes l WHERE l.workout_id = w.id AND l.user_id = ?2) AS liked,
+              (SELECT COUNT(*) FROM comments c WHERE c.workout_id = w.id AND ${notBlockedSql('c.user_id', '?2')}) AS comments
+       FROM workouts w JOIN users u ON u.id = w.user_id LEFT JOIN avatars a ON a.user_id = w.user_id
+       WHERE w.id = ?1`
+    ).bind(id, me.id).first();
+    if (!r || !(await canSee(env, me.id, r.user_id))) return fail('workout.none', 404);
+    const chat = r.user_id === me.id || r.friend ? null : await chatStateOf(env, me, r.user_id);
+    const out = postRow(r, me, chat, true);
+    /* who liked it, a few, newest first — never anyone blocked either way */
+    out.likers = ((await env.DB.prepare(
+      `SELECT u.handle, u.name FROM likes l JOIN users u ON u.id = l.user_id
+        WHERE l.workout_id = ?1 AND ${notBlockedSql('l.user_id', '?2')} ORDER BY l.created_at DESC LIMIT 3`
+    ).bind(id, me.id).all()).results || []).map(x => ({ handle: x.handle, name: x.name || x.handle }));
+    return json({ workout: out });
   } },
 
   /* A word under someone's workout. Readable by exactly whoever can see the
@@ -1807,6 +1937,7 @@ const ROUTES = checkRoutes([
       const text = String(body.body || '').trim().slice(0, 500);
       if (!text) return bad('Порожній коментар');
       if (!(await socialWithin(env, me, 'comment'))) return tooManyMine();
+      if (sexualText(text)) return fail('text.sexual');
       const id = crypto.randomUUID();
       await env.DB.prepare(
         'INSERT INTO comments (id,workout_id,user_id,body,created_at) VALUES (?1,?2,?3,?4,?5)'
@@ -1846,6 +1977,8 @@ const ROUTES = checkRoutes([
     const nb = await env.DB.prepare('SELECT COUNT(*) AS n FROM blocks WHERE user_id = ?1').bind(me.id).first();
     /* The owner also gets the number of open reports: the friends tab is where they are acted on. */
     const mod = isOwner(env, me) ? await env.DB.prepare("SELECT COUNT(*) AS n FROM reports WHERE status = 'open'").first() : null;
+    /* ... and the photos held for a person to look at (worker/moderation.js). */
+    if (mod) mod.n += await heldCount(env);
     const { results } = await env.DB.prepare(
       `SELECT f.friend_id, f.status, f.requested_by, f.created_at, u.handle, u.name, u.last_seen, a.v AS ava
        FROM friends f JOIN users u ON u.id = f.friend_id
@@ -2011,6 +2144,7 @@ const ROUTES = checkRoutes([
     const held = await modRefusal(env, me); if (held) return held;
     const text = String(body.body || '').trim().slice(0, 2000);
     if (!text) return bad('Порожнє повідомлення');
+    if (sexualText(text)) return fail('text.sexual');
     const other = await env.DB.prepare('SELECT id FROM users WHERE handle = ?1').bind(h).first();
     if (!other) return bad('Користувача не знайдено', 404);
     if (!(await canMessage(env, me.id, other.id))) return fail('chat.ask', 403);
@@ -2117,6 +2251,8 @@ export default {
       oauthSweep(env).catch(() => {}),
       garminCron(env, origin).catch(e => console.log('garmin', e && e.message)),
       mcpSweep(env).catch(e => console.log('mcp', e && e.message)),
+      /* AI reservations nobody settled or released (worker/ai-fault.js) */
+      aiSweep(env).catch(e => console.log('aisweep', e && e.message)),
       env.DB.prepare('DELETE FROM rate_hits WHERE until < ?1').bind(now()).run().catch(() => {})
     ]));
   },

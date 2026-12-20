@@ -62,12 +62,13 @@ function net(url,init){
   return Promise.resolve(new Response(JSON.stringify(env),{status:200,headers:{'content-type':'application/json'}}));
 }
 const KEYS={DEEPSEEK_API_KEY:'sk-ds-test',DEEPSEEK_MODEL:'deepseek-chat',AI_IMPORT_KEY:'',AI_IMPORT_MODEL:''};
-async function wire(page,W){
+async function wire(page,W,said){
   await page.route('**/api/**',async function(route){
     const q=route.request(), u=new URL(q.url());
     const init={method:q.method(),headers:q.headers()};
     const body=q.postData(); if(body!=null&&!/^(GET|HEAD)$/.test(init.method))init.body=body;
     const res=await W.fetchRaw(new Request('https://overhuman.app'+u.pathname+u.search,init));
+    if(said&&!res.ok)said.push(init.method+' '+u.pathname+' '+res.status);
     const hdr={}; res.headers.forEach((v,k)=>{hdr[k]=v});
     await route.fulfill({status:res.status,headers:hdr,body:Buffer.from(await res.arrayBuffer())});
   });
@@ -111,9 +112,17 @@ for(const lang of ['en','uk']){
     /* a second device, the same account */
     const q=await boot({lang,seed:'none',state:SIGNIN(u)});
     let other=null;
-    if(q){try{await wire(q.page,W);await q.page.evaluate(()=>syncNow&&syncNow(true));
+    if(q){const said=[];q.page.on('console',m=>{if(/^sync /.test(m.text()))said.push(m.text().slice(0,160))});
+      try{await wire(q.page,W,said);await q.page.evaluate(()=>syncNow&&syncNow(true));
       await q.page.waitForFunction(()=>ST.mesos&&ST.mesos.some(m=>/Twelve weeks/.test(m.name)),null,{timeout:15000}).catch(()=>{});
       other=await q.page.evaluate(mesoOf);
+      /* Red twice on a loaded CI (15 Dec, 20 Dec, en only), never alone or
+         locally in 40 runs, and the cause is not known. Should it be missing
+         again, the red says why: what the second device was told (a failed
+         sync logs "sync …"; every answer that was not 2xx) and what it held. */
+      if(!other)console.log('second device:',JSON.stringify(await q.page.evaluate(()=>({mesos:(ST.mesos||[]).map(m=>m.name),rev:CL().rev,
+        signedIn:signedIn(),sync:syncAllowed(),syncing:!!SYNCING}))),'said:',JSON.stringify(said),
+        'server rev:',JSON.stringify(W.DB.db.prepare('SELECT rev FROM user_state').all()));
 }finally{await q.close()}}
     /* Two blocks: the same draft written as "Build" weeks 1–12 and "Novelty"
        weeks 1–12. The first becomes the mesocycle that starts, the second a

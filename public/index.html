@@ -749,6 +749,7 @@ button.bpslot{font:inherit;padding:0}
 .safnote .k-stack>h3,.safnote p{margin:0}
 .safwhy .k-sub,.safmsg .k-label{white-space:normal;overflow:visible;text-overflow:clip}
 .safmail{text-decoration:none}
+.safpic{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:var(--r-sm);background:var(--ctl)}
 .cnsheet .k-stack>h3,.cnsheet .k-stack>p{margin:0}
 .cnfact{color:var(--fg-2)}
 .cnlink{align-self:center;color:var(--fg-2);padding:var(--sp-3)}
@@ -1307,6 +1308,51 @@ html.chat-open nav.tabbar,html.chat-open #wbar{display:none!important}
 .ffoot .fsent{display:inline-flex;align-items:center;min-height:var(--tap);padding:0 var(--sp-2);color:var(--fg-3)}
 .chatclosed{padding:var(--sp-4)}
 .ffoot .fact{min-width:var(--tap);justify-content:center}
+/* The card's body is the button that opens the post: no look of its own */
+.fopen{display:flex;flex-direction:column;gap:var(--sp-3);width:100%;padding:0;margin:0;border:0;background:none;color:inherit;font:inherit;text-align:left;border-radius:0}
+.fopen .ftitle,.fopen .fmeso,.fopen .fmore{display:block}
+/* The post screen (Ivan, 15 Dec: «Екран 1, як у Hevy») */
+.pd .k-body{display:flex;flex-direction:column;gap:var(--sp-4)}
+.pd-sum{display:flex;flex-direction:column;gap:var(--sp-3)}
+.pd-who{display:flex;align-items:center;gap:var(--sp-3)}
+.pd-who .fava{width:40px;height:40px}
+.pd-who .grow{min-width:0;display:flex;flex-direction:column;gap:1px}
+.pd-who .fname{font-size:var(--fs-md);overflow-wrap:anywhere}
+.pd-who .fwhen{color:var(--fg-3);font-size:var(--fs-sm);overflow-wrap:anywhere}
+.pd-you{font-weight:400;color:var(--fg-3);font-size:var(--fs-sm)}
+.pd-card{background:var(--tile);border-radius:var(--r);padding:var(--sp-3) var(--sp-4)}
+.pd-likes{display:flex;align-items:center;gap:var(--sp-3);min-height:var(--tap);font-size:var(--fs-sm)}
+.pd-likes .fs{display:flex;flex:none}
+.pd-likes .fava{width:28px;height:28px;font-size:var(--fs-xs);border:2px solid var(--tile);margin-right:-10px}
+.pd-likes .fava:last-child{margin-right:0}
+.pd-likes .grow{min-width:0;overflow-wrap:anywhere}
+.pd-acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:1px solid var(--line);margin:0 calc(-1 * var(--sp-4)) calc(-1 * var(--sp-3))}
+.pd-card .pd-acts:first-child{border-top:0;margin-top:calc(-1 * var(--sp-3))}
+.pd-acts .fact,.pd-acts .fsent{justify-content:center;border-radius:0;color:var(--fg-2);min-height:var(--tap)}
+.pd-acts>*+*{border-left:1px solid var(--line)}
+.pd-ex{background:var(--tile);border-radius:var(--r);padding:var(--sp-3) var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-2)}
+.pd-exh{display:flex;align-items:center;gap:var(--sp-3);min-height:var(--tap)}
+.pd-exh .grow{min-width:0;display:flex;flex-direction:column}
+.pd-exh b{font-size:var(--fs-md);font-weight:600;overflow-wrap:anywhere}
+.pd-exh small{font-size:var(--fs-sm);color:var(--fg-3)}
+.pd-cols{display:flex;gap:14px;padding:0 4px;font-size:var(--fs-xs);color:var(--fg-3);text-transform:uppercase;letter-spacing:.04em}
+.pd-cols span:first-child{width:24px;text-align:center}
+.pd .hsl{margin-top:0}
+.pd .hsr{min-height:40px}
+.pd-pr{flex:none;display:inline-flex;align-items:center;gap:3px;font-size:var(--fs-xs);font-weight:700;color:var(--fg);background:var(--ctl);border-radius:999px;padding:2px 8px}
+.pd-com{display:flex;gap:var(--sp-3);padding:var(--sp-3) 0}
+.pd-com+.pd-com{border-top:1px solid var(--line)}
+.pd-com .fava{width:32px;height:32px;font-size:var(--fs-xs);flex:none}
+.pd-com .grow{min-width:0;display:flex;flex-direction:column;gap:2px}
+.pd-com .nm{display:flex;flex-wrap:wrap;column-gap:6px;align-items:baseline;font-size:var(--fs-sm)}
+.pd-com .nm b{overflow-wrap:anywhere;min-width:0}
+.pd-com .nm small{color:var(--fg-3);font-size:var(--fs-xs)}
+.pd-com p{margin:0;font-size:var(--fs-md);line-height:1.35;overflow-wrap:anywhere}
+.pd-com .fact{align-self:flex-start;margin:-10px -10px 0 0;min-width:var(--tap);justify-content:center;flex:none}
+.pd-in{display:flex;gap:var(--sp-2);align-items:center;width:100%}
+.pd-in input{flex:1;min-width:0;min-height:var(--tap);border-radius:22px;border:0;background:var(--ctl);color:var(--fg);padding:0 var(--sp-4);font-size:var(--fs-md)}
+.pd-in input::placeholder{color:var(--ph)}
+.pd-in .k-btn{width:var(--tap);min-width:var(--tap);padding:0;border-radius:22px;flex:none}
 /* Find athletes: the strip on the Feed and its screen */
 .fa-grp{display:flex;flex-direction:column;gap:var(--sp-2)}
 .fa-sech{display:flex;align-items:center;justify-content:space-between;min-height:var(--tap)}
@@ -4702,6 +4748,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/program-text.js"></script>
 <script src="js/domain/supplements.js"></script>
 <script src="js/domain/supp-safety.js"></script>
+<script src="js/domain/photo-nsfw.js"></script>
 <script src="js/data/i18n.js"></script>
 <script src="js/data/api.js"></script>
 <script src="js/ui/account.js"></script>
@@ -4721,6 +4768,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/hevy.js"></script>
 <script src="js/data/photos.js"></script>
 <script src="js/data/avatars.js"></script>
+<script src="js/data/body-photocheck.js"></script>
 <script src="js/data/ex-match.js"></script>
 <script src="js/data/new-exercise.js"></script>
 <script src="js/data/garmin-link.js"></script>

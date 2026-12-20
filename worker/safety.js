@@ -54,7 +54,11 @@
      DELETE /api/blocks    {handle}              → {status:'none'}
      POST   /api/reports   {kind,id,reason}      → {ok:true}
             kind: comment | message | workout (id = its id) | user (id = nickname)
-     GET    /api/reports                         → {reports:[…]}       owner only
+     GET    /api/reports                         → {reports:[…], photos:[…]} owner only
+            urgent first, then reason 'sexual', then the oldest;
+            photos = held by the 18+ check (worker/moderation.js)
+     POST   /api/reports/photo {kind,ref,action} → {ok:true}           owner only (worker/moderation.js)
+            action: allow (published) | remove
      POST   /api/reports/resolve {id,action,reason?} → {ok:true}       owner only
             action: remove (the comment, message or workout goes) | dismiss
                     | warn | suspend | ban (the content goes too, when there is any);
@@ -67,6 +71,7 @@ import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
 import { uid } from './lib/crypto.js';
 import MOD from '../public/js/domain/moderation.js';
+import { heldPhotos } from './moderation.js';
 
 /* Every reason, old ones first in meaning: a report stored before the new
    reasons came keeps reading. The order the sheet shows is MOD.MOD_REASONS. */
@@ -342,7 +347,7 @@ async function openReports(env) {
             (SELECT COUNT(DISTINCT o.reporter_id) FROM reports o WHERE o.kind = r.kind AND o.target_id = r.target_id AND o.status = 'open') AS people,
             EXISTS (SELECT 1 FROM mod_holds h WHERE h.kind = r.kind AND h.target_id = r.target_id) AS held
        FROM reports r LEFT JOIN users a ON a.id = r.reporter_id LEFT JOIN users t ON t.id = r.target_user_id
-      WHERE r.status = 'open' ORDER BY r.created_at ASC LIMIT 100`
+      WHERE r.status = 'open' ORDER BY CASE WHEN r.reason = 'sexual' THEN 0 ELSE 1 END, r.created_at ASC LIMIT 100`
   ).all();
   const list = (results || []).map(r => ({
     id: r.id, kind: r.kind, reason: r.reason, content: r.content, at: r.created_at,
@@ -350,8 +355,12 @@ async function openReports(env) {
     people: r.people || 1, held: !!r.held,
     urgent: !!r.held || MOD.MOD_URGENT.indexOf(r.reason) >= 0 || (r.people || 1) >= MOD.MOD_HOLD_REPORTERS,
   }));
-  list.sort((a, b) => (b.urgent - a.urgent) || (a.at - b.at));
-  return json({ reports: list });
+  /* Urgent first, then sexual content (Ivan, 15 Dec: «Контент 18+ має
+     присікатись»), then the oldest; and the photos the 18+ check held for a
+     person (worker/moderation.js). */
+  const sex = r => r.reason === 'sexual' ? 0 : 1;
+  list.sort((a, b) => (b.urgent - a.urgent) || (sex(a) - sex(b)) || (a.at - b.at));
+  return json({ reports: list, photos: await heldPhotos(env) });
 }
 
 async function resolveReport(env, me, body) {

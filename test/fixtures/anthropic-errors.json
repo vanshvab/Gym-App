@@ -1,0 +1,10 @@
+{
+  "_source": "Anthropic Messages API error replies in the documented shape: {type:'error', error:{type, message}, request_id} with the HTTP status (https://platform.claude.com/docs/en/api/errors). The credit and usage-limit messages are the API's own wording for an account out of credit and an organization past its spend limit (the latter is what overhuman.app got on 8-9 Dec 2026). The request ids are de-identified.",
+  "auth_401": { "status": 401, "body": { "type": "error", "error": { "type": "authentication_error", "message": "invalid x-api-key" }, "request_id": "req_011CSHoEeqs5C35K2UUqR7Fy" } },
+  "limit_400": { "status": 400, "body": { "type": "error", "error": { "type": "invalid_request_error", "message": "You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC." }, "request_id": "req_011CSHoEyLh3Vd9pTq2Wm7Xk" } },
+  "permission_403": { "status": 403, "body": { "type": "error", "error": { "type": "permission_error", "message": "Your API key does not have permission to use the specified resource." }, "request_id": "req_011CSHoEkR5Nf2bWs8Ya4Qzj" } },
+  "credit_400": { "status": 400, "body": { "type": "error", "error": { "type": "invalid_request_error", "message": "Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits." }, "request_id": "req_011CSHoF1bVZp7k8cT3nQx2a" } },
+  "invalid_400": { "status": 400, "body": { "type": "error", "error": { "type": "invalid_request_error", "message": "messages: at least one message is required" }, "request_id": "req_011CSHoFJq8aW2mN4cRz6tYe" } },
+  "rate_429": { "status": 429, "body": { "type": "error", "error": { "type": "rate_limit_error", "message": "Number of request tokens has exceeded your per-minute rate limit. Please reduce the prompt length or the maximum tokens requested, or try again later." }, "request_id": "req_011CSHoFdM2kq9TzYb4vW8Lp" } },
+  "overloaded_529": { "status": 529, "body": { "type": "error", "error": { "type": "overloaded_error", "message": "Overloaded" }, "request_id": "req_011CSHoG3sXn6RbQe1JwK5Uv" } }
+}

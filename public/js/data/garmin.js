@@ -72,6 +72,17 @@ function garminWrite(pf,batch){
       const by={}; pf.fix.forEach(f=>by[f.ext]=f);
       acts().forEach(x=>{const f=x&&x.ext&&by[x.ext]; if(f){x.rpe=f.rpe;x.rpeRaw=f.rpeRaw;if('rpeWas' in x)x.rpeWas=null}});
     }
+    /* what an activity already here lacks, from the archive; written down so
+       undo takes exactly that back off (audit G2) */
+    if((pf.fill||[]).length){
+      const by={}; pf.fill.forEach(f=>by[f.ext]=f.f);
+      batch.filled=batch.filled||[];
+      acts().forEach(x=>{const f=x&&x.ext&&by[x.ext]; if(!f)return;
+        const keys=Object.keys(f).filter(k=>x[k]===undefined||x[k]===null||x[k]==='');
+        keys.forEach(k=>{x[k]=f[k]});
+        if(keys.length)batch.filled.push({id:x.id,keys:keys});
+      });
+    }
     acts().sort((x,y)=>(x.date+(x.t||''))<(y.date+(y.t||''))?1:-1);
     Object.keys(pf.days).forEach(d=>{
       const old=ST.daily[d];
@@ -79,8 +90,58 @@ function garminWrite(pf,batch){
       ST.daily[d]=Object.assign({},old||{},pf.days[d],{src:'Garmin',imp:batch.id});
       batch.daily.push(d);
     });
+    garminSessions(batch);
   });
   return{n:pf.n};
+}
+
+/* ---------- the watch's strength sets, as workouts (audit G3, 15 Dec) ----------
+   2,604 sets Ivan's watch logged between October 2023 and August 2025 — the
+   year and a half before Hevy — sat on the activities, read by the activity
+   card alone. Volume against MEV and MRV, records, e1RM and the exercise
+   history read workouts, so for them that time was empty, and a lifter who
+   logs only on a Garmin had no training history at all.
+
+   A strength activity becomes a workout of its own (`src: 'Garmin'`, the
+   activity's `ext`) when:
+     - the day has no workout from Hevy, the logger or any other source:
+       those were logged set by set and are the better record of the day
+       (the same rule that counts the activity once, actsIn in
+       domain/activities.js);
+     - it has sets from the FIT file — the summary alone says "3 sets, 37
+       reps, top 12 kg", which is not three sets anybody can count;
+     - the watch's exercise is one of ours for certain (gxResolve exact: the
+       person's own answer or Garmin's table). A row not yet named waits for
+       the person and is left out, never guessed.
+   It goes into this import's ledger, so undo takes it back with the archive.
+   The activity stays as it is. */
+function garminSessions(batch){
+  if(typeof gxResolve!=='function')return 0;
+  const days={}, have={};
+  ST.sessions.forEach(s=>{if(s.src==='Garmin'){if(s.ext)have[s.ext]=1}else days[s.date]=1});
+  let n=0;
+  acts().forEach(a=>{
+    if(!a||a.type!=='strength'||!a.ext||have[a.ext]||days[a.date]||!Array.isArray(a.ex))return;
+    const entries=[];
+    a.ex.forEach(e=>{
+      if(!e||!Array.isArray(e.s)||!e.s.length)return;
+      const r=gxResolve(e); if(r.status!=='exact'||!exById(r.id))return;
+      const sets=e.s.filter(x=>Array.isArray(x)&&(+x[0]>0||+x[1]>0))
+        .map(x=>({w:+x[1]||0,reps:Math.round(+x[0]||0),rir:'',done:true,warm:false,fail:false}));
+      if(!sets.length)return;
+      entries.push({exId:r.id,v:null,sets:sets,note:'',rest:ST.settings.rest,fb:null,ss:null});
+    });
+    if(!entries.length)return;
+    const id=uid(), started=new Date(a.date+'T'+(a.t||'00:00')+':00').getTime();
+    ST.sessions.push({id:id,date:a.date,started:isFinite(started)?started:null,mesoId:null,week:0,dayIdx:0,
+      dayName:a.name||'Garmin',durationMin:Math.round(+a.dur||0),entries:entries,
+      src:'Garmin',ext:a.ext,imp:batch.id});
+    (batch.sessions=batch.sessions||[]).push(id);
+    have[a.ext]=1; n++;
+  });
+  if(n)ST.sessions.sort((x,y)=>x.date<y.date?1:-1);
+  batch.gsess=n;
+  return n;
 }
 
 /* Undo's part for an archive. Called from undoImport(); a day another import
@@ -89,7 +150,7 @@ function garminUndo(b,out){
   /* what another, still standing archive also holds passes to it instead of
      being removed */
   const heir={acts:{},days:{}};
-  (ST.imports||[]).forEach(o=>{if(o.id!==b.id&&o.claim){
+  (ST.imports||[]).forEach(o=>{if(o.id!==b.id&&!o.undone&&o.claim){
     o.claim.acts.forEach(x=>{if(!heir.acts[x])heir.acts[x]=o});
     o.claim.days.forEach(x=>{if(!heir.days[x])heir.days[x]=o});
   }});
@@ -98,14 +159,24 @@ function garminUndo(b,out){
     if(!A[x.id])return true;
     const o=x.ext&&heir.acts[x.ext];
     if(o){x.imp=o.id;(o.acts=o.acts||[]).push(x.id);return true}
-    out.acts=(out.acts||0)+1; return false;
+    /* a deletion, written down so the next sync does not join it back (audit G1);
+       not ST.extGone, which would stop the same archive being imported again */
+    dropRec('act',x.id); out.acts=(out.acts||0)+1; return false;
   });
   const daily=ST.daily||{};
   (b.daily||[]).forEach(d=>{
     if(!daily[d]||daily[d].imp!==b.id)return;
     const o=heir.days[d];
     if(o){daily[d].imp=o.id;(o.daily=o.daily||[]).push(d);return}
+    /* No id to name in a tombstone: the batch's own `undone` mark is the
+       one, and the merge takes out any day still carrying its `imp`
+       (syncSweepUndone in data/sync.js). */
     delete daily[d];out.days=(out.days||0)+1;
+  });
+  /* what this archive filled in on an activity that was here before it */
+  (b.filled||[]).forEach(f=>{
+    const x=(ST.activities||[]).find(a=>a.id===f.id); if(!x)return;
+    f.keys.forEach(k=>{x[k]=null});
   });
   ((b.was||{}).daily||[]).forEach(o=>{
     if(daily[o.date])return;

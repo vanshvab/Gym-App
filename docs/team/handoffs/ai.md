@@ -1,5 +1,26 @@
 # Handoff: ai (AI in the app)
 
+## Body-fat photo brief v3 (15 Dec 2026, branch claude/bodyai-brief on claude/age-16)
+
+Ivan: «AI-аналіз з фото треба зробити… якісні промпти, щоб воно знало, куди дивитися, що дивитися, як дивитися»,
+«якщо дуже великий живіт… заміри теж треба враховувати на оцей відсоток».
+
+- `BODYAI_SYSTEM` v3 (`promptV` 3 = `PF_PROMPT` 3): landmarks per sex (men: abs, obliques, lower-back pad, serratus,
+  veins as a weak sign, chest, silhouette; women: lower abdomen, hips and thighs, backs of the arms, bra line, breasts
+  not read as fat), the side view for belly depth, how to weigh each pose, the tape as a check (re-read, keep the
+  visual reading, lower confidence, widen toward the tape), range widths, when "low". Sources: S27.
+- `bodyAiAnchors` works out the waist-to-height ratio, relative fat mass and (men) the Navy estimate in code and
+  puts them in the request; the model is told never to copy them.
+- `test/bodyai-brief.test.js`: a big belly on the tape moves the card (Navy 31.1 % by hand), and deleting photos
+  keeps `profile.bfAi`; only "Delete estimate" removes it.
+
+- Women get the Navy anchor too: `bfaiContext` (screen-bfai.js, body zone, a one-field edit agreed with the
+  coordinator) sends the newest hips; the Worker accepts 50–220 cm.
+- The reserve before the call is `bodyAiEstIn`: images × 1 600 + the brief and the request at 3.5 characters a
+  token (about 3 500 text tokens), no longer a flat 600.
+
+Open: none from this ticket. Not verified: a real Claude reply to the v3 brief.
+
 ## State (15 Dec 2026)
 
 Statistics audit fixes, zone ai (Ivan: «Перевір всі правила кілька разів. Чи всі данні рахуються вірно. Чи вся
@@ -50,3 +71,25 @@ Ivan: «Всі неточності чи помилки теж виправит�
 Open: U20 (two labels for one zero state) is radar.js/dist strings (design); "target 2154 kcal" is nutrition.js
 nutritionCoach (nutrition); the failtoomuch/rirlow "Why" templates in explain.js still mention the plan with no
 program; the slow-growth note colour waits for Ivan.
+
+## Claude key failures named, reservations released (15 Dec, late)
+
+Production: no Claude call settled after 9 Dec 11:22 UTC; every swap / draft / weekly / label sat in ai_calls as
+`provider='reserved'`; Ivan's body-fat estimate said «The estimate service did not answer». Root cause (confirmed by
+Ivan's Console): the org's monthly spend limit ($99) was hit on 8-9 Dec, so Anthropic refused every call with a 400.
+Ivan raised the limit; AI_IMPORT_KEY was not touched.
+
+- `worker/ai-fault.js` (new, zone ai): reads Anthropic's documented error reply; three account causes —
+  «spend limit reached» (400 "You have reached your specified API usage limits"), «no credits» (400 credit balance /
+  402 billing_error), «key revoked or invalid» (401 / 403). One letter a UTC day to the owner (ownerAlert) with the
+  cause, type, status, since when and what to do; a one-line `ai.key.<cause>` / `ai.busy` / `ai.refused` log for
+  wrangler tail. 429 / 529 never write. Never the key, never the prompt.
+- The cause is the owner's only (Ivan: «лише мені, не користувачам, бо не професійно»): the phone gets `provider` /
+  `bodyai.provider` with no status and no provider text, and shows the existing "did not answer" strings.
+- Why rows stayed reserved: aiAsk returned `refused` on any 4xx without releasing; aiAskImage kept refused calls on
+  purpose. A 4xx is not billed, so both now release; the hourly cron (`aiSweep`) releases any reservation still
+  'reserved' after an hour.
+- Tests: `test/worker-ai-key.test.js` (fixtures `test/fixtures/anthropic-errors.json`), each defect put back.
+
+Open: with Claude's key failing, aiAsk still does not fall through to DeepSeek (a 4xx stops the chain). Falling
+through on an account fault would keep swap/draft/weekly working in such an outage — a behaviour change, Ivan's call.

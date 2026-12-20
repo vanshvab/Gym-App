@@ -335,7 +335,7 @@ function claims(doc) {
     ok(keys.length >= 5, 'the context reader no longer sees body-ai.js\'s ctx (self-check): ' + keys);
     const SAY = {
       kg: ['weight', 'вага'], kgWeek: ['changed over the week', 'зміна за тиждень'],
-      waist: ['waist', 'талії'], neck: ['neck', 'шиї'], abdomen: ['abdomen', 'живота'],
+      waist: ['waist', 'талії'], neck: ['neck', 'шиї'], abdomen: ['abdomen', 'живота'], hips: ['hip', 'стегон'],
     };
     const bad = [];
     keys.forEach(k => {

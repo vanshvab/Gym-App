@@ -34,6 +34,7 @@ strings('body',{
   bfFromTape:   ['Tape (US Navy)', 'Заміри (US Navy)'],
   bfFromPhoto:  ['Photo', 'Фото'],
   bfFromEntered:['Entered by you', 'Введено тобою'],
+  bfFromScale:  ['Scale or another app', 'Ваги чи інший застосунок'],
   bfPm:         ['{v} ± {se} %', '{v} ± {se} %'],
   bfLineComb:   ['Combined', 'Разом'],
   bfInfoTape:   ['Tape: the US Navy equations (Hodgdon and Beckett, 1984) from the neck, waist (and hips for women) and height. Off by about {err} points either way against weighing under water.',
@@ -53,6 +54,23 @@ strings('body',{
   /* the profile photo friends see */
   avaRefused:   ['Friends cannot see this photo: the server took it for something other than a picture. Choose another one.',
                  'Друзі не побачать це фото: сервер не приймає його як зображення. Обери інше.'],
+
+  /* 18+ content is stopped (data/body-photocheck.js, worker/moderation.js; Ivan, 15 Dec) */
+  'mod.title':  ["This photo can't be shared", 'Цим фото не можна поділитися'],
+  'mod.why':    ['It looks like it shows nudity or sexual content, and that is not allowed here.',
+                 'Схоже, на ньому оголене тіло або сексуальний вміст, а таке тут не дозволено.'],
+  'mod.fine':   ['Training photos are always welcome: shirtless, sportswear and swimwear are fine.',
+                 'Тренувальні фото — завжди будь ласка: з голим торсом, у спортивному одязі чи купальнику — усе гаразд.'],
+  'mod.kept':   ['It stays on this phone, and nobody else sees it.', 'Воно лишається на цьому телефоні, і ніхто інший його не бачить.'],
+  'mod.appeal': ['Think we got it wrong? Write to {mail}.', 'Вважаєш, що ми помилилися? Напиши на {mail}.'],
+  'mod.ok':     ['Got it', 'Зрозуміло'],
+  'mod.checking':['Checking your photo… Only you see it until then.', 'Перевіряємо фото… Доти його бачиш тільки ти.'],
+  'mod.held':   ['Your photo is waiting for a quick review. Only you see it for now.',
+                 'Твоє фото чекає на коротку перевірку. Поки що його бачиш тільки ти.'],
+  'mod.blocked':['This photo is not shown to friends.', 'Друзям це фото не показується.'],
+  'mod.whyBtn': ['Why?', 'Чому?'],
+  'mod.text':   ["That has words that aren't allowed here. Try saying it another way.",
+                 'Тут є слова, які в нас заборонені. Спробуй сказати інакше.'],
 
   /* picking photos for a check-in */
   inApp:        ['Take in the app', 'Зняти в застосунку'],

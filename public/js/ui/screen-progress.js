@@ -79,13 +79,15 @@ function trdRecords(since){
         if(btop==null){return}                       // a first time is not a record
         let n=0,myTop=null;me.sets.forEach(x=>{const w=x.w||0;if(myTop==null||gt(w,myTop))myTop=w});
         if(myTop!=null&&gt(myTop,btop))n=1;
-        /* for each rep count done before: the heaviest for that many reps or more, before against with this
-           session — one walk down the rep counts, both sides at once */
-        const ks=Object.keys(bex).map(Number).sort((x,y)=>y-x), ms=me.sets.map(x=>[+x.reps,x.w||0]).sort((x,y)=>y[0]-x[0]);
+        /* for each rep count done before or in this session: the heaviest for that many reps or more, before
+           against with this session — one walk down the rep counts, both sides at once. A count done only
+           now is held against the best for more reps before (audit TRK-10, as liftNewBests) */
+        const ms=me.sets.map(x=>[+x.reps,x.w||0]).sort((x,y)=>y[0]-x[0]),
+          ks=[...new Set(Object.keys(bex).map(Number).concat(ms.map(m=>m[0])))].sort((x,y)=>y-x);
         let bm=null,mb=null,mi=0;
-        ks.forEach(k=>{if(bm==null||gt(bex[k],bm))bm=bex[k];
+        ks.forEach(k=>{if(bex[k]!=null&&(bm==null||gt(bex[k],bm)))bm=bex[k];
           while(mi<ms.length&&ms[mi][0]>=k){if(mb==null||gt(ms[mi][1],mb))mb=ms[mi][1];mi++}
-          if(mb!=null&&gt(mb,bm))n++});
+          if(bm!=null&&mb!=null&&gt(mb,bm))n++});
         if(n){const id=me.s.id;(out[id]=out[id]||[]).push({exId,n})}
       });
       sess.forEach(o=>o.sets.forEach(x=>{const w=x.w||0;if(topW==null||gt(w,topW))topW=w;if(exact[x.reps]==null||gt(w,exact[x.reps]))exact[x.reps]=w}));

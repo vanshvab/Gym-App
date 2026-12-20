@@ -94,11 +94,11 @@ function workoutsWrite(dr){
         sets:tk==='dur'||tk==='dist'
           /* the time and distance as written; nothing written, nothing made up */
           ? [Object.assign({sec:e.minutes>0?Math.round(e.minutes*60):0,done:true,warm:false,fail:false,rir:''},tk==='dist'?{km:e.km>0?e.km:0}:null)]
-          : e.sets.filter(s=>s.reps>0||s.w>0).map(s=>({
+          : e.sets.filter(s=>s.reps>0||s.w>0||s.sec>0).map(s=>Object.assign({
               w:s.w||0,reps:s.reps||0,
               /* no reserve written, no reserve stored: these sets teach MRV nothing */
               rir:s.rir!=null?clamp(Math.round(s.rir),0,5):(s.rpe!=null?clamp(Math.round(10-s.rpe),0,5):''),
-              done:true,warm:s.type==='warmup',fail:s.type==='failure',drop:s.type==='drop'}))};
+              done:true,warm:s.type==='warmup',fail:s.type==='failure',drop:s.type==='drop'},s.sec>0?{sec:s.sec}:null))};
     }).filter(e=>e.sets.length);
     if(!entries.length){skipped++;return}
     const sid=uid(), d=new Date(day+'T12:00:00');

@@ -65,7 +65,7 @@ async function eraseConfirm(btn){
   }catch(e){if(err)err.textContent=eraseSay(e);return}
   /* The session, the push subscriptions and the account are gone on the
      server. signOut() clears them here the same way a sign-out does. */
-  await signOut();
+  await signOut({erased:true});
   NAV=[];render();
   toast(t('account.done'),{kind:'ok'});
 }

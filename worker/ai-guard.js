@@ -26,6 +26,14 @@
      letter to ALERT_EMAIL (default hello@overhuman.app, which forwards to
      him). The letter carries numbers and an opaque account id, nothing a
      person typed.
+   - New accounts (younger than AI_NEW_DAYS, default 7 days) share one pool
+     of AI_NEW_DAY_USD a day between all of them (default $5), on top of
+     their own cap. Their spending does not count toward the breaker: a
+     handful of fresh sign-ups each spending their own cap could otherwise
+     switch AI off for everyone. When the pool is full only new accounts
+     wait, and Ivan gets a letter. An account that has been here a week
+     costs a week to make, so the breaker stays a breaker for a loop in our
+     own code, not a switch anyone can reach with fresh accounts.
 
    Everything is counted in ai_calls, the same ledger aiReserve() writes
    first, so twenty calls sent at once are ordered by the database and no
@@ -44,7 +52,34 @@ export function guardLimits(env) {
     perJob: num(env.AI_BURST_JOB, 30),
     perHour: num(env.AI_BURST_HOUR, 120),
     userDayUsd: Math.max(USER_DAY_USD_FLOOR, num(env.AI_USER_DAY_USD, 2)),
+    /* an account younger than this is new: its spending goes to the shared new-account pool */
+    newDays: num(env.AI_NEW_DAYS, 7),
+    newDayUsd: num(env.AI_NEW_DAY_USD, 5),
   };
+}
+
+/* When an account was made (ms), from the session's row or the users table;
+   0 when unknown: an account the ledger cannot place is treated as old. */
+async function accountBorn(env, me) {
+  if (me && typeof me.created_at === 'number') return me.created_at;
+  const r = me && me.id ? await env.DB.prepare('SELECT created_at FROM users WHERE id = ?1').bind(me.id).first() : null;
+  return (r && r.created_at) || 0;
+}
+/* True for an account younger than newDays. */
+export async function aiNewAccount(env, me) {
+  return (await accountBorn(env, me)) > Date.now() - guardLimits(env).newDays * 86400e3;
+}
+/* The spending of the last 24 hours, split by the age of the account that
+   made it: { old, young }. A call whose account is gone counts as old. */
+export async function aiSpentByAge(env, exceptId) {
+  const t = Date.now(), cut = t - guardLimits(env).newDays * 86400e3;
+  const r = await env.DB.prepare(
+    `SELECT COALESCE(SUM(CASE WHEN u.created_at > ?3 THEN 0 ELSE a.usd END), 0) AS old,
+            COALESCE(SUM(CASE WHEN u.created_at > ?3 THEN a.usd ELSE 0 END), 0) AS young
+       FROM ai_calls a LEFT JOIN users u ON u.id = a.user_id
+      WHERE a.created_at > ?1 AND a.id != ?2`
+  ).bind(t - 86400e3, exceptId || '', cut).first();
+  return { old: (r && r.old) || 0, young: (r && r.young) || 0 };
 }
 
 /* null to go ahead, or { no: 'burst' | 'share', retry } — why not, and how
@@ -100,6 +135,17 @@ export async function aiGuard(env, me, own) {
       `No person gets near this: look for a loop or a stolen session.`);
     return { no: 'share', retry: 24 * 3600 * 1000 };
   }
+  /* A new account also has to fit in the pool all new accounts share. */
+  if (await aiNewAccount(env, me)) {
+    const s = await aiSpentByAge(env, oid);
+    if (s.young + mine >= G.newDayUsd) {
+      await ownerAlert(env, 'newpool', `AI: new accounts reached their shared daily pool`,
+        `Accounts younger than ${G.newDays} days have spent $${s.young.toFixed(4)} on AI in the last 24 hours, ` +
+        `their shared pool ($${G.newDayUsd.toFixed(2)}, AI_NEW_DAY_USD). New accounts wait; older accounts are still served. ` +
+        `Many new accounts spending at once: look for sign-ups made to use AI.`);
+      return { no: 'breaker', retry: 3600 * 1000 };
+    }
+  }
   return null;
 }
 
@@ -110,15 +156,17 @@ export async function aiBudgetWatch(env, dayUsd, maxUsd) {
   const s = await env.DB.prepare('SELECT COALESCE(SUM(usd), 0) AS usd, COUNT(*) AS n FROM ai_calls WHERE created_at > ?1')
     .bind(Date.now() - 86400e3).first();
   const spent = (s && s.usd) || 0;
+  /* the breaker reads what aiRoom reads: the spending of accounts past their first days */
+  const old = maxUsd > 0 ? (await aiSpentByAge(env, '')).old : 0;
   for (const mark of BUDGET_MARKS) {
     if (spent < dayUsd * mark) continue;
     await ownerAlert(env, 'budget:' + mark, `AI: ${Math.round(mark * 100)} % of the day's budget spent`,
       `$${spent.toFixed(4)} of $${dayUsd.toFixed(2)} in the last 24 hours, ${s.n} calls.` +
       (mark >= 1 ? ' People are still served: this is a signal. Only the breaker ($' + (maxUsd > 0 ? maxUsd.toFixed(2) : '—') + ') stops AI calls.' : ''));
   }
-  if (maxUsd > 0 && spent >= maxUsd)
+  if (maxUsd > 0 && old >= maxUsd)
     await ownerAlert(env, 'breaker', `AI stopped by the breaker`,
-      `$${spent.toFixed(4)} in the last 24 hours reached the breaker ($${maxUsd.toFixed(2)}). AI calls are refused and the app runs on its rules until spending rolls off. Most likely a loop in our code: check ai_calls.`);
+      `$${old.toFixed(4)} by accounts older than ${guardLimits(env).newDays} days in the last 24 hours reached the breaker ($${maxUsd.toFixed(2)}). AI calls are refused and the app runs on its rules until spending rolls off. Most likely a loop in our code: check ai_calls.`);
 }
 
 /* One letter per key per UTC day: the first INSERT wins, every later one

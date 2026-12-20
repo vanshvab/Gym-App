@@ -19,7 +19,11 @@ const EXUNIT={e1rm:'exp.uKg',w:'exp.uKg',bsv:'exp.uKg',reps:'exp.uReps',vol:'exp
 /* The estimated 1RM is drawn in the Records tile's terms (domain/training.js
    exE1): for a movement that carries the lifter's own weight, the weight added
    on top of it — and the label says so (audit T2). */
-const exMLabel=id=>EXMETRIC==='e1rm'&&id&&!exAsst(id)&&exBwf(id)>0?t('exp.mE1rmBw'):t(EXM[EXMETRIC]);
+const exMLabel=id=>EXMETRIC==='e1rm'&&id&&(liftSigned(id)||!exAsst(id)&&exBwf(id)>0)?t('exp.mE1rmBw'):t(EXM[EXMETRIC]);
+/* On the signed scale (liftSigned, domain/records.js) the estimate and the weight
+   are drawn as they read: the help minus, bodyweight 0, added weight plus, and a
+   value at or below 0 is a point, not a gap. */
+const exSignK=id=>!!(id&&liftSigned(id)&&(EXMETRIC==='e1rm'||EXMETRIC==='w'));
 let EXALL=false;
 /* A filter tap redraws in place: the page stays where the thumb is. */
 function exSet(k,v){if(k==='m')EXMETRIC=v;else if(k==='p')EXPER=v;else EXALL=!EXALL;const y=window.scrollY;render();window.scrollTo(0,y)}
@@ -32,20 +36,26 @@ const musLine=(e)=>(e.pri&&e.pri.length?e.pri.map(mn).join(', '):'—');
 /* One row per session, week or month, in a single shape. */
 function exRows(id){
   if(EXPER==='session')return exTrend(id,24).map(x=>({label:fmtD(x.date),y:x.date.slice(0,4),sets:x.sets,reps:x.repsTot,
-    top:x.w,vol:x.vol,bsv:x.bsv,stim:x.stim,e1rm:x.e1c}));   /* the chart's one estimate (audit T2, T8) */
+    top:x.w,lo:x.w,vol:x.vol,bsv:x.bsv,stim:x.stim,e1rm:x.e1c}));   /* the chart's one estimate (audit T2, T8) */
   return exSeries(id,EXPER,12);
 }
+/* The heaviest weight on the signed scale: for an assisted movement the least
+   help, as minus; otherwise the heaviest weight, as before. */
+const exTopS=(r,id)=>exAsst(id)?-(r.lo!=null?r.lo:r.top):r.top;
+const exVal=(r,k,id)=>exSignK(id)&&k==='top'?exTopS(r,id):r[k];
+const exHas=(v,id)=>exSignK(id)?v!=null&&isFinite(v):v>0;
 function exChart(rows,id){
   const k=EXKEY[EXMETRIC], lab=exMLabel(id), filled=rows.filter(r=>r.sets>0);
   if(!filled.length)return'<p class="muted sm center" style="padding:18px 0">'+esc(t('exp.empty'))+'</p>';
+  if(exSignK(id))return liftSignChart(filled.filter(r=>exHas(exVal(r,k,id),id)).map(r=>({l:r.label,v:Math.round(exVal(r,k,id)*10)/10})),lab);
   if(EXMETRIC==='e1rm'||EXMETRIC==='w'||EXPER==='session')
     return lineChart(filled.filter(r=>r[k]>0).map(r=>({l:r.label,v:Math.round(r[k]*10)/10})),{label:lab});
   return barChart(rows.map(r=>({l:String(r.label).split(' ')[0],v:r[k]})),{label:lab});
 }
 /* The figure in view, big, with how far it moved over the range shown. */
 function exProgress(rows,id){
-  const k=EXKEY[EXMETRIC], f=rows.filter(r=>r.sets>0&&r[k]>0), lab=exMLabel(id);
-  const fmt=v=>EXMETRIC==='vol'||EXMETRIC==='bsv'?fmtNum(Math.round(v)):fmtNum(Math.round(v*10)/10);
+  const k=EXKEY[EXMETRIC], f=rows.filter(r=>r.sets>0&&exHas(exVal(r,k,id),id)).map(r=>Object.assign({},r,{[k]:exVal(r,k,id)})), lab=exMLabel(id);
+  const fmt=v=>EXMETRIC==='vol'||EXMETRIC==='bsv'?fmtNum(Math.round(v)):exSignK(id)?liftSgn(v,true):fmtNum(Math.round(v*10)/10);
   const span={session:t('exp.spanS',{n:f.length}),week:t('exp.spanW'),month:t('exp.spanM')}[EXPER];
   const ab=abbrInfo({e1rm:'E1RM',stim:'STIM'}[EXMETRIC]);
   let hero='<div class="exhero"><div><b class="num">—</b></div><span class="tiny dim">'+esc(lab)+ab+'</span></div>';
@@ -61,7 +71,8 @@ function exProgress(rows,id){
     uiSeg({id:'exper',label:t('exp.periodLabel'),cur:EXPER,act:"exSet('p',{v})",items:Object.keys(EXPERS).map(p=>[p,t(EXPERS[p])])})+'</div>';
 }
 /* The same rows as numbers, newest first: five, the rest a tap away. */
-function exTable(rows){
+function exTable(rows,id){
+  const sg=id&&liftSigned(id);
   const all=rows.filter(r=>r.sets>0).reverse().slice(0,24);
   if(!all.length)return'';
   const f=EXALL?all:all.slice(0,5);
@@ -70,7 +81,7 @@ function exTable(rows){
   f.forEach(r=>{
     h+='<div class="extr"><span>'+esc(r.label)+(EXPER==='session'?'':'<i> '+esc(String(r.y))+'</i>')+'</span>'+
       '<span class="num">'+r.sets+'</span><span class="num">'+r.reps+'</span>'+
-      '<span class="num">'+(r.top?fmtNum(Math.round(r.top*10)/10):'—')+'</span>'+
+      '<span class="num">'+(sg?liftSgn(exTopS(r,id),true):r.top?fmtNum(Math.round(r.top*10)/10):'—')+'</span>'+
       '<span class="num">'+(r.vol?fmtNum(Math.round(r.vol)):'—')+'</span></div>';
   });
   if(all.length>5)h+='<button class="exmore" onclick="exSet(\'all\')">'+esc(t(EXALL?'exp.less':'exp.all'))+' · '+all.length+'</button>';
@@ -87,38 +98,71 @@ const liftKg=v=>fmtNum(Math.round(v*10)/10);
    rep record of 16 Dec 2025 read "16 Dec", as if it were tomorrow (audit U6). */
 const exDay=d=>d?fmtD(d)+(d.slice(0,4)!==today().slice(0,4)?' '+d.slice(0,4):''):'';
 const liftSet=(w,reps)=>t('lift.set',{w:liftKg(w),reps});
-function liftEstLines(e){
+/* A number on the signed scale: a real minus (U+2212) for help, a plus for added
+   weight where `plus` asks for it, 0 for bodyweight (Ivan, 15 Dec, the signed
+   scale). Display only: a set keeps the help Hevy logged, positive. */
+const liftSgn=(v,plus)=>{const r=Math.round(v*10)/10;return plus?(fmtSigned(r)||'0'):(r<0?'\u2212':'')+fmtNum(Math.abs(r))};
+/* A set of a movement as the lifter reads it: signed where the movement is on the scale. */
+const liftSetOf=(id,w,reps)=>id&&liftSigned(id)?t('lift.set',{w:liftSgn(liftSignW(id,w),true),reps}):liftSet(w,reps);
+function liftEstLines(e,id,r){
   if(!e)return[];
-  const set=liftSet(e.w,e.reps), date=exDay(e.date);
+  const set=liftSetOf(id,e.w,e.reps), date=exDay(e.date);
   const from=e.rir>0?t('lift.fromRir',{set,rir:e.rir,date}):t('lift.from',{set,date});
-  const d=Math.round(e.above*10)/10;
-  const rel=Math.abs(d)<0.05?t('lift.same'):d>0?t('lift.above',{d:liftKg(d)}):t('lift.below',{d:liftKg(-d)});
-  return e.recent?[from,rel]:[from,t('lift.old',{date})];
+  const out=[from];
+  if(e.rough)out.push(t('lift.rough'));
+  else if(e.noRir)out.push(t('lift.roughNoRir'));
+  /* Like with like (Ivan, 15 Dec: «… 1 кг under your real best … на чому воно базується»): now against
+     the best estimated single (both above bodyweight on the signed scale), never against the weight of
+     a set done for more reps. Grey: a fact, not a verdict. */
+  if(!e.recent)out.push(t('lift.old',{date}));
+  else if(e.vsBest!=null)out.push(e.vsBest>-0.05?t('lift.isBest'):t('lift.underBest',{d:liftKg(-Math.round(e.vsBest*10)/10)}));
+  return out;
+}
+/* An estimate as the tile prints it: above bodyweight on the signed scale, else the kg. */
+const liftEstKg=x=>x.sig!=null?t('lift.signKg',{v:liftSgn(x.sig,true)}):t('lift.estKg',{kg:liftKg(x.kg)});
+/* The estimate's (i): the three numbers in plain words, with this movement's own sets as the example. */
+function liftEstInfo(id){
+  const B=liftBests(id), e=B.est, b=B.best, r=B.real, wk=Math.round(LIFT_RECENT/7), dash='—';
+  const est=x=>x?liftEstKg(x)+', '+liftSetOf(id,x.w,x.reps):dash;
+  let h='<h3>'+esc(t('lift.records'))+'</h3><p>'+esc(t('lift.estNote',{real:r?liftSetOf(id,r.w,r.reps):dash,best:est(b),now:est(e),max:EST_MAX_REPS,wk}))+'</p>';
+  const x=b||e;
+  if(x&&x.sig==null)h+='<p>'+esc(t('lift.estHow',{set:liftSet(x.w,x.reps),kg:liftKg(x.kg)}))+'</p>';
+  if(e&&e.rir==null)h+='<p>'+esc(t('lift.estNoRir'))+'</p>';
+  if(e&&b&&e.vsBest!=null&&e.vsBest<-0.05)h+='<p>'+esc(t('lift.estOlder',{wk}))+'</p>';
+  sheet(h);
 }
 /* The same two numbers in one line (Analytics, the session summary). */
 function liftLine(B){
   if(!B||!B.real)return'';
+  const id=B.exId;
+  if(id&&liftSigned(id)){const best=liftSetOf(id,B.real.w,B.real.reps);
+    return B.est&&B.est.sig!=null?t('lift.lineS',{best,kg:liftSgn(B.est.sig,true)}):t('lift.lineReal',{best})}
   const best=liftSet(B.real.w,B.real.reps);
   return B.est?t('lift.line',{best,kg:liftKg(B.est.kg)}):t('lift.lineReal',{best});
 }
 function exRecords(P,id){
-  const B=liftBests(id), r=B.real, e=B.est;
+  const B=liftBests(id), r=B.real, e=B.est, sg=liftSigned(id), W=v=>sg?liftSgn(liftSignW(id,v),true):liftKg(v), es=sg&&(!e||e.sig!=null);
   const tile=(lab,v,u,d,ab)=>'<div class="exrec"><span class="tiny dim">'+esc(tr(lab))+(ab?abbrInfo(ab):'')+'</span><b class="num">'+v+(u?'<i>'+esc(tr(u))+'</i>':'')+'</b>'+
     '<span class="tiny dim">'+(d?esc(exDay(d)):'&nbsp;')+'</span></div>';
   let h='<div class="sectitle">'+esc(t('lift.records'))+'</div><div class="exrecs exbest">'+
-    '<div class="exrec" data-k="real" title="'+esc(t('lift.realNote'))+'"><span class="tiny dim">'+esc(t('lift.real'))+'</span>'+
-      (r?'<b class="num">'+liftKg(r.w)+'<i>'+esc(t('lift.setUnit',{reps:r.reps}))+'</i></b><span class="tiny dim">'+esc(exDay(r.date))+'</span>'
+    '<div class="exrec" data-k="real" title="'+esc(t(sg?'lift.realNoteS':'lift.realNote'))+'"><span class="tiny dim">'+esc(t('lift.real'))+'</span>'+
+      (r?'<b class="num">'+W(r.w)+'<i>'+esc(t('lift.setUnit',{reps:r.reps}))+'</i></b><span class="tiny dim">'+esc(exDay(r.date))+'</span>'
         :'<b class="num">—</b><span class="tiny dim">&nbsp;</span>')+'</div>'+
-    '<div class="exrec" data-k="est" title="'+esc(t('lift.estNote'))+'"><span class="tiny dim">'+esc(t('lift.est'))+abbrInfo('E1RM')+'</span>'+
-      (e?'<b class="num">'+esc(t('lift.estKg',{kg:liftKg(e.kg)}))+'</b>'+liftEstLines(e).map(l=>'<span class="tiny dim">'+esc(l)+'</span>').join('')
-        :'<b class="num">—</b><span class="tiny dim">&nbsp;</span>')+'</div></div>';
+    '<div class="exrec" data-k="best1"><span class="tiny dim">'+esc(t('lift.best1'))+'</span>'+
+      (B.best?'<b class="num">'+esc(liftEstKg(B.best))+'</b><span class="tiny dim">'+esc(t('lift.from',{set:liftSetOf(id,B.best.w,B.best.reps),date:exDay(B.best.date)}))+'</span>'
+        :'<b class="num">—</b><span class="tiny dim">&nbsp;</span>')+'</div>'+
+    '<div class="exrec" data-k="est" style="grid-column:1/-1"><span class="tiny dim">'+esc(t('lift.est'))+
+      /* the same (i), named as before, opening this block's own explanation; the signed scale keeps its own */
+      (es?liftSignInfo():abbrInfo('E1RM').split("abbrSheet('E1RM')").join("liftEstInfo('"+id+"')"))+'</span>'+
+      (e?'<b class="num">'+esc(liftEstKg(e))+'</b>'+liftEstLines(e,id,r).map(l=>'<span class="tiny dim">'+esc(l)+'</span>').join('')
+        :'<b class="num">—</b><span class="tiny dim">'+(!r?'&nbsp;':B.last<addDays(today(),-LIFT_RECENT)?esc(t('lift.noRecent',{wk:Math.round(LIFT_RECENT/7),date:exDay(B.last)})):esc(t('lift.none',{max:EST_ROUGH_REPS,wk:Math.round(LIFT_RECENT/7)})))+'</span>')+'</div></div>';
   if(B.target)h+='<p class="sm exgoal" data-k="target" style="margin:8px 0 0;color:var(--ok)">'+esc(t('lift.target',{lo:liftKg(B.target.lo),hi:liftKg(B.target.hi)}))+'</p>';
   h+='<div class="exrecs" style="margin-top:10px">'+
-    (P.bsv?'<div class="exrec"><span class="tiny dim">'+esc(tr('Найкращий сет'))+'</span><b class="num">'+esc(fmtNum(+P.bsvS.split(' кг × ')[0]))+'<i>'+esc(tr('кг'))+' × '+esc(P.bsvS.split(' кг × ')[1]||'')+'</i></b><span class="tiny dim">&nbsp;</span></div>':'')+
+    (P.bsv?'<div class="exrec"><span class="tiny dim">'+esc(t('lift.bestSet'))+'</span><b class="num">'+esc(W(P.bsw))+'<i>'+esc(t('lift.setUnit',{reps:P.bsr}))+'</i></b><span class="tiny dim">&nbsp;</span></div>':'')+
     tile('Обʼєм за сесію',P.bses?Math.round(P.bses).toLocaleString(LOC()):'—',P.bses?'кг':'',P.bsesD)+'</div>';
   const reps=Object.keys(B.reps).map(Number).sort((a,b)=>a-b);
   if(reps.length)h+='<div class="sectitle">'+esc(t('lift.repsHead'))+'</div><div class="exreps">'+
-    reps.map(n=>{const x=B.reps[n];return'<div class="exrep" data-n="'+n+'"><span class="tiny dim">'+esc(t('lift.reps',{n}))+'</span><b class="num">'+liftKg(x.w)+'<i>'+esc(t('lift.kgU'))+'</i></b>'+
+    reps.map(n=>{const x=B.reps[n];return'<div class="exrep" data-n="'+n+'"><span class="tiny dim">'+esc(t('lift.reps',{n}))+'</span><b class="num">'+W(x.w)+'<i>'+esc(t('lift.kgU'))+'</i></b>'+
       '<span class="tiny dim">'+esc(exDay(x.date))+'</span></div>'}).join('')+'</div>';
   return h;
 }
@@ -179,11 +223,15 @@ function exTabSet(v){exViewSet('tab',v==='tech'?'tech':'stats');const y=window.s
 /* History: folded to one row; open, one row per session; a session opened shows its sets. */
 function exHistSet(open){exViewSet('hist',open?'1':'0');const y=window.scrollY;render();window.scrollTo(0,y)}
 function exHistOne(sid){exViewSet('histOne',exView('histOne','')===sid?'':sid);const y=window.scrollY;render();window.scrollTo(0,y)}
+/* The best set of a session is the highest on the signed scale (the coordinator, 20 Dec, by Ivan's scale):
+   for an assisted movement the least help, −5 before −13; for every other the most weight. Ties go to
+   more reps. */
 function exHistSum(en){
-  const work=en.sets.filter(x=>!x.warm);
-  const best=work.reduce((b,x)=>!b||(+x.w||0)>(+b.w||0)||((+x.w||0)===(+b.w||0)&&(+x.reps||0)>(+b.reps||0))?x:b,null);
+  const work=en.sets.filter(x=>!x.warm), id=en.exId, sg=liftSigned(id), sw=x=>sg?liftSignW(id,x.w):(+x.w||0);
+  const best=work.reduce((b,x)=>!b||sw(x)>sw(b)||(sw(x)===sw(b)&&(+x.reps||0)>(+b.reps||0))?x:b,null);
   if(!best)return t('exp.histSets',{n:work.length});
-  const set=(+best.w||0)>0?liftSet(+best.w,best.reps):t('lift.reps',{n:best.reps});
+  const set=sg&&(+best.w||0)?liftSetOf(id,best.w,best.reps):
+    (+best.w||0)>0?liftSet(+best.w,best.reps):t('lift.reps',{n:best.reps});
   return t('exp.histRow',{n:work.length,set});
 }
 function exHistHTML(id){
@@ -199,7 +247,7 @@ function exHistHTML(id){
     rows.push(uiRow({label:esc(exDay(s.date)),sub:esc([s.dayName||'',exHistSum(en)].filter(Boolean).join(' · ')),raw:true,cls:'exhrow',
       onclick:"exHistOne(this.dataset.s)",attr:'data-s="'+esc(sid)+'" aria-expanded="'+on+'"',end:icon(on?'up':'down',16)}));
     if(on)rows.push('<div class="k-row exhsets"><span class="tiny muted">'+en.sets.map(x=>
-        (x.warm?'<span class="dim">W </span>':'')+fmtNum(x.w)+'×'+x.reps+(x.fail?' <span class="dim">до відмови</span>':(x.rir!==''&&x.rir!=null?' <span class="dim">@'+(x.rir>=5?'5+':x.rir)+'</span>':''))
+        (x.warm?'<span class="dim">W </span>':'')+(liftSigned(id)?liftSgn(liftSignW(id,x.w),true):fmtNum(x.w))+'×'+x.reps+(x.fail?' <span class="dim">'+esc(t('lift.toFail'))+'</span>':(x.rir!==''&&x.rir!=null?' <span class="dim">@'+(x.rir>=5?'5+':x.rir)+'</span>':''))
       ).join(' · ')+'</span></div>');
   });
   return h+uiList(rows);
@@ -255,9 +303,10 @@ function viewExBody(ex){
     /* A movement never done: the chart says so, and the technique is one tap away. */
     if(!ST.sessions.some(s=>s.entries.some(e=>e.exId===id)))
       h+='<div class="extotech">'+uiBtn(t('exp.toTech'),"exTabSet('tech')")+'</div>';
-    const tb=exTable(rows);
+    const tb=exTable(rows,id);
     if(tb)h+=tb;
     h+=exRecords(P,id);
+    h+=exFamCard(id);
     h+=exBestsHTML(P,id);
 
     /* notes: the text is put in after the draw (afterRenderEx), because the
@@ -877,3 +926,53 @@ function fillPick(){
   if(pl){pl.innerHTML=tr(pickBody(searchNow()));if(pl.parentNode)pl.parentNode.scrollTop=0}
 }
 function filterPick(){fillPick()}
+
+/* ---------- the signed scale: its (i), the family card and its chart ----------
+   Ivan, 15 Dec: «В гравітрона там мінусові данні -5 чи 13 кг це треба вказувати»,
+   «Підтягування йде також або з власною вагою, або з додатковою або в гравітроні»,
+   «Роби як вважаю за потрібним … буде професійно». */
+function liftSignInfo(){
+  return uiInfo({label:t('lift.signInfo'),onclick:'event.stopPropagation();event.preventDefault();liftSignSheet()'});
+}
+function liftSignSheet(){
+  sheet('<h3>'+esc(t('lift.signTitle'))+'</h3><p class="sm">'+esc(t('lift.signWhat'))+'</p>'+
+    '<p class="sm num">'+esc(t('lift.signPlus',{v:liftSgn(11,true),a:fmtNum(11)}))+'</p>'+
+    '<p class="sm num">'+esc(t('lift.signZero',{v:liftSgn(0,true)}))+'</p>'+
+    '<p class="sm num">'+esc(t('lift.signMinus',{v:liftSgn(-5,true),a:fmtNum(5)}))+'</p>'+
+    '<p class="sm muted">'+esc(t('lift.signHow'))+'</p>');
+}
+const LIFT_FAM_KEY={pullup:'lift.famPullup',chinup:'lift.famChinup',dip:'lift.famDip'};
+const liftKind=id=>t(exAsst(id)?'lift.kindAsst':(/weighted/.test(id)?'lift.kindAdd':'lift.kindBw'));
+/* One line of strength across the ways the movement is loaded, shown on the
+   page of each member once two of them have been trained (famBests). */
+function exFamCard(id){
+  const F=famBests(id); if(!F||!F.real)return'';
+  const pts=F.series.map(p=>({l:fmtD(p.date),v:p.v}));
+  const tile=(k,lab,v,unit,sub)=>'<div class="exrec" data-k="'+k+'"><span class="tiny dim">'+lab+'</span><b class="num">'+esc(v)+'<i>'+esc(unit)+'</i></b><span class="tiny dim">'+esc(sub)+'</span></div>';
+  return'<div class="sectitle">'+esc(t(LIFT_FAM_KEY[F.fam]))+'</div><div class="card exfam" data-fam="'+esc(F.fam)+'">'+uiStack(
+    '<div class="tiny dim">'+esc(t('lift.famNote'))+'</div>',
+    '<div class="chartbox">'+liftSignChart(pts,t('exp.mE1rmBw'))+'</div>',
+    '<div class="exrecs">'+
+      tile('freal',esc(t('lift.real')),liftSgn(F.real.v,true),t('lift.setUnit',{reps:F.real.reps}),t('lift.kindDate',{kind:liftKind(F.real.exId),date:exDay(F.real.date)}))+
+      (F.est?tile('fest',esc(t('lift.est'))+liftSignInfo(),t('lift.signKg',{v:liftSgn(F.est.sig,true)}),'',
+        t('lift.from',{set:t('lift.set',{w:liftSgn(F.est.v,true),reps:F.est.reps}),date:exDay(F.est.date)})):'')+
+    '</div>')+'</div>';
+}
+/* A line on the signed scale: the same look as lineChart (ui/charts.js), with
+   0 — bodyweight — drawn as its own line, and the labels signed with a real
+   minus and a plus, as every number on the scale is written. */
+function liftSignChart(pts,label){
+  if(pts.length<2)return'<p class="muted sm center" style="padding:18px 0">'+esc(t(pts.length?'lift.chartTwo':'exp.empty'))+'</p>';
+  const W=320,H=130,L=44,R=8,T=12,B=22, v=pts.map(p=>p.v);
+  const mn=Math.min.apply(null,v), mx=Math.max.apply(null,v), span=Math.max(mx-mn,2), pad=span*0.15;
+  const y0=mn-pad, y1=mx+pad, X=i=>L+i*(W-L-R)/(pts.length-1), Y=x=>T+(1-(x-y0)/(y1-y0))*(H-T-B);
+  const shown=0>y0&&0<y1?[0]:[]; [mx,mn].forEach(x=>{if(!shown.some(y=>Math.abs(Y(y)-Y(x))<13))shown.push(x)});   /* bodyweight first, then the top and the bottom where they do not overlap it */
+  const g=shown.map(x=>{const y=Y(x).toFixed(1);return'<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="currentColor" stroke-width="'+(x===0?1:.5)+'" opacity="'+(x===0?.45:.18)+'"/>'+
+    '<text x="'+(L-5)+'" y="'+(+y+3.5)+'" font-size="12" text-anchor="end" fill="var(--fg-3)">'+liftSgn(x,true)+'</text>'}).join('');
+  const d=pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p.v).toFixed(1)).join(' ');
+  const dots=pts.map((p,i)=>'<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="'+(i===pts.length-1?3.4:2)+'" fill="var(--hi)"/>').join('');
+  const lb=[0,pts.length-1].map(i=>'<text x="'+X(i).toFixed(1)+'" y="'+(H-6)+'" font-size="12" text-anchor="'+(i?'end':'start')+'" fill="var(--fg-3)">'+esc(pts[i].l)+'</text>').join('');
+  return'<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(label)+'" style="color:var(--fg-2)">'+g+
+    '<path d="'+d+' L '+X(pts.length-1).toFixed(1)+' '+(H-B)+' L '+L+' '+(H-B)+' Z" fill="var(--hi)" opacity=".06"/>'+
+    '<path d="'+d+'" fill="none" stroke="var(--hi)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'+dots+lb+'</svg>';
+}

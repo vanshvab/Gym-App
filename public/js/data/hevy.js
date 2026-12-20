@@ -279,6 +279,40 @@ const HEVY_ALIAS={
    kept — the sets are real — but it is not an exercise missing a muscle, and
    the import must not nag about it. */
 const HEVY_NOT_A_MOVEMENT={'warm up':1,'cardio':1,'stretching':1,'cool down':1};
+/* Cardio Hevy logs under the machine or the sport, and the activity type it
+   is here (domain/activities.js). These become activities, not movements
+   (audit H5, 15 Dec): as movements they were custom exercises with no muscle,
+   and the import asked which muscle "Cycling" trains. The titles are Hevy's
+   cardio library as the app lists it; none is in Ivan's export, so a title
+   not here still goes the old way, as a movement. */
+const HEVY_CARDIO={'cycling':'bike','outdoor cycling':'bike','walking':'walk','running':'run','hiking':'hike',
+  'treadmill':'treadmill','spinning':'spin','air bike':'spin','stationary bike':'spin','swimming':'swim',
+  'elliptical trainer':'other','elliptical':'other','stair machine':'other','stair machine floors':'other',
+  'stair machine steps':'other','rowing machine':'other','jump rope':'other','skiing':'ski','snowboarding':'snowboard'};
+const hevyCardio=title=>{const k=fullKey(title).replace(/[()]/g,' ').replace(/\s+/g,' ').trim();return HEVY_CARDIO[k]||null};
+/* A workout whose start was moved in Hevy, found by its title on the same
+   day: an hour either way is still the same workout. Two workouts of one
+   title an hour apart on one day are not how anyone trains. */
+const HEVY_SAME_START_MS=60*60000;
+const MILE_KM=1.609344;                // the international mile, exactly
+/* A workout updated from the file keeps what the person answered here about
+   it: a set they said is real loses its question mark for good, and what an
+   entry or a set carries that the file does not write (a note on the swap, a
+   rating) stays — matched by place, the same movement and the same numbers. */
+function hevyCarry(was,now){
+  now.forEach((e,i)=>{
+    const o=was[i]; if(!o||o.exId!==e.exId)return;
+    Object.keys(o).forEach(k=>{if(k!=='sets'&&!(k in e))e[k]=o[k]});
+    e.sets.forEach((x,j)=>{
+      const y=(o.sets||[])[j]; if(!y||+y.w!==+x.w||+y.reps!==+x.reps)return;
+      if(x.odd&&!y.odd)delete x.odd;
+      Object.keys(y).forEach(k=>{if(k!=='odd'&&!(k in x))x[k]=y[k]});
+    });
+  });
+}
+/* What decides whether a workout changed: its movements and sets, as values. */
+const sessShape=entries=>(entries||[]).map(e=>[e.exId,e.v||null,e.ss||null,e.note||'',
+  (e.sets||[]).map(x=>[+x.w||0,+x.reps||0,x.rir===''||x.rir==null?'':+x.rir,!!x.warm,!!x.fail,!!x.drop,+x.km||0,+x.sec||0])]);
 
 /* Built once: the catalogue by name, and by name without the bracket. */
 let _byName=null,_byBare=null;
@@ -377,6 +411,11 @@ function guessMuscle(name){
    Matching them the old way — bracket stripped — is how four shrugs became
    one. */
 function resolveExercise(title,made){
+  /* A name the person has already settled once — in a program import, a
+     workout read from a photo — means what they said (ST.exAliases,
+     data/ex-match.js), here too (audit H4). */
+  const al=typeof exmAlias==='function'?exmAlias(title):null;
+  if(al)return{exId:al.id,v:null};
   const hit=matchHevy(title);
   if(hit)return{exId:hit.ex.id,v:hit.v};
   const fk=fullKey(title);
@@ -447,18 +486,50 @@ function hevyDate(s){
    who covers what; `imp` is what undo goes by, so a weigh-in corrected by
    hand or taken over by a later file is no longer this import's to remove.
 
-   Files chosen together share `group`. Kept to the last thirty files. */
+   Files chosen together share `group`.
+
+   An entry taken back stays on the list, marked `undone` (audit G1, 15 Dec):
+   the mark is what tells every other device that whatever still carries its
+   `imp` is to go (syncSweepUndone in data/sync.js) — weigh-ins, tape and the
+   watch's days have no id a tombstone could name — and the same undo can be
+   run again on anything that comes back. Every import still standing is
+   kept, however many files later: the cap of thirty used to drop the oldest
+   one's entry and with it the only way to take that file back (audit L1).
+   Of the ones taken back, the newest thirty are kept. */
+const IMPORT_UNDONE_KEEP=30;
 function newImportBatch(kind,name,o){
   o=o||{};
   if(!ST.imports)ST.imports=[];
-  const b={id:'i'+uid(),v:2,kind:kind,name:String(name||''),at:Date.now(),
+  const now=Date.now();
+  const b={id:'i'+uid(),v:2,kind:kind,name:String(name||''),at:now,when:now,
            app:o.app||'',group:o.group||null,
            sessions:[],ex:[],bw:[],ms:[],msf:[],food:[],acts:[],daily:[],
            was:{bw:[],ms:[],food:[],daily:[]}};
   ST.imports.unshift(b);
-  ST.imports=ST.imports.slice(0,30);
+  let undone=0;
+  ST.imports=ST.imports.filter(x=>{
+    if(!x||!x.undone||++undone<=IMPORT_UNDONE_KEEP)return true;
+    dropRec('imp',x.id); return false;
+  });
   return b;
 }
+/* When the file was imported: `at` moves when the entry is taken back, so
+   the newer decision wins a merge whole (data/sync.js). */
+const importWhen=b=>(b&&(b.when||b.at))||0;
+/* How much of what an import wrote is still here. */
+function importLeft(b){
+  if(!b)return 0;
+  const id=b.id, mine=x=>x&&x.imp===id;
+  let n=ST.sessions.filter(mine).length+(ST.food.log||[]).filter(mine).length+
+        (ST.activities||[]).filter(mine).length+(ST.profile.bw||[]).filter(mine).length;
+  (ST.profile.ms||[]).forEach(r=>{if(r&&r.imp&&typeof r.imp==='object')for(const k in r.imp)if(r.imp[k]===id)n++});
+  const daily=ST.daily||{}; for(const d in daily)if(mine(daily[d]))n++;
+  return n;
+}
+/* The entries the person can still act on: every import standing, and one
+   taken back of which something has come back since. */
+const importLive=b=>!!b&&(!b.undone||importLeft(b)>0);
+const importsLive=()=>(ST.imports||[]).filter(importLive);
 function undoImport(id){
   const b=(ST.imports||[]).find(x=>x.id===id);
   if(!b)return null;
@@ -468,6 +539,13 @@ function undoImport(id){
   b.bw.forEach(x=>W[x]=1); b.ms.forEach(x=>M[x]=1); (b.food||[]).forEach(x=>F[x]=1);
   const out={sessions:0,ex:0,bw:0,ms:0,food:0,foodDays:0,back:0,acts:0,days:0};
   if(typeof garminUndo==='function')garminUndo(b,out);
+  /* a workout this file updated (it had been edited in Hevy) goes back to how it was */
+  (was.sess||[]).forEach(o=>{
+    const x=ST.sessions.find(s=>s.id===o.id); if(!x)return;
+    x.entries=o.entries; x.started=o.started; x.durationMin=o.durationMin; x.date=o.date;
+    if(o.hevy)x.hevy=o.hevy; if(o.ext)x.ext=o.ext;
+    out.back++;
+  });
   /* Taking an import back is a deletion like any other and has to travel,
      or the next merge brings the whole file back from the other device. */
   ST.sessions=ST.sessions.filter(x=>{if(S[x.id]){dropRec('sess',x.id);out.sessions++;return false}return true});
@@ -482,6 +560,7 @@ function undoImport(id){
   /* tape: field by field — a day can hold a waist from one file and a neck
      from another */
   let ms=ST.profile.ms||[];
+  const msRows0=ms.length;
   if(v2){
     const hit={};
     (b.msf||[]).forEach(x=>{
@@ -503,6 +582,7 @@ function undoImport(id){
     ms=ms.filter(x=>!M[x.date]);
   }
   ST.profile.ms=ms.sort((x,y)=>x.date<y.date?1:-1);
+  const msRowsGone=Math.max(0,msRows0-ms.length);
   /* food: this file's entries go; a day it displaced comes back whole, unless
      another import has since put its own food on that day */
   const gone={};
@@ -513,8 +593,12 @@ function undoImport(id){
   (was.food||[]).forEach(o=>{if(!taken[o.date]){ST.food.log.push(o);back[o.date]=1}});
   out.back+=Object.keys(back).length;
 
-  dropRec('imp',id);                       // or the undone import is on the list again tomorrow
-  ST.imports=ST.imports.filter(x=>x.id!==id);
+  /* Kept, marked: see newImportBatch. `at` is when the person decided, so the
+     taken-back entry wins over the standing one when two copies merge. */
+  const N=b.undoneN||{bw:0,ms:0};
+  N.bw+=out.bw; N.ms+=msRowsGone;
+  if(!b.when)b.when=b.at;
+  b.undone=Date.now(); b.at=b.undone; b.undoneN=N;
   /* what other files hold of this one's — records it lost to them — went
      with it, and must not come back when they are undone in their turn */
   ST.imports.forEach(o=>{if(o.was)['bw','ms','food','daily'].forEach(k=>{o.was[k]=(o.was[k]||[]).filter(r=>r.imp!==id)})});
@@ -524,7 +608,7 @@ function undoImport(id){
 }
 /* Everything chosen together, newest first. */
 function undoImportGroup(group){
-  const ids=(ST.imports||[]).filter(b=>b.group===group).map(b=>b.id);
+  const ids=importsLive().filter(b=>b.group===group).map(b=>b.id);
   const tot={sessions:0,ex:0,bw:0,ms:0,food:0,foodDays:0,back:0,acts:0,days:0};
   ids.forEach(id=>{const r=undoImport(id);if(r)Object.keys(tot).forEach(k=>tot[k]+=r[k]||0)});
   return ids.length?tot:null;
@@ -555,7 +639,7 @@ function undoImportSheet(id,group){
     '<button class="btn block primary" style="margin-top:14px" onclick="closeSheet();render()">Готово</button>');
 }
 function lastImport(kind){
-  return (ST.imports||[]).find(b=>!kind||b.kind===kind)||null;
+  return (ST.imports||[]).find(b=>!b.undone&&(!kind||b.kind===kind))||null;
 }
 
 /* ---------- workouts: the writing ----------
@@ -571,42 +655,76 @@ function workoutsRun(text,batch,a){
         iType=col('type'), iW=col('w'), iR=col('reps'), iRpe=col('rpe'),
         iKm=col('km'), iSec=col('sec');
   if(iStart<0||iEx<0)throw new Error('це не схоже на експорт '+app);
-  const lb=map.wUnit==='lb';
+  /* A weight column the mapping names and the file does not have: every set
+     would go in as 0 kg, and a second import could not mend it, because the
+     workouts would then be here already (audit H1). Refused, and said. */
+  if(c.w&&iW<0)throw new Error(t('imp.noWeightCol',{col:c.w}));
+  const lb=map.wUnit==='lb'||(!map.wUnit&&/lb/i.test(c.w||''));
+  const mi=map.dUnit==='mi'||/mile/i.test(c.km||'');
 
   const made=[], byStart={}; made.app=app;
   for(let i=0;i<rows.length;i++){
     const r=rows[i]; if(!r[iStart]||!r[iEx])continue;
     (byStart[r[iStart]]=byStart[r[iStart]]||[]).push(r);
   }
-  const have={}; ST.sessions.forEach(s=>{ if(s.hevy)have[s.hevy]=1; if(s.ext)have[s.ext]=1 });
-  let added=0, skipped=0; const frag=[], odd=[];
+  /* What is here already, by the app's own key for a workout — and, for one
+     whose start was moved in the other app afterwards, by its title near
+     that time (below). */
+  const have={}, byTitle={};
+  ST.sessions.forEach(s=>{
+    if(s.hevy)have[workoutKey('Hevy',s.hevy)]=s; if(s.ext)have[s.ext]=s;
+    if((s.src||(s.hevy?'Hevy':''))===app&&s.started)(byTitle[s.date+'|'+(s.dayName||'')]=byTitle[s.date+'|'+(s.dayName||'')]||[]).push(s);
+  });
+  const seen=new Set(), gone=new Set(ST.extGone||[]);
+  const haveAct={}; (ST.activities||[]).forEach(x=>{if(x&&x.ext)haveAct[x.ext]=1});
+  let added=0, skipped=0, updated=0; const frag=[], odd=[];
+  batch.was.sess=batch.was.sess||[];
 
   Object.keys(byStart).forEach(start=>{
     const key=workoutKey(app,start);
-    if(have[key]){skipped++;return}
     const rs=byStart[start], day=parseDay(start,map.order);
     if(!day)return;
     let d=hevyDate(start);
     if(!d||iso(d)!==day)d=new Date(day+'T00:00:00');   // a date the engine reads another way: the day stands
     const end=iEnd>=0?hevyDate(rs[0][iEnd]):null;
-    const entries=[], order=[], mine=[];   // mine: this session's unbelievable sets
+    const title=(iTitle>=0?rs[0][iTitle]:'')||app;
+    /* The workout as it stands here: by its key, else the same title on the
+       same day started within the hour — a start moved in Hevy is the same
+       workout, not a second one (audit H2, 15 Dec: two copies of 6 May,
+       its volume counted twice). */
+    let old=have[key]||null;
+    if(!old)old=(byTitle[iso(d)+'|'+title]||[]).find(s=>!seen.has(s.id)&&Math.abs(+s.started-d.getTime())<=HEVY_SAME_START_MS)||null;
+    if(old&&seen.has(old.id)){skipped++;return}
+    const entries=[], mine=[], cardio={};   // mine: this session's unbelievable sets
+    let last=null, en=null;
     rs.forEach(r=>{
       const name=r[iEx];
-      if(order.indexOf(name)<0){
-        order.push(name);
-        const res=resolveExercise(name,made);
-        entries.push({exId:res.exId,v:res.v||null,sets:[],
-          note:(iNote>=0?r[iNote]:'')||'',rest:ST.settings.rest,fb:null,
-          ss:(iSS>=0&&r[iSS])?('hv'+r[iSS]):null});
-      }
-      const en=entries[order.indexOf(name)];
-      /* collected per session; stamped with its id once the session exists */
       const type=String(iType>=0?r[iType]:'').toLowerCase();
       let w=(iW>=0?parseNum(r[iW]):0)||0; const reps=Math.round((iR>=0?parseNum(r[iR]):0)||0);
       if(lb)w=Math.round(w*LB*100)/100;
       /* Cardio and holds come as distance and seconds with no reps. They used
          to be dropped here, so a treadmill session arrived empty. */
-      const km=iKm>=0?Math.round((parseNum(r[iKm])||0)*100)/100:0, sec=iSec>=0?Math.round(parseNum(r[iSec])||0):0;
+      let km=iKm>=0?(parseNum(r[iKm])||0):0; if(mi)km*=MILE_KM; km=Math.round(km*100)/100;
+      const sec=iSec>=0?Math.round(parseNum(r[iSec])||0):0;
+      /* Cardio Hevy names by the machine or the sport is an activity, not a
+         movement with no muscle to ask about (audit H5) — one per kind in
+         the workout, its minutes and distance added up. */
+      const ck=hevyCardio(name);
+      if(ck){
+        const c=cardio[name]||(cardio[name]={type:ck,name:String(name).trim().slice(0,60),sec:0,km:0});
+        c.sec+=sec; c.km+=km; return;
+      }
+      /* Each run of rows of one movement is one entry, in the file's order. The
+         same movement again after another one is a second entry with its own
+         superset and note (audit H8), not folded into the first. */
+      if(name!==last){
+        last=name;
+        const res=resolveExercise(name,made);
+        en={exId:res.exId,v:res.v||null,sets:[],
+          note:(iNote>=0?r[iNote]:'')||'',rest:ST.settings.rest,fb:null,
+          ss:(iSS>=0&&r[iSS])?('hv'+r[iSS]):null};
+        entries.push(en);
+      }
       if(!reps&&!w&&!km&&!sec)return;
       const rpe=iRpe>=0?parseFloat(r[iRpe]):NaN;
       /* A hand-typed row gets questioned; this one used to be swallowed
@@ -617,25 +735,57 @@ function workoutsRun(text,batch,a){
          nobody has answered, so these sets arrive visibly unresolved. */
       const sx=exById(en.exId), bad=(km||sec)&&!reps?null:oddValue(w,reps,sx?sx.eq:'other');
       if(sx&&sx.custom&&!sx.track&&!reps&&(km||sec))sx.track=km?'dist':'time';
+      /* RPE 8.5 is 1.5 in reserve, not 2 (audit H6). RPE 10 is no rep left in
+         reserve, which is not the same as a rep failed: `fail` is Hevy's own
+         "failure" set type only. A drop set keeps its type (it counts as it
+         always did: some of Ivan's "dropset" rows are not drops). */
       const st={w,reps,
         rir:isNaN(rpe)?'':clamp(Math.round((10-rpe)*2)/2,0,5),   /* RPE 8.5 is 1.5 in reserve, not 2 (audit T15) */
         done:true, warm:type.indexOf('warm')>=0,
-        fail:type.indexOf('fail')>=0||(!isNaN(rpe)&&rpe>=10)};
+        fail:type.indexOf('fail')>=0};
+      if(type.indexOf('drop')>=0)st.drop=true;
       if(km)st.km=km; if(sec)st.sec=sec;
       if(bad){st.odd=bad;mine.push({ex:sx?sx.name:name,w:w,reps:reps,why:bad,set:st})}
       en.sets.push(st);
     });
+    Object.keys(cardio).forEach(n=>{
+      const c=cardio[n], ext='hevy:'+key+'|'+n;
+      if(haveAct[ext]||gone.has(ext)||(!c.sec&&!c.km))return;
+      const id=uid(), o={id:id,type:c.type,date:iso(d),t:pad2(d.getHours())+':'+pad2(d.getMinutes()),
+        ext:ext,name:c.name,source:'hevy',src:app,imp:batch.id};
+      if(c.sec)o.dur=Math.round(c.sec/6)/10;
+      if(c.km)o.dist=Math.round(c.km*100)/100;
+      acts().push(o); (batch.acts=batch.acts||[]).push(id); haveAct[ext]=1;
+    });
     const clean=entries.filter(e=>e.sets.length);
-    if(!clean.length)return;
+    if(!clean.length){if(old)skipped++;return}
+    if(old){
+      seen.add(old.id);
+      /* The same workout. Edited in Hevy since — a set corrected, a movement
+         added — the file is the later word (domain/imports.js, "the same app
+         twice"): its entries replace these, and the ones replaced are kept in
+         this import's ledger so undo puts them back. */
+      const same=JSON.stringify(sessShape(old.entries))===JSON.stringify(sessShape(clean))&&old.hevy===(app==='Hevy'?start:old.hevy);
+      if(same){skipped++;return}
+      batch.was.sess.push({id:old.id,entries:old.entries,hevy:old.hevy||null,ext:old.ext||null,
+        started:old.started,durationMin:old.durationMin,date:old.date});
+      hevyCarry(old.entries,clean);
+      old.entries=clean; old.started=d.getTime(); old.date=iso(d);
+      if(end)old.durationMin=Math.max(0,Math.round((end-d)/60000));
+      if(app==='Hevy')old.hevy=start; else old.ext=key;
+      have[key]=old; updated++;
+      mine.forEach(function(o){odd.push({id:old.id,date:old.date,name:title,ex:o.ex,w:o.w,reps:o.reps,why:o.why})});
+      return;
+    }
     const sid=uid(); batch.sessions.push(sid);
     /* Now the session has an id, the marked sets can be pointed at. */
     mine.forEach(function(o){
-      odd.push({id:sid,date:iso(d),name:(iTitle>=0?rs[0][iTitle]:'')||app,
+      odd.push({id:sid,date:iso(d),name:title,
         ex:o.ex,w:o.w,reps:o.reps,why:o.why});
     });
     const sess={id:sid,date:iso(d),started:d.getTime(),
       mesoId:null,week:0,dayIdx:0,
-      dayName:(iTitle>=0?rs[0][iTitle]:'')||app,
+      dayName:title,
       durationMin:end?Math.max(0,Math.round((end-d)/60000)):0,
       entries:clean,src:app,imp:batch.id};
     if(app==='Hevy')sess.hevy=start; else sess.ext=key;
@@ -646,7 +796,7 @@ function workoutsRun(text,batch,a){
     const work=sum(clean.map(e=>e.sets.filter(x=>!x.warm).length));
     if(work<FRAG_SETS){sess.frag={ok:false,why:'sets',n:work,by:'rule'};frag.push({id:sid,date:sess.date,name:sess.dayName,n:work})}
     ST.sessions.push(sess);
-    have[key]=1; added++;
+    seen.add(sid); have[key]=sess; added++;
   });
 
   /* a copy of a workout already here under an older key folds into it */
@@ -660,7 +810,7 @@ function workoutsRun(text,batch,a){
   /* Still worth asking about only if it is a real movement, has no muscle,
      and the relink above did not just fold it into the catalogue. */
   const noMuscle=made.filter(e=>!e.pri.length&&!e.nomus&&ST.customEx.some(c=>c.id===e.id));
-  return{added:added,skipped:skipped,made:made.length,fixed:fixed,
+  return{added:added,skipped:skipped,updated:updated,made:made.length,fixed:fixed,
          noMuscle:noMuscle.map(e=>({id:e.id,name:e.name})),frag:frag,odd:odd};
 }
 /* The result of a workout import, as the sheet shows it. */
@@ -668,6 +818,7 @@ function workoutsResultHtml(res){
   const big=(l,n)=>'<div><div class="tiny dim">'+l+'</div><b class="num" style="font-family:var(--font-display);font-size:24px">'+n+'</b></div>';
   let h='<div class="card" style="margin-top:12px"><div class="row" style="gap:20px">'+
     big('Додано',res.added)+big('Вже було',res.skipped)+big('Нових вправ',res.made)+'</div></div>';
+  if(res.updated)h+='<p class="muted sm" style="margin-top:14px">'+esc(t('imp.wkUpdated',{n:res.updated}))+'</p>';
   const fixed=res.fixed||{moved:[],merged:[]};
   if(fixed.moved.length||fixed.merged.length){
     h+='<p class="muted sm" style="margin-top:14px">Підвʼязано до бази: '+fixed.moved.length+
@@ -692,9 +843,11 @@ function workoutsResultHtml(res){
 /* One Hevy workout file, straight in: the path the tests and any caller with
    the text already in hand use. The way in for a person is importFilesSheet(). */
 function hevyImport(text){
-  const a=importAdapter('hevy-workouts'), tbl=parseTable(text);
+  const tbl=parseTable(text);
   if(!tbl.rows.length)throw new Error('файл порожній');
-  if(a.sniff(tbl.head,tbl.rows)==null)throw new Error('це не схоже на експорт Hevy');
+  /* kg or pounds: the export names its weight column by the unit (audit H1) */
+  const a=['hevy-workouts','hevy-workouts-lb'].map(importAdapter).find(x=>x&&x.sniff(tbl.head,tbl.rows)!=null);
+  if(!a)throw new Error('це не схоже на експорт Hevy');
   const batch=newImportBatch('workouts','тренування',{app:'Hevy'});
   const res=bulkWrite(()=>a.run(text,batch));
   sheet('<h3>Імпорт завершено</h3>'+workoutsResultHtml(res)+
