@@ -99,6 +99,13 @@ for(const lang of ['en','uk']){
     const review=await p.page.evaluate(()=>{const dr=piDraftNow();return{draft:dr&&JSON.parse(JSON.stringify(dr)),bad:(document.querySelector('.pistate.bad')||{}).innerText||null,
       shape:dr&&draftShape(dr),text:document.body.innerText,plan:dr&&(x=>({days:x.days.length,weeks:x.weeks,queue:(x.queue||[]).length,
         wk:x.days[0].slots.map(s=>s.wk),dlw:x.days[0].slots.map(s=>s.dlw),startRIR:x.startRIR,endRIR:x.endRIR}))(draftToPlan(dr))}});
+    /* The wait above also ends on the error card. Building from there has no
+       draft to build from, and on a loaded CI (PR #223, 20 Dec, uk) the red
+       said only "Cannot read properties of undefined (reading 'days') at
+       piMakeMissing" — the reason the read failed was lost. Stop here and
+       say it: the card's words and the reason the screen holds. */
+    if(!review.draft)throw new Error('the read did not reach the check screen: '+JSON.stringify({card:review.bad,
+      read:await p.page.evaluate(()=>PIMP&&PIMP.read||null),nav:await p.page.evaluate(()=>NAV.map(x=>x.screen))}));
     /* create → the builder → start */
     await p.page.evaluate(()=>piBuild());
     await p.page.waitForFunction(()=>typeof MB!=='undefined'&&MB&&MB.days&&MB.days.length,null,{timeout:8000});

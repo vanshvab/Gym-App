@@ -19,11 +19,15 @@ for the order to be his own («можливість налаштовувати �
   the tile fades, nothing slides. Built in screen-health.js because ui/drag-sort.js is vertical and in the design zone.
 - Weight tile: logged today, the change since the weigh-in before («−0,6 кг з 13 груд.», English «… vs 13 Dec» because
   «since» did not fit one line), with a tick; the first weigh-in, «N кг сьогодні»; not logged, the last one and its day.
-- Strip gap = page margin (18 px) and an end spacer, so no tile is cut at the left edge at any stop
-  (test/day-strip-weight.test.js).
+- Strip gap --sp-3 (12 px; Ivan, 20 Dec: «трошки меншими») and no spacer at the end: scrolled to the end, only the page
+  margin follows the last tile («місце на дві плитки. Навіщо?»). A tile snaps with the gap before it
+  (scroll-margin-left), the first at the page margin, so no sliver shows at a stop; the end itself may cut a tile.
 - Tests: `test/health-today-order.test.js` (real touch through CDP: actions, tap vs swipe vs hold, reload, dot, hidden
   tile, edge scroll, reduce-motion), a row in state-persists, `settings.todayOrder` in sync-picks.
 
+## Decided against (Ivan, 20 Dec)
+- Other ways to reorder (VoiceOver actions, a «Змінити порядок» list): no; holding and dragging stays the only way.
+- Hiding tiles: no («Просто людина перетягне наперед»).
+
 ## Open
-- No keyboard or VoiceOver way to reorder the tiles yet.
 - Not tried on a real iPhone (Chrome touch emulation only): long-press callout suppression unverified on iOS Safari.
