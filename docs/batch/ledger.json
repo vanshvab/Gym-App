@@ -48,6 +48,18 @@
    "cost_usd": 0.0327,
    "ended": "2026-12-20T16:57:41.572Z",
    "failed": 0
+  },
+  {
+   "job": "catalogue",
+   "mode": "full",
+   "run_id": "50662692228",
+   "commit": "9fb3c1f681b6d472b2bcb68fdc0d1ec1553111d6",
+   "date": "2026-12-20T18:23:40.523Z",
+   "batch_id": "msgbatch_01QjxpKNCYuxLQgp7k6bnYMr",
+   "stage": 1,
+   "model": "claude-sonnet-5-5",
+   "status": "submitted",
+   "estimate_usd": 25.83
   }
  ]
 }
