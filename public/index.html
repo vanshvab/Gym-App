@@ -4390,10 +4390,13 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(env(safe-area-inset-top
 /* The day strip "Today", variant C (Ivan, 20 Dec): small tiles, about two and a third on screen, each
    one button - the icon at the top in its area's hue, the action word, one short line. Hold one to
    drag it (ui/screen-health.js); the lifted tile rises, the others make room. */
-/* The gap is the page's own margin, so a tile snapped to the edge leaves no sliver of the one before it; the
-   spacer at the end lets the last tile snap to the edge too (the same two rules as the cards before). */
-.ht-strip{gap:max(18px,env(safe-area-inset-left,0px));scroll-padding:0 max(18px,env(safe-area-inset-left,0px))}
-.ht-strip::after{content:'';flex:0 0 calc(100% - 146px - max(18px,env(safe-area-inset-left,0px)))}
+/* Tiles a step closer (Ivan, 20 Dec: «дуже великі відступи між іконками… трошки меншими»), and the strip ends
+   at the last tile plus the page margin, no empty room after it («коли ти долистуєш до кінця, у тебе ще місце на
+   дві плитки. Навіщо?»). A tile snaps with the gap before it, so no sliver of the one before shows; the first
+   snaps at the page margin, where it rests. */
+.ht-strip{gap:var(--sp-3);scroll-padding:0}
+.ht-strip>.ht-tile{scroll-margin-left:var(--sp-3)}
+.ht-strip>.ht-tile:first-child{scroll-margin-left:max(18px,env(safe-area-inset-left,0px))}
 .ht-tile{flex:0 0 146px;height:112px;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:space-between;
   padding:14px;border-radius:var(--r);background:var(--tile);color:var(--fg);text-align:left;min-width:0;
   -webkit-touch-callout:none;-webkit-user-select:none;user-select:none}

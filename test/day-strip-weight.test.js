@@ -84,16 +84,54 @@ const draw=(pg,a)=>pg.evaluate(a=>{
         return out}).catch(e=>{throw e});
       for(const o of r)ok(o.after===o.want&&o.before===o.want,'after a background redraw the strip shows card '+o.after+', it was on '+o.want+' (scrollLeft '+o.x+')');
     });
-    await t(L+'no work per frame: the strip has no scroll handler, and no neighbouring card is cut at the left edge at any stop',async()=>{
+    /* The end of the strip is not a stop of a tile: it ends at the last tile (Ivan, 20 Dec, below), so the tile
+       before the last ones on screen may be cut there, as at the end of any shelf. Every stop before it is held to
+       "nothing cut on the left"; the end stop is held to its own rule: the last tile ends at the page margin, every
+       tile right of the leftmost one on screen is whole, and the leftmost is cut by less than one tile (no room for a whole tile before the first whole one). */
+    await t(L+'no work per frame: the strip has no scroll handler, no card is cut at the left at any stop, and the end stop ends at the last tile',async()=>{
       await draw(pg,{kg:84.3,kcal:2400});
       const r=await pg.evaluate(async()=>{
         const row=document.querySelector('.ht-strip'),cards=[...row.querySelectorAll('.ht-tile')];
-        const out={handler:!!(row.onscroll||row.getAttribute('onscroll')),slivers:[]};
+        const out={handler:!!(row.onscroll||row.getAttribute('onscroll')),slivers:[],end:[],ends:0};
         for(let i=0;i<cards.length;i++){row.scrollTo({left:cards[i].offsetLeft-cards[0].offsetLeft,behavior:'instant'});
           await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+          const b=row.getBoundingClientRect(), pad=parseFloat(getComputedStyle(row).paddingRight);
+          if(row.scrollLeft>=row.scrollWidth-row.clientWidth-1){
+            /* the end stop */
+            const R=cards.map(c=>c.getBoundingClientRect()), last=R[R.length-1];
+            const end=Math.abs((b.right-pad)-last.right);
+            if(end>1)out.end.push(i+': the last tile ends '+Math.round(end)+' px off the page margin');
+            const vis=R.map((x,j)=>j).filter(j=>R[j].right>b.left+0.5&&R[j].left<b.right-0.5), lm=vis[0];
+            vis.forEach(j=>{if(j!==lm&&(R[j].left<b.left-0.5||R[j].right>b.right+0.5))out.end.push(i+': tile '+j+' right of the leftmost is not whole')});
+            /* "cut by less than one tile": what lies left of the first whole tile - the cut one and any gap - is
+               narrower than one tile and its gap, so no room where a whole tile could stand is left empty */
+            const whole=vis.find(j=>R[j].left>=b.left-0.5), gap=R[1].left-R[0].right, room=R[whole].left-b.left;
+            if(room>=R[whole].width+gap)out.end.push(i+': '+Math.round(room)+' px before the first whole tile, a tile or more');
+            out.ends++;
+            continue;
+          }
           cards.forEach((c,j)=>{if(j>=i)return;const x=c.getBoundingClientRect();if(x.right>1)out.slivers.push(i+':'+j+':'+Math.round(x.right))})}
         return out});
-      ok(!r.handler,'a scroll handler on the strip');ok(r.slivers.length===0,'a card to the left is cut at an edge: '+r.slivers);
+      ok(!r.handler,'a scroll handler on the strip');
+      ok(r.ends>0,'the end of the strip was never reached');ok(r.end.length===0,'the end stop: '+r.end.join('; '));
+      ok(r.slivers.length===0,'a card to the left is cut at an edge: '+r.slivers);
+    });
+    /* Ivan, 20 Dec: «коли ти долистуєш до кінця, у тебе ще місце на дві плитки. Навіщо стільки багато місця лишати?»
+       The strip had a spacer after the last tile, about 1.5 tiles wide. Scrolled to the end, the room after the last
+       tile is the page margin (18 px, or the safe area) and nothing more; and the tiles stand --sp-3 (12 px) apart
+       («дуже великі відступи між іконками… трошки меншими»). */
+    await t(L+'scrolled to the end, there is no room for two more tiles: after the last tile only the page margin',async()=>{
+      await draw(pg,{kg:84.3,kcal:2400});
+      const r=await pg.evaluate(async()=>{
+        const row=document.querySelector('.ht-strip'),cards=[...row.querySelectorAll('.ht-tile')];
+        row.scrollTo({left:row.scrollWidth,behavior:'instant'});
+        await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+        const b=row.getBoundingClientRect(),last=cards[cards.length-1].getBoundingClientRect();
+        return{room:b.right-last.right,gap:cards[1].getBoundingClientRect().left-cards[0].getBoundingClientRect().right,
+          inset:parseFloat(getComputedStyle(row).paddingRight)}});
+      ok(r.inset>=18&&r.inset<=60,'the side inset is '+r.inset);
+      ok(r.room<=r.inset+1,'empty room after the last tile: '+Math.round(r.room)+' px, the inset is '+r.inset);
+      ok(Math.abs(r.gap-12)<=0.5,'the gap between tiles is '+r.gap+' px, not 12');
     });
     await t(L+'every tile names its action and has its one line; the weight tile: "Weight", the last weight with its date, or the change since it',async()=>{
       await draw(pg,{kg:0,kcal:2400});
