@@ -54,13 +54,34 @@ export async function inviteTables(env) {
 }
 
 /* One more call of this kind by this person; false when over the limit.
-   Also counts reactions (reactions.js). */
+   Also counts reactions (reactions.js). Counted and recorded in one
+   statement, so calls sent together cannot all read the count from
+   before any of them. */
 export async function socialAllowed(env, me, kind, max, win) {
   const t = now();
   await env.DB.prepare('DELETE FROM social_hits WHERE user_id = ?1 AND kind = ?2 AND at < ?3').bind(me.id, kind, t - win).run();
-  const c = await env.DB.prepare('SELECT COUNT(*) AS n FROM social_hits WHERE user_id = ?1 AND kind = ?2').bind(me.id, kind).first();
-  if (c && c.n >= max) return false;
-  await env.DB.prepare('INSERT INTO social_hits (user_id, kind, at) VALUES (?1, ?2, ?3)').bind(me.id, kind, t).run();
+  const r = await env.DB.prepare(
+    'INSERT INTO social_hits (user_id, kind, at) SELECT ?1, ?2, ?3 WHERE (SELECT COUNT(*) FROM social_hits WHERE user_id = ?1 AND kind = ?2) < ?4'
+  ).bind(me.id, kind, t, max).run();
+  return !!(r && r.meta && r.meta.changes);
+}
+/* Per-person limits on what one account can write for other people to read.
+   Each is many times what the heaviest real use needs, and low enough that a
+   script cannot fill the database or a friend's phone with notifications:
+   - messages: 60 in 10 minutes (one every 10 s, sustained) and 1,000 a day;
+   - comments: 30 in 10 minutes and 300 a day;
+   - friend requests: 60 a day, every call counted (a "no such nickname"
+     answer too, so the route cannot stand in for the 60-an-hour lookup), and
+     at most 100 requests of one's own still waiting for an answer. */
+export const SOCIAL_LIMITS = {
+  msg:     [[60, 10 * 60 * 1000], [1000, DAY]],
+  comment: [[30, 10 * 60 * 1000], [300, DAY]],
+  request: [[60, DAY]],
+};
+export const PENDING_OUT_MAX = 100;
+export async function socialWithin(env, me, kind) {
+  const L = SOCIAL_LIMITS[kind];
+  for (let i = 0; i < L.length; i++) if (!(await socialAllowed(env, me, kind + (i ? ':' + i : ''), L[i][0], L[i][1]))) return false;
   return true;
 }
 

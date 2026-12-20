@@ -21,7 +21,7 @@ import { consentRoute, consentGranted } from './consent.js';
 import { ageRoute, accountAge, MINOR_SYSTEM, minorScreen, minorSignal, minorLog } from './age.js';
 import { safetyRoute, safetyTables, notBlockedSql, blockBetween, isOwner, notHiddenSql, modRefusal } from './safety.js';
 import { photoRoute, photoResolve, heldCount, sexualText } from './moderation.js';
-import { inviteRoute, inviteWho } from './invite.js';
+import { inviteRoute, inviteWho, socialWithin, PENDING_OUT_MAX } from './invite.js';
 import { socialRoute, socialTables, canSeeWorkouts, followRequests, followStateOf, canMessage, chatStateOf, chatRequests } from './social.js';
 import { reactRoute, reactionsFor } from './reactions.js';
 import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpGrantRevoke, mcpSweep } from './mcp.js';
@@ -275,6 +275,19 @@ async function rateAllowed(env, req, bucket) {
 }
 const ipAllowed = (env, req) => rateAllowed(env, req, 'auth');
 const tooMany = () => bad('Забагато запитів з цієї мережі. Спробуй пізніше', 429);
+/* What one account may keep in the feed (POST /api/workouts). The app sends
+   at most 40 sessions a call, each about 0.2–1 KB ({stim, exercises: name and
+   set count}); a 5-year Hevy import is about 1,300–2,500 sessions, sent in a
+   day. Each limit is several times that, and together they keep one account
+   from filling the database:
+   - perRequest: 50 sessions a call (as before);
+   - payload: 16 KB a session (was cut at 200 KB, which broke the JSON);
+   - rows: 20,000 sessions an account (two a day for 27 years);
+   - bytes: 32 MB of payload an account;
+   - newPerDay: 5,000 new sessions in 24 hours (a 5-year import in one day, twice). */
+const WK_LIMITS = { perRequest: 50, payload: 16 * 1024, rows: 20000, bytes: 32 * 1024 * 1024, newPerDay: 5000 };
+/* A code, worded on the phone (data/api.js SRV_SAY → strings net.tooMany). */
+const tooManyMine = () => json({ error: 'social.many' }, 429);
 
 async function consumeCode(env, email, code) {
   const day = await env.DB.prepare(
@@ -1654,18 +1667,42 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'workouts', auth: 'user', handler: async ({ env, body, me }) => {
     /* A suspended or banned person posts nothing (worker/safety.js); the phone keeps them unsent. */
     const held = await modRefusal(env, me); if (held) return held;
-    const items = recs(body.workouts, 50);
+    /* What friends see in the feed is a copy kept on the server, so it is
+       kept only with the account's consent to keep a copy, like the state. */
+    if (!(await consentGranted(env, me.id, 'sync'))) return json({ error: 'consent.sync' }, 403);
+    const items = recs(body.workouts, WK_LIMITS.perRequest);
     /* A workout id is the whole table's primary key, so an id that is already
        someone else's row is answered as refused and left as it is: the update
        below also only ever touches a row this account owns. */
     const valid = items.filter(w => str(w.id, 40) && /^\d{4}-\d\d-\d\d$/.test(str(w.date, 10)));
     const ids = [...new Set(valid.map(w => str(w.id, 40)))];
-    const theirs = new Set();
+    const theirs = new Set(), mine = new Map();
     if (ids.length) {
       const { results } = await env.DB.prepare(
-        `SELECT id FROM workouts WHERE user_id != ?1 AND id IN (${ids.map((_, i) => '?' + (i + 2)).join(',')})`
-      ).bind(me.id, ...ids).all();
-      (results || []).forEach(r => theirs.add(r.id));
+        `SELECT id, user_id, LENGTH(payload) AS len FROM workouts WHERE id IN (${ids.map((_, i) => '?' + (i + 1)).join(',')})`
+      ).bind(...ids).all();
+      (results || []).forEach(r => r.user_id === me.id ? mine.set(r.id, r.len) : theirs.add(r.id));
+    }
+    /* The account's room (WK_LIMITS): rows, bytes and new rows today. An
+       item that does not fit is not saved and the answer is 429, so the app
+       keeps it unsent and tries again later; what did fit is saved. */
+    const use = await env.DB.prepare(
+      `SELECT COUNT(*) AS n, COALESCE(SUM(LENGTH(payload)), 0) AS bytes,
+              COALESCE(SUM(CASE WHEN created_at > ?2 THEN 1 ELSE 0 END), 0) AS today
+         FROM workouts WHERE user_id = ?1`
+    ).bind(me.id, now() - 24 * 3600 * 1000).first();
+    let n = +(use && use.n) || 0, bytes = +(use && use.bytes) || 0, today = +(use && use.today) || 0;
+    const over = [], seen = new Set(), fit = [];
+    for (const w of valid) {
+      const id = str(w.id, 40);
+      if (theirs.has(id) || seen.has(id)) continue;
+      seen.add(id);
+      const payload = JSON.stringify(w.payload || {});
+      const had = mine.has(id), grow = payload.length - (had ? mine.get(id) : 0);
+      if (payload.length > WK_LIMITS.payload || bytes + grow > WK_LIMITS.bytes ||
+          (!had && (n + 1 > WK_LIMITS.rows || today + 1 > WK_LIMITS.newPerDay))) { over.push(id); continue; }
+      bytes += grow; if (!had) { n++; today++; }
+      fit.push([w, payload]);
     }
     const stmt = env.DB.prepare(
       `INSERT INTO workouts (id,user_id,date,title,meso,week,duration_min,volume_kg,sets,payload,created_at)
@@ -1679,14 +1716,30 @@ const ROUTES = checkRoutes([
        workout is, under no title (worker/moderation.js). The sync runs in the
        background, so the answer names them (`untitled`) rather than failing the batch. */
     const untitled = valid.filter(w => sexualText(str(w.title, 120)) || sexualText(str(w.meso, 60))).map(w => str(w.id, 40));
-    const batch = valid.filter(w => !theirs.has(str(w.id, 40))).map(w => stmt.bind(
+    const batch = fit.map(([w, payload]) => stmt.bind(
       str(w.id, 40), me.id, str(w.date, 10),
       untitled.includes(str(w.id, 40)) ? '' : str(w.title, 120), untitled.includes(str(w.id, 40)) ? '' : str(w.meso, 60),
       w.week | 0, w.duration_min | 0, +w.volume_kg || 0, w.sets | 0,
-      JSON.stringify(w.payload || {}).slice(0, 200000), now()
+      payload, now()
     ));
     if (batch.length) await env.DB.batch(batch);
-    return json(untitled.length ? { saved: batch.length, refused: [...theirs], untitled } : { saved: batch.length, refused: [...theirs] });
+    const extra = untitled.length ? { untitled } : {};
+    if (over.length) return json({ error: 'workouts.full', saved: batch.length, refused: [...theirs], over, ...extra }, 429);
+    return json({ saved: batch.length, refused: [...theirs], ...extra });
+  } },
+  /* One published workout taken back by the person who posted it, with what
+     friends left on it. Someone else's id, or one that is not there, is 404. */
+  { method: 'DELETE', path: 'workouts', auth: 'user', handler: async ({ env, body, me }) => {
+    const id = str(body.id, 40);
+    const w = id ? await env.DB.prepare('SELECT 1 FROM workouts WHERE id = ?1 AND user_id = ?2').bind(id, me.id).first() : null;
+    if (!w) return json({ error: 'workouts.gone' }, 404);
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM likes WHERE workout_id = ?1').bind(id),
+      env.DB.prepare('DELETE FROM comments WHERE workout_id = ?1').bind(id),
+      env.DB.prepare('DELETE FROM workout_photos WHERE workout_id = ?1').bind(id),
+      env.DB.prepare('DELETE FROM workouts WHERE id = ?1 AND user_id = ?2').bind(id, me.id),
+    ]);
+    return json({ deleted: 1 });
   } },
 
   { method: 'GET', path: 'feed', auth: 'user', handler: async ({ env, p, me }) => {
@@ -1766,6 +1819,7 @@ const ROUTES = checkRoutes([
       const held = await modRefusal(env, me); if (held) return held;
       const text = String(body.body || '').trim().slice(0, 500);
       if (!text) return bad('Порожній коментар');
+      if (!(await socialWithin(env, me, 'comment'))) return tooManyMine();
       if (sexualText(text)) return fail('text.sexual');
       const id = crypto.randomUUID();
       await env.DB.prepare(
@@ -1833,6 +1887,7 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'friends/request', auth: 'user', handler: async ({ env, url, later, body, me }) => {
     const h = String(body.handle || '').trim().toLowerCase();
     if (h === me.handle) return bad('Це ти');
+    if (!(await socialWithin(env, me, 'request'))) return tooManyMine();
     const other = await env.DB.prepare('SELECT * FROM users WHERE handle = ?1').bind(h).first();
     if (!other) return bad('Такого нікнейма немає', 404);
     /* A blocked person is told what a stranger would be: no such nickname.
@@ -1855,6 +1910,10 @@ const ROUTES = checkRoutes([
       }
       return json({ status: existing.status });
     }
+    const waiting = await env.DB.prepare(
+      "SELECT COUNT(*) AS n FROM friends WHERE user_id = ?1 AND status = 'pending' AND requested_by = ?1"
+    ).bind(me.id).first();
+    if (waiting && waiting.n >= PENDING_OUT_MAX) return tooManyMine();
     await env.DB.batch([
       env.DB.prepare(`INSERT INTO friends (user_id,friend_id,status,requested_by,created_at)
                       VALUES (?1,?2,'pending',?3,?4)`).bind(me.id, other.id, me.id, now()),
@@ -1972,6 +2031,7 @@ const ROUTES = checkRoutes([
     const other = await env.DB.prepare('SELECT id FROM users WHERE handle = ?1').bind(h).first();
     if (!other) return bad('Користувача не знайдено', 404);
     if (!(await canMessage(env, me.id, other.id))) return fail('chat.ask', 403);
+    if (!(await socialWithin(env, me, 'msg'))) return tooManyMine();
     await env.DB.prepare('INSERT INTO messages (id,from_id,to_id,body,created_at) VALUES (?1,?2,?3,?4,?5)')
       .bind(uid(), me.id, other.id, text, now()).run();
     later(notify(env, other.id, { kind: 'msg', title: me.name || me.handle, body: text.slice(0, 140), tag: 'dm-' + me.handle, url: '/?open=chat:' + me.handle }, url.origin));

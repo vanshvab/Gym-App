@@ -23,6 +23,9 @@ const API_TIMEOUT={normal:30000,slow:90000,slowPaths:/^(ai\/|import\/(vision|sug
 /* The sentence for a key, or the key itself where core/lang.js is not loaded
    (a headless harness), which is what t() returns for a key it does not know. */
 const apiSay=(k,p)=>typeof t==='function'?t(k,p):k;
+/* Server codes a screen shows as they come (tr(e.message)): the sentence for
+   each, in the reader's language. e.code stays the code. */
+const SRV_SAY={'social.many':'net.tooMany'};
 async function api(path,opts){
   opts=opts||{};
   const h=Object.assign({},opts.headers||{});
@@ -49,7 +52,7 @@ async function api(path,opts){
   if(!res.ok){
     const er=data&&data.error, said=typeof er==='string'?er:(er&&typeof er.message==='string'?er.message:'');
     const e=res.status>=500&&(!said||res.status===500)?fail('server',apiSay('net.server'),res.status)
-      :fail(er&&er.code||(/^[a-z][a-z_]*(\.[a-z_]+)+$/.test(said)?said:(res.status>=500?'server':'refused')),said||apiSay('net.failed',{n:res.status}),res.status);
+      :fail(er&&er.code||(/^[a-z][a-z_]*(\.[a-z_]+)+$/.test(said)?said:(res.status>=500?'server':'refused')),(SRV_SAY[said]&&apiSay(SRV_SAY[said]))||said||apiSay('net.failed',{n:res.status}),res.status);
     /* Words the server refused as clearly sexual (worker/moderation.js): one kind sentence, wherever it was typed. */
     if(e.code==='text.sexual'&&typeof t==='function')e.message=t('body.mod.text');
     e.data=data;throw e;
