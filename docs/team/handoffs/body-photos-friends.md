@@ -9,7 +9,7 @@
   Settings → Privacy `#p_vis`). Server: `worker/social.js` (`follows`, `social_prefs`), the feed and likes/comments
   through `canSeeWorkouts`. Under 18 (Ivan, 15 Dec, «Це ок», as on Instagram): friends of friends list them as usual,
   Active athletes only once they turn «Показувати мене серед активних атлетів» on, the same-city list never; every
-  follow of a non-adult waits for approval. Tests: `test/feed-hevy.test.js`, `test/worker-social.test.js`.
+  follow of a non-adult waits for approval. Tests: `test/feed-hevy.test.js`, `test/worker-social.test.js`. Merged: #157, d422e467.
 - Decided without Ivan's word (in the PR): an account with no age on record counts as not adult; an unanswered
   account is closed and never listed; unfollow on tap, no confirm; the card's message icon stands where Hevy has
   share (none existed); the stim column stays as a 4th; athlete search is the exact nickname, as friends.
@@ -32,8 +32,8 @@
   - Ten reasons (`MOD_REASONS`): the six old values kept (abuse is now worded "Insults or harassment"), plus selling,
     propaganda, impersonation, minor. Each has a one-line description in the sheet (`crew.whyd.*`).
   - `safMenu(o, opt)` (screen-crew.js) is the one "⋯" for a person or their content; it opens `safMore`. Used by the
-    friend and request rows and the people found by nickname (crew-look.js). The feed card, comments and chat headers
-    still call `safMore` directly. A chat's ⋯ has "Report a message" (pick one of the last 8 they sent).
+    friend and request rows and the people found by nickname (crew-look.js). The feed card, the post screen, its comments,
+    Find athletes and both kinds of request use it too. A chat's ⋯ has "Report a message" (pick one of the last 8 they sent).
     For the new feed card, post screen, Find athletes and chat requests: call `safMenu({handle, kind, id})`.
   - Hidden at once for the reporter (`notHiddenSql` in feed, comments, a thread). 3 different people in 7 days
     (`MOD_HOLD_*`, S112) send the owner an urgent letter and hide nothing (Ivan, 15 Dec: «не може людина забанити
@@ -49,6 +49,24 @@
   - Per reporter: 30 reports a day, 5 a day about one person (`REPORTS_PER_PERSON_DAY`).
   - Tests: `test/moderation.test.js` (Worker), `test/report-everywhere.test.js` (app + Worker), `test/crew-safety.test.js`.
 
+- Messaging only after follow + approval (Ivan, 15 Dec: «Всім писати треба лише після підписки», «має бути підписка,
+  потім апрув, потім чат»). `worker/social.js`: `chat_perms(asker_id, owner_id, status pending|ok|no, at)`,
+  `canMessage` (friends at once; otherwise the asker follows the owner and the owner said yes; a non-adult side must
+  itself follow the other — a stranger only reads "closed", never why), `chatStateOf` → friend|ok|pending|ask|follow|
+  closed. Routes `chat/ask` (50 a day), `chat/respond {handle, allow, at}` (newer `at` wins), DELETE `chat` (take the
+  yes back: new messages stop both ways, the old thread stays readable). Approving a follow on a closed account is
+  also the yes. Requests sit on the Friends tab («Хочуть писати тобі» · Дозволити / Відхилити · ⋯). Whoever may write
+  may react (`messages/react` checks `canMessage`). Tests: `test/worker-chat-gate.test.js`, `test/chat-gate.test.js`. Merged: #183, 5ab2c71b.
+- The post screen (Ivan, 15 Dec: «Екран 1, як у Hevy. Моя порада - ок»): the whole card body is one button
+  (`postOpen`), route `post` → `viewPost()`: title, author, programme on its own line, Time / Volume / Sets /
+  Stim. reps, liked-by, like / comment / message, each movement a card with every set (W / F / D marks, «★ Рекорд»
+  once per dominance), comments with the field pinned in the kit bar (draft `cm:<id>` survives a reload). Server:
+  GET `workout?id=` (only where the feed would serve it, `canSee`; sets carry w / r / kind / pr, never body weight).
+  The comments popup is gone from `test/no-popup-input` (`openComments` opens the post at its comments).
+  Tests: `test/post-screen.test.js`, `test/worker-post.test.js`. Screenshots: scratchpad `postbuild/`.
+- Decided without Ivan's word: a declined chat request looks "sent" to the asker and cannot be asked again; friends
+  keep their chats (grandfathered); taking a yes back is in the chat's ⋯ with a confirm; old posts without set rows
+  show the movement headers only; no share button (the message icon stands in its place).
 - 18+ content is stopped (Ivan, 15 Dec: «Контент 18+ має присікатись. Так само і поширені фото користувачами.», then
   «Це ок» to the plan). One PR, `18+ moderation: on-device and server photo checks, text filter, owner review`.
   - Server, the check nobody skips: `worker/moderation.js` (new, zone body in owners.md). Every photo others can see
@@ -74,18 +92,16 @@
 
 ## Open
 
+- A real iPhone has not seen the post screen, Find athletes or the chat requests.
 - Chat photos and a shared progress photo do not exist on the server yet; when they come they must call
   `photoModerate()` (add a publisher in `PUBLISH`) — nothing else may write a photo others can see.
 - Avatars uploaded before this PR were never checked and stay visible.
 - A sexual photo of a minor is not kept (no evidence copy); the letter carries hash, account and time. Whether a
   preservation duty applies (and the police report itself) is Ivan's / legal's call.
 - The Claude verdict prompt has no recorded real reply yet: replace the stand-in envelope with the first real one.
-- Next (approved 15 Dec): the post DETAIL screen (mockup `scratchpad/postmock/`), and messaging only after follow +
-  approval («має бути підписка, потім апрув, потім чат»), each its own PR.
-
 - Group chats do not exist on the server (only 1:1 `messages`); a group thread id in the payload waits for them.
 - Needs a real iPhone (home-screen app): tap with the app closed, in the background and open.
 - Reports: an appeal is by email only; there is no in-app way for the owner to lift a ban or a suspension early
-  (today: a row in `mod_actions`). No friend profile screen on main yet: its ⋯ should be `safMenu`. The owner's
+  (today: a row in `mod_actions`). The friend profile's and the chat header's ⋯ still call `safMore` directly. The owner's
   queue lists one card per reporter, not one per reported thing. The notice is asked for when the crew opens, not
   at app start. Account erasure removes `mod_actions`, so a banned person who erases and signs up again starts clean.

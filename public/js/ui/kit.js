@@ -175,7 +175,6 @@ function kitFit(){
   const ks=document.querySelectorAll('.k-screen.has-bar');
   document.body.classList.toggle('k-hasbar',ks.length>0);
   if(!ks.length)return;
-  const vh=(window.visualViewport?window.visualViewport.height:window.innerHeight)||0;
   const bar=document.getElementById('tabbar'), bs=bar&&getComputedStyle(bar);
   const nav=bs&&bs.display!=='none'&&bs.visibility!=='hidden'&&!document.documentElement.classList.contains('kb')?bar.offsetHeight:0;
   /* The number pad is a fixed layer the body already keeps room for
@@ -184,6 +183,9 @@ function kitFit(){
      it: the page above the pad scrolled and jumped under the finger — on
      focus, on a key, on a flick — while the pad and the bar stood still. */
   const pad=document.documentElement.classList.contains('pad')?(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--padh'))||0):0;
+  /* The pad stands on the layout viewport's bottom edge, so with it up the page is measured from there, not from
+     the top of a keyboard that is on its way down under it (html.kb.pad, index.html). */
+  const vh=(pad?window.innerHeight:window.visualViewport?window.visualViewport.height:window.innerHeight)||0;
   ks.forEach(function(k){
     /* Measured as it stands and written only when it differs: clearing it
        first shortened the page for a moment, and a page scrolled near its end
@@ -621,6 +623,10 @@ function padReveal(el){
 }
 function padOpen(el){
   if(!el)return;
+  /* A field under an open sheet gets no pad: the pad never stands over a sheet it does not type into
+     (renderSheet, shell.js). An open deferred to after the drawing (the portion's amount) came up once a sheet
+     had opened over the page and lifted that sheet by the pad's height (food when, 15 Dec). */
+  if(typeof SHEET!=='undefined'&&SHEET){const sc=document.getElementById('scrim');if(!sc||!sc.contains(el))return}
   PADEL=el; PADFRESH=true;
   const kind=padKind(el);
   let p=document.getElementById('kpad');
@@ -646,8 +652,11 @@ function padOpen(el){
   document.querySelectorAll('[data-pad].padon').forEach(function(x){x.classList.remove('padon')});
   el.classList.add('padon','fresh');
   const r=document.documentElement;
-  r.classList.add('pad');
+  /* The room first, then the class: html.pad drops the tab bar's room from the
+     page at once, and with --padh not yet set a page scrolled to its end was
+     clamped up by that much — the field jumped 64 px (food phase, 15 Dec). */
   r.style.setProperty('--padh',p.offsetHeight+'px');
+  r.classList.add('pad');
   kitFit();
   /* A pad that comes in slides up from below (kpadin, 180 ms ease-out); the
      bar rides on it the same way instead of jumping to its final place and
@@ -806,6 +815,16 @@ if(typeof document!=='undefined'&&document.addEventListener){
        typing the next set is one motion, the pad stays where it stands). */
     if(PADEL&&!(e.target.closest&&e.target.closest('#kpad,.k-bar,[data-padkeep]')))padClose();
   },true);
+  /* A focus with no tap opens the pad as well (Ivan, 15 Dec: «чи блокується iOS клавіатура… можливість пригати
+     між полями, оці стрілочки?»): the ‹ › arrows over the iOS keyboard, Tab, a form putting the focus back. With
+     inputmode=none no iOS keyboard comes, so without this there was nothing to type with. The other way, a
+     focus on a field that types text puts the pad away so the iOS keyboard can come. A tap has opened the pad
+     already (pointerup, above): the same field is not opened twice. */
+  document.addEventListener('focusin',function(e){
+    const f=e.target; if(!f||!f.matches)return;
+    if(f.matches('[data-pad]')){if(PADEL!==f||!document.getElementById('kpad'))padOpen(f);return}
+    if(PADEL&&f.matches('input:not([type=hidden]),textarea,select,[contenteditable]'))padClose();
+  });
   /* A hardware keyboard (a laptop, a tablet's keyboard) types into the same
      field through the same keys. */
   document.addEventListener('keydown',function(e){

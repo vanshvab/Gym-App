@@ -116,7 +116,27 @@ function toPayload(s){
     /* id: the feed card draws each movement as the mannequin and names it in the
        reader's language; prs: lifts with a new record, the card's star (liftNewBests,
        the rule of the session summary). */
-    payload:{stim:st.stim,prs:toPayloadPrs(s),exercises:s.entries.map(e=>({id:e.exId,name:exName(e.exId),sets:e.sets.filter(x=>!x.warm).length}))}};
+    payload:{stim:st.stim,prs:toPayloadPrs(s),exercises:s.entries.map(e=>toPayloadEx(e,s))}};
+}
+/* One movement as the post shares it (Ivan, 15 Dec: «Екран 1, як у Hevy»): every
+   set done — weight, reps, kind (w warm-up, d drop, f failure: the logger's own
+   marks, setMark) and a record mark (isPR, the logger's rule). The set's weight
+   is what was logged: for a body-weight movement that is the added kilos (bw),
+   for an assisted one the help (asst) — the person's body weight is never sent. */
+function toPayloadEx(e,s){
+  const ex=typeof exById==='function'?exById(e.exId):null, sets=(e.sets||[]).filter(x=>x&&x.done!==false&&(+x.reps||+x.w));
+  const o={id:e.exId,name:exName(e.exId),sets:(e.sets||[]).filter(x=>!x.warm).length,
+    rows:sets.map((x,i)=>{
+      const k=x.warm?'w':(x.fail||x.rir===0||x.rir==='0')?'f':x.drop?'d':'';
+      /* a record once: a set an earlier one of this movement already matched
+         (as heavy, as many reps) is not marked again — five sets of 90 × 10 are one record */
+      const met=sets.slice(0,i).some(y=>!y.warm&&(+y.w||0)>=(+x.w||0)&&(+y.reps||0)>=(+x.reps||0));
+      let pr=0;try{pr=!x.warm&&!met&&typeof isPR==='function'&&isPR(e.exId,x,s.id,s.date)?1:0}catch(err){}
+      return{w:+x.w||0,r:+x.reps||0,k:k,pr:pr};
+    })};
+  if(ex&&ex.eq==='bodyweight')o.bw=1;
+  if(ex&&ex.asst)o.asst=1;
+  return o;
 }
 function toPayloadPrs(s){
   if(typeof liftNewBests!=='function')return 0;

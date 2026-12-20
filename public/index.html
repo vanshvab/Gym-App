@@ -1308,6 +1308,51 @@ html.chat-open nav.tabbar,html.chat-open #wbar{display:none!important}
 .ffoot .fsent{display:inline-flex;align-items:center;min-height:var(--tap);padding:0 var(--sp-2);color:var(--fg-3)}
 .chatclosed{padding:var(--sp-4)}
 .ffoot .fact{min-width:var(--tap);justify-content:center}
+/* The card's body is the button that opens the post: no look of its own */
+.fopen{display:flex;flex-direction:column;gap:var(--sp-3);width:100%;padding:0;margin:0;border:0;background:none;color:inherit;font:inherit;text-align:left;border-radius:0}
+.fopen .ftitle,.fopen .fmeso,.fopen .fmore{display:block}
+/* The post screen (Ivan, 15 Dec: «Екран 1, як у Hevy») */
+.pd .k-body{display:flex;flex-direction:column;gap:var(--sp-4)}
+.pd-sum{display:flex;flex-direction:column;gap:var(--sp-3)}
+.pd-who{display:flex;align-items:center;gap:var(--sp-3)}
+.pd-who .fava{width:40px;height:40px}
+.pd-who .grow{min-width:0;display:flex;flex-direction:column;gap:1px}
+.pd-who .fname{font-size:var(--fs-md);overflow-wrap:anywhere}
+.pd-who .fwhen{color:var(--fg-3);font-size:var(--fs-sm);overflow-wrap:anywhere}
+.pd-you{font-weight:400;color:var(--fg-3);font-size:var(--fs-sm)}
+.pd-card{background:var(--tile);border-radius:var(--r);padding:var(--sp-3) var(--sp-4)}
+.pd-likes{display:flex;align-items:center;gap:var(--sp-3);min-height:var(--tap);font-size:var(--fs-sm)}
+.pd-likes .fs{display:flex;flex:none}
+.pd-likes .fava{width:28px;height:28px;font-size:var(--fs-xs);border:2px solid var(--tile);margin-right:-10px}
+.pd-likes .fava:last-child{margin-right:0}
+.pd-likes .grow{min-width:0;overflow-wrap:anywhere}
+.pd-acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:1px solid var(--line);margin:0 calc(-1 * var(--sp-4)) calc(-1 * var(--sp-3))}
+.pd-card .pd-acts:first-child{border-top:0;margin-top:calc(-1 * var(--sp-3))}
+.pd-acts .fact,.pd-acts .fsent{justify-content:center;border-radius:0;color:var(--fg-2);min-height:var(--tap)}
+.pd-acts>*+*{border-left:1px solid var(--line)}
+.pd-ex{background:var(--tile);border-radius:var(--r);padding:var(--sp-3) var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-2)}
+.pd-exh{display:flex;align-items:center;gap:var(--sp-3);min-height:var(--tap)}
+.pd-exh .grow{min-width:0;display:flex;flex-direction:column}
+.pd-exh b{font-size:var(--fs-md);font-weight:600;overflow-wrap:anywhere}
+.pd-exh small{font-size:var(--fs-sm);color:var(--fg-3)}
+.pd-cols{display:flex;gap:14px;padding:0 4px;font-size:var(--fs-xs);color:var(--fg-3);text-transform:uppercase;letter-spacing:.04em}
+.pd-cols span:first-child{width:24px;text-align:center}
+.pd .hsl{margin-top:0}
+.pd .hsr{min-height:40px}
+.pd-pr{flex:none;display:inline-flex;align-items:center;gap:3px;font-size:var(--fs-xs);font-weight:700;color:var(--fg);background:var(--ctl);border-radius:999px;padding:2px 8px}
+.pd-com{display:flex;gap:var(--sp-3);padding:var(--sp-3) 0}
+.pd-com+.pd-com{border-top:1px solid var(--line)}
+.pd-com .fava{width:32px;height:32px;font-size:var(--fs-xs);flex:none}
+.pd-com .grow{min-width:0;display:flex;flex-direction:column;gap:2px}
+.pd-com .nm{display:flex;flex-wrap:wrap;column-gap:6px;align-items:baseline;font-size:var(--fs-sm)}
+.pd-com .nm b{overflow-wrap:anywhere;min-width:0}
+.pd-com .nm small{color:var(--fg-3);font-size:var(--fs-xs)}
+.pd-com p{margin:0;font-size:var(--fs-md);line-height:1.35;overflow-wrap:anywhere}
+.pd-com .fact{align-self:flex-start;margin:-10px -10px 0 0;min-width:var(--tap);justify-content:center;flex:none}
+.pd-in{display:flex;gap:var(--sp-2);align-items:center;width:100%}
+.pd-in input{flex:1;min-width:0;min-height:var(--tap);border-radius:22px;border:0;background:var(--ctl);color:var(--fg);padding:0 var(--sp-4);font-size:var(--fs-md)}
+.pd-in input::placeholder{color:var(--ph)}
+.pd-in .k-btn{width:var(--tap);min-width:var(--tap);padding:0;border-radius:22px;flex:none}
 /* Find athletes: the strip on the Feed and its screen */
 .fa-grp{display:flex;flex-direction:column;gap:var(--sp-2)}
 .fa-sech{display:flex;align-items:center;justify-content:space-between;min-height:var(--tap)}
@@ -3930,7 +3975,14 @@ html.pad{--nav-h:0px;--safe-b:0px}
 html.pad nav.tabbar{display:none}
 html.pad .k-bar{bottom:var(--padh,0px)}
 html.pad body{padding-bottom:var(--padh,0px)}
-.kpad{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2);
+/* A sheet with a number field stands on the pad the way it stands on the keyboard: lifted by the pad's height and
+   never taller than what is left above it; the pad is over the dimmed backdrop (Ivan, 15 Dec: «там, де потрібно
+   ввести цифри, саме в фудлогері, теж потрібна така ж кастомна клавіатура»). */
+html.pad .scrim{padding-bottom:var(--padh,0px)}
+.scrim{transition:background .22s linear,padding-bottom .18s ease-out}   /* rises with the pad (kpadin, 180 ms), not ahead of it */
+@media (prefers-reduced-motion:reduce){.scrim{transition:none}}
+html.pad .sheet{max-height:min(88dvh,calc(var(--vvh,100dvh) - var(--padh,0px) - max(16px,env(safe-area-inset-top,0px))))}
+.kpad{position:fixed;left:0;right:0;bottom:0;z-index:41;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2);
   padding:var(--sp-2) var(--sp-2) calc(var(--sp-2) + env(safe-area-inset-bottom,0px));background:var(--bg);box-shadow:0 -1px 0 var(--line);
   max-width:var(--page-max,100%);margin-inline:auto;animation:kpadin .18s ease-out}
 @keyframes kpadin{from{transform:translateY(100%)}to{transform:none}}
@@ -3956,6 +4008,11 @@ html.kb body{padding-bottom:0}
 /* A page with no bottom bar keeps, under the keyboard, the room it had for the tab bar (kit.js vvSync): a page
    scrolled to its end is not pulled down by it as a field is tapped (P0, 15 Dec). */
 html.kb body:not(.k-hasbar){padding-bottom:var(--kbroom,0px)}
+/* A number field in focus types on the pad, so the pad, not the keyboard, is what the page stands on: while both are up
+   (the iOS arrows from a text field into a number one, the keyboard on its way down) the page keeps the pad's room and
+   the bar stands on the pad (kit.js padOpen) — the keyboard's room left it floating 52 px over the pad (Water, 15 Dec). */
+html.kb.pad body{padding-bottom:var(--padh,0px)}
+html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 .k-screen{display:flex;flex-direction:column;gap:var(--sp-4)}
 .k-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);min-height:var(--tap)}
 .k-headr{display:flex;align-items:center;gap:var(--sp-2)}

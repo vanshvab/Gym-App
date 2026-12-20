@@ -37,7 +37,7 @@ const STILL_TYPING=[
      until audit D1 moved them to ui/account.js and ui/screen-crew.js and the
      scan took in data/ as well (11 Dec). Turning them into screens changes how
      they look and work — that waits for Ivan's go-ahead. */
-  'addFriendPrompt','authRequest','authSheet','commDraw','editAccount','newInvite','shareInvite',
+  'addFriendPrompt','authRequest','authSheet','editAccount','newInvite','shareInvite',
 ];
 
 /* Every function whose body renders a popup, with that body. */
@@ -75,7 +75,8 @@ t('no popup carries a search',function(){
 
 t('the popups that still take typing are the ones listed, and no others',function(){
   const has=Object.keys(P).filter(function(n){
-    return /<input|<textarea/.test(P[n].body);
+    /* the app's own number pad is typing too (kit.js uiPadField, and the food area's boxes around it) */
+    return /<input|<textarea|uiPadField\(|fdPadBox\(|fdPadField\(/.test(P[n].body);
   }).sort();
   const want=STILL_TYPING.slice().sort();
   const added=has.filter(n=>want.indexOf(n)<0);
