@@ -50,7 +50,9 @@ const TR_EDGE=/[\p{L}\d]/u;
 let TR_FIRST=null;
 function buildTR(){
   const root=Object.create(null);
-  TR_FIRST=new Uint8Array(65536);
+  /* typed where there is one (every browser); a plain array in a test's vm sandbox, which has none */
+  const U8=typeof Uint8Array==='function'?function(){return new Uint8Array(65536)}:function(){return[]};
+  TR_FIRST=U8(); TR_EDGE_U=U8();
   Object.keys(DICT).forEach(function(k){
     if(!k)return;
     TR_FIRST[k.charCodeAt(0)]=1;
@@ -63,7 +65,7 @@ function buildTR(){
 /* TR_EDGE.test for a code point, its answer kept per UTF-16 unit for the
    ones that are a single unit (0 not asked yet, 1 a letter or digit, 2 not):
    the walk asks it at every space and comma of the page. */
-const TR_EDGE_U=new Uint8Array(65536);
+let TR_EDGE_U=null;   // made with TR_FIRST in buildTR(), which trWalk calls before asking
 function trEdge(ch){
   if(ch.length!==1)return TR_EDGE.test(ch);
   const u=ch.charCodeAt(0), k=TR_EDGE_U[u];
