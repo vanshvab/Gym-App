@@ -595,9 +595,13 @@ main{padding-block:8px 44px;
 .bdconf{display:flex;flex-direction:column;gap:4px;margin:4px 0 12px;padding:16px;border-radius:14px;background:var(--tile-2)}
 .bdconf b{font-family:var(--font-brand);font-size:var(--fs-lg);font-weight:700}
 .bdconf span{font-size:var(--fs-sm);color:var(--fg-3)}
-.bdue{display:flex;align-items:center;gap:12px;margin-bottom:6px;box-shadow:inset 0 0 0 1px var(--line-strong)}
+/* due check-in: a faint Health tint on the surface, Ivan's exception (20 Dec, A2: «Окей, A2, тоді лишаємо A2») */
+.bdue{display:flex;align-items:center;gap:12px;margin-bottom:6px;--bdue-bg:color-mix(in srgb,var(--acc-health) 12%,var(--tile));background:var(--bdue-bg)}
 .bdue b{display:block;font-size:var(--fs-md)}
-.bdue span:not(.metic){display:block;font-size:var(--fs-xs);color:var(--fg-3);margin-top:2px}
+.bdue span:not(.metic){display:block;font-size:var(--fs-xs);color:var(--fg-2);margin-top:2px}
+.bdue .bdue-ic{position:relative;color:var(--acc-health)}
+.bdue .bdue-bang{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;font-style:normal;font-weight:800;box-shadow:0 0 0 1px var(--bdue-bg)}
+.bdue .bdue-day{display:block;font-style:normal;font-size:var(--fs-xs);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--fg);line-height:16px;margin-bottom:2px}
 .bhead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
 .bhead b{display:block;font-family:var(--font-brand);font-size:30px;font-weight:800;line-height:1}
 .bhead b small{font-family:inherit;font-size:var(--fs-sm);font-weight:600;color:var(--fg-3)}
