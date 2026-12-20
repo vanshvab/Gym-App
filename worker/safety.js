@@ -28,10 +28,15 @@
    далі»; DSA Art. 16 notice and action, Art. 17 statement of reasons). The
    reasons and numbers are public/js/domain/moderation.js, shared with the phone.
      - Whatever a person reported is hidden from THEM at once (notHiddenSql).
-     - What MOD_HOLD_REPORTERS different people reported within MOD_HOLD_DAYS
-       is held — hidden from everyone but its author — until the owner decides
-       (mod_holds); the owner gets an urgent letter, and the author a notice.
-       A report about a minor's safety alerts the owner urgently at once.
+     - Nobody but the owner hides anything from others (Ivan, 15 Dec: «не може
+       людина забанити когось просто так. Лише як відгородити себе від особи.
+       Баню повністю я»). When MOD_HOLD_REPORTERS different people reported
+       the same thing within MOD_HOLD_DAYS the owner gets an urgent letter, and
+       it stays visible to everyone who did not report it.
+     - The one exception (the coordinator's proposal, Ivan: «Це ок»): a report
+       about a minor's safety or sexual content (MOD_HOLD_REASONS) holds the
+       thing at once — hidden from everyone but its author until the owner
+       decides (mod_holds) — with an urgent letter and a notice to the author.
      - Besides remove and dismiss the owner can warn, suspend (MOD_SUSPEND_DAYS:
        no posting, comments, messages, nor being found — discoverableSql) or
        ban (the same, for good). Warn, suspend and ban also take the reported
@@ -41,8 +46,7 @@
      - Nothing the reported person can read names who reported them: the
        notice carries the decision and the rule, never a reporter.
      - One reporter makes at most REPORTS_PER_DAY reports a day and at most
-       REPORTS_PER_PERSON_DAY about one person, and a hold needs different
-       people: one account cannot hide someone.
+       REPORTS_PER_PERSON_DAY about one person.
 
    Routes (all need a session; the router has answered 401 already):
      GET    /api/blocks                          → {blocked:[{handle,name,at}]}
@@ -236,32 +240,39 @@ async function reportRoute(env, me, body, dep) {
       `@${me.handle} reported a ${kind} by @${target.handle}.\nReason: ${reason}\n\n` +
       `What was reported:\n${clip(target.content)}\n\nReport ${rid}. ` +
       `Act on it in the app: Friends → Reports (remove, warn, suspend, ban or dismiss). ` +
-      (urgent ? 'A child may be at risk: look now, and report to the police if a child is in danger.' : 'Apple expects a response within 24 hours.'));
+      (reason === 'minor' ? 'A child may be at risk: look now, and report to the police if a child is in danger.'
+        : urgent ? 'Look now: it is hidden from everyone but its author until you decide.' : 'Apple expects a response within 24 hours.'));
   }
-  if (fresh) await holdIfMany(env, kind, target, t0, alert);
+  if (fresh && MOD.modHolds(reason)) await holdNow(env, kind, target, reason, t0);
+  if (fresh) await alertIfMany(env, kind, target, t0, alert);
   return json({ ok: true });
 }
 
-/* Interim protection: enough different people within the window hold the
-   thing from everyone until the owner decides. Once, with one urgent letter
-   and one notice to its author (what is held and why; never by whom). */
-async function holdIfMany(env, kind, target, t0, alert) {
+/* A minor's safety or sexual content: held from everyone but its author until
+   the owner decides, once, with one notice to its author (what is held and on
+   which rule; never by whom). The report's own letter is already urgent. */
+async function holdNow(env, kind, target, reason, t0) {
+  const h = await env.DB.prepare('INSERT OR IGNORE INTO mod_holds (kind, target_id, target_user_id, created_at) VALUES (?1, ?2, ?3, ?4)')
+    .bind(kind, target.id, target.userId, t0).run();
+  if (!h || !h.meta || h.meta.changes !== 1) return;
+  await env.DB.prepare(
+    `INSERT INTO mod_actions (id, user_id, action, reason, kind, target_id, content, created_at)
+     VALUES (?1, ?2, 'hold', ?3, ?4, ?5, ?6, ?7)`
+  ).bind(uid(), target.userId, reason, kind, target.id, ownWords(kind, target.content), t0).run();
+}
+/* Enough different people within the window: one urgent letter to the owner.
+   Nothing is hidden by it — only the owner decides that. */
+async function alertIfMany(env, kind, target, t0, alert) {
+  if (!alert) return;
   const { results } = await env.DB.prepare(
     "SELECT reporter_id, created_at, reason FROM reports WHERE kind = ?1 AND target_id = ?2 AND status = 'open'"
   ).bind(kind, target.id).all();
   const list = (results || []).map(x => ({ by: x.reporter_id, at: x.created_at }));
-  if (!MOD.modHolds(list, t0)) return;
-  const h = await env.DB.prepare('INSERT OR IGNORE INTO mod_holds (kind, target_id, target_user_id, created_at) VALUES (?1, ?2, ?3, ?4)')
-    .bind(kind, target.id, target.userId, t0).run();
-  if (!h || !h.meta || h.meta.changes !== 1) return;
+  if (!MOD.modMany(list, t0)) return;
   const why = topReason(results);
-  await env.DB.prepare(
-    `INSERT INTO mod_actions (id, user_id, action, reason, kind, target_id, content, created_at)
-     VALUES (?1, ?2, 'hold', ?3, ?4, ?5, ?6, ?7)`
-  ).bind(uid(), target.userId, why, kind, target.id, ownWords(kind, target.content), t0).run();
-  if (alert) await alert(env, 'urgent:hold:' + kind + ':' + target.id, `URGENT · Held: ${kind} by @${target.handle}`,
+  await alert(env, 'urgent:many:' + kind + ':' + target.id, `URGENT · Many reports: ${kind} by @${target.handle}`,
     `${list.length} people reported a ${kind} by @${target.handle} within ${MOD.MOD_HOLD_DAYS} days (most said: ${why}). ` +
-    `It is hidden from everyone but its author until you decide.\n\nWhat was reported:\n${clip(target.content)}\n\n` +
+    `It is still visible to everyone who did not report it: only you decide.\n\nWhat was reported:\n${clip(target.content)}\n\n` +
     `Act on it in the app: Friends → Reports.`);
 }
 /* What the person is shown of the thing a decision is about: their own
@@ -323,7 +334,8 @@ async function reportTarget(env, me, kind, id, dep) {
 }
 
 /* ---------- the owner ---------- */
-/* Urgent first (a minor's safety, or held by many reports), then oldest first. */
+/* Urgent first (a minor's safety or sexual content, which is held, or reported
+   by MOD_HOLD_REPORTERS people or more), then oldest first. */
 async function openReports(env) {
   const { results } = await env.DB.prepare(
     `SELECT r.id, r.kind, r.target_id, r.reason, r.content, r.created_at, a.handle AS by_handle, t.handle AS about_handle,
@@ -335,7 +347,8 @@ async function openReports(env) {
   const list = (results || []).map(r => ({
     id: r.id, kind: r.kind, reason: r.reason, content: r.content, at: r.created_at,
     by: r.by_handle || null, about: r.about_handle || null,
-    people: r.people || 1, held: !!r.held, urgent: !!r.held || MOD.MOD_URGENT.indexOf(r.reason) >= 0,
+    people: r.people || 1, held: !!r.held,
+    urgent: !!r.held || MOD.MOD_URGENT.indexOf(r.reason) >= 0 || (r.people || 1) >= MOD.MOD_HOLD_REPORTERS,
   }));
   /* Urgent first, then sexual content (Ivan, 15 Dec: «Контент 18+ має
      присікатись»), then the oldest; and the photos the 18+ check held for a
