@@ -31,6 +31,7 @@
 const SHEET_RETURN=['setSheet','notifSheet','appSheet','dataSheet','idSheet','gymSheet',
   'planSheet','planFolderSheet','planMoveSheet','peSlot','exMenu','mealMenu','msSheet','actDetail','gxAskSheet',
   'pfWhenSheet',
+  'caffeineInfo',    // the caffeine list: a drink's pencil opens its entry as a screen, whose Back comes back here
   'histOpen'];      // a finished workout: its Edit is a screen, whose Back comes back here   // the food page's When: its New meal is a screen, whose Back comes back here
 
 let NAVCALL=null;       // the builder drawing a sheet right now: "setSheet()"

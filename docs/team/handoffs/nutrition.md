@@ -86,7 +86,11 @@ Written 14 Dec, 19:30. A2 has stopped and the work moves to Claude Code. A fresh
   `test/caffeine-card.test.js` (e2e). Pictures: scratchpad `caffeine-built/`.
 - Open: an "as needed" supplement has no slot, so its dose is counted without a time (not on the strip, not in the
   8-hour rule); storing the time a dose was ticked would be a new field. Back from an entry's edit screen returns to
-  Food, not to the list (`caffeineInfo` is not in `SHEET_RETURN`, ui/nav.js). Sources S115–S119 NOT VERIFIED here.
+  the list (`caffeineInfo` in `SHEET_RETURN`, test/nav-back.test.js); the list link counts sources once a supplement is on it.
+  Add caffeine (variant W, Ivan 20 Dec «Одобряю»): + stays on the list; a drink logged today shows «today N» and
+  the Water card's back arrow, which takes the newest of that drink's entries (rmFood → dropRec('food')). More's
+  order counts the 60 days before today, so a tap never moves a row. The sweep's seed has no drink today, so the
+  arrow is not in ui-inventory; test/caffeine-card.test.js covers it. Sources S115–S119 NOT VERIFIED here.
 
 ## Waiting for Ivan's pick
 

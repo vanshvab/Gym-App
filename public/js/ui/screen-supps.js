@@ -477,7 +477,7 @@ function caffeineCard(){
     cafTimeline(c,d,bed)+
     /* named for what it opens, so its name stays the same whatever the day says (the meta is read with the figure) */
     '<button type="button" class="cafmeta" aria-label="'+esc(t('food.cafTitle'))+'" onclick="caffeineInfo('+dq+')"><span aria-hidden="true">'+esc(meta)+'</span>'+
-      '<span class="cafmr">'+(c.items.length?esc(t('food.cafDrinks',{n:c.items.length})):'')+icon('fwd',14)+'</span></button>'+
+      '<span class="cafmr">'+(c.items.length?esc(t(c.items.some(function(x){return x.src==='supp'})?'food.cafSources':'food.cafDrinks',{n:c.items.length})):'')+icon('fwd',14)+'</span></button>'+
     '<div class="cafbtns">'+CAF_QUICK.map(qb).join('')+'</div></div>';
 }
 const CAF_Q_KEY={espresso:'food.cafQ_espresso',coffee:'food.cafQ_coffee',energy:'food.cafQ_energy'};
@@ -511,7 +511,7 @@ function cafQuick(id,d){
   d=d||today(); if(d>today())return;
   const from=caffeineDay(d).mg, e=cafDrinkAdd(id,d);
   if(!e){haptic('bad');return}
-  haptic('tap');render();
+  haptic('tap');render();cafMoreRefill();
   cafAddedToast(e,from,d);
 }
 function cafAddedToast(e,from,d){
@@ -598,13 +598,22 @@ function setCafCardS(v){ST.settings.cafCard=v==='1';save();if(typeof setSheet===
    typing (CLAUDE.md: a popup takes no keyboard). */
 function cafMoreOpen(){go('cafmore');uiFormDraft('cafmore','.k-screen')}
 function viewCafMore(){
-  const d=typeof foodDay==='function'?foodDay():today(), use=cafDrinkUse();
+  const d=typeof foodDay==='function'?foodDay():today(), use=cafDrinkUse(), day=cafDrinkDay(d), ahead=d>today();
   const grp=function(g){
     const list=CAF_DRINKS.filter(function(x){return x.grp===g}).map(function(x,i){return{x:x,i:i,n:use[x.id]||0}})
       .sort(function(a,b){return b.n-a.n||a.i-b.i});
-    return uiList(list.map(function(o){const x=o.x, mg=cafDrinkMg(x), name=cafDrinkName(x);
-      return uiRow({raw:true,pic:'<span class="cafpic">'+icon(CAF_ICON[x.id],20)+'</span>',label:esc(name),sub:esc(t('food.cafPortion',{ml:x.g,mg:mg})),
-        attr:'aria-label="'+uiAttr(t('food.cafAddA',{name:name,mg:mg}))+'"',onclick:"cafMoreAdd('"+x.id+"')",end:'<span class="cafplus">'+icon('plus',20)+'</span>'})}),t(CAF_G_KEY[g]));
+    /* A row: the name adds (as before), the Water card's back arrow takes the newest of today's (variant W,
+       Ivan, 20 Dec: «по моментах повернути назад… Одобряю»), and the + adds (the same button as the name,
+       for the thumb, with the same name). */
+    return uiList(list.map(function(o){const x=o.x, mg=cafDrinkMg(x), name=cafDrinkName(x), n=(day[x.id]||[]).length, q="'"+x.id+"'";
+      const sub=t('food.cafPortion',{ml:x.g,mg:mg})+(n?' · '+t('food.cafToday',{n:n}):'');
+      return '<div class="k-row cafrow">'+
+        '<button type="button" class="cafadd" aria-label="'+uiAttr(t('food.cafAddA',{name:name,mg:mg}))+'" onclick="cafMoreAdd('+q+')"'+(ahead?' disabled':'')+'>'+
+          '<span class="k-pic"><span class="cafpic">'+icon(CAF_ICON[x.id],20)+'</span></span>'+
+          '<span class="k-main"><span class="k-label">'+esc(name)+'</span><span class="k-sub">'+esc(sub)+'</span></span></button>'+
+        (n?'<button type="button" class="btn wic cafback" aria-label="'+uiAttr(t('food.cafBackA',{name:name}))+'" onclick="cafMoreBack('+q+')">'+icon('undo',20)+'</button>':'')+
+        '<button type="button" class="cafplus" aria-label="'+uiAttr(t('food.cafAddA',{name:name,mg:mg}))+'" onclick="cafMoreAdd('+q+')"'+(ahead?' disabled':'')+'>'+icon('plus',20)+'</button>'+
+      '</div>'}),t(CAF_G_KEY[g]));
   };
   const sup=cafSuppMine().map(function(s){const def=suppDef(s.id), name=def.custom?def.n:tr(def.n);
     return uiRow({raw:true,pic:'<span class="cafpic">'+icon('pill',20)+'</span>',label:esc(name),
@@ -617,12 +626,25 @@ function viewCafMore(){
   return uiScreen({title:t('food.cafMoreT'),body:'<div class="cafmore">'+body+'</div>',
     bar:uiBtn(t('food.cafOwnBtn'),'cafOwnSave()','primary k-idle',' data-save')});
 }
+/* the screen was drawn again under the own-mg field: what was typed there comes back from its draft */
+function cafMoreRefill(){if(NAV.length&&NAV[NAV.length-1].screen==='cafmore')uiFormDraft('cafmore','.k-screen')}
+/* + stays on the list, like a tap on the Water card (variant W): the row's count goes up and the island
+   offers Undo. */
 function cafMoreAdd(id){
   const d=typeof foodDay==='function'?foodDay():today(); if(d>today())return;
   const from=caffeineDay(d).mg, e=cafDrinkAdd(id,d);
   if(!e){haptic('bad');return}
-  haptic('tap');uiFormDone('cafmore');back();
+  haptic('tap');render();cafMoreRefill();
   cafAddedToast(e,from,d);
+}
+/* The back arrow: the newest of today's entries of this drink goes, through the food log's own removal (its
+   tombstone, dropRec('food')); tapped again it walks back one entry at a time, as Water's does. */
+function cafMoreBack(id){
+  const d=typeof foodDay==='function'?foodDay():today(), e=(cafDrinkDay(d)[id]||[])[0];
+  if(!e)return;
+  const from=caffeineDay(d).mg;
+  haptic('tap');rmFood(safeId(e.id));cafMoreRefill();
+  toast(t('food.cafRemoved',{name:e.name}),{kind:'info',icon:'undo',sub:t('food.cafAddedSub',{a:from,b:caffeineDay(d).mg,lim:CAF_EFSA.day})});
 }
 function cafOwnSave(){
   const d=typeof foodDay==='function'?foodDay():today(), v=decNum(($('#caf_mg')||{}).value);

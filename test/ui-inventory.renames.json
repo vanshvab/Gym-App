@@ -66,5 +66,9 @@
  {"from":"exNever|button|Stim.","to":"exNever|tab|Stim.","allowed":"дозвіл Івана, 2026-12-15","why":"the Progression metric/period switch became tabs of the kit's segmented control (uiSeg) on the exercise page; Ivan, 15 Dec: «Все інше переглянув — кльово, мені подобається»; «Просто супер»"},
  {"from":"exNever|button|Weeks","to":"exNever|tab|Weeks","allowed":"дозвіл Івана, 2026-12-15","why":"the Progression metric/period switch became tabs of the kit's segmented control (uiSeg) on the exercise page; Ivan, 15 Dec: «Все інше переглянув — кльово, мені подобається»; «Просто супер»"},
  {"from":"foodSearch|button|Create a dish","to":"sheet:food own|button|Own dish","allowed":"дозвіл Івана, 2026-12-20",
-  "why":"the food search's wide «Створити страву» row moved into Own → «Своя страва» (variant C of the pictures); Ivan, 20 Dec: «Сі давай»"}
+  "why":"the food search's wide «Створити страву» row moved into Own → «Своя страва» (variant C of the pictures); Ivan, 20 Dec: «Сі давай»"},
+ {"from":"tab-me|button|I","to":"tab-me|button|Ivan","allowed":"дозвіл Івана, 2026-12-20",
+  "why":"the profile header is the same button; its first line was the avatar's initial, and an avatar with no photo is now a person's outline on a gradient, so its first line is the name. Ivan, 20 Dec: «саме силует людини, а не ініціали»"},
+ {"from":"sheet:profile|button|I","to":"sheet:profile|button|Ivan","allowed":"дозвіл Івана, 2026-12-20",
+  "why":"the Settings profile row is the same button; the avatar's initial gave way to the outline, so its first line is the name. Ivan, 20 Dec: «саме силует людини, а не ініціали»"}
 ]
