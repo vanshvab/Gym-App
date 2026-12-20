@@ -25,12 +25,13 @@
    T18 (a) a session dated after today is not in "the last 28 days" of failAudit;
        (b) plates of 5 and 2 make 32 kg on a 20 kg bar: (32 − 20) / 2 = 6 = 2 + 2 + 2 a side;
        (c) a deload keeps half the sets, never more: 3 sets → 1 (1.5 down), 4 → 2.
-   Item 9 (T10 follow-up) Seated Cable Row logged under two titles in one session. 6 Sep 2025:
-       86 × 7, 86 × 7 (V Grip) and 80 × 10, 80 × 9, 80 × 8 (Bar Wide); 15 Sep 2025: 79 × 9,
-       66 × 12 (V Grip) and 80 × 8, 66 × 12, 66 × 12 (Bar Wide). In a block with 6 Sep as week 1
-       and 15 Sep as week 2, the five sets of 15 Sep are compared with the five of 6 Sep once
-       each: 5 scores for the back. Each half used to be paired with the first half of 6 Sep
-       (2 sets), so 2 + 2 = 4 scores, with V Grip's two sets counted twice.
+   Item 9 (T10 follow-up) Seated Cable Row logged under two titles in one session (V Grip, then
+       Bar Wide Grip) is one movement: each set of the later day is compared at most once and each
+       set of the earlier day at most once. Since audit 2 / TL2 (Ivan's decision: sets are scored
+       top with top, ramp with ramp, back-off with back-off; a set with no partner of its kind is
+       not scored) the count depends on the kinds of the two days, worked out in the case below.
+       The defect (T10) paired each title with the earlier day's first title, so that title's sets
+       were compared twice: 6 Sep -> 15 Sep gave 4 scores, 27 Aug -> 6 Sep gave 4.
 
      node test/training-numbers-agree.test.js                                                  */
 const fs=require('fs'),path=require('path'),vm=require('vm');
@@ -139,18 +140,67 @@ t('T18c — a deload keeps half the sets, never more: 3 → 1, 4 → 2',()=>{
   ok(m.days[0].slots[1].dl===2,'4 sets → '+m.days[0].slots[1].dl);
 });
 
-t('item 9 — Seated Cable Row under two titles: each of the 5 sets is compared once',()=>{
-  const R='s_seated_cable_row', w1=sessOn('2025-09-06',R), w2=sessOn('2025-09-15',R);
+/* Item 9 by hand. Hevy RPE r imports as r ≥ 10 → failure, RIR 0; otherwise RIR (10 − r);
+   no RPE → no RIR. Estimated max (Epley, S16) = w × (1 + (reps + RIR) / 30), no RIR → 0.
+   A cable row carries no bodyweight, so the load is the weight. Warm-ups are not sets.
+   The two titles are one movement, V Grip's sets first (the order of the file).
+   Kinds (TL2): top = best estimate; ramp = a lighter set before it; back = every other set.
+
+   27 Aug 2025  86×7 @0 (RPE 10) 106.07 · 86×7 @0 106.07 · 80×8 – 101.33 · 80×9 – 104.00 · 80×8 – 101.33
+                top = the first 86×7 (the first of two equal); nothing before it → ramp none;
+                back = 86×7, 80×8, 80×9, 80×8.
+   6 Sep 2025   86×7 @0.5 (RPE 9.5) 107.50 · 86×7 @0 (RPE 10) 106.07 · 80×10 @0.5 108.00 ·
+                80×9 @0.5 105.33 · 80×8 @0.5 102.67
+                top = 80×10 (108.0); the two 86×7 before it are heavier, so they are back-off,
+                not ramp → ramp none; back = 86×7 @0.5, 86×7 @0, 80×9, 80×8.
+   15 Sep 2025  79×9 @0 (RPE 10) 102.70 · 66×12 @2 (RPE 8) 96.80 · 80×8 @1 (RPE 9) 104.00 ·
+                66×12 @1 94.60 · 66×12 @2 96.80
+                top = 80×8 @1 (104.0); 79×9 and 66×12 before it are lighter → ramp;
+                back = 66×12 @1, 66×12 @2.
+
+   (a) 27 Aug as week 1, 6 Sep as week 2: top 1 + ramp min(0,0) + back min(4,4) = 5 scores,
+       pairs  86×7@0→80×10@0.5 | 86×7@0→86×7@0.5, 80×8@-→86×7@0, 80×9@-→80×9@0.5, 80×8@-→80×8@0.5.
+   (b) 6 Sep as week 1, 15 Sep as week 2: top 1 + ramp min(0,2) = 0 + back min(4,2) = 2 → 3 scores,
+       pairs  80×10@0.5→80×8@1 | 86×7@0.5→66×12@1, 86×7@0→66×12@2. 79×9 and 66×12 (V Grip,
+       ramp) have no ramp partner on 6 Sep and are not scored (TL2); 6 Sep's 80×9 and 80×8 have
+       no back-off partner left.
+   Under the T10 defect each title of the later day met the earlier day's FIRST title (V Grip:
+   top 86×7, back 86×7): (a) 2 + 2 = 4 scores, (b) 2 + 2 = 4, the V Grip sets compared twice. */
+const item9=(d1,d2)=>{
+  const R='s_seated_cable_row', w1=sessOn(d1,R), w2=sessOn(d2,R);
   ok(w1.entries.filter(e=>e.exId===R).length===2&&w2.entries.filter(e=>e.exId===R).length===2,'two titles each day');
-  ok(setsOf('2025-09-06',R).length===5&&setsOf('2025-09-15',R).length===5,'5 + 5 sets');
-  const m=A.newMeso({name:'t',weeks:4,start:'2025-09-06',days:[{name:'A',slots:[{exId:R,sets:5}]}]});
+  ok(setsOf(d1,R).length===5&&setsOf(d2,R).length===5,'5 + 5 sets');
+  const m=A.newMeso({name:'t',weeks:4,start:d1,days:[{name:'A',slots:[{exId:R,sets:5}]}]});
   /* the two days as logged, this movement's entries only: the other lifts of the day train the back too */
   const only=s=>s.entries.filter(e=>e.exId===R);
   const k1=Object.assign({},w1,{mesoId:m.id,week:1,dayIdx:0,entries:only(w1)}), k2=Object.assign({},w2,{mesoId:m.id,week:2,dayIdx:0,entries:only(w2)});
+  /* every comparison the score makes, as the two set objects it compared */
+  const pairs=[], orig=ctx.perfOfSet;
+  ctx.perfOfSet=function(p,c){pairs.push([p,c]);return orig.apply(this,arguments)};
   const keep=A.ST.sessions; A.ST.sessions=[k1,k2];
-  let r; try{ r=A.perfByMuscle(m,k2); } finally { A.ST.sessions=keep; A.ST.mesos=A.ST.mesos.filter(x=>x.id!==m.id); }
-  const pri=A.exById(R).pri[0];
-  ok(r[pri]&&r[pri].n===5,pri+': '+(r[pri]&&r[pri].n)+' scores');
+  let r; try{ r=A.perfByMuscle(m,k2); } finally { ctx.perfOfSet=orig; A.ST.sessions=keep; A.ST.mesos=A.ST.mesos.filter(x=>x.id!==m.id); }
+  const own=(s,x)=>only(s).some(e=>e.sets.indexOf(x)>=0);
+  const nm=x=>x.w+'x'+x.reps+'@'+(A.setRIR(x)==null?'-':A.setRIR(x));
+  return{r,pairs,pri:A.exById(R).pri[0],
+    uniq:i=>new Set(pairs.map(p=>p[i])).size===pairs.length,
+    homes:pairs.every(p=>own(w1,p[0])&&own(w2,p[1])),
+    names:pairs.map(p=>nm(p[0])+'>'+nm(p[1])).join(' ')};
+};
+t('item 9 — Seated Cable Row under two titles, 27 Aug → 6 Sep 2025: each of the 5 sets is compared once',()=>{
+  const x=item9('2025-08-27','2025-09-06');
+  ok(x.homes,'every pair is an earlier-day set with a later-day set');
+  ok(x.uniq(1),'a 6 Sep set compared twice: '+x.names);
+  ok(x.uniq(0),'a 27 Aug set compared twice: '+x.names);
+  ok(x.names==='86x7@0>80x10@0.5 86x7@0>86x7@0.5 80x8@->86x7@0 80x9@->80x9@0.5 80x8@->80x8@0.5','pairs '+x.names);
+  ok(x.r[x.pri]&&x.r[x.pri].n===5,x.pri+': '+(x.r[x.pri]&&x.r[x.pri].n)+' scores');
+});
+t('item 9 — Seated Cable Row under two titles, 6 Sep → 15 Sep 2025: top with top, back-off with back-off, no set twice (3 scores)',()=>{
+  const x=item9('2025-09-06','2025-09-15');
+  ok(x.homes,'every pair is an earlier-day set with a later-day set');
+  ok(x.uniq(1),'a 15 Sep set compared twice: '+x.names);
+  ok(x.uniq(0),'a 6 Sep set compared twice: '+x.names);
+  ok(x.names==='80x10@0.5>80x8@1 86x7@0.5>66x12@1 86x7@0>66x12@2','pairs '+x.names);
+  ok(x.r[x.pri]&&x.r[x.pri].n===3,x.pri+': '+(x.r[x.pri]&&x.r[x.pri].n)+' scores');
 });
 
 console.log('\n'+pass+' passed, '+fail+' failed');

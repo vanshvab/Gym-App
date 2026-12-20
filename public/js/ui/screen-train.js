@@ -171,9 +171,15 @@ function reopenCard(m){
 function overdueCard(m,w){
   const d=weekOverdue(m,w); if(!d)return'';
   const open=openDays(m,w).length, rec=weekRecDay(m,w).day;
-  return'<div class="card" id="overduecard" style="margin-bottom:14px"><b class="sm">'+esc(t('train.weekRuns',{n:d}))+' · '+esc(t('train.daysLeft',{n:open}))+'</b>'+
+  return'<div class="card" id="overduecard" style="margin-bottom:14px"><div class="spread"><b class="sm">'+esc(t('train.weekRuns',{n:d}))+' · '+esc(t('train.daysLeft',{n:open}))+'</b>'+
+    uiInfo({label:t('train.overdueInfo'),onclick:'overdueInfo()'})+'</div>'+
     '<div class="row" style="margin-top:12px"><button class="btn sm primary grow" onclick="startDay(\''+m.id+'\','+rec+','+w+')">'+esc(t('train.doRest'))+'</button>'+
     '<button class="btn sm grow" onclick="endWeekSheet(\''+m.id+'\')">'+esc(t('train.endWeek'))+'</button></div></div>';
+}
+
+/* The (i) on that card (Ivan, 15 Dec: «значок (i), щоб вона пояснила, як вона працює»). */
+function overdueInfo(){
+  sheet('<h3>'+esc(t('train.overdueInfo'))+'</h3>'+[t('train.overdueP1'),t('train.overdueP2'),t('train.overdueP3'),t('train.overdueP4')].map(x=>'<p class="sm">'+esc(x)+'</p>').join(''));
 }
 
 /* What the block is telling the lifter. MRV is surfaced here, not buried. */
@@ -409,7 +415,7 @@ function beginDay(m,dayIdx,week,off){
        last time's weight: no climbing into pain. The swap is one tap away. */
     const hurt=typeof exBlocked==='function'?exBlocked(sl.exId):null;
     if(sg&&hurt&&(hurt.why==='injury'||hurt.why==='hurts')){
-      const lp=lastPerf(sl.exId), top=lp?topSet(lp.entry,lp.date):null;
+      const lp=lastPerf(sl.exId,null,{mesoId:m.id,dayIdx}), top=lp?topSet(lp.entry,lp.date):null;
       if(top&&top.w>0&&(!(sg.w>0)||sg.w>top.w))sg.w=top.w;
       sg.why=t('pain.hold',{area:tr(INJURY_AREAS[hurt.area].n)});
     }
@@ -592,7 +598,7 @@ function viewLog(){
 
   const soreSeen={};
   d.entries.forEach((en,ei)=>{
-    const prev=lastPerf(en.exId,d.id), tl=targetLine(en);
+    const prev=lastPerf(en.exId,d.id,{mesoId:d.mesoId,dayIdx:d.dayIdx}), tl=targetLine(en);
     /* Soreness is asked BEFORE a muscle's first movement of the day — after
        it, the feeling is coloured by the session (RP). One compact row per
        muscle, set from today's home answer when there is one. */
@@ -840,7 +846,7 @@ function oddFocus(ei,si,f){
    time's working set at the same place. A tick on an empty row takes those,
    as Hevy does (Ivan, 7 Dec). Kept as one dumbbell, like everything stored. */
 function setGuess(en,si){
-  const s=en.sets[si], prev=lastPerf(en.exId,ST.draft.id);
+  const s=en.sets[si], prev=lastPerf(en.exId,ST.draft.id,{mesoId:ST.draft.mesoId,dayIdx:ST.draft.dayIdx});
   const wi=en.sets.slice(0,si).filter(x=>!x.warm).length;
   const pw=prev?prev.entry.sets.filter(x=>!x.warm):[];
   const ps=!s.warm&&pw[wi]&&pw[wi].done?pw[wi]:null, tg=en.tgt||{};
@@ -1528,6 +1534,8 @@ const FBWHY={
   last:'останній тиждень накопичення — далі розвантаження',
   recovered:'далі — сетів посередині між стартом і межею, RIR 2'
 };
+/* The reasons written as keys (audit TL3, TL9). */
+const FBWHY_KEY={week:'train.fbWeek',noslot:'train.fbNoSlot'};
 /* `update` is the lifter's answer to "update the program?" — true only when
    that button was pressed. */
 function finishSession(update){
@@ -1565,7 +1573,7 @@ function finishSession(update){
       else tag='без змін';
       h+='<div class="lrow"><div class="grow"><span class="nm sm">'+mn(r.k)+'</span><div class="tiny muted">'+
         (r.why==='mrv'?'двічі поспіль не вдалось повторити повтори: це межа, близько '+r.mrv+' сетів на тиждень. Наступного разу — відновлювальна сесія: половина сетів, повторів і ваги'
-          :FBWHY[r.why]||'')+'</div></div><span class="pill '+cls+'">'+tag+'</span></div>';
+          :FBWHY_KEY[r.why]?t(FBWHY_KEY[r.why]):FBWHY[r.why]||'')+'</div></div><span class="pill '+cls+'">'+tag+'</span></div>';
     });
     if(mesoSignals(m).endNow)h+='<p class="sm" style="margin-top:12px">Уперлась у межу половина груп або більше. Час закінчувати накопичення.</p>'+
       '<button class="btn block primary" style="margin-top:10px" onclick="deloadSheet(\''+m.id+'\')">'+esc(t('deload.see'))+'</button>';

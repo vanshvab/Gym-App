@@ -33,7 +33,10 @@ function sessPlanVolume(d){
     const ex=exById(en.exId); if(!ex||!exCountsVolume(ex))return;
     const sets=(en.sets||[]).filter(function(s){return s&&!s.warm&&!s.odd});
     if(!sets.length)return;
-    const plan=sets.length, done=sets.filter(isWork).length;
+    /* A drop set right after a set is that set carried on, not one more
+       (setsCounted, training.js; audit TL10). */
+    const own=sets.filter(function(s,i){return !(s.drop&&i>0)});
+    const plan=own.length, done=sets.filter(function(s,i){return isWork(s)&&!(s.drop&&sets.slice(0,i).some(isWork))}).length;
     const row=function(k){return out[k]||(out[k]={plan:0,done:0,iplan:0,idone:0})};
     (ex.pri||[]).forEach(function(k){const o=row(k);o.plan+=plan;o.done+=done});
     (ex.sec||[]).forEach(function(k){if((ex.pri||[]).indexOf(k)>=0)return;const o=row(k);o.iplan+=plan*IND_SET;o.idone+=done*IND_SET});
