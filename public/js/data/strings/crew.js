@@ -212,6 +212,16 @@ strings('crew',{
   'follow.asks':['Want to follow you', 'Хочуть стежити за тобою'],
   'follow.ok':  ['@{h} now follows you', '@{h} тепер стежить за тобою'],
   /* messages: follow, then a yes, then the chat (Ivan, 15 Dec) */
+  /* the post screen (Ivan, 15 Dec: «Екран 1, як у Hevy») */
+  'post.open':  ['Open workout: {title}', 'Відкрити тренування: {title}'],
+  'post.week':  ['week {n}', 'тиждень {n}'],
+  'post.set':   ['Set', 'Сет'],
+  'post.wr':    ['Weight × reps', 'Вага × повтори'],
+  'post.pr':    ['Record', 'Рекорд'],
+  'post.liked': ['Liked by {a}', 'Подобається {a}'],
+  'post.likedMore':{en:{one:'Liked by {a} and {n} other', other:'Liked by {a} and {n} others'}, uk:{one:'Подобається {a} та ще {n}', few:'Подобається {a} та ще {n}', many:'Подобається {a} та ще {n}', other:'Подобається {a} та ще {n}'}},
+  'post.gone':  ['This workout is not available', 'Це тренування недоступне'],
+  'post.draftT':['Comment', 'Коментар'],
   'chat.ask':   ['Ask to message', 'Попросити написати'],
   'chat.sent':  ['Request sent', 'Запит надіслано'],
   'chat.asks':  ['Want to message you', 'Хочуть писати тобі'],

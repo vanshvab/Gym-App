@@ -21,7 +21,7 @@ import { accountRoute } from './account.js';
 import { consentRoute, consentGranted } from './consent.js';
 import { ageRoute, accountAge, MINOR_SYSTEM, minorScreen, minorSignal, minorLog } from './age.js';
 import { safetyRoute, safetyTables, notBlockedSql, blockBetween, isOwner, notHiddenSql, modRefusal } from './safety.js';
-import { inviteRoute, inviteWho } from './invite.js';
+import { inviteRoute, inviteWho, socialWithin, PENDING_OUT_MAX } from './invite.js';
 import { socialRoute, socialTables, canSeeWorkouts, followRequests, followStateOf, canMessage, chatStateOf, chatRequests } from './social.js';
 import { reactRoute, reactionsFor } from './reactions.js';
 import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpGrantRevoke, mcpSweep } from './mcp.js';
@@ -275,6 +275,19 @@ async function rateAllowed(env, req, bucket) {
 }
 const ipAllowed = (env, req) => rateAllowed(env, req, 'auth');
 const tooMany = () => bad('Забагато запитів з цієї мережі. Спробуй пізніше', 429);
+/* What one account may keep in the feed (POST /api/workouts). The app sends
+   at most 40 sessions a call, each about 0.2–1 KB ({stim, exercises: name and
+   set count}); a 5-year Hevy import is about 1,300–2,500 sessions, sent in a
+   day. Each limit is several times that, and together they keep one account
+   from filling the database:
+   - perRequest: 50 sessions a call (as before);
+   - payload: 16 KB a session (was cut at 200 KB, which broke the JSON);
+   - rows: 20,000 sessions an account (two a day for 27 years);
+   - bytes: 32 MB of payload an account;
+   - newPerDay: 5,000 new sessions in 24 hours (a 5-year import in one day, twice). */
+const WK_LIMITS = { perRequest: 50, payload: 16 * 1024, rows: 20000, bytes: 32 * 1024 * 1024, newPerDay: 5000 };
+/* A code, worded on the phone (data/api.js SRV_SAY → strings net.tooMany). */
+const tooManyMine = () => json({ error: 'social.many' }, 429);
 
 async function consumeCode(env, email, code) {
   const day = await env.DB.prepare(
@@ -1319,6 +1332,51 @@ const OA_DEPS = { userForEmail, userById: (e, id) =>
   e.DB.prepare('SELECT * FROM users WHERE id = ?1').bind(id).first() };
 /* Deleting the account: the letter with its code. */
 const ERASE_DEP = env => ({ mail: (to, code, lang) => sendEraseEmail(env, to, code, lang) });
+/* A post as the feed and the post screen give it. `whole`: every set of every
+   movement, each only {w, r, k, pr} — weight (for a body-weight movement the
+   added kilos, `bw`; for an assisted one the help, `asst`), reps, the kind
+   (w warm-up, d drop, f failure) and a record mark. The feed carries the
+   movements' names and set counts only. */
+const POST_EX_FEED = 6;                     // movements a feed card receives; the card draws 3 and counts the rest
+const POST_SETS_MAX = 40;                   // sets per movement on the post screen
+const KINDS = { w: 1, d: 1, f: 1 };
+function postSet(x) {
+  const w = +(x && x.w), r = +(x && x.r);
+  return {
+    w: Number.isFinite(w) && w >= 0 && w < 2000 ? Math.round(w * 100) / 100 : 0,
+    r: Number.isFinite(r) && r >= 0 && r < 1000 ? Math.round(r) : 0,
+    k: KINDS[x && x.k] ? x.k : '', pr: x && x.pr === 1 ? 1 : 0,
+  };
+}
+function postEx(x, whole) {
+  const o = { id: typeof x.id === 'string' ? x.id.slice(0, 80) : undefined, name: String(x.name || '').slice(0, 120), sets: x.sets | 0 };
+  if (whole) {
+    if (x.bw === 1) o.bw = 1;
+    if (x.asst === 1) o.asst = 1;
+    if (Array.isArray(x.rows)) o.rows = x.rows.slice(0, POST_SETS_MAX).map(postSet);
+  }
+  return o;
+}
+function postRow(r, me, chat, whole) {
+  let p = {}; try { p = JSON.parse(r.payload) || {}; } catch { p = {}; }
+  const ex = Array.isArray(p.exercises) ? p.exercises.filter(x => x && typeof x === 'object') : [];
+  return {
+    /* The photo is a friend's to see (worker/avatar.js): someone only followed shows the letter. */
+    id: r.id, mine: r.user_id === me.id, friend: !!r.friend, handle: r.handle, name: r.name || r.handle,
+    ava: r.ava != null && (r.friend || r.user_id === me.id) ? r.ava : null,
+    date: r.date, at: r.created_at, title: r.title, meso: r.meso, week: r.week,
+    duration_min: r.duration_min, volume_kg: r.volume_kg, sets: r.sets,
+    likes: r.likes, liked: !!r.liked, comments: r.comments,
+    // Stimulating reps travel in the payload; rows written before them have none.
+    stim: Number.isFinite(p.stim) ? p.stim : null,
+    exercises: (whole ? ex : ex.slice(0, POST_EX_FEED)).map(x => postEx(x, whole)),
+    ex_n: ex.length,
+    // Lifts with a new record in the session (data/api.js toPayload); older rows have none.
+    prs: Number.isFinite(p.prs) ? p.prs : null,
+    chat: r.user_id === me.id ? null : r.friend ? 'friend' : (chat || null),
+  };
+}
+
 /* Who may see a workout: oneself, a friend, an accepted follower (worker/social.js). */
 const canSee = (env, a, b) => canSeeWorkouts(env, a, b, areFriends);
 const SAFETY_DEP = { areFriends, canSee, ownerAlert };
@@ -1676,18 +1734,42 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'workouts', auth: 'user', handler: async ({ env, body, me }) => {
     /* A suspended or banned person posts nothing (worker/safety.js); the phone keeps them unsent. */
     const held = await modRefusal(env, me); if (held) return held;
-    const items = recs(body.workouts, 50);
+    /* What friends see in the feed is a copy kept on the server, so it is
+       kept only with the account's consent to keep a copy, like the state. */
+    if (!(await consentGranted(env, me.id, 'sync'))) return json({ error: 'consent.sync' }, 403);
+    const items = recs(body.workouts, WK_LIMITS.perRequest);
     /* A workout id is the whole table's primary key, so an id that is already
        someone else's row is answered as refused and left as it is: the update
        below also only ever touches a row this account owns. */
     const valid = items.filter(w => str(w.id, 40) && /^\d{4}-\d\d-\d\d$/.test(str(w.date, 10)));
     const ids = [...new Set(valid.map(w => str(w.id, 40)))];
-    const theirs = new Set();
+    const theirs = new Set(), mine = new Map();
     if (ids.length) {
       const { results } = await env.DB.prepare(
-        `SELECT id FROM workouts WHERE user_id != ?1 AND id IN (${ids.map((_, i) => '?' + (i + 2)).join(',')})`
-      ).bind(me.id, ...ids).all();
-      (results || []).forEach(r => theirs.add(r.id));
+        `SELECT id, user_id, LENGTH(payload) AS len FROM workouts WHERE id IN (${ids.map((_, i) => '?' + (i + 1)).join(',')})`
+      ).bind(...ids).all();
+      (results || []).forEach(r => r.user_id === me.id ? mine.set(r.id, r.len) : theirs.add(r.id));
+    }
+    /* The account's room (WK_LIMITS): rows, bytes and new rows today. An
+       item that does not fit is not saved and the answer is 429, so the app
+       keeps it unsent and tries again later; what did fit is saved. */
+    const use = await env.DB.prepare(
+      `SELECT COUNT(*) AS n, COALESCE(SUM(LENGTH(payload)), 0) AS bytes,
+              COALESCE(SUM(CASE WHEN created_at > ?2 THEN 1 ELSE 0 END), 0) AS today
+         FROM workouts WHERE user_id = ?1`
+    ).bind(me.id, now() - 24 * 3600 * 1000).first();
+    let n = +(use && use.n) || 0, bytes = +(use && use.bytes) || 0, today = +(use && use.today) || 0;
+    const over = [], seen = new Set(), fit = [];
+    for (const w of valid) {
+      const id = str(w.id, 40);
+      if (theirs.has(id) || seen.has(id)) continue;
+      seen.add(id);
+      const payload = JSON.stringify(w.payload || {});
+      const had = mine.has(id), grow = payload.length - (had ? mine.get(id) : 0);
+      if (payload.length > WK_LIMITS.payload || bytes + grow > WK_LIMITS.bytes ||
+          (!had && (n + 1 > WK_LIMITS.rows || today + 1 > WK_LIMITS.newPerDay))) { over.push(id); continue; }
+      bytes += grow; if (!had) { n++; today++; }
+      fit.push([w, payload]);
     }
     const stmt = env.DB.prepare(
       `INSERT INTO workouts (id,user_id,date,title,meso,week,duration_min,volume_kg,sets,payload,created_at)
@@ -1697,14 +1779,29 @@ const ROUTES = checkRoutes([
          sets=excluded.sets, payload=excluded.payload
        WHERE workouts.user_id = excluded.user_id`
     );
-    const batch = valid.filter(w => !theirs.has(str(w.id, 40))).map(w => stmt.bind(
+    const batch = fit.map(([w, payload]) => stmt.bind(
       str(w.id, 40), me.id, str(w.date, 10),
       str(w.title, 120), str(w.meso, 60),
       w.week | 0, w.duration_min | 0, +w.volume_kg || 0, w.sets | 0,
-      JSON.stringify(w.payload || {}).slice(0, 200000), now()
+      payload, now()
     ));
     if (batch.length) await env.DB.batch(batch);
+    if (over.length) return json({ error: 'workouts.full', saved: batch.length, refused: [...theirs], over }, 429);
     return json({ saved: batch.length, refused: [...theirs] });
+  } },
+  /* One published workout taken back by the person who posted it, with what
+     friends left on it. Someone else's id, or one that is not there, is 404. */
+  { method: 'DELETE', path: 'workouts', auth: 'user', handler: async ({ env, body, me }) => {
+    const id = str(body.id, 40);
+    const w = id ? await env.DB.prepare('SELECT 1 FROM workouts WHERE id = ?1 AND user_id = ?2').bind(id, me.id).first() : null;
+    if (!w) return json({ error: 'workouts.gone' }, 404);
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM likes WHERE workout_id = ?1').bind(id),
+      env.DB.prepare('DELETE FROM comments WHERE workout_id = ?1').bind(id),
+      env.DB.prepare('DELETE FROM workout_photos WHERE workout_id = ?1').bind(id),
+      env.DB.prepare('DELETE FROM workouts WHERE id = ?1 AND user_id = ?2').bind(id, me.id),
+    ]);
+    return json({ deleted: 1 });
   } },
 
   { method: 'GET', path: 'feed', auth: 'user', handler: async ({ env, p, me }) => {
@@ -1731,26 +1828,35 @@ const ROUTES = checkRoutes([
     /* Whether I may write to each author not a friend: follow, then a yes, then the chat. */
     const chat = {};
     for (const r of results || []) if (!r.friend && r.user_id !== me.id && !(r.user_id in chat)) chat[r.user_id] = await chatStateOf(env, me, r.user_id);
-    return json({
-      feed: (results || []).map(r => {
-        let p = {}; try { p = JSON.parse(r.payload) || {}; } catch { p = {}; }
-        return {
-          /* The photo is a friend's to see (worker/avatar.js): someone only followed shows the letter. */
-          id: r.id, mine: r.user_id === me.id, friend: !!r.friend, handle: r.handle, name: r.name || r.handle,
-          ava: r.ava != null && (r.friend || r.user_id === me.id) ? r.ava : null,
-          date: r.date, at: r.created_at, title: r.title, meso: r.meso, week: r.week,
-          duration_min: r.duration_min, volume_kg: r.volume_kg, sets: r.sets,
-          likes: r.likes, liked: !!r.liked, comments: r.comments,
-          // Stimulating reps travel in the payload; rows written before them have none.
-          stim: Number.isFinite(p.stim) ? p.stim : null,
-          exercises: (Array.isArray(p.exercises) ? p.exercises : []).slice(0, 6),
-          ex_n: Array.isArray(p.exercises) ? p.exercises.length : 0,
-          // Lifts with a new record in the session (data/api.js toPayload); older rows have none.
-          prs: Number.isFinite(p.prs) ? p.prs : null,
-          chat: r.user_id === me.id ? null : r.friend ? 'friend' : chat[r.user_id],
-        };
-      }),
-    });
+    return json({ feed: (results || []).map(r => postRow(r, me, chat[r.user_id])) });
+  } },
+
+  /* One post, whole: every set as it was done, for the post screen. Served
+     exactly where the feed would serve it (canSee); otherwise nobody by that
+     id. Each set says only weight, reps, kind and a record mark — the body
+     weight is never in it: a weighted pull-up's set is the added kilos. */
+  { method: 'GET', path: 'workout', auth: 'user', handler: async ({ env, url, me }) => {
+    await avatarTables(env); await safetyTables(env); await socialTables(env);
+    const id = String(url.searchParams.get('id') || '').slice(0, 40);
+    const r = id && await env.DB.prepare(
+      `SELECT w.id, w.user_id, w.date, w.title, w.meso, w.week, w.duration_min, w.volume_kg, w.sets,
+              w.payload, w.created_at, u.handle, u.name, a.v AS ava,
+              EXISTS (SELECT 1 FROM friends fr WHERE fr.user_id = ?2 AND fr.friend_id = w.user_id AND fr.status = 'accepted') AS friend,
+              (SELECT COUNT(*) FROM likes l WHERE l.workout_id = w.id) AS likes,
+              (SELECT COUNT(*) FROM likes l WHERE l.workout_id = w.id AND l.user_id = ?2) AS liked,
+              (SELECT COUNT(*) FROM comments c WHERE c.workout_id = w.id AND ${notBlockedSql('c.user_id', '?2')}) AS comments
+       FROM workouts w JOIN users u ON u.id = w.user_id LEFT JOIN avatars a ON a.user_id = w.user_id
+       WHERE w.id = ?1`
+    ).bind(id, me.id).first();
+    if (!r || !(await canSee(env, me.id, r.user_id))) return fail('workout.none', 404);
+    const chat = r.user_id === me.id || r.friend ? null : await chatStateOf(env, me, r.user_id);
+    const out = postRow(r, me, chat, true);
+    /* who liked it, a few, newest first — never anyone blocked either way */
+    out.likers = ((await env.DB.prepare(
+      `SELECT u.handle, u.name FROM likes l JOIN users u ON u.id = l.user_id
+        WHERE l.workout_id = ?1 AND ${notBlockedSql('l.user_id', '?2')} ORDER BY l.created_at DESC LIMIT 3`
+    ).bind(id, me.id).all()).results || []).map(x => ({ handle: x.handle, name: x.name || x.handle }));
+    return json({ workout: out });
   } },
 
   /* A word under someone's workout. Readable by exactly whoever can see the
@@ -1784,6 +1890,7 @@ const ROUTES = checkRoutes([
       const held = await modRefusal(env, me); if (held) return held;
       const text = String(body.body || '').trim().slice(0, 500);
       if (!text) return bad('Порожній коментар');
+      if (!(await socialWithin(env, me, 'comment'))) return tooManyMine();
       const id = crypto.randomUUID();
       await env.DB.prepare(
         'INSERT INTO comments (id,workout_id,user_id,body,created_at) VALUES (?1,?2,?3,?4,?5)'
@@ -1848,6 +1955,7 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'friends/request', auth: 'user', handler: async ({ env, url, later, body, me }) => {
     const h = String(body.handle || '').trim().toLowerCase();
     if (h === me.handle) return bad('Це ти');
+    if (!(await socialWithin(env, me, 'request'))) return tooManyMine();
     const other = await env.DB.prepare('SELECT * FROM users WHERE handle = ?1').bind(h).first();
     if (!other) return bad('Такого нікнейма немає', 404);
     /* A blocked person is told what a stranger would be: no such nickname.
@@ -1870,6 +1978,10 @@ const ROUTES = checkRoutes([
       }
       return json({ status: existing.status });
     }
+    const waiting = await env.DB.prepare(
+      "SELECT COUNT(*) AS n FROM friends WHERE user_id = ?1 AND status = 'pending' AND requested_by = ?1"
+    ).bind(me.id).first();
+    if (waiting && waiting.n >= PENDING_OUT_MAX) return tooManyMine();
     await env.DB.batch([
       env.DB.prepare(`INSERT INTO friends (user_id,friend_id,status,requested_by,created_at)
                       VALUES (?1,?2,'pending',?3,?4)`).bind(me.id, other.id, me.id, now()),
@@ -1986,6 +2098,7 @@ const ROUTES = checkRoutes([
     const other = await env.DB.prepare('SELECT id FROM users WHERE handle = ?1').bind(h).first();
     if (!other) return bad('Користувача не знайдено', 404);
     if (!(await canMessage(env, me.id, other.id))) return fail('chat.ask', 403);
+    if (!(await socialWithin(env, me, 'msg'))) return tooManyMine();
     await env.DB.prepare('INSERT INTO messages (id,from_id,to_id,body,created_at) VALUES (?1,?2,?3,?4,?5)')
       .bind(uid(), me.id, other.id, text, now()).run();
     later(notify(env, other.id, { kind: 'msg', title: me.name || me.handle, body: text.slice(0, 140), tag: 'dm-' + me.handle, url: '/?open=chat:' + me.handle }, url.origin));

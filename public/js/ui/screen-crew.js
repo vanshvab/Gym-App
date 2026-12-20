@@ -103,19 +103,153 @@ function feedCard(w){
   return'<article class="card fcard" data-w="'+esc(w.id)+'">'+
     '<div class="fhead">'+avaFor(w.handle,w.name,w.ava)+'<div class="grow"><b class="fname">'+usr(w.name)+'</b>'+
       '<span class="fwhen">'+esc(feedWhen(w))+'</span></div>'+menu+'</div>'+
-    '<div class="ftrow"><h3 class="ftitle grow">'+(w.title?usr(w.title):esc(t('crew.workout')))+'</h3>'+
-      (w.prs>0?'<span class="fpr">'+icon('star',12)+esc(t('crew.nPrs',{n:w.prs}))+'</span>':'')+'</div>'+
-    (w.meso?'<p class="fmeso">'+usr(w.meso)+(w.week?' · W'+(+w.week):'')+'</p>':'')+
-    '<div class="fcols">'+stat('crew.stat.time',feedDur(w.duration_min))+
+    /* The body of the card is one button: it opens the post (Ivan, 15 Dec:
+       «Екран 1, як у Hevy»). Spans only inside, so it stays valid in a button. */
+    '<button type="button" class="fopen" aria-label="'+esc(t('crew.post.open',{title:w.title||t('crew.workout')}))+'" onclick="postOpen(\''+esc(w.id)+'\')">'+
+    '<span class="ftrow"><span class="ftitle grow">'+(w.title?usr(w.title):esc(t('crew.workout')))+'</span>'+
+      (w.prs>0?'<span class="fpr">'+icon('star',12)+esc(t('crew.nPrs',{n:w.prs}))+'</span>':'')+'</span>'+
+    (w.meso?'<span class="fmeso">'+usr(w.meso)+(w.week?' · W'+(+w.week):'')+'</span>':'')+
+    '<span class="fcols">'+stat('crew.stat.time',feedDur(w.duration_min))+
       stat('crew.stat.volume',t('crew.kg',{n:Math.round(w.volume_kg||0)}))+
       stat('crew.stat.sets',String(w.sets||0))+
-      (w.stim!=null?stat('crew.stat.stim',String(w.stim)):'')+'</div>'+
-    (ex.length?'<div class="fexl">'+ex.slice(0,FEED_EX).map(function(x){const r=feedEx(x);
-      return'<div class="fexr">'+exPic(r.e||{name:x.name},36,{fig:1})+'<span><b>'+esc(t('crew.nSets',{n:+x.sets||0}))+'</b> · '+r.name+'</span></div>'}).join('')+
-      (more>0?'<p class="fmore">'+esc(t('crew.moreEx',{n:more}))+'</p>':'')+'</div>':'')+
+      (w.stim!=null?stat('crew.stat.stim',String(w.stim)):'')+'</span>'+
+    (ex.length?'<span class="fexl">'+ex.slice(0,FEED_EX).map(function(x){const r=feedEx(x);
+      return'<span class="fexr">'+exPic(r.e||{name:x.name},36,{fig:1})+'<span><b>'+esc(t('crew.nSets',{n:+x.sets||0}))+'</b> · '+r.name+'</span></span>'}).join('')+
+      (more>0?'<span class="fmore">'+esc(t('crew.moreEx',{n:more}))+'</span>':'')+'</span>':'')+
+    '</button>'+
     '<div class="ffoot"><span class="fcount">'+esc(counts)+'</span>'+feedActions(w)+'</div>'+
   '</article>';
 }
+/* ---------- the post screen (Ivan, 15 Dec: «Екран 1, як у Hevy. Моя порада - ок») ----------
+   The whole workout as it was done: who, when, the programme on its own line,
+   Time / Volume / Sets / Stim. reps, who liked it, like / comment / message, every
+   movement as a card with its sets (W D F in the logger's colours, a record
+   marked), then the comments with the field pinned at the bottom. The server
+   serves it only to whoever may see the workout (worker/index.js GET workout).
+   The comments used to be a popup with a field; typing is a screen's now. */
+let POST=null;                           // {id, data, comms, err, toComms}
+function postOpen(id,comms){
+  POST={id:id,data:undefined,comms:undefined,toComms:!!comms};
+  go('post',{id:id});
+}
+function postId(){const c=NAV.length?NAV[NAV.length-1]:null;return c&&c.screen==='post'&&c.params?String(c.params.id||''):''}
+async function postLoad(id){
+  try{
+    const r=await Promise.all([api('workout?id='+encodeURIComponent(id)),api('comments?workout_id='+encodeURIComponent(id))]);
+    if(!POST||POST.id!==id)return;
+    POST.data=r[0].workout;POST.comms=r[1].comments||[];POST.err=null;
+  }catch(e){if(!POST||POST.id!==id)return;POST.data=null;POST.err=e}
+  renderBg();
+}
+function postKind(k){return k==='w'?'W':k==='d'?'D':k==='f'?'F':''}
+function postSetRows(x){
+  let n=0;
+  return(x.rows||[]).map(function(r){
+    const k=r.k||'', mk=postKind(k)||String(++n);
+    if(k==='d'||k==='f')n++;
+    const kg=(x.bw&&r.w?'+':x.asst&&r.w?'−':'')+(r.w?t('crew.kg',{n:(+r.w).toLocaleString(LOC())})+' × ':'')+(+r.r||0);
+    return'<div class="hsr'+(k?' '+k:'')+'"><span class="hsm">'+mk+'</span><span class="num grow">'+esc(kg)+'</span>'+
+      (r.pr?'<span class="pd-pr">'+icon('star',11)+esc(t('crew.post.pr'))+'</span>':'')+'</div>';
+  }).join('');
+}
+function postExCard(x){
+  const r=feedEx(x), rows=postSetRows(x);
+  return'<section class="pd-ex"><div class="pd-exh">'+exPic(r.e||{name:x.name},40,{fig:1})+
+    '<span class="grow"><b>'+r.name+'</b><small>'+esc(t('crew.nSets',{n:+x.sets||0}))+'</small></span></div>'+
+    (rows?'<div class="pd-cols" aria-hidden="true"><span>'+esc(t('crew.post.set'))+'</span><span>'+esc(t('crew.post.wr'))+'</span></div><div class="hsl">'+rows+'</div>':'')+
+  '</section>';
+}
+function postComms(list){
+  if(!list.length)return'<p class="muted sm">'+esc(t('crew.noComments'))+'</p>';
+  return'<div class="pd-card pdcomms">'+list.map(function(m){
+    return'<div class="pd-com">'+avaFor(m.handle,m.name,0)+'<div class="grow"><div class="nm"><b>'+usr(m.name)+'</b><small>'+esc(commWhen(m.at))+'</small></div>'+
+      '<p>'+usr(m.body)+'</p></div>'+
+      (m.mine?'<button class="fact" aria-label="'+esc(t('crew.delete'))+'" onclick="postDelComment(\''+m.id+'\')">'+icon('trash',17)+'</button>'
+        :safMenu({handle:m.handle,kind:'comment',id:m.id},{cls:'fact',size:17}))+
+    '</div>';
+  }).join('')+'</div>';
+}
+function viewPost(){
+  const id=postId();
+  if(!POST||POST.id!==id)POST={id:id,data:undefined,comms:undefined};
+  if(POST.data===undefined&&!POST.busy){POST.busy=true;setTimeout(function(){postLoad(id).then(function(){if(POST)POST.busy=false})},0)}
+  const w=POST.data;
+  if(w===undefined)return uiScreen({title:t('crew.workout'),body:uiWait(t('crew.loading'))});
+  if(w===null)return uiScreen({title:t('crew.workout'),body:'<div class="empty"><p class="sm">'+esc(POST.err&&POST.err.status===404?t('crew.post.gone'):t('crew.noNet'))+'</p></div>'});
+  const stat=function(k,v){return'<span class="fcol"><span>'+esc(t(k))+'</span><b class="num">'+esc(v)+'</b></span>'};
+  const who='<div class="pd-who">'+avaFor(w.handle,w.name,w.ava)+'<div class="grow"><b class="fname">'+usr(w.name)+
+      (w.mine?'<span class="pd-you"> · '+esc(t('crew.you'))+'</span>':'')+'</b>'+
+      '<span class="fwhen">'+esc(feedWhen(w))+'</span>'+
+      (w.meso?'<span class="fwhen pd-meso">'+usr(w.meso)+(w.week?' · '+esc(t('crew.post.week',{n:+w.week})):'')+'</span>':'')+'</div></div>';
+  const cols='<div class="fcols">'+stat('crew.stat.time',feedDur(w.duration_min))+
+      stat('crew.stat.volume',t('crew.kg',{n:Math.round(w.volume_kg||0)}))+stat('crew.stat.sets',String(w.sets||0))+
+      (w.stim!=null?stat('crew.stat.stim',String(w.stim)):'')+'</div>';
+  const lk=w.likers||[], others=Math.max(0,(+w.likes||0)-1);
+  const likes=w.likes&&lk.length?'<div class="pd-likes"><span class="fs" aria-hidden="true">'+lk.map(function(p){return avaFor(p.handle,p.name,0)}).join('')+'</span>'+
+      '<span class="grow">'+esc(others?t('crew.post.likedMore',{a:lk[0].name,n:others}):t('crew.post.liked',{a:lk[0].name}))+'</span></div>':'';
+  const acts='<div class="pd-acts">'+feedAct(w.liked,'heart',0,t('crew.like'),'postLike('+(w.liked?'false':'true')+')',true)+
+      feedAct(false,'comment',0,t('crew.comments'),'postToComments(true)')+feedChat(w)+'</div>';
+  const menu=w.mine?'':safMenu({handle:w.handle,kind:'workout',id:w.id,friend:w.friend!==false},{size:22});
+  const list=POST.comms||[];
+  return'<div class="pd">'+uiScreen({
+    title:w.title||t('crew.workout'), right:menu,
+    body:'<div class="pd-sum">'+who+cols+'</div>'+
+      '<div class="pd-card pd-sum">'+likes+acts+'</div>'+
+      ((w.exercises||[]).length?'<div class="k-group"><div class="k-sec">'+esc(t('crew.workout'))+'</div>'+(w.exercises||[]).map(postExCard).join('')+'</div>':'')+
+      '<div class="k-group" id="pdcomms"><div class="k-sec">'+esc(t('crew.comments'))+(list.length?' · '+list.length:'')+'</div>'+postComms(list)+'</div>',
+    bar:'<div class="pd-in"><input type="text" id="pd_comm" maxlength="500" aria-label="'+esc(t('crew.writeComment'))+'" placeholder="'+esc(t('crew.writeComment'))+'" '+
+      'onkeydown="if(event.key===\'Enter\')postSend()">'+
+      '<button type="button" class="k-btn primary" aria-label="'+esc(t('crew.send'))+'" onclick="postSend(this)">'+icon('send',18)+'</button></div>'
+  })+'</div>';
+}
+/* After each drawing: the field keeps what is typed (ui/form-draft.js), and a
+   post opened from the comment icon scrolls to its comments once. */
+function postDraftId(){return'cm:'+postId()}
+function postAfterRender(){
+  if(!postId()||!$('#pd_comm'))return;
+  uiFormDraft(postDraftId(),'.k-bar');
+  if(POST&&POST.toComms&&POST.data){POST.toComms=false;postToComms(false)}
+}
+function postToComms(focus){
+  const g=$('#pdcomms'); if(g)g.scrollIntoView({block:'start'});
+  if(focus){const f=$('#pd_comm');if(f)f.focus()}
+}
+async function postLike(on){
+  const w=POST&&POST.data; if(!w)return;
+  try{
+    const r=await api('likes',{method:on?'POST':'DELETE',body:{workout_id:w.id}});
+    const f=((CREWDATA.feed||{}).feed||[]).find(function(x){return x.id===w.id});
+    if(f){f.liked=on;f.likes=r.likes}
+    const x=await api('workout?id='+encodeURIComponent(w.id));
+    if(POST&&POST.id===w.id)POST.data=x.workout;
+    renderBg();
+  }catch(e){toast(e.message)}
+}
+async function postSend(el){
+  const w=POST&&POST.data; if(!w)return;
+  const f=$('#pd_comm'), body=((f&&f.value)||'').trim();
+  if(!body)return;
+  try{
+    const send=function(){return api('comments',{method:'POST',body:{workout_id:w.id,body:body}})};
+    await(el?uiBusy(el,send):send());
+    if(f)f.value='';
+    uiFormDone(postDraftId());
+    POST.comms=(await api('comments?workout_id='+encodeURIComponent(w.id))).comments||[];
+    w.comments=POST.comms.length;commCount(w.id,POST.comms.length);
+    renderBg();
+  }catch(e){if(!safModErr(e))toast(e.message)}
+}
+async function postDelComment(cid){
+  const w=POST&&POST.data; if(!w)return;
+  try{
+    await api('comments',{method:'DELETE',body:{workout_id:w.id,id:cid}});
+    POST.comms=(POST.comms||[]).filter(function(m){return m.id!==cid});
+    w.comments=POST.comms.length;commCount(w.id,POST.comms.length);
+    render();
+  }catch(e){toast(e.message)}
+}
+if(typeof uiFormDef==='function')uiFormDef('cm',{get title(){return t('crew.post.draftT')},open:function(f,id){const k=String(id||'').slice(3);if(k)postOpen(k)}});
+
 /* ---------- Find athletes: the strip on the Feed, its screen, following ----------
    The server lists only open adults (worker/social.js); this side draws them and
    keeps the answer for the visit. Asked once per Feed visit and on the screen;
@@ -336,7 +470,7 @@ function feedActions(w){
      and waiting — «Request sent» in its place; otherwise nothing. */
   return'<div class="facts">'+
     feedAct(w.liked,'heart',0,t('crew.like'),'toggleLike(\''+w.id+'\','+(w.liked?'false':'true')+')',true)+
-    feedAct(false,'comment',0,t('crew.comments'),'openComments(\''+w.id+'\')')+
+    feedAct(false,'comment',0,t('crew.comments'),'postOpen(\''+w.id+'\',true)')+
     feedChat(w)+
     '</div>';
 }
@@ -358,40 +492,10 @@ async function chatAsk(h,el){
   }catch(e){toast(t(e&&e.status===429?'crew.find.many':'crew.err.other'),{kind:'warn'})}
 }
 /* ---------- comments ---------- */
-/* Held open while the sheet is: the list is fetched once per opening and the
-   sheet redraws from COMM, so typing does not re-request. */
-let COMM=null;
-async function openComments(id){
-  COMM={id,list:undefined,draft:''};
-  commDraw();
-  try{COMM.list=(await api('comments?workout_id='+encodeURIComponent(id))).comments||[]}
-  catch(e){COMM.list=null;COMM.err=e.message}
-  if(COMM&&COMM.id===id)commDraw();
-}
-function commDraw(){
-  const c=COMM; if(!c)return;
-  let h='<h3>'+esc(t('crew.comments'))+'</h3>';
-  if(c.list===undefined)h+=uiWait(t('crew.loading'));
-  else if(c.list===null)h+='<p class="muted sm center commoff">'+esc(c.err||t('crew.noNet'))+'</p>';
-  else if(!c.list.length)h+='<p class="muted sm">'+esc(t('crew.noComments'))+'</p>';
-  else h+='<div class="stack commlist">'+c.list.map(function(m){
-    return'<div class="spread comm"><div class="grow">'+
-      '<b class="sm">'+usr(m.name)+'</b>'+(m.mine?' <span class="pill">'+esc(t('crew.you'))+'</span>':'')+
-      '<div class="tiny dim">@'+usr(m.handle)+' · '+esc(commWhen(m.at))+'</div>'+
-      '<div class="sm commbody">'+usr(m.body)+'</div></div>'+
-      (m.mine?'<button class="fact" aria-label="'+esc(t('crew.delete'))+'" onclick="delComment(\''+m.id+'\')">'+icon('trash',17)+'</button>'
-        :'<button class="fact" aria-label="'+esc(t('crew.more'))+'" onclick="safMore({handle:\''+esc(m.handle)+'\',kind:\'comment\',id:\''+esc(m.id)+'\',back:\'comments\'})">'+icon('more',17)+'</button>')+
-    '</div>';
-  }).join('')+'</div>';
-  /* The field is live even while the list loads: there is nothing to read
-     first before you can write, and a disabled box would only say "wait". */
-  h+='<div class="row commin">'+
-    '<input type="text" id="comm_in" class="grow" maxlength="500" aria-label="'+esc(t('crew.writeComment'))+'" placeholder="'+esc(t('crew.writeComment'))+'" '+
-    'value="'+esc(c.draft||'')+'" oninput="if(COMM)COMM.draft=this.value" '+
-    'onkeydown="if(event.key===\'Enter\')sendComment()">'+
-    '<button class="btn primary send" aria-label="'+esc(t('crew.send'))+'" onclick="sendComment()">'+icon('send',18)+'</button></div>';
-  sheet(h);
-}
+/* The comments live on the post screen now (Ivan, 15 Dec: «Екран 1, як у
+   Hevy»): typing is a screen's, never a popup's. Anything that opened the
+   comments opens the post at them. */
+function openComments(id){postOpen(id,true)}
 /* "just now / 14 min / 3 h", then the date. A clock time under every line in a
    thread of four is noise; the age is what the reader wants. */
 function commWhen(ts){
@@ -401,29 +505,6 @@ function commWhen(ts){
   if(s<86400)return t('crew.hours',{n:Math.round(s/3600)});
   return fmtD(new Date(ts).toISOString().slice(0,10));
 }
-async function sendComment(){
-  const c=COMM; if(!c)return;
-  const el=$('#comm_in'), body=((el&&el.value)||c.draft||'').trim();
-  if(!body)return;
-  c.draft='';if(el)el.value='';
-  try{
-    await api('comments',{method:'POST',body:{workout_id:c.id,body:body}});
-    c.list=(await api('comments?workout_id='+encodeURIComponent(c.id))).comments||[];
-    commCount(c.id,c.list.length);
-    commDraw();render();
-  }catch(e){c.draft=body;if(!safModErr(e))toast(e.message)}
-}
-async function delComment(cid){
-  const c=COMM; if(!c)return;
-  try{
-    await api('comments',{method:'DELETE',body:{workout_id:c.id,id:cid}});
-    c.list=(c.list||[]).filter(function(m){return m.id!==cid});
-    commCount(c.id,c.list.length);
-    commDraw();render();
-  }catch(e){toast(e.message)}
-}
-/* Keep the number under the card in step with the sheet without refetching
-   the whole feed for one word. */
 function commCount(id,n){
   const w=((CREWDATA.feed||{}).feed||[]).find(function(x){return x.id===id});
   if(w)w.comments=n;
@@ -530,8 +611,8 @@ function unfriend(handle,name){
    step drawn into the same sheet (a popup never opens over another): the
    reasons, then the thank-you with the offer to block. Choices only, no
    typing. o = {handle, name?, kind: 'workout'|'comment'|'message'|'user', id?,
-   friend?, back?} — back:'comments' returns to the comments sheet once the
-   report is sent.
+   friend?, back?} — a comment's actions open over the post screen, which
+   stays where it was once the sheet closes.
    Reasons, their order and the owner's actions: domain/moderation.js (Ivan,
    15 Dec: «Мають бути репорти на людей. Якщо вони щось продають чи спамлять,
    чи пропагандою займаються, ображають інших і так далі»). */
@@ -556,8 +637,8 @@ function safMenu(o,opt){
   return'<button type="button" class="iconbtn plain safmenu'+(p.cls?' '+p.cls:'')+'" aria-label="'+esc(t('crew.more'))+'" '+
     'onclick="safMore('+esc(JSON.stringify(q))+')">'+icon('more',p.size||20)+'</button>';
 }
-/* Where "Back" and "Done" return to: the comments sheet this came from, or nowhere. */
-function safDone(){const o=SAF;SAF=null;if(o&&o.back==='comments'&&COMM)commDraw();else closeSheet()}
+/* "Back" and "Done" close the sheet: what is under it (the post screen, a chat) stays where it was. */
+function safDone(){SAF=null;closeSheet()}
 function safDraw(){
   const o=SAF; if(!o)return;
   const h=o.handle, rows=[];
@@ -601,7 +682,11 @@ function safReasons(){
 function safBackFrom(){if(SAF&&SAF.from)SAF=SAF.from;safDraw()}
 /* What was reported leaves the reporter's screen at once; the server hides it from them too. */
 function safHideLocal(o){
-  if(o.kind==='comment'&&COMM&&Array.isArray(COMM.list)){COMM.list=COMM.list.filter(function(m){return m.id!==o.id});commCount(COMM.id,COMM.list.length)}
+  if(o.kind==='comment'&&POST&&Array.isArray(POST.comms)){
+    POST.comms=POST.comms.filter(function(m){return m.id!==o.id});
+    if(POST.data)POST.data.comments=POST.comms.length;
+    commCount(POST.id,POST.comms.length);
+  }
   if(o.kind==='workout'&&CREWDATA.feed&&Array.isArray(CREWDATA.feed.feed))CREWDATA.feed.feed=CREWDATA.feed.feed.filter(function(w){return w.id!==o.id});
   if(o.kind==='message'&&CHAT&&CHAT.data&&Array.isArray(CHAT.data.messages)){
     CHAT.data.messages=CHAT.data.messages.filter(function(m){return String(m.id)!==String(o.id)});
@@ -614,7 +699,7 @@ async function safSend(reason,el){
     await uiBusy(el,()=>api('reports',{method:'POST',body:{kind:o.kind,id:o.kind==='user'?o.handle:o.id,reason:reason}}));
     if(SAF!==o)return;
     safHideLocal(o);
-    if(o.kind==='workout'&&CREW==='feed')renderBg();
+    if((o.kind==='workout'&&CREW==='feed')||o.kind==='comment')renderBg();
     sheet('<div class="safsheet safthanks">'+uiStack('<h3>'+esc(t('crew.done'))+'</h3>','<p class="sm">'+esc(t('crew.reported'))+'</p>',
       uiBtn(t('crew.block',{h:o.handle}),'safBlockAsk()','danger'),uiBtn(t('crew.done'),'safDone()','primary'))+'</div>');
   }catch(e){toast(safErr(e),{kind:'warn'})}
