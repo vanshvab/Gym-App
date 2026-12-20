@@ -65,6 +65,8 @@ strings('supp',{
   'own.cafNote':['Counted on the caffeine card under the water, at the time you take it.','Рахується в картці кофеїну під водою, на час прийому.'],
   /* the day card */
   'card.of':['{done} of {n}','{done} з {n}'], 'card.low':['{name}: about {d} days left — time to buy more','{name}: лишилось приблизно на {d} днів — час докупити'],
+  /* the row's two answers, a segmented pair (Ivan, 20 Dec, variant B): what VoiceOver reads */
+  'card.skip':['Skipped','Пропущено'], 'card.taken':['Taken','Прийнято'], 'card.answer':['Taken or skipped','Прийнято чи пропущено'],
   'card.out':['{name}: none left','{name}: закінчилось'], 'card.site':['Next: {s}','Далі: {s}'],
   /* the schedule in a few words, for the list */
   'sched.daily':['every day','щодня'], 'sched.train':['training days','у дні тренувань'], 'sched.prn':['as needed','за потреби'],
