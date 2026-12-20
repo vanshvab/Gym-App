@@ -1,0 +1,56 @@
+{
+ "job": "catalogue",
+ "mode": "pilot",
+ "run_id": "50648675425",
+ "batch_id": "msgbatch_015UwHRLg7xZNoQC6skHhKso",
+ "stage2_batch_id": null,
+ "cost": {
+  "claude-sonnet-5-5": {
+   "input": 24328,
+   "output": 1462,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "searches": 0
+  }
+ },
+ "failures": [],
+ "proposals": [
+  {
+   "id": "s_dip",
+   "name": "Dip",
+   "uk": "Віджимання на брусах",
+   "changes": [],
+   "other": [
+    "duplicate of s_weighted_dip"
+   ],
+   "notes": "Same movement as Weighted Dip (same muscles, joint actions); differs only by added load, so owner may decide whether to merge.",
+   "confidence": "high",
+   "reason": "Matches owner's fixed point for dips: chest 1, triceps 1, front delt 0.5; EMG shows high pectoralis and triceps activity.",
+   "primary": [
+    "chest",
+    "triceps"
+   ],
+   "secondary": [
+    "fdelt"
+   ]
+  },
+  {
+   "id": "s_pull_up",
+   "name": "Pull Up",
+   "uk": "Підтягування",
+   "changes": [],
+   "other": [
+    "duplicate of s_weighted_pull_up"
+   ],
+   "notes": "Same movement as Weighted Pull Up, which differs only by added load; owner to decide whether to merge.",
+   "confidence": "high",
+   "reason": "Pull-up is a vertical pull led by lat/teres major shoulder extension, with elbow flexors assisting (Youdas 2010; Lehman 2004); current split fits.",
+   "primary": [
+    "back"
+   ],
+   "secondary": [
+    "biceps"
+   ]
+  }
+ ]
+}
