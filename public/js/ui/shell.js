@@ -288,6 +288,33 @@ function sheetSizeGlide(sh,top0){
     {duration:250,easing:'cubic-bezier(.2,.8,.2,1)'});
   n.__glide=a;
   a.onfinish=a.oncancel=function(){if(n.__glide===a)n.__glide=null};
+  sheetGlideTaps(n);
+}
+/* A tap belongs to what the finger came down on. While the sheet glides its
+   rows move under a finger that is still down (a report's reasons slide
+   about 540 px in 250 ms), so the finger came up over something else and the
+   browser gave the click to neither: the tap did nothing at all. The press is
+   remembered while the glide runs, and a click that lands on neither is given
+   to the control it started on. A finger that moves more than 10 px is a drag
+   (the pull that closes the sheet), never a tap. */
+const GLIDE_TAP_SLOP=10;
+function sheetGlideTaps(n){
+  if(n.__taps)return;
+  n.__taps=true;
+  let down=null, x0=0, y0=0;
+  n.addEventListener('pointerdown',function(e){
+    down=n.__glide&&e.target&&e.target.closest?e.target.closest('button,a,[onclick]'):null;
+    x0=e.clientX;y0=e.clientY;
+  },true);
+  n.addEventListener('pointermove',function(e){
+    if(down&&Math.hypot(e.clientX-x0,e.clientY-y0)>GLIDE_TAP_SLOP)down=null;
+  },true);
+  n.addEventListener('click',function(e){
+    const d=down; down=null;
+    if(!d||!d.isConnected||!n.contains(d)||d.contains(e.target))return;
+    e.stopPropagation();e.preventDefault();
+    d.click();
+  },true);
 }
 /* The app's number pad belongs to the field it was opened on. A sheet covers the
    page, so a pad left up for a field on the page stood over the sheet and hid its
