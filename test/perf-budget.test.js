@@ -16,14 +16,24 @@
    Ukrainian:
    1. every tab of the bar draws, right after a save (the worst case: a save
       forgets every kept answer), in at most RATIO times what one copy of the
-      state through JSON takes in the same page at the same moment — the
-      fastest of 5 draws against the median of 7 copies. Measured against the
-      machine's own speed because ship.sh runs three browsers on two cores:
-      in milliseconds the same draw took 40 alone and 130 in the suite. On a
-      quiet machine at 4× one copy of Ivan's 1 MB state takes 25–40 ms, so 3
-      copies is about his 100 ms target; the tabs take 0.1–2.4 now, Food took
-      3.6 before the fix. A draw over it is measured twice more before it
-      counts. The sharp guard is 2., which no load can blur;
+      state through JSON takes in the same page at the same moment. Measured
+      against the machine's own speed because ship.sh runs three browsers on
+      two cores: in milliseconds the same draw took 40 alone and 130 in the
+      suite. On a quiet machine at 4× one copy of Ivan's 1 MB state takes
+      25–40 ms, so 3 copies is about his 100 ms target; Food took 3.6 before
+      the fix. A draw over it is measured twice more before it counts. The
+      sharp guard is 2., which no load can blur.
+      How it is read (20 Dec): ROUNDS rounds, each a copy and then a draw
+      right after it, after WARM rounds that count for nothing; the reading
+      is the median of the rounds' own draw ÷ copy. Until then it was the
+      fastest of 5 draws against the median of 7 copies taken in one burst
+      before them — two different statistics, so the reading depended on how
+      busy the machine was: the same old-design Progress read 1.0–1.7 on a
+      loaded machine (the median copy slowed, the fastest draw did not) and
+      2.8–3.1 on a quiet CI runner, red there on two unrelated PRs (#173,
+      #174). A copy and the draw beside it share whatever the machine is
+      doing at that moment, so their ratio holds still, and the median drops
+      the round a collection or another process landed in;
    2. the work, which no machine load can blur: a Food draw after a save reads
       each watch activity's load at most once (it was 42 × 7 weeks);
    3. a tab change shifts nothing on the page: cumulative layout shift ≤ 0.05.
@@ -32,7 +42,7 @@
 const fs=require('fs'),path=require('path');
 const {boot,must}=require('./probe.js');
 const REAL=path.join(__dirname,'fixtures','real');
-const RATIO=3, CLS_MAX=0.05, CPU=4;
+const RATIO=3, CLS_MAX=0.05, CPU=4, ROUNDS=9, WARM=2;
 
 /* The fixtures were moved back in time (README there); moved forward again
    by whole days so the history ends yesterday, as on the phone. */
@@ -77,23 +87,25 @@ function t(name,c,why){if(c){pass++;console.log('PASS '+name)}else{fail++;consol
       const cdp=await page.context().newCDPSession(page);
       await cdp.send('Emulation.setCPUThrottlingRate',{rate:CPU});
 
-      /* 1. time a draw of each tab right after a save: the fastest of 5. A slow
-         draw is slow every time; a machine running other tests beside this one
-         makes only some draws slow (the median failed under ship.sh's three
-         browsers on two cores at 122 ms for a tab that takes 54 alone). */
-      const draw=id=>page.evaluate(function(id){
-        const ms=[], cal=[];
-        for(let i=0;i<7;i++){const a=performance.now();JSON.parse(JSON.stringify(ST));cal.push(performance.now()-a)}
-        for(let i=0;i<5;i++){
+      /* 1. time a draw of each tab right after a save, against a copy of the
+         state taken in the same round: the median of the rounds' ratios. */
+      const draw=id=>page.evaluate(function(a){
+        const ms=[], cal=[], r=[];
+        for(let i=0;i<a.WARM+a.ROUNDS;i++){
+          let s=performance.now();JSON.parse(JSON.stringify(ST));const c=performance.now()-s;
           TAB='me';NAV=[];render();
           save();                                   // a tap that changed something: every kept answer goes
-          const a=performance.now();TAB=id;NAV=[];render();ms.push(performance.now()-a);
+          s=performance.now();TAB=a.id;NAV=[];render();const d=performance.now()-s;
+          if(i<a.WARM)continue;                     // the first rounds of a tab warm its code up
+          cal.push(c);ms.push(d);r.push(d/c);
         }
-        ms.sort((x,y)=>x-y);cal.sort((x,y)=>x-y);return{ms:Math.round(ms[0]),cal:cal[3],r:ms[0]/cal[3]};
-      },id);
+        const med=x=>x.slice().sort((p,q)=>p-q)[x.length>>1];
+        return{ms:Math.round(med(ms)),cal:med(cal),r:med(r),n:r.length};
+      },{id,ROUNDS,WARM});
       for(const id of got.tabs){
         let r=await draw(id);
         for(let k=0;k<2&&r.r>RATIO;k++){await page.waitForTimeout(500);const q=await draw(id);if(q.r<r.r)r=q}
+        must(r.n===ROUNDS&&r.cal>0,'the rounds were not all timed: '+JSON.stringify(r));
         t(tag+': '+id+' draws in '+r.ms+' ms after a save = '+r.r.toFixed(1)+' copies of the state (budget '+RATIO+')',r.r<=RATIO);
       }
 
