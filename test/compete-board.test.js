@@ -53,8 +53,11 @@ const until=(page,fn,arg)=>page.waitForFunction(fn,arg,{timeout:15000});
   await friends(olena,masha);
   /* Masha trains every week and never agreed to share a plan: 8, 15 and 22 days
      ago fall in three different weeks before this one, whatever today is, so her
-     usual week (domain/compete.js cpUsual, at least 2 weeks of 4) exists. */
-  const day=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
+     usual week (domain/compete.js cpUsual, at least 2 weeks of 4) exists.
+     The days are the phone's own calendar days, as the app writes them: a UTC
+     date is still Sunday for the first hour or two of a Monday in Oslo, so
+     "today" would have been seeded into last week (red at 00:08 on 21 Dec). */
+  const day=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
   const bench=w=>[{id:'s_bench_press',sets:3,rows:[{w:40,r:10,k:'w',pr:0},{w,r:5,k:'',pr:0},{w,r:5,k:'',pr:0},{w,r:5,k:'',pr:0}]}];
   for(const [i,n] of [[1,8],[2,15],[3,22]])
     await W.call('POST','workouts',{workouts:[{id:'m'+i,date:day(n),title:'Push',duration_min:60,volume_kg:1200,sets:3,payload:{exercises:bench(80)}}]},masha);
