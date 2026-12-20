@@ -27,8 +27,9 @@
    the same load and one more in reserve. Sets stay as planned (volume is for
    MEV/MRV), never on a deload week, and what is logged always wins. */
 
-const NIGHT_SHORT=360, NIGHT_UNDER=90, NIGHT_FULL=180;                 // @source S17
-const NIGHT_BASE=30, NIGHT_BASE_MIN=14, NIGHT_SD=1, NIGHT_TZ_H=48;      // @source S17
+/* What a short night is and what the body says are the one rule every screen
+   uses (domain/activities.js: sleepState, hrvState, rhrState; audit F6). */
+const NIGHT_TZ_H=48;                                                   // @source S17
 const NIGHT_PROOF_MIN=8, NIGHT_PROOF_Z=2, NIGHT_REF_DAYS=42, NIGHT_SOFT_H=3;  // @source S17
 
 const nightMean=a=>sum(a)/a.length;
@@ -41,11 +42,11 @@ const nightLen=x=>{const t=x&&x.sleep&&+x.sleep.total;return t>0?t:0};
 function nightOf(date,noRun){
   const D=(typeof ST!=='undefined'&&ST.daily)||{}, x=D[date];
   if(!x||!nightLen(x))return{date,ok:false,why:'nosync'};
-  const v=nightLen(x);
-  if(v<NIGHT_FULL)return{date,ok:false,why:'nonight'};
-  const prev=[];for(let i=1;i<=NIGHT_BASE;i++){const p=D[addDays(date,-i)];if(p)prev.push(p)}
-  const base=prev.filter(p=>nightLen(p)>=NIGHT_FULL);
-  if(base.length<NIGHT_BASE_MIN)return{date,ok:false,why:'base',n:base.length};
+  const S=sleepState(date), v=S.v;
+  if(S.lvl==='none')return{date,ok:false,why:'nonight'};
+  if(S.n<READ_BASE_MIN)return{date,ok:false,why:'base',n:S.n};
+  const prev=[];for(let i=1;i<=READ_BASE;i++){const p=D[addDays(date,-i)];if(p)prev.push(p)}
+  const base=prev.filter(p=>nightLen(p)>=READ_NIGHT_MIN);
   /* A time-zone move: the offsets the watch stamped on the nights of the last
      48 h against the one most of the baseline carries. Nights recorded before
      the offset was kept carry none, and then there is nothing to compare. */
@@ -57,20 +58,12 @@ function nightOf(date,noRun){
     const recent=[x].concat([1,2].map(i=>D[addDays(date,-i)]).filter(Boolean)).slice(0,Math.ceil(NIGHT_TZ_H/24)+1);
     if(recent.some(p=>off(p)!=null&&off(p)!==usual))return{date,ok:false,why:'tz'};
   }
-  const mid=nightMid(base.map(nightLen));
-  const out={date,ok:true,sleep:{v,median:Math.round(mid),n:base.length,s:x.sleep.s||null,e:x.sleep.e||null},hrv:null,rhr:null};
-  out.short=v<NIGHT_SHORT||v<=mid-NIGHT_UNDER;
-  const hv=base.concat(prev.filter(p=>!nightLen(p)||nightLen(p)<NIGHT_FULL)).map(p=>+p.hrv).filter(h=>h>0);
-  if(+x.hrv>0&&hv.length>=NIGHT_BASE_MIN){
-    const L=hv.map(Math.log), m=nightMean(L), sd=nightSD(L);
-    out.hrv={v:+x.hrv,n:hv.length,mean:Math.round(Math.exp(m)),floor:Math.round(Math.exp(m-NIGHT_SD*sd)),
-      low:Math.log(+x.hrv)<m-NIGHT_SD*sd,pct:Math.round((1-(+x.hrv)/Math.exp(m))*100)};
-  }
-  const rv=prev.map(p=>+p.rhr).filter(h=>h>0);
-  if(+x.rhr>0&&rv.length>=NIGHT_BASE_MIN){
-    const m=nightMean(rv), sd=nightSD(rv);
-    out.rhr={v:+x.rhr,n:rv.length,mean:Math.round(m),ceil:Math.round(m+NIGHT_SD*sd),high:+x.rhr>m+NIGHT_SD*sd};
-  }
+  const out={date,ok:true,sleep:{v,median:Math.round(S.median),n:S.n,s:x.sleep.s||null,e:x.sleep.e||null},hrv:null,rhr:null};
+  out.short=S.short;
+  const H=hrvState(date);
+  if(H&&H.lvl!=='none')out.hrv={v:H.v,n:H.n,mean:Math.round(H.mean),floor:Math.round(H.floor),low:H.low,pct:H.pct};
+  const R=rhrState(date);
+  if(R&&R.lvl!=='none')out.rhr={v:R.v,n:R.n,mean:Math.round(R.mean),ceil:Math.round(R.ceil),high:R.high};
   out.body=!!((out.hrv&&out.hrv.low)||(out.rhr&&out.rhr.high));
   out.flag=!!(out.short&&out.body);
   if(out.flag&&!noRun){let k=1;while(k<7&&nightOf(addDays(date,-k),true).flag)k++;out.run=k}

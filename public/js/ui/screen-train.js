@@ -480,26 +480,20 @@ function beginEmpty(){
    A single-arm movement holds one dumbbell by definition: not asked. */
 const WPAIR_EQ={dumbbell:1,kettlebell:1};
 function wPair(exId){const e=exById(exId);return !!(e&&WPAIR_EQ[e.eq])}
-function wSingle(exId){const e=exById(exId);return !!e&&/single[ _-]?arm|one[ _-]?arm|unilateral|одн(ією|ою) рук/i.test(e.id+' '+(e.name||'')+' '+exTitle(e.id))}
+function wSingle(exId){const s=exSide(exId);return s==='arm'||s==='side'}
 /* One side at a time on anything else — a cable, a machine, a landmine: the
    kg typed is what one arm or one leg moves, stored as typed (wK 1) and
    counted as typed, like one dumbbell (friend's feedback, forwarded by Ivan,
    15 Dec: «Повинна бути така ж сама логіка, як з гантелями. Ми вводимо одну
-   руку чи обидві?… на всіх single side вправах»). The catalogue has no
-   field for it, so the name says it: "single arm / leg", "one arm / leg",
-   "unilateral" (also in the lifter's language). -> 'arm', 'leg', 'side' or ''. */
-function wSide(exId){
-  const e=exById(exId); if(!e)return'';
-  const n=e.id+' '+(e.name||'')+' '+exTitle(e.id);
-  if(/single[ _-]?arm|one[ _-]?arm|одн(ією|ою) рук/i.test(n))return'arm';   // cyr-ok a lifter's own name, in their language
-  if(/single[ _-]?leg|one[ _-]?leg|одн(ією|ою) ног/i.test(n))return'leg';   // cyr-ok a lifter's own name, in their language
-  return/unilateral/i.test(n)?'side':'';
-}
-/* The weaker-side cue: a movement done one side at a time (the catalogue's
-   list, or its name), in reps, while none of its sets is ticked. */
+   руку чи обидві?… на всіх single side вправах»). The catalogue's `side`, or
+   the name (exSide, domain/training.js). A split stance carries the load
+   whole, so it has no chip. -> 'arm', 'leg', 'side' or ''. */
+function wSide(exId){const s=exSide(exId);return s==='stance'?'':s}
+/* The weaker-side cue: a movement done one side at a time (exSide: the
+   catalogue's `side`, or its name), in reps, while none of its sets is ticked. */
 function wWeakFirst(en){
   const e=exById(en.exId); if(!e||!trackHasReps(exTrack(e)))return false;
-  if(!(exOneSide(e.id)||wSide(e.id)||wSingle(e.id)))return false;
+  if(!exOneSide(e.id))return false;
   return !(en.sets||[]).some(s=>s.done&&!s.warm);
 }
 /* '' (not answered yet: shown as one), 'one' or 'both'. */
@@ -637,13 +631,15 @@ function viewLog(){
     h+='<div class="sets'+(eff?'':' noeffort')+'" style="margin-top:10px"><div class="sethead">'+
        '<span>Сет</span><span>Минуле</span><span>'+c1+'</span><span>'+c2+'</span>'+
        (eff?'<span>'+(timed?'':effortName()+(ei===0?abbrInfo(effortName()):''))+'</span>':'')+'<span>'+icon('check',16)+'</span></div>';
-    /* "Last time" lines up working set with working set: warm-ups, here or
-       in the last session, would otherwise shift every row by their count. */
-    const prevWork=prev?prev.entry.sets.filter(x=>!x.warm):[];
+    /* "Last time" lines up each row with last time's set of the same kind at
+       the same place among that kind — warm-up with warm-up, working with
+       working, drop with drop (prevSetAt, domain/meso.js; Ivan, 20 Dec). */
     en.sets.forEach((s,si)=>{
-      const wi=en.sets.slice(0,si).filter(x=>!x.warm).length;
-      const ps=!s.warm&&prevWork[wi]&&prevWork[wi].done?prevWork[wi]:null;
+      const ps=prevSetAt(prev&&prev.entry,en.sets,si);
       const pw=ps?wShow(ps.w,en.exId):'кг', pr=(en.tgt&&en.tgt.reps!=null)?en.tgt.reps:(ps?ps.reps:'повт');
+      /* A working row's greyed reps are the target; a warm-up's or a drop's
+         are last time's of its own kind first — the target is not theirs. */
+      const prK=setRun(s)!=='n'&&ps?ps.reps:pr;
       /* Last time, in a column of its own. It used to be the placeholder
          inside the weight box, which disappears the moment anything is typed
          — exactly when it is wanted, because you enter the weight and then
@@ -682,9 +678,9 @@ function viewLog(){
           '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setKm',{n:si+1}))+'" id="sw_'+ei+'_'+si+'" value="'+(s.km===''||s.km==null?'':decBox(s.km))+'" placeholder="'+decBox((ps&&ps.km)||'км')+'" oninput="setVal('+ei+','+si+',\'km\',this.value)">'+
           '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setMin',{n:si+1}))+'" id="sr_'+ei+'_'+si+'" value="'+(s.sec>0?decBox(Math.round(s.sec/6)/10):'')+'" placeholder="'+(en.tgt&&en.tgt.sec?Math.round(en.tgt.sec/60):(ps&&ps.sec?Math.round(ps.sec/60):'хв'))+'" oninput="setVal('+ei+','+si+',\'min\',this.value)">':
         '<input type="text" inputmode="none" '+PK(2.5)+' aria-label="'+esc(t('a11y.setW',{n:si+1}))+'" id="sw_'+ei+'_'+si+'"'+bad('w')+' data-prev="'+(ps&&ps.w!==''&&ps.w!=null?wShow(ps.w,en.exId):'')+'" value="'+(s.w===''||sugW?'':decBox(wShow(s.w,en.exId)))+'" placeholder="'+(sugW?decBox(wShow(s.w,en.exId)):tk==='reps'?'0':decBox(pw))+'" oninput="setVal('+ei+','+si+',\'w\',this.value)">'+
-        '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setReps',{n:si+1}))+'" id="sr_'+ei+'_'+si+'"'+bad('reps')+' data-prev="'+(ps&&ps.reps?ps.reps:'')+'" value="'+(s.reps===''||sugR?'':s.reps)+'" placeholder="'+(sugR?s.reps:pr)+'" oninput="setVal('+ei+','+si+',\'reps\',this.value)">')+
+        '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setReps',{n:si+1}))+'" id="sr_'+ei+'_'+si+'"'+bad('reps')+' data-prev="'+(ps&&ps.reps?ps.reps:'')+'" value="'+(s.reps===''||sugR?'':s.reps)+'" placeholder="'+(sugR?s.reps:prK)+'" oninput="setVal('+ei+','+si+',\'reps\',this.value)">')+
         (eff&&timed?stimBtn(ei,si,s):'')+
-        (eff&&!timed?'<button class="fbtn'+(v&&v.flags.some(x=>x.field==='rir')?' oddin':'')+'" aria-label="'+esc(t('a11y.setRir',{n:si+1}))+'" id="sf_'+ei+'_'+si+'" aria-pressed="'+(!!s.fail)+'" onclick="rirPad('+ei+')">'+
+        (eff&&!timed?'<button class="fbtn'+(v&&v.flags.some(x=>x.field==='rir')?' oddin':'')+'" aria-label="'+esc(t('a11y.setRir',{n:si+1}))+'" id="sf_'+ei+'_'+si+'" aria-pressed="'+(!!s.fail)+'" onclick="rirSet('+ei+','+si+')">'+
           (s.fail?'0':(s.rir===''?icon('effort',20):effortLabel(rirToShown(s.rir))))+'</button>':'')+
         '<button class="ck" data-padkeep onclick="doneSet('+ei+','+si+')" aria-label="Сет виконано">'+icon('check',18)+'</button></div>'+
         '<div class="oddslot" id="odd_'+ei+'_'+si+'">'+oddLine(v,ei,si)+'</div></div>';
@@ -771,8 +767,7 @@ function setVal(ei,si,k,v){
    typed (setVal), and the boxes show it at once without drawing the list again. */
 function logPrev(ei,si){
   const d=ST.draft, en=d&&d.entries[ei], s=en&&en.sets[si]; if(!s||s.done)return;
-  const prev=lastPerf(en.exId,d.id), pw=prev?prev.entry.sets.filter(x=>!x.warm):[];
-  const wi=en.sets.slice(0,si).filter(x=>!x.warm).length, ps=!s.warm&&pw[wi]&&pw[wi].done?pw[wi]:null;
+  const prev=lastPerf(en.exId,d.id), ps=prevSetAt(prev&&prev.entry,en.sets,si);
   if(!ps)return;
   const tk=exTrack(exById(en.exId)), put=(id,k,v)=>{const el=$('#'+id+'_'+ei+'_'+si);if(el)el.value=v;setVal(ei,si,k,v)};
   if(tk==='time')put('sr','sec',String(ps.sec||''));
@@ -847,10 +842,12 @@ function oddFocus(ei,si,f){
    as Hevy does (Ivan, 7 Dec). Kept as one dumbbell, like everything stored. */
 function setGuess(en,si){
   const s=en.sets[si], prev=lastPerf(en.exId,ST.draft.id);
-  const wi=en.sets.slice(0,si).filter(x=>!x.warm).length;
-  const pw=prev?prev.entry.sets.filter(x=>!x.warm):[];
-  const ps=!s.warm&&pw[wi]&&pw[wi].done?pw[wi]:null, tg=en.tgt||{};
-  return{w:tg.w>0?tg.w:(ps&&ps.w!==''&&ps.w!=null?ps.w:''),reps:tg.reps!=null&&tg.reps!==''?tg.reps:(ps?ps.reps:'')};
+  const ps=prevSetAt(prev&&prev.entry,en.sets,si), tg=en.tgt||{};
+  const pW=ps&&ps.w!==''&&ps.w!=null?ps.w:'', pR=ps?ps.reps:'';
+  /* A working set: the target first, as before. A warm-up or a drop: last
+     time's set of its kind first; the target only where there was none. */
+  if(setRun(s)!=='n'&&ps)return{w:pW,reps:pR};
+  return{w:tg.w>0?tg.w:pW,reps:tg.reps!=null&&tg.reps!==''?tg.reps:pR};
 }
 /* opt.pad: ticked by choosing its RIR in the pad. The rest then starts only
    for the latest set ticked, never again for one re-rated before it. */
@@ -936,7 +933,22 @@ function setType(ei,si,k){
   s.warm=k==='warm'; s.drop=k==='drop';
   if(k==='fail'){s.fail=true;s.rir=0}
   else if(s.fail||s.rir===0){s.fail=false;s.rir=''}
+  typeRefill(ST.draft.entries[ei],si);
   save();closeSheet();render();
+}
+/* A row whose kind changed takes the numbers of its new kind and place
+   (setFillFor, domain/meso.js) — only in a box the lifter has not typed in:
+   an empty one, or one the app filled (setSug). What they typed stays.
+   Whatever goes in is the app's suggestion again, drawn dim, so changing the
+   kind back puts that kind's numbers back. A ticked set keeps its numbers. */
+function typeRefill(en,si){
+  const s=en&&en.sets[si], tk=s&&exTrack(exById(en.exId)); if(!s||s.done||(tk!=='wr'&&tk!=='reps'))return;
+  const f=setFillFor(en,si,(lastPerf(en.exId,ST.draft.id)||{}).entry); if(!f)return;
+  ['w','reps'].forEach(k=>{
+    if(f[k]==null||f[k]===''||!(s[k]===''||s[k]==null||setSug(s,k)))return;
+    s[k]=f[k];s.as=Object.assign({},s.as,{[k]:true});
+    if(k==='w')s.gw=f.gw!=null?f.gw:null;
+  });
 }
 /* Remove one set, not only the last. The row that is wrong is rarely the one
    at the bottom. */
@@ -945,20 +957,63 @@ function dropSetAt(ei,si){
   if(en.sets.length<=1){closeSheet();return}
   en.sets.splice(si,1);save();closeSheet();render();
 }
+/* A set as the logger's row numbers it: warm-ups W1, W2… apart, working sets
+   1, 2… counted without them (setMark). -> 'Set 2' / 'Warm-up 1'. */
+function rirSetName(en,si){
+  const s=en.sets[si], n=en.sets.slice(0,si+1).filter(x=>!!x.warm===!!s.warm).length;
+  return t(s.warm?'rir.warmN':'rir.setN',{n:n});
+}
+/* The RIR of one set: the set row's key opens this (Ivan, 20 Dec, of variant
+   A: «Цей» — the old sheet listed every set, and finding the one just done in
+   it was the inconvenient part). The set, its load, the question with its
+   (i) and the plan, one row of keys, what the highlighted key means, and the
+   way on to every set of the movement. A warm-up is rated here the same way. */
+/* What each key means, by the value it shows (one key per sentence, rir.*). */
+const RIR_MEAN={0:'rir.rir0',1:'rir.rir1',2:'rir.rir2',3:'rir.rir3',4:'rir.rir4',5:'rir.rir5'};
+const RIR_MEAN_RPE={10:'rir.rpe10',9:'rir.rpe9',8:'rir.rpe8',7:'rir.rpe7',6:'rir.rpe6'};
+function rirSet(ei,si){
+  const en=ST.draft&&ST.draft.entries[ei], s=en&&en.sets[si]; if(!s)return;
+  const rpe=effortScale()==='rpe', vs=effortChoices();
+  const near=v=>rpe?Math.max(6,Math.min(10,v)):Math.max(0,Math.min(5,v));
+  const tg=en.tgt&&en.tgt.rir!=null&&en.tgt.rir!==''&&!s.warm?near(rirToShown(+en.tgt.rir)):null;
+  const cur=s.rir===''||s.rir==null?null:near(rirToShown(+s.rir));
+  const g=setGuess(en,si), w=s.w!==''&&s.w!=null?s.w:g.w, r=s.reps!==''&&s.reps!=null?s.reps:g.reps;
+  const load=r===''||r==null?'':+w>0?t('rir.load',{kg:kgStr(wShow(+w,en.exId)),n:r}):t('rir.reps',{n:+r});
+  const lit=cur!=null?cur:tg;
+  const mean=lit==null?esc(t(rpe?'rir.tapRpe':'rir.tapRir')):'<b>'+esc(effortLabel(lit))+'</b> '+esc(t((rpe?RIR_MEAN_RPE:RIR_MEAN)[lit]));
+  const h='<div class="rirset rs-hd"><h3>'+esc(rirSetName(en,si))+'</h3>'+(load?'<span class="rs-load">'+esc(load)+'</span>':'')+'</div>'+
+    '<div class="rs-q"><div class="rs-lbl"><span>'+esc(t(rpe?'rir.askRpe':'rir.askRir'))+'</span>'+abbrInfo(effortName())+
+      '<span class="rs-grow"></span>'+(tg!=null?'<span>'+esc(t('rir.plan',{v:effortLabel(tg)}))+'</span>':'')+'</div>'+
+    '<div class="rs-keys'+(vs.length===5?' n5':'')+'">'+vs.map(v=>'<button type="button" class="rs-key'+(v===tg?' plan':'')+'" aria-pressed="'+(v===cur)+'" onclick="rirPick('+ei+','+si+','+shownToRir(v)+')">'+esc(effortLabel(v))+'</button>').join('')+'</div></div>'+
+    '<p class="rs-mean">'+mean+'</p>'+
+    '<div class="rs-foot"><button type="button" class="rs-all" onclick="rirPad('+ei+','+si+')"><span>'+esc(t('rir.all'))+'</span>'+icon('fwd',14)+'</button></div>';
+  sheet(h);
+}
+/* A key of the one-set sheet: the value is recorded and the set ticked, as in
+   the sheet of every set (setRir), and the sheet closes — unless the tick
+   asked something of its own (one dumbbell or both), or the tap cleared it. */
+function rirPick(ei,si,v){
+  setRir(ei,si,v);
+  if(!$('#scrim .rirset'))return;
+  const s=ST.draft&&ST.draft.entries[ei]&&ST.draft.entries[ei].sets[si];
+  if(s&&s.rir==='')rirSet(ei,si);else closeSheet();
+}
 /* RIR for every set of a movement in one sheet: one tap per set, and the value
-   both the load suggestion and the stimulating-rep count depend on. */
-function rirPad(ei){
+   both the load suggestion and the stimulating-rep count depend on. Reached
+   from the one-set sheet (from = that set), whose "‹ Set 2" it returns to. */
+function rirPad(ei,from){
   const en=ST.draft.entries[ei];
   const on='background:var(--accent);color:var(--accent-ink);border-color:transparent';
   /* The buttons carry whichever scale is set; setRir() is handed the shown
      number and converts. Nothing below the UI learns which scale it was. */
-  let h='<div class="rirpad"></div><h3>'+effortName()+' для сетів</h3><p class="muted sm">'+EFFORT_SCALES[effortScale()].d+'</p>';
+  const back=from!=null&&en.sets[from]?'<button class="backlink" onclick="rirSet('+ei+','+from+')">‹ '+esc(rirSetName(en,from))+'</button>':'';
+  let h=back+'<div class="rirpad" data-from="'+(from!=null?from:'')+'"></div><h3>'+esc(t('rir.allTitle',{name:effortName()}))+'</h3><p class="muted sm">'+EFFORT_SCALES[effortScale()].d+'</p>';
   en.sets.forEach((s,si)=>{
-    h+='<div class="lrow"><span class="grow sm">Сет '+(si+1)+(s.warm?' (W)':'')+'</span>'+
+    h+='<div class="lrow"><span class="grow sm">'+esc(rirSetName(en,si))+'</span>'+
       effortChoices().map(v=>'<button class="btn sm" style="padding:9px 11px;'+
         (s.rir===shownToRir(v)?on:'')+'" onclick="setRir('+ei+','+si+','+shownToRir(v)+')">'+effortLabel(v)+'</button>').join('')+'</div>';
   });
-  h+='<button class="btn block primary" style="margin-top:12px" onclick="closeSheet()">Готово</button>';
+  h+='<button class="btn block primary" style="margin-top:12px" onclick="closeSheet()">'+esc(t('rir.done'))+'</button>';
   sheet(h);
 }
 /* Choosing a set's RIR ticks it (Ivan, 7 Dec): the same as its ✓ — the
@@ -972,7 +1027,8 @@ function setRir(ei,si,v){
   else{save();render()}
   /* Redrawn only if it is still the sheet open: the tick may have asked
      something of its own (one dumbbell or both). */
-  if($('#scrim .rirpad'))rirPad(ei);
+  const rp=$('#scrim .rirpad');
+  if(rp)rirPad(ei,rp.getAttribute('data-from')===''?null:+rp.getAttribute('data-from'));
 }
 function addSet(ei){
   const en=ST.draft.entries[ei],last=en.sets.filter(s=>!s.warm).slice(-1)[0];
@@ -1253,7 +1309,7 @@ function restSync(){
 function drawRest(){
   const d=ST.draft, left=d?restLeft(d.rest,Date.now()):0;
   const el=$('#rest');
-  if(d&&d.rest&&!left){d.rest=null;save()}
+  if(d&&d.rest&&!left){const go=restOver(d.rest.end);d.rest=null;save();if(go)stimGo()}
   document.body.classList.toggle('hasrest',!!(left&&onLog()));
   if(!left||!onLog()){if(el)el.remove();return left}
   /* The rest is the app bar's first row while it runs (Ivan, 7 Dec: the
@@ -1267,7 +1323,7 @@ function drawRest(){
       '<span class="rtext"><span>'+esc(tr('Відпочинок'))+'</span><b class="num" id="restv"></b></span>'+
       '<button class="rkey" onclick="bumpRest(-15)" aria-label="−15">−15</button>'+
       '<button class="rkey" onclick="bumpRest(15)" aria-label="+15">+15</button>'+
-      '<button class="rkey skip" onclick="skipRest()" aria-label="'+esc(tr('Пропустити'))+'">'+icon('fwd',18)+'</button>'+
+      '<button class="rkey skip" onclick="skipRest(1)" aria-label="'+esc(tr('Пропустити'))+'">'+icon('fwd',18)+'</button>'+
       '<i class="rbar"><i id="rarc"></i></i>';
     const bar=document.querySelector('.appbar'), row=document.getElementById('barRow');
     if(bar&&row)bar.insertBefore(pill,row);else document.body.appendChild(pill)}
@@ -1277,8 +1333,29 @@ function drawRest(){
   if(arc)arc.style.width=(100*left/Math.max(tot,1)).toFixed(1)+'%';
   return left;
 }
-function bumpRest(n){if(!ST.draft)return;ST.draft.rest=restBump(ST.draft.rest,n,Date.now());save();drawRest();renderWorkoutBar();restSync()}
-function skipRest(){if(ST.draft&&ST.draft.rest){ST.draft.rest=null;save()}const el=$('#rest');if(el)el.remove();renderWorkoutBar();restSync()}
+function bumpRest(n){
+  if(!ST.draft)return;
+  const was=ST.draft.rest; ST.draft.rest=restBump(was,n,Date.now());
+  /* −15 past the end ends the rest: the timed set after it starts now. */
+  const go=!!was&&!ST.draft.rest&&restOver(Date.now());
+  save();drawRest();if(go)stimGo();renderWorkoutBar();restSync();
+}
+/* `key`: the › key on the rest row. Only a skip the lifter tapped starts the
+   timed set after it; a rest cleared on the way out of a workout does not. */
+function skipRest(key){
+  let go=false;
+  if(ST.draft&&ST.draft.rest){if(key)go=restOver(Date.now());ST.draft.rest=null;save()}
+  const el=$('#rest');if(el)el.remove();if(go)stimGo();renderWorkoutBar();restSync();
+}
+/* The rest is over at `at`: a timed set next starts its own clock from that
+   moment (domain/session.js stimAfterRest). No sound of its own: the rest's
+   end signal has just played. True when a timer started; the caller saves. */
+function restOver(at){
+  const d=ST.draft, st=stimAfterRest(d,at,Date.now());
+  if(st)d.stimer=st;
+  return!!st;
+}
+function stimGo(){stimDraw();if(typeof renderWorkoutBar==='function')renderWorkoutBar()}
 /* One tick for everything that shows time. Each reading is taken from the
    stored timestamps, so a tick that never came — the phone was locked, the
    tab asleep — costs nothing: the next one is right again. */
@@ -1391,7 +1468,7 @@ function stimTap(ei,si){
   restAudio();      // the tap unlocks the sound the end and the beeps need (iOS)
   if(st&&st.ei===ei&&st.si===si)d.stimer=st.end?stimPause(st,now):stimResume(st,now);
   else{
-    const sec=s.sec>0?+s.sec:(en.tgt&&en.tgt.sec>0?+en.tgt.sec:0);
+    const sec=stimSec(en,s);
     if(!sec){toast(t('stim.none'));return}
     d.stimer=stimStart(sec,now,ei,si);
   }

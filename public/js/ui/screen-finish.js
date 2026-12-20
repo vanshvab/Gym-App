@@ -112,7 +112,9 @@ function viewFinishBody(d,o){
       :'<label class="finadd"><input type="file" accept="image/*" hidden onchange="finPhoto(this)">'+
         ''+icon('camera',22,1.7)+''+
         '<span>Додати фото</span></label>'+
-        '<p class="tiny muted" style="margin:8px 0 0">Фото лишається на цьому пристрої.</p>')+'</div></div>';
+        '<p class="tiny muted" style="margin:8px 0 0">Фото лишається на цьому пристрої.</p>')+'</div>'+
+    /* Share the workout as a picture (ui/share-card.js, body zone; Ivan, 15 Dec). */
+    (typeof shareFinRow==='function'?shareFinRow():'')+'</div>';
 
   /* The program question. Asked only when the day really was changed, and it
      lists what changed. There is no default answer: each button says what it

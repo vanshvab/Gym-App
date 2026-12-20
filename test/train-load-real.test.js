@@ -53,6 +53,8 @@ function load(typed){
   A.ST.activities=clone(FIX.acts).map((a,i)=>Object.assign({id:'r'+i},a));
   A.ST.daily=clone(FIX.days);
   A.ST.thr={};
+  /* The watch's owner is a man: the men's curve is his, by his answer, not by default (audit F22). */
+  A.ST.profile.sex='m';
   if(typed){
     A.ST.thr.m={id:'m',kind:'max',sport:'all',v:190,from:FROM,at:1,src:'typed',off:false};
     A.ST.thr.h={id:'h',kind:'hr',sport:'all',v:169,from:FROM,at:1,src:'typed',off:false};
@@ -105,6 +107,22 @@ t('nothing typed: max is the third highest of 24 months (two spikes left out), t
   is(P.max,192,'max'); is(P.rest,59.9,'rest'); near(P.thr,172.185,'thr',1e-9); is(P.est,true,'est');
   is(A.loadOfAct(actOn('2025-07-28','run')).est,true,'a load on an estimated threshold says so');
   load(true);
+});
+
+t('sex not answered: the same typed thresholds, but the Load from heart rate is marked an estimate (audit F22)',()=>{
+  /* By hand, Banister: at half the reserve, threshold at 0.85 of it —
+     men   0.5·0.64·e^(0.96)  / (0.85·0.64·e^(1.632))  = 0.8357/2.7820 → 30.0 an hour
+     women 0.5·0.86·e^(0.835) / (0.85·0.86·e^(1.4195)) = 0.9911/3.0228 → 32.8 an hour
+     so the default curve reads a woman about 8 % low: it must not pass as exact. */
+  load(true); A.ST.profile.sex='';
+  const P=A.hrOn('2025-07-28','all');
+  is(P.est,true,'est'); is(P.sex,'m','the curve used');
+  const mid=P.rest+0.5*(P.max-P.rest), Q={rest:P.rest,max:P.max,thr:P.rest+0.85*(P.max-P.rest),sex:'m'};
+  near(A.loadHr(60,mid,Q),30.04,'men at half the reserve',0.05);
+  near(A.loadHr(60,mid,Object.assign({},Q,{sex:'f'})),32.79,'women at half the reserve',0.05);
+  is(A.loadOfAct(actOn('2025-07-28','run')).est,true,'a load from heart rate says it is an estimate');
+  load(true);
+  is(A.hrOn('2025-07-28','all').est,false,'answered and typed: not an estimate');
 });
 
 /* ---------- the whole history ---------- */

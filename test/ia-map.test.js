@@ -54,13 +54,17 @@ const SCREEN_OF={
   'sheet:undo import':'undoImportSheet','sheet:discard draft':'mbDiscardSheet','sheet:gym and body':'gymSheet',
   'sheet:workout open':'plans','sheet:plan exercise':'mesoEdit','sheet:plan':'planSheet','sheet:plan move':'planMoveSheet',
   'sheet:plan switch':'planSwitchSheet','sheet:plan return':'planReturnSheet',
-  'sheet:food when':'pfWhenSheet','sheet:food when time':'pfWhenSheet',
+  'sheet:food when':'pfWhenSheet','sheet:food when time':'pfWhenSheet','sheet:food own':'foodOwnSheet',
   /* Location in the profile (Ivan, 14 Dec): its screen, searches, its two questions, and Settings signed in */
   location:'loc','location-proposed':'loc','search-city':'search','search-country':'search',
   'sheet:location still here':'loc','sheet:location remove':'loc','sheet:settings signed in':'setSheet','sheet:profile signed in':'idSheet',
   /* the Feed signed in, Find athletes, the one-time «Хто бачить твої тренування» (Ivan, 15 Dec) */
   'crew-feed':'crew',athletes:'athletes',post:'post','sheet:vis first':'visSheet','sheet:vis teen':'visSheet',
-  'sheet:food unit':'pfUnitSheet','sheet:food unit pack':'pfUnitSheet','sheet:food dri':'pfDriInfo'
+  'sheet:food unit':'pfUnitSheet','sheet:food unit pack':'pfUnitSheet','sheet:food dri':'pfDriInfo',
+  /* Share workout (Ivan, 15 Dec): the sheet opens over the finish screen and lives where it does */
+  'sheet:share workout':'finish',
+  /* Settings → Tab shortcuts (Ivan, 20 Dec, variant A; ui/tabs.js) */
+  'nd-tabsc':'tabsc'
 };
 /* Where the tab roots and the bar live (ia.md § 1: each present tab page is a mode of its tab, drawn whole). */
 const ROOTS={viewTrain:{tab:'train',mode:'gym'},viewFood:{tab:'food',mode:'log'},viewProg:{tab:'prog',mode:'gym'},

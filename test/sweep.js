@@ -84,6 +84,8 @@ const SHEETS=[
   ['import files',   'importFilesSheet'],
   ['import',         'importSheet'],
   ['new food',       'newFoodSheet'],
+  /* the food search's Own: own food or own dish (Ivan's variant C, 20 Dec) */
+  ['food own',       'foodOwnSheet'],
   ['partial days',   'partialDaysSheet'],
   ['label camera',   'scanSheet', "'label'"],
   ['profile',        'profileSheet'],
@@ -223,6 +225,7 @@ const ND_SCREENS=[
   ['nd-improve',       nd("NAV=[{screen:'recHow',params:{}}]")],
   ['nd-connect',       nd("NAV=[{screen:'connect'}]")],
   ['nd-dataio',        nd("NAV=[{screen:'dataio'}]")],
+  ['nd-tabsc',         nd("NAV=[{screen:'tabsc'}]")],      // Settings → Tab shortcuts (ui/tabs.js)
   /* The cycle (🌸). The 13 most recent period starts of the real Period Calendar
      export (test/fixtures/real/period-calendar-deidentified.pc), every gap kept and
      the whole run moved 211 days later so the last start falls just before the

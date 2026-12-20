@@ -127,7 +127,9 @@ function bpView(){
 function bpImg(d,pose){
   const r=bpList().find(x=>x.date===d);
   if(!bpHas(r,pose))return'<span class="bpnone">'+esc(t('body.noPose',{date:fmtD(d)}))+'</span>';
-  return'<img class="bpimg" data-miss="'+esc(t('body.notHere'))+'" data-photo="'+bpId(d,pose)+'" alt="'+esc(bpPoseName(pose)+' · '+fmtD(d))+'" onclick="bpOpen(\''+d+'\',\''+pose+'\')">';
+  /* A photo opens big on a tap, so it is a button with a name VoiceOver reads (a11y-lint), as in bodyPhotos(). */
+  return'<button class="bpopen" aria-label="'+esc(t('body.openPhoto',{pose:bpPoseName(pose),date:fmtD(d)}))+'" onclick="bpOpen(\''+d+'\',\''+pose+'\')">'+
+    '<img class="bpimg" data-miss="'+esc(t('body.notHere'))+'" data-photo="'+bpId(d,pose)+'" alt=""></button>';
 }
 function viewBpCmp(){
   const l=bpList(), v=bpView();

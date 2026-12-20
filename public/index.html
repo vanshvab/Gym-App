@@ -63,6 +63,10 @@
   --fg:#F5F5F7; --fg-2:#B4B4BC; --fg-3:#9A9AA3; --ph:#88888D;
   --accent:#F5F5F7; --accent-2:#F5F5F7; --accent-ink:#08080A; --accent-dim:rgba(245,245,247,.08);
   --hi:#5C9DFF;
+  /* the tick on a filled --ok control (a done set). White where it holds 3:1 for a graphic: light 6.4:1 on #276B48;
+     on the dark theme's #4FC08D white is 2.3:1, so it stays near-black there, 8.7:1 (Ivan, 20 Dec: «Галочки зробити білими
+     для кращого контрасту»). */
+  --ok-ink:#0A0A0B;
   /* water's own blue: the card's capsule (Ivan, 14 Dec: «зроби прогрес бар синім»). Against its track: dark
      4.4:1 (3.4 where the fill fades), light #1a6fd8 3.9:1 (3.0) — 3:1 is the floor for a graphic. */
   --water:#3590f0;
@@ -115,7 +119,7 @@
     --hi:#1F62D6;
     --isl-bg:rgba(255,255,255,.96); --isl-fg:#0B0B0D; --isl-sub:rgba(11,11,13,.6); --isl-well:rgba(11,11,13,.07); --isl-act:#FFFFFF; --isl-edge:rgba(0,0,0,.10); --isl-shadow:.22;
     --ctl:rgba(11,11,13,.06); --ctl-press:rgba(11,11,13,.11); --line-strong:rgba(11,11,13,.16); --seg-on:#FFFFFF;
-    --signal:#55555F; --ok:#276B48; --warn:#7A5A1E; --bad:#8F2F2F; --cool:#4A4A55;
+    --signal:#55555F; --ok:#276B48; --ok-ink:#FFFFFF; --warn:#7A5A1E; --bad:#8F2F2F; --cool:#4A4A55;
     --heat-1:#9a73ff; --heat-2:#804ee8; --heat-3:#662bc7; --heat-4:#4d00a2;
     --zone-0:rgba(11,11,13,.05); --zone-1:rgba(31,98,214,.16); --zone-2:rgba(31,98,214,.30); --zone-3:rgba(163,58,58,.10);
     color-scheme:light;
@@ -129,7 +133,7 @@
   --hi:#1F62D6;
   --isl-bg:rgba(255,255,255,.96); --isl-fg:#0B0B0D; --isl-sub:rgba(11,11,13,.6); --isl-well:rgba(11,11,13,.07); --isl-act:#FFFFFF; --isl-edge:rgba(0,0,0,.10); --isl-shadow:.22;
   --ctl:rgba(11,11,13,.06); --ctl-press:rgba(11,11,13,.11); --line-strong:rgba(11,11,13,.16); --seg-on:#FFFFFF;
-  --signal:#55555F; --ok:#276B48; --warn:#7A5A1E; --bad:#8F2F2F; --cool:#4A4A55;
+  --signal:#55555F; --ok:#276B48; --ok-ink:#FFFFFF; --warn:#7A5A1E; --bad:#8F2F2F; --cool:#4A4A55;
   --heat-1:#9a73ff; --heat-2:#804ee8; --heat-3:#662bc7; --heat-4:#4d00a2;
   --zone-0:rgba(11,11,13,.05); --zone-1:rgba(31,98,214,.16); --zone-2:rgba(31,98,214,.30); --zone-3:rgba(163,58,58,.10);
   color-scheme:light;
@@ -590,6 +594,9 @@ main{padding-block:8px 44px;
 .bppose>span{display:block;text-align:center;margin-top:6px;font-size:var(--fs-xs);color:var(--fg-3)}
 .bppair{display:flex;gap:3px;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:var(--tile-2)}
 .bppair img{flex:1;min-width:0;height:100%;object-fit:cover;cursor:zoom-in}
+.bppair>.bpcell{flex:1;min-width:0;height:100%;padding:0;display:flex;cursor:zoom-in}
+.bppair>.bpcell img{display:block;width:100%}
+.bppair>.bpcell .bpnone{padding:var(--sp-1);font-size:var(--fs-xs)}
 .bpno{flex:1;display:flex;align-items:center;justify-content:center;color:var(--fg-3)}
 .bpbig{display:block;width:100%;border-radius:14px}
 .bpchoice:empty{display:none}
@@ -695,6 +702,7 @@ button.bpslot{font:inherit;padding:0}
 .bptop>*{grid-area:1/1}
 .bpline{pointer-events:none;background:linear-gradient(to right,transparent calc(var(--cut,50%) - 1px),#fff calc(var(--cut,50%) - 1px),#fff calc(var(--cut,50%) + 1px),transparent calc(var(--cut,50%) + 1px))}
 .bpimg{display:block;width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.bpopen{display:block;width:100%;height:100%;min-width:0;min-height:0;padding:0;cursor:zoom-in}
 .bpnone{display:flex;align-items:center;justify-content:center;text-align:center;padding:var(--sp-4);color:var(--fg-3);font-size:var(--fs-sm);width:100%;height:100%}
 .bprange{width:100%;height:var(--tap);accent-color:var(--fg)}
 .bpdates{display:flex;justify-content:space-between;gap:var(--sp-2);font-size:var(--fs-xs);color:var(--fg-3)}
@@ -1591,6 +1599,26 @@ p.fa-note{margin:0;color:var(--fg-3);font-size:var(--fs-xs);text-align:center}
    there is one ✕, the same on every phone (iOS Safari draws none). */
 .srch .searchbox{padding-right:0}
 .srch .searchbox input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+/* The field is the screen's first thing to see (Ivan, 20 Dec, on the food
+   search: «Пошук продуктів взагалі трохи як схований, заблюрений вгорі»;
+   his pick, variant C: «Сі давай»). Taller, on its own surface with a
+   hairline, the magnifier in the area's hue, the placeholder at --fg-2
+   (8:1 and more, where --ph on --ctl was 4.6:1), and a ring in the text
+   colour while it has the focus. One field for every search. */
+.srch .searchbox{min-height:52px;background:var(--tile-2);box-shadow:inset 0 0 0 1px var(--line-strong);color:var(--acc)}
+:root[data-theme="light"] .srch .searchbox{background:var(--tile)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .srch .searchbox{background:var(--tile)}}
+.srch .searchbox:focus-within{box-shadow:inset 0 0 0 2px var(--fg)}
+.srch .searchbox input{font-size:17px;padding:13px 0!important}
+.srch .searchbox input::placeholder{color:var(--fg-2)}
+/* An iPhone SE is 15 px narrower: 16 px (still no zoom on focus) keeps the
+   food search's placeholder whole there. */
+@media (max-width:389px){.srch .searchbox input{font-size:16px}}
+.srchslot{flex:0 0 auto;display:grid}
+.srchslot>*{grid-area:1/1}
+.srchtool{width:44px;height:44px;display:flex;align-items:center;justify-content:center;
+  border:0;background:transparent;color:var(--fg);border-radius:14px}
+.srchtool.off{visibility:hidden;pointer-events:none}
 .srchclr{flex:0 0 auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;
   border:0;background:transparent;color:var(--fg-3);border-radius:14px}
 /* Off, it keeps its place: the field must not change width when the first
@@ -2461,9 +2489,29 @@ button.prev:active{background:var(--ctl)}
 .setrow .fbtn{width:100%;background:var(--ctl);
   font-size:var(--fs-xs);font-weight:600;color:var(--fg-2)}
 .setrow .fbtn[aria-pressed="true"]{background:var(--bad);color:#fff;border-color:transparent}
+/* The RIR of one set (rirSet, ui/screen-train.js): Ivan's variant A, 20 Dec («Цей»). Monochrome keys:
+   the chosen one filled with the text colour, the planned one outlined. */
+.rs-hd{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-3)}
+.sheet .rs-hd h3{margin:0;min-width:0}
+.rs-load{color:var(--fg-2);font-size:15px;white-space:nowrap}
+.rs-q{display:flex;flex-direction:column;gap:var(--sp-2)}
+.rs-lbl{display:flex;align-items:center;gap:var(--sp-1);color:var(--fg-2);font-size:15px}
+.rs-grow{flex:1}
+.rs-keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--sp-2)}
+.rs-keys.n5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.rs-key{height:52px;min-width:44px;padding:0;border:0;border-radius:12px;background:var(--ctl);color:var(--fg);
+  font-family:var(--font-display);font-size:20px;font-weight:700;display:grid;place-items:center}
+.rs-key[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.rs-key.plan{box-shadow:inset 0 0 0 1.5px var(--fg-3)}
+.rs-mean{color:var(--fg-2);font-size:15px;line-height:1.35;min-height:42px}
+.rs-mean b{color:var(--fg)}
+.rs-foot{border-top:1px solid var(--line-strong);padding-top:var(--sp-2)}
+.rs-all{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);width:100%;min-height:44px;
+  padding:0;border:0;background:none;color:var(--fg);font-size:16px;text-align:left}
+.rs-all svg{color:var(--fg-3)}
 .setrow .ck{width:40px;justify-self:end;background:var(--ctl);
   display:grid;place-items:center;color:var(--fg-3)}
-.setrow.done .ck{background:var(--ok);color:#0A0A0B;border-color:transparent}
+.setrow.done .ck{background:var(--ok);color:var(--ok-ink);border-color:transparent}
 
 /* ---- bars ---- */
 /* A muscle's week against its landmarks.
@@ -2684,6 +2732,45 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
   :root:not([data-pal="classic"]):is([data-area="health"],[data-area="train"],[data-area="food"],[data-area="stats"]) nav.tabbar.tcap button[aria-current="page"] .tlbl{color:var(--acc)}
 }
 
+
+/* ---- tab shortcuts (ui/tabs.js, Ivan 20 Dec, variant A) ----
+   Holding a tab opens an iOS context menu above it: the page blurs under a veil, the bar stays sharp
+   above the veil with the held tab lifted and the others dimmed, the menu above both. 262 px wide,
+   rows of 48 px or more, the name on the left and the icon on the right in the held tab's area hue
+   (More has none). With reduce-motion the menu only fades. */
+.tsc-scrim{position:fixed;inset:0;z-index:45;background:color-mix(in srgb,var(--bg) 45%,transparent);
+  -webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);animation:tsc-fade .18s ease-out}
+nav.tabbar.tsc-on{z-index:46}
+nav.tabbar.tsc-on button[data-tab]{transition:opacity .18s ease-out,transform .18s ease-out}
+nav.tabbar.tsc-on button[data-tab]:not(.tsc-held){opacity:.35}
+nav.tabbar.tsc-on button.tsc-held{transform:scale(1.06)}
+.tsc-menu{position:fixed;z-index:47;width:262px;border-radius:14px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+  background:color-mix(in srgb,var(--tile-2) 94%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  box-shadow:0 0 0 .5px var(--line-strong),0 18px 48px rgba(0,0,0,calc(var(--isl-shadow) + .1));
+  animation:tsc-pop .22s cubic-bezier(.2,.9,.3,1.15);--tsc-acc:var(--fg);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tsc-menu[data-area="health"]{--tsc-acc:var(--acc-health)}
+.tsc-menu[data-area="train"]{--tsc-acc:var(--acc-train)}
+.tsc-menu[data-area="food"]{--tsc-acc:var(--acc-food)}
+.tsc-menu[data-area="stats"]{--tsc-acc:var(--acc-stats)}
+.tsc-it{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:10px 16px;margin:0;text-align:left;
+  color:var(--fg);font:500 var(--fs-md)/1.25 var(--font-ui);background:none;border:0;border-radius:0}
+.tsc-it+.tsc-it{box-shadow:inset 0 .5px 0 var(--line-strong)}
+.tsc-it.tsc-hot,.tsc-it:active{background:var(--ctl)}
+.tsc-it:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
+.tsc-menu.tsc-touch .tsc-it:focus-visible{outline:none}
+.tsc-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.tsc-tx small{font-size:var(--fs-sm);color:var(--fg-3);font-weight:400;margin-top:1px}
+.tsc-ic{flex:none;display:inline-flex;color:var(--tsc-acc)}
+.tsc-it .badge{flex:none}
+@keyframes tsc-fade{from{opacity:0}to{opacity:1}}
+@keyframes tsc-pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  /* a fade is not motion: it outranks the page-wide «no animation» of reduce-motion on purpose */
+  .tsc-menu,.tsc-scrim{animation:tsc-fade .18s ease-out!important}
+  nav.tabbar.tsc-on button[data-tab]{transition:opacity .18s ease-out}
+  nav.tabbar.tsc-on button.tsc-held{transform:none}
+}
+
 /* ---- sheet ---- */
 .scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:grid;align-items:end}
 .sheet{background:var(--tile);border-radius:26px 26px 0 0;overflow-y:auto;
@@ -2862,7 +2949,10 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
 .recv b{display:block;font-size:var(--fs-lg);line-height:1.25}
 .recv span{display:block;margin-top:4px;font-size:var(--fs-sm);color:var(--fg-2);line-height:1.4}
 /* the list under the slider (variant B, Ivan 14 Dec): inset dividers, no grey band, the picked row a bar and a bold name */
-.recrows{display:flex;flex-direction:column;padding:var(--sp-1) 0}
+/* variant B: one column grid, so the value column is as wide as the widest value in the list ("7 h 3 min") and
+   every row's line stays in one column */
+.recrows{display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:12px;padding:var(--sp-1) 0}
+.recrows>.recrow{display:grid;grid-column:1/-1;grid-template-columns:subgrid}
 .recrow{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 16px;text-align:left;color:var(--fg)}
 .recrow+.recrow::before{content:"";position:absolute;top:0;left:16px;right:16px;height:1px;background:var(--line)}
 .recrow .recn{color:var(--fg-2)}
@@ -2878,6 +2968,7 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
 .recsp{flex:none;stroke:var(--fg-3)}.recsp.warn{stroke:var(--warn)}.recsp.bad{stroke:var(--bad)}.recsp.ok{stroke:var(--ok)}
 .recval{flex:none;text-align:right;font-family:var(--font-display);font-size:22px;font-weight:800;line-height:1.05}
 .recval i{font-style:normal;font-size:var(--fs-xs);color:var(--fg-3);font-weight:600;margin-left:3px;font-family:var(--font-ui)}
+.recval i.recu{margin-left:0}
 .rectips{padding:14px 16px;border-top:1px solid var(--line)}
 .rectips p{margin:8px 0 0;font-size:15px;line-height:1.45}
 .recattr{padding:var(--sp-3) var(--sp-4) 0;font-size:var(--fs-xs);color:var(--fg-3)}
@@ -2904,8 +2995,9 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
 .recbw{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px 16px 16px}
 .recbw>div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .recbw>p{grid-column:1/-1;margin:2px 0 0;line-height:1.4}
-.recbw b{font-family:var(--font-display);font-size:18px;font-weight:800}
+.recbw b{font-family:var(--font-display);font-size:18px;font-weight:800;white-space:nowrap}
 .recbw b i{font-style:normal;font-size:var(--fs-xs);color:var(--fg-3);font-weight:600;margin-left:4px;font-family:var(--font-ui)}
+.recbw b i.recu{margin-left:0}
 .recbw small{font-size:var(--fs-xs);color:var(--fg-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .recpat{display:flex;gap:12px;align-items:flex-start;margin-top:10px}
 .sectitle+.recpat{margin-top:0}
@@ -3341,7 +3433,6 @@ textarea{resize:vertical;min-height:76px}
 .tlopen .grow{min-width:0}
 .tlmeta span{white-space:nowrap}
 .fetot{font-size:20px;font-weight:700;color:var(--fg)}
-.rcopen{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin-top:8px;padding:0 14px;border-radius:var(--r-sm);background:var(--ctl);font-weight:500;text-align:left}
 .rcing{display:flex;align-items:center;gap:var(--sp-2);min-height:48px}
 .rcing .grow{min-width:0;display:flex;flex-direction:column}
 .rcing .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
@@ -3557,6 +3648,16 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 .dday .mtile .mtrack{height:8px;margin-top:6px}
 .dday .mt-l{font-size:var(--fs-xs)}
 /* ---- add food: tiles, saved row, food rows ---- */
+/* The food search's other ways in, one row under the field and a step
+   quieter than it: Label · Enter code · Own (Ivan's variant C, 20 Dec). */
+/* Equal thirds where they fit; on a narrow phone a longer label takes the
+   room it needs from the others rather than being cut. */
+.fways{display:flex;gap:8px}
+.fways button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 8px;
+  border-radius:12px;background:var(--ctl);color:var(--fg);font-size:14px;font-weight:500;white-space:nowrap}
+.fways button svg{color:var(--fg-2);flex:0 0 auto}
+.fways button:active{transform:scale(.97);background:var(--ctl-press)}
+.fnodish{color:var(--fg-2);font-size:13px;line-height:1.35;margin:0}
 .acts4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
 .acts4 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:78px;
   padding:10px 4px;border-radius:16px;background:var(--ctl);font-size:12px;font-weight:600;line-height:1.2;text-align:center}
@@ -3858,7 +3959,25 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 .shareimg{display:block;width:100%;max-width:300px;margin:var(--sp-3) auto 0;
   border-radius:var(--r);border:1px solid var(--line)}
 .sharenote{margin:var(--sp-3) 0 0;text-align:center}
+/* a sentence, not a caption: it wraps (the kit's .k-sub is one line with an ellipsis) */
+.k-sub.sharenote{white-space:normal;overflow:visible;text-overflow:clip}
 .sharebar{margin-top:var(--sp-4)}
+/* The workout card's sheet (Ivan, 15 Dec): the picture at its own ratio, the
+   card and the shape as chips, and which photo. A story is tall, so it is
+   shown smaller than a square to keep the chips in reach. */
+.sharefinbox{display:flex;align-items:center;justify-content:center;width:100%;margin:var(--sp-3) auto 0;
+  border-radius:var(--r);border:1px solid var(--line);background:var(--tile-2);overflow:hidden}
+.sharefinbox.story{max-width:200px;aspect-ratio:9/16}
+.sharefinbox.post{max-width:250px;aspect-ratio:4/5}
+.sharefinbox.square{max-width:270px;aspect-ratio:1/1}
+.sharefinbox .sharefinimg{margin:0;max-width:none;width:100%;height:100%;border:0;border-radius:0}
+.sharephotos{display:flex;gap:var(--sp-2)}
+.sharepic{width:64px;height:64px;border-radius:var(--r-sm);overflow:hidden;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;background:var(--tile-2);color:var(--fg-2);font-size:var(--fs-xs);
+  border:0;padding:0 4px;text-align:center;cursor:pointer}
+.sharepic img{width:100%;height:100%;object-fit:cover}
+.sharepic[aria-pressed="true"]{outline:2px solid var(--fg);outline-offset:2px}
+.sharefin{margin-top:var(--sp-3)}
 
 /* ============================================================
    RADAR — muscle distribution (ui/radar.js, domain/distribution.js).
@@ -4641,11 +4760,13 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/plans.js"></script>
 <script src="js/data/strings/profile.js"></script>
 <script src="js/data/strings/prog.js"></script>
+<script src="js/data/strings/rcv.js"></script>
 <script src="js/data/strings/ready.js"></script>
 <script src="js/data/strings/sedit.js"></script>
 <script src="js/data/strings/share.js"></script>
 <script src="js/data/strings/stats.js"></script>
 <script src="js/data/strings/supp.js"></script>
+<script src="js/data/strings/tabsc.js"></script>
 <script src="js/data/strings/time.js"></script>
 <script src="js/data/strings/train.js"></script>
 <script src="js/data/strings/water.js"></script>
@@ -4678,6 +4799,8 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/session.js"></script>
 <script src="js/domain/validate.js"></script>
 <script src="js/domain/records.js"></script>
+<script src="js/data/body-things-art.js"></script>
+<script src="js/domain/share-things.js"></script>
 <script src="js/domain/training.js"></script>
 <script src="js/domain/distribution.js"></script>
 <script src="js/domain/session-volume.js"></script>
@@ -4827,6 +4950,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/night-offer.js"></script>
 <script src="js/ui/volchart.js"></script>
 <script src="js/ui/radar.js"></script>
+<script src="js/ui/share-art.js"></script>
 <script src="js/ui/share-card.js"></script>
 <script src="js/ui/screen-progress.js"></script>
 <script src="js/ui/screen-swap.js"></script>

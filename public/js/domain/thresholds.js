@@ -26,7 +26,7 @@
      power  < 56 · 56–75 · 76–90 · 91–105 · > 105
      hr     < 81 · 81–89 · 90–93 · 94–99 · ≥ 100
      pace   < 78 · 78–88 · 88–95 · 95–101 · > 101   (speed, run)        */
-const ZONES={power:[55,75,90,105],hr:[80,89,93,99],pace:[77,87,94,101]};
+const ZONES={power:[55,75,90,105],hr:[80,89,93,99],pace:[77,87,94,101]};  // @source S42
 function zoneOf(kind,pct){
   const b=ZONES[kind]; if(!b||!isFinite(pct))return null;
   const p=Math.round(pct*100);
@@ -86,7 +86,10 @@ function hrOn(date,sport){
   return Object.assign({},stMemo('hrOn',[date,sport],function(){return hrCalc(date,sport)}));
 }
 /* {rest, max, thr, sex, est}: est is true when the threshold is the
-   formula's (rest + 0.85 × reserve), not a test or a typed value. */
+   formula's (rest + 0.85 × reserve), not a test or a typed value — and when
+   the profile does not say the person's sex, so the curve is the men's by
+   default (audit F22: for a woman at half her reserve that reads about 8 %
+   low), and the Load from heart rate is an estimate and says so. */
 function hrCalc(date,sport){
   const p=ST.profile||{};
   let max=thrAt('max',sport,date);
@@ -97,7 +100,7 @@ function hrCalc(date,sport){
   if(rest==null)rest=60;
   let thr=thrAt('hr',sport,date), est=false;
   if(thr==null){est=true;thr=max!=null?rest+0.85*(max-rest):null}
-  return{rest:rest,max:max,thr:thr,sex:p.sex==='f'?'f':'m',est:est};
+  return{rest:rest,max:max,thr:thr,sex:p.sex==='f'?'f':'m',est:est||(p.sex!=='f'&&p.sex!=='m')};
 }
 
 /* ---------- proposals (2.6, L7) ----------

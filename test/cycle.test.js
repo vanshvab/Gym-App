@@ -54,8 +54,11 @@ function reference(starts,today){
     let W=0,X=0;const w=[];
     for(let i=0;i<used.length;i++){const age=used.length-1-i;w.push(Math.pow(2,-age/6))}
     used.forEach((x,i)=>{W+=w[i];X+=w[i]*x});len=X/W;
-    let V=0;used.forEach((x,i)=>{V+=w[i]*(x-len)**2});
-    half=Math.max(2,Math.round(1.28*Math.sqrt(V/W)));
+    /* the range: an 80 % prediction interval, sample SD × t(0.90, n − 1) × √(1 + 1/n),
+       t from the published table (df 1…20), 1.28 past it (audit F9) */
+    const T80=[0,3.078,1.886,1.638,1.533,1.476,1.440,1.415,1.397,1.383,1.372,1.363,1.356,1.350,1.345,1.341,1.337,1.333,1.330,1.328,1.325];
+    const n=used.length, m=used.reduce((a,x)=>a+x,0)/n, s=Math.sqrt(used.reduce((a,x)=>a+(x-m)**2,0)/(n-1));
+    half=Math.max(2,Math.round((n-1<T80.length?T80[n-1]:1.28)*s*Math.sqrt(1+1/n)));
   }
   const L=Math.round(len), next=plus(last,L);
   const lo=half==null?plus(last,24):plus(next,-half), hi=half==null?plus(last,38):plus(next,half);
@@ -220,6 +223,29 @@ t('day counts do not slip across a daylight-saving night',()=>{
   is([p.day,p.next.date],[14,'2026-04-17']);
   const q=A.cycPredict(A.cycModel([{start:'2026-10-20'}]),'2026-11-02');
   is([q.day,q.next.date],[14,'2026-11-17']);
+});
+
+t('two cycles of 28 and 31 days showed the next period to ±2 days: it is ±8, and no fertile window is drawn',()=>{
+  /* by hand: mean (weighted) 29.6 → 30; sample SD of 28, 31 = 2.121; t(0.90, 1) = 3.078;
+     √(1 + 1/2) = 1.2247 → 2.121 × 3.078 × 1.2247 = 8.0 → ±8 */
+  const m=A.cycModel([{start:'2026-09-01'},{start:'2026-09-29'},{start:'2026-10-30'}]);
+  const p=A.cycPredict(m,'2026-11-05');
+  is([p.next.lo,p.next.hi].map(d=>Math.round((Date.parse(d)-Date.parse(p.next.date))/864e5)),[-8,8]);
+  is(p.steady,false,'two cycles: phases and the fertile window are not drawn from the calendar');
+  ok(p.fertile,'the forecast still holds its window; only the drawing waits');
+});
+t('three cycles of 29, 33 and 30: ±5 (4.53), not ±2; four kept cycles draw the phases',()=>{
+  /* by hand: sample SD 2.082; t(0.90, 2) 1.886; √(4/3) 1.1547 → 4.53 → ±5 */
+  const m=A.cycModel([{start:'2026-07-01'},{start:'2026-07-30'},{start:'2026-09-01'},{start:'2026-10-01'}]);
+  const p=A.cycPredict(m,'2026-10-05');
+  is([p.next.lo,p.next.hi].map(d=>Math.round((Date.parse(d)-Date.parse(p.next.date))/864e5)),[-5,5]);
+  is(p.steady,false);
+  const m4=A.cycModel([{start:'2026-06-02'},{start:'2026-07-01'},{start:'2026-07-30'},{start:'2026-09-01'},{start:'2026-10-01'}]);
+  is(A.cycPredict(m4,'2026-10-05').steady,true,'four cycles: drawn');
+});
+t('a positive ovulation test draws the window whatever the count',()=>{
+  const m=A.cycModel([{start:'2026-09-01'},{start:'2026-09-29'},{start:'2026-10-30'}]);
+  is(A.cycPredict(m,'2026-11-14',{lh:['2026-11-12']}).steady,true);
 });
 
 console.log(pass+' passed, '+fail+' failed');

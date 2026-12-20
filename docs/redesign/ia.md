@@ -456,6 +456,7 @@ CTL, ATL, IF, NP і їхніх повних назв в інтерфейсі н�
 | `loc` | локація: країна й місто, «Визначити моє місто», друзі, місцеві пропозиції (Іван, 14.12, `docs/redesign/location.md`) | Інше → Налаштування → Профіль (`idSheet()`, рядок картки після «Зріст», лише з акаунтом; з 15.12) | новий |
 | `garmin`, `claude` | інтеграції | Інше → Налаштування; `garmin` також зі «Спорту»; у бета — Інше · Дані → «Підключення» (`connect`) | на місці |
 | `connect`, `dataio` | Підключення; Імпорт і експорт (бета, `ui/screen-connect.js`) | Інше · Дані (рішення Івана 11.12): `connect` → `garmin`, `claude`; `dataio` → `importFilesSheet()`, `progImport`, `coverageSheet()`, `exportData()`, `importSheet()`, `wipe()` | новий |
+| `tabsc` | швидкі дії вкладок: кожна вкладка зі своїми швидкими діями рядками (Іван, 20.12, варіант A; `ui/tabs.js`) | Інше → Налаштування (рядок «Швидкі дії вкладок», у новому дизайні); ті самі дії — утриманням вкладки в нижньому меню | новий |
 | `cycle` | екран циклу: стан, місяці, довжини, «Варто сказати лікарю», історія, «Як застосунок враховує цикл» (`ui/screen-cycle.js`) | Здоровʼя (рядок циклу); також плитка «Цикл» в Інше, Налаштування, щотижневий звіт, примітка під графіком ваги (Іван 14.12: «цикл має повністю відкриватись по кліку», «Може є сенс додати в more?») | новий |
 | `erase` | видалення акаунта | Інше → Налаштування | на місці |
 | `crew`, `chat` | друзі, чат | Інше | на місці |
@@ -482,7 +483,7 @@ CTL, ATL, IF, NP і їхніх повних назв в інтерфейсі н�
 | Спорт · Зал: програми | `planSheet`, `planOrderSheet`, `planMoveSheet`, `planArchiveSheet`, `planReturnSheet`, `planAddSheet`, `planFolderSheet`, `planFolderOrderSheet`, `planSortSheet`, `mbDiscardSheet`, `peDayOrderSheet` |
 | Спорт · Зал: вправи | `fltSheet`, `newExSheet`, `liftSignSheet` (the (i) of the signed scale: help minus, bodyweight 0, added weight plus) |
 | Спорт: активності | `actAllSheet`; `actSheet` стає екраном `actNew` (C1) |
-| Їжа · Щоденник | `quickAddSheet`, `addFoodSheet`, `newFoodSheet`, `codeSheet`, `scanSheet`, `junkSheet`, `fCopySheet`, `fMoveSheet`, `mealSheet`, `checkInSheet`, `pfWhenSheet` (екран `portion`: «Коли» — зараз, прийом, інший час; Іван, 14.12), `pfUnitSheet` (екран `portion`: «Одиниця» — усі одиниці продукту, з кінця поля кількості; варіант A Івана, 14.12), `pfDriInfo` ((i) «Повного складу»: звідки норми; Іван, 14.12) |
+| Їжа · Щоденник | `quickAddSheet`, `addFoodSheet`, `newFoodSheet`, `foodOwnSheet` (пошук їжі: «Своє» — свій продукт чи своя страва; варіант C Івана, 20.12), `codeSheet`, `scanSheet`, `junkSheet`, `fCopySheet`, `fMoveSheet`, `mealSheet`, `checkInSheet`, `pfWhenSheet` (екран `portion`: «Коли» — зараз, прийом, інший час; Іван, 14.12), `pfUnitSheet` (екран `portion`: «Одиниця» — усі одиниці продукту, з кінця поля кількості; варіант A Івана, 14.12), `pfDriInfo` ((i) «Повного складу»: звідки норми; Іван, 14.12) |
 | Їжа · Стратегія | `phaseSheet`, `goalsSheet`, `todaySheet`, `protSheet`, `feelSheet` |
 | Аналітика | `coachSheet`, `vcLmSheet` |
 | Інше | `setSheet`, `profileSheet`, `idSheet`, `notifSheet`, `appSheet`, `dataSheet`, `gymSheet`, `soundsSheet`, `researchSheet`, `pushHomeSheet`, `importSheet`, `importFilesSheet`, `mapSheet`, `importPreviewSheet`, `importDoneSheet`, `partialDaysSheet`, `coverageSheet`, `undoImportSheet`, `authSheet` |

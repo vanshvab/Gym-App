@@ -21,8 +21,13 @@
    - Next period = last first day + the person's own length: a mean of the last
      12 kept cycles, each weighted by recency (half-weight after 6 cycles), so
      a change in the last months shows without one odd cycle swinging it.
-     Its range is ±1.28 SD of those same cycles (about 80 % of her cycles fall
-     inside), never narrower than ±2 days.
+     Its range is an 80 % prediction interval from those same cycles: the
+     sample SD × t(0.90, n − 1) × √(1 + 1/n) (Student t — with few cycles the
+     spread itself is uncertain, so the range starts wide and narrows as cycles
+     accumulate: 28 and 31 days give ±8, not ±2; audit F9), never narrower than
+     ±2 days. Phases and the fertile window from the calendar are drawn only
+     from CYC.STEADY_MIN kept cycles (`steady`); a measured sign (LH, BBT) is
+     drawn whatever the count.
      Fewer than 2 kept cycles: 28 days, and the range is the whole normal span
      24–38 days (FIGO 2018, Munro et al., Int J Gynecol Obstet 143:393) —
      the honest answer when nothing is known about this person.
@@ -45,12 +50,15 @@
 
    Layer rule: files under domain/ and core/ never touch the DOM.           */
 
+/* Student t, two-sided 80 % (the 0.90 quantile), df 1…20; past 20 the
+   normal 1.282. Published table values. */
+const CYC_T80=[0,3.078,1.886,1.638,1.533,1.476,1.440,1.415,1.397,1.383,1.372,1.363,1.356,1.350,1.345,1.341,1.337,1.333,1.330,1.328,1.325];  // @source S18
 const CYC={  // @source S18
   DEFAULT_LEN:28, POP_LO:24, POP_HI:38,          // FIGO 2018 normal frequency
   LUTEAL:14, LUTEAL_RANGE:2,                     // Lenton 1984
   FERTILE_BEFORE:5,                              // Wilcox 1995: 6-day window
   MIN_GAP:15, MAX_GAP:90, MERGED:1.75,
-  RECENT:12, HALF_LIFE:6, Z80:1.28, MIN_HALF:2,
+  RECENT:12, HALF_LIFE:6, Z80:1.28, MIN_HALF:2, STEADY_MIN:4,
   STALE:90,                                      // a first day older than this says nothing about today
   PERIOD_DEFAULT:5, PERIOD_MAX:15,
   FLAG_MIN_CYCLES:3, FLAG_SHORT:24, FLAG_LONG:38, FLAG_SPREAD:9, FLAG_BLEED:8,
@@ -97,7 +105,7 @@ function cycModel(periods){
   const plist=(periods||[]).filter(function(p){return cycNum(p&&p.start)!=null})
     .map(function(p){return{start:p.start,end:cycNum(p.end)!=null&&cycNum(p.end)>=cycNum(p.start)?p.end:null}})
     .sort(function(x,y){return x.start<y.start?-1:1});
-  if(!starts.length)return{cycles:cycles,periods:plist,last:null,personal:false,len:CYC.DEFAULT_LEN,sd:null,used:[],periodLen:CYC.PERIOD_DEFAULT,periodLens:[]};
+  if(!starts.length)return{cycles:cycles,periods:plist,last:null,personal:false,steady:false,len:CYC.DEFAULT_LEN,sd:null,used:[],periodLen:CYC.PERIOD_DEFAULT,periodLens:[]};
   const used=cycles.filter(function(c){return c.use}).slice(-CYC.RECENT).map(function(c){return c.n});
   let len=CYC.DEFAULT_LEN, sd=null;
   if(used.length>=2){
@@ -105,8 +113,10 @@ function cycModel(periods){
     const w=used.map(function(_,i){return Math.pow(0.5,(used.length-1-i)/CYC.HALF_LIFE)});
     used.forEach(function(x,i){sw+=w[i];sx+=w[i]*x});
     len=sx/sw;
-    let sv=0; used.forEach(function(x,i){sv+=w[i]*(x-len)*(x-len)});
-    sd=Math.sqrt(sv/sw);
+    /* The spread is the sample SD (n − 1) of the same cycles: a weighted
+       population SD of two cycles of 28 and 31 was 1.5 and drew ±2 days. */
+    const m=used.reduce(function(a,x){return a+x},0)/used.length;
+    sd=Math.sqrt(used.reduce(function(a,x){return a+(x-m)*(x-m)},0)/(used.length-1));
   }
   /* Period length from logged ends only; a first day without an end says
      nothing about how long the bleed was. */
@@ -115,7 +125,7 @@ function cycModel(periods){
     .filter(function(n){return n!=null&&n<=CYC.PERIOD_MAX});
   const recentP=periodLens.slice(-6);
   const periodLen=recentP.length?Math.round(recentP.reduce(function(a,x){return a+x},0)/recentP.length):CYC.PERIOD_DEFAULT;
-  return{cycles:cycles,periods:plist,last:cycIso(Math.max.apply(null,starts)),personal:used.length>=2,
+  return{cycles:cycles,periods:plist,last:cycIso(Math.max.apply(null,starts)),personal:used.length>=2,steady:used.length>=CYC.STEADY_MIN,
     len:len,sd:sd,used:used,periodLen:periodLen,periodLens:periodLens};
 }
 
@@ -138,6 +148,15 @@ function cycBbtShift(temps,from){
 }
 
 /* ---------- the forecast ---------- */
+/* Half-width of the 80 % prediction interval for the next cycle, from n
+   cycles with sample SD sd (audit F9). By hand: 28, 31 → 2.121 × 3.078 ×
+   √1.5 = 8.0; 29, 33, 30 → 2.082 × 1.886 × √(4/3) = 4.53. */
+function cycHalf(sd,n){
+  if(!(n>=2)||sd==null)return null;
+  const tq=n-1<CYC_T80.length?CYC_T80[n-1]:CYC.Z80;
+  return tq*sd*Math.sqrt(1+1/n);
+}
+
 /* signals: {lh:['YYYY-MM-DD' positive tests], temps:{date:°C}}.
    Returns null with no first day; {stale:true} when the last one is too old
    to say anything about today. */
@@ -147,7 +166,7 @@ function cycPredict(model,todayIso,signals){
   if(day>CYC.STALE)return{stale:true,last:model.last,day:null};
   const L=Math.round(model.len);
   let next=last+L, lo, hi;
-  if(model.personal){const h=Math.max(CYC.MIN_HALF,Math.round(CYC.Z80*model.sd));lo=next-h;hi=next+h}
+  if(model.personal){const h=Math.max(CYC.MIN_HALF,Math.round(cycHalf(model.sd,model.used.length)));lo=next-h;hi=next+h}
   else{lo=last+CYC.POP_LO;hi=last+CYC.POP_HI}
   /* Ovulation: a measured sign in this cycle beats the calendar. */
   const sig=signals||{};
@@ -167,6 +186,8 @@ function cycPredict(model,todayIso,signals){
   const late=t>hi?t-next:0;
   return{
     stale:false, last:model.last, day:day, len:L, personal:model.personal,
+    /* Phases and the fertile window are worth drawing: enough cycles, or a measured sign. */
+    steady:!!model.steady||source!=='calendar',
     next:{date:cycIso(next),lo:cycIso(lo),hi:cycIso(hi),inDays:next-t},
     ovulation:ovOk?{date:cycIso(ov),lo:cycIso(Math.max(last+1,ovLo)),hi:cycIso(ovHi),source:source}:null,
     fertile:ovOk?{from:cycIso(Math.max(last+1,ov-CYC.FERTILE_BEFORE)),to:cycIso(ov)}:null,

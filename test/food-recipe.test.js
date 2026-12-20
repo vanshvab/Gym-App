@@ -63,9 +63,11 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     await pg.tap('.k-bar .k-btn.primary');await settle();
   };
   await ev(()=>{ST.food.custom=[];ST.food.log=[];NAV=[];setTab('food');render()});await settle();
-  await t('the recipe row in the add-food search opens a recipe screen',async()=>{
+  /* Own → Own dish since Ivan's variant C of the food search (20 Dec, «Сі давай») */
+  await t('Own → Own dish in the add-food search opens a recipe screen',async()=>{
     await ev(()=>addFoodSheet());await settle();
-    await pg.tap('.rcopen');await settle();
+    await pg.tap('.fways button[onclick="foodOwnSheet()"]');await settle();
+    await pg.tap('#scrim .k-row[onclick="openRecipe()"]');await settle();
     eq(await ev(()=>NAV[NAV.length-1].screen),'recipe');
     eq(await ev(()=>document.querySelector('[data-save]').classList.contains('k-idle')),true,'nothing to save yet');
   });

@@ -179,6 +179,24 @@ const AXES={
      stances     a sumo squat and a lateral lunge book the adductors; the
                  lateral lunge is a quad lift, like the lateral squat.
      raises      the side delt assists every front raise.
+   And the catalogue review of 20 Dec (Ivan: «Так, вносимо», to the 37
+   changes the agent agreed with; 36 made — Band Deadlift stays as decision
+   D9 left it, which the list had missed, until Ivan says):
+     rows        the barbell, Pendlay, Yates and Smith bent-over rows, held
+                 in a hinge, book the erectors (Fenwick 2009); the rear delt
+                 row books the traps, like every row.
+     deadlift    the quads assist, as in its dumbbell, kettlebell and deficit
+                 versions (Escamilla 2002).
+     presses     landmine, kettlebell and bottoms-up presses are one-arm:
+                 the obliques; push press, pike and handstand push-ups book
+                 the side delt like the overhead press; the Z press, the
+                 one-arm push-up and the Copenhagens lose the abs.
+     crunch      the bicycle crunch has the abs as a second target.
+     the rest    the muscle-up the biceps, the side-lying external rotation
+                 the rear delt, the overhead squat the adductors, the Cossack
+                 squat the quads as its target, the Olympic and kettlebell
+                 pulls the erectors, and four presses the delt or triceps
+                 their family has. Test: test/catalogue-review-1220.test.js.
    @source S24 */
 const CAT=[
  X('Bench Press',['chest'],['triceps','fdelt'],'barbell','compound',{rirMin:1}),
@@ -193,8 +211,8 @@ const CAT=[
  X('Pull Up',['back'],['biceps'],'bodyweight'),
  X('Chin Up',['back'],['biceps'],'bodyweight'),
  X('Lat Pulldown',['back'],['biceps'],'cable','compound',{vr:['width','grip']}),
- X('Barbell Row',['back'],['rdelt','biceps','traps']),
- X('Pendlay Row',['back'],['rdelt','biceps','traps']),
+ X('Barbell Row',['back'],['rdelt','biceps','traps','erectors']),
+ X('Pendlay Row',['back'],['rdelt','biceps','traps','erectors']),
  X('Chest Supported Row',['back'],['rdelt','biceps','traps'],'machine'),
  X('Seated Cable Row',['back'],['rdelt','biceps','traps'],'cable','compound',{vr:['handle','grip']}),
  X('Single Arm Dumbbell Row',['back'],['rdelt','biceps','traps'],'dumbbell'),
@@ -207,7 +225,7 @@ const CAT=[
  X('Belt Squat',['quads'],['glutes','adduct'],'machine','compound',{len:1}),
  X('Bulgarian Split Squat',['quads'],['glutes'],'dumbbell','compound',{len:1}),
  X('Leg Extension',['quads'],[],'machine','isolation'),
- X('Deadlift',['hams'],['erectors','glutes','traps'],'barbell','compound',{rirMin:1}),
+ X('Deadlift',['hams'],['erectors','glutes','traps','quads'],'barbell','compound',{rirMin:1}),
  X('Romanian Deadlift',['hams'],['glutes','erectors'],'barbell','compound',{len:1,rirMin:1}),
  X('Lying Leg Curl',['hams'],[],'machine','isolation'),
  X('Seated Leg Curl',['hams'],[],'machine','isolation',{len:2}),
@@ -299,7 +317,7 @@ const CAT=[
  X('Iso-Lateral Lat Pulldown',['back'],['biceps'],'machine','compound'),
  X('Band Pulldown',['back'],['biceps'],'band','compound'),
  X('Bent Over Dumbbell Row',['back'],['rdelt','biceps','traps'],'dumbbell','compound'),
- X('Yates Row',['back'],['rdelt','biceps','traps'],'barbell','compound'),
+ X('Yates Row',['back'],['rdelt','biceps','traps','erectors'],'barbell','compound'),
  X('Reverse Grip Barbell Row',['back'],['biceps','rdelt','traps'],'barbell','compound'),
  X('T-Bar Row',['back'],['rdelt','biceps','traps'],'barbell','compound'),
  X('Chest Supported T-Bar Row',['back'],['rdelt','biceps','traps'],'machine','compound'),
@@ -376,25 +394,25 @@ const CAT=[
  X('Machine Shoulder Press',['fdelt'],['sdelt','triceps'],'machine','compound'),
  X('Smith Machine Shoulder Press',['fdelt'],['sdelt','triceps'],'smith','compound'),
  X('Seated Overhead Press',['fdelt'],['sdelt','triceps'],'barbell','compound',{rirMin:1}),
- X('Push Press',['fdelt'],['triceps','quads'],'barbell','compound',{rirMin:1}),
+ X('Push Press',['fdelt'],['triceps','quads','sdelt'],'barbell','compound',{rirMin:1}),
  X('Dumbbell Push Press',['fdelt'],['triceps','quads'],'dumbbell','compound'),
- X('Landmine Press',['fdelt'],['chest','triceps'],'barbell','compound'),
- X('Kettlebell Press',['fdelt'],['sdelt','triceps'],'kettlebell','compound'),
+ X('Landmine Press',['fdelt'],['chest','triceps','obliques'],'barbell','compound'),
+ X('Kettlebell Press',['fdelt'],['sdelt','triceps','obliques'],'kettlebell','compound'),
  X('Band Overhead Press',['fdelt'],['sdelt','triceps'],'band','compound'),
- X('Pike Push Up',['fdelt'],['triceps','chest'],'bodyweight','compound'),
+ X('Pike Push Up',['fdelt'],['triceps','chest','sdelt'],'bodyweight','compound'),
  X('Front Raise',['fdelt'],['sdelt'],'dumbbell','isolation'),
  X('Barbell Front Raise',['fdelt'],['sdelt'],'barbell','isolation'),
  X('Plate Front Raise',['fdelt'],['sdelt'],'plate','isolation'),
  X('Cable Front Raise',['fdelt'],['sdelt'],'cable','isolation'),
- X('Z Press',['fdelt'],['sdelt','triceps','abs'],'barbell','compound',{rirMin:1}),
- X('Bottoms Up Kettlebell Press',['fdelt'],['sdelt','forearm'],'kettlebell','compound'),
+ X('Z Press',['fdelt'],['sdelt','triceps'],'barbell','compound',{rirMin:1}),
+ X('Bottoms Up Kettlebell Press',['fdelt'],['sdelt','forearm','triceps','obliques'],'kettlebell','compound'),
  // REAR DELTS
  X('Rear Delt Fly',['rdelt'],['traps'],'dumbbell','isolation'),
  X('Chest Supported Rear Delt Fly',['rdelt'],['traps'],'dumbbell','isolation'),
  X('Seated Rear Delt Fly',['rdelt'],['traps'],'dumbbell','isolation'),
  X('Cable Rear Delt Fly',['rdelt'],['traps'],'cable','isolation'),
  X('Single Arm Cable Rear Delt Fly',['rdelt'],['traps'],'cable','isolation'),
- X('Rear Delt Row',['rdelt'],['back','biceps'],'dumbbell','compound'),
+ X('Rear Delt Row',['rdelt'],['back','biceps','traps'],'dumbbell','compound'),
  X('Cable Rear Delt Row',['rdelt'],['back','biceps'],'cable','compound'),
  X('Band Pull Apart',['rdelt'],['traps'],'band','isolation'),
  X('Band Face Pull',['rdelt'],['traps','cuff'],'band','isolation'),
@@ -577,7 +595,7 @@ const CAT=[
  X('Sit Up',['abs'],[],'bodyweight','isolation'),
  X('Decline Sit Up',['abs'],[],'bodyweight','isolation'),
  X('V Up',['abs'],[],'bodyweight','isolation'),
- X('Bicycle Crunch',['obliques'],['abs'],'bodyweight','isolation'),
+ X('Bicycle Crunch',['obliques','abs'],[],'bodyweight','isolation'),
  X('Russian Twist',['obliques'],['abs'],'plate','isolation'),
  X('Cable Woodchop',['obliques'],['abs'],'cable','compound'),
  X('Low-to-High Cable Woodchop',['obliques'],['abs'],'cable','compound'),
@@ -609,9 +627,9 @@ const CAT=[
     all of it to the wrong muscle because there was nowhere right to send it. */
  X('Hip Adduction Machine',['adduct'],[],'machine','isolation'),
  X('Cable Hip Adduction',['adduct'],[],'cable','isolation'),
- X('Copenhagen Plank',['adduct'],['abs'],'bodyweight','isolation'),
- X('Copenhagen Hip Adduction',['adduct'],['abs'],'bodyweight','isolation'),
- X('Cossack Squat',['adduct'],['quads','glutes'],'bodyweight','compound'),
+ X('Copenhagen Plank',['adduct'],['obliques'],'bodyweight','isolation'),
+ X('Copenhagen Hip Adduction',['adduct'],['obliques'],'bodyweight','isolation'),
+ X('Cossack Squat',['quads'],['adduct','glutes'],'bodyweight','compound'),
  X('Side Lying Hip Abduction',['abduct'],[],'bodyweight','isolation'),
  X('External Rotation',['cuff'],['rdelt'],'cable','isolation'),
  X('Dumbbell External Rotation',['cuff'],['rdelt'],'dumbbell','isolation'),
@@ -627,7 +645,7 @@ const CAT=[
  X('Dumbbell Reverse Curl',['forearm'],['biceps'],'dumbbell','isolation'),
  X('Banded Hip Adduction',['adduct'],[],'band','isolation'),
  X('Adductor Slide',['adduct'],['abs'],'bodyweight','isolation'),
- X('Side Lying External Rotation',['cuff'],[],'dumbbell','isolation'),
+ X('Side Lying External Rotation',['cuff'],['rdelt'],'dumbbell','isolation'),
  X('Prone External Rotation',['cuff'],['rdelt'],'dumbbell','isolation'),
  X('90/90 External Rotation',['cuff'],['rdelt'],'cable','isolation',{id:'s_ninety_ninety_external_rotation',was:'Ninety Ninety External Rotation'}),
  X('Full Can Raise',['cuff'],['sdelt'],'dumbbell','isolation'),
@@ -646,9 +664,9 @@ const CAT=[
  X('Bear Crawl',['abs'],['fdelt','quads'],'bodyweight','compound'),
  X('Behind the Back Wrist Curl',['forearm'],[],'barbell','isolation'),
  X('Cable Bench Press',['chest'],['triceps','fdelt'],'cable','compound'),
- X('Smith Machine Bent Over Row',['back'],['rdelt','biceps','traps'],'smith','compound'),
+ X('Smith Machine Bent Over Row',['back'],['rdelt','biceps','traps','erectors'],'smith','compound'),
  X('Suspension Biceps Curl',['biceps'],[],'other','isolation'),
- X('Bicycle Crunch Raised Legs',['obliques'],['abs'],'bodyweight','isolation'),
+ X('Bicycle Crunch Raised Legs',['obliques','abs'],[],'bodyweight','isolation'),
  X('Burpee',['quads'],['chest','abs'],'bodyweight','compound'),
  X('Burpee Broad Jump',['quads'],['glutes','chest'],'bodyweight','compound'),
  X('Burpee Over the Bar',['quads'],['glutes','chest'],'bodyweight','compound'),
@@ -660,9 +678,9 @@ const CAT=[
  X('Suspension Chest Fly',['chest'],['fdelt'],'other','isolation'),
  X('Band Chest Press',['chest'],['triceps','fdelt'],'band','compound'),
  X('Clap Push Up',['chest'],['triceps','fdelt'],'bodyweight','compound'),
- X('Clean',['quads'],['glutes','hams','traps'],'barbell','compound',{rirMin:1}),
- X('Clean and Jerk',['quads'],['glutes','traps','fdelt','triceps'],'barbell','compound',{rirMin:1}),
- X('Clean and Press',['quads'],['glutes','traps','fdelt','triceps'],'barbell','compound'),
+ X('Clean',['quads'],['glutes','hams','traps','erectors'],'barbell','compound',{rirMin:1}),
+ X('Clean and Jerk',['quads'],['glutes','traps','fdelt','triceps','erectors'],'barbell','compound',{rirMin:1}),
+ X('Clean and Press',['quads'],['glutes','traps','fdelt','triceps','erectors','sdelt'],'barbell','compound'),
  X('Clean Pull',['hams'],['glutes','traps','erectors'],'barbell','compound'),
  X('Band Deadlift',['glutes'],['hams','erectors'],'band','compound'),
  X('Deadlift High Pull',['traps'],['glutes','hams','sdelt'],'barbell','compound'),
@@ -670,7 +688,7 @@ const CAT=[
  X('Downward Dog',[],[],'bodyweight','other',{track:'dur'}),
  X('Dragon Flag',['abs'],[],'bodyweight','isolation'),
  X('Dragonfly',['abs'],[],'bodyweight','isolation'),
- X('Dumbbell Snatch',['glutes'],['hams','traps','sdelt'],'dumbbell','compound'),
+ X('Dumbbell Snatch',['glutes'],['hams','traps','sdelt','erectors'],'dumbbell','compound'),
  X('Elbow to Knee',['obliques'],['abs'],'bodyweight','isolation'),
  X('Feet Up Bench Press',['chest'],['triceps','fdelt'],'barbell','compound',{rirMin:1}),
  X('Floor Triceps Dip',['triceps'],['chest'],'bodyweight','compound'),
@@ -684,7 +702,7 @@ const CAT=[
  X('Gorilla Row',['back'],['rdelt','biceps','traps'],'kettlebell','compound'),
  X('Band Hammer Curl',['biceps'],['forearm'],'band','isolation'),
  X('Handstand Hold',['fdelt'],['triceps','traps'],'bodyweight','isolation'),
- X('Handstand Push Up',['fdelt'],['triceps','traps'],'bodyweight','compound'),
+ X('Handstand Push Up',['fdelt'],['triceps','traps','sdelt'],'bodyweight','compound'),
  X('Hang Clean',['quads'],['glutes','traps','hams'],'barbell','compound'),
  X('Hang Snatch',['glutes'],['hams','traps','sdelt'],'barbell','compound'),
  X('Heel Taps',['obliques'],['abs'],'bodyweight','isolation'),
@@ -696,11 +714,11 @@ const CAT=[
  X('Jumping Jack',[],[],'bodyweight','other',{track:'dur'}),
  X('Jumping Lunge',['quads'],['glutes'],'bodyweight','compound'),
  X('Kettlebell Around the World',['abs'],['sdelt','forearm'],'kettlebell','isolation'),
- X('Kettlebell Clean',['glutes'],['hams','traps'],'kettlebell','compound'),
+ X('Kettlebell Clean',['glutes'],['hams','traps','erectors'],'kettlebell','compound'),
  X('Kettlebell Curl',['biceps'],['forearm'],'kettlebell','isolation'),
  X('Kettlebell Halo',['sdelt'],['fdelt','abs'],'kettlebell','isolation'),
  X('Kettlebell High Pull',['traps'],['glutes','sdelt'],'kettlebell','compound'),
- X('Kettlebell Snatch',['glutes'],['hams','sdelt','traps'],'kettlebell','compound'),
+ X('Kettlebell Snatch',['glutes'],['hams','sdelt','traps','erectors'],'kettlebell','compound'),
  X('Turkish Get Up',['abs'],['fdelt','glutes'],'kettlebell','compound'),
  X('Kipping Pull Up',['back'],['biceps'],'bodyweight','compound'),
  X('Knee Raise Parallel Bars',['abs'],[],'bodyweight','isolation'),
@@ -715,19 +733,19 @@ const CAT=[
  X('Barbell Lunge',['quads'],['glutes'],'barbell','compound',{rirMin:1}),
  X('Suspension Low Row',['back'],['biceps','rdelt','traps'],'other','compound'),
  X('Lying Knee Raise',['abs'],[],'bodyweight','isolation'),
- X('Muscle Up',['back'],['chest','triceps'],'bodyweight','compound'),
- X('One Arm Push Up',['chest'],['triceps','abs','fdelt'],'bodyweight','compound'),
+ X('Muscle Up',['back'],['chest','triceps','biceps'],'bodyweight','compound'),
+ X('One Arm Push Up',['chest'],['triceps','obliques','fdelt'],'bodyweight','compound'),
  X('Overhead Cable Curl',['biceps'],[],'cable','isolation'),
  X('Overhead Dumbbell Lunge',['quads'],['glutes','fdelt'],'dumbbell','compound'),
  X('Overhead Plate Raise',['fdelt'],['sdelt'],'plate','isolation'),
- X('Overhead Squat',['quads'],['glutes','traps','abs'],'barbell','compound',{rirMin:1}),
+ X('Overhead Squat',['quads'],['glutes','traps','abs','adduct'],'barbell','compound',{rirMin:1}),
  X('Partial Glute Bridge',['glutes'],[],'barbell','isolation'),
  X('Pinwheel Curl',['biceps'],['forearm'],'dumbbell','isolation'),
- X('Plank Push Up',['triceps'],['chest','abs'],'bodyweight','compound'),
+ X('Plank Push Up',['triceps'],['chest','abs','fdelt'],'bodyweight','compound'),
  X('Plate Curl',['biceps'],['forearm'],'plate','isolation'),
- X('Power Clean',['quads'],['glutes','traps','hams'],'barbell','compound',{rirMin:1}),
- X('Power Snatch',['glutes'],['hams','traps','sdelt'],'barbell','compound'),
- X('Snatch',['glutes'],['quads','hams','traps','sdelt'],'barbell','compound',{rirMin:1}),
+ X('Power Clean',['quads'],['glutes','traps','hams','erectors'],'barbell','compound',{rirMin:1}),
+ X('Power Snatch',['glutes'],['hams','traps','sdelt','erectors'],'barbell','compound'),
+ X('Snatch',['glutes'],['quads','hams','traps','sdelt','erectors'],'barbell','compound',{rirMin:1}),
  X('Press Under',['fdelt'],['triceps','traps'],'barbell','compound',{rirMin:1}),
  X('Reverse Grip Concentration Curl',['biceps'],['forearm'],'dumbbell','isolation'),
  X('Reverse Plank',['glutes'],['hams','erectors'],'bodyweight','isolation'),
@@ -738,19 +756,19 @@ const CAT=[
  X('Straight Bar Cable Row',['back'],['rdelt','biceps','traps'],'cable','compound',{varOf:'s_seated_cable_row',v:{handle:'straight'},id:'s_cable_row_bar_grip',was:'Cable Row Bar Grip'}),
  X('Seated Barbell Wrist Curl',['forearm'],[],'barbell','isolation'),
  X('Shoulder Taps',['abs'],['fdelt'],'bodyweight','isolation'),
- X('Single Arm Landmine Press',['fdelt'],['triceps','chest'],'barbell','compound'),
+ X('Single Arm Landmine Press',['fdelt'],['triceps','chest','obliques'],'barbell','compound'),
  X('Single Leg Dumbbell Hip Thrust',['glutes'],['hams'],'dumbbell','isolation'),
  X('Sled Pull',['quads'],['glutes','back'],'other','compound'),
  X('Barbell Spider Curl',['biceps'],['forearm'],'barbell','isolation'),
  X('Spiderman',[],[],'bodyweight','other',{track:'dur'}),
- X('Split Jerk',['fdelt'],['triceps','quads','glutes'],'barbell','compound',{rirMin:1}),
+ X('Split Jerk',['fdelt'],['triceps','quads','glutes','sdelt'],'barbell','compound',{rirMin:1}),
  X('Band Squat',['quads'],['glutes'],'band','compound'),
  X('Suspension Squat',['quads'],['glutes'],'other','compound'),
  X('Standing Cable Glute Kickback',['glutes'],['hams'],'cable','isolation'),
  X('Sternum Pull Up',['back'],['biceps','rdelt'],'bodyweight','compound'),
  X('Barbell Sumo Squat',['quads'],['adduct','glutes'],'barbell','compound',{rirMin:1}),
  X('Kettlebell Sumo Squat',['quads'],['adduct','glutes'],'kettlebell','compound'),
- X('Kettlebell Thruster',['quads'],['fdelt','glutes'],'kettlebell','compound'),
+ X('Kettlebell Thruster',['quads'],['fdelt','glutes','triceps'],'kettlebell','compound'),
  X('Toe Touch',[],[],'bodyweight','other',{track:'dur'}),
  X('Suspension Triceps Extension',['triceps'],[],'other','isolation'),
  X('Vertical Traction Machine',['back'],['biceps'],'machine','compound'),
@@ -799,7 +817,7 @@ const CAT=[
  X('Behind the Back Reverse Wrist Curl',['forearm'],[],'barbell','isolation'),
  X('Dumbbell Radial Deviation',['forearm'],[],'dumbbell','isolation'),
  X('Dumbbell Pronation and Supination',['forearm'],[],'dumbbell','isolation'),
- X('Lying Triceps Extension to Close Grip Press',['triceps'],['chest'],'barbell','compound'),
+ X('Lying Triceps Extension to Close Grip Press',['triceps'],['chest','fdelt'],'barbell','compound'),
  X('Single Arm Overhead Dumbbell Extension',['triceps'],[],'dumbbell','isolation'),
  X('Wide Stance Barbell Squat',['quads'],['glutes','adduct'],'barbell','compound',{rirMin:1}),
  X('Wide Stance Goblet Squat',['quads'],['glutes','adduct'],'dumbbell','compound'),
@@ -942,6 +960,43 @@ const LEN2={
 Object.keys(LEN1).forEach(g=>LEN1[g].forEach(n=>{
   const e=CAT.find(x=>x.name===n); if(e){e.len=1;e.g=g}
 }));
+
+/* ---------- one side at a time (Ivan, 20 Dec: «Так, вносимо») ----------
+   `side` says a movement is done one arm or one leg at a time when its name
+   does not say so. Read by exSide() (domain/training.js); a name that says
+   "single / one arm / leg" or "unilateral" needs no entry here, and neither
+   does a movement the lifter makes: the name is the fallback.
+     arm     one arm moves the load, and the kg typed is that arm's: a
+             dumbbell or kettlebell is one bell (no "one or both?" question),
+             anything else shows "kg: one arm".
+     leg     the same for one leg: "kg: one leg".
+     stance  split stance, the work one leg at a time but the load carried
+             whole (a bar on the back, a dumbbell in each hand): the kg is the
+             whole load, the dumbbell question stays, only the weaker-side cue
+             is shown.
+   Every one of the three gets the weaker-side cue (this list replaces the
+   ONE_SIDE set of 15 Dec). Cable Lateral Raise takes `arm` under Ivan's word
+   of 15 Dec that the chip belongs «на всіх single side вправах».            */
+const SIDE={
+  arm:['s_cable_lateral_raise','s_ninety_ninety_external_rotation','s_band_external_rotation','s_behind_the_back_cable_lateral_raise',
+    's_cable_kickback','s_cable_side_bend','s_concentration_curl','s_reverse_grip_concentration_curl','s_dumbbell_external_rotation',
+    's_dumbbell_kickback','s_dumbbell_pronation_and_supination','s_dumbbell_radial_deviation','s_external_rotation','s_internal_rotation',
+    's_kroc_row','s_leaning_lateral_raise','s_lying_lateral_raise','s_meadows_row','s_prone_external_rotation','s_side_lying_external_rotation',
+    's_bayesian_curl','s_cross_body_lat_pull_around','s_cross_body_cable_y_raise','s_suitcase_carry','s_kettlebell_snatch','s_dumbbell_snatch',
+    's_kettlebell_windmill','s_turkish_get_up','s_bottoms_up_kettlebell_press','s_archer_push_up','s_kettlebell_press'],
+  leg:['s_cable_hip_abduction','s_cable_hip_adduction','s_standing_cable_glute_kickback','s_cable_glute_kickback','s_machine_glute_kickback',
+    's_standing_leg_curl','s_cable_leg_curl','s_banded_clamshell','s_banded_hip_adduction','s_banded_terminal_knee_extension','s_fire_hydrant',
+    's_side_lying_hip_abduction','s_donkey_kick','s_glute_kickback_on_floor','s_pistol_squat','s_assisted_pistol_squat','s_shrimp_squat',
+    's_copenhagen_hip_adduction','s_side_plank','s_side_plank_with_leg_lift','s_weighted_side_plank'],
+  stance:['s_b_stance_romanian_deadlift','s_b_stance_hip_thrust',
+    's_bulgarian_split_squat','s_barbell_bulgarian_split_squat','s_dumbbell_split_squat','s_barbell_split_squat',
+    's_front_foot_elevated_split_squat','s_smith_machine_split_squat','s_bodyweight_split_squat',
+    's_dumbbell_lunge','s_walking_lunge','s_reverse_lunge','s_barbell_lunge','s_barbell_walking_lunge',
+    's_barbell_reverse_lunge','s_smith_machine_lunge','s_bodyweight_lunge','s_curtsy_lunge','s_lateral_lunge',
+    's_barbell_side_lunge','s_deficit_reverse_lunge','s_sliding_reverse_lunge','s_overhead_dumbbell_lunge',
+    's_barbell_step_up','s_dumbbell_step_up','s_dumbbell_lateral_step_up']
+};
+Object.keys(SIDE).forEach(s=>SIDE[s].forEach(id=>{const e=CAT.find(x=>x.id===id); if(e)e.side=s}));
 
 /* ---------- how much of the lifter is the load ----------
    A weighted pull-up logs the belt, not the lifter. Comparing 10 kg against
