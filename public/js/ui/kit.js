@@ -788,9 +788,8 @@ function padKey(k){
     return;
   }
   /* A key acts on the field's selection, the way a keyboard does (Ivan, 20 Dec:
-     «Дивно працює виділення. Не видаляє, після того як все відмітив та вводиш
-     нові значення» — 80 selected with iOS's own Select All, then 7 5 made
-     8075: every key was added at the end). A digit, the separator, "/" or a
+     selecting everything and typing did not replace it — 80 selected with
+     iOS's own Select All, then 7 5 made 8075: every key was added at the end). A digit, the separator, "/" or a
      space replaces what is selected; delete removes the selection, or the one
      character before the caret. The value the pad selected as it opened
      (PADFRESH) is replaced whole. A field without the focus has no selection
