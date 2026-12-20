@@ -141,7 +141,77 @@ async function run(lang){
   return o;
 }
 
+/* A reason picked while the list is still sliding in (Ivan's report sheet, 20 Dec CI):
+   the sheet glides to its new height, the row slides about 540 px under a finger that
+   is still down, the finger comes up over something else, and the tap did nothing —
+   no report, no thanks. The glide is held on its first frame, the finger goes down on
+   "selling", the glide ends, the finger comes up. A drag that starts the same way
+   (more than 10 px) is a drag, never a tap. */
+async function slideIn(lang){
+  const W=await H.boot({env:{OWNER_EMAIL:'owner@example.no'}});
+  const anna=W.user('anna','Anna'), bjorn=W.user('bjorn','Bjorn');
+  await W.call('POST','friends/request',{handle:'bjorn'},anna);
+  await W.call('POST','friends/respond',{handle:'anna',accept:true},bjorn);
+  await W.call('POST','messages',{to:'anna',body:'kjøp proteinet mitt'},bjorn);
+  const A=await boot({lang,seed:'none',state:SIGNIN(anna)});
+  if(!A)return null;
+  await wire(A.page,W);
+  const o={};
+  await A.page.evaluate("openChat('bjorn')");
+  await A.page.waitForFunction(()=>CHAT&&CHAT.data&&CHAT.data.messages,null,{timeout:8000});
+  /* the person's sheet, at rest; then its "Report" row, which glides into the reasons, held on its first frame */
+  const open=async()=>{
+    await A.page.evaluate(()=>[...document.querySelectorAll('.chathead button')].find(b=>/safMore/.test(b.getAttribute('onclick')||'')).click());
+    await A.page.waitForSelector('#scrim .safreport',{timeout:4000});
+    await A.page.waitForFunction(()=>{const s=document.querySelector('#scrim .sheet');return s&&s.getAnimations().every(a=>a.playState!=='running'&&a.playState!=='pending')},null,{timeout:4000});
+    return A.page.evaluate(()=>{
+      document.querySelector('#scrim .safreport').click();
+      const an=document.querySelector('#scrim .sheet').getAnimations(); an.forEach(a=>a.pause());
+      const r=document.querySelector('#scrim .safwhy[data-why="selling"]').getBoundingClientRect();
+      return{glides:an.length,x:r.x+r.width/2,y:r.y+r.height/2,top:r.top};
+    });
+  };
+  const settle=()=>A.page.evaluate(()=>{document.querySelector('#scrim .sheet').getAnimations().forEach(a=>a.finish());return document.querySelector('#scrim .safwhy[data-why="selling"]').getBoundingClientRect().top});
+  const reports=()=>q(W,"SELECT kind,reason FROM reports");
+  /* a drag: down on the row, 30 px down, up */
+  let p=await open();
+  await A.page.mouse.move(p.x,p.y);await A.page.mouse.down();
+  let end=await settle();
+  o.dragMoved=Math.abs(end-p.top);o.dragGlides=p.glides;
+  await A.page.mouse.move(p.x,p.y+30,{steps:3});await A.page.mouse.up();
+  await A.page.waitForTimeout(800);
+  o.afterDrag=reports();
+  o.dragThanks=await A.page.evaluate(()=>!!document.querySelector('#scrim .safthanks'));
+  await A.page.evaluate('safDone()');await A.page.waitForTimeout(300);
+  /* a tap: down on "selling" as it slides in, up once it is in place */
+  p=await open();
+  await A.page.mouse.move(p.x,p.y);await A.page.mouse.down();
+  end=await settle();
+  o.tapMoved=Math.abs(end-p.top);o.tapGlides=p.glides;
+  await A.page.mouse.up();
+  o.thanks=await A.page.waitForSelector('#scrim .safthanks',{timeout:6000}).then(()=>true).catch(()=>false);
+  await A.page.waitForTimeout(300);
+  o.afterTap=reports();
+  o.err=A.errors.slice();
+  await A.close();
+  return o;
+}
+
 (async function(){
+  {
+    const o=await slideIn('en');
+    if(o){
+      t('picking a report reason as the list slides in always sends it once and shows the thanks',()=>{
+        ok(o.tapGlides>=1&&o.tapMoved>100,'ASSUMPTION BROKEN: the reasons did not slide in ('+o.tapGlides+' animations, '+o.tapMoved+' px)');
+        ok(o.thanks,'no thanks');is(o.afterTap,[{kind:'user',reason:'selling'}]);
+      });
+      t('a drag that starts on a reason as the list slides in is a drag, not a report',()=>{
+        ok(o.dragGlides>=1&&o.dragMoved>100,'ASSUMPTION BROKEN: the reasons did not slide in');
+        is(o.afterDrag,[]);is(o.dragThanks,false);
+      });
+      t('no page errors while the reasons slide in',()=>is(o.err,[]));
+    }
+  }
   for(const lang of ['uk','en']){
     const o=await run(lang);
     if(!o){console.log('SKIP: playwright is not installed here');process.exit(0)}
