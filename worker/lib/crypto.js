@@ -13,6 +13,8 @@ const hex = bytes => [...bytes].map(b => b.toString(16).padStart(2, '0')).join('
 /* SHA-256 of a string, as bytes or as lowercase hex. */
 export async function sha256Raw(s) { return new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(String(s)))); }
 export async function sha256Hex(s) { return hex(await sha256Raw(s)); }
+/* SHA-256 of raw bytes (a photo), as lowercase hex. */
+export async function sha256BytesHex(b) { return hex(new Uint8Array(await crypto.subtle.digest('SHA-256', b))); }
 
 /* `bytes` random bytes as hex (2 characters a byte). */
 export function randomHex(bytes) { const a = new Uint8Array(bytes); crypto.getRandomValues(a); return hex(a); }

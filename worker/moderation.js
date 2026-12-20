@@ -54,6 +54,7 @@
    photo.size, photo.dims, photo.limit, photo.workout, text.sexual. */
 import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
+import { sha256BytesHex } from './lib/crypto.js';
 import { MINOR_SYSTEM, minorScreen, minorLog } from './age.js';
 import { jpegSize } from './avatar.js';
 import { ownerAlert } from './ai-guard.js';
@@ -136,10 +137,7 @@ export function modRead(text) {
 
 const toB64 = b => { let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
 const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-async function bytesSha(b) {
-  const d = new Uint8Array(await crypto.subtle.digest('SHA-256', b));
-  return Array.from(d, x => x.toString(16).padStart(2, '0')).join('');
-}
+const bytesSha = b => sha256BytesHex(b);
 
 /* Where an allowed photo goes: the table friends read it from. `at` is the
    time of the upload (the avatar's version). */

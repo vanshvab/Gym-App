@@ -66,7 +66,10 @@ const SIGNIN=u=>`CL().token=${JSON.stringify(u.token)};CL().user={handle:${JSON.
     const bin=atob(b), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
     avaLoad(new Blob([u],{type:'image/jpeg'}));
   },jpg);
-  await A.page.waitForFunction(()=>!!ST.settings.avaSent,null,{timeout:8000});
+  /* The phone's 18+ check runs first (data/body-photocheck.js): TensorFlow.js
+     and the 2.6 MB model load and read the photo before it is sent — about 12 s
+     on the test machine's software GPU, alone. */
+  await A.page.waitForFunction(()=>!!ST.settings.avaSent,null,{timeout:45000});
   const sent=await A.value('({h:ST.settings.avaSent,mine:avaHash(ST.profile.avatar)})');
   const row=W.DB.db.prepare("SELECT a.data FROM avatars a JOIN users u ON u.id=a.user_id WHERE u.handle='ivan'").get();
   const kept=row?Buffer.from(row.data):null;
