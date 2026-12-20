@@ -19,6 +19,8 @@ const NAMES=new Set(['API','Anthropic','Apple','Central','Claude','Cloudflare','
   'Connect','HRV','Body','Battery','GPS-','Ltd',
   /* the technique video player (ui/exercise-video.js) and its address */
   'YouTube','youtube-nocookie','com',
+  /* the operator's registered name and address (Brønnøysund register, 20 Dec 2026) */
+  'Shvab','Systems','enkeltpersonforetak','Flatekvålsvegen','Skulestadmo',
   /* the city list behind Location, its address and its licence (CC BY 4.0) */
   'GeoNames','geonames','org','CC','BY',
   /* age 16+ (15 Dec 2026): the Norwegian eating-disorder service and its address, the Norwegian data act's own name */
@@ -36,7 +38,7 @@ const t=(n,f)=>{try{f();pass++;console.log('PASS '+n)}catch(e){fail++;console.lo
     if(c)throw new Error(c.slice(0,6).join(' | '));
   });
   t(page+': only names of things in Latin letters in the Ukrainian half',()=>{
-    const bad=(text(uk).match(/[A-Za-z][A-Za-z'’-]+/g)||[]).filter(x=>!NAMES.has(x));
+    const bad=(text(uk).match(/[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'’-]+/g)||[]).filter(x=>!NAMES.has(x));
     if(bad.length)throw new Error([...new Set(bad)].slice(0,10).join(' | '));
   });
   const count=(h,tag)=>(h.match(new RegExp('<'+tag+'[\\s>]','g'))||[]).length;
