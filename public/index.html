@@ -647,6 +647,11 @@ button.bpslot{font:inherit;padding:0}
 .bfaitips p{margin:0}
 .bfaithumb{cursor:default;aspect-ratio:1}
 .bpslot svg{color:var(--fg-3)}
+/* The mannequin of a pose (bpMan, screen-bphoto.js), Ivan 15 Dec: the exercise thumbnails' two greys, mixed from the
+   surface it stands on, nothing lit. Its height says how big; the width follows the figure. */
+.bpman{display:block;flex:0 0 auto;width:auto;--bm-sil:color-mix(in srgb,var(--fg) 14%,var(--tile-2));--bm-base:color-mix(in srgb,var(--fg) 38%,var(--tile-2))}
+.bpslot .bpman{height:66%}
+.bpposetip .bpman{height:44px;--bm-sil:color-mix(in srgb,var(--fg) 14%,var(--bg));--bm-base:color-mix(in srgb,var(--fg) 38%,var(--bg))}
 .bpframe{display:grid;pointer-events:none;color:rgba(255,255,255,.7)}
 .bpframe svg{width:100%;height:100%}
 .bpsil svg{height:100%;width:auto;color:rgba(255,255,255,.4)}
@@ -744,6 +749,7 @@ button.bpslot{font:inherit;padding:0}
 .safnote .k-stack>h3,.safnote p{margin:0}
 .safwhy .k-sub,.safmsg .k-label{white-space:normal;overflow:visible;text-overflow:clip}
 .safmail{text-decoration:none}
+.safpic{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:var(--r-sm);background:var(--ctl)}
 .cnsheet .k-stack>h3,.cnsheet .k-stack>p{margin:0}
 .cnfact{color:var(--fg-2)}
 .cnlink{align-self:center;color:var(--fg-2);padding:var(--sp-3)}
@@ -1103,16 +1109,17 @@ button.bpslot{font:inherit;padding:0}
 @container (max-width:300px){
   .bm[data-side="f"] .bmfig[data-s="b"],
   .bm[data-side="b"] .bmfig[data-s="f"]{display:none}
-  /* Each choice is 44 px tall for the finger and still looks 32: 6 px of clear
-     border above and below, the plate painted inside it (background-clip), its
-     corners 10 px round inside (10px/16px outside). The switch's margins give
-     the 12 px back, so nothing around it moves. */
-  .bmsw{display:flex;gap:6px;justify-content:center;margin:4px 0 -6px}
-  .bmsw button{flex:0 0 auto;min-height:44px;padding:0 12px;border:0;border-radius:10px/16px;
+  .bmsw{display:flex;justify-content:center;margin-top:var(--sp-3)}
+  /* the finish screen's two buttons (bodyMap o.sw 'plain'): each choice is 44 px
+     tall for the finger and still looks 32: 6 px of clear border above and below,
+     the plate painted inside it (background-clip), its corners 10 px round inside
+     (10px/16px outside). The switch's margins give the 12 px back. */
+  .bmsw.plain{gap:6px;margin:4px 0 -6px}
+  .bmsw.plain>button{flex:0 0 auto;min-height:44px;padding:0 12px;border:0;border-radius:10px/16px;
     border-block:6px solid transparent;
     background:var(--ctl) padding-box;color:var(--fg-2);font-family:var(--font-text);
     font-size:var(--fs-sm);font-weight:500}
-  .bmsw button.on{background:var(--accent) padding-box;color:var(--accent-ink)}
+  .bmsw.plain>button.on{background:var(--accent) padding-box;color:var(--accent-ink)}
 }
 .chip{width:34px;height:34px;border-radius:12px;background:var(--tile-2);
   display:grid;place-items:center;color:var(--fg-2);flex:0 0 auto}
@@ -1277,6 +1284,115 @@ html.chat-open nav.tabbar,html.chat-open #wbar{display:none!important}
 .cl-pick{padding-bottom:var(--sp-4)}
 .fava.cl-ava{width:56px;height:56px;font-size:var(--fs-lg)}
 .cl-thrd .fava.cl-ava{width:52px;height:52px}
+/* The post card (ui/screen-crew.js feedCard; Ivan 15 Dec «Ці ок», the Hevy-like feed) */
+.fcard{gap:var(--sp-3);padding:var(--sp-4)}
+.fhead,.ftrow{display:flex;align-items:center;gap:var(--sp-3)}
+.fhead .grow,.ftrow .grow{min-width:0}
+.fhead .fname{display:block;font-size:var(--fs-md);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fhead .fwhen{display:block;color:var(--fg-3);font-size:var(--fs-sm)}
+.fhead .fmenu{flex:none;min-width:var(--tap);justify-content:center;margin:calc(-1 * var(--sp-2)) calc(-1 * var(--sp-2)) calc(-1 * var(--sp-2)) 0}
+.ftrow .ftitle{margin:0;overflow-wrap:anywhere}
+.fpr{flex:none;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:var(--fs-xs);font-weight:600;color:var(--fg-2);background:var(--ctl);border-radius:999px;padding:2px 8px}
+.fmeso{margin:calc(-1 * var(--sp-2)) 0 0;color:var(--fg-3);font-size:var(--fs-xs);overflow-wrap:anywhere}
+.fcols{display:flex;flex-wrap:wrap;column-gap:var(--sp-6);row-gap:var(--sp-2)}
+.fcol{display:flex;flex-direction:column;font-size:var(--fs-xs);color:var(--fg-3)}
+.fcol b{white-space:nowrap;font-size:var(--fs-md);color:var(--fg)}
+.fexl{display:flex;flex-direction:column;gap:var(--sp-2)}
+.fexr{display:flex;align-items:center;gap:var(--sp-3);font-size:var(--fs-sm);color:var(--fg-2)}
+.fexr>span:last-child{min-width:0;overflow-wrap:anywhere}
+.fexr b{color:var(--fg)}
+.fmore{margin:0;color:var(--fg-3);font-size:var(--fs-sm)}
+.ffoot{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);border-top:1px solid var(--line);padding-top:var(--sp-1);margin-bottom:calc(-1 * var(--sp-2))}
+.ffoot .fcount{min-width:0;color:var(--fg-3);font-size:var(--fs-xs)}
+.ffoot .facts{margin:0 calc(-1 * var(--sp-2)) 0 0;gap:0;flex:none}
+.ffoot .fsent{display:inline-flex;align-items:center;min-height:var(--tap);padding:0 var(--sp-2);color:var(--fg-3)}
+.chatclosed{padding:var(--sp-4)}
+.ffoot .fact{min-width:var(--tap);justify-content:center}
+/* The card's body is the button that opens the post: no look of its own */
+.fopen{display:flex;flex-direction:column;gap:var(--sp-3);width:100%;padding:0;margin:0;border:0;background:none;color:inherit;font:inherit;text-align:left;border-radius:0}
+.fopen .ftitle,.fopen .fmeso,.fopen .fmore{display:block}
+/* The post screen (Ivan, 15 Dec: «Екран 1, як у Hevy») */
+.pd .k-body{display:flex;flex-direction:column;gap:var(--sp-4)}
+.pd-sum{display:flex;flex-direction:column;gap:var(--sp-3)}
+.pd-who{display:flex;align-items:center;gap:var(--sp-3)}
+.pd-who .fava{width:40px;height:40px}
+.pd-who .grow{min-width:0;display:flex;flex-direction:column;gap:1px}
+.pd-who .fname{font-size:var(--fs-md);overflow-wrap:anywhere}
+.pd-who .fwhen{color:var(--fg-3);font-size:var(--fs-sm);overflow-wrap:anywhere}
+.pd-you{font-weight:400;color:var(--fg-3);font-size:var(--fs-sm)}
+.pd-card{background:var(--tile);border-radius:var(--r);padding:var(--sp-3) var(--sp-4)}
+.pd-likes{display:flex;align-items:center;gap:var(--sp-3);min-height:var(--tap);font-size:var(--fs-sm)}
+.pd-likes .fs{display:flex;flex:none}
+.pd-likes .fava{width:28px;height:28px;font-size:var(--fs-xs);border:2px solid var(--tile);margin-right:-10px}
+.pd-likes .fava:last-child{margin-right:0}
+.pd-likes .grow{min-width:0;overflow-wrap:anywhere}
+.pd-acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:1px solid var(--line);margin:0 calc(-1 * var(--sp-4)) calc(-1 * var(--sp-3))}
+.pd-card .pd-acts:first-child{border-top:0;margin-top:calc(-1 * var(--sp-3))}
+.pd-acts .fact,.pd-acts .fsent{justify-content:center;border-radius:0;color:var(--fg-2);min-height:var(--tap)}
+.pd-acts>*+*{border-left:1px solid var(--line)}
+.pd-ex{background:var(--tile);border-radius:var(--r);padding:var(--sp-3) var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-2)}
+.pd-exh{display:flex;align-items:center;gap:var(--sp-3);min-height:var(--tap)}
+.pd-exh .grow{min-width:0;display:flex;flex-direction:column}
+.pd-exh b{font-size:var(--fs-md);font-weight:600;overflow-wrap:anywhere}
+.pd-exh small{font-size:var(--fs-sm);color:var(--fg-3)}
+.pd-cols{display:flex;gap:14px;padding:0 4px;font-size:var(--fs-xs);color:var(--fg-3);text-transform:uppercase;letter-spacing:.04em}
+.pd-cols span:first-child{width:24px;text-align:center}
+.pd .hsl{margin-top:0}
+.pd .hsr{min-height:40px}
+.pd-pr{flex:none;display:inline-flex;align-items:center;gap:3px;font-size:var(--fs-xs);font-weight:700;color:var(--fg);background:var(--ctl);border-radius:999px;padding:2px 8px}
+.pd-com{display:flex;gap:var(--sp-3);padding:var(--sp-3) 0}
+.pd-com+.pd-com{border-top:1px solid var(--line)}
+.pd-com .fava{width:32px;height:32px;font-size:var(--fs-xs);flex:none}
+.pd-com .grow{min-width:0;display:flex;flex-direction:column;gap:2px}
+.pd-com .nm{display:flex;flex-wrap:wrap;column-gap:6px;align-items:baseline;font-size:var(--fs-sm)}
+.pd-com .nm b{overflow-wrap:anywhere;min-width:0}
+.pd-com .nm small{color:var(--fg-3);font-size:var(--fs-xs)}
+.pd-com p{margin:0;font-size:var(--fs-md);line-height:1.35;overflow-wrap:anywhere}
+.pd-com .fact{align-self:flex-start;margin:-10px -10px 0 0;min-width:var(--tap);justify-content:center;flex:none}
+.pd-in{display:flex;gap:var(--sp-2);align-items:center;width:100%}
+.pd-in input{flex:1;min-width:0;min-height:var(--tap);border-radius:22px;border:0;background:var(--ctl);color:var(--fg);padding:0 var(--sp-4);font-size:var(--fs-md)}
+.pd-in input::placeholder{color:var(--ph)}
+.pd-in .k-btn{width:var(--tap);min-width:var(--tap);padding:0;border-radius:22px;flex:none}
+/* Find athletes: the strip on the Feed and its screen */
+.fa-grp{display:flex;flex-direction:column;gap:var(--sp-2)}
+.fa-sech{display:flex;align-items:center;justify-content:space-between;min-height:var(--tap)}
+.fa-sech h3{margin:0;font-size:var(--fs-lg);font-family:var(--font-display);font-weight:800}
+.fa-all{min-height:var(--tap);min-width:var(--tap);padding:0 var(--sp-1);background:none;border:0;color:var(--fg-2);font:inherit;font-size:var(--fs-sm)}
+.hstrip.fa-strip{gap:var(--sp-3);scroll-padding:0;overflow-y:hidden;margin:0;padding:0}
+.fa-pcard{flex:0 0 148px;scroll-snap-align:start;background:var(--tile);border-radius:var(--r);padding:var(--sp-4) var(--sp-3) var(--sp-3);display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);text-align:center}
+.fa-pcard .fava.fa-ava{width:64px;height:64px;font-size:var(--fs-xl)}
+.fa-pcard b{font-size:var(--fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.fa-pcard small{font-size:var(--fs-xs);color:var(--fg-3);min-height:2.5em;line-height:1.25}
+.fa-pcard .k-btn{width:100%;padding:0 var(--sp-3)}
+.k-btn.fa-sec{background:var(--ctl);color:var(--fg)}
+.cl-search.fa-search{background:var(--ctl)}
+.fa-list .fa-row{display:flex;align-items:center;gap:var(--sp-3);min-height:64px;padding:var(--sp-2) var(--sp-4)}
+.fa-list .fa-row+.fa-row{border-top:1px solid var(--line)}
+.fa-row .fava.fa-ava{width:44px;height:44px}
+.fa-row .safmenu,.cl-reqacts .safmenu{flex:none;width:var(--tap);height:var(--tap)}
+.fa-row .grow{min-width:0;display:flex;flex-direction:column}
+.fa-row b{font-size:var(--fs-md);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fa-row small{color:var(--fg-3);font-size:var(--fs-sm)}
+.fa-row .k-btn{flex:none;padding:0 var(--sp-4)}
+.fa-ask,.visgo{display:flex;flex-direction:column;gap:var(--sp-3)}
+.fa-ask{background:var(--tile);border-radius:var(--r);padding:var(--sp-5) var(--sp-4) var(--sp-4)}
+.fa-ask h3{margin:0;font-family:var(--font-display);font-weight:800;font-size:var(--fs-xl);line-height:1.2}
+.fa-ask p{margin:0;color:var(--fg-2);font-size:var(--fs-sm);line-height:1.4}
+.fa-ask .k-btn,.visgo .k-btn{width:100%}
+p.fa-note{margin:0;color:var(--fg-3);font-size:var(--fs-xs);text-align:center}
+.iconbtn.fa-head{width:var(--tap);height:var(--tap);background:none;color:var(--fg)}
+/* Who sees your workouts: two options, the chosen one outlined */
+.visopts{display:flex;flex-direction:column;gap:var(--sp-2);margin-bottom:var(--sp-4)}
+.visteen{margin-bottom:var(--sp-4)}
+.visopt{display:flex;align-items:center;gap:var(--sp-3);min-height:56px;padding:var(--sp-3);border-radius:var(--r-sm);background:var(--ctl);border:2px solid transparent;text-align:left;color:var(--fg);width:100%;font:inherit}
+.visopt.on{border-color:var(--fg)}
+.visopt .grow{min-width:0;display:flex;flex-direction:column;gap:2px}
+.visopt b{font-size:var(--fs-md)}
+.visopt small{color:var(--fg-3);font-size:var(--fs-sm);line-height:1.3}
+.visic{flex:none;color:var(--fg-2);display:flex}
+.visradio{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--fg-3);display:flex;align-items:center;justify-content:center}
+.visopt.on .visradio{border-color:var(--fg)}
+.visopt.on .visradio::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--fg)}
 /* Chats: the search field, the strip of faces, the online dot */
 .cl-search{display:flex;align-items:center;gap:var(--sp-2);width:100%;min-height:var(--tap);padding:0 var(--sp-3);border-radius:var(--r-sm);
   background:var(--tile);color:var(--fg-3);font:inherit;font-size:var(--fs-md);text-align:left}
@@ -2464,6 +2580,9 @@ button.prev:active{background:var(--ctl)}
 .exbody .bm{margin:4px 0 0}
 .exmus{display:grid;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .exmus>div{display:flex;flex-direction:column;gap:3px}
+/* the Statistics tab's copy of the map: half height, the two legends side by side */
+.exbody-sm{--bm-h:170px}
+.exbody-sm .exmus{grid-template-columns:1fr 1fr;margin-top:var(--sp-2);padding-top:var(--sp-2)}
 .exmus span{display:flex;align-items:center;gap:6px}
 .bmlg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin-top:12px;font-size:var(--fs-xs);color:var(--fg-3)}
 .bmlg span{display:inline-flex;align-items:center;gap:6px}
@@ -2831,6 +2950,13 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
 .actic.big{width:48px;height:48px;font-size:24px;border-radius:13px}
 .actmain{flex:none;font-weight:700;font-size:var(--fs-md)}
 .exhead2{display:flex;align-items:flex-start;gap:12px;margin:12px 0 4px}
+/* The exercise page reads dense, the way Hevy's does (Ivan, 15 Dec: «Ще великі
+   відступи»): one column with one gap, its section titles a size down and held
+   to the block under them. Scoped to the page: .sectitle elsewhere is untouched. */
+.expage{display:flex;flex-direction:column;gap:var(--sp-3);min-width:0}
+.expage>.exhead2{margin:0}
+.expage .sectitle{font-size:var(--fs-lg);margin:var(--sp-2) 0 calc(var(--sp-2) - var(--sp-3))}
+.expage>.card,.expage>.extab{margin:0}
 .exhead2 h2{font-size:26px;line-height:1.15;margin:0;overflow-wrap:anywhere}
 .exhpic{flex:none;padding:0;border-radius:24%;line-height:0;margin-top:4px}
 .exhpic .exthumb{border-radius:22%}
@@ -3849,7 +3975,14 @@ html.pad{--nav-h:0px;--safe-b:0px}
 html.pad nav.tabbar{display:none}
 html.pad .k-bar{bottom:var(--padh,0px)}
 html.pad body{padding-bottom:var(--padh,0px)}
-.kpad{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2);
+/* A sheet with a number field stands on the pad the way it stands on the keyboard: lifted by the pad's height and
+   never taller than what is left above it; the pad is over the dimmed backdrop (Ivan, 15 Dec: «там, де потрібно
+   ввести цифри, саме в фудлогері, теж потрібна така ж кастомна клавіатура»). */
+html.pad .scrim{padding-bottom:var(--padh,0px)}
+.scrim{transition:background .22s linear,padding-bottom .18s ease-out}   /* rises with the pad (kpadin, 180 ms), not ahead of it */
+@media (prefers-reduced-motion:reduce){.scrim{transition:none}}
+html.pad .sheet{max-height:min(88dvh,calc(var(--vvh,100dvh) - var(--padh,0px) - max(16px,env(safe-area-inset-top,0px))))}
+.kpad{position:fixed;left:0;right:0;bottom:0;z-index:41;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2);
   padding:var(--sp-2) var(--sp-2) calc(var(--sp-2) + env(safe-area-inset-bottom,0px));background:var(--bg);box-shadow:0 -1px 0 var(--line);
   max-width:var(--page-max,100%);margin-inline:auto;animation:kpadin .18s ease-out}
 @keyframes kpadin{from{transform:translateY(100%)}to{transform:none}}
@@ -3875,6 +4008,11 @@ html.kb body{padding-bottom:0}
 /* A page with no bottom bar keeps, under the keyboard, the room it had for the tab bar (kit.js vvSync): a page
    scrolled to its end is not pulled down by it as a field is tapped (P0, 15 Dec). */
 html.kb body:not(.k-hasbar){padding-bottom:var(--kbroom,0px)}
+/* A number field in focus types on the pad, so the pad, not the keyboard, is what the page stands on: while both are up
+   (the iOS arrows from a text field into a number one, the keyboard on its way down) the page keeps the pad's room and
+   the bar stands on the pad (kit.js padOpen) — the keyboard's room left it floating 52 px over the pad (Water, 15 Dec). */
+html.kb.pad body{padding-bottom:var(--padh,0px)}
+html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 .k-screen{display:flex;flex-direction:column;gap:var(--sp-4)}
 .k-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);min-height:var(--tap)}
 .k-headr{display:flex;align-items:center;gap:var(--sp-2)}
@@ -4610,6 +4748,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/program-text.js"></script>
 <script src="js/domain/supplements.js"></script>
 <script src="js/domain/supp-safety.js"></script>
+<script src="js/domain/photo-nsfw.js"></script>
 <script src="js/data/i18n.js"></script>
 <script src="js/data/api.js"></script>
 <script src="js/ui/account.js"></script>
@@ -4629,6 +4768,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/hevy.js"></script>
 <script src="js/data/photos.js"></script>
 <script src="js/data/avatars.js"></script>
+<script src="js/data/body-photocheck.js"></script>
 <script src="js/data/ex-match.js"></script>
 <script src="js/data/new-exercise.js"></script>
 <script src="js/data/garmin-link.js"></script>

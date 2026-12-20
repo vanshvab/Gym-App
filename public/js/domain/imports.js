@@ -255,6 +255,8 @@ function readDays(tbl,map,app){
   const iD=ix('date'); if(iD<0)refuse('у файлі немає стовпця з датою');
   const iT=ix('time'), iKg=ix('kg'), iK=ix('kcal'), iN=ix('name'), iM=ix('meal'), iG=ix('g'), iQ=ix('qty');
   const iP=ix('p'), iC=ix('c'), iF=ix('f');
+  /* fibre and alcohol, kept beside the macros as an entry's `nut` (audit N2) */
+  const iNut=[['fiber',ix('fib')],['alcohol',ix('alc')]].filter(x=>x[1]>=0);
   const tape=TAPE_FIELDS().concat(['fat']).map(k=>[ix(k),k]).filter(x=>x[0]>=0);
   const lb=map.wUnit==='lb', kj=map.eUnit==='kj';
   const p={bw:[],ms:[],food:[],rows:0,bad:0,oddKg:0,multiKg:0};
@@ -296,10 +298,14 @@ function readDays(tbl,map,app){
           g=Math.round(grams*10)/10;
           if(map.basis!=='100g')per={kcal:kcal/grams*100,p:val.p/grams*100,c:val.c/grams*100,f:val.f/grams*100};
         }
-        p.food.push({date:date,t:t,
+        const nut={};
+        iNut.forEach(([k,i])=>{const v=parseNum(r[i]);if(v!=null&&v>=0)nut[k]=round3(grams>0&&map.basis!=='100g'?v/grams*100:v)});
+        const x={date:date,t:t,
           name:String((iN>=0?r[iN]:'')||'').trim().slice(0,120)||('Запис із '+app),
           g:g,per:{kcal:round3(per.kcal),p:round3(per.p),c:round3(per.c),f:round3(per.f)},
-          meal:iM>=0?String(r[iM]||'').trim().slice(0,40):''});
+          meal:iM>=0?String(r[iM]||'').trim().slice(0,40):''};
+        if(Object.keys(nut).length)x.nut=nut;
+        p.food.push(x);
         got=true;
       }
     }

@@ -1,5 +1,22 @@
 # Handoff: ai (AI in the app)
 
+## Body-fat photo brief v3 (15 Dec 2026, branch claude/bodyai-brief on claude/age-16)
+
+Ivan: «AI-аналіз з фото треба зробити… якісні промпти, щоб воно знало, куди дивитися, що дивитися, як дивитися»,
+«якщо дуже великий живіт… заміри теж треба враховувати на оцей відсоток».
+
+- `BODYAI_SYSTEM` v3 (`promptV` 3 = `PF_PROMPT` 3): landmarks per sex (men: abs, obliques, lower-back pad, serratus,
+  veins as a weak sign, chest, silhouette; women: lower abdomen, hips and thighs, backs of the arms, bra line, breasts
+  not read as fat), the side view for belly depth, how to weigh each pose, the tape as a check (re-read, keep the
+  visual reading, lower confidence, widen toward the tape), range widths, when "low". Sources: S27.
+- `bodyAiAnchors` works out the waist-to-height ratio, relative fat mass and (men) the Navy estimate in code and
+  puts them in the request; the model is told never to copy them.
+- `test/bodyai-brief.test.js`: a big belly on the tape moves the card (Navy 31.1 % by hand), and deleting photos
+  keeps `profile.bfAi`; only "Delete estimate" removes it.
+
+Open: the women's Navy anchor needs the hips, which the app does not send (`bfaiContext`, screen-bfai.js, body
+zone). The route's token reservation still counts 600 text tokens; the brief is now about 2 200.
+
 ## State (15 Dec 2026)
 
 Statistics audit fixes, zone ai (Ivan: «Перевір всі правила кілька разів. Чи всі данні рахуються вірно. Чи вся

@@ -678,7 +678,8 @@ function typicalDays(totals){
   return out;
 }
 /* 'HH:MM' -> minutes, or null. */
-function clockMin(t){const m=/^(\d{1,2}):(\d{2})/.exec(String(t||''));return m?(+m[1])*60+(+m[2]):null}
+/* An entry's clock is already minutes (addFood, and an import since audit N1); text "HH:MM" is read too. */
+function clockMin(t){if(typeof t==='number')return isFinite(t)&&t>=0&&t<=1439?Math.round(t):null;const m=/^(\d{1,2}):(\d{2})/.exec(String(t||''));return m?(+m[1])*60+(+m[2]):null}
 /* Sittings: an entry belongs to the sitting that began no more than
    SITTING_MIN minutes before it. Anchored on the first entry, not chained —
    chained, an evening of snacks every forty minutes is one three-hour meal.

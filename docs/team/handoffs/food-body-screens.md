@@ -2,6 +2,22 @@
 
 The history of this area before Claude Code is in `food-design-d.md`.
 
+## State (15 Dec 2026) — the mannequin on the body photo tiles
+- Ivan, 15 Dec, of the measurements sheet: «Немає маникена тут. Я писав про це давно». The empty Front / Side / Back
+  photo tiles (`bpSlots`, ui/screen-body.js) and the camera's pose tip (ui/screen-bphoto.js) showed stick icons; they
+  now show the app's mannequin through `bpMan(pose)`: front and back are the exercise thumbnails' one shared sprite
+  (`mtSprite()`, a `<use>` per picture, nothing lit), framed in the body map's own box (`bodySpan`/`bodyScale`).
+- Side: the body map has no profile. The figure is Ivan's own upload (15 Dec, «я ж скидав збоку»): background rect
+  dropped, the gradient folded into the silhouette tone, coordinates to a tenth, in `BP_SIDE` / `BP_SIDE_BOX`
+  (screen-bphoto.js), mirrored to face right («кул, але відзеркаль його, він має дивитись вправо») by a wrapper
+  matrix about its own middle. `bpManSide(true)` (silhouette alone) is also the camera viewfinder's side guide;
+  `bpSilSvg` is now only the fallback when the body map is missing.
+- Greys: `.bpman` in index.html, the thumbnails' two tones mixed from the surface it stands on; 66% of a tile, 44px in
+  the tip. Ivan saw the renders and said yes («Викладати?» — «Так»).
+- Test: `test/body-photos.test.js` "no mannequin on the empty photo tiles — each tile shows the mannequin of its pose"
+  (the stick icon put back turned it red, 2 cases).
+- Open: the side figure is male for a female profile too (not rendered); the 44px side tip is thin but reads.
+
 ## State (14 Dec 2026)
 - Opening the app after it was closed on Add food (Ivan, 14 Dec: «Коли входжу в апку, у мене висить така хрінь» — an
   "Add food" title over nothing). Cause: `viewPortion` kept its food and choices only in `PF`/`PFST`, lost when iOS

@@ -27,6 +27,9 @@ const ICON={
 "image": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /> <circle cx=\"9\" cy=\"9\" r=\"2\" /> <path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />",
 "comment": "<path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\" />",
 "heart": "<path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\" />",
+"globe": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\" /> <path d=\"M2 12h20\" />",
+"lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />",
+"userPlus": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" /> <path d=\"M19 8v6\" /> <path d=\"M22 11h-6\" />",
 "send": "<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\" /> <path d=\"m21.854 2.147-10.94 10.939\" />",
 "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 6v6l4 2\" />",
 "close": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />",
@@ -133,7 +136,7 @@ Object.assign(ICON,{
 
 /* The movements that name no muscle (catalogue: the cardio machines, warm-up, cool-down, stretching, mobility,
    foam rolling, walk, run, swim, jump rope, and the drills: downward dog, high knees, high knee skips,
-   jumping jack). Their tile showed the drawing of their equipment field, which for a
+   jumping jack; battle ropes, a block of minutes). Their tile showed the drawing of their equipment field, which for a
    treadmill was a weight stack and for stretching a push-up. Tabler Icons 3.59.0, outline set (MIT License,
    Copyright (c) 2020-2026 Paweł Kuna, LICENSES.md), every path copied verbatim from icons/outline/<name>.svg; the key
    is the Tabler file name. Never redrawn here: Ivan rejected our own drawings («Жахливо», 15 Dec). */
@@ -154,7 +157,8 @@ const EX_ICON={
 "yoga": "<path d=\"M4 20h4l1.5 -3\" /><path d=\"M17 20l-1 -5h-5l1 -7\" /><path d=\"M4 10l4 -1l4 -1l4 1.5l4 1.5\" /><path d=\"M10.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" />",
 "walk": "<path d=\"M11 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /><path d=\"M7 21l3 -4\" /><path d=\"M16 21l-2 -4l-3 -3l1 -6\" /><path d=\"M6 12l2 -3l4 -1l3 3l3 1\" />",
 "run": "<path d=\"M11.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /><path d=\"M4 17l5 1l.75 -1.5\" /><path d=\"M15 21v-4l-4 -3l1 -6\" /><path d=\"M7 12v-3l5 -1l3 3l3 1\" />",
-"run-sprint": "<path d=\"M14.007 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M7 17l5 1l.75 -1.5\" /><path d=\"M18 21v-4l-4 -3l1 -6\" /><path d=\"M10 12v-3l5 -1l3 3l3 1\" /><path d=\"M10 5h-4\" /><path d=\"M6 10h-4\" />"
+"run-sprint": "<path d=\"M14.007 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M7 17l5 1l.75 -1.5\" /><path d=\"M18 21v-4l-4 -3l1 -6\" /><path d=\"M10 12v-3l5 -1l3 3l3 1\" /><path d=\"M10 5h-4\" /><path d=\"M6 10h-4\" />",
+"ripple": "<path d=\"M3 7c3 -2 6 -2 9 0s6 2 9 0\" /><path d=\"M3 17c3 -2 6 -2 9 0s6 2 9 0\" /><path d=\"M3 12c3 -2 6 -2 9 0s6 2 9 0\" />",
 };
 /* One copy on the page, a <use> per row (the rule for every list picture), in a .spritebox so it takes no line
    under the page (without it the SE bottom bar stood 22 px off its edge). The line is the tile's own --bm-hi, the

@@ -29,7 +29,7 @@
 
 const PF_FLOOR={m:6,f:14};   // @source S62
 const PF_GAP=5;   // @source S62
-const PF_PROMPT=2;                                    // the version of the question put to the model (worker BODYAI.promptV): part of the cache key, so a better brief is asked once per set
+const PF_PROMPT=3;   // @source S27 — the version of the question put to the model (worker BODYAI.promptV): part of the cache key, so a better brief is asked once per set
 const PF_POSES=['front','side','back'];
 const PF_NOTES=['lighting_differs','pose_differs','distance_differs','clothing_differs','blurry','partial_body','heavy_clothing','pump_or_flex',
   'too_dark','harsh_light','too_close','tilted','busy_background'];

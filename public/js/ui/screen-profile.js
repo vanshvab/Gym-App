@@ -140,6 +140,8 @@ function setSheet(){
     icon('fwd',16)+'</button>';
   /* The routine every time in the app is read from (ui/screen-day.js). */
   h+=dayLinkRow();
+  /* Who sees your workouts (ui/screen-crew.js), signed in only. */
+  if(typeof visRow==='function')h+=visRow();
   h+=sec('Тренування')+'<div class="card setcard">'+
     '<div class="setrow2"><span>'+esc(tr('Як питати про зусилля'))+'</span><div class="seg">'+
       Object.keys(EFFORT_SCALES).map(k=>'<button aria-pressed="'+(eff===k)+'" onclick="setEffort(\''+k+'\')">'+esc(tr(EFFORT_SHORT[k]||EFFORT_SCALES[k].n))+'</button>').join('')+'</div>'+
@@ -148,6 +150,8 @@ function setSheet(){
       '<b class="num" id="p_rest">'+fmtRest(PREST)+'</b>'+
       '<span class="istep"><button aria-label="−" onclick="restStep(-1)">'+icon('minus',18)+'</button><i></i><button aria-label="+" onclick="restStep(1)">'+icon('plus',18)+'</button></span></div>'+
     switchRow(t('warm.auto'),autoWarmOn(),'setAutoWarmS',{sub:t('warm.autoSub')})+
+    /* warm-up and cool-down blocks: the answer, the question a tap away (ui/screen-train.js wcRow) */
+    (typeof wcRow==='function'?wcRow():'')+
     soundsRow()+
     switchRow('Рахувати розминкові сети в підсумках',!!ST.settings.countWarm,'setWarmS',{sub:'Сети й тоннаж у тренуванні, історії та графіках. В обʼєм за тиждень проти MEV/MAV/MRV і в прогресію розминка не йде ніколи.'})+
     (typeof asksWellbeing==='function'?switchRow('Питати «Як день» після тренування',asksWellbeing(),'setWellS'):'')+
@@ -449,6 +453,8 @@ function idSheet(keep){
   const nm=ST.profile.name||'', ini=nm.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'O';
   sheet('<button class="backlink" onclick="setSheet()">‹ '+esc(tr('Налаштування'))+'</button><h3>'+esc(tr('Профіль'))+'</h3>'+
     '<div class="avaedit">'+avaHtml('meava',ini)+'<button class="avalink" onclick="avaTap()">'+esc(tr(ST.profile.avatar?'Змінити фото':'Додати фото'))+'</button></div>'+
+    /* where the photo stands with friends: checking, waiting for review, not shown (data/avatars.js) */
+    '<div id="avamod" aria-live="polite">'+(typeof avaModLine==='function'?avaModLine():'')+'</div>'+
     meIdentity(keep)+
     '<button class="btn block primary holds" id="p_save" style="margin-top:12px" hidden onclick="saveProfile()">'+esc(tr('Зберегти зміни'))+'</button>'+
     (signedIn()?'<button class="btn block ghost danger" style="margin-top:12px" onclick="signOutAsk()">'+esc(tr('Вийти з акаунта'))+'</button>':''));
@@ -811,7 +817,9 @@ function histOpen(id){
   const s=ST.sessions.find(x=>x.id===id);if(!s)return;
   const st=sessionStats(s);
   let h='<div class="hsheet"><div class="hhead"><div class="grow"><b>'+esc(histName(s))+'</b>'+
-    '<span class="tiny dim">'+fmtD(s.date)+(s.week?' · тиждень '+s.week:'')+(s.place?' · '+esc(s.place):'')+'</span></div>'+
+    '<span class="tiny dim">'+fmtD(s.date)+(s.week?' · тиждень '+s.week:'')+(s.place?' · '+esc(s.place):'')+
+    /* where it came from, when another app logged it: a watch's sets read differently from a set-by-set log (audit G3) */
+    (sessImported(s)&&s.src!=='photo'?' · '+esc(sessionSrc(s)):'')+'</span></div>'+
     /* Edit, as Hevy and Strong have it (audit TRK-6): a typo stayed in records and volume for good. */
     '<button type="button" class="iconbtn" aria-label="'+esc(t('sedit.edit'))+'" onclick="histEdit(\''+s.id+'\')">'+icon('edit',20)+'</button>'+
     '</div>'+

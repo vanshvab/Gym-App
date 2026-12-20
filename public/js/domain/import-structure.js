@@ -194,11 +194,14 @@ function checkWorkoutsStructure(input){
         const ps=pe+'.s'+ex.sets.length;
         const unit=s.unit==='lb'||s.unit==='lbs'?'lb':(s.unit==='kg'||s.unit==null?'kg':null);
         if(unit==null){dropped.push(ps+'.unit');}
-        const row={w:null,unit:unit||'kg',reps:null,rir:null,rpe:null,
+        const row={w:null,unit:unit||'kg',reps:null,sec:null,rir:null,rpe:null,
           type:IS_SET_TYPES.indexOf(s.type)>=0?s.type:'normal'};
         if(s.type!=null&&IS_SET_TYPES.indexOf(s.type)<0)dropped.push(ps+'.type');
-        ['w','reps','rir','rpe'].forEach(k=>isField(row,s,k,flag,why=>{dropped.push(ps+'.'+why);flag(ps,'not-a-number')}));
-        if(row.w==null&&row.reps==null){dropped.push(ps);return}
+        ['w','reps','sec','rir','rpe'].forEach(k=>isField(row,s,k,flag,why=>{dropped.push(ps+'.'+why);flag(ps,'not-a-number')}));
+        /* A hold is seconds, not reps: "Plank 3 × 60 s" was three empty sets
+           and went nowhere (audit W1). A set with seconds alone is a set. */
+        if(!(row.sec>0&&row.sec<=3600))row.sec=null;
+        if(row.w==null&&row.reps==null&&row.sec==null){dropped.push(ps);return}
         const c=isSS().checkSetSpec({w:row.w,unit:row.unit,repLow:row.reps,repHigh:row.reps,rir:row.rir,rpe:row.rpe});
         row.w=c.spec.w; row.unit=row.w==null?null:'kg'; if(c.spec.fromLb)row.fromLb=true;
         c.issues.forEach(x=>flag(ps,x));

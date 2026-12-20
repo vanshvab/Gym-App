@@ -172,7 +172,7 @@ function syncMerge(a,b,d,inRec){
 /* oddOk: "it is correct" about a kind of strange set, per movement (domain/validate.js). The list
    stays one JSON array with no comment inside it: test/thresholds.test.js reads it as JSON. */
 const SYNC_DECISIONS=[['food','phase'],['learn','dec','*'],['profile','lmSet','*'],['profile','swapRun','*'],['thr','*'],['exAliases','*'],['oddOk','*'],
-  ['profile','loc'],['profile','locShare'],['profile','locOffers'],['profile','locCoach']];   // where I am from, and its switches (domain/geo.js)
+  ['profile','loc'],['profile','locShare'],['profile','locOffers'],['profile','locCoach'],['settings','feedVis']];   // where I am from, and its switches (domain/geo.js); who sees my workouts (ui/screen-crew.js)
 /* A path ending in '*' stands for every key of that object: each answer to
    a learned proposal (learn.dec, one per muscle and goal) and each muscle's
    hand landmarks (profile.lmSet) is a decision of its own, stamped with `at`,
@@ -265,6 +265,7 @@ const SYNC_GONE=[
   ['impmap',     s=>s.importMaps,        x=>x.sig, (s,v)=>{s.importMaps=v}, x=>x.at],
 ];
 function syncSweepGone(out,local,server){
+  syncSweepUndone(out,local,server);
   const g=Object.assign({},syncRec(server.gone)?server.gone:{});
   const lg=syncRec(local.gone)?local.gone:{};
   for(const k in lg)if(!(k in g)||lg[k]>g[k])g[k]=lg[k];
@@ -280,6 +281,59 @@ function syncSweepGone(out,local,server){
       return timeOf?(+timeOf(x)||0)>tomb:false;   // put back after it was deleted
     });
     if(kept.length!==list.length)put(out,kept);
+  }
+  return out;
+}
+
+/* ---------- an import taken back stays taken back ----------
+   A weigh-in, a day's tape and a watch's day have no id of their own — they
+   are joined by date — so no tombstone can name them, and an undone import
+   came back whole with the next sync (audit G1, 15 Dec: 43 weigh-ins, 938
+   nights). The import's entry is kept instead, marked `undone`
+   (data/hevy.js), and it is the tombstone: whatever still carries that
+   import's `imp` is taken out here, on every path a state arrives by. A
+   record put back from what the file had displaced carries another `imp`,
+   or none, and stays. Records with an id get their own tombstones as well. */
+function syncUndoneOf(states){
+  const U={};
+  states.forEach(s=>{(syncRec(s)&&Array.isArray(s.imports)?s.imports:[]).forEach(b=>{
+    if(syncRec(b)&&b.undone&&b.id!=null)U[b.id]=1;
+  })});
+  return U;
+}
+function syncSweepUndone(out,local,server){
+  if(!syncRec(out))return out;
+  const U=syncUndoneOf([out,local,server]);
+  if(!Object.keys(U).length)return out;
+  const mine=x=>syncRec(x)&&x.imp!=null&&typeof x.imp!=='object'&&U[x.imp];
+  const p=syncRec(out.profile)?out.profile:null;
+  if(Array.isArray(out.sessions))out.sessions=out.sessions.filter(x=>!mine(x));
+  if(Array.isArray(out.activities))out.activities=out.activities.filter(x=>!mine(x));
+  if(syncRec(out.food)&&Array.isArray(out.food.log))out.food.log=out.food.log.filter(x=>!mine(x));
+  if(p&&Array.isArray(p.bw))p.bw=p.bw.filter(x=>!mine(x));
+  /* tape field by field: a day can hold a waist from one file and a neck from another */
+  if(p&&Array.isArray(p.ms))p.ms=p.ms.filter(function(r){
+    if(!syncRec(r)||!syncRec(r.imp))return true;
+    let hit=false;
+    for(const k of Object.keys(r.imp))if(U[r.imp[k]]){
+      delete r[k]; delete r.imp[k]; if(syncRec(r.src))delete r.src[k]; hit=true;
+    }
+    return !hit||Object.keys(r).some(k=>k!=='date'&&k!=='imp'&&k!=='src');
+  });
+  if(syncRec(out.daily)){
+    const ld=syncRec(local)&&syncRec(local.daily)?local.daily:{}, sd=syncRec(server)&&syncRec(server.daily)?server.daily:{};
+    Object.keys(out.daily).forEach(function(d){
+      if(!mine(out.daily[d])){
+        /* a day put back from before the file, joined with the file's own
+           fields by the merge: the day as it stood is taken whole */
+        const back=[ld[d],sd[d]].find(x=>syncRec(x)&&!mine(x)&&x.imp===out.daily[d].imp);
+        const lost=[ld[d],sd[d]].some(x=>mine(x));
+        if(back&&lost)out.daily[d]=Object.assign({},back);
+        return;
+      }
+      const keep=[ld[d],sd[d]].find(x=>syncRec(x)&&!mine(x));
+      if(keep)out.daily[d]=Object.assign({},keep); else delete out.daily[d];
+    });
   }
   return out;
 }
@@ -423,6 +477,13 @@ const syncWhen=x=>(x&&(x.date||x.id))||'?';
    the tombstones are counted in, so deleting still works. */
 function syncHistMark(st){
   const m={}, gone=syncRec(st.gone)?st.gone:{};
+  /* What an import taken back removed from a list that has no tombstone
+     kind (weigh-ins, tape): counted on the import's entry (data/hevy.js). */
+  const undone={'weigh-ins':0,'measurements':0};
+  (Array.isArray(st.imports)?st.imports:[]).forEach(function(b){
+    const u=syncRec(b)&&b.undone&&syncRec(b.undoneN)?b.undoneN:null;
+    if(u){undone['weigh-ins']+=+u.bw||0;undone['measurements']+=+u.ms||0}
+  });
   SYNC_HISTORY.forEach(function(h){
     const l=h[1](st);
     if(!Array.isArray(l))return;
@@ -433,7 +494,7 @@ function syncHistMark(st){
        shortened on purpose, so it gets no allowance at all. */
     const kind=h[3];
     const n=kind?Object.keys(gone).filter(k=>k.indexOf(kind+':')===0).length:0;
-    m[h[0]]={n:l.length,gone:n};
+    m[h[0]]={n:l.length,gone:n+(undone[h[0]]||0)};
   });
   return m;
 }
@@ -483,7 +544,8 @@ function syncKeepHistory(out,local){
     syncNote(out,{kept:name,n:back.length,days:back.slice(0,6).map(syncWhen),
       note:'the arriving state did not have '+back.length+' of this device\'s '+name});
   });
-  return out;
+  /* what was just put back may belong to an import taken back on the other device */
+  return syncSweepUndone(out,local,null);
 }
 
 function syncApply(state){

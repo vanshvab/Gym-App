@@ -459,6 +459,8 @@ CTL, ATL, IF, NP і їхніх повних назв в інтерфейсі н�
 | `cycle` | екран циклу: стан, місяці, довжини, «Варто сказати лікарю», історія, «Як застосунок враховує цикл» (`ui/screen-cycle.js`) | Здоровʼя (рядок циклу); також плитка «Цикл» в Інше, Налаштування, щотижневий звіт, примітка під графіком ваги (Іван 14.12: «цикл має повністю відкриватись по кліку», «Може є сенс додати в more?») | новий |
 | `erase` | видалення акаунта | Інше → Налаштування | на місці |
 | `crew`, `chat` | друзі, чат | Інше | на місці |
+| `athletes` | «Знайди атлетів»: можливо знайомі, місто, активні атлети, пошук за нікнеймом (Іван, 15.12: «Ці ок»; `ui/screen-crew.js`) | Інше → Друзі · Стрічка (смуга «Знайди атлетів» → «Усі», кнопка біля заголовка) | новий |
+| `post` | Тренування з поста цілком: хто й коли, програма окремим рядком, час / обʼєм / сети / стим. повтори, кому сподобалось, кожна вправа з сетами (W/D/F, рекорд), коментарі з полем унизу (Іван, 15.12: «Екран 1, як у Hevy»; `ui/screen-crew.js`) | Інше → Друзі · Стрічка → картка поста (або значок коментаря) | новий |
 | `friend` | профіль друга: обличчя, імʼя, нікнейм, «Друзі з», його тренування зі стрічки, Написати, Покликати разом, ⋯ (Іван, 15.12: «не можу перейти на профіль друга», «всі дизайни круті») | Інше → Друзі: рядок друга; чат: обличчя й імʼя в шапці, обличчя біля повідомлень | новий |
 | `cal`, `calItem`, `calAdd`, `calEdit` | календар, заплановане тренування, додати на день, форма (T60, ще не в коді) | Спорт (усі режими; вхід також зі смуги дня) | новий |
 
@@ -475,15 +477,16 @@ CTL, ATL, IF, NP і їхніх повних назв в інтерфейсі н�
 |---|---|
 | Здоровʼя | `msSheet`, `cycleSheet`, `bwSheet` (швидка вага; викликається також зі «Стратегії») |
 | Здоровʼя · `cycle` | `cycleLog` (запис дня), `cycleDocSheet`, `cycleHowSheet`, `cycleAllSheet`, `cycleHiddenSheet`, `cycleMarksSheet` (як читати календар) |
-| Спорт · Зал: корінь | `otherDaySheet`, `endWeekSheet`, `deloadSheet`, `stimSheet`, `blockSheet`, `soreSheet`, `painSheet`, `planSwitchSheet`, `planOffSheet` |
+| Спорт · Зал: корінь | `otherDaySheet`, `endWeekSheet`, `deloadSheet`, `stimSheet`, `blockSheet`, `soreSheet`, `painSheet`, `planSwitchSheet`, `planOffSheet`, `wadvSheet` (the warm-up advice of a day), `wcSheet` (warm-up and cool-down blocks: the one question, also from Settings) |
 | Спорт · Зал: логер | `wSheet`, `ssSheet`, `oddSheet`, `setTypeSheet`, `reorderSheet`, `plateSheet`, `dietHoldSheet`, `stimBeepSheet` (сигнал через проміжок у таймері сету) |
 | Спорт · Зал: програми | `planSheet`, `planOrderSheet`, `planMoveSheet`, `planArchiveSheet`, `planReturnSheet`, `planAddSheet`, `planFolderSheet`, `planFolderOrderSheet`, `planSortSheet`, `mbDiscardSheet`, `peDayOrderSheet` |
-| Спорт · Зал: вправи | `fltSheet`, `newExSheet` |
+| Спорт · Зал: вправи | `fltSheet`, `newExSheet`, `liftSignSheet` (the (i) of the signed scale: help minus, bodyweight 0, added weight plus) |
 | Спорт: активності | `actAllSheet`; `actSheet` стає екраном `actNew` (C1) |
 | Їжа · Щоденник | `quickAddSheet`, `addFoodSheet`, `newFoodSheet`, `codeSheet`, `scanSheet`, `junkSheet`, `fCopySheet`, `fMoveSheet`, `mealSheet`, `checkInSheet`, `pfWhenSheet` (екран `portion`: «Коли» — зараз, прийом, інший час; Іван, 14.12), `pfUnitSheet` (екран `portion`: «Одиниця» — усі одиниці продукту, з кінця поля кількості; варіант A Івана, 14.12), `pfDriInfo` ((i) «Повного складу»: звідки норми; Іван, 14.12) |
 | Їжа · Стратегія | `phaseSheet`, `goalsSheet`, `todaySheet`, `protSheet`, `feelSheet` |
 | Аналітика | `coachSheet`, `vcLmSheet` |
 | Інше | `setSheet`, `profileSheet`, `idSheet`, `notifSheet`, `appSheet`, `dataSheet`, `gymSheet`, `soundsSheet`, `researchSheet`, `pushHomeSheet`, `importSheet`, `importFilesSheet`, `mapSheet`, `importPreviewSheet`, `importDoneSheet`, `partialDaysSheet`, `coverageSheet`, `undoImportSheet`, `authSheet` |
+| Інше → Друзі | `visSheet` («Хто бачить твої тренування»: раз, коли вперше відкривається Стрічка; далі з Налаштування → Приватність; Іван, 15.12) |
 | Усюди | `abbrSheet`, `confirmSheet` |
 
 ## 10. Самоперевірка

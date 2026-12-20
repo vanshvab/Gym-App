@@ -21,21 +21,58 @@ function avaHash(s){
   for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}
   return h.toString(16);
 }
-let AVABUSY=false;
+/* 18+ content is stopped (Ivan, 15 Dec 2026; data/body-photocheck.js,
+   worker/moderation.js). Before a photo goes, the phone checks it: clearly
+   sexual or nude, it is not sent, and the person is told why. Then the server
+   checks it again and answers: published, held for a quick review (only the
+   author sees it meanwhile), or blocked. `settings.avaMod` keeps where the
+   photo last sent stands — '' (shared), 'held' or 'blocked' — so the profile
+   can say so on every device; a held one is asked about again on the next
+   start, once. AVACHECK is the check in progress, drawn as a wait. */
+let AVABUSY=false, AVACHECK=false;
 async function avaPush(){
   if(AVABUSY||typeof signedIn!=='function'||!signedIn())return;
   const a=ST.profile.avatar||'', h=a?avaHash(a):'';
-  if((ST.settings.avaSent||'')===h)return;
+  if((ST.settings.avaSent||'')===h){if(a&&ST.settings.avaMod==='held')avaModAsk();return}
   AVABUSY=true;
+  const done=function(mod){ST.settings.avaSent=h;ST.settings.avaMod=mod;save()};
   try{
-    if(a)await api('avatar',{method:'POST',body:{data:a}});
-    else await api('avatar',{method:'DELETE',body:{}});
-    ST.settings.avaSent=h;save();
+    if(a){
+      AVACHECK=true;avaModDraw();
+      const c=typeof photoCheck==='function'?await photoCheck(a):{verdict:'skip'};
+      if(c.verdict==='block'){done('blocked');phcRefusal();return}
+      const r=await api('avatar',{method:'POST',body:{data:a}});
+      done(r&&r.mod==='held'?'held':'');
+    }else{await api('avatar',{method:'DELETE',body:{}});done('')}
   }catch(e){
-    /* Refused for what the photo is: say so once and stop asking — the
-       same photo will be refused again. Offline or a limit: try later. */
-    if(e&&e.status===400){ST.settings.avaSent=h;save();toast(t('body.avaRefused'),{kind:'warn'})}
-  }finally{AVABUSY=false}
+    /* Blocked by the server's check: the same explanation. Refused for what
+       the photo is: say so once and stop asking — the same photo will be
+       refused again. Offline or a limit: try later. */
+    if(e&&e.code==='photo.blocked'){done('blocked');phcRefusal()}
+    else if(e&&e.status===400){done('');toast(t('body.avaRefused'),{kind:'warn'})}
+  }finally{AVABUSY=false;AVACHECK=false;avaModDraw()}
+}
+/* A held photo: has the review happened? */
+async function avaModAsk(){
+  try{
+    const r=await api('avatar');
+    const mod=r&&r.status==='ok'?'':r&&r.status==='blocked'?'blocked':r&&r.status==='held'?'held':null;
+    if(mod!=null&&mod!==ST.settings.avaMod){ST.settings.avaMod=mod;save();avaModDraw()}
+  }catch(e){}
+}
+/* The line under the photo in the profile: checking, waiting for review, or
+   not shown — nothing when it is shared. */
+function avaModLine(){
+  if(!ST.profile.avatar)return'';
+  if(AVACHECK)return uiWait(t('body.mod.checking'),{start:1});
+  const m=ST.settings.avaMod;
+  if(m==='held')return'<p class="tiny muted avamodtx">'+esc(t('body.mod.held'))+'</p>';
+  if(m==='blocked')return'<div class="spread avamodtx"><span class="tiny muted grow">'+esc(t('body.mod.blocked'))+'</span>'+uiBtn(t('body.mod.whyBtn'),'phcRefusal()','sm')+'</div>';
+  return'';
+}
+function avaModDraw(){
+  if(typeof document==='undefined')return;
+  const el=document.getElementById('avamod'); if(el)el.innerHTML=avaModLine();
 }
 
 /* A friend's photo as an avatar span: the initial now, the picture once it

@@ -98,7 +98,8 @@ async function collect(){
   /* Since 15 Dec the Location row is a line of the Profile sheet (Ivan: «Це треба щоб було в налаштуванні
      профілю»), so Profile is walked signed in too. */
   const SIGNED_ID={id:'sheet:profile signed in',go:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};idSheet()"};
-  for(const S of SCREENS.concat(SHEETS,[ALLPAGES,SIGNED,SIGNED_ID])){
+  const {CREW_SCREENS,CREW_SHEETS}=require('./layout-lint.test.js');   // the Feed signed in, Find athletes, the visibility sheet
+  for(const S of SCREENS.concat(SHEETS,[ALLPAGES,SIGNED,SIGNED_ID],CREW_SCREENS,CREW_SHEETS)){
     const sheet=S.id.startsWith('sheet:');
     try{
       await pg.evaluate(function(a){

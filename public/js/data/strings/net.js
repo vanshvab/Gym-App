@@ -15,4 +15,5 @@ strings('net',{
   server:      ['The server had a problem — not your doing. Try again in a moment.',
                 'На сервері збій — це не твоя помилка. Спробуй ще раз за хвилину.'],
   failed:      ['The request did not go through ({n}).','Помилка запиту ({n}).'],
+  tooMany:     ['Too many in a short time. Try again a little later.','Забагато за короткий час. Спробуй трохи пізніше.'],
 });

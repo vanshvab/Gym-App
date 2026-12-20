@@ -206,6 +206,9 @@ function routineChanges(d){
   const plan=d&&d.plan, out=[]; if(!plan||!d.entries)return out;
   const used={};
   d.entries.forEach((en,i)=>{
+    /* A warm-up or cool-down block the app added (ui wcApply) is not the
+       plan's and is never offered to it. */
+    if(en.wc)return;
     const p=en.src!=null?plan[en.src]:null;
     if(!p){out.push({t:'add',exId:en.exId,sets:Math.max(1,liveSets(en)),at:i});return}
     used[en.src]=1;
@@ -262,8 +265,9 @@ function applyRoutineChanges(m,d){
   if(!day||!plan)return 0;
   const ch=routineChanges(d); if(!ch.length)return 0;
   const w=d.week, old=day.slots, deload=isDeload(m,w);
-  const pat=ssPattern(d.entries.map(en=>en.ss));
-  day.slots=d.entries.map((en,i)=>{
+  const own=d.entries.filter(en=>!en.wc);
+  const pat=ssPattern(own.map(en=>en.ss));
+  day.slots=own.map((en,i)=>{
     const p=en.src!=null?plan[en.src]:null;
     let sl=(p&&old[en.src]&&old[en.src].exId===p.exId)?old[en.src]:null;
     const n=clamp(liveSets(en)||1,1,SLOT_MAX);

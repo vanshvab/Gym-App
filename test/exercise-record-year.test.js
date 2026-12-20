@@ -9,7 +9,8 @@
      real best 125 × 1, 18 Dec 2025 → "18 Dec 2025"
    The "Best set" tile writes its weight as the rest of the page does (the coordinator, 15 Dec: the
    assisted pull-up's tile read "13.6" beside "13,6"): Assisted Pull Up, least help 13.6 kg × 10
-   (3 May 2025) → "13,6" in Ukrainian, "13.6" in English.
+   (3 May 2025) → "13,6" in Ukrainian, "13.6" in English. On the signed scale (Ivan, 15 Dec: «В гравітрона
+   там мінусові данні -5 чи 13 кг це треба вказувати») help reads minus: "−13,6" / "−13.6" (U+2212).
    Both languages.
 
      node test/exercise-record-year.test.js                                                     */
@@ -19,7 +20,7 @@ const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-
 let pass=0,fail=0;
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
-const WANT={en:{dec:/^18 Dec 2025$/,feb:/^08 Feb$/,bset:/^13\.6\s*kg × 10$/},uk:{dec:/^18 груд\. 2025$/,feb:/^08 лют\.$/,bset:/^13,6\s*кг × 10$/}};
+const WANT={en:{dec:/^18 Dec 2025$/,feb:/^08 Feb$/,bset:/^\u221213\.6\s*kg × 10$/},uk:{dec:/^18 груд\. 2025$/,feb:/^08 лют\.$/,bset:/^\u221213,6\s*кг × 10$/}};
 
 (async()=>{
   for(const lang of ['en','uk']){

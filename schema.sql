@@ -307,6 +307,27 @@ CREATE TABLE IF NOT EXISTS avatars (user_id TEXT PRIMARY KEY, data BLOB NOT NULL
 CREATE TABLE IF NOT EXISTS avatar_hits (user_id TEXT NOT NULL, at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_avatar_hits ON avatar_hits(user_id, at);
 
+-- The 18+ check of every photo others can see (worker/moderation.js). A photo
+-- waits here, unpublished, until it has a verdict: allowed ones are copied to
+-- avatars / workout_photos and their bytes dropped from here; blocked ones keep
+-- no bytes; held ones keep them for the owner to look at. One row per place a
+-- photo can be (kind, ref): a newer upload replaces the older one waiting.
+CREATE TABLE IF NOT EXISTS photo_mod (
+  kind       TEXT NOT NULL,          -- 'avatar' (ref = user id) | 'workout' (ref = workout id)
+  ref        TEXT NOT NULL,
+  user_id    TEXT NOT NULL,
+  sha        TEXT NOT NULL,          -- SHA-256 of the JPEG's bytes
+  data       TEXT,                   -- base64, only while it waits
+  status     TEXT NOT NULL,          -- 'pending' | 'ok' | 'held' | 'blocked'
+  category   TEXT,                   -- none | fitness_skin | nudity | sexual | sexual_minor | owner
+  why        TEXT,                   -- why it is held: unsure, mixed, down, unset, limit, refused, shape, …
+  at         INTEGER NOT NULL,
+  decided_at INTEGER,
+  PRIMARY KEY (kind, ref)
+);
+CREATE INDEX IF NOT EXISTS idx_photo_mod_status ON photo_mod(status, at);
+CREATE INDEX IF NOT EXISTS idx_photo_mod_user ON photo_mod(user_id);
+
 -- What the person agreed to (worker/consent.js): the account keeping a copy
 -- of their data ('sync') and AI features ('ai'). The decision, when, and the
 -- version of the wording shown. Created by the Worker if missing.
@@ -517,6 +538,43 @@ CREATE INDEX IF NOT EXISTS idx_invite_attr_by ON invite_attr(invited_by, at);
 -- Per-person limits for social calls (accepting invites, nickname lookups).
 CREATE TABLE IF NOT EXISTS social_hits (user_id TEXT NOT NULL, kind TEXT NOT NULL, at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_social_hits ON social_hits(user_id, kind, at);
+
+-- Following (worker/social.js): one row per follower and person followed.
+-- status 'accepted' shows the person's workouts in the follower's feed;
+-- 'pending' is a request the person followed has not answered yet.
+CREATE TABLE IF NOT EXISTS follows (
+  follower_id TEXT NOT NULL,
+  followee_id TEXT NOT NULL,
+  status      TEXT NOT NULL,          -- 'pending' | 'accepted'
+  created_at  INTEGER NOT NULL,
+  PRIMARY KEY (follower_id, followee_id)
+);
+CREATE INDEX IF NOT EXISTS idx_follows_followee ON follows(followee_id, status);
+-- Who sees a person's workouts (vis 'all' | 'approve', vis_at when they chose it)
+-- and the city they can be found in by people of the same city: a city id from
+-- the app's city list, only while they show it, never coordinates. No row: the
+-- person has not answered yet, and is treated as 'approve' and never listed.
+-- teen_open: an account not known to be 18+ chose to appear in Active athletes
+-- (off unless it says so; it is never in the same-city list).
+CREATE TABLE IF NOT EXISTS social_prefs (
+  user_id   TEXT PRIMARY KEY,
+  vis       TEXT NOT NULL,
+  vis_at    INTEGER NOT NULL,
+  city_id   INTEGER,
+  teen_open INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_social_prefs_city ON social_prefs(city_id);
+-- Who may write to whom (worker/social.js): the asker follows the owner, the owner
+-- says yes (status 'ok') or no ('no'), a decision with `at`, the newer one winning;
+-- 'pending' until answered. Friends need no row. A yes taken back stops new messages.
+CREATE TABLE IF NOT EXISTS chat_perms (
+  asker_id TEXT NOT NULL,
+  owner_id TEXT NOT NULL,
+  status   TEXT NOT NULL,
+  at       INTEGER NOT NULL,
+  PRIMARY KEY (asker_id, owner_id)
+);
+CREATE INDEX IF NOT EXISTS idx_chat_perms_owner ON chat_perms(owner_id, status);
 
 -- Which version of this file the database has been brought up to
 -- (worker/schema.js). The Worker applies this file to its own database on the

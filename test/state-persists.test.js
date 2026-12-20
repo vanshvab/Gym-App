@@ -44,9 +44,17 @@ const CONTROLS=[
    do:"goalsSheet();document.querySelector('#g_k').value='1500';saveGoals()",
    read:"({k:ST.food.goals.kcal,s:dietStyle(),d:dayTargets(today()).kcal})",
    also:x=>{is(x.k,1500,'the stored target');is(x.s,'manual','the target is hers');is(x.d,1500,'the day shows it')}},
+  {name:'who sees your workouts, Only people I approve chosen in Settings > Privacy (Ivan, 15 Dec: «Ці ок»)',
+   do:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};setSheet();document.querySelector('#p_vis').click();document.querySelectorAll('#scrim .visopt')[1].click();CL().token=null;CL().user=null;closeSheet()",
+   read:"({v:visOf(),at:ST.settings.feedVis.at>0})",
+   also:x=>is(x,{v:'approve',at:true},'the getter did not read the stored choice')},
   {name:'automatic warm-up sets switched off in the profile',
    do:"setAutoWarmS('0')",
    read:"ST.settings.autoWarm"},
+  {name:'warm-up and cool-down blocks answered No from their row in Settings (Ivan, 15 Dec: asked once)',
+   do:"setSheet();document.querySelector('#p_wc button').click();document.querySelector('#wcno').click()",
+   read:"({v:ST.settings.warmCool,c:wcChoice()})",
+   also:x=>{is(x.v,false,'the no is stored as false, not as a missing field');is(x.c,false,'the getter did not read the stored answer')}},
   {name:'the bar of your gym, picked on its chip in the plates sheet',
    do:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));render();plateSheet(0,'gym');document.querySelector('#platebar .k-chip:nth-child(2)').click()",
    read:"ST.profile.gym.bar"},
@@ -410,6 +418,13 @@ const CONTROLS=[
    do:"NAV=[{screen:'loc',params:{}}];render();document.querySelectorAll('#view .swrow')[0].click()",
    read:"({on:locPref('share'),shared:locShared()})",
    also:x=>is(x,{on:true,shared:{country:'NO',city:'Bergen'}},'the friends switch')},
+  /* the exercise page (Ivan, 15 Dec): Technique picked on its switch and History opened, kept
+     for the visit — the page's own NAV entry carries the visit, which a reload restores; a new
+     open has none and reads Statistics, folded */
+  {name:'the exercise page: Technique picked on its switch, History opened',
+   do:"NAV=[];TAB='train';go('ex',{id:'s_bench_press'});document.querySelectorAll('#seg-extab [role=tab]')[1].click();exHistSet(1)",
+   read:"(()=>{const v=String(viewOf('ex.tab','')).split(':')[0], p={visit:v};return {tab:exTabOf(p),hist:exViewFor(p,'hist','0'),fresh:exTabOf({})}})()",
+   also:x=>is(x,{tab:'tech',hist:'1',fresh:'stats'},'the screen\'s getter did not read the visit\'s tab, or a new open did not start on Statistics')},
   /* the crew (ui/crew-look.js): a chat's background */
   {name:'a chat background, Dusk picked in its sheet',
    do:"clBgSet('dusk');closeSheet()",

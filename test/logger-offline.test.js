@@ -24,6 +24,7 @@ async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail+
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 const PAGE={viewport:{width:390,height:844},isMobile:true,hasTouch:true};
+const WC_ANSWERED='ST.settings.warmCool=false;';
 
 /* The account, shared by both devices. */
 let acct={rev:0,enc:null,data:null,updated_at:''}, inflight=0;
@@ -68,7 +69,9 @@ async function offline(page,on){
 const sets=s=>s.entries.flatMap(e=>e.sets.filter(x=>x.done!==false).map(x=>[e.exId,+x.w,+x.reps]));
 
 (async()=>{
-  const A=await boot({lang:'en',seed:'lifter',page:PAGE});
+  /* The warm-up / cool-down question (ui/screen-train.js wcAsk) is asked once, at a first start; this
+     lifter answered it long ago, so the logger is not under its sheet. */
+  const A=await boot({lang:'en',seed:'lifter',page:PAGE,state:WC_ANSWERED});
   if(!A){console.log('SKIP no browser');console.log('\n0 passed, 1 failed');process.exit(1)}
   let B=null;
   try{
@@ -145,7 +148,7 @@ const sets=s=>s.entries.flatMap(e=>e.sets.filter(x=>x.done!==false).map(x=>[e.ex
     });
 
     /* 3. device B, online, logs a workout of its own: the account moves on */
-    B=await boot({lang:'en',seed:'lifter',page:PAGE});
+    B=await boot({lang:'en',seed:'lifter',page:PAGE,state:WC_ANSWERED});
     const pb=B.page;await wire(pb);await signIn(pb);
     await sync(pb,true);
     const bSess=await pb.evaluate(()=>{const m=ST.mesos.find(x=>x.id===ST.activeMeso)||ST.mesos[0];

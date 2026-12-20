@@ -213,6 +213,43 @@ strings('warm',{
   autoSub: ['2–3 lighter sets before the first heavy lift of each muscle. They count towards nothing.', '2–3 легші сети перед першою важкою вправою на мʼяз. Нікуди не рахуються.'],
 });
 
+/* the warm-up advice before a day and the warm-up / cool-down blocks (domain/warmup.js warmupAdvice, wcHas) */
+strings('wadv',{
+  title:       ['Warm-up', 'Розминка'],
+  sum:         ['Warm-up · about {min} min', 'Розминка · близько {min} хв'],
+  gen:         ['Start with about {min} minutes of easy cardio or moving around, until you feel warm.', 'Почни з приблизно {min} хвилин легкого кардіо чи руху, доки не стане тепло.'],
+  genLower:    ['Heavy legs today: give the warm-up about {min} minutes of easy cardio and bodyweight squats, until you feel warm.', 'Сьогодні важкі ноги: приділи розминці близько {min} хвилин — легке кардіо й присідання без ваги, доки не стане тепло.'],
+  legs:        ['Legs: move your hips, knees and ankles. Easy squats and lunges will do.', 'Ноги: розрухай кульшові, колінні й гомілковоступневі суглоби. Підійдуть легкі присідання й випади.'],
+  hinge:       ['Lower back: a few slow hip hinges with a straight back wake it up.', 'Поперек: кілька повільних нахилів від стегон із рівною спиною його розбудять.'],
+  push:        ['Pressing: circle your shoulders and open up your upper back.', 'Жими: покрути плечима й розімни грудний відділ спини.'],
+  pull:        ['Pulling: loosen your shoulders, elbows and wrists. A light row or a hang helps.', 'Тяги: розімни плечі, лікті й запʼястя. Допоможе легка тяга чи вис.'],
+  ramp:        ['Then the lighter ramp-up sets of {ex}.', 'Далі — легші розминкові сети вправи «{ex}».'],
+  stretchHeavy:['Stretch on the move. If you hold a stretch, keep it under {sec} seconds per muscle: longer holds take strength from heavy sets.', 'Тягнись у русі. Якщо тримаєш розтяжку — менше {sec} секунд на мʼяз: довше утримання забирає силу перед важкими сетами.'],
+  stretch:     ['Stretch on the move. A short hold is fine.', 'Тягнись у русі. Коротке утримання — теж добре.'],
+  coreFirst:   ['{a} comes before {b}. A tired core holds a heavy weight less well: move {a} to the end.', '«{a}» стоїть перед «{b}». Втомлений кор гірше тримає важку вагу: перенеси «{a}» на кінець.'],
+  preEx:       ['{a} comes before {b} and tires the same muscle, so {b} gets fewer reps. Unless that is the plan, do {b} first.', '«{a}» стоїть перед «{b}» і втомлює той самий мʼяз, тож у «{b}» буде менше повторів. Якщо це не задум — зроби «{b}» спершу.'],
+  gripFirst:   ['{a} comes before {b}: a tired grip can give out before your back does. Move {a} to the end.', '«{a}» стоїть перед «{b}»: втомлений хват може здатися раніше за спину. Перенеси «{a}» на кінець.'],
+  cool:        ['Optional: about {min} easy minutes to wind down. It feels good, but it does not prevent soreness tomorrow.', 'За бажанням: близько {min} хвилин спокійного руху, щоб охолонути. Це приємно, але від крепатури завтра не рятує.'],
+  rLegs:       ['legs', 'ноги'],
+  rHinge:      ['lower back', 'поперек'],
+  rPush:       ['shoulders', 'плечі'],
+  rPull:       ['back and arms', 'спина й руки'],
+});
+
+/* the one question about warm-up and cool-down blocks, and its row in Settings */
+strings('wc',{
+  q:     ['Add a warm-up and cool-down to your workouts?', 'Додавати розминку й заминку до тренувань?'],
+  qSub:  ['A short warm-up made for each day, before the ramp-up sets. The cool-down is optional, for comfort. You can change this in Settings.', 'Коротка розминка під кожен день, перед розминковими сетами. Заминка — за бажанням, для комфорту. Змінити можна в налаштуваннях.'],
+  yes:   ['Yes, add them', 'Так, додавати'],
+  no:    ['No, thanks', 'Ні, дякую'],
+  set:   ['Warm-up and cool-down', 'Розминка й заминка'],
+  on:    ['Added', 'Додаються'],
+  off:   ['Not added', 'Не додаються'],
+  unset: ['Not chosen', 'Не обрано'],
+  skip:  ['Skip today', 'Пропустити сьогодні'],
+  back:  ['Settings', 'Налаштування'],
+});
+
 /* the rest timer (screen-train.js editRest, restPushHint) */
 strings('rest',{
   work:     ['Working sets', 'Робочі сети'],

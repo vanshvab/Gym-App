@@ -104,7 +104,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   });
 
   await t('the lookup answers an exact nickname only, with the relation and no email',async()=>{
-    is((await W.call('GET','users/lookup?handle=@Masha',undefined,ivan)).data,{user:{handle:'masha',name:'Masha',relation:'friends'}});
+    is((await W.call('GET','users/lookup?handle=@Masha',undefined,ivan)).data,{user:{handle:'masha',name:'Masha',relation:'friends',follow:'none',chat:'friend'}});
     is((await W.call('GET','users/lookup?handle=mash',undefined,ivan)).data,{user:null},'a partial nickname found someone');
     is((await W.call('GET','users/lookup?handle=ivan',undefined,ivan)).data,{user:null},'oneself');
   });

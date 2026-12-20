@@ -36,7 +36,8 @@ async function wire(page,W){
     await route.fulfill({status:res.status,headers:hdr,body:Buffer.from(await res.arrayBuffer())});
   });
 }
-const SIGNIN=u=>`CL().token=${JSON.stringify(u.token)};CL().user={handle:${JSON.stringify(u.handle)},name:${JSON.stringify(u.handle)}};`;
+/* signed in, with the one-time «who sees your workouts» already answered (ui/screen-crew.js visFirstAsk) */
+const SIGNIN=u=>`CL().token=${JSON.stringify(u.token)};CL().user={handle:${JSON.stringify(u.handle)},name:${JSON.stringify(u.handle)}};ST.settings.feedVis={v:'all',at:1};`;
 const q=(W,sql,...a)=>W.DB.db.prepare(sql).all(...a);
 
 async function run(lang){
@@ -68,11 +69,11 @@ async function run(lang){
   await A.screen("TAB='me';NAV=[{screen:'crew',params:{}}];CREWDATA={};CREWBUSY={};CREW='feed'",'.crewseg');
   await A.page.waitForSelector('.facts',{timeout:8000});
   o.clean=await A.value("crewLook()==='clean'");
-  o.feed=await clickMore('.facts button');
-  /* a comment */
+  o.feed=await clickMore('.fcard .fmenu, .facts button');   // the ⋯ sits beside the name since the Hevy-like card (15 Dec)
+  /* a comment — on the post screen since the comments popup became a screen (15 Dec) */
   await A.page.evaluate("openComments('wb')");
-  await A.page.waitForFunction(()=>COMM&&Array.isArray(COMM.list),null,{timeout:8000});
-  o.comment=await clickMore('#scrim .sheetc .fact');
+  await A.page.waitForFunction(()=>typeof POST!=='undefined'&&POST&&Array.isArray(POST.comms)&&document.querySelector('#pdcomms .pd-com'),null,{timeout:8000});
+  o.comment=await clickMore('#pdcomms .fact');
   /* friends: a friend's row and a request to me */
   await A.screen("TAB='me';NAV=[{screen:'crew',params:{}}];CREWDATA={};CREWBUSY={};CREW='friends'",'.crewseg');
   await A.page.waitForSelector('.cl-req',{timeout:8000});

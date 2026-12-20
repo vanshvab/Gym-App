@@ -195,7 +195,7 @@ function bodyFat(){
     '<button class="iconbtn bfinfo" aria-label="'+esc(t('body.bfInfoTitle'))+'" onclick="bfInfo()">'+uiInfoGlyph()+'</button></div>';
   const rows=[];
   c.parts.forEach(function(p){
-    rows.push(uiRow({label:p.kind==='tape'?t('body.bfFromTape'):p.kind==='entered'?t('body.bfFromEntered'):t('body.bfFromPhoto'),sub:fmtD(p.date),
+    rows.push(uiRow({label:p.kind==='tape'?t('body.bfFromTape'):p.kind==='entered'?t('body.bfFromEntered'):p.kind==='scale'?t('body.bfFromScale'):t('body.bfFromPhoto'),sub:fmtD(p.date),
       value:p.kind!=='photo'?t('body.bfPm',{v:bfOne(p.v),se:p.se}):t('body.aiRange',{lo:fmtNum(p.lo),hi:fmtNum(p.hi)})}));
   });
   const wp=typeof weightPace==='function'?weightPace():null;
@@ -321,7 +321,7 @@ function bpSlots(d){
   return'<div class="bpslots">'+BP_POSES.map(function(p){
     const has=r.poses.indexOf(p)>=0;
     return'<button type="button" class="bpslot'+(has?' has':'')+'" data-pose="'+p+'" aria-label="'+esc(bpPoseName(p))+'" onclick="bpSlotTap(\''+p+'\')">'+
-      (has?'<img data-miss="'+esc(t('body.notHereShort'))+'" data-photo="'+bpId(d,p)+'" alt="">':bpPoseIcon(p,34))+
+      (has?'<img data-miss="'+esc(t('body.notHereShort'))+'" data-photo="'+bpId(d,p)+'" alt="">':bpMan(p))+
       '<span>'+esc(bpPoseName(p))+'</span></button>';
   }).join('')+'</div>';
 }

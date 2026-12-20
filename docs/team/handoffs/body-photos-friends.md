@@ -2,6 +2,18 @@
 
 ## State (15 Dec)
 
+- The Feed like Hevy (Ivan, 15 Dec: «Ці ок»): the post card (who and when, ⋯, title with a records chip, Time / Volume /
+  Sets with each name over its figure, the first 3 movements as mannequin rows, "N more", likes and comments in words,
+  icon actions), the «Знайди атлетів» strip and screen (`viewAthletes`, route `athletes`), and the choice «Хто бачить
+  твої тренування» (`ST.settings.feedVis={v,at,teen}`, SYNC_DECISIONS; asked once on the first Feed visit, then
+  Settings → Privacy `#p_vis`). Server: `worker/social.js` (`follows`, `social_prefs`), the feed and likes/comments
+  through `canSeeWorkouts`. Under 18 (Ivan, 15 Dec, «Це ок», as on Instagram): friends of friends list them as usual,
+  Active athletes only once they turn «Показувати мене серед активних атлетів» on, the same-city list never; every
+  follow of a non-adult waits for approval. Tests: `test/feed-hevy.test.js`, `test/worker-social.test.js`. Merged: #157, d422e467.
+- Decided without Ivan's word (in the PR): an account with no age on record counts as not adult; an unanswered
+  account is closed and never listed; unfollow on tap, no confirm; the card's message icon stands where Hevy has
+  share (none existed); the stim column stays as a 4th; athlete search is the exact nickname, as friends.
+
 - A notice of a new message, tapped, opens that person's thread (Ivan, 15 Dec, P0: «якщо вилітає сповіщення, я
   натисну на нього, я відразу в чаті з людиною»). Branch `claude/notif-open-chat`.
   - System push: `public/sw.js` `noticeOpen(url)` tells an open window first and focuses it after (a refused
@@ -20,12 +32,14 @@
   - Ten reasons (`MOD_REASONS`): the six old values kept (abuse is now worded "Insults or harassment"), plus selling,
     propaganda, impersonation, minor. Each has a one-line description in the sheet (`crew.whyd.*`).
   - `safMenu(o, opt)` (screen-crew.js) is the one "⋯" for a person or their content; it opens `safMore`. Used by the
-    friend and request rows and the people found by nickname (crew-look.js). The feed card, comments and chat headers
-    still call `safMore` directly. A chat's ⋯ has "Report a message" (pick one of the last 8 they sent).
+    friend and request rows and the people found by nickname (crew-look.js). The feed card, the post screen, its comments,
+    Find athletes and both kinds of request use it too. A chat's ⋯ has "Report a message" (pick one of the last 8 they sent).
     For the new feed card, post screen, Find athletes and chat requests: call `safMenu({handle, kind, id})`.
   - Hidden at once for the reporter (`notHiddenSql` in feed, comments, a thread). 3 different people in 7 days
-    (`MOD_HOLD_*`, S112) hold it from everyone but its author (`mod_holds`), an urgent owner letter and a `hold`
-    notice to the author. Reason `minor` is an urgent letter on the first report.
+    (`MOD_HOLD_*`, S112) send the owner an urgent letter and hide nothing (Ivan, 15 Dec: «не може людина забанити
+    когось просто так… Баню повністю я»; «Це ок» to the proposal). Only a report with reason `minor` or `sexual`
+    (`MOD_HOLD_REASONS`) holds it from everyone but its author (`mod_holds`) at once, with an urgent letter and a
+    `hold` notice to the author.
   - Owner: remove | warn | suspend (7 days) | ban | dismiss; warn/suspend/ban also take the content down. Each is a
     stamped `mod_actions` row with its rule; the person reads it as a notice when the crew opens (`GET mod/notice`)
     and when the server refuses a post (`mod.suspended` / `mod.banned`), with hello@overhuman.app to appeal.
@@ -35,11 +49,59 @@
   - Per reporter: 30 reports a day, 5 a day about one person (`REPORTS_PER_PERSON_DAY`).
   - Tests: `test/moderation.test.js` (Worker), `test/report-everywhere.test.js` (app + Worker), `test/crew-safety.test.js`.
 
+- Messaging only after follow + approval (Ivan, 15 Dec: «Всім писати треба лише після підписки», «має бути підписка,
+  потім апрув, потім чат»). `worker/social.js`: `chat_perms(asker_id, owner_id, status pending|ok|no, at)`,
+  `canMessage` (friends at once; otherwise the asker follows the owner and the owner said yes; a non-adult side must
+  itself follow the other — a stranger only reads "closed", never why), `chatStateOf` → friend|ok|pending|ask|follow|
+  closed. Routes `chat/ask` (50 a day), `chat/respond {handle, allow, at}` (newer `at` wins), DELETE `chat` (take the
+  yes back: new messages stop both ways, the old thread stays readable). Approving a follow on a closed account is
+  also the yes. Requests sit on the Friends tab («Хочуть писати тобі» · Дозволити / Відхилити · ⋯). Whoever may write
+  may react (`messages/react` checks `canMessage`). Tests: `test/worker-chat-gate.test.js`, `test/chat-gate.test.js`. Merged: #183, 5ab2c71b.
+- The post screen (Ivan, 15 Dec: «Екран 1, як у Hevy. Моя порада - ок»): the whole card body is one button
+  (`postOpen`), route `post` → `viewPost()`: title, author, programme on its own line, Time / Volume / Sets /
+  Stim. reps, liked-by, like / comment / message, each movement a card with every set (W / F / D marks, «★ Рекорд»
+  once per dominance), comments with the field pinned in the kit bar (draft `cm:<id>` survives a reload). Server:
+  GET `workout?id=` (only where the feed would serve it, `canSee`; sets carry w / r / kind / pr, never body weight).
+  The comments popup is gone from `test/no-popup-input` (`openComments` opens the post at its comments).
+  Tests: `test/post-screen.test.js`, `test/worker-post.test.js`. Screenshots: scratchpad `postbuild/`.
+- Decided without Ivan's word: a declined chat request looks "sent" to the asker and cannot be asked again; friends
+  keep their chats (grandfathered); taking a yes back is in the chat's ⋯ with a confirm; old posts without set rows
+  show the movement headers only; no share button (the message icon stands in its place).
+- 18+ content is stopped (Ivan, 15 Dec: «Контент 18+ має присікатись. Так само і поширені фото користувачами.», then
+  «Це ок» to the plan). One PR, `18+ moderation: on-device and server photo checks, text filter, owner review`.
+  - Server, the check nobody skips: `worker/moderation.js` (new, zone body in owners.md). Every photo others can see
+    goes through `photoModerate()`: written unpublished to `photo_mod` first, verdict from Claude Haiku 5.5 through the
+    shared ledger (`aiReserve` → ai-guard ceilings and breaker; `ai_cache` by SHA-256, 30 days, a separate key for
+    minors), strict JSON `{verdict, category}`; allow → published (avatars / workout_photos), block → 422
+    `photo.blocked` {category, appeal}, nothing kept; unsure, no key, down, refused, unreadable, over a ceiling → held
+    for the owner. Not consent-gated (a safety function); minors: child-safety brief first, `ai_minor_log` codes
+    (`call`, verdict). Sexual + minor (model says so, or the account is 16/17) → urgent owner letter by hash.
+  - Routes: `GET /api/avatar` (own status), `POST|GET /api/photo` (a workout's photo, through the same door — no
+    client uses it yet), `POST /api/reports/photo` (owner: allow | remove); `GET /api/reports` now carries `photos`
+    and lists `sexual` reports first after the urgent ones; the owner's count on the friends tab includes held photos.
+  - Words: `sexualText()` — a short en/uk(+ru spellings) list; comments, messages, name and nickname refused with
+    `text.sexual` (api.js turns it into `body.mod.text`); a workout title is shared blank and named in `untitled` (`refused` is #159's: ids that are someone else's).
+  - Phone: `data/body-photocheck.js` + `domain/photo-nsfw.js` (NSFWJS MobileNetV2 on TF.js, vendored, lazy; blocks only at porn or hentai ≥ 0.97, S131 — calibrated on 873 free-exercise-db photos).
+    `avaPush` checks before sending; `settings.avaMod` '' | 'held' | 'blocked' drives the line under the photo in the
+    profile sheet (`#avamod`, one insertion in ui/screen-profile.js). Note: tf.min.js needs `regeneratorRuntime`
+    declared first or it trips the CSP (no unsafe-eval) — done in `phcScript`, tested under the real policy.
+  - Owner queue: held photos with their picture at the top of the Reports sheet (screen-crew.js `safPhotos`).
+  - privacy.html: the photo check and its legal basis (Art. 6(1)(c)/(f)), en and uk — for Ivan's / legal review.
+  - Tests: `test/worker-moderation.test.js`, `test/photo-check.test.js`; `worker-avatar` and `avatar-friends` now
+    stand Claude in answering allow.
+
 ## Open
 
+- A real iPhone has not seen the post screen, Find athletes or the chat requests.
+- Chat photos and a shared progress photo do not exist on the server yet; when they come they must call
+  `photoModerate()` (add a publisher in `PUBLISH`) — nothing else may write a photo others can see.
+- Avatars uploaded before this PR were never checked and stay visible.
+- A sexual photo of a minor is not kept (no evidence copy); the letter carries hash, account and time. Whether a
+  preservation duty applies (and the police report itself) is Ivan's / legal's call.
+- The Claude verdict prompt has no recorded real reply yet: replace the stand-in envelope with the first real one.
 - Group chats do not exist on the server (only 1:1 `messages`); a group thread id in the payload waits for them.
 - Needs a real iPhone (home-screen app): tap with the app closed, in the background and open.
 - Reports: an appeal is by email only; there is no in-app way for the owner to lift a ban or a suspension early
-  (today: a row in `mod_actions`). No friend profile screen on main yet: its ⋯ should be `safMenu`. The owner's
+  (today: a row in `mod_actions`). The friend profile's and the chat header's ⋯ still call `safMore` directly. The owner's
   queue lists one card per reporter, not one per reported thing. The notice is asked for when the crew opens, not
   at app start. Account erasure removes `mod_actions`, so a banned person who erases and signs up again starts clean.
