@@ -63,6 +63,10 @@
   --fg:#F5F5F7; --fg-2:#B4B4BC; --fg-3:#9A9AA3; --ph:#88888D;
   --accent:#F5F5F7; --accent-2:#F5F5F7; --accent-ink:#08080A; --accent-dim:rgba(245,245,247,.08);
   --hi:#5C9DFF;
+  /* the tick on a filled --ok control (a done set). White where it holds 3:1 for a graphic: light 6.4:1 on #276B48;
+     on the dark theme's #4FC08D white is 2.3:1, so it stays near-black there, 8.7:1 (Ivan, 20 Dec: «Галочки зробити білими
+     для кращого контрасту»). */
+  --ok-ink:#0A0A0B;
   /* water's own blue: the card's capsule (Ivan, 14 Dec: «зроби прогрес бар синім»). Against its track: dark
      4.4:1 (3.4 where the fill fades), light #1a6fd8 3.9:1 (3.0) — 3:1 is the floor for a graphic. */
   --water:#3590f0;
@@ -115,7 +119,7 @@
     --hi:#1F62D6;
     --isl-bg:rgba(255,255,255,.96); --isl-fg:#0B0B0D; --isl-sub:rgba(11,11,13,.6); --isl-well:rgba(11,11,13,.07); --isl-act:#FFFFFF; --isl-edge:rgba(0,0,0,.10); --isl-shadow:.22;
     --ctl:rgba(11,11,13,.06); --ctl-press:rgba(11,11,13,.11); --line-strong:rgba(11,11,13,.16); --seg-on:#FFFFFF;
-    --signal:#55555F; --ok:#276B48; --warn:#7A5A1E; --bad:#8F2F2F; --cool:#4A4A55;
+    --signal:#55555F; --ok:#276B48; --ok-ink:#FFFFFF; --warn:#7A5A1E; --bad:#8F2F2F; --cool:#4A4A55;
     --heat-1:#9a73ff; --heat-2:#804ee8; --heat-3:#662bc7; --heat-4:#4d00a2;
     --zone-0:rgba(11,11,13,.05); --zone-1:rgba(31,98,214,.16); --zone-2:rgba(31,98,214,.30); --zone-3:rgba(163,58,58,.10);
     color-scheme:light;
@@ -129,7 +133,7 @@
   --hi:#1F62D6;
   --isl-bg:rgba(255,255,255,.96); --isl-fg:#0B0B0D; --isl-sub:rgba(11,11,13,.6); --isl-well:rgba(11,11,13,.07); --isl-act:#FFFFFF; --isl-edge:rgba(0,0,0,.10); --isl-shadow:.22;
   --ctl:rgba(11,11,13,.06); --ctl-press:rgba(11,11,13,.11); --line-strong:rgba(11,11,13,.16); --seg-on:#FFFFFF;
-  --signal:#55555F; --ok:#276B48; --warn:#7A5A1E; --bad:#8F2F2F; --cool:#4A4A55;
+  --signal:#55555F; --ok:#276B48; --ok-ink:#FFFFFF; --warn:#7A5A1E; --bad:#8F2F2F; --cool:#4A4A55;
   --heat-1:#9a73ff; --heat-2:#804ee8; --heat-3:#662bc7; --heat-4:#4d00a2;
   --zone-0:rgba(11,11,13,.05); --zone-1:rgba(31,98,214,.16); --zone-2:rgba(31,98,214,.30); --zone-3:rgba(163,58,58,.10);
   color-scheme:light;
@@ -2463,7 +2467,7 @@ button.prev:active{background:var(--ctl)}
 .setrow .fbtn[aria-pressed="true"]{background:var(--bad);color:#fff;border-color:transparent}
 .setrow .ck{width:40px;justify-self:end;background:var(--ctl);
   display:grid;place-items:center;color:var(--fg-3)}
-.setrow.done .ck{background:var(--ok);color:#0A0A0B;border-color:transparent}
+.setrow.done .ck{background:var(--ok);color:var(--ok-ink);border-color:transparent}
 
 /* ---- bars ---- */
 /* A muscle's week against its landmarks.
