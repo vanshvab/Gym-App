@@ -1078,9 +1078,11 @@ if(typeof uiFormDef==='function')uiFormDef('se',{get title(){return t('sedit.for
    the server that friends see (data/avatars.js, worker/avatar.js). */
 function avaHtml(cls,ini,edit){
   const a=ST.profile.avatar;
-  const inner=a?'<img src="'+a+'" alt="">':esc(ini);
-  if(!edit)return '<span class="'+cls+(a?' hasimg':'')+'">'+inner+'</span>';
-  return '<button class="'+cls+(a?' hasimg':'')+'" aria-label="'+esc(tr('Фото профілю'))+'" onclick="event.stopPropagation();avaTap()">'+inner+'</button>';
+  /* no photo: the same outline on a gradient as a friend without one (data/avatars.js) */
+  const inner=a?'<img src="'+a+'" alt="">':avaBlank();
+  const c=cls+(a?' hasimg':' '+avaTint(signedIn()&&CL().user&&CL().user.handle||ST.profile.name||ini));
+  if(!edit)return '<span class="'+c+'">'+inner+'</span>';
+  return '<button class="'+c+'" aria-label="'+esc(tr('Фото профілю'))+'" onclick="event.stopPropagation();avaTap()">'+inner+'</button>';
 }
 function avaTap(){
   if(!ST.profile.avatar)return avaPick();

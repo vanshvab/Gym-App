@@ -104,6 +104,11 @@
   --font-ui:'Onest',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
   --fs-xs:11px; --fs-sm:13px; --fs-md:15px; --fs-lg:17px; --fs-xl:22px; --fs-2xl:28px; --fs-3xl:40px;
   --r:20px; --r-sm:12px; --tab-h:58px;
+  /* every avatar is a rounded square, its corner a share of its side (Ivan, 20 Dec: «прямокутником, з закругленими краями. Всюди.») */
+  --ava-r:24%;
+  /* its surface: a step off whatever it sits on (page or card, light or dark) and a hairline, so the shape reads
+     (Ivan, 20 Dec, of the initials in the light Chats strip: «зливається») */
+  --ava-bg:color-mix(in srgb,var(--fg) 12%,transparent); --ava-edge:inset 0 0 0 1px var(--line-strong);
   /* One progress bar (Ivan, 14 Dec: «the thickness here», then «the main bar can be even thicker»): two heights only —
      --meter-main for a card's headline bar (water, the day's calories), --meter-h for every other value bar (macros,
      sets, a job's progress) — one radius and one track. A fill keeps its own colour. */
@@ -675,7 +680,7 @@ button.bpslot{font:inherit;padding:0}
 .bpohead h3{margin:0}
 .btn.sm.bpgo{min-height:var(--tap)}
 .bfneed{margin:0}
-.fava{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;overflow:hidden;background:var(--tile-2);color:var(--fg-2);font-weight:600;font-size:var(--fs-sm)}
+.fava{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:var(--ava-r);overflow:hidden;background:var(--ava-bg);box-shadow:var(--ava-edge);color:var(--fg);font-weight:600;font-size:var(--fs-sm)}
 .fava img{width:100%;height:100%;object-fit:cover}
 /* A person's row (friends): the larger avatar, and actions that keep their size so the name shortens instead */
 .fava.fava-lg{width:var(--ava-lg);height:var(--ava-lg);font-size:var(--fs-xl)}
@@ -859,7 +864,7 @@ button.bpslot{font:inherit;padding:0}
 .idsum b{display:block;font-size:var(--fs-md);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .idsum small{display:block;font-size:var(--fs-sm);color:var(--fg-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .idsum svg{color:var(--fg-3);flex:none}
-.idav{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--ctl);font-weight:700;font-size:18px}
+.idav{flex:none;width:44px;height:44px;border-radius:var(--ava-r);display:grid;place-items:center;background:var(--ava-bg);box-shadow:var(--ava-edge);color:var(--fg);font-weight:700;font-size:18px}
 .idrow{display:flex;align-items:center;gap:12px;min-height:52px;padding:12px 16px;border-bottom:1px solid var(--line)}
 .idlist .idrow{width:100%;margin:0;padding:12px 16px;text-align:left;color:var(--fg);font:inherit;font-size:var(--fs-md);justify-content:flex-start;border-radius:0;background:none;min-height:52px}
 .idrowv{flex-direction:row!important;align-items:center;gap:8px}
@@ -1456,7 +1461,7 @@ p.fa-note{margin:0;color:var(--fg-3);font-size:var(--fs-xs);text-align:center}
 .hstrip.cl-strip{gap:var(--sp-3);scroll-padding:0;overflow-y:hidden;margin:0;padding:0 0 var(--sp-1)}
 .cl-chip{flex:none;display:flex;flex-direction:column;align-items:center;gap:var(--sp-1);width:64px;padding:0;background:none;color:var(--fg);font:inherit;scroll-snap-align:start}
 .cl-chipnm{max-width:64px;font-size:var(--fs-xs);color:var(--fg-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cl-plus{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--ctl);color:var(--fg)}
+.cl-plus{display:grid;place-items:center;width:56px;height:56px;border-radius:var(--ava-r);background:var(--ava-bg);box-shadow:var(--ava-edge);color:var(--fg)}
 .cl-face{display:grid;flex:none}
 .cl-face>*{grid-area:1/1}
 /* Add a friend and the invite sheet */
@@ -1467,7 +1472,7 @@ p.fa-note{margin:0;color:var(--fg-3);font-size:var(--fs-xs);text-align:center}
 .cl-link{margin:0;font-size:var(--fs-xs);color:var(--fg-2);word-break:break-all;text-align:center}
 .cl-invacts{display:flex;gap:var(--sp-2)}
 .cl-invacts .k-btn{flex:1 1 0;min-width:0}
-.cl-dot{align-self:end;justify-self:end;width:14px;height:14px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 2px var(--bg)}
+.cl-dot{align-self:end;justify-self:end;width:14px;height:14px;border-radius:30%;background:var(--ok);box-shadow:0 0 0 2px var(--bg)}
 .cl-thrd .cl-dot{box-shadow:0 0 0 2px var(--tile)}
 .fava.cl-headava{width:36px;height:36px;font-size:var(--fs-sm)}
 .cl-runava .fava.cl-ava{width:28px;height:28px;font-size:var(--fs-xs)}
@@ -1515,7 +1520,7 @@ p.fa-note{margin:0;color:var(--fg-3);font-size:var(--fs-xs);text-align:center}
 .cl-phero .fava.cl-pava{width:96px;height:96px;font-size:var(--fs-xl)}
 .cl-pname{font-family:var(--font-display);font-size:var(--fs-xl);font-weight:800;max-width:100%;overflow-wrap:anywhere}
 .cl-pstat{display:flex;align-items:center;gap:6px;font-size:var(--fs-sm);color:var(--fg-3)}
-.cl-pdot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.cl-pdot{width:8px;height:8px;border-radius:30%;background:var(--ok)}
 .cl-bubs{display:flex;flex-direction:column;gap:2px;max-width:78%;min-width:0}
 .cl-run.me .cl-bubs{align-items:flex-end}
 .cl-run.you .cl-bubs{align-items:flex-start}
@@ -1760,12 +1765,26 @@ body.search-open nav.tabbar{display:none}
 .mehead{display:flex;align-items:center;gap:16px;margin-top:6px}
 .meava,.idav{position:relative}
 .meava.hasimg,.idav.hasimg{background:var(--ctl);overflow:visible}
-.meava img,.idav img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+/* An avatar with no photo: a person's outline on one of eight gradients in one muted family, the same one for
+   the same person (data/avatars.js avaTint). A soft light from the
+   top left and a hairline keep it a designed tile on any page, light or dark. */
+:is(.fava,.meava,.idav):is(.ag0,.ag1,.ag2,.ag3,.ag4,.ag5,.ag6,.ag7){--ag:#92703C,#2E4A6B;overflow:hidden;color:#fff;
+  background:radial-gradient(120% 90% at 22% 12%,rgba(255,255,255,.20),rgba(255,255,255,0) 60%),linear-gradient(135deg,var(--ag));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),0 0 0 .5px var(--line-strong)}
+:is(.fava,.meava,.idav).ag1{--ag:#7457A3,#A24E6C}
+:is(.fava,.meava,.idav).ag2{--ag:#2F7676,#3D4A8F}
+:is(.fava,.meava,.idav).ag3{--ag:#B0614A,#6B3F6E}
+:is(.fava,.meava,.idav).ag4{--ag:#47799A,#3B4656}
+:is(.fava,.meava,.idav).ag5{--ag:#87703F,#2F6E73}
+:is(.fava,.meava,.idav).ag6{--ag:#7A66A8,#2B3A67}
+:is(.fava,.meava,.idav).ag7{--ag:#A8634A,#7A3B55}
+.avasil{display:block;width:100%;height:100%;fill:rgba(255,255,255,.88);filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.18))}
+.meava img,.idav img{width:100%;height:100%;border-radius:var(--ava-r);object-fit:cover;display:block}
 button.meava{padding:0;border:0;cursor:pointer}
 .avaedit{display:flex;flex-direction:column;align-items:center;gap:10px;margin:2px 0 18px}
 .avaedit .meava{width:88px;height:88px;font-size:30px}
 .avalink{color:var(--hi);min-height:36px;font-weight:600;font-size:var(--fs-md)}
-.meava{width:72px;height:72px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);
+.meava{width:72px;height:72px;border-radius:var(--ava-r);flex:0 0 auto;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);
   font-family:var(--font-brand);font-size:26px;font-weight:800;letter-spacing:-.02em}
 .mehead .grow{min-width:0}
 .mehead b{display:block;font-size:var(--fs-xl);font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
