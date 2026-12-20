@@ -190,7 +190,7 @@
   :root[data-pal="classic"]:not([data-theme="dark"]){--wdf:#2a82e6; --rest-fg:#9A5200}
 }
 :root[data-pal="classic"][data-theme="light"]{--wdf:#2a82e6; --rest-fg:#9A5200}
-:root[data-pal="classic"] .hday-card .hday-ic{color:var(--fg-2)}
+:root[data-pal="classic"] .ht-tile .ht-ic{color:var(--fg-2)}
 :root[data-area="health"]{--acc:var(--acc-health)}
 :root[data-area="train"]{--acc:var(--acc-train)}
 :root[data-area="food"]{--acc:var(--acc-food)}
@@ -4352,23 +4352,36 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(env(safe-area-inset-top
 .endact{margin-top:var(--sp-3)}
 .ndsoon{margin-top:var(--sp-3)}
 .ndsoon p{margin:var(--sp-2) 0 0}
-.hday-strip{gap:max(18px,env(safe-area-inset-left,0px));scroll-padding:0 max(18px,env(safe-area-inset-left,0px))}
-.hday-strip::after{content:'';flex:0 0 calc(14% - max(18px,env(safe-area-inset-left,0px)))}
-.hday-card{flex:0 0 86%;scroll-snap-align:start;display:flex;flex-direction:column;gap:var(--sp-1);padding:var(--sp-2) var(--sp-3);border-radius:var(--r);background:var(--tile);color:var(--fg);text-align:left;min-width:0}
-.hday-h{display:flex;align-items:center;gap:var(--sp-2);min-width:0}
-.hday-ic{flex:none;display:grid;place-items:center;color:var(--fg-2)}
-/* A summary that leads to another area wears that area's hue: the colour says where the tap goes (AREA HUES). */
-.hday-card[data-k="train"] .hday-ic{color:var(--acc-train)}
-.hday-card[data-k="food"] .hday-ic{color:var(--acc-food)}
-.hday-card:is([data-k="weight"],[data-k="checkin"]) .hday-ic{color:var(--acc-health)}
-.hday-t{font-size:var(--fs-xs);font-weight:600;color:var(--fg-2);overflow-wrap:anywhere}
-.hday-row{display:flex;align-items:center;gap:var(--sp-2);min-height:var(--tap)}
-.hday-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.hday-v{font-size:var(--fs-lg);line-height:1.15;font-weight:600;overflow-wrap:anywhere}
-.hday-act{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-1);min-height:var(--tap);padding:0 var(--sp-3);border-radius:var(--r-sm);background:var(--ctl);color:var(--fg);font-size:var(--fs-sm);font-weight:600;white-space:nowrap}
-.hday-act:active{opacity:.6}
-.hday-l{font-size:var(--fs-xs);color:var(--fg-3);overflow-wrap:anywhere}
-.hday-ok{display:grid;place-items:center;color:var(--ok)}
+/* The day strip "Today", variant C (Ivan, 20 Dec): small tiles, about two and a third on screen, each
+   one button - the icon at the top in its area's hue, the action word, one short line. Hold one to
+   drag it (ui/screen-health.js); the lifted tile rises, the others make room. */
+/* The gap is the page's own margin, so a tile snapped to the edge leaves no sliver of the one before it; the
+   spacer at the end lets the last tile snap to the edge too (the same two rules as the cards before). */
+.ht-strip{gap:max(18px,env(safe-area-inset-left,0px));scroll-padding:0 max(18px,env(safe-area-inset-left,0px))}
+.ht-strip::after{content:'';flex:0 0 calc(100% - 146px - max(18px,env(safe-area-inset-left,0px)))}
+.ht-tile{flex:0 0 146px;height:112px;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:space-between;
+  padding:14px;border-radius:var(--r);background:var(--tile);color:var(--fg);text-align:left;min-width:0;
+  -webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.ht-tile:active{opacity:.7}
+.ht-top{display:flex;justify-content:space-between;align-items:flex-start;min-height:22px}
+.ht-ic{display:flex;color:var(--acc-health)}
+/* A tile that leads to another area wears that area's hue: the colour says where the tap goes (AREA HUES). */
+.ht-tile[data-k="workout"] .ht-ic{color:var(--acc-train)}
+.ht-tile[data-k="meals"] .ht-ic{color:var(--acc-food)}
+.ht-ok{display:flex;color:var(--ok)}
+/* due today, once the person has set the order: a mark in the corner instead of a jump to the front - a small rounded
+   square, not a circle, like the app's red badges (Ivan, 20 Dec) */
+.ht-dot{width:8px;height:8px;margin:4px 2px 0 0;border-radius:2px;background:#D93636}
+.ht-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ht-lb{font-size:var(--fs-md);font-weight:600;white-space:nowrap;overflow:hidden}
+.ht-sub{font-size:var(--fs-sm);color:var(--fg-3);white-space:nowrap;overflow:hidden}
+/* While a tile is lifted the strip makes room for its shadow without moving anything: more padding, the same
+   amount of negative margin. */
+.ht-drag{scroll-snap-type:none;padding-top:20px;padding-bottom:24px;margin-top:-18px;margin-bottom:-18px}
+.ht-drag .ht-tile:not(.ht-lift){transition:transform .18s ease}
+.ht-tile.ht-lift{position:relative;z-index:2;opacity:1;box-shadow:0 6px 16px rgba(0,0,0,.24);transition:box-shadow .15s ease}
+.ht-tile.ht-lift.calm{opacity:.55;box-shadow:none}
+@media (prefers-reduced-motion:reduce){.ht-drag .ht-tile:not(.ht-lift),.ht-tile.ht-lift{transition:none}}
 .hfold{margin-top:var(--sp-3)}
 /* The new first run (ui/screen-onboard-new.js, T37 concept, behind ST.settings.obNew). Kit tokens and gaps only.
    obn-pick, obn-fold, obn-step and obn-days are proposed to the Design Director as kit primitives. */

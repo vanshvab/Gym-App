@@ -51,6 +51,7 @@ const ARRAYS={
   'profile.inj':   'pick',
   'profile.limb':  'pick',
   'profile.events':'pick',
+  'settings.todayOrder':'pick',
   'friends':       'pick',
   /* records of something that happened */
   'sessions':      'gone:sess history',

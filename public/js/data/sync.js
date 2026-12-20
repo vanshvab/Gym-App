@@ -938,6 +938,7 @@ const SYNC_PICKS=[
   ['profile','inj'],        // what hurts
   ['profile','limb'],       // a limb out of action
   ['profile','events'],     // what changed in my life (removed by index: splice)
+  ['settings','todayOrder'],// the order of the Health day strip, set by holding and dragging a tile: one answer, in order
   ['friends'],
 ];
 const syncPickKey=p=>'pick:'+p.join('.');
