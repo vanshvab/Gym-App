@@ -62,6 +62,30 @@ function stimResume(st,now){
   if(!st||st.end)return st;
   return{ei:st.ei,si:st.si,total:st.total,end:now+(st.rem||0),rem:0};
 }
+/* The seconds a set's timer starts from: the number typed, else the target. */
+function stimSec(en,s){
+  return s&&s.sec>0?+s.sec:(en&&en.tgt&&en.tgt.sec>0?+en.tgt.sec:0);
+}
+/* After the rest, the timed set's own clock (Ivan, 20 Dec: «після паузи має
+   запускатись час сету»). The rest ended at `at` (its end, or the moment it
+   was skipped); the next open set — the one the workout bar names
+   (draftCursor) — is timed and has seconds: its timer starts at `at`, not at
+   the moment the app noticed, so a locked phone, the background and a reload
+   read the same. Nothing for a set with reps, a set with no seconds, or while
+   a timer already exists (the draft holds one). Nor when the whole timer
+   would already be over by `now`: the app was away for all of it, and a set
+   nobody saw start is not ticked for them — the play key waits instead.
+   No lead-in of its own: the rest's last five seconds are counted down
+   aloud and on screen, and that is the moment to get into position. */
+function stimAfterRest(d,at,now){
+  if(!d||d.stimer||!(at>0)||!Array.isArray(d.entries))return null;
+  const c=draftCursor(d); if(!c||c.si<0)return null;
+  const en=d.entries[c.ei], s=en&&en.sets[c.si];
+  if(!s||s.done||trackHasReps(exTrack(exById(en.exId))))return null;
+  const sec=stimSec(en,s);
+  if(!sec||now>=at+sec*1000)return null;
+  return stimStart(sec,at,c.ei,c.si);
+}
 /* Seconds done so far: what a set stopped early records. */
 function stimDone(st,now){
   if(!st)return 0;
@@ -173,7 +197,13 @@ function normalizeDraft(d){
   if(!d.fb||typeof d.fb!=='object')d.fb={};
   if(!d.fin||typeof d.fin!=='object')d.fin={};
   if(d.plan&&!Array.isArray(d.plan))delete d.plan;
-  if(!restLeft(d.rest,Date.now()))d.rest=null;
+  /* A rest that ended while the app was away: the timed set after it has
+     been running since its end (stimAfterRest). */
+  if(!restLeft(d.rest,Date.now())){
+    const st=d.rest&&d.rest.end>0?stimAfterRest(d,d.rest.end,Date.now()):null;
+    if(st)d.stimer=st;
+    d.rest=null;
+  }
   d.restOwn=true;
   return d;
 }
