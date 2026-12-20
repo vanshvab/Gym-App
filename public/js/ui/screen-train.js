@@ -678,7 +678,7 @@ function viewLog(){
         '<input type="text" inputmode="none" '+PK(2.5)+' aria-label="'+esc(t('a11y.setW',{n:si+1}))+'" id="sw_'+ei+'_'+si+'"'+bad('w')+' data-prev="'+(ps&&ps.w!==''&&ps.w!=null?wShow(ps.w,en.exId):'')+'" value="'+(s.w===''||sugW?'':decBox(wShow(s.w,en.exId)))+'" placeholder="'+(sugW?decBox(wShow(s.w,en.exId)):tk==='reps'?'0':decBox(pw))+'" oninput="setVal('+ei+','+si+',\'w\',this.value)">'+
         '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setReps',{n:si+1}))+'" id="sr_'+ei+'_'+si+'"'+bad('reps')+' data-prev="'+(ps&&ps.reps?ps.reps:'')+'" value="'+(s.reps===''||sugR?'':s.reps)+'" placeholder="'+(sugR?s.reps:pr)+'" oninput="setVal('+ei+','+si+',\'reps\',this.value)">')+
         (eff&&timed?stimBtn(ei,si,s):'')+
-        (eff&&!timed?'<button class="fbtn'+(v&&v.flags.some(x=>x.field==='rir')?' oddin':'')+'" aria-label="'+esc(t('a11y.setRir',{n:si+1}))+'" id="sf_'+ei+'_'+si+'" aria-pressed="'+(!!s.fail)+'" onclick="rirPad('+ei+')">'+
+        (eff&&!timed?'<button class="fbtn'+(v&&v.flags.some(x=>x.field==='rir')?' oddin':'')+'" aria-label="'+esc(t('a11y.setRir',{n:si+1}))+'" id="sf_'+ei+'_'+si+'" aria-pressed="'+(!!s.fail)+'" onclick="rirSet('+ei+','+si+')">'+
           (s.fail?'0':(s.rir===''?icon('effort',20):effortLabel(rirToShown(s.rir))))+'</button>':'')+
         '<button class="ck" data-padkeep onclick="doneSet('+ei+','+si+')" aria-label="Сет виконано">'+icon('check',18)+'</button></div>'+
         '<div class="oddslot" id="odd_'+ei+'_'+si+'">'+oddLine(v,ei,si)+'</div></div>';
@@ -939,20 +939,63 @@ function dropSetAt(ei,si){
   if(en.sets.length<=1){closeSheet();return}
   en.sets.splice(si,1);save();closeSheet();render();
 }
+/* A set as the logger's row numbers it: warm-ups W1, W2… apart, working sets
+   1, 2… counted without them (setMark). -> 'Set 2' / 'Warm-up 1'. */
+function rirSetName(en,si){
+  const s=en.sets[si], n=en.sets.slice(0,si+1).filter(x=>!!x.warm===!!s.warm).length;
+  return t(s.warm?'rir.warmN':'rir.setN',{n:n});
+}
+/* The RIR of one set: the set row's key opens this (Ivan, 20 Dec, of variant
+   A: «Цей» — the old sheet listed every set, and finding the one just done in
+   it was the inconvenient part). The set, its load, the question with its
+   (i) and the plan, one row of keys, what the highlighted key means, and the
+   way on to every set of the movement. A warm-up is rated here the same way. */
+/* What each key means, by the value it shows (one key per sentence, rir.*). */
+const RIR_MEAN={0:'rir.rir0',1:'rir.rir1',2:'rir.rir2',3:'rir.rir3',4:'rir.rir4',5:'rir.rir5'};
+const RIR_MEAN_RPE={10:'rir.rpe10',9:'rir.rpe9',8:'rir.rpe8',7:'rir.rpe7',6:'rir.rpe6'};
+function rirSet(ei,si){
+  const en=ST.draft&&ST.draft.entries[ei], s=en&&en.sets[si]; if(!s)return;
+  const rpe=effortScale()==='rpe', vs=effortChoices();
+  const near=v=>rpe?Math.max(6,Math.min(10,v)):Math.max(0,Math.min(5,v));
+  const tg=en.tgt&&en.tgt.rir!=null&&en.tgt.rir!==''&&!s.warm?near(rirToShown(+en.tgt.rir)):null;
+  const cur=s.rir===''||s.rir==null?null:near(rirToShown(+s.rir));
+  const g=setGuess(en,si), w=s.w!==''&&s.w!=null?s.w:g.w, r=s.reps!==''&&s.reps!=null?s.reps:g.reps;
+  const load=r===''||r==null?'':+w>0?t('rir.load',{kg:kgStr(wShow(+w,en.exId)),n:r}):t('rir.reps',{n:+r});
+  const lit=cur!=null?cur:tg;
+  const mean=lit==null?esc(t(rpe?'rir.tapRpe':'rir.tapRir')):'<b>'+esc(effortLabel(lit))+'</b> '+esc(t((rpe?RIR_MEAN_RPE:RIR_MEAN)[lit]));
+  const h='<div class="rirset rs-hd"><h3>'+esc(rirSetName(en,si))+'</h3>'+(load?'<span class="rs-load">'+esc(load)+'</span>':'')+'</div>'+
+    '<div class="rs-q"><div class="rs-lbl"><span>'+esc(t(rpe?'rir.askRpe':'rir.askRir'))+'</span>'+abbrInfo(effortName())+
+      '<span class="rs-grow"></span>'+(tg!=null?'<span>'+esc(t('rir.plan',{v:effortLabel(tg)}))+'</span>':'')+'</div>'+
+    '<div class="rs-keys'+(vs.length===5?' n5':'')+'">'+vs.map(v=>'<button type="button" class="rs-key'+(v===tg?' plan':'')+'" aria-pressed="'+(v===cur)+'" onclick="rirPick('+ei+','+si+','+shownToRir(v)+')">'+esc(effortLabel(v))+'</button>').join('')+'</div></div>'+
+    '<p class="rs-mean">'+mean+'</p>'+
+    '<div class="rs-foot"><button type="button" class="rs-all" onclick="rirPad('+ei+','+si+')"><span>'+esc(t('rir.all'))+'</span>'+icon('fwd',14)+'</button></div>';
+  sheet(h);
+}
+/* A key of the one-set sheet: the value is recorded and the set ticked, as in
+   the sheet of every set (setRir), and the sheet closes — unless the tick
+   asked something of its own (one dumbbell or both), or the tap cleared it. */
+function rirPick(ei,si,v){
+  setRir(ei,si,v);
+  if(!$('#scrim .rirset'))return;
+  const s=ST.draft&&ST.draft.entries[ei]&&ST.draft.entries[ei].sets[si];
+  if(s&&s.rir==='')rirSet(ei,si);else closeSheet();
+}
 /* RIR for every set of a movement in one sheet: one tap per set, and the value
-   both the load suggestion and the stimulating-rep count depend on. */
-function rirPad(ei){
+   both the load suggestion and the stimulating-rep count depend on. Reached
+   from the one-set sheet (from = that set), whose "‹ Set 2" it returns to. */
+function rirPad(ei,from){
   const en=ST.draft.entries[ei];
   const on='background:var(--accent);color:var(--accent-ink);border-color:transparent';
   /* The buttons carry whichever scale is set; setRir() is handed the shown
      number and converts. Nothing below the UI learns which scale it was. */
-  let h='<div class="rirpad"></div><h3>'+effortName()+' для сетів</h3><p class="muted sm">'+EFFORT_SCALES[effortScale()].d+'</p>';
+  const back=from!=null&&en.sets[from]?'<button class="backlink" onclick="rirSet('+ei+','+from+')">‹ '+esc(rirSetName(en,from))+'</button>':'';
+  let h=back+'<div class="rirpad" data-from="'+(from!=null?from:'')+'"></div><h3>'+esc(t('rir.allTitle',{name:effortName()}))+'</h3><p class="muted sm">'+EFFORT_SCALES[effortScale()].d+'</p>';
   en.sets.forEach((s,si)=>{
-    h+='<div class="lrow"><span class="grow sm">Сет '+(si+1)+(s.warm?' (W)':'')+'</span>'+
+    h+='<div class="lrow"><span class="grow sm">'+esc(rirSetName(en,si))+'</span>'+
       effortChoices().map(v=>'<button class="btn sm" style="padding:9px 11px;'+
         (s.rir===shownToRir(v)?on:'')+'" onclick="setRir('+ei+','+si+','+shownToRir(v)+')">'+effortLabel(v)+'</button>').join('')+'</div>';
   });
-  h+='<button class="btn block primary" style="margin-top:12px" onclick="closeSheet()">Готово</button>';
+  h+='<button class="btn block primary" style="margin-top:12px" onclick="closeSheet()">'+esc(t('rir.done'))+'</button>';
   sheet(h);
 }
 /* Choosing a set's RIR ticks it (Ivan, 7 Dec): the same as its ✓ — the
@@ -966,7 +1009,8 @@ function setRir(ei,si,v){
   else{save();render()}
   /* Redrawn only if it is still the sheet open: the tick may have asked
      something of its own (one dumbbell or both). */
-  if($('#scrim .rirpad'))rirPad(ei);
+  const rp=$('#scrim .rirpad');
+  if(rp)rirPad(ei,rp.getAttribute('data-from')===''?null:+rp.getAttribute('data-from'));
 }
 function addSet(ei){
   const en=ST.draft.entries[ei],last=en.sets.filter(s=>!s.warm).slice(-1)[0];
