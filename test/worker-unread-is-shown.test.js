@@ -5,7 +5,9 @@
    from a friend, while the thread and the list of chats leave out a message
    held for moderation and everyone across a block. Such a message lit the
    badge and could never be found. The count now keeps to what the thread
-   shows — the same rule the preview under it already kept.
+   shows — the same rule the preview under it already kept. And the other way:
+   a chat opened by a yes (not a friendship) showed its unread in the list of
+   chats and was not counted at all.
 
    Through the real Worker over the real schema (test/worker-harness.js). */
 const H=require('./worker-harness.js');
@@ -38,6 +40,17 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   ins('m3','gym tomorrow?',Date.now()-30000);
   W.DB.db.prepare('INSERT INTO blocks (user_id,blocked_id,created_at) VALUES (?,?,?)').run(anna.id,bohdan.id,Date.now());
   await t('across a block: the chat is gone from the list, and from the badge',async()=>{is([await pulse(),await shown()],[0,0])});
+  /* A chat opened by a yes, not a friendship: Masha follows Anna, asks to write, Anna says yes. */
+  const masha=W.user('masha','Masha');
+  await W.call('POST','social/me',{vis:'all',at:Date.now()},anna);
+  await W.call('POST','follow',{handle:'anna'},masha);
+  await W.call('POST','chat/ask',{handle:'anna'},masha);
+  is((await W.call('POST','chat/respond',{handle:'masha',allow:true,at:Date.now()},anna)).data,{chat:'ok'},'the yes');
+  is((await W.call('POST','messages',{to:'anna',body:'hi, can I ask about your plan?'},masha)).status,200,'Masha writes');
+  const shownBy=async h=>{const th=((await W.call('GET','messages',undefined,anna)).data.threads||[]).find(x=>x.handle===h);return th?th.unread:0};
+  await t('a chat opened by a yes: its unread message is in the list and on the badge',async()=>{
+    is([await pulse(),await shownBy('masha')],[1,1]);
+  });
   console.log('\n'+pass+' passed, '+fail+' failed');
   process.exit(fail?1:0);
 })().catch(e=>{console.error(e);console.log('\n'+pass+' passed, '+(fail+1)+' failed');process.exit(1)});

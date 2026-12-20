@@ -1590,14 +1590,19 @@ const ROUTES = checkRoutes([
 
   /* --- what is waiting: the counts behind every badge, in one cheap call --- */
   { method: 'GET', path: 'pulse', auth: 'user', handler: async ({ env, me }) => {
-    /* The unread count keeps to what the thread shows, as the preview below does: a message held
-       for moderation or across a block lit the More badge and could never be found (Ivan, 20 Dec). */
+    /* The unread count keeps to the chats that are open: a friend's, or one opened by a yes
+       (chat_perms) — not across a block, and no message held for moderation. A held message or a
+       blocked chat lit the More badge and could never be found; a chat opened by a yes showed
+       unread and was not counted (Ivan, 20 Dec: the badge counts what the tab shows). Someone no
+       longer a friend, with no yes, is not counted (worker-social-preview.test.js). */
     await safetyTables(env);
     const r = await env.DB.prepare(
       `SELECT
          (SELECT COUNT(*) FROM friends WHERE user_id=?1 AND status='pending' AND requested_by<>?1) AS requests,
          (SELECT COUNT(*) FROM messages WHERE to_id=?1 AND read_at IS NULL
-            AND from_id IN (SELECT friend_id FROM friends WHERE user_id=?1 AND status='accepted')
+            AND from_id IN (SELECT friend_id FROM friends WHERE user_id=?1 AND status='accepted'
+                            UNION SELECT owner_id FROM chat_perms WHERE asker_id=?1 AND status='ok'
+                            UNION SELECT asker_id FROM chat_perms WHERE owner_id=?1 AND status='ok')
             AND ${notBlockedSql('messages.from_id', '?1')} AND ${notHiddenSql('message', 'messages.id', 'messages.from_id', '?1')}) AS unread,
          (SELECT COUNT(*) FROM invite_guests g JOIN invites i ON i.id=g.invite_id
             WHERE g.user_id=?1 AND g.status='pending' AND i.cancelled_at IS NULL AND i.starts_at>?2) AS invites`

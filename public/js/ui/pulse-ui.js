@@ -12,14 +12,18 @@ function badge(n,cls){return n>0?'<span class="badge'+(cls?' '+cls:'')+'">'+(n>9
    світитися, якщо там щось є. І відноситься до того блоку»). A tab's list holds only what that tab
    itself shows and lets you act on, each with its count; its badge is the sum, and nothing at all
    when the list is empty. Health: the measurement check-in being due (its "Time to measure" card,
-   bodyDue). More: friend requests, new messages, workout invites (its «Needs you» rows, meNeeds).
+   bodyDue). More: friend requests, new messages, workout invites, the learned limits proposed for a yes
+   (its «Needs you» rows, meNeeds).
    Sport, Food and Analytics ask nothing of the person today, so their lists are empty: nothing new
    is invented to fill them. The old design has no Health tab: the check-in stays with More, whose
    Body tile carries it there. The app icon is the sum of every tab (appBadge). */
 function tabNeeds(tab){
   const L=[], nd=typeof ndOn!=='function'||ndOn(), add=function(k,n){if(n>0)L.push({k:k,n:n})};
   if(tab==='health'&&nd)add('ms',pulseMs());
-  if(tab==='me'){add('friends',pulseOf('friends'));add('chats',pulseOf('chats'));add('invites',pulseOf('invites'));if(!nd)add('ms',pulseMs())}
+  if(tab==='me'){add('friends',pulseOf('friends'));add('chats',pulseOf('chats'));add('invites',pulseOf('invites'));
+    /* what the app learned and proposes to change, waiting for a yes or no on «Мої межі» */
+    add('learn',typeof learnProposals==='function'?stMemo('tabNeeds.learn',[],function(){return learnProposals().length}):0);   // 5 ms a call: kept between draws (core/store.js stMemo)
+    if(!nd)add('ms',pulseMs())}
   return L;
 }
 function tabNeedN(tab){return tabNeeds(tab).reduce(function(s,x){return s+x.n},0)}

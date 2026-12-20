@@ -7,6 +7,7 @@ strings('profile',{
   req:   ['Friend requests', 'Запити в друзі'],
   msg:   ['New messages', 'Нові повідомлення'],
   inv:   ['Workout invites', 'Запрошення на тренування'],
+  learn: ['Proposed limits', 'Запропоновані межі'],
   /* what VoiceOver says for the row: the label with its count, in the plural it takes */
   reqN:  {en:{one:'{n} friend request',other:'{n} friend requests'},uk:{one:'{n} запит у друзі',few:'{n} запити в друзі',many:'{n} запитів у друзі',other:'{n} запиту в друзі'}},
   msgN:  {en:{one:'{n} new message',other:'{n} new messages'},uk:{one:'{n} нове повідомлення',few:'{n} нові повідомлення',many:'{n} нових повідомлень',other:'{n} нового повідомлення'}},

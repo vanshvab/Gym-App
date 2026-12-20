@@ -70,11 +70,12 @@ function viewMe(){
    tab's list from tabNeeds (ui/pulse-ui.js), the same list its badge adds up; nothing waiting, no
    section. The measurement check-in is Health's (its card there), never More's (Ivan, 20 Dec:
    «тільки в Health його можна робити»). */
-const ME_NEED={friends:['userPlus','profile.req','profile.reqN'],chats:['comment','profile.msg','profile.msgN'],invites:['calendar','profile.inv','profile.invN']};
+const ME_NEED={friends:['userPlus','profile.req','profile.reqN',"setCrew('friends');go('crew')"],chats:['comment','profile.msg','profile.msgN',"setCrew('chats');go('crew')"],
+  invites:['calendar','profile.inv','profile.invN',"setCrew('invites');go('crew')"],learn:['trendUp','profile.learn','learn.props',"go('learn')"]};
 function meNeeds(){
   const rows=tabNeeds('me').filter(function(x){return ME_NEED[x.k]}).map(function(x){
     const d=ME_NEED[x.k];
-    return uiRow({pic:uiPic(d[0]),raw:true,label:esc(t(d[1])),onclick:"setCrew('"+x.k+"');go('crew')",cls:'k-wrapv',
+    return uiRow({pic:uiPic(d[0]),raw:true,label:esc(t(d[1])),onclick:d[3],cls:'k-wrapv',
       attr:'data-need="'+x.k+'" aria-label="'+esc(t(d[2],{n:x.n}))+'"',end:badge(x.n),chev:true});
   });
   return rows.length?uiBlocks([uiStack(uiList(rows,t('profile.needs')))]):'';

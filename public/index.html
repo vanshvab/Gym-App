@@ -1999,7 +1999,9 @@ html[data-pal="classic"][data-theme="light"]{--cy-p:color-mix(in srgb,var(--fg) 
 .metile{min-width:0}
 .metile:last-child:nth-child(odd){grid-column:1/-1;min-height:0}
 .mehgear{flex:0 0 auto;margin-left:auto}
-.badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;
+/* A count: a rounded rectangle, never a circle (Ivan, 20 Dec: «Червоненькі, їх зробити теж не кружками, а прямокутниками з
+   округленими краями»). 5px is about 30% of its 16-18px height: one digit a small rounded square, more a rounded rectangle. */
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:5px;
   background:#D93636;color:#fff;font-size:11px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 nav.tabbar button{position:relative}
 nav.tabbar .badge{position:absolute;top:8px;left:50%;margin-left:6px;box-shadow:0 0 0 2px var(--bg)}
