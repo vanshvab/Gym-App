@@ -59,7 +59,7 @@ const SCREEN_OF={
   location:'loc','location-proposed':'loc','search-city':'search','search-country':'search',
   'sheet:location still here':'loc','sheet:location remove':'loc','sheet:settings signed in':'setSheet','sheet:profile signed in':'idSheet',
   /* the Feed signed in, Find athletes, the one-time «Хто бачить твої тренування» (Ivan, 15 Dec) */
-  'crew-feed':'crew',athletes:'athletes','sheet:vis first':'visSheet','sheet:vis teen':'visSheet',
+  'crew-feed':'crew',athletes:'athletes',post:'post','sheet:vis first':'visSheet','sheet:vis teen':'visSheet',
   'sheet:food unit':'pfUnitSheet','sheet:food unit pack':'pfUnitSheet','sheet:food dri':'pfDriInfo'
 };
 /* Where the tab roots and the bar live (ia.md § 1: each present tab page is a mode of its tab, drawn whole). */

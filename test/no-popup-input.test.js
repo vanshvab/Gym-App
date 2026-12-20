@@ -37,7 +37,7 @@ const STILL_TYPING=[
      until audit D1 moved them to ui/account.js and ui/screen-crew.js and the
      scan took in data/ as well (11 Dec). Turning them into screens changes how
      they look and work — that waits for Ivan's go-ahead. */
-  'addFriendPrompt','authRequest','authSheet','commDraw','editAccount','newInvite','shareInvite',
+  'addFriendPrompt','authRequest','authSheet','editAccount','newInvite','shareInvite',
 ];
 
 /* Every function whose body renders a popup, with that body. */
