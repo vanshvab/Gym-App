@@ -1,4 +1,4 @@
-/* OVERHUMAN — strings: deleting the account (ui/screen-erase.js).
+/* OVERHUMAN — strings: deleting the account (ui/screen-erase.js), signing out and in (ui/account.js).
    English first, Ukrainian beside it (core/lang.js). */
 strings('account',{
   del:        ['Delete account', 'Видалити акаунт'],
@@ -21,4 +21,19 @@ strings('account',{
   'err.wait':   ['A letter went out less than a minute ago. Wait a moment.', 'Лист надіслано менше хвилини тому. Зачекай трохи.'],
   'err.mail':   ['The letter could not be sent. Try again later.', 'Лист не вдалося надіслати. Спробуй пізніше.'],
   'err.failed': ['Nothing was deleted: the server could not finish. Try again.', 'Нічого не видалено: збій на сервері. Спробуй ще раз.'],
+  /* Signing out and in (ui/account.js, data/sync.js syncLeave / syncArrive). Ivan, 20 Dec
+     2026: an account's data never goes into another account; it stays in its own and
+     comes back on signing in there again. */
+  'out.ask':      ['Your data stays in your account and leaves this phone. Sign in again to get it back.',
+                   'Твої дані лишаться в акаунті й зникнуть із цього телефону. Увійди знову — і вони повернуться.'],
+  'out.unsynced': ['Your latest changes haven\'t reached your account yet. Connect to the internet and sign out again.',
+                   'Останні зміни ще не дійшли до акаунта. Підключись до інтернету й вийди ще раз.'],
+  'out.onlyHere': ['Your data is kept only on this phone, so signing out would erase it. Allow a copy in your account, or export it and clear the phone first.',
+                   'Твої дані зберігаються лише на цьому телефоні, тож вихід їх стер би. Спершу дозволь копію в акаунті або експортуй дані й очисть телефон.'],
+  'out.workout':  ['A workout is in progress. Finish or discard it, then sign out.',
+                   'Триває тренування. Заверши або скасуй його, тоді вийди.'],
+  'in.other':     ['This phone holds changes for @{handle} that haven\'t reached that account. Sign in as @{handle} first to save them.',
+                   'На цьому телефоні є зміни @{handle}, які ще не дійшли до того акаунта. Спершу увійди як @{handle}, щоб їх зберегти.'],
+  'in.otherAnon': ['This phone holds changes for another account that haven\'t reached it. Sign in to that account first to save them.',
+                   'На цьому телефоні є зміни іншого акаунта, які ще не дійшли до нього. Спершу увійди в той акаунт, щоб їх зберегти.'],
 });

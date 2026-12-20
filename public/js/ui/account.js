@@ -51,6 +51,12 @@ async function authLanding(){
 }
 /* What happens once a session exists, whichever door it came through. */
 function authLanded(r){
+  /* Ivan, 20 Dec 2026: an account's data never goes into another account. This phone
+     may still hold another account's state that never reached it (its session ran out
+     with changes unsent): then this sign-in is not kept, and the person is told which
+     account to sign into first (data/sync.js syncArrive). */
+  const no=typeof syncArrive==='function'?syncArrive(r.user):'';
+  if(no){authRefuse(r,no);return}
   authKeep(r);
   if(typeof closeSheet==='function')closeSheet();
   toast('Вітаю, '+(r.user.name||r.user.handle));
@@ -62,6 +68,14 @@ function authLanded(r){
      questions are asked here, at sign-in, if the account has no answer yet. */
   (typeof consentLoad==='function'?consentLoad():Promise.resolve()).then(()=>{if(typeof consentAsk==='function')consentAsk();return syncNow(true)})
     .then(()=>cloudPush()).then(()=>{renderBg();if(typeof avaPush==='function')avaPush()});render();
+}
+/* The new session is given back to the server unused: its token was never kept. */
+function authRefuse(r,why){
+  if(typeof closeSheet==='function')closeSheet();
+  const h=CL().ownerName;
+  toast(h?t('account.in.other',{handle:h}):t('account.in.otherAnon'),{kind:'warn'});   // why: 'other', the one refusal
+  api('auth/logout',{method:'POST',body:{},headers:{authorization:'Bearer '+r.token}}).catch(function(){});
+  render();
 }
 /* The sign-in form exists twice: inline on the first-run screen and in a
    sheet. The one in the open sheet is the one being typed into. */
@@ -99,12 +113,22 @@ async function authVerify(){
     authLanded(r);
   }catch(err){const el=au('au_msg');if(el)el.textContent=tr(err.message)}
 }
-async function signOut(){
+/* o.erased: the account was just deleted (ui/screen-erase.js); there is nothing to send
+   to and its data stays on the phone. Otherwise the account's data leaves the phone,
+   and only once all of it is in the account (data/sync.js syncLeave, Ivan 20 Dec);
+   if it cannot be, nothing is signed out and the person is told why. */
+async function signOut(o){
+  o=o||{};
+  if(!o.erased&&typeof syncLeave==='function'){
+    const why=await syncLeave();
+    if(why){toast(why==='workout'?t('account.out.workout'):why==='onlyHere'?t('account.out.onlyHere'):t('account.out.unsynced'),{kind:'warn'});return false}
+  }
   /* This phone stops getting the account's pushes before the token goes. */
   if(typeof pushOff==='function'&&ST.settings.push)await pushOff(true);
   try{api('auth/logout',{method:'POST',body:{}})}catch(e){}
   PULSE={requests:0,unread:0,invites:0,last:null};appBadge();
-  authForget();render();
+  authForget(!!o.erased);render();
+  return true;
 }
 
 function editAccount(){

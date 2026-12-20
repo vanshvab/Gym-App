@@ -466,7 +466,7 @@ function idSheet(keep){
   upd();
 }
 function signOutAsk(){
-  confirmSheet(tr('Вийти з акаунта?'),tr('Дані на цьому телефоні лишаться. Синхронізація зупиниться, доки не увійдеш знову.'),tr('Вийти'),function(){signOut();closeSheet()});
+  confirmSheet(tr('Вийти з акаунта?'),t('account.out.ask'),tr('Вийти'),function(){signOut();closeSheet()});
 }
 function saveProfile(){
   const p=ST.profile, n=$('#p_n'), sxEl=$('#p_sx');
