@@ -1,5 +1,15 @@
 # 🎨 Design Lead — kit and layout (14 Dec 2026, night)
 
+
+## Tab shortcuts — hold a tab (20 Dec 2026)
+Ivan, 20 Dec: «Затискаючи нижні елементи меню хочеться щоб вилітали шорткати до потрібних трошки схованих функцій»; he approved variant A by sending back its mockup (iOS context menu above the held tab).
+- `ui/tabs.js` (tab shortcuts block): a hold of 450 ms with under 10 px of drift on a tab of the new design's bar opens `#tscmenu` (role=menu) above it with `haptic('heavy')`; the page blurs under `.tsc-scrim`, the bar is raised above it, the held tab lifts, the others dim. Lifting on an item runs it; a tap outside closes it on the lift and swallows the click that follows. A right click / `contextmenu` opens it too. Escape and an outside tap give the focus back to the tab; arrows, Home and End move through the items. With a sheet up nothing opens. The items are the `TSC` table (each calls a function the app already had); `tscRun(tab,k)` moves to the tab first.
+- CSS: one block before `/* ---- sheet ---- */` in `index.html`. Reduce-motion: the menu and the veil only fade (`!important` on purpose, over the page-wide «no animation» rule).
+- Hint: the second tap on the open tab, once, stores `ST.settings.tabscHint=true` through `save()` and shows `tabsc.hint` on the island.
+- Settings → «Tab shortcuts» (`#p_tabsc`, new design only; `screen-profile.js`, interface zone, one line) opens the `tabsc` screen (`viewTabsc`, route in `app.js`): every tab's shortcuts as rows; a row runs its shortcut where it is, so Back returns to the list.
+- Strings: `data/strings/tabsc.js`. Tests: `test/tab-shortcuts.test.js` (real touch through CDP), a row in `state-persists`, `nd-tabsc` in `test/sweep.js`, ia.md and the inventory map.
+- Not verified: the real iPhone haptic, VoiceOver's double-tap-and-hold, iOS Safari's own long-press behaviour on the bar (only Chrome's touch emulation).
+
 ## No jumps — fields and screens (15 Dec 2026, shipped by the release train)
 Ivan, 15 Dec: «екрани не повинні стрибати ніде ніяк… все повинно бути плавно, смуз… як в преміальних додатках»; approved: «Якого нахрін підтвердження? Роби!».
 - Fields (`kit.js` vvSync): a page without a bottom bar keeps the tab bar's room under the keyboard (`--kbroom`); as the keyboard goes, the room is held before `--kbh` falls and the scroll glides back in 300 ms (reduce-motion: at once; a touch stops it). Two CSS lines in the kit block of `index.html`.

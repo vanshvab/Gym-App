@@ -425,6 +425,11 @@ const CONTROLS=[
    do:"NAV=[];TAB='train';go('ex',{id:'s_bench_press'});document.querySelectorAll('#seg-extab [role=tab]')[1].click();exHistSet(1)",
    read:"(()=>{const v=String(viewOf('ex.tab','')).split(':')[0], p={visit:v};return {tab:exTabOf(p),hist:exViewFor(p,'hist','0'),fresh:exTabOf({})}})()",
    also:x=>is(x,{tab:'tech',hist:'1',fresh:'stats'},'the screen\'s getter did not read the visit\'s tab, or a new open did not start on Statistics')},
+  /* the tab shortcuts (ui/tabs.js): the one-time hint, shown the second time the open tab is tapped (Ivan, 20 Dec) */
+  {name:'the tab shortcuts hint, seen after tapping the open Food tab twice',
+   do:"ST.settings.newDesign=true;ST.settings.tabscHint=false;save();NAV=[];TAB='food';render();const b=()=>document.querySelector('#tabbar button[data-tab=\"food\"]');b().click();b().click()",
+   read:"({v:ST.settings.tabscHint,g:tscHintSeen()})",
+   also:x=>is(x,{v:true,g:true},'the hint is not kept as seen')},
   /* the crew (ui/crew-look.js): a chat's background */
   {name:'a chat background, Dusk picked in its sheet',
    do:"clBgSet('dusk');closeSheet()",

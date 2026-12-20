@@ -2688,6 +2688,45 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
   :root:not([data-pal="classic"]):is([data-area="health"],[data-area="train"],[data-area="food"],[data-area="stats"]) nav.tabbar.tcap button[aria-current="page"] .tlbl{color:var(--acc)}
 }
 
+
+/* ---- tab shortcuts (ui/tabs.js, Ivan 20 Dec, variant A) ----
+   Holding a tab opens an iOS context menu above it: the page blurs under a veil, the bar stays sharp
+   above the veil with the held tab lifted and the others dimmed, the menu above both. 262 px wide,
+   rows of 48 px or more, the name on the left and the icon on the right in the held tab's area hue
+   (More has none). With reduce-motion the menu only fades. */
+.tsc-scrim{position:fixed;inset:0;z-index:45;background:color-mix(in srgb,var(--bg) 45%,transparent);
+  -webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);animation:tsc-fade .18s ease-out}
+nav.tabbar.tsc-on{z-index:46}
+nav.tabbar.tsc-on button[data-tab]{transition:opacity .18s ease-out,transform .18s ease-out}
+nav.tabbar.tsc-on button[data-tab]:not(.tsc-held){opacity:.35}
+nav.tabbar.tsc-on button.tsc-held{transform:scale(1.06)}
+.tsc-menu{position:fixed;z-index:47;width:262px;border-radius:14px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+  background:color-mix(in srgb,var(--tile-2) 94%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  box-shadow:0 0 0 .5px var(--line-strong),0 18px 48px rgba(0,0,0,calc(var(--isl-shadow) + .1));
+  animation:tsc-pop .22s cubic-bezier(.2,.9,.3,1.15);--tsc-acc:var(--fg);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tsc-menu[data-area="health"]{--tsc-acc:var(--acc-health)}
+.tsc-menu[data-area="train"]{--tsc-acc:var(--acc-train)}
+.tsc-menu[data-area="food"]{--tsc-acc:var(--acc-food)}
+.tsc-menu[data-area="stats"]{--tsc-acc:var(--acc-stats)}
+.tsc-it{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:10px 16px;margin:0;text-align:left;
+  color:var(--fg);font:500 var(--fs-md)/1.25 var(--font-ui);background:none;border:0;border-radius:0}
+.tsc-it+.tsc-it{box-shadow:inset 0 .5px 0 var(--line-strong)}
+.tsc-it.tsc-hot,.tsc-it:active{background:var(--ctl)}
+.tsc-it:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
+.tsc-menu.tsc-touch .tsc-it:focus-visible{outline:none}
+.tsc-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.tsc-tx small{font-size:var(--fs-sm);color:var(--fg-3);font-weight:400;margin-top:1px}
+.tsc-ic{flex:none;display:inline-flex;color:var(--tsc-acc)}
+.tsc-it .badge{flex:none}
+@keyframes tsc-fade{from{opacity:0}to{opacity:1}}
+@keyframes tsc-pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  /* a fade is not motion: it outranks the page-wide «no animation» of reduce-motion on purpose */
+  .tsc-menu,.tsc-scrim{animation:tsc-fade .18s ease-out!important}
+  nav.tabbar.tsc-on button[data-tab]{transition:opacity .18s ease-out}
+  nav.tabbar.tsc-on button.tsc-held{transform:none}
+}
+
 /* ---- sheet ---- */
 .scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:grid;align-items:end}
 .sheet{background:var(--tile);border-radius:26px 26px 0 0;overflow-y:auto;
@@ -4668,6 +4707,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/share.js"></script>
 <script src="js/data/strings/stats.js"></script>
 <script src="js/data/strings/supp.js"></script>
+<script src="js/data/strings/tabsc.js"></script>
 <script src="js/data/strings/time.js"></script>
 <script src="js/data/strings/train.js"></script>
 <script src="js/data/strings/water.js"></script>

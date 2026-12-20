@@ -62,7 +62,9 @@ const SCREEN_OF={
   'crew-feed':'crew',athletes:'athletes',post:'post','sheet:vis first':'visSheet','sheet:vis teen':'visSheet',
   'sheet:food unit':'pfUnitSheet','sheet:food unit pack':'pfUnitSheet','sheet:food dri':'pfDriInfo',
   /* Share workout (Ivan, 15 Dec): the sheet opens over the finish screen and lives where it does */
-  'sheet:share workout':'finish'
+  'sheet:share workout':'finish',
+  /* Settings → Tab shortcuts (Ivan, 20 Dec, variant A; ui/tabs.js) */
+  'nd-tabsc':'tabsc'
 };
 /* Where the tab roots and the bar live (ia.md § 1: each present tab page is a mode of its tab, drawn whole). */
 const ROOTS={viewTrain:{tab:'train',mode:'gym'},viewFood:{tab:'food',mode:'log'},viewProg:{tab:'prog',mode:'gym'},
