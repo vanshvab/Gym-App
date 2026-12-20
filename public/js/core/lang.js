@@ -94,11 +94,16 @@ function pickForm(v,n,lang){
   return v.other!=null?v.other:v.many;
 }
 
-/* A number as the language writes it: 1.5 → "1,5", 12500 → "12 500". */
+/* A number as the language writes it: 1.5 → "1,5", 12500 → "12 500".
+   One formatter per language and pattern, as fmtDateOf below: the old-design
+   Progress tab made a new Intl.NumberFormat for each of its 111 numbers on
+   every draw, about a sixth of the draw (perf-budget, 20 Dec). */
+const FMTNUM={};
 function fmtNum(n,opts){
   const x=Number(n);
   if(!isFinite(x))return String(n);
-  return new Intl.NumberFormat(LOC(),Object.assign({maximumFractionDigits:2},opts||{})).format(x);
+  const loc=LOC(), k=loc+'|'+(opts?JSON.stringify(opts):'');
+  return(FMTNUM[k]||(FMTNUM[k]=new Intl.NumberFormat(loc,Object.assign({maximumFractionDigits:2},opts||{})))).format(x);
 }
 /* A fixed number of decimals, the language's way: toFixed() for the screen
    (fmtFix(2.5,1) → "2,5" / "2.5"). toFixed() itself is for markup only —
