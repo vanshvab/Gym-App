@@ -2836,6 +2836,174 @@
   "block": "mesoNew",
   "view": "як є"
  },
+ "nd-tabsc|button|Add food": {
+  "tab": "me",
+  "mode": null,
+  "screen": "tabsc",
+  "block": "tabsc",
+  "view": "новий",
+  "note": "Іван 20.12, варіант A: швидкі дії вкладок, рядками в Налаштуваннях"
+ },
+ "nd-tabsc|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "tabsc",
+  "block": "tabsc",
+  "view": "новий",
+  "note": "Іван 20.12, варіант A: швидкі дії вкладок, рядками в Налаштуваннях"
+ },
+ "nd-tabsc|button|Compare photos": {
+  "tab": "me",
+  "mode": null,
+  "screen": "tabsc",
+  "block": "tabsc",
+  "view": "новий",
+  "note": "Іван 20.12, варіант A: швидкі дії вкладок, рядками в Налаштуваннях"
+ },
+ "nd-tabsc|button|Connections": {
+  "tab": "me",
+  "mode": null,
+  "screen": "tabsc",
+  "block": "tabsc",
+  "view": "новий",
+  "note": "Іван 20.12, варіант A: швидкі дії вкладок, рядками в Налаштуваннях"
+ },
+ "nd-tabsc|button|Exercises": {
+  "tab": "me",
+  "mode": null,
+  "screen": "tabsc",
+  "block": "tabsc",
+  "view": "новий",
+  "note": "Іван 20.12, варіант A: швидкі дії вкладок, рядками в Налаштуваннях"
+ },
+ "nd-tabsc|button|Friends": {
+  "tab": "me",
+  "mode": null,
+  "screen": "tabsc",
+  "block": "tabsc",
+  "view": "новий",
+  "note": "Іван 20.12, варіант A: швидкі дії вкладок, рядками в Налаштуваннях"
+ },
+ "nd-tabsc|button|History": {
+  "tab": "me",
+  "mode": null,
+  "screen": "tabsc",
+  "block": "tabsc",
+  "view": "новий",
+  "note": "Іван 20.12, варіант A: швидкі дії вкладок, рядками в Налаштуваннях"
+ },
+ "nd-tabsc|button|Import and export": {
+  "tab": "me",
+  "mode": null,
+  "screen": "tabsc",
+  "block": "tabsc",
+  "view": "новий",
+  "note": "Іван 20.12, варіант A: швидкі дії вкладок, рядками в Налаштуваннях"
+ },
+ "nd-tabsc|button|Log a run or ride": {
+  "tab": "me",
+  "mode": null,
+  "screen": "tabsc",
+  "block": "tabsc",
+  "view": "новий",
+  "note": "Іван 20.12, варіант A: швидкі дії вкладок, рядками в Налаштуваннях"
+ },
+ "nd-tabsc|button|Log weight": {
+  "tab": "me",
+  "mode": null,
+  "screen": "tabsc",
+  "block": "tabsc",
+  "view": "новий",
+  "note": "Іван 20.12, варіант A: швидкі дії вкладок, рядками в Налаштуваннях"
+ },
+ "nd-tabsc|button|Measurements": {
+  "tab": "me",
+  "mode": null,
+  "screen": "tabsc",
+  "block": "tabsc",
+  "view": "новий",
+  "note": "Іван 20.12, варіант A: швидкі дії вкладок, рядками в Налаштуваннях"
+ },
+ "nd-tabsc|button|Progress photos": {
+  "tab": "me",
+  "mode": null,
+  "screen": "tabsc",
+  "block": "tabsc",
+  "view": "новий",
+  "note": "Іван 20.12, варіант A: швидкі дії вкладок, рядками в Налаштуваннях"
+ },
+ "nd-tabsc|button|Quick calories": {
+  "tab": "me",
+  "mode": null,
+  "screen": "tabsc",
+  "block": "tabsc",
+  "view": "новий",
+  "note": "Іван 20.12, варіант A: швидкі дії вкладок, рядками в Налаштуваннях"
+ },
+ "nd-tabsc|button|Scan barcode": {
+  "tab": "me",
+  "mode": null,
+  "screen": "tabsc",
+  "block": "tabsc",
+  "view": "новий",
+  "note": "Іван 20.12, варіант A: швидкі дії вкладок, рядками в Налаштуваннях"
+ },
+ "nd-tabsc|button|Settings": {
+  "tab": "me",
+  "mode": null,
+  "screen": "tabsc",
+  "block": "tabsc",
+  "view": "новий",
+  "note": "Іван 20.12, варіант A: швидкі дії вкладок, рядками в Налаштуваннях"
+ },
+ "nd-tabsc|button|Start empty workout": {
+  "tab": "me",
+  "mode": null,
+  "screen": "tabsc",
+  "block": "tabsc",
+  "view": "новий",
+  "note": "Іван 20.12, варіант A: швидкі дії вкладок, рядками в Налаштуваннях"
+ },
+ "nd-tabsc|button|Statistics": {
+  "tab": "me",
+  "mode": null,
+  "screen": "tabsc",
+  "block": "tabsc",
+  "view": "новий",
+  "note": "Іван 20.12, варіант A: швидкі дії вкладок, рядками в Налаштуваннях"
+ },
+ "nd-tabsc|button|Today's workout": {
+  "tab": "me",
+  "mode": null,
+  "screen": "tabsc",
+  "block": "tabsc",
+  "view": "новий",
+  "note": "Іван 20.12, варіант A: швидкі дії вкладок, рядками в Налаштуваннях"
+ },
+ "nd-tabsc|button|Water +# ml": {
+  "tab": "me",
+  "mode": null,
+  "screen": "tabsc",
+  "block": "tabsc",
+  "view": "новий",
+  "note": "Іван 20.12, варіант A: швидкі дії вкладок, рядками в Налаштуваннях"
+ },
+ "nd-tabsc|button|Weekly report": {
+  "tab": "me",
+  "mode": null,
+  "screen": "tabsc",
+  "block": "tabsc",
+  "view": "новий",
+  "note": "Іван 20.12, варіант A: швидкі дії вкладок, рядками в Налаштуваннях"
+ },
+ "nd-tabsc|button|What is still sore?": {
+  "tab": "me",
+  "mode": null,
+  "screen": "tabsc",
+  "block": "tabsc",
+  "view": "новий",
+  "note": "Іван 20.12, варіант A: швидкі дії вкладок, рядками в Налаштуваннях"
+ },
  "newEx|button|Abductors": {
   "tab": "train",
   "mode": "gym",
@@ -5650,6 +5818,55 @@
   "block": "profile signed in",
   "view": "як є"
  },
+ "sheet:share workout|button|Add a photo": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "share workout",
+  "view": "як є"
+ },
+ "sheet:share workout|button|Close": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "share workout",
+  "view": "як є"
+ },
+ "sheet:share workout|button|Photo": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "share workout",
+  "view": "як є"
+ },
+ "sheet:share workout|button|Post #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "share workout",
+  "view": "як є"
+ },
+ "sheet:share workout|button|Save image": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "share workout",
+  "view": "як є"
+ },
+ "sheet:share workout|button|Square #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "share workout",
+  "view": "як є"
+ },
+ "sheet:share workout|button|Story #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "share workout",
+  "view": "як є"
+ },
  "sheet:sign in|button|Close": {
   "tab": "me",
   "mode": null,
@@ -7423,6 +7640,13 @@
   "block": "water",
   "view": "як є"
  },
+ "water|switch|Sound": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "water",
+  "block": "water",
+  "view": "як є"
+ },
  "water|tab|fl oz": {
   "tab": "food",
   "mode": "log",
@@ -7862,13 +8086,6 @@
   "mode": null,
   "screen": "weekly",
   "block": "weekly",
-  "view": "як є"
- },
- "water|switch|Sound": {
-  "tab": "food",
-  "mode": "log",
-  "screen": "water",
-  "block": "water",
   "view": "як є"
  }
 }
