@@ -1,0 +1,27 @@
+# Health and More screens — handoff
+
+## State (20 Dec): the Today strip is variant C, ordered by the person
+
+Ivan chose variant C of the second round of Today mockups («мені подобається варіант C, він дуже прикольний») and asked
+for the order to be his own («можливість налаштовувати порядок блоків, індивідуально під себе… затримати іконку і
+перетягнути її на то поле, яке тобі потрібно»); shipped on «Та все випускаємо.»
+- `healthCells()` (ui/screen-health.js) builds up to ten tiles: workout, food, weight, check-in, measurements (only when
+  `msIsDue()`), cycle (only with `hasCycle()`), sore, pain, sleep (only with `asksWellbeing()`), photos. Each tile is one
+  button running a function that already existed (startDay / openLog / setTab, addAt(null), healthToWeight,
+  checkInSheet, msSheet, go('cycle'), soreSheet(1), painSheet, feelSheet, go('bpCam')).
+- Order: `ST.settings.todayOrder`, an array of every tile id, hidden ones included (they keep their place). Synced as one
+  answer through `SYNC_PICKS` (data/sync.js), not SYNC_FIELDS: syncFlat stamps plain values only. Before any drag, due
+  tiles first, then `HT_ORDER`; once set, nothing moves by itself and a due tile shows a small red rounded square
+  (`.ht-dot`, radius 2 px like the app's badges, Ivan 20 Dec: not circles).
+- Drag: hold 450 ms (`HT_HOLD`, heavy haptic), drag sideways, auto-scroll at the edges, `htDrop(ids)` saves. Reduce-motion:
+  the tile fades, nothing slides. Built in screen-health.js because ui/drag-sort.js is vertical and in the design zone.
+- Weight tile: logged today, the change since the weigh-in before («−0,6 кг з 13 груд.», English «… vs 13 Dec» because
+  «since» did not fit one line), with a tick; the first weigh-in, «N кг сьогодні»; not logged, the last one and its day.
+- Strip gap = page margin (18 px) and an end spacer, so no tile is cut at the left edge at any stop
+  (test/day-strip-weight.test.js).
+- Tests: `test/health-today-order.test.js` (real touch through CDP: actions, tap vs swipe vs hold, reload, dot, hidden
+  tile, edge scroll, reduce-motion), a row in state-persists, `settings.todayOrder` in sync-picks.
+
+## Open
+- No keyboard or VoiceOver way to reorder the tiles yet.
+- Not tried on a real iPhone (Chrome touch emulation only): long-press callout suppression unverified on iOS Safari.

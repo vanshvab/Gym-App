@@ -17,63 +17,178 @@ function viewHealth(){
     bs(bodyWeight(),'hweight'),bs(bodyTape()),bs(bodyFat()),bs(bodyPhotos()),bs(bodyRemind(),'hremind')]);
 }
 
-/* The day strip: four places that never move, each showing where it stands —
-   the workout (running, next to start, done, or a rest day), what is left to
-   eat, the weight (to log, or today's number with a tick), the weekly
-   check-in (due, or done). Nothing vanishes once it is done (Ivan, 11 Dec).
-   Food is always a card and it is an action, "Log food" (the same flow as
-   "+ Add food"), with what is left under it, or what is eaten when there is no goal.
-   Shown as a strip of cards you swipe sideways, the next one peeking in from
-   the edge (Ivan's choice, 11 Dec); the order of the cards never changes. Every figure is read
-   from the same functions the other tabs use. */
+/* The day strip "Today" (Ivan, 20 Dec, variant C of the second round: «мені подобається варіант C,
+   він дуже прикольний»). A row of small tiles you swipe sideways, about two and a third on screen:
+   the icon alone at the top in its area's hue, the action word, one short line under it, and the
+   ok tick in the corner once it is done. The whole tile is one button and runs its action - every
+   one a function the app already has. Nothing vanishes once it is done (Ivan, 11 Dec): workout,
+   food, weight and check-in are the four places the strip always had; measurements, the cycle,
+   soreness, pain, how you slept and photos are the quick ways in that are otherwise a few taps deep.
+   The order belongs to the person (Ivan, 20 Dec: «можливість налаштовувати порядок блоків,
+   індивідуально під себе… затримати іконку і перетягнути її на то поле, яке тобі потрібно»):
+   hold a tile, drag it, let go. Before anyone has, what is due today comes first and the rest
+   follow HT_ORDER; once an order is set it is kept as it is and nothing jumps - a tile that falls
+   due shows a small dot instead of moving. Every figure is read from the same functions the other
+   tabs use. */
+const HT_ORDER=['train','food','weight','checkin','measure','cycle','sore','pain','sleep','photos'];
 function healthCells(){
-  /* One card = an icon, the one action (the only tap target), the figure that
-     matters in large type and a weaker caption under it. */
   const cells=[], T=today();
+  /* the workout: running, next to start, done, or a rest day */
   if(ST.draft){
     const min=Math.max(1,Math.round(elapsedSec(ST.draft.started,Date.now())/60));
-    cells.push({k:'train',ttl:t('nd.workout'),pic:'timer',big:draftTitle(ST.draft),cap:t('nd.inWorkoutSub',{name:t('nd.inWorkout'),n:min}),act:t('nd.open'),onclick:'openLog()'});
+    cells.push({k:'train',pic:'timer',lb:t('nd.htResume'),sub:t('nd.htMin',{n:min}),onclick:'openLog()'});
   }else{
     const nx=healthNextDay(), m=ST.mesos.find(x=>x.active);
-    if(nx)cells.push({k:'train',ttl:t('nd.workout'),pic:'train',big:dayBare(nx.day.name),cap:t('nd.dayOf',{n:nx.i+1}),act:t('nd.start'),onclick:"startDay('"+safeId(nx.m.id)+"',"+nx.i+","+nx.w+")"});
+    if(nx)cells.push({k:'train',pic:'train',lb:t('nd.start'),sub:t('nd.htDay',{n:nx.i+1}),due:true,onclick:"startDay('"+safeId(nx.m.id)+"',"+nx.i+","+nx.w+")"});
     else if(m&&!mesoFinished(m)&&viewWeek(m)===mesoWeek(m)){
       const w=mesoWeek(m), i=weekRecDay(m,w).day, done=i!=null&&i>=0&&!!m.days[i]&&dayDone(m,w,i);
-      cells.push({k:'train',ttl:t('nd.workout'),pic:'train',big:done?dayBare(m.days[i].name):t('nd.workout'),cap:t(done?'nd.dayDone':'nd.dayRest'),act:t('nd.open'),done:done,onclick:"setTab('train')"});
+      cells.push({k:'train',pic:'train',lb:t('nd.workout'),sub:t(done?'nd.dayDone':'nd.dayRest'),done:done,onclick:"setTab('train')"});
     }
   }
+  /* food: what is left of the day's goal, or what is eaten when there is no goal; an action, the same flow as "+ Add food" */
   const g=dayTargets(T), tt=dayTotals(T), eaten=Math.round(tt.kcal||0);
-  let big=t('nd.foodKcal',{n:eaten}), cap=t('nd.foodNone');
-  if(g&&g.kcal>0){
-    const left=Math.round(g.kcal-eaten), lp=Math.round((g.p||0)-(tt.p||0));
-    big=t('nd.foodKcal',{n:Math.abs(left)});
-    cap=left<0?t('nd.foodOverCap'):lp>0?t('nd.foodLeftProt',{n:lp}):t('nd.foodLeftCap');
-  }else if(eaten>0)cap=t('nd.foodEatenCap');
-  /* An action, not a second way to the Food tab: the same flow as "+ Add food". */
-  cells.push({k:'food',ttl:t('nd.foodT'),pic:'food',big:big,cap:cap,act:t('nd.logFood'),onclick:'addAt(null)'});
-  const bw=(ST.profile&&ST.profile.bw)||[], logged=bw.length&&bw[0].date===T, kg=tr('кг');
-  const wfig=n=>fmtNum(n,{maximumFractionDigits:1})+' '+kg;
-  let wbig='\u2014', wcap=t('nd.weightNone');
-  if(logged){
-    wbig=wfig(bw[0].kg); wcap=t('nd.weightDone');
-    if(bw[1]&&bw[1].kg!=null){
-      const d=Math.round((bw[0].kg-bw[1].kg)*10)/10;
-      wcap=t('nd.weightSince',{d:(d>0?'+':d<0?'\u2212':'')+fmtNum(Math.abs(d),{maximumFractionDigits:1})+' '+kg,date:fmtDate(bw[1].date)});
-    }
-  }else if(bw.length&&bw[0].kg!=null){ wbig=wfig(bw[0].kg); wcap=t('nd.weightLast',{d:fmtDate(bw[0].date)}) }
-  cells.push({k:'weight',ttl:t('nd.weightT'),pic:'weight',big:wbig,cap:wcap,act:t('nd.logWeight'),done:!!logged,onclick:'healthToWeight()'});
+  let fs=eaten>0?t('nd.htEaten',{n:fmtNum(eaten)}):t('nd.htNothing');
+  if(g&&g.kcal>0){const left=Math.round(g.kcal-eaten);fs=t(left<0?'nd.htOver':'nd.htLeft',{n:fmtNum(Math.abs(left))})}
+  cells.push({k:'food',pic:'food',lb:t('nd.htFood'),sub:fs,onclick:'addAt(null)'});
+  /* weight: logged today, the change since the weigh-in before and its day, with a tick (audit TRK-9: the
+     change says what it is measured from); today's number when there is none before; else the last one and its day */
+  const bw=(ST.profile&&ST.profile.bw)||[], b0=bw[0], logged=!!(b0&&b0.date===T&&b0.kg!=null);
+  const b1=bw[1], kg=n=>fmtNum(n,{maximumFractionDigits:1});
+  const wd=x=>{const d=Math.round(x*10)/10;return(d>0?'+':d<0?'\u2212':'')+t('nd.htKg',{w:kg(Math.abs(d))})};
+  cells.push({k:'weight',pic:'weight',lb:t('nd.weightT'),done:logged,onclick:'healthToWeight()',
+    sub:logged?(b1&&b1.kg!=null?t('nd.htSince',{d:wd(b0.kg-b1.kg),date:fmtDate(b1.date)}):t('nd.htKgToday',{w:kg(b0.kg)})):
+      b0&&b0.kg!=null?t('nd.htKgOn',{w:kg(b0.kg),d:fmtDate(b0.date)}):t('nd.weightNone')});
+  /* the weekly check-in, once it is due or has been done */
   const due=checkInDue(), last=foodState().lastCheckIn;
-  if(due||last)cells.push({k:'checkin',ttl:t('nd.checkin'),pic:'checkin',big:t(due?'nd.checkinDue':'nd.dayDone'),cap:due?t('nd.checkinSub'):t('nd.checkinDone'),act:due?t('nd.checkinGo'):t('nd.open'),done:!due,onclick:'checkInSheet()'});
-  return cells;
+  if(due||last)cells.push({k:'checkin',pic:'checkin',lb:t('nd.checkin'),sub:t(due?'nd.htWeeklyDue':'nd.htWeekDone'),done:!due,due:!!due,onclick:'checkInSheet()'});
+  /* measurements, only on the day they are due */
+  if(typeof msIsDue==='function'&&msIsDue())cells.push({k:'measure',pic:'ruler',lb:t('nd.htMeasure'),sub:t('nd.htTapeDue'),due:true,onclick:'msSheet()'});
+  /* the cycle, only for someone who said she has one */
+  if(typeof hasCycle==='function'&&hasCycle()){
+    const s=typeof cyState==='function'?cyState():{kind:'none'};
+    cells.push({k:'cycle',pic:'drop',lb:t('cycle.title'),onclick:"go('cycle')",
+      sub:s.kind==='period'?t('cycle.rowPeriod',{n:s.day}):s.kind==='day'?t('nd.htCycDay',{n:s.day}):t('nd.htCycFirst')});
+  }
+  /* soreness and pain: how many places are marked now */
+  const sore=typeof MUS_GROUPS!=='undefined'?[].concat.apply([],MUS_GROUPS.map(G=>G.mus)).filter(k=>{const s=soreNow(k);return s&&s.level>0}).length:0;
+  cells.push({k:'sore',pic:'effort',lb:t('nd.htSore'),sub:sore?t('nd.htSoreN',{n:sore}):t('nd.htSoreMark'),onclick:'soreSheet(1)'});
+  const inj=injuries().length;
+  cells.push({k:'pain',pic:'warn',lb:t('nd.htPain'),sub:inj?t('nd.htPainN',{n:inj}):t('nd.htPainWhere'),onclick:'painSheet()'});
+  /* how the night and the day were - the four questions, for whoever has not said "don't ask" */
+  if(typeof asksWellbeing==='function'&&asksWellbeing()){
+    const r=privDay(T), slept=!!(r&&r.sleep!=null);
+    cells.push({k:'sleep',pic:'sleep',lb:t('nd.htSleep'),sub:t(slept?'nd.weightDone':'nd.htSlept'),done:slept,onclick:'feelSheet()'});
+  }
+  /* body photos: today's with a tick, or the day of the last */
+  const ph=((ST.profile&&ST.profile.bp)||[]).filter(r=>r&&r.date&&Array.isArray(r.poses)&&r.poses.length).map(r=>r.date).sort().pop();
+  cells.push({k:'photos',pic:'camera',lb:t('nd.htPhotos'),done:ph===T,onclick:"go('bpCam')",
+    sub:ph===T?t('nd.weightDone'):ph?t('nd.htLast',{d:fmtDate(ph)}):t('nd.htPhotoFirst')});
+  return htOrdered(cells);
+}
+/* The person's order, or none yet. A value in ST.settings, one answer synced whole (SYNC_PICKS). */
+function htSaved(){const o=ST.settings&&ST.settings.todayOrder;return Array.isArray(o)&&o.length?o:null}
+/* Every tile id in the order it stands, the hidden ones included: the saved order with any id it
+   does not know at the end, or before anything is saved, what is due today first and then HT_ORDER. */
+function htFull(cells){
+  const s=htSaved();
+  if(s)return s.filter(k=>HT_ORDER.indexOf(k)>=0).concat(HT_ORDER.filter(k=>s.indexOf(k)<0));
+  const due=cells.filter(c=>c.due).map(c=>c.k);
+  return due.concat(HT_ORDER.filter(k=>due.indexOf(k)<0));
+}
+function htOrdered(cells){
+  const full=htFull(cells), set=!!htSaved();
+  return cells.slice().sort((a,b)=>full.indexOf(a.k)-full.indexOf(b.k)).map(c=>Object.assign(c,{dot:set&&c.due&&!c.done}));
 }
 function healthToday(){
   const cells=healthCells();
   /* The strip has an id: render() keeps the scroll of every element with one across a redraw
-     (a sync or a timer redraws this screen nobody tapped for) - without it the strip went back to the first card. */
-  return'<div class="sectitle">'+esc(t('nd.today'))+'</div><div id="hdaystrip" class="hstrip hday-strip">'+cells.map(c=>
-    '<div class="hday-card'+(c.done?' done':'')+'" data-k="'+c.k+'">'+
-    '<div class="hday-h"><span class="hday-ic" aria-hidden="true">'+icon(c.pic,18,0,!!c.done)+'</span><span class="hday-t">'+esc(c.ttl)+'</span></div>'+
-    '<div class="hday-row"><div class="hday-m"><b class="hday-v">'+esc(c.big)+'</b><span class="hday-l">'+esc(c.cap||'\u00a0')+'</span></div>'+
-    '<button type="button" class="hday-act" onclick="'+uiAttr(c.onclick)+'">'+(c.done?'<span class="hday-ok" aria-hidden="true">'+icon('check',14,0,true)+'</span>':'')+esc(c.act)+'</button></div></div>').join('')+'</div>';
+     (a sync or a timer redraws this screen nobody tapped for) - without it the strip went back to the first tile. */
+  return'<div class="sectitle">'+esc(t('nd.today'))+'</div><div id="hdaystrip" class="hstrip ht-strip" data-hthold="1">'+cells.map(c=>
+    '<button type="button" class="ht-tile'+(c.done?' done':'')+'" data-k="'+c.k+'"'+(c.dot?' aria-label="'+uiAttr(t('nd.htDueA11y',{lb:c.lb,sub:c.sub}))+'"':'')+' onclick="'+uiAttr(c.onclick)+'">'+
+    '<span class="ht-top"><span class="ht-ic" aria-hidden="true">'+icon(c.pic,22)+'</span>'+
+    (c.done?'<span class="ht-ok" aria-hidden="true">'+icon('check',14,0,true)+'</span>':c.dot?'<span class="ht-dot" aria-hidden="true"></span>':'')+'</span>'+
+    '<span class="ht-tx"><span class="ht-lb">'+esc(c.lb)+'</span><span class="ht-sub">'+esc(c.sub)+'</span></span></button>').join('')+'</div>';
+}
+/* Where the tiles go once one is let go: the visible ids in their new order put back into the
+   full list, each in a slot a visible one held, so a hidden tile (the cycle, the measurements on a
+   day they are not due) keeps its place. Stored as a value through save(). */
+function htDrop(ids){
+  const full=htFull(healthCells()), vis=full.filter(k=>ids.indexOf(k)>=0);
+  if(vis.length!==ids.length)return;
+  let i=0; const out=full.map(k=>ids.indexOf(k)>=0?ids[i++]:k);
+  ST.settings.todayOrder=out; save(); render();
+}
+
+/* Hold and drag, sideways. A finger resting on a tile for HT_HOLD lifts it (a heavy haptic); a
+   move before that is the strip's own scroll. Lifted, the tile follows the finger and the others
+   make room; near either edge the strip scrolls on by itself. With reduce-motion nothing slides:
+   the lifted tile only fades, and the others take their new places at once. */
+const HT_HOLD=450, HT_SLOP=10, HT_EDGE=44, HT_STEP=8;
+let HT=null;
+const htCalm=()=>!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+function htTiles(st){return Array.prototype.slice.call(st.querySelectorAll('.ht-tile'))}
+function htDown(e){
+  if(HT||(e.button!=null&&e.button>0))return;
+  const tile=e.target&&e.target.closest&&e.target.closest('.ht-tile'), st=tile&&tile.parentNode;
+  if(!st||!st.hasAttribute('data-hthold'))return;
+  const p={tile:tile,st:st,id:e.pointerId,x:e.clientX,y:e.clientY,live:false};
+  p.timer=setTimeout(function(){if(HT===p)htLift()},HT_HOLD);
+  HT=p;
+}
+function htLift(){
+  const d=HT, tiles=htTiles(d.st); if(tiles.length<2||!d.tile.isConnected){HT=null;return}
+  d.live=true; d.calm=htCalm(); d.ids=tiles.map(x=>x.dataset.k); d.from=d.to=tiles.indexOf(d.tile);
+  d.tiles=tiles; d.lefts=tiles.map(x=>x.offsetLeft); d.w=d.lefts.length>1?d.lefts[1]-d.lefts[0]:d.tile.offsetWidth;
+  d.sx=d.st.scrollLeft; d.fx=d.x;
+  d.st.classList.add('ht-drag'); d.tile.classList.add('ht-lift'); if(d.calm)d.tile.classList.add('calm');
+  haptic('heavy');
+  htTick();
+}
+/* The slot the lifted tile is over: its own left edge in the strip's content plus the finger's travel. */
+function htPlace(){
+  const d=HT, dx=d.fx-d.x+(d.st.scrollLeft-d.sx), at=d.lefts[d.from]+dx;
+  const to=Math.max(0,Math.min(d.tiles.length-1,Math.round((at-d.lefts[0])/d.w)));
+  if(!d.calm)d.tile.style.transform='translateX('+dx+'px) scale(1.04)';
+  if(to===d.to)return;
+  d.to=to; haptic('tap');
+  d.tiles.forEach(function(x,i){if(x===d.tile)return;
+    const s=(d.from<to&&i>d.from&&i<=to)?-d.w:(d.from>to&&i<d.from&&i>=to)?d.w:0;
+    x.style.transform=s?'translateX('+s+'px)':''});
+  if(d.calm)d.tile.style.transform=to!==d.from?'translateX('+(d.lefts[to]-d.lefts[d.from])+'px)':'';
+}
+/* Near an edge of the strip the strip scrolls on by itself, a step a frame, while the finger stays. */
+function htTick(){
+  const d=HT; if(!d||!d.live)return;
+  const r=d.st.getBoundingClientRect(), max=d.st.scrollWidth-d.st.clientWidth;
+  const v=d.fx<r.left+HT_EDGE?-HT_STEP:d.fx>r.right-HT_EDGE?HT_STEP:0;
+  if(v&&(v<0?d.st.scrollLeft>0:d.st.scrollLeft<max)){d.st.scrollLeft=Math.max(0,Math.min(max,d.st.scrollLeft+v));htPlace()}
+  d.raf=requestAnimationFrame(htTick);
+}
+function htMove(e){
+  const d=HT; if(!d||e.pointerId!==d.id)return;
+  if(!d.live){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>HT_SLOP)htEnd(false);return}
+  if(e.cancelable)e.preventDefault();
+  d.fx=e.clientX; htPlace();
+}
+function htEnd(commit){
+  const d=HT; if(!d)return; HT=null; clearTimeout(d.timer);
+  if(!d.live)return;
+  cancelAnimationFrame(d.raf);
+  d.tiles.forEach(x=>{x.style.transform=''});
+  d.st.classList.remove('ht-drag'); d.tile.classList.remove('ht-lift','calm');
+  /* The click that ends a hold is not a tap on the tile. */
+  const eat=e=>{e.stopPropagation();e.preventDefault()};
+  document.addEventListener('click',eat,true); setTimeout(()=>document.removeEventListener('click',eat,true),400);
+  if(commit&&d.to!==d.from){const ids=d.ids.slice(), k=ids.splice(d.from,1)[0]; ids.splice(d.to,0,k); htDrop(ids)}
+}
+if(typeof document!=='undefined'&&document.addEventListener){
+  document.addEventListener('pointerdown',htDown,{passive:true});
+  document.addEventListener('pointermove',htMove,{passive:false});
+  document.addEventListener('pointerup',e=>{if(HT&&e.pointerId===HT.id)htEnd(true)});
+  document.addEventListener('pointercancel',e=>{if(HT&&e.pointerId===HT.id)htEnd(false)});
+  /* While a tile is lifted the strip and the page stay still under the finger. */
+  document.addEventListener('touchmove',e=>{if(HT&&HT.live&&e.cancelable)e.preventDefault()},{passive:false});
+  document.addEventListener('contextmenu',e=>{if(HT&&e.target&&e.target.closest&&e.target.closest('.ht-tile'))e.preventDefault()});
 }
 /* The day the training screen marks as next, in the week on screen there, if
    it is this week and not done yet. */

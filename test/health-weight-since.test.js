@@ -2,7 +2,8 @@
    (audit TRK-9, 15 Dec). The weight tile's change is from the weigh-in before
    today's, whatever the gap: it now says which day it is measured from.
    Weigh-ins 84.0 kg on 13 Dec and 83.4 kg on 15 Dec: 83.4 − 84.0 = −0.6 kg,
-   since 13 Dec. Both languages. */
+   since 13 Dec. Both languages. Since the tiles of variant C (Ivan, 20 Dec) the English
+   says "vs 13 Dec": "since" did not fit the tile's one line. */
 const {boot}=require('./probe.js');
 let pass=0,fail=0;
 function t(n,f){return Promise.resolve().then(f).then(function(){console.log('PASS '+n);pass++},function(e){console.log('FAIL '+n+': '+e.message);fail++})}
@@ -17,12 +18,12 @@ async function run(lang,want){
     TAB='health';NAV=[];render();
   });
   await pg.waitForTimeout(300);
-  const cap=await pg.evaluate(function(){const c=document.querySelector('.hday-card[data-k="weight"] .hday-l');return c?c.textContent:null});
+  const cap=await pg.evaluate(function(){const c=document.querySelector('.ht-tile[data-k="weight"] .ht-sub');return c?c.textContent:null});
   await P.close();
   eq(cap,want,'weight tile caption ('+lang+')');
 }
 (async function(){
-  await t('en: "−0.6 kg since 13 Dec"',()=>run('en','−0.6 kg since 13 Dec'));
+  await t('en: "−0.6 kg vs 13 Dec"',()=>run('en','−0.6 kg vs 13 Dec'));
   await t('uk: "−0,6 кг з 13 груд."',()=>run('uk','−0,6 кг з 13 груд.'));
   console.log('\n'+pass+' passed, '+fail+' failed');
   process.exit(fail?1:0);

@@ -435,6 +435,12 @@ const CONTROLS=[
    do:"ST.settings.newDesign=true;ST.settings.tabscHint=false;save();NAV=[];TAB='food';render();const b=()=>document.querySelector('#tabbar button[data-tab=\"food\"]');b().click();b().click()",
    read:"({v:ST.settings.tabscHint,g:tscHintSeen()})",
    also:x=>is(x,{v:true,g:true},'the hint is not kept as seen')},
+  /* the Health day strip (ui/screen-health.js): the order of its tiles, set by holding one and dragging it (Ivan, 20 Dec);
+     htDrop is what the drag calls on letting go. The weight moved to the front; the drawn strip reads it back. */
+  {name:'the order of the Health day strip, the weight tile dragged to the front',
+   do:"ST.settings.newDesign=true;NAV=[];TAB='health';render();const ids=[...document.querySelectorAll('#hdaystrip .ht-tile')].map(x=>x.dataset.k);ids.splice(ids.indexOf('weight'),1);ids.unshift('weight');htDrop(ids)",
+   read:"({v:ST.settings.todayOrder&&ST.settings.todayOrder[0],g:healthCells()[0].k})",
+   also:x=>is(x,{v:'weight',g:'weight'},'the strip did not draw the stored order')},
   /* the crew (ui/crew-look.js): a chat's background */
   {name:'a chat background, Dusk picked in its sheet',
    do:"clBgSet('dusk');closeSheet()",
