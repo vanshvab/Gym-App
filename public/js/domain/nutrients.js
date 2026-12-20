@@ -370,19 +370,44 @@ function cafDrinkName(d){
 function cafDrinkMg(d){const c=cafOfEntry({name:cafDrinkName(d),g:d.g});return c?Math.round(c.mg):0}
 /* How often each drink was logged in the last 60 days, by its name in either
    language: the "More" screen puts the most used first. A read. */
-function cafDrinkUse(){
-  const from=addDays(today(),-60), n={};
-  const names=CAF_DRINKS.map(function(d){
+/* Which drink of More an entry is, by its name in either language (a coffee logged in Ukrainian is still the
+   coffee after the language changes) -> its id, or null. */
+function cafDrinkHay(){
+  return CAF_DRINKS.map(function(d){
     const b=d.base&&typeof baseById==='function'?baseById(d.base):null;
     const e=typeof STR!=='undefined'&&CAF_D_KEY[d.id]?STR[CAF_D_KEY[d.id]]:null;
-    return{id:d.id,hay:b?[b.name,b.en,b.no]:e?[e.en,e.uk]:[]};
+    return{id:d.id,hay:(b?[b.name,b.en,b.no]:e?[e.en,e.uk]:[]).filter(Boolean).map(cafText)};
   });
+}
+function cafDrinkOf(e,hay){
+  if(!e)return null;
+  const s=cafText(e.name), hit=(hay||cafDrinkHay()).find(function(x){return x.hay.indexOf(s)>=0});
+  return hit?hit.id:null;
+}
+/* How often each drink was logged in the 60 days before today: More's order. Today is left out so a tap on
+   the list never moves the row under the finger (Ivan, 20 Dec, variant W: «+» stays on the list). */
+function cafDrinkUse(){
+  const from=addDays(today(),-60), to=today(), n={}, hay=cafDrinkHay();
   (ST.food&&ST.food.log||[]).forEach(function(e){
-    if(!e||e.date<from)return;
-    const s=cafText(e.name), hit=names.find(function(x){return x.hay.some(function(h){return h&&cafText(h)===s})});
-    if(hit)n[hit.id]=(n[hit.id]||0)+1;
+    if(!e||e.date<from||e.date>=to)return;
+    const id=cafDrinkOf(e,hay);
+    if(id)n[id]=(n[id]||0)+1;
   });
   return n;
+}
+/* The day's entries of each drink, newest first: what the back arrow on More takes, one at a time, like the
+   Water card's (Ivan, 20 Dec: «така сама функція повинна бути як з водичкою»). -> {drinkId:[entry,...]} */
+function cafDrinkDay(d){
+  const day=d||today(), hay=cafDrinkHay(), out={};
+  (ST.food&&ST.food.log||[]).forEach(function(e,i){
+    if(!e||e.date!==day)return;
+    const id=cafDrinkOf(e,hay);
+    if(id)(out[id]=out[id]||[]).push({e:e,i:i});
+  });
+  Object.keys(out).forEach(function(k){
+    out[k]=out[k].sort(function(a,b){return((b.e.t||0)-(a.e.t||0))||(b.i-a.i)}).map(function(x){return x.e});
+  });
+  return out;
 }
 /* Log one drink at the time it is added. The entry is the person's, like any
    other: the food log holds it, and Undo / remove go through the food log. */
