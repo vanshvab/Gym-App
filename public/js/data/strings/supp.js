@@ -59,6 +59,10 @@ strings('supp',{
   'err.every':['Every 2 to 90 days','Від 2 до 90 днів'], 'err.days':['Pick at least one day','Обери хоча б один день'],
   'err.cycle':['Weeks on and off: 1 to 52 each','Тижні прийому й перерви: від 1 до 52'], 'err.times':['Set at least one time','Вкажи хоча б один час'],
   'err.stock':['Stock is a number, zero or more','Запас — число від нуля'],
+  'err.caf':['Caffeine a serving: from 1 to {lim} mg, or empty','Кофеїн за порцію: від 1 до {lim} мг або порожньо'],
+  /* a caffeine pill or a pre-workout: asked when it is added (Ivan, 20 Dec) */
+  'own.caf':['Caffeine a serving, mg','Кофеїну за порцію, мг'],
+  'own.cafNote':['Counted on the caffeine card under the water, at the time you take it.','Рахується в картці кофеїну під водою, на час прийому.'],
   /* the day card */
   'card.of':['{done} of {n}','{done} з {n}'], 'card.low':['{name}: about {d} days left — time to buy more','{name}: лишилось приблизно на {d} днів — час докупити'],
   'card.out':['{name}: none left','{name}: закінчилось'], 'card.site':['Next: {s}','Далі: {s}'],

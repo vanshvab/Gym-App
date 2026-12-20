@@ -121,6 +121,8 @@ const SCREENS=[
   {id:'newEx',     go:"NAV=[];newExSheet({})", input:'#nx_name'},
   {id:'exEdit',    go:"NAV=[];newExSheet({id:'s_bench_press'})", input:'#nx_name'},
   {id:'suppOwn',   go:"NAV=[];suppOwn()", input:'#so_n'},
+  /* the caffeine card's More (Ivan, 20 Dec): every source in short groups and an own amount in mg */
+  {id:'cafmore',   go:"NAV=[{screen:'cafmore'}]", input:'#caf_mg'},
   {id:'pick',      go:"NAV=[];pickExercise(function(){})", root:'.srch', input:'#sq'},
   {id:'foodSearch',go:"NAV=[];addFoodSheet()", root:'.srch', input:'#sq'},
   {id:'portion',   go:"NAV=[];openPortion({name:'Tine · Lettmelk 0,5% fett',src:'off',per:{kcal:37,p:3.6,f:0.5,c:4.7},nut:{}})"},   // the amount is on the app's own number pad: no system keyboard to raise

@@ -220,19 +220,37 @@ t('Patterns: without any food logged, caffeine is never guessed and nothing is s
 });
 
 
-/* ---------- the card under the water ---------- */
-t('the card: one line "Caffeine · 335 mg · last 16:10", coloured only past a limit',()=>{
+/* ---------- the card under the water ----------
+   Variant C (Ivan, 20 Dec: «Оцей найбільше мені подобається візуально»): the figure against 400 mg, whether the last
+   dose is clear of bedtime, the day strip, the list behind a row, three drinks in one tap. On a day without caffeine it
+   still shows (the coordinator's decision, 20 Dec: the quick adds have to be reachable), and the switch hides it. */
+t('the card: "335 of 400 mg", late for sleep, "Last 16:10 · 6.8 h before bed", coloured only past a limit',()=>{
   const A=boot(DAY+'T18:00:00'); coffeeDay(A);
   const h=A.caffeineCard();
-  ok(/>Caffeine </.test(h),'the name');
-  ok(/>335 mg · last 16:10</.test(h),'the figure: '+h);
-  ok(/aria-label="Caffeine 335 mg · last 16:10"/.test(h),'one sentence for VoiceOver: '+h);
+  ok(/<b class="wttl">Caffeine<\/b>/.test(h),'the name');
+  ok(/<b class="num">335<\/b> of 400 mg/.test(h),'the figure: 95 + 64 + 63 + 33 + 80 = 335');
+  ok(/aria-label="335 of 400 mg, Late for sleep. Last 16:10 · 6.8 h before bed"/.test(h),'one sentence for VoiceOver');
+  /* 23:00 − 16:10 = 6 h 50 min = 6.83 h, said to one decimal */
+  ok(h.indexOf('Last 16:10 · 6.8 h before bed')>=0,'the last dose and the hours to bed');
+  ok(/5 drinks/.test(h),'the list row counts the five drinks');
   ok(!/cafover/.test(h),'335 mg is under 400 a day and no drink is over 200');
+  is((h.match(/cafQuick\('/g)||[]).length,3,'three drinks in one tap');
 });
-t('no line on a day without caffeine: the card is not drawn at all',()=>{
-  const A=boot(DAY+'T18:00:00');
+t('on a day without caffeine the card still shows 0 and its three drinks',()=>{
+  const A=boot(DAY+'T12:00:00');
   A.addFood({date:DAY,t:600,name:'Chicken breast',g:150,per:{kcal:165,p:31,c:0,f:3.6}});
+  const h=A.caffeineCard();
+  ok(/<b class="num">0<\/b> of 400 mg/.test(h),'0 of 400');
+  ok(h.indexOf('Nothing yet · fine until 15:00')>=0,'23:00 − 8 h = 15:00');
+  is((h.match(/cafQuick\('/g)||[]).length,3,'the three drinks');
+});
+t('switched off, the card is not drawn at all',()=>{
+  const A=boot(DAY+'T18:00:00'); coffeeDay(A);
+  A.ST.settings.cafCard=false;
   is(A.caffeineCard(),'');
+  is(A.cafCardOn(),false);
+  A.ST.settings.cafCard=true;
+  ok(A.caffeineCard().length>0,'on again');
 });
 t('the card turns warn past 400 mg a day: five espressos of 30 ml (5 × 64 = 320) and a cola 330 (33) and a Red Bull 250 (80) = 433',()=>{
   const A=boot(DAY+'T18:00:00');
@@ -250,6 +268,112 @@ t('the (i) sheet lists each drink with its source and says the limits and the be
    'Today: 335 mg of the 400 mg a day','400 mg a day and up to 200 mg at a time','at 60 kg that is 180 mg',
    'Your last caffeine was at 16:10, less than 8 hours before your usual bedtime (23:00)','With bedtime at 23:00, that is by 15:00']
     .forEach(s=>ok(h.indexOf(s)>=0,'missing: '+s));
+});
+
+/* ---------- the drinks of the card and of More (Ivan, 20 Dec) ----------
+   Each figure by hand from S117 and the portion of S118: espresso 30 g × 212/100 = 63.6 → 64; double 60 g → 127.2 → 127;
+   brewed coffee 237 g × 40/100 = 94.8 → 95; americano 240 g, cappuccino 180 g and latte 240 g are one shot, 63;
+   double latte 470 g is round(470/240) = 2 shots, 126; black tea 237 × 20/100 = 47.4 → 47; green 237 × 12/100 = 28.44 → 28;
+   cola 330 × 10/100 = 33; energy drink 250 × 32/100 = 80; 500 → 160. */
+const DRINK_MG={espresso:64,espresso2:127,coffee:95,americano:63,cappuccino:63,latte:63,latte2:126,tea:47,green:28,cola:33,energy:80,energy2:160};
+['en','uk'].forEach(function(lang){
+  t('every drink is counted as its button says ('+lang+')',()=>{
+    const A=boot(DAY+'T07:00:00'); A.ST.settings.lang=lang;
+    is(A.CAF_DRINKS.map(d=>d.id).sort(),Object.keys(DRINK_MG).sort(),'the list');
+    A.CAF_DRINKS.forEach(function(d){
+      is(A.cafDrinkMg(d),DRINK_MG[d.id],d.id+' on the button');
+      const e=A.cafDrinkAdd(d.id,DAY);
+      ok(e,d.id+' logged');
+      is(A.caffeineDay(DAY).items.find(x=>x.id===e.id).mg,DRINK_MG[d.id],d.id+' as counted');
+    });
+    is(A.caffeineDay(DAY).mg,Object.values(DRINK_MG).reduce((a,b)=>a+b,0),'the day');
+  });
+});
+t('a quick drink is a food entry of this minute: a coffee at 07:35 is 237 g of the base list\'s coffee, 2 kcal',()=>{
+  const A=boot(DAY+'T07:35:00');
+  const e=A.cafDrinkAdd('coffee',DAY);
+  is([e.date,e.t,e.g],[DAY,455,237]);
+  is(Math.round(A.dayTotals(DAY).kcal),2,'237 g × 1 kcal / 100 g');
+  is(A.caffeineDay(DAY).last,'07:35');
+});
+t('own amount: 200 mg is 200 mg; 0, −5 and 1 500 mg (past the 1 200 mg the FDA calls toxic) are refused',()=>{
+  const A=boot(DAY+'T09:00:00');
+  is(A.cafOwnAdd(0,DAY),null); is(A.cafOwnAdd(-5,DAY),null); is(A.cafOwnAdd(1500,DAY),null); is(A.cafOwnAdd('abc',DAY),null);
+  ok(A.cafOwnAdd(200,DAY),'200 logged');
+  is(A.caffeineDay(DAY).mg,200);
+  ok(A.cafOwnAdd(1200,DAY),'1 200 is still a dose');
+  is(A.caffeineDay(DAY).mg,1400);
+});
+
+/* ---------- pills and pre-workouts from Supplements (Ivan, 20 Dec: «кофеїн таблетками… предтрен… дружити з
+   карточкою кофеїну») — one record, read by the card, the Supplements' note and the 8-hour rule alike ---------- */
+function pillAndPre(A){
+  const pill=A.suppSaveCustom({n:'Caffeine pill',amount:200,unit:'mg',form:'tablet',sched:{kind:'daily',start:'2026-12-01'},times:['12:00']});
+  const pre=A.suppSaveCustom({n:'Pre-workout',amount:1,unit:'scoops',form:'powder',caf:300,sched:{kind:'daily',start:'2026-12-01'},times:['17:00']});
+  return{pill,pre};
+}
+t('a coffee, a caffeine pill and a pre-workout on one day: 95 + 200 + 300 = 595 mg, last 17:00, late for a 23:00 bed',()=>{
+  const A=boot(DAY+'T18:00:00');
+  const base=A.FOOD_BASE.find(x=>x.base==='coffee');
+  A.addFood({date:DAY,t:480,name:base.name,g:237,per:base.per});
+  const {pill,pre}=pillAndPre(A);
+  is(A.caffeineDay(DAY).mg,95,'not taken yet: nothing from Supplements');
+  A.suppMark(pill.id,DAY,true); A.suppMark(pre.id,DAY,true);
+  const c=A.caffeineDay(DAY);
+  is(c.mg,595,'the day');
+  is(c.items.map(x=>[x.t,x.mg,x.src]),[[480,95,'typical'],[720,200,'supp'],[1020,300,'supp']],'each at its time');
+  is(c.last,'17:00');
+  const L=A.caffeineLate(DAY); is([L.late,L.before],[true,360],'23:00 − 17:00 = 6 h, under 8');
+  /* the card shows the same total, warn: over 400 a day and 300 in one dose */
+  const h=A.caffeineCard(); ok(/<b class="num cafover">595<\/b>/.test(h),'the card');
+  ok(/3 drinks/.test(h),'three on the list');
+  /* Supplements say the same late dose, from the same selector */
+  const n=A.suppNotes().find(x=>x.id==='caffeine'&&x.k==='warn');
+  ok(n,'the late note in Supplements');
+});
+t('no double count: a dose is the supplement\'s tick, a pre-workout without a figure counts nothing, untaking it takes it off',()=>{
+  const A=boot(DAY+'T18:00:00');
+  const {pill}=pillAndPre(A);
+  const bare=A.suppSaveCustom({n:'Pre-workout X',amount:1,unit:'scoops',form:'powder',sched:{kind:'daily',start:'2026-12-01'},times:['16:00']});
+  A.suppMark(pill.id,DAY,true); A.suppMark(bare.id,DAY,true);
+  is(A.caffeineDay(DAY).mg,200,'the pill only; the bare pre-workout has said no mg');
+  is(A.cafSuppMine().find(x=>x.id===bare.id).mg,null,'and More asks for it');
+  is(A.ST.food.log.length,0,'nothing was copied into the food log');
+  A.suppMark(pill.id,DAY,false);
+  is(A.caffeineDay(DAY).mg,0,'marked not taken: off the card');
+  is(A.suppTaken(pill.id,DAY),false,'the same tick in Supplements');
+});
+t('the catalogue\'s caffeine counts by its dose, 200 mg, at its own time',()=>{
+  const A=boot(DAY+'T18:00:00');
+  A.suppAdd('caffeine'); A.suppSet('caffeine',{time:'10:00'});
+  A.suppMark('caffeine',DAY,true);
+  const c=A.caffeineDay(DAY);
+  is([c.mg,c.last],[200,'10:00']);
+});
+t('a serving of caffeine past 1 200 mg in the supplement form is a typing slip: refused',()=>{
+  const A=boot(DAY+'T18:00:00');
+  const o={n:'Pre-workout',amount:1,unit:'scoops',form:'powder',sched:{kind:'daily'},times:['17:00']};
+  is(A.suppCustomError(Object.assign({},o,{caf:5000})),'caf');
+  is(A.suppCustomError(Object.assign({},o,{caf:250})),'');
+  is(A.suppCustomError(Object.assign({},o,{caf:''})),'');
+});
+
+/* ---------- a heavy day never overflows (Ivan, 20 Dec: 5 energy drinks, 4 coffees, 25 espressos) ---------- */
+t('5 energy drinks, 4 coffees and 25 espressos: 2 380 mg, every bar inside the strip, every entry on the list',()=>{
+  const A=boot(DAY+'T22:00:00');
+  const base=A.FOOD_BASE.find(x=>x.base==='coffee');
+  for(let i=0;i<5;i++)A.addFood({date:DAY,t:420+i*150,name:'Energy drink',g:250,per:per0});
+  for(let i=0;i<4;i++)A.addFood({date:DAY,t:450+i*120,name:base.name,g:237,per:base.per});
+  for(let i=0;i<25;i++)A.addFood({date:DAY,t:480+i*30,name:'Espresso',g:30,per:per0});
+  /* 5 × 80 + 4 × 95 + 25 × 64 = 400 + 380 + 1 600 */
+  is(A.caffeineDay(DAY).mg,2380);
+  const h=A.caffeineCard();
+  const hs=[...h.matchAll(/class="cafdose" style="left:([\d.]+)%;height:(\d+)px"/g)].map(m=>[+m[1],+m[2]]);
+  ok(hs.length>0&&hs.length<34,'close doses are one bar: '+hs.length+' bars for 34 drinks');
+  ok(hs.every(x=>x[1]>=5&&x[1]<=22),'no bar taller than the 22 px strip');
+  ok(hs.every(x=>x[0]>=0&&x[0]<=100),'no bar past the strip');
+  A.caffeineInfo(DAY);
+  is((A.__sheetOf().match(/class="cafed"/g)||[]).length,34,'the list holds every one');
 });
 
 /* ---------- reads do not write ---------- */

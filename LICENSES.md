@@ -133,6 +133,8 @@ The barbell glyph is from Tabler Icons, and so are the pictures of the movements
 (`EX_ICON` in `public/js/ui/icons.js`: treadmill, bike, footsteps, kayak, stairs-up, ski-jumping, jump-rope,
 massage, swimming, flame, snowflake, stretching, stretching-2, yoga, walk, run, run-sprint), their
 paths copied verbatim from `@tabler/icons` 3.59.0, `icons/outline/`.
+The caffeine card's cup, mug, bolt and moon (`cafCup`, `cafMug`, `cafBolt`, `cafMoon` in `ICON`) are Tabler's
+`coffee`, `mug`, `bolt` and `moon`, copied the same way.
 https://github.com/tabler/tabler-icons
 
 ```

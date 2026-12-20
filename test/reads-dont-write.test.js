@@ -37,12 +37,12 @@ const SCREENS=[
   "NAV=[{screen:'strategy',params:{}}]", "NAV=[{screen:'learn',params:{}}]",
   "NAV=[{screen:'plans',params:{}}]", "NAV=[{screen:'planFolder',params:{}}]", "NAV=[{screen:'planLook',params:{id:ST.mesos[0].id}}]",
   /* Location (ui/screen-location.js): set, as proposed by the monthly check, and its two searches */
-  "NAV=[{screen:'loc',params:{}}]",
+  "NAV=[{screen:'loc',params:{}}]", "NAV=[{screen:'cafmore',params:{}}]",
   "NAV=[{screen:'loc',params:{cc:'SE'}}]", "NAV=[{screen:'search',params:{id:'locCountry'}}]", "NAV=[{screen:'search',params:{id:'locCity',cc:'NO'}}]",
 ];
 /* Popups that need nothing set up first. */
 const POPUPS=['setSheet','appSheet','notifSheet','gymSheet','dataSheet',
-  'suppPick','phaseSheet','goalsSheet','bwSheet','msSheet','planDraftFirst','planSortSheet','caffeineInfo'];
+  'suppPick','phaseSheet','goalsSheet','bwSheet','msSheet','planDraftFirst','planSortSheet','caffeineInfo','cafGear'];
 
 (async function(){
   /* A place set (Location), so its screen draws its whole self: switches, the line under them, Remove. */

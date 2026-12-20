@@ -386,6 +386,111 @@
   "block": "bpCmp",
   "view": "як є"
  },
+ "cafmore|button|Add Americano, # mg of caffeine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "cafmore",
+  "block": "cafmore",
+  "view": "як є"
+ },
+ "cafmore|button|Add Black tea, # mg of caffeine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "cafmore",
+  "block": "cafmore",
+  "view": "як є"
+ },
+ "cafmore|button|Add Cappuccino, # mg of caffeine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "cafmore",
+  "block": "cafmore",
+  "view": "як є"
+ },
+ "cafmore|button|Add Coffee, black, # mg of caffeine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "cafmore",
+  "block": "cafmore",
+  "view": "як є"
+ },
+ "cafmore|button|Add Cola, # mg of caffeine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "cafmore",
+  "block": "cafmore",
+  "view": "як є"
+ },
+ "cafmore|button|Add Double espresso, # mg of caffeine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "cafmore",
+  "block": "cafmore",
+  "view": "як є"
+ },
+ "cafmore|button|Add Double latte, # mg of caffeine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "cafmore",
+  "block": "cafmore",
+  "view": "як є"
+ },
+ "cafmore|button|Add Energy drink, # mg of caffeine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "cafmore",
+  "block": "cafmore",
+  "view": "як є"
+ },
+ "cafmore|button|Add Energy drink, large, # mg of caffeine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "cafmore",
+  "block": "cafmore",
+  "view": "як є"
+ },
+ "cafmore|button|Add Espresso, # mg of caffeine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "cafmore",
+  "block": "cafmore",
+  "view": "як є"
+ },
+ "cafmore|button|Add Green tea, # mg of caffeine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "cafmore",
+  "block": "cafmore",
+  "view": "як є"
+ },
+ "cafmore|button|Add Latte, # mg of caffeine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "cafmore",
+  "block": "cafmore",
+  "view": "як є"
+ },
+ "cafmore|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "cafmore",
+  "block": "cafmore",
+  "view": "як є"
+ },
+ "cafmore|button|Caffeine pill or pre-workout": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "cafmore",
+  "block": "cafmore",
+  "view": "як є"
+ },
+ "cafmore|textbox|#caf_mg": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "cafmore",
+  "block": "cafmore",
+  "view": "як є"
+ },
  "chat|button|Chats": {
   "tab": "me",
   "mode": null,
@@ -1609,6 +1714,48 @@
   "mode": "gym",
   "screen": "ex",
   "block": "ex",
+  "view": "як є"
+ },
+ "food-caffeine|button|Add Coffee, # mg of caffeine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-caffeine|button|Add Energy, # mg of caffeine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-caffeine|button|Add Espresso, # mg of caffeine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-caffeine|button|Caffeine card settings": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-caffeine|button|Caffeine today": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-caffeine|button|More caffeine sources": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
   "view": "як є"
  },
  "foodSearch|button|Back": {
@@ -4586,6 +4733,48 @@
   "block": "activity",
   "view": "як є"
  },
+ "sheet:caffeine card|button|Bedtime": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "cafGear",
+  "block": "caffeine card",
+  "view": "як є"
+ },
+ "sheet:caffeine card|button|Close": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "cafGear",
+  "block": "caffeine card",
+  "view": "як є"
+ },
+ "sheet:caffeine card|switch|Show on Food": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "cafGear",
+  "block": "caffeine card",
+  "view": "як є"
+ },
+ "sheet:caffeine|button|Close": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "caffeineInfo",
+  "block": "caffeine",
+  "view": "як є"
+ },
+ "sheet:caffeine|button|Edit Espresso": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "caffeineInfo",
+  "block": "caffeine",
+  "view": "як є"
+ },
+ "sheet:caffeine|button|Remove Espresso": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "caffeineInfo",
+  "block": "caffeine",
+  "view": "як є"
+ },
  "sheet:check-in|button|Close": {
   "tab": "food",
   "mode": "log",
@@ -5692,6 +5881,13 @@
   "block": "profile",
   "view": "як є"
  },
+ "sheet:profile|switch|Caffeine card": {
+  "tab": "me",
+  "mode": null,
+  "screen": "profileSheet",
+  "block": "profile",
+  "view": "як є"
+ },
  "sheet:profile|switch|Count warm-up sets in totals": {
   "tab": "me",
   "mode": null,
@@ -5816,6 +6012,13 @@
   "mode": null,
   "screen": "idSheet",
   "block": "profile signed in",
+  "view": "як є"
+ },
+ "sheet:settings signed in|switch|Caffeine card": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setSheet",
+  "block": "settings signed in",
   "view": "як є"
  },
  "sheet:share workout|button|Add a photo": {
@@ -6700,6 +6903,27 @@
   "block": "viewFood",
   "view": "як є"
  },
+ "tab-food|button|Add Coffee, # mg of caffeine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "tab-food|button|Add Energy, # mg of caffeine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "tab-food|button|Add Espresso, # mg of caffeine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
  "tab-food|button|Add food at #": {
   "tab": "food",
   "mode": "log",
@@ -6722,6 +6946,20 @@
   "view": "як є"
  },
  "tab-food|button|By meal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "tab-food|button|Caffeine card settings": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "tab-food|button|Caffeine today": {
   "tab": "food",
   "mode": "log",
   "screen": "viewFood",
@@ -6771,6 +7009,13 @@
   "view": "як є"
  },
  "tab-food|button|Mon": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "tab-food|button|More caffeine sources": {
   "tab": "food",
   "mode": "log",
   "screen": "viewFood",
