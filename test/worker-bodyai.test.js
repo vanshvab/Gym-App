@@ -192,17 +192,23 @@ const GOOD=(o)=>JSON.stringify(Object.assign({refuse:null,range_low:14,range_hig
     }
   });
   /* A timed-out attempt was sent; the provider bills it as a rule. It is
-     counted at its estimate: one photo is 1600 + 600 = 2200 tokens in and the
-     1000 asked for out.
-       Sonnet 0.0022 × 2 + 0.001 × 10 = 0.0044 + 0.01 = 0.0144
-       Opus   0.0022 × 10 + 0.001 × 50 = 0.022 + 0.05 = 0.072
-       three attempts timed out: 0.0144 × 2 + 0.072 = $0.1008 */
+     counted at its estimate (#190's reserve: an image is 1600 tokens, the
+     brief and the request with the retry line are a token per 3.5 characters)
+     and the 1000 asked for out. One photo, so x = 1600 + ⌈chars / 3.5⌉ in:
+       Sonnet x × 2/1M + 0.001 × 10 = 0.000002·x + 0.01
+       Opus   x × 10/1M + 0.001 × 50 = 0.00001·x + 0.05
+       three attempts timed out: 2 Sonnet + 1 Opus = 0.000014·x + 0.07
+     (with the old 600 tokens of text, x = 2200: $0.1008). */
   await t('a body-fat estimate that times out is counted at its estimate, and the person hears "down"',async function(){
+    const M=await import('../worker/body-ai.js');
+    const chars=M.BODYAI_SYSTEM.length+M.bodyAiPrompt(M.bodyAiBody(req(),new Date().getUTCFullYear()),'x').length;
+    const x=1600+Math.ceil(chars/3.5), usd=0.000014*x+0.07;
+    ok(chars>9000,'the brief and the request are '+chars+' characters');
     REPLY='timeout'; const n=SENT.length, before=rows();
     const r=await post(req()); is([r.status,r.data.reason],[200,'bodyai.down']); is(SENT.length-n,3);
     is(rows()-before,1,'a timed-out call left no row');
     const row=lastRow(); is([row.tok_in,row.tok_out,row.tier],[0,0,'failed']);
-    ok(Math.abs(row.usd-0.1008)<1e-9,'cost '+row.usd);
+    ok(Math.abs(row.usd-usd)<1e-9,'cost '+row.usd+', expected '+usd);
   });
   await t('nothing of the photo is kept: no cache row, and the ledger holds only kind, model and tokens',async function(){
     is(W.DB.db.prepare('SELECT COUNT(*) n FROM ai_cache').get().n,0);

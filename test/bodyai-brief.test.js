@@ -120,7 +120,7 @@ const B=ctx.B;
     const six={front:'/9j/'+'A'.repeat(4000),side:'/9j/'+'B'.repeat(4000),back:'/9j/'+'C'.repeat(4000)};
     const body={consent:true,sex:'m',born:1990,height:180,now:six,prev:six,waist:100,neck:40,abdomen:104};
     let tin=null;
-    const dep={json:(o,st)=>({o,st}),aiTables:async()=>{},aiRelease:async()=>{},aiSettle:async()=>{},ageOf:async()=>({cls:'adult'}),
+    const dep={json:(o,st)=>({o,st}),consentNote:async()=>{},consentGranted:async()=>true,aiTables:async()=>{},aiRelease:async()=>{},aiSettle:async()=>{},ageOf:async()=>({cls:'adult'}),
       aiCost:(m,ti)=>{if(tin==null)tin=ti;return 0.01},aiReserve:async()=>({no:'strong',retry:1})};
     const r=await M.bodyAiRoute({AI_IMPORT_KEY:'k'},{id:'u1'},body,dep);
     is(r.st,429,'the stand did not reach the reserve');
