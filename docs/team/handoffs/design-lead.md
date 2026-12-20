@@ -1,5 +1,19 @@
 # 🎨 Design Lead — kit and layout (14 Dec 2026, night)
 
+## Blank bottom bar over the page (20 Dec 2026, bug)
+Ivan, 20 Dec, screen recording of Add caffeine: «Якийсь чорний блок скролиться який перекриває контент. Треба виправити. Всюди де така фігня повторюється.»
+- Cause: `uiBar` (`.k-bar`) is sticky above the tab bar and paints `var(--bg)` with a top line. On a screen whose only bar control is a Save drawn `.k-idle` (hidden until something changes), the bar kept painting: an empty ~70 px slab the list scrolled under.
+- Fix, once, in the kit block of `index.html`: `.k-bar:not(:has(>:not(.k-idle)))` paints nothing and takes no tap; it keeps its place, so nothing jumps when Save appears, and Save brings the surface back.
+- Screens it fixed (found by the new check): cafmore, suppOwn, water, sessEdit, planFolder, planLook; by reading the code also meal edit and the recipe screen (same pattern, not in the lint, not screenshotted).
+- Check: `blank-bar` in `test/layout-lint.test.js` (screens and sheets) — a bar with nothing visible in it that paints a background. With the defect put back it fails on those six screens.
+
+
+## The online mark on a face (20 Dec 2026)
+Ivan, 20 Dec: «Він якийсь незрозуміло працює на кожному елементі… на деяких він transparent, частково на деяких він типу Z-індекс має вищий, ніж сама іконка… Воно має бути всюди виглядати адекватно»; of the picture: «Випускай виправлений значок.»
+- Cause: the outline on a face without a photo (`.avasil`) has a drop-shadow filter, which paints it in a layer above the mark, so the shoulders covered the mark on outline faces and not on photos.
+- `index.html`, one rule by `.cl-dot`: `--dot: clamp(10px,26%,16px)` of the face, bottom-right, `position:relative; z-index:1`, opaque; the ring is a 2.5 px notch masked out of the face (`.cl-face:has(>.cl-dot)>.fava`, mask + composite), so it is whatever surface is behind. Drawn only by `clFace()` (Chats strip and thread rows).
+- Test: `test/online-mark.test.js` (real Worker; uk 13 and en SE, dark and light; on top via elementFromPoint, opacity 1, corner and size ±1 px, the ring's pixel from a real screenshot equals the surface beside the face). Main's CSS put back: 6 fail.
+- Not verified: a real iPhone (mask-composite needs iOS 15.4+).
 
 ## Avatars — rounded squares, a gradient and an outline when there is no photo (20 Dec 2026)
 Ivan, 20 Dec: «мені не подобається, реалізація колом, будь-якої аватарки на будь-якому екрані. Треба зробити, прямокутником, з закругленими краями. Всюди.»; then of people with no photo «вони повинні бути якимсь градієнтом… Але в одній гамі»; of the two variants «саме силует людини, а не ініціали. Так виглядає цікавіше.»; of the online dots «Тоді виправляй».

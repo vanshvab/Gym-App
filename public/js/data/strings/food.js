@@ -872,6 +872,8 @@ strings('food',{
   cafD_energy:    ['Energy drink', 'Енергетик'],
   cafD_energy2:   ['Energy drink, large', 'Енергетик великий'],
   cafPortion:   ['{ml} ml · {mg} mg', '{ml} мл · {mg} мг'],
+  cafToday:     ['today {n}', 'сьогодні {n}'],
+  cafBackA:     ['Take back the last {name}', 'Прибрати останнє: {name}'],
   cafSuppDose:  ['{mg} mg a dose · taken today: {n}', '{mg} мг за прийом · сьогодні: {n}'],
   cafSuppNoMg:  ['How much caffeine a serving? Tap to add it.', 'Скільки кофеїну в порції? Торкнись, щоб додати.'],
   cafSuppAdd:   ['Caffeine pill or pre-workout', 'Таблетки кофеїну чи передтрен'],

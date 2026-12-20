@@ -565,6 +565,10 @@ main{padding-block:8px 44px;
 .cafed button{width:var(--tap);height:var(--tap);display:grid;place-items:center;padding:0;border:0;background:none;color:var(--fg-2)}
 .cafed button.del{color:var(--bad)}
 .cafplus{flex:none;display:grid;place-items:center;color:var(--fg-2)}
+.cafrow{gap:var(--sp-2)}
+.cafadd{flex:1;min-width:0;display:flex;align-items:center;gap:var(--sp-3);min-height:var(--tap);padding:0;background:none;border:0;color:inherit;font:inherit;text-align:left}
+.cafrow .cafplus{width:var(--tap);height:var(--tap);padding:0;background:none;border:0}
+.cafback{flex:none;width:40px;height:40px;min-height:40px;padding:0;display:grid;place-items:center}
 .wfig,.caffig{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-2);min-width:0}
 .wnum,.cafnum{font-size:var(--fs-md);font-weight:500;color:var(--fg-2);white-space:nowrap;min-width:0}
 .wnum b,.cafnum b{font-family:var(--font-brand);font-size:var(--fs-2xl);font-weight:700;letter-spacing:-.02em;color:var(--water)}
@@ -595,9 +599,13 @@ main{padding-block:8px 44px;
 .bdconf{display:flex;flex-direction:column;gap:4px;margin:4px 0 12px;padding:16px;border-radius:14px;background:var(--tile-2)}
 .bdconf b{font-family:var(--font-brand);font-size:var(--fs-lg);font-weight:700}
 .bdconf span{font-size:var(--fs-sm);color:var(--fg-3)}
-.bdue{display:flex;align-items:center;gap:12px;margin-bottom:6px;box-shadow:inset 0 0 0 1px var(--line-strong)}
+/* due check-in: a faint Health tint on the surface, Ivan's exception (20 Dec, A2: «Окей, A2, тоді лишаємо A2») */
+.bdue{display:flex;align-items:center;gap:12px;margin-bottom:6px;--bdue-bg:color-mix(in srgb,var(--acc-health) 12%,var(--tile));background:var(--bdue-bg)}
 .bdue b{display:block;font-size:var(--fs-md)}
-.bdue span:not(.metic){display:block;font-size:var(--fs-xs);color:var(--fg-3);margin-top:2px}
+.bdue span:not(.metic){display:block;font-size:var(--fs-xs);color:var(--fg-2);margin-top:2px}
+.bdue .bdue-ic{position:relative;color:var(--acc-health)}
+.bdue .bdue-bang{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;font-style:normal;font-weight:800;box-shadow:0 0 0 1px var(--bdue-bg)}
+.bdue .bdue-day{display:block;font-style:normal;font-size:var(--fs-xs);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--fg);line-height:16px;margin-bottom:2px}
 .bhead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
 .bhead b{display:block;font-family:var(--font-brand);font-size:30px;font-weight:800;line-height:1}
 .bhead b small{font-family:inherit;font-size:var(--fs-sm);font-weight:600;color:var(--fg-3)}
@@ -1496,8 +1504,20 @@ p.fa-note{margin:0;color:var(--fg-3);font-size:var(--fs-xs);text-align:center}
 .cl-link{margin:0;font-size:var(--fs-xs);color:var(--fg-2);word-break:break-all;text-align:center}
 .cl-invacts{display:flex;gap:var(--sp-2)}
 .cl-invacts .k-btn{flex:1 1 0;min-width:0}
-.cl-dot{align-self:end;justify-self:end;width:14px;height:14px;border-radius:30%;background:var(--ok);box-shadow:0 0 0 2px var(--bg)}
-.cl-thrd .cl-dot{box-shadow:0 0 0 2px var(--tile)}
+/* The online mark: one rule for every face (Ivan, 20 Dec: «Воно має бути всюди виглядати адекватно»). A rounded square
+   in the bottom-right corner, a quarter of the face (10–16 px), always above the face and fully opaque. Its ring is a
+   notch cut out of the face (a mask), so it shows whatever surface is behind — page, card or sheet, dark or light —
+   instead of a ring painted in one guessed colour. The face is masked only when it carries a mark. */
+.cl-face{--dot:clamp(10px,26%,16px);--dot-gap:2.5px}
+.cl-dot{position:relative;z-index:1;align-self:end;justify-self:end;width:var(--dot);height:auto;aspect-ratio:1;border-radius:30%;background:var(--ok);opacity:1}
+.cl-face:has(>.cl-dot)>.fava{
+  -webkit-mask-image:linear-gradient(#000 0 0),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect width='10' height='10' rx='3.6'/%3E%3C/svg%3E");
+          mask-image:linear-gradient(#000 0 0),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect width='10' height='10' rx='3.6'/%3E%3C/svg%3E");
+  -webkit-mask-size:100% 100%,calc(var(--dot) + 2 * var(--dot-gap)) calc(var(--dot) + 2 * var(--dot-gap));
+          mask-size:100% 100%,calc(var(--dot) + 2 * var(--dot-gap)) calc(var(--dot) + 2 * var(--dot-gap));
+  -webkit-mask-position:0 0,right calc(-1 * var(--dot-gap)) bottom calc(-1 * var(--dot-gap));
+          mask-position:0 0,right calc(-1 * var(--dot-gap)) bottom calc(-1 * var(--dot-gap));
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-composite:xor;mask-composite:exclude}
 .fava.cl-headava{width:36px;height:36px;font-size:var(--fs-sm)}
 .cl-runava .fava.cl-ava{width:28px;height:28px;font-size:var(--fs-xs)}
 .cl-who{min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -4398,10 +4418,13 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(env(safe-area-inset-top
 /* The day strip "Today", variant C (Ivan, 20 Dec): small tiles, about two and a third on screen, each
    one button - the icon at the top in its area's hue, the action word, one short line. Hold one to
    drag it (ui/screen-health.js); the lifted tile rises, the others make room. */
-/* The gap is the page's own margin, so a tile snapped to the edge leaves no sliver of the one before it; the
-   spacer at the end lets the last tile snap to the edge too (the same two rules as the cards before). */
-.ht-strip{gap:max(18px,env(safe-area-inset-left,0px));scroll-padding:0 max(18px,env(safe-area-inset-left,0px))}
-.ht-strip::after{content:'';flex:0 0 calc(100% - 146px - max(18px,env(safe-area-inset-left,0px)))}
+/* Tiles a step closer (Ivan, 20 Dec: «дуже великі відступи між іконками… трошки меншими»), and the strip ends
+   at the last tile plus the page margin, no empty room after it («коли ти долистуєш до кінця, у тебе ще місце на
+   дві плитки. Навіщо?»). A tile snaps with the gap before it, so no sliver of the one before shows; the first
+   snaps at the page margin, where it rests. */
+.ht-strip{gap:var(--sp-3);scroll-padding:0}
+.ht-strip>.ht-tile{scroll-margin-left:var(--sp-3)}
+.ht-strip>.ht-tile:first-child{scroll-margin-left:max(18px,env(safe-area-inset-left,0px))}
 .ht-tile{flex:0 0 146px;height:112px;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:space-between;
   padding:14px;border-radius:var(--r);background:var(--tile);color:var(--fg);text-align:left;min-width:0;
   -webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -4531,6 +4554,11 @@ input[data-sug]{color:var(--ph)!important;font-weight:400!important}
   margin-left:calc(-1 * max(18px,env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(18px,env(safe-area-inset-right,0px)));
   padding:var(--sp-3) max(18px,env(safe-area-inset-right,0px)) calc(var(--sp-3) + var(--safe-b)) max(18px,env(safe-area-inset-left,0px));
   background:var(--bg);border-top:1px solid var(--line)}
+/* A bar whose every control is still .k-idle (its Save waits for a change) keeps
+   its place, so nothing jumps when Save appears, but paints nothing and takes
+   no tap: the page scrolls on under it. Ivan, 20 Dec, Add caffeine: «Якийсь
+   чорний блок скролиться який перекриває контент». layout-lint: blank-bar. */
+.k-bar:not(:has(>:not(.k-idle))){background:transparent;border-top-color:transparent;pointer-events:none}
 /* With the keyboard up (iOS lays it over the page) the page gets the
    keyboard's height at its end, so its last line can still be scrolled above
    the bar; 0 otherwise. */
