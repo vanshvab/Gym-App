@@ -496,7 +496,7 @@ function restStep(d){
   const el=$('#p_rest'); if(el)el.textContent=fmtRest(PREST);
   ST.settings.rest=PREST; save();
 }
-/* Sex, not set yet (Ivan, 20 Dec, variant C: «Я б обрав би варіант… C, напевно»): the row opens a short choice;
+/* Sex, not set yet (Ivan picked variant C of the mockups, 20 Dec): the row opens a short choice;
    the pick waits on the row for Save, which asks to confirm it, as it is set once. */
 function sexAsk(){
   const r=$('#p_sx'), cur=r?r.dataset.v:'';
