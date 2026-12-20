@@ -28,6 +28,9 @@ const apiSay=(k,p)=>typeof t==='function'?t(k,p):k;
 const SRV_SAY={'social.many':'net.tooMany'};
 async function api(path,opts){
   opts=opts||{};
+  /* An AI feature the person turned off answers here, as the Worker would, and nothing is sent (data/ai-feat.js). */
+  const featOff=typeof aiFeatGate==='function'?aiFeatGate(path):null;
+  if(featOff)return featOff;
   const h=Object.assign({},opts.headers||{});
   if(opts.body!==undefined){h['content-type']='application/json';opts.body=JSON.stringify(opts.body)}
   if(CL().token)h.authorization='Bearer '+CL().token;
