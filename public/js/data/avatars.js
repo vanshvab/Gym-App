@@ -75,11 +75,24 @@ function avaModDraw(){
   const el=document.getElementById('avamod'); if(el)el.innerHTML=avaModLine();
 }
 
-/* A friend's photo as an avatar span: the initial now, the picture once it
+/* A friend's photo as an avatar span: the outline on their gradient now, the picture once it
    is here. */
 function avaFor(handle,name,v,cls){
-  const ini=esc(String(name||handle||'?').trim().charAt(0).toUpperCase());
-  return'<span class="fava'+(cls?' '+cls:'')+'"'+(v?' data-ava="'+esc(handle)+':'+(+v)+'"':'')+' aria-hidden="true">'+ini+'</span>';
+  return'<span class="fava '+avaTint(handle||name)+(cls?' '+cls:'')+'"'+(v?' data-ava="'+esc(handle)+':'+(+v)+'"':'')+' aria-hidden="true">'+avaBlank()+'</span>';
+}
+/* Someone with no photo of their own: a person's outline on one of eight
+   gradients (index.html .ag0–.ag7), always the same one for the same person —
+   picked from their nickname, so every device and every screen agree.
+   Ivan, 20 Dec: «якщо фотографія не завантажена власна… вони повинні бути
+   якимсь градієнтом. За типу значком профіля… Але в одній гамі»; of the two
+   variants: «саме силует людини, а не ініціали. Так виглядає цікавіше.» */
+function avaTint(seed){
+  const s=String(seed||'').toLowerCase(); let h=0;
+  for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;
+  return'ag'+(h%8);
+}
+function avaBlank(){
+  return'<svg class="avasil" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="25" r="12"/><path d="M8 66c0-14 10.7-24 24-24s24 10 24 24z"/></svg>';
 }
 const AVAMEM={};                       // handle → {v, url} for this session
 const avaStoreKey=h=>'ava-'+h;

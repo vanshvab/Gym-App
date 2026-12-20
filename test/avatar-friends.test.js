@@ -87,7 +87,7 @@ const SIGNIN=u=>`CL().token=${JSON.stringify(u.token)};CL().user={handle:${JSON.
   const shows=async function(){
     await B.page.waitForFunction(()=>document.querySelector('.fava'),null,{timeout:8000});
     await B.page.waitForTimeout(600);
-    return B.page.evaluate(function(){return[...document.querySelectorAll('.fava')].map(e=>{const i=e.querySelector('img');return i?i.src.split(',')[1]:'text:'+e.textContent})});
+    return B.page.evaluate(function(){return[...document.querySelectorAll('.fava')].map(e=>{const i=e.querySelector('img');return i?i.src.split(',')[1]:'blank:'+(e.className.match(/\bag\d\b/)||[''])[0]+':'+(e.querySelector('svg.avasil')?'outline':'text '+e.textContent)})});
   };
   await B.screen("TAB='crew';CREW='feed';CREWDATA={};NAV=[]",'.crewseg');
   const feed=await shows();
@@ -103,7 +103,8 @@ const SIGNIN=u=>`CL().token=${JSON.stringify(u.token)};CL().user={handle:${JSON.
   await B.page.reload({waitUntil:'load'});await B.page.waitForTimeout(700);
   await B.screen("TAB='crew';CREW='friends';CREWDATA={};NAV=[]",'.crewseg');
   const gone=await shows();
-  t('removed, and after a reload she sees his initial instead',function(){is(gone,['text:I'])});
+  /* no photo: the outline on his gradient — avaTint('ivan'): h=h*31+code per letter (i105 v118 a97 n110) = 3244570, mod 8 = 2 */
+  t('removed, and after a reload she sees the outline on his own gradient instead',function(){is(gone,['blank:ag2:outline'])});
 
   /* A picture the server will not take (a PNG): said once, not retried forever. */
   const png=fs.readFileSync(path.join(__dirname,'..','public','icon-180.png')).toString('base64');
