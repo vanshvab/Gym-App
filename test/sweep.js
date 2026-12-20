@@ -86,6 +86,8 @@ const SHEETS=[
   ['import files',   'importFilesSheet'],
   ['import',         'importSheet'],
   ['new food',       'newFoodSheet'],
+  /* the food search's Own: own food or own dish (Ivan's variant C, 20 Dec) */
+  ['food own',       'foodOwnSheet'],
   ['partial days',   'partialDaysSheet'],
   ['label camera',   'scanSheet', "'label'"],
   ['profile',        'profileSheet'],
