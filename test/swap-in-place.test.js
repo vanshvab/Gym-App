@@ -4,11 +4,13 @@
    incline stayed with all its sets and the bench appeared under it).
 
    Through the running app, both ways in — a row of the swap screen and the
-   full search — on iPhone 13: with no set done the swap is in place at once;
-   with sets done one short question comes first, and "Replace everything"
-   leaves the same number of movements with the new one at the same place,
-   while "Keep" is the old split, chosen. Afterwards the logger is open and
-   the swapped movement is on screen. */
+   full search — on iPhone 13. The reason asked first decides how; there is no
+   second question (Ivan, 15 Dec: «Навіщо мені 2 варіанти?»). "Logged the
+   wrong exercise" moves every set in place, done ones as logged, and counts
+   toward no swap statistics; any other reason with sets done keeps them under
+   the old movement and puts the new one right after it; with nothing done the
+   swap is in place. Afterwards the logger is open and the swapped movement is
+   on screen. */
 const {boot}=require('./probe.js');
 let pass=0,fail=0;
 async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
@@ -38,8 +40,12 @@ function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     const openSwap=()=>pg.evaluate(()=>{go('swap',{ei:1})});
     const cand=()=>pg.evaluate(()=>SWAP_UI.rule[0]&&SWAP_UI.rule[0].id);
 
+    const why=k=>pg.evaluate(k=>swapWhy(k),k);
+    const noSheet=()=>pg.evaluate(()=>!document.querySelector('#scrim .sheetc'));
+
     await t('no set done: a row of the swap screen swaps in place at once · '+lang,async()=>{
       const s=await fresh(0);await openSwap();await wait();
+      await why('plain');await wait();
       const id=await cand();ok(id,'no candidates — the case is out of date');
       await pg.evaluate(id=>swapTake(id),id);await wait(400);
       const a=await after();
@@ -47,39 +53,50 @@ function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       is([a.top,a.n,a.ex[1]],['log',s.n,id]);
     });
 
-    await t('sets done, a row of the swap screen, "Replace everything": in place, the done sets with it · '+lang,async()=>{
-      const s=await fresh(2);await openSwap();await wait();
-      const id=await cand();
-      await pg.evaluate(id=>swapTake(id),id);await wait();
-      const q=await pg.evaluate(()=>{const r=document.querySelectorAll('#scrim .sheetc .k-row, #scrim .sheetc [onclick*="swapApply"]');return{n:r.length,txt:(document.querySelector('#scrim .sheetc')||{}).innerText||''}});
-      ok(q.n>=2&&/2/.test(q.txt),'no question about the 2 done sets: '+q.txt);
-      await pg.click('#scrim .sheetc [onclick*="\'all\'"]');await wait(500);
-      const a=await after();
-      is([a.top,a.n,a.ex[1],a.was],['log',s.n,id,s.ex],'not in place');
-      is(a.sets.filter(Boolean).length,2,'the done sets were lost');
-      ok(a.inView,'the swapped movement is not on screen');
+    await t('the reasons list opens with "Logged the wrong exercise" · '+lang,async()=>{
+      await fresh(0);await openSwap();await wait();
+      const first=await pg.evaluate(()=>{const r=document.querySelector('[onclick^="swapWhy("]');return r&&r.getAttribute('onclick')});
+      is(first,"swapWhy('wrong')");
     });
 
-    await t('sets done, through the search, "Replace everything": in place too · '+lang,async()=>{
+    await t('a bench press logged as the wrong exercise lost its done sets when replaced: a row moves them all, no question · '+lang,async()=>{
+      const s=await fresh(2);await openSwap();await wait();
+      await pg.evaluate(()=>{ST.profile.swapRun=undefined});
+      await why('wrong');await wait();
+      const id=await cand();ok(id,'no candidates — the case is out of date');
+      await pg.evaluate(id=>swapTake(id),id);await wait(500);
+      ok(await noSheet(),'a second question was asked');
+      const a=await after();
+      is([a.top,a.n,a.ex[1]],['log',s.n,id],'not in place');
+      is(a.sets.filter(Boolean).length,2,'the done sets were lost');
+      ok(a.was==null,'a corrected log reads as a swap: '+a.was);
+      ok(a.inView,'the swapped movement is not on screen');
+      is(await pg.evaluate(()=>ST.profile.swapRun==null||!Object.keys(ST.profile.swapRun).length),true,'a correction was counted as a swap');
+    });
+
+    await t('the wrong exercise, through the search: in place too, every done set with it · '+lang,async()=>{
       const s=await fresh(3);await openSwap();await wait();
+      await why('wrong');await wait();
       await pg.evaluate(()=>swapSearch());await wait();
       ok(await pg.evaluate(()=>document.body.classList.contains('search-open')),'the search did not open');
       const id=await pg.evaluate(()=>['s_bench_press','s_dumbbell_bench_press','s_back_squat'].find(x=>exById(x)&&x!==ST.draft.entries[1].exId&&!ST.draft.entries.some(e=>e.exId===x)));
       ok(id,'no movement to search for — the case is out of date');
-      await pg.evaluate(id=>pickTake(id),id);await wait();
-      await pg.click('#scrim .sheetc [onclick*="\'all\'"]');await wait(500);
+      await pg.evaluate(id=>pickTake(id),id);await wait(500);
+      ok(await noSheet(),'a second question was asked');
       const a=await after();
       is([a.top,a.n,a.ex[1]],['log',s.n,id],'the search path added a movement');
       is(a.sets.filter(Boolean).length,3,'the done sets were lost');
     });
 
-    await t('sets done, "Keep the done sets": the old one keeps them, the new one right after · '+lang,async()=>{
+    await t('the equipment is busy with sets done: the old one keeps them, the new one right after, no question · '+lang,async()=>{
       const s=await fresh(2);await openSwap();await wait();
-      const id=await cand();
-      await pg.evaluate(id=>swapTake(id),id);await wait();
-      await pg.click('#scrim .sheetc [onclick*="\'keep\'"]');await wait(500);
+      await why('busy');await wait();
+      const id=await cand();ok(id,'no candidates — the case is out of date');
+      await pg.evaluate(id=>swapTake(id),id);await wait(500);
+      ok(await noSheet(),'a second question was asked');
       const a=await after();
       is([a.top,a.n,a.ex[1],a.ex[2]],['log',s.n+1,s.ex,id]);
+      is(a.sets.filter(Boolean).length,2,'the done sets left the movement they were done on');
     });
 
     await t('nothing threw · '+lang,async()=>ok(P.clean(),P.errors.join(' ; ')));

@@ -36,7 +36,7 @@ function viewSwap(p){
 /* The first step: why. One list of rows, no popup: what the swap changes
    depends on the answer (domain/swap.js, swapReasons). */
 function swapWhyView(en){
-  const WORDS={later:['swap.rLater','swap.rLaterSub'],busy:['swap.rBusy','swap.rBusySub'],gone:['swap.rGone','swap.rGoneSub'],
+  const WORDS={wrong:['swap.rWrong','swap.rWrongSub'],later:['swap.rLater','swap.rLaterSub'],busy:['swap.rBusy','swap.rBusySub'],gone:['swap.rGone','swap.rGoneSub'],
     hurts:['swap.rHurts','swap.rHurtsSub'],nofeel:['swap.rNofeel','swap.rNofeelSub'],plain:['swap.rPlain','swap.rPlainSub']};
   const rows=swapReasons(en.exId).map(k=>
     uiRow({label:esc(t(WORDS[k][0])),sub:esc(t(WORDS[k][1])),raw:true,chev:true,cls:'wk-wrap',onclick:"swapWhy('"+k+"')"}));
@@ -123,30 +123,25 @@ function swapSearch(){
   const ei=SWAP_UI.ei;
   pickExercise(function(id){swapPick(ei,id)});
 }
-/* The swap is in place. With sets already done, one short question first:
-   move them with it, or keep them under the old movement and put the new one
-   after it (domain/swap.js draftSwap). A choice of two, no typing: a popup
-   over this screen, never over another popup. */
+/* The reason decides how, never a second question (дозвіл Івана, 15 Dec:
+   «Навіщо мені 2 варіанти?» — the two-option sheet that asked "move the done
+   sets or keep them" was removed). "Logged the wrong exercise" moves every
+   set; any other reason keeps the done sets where they were done
+   (domain/swap.js swapHow). */
 function swapPick(ei,id){
   const d=ST.draft, en=d&&d.entries&&d.entries[ei];
   if(!en||!exById(id)||en.exId===id)return;
-  const n=en.sets.filter(s=>s.done).length;
-  if(!n){swapApply(ei,id,'all');return}
-  const q="'"+esc(id)+"'", nw=exShown(exById(id)), old=exShown(exById(en.exId));
-  sheet('<h3>'+esc(t('swapq.title',{n}))+'</h3>'+
-    uiList([
-      uiRow({label:esc(t('swapq.all')),sub:esc(t('swapq.allSub',{name:nw})),raw:true,chev:true,cls:'wk-wrap',onclick:'swapApply('+ei+','+q+",'all')"}),
-      uiRow({label:esc(t('swapq.keep',{name:old})),sub:esc(t('swapq.keepSub',{name:nw})),raw:true,chev:true,cls:'wk-wrap',onclick:'swapApply('+ei+','+q+",'keep')"})]));
+  swapApply(ei,id,swapHow(en,SWAP_UI.why));
 }
 function swapApply(ei,id,how){
   const d=ST.draft, from=d.entries[ei]&&d.entries[ei].exId;
   const at=draftSwap(d,ei,id,how);
   if(at<0)return;
   const m=ST.mesos.find(x=>x.id===d.mesoId), gone=SWAP_UI.gone, rec=gone?swapGone(m,from,id):null;
-  /* The slot's planned movement, to count how often it is replaced by the same one. */
-  const planned=d.entries[at].was||from, run=gone?{ask:false}:swapNote(planned,id);
+  /* The slot's planned movement, to count how often it is replaced by the same
+     one. A wrong log corrected is not a swap: it is not counted. */
+  const planned=d.entries[at].was||from, run=gone||how==='wrong'?{ask:false}:swapNote(planned,id);
   save();
-  if($('#scrim .sheetc'))closeSheet();
   SWAP_UI.ei=-1;SWAP_UI.from='';
   back();
   if(gone)toast(t('swap.goneDone'),{action:{label:t('swap.undo'),fn:function(){swapGoneUndo(m,rec);toast(t('swap.goneBlock')+' ✕',{kind:'info'})}}});

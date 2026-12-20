@@ -179,18 +179,35 @@ export async function garminConnect(env, url, me) {
     .bind(state, me.id, verifier, t, t + FLOW_TTL).run();
   const q = new URLSearchParams({ response_type: 'code', client_id: c.clientId, code_challenge: b64url(await sha256Raw(verifier)),
     code_challenge_method: 'S256', redirect_uri: url.origin + '/api/integrations/garmin/oauth/callback', state });
-  return out({ url: c.authUrl + '?' + q.toString() });
+  /* The state is also pinned to this browser, for as long as the flow lives:
+     the callback links a Garmin account only in the browser that asked, so a
+     consent link started by one account and approved in another person's
+     browser links nothing. Lax rides along on Garmin's redirect back. */
+  const res = out({ url: c.authUrl + '?' + q.toString() });
+  res.headers.append('set-cookie', `${GM_STATE_COOKIE}=${state}; Path=/api/integrations/garmin; Max-Age=${Math.round(FLOW_TTL / 1000)}; HttpOnly; Secure; SameSite=Lax`);
+  return res;
+}
+export const GM_STATE_COOKIE = 'oh_gm';
+const GM_CLEAR = `${GM_STATE_COOKIE}=; Path=/api/integrations/garmin; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
+/* The state from a Cookie header, or ''. */
+export function gmStateFromCookie(header) {
+  const m = String(header || '').match(new RegExp('(?:^|;\\s*)' + GM_STATE_COOKIE + '=([0-9a-f]{16,128})'));
+  return m ? m[1] : '';
 }
 
 /* Garmin sends the browser back here. Always a redirect into the app, with
    a word saying how it went; never a page of its own. */
-export async function garminCallback(env, url, later) {
-  const back = s => new Response(null, { status: 303, headers: { location: '/?garmin=' + s } });
+export async function garminCallback(env, url, later, cookieState) {
+  /* The pin is spent either way. */
+  const back = s => new Response(null, { status: 303, headers: { location: '/?garmin=' + s, 'set-cookie': GM_CLEAR } });
   const c = garminConfig(env);
   if (!starterReady(c)) return back('error');
   await garminTables(env);
   const state = url.searchParams.get('state') || '', code = url.searchParams.get('code') || '';
   if (!state) return back('error');
+  /* Not the browser that started this connection: nothing is linked, and the
+     flow is left for the browser that did. */
+  if (!cookieState || !sameHex(cookieState, state)) return back('expired');
   const flow = await env.DB.prepare('SELECT * FROM garmin_oauth_flow WHERE state = ?1').bind(state).first();
   if (!flow || flow.used_at || flow.expires_at < now()) return back('expired');
   const used = await env.DB.prepare('UPDATE garmin_oauth_flow SET used_at = ?1 WHERE state = ?2 AND used_at IS NULL').bind(now(), state).run();

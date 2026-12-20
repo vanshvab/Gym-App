@@ -268,7 +268,7 @@ const topSet=(en,date)=>{
 /* Tonnage of one exercise in one session. Kept for the exercise screen only:
    within a single movement it tracks work capacity; across movements, or as a
    measure of stimulus, it means little (see stimulus.js). */
-const volOf=en=>sum(workSets(en).map(s=>(s.w||0)*(s.reps||0)));
+const volOf=en=>sum(workSets(en).map(s=>setTon(en.exId,s)));   /* an assisted movement's help is not tonnage (audit TRK-4) */
 
 /* The last real performance of a movement. A deload week and a recovery
    session are deliberately easy, so neither is something to progress from. */

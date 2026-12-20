@@ -9,8 +9,6 @@
  "ex|seg|div.card.exbody>div#bm6>div.bmsw",
  "ex|seg|div.k-body>div.card.exprog>div.seg.exseg",
  "ex|spill|div.card.exprog>div.seg.exseg>button",
- "ex|tap|div#bm2>div.bmsw>button",
- "ex|tap|div#bm6>div.bmsw>button",
  "ex|tap|div.card.exprog>div.seg.exseg>button",
  "foodSearch|tap|div#slocal>div.fcats>button.pill",
  "lib|old-back|button.backlink",
@@ -60,14 +58,11 @@
  "tab-me|tap|div.sechead>button.seclink",
  "tab-prog|seg|div.vcbody>div#bm1>div.bmsw",
  "tab-prog|seg|div.vcbody>div#bm5>div.bmsw",
- "tab-prog|tap|div#bm1>div.bmsw>button",
- "tab-prog|tap|div#bm5>div.bmsw>button",
  "tab-prog|tap|div#vcdetail>div.vcfoot>button.iconbtn.plain",
  "tab-prog|tap|div.vchart>div.vcweek>button.iconbtn.sm",
  "tab-prog|tap|div.vcticks>span.r.tr>button.abbr",
  "tab-prog|tap|div.vcticks>span.tl>button.abbr",
  "tab-prog|tap|div.vcticks>span>button.abbr",
  "tab-train|seg|div.bento>div.tile.w2>div.seg",
- "tab-train|spill|div.bento>div.tile.tall>div.cap",
  "tab-train|tap|div.spread.acthead>div.row>button.iconbtn.sm"
 ]
