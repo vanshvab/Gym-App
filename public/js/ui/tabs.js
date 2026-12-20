@@ -243,7 +243,7 @@ function tscItemAt(x,y){
 }
 function tscWire(bar){
   bar.addEventListener('pointerdown',function(e){
-    if(TSC_OPEN||!ndOn()||(e.button!=null&&e.button>0))return;
+    if(TSC_OPEN||(e.button!=null&&e.button>0))return;
     const b=e.target&&e.target.closest&&e.target.closest('button[data-tab]'); if(!b||!TSC[b.dataset.tab])return;
     tscPressEnd();
     const p={tab:b.dataset.tab,btn:b,x:e.clientX,y:e.clientY,id:e.pointerId};
@@ -280,12 +280,12 @@ function tscWire(bar){
   bar.addEventListener('click',function(e){
     const b=e.target&&e.target.closest&&e.target.closest('button[data-tab]');
     if(TSC_OPEN){e.stopPropagation();e.preventDefault();tscClose(true);return}
-    if(!b||!ndOn()||b.dataset.tab!==TAB||!TSC[b.dataset.tab])return;
+    if(!b||b.dataset.tab!==TAB||!TSC[b.dataset.tab])return;
     if(++TSC_SAME>=2&&!tscHintSeen())tscHint();
   },true);
   /* A right click, a long press where the browser reports it as one, the menu key: the same menu. */
   bar.addEventListener('contextmenu',function(e){
-    const b=e.target&&e.target.closest&&e.target.closest('button[data-tab]'); if(!b||!ndOn()||!TSC[b.dataset.tab])return;
+    const b=e.target&&e.target.closest&&e.target.closest('button[data-tab]'); if(!b||!TSC[b.dataset.tab])return;
     e.preventDefault();
     if(TSC_OPEN)return;
     tscPressEnd();tscOpen(b.dataset.tab,{});
@@ -300,7 +300,7 @@ function tscHint(){
    (its scrim covers the bar anyway) the hold does nothing. */
 function tscOpen(tab,o){
   o=o||{};
-  if(TSC_OPEN||!ndOn()||(typeof SHEET!=='undefined'&&SHEET))return false;
+  if(TSC_OPEN||(typeof SHEET!=='undefined'&&SHEET))return false;
   const bar=$('#tabbar'), btn=bar&&bar.querySelector('button[data-tab="'+tab+'"]'), list=tscItems(tab);
   if(!btn||!list.length)return false;
   const x=tabOf(tab), area=(x&&x.area)||'more';
