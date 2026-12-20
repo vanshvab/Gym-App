@@ -1302,6 +1302,51 @@ const OA_DEPS = { userForEmail, userById: (e, id) =>
   e.DB.prepare('SELECT * FROM users WHERE id = ?1').bind(id).first() };
 /* Deleting the account: the letter with its code. */
 const ERASE_DEP = env => ({ mail: (to, code, lang) => sendEraseEmail(env, to, code, lang) });
+/* A post as the feed and the post screen give it. `whole`: every set of every
+   movement, each only {w, r, k, pr} — weight (for a body-weight movement the
+   added kilos, `bw`; for an assisted one the help, `asst`), reps, the kind
+   (w warm-up, d drop, f failure) and a record mark. The feed carries the
+   movements' names and set counts only. */
+const POST_EX_FEED = 6;                     // movements a feed card receives; the card draws 3 and counts the rest
+const POST_SETS_MAX = 40;                   // sets per movement on the post screen
+const KINDS = { w: 1, d: 1, f: 1 };
+function postSet(x) {
+  const w = +(x && x.w), r = +(x && x.r);
+  return {
+    w: Number.isFinite(w) && w >= 0 && w < 2000 ? Math.round(w * 100) / 100 : 0,
+    r: Number.isFinite(r) && r >= 0 && r < 1000 ? Math.round(r) : 0,
+    k: KINDS[x && x.k] ? x.k : '', pr: x && x.pr === 1 ? 1 : 0,
+  };
+}
+function postEx(x, whole) {
+  const o = { id: typeof x.id === 'string' ? x.id.slice(0, 80) : undefined, name: String(x.name || '').slice(0, 120), sets: x.sets | 0 };
+  if (whole) {
+    if (x.bw === 1) o.bw = 1;
+    if (x.asst === 1) o.asst = 1;
+    if (Array.isArray(x.rows)) o.rows = x.rows.slice(0, POST_SETS_MAX).map(postSet);
+  }
+  return o;
+}
+function postRow(r, me, chat, whole) {
+  let p = {}; try { p = JSON.parse(r.payload) || {}; } catch { p = {}; }
+  const ex = Array.isArray(p.exercises) ? p.exercises.filter(x => x && typeof x === 'object') : [];
+  return {
+    /* The photo is a friend's to see (worker/avatar.js): someone only followed shows the letter. */
+    id: r.id, mine: r.user_id === me.id, friend: !!r.friend, handle: r.handle, name: r.name || r.handle,
+    ava: r.ava != null && (r.friend || r.user_id === me.id) ? r.ava : null,
+    date: r.date, at: r.created_at, title: r.title, meso: r.meso, week: r.week,
+    duration_min: r.duration_min, volume_kg: r.volume_kg, sets: r.sets,
+    likes: r.likes, liked: !!r.liked, comments: r.comments,
+    // Stimulating reps travel in the payload; rows written before them have none.
+    stim: Number.isFinite(p.stim) ? p.stim : null,
+    exercises: (whole ? ex : ex.slice(0, POST_EX_FEED)).map(x => postEx(x, whole)),
+    ex_n: ex.length,
+    // Lifts with a new record in the session (data/api.js toPayload); older rows have none.
+    prs: Number.isFinite(p.prs) ? p.prs : null,
+    chat: r.user_id === me.id ? null : r.friend ? 'friend' : (chat || null),
+  };
+}
+
 /* Who may see a workout: oneself, a friend, an accepted follower (worker/social.js). */
 const canSee = (env, a, b) => canSeeWorkouts(env, a, b, areFriends);
 const SAFETY_DEP = { areFriends, canSee, ownerAlert };
@@ -1753,26 +1798,35 @@ const ROUTES = checkRoutes([
     /* Whether I may write to each author not a friend: follow, then a yes, then the chat. */
     const chat = {};
     for (const r of results || []) if (!r.friend && r.user_id !== me.id && !(r.user_id in chat)) chat[r.user_id] = await chatStateOf(env, me, r.user_id);
-    return json({
-      feed: (results || []).map(r => {
-        let p = {}; try { p = JSON.parse(r.payload) || {}; } catch { p = {}; }
-        return {
-          /* The photo is a friend's to see (worker/avatar.js): someone only followed shows the letter. */
-          id: r.id, mine: r.user_id === me.id, friend: !!r.friend, handle: r.handle, name: r.name || r.handle,
-          ava: r.ava != null && (r.friend || r.user_id === me.id) ? r.ava : null,
-          date: r.date, at: r.created_at, title: r.title, meso: r.meso, week: r.week,
-          duration_min: r.duration_min, volume_kg: r.volume_kg, sets: r.sets,
-          likes: r.likes, liked: !!r.liked, comments: r.comments,
-          // Stimulating reps travel in the payload; rows written before them have none.
-          stim: Number.isFinite(p.stim) ? p.stim : null,
-          exercises: (Array.isArray(p.exercises) ? p.exercises : []).slice(0, 6),
-          ex_n: Array.isArray(p.exercises) ? p.exercises.length : 0,
-          // Lifts with a new record in the session (data/api.js toPayload); older rows have none.
-          prs: Number.isFinite(p.prs) ? p.prs : null,
-          chat: r.user_id === me.id ? null : r.friend ? 'friend' : chat[r.user_id],
-        };
-      }),
-    });
+    return json({ feed: (results || []).map(r => postRow(r, me, chat[r.user_id])) });
+  } },
+
+  /* One post, whole: every set as it was done, for the post screen. Served
+     exactly where the feed would serve it (canSee); otherwise nobody by that
+     id. Each set says only weight, reps, kind and a record mark — the body
+     weight is never in it: a weighted pull-up's set is the added kilos. */
+  { method: 'GET', path: 'workout', auth: 'user', handler: async ({ env, url, me }) => {
+    await avatarTables(env); await safetyTables(env); await socialTables(env);
+    const id = String(url.searchParams.get('id') || '').slice(0, 40);
+    const r = id && await env.DB.prepare(
+      `SELECT w.id, w.user_id, w.date, w.title, w.meso, w.week, w.duration_min, w.volume_kg, w.sets,
+              w.payload, w.created_at, u.handle, u.name, a.v AS ava,
+              EXISTS (SELECT 1 FROM friends fr WHERE fr.user_id = ?2 AND fr.friend_id = w.user_id AND fr.status = 'accepted') AS friend,
+              (SELECT COUNT(*) FROM likes l WHERE l.workout_id = w.id) AS likes,
+              (SELECT COUNT(*) FROM likes l WHERE l.workout_id = w.id AND l.user_id = ?2) AS liked,
+              (SELECT COUNT(*) FROM comments c WHERE c.workout_id = w.id AND ${notBlockedSql('c.user_id', '?2')}) AS comments
+       FROM workouts w JOIN users u ON u.id = w.user_id LEFT JOIN avatars a ON a.user_id = w.user_id
+       WHERE w.id = ?1`
+    ).bind(id, me.id).first();
+    if (!r || !(await canSee(env, me.id, r.user_id))) return fail('workout.none', 404);
+    const chat = r.user_id === me.id || r.friend ? null : await chatStateOf(env, me, r.user_id);
+    const out = postRow(r, me, chat, true);
+    /* who liked it, a few, newest first — never anyone blocked either way */
+    out.likers = ((await env.DB.prepare(
+      `SELECT u.handle, u.name FROM likes l JOIN users u ON u.id = l.user_id
+        WHERE l.workout_id = ?1 AND ${notBlockedSql('l.user_id', '?2')} ORDER BY l.created_at DESC LIMIT 3`
+    ).bind(id, me.id).all()).results || []).map(x => ({ handle: x.handle, name: x.name || x.handle }));
+    return json({ workout: out });
   } },
 
   /* A word under someone's workout. Readable by exactly whoever can see the

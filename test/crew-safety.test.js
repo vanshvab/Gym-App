@@ -4,10 +4,10 @@
 
    Anna and Bjorn are friends; Bjorn wrote something nasty under her workout.
    Expected (agreed in claude/handoff/stores.md, App Store 1.2):
-     - Anna reports the comment from the comments sheet: a reason, then a
+     - Anna reports the comment from the post's comments: a reason, then a
        thank-you in the same sheet; the server holds one report with a copy;
      - from the thank-you she blocks him: the friendship is gone, his comment
-       is gone from her sheet, the friends tab offers Blocked (1);
+       is gone from her post, the friends tab offers Blocked (1);
      - after a reload Blocked still says 1; unblocking clears it on the server;
      - the owner, on another phone, sees Reports (1), opens the queue and
        removes the comment; the server no longer has it;
@@ -52,13 +52,13 @@ async function run(lang){
   const o={};
   const sheetText=()=>A.page.evaluate(()=>{const s=document.querySelector('#scrim .sheetc');return s?s.innerText:''});
 
-  /* the comments sheet → More on Bjorn's comment → a reason */
+  /* the post's comments (the post screen, 15 Dec) → More on Bjorn's comment → a reason */
   await A.screen("TAB='crew';CREW='feed';CREWDATA={};NAV=[]",'.crewseg');
   await A.page.waitForSelector('.facts',{timeout:8000});
   await A.page.evaluate("openComments('w1')");
-  await A.page.waitForFunction(()=>COMM&&Array.isArray(COMM.list),null,{timeout:8000});
-  o.moreOnHis=await A.page.evaluate(()=>[...document.querySelectorAll('#scrim .sheetc .fact')].some(b=>/safMore/.test(b.getAttribute('onclick')||'')));
-  await A.page.evaluate(()=>[...document.querySelectorAll('#scrim .sheetc .fact')].find(b=>/safMore/.test(b.getAttribute('onclick')||'')).click());
+  await A.page.waitForFunction(()=>POST&&Array.isArray(POST.comms)&&document.querySelector('#pdcomms'),null,{timeout:8000});
+  o.moreOnHis=await A.page.evaluate(()=>[...document.querySelectorAll('#pdcomms .fact')].some(b=>/safMore/.test(b.getAttribute('onclick')||'')));
+  await A.page.evaluate(()=>[...document.querySelectorAll('#pdcomms .fact')].find(b=>/safMore/.test(b.getAttribute('onclick')||'')).click());
   await A.page.waitForSelector('#scrim .safreport',{timeout:4000});
   o.actions=await sheetText();
   await A.page.click('#scrim .safreport');
@@ -79,10 +79,10 @@ async function run(lang){
   await A.page.waitForTimeout(500);
   o.blockRow=q(W,'SELECT COUNT(*) n FROM blocks WHERE user_id=?',anna.id)[0].n;
   o.friendRows=q(W,'SELECT COUNT(*) n FROM friends WHERE user_id IN (?,?)',anna.id,bjorn.id)[0].n;
-  await A.page.evaluate("openComments('w1')");
-  await A.page.waitForFunction(()=>COMM&&Array.isArray(COMM.list),null,{timeout:8000});
-  o.hisCommentShown=await A.value("COMM.list.some(function(c){return c.handle==='bjorn'})");
-  await A.page.evaluate('closeSheet()');
+  await A.page.evaluate("NAV=[];openComments('w1')");
+  await A.page.waitForFunction(()=>POST&&Array.isArray(POST.comms)&&document.querySelector('#pdcomms'),null,{timeout:8000});
+  o.hisCommentShown=await A.value("POST.comms.some(function(c){return c.handle==='bjorn'})");
+  await A.page.evaluate('NAV=[];render()');
 
   /* the friends tab: Blocked (1), and still after a reload */
   await A.screen("TAB='crew';CREW='friends';CREWDATA={};NAV=[]",'.crewseg');
