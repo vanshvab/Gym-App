@@ -317,13 +317,13 @@ function LINT(o){
   });
   /* sep: a paragraph that starts on a separator line — the border under the row before it — closer than --sp-2
      (Ivan, 20 Dec, Settings · Private: «треба зробити відступ від лінії, вона прилипла»). 'tight' sees controls and
-     surfaces only; a row's hairline is neither. */
+     surfaces only; a row's hairline is neither. Text pulled over the line by a negative margin counts too. */
   paras.forEach(function(P){
     let S=P.previousElementSibling; while(S&&!vis(S))S=S.previousElementSibling; if(!S)return;
     const st=cs(S), w=parseFloat(st.borderBottomWidth)||0;
     if(w<0.5||st.borderBottomStyle==='none'||/rgba\([^)]*,\s*0\)$|transparent/.test(st.borderBottomColor))return;
     const gap=P.getBoundingClientRect().top-S.getBoundingClientRect().bottom;
-    if(gap>-0.5&&gap<7.5)out.push({c:'sep',s:sel(S)+' / '+sel(P),d:'gap '+gap.toFixed(1)});
+    if(gap>-8&&gap<7.5)out.push({c:'sep',s:sel(S)+' / '+sel(P),d:'gap '+gap.toFixed(1)});
   });
   /* stick: a card and the heading of the next block right under it, with no
      space between them (Ivan, 11 Dec, on the beta's Health: Weight under How
