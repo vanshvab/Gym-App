@@ -106,9 +106,14 @@ t('pilot: sources = register rows S01 to S10; every other job 10 items too',()=>
   is(sel('stores','pilot').length,10); is(sel('formulas','pilot').length,10);
   is(jobs.food.keyCount(sel('food','pilot')),10); is(jobs.texts.keyCount(sel('texts','pilot')),10);
 });
-t('full: every movement that names a muscle (616 of 639 in CAT), every strings key once',()=>{
-  /* 616: the 617 of 15 Dec less Battle Ropes, now a block of minutes that names no muscle (audit X, stand-ins) */
-  is(sel('catalogue','full').length,616);
+t('full: every movement that names a muscle (608 of the 631 left in CAT once the 8 folds are applied), every strings key once',()=>{
+  /* 616: the 617 of 15 Dec less Battle Ropes, now a block of minutes that names no muscle (audit X, stand-ins);
+     608: less the 8 movements domain/exercise-merge.js folds at load (EX_MERGED), each of which names a muscle
+     (Cable Pallof Press, both Cable Twists, L Sit, Overhead Cable Curl, Pinwheel Curl, Glute Focused Back
+     Extension, Triceps Dip). The run of 20 Dec asked about them as if they were still separate. */
+  is(sel('catalogue','full').length,608);
+  const ids=new Set(sel('catalogue','full').map(x=>x.id));
+  is(Object.keys(jobs.catalogue.loadCatalogue(ROOT).EX_MERGED).filter(id=>ids.has(id)),[],'a folded movement is asked about');
   const g=sel('strings','full'), keys=[].concat(...g.map(x=>x.keys.map(k=>k.key)));
   is(new Set(keys).size,keys.length,'a key sent twice');
   is(keys.length,S.loadStrings(ROOT).length+S.loadTips(ROOT).length);
@@ -204,7 +209,10 @@ t('catalogue: Dip ↔ Weighted Dip and Pull Up ↔ Weighted Pull Up are not dupl
     ok(!pair(a,b),a+' and '+b+' offered as duplicates');
   }
   for(const w of jobs.catalogue.LOAD_WORDS)ok(!jobs.catalogue.STOP.has(w),'"'+w+'" is set aside when names are matched');
-  ok(pair('s_cable_pallof_press','s_pallof_press'),'a real candidate (Pallof Press with and without "cable") is no longer found');
+  /* Pallof Press with and without "cable" is a real candidate: the pair as it stood before the fold of 14 Dec. */
+  const x=(id,name)=>({id,name,eq:'cable',pri:['obliques'],sec:['abs']});
+  const dp=jobs.catalogue.dupCandidates([x('s_pallof_press','Pallof Press'),x('s_cable_pallof_press','Cable Pallof Press')]);
+  ok((dp.get('s_pallof_press')||[]).some(y=>y.id==='s_cable_pallof_press'),'a real candidate (Pallof Press with and without "cable") is no longer found');
 });
 t('catalogue: High-to-Low ↔ Low-to-High Cable Fly and twist Down-to-Up ↔ Up-to-Down are not duplicate candidates — word order counts',()=>{
   /* Same words in a different order are a different direction of pull, so a
@@ -212,11 +220,16 @@ t('catalogue: High-to-Low ↔ Low-to-High Cable Fly and twist Down-to-Up ↔ Up-
      same order) is still a candidate. */
   const C=jobs.catalogue.loadCatalogue(ROOT).CAT.filter(e=>e.pri.length), d=jobs.catalogue.dupCandidates(C);
   const pair=(a,b)=>(d.get(a)||[]).some(x=>x.id===b)||(d.get(b)||[]).some(x=>x.id===a);
-  for(const [a,b] of [['s_high_to_low_cable_fly','s_low_to_high_cable_fly'],['s_cable_twist_down_to_up','s_cable_twist_up_to_down']]){
+  for(const [a,b] of [['s_high_to_low_cable_fly','s_low_to_high_cable_fly']]){
     ok(C.some(e=>e.id===a)&&C.some(e=>e.id===b),a+' or '+b+' left the catalogue');
     ok(!pair(a,b),a+' and '+b+' offered as duplicates');
   }
-  ok(pair('s_cable_pallof_press','s_pallof_press'),'a real candidate is no longer found');
+  /* The two cable twists are folded into the woodchops at load now (EX_MERGED); the rule is held on them as they stood. */
+  const tw=(id,name)=>({id,name,eq:'cable',pri:['obliques'],sec:['abs']});
+  const dt=jobs.catalogue.dupCandidates([tw('s_cable_twist_down_to_up','Cable Twist Down to Up'),tw('s_cable_twist_up_to_down','Cable Twist Up to Down'),
+    tw('s_pallof_press','Pallof Press'),tw('s_cable_pallof_press','Cable Pallof Press')]);
+  ok(!(dt.get('s_cable_twist_down_to_up')||[]).some(y=>y.id==='s_cable_twist_up_to_down'),'twist Down-to-Up and Up-to-Down offered as duplicates');
+  ok((dt.get('s_pallof_press')||[]).some(y=>y.id==='s_cable_pallof_press'),'a real candidate is no longer found');
   /* The muscles-and-equipment path too: same muscles, same equipment, all words shared, order reversed. */
   const x=(id,name)=>({id,name,eq:'cable',pri:['chest'],sec:[]});
   const d2=jobs.catalogue.dupCandidates([x('a','High to Low Fly Press'),x('b','Low to High Fly Press Hold')]);
@@ -247,6 +260,24 @@ t('catalogue: every answer is kept with its reason; one that agrees is "agreed: 
   ok(rep.markdown.includes('test reason'),'the reason of a finding is not in the table');
   ok(/s_lateral_raise[^\n]*side delts abduct the arm/.test(rep.markdown),'the reason is blank where no muscle moved');
   ok(/answers:rep\.answers/.test(fs.readFileSync(path.join(ROOT,'scripts/batch/run.js'),'utf8')),'run.js does not write the answers into the JSON');
+});
+t('catalogue: the prompt carries the owner\'s decisions from catalog.js and S20, and the kg as the app counts it',()=>{
+  /* The run of 20 Dec proposed adductors on goblet squats, glutes 1 on deadlifts and hams on the seated
+     back-extension machine, all decided on 14 Dec; and it was told the app counts a one-side kg only by its name. */
+  const sys=R.requestsOf(jobs.catalogue,sel('catalogue','pilot'))[0].params.system;
+  ok(/WHAT A SQUAT ASSISTS/.test(sys)&&/goblet, dumbbell, band and bodyweight squats/.test(sys),'the squat decision is missing');
+  ok(/THE REST OF THE VOLUME REVIEW/.test(sys)&&/back extension machine trains the erectors alone/i.test(sys),'the volume review is missing');
+  ok(/what the muscle audit changed/.test(sys),'the 14 Dec audit is missing');
+  ok(/Register row S20: /.test(sys),'row S20 is missing');
+  ok(!/\/\*|\*\//.test(jobs.catalogue.ownerDecisions(ROOT)),'comment marks left in the decisions');
+  ok(/never doubles it/.test(sys)&&!/counts the kg of a one-side movement only when/.test(sys),'the old kg premise is still in the prompt');
+});
+t('catalogue: a movement the catalogue marks one-side is read as one-side, by its side value',()=>{
+  const it=sel('catalogue','full').find(x=>x.id==='s_concentration_curl');
+  ok(it&&it.side==='arm','Concentration Curl carries no side');
+  ok(/one-side: yes \(the catalogue says side: arm\)/.test(jobs.catalogue.buildRequest(it).params.messages[0].content));
+  const rep=jobs.catalogue.report([it],{ok:[{id:jobs.catalogue.buildRequest(it).custom_id,data:{primary:it.pri,secondary:it.sec,one_side:true,confidence:'high',reason:'r',names_match:true,equipment:it.eq,duplicate_of:''}}],failed:[]});
+  ok(rep.answers[0].agreed,'a movement the catalogue knows as one-side was reported as unknown');
 });
 t('catalogue: the one-side pattern is the one the kg counting reads (exSide in domain/training.js, behind wSide / wSingle)',()=>{
   const src=fs.readFileSync(path.join(ROOT,'public/js/domain/training.js'),'utf8');

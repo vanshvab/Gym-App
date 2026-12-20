@@ -11,7 +11,16 @@
 
    Items: every movement in CAT (public/js/domain/catalog.js) that names a
    muscle — cardio and warm-up blocks name none and are left out — in the
-   catalogue's own order. Pilot: the first 10 of them.                    */
+   catalogue's own order, once the folds of domain/exercise-merge.js are
+   applied, as the app applies them at load: a movement folded into another
+   is not asked about again. Pilot: a fixed set (PILOT_IDS).
+
+   The run of 20 Dec (50662692228) showed what the model needs besides the
+   movement: Ivan's decisions already written in catalog.js and in S20 (it
+   proposed again adductors on goblet squats, glutes 1 on deadlifts, hams on
+   the seated back-extension machine, all turned down on 14 Dec), and the
+   truth about the kg (it was told the app counts a one-side movement's kg
+   only by its name; the app never doubles a kg). Both are in SYSTEM now. */
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const L=require('../lib.js');
@@ -22,7 +31,8 @@ const ROOT=path.join(__dirname,'..','..','..');
    the app's own. */
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js',
   'domain/exercise-search.js','domain/exercise-detail.js','data/strings/exd-names.js','domain/exercise-text.js','domain/exercise-videos.js',
-  'domain/load.js','domain/stimulus.js','domain/meso.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js'];
+  'domain/exercise-merge.js','domain/load.js','domain/stimulus.js','domain/meso.js','domain/session.js','domain/validate.js','domain/records.js',
+  'domain/training.js'];
 function loadCatalogue(root){
   const mem={};
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,parseFloat,parseInt,isNaN,RegExp,Intl,
@@ -30,15 +40,16 @@ function loadCatalogue(root){
     navigator:{languages:['en-US']},sheet(){},$:()=>null,tr:s=>s,esc:s=>String(s),closeSheet(){},render(){},api:async()=>null,signedIn:()=>false,toast(){}};
   vm.createContext(ctx);
   const src=FILES.map(f=>fs.readFileSync(path.join(root||ROOT,'public/js',f),'utf8')).join('\n;\n');
-  vm.runInContext(src+'\n;globalThis.__o={CAT,MUS,EXN,exSide,exVideo,exTextApply:typeof exTextApply!=="undefined"?exTextApply:null};',ctx);
+  /* exercise-merge.js folds EX_MERGED at load (exMergeApply), as in the app. */
+  vm.runInContext(src+'\n;globalThis.__o={CAT,MUS,EXN,EX_MERGED,exSide,exVideo,exTextApply:typeof exTextApply!=="undefined"?exTextApply:null};',ctx);
   const o=ctx.__o; if(o.exTextApply)try{o.exTextApply()}catch(e){}
   return o;
 }
-/* What the kg counting reads to know a movement is one side at a time:
-   wSide / wSingle in ui/screen-train.js read the NAME only ("single arm / leg",
-   "one arm / leg", "unilateral"); the ONE_SIDE list in training.js feeds only
-   the weaker-side cue. Copied here as a pattern, checked by the test against
-   the source so the two cannot drift. */
+/* How the app knows a movement is one side at a time: exSide() in
+   domain/training.js reads the catalogue's `side` (arm, leg, stance), else the
+   name ("single / one arm / leg", "unilateral"). The name part is copied here
+   as a pattern, checked by the test against the source so the two cannot
+   drift; the field is read off the loaded catalogue. */
 const ONE_SIDE_NAME=/single[ _-]?(arm|leg)|one[ _-]?(arm|leg)|unilateral/i;
 /* Duplicate candidates by script: the same name once equipment words, word
    punctuation are set aside (word order kept), or the same muscles and equipment
@@ -79,6 +90,23 @@ const GLOSS={
   abs:'rectus abdominis', obliques:'internal and external obliques', erectors:'spinal erectors', cuff:'rotator cuff'
 };
 
+/* Ivan's decisions as the catalogue writes them down, read off the files so
+   the prompt follows them when they change: in catalog.js, "WHAT A SQUAT
+   ASSISTS" and "THE REST OF THE VOLUME REVIEW" (up to the stretch-lift note)
+   and "what the muscle audit changed" (up to `@source S24`); in
+   docs/science/sources.md, the value of row S20 (which muscle each lift
+   assists). Comment marks are taken off; nothing is reworded. */
+function ownerDecisions(root){
+  const cat=fs.readFileSync(path.join(root||ROOT,'public/js/domain/catalog.js'),'utf8');
+  const cut=(from,to)=>{const a=cat.indexOf(from),b=cat.indexOf(to,a);if(a<0||b<0)throw new Error('catalogue job: catalog.js no longer has "'+from+'"');return cat.slice(a,b)};
+  const clean=t=>t.split('\n').map(l=>l.replace(/^\s*(\/\*|\*\/|\*)?\s?/,'').replace(/\*\/\s*$/,'').trimEnd()).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+  const reg=fs.readFileSync(path.join(root||ROOT,'docs/science/sources.md'),'utf8').split('\n').find(l=>/^\|\s*S20\s*\|/.test(l));
+  if(!reg)throw new Error('catalogue job: sources.md has no row S20');
+  return [clean(cut('WHAT A SQUAT ASSISTS','Left at 0 although')),
+    clean(cut('what the muscle audit changed','@source S24')),
+    'Register row S20: '+reg.split('|')[3].trim()].join('\n\n');
+}
+
 const SYSTEM=[
 'You review which muscles a strength exercise counts toward in a training app. The app counts every working set this way:',
 '- a PRIMARY (target) muscle gets 1 set,',
@@ -86,7 +114,7 @@ const SYSTEM=[
 '- any other muscle gets 0.',
 'Primary means the muscle is a prime mover whose growth the exercise is chosen for. Secondary means it does substantial assisting work that plausibly contributes some hypertrophy stimulus (meta-analytic basis: Pelland et al. 2025 counts indirect sets at about half). Stabilising, bracing or grip alone is not secondary, unless the movement is known to train it (e.g. obliques in one-arm carries and presses are anti-rotation work).',
 'Fixed points decided by the owner, which you must keep:',
-'- squats and leg presses: hamstrings 0, adductors 0.5 (deep squats load adductor magnus, not hamstrings — Kubo 2019; glutes 0.5 as the app has them);',
+'- squats and leg presses: hamstrings 0; adductors 0.5 only from the barbell squat to depth, its front, Zercher, safety-bar and Smith forms, the guided squats and every leg press — not from box, Anderson, goblet, dumbbell, band, bodyweight or single-leg squats, split squats or lunges (Kubo 2019; glutes 0.5 as the app has them);',
 '- hinges and lunges: glutes 0.5;',
 '- back extension (45/90-degree hyperextension): erectors 1, hamstrings 0.5, glutes 0.5;',
 '- dips: chest 1, triceps 1 (front delt 0.5);',
@@ -94,11 +122,14 @@ const SYSTEM=[
 'Judge from biomechanics and the published EMG / hypertrophy literature. Prefer the current answer when the evidence does not clearly favour a change; propose a change only where you are confident. Keep the target list short: one target, two only when both are genuine prime movers (as dips or close-grip presses).',
 'Muscle keys (use only these):',
 ...Object.keys(GLOSS).map(k=>'- '+k+': '+GLOSS[k]),
-'Also check, for the same exercise: (a) duplicate — is it the same movement as one of the listed candidates under another name (same prime mover, same joint actions, same equipment)? (b) equipment — is the equipment value right? (values: barbell, dumbbell, machine, cable, smith, kettlebell, band, bodyweight, plate, other); (c) one_side — is it done one arm or one leg at a time? The app counts the kg of a one-side movement only when its English name says "single arm", "one arm", "single leg", "one leg" or "unilateral", so a one-side movement whose name does not say so is a finding; (d) names — do the English and the Ukrainian name mean the same movement?',
+'Also check, for the same exercise: (a) duplicate — is it the same movement as one of the listed candidates under another name (same prime mover, same joint actions, same equipment)? (b) equipment — is the equipment value right? (values: barbell, dumbbell, machine, cable, smith, kettlebell, band, bodyweight, plate, other); (c) one_side — is it done one arm or one leg at a time? The app stores the kg exactly as typed and never doubles it (a pair of dumbbells is kept as the weight of one). It needs to know a one-side movement for three things only: not asking "one dumbbell or both together?" when one bell is held in one hand, showing "kg: one arm / one leg" on a cable or a machine, and the cue to start with the weaker side. It knows from the catalogue\'s side value (arm, leg, or stance: a split stance where one leg works but the load is carried whole, as in a lunge with a bar or two dumbbells), or else from the English name ("single arm", "one arm", "single leg", "one leg", "unilateral"). A finding is a one-side movement the app does not know as one-side; a lunge or split squat is stance, not leg; (d) names — do the English and the Ukrainian name mean the same movement?',
 'A different way of loading the same movement (bodyweight, added weight such as a dip belt, assisted, band, machine) is a SEPARATE entry and NOT a duplicate: Dip and Weighted Dip, Pull Up and Weighted Pull Up, Pull Up and Assisted Pull Up each keep their own entry, history and import names.',
 'So is the same movement in the opposite direction: High-to-Low and Low-to-High Cable Fly, a cable twist Down to Up and Up to Down, are different movements, NOT duplicates.',
 'Never propose removing an exercise, a feature or a visual (the owner\'s rule: nothing goes); a duplicate is reported for the owner to decide, never as a deletion.',
 'Answer with the JSON object only: "primary" and "secondary" are the full lists you propose (a muscle never in both), "changed" says whether that differs from the current lists, "confidence" is high/medium/low, "reason" is one short line naming the biomechanical reason or study; "duplicate_of" is the id of the candidate it duplicates or empty; "equipment" is the right equipment value; "one_side" is true or false; "names_match" is true or false, with "notes" saying in one line what is wrong with the duplicate, equipment, one-side or names, or empty.'
+,
+'Decisions the owner has already made, as the catalogue records them. Keep to them; a proposal against one is a finding only with new evidence, named:',
+ownerDecisions()
 ].join('\n');
 
 /* The pilot set, stated: Ivan's fixed points first, then four mixed others. */
@@ -135,14 +166,14 @@ const job={
     const byId=new Map(CAT.map(e=>[e.id,e])), dups=dupCandidates(CAT.filter(e=>e.pri.length));
     return CAT.filter(e=>e.pri.length).map(e=>({id:e.id,name:e.name,uk:EXN[e.id]?EXN[e.id][0]:'',eq:e.eq,t:e.t,pri:e.pri.slice(),sec:e.sec.slice(),
       base:e.varOf&&byId.get(e.varOf)?byId.get(e.varOf).name:null,keys:Object.keys(MUS),
-      video:!!exVideo(e.id),oneSideName:ONE_SIDE_NAME.test(e.id+' '+e.name),oneSideList:!!e.side,
+      video:!!exVideo(e.id),oneSideName:ONE_SIDE_NAME.test(e.id+' '+e.name),side:e.side||'',
       dups:(dups.get(e.id)||[]).slice(0,5)}));
   },
   buildRequest(it){
     const keys=it.keys;
     const user='Exercise: '+it.name+' (id '+it.id+')\nUkrainian name: '+(it.uk||'(none)')+'\nEquipment: '+it.eq+'; type: '+it.t+(it.base?'; a variation of '+it.base:'')+
       '\nCurrent primary: '+(it.pri.join(', ')||'none')+'\nCurrent secondary: '+(it.sec.join(', ')||'none')+
-      '\nThe app reads it as one-side: '+(it.oneSideName?'yes (its name says so)':'no (its name does not say so)')+
+      '\nThe app reads it as one-side: '+(it.side?'yes (the catalogue says side: '+it.side+')':it.oneSideName?'yes (its name says so)':'no (no side value, and its name does not say so)')+
       '\nPossible duplicates: '+(it.dups.length?it.dups.map(d=>d.name+' ('+d.id+')').join('; '):'none found by the script');
     return {custom_id:L.safeId('mus-'+it.id),params:{model:this.model,max_tokens:this.maxTokens,system:SYSTEM,
       messages:[{role:'user',content:user}],output_config:{effort:this.effort,format:{type:'json_schema',schema:schema(keys)}}}};
@@ -167,8 +198,9 @@ const job={
       const d=r.data, ch=this.diff(it,d), other=[];
       if(d.duplicate_of)other.push('duplicate of '+d.duplicate_of);
       if(d.equipment&&d.equipment!==it.eq)other.push('equipment '+it.eq+' → '+d.equipment);
-      if(d.one_side&&!it.oneSideName)other.push('one-side, but its name does not tell the kg counting');
-      if(d.one_side===false&&it.oneSideName)other.push('read as one-side, but is not');
+      const known=!!(it.side||it.oneSideName);
+      if(d.one_side&&!known)other.push('one-side, but the app does not know it (no side value, and the name does not say so)');
+      if(d.one_side===false&&known)other.push('read as one-side, but is not');
       if(d.names_match===false)other.push('English and Ukrainian names differ');
       /* Every answer is kept, an agreement too: its reason is the audit trail. */
       answers.push({id:it.id,name:it.name,uk:it.uk,agreed:!ch.length&&!other.length,changes:ch,other,notes:d.notes||'',confidence:d.confidence,reason:d.reason||'',
@@ -192,5 +224,5 @@ const job={
     return {markdown:md.join('\n'),proposals,answers};
   }
 };
-job.loadCatalogue=loadCatalogue; job.PILOT_IDS=PILOT_IDS; job.LOAD_WORDS=LOAD_WORDS; job.STOP=STOP; job.ONE_SIDE_NAME=ONE_SIDE_NAME; job.dupCandidates=dupCandidates;
+job.loadCatalogue=loadCatalogue; job.PILOT_IDS=PILOT_IDS; job.LOAD_WORDS=LOAD_WORDS; job.STOP=STOP; job.ONE_SIDE_NAME=ONE_SIDE_NAME; job.dupCandidates=dupCandidates; job.ownerDecisions=ownerDecisions;
 module.exports=job;
