@@ -583,8 +583,61 @@ function pickTime(){return FMEALT!=null?FMEALT:FHOUR==null?null:FHOUR*60}
    today" stops being true a line later. Only today is judged: filling in
    yesterday evening is bookkeeping, and a lecture about it is worth
    nothing to anybody. */
+/* ---------- shared corrections of a product's numbers ----------
+   (Ivan, 20 Dec: «якщо… 3 людини… це стає правилом»; rules in
+   domain/food-crowd.js, kept by worker/food-fix.js.) What others agreed on is
+   fetched per product and held here for the session — a copy of the server's
+   answer, never the person's state, so no reading writes. Every food that is
+   logged, opened or quick-added goes through fixApply: the person's own copy
+   (an own food) wins, then the shared value, then the source's. Past entries
+   keep what they were logged with. */
+const FIXS={};
+const fixOwn=x=>!!x&&(x.src==='custom'||x.src==='label'||x.src==='recipe');
+function fixApply(x){
+  if(!x||fixOwn(x)||typeof fixPer!=='function')return x;
+  const pr=fixProduct(x), sh=pr&&FIXS[pr];
+  if(!sh)return x;
+  const base=x.per0||x.per, r=fixPer(base,sh,null);
+  if(!Object.keys(r.from).some(function(k){return r.from[k]==='shared'}))return x;
+  return Object.assign({},x,{per0:base,per:Object.assign({},base,r.per),fixFrom:r.from});
+}
+/* Ask once per product per session; done() when the answer has arrived. */
+function fixFetch(list,done){
+  if(typeof fixProduct!=='function')return;
+  const ps=[];
+  (list||[]).forEach(function(x){const p=!fixOwn(x)&&fixProduct(x);if(p&&!(p in FIXS)&&ps.indexOf(p)<0)ps.push(p)});
+  if(!ps.length)return;
+  ps.forEach(function(p){FIXS[p]=null});
+  api('food/fix?p='+encodeURIComponent(ps.slice(0,40).join(','))).then(function(r){
+    ps.forEach(function(p){FIXS[p]=(r&&r.fix&&r.fix[p])||{}});
+    if(done)done();
+  },function(){ps.forEach(function(p){if(FIXS[p]===null)delete FIXS[p]})});
+}
+/* A correction the person saved counts toward the shared value, without a
+   question (Ivan, 20 Dec: «Людину не питати»): only the product and its four
+   numbers per 100 g leave the phone (fixSendable), and only when signed in. */
+function fixSend(food,per){
+  if(typeof fixSendable!=='function'||typeof signedIn!=='function'||!signedIn())return;
+  const s=fixSendable(food,per,false);
+  if(s)api('food/fix',{method:'POST',body:s}).catch(function(){});
+}
+/* The quiet line on a food whose number others confirmed, with its (i). */
+function fixSharedLine(f){
+  const from=f&&f.fixFrom; if(!from)return'';
+  const names={kcal:t('food.kcal'),p:t('food.mPl'),f:t('food.mFl'),c:t('food.mCl')};
+  const what=Object.keys(from).filter(function(k){return from[k]==='shared'}).map(function(k){return names[k]}).join(', ');
+  if(!what)return'';
+  return'<p class="tiny muted pfshared" id="pf_shared">'+icon('crew',14)+'<span>'+esc(t('food.fixShared',{what:what.charAt(0).toUpperCase()+what.slice(1)}))+'</span>'+
+    uiInfo({label:t('food.fixSharedT'),onclick:'fixSharedInfo()'})+'</p>';
+}
+function fixSharedInfo(){
+  sheet('<h3>'+esc(t('food.fixSharedT'))+'</h3><p>'+esc(t('food.fixSharedP'))+'</p>'+
+    (PF&&PF.code?uiList([uiRow({pic:uiPic('edit'),label:esc(t('food.fixSharedFix')),sub:esc(t('food.fixSharedSub')),raw:true,chev:true,onclick:'closeSheet();pfFix()'})]):''));
+}
+
 let LASTADD=null;
 function logFood(o){
+  o=fixApply(o);
   const d=o.date||today(), was=dayFood(d).length;
   LASTADD=addFood(o);
   if(!LASTADD)return null;
@@ -1816,6 +1869,7 @@ function foodOnline(q,cb){
       const no=hits.filter(h=>(h.countries_tags||[]).indexOf('en:norway')>=0);
       return no.concat(hits.filter(h=>no.indexOf(h)<0)).map(offFood).filter(Boolean);
     },old)
+    .then(function(list){fixFetch(list);return list})
     .then(hand,function(){offDown=true;hand([])});
   /* USDA's generic foods are named in English, so an English query asks it
      too — "egg fried", "salmon cooked". A Ukrainian query has the base list.
@@ -1839,7 +1893,17 @@ const SRC_N={off:'Open Food Facts',usda:'USDA FoodData Central',base:'Базов
    a sticky footer that on an iPhone floated mid-screen on a grey slab. */
 let PFST=null;
 function openPortion(f){
+  f=fixApply(f);
   PF=f;
+  /* What others agreed on for this product, if it is not known yet: the page
+     is drawn again when it arrives, the way any answer from the network is. */
+  fixFetch([f],function(){
+    if(!PF||fixProduct(PF)!==fixProduct(f))return;
+    const g=fixApply(PF); if(g===PF)return;
+    PF=g;
+    const top=NAV[NAV.length-1]; if(top&&top.screen==='portion'&&top.params)top.params.f=g;
+    renderBg();
+  });
   pfStart(f);
   if(SHEET)closeSheet();
   /* The food and the page's own choices (amount, unit, when) ride in the
@@ -2119,7 +2183,7 @@ function dishFromMeal(d,mid){
   rcGo();
   uiFormDraft(rcDraftId(),'#rc_form');
 }
-function pfFix(){if(PF)newFoodSheet(Object.assign(foodCore(PF),{name:typeof baseName==='function'?baseName(PF):PF.name}))}
+function pfFix(){if(PF)newFoodSheet(Object.assign(foodCore(PF),{name:typeof baseName==='function'?baseName(PF):PF.name,fixOf:!fixOwn(PF)&&!!fixProduct(PF)}))}
 function pfOther(){if(PF&&PF.code)scanSheet('label',{code:PF.code})}
 /* Grams for what is in the amount box now. */
 function pfGrams(){
@@ -2159,6 +2223,7 @@ function pfBody(g){
           '<i class="m-p" style="flex:'+sh.p+'"></i><i class="m-f" style="flex:'+sh.f+'"></i><i class="m-c" style="flex:'+sh.c+'"></i></div>'+
         '<p class="tiny dim pfratiol" aria-hidden="true">'+esc(t('food.ratioSaid',{p:sh.p,f:sh.f,c:sh.c}))+'</p>':'')+
       (all?'':'<p class="tiny muted" id="pf_gap">'+esc(t('food.macroUnknown'))+'</p>')+
+      fixSharedLine(f)+
       (f.chk?'<p class="tiny" id="pf_chk" style="color:var(--warn)">'+esc(t('food.doubtful',{by:fmtNum(f.chk.by),was:fmtNum(f.chk.was)}))+'</p>':'')+
     '</div>';
   /* The day, said once and quietly. No targets yet: why, and what makes them. */
@@ -2412,7 +2477,9 @@ function viewFoodFix(p){
   const e=foodEntry(p&&p.id);
   if(!e)return uiScreen({title:t('food.cleanFix'),body:''});
   const per=e.per||{};
-  const v=function(k){return macroKnown(per[k])&&!(k==='kcal'&&!(+per[k]>0))?fnum(+per[k],1):''};
+  /* In the reader's own way of writing a number (1,9 in Ukrainian), as the
+     person types it: fnum alone gave «1.9» beside «4,4». */
+  const v=function(k){return macroKnown(per[k])&&!(k==='kcal'&&!(+per[k]>0))?fmtNum(fnum(+per[k],1)):''};
   const miss=FC_KEYS.filter(function(x){return v(x[0])===''});
   const mk=function(k){return miss.some(function(x){return x[0]===k})?' class="nfmark" aria-invalid="true"':''};
   const what=miss.map(function(x){return{kcal:t('food.kcal'),p:t('food.mPl'),f:t('food.mFl'),c:t('food.mCl')}[x[0]]}).join(', ');
@@ -2422,7 +2489,8 @@ function viewFoodFix(p){
     '<p class="tiny muted" id="fc_note">'+esc(t('food.fixNote'))+'</p>',
     miss.length?'<p class="sm" id="fc_miss">'+esc(t('food.fixMissing',{what:what}))+'</p>':'',
     '<div class="row">'+box('kcal','fc_k',t('food.lblKcal'))+box('p','fc_p',t('food.goalsP'))+'</div>',
-    '<div class="row">'+box('c','fc_c',t('food.goalsC'))+box('f','fc_f',t('food.goalsF'))+'</div>');
+    '<div class="row">'+box('c','fc_c',t('food.goalsC'))+box('f','fc_f',t('food.goalsF'))+'</div>',
+    fixProduct(e)?'<p class="tiny muted" id="fc_helps">'+esc(t('food.fixHelps'))+'</p>':'');
   const bar=uiBtn(t('food.entrySave'),'fcSave()','primary k-idle',' data-save');
   return uiScreen({title:t('food.cleanFix'),body:body,bar:bar});
 }
@@ -2439,6 +2507,7 @@ function fcSave(){
   /* The entry is a decision: stamped, so the merge takes this one whole. */
   Object.assign(e,{per:per,at:Date.now()});
   save();
+  fixSend(own,per);
   uiFormDone('fc:'+id);
   back();
   toast(t('food.fixSaved'),{kind:'ok'});
@@ -2648,13 +2717,14 @@ function newFoodSheet(pre,note,marks){
   NF=pre||{};
   marks=marks||[];
   const mk=function(id){return marks.indexOf(id)>=0?' class="nfmark" aria-invalid="true"':''};
-  const v=function(k){return NF.per&&NF.per[k]!=null?fnum(NF.per[k],1):''};
+  const v=function(k){return NF.per&&NF.per[k]!=null?fmtNum(fnum(NF.per[k],1)):''};
   const portion=(NF.units||[]).find(function(u){return/^порція/.test(u.n)});
   sheet('<h3>'+(NF.name?'Свій продукт':'Новий продукт')+'</h3>'+(note||'<p class="tiny muted">Значення на 100 г.</p>')+
     '<label class="field" style="margin-top:10px"><span>Бренд і назва</span><input type="text" id="nf_n" maxlength="80" value="'+esc(NF.name||'')+'" placeholder="'+esc(t('food.namePh'))+'"></label>'+
     '<div class="row" style="margin-top:10px">'+fdPadBox('nf_k',t('food.lblKcal'),v('kcal'),'',mk('nf_k'))+fdPadBox('nf_p',t('food.goalsP'),v('p'),'',mk('nf_p'))+'</div>'+
     '<div class="row" style="margin-top:10px">'+fdPadBox('nf_c',t('food.goalsC'),v('c'),'',mk('nf_c'))+fdPadBox('nf_f',t('food.goalsF'),v('f'),'',mk('nf_f'))+'</div>'+
     '<div class="row" style="margin-top:10px">'+fdPadBox('nf_s',t('food.nfServing'),portion?fnum(portion.g):'')+fdPadBox('nf_u',t('food.nfPiece'),'')+'</div>'+
+    (NF.fixOf?'<p class="tiny muted" id="nf_helps" style="margin-top:14px">'+esc(t('food.fixHelps'))+'</p>':'')+
     '<button class="btn block primary" style="margin-top:14px" onclick="saveNewFood()">Зберегти продукт</button>');
 }
 function saveNewFood(){
@@ -2669,8 +2739,11 @@ function saveNewFood(){
     per:{kcal:num('nf_k'),p:mac('nf_p'),c:mac('nf_c'),f:mac('nf_f')}});
   delete f.base;
   if(!(f.per.kcal>0)){toast('Вкажи калорії');return}
+  delete f.fixOf;
   ST.food.custom=[f].concat((ST.food.custom||[]).filter(function(x){return foodKey(x)!==foodKey(f)})).slice(0,200);
-  save();openPortion(f);
+  save();
+  if(NF.fixOf)fixSend(f,f.per);
+  openPortion(f);
 }
 
 function codeSheet(){

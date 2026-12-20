@@ -115,7 +115,7 @@ function is(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Er
        nothing personal. A route added to this list is a decision, made here. */
     const want = [
       'POST auth/request', 'GET /^auth\\/([a-z]+)\\/start$/', 'GET /^auth\\/([a-z]+)\\/callback$/', 'POST auth/exchange', 'POST auth/verify',
-      'POST import/hevy', 'POST,DELETE research', 'GET research', 'GET food/usda', 'GET /^food\\/usda\\/(.+)$/',
+      'POST import/hevy', 'POST,DELETE research', 'GET research', 'GET food/usda', 'GET /^food\\/usda\\/(.+)$/', 'GET food/fix',
       /* Garmin: the browser coming back from Garmin's consent page carries no
          session, and Garmin's servers push without one; the push path holds
          a secret compared in constant time (worker/garmin.js). */

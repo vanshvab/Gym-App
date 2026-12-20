@@ -32,6 +32,7 @@ import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
 import { schemaReady } from './schema.js';
 import { dispatch, checkRoutes } from './router.js';
+import { foodFixSubmit, foodFixGet, foodFixRollback, foodFixSweep } from './food-fix.js';
 
 const CODE_TTL = 10 * 60 * 1000;          // a login code lives 10 minutes
 const SESSION_TTL = 180 * 24 * 3600 * 1000;
@@ -1029,6 +1030,22 @@ async function stateProfile(env, userId) {
   const bday = typeof p.bday === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.bday) ? p.bday : null;
   return born || bday ? { born, bday } : null;
 }
+/* On how many days the account's stored copy has food — for who may count
+   toward a shared food correction (worker/food-fix.js). Read, never kept. */
+async function stateFoodDays(env, userId) {
+  await stateTables(env);
+  const st = await readState(env, userId);
+  if (!st || !st.data) return 0;
+  let text = st.data;
+  if (st.enc === 'gzip64') {
+    const bin = atob(st.data), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    text = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  }
+  const log = ((JSON.parse(text) || {}).food || {}).log;
+  return Array.isArray(log) ? new Set(log.map(e => e && e.date).filter(Boolean)).size : 0;
+}
+const FOODFIX_DEP = { ageOf: (env, id) => accountAge(env, id, stateProfile), foodDaysOf: stateFoodDays };
 async function writeState(env, me, body) {
   const base = Number(body.base) || 0, enc = body.enc === 'gzip64' ? 'gzip64' : 'json';
   const data = typeof body.data === 'string' ? body.data : '';
@@ -1533,6 +1550,13 @@ const ROUTES = checkRoutes([
      edge for a week because the SR tables do not change. --- */
   { method: 'GET', path: 'food/usda', auth: 'public', rate: 'usda', handler: async ({ env, url }) => usdaSearch(env, url.searchParams.get('q')) },
   { method: 'GET', path: /^food\/usda\/(.+)$/, auth: 'public', rate: 'usda', handler: async ({ env, m }) => usdaFood(env, m[1]) },
+  /* --- shared corrections of a product's numbers (worker/food-fix.js): the
+     agreed values are about products, not people, so reading them needs no
+     account, as the USDA search does not; contributing needs one, and the
+     owner alone rolls a value back by hand. --- */
+  { method: 'GET', path: 'food/fix', auth: 'public', rate: 'usda', handler: async ({ env, url }) => foodFixGet(env, url) },
+  { method: 'POST', path: 'food/fix', auth: 'user', handler: async ({ env, body, me }) => foodFixSubmit(env, me, body, FOODFIX_DEP) },
+  { method: 'POST', path: 'food/fix/rollback', auth: 'user', handler: async ({ env, body, me }) => isOwner(env, me) ? foodFixRollback(env, body) : fail('foodfix.owner', 403) },
 
   /* --- everything below needs a session --- */
 
@@ -2267,6 +2291,8 @@ export default {
       mcpSweep(env).catch(e => console.log('mcp', e && e.message)),
       /* AI reservations nobody settled or released (worker/ai-fault.js) */
       aiSweep(env).catch(e => console.log('aisweep', e && e.message)),
+      /* food correction tokens older than 90 days (worker/food-fix.js) */
+      foodFixSweep(env).catch(e => console.log('foodfix', e && e.message)),
       env.DB.prepare('DELETE FROM rate_hits WHERE until < ?1').bind(now()).run().catch(() => {})
     ]));
   },
