@@ -127,7 +127,7 @@ export function bodyAiBody(b, year) {
   /* Context for plausibility, numbers only; anything out of range is left out, never an error. */
   const num = (v, lo, hi, dp) => typeof v === 'number' && isFinite(v) && v >= lo && v <= hi ? Math.round(v * dp) / dp : null;
   const ctx = { kg: num(b.kg, 30, 300, 10), kgWeek: num(b.kgWeek, -3, 3, 100), waist: num(b.waist, 40, 220, 10),
-    neck: num(b.neck, 20, 70, 10), abdomen: num(b.abdomen, 40, 220, 10) };
+    neck: num(b.neck, 20, 70, 10), abdomen: num(b.abdomen, 40, 220, 10), hips: num(b.hips, 50, 220, 10) };
   const nowS = set(b.now, b.pose);
   if (nowS.error) return { error: nowS.error };
   if (nowS.none) return { error: 'bodyai.photo' };
@@ -155,10 +155,11 @@ export function bodyAiImages(d) {
             equation fitted on DXA body fat in NHANES (Woolcott & Bergman
             2018, Sci Rep 8:10980). Needs only the waist and the height.
      navy   the US Navy equation for men (Hodgdon & Beckett 1984, NHRC 84-11),
-            the same as navyBf in public/js/domain/bodyfat.js — the women's
-            equation needs the hips, which the request does not carry.
+            and for women (NHRC 84-29), the same as navyBf in
+            public/js/domain/bodyfat.js; a woman's needs her hips.
    The waist is the waist, or the abdomen when only that was taken; the Navy
-   abdomen is the abdomen, or the waist (bfSites does the same). Each anchor
+   abdomen of a man is the abdomen, or the waist; a woman's Navy reads the
+   waist itself and the hips (bfSites does the same). Each anchor
    is left out when its inputs are missing or out of the range a body measures.
    @source S27 */
 export function bodyAiAnchors(sex, height, c) {
@@ -170,6 +171,11 @@ export function bodyAiAnchors(sex, height, c) {
   if (rfm >= 2 && rfm <= 60) out.rfm = Math.round(rfm * 10) / 10;
   if (sex === 'm' && c.neck != null && abd != null && abd - c.neck > 0) {
     const d = 1.0324 - 0.19077 * Math.log10(abd - c.neck) + 0.15456 * Math.log10(height);
+    const bf = 495 / d - 450;
+    if (bf >= 2 && bf <= 60) out.navy = Math.round(bf * 10) / 10;
+  }
+  if (sex === 'f' && c.neck != null && c.waist != null && c.hips != null && c.waist + c.hips - c.neck > 0) {
+    const d = 1.29579 - 0.35004 * Math.log10(c.waist + c.hips - c.neck) + 0.22100 * Math.log10(height);
     const bf = 495 / d - 450;
     if (bf >= 2 && bf <= 60) out.navy = Math.round(bf * 10) / 10;
   }
@@ -257,6 +263,7 @@ export function bodyAiPrompt(d, why) {
   if (c.waist != null) bits.push('waist ' + c.waist + ' cm');
   if (c.neck != null) bits.push('neck ' + c.neck + ' cm');
   if (c.abdomen != null) bits.push('abdomen ' + c.abdomen + ' cm');
+  if (c.hips != null) bits.push('hips ' + c.hips + ' cm');
   const a = bodyAiAnchors(d.sex, d.height, c), an = [];
   if (a.whtr != null) an.push('waist-to-height ratio ' + a.whtr);
   if (a.rfm != null) an.push('relative fat mass ' + a.rfm + ' %');
@@ -273,6 +280,17 @@ export function bodyAiPrompt(d, why) {
     'Notes may only be codes from: ' + BODYAI_NOTES.join(', ') + '. Tips (at most 3, for the next shoot) only from: ' + TIPS.join(', ') + '.',
     'Answer with ONLY this JSON, no other text, in this order (read the zones first, then the range): {"refuse":null,"zones":[{"z":"abdomen","v":"sharp|defined|soft|rounded","c":"low|medium|high"}],"range_low":0,"range_high":0,"point":0,"confidence":"low|medium|high","comparable":null,"trend":null,"change":null,"quality":' + q.replace('"front"', '"' + poses.split('|')[0] + '"') + ',"notes":[],"tips":[]}',
   ].filter(Boolean).concat(why ? ['Your previous answer could not be used (' + why + '). Answer again with ONLY the JSON object. range_low and range_high are numbers between 3 and 50, at most 15 apart. If you are unsure, still give your best range and set confidence to "low". Do not refuse unless one of the listed refusal reasons clearly applies.'] : []).join('\n');
+}
+
+/* The input tokens a call is reserved for before it is made: an image is about
+   1 600 tokens at the size the app sends; the text — the brief and the request,
+   with the retry's added line — is counted at 3.5 characters a token, a little
+   more than English plain text takes, so the reserve is not under the bill.
+   The brief is about 9 600 characters since version 3 (the reserve used to
+   count 600 tokens of text, a quarter of it). The settled row has the real
+   count; this only keeps the allowance honest before the call. */
+export function bodyAiEstIn(d) {
+  return bodyAiImages(d).length * 1600 + Math.ceil((BODYAI_SYSTEM.length + bodyAiPrompt(d, 'x').length) / 3.5);
 }
 
 /* The model's reply, checked: {ok} or {why} — why is a code ('json', 'shape',
@@ -373,9 +391,9 @@ export async function bodyAiRoute(env, me, body, dep) {
      not a photo — usually a model being careful with a normal fitness photo)
      skips straight to the stronger model. */
   const plan = [{ model, why: null }, { model, why: 'x' }, { model: strong, why: 'x' }];
-  /* An image is about 1 600 tokens at the size the app sends. The reservation
-     is the most the plan can cost, at the stronger model's tier. */
-  const inTok = bodyAiImages(d).length * 1600 + 600;
+  /* The input of one call (bodyAiEstIn: the images and the brief's text). The
+     reservation is the most the plan can cost, at the stronger model's tier. */
+  const inTok = bodyAiEstIn(d);
   const est = plan.reduce((s, p) => s + dep.aiCost(p.model, inTok, BODYAI.maxTokens), 0);
   const seat = await dep.aiReserve(env, me, 'bodyfat_photo', est, strong);
   if (seat.no) return dep.json({ error: 'bodyai.limit', limit: seat.no, retry: seat.retry }, 429);
