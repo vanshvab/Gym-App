@@ -3929,7 +3929,14 @@ html.pad{--nav-h:0px;--safe-b:0px}
 html.pad nav.tabbar{display:none}
 html.pad .k-bar{bottom:var(--padh,0px)}
 html.pad body{padding-bottom:var(--padh,0px)}
-.kpad{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2);
+/* A sheet with a number field stands on the pad the way it stands on the keyboard: lifted by the pad's height and
+   never taller than what is left above it; the pad is over the dimmed backdrop (Ivan, 15 Dec: «там, де потрібно
+   ввести цифри, саме в фудлогері, теж потрібна така ж кастомна клавіатура»). */
+html.pad .scrim{padding-bottom:var(--padh,0px)}
+.scrim{transition:background .22s linear,padding-bottom .18s ease-out}   /* rises with the pad (kpadin, 180 ms), not ahead of it */
+@media (prefers-reduced-motion:reduce){.scrim{transition:none}}
+html.pad .sheet{max-height:min(88dvh,calc(var(--vvh,100dvh) - var(--padh,0px) - max(16px,env(safe-area-inset-top,0px))))}
+.kpad{position:fixed;left:0;right:0;bottom:0;z-index:41;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2);
   padding:var(--sp-2) var(--sp-2) calc(var(--sp-2) + env(safe-area-inset-bottom,0px));background:var(--bg);box-shadow:0 -1px 0 var(--line);
   max-width:var(--page-max,100%);margin-inline:auto;animation:kpadin .18s ease-out}
 @keyframes kpadin{from{transform:translateY(100%)}to{transform:none}}
@@ -3955,6 +3962,11 @@ html.kb body{padding-bottom:0}
 /* A page with no bottom bar keeps, under the keyboard, the room it had for the tab bar (kit.js vvSync): a page
    scrolled to its end is not pulled down by it as a field is tapped (P0, 15 Dec). */
 html.kb body:not(.k-hasbar){padding-bottom:var(--kbroom,0px)}
+/* A number field in focus types on the pad, so the pad, not the keyboard, is what the page stands on: while both are up
+   (the iOS arrows from a text field into a number one, the keyboard on its way down) the page keeps the pad's room and
+   the bar stands on the pad (kit.js padOpen) — the keyboard's room left it floating 52 px over the pad (Water, 15 Dec). */
+html.kb.pad body{padding-bottom:var(--padh,0px)}
+html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 .k-screen{display:flex;flex-direction:column;gap:var(--sp-4)}
 .k-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);min-height:var(--tap)}
 .k-headr{display:flex;align-items:center;gap:var(--sp-2)}
