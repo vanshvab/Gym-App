@@ -30,8 +30,11 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
 
 /* The date of birth of someone who turned `n` yesterday (UTC). */
 function bdayOf(n){const d=new Date();d.setUTCHours(12,0,0,0);d.setUTCFullYear(d.getUTCFullYear()-n);d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)}
-/* ... and of someone who turns `n` tomorrow: still n-1. */
-function bdayBefore(n){const d=new Date();d.setUTCHours(12,0,0,0);d.setUTCFullYear(d.getUTCFullYear()-n);d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10)}
+/* ... and of someone who turns `n` tomorrow: still n-1. Tomorrow on the phone's own calendar (local, as its
+   today() is): a UTC date was the phone's TODAY in the hour after midnight in Oslo, where CI runs (TZ in ci.yml),
+   and the case read 16 (PR #232, 20 Dec, 00:14 Oslo). */
+function bdayBefore(n){const d=new Date();d.setHours(12,0,0,0);d.setFullYear(d.getFullYear()-n);d.setDate(d.getDate()+1);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 
 /* ---------- the phone: the real domain files ---------- */
 const DOMAIN=['core/dates.js','core/store.js','core/drafts.js','core/private.js',
