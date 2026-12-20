@@ -24,9 +24,18 @@ function finTile(cap,val,unit){
 function viewFinish(){
   const d=ST.draft;
   if(!d)return uiScreen({body:'<div class="empty"><b>'+esc(tr('Активного тренування немає'))+'</b></div>'});
-  return uiScreen({body:viewFinishBody(d)});
+  const o={};
+  const body=viewFinishBody(d,o);
+  return uiScreen({body:body,bar:o.bar});
 }
-function viewFinishBody(d){
+/* o.bar is the screen's one BottomBar. Ivan, 15 Dec, on a long finish page
+   with Save only at its end: «Або продублюй кнопку сейв або зроби щоб вона
+   їздила за тб по екрану». So the Save is in the kit's bar, pinned above the
+   tab bar (on the keyboard while it is up) and in sight wherever the page is
+   scrolled. When the day was changed in the gym the two answers to the
+   program question stay in their card: each says what it does to the plan. */
+function viewFinishBody(d,o){
+  o=o||{};
   const f=d.fin=d.fin||{}, m=ST.mesos.find(x=>x.id===d.mesoId), sess=draftDone(), st=sessionStats(sess);
   const min=sessionMinutes(d,Date.now()), open=sum(d.entries.map(en=>en.sets.filter(s=>!s.done).length));
   const odd=draftOdd(d,true), dv=durationVerdict(min), ch=m?routineChanges(d):[];
@@ -132,7 +141,7 @@ function viewFinishBody(d){
       '<p class="tiny muted center" style="margin:6px 0 0">Наступного разу цей день буде таким, як у плані.</p>'+
       '<button class="btn block primary" style="margin-top:14px" onclick="finishSession(true)">Зберегти й оновити програму</button>'+
       '<p class="tiny muted center" style="margin:6px 0 0">'+(wk?'Ці зміни стануть частиною цього дня програми.':'Ці зміни будуть у цьому дні з цього тижня й далі.')+'</p></div>';
-  } else h+='<button class="btn block primary" style="margin-top:18px" onclick="finishSession(false)">Зберегти тренування</button>';
+  } else o.bar=uiBtn(t('fin.save'),'finishSession(false)','primary grow',' id="finsave"');
 
   h+='<div class="findiscard"><button class="btn block ghost danger" onclick="cancelDraft()">Відхилити тренування</button></div>';
   return h;
@@ -148,11 +157,17 @@ function finStrength(sess){
     if(!line)return;
     const nb=liftNewBests(en.exId,sess), top=nb.find(x=>x.kind==='top'),
       rp=nb.filter(x=>x.kind==='reps'&&!(top&&x.w===top.w)).sort((a,b)=>b.n-a.n)[0];   /* the top set already says it */
-    const what=[top?t('lift.newTop',{set:liftSet(top.w,top.reps)}):'',rp?t('lift.newReps',{n:rp.n,w:liftKg(rp.w)}):''].filter(Boolean);
+    /* "Heaviest set yet: 55 kg × 8" under "Best 55 kg × 8" said the same thing twice: it is left
+       out when its numbers equal the record line's (Ivan, 15 Dec: «Да, звісно»). */
+    const same=top&&B.real&&top.w===B.real.w&&top.reps===B.real.reps;
+    const what=[top&&!same?t('lift.newTop',{set:liftSet(top.w,top.reps)}):'',rp?t('lift.newReps',{n:rp.n,w:liftKg(rp.w)}):''].filter(Boolean);
+    /* The badge sits right after the name, on its line, and drops under a long one — not floating
+       in the middle of the row (Ivan, 15 Dec: «Мені подобається варіант Б»). */
     rows.push('<div class="lrow" data-ex="'+esc(en.exId)+'"'+(nb.length?' data-best="1"':'')+'><div class="grow" style="min-width:0">'+
-      '<span class="nm sm">'+usr(exNameIn(exById(en.exId)))+'</span><div class="tiny dim num">'+esc(line)+'</div>'+
-      what.map(w=>'<div class="tiny num" style="color:var(--ok)">'+esc(w)+'</div>').join('')+'</div>'+
-      (nb.length?'<span class="pill ok">'+icon('star',14)+'<span>'+esc(t('lift.newBest'))+'</span></span>':'')+'</div>');
+      '<div class="finnm"><span class="nm sm">'+usr(exNameIn(exById(en.exId)))+'</span>'+
+      (nb.length?'<span class="finpr">'+icon('star',11)+'<span>'+esc(t('lift.newBest'))+'</span></span>':'')+'</div>'+
+      '<div class="tiny dim num">'+esc(line)+'</div>'+
+      what.map(w=>'<div class="tiny num" style="color:var(--ok)">'+esc(w)+'</div>').join('')+'</div></div>');
   });
   return rows.length?'<div class="sectitle">'+esc(t('lift.strength'))+abbrInfo('E1RM')+'</div><div class="card finstr">'+rows.join('')+'</div>':'';
 }

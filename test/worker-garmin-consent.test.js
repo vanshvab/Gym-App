@@ -47,7 +47,7 @@ async function net(url,init){
   const connect=async(who,code)=>{
     const r=await W.call('POST','integrations/garmin/connect',{},who);
     const st=new URL(r.data.url).searchParams.get('state');
-    await W.fetchRaw(new Request('https://overhuman.app/api/integrations/garmin/oauth/callback?code='+code+'&state='+st));await W.settle();
+    await W.fetchRaw(new Request('https://overhuman.app/api/integrations/garmin/oauth/callback?code='+code+'&state='+st,{headers:{cookie:'oh_gm='+st}}));await W.settle();
   };
   const push=async(path,body)=>{await W.call('POST','integrations/garmin/webhooks/'+HOOK+'/'+path,body);await W.settle()};
   /* Field names of the Health/Activity API summaries; the figures are ours. */
@@ -113,7 +113,7 @@ async function net(url,init){
     const env2=Object.assign({},ENV); delete env2.GARMIN_CAPTURE;
     const W2=await H.boot({env:env2,net}); const o=W2.user('owner');
     const r=await W2.call('POST','integrations/garmin/connect',{},o); const st=new URL(r.data.url).searchParams.get('state');
-    await W2.fetchRaw(new Request('https://overhuman.app/api/integrations/garmin/oauth/callback?code=owner&state='+st));await W2.settle();
+    await W2.fetchRaw(new Request('https://overhuman.app/api/integrations/garmin/oauth/callback?code=owner&state='+st,{headers:{cookie:'oh_gm='+st}}));await W2.settle();
     await W2.call('POST','integrations/garmin/webhooks/'+HOOK+'/hrv',{hrv:[{userId:'G-owner',summaryId:'h9',calendarDate:'2026-12-08',lastNightAvg:61}]});await W2.settle();
     is(W2.DB.db.prepare('SELECT COUNT(*) n FROM garmin_capture').get().n,0);
   });

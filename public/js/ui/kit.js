@@ -913,8 +913,10 @@ function uiDirty(el){
 function uiScreen(o){
   const back=o.back===false?'':uiBack(typeof o.back==='string'?o.back:null);
   return'<div class="k-screen'+(o.bar?' has-bar':'')+'">'+
-    '<div class="k-head">'+back+(o.right?'<span class="k-headr">'+o.right+'</span>':'')+'</div>'+
-    (o.title?'<h2 class="k-title">'+esc(tr(o.title))+'</h2>':'')+
+    /* o.compact: the title sits in the bar beside Back, the iOS way for an edit screen, instead of a big title under it. */
+    '<div class="k-head'+(o.compact?' k-headc':'')+'">'+back+(o.compact&&o.title?'<h2 class="k-htitle">'+esc(tr(o.title))+'</h2>':'')+
+      (o.right?'<span class="k-headr">'+o.right+'</span>':(o.compact?'<span class="k-hsp" aria-hidden="true"></span>':''))+'</div>'+
+    (o.title&&!o.compact?'<h2 class="k-title">'+esc(tr(o.title))+'</h2>':'')+
     '<div class="k-body">'+(o.body||'')+'</div>'+
     (o.bar?uiBar(o.bar):'')+'</div>';
 }

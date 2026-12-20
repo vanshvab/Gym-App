@@ -95,7 +95,10 @@ const SHEETS=[
   ['gym and body',   'gymSheet'],
   ['workout open',   'planDraftFirst'],
   ['cycle day log',  'cycleLog'],
-  ['cycle marks',    'cycleMarksSheet']
+  ['cycle marks',    'cycleMarksSheet'],
+  /* the day's caffeine (i), with one espresso at 16:10 logged for the drawing only: the entry leaves the
+     state right after the sheet is drawn, so the screens after it see the fixture as it was */
+  ['caffeine',       'caffeineInfo', "(function(){var e={id:'caf-lint',date:today(),t:970,name:LANGUAGE()==='en'?'Espresso':'Еспресо',g:30,per:{kcal:1,p:0.1,c:0,f:0}};ST.food.log.push(e);setTimeout(function(){ST.food.log=ST.food.log.filter(function(x){return x!==e})},0);return today()})()"]
 ];
 
 /* Screens only the two LANGUAGE sweeps draw (test/ui-en.test.js and

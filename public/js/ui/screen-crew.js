@@ -707,7 +707,8 @@ function renderInvites(d){
   });
   return h+'</div>';
 }
-async function newInvite(){
+/* pre: the nickname already ticked (from a friend's profile). */
+async function newInvite(pre){
   if(!CREWDATA.friends){try{CREWDATA.friends=await api('friends')}catch(e){}}
   const fr=((CREWDATA.friends||{}).friends||[]).filter(f=>f.status==='accepted');
   if(!fr.length){toast(t('crew.addFirst'));setCrew('friends');return}
@@ -718,7 +719,7 @@ async function newInvite(){
     '<label class="field"><span>'+esc(t('crew.where'))+'</span><input type="text" id="iv_pl" placeholder="'+esc(t('crew.wherePh'))+'"></label>'+
     '<label class="field"><span>'+esc(t('crew.note'))+'</span><input type="text" id="iv_nt" placeholder="'+esc(t('crew.notePh'))+'"></label>'+
     '<div class="sectitle">'+esc(t('crew.whoCall'))+'</div><div id="iv_g">'+
-    fr.map(f=>'<div class="lrow"><button class="chk" id="g_'+esc(f.handle)+'" aria-checked="false" '+
+    fr.map(f=>'<div class="lrow"><button class="chk" id="g_'+esc(f.handle)+'" aria-checked="'+(f.handle===pre)+'" '+
       'onclick="var b=this;b.setAttribute(\'aria-checked\',b.getAttribute(\'aria-checked\')===\'true\'?\'false\':\'true\')">✓</button>'+
       '<span class="grow sm">'+usr(f.name||f.handle)+' <span class="dim">@'+esc(f.handle)+'</span></span></div>').join('')+'</div>'+
     '<button class="btn block primary" onclick="createInvite()">'+esc(t('crew.sendInvite'))+'</button>'+
