@@ -276,9 +276,9 @@ Each needs a test on combined data (rule E).
    - **Tests:** migration of the single gym; two gyms with different stations give different swaps for the same day; the gym of a past session stays after editing gyms; sync across two devices; state-persists for the chosen gym.
 
 6. **Far plans — one arm vs the other (Ivan, 15 Dec: «Одна рука може бути сильніша від іншої. Треба балансувати», then «На потім, далекі плани»). Not before Ivan says go. Owner 🏋.**
-   - **Now:** a one-side exercise is recognised only by its name (`wSide()` / `wSingle()` in ui/screen-train.js): Cable Lateral Raise is not. Left and right are one number.
+   - **Now:** one-side exercises are recognised by the catalogue field `side` (arm / leg / stance, `SIDE` in domain/catalog.js, 20 Dec «Так, вносимо»), read by `exSide()` in domain/training.js; the name is the fallback for exercises the lifter makes. The weaker-side hint is in. Left and right are still one number.
    - **Agreed direction (the light version):**
-     - recognise one-side exercises properly (catalogue field, not the name);
+     - recognise one-side exercises properly (catalogue field, not the name) — done 20 Dec;
      - the hint «Start with the weaker side, match its reps with the stronger one»;
      - L/R reps only behind a per-exercise switch, off by default, one weight (a weight per side only when needed);
      - an imbalance note only from those L/R records: 3+ sessions, a steady gap over 10% (limb-asymmetry literature, 10–15%; needs its sources.md row), with the numbers; silence otherwise;

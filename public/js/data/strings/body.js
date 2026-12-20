@@ -88,6 +88,7 @@ strings('body',{
   /* a photo the list has but this phone does not */
   notHere:      ['This photo is on another device', 'Це фото на іншому пристрої'],
   notHereShort: ['Other device', 'Інший пристрій'],
+  openPhoto:    ['Open the {pose} photo of {date}', 'Відкрити фото «{pose}» за {date}'],
   bwLabel:      ['Weight today, kg', 'Вага сьогодні, кг'],
   /* body fat from photos, by AI, only with consent (ui/screen-bfai.js) */
   aiTitle:      ['Estimate from photos', 'Оцінка за фото'],

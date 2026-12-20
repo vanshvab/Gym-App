@@ -79,10 +79,10 @@ t('every real weigh-in is sorted into water or not, the same as by hand',()=>{
   ok(want.length>0&&want.length<dates.length,'the fixture should hold both kinds: '+want.length+'/'+dates.length);
 });
 t('while she is late, the water window runs to today',()=>{
-  const p=A.cycPredict(M,'2026-06-20');                 // due 5 Jun, range to 16 Jun: late
+  const p=A.cycPredict(M,'2026-06-20');                 // due 5 Jun, range to 17 Jun (±12): late
   ok(p.late>0,'should be late');
   const sp=A.cycWaterSpans(M,p).filter(s=>s.forecast)[0];
-  is([sp.from,sp.to],['2026-05-20','2026-06-21']);      // range start 25 May − 5; today + 1
+  is([sp.from,sp.to],['2026-05-19','2026-06-21']);      // range start 24 May − 5; today + 1
 });
 /* paired t, worked here */
 const T95=[0,12.706,4.303,3.182,2.776,2.571,2.447,2.365,2.306,2.262,2.228,2.201,2.179,2.160,2.145,2.131,2.120,2.110,2.101,2.093,2.086];

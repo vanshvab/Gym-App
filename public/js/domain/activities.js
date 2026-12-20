@@ -72,17 +72,21 @@ function rmAct(id){
 }
 
 /* Pace reads differently per sport; show the one that sport is judged by. */
+/* Newest first, as a copy: the stored list is in whatever order the last
+   merge left it, and a read may not sort the state it draws (CLAUDE.md). */
+function actsSorted(){return acts().slice().sort((x,y)=>x.date<y.date?1:x.date>y.date?-1:0)}
+/* A pace is time per distance (running, swimming); km/h is a speed. Ski and
+   snowboard get neither: the watch's distance takes in the lifts, so 42.5 km
+   in 2 h 47 min is not how fast anyone rode (audit F16). */
+function paceKind(a){
+  if(!a||!a.dur||!a.dist||a.type==='ski'||a.type==='snowboard')return'';
+  return a.type==='swim'||a.type==='run'||a.type==='treadmill'?'pace':'speed';
+}
 function paceOf(a){
-  if(!a.dur)return '';
-  if(a.type==='swim'&&a.dist){
-    const sPer100=(a.dur*60)/(a.dist*10);
-    return fmtDur(Math.round(sPer100))+' /100 м';
-  }
-  if(a.dist&&(a.type==='run'||a.type==='treadmill')){
-    return fmtDur(Math.round(a.dur*60/a.dist))+' /км';
-  }
-  if(a.dist)return fmtFix(a.dist/(a.dur/60),1)+' км/год';
-  return '';
+  const k=paceKind(a); if(!k)return '';
+  if(a.type==='swim')return t('acts.per100m',{v:fmtDur(Math.round((a.dur*60)/(a.dist*10)))});
+  if(k==='pace')return t('acts.perKm',{v:fmtDur(Math.round(a.dur*60/a.dist))});
+  return t('acts.kmh',{v:fmtFix(a.dist/(a.dur/60),1)});
 }
 /* A strength session from a watch is the same session the logger holds, when
    the logger has one that day: counted once, by the logger. */
@@ -123,12 +127,103 @@ function dailyAvg(k,n,to,pick){
 }
 
 /* ============================================================
-   Reading the watch: last night against the lifter's own normal.
-   One night means little; a value far from the person's own month means
-   more. Each metric is judged against its 30-day baseline (the days before
-   the one shown), not against population numbers — HRV of 34 is low for one
-   person and normal for another. Sleep is the exception: 7–9 h holds for
-   everyone, and short sleep is the best-supported recovery problem there is.
+   One rule per reading (audit F6, 15 Dec: five places each decided "HRV low"
+   and "short night" their own way and disagreed on one day in five). Every
+   screen and rule that judges a night asks these three, and nothing else:
+   the Health card, How to improve, Patterns, the logger's hint (day-ready.js)
+   and the lighter-day offer (night.js).
+
+   A night is read against the READ_BASE days before it, never against
+   population numbers (HRV of 34 is low for one person and normal for
+   another), and only once READ_BASE_MIN of them carry the reading: a "norm"
+   of three nights is no norm (audit F20). Before that the value is shown
+   without a colour.
+     HRV        on its logarithm, the way HRV-guided training reads it: under
+                the mean − 1 SD is low (warn), under the mean − 2 SD is far
+                out (bad) — Kiviniemi 2007, Plews 2012 (S02); 2 SD is ours (S40).
+     resting HR over the mean + 1 SD is high (warn), + 2 SD far out (bad).
+     sleep      the one reading with a floor for everyone: under 6 h, or 90 min
+                or more under the person's own median, is a short night (bad,
+                Craven 2022, S40); under 7 h AND under their own mean − 1 SD is
+                too little (warn, Watson 2015, S02) — someone who always sleeps
+                6.5 h is not having a bad night at 6.5 h. With no baseline yet
+                the hours alone decide. A night under 3 h is a watch off or a
+                nap: no colour.
+   A period (a week, the 14 days of How to improve) is its mean against the
+   same baseline: past half an SD is a real change (the smallest worthwhile
+   change, Plews 2013, S40), past one SD a large one.                        */
+const READ_BASE=30, READ_BASE_MIN=14, READ_SD=1, READ_SLEEP_ENOUGH=420;    // @source S02
+const READ_SD_FAR=2, READ_SWC=0.5, READ_SLEEP_SHORT=360, READ_SLEEP_UNDER=90, READ_NIGHT_MIN=180;  // @source S40
+/* Body Battery on waking: Garmin's own bands — 25 and under very low, 26–50 low. */
+const READ_BB_LOW=25, READ_BB_MID=50;                                       // @source S40
+/* Stress through the day: Garmin's bands — 0–25 rest, 26–50 low, 51–75 medium, 76–100 high. */
+const READ_STRESS_MID=50, READ_STRESS_HIGH=75;                              // @source S40
+
+const readMean=a=>sum(a)/a.length;
+const readSD=a=>{const m=readMean(a);return a.length>1?Math.sqrt(sum(a.map(v=>(v-m)*(v-m)))/(a.length-1)):0};
+const readMid=a=>{const s=a.slice().sort((x,y)=>x-y),h=s.length>>1;return s.length%2?s[h]:(s[h-1]+s[h])/2};
+const readNight=x=>{const t=x&&x.sleep&&+x.sleep.total;return t>0?t:0};
+/* The days before `date` that carry the reading `get` returns (> 0). */
+function readPrev(date,get,n){
+  const D=ST.daily||{}, out=[];
+  for(let i=1;i<=(n||READ_BASE);i++){const x=D[addDays(date,-i)];const v=x?get(x):0;if(v>0)out.push(v)}
+  return out;
+}
+const readHrv=x=>+x.hrv>0?+x.hrv:0, readRhr=x=>+x.rhr>0?+x.rhr:0, readSleepFull=x=>{const v=readNight(x);return v>=READ_NIGHT_MIN?v:0};
+/* {k, v, n, mean, floor, far, dev, pct, lvl:'ok'|'warn'|'bad'|'none', low} or null with no reading that night. */
+function hrvState(date){
+  const x=(ST.daily||{})[date], v=x&&readHrv(x); if(!v)return null;
+  const b=readPrev(date,readHrv), out={k:'hrv',v:v,n:b.length,mean:null,floor:null,far:null,dev:null,pct:null,lvl:'none',low:false};
+  if(b.length<READ_BASE_MIN)return out;
+  const L=b.map(Math.log), m=readMean(L), sd=readSD(L), lv=Math.log(v);
+  out.mean=Math.exp(m);out.floor=Math.exp(m-READ_SD*sd);out.far=Math.exp(m-READ_SD_FAR*sd);
+  out.dev=(v/out.mean-1)*100;out.pct=Math.round((1-v/out.mean)*100);
+  out.lvl=lv<m-READ_SD_FAR*sd?'bad':(lv<m-READ_SD*sd?'warn':'ok');out.low=out.lvl!=='ok';
+  return out;
+}
+function rhrState(date){
+  const x=(ST.daily||{})[date], v=x&&readRhr(x); if(!v)return null;
+  const b=readPrev(date,readRhr), out={k:'rhr',v:v,n:b.length,mean:null,ceil:null,far:null,dev:null,lvl:'none',high:false};
+  if(b.length<READ_BASE_MIN)return out;
+  const m=readMean(b), sd=readSD(b);
+  out.mean=m;out.ceil=m+READ_SD*sd;out.far=m+READ_SD_FAR*sd;out.dev=v-m;
+  out.lvl=v>m+READ_SD_FAR*sd?'bad':(v>m+READ_SD*sd?'warn':'ok');out.high=out.lvl!=='ok';
+  return out;
+}
+function sleepState(date){
+  const x=(ST.daily||{})[date], v=x&&readNight(x); if(!v)return null;
+  const b=readPrev(date,readSleepFull), out={k:'sleep',v:v,n:b.length,mean:null,median:null,floor:null,lvl:'none',short:false};
+  if(v<READ_NIGHT_MIN)return out;
+  if(b.length>=READ_BASE_MIN){out.mean=readMean(b);out.median=readMid(b);out.floor=out.mean-READ_SD*readSD(b)}
+  out.short=v<READ_SLEEP_SHORT||(out.median!=null&&v<=out.median-READ_SLEEP_UNDER);
+  const under=v<READ_SLEEP_ENOUGH&&(out.floor==null||v<out.floor);
+  out.lvl=out.short?'bad':(under?'warn':'ok');
+  return out;
+}
+/* Body Battery on waking against Garmin's bands. */
+const bbLevel=w=>w<=READ_BB_LOW?'bad':(w<=READ_BB_MID?'warn':'ok');
+/* A period's mean of one reading against the READ_BASE days before `from`:
+   {v (the mean), base, lvl, n}. HRV on ln, resting HR as it is, sleep against
+   the hours that hold for everyone. `vals` are the period's values. */
+function readPeriod(k,vals,from){
+  if(!vals||!vals.length)return null;
+  const v=readMean(vals), out={k:k,v:v,base:null,lvl:'none'};
+  if(k==='sleep'){out.lvl=v<READ_SLEEP_SHORT?'bad':(v<READ_SLEEP_ENOUGH?'warn':'ok');return out}
+  const get=k==='hrv'?readHrv:(k==='rhr'?readRhr:null); if(!get)return out;
+  const b=readPrev(addDays(from,0),get); if(b.length<READ_BASE_MIN)return out;
+  if(k==='hrv'){
+    const L=b.map(Math.log), m=readMean(L), sd=readSD(L), lv=readMean(vals.map(Math.log));
+    out.base=Math.exp(m);out.lvl=lv<m-READ_SD*sd?'bad':(lv<m-READ_SWC*sd?'warn':'ok');
+  }else{
+    const m=readMean(b), sd=readSD(b);
+    out.base=m;out.lvl=v>m+READ_SD*sd?'bad':(v>m+READ_SWC*sd?'warn':'ok');
+  }
+  return out;
+}
+
+/* ============================================================
+   Reading the watch: last night against the lifter's own normal, by the
+   rule above. Body Battery is judged by Garmin's own bands.
    ============================================================ */
 function dailySeries(k,n,to,pick){
   const D=ST.daily||{}, out=[];
@@ -138,43 +233,37 @@ function dailySeries(k,n,to,pick){
 }
 /* `at`: the day to read; left out, the newest day the watch measured. A day
    is read against the 30 days before it, so an old day is judged by what was
-   normal then. */
+   normal then. `stale`: the newest reading is more than a day old, so it says
+   nothing about today (audit F5: "Better take it easy" on 15 Dec from 3 Dec). */
 function recoveryRead(at){
   const ds=dailyDates(); if(!ds.length)return null;
   const D=ST.daily||{};
   const has=k=>at?(D[at]&&D[at][k]!=null?{date:at,v:D[at][k]}:null):dailyLast(k);
   if(!has('sleep')&&!has('hrv')&&!has('rhr'))return null;
   const last=at||[has('sleep'),has('hrv'),has('rhr'),has('bb')].filter(Boolean).map(x=>x.date).sort().pop();
-  const base=(k,pick)=>{const prev=addDays(last,-1);return dailyAvg(k,30,prev,pick)};
   const age=Math.round((new Date(today()+'T00:00:00')-new Date(last+'T00:00:00'))/864e5);
   const M=[];
-  const sl=has('sleep');
-  if(sl&&sl.date===last&&sl.v&&sl.v.total){
-    const h=sl.v.total/60, b=base('sleep',x=>x&&x.total?x.total/60:null);
-    M.push({k:'sleep',v:sl.v.total,base:b!=null?Math.round(b*60):null,lvl:h<6?'bad':(h<7?'warn':'ok'),
-      series:dailySeries('sleep',14,last,x=>x&&x.total?x.total/60:null),score:sl.v.score});
+  const sl=sleepState(last);
+  if(sl){
+    const dv=D[last].sleep;
+    M.push({k:'sleep',v:sl.v,base:sl.mean,lvl:sl.lvl,
+      series:dailySeries('sleep',14,last,x=>x&&x.total?x.total/60:null),score:dv&&dv.score});
   }
-  const hv=has('hrv');
-  if(hv&&hv.date===last){
-    const b=base('hrv'), d=b?(hv.v-b)/b*100:null;
-    M.push({k:'hrv',v:hv.v,base:b,dev:d,lvl:d==null?'none':(d<=-20?'bad':(d<=-10?'warn':'ok')),series:dailySeries('hrv',14,last)});
-  }
-  const rh=has('rhr');
-  if(rh&&rh.date===last){
-    const b=base('rhr'), d=b!=null?rh.v-b:null;
-    M.push({k:'rhr',v:rh.v,base:b,dev:d,lvl:d==null?'none':(d>=8?'bad':(d>=5?'warn':'ok')),series:dailySeries('rhr',14,last)});
-  }
-  const bb=has('bb');
-  if(bb&&bb.date===last&&bb.v&&bb.v.wake!=null){
-    const w=bb.v.wake;
-    M.push({k:'bb',v:w,base:base('bb',x=>x&&x.wake!=null?x.wake:null),lvl:w<25?'bad':(w<50?'warn':'ok'),series:dailySeries('bb',14,last,x=>x&&x.wake!=null?x.wake:null)});
+  const hv=hrvState(last);
+  if(hv)M.push({k:'hrv',v:hv.v,base:hv.mean,dev:hv.dev,lvl:hv.lvl,series:dailySeries('hrv',14,last)});
+  const rh=rhrState(last);
+  if(rh)M.push({k:'rhr',v:rh.v,base:rh.mean,dev:rh.dev,lvl:rh.lvl,series:dailySeries('rhr',14,last)});
+  const bb=D[last]&&D[last].bb;
+  if(bb&&bb.wake!=null){
+    const w=bb.wake, bv=[];for(let i=1;i<=READ_BASE;i++){const x=D[addDays(last,-i)];if(x&&x.bb&&x.bb.wake!=null&&isFinite(x.bb.wake))bv.push(+x.bb.wake)}
+    M.push({k:'bb',v:w,base:bv.length>=READ_BASE_MIN?readMean(bv):null,lvl:bbLevel(w),series:dailySeries('bb',14,last,x=>x&&x.wake!=null?x.wake:null)});
   }
   const bad=M.filter(m=>m.lvl==='bad').length, warn=M.filter(m=>m.lvl==='warn').length;
   /* Two red signals, or short sleep with one more: an easy day. One signal:
      train as planned but keep the reps in reserve. Nothing: full session. */
   const sleepBad=M.some(m=>m.k==='sleep'&&m.lvl==='bad');
   const verdict=(bad>=2||(sleepBad&&(bad+warn)>=2))?'easy':((bad+warn)>=1?'careful':'go');
-  return{date:last,age,metrics:M,verdict};
+  return{date:last,age,stale:age>1,metrics:M,verdict};
 }
 
 /* ============================================================

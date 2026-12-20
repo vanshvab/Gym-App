@@ -594,6 +594,9 @@ main{padding-block:8px 44px;
 .bppose>span{display:block;text-align:center;margin-top:6px;font-size:var(--fs-xs);color:var(--fg-3)}
 .bppair{display:flex;gap:3px;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:var(--tile-2)}
 .bppair img{flex:1;min-width:0;height:100%;object-fit:cover;cursor:zoom-in}
+.bppair>.bpcell{flex:1;min-width:0;height:100%;padding:0;display:flex;cursor:zoom-in}
+.bppair>.bpcell img{display:block;width:100%}
+.bppair>.bpcell .bpnone{padding:var(--sp-1);font-size:var(--fs-xs)}
 .bpno{flex:1;display:flex;align-items:center;justify-content:center;color:var(--fg-3)}
 .bpbig{display:block;width:100%;border-radius:14px}
 .bpchoice:empty{display:none}
@@ -699,6 +702,7 @@ button.bpslot{font:inherit;padding:0}
 .bptop>*{grid-area:1/1}
 .bpline{pointer-events:none;background:linear-gradient(to right,transparent calc(var(--cut,50%) - 1px),#fff calc(var(--cut,50%) - 1px),#fff calc(var(--cut,50%) + 1px),transparent calc(var(--cut,50%) + 1px))}
 .bpimg{display:block;width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.bpopen{display:block;width:100%;height:100%;min-width:0;min-height:0;padding:0;cursor:zoom-in}
 .bpnone{display:flex;align-items:center;justify-content:center;text-align:center;padding:var(--sp-4);color:var(--fg-3);font-size:var(--fs-sm);width:100%;height:100%}
 .bprange{width:100%;height:var(--tap);accent-color:var(--fg)}
 .bpdates{display:flex;justify-content:space-between;gap:var(--sp-2);font-size:var(--fs-xs);color:var(--fg-3)}
@@ -2925,7 +2929,10 @@ nav.tabbar.tsc-on button.tsc-held{transform:scale(1.06)}
 .recv b{display:block;font-size:var(--fs-lg);line-height:1.25}
 .recv span{display:block;margin-top:4px;font-size:var(--fs-sm);color:var(--fg-2);line-height:1.4}
 /* the list under the slider (variant B, Ivan 14 Dec): inset dividers, no grey band, the picked row a bar and a bold name */
-.recrows{display:flex;flex-direction:column;padding:var(--sp-1) 0}
+/* variant B: one column grid, so the value column is as wide as the widest value in the list ("7 h 3 min") and
+   every row's line stays in one column */
+.recrows{display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:12px;padding:var(--sp-1) 0}
+.recrows>.recrow{display:grid;grid-column:1/-1;grid-template-columns:subgrid}
 .recrow{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 16px;text-align:left;color:var(--fg)}
 .recrow+.recrow::before{content:"";position:absolute;top:0;left:16px;right:16px;height:1px;background:var(--line)}
 .recrow .recn{color:var(--fg-2)}
@@ -2941,6 +2948,7 @@ nav.tabbar.tsc-on button.tsc-held{transform:scale(1.06)}
 .recsp{flex:none;stroke:var(--fg-3)}.recsp.warn{stroke:var(--warn)}.recsp.bad{stroke:var(--bad)}.recsp.ok{stroke:var(--ok)}
 .recval{flex:none;text-align:right;font-family:var(--font-display);font-size:22px;font-weight:800;line-height:1.05}
 .recval i{font-style:normal;font-size:var(--fs-xs);color:var(--fg-3);font-weight:600;margin-left:3px;font-family:var(--font-ui)}
+.recval i.recu{margin-left:0}
 .rectips{padding:14px 16px;border-top:1px solid var(--line)}
 .rectips p{margin:8px 0 0;font-size:15px;line-height:1.45}
 .recattr{padding:var(--sp-3) var(--sp-4) 0;font-size:var(--fs-xs);color:var(--fg-3)}
@@ -2967,8 +2975,9 @@ nav.tabbar.tsc-on button.tsc-held{transform:scale(1.06)}
 .recbw{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px 16px 16px}
 .recbw>div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .recbw>p{grid-column:1/-1;margin:2px 0 0;line-height:1.4}
-.recbw b{font-family:var(--font-display);font-size:18px;font-weight:800}
+.recbw b{font-family:var(--font-display);font-size:18px;font-weight:800;white-space:nowrap}
 .recbw b i{font-style:normal;font-size:var(--fs-xs);color:var(--fg-3);font-weight:600;margin-left:4px;font-family:var(--font-ui)}
+.recbw b i.recu{margin-left:0}
 .recbw small{font-size:var(--fs-xs);color:var(--fg-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .recpat{display:flex;gap:12px;align-items:flex-start;margin-top:10px}
 .sectitle+.recpat{margin-top:0}
@@ -4722,6 +4731,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/plans.js"></script>
 <script src="js/data/strings/profile.js"></script>
 <script src="js/data/strings/prog.js"></script>
+<script src="js/data/strings/rcv.js"></script>
 <script src="js/data/strings/ready.js"></script>
 <script src="js/data/strings/sedit.js"></script>
 <script src="js/data/strings/share.js"></script>

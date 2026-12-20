@@ -13,8 +13,9 @@ const SPORT_OF={strength:'gym',run:'run',treadmill:'run',swim:'swim',bike:'bike'
 const ENDUR_SPORTS=['bike','run','swim','other'];
 function actSport(type){return Object.prototype.hasOwnProperty.call(SPORT_OF,type)?SPORT_OF[type]:'other'}
 
-/* The sport's workouts, newest first as the list already is. */
-function sportActs(list,sc){return (list||[]).filter(function(a){return a&&actSport(a.type)===sc})}
+/* Newest first, whatever order the list arrived in: "Recent" took the first
+   five of the stored list, which after a merge is not the newest five. */
+function sportActs(list,sc){return (list||[]).filter(function(a){return a&&actSport(a.type)===sc}).sort(function(x,y){return x.date<y.date?1:x.date>y.date?-1:0})}
 
 /* What the sport's workouts in [from, to) add up to: how many, minutes,
    kilometres and metres climbed. A missing figure counts as nothing. */

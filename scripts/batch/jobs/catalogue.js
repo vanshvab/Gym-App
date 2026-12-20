@@ -30,7 +30,7 @@ function loadCatalogue(root){
     navigator:{languages:['en-US']},sheet(){},$:()=>null,tr:s=>s,esc:s=>String(s),closeSheet(){},render(){},api:async()=>null,signedIn:()=>false,toast(){}};
   vm.createContext(ctx);
   const src=FILES.map(f=>fs.readFileSync(path.join(root||ROOT,'public/js',f),'utf8')).join('\n;\n');
-  vm.runInContext(src+'\n;globalThis.__o={CAT,MUS,EXN,ONE_SIDE,exVideo,exTextApply:typeof exTextApply!=="undefined"?exTextApply:null};',ctx);
+  vm.runInContext(src+'\n;globalThis.__o={CAT,MUS,EXN,exSide,exVideo,exTextApply:typeof exTextApply!=="undefined"?exTextApply:null};',ctx);
   const o=ctx.__o; if(o.exTextApply)try{o.exTextApply()}catch(e){}
   return o;
 }
@@ -131,11 +131,11 @@ const job={
     return PILOT_IDS.map(id=>{const it=by.get(id);if(!it)throw new Error('catalogue pilot: '+id+' is not in the catalogue');return it});
   },
   items(root){
-    const {CAT,MUS,EXN,ONE_SIDE,exVideo}=loadCatalogue(root);
+    const {CAT,MUS,EXN,exVideo}=loadCatalogue(root);
     const byId=new Map(CAT.map(e=>[e.id,e])), dups=dupCandidates(CAT.filter(e=>e.pri.length));
     return CAT.filter(e=>e.pri.length).map(e=>({id:e.id,name:e.name,uk:EXN[e.id]?EXN[e.id][0]:'',eq:e.eq,t:e.t,pri:e.pri.slice(),sec:e.sec.slice(),
       base:e.varOf&&byId.get(e.varOf)?byId.get(e.varOf).name:null,keys:Object.keys(MUS),
-      video:!!exVideo(e.id),oneSideName:ONE_SIDE_NAME.test(e.id+' '+e.name),oneSideList:ONE_SIDE.has(e.id),
+      video:!!exVideo(e.id),oneSideName:ONE_SIDE_NAME.test(e.id+' '+e.name),oneSideList:!!e.side,
       dups:(dups.get(e.id)||[]).slice(0,5)}));
   },
   buildRequest(it){

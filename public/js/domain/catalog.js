@@ -943,6 +943,43 @@ Object.keys(LEN1).forEach(g=>LEN1[g].forEach(n=>{
   const e=CAT.find(x=>x.name===n); if(e){e.len=1;e.g=g}
 }));
 
+/* ---------- one side at a time (Ivan, 20 Dec: «Так, вносимо») ----------
+   `side` says a movement is done one arm or one leg at a time when its name
+   does not say so. Read by exSide() (domain/training.js); a name that says
+   "single / one arm / leg" or "unilateral" needs no entry here, and neither
+   does a movement the lifter makes: the name is the fallback.
+     arm     one arm moves the load, and the kg typed is that arm's: a
+             dumbbell or kettlebell is one bell (no "one or both?" question),
+             anything else shows "kg: one arm".
+     leg     the same for one leg: "kg: one leg".
+     stance  split stance, the work one leg at a time but the load carried
+             whole (a bar on the back, a dumbbell in each hand): the kg is the
+             whole load, the dumbbell question stays, only the weaker-side cue
+             is shown.
+   Every one of the three gets the weaker-side cue (this list replaces the
+   ONE_SIDE set of 15 Dec). Cable Lateral Raise takes `arm` under Ivan's word
+   of 15 Dec that the chip belongs «на всіх single side вправах».            */
+const SIDE={
+  arm:['s_cable_lateral_raise','s_ninety_ninety_external_rotation','s_band_external_rotation','s_behind_the_back_cable_lateral_raise',
+    's_cable_kickback','s_cable_side_bend','s_concentration_curl','s_reverse_grip_concentration_curl','s_dumbbell_external_rotation',
+    's_dumbbell_kickback','s_dumbbell_pronation_and_supination','s_dumbbell_radial_deviation','s_external_rotation','s_internal_rotation',
+    's_kroc_row','s_leaning_lateral_raise','s_lying_lateral_raise','s_meadows_row','s_prone_external_rotation','s_side_lying_external_rotation',
+    's_bayesian_curl','s_cross_body_lat_pull_around','s_cross_body_cable_y_raise','s_suitcase_carry','s_kettlebell_snatch','s_dumbbell_snatch',
+    's_kettlebell_windmill','s_turkish_get_up','s_bottoms_up_kettlebell_press','s_archer_push_up','s_kettlebell_press'],
+  leg:['s_cable_hip_abduction','s_cable_hip_adduction','s_standing_cable_glute_kickback','s_cable_glute_kickback','s_machine_glute_kickback',
+    's_standing_leg_curl','s_cable_leg_curl','s_banded_clamshell','s_banded_hip_adduction','s_banded_terminal_knee_extension','s_fire_hydrant',
+    's_side_lying_hip_abduction','s_donkey_kick','s_glute_kickback_on_floor','s_pistol_squat','s_assisted_pistol_squat','s_shrimp_squat',
+    's_copenhagen_hip_adduction','s_side_plank','s_side_plank_with_leg_lift','s_weighted_side_plank'],
+  stance:['s_b_stance_romanian_deadlift','s_b_stance_hip_thrust',
+    's_bulgarian_split_squat','s_barbell_bulgarian_split_squat','s_dumbbell_split_squat','s_barbell_split_squat',
+    's_front_foot_elevated_split_squat','s_smith_machine_split_squat','s_bodyweight_split_squat',
+    's_dumbbell_lunge','s_walking_lunge','s_reverse_lunge','s_barbell_lunge','s_barbell_walking_lunge',
+    's_barbell_reverse_lunge','s_smith_machine_lunge','s_bodyweight_lunge','s_curtsy_lunge','s_lateral_lunge',
+    's_barbell_side_lunge','s_deficit_reverse_lunge','s_sliding_reverse_lunge','s_overhead_dumbbell_lunge',
+    's_barbell_step_up','s_dumbbell_step_up','s_dumbbell_lateral_step_up']
+};
+Object.keys(SIDE).forEach(s=>SIDE[s].forEach(id=>{const e=CAT.find(x=>x.id===id); if(e)e.side=s}));
+
 /* ---------- how much of the lifter is the load ----------
    A weighted pull-up logs the belt, not the lifter. Comparing 10 kg against
    15 kg as if those were the whole load says the second set was half again as

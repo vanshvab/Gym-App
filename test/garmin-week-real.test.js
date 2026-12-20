@@ -84,7 +84,8 @@ t('26 Oct 2025, This week: a watch strength session with no Hevy session that da
   is([w.ws,w.st,w.n,Math.round(w.dur*10)/10],['2025-10-20',1,11,196.5],'the week');
   const h=A.actWeekCard();
   const num=[...h.matchAll(/<b class="num">([^<]*)/g)].map(m=>m[1]);
-  is(num.slice(0,3),['1','11','3.3'],'Strength · Cardio · Cardio time on the card');
+  /* the cardio time with its units (clarity U17): 196.5 min = 3 h 16.5 min → "3 h 17 min" */
+  is(num.slice(0,3),['1','11','3 h 17 min'],'Strength · Cardio · Cardio time on the card');
 });
 
 t('26 Oct 2025: a pushed Body Battery without the waking value keeps the archive\'s 35',()=>{

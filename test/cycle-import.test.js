@@ -109,13 +109,13 @@ t('the forecast from this history equals the calendar method worked by hand',asy
   const m=A.cycModel(r.periods);
   /* Python, sqlite3 on the same cloud.db: gaps 15–90 kept, median 42, ≥73.5 dropped;
      the last 12 kept: 39 48 37 44 39 32 34 33 61 50 37 39; weights 2^-(age/6);
-     mean 41.40 → 41, SD 8.53 → ±round(1.28·8.53)=11; last first day 25 Apr 2026 */
+     mean 41.40 → 41; range: 80 % prediction interval: sample SD 8.404 of the 12 kept cycles × t(0.90, 11) 1.363 × √(13/12) = 11.92 → ±12 (audit F9); last first day 25 Apr 2026 */
   is(m.used,[39,48,37,44,39,32,34,33,61,50,37,39]);
   is(m.cycles.filter(c=>c.why==='gap').map(c=>c.n),[794,615,78]);
   ok(Math.abs(m.len-41.40478)<1e-4,'mean '+m.len);
   is(m.periodLen,6);                                  // the last six set lengths 5 7 6 5 6 4 → 5.5 → 6
   const p=A.cycPredict(m,'2026-05-10');
-  is([p.day,p.len,p.next.date,p.next.lo,p.next.hi],[16,41,'2026-06-05','2026-05-25','2026-06-16']);
+  is([p.day,p.len,p.next.date,p.next.lo,p.next.hi],[16,41,'2026-06-05','2026-05-24','2026-06-17']);
   is([p.ovulation.date,p.fertile.from,p.phase],['2026-05-22','2026-05-17','follicular']);
   /* the year to 10 May 2026: 44 39 32 34 33 61 50 37 39 — median 39 > 38, spread 29 > 9 */
   is(A.cycFlags(m,'2026-05-10'),['infrequent','irregular']);

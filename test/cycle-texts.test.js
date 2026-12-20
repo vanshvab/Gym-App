@@ -64,8 +64,8 @@ const textOf=html=>html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
     await pr.screen("NAV=[{screen:'cycle'}]",'.cyhero');
     const s=textOf(await pr.value('cycleRow()'))+' '+await pr.value(`document.querySelector('.cyhero').parentNode.innerText.replace(/\u00a0/g,' ')`);
     hasnt(s,/Nothing is predicted|Нічого не прогнозується/);
-    has(s,/Next period 25 May\s?–\s?16 Jun/);  // the row
-    has(s,/expected 25 May\s?–\s?16 Jun/); // the screen
+    has(s,/Next period 24 May\s?–\s?17 Jun/);  // the row (±12, audit F9)
+    has(s,/expected 24 May\s?–\s?17 Jun/); // the screen
     await pr.page.evaluate(()=>{NAV=[];render()});
   });
   await test('the period list writes last year\'s dates with the year, and a past period with no end shows its cycle — "end not marked" only where the end is missing on the open period',async()=>{

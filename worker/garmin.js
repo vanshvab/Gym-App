@@ -395,7 +395,13 @@ export function garminNormalize(kind, it) {
     return { kind, ext: 'garmin:' + id, date: iso.slice(0, 10), device, data: clean({ type, date: iso.slice(0, 10), t: iso.slice(11, 16), ext: 'garmin:' + id, gtype: t.toLowerCase(),
       name: it.activityName ? String(it.activityName).slice(0, 60) : undefined, dur: num((+it.durationInSeconds || 0) / 60, 1) || undefined,
       dist: type === 'strength' ? undefined : (num((+it.distanceInMeters || 0) / 1000, 2) || undefined), elev: num(it.totalElevationGainInMeters, 0),
-      hr: num(it.averageHeartRateInBeatsPerMinute, 0), hrMax: num(it.maxHeartRateInBeatsPerMinute, 0), kcal: num(it.activeKilocalories, 0) }) };
+      hr: num(it.averageHeartRateInBeatsPerMinute, 0), hrMax: num(it.maxHeartRateInBeatsPerMinute, 0),
+      /* Which kind of energy, set here where it arrives (audit F4): the Health API names its field
+         activeKilocalories — above rest — so it is akcal and never kcal, which the app reads as a total
+         and takes the resting part off (domain/energy.js). Written into kcal it overwrote the archive's
+         total for the same ride and lost the resting energy twice. Connect's own "calories" (the
+         Personal API, the same field the archive export carries) is stored as the archive stores it. */
+      akcal: num(it.activeKilocalories, 0), kcal: num(it.calories, 0) }) };
   }
   const date = String(it.calendarDate || '').slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
@@ -651,7 +657,7 @@ export function fromConnect(kind, it) {
     return { activityId: it.activityId, activityName: it.activityName, activityType: String(typeKey || '').toUpperCase(),
       startTimeInSeconds: Math.round((isFinite(tg) ? tg : tl) / 1000), startTimeOffsetInSeconds: isFinite(tg) ? Math.round((tl - tg) / 1000) : 0,
       durationInSeconds: it.duration, distanceInMeters: it.distance, totalElevationGainInMeters: it.elevationGain,
-      averageHeartRateInBeatsPerMinute: it.averageHR, maxHeartRateInBeatsPerMinute: it.maxHR, activeKilocalories: it.calories,
+      averageHeartRateInBeatsPerMinute: it.averageHR, maxHeartRateInBeatsPerMinute: it.maxHR, calories: it.calories,
       deviceName: it.deviceName || undefined };
   }
   const s = it.dailySleepDTO || it;
