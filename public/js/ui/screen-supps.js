@@ -477,7 +477,7 @@ function caffeineCard(){
     cafTimeline(c,d,bed)+
     /* named for what it opens, so its name stays the same whatever the day says (the meta is read with the figure) */
     '<button type="button" class="cafmeta" aria-label="'+esc(t('food.cafTitle'))+'" onclick="caffeineInfo('+dq+')"><span aria-hidden="true">'+esc(meta)+'</span>'+
-      '<span class="cafmr">'+(c.items.length?esc(t('food.cafDrinks',{n:c.items.length})):'')+icon('fwd',14)+'</span></button>'+
+      '<span class="cafmr">'+(c.items.length?esc(t(c.items.some(function(x){return x.src==='supp'})?'food.cafSources':'food.cafDrinks',{n:c.items.length})):'')+icon('fwd',14)+'</span></button>'+
     '<div class="cafbtns">'+CAF_QUICK.map(qb).join('')+'</div></div>';
 }
 const CAF_Q_KEY={espresso:'food.cafQ_espresso',coffee:'food.cafQ_coffee',energy:'food.cafQ_energy'};
