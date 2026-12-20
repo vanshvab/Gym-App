@@ -197,7 +197,7 @@ function accountCard(){
     '<button class="btn sm" onclick="editAccount()">Змінити</button></div>'+
     '<div class="tiny muted" style="margin-top:10px">'+
     (n?'Ще не у стрічці: <b class="num">'+n+'</b>':'Усі тренування у стрічці')+
-    '. На сервер іде підсумок для друзів; самі записи лишаються на цьому пристрої.</div>'+
+    '. '+esc(t(typeof syncAllowed==='function'&&syncAllowed()?'account.card.kept':'account.card.here'))+'</div>'+
     '<div class="row" style="margin-top:10px">'+
     '<button class="btn sm grow" onclick="cloudPush(true).then(function(){toast(\'Надіслано\');render()})">Надіслати у стрічку</button>'+
     '<button class="btn sm ghost danger" onclick="signOut()">Вийти</button></div></div>';

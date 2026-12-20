@@ -23,9 +23,61 @@ function photoTx(mode,fn){
     tx.onerror=tx.onabort=function(){rej(tx.error)};
   })});
 }
-const photoPut=(id,blob)=>photoTx('readwrite',s=>s.put(blob,id));
-const photoGet=id=>photoTx('readonly',s=>s.get(id)).catch(function(){return null});
-const photoDel=id=>photoTx('readwrite',s=>s.delete(id)).catch(function(){});
+/* Whose photo it is (Ivan, 20 Dec 2026: «Дані акаунта ніколи не переходять в інший
+   акаунт»). Photos never go to an account, so each owner of the phone's state
+   (data/sync.js syncOwner) keeps their own here: an account's under '@id/', nobody's
+   bare, as every photo was before. A photo id is a day and a pose ('bp-2026-12-07-front'),
+   so without this the next account's check-in of that day drew the last one's picture. */
+const photoKeyOf=(owner,id)=>owner?'@'+owner+'/'+id:String(id);
+const photoOwner=()=>typeof syncOwner==='function'?syncOwner():'';
+/* Nobody's photos join the account signed into, once — the rule of the state itself.
+   Asked before every read and write, so the first one after a sign-in, or after this
+   update on a phone whose photos were all nobody's, finds them already moved. */
+let PHOTO_JOINED='';
+const PHOTO_GIVE='overhuman.photos.give';
+function photoJoin(){
+  /* A deleted account's photos becoming nobody's (photoGive): written down first, so a
+     page closed before the move finished makes it on the next start. */
+  let g='';try{g=localStorage.getItem(PHOTO_GIVE)||''}catch(e){}
+  const first=g?photoMove(g,'').then(function(done){if(done)try{localStorage.removeItem(PHOTO_GIVE)}catch(e){}}):Promise.resolve();
+  const o=photoOwner();
+  if(!o)PHOTO_JOINED='';
+  if(!o||o===PHOTO_JOINED)return first;
+  PHOTO_JOINED=o;
+  return first.then(function(){return photoMove('',o)});
+}
+function photoGive(from){
+  if(!from)return Promise.resolve();
+  try{localStorage.setItem(PHOTO_GIVE,String(from))}catch(e){}
+  return photoJoin();
+}
+const photoPut=(id,blob)=>{const k=photoKeyOf(photoOwner(),id);return photoJoin().then(()=>photoTx('readwrite',s=>s.put(blob,k)))};
+const photoGet=id=>{const k=photoKeyOf(photoOwner(),id);return photoJoin().then(()=>photoTx('readonly',s=>s.get(k))).catch(function(){return null})};
+const photoDel=id=>{const k=photoKeyOf(photoOwner(),id);return photoJoin().then(()=>photoTx('readwrite',s=>s.delete(k))).catch(function(){})};
+/* Every photo of `from` becomes `to`'s, in one transaction — nobody's joining the first
+   account signed into, a deleted account's staying on the phone as nobody's. One the new
+   owner already has under the same id is never overwritten, and the old one then stays
+   where it was: nothing is deleted. */
+function photoMove(from,to){
+  from=from||'';to=to||'';
+  if(from===to)return Promise.resolve();
+  const pre=from?'@'+from+'/':'';
+  return photoTx('readwrite',function(s){
+    const rq=s.openCursor();
+    rq.onsuccess=function(){
+      const c=rq.result; if(!c)return;
+      const k=String(c.key);
+      const mine=pre?k.indexOf(pre)===0:k.charAt(0)!=='@';
+      if(mine){
+        const tk=photoKeyOf(to,k.slice(pre.length)), v=c.value;
+        const n=s.count(tk);
+        n.onsuccess=function(){if(!n.result){s.put(v,tk);s.delete(k)}};
+      }
+      c.continue();
+    };
+    return null;
+  }).then(function(){return true},function(){return false});
+}
 /* A camera file, scaled so its longest side is `edge` (PHOTO_EDGE by default), as a JPEG blob. */
 function photoShrink(file,edge,q){
   return new Promise(function(res,rej){

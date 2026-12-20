@@ -20,7 +20,9 @@
      node test/sync-account-switch.test.js                       */
 const {boot}=require('./probe.js');
 const H=require('./worker-harness.js');
-const crypto=require('crypto'),zlib=require('zlib');
+const crypto=require('crypto'),zlib=require('zlib'),fs=require('fs'),path=require('path');
+/* A real camera JPEG, kept the way the app keeps a progress photo. */
+const JPG=fs.readFileSync(path.join(__dirname,'fixtures','photo-exif-2025-10-12.jpg')).toString('base64');
 
 let pass=0,fail=0;
 function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
@@ -73,6 +75,24 @@ const logSession=(p,id,date)=>p.page.evaluate(a=>{
   ST.sessions.unshift(s);save();
 },{id,date});
 
+/* What the person sees of the phone-only data: the cycle switch, the notes of the given
+   days and the periods (core/private.js — what the cycle screen reads), and whether a
+   progress photo slot gets its picture, through hydratePhotos() as every screen does. */
+const seen=(p,days,photo)=>p.page.evaluate(async a=>{
+  const img=document.createElement('img');img.dataset.photo=a.photo;img.dataset.miss='-';document.body.appendChild(img);
+  hydratePhotos();
+  await new Promise(r=>setTimeout(r,500));
+  const shown=img.isConnected&&/^blob:/.test(img.src||'');
+  img.remove();document.querySelectorAll('body>.bpnone').forEach(x=>x.remove());
+  return{cycle:hasCycle(),notes:a.days.map(d=>(privDay(d)||{}).note||null),periods:PRIV.periods.slice(),photo:shown};
+},{days,photo});
+/* A photo through the app's own store (data/photos.js), or as the code before 20 Dec wrote it. */
+const putPhoto=(p,id,raw)=>p.page.evaluate(async a=>{
+  const b=new Blob([Uint8Array.from(atob(a.b64),c=>c.charCodeAt(0))],{type:'image/jpeg'});
+  if(a.raw)await photoTx('readwrite',s=>s.put(b,a.id));else await photoPut(a.id,b);
+},{id,raw:!!raw,b64:JPG});
+const ANNA_DAYS=['2026-12-02','2026-12-03'], ANNA_PHOTO='bp-2026-12-07-front';
+
 async function run(lang){
   const W=await H.boot();
   const anna=W.user('anna','Anna'), bob=W.user('bob','Bob'), carl=W.user('carl','Carl');
@@ -86,9 +106,20 @@ async function run(lang){
   o.annaIds=await p.page.evaluate(()=>ST.sessions.map(x=>String(x.id)).sort());
   o.annaServer0=ids(await server(W,anna));
 
+  /* Anna's cycle note and progress photo, as the phone held them before 20 Dec: the
+     intimate store under its one key, the photo under its bare id. Then a second note
+     through the app. */
+  await p.page.evaluate(()=>localStorage.setItem('overhuman.private.v1',JSON.stringify({v:1,cycle:{has:true,asked:'2026-11-01'},
+    periods:['2026-12-02'],ends:{},days:{'2026-12-02':{pain:2,note:'Anna: cramps, day 1'}},ask:true})));
+  await putPhoto(p,ANNA_PHOTO,true);
+  await reload(p); await synced(p);
+  await p.page.evaluate(()=>{setPrivDay('2026-12-03',{note:'Anna: day 2'})});
+  await reload(p); await synced(p);
+  o.annaSees0=await seen(p,ANNA_DAYS,ANNA_PHOTO);
+
   /* Bob's account already has one workout of his own, sent from his other phone. */
   const bobSess=await p.page.evaluate(()=>{const s=JSON.parse(JSON.stringify(ST.sessions[0]));s.id='bob-1';s.date='2026-12-01';return s});
-  const put=await W.call('POST','state',{base:0,enc:'json',data:JSON.stringify({sessions:[bobSess],profile:{name:'Bob'}})},bob);
+  const put=await W.call('POST','state',{base:0,enc:'json',data:JSON.stringify({sessions:[bobSess],profile:{name:'Bob',bp:[{date:'2026-12-07',poses:['front']}]}})},bob);
   o.bobSeeded=put.status;
 
   /* ---- Anna signs out ---- */
@@ -104,6 +135,8 @@ async function run(lang){
   o.bobServer=ids(await server(W,bob));
   o.annaServer1=ids(await server(W,anna));
   o.bobOwner=await p.value('CL().owner');
+  o.bobSees=await seen(p,ANNA_DAYS,ANNA_PHOTO);
+  o.bobBp=await p.value('JSON.stringify(ST.profile.bp)');
 
   /* ---- back to Anna ---- */
   o.out2=await signOutNow(p);
@@ -111,6 +144,7 @@ async function run(lang){
   await reload(p); await synced(p);
   o.annaBack=await p.page.evaluate(()=>ST.sessions.map(x=>String(x.id)).sort());
   o.bobServer2=ids(await server(W,bob));
+  o.annaSees1=await seen(p,ANNA_DAYS,ANNA_PHOTO);
 
   /* ---- Anna logs a workout with no connection, then tries to sign out ---- */
   net.down=(m,path)=>path==='/api/state';
@@ -152,17 +186,29 @@ async function run(lang){
   const q=await boot({lang,seed:'none'});
   await wire(q.page,W,{down:null});
   await q.page.evaluate(s=>{ST.sessions.unshift(s);save()},Object.assign({},bobSess,{id:'anon-1',date:'2026-12-18'}));
+  await q.page.evaluate(()=>{setPrivDay('2026-12-18',{note:'before any account'})});
+  await putPhoto(q,'bp-2026-12-18-side');
   await reload(q);
   o.anonOwner=await q.value('syncOwner()');
+  o.anonSees=await seen(q,['2026-12-18'],'bp-2026-12-18-side');
   await signIn(q,reply(W,carl)); await synced(q);
   await reload(q); await synced(q);
   o.carlServer=ids(await server(W,carl));
   o.carlOwner=await q.value('CL().owner');
+  o.carlSees=await seen(q,['2026-12-18'],'bp-2026-12-18-side');
   o.outCarl=await q.page.evaluate(()=>signOut());
   await signIn(q,reply(W,anna)); await synced(q);
   await reload(q); await synced(q);
   o.annaAfterAnon=ids(await server(W,anna)).includes('anon-1');
   o.annaDeviceAnon=await q.value("ST.sessions.some(s=>s.id==='anon-1')");
+  o.annaSeesAnon=await seen(q,['2026-12-18'],'bp-2026-12-18-side');
+  /* Anna deletes her account on this phone: its data stays here (ui/screen-erase.js),
+     and so do the cycle note and the photo she made on it. */
+  await q.page.evaluate(()=>{setPrivDay('2026-12-19',{note:'Anna on the second phone'})});
+  await putPhoto(q,'bp-2026-12-19-back');
+  o.erased=await q.page.evaluate(()=>signOut({erased:true}));
+  await reload(q);
+  o.erasedSees=Object.assign(await seen(q,['2026-12-19'],'bp-2026-12-19-back'),{owner:await q.value('syncOwner()')});
   o.errors2=q.errors.slice();
   await q.close();
   return o;
@@ -204,6 +250,26 @@ async function run(lang){
     });
     t(L+'... and only that one: after Carl signs out, Anna\'s account and phone do not get it',function(){
       is(o.outCarl,true);is(o.annaAfterAnon,false);is(o.annaDeviceAnon,false);
+    });
+    t(L+'Anna\'s cycle note and photo from before this rule are still hers after the update',function(){
+      is(o.annaSees0,{cycle:true,notes:['Anna: cramps, day 1','Anna: day 2'],periods:['2026-12-02'],photo:true});
+    });
+    t(L+'signed in as Bob, Anna\'s cycle notes are not shown and his check-in of that day shows no photo of hers',function(){
+      is(o.bobBp,JSON.stringify([{date:'2026-12-07',poses:['front']}]));
+      is(o.bobSees,{cycle:false,notes:[null,null],periods:[],photo:false});
+    });
+    t(L+'back in Anna, her cycle notes and her photo are there again',function(){
+      is(o.annaSees1,{cycle:true,notes:['Anna: cramps, day 1','Anna: day 2'],periods:['2026-12-02'],photo:true});
+    });
+    t(L+'a cycle note and a photo made before any sign-in are Carl\'s once he signs in first',function(){
+      is(o.anonSees,{cycle:false,notes:['before any account'],periods:[],photo:true});
+      is(o.carlSees,{cycle:false,notes:['before any account'],periods:[],photo:true});
+    });
+    t(L+'... and Anna, signing in after Carl, does not see that note or that photo',function(){
+      is(o.annaSeesAnon,{cycle:false,notes:[null],periods:[],photo:false});
+    });
+    t(L+'deleting the account keeps its cycle note and photo on the phone, belonging to nobody',function(){
+      is(o.erased,true);is(o.erasedSees,{cycle:false,notes:['Anna on the second phone'],periods:[],photo:true,owner:''});
     });
     t(L+'no page errors',function(){is(o.errors,[]);is(o.errors2,[])});
   }
