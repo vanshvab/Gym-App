@@ -177,9 +177,7 @@ t('duplicates are folded: each old id and old name reaches the movement it was t
    folded s_triceps_dip into it, PR #80): ids are what history is stored under, so a rename may change
    none of them. No title moves on purpose in this change. */
 const BEFORE=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','hevy-title-ids-1213.json'),'utf8'));
-/* Moved on purpose since: Ivan, 15 Dec, «Це так само і ми робимо. Тобто ми орієнтуємося на Ніппарда
-   і RP» — a grip the catalogue holds as a variant of its own is that exercise. */
-const MOVED={'Seated Cable Row - Bar Wide Grip':'s_wide_grip_cable_row','Triceps Rope Pushdown':'s_rope_pushdown'};
+const MOVED={};
 t('every Hevy title in the real export still maps, and history ids are unchanged after the renames',()=>{
   const csv=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
   /* a plain RFC 4180 reader: quoted fields, "" inside them, commas and newlines in a description */

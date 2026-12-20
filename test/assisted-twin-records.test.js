@@ -32,21 +32,18 @@
 
    T10 — what Ivan saw: Seated Cable Row on the exercise page left out half of some sessions.
    Two Hevy titles, "Seated Cable Row - V Grip (Cable)" and "Seated Cable Row - Bar Wide Grip",
-   then landed on one movement, and the page read only the first entry. Ivan, 15 Dec: «Це так
-   само і ми робимо. Тобто ми орієнтуємося на Ніппарда і RP» — a grip is an exercise of its own
-   for records and progression: the wide grip is Wide Grip Cable Row (the catalogue's variant of
-   Seated Cable Row), and both still count the same muscles for volume. 15 Sep 2025, by hand
-   (RIR = 10 − RPE):
+   are one movement, and nine sessions hold both; the page, its chart, the record check and last
+   time's numbers read only the first. 15 Sep 2025, by hand (RIR = 10 − RPE):
      V Grip    79 × 9 @RPE 10, 66 × 12 @RPE 8
      Bar Wide  80 × 8 @RPE 9, 66 × 12 @RPE 9, 66 × 12 @RPE 8
-   · Seated Cable Row: 2 working sets, 9 + 12 = 21 reps, 79·9 + 66·12 = 711 + 792 = 1503 kg;
-     top 79 × 9 at 0 in reserve, 79 × (1 + 9/30) = 102.7 (66 × 12 at 2 = 96.8).
-   · Wide Grip Cable Row: 3 sets, 8 + 12 + 12 = 32 reps, 640 + 792 + 792 = 2224 kg;
-     top 80 × 8 at 1, 80 × (1 + 9/30) = 104.0.
-   · the record check: 79 × 10 on 23 Sep 2025 (V Grip) IS a 10-rep record of Seated Cable Row —
-     no V Grip set before it reached 79 kg for 10 reps (the 80 × 10 of 7 Jul, 14 Jul and 6 Sep
-     2025 were the wide grip, another exercise now).
-   · September 2025 by month, from the file: V Grip 6 sets 55 reps; Bar Wide Grip 9 sets 88 reps.
+   · 5 working sets, 9 + 12 + 8 + 12 + 12 = 53 reps,
+     tonnage 79·9 + 66·12 + 80·8 + 66·12 + 66·12 = 711 + 792 + 640 + 792 + 792 = 3727 kg.
+   · top set by estimated max: 80 × 8 at 1 in reserve, 80 × (1 + 9/30) = 104.0
+     (79 × 9 at 0 = 102.7; 66 × 12 at 2 = 96.8; 66 × 12 at 1 = 94.6).
+   · the record check: 79 × 10 on 23 Sep 2025 (V Grip) is no record — 80 × 10 was done with the
+     Bar Wide Grip on 7 Jul, 14 Jul and 6 Sep 2025.
+   · September 2025 by month: every working set of both titles that month (counted from the file
+     here, independently of the app).
 
      node test/assisted-twin-records.test.js                                                   */
 const fs=require('fs'),path=require('path'),vm=require('vm');
@@ -122,53 +119,44 @@ t('bench press is unchanged: the heaviest is still the best (125 × 1, 18 Dec 20
   ok(r&&r.w===125&&r.reps===1&&r.date==='2025-12-18',JSON.stringify(r));
 });
 
-const WIDE='s_wide_grip_cable_row';
-t('precondition: 15 Sep 2025 holds each grip once — Seated Cable Row (V Grip) and Wide Grip Cable Row',()=>{
+t('precondition: 15 Sep 2025 holds the seated cable row twice (V Grip and Bar Wide Grip)',()=>{
   const s=sessOn('2025-09-15',ROW);
-  ok(s&&s.entries.filter(e=>e.exId===ROW).length===1&&s.entries.filter(e=>e.exId===WIDE).length===1,
-    'entries '+JSON.stringify(s&&s.entries.map(e=>e.exId)));
+  ok(s&&s.entries.filter(e=>e.exId===ROW).length===2,'entries '+(s&&s.entries.filter(e=>e.exId===ROW).length));
 });
-t('both grips count the same muscles for volume',()=>{
-  const r=A.CAT.find(e=>e.id===ROW), w=A.CAT.find(e=>e.id===WIDE);
-  ok(JSON.stringify([r.pri,r.sec])===JSON.stringify([w.pri,w.sec]),JSON.stringify([r.pri,r.sec,w.pri,w.sec]));
-});
-t('Seated Cable Row, 15 Sep 2025 on the exercise page: the V Grip alone, 2 sets, 21 reps, 1503 kg, top 79 × 9 ~102.7',()=>{
+t('Seated Cable Row, 15 Sep 2025 on the exercise page: 5 sets, 53 reps, 3727 kg — both grips',()=>{
   const r=A.exTrend(ROW,400).find(x=>x.date==='2025-09-15');
-  ok(r&&r.sets===2&&r.repsTot===21&&r.vol===1503&&r.w===79&&r.reps===9&&near(r.e1rm,102.7,0.05),JSON.stringify(r));
+  ok(r&&r.sets===5&&r.repsTot===53&&r.vol===3727,JSON.stringify(r));
 });
-t('Wide Grip Cable Row, 15 Sep 2025: 3 sets, 32 reps, 2224 kg, top 80 × 8 ~104',()=>{
-  const r=A.exTrend(WIDE,400).find(x=>x.date==='2025-09-15');
-  ok(r&&r.sets===3&&r.repsTot===32&&r.vol===2224&&r.w===80&&r.reps===8&&near(r.e1rm,104),JSON.stringify(r));
-});
-t('Seated Cable Row, 15 Sep 2025: the chart point is read without the reserve, 79 × 9 → 79 × 39/30 = 102.7',()=>{
-  /* every point of this lift's chart is read that way, some of its sessions have none logged (audit T8, wave 2) */
+t('Seated Cable Row, 15 Sep 2025: the top set is 80 × 8 of the wide grip, ~104 kg',()=>{
   const r=A.exTrend(ROW,400).find(x=>x.date==='2025-09-15');
-  ok(r&&r.e1bare===true&&r.e1c===102.7,'chart '+JSON.stringify(r));
+  ok(r&&r.w===80&&r.reps===8&&near(r.e1rm,104),JSON.stringify(r));
+  /* The chart point is read without the reserve, as every point of this lift's chart is
+     (some of its sessions have none logged; audit T8, wave 2): 79 × 9 → 79 × 39/30 = 102.7,
+     above 80 × 8 → 80 × 38/30 = 101.3. */
+  ok(r.e1bare===true&&r.e1c===102.7,'chart '+r.e1c);
 });
-t('Seated Cable Row: 79 × 10 on 23 Sep 2025 is a record — the 80 × 10 sets were the wide grip',()=>{
+t('Seated Cable Row: 79 × 10 on 23 Sep 2025 is no record — 80 × 10 was done with the wide grip',()=>{
   const s=sessOn('2025-09-23',ROW), x=s.entries.filter(e=>e.exId===ROW).flatMap(e=>A.workSets(e)).find(x=>x.w===79&&x.reps===10);
   ok(x,'79 × 10 missing');
-  ok(A.isPR(ROW,x,s.id)===true,'isPR says no record');
+  ok(A.isPR(ROW,x,s.id)===false,'isPR says record');
 });
-t('Seated Cable Row: last time\'s numbers are the V Grip\'s — after 15 Sep 2025 the top is 79 × 9 of 2 sets',()=>{
+t('Seated Cable Row: last time\'s numbers read both grips — after 15 Sep 2025 the top is 80 × 8',()=>{
   const all=A.ST.sessions;
   try{
     A.ST.sessions=all.filter(s=>s.date<='2025-09-15');
     const p=A.lastPerf(ROW);
-    ok(p&&p.date==='2025-09-15'&&p.top&&p.top.w===79&&p.top.reps===9,JSON.stringify(p&&p.top));
-    ok(A.workSets(p.entry).length===2,'sets '+A.workSets(p.entry).length);
+    ok(p&&p.date==='2025-09-15'&&p.top&&p.top.w===80&&p.top.reps===8,JSON.stringify(p&&p.top));
+    ok(A.workSets(p.entry).length===5,'sets '+A.workSets(p.entry).length);
   }finally{A.ST.sessions=all}
 });
-t('September 2025 by month: each grip its own working sets (V 6 / 55, wide 9 / 88)',()=>{
-  /* counted from the file, independently: each title, not warm-ups, in September 2025 */
-  const count=re=>{const l=CSV.split('\n').slice(1).filter(x=>re.test(x)&&/ Sep 2025,/.test(x)&&/,normal,/.test(x));
-    return[l.length,l.reduce((a,x)=>a+(+x.split(',normal,')[1].split(',')[1]),0)]};
+t('Seated Cable Row, September 2025 by month: every working set of both grips',()=>{
+  /* counted from the file, independently: both titles, not warm-ups, in September 2025 */
+  const lines=CSV.split('\n').slice(1).filter(l=>/Seated Cable Row - (V Grip \(Cable\)|Bar Wide Grip)/.test(l)&&/ Sep 2025,/.test(l)&&/,normal,/.test(l));
+  const reps=lines.reduce((a,l)=>{const m=l.split(',normal,')[1].split(',');return a+(+m[1])},0);
   const now=new Date(), n=(now.getFullYear()-2025)*12+now.getMonth()-8+1;
-  [[ROW,/Seated Cable Row - V Grip \(Cable\)/,[6,55]],[WIDE,/Seated Cable Row - Bar Wide Grip/,[9,88]]].forEach(([id,re,want])=>{
-    const c=count(re), row=A.exSeries(id,'month',n).find(r=>r.a==='2025-09-01');
-    ok(JSON.stringify(c)===JSON.stringify(want),'file '+JSON.stringify(c));
-    ok(row&&row.sets===c[0]&&row.reps===c[1],id+' '+JSON.stringify(row)+' want '+c);
-  });
+  const row=A.exSeries(ROW,'month',n).find(r=>r.a==='2025-09-01');
+  ok(lines.length>=10,'precondition: '+lines.length+' sets in the file');
+  ok(row&&row.sets===lines.length&&row.reps===reps,JSON.stringify(row)+' want '+lines.length+' sets, '+reps+' reps');
 });
 t('an entry read as one is a copy: the stored session is untouched',()=>{
   const s=sessOn('2025-09-15',ROW), before=JSON.stringify(s);
