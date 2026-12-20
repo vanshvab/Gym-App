@@ -101,8 +101,9 @@ t('pilot: sources = register rows S01 to S10; every other job 10 items too',()=>
   is(sel('stores','pilot').length,10); is(sel('formulas','pilot').length,10);
   is(jobs.food.keyCount(sel('food','pilot')),10); is(jobs.texts.keyCount(sel('texts','pilot')),10);
 });
-t('full: every movement that names a muscle (617 of 639 in CAT), every strings key once',()=>{
-  is(sel('catalogue','full').length,617);
+t('full: every movement that names a muscle (616 of 639 in CAT), every strings key once',()=>{
+  /* 616: the 617 of 15 Dec less Battle Ropes, now a block of minutes that names no muscle (audit X, stand-ins) */
+  is(sel('catalogue','full').length,616);
   const g=sel('strings','full'), keys=[].concat(...g.map(x=>x.keys.map(k=>k.key)));
   is(new Set(keys).size,keys.length,'a key sent twice');
   is(keys.length,S.loadStrings(ROOT).length+S.loadTips(ROOT).length);
