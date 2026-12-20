@@ -752,6 +752,18 @@ function padClose(){
   PADEL=null;
   if(typeof document!=='undefined'){document.documentElement.classList.remove('pad');document.documentElement.style.removeProperty('--padh');kitFit()}
 }
+/* Where a key lands: [start, end] of what it replaces. The whole value just
+   after the pad opened on it; the field's own selection while it has the
+   focus (the caret, or what iOS's Select All took); the end otherwise. */
+function padSel(el){
+  const n=el.value.length;
+  if(PADFRESH)return[0,n];
+  if(document.activeElement===el){
+    try{const a=el.selectionStart, b=el.selectionEnd;
+      if(a!=null&&b!=null&&a>=0&&b<=n&&a<=b)return[a,b]}catch(_){}
+  }
+  return[n,n];
+}
 function padKey(k){
   const el=PADEL; if(!el||!document.contains(el)){padClose();return}
   if(k==='hide'){padClose();return}
@@ -762,32 +774,52 @@ function padKey(k){
     try{nx.focus({preventScroll:true})}catch(_){}
     padOpen(nx);return;
   }
-  let v=PADFRESH?'':el.value;
+  let v=el.value;
   if(k==='up'||k==='dn'){
     /* One step from what is in the box, or from the grey number when it is empty. */
     const st=+el.getAttribute('data-step')||1, cur=decNum(el.value!==''?el.value:(el.placeholder||''));
     const n=Math.max(0,Math.round(((cur==null||isNaN(cur)?0:cur)+(k==='up'?st:-st))*100)/100);
     PADFRESH=false;el.classList.remove('fresh');
+    if(SELFRESH===el)SELFRESH=null;
     el.value=String(n).replace('.',padSep());
     try{el.setSelectionRange(el.value.length,el.value.length)}catch(_){}
     el.dispatchEvent(new Event('input',{bubbles:true}));
     if(typeof haptic==='function')haptic('tap');
     return;
   }
-  if(k==='del')v=PADFRESH?'':v.slice(0,-1);
-  else{
-    const ch=k==='sp'?' ':k==='.'?padSep():k;
+  /* A key acts on the field's selection, the way a keyboard does (Ivan, 20 Dec:
+     selecting everything and typing did not replace it — 80 selected with
+     iOS's own Select All, then 7 5 made 8075: every key was added at the end). A digit, the separator, "/" or a
+     space replaces what is selected; delete removes the selection, or the one
+     character before the caret. The value the pad selected as it opened
+     (PADFRESH) is replaced whole. A field without the focus has no selection
+     of its own (a redraw drew it again): the caret is then at the end. */
+  const [s0,e0]=padSel(el);
+  const pre=v.slice(0,s0), post=v.slice(e0);
+  let at;
+  if(k==='del'){
+    if(s0!==e0){v=pre+post;at=s0}
+    else if(s0>0){v=v.slice(0,s0-1)+post;at=s0-1}
+    else at=0;
+  }else{
+    const ch=k==='sp'?' ':k==='.'?padSep():k, rest=pre+post;
     /* One separator per number, one "/", no leading space. */
-    const last=v.split(/[ /]/).pop();
-    if((ch===','||ch==='.')&&/[.,]/.test(last))return;
-    if(ch==='/'&&(/\//.test(v)||!/\d$/.test(v)))return;
-    if(ch===' '&&(!/\d$/.test(v)||/[ /]/.test(v)))return;
-    if(v.length>=(+el.getAttribute('maxlength')||10))return;
-    v+=ch;
+    const nv=pre+ch+post, num=(pre.split(/[ /]/).pop()+ch+post.split(/[ /]/)[0]);
+    if((ch===','||ch==='.')&&(num.match(/[.,]/g)||[]).length>1)return;
+    if(ch==='/'&&(/\//.test(rest)||!/\d$/.test(pre)))return;
+    if(ch===' '&&(!/\d$/.test(pre)||/[ /]/.test(rest)))return;
+    if(nv.length>(+el.getAttribute('maxlength')||10))return;
+    v=nv;at=s0+1;
   }
   PADFRESH=false;el.classList.remove('fresh');
   el.value=v;
-  try{el.setSelectionRange(v.length,v.length)}catch(_){}
+  /* The caret after what was typed; the selection, its highlight and iOS's
+     Cut / Copy / Paste over it go. The focus's select-all (SELFRESH, below)
+     no longer applies: this caret is the person's, not the tap's, and taken
+     back to a selection it made the next key replace the one just typed
+     (Next, then 1 2 within 350 ms, gave 2). */
+  if(SELFRESH===el)SELFRESH=null;
+  try{el.setSelectionRange(at,at)}catch(_){}
   el.dispatchEvent(new Event('input',{bubbles:true}));
   if(typeof haptic==='function')haptic('tap');
 }
