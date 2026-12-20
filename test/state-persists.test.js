@@ -252,6 +252,13 @@ const CONTROLS=[
    do:"setTheme('light')",
    read:"ST.settings.theme"},
 
+  {name:'a supplement ticked taken on its segmented pair, and another skipped (Ivan, 20 Dec, variant B)',
+   /* The card's own halves, tapped: Taken on creatine, Skipped on ZMA. */
+   do:"['creatine','zma'].forEach(function(i){if(!suppHas(i))suppAdd(i)});save();TAB='food';NAV=[];FDAY=null;render();"+
+      "[...document.querySelectorAll('.spcard .sprow')].forEach(function(r){var n=r.querySelector('.spname').getAttribute('onclick');"+
+      "if(/'creatine'/.test(n))r.querySelector('.spseg .spck').click();if(/'zma'/.test(n))r.querySelector('.spseg .spno').click()})",
+   read:"[suppTaken('creatine',today()),suppTaken('zma',today())]",
+   also:x=>is(x,[true,false],'taken and skipped did not come back as ticked')},
   {name:'a supplement of the lifter\'s own',
    do:"(ST.supps||(ST.supps={})).custom=[{id:'s1',name:'Creatine',dose:'5 g'}];save()",
    read:"JSON.stringify(suppCustom().filter(function(x){return x.id==='s1'}))"},
