@@ -42,8 +42,12 @@ function loadCatalogue(root){
 const ONE_SIDE_NAME=/single[ _-]?(arm|leg)|one[ _-]?(arm|leg)|unilateral/i;
 /* Duplicate candidates by script: the same name once equipment words, word
    order and punctuation are set aside, or the same muscles and equipment
-   with most words shared. */
-const STOP=new Set(['the','a','with','on','and','of','to','in','machine','barbell','dumbbell','cable','smith','kettlebell','band','bodyweight','weighted','exercise']);
+   with most words shared. A word that says how the movement is LOADED
+   (weighted, assisted, band, machine, bodyweight) is never set aside: Dip and
+   Weighted Dip, Pull Up and Weighted Pull Up are separate entries on purpose
+   (their own Hevy titles and Garmin codes, the dip belt, history kept per id). */
+const LOAD_WORDS=['weighted','assisted','band','banded','machine','bodyweight'];
+const STOP=new Set(['the','a','with','on','and','of','to','in','barbell','dumbbell','cable','smith','kettlebell','exercise']);
 const words=n=>String(n).toLowerCase().replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(w=>w&&!STOP.has(w)).map(w=>w.replace(/s$/,''));
 function dupCandidates(cat){
   const out=new Map(), add=(a,b,why)=>{const x=out.get(a.id)||[];if(!x.some(y=>y.id===b.id))x.push({id:b.id,name:b.name,why});out.set(a.id,x)};
@@ -88,10 +92,24 @@ const SYSTEM=[
 'Muscle keys (use only these):',
 ...Object.keys(GLOSS).map(k=>'- '+k+': '+GLOSS[k]),
 'Also check, for the same exercise: (a) duplicate — is it the same movement as one of the listed candidates under another name (same prime mover, same joint actions, same equipment)? (b) equipment — is the equipment value right? (values: barbell, dumbbell, machine, cable, smith, kettlebell, band, bodyweight, plate, other); (c) one_side — is it done one arm or one leg at a time? The app counts the kg of a one-side movement only when its English name says "single arm", "one arm", "single leg", "one leg" or "unilateral", so a one-side movement whose name does not say so is a finding; (d) names — do the English and the Ukrainian name mean the same movement?',
+'A different way of loading the same movement (bodyweight, added weight such as a dip belt, assisted, band, machine) is a SEPARATE entry and NOT a duplicate: Dip and Weighted Dip, Pull Up and Weighted Pull Up, Pull Up and Assisted Pull Up each keep their own entry, history and import names.',
 'Never propose removing an exercise, a feature or a visual (the owner\'s rule: nothing goes); a duplicate is reported for the owner to decide, never as a deletion.',
 'Answer with the JSON object only: "primary" and "secondary" are the full lists you propose (a muscle never in both), "changed" says whether that differs from the current lists, "confidence" is high/medium/low, "reason" is one short line naming the biomechanical reason or study; "duplicate_of" is the id of the candidate it duplicates or empty; "equipment" is the right equipment value; "one_side" is true or false; "names_match" is true or false, with "notes" saying in one line what is wrong with the duplicate, equipment, one-side or names, or empty.'
 ].join('\n');
 
+/* The pilot set, stated: Ivan's fixed points first, then four mixed others. */
+const PILOT_IDS=[
+  's_back_squat',              // squat: hamstrings 0, adductors 0.5
+  's_leg_press',               // leg press: hamstrings 0, adductors 0.5
+  's_romanian_deadlift',       // hinge: glutes 0.5, erectors assist, not lats
+  's_dumbbell_lunge',          // lunge: glutes 0.5
+  's_back_extension',          // erectors 1, hamstrings 0.5, glutes 0.5
+  's_dip',                     // chest 1, triceps 1
+  's_single_arm_dumbbell_row', // unilateral dumbbell row (one-side kg counting)
+  's_dumbbell_curl',           // a curl
+  's_lateral_raise',           // a lateral raise
+  's_standing_calf_raise'      // a calf raise
+];
 const EQUIP=['barbell','dumbbell','machine','cable','smith','kettlebell','band','bodyweight','plate','other'];
 function schema(keys){
   const mk={type:'array',items:{type:'string',enum:keys}};
@@ -102,7 +120,12 @@ function schema(keys){
 
 const job={
   id:'catalogue', aliases:['muscles'], model:'claude-sonnet-5-5', effort:'medium', maxTokens:8000,
-  order:'catalogue order (public/js/domain/catalog.js CAT), movements that name at least one muscle',
+  order:'catalogue order (public/js/domain/catalog.js CAT), movements that name at least one muscle; the pilot is the fixed set PILOT_IDS',
+  /* The pilot covers each of Ivan's fixed points, then four mixed others. */
+  pilot(items){
+    const by=new Map(items.map(it=>[it.id,it]));
+    return PILOT_IDS.map(id=>{const it=by.get(id);if(!it)throw new Error('catalogue pilot: '+id+' is not in the catalogue');return it});
+  },
   items(root){
     const {CAT,MUS,EXN,ONE_SIDE,exVideo}=loadCatalogue(root);
     const byId=new Map(CAT.map(e=>[e.id,e])), dups=dupCandidates(CAT.filter(e=>e.pri.length));
@@ -134,7 +157,7 @@ const job={
   },
   report(items,res){
     const byCid=new Map(items.map(it=>[this.buildRequest(it).custom_id,it]));
-    const proposals=[];
+    const answers=[];
     for(const r of res.ok){
       const it=byCid.get(r.id); if(!it)continue;
       const d=r.data, ch=this.diff(it,d), other=[];
@@ -143,25 +166,27 @@ const job={
       if(d.one_side&&!it.oneSideName)other.push('one-side, but its name does not tell the kg counting');
       if(d.one_side===false&&it.oneSideName)other.push('read as one-side, but is not');
       if(d.names_match===false)other.push('English and Ukrainian names differ');
-      if(!ch.length&&!other.length)continue;
-      proposals.push({id:it.id,name:it.name,uk:it.uk,changes:ch,other,notes:d.notes||'',confidence:d.confidence,reason:d.reason,
-        primary:d.primary,secondary:d.secondary});
+      /* Every answer is kept, an agreement too: its reason is the audit trail. */
+      answers.push({id:it.id,name:it.name,uk:it.uk,agreed:!ch.length&&!other.length,changes:ch,other,notes:d.notes||'',confidence:d.confidence,reason:d.reason||'',
+        primary:d.primary,secondary:d.secondary,old_primary:it.pri,old_secondary:it.sec});
     }
+    const proposals=answers.filter(a=>!a.agreed), agreed=answers.filter(a=>a.agreed);
     const rank={high:0,medium:1,low:2};
     proposals.sort((a,b)=>rank[a.confidence]-rank[b.confidence]||a.name.localeCompare(b.name));
     const noVideo=items.filter(it=>!it.video), dupRows=items.filter(it=>it.dups.length);
     const md=['## Catalogue: proposed changes','',
       items.length+' exercises asked, '+res.ok.length+' answered, '+proposals.length+' with a finding, '+res.failed.length+' failed.','',
+      'agreed: '+agreed.length+(agreed.length?' ('+agreed.map(a=>'`'+a.id+'`').join(', ')+'). Their reasons are in the JSON beside this file.':''),'',
       'Rubric: primary = 1 set, secondary = 0.5, otherwise 0. Nothing is changed in the catalogue and nothing is removed: each row waits for Ivan.','',
       '| Exercise | id | Muscle: old → new | Muscles: why | Other findings | Confidence |','|---|---|---|---|---|---|',
       ...proposals.map(p=>'| '+L.cell(p.name)+(p.uk?' / '+L.cell(p.uk):'')+' | `'+p.id+'` | '+(p.changes.map(c=>c.muscle+' '+c.old+' → '+c.new).join('; ')||'—')+' | '+
-        (p.changes.length?L.cell(p.reason):'')+' | '+L.cell(p.other.join('; ')+(p.notes?' — '+p.notes:''))+' | '+p.confidence+' |'),'',
+        L.cell(p.reason)+' | '+L.cell(p.other.join('; ')+(p.notes?' — '+p.notes:''))+' | '+p.confidence+' |'),'',
       '### By script (no model): no technique video ('+noVideo.length+' of '+items.length+')','',
       noVideo.map(it=>'`'+it.id+'`').join(', ')||'none','',
       '### By script (no model): duplicate candidates ('+dupRows.length+')','',
       ...dupRows.map(it=>'- `'+it.id+'` '+L.cell(it.name)+' ↔ '+it.dups.map(d=>'`'+d.id+'` ('+d.why+')').join('; '))];
-    return {markdown:md.join('\n'),proposals};
+    return {markdown:md.join('\n'),proposals,answers};
   }
 };
-job.loadCatalogue=loadCatalogue; job.ONE_SIDE_NAME=ONE_SIDE_NAME; job.dupCandidates=dupCandidates;
+job.loadCatalogue=loadCatalogue; job.PILOT_IDS=PILOT_IDS; job.LOAD_WORDS=LOAD_WORDS; job.STOP=STOP; job.ONE_SIDE_NAME=ONE_SIDE_NAME; job.dupCandidates=dupCandidates;
 module.exports=job;

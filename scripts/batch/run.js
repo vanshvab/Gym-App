@@ -200,7 +200,7 @@ async function main(){
     prep.markdown||null,prep.markdown?'':null, rep.markdown,'', extra&&fs.existsSync(extra)?fs.readFileSync(extra,'utf8'):null].filter(x=>x!==null).join('\n');
   const mdFile=path.join(dir,stem+'.md'), jsFile=path.join(dir,stem+'.json');
   fs.writeFileSync(mdFile,md+'\n');
-  fs.writeFileSync(jsFile,JSON.stringify({job:job.id,mode,run_id:runId,batch_id:batchId,stage2_batch_id:b2,cost:by,failures:failed,proposals:rep.proposals},null,1)+'\n');
+  fs.writeFileSync(jsFile,JSON.stringify({job:job.id,mode,run_id:runId,batch_id:batchId,stage2_batch_id:b2,cost:by,failures:failed,proposals:rep.proposals,...(rep.answers?{answers:rep.answers}:{})},null,1)+'\n');
   const body=md.length>60000?md.slice(0,60000)+'\n\n… cut here: the whole report is '+rel(mdFile)+' in this PR.':md;
   const bodyFile=stateFile+'.body.md'; fs.writeFileSync(bodyFile,body+'\n');
   done({status:'done',batch_id:batchId,stage2_batch_id:b2,cost_line:line,over_cap:over,files:[rel(mdFile),rel(jsFile),LEDGER_FILE],body:bodyFile,
