@@ -26,6 +26,27 @@
   - Unread: the server marks the thread read on open; the pulse after takes the badge down.
   - Test: `test/notice-opens-chat.test.js` (real service worker, real Worker over the real schema).
 
+- Reports (Ivan, 15 Dec: «Мають бути репорти на людей. Якщо вони щось продають чи спамлять, чи пропагандою
+  займаються, ображають інших і так далі»). Rules in `public/js/domain/moderation.js`, shared by the phone and
+  `worker/safety.js`:
+  - Ten reasons (`MOD_REASONS`): the six old values kept (abuse is now worded "Insults or harassment"), plus selling,
+    propaganda, impersonation, minor. Each has a one-line description in the sheet (`crew.whyd.*`).
+  - `safMenu(o, opt)` (screen-crew.js) is the one "⋯" for a person or their content; it opens `safMore`. Used by the
+    friend and request rows and the people found by nickname (crew-look.js). The feed card, comments and chat headers
+    still call `safMore` directly. A chat's ⋯ has "Report a message" (pick one of the last 8 they sent).
+    For the new feed card, post screen, Find athletes and chat requests: call `safMenu({handle, kind, id})`.
+  - Hidden at once for the reporter (`notHiddenSql` in feed, comments, a thread). 3 different people in 7 days
+    (`MOD_HOLD_*`, S112) hold it from everyone but its author (`mod_holds`), an urgent owner letter and a `hold`
+    notice to the author. Reason `minor` is an urgent letter on the first report.
+  - Owner: remove | warn | suspend (7 days) | ban | dismiss; warn/suspend/ban also take the content down. Each is a
+    stamped `mod_actions` row with its rule; the person reads it as a notice when the crew opens (`GET mod/notice`)
+    and when the server refuses a post (`mod.suspended` / `mod.banned`), with hello@overhuman.app to appeal.
+    Suspended or banned: `modRefusal` on workouts, comments, messages POST; `discoverableSql` in `users/lookup`
+    (a friend still finds a friend). Discovery lists built later must add `discoverableSql('u.id')`.
+  - A notice never names a reporter, and shows no text for a message or a profile report (`ownWords`).
+  - Per reporter: 30 reports a day, 5 a day about one person (`REPORTS_PER_PERSON_DAY`).
+  - Tests: `test/moderation.test.js` (Worker), `test/report-everywhere.test.js` (app + Worker), `test/crew-safety.test.js`.
+
 ## Open
 
 - Next (approved 15 Dec): the post DETAIL screen (mockup `scratchpad/postmock/`), and messaging only after follow +
@@ -33,3 +54,7 @@
 
 - Group chats do not exist on the server (only 1:1 `messages`); a group thread id in the payload waits for them.
 - Needs a real iPhone (home-screen app): tap with the app closed, in the background and open.
+- Reports: an appeal is by email only; there is no in-app way for the owner to lift a ban or a suspension early
+  (today: a row in `mod_actions`). No friend profile screen on main yet: its ⋯ should be `safMenu`. The owner's
+  queue lists one card per reporter, not one per reported thing. The notice is asked for when the crew opens, not
+  at app start. Account erasure removes `mod_actions`, so a banned person who erases and signs up again starts clean.

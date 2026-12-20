@@ -82,8 +82,7 @@ function clFace(p,cls){
     (clOnline(p.handle)?'<span class="cl-dot" role="img" aria-label="'+esc(t('crewlook.online'))+'"></span>':'')+'</span>';
 }
 function clMore(p,friend){
-  return'<button type="button" class="iconbtn plain cl-more" aria-label="'+esc(t('crew.more'))+'" '+
-    'onclick="safMore({handle:\''+esc(p.handle)+'\',name:\''+esc(clName(p)).replace(/'/g,'')+'\',kind:\'user\''+(friend?',friend:true':'')+'})">'+icon('more',20)+'</button>';
+  return safMenu({handle:p.handle,name:clName(p),kind:'user',friend:!!friend},{cls:'cl-more'});
 }
 /* Name, then the nickname, then the bio when there is one. Every line keeps to
    its own box (ellipsis, or two lines for a bio): the actions have a column of
@@ -306,7 +305,7 @@ async function clSend(){
     CHAT.pending=(CHAT.pending||[]).filter(function(x){return x.id!==tmp.id});
     CHAT.draft=body;CHAT.reply=rep;if(el){el.value=body;chatGrow(el)}
     if(box)box.innerHTML=tr(clReplyBar());
-    chatRedraw();toast(e.message);
+    chatRedraw();if(!safModErr(e))toast(e.message);
   }
 }
 /* A message the server returned without its reply gets the one sent with it
@@ -385,7 +384,7 @@ function clRelBtn(u){
 }
 function clFoundRow(u){
   return'<div class="k-list"><div class="cl-person">'+avaFor(u.handle,clName(u),0,'cl-ava')+clWho(u)+
-    '<span class="cl-acts">'+clRelBtn(u)+'</span></div></div>';
+    '<span class="cl-acts">'+clRelBtn(u)+safMenu({handle:u.handle,name:clName(u),kind:'user',friend:u.relation==='friends'},{cls:'cl-more'})+'</span></div></div>';
 }
 async function clAddAct(h,what,el){
   try{

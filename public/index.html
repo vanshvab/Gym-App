@@ -729,6 +729,10 @@ button.bpslot{font:inherit;padding:0}
 .safsheet .k-stack>h3{margin:0}
 .safcopy{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .safrep{padding:var(--sp-3)}
+.safnote{padding:var(--sp-3)}
+.safnote .k-stack>h3,.safnote p{margin:0}
+.safwhy .k-sub,.safmsg .k-label{white-space:normal;overflow:visible;text-overflow:clip}
+.safmail{text-decoration:none}
 .cnsheet .k-stack>h3,.cnsheet .k-stack>p{margin:0}
 .cnfact{color:var(--fg-2)}
 .cnlink{align-self:center;color:var(--fg-2);padding:var(--sp-3)}
@@ -1295,6 +1299,7 @@ html.chat-open nav.tabbar,html.chat-open #wbar{display:none!important}
 .fa-list .fa-row{display:flex;align-items:center;gap:var(--sp-3);min-height:64px;padding:var(--sp-2) var(--sp-4)}
 .fa-list .fa-row+.fa-row{border-top:1px solid var(--line)}
 .fa-row .fava.fa-ava{width:44px;height:44px}
+.fa-row .safmenu,.cl-reqacts .safmenu{flex:none;width:var(--tap);height:var(--tap)}
 .fa-row .grow{min-width:0;display:flex;flex-direction:column}
 .fa-row b{font-size:var(--fs-md);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fa-row small{color:var(--fg-3);font-size:var(--fs-sm)}
@@ -4513,6 +4518,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/session-volume.js"></script>
 <script src="js/domain/bodyfat.js"></script>
 <script src="js/domain/age-policy.js"></script>
+<script src="js/domain/moderation.js"></script>
 <script src="js/domain/photofat.js"></script>
 <script src="js/domain/food.js"></script>
 <script src="js/domain/food-kind.js"></script>

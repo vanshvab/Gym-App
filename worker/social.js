@@ -18,7 +18,9 @@
      (switching to «approve» changes how new follows start, as on Hevy).
 
    FINDING PEOPLE (GET discover) lists only people who answered 'all', are
-   not blocked either way, and are not oneself or already a friend. Under-18s
+   not blocked either way, are findable (not suspended, banned or held for
+   review — worker/safety.js discoverableSql), and are not oneself or already
+   a friend. Under-18s
    (Ivan, 15 Dec, «Це ок», as on Instagram; DSA Art. 28): an account not KNOWN
    to be an adult (an age on record of 18 or more — worker/age.js; no age on
    record counts as not known) is
@@ -49,7 +51,7 @@
    follow.none, social.many. */
 import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
-import { blockBetween, notBlockedSql, safetyTables } from './safety.js';
+import { blockBetween, notBlockedSql, discoverableSql, safetyTables } from './safety.js';
 import { ageTables, ageYears, AGE } from './age.js';
 import { socialAllowed, inviteTables } from './invite.js';
 
@@ -142,7 +144,7 @@ async function listed(env, me, rows, at, who) {
    not blocked either way. `extra` narrows it; ?1 is me. */
 const OPEN = `sp.vis = 'all' AND u.id <> ?1
   AND NOT EXISTS (SELECT 1 FROM friends fr WHERE fr.user_id = ?1 AND fr.friend_id = u.id AND fr.status = 'accepted')
-  AND ${notBlockedSql('u.id', '?1')}`;
+  AND ${notBlockedSql('u.id', '?1')} AND ${discoverableSql('u.id')}`;
 
 async function discover(env, me, url) {
   const at = Date.now();
