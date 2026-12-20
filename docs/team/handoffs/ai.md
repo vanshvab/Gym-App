@@ -14,8 +14,12 @@ Ivan: «AI-аналіз з фото треба зробити… якісні п
 - `test/bodyai-brief.test.js`: a big belly on the tape moves the card (Navy 31.1 % by hand), and deleting photos
   keeps `profile.bfAi`; only "Delete estimate" removes it.
 
-Open: the women's Navy anchor needs the hips, which the app does not send (`bfaiContext`, screen-bfai.js, body
-zone). The route's token reservation still counts 600 text tokens; the brief is now about 2 200.
+- Women get the Navy anchor too: `bfaiContext` (screen-bfai.js, body zone, a one-field edit agreed with the
+  coordinator) sends the newest hips; the Worker accepts 50–220 cm.
+- The reserve before the call is `bodyAiEstIn`: images × 1 600 + the brief and the request at 3.5 characters a
+  token (about 3 500 text tokens), no longer a flat 600.
+
+Open: none from this ticket. Not verified: a real Claude reply to the v3 brief.
 
 ## State (15 Dec 2026)
 
