@@ -706,14 +706,28 @@ function invInApp(){
   return!!(window.TelegramWebviewProxy||window.TelegramWebview)||/Telegram|Instagram|FBAN|FBAV|FB_IAB|Line\/|MicroMessenger|; wv\)/i.test(ua);
 }
 /* Whose link it is. A nickname needs no question (it is in the link); a token
-   is asked once per visit, without an account (invite/who). */
+   is asked once per visit, without an account (invite/who).
+   A question that failed for a reason other than "no such link" (no
+   connection, a server error) is asked again, up to INV_TRIES times
+   INV_RETRY apart: it used to be kept for the whole visit, and one failed
+   answer left the invitation nameless — "someone invited you" — until the
+   app was opened again (crew-invite.test.js, CI 15 Dec). An answer that
+   arrives for a link no longer on screen (dropped, or replaced by another)
+   is thrown away rather than written over the current one. */
+const INV_RETRY=2500, INV_TRIES=3;
 function invWho(p){
   if(p.k==='add')return{who:{handle:p.v,name:p.v},gone:false};
-  if(INVWHO&&INVWHO.v===p.v)return INVWHO;
-  INVWHO={v:p.v,who:null,gone:false,load:true};
-  api('invite/who?token='+p.v).then(function(r){INVWHO={v:p.v,who:r,gone:false}},function(e){
-    /* No connection: the landing stays generic and the link is kept. */
-    INVWHO={v:p.v,who:null,gone:!!(e&&(e.status===404||e.status===400))};
+  const had=INVWHO&&INVWHO.v===p.v?INVWHO:null;
+  if(had&&!(had.err&&had.tries<INV_TRIES&&Date.now()-had.at>=INV_RETRY))return had;
+  const v=p.v, tries=(had&&had.tries||0)+1;
+  INVWHO={v:v,who:had&&had.who||null,gone:false,load:true,tries:tries};
+  const mine=function(){return INVWHO&&INVWHO.v===v};
+  api('invite/who?token='+v).then(function(r){if(mine())INVWHO={v:v,who:r,gone:false}},function(e){
+    if(!mine())return;
+    const gone=!!(e&&(e.status===404||e.status===400));
+    /* No connection: the landing stays generic for now and the link is kept. */
+    INVWHO={v:v,who:null,gone:gone,err:!gone,tries:tries,at:Date.now()};
+    if(!gone&&tries<INV_TRIES)setTimeout(function(){if(mine()&&invPending())renderBg()},INV_RETRY);
   }).then(function(){renderBg()});
   return INVWHO;
 }
