@@ -24,6 +24,9 @@
      under-nav   the end of the page hidden under the tab bar
      bar-float   a bottom bar that is not on the bottom edge
      under-bar   the end of the page hidden under the screen's own bottom bar
+     blank-bar   a bottom bar with nothing visible in it (its Save not yet shown)
+                 that still paints its surface, a blank slab over the scrolling page
+                 (Ivan, 20 Dec: «Якийсь чорний блок скролиться який перекриває контент»)
      old-back    the old blue "‹ Назад" text link instead of the kit's back
      title-gap   the screen title (uiTitle / uiScreen) is not one --sp-4
                  (16 px) above the first block (Progress had 0, Activities 32)
@@ -382,6 +385,10 @@ function LINT(o){
     const pad=document.getElementById('kpad');
     const r=e.getBoundingClientRect(), edge=pad&&vis(pad)?pad.getBoundingClientRect().top:(tb&&vis(tb)&&!o.root)?tb.getBoundingClientRect().top:H;
     if(Math.abs(r.bottom-edge)>1.5)out.push({c:'bar-float',s:sel(e),d:Math.round(r.bottom)+' vs '+Math.round(edge)});
+    /* blank-bar: a bar with nothing in it to see (its Save still hidden, .k-idle) that paints a surface
+       over the page. Ivan, 20 Dec, Add caffeine: «Якийсь чорний блок скролиться який перекриває контент». */
+    const shows=[...e.querySelectorAll('*')].some(vis), bg=cs(e).backgroundColor, painted=bg!=='transparent'&&!/,\s*0\)$/.test(bg);
+    if(!shows&&painted)out.push({c:'blank-bar',s:sel(e),d:bg});
     /* Scrolled to the end, the last of the page clears the bar. */
     const scr=e.parentElement, body=scr&&scr.querySelector(':scope>.k-body');
     if(body){let low=null;[...body.querySelectorAll('*')].filter(vis).forEach(x=>{const b=x.getBoundingClientRect().bottom;if(!low||b>low.b)low={b,e:x}});
@@ -446,7 +453,7 @@ async function main(part){
           if(kb)await P.keyboard(300,S.input);
           await pg.waitForTimeout(only0(sheet,kb)?140:260);
           /* sheets: the sideways rules, and 'seg' — a value picker in a sheet is the kit's switch too */
-          const only=sheet?(kb?XCHECKS:XCHECKS.concat('seg','sgap','tight')):kb==='x'?XCHECKS:null;
+          const only=sheet?(kb?XCHECKS:XCHECKS.concat('seg','sgap','tight','blank-bar')):kb==='x'?XCHECKS:null;
           const v=await pg.evaluate(function(o){return window.__LINT(o)},{root:sheet?'#scrim':(S.root||null),only,hscroll:HSCROLL,layers:LAYERS});
           v.forEach(x=>{const k=S.id+'|'+x.c+'|'+x.s;if(!found[k])found[k]=dev+'/'+lang+(kb?'/kb':'')+' '+x.d});
           await pg.evaluate(function(){if(window.__bodyn!=null)BODYN=window.__bodyn});
