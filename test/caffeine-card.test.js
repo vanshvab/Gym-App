@@ -33,7 +33,7 @@ const DAY='2026-12-20';
     await p.page.click(coffeeBtn); await p.page.waitForTimeout(80);
     is(await mg(),95,'one coffee');
     const one=await coffees(); is(one.length,1,'one entry'); is(one[0].g,237,'a cup');
-    is(await p.page.$eval('#cafcard .wnum b',b=>b.textContent),'95','the card says it');
+    is(await p.page.$eval('#cafcard .cafnum b',b=>b.textContent),'95','the card says it');
     /* Undo on the island: exactly that entry, with its tombstone */
     const g0=await gone();
     await p.page.waitForSelector('#island .iact'); await p.page.click('#island .iact'); await p.page.waitForTimeout(80);
