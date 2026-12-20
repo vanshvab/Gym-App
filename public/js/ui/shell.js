@@ -296,25 +296,34 @@ function sheetSizeGlide(sh,top0){
    browser gave the click to neither: the tap did nothing at all. The press is
    remembered while the glide runs, and a click that lands on neither is given
    to the control it started on. A finger that moves more than 10 px is a drag
-   (the pull that closes the sheet), never a tap. */
+   (the pull that closes the sheet), never a tap.
+   A sheet that glides SHORTER moves the control down and away, so the finger
+   comes up over the dimmed backdrop: that click lands on the scrim, outside
+   the sheet. The scrim hands it to sheetGlideTap() first, so the press still
+   goes to its control and is never read as a tap on the backdrop. */
 const GLIDE_TAP_SLOP=10;
 function sheetGlideTaps(n){
   if(n.__taps)return;
   n.__taps=true;
-  let down=null, x0=0, y0=0;
+  let x0=0, y0=0;
+  n.__tapDown=null;
   n.addEventListener('pointerdown',function(e){
-    down=n.__glide&&e.target&&e.target.closest?e.target.closest('button,a,[onclick]'):null;
+    n.__tapDown=n.__glide&&e.target&&e.target.closest?e.target.closest('button,a,[onclick]'):null;
     x0=e.clientX;y0=e.clientY;
   },true);
   n.addEventListener('pointermove',function(e){
-    if(down&&Math.hypot(e.clientX-x0,e.clientY-y0)>GLIDE_TAP_SLOP)down=null;
+    if(n.__tapDown&&Math.hypot(e.clientX-x0,e.clientY-y0)>GLIDE_TAP_SLOP)n.__tapDown=null;
   },true);
-  n.addEventListener('click',function(e){
-    const d=down; down=null;
-    if(!d||!d.isConnected||!n.contains(d)||d.contains(e.target))return;
-    e.stopPropagation();e.preventDefault();
-    d.click();
-  },true);
+  n.addEventListener('click',function(e){sheetGlideTap(n,e)},true);
+}
+/* Gives a click that landed away from the control the press began on to that
+   control. True when it did: the click is spent. */
+function sheetGlideTap(n,e){
+  const d=n&&n.__tapDown; if(n)n.__tapDown=null;
+  if(!d||!d.isConnected||!n.contains(d)||d.contains(e.target))return false;
+  e.stopPropagation();e.preventDefault();
+  d.click();
+  return true;
 }
 /* The app's number pad belongs to the field it was opened on. A sheet covers the
    page, so a pad left up for a field on the page stood over the sheet and hid its
@@ -516,8 +525,16 @@ function renderSheet(){
   d.innerHTML='<div class="sheet"><div class="grabwrap"><div class="grab"></div></div>'+
     '<div class="sheetc">'+tr(SHEET)+'</div>'+
     '<button class="vh sheetclose" onclick="sheetSoftClose()" aria-label="'+esc(tr('Закрити'))+'"></button></div>';
+  /* A tap on the backdrop is a press AND a release on the backdrop. A press
+     that began inside the sheet and came up over the backdrop (the sheet
+     glided shorter under the finger) is not one: it never closes the sheet. */
+  d.addEventListener('pointerdown',function(e){d.__pressIn=e.target!==d},true);
+  d.addEventListener('pointercancel',function(){d.__pressIn=false},true);
   d.addEventListener('click',function(e){
     if(e.target!==d)return;
+    const pin=d.__pressIn; d.__pressIn=false;
+    if(sheetGlideTap(d.querySelector('.sheet'),e))return;
+    if(pin)return;
     /* With the keyboard up the first tap outside only puts it away, as on iOS. */
     const a=document.activeElement;
     if(document.documentElement.classList.contains('kb')&&a&&d.contains(a)&&a.blur){a.blur();return}
