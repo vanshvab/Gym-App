@@ -11,11 +11,11 @@
    SCREEN: exercise card
    ============================================================ */
 let EXMETRIC='e1rm', EXPER='week';
-const EXM={e1rm:'exp.mE1rm',w:'exp.mW',reps:'exp.mReps',vol:'exp.mVol',stim:'exp.mStim'};
-const EXKEY={e1rm:'e1rm',w:'top',reps:'reps',vol:'vol',stim:'stim'};
+const EXM={e1rm:'exp.mE1rm',w:'exp.mW',bsv:'exp.mBsv',reps:'exp.mReps',vol:'exp.mVol',stim:'exp.mStim'};
+const EXKEY={e1rm:'e1rm',w:'top',bsv:'bsv',reps:'reps',vol:'vol',stim:'stim'};
 const EXPERS={session:'exp.pSession',week:'exp.pWeek',month:'exp.pMonth'};
-const EXMS={e1rm:'exp.tE1rm',w:'exp.tW',reps:'exp.tReps',vol:'exp.tVol',stim:'exp.tStim'};
-const EXUNIT={e1rm:'exp.uKg',w:'exp.uKg',reps:'exp.uReps',vol:'exp.uKg',stim:'exp.uReps'};
+const EXMS={e1rm:'exp.tE1rm',w:'exp.tW',bsv:'exp.tBsv',reps:'exp.tReps',vol:'exp.tVol',stim:'exp.tStim'};
+const EXUNIT={e1rm:'exp.uKg',w:'exp.uKg',bsv:'exp.uKg',reps:'exp.uReps',vol:'exp.uKg',stim:'exp.uReps'};
 /* The estimated 1RM is drawn in the Records tile's terms (domain/training.js
    exE1): for a movement that carries the lifter's own weight, the weight added
    on top of it — and the label says so (audit T2). */
@@ -36,7 +36,7 @@ const musLine=(e)=>(e.pri&&e.pri.length?e.pri.map(mn).join(', '):'—');
 /* One row per session, week or month, in a single shape. */
 function exRows(id){
   if(EXPER==='session')return exTrend(id,24).map(x=>({label:fmtD(x.date),y:x.date.slice(0,4),sets:x.sets,reps:x.repsTot,
-    top:x.w,lo:x.w,vol:x.vol,stim:x.stim,e1rm:x.e1c}));   /* the chart's one estimate (audit T2, T8) */
+    top:x.w,lo:x.w,vol:x.vol,bsv:x.bsv,stim:x.stim,e1rm:x.e1c}));   /* the chart's one estimate (audit T2, T8) */
   return exSeries(id,EXPER,12);
 }
 /* The heaviest weight on the signed scale: for an assisted movement the least
@@ -55,7 +55,7 @@ function exChart(rows,id){
 /* The figure in view, big, with how far it moved over the range shown. */
 function exProgress(rows,id){
   const k=EXKEY[EXMETRIC], f=rows.filter(r=>r.sets>0&&exHas(exVal(r,k,id),id)).map(r=>Object.assign({},r,{[k]:exVal(r,k,id)})), lab=exMLabel(id);
-  const fmt=v=>EXMETRIC==='vol'?fmtNum(Math.round(v)):exSignK(id)?liftSgn(v,true):fmtNum(Math.round(v*10)/10);
+  const fmt=v=>EXMETRIC==='vol'||EXMETRIC==='bsv'?fmtNum(Math.round(v)):exSignK(id)?liftSgn(v,true):fmtNum(Math.round(v*10)/10);
   const span={session:t('exp.spanS',{n:f.length}),week:t('exp.spanW'),month:t('exp.spanM')}[EXPER];
   const ab=abbrInfo({e1rm:'E1RM',stim:'STIM'}[EXMETRIC]);
   let hero='<div class="exhero"><div><b class="num">—</b></div><span class="tiny dim">'+esc(lab)+ab+'</span></div>';
@@ -66,9 +66,9 @@ function exProgress(rows,id){
       '<span class="tiny dim">'+esc(lab)+ab+' · '+esc(t('exp.latest'))+(f.length>1?' · '+esc(span):'')+'</span></div>';
   }
   return'<div class="card exprog">'+
-    '<div class="seg exseg" role="group">'+Object.keys(EXMS).map(m=>'<button aria-pressed="'+(EXMETRIC===m)+'" onclick="exSet(\'m\',\''+m+'\')">'+esc(t(EXMS[m]))+'</button>').join('')+'</div>'+
+    uiSeg({id:'exmetric',label:t('exp.metricLabel'),cur:EXMETRIC,act:"exSet('m',{v})",items:Object.keys(EXMS).map(m=>[m,t(EXMS[m])])})+
     hero+'<div class="chartbox">'+exChart(rows,id)+'</div>'+
-    '<div class="seg exseg sm" role="group">'+Object.keys(EXPERS).map(p=>'<button aria-pressed="'+(EXPER===p)+'" onclick="exSet(\'p\',\''+p+'\')">'+esc(t(EXPERS[p]))+'</button>').join('')+'</div></div>';
+    uiSeg({id:'exper',label:t('exp.periodLabel'),cur:EXPER,act:"exSet('p',{v})",items:Object.keys(EXPERS).map(p=>[p,t(EXPERS[p])])})+'</div>';
 }
 /* The same rows as numbers, newest first: five, the rest a tap away. */
 function exTable(rows,id){
@@ -198,74 +198,155 @@ function viewEx(p){
   const ex=exById(p.id); if(!ex)return uiScreen({body:'<p>'+esc(tr('Вправу не знайдено'))+'</p>'});
   return uiScreen({body:viewExBody(ex)});
 }
+/* Statistics and Technique are two tabs (Ivan, 15 Dec: «Техніка має бути окремим
+   свічем. Завжди має показуватися статистика перша … Не все відразу, не все в одну
+   кашу»). Every open of the page starts on Statistics; while the person stays on
+   it, what they picked survives iOS stopping the app. So the choice is kept for
+   the VISIT: the page's own entry in NAV (which the app restores after a reload,
+   core/resume.js) gets a token on the first tap, and the view key holds
+   "<token>:<value>". A new open has no token and reads the default. The History
+   fold works the same way, so it is folded again on every new open. */
+function exVisit(){const e=NAV[NAV.length-1];return e&&e.screen==='ex'?e:null}
+function exViewFor(params,k,def){
+  const v=params&&params.visit, s=String(viewOf('ex.'+k,''));
+  return v&&s.indexOf(v+':')===0?s.slice(v.length+1):def;
+}
+function exView(k,def){const e=exVisit();return exViewFor(e&&e.params,k,def)}
+function exViewSet(k,val){
+  const e=exVisit(); if(!e)return;
+  if(!e.params.visit)e.params.visit=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  viewSet('ex.'+k,e.params.visit+':'+val);
+}
+/* The tab of a visit: 'stats' unless Technique was picked on it. */
+function exTabOf(params){return exViewFor(params,'tab','stats')==='tech'?'tech':'stats'}
+function exTabSet(v){exViewSet('tab',v==='tech'?'tech':'stats');const y=window.scrollY;render();window.scrollTo(0,y)}
+/* History: folded to one row; open, one row per session; a session opened shows its sets. */
+function exHistSet(open){exViewSet('hist',open?'1':'0');const y=window.scrollY;render();window.scrollTo(0,y)}
+function exHistOne(sid){exViewSet('histOne',exView('histOne','')===sid?'':sid);const y=window.scrollY;render();window.scrollTo(0,y)}
+function exHistSum(en){
+  const work=en.sets.filter(x=>!x.warm);
+  const best=work.reduce((b,x)=>!b||(+x.w||0)>(+b.w||0)||((+x.w||0)===(+b.w||0)&&(+x.reps||0)>(+b.reps||0))?x:b,null);
+  if(!best)return t('exp.histSets',{n:work.length});
+  const set=(+best.w||0)>0?liftSet(+best.w,best.reps):t('lift.reps',{n:best.reps});
+  return t('exp.histRow',{n:work.length,set});
+}
+function exHistHTML(id){
+  const hist=ST.sessions.filter(s=>s.entries.some(e=>e.exId===id)).slice(0,12);
+  let h='<div class="sectitle">Історія</div>';
+  if(!hist.length)return h+'<p class="muted sm">'+esc(t('exp.empty'))+'</p>';
+  const open=exView('hist','0')==='1', one=exView('histOne','');
+  const rows=[uiRow({label:esc(t('exp.histN',{n:hist.length})),raw:true,onclick:'exHistSet('+(open?0:1)+')',
+    attr:'id="exhist" aria-expanded="'+open+'"',end:icon(open?'up':'down',16)})];
+  if(open)hist.forEach(s=>{
+    const en=exEntryOf(s,id);   /* every entry of it that session (audit T10) */
+    const sid=String(s.id||s.date), on=one===sid;
+    rows.push(uiRow({label:esc(exDay(s.date)),sub:esc([s.dayName||'',exHistSum(en)].filter(Boolean).join(' · ')),raw:true,cls:'exhrow',
+      onclick:"exHistOne(this.dataset.s)",attr:'data-s="'+esc(sid)+'" aria-expanded="'+on+'"',end:icon(on?'up':'down',16)}));
+    if(on)rows.push('<div class="k-row exhsets"><span class="tiny muted">'+en.sets.map(x=>
+        (x.warm?'<span class="dim">W </span>':'')+(liftSigned(id)?liftSgn(liftSignW(id,x.w),true):fmtNum(x.w))+'×'+x.reps+(x.fail?' <span class="dim">'+esc(t('lift.toFail'))+'</span>':(x.rir!==''&&x.rir!=null?' <span class="dim">@'+(x.rir>=5?'5+':x.rir)+'</span>':''))
+      ).join(' · ')+'</span></div>');
+  });
+  return h+uiList(rows);
+}
+/* The body map with the muscle legend: the target at full strength, what the
+   movement also uses a little under half. One drawing for both tabs; `small`
+   is the Statistics tab's compact form. */
+function exMusHTML(ex,small){
+  return'<div class="card exbody'+(small?' exbody-sm':'')+'">'+bodyMap(bodyForEx(ex),{sex:SEX&&SEX()})+
+    '<div class="exmus"><div><span class="tiny dim"><i class="lgdot p"></i>'+esc(tr('Цільові'))+'</span><b class="sm">'+esc(musLine(ex))+'</b></div>'+
+    (ex.sec&&ex.sec.length?'<div><span class="tiny dim"><i class="lgdot s"></i>'+esc(tr('Допоміжні'))+'</span><b class="sm">'+esc(ex.sec.map(mn).join(', '))+'</b></div>':'')+
+    '</div></div>';
+}
 function viewExBody(ex){
-  const id=ex.id, P=prs(id), rows=exRows(id);
+  const id=ex.id, P=prs(id), rows=exRows(id), tab=exTabOf(exVisit()&&exVisit().params);
   const d=exDetail(id,LANGUAGE()==='en'?'en':'uk');
   /* The English name under the Ukrainian one, the way gyms say it — a name in
      another language, marked as such (lang, translate="no"), not interface. */
   const sub=LANGUAGE()==='uk'&&exTitle(ex)!==ex.name?'<p class="tiny dim" lang="en" translate="no" style="margin-top:2px">'+esc(ex.name)+'</p>':'';
 
-  let h='';
-  /* The technique is the first thing on the card, not one tap behind a
-     button: the movement playing, start and finish, under the name, and the
-     steps right under it (Ivan: "where did the technique videos go?" — they
-     were behind a small button). A movement the photo set has no frames for
-     shows its steps alone; frames that cannot load take their box with them. */
-  /* Ivan, 13 Dec: if there is a video, the photo is not needed — a movement
-     with a verified technique video shows the video alone (ui/exercise-video.js);
-     the photo frames are for movements without one. */
-  const vid=typeof exVideoHTML==='function'?exVideoHTML(ex):'';
-  const fr=!vid&&typeof exFrames==='function'?exFrames(ex.id,ex):null;
+  let h='<div class="expage">';
   h+='<div class="exhead2"><div class="grow" style="min-width:0"><h2>'+esc(exShown(ex))+'</h2>'+sub+'</div></div>';
-  if(fr)h+='<div class="exframe extop'+(fr.fig?' fig':'')+'" role="img" aria-label="'+esc(t('exflt.techPic',{name:exShown(ex)}))+'">'+
-    '<img src="'+esc(fr[0])+'" alt="" decoding="async"'+(fr.fig?'':' onerror="this.parentNode.remove()"')+'><img src="'+esc(fr[1])+'" alt="" decoding="async"></div>';
-  /* the technique video, in the place of the frames (ui/exercise-video.js) */
-  h+=vid;
-  if(d)h+='<p class="sm" style="margin-top:12px">'+esc(d.desc)+'</p><div class="extech">'+exTechHTML(d)+'</div>';
-  else if(ex.custom)h+='<p class="tiny dim" style="margin-top:12px">Власна вправа: опису немає. Свої нотатки — нижче.</p>';
+  h+='<div class="extabs">'+uiSeg({id:'extab',label:t('exp.tabs'),cur:tab,act:'exTabSet({v})',
+    items:[['stats',t('exp.tabStats'),'prog'],['tech',t('exp.tabTech'),'play']]})+'</div>';
 
-  /* The names, and the same thing drawn: full strength for what the movement
-     is for, a little under half for what it also uses. */
-  h+='<div class="card exbody" style="margin-top:12px">'+bodyMap(bodyForEx(ex),{sex:SEX&&SEX()})+
-     '<div class="exmus"><div><span class="tiny dim"><i class="lgdot p"></i>'+esc(tr('Цільові'))+'</span><b class="sm">'+esc(musLine(ex))+'</b></div>'+
-     (ex.sec&&ex.sec.length?'<div><span class="tiny dim"><i class="lgdot s"></i>'+esc(tr('Допоміжні'))+'</span><b class="sm">'+esc(ex.sec.map(mn).join(', '))+'</b></div>':'')+
-     '</div></div>';
-  h+='<p class="tiny muted" style="margin-top:4px">'+esc(eqLabel(ex.eq))+' · '+(ex.t==='compound'?'Базова':'Ізоляція')+(ex.custom?' · своя':'')+'</p>';
-  h+=exLenNote(ex);
+  if(tab==='tech'){
+    /* The technique: the movement playing, start and finish, and the steps
+       right under it (Ivan: "where did the technique videos go?" — they were
+       behind a small button). A movement the photo set has no frames for
+       shows its steps alone; frames that cannot load take their box with them. */
+    /* Ivan, 13 Dec: if there is a video, the photo is not needed — a movement
+       with a verified technique video shows the video alone (ui/exercise-video.js);
+       the photo frames are for movements without one. */
+    const vid=typeof exVideoHTML==='function'?exVideoHTML(ex):'';
+    const fr=!vid&&typeof exFrames==='function'?exFrames(ex.id,ex):null;
+    if(fr)h+='<div class="exframe extop'+(fr.fig?' fig':'')+'" role="img" aria-label="'+esc(t('exflt.techPic',{name:exShown(ex)}))+'">'+
+      '<img src="'+esc(fr[0])+'" alt="" decoding="async"'+(fr.fig?'':' onerror="this.parentNode.remove()"')+'><img src="'+esc(fr[1])+'" alt="" decoding="async"></div>';
+    /* the technique video, in the place of the frames (ui/exercise-video.js) */
+    h+=vid;
+    if(d)h+='<p class="sm" style="margin-top:12px">'+esc(d.desc)+'</p><div class="extech">'+exTechHTML(d)+'</div>';
+    else if(ex.custom)h+='<p class="tiny dim" style="margin-top:12px">Власна вправа: опису немає. Свої нотатки — нижче.</p>';
 
+    /* The names, and the same thing drawn: full strength for what the movement
+       is for, a little under half for what it also uses. */
+    h+=exMusHTML(ex);
+    h+='<p class="tiny muted" style="margin-top:4px">'+esc(eqLabel(ex.eq))+' · '+(ex.t==='compound'?'Базова':'Ізоляція')+(ex.custom?' · своя':'')+'</p>';
+    h+=exLenNote(ex);
+  }else{
+    /* the same map, compact, near the top (Ivan, 15 Dec: «схему можна дублювати у статистиці») */
+    h+=exMusHTML(ex,true);
+    /* progression: one figure to watch, how it moved, the chart, the period */
+    h+='<div class="sectitle">Прогресія</div>'+exProgress(rows,id);
+    /* A movement never done: the chart says so, and the technique is one tap away. */
+    if(!ST.sessions.some(s=>s.entries.some(e=>e.exId===id)))
+      h+='<div class="extotech">'+uiBtn(t('exp.toTech'),"exTabSet('tech')")+'</div>';
+    const tb=exTable(rows,id);
+    if(tb)h+=tb;
+    h+=exRecords(P,id);
+    h+=exFamCard(id);
+    h+=exBestsHTML(P,id);
 
-  /* progression: one figure to watch, how it moved, the chart, the period */
-  h+='<div class="sectitle">Прогресія</div>'+exProgress(rows,id);
-  const tb=exTable(rows,id);
-  if(tb)h+=tb;
-  h+=exRecords(P,id);
-  h+=exFamCard(id);
+    /* notes: the text is put in after the draw (afterRenderEx), because the
+       translation layer rewrites whatever is in the markup. */
+    const nt=ST.exNotes&&ST.exNotes[id];
+    h+='<div class="sectitle">Нотатки</div><div class="card">'+
+      '<textarea id="exnote" aria-label="'+esc(t('a11y.exNote'))+'" data-id="'+esc(id)+'" maxlength="2000" rows="4" placeholder="Налаштування тренажера, хват, що відчуваєш, на що зважати наступного разу" '+
+        'oninput="exNoteInput(this)" onblur="exNoteSave(this.dataset.id,this.value)"></textarea>'+
+      '<p class="tiny dim" id="exnotestate" style="margin-top:6px">'+(nt&&nt.d?'Збережено '+esc(fmtD(nt.d)):'Зберігається на цьому пристрої')+'</p></div>';
 
-  /* notes: the text is put in after the draw (afterRenderEx), because the
-     translation layer rewrites whatever is in the markup. */
-  const nt=ST.exNotes&&ST.exNotes[id];
-  h+='<div class="sectitle">Нотатки</div><div class="card">'+
-    '<textarea id="exnote" aria-label="'+esc(t('a11y.exNote'))+'" data-id="'+esc(id)+'" maxlength="2000" rows="4" placeholder="Налаштування тренажера, хват, що відчуваєш, на що зважати наступного разу" '+
-      'oninput="exNoteInput(this)" onblur="exNoteSave(this.dataset.id,this.value)"></textarea>'+
-    '<p class="tiny dim" id="exnotestate" style="margin-top:6px">'+(nt&&nt.d?'Збережено '+esc(fmtD(nt.d)):'Зберігається на цьому пристрої')+'</p></div>';
-
-  h+='<div class="sectitle">Історія</div>';
-  const hist=ST.sessions.filter(s=>s.entries.some(e=>e.exId===id)).slice(0,12);
-  if(!hist.length)h+='<p class="muted sm">'+esc(t('exp.empty'))+'</p>';
-  hist.forEach(s=>{
-    const en=exEntryOf(s,id);   /* every entry of it that session (audit T10) */
-    h+='<div class="card" style="margin-bottom:10px"><div class="spread"><b class="sm">'+exDay(s.date)+'</b>'+
-      '<span class="tiny dim">'+esc(s.dayName||'')+'</span></div>'+
-      '<div class="tiny muted" style="margin-top:6px">'+en.sets.map(x=>
-        (x.warm?'<span class="dim">W </span>':'')+(liftSigned(id)?liftSgn(liftSignW(id,x.w),true):fmtNum(x.w))+'×'+x.reps+(x.fail?' <span class="dim">'+esc(t('lift.toFail'))+'</span>':(x.rir!==''&&x.rir!=null?' <span class="dim">@'+(x.rir>=5?'5+':x.rir)+'</span>':''))
-      ).join(' · ')+'</div></div>';
-  });
+    h+=exHistHTML(id);
+  }
 
   /* Every movement can be changed: one's own in place, a built-in by the
-     lifter's own correction kept beside the catalogue. Only one's own can go. */
-  h+='<div class="row" style="margin-top:14px"><button class="btn grow" id="exedit" onclick="newExSheet({id:this.dataset.id})" data-id="'+esc(id)+'">'+esc(t('exform.editEx'))+'</button>'+
+     lifter's own correction kept beside the catalogue. Only one's own can go.
+     Below both tabs. */
+  h+='<div class="row"><button class="btn grow" id="exedit" onclick="newExSheet({id:this.dataset.id})" data-id="'+esc(id)+'">'+esc(t('exform.editEx'))+'</button>'+
     (ex.custom?'<button class="btn sm danger grow" onclick="delEx(this.dataset.id)" data-id="'+esc(id)+'">Видалити</button>':'')+'</div>';
-  return h;
+  return h+'</div>';
+}
+/* What Hevy shows of a movement and the page did not (Ivan, 15 Dec: «Не всі
+   дані, що є в Hevy»): the heaviest weight, the best estimated 1RM, the biggest
+   set and session, and everything done of it. A figure that cannot be worked
+   out is left out. An assisted movement logs the help, so its weights read on
+   the signed scale: −20 kg is 20 kg of help, and less help is the record. */
+function exBestsHTML(P,id){
+  const L=exLifetime(id); if(!L.n)return'';
+  const asst=exAsst(id), kg=v=>(asst&&v>0?'−':'')+liftKg(v);
+  const tile=(k,lab,v,u,d,ab)=>'<div class="exrec" data-k="'+k+'"><span class="tiny dim">'+esc(t(lab))+(ab?abbrInfo(ab):'')+'</span><b class="num">'+v+(u?'<i>'+esc(t(u))+'</i>':'')+'</b>'+
+    '<span class="tiny dim">'+(d?esc(d):'&nbsp;')+'</span></div>';
+  const best=[
+    P.hwD?tile('hw','exp.bHeavy',kg(P.hw),'exp.uKg',exDay(P.hwD)):'',
+    L.e1>0&&!asst?tile('e1','exp.bE1',liftKg(L.e1),'exp.uKg',exDay(L.e1D),'E1RM'):'',
+    P.bsv>0&&!asst?tile('bsv','exp.bSetVol',fmtNum(Math.round(P.bsv)),'exp.uKg',(m=>m?liftSet(+m[1],m[2]):'')(/^(\S+)\D+(\d+)$/.exec(P.bsvS||''))):'',
+    P.bses>0&&!asst?tile('bses','exp.bSesVol',fmtNum(Math.round(P.bses)),'exp.uKg',exDay(P.bsesD)):''
+  ].filter(Boolean);
+  const tot=[
+    tile('n','exp.lSessions',fmtNum(L.n),'',''),
+    tile('sets','exp.lSets',fmtNum(L.sets),'',''),
+    tile('reps','exp.lReps',fmtNum(L.reps),'',''),
+    L.vol>0&&!asst?tile('vol','exp.lVol',fmtNum(L.vol),'exp.uKg',''):''
+  ].filter(Boolean);
+  return(best.length?'<div class="sectitle">'+esc(t('exp.bests'))+'</div><div class="exrecs exbests">'+best.join('')+'</div>':'')+
+    '<div class="sectitle">'+esc(t('exp.lifetime'))+'</div><div class="exrecs exlife">'+tot.join('')+'</div>';
 }
 /* The technique in a sheet: the movement playing on top (start and finish
    crossfading), the steps and the mistakes under it. */

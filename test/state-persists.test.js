@@ -414,6 +414,13 @@ const CONTROLS=[
    do:"NAV=[{screen:'loc',params:{}}];render();document.querySelectorAll('#view .swrow')[0].click()",
    read:"({on:locPref('share'),shared:locShared()})",
    also:x=>is(x,{on:true,shared:{country:'NO',city:'Bergen'}},'the friends switch')},
+  /* the exercise page (Ivan, 15 Dec): Technique picked on its switch and History opened, kept
+     for the visit — the page's own NAV entry carries the visit, which a reload restores; a new
+     open has none and reads Statistics, folded */
+  {name:'the exercise page: Technique picked on its switch, History opened',
+   do:"NAV=[];TAB='train';go('ex',{id:'s_bench_press'});document.querySelectorAll('#seg-extab [role=tab]')[1].click();exHistSet(1)",
+   read:"(()=>{const v=String(viewOf('ex.tab','')).split(':')[0], p={visit:v};return {tab:exTabOf(p),hist:exViewFor(p,'hist','0'),fresh:exTabOf({})}})()",
+   also:x=>is(x,{tab:'tech',hist:'1',fresh:'stats'},'the screen\'s getter did not read the visit\'s tab, or a new open did not start on Statistics')},
   /* the crew (ui/crew-look.js): a chat's background */
   {name:'a chat background, Dusk picked in its sheet',
    do:"clBgSet('dusk');closeSheet()",
