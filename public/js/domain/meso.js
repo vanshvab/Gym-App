@@ -283,6 +283,44 @@ function lastPerf(exId,beforeId){
   const s=ss[0],en=exEntryOf(s,exId,e=>!e.rec&&workSets(e).length);   /* every entry of it that session (audit T10) */
   return{date:s.date,week:s.week,entry:en,top:topSet(en,s.date)};
 }
+/* ---------- "last time", set by set ----------
+   Ivan, 20 Dec: «було б гарно щоб памʼятало і звичайні сети і warmup і інші
+   типи. І коли ти замінюєш звичайний, до прикладу на розминочний, воно
+   автоматично підставляло правильні числа.» The way Hevy does it: a row is
+   lined up with last time's set of the same kind at the same place among
+   that kind — the 1st warm-up with the 1st warm-up, the 2nd drop with the
+   2nd drop. A set to failure stays among the working sets: in this engine
+   "F" is a working set with a reserve of zero (setMark, ui/screen-train.js),
+   and 144 of the rows of Ivan's Hevy history carry RPE 10, so splitting it
+   off would leave a working row with no "last time" whenever the set at its
+   place last time went to zero in reserve. Which set is shown is all this
+   decides: no number is computed from it here. */
+const setRun=s=>!s?'':s.warm?'w':(s.fail||s.rir===0||s.rir==='0')?'n':s.drop?'d':'n';
+/* Where set si stands among the sets of its own kind. */
+const setRunPos=(sets,si)=>{const k=setRun(sets[si]);return sets.slice(0,si).filter(x=>setRun(x)===k).length};
+/* Last time's set for row si of `sets`: same kind, same place, and done. */
+function prevSetAt(prevEntry,sets,si){
+  if(!prevEntry||!prevEntry.sets||!sets||!sets[si])return null;
+  const k=setRun(sets[si]), p=prevEntry.sets.filter(x=>setRun(x)===k)[setRunPos(sets,si)];
+  return p&&p.done?p:null;
+}
+/* The numbers row si takes when its kind is changed: last time's set of that
+   kind and place; else, for a warm-up, the step of the warm-up ramp at its
+   place (warmupRamp, the same working weight beginDay ramps from); else, for
+   a working set, the progression target. null when there is nothing to put. */
+function setFillFor(en,si,prevEntry){
+  const s=en&&en.sets&&en.sets[si]; if(!s)return null;
+  const ps=prevSetAt(prevEntry,en.sets,si), k=setRun(s), tg=en.tgt||{};
+  if(ps)return{w:ps.w,reps:ps.reps};
+  if(k==='w'){
+    const work=en.sets.find(x=>setRun(x)==='n'), W=+(tg.w||(work&&work.w)||0);
+    const r=warmupRamp(W,exById(en.exId)); if(!r.length)return null;
+    const x=r[Math.min(setRunPos(en.sets,si),r.length-1)];
+    return{w:x.w,reps:x.reps,gw:x.w};
+  }
+  if(k==='n'&&(tg.w!=null||tg.reps!=null))return{w:tg.w,reps:tg.reps};
+  return null;
+}
 function firstWeekTop(m,exId){
   const ss=ST.sessions.filter(s=>s.mesoId===m.id&&s.week>=1&&s.week<=m.weeks&&
       s.entries.some(e=>e.exId===exId&&!e.rec&&workSets(e).length))
