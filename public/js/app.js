@@ -93,6 +93,12 @@ function render(){
   DRAWDAY=today();       // the day this drawing is of: a resume on another day redraws (below)
   /* the table of tabs follows the new-design setting (ui/tabs.js); a no-op unless it just changed */
   tabsApply();
+  /* The area's hue (<html data-area>, ui/tabs.js) is set before the page is
+     drawn, not after it by renderTabs(): changed after the first layout it
+     restyled the whole document and the next read of a size (vcHold) laid it
+     all out a second time — 14–18 ms of the old-design Progress draw at 4×
+     (perf-budget, 20 Dec). renderTabs() then finds it already right. */
+  if(typeof tabsArea==='function'&&typeof document!=='undefined')tabsArea(document.documentElement);
   /* A row left hanging open would survive a redraw with no way to close it:
      the element it was is gone. See ui/swipe-row.js. */
   if(typeof swrClose==='function')swrClose();

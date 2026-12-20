@@ -42,15 +42,33 @@ let TRIE=null;
    - by code points, as the expression's u flag did.
    test/tr-engine.test.js holds it to the old expression on every screen. */
 const TR_EDGE=/[\p{L}\d]/u;
+/* TR_FIRST[u] is 1 when some phrase starts with the UTF-16 unit u (an astral
+   first letter: its high surrogate). The walk steps over every other unit
+   without cutting a one-letter string from the page for it: those never
+   start a phrase, so the result is the same, and an English draw of the old
+   design no longer pays for every character of its markup (perf-budget, 20 Dec). */
+let TR_FIRST=null;
 function buildTR(){
   const root=Object.create(null);
+  TR_FIRST=new Uint8Array(65536);
   Object.keys(DICT).forEach(function(k){
     if(!k)return;
+    TR_FIRST[k.charCodeAt(0)]=1;
     let n=root;
     for(const ch of k){ n=n[ch]||(n[ch]=Object.create(null)) }
     n['']=k;     // a phrase ends here; the key itself, so the walk need not slice to look it up
   });
   TRIE=root;
+}
+/* TR_EDGE.test for a code point, its answer kept per UTF-16 unit for the
+   ones that are a single unit (0 not asked yet, 1 a letter or digit, 2 not):
+   the walk asks it at every space and comma of the page. */
+const TR_EDGE_U=new Uint8Array(65536);
+function trEdge(ch){
+  if(ch.length!==1)return TR_EDGE.test(ch);
+  const u=ch.charCodeAt(0), k=TR_EDGE_U[u];
+  if(k)return k===1;
+  const y=TR_EDGE.test(ch);TR_EDGE_U[u]=y?1:2;return y;
 }
 /* The code point at i (one or two UTF-16 units) and the one before i. */
 function trCp(s,i){const c=s.charCodeAt(i);return(c&0xFC00)===0xD800&&i+1<s.length&&(s.charCodeAt(i+1)&0xFC00)===0xDC00?s.substr(i,2):s[i]}
@@ -61,11 +79,12 @@ function trWalk(s){
   const n=s.length;
   let out='', last=0, i=0;
   while(i<n){
+    if(!TR_FIRST[s.charCodeAt(i)]){i++;continue}
     const c0=trCp(s,i), first=TRIE[c0];
-    if(!first||(TR_EDGE.test(c0)&&TR_EDGE.test(trCpBefore(s,i)))){i+=c0.length;continue}
+    if(!first||(trEdge(c0)&&trEdge(trCpBefore(s,i)))){i+=c0.length;continue}
     let node=first, ch=c0, j=i+c0.length, best=null, end=i;
     for(;;){
-      if(node['']!==undefined&&!(TR_EDGE.test(ch)&&j<n&&TR_EDGE.test(trCp(s,j)))){best=node[''];end=j}
+      if(node['']!==undefined&&!(trEdge(ch)&&j<n&&trEdge(trCp(s,j)))){best=node[''];end=j}
       if(j>=n)break;
       const nx=trCp(s,j), down=node[nx];
       if(!down)break;
