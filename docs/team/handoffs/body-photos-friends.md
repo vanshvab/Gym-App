@@ -132,3 +132,15 @@
   (today: a row in `mod_actions`). The friend profile's and the chat header's ⋯ still call `safMore` directly. The owner's
   queue lists one card per reporter, not one per reported thing. The notice is asked for when the crew opens, not
   at app start. Account erasure removes `mod_actions`, so a banned person who erases and signs up again starts clean.
+
+## 20 Dec — consent switches reach where the decision is kept
+
+- Body fat from photos: Agree / ⋯ → Turn off now also write the account's `bodyai` consent (`bfaiTell`,
+  `consentSet('bodyai', …)`); `consentLoad` reads `bodyai`; `bfaiConsentSettle` at start settles the phone and the
+  account by the later answer (a phone turned off before the fix tells the account; an off on another device
+  switches this phone off). A grant on the account never switches a phone on by itself.
+- Program import with AI (import zone, cross-zone by the coordinator's ticket): `settings.aiImport` is now `{v, at}` in
+  SYNC_DECISIONS, the old `true` is dated in `normalizeAiImport()` where the state arrives (the field's own stamp, or 1),
+  and Settings → Private has the switch «Read programs with AI» (Ivan, 20 Dec: «це те, про що я просив»).
+- Tests: `test/consent-withdraw.test.js`; rows in state-persists and reads-dont-write; one ui-inventory key.
+- Open: `screen-body.js`'s "Body fat from photos" row reads `bfAiOn` alone (it follows once the settle has run).

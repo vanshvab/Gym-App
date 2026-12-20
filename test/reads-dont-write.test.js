@@ -46,7 +46,9 @@ const POPUPS=['setSheet','appSheet','notifSheet','gymSheet','dataSheet',
 
 (async function(){
   /* A place set (Location), so its screen draws its whole self: switches, the line under them, Remove. */
-  const p=await boot({lang:'uk',seed:'lifter',state:"ST.profile.loc={country:'NO',city:'Oslo',cityUk:'',cityId:3143244,source:'list',confirmed:1,at:1797238800000,checkedAt:1797238800000}"});
+  /* And the program import's AI yes as the first version kept it, a bare true: it is dated where the
+     state arrives (domain/imports.js normalizeAiImport), never by a screen or aiImportOk() reading it. */
+  const p=await boot({lang:'uk',seed:'lifter',state:"ST.profile.loc={country:'NO',city:'Oslo',cityUk:'',cityId:3143244,source:'list',confirmed:1,at:1797238800000,checkedAt:1797238800000};ST.settings.aiImport=true"});
   if(!p){console.log('SKIP: playwright is not installed here');process.exit(0)}
 
   const r=await p.page.evaluate(async function(a){
@@ -84,7 +86,7 @@ const POPUPS=['setSheet','appSheet','notifSheet','gymSheet','dataSheet',
       step('popup '+fn+'()');
     }
     /* And the readings that were the actual offenders, called directly. */
-    const reads=['foodState','curPhase','dayTargets','coach','trainingLimits','nutritionStatus','leanMass','caffeineDay','caffeineLate','suppNotes'];
+    const reads=['foodState','curPhase','dayTargets','coach','trainingLimits','nutritionStatus','leanMass','caffeineDay','caffeineLate','suppNotes','aiImportOk'];
     for(const fn of reads){
       if(typeof window[fn]!=='function')continue;
       try{window[fn](typeof today==='function'?today():undefined)}catch(e){}

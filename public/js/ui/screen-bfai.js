@@ -177,8 +177,28 @@ async function bfaiVerify(v){
 }
 
 /* ---------- choices (all through save()) ---------- */
-function bfaiAgree(){ST.settings.bfAiOn=true;ST.settings.bfAiAt=Date.now();save();render()}
-function bfaiOff(){ST.settings.bfAiOn=false;save();BFAI=Object.assign({},BFAI0);render()}
+/* The account keeps the same answer (worker/consent.js, kind bodyai): the
+   estimate is refused there once it is withdrawn, so on and off both go to it.
+   Off holds on this phone at once; the account follows when it can be reached
+   (bfaiConsentSettle at the next start). */
+function bfaiAgree(){ST.settings.bfAiOn=true;ST.settings.bfAiAt=Date.now();save();render();bfaiTell(true)}
+function bfaiOff(){ST.settings.bfAiOn=false;save();BFAI=Object.assign({},BFAI0);render();bfaiTell(false)}
+function bfaiTell(on){
+  if(!signedIn()||typeof consentSet!=='function')return Promise.resolve();
+  return consentSet('bodyai',on).catch(function(){if(!on)toast(t('consent.fail'),{kind:'warn'})});
+}
+/* After the account's answers are read (data/consent.js consentLoad): the
+   later of the two answers stands. Turned off on another device after this
+   one turned it on: off here too. Turned off here while the account could not
+   be reached, or before the account was told at all: told now. A grant on the
+   account never switches this phone on by itself — the setting itself syncs. */
+function bfaiConsentSettle(){
+  const c=CL().consent, a=c&&c.bodyai, s=ST.settings; if(!a||!signedIn())return;
+  const mine=+((ST.stamps||{})['settings.bfAiOn'])||+s.bfAiAt||0;
+  if(s.bfAiOn===true&&a.granted===false){
+    if(a.at>mine){s.bfAiOn=false;save();renderBg()}else bfaiTell(true);
+  }else if(s.bfAiOn===false&&a.granted===true&&!(mine>0&&a.at>mine))bfaiTell(false);
+}
 /* The ⋯ menu: the things that are not the point of the screen. */
 function bfaiMore(){
   sheet('<h3>'+esc(t('body.aiMore'))+'</h3><div class="menu">'+

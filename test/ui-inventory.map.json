@@ -6049,6 +6049,13 @@
   "block": "settings signed in",
   "view": "як є"
  },
+ "sheet:settings signed in|switch|Read programs with AI": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setSheet",
+  "block": "settings signed in",
+  "view": "як є"
+ },
  "sheet:share workout|button|Add a photo": {
   "tab": "train",
   "mode": "gym",
