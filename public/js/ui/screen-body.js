@@ -414,7 +414,8 @@ function bodyPhotos(){
   h+='<div class="bhead"><div><span>'+(b?esc(fmtD(b))+' → '+esc(fmtD(a)):esc(fmtD(a)))+'</span></div>'+
     (l.length>1?'<button class="btn sm bpgo" onclick="go(\'bpCmp\')">'+esc(t('body.compare'))+'</button>':'')+'</div>';
   h+='<div class="bpcmp">'+BP_POSES.map(function(p){
-    const cell=d=>bpHas(row(d),p)?'<img data-miss="'+esc(t('body.notHereShort'))+'" data-photo="'+bpId(d,p)+'" alt="" onclick="bpOpen(\''+d+'\',\''+p+'\')">':'<span class="bpno">—</span>';
+    /* A photo opens big on a tap, so it is a button with a name VoiceOver reads (a11y-lint). */
+    const cell=d=>bpHas(row(d),p)?'<button class="bpcell" aria-label="'+esc(t('body.openPhoto',{pose:bpPoseName(p),date:fmtD(d)}))+'" onclick="bpOpen(\''+d+'\',\''+p+'\')"><img data-miss="'+esc(t('body.notHereShort'))+'" data-photo="'+bpId(d,p)+'" alt=""></button>':'<span class="bpno">—</span>';
     return'<div class="bppose"><div class="bppair">'+(b?cell(b):'')+cell(a)+'</div><span>'+esc(bpPoseName(p))+'</span></div>';
   }).join('')+'</div>';
   return h+'</div>';

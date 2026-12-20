@@ -21,7 +21,9 @@
 
 const NEWEX_EQ=['barbell','dumbbell','machine','cable','bodyweight','smith','plate','kettlebell','band','other'];
 const NEWEX_T=['compound','isolation'];
-const NEWEX_NAME=80, NEWEX_PRI=2, NEWEX_SEC=4;
+// NEWEX_SEC holds the longest assisting list in the real catalogue (Clean and Press: 6, after the 20 Dec review),
+// so every catalogue entry written as a proposal passes untouched (test/new-exercise.test.js).
+const NEWEX_NAME=80, NEWEX_PRI=2, NEWEX_SEC=6;
 
 const nxStr=(x,max)=>typeof x==='string'?x.replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,max):'';
 const nxMus=(list,max)=>{

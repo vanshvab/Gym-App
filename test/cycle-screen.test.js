@@ -108,12 +108,12 @@ const seedSteady=`ST.profile.sex='f';ST.settings.newDesign=true;save();setCycle(
     /* the line's length, the Cycle tile and the "Usual length" row are one number, the forecast's (an open item in
        docs/team/handoffs/cycle.md is why it is not the 39 of the median) */
     const L=hero.match(/day 16 of (\d+)/)[1];
-    has(hero,new RegExp('Cycle\\s+'+L+'\\s+days'));
+    has(hero,new RegExp('Usual\\s+'+L+'\\s+days'));
     has(await pr.value(`document.querySelector('.k-screen').innerText`),new RegExp('Usual length\\s+'+L+' days'));
     has(hero,/Irregular cycle/);
-    has(hero,/15–37\s+days to your period/);          // 10 May to 25 May and to 16 Jun
-    has(hero,/expected 25 May\s?–\s?16 Jun/);
-    has(hero,/Cycles\s+32–61\s+days/);
+    has(hero,/14–38\s+days to your period/);          // 10 May to 24 May and to 17 Jun (±12, audit F9)
+    has(hero,/expected 24 May\s?–\s?17 Jun/);
+    has(hero,/Shortest–longest\s+32–61\s+days/);
     hasnt(hero,/phase|Fertile/i);
     ok(!(await pg.$('.cyc.w,.cyc.o')),'a fertile day is drawn on the grid');
     await pg.click('.cycal [onclick="cycleHiddenSheet()"]');await pg.waitForTimeout(250);
@@ -127,7 +127,7 @@ const seedSteady=`ST.profile.sex='f';ST.settings.newDesign=true;save();setCycle(
     await pg.click('[onclick="cycleDocSheet()"]');await pg.waitForTimeout(250);
     const s=await pr.textOf('#scrim .cytext');
     has(s,/shortest cycle was 32 days and your longest 61: a difference of 29 days\. A difference of more than 9 days/);
-    has(s,/Your usual cycle over the last year is 39 days\. Cycles longer than 38 days/);
+    has(s,/The middle cycle of your last year is 39 days: half were shorter, half longer\. Cycles longer than 38 days/);
     has(s,/This is not a diagnosis/);
     await pg.evaluate(()=>closeSheet());
   });

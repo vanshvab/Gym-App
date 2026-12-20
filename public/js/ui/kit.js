@@ -591,8 +591,11 @@ const PAD_KEYS=[['1'],['2'],['3'],['del'],['4'],['5'],['6'],['sp'],['7'],['8'],[
    the system keyboard, so these fields never raise it: digits, the decimal
    separator, delete, one step down and up (data-step), hide, and Next — the
    next field of the same group (data-padgroup) not marked data-padskip, or
-   Done on the last. Four rows, the height of the food pad. */
-const PAD_SET=[['1'],['2'],['3'],['del'],['4'],['5'],['6'],['dn'],['7'],['8'],['9'],['up'],['hide'],['.'],['0'],['next']];
+   Done on the last. Four rows, the height of the food pad. The 0 stands
+   under the 8, the separator under the 9, as on a phone's keypad (Ivan,
+   20 Dec: «Замінити місцями», «Нуль має бути по центру»); the food pad has
+   its 0 there already. */
+const PAD_SET=[['1'],['2'],['3'],['del'],['4'],['5'],['6'],['dn'],['7'],['8'],['9'],['up'],['hide'],['0'],['.'],['next']];
 function uiPadField(o){
   return'<input type="text" inputmode="none" autocomplete="off" data-pad id="'+o.id+'" maxlength="'+(o.max||10)+'"'+
     (o.sug?' data-sug':'')+' value="'+esc(o.value==null?'':String(o.value))+'" aria-label="'+esc(o.label||'')+'"'+

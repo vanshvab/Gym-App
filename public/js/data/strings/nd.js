@@ -104,7 +104,7 @@ strings('nd',{
   soonStats:  ['Load, fitness, fatigue and form — counted from your workouts, with what each means.',
                'Навантаження, фітнес, втома і форма — порахуємо з твоїх тренувань і пояснимо кожне.'],
   weeks12:    ['Time by week · 12 weeks','Час за тижнями · 12 тижнів'],
-  sum4:       ['Last 4 weeks','Останні 4 тижні'],
+  sum4:       ['Last 28 days','Останні 28 днів'],
   /* recipes */
   rcNew:      ['New recipe','Новий рецепт'],
   rcNone:     ['No recipes yet. A recipe is a dish you cook often: add the ingredients once, then log it in one tap.',

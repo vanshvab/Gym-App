@@ -2,6 +2,24 @@
 
 The history of this area before Claude Code is in `food-design-d.md`.
 
+## State (20 Dec 2026) — the food search: the field first (Ivan's variant C)
+- Ivan, 20 Dec: «На цьому екрані я постійно тикаю на "Створити страву" замість того щоб знайти продукт. Пошук
+  продуктів взагалі трохи як схований, заблюрений вгорі…». Three variants as pictures (A tiles + Own choice, B one
+  merged creator, C barcode in the field + one row); he picked C: «Сі давай».
+- Built: the shared search field (`.srch .searchbox`, index.html) is 52 px on its own surface with a hairline, the
+  placeholder at `--fg-2` (was `--ph` on `--ctl`, 4.6:1), the magnifier in `--acc`, a ring in `--fg` with the focus;
+  every search has it (exercises, friends, location). screen-search.js (interface zone, coordinator's ticket) gained
+  `focus` (caret in the field on open, inside the tap), `tool` (a button in the ✕'s slot while the field is empty —
+  the food search's barcode), placeholder/title as functions, and a drag on the list lowers the keyboard.
+- Food search head: `.fways` Label · Enter code · Own; Own is `foodOwnSheet()` (Own food → newFoodSheet, Own dish →
+  openRecipe). The wide "Create a dish" row is gone from the list (renames.json: → `sheet:food own|button|Own dish`,
+  Ivan's yes); My dishes shows an empty line pointing to Own. The literals of the head and foodHome moved to keys.
+- Tests: `test/food-search-field-first.test.js` (the name is what he hit; focus off and the row put back each turn
+  it red), `test/food-own-dish.test.js` (Own → Own dish → a dish saved, 130 kcal/100 g by hand; the Own dish row
+  taken out turns it red). food-dish / food-recipe now reach the dish through Own.
+- Open: on a 320 px phone (not in the lint) the uk row is 22 px wider than the screen; the focus-on-open keyboard
+  is checked in Chromium, not on a real iPhone.
+
 ## State (15 Dec 2026) — the mannequin on the body photo tiles
 - Ivan, 15 Dec, of the measurements sheet: «Немає маникена тут. Я писав про це давно». The empty Front / Side / Back
   photo tiles (`bpSlots`, ui/screen-body.js) and the camera's pose tip (ui/screen-bphoto.js) showed stick icons; they

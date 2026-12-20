@@ -24,8 +24,27 @@ const RCV_KEYS=['sleep','hrv','rhr','bb','stress','steps'];
 const RCV_BETTER={sleep:1,hrv:1,rhr:-1,bb:1,stress:-1,steps:1};
 const RCV_SPAN={day:1,week:7,month:30,q:90};
 const RCV_PAIRS=5;                 // days in each group before two groups are compared
-const RCV_SHORT=360, RCV_LONG=420; // a short night, a full night, minutes
 const RCV_LOOK=90;                 // days a pattern is looked for in
+/* What a finding counts as more than noise, each named so it can be checked
+   against its row (audit F21: about 40 of them were written inline). The
+   readings themselves are judged by the one rule in domain/activities.js.
+   @source S41 */
+const RCV_MIN={
+  heavy:1.2, heavyAbs:15,            // a week's Load 20 % and 15 points over the usual 4 weeks
+  nightBb:8, nightHrv:0.05, nightRhr:2,   // short against full nights: Body Battery points, HRV share, bpm
+  gain:1,                            // strength after long against short nights, percentage points
+  bedShift:45, sleepShift:30,        // weekend bedtime later / sleep longer, minutes
+  weekday:-7,                        // the lowest-HRV weekday under the rest, percent
+  bedSpread:60,                      // bedtime spread, minutes (SD)
+  foodKcal:300, foodHrv:0.05, foodSleep:25,   // food thirds apart, kcal; their HRV share and sleep minutes
+  protein:1.6, proteinHrv:0.07,      // g per kg of trend weight (S01); HRV share
+  stressX:8, stressSleep:25, stressHrv:0.05,  // stress thirds apart; their sleep minutes and HRV share
+  stepsX:3000, stepsSleep:25, stepsHrv:0.05,  // steps thirds apart; their sleep minutes and HRV share
+  worseBad:2                         // readings that got worse over 30 days before the finding is red
+};
+/* Steps a day: under 5,000 is a sedentary day, 7,500 and over somewhat active
+   (Tudor-Locke 2013). @source S41 */
+const RCV_STEPS_LOW=5000, RCV_STEPS_OK=7500;
 
 /* One metric of one day as a plain number, or null. Sleep is minutes asleep,
    Body Battery is the value on waking. */
@@ -34,6 +53,9 @@ function rcvVal(date,k){
   const v=k==='sleep'?(d.sleep&&d.sleep.total):(k==='bb'?(d.bb&&d.bb.wake):d[k]);
   if(v==null||!isFinite(v))return null;
   if((k==='sleep'||k==='steps'||k==='hrv'||k==='rhr')&&!(v>0))return null;
+  /* Steps and stress count the whole day: today's are a part of one (1,200
+     steps at 9 am), so a week that ends today leaves them out (audit F13). */
+  if((k==='steps'||k==='stress')&&date>=today())return null;
   return +v;
 }
 /* The days of [from,to] that have the metric. */
@@ -60,11 +82,12 @@ function recoveryPeriod(mode,off){
   const n=RCV_SPAN[mode]||1, to=addDays(a,-n*(off||0)), from=addDays(to,-(n-1));
   return{mode:mode,n:n,from:from,to:to,prevFrom:addDays(from,-n),prevTo:addDays(from,-1),first:dailyDates()[0],last:a};
 }
-/* Minutes as "7 год 5 хв". */
+/* Minutes as "7 h 5 min". */
 function rcvHM(min){
   min=Math.round(min); const h=Math.floor(min/60), m=min%60;
-  return h?(h+' год'+(m?' '+m+' хв':'')):(m+' хв');
+  return h?(m?t('rcv.hm',{h:h,m:m}):t('rcv.hOnly',{h:h})):t('rcv.mOnly',{m:m});
 }
+const rcvDays=n=>t('rcv.days',{n:n});
 const rcvPct=x=>(x>=0?'+':'−')+Math.abs(Math.round(x))+'%';
 const rcvSign=(x,d)=>(x>=0?'+':'−')+coachN(Math.abs(x),d==null?0:d);
 /* A change too small to call a change: ten minutes of sleep, 3% of HRV, one
@@ -168,7 +191,6 @@ function rcvBed(date){
   return m<12*60?m+1440:m;
 }
 const rcvClock=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
-const RCV_WD=['Неділя','Понеділок','Вівторок','Середа','Четвер','Пʼятниця','Субота'];
 const rcvDow=date=>new Date(date+'T00:00:00').getDay();
 
 /* ---------- what the numbers say together ----------
@@ -180,6 +202,7 @@ const rcvDow=date=>new Date(date+'T00:00:00').getDay();
 function recoveryPatterns(mode,off){
   return stMemo('recoveryPatterns',[mode,off],function(){return recoveryPatternsCalc(mode,off)}).map(function(x){return Object.assign({},x)});
 }
+const RCV_WDK=['rcv.wd0','rcv.wd1','rcv.wd2','rcv.wd3','rcv.wd4','rcv.wd5','rcv.wd6'];
 function recoveryPatternsCalc(mode,off){
   let P=recoveryPeriod(mode,off); if(!P)return[];
   /* One day is not a period: a single night is read against the week it ends. */
@@ -187,98 +210,90 @@ function recoveryPatternsCalc(mode,off){
   const out=[], say=x=>out.push(x), cut=ST.profile&&ST.profile.goal==='cut';
   const lookFrom=addDays(P.to,-(RCV_LOOK-1));
   const next=d=>addDays(d,1);
+  const days=rcvDays(P.n);
 
-  /* 1. the period: load against recovery */
-  const baseFrom=addDays(P.from,-30), baseTo=addDays(P.from,-1);
-  const hv=rcvMean('hrv',P.from,P.to,Math.min(4,P.n)), hvB=rcvMean('hrv',baseFrom,baseTo,10);
-  const rh=rcvMean('rhr',P.from,P.to,Math.min(4,P.n)), rhB=rcvMean('rhr',baseFrom,baseTo,10);
-  const sl=rcvMean('sleep',P.from,P.to,Math.min(4,P.n));
-  const sx=rcvMean('stress',P.from,P.to,Math.min(4,P.n)), sxB=rcvMean('stress',baseFrom,baseTo,10);
-  const hd=hv!=null&&hvB?(hv-hvB)/hvB*100:null, rd=rh!=null&&rhB!=null?rh-rhB:null;
-  const hrvLow=hd!=null&&hd<=-8, rhrHigh=rd!=null&&rd>=3;
-  const offTxt=[hrvLow?'HRV на '+Math.abs(Math.round(hd))+'% нижче твоєї норми':'',
-    rhrHigh?'пульс спокою на '+Math.round(rd)+' уд/хв вищий за твою норму':''].filter(Boolean).join(' і ');
-  const T=rcvTraining(P.from,P.to), U=rcvTraining(addDays(P.from,-28),addDays(P.from,-1));
-  const setsWk=Math.round(T.sets/P.n*7), usualWk=Math.round(U.sets/4);
-  const sleepShort=sl!=null&&sl<390, stressHigh=sx!=null&&sxB!=null&&sx>=sxB+6;
-  const lead=(hrvLow&&hd<=-15)||(rhrHigh&&rd>=6)?'bad':'warn';
-  const other='алкоголь, застуда, що починається,'+(cut?' дефіцит калорій,':'')+' стрес поза залом';
-  if((hrvLow||rhrHigh)&&(hd!=null||rd!=null)){
+  /* 1. the period: load against recovery. HRV, resting pulse and sleep are
+     read by the one rule for a period (readPeriod, domain/activities.js). */
+  const pv=k=>{const v=rcvVals(k,P.from,P.to).map(x=>x.v);return v.length>=Math.min(4,P.n)?v:null};
+  const hvs=pv('hrv'), rhs=pv('rhr'), sls=pv('sleep'), sxs=pv('stress');
+  const HV=hvs&&readPeriod('hrv',hvs,P.from), RH=rhs&&readPeriod('rhr',rhs,P.from), SL=sls&&readPeriod('sleep',sls,P.from);
+  const hd=HV&&HV.base?(HV.v/HV.base-1)*100:null, rd=RH&&RH.base!=null?RH.v-RH.base:null, sl=SL?SL.v:null;
+  const sx=sxs?avg(sxs):null;
+  const hrvLow=!!(HV&&(HV.lvl==='warn'||HV.lvl==='bad')), rhrHigh=!!(RH&&(RH.lvl==='warn'||RH.lvl==='bad'));
+  const offTxt=hrvLow&&rhrHigh?t('rcv.offHR',{p:Math.abs(Math.round(hd)),d:Math.round(rd)}):
+    hrvLow?t('rcv.offH',{p:Math.abs(Math.round(hd))}):rhrHigh?t('rcv.offR',{d:Math.round(rd)}):'';
+  /* The load is Load (domain/train-load.js): gym sets and cardio both, so a
+     week of eleven rides is not "the usual load" (audit F7). */
+  const T=rcvTraining(P.from,P.to);
+  const loadOf=(a,b)=>{const L=typeof loadDays==='function'?loadDays(a,b):{};return Object.keys(L).reduce((s,d)=>s+(+L[d].total||0),0)};
+  const loadWk=Math.round(loadOf(P.from,P.to)/P.n*7), usualWk=Math.round(loadOf(addDays(P.from,-28),addDays(P.from,-1))/4);
+  const sleepShort=!!(SL&&SL.lvl!=='ok'), stressHigh=sx!=null&&sx>READ_STRESS_MID;
+  const lead=(HV&&HV.lvl==='bad')||(RH&&RH.lvl==='bad')?'bad':'warn';
+  const other=t(cut?'rcv.otherCut':'rcv.other');
+  if(hrvLow||rhrHigh){
     if(!T.n){
-      if(sleepShort)say({id:'noload',k:lead,w:100,
-        t:'За '+coachDays(P.n)+' тренувань не було, а '+offTxt+'. Сон у середньому '+rcvHM(sl)+' — справа не в навантаженні, а в сні',
-        p:'Це не втома від тренувань: їх не було. Тіло не відновлюється, бо мало спить. Ще кілька днів без залу нічого не змінять, а година сну змінить: лягай на годину раніше, і за 3–5 ночей показники повернуться до норми. Тренуватись можна, але без відмови.'});
+      if(sleepShort)say({id:'noload',k:lead,w:100,t:t('rcv.noloadSleepT',{days:days,off:offTxt,sl:rcvHM(sl)}),p:t('rcv.noloadSleepP')});
       else if(stressHigh)say({id:'noload',k:lead,w:100,
-        t:'За '+coachDays(P.n)+' тренувань не було, а '+offTxt+'. '+(sl!=null?'Сон у нормі ('+rcvHM(sl)+'). ':'')+'Стрес за годинником '+Math.round(sx)+' проти звичних '+Math.round(sxB),
-        p:'Це не втома від тренувань: їх не було. Справа у стресі поза залом. Годинник рахує стресом усе, що тримає тіло в напрузі: роботу, нерви, кофеїн, алкоголь, хворобу. Легке тренування тут допомагає, а не шкодить: зроби його із запасом у 2–3 повтори.'});
-      else say({id:'noload',k:lead,w:100,
-        t:'За '+coachDays(P.n)+' тренувань не було, а '+offTxt+(sl!=null?'. Сон у нормі: '+rcvHM(sl):''),
-        p:'Це не втома від тренувань: їх не було. І не недосип. Лишаються причини, яких годинник не бачить: '+other+'. Якщо за 3–4 дні не минає і є слабкість — це хвороба, а не втома: відпочинь. Якщо самопочуття добре — тренуйся за планом, але без відмови.'});
-    } else if(usualWk>0&&setsWk>=usualWk*1.2&&setsWk-usualWk>=5){
-      say({id:'heavy',k:lead,w:100,
-        t:'Сетів '+setsWk+' на тиждень проти звичних '+usualWk+', і '+offTxt,
-        p:'Це втома від навантаження: сетів стало на '+Math.round((setsWk/usualWk-1)*100)+'% більше, і тіло не встигає відновитись. Якщо це останній важкий тиждень блоку — так і задумано, далі розвантаження. Якщо ні — не додавай сетів наступного тижня, а якщо показники не повернуться за 5–7 днів, зроби розвантаження: половина сетів і легша вага.'});
+        t:t(sl!=null?'rcv.noloadStressSlT':'rcv.noloadStressT',{days:days,off:offTxt,sl:sl!=null?rcvHM(sl):'',sx:Math.round(sx),lim:READ_STRESS_MID}),
+        p:t('rcv.noloadStressP')});
+      else say({id:'noload',k:lead,w:100,t:t(sl!=null?'rcv.noloadSlT':'rcv.noloadT',{days:days,off:offTxt,sl:sl!=null?rcvHM(sl):''}),p:t('rcv.noloadP',{other:other})});
+    } else if(usualWk>0&&loadWk>=usualWk*RCV_MIN.heavy&&loadWk-usualWk>=RCV_MIN.heavyAbs){
+      say({id:'heavy',k:lead,w:100,t:t('rcv.heavyT',{a:loadWk,u:usualWk,off:offTxt}),p:t('rcv.heavyP',{pct:Math.round((loadWk/usualWk-1)*100)})});
     } else if(sleepShort){
-      say({id:'sleepnotload',k:lead,w:100,
-        t:'Навантаження звичне (сетів на тиждень: '+setsWk+'), а '+offTxt+'. Сон у середньому '+rcvHM(sl)+' — справа в сні, а не в тренуваннях',
-        p:'Сетів стільки ж, скільки зазвичай, тож тренування тут ні до чого. Не зменшуй навантаження — додай сон: із 7–9 годинами ті самі сети відновлюються без проблем. Поки сон короткий, лишай у кожному сеті на 1 повтор більше в запасі.'});
+      say({id:'sleepnotload',k:lead,w:100,t:t('rcv.sleepNotLoadT',{a:loadWk,u:usualWk,off:offTxt,sl:rcvHM(sl)}),p:t('rcv.sleepNotLoadP')});
     } else {
-      say({id:'unexplained',k:lead,w:95,
-        t:'Навантаження звичне'+(sl!=null?', сон у нормі ('+rcvHM(sl)+')':'')+', а '+offTxt,
-        p:'Ні тренування, ні сон цього не пояснюють. Перевір те, чого годинник не бачить: '+other+'. Тренуйся за планом, але без відмови. Якщо так триває понад тиждень — зроби легкий тиждень: половина сетів.'});
+      say({id:'unexplained',k:lead,w:95,t:t(sl!=null?'rcv.unexplSlT':'rcv.unexplT',{off:offTxt,sl:sl!=null?rcvHM(sl):''}),p:t('rcv.unexplP',{other:other})});
     }
   } else if(sleepShort){
-    say({id:'shortsleep',k:sl<RCV_SHORT?'bad':'warn',w:90,
-      t:'Сон у середньому '+rcvHM(sl)+' за '+coachDays(P.n)+' — бракує '+rcvHM(RCV_LONG-sl)+' до того, що треба для відновлення',
-      p:'HRV і пульс поки тримаються, але недосип накопичується: спершу падають повтори в останніх сетах, потім росте апетит'+(cut?', а на сушці разом із жиром починає йти мʼяз':'')+'. Мінімум для того, хто тренується, — 7 годин. Найпростіше — лягати на 30–40 хвилин раніше, а не вставати пізніше.'});
+    say({id:'shortsleep',k:SL.lvl==='bad'?'bad':'warn',w:90,
+      t:t('rcv.shortSleepT',{sl:rcvHM(sl),days:days,gap:rcvHM(READ_SLEEP_ENOUGH-sl)}),p:t(cut?'rcv.shortSleepPCut':'rcv.shortSleepP')});
   } else if(hd!=null&&sl!=null&&T.n>=2){
-    say({id:'coping',k:'ok',w:20,
-      t:'Відновлення встигає за навантаженням: тренувань '+T.n+', HRV '+rcvPct(hd)+' до твоєї норми, сон '+rcvHM(sl),
-      p:'За '+coachDays(P.n)+' показники тримаються у твоїй нормі. Навантаження тобі по силах: тренуйся за планом і додавай вагу або повтори, як він просить.'});
+    say({id:'coping',k:'ok',w:20,t:t('rcv.copingT',{n:T.n,pct:rcvPct(hd),sl:rcvHM(sl)}),p:t('rcv.copingP',{days:days})});
   }
 
-  /* 2. the morning after a training day against the morning after a rest day */
+  /* 2. the morning after a training day against the morning after a rest
+     day, on ln HRV: a gap past half the person's own spread is a real one
+     (Plews' smallest worthwhile change), past a whole spread a large one. */
   const LT=rcvTraining(lookFrom,P.to), trained=d=>{const x=LT.days[d];return !!(x&&(x.st||x.ca))};
   const mornings=k=>{const o=[];for(let i=0;i<RCV_LOOK-1;i++){const d=addDays(lookFrom,i),y=rcvVal(next(d),k);if(y!=null)o.push({d:d,y:y})}return o};
   if(LT.n>=RCV_PAIRS){
-    const a=rcvSplit(mornings('hrv'),p=>trained(p.d),p=>!trained(p.d));
-    if(a){
-      const d=(a.a-a.b)/a.b*100;
-      if(d<=-5)say({id:'aftertrain',k:d<=-12?'warn':'ok',w:d<=-12?70:30,
-        t:'Після дня з тренуванням HRV наступного ранку '+Math.round(a.a)+' мс, після дня відпочинку — '+Math.round(a.b)+' мс ('+rcvPct(d)+')',
-        p:d<=-12?'Таке падіння — багато. Тренування зараз важчі, ніж тіло встигає закрити за одну ніч. Перевір три речі: чи не йдеш до відмови в кожному сеті, чи не закінчуєш тренування пізніше ніж за 2–3 години до сну, чи їси після нього. Між двома важкими днями лишай день відпочинку.'
-          :'Це нормальна реакція, а не проблема: тренування — це стрес, і за одну ніч тіло закриває його не повністю. Саме тому важкі дні на ті самі мʼязи не ставлять поспіль. Реагувати треба лише тоді, коли різниця переходить за 12%.'});
-      else if(Math.abs(d)<3)say({id:'aftertrain',k:'ok',w:15,
-        t:'Тренування не збивають твій HRV: '+Math.round(a.a)+' мс після дня з тренуванням і '+Math.round(a.b)+' мс після дня відпочинку',
-        p:'Тіло закриває навантаження за одну ніч. Якщо прогрес у вправах зупиняється — запас для додаткових сетів у тебе є.'});
+    const mh=mornings('hrv').map(p=>({d:p.d,y:Math.log(p.y)}));
+    const a=rcvSplit(mh,p=>trained(p.d),p=>!trained(p.d)), sd=mh.length>1?readSD(mh.map(p=>p.y)):0;
+    if(a&&sd>0){
+      const z=(a.a-a.b)/sd, A=Math.exp(a.a), B=Math.exp(a.b), d=(A/B-1)*100, big=z<=-READ_SD;
+      if(z<=-READ_SWC)say({id:'aftertrain',k:big?'warn':'ok',w:big?70:30,
+        t:t('rcv.afterT',{a:Math.round(A),b:Math.round(B),pct:rcvPct(d)}),
+        p:t(big?'rcv.afterBigP':'rcv.afterP',{lim:Math.round((1-Math.exp(-READ_SD*sd))*100)})});
+      else if(Math.abs(z)<READ_SWC)say({id:'aftertrain',k:'ok',w:15,t:t('rcv.afterSameT',{a:Math.round(A),b:Math.round(B)}),p:t('rcv.afterSameP')});
     }
   }
 
   /* 3. a short night against a full one: the same morning's readings */
   const nights=[];
   for(let i=0;i<RCV_LOOK;i++){const d=addDays(lookFrom,i),s=rcvVal(d,'sleep');if(s!=null)nights.push({d:d,s:s})}
-  const nightSplit=k=>rcvSplit(nights.map(n=>({x:n.s,y:rcvVal(n.d,k)})).filter(p=>p.y!=null),p=>p.x<RCV_SHORT,p=>p.x>=RCV_LONG);
+  const nightSplit=k=>rcvSplit(nights.map(n=>({x:n.s,y:rcvVal(n.d,k)})).filter(p=>p.y!=null),p=>p.x<READ_SLEEP_SHORT,p=>p.x>=READ_SLEEP_ENOUGH);
   const nb=nightSplit('bb'), nh=nightSplit('hrv'), nr=nightSplit('rhr');
-  const bbHit=nb&&nb.b-nb.a>=8, hvHit=nh&&(nh.b-nh.a)/nh.b>=0.05, rhHit=nr&&nr.a-nr.b>=2;
+  const bbHit=nb&&nb.b-nb.a>=RCV_MIN.nightBb, hvHit=nh&&(nh.b-nh.a)/nh.b>=RCV_MIN.nightHrv, rhHit=nr&&nr.a-nr.b>=RCV_MIN.nightRhr;
   if(bbHit||hvHit||rhHit){
     /* The first reading that differs leads the sentence; the others follow it. */
     const hits=[];
-    if(bbHit)hits.push(['Body Battery зранку',nb,'']);
-    if(hvHit)hits.push(['HRV',nh,' мс']);
-    if(rhHit)hits.push(['пульс спокою',nr,' уд/хв']);
+    if(bbHit)hits.push(['bb',nb]);
+    if(hvHit)hits.push(['hrv',nh]);
+    if(rhHit)hits.push(['rhr',nr]);
+    const K={bb:['rcv.sn_bb','rcv.snV_bb','rcv.snItem_bb'],hrv:['rcv.sn_hrv','rcv.snV_hrv','rcv.snItem_hrv'],rhr:['rcv.sn_rhr','rcv.snV_rhr','rcv.snItem_rhr']};
+    const lead1=h=>t(K[h[0]][0],{v:Math.round(h[1].a)}), full1=h=>t(K[h[0]][1],{v:Math.round(h[1].b)});
     const h0=hits[0], n=h0[1].na;
+    const more=hits.slice(1).map(x=>t(K[x[0]][2],{a:Math.round(x[1].a),b:Math.round(x[1].b)})).join(', ');
     say({id:'shortnight',k:'warn',w:85,
-      t:'Після ночей коротших за 6 годин '+h0[0]+' '+Math.round(h0[1].a)+h0[2]+', після ночей від 7 годин — '+Math.round(h0[1].b)+h0[2]+
-        (hits.length>1?'. Те саме з іншими показниками: '+hits.slice(1).map(x=>x[0]+' '+Math.round(x[1].a)+' проти '+Math.round(x[1].b)+x[2]).join(', '):''),
-      p:'Це ціна короткої ночі у твоїх власних цифрах. Таких ночей за 90 днів: '+n+'. У день після короткої ночі не йди на рекорд: роби план, але лишай на 1–2 повтори більше в запасі. А краще прибрати причину: подивись, що заважає лягти вчасно саме в ці дні.'});
+      t:t(hits.length>1?'rcv.snMoreT':'rcv.snT',{a:lead1(h0),b:full1(h0),more:more}),
+      p:t('rcv.snP',{n:n})});
   }
 
   /* 4. the night before a session against how the session went */
   const gains=rcvSessionGains(lookFrom,P.to).map(g=>({x:rcvVal(g.date,'sleep'),y:g.gain})).filter(p=>p.x!=null);
-  const gs=rcvSplit(gains,p=>p.x<390,p=>p.x>=RCV_LONG);
-  if(gs&&gs.b-gs.a>=1)say({id:'sleepstrength',k:'warn',w:80,
-    t:'Після ночей від 7 годин сила на тренуванні '+rcvSign(gs.b,1)+'% до попереднього разу, після ночей коротших за 6 год 30 хв — '+rcvSign(gs.a,1)+'%',
-    p:'Порівняно найкращий сет кожної вправи з тим самим сетом на попередньому тренуванні. Тренувань після довгої ночі: '+gs.nb+', після короткої: '+gs.na+'. Сон для тебе — це повтори й кілограми: перед найважчим тренуванням тижня він важить більше, ніж будь-яка добавка.'});
+  const gs=rcvSplit(gains,p=>p.x<READ_SLEEP_SHORT,p=>p.x>=READ_SLEEP_ENOUGH);
+  if(gs&&gs.b-gs.a>=RCV_MIN.gain)say({id:'sleepstrength',k:'warn',w:80,
+    t:t('rcv.strengthT',{b:rcvSign(gs.b,1),a:rcvSign(gs.a,1)}),p:t('rcv.strengthP',{nb:gs.nb,na:gs.na})});
 
   /* 5. weekends, weekdays, and when the night begins */
   const wk=nights.filter(n=>{const w=rcvDow(n.d);return w===0||w===6}), wd=nights.filter(n=>{const w=rcvDow(n.d);return w>0&&w<6});
@@ -286,19 +301,13 @@ function recoveryPatternsCalc(mode,off){
   if(wk.length>=6&&wd.length>=12){
     const bw=wk.map(n=>rcvBed(n.d)).filter(x=>x!=null), bd=wd.map(n=>rcvBed(n.d)).filter(x=>x!=null);
     const sw=avg(wk.map(n=>n.s)), sd=avg(wd.map(n=>n.s));
-    if(bw.length>=6&&bd.length>=12&&avg(bw)-avg(bd)>=45){
+    if(bw.length>=6&&bd.length>=12&&avg(bw)-avg(bd)>=RCV_MIN.bedShift){
       jetlag=true;
-      say({id:'weekend',k:'warn',w:60,
-        t:'У вихідні засинаєш у середньому о '+rcvClock(avg(bw))+', у будні — о '+rcvClock(avg(bd))+'. Різниця '+rcvHM(avg(bw)-avg(bd)),
-        p:'Для тіла це як щотижня літати в інший часовий пояс і назад. У неділю ввечері заснути важко, у понеділок і вівторок сон коротший, а HRV нижчий. Тримай різницю до години: у вихідні лягай не пізніше ніж на годину після звичного часу, а вставай майже як у будні.'});
-    } else if(sw-sd>=30){
-      say({id:'weekend',k:'warn',w:55,
-        t:'У будні сон '+rcvHM(sd)+', у вихідні — '+rcvHM(sw),
-        p:'У будні сну бракує, а у вихідні тіло добирає своє. Борг так повністю не закривається: тренування серед тижня проходять на недосипі. Лягай у будні на 30 хвилин раніше — це дає більше, ніж довгий сон у суботу.'});
-    } else if(sd-sw>=30){
-      say({id:'weekend',k:'warn',w:55,
-        t:'У вихідні сон '+rcvHM(sw)+', у будні — '+rcvHM(sd),
-        p:'У вихідні сон коротший: зазвичай через пізній відбій. Понеділок тоді починається з недосипу. Якщо на початку тижня стоїть важке тренування — у неділю лягай як у будні.'});
+      say({id:'weekend',k:'warn',w:60,t:t('rcv.jetlagT',{w:rcvClock(avg(bw)),d:rcvClock(avg(bd)),g:rcvHM(avg(bw)-avg(bd))}),p:t('rcv.jetlagP')});
+    } else if(sw-sd>=RCV_MIN.sleepShift){
+      say({id:'weekend',k:'warn',w:55,t:t('rcv.wkLongT',{d:rcvHM(sd),w:rcvHM(sw)}),p:t('rcv.wkLongP')});
+    } else if(sd-sw>=RCV_MIN.sleepShift){
+      say({id:'weekend',k:'warn',w:55,t:t('rcv.wkShortT',{d:rcvHM(sd),w:rcvHM(sw)}),p:t('rcv.wkShortP')});
     }
   }
   const byDow=[0,1,2,3,4,5,6].map(w=>{const v=[];for(let i=0;i<RCV_LOOK;i++){const d=addDays(lookFrom,i);if(rcvDow(d)===w){const y=rcvVal(d,'hrv');if(y!=null)v.push(y)}}return v});
@@ -306,9 +315,9 @@ function recoveryPatternsCalc(mode,off){
     const means=byDow.map(avg), low=means.indexOf(Math.min.apply(null,means));
     const rest=avg([].concat.apply([],byDow.filter((v,i)=>i!==low)));
     const d=(means[low]-rest)/rest*100;
-    if(d<=-7)say({id:'weekday',k:'warn',w:50,
-      t:RCV_WD[low]+' — день із найнижчим HRV: '+Math.round(means[low])+' мс проти '+Math.round(rest)+' мс в інші дні ('+rcvPct(d)+')',
-      p:'Це HRV за ніч перед цим днем. Подивись, що буває напередодні: важке тренування, пізній відбій, алкоголь, щільна вечеря.'+(low===1||low===0?' Після вихідних найчастіше так дає збитий режим сну.':'')+' Якщо на цей день стоїть найважче тренування тижня — поміняй його місцями з легшим.'});
+    if(d<=RCV_MIN.weekday)say({id:'weekday',k:'warn',w:50,
+      t:t('rcv.weekdayT',{day:t(RCV_WDK[low]),a:Math.round(means[low]),b:Math.round(rest),pct:rcvPct(d)}),
+      p:t(low===1||low===0?'rcv.weekdayMonP':'rcv.weekdayP')});
   }
   /* The bedtime's spread over the last 30 nights: the 10th to the 90th
      percentile, so one night out does not make a pattern. */
@@ -317,37 +326,33 @@ function recoveryPatternsCalc(mode,off){
     if(beds.length>=10){
       const m=avg(beds), sdv=Math.sqrt(avg(beds.map(b=>(b-m)*(b-m)))), s=beds.slice().sort((a,b)=>a-b);
       const lo=s[Math.floor((s.length-1)*0.1)], hi=s[Math.ceil((s.length-1)*0.9)];
-      if(sdv>=60)say({id:'bedtime',k:'warn',w:45,
-        t:'Час засинання плаває: '+rcvClock(lo)+'–'+rcvClock(hi)+', у середньому о '+rcvClock(m),
-        p:'Тіло не знає, коли готуватися до сну, тому засинаєш довше, а глибокого сну менше, навіть коли годин стільки ж. Обери час відбою і тримай його в межах 30 хвилин, у вихідні теж. Сталий режим — найдешевший спосіб підняти HRV.'});
+      if(sdv>=RCV_MIN.bedSpread)say({id:'bedtime',k:'warn',w:45,t:t('rcv.bedT',{lo:rcvClock(lo),hi:rcvClock(hi),m:rcvClock(m)}),p:t('rcv.bedP')});
     }
   }
 
   /* 6. food against the next morning */
   const food=[];
   for(let i=0;i<RCV_LOOK-1;i++){
-    const d=addDays(lookFrom,i), t=dayTotals(d);
-    if(t.kcal>0&&dayCounted(d,t.kcal))food.push({d:d,kcal:t.kcal,p:t.p});
+    const d=addDays(lookFrom,i), tt=dayTotals(d);
+    if(tt.kcal>0&&dayCounted(d,tt.kcal))food.push({d:d,kcal:tt.kcal,p:tt.p});
   }
   if(food.length>=RCV_PAIRS*3){
     const fh=rcvThirds(food.map(f=>({x:f.kcal,y:rcvVal(next(f.d),'hrv')})).filter(p=>p.y!=null));
     const fs=rcvThirds(food.map(f=>({x:f.kcal,y:rcvVal(next(f.d),'sleep')})).filter(p=>p.y!=null));
-    const hHit=fh&&fh.xhi-fh.xlo>=300&&(fh.hi-fh.lo)/fh.hi>=0.05, sHit=fs&&fs.xhi-fs.xlo>=300&&fs.hi-fs.lo>=25;
+    const hHit=fh&&fh.xhi-fh.xlo>=RCV_MIN.foodKcal&&(fh.hi-fh.lo)/fh.hi>=RCV_MIN.foodHrv, sHit=fs&&fs.xhi-fs.xlo>=RCV_MIN.foodKcal&&fs.hi-fs.lo>=RCV_MIN.foodSleep;
     if(hHit||sHit){
-      const x=hHit?fh:fs;
+      const x=hHit?fh:fs, k10=v=>Math.round(v/10)*10;
       say({id:'food',k:'warn',w:65,
-        t:'Після днів, коли їжі менше (близько '+Math.round(x.xlo/10)*10+' ккал), '+(hHit?'HRV наступного ранку '+Math.round(fh.lo)+' мс':'сон '+rcvHM(fs.lo))+
-          '. Після ситніших днів (близько '+Math.round(x.xhi/10)*10+' ккал) — '+(hHit?Math.round(fh.hi)+' мс':rcvHM(fs.hi)),
-        p:cut?'На сушці це очікувано: коли калорій бракує, тіло відновлюється гірше, HRV нижчий, а сон чутливіший. Це плата за те, що йде жир, а не помилка. Що допомагає: не роби дефіцит більшим за план, більшість вуглеводів їж до і після тренування, а в дні найважчих тренувань їж ближче до підтримки. Якщо сила падає в кількох вправах одразу — дефіцит завеликий.'
-          :'Мало їжі — гірше відновлення. Ти не на сушці, тож недоїдати немає сенсу: у дні тренувань їж не менше своєї цілі за калоріями, і вечерю не пропускай.'});
+        t:hHit?t('rcv.foodHrvT',{lo:k10(x.xlo),hi:k10(x.xhi),a:Math.round(fh.lo),b:Math.round(fh.hi)}):
+          t('rcv.foodSleepT',{lo:k10(x.xlo),hi:k10(x.xhi),a:rcvHM(fs.lo),b:rcvHM(fs.hi)}),
+        p:t(cut?'rcv.foodPCut':'rcv.foodP')});
     }
     const w=trendAt(trendSeries(30),today());
     if(w>0&&!(hHit||sHit)){
-      const low=1.6*w;
+      const low=RCV_MIN.protein*w;
       const pp=rcvSplit(food.map(f=>({x:f.p,y:rcvVal(next(f.d),'hrv')})).filter(p=>p.y!=null),p=>p.x<low,p=>p.x>=low);
-      if(pp&&(pp.b-pp.a)/pp.b>=0.07)say({id:'protein',k:'warn',w:40,
-        t:'Після днів, коли білка менше '+Math.round(low)+' г, HRV наступного ранку '+Math.round(pp.a)+' мс, після решти днів — '+Math.round(pp.b)+' мс',
-        p:'Збіг — ще не причина: у такі дні ти зазвичай і загалом їси менше. Але білок потрібен мʼязам щодня, а не в середньому за тиждень. Таких днів за 90 днів: '+pp.na+'. Дотягуй до '+Math.round(low)+' г у кожен із днів: додай порцію мʼяса, риби або кисломолочного сиру.'});
+      if(pp&&(pp.b-pp.a)/pp.b>=RCV_MIN.proteinHrv)say({id:'protein',k:'warn',w:40,
+        t:t('rcv.proteinT',{g:Math.round(low),a:Math.round(pp.a),b:Math.round(pp.b)}),p:t('rcv.proteinP',{n:pp.na,g:Math.round(low)})});
     }
   }
 
@@ -373,46 +378,43 @@ function recoveryPatternsCalc(mode,off){
   /* 7. a day's stress and steps against the night that follows */
   const dayPairs=(kx,ky)=>{const o=[];for(let i=0;i<RCV_LOOK-1;i++){const d=addDays(lookFrom,i),x=rcvVal(d,kx),y=rcvVal(next(d),ky);if(x!=null&&y!=null)o.push({x:x,y:y})}return o};
   const ss=rcvThirds(dayPairs('stress','sleep')), sh=rcvThirds(dayPairs('stress','hrv'));
-  const ssHit=ss&&ss.xhi-ss.xlo>=8&&ss.lo-ss.hi>=25, shHit=sh&&sh.xhi-sh.xlo>=8&&(sh.lo-sh.hi)/sh.lo>=0.05;
+  const ssHit=ss&&ss.xhi-ss.xlo>=RCV_MIN.stressX&&ss.lo-ss.hi>=RCV_MIN.stressSleep, shHit=sh&&sh.xhi-sh.xlo>=RCV_MIN.stressX&&(sh.lo-sh.hi)/sh.lo>=RCV_MIN.stressHrv;
   if(ssHit||shHit){
     const x=ssHit?ss:sh;
     say({id:'stress',k:'warn',w:58,
-      t:'Після днів із високим стресом (у середньому '+Math.round(x.xhi)+') '+(ssHit?'сон '+rcvHM(ss.hi):'HRV '+Math.round(sh.hi)+' мс')+
-        ', після спокійних днів ('+Math.round(x.xlo)+') — '+(ssHit?rcvHM(ss.lo):Math.round(sh.lo)+' мс'),
-      p:'Стрес за годинником — це не лише нерви: кофеїн, алкоголь, хвороба і важке тренування теж його піднімають. Напружений день тягне за собою гіршу ніч, а гірша ніч — слабше тренування. У такий день зроби ввечері 10–15 хвилин спокійної прогулянки, не пий каву після обіду і не йди в залі до відмови.'});
+      t:ssHit?t('rcv.stressSleepT',{hi:Math.round(x.xhi),lo:Math.round(x.xlo),a:rcvHM(ss.hi),b:rcvHM(ss.lo)}):
+        t('rcv.stressHrvT',{hi:Math.round(x.xhi),lo:Math.round(x.xlo),a:Math.round(sh.hi),b:Math.round(sh.lo)}),
+      p:t('rcv.stressP')});
   }
   const ps=rcvThirds(dayPairs('steps','sleep')), ph=rcvThirds(dayPairs('steps','hrv'));
-  const big=x=>x&&x.xhi-x.xlo>=3000;
-  if(big(ps)&&ps.hi-ps.lo>=25)say({id:'steps',k:'ok',w:35,
-    t:'Після днів, коли кроків багато (близько '+Math.round(ps.xhi/100)*100+'), сон '+rcvHM(ps.hi)+'. Після малорухливих днів (близько '+Math.round(ps.xlo/100)*100+') — '+rcvHM(ps.lo),
-    p:'Ходьба для тебе працює як снодійне: після активного дня сон довший. У дні без тренування добирай кроки прогулянкою — це допомагає відновленню і не забирає сил у мʼязів.'});
-  else if(big(ph)&&(ph.lo-ph.hi)/ph.lo>=0.05)say({id:'steps',k:'warn',w:38,
-    t:'Після днів, коли кроків багато (близько '+Math.round(ph.xhi/100)*100+'), HRV наступного ранку '+Math.round(ph.hi)+' мс. Після малорухливих днів (близько '+Math.round(ph.xlo/100)*100+') — '+Math.round(ph.lo)+' мс',
-    p:'Дуже активні дні для тебе — теж навантаження, і тіло рахує їх разом із залом. Ходити менше не треба. Але напередодні найважчого тренування тижня не став рекорд із кроків, а довгий похід рахуй як тренування.'});
+  const big=x=>x&&x.xhi-x.xlo>=RCV_MIN.stepsX, c100=v=>Math.round(v/100)*100;
+  if(big(ps)&&ps.hi-ps.lo>=RCV_MIN.stepsSleep)say({id:'steps',k:'ok',w:35,
+    t:t('rcv.stepsSleepT',{hi:c100(ps.xhi),lo:c100(ps.xlo),a:rcvHM(ps.hi),b:rcvHM(ps.lo)}),p:t('rcv.stepsSleepP')});
+  else if(big(ph)&&(ph.lo-ph.hi)/ph.lo>=RCV_MIN.stepsHrv)say({id:'steps',k:'warn',w:38,
+    t:t('rcv.stepsHrvT',{hi:c100(ph.xhi),lo:c100(ph.xlo),a:Math.round(ph.hi),b:Math.round(ph.lo)}),p:t('rcv.stepsHrvP')});
 
-  /* 8. the last 30 days against the 30 before them, and against three months ago */
-  const mo=k=>{const a=rcvMean(k,addDays(P.to,-29),P.to,10), b=rcvMean(k,addDays(P.to,-59),addDays(P.to,-30),10);
-    return a==null||b==null?null:{a:a,b:b,old:rcvMean(k,addDays(P.to,-89),addDays(P.to,-60),10)}};
+  /* 8. the last 30 days against the 30 before them, and against three months
+     ago. A reading moved when the change is past half the spread of its own
+     30 days before (the smallest worthwhile change, Plews 2012; on ln for
+     HRV): no fixed 5 %, 2 bpm, 20 min or 4 points (the compare audit). */
+  const mo=k=>{const cur=rcvVals(k,addDays(P.to,-29),P.to).map(x=>x.v), prev=rcvVals(k,addDays(P.to,-59),addDays(P.to,-30)).map(x=>x.v);
+    if(cur.length<10||prev.length<10)return null;
+    const f=k==='hrv'?Math.log:(x=>x), sd=readSD(prev.map(f)), d=readMean(cur.map(f))-readMean(prev.map(f));
+    const old=rcvMean(k,addDays(P.to,-89),addDays(P.to,-60),10);
+    return{a:avg(cur),b:avg(prev),old:old,hit:sd>0&&Math.abs(d)>READ_SWC*sd,up:d>0}};
   const th=mo('hrv'), trr=mo('rhr'), ts=mo('sleep'), tx=mo('stress');
   const parts=[]; let better=0, worse=0;
-  const note=(hit,good,text)=>{if(!hit)return;parts.push(text);if(good)better++;else worse++};
-  if(th)note(Math.abs(th.a-th.b)/th.b>=0.05,th.a>th.b,'HRV '+Math.round(th.b)+' → '+Math.round(th.a)+' мс ('+rcvPct((th.a-th.b)/th.b*100)+')');
-  if(trr)note(Math.abs(trr.a-trr.b)>=2,trr.a<trr.b,'пульс спокою '+Math.round(trr.b)+' → '+Math.round(trr.a)+' уд/хв');
-  if(ts)note(Math.abs(ts.a-ts.b)>=20,ts.a>ts.b,'сон '+rcvHM(ts.b)+' → '+rcvHM(ts.a));
-  if(tx)note(Math.abs(tx.a-tx.b)>=4,tx.a<tx.b,'стрес '+Math.round(tx.b)+' → '+Math.round(tx.a));
+  const note=(x,goodUp,text)=>{if(!x||!x.hit)return;parts.push(text);if(x.up===goodUp)better++;else worse++};
+  if(th)note(th,true,t('rcv.trHrv',{a:Math.round(th.b),b:Math.round(th.a),pct:rcvPct((th.a-th.b)/th.b*100)}));
+  if(trr)note(trr,false,t('rcv.trRhr',{a:Math.round(trr.b),b:Math.round(trr.a)}));
+  if(ts)note(ts,true,t('rcv.trSleep',{a:rcvHM(ts.b),b:rcvHM(ts.a)}));
+  if(tx)note(tx,false,t('rcv.trStress',{a:Math.round(tx.b),b:Math.round(tx.a)}));
   if(parts.length){
-    const far=th&&th.old?' Проти того, що було три місяці тому, HRV '+rcvPct((th.a-th.old)/th.old*100)+'.':'';
-    if(worse&&!better)say({id:'trend',k:worse>=2?'bad':'warn',w:75,
-      t:'За 30 днів відновлення погіршилось: '+parts.join(', '),
-      p:'Порівняно останні 30 днів із попередніми 30.'+far+' Місяць — це вже не один поганий день. '+
-        (cut?'Ти на сушці, і частина цього очікувана: що довше триває дефіцит, то важче тілу відновлюватись. Якщо сушка йде понад 8–12 тижнів — заплануй 1–2 тижні їжі на рівні підтримки, а сети тримай ближче до нижньої межі.'
-          :'Найчастіше за цим стоїть одне з трьох: менше сну, більше сетів або стрес поза залом. Решта карток тут показує, що саме в тебе.')});
-    else if(better&&!worse)say({id:'trend',k:'ok',w:25,
-      t:'За 30 днів відновлення покращилось: '+parts.join(', '),
-      p:'Порівняно останні 30 днів із попередніми 30.'+far+' Те, що ти робиш зараз, працює: тримай той самий режим сну і навантаження.'});
-    else say({id:'trend',k:'warn',w:30,
-      t:'За 30 днів показники розійшлись: '+parts.join(', '),
-      p:'Порівняно останні 30 днів із попередніми 30.'+far+' Одне стало кращим, інше гіршим — однозначного висновку тут немає. Дивись на те, що погіршилось, і почни з нього.'});
+    const far=th&&th.old?t('rcv.trFar',{pct:rcvPct((th.a-th.old)/th.old*100)}):'';
+    const list=parts.join(', ');
+    if(worse&&!better)say({id:'trend',k:worse>=RCV_MIN.worseBad?'bad':'warn',w:75,t:t('rcv.trWorseT',{list:list}),p:t(cut?'rcv.trWorsePCut':'rcv.trWorseP',{far:far})});
+    else if(better&&!worse)say({id:'trend',k:'ok',w:25,t:t('rcv.trBetterT',{list:list}),p:t('rcv.trBetterP',{far:far})});
+    else say({id:'trend',k:'warn',w:30,t:t('rcv.trMixedT',{list:list}),p:t('rcv.trMixedP',{far:far})});
   }
 
   const ORD={bad:0,warn:1,ok:2};
@@ -420,23 +422,21 @@ function recoveryPatternsCalc(mode,off){
 }
 
 /* ---------- which metric is weakest now ----------
-   The last 14 days up to `to`, each metric scored 0–3 (3 is worst): sleep
-   and steps against what holds for everyone, HRV and resting pulse against
-   the person's own 60 days before. The advice on the screen is put in this
+   The last 14 days up to `to`, each metric scored 0–3 (3 is worst): HRV,
+   resting pulse and sleep by the one rule for a period (readPeriod,
+   domain/activities.js; audit F6), Body Battery and stress by Garmin's own
+   bands, steps by Tudor-Locke's. The advice on the screen is put in this
    order. Metrics with no data are left out. */
 function recoveryFocus(to){
   to=to||rcvAnchor(); if(!to)return[];
-  const from=addDays(to,-13), bFrom=addDays(from,-60), bTo=addDays(from,-1), out=[];
+  const from=addDays(to,-13), out=[];
   RCV_KEYS.forEach((k,i)=>{
-    const v=rcvMean(k,from,to,3); if(v==null)return;
-    const b=rcvMean(k,bFrom,bTo,10);
-    let s=0;
-    if(k==='sleep')s=v<360?3:(v<420?2:(v<450?1:0));
-    else if(k==='hrv')s=b?((v-b)/b<=-0.10?3:((v-b)/b<=-0.05?2:0)):0;
-    else if(k==='rhr')s=b!=null?(v-b>=5?3:(v-b>=3?2:0)):0;
-    else if(k==='bb')s=v<25?3:(v<40?2:(v<55?1:0));
-    else if(k==='stress')s=v>=50?3:(v>=40?2:(b!=null&&v-b>=6?1:0));
-    else s=v<5000?2:(v<7500?1:0);
+    const vals=rcvVals(k,from,to).map(x=>x.v); if(vals.length<3)return;
+    const v=avg(vals); let s=0, b=null;
+    if(k==='sleep'||k==='hrv'||k==='rhr'){const r=readPeriod(k,vals,from);b=r.base;s=r.lvl==='bad'?3:(r.lvl==='warn'?2:0)}
+    else if(k==='bb')s=v<=READ_BB_LOW?3:(v<=READ_BB_MID?2:0);
+    else if(k==='stress')s=v>READ_STRESS_HIGH?3:(v>READ_STRESS_MID?2:0);
+    else s=v<RCV_STEPS_LOW?2:(v<RCV_STEPS_OK?1:0);
     out.push({k:k,score:s,v:v,base:b,i:i});
   });
   return out.sort((a,b)=>(b.score-a.score)||(a.i-b.i));

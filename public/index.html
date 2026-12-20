@@ -594,6 +594,9 @@ main{padding-block:8px 44px;
 .bppose>span{display:block;text-align:center;margin-top:6px;font-size:var(--fs-xs);color:var(--fg-3)}
 .bppair{display:flex;gap:3px;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:var(--tile-2)}
 .bppair img{flex:1;min-width:0;height:100%;object-fit:cover;cursor:zoom-in}
+.bppair>.bpcell{flex:1;min-width:0;height:100%;padding:0;display:flex;cursor:zoom-in}
+.bppair>.bpcell img{display:block;width:100%}
+.bppair>.bpcell .bpnone{padding:var(--sp-1);font-size:var(--fs-xs)}
 .bpno{flex:1;display:flex;align-items:center;justify-content:center;color:var(--fg-3)}
 .bpbig{display:block;width:100%;border-radius:14px}
 .bpchoice:empty{display:none}
@@ -699,6 +702,7 @@ button.bpslot{font:inherit;padding:0}
 .bptop>*{grid-area:1/1}
 .bpline{pointer-events:none;background:linear-gradient(to right,transparent calc(var(--cut,50%) - 1px),#fff calc(var(--cut,50%) - 1px),#fff calc(var(--cut,50%) + 1px),transparent calc(var(--cut,50%) + 1px))}
 .bpimg{display:block;width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.bpopen{display:block;width:100%;height:100%;min-width:0;min-height:0;padding:0;cursor:zoom-in}
 .bpnone{display:flex;align-items:center;justify-content:center;text-align:center;padding:var(--sp-4);color:var(--fg-3);font-size:var(--fs-sm);width:100%;height:100%}
 .bprange{width:100%;height:var(--tap);accent-color:var(--fg)}
 .bpdates{display:flex;justify-content:space-between;gap:var(--sp-2);font-size:var(--fs-xs);color:var(--fg-3)}
@@ -1595,6 +1599,26 @@ p.fa-note{margin:0;color:var(--fg-3);font-size:var(--fs-xs);text-align:center}
    there is one ✕, the same on every phone (iOS Safari draws none). */
 .srch .searchbox{padding-right:0}
 .srch .searchbox input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+/* The field is the screen's first thing to see (Ivan, 20 Dec, on the food
+   search: «Пошук продуктів взагалі трохи як схований, заблюрений вгорі»;
+   his pick, variant C: «Сі давай»). Taller, on its own surface with a
+   hairline, the magnifier in the area's hue, the placeholder at --fg-2
+   (8:1 and more, where --ph on --ctl was 4.6:1), and a ring in the text
+   colour while it has the focus. One field for every search. */
+.srch .searchbox{min-height:52px;background:var(--tile-2);box-shadow:inset 0 0 0 1px var(--line-strong);color:var(--acc)}
+:root[data-theme="light"] .srch .searchbox{background:var(--tile)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .srch .searchbox{background:var(--tile)}}
+.srch .searchbox:focus-within{box-shadow:inset 0 0 0 2px var(--fg)}
+.srch .searchbox input{font-size:17px;padding:13px 0!important}
+.srch .searchbox input::placeholder{color:var(--fg-2)}
+/* An iPhone SE is 15 px narrower: 16 px (still no zoom on focus) keeps the
+   food search's placeholder whole there. */
+@media (max-width:389px){.srch .searchbox input{font-size:16px}}
+.srchslot{flex:0 0 auto;display:grid}
+.srchslot>*{grid-area:1/1}
+.srchtool{width:44px;height:44px;display:flex;align-items:center;justify-content:center;
+  border:0;background:transparent;color:var(--fg);border-radius:14px}
+.srchtool.off{visibility:hidden;pointer-events:none}
 .srchclr{flex:0 0 auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;
   border:0;background:transparent;color:var(--fg-3);border-radius:14px}
 /* Off, it keeps its place: the field must not change width when the first
@@ -2467,6 +2491,26 @@ button.prev:active{background:var(--ctl)}
 .setrow .fbtn{width:100%;background:var(--ctl);
   font-size:var(--fs-xs);font-weight:600;color:var(--fg-2)}
 .setrow .fbtn[aria-pressed="true"]{background:var(--bad);color:#fff;border-color:transparent}
+/* The RIR of one set (rirSet, ui/screen-train.js): Ivan's variant A, 20 Dec («Цей»). Monochrome keys:
+   the chosen one filled with the text colour, the planned one outlined. */
+.rs-hd{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-3)}
+.sheet .rs-hd h3{margin:0;min-width:0}
+.rs-load{color:var(--fg-2);font-size:15px;white-space:nowrap}
+.rs-q{display:flex;flex-direction:column;gap:var(--sp-2)}
+.rs-lbl{display:flex;align-items:center;gap:var(--sp-1);color:var(--fg-2);font-size:15px}
+.rs-grow{flex:1}
+.rs-keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--sp-2)}
+.rs-keys.n5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.rs-key{height:52px;min-width:44px;padding:0;border:0;border-radius:12px;background:var(--ctl);color:var(--fg);
+  font-family:var(--font-display);font-size:20px;font-weight:700;display:grid;place-items:center}
+.rs-key[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.rs-key.plan{box-shadow:inset 0 0 0 1.5px var(--fg-3)}
+.rs-mean{color:var(--fg-2);font-size:15px;line-height:1.35;min-height:42px}
+.rs-mean b{color:var(--fg)}
+.rs-foot{border-top:1px solid var(--line-strong);padding-top:var(--sp-2)}
+.rs-all{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);width:100%;min-height:44px;
+  padding:0;border:0;background:none;color:var(--fg);font-size:16px;text-align:left}
+.rs-all svg{color:var(--fg-3)}
 .setrow .ck{width:40px;justify-self:end;background:var(--ctl);
   display:grid;place-items:center;color:var(--fg-3)}
 .setrow.done .ck{background:var(--ok);color:var(--ok-ink);border-color:transparent}
@@ -2907,7 +2951,10 @@ nav.tabbar.tsc-on button.tsc-held{transform:scale(1.06)}
 .recv b{display:block;font-size:var(--fs-lg);line-height:1.25}
 .recv span{display:block;margin-top:4px;font-size:var(--fs-sm);color:var(--fg-2);line-height:1.4}
 /* the list under the slider (variant B, Ivan 14 Dec): inset dividers, no grey band, the picked row a bar and a bold name */
-.recrows{display:flex;flex-direction:column;padding:var(--sp-1) 0}
+/* variant B: one column grid, so the value column is as wide as the widest value in the list ("7 h 3 min") and
+   every row's line stays in one column */
+.recrows{display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:12px;padding:var(--sp-1) 0}
+.recrows>.recrow{display:grid;grid-column:1/-1;grid-template-columns:subgrid}
 .recrow{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 16px;text-align:left;color:var(--fg)}
 .recrow+.recrow::before{content:"";position:absolute;top:0;left:16px;right:16px;height:1px;background:var(--line)}
 .recrow .recn{color:var(--fg-2)}
@@ -2923,6 +2970,7 @@ nav.tabbar.tsc-on button.tsc-held{transform:scale(1.06)}
 .recsp{flex:none;stroke:var(--fg-3)}.recsp.warn{stroke:var(--warn)}.recsp.bad{stroke:var(--bad)}.recsp.ok{stroke:var(--ok)}
 .recval{flex:none;text-align:right;font-family:var(--font-display);font-size:22px;font-weight:800;line-height:1.05}
 .recval i{font-style:normal;font-size:var(--fs-xs);color:var(--fg-3);font-weight:600;margin-left:3px;font-family:var(--font-ui)}
+.recval i.recu{margin-left:0}
 .rectips{padding:14px 16px;border-top:1px solid var(--line)}
 .rectips p{margin:8px 0 0;font-size:15px;line-height:1.45}
 .recattr{padding:var(--sp-3) var(--sp-4) 0;font-size:var(--fs-xs);color:var(--fg-3)}
@@ -2949,8 +2997,9 @@ nav.tabbar.tsc-on button.tsc-held{transform:scale(1.06)}
 .recbw{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px 16px 16px}
 .recbw>div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .recbw>p{grid-column:1/-1;margin:2px 0 0;line-height:1.4}
-.recbw b{font-family:var(--font-display);font-size:18px;font-weight:800}
+.recbw b{font-family:var(--font-display);font-size:18px;font-weight:800;white-space:nowrap}
 .recbw b i{font-style:normal;font-size:var(--fs-xs);color:var(--fg-3);font-weight:600;margin-left:4px;font-family:var(--font-ui)}
+.recbw b i.recu{margin-left:0}
 .recbw small{font-size:var(--fs-xs);color:var(--fg-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .recpat{display:flex;gap:12px;align-items:flex-start;margin-top:10px}
 .sectitle+.recpat{margin-top:0}
@@ -3386,7 +3435,6 @@ textarea{resize:vertical;min-height:76px}
 .tlopen .grow{min-width:0}
 .tlmeta span{white-space:nowrap}
 .fetot{font-size:20px;font-weight:700;color:var(--fg)}
-.rcopen{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin-top:8px;padding:0 14px;border-radius:var(--r-sm);background:var(--ctl);font-weight:500;text-align:left}
 .rcing{display:flex;align-items:center;gap:var(--sp-2);min-height:48px}
 .rcing .grow{min-width:0;display:flex;flex-direction:column}
 .rcing .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
@@ -3602,6 +3650,16 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 .dday .mtile .mtrack{height:8px;margin-top:6px}
 .dday .mt-l{font-size:var(--fs-xs)}
 /* ---- add food: tiles, saved row, food rows ---- */
+/* The food search's other ways in, one row under the field and a step
+   quieter than it: Label · Enter code · Own (Ivan's variant C, 20 Dec). */
+/* Equal thirds where they fit; on a narrow phone a longer label takes the
+   room it needs from the others rather than being cut. */
+.fways{display:flex;gap:8px}
+.fways button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 8px;
+  border-radius:12px;background:var(--ctl);color:var(--fg);font-size:14px;font-weight:500;white-space:nowrap}
+.fways button svg{color:var(--fg-2);flex:0 0 auto}
+.fways button:active{transform:scale(.97);background:var(--ctl-press)}
+.fnodish{color:var(--fg-2);font-size:13px;line-height:1.35;margin:0}
 .acts4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
 .acts4 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:78px;
   padding:10px 4px;border-radius:16px;background:var(--ctl);font-size:12px;font-weight:600;line-height:1.2;text-align:center}
@@ -4708,6 +4766,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/plans.js"></script>
 <script src="js/data/strings/profile.js"></script>
 <script src="js/data/strings/prog.js"></script>
+<script src="js/data/strings/rcv.js"></script>
 <script src="js/data/strings/ready.js"></script>
 <script src="js/data/strings/sedit.js"></script>
 <script src="js/data/strings/share.js"></script>
