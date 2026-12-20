@@ -2,6 +2,22 @@
 
 The history of this area before Claude Code is in `food-design-d.md`.
 
+## State (20 Dec 2026) — «Доповнити продукт» completes the food; the day card's gap
+- Bug: on a past day out of the totals because a food has no carbs/protein/fat, «Доповнити продукт» (`dayCleanCard`)
+  opened `editEntry` — amount, day, time only. It now opens `foodFixOpen(id)`: the `foodedit` route with `fix:1`
+  (no new route in app.js, Back returns to the day), `viewFoodFix` draws the food per 100 g with the known values
+  and the missing ones marked (`nfmark`, aria-invalid). `fcSave` writes the person's own copy to `ST.food.custom`
+  (found first by its code next time) and the entry's `per` with `at`. Nothing shared. Draft `fc:<id>`.
+  Test: `test/food-complete-product.test.js` (editEntry put back turned it red). Ivan's later idea — a fix shared
+  once 2–3 people agree, AI estimates from similar products — is NOT built (he said stop new features).
+- Ivan, 20 Dec, of «Схоже, день записано не повністю»: «не повинна кнопка… приліплюватися до тексту». The card's
+  text block and buttons are one `uiStack` (12 px). layout-lint's `tight` rule would catch it, but none of its
+  screens draws a past day out of the totals; `test/food-card-gap.test.js` covers both states of the card (the old
+  markup put back: 0 px, red). Swept Food today/past, Body, Water, Day, Phase, bpCmp, bpSort, the portion: no other
+  button on its text in this zone.
+- Open: the completion screen is not in layout-lint/a11y-lint's screen lists (checked by hand: no sideways scroll,
+  nothing past the edge, no tap under 44 px, iPhone 13 only).
+
 ## State (20 Dec 2026) — the food search: the field first (Ivan's variant C)
 - Ivan, 20 Dec: «На цьому екрані я постійно тикаю на "Створити страву" замість того щоб знайти продукт. Пошук
   продуктів взагалі трохи як схований, заблюрений вгорі…». Three variants as pictures (A tiles + Own choice, B one

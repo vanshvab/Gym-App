@@ -419,9 +419,12 @@ function dayCleanCard(d){
       acts.push([t('food.cleanCount'),"setDayCounted('"+id+"',true);render()"]);}
   }else return'';
   acts.push([t('food.cleanDelete'),"fDayClear('"+id+"')"]);
-  return'<div class="card fdclean" id="fd_clean" style="margin-top:12px"><b class="sm">'+esc(title)+'</b>'+
-    '<p class="sm" style="margin:6px 0 0">'+esc(body)+'</p>'+
-    uiStack.apply(null,acts.map(function(a,i){return'<button type="button" class="btn block sm'+(i===acts.length-1?' ghost':'')+'" onclick="'+a[1]+'">'+esc(a[0])+'</button>'}))+'</div>';
+  /* The text and the buttons in one kit stack: the stack's gap stands between
+     the paragraph and the first button (Ivan, 20 Dec: the button sat on the
+     text — «повинен бути нормальний відступ»). */
+  return'<div class="card fdclean" id="fd_clean" style="margin-top:12px">'+uiStack.apply(null,
+    ['<div><b class="sm">'+esc(title)+'</b><p class="sm" style="margin:6px 0 0">'+esc(body)+'</p></div>'].concat(
+    acts.map(function(a,i){return'<button type="button" class="btn block sm'+(i===acts.length-1?' ghost':'')+'" onclick="'+a[1]+'">'+esc(a[0])+'</button>'})))+'</div>';
 }
 function fDayExclude(d){setDayCounted(d,false);render();toast(t('food.cleanExcluded'),{kind:'info',action:{label:t('train.undo'),fn:function(){clearDayMark(d);render()}}})}
 function fDayClear(d){
