@@ -9,7 +9,12 @@
    syncAllowed), and the server refuses it too. Nothing goes to AI without
    `ai`: the server answers {off, reason:'consent'} and the feature uses its
    rules. The questions are asked by ui/screen-consent.js. */
-const CONSENT_V='1';                  // the wording's version: a new one may ask again
+/* Each question's wording version, recorded with the answer so a new wording
+   can ask again. sync '2' (20 Dec): the copy's list no longer has the cycle,
+   which stays on the phone until its own question, `cycle`, is answered yes
+   (GDPR Art. 9 explicit consent; Ivan and the coordinator, 20 Dec —
+   docs/legal-questions.md 5a). core/private.js privLocal reads the two. */
+const CONSENT_V={sync:'2',ai:'1',cycle:'1'};
 function consentOf(kind){const c=CL().consent;return c?c[kind]:undefined}
 function consentOk(kind){const c=consentOf(kind);return !!(c&&c.granted)}
 /* The account's answers, read into this device. A reply without both answers
@@ -22,18 +27,23 @@ async function consentLoad(){
   try{
     const r=await api('consents');
     if(r&&Object.prototype.hasOwnProperty.call(r,'sync')&&Object.prototype.hasOwnProperty.call(r,'ai')){
-      CL().consent={sync:r.sync,ai:r.ai};save();
+      CL().consent={sync:r.sync,ai:r.ai,cycle:r.cycle===undefined?null:r.cycle};save();
+      if(typeof privSettle==='function')privSettle();   // the copy and the cycle's own answer decide where the cycle is kept
     }
   }catch(e){/* offline: the copy this device already has stands */}
 }
 /* Give or withdraw one consent. Withdrawing `sync` deletes the account's copy
-   on the server; this device then starts from revision 0 if it is given again. */
+   on the server; this device then starts from revision 0 if it is given again.
+   Withdrawing `cycle` takes the cycle out of that copy (worker/consent.js). */
 async function consentSet(kind,granted){
-  const r=await api('consents',{method:'POST',body:{kind:kind,granted:!!granted,v:CONSENT_V}});
-  const c=Object.assign({sync:null,ai:null},CL().consent||{});
+  const r=await api('consents',{method:'POST',body:{kind:kind,granted:!!granted,v:CONSENT_V[kind]||'1'}});
+  const c=Object.assign({sync:null,ai:null,cycle:null},CL().consent||{});
   c[kind]={granted:!!r.granted,at:r.at,v:r.v};
   CL().consent=c;
   if(kind==='sync'){CL().rev=0;CL().hash=null}
   save();
+  /* Where the cycle is kept follows both answers: into the account's store
+     with the cycle's yes, back onto the phone without it. */
+  if((kind==='sync'||kind==='cycle')&&typeof privSettle==='function')privSettle();
   return r;
 }

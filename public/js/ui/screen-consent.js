@@ -17,8 +17,10 @@ function consentAsk(next0){
   if(typeof ageBlocked==='function'&&ageBlocked()){CONSENTQ=null;return}
   /* Asked only when no date of birth is known: a date in the profile answers it (data/age.js ageLoad). */
   const ageAsk=CL().age===null&&!(typeof BORN==='function'&&BORN())&&typeof ageQHtml==='function';
-  const next=ageAsk?'age':c.sync===null?'sync':(c.ai===null?'ai':null);
-  if(!next){CONSENTQ=null;return}
+  /* Then, for whoever keeps a cycle: keep it with the account too, its own explicit yes
+     (core/private.js, privAskDue — not again within 30 days of "not now"). */
+  const next=ageAsk?'age':c.sync===null?'sync':(c.ai===null?'ai':(typeof privAskDue==='function'&&privAskDue()?'cycle':null));
+  if(!next){CONSENTQ=null;if(next0&&SHEET)closeSheet();return}
   /* Another sheet is open (a link opened at sign-in, a friend request): the
      question waits for it rather than replacing it. */
   if(SHEET&&!CONSENTQ&&!next0){if(CONSENTTRY++<20)setTimeout(consentAsk,1500);return}
@@ -28,6 +30,7 @@ function consentAsk(next0){
 /* Each question's keys, written out whole (test/strings.test.js reads them). */
 const CONSENT_K={
   sync:['consent.sync.title','consent.sync.lead','consent.sync.what','consent.sync.where','consent.sync.never','consent.sync.undo','consent.sync.yes','consent.sync.no'],
+  cycle:['consent.cycle.title','consent.cycle.lead','consent.cycle.what','consent.sync.where','consent.cycle.never','consent.cycle.stay','consent.cycle.yes','consent.cycle.no'],
   ai:['consent.ai.title','consent.ai.lead','consent.ai.what','consent.ai.who','consent.ai.without',null,'consent.ai.yes','consent.ai.no']};
 function consentHtml(kind){
   const k=CONSENT_K[kind];
@@ -43,20 +46,30 @@ function consentHtml(kind){
     '<a class="tiny cnlink" href="/privacy.html" target="_blank" rel="noopener">'+esc(t('consent.privacy'))+'</a>')+'</div>';
 }
 async function consentAnswer(kind,yes,el){
+  /* "Not now" to the cycle is not a withdrawal of the copy: only its date is kept, on this phone. */
+  if(kind==='cycle'&&!yes){privAskLater();CONSENTQ=null;closeSheet();return}
   try{await uiBusy(el,()=>consentSet(kind,yes))}
   catch(e){toast(t('consent.fail'),{kind:'warn'});return}
   CONSENTQ=null;
-  if(kind==='sync'&&yes)syncNow(true);
-  const c=CL().consent||{};
-  /* The next question goes into the same sheet. */
-  if(c.ai===null)consentAsk(true);else closeSheet();
+  if((kind==='sync'||kind==='cycle')&&yes)syncNow(true);
+  /* The next question, if one is due, goes into the same sheet: after the copy
+     and AI, the cycle's own (core/private.js privAskDue). */
+  if(kind!=='cycle')consentAsk(true);else closeSheet();
 }
 
 /* ---------- Settings → Private ---------- */
 function consentRows(){
   if(!signedIn())return'';
   return switchRow(t('consent.row.sync'),consentOk('sync'),'consentSyncS',{sub:t('consent.row.syncSub')})+
+    /* The cycle's own consent, once there is a copy and a cycle to keep in it (or it was given). */
+    (consentOk('sync')&&(consentOk('cycle')||(typeof hasPrivate==='function'&&hasPrivate()))?
+      switchRow(t('consent.row.cycle'),consentOk('cycle'),'consentCycleS',{sub:t('consent.row.cycleSub')}):'')+
     switchRow(t('consent.row.ai'),consentOk('ai'),'consentAiS',{sub:t('consent.row.aiSub')});
+}
+function consentCycleS(v){
+  if(v==='1'){consentSwitch('cycle',true);return}
+  /* Off takes the cycle out of the account: asked first, said plainly. */
+  confirmSheet(t('consent.cycleOff.q'),t('consent.cycleOff.body'),t('consent.cycleOff.ok'),function(){consentSwitch('cycle',false)});
 }
 function consentSyncS(v){
   if(v==='1'){consentSwitch('sync',true);return}
@@ -68,7 +81,7 @@ async function consentSwitch(kind,on){
   try{
     await consentSet(kind,on);
     toast(t('consent.saved'),{kind:'ok'});
-    if(kind==='sync'&&on)syncNow(true);
+    if((kind==='sync'||kind==='cycle')&&on)syncNow(true);
   }catch(e){toast(t('consent.fail'),{kind:'warn'})}
   if(typeof setSheet==='function')setSheet();
 }

@@ -2,7 +2,11 @@
    5.1.2(i)) — against the real Worker and the real schema.
 
    Expected, from the agreed behaviour (not read off the code):
-     - an account starts with no answer: {sync:null, ai:null, bodyai:null};
+     - an account starts with no answer: {sync:null, ai:null, bodyai:null, cycle:null};
+     - the cycle has its own consent (GDPR Art. 9; Ivan and the coordinator, 20 Dec): without it the copy
+       takes no state that carries a period, a logged day, the cycle's answers or a tombstone naming one —
+       JSON or gzip alike (403 consent.cycle) — and withdrawing it takes the cycle out of the stored copy
+       as a new revision, leaving everything else as it was;
      - without `sync` the server stores no copy (403 consent.sync); with it,
        it does; withdrawing it deletes the copy in the same step;
      - without `ai` nothing reaches an AI provider — not one request leaves —
@@ -20,7 +24,7 @@ const STATE={base:0,enc:'json',data:JSON.stringify({sessions:[{id:'s1',date:'202
 
 t('a new account has neither answer',async()=>{
   const W=await boot(), a=W.user('anna','Anna',{consent:false});
-  is((await W.call('GET','consents',undefined,a)).data,{sync:null,ai:null,bodyai:null});
+  is((await W.call('GET','consents',undefined,a)).data,{sync:null,ai:null,bodyai:null,cycle:null});
 });
 
 t('no copy is kept without the sync consent; with it, it is; withdrawn, it is deleted',async()=>{
@@ -39,6 +43,39 @@ t('no copy is kept without the sync consent; with it, it is; withdrawn, it is de
   is((await W.call('POST','state',STATE,a)).status,403,'a withdrawn consent still lets a copy in');
   const c=(await W.call('GET','consents',undefined,a)).data;
   is([c.sync.granted,c.ai],[false,null]);
+});
+
+const gz=text=>require('zlib').gzipSync(Buffer.from(text)).toString('base64');
+const CYC={sessions:[{id:'s1',date:'2026-12-08'}],cycle:{has:{has:true,at:1},ask:null,periods:[{id:'2026-11-20',date:'2026-11-20',at:1}],days:[{id:'2026-11-21',date:'2026-11-21',flow:2,at:1}]},
+  gone:{'cyc:2026-10-01':1,'ses:x':1}};
+const stored=(W,a)=>{
+  const m=W.DB.db.prepare('SELECT rev,enc FROM user_state WHERE user_id=?').get(a.id);
+  const d=W.DB.db.prepare('SELECT data FROM user_state_parts WHERE user_id=? ORDER BY part').all(a.id).map(r=>r.data).join('');
+  return {rev:m.rev,o:JSON.parse(m.enc==='gzip64'?require('zlib').gunzipSync(Buffer.from(d,'base64')).toString():d)};
+};
+t('the cycle stays out of the copy without its own consent; with it, it is kept; withdrawn, it is taken out',async()=>{
+  for(const enc of ['json','gzip64']){
+    const W=await boot(), a=W.user('anna','Anna',{consent:false});
+    const body=(o,base)=>({base:base||0,enc,data:enc==='json'?JSON.stringify(o):gz(JSON.stringify(o))});
+    await W.call('POST','consents',{kind:'sync',granted:true,v:'2'},a);
+    for(const [what,o] of [['a period',CYC],['only the stamped answer',{cycle:{has:{has:true,at:1},ask:null,periods:[],days:[]}}],['only a tombstone',{gone:{'cycday:2026-11-21':1}}]]){
+      const r=await W.call('POST','state',body(o),a);
+      is([r.status,r.data.error],[403,'consent.cycle'],enc+', '+what+': taken without the cycle consent');
+    }
+    is(W.DB.db.prepare('SELECT COUNT(*) n FROM user_state WHERE user_id=?').get(a.id).n,0,enc+': a copy was stored anyway');
+    is((await W.call('POST','state',body({sessions:[{id:'s1',date:'2026-12-08'}],cycle:{has:null,ask:null,periods:[],days:[]}}),a)).status,200,enc+': an empty cycle is nothing of it');
+    is((await W.call('POST','state',body(CYC,1),a)).status,403);
+    await W.call('POST','consents',{kind:'cycle',granted:true,v:'1'},a);
+    is((await W.call('POST','state',body(CYC,1),a)).status,200,enc+': refused with the cycle consent');
+    is(stored(W,a).o.cycle.periods.length,1);
+    const off=await W.call('POST','consents',{kind:'cycle',granted:false,v:'1'},a);
+    is([off.status,off.data.granted],[200,false]);
+    const s=stored(W,a);
+    is([s.rev,s.o.cycle,s.o.sessions,s.o.gone],[3,undefined,CYC.sessions,{'ses:x':1}],enc+': the copy after the withdrawal');
+    is((await W.call('POST','state',body(CYC,3),a)).status,403,enc+': a withdrawn consent still lets the cycle in');
+    const c=(await W.call('GET','consents',undefined,a)).data;
+    is([c.sync.granted,c.cycle.granted],[true,false]);
+  }
 });
 
 t('nothing reaches an AI provider without the ai consent; with it the request goes',async()=>{
@@ -71,7 +108,7 @@ t('bad answers are refused; no session is 401',async()=>{
 t('one person\'s answer is not another\'s',async()=>{
   const W=await boot(), a=W.user('anna','Anna',{consent:false}), b=W.user('bjorn','Bjorn',{consent:false});
   await W.call('POST','consents',{kind:'sync',granted:true},a);
-  is((await W.call('GET','consents',undefined,b)).data,{sync:null,ai:null,bodyai:null});
+  is((await W.call('GET','consents',undefined,b)).data,{sync:null,ai:null,bodyai:null,cycle:null});
   is((await W.call('POST','state',STATE,b)).status,403);
 });
 

@@ -1,6 +1,6 @@
 /* OVERHUMAN — consents the server keeps, so they hold on every device.
 
-   Three decisions, each asked once with its own screen, each changeable in
+   Four decisions, each asked once with its own screen, each changeable in
    Settings (legal R3; GDPR Art. 9(2)(a) explicit consent for health data,
    Art. 7(1) able to show it; App Store 5.1.2(i) consent before personal data
    goes to a third-party AI):
@@ -23,17 +23,83 @@
            the server can show when it was given. A record withdrawn through
            POST /api/consents refuses the estimate until it is given again.
 
+     cycle  the menstrual cycle and "How's the day" answers are kept with the
+           account's copy too. They are special-category health data (GDPR
+           Art. 9), so they have this explicit consent of their own, asked
+           separately from sync (Ivan, 20 Dec, with the coordinator: «Ну, це
+           звучить розумно», on condition of a separate yes). Without it the
+           phone keeps them to itself and POST /api/state refuses a state that
+           carries any (403 consent.cycle). Withdrawing it takes them out of
+           the account's copy in the same batch.
+
    The record is the decision, when, and which version of the wording was
    shown (`v`), so a change in wording can ask again.
 
    Routes (session required):
      GET  /api/consents                          → {sync:{granted,at,v}|null, ai:…}
      POST /api/consents {kind, granted, v}       → {kind, granted, at, v}
-   Errors are codes: consent.kind, consent.granted, consent.sync (state refused). */
+   Errors are codes: consent.kind, consent.granted, consent.sync and consent.cycle (state refused). */
 import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
 
-export const CONSENT_KINDS = ['sync', 'ai', 'bodyai'];
+export const CONSENT_KINDS = ['sync', 'ai', 'bodyai', 'cycle'];
+
+/* ---------- the cycle in a stored or arriving state ----------
+   A state is JSON, or gzip in base64 (data/sync.js syncPack). */
+const STATE_PART = 1500000;            // the same slice worker/index.js writes the copy in
+export async function stateText(enc, data) {
+  if (enc !== 'gzip64') return String(data || '');
+  const bin = atob(String(data || '')), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+}
+async function stateGzip64(text) {
+  const buf = await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+  const b = new Uint8Array(buf); let bin = '';
+  for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+const CYC_GONE = /^cyc(day)?:/;         // a tombstone naming a period or a logged day carries its date
+/* Does a state hold anything of the cycle: a period, a day, the stamped
+   answers "has a cycle" / "asks the daily questions", or a tombstone. */
+export function stateHasCycle(o) {
+  if (!o || typeof o !== 'object') return false;
+  const c = o.cycle;
+  if (c && typeof c === 'object' && ((Array.isArray(c.periods) && c.periods.length) || (Array.isArray(c.days) && c.days.length) || c.has || c.ask)) return true;
+  const g = o.gone;
+  return !!(g && typeof g === 'object' && Object.keys(g).some(k => CYC_GONE.test(k)));
+}
+/* The text is searched before it is parsed: a state without the words is
+   most of them, and parsing a whole copy on every push is not free. */
+export async function bodyHasCycle(body) {
+  const text = await stateText(body && body.enc, body && body.data);
+  if (text.indexOf('"cycle"') < 0 && !/"cyc(day)?:/.test(text)) return false;
+  try { return stateHasCycle(JSON.parse(text)); } catch { return false; }
+}
+/* The statements that write the account's copy again without the cycle, as
+   a new revision claimed like any push (worker/index.js writeState), or none
+   when the copy holds nothing of it. */
+async function dropCycleStmts(env, userId) {
+  const meta = await env.DB.prepare('SELECT rev, enc FROM user_state WHERE user_id = ?1').bind(userId).first();
+  if (!meta) return [];
+  const rows = await env.DB.prepare('SELECT data FROM user_state_parts WHERE user_id = ?1 ORDER BY part').bind(userId).all();
+  let o;
+  try { o = JSON.parse(await stateText(meta.enc, (rows.results || []).map(r => r.data).join(''))); } catch { return []; }
+  if (!stateHasCycle(o) && !(o && o.cycle)) return [];
+  delete o.cycle;
+  if (o.gone && typeof o.gone === 'object') { const g = {}; for (const k in o.gone) if (!CYC_GONE.test(k)) g[k] = o.gone[k]; o.gone = g; }
+  const text = JSON.stringify(o), data = meta.enc === 'gzip64' ? await stateGzip64(text) : text;
+  const parts = [];
+  for (let i = 0; i < data.length; i += STATE_PART) parts.push(data.slice(i, i + STATE_PART));
+  const rev = meta.rev + 1, at = Date.now();
+  return [
+    env.DB.prepare('INSERT INTO user_state_rev (user_id, rev, at) VALUES (?1,?2,?3)').bind(userId, rev, at),
+    env.DB.prepare('DELETE FROM user_state_parts WHERE user_id = ?1').bind(userId),
+    ...parts.map((d, i) => env.DB.prepare('INSERT INTO user_state_parts (user_id, part, data) VALUES (?1,?2,?3)').bind(userId, i, d)),
+    env.DB.prepare('UPDATE user_state SET rev = ?2, parts = ?3, bytes = ?4, updated_at = ?5 WHERE user_id = ?1').bind(userId, rev, parts.length, data.length, at),
+    env.DB.prepare('DELETE FROM user_state_rev WHERE user_id = ?1 AND rev < ?2').bind(userId, rev),
+  ];
+}
 
 export async function consentTables(env) {
   return once(env, 'consent', e => e.DB.prepare(`CREATE TABLE IF NOT EXISTS consents (
@@ -83,6 +149,17 @@ export async function consentRoute(env, me, p, method, body) {
     env.DB.prepare('DELETE FROM user_state_parts WHERE user_id = ?1').bind(me.id),
     env.DB.prepare('DELETE FROM user_state_rev WHERE user_id = ?1').bind(me.id),
     env.DB.prepare('DELETE FROM user_state WHERE user_id = ?1').bind(me.id));
+  /* Withdrawing the cycle consent takes the cycle out of the copy the same
+     way. The new revision is claimed like a push: if a device pushed in
+     between, the batch (the answer included) rolls back and is tried again
+     on the copy that device left. */
+  if (kind === 'cycle' && !body.granted) {
+    for (let tries = 0; ; tries++) {
+      try { await env.DB.batch(stmts.concat(await dropCycleStmts(env, me.id))); break; }
+      catch (e) { if (tries >= 2) return json({ error: 'consent.busy' }, 409); }
+    }
+    return json({ kind, granted: body.granted, at, v });
+  }
   await env.DB.batch(stmts);
   return json({ kind, granted: body.granted, at, v });
 }

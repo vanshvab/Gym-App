@@ -513,10 +513,8 @@ function delSession(id){
 }
 
 /* ---------- data ---------- */
-/* The backup is ST and only ST. Cycle and wellbeing live under their own key
-   and are not in it — not by a filter here, which the next person would have
-   to remember, but because they were never in the object being serialised.
-   SECURITY.md explains why a file on disk is already off the device. */
+/* The backup is ST and only ST — the cycle and wellbeing records included
+   (ST.cycle since 15 Dec, core/private.js; SECURITY.md). */
 /* The account's session token (`cloud`) is not in it: a backup is a file
    that gets mailed, uploaded and left in Downloads, and the token in it
    would sign anyone who opens it into the account. */

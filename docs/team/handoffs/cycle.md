@@ -5,6 +5,32 @@ Zone: `public/js/ui/screen-cycle.js`, `public/js/domain/cycle.js`, `public/js/da
 Specs (project docs): `claude/tasks/cycle-tracking-spec.md`, `claude/tasks/female-physiology-spec.md`,
 `claude/tasks/doctor-report-spec.md`.
 
+## 15 Dec — the cycle audit (C1–C22) and C10, branch `claude/fix-cycle`
+Cut from `wave2/health` (a7dbc113, rewrites the cycle files); rebase onto main once that merges, then ship.
+Ivan approved the fixes; Ivan decided C10 («дані цифри ми переносимо між пристроями і все має бути збережено»).
+- `21a58b96` — C1–C9, C11–C17, C19–C22. One steadiness rule from the forecast's own cycles (steady: ≥4 kept,
+  spread ≤9; irregular: ≥3, spread >9 → no window, no phase names). Window = shortest−18 … longest−11 (WHO calendar
+  rhythm), widened by the forecast's range, only when steady; after a positive LH test or a three-over-six BBT rise,
+  ov−5 … ov. "Not contraception" line beside every window. LH and morning temperature in the day log. A gap ≥1.75×
+  usual is a possible missed entry she can confirm (`real`); a start <15 days after another is the same bleed (asked).
+  Bleeding after a gap starts a period (Undo); removing a period clears its flow. Strategy tile: badge, no ring.
+  Diet check-in holds the target on a water day (`cycIsWaterDay`, nutrition zone, minimal). `.pc` import screen.
+- `89892a07` — S18 rewritten (Bull 2019, Fehring 2006, WHO rhythm, Wilcox 2000/1995, FIGO 2018); `@source S18` on
+  LUTEAL 12, RHYTHM 18/11, FLAG 9. C18: 9 days for every age (FIGO's limit; no age-specific limit with evidence).
+  Figures checked through search summaries only — PubMed itself was not reachable from the session.
+- `b47aff70` — C10: the records are `ST.cycle` (stamped `has`/`ask`, stamped `periods`/`days`; tombstones `cyc`,
+  `cycday`; SYNC_DECISIONS/GONE/SORTED/HISTORY). `PRIV` is now a view built from ST.cycle; `psave()` writes it back.
+  The old key `overhuman.private.v1` moves in once at boot. In the backup and the account like other health data;
+  never to AI. Consent wording v2. Tests: `test/private.test.js`, `test/sync.test.js` (two devices), cycle-log (reload).
+- Next commit — 5a decided (coordinator under Ivan's delegation, GDPR art. 9): a wording-1 sync consent keeps the
+  cycle device-only (`privLocal()`: records in `PLOCAL` under `overhuman.private.v1`; `syncSnapshot` leaves out
+  ST.cycle and `cyc:` tombstones) until wording 2 is accepted. `consentAsk` asks once («Зберігати в акаунті» /
+  «Не зараз»); "not now" is `PLOCAL.later` (ms), asked again after 30 days; yes → `consentSet('sync',true)` (v 2) →
+  `privSettle()` moves everything into ST.cycle. Tests: sync «cycle synced although consent said it never leaves
+  the phone», consent-screen (uk/en through the real Worker), private (30-day rule, both directions).
+  Picture: scratchpad audit2/pics-cycle/reask-dark-uk.png (iPhone 13, dark, uk, scale 2). Still open: the rule-D expert check of the
+  medical wording; the lawyer's view on one consent vs a cycle switch (legal-questions 5a).
+
 ## Done
 - `346007b4` — forecast (`domain/cycle.js`): `cycModel`, `cycPredict`, `cycCalendar`, `cycFlags`,
   `cycBbtShift`. Test: `test/cycle.test.js` (3000 generated histories vs an independent calendar method; mutation-checked).

@@ -1,4 +1,4 @@
-/* OVERHUMAN — strings: the two consents (worker/consent.js, ui/screen-consent.js).
+/* OVERHUMAN — strings: the consents (worker/consent.js, ui/screen-consent.js).
    English first, Ukrainian beside it (core/lang.js). */
 strings('consent',{
   'sync.title': ['Keep a copy of your data in your account?', 'Зберігати копію твоїх даних в акаунті?'],
@@ -8,12 +8,25 @@ strings('consent',{
                  'Що зберігається: тренування, вага й заміри тіла, щоденник їжі, добавки й ліки, профіль (стать, рік народження, зріст) і налаштування.'],
   'sync.where': ['Where: on the OVERHUMAN server at Cloudflare. Nobody else sees it, it is never sold and never used for ads.',
                  'Де: на сервері OVERHUMAN у Cloudflare. Ніхто інший цього не бачить, дані не продаються й не йдуть на рекламу.'],
-  'sync.never': ['Your cycle and how you feel never leave this phone, with or without this.',
-                 'Цикл і самопочуття ніколи не покидають цей телефон — з цим дозволом чи без.'],
+  'sync.never': ['Your cycle and how you feel stay on this phone until you agree, in a separate question, to keep them in your account. They are never sent to an AI.',
+                 'Цикл і самопочуття лишаються на цьому телефоні, поки ти окремо не погодишся зберігати їх в акаунті. До ШІ вони не йдуть ніколи.'],
   'sync.undo':  ['You can turn it off in Settings → Private: the copy in the account is deleted, the data on this phone stays.',
                  'Вимкнути можна в «Налаштування» → «Приватне»: копію в акаунті буде видалено, дані на цьому телефоні лишаться.'],
   'sync.yes':   ['Keep a copy', 'Зберігати копію'],
   'sync.no':    ['Only on this phone', 'Лише на цьому телефоні'],
+  /* The cycle's own question (GDPR Art. 9: explicit consent for health data of this kind), asked of
+     everyone who keeps a copy in the account and records a cycle — Ivan and the coordinator, 20 Dec. */
+  'cycle.title': ['Keep your cycle with your account too?', 'Зберігати цикл і в акаунті?'],
+  'cycle.lead':  ['Your cycle and how you feel are health data, so they stay on this phone until you say yes here. Kept with your account, they are on your other devices and nothing is lost with a phone.',
+                  'Цикл і самопочуття — це дані про здоровʼя, тож вони лишаються на цьому телефоні, поки ти не погодишся тут. З акаунтом вони є на інших пристроях, і з втратою телефона нічого не зникне.'],
+  'cycle.what':  ['What is kept: your periods and logged days, symptoms, ovulation tests, morning temperature and how you feel.',
+                  'Що зберігається: місячні й записані дні, симптоми, тести на овуляцію, ранкова температура й самопочуття.'],
+  'cycle.never': ['They are never sent to an AI. You can take this back in Settings → Private: they are removed from the account and stay on this phone.',
+                  'До ШІ вони не йдуть ніколи. Скасувати можна в «Налаштування» → «Приватне»: з акаунта їх буде прибрано, на цьому телефоні вони лишаться.'],
+  'cycle.stay':  ['Not now keeps them on this phone only; we ask again in a month at the earliest.',
+                  '«Не зараз» лишає їх лише на цьому телефоні; спитаємо знову не раніше ніж за місяць.'],
+  'cycle.yes':   ['Keep with my account', 'Зберігати в акаунті'],
+  'cycle.no':    ['Not now', 'Не зараз'],
   'ai.title':   ['Explanations and suggestions from AI?', 'Пояснення й підказки від AI?'],
   'ai.lead':    ['The numbers and verdicts are always worked out by the app\'s own rules. AI only puts them into plain words and suggests: a swap for a busy machine, a summary of the week, what a supplement is.',
                  'Цифри й висновки завжди рахують правила застосунку. AI лише переказує їх простими словами й підказує: заміну зайнятому тренажеру, підсумок тижня, що це за добавка.'],
@@ -28,6 +41,13 @@ strings('consent',{
   privacy:      ['Privacy policy', 'Політика приватності'],
   'row.sync':   ['Copy of my data in the account', 'Копія моїх даних в акаунті'],
   'row.syncSub':['Every device shows the same. Off: the copy is deleted, this phone keeps everything.', 'Кожен пристрій показує те саме. Вимкнено: копію видалено, цей телефон зберігає все.'],
+  'row.cycle':    ['Cycle in the account', 'Цикл в акаунті'],
+  'row.cycleSub': ['Periods, logged days and how you feel, on every device. Off: removed from the account, kept on this phone.',
+                   'Місячні, записані дні й самопочуття на кожному пристрої. Вимкнено: прибрано з акаунта, лишається на цьому телефоні.'],
+  'cycleOff.q':   ['Remove your cycle from the account?', 'Прибрати цикл з акаунта?'],
+  'cycleOff.body':['Your cycle and how you feel are removed from the server now and stay on this phone only. Other devices stop showing them.',
+                   'Цикл і самопочуття буде прибрано з сервера зараз, і вони лишаться тільки на цьому телефоні. Інші пристрої перестануть їх показувати.'],
+  'cycleOff.ok':  ['Remove from the account', 'Прибрати з акаунта'],
   'row.ai':     ['Explanations from AI', 'Пояснення від AI'],
   'row.aiSub':  ['Anthropic, or DeepSeek as a fallback. Off: templates.', 'Anthropic, або DeepSeek як запасний. Вимкнено: шаблони.'],
   'off.q':      ['Delete the copy in the account?', 'Видалити копію в акаунті?'],

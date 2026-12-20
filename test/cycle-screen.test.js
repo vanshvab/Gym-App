@@ -13,9 +13,9 @@
      irregular. Sorted 32 33 34 37 39 39 44 50 61, median 39 > 38: infrequent.
    - a steady history written through the app's own writer (addPeriod):
      5 Jan, 2 Feb, 2 Mar, 31 Mar, 27 Apr, 25 May 2026 — gaps 28 28 29 27 28.
-     Clock 1 Jun: day 8. Usual length 28, so the next first day is 22 Jun (shown 20–24 Jun: ± the 2-day luteal range),
-     ovulation 22 − 14 = 8 Jun, the fertile window 8 − 5 = 3 Jun to 8 Jun;
-     1 Jun is before it: the follicular phase.
+     Clock 1 Jun: day 8. Usual length 28, so the next first day is 22 Jun (shown 20–24 Jun: ±2, the narrowest range),
+     ovulation 22 − 12 = 10 Jun, the fertile window by the calendar rhythm method: shortest (26 at the range's
+     start) − 18 = day 8 = 1 Jun to longest (30 at its end) − 11 = day 19 = 12 Jun; 1 Jun is in it.
 
      node test/cycle-screen.test.js                                         */
 const fs=require('fs'),path=require('path'),vm=require('vm');
@@ -119,9 +119,10 @@ const seedSteady=`ST.profile.sex='f';ST.settings.newDesign=true;save();setCycle(
     await pg.click('.cycal [onclick="cycleHiddenSheet()"]');await pg.waitForTimeout(250);
     has(await pr.textOf('#scrim .cytext'),/Your cycles vary 32–61 days/);
     await pg.evaluate(()=>closeSheet());
-    /* display rule only: the forecast still holds a phase and a window (17–22 May), the screen does not draw them */
-    const p=await pr.value("JSON.stringify([cycleNow().p.phase,cycleNow().p.fertile])");
-    ok(p==='["follicular",{"from":"2026-05-17","to":"2026-05-22"}]','the forecast changed: '+p);
+    /* the forecast itself holds no phase name and no window for an irregular history (audit C1): nothing to draw by mistake */
+    const p=await pr.value("JSON.stringify([cycleNow().p.phase,cycleNow().p.fertile,cycleNow().p.irregular])");
+    ok(p==='["cycle",null,true]','the forecast changed: '+p);
+    hasnt(await pr.value(`document.querySelector('.k-screen').innerText`),/contracep/i);
   });
   await test('"Worth mentioning to a doctor" shows the numbers: shortest 32, longest 61, 29 days apart; usual 39 over 38',async()=>{
     await pg.click('[onclick="cycleDocSheet()"]');await pg.waitForTimeout(250);
@@ -142,19 +143,25 @@ const seedSteady=`ST.profile.sex='f';ST.settings.newDesign=true;save();setCycle(
   await pr.close();
 
   pr=await boot({lang:'en',seed:'lifter',clock:'2026-06-01T09:00:00',state:seedSteady});
-  await test('steady 27–29-day cycles: the phase and the fertile window are shown (follicular, 3–8 Jun)',async()=>{
+  await test('steady 27–29-day cycles: the fertile window is 1–12 Jun with the forecast’s uncertainty in it, and "not contraception" said once, under the calendar (audit C2, C3; Ivan’s review, 20 Dec)',async()=>{
     await pr.screen("NAV=[{screen:'cycle'}]",'.cyhero');
-    const hero=(await pr.textOf('.cyhero')).replace(/\u00a0/g,' ');
+    const hero=(await pr.textOf('.cyhero')).replace(/ /g,' ');
     has(hero,/day 8 of 28/);
-    has(await pr.textOf('.cyhero .dashttl'),/^Follicular phase$/);
+    /* 25 May + 28 = 22 Jun ±2: cycle lengths 26 and 30 at the ends. Window: min(27, 26) − 18 = day 8 (1 Jun)
+       to max(29, 30) − 11 = day 19 (12 Jun); today, 1 Jun, is day 8: inside it */
+    has(await pr.textOf('.cyhero .dashttl'),/^Fertile window, an estimate$/);
     has(hero,/21\s+days to your period/);              // 1 Jun to 22 Jun
     has(hero,/expected 20\s?–\s?24 Jun/);
     has(hero,/most likely around 22 Jun/);
-    has(hero,/Fertile\s+3–8\s+June/);
+    has(hero,/Fertile\s+1–12\s+June/);
+    hasnt(hero,/contracep/i);
+    has(await pr.textOf('.cycal'),/Fertile days are an estimate\. Not for contraception\./);
+    ok(((await pr.textOf('.k-screen')).match(/Not for contraception/g)||[]).length===1,'"Not for contraception" is not said exactly once on the screen');
     hasnt(hero,/Irregular/);
     ok(!(await pr.page.$('[onclick="cycleHiddenSheet()"]')),'the "why hidden" link shows on a steady history');
-    ok((await pr.page.$$('.cyc.w,.cyc.o')).length===6,'the grid does not mark 6 fertile days');
-    ok((await pr.page.$$('.cyc.o')).length===1&&await pr.page.$('.cyc.o .cyov'),'ovulation (8 Jun) is not one marked day');
+    ok((await pr.page.$$('.cyc.w,.cyc.o')).length===12,'the grid does not mark 12 fertile days');
+    ok((await pr.page.$$('.cyc.o')).length===1&&await pr.page.$('.cyc.o .cyov'),'ovulation (10 Jun) is not one marked day');
+    ok(/10 June/.test(await pr.value("document.querySelector('.cyc.o').getAttribute('aria-label')")),'ovulation is not 10 Jun (22 Jun − 12)');
   });
   await pr.close();
 

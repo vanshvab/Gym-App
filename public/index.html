@@ -1779,7 +1779,8 @@ button.meava{padding:0;border:0;cursor:pointer}
 .cyday{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 7px;border-radius:14px;background:var(--ctl)}
 .cyday span{font-size:var(--fs-xs);color:var(--fg-3);text-transform:uppercase}
 .cyday b{font-size:var(--fs-md);font-weight:700}
-.cyday i{width:6px;height:6px;border-radius:50%}
+/* no round marks in the cycle (Ivan, 14 Dec): a short bar under the day */
+.cyday i{width:12px;height:3px;border-radius:0}
 .cyday i.flow{background:var(--cy-mark)}.cyday i.dot{background:var(--fg-3)}
 .cyday.start b{text-decoration:underline;text-underline-offset:3px}
 .cyday.on{background:var(--accent);color:var(--accent-ink)}.cyday.on span{color:inherit;opacity:.7}
@@ -1813,7 +1814,7 @@ button.meava{padding:0;border:0;cursor:pointer}
 .cyen button[aria-pressed="true"] i{background:var(--hi)}
 .cyends{display:flex;justify-content:space-between;margin-top:6px;font-size:var(--fs-xs);color:var(--fg-3)}
 .cychips{display:flex;flex-wrap:wrap;gap:6px}
-.cychip{padding:9px 13px;border-radius:999px;background:var(--ctl);font-size:var(--fs-sm);font-weight:600;color:var(--fg-2)}
+.cychip{padding:9px 13px;border-radius:10px;background:var(--ctl);font-size:var(--fs-sm);font-weight:600;color:var(--fg-2)}
 .cychip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 /* The cycle (ui/screen-cycle.js; Ivan, 14 Dec: the old card "unacceptable"). One colour token for every
    cycle mark, monochrome until the design lead decides the cycle accent (open pick: teal): change it here. */
@@ -1834,6 +1835,11 @@ button.meava{padding:0;border:0;cursor:pointer}
 .cybl i+i{border-left:1px solid var(--ctl)}
 .cybl .cyph-r{background:var(--cy-lf)}
 .cybl em{position:absolute;top:0;width:2px;height:8px;margin-left:-1px;background:var(--fg);border-radius:0}
+.cyask{padding:var(--sp-4)}
+.cyask>.k-stack{flex:1 1 auto;min-width:0}
+.cyask b{font-size:var(--fs-md);font-weight:700;line-height:1.3}
+.cyask p{margin:0;font-size:var(--fs-sm);line-height:1.45;color:var(--fg-2)}
+.cyask p.dim{color:var(--fg-3)}
 .cyhero-off{display:flex;flex-direction:column;gap:var(--sp-2)}
 .cyhero-off b{font-family:var(--font-display);font-size:var(--fs-xl);font-weight:700;line-height:1.2}
 .cyhero-off p{margin:0;font-size:var(--fs-md);line-height:1.45;color:var(--fg-2)}
@@ -1924,6 +1930,9 @@ html[data-pal="classic"][data-theme="light"]{--cy-p:color-mix(in srgb,var(--fg) 
 .cymhow{display:flex;flex-direction:column;gap:var(--sp-3)}
 .cymhow p{margin:0;font-size:15px;line-height:1.45;color:var(--fg)}
 .cymhow p.cymno{font-size:13px;color:var(--fg-2)}
+/* the line under a fertile window: an estimate, not contraception (cycle audit C3) */
+.cync{margin:var(--sp-2) 0 0;font-size:13px;line-height:1.35;color:var(--fg-2)}
+.cytemp button{font-size:var(--fs-md);font-weight:700}
 
 .stsc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
 .stsct{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border-radius:var(--r);background:var(--tile);text-align:left;min-height:104px;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
@@ -1939,9 +1948,6 @@ html[data-pal="classic"][data-theme="light"]{--cy-p:color-mix(in srgb,var(--fg) 
 .vweek b{font-size:var(--fs-xs);color:var(--fg-2);align-self:flex-end}
 .vweek.due i.f{background:var(--fg)}
 .vcyc{position:relative;width:44px;justify-content:center}
-.vcyc svg{position:absolute;inset:0;width:44px;height:44px}
-.vcyc .t{fill:none;stroke:var(--zone-0);stroke-width:5}
-.vcyc .a{fill:none;stroke:var(--bad);stroke-width:5;stroke-linecap:round;transform:rotate(-90deg);transform-origin:22px 22px}
 .vcyc b{position:relative;font-family:var(--font-brand);font-size:var(--fs-sm);font-weight:700}
 .vgoal{gap:6px}
 .vgoal svg{color:var(--hi)}

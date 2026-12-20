@@ -18,7 +18,7 @@ import { aiGuard, aiBudgetWatch, ownerAlert, guardLimits } from './ai-guard.js';
 import { aiFault, aiFaultOf, aiKeyAlarm, aiKeyOk, aiSweep } from './ai-fault.js';
 import { bodyAiRoute } from './body-ai.js';
 import { accountRoute } from './account.js';
-import { consentRoute, consentGranted, consentNote } from './consent.js';
+import { consentRoute, consentGranted, consentNote, bodyHasCycle } from './consent.js';
 import { ageRoute, accountAge, MINOR_SYSTEM, minorScreen, minorSignal, minorLog } from './age.js';
 import { safetyRoute, safetyTables, notBlockedSql, blockBetween, isOwner, notHiddenSql, modRefusal } from './safety.js';
 import { photoRoute, photoResolve, heldCount, sexualText } from './moderation.js';
@@ -1754,6 +1754,8 @@ const ROUTES = checkRoutes([
     if (!(await consentGranted(env, me.id, 'sync'))) return json({ error: 'consent.sync' }, 403);
     /* Below 16 the account keeps nothing (worker/age.js, Ivan 15 Dec 2026). */
     if ((await accountAge(env, me.id, stateProfile)).cls === 'under') return json({ error: 'age.under16' }, 403);
+    /* The cycle goes into the copy only with its own consent (worker/consent.js, GDPR Art. 9). */
+    if (!(await consentGranted(env, me.id, 'cycle')) && await bodyHasCycle(body)) return json({ error: 'consent.cycle' }, 403);
     await stateTables(env); return writeState(env, me, body); } },
   /* The account's age: "I am 16 or over" and the date of birth (worker/age.js). */
   { method: ['GET', 'POST'], path: 'age', auth: 'user', handler: async ({ env, method, body, me }) => ageRoute(env, me, method, body, stateProfile) },

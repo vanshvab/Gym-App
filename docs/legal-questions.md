@@ -33,6 +33,19 @@ analytics, no payments. Contact: hello@overhuman.app.
    photos, a small but growing user base?
 5. Records of processing (Art. 30): does the small-organisation exemption apply,
    given the processing of special-category data is not occasional?
+5a. **Menstrual cycle data is synced too (since 15 December 2026, the owner's
+   decision).** Period days, flow, symptoms, ovulation tests and morning
+   temperature the person logs, and the daily sleep, energy and mood ratings,
+   are now part of the synced state and of the backup file. The sync consent's
+   wording is version 2 and names them. **Decided 15 Dec (coordinator, under
+   the owner's delegation; Art. 9 explicit consent, a new purpose needs a new
+   consent):** an account that agreed under wording 1, which said the cycle
+   never leaves the phone, keeps it on the phone until wording 2 is accepted.
+   The app asks once (keep with my account / not now); "not now" is asked
+   again no sooner than 30 days later. New accounts get wording 2 directly.
+   Still for the lawyer: is a single sync consent naming the cycle explicit
+   enough, or should the cycle have its own switch? None of it goes to an AI
+   provider.
 
 ## 3. AI providers and transfers outside the EEA
 
