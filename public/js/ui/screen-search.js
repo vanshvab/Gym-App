@@ -35,7 +35,16 @@
        live(q,show) — optional: anything that has to be fetched. Call
                       show(html) when it arrives; it is ignored if the
                       query has moved on.
+       focus     — optional: openSearch() puts the caret in the field, so the
+                   keyboard comes up with the screen (the food search: Ivan,
+                   20 Dec, kept tapping what sat next to a field he could
+                   hardly see). Called inside the tap, as iOS requires.
+       tool      — optional {icon, label(), onclick}: a button in the field's
+                   own right slot while the field is empty; the ✕ takes the
+                   same slot once there is text, so the field keeps its width.
      })
+   placeholder and title may also be functions, read when the screen is drawn
+   (a t() key follows the language; a string fixed at load does not).
 
    Layer rule: files under domain/ and core/ never touch the DOM. This one is
    UI and may.                                                              */
@@ -56,7 +65,11 @@ const searchFor=id=>String(SEARCHQ[id]||'');
 function openSearch(id,params){
   if(!SEARCHES[id])return;
   go('search',Object.assign({id:id},params||{}));
+  /* render() has drawn the screen by now, still inside the tap that opened
+     it: iOS raises the keyboard for a focus() only from within a tap. */
+  if(SEARCHES[id].focus){const i=$('#sq');if(i)try{i.focus({preventScroll:true})}catch(e){i.focus()}}
 }
+const searchTxt=v=>typeof v==='function'?v():tr(v||'');
 
 function viewSearch(p){
   const d=SEARCHES[(p||{}).id]; if(!d)return viewBroken(new Error(tr('Невідомий екран')+': search'));
@@ -68,22 +81,33 @@ function viewSearch(p){
         '<button class="srchback" onclick="closeSearch()" aria-label="'+esc(tr('Назад'))+'">'+icon('back',20)+'</button>'+
         '<label class="searchbox grow">'+icon('search',18)+
           '<input type="search" id="sq" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" '+
-            'placeholder="'+esc(tr(d.placeholder||'Пошук'))+'" aria-label="'+esc(d.label?d.label():tr(d.title||'Пошук'))+'" '+
+            'placeholder="'+esc(d.placeholder?searchTxt(d.placeholder):tr('Пошук'))+'" aria-label="'+esc(d.label?d.label():d.title?searchTxt(d.title):tr('Пошук'))+'" '+
             'value="'+esc(q)+'" oninput="searchTyped()" '+
             'onkeydown="if(event.key===\'Enter\'){event.preventDefault();searchGo()}">'+
           /* ✕ empties the field in one tap (a friend of Ivan's, 15 Dec: «Хоча б
              хрестик для обнулення, щоб не прибирати руками»). Shown only while
              there is text. pointerdown is cancelled so the field keeps the
              focus and the keyboard stays up. */
+          /* One slot at the field's right edge. With a tool (the food search's
+             barcode) the tool stands in it while the field is empty and the ✕
+             once there is text: the two share the cell, so the field never
+             changes width (test/search-steady.test.js). */
+          '<span class="srchslot">'+
           '<button type="button" class="srchclr'+(q?'':' off')+'" onpointerdown="event.preventDefault()" onclick="searchClear()" '+
             'aria-label="'+esc(t('a11y.searchClear'))+'"'+(q?'':' aria-hidden="true" tabindex="-1"')+'>'+icon('close',18)+'</button>'+
+          (d.tool?'<button type="button" class="srchtool'+(q?' off':'')+'" onclick="'+esc(d.tool.onclick)+'" '+
+            'aria-label="'+esc(d.tool.label())+'"'+(q?' aria-hidden="true" tabindex="-1"':'')+'>'+icon(d.tool.icon,22)+'</button>':'')+
+          '</span>'+
         '</label>'+
       '</div>'+
       '<div id="shead">'+(d.head?tr(d.head(q)):'')+'</div>'+
     '</div>'+
     /* One box, one scrollbar. Its height comes from the screen, not from
        what is inside it, so nothing above it can move. */
-    '<div class="srchbody" id="sres">'+
+    /* Dragging the list lowers the keyboard, as an iPhone list does: the
+       field opens with the caret in it, and what is under the keyboard is
+       one drag away. */
+    '<div class="srchbody" id="sres" ontouchmove="searchDrag()">'+
       '<div id="slocal">'+tr(d.body(q))+'</div>'+
       /* Kept apart from what this phone answers with, because it is replaced
          on a different clock: the local list is redrawn as you type, the
@@ -127,10 +151,16 @@ function searchClear(){
    place (so the field does not change width under the typing) but cannot be
    seen, tapped, tabbed to or read out. */
 function searchClrSync(q){
-  const b=$('.srchclr'); if(!b)return;
-  b.classList.toggle('off',!q);
-  if(q){b.removeAttribute('aria-hidden');b.removeAttribute('tabindex')}
-  else{b.setAttribute('aria-hidden','true');b.tabIndex=-1}
+  const on=function(b,v){if(!b)return;b.classList.toggle('off',!v);
+    if(v){b.removeAttribute('aria-hidden');b.removeAttribute('tabindex')}
+    else{b.setAttribute('aria-hidden','true');b.tabIndex=-1}};
+  on($('.srchclr'),!!q);
+  on($('.srchtool'),!q);
+}
+/* The list was dragged while the field had the focus: the keyboard goes down. */
+function searchDrag(){
+  const i=$('#sq');
+  if(i&&typeof document!=='undefined'&&document.activeElement===i)i.blur();
 }
 
 function closeSearch(){

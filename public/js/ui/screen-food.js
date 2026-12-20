@@ -1628,15 +1628,22 @@ function fpickGet(i){return i<0?FPLIVE[-i-1]:FPICK[i]}
 /* Adding food is a search, so it is the full-screen search — not a sheet
    that grew and shrank over the keyboard on every letter. screen-search.js
    says why. What is registered here is only what is particular to food. */
+/* The field first (Ivan, 20 Dec: «я постійно тикаю на "Створити страву"
+   замість того щоб знайти продукт. Пошук продуктів взагалі трохи як
+   схований, заблюрений вгорі»; his pick of the pictures, variant C: «Сі
+   давай»). It opens with the caret in it; the barcode, the commonest other
+   way in, sits in the field's own slot; the rest is one quiet row under it,
+   and making a dish is a choice inside Own, not a wide row to hit by mistake. */
 searchDef('food',{
-  title:'Додати їжу',
-  placeholder:'Бренд, назва або «варений рис»',
+  title:function(){return t('food.addTitle')},
+  placeholder:function(){return t('food.searchPh')},
+  focus:true,
+  tool:{icon:'scan',label:function(){return t('food.wayBarcode')},onclick:"scanSheet('barcode')"},
   head:function(){
-    return'<div class="acts4">'+
-      '<button onclick="scanSheet(\'barcode\')">'+icon('scan',22)+'<span>Штрихкод</span></button>'+
-      '<button onclick="scanSheet(\'label\')">'+icon('label',22)+'<span>Етикетка</span></button>'+
-      '<button onclick="codeSheet()">'+icon('edit',22)+'<span>Ввести код</span></button>'+
-      '<button onclick="newFoodSheet()">'+icon('plus',22)+'<span>Свій продукт</span></button></div>';
+    return'<div class="fways">'+
+      '<button type="button" onclick="scanSheet(\'label\')">'+icon('label',18)+'<span>'+esc(t('food.wayLabel'))+'</span></button>'+
+      '<button type="button" onclick="codeSheet()">'+icon('edit',18)+'<span>'+esc(t('food.wayCode'))+'</span></button>'+
+      '<button type="button" onclick="foodOwnSheet()">'+icon('plus',18)+'<span>'+esc(t('food.wayOwn'))+'</span></button></div>';
   },
   /* What this phone can answer with, at once: saved, recent, own foods and
      the base list, by brand and name in any order. */
@@ -1655,8 +1662,8 @@ searchDef('food',{
           (s.fix?'<button type="button" class="k-chip fsugq" onclick="foodSugQ()">'+icon('search',14)+'<span>'+esc(s.fix)+'</span></button>':'')+
           foodRows(s.foods,false);}
     }
-    return(mine.length?'<div class="sublabel">У тебе</div>'+foodRows(mine.slice(0,8),true):'')+
-      (base.length?'<div class="sublabel">Базові продукти</div>'+foodRows(base.slice(0,12),false):'');
+    return(mine.length?'<div class="sublabel">'+esc(t('food.secYours'))+'</div>'+foodRows(mine.slice(0,8),true):'')+
+      (base.length?'<div class="sublabel">'+esc(t('food.secBasic'))+'</div>'+foodRows(base.slice(0,12),false):'');
   },
   live:function(q,show){
     if(q.trim().length<3){show('',true);return}
@@ -1673,6 +1680,13 @@ let FSUG=null;
 /* The corrected query, put in the field as if typed. */
 function foodSugQ(){const i=$('#sq');if(!i||!FSUG||!FSUG.fix)return;i.value=FSUG.fix;searchTyped();searchGo()}
 function addFoodSheet(){FCAT=null;FRECO=null;openSearch('food')}
+/* Own: a short choice, no typing — one product from its label, or a dish of
+   several foods. Own dish is where "Create a dish" lives now. */
+function foodOwnSheet(){
+  sheet('<h3>'+esc(t('food.ownTitle'))+'</h3>'+uiList([
+    uiRow({pic:uiPic('food'),label:esc(t('food.ownFood')),sub:esc(t('food.ownFoodSub')),raw:true,chev:true,onclick:'newFoodSheet()'}),
+    uiRow({pic:uiPic('recipes'),label:esc(t('food.ownDish')),sub:esc(t('food.ownDishSub')),raw:true,chev:true,onclick:'openRecipe()'})]));
+}
 /* The recents in the order they had when the search opened. Logging a food
    puts it first in ST.food.recent (domain addFood), and drawn in that order
    the row just added jumped to the top and every row above it moved down one
@@ -1702,23 +1716,24 @@ function foodHome(){
         '<span class="favnm">'+fName(x)+'</span></div>';
     }).join('')+'</div>';
   }
-  /* My dishes, with the way to make one, right under the favourites: a dish
-     is what a person eats again and again. Inside a dish being built the
-     section is left out — the dish is already open. */
+  /* My dishes right under the favourites: a dish is what a person eats again
+     and again. The way to make one is Own → Own dish (Ivan, 20 Dec: the wide
+     "Create a dish" row here was what he kept hitting instead of the field);
+     with none yet, one line says where they come from. Inside a dish being
+     built the section is left out — the dish is already open. */
   if(!rcPicking()){
     const dishes=dishList();
     h+='<div class="sublabel">'+esc(t('food.myDishes'))+'</div>'+
-      '<button type="button" class="rcopen" onclick="openRecipe()">'+icon('plus',20)+'<span>'+esc(t('food.rcOpen'))+'</span></button>'+
-      (dishes.length?foodRows(dishes.slice(0,25),true):'');
+      (dishes.length?foodRows(dishes.slice(0,25),true):'<p class="fnodish">'+esc(t('food.dishesNone'))+'</p>');
   }
   /* The generic foods by category: rice, eggs, chicken without typing. */
-  h+='<div class="sublabel">Базові продукти</div><div class="fcats">'+FOOD_CATS.map(function(c){
+  h+='<div class="sublabel">'+esc(t('food.secBasic'))+'</div><div class="fcats">'+FOOD_CATS.map(function(c){
     return'<button class="pill'+(FCAT===c[0]?' acc':'')+'" onclick="foodCat(\''+c[0]+'\')">'+esc(c[1])+'</button>';
   }).join('')+'</div>';
   if(FCAT)h+=foodRows(FOOD_BASE.filter(function(x){return x.cat===FCAT}),false);
-  if(rec.length)h+='<div class="sublabel">Нещодавні</div>'+foodRows(rec,true);
+  if(rec.length)h+='<div class="sublabel">'+esc(t('food.secRecent'))+'</div>'+foodRows(rec,true);
   const mine=own.filter(function(x){return!isDish(x)});
-  if(mine.length)h+='<div class="sublabel">Свої продукти</div>'+foodRows(mine.slice(0,25),true);
+  if(mine.length)h+='<div class="sublabel">'+esc(t('food.secOwnFoods'))+'</div>'+foodRows(mine.slice(0,25),true);
   return h;
 }
 function foodCat(c){FCAT=FCAT===c?null:c;FPICK=[];const b=$('#sres');if(b)b.innerHTML=tr(foodHome())}
