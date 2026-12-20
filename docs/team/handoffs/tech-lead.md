@@ -2,6 +2,16 @@
 
 Area: architecture, worker/API, sync, CI, `scripts/ship.sh` and the merge queue (`docs/team/areas.md`).
 
+## 20 Dec — AI spend counted, body-photo consent on the server, a pool for new accounts (Ivan: «Виправляй усе»)
+- PR #173 (`pr/ai-spend-counted-1215`), stacked on #155 (its two commits come first). Auto-merge deliberately OFF: it would land #155 with it. When #155 merges: `git rebase origin/main` on this branch (#155's commits drop out), then `scripts/ship-pr.sh`.
+- `worker/body-ai.js`: an attempt Claude answered (unusable answer, refusal with tokens) or that our deadline cut is settled with its tokens and cost; released only when nothing was billed (no answer, a 4xx, a key fault — #155's rule). Reserved at the whole plan's maximum (Sonnet, Sonnet, Opus) at the strong tier. A failed estimate is tier `failed`: money caps and abuse guards count it, the strong allowance (`AI_STRONG_DAY`) does not.
+- Consent: the route checks the stored `ai` consent; `bodyai` is a stored consent kind (`worker/consent.js`, `consentNote` writes it on the first request carrying the app's consent; a withdrawal through `/api/consents` refuses). Client unchanged; GET `/api/consents` now also lists `bodyai`.
+- Breaker (`worker/ai-guard.js` `aiSpentByAge`, `aiNewAccount`; `aiRoom` in index.js): accounts younger than `AI_NEW_DAYS` (7) share `AI_NEW_DAY_USD` ($5) a day and do not count toward `AI_DAY_USD_MAX`; a full pool refuses only new accounts (limit code `breaker`) and writes one `newpool` letter a day. Both values in wrangler.toml (both blocks) and SECURITY.md.
+- Timeouts: aiAsk / aiAskImage settle a call cut at our deadline at its estimate. Provider text: the label route returns and logs only the status and an `[a-z_]` error type; Resend failures log status and error name.
+- Tests: `test/worker-ai-spend.test.js` (9), plus worker-bodyai / worker-label / worker-consent moved to the new rule; 11 mutations each turn a test red.
+- CI on #173 (run 50647174941): one red, `perf-budget` "old design, en: prog draws … 3.1 copies (budget 3)", twice alone. The PR changes no file the browser loads (worker/, worker tests, docs, wrangler.toml); locally the same test passes on main and on the branch (that line reads 1.6–3.0 on both), and the last finished main run on the PR's base (49661619457, 4d9b64d9) was green. A timing margin on the runner, not this diff; not re-run.
+- Open: whether 7 days / $5 suit real sign-up traffic (no data yet).
+
 ## Batch programme (15 Dec, Ivan: "add a workflow_dispatch workflow ... opens a PR with the results, plus a cost line"; "Stop the whole programme at $90 spent.")
 - `.github/workflows/batch.yml` (dispatch only: job, mode pilot|full, batch_id to resume) → `scripts/batch/run.js` → PR `batch/<job>-<mode>-<run_id>`, no auto-merge, `docs/batch/**` only (`publish.sh` refuses anything else; falls back to the compare link if GITHUB_TOKEN may not open PRs).
 - Jobs (`scripts/batch/jobs/`): catalogue (alias muscles, Sonnet), strings (en+uk review, Sonnet; plus `mix-scan.js` and `mix-render.js` at $0), sources (Opus + web_search/web_fetch), stores (Sonnet per item + one Opus judgement, two batches), food (script + Haiku), formulas (Opus), texts (Sonnet on script-picked candidates). No security job: the repo is public.
