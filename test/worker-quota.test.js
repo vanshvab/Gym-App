@@ -20,7 +20,8 @@ t('one account cannot flood a friend with messages: 60 in 10 minutes, then wait'
   const W=await boot(), a=W.user('anna'), b=W.user('bjorn');
   await friends(W,a,b);
   for(let i=0;i<60;i++)is((await W.call('POST','messages',{to:'bjorn',body:'hei '+i},a)).status,200,'message '+(i+1));
-  is((await W.call('POST','messages',{to:'bjorn',body:'one more'},a)).status,429,'the 61st');
+  const r61=await W.call('POST','messages',{to:'bjorn',body:'one more'},a);
+  is([r61.status,r61.data.error],[429,'social.many'],'the 61st, as a code the app words in the reader\'s language');
   is(W.DB.db.prepare('SELECT COUNT(*) n FROM messages').get().n,60,'not stored');
   is((await W.call('POST','messages',{to:'anna',body:'svar'},b)).status,200,'the other person still writes');
   age(W,a,11*MIN);

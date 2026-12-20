@@ -54,6 +54,11 @@ const CYR=/[А-Яа-яЇїІіЄєҐґ]/;
       reply=r=>r.fulfill({status:500,contentType:'application/json',body:JSON.stringify({error:'Внутрішня помилка'})});
       const e=await call(); ok(e.code==='server',JSON.stringify(e)); ok(e.msg!=='Внутрішня помилка'&&lang_ok(e.msg),e.msg);
     });
+    await t(lang+': a per-person limit (429 social.many) is a sentence in '+lang+', and the code stays',async()=>{
+      reply=r=>r.fulfill({status:429,contentType:'application/json',body:JSON.stringify({error:'social.many'})});
+      const e=await call(); ok(e.code==='social.many'&&e.status===429,JSON.stringify(e));
+      ok(e.msg!=='social.many'&&lang_ok(e.msg)&&/later|пізніше/.test(e.msg),e.msg);
+    });
     await t(lang+': a 502 the server explains keeps the server\'s explanation',async()=>{
       const said='Лист не вдалось надіслати. Це не твоя помилка — пошта застосунку не відповідає. Спробуй за кілька хвилин.';
       reply=r=>r.fulfill({status:502,contentType:'application/json',body:JSON.stringify({error:said})});

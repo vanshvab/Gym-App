@@ -284,7 +284,8 @@ const tooMany = () => bad('Забагато запитів з цієї мере�
    - bytes: 32 MB of payload an account;
    - newPerDay: 5,000 new sessions in 24 hours (a 5-year import in one day, twice). */
 const WK_LIMITS = { perRequest: 50, payload: 16 * 1024, rows: 20000, bytes: 32 * 1024 * 1024, newPerDay: 5000 };
-const tooManyMine = () => bad('Забагато за короткий час. Спробуй пізніше', 429);
+/* A code, worded on the phone (data/api.js SRV_SAY → strings net.tooMany). */
+const tooManyMine = () => json({ error: 'social.many' }, 429);
 
 async function consumeCode(env, email, code) {
   const day = await env.DB.prepare(
