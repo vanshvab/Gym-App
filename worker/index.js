@@ -20,6 +20,7 @@ import { accountRoute } from './account.js';
 import { consentRoute, consentGranted } from './consent.js';
 import { ageRoute, accountAge, MINOR_SYSTEM, minorScreen, minorSignal, minorLog } from './age.js';
 import { safetyRoute, safetyTables, notBlockedSql, blockBetween, isOwner, notHiddenSql, modRefusal } from './safety.js';
+import { photoRoute, photoResolve, heldCount, sexualText } from './moderation.js';
 import { inviteRoute, inviteWho, socialWithin, PENDING_OUT_MAX } from './invite.js';
 import { socialRoute, socialTables, canSeeWorkouts, followRequests, followStateOf, canMessage, chatStateOf, chatRequests } from './social.js';
 import { reactRoute, reactionsFor } from './reactions.js';
@@ -1351,6 +1352,8 @@ function postRow(r, me, chat, whole) {
 /* Who may see a workout: oneself, a friend, an accepted follower (worker/social.js). */
 const canSee = (env, a, b) => canSeeWorkouts(env, a, b, areFriends);
 const SAFETY_DEP = { areFriends, canSee, ownerAlert };
+/* 18+ moderation of the photos others see (worker/moderation.js): the same ledger, ceilings and cache as every AI call. */
+const MOD_DEP = { aiTables, aiReserve, aiSettle, aiRelease, aiCost, ageOf: (env, id) => accountAge(env, id, stateProfile) };
 /* Invite links and the exact-nickname lookup (worker/invite.js, 🎨F; for 🛡 review). */
 const INVITE_DEP = { areFriends, followState: followStateOf, chatState: chatStateOf, notifyFriend: async (env, uid, me, origin) => {
   try { await notify(env, uid, { kind: 'friend', title: me.name || me.handle, body: L('Тепер ви друзі', 'You are now friends'), tag: 'fr-' + me.handle, url: '/?open=friends' }, origin); } catch (e) {}
@@ -1463,8 +1466,10 @@ const ROUTES = checkRoutes([
   /* --- everything below needs a session --- */
 
   /* --- the profile photo friends see (worker/avatar.js) --- */
-  { method: ['POST', 'DELETE'], path: 'avatar', auth: 'user', handler: async ({ env, p, method, body, me }) => avatarRoute(env, me, p, method, body, areFriends) },
-  { method: 'GET', path: /^avatar\/.+$/, auth: 'user', handler: async ({ env, p, method, body, me }) => avatarRoute(env, me, p, method, body, areFriends) },
+  { method: ['GET', 'POST', 'DELETE'], path: 'avatar', auth: 'user', handler: async ({ env, p, method, body, me }) => avatarRoute(env, me, p, method, body, areFriends, MOD_DEP) },
+  { method: 'GET', path: /^avatar\/.+$/, auth: 'user', handler: async ({ env, p, method, body, me }) => avatarRoute(env, me, p, method, body, areFriends, MOD_DEP) },
+  /* --- a workout's photo, through the 18+ check (worker/moderation.js) --- */
+  { method: ['GET', 'POST'], path: 'photo', auth: 'user', handler: async ({ env, url, method, body, me }) => photoRoute(env, me, method, body, url, MOD_DEP) },
 
   /* --- deleting the account and everything about the person (worker/account.js) --- */
   /* --- Garmin Connect (worker/garmin.js, docs/GARMIN.md) --- */
@@ -1493,6 +1498,7 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'reports/resolve', auth: 'user', handler: async ({ env, p, method, body, me }) => safetyRoute(env, me, p, method, body, SAFETY_DEP) },
   /* What the owner decided about me, with the rule and where to appeal (DSA Art. 17). */
   { method: ['GET', 'POST'], path: 'mod/notice', auth: 'user', handler: async ({ env, p, method, body, me }) => safetyRoute(env, me, p, method, body, SAFETY_DEP) },
+  { method: 'POST', path: 'reports/photo', auth: 'user', handler: async ({ env, body, me }) => isOwner(env, me) ? photoResolve(env, body) : fail('report.owner', 403) },
   /* Invite links (one per person, revocable), accepting one, and looking a person up by exact nickname (worker/invite.js). */
   { method: ['GET', 'POST'], path: 'invite/link', auth: 'user', handler: async ({ env, url, p, method, body, me }) => inviteRoute(env, me, p, method, body, url, INVITE_DEP) },
   /* public: who is behind an invite link, shown before the person has an account (worker/invite.js) */
@@ -1685,6 +1691,8 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'me', auth: 'user', handler: async ({ env, body, me }) => {
     const name = str(body.name, 40) || null;
     let handle = str(body.handle, 60).toLowerCase();
+    /* Others read both: nothing clearly sexual (worker/moderation.js). */
+    if (sexualText(name) || sexualText(handle && handle.replace(/_/g, ' '))) return fail('text.sexual');
     if (handle && handle !== me.handle) {
       if (!validHandle(handle)) return bad('Нікнейм: 3–20 символів, латиниця, цифри, _');
       const taken = await env.DB.prepare('SELECT 1 FROM users WHERE handle = ?1').bind(handle).first();
@@ -1750,15 +1758,20 @@ const ROUTES = checkRoutes([
          sets=excluded.sets, payload=excluded.payload
        WHERE workouts.user_id = excluded.user_id`
     );
+    /* A title friends would read that is clearly sexual is not shared: the
+       workout is, under no title (worker/moderation.js). The sync runs in the
+       background, so the answer names them (`untitled`) rather than failing the batch. */
+    const untitled = valid.filter(w => sexualText(str(w.title, 120)) || sexualText(str(w.meso, 60))).map(w => str(w.id, 40));
     const batch = fit.map(([w, payload]) => stmt.bind(
       str(w.id, 40), me.id, str(w.date, 10),
-      str(w.title, 120), str(w.meso, 60),
+      untitled.includes(str(w.id, 40)) ? '' : str(w.title, 120), untitled.includes(str(w.id, 40)) ? '' : str(w.meso, 60),
       w.week | 0, w.duration_min | 0, +w.volume_kg || 0, w.sets | 0,
       payload, now()
     ));
     if (batch.length) await env.DB.batch(batch);
-    if (over.length) return json({ error: 'workouts.full', saved: batch.length, refused: [...theirs], over }, 429);
-    return json({ saved: batch.length, refused: [...theirs] });
+    const extra = untitled.length ? { untitled } : {};
+    if (over.length) return json({ error: 'workouts.full', saved: batch.length, refused: [...theirs], over, ...extra }, 429);
+    return json({ saved: batch.length, refused: [...theirs], ...extra });
   } },
   /* One published workout taken back by the person who posted it, with what
      friends left on it. Someone else's id, or one that is not there, is 404. */
@@ -1862,6 +1875,7 @@ const ROUTES = checkRoutes([
       const text = String(body.body || '').trim().slice(0, 500);
       if (!text) return bad('Порожній коментар');
       if (!(await socialWithin(env, me, 'comment'))) return tooManyMine();
+      if (sexualText(text)) return fail('text.sexual');
       const id = crypto.randomUUID();
       await env.DB.prepare(
         'INSERT INTO comments (id,workout_id,user_id,body,created_at) VALUES (?1,?2,?3,?4,?5)'
@@ -1901,6 +1915,8 @@ const ROUTES = checkRoutes([
     const nb = await env.DB.prepare('SELECT COUNT(*) AS n FROM blocks WHERE user_id = ?1').bind(me.id).first();
     /* The owner also gets the number of open reports: the friends tab is where they are acted on. */
     const mod = isOwner(env, me) ? await env.DB.prepare("SELECT COUNT(*) AS n FROM reports WHERE status = 'open'").first() : null;
+    /* ... and the photos held for a person to look at (worker/moderation.js). */
+    if (mod) mod.n += await heldCount(env);
     const { results } = await env.DB.prepare(
       `SELECT f.friend_id, f.status, f.requested_by, f.created_at, u.handle, u.name, u.last_seen, a.v AS ava
        FROM friends f JOIN users u ON u.id = f.friend_id
@@ -2066,6 +2082,7 @@ const ROUTES = checkRoutes([
     const held = await modRefusal(env, me); if (held) return held;
     const text = String(body.body || '').trim().slice(0, 2000);
     if (!text) return bad('Порожнє повідомлення');
+    if (sexualText(text)) return fail('text.sexual');
     const other = await env.DB.prepare('SELECT id FROM users WHERE handle = ?1').bind(h).first();
     if (!other) return bad('Користувача не знайдено', 404);
     if (!(await canMessage(env, me.id, other.id))) return fail('chat.ask', 403);

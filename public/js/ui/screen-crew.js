@@ -758,11 +758,12 @@ async function safUnblock(h,el){
    ban take it too and tell the person why, with where to appeal; dismiss closes. */
 async function safReports(){
   sheet('<div class="safsheet">'+uiStack('<h3>'+esc(t('crew.reports'))+'</h3>',uiWait(t('crew.loading')))+'</div>');
-  let list=null;
-  try{list=(await api('reports')).reports||[]}catch(e){toast(safErr(e),{kind:'warn'});return}
+  let list=null, photos=[];
+  try{const d=await api('reports');list=d.reports||[];photos=d.photos||[]}catch(e){toast(safErr(e),{kind:'warn'});return}
   if(!$('#scrim .safsheet'))return;
   sheet('<div class="safsheet">'+uiStack('<h3>'+esc(t('crew.reports'))+'</h3>',
-    list.length?list.map(r=>'<div class="card safrep'+(r.urgent?' urgent':'')+'" data-rid="'+esc(r.id)+'">'+uiStack(
+    safPhotos(photos),
+    list.length||photos.length?list.map(r=>'<div class="card safrep'+(r.urgent?' urgent':'')+'" data-rid="'+esc(r.id)+'">'+uiStack(
       '<b class="sm">'+(r.urgent?'<span class="pill bad safurgent">'+esc(t('crew.urgent'))+'</span> ':'')+esc(t(SAF_KIND[r.kind]||SAF_KIND.user))+'</b>',
       '<span class="tiny dim">'+esc(t('crew.reportBy',{by:r.by||'—',about:r.about||'—',why:t(SAF_WHY[r.reason]||SAF_WHY.other)}))+
         (r.people>1?' · '+esc(t('crew.people',{n:r.people})):'')+(r.held?' · '+esc(t('crew.held')):'')+'</span>',
@@ -780,6 +781,30 @@ function safResolveAsk(id,action,h){
   confirmSheet(t(action==='ban'?'crew.banQ':'crew.suspendQ',{h:h||'—'}),
     t(action==='ban'?'crew.banWhat':'crew.suspendWhat',{n:MOD_SUSPEND_DAYS}),t(action==='ban'?'crew.ban':'crew.suspend',{n:MOD_SUSPEND_DAYS}),
     function(){safResolve(id,action,null)});
+}
+/* Photos the 18+ check held for a person (worker/moderation.js): the picture,
+   whose and where, what the check leaned to; Allow publishes, Remove takes it. */
+const SAF_HELD={unsure:'crew.mod.unsure',mixed:'crew.mod.unsure'};
+const SAF_CAT={nudity:'crew.mod.cat.nudity',sexual:'crew.mod.cat.sexual',sexual_minor:'crew.mod.cat.sexual_minor',fitness_skin:'crew.mod.cat.fitness_skin',none:'crew.mod.cat.none'};
+function safPhotos(list){
+  if(!list.length)return'';
+  return'<div class="sectitle">'+esc(t('crew.mod.photos'))+'</div>'+list.map(p=>{
+    const k=esc(p.kind)+"','"+esc(p.ref);
+    return'<div class="card safrep safphoto">'+uiStack(
+      '<img class="safpic" alt="'+esc(t('crew.mod.alt'))+'" src="data:image/jpeg;base64,'+esc(p.data)+'">',
+      '<b class="sm">'+esc(t(p.kind==='workout'?'crew.mod.workout':'crew.mod.avatar',{h:p.about||'—'}))+'</b>',
+      '<span class="tiny dim">'+esc(t(SAF_HELD[p.why]||'crew.mod.notrun'))+(SAF_CAT[p.category]?' · '+esc(t(SAF_CAT[p.category])):'')+'</span>',
+      '<div class="k-chips">'+uiBtn(t('crew.remove'),"safPhoto('"+k+"','remove',this)",'danger sm')+
+        uiBtn(t('crew.mod.allow'),"safPhoto('"+k+"','allow',this)",'sm')+'</div>')+'</div>';
+  }).join('');
+}
+async function safPhoto(kind,ref,action,el){
+  try{
+    await uiBusy(el,()=>api('reports/photo',{method:'POST',body:{kind:kind,ref:ref,action:action}}));
+    CREWDATA.friends=undefined;delete CREWBUSY.friends;
+    safReports();
+    if(CREW==='friends')render();
+  }catch(e){toast(safErr(e),{kind:'warn'})}
 }
 async function safResolve(id,action,el){
   try{

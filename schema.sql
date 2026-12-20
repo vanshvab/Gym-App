@@ -307,6 +307,27 @@ CREATE TABLE IF NOT EXISTS avatars (user_id TEXT PRIMARY KEY, data BLOB NOT NULL
 CREATE TABLE IF NOT EXISTS avatar_hits (user_id TEXT NOT NULL, at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_avatar_hits ON avatar_hits(user_id, at);
 
+-- The 18+ check of every photo others can see (worker/moderation.js). A photo
+-- waits here, unpublished, until it has a verdict: allowed ones are copied to
+-- avatars / workout_photos and their bytes dropped from here; blocked ones keep
+-- no bytes; held ones keep them for the owner to look at. One row per place a
+-- photo can be (kind, ref): a newer upload replaces the older one waiting.
+CREATE TABLE IF NOT EXISTS photo_mod (
+  kind       TEXT NOT NULL,          -- 'avatar' (ref = user id) | 'workout' (ref = workout id)
+  ref        TEXT NOT NULL,
+  user_id    TEXT NOT NULL,
+  sha        TEXT NOT NULL,          -- SHA-256 of the JPEG's bytes
+  data       TEXT,                   -- base64, only while it waits
+  status     TEXT NOT NULL,          -- 'pending' | 'ok' | 'held' | 'blocked'
+  category   TEXT,                   -- none | fitness_skin | nudity | sexual | sexual_minor | owner
+  why        TEXT,                   -- why it is held: unsure, mixed, down, unset, limit, refused, shape, …
+  at         INTEGER NOT NULL,
+  decided_at INTEGER,
+  PRIMARY KEY (kind, ref)
+);
+CREATE INDEX IF NOT EXISTS idx_photo_mod_status ON photo_mod(status, at);
+CREATE INDEX IF NOT EXISTS idx_photo_mod_user ON photo_mod(user_id);
+
 -- What the person agreed to (worker/consent.js): the account keeping a copy
 -- of their data ('sync') and AI features ('ai'). The decision, when, and the
 -- version of the wording shown. Created by the Worker if missing.
