@@ -48,8 +48,6 @@
  "tab-prog|tap|div.vcticks>span>button.abbr",
  "tab-train|seg|div.bento>div.tile.w2>div.seg",
  "tab-train|tap|div.spread.acthead>div.row>button.iconbtn.sm",
- "ex|seg|div.card.exbody>div#bm5>div.bmsw",
- "ex|tap|div#bm5>div.bmsw>button",
  "nd-sport-gym|tap|div.sechead>button.seclink",
  "tab-prog|seg|div#mechart>div.seg.mech-seg",
  "tab-train|tap|div.sechead>button.seclink"
