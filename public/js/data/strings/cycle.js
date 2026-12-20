@@ -252,7 +252,8 @@ strings('cycle',{
   lgSigned:   ['Ovulation, from your test or temperature','Овуляція — за твоїм тестом чи температурою'],
   /* importing another app's file (C9) */
   impRow:     ['Import from another app','Імпорт з іншого застосунку'],
-  impSub:     ['A Period Calendar backup (.pc), read on this phone','Резервна копія Period Calendar (.pc), читається на цьому телефоні'],
+  /* {app} and {ext} are another app's name and its file type, the same in every language (screen-cycle.js cyImpText). */
+  impSub:     ['A {app} backup ({ext}), read on this phone','Резервна копія {app} ({ext}), читається на цьому телефоні'],
   impReading: ['Reading the file…','Читаю файл…'],
   impTitle:   ['What the file holds','Що є у файлі'],
   impFound:   {en:{one:'{n} period from {a} to {b}',other:'{n} periods from {a} to {b}'},
@@ -267,5 +268,5 @@ strings('cycle',{
   impDone:    {en:{one:'{n} period imported',other:'{n} periods imported'},
                uk:{one:'Імпортовано {n} місячні',few:'Імпортовано {n} місячних',many:'Імпортовано {n} місячних',other:'Імпортовано {n} місячних'}},
   cancel:     ['Cancel','Скасувати'],
-  impBad:     ['This file could not be read. Only a Period Calendar backup (.pc) can be imported for now.','Цей файл не вдалося прочитати. Поки що імпортується лише резервна копія Period Calendar (.pc).'],
+  impBad:     ['This file could not be read. Only a {app} backup ({ext}) can be imported for now.','Цей файл не вдалося прочитати. Поки що імпортується лише резервна копія {app} ({ext}).'],
 });

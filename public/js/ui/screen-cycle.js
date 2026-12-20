@@ -312,7 +312,7 @@ function viewCycle(){
   const hist=cycleList(4);
   if(hist)parts.push(hist);
   parts.push(uiList([uiRow({pic:cyInfoPic(),label:esc(t('cycle.howRow')),sub:esc(t('cycle.howSub')),raw:true,onclick:'cycleHowSheet()',chev:true,cls:'cywrap'}),
-    uiRow({pic:uiPic('drop'),label:esc(t('cycle.impRow')),sub:esc(t('cycle.impSub')),raw:true,onclick:'cycleImportPick()',chev:true,cls:'cywrap',attr:'data-cycle="import"'})]));
+    uiRow({pic:uiPic('drop'),label:esc(t('cycle.impRow')),sub:cyImpText('cycle.impSub'),raw:true,onclick:'cycleImportPick()',chev:true,cls:'cywrap',attr:'data-cycle="import"'})]));
   return uiScreen({title:t('cycle.title'),body:uiBlocks(parts)});
 }
 
@@ -441,6 +441,14 @@ function cyPrivText(){
   return t(typeof signedIn==='function'&&signedIn()&&consentOk('sync')&&consentOk('cycle')?'cycle.privAcc':'cycle.privHere');
 }
 /* Every period, from the history's "All" row. */
+/* The app whose backup is read: its name and file type are the same in every language, marked as a
+   name (translate="no") for the browser and the language sweeps, as Garmin's is. */
+const CY_IMP_APP='Period Calendar', CY_IMP_EXT='.pc';
+function cyImpText(key){
+  return esc(t(key,{app:'\u0001',ext:'\u0002'}))
+    .replace('\u0001','<span translate="no">'+esc(CY_IMP_APP)+'</span>')
+    .replace('\u0002','<span translate="no">'+esc(CY_IMP_EXT)+'</span>');
+}
 function cycleAllSheet(){sheet('<h3>'+esc(t('cycle.history'))+'</h3>'+cycleList(0,true))}
 /* The weight chart's marks, said once under it, and a way into the cycle. */
 function cycleChartNote(pts){
@@ -815,7 +823,7 @@ async function cycleImportRead(file){
   sheet('<h3>'+esc(t('cycle.impTitle'))+'</h3>'+uiWait(t('cycle.impReading')));
   let got=null;
   try{got=await cyiRead(new Uint8Array(await file.arrayBuffer()))}catch(e){got=null}
-  if(!got||!(got.periods||[]).length){sheet('<h3>'+esc(t('cycle.impTitle'))+'</h3><p class="muted sm">'+esc(t('cycle.impBad'))+'</p>');return}
+  if(!got||!(got.periods||[]).length){sheet('<h3>'+esc(t('cycle.impTitle'))+'</h3><p class="muted sm">'+cyImpText('cycle.impBad')+'</p>');return}
   const plan=cyiPlan({periods:PRIV.periods||[],ends:PRIV.ends||{},days:{}},{periods:got.periods,days:{}});
   CYI_PLAN=plan;
   const ss=got.periods.map(function(p){return p.start}).sort();
