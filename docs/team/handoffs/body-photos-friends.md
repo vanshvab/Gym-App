@@ -50,7 +50,7 @@
     client uses it yet), `POST /api/reports/photo` (owner: allow | remove); `GET /api/reports` now carries `photos`
     and lists `sexual` reports first after the urgent ones; the owner's count on the friends tab includes held photos.
   - Words: `sexualText()` — a short en/uk(+ru spellings) list; comments, messages, name and nickname refused with
-    `text.sexual` (api.js turns it into `body.mod.text`); a workout title is shared blank and named in `refused`.
+    `text.sexual` (api.js turns it into `body.mod.text`); a workout title is shared blank and named in `untitled` (`refused` is #159's: ids that are someone else's).
   - Phone: `data/body-photocheck.js` + `domain/photo-nsfw.js` (NSFWJS MobileNetV2 on TF.js, vendored, lazy; blocks only at porn or hentai ≥ 0.97, S131 — calibrated on 873 free-exercise-db photos).
     `avaPush` checks before sending; `settings.avaMod` '' | 'held' | 'blocked' drives the line under the photo in the
     profile sheet (`#avamod`, one insertion in ui/screen-profile.js). Note: tf.min.js needs `regeneratorRuntime`

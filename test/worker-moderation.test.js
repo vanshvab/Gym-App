@@ -267,7 +267,7 @@ async function net(url,init){
   });
   await t('a sexual workout title is not shared: the workout is, without its title, and the answer names it',async function(){
     const r=await W.call('POST','workouts',{workouts:[{id:'wk3',date:'2026-12-03',title:'Pornhub legs',sets:5},{id:'wk4',date:'2026-12-04',title:'Legs',sets:5}]},ivan);
-    is(r.data,{saved:2,refused:['wk3']});
+    is(r.data,{saved:2,refused:[],untitled:['wk3']});
     is(W.DB.db.prepare('SELECT title FROM workouts WHERE id=?').get('wk3').title,'');
     is(W.DB.db.prepare('SELECT title FROM workouts WHERE id=?').get('wk4').title,'Legs');
   });
