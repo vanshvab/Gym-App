@@ -1283,6 +1283,68 @@ html.chat-open nav.tabbar,html.chat-open #wbar{display:none!important}
 .cl-pick{padding-bottom:var(--sp-4)}
 .fava.cl-ava{width:56px;height:56px;font-size:var(--fs-lg)}
 .cl-thrd .fava.cl-ava{width:52px;height:52px}
+/* The post card (ui/screen-crew.js feedCard; Ivan 15 Dec «Ці ок», the Hevy-like feed) */
+.fcard{gap:var(--sp-3);padding:var(--sp-4)}
+.fhead,.ftrow{display:flex;align-items:center;gap:var(--sp-3)}
+.fhead .grow,.ftrow .grow{min-width:0}
+.fhead .fname{display:block;font-size:var(--fs-md);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fhead .fwhen{display:block;color:var(--fg-3);font-size:var(--fs-sm)}
+.fhead .fmenu{flex:none;min-width:var(--tap);justify-content:center;margin:calc(-1 * var(--sp-2)) calc(-1 * var(--sp-2)) calc(-1 * var(--sp-2)) 0}
+.ftrow .ftitle{margin:0;overflow-wrap:anywhere}
+.fpr{flex:none;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:var(--fs-xs);font-weight:600;color:var(--fg-2);background:var(--ctl);border-radius:999px;padding:2px 8px}
+.fmeso{margin:calc(-1 * var(--sp-2)) 0 0;color:var(--fg-3);font-size:var(--fs-xs);overflow-wrap:anywhere}
+.fcols{display:flex;flex-wrap:wrap;column-gap:var(--sp-6);row-gap:var(--sp-2)}
+.fcol{display:flex;flex-direction:column;font-size:var(--fs-xs);color:var(--fg-3)}
+.fcol b{white-space:nowrap;font-size:var(--fs-md);color:var(--fg)}
+.fexl{display:flex;flex-direction:column;gap:var(--sp-2)}
+.fexr{display:flex;align-items:center;gap:var(--sp-3);font-size:var(--fs-sm);color:var(--fg-2)}
+.fexr>span:last-child{min-width:0;overflow-wrap:anywhere}
+.fexr b{color:var(--fg)}
+.fmore{margin:0;color:var(--fg-3);font-size:var(--fs-sm)}
+.ffoot{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);border-top:1px solid var(--line);padding-top:var(--sp-1);margin-bottom:calc(-1 * var(--sp-2))}
+.ffoot .fcount{min-width:0;color:var(--fg-3);font-size:var(--fs-xs)}
+.ffoot .facts{margin:0 calc(-1 * var(--sp-2)) 0 0;gap:0;flex:none}
+.ffoot .fact{min-width:var(--tap);justify-content:center}
+/* Find athletes: the strip on the Feed and its screen */
+.fa-grp{display:flex;flex-direction:column;gap:var(--sp-2)}
+.fa-sech{display:flex;align-items:center;justify-content:space-between;min-height:var(--tap)}
+.fa-sech h3{margin:0;font-size:var(--fs-lg);font-family:var(--font-display);font-weight:800}
+.fa-all{min-height:var(--tap);min-width:var(--tap);padding:0 var(--sp-1);background:none;border:0;color:var(--fg-2);font:inherit;font-size:var(--fs-sm)}
+.hstrip.fa-strip{gap:var(--sp-3);scroll-padding:0;overflow-y:hidden;margin:0;padding:0}
+.fa-pcard{flex:0 0 148px;scroll-snap-align:start;background:var(--tile);border-radius:var(--r);padding:var(--sp-4) var(--sp-3) var(--sp-3);display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);text-align:center}
+.fa-pcard .fava.fa-ava{width:64px;height:64px;font-size:var(--fs-xl)}
+.fa-pcard b{font-size:var(--fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.fa-pcard small{font-size:var(--fs-xs);color:var(--fg-3);min-height:2.5em;line-height:1.25}
+.fa-pcard .k-btn{width:100%;padding:0 var(--sp-3)}
+.k-btn.fa-sec{background:var(--ctl);color:var(--fg)}
+.cl-search.fa-search{background:var(--ctl)}
+.fa-list .fa-row{display:flex;align-items:center;gap:var(--sp-3);min-height:64px;padding:var(--sp-2) var(--sp-4)}
+.fa-list .fa-row+.fa-row{border-top:1px solid var(--line)}
+.fa-row .fava.fa-ava{width:44px;height:44px}
+.fa-row .safmenu,.cl-reqacts .safmenu{flex:none;width:var(--tap);height:var(--tap)}
+.fa-row .grow{min-width:0;display:flex;flex-direction:column}
+.fa-row b{font-size:var(--fs-md);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fa-row small{color:var(--fg-3);font-size:var(--fs-sm)}
+.fa-row .k-btn{flex:none;padding:0 var(--sp-4)}
+.fa-ask,.visgo{display:flex;flex-direction:column;gap:var(--sp-3)}
+.fa-ask{background:var(--tile);border-radius:var(--r);padding:var(--sp-5) var(--sp-4) var(--sp-4)}
+.fa-ask h3{margin:0;font-family:var(--font-display);font-weight:800;font-size:var(--fs-xl);line-height:1.2}
+.fa-ask p{margin:0;color:var(--fg-2);font-size:var(--fs-sm);line-height:1.4}
+.fa-ask .k-btn,.visgo .k-btn{width:100%}
+p.fa-note{margin:0;color:var(--fg-3);font-size:var(--fs-xs);text-align:center}
+.iconbtn.fa-head{width:var(--tap);height:var(--tap);background:none;color:var(--fg)}
+/* Who sees your workouts: two options, the chosen one outlined */
+.visopts{display:flex;flex-direction:column;gap:var(--sp-2);margin-bottom:var(--sp-4)}
+.visteen{margin-bottom:var(--sp-4)}
+.visopt{display:flex;align-items:center;gap:var(--sp-3);min-height:56px;padding:var(--sp-3);border-radius:var(--r-sm);background:var(--ctl);border:2px solid transparent;text-align:left;color:var(--fg);width:100%;font:inherit}
+.visopt.on{border-color:var(--fg)}
+.visopt .grow{min-width:0;display:flex;flex-direction:column;gap:2px}
+.visopt b{font-size:var(--fs-md)}
+.visopt small{color:var(--fg-3);font-size:var(--fs-sm);line-height:1.3}
+.visic{flex:none;color:var(--fg-2);display:flex}
+.visradio{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--fg-3);display:flex;align-items:center;justify-content:center}
+.visopt.on .visradio{border-color:var(--fg)}
+.visopt.on .visradio::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--fg)}
 /* Chats: the search field, the strip of faces, the online dot */
 .cl-search{display:flex;align-items:center;gap:var(--sp-2);width:100%;min-height:var(--tap);padding:0 var(--sp-3);border-radius:var(--r-sm);
   background:var(--tile);color:var(--fg-3);font:inherit;font-size:var(--fs-md);text-align:left}
