@@ -101,6 +101,7 @@ export async function swapRoute(env, me, body, dep) {
    ask for that week gets it back without a call. A failure is not a
    generation — the app shows its own text and may ask again. */
 export const WEEKLY = { maxTokens: 600, maxWords: 200, line: 200, perList: 4 };
+export const WEEKLY_NEW = 2;          // new weekly reports per account in any 7 days
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MUS_RE = /^[a-z_]{2,24}$/;
 const num = (v, max, min) => typeof v === 'number' && isFinite(v) && v >= (min == null ? 0 : min) && v <= (max || 1e5);
@@ -222,6 +223,13 @@ export async function weeklyRoute(env, me, body, dep) {
   const had = await env.DB.prepare('SELECT body FROM ai_weekly WHERE user_id = ?1 AND week = ?2').bind(me.id, d.week).first();
   if (had) { try { return dep.json(Object.assign(JSON.parse(had.body), { stored: true })); } catch (e) {} }
   if (!dep.aiProviders(env).length) return dep.json({ off: true, reason: 'unset' });
+  /* The week is the phone's (its own time zone and report day), so the one
+     generation a week is also held by the server's clock: no more than
+     WEEKLY_NEW new reports in any 7 days — this week's, and one more for a
+     report day moved in between. Another week's date earns no third. */
+  const recent = await env.DB.prepare('SELECT COUNT(*) AS n FROM ai_weekly WHERE user_id = ?1 AND created_at > ?2')
+    .bind(me.id, Date.now() - 7 * 864e5).first();
+  if (recent && recent.n >= WEEKLY_NEW) return dep.json({ off: true, reason: 'week' });
   const r = await dep.aiAsk(env, me, 'weekly', weeklyPrompt(d), { maxTokens: WEEKLY.maxTokens });
   if (r.off) return dep.json(r);
   const out = weeklyParse(r.text, d);

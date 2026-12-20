@@ -30,7 +30,8 @@
    be here, or the screen's Back cannot return to it. */
 const SHEET_RETURN=['setSheet','notifSheet','appSheet','dataSheet','idSheet','gymSheet',
   'planSheet','planFolderSheet','planMoveSheet','peSlot','exMenu','mealMenu','msSheet','actDetail','gxAskSheet',
-  'pfWhenSheet'];   // the food page's When: its New meal is a screen, whose Back comes back here
+  'pfWhenSheet',
+  'histOpen'];      // a finished workout: its Edit is a screen, whose Back comes back here   // the food page's When: its New meal is a screen, whose Back comes back here
 
 let NAVCALL=null;       // the builder drawing a sheet right now: "setSheet()"
 let NAVSELF=null;       // how to draw the open sheet again, or null

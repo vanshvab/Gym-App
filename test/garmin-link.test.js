@@ -74,10 +74,12 @@ const ROWS=[]; F.acts.filter(a=>a.type==='strength').forEach(a=>(a.ex||[]).forEa
    dumbbell biceps curl, 11 weighted seated calf raise, 10 behind-the-back one-arm cable curl, 10 single-arm standing
    cable reverse flye, 9 pull-up, 9 triceps pressdown, 9 reverse-grip barbell curl, 6 barbell biceps curl, 5 incline
    dumbbell bench press, 5 standing Zottman curl, 4 seated dumbbell shoulder press, 4 weighted standing calf raise,
-   3 cable biceps curl, 3 push-up, 3 rope pressdown, 2 crunch, 1 dumbbell biceps curl. */
-t('the fixture is the real history: 680 exercise rows, 474 of them a pair the table names',()=>{
+   3 cable biceps curl, 3 push-up, 3 rope pressdown, 2 crunch, 1 dumbbell biceps curl.
+   475 since 15 Dec (the table checked name by name): + 1 row of barbell hip thrust on floor (1 set, 20 × 60 kg),
+   which is the barbell glute bridge. */
+t('the fixture is the real history: 680 exercise rows, 475 of them a pair the table names',()=>{
   is(ROWS.length,680,'rows: ');
-  is(ROWS.filter(e=>e.cat&&e.sub&&REV[camel(e.cat)+'|'+camel(e.sub)]).length,474,'named by the table: ');
+  is(ROWS.filter(e=>e.cat&&e.sub&&REV[camel(e.cat)+'|'+camel(e.sub)]).length,475,'named by the table: ');
 });
 
 t('a pair the table names is that catalogue movement — checked by hand against GX_MAP',()=>{
@@ -98,7 +100,7 @@ t('every real row: exact only where the table names the pair, unknown for everyt
     else if(!e.cat||e.cat==='UNKNOWN'){is(r.status,'none',(e.cat||'no category')+': ');none++}
     else{is(r.status,'unknown',e.cat+'/'+e.sub+': ');unknown++}
   });
-  is([exact,unknown,none],[474,201,5],'exact, unknown, nothing recorded: ');
+  is([exact,unknown,none],[475,200,5],'exact, unknown, nothing recorded: ');
 });
 
 t('a category with no exercise name (the watch only said "lateral raise") is asked about, not guessed',()=>{

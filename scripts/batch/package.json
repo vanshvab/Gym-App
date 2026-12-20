@@ -1,0 +1,9 @@
+{
+  "name": "overhuman-batch",
+  "private": true,
+  "description": "The batch programme's runner (scripts/batch/run.js). Kept apart from the app, which has no build and no dependencies.",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.21.0"
+  }
+}

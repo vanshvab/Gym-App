@@ -86,7 +86,7 @@ function paceOf(a){
 }
 /* A strength session from a watch is the same session the logger holds, when
    the logger has one that day: counted once, by the logger. */
-const actsIn=(from,to)=>acts().filter(a=>a.date>=from&&a.date<to&&
+const actsIn=(from,to)=>acts().concat(sessCardio(from,to)).filter(a=>a.date>=from&&a.date<to&&
   !(a.type==='strength'&&ST.sessions.some(s=>s.date===a.date)));
 
 /* n, dur, dist: the cardio of the week. A strength session the watch
@@ -175,4 +175,50 @@ function recoveryRead(at){
   const sleepBad=M.some(m=>m.k==='sleep'&&m.lvl==='bad');
   const verdict=(bad>=2||(sleepBad&&(bad+warn)>=2))?'easy':((bad+warn)>=1?'careful':'go');
   return{date:last,age,metrics:M,verdict};
+}
+
+/* ============================================================
+   Cardio done inside a gym workout (audit TRK-8, 15 Dec): 3.2 km / 20 min on
+   the treadmill after the weights was in the session and nowhere else — the
+   week's cardio time, its distance and the triathlon's running all left it
+   out. Every distance block of a logged session is read here as one activity
+   of its discipline, for actsIn() and so for every module that reads the
+   week (Activities, Analytics, Triathlon, the recovery days). It is built on
+   each read and never stored: the session is the record (rule E: one store,
+   modules read each other through selectors, never copies).
+   A watch that recorded the same block is not counted twice: on a day that
+   has a recorded (not typed) activity of the same discipline, the block is
+   left out — the watch's reading is the measured one.
+   ============================================================ */
+const SESS_CARDIO={s_treadmill:'treadmill',s_running:'run',s_stationary_bike:'spin',s_assault_bike:'spin',
+  s_swimming:'swim',s_walk:'walk'};
+const actGroup=t=>t==='treadmill'?'run':(t==='spin'?'bike':t);
+function sessCardioType(ex){
+  if(!ex)return'other';
+  if(SESS_CARDIO[ex.id])return SESS_CARDIO[ex.id];
+  const n=String(ex.name||'');
+  if(/treadmill|доріжк/i.test(n))return'treadmill';           // cyr-ok: a lifter's own exercise names, matched in either language
+  if(/\b(run|running|jog|jogging)\b|біг/i.test(n))return'run';  // cyr-ok: as above
+  if(/bike|biking|cycl|spin|assault|airdyne|велотренажер|велосипед/i.test(n))return'spin'; // cyr-ok: as above
+  if(/swim|плаван/i.test(n))return'swim';                     // cyr-ok: as above
+  if(/\b(walk|walking)\b|ходьб/i.test(n))return'walk';       // cyr-ok: as above
+  return'other';
+}
+function sessCardio(from,to){
+  if(typeof exTrack!=='function'||typeof exById!=='function')return[];
+  const out=[], watch={};
+  acts().forEach(a=>{if(a.source&&a.source!=='manual')watch[a.date+'|'+actGroup(a.type)]=1});
+  ((typeof ST!=='undefined'&&ST.sessions)||[]).forEach(s=>{
+    if(!s||!s.date||s.date<from||s.date>=to)return;
+    (s.entries||[]).forEach((en,i)=>{
+      const ex=exById(en.exId); if(exTrack(ex)!=='dist')return;
+      let km=0,sec=0;
+      (en.sets||[]).forEach(x=>{if(x&&x.done!==false){km+=+x.km>0?+x.km:0;sec+=+x.sec>0?+x.sec:0}});
+      if(!(km>0)&&!(sec>0))return;
+      const type=sessCardioType(ex);
+      if(watch[s.date+'|'+actGroup(type)])return;
+      out.push({id:'sc:'+s.id+':'+i,date:s.date,type:type,dist:Math.round(km*100)/100,dur:Math.round(sec/6)/10,source:'session',sess:s.id});
+    });
+  });
+  return out;
 }

@@ -110,6 +110,15 @@ CREATE TABLE IF NOT EXISTS messages (
 );
 CREATE INDEX IF NOT EXISTS idx_msg_from ON messages(from_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_msg_to   ON messages(to_id, created_at DESC);
+-- One reaction per person per message (worker/reactions.js). Taken back = emoji ''
+-- with a newer `at`, never a DELETE: the later decision wins on every phone.
+CREATE TABLE IF NOT EXISTS reactions (
+  message_id TEXT NOT NULL,
+  user_id    TEXT NOT NULL,
+  emoji      TEXT NOT NULL,
+  at         INTEGER NOT NULL,
+  PRIMARY KEY (message_id, user_id)
+);
 
 -- A session two or more people agree to train at a set time.
 CREATE TABLE IF NOT EXISTS invites (

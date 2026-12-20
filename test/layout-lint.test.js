@@ -103,6 +103,10 @@ const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TA
 const SCREENS=[
   {id:'tab-train', go:"NAV=[];TAB='train'"},
   {id:'tab-food',  go:"NAV=[];TAB='food'"},
+  /* the day's caffeine line under the water card (Ivan, 15 Dec): one espresso at 16:10 is in the state for this
+     one drawing only — the wrapped render takes it out again once the screen is drawn — and only the line is
+     measured, so the rest of the food tab stays the 'tab-food' entry's */
+  {id:'food-caffeine', root:'.cafcard', go:"NAV=[];TAB='food';(function(){var e={id:'caf-lint',date:today(),t:970,name:LANGUAGE()==='en'?'Espresso':'Еспресо',g:30,per:{kcal:1,p:0.1,c:0,f:0}},r0=render;ST.food.log.push(e);render=function(){render=r0;r0.apply(this,arguments);ST.food.log=ST.food.log.filter(function(x){return x!==e})}})()"},
   /* Food → Strategy → Phase: the When card (13 Dec, Ivan's screenshot: half columns, the wheel squeezed). */
   {id:'phase',     go:"NAV=[];phaseSheet()", input:'#ph_bf'},
   {id:'tab-prog',  go:"NAV=[];TAB='prog'"},
@@ -131,6 +135,8 @@ const SCREENS=[
   {id:'bpCam',     go:"ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];NAV=[{screen:'body'},{screen:'bpCam'}]"},
   {id:'erase',     go:"NAV=[{screen:'erase',params:{to:''}}]", input:'#er_code'},
   {id:'history',   go:"NAV=[{screen:'history'}]"},
+  /* Edit a finished workout (audit TRK-6): fields, set rows, the Save bar. */
+  {id:'sessEdit',  go:"NAV=[{screen:'history'},{screen:'sessEdit',params:{id:ST.sessions[0].id}}]", input:'#se_w_0_0'},
   {id:'learn',     go:"NAV=[{screen:'learn'}]"},
   {id:'strategy',  go:"NAV=[{screen:'strategy'}]"},
   {id:'weekly',    go:"NAV=[{screen:'weekly'}]"},
@@ -156,6 +162,9 @@ const SCREENS=[
   {id:'weeklyApplied',go:"const m=ST.mesos.find(x=>x.active);if(m.weeks<6){m.weeks=6;m.days.forEach(d=>d.slots.forEach(s=>{while(s.ws.length<6)s.ws.push(s.ws[s.ws.length-1])}))}NAV=[{screen:'weekly'}];render();const d=weeklyDecisions(weeklyFacts(weeklyWindow(new Date()).from))[0];if(d)weeklyApplyTap(d.id)"},
   {id:'search-exercises', go:"NAV=[{screen:'exList',params:{}}];openSearch('exlist');"},
   /* Location in the profile (Ivan, 14 Dec): the screen, a country proposed, its two searches */
+  {id:'chat-rx', go:"ST.settings.newDesign=true;NAV=[{screen:'crew'},{screen:'chat'}];const n=Date.now();CHAT={id:'x',handle:'masha',data:{with:{name:'Masha',handle:'masha'},messages:[{id:'a',at:n-90000,mine:false,body:'New record today: 140 for 3',reactions:[{handle:'ivan',emoji:'🔥',at:n,mine:true},{handle:'masha',emoji:'💪',at:n,mine:false}]},{id:'b',at:n-1000,mine:true,body:'Wow',reactions:[{handle:'masha',emoji:'👍',at:n,mine:false}]}]},pending:[],draft:''}", root:'#chatv'},
+  {id:'chat-rxbar', go:"ST.settings.newDesign=true;NAV=[{screen:'crew'},{screen:'chat'}];const n=Date.now();CHAT={id:'x',handle:'masha',data:{with:{name:'Masha',handle:'masha'},messages:[{id:'a',at:n-90000,mine:false,body:'New record today: 140 for 3'},{id:'b',at:n-1000,mine:true,body:'Wow'}]},pending:[],draft:''};setTimeout(function(){clRxOpen('a')},0)", root:'#chatv'},
+  {id:'friend',    go:"CREWDATA.friends={friends:[{handle:'masha',name:'Masha Kovalenko-Sydorenko',status:'accepted',since:Date.now()-9e8,last_seen:Date.now()}]};CREWDATA.feed={feed:[{id:'w1',handle:'masha',date:'2026-12-06',title:'Legs · heavy day',duration_min:62,sets:18,volume_kg:9840},{id:'w2',handle:'masha',date:'2026-12-04',title:'Chest and back',duration_min:55,sets:16,volume_kg:7210}]};NAV=[{screen:'crew',params:{}},{screen:'friend',params:{handle:'masha'}}]"},
   {id:'location', go:"ST.profile.loc={country:'NO',city:'Oslo',cityUk:'Осло',cityId:3143244,source:'pick',confirmed:1,at:1,checkedAt:Date.now()};NAV=[{screen:'loc',params:{}}]"},
   {id:'location-proposed', go:"ST.profile.loc={country:'NO',city:'Oslo',cityUk:'Осло',cityId:3143244,source:'pick',confirmed:1,at:1,checkedAt:Date.now()};NAV=[{screen:'loc',params:{cc:'SE'}}]"},
   {id:'search-city', go:"NAV=[{screen:'search',params:{id:'locCity',cc:'NO'}}]"},

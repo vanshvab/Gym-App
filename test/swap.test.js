@@ -189,6 +189,85 @@ t('the finished session keeps the mark, and the plan sees a swap',()=>{
   const s=A.ST.sessions.find(x=>x.id==='d');
   is(s.entries[0].was,'s_bench_press','the history lost the mark');
 });
+/* Ivan, 15 Dec: he logged incline bench, did flat, swapped the exercise — and
+   «то, що я заповнюю, воно просто стирає». In place (a correction) a weight he
+   typed and has not ticked stays; a weight the logger suggested (s.as.w) or an
+   empty one takes the new movement's suggestion. A real substitution ('keep')
+   still takes the suggestion: load does not carry between movements. */
+const sugFor=(d,id)=>{const m=A.ST.mesos.find(x=>x.id===d.mesoId),en=d.entries[0];
+  return A.suggestLoad(id,m,d.week,{dayIdx:d.dayIdx,lo:en.tgt.lo,hi:en.tgt.hi,rec:en.rec})};
+t('a weight typed before swapping the exercise was replaced by the suggestion',()=>{
+  const d=freshDraft(), en=d.entries[0], to='s_incline_dumbbell_press';
+  const sg=sugFor(d,to); ok(sg&&sg.w>0&&sg.w!==77.5,'the fixture gives no distinct suggestion for '+to+': '+JSON.stringify(sg));
+  en.sets[0].done=true; en.sets[0].reps=8;
+  en.sets[1].w=77.5; en.sets[1].reps=8; en.sets[1].as={w:false,reps:false};   // typed, not ticked
+  en.sets[2].w=80; en.sets[2].as={w:true,reps:false};                          // the logger's suggestion
+  is(A.draftSwap(d,0,to,'all'),0);
+  is(en.sets[0].w,80,'a done set changed');
+  is([en.sets[1].w,en.sets[1].reps,!!en.sets[1].done],[77.5,8,false],'the typed weight was replaced');
+  is(en.sets[1].as.w,false,'the typed weight is drawn as a suggestion');
+  is([en.sets[2].w,en.sets[2].as.w],[sg.w,true],'a suggested weight was kept from the old movement');
+});
+t('with no set done, a typed weight survives the swap too; an empty one takes the suggestion',()=>{
+  const d=freshDraft(), en=d.entries[0], to='s_incline_dumbbell_press', sg=sugFor(d,to);
+  en.sets[0].w=70; en.sets[0].as={w:false,reps:false};
+  en.sets[1].w=''; en.sets[1].as={w:false,reps:false};
+  is(A.draftSwap(d,0,to),0);
+  is(en.sets[0].w,70,'the typed weight was replaced');
+  is(en.sets[1].w,sg.w,'an empty weight did not take the suggestion');
+});
+t('a real substitution ("keep what\'s done") gives the new movement the suggestion, not the old typed weight',()=>{
+  const d=freshDraft(), en=d.entries[0], to='s_incline_dumbbell_press', sg=sugFor(d,to);
+  en.sets[0].done=true; en.sets[0].reps=8;
+  en.sets[1].w=77.5; en.sets[1].as={w:false,reps:false};
+  const at=A.draftSwap(d,0,to,'keep');
+  is(d.entries[at].sets.map(s=>s.w),[sg.w,sg.w],'the old movement\'s weight was carried to a different movement');
+});
+/* Ivan, 15 Dec: «якщо я… виконав жим штанги на лаві, а у мене жим гантелей…
+   натискаю не та вправа… замінюю, і всі підходи повинні перенестися туди».
+   "Logged the wrong exercise" is a correction: every set moves in place, the
+   done ones exactly as logged; it is not a swap, so no "instead of" mark. Any
+   other reason with sets done keeps them where they were done, with no
+   question asked (the two-option sheet went: «Навіщо мені 2 варіанти?»). */
+t('a bench press logged as the wrong exercise lost its done sets when replaced',()=>{
+  const d=freshDraft(), n=d.entries.length, en=d.entries[0], to='s_dumbbell_bench_press';
+  is(en.exId,'s_bench_press','the fixture changed: day 1 opens with the bench press');
+  en.sets[0].done=true; en.sets[0].w=80; en.sets[0].reps=8; en.sets[0].rir=2;
+  en.sets[1].done=true; en.sets[1].w=82.5; en.sets[1].reps=7; en.sets[1].rir=1;
+  en.sets[2].w=77.5; en.sets[2].as={w:false,reps:false};                       // typed, not ticked
+  const how=A.swapHow(en,'wrong');
+  is(how,'wrong','the reason did not decide a correction');
+  is(A.draftSwap(d,0,to,how),0,'not in place');
+  is(d.entries.length,n,'a movement was added');
+  is(d.entries[0].exId,to);
+  is(d.entries[0].sets.map(s=>[!!s.done,s.w,s.reps,s.rir]),[[true,80,8,2],[true,82.5,7,1],[false,77.5,'','']],'the sets did not move as logged');
+  ok(d.entries.slice(1).every(e=>e.exId!=='s_bench_press'||e.sets.every(s=>!s.done)),'the done sets stayed under the bench press');
+  is(d.entries[0].was,null,'a corrected log reads as a swap ("instead of")');
+});
+t('a wrong log corrected after a real swap keeps the slot\'s planned movement as the mark',()=>{
+  const d=freshDraft(), en=d.entries[0];
+  A.draftSwap(d,0,'s_machine_chest_press');                     // a real swap, nothing done
+  is(en.was,'s_bench_press');
+  en.sets[0].done=true; en.sets[0].reps=8;
+  is(A.draftSwap(d,0,'s_dumbbell_bench_press',A.swapHow(en,'wrong')),0);
+  is(en.was,'s_bench_press','the correction lost what the plan had');
+  is(A.draftSwap(d,0,'s_bench_press',A.swapHow(en,'wrong')),0);
+  is(en.was,null,'corrected back to the planned movement still reads as a swap');
+});
+t('the equipment is busy with sets done: they stay under the old movement, no question asked',()=>{
+  const d=freshDraft(), n=d.entries.length, en=d.entries[0], to='s_dumbbell_bench_press';
+  en.sets[0].done=true; en.sets[0].reps=8;
+  const how=A.swapHow(en,'busy');
+  is(how,'keep','busy with a done set did not keep it');
+  is(A.draftSwap(d,0,to,how),1);
+  is(d.entries.length,n+1);
+  is([d.entries[0].exId,d.entries[0].sets.length,!!d.entries[0].sets[0].done],['s_bench_press',1,true]);
+  is([d.entries[1].exId,d.entries[1].sets.length],[to,2]);
+  ['later','gone','hurts','nofeel','plain'].forEach(k=>is(A.swapHow(en,k),'keep',k));
+  const d2=freshDraft();
+  ['busy','gone','hurts','nofeel','plain'].forEach(k=>is(A.swapHow(d2.entries[0],k),'all',k+' with nothing done is not in place'));
+  is(A.swapHow(d2.entries[0],'wrong'),'wrong');
+});
 t('nothing happens for a movement that does not exist or is the same one',()=>{
   const d=freshDraft();
   is(A.draftSwap(d,0,'s_nope'),-1); is(A.draftSwap(d,0,'s_bench_press'),-1); is(A.draftSwap(d,99,'s_squat'),-1);
