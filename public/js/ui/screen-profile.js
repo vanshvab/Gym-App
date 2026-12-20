@@ -65,19 +65,17 @@ function viewMe(){
   if(!nd)h+=historyStrip();
   return h;
 }
-/* More · «Needs you»: what the More tab's number is made of, one row each, so the number on the
-   tab has a place on the screen that says what it is. In the new design the Body tile that carried
-   the measurement check-in is gone from More, and the tab's 1 had no visible source (Ivan, 20 Dec,
-   variant A). Each row reads the selector pulseTotal() adds up (data/pulse.js), so the rows' badges
-   always come to the tab's number; nothing waiting, no section. */
+/* More · «Needs you»: what the More tab's badge is made of, one row each, so the number on the tab
+   has a place on the screen that says what it is (Ivan, 20 Dec, variant A). The rows are the More
+   tab's list from tabNeeds (ui/pulse-ui.js), the same list its badge adds up; nothing waiting, no
+   section. The measurement check-in is Health's (its card there), never More's (Ivan, 20 Dec:
+   «тільки в Health його можна робити»). */
+const ME_NEED={friends:['userPlus','profile.req','profile.reqN'],chats:['comment','profile.msg','profile.msgN'],invites:['calendar','profile.inv','profile.invN']};
 function meNeeds(){
-  const rows=[], ms=pulseMs();
-  if(ms)rows.push(uiRow({pic:uiPic('ruler'),raw:true,label:esc(t('profile.msDue')),sub:esc(t('profile.msSub')),
-    onclick:'msSheet()',cls:'k-wrapv',attr:'data-need="ms"',end:badge(ms),chev:true}));
-  [['friends','userPlus','profile.req','profile.reqN'],['chats','comment','profile.msg','profile.msgN'],['invites','calendar','profile.inv','profile.invN']].forEach(function(x){
-    const n=pulseOf(x[0]);
-    if(n)rows.push(uiRow({pic:uiPic(x[1]),raw:true,label:esc(t(x[2])),onclick:"setCrew('"+x[0]+"');go('crew')",cls:'k-wrapv',
-      attr:'data-need="'+x[0]+'" aria-label="'+esc(t(x[3],{n:n}))+'"',end:badge(n),chev:true}));
+  const rows=tabNeeds('me').filter(function(x){return ME_NEED[x.k]}).map(function(x){
+    const d=ME_NEED[x.k];
+    return uiRow({pic:uiPic(d[0]),raw:true,label:esc(t(d[1])),onclick:"setCrew('"+x.k+"');go('crew')",cls:'k-wrapv',
+      attr:'data-need="'+x.k+'" aria-label="'+esc(t(d[2],{n:x.n}))+'"',end:badge(x.n),chev:true});
   });
   return rows.length?uiBlocks([uiStack(uiList(rows,t('profile.needs')))]):'';
 }

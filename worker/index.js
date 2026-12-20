@@ -1590,11 +1590,15 @@ const ROUTES = checkRoutes([
 
   /* --- what is waiting: the counts behind every badge, in one cheap call --- */
   { method: 'GET', path: 'pulse', auth: 'user', handler: async ({ env, me }) => {
+    /* The unread count keeps to what the thread shows, as the preview below does: a message held
+       for moderation or across a block lit the More badge and could never be found (Ivan, 20 Dec). */
+    await safetyTables(env);
     const r = await env.DB.prepare(
       `SELECT
          (SELECT COUNT(*) FROM friends WHERE user_id=?1 AND status='pending' AND requested_by<>?1) AS requests,
          (SELECT COUNT(*) FROM messages WHERE to_id=?1 AND read_at IS NULL
-            AND from_id IN (SELECT friend_id FROM friends WHERE user_id=?1 AND status='accepted')) AS unread,
+            AND from_id IN (SELECT friend_id FROM friends WHERE user_id=?1 AND status='accepted')
+            AND ${notBlockedSql('messages.from_id', '?1')} AND ${notHiddenSql('message', 'messages.id', 'messages.from_id', '?1')}) AS unread,
          (SELECT COUNT(*) FROM invite_guests g JOIN invites i ON i.id=g.invite_id
             WHERE g.user_id=?1 AND g.status='pending' AND i.cancelled_at IS NULL AND i.starts_at>?2) AS invites`
     ).bind(me.id, now()).first();
@@ -2121,7 +2125,7 @@ const ROUTES = checkRoutes([
     const { results } = await env.DB.prepare(
       `SELECT id, from_id, body, created_at FROM messages
        WHERE ((from_id=?1 AND to_id=?2) OR (from_id=?2 AND to_id=?1)) AND ${notHiddenSql('message', 'messages.id', 'from_id', '?1')}
-       ORDER BY created_at DESC LIMIT 100`
+       ORDER BY created_at DESC, rowid DESC LIMIT 100`
     ).bind(me.id, other.id).all();
     await env.DB.prepare('UPDATE messages SET read_at=?1 WHERE from_id=?2 AND to_id=?3 AND read_at IS NULL')
       .bind(now(), other.id, me.id).run();

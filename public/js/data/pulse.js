@@ -20,8 +20,8 @@ let PULSE={requests:0,unread:0,invites:0,last:null}, PULSEPRIMED=false, PULSELAS
 const pulseOf=k=>signedIn()?({chats:PULSE.unread,friends:PULSE.requests,invites:PULSE.invites}[k]||0):0;
 /* The measurement check-in being due counts as one (not while the first run is still asking). */
 const pulseMs=()=>typeof msIsDue==='function'&&!(typeof onboardStep==='function'&&onboardStep())&&msIsDue()&&msSet().on?1:0;
-/* The More tab's number. More · «Needs you» draws one row per part of it, from these same
-   selectors, so the rows add up to it (ui/screen-profile.js meNeeds). */
+/* Everything that waits, all tabs together: the app icon's number. Which tab shows which part is
+   tabNeeds (ui/pulse-ui.js), built from these same selectors. */
 const pulseTotal=()=>pulseOf('friends')+pulseOf('chats')+pulseOf('invites')+pulseMs();
 let PULSEBUSY=false;
 async function pulse(){

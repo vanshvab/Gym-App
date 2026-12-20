@@ -4,8 +4,6 @@ strings('profile',{
   since: ['Member since {date}', 'З нами з {date}'],
   /* More · «Needs you»: one row per part of the More tab's number (ui/screen-profile.js meNeeds). */
   needs: ['Needs you', 'Чекає на тебе'],
-  msDue: ['Measurements due', 'Час замірів'],
-  msSub: ['Tape and three photos · due today', 'Сантиметр і три фото · сьогодні'],
   req:   ['Friend requests', 'Запити в друзі'],
   msg:   ['New messages', 'Нові повідомлення'],
   inv:   ['Workout invites', 'Запрошення на тренування'],

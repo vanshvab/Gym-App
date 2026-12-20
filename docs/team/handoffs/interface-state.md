@@ -59,20 +59,20 @@ Updated 15 Dec 2026 (session of the Location ticket).
 - The privacy text is unreviewed by a lawyer (L1, L3, L4 of the spec are in `docs/legal-questions.md`).
 - The 1.56 MB city list is fetched on demand; whether the service worker should cache it was not decided.
 
-## More · «Needs you» (20 Dec)
+## Tab badges: each tab counts what it shows (20 Dec, PR #202)
 
-- Ivan approved variant A (mockup `p1-A`): in the new design More draws «Needs you» / «Чекає на тебе»
-  between the stats and the tiles, only when something waits — one `uiRow` per part of the tab's number:
-  measurements due → `msSheet()`, friend requests / new messages / workout invites → `setCrew(k);go('crew')`.
-- `pulseTotal()` (`data/pulse.js`) is now `pulseOf('friends')+pulseOf('chats')+pulseOf('invites')+pulseMs()`;
-  `meNeeds()` (`ui/screen-profile.js`) reads the same four selectors, so the rows always add up to the badge.
-  Old design and the badge are unchanged. Strings: `profile.needs/msDue/msSub/req/msg/inv` + plural
-  `reqN/msgN/invN` (VoiceOver labels with the count).
-- Regression: `test/more-badge-has-a-row.test.js` (each kind of count, en/uk; fails with the section removed).
-- Open: `ui-inventory --grow` on main adds 1540 controls nobody committed and `ia-map --write` then fails on
-  routes not in `docs/redesign/ia.md` — not committed here; the rows only appear when something waits, which
-  the lint's seed does not have.
-- Same PR: a reply lost its quote the moment the next message arrived — `chatTick` (`ui/pulse-ui.js`) took the
-  server's copy whole and the server keeps no reply_to. `chatCarry(old,fresh)` now runs `clKeepReplies` and keeps
-  each message's quote by id from the copy on screen. Regression: `test/reply-keeps-quote.test.js`. This was the
-  race that turned `chat-reply-bubble.test.js` red on CI.
+- Ivan, 20 Dec: «в More досі світиться одиничка… нічого не бачу»; «тільки в Health його можна робити»; «значок має
+  світитися, якщо там щось є. І відноситься до того блоку».
+- One source: `tabNeeds(tab)` / `tabNeedN(tab)` / `tabNeedAll()` (`ui/pulse-ui.js`). Health: the check-in due
+  (`pulseMs()`, its `bodyDue` card). More: friend requests, new messages, workout invites (`pulseOf`), drawn as
+  More · «Needs you» rows (`meNeeds`, variant A). Sport, Food, Analytics: nothing asks today — empty lists, nothing
+  invented. Old design (no Health tab): the check-in stays with More, where its Body tile is.
+- `renderTabs` (`ui/tabs.js`, design zone, one line) draws `badge(tabNeedN(x.id))` on every tab; `appBadge` is
+  `tabNeedAll()`. `pulseTotal()` (`data/pulse.js`, tech zone) is the same sum built from the same selectors.
+- Worker (tech zone, minimal): `/api/pulse` unread keeps to what the thread shows (not held, not across a block);
+  a thread's ties on `created_at` are settled by `rowid` (two sends in one millisecond came back reversed on CI).
+- Chat: `chatCarry` keeps a reply's quote when the 3-second tick takes the server's copy; a tick whose answer comes back after the thread changed on this phone (a report, a send) is dropped, so a reported message never comes back (report-everywhere, 1 in 24).
+- Tests: `tab-badge-has-its-items`, `worker-unread-is-shown`, `worker-thread-order`, `reply-keeps-quote`, `report-stays-gone`.
+- Open: the chat LIST's own per-thread unread still counts a held message; learn proposals carry a badge on
+  their More tile but are not in More's count (not in Ivan's list); `ui-inventory --grow` on main adds 1540
+  controls nobody committed and `ia-map --write` then fails on routes missing from ia.md — not committed.
