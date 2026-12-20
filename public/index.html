@@ -63,6 +63,10 @@
   --fg:#F5F5F7; --fg-2:#B4B4BC; --fg-3:#9A9AA3; --ph:#88888D;
   --accent:#F5F5F7; --accent-2:#F5F5F7; --accent-ink:#08080A; --accent-dim:rgba(245,245,247,.08);
   --hi:#5C9DFF;
+  /* the tick on a filled --ok control (a done set). White where it holds 3:1 for a graphic: light 6.4:1 on #276B48;
+     on the dark theme's #4FC08D white is 2.3:1, so it stays near-black there, 8.7:1 (Ivan, 20 Dec: «Галочки зробити білими
+     для кращого контрасту»). */
+  --ok-ink:#0A0A0B;
   /* water's own blue: the card's capsule (Ivan, 14 Dec: «зроби прогрес бар синім»). Against its track: dark
      4.4:1 (3.4 where the fill fades), light #1a6fd8 3.9:1 (3.0) — 3:1 is the floor for a graphic. */
   --water:#3590f0;
@@ -115,7 +119,7 @@
     --hi:#1F62D6;
     --isl-bg:rgba(255,255,255,.96); --isl-fg:#0B0B0D; --isl-sub:rgba(11,11,13,.6); --isl-well:rgba(11,11,13,.07); --isl-act:#FFFFFF; --isl-edge:rgba(0,0,0,.10); --isl-shadow:.22;
     --ctl:rgba(11,11,13,.06); --ctl-press:rgba(11,11,13,.11); --line-strong:rgba(11,11,13,.16); --seg-on:#FFFFFF;
-    --signal:#55555F; --ok:#276B48; --warn:#7A5A1E; --bad:#8F2F2F; --cool:#4A4A55;
+    --signal:#55555F; --ok:#276B48; --ok-ink:#FFFFFF; --warn:#7A5A1E; --bad:#8F2F2F; --cool:#4A4A55;
     --heat-1:#9a73ff; --heat-2:#804ee8; --heat-3:#662bc7; --heat-4:#4d00a2;
     --zone-0:rgba(11,11,13,.05); --zone-1:rgba(31,98,214,.16); --zone-2:rgba(31,98,214,.30); --zone-3:rgba(163,58,58,.10);
     color-scheme:light;
@@ -129,7 +133,7 @@
   --hi:#1F62D6;
   --isl-bg:rgba(255,255,255,.96); --isl-fg:#0B0B0D; --isl-sub:rgba(11,11,13,.6); --isl-well:rgba(11,11,13,.07); --isl-act:#FFFFFF; --isl-edge:rgba(0,0,0,.10); --isl-shadow:.22;
   --ctl:rgba(11,11,13,.06); --ctl-press:rgba(11,11,13,.11); --line-strong:rgba(11,11,13,.16); --seg-on:#FFFFFF;
-  --signal:#55555F; --ok:#276B48; --warn:#7A5A1E; --bad:#8F2F2F; --cool:#4A4A55;
+  --signal:#55555F; --ok:#276B48; --ok-ink:#FFFFFF; --warn:#7A5A1E; --bad:#8F2F2F; --cool:#4A4A55;
   --heat-1:#9a73ff; --heat-2:#804ee8; --heat-3:#662bc7; --heat-4:#4d00a2;
   --zone-0:rgba(11,11,13,.05); --zone-1:rgba(31,98,214,.16); --zone-2:rgba(31,98,214,.30); --zone-3:rgba(163,58,58,.10);
   color-scheme:light;
@@ -2483,7 +2487,7 @@ button.prev:active{background:var(--ctl)}
 .rs-all svg{color:var(--fg-3)}
 .setrow .ck{width:40px;justify-self:end;background:var(--ctl);
   display:grid;place-items:center;color:var(--fg-3)}
-.setrow.done .ck{background:var(--ok);color:#0A0A0B;border-color:transparent}
+.setrow.done .ck{background:var(--ok);color:var(--ok-ink);border-color:transparent}
 
 /* ---- bars ---- */
 /* A muscle's week against its landmarks.
@@ -3878,7 +3882,25 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 .shareimg{display:block;width:100%;max-width:300px;margin:var(--sp-3) auto 0;
   border-radius:var(--r);border:1px solid var(--line)}
 .sharenote{margin:var(--sp-3) 0 0;text-align:center}
+/* a sentence, not a caption: it wraps (the kit's .k-sub is one line with an ellipsis) */
+.k-sub.sharenote{white-space:normal;overflow:visible;text-overflow:clip}
 .sharebar{margin-top:var(--sp-4)}
+/* The workout card's sheet (Ivan, 15 Dec): the picture at its own ratio, the
+   card and the shape as chips, and which photo. A story is tall, so it is
+   shown smaller than a square to keep the chips in reach. */
+.sharefinbox{display:flex;align-items:center;justify-content:center;width:100%;margin:var(--sp-3) auto 0;
+  border-radius:var(--r);border:1px solid var(--line);background:var(--tile-2);overflow:hidden}
+.sharefinbox.story{max-width:200px;aspect-ratio:9/16}
+.sharefinbox.post{max-width:250px;aspect-ratio:4/5}
+.sharefinbox.square{max-width:270px;aspect-ratio:1/1}
+.sharefinbox .sharefinimg{margin:0;max-width:none;width:100%;height:100%;border:0;border-radius:0}
+.sharephotos{display:flex;gap:var(--sp-2)}
+.sharepic{width:64px;height:64px;border-radius:var(--r-sm);overflow:hidden;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;background:var(--tile-2);color:var(--fg-2);font-size:var(--fs-xs);
+  border:0;padding:0 4px;text-align:center;cursor:pointer}
+.sharepic img{width:100%;height:100%;object-fit:cover}
+.sharepic[aria-pressed="true"]{outline:2px solid var(--fg);outline-offset:2px}
+.sharefin{margin-top:var(--sp-3)}
 
 /* ============================================================
    RADAR — muscle distribution (ui/radar.js, domain/distribution.js).
@@ -4698,6 +4720,8 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/session.js"></script>
 <script src="js/domain/validate.js"></script>
 <script src="js/domain/records.js"></script>
+<script src="js/data/body-things-art.js"></script>
+<script src="js/domain/share-things.js"></script>
 <script src="js/domain/training.js"></script>
 <script src="js/domain/distribution.js"></script>
 <script src="js/domain/session-volume.js"></script>
@@ -4847,6 +4871,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/night-offer.js"></script>
 <script src="js/ui/volchart.js"></script>
 <script src="js/ui/radar.js"></script>
+<script src="js/ui/share-art.js"></script>
 <script src="js/ui/share-card.js"></script>
 <script src="js/ui/screen-progress.js"></script>
 <script src="js/ui/screen-swap.js"></script>

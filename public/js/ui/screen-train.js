@@ -1297,7 +1297,7 @@ function restSync(){
 function drawRest(){
   const d=ST.draft, left=d?restLeft(d.rest,Date.now()):0;
   const el=$('#rest');
-  if(d&&d.rest&&!left){d.rest=null;save()}
+  if(d&&d.rest&&!left){const go=restOver(d.rest.end);d.rest=null;save();if(go)stimGo()}
   document.body.classList.toggle('hasrest',!!(left&&onLog()));
   if(!left||!onLog()){if(el)el.remove();return left}
   /* The rest is the app bar's first row while it runs (Ivan, 7 Dec: the
@@ -1311,7 +1311,7 @@ function drawRest(){
       '<span class="rtext"><span>'+esc(tr('Відпочинок'))+'</span><b class="num" id="restv"></b></span>'+
       '<button class="rkey" onclick="bumpRest(-15)" aria-label="−15">−15</button>'+
       '<button class="rkey" onclick="bumpRest(15)" aria-label="+15">+15</button>'+
-      '<button class="rkey skip" onclick="skipRest()" aria-label="'+esc(tr('Пропустити'))+'">'+icon('fwd',18)+'</button>'+
+      '<button class="rkey skip" onclick="skipRest(1)" aria-label="'+esc(tr('Пропустити'))+'">'+icon('fwd',18)+'</button>'+
       '<i class="rbar"><i id="rarc"></i></i>';
     const bar=document.querySelector('.appbar'), row=document.getElementById('barRow');
     if(bar&&row)bar.insertBefore(pill,row);else document.body.appendChild(pill)}
@@ -1321,8 +1321,29 @@ function drawRest(){
   if(arc)arc.style.width=(100*left/Math.max(tot,1)).toFixed(1)+'%';
   return left;
 }
-function bumpRest(n){if(!ST.draft)return;ST.draft.rest=restBump(ST.draft.rest,n,Date.now());save();drawRest();renderWorkoutBar();restSync()}
-function skipRest(){if(ST.draft&&ST.draft.rest){ST.draft.rest=null;save()}const el=$('#rest');if(el)el.remove();renderWorkoutBar();restSync()}
+function bumpRest(n){
+  if(!ST.draft)return;
+  const was=ST.draft.rest; ST.draft.rest=restBump(was,n,Date.now());
+  /* −15 past the end ends the rest: the timed set after it starts now. */
+  const go=!!was&&!ST.draft.rest&&restOver(Date.now());
+  save();drawRest();if(go)stimGo();renderWorkoutBar();restSync();
+}
+/* `key`: the › key on the rest row. Only a skip the lifter tapped starts the
+   timed set after it; a rest cleared on the way out of a workout does not. */
+function skipRest(key){
+  let go=false;
+  if(ST.draft&&ST.draft.rest){if(key)go=restOver(Date.now());ST.draft.rest=null;save()}
+  const el=$('#rest');if(el)el.remove();if(go)stimGo();renderWorkoutBar();restSync();
+}
+/* The rest is over at `at`: a timed set next starts its own clock from that
+   moment (domain/session.js stimAfterRest). No sound of its own: the rest's
+   end signal has just played. True when a timer started; the caller saves. */
+function restOver(at){
+  const d=ST.draft, st=stimAfterRest(d,at,Date.now());
+  if(st)d.stimer=st;
+  return!!st;
+}
+function stimGo(){stimDraw();if(typeof renderWorkoutBar==='function')renderWorkoutBar()}
 /* One tick for everything that shows time. Each reading is taken from the
    stored timestamps, so a tick that never came — the phone was locked, the
    tab asleep — costs nothing: the next one is right again. */
@@ -1435,7 +1456,7 @@ function stimTap(ei,si){
   restAudio();      // the tap unlocks the sound the end and the beeps need (iOS)
   if(st&&st.ei===ei&&st.si===si)d.stimer=st.end?stimPause(st,now):stimResume(st,now);
   else{
-    const sec=s.sec>0?+s.sec:(en.tgt&&en.tgt.sec>0?+en.tgt.sec:0);
+    const sec=stimSec(en,s);
     if(!sec){toast(t('stim.none'));return}
     d.stimer=stimStart(sec,now,ei,si);
   }
