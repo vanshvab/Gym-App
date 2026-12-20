@@ -778,6 +778,80 @@ function syncSoon(){
   clearTimeout(SYNCT); SYNCT=setTimeout(()=>syncNow(false),4000);
 }
 
+/* ---------- whose data this phone holds ----------
+   Ivan, 20 Dec 2026: «Дані акаунта ніколи не переходять в інший акаунт. Якщо ти виходиш з
+   акаунта А й входиш у Б, на телефоні з'являються лише дані Б. Дані А лишаються на сервері
+   в А й повертаються, коли ти знову входиш в А. Записи, зроблені без входу, ідуть у перший
+   акаунт, у який ти увійдеш. Переносити дані можна тільки експортом, вручну.»
+
+   Until then the state on the phone belonged to nobody. Signing out left A's whole state
+   here; signing into B then met a device that had "never synced" (authKeep sets rev 0), so
+   syncCombine joined A's records into B's copy and the push wrote them into B's account —
+   and syncKeepHistory, syncGuardPush and syncPushShrinks, which exist to defend this
+   device's history and decisions, defended A's.
+
+   So the state carries its owner, CL().owner: the account id it belongs to, or '' for
+   nobody (kept in `cloud`, which never syncs: it is this phone's fact about its copy).
+   Undefined is a phone from before the rule; the signed-in account is its owner then, and
+   with nobody signed in it counts as nobody's — the old behaviour, the only one it knew.
+     · signing out: A's changes are sent to A first, and the phone starts over empty and
+       nobody's. Refused, and the person told why, when they cannot be: no connection
+       ('unsynced'), the account keeps no copy ('onlyHere'), a workout running ('workout').
+     · signing in as B over nobody's state: the normal merge takes it into B, once; from
+       then on it is B's.
+     · signing in as B over A's state (a session that expired): A's state is set aside
+       only if A's account already holds all of it; otherwise the sign-in is refused
+       ('other'), because A's token is gone and nothing could send it there.        */
+function syncOwner(){
+  const c=CL();
+  if(c.owner!=null)return String(c.owner);
+  return c.user&&c.user.id!=null?String(c.user.id):'';
+}
+/* Everything here is already in the account: this exact state was the last one sent to
+   it, or taken from it (the same test syncPull uses for "nothing changed here"). */
+function syncSettled(){
+  return !!CL().rev&&CL().hash!=null&&syncHash(JSON.stringify(syncSnapshot()))===CL().hash;
+}
+/* The phone starts over: a blank state that belongs to `owner` ('' = nobody). Only what
+   describes the phone stays — its language and look, the first-run already done, a link
+   opened here and not answered — and the email, so the sign-in form is filled in. The
+   account's bookkeeping goes with the data: the history and decisions this device
+   remembers (CL().hist, CL().dec) are A's and must not guard anything of B's. */
+function syncStartOver(owner,name){
+  const c=CL(), s=ST.settings||{}, keep={lang:s.lang,theme:s.theme};
+  const onboard=ST.onboard, invite=ST.invite;
+  clearTimeout(SYNCT);SYNCT=null;syncRetryClear();
+  ST=blank();
+  Object.keys(keep).forEach(k=>{if(keep[k]!==undefined)ST.settings[k]=keep[k]});
+  ST.onboard=onboard;
+  if(invite!==undefined)ST.invite=invite;
+  ST.cloud={token:null,user:null,synced:{},email:c.email||'',rev:0,hash:null,
+    owner:owner?String(owner):'',ownerName:owner?(name||''):''};
+  syncBaseReset();
+  save();
+}
+/* Before signing out: '' when A's data is safe in A's account (or there is none), else
+   why not. Sends what is waiting first, and waits for it. */
+async function syncLeave(){
+  if(!signedIn())return'';
+  if(ST.draft)return'workout';
+  if(syncEmpty(syncSnapshot()))return'';
+  if(!syncAllowed())return'onlyHere';
+  clearTimeout(SYNCT);SYNCT=null;
+  await syncNow(false);
+  if(!syncAllowed())return'onlyHere';
+  return syncSettled()?'':'unsynced';
+}
+/* An account has just answered a sign-in, before its session is kept: '' to go on (the
+   phone set aside another account's state if it had to), or 'other' to refuse. */
+function syncArrive(user){
+  const was=syncOwner(), who=user&&user.id!=null?String(user.id):'';
+  if(!was||!who||was===who)return'';
+  if(ST.draft||(!syncEmpty(syncSnapshot())&&!syncSettled()))return'other';
+  syncStartOver('');
+  return'';
+}
+
 /* ---------- when each setting was last answered ----------
 
    Turning something OFF is an answer, and the merge could not carry one.

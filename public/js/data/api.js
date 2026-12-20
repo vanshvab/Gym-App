@@ -48,7 +48,14 @@ async function api(path,opts){
      JSON did not come from the Worker, so the server was not reached. */
   const r=await jsonRead(res), data=r.data||{};
   if(res.ok&&!r.json)throw fail('unreachable',apiSay('net.unreachable'),res.status);
-  if(res.status===401&&CL().token){CL().token=null;CL().user=null;save()}
+  /* The session ended without a sign-out: the state stays, and whose it is is written
+     down first (data/sync.js syncOwner) — the user went with the session, and without
+     an owner this state would count as nobody's and join the next account signed into. */
+  if(res.status===401&&CL().token){
+    const u=CL().user;
+    if(CL().owner==null&&u&&u.id!=null){CL().owner=String(u.id);CL().ownerName=u.handle||''}
+    CL().token=null;CL().user=null;save();
+  }
   if(!res.ok){
     const er=data&&data.error, said=typeof er==='string'?er:(er&&typeof er.message==='string'?er.message:'');
     const e=res.status>=500&&(!said||res.status===500)?fail('server',apiSay('net.server'),res.status)
@@ -93,13 +100,21 @@ const signedIn=()=>!!(CL().token&&CL().user);
 /* A session exists, whichever door it came through. The account's data comes
    first (rev 0, no hash): on a second device that is what fills it. */
 function authKeep(r){
-  CL().token=r.token;CL().user=r.user;CL().rev=0;CL().hash=null;save();
+  CL().token=r.token;CL().user=r.user;CL().rev=0;CL().hash=null;
+  /* The state on this phone is now this account's (data/sync.js, syncOwner): one that
+     belonged to nobody goes into it with this sign-in's merge, and only this once. */
+  if(r.user&&r.user.id!=null){CL().owner=String(r.user.id);CL().ownerName=r.user.handle||''}
+  save();
 }
-/* Signed out: this phone forgets the account. The next account on this phone
-   has not been sent the photo yet. */
-function authForget(){
+/* Signed out: this phone forgets the account, and the account's data leaves the phone
+   with it (Ivan, 20 Dec: «Дані А лишаються на сервері в А й повертаються, коли ти знову
+   входиш в А») — the caller has made sure it is all in the account (syncLeave).
+   keepData: the account itself was deleted (ui/screen-erase.js), so its data has nowhere
+   else to be: it stays on the phone and belongs to nobody now. */
+function authForget(keepData){
+  if(!keepData&&typeof syncStartOver==='function'){syncStartOver('');return}
   ST.settings.avaSent='';
-  CL().token=null;CL().user=null;CL().synced={};CL().rev=0;CL().hash=null;save();
+  CL().token=null;CL().user=null;CL().synced={};CL().rev=0;CL().hash=null;CL().owner='';CL().ownerName='';save();
 }
 /* What a nickname may be, in one place, so the screen and the check cannot
    drift apart. The server enforces the same rule; this is here so that the
