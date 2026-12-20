@@ -156,7 +156,13 @@ function judgeSet(s,ctx){
   const p=ctx.p||profileOf([]), thin=p.thin, tgt=ctx.tgt||{};
   const w=+s.w, reps=+s.reps, rir=setRIR(s), flags=[];
   const add=(code,field,msg,fix,hard)=>{const f={code,field,msg,fix:fix||null};if(hard)f.hard=true;flags.push(f)};
-  const peers=(ctx.others||[]).filter(o=>!o.warm&&setFilled(o)&&+o.reps>0);
+  /* The other sets this one is measured against. One that is itself past what
+     anybody lifts or does (oddValue: a mistyped 2058 kg, 8 kg x 205) is already
+     flagged on its own row and says nothing about the rest: Ivan, 20 Dec, 205,
+     205, 2058 kg on a Light day, and 205 was called odd against "around
+     1,131.5 kg" under both correct sets — «Якийсь спам помилками, замість
+     однієї. Проблема лише з одним полем.» */
+  const peers=(ctx.others||[]).filter(o=>!o.warm&&setFilled(o)&&+o.reps>0&&!oddValue(o.w,o.reps,ctx.eq));
   const peerW=median(peers.map(o=>+o.w).filter(x=>x>0));
 
   /* 1. Weight and reps in each other's boxes — the commonest slip there is.
@@ -205,8 +211,13 @@ function judgeSet(s,ctx){
   }
 
   if(!s.warm&&!swapped){
-    /* 4. Against the other sets of this movement today. */
-    if(peerW>0&&w>0&&!jumped&&(w>peerW*1.5||w<peerW*0.5))
+    /* 4. Against the other sets of this movement today. A set is the odd one
+       out only when most of the others disagree with it: with 205, 205 and a
+       mistyped 20, the first 205 has one set beside it and one against it,
+       so it is not the one to question — the 20 is. */
+    const offW=o=>w>+o.w*1.5||w<+o.w*0.5, wPeers=peers.filter(o=>+o.w>0);
+    const outvoted=wPeers.filter(offW).length*2>wPeers.length;
+    if(peerW>0&&w>0&&!jumped&&outvoted&&(w>peerW*1.5||w<peerW*0.5))
       add('today_w','w','Решта сетів сьогодні — близько '+kgStr(peerW)+' кг, а тут '+kgStr(w)+'.',w<peerW*0.5?'warm':null);
     /* More reps than an earlier set at the same load had in it at all: fatigue
        takes reps away between sets, it does not hand them out. An earlier set
