@@ -28,9 +28,12 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   const dishes=()=>ev(()=>dishList().map(d=>({id:d.id,name:d.name,at:typeof d.at})));
   await ev(()=>{ST.food.custom=[];ST.food.log=[];ST.gone={};save();NAV=[];setTab('food');render()});
 
-  await t('Add food shows "My dishes" with Create a dish under the favourites',async()=>{
+  /* Since Ivan's variant C (20 Dec, «Сі давай») a dish is made through Own → Own dish, not a row in the list. */
+  await t('Add food shows "My dishes" under the favourites, and Own offers Own dish',async()=>{
     await ev(()=>addFoodSheet());await settle();
-    eq(await ev(()=>!!document.querySelector('#sres .rcopen')),true,'create row');
+    await ev(()=>foodOwnSheet());await settle();
+    eq(await ev(()=>!!document.querySelector('#scrim .k-row[onclick="openRecipe()"]')),true,'Own dish in Own');
+    await ev(()=>closeSheet());await settle();
     eq(await ev(()=>/My dishes/.test(document.querySelector('#sres').textContent)),true,'section');
   });
   await t('a dish of rice and chicken, 750 g cooked in 3 servings, is saved with an id and a decision stamp',async()=>{
