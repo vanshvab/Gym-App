@@ -147,6 +147,25 @@ const near=(a,b)=>Math.abs(a-b)<=4;
       });
     }
 
+    /* What the person saw (20 Dec): the caffeine card's list → a drink's pencil → the entry, and Back
+       landed on Food with the list gone — CLAUDE.md's one way back says it returns to the list. */
+    await t('caffeine list → edit a drink, Back → the caffeine list again',async function(){
+      await pg.evaluate(function(){if(SHEET)closeSheet();ST.settings.newDesign=false;save();TAB='food';NAV=[];FDAY=null;render()});await settle();
+      const id=await pg.evaluate(function(){const e=cafDrinkAdd('coffee',today());return e&&e.id});
+      must(id,'the coffee was not logged');
+      await pg.evaluate(function(){caffeineInfo(today())});await settle();
+      must(await pg.evaluate(function(){return !!document.querySelector('#scrim .cafed')}),'the caffeine list did not open');
+      await clickIn('#scrim .cafed button:not(.del)');
+      let w=await at();
+      eq([w.nav,w.sheet],[['foodedit'],null],'the pencil opened the entry as a screen');
+      await clickIn('#view .k-back, #view .backlink');
+      w=await at();
+      eq([w.tab,w.nav],['food',[]],'after Back');
+      if(!await pg.evaluate(function(){return !!document.querySelector('#scrim .cafed')}))
+        throw new Error('Back did not return to the caffeine list (the sheet open is "'+w.sheet+'")');
+      await pg.evaluate(function(id){closeSheet();rmFood(id)},id);await settle();
+    });
+
     await t('the browser\'s back returns to the previous screen, then to the parent sheet',async function(){
       await pg.evaluate(function(){if(SHEET)closeSheet();TAB='me';NAV=[];render()});await settle();
       await pg.evaluate(function(){go('body')});await settle();

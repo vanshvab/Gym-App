@@ -1,6 +1,21 @@
 # 🎨 Design Lead — kit and layout (14 Dec 2026, night)
 
 
+## The online mark on a face (20 Dec 2026)
+Ivan, 20 Dec: «Він якийсь незрозуміло працює на кожному елементі… на деяких він transparent, частково на деяких він типу Z-індекс має вищий, ніж сама іконка… Воно має бути всюди виглядати адекватно»; of the picture: «Випускай виправлений значок.»
+- Cause: the outline on a face without a photo (`.avasil`) has a drop-shadow filter, which paints it in a layer above the mark, so the shoulders covered the mark on outline faces and not on photos.
+- `index.html`, one rule by `.cl-dot`: `--dot: clamp(10px,26%,16px)` of the face, bottom-right, `position:relative; z-index:1`, opaque; the ring is a 2.5 px notch masked out of the face (`.cl-face:has(>.cl-dot)>.fava`, mask + composite), so it is whatever surface is behind. Drawn only by `clFace()` (Chats strip and thread rows).
+- Test: `test/online-mark.test.js` (real Worker; uk 13 and en SE, dark and light; on top via elementFromPoint, opacity 1, corner and size ±1 px, the ring's pixel from a real screenshot equals the surface beside the face). Main's CSS put back: 6 fail.
+- Not verified: a real iPhone (mask-composite needs iOS 15.4+).
+
+## Avatars — rounded squares, a gradient and an outline when there is no photo (20 Dec 2026)
+Ivan, 20 Dec: «мені не подобається, реалізація колом, будь-якої аватарки на будь-якому екрані. Треба зробити, прямокутником, з закругленими краями. Всюди.»; then of people with no photo «вони повинні бути якимсь градієнтом… Але в одній гамі»; of the two variants «саме силует людини, а не ініціали. Так виглядає цікавіше.»; of the online dots «Тоді виправляй».
+- `index.html`: `--ava-r:24%` (corner as a share of the side, every size 28–96 px) on `.fava`, `.idav`, `.meava` and their `img`, and on the Chats strip's «+ Add» tile (`.cl-plus`, with `--ava-bg` / `--ava-edge` so it does not blend into the light page). Online dots `.cl-dot` / `.cl-pdot` are rounded squares (30%).
+- No photo: `avaFor()` (`data/avatars.js`) and `avaHtml()` (`screen-profile.js`) draw `avaBlank()` — an inline SVG outline — on `.ag0`–`.ag7`, eight muted gradients picked by `avaTint(handle)` (h=h*31+code, mod 8), so a person has the same one everywhere; your own uses your handle. A photo still replaces it (`hydrateAvas`).
+- The initials are gone from avatars, so two controls whose first line was the letter are now keyed by the name: `test/ui-inventory.renames.json` (tab-me and sheet:profile, "I" → "Ivan").
+- Tests: `test/avatar-friends.test.js` expects the outline on ag2 for `ivan` (worked by hand; checked by shifting the pick).
+- Not verified: Pro Max pictures; SE checked in English only.
+
 ## Tab shortcuts — hold a tab (20 Dec 2026)
 Ivan, 20 Dec: «Затискаючи нижні елементи меню хочеться щоб вилітали шорткати до потрібних трошки схованих функцій»; he approved variant A by sending back its mockup (iOS context menu above the held tab).
 - `ui/tabs.js` (tab shortcuts block): a hold of 450 ms with under 10 px of drift on a tab of the new design's bar opens `#tscmenu` (role=menu) above it with `haptic('heavy')`; the page blurs under `.tsc-scrim`, the bar is raised above it, the held tab lifts, the others dim. Lifting on an item runs it; a tap outside closes it on the lift and swallows the click that follows. A right click / `contextmenu` opens it too. Escape and an outside tap give the focus back to the tab; arrows, Home and End move through the items. With a sheet up nothing opens. The items are the `TSC` table (each calls a function the app already had); `tscRun(tab,k)` moves to the tab first.

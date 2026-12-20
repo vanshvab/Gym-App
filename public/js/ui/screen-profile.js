@@ -35,6 +35,7 @@ function viewMe(){
     '<div><b class="num">'+streak+'</b><span>'+esc(tr('тижнів поспіль'))+'</span></div>'+
     '<div><b class="num">'+(bw?fmtNum(bw.kg)+'<small>'+esc(tr('кг'))+'</small>':'—')+'</b><span>'+esc(tr('вага'))+'</span></div></div>';
   /* the twelve-week chart is in Analytics, the history strip in Sport, Body in Health (R1, R2) */
+  h+=meNeeds();
   const inj=injuries().length, lp=learnProposals().length;
   /* Each thing in one place only. History is the strip below, weight is in
      the chart above, settings are the gear in the header. */
@@ -57,6 +58,21 @@ function viewMe(){
     '<span class="metic">'+(ic.charAt(0)==='<'?ic:icon(ic,20))+'</span>'+badge(n||0)+'<b>'+esc(tr(t))+'</b><span>'+esc(tr(sub))+'</span></button>').join('')+'</div>';
   h+=ndDataGroup();          // Connections + Import and export, one group (ui/screen-connect.js)
   return h;
+}
+/* More · «Needs you»: what the More tab's badge is made of, one row each, so the number on the tab
+   has a place on the screen that says what it is (Ivan, 20 Dec, variant A). The rows are the More
+   tab's list from tabNeeds (ui/pulse-ui.js), the same list its badge adds up; nothing waiting, no
+   section. The measurement check-in is Health's (its card there), never More's (Ivan, 20 Dec:
+   «тільки в Health його можна робити»). */
+const ME_NEED={friends:['userPlus','profile.req','profile.reqN',"setCrew('friends');go('crew')"],chats:['comment','profile.msg','profile.msgN',"setCrew('chats');go('crew')"],
+  invites:['calendar','profile.inv','profile.invN',"setCrew('invites');go('crew')"],learn:['trendUp','profile.learn','learn.props',"go('learn')"]};
+function meNeeds(){
+  const rows=tabNeeds('me').filter(function(x){return ME_NEED[x.k]}).map(function(x){
+    const d=ME_NEED[x.k];
+    return uiRow({pic:uiPic(d[0]),raw:true,label:esc(t(d[1])),onclick:d[3],cls:'k-wrapv',
+      attr:'data-need="'+x.k+'" aria-label="'+esc(t(d[2],{n:x.n}))+'"',end:badge(x.n),chev:true});
+  });
+  return rows.length?uiBlocks([uiStack(uiList(rows,t('profile.needs')))]):'';
 }
 
 /* The chart Hevy keeps at the top of a profile: twelve weeks, one figure at
@@ -146,6 +162,8 @@ function setSheet(){
       '<p class="tiny dim" style="margin:8px 0 0">'+esc(t(fm==='pro'?'food.modeProSub':'food.modeSoftSub'))+'</p></div>'+
     switchRow('Більше вуглеводів у дні тренувань',cc==='on','setCCS2',{sub:'Тижнева сума та сама — змінюється лише розподіл по днях'})+
     switchRow('Трекер води',waterOn(),'setWaterS')+
+    /* the caffeine card under the water (Ivan, 15 Dec: a switch for optional cards; ui/screen-supps.js) */
+    (typeof cafCardOn==='function'?switchRow(t('food.cafSetRow'),cafCardOn(),'setCafCardS',{sub:t('food.cafSetSub')}):'')+
     /* The hours themselves are asked in a sheet of their own: four questions
        with the proposed plan under them reads as help, four more fields in a
        column of settings reads as homework. */
@@ -1028,9 +1046,11 @@ if(typeof uiFormDef==='function')uiFormDef('se',{get title(){return t('sedit.for
    the server that friends see (data/avatars.js, worker/avatar.js). */
 function avaHtml(cls,ini,edit){
   const a=ST.profile.avatar;
-  const inner=a?'<img src="'+a+'" alt="">':esc(ini);
-  if(!edit)return '<span class="'+cls+(a?' hasimg':'')+'">'+inner+'</span>';
-  return '<button class="'+cls+(a?' hasimg':'')+'" aria-label="'+esc(tr('Фото профілю'))+'" onclick="event.stopPropagation();avaTap()">'+inner+'</button>';
+  /* no photo: the same outline on a gradient as a friend without one (data/avatars.js) */
+  const inner=a?'<img src="'+a+'" alt="">':avaBlank();
+  const c=cls+(a?' hasimg':' '+avaTint(signedIn()&&CL().user&&CL().user.handle||ST.profile.name||ini));
+  if(!edit)return '<span class="'+c+'">'+inner+'</span>';
+  return '<button class="'+c+'" aria-label="'+esc(tr('Фото профілю'))+'" onclick="event.stopPropagation();avaTap()">'+inner+'</button>';
 }
 function avaTap(){
   if(!ST.profile.avatar)return avaPick();

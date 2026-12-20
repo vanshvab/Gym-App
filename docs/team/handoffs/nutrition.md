@@ -66,21 +66,27 @@ Written 14 Dec, 19:30. A2 has stopped and the work moves to Claude Code. A fresh
    - "Keep mine" hides it;
    - the second device shows the same.
 
-## Caffeine of the day (15 Dec, branch `claude/caffeine-day`, waiting for Ivan's yes on the pictures)
+## Caffeine card, variant C (20 Dec, shipped from a detached worktree)
 
-- Ivan, 15 Dec: coffee and energy drinks are logged as food; under the water card only the day's caffeine and the
-  time of the last dose («Да-да-да, було б чудово»).
-- Domain (`domain/nutrients.js`): `caffeineDay(d)` → `{mg, last, lastMin, items}`; the entry's own `nut.caffeine`
-  first, else `CAF_TYPICAL` by base food or name (S117), else nothing; decaf, herbal tea and coffee-flavoured foods
-  never get a figure (`CAF_NOT`). Time = the entry's `t`, else its meal's time. `CAF_EFSA` (S115), `CAF_SLEEP_GAP`
-  and `cafLate` (S116) are the one 8-hour rule: `suppNotes` reads it too (and now treats a bedtime after midnight as
-  that night's — before, a 00:30 bedtime made an 08:00 dose "late").
-- Rule E: `suppNotes` warns on caffeine logged late today; `recoveryPatternsCalc` (brains zone, touched minimally)
-  says a caffeine pattern only with 5 late and 5 other logged days and nights 20 min or more shorter.
-- UI: `caffeineCard()` / `caffeineInfo()` in `ui/screen-supps.js`, one call in `screen-food.js` (foodui zone), two CSS
-  lines in `index.html` (shared). Pictures: scratchpad `caffeine/`.
-- Open: no real logged day with coffee exists in the repo (the test day is built with `addFood` on the base list's
-  USDA coffee row); USDA/EFSA hosts were refused here, so S115–S117 are marked NOT VERIFIED.
+- Ivan, 20 Dec, of the pictures: «Мені подобається найбільший варіант… Оцей найбільше мені подобається візуально» (C),
+  then «кава є різна… предтрени… кофеїн таблетками… повинен дружити з карточкою кофеїну» and «зроби так, щоб це було
+  зручно, щоб не було перенаповнено, і щоб воно не ламало систему».
+- Card (`caffeineCard`, `ui/screen-supps.js`): figure against 400 mg (S115), pill clear / late (S116), bar, the
+  06:00→bedtime strip (doses within 30 min drawn as one bar, height = mg against one 200 mg dose, capped), "Last … ·
+  fine until …", "N drinks ›" → `caffeineInfo` with Edit / Remove (confirm in the same sheet), three quick drinks with
+  Undo on the island, `+` → screen `cafmore`, gear → `cafGear` (show / hide). Shows on a 0 mg day while switched on
+  (coordinator's decision). Token `--caffeine` (plum; lavender in Sport) in `index.html`; CLAUDE.md records the tint.
+- Domain (`domain/nutrients.js`): `CAF_DRINKS` (S118, 12 drinks, caffeine by name through `CAF_TYPICAL`),
+  `cafDrinkAdd`, `cafOwnAdd` (pure caffeine entry, g = mg/1000), `CAF_ODD` 1 200 mg (S119), `cafCardOn`
+  (`ST.settings.cafCard`, a value). Supplements: `cafSuppMg`, `cafSuppMine`, `cafSuppDoses` — `caffeineDay` reads the
+  supplement's own ticks (one record, never copied); own records carry `caf` (mg a serving), asked in their form when
+  the name is caffeine or a pre-workout.
+- Settings: one switch row in `ui/screen-profile.js` (interface zone, minimal); one route line in `app.js`.
+- Tests: `test/caffeine-day.test.js` (drinks, combined day coffee + pill + pre-workout, heavy day, odd mg, switch),
+  `test/caffeine-card.test.js` (e2e). Pictures: scratchpad `caffeine-built/`.
+- Open: an "as needed" supplement has no slot, so its dose is counted without a time (not on the strip, not in the
+  8-hour rule); storing the time a dose was ticked would be a new field. Back from an entry's edit screen returns to
+  the list (`caffeineInfo` in `SHEET_RETURN`, test/nav-back.test.js); the list link counts sources once a supplement is on it. Sources S115–S119 NOT VERIFIED here.
 
 ## Waiting for Ivan's pick
 

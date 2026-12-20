@@ -122,7 +122,7 @@ function tabsMark(bar,t,cap,fresh){
       if(on!==had)moved=true;
     }
     const o=b.querySelector('.badge');if(o)o.remove();
-    if(x.badge&&typeof pulseTotal==='function')b.insertAdjacentHTML('beforeend',badge(pulseTotal()));
+    if(typeof tabNeedN==='function')b.insertAdjacentHTML('beforeend',badge(tabNeedN(x.id)));   // what waits on this tab (ui/pulse-ui.js)
   });
   if(!pill)return;
   const a=bar.querySelector('button[aria-current="page"]');

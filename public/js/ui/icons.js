@@ -134,6 +134,16 @@ Object.assign(ICON,{
 "lookRadar": "<path d=\"m12 2.5 8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z\" /><path d=\"m12 7 4.5 3.5-1.5 6-5 .5-2-5z\" />"
 });
 
+/* The caffeine card on Food (Ivan, 20 Dec, variant C: «Оцей найбільше мені подобається»): Tabler Icons 3.59.0,
+   outline set (MIT License, Copyright (c) 2020-2026 Paweł Kuna, LICENSES.md), every path copied verbatim from
+   icons/outline/<name>.svg — coffee, mug, bolt, moon. Never redrawn here. */
+Object.assign(ICON,{
+"cafCup": "<path d=\"M3 14c.83 .642 2.077 1.017 3.5 1c1.423 .017 2.67 -.358 3.5 -1c.83 -.642 2.077 -1.017 3.5 -1c1.423 -.017 2.67 .358 3.5 1\" /><path d=\"M8 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2\" /><path d=\"M12 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2\" /><path d=\"M3 10h14v5a6 6 0 0 1 -6 6h-2a6 6 0 0 1 -6 -6v-5\" /><path d=\"M16.746 16.726a3 3 0 1 0 .252 -5.555\" />",
+"cafMug": "<path d=\"M4.083 5h10.834a1.08 1.08 0 0 1 1.083 1.077v8.615c0 2.38 -1.94 4.308 -4.333 4.308h-4.334c-2.393 0 -4.333 -1.929 -4.333 -4.308v-8.615a1.08 1.08 0 0 1 1.083 -1.077\" /><path d=\"M16 8h2.5c1.38 0 2.5 1.045 2.5 2.333v2.334c0 1.288 -1.12 2.333 -2.5 2.333h-2.5\" />",
+"cafBolt": "<path d=\"M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11\" />",
+"cafMoon": "<path d=\"M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008\" />"
+});
+
 /* The movements that name no muscle (catalogue: the cardio machines, warm-up, cool-down, stretching, mobility,
    foam rolling, walk, run, swim, jump rope, and the drills: downward dog, high knees, high knee skips,
    jumping jack; battle ropes, a block of minutes). Their tile showed the drawing of their equipment field, which for a

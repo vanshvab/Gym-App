@@ -76,10 +76,15 @@ function viewBody(){
    draws the same card (ui/screen-health.js). */
 function bodyDue(){
   if(!msIsDue())return'';
-  const s=msSet();
-  return'<div class="card bdue"><span class="metic">'+icon('ruler',20)+'</span><div class="grow"><b>'+esc(tr('Час замірів'))+'</b>'+
-    '<span>'+esc(tr(s.every===2?'Сантиметр і три фото — раз на два тижні':'Сантиметр і три фото — раз на тиждень'))+'</span></div>'+
-    '<button class="btn sm primary" onclick="msSheet()">'+esc(tr('Почати'))+'</button></div>';
+  /* It has to read as "do this today" (Ivan, 20 Dec: «воно зливається з фоном»):
+     the same red "!" as the tab's badge on the ruler, "Today" over the title, and
+     how long ago the last check-in was. Ivan's pick, variant A. */
+  const s=msSet(), last=[msLast(),(bpList()[0]||{}).date].filter(Boolean).sort().pop();
+  const n=last?Math.round((new Date(today()+'T00:00:00')-new Date(last+'T00:00:00'))/864e5):0;
+  const sub=last?t('body.dueLast',{date:fmtD(last),n:n}):t(s.every===2?'body.dueEvery2':'body.dueEvery1');
+  return'<div class="card bdue"><span class="metic bdue-ic">'+icon('ruler',20)+'<i class="badge bdue-bang" role="img" aria-label="'+esc(t('body.dueBadge'))+'">!</i></span>'+
+    '<div class="grow"><em class="bdue-day">'+esc(t('body.dueToday'))+'</em><b>'+esc(t('body.dueTitle'))+'</b><span>'+esc(sub)+'</span></div>'+
+    '<button class="btn sm primary" onclick="msSheet()">'+esc(t('body.dueStart'))+'</button></div>';
 }
 function bodyWeight(){
   const bw=ST.profile.bw||[], last=bw[0], wp=weightPace(), pts=bw.slice(0,60).reverse();

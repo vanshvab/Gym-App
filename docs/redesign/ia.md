@@ -273,6 +273,7 @@
 | 5 | «Час для чек-іну» (коли настав) | `checkInSheet()` | як є | на місці |
 | 6 | Фаза (вище, коли темп не обрано; інакше після добавок) | `phaseCard()`, `phaseSheet()` → `phase` | як є | на місці; тап по картці з обраним темпом тепер перемикає на «Стратегію» (той самий екран, на один рівень «Назад» менше) |
 | 7 | Вода | `waterCard()` → `water` (`waterOpen()`) | картка A (Іван, 14 Dec): крапля і назва, цифра, синя капсула, [склянка] [пляшка] [↶]; шестерня відкриває екран `water` — лише налаштування: одиниці, ціль, дві кількості, вимкнути (записи дня, інша кількість і тиждень прибрані: «Прибери все що не є налаштуваннями») | на місці |
+| 7a | Кофеїн | `caffeineCard()` → `cafmore` (`cafMoreOpen()`), `caffeineInfo()`, `cafGear()` | варіант C (Іван, 20 Dec: «Оцей найбільше мені подобається візуально»): чашка й назва, [+] і шестерня, цифра з 400 мг, пілюля сну, смуга, день 06:00 → сон, «Востаннє … · N напоїв ›», [еспресо] [кава] [енергетик]; [+] відкриває екран `cafmore` | на місці |
 | 8 | Добавки | `suppCard()`, `suppPick()`, `suppDetail()` → `suppOwn` | як є | на місці |
 | 9 | Попередження моделі | `modelNotes()` | як є | на місці |
 | 10 | Щоденник їжі: за годинами / за прийомами, вікна їжі, записи | `dayItems()`, `mealLegend()`, `fCopySheet()`, `fMoveSheet()` → `foodedit`, `portion`, `mealedit`, `recipe` | як є | на місці |
@@ -445,6 +446,7 @@ CTL, ATL, IF, NP і їхніх повних назв в інтерфейсі н�
 | `portion`, `foodedit`, `recipe`, `mealedit` | порція, свій продукт, рецепт, прийом | Їжа · Щоденник | на місці |
 | `water` | вода: записи дня, тиждень, ціль, дві кількості, одиниці (з шестерні картки, 14 Dec) | Їжа · Щоденник | на місці |
 | `phase` | фаза й темп | Їжа (з обох режимів) | на місці |
+| `cafmore` | кофеїн: усі джерела групами, добавки, своя кількість у мг (з [+] картки кофеїну, 20 Dec) | Їжа · Щоденник | на місці |
 | `suppOwn` | своя добавка | Їжа · Щоденник | на місці |
 | `strategy` | стратегія | Їжа · Стратегія (псевдонім) | стала режимом «Їжі» |
 | `weekly`, `weeklyArchive` | тижневий звіт, архів | Аналітика | на місці |
@@ -483,7 +485,7 @@ CTL, ATL, IF, NP і їхніх повних назв в інтерфейсі н�
 | Спорт · Зал: програми | `planSheet`, `planOrderSheet`, `planMoveSheet`, `planArchiveSheet`, `planReturnSheet`, `planAddSheet`, `planFolderSheet`, `planFolderOrderSheet`, `planSortSheet`, `mbDiscardSheet`, `peDayOrderSheet` |
 | Спорт · Зал: вправи | `fltSheet`, `newExSheet`, `liftSignSheet` (the (i) of the signed scale: help minus, bodyweight 0, added weight plus) |
 | Спорт: активності | `actAllSheet`; `actSheet` стає екраном `actNew` (C1) |
-| Їжа · Щоденник | `quickAddSheet`, `addFoodSheet`, `newFoodSheet`, `foodOwnSheet` (пошук їжі: «Своє» — свій продукт чи своя страва; варіант C Івана, 20.12), `codeSheet`, `scanSheet`, `junkSheet`, `fCopySheet`, `fMoveSheet`, `mealSheet`, `checkInSheet`, `pfWhenSheet` (екран `portion`: «Коли» — зараз, прийом, інший час; Іван, 14.12), `pfUnitSheet` (екран `portion`: «Одиниця» — усі одиниці продукту, з кінця поля кількості; варіант A Івана, 14.12), `pfDriInfo` ((i) «Повного складу»: звідки норми; Іван, 14.12) |
+| Їжа · Щоденник | `quickAddSheet`, `addFoodSheet`, `newFoodSheet`, `foodOwnSheet` (пошук їжі: «Своє» — свій продукт чи своя страва; варіант C Івана, 20.12), `codeSheet`, `scanSheet`, `junkSheet`, `fCopySheet`, `fMoveSheet`, `mealSheet`, `checkInSheet`, `pfWhenSheet` (екран `portion`: «Коли» — зараз, прийом, інший час; Іван, 14.12), `pfUnitSheet` (екран `portion`: «Одиниця» — усі одиниці продукту, з кінця поля кількості; варіант A Івана, 14.12), `pfDriInfo` ((i) «Повного складу»: звідки норми; Іван, 14.12), `caffeineInfo` (картка кофеїну: напої дня, змінити й прибрати; Іван, 20.12), `cafGear` (картка кофеїну: показувати чи ні, звідки час сну) |
 | Їжа · Стратегія | `phaseSheet`, `goalsSheet`, `todaySheet`, `protSheet`, `feelSheet` |
 | Аналітика | `coachSheet`, `vcLmSheet` |
 | Інше | `setSheet`, `profileSheet`, `idSheet`, `notifSheet`, `appSheet`, `dataSheet`, `gymSheet`, `soundsSheet`, `researchSheet`, `pushHomeSheet`, `importSheet`, `importFilesSheet`, `mapSheet`, `importPreviewSheet`, `importDoneSheet`, `partialDaysSheet`, `coverageSheet`, `undoImportSheet`, `authSheet` |

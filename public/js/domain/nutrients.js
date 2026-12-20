@@ -254,6 +254,10 @@ function caffeineDay(d){
     if(meals==null&&e.mid&&!(typeof e.t==='number'))meals=typeof foodMeals==='function'?foodMeals(d):[];
     items.push({id:e.id,name:e.name,mg:Math.round(c.mg),t:cafWhen(e,meals),src:c.src,k:c.k,shots:c.shots||null});
   });
+  /* Pills and pre-workouts ticked in Supplements (Ivan, 20 Dec: «кофеїн таблетками… предтрен… повинен дружити з
+     карточкою кофеїну»): read from the supplement's own record, never copied into the food log, so one dose is
+     counted once and removing it anywhere removes the same tick. */
+  cafSuppDoses(d).forEach(function(x){items.push(x)});
   items.sort(function(a,b){return(a.t==null?-1:a.t)-(b.t==null?-1:b.t)});
   const mg=Math.round(items.reduce(function(s,x){return s+x.mg},0));
   const timed=items.filter(function(x){return x.t!=null});
@@ -279,3 +283,126 @@ function caffeineLate(d){
   const bed=cafBed(d), b=bed<12*60?bed+1440:bed;
   return{late:cafLate(c.lastMin,bed),before:b-c.lastMin,bed:cafHM(bed%1440),last:c.last};
 }
+
+/* ---------- caffeine from Supplements ----------
+   A supplement counts as caffeine when it says how much: the catalogue's own
+   caffeine by its dose ("200 mg"), a record of one's own by its `caf` (mg a
+   serving, asked in its form when the name is caffeine or a pre-workout), or a
+   plain caffeine pill dosed in mg, whose dose is its caffeine. A dose is
+   counted when it is ticked as taken, at the time of its slot. */
+const CAF_SUPP_RX=/caffeine|koffein|кофеїн|кофеин|pre-?workout|pre-?train|предтрен|передтрен/i;
+const CAF_PRE_RX=/pre-?workout|pre-?train|предтрен|передтрен/i;
+/* One serving above this is a typing slip, not a dose: the FDA says toxic
+   effects such as seizures can be seen from about 1,200 mg taken quickly.
+   Refused and said, never trimmed. @source S119 */
+const CAF_ODD=1200;
+const cafMgOk=v=>v!=null&&v!==''&&isFinite(+v)&&+v>0&&+v<=CAF_ODD;
+function cafSuppMg(id){
+  const def=typeof suppDef==='function'?suppDef(id):null; if(!def)return null;
+  if(def.custom){
+    if(cafMgOk(def.caf))return +def.caf;
+    const n=String(def.n||'');
+    if(def.unit==='mg'&&CAF_SUPP_RX.test(n)&&!CAF_PRE_RX.test(n)&&cafMgOk(def.amount))return +def.amount;
+    return null;
+  }
+  if(def.id!=='caffeine')return null;
+  const x=suppMine().find(function(y){return y.id===id});
+  const m=/(\d+(?:[.,]\d+)?)\s*(?:mg|мг)/i.exec(String((x&&x.dose)||def.dose||''));
+  const v=m?+m[1].replace(',','.'):null;
+  return cafMgOk(v)?v:null;
+}
+/* The supplements in the stack that carry caffeine, with mg a dose (null when
+   a pre-workout has not said yet). */
+function cafSuppMine(){
+  if(typeof suppMine!=='function')return[];
+  return suppMine().filter(function(x){const d=suppDef(x.id);return d&&(d.id==='caffeine'||(d.custom&&CAF_SUPP_RX.test(String(d.n||''))))})
+    .map(function(x){return{id:x.id,mg:cafSuppMg(x.id)}});
+}
+/* The doses of a day ticked as taken: slot k of the day is taken when k is
+   under the day's count (domain/supplements.js suppMark). As needed (no slot):
+   counted, with no time. */
+function cafSuppDoses(d){
+  if(typeof suppMine!=='function')return[];
+  const out=[];
+  suppMine().forEach(function(x){
+    const mg=cafSuppMg(x.id); if(!mg)return;
+    const n=suppDoneCount(x.id,d), slots=suppSlots(x), def=suppDef(x.id);
+    for(let k=0;k<n;k++){
+      const tm=hm(slots[k]!=null?slots[k]:'');
+      out.push({id:'s:'+x.id+':'+k,sid:x.id,name:def.n,cat:!def.custom,mg:Math.round(mg),t:tm,src:'supp',k:null,shots:null});
+    }
+  });
+  return out;
+}
+
+/* ---------- caffeine added in one tap (Ivan, 20 Dec) ----------
+   The drinks the card and its "More" screen log, each one portion. Each is
+   logged as an ordinary food entry under its name, so its caffeine comes out
+   of CAF_TYPICAL exactly as for a typed one — the figure on the button is the
+   figure counted. per: kcal, protein, carbs, fat per 100 g. Milk drinks are
+   one espresso shot (30 g) with whole milk to the cup.
+   @source S118 */
+const CAF_DRINKS=[
+  {id:'espresso',  grp:'coffee',g:30, per:{kcal:9,p:0.1,c:1.7,f:0.2}},
+  {id:'espresso2', grp:'coffee',g:60, per:{kcal:9,p:0.1,c:1.7,f:0.2}},
+  {id:'coffee',    grp:'coffee',g:237,base:'coffee'},
+  {id:'americano', grp:'coffee',g:240,per:{kcal:1,p:0.1,c:0,f:0}},
+  {id:'cappuccino',grp:'coffee',g:180,per:{kcal:52.3,p:2.6,c:4.3,f:2.7}},
+  {id:'latte',     grp:'coffee',g:240,per:{kcal:54.5,p:2.8,c:4.4,f:2.9}},
+  {id:'latte2',    grp:'coffee',g:470,per:{kcal:54.4,p:2.8,c:4.4,f:2.9}},
+  {id:'tea',       grp:'tea',   g:237,per:{kcal:1,p:0,c:0.3,f:0}},
+  {id:'green',     grp:'tea',   g:237,per:{kcal:1,p:0.2,c:0,f:0}},
+  {id:'cola',      grp:'soda',  g:330,per:{kcal:37,p:0.1,c:9.6,f:0}},
+  {id:'energy',    grp:'soda',  g:250,per:{kcal:46,p:0,c:11,f:0}},
+  {id:'energy2',   grp:'soda',  g:500,per:{kcal:46,p:0,c:11,f:0}}
+];
+/* the card's three, in this order */
+const CAF_QUICK=['espresso','coffee','energy'];
+/* the name keys, each written out whole (test/strings.test.js) */
+const CAF_D_KEY={espresso:'food.cafD_espresso',espresso2:'food.cafD_espresso2',americano:'food.cafD_americano',cappuccino:'food.cafD_cappuccino',
+  latte:'food.cafD_latte',latte2:'food.cafD_latte2',tea:'food.cafD_tea',green:'food.cafD_green',cola:'food.cafD_cola',energy:'food.cafD_energy',energy2:'food.cafD_energy2'};
+const cafDrink=id=>CAF_DRINKS.find(function(x){return x.id===id})||null;
+/* The name it is logged under, in the reader's language. */
+function cafDrinkName(d){
+  if(d.base&&typeof baseById==='function'){const b=baseById(d.base);if(b)return baseName(b)}
+  return t(CAF_D_KEY[d.id]);
+}
+function cafDrinkMg(d){const c=cafOfEntry({name:cafDrinkName(d),g:d.g});return c?Math.round(c.mg):0}
+/* How often each drink was logged in the last 60 days, by its name in either
+   language: the "More" screen puts the most used first. A read. */
+function cafDrinkUse(){
+  const from=addDays(today(),-60), n={};
+  const names=CAF_DRINKS.map(function(d){
+    const b=d.base&&typeof baseById==='function'?baseById(d.base):null;
+    const e=typeof STR!=='undefined'&&CAF_D_KEY[d.id]?STR[CAF_D_KEY[d.id]]:null;
+    return{id:d.id,hay:b?[b.name,b.en,b.no]:e?[e.en,e.uk]:[]};
+  });
+  (ST.food&&ST.food.log||[]).forEach(function(e){
+    if(!e||e.date<from)return;
+    const s=cafText(e.name), hit=names.find(function(x){return x.hay.some(function(h){return h&&cafText(h)===s})});
+    if(hit)n[hit.id]=(n[hit.id]||0)+1;
+  });
+  return n;
+}
+/* Log one drink at the time it is added. The entry is the person's, like any
+   other: the food log holds it, and Undo / remove go through the food log. */
+function cafDrinkAdd(id,date){
+  const d=cafDrink(id); if(!d)return null;
+  const b=d.base&&typeof baseById==='function'?baseById(d.base):null;
+  const per=b?b.per:d.per;
+  const o={date:date||today(),name:cafDrinkName(d),g:d.g,per:Object.assign({},per)};
+  if(b&&b.nut)o.nut=Object.assign({},b.nut);
+  return addFood(o)||null;
+}
+/* Caffeine as a number, for anything not on the list: an entry of pure
+   caffeine (100 000 mg per 100 g), its grams the milligrams / 1000, said as
+   "200 mg". */
+function cafOwnAdd(mg,date){
+  if(!cafMgOk(mg))return null;
+  mg=Math.round(+mg);
+  return addFood({date:date||today(),name:t('food.cafOwnName'),g:mg/1000,qty:mg,unit:t('food.cafUnitMg'),
+    per:{kcal:0,p:0,c:0,f:0},nut:{caffeine:100000}})||null;
+}
+/* Is the caffeine card on? On until the person switches it off. */
+const cafCardOn=()=>!(ST.settings&&ST.settings.cafCard===false);
+

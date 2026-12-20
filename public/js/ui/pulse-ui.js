@@ -8,6 +8,27 @@
 
 /* A count as a badge: nothing at zero, "9+" past nine. */
 function badge(n,cls){return n>0?'<span class="badge'+(cls?' '+cls:'')+'">'+(n>9?'9+':n)+'</span>':''}
+/* What waits for the person, tab by tab — the one source of every badge (Ivan, 20 Dec: «значок має
+   світитися, якщо там щось є. І відноситься до того блоку»). A tab's list holds only what that tab
+   itself shows and lets you act on, each with its count; its badge is the sum, and nothing at all
+   when the list is empty. Health: the measurement check-in being due (its "Time to measure" card,
+   bodyDue). More: friend requests, new messages, workout invites, the learned limits proposed for a yes
+   (its «Needs you» rows, meNeeds).
+   Sport, Food and Analytics ask nothing of the person today, so their lists are empty: nothing new
+   is invented to fill them. The old design has no Health tab: the check-in stays with More, whose
+   Body tile carries it there. The app icon is the sum of every tab (appBadge). */
+function tabNeeds(tab){
+  const L=[], add=function(k,n){if(n>0)L.push({k:k,n:n})};
+  if(tab==='health')add('ms',pulseMs());
+  if(tab==='me'){add('friends',pulseOf('friends'));add('chats',pulseOf('chats'));add('invites',pulseOf('invites'));
+    /* what the app learned and proposes to change, waiting for a yes or no on «Мої межі» */
+    add('learn',typeof learnProposals==='function'?stMemo('tabNeeds.learn',[],function(){return learnProposals().length}):0);   // 5 ms a call: kept between draws (core/store.js stMemo)
+  }
+  return L;
+}
+function tabNeedN(tab){return tabNeeds(tab).reduce(function(s,x){return s+x.n},0)}
+const TABNEED_TABS=['health','train','food','prog','me'];
+function tabNeedAll(){return TABNEED_TABS.reduce(function(s,k){return s+tabNeedN(k)},0)}
 /* Redraw what shows a count, without pulling the floor from under anyone:
    the tab bar always, the screen only where a badge is on it and nothing is
    being typed. */
@@ -23,7 +44,7 @@ function pulsePaint(changed){
 }
 function appBadge(){
   try{
-    const n=pulseTotal();
+    const n=tabNeedAll();
     if(n&&navigator.setAppBadge)navigator.setAppBadge(n).catch(function(){});
     else if(!n&&navigator.clearAppBadge)navigator.clearAppBadge().catch(function(){});
   }catch(e){}
@@ -53,16 +74,32 @@ onData('pulse',function(p){
 });
 /* ---------- an open thread, live ---------- */
 let CHATBUSY=false;
+/* What the server's copy of a thread does not hold and this phone does: the quote of a reply
+   (the server keeps no reply_to yet, ui/crew-look.js clSend). The tick takes the server's copy
+   whole, so without this a reply lost its quote the moment the next message arrived. A reply
+   sent this visit is matched by its words (clKeepReplies); one already on screen keeps its own,
+   by id, however long ago it was sent. */
+function chatCarry(old,fresh){
+  if(typeof clKeepReplies==='function')clKeepReplies(fresh);
+  const had={};((old&&old.messages)||[]).forEach(function(m){if(m&&m.reply)had[m.id]=m.reply});
+  ((fresh&&fresh.messages)||[]).forEach(function(m){if(m&&!m.reply&&had[m.id])m.reply=had[m.id]});
+}
 async function chatTick(){
   if(CHATBUSY||!CHAT||!CHAT.data||document.hidden||!signedIn())return;
   CHATBUSY=true;
-  const h=CHAT.handle;
+  /* a new message, or a reaction given or taken back (chatSig, ui/crew-look.js) */
+  const lastId=m=>{if(typeof chatSig==='function')return chatSig(m);const a=(m&&m.messages)||[];return a.length?a[a.length-1].id:''};
+  const h=CHAT.handle, asked=CHAT.data, askedSig=lastId(CHAT.data);
   let fresh=null; try{fresh=await api('messages?with='+encodeURIComponent(h))}catch(e){}
   CHATBUSY=false;
   if(!fresh||!CHAT||CHAT.handle!==h)return;
-  /* a new message, or a reaction given or taken back (chatSig, ui/crew-look.js) */
-  const lastId=m=>{if(typeof chatSig==='function')return chatSig(m);const a=(m&&m.messages)||[];return a.length?a[a.length-1].id:''};
+  /* The thread changed on this phone while the server was being asked — a message reported and
+     taken out (safHideLocal), one sent (clSend): the answer is older than that decision and
+     would put a reported message back until the next tick. It is dropped; the next tick asks
+     again, after the decision. */
+  if(CHAT.data!==asked||lastId(CHAT.data)!==askedSig)return;
   if(lastId(fresh)===lastId(CHAT.data))return;
+  chatCarry(CHAT.data,fresh);
   CHAT.data=fresh;
   const t=$('#thread'); if(!t){renderBg();return}
   const nearEnd=t.scrollHeight-t.scrollTop-t.clientHeight<160;

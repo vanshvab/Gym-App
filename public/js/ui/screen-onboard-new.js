@@ -95,7 +95,25 @@ function obnCta(o){
 /* "Skip" keeps a value, never a missing field: the question is marked as passed. */
 function obnSkip(){const o=onboard();if(!o.skip||typeof o.skip!=='object')o.skip={};o.skip[obnAt()]=true;obnNext()}
 function obnSkipAll(){const o=onboard();o.skipAll=true;o.done=true;save();render()}
-function obnStart(){onboard().done=true;onboard().at='done';save();NAV=[];render();window.scrollTo(0,0)}
+/* "Start" on the plan screen makes the plan that screen shows the person's own. It decides nothing: every value is
+   the one obPlan() handed the screen, through the functions the rest of the app starts things with.
+     · the week: the weekdays that hold a session become the training days of My day (dayEdit, stamped);
+     · the program: obProgram's id, focus and days a week, adapted to the place (fixPlan, avoid.js) and fitted to the
+       minutes the card's "per session" was counted from (pr.mins, programFit) — the library's own start (progSeed) — and run as a block (startPlan, the run
+       screen's "Мезоцикл"). programs.js writes one focus zone, so the first zone chosen leads;
+     · the diet phase: the one on the food card (startPhase), journalled as onboarding's (phaseNote). A goal that
+       was skipped decided nothing, so no phase is started for it. */
+function obnStart(){
+  const a=obnA(), pl=obPlan(a,obnToday()), pr=pl.program;
+  if(pl.week)dayEdit().train.days=pl.week.days.map((L,d)=>L.length?d:-1).filter(d=>d>=0);
+  if(pr){
+    const f=pr.focus[0]||null, src=progSource(pr.id,f,pr.per);
+    const fit=programFit(fixPlan(programDays(pr.id,f,pr.per)).days,pr.mins||0);
+    startPlan({name:programName(pr.id,f),days:fit.days,kind:'library',tpl:pr.id,focus:src.focus});
+  }
+  if(a.goal){const r=startPhase({kind:pl.food.phase,start:obnToday()});phaseNote('onboard',r.phase,{note:'goal '+a.goal})}
+  onboard().done=true;onboard().at='done';save();NAV=[];render();window.scrollTo(0,0);
+}
 
 /* ---------- the four pieces proposed for the kit ---------- */
 const OBN_CK='<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';

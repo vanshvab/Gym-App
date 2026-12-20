@@ -28,6 +28,8 @@ const SCREENS=[
   ['body',       "NAV=[{screen:'body',params:{}}]"],
   /* the water settings and the day's entries, behind the water card's gear (a screen since 14 Dec: it takes typing) */
   ['water',      "TAB='food';setWaterOn(true);if(!waterEntries(today()).length){waterAdd(250);waterAdd(500)}NAV=[{screen:'water',params:{}}]"],
+  /* every caffeine source, behind the caffeine card's + (Ivan, 20 Dec): a screen, it takes an amount in mg */
+  ['caffeine sources', "TAB='food';NAV=[{screen:'cafmore',params:{}}]"],
   ['photo compare', "ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];NAV=[{screen:'bpCmp',params:{}}]"],
   ['photo AI consent', "ST.profile.sex='m';ST.profile.born=1995;ST.settings.bfAiOn=false;NAV=[{screen:'bfAi',params:{}}]"],
   ['photo AI on',    "ST.profile.sex='m';ST.profile.born=1995;ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];ST.profile.bfAi=[{id:'a1',date:'2026-11-29',pose:'front',prev:'2026-11-01',lo:13,hi:17,conf:'medium',comparable:true,trend:'leaner',notes:[],at:1},{id:'a2',date:'2026-11-01',pose:'front',prev:null,lo:15,hi:19,conf:'low',comparable:null,trend:null,notes:[],at:1}];ST.settings.bfAiOn=true;NAV=[{screen:'bfAi',params:{}}]"],
@@ -100,6 +102,8 @@ const SHEETS=[
   ['cycle marks',    'cycleMarksSheet'],
   /* the day's caffeine (i), with one espresso at 16:10 logged for the drawing only: the entry leaves the
      state right after the sheet is drawn, so the screens after it see the fixture as it was */
+  /* the caffeine card's gear: show or hide it, and where bedtime comes from (Ivan, 20 Dec) */
+  ['caffeine card',  'cafGear'],
   ['caffeine',       'caffeineInfo', "(function(){var e={id:'caf-lint',date:today(),t:970,name:LANGUAGE()==='en'?'Espresso':'Еспресо',g:30,per:{kcal:1,p:0.1,c:0,f:0}};ST.food.log.push(e);setTimeout(function(){ST.food.log=ST.food.log.filter(function(x){return x!==e})},0);return today()})()"]
 ];
 

@@ -74,5 +74,9 @@
  {"from": "tab-me|button|Body", "to": "shell|button|Health", "allowed": "дозвіл Івана, 2026-12-15", "why": "the More tile «Body»: weight, measurements, body fat, photos and the measuring reminder are the Health tab (R1); the Body screen still opens from the weekly check-in, Strategy and the coach. Ivan, 15 Dec: «її взагалі не повинна бути. Тут повинен бути просто один дизайн… Він не повинен бути доступний, лише новий. Для всіх.»"},
  {"from": "tab-me|button|Import and data", "to": "tab-me|button|Import and export", "allowed": "дозвіл Івана, 2026-12-15", "why": "the More tile «Import and data» is More › Data «Import and export» (Ivan, 11 Dec), with every way in it had. Ivan, 15 Dec: «її взагалі не повинна бути. Тут повинен бути просто один дизайн… Він не повинен бути доступний, лише новий. Для всіх.»"},
  {"from":"foodSearch|button|Create a dish","to":"sheet:food own|button|Own dish","allowed":"дозвіл Івана, 2026-12-20",
-  "why":"the food search's wide «Створити страву» row moved into Own → «Своя страва» (variant C of the pictures); Ivan, 20 Dec: «Сі давай»"}
+  "why":"the food search's wide «Створити страву» row moved into Own → «Своя страва» (variant C of the pictures); Ivan, 20 Dec: «Сі давай»"},
+ {"from":"tab-me|button|I","to":"tab-me|button|Ivan","allowed":"дозвіл Івана, 2026-12-20",
+  "why":"the profile header is the same button; its first line was the avatar's initial, and an avatar with no photo is now a person's outline on a gradient, so its first line is the name. Ivan, 20 Dec: «саме силует людини, а не ініціали»"},
+ {"from":"sheet:profile|button|I","to":"sheet:profile|button|Ivan","allowed":"дозвіл Івана, 2026-12-20",
+  "why":"the Settings profile row is the same button; the avatar's initial gave way to the outline, so its first line is the name. Ivan, 20 Dec: «саме силует людини, а не ініціали»"}
 ]
