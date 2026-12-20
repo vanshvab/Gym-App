@@ -186,6 +186,8 @@ function clFriends(d){
     '<p class="cl-note">'+esc(t('crewlook.shareWhy'))+'</p></div>');
   /* people asking to follow (ui/screen-crew.js followAsks) */
   if(typeof followAsks==='function'&&followAsks(d))blocks.push(followAsks(d));
+  /* people asking to write (ui/screen-crew.js chatAsks) */
+  if(typeof chatAsks==='function'&&chatAsks(d))blocks.push(chatAsks(d));
   if(inc.length)blocks.push(clGroup(t('crewlook.incoming'),'<div class="k-list">'+inc.map(clAsk).join('')+'</div>'));
   if(ok.length)blocks.push(clGroup(t('crewlook.friends'),'<div class="k-list">'+ok.map(clPerson).join('')+'</div>'));
   if(out.length)blocks.push(clGroup(t('crewlook.sent'),'<div class="k-list">'+out.map(clSent).join('')+'</div>'));
@@ -282,6 +284,7 @@ function clChat(){
     '<button class="iconbtn plain" aria-label="'+esc(t('crewlook.bg'))+'" onclick="clBgSheet()">'+icon('image',22)+'</button>'+
     '<button class="iconbtn plain" aria-label="'+esc(t('crew.more'))+'" onclick="safMore({handle:\''+esc(w.handle)+'\',kind:\'user\'})">'+icon('more',22)+'</button></div>';
   h+='<div class="thread" id="thread">'+clThread()+'</div>';
+  if(typeof chatClosed==='function'&&chatClosed())return h+chatClosedNote()+'</div>';
   h+='<div class="cl-compose"><div id="clreply">'+clReplyBar()+'</div>'+
     '<div class="composer"><textarea id="msg_in" rows="1" maxlength="2000" aria-label="'+esc(t('a11y.message'))+'" '+
     'placeholder="'+esc(t('crewlook.write'))+'" oninput="chatGrow(this)" '+

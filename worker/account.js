@@ -46,6 +46,7 @@ export const ERASE = [
   ['friends',          'DELETE FROM friends WHERE user_id = ?1 OR friend_id = ?1'],
   ['follows',          'DELETE FROM follows WHERE follower_id = ?1 OR followee_id = ?1'],
   ['social_prefs',     'DELETE FROM social_prefs WHERE user_id = ?1'],
+  ['chat_perms',       'DELETE FROM chat_perms WHERE asker_id = ?1 OR owner_id = ?1'],
   ['reactions',        'DELETE FROM reactions WHERE user_id = ?1 OR message_id IN (SELECT id FROM messages WHERE from_id = ?1 OR to_id = ?1)'],
   ['messages',         'DELETE FROM messages WHERE from_id = ?1 OR to_id = ?1'],
   ['consents',         'DELETE FROM consents WHERE user_id = ?1'],

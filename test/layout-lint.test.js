@@ -185,7 +185,7 @@ const CREW_DATA="var __id=function(n){return(CAT.find(function(e){return e.name=
   "FIND.data={know:[{handle:'taras.m',name:'Taras Melnyk',why:{k:'mutual',n:3},rel:'none'},{handle:'oleksandra.bondarenko_lift',name:'Oleksandra Bondarenko-Hrytsenko',why:{k:'via',name:'Masha Kovalenko-Sydorenko'},rel:'accepted'}],"+
   "active:[{handle:'dmytro',name:'Dmytro Savchenko',why:{k:'active',n:5},rel:'none'},{handle:'iryna.fit',name:'Iryna Shevchuk',why:{k:'active',n:4},rel:'pending'}],near:[]};"+
   "CREWDATA={feed:{feed:[{id:'w1',handle:'oleksandra.bondarenko_lift',name:'Oleksandra Bondarenko-Hrytsenko',friend:false,date:today(),at:Date.now()-2*3600e3,"+
-  "title:'D3 · Upper Light · W1 · Shoulders and arms finisher',meso:'Hybrid Upper/Lower Split · 2',week:1,duration_min:104,sets:26,volume_kg:18420,stim:67,prs:2,likes:12,liked:true,comments:3,ex_n:6,"+
+  "title:'D3 · Upper Light · W1 · Shoulders and arms finisher',meso:'Hybrid Upper/Lower Split · 2',week:1,duration_min:104,sets:26,volume_kg:18420,stim:67,prs:2,likes:12,liked:true,comments:3,ex_n:6,chat:'pending',"+
   "exercises:[{id:__id('Bench Press'),name:'Bench Press',sets:4},{id:__id('Romanian Deadlift'),name:'Romanian Deadlift',sets:3},{name:'Single Arm Dumbbell Row With A Very Long Name',sets:2}]},"+
   "{id:'w2',handle:'ivan',name:'Ivan',mine:true,date:addDays(today(),-1),at:Date.now()-26*3600e3,title:'Push day',duration_min:58,sets:16,volume_kg:6150,stim:null,likes:0,comments:0,ex_n:1,exercises:[{name:'Pull Up',sets:4}]}]}};"+
   "CREWBUSY={};CREW='feed';CHAT=null;";

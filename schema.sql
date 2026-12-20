@@ -543,6 +543,17 @@ CREATE TABLE IF NOT EXISTS social_prefs (
   teen_open INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_social_prefs_city ON social_prefs(city_id);
+-- Who may write to whom (worker/social.js): the asker follows the owner, the owner
+-- says yes (status 'ok') or no ('no'), a decision with `at`, the newer one winning;
+-- 'pending' until answered. Friends need no row. A yes taken back stops new messages.
+CREATE TABLE IF NOT EXISTS chat_perms (
+  asker_id TEXT NOT NULL,
+  owner_id TEXT NOT NULL,
+  status   TEXT NOT NULL,
+  at       INTEGER NOT NULL,
+  PRIMARY KEY (asker_id, owner_id)
+);
+CREATE INDEX IF NOT EXISTS idx_chat_perms_owner ON chat_perms(owner_id, status);
 
 -- Which version of this file the database has been brought up to
 -- (worker/schema.js). The Worker applies this file to its own database on the

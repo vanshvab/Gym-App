@@ -47,8 +47,24 @@
      DELETE follow {handle}               → {status: 'none'} (unfollow, or take a request back)
      POST follow/respond {handle, accept} → {status}
      GET  discover?city=<id>              → {know, active, near}
+     POST chat/ask {handle}               → {chat}: ask to message someone I follow
+     POST chat/respond {handle, allow, at} → {chat}: the person asked says yes or no
+     DELETE chat {handle, at}             → {chat: 'no'}: take a yes back
    Errors are codes: social.vis, follow.handle, follow.self, follow.user,
-   follow.none, social.many. */
+   follow.none, social.many, chat.follow, chat.closed, chat.none.
+
+   WHO MAY WRITE TO WHOM (Ivan, 15 Dec: «Всім писати треба лише після підписки»,
+   then «має бути підписка, потім апрув, потім чат»). For everyone:
+     1. A follows B (an accepted follow);
+     2. B allows A (chat_perms, a decision with `at`: the newer one wins, and B
+        can take it back — new messages stop, the old ones stay readable);
+     3. then A and B can write to each other.
+   On a closed account B approving the follow IS the yes (follow/respond).
+   Friends (two people who said yes to each other) write as they always did:
+   that is the yes both ways, and the chats that exist keep working.
+   Under 18: a request reaches a non-adult only from someone it follows itself,
+   and a message to it only while it still follows the sender (or they are
+   friends). Not across a block, ever. */
 import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
 import { blockBetween, notBlockedSql, discoverableSql, safetyTables } from './safety.js';
@@ -73,6 +89,10 @@ export async function socialTables(env) {
       user_id TEXT PRIMARY KEY, vis TEXT NOT NULL, vis_at INTEGER NOT NULL, city_id INTEGER,
       teen_open INTEGER NOT NULL DEFAULT 0)`),
     e.DB.prepare('CREATE INDEX IF NOT EXISTS idx_social_prefs_city ON social_prefs(city_id)'),
+    e.DB.prepare(`CREATE TABLE IF NOT EXISTS chat_perms (
+      asker_id TEXT NOT NULL, owner_id TEXT NOT NULL, status TEXT NOT NULL, at INTEGER NOT NULL,
+      PRIMARY KEY (asker_id, owner_id))`),
+    e.DB.prepare('CREATE INDEX IF NOT EXISTS idx_chat_perms_owner ON chat_perms(owner_id, status)'),
   ]));
 }
 
@@ -103,6 +123,62 @@ export async function canSeeWorkouts(env, viewerId, ownerId, areFriends) {
     "SELECT 1 FROM follows WHERE follower_id = ?1 AND followee_id = ?2 AND status = 'accepted'"
   ).bind(viewerId, ownerId).first();
   return !!f;
+}
+
+/* ---------- messages: follow, then a yes, then the chat ---------- */
+export const CHAT_ASKS_PER_DAY = 50;          // per person: asking more people than this a day is not a conversation
+async function friendsQ(env, a, b) {
+  return !!(await env.DB.prepare("SELECT 1 FROM friends WHERE user_id = ?1 AND friend_id = ?2 AND status = 'accepted'").bind(a, b).first());
+}
+async function followsQ(env, a, b) {
+  return !!(await env.DB.prepare("SELECT 1 FROM follows WHERE follower_id = ?1 AND followee_id = ?2 AND status = 'accepted'").bind(a, b).first());
+}
+/* May `a` send a new message to `b`? One rule for every path that writes one. */
+export async function canMessage(env, a, b) {
+  if (a === b) return false;
+  await socialTables(env); await safetyTables(env);
+  if (await blockBetween(env, a, b)) return false;
+  if (await friendsQ(env, a, b)) return true;
+  /* an under-18 talks only with people it still follows, either way round */
+  if (!(await isAdult(env, b)) && !(await followsQ(env, b, a))) return false;
+  if (!(await isAdult(env, a)) && !(await followsQ(env, a, b))) return false;
+  /* and the one who asked still follows the one who said yes */
+  const p = await env.DB.prepare("SELECT asker_id, owner_id FROM chat_perms WHERE status = 'ok' AND ((asker_id = ?1 AND owner_id = ?2) OR (asker_id = ?2 AND owner_id = ?1))").bind(a, b).all();
+  for (const r of p.results || []) if (await followsQ(env, r.asker_id, r.owner_id)) return true;
+  return false;
+}
+/* For a button: 'friend' | 'ok' | 'pending' (asked; a no looks the same to the
+   one who asked) | 'ask' (I follow them, not asked yet) | 'follow' (follow first)
+   | 'closed' (they hear only from people they follow — said without saying why,
+   so a stranger never learns that someone is under 18). */
+export async function chatStateOf(env, me, otherId) {
+  await socialTables(env);
+  if (await friendsQ(env, me.id, otherId)) return 'friend';
+  if (await canMessage(env, me.id, otherId)) return 'ok';
+  const mine = await env.DB.prepare('SELECT status FROM chat_perms WHERE asker_id = ?1 AND owner_id = ?2').bind(me.id, otherId).first();
+  if (!(await followsQ(env, me.id, otherId))) return 'follow';
+  if (!(await isAdult(env, otherId)) && !(await followsQ(env, otherId, me.id))) return 'closed';
+  if (mine) return 'pending';
+  return 'ask';
+}
+/* People asking to write to me, for the Friends tab. */
+export async function chatRequests(env, me) {
+  await socialTables(env); await safetyTables(env);
+  const { results } = await env.DB.prepare(
+    `SELECT u.handle, u.name, c.at FROM chat_perms c JOIN users u ON u.id = c.asker_id
+      WHERE c.owner_id = ?1 AND c.status = 'pending' AND ${notBlockedSql('c.asker_id', '?1')}
+      ORDER BY c.at DESC LIMIT 200`
+  ).bind(me.id).all();
+  return (results || []).map(r => ({ handle: r.handle, name: r.name || r.handle, at: r.at }));
+}
+/* The yes or no of `owner` about `asker`, the newer decision winning. */
+async function permSet(env, askerId, ownerId, status, at) {
+  await env.DB.prepare(`INSERT INTO chat_perms (asker_id, owner_id, status, at) VALUES (?1, ?2, ?3, ?4)
+    ON CONFLICT(asker_id, owner_id) DO UPDATE SET
+      status = CASE WHEN ?4 >= chat_perms.at THEN ?3 ELSE chat_perms.status END,
+      at = MAX(?4, chat_perms.at)`).bind(askerId, ownerId, status, at).run();
+  const r = await env.DB.prepare('SELECT status FROM chat_perms WHERE asker_id = ?1 AND owner_id = ?2').bind(askerId, ownerId).first();
+  return r.status;
 }
 
 /* Incoming follow requests, for the Friends tab. */
@@ -182,7 +258,8 @@ async function discover(env, me, url) {
 /* The route, or null when the path is not this module's.
    dep.areFriends(env, a, b) */
 export async function socialRoute(env, me, p, method, body, url, dep) {
-  if (p !== 'social/me' && p !== 'follow' && p !== 'follow/respond' && p !== 'discover') return null;
+  if (p !== 'social/me' && p !== 'follow' && p !== 'follow/respond' && p !== 'discover'
+    && p !== 'chat/ask' && p !== 'chat/respond' && p !== 'chat') return null;
   await socialTables(env); await safetyTables(env); await ageTables(env); await inviteTables(env);
   body = body || {};
 
@@ -238,10 +315,33 @@ export async function socialRoute(env, me, p, method, body, url, dep) {
     if (body.accept === true) {
       await env.DB.prepare("UPDATE follows SET status = 'accepted' WHERE follower_id = ?1 AND followee_id = ?2 AND status = 'pending'")
         .bind(other.id, me.id).run();
+      /* approving a follow on a closed account is also the yes to messages */
+      await permSet(env, other.id, me.id, 'ok', Date.now());
       return json({ status: 'accepted' });
     }
     await env.DB.prepare('DELETE FROM follows WHERE follower_id = ?1 AND followee_id = ?2').bind(other.id, me.id).run();
     return json({ status: 'none' });
+  }
+  if (p === 'chat/ask') {
+    const st = await chatStateOf(env, me, other.id);
+    if (st === 'friend' || st === 'ok' || st === 'pending') return json({ chat: st });
+    if (st === 'follow') return fail('chat.follow', 403);
+    if (st === 'closed') return fail('chat.closed', 403);
+    if (!(await socialAllowed(env, me, 'chatask', CHAT_ASKS_PER_DAY, DAY))) return fail('social.many', 429);
+    await env.DB.prepare("INSERT OR IGNORE INTO chat_perms (asker_id, owner_id, status, at) VALUES (?1, ?2, 'pending', ?3)")
+      .bind(me.id, other.id, Date.now()).run();
+    return json({ chat: 'pending' });
+  }
+  const at = Number(body.at) > 0 ? Number(body.at) : Date.now();
+  if (p === 'chat/respond') {
+    const r = await env.DB.prepare('SELECT status FROM chat_perms WHERE asker_id = ?1 AND owner_id = ?2').bind(other.id, me.id).first();
+    if (!r) return fail('chat.none', 404);
+    return json({ chat: await permSet(env, other.id, me.id, body.allow === true ? 'ok' : 'no', at) });
+  }
+  if (p === 'chat' && method === 'DELETE') {
+    const r = await env.DB.prepare('SELECT status FROM chat_perms WHERE asker_id = ?1 AND owner_id = ?2').bind(other.id, me.id).first();
+    if (!r) return fail('chat.none', 404);
+    return json({ chat: await permSet(env, other.id, me.id, 'no', at) });
   }
   return null;
 }
