@@ -48,8 +48,11 @@ for(const k of Object.keys(FIELD)){
     hiIdx:cur.reduce((b,x,i)=>x.v>cur[b].v?i:b,0)};
 }
 const KEYS=['sleep','hrv','rhr','bb','stress','steps'];
-const clock=m=>{m=Math.round(m);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
-const fmt=(k,v,lang)=>k==='sleep'?clock(v):k==='steps'?Math.round(v).toLocaleString(lang==='uk'?'uk-UA':'en-US').replace(/\s/g,' '):String(Math.round(v));
+/* Sleep as hours and minutes with their units (rcv.hm / hOnly / mOnly, audit U17: "7:03" read as a clock time). */
+const HM={en:['{h} h {m} min','{h} h','{m} min'],uk:['{h} год {m} хв','{h} год','{m} хв']};
+const hm=(m,lang)=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60,P=HM[lang];
+  return(h?(r?P[0]:P[1]):P[2]).replace('{h}',h).replace('{m}',r)};
+const fmt=(k,v,lang)=>k==='sleep'?hm(v,lang):k==='steps'?Math.round(v).toLocaleString(lang==='uk'?'uk-UA':'en-US').replace(/\s/g,' '):String(Math.round(v));
 const DEV=[['SE',375,667],['13',390,844],['Pro Max',430,932]];
 
 (async()=>{
@@ -108,6 +111,32 @@ const DEV=[['SE',375,667],['13',390,844],['Pro Max',430,932]];
           ok(!r.lint.length,'layout: '+r.lint.slice(0,4).join(' | '));ok(!r.a11y.length,'a11y: '+r.a11y.slice(0,4).join(' | '));
         });
       }
+      if(dev==='SE')for(const per of ['month','q'])await t(lang+' · SE · '+per+': every slide\'s axis label is whole inside the chart and Best / Worst never break inside a value («ı 2 min», «9 год 37 / хв» seen)',async()=>{
+        const r=await pg.evaluate(a=>{ST.daily=a.days;ST.settings.newDesign=true;viewSet('rec.period',a.per);ST.settings.recK='sleep';NAV=[];TAB='health';render();
+          return[...document.querySelectorAll('.rec .recslide')].map(sl=>{const svg=sl.querySelector('svg.recchart'),vb=svg?svg.viewBox.baseVal:null;
+            const ax=svg?[...svg.querySelectorAll('text[text-anchor="end"]')].map(x=>{const b=x.getBBox();return{s:x.textContent,x:b.x,r:b.x+b.width,w:vb.width}}):[];
+            const bw=[...sl.querySelectorAll('.recbw>div b')].map(b=>{const rg=document.createRange();rg.selectNodeContents(b);const R=[...rg.getClientRects()].filter(q=>q.width>0);
+              const top=Math.min(...R.map(q=>q.top)),bot=Math.min(...R.map(q=>q.bottom));return{s:b.textContent,lines:R.some(q=>q.top>=bot-1)?2:1,over:b.scrollWidth>b.parentNode.clientWidth+1}});
+            return{k:sl.dataset.k,ax,bw}})},{days:DAYS,per});
+        ok(r.length===6,'slides: '+r.map(x=>x.k));
+        for(const sl of r){ok(sl.ax.length>=1,sl.k+': no axis labels');
+          sl.ax.forEach(x=>ok(x.x>=0&&x.r<=x.w,sl.k+': axis label "'+x.s+'" runs from '+x.x.toFixed(1)+' to '+x.r.toFixed(1)+' of 0..'+x.w));
+          sl.bw.forEach(b=>{ok(b.lines===1,sl.k+': "'+b.s+'" breaks over two lines');ok(!b.over,sl.k+': "'+b.s+'" is wider than its cell')});}
+        const s=r.find(x=>x.k==='sleep');ok(s.bw.length===3&&/\d/.test(s.bw[0].s),'ASSUMPTION BROKEN: no Best / Worst on the sleep slide');
+      });
+      if(dev==='SE')await t(lang+' · SE · week: the value over each bar is whole inside the chart and never runs into its neighbour («7 h 3 min» at 45 px a column)',async()=>{
+        const r=await pg.evaluate(a=>{ST.daily=a.days;ST.settings.newDesign=true;viewSet('rec.period','week');ST.settings.recK='sleep';NAV=[];TAB='health';render();
+          return[...document.querySelectorAll('.rec .recslide')].map(sl=>{const svg=sl.querySelector('svg.recchart');if(!svg)return{k:sl.dataset.k,L:[]};
+            const vb=svg.viewBox.baseVal,T=[...svg.querySelectorAll('text[text-anchor="middle"]')],yb=Math.max(...T.map(x=>+x.getAttribute('y')||0));
+            const av=svg.querySelector('line[stroke-dasharray]'),ay=av?+av.getAttribute('y1'):-1;
+            const crossed=T.filter(x=>{if(!/\d/.test(x.textContent))return false;const b=x.getBBox();return b.y<ay&&ay<b.y+b.height&&(av.compareDocumentPosition(x)&Node.DOCUMENT_POSITION_PRECEDING)}).map(x=>x.textContent);
+            return{k:sl.dataset.k,w:vb.width,crossed,L:T.filter(x=>x.getAttribute('y')!=null&&+x.getAttribute('y')<yb||x.querySelector('tspan')).filter(x=>/\d/.test(x.textContent))
+              .map(x=>{const b=x.getBBox();return{s:x.textContent,x:b.x,r:b.x+b.width,y:b.y,b:b.y+b.height}})}})},{days:DAYS});
+        for(const sl of r)(sl.crossed||[]).forEach(c=>ok(false,sl.k+': the dashed average is drawn over "'+c+'"'));
+        const s=r.find(x=>x.k==='sleep');ok(s&&s.L.length>=5,'ASSUMPTION BROKEN: the sleep week has '+(s?s.L.length:0)+' bar values');
+        for(const sl of r){sl.L.forEach((a,i)=>{ok(a.x>=0&&a.r<=sl.w&&a.y>=0,sl.k+': "'+a.s+'" runs out of the chart ('+a.x.toFixed(1)+'..'+a.r.toFixed(1)+', top '+a.y.toFixed(1)+')');
+          const n=sl.L[i+1];if(n&&a.y<n.b&&n.y<a.b)ok(a.r<=n.x+0.5,sl.k+': "'+a.s+'" runs into "'+n.s+'" ('+a.r.toFixed(1)+' > '+n.x.toFixed(1)+')')});}
+      });
       await t(lang+' · '+dev+': a tap on a row moves the slider to that card and marks only that row; the pick is kept',async()=>{
         await drawReal('sleep','light');
         await pg.evaluate(()=>document.querySelector('.rec .recrow[data-k="stress"]').click());

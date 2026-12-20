@@ -712,12 +712,20 @@ function readyWeek(B,hrv,sleep,today,last){
   sleep.forEach((v,i)=>{const d=B.addDays(today,-(i+1));(B.ST.daily[d]=B.ST.daily[d]||{}).sleep={total:v}});
   B.ST.daily[today]=last;
 }
-const HW=[50,52,55,48,53,51,56], SW=[450,430,470,440,460,455,445];
+/* Since 15 Dec (audit F6, Ivan's «Всі неточності чи помилки теж виправити»)
+   the hint reads a night by the one rule every screen uses: the 30 nights
+   before, at least 14 of them (domain/activities.js). The weeks above, twice
+   over (14 nights), by hand (Python statistics, n−1):
+     HRV  ln mean → 52.08 ms, mean − 1 SD 49.46, − 2 SD 46.97: 44 is low, 51 not
+     sleep mean 450, mean − 1 SD 437.3, median 450: 400 is low (under 7 h and
+          under 437; not short — over 6 h and over 450 − 90), 425 is not
+     the short sleeper: mean 389.7, mean − 1 SD 383.5: 385 is not low      */
+const HW=[50,52,55,48,53,51,56,50,52,55,48,53,51,56], SW=[450,430,470,440,460,455,445,450,430,470,440,460,455,445];
 t('readiness: low HRV against the lifter\'s own week',()=>{
   const {api:B}=boot(), d='2026-12-06';
   readyWeek(B,HW,SW,d,{hrv:44,sleep:{total:450}});
   let r=B.dayReady(d);
-  is([r.bad,r.hrv.low,r.hrv.mean,r.hrv.n,r.sleep.low],[true,true,52,7,false]);
+  is([r.bad,r.hrv.low,r.hrv.mean,r.hrv.n,r.sleep.low],[true,true,52,14,false]);
   readyWeek(B,HW,SW,d,{hrv:51,sleep:{total:450}});
   is(B.dayReady(d).bad,false,'51 ms called low');
 });
@@ -727,13 +735,13 @@ t('readiness: short sleep needs both — under 7 h and under the lifter\'s own u
   is([B.dayReady(d).bad,B.dayReady(d).sleep.mean],[true,450]);
   readyWeek(B,HW,SW,d,{hrv:53,sleep:{total:425}});
   is(B.dayReady(d).bad,false,'425 min (7 h 5) called short');
-  readyWeek(B,HW,[390,380,400,385,395,390,388],d,{hrv:53,sleep:{total:385}});
+  readyWeek(B,HW,[390,380,400,385,395,390,388,390,380,400,385,395,390,388],d,{hrv:53,sleep:{total:385}});
   is(B.dayReady(d).bad,false,'a 6.5 h sleeper at 6 h 25 was called short against their own usual');
 });
-t('readiness: silent with under four days of history or without last night; an old stored off changes nothing',()=>{
+t('readiness: silent with under 14 nights of history or without last night; an old stored off changes nothing',()=>{
   const {api:B}=boot(), d='2026-12-06';
-  readyWeek(B,[50,52,55],[450,430,470],d,{hrv:30,sleep:{total:200}});
-  is([B.dayReady(d).bad,B.dayReady(d).hrv,B.dayReady(d).sleep],[false,null,null],'three days were read as a usual');
+  readyWeek(B,HW.slice(0,13),SW.slice(0,13),d,{hrv:30,sleep:{total:200}});
+  is([B.dayReady(d).bad,B.dayReady(d).hrv,B.dayReady(d).sleep],[false,null,null],'thirteen nights were read as a usual');
   readyWeek(B,HW,SW,d,{});
   is(B.dayReady(d).bad,false,'no reading last night, yet a hint');
   readyWeek(B,HW,SW,d,{hrv:44});
@@ -758,8 +766,10 @@ t('readiness through the Garmin importer: export-format rows in, the same verdic
   is(Object.keys(B.ST.daily).length,8,'the importer did not read eight days');
   /* deep + light + rem: the importer leaves awake time out of the total */
   is([B.ST.daily['2026-12-06'].sleep.total,B.ST.daily['2026-12-06'].hrv],[400,44]);
+  /* Eight nights are under the 14 the rule needs for a usual: the hint stays silent
+     (it read a 7-night week as a norm before 15 Dec). */
   const r=B.dayReady('2026-12-06');
-  is([r.bad,r.hrv.low,r.hrv.mean,r.sleep.low,r.sleep.mean],[true,true,52,true,450],'the hand numbers above');
+  is([r.bad,r.hrv,r.sleep],[false,null,null],'eight nights were read as a usual');
 });
 
 /* ---------- rest between sessions: the soreness check-in ---------- */

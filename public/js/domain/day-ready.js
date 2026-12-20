@@ -9,49 +9,27 @@
    can be pushed and recovered from, and RP's answer to a bad day is to
    ease effort, not to rebuild the plan.
 
-   WHAT COUNTS AS "CLEARLY UNDER", with no threshold made up here:
-     HRV    last night's value against the lifter's own previous seven days,
-            on its logarithm (ln), the way HRV-guided training reads it: a
-            day below the 7-day mean minus one standard deviation is a low
-            day (Kiviniemi et al. 2007, Eur J Appl Physiol, the decision
-            rule; Plews et al. 2012/2013, the rolling 7-day ln baseline).
-     sleep  last night under 7 hours — the adult minimum of the AASM/SRS
-            consensus (Watson et al. 2015, Sleep) — AND below the lifter's
-            own 7-day mean minus one standard deviation. Both: someone who
-            always sleeps 6.5 h is not having a bad night at 6.5 h, and a
-            9 h sleeper at 7.5 h is not short of anything.
-   Each needs last night's reading and at least four of the previous seven
-   (READY_MIN): fewer is too few to call anything usual, and then nothing is
-   said. With learning switched off nothing is said either.
+   WHAT COUNTS AS "CLEARLY UNDER" is the one rule every screen uses for a
+   night (domain/activities.js, hrvState / sleepState; audit F6, 15 Dec):
+     HRV    last night's ln HRV under the mean − 1 SD of the 30 nights before
+            (Kiviniemi 2007, Plews 2012; S02);
+     sleep  a short night (under 6 h, or 90 min under the person's own
+            median; S40), or under 7 h AND under their own mean − 1 SD (S02).
+   Each needs at least 14 of the 30 nights before (READ_BASE_MIN): fewer is
+   too few to call anything usual, and then nothing is said. With learning
+   switched off nothing is said either.
 
    The numbers behind every hint come back with it, so the logger can say
-   why in figures ("HRV 41 ms, your week 55 ms") instead of asserting it. */
+   why in figures ("HRV 41 ms, your usual 55 ms") instead of asserting it. */
 
-const READY_DAYS=7, READY_MIN=4, READY_SLEEP_MIN=420;  // @source S02
-
-function readyStats(vals){
-  const n=vals.length, m=sum(vals)/n;
-  const sd=n>1?Math.sqrt(sum(vals.map(v=>(v-m)*(v-m)))/(n-1)):0;
-  return{n,m,sd};
-}
-/* Last night against the previous seven, for one date (the wake-up day,
+/* Last night against the 30 before it, for one date (the wake-up day,
    which is the date Garmin files a night under). */
 function dayReady(date){
   date=date||today();
-  const D=ST.daily||{}, d=D[date]||{};
-  const prev=[];for(let i=1;i<=READY_DAYS;i++){const x=D[addDays(date,-i)];if(x)prev.push(x)}
   const out={date,bad:false,hrv:null,sleep:null};
-  const hv=prev.map(x=>+x.hrv).filter(v=>v>0);
-  if(+d.hrv>0&&hv.length>=READY_MIN){
-    const S=readyStats(hv.map(Math.log)), lv=Math.log(+d.hrv);
-    out.hrv={v:+d.hrv,n:S.n,mean:Math.round(Math.exp(S.m)),low:lv<S.m-S.sd,
-      floor:Math.round(Math.exp(S.m-S.sd))};
-  }
-  const sl=prev.map(x=>x.sleep&&+x.sleep.total).filter(v=>v>0), tn=d.sleep&&+d.sleep.total;
-  if(tn>0&&sl.length>=READY_MIN){
-    const S=readyStats(sl);
-    out.sleep={v:tn,n:S.n,mean:Math.round(S.m),low:tn<READY_SLEEP_MIN&&tn<S.m-S.sd,floor:Math.round(S.m-S.sd)};
-  }
+  const H=hrvState(date), S=sleepState(date);
+  if(H&&H.lvl!=='none')out.hrv={v:H.v,n:H.n,mean:Math.round(H.mean),low:H.low,floor:Math.round(H.floor)};
+  if(S&&S.lvl!=='none'&&S.mean!=null)out.sleep={v:S.v,n:S.n,mean:Math.round(S.mean),low:S.lvl!=='ok',floor:Math.round(S.floor)};
   out.bad=!!((out.hrv&&out.hrv.low)||(out.sleep&&out.sleep.low));
   return out;
 }

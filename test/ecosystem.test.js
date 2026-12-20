@@ -177,14 +177,15 @@ t('best estimated 1RM of every lift: every entry of every session, Epley with RI
 });
 
 /* ---------- 8. Garmin nights -> today's readiness (day-ready.js) ----------
-   HRV: ln of last night against the ln of the previous 7 nights that have one (at least 4);
-   low when under their mean − 1 SD (sample SD). Sleep: under 420 min AND under mean − 1 SD. */
-t('readiness of every real morning with HRV: last night against the 7 before, by the documented rule',()=>{
+   HRV: ln of last night against the ln of the previous 30 days that have one (at least 14,
+   the one rule every screen uses since 15 Dec, audit F6); low when under their mean − 1 SD
+   (sample SD). Sleep: a short night, or under 420 min AND under mean − 1 SD. */
+t('readiness of every real morning with HRV: last night against the 30 days before, by the documented rule',()=>{
   const D=ST().daily, bad=[]; let n=0;
   Object.keys(D).sort().forEach(d=>{
     if(!(+D[d].hrv>0))return;
-    const prev=[];for(let i=1;i<=7;i++){const x=D[iso(num(d)-i)];if(x&&+x.hrv>0)prev.push(Math.log(+x.hrv))}
-    if(prev.length<4)return; n++;
+    const prev=[];for(let i=1;i<=30;i++){const x=D[iso(num(d)-i)];if(x&&+x.hrv>0)prev.push(Math.log(+x.hrv))}
+    if(prev.length<14)return; n++;
     const m=prev.reduce((a,b)=>a+b,0)/prev.length, sd=Math.sqrt(prev.reduce((a,b)=>a+(b-m)*(b-m),0)/(prev.length-1));
     const low=Math.log(+D[d].hrv)<m-sd, r=A.dayReady(d);
     if(!r.hrv||r.hrv.low!==low)bad.push(d+': '+(r.hrv&&r.hrv.low)+' want '+low);

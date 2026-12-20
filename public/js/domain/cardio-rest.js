@@ -31,7 +31,7 @@
    are not touched. Nothing is stored: it is read off ST.activities every
    time.                                                                    */
 
-const CARDIO_REST={
+const CARDIO_REST={  // @source S43
   LEGS:['quads','hams','glutes','calves'],
   UPPER:['back','sdelt','fdelt','triceps','chest'],
   LEG_TYPES:{bike:1,spin:1,run:1,treadmill:1,hike:1,walk:1,ski:1,snowboard:1},

@@ -96,7 +96,7 @@ function healthFolds(){
   if(!recoveryRead())return'';
   const P=recoveryPeriod(RECP.mode,RECP.off); if(!P)return'';
   const F=recoveryPatterns(RECP.mode,RECP.off), W=recoveryFocus(P.to);
-  const nm=W[0]?tr(REC_N[W[0].k]).toLowerCase():'';
+  const nm=W[0]?recN(W[0].k).toLowerCase():'';
   return'<div class="hfold">'+uiList([
     uiRow({pic:uiPic('prog'),raw:true,label:esc(t('nd.patterns')),sub:esc(F.length?t('nd.findings',{n:F.length}):t('nd.noFindings')),onclick:"go('recPat')",chev:true}),
     uiRow({pic:uiPic('heart'),raw:true,label:esc(t('nd.improve')),sub:esc(W[0]?(W[0].score>=2?t('nd.weakest',{name:nm}):t('nd.startWith',{name:nm})):t('nd.noFindings')),onclick:"go('recHow')",chev:true})])+'</div>';

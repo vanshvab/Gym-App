@@ -163,7 +163,9 @@ function sportWkPick(el){
 function statsSport(sc){
   const list=sportActs(acts(),sc), T=today(), parts=[weeklyOpenRow()];
   if(!list.length)return parts.concat('<div class="card ndsoon"><p class="sm muted">'+esc(t('nd.empty'))+'</p><div class="k-stack endact">'+uiBtn(t('nd.logIt'),"actSheet('"+SPORT_FIRST[sc]+"')",'primary')+'</div></div>');
-  const ws=weekStart(T), s4=endurSum(list,sc,addDays(ws,-21),addDays(ws,7));
+  /* The last 28 days, today included, under a title that says so (audit F14:
+     "Last 4 weeks" were three weeks and the days of this one). */
+  const s4=endurSum(list,sc,addDays(T,-27),addDays(T,1));
   const tiles=[{label:t('nd.workouts'),value:String(s4.n)},{label:t('nd.time'),value:fmtNum(Math.round(s4.dur/6)/10)+' '+t('nd.h')}];
   if(s4.dist)tiles.push({label:t('nd.distance'),value:sc==='swim'?fmtNum(Math.round(s4.dist*1000))+' '+t('nd.m'):fmtNum(Math.round(s4.dist*10)/10)+' '+t('nd.km')});
   parts.push('<div class="sectitle">'+esc(t('nd.sum4'))+'</div>'+uiTiles(tiles));
