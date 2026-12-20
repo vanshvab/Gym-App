@@ -115,14 +115,19 @@ t('no keys: {off:"unset"}, so the phone says it cannot read labels here',async()
 });
 /* What Ivan saw on 7 Dec: a clear label, "the table could not be read", and
    no way to tell why. A provider that refuses the request now says so, with
-   its status and its own short reason, so the phone can show it. */
-t('a provider that refuses (4xx) says who, the status and its own reason; the call stays on the ledger',async()=>{
+   its status and its own short reason, so the phone can show it.
+   Except Claude refusing the ACCOUNT (key, credit, spend limit): that cause
+   goes to the owner's letter only (Ivan, 15 Dec: «лише мені, не
+   користувачам, бо не професійно»; worker/ai-fault.js), so the phone hears
+   'provider' with no status and no text. A 4xx is not billed: neither call
+   stays on the ledger — a refusal kept as 'reserved' was 9 Dec's bug. */
+t('a provider that refuses (4xx) says who, the status and its own reason; a refused Claude key says nothing of the cause; neither stays on the ledger',async()=>{
   const seen=[];const W=await boot({net:net({deepseek:{status:400,type:'invalid_request_error',message:'image input is not supported by this model'},
     claude:{status:401,type:'authentication_error',message:'invalid x-api-key'}},seen),env:ENV}),me=W.user('ivan');
   const a=await W.call('POST','food/label',{image:IMG,step:1},me), b=await W.call('POST','food/label',{image:IMG,step:2},me);
   is([a.data.reason,a.data.provider,a.data.status,a.data.why],['refused','deepseek',400,'image input is not supported by this model']);
-  is([b.data.reason,b.data.provider,b.data.status,b.data.why],['refused','claude',401,'invalid x-api-key']);
-  is(W.DB.db.prepare("SELECT COUNT(*) n FROM ai_calls WHERE kind='label'").get().n,2,'refused calls are kept');
+  is([b.data.reason,b.data.provider,b.data.status,b.data.why],['provider','claude',0,'']);
+  is(W.DB.db.prepare("SELECT COUNT(*) n FROM ai_calls WHERE kind='label'").get().n,0,'a refused call stayed on the ledger');
 });
 t('an answer wrapped in a sentence still counts and is cached',async()=>{
   const seen=[];const W=await boot({net:net({claude:'Here is the declaration:\n'+ANSWER+'\nHope this helps.'},seen),env:ENV}),me=W.user('ivan');

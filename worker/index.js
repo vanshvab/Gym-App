@@ -15,6 +15,7 @@ import { suppLookupRoute } from './supp-lookup.js';
 import { avatarRoute, avatarTables } from './avatar.js';
 import { importStructureRoute } from './import-ai.js';
 import { aiGuard, aiBudgetWatch, ownerAlert } from './ai-guard.js';
+import { aiFault, aiFaultOf, aiKeyAlarm, aiKeyOk, aiSweep } from './ai-fault.js';
 import { bodyAiRoute } from './body-ai.js';
 import { accountRoute } from './account.js';
 import { consentRoute, consentGranted } from './consent.js';
@@ -575,10 +576,18 @@ async function aiCall(env, name, prompt, maxTokens, opt) {
         !claude && opt.json ? { response_format: { type: 'json_object' } } : {})),
     });
     /* 429 and 5xx are this provider having a bad day; 4xx is our request,
-       and the next provider would refuse it the same way. */
-    if (res.status === 429 || res.status >= 500) throw { retry: true };
-    if (!res.ok) throw { retry: false };
+       and the next provider would refuse it the same way — except a key,
+       permission or credit fault (worker/ai-fault.js), which is ours and is
+       named: logged, the owner told once a day, the app told 'provider'. */
+    if (!res.ok) {
+      const f = claude ? await aiFaultOf(res)
+        : { status: res.status, type: 'http_' + res.status, cls: res.status === 429 || res.status >= 500 ? 'busy' : 'request' };
+      if (claude) await aiKeyAlarm(env, name, f, opt.kind);
+      if (f.cls === 'busy') throw { retry: true };
+      throw { retry: false, key: f.cls === 'key' };
+    }
     const d = await res.json();
+    if (claude) await aiKeyOk(env, name);
     const text = claude
       ? (((d.content || []).find(x => x.type === 'text') || {}).text || '')
       : (((d.choices || [])[0] || {}).message || {}).content || '';
@@ -654,11 +663,11 @@ async function aiAsk(env, me, kind, prompt, opt) {
 
   /* What the earlier steps already cost: a reply that failed the caller's
      check (opt.next) was still paid for. */
-  let spent = 0, tin = 0, tout = 0, reached = false;
+  let spent = 0, tin = 0, tout = 0, reached = false, keyFault = false;
   for (const step of steps) {
     try {
       const r = await aiCall(env, step.up, body, maxOut,
-        { model: step.model, images: opt.images, json: opt.json, timeout: opt.timeout,
+        { model: step.model, images: opt.images, json: opt.json, timeout: opt.timeout, kind,
           think: AI_NO_THINK.includes(kind) ? false : undefined, system: minor ? MINOR_SYSTEM : undefined });
       spent += aiCost(r.model, r.tin, r.tout); tin += r.tin; tout += r.tout;
       r.usd = spent;
@@ -678,18 +687,29 @@ async function aiAsk(env, me, kind, prompt, opt) {
       ).bind(opt.hash, kind, r.text, now()).run();
       return r;
     } catch (e) {
-      /* A refused request still reached a provider, so it stays counted.
-         With opt.next (a route whose fixed models differ in what they
-         accept — one sees pictures, one may not) the next model is tried. */
-      if (e && e.retry === false) { reached = true; if (!opt.next) return { off: true, reason: 'refused' }; }
+      /* A refused request (4xx) is not billed, so nothing is counted: the
+         reservation is released, never left 'reserved' (it was, for every
+         call while the Claude key failed, 9 Dec). A key, permission or
+         credit fault says 'provider'. With opt.next (a route whose fixed
+         models differ in what they accept — one sees pictures, one may
+         not) the next model is tried. */
+      if (e && e.retry === false) {
+        reached = true; if (e.key) keyFault = true;
+        if (!opt.next) {
+          if (!spent) await aiRelease(env, seat.id);
+          return { off: true, reason: e.key ? 'provider' : 'refused' };
+        }
+      }
       /* try the next provider */
     }
   }
-  /* Nothing reached a provider: the call never happened and counts nothing.
-     Reached and refused, or paid for and refused by the check: it stays
-     counted, and says so. */
-  if (!spent && !reached) { await aiRelease(env, seat.id); return { off: true, reason: 'down' }; }
-  if (!spent) return { off: true, reason: 'refused' };
+  /* Nothing was paid for — nobody answered, or every answer was a refusal:
+     the call counts nothing. Paid for and refused by the check: it stays
+     counted (aiSettle wrote it), and says so. */
+  if (!spent) {
+    await aiRelease(env, seat.id);
+    return { off: true, reason: keyFault ? 'provider' : reached ? 'refused' : 'down' };
+  }
   return { off: true, reason: 'shape' };
 }
 /* ---------- asking a model about a picture ----------
@@ -703,7 +723,7 @@ function aiImageParts(dataUrl) {
   const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ''));
   return m ? { type: m[1], b64: m[2] } : null;
 }
-async function aiCallImage(env, name, prompt, dataUrl, maxTokens, system) {
+async function aiCallImage(env, name, prompt, dataUrl, maxTokens, system, kind) {
   const up = AI_UP[name], model = env[up.model], img = aiImageParts(dataUrl);
   if (!img) throw { retry: false };
   const ctl = new AbortController();
@@ -742,12 +762,16 @@ async function aiCallImage(env, name, prompt, dataUrl, maxTokens, system) {
          "invalid x-api-key") travels back with the status, so the phone can
          say what really happened. It is the provider's text about our
          request, never the photo or anything the person wrote. */
-      let why = '';
-      try { const j = await res.json(); why = String((j.error && (j.error.message || j.error.type)) || j.message || '').slice(0, 160) } catch (x) {}
+      let why = '', j = null;
+      try { j = await res.json(); why = String((j.error && (j.error.message || j.error.type)) || j.message || '').slice(0, 160) } catch (x) {}
       console.warn('ai image', name, model, res.status, why);
-      throw { retry: res.status === 429 || res.status >= 500, status: res.status, why };
+      /* Claude's key, permission or credit fault is named (worker/ai-fault.js). */
+      const f = claude ? aiFault(res.status, j) : null;
+      if (f) await aiKeyAlarm(env, name, f, kind);
+      throw { retry: f ? f.cls === 'busy' : res.status === 429 || res.status >= 500, status: res.status, why, key: !!f && f.cls === 'key' };
     }
     const d = await res.json();
+    if (claude) await aiKeyOk(env, name);
     const text = claude
       ? (((d.content || []).find(x => x.type === 'text') || {}).text || '')
       : (((d.choices || [])[0] || {}).message || {}).content || '';
@@ -783,10 +807,11 @@ async function aiAskImage(env, me, kind, name, prompt, dataUrl, opt) {
   const model = env[AI_UP[name].model];
   const seat = await aiReserve(env, me, kind, aiCost(model, AI_IMG_TOKENS + Math.ceil(prompt.length / 4), maxOut), model);
   if (seat.no) return { off: true, reason: 'limit', limit: seat.no, retry: seat.retry, provider: name };
+  let settled = false;
   try {
-    const r = await aiCallImage(env, name, prompt, dataUrl, maxOut, minor ? MINOR_SYSTEM : undefined);
+    const r = await aiCallImage(env, name, prompt, dataUrl, maxOut, minor ? MINOR_SYSTEM : undefined, kind);
     r.usd = aiCost(r.model, r.tin, r.tout);
-    await aiSettle(env, seat.id, r);
+    await aiSettle(env, seat.id, r); settled = true;
     if (minor) {
       await minorLog(env, me.id, kind, 'call');
       if (minorScreen(r.text)) { await minorLog(env, me.id, kind, 'screened'); return { off: true, reason: 'screened', provider: name, model: r.model }; }
@@ -796,13 +821,18 @@ async function aiAskImage(env, me, kind, name, prompt, dataUrl, opt) {
     ).bind(opt.hash, kind, r.text, now()).run();
     return { text: r.text, provider: r.provider, model: r.model };
   } catch (e) {
-    /* refused: the provider said no to this request (4xx — a bad key, a
-       model that takes no pictures); down: it did not answer (5xx, 429, a
-       network error); slow: past AI_IMG_TIMEOUT. A refused call is kept in
-       the ledger, the others cost nothing and are released. */
+    /* provider: Claude's key, permission or credit failed (worker/ai-fault.js);
+       refused: the provider said no to this request (4xx — a model that
+       takes no pictures); down: it did not answer (5xx, 429, a network
+       error); slow: past AI_IMG_TIMEOUT. None of them is billed, so each is
+       released — a refusal used to stay 'reserved' for ever (9 Dec). */
     const out = { off: true, provider: name, model, status: (e && e.status) || 0, why: (e && e.why) || '' };
+    if (!settled) await aiRelease(env, seat.id);
+    /* The cause (spend limit, credit, key) is for the owner's letter only
+       (Ivan, 15 Dec: «лише мені, не користувачам, бо не професійно»): the
+       phone gets no status and no provider text, and says "didn't answer". */
+    if (e && e.key) return Object.assign(out, { reason: 'provider', status: 0, why: '' });
     if (e && e.retry === false) return Object.assign(out, { reason: 'refused' });
-    await aiRelease(env, seat.id);
     return Object.assign(out, { reason: e && e.slow ? 'slow' : 'down' });
   }
 }
@@ -2189,6 +2219,8 @@ export default {
       oauthSweep(env).catch(() => {}),
       garminCron(env, origin).catch(e => console.log('garmin', e && e.message)),
       mcpSweep(env).catch(e => console.log('mcp', e && e.message)),
+      /* AI reservations nobody settled or released (worker/ai-fault.js) */
+      aiSweep(env).catch(e => console.log('aisweep', e && e.message)),
       env.DB.prepare('DELETE FROM rate_hits WHERE until < ?1').bind(now()).run().catch(() => {})
     ]));
   },

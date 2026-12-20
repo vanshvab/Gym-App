@@ -18,9 +18,14 @@ let pass=0,fail=0;
 function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
+/* FAILWHO: tokens whose first invite/who answers 503, the way a server
+   hiccup or a dropped connection does. */
+const FAILWHO=new Set();
 async function wire(page,W){
   await page.route('**/api/**',async function(route){
     const q=route.request(), u=new URL(q.url());
+    if(u.pathname==='/api/invite/who'&&FAILWHO.delete(u.searchParams.get('token')))
+      return route.fulfill({status:503,headers:{'content-type':'application/json'},body:'{"error":"server"}'});
     const init={method:q.method(),headers:q.headers()}, body=q.postData();
     if(body!=null&&!/^(GET|HEAD)$/.test(init.method))init.body=body;
     const res=await W.fetchRaw(new Request('https://overhuman.app'+u.pathname+u.search,init));
@@ -73,8 +78,18 @@ async function wire(page,W){
     await B.page.click('.cl-land .k-btn.primary');await B.page.waitForTimeout(200);
     const dead2=await B.value(`({left:ST.invite,land:!!document.querySelector('.cl-land')})`);
     t(lang+': a dead link says it has ended, is forgotten on Continue and makes no friendship',()=>{is(dead.gone,1);ok(!dead.face);is(dead2.left,null);ok(!dead2.land);ok(!rel(masha,ivan),'a friendship row')});
+    /* The first question about this link fails (CI, 15 Dec: one failed
+       answer left the invitation saying "someone" for the whole visit). */
+    FAILWHO.add(tok2);
     await B.page.evaluate(tk=>{history.replaceState(null,'','/index.html?inv='+tk);invFromUrl();render()},tok2);
-    await B.page.waitForFunction(()=>/Ivan/.test((document.querySelector('.cl-land h2')||{}).textContent||''),null,{timeout:8000});
+    try{await B.page.waitForFunction(()=>/Ivan/.test((document.querySelector('.cl-land h2')||{}).textContent||''),null,{timeout:8000})}
+    catch(e){
+      /* Say why, so the next red is a diagnosis and not a timeout. */
+      console.log('landing state:',JSON.stringify(await B.value(`({who:INVWHO,invite:ST.invite,h2:(document.querySelector('.cl-land h2')||{}).textContent||null,focus:document.activeElement&&document.activeElement.tagName,owed:BGOWED})`)),
+        'links:',JSON.stringify(W.DB.db.prepare('SELECT token,revoked_at FROM invite_links').all()),'tok2:',tok2);
+      throw e;
+    }
+    t(lang+': a lookup that fails once is asked again: the invitation still names who sent it',()=>{ok(!FAILWHO.has(tok2),'the failing answer was never asked for')});
     const ask=await B.value(`({url:location.search,h:document.querySelector('.cl-land h2').textContent,kept:ST.invite.v})`);
     t(lang+': her phone takes the token off the address, keeps it and shows who invited her',()=>{is(ask.url,'');is(ask.kept,tok2);ok(/Ivan/.test(ask.h),ask.h)});
     await B.page.click('.cl-land .k-btn.primary');
