@@ -170,6 +170,21 @@ const SPEC={
   s_rack_pull:[['back'],['traps','glutes','hams'],['erectors'],['glutes','hams','traps']]
 };
 
+/* What the catalogue review of 20 Dec (Ivan: «Так, вносимо», S24) changed since, on rows of the
+   table above: id → [target now, assisting now]. Its own test is test/catalogue-review-1220.test.js.
+   Here the 14 Dec decision is still measured on its own: these rows are put back at their 14 Dec
+   lists while the history is compared, so the 20 Dec sets (erectors on the barbell row, quads on
+   the deadlift) do not land in the 14 Dec deltas. Indented four spaces, so the group reader
+   below (two spaces) does not take them for rows of P13. */
+const LATER={
+    s_barbell_row:[['back'],['rdelt','biceps','traps','erectors']],
+    s_pendlay_row:[['back'],['rdelt','biceps','traps','erectors']],
+    s_yates_row:[['back'],['rdelt','biceps','traps','erectors']],
+    s_smith_machine_bent_over_row:[['back'],['rdelt','biceps','traps','erectors']],
+    s_deadlift:[['hams'],['erectors','glutes','traps','quads']],
+    s_one_arm_push_up:[['chest'],['triceps','obliques','fdelt']],
+    s_bicycle_crunch_raised_legs:[['obliques','abs'],[]]
+};
 const A=boot();
 const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
 A.hevyImport(CSV);
@@ -182,7 +197,8 @@ const one=(exId,n)=>A.volumeOf([{id:'t1',date:'2026-12-14',entries:[{exId,sets:s
 t('every movement the audit changed counts toward the muscles it decided',()=>{
   const bad=[];
   Object.entries(SPEC).forEach(([id,s])=>{const e=A.exById(id);
-    if(set(e.pri)!==set(s[2])||set(e.sec)!==set(s[3]))bad.push(id+' is '+e.pri+' / '+e.sec+', want '+s[2]+' / '+s[3])});
+    const w=LATER[id]||[s[2],s[3]];
+    if(set(e.pri)!==set(w[0])||set(e.sec)!==set(w[1]))bad.push(id+' is '+e.pri+' / '+e.sec+', want '+w[0]+' / '+w[1])});
   is(bad,[],'');
   is(Object.keys(SPEC).length,90,'rows in the decision: ');
 });
@@ -289,7 +305,12 @@ function withBefore(ids,fn){
 }
 const diff=(a,b)=>{const o={};['dir','ind'].forEach(t=>{const d={};new Set(Object.keys(a[t]).concat(Object.keys(b[t]))).forEach(k=>{
   const x=+((a[t][k]||0)-(b[t][k]||0)).toFixed(6);if(x)d[k]=x});o[t]=sorted(d)});return o};
-const after=A.volumeOf(A.ST.sessions);
+/* The 14 Dec state: every LATER row back at the audit's "after" lists. */
+function at1214(fn){
+  const saved=Object.keys(LATER).map(id=>{const e=A.exById(id);const o={e,pri:e.pri,sec:e.sec};e.pri=SPEC[id][2].slice();e.sec=SPEC[id][3].slice();return o});
+  try{return fn()}finally{saved.forEach(o=>{o.e.pri=o.pri;o.e.sec=o.sec})}
+}
+const after=at1214(()=>A.volumeOf(A.ST.sessions));
 
 t('the history the expectations were worked out on',()=>{
   is(WEEKS,49,'calendar weeks with training: ');
@@ -298,16 +319,16 @@ t('the history the expectations were worked out on',()=>{
   is(Object.keys(GROUPS).length,12,'groups read: ');
 });
 Object.keys(WANT).forEach(g=>t('Ivan\'s history: '+g+' moves exactly what the audit worked out',()=>{
-  const before=withBefore(GROUPS[g],()=>A.volumeOf(A.ST.sessions));
+  const before=at1214(()=>withBefore(GROUPS[g],()=>A.volumeOf(A.ST.sessions)));
   const d=diff(after,before);
   is(d,{dir:sorted(WANT[g].dir||{}),ind:sorted(WANT[g].ind||{})});
 }));
 t('Ivan\'s history: the groups he does not log move nothing',()=>{
-  ['P9','P10','P11','P12','P13'].forEach(g=>{const before=withBefore(GROUPS[g],()=>A.volumeOf(A.ST.sessions));
+  ['P9','P10','P11','P12','P13'].forEach(g=>{const before=at1214(()=>withBefore(GROUPS[g],()=>A.volumeOf(A.ST.sessions)));
     is(diff(after,before),{dir:{},ind:{}},g+' ')});
 });
 t('Ivan\'s week: rows add 3.1 sets to the traps, close grip 0.57 target sets to the chest',()=>{
-  const before=withBefore([].concat(...Object.values(GROUPS)),()=>A.volumeOf(A.ST.sessions));
+  const before=at1214(()=>withBefore([].concat(...Object.values(GROUPS)),()=>A.volumeOf(A.ST.sessions)));
   const d=diff(after,before), wk=x=>+(x/WEEKS).toFixed(2);
   is(wk(N.P1*0.5),3.11,'P1 alone, traps a week: ');
   is(wk(d.dir.chest),0.57,'chest target a week: ');
