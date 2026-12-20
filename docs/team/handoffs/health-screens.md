@@ -13,6 +13,8 @@ for the order to be his own («можливість налаштовувати �
   answer through `SYNC_PICKS` (data/sync.js), not SYNC_FIELDS: syncFlat stamps plain values only. Before any drag, due
   tiles first, then `HT_ORDER`; once set, nothing moves by itself and a due tile shows a small red rounded square
   (`.ht-dot`, radius 2 px like the app's badges, Ivan 20 Dec: not circles).
+- Tile ids are the tiles' own (`workout`, `meals`, `weight`, …), never a tab's: test/tabs-registry forbids a list
+  of tab ids outside ui/tabs.js, and `train`/`food` tripped it (#214).
 - Drag: hold 450 ms (`HT_HOLD`, heavy haptic), drag sideways, auto-scroll at the edges, `htDrop(ids)` saves. Reduce-motion:
   the tile fades, nothing slides. Built in screen-health.js because ui/drag-sort.js is vertical and in the design zone.
 - Weight tile: logged today, the change since the weigh-in before («−0,6 кг з 13 груд.», English «… vs 13 Dec» because

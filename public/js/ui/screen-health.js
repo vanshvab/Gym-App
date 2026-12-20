@@ -30,26 +30,27 @@ function viewHealth(){
    follow HT_ORDER; once an order is set it is kept as it is and nothing jumps - a tile that falls
    due shows a small dot instead of moving. Every figure is read from the same functions the other
    tabs use. */
-const HT_ORDER=['train','food','weight','checkin','measure','cycle','sore','pain','sleep','photos'];
+/* Tile ids are the tile's own, never a tab's (test/tabs-registry: only ui/tabs.js lists tab ids). */
+const HT_ORDER=['workout','meals','weight','checkin','measure','cycle','sore','pain','sleep','photos'];
 function healthCells(){
   const cells=[], T=today();
   /* the workout: running, next to start, done, or a rest day */
   if(ST.draft){
     const min=Math.max(1,Math.round(elapsedSec(ST.draft.started,Date.now())/60));
-    cells.push({k:'train',pic:'timer',lb:t('nd.htResume'),sub:t('nd.htMin',{n:min}),onclick:'openLog()'});
+    cells.push({k:'workout',pic:'timer',lb:t('nd.htResume'),sub:t('nd.htMin',{n:min}),onclick:'openLog()'});
   }else{
     const nx=healthNextDay(), m=ST.mesos.find(x=>x.active);
-    if(nx)cells.push({k:'train',pic:'train',lb:t('nd.start'),sub:t('nd.htDay',{n:nx.i+1}),due:true,onclick:"startDay('"+safeId(nx.m.id)+"',"+nx.i+","+nx.w+")"});
+    if(nx)cells.push({k:'workout',pic:'train',lb:t('nd.start'),sub:t('nd.htDay',{n:nx.i+1}),due:true,onclick:"startDay('"+safeId(nx.m.id)+"',"+nx.i+","+nx.w+")"});
     else if(m&&!mesoFinished(m)&&viewWeek(m)===mesoWeek(m)){
       const w=mesoWeek(m), i=weekRecDay(m,w).day, done=i!=null&&i>=0&&!!m.days[i]&&dayDone(m,w,i);
-      cells.push({k:'train',pic:'train',lb:t('nd.workout'),sub:t(done?'nd.dayDone':'nd.dayRest'),done:done,onclick:"setTab('train')"});
+      cells.push({k:'workout',pic:'train',lb:t('nd.workout'),sub:t(done?'nd.dayDone':'nd.dayRest'),done:done,onclick:"setTab('train')"});
     }
   }
   /* food: what is left of the day's goal, or what is eaten when there is no goal; an action, the same flow as "+ Add food" */
   const g=dayTargets(T), tt=dayTotals(T), eaten=Math.round(tt.kcal||0);
   let fs=eaten>0?t('nd.htEaten',{n:fmtNum(eaten)}):t('nd.htNothing');
   if(g&&g.kcal>0){const left=Math.round(g.kcal-eaten);fs=t(left<0?'nd.htOver':'nd.htLeft',{n:fmtNum(Math.abs(left))})}
-  cells.push({k:'food',pic:'food',lb:t('nd.htFood'),sub:fs,onclick:'addAt(null)'});
+  cells.push({k:'meals',pic:'food',lb:t('nd.htFood'),sub:fs,onclick:'addAt(null)'});
   /* weight: logged today, the change since the weigh-in before and its day, with a tick (audit TRK-9: the
      change says what it is measured from); today's number when there is none before; else the last one and its day */
   const bw=(ST.profile&&ST.profile.bw)||[], b0=bw[0], logged=!!(b0&&b0.date===T&&b0.kg!=null);

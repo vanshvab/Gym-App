@@ -26,7 +26,7 @@ function ok(c,m){if(!c)throw new Error(m)}
 function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error(m+': got '+x+', want '+y)}
 
 /* Every tile and the function the app already had for it, with the arguments it must get. */
-const WANT={train:['startDay'],food:['addAt',null],weight:['healthToWeight'],checkin:['checkInSheet'],measure:['msSheet'],
+const WANT={workout:['startDay'],meals:['addAt',null],weight:['healthToWeight'],checkin:['checkInSheet'],measure:['msSheet'],
   cycle:['go','cycle'],sore:['soreSheet',1],pain:['painSheet'],sleep:['feelSheet'],photos:['go','bpCam']};
 const FNS=[...new Set(Object.values(WANT).map(a=>a[0]))];
 /* The measurements are due today (the chosen weekday is today's, nothing measured yet, training began weeks ago)
@@ -76,7 +76,7 @@ async function run(o){
       const k=await pg.evaluate(ids);
       is(k.slice().sort(),Object.keys(WANT).sort(),'the tiles');
       /* due: the workout to start, the check-in, the measurements - in that order, then the rest of the fixed order */
-      is(k,['train','checkin','measure','food','weight','cycle','sore','pain','sleep','photos'],'the default order');
+      is(k,['workout','checkin','measure','meals','weight','cycle','sore','pain','sleep','photos'],'the default order');
       is(await pg.evaluate(()=>document.querySelectorAll('#hdaystrip .ht-dot').length),0,'a dot before any order was set');
     });
 
@@ -119,51 +119,51 @@ async function run(o){
     await t('hold the workout tile half a second: it lifts with a heavy tick; drag it a place and a half right, let go, and it is third',async()=>{
       await pg.evaluate(HOME);await P.settled();
       await pg.evaluate(()=>{window.__hap=[];const h=haptic;window.haptic=function(k){window.__hap.push(k);return h.apply(this,arguments)}});
-      const b0=await box('train'),b1=await box('checkin');
-      const mid=await drag('train',1.55*(b1.l-b0.l));
-      is(mid.lifted,'train','the tile under the finger was not lifted');
+      const b0=await box('workout'),b1=await box('checkin');
+      const mid=await drag('workout',1.55*(b1.l-b0.l));
+      is(mid.lifted,'workout','the tile under the finger was not lifted');
       ok(!mid.calm&&mid.op===1,'the lifted tile faded with full motion on: '+JSON.stringify(mid));
       ok(mid.moved.length&&mid.moved.every(d=>d!=='0s'),'the other tiles did not slide aside: '+JSON.stringify(mid.moved));
       ok((await pg.evaluate(()=>window.__hap))[0]==='heavy','no heavy haptic on the lift: '+JSON.stringify(await pg.evaluate(()=>window.__hap)));
-      is(await pg.evaluate(ids),['checkin','measure','train','food','weight','cycle','sore','pain','sleep','photos'],'after the drop');
-      is(await pg.evaluate(()=>ST.settings.todayOrder),['checkin','measure','train','food','weight','cycle','sore','pain','sleep','photos'],'the stored order');
+      is(await pg.evaluate(ids),['checkin','measure','workout','meals','weight','cycle','sore','pain','sleep','photos'],'after the drop');
+      is(await pg.evaluate(()=>ST.settings.todayOrder),['checkin','measure','workout','meals','weight','cycle','sore','pain','sleep','photos'],'the stored order');
       is(await pg.evaluate(()=>!!SHEET||NAV.length>0||!!ST.draft),false,'letting go ran the tile\'s action');
     });
 
     await t('the order survives closing and reopening the app',async()=>{
       await pg.reload({waitUntil:'load'});await pg.waitForTimeout(800);
       await pg.evaluate(HOME);await P.settled();
-      is(await pg.evaluate(ids),['checkin','measure','train','food','weight','cycle','sore','pain','sleep','photos'],'after a reload');
+      is(await pg.evaluate(ids),['checkin','measure','workout','meals','weight','cycle','sore','pain','sleep','photos'],'after a reload');
     });
 
     await t('once an order is set, a due tile stays where it was put and shows a dot; done tiles show the tick, not a dot',async()=>{
-      await pg.evaluate("ST.settings.todayOrder=['food','weight','cycle','sore','pain','sleep','photos','train','checkin','measure'];save();"+HOME);
+      await pg.evaluate("ST.settings.todayOrder=['meals','weight','cycle','sore','pain','sleep','photos','workout','checkin','measure'];save();"+HOME);
       const r=await pg.evaluate(()=>[...document.querySelectorAll('#hdaystrip .ht-tile')].map(x=>[x.dataset.k,!!x.querySelector('.ht-dot'),!!x.querySelector('.ht-ok')]));
-      is(r.map(x=>x[0]),['food','weight','cycle','sore','pain','sleep','photos','train','checkin','measure'],'the due tiles jumped');
-      is(r.filter(x=>x[1]).map(x=>x[0]),['train','checkin','measure'],'the tiles with a dot');
+      is(r.map(x=>x[0]),['meals','weight','cycle','sore','pain','sleep','photos','workout','checkin','measure'],'the due tiles jumped');
+      is(r.filter(x=>x[1]).map(x=>x[0]),['workout','checkin','measure'],'the tiles with a dot');
       ok(r.every(x=>!(x[1]&&x[2])),'a tile has both a dot and a tick');
       const lbl=await pg.evaluate(()=>document.querySelector('#hdaystrip [data-k="checkin"]').getAttribute('aria-label'));
       ok(/на сьогодні/.test(lbl||''),'VoiceOver is not told the check-in is due: '+lbl);
     });
 
     await t('a tile hidden today keeps its place: with no cycle, a drag leaves the cycle where it stood in the order',async()=>{
-      await pg.evaluate("ST.settings.todayOrder=['train','checkin','cycle','measure','food','weight','sore','pain','sleep','photos'];setCycle(false);save();"+HOME);
-      is(await pg.evaluate(ids),['train','checkin','measure','food','weight','sore','pain','sleep','photos'],'drawn without the cycle');
-      const b0=await box('train'),b1=await box('checkin');
+      await pg.evaluate("ST.settings.todayOrder=['workout','checkin','cycle','measure','meals','weight','sore','pain','sleep','photos'];setCycle(false);save();"+HOME);
+      is(await pg.evaluate(ids),['workout','checkin','measure','meals','weight','sore','pain','sleep','photos'],'drawn without the cycle');
+      const b0=await box('workout'),b1=await box('checkin');
       await drag('checkin',-(b1.l-b0.l));
-      is(await pg.evaluate(()=>ST.settings.todayOrder),['checkin','train','cycle','measure','food','weight','sore','pain','sleep','photos'],'the stored order');
+      is(await pg.evaluate(()=>ST.settings.todayOrder),['checkin','workout','cycle','measure','meals','weight','sore','pain','sleep','photos'],'the stored order');
       await pg.evaluate("setCycle(true);save();"+HOME);
-      is(await pg.evaluate(ids),['checkin','train','cycle','measure','food','weight','sore','pain','sleep','photos'],'the cycle back in its place');
+      is(await pg.evaluate(ids),['checkin','workout','cycle','measure','meals','weight','sore','pain','sleep','photos'],'the cycle back in its place');
     });
 
     await t('held at the right edge the strip scrolls on by itself, and the tile goes past what was on screen',async()=>{
       await pg.evaluate("ST.settings.todayOrder=null;save();"+HOME);await P.settled();
-      const b0=await box('train');
+      const b0=await box('workout');
       const edge=await pg.evaluate(()=>document.getElementById('hdaystrip').getBoundingClientRect().right);
-      const mid=await drag('train',edge-20-b0.x,900);
+      const mid=await drag('workout',edge-20-b0.x,900);
       ok(mid.x>100,'the strip did not scroll at the edge: scrollLeft '+mid.x);
       const k=await pg.evaluate(ids);
-      ok(k.indexOf('train')>=3,'the tile did not travel past the screen: '+k);
+      ok(k.indexOf('workout')>=3,'the tile did not travel past the screen: '+k);
     });
     await P.close();
   }
@@ -174,11 +174,11 @@ async function run(o){
     await pg.evaluate(ALL+HOME);await P.settled();
     must(await P.value("matchMedia('(prefers-reduced-motion: reduce)').matches"),'reduce-motion is not on in the page');
     await t('with reduce-motion nothing slides: the lifted tile only fades, the others take their places at once',async()=>{
-      const b0=await box('train'),b1=await box('checkin');
-      const mid=await drag('train',1.55*(b1.l-b0.l));
+      const b0=await box('workout'),b1=await box('checkin');
+      const mid=await drag('workout',1.55*(b1.l-b0.l));
       ok(mid.calm&&mid.op<1,'the lifted tile did not fade: '+JSON.stringify(mid));
       ok(mid.moved.length&&mid.moved.every(d=>d==='0s'),'tiles slide with reduce-motion: '+JSON.stringify(mid.moved));
-      is(await pg.evaluate(ids),['checkin','measure','train','food','weight','cycle','sore','pain','sleep','photos'],'after the drop');
+      is(await pg.evaluate(ids),['checkin','measure','workout','meals','weight','cycle','sore','pain','sleep','photos'],'after the drop');
     });
     await P.close();
   }
