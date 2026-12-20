@@ -95,6 +95,20 @@ function t(name,c,why){if(c){pass++;console.log('PASS '+name)}else{fail++;consol
         let r=await draw(id);
         for(let k=0;k<2&&r.r>RATIO;k++){await page.waitForTimeout(500);const q=await draw(id);if(q.r<r.r)r=q}
         t(tag+': '+id+' draws in '+r.ms+' ms after a save = '+r.r.toFixed(1)+' copies of the state (budget '+RATIO+')',r.r<=RATIO);
+        for(const fc of [false,true]){
+          const d=await page.evaluate(function(a){
+            const f0=window.fmtNum;
+            if(a.fc){const C={};window.fmtNum=function(n,opts){const x=Number(n);if(!isFinite(x))return String(n);const k=LOC()+'|'+JSON.stringify(opts||{});return (C[k]||(C[k]=new Intl.NumberFormat(LOC(),Object.assign({maximumFractionDigits:2},opts||{})))).format(x)}}
+            const cal=[],ms=[];
+            for(let w=0;w<2;w++){JSON.parse(JSON.stringify(ST));TAB='me';NAV=[];render();save();TAB=a.id;NAV=[];render()}
+            for(let i=0;i<9;i++){let s=performance.now();JSON.parse(JSON.stringify(ST));cal.push(performance.now()-s);
+              TAB='me';NAV=[];render();save();s=performance.now();TAB=a.id;NAV=[];render();ms.push(performance.now()-s)}
+            window.fmtNum=f0;
+            const q=(x,p)=>{const s=[...x].sort((a,b)=>a-b);return s[Math.floor(p*(s.length-1))]};
+            return 'mm '+(q(ms,0)/q(cal,0)).toFixed(2)+' md '+(q(ms,.5)/q(cal,.5)).toFixed(2)+' pair '+q(ms.map((v,i)=>v/cal[i]),.5).toFixed(2)+' | draws '+ms.map(Math.round).join(' ')+' | copies '+cal.map(Math.round).join(' ');
+          },{id,fc});
+          console.log('DIAG '+tag+' '+id+(fc?' fmtNum-cached':' as-is')+' burst '+r.r.toFixed(2)+' | '+d);
+        }
       }
 
       /* 2. the work: each activity's load read at most once in a Food draw after a save */
@@ -131,6 +145,7 @@ function t(name,c,why){if(c){pass++;console.log('PASS '+name)}else{fail++;consol
     }catch(e){fail++;console.log('FAIL '+tag+': '+e.message)}
     finally{await P.close()}
   }
+  fail++;console.log('FAIL diagnostic run: never merged');
   console.log('\n'+pass+' passed, '+fail+' failed');
   if(fail)process.exit(1);
 })();
