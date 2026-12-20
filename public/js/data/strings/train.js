@@ -451,3 +451,32 @@ strings('odd',{
   stepAny:   ['{w} kg — ordinary plates and machine steps cannot make that load.',
               '{w} кг — звичайними млинцями й кроком тренажера таку вагу не скласти.'],
 });
+/* The RIR of one set, a short sheet from the set row's key (rirSet in
+   ui/screen-train.js; Ivan's variant A, 20 Dec: «Цей»), and the sheet with
+   every set of the movement it leads to (rirPad). */
+strings('rir',{
+  setN:      ['Set {n}', 'Сет {n}'],
+  warmN:     ['Warm-up {n}', 'Розминка {n}'],
+  load:      ['{kg} kg × {n}', '{kg} кг × {n}'],
+  reps:      {en:{one:'{n} rep',other:'{n} reps'}, uk:'{n} повт.'},
+  askRir:    ['Reps in reserve', 'Запас повторів'],
+  askRpe:    ['Effort (RPE)', 'Зусилля (RPE)'],
+  plan:      ['plan {v}', 'план {v}'],
+  tapRir:    ['Tap how many reps you had left', 'Торкнись, скільки повторів ще лишалось'],
+  tapRpe:    ['Tap how hard the set was', 'Торкнись, наскільки важко було'],
+  /* what the highlighted key means, after the key's own label in bold */
+  rir0:      ['— to failure, not one more rep', '— до відмови, жодного повтору більше'],
+  rir1:      ['— one more rep was left', '— у запасі ще один повтор'],
+  rir2:      ['— two more reps were left', '— лишалось ще два'],
+  rir3:      ['— three more were left', '— лишалось ще три'],
+  rir4:      ['— four more were left', '— лишалось ще чотири'],
+  rir5:      ['— easy, five or more left', '— легко, пʼять і більше в запасі'],
+  rpe10:     ['— to failure', '— до відмови'],
+  rpe9:      ['— one more rep was left', '— у запасі ще один повтор'],
+  rpe8:      ['— two more reps were left', '— лишалось ще два'],
+  rpe7:      ['— three more were left', '— лишалось ще три'],
+  rpe6:      ['— easy, four or more left', '— легко, чотири й більше в запасі'],
+  all:       ['All sets of this exercise', 'Усі сети вправи'],
+  allTitle:  ['{name} for sets', '{name} для сетів'],
+  done:      ['Done', 'Готово'],
+});
