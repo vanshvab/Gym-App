@@ -4507,6 +4507,11 @@ input[data-sug]{color:var(--ph)!important;font-weight:400!important}
   margin-left:calc(-1 * max(18px,env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(18px,env(safe-area-inset-right,0px)));
   padding:var(--sp-3) max(18px,env(safe-area-inset-right,0px)) calc(var(--sp-3) + var(--safe-b)) max(18px,env(safe-area-inset-left,0px));
   background:var(--bg);border-top:1px solid var(--line)}
+/* A bar whose every control is still .k-idle (its Save waits for a change) keeps
+   its place, so nothing jumps when Save appears, but paints nothing and takes
+   no tap: the page scrolls on under it. Ivan, 20 Dec, Add caffeine: «Якийсь
+   чорний блок скролиться який перекриває контент». layout-lint: blank-bar. */
+.k-bar:not(:has(>:not(.k-idle))){background:transparent;border-top-color:transparent;pointer-events:none}
 /* With the keyboard up (iOS lays it over the page) the page gets the
    keyboard's height at its end, so its last line can still be scrolled above
    the bar; 0 otherwise. */
