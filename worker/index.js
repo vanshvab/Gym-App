@@ -1635,21 +1635,34 @@ const ROUTES = checkRoutes([
     /* A suspended or banned person posts nothing (worker/safety.js); the phone keeps them unsent. */
     const held = await modRefusal(env, me); if (held) return held;
     const items = recs(body.workouts, 50);
+    /* A workout id is the whole table's primary key, so an id that is already
+       someone else's row is answered as refused and left as it is: the update
+       below also only ever touches a row this account owns. */
+    const valid = items.filter(w => str(w.id, 40) && /^\d{4}-\d\d-\d\d$/.test(str(w.date, 10)));
+    const ids = [...new Set(valid.map(w => str(w.id, 40)))];
+    const theirs = new Set();
+    if (ids.length) {
+      const { results } = await env.DB.prepare(
+        `SELECT id FROM workouts WHERE user_id != ?1 AND id IN (${ids.map((_, i) => '?' + (i + 2)).join(',')})`
+      ).bind(me.id, ...ids).all();
+      (results || []).forEach(r => theirs.add(r.id));
+    }
     const stmt = env.DB.prepare(
       `INSERT INTO workouts (id,user_id,date,title,meso,week,duration_min,volume_kg,sets,payload,created_at)
        VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)
        ON CONFLICT(id) DO UPDATE SET date=excluded.date, title=excluded.title, meso=excluded.meso,
          week=excluded.week, duration_min=excluded.duration_min, volume_kg=excluded.volume_kg,
-         sets=excluded.sets, payload=excluded.payload`
+         sets=excluded.sets, payload=excluded.payload
+       WHERE workouts.user_id = excluded.user_id`
     );
-    const batch = items.filter(w => str(w.id, 40) && /^\d{4}-\d\d-\d\d$/.test(str(w.date, 10))).map(w => stmt.bind(
+    const batch = valid.filter(w => !theirs.has(str(w.id, 40))).map(w => stmt.bind(
       str(w.id, 40), me.id, str(w.date, 10),
       str(w.title, 120), str(w.meso, 60),
       w.week | 0, w.duration_min | 0, +w.volume_kg || 0, w.sets | 0,
       JSON.stringify(w.payload || {}).slice(0, 200000), now()
     ));
     if (batch.length) await env.DB.batch(batch);
-    return json({ saved: batch.length });
+    return json({ saved: batch.length, refused: [...theirs] });
   } },
 
   { method: 'GET', path: 'feed', auth: 'user', handler: async ({ env, p, me }) => {
