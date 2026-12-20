@@ -197,6 +197,8 @@ async function blocksRoute(env, me, method, body) {
   await env.DB.batch([
     env.DB.prepare('INSERT OR IGNORE INTO blocks (user_id, blocked_id, created_at) VALUES (?1, ?2, ?3)').bind(me.id, other.id, Date.now()),
     env.DB.prepare('DELETE FROM friends WHERE (user_id = ?1 AND friend_id = ?2) OR (user_id = ?2 AND friend_id = ?1)').bind(me.id, other.id),
+    env.DB.prepare('DELETE FROM follows WHERE (follower_id = ?1 AND followee_id = ?2) OR (follower_id = ?2 AND followee_id = ?1)').bind(me.id, other.id),
+    env.DB.prepare('DELETE FROM chat_perms WHERE (asker_id = ?1 AND owner_id = ?2) OR (asker_id = ?2 AND owner_id = ?1)').bind(me.id, other.id),
     env.DB.prepare(`DELETE FROM invite_guests WHERE
         (user_id = ?2 AND invite_id IN (SELECT id FROM invites WHERE host_id = ?1))
      OR (user_id = ?1 AND invite_id IN (SELECT id FROM invites WHERE host_id = ?2))`).bind(me.id, other.id),
@@ -243,6 +245,9 @@ async function reportRoute(env, me, body, dep) {
   return json({ ok: true });
 }
 
+/* A workout is the reporter's to see when it reaches their feed: a friend's,
+   or one they follow with an accepted follow (worker/social.js, dep.canSee). */
+const seen = (env, a, b, dep) => dep.canSee ? dep.canSee(env, a, b) : dep.areFriends(env, a, b);
 /* A minor's safety or sexual content: held from everyone but its author until
    the owner decides, once, with one notice to its author (what is held and on
    which rule; never by whom). The report's own letter is already urgent. */
@@ -293,7 +298,7 @@ async function reportTarget(env, me, kind, id, dep) {
          JOIN workouts w ON w.id = c.workout_id JOIN users u ON u.id = c.user_id WHERE c.id = ?1`
     ).bind(id).first();
     if (!c) return { error: 'report.gone', status: 404 };
-    if (c.owner !== me.id && !(await dep.areFriends(env, me.id, c.owner))) return { error: 'report.gone', status: 404 };
+    if (c.owner !== me.id && !(await seen(env, me.id, c.owner, dep))) return { error: 'report.gone', status: 404 };
     if (c.user_id === me.id) return { error: 'report.own' };
     return { id: c.id, userId: c.user_id, handle: c.handle, content: c.body };
   }
@@ -312,7 +317,7 @@ async function reportTarget(env, me, kind, id, dep) {
     ).bind(id).first();
     if (!w) return { error: 'report.gone', status: 404 };
     if (w.user_id === me.id) return { error: 'report.own' };
-    if (!(await dep.areFriends(env, me.id, w.user_id))) return { error: 'report.gone', status: 404 };
+    if (!(await seen(env, me.id, w.user_id, dep))) return { error: 'report.gone', status: 404 };
     return { id: w.id, userId: w.user_id, handle: w.handle, content: `${w.date} · ${w.title || ''}` };
   }
   /* user: by nickname. Their name, and the last messages they sent the

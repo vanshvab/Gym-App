@@ -38,7 +38,7 @@ const SERVER={en:'The server had a problem — not your doing. Try again in a mo
     await W.call('POST','friends/respond',{handle:'ivan',accept:true},masha);
     await W.call('POST','workouts',{workouts:[{id:'m1',date:'2026-12-14',title:'Legs',sets:12}]},masha);
 
-    const p=await boot({lang,seed:'none',state:`CL().token=${JSON.stringify(ivan.token)};CL().user={handle:'ivan',name:'Ivan'};`});
+    const p=await boot({lang,seed:'none',state:`CL().token=${JSON.stringify(ivan.token)};CL().user={handle:'ivan',name:'Ivan'};ST.settings.feedVis={v:'all',at:1};`});  // the one-time visibility question answered before
     if(!p){console.log('SKIP: playwright is not installed here');process.exit(0)}
     const P=p.page;
     let down=false; const said=[];
