@@ -44,6 +44,17 @@ const CODE_REQS_DAY = 12;                 // codes requested per address per 24 
 const IP_WINDOW = 15 * 60 * 1000, IP_MAX = 40;   // sign-in calls per network per 15 min
 
 const now = () => Date.now();
+/* The one rule for a message waiting to be read by ?1 (Rule E): the More badge (/api/pulse) and
+   each row of the list of chats (/api/messages) both count with it, so they cannot disagree.
+   A chat that is open — a friend's, or one opened by a yes (chat_perms) — not across a block, and
+   no message held for moderation. `m` is the alias of the messages table in the query. Someone
+   no longer a friend, with no yes, is not counted (worker-social-preview.test.js); the list showed
+   "1" on such a chat while the badge showed none (worker-chat-list-unread.test.js). */
+const unreadSql = m => `${m}.to_id=?1 AND ${m}.read_at IS NULL
+  AND ${m}.from_id IN (SELECT friend_id FROM friends WHERE user_id=?1 AND status='accepted'
+                       UNION SELECT owner_id FROM chat_perms WHERE asker_id=?1 AND status='ok'
+                       UNION SELECT asker_id FROM chat_perms WHERE owner_id=?1 AND status='ok')
+  AND ${notBlockedSql(m + '.from_id', '?1')} AND ${notHiddenSql('message', m + '.id', m + '.from_id', '?1')}`;
 const bad = (msg, status = 400) => json({ error: msg }, status);
 
 const normEmail = e => String(e || '').trim().toLowerCase();
@@ -1590,20 +1601,13 @@ const ROUTES = checkRoutes([
 
   /* --- what is waiting: the counts behind every badge, in one cheap call --- */
   { method: 'GET', path: 'pulse', auth: 'user', handler: async ({ env, me }) => {
-    /* The unread count keeps to the chats that are open: a friend's, or one opened by a yes
-       (chat_perms) — not across a block, and no message held for moderation. A held message or a
-       blocked chat lit the More badge and could never be found; a chat opened by a yes showed
-       unread and was not counted (Ivan, 20 Dec: the badge counts what the tab shows). Someone no
-       longer a friend, with no yes, is not counted (worker-social-preview.test.js). */
+    /* The unread count is unreadSql, the same rule as the list of chats (Ivan, 20 Dec: the badge
+       counts what the tab shows). */
     await safetyTables(env);
     const r = await env.DB.prepare(
       `SELECT
          (SELECT COUNT(*) FROM friends WHERE user_id=?1 AND status='pending' AND requested_by<>?1) AS requests,
-         (SELECT COUNT(*) FROM messages WHERE to_id=?1 AND read_at IS NULL
-            AND from_id IN (SELECT friend_id FROM friends WHERE user_id=?1 AND status='accepted'
-                            UNION SELECT owner_id FROM chat_perms WHERE asker_id=?1 AND status='ok'
-                            UNION SELECT asker_id FROM chat_perms WHERE owner_id=?1 AND status='ok')
-            AND ${notBlockedSql('messages.from_id', '?1')} AND ${notHiddenSql('message', 'messages.id', 'messages.from_id', '?1')}) AS unread,
+         (SELECT COUNT(*) FROM messages mu WHERE ${unreadSql('mu')}) AS unread,
          (SELECT COUNT(*) FROM invite_guests g JOIN invites i ON i.id=g.invite_id
             WHERE g.user_id=?1 AND g.status='pending' AND i.cancelled_at IS NULL AND i.starts_at>?2) AS invites`
     ).bind(me.id, now()).first();
@@ -2098,13 +2102,14 @@ const ROUTES = checkRoutes([
   { method: 'GET', path: 'messages', auth: 'user', handler: async ({ env, url, me, m }) => {
     const h = (url.searchParams.get('with') || '').trim().toLowerCase();
     if (!h) {
+      await safetyTables(env);      // unreadSql reads the moderation holds
       const { results } = await env.DB.prepare(
         `SELECT u.handle, u.name,
                 (SELECT body FROM messages m WHERE (m.from_id=u.id AND m.to_id=?1) OR (m.to_id=u.id AND m.from_id=?1)
                  ORDER BY m.created_at DESC LIMIT 1) AS last_body,
                 (SELECT created_at FROM messages m WHERE (m.from_id=u.id AND m.to_id=?1) OR (m.to_id=u.id AND m.from_id=?1)
                  ORDER BY m.created_at DESC LIMIT 1) AS last_at,
-                (SELECT COUNT(*) FROM messages m WHERE m.from_id=u.id AND m.to_id=?1 AND m.read_at IS NULL) AS unread
+                (SELECT COUNT(*) FROM messages m WHERE m.from_id=u.id AND ${unreadSql('m')}) AS unread
          FROM users u
          WHERE u.id IN (SELECT friend_id FROM friends WHERE user_id=?1 AND status='accepted'
                         UNION SELECT owner_id FROM chat_perms WHERE asker_id=?1 AND status='ok'
