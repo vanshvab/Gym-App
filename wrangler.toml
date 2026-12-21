@@ -114,10 +114,10 @@ GARMIN_CAPTURE = "0"
 GARMIN_TRAINING_ON = "0"
 # The owner: the one account that acts on reports between people (worker/safety.js)
 # and opens the admin panel (worker/admin.js). Its users.id, as a SECRET, never a var,
-# in both accounts:
+# in both accounts. Several accounts (a main and a backup) go comma-separated: "id1,id2".
 #   npx wrangler secret put OWNER_USER_ID
 #   npx wrangler secret put OWNER_USER_ID --env legacy
-# Unset or empty, nobody is the owner: the reports queue answers 403 and every admin
+# Unset, empty or only commas, nobody is the owner: the reports queue answers 403 and every admin
 # route the unknown-path 404 (worker/admin.js roleOf). OWNER_EMAIL is no longer read.
 
 # AI_IMPORT_KEY is a secret, never a var:
@@ -227,10 +227,10 @@ GARMIN_CAPTURE = "0"
 GARMIN_TRAINING_ON = "0"
 # The owner: the one account that acts on reports between people (worker/safety.js)
 # and opens the admin panel (worker/admin.js). Its users.id, as a SECRET, never a var,
-# in both accounts:
+# in both accounts. Several accounts (a main and a backup) go comma-separated: "id1,id2".
 #   npx wrangler secret put OWNER_USER_ID
 #   npx wrangler secret put OWNER_USER_ID --env legacy
-# Unset or empty, nobody is the owner: the reports queue answers 403 and every admin
+# Unset, empty or only commas, nobody is the owner: the reports queue answers 403 and every admin
 # route the unknown-path 404 (worker/admin.js roleOf). OWNER_EMAIL is no longer read.
 
 [env.legacy.ai]

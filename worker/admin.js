@@ -5,10 +5,12 @@
    що вона ніде не суперечить ніякому законодавству. Щоб не отримати штрафів.»
 
    Who: one person, the owner, decided here and nowhere else (roleOf). The
-   secret OWNER_USER_ID holds his users.id; it lives only in Cloudflare
-   (`npx wrangler secret put OWNER_USER_ID`, both deploys). Unset or empty,
-   nobody is the owner and every admin route answers the 404 of a path that
-   does not exist — the panel is inert until the secret is set.
+   secret OWNER_USER_ID holds his users.id — or several, separated by commas,
+   for his main account and a backup (Ivan, 21 Dec); blanks around each are
+   ignored (ownerIds). It lives only in Cloudflare
+   (`npx wrangler secret put OWNER_USER_ID`, both deploys). Unset, empty or
+   only commas, nobody is the owner and every admin route answers the 404 of a
+   path that does not exist — the panel is inert until the secret is set.
 
    The gate is the router's auth level 'owner' (worker/router.js): it runs
    right after the path matches, before the method, the rate limit and the
@@ -72,10 +74,18 @@ export const HEALTH_REASONS = ['request', 'legal'];
 
 /* ---------- who ---------- */
 
-/* 'owner' or 'user'. Fails closed: no secret, no owner. */
+/* The owners' ids from the secret OWNER_USER_ID: one id, or several separated
+   by commas ("a, b" — blanks around each ignored). Empty items are dropped, so
+   unset, '', ' ' and ',,' are all an empty list: nobody. */
+export function ownerIds(env) {
+  return String((env && env.OWNER_USER_ID) || '').split(',').map(s => s.trim()).filter(Boolean);
+}
+
+/* 'owner' or 'user'. Fails closed: no secret, no owner. The match is the whole
+   id, exactly — never a prefix or a part of one. */
 export function roleOf(env, me) {
-  const id = String((env && env.OWNER_USER_ID) || '').trim();
-  return id && me && typeof me.id === 'string' && me.id === id ? 'owner' : 'user';
+  const id = me && typeof me.id === 'string' ? me.id : '';
+  return id && ownerIds(env).includes(id) ? 'owner' : 'user';
 }
 
 /* When the session behind this request was created, or 0. */

@@ -412,6 +412,16 @@ const CONTROLS=[
    do:"dfillSetRow('n:greek yogurt',130,null,0);dfillSetSwap('n:rice','n:potato')",
    read:"({g:dfillFixed(today())['n:greek yogurt'],s:dfillSwapsOf(today())['n:rice']})",
    also:x=>is(x,{g:130,s:(function(s){let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)})('n:potato')},'the stored amount and replacement')},
+  /* v4 (Ivan, 21 Dec: «ця штука повинна бути опційною»): «Hide this card» in its (i) keeps off as a value */
+  {name:'Food: Fill the rest of the day hidden with Hide this card',
+   do:"dfillHide()",
+   read:"({v:ST.settings.cards.fill,on:cardOn('fill')})",
+   also:x=>is(x,{v:false,on:false},'the hidden card came back after a reload')},
+  /* the span the foods come from (Ivan, 21 Dec: «давати людині самому може обрати, за скільки днів»): its chip in the (i) */
+  {name:'Food: Fill the rest of the day reads foods from 28 days, chosen in its (i)',
+   do:"dfillInfo();[...document.querySelectorAll('#scrim .k-chip')].find(b=>/28/.test(b.textContent)).click();closeSheet()",
+   read:"({v:ST.settings.fillWin,g:dfillWinOf()})",
+   also:x=>is(x,{v:'28',g:'28'},'the chosen span after a reload')},
   {name:'Recovery: the period switched to a week',
    do:"recMode('week')",
    read:"RECP.mode",
@@ -576,6 +586,16 @@ const CONTROLS=[
       "NAV=[];go('body');render();document.querySelector('#rccard .rcper').click();[...document.querySelectorAll('#scrim .rcopt')][3].click()",
    read:"({v:ST.settings.view['recomp.per'],r:rcPer()})",
    also:x=>is(x,{v:12,r:12},'the getter did not read the stored period')},
+  /* "How was your day" on the finish screen (ui/screen-finish.js wellBlock): an answer is kept the moment it is
+     tapped — there is no confirm button to lose it behind (Ivan, 21 Dec). */
+  {name:'energy, tapped on the finish screen\'s "How was your day"',
+   do:"NAV=[];if(SHEET)closeSheet();if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}"+
+      "NAV=[{screen:'finish',params:{}}];render();document.querySelectorAll('#view .scale')[1].children[1].click()",
+   read:"(privDay(today())||{}).energy", also:x=>is(x,1,'the second answer to Energy')},
+  /* Last, because it switches the questions off: "Stop asking", confirmed in its question, stays off. */
+  {name:'"Stop asking" how the day was, confirmed in the Strategy sheet',
+   do:"NAV=[];feelSheet();document.querySelector('#scrim .wellstop').click();document.querySelector('#scrim .wellq .k-btn.danger').click()",
+   read:"asksWellbeing()", also:x=>is(x,false,'the questions came back on')}
 ];
 
 (async function(){

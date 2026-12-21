@@ -209,7 +209,7 @@ function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let x=Math.i
     const k=r.e.reduce((s,e)=>s+BYNAME[e.name].per.kcal*e.g/100,0);near(k,sumRows(r.rows).kcal,1e-6,'kcal');
   });
 
-  await t('silence: another day, under 250 kcal left, under 18, fewer than 6 foods eaten on 3 days',async()=>{
+  await t('silence: another day, under 250 kcal left, under 18, fewer than 6 regular foods',async()=>{
     const r=await ev(()=>{const g=ST.food.goals, b=ST.profile.born, log=ST.food.log;
       const other=dfillPlan(addDays(today(),-1));
       ST.food.goals=Object.assign({},g,{kcal:dayTotals(today()).kcal+240});DFILL_MEMO=null;const low=dfillPlan(today());ST.food.goals=g;
@@ -247,6 +247,16 @@ function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let x=Math.i
     eq(r.file,[{k:'n:a',until:'2026-12-23'},{k:'n:b',until:'2026-12-22'}],'the file');eq(r.back,r.file,'the restored state');
   });
 
+  await t('rule E: the card turned off and the span chosen are in the backup, come back from it, and are synced per field',async()=>{
+    const r=await ev(()=>{const was=ST.settings.cards,win=ST.settings.fillWin;cardSet('fill',false);dfillWinSet('14');
+      const o={};Object.keys(ST).forEach(k=>{if(k!=='cloud')o[k]=ST[k]});   // what exportData() writes
+      const file=JSON.parse(JSON.stringify(o)), back=syncFill(blank(),JSON.parse(JSON.stringify(o)));
+      ST.settings.cards=was;ST.settings.fillWin=win;save();
+      const f=SYNC_FIELDS.map(p=>[].concat(p).join('.'));
+      return{file:[file.settings.cards.fill,file.settings.fillWin],back:[back.settings.cards.fill,back.settings.fillWin],tracked:f.includes('settings.cards')&&f.includes('settings')}});
+    eq([r.file,r.back,r.tracked],[[false,'14'],[false,'14'],true]);
+  });
+
   await t('rule E: phone A puts the yogurt aside, phone B later the chicken: the merge takes B\'s answer whole, not both',async()=>{
     const r=await ev(()=>{const rev=CL().rev;CL().rev=rev||5;
       const A={food:{fillSkip:[{k:'n:yogurt',until:'2026-12-23'}]},stamps:{'pick:food.fillSkip':1000}};
@@ -266,6 +276,70 @@ function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let x=Math.i
       add.forEach(undoAddFood);return{t0:t0,t1:t1,n:ST.food.log.length===n0,gone:add.every(e=>isGone('food',e.id)),
         raw:raw,card:!!dfillPlan(today())}});
     eq(r.t1,Math.round(r.raw),'the day\'s total, worked out from every entry of the day');ok(r.n&&r.gone,'undo');ok(r.card,'the card did not come back after the undo');
+  });
+
+  /* v4 (Ivan, 21 Dec: «більше треба, щоб туди йшло і favorites, і продукти, які я використовую, в принципі,
+     дуже часто… а не просто те, що я використовую за останні 3 дні чи 4»). In-page, an entry the way the
+     seed writes one; the yogurt is logged at 16:00 every day, so its meal is the snack's. */
+  const POOL="var ent=function(id,date,t,g){var b=baseById(id);return{id:'v4-'+id+'-'+date+'-'+t,date:date,t:t,name:b.name,g:g,per:Object.assign({},b.per),nut:Object.assign({},b.nut||{}),meal:'x'}};"+
+    "var cand=function(id){DFILL_MEMO=null;var n=baseById(id).name,ahead=dfillSlots(today(),930);return dfillCands(today(),ahead[0]&&ahead[0].id).find(function(c){return c.name===n})||null};"+
+    "var snack=function(){return cand('gy-0').slot};";
+  const pool=f=>ev(new Function('const log=ST.food.log.slice(),fav=ST.food.fav,win=ST.settings.fillWin;try{'+POOL+'return ('+f+')()}finally{ST.food.log=log;ST.food.fav=fav;ST.settings.fillWin=win;DFILL_MEMO=null}'));
+
+  /* The span (Ivan, 21 Dec: «якщо дуже мало даних… використовувати всі дані, які є. Якщо часто і одне те саме,
+     то можна робити вибірку останній там тиждень»). */
+  const on=(id,dates,t,g)=>"["+dates.map(d=>"ent('"+id+"','"+d+"',"+t+","+g+")").join(',')+"]";
+  const dec=(...n)=>n.map(x=>'2026-12-'+String(x).padStart(2,'0'));
+  await t('a daily logger with the same foods: Auto takes the last 7 days',async()=>{
+    /* the seed: 21 days logged; in the last 7 (15–21 Dec) each of its 20 foods is on 5 or 6 days, over 30 % of 7 */
+    const r=await pool("function(){return dfillWindow(today())}");
+    eq([r.win,r.auto,r.logged,r.foods,r.total],[7,true,7,20,21]);
+  });
+
+  await t('a sparse logger: Auto takes all time, because there are only 5 logged days',async()=>{
+    const r=await pool("function(){ST.food.log="+on('oats-r',['2026-10-01','2026-11-01','2026-11-20'],480,80)+".concat("+on('chk-cook',dec(10,20),780,200)+");"+
+      "var w=dfillWindow(today());return[w.win,w.auto,w.logged,w.total]}");
+    eq(r,['all',true,5,5]);
+  });
+
+  await t('regular is on 30 % of the span\'s logged days: 3 of 10 is in, 2 of 10 is out',async()=>{
+    /* 28 days chosen; rice on 1–10 Dec (10 logged days); tuna on 3 of them, cod on 2: 30 % of 10 is 3 */
+    const r=await pool("function(){ST.food.log="+on('rice-w-c',dec(1,2,3,4,5,6,7,8,9,10),780,250)+".concat("+on('tuna-can',dec(1,2,3),960,120)+","+on('cod-c',dec(4,5),960,150)+");"+
+      "ST.settings.fillWin='28';var w=dfillWindow(today());return{w:[w.win,w.auto,w.logged,w.foods],tuna:!!cand('tuna-can'),cod:!!cand('cod-c')}}");
+    eq(r.w,[28,false,10,2]);eq([r.tuna,r.cod],[true,false]);
+  });
+
+  await t('and on 2 days at least: with 3 logged days (30 % is 0.9) a food on 2 days is in, on 1 day out',async()=>{
+    const r=await pool("function(){ST.food.log="+on('rice-w-c',dec(1,2,3),780,250)+".concat("+on('tuna-can',dec(1,2),960,120)+","+on('cod-c',dec(3),960,150)+");"+
+      "ST.settings.fillWin='28';return{logged:dfillWindow(today()).logged,tuna:!!cand('tuna-can'),cod:!!cand('cod-c')}}");
+    eq([r.logged,r.tuna,r.cod],[3,true,false]);
+  });
+
+  await t('the amount and meal of the span win over older ones',async()=>{
+    /* turkey: 300 g at 21:00 on 1–3 Nov; 100 g at 16:00 on 17–19 Dec, in the 7 days Auto takes → 100 g, the snack */
+    const r=await pool("function(){ST.food.log=ST.food.log.concat("+on('turkey-c',['2026-11-01','2026-11-02','2026-11-03'],1260,300)+","+on('turkey-c',dec(17,18,19),960,100)+");"+
+      "var c=cand('turkey-c');return c&&{usual:c.usual,slot:c.slot,snack:snack(),days:c.days}}");
+    ok(r,'turkey is not offered');eq([r.usual,r.days],[100,3]);eq(r.slot,r.snack,'the meal');
+  });
+
+  await t('a span the person chose overrides Auto: 28 days, read from all 21 logged days',async()=>{
+    const r=await pool("function(){dfillWinSet('28');var w=dfillWindow(today());return[w.win,w.auto,w.logged,ST.settings.fillWin]}");
+    eq(r,[28,false,21,'28']);
+  });
+
+  await t('a favourite counts after one day; one never logged takes its saved amount and the next meal ahead; a food eaten once does not',async()=>{
+    const r=await pool("function(){var sh=baseById('shrimp-c'),q=baseById('quinoa-c');ST.food.log=ST.food.log.concat([ent('shrimp-c','2026-12-20',1140,90),ent('cod-c','2026-12-20',1140,150)]);"+
+      "ST.food.fav=[{name:sh.name,per:sh.per,g:90},{name:q.name,per:q.per,g:150}];var s=cand('shrimp-c'),qq=cand('quinoa-c'),c=cand('cod-c');"+
+      "return{s:s&&[s.fav,s.usual,s.days],q:qq&&[qq.fav,qq.usual,qq.days,qq.slot],next:dfillSlots(today(),930)[0].id,cod:!!c}}");
+    eq(r.s,[true,90,1],'shrimp');ok(r.q,'quinoa, never logged, is not offered');eq(r.q.slice(0,3),[true,150,0],'quinoa');eq(r.q[3],r.next,'quinoa\'s meal');
+    eq(r.cod,false,'cod, eaten once and not a favourite');
+  });
+
+  await t('in a meal the foods are tried favourite first, then by the days logged, then the most recent',async()=>{
+    /* by hand: b is the favourite; of the rest d has 12 days; a and c 9 each, c more recent */
+    const r=await ev(()=>[{k:'a',fav:false,days:9,lastD:'2026-12-20'},{k:'b',fav:true,days:1,lastD:'2026-11-01'},
+      {k:'c',fav:false,days:9,lastD:'2026-12-21'},{k:'d',fav:false,days:12,lastD:'2026-10-01'}].sort(dfillRank).map(x=>x.k));
+    eq(r,['b','d','c','a']);
   });
 
   await t('property, 200 random diaries of catalogue foods: every set is in the band, never over +10 %, in meals ahead, in steps',async()=>{
