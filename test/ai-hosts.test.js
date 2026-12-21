@@ -82,7 +82,13 @@ t('no other model API host is written anywhere the app is built from', () => {
   const bad = [];
   files.forEach(f => {
     const s = rd(f).toLowerCase();
-    OTHER_AI.forEach(h => { const re = new RegExp('(^|[^a-z0-9-])([a-z0-9-]+\\.)*' + h.replace(/\./g, '\\.') + '(?![a-z0-9-])'); if (re.test(s)) bad.push(f + ': ' + h) });
+    /* A host, not a property chain: after a scheme, under a subdomain (api.deepseek.com), or followed by a
+       path. "x.ai" alone is a property in code (rows.filter(x=>x.ai)); "https://x.ai" or "api.x.ai" is not. */
+    OTHER_AI.forEach(h => {
+      const d = h.replace(/\./g, '\\.'), end = '(?![a-z0-9-])';
+      const re = new RegExp('(:\\/\\/([a-z0-9-]+\\.)*' + d + end + ')|([a-z0-9-]+\\.' + d + end + ')|((^|[^a-z0-9.-])' + d + '\\/)');
+      if (re.test(s)) bad.push(f + ': ' + h);
+    });
   });
   is(bad, [], 'a model API other than Anthropic:');
 });
