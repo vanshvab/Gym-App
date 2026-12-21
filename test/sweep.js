@@ -179,7 +179,10 @@ const UK_ALLOWED=new Set([
   'CSV','PDF','zip','https','com','HRV','Body','Battery',
   'MEV','MAV','MRV','RIR','RPE','RP','DL','e1RM','kcal','kg','lb',
   'AI','Claude','Anthropic','DEXA',
-  'JM','TRX','EZ-'
+  'JM','TRX','EZ-',
+  /* The L- of an amino acid (L-цитрулін, L-теанін, ацетил-L-карнітин) is the chemical
+     stereodescriptor, written in Latin in every language, like EZ- of the EZ bar. */
+  'L-'
 ]);
 
 /* Latin words on screen that are data or quotation, not interface text. */

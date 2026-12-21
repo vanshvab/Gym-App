@@ -92,6 +92,28 @@ Written 14 Dec, 19:30. A2 has stopped and the work moves to Claude Code. A fresh
   order counts the 60 days before today, so a tap never moves a row. The sweep's seed has no drink today, so the
   arrow is not in ui-inventory; test/caffeine-card.test.js covers it. Sources S115–S119 NOT VERIFIED here.
 
+## Own supplement + label scan (20 Dec, shipped from a detached worktree)
+
+- Ivan, 20 Dec: «в supplements… кофеїн… прітрени, от щоб людина могла додати, то, що вона вживає, і заповнити дані або
+  відсканувати їх, з етикетки… має працювати як, в фудтрекері»; of the pictures «Добре, домовились… все інше виглядає
+  наче гарно» with two fixes: «Знайти дані» was padded with no icon, the unit picker's arrow sat on the edge. Then
+  «Відправляй добавку».
+- Flow: the supplement list has «Своя добавка» and «Сканувати етикетку» (`suppOwnScan`). The form's scan box (idle /
+  busy / read / fail, one 92 px height) sends the photo to `POST ai/supp-label` (`worker/supp-lookup.js`
+  `suppLabelRoute`, Claude only, `aiAskImage` kind `supplabel`, cached by picture). `suppLabelRead` maps the reply;
+  `soScanApply` fills empty fields only, marks each «з етикетки», an unsure figure (conf < `LABEL_SURE`) «звір».
+- Record: own supplements carry `ing` [{k,n,amt,unit}] per serving and `srv` {amount,unit,g}; `suppServings(def)`
+  = dose / serving. Caffeine row = `caf`, counted × servings by `cafSuppMg`.
+- Food: `suppIntakeDay(d)` (`domain/nutrients.js`) adds kcal/protein/carbs/fat of ticked own supplements to
+  `dayTotals` (food zone, one line) only on a day with food logged, and never when a food entry that day carries the
+  same name. Not in per-meal sums.
+- No intake limit beyond caffeine's S115/S119: beta-alanine, citrulline etc. have no sources.md row.
+- privacy.html / terms.html: the label photo goes to Anthropic only; the read is an estimate to check.
+- The draft refills when the screen is drawn without its opener (reload, iOS restart) — `viewSuppOwn`.
+- Tests: `supp-label` (domain), `worker-supp-label`, `supp-label-flow` (e2e, real reload, no jumps, row insets).
+- Open: no recorded Claude reply (the mock is shaped by the prompt); the card's dose still reads «1 мірн.»;
+  `cafSuppMine`'s own-record path has no test that catches its removal; «Знайти дані» busy state not checked by eye.
+
 ## Waiting for Ivan's pick
 
 - **N6, protein thresholds.** g/kg on a cut vs maintenance; options in `claude/qa/algo-audit-nutrition.md`. No picture.
