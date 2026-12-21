@@ -16,7 +16,7 @@ Updated 2026-12-07. Owner chat: 🤖 AI-функції. Read CLAUDE.md first; sh
 ## AI limits (row 81) — how it works now
 - worker/index.js: aiReserve → aiRoom (strong allowance + breaker) → aiGuardRoom (🛡's worker/ai-guard.js:
   AI_BURST_MIN=10/min, AI_BURST_HOUR=120/h, AI_USER_SHARE=¼ of AI_DAY_USD per account).
-- Light models (Haiku, DeepSeek) no daily quota; strong (Sonnet/Opus/Mythos/Fable by name, aiTier)
+- Light models (Haiku) no daily quota; strong (Sonnet/Opus/Mythos/Fable by name, aiTier)
   AI_STRONG_DAY=30/day. AI_DAY_USD=2 = signal: guard's aiBudgetWatch letters at 50/80/100 % to
   ALERT_EMAIL (owner_alerts), people still served; only AI_DAY_USD_MAX=25 refuses (breaker + letter).
 - Refusal = {off,reason:'limit',limit:'burst'|'share'|'strong'|'breaker',retry ms}.

@@ -103,9 +103,9 @@ const API=new Function('now','uid','crypto','fetch','setTimeout','clearTimeout',
 const ENV=o=>Object.assign({
   AI_IMPORT_KEY:'sk-claude', AI_IMPORT_MODEL:'claude-haiku-5-5',
   AI_PROVIDERS:'claude'},o||{});
-/* What the live Worker's settings held before 20 Dec: a second provider in the
-   order, with a key and a model. The code must send it nothing. */
-const OLD={AI_PROVIDERS:'claude,deepseek',DEEPSEEK_API_KEY:'sk-ds',DEEPSEEK_MODEL:'deepseek-flash'};
+/* Stray settings naming a provider the code does not know, with a key and a
+   model, second in the order. The code must send it nothing. */
+const OLD={AI_PROVIDERS:'claude,other',OTHER_API_KEY:'sk-other',OTHER_MODEL:'other-model'};
 const ME={id:'u1'};
 
 let pass=0,fail=0;
@@ -139,11 +139,10 @@ await t('Claude answers, and it is the only one asked',async()=>{
   is(CALLS.map(c=>c.who),['claude']);
 });
 
-/* Ivan, 20 Dec: «Тоді відключай, відключай DeepSeek». The live settings still
-   named DeepSeek second, with its key, so every Claude 429, 5xx or timeout sent
-   the same request on to it. Now nothing goes anywhere but Anthropic: the call
-   is {off}, the feature shows its rule-made answer, and nothing is counted. */
-await t('AI fallback sent the request to DeepSeek',async()=>{
+/* AI requests go to Anthropic and nowhere else. When Claude answers 429, 5xx
+   or times out, the call is {off}, the feature shows its rule-made answer, and
+   nothing is counted — whatever other provider the settings name. */
+await t('AI fallback sent the request to a host other than Anthropic',async()=>{
   for(const bad of [429,500,503,'timeout']){
     PLAN={claude:bad};CALLS.length=0;
     const DB=makeDB();
@@ -154,15 +153,15 @@ await t('AI fallback sent the request to DeepSeek',async()=>{
        the ledger as Claude's, at its estimate. Anything else is taken back. */
     is(DB.rows.map(x=>x.provider),bad==='timeout'?['claude']:[],'the ledger after Claude '+bad+': ');
   }
-  /* DeepSeek alone in the order is not a provider at all. */
+  /* An unknown provider alone in the order is not a provider at all. */
   PLAN={};CALLS.length=0;
-  is(await API.aiAsk(Object.assign(ENV(Object.assign({},OLD,{AI_PROVIDERS:'deepseek'})),{DB:makeDB()}),ME,'explain','hi'),{off:true,reason:'unset'});
+  is(await API.aiAsk(Object.assign(ENV(Object.assign({},OLD,{AI_PROVIDERS:'other'})),{DB:makeDB()}),ME,'explain','hi'),{off:true,reason:'unset'});
   is(CALLS.length,0,'no request at all');
   is(API.aiProviders(ENV(OLD)),['claude']);
   /* A route's own plan that names it is cut to the steps that exist. */
   PLAN={claude:'{"cols":{}}'};CALLS.length=0;
-  const r=await API.aiAsk(Object.assign(ENV(OLD),{DB:makeDB()}),ME,'import','hi',{plan:[{up:'deepseek',model:'deepseek-flash'},{up:'claude',model:'claude-haiku-5-5'}]});
-  is([r.provider,CALLS.map(c=>c.who)],['claude',['claude']]);
+  const r=await API.aiAsk(Object.assign(ENV(OLD),{DB:makeDB()}),ME,'import','hi',{plan:[{up:'other',model:'other-model'},{up:'claude',model:'claude-haiku-5-5'}]});
+  is([r.provider,CALLS.map(c=>c.url)],['claude',['https://api.anthropic.com/v1/messages']]);
 });
 
 await t('in a plan of two Claude models, 429, 5xx and a timeout hand over to the next',async()=>{

@@ -74,7 +74,7 @@ scripts/merge-lists.js, test/worker-harness.js, test/worker-security.test.js, te
 test/probe.js, test/asset-headers.js, test/a11y-lint.test.js.
 
 ## Домовленості з іншими чатами
-- 🤖 AI-функції: знімає ліміти на людину для DeepSeek/Haiku (`aiRoom`/`aiLimits` — їхні). Мій шар —
+- 🤖 AI-функції: знімає ліміти на людину для Haiku (`aiRoom`/`aiLimits` — їхні). Мій шар —
   `aiGuard` після `aiRoom` у `aiReserve` і `aiBudgetWatch` в `aiSettle`; коди відмов 'burst'/'share'
   ідуть клієнту як `reason:'limit'`. Якщо 🤖 підніме AI_DAY_USD — частка 25 % масштабується сама.
   Лист Ivan на ALERT_EMAIL (типово hello@overhuman.app) раз на день на поріг 50/80/100 %.
