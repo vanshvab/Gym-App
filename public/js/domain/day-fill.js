@@ -16,17 +16,17 @@
                   twice), then calories, then fat and carbohydrate. A set is
                   taken when calories are within ±10 % of what is left and
                   protein is at least 90 % of it. At most 2000 sets of foods
-                  are tried, always in the same order (S171).
+                  are tried, always in the same order (S175).
      a change     the row the person set stays as they set it; if the total
                   leaves the band, the fewest other rows move in 10 g steps
-                  within ½–1½ of their usual portion, protein first (S171).
+                  within ½–1½ of their usual portion, protein first (S175).
      pairs        a vegetable and the fat it is always cooked in are one row (S170).
      roles        protein, fat, vegetable or carbohydrate by where the calories
                   come from (S170), for "Replace with".
      remove       "Remove for today" puts a food aside for 3 days (S170).
      the pack     "Finish the pack" is offered only for a product whose pack
                   size Open Food Facts gave, when what would be left is a scrap:
-                  at most a quarter of the pack and half the usual portion (S172).
+                  at most a quarter of the pack and half the usual portion (S176).
 
    Layer rule: files under domain/ and core/ never touch the DOM. */
 
@@ -42,15 +42,15 @@ const DFILL_ROLE_F=0.6;         // @source S170 — fat: 60 % of the calories or
 const DFILL_ROLE_VEG=80;        // @source S170 — vegetable or fruit: under 80 kcal per 100 g, carbohydrate first
 const DFILL_SKIP_DAYS=3;        // @source S170 — "Remove for today": today and the next two days
 const DFILL_PART_P=0.5;         // @source S170 — a partial set is shown only with half the protein left
-const DFILL_KCAL_TOL=0.1;       // @source S171 — calories within ±10 % of what is left
-const DFILL_P_MIN=0.9;          // @source S171 — protein at least 90 % of what is left
-const DFILL_STEPS=[0.5,1,1.5];  // @source S171 — the portions a set is built from, of the usual
-const DFILL_MAX_TRIES=2000;     // @source S171 — sets of foods tried, at most
-const DFILL_SLOT_MAX=6;         // @source S171 — candidates per meal the search looks at
-const DFILL_PER_SLOT=3;         // @source S171 — foods in one meal, at most
-const DFILL_STEP_G=10;          // @source S171 — portions and moves are in 10 g
-const DFILL_PACK_LEFT=0.25;     // @source S172 — what would be left: at most a quarter of the pack
-const DFILL_PACK_PORTION=0.5;   // @source S172 — and at most half the usual portion
+const DFILL_KCAL_TOL=0.1;       // @source S175 — calories within ±10 % of what is left
+const DFILL_P_MIN=0.9;          // @source S175 — protein at least 90 % of what is left
+const DFILL_STEPS=[0.5,1,1.5];  // @source S175 — the portions a set is built from, of the usual
+const DFILL_MAX_TRIES=2000;     // @source S175 — sets of foods tried, at most
+const DFILL_SLOT_MAX=6;         // @source S175 — candidates per meal the search looks at
+const DFILL_PER_SLOT=3;         // @source S175 — foods in one meal, at most
+const DFILL_STEP_G=10;          // @source S175 — portions and moves are in 10 g
+const DFILL_PACK_LEFT=0.25;     // @source S176 — what would be left: at most a quarter of the pack
+const DFILL_PACK_PORTION=0.5;   // @source S176 — and at most half the usual portion
 
 /* ---------- small arithmetic ---------- */
 const dfillR=g=>Math.max(DFILL_STEP_G,Math.round(g/DFILL_STEP_G)*DFILL_STEP_G);
