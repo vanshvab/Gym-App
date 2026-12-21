@@ -292,7 +292,15 @@ const FOOD_ROWS=[
              them («курицею») also looks for every other entry of its group.
              Entries of three letters or fewer match whole words only, so
              «сир» never reaches «сирий». Russian spellings people still
-             type, British and American English, Norwegian. */
+             type, British and American English, Norwegian.
+   apart     words that make another food of the one they stand beside:
+             cottage cheese is not what "cheese" or "ost" asks for, nor milk
+             chocolate what "melk" asks for (Ivan's searches, 21 Dec). A
+             food whose name, in the alphabet the query is typed in, holds
+             one (anywhere in a word: "melkesjokolade") comes after the
+             foods that do not, unless the query holds it too. Ukrainian
+             «сир» is both cheese and «сир кисломолочний», so the Ukrainian
+             name of cottage cheese is not marked. */
 const FOOD_SEARCH={
   fold:{'і':'и','ы':'и','є':'е','э':'е','ґ':'г','ь':'','ъ':''},
   vowels:'aeiouyåøæаеєиіїоуюяыэ',
@@ -327,6 +335,7 @@ const FOOD_SEARCH={
     'цибул лук onion løk',
     'часник чеснок garlic hvitløk',
     'капуст cabbage kål',
+    'цвітн цветн cauliflower blomkål',
     'кабачок кабачк цукін цукин zucchini courgette squash',
     'баклажан eggplant aubergine',
     'гриб печериц шампін шампин mushroom sjampinjong',
@@ -376,5 +385,6 @@ const FOOD_SEARCH={
     'запечен печен baked bakt',
     'сирий сира сире сирі сыро raw rå',
     'заморож frozen fryst frosne',
-    'консерв canned hermetisk']
+    'консерв canned hermetisk'],
+  apart:['cottage hytteost творог','chocolate sjokolad шоколад']
 };
