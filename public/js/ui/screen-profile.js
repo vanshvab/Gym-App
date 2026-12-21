@@ -499,12 +499,12 @@ function viewSetId(keep){
     '<div id="avamod" aria-live="polite">'+(typeof avaModLine==='function'?avaModLine():'')+'</div>'+
     meIdentity(keep)+
     '<button class="btn block primary holds" id="p_save" style="margin-top:12px" hidden onclick="saveProfile()">'+esc(t('set.saveChanges'))+'</button>'+
-    /* The owner's admin panel: drawn only after the server said this account is the owner (ui/screen-admin.js). */
-    (typeof adminRow==='function'?adminRow():'')+
+    /* The owner's admin panel heads the block below, drawn only after the server said this account is the owner (ui/screen-admin.js). */
     /* The account's two ways out live here and only here, as under the iPhone's Apple ID (Ivan, 21 Dec: «sign out і
        delete аккаунт повинен бути лише в одному місці … в кабінеті в профайлі»; test/account-one-place.test.js); deleting
        sits right under signing out, where App Store review and a person both look for it (ui/screen-erase.js). */
-    (signedIn()?'<div class="st-page st-out">'+stGroup('',[stAct(t('set.signOut'),'signOutAsk()',true)])+stGroup('',[stAct(t('account.del'),'eraseAsk()',true)])+'</div>':'')+'</div>'});
+    (signedIn()?'<div class="st-page st-out">'+(typeof adminRow==='function'?adminRow():'')+
+      stGroup('',[stAct(t('set.signOut'),'signOutAsk()',true)])+stGroup('',[stAct(t('account.del'),'eraseAsk()',true)])+'</div>':'')+'</div>'});
 }
 /* After the Profile screen is drawn: the save button follows the fields, and the form keeps its draft. */
 function idWire(){
