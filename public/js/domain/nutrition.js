@@ -272,6 +272,7 @@ function normalizeFood(){
       const n=ph.next;
       if(isRec(n)&&kindOk(n.kind)&&isDay(n.start)){
         n.preset=dietPreset(n.kind,n.preset).id; const nw=numOr(n.weeks,0); n.weeks=nw>0?Math.round(nw):null;
+        n.bridge=n.bridge===true;
       }else ph.next=null;
     }
   }else if(f.phase!==undefined){
@@ -425,10 +426,12 @@ function curPhase(){
       startW:trendAt(trendSeries(30),today())});
     phaseNote('curPhase: there was none',f.phase);
   }
-  else if(dietKind(ST.profile.goal)!==f.phase.kind&&f.phase.at)
+  else if(dietKind(ST.profile.goal)!==f.phase.kind&&f.phase.at){
     /* They disagree and the phase was decided deliberately: the goal is the
        stale copy. Put it right rather than act on the disagreement. */
+    phaseNote('curPhase: the goal follows the phase',f.phase,{note:'goal was '+ST.profile.goal});
     ST.profile.goal=f.phase.kind;
+  }
   return f.phase;
 }
 /* Changing the goal: the old phase is closed, a new one opens, and it is
@@ -520,7 +523,7 @@ function planPhase(o){
   const cur=curPhase(), asked=dietKind(o.kind||cur.kind), kind=phaseKindFor(asked), r=phaseStartRange(kind);
   if(!isDay(o.start)||o.start<=today()||o.start>r.max)return null;
   const p=dietPreset(kind,kind===asked?o.preset:undefined), at=Date.now();
-  cur.next={id:uid(),kind,preset:p.id,weeks:o.weeks>0?Math.round(o.weeks):null,start:o.start,at};
+  cur.next={id:uid(),kind,preset:p.id,weeks:o.weeks>0?Math.round(o.weeks):null,start:o.start,at,bridge:!!o.bridge};
   cur.at=at;                           // planning is a decision about the running phase
   phaseNote('planPhase',cur,{note:kind+'/'+p.id+' from '+o.start});
   save();
@@ -535,6 +538,7 @@ function phaseDue(){
   const cur=f.phase, n=cur.next;
   if(!isRec(n)||!isDay(n.start)||n.start>today())return false;
   const kind=dietKind(n.kind), p=dietPreset(kind,n.preset), at=n.at||cur.at||Date.now();
+  if(n.bridge===true)rampStart(n.start);   // from maintenance to the new goal, step by step too
   cur.next=null;
   if(kind===cur.kind){
     cur.preset=p.id;cur.pct=p.pct;cur.weeks=n.weeks>0?n.weeks:null;cur.start=n.start;cur.fresh=false;
@@ -625,6 +629,11 @@ function bmrEstimate(w){
 /* After the phase changed: the same planned expenditure, the new rate. With
    no measurement yet, the same arithmetic runs on the starting guess, and
    the targets say so (goalSource: 'estimate'). */
+function rampMacros(m){
+  const k=rampKcal(m.kcal);
+  if(k===m.kcal){if(foodState().ramp)foodState().ramp='';return m}   // reached (or none): the ramp is over
+  return Object.assign({},m,{kcal:k,c:Math.max(0,m.c+Math.round((k-m.kcal)/4))});
+}
 function retarget(){
   const f=foodState(), ph=curPhase(), w=trendAt(trendSeries(30),today());
   let plan=f.plan;
@@ -632,14 +641,14 @@ function retarget(){
   if(!plan||!(plan.tdee>0)){
     if(dietStyle()==='manual')return null;
     const est=estimateTdee(w); if(!est)return null;
-    const x=targetsFor(est,ph,w,leanMass()), m=x.m;
+    const x=targetsFor(est,ph,w,leanMass()), m=rampMacros(x.m);
     const g=styleTargets({kcal:m.kcal,p:m.p,c:m.c,f:m.f,fib:m.fib});
     if(g)f.goals=g;
     f.estTdee=est;
     if(g)logTargets({kcal:g.kcal,p:g.p,c:g.c,f:g.f,tdee:est,why:'estimate',kind:ph.kind,preset:ph.preset});
     return Object.assign({stop:x.t.stop},f.goals);
   }
-  const x=targetsFor(plan.tdee,ph,w,leanMass()), m=x.m;
+  const x=targetsFor(plan.tdee,ph,w,leanMass()), m=rampMacros(x.m);
   const g=styleTargets({kcal:m.kcal,p:m.p,c:m.c,f:m.f,fib:m.fib});
   if(g)f.goals=g;
   plan.kcal=m.kcal;plan.phase=ph.id;plan.floor=cutFloor(ph,w);
@@ -1117,10 +1126,34 @@ function dismissFloorNote(){
    or a lift is going down while the weight falls faster than aimed — both
    judged past the scale's own noise (dietPace 'edge' is no verdict) — and
    only when it differs from her number.                                  */
+/* The 21-day pace for a decision (Ivan, 21 Dec: decisions from the 2–3 week
+   trend, never from one weigh-in). weightPace's straight line is least
+   squares, and one reading 3 kg off at the end of the window tips it — on
+   the owner's history it took a calorie suggestion away. The same points,
+   the median of the slopes between every pair of them (Theil 1950, Sen
+   1968): one reading out of the usual 10–20 cannot move a median. The error
+   around that line is worked out as weightPace does. */
+function weightPaceSteady(){
+  const wp=weightPace(); if(!wp)return null;
+  const end=today(), since=addDays(end,-PACE_DAYS);
+  const pts=(ST.profile.bw||[]).filter(b=>b.date>=since&&b.date<=end&&+b.kg>0).map(b=>({x:dayGap(since,b.date),y:+b.kg}));
+  const sl=[];
+  for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++)if(pts[j].x!==pts[i].x)sl.push((pts[j].y-pts[i].y)/(pts[j].x-pts[i].x));
+  if(!sl.length)return wp;
+  sl.sort((a,b)=>a-b);
+  const b=sl.length%2?sl[(sl.length-1)/2]:(sl[sl.length/2-1]+sl[sl.length/2])/2;
+  const ys=pts.map(p=>p.y-b*p.x).sort((a,c)=>a-c), a0=ys.length%2?ys[(ys.length-1)/2]:(ys[ys.length/2-1]+ys[ys.length/2])/2;
+  const mx=avg(pts.map(p=>p.x)), den=sum(pts.map(p=>(p.x-mx)*(p.x-mx)));
+  const res=pts.map(p=>p.y-(a0+b*p.x)).sort((u,v)=>Math.abs(u)-Math.abs(v));
+  /* the error from the residuals, the largest one left out: the outlier must not widen the band either */
+  const kept=res.slice(0,Math.max(3,res.length-1)), rss=sum(kept.map(r=>r*r));
+  const se=den>0&&kept.length>2?Math.sqrt(rss/(kept.length-2)/den)*7:wp.se;
+  return Object.assign({},wp,{perWeek:b*7,pct:b*7/wp.kg*100,se});
+}
 function planReview(){
   if(dietStyle()==='auto')return null;                 // the app's own targets follow the check-in
   const g=foodState().goals||{}; if(!(g.kcal>0))return null;
-  const ph=curPhase(), wp=weightPace(); if(!wp)return null;
+  const ph=curPhase(), wp=weightPaceSteady(); if(!wp)return null;
   const pc=dietPace({kind:ph.kind,preset:ph.preset,weight:wp.kg,rate:wp.perWeek,rateSe:wp.se});
   const lifts=typeof exProgressList==='function'?exProgressList(false):[];
   const down=lifts.filter(x=>x.dir==='down'), up=lifts.filter(x=>x.dir==='up');
@@ -1128,10 +1161,145 @@ function planReview(){
   const off=['fast','slow','wrong','up','down'].indexOf(pc.status)>=0;
   const strain=down.length>up.length&&ph.kind==='cut'&&wp.perWeek<pc.aim;   // lifts falling while losing faster than aimed
   if(!e||!(off||strain))return{pace:pc,lifts:{down,up},kcal:g.kcal,sugg:null};
-  let sugg=dietRound10(e.tdee+pc.aim*KCAL_PER_KG/7);
-  const fl=dayFloor(); if(fl>0&&sugg<fl)sugg=Math.ceil(fl/10)*10;
-  if(sugg===g.kcal)sugg=null;
-  return{pace:pc,lifts:{down,up},kcal:g.kcal,sugg,tdee:e.tdee,intake:e.intake,why:off?pc.status:'lifts'};
+  let full=dietRound10(e.tdee+pc.aim*KCAL_PER_KG/7);
+  const fl=dayFloor(); if(fl>0&&full<fl)full=Math.ceil(fl/10)*10;
+  const st=kcalStep(g.kcal,full);
+  return{pace:pc,lifts:{down,up},kcal:g.kcal,sugg:st?st.to:null,full,weeks:st?st.weeks:0,tdee:e.tdee,intake:e.intake,why:off?pc.status:'lifts'};
+}
+/* How far one weekly suggestion moves a target the person set (Ivan, 21 Dec,
+   of 2 500 → 1 980 in one go: «Так ніхто не робить», then «Так, звісно,
+   додавай таке обмеження»). A step is at most a tenth of the target and at
+   most 250 kcal, rounded down to ten; a gap under 50 kcal is not worth a
+   suggestion. The full figure is reached over the following check-ins: the
+   card says how many weeks. The floor is already in `full`. */
+const KCAL_STEP={share:0.10,max:250,min:50};   // @source S143
+function kcalStep(from,full){
+  const gap=full-from;
+  if(!(from>0)||!(Math.abs(gap)>=KCAL_STEP.min))return null;
+  const cap=Math.floor(Math.min(from*KCAL_STEP.share,KCAL_STEP.max)/10)*10;
+  if(cap<KCAL_STEP.min)return null;
+  const step=Math.min(Math.abs(gap),cap);
+  return{to:from+Math.sign(gap)*step,full,weeks:Math.ceil(Math.abs(gap)/cap)};
+}
+/* The same step for the app's own targets after a change of goal (Ivan, 21
+   Dec: «ти не можеш зробити великий стрибок. Вверх чи вниз»): from the
+   target in force on the day of the change (food.ramp 'day;kcal'), each week
+   since lets the target move one more step, so the new phase's figure is
+   reached at the check-ins rather than on the day. Carbohydrate takes the
+   difference; protein and fat are the new phase's. Hand-set targets are never
+   touched (they step through Suggested changes instead). retarget is a write
+   path, so the ramp is cleared there once the figure is reached. */
+function rampKcal(kcal){
+  const f=foodState(), r=String(f.ramp||'').split(';');
+  if(!isDay(r[0])||dietStyle()==='manual')return kcal;
+  const from=+r[1]; if(!(from>0))return kcal;
+  const cap=Math.floor(Math.min(from*KCAL_STEP.share,KCAL_STEP.max)/10)*10;
+  const lim=cap*(Math.floor(Math.max(0,dayGap(r[0],today()))/7)+1);
+  return Math.max(from-lim,Math.min(from+lim,kcal));
+}
+function rampStart(day){
+  const g=foodState().goals||{};
+  foodState().ramp=dietStyle()!=='manual'&&g.kcal>0?(day||today())+';'+g.kcal:'';
+}
+/* ---------- changing the goal is a decision the person makes knowingly ----------
+   Ivan, 21 Dec: «ціль ти визначаєш лише один раз, і людина має бути
+   свідомою» — no moment of "I tapped something, I was on a cut and now it
+   is a bulk, why?". Every tap that would change the phase's kind now goes through
+   a confirmation that names both goals and what the calories do
+   (ui goalConfirm). This is the preview it shows: nothing is written.
+   kcalTo is the new daily target; null when the targets are the person's
+   own (manual) and stay as typed. */
+function goalPreview(kind,preset){
+  const from=curPhase().kind, to=phaseKindFor(kind);
+  const g=foodState().goals||{}, kcalFrom=g.kcal>0?g.kcal:null;
+  let kcalTo=kcalFrom;
+  const w=trendAt(trendSeries(30),today()), plan=foodState().plan;
+  const tdee=plan&&plan.tdee>0?plan.tdee:(w?estimateTdee(w):null);
+  if(w&&tdee&&dietStyle()!=='manual'){
+    const ph=dietNewPhase(to,{preset});
+    const m=targetsFor(tdee,ph,w,leanMass()).m;
+    const st=styleTargets({kcal:m.kcal,p:m.p,c:m.c,f:m.f,fib:m.fib});
+    if(st)kcalTo=st.kcal;
+  }
+  const step=kcalFrom&&kcalTo&&!(dietStyle()==='manual')?kcalStep(kcalFrom,kcalTo):null;
+  return{from,to,same:from===to,kcalFrom,kcalTo,kcalStep:step?step.to:kcalTo,weeks:step?step.weeks:0,
+    mine:dietStyle()==='manual',minor:to!==dietKind(kind)};
+}
+/* The weight the person set as the goal (profile.goalW) has been reached:
+   on a cut the trend is at or under it, on a bulk at or over it. Then the
+   honest suggestion is maintenance — offered as a change of goal, never
+   applied by the calorie card. */
+function goalReached(){
+  const ph=curPhase(), gw=+((ST.profile||{}).goalW)||0;
+  if(!(gw>0)||(ph.kind!=='cut'&&ph.kind!=='bulk'))return null;
+  const w=trendAt(trendSeries(30),today()); if(!w)return null;
+  const hit=ph.kind==='cut'?w<=gw:w>=gw;
+  return hit?{from:ph.kind,to:'maintain',w:Math.round(w*10)/10,gw}:null;
+}
+/* ---------- a maintenance bridge between a cut and a bulk ----------
+   Ivan, 21 Dec: when the goal turns sharply (cut → bulk, bulk → cut), offer
+   2 or 4 weeks at maintenance first, «щоб тіло відпочило, вийшло до норми,
+   щоб не було різких стрибків», or no break — the person chooses. Advice,
+   not a rule (S144, evidence C): diet breaks helped in MATADOR and were
+   neutral for fat and lean mass in ICECAP. 4 weeks is marked as the one to
+   consider after a cut of 12 weeks or more, otherwise 2.
+   With a bridge: maintenance starts today for the chosen weeks (startPhase),
+   and the new goal is planned for the day after (planPhase, marked bridge) —
+   both stamped, both in the phase journal, both inside food.phase, which
+   syncs whole (SYNC_DECISIONS). phaseDue starts the new goal on its day. */
+const BRIDGE={weeks:[2,4],longCut:12};   // @source S144
+function bridgeOffer(from,to){
+  if(!((from==='cut'&&to==='bulk')||(from==='bulk'&&to==='cut')))return null;
+  const long=from==='cut'&&cutWeeks(curPhase())>=BRIDGE.longCut;
+  return{weeks:BRIDGE.weeks.slice(),rec:long?4:2};
+}
+/* The change of goal the person confirmed. bridge: weeks at maintenance
+   first (one of BRIDGE.weeks) or 0 for none. */
+function goalChange(kind,bridge,preset){
+  const cur=curPhase(), to=phaseKindFor(kind);
+  if(to===cur.kind)return cur;
+  const b=BRIDGE.weeks.indexOf(+bridge)>=0&&bridgeOffer(cur.kind,to)?+bridge:0;
+  rampStart();                          // no jump: the new figure is reached step by step
+  if(!b)return switchGoal(to);
+  startPhase({kind:'maintain',weeks:b,start:today()});
+  planPhase({kind:to,preset,start:addDays(today(),7*b),bridge:true});
+  return curPhase();
+}
+/* A diet break inside a long cut (Ivan, 21 Dec, «твої рекомендації я всі
+   приймаю»): after 8 weeks in a row on a deficit, 1 or 2 weeks at
+   maintenance are offered as advice, then the same cut goes on at the same
+   rate. The same two stamped phases as the bridge. S144, evidence C. */
+const BREAK={after:8,weeks:[1,2],twoFrom:12};   // @source S144
+function breakOffer(){
+  const ph=curPhase(); if(ph.kind!=='cut'||!isDay(ph.start)||isRec(ph.next))return null;
+  const done=Math.floor(Math.max(0,phaseDays(ph))/7);
+  if(done<BREAK.after)return null;
+  return{weeksIn:done,weeks:BREAK.weeks.slice(),rec:done>=BREAK.twoFrom?2:1};
+}
+function dietBreak(weeks){
+  const o=breakOffer(); if(!o||o.weeks.indexOf(+weeks)<0)return null;
+  const preset=curPhase().preset;
+  rampStart();
+  startPhase({kind:'maintain',weeks:+weeks,start:today()});
+  planPhase({kind:'cut',preset,start:addDays(today(),7*weeks),bridge:true});
+  return curPhase();
+}
+/* The bridge in force: which week of how many, the next goal and its day. */
+function bridgeNow(){
+  const ph=curPhase(), n=ph.next;
+  if(ph.kind!=='maintain'||!isRec(n)||n.bridge!==true||!isDay(n.start)||!isDay(ph.start))return null;
+  const weeks=Math.max(1,Math.round(dayGap(ph.start,n.start)/7));
+  const week=Math.min(weeks,Math.floor(dayGap(ph.start,today())/7)+1);
+  return{week,weeks,next:n.kind,start:n.start,last:addDays(n.start,-1)};
+}
+/* Weeks to the goal weight at the rate the phase aims for, or 0 when there is
+   no goal weight, no rate or the weight is on the wrong side of it. */
+function goalWeeks(aim){
+  const gw=+((ST.profile||{}).goalW)||0, w=trendAt(trendSeries(30),today());
+  if(!(gw>0)||!w||!aim)return 0;
+  const left=gw-w;
+  if(Math.sign(left)!==Math.sign(aim))return 0;
+  return Math.ceil(Math.abs(left/aim));
 }
 /* The card's answers. Apply writes the figure as her own target (still hers:
    the style stays manual or macros); Keep mine stores what was offered, so the
@@ -1151,6 +1319,138 @@ function keepMineReview(){
 function reviewShown(){
   const r=planReview();
   return r&&r.sugg&&foodState().reviewSeen!==r.sugg?r:null;
+}
+
+/* ---------- Suggested changes (Ivan, 21 Dec) ----------
+   «ти пропонуєш їй зміну… змінити твої макроси відповідно до того… як сильно
+   ти тренуєшся… і пропонувати людині застосувати зміни»; «періодичність
+   повинна бути плюс-мінус така, як MacroFactor»; variant A, on Food.
+   For targets the person set (manual or macros) the app proposes, it never
+   replaces. Once a week — on the day the check-in is due, and on the day it is
+   accepted — each change the numbers back is offered on its own, with Apply
+   and Not now. Between check-ins nothing is offered (the floor card,
+   manualFloorCard, is the one exception: safety). Not now keeps that change
+   quiet for a week, the check-in's own step (DIET.LOOP.minDays); after it the
+   change comes back only if the numbers still give it. An applied change can
+   be taken back while the round is open.
+   The two changes, in this order:
+     kcal — the figure planReview works out (measured burn + the phase's rate);
+     carb — a person who switched the carbohydrate split off and trains: the
+            split the week would get (dayTargets with cycle), same weekly total.
+   The answers are plain fields of food, so each syncs per field:
+   'YYYY-MM-DD' or 'YYYY-MM-DD|…', '' once cleared. A reading never writes. */
+function suggRoundOpen(){
+  return checkInDue()||foodState().lastCheckIn===today();
+}
+function suggNextDay(){
+  const l=foodState().lastCheckIn;
+  return isDay(l)?addDays(l,DIET.LOOP.minDays):today();
+}
+function suggWeek(v){                 // answered less than a week ago
+  const d=String(v||'').split('|')[0];
+  return isDay(d)&&d>addDays(today(),-DIET.LOOP.minDays);
+}
+function suggKcal(){
+  const r=planReview(); if(!r||!r.sugg)return null;
+  /* Which step of the way this is: the steps already applied toward the
+     same figure, in the same direction, at the last check-ins (food.suggPath
+     'day;full;done;sign'). A different direction or a gap of two weeks starts
+     a new way. */
+  const pth=String(foodState().suggPath||'').split(';'), sign=Math.sign(r.sugg-r.kcal);
+  const on=isDay(pth[0])&&pth[0]>addDays(today(),-2*DIET.LOOP.minDays)&&+pth[3]===sign;
+  const done=on?+pth[2]||0:0;
+  return {kind:'kcal',from:r.kcal,to:r.sugg,full:r.full,weeks:r.weeks,step:done+1,steps:done+r.weeks,
+    goalWeeks:goalWeeks(r.pace.aim),review:r};
+}
+function suggCarb(){
+  if(ST.settings.cycleCarbs!==false)return null;
+  const ws=weekStart(today()), hi=[], lo=[];
+  let flat=0;
+  for(let i=0;i<7;i++){
+    const d=addDays(ws,i), x=dayTargets(d,true);
+    if(x.kind==='flat'){flat++;continue}
+    (x.kind==='rest'?lo:hi).push(x.c);
+  }
+  if(flat||!hi.length||!lo.length)return null;
+  const g=foodState().goals||{};
+  return {kind:'carb',days:hi.length,c:g.c||0,hi:Math.max.apply(null,hi),lo:Math.min.apply(null,lo)};
+}
+/* What is on offer this round, most important first. */
+function suggList(){
+  if(!suggRoundOpen())return [];
+  const f=foodState(), out=[];
+  /* The goal weight reached: a change of goal is suggested, in words and
+     numbers, and only ever made through the confirmation. */
+  const gr=goalReached(); if(gr&&!suggWeek(f.suggNoGoal))out.push(Object.assign({kind:'goal'},gr));
+  const br=gr?null:breakOffer(); if(br&&!suggWeek(f.suggNoBreak))out.push(Object.assign({kind:'break'},br));
+  /* The two that move the person's own numbers: only for targets they set
+     (manual or macros). The app's own targets follow the check-in. */
+  if(dietStyle()==='auto')return out;
+  /* applied this week: the next step waits for the next check-in */
+  /* With the goal weight reached, a calorie step for the old goal would push
+     past it: the change of goal is the one thing to answer first. */
+  const k=gr?null:suggKcal(); if(k&&!suggWeek(f.suggNoKcal)&&!suggWeek(f.suggUndoKcal))out.push(k);
+  const c=suggCarb(); if(c&&!suggWeek(f.suggNoCarb))out.push(c);
+  return out;
+}
+/* What was applied this round and can still be taken back: only while the
+   target is still the one applied (a number typed since is the person's). */
+function suggApplied(){
+  if(!suggRoundOpen()||dietStyle()==='auto')return [];
+  const f=foodState(), out=[];
+  const u=String(f.suggUndoKcal||'').split('|');
+  if(suggWeek(f.suggUndoKcal)&&+u[1]===(f.goals||{}).kcal)out.push({kind:'kcal',to:+u[1],back:+String(u[2]||'').split(',')[0]});
+  if(suggWeek(f.suggUndoCarb)&&ST.settings.cycleCarbs!==false)out.push({kind:'carb'});
+  return out;
+}
+function suggApply(kind){
+  const f=foodState();
+  if(kind==='kcal'){
+    const s=suggKcal(); if(!s)return false;
+    const g=f.goals, was=[g.kcal,g.p,g.c,g.f,dietStyle()].join(','), prev=String(f.suggPath||'');
+    if(!applyReview())return false;   // calories and carbs only: the phase and the goal are not touched
+    f.suggUndoKcal=today()+'|'+f.goals.kcal+'|'+was+'|'+prev;
+    f.suggPath=[today(),s.full,s.step,Math.sign(s.to-s.from)].join(';');
+    return save();
+  }
+  if(kind==='carb'){
+    if(!suggCarb())return false;
+    ST.settings.cycleCarbs=true;
+    f.suggUndoCarb=today();
+    return save();
+  }
+  return false;
+}
+function suggNotNow(kind){
+  const f=foodState();
+  if(kind==='kcal'){const s=suggKcal(); if(!s)return false; f.suggNoKcal=today()+'|'+s.to}
+  else if(kind==='carb')f.suggNoCarb=today();
+  else if(kind==='goal'){if(!goalReached())return false;f.suggNoGoal=today()}
+  else if(kind==='break'){if(!breakOffer())return false;f.suggNoBreak=today()}
+  else return false;
+  return save();
+}
+function suggUndo(kind){
+  const f=foodState();
+  if(kind==='kcal'){
+    const a=suggApplied().find(function(x){return x.kind==='kcal'}); if(!a)return false;
+    const u=String(f.suggUndoKcal).split('|'), w=u[2].split(',');
+    f.suggPath=u[3]||'';
+    setManualTargets({kcal:+w[0],p:+w[1],c:+w[2],f:+w[3]});
+    if(w[4]==='macros')f.style='macros';
+    f.suggUndoKcal='';
+    /* Taken back = answered: the same figure is not offered again this week. */
+    f.suggNoKcal=today()+'|'+a.to;
+    return save();
+  }
+  if(kind==='carb'){
+    if(!suggWeek(f.suggUndoCarb))return false;
+    ST.settings.cycleCarbs=false;
+    f.suggUndoCarb='';
+    f.suggNoCarb=today();
+    return save();
+  }
+  return false;
 }
 /* Raise a hand-typed target to the floor: the extra goes to carbohydrate, the
    other macros stay as typed. It stays the person's (manual). */
@@ -1370,7 +1670,7 @@ function weekDeload(ws0){
 /* A deload week's carbohydrate, as a share of the ordinary day's: less work,
    less fuel. @source S67 */
 const DELOAD_CARB=0.92;
-function dayTargets(d){
+function dayTargets(d,cycle){
   /* On a cut no day is under the energy floor — also when the targets in
      force were written before the floor rose (more training measured, a
      body-fat figure entered). The day's carbohydrate makes up the difference:
@@ -1378,7 +1678,7 @@ function dayTargets(d){
      only at a phase change or a check-in. A target typed by hand is the
      lifter's own and stays as typed; the check-in says it is under the floor. */
   const g=dayGoalsFloored(dayTargetOn(d));
-  if(ST.settings.cycleCarbs===false)return Object.assign({},g,{kind:'flat'});
+  if(ST.settings.cycleCarbs===false&&!cycle)return Object.assign({},g,{kind:'flat'});   // cycle: what the split would give (suggCarb)
   /* Nothing to go on — no session in four weeks and no day marked — means
      no schedule to follow: guessing training days for someone who has not
      trained yet would move food around for nothing. */

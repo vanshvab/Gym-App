@@ -41,7 +41,7 @@ function viewFood(){
      standing between the reader and the one thing they opened the screen for,
      which is how much is left today. */
   h+=foodDash();
-  if(d===today())h+=manualFloorCard()+reviewCard();
+  if(d===today())h+=manualFloorCard()+suggCard(d);
   h+=dayReadCard(d);
   const cw=d<today()?dayCleanWhy(d):'';
   h+=cw==='gaps'||cw==='partial'?dayCleanCard(d):dayJudgeNote(d,tot)+dayGapNote(d);
@@ -283,6 +283,7 @@ function phaseSave(){
     toast(t('food.phPlanned',{kind:tr(DIET_KIND_N[dietKind(PH.kind)]),date:phaseDay(start)}));
     return;
   }
+  if(goalAsk(PH.kind,phaseSave,PH.preset))return;   // another goal: named and confirmed first (ui/screen-strategy.js)
   const res=startPhase({kind:PH.kind,preset:PH.preset,weeks,start});
   back();
   if(res.targets)toast(t('food.phSaved'));

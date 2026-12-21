@@ -8,7 +8,9 @@
    test/real-nutrition.js), clock on 5 Apr 2026 (fixture dates), a man of
    181 cm on the recommended cut (0.6 % a week); 2 800 kcal a day logged for
    14 days — the intake Ivan reported. By hand:
-     pace       least squares over the 21 days: −1.35 kg a week; the cut's band
+     pace       since 21 Dec the median of the slopes between every pair of the
+                21 days' weigh-ins (Theil–Sen, so one bad reading cannot tip
+                it): −1.40 kg a week (least squares said −1.35); the cut's band
                 at 85.5 kg is −0.64 … −0.43, aim −0.6 % × 85.5 = −0.51 kg;
                 off the band by 0.71 kg, more than the scale's noise (0.30)
                 → 'fast'
@@ -36,9 +38,16 @@ t('the app\'s own targets get no review: the check-in follows them',()=>{
 });
 t('losing 1.35 kg a week against an aim of 0.51: "fast", and the figure 3 230 by hand',()=>{
   const A=her(), r=A.planReview();
-  is([r.pace.status,r.pace.got,r.pace.aim,r.pace.lo,r.pace.hi],['fast',-1.35,-0.51,-0.64,-0.43]);
+  /* Theil–Sen by hand: every pair of the 21 days' weigh-ins, the median slope */
+  const pts=A.ST.profile.bw.filter(b=>b.date>=A.addDays(DAY,-21)&&b.date<=DAY).map(b=>[A.dayGap(A.addDays(DAY,-21),b.date),+b.kg]);
+  const sl=[];pts.forEach((p,i)=>pts.slice(i+1).forEach(q=>{if(q[0]!==p[0])sl.push((q[1]-p[1])/(q[0]-p[0]))}));
+  sl.sort((a,b)=>a-b);const med=sl.length%2?sl[(sl.length-1)/2]:(sl[sl.length/2-1]+sl[sl.length/2])/2;
+  is(Math.round(med*7*100)/100,-1.4,'the median slope, kg a week');
+  is([r.pace.status,r.pace.got,r.pace.aim,r.pace.lo,r.pace.hi],['fast',-1.4,-0.51,-0.64,-0.43]);
   is(r.tdee,Math.round(2800+1.8*7700/14),'measured expenditure');
-  is(r.sugg,Math.round((3790-0.51*7700/7)/10)*10);
+  is(r.full,Math.round((3790-0.51*7700/7)/10)*10,'the figure the rate needs');
+  /* one weekly step: a tenth of 2 300 = 230 kcal, under the 250 cap (S143) */
+  is(r.sugg,2300+230,'this week\'s step');is(r.weeks,Math.ceil(930/230),'weeks to the full figure');
   is(r.kcal,2300,'her own target, as she set it');
 });
 t('reading never changes her target',()=>{
@@ -50,9 +59,9 @@ t('reading never changes her target',()=>{
 t('Apply: the figure becomes her target and stays hers (carbohydrate takes the difference)',()=>{
   const A=her();
   ok(A.applyReview());
-  is([A.ST.food.goals.kcal,A.ST.food.goals.p,A.ST.food.goals.c,A.ST.food.goals.f],[3230,180,230+Math.round(930/4),60]);
+  is([A.ST.food.goals.kcal,A.ST.food.goals.p,A.ST.food.goals.c,A.ST.food.goals.f],[2530,180,230+Math.round(230/4),60]);
   is(A.dietStyle(),'manual');
-  is(A.planReview().sugg,null,'nothing left to offer');
+  is(A.planReview().sugg,2530+250,'the next step: a tenth of 2 530 is over the 250 cap');
 });
 t('Keep mine: the same offer is not made again; a reload keeps the answer',()=>{
   const A=her();

@@ -182,7 +182,9 @@ const CONTROLS=[
       the state, so this fills it the same way. Typing a rate must not quietly
       reset the meals-a-day the lifter set on another screen. */
    do:"ST.profile.goal='cut';curPhase();"+
-       "PH={kind:'cut',preset:'slow',weeks:'8',start:'',bf:'',meals:ST.settings.meals};phaseSave();",
+       "PH={kind:'cut',preset:'slow',weeks:'8',start:'',bf:'',meals:ST.settings.meals};phaseSave();"+
+       /* another goal is named and confirmed first (Ivan, 21 Dec); no maintenance break */
+       "if(GOALCF){goalPick(0);goalDo()}",
    read:"({preset:ST.food.phase.preset,fresh:!!ST.food.phase.fresh,weeks:ST.food.phase.weeks})",
    also:x=>{ok(!x.fresh,'the card still asks for a rate that was chosen');
             is(x.preset,'slow','the rate itself did not stick')}},
