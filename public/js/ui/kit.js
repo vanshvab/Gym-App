@@ -328,10 +328,10 @@ function uiSeg(o){
   const sid='seg-'+String(o.id||o.key||'x').replace(/[^\w-]/g,'_');
   const tap=function(v){return o.act?String(o.act).replace(/\{v\}/g,"'"+v+"'"):"scopeSet('"+o.key+"','"+v+"','"+o.cur+"')"};
   return'<div class="k-seg'+(o.pin?' k-segbar k-glass':'')+'"><div class="k-segstrip" id="'+sid+'">'+
-    '<div class="k-segrow" role="tablist" aria-label="'+esc(o.label||'')+'">'+
+    '<div class="k-segrow" role="tablist" aria-label="'+esc(o.label||'')+'" data-cur="'+uiAttr(o.cur==null?'':o.cur)+'">'+
     (ci>=0?'<span class="k-segpill" style="grid-column:'+(ci+1)+'" aria-hidden="true"></span>':'')+
     items.map(function(it,i){const on=i===ci;
-      return'<button type="button" role="tab" data-i="'+i+'" style="grid-column:'+(i+1)+'" aria-selected="'+on+'" onclick="'+uiAttr(tap(it[0]))+'">'+
+      return'<button type="button" role="tab" data-i="'+i+'" data-v="'+uiAttr(it[0])+'" style="grid-column:'+(i+1)+'" aria-selected="'+on+'" onclick="'+uiAttr(tap(it[0]))+'">'+
         (it[2]?'<span class="k-sic" aria-hidden="true">'+icon(it[2],18,0,on)+'</span>':'')+'<span class="k-slb">'+esc(it[1])+'</span></button>'}).join('')+
     '</div></div></div>';
 }
@@ -411,6 +411,11 @@ const SCOPEY={};                          // the scroll of each mode, for this v
 function scopeSet(key,val,was){
   if(val===was)return;
   SCOPEY[key+':'+was]=window.scrollY;
+  /* The page slides in from the side the pill moves to, as between two tabs (ui/transition.js ntScope; Ivan,
+     21 Dec: «має бути подібна логіка, як і знизу, з подібною анімацією, з між блоками»). */
+  const e=typeof window!=='undefined'?window.event:null, b=e&&e.target&&e.target.closest&&e.target.closest('.k-segrow>button');
+  const on=b&&b.parentNode.querySelector('button[aria-selected="true"]');
+  if(on&&typeof ntScope==='function')ntScope(+b.getAttribute('data-i')>+on.getAttribute('data-i')?1:-1);
   viewSet(key,val);render();
   window.scrollTo(0,SCOPEY[key+':'+val]||0);
 }
@@ -480,7 +485,7 @@ function segSettle(root){
       if(from&&!calm&&pill&&pill.animate&&from.i>=0&&from.i!==i){
         const old=s.querySelector('.k-segrow>button[data-i="'+from.i+'"]');
         if(old){s.classList.add('moving');
-          const a=pill.animate([{transform:'translateX('+(old.offsetLeft-l)+'px)'},{transform:'none'}],{duration:460,easing:'cubic-bezier(.34,1.3,.5,1)'});
+          const a=pill.animate([{transform:'translateX('+(old.offsetLeft-l)+'px)'},{transform:'none'}],PILL_SPRING);   // the tab bar's own spring (ui/tabs.js)
           const done=function(){s.classList.remove('moving')};a.onfinish=done;a.oncancel=done}
       }
     }

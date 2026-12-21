@@ -17,7 +17,13 @@
      4. the pill slides from the old item (an animation runs) — and with reduce-motion nothing runs;
      5. the live item is the tab bar's pill: its text on the pill keeps 4.5:1, light and dark;
      6. the switch is the kit glass (sticky, backdrop blur);
-     7. the lint: the component's strip is no x-scroll finding, and a switch drawn by hand is a 'seg' one.
+     7. the lint: the component's strip is no x-scroll finding, and a switch drawn by hand is a 'seg' one;
+     8. the live mode stands out in colour (Ivan, 21 Dec: «вони візуально непримітні… незрозуміло, що виділено»;
+        variant B, then «Running Red… Swimming Blue» and Bike green): in Slate and Sport the live item is tinted
+        in its mode's hue with a ring of it, each sport its own hue; the name keeps 4.5:1 on the pill and every
+        icon 3:1 on the page, dark and light; Classic keeps its plain pill, as its tab bar does;
+     9. a tap on a mode slides the page as a tab change does (ui/transition.js), the header with the switch
+        stays; with reduce-motion the page only fades.
 
      node test/seg.test.js                                                                                 */
 const {boot}=require('./probe.js');
@@ -29,7 +35,8 @@ function ok(c,m){if(!c)throw new Error(m)}
 const lin=c=>c<=0.04045?c/12.92:Math.pow((c+0.055)/1.055,2.4);
 const lum=rgb=>{const [r,g,b]=rgb.map(v=>lin(v/255));return 0.2126*r+0.7152*g+0.0722*b};
 const contrast=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)};
-const rgb=s=>(s.match(/[\d.]+/g)||[]).slice(0,3).map(Number);
+/* rgb(…) as 0–255, or color(srgb …) — what a color-mix() computes to — as 0–1 */
+const rgb=s=>{const n=(s.match(/[\d.]+/g)||[]).slice(0,3).map(Number);return /^color\(srgb/.test(s)?n.map(v=>v*255):n};
 
 const DEVICES=[['SE',375,667],['13',390,844],['Pro Max',430,932]];
 const SWITCHES=[['train','sport.scope'],['food','food.scope'],['prog','stats.scope']];
@@ -140,6 +147,60 @@ const draw=(pg,tab)=>pg.evaluate(function(tab){
       ok(!r.mine.length,'the component itself (plain form, six items in a slider): '+r.mine.join('; '));
       ok(r.hand.some(s=>/handseg/.test(s)),'a hand-drawn switch passed the lint: '+r.hand.join('; '));
     });
+    /* 8. The live mode stands out in its own hue (variant B), in every palette and theme. */
+    const HUE={gym:'--acc-train',bike:'--mode-bike',run:'--mode-run',swim:'--mode-swim',other:'--mode-other',log:'--mode-food',strategy:'--mode-food',recipes:'--mode-food',all:'--acc-stats'};
+    for(const pal of ['slate','sport','classic'])for(const th of ['dark','light']){
+      await t(lang+' · '+pal+' · '+th+': the live mode is tinted in its own hue with a ring; the name 4.5:1 on it, every icon 3:1 on the page',async()=>{
+        await pg.emulateMedia({colorScheme:th});
+        const rows=await pg.evaluate(function(a){ST.settings.theme=a.th;applyTheme();document.documentElement.setAttribute('data-pal',a.pal);
+          const out=[];
+          for(const [tab,key,vals] of [['train','sport.scope',['gym','bike','run','swim','other']],['food','food.scope',['log','strategy','recipes']],['prog','stats.scope',['all']]])
+            for(const v of vals){viewSet(key,v);ST.settings.newDesign=true;NAV=[];TAB=tab;render();
+              const bar=document.querySelector('.appbar .k-segbar'),on=bar.querySelector('[aria-selected="true"]'),cs=getComputedStyle(on),rs=getComputedStyle(document.documentElement);
+              const hue=document.createElement('i');hue.style.color='var('+a.HUE[v]+')';bar.appendChild(hue);const hc=getComputedStyle(hue).color;hue.remove();
+              out.push({v,fg:cs.color,bg:cs.backgroundColor,ring:cs.boxShadow,icon:getComputedStyle(on.querySelector('.k-sic')).color,hue:hc,page:rs.getPropertyValue('--bg').trim(),
+                icons:[...bar.querySelectorAll('.k-sic')].map(x=>getComputedStyle(x).color),pill:getComputedStyle(bar.querySelector('.k-segpill')).backgroundColor})}
+          document.documentElement.removeAttribute('data-pal');return out},{th,pal,HUE});
+        const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+        for(const r of rows){
+          const c=contrast(rgb(r.fg),rgb(r.bg));
+          ok(c>=4.5,r.v+': the name '+c.toFixed(2)+':1 on its pill ('+r.fg+' on '+r.bg+')');
+          ok(r.pill===r.bg,r.v+': the sliding pill '+r.pill+' is not the live item\'s '+r.bg);
+          if(pal==='classic')continue;
+          const bg=rgb(r.bg), chroma=Math.max(...bg)-Math.min(...bg);
+          ok(chroma>=8,r.v+': the live pill is grey ('+r.bg+') — it does not say which mode is on');
+          ok(r.ring.indexOf(r.hue)>=0,r.v+': no ring of the mode\'s hue '+r.hue+' (box-shadow '+r.ring+')');
+          ok(r.icon===r.hue,r.v+': the live icon '+r.icon+' is not the mode\'s hue '+r.hue);
+          const ic=contrast(rgb(r.icon),rgb(r.bg));
+          ok(ic>=3,r.v+': the icon '+ic.toFixed(2)+':1 on its pill');
+          r.icons.forEach(function(x){const k=contrast(rgb(x),hex(r.page));ok(k>=3,r.v+': an icon '+x+' '+k.toFixed(2)+':1 on the page')});
+        }
+        if(pal!=='classic'){const sp=rows.filter(r=>['gym','bike','run','swim','other'].indexOf(r.v)>=0).map(r=>r.hue);
+          ok(new Set(sp).size===sp.length,'two sports share a hue: '+sp.join(', '))}
+      });
+    }
+    await pg.emulateMedia({colorScheme:'dark'});
+    await pg.evaluate(function(){ST.settings.theme='dark';applyTheme()});
+    /* 9. The page slides between modes as between tabs; the header holding the switch stays. */
+    for(const calm of [false,true]){
+      await pg.emulateMedia({reducedMotion:calm?'reduce':'no-preference'});
+      await t(lang+': '+(calm?'reduce-motion: a mode tap only fades the page in, nothing slides':'a mode tap slides the page in from the side the pill moved to; the header stays'),async()=>{
+        await pg.evaluate(function(){viewSet('sport.scope','gym');ST.settings.newDesign=true;NAV=[];TAB='train';render();window.scrollTo(0,0)});
+        const r=await pg.evaluate(function(){
+          document.querySelector('.appbar .k-segrow>button[data-i="2"]').click();
+          const v=document.getElementById('view'), kf=v.getAnimations().map(a=>a.effect.getKeyframes()), head=document.querySelector('header.appbar');
+          const out={ghost:!!document.querySelector('main.nt-ghost'),ghostHead:!!document.querySelector('main.nt-ghost header'),
+            first:kf.length?JSON.stringify(kf[0][0]):'',head:head.getAnimations().filter(a=>!a.effect.target.closest('.k-segstrip')).length,
+            kept:viewOf('sport.scope','gym')};
+          document.getAnimations().forEach(a=>{try{a.finish()}catch(e){}});return out});
+        ok(r.kept==='run','the tap did not choose Run: '+r.kept);
+        ok(r.head===0,'the header with the switch moved ('+r.head+' animations)');
+        if(calm){ok(!r.ghost&&/opacity/.test(r.first)&&!/translate/.test(r.first),'reduce-motion: '+r.first+' ghost '+r.ghost)}
+        else{ok(r.ghost&&!r.ghostHead,'the old page does not leave as a layer of its own (ghost '+r.ghost+', header copied '+r.ghostHead+')');
+          ok(/translate3d\(100%/.test(r.first),'the new page does not come in from the right: '+r.first)}
+      });
+    }
+    await pg.emulateMedia({reducedMotion:'no-preference'});
     if(P.errors.length){fail++;console.log('FAIL page errors: '+P.errors.slice(0,3).join(' | '))}
     await P.close();
   }
