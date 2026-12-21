@@ -11,7 +11,7 @@ Written 14 Dec, 19:30. A2 has stopped and the work moves to Claude Code. A fresh
   - The row → one sheet: "Replace with" (same role, same meal, ≤ 3) and "Remove for today" (3 days).
   - "Finish the pack" only for an Open Food Facts product with a pack size (`food.pack`, already stored).
   - "Add all to diary" → `addFood` entries + one island with Undo (`undoAddFood`, tombstones).
-- **Files:** `public/js/domain/day-fill.js` (all logic, `dfill*`, constants `DFILL_*` S170, S175–S176) and
+- **Files:** `public/js/domain/day-fill.js` (all logic, `dfill*`, constants `DFILL_*` S170, S177–S178) and
   `public/js/ui/day-fill.js` (card, wheel, sheet, `DFILL_OPEN`/`DFILL_PEND` transient), both in this zone (owners.md).
   - Minimal edits in other zones:
     - `ui/screen-food.js`: one line, `h+=dfillCard(d)`.
@@ -39,7 +39,7 @@ Written 14 Dec, 19:30. A2 has stopped and the work moves to Claude Code. A fresh
   the line under the wheel is one sentence (`dfillLive` → `dfillOneLine`): "−71 kcal → Ground beef 220 g for protein".
   The food being changed is not named (it is the row right above; with both names, both were cut to "Greek yo… → Ground …").
   Only the moved food's name may give way with "…", never a number; a second moved row says "and one more". The "Total" line went
-  (the card's footer has it). Carbs and fat up to 10 % over what is left read "≈" instead of "of" (`dfillNear`, the S175 tolerance).
+  (the card's footer has it). Carbs and fat up to 10 % over what is left read "≈" instead of "of" (`dfillNear`, the S177 tolerance).
   The (i) states the rule with today's numbers (band, protein floor, the set's fat against what is left).
 - **Open:**
   - A Settings on/off toggle for the card, like caffeine and water (spec 2.8). It needs a `CARD_NAMES` entry in `ui/card-edit.js` (design zone).
