@@ -99,6 +99,7 @@ function dlsExposures(date){
   all.forEach(s=>{
     if(!s||!s.date||s.date<from||s.date>date)return;
     const m=dlsMeso(s); if(m&&isDeload(m,s.week))return;     // a deload is easy on purpose
+    if(s.peak)return;                                         // a peak for a record (plan-peak.js): heavy doubles and half the sets, not a drop
     const day=dlsDayKey(s,names); if(!day)return;
     (s.entries||[]).forEach(en=>{
       if(!en||en.rec||!workSets(en).length)return;          // a recovery session likewise

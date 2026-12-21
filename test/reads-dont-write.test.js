@@ -21,6 +21,7 @@
    Boots through test/probe.js, which refuses to measure until the language,
    the screen and the seeded state are each verified. */
 const {boot}=require('./probe.js');
+const {PK_SEED}=require('./sweep.js');
 
 let pass=0,fail=0;
 function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
@@ -39,6 +40,10 @@ const SCREENS=[
   /* Location (ui/screen-location.js): set, as proposed by the monthly check, and its two searches */
   "NAV=[{screen:'loc',params:{}}]", "NAV=[{screen:'cafmore',params:{}}]",
   "NAV=[{screen:'loc',params:{cc:'SE'}}]", "NAV=[{screen:'search',params:{id:'locCountry'}}]", "NAV=[{screen:'search',params:{id:'locCity',cc:'NO'}}]",
+  /* Peak for a record (ui/plan-peak-screen.js): choosing, the plan, the week, the test morning — a block seeded first */
+  "NAV=[{screen:'peak',params:{}}]",
+  {set:PK_SEED(10),go:"NAV=[{screen:'peakPlan',params:{}}]"}, {set:PK_SEED(10),go:"NAV=[{screen:'peakWeek',params:{}}]"},
+  {set:PK_SEED(25),go:"NAV=[{screen:'peakTest',params:{}}]"}, {set:PK_SEED(10),go:"TAB='train';NAV=[]"},
   /* Friend competitions (ui/screen-compete.js), signed in, the board's data already arrived: the plan board with the
      consent card, the whole list, growth, the week's result and Compare. Last: they leave a session behind. */
   "CL().token='t';CL().user={handle:'ivan',name:'Ivan'};CPPLANSENT=true;COMPETE={data:{people:[{handle:'ivan',name:'Ivan',me:true,w:[],plan:{}},"+

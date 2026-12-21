@@ -69,7 +69,7 @@ const EXM_SYN={
   '1 arm half kneeling lat pulldown':'s_single_arm_lat_pulldown','half kneeling 1 arm lat pulldown':'s_single_arm_lat_pulldown',
   '1 arm lat pull in':'s_single_arm_lat_pulldown',
   '45 hyperextension':'s_back_extension',
-  'arm out single arm db row':'s_single_arm_dumbbell_row','elbows in 1 arm db row':'s_single_arm_dumbbell_row','kroc row':'s_single_arm_dumbbell_row',
+  'arm out single arm db row':'s_single_arm_dumbbell_row','elbows in 1 arm db row':'s_single_arm_dumbbell_row','kroc row':'s_kroc_row',
   'bent over cable pec flye':'s_cable_fly','cable crossover ladder':'s_cable_fly',
   'bent over reverse db flye':'s_rear_delt_fly','db rear delt swing':'s_rear_delt_fly',
   'cable reverse flye':'s_cable_rear_delt_fly','reverse cable flye':'s_cable_rear_delt_fly','rear delt 45 cable flye':'s_cable_rear_delt_fly',

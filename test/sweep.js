@@ -4,6 +4,10 @@
    languages are checked over one list. Not a test file: it has no tests of
    its own and the runner skips it. Add a screen or a sheet here and both
    sweeps draw it. */
+/* A peak block for bench press on the active plan, started `ago` days back (25: today is
+   the test day); the 1RM is set, the plan's own data has too few sessions to qualify. */
+const PK_SEED=ago=>"(()=>{const m=ST.mesos.find(x=>x.active)||ST.mesos[0];m.active=true;const s=addDays(today(),-"+ago+");"+
+  "m.peak={lifts:['s_bench_press'],weeks:4,start:s,test:addDays(s,25),base:{s_bench_press:120},put:{s_bench_press:peakSlot(m,'s_bench_press',[])},at:1}})();";
 /* Every screen the app can draw, reached the way the app reaches it. */
 const SCREENS=[
   ['training',   "TAB='train';NAV=[]"],
@@ -62,6 +66,13 @@ const SCREENS=[
      being out of date rather than the app being broken. */
   ['builder',    "openBuilder();NAV=[{screen:'mesoNew',params:{}}]"],
   ['run',        "startPlan&&startPlan();NAV=[{screen:'run',params:{}}]"],
+  /* Peak for a record (Ivan, 21 Dec): choosing the lifts, the plan, the week inside the plan,
+     the test morning and the test under way. Before 'finish', which opens a day of its own in place of the test's. */
+  ['peak: choose lifts', "ST.draft=null;NAV=[{screen:'peak',params:{}}]"],
+  ['peak: plan',         PK_SEED(10)+"NAV=[{screen:'peakPlan',params:{}}]"],
+  ['peak: your week',    PK_SEED(10)+"NAV=[{screen:'peakWeek',params:{}}]"],
+  ['peak: test day',     PK_SEED(25)+"ST.draft=null;NAV=[{screen:'peakTest',params:{}}]"],
+  ['peak: test running', PK_SEED(25)+"ST.draft=null;peakBegin();NAV=[{screen:'peakTest',params:{}}]"],
   /* The end of a session: the note, the duration and the four daily
      questions. It needs a day open to draw anything, hence beginDay. */
   ['finish',     "beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));NAV=[{screen:'finish',params:{}}]"],
@@ -272,4 +283,4 @@ const ND_SCREENS=[
 ];
 /* The language sweeps draw them too (after everything else in their list). */
 LANG_SCREENS.push(...ND_SCREENS);
-module.exports={SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};
+module.exports={PK_SEED,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};

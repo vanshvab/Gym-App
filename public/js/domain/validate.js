@@ -70,8 +70,8 @@ const kgStr=n=>{const x=Math.round(n*100)/100;return typeof fmtNum==='function'?
 
 /* What the log knows about one movement. `rows` are sessions:
      {date, easy, sets:[{w,reps,rir,fail}]}
-   `easy` marks a deload week or a recovery session — real sets, deliberately
-   light, so they count toward the best set and the plate step but not toward
+   `easy` marks a deload week, a recovery session or a peak for a record — real sets, deliberately
+   light (or, in a peak, deliberately few reps), so they count toward the best set and the plate step but not toward
    "the usual load" or "the fewest reps". */
 function profileOf(rows,exId){
   const all=[].concat.apply([],rows.map(r=>r.sets));
@@ -122,7 +122,7 @@ function exProfile(exId,beforeId){
     (s.entries||[]).forEach(en=>{
       if(en.exId!==exId)return;
       const sets=(en.sets||[]).filter(x=>x&&x.odd?isWork(Object.assign({},x,{odd:null}))&&oddKept(en.exId,x):isWork(x));
-      if(sets.length)rows.push({date:s.date,easy:dl||!!en.rec,sets});
+      if(sets.length)rows.push({date:s.date,easy:dl||!!en.rec||!!en.peak,sets});   // a peak's heavy doubles and singles (plan-peak.js) are not the usual either
     });
   });
   return profileOf(rows,exId);
@@ -351,7 +351,7 @@ function draftVerdict(d,ei,si,cache){
      no plan (Ivan, 15 Dec: «Це empty workout»). The lifter's own history and the
      hard limits still are. */
   const v=judgeSet(s,{p,i:si,eq:ex?ex.eq:'other',tgt:en.tgt,step:oddStep(en.exId,p),
-    easy:!!en.rec||!!(m&&isDeload(m,d.week)),
+    easy:!!en.rec||!!en.peak||!!(m&&isDeload(m,d.week)),
     others:en.sets.map((o,i)=>Object.assign({i},o)).filter(o=>o.i!==si)});
   if(!v)return null;
   const now=Date.now(), flags=v.flags.filter(f=>f.hard||!oddKnown(en.exId,f.code,now));
