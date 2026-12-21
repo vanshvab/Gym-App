@@ -412,6 +412,16 @@ const CONTROLS=[
    do:"dfillSetRow('n:greek yogurt',130,null,0);dfillSetSwap('n:rice','n:potato')",
    read:"({g:dfillFixed(today())['n:greek yogurt'],s:dfillSwapsOf(today())['n:rice']})",
    also:x=>is(x,{g:130,s:(function(s){let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)})('n:potato')},'the stored amount and replacement')},
+  /* v4 (Ivan, 21 Dec: «ця штука повинна бути опційною»): «Hide this card» in its (i) keeps off as a value */
+  {name:'Food: Fill the rest of the day hidden with Hide this card',
+   do:"dfillHide()",
+   read:"({v:ST.settings.cards.fill,on:cardOn('fill')})",
+   also:x=>is(x,{v:false,on:false},'the hidden card came back after a reload')},
+  /* the span the foods come from (Ivan, 21 Dec: «давати людині самому може обрати, за скільки днів»): its chip in the (i) */
+  {name:'Food: Fill the rest of the day reads foods from 28 days, chosen in its (i)',
+   do:"dfillInfo();[...document.querySelectorAll('#scrim .k-chip')].find(b=>/28/.test(b.textContent)).click();closeSheet()",
+   read:"({v:ST.settings.fillWin,g:dfillWinOf()})",
+   also:x=>is(x,{v:'28',g:'28'},'the chosen span after a reload')},
   {name:'Recovery: the period switched to a week',
    do:"recMode('week')",
    read:"RECP.mode",
