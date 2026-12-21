@@ -60,9 +60,9 @@ function run(part){(async()=>{
   }
   async function tap(x,y){await touch('touchStart',[{x,y}]);await touch('touchEnd',[])}
   /* The sheet has arrived and stopped moving. */
+  /* Only the sheet's own entrance or glide counts: a spinner inside it may turn for as long as it likes. */
   async function sheetAtRest(){
     await pg.waitForFunction(()=>{const s=document.querySelector('#scrim .sheet');
-      /* the sheet's own entrance or glide (a spinner inside it may turn for as long as it likes) */
       const moving=e=>e.getAnimations().some(a=>a.playState==='running');
       return s&&!moving(s)&&!moving(s.parentNode)&&!s.style.transform},null,{timeout:4000});
   }
