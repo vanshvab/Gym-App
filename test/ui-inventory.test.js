@@ -94,12 +94,14 @@ async function collect(){
   const ALLPAGES={id:'exList',go:"window.__exn=99;NAV=[{screen:'exList'}]"};
   /* Settings signed in: the Location row is drawn only then (Ivan, 14 Dec: no location without an account).
      Last of all, so nothing after it is drawn signed in. Its layout is the lint's 'sheet:profile'. */
-  const SIGNED={id:'sheet:settings signed in',go:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};setSheet()"};
+  const SIGNED={id:'settings signed in',go:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};NAV=[{screen:'settings'}]"};
   /* Since 15 Dec the Location row is a line of the Profile sheet (Ivan: «Це треба щоб було в налаштуванні
      профілю»), so Profile is walked signed in too. */
-  const SIGNED_ID={id:'sheet:profile signed in',go:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};idSheet()"};
+  const SIGNED_ID={id:'profile signed in',go:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};NAV=[{screen:'settings'},{screen:'setId'}]"};
+  /* Notifications, signed in: Settings lists it only then (a screen since 20 Dec). */
+  const SIGNED_NOTIF={id:'notifications signed in',go:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};NAV=[{screen:'settings'},{screen:'setNotif'}]"};
   const {CREW_SCREENS,CREW_SHEETS}=require('./layout-lint.test.js');   // the Feed signed in, Find athletes, the visibility sheet
-  for(const S of SCREENS.concat(SHEETS,[ALLPAGES,SIGNED,SIGNED_ID],CREW_SCREENS,CREW_SHEETS)){
+  for(const S of SCREENS.concat(SHEETS,[ALLPAGES,SIGNED,SIGNED_ID,SIGNED_NOTIF],CREW_SCREENS,CREW_SHEETS)){
     const sheet=S.id.startsWith('sheet:');
     try{
       await pg.evaluate(function(a){

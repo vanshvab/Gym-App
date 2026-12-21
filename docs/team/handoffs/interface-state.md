@@ -69,10 +69,78 @@ Updated 15 Dec 2026 (session of the Location ticket).
   invented. Old design (no Health tab): the check-in stays with More, where its Body tile is.
 - `renderTabs` (`ui/tabs.js`, design zone, one line) draws `badge(tabNeedN(x.id))` on every tab; `appBadge` is
   `tabNeedAll()`. `pulseTotal()` (`data/pulse.js`, tech zone) is the same sum built from the same selectors.
-- Worker (tech zone, minimal): `/api/pulse` unread keeps to what the thread shows (not held, not across a block);
-  a thread's ties on `created_at` are settled by `rowid` (two sends in one millisecond came back reversed on CI).
+- More also counts the learned limits waiting for a yes (`learnProposals()`), drawn as the «Proposed limits /
+  Запропоновані межі» row in «Needs you» that opens `learn`.
+- Badges are rounded rectangles (`.badge` radius 5px); on the tab bar the ring around a badge is 1px (Ivan: thinner).
+- Worker (tech zone, minimal): one rule for a message waiting to be read, `unreadSql` (`worker/index.js`), used by
+  both `/api/pulse` (the badge) and each row of the list of chats (`/api/messages`), so the two cannot disagree
+  (Rule E). It counts senders who are friends or whose chat was opened by a yes (`chat_perms` status `ok`, either
+  side); not held for moderation, not across a block. A thread's ties on `created_at` are settled by `rowid`.
 - Chat: `chatCarry` keeps a reply's quote when the 3-second tick takes the server's copy; a tick whose answer comes back after the thread changed on this phone (a report, a send) is dropped, so a reported message never comes back (report-everywhere, 1 in 24).
-- Tests: `tab-badge-has-its-items`, `worker-unread-is-shown`, `worker-thread-order`, `reply-keeps-quote`, `report-stays-gone`.
-- Open: the chat LIST's own per-thread unread still counts a held message; learn proposals carry a badge on
-  their More tile but are not in More's count (not in Ivan's list); `ui-inventory --grow` on main adds 1540
-  controls nobody committed and `ia-map --write` then fails on routes missing from ia.md — not committed.
+- Tests: `tab-badge-has-its-items`, `worker-unread-is-shown`, `worker-chat-list-unread` («chat list shows 1 unread
+  while the badge shows none»), `worker-thread-order`, `reply-keeps-quote`, `report-stays-gone`.
+- Open: `ui-inventory --grow` on main adds 1540 controls nobody committed and `ia-map --write` then fails on routes
+  missing from ia.md — not committed (no new control in the unread fix).
+
+## Settings is a screen (20 Dec)
+
+Ivan, 20 Dec, of the Settings sheet: «Дивно працює. Попереднє меню тоді не має напевно бути попапом. Треба виправити.»
+Of the pictures: «Це мене влаштовує, виглядає наче гарно, немає ніяких зауважень».
+
+### State
+
+- Settings is the screen `settings` (`viewSettings()`, `ui/screen-profile.js`), drawn with `uiScreen`. Its sections are the
+  screens `setApp` (theme, language, units), `setNotif` and `setId` (Profile), pushed over it with `go()`. Back
+  returns to Settings at the same scroll, and Settings' Back returns to More.
+- `setSheet()`, `appSheet()`, `notifSheet()` and `idSheet()` keep their names, so every caller still works:
+  - `setSheet()` closes any sheet. If Settings is already in the stack with only its sections above it, it cuts back
+    to Settings; otherwise it calls `go('settings')`.
+  - The other three call `if(setOpen(screen))go(screen)`: the go() is written out so `test/reachable.test.js` sees it.
+  - None of them is in `SHEET_RETURN` any more (`ui/nav.js`, design zone, by the coordinator's ticket).
+- The Profile form keeps its draft through `uiFormDef('pid')` / `uiFormDraft('pid','.k-screen')` / `uiFormDone('pid')`.
+- Theme, Language and Units are the kit's `uiSeg`, drawn by the `.setpage` rules in `index.html` as they looked before
+  (Ivan: «Да, мова тема одиниці підходять.»). `setSegRow()` draws one row.
+- Sex, not set, is variant C (Ivan, 20 Dec: «Я б обрав би варіант… C, напевно»): the row `#p_sx` «Sex · Not set ›»
+  opens a sheet (`sexAsk()`); the pick (`sexPick()`) waits on the row's `data-v` for Save, which asks to confirm
+  (`saveProfile` → `sexSave`). Once set, the row is locked, as before.
+- Settings · Private: the shared-patterns explanation sits under its row, with the separator under it. layout-lint
+  rule `sep` holds this: a paragraph starting within --sp-2 of the line above it.
+- Regression tests: `test/nav-back.test.js` › "settings is a screen and its sections open over it without jumping";
+  `test/state-persists.test.js` › "sex picked on Profile…"; `test/tab-shortcuts.test.js` checks Back to the screen.
+
+### Open
+
+- Ivan wants Settings regrouped into folders like iPhone Settings, each opening its own screen. This is a separate
+  task, with mockups first.
+- Settings still carries `settings|seg` baseline lines for `#p_fmode` and the cycle row: two hand-drawn `.seg` that came
+  over from the sheet. They can move to `uiSeg` the same way.
+
+## Show / hide optional cards (21 Dec)
+
+Ivan, 15 Dec: «ті блоки, які людям не потрібні, вони повинні мати змогу їх виключити і включити в налаштування»;
+20 Dec: «Перемикачів налаштування, щоб вимикати кофеїн, вода тощо, він теж потрібен. В роботу його пустити.»
+He approved the edit mode («Обидва окей») and, on 21 Dec, shipping it as it is now, with one gear per page later
+(«Да, давай так, напевно.»).
+
+### State
+
+- `public/js/ui/card-edit.js`: `cardOn(k)` (read-only), `cardSet(k,on)` through `save()`, the edit flag through
+  `viewOf`/`viewSet('cards.edit')` (value: the tab being edited, `''` when off). Water and caffeine keep their own
+  stored switches (`waterOn()`, `ST.settings.cafCard`); the rest is `ST.settings.cards[k]=true/false`, synced per
+  field (`['settings','cards']` in `SYNC_FIELDS`). Keys never contain a dot (`syncFlat` splits on dots):
+  `ms`, `fat`, `bp`, `rec`, `water`, `caf`, `supp`, tiles `tmeasure`, `tsore`, `tpain`, `tsleep`, `tphotos`.
+- Health and Food: a grey gear in the title row; tapping it shows an eye on every optional block and tile, a hidden
+  one dims in place with «сховано», blocks with settings keep their gear beside the eye, «Готово» is the bottom bar
+  (the tab bar steps aside). Core blocks get no control. Hidden blocks are not drawn outside edit mode.
+- Tests: `test/card-hide.test.js` (a hidden card came back after reload; records untouched), rows in
+  `test/state-persists.test.js`, `test/sync.test.js` (later answer wins, off included), sweep screens
+  `nd-health-edit` and `nd-food-edit` for the lints.
+
+### Open
+
+- Ivan, 21 Dec: «це мала бути одна шестерня на всю сторінку, а не на кожен блок» — mockups of one gear per page
+  (cards' own gears move into edit mode as «Налаштувати») are with the coordinator; recommendation: right end of
+  the title row.
+- Not built: eyes for Sport's modes and Recipes; a Settings › «Картки» row.
+- «Готово» has one `--sp-2` more bottom inset in edit mode so Food's day card line does not sit 7 px off it at
+  664 px tall (layout-lint tight); it only holds for today's content.

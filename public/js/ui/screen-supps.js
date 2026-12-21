@@ -25,8 +25,11 @@ function suppCard(){
     h+='<div class="sprow'+(tk===true?' on':'')+'">'+
       '<span class="sptime num'+(late?' late':'')+'">'+esc(x.time)+'</span>'+
       '<button class="spname" onclick="suppDetail(\''+x.id+'\')"><b>'+esc(def.custom?def.n:tr(def.n))+'</b><span>'+esc(suppCardSub(x,d))+'</span></button>'+
-      '<button class="spno" aria-label="'+esc(tr('Пропущено'))+'" aria-pressed="'+(tk===false)+'" onclick="suppTick(\''+x.id+'\',false)"'+off+'>'+icon('close',14)+'</button>'+
-      '<button class="spck" aria-label="'+esc(tr('Прийнято'))+'" aria-pressed="'+(tk===true)+'" onclick="suppTick(\''+x.id+'\',true)"'+off+'>'+icon('check',18)+'</button></div>';
+      /* Skipped | Taken as one segmented pair; only the answer given lights up
+         (Ivan, 20 Dec, variant B: «мені подобається він»). */
+      '<div class="spseg" role="group" aria-label="'+esc(t('supp.card.answer'))+'">'+
+      '<button class="spno" aria-label="'+esc(t('supp.card.skip'))+'" aria-pressed="'+(tk===false)+'" onclick="suppTick(\''+x.id+'\',false)"'+off+'>'+icon('close',16)+'</button>'+
+      '<button class="spck" aria-label="'+esc(t('supp.card.taken'))+'" aria-pressed="'+(tk===true)+'" onclick="suppTick(\''+x.id+'\',true)"'+off+'>'+icon('check',16)+'</button></div></div>';
   });
   /* what runs out, and where the next injection goes */
   suppCustom().forEach(function(c){
@@ -53,7 +56,7 @@ function suppCard(){
 /* Under the name: the dose, how many of today's doses are in, and for an
    injection that rotates, the site the next one goes to. */
 function suppCardSub(x,d){
-  const id=x.id, k=suppSlots(x).length, parts=[suppDoseText(id)];
+  const id=x.id, k=suppSlots(x).length, parts=[suppDoseText(id)].concat(suppIngLine(suppDef(id)));
   if(k>1)parts.push(t('supp.card.of',{done:suppDoneCount(id,d),n:k}));
   const site=suppNextSite(id); if(site&&suppTaken(id,d)!==true)parts.push(t('supp.card.site',{s:t(SO_K.site[site])}));
   return parts.filter(Boolean).join(' · ');
@@ -87,7 +90,9 @@ function suppPick(){
   h+='<div class="setsec">'+esc(tr('Своє'))+'</div><div class="menu">'+
     suppCustom().map(x=>'<div class="sppick"><button class="grow spinfo" onclick="suppOwn(\''+x.id+'\')"><b>'+esc(x.n)+'</b><span>'+esc([suppDoseText(x.id),suppSchedText(x.id)].filter(Boolean).join(' · '))+'</span></button>'+
       '<button class="sptog" aria-pressed="true" aria-label="'+esc(tr('Видалити'))+'" onclick="suppDropAsk(\''+x.id+'\')">'+icon('trash',16)+'</button></div>').join('')+
-    '<button class="spadd" onclick="suppOwn()">'+icon('plus',16)+esc(tr('Додати своє'))+'</button></div>';
+    '<button class="spadd" onclick="suppOwn()">'+icon('plus',16)+esc(t('supp.own.addBtn'))+'</button>'+
+    /* straight to the camera: the same screen, the label read into it (Ivan, 20 Dec) */
+    '<button class="spadd" onclick="suppOwnScan()">'+icon('camera',16)+esc(t('supp.scan.btn'))+'</button></div>';
   /* The hours are My day's (Settings → My day); here only a summary that
      leads there, and this list's own switch. */
   h+=dayLinkRow()+'<div class="card setcard">'+
@@ -148,7 +153,7 @@ const SO_K={
   kind:{daily:'supp.kind.daily',every:'supp.kind.every',weekdays:'supp.kind.weekdays',cycle:'supp.kind.cycle',train:'supp.kind.train',prn:'supp.kind.prn'},
   site:{abdL:'supp.site.abdL',abdR:'supp.site.abdR',thighL:'supp.site.thighL',thighR:'supp.site.thighR',armL:'supp.site.armL',armR:'supp.site.armR'},
   sched:{daily:'supp.sched.daily',train:'supp.sched.train',prn:'supp.sched.prn'},
-  err:{name:'supp.err.name',amount:'supp.err.amount',every:'supp.err.every',days:'supp.err.days',cycle:'supp.err.cycle',times:'supp.err.times',stock:'supp.err.stock',caf:'supp.err.caf'}};
+  err:{name:'supp.err.name',amount:'supp.err.amount',every:'supp.err.every',days:'supp.err.days',cycle:'supp.err.cycle',times:'supp.err.times',stock:'supp.err.stock',caf:'supp.err.caf',ing:'supp.err.ing'}};
 let SO_ID=null;                    // the record being edited, or null for a new one
 function suppOwn(id){
   SO_ID=id||null;SO_INFO=null;
@@ -275,7 +280,7 @@ function soChips(name,items,cur,type){
 }
 function soField(id,label,value,o){
   o=o||{};
-  return'<label class="k-field'+(o.cls?' '+o.cls:'')+'"><span class="k-flabel">'+esc(label)+'</span>'+
+  return'<label class="k-field'+(o.cls?' '+o.cls:'')+'"><span class="k-flabel">'+esc(label)+(o.mark?soMark(o.mark):'')+'</span>'+
     '<input type="'+(o.type||'text')+'" id="'+id+'"'+(o.mode?' inputmode="'+o.mode+'"':'')+(o.max?' maxlength="'+o.max+'"':'')+
     ' autocomplete="off"'+(o.place?' placeholder="'+esc(o.place)+'"':'')+' value="'+esc(value==null?'':String(value))+'" oninput="'+(o.sync?'soSync();':'')+'uiDirty(this)" onchange="uiDirty(this)"></label>';
 }
@@ -283,6 +288,13 @@ function viewSuppOwn(p){
   const id=p&&p.id||null, d=id?suppCustom().find(x=>x.id===id):null, x=id?suppMine().find(y=>y.id===id):null;
   /* what is known about it: kept on the record, or found on this screen */
   if(!SO_INFO||SO_INFO._for!==(id||'new'))SO_INFO=d&&d.info?Object.assign({},d.info,{src:suppKnown(d.n)?'known':'ai',_for:id||'new'}):null;
+  /* Drawn without its opener — the start came back to this screen after iOS
+     stopped the app or the photo picker reloaded it — so what was typed, and what the label gave, comes back from the draft once
+     the page is on screen (as meRestore does for a meal). */
+  SO_ID=id;
+  const key='so:'+(id||'new');
+  setTimeout(function(){const top=NAV.length?NAV[NAV.length-1]:null;
+    if(top&&top.screen==='suppOwn'&&document.querySelector('.soform')&&!(FORMNOW&&FORMNOW.id===key)&&formDraftOf(key)){uiFormDraft(key,'.k-screen');soSync()}},0);
   const sc=d&&d.sched||{kind:'daily',start:today()}, times=(x&&x.times&&x.times.length?x.times:(x&&x.time?[x.time]:['09:00']));
   const wd=t('supp.own.wdShort').split(',');
   /* what belongs to another kind or form starts hidden in the markup itself,
@@ -292,20 +304,20 @@ function viewSuppOwn(p){
   for(let i=0;i<SO_TIMES;i++)tf+='<label class="sotime'+(i<Math.max(1,times.length)?'':' sohide')+'" data-i="'+i+'"><span class="k-flabel">'+esc(t('supp.own.timeN',{n:i+1}))+'</span>'+
     '<input type="time" id="so_t'+i+'" value="'+esc(times[i]||'')+'" aria-label="'+esc(t('supp.own.timeN',{n:i+1}))+'" oninput="uiDirty(this)" onchange="uiDirty(this)"></label>';
   const body=uiStack(
-    soField('so_n',t('supp.own.name'),d?d.n:'',{max:40,place:t('supp.own.namePh'),sync:1}),
-    '<div class="solookrow">'+uiBtn(t('supp.look.btn'),'soLook(this)','ghost')+'</div><div id="so_look">'+soLookHtml(d?d.n:'',SO_INFO)+'</div>',
-    '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.form'))+'</span>'+soChips('form',SUPP_FORMS.map(f=>[f,t(SO_K.form[f])]),form)+'</div>',
-    '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.dose'))+'</span><div class="sorow">'+
+    '<div id="so_scan">'+soScanHtml('idle')+'</div>',
+    soField('so_n',t('supp.own.name'),d?d.n:'',{max:40,place:t('supp.own.namePh'),sync:1,mark:'n'}),
+    /* a kit row: its icon at the rows' leading inset, nothing of its own around it (Ivan, 20 Dec: «великий відступ … немає ніякої ні іконки») */
+    '<div class="solookrow">'+uiList([uiRow({pic:uiPic('search'),label:t('supp.look.btn'),raw:true,onclick:'soLook(this)',cls:'solookbtn'})])+'</div><div id="so_look">'+soLookHtml(d?d.n:'',SO_INFO)+'</div>',
+    '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.form'))+soMark('form')+'</span>'+soChips('form',SUPP_FORMS.map(f=>[f,t(SO_K.form[f])]),form)+'</div>',
+    '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.dose'))+soMark('dose')+'</span><div class="sorow">'+
       soField('so_amt',t('supp.own.amount'),d&&d.amount!=null?String(d.amount).replace('.',LANGUAGE()==='uk'?',':'.'):'',{mode:'decimal',cls:'grow',
         place:SO_INFO&&!suppPrefillOk(SO_INFO.status)?t('supp.dose.doctor'):''})+
       '<label class="k-field grow"><span class="k-flabel">'+esc(t('supp.own.unit'))+'</span><select id="so_unit" onchange="uiDirty(this)">'+
         SUPP_UNITS.map(u=>'<option value="'+u+'"'+((d?d.unit:'mg')===u?' selected':'')+'>'+esc(t(SO_K.unit[u]))+'</option>').join('')+'</select></label></div>'+
-      '<p class="tiny dim somsg">'+esc(t('supp.own.doseNote'))+'</p></div>',
-    /* caffeine a serving, asked the moment a caffeine pill or a pre-workout is added (Ivan, 20 Dec: «питання в момент»);
-       counted on the caffeine card under the water (domain/nutrients.js cafSuppDoses) */
-    '<div class="k-field'+(d&&(d.caf!=null||CAF_SUPP_RX.test(d.n||''))?'':' sohide')+'" data-caf="1">'+
-      soField('so_caf',t('supp.own.caf'),d&&d.caf!=null?String(d.caf):'',{mode:'numeric'})+
-      '<p class="tiny dim somsg">'+esc(t('supp.own.cafNote'))+'</p></div>',
+      '<p class="tiny dim somsg">'+esc(t('supp.own.doseNote'))+'</p>'+
+      '<p class="tiny dim somsg'+(d&&d.srv?'':' sohide')+'" id="so_srvline">'+esc(soSrvText(d&&d.srv))+'</p>'+
+      '<input id="so_srv" class="sohide" aria-hidden="true" tabindex="-1" value="'+esc(d&&d.srv?JSON.stringify(d.srv):'')+'"></div>',
+    soCompHtml(d),
     '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.sched'))+'</span>'+soChips('kind',SUPP_KINDS.map(k=>[k,t(SO_K.kind[k])]),sc.kind)+
       '<div class="'+dep('every')+'">'+soField('so_every',t('supp.own.every'),sc.every||7,{mode:'numeric'})+'</div>'+
       '<div class="'+dep('weekdays')+'">'+soChips('wd',[1,2,3,4,5,6,7].map(n=>[String(n),wd[n-1]]),(sc.days||[]).map(String),'checkbox')+'</div>'+
@@ -315,7 +327,7 @@ function viewSuppOwn(p){
         '<button type="button" class="k-btn ghost soaddt'+(times.length>=SO_TIMES?' sohide':'')+'" onclick="soMoreTime()">'+icon('plus',16)+esc(t('supp.own.addTime'))+'</button></div>'+
       '<p class="tiny dim somsg'+dep('prn')+'">'+esc(t('supp.own.prnNote'))+'</p></div>',
     '<div class="sodep'+(form==='injection'?'':' sohide')+'" data-for-form="injection">'+soChips('rot',[['1',t('supp.own.rotate')]],d&&d.rotate?'1':'','checkbox')+'</div>',
-    '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.stock'))+'</span>'+
+    '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.stock'))+soMark('stock')+'</span>'+
       soField('so_left',t('supp.own.leftAny'),d&&d.stock?String(d.stock.left).replace('.',LANGUAGE()==='uk'?',':'.'):'',{mode:'decimal'})+
       '<p class="tiny dim somsg">'+esc(t('supp.own.stockNote'))+'</p></div>',
     '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.watch'))+'</span>'+
@@ -331,6 +343,242 @@ function viewSuppOwn(p){
   return uiScreen({title:d?t('supp.own.edit'):t('supp.own.new'),body:'<div class="soform">'+body+'</div>',
     bar:uiBtn(d?t('supp.own.save'):t('supp.own.add'),'suppOwnSave()','primary k-idle',' data-save')});
 }
+/* ---------- what one serving holds, and the label scan (Ivan, 20 Dec) ----------
+   «якщо людина додає свій кастомний якийсь supplement, повинна бути кнопочка,
+   з камерою відсканувати, і AI потім все розставить і має працювати як, в
+   фудтрекері»; of the pictures: «домовились». The photo goes to Claude only
+   (worker/supp-lookup.js); the answer is checked on the phone
+   (suppLabelRead) and lands in the form, every figure it filled marked
+   "from the label" and the doubtful ones marked to check against the pack.
+   Nothing is kept until Save. The form keeps the read in its own fields, so a
+   reload (the photo picker reloads the page on iOS) brings it back:
+     so_ing  the rows other than caffeine, JSON [{k,n,amt,unit,ai,low}]
+     so_srv  the serving from the label, JSON {amount,unit,g}
+     so_ai   what the AI filled, JSON {field:{v,low}}: a mark stays while the
+             field still holds what was read, and goes when it is changed. */
+const SO_ING_PICK=['caffeine','betaAlanine','creatine','citrulline','protein','kcal'];
+const SO_ING_K={caffeine:'supp.ing.caffeine',betaAlanine:'supp.ing.betaAlanine',creatine:'supp.ing.creatine',citrulline:'supp.ing.citrulline',
+  theanine:'supp.ing.theanine',protein:'supp.ing.protein',kcal:'supp.ing.kcal',carbs:'supp.ing.carbs',fat:'supp.ing.fat'};
+const SO_ING_L={caffeine:'supp.ingL.caffeine',betaAlanine:'supp.ingL.betaAlanine',creatine:'supp.ingL.creatine',citrulline:'supp.ingL.citrulline',
+  theanine:'supp.ingL.theanine',protein:'supp.ingL.protein',kcal:'supp.ingL.kcal',carbs:'supp.ingL.carbs',fat:'supp.ingL.fat'};
+const SO_ING_U={mg:'supp.unit.mg',mcg:'supp.unit.mcg',g:'supp.unit.g',iu:'supp.unit.iu',ml:'supp.unit.ml',kcal:'supp.unit.kcal'};
+const soJson=v=>{try{return v?JSON.parse(v):null}catch(e){return null}};
+const soNumTxt=v=>v==null||v===''?'':String(v).replace('.',LANGUAGE()==='uk'?',':'.');
+/* The record's two most telling ingredients for the day card: caffeine first,
+   then the label's order, each for one dose (servings × one serving). */
+function suppIngLine(def){
+  if(!def||!def.custom||!Array.isArray(def.ing))return[];
+  const k=suppServings(def), rows=def.ing.filter(x=>x.k&&x.k!=='kcal'&&x.k!=='carbs'&&x.k!=='fat');
+  rows.sort((a,b)=>(b.k==='caffeine')-(a.k==='caffeine'));
+  return rows.slice(0,2).map(x=>t('supp.card.ing',{name:t(SO_ING_L[x.k]),v:t(SUPP_UNIT_N[x.unit]||'supp.unitN.mg',{v:fmtNum(x.amt*k,{maximumFractionDigits:2})})}));
+}
+/* The label's serving in words: "1 serving = 1 scoops (12 g) · 30 in the pack". */
+function soSrvText(sv){
+  if(!sv||!SUPP_UNIT_N[sv.unit])return'';
+  const SRV_N={scoops:'supp.srvN.scoops',caps:'supp.srvN.caps',tabs:'supp.srvN.tabs',drops:'supp.srvN.drops'};
+  const one=SRV_N[sv.unit]&&Number.isInteger(sv.amount)?t(SRV_N[sv.unit],{n:sv.amount}):t(SUPP_UNIT_N[sv.unit],{v:fmtNum(sv.amount,{maximumFractionDigits:2})});
+  return t(sv.g?'supp.srv.lineG':'supp.srv.line',{srv:one,g:sv.g?fmtNum(sv.g,{maximumFractionDigits:1}):''});
+}
+/* The small mark beside a field's label, filled by soMarksSync. */
+const soMark=f=>'<span class="somark" data-mark="'+f+'"></span>';
+/* The place at the top of the form: the scan button, the read working, what
+   was read, or why it could not be. One box, one height, so nothing under it
+   moves (test/supp-label-flow.test.js). */
+let SO_PHOTO=null, SO_PHOTO_URL='', SO_SCAN_RUN=0;
+function soScanHtml(state,o){
+  o=o||{};
+  if(state==='busy')return'<div class="soscan busy">'+uiWaitIn(t('supp.scan.busy'))+'</div>';
+  if(state==='read')return'<div class="soscan read">'+(SO_PHOTO_URL?'<img class="soscanpic" src="'+esc(SO_PHOTO_URL)+'" alt="">':'<span class="soscanic">'+icon('label',22)+'</span>')+
+    '<span class="soscant"><b>'+esc(t('supp.scan.done'))+'</b><span>'+esc(t('supp.scan.vals',{n:o.n||0})+' · '+(o.low?t('supp.scan.check',{n:o.low}):t('supp.scan.allOk')))+'</span></span>'+
+    '<button type="button" class="k-btn ghost soscanre" aria-label="'+esc(t('supp.scan.again'))+'" onclick="soScan()">'+icon('camera',20)+'</button></div>';
+  if(state==='fail')return'<div class="soscan fail" role="alert"><span class="soscanic">'+icon('warn',20)+'</span>'+
+    '<span class="soscant"><b>'+esc(t('supp.scan.failT'))+'</b><span>'+esc(o.say||t('supp.scan.fail.down'))+'</span></span>'+
+    '<button type="button" class="k-btn ghost soscanre" aria-label="'+esc(t('supp.scan.retry'))+'" onclick="'+(SO_PHOTO?'soScanRead(SO_PHOTO)':'soScan()')+'">'+icon('repeat',20)+'</button></div>';
+  return'<button type="button" class="soscan" onclick="soScan()"><span class="soscanic on">'+icon('camera',22)+'</span>'+
+    '<span class="soscant"><b>'+esc(t('supp.scan.btn'))+'</b><span>'+esc(t('supp.scan.sub'))+'</span></span></button>';
+}
+/* What one serving holds: caffeine first (its field is the record's caf, as
+   it always was), then the other rows, then the ways to add one. */
+function soCompHtml(d){
+  const rows=(d&&Array.isArray(d.ing)?d.ing:[]).filter(x=>x.k!=='caffeine').map(x=>({k:x.k,n:x.n,amt:soNumTxt(x.amt),unit:x.unit}));
+  const caf=d&&d.caf!=null?String(d.caf):'', cafOn=!!caf||!!(d&&CAF_SUPP_RX.test(d.n||'')), any=cafOn||rows.length>0;
+  const hide=c=>c?' sohide':'';
+  const cn=cafOn&&cafMgOk(caf)?t('supp.ing.cafNote',{v:Math.round(+caf),pct:Math.round(+caf/CAF_EFSA.day*100),lim:CAF_EFSA.day}):'';
+  return'<div class="k-field socomp"><span class="k-flabel">'+esc(t('supp.comp.title'))+'</span>'+
+    '<p class="tiny dim somsg socompnote'+hide(any)+'">'+esc(t('supp.comp.note'))+'</p>'+
+    '<div class="k-list socomplist'+hide(!any)+'">'+
+      '<div class="soing'+hide(!cafOn)+'" id="so_cafrow"><span class="soingn"><b>'+esc(t('supp.ing.caffeine'))+'</b>'+soMark('caf')+'</span>'+
+        '<input type="text" id="so_caf" inputmode="numeric" autocomplete="off" aria-label="'+esc(t('supp.own.caf'))+'" value="'+esc(caf)+'" oninput="soSync();uiDirty(this)" onchange="uiDirty(this)">'+
+        '<span class="soingu">'+esc(t('supp.unit.mg'))+'</span></div>'+
+      '<div id="so_ingrows" data-n="'+rows.length+'">'+soIngRowsHtml(rows)+'</div>'+
+      '<button type="button" class="soingadd" onclick="soIngMore()">'+icon('plus',16)+'<span>'+esc(t('supp.comp.add'))+'</span></button>'+
+    '</div>'+
+    '<div class="k-chips soingchips'+hide(any)+'">'+SO_ING_PICK.map(k=>'<button type="button" class="k-chip" onclick="soIngAdd(\''+k+'\')">'+icon('plus',14)+esc(t(SO_ING_K[k]))+'</button>').join('')+
+      '<button type="button" class="k-chip" onclick="soIngAdd(null)">'+icon('plus',14)+esc(t('supp.comp.other'))+'</button></div>'+
+    '<p class="sm somsg socafnote'+hide(!cn)+'" id="so_cafnote">'+uiInfoGlyph()+'<span>'+esc(cn)+'</span></p>'+
+    '<input id="so_ing" class="sohide" aria-hidden="true" tabindex="-1" value="'+esc(rows.length?JSON.stringify(rows):'')+'">'+
+    '<input id="so_ai" class="sohide" aria-hidden="true" tabindex="-1" value="">'+
+    '<p class="tiny dim somsg socafold'+hide(!cafOn||!!cn)+'">'+esc(t('supp.own.cafNote'))+'</p></div>';
+}
+const soIngRows=root=>soJson((root.querySelector('#so_ing')||{}).value)||[];
+function soIngPut(root,rows){const e=root.querySelector('#so_ing');if(!e)return;e.value=rows.length?JSON.stringify(rows):'';uiDirty(e)}
+/* The rows other than caffeine, drawn from so_ing. Drawn again only when a row
+   comes or goes, never while one is typed in. */
+function soIngDraw(root){
+  const box=root.querySelector('#so_ingrows'); if(!box)return;
+  const rows=soIngRows(root);
+  box.innerHTML=soIngRowsHtml(rows);
+  box.dataset.n=String(rows.length);
+}
+function soIngRowsHtml(rows){
+  return rows.map(function(r,i){
+    const known=!!SO_ING_K[r.k], name=known?t(SO_ING_K[r.k]):(r.n||'');
+    const nm=known?'<b>'+esc(name)+'</b>':'<input type="text" class="soingname" maxlength="40" autocomplete="off" placeholder="'+esc(t('supp.comp.namePh'))+'" aria-label="'+esc(t('supp.comp.namePh'))+'" value="'+esc(name)+'" oninput="soIngSet('+i+',\'n\',this.value)">';
+    const unit=known?'<span class="soingu">'+esc(t(SO_ING_U[r.unit]||'supp.unit.mg'))+'</span>':
+      '<select class="soingsel" aria-label="'+esc(t('supp.own.unit'))+'" onchange="soIngSet('+i+',\'unit\',this.value)">'+['mg','g','mcg','iu'].map(u=>'<option value="'+u+'"'+(r.unit===u?' selected':'')+'>'+esc(t(SO_ING_U[u]))+'</option>').join('')+'</select>';
+    return'<div class="soing" data-i="'+i+'"><span class="soingn">'+nm+'<span class="somark" data-row="'+i+'"></span></span>'+
+      '<input type="text" class="soingamt" inputmode="decimal" autocomplete="off" aria-label="'+esc(t('supp.comp.amtA',{name:name||t('supp.comp.namePh')}))+'" value="'+esc(r.amt==null?'':String(r.amt))+'" oninput="soIngSet('+i+',\'amt\',this.value)">'+unit+'</div>';
+  }).join('');
+}
+function soIngSet(i,f,v){
+  const root=document.querySelector('.soform'); if(!root)return;
+  const rows=soIngRows(root); if(!rows[i])return;
+  rows[i][f]=v; soIngPut(root,rows); soSync();
+}
+function soIngAdd(k){
+  const root=document.querySelector('.soform'); if(!root)return;
+  if(k==='caffeine'){const r=root.querySelector('#so_cafrow');r.dataset.on='1';r.classList.remove('sohide');soSync();root.querySelector('#so_caf').focus();return}
+  const rows=soIngRows(root);
+  const at=rows.findIndex(x=>k&&x.k===k);
+  if(at<0){rows.push(k?{k:k,n:'',amt:'',unit:suppIngDef(k).unit}:{k:null,n:'',amt:'',unit:'mg'});soIngPut(root,rows);soIngDraw(root)}
+  root.classList.remove('soaddopen');soSync();
+  const row=root.querySelector('#so_ingrows .soing[data-i="'+(at<0?rows.length-1:at)+'"]');
+  if(row){const f=row.querySelector(k?'.soingamt':'.soingname');if(f)f.focus()}
+}
+function soIngMore(){const root=document.querySelector('.soform');if(root){root.classList.add('soaddopen');soSync()}}
+/* Which of the list, the chips and the notes show. */
+function soCompSync(root){
+  const box=root.querySelector('#so_ingrows'); if(!box)return;
+  const rows=soIngRows(root);
+  if(box.dataset.n!==String(rows.length))soIngDraw(root);
+  const caf=root.querySelector('#so_cafrow'), any=rows.length||!(caf&&caf.classList.contains('sohide'));
+  root.querySelector('.socomplist').classList.toggle('sohide',!any);
+  root.querySelector('.socompnote').classList.toggle('sohide',!!any);
+  root.querySelector('.soingchips').classList.toggle('sohide',!!any&&!root.classList.contains('soaddopen'));
+  root.querySelector('.soingadd').classList.toggle('sohide',root.classList.contains('soaddopen'));
+  /* caffeine a serving against the day's limit, as a share (CAF_EFSA, S115) */
+  const v=+String((root.querySelector('#so_caf')||{}).value||'').replace(',','.'), note=root.querySelector('#so_cafnote');
+  const show=any&&!caf.classList.contains('sohide')&&cafMgOk(v);
+  note.classList.toggle('sohide',!show);
+  const old=root.querySelector('.socafold'); if(old)old.classList.toggle('sohide',!!show||caf.classList.contains('sohide'));
+  if(show)note.querySelector('span').textContent=t('supp.ing.cafNote',{v:Math.round(v),pct:Math.round(v/CAF_EFSA.day*100),lim:CAF_EFSA.day});
+}
+/* The rows as the model takes them: caffeine from its own field, the rest
+   from so_ing; a row left without an amount is not one. */
+function soIngOut(root,caf){
+  const out=[];
+  if(caf!=null&&!(root.querySelector('#so_cafrow')||{classList:{contains:()=>true}}).classList.contains('sohide'))out.push({k:'caffeine',n:t('supp.ing.caffeine'),amt:caf,unit:'mg'});
+  soIngRows(root).forEach(function(r){
+    const a=String(r.amt==null?'':r.amt).trim(); if(a==='')return;
+    out.push({k:r.k||null,n:SO_ING_K[r.k]?t(SO_ING_K[r.k]):String(r.n||'').trim(),amt:+a.replace(',','.').replace(/\s/g,''),unit:r.unit});
+  });
+  return out;
+}
+/* "from the label" beside each field the AI filled, while it still holds what
+   was read; "unclear on the photo" where the model was unsure. */
+function soMarksSync(root){
+  const ai=soJson((root.querySelector('#so_ai')||{}).value)||{};
+  const pick=n=>{const c=root.querySelector('input[name="so_'+n+'"]:checked');return c?c.value:''};
+  const val=root.querySelector.bind(root), v=id=>{const e=val('#'+id);return e?e.value.trim():''};
+  const now={n:v('so_n'),form:pick('form'),dose:v('so_amt')+'|'+v('so_unit'),stock:v('so_left'),caf:v('so_caf')};
+  const mk=(low)=>low?'<span class="soai low">'+icon('warn',12)+esc(t('supp.scan.low'))+'</span>':'<span class="soai">'+icon('label',12)+esc(t('supp.scan.from'))+'</span>';
+  root.querySelectorAll('.somark[data-mark]').forEach(function(e){
+    const a=ai[e.dataset.mark], on=!!a&&String(a.v)===now[e.dataset.mark], h=on?mk(a.low):'';
+    if(e.innerHTML!==h)e.innerHTML=h;
+  });
+  const rows=soIngRows(root);
+  root.querySelectorAll('.somark[data-row]').forEach(function(e){
+    const r=rows[+e.dataset.row], on=!!r&&r.ai!=null&&String(r.ai)===String(r.amt), h=on?mk(r.low):'';
+    if(e.innerHTML!==h)e.innerHTML=h;
+    const inp=e.closest('.soing').querySelector('.soingamt');
+    if(inp){const low=on&&!!r.low;inp.classList.toggle('nfmark',low);if(low)inp.setAttribute('aria-invalid','true');else inp.removeAttribute('aria-invalid')}
+  });
+  const cafIn=root.querySelector('#so_caf'), ca=ai.caf, cl=!!ca&&ca.low&&String(ca.v)===now.caf;
+  if(cafIn){cafIn.classList.toggle('nfmark',cl);if(cl)cafIn.setAttribute('aria-invalid','true');else cafIn.removeAttribute('aria-invalid')}
+  /* the place at the top says it was read, after a reload too */
+  const sc=root.querySelector('#so_scan');
+  if(sc&&Object.keys(ai).length&&sc.querySelector('button.soscan')){
+    const all=Object.values(ai).concat(rows.filter(r=>r.ai!=null));
+    sc.innerHTML=soScanHtml('read',{n:all.length,low:all.filter(x=>x.low).length});
+  }
+}
+
+/* ---------- the scan ---------- */
+/* From the list: the form opens and the camera at once, in the same tap. */
+function suppOwnScan(){suppOwn();soScan()}
+/* The camera, or the photo library where the phone offers it: a file input,
+   the one way a home-screen app gets a photo on iOS. */
+function soScan(){
+  const i=document.createElement('input');
+  i.type='file';i.accept='image/jpeg,image/png,image/webp,image/heic,image/heif';i.setAttribute('aria-hidden','true');i.tabIndex=-1;i.className='sohide';
+  i.onchange=function(){const f=i.files&&i.files[0];i.remove();if(f)soScanRead(f)};
+  document.body.appendChild(i);i.click();
+}
+const SO_SCAN_FAIL={offline:'supp.scan.fail.offline',signin:'supp.scan.fail.signin',consent:'supp.scan.fail.consent',limit:'supp.scan.fail.limit',
+  age:'supp.scan.fail.age',unset:'supp.scan.fail.unset',none:'supp.scan.fail.none',photo:'supp.scan.fail.photo',down:'supp.scan.fail.down'};
+function soScanState(state,o){const b=document.querySelector('.soform #so_scan');if(b)b.innerHTML=soScanHtml(state,o)}
+function soScanFail(why,limit){soScanState('fail',{say:why==='limit'&&limit&&typeof aiLimitText==='function'?aiLimitText(limit):t(SO_SCAN_FAIL[why]||SO_SCAN_FAIL.down)});haptic('bad')}
+async function soScanRead(blob){
+  if(!blob)return;
+  SO_PHOTO=blob;
+  if(SO_PHOTO_URL){try{URL.revokeObjectURL(SO_PHOTO_URL)}catch(e){}}
+  try{SO_PHOTO_URL=URL.createObjectURL(blob)}catch(e){SO_PHOTO_URL=''}
+  const run=++SO_SCAN_RUN, form=SO_ID||'new', live=()=>run===SO_SCAN_RUN&&(SO_ID||'new')===form&&!!document.querySelector('.soform #so_scan');
+  if(typeof navigator!=='undefined'&&navigator.onLine===false){soScanFail('offline');return}
+  if(!(typeof signedIn==='function'&&signedIn())){soScanFail('signin');return}
+  soScanState('busy');
+  let img;try{img=await labelJpeg(blob)}catch(e){if(live())soScanFail('photo');return}
+  if(!live())return;
+  let j;
+  try{j=await api('ai/supp-label',{method:'POST',body:{image:img},timeout:35000})}
+  catch(e){if(live())soScanFail(e&&e.code==='offline'?'offline':'down');return}
+  if(!live())return;                             // the form was left or replaced: nothing lands behind the person's back
+  if(j&&j.off){soScanFail(SO_SCAN_FAIL[j.reason]?j.reason:'down',j.reason==='limit'?j:null);return}
+  const r=j&&j.text?suppLabelRead(j.text):null;
+  if(!r||(!r.items.length&&!r.name)){soScanFail('none');return}
+  soScanApply(r);
+}
+/* The read in the form. A field the person already filled is left as it is;
+   a row of the label replaces one of the same ingredient. */
+function soScanApply(r){
+  const root=document.querySelector('.soform'); if(!root)return;
+  const ai={};
+  const set=(id,v)=>{const e=root.querySelector('#'+id);if(e&&v!=null&&v!==''){e.value=String(v);uiDirty(e)}return e};
+  const nm=root.querySelector('#so_n');
+  if(r.name&&nm&&!nm.value.trim()){set('so_n',r.name);ai.n={v:r.name,low:r.nameLow}}
+  const form=r.form||(r.serving&&r.serving.unit==='scoops'?'powder':r.serving&&r.serving.unit==='caps'?'capsule':r.serving&&r.serving.unit==='tabs'?'tablet':null);
+  if(form){const c=root.querySelector('#so_form_'+form);if(c&&!c.checked){c.checked=true;uiDirty(c)}ai.form={v:form}}
+  const amt=root.querySelector('#so_amt');
+  if(r.serving&&amt&&!amt.value.trim()&&SUPP_UNITS.includes(r.serving.unit)){
+    set('so_amt',soNumTxt(r.serving.amount));set('so_unit',r.serving.unit);
+    ai.dose={v:soNumTxt(r.serving.amount)+'|'+r.serving.unit,low:r.servingLow};
+  }
+  if(r.serving){const sv={amount:r.serving.amount,unit:r.serving.unit,g:r.serving.g};set('so_srv',JSON.stringify(sv));
+    const l=root.querySelector('#so_srvline');if(l){l.textContent=soSrvText(sv);l.classList.remove('sohide')}}
+  const left=root.querySelector('#so_left');
+  if(r.servings&&r.serving&&left&&!left.value.trim()){const v=soNumTxt(r.servings*r.serving.amount);set('so_left',v);ai.stock={v:v}}
+  const rows=soIngRows(root).filter(x=>!r.items.some(y=>y.k&&y.k===x.k));
+  r.items.forEach(function(x){
+    if(x.k==='caffeine'){const v=String(Math.round(x.amt));set('so_caf',v);const cr=root.querySelector('#so_cafrow');cr.dataset.on='1';cr.classList.remove('sohide');ai.caf={v:v,low:x.low};return}
+    const a=soNumTxt(x.amt);rows.push({k:x.k,n:x.n,amt:a,unit:x.unit,ai:a,low:x.low?1:0});
+  });
+  soIngPut(root,rows);soIngDraw(root);
+  set('so_ai',JSON.stringify(ai));
+  const sc=root.querySelector('#so_scan');
+  if(sc){const all=Object.values(ai).concat(rows.filter(x=>x.ai!=null));sc.innerHTML=soScanHtml('read',{n:all.length,low:all.filter(x=>x.low).length})}
+  soSync();haptic('ok');
+}
+
 /* Show what belongs to the chosen kind and form; mark the chosen chips. */
 function soSync(){
   const root=document.querySelector('.soform'); if(!root)return;
@@ -342,8 +590,12 @@ function soSync(){
   /* a time field with a value is always shown, so a draft brings all of them back */
   root.querySelectorAll('.sotime').forEach(l=>{if(l.querySelector('input').value)l.classList.remove('sohide')});
   const more=root.querySelector('.soaddt'); if(more)more.classList.toggle('sohide',!root.querySelector('.sotime.sohide'));
-  const nm=root.querySelector('#so_n'), cf=root.querySelector('#so_caf'), cb=root.querySelector('[data-caf]');
-  if(cb)cb.classList.toggle('sohide',!(nm&&CAF_SUPP_RX.test(nm.value))&&!(cf&&cf.value));
+  /* caffeine a serving: asked the moment a caffeine pill or a pre-workout is named (Ivan, 20 Dec: «питання в момент»),
+     or once it has a value or was added; it is the first row of what one serving holds */
+  const nm=root.querySelector('#so_n'), cf=root.querySelector('#so_caf'), cb=root.querySelector('#so_cafrow');
+  if(cb)cb.classList.toggle('sohide',!(nm&&CAF_SUPP_RX.test(nm.value))&&!(cf&&cf.value)&&!cb.dataset.on);
+  soCompSync(root);
+  soMarksSync(root);
 }
 function soMoreTime(){const l=document.querySelector('.soform .sotime.sohide');if(l){l.classList.remove('sohide');const i=l.querySelector('input');i.focus()}soSync()}
 /* The form as the model takes it. Numbers typed with a comma are numbers. */
@@ -358,6 +610,7 @@ function soRead(){
       days:[...root.querySelectorAll('input[name="so_wd"]:checked')].map(i=>+i.value)},
     times:kind==='prn'?[]:times,rotate:!!(root.querySelector('#so_rot_1')||{}).checked,
     stock:{left:num($v('so_left'))},note:$v('so_note'),on:pick('on'),effect:pick('eff'),caf:num($v('so_caf')),
+    ing:soIngOut(root,num($v('so_caf'))),srv:soJson($v('so_srv')),
     info:SO_INFO&&SO_INFO.cls?{cls:SO_INFO.cls,status:SO_INFO.status}:(SO_INFO===null?null:undefined)};
 }
 /* The schedule in a few words: "раз на 7 днів", "Пн, Чт · 2 рази на день". */
@@ -453,7 +706,9 @@ document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){tr
 /* an id as it may ride in an inline handler: only the characters an id is made of (as screen-food.js safeId) */
 const cafSid=s=>String(s==null?'':s).replace(/[^A-Za-z0-9_-]/g,'');
 function caffeineCard(){
-  if(!cafCardOn())return'';
+  /* off: not drawn, except dimmed in Food's edit mode, where its eye brings it back (ui/card-edit.js) */
+  const ced=typeof cedOn==='function'&&cedOn('food');
+  if(!cafCardOn()&&!ced)return'';
   const d=typeof foodDay==='function'?foodDay():today(), ahead=d>today(), dq="'"+d+"'";
   const c=caffeineDay(d), L=caffeineLate(d), bed=cafBed(d), lim=CAF_EFSA.day;
   const over=c.mg>lim||c.items.some(function(x){return x.mg>CAF_EFSA.dose});
@@ -466,10 +721,11 @@ function caffeineCard(){
   const qb=function(id){const x=cafDrink(id), mg=cafDrinkMg(x);
     return'<button class="btn" aria-label="'+esc(t('food.cafAddA',{name:t(CAF_Q_KEY[id]),mg:mg}))+'" onclick="cafQuick(\''+id+'\','+dq+')"'+(ahead?' disabled':'')+'>'+
       '<span class="cafbl"><b>'+esc(t(CAF_Q_KEY[id]))+'</b><small>'+icon(CAF_ICON[id],16)+'<span class="num">'+esc(t('food.cafMg',{mg:mg}))+'</span></small></span></button>'};
-  return'<div class="card cafcard" id="cafcard">'+
+  return(ced?cedDimCard:(k,h)=>h)('caf','<div class="card cafcard" id="cafcard">'+
     '<div class="whead"><span class="cafic">'+icon('cafCup',20)+'</span><b class="wttl">'+esc(t('food.cafName'))+'</b>'+
-      '<button class="k-icon wgear" aria-label="'+esc(t('food.cafMore'))+'" onclick="cafMoreOpen()"'+(ahead?' disabled':'')+'>'+icon('plus',20)+'</button>'+
-      '<button class="k-icon wgear" aria-label="'+esc(t('food.cafSet'))+'" onclick="cafGear()">'+icon('settings',20)+'</button></div>'+
+      /* in edit mode the quick add steps aside: the head carries the card's gear and its eye */
+      (ced?'':'<button class="k-icon wgear" aria-label="'+esc(t('food.cafMore'))+'" onclick="cafMoreOpen()"'+(ahead?' disabled':'')+'>'+icon('plus',20)+'</button>')+
+      (ced?cedHidden('caf'):'')+'<button class="k-icon wgear" aria-label="'+esc(t('food.cafSet'))+'" onclick="cafGear()">'+icon('settings',20)+'</button>'+(ced?cedEye('caf'):'')+'</div>'+
     '<div class="caffig" role="text" aria-label="'+esc(line+', '+status+(over?', '+t('food.cafOverShort'):'')+'. '+meta)+'">'+
       '<span class="cafnum" aria-hidden="true">'+esc(fig[0])+'<b class="num'+(over?' cafover':'')+'">'+esc(fmtNum(c.mg))+'</b>'+esc(fig[1]||'')+'</span>'+
       '<span class="cafpill '+(late?'warn':'ok')+'" aria-hidden="true">'+icon(late?'warn':'cafMoon',14)+esc(status)+'</span></div>'+
@@ -478,7 +734,7 @@ function caffeineCard(){
     /* named for what it opens, so its name stays the same whatever the day says (the meta is read with the figure) */
     '<button type="button" class="cafmeta" aria-label="'+esc(t('food.cafTitle'))+'" onclick="caffeineInfo('+dq+')"><span aria-hidden="true">'+esc(meta)+'</span>'+
       '<span class="cafmr">'+(c.items.length?esc(t(c.items.some(function(x){return x.src==='supp'})?'food.cafSources':'food.cafDrinks',{n:c.items.length})):'')+icon('fwd',14)+'</span></button>'+
-    '<div class="cafbtns">'+CAF_QUICK.map(qb).join('')+'</div></div>';
+    '<div class="cafbtns">'+CAF_QUICK.map(qb).join('')+'</div></div>','food');
 }
 const CAF_Q_KEY={espresso:'food.cafQ_espresso',coffee:'food.cafQ_coffee',energy:'food.cafQ_energy'};
 const CAF_G_KEY={coffee:'food.cafG_coffee',tea:'food.cafG_tea',soda:'food.cafG_soda'};
@@ -511,7 +767,7 @@ function cafQuick(id,d){
   d=d||today(); if(d>today())return;
   const from=caffeineDay(d).mg, e=cafDrinkAdd(id,d);
   if(!e){haptic('bad');return}
-  haptic('tap');render();
+  haptic('tap');render();cafMoreRefill();
   cafAddedToast(e,from,d);
 }
 function cafAddedToast(e,from,d){
@@ -598,13 +854,22 @@ function setCafCardS(v){ST.settings.cafCard=v==='1';save();if(typeof setSheet===
    typing (CLAUDE.md: a popup takes no keyboard). */
 function cafMoreOpen(){go('cafmore');uiFormDraft('cafmore','.k-screen')}
 function viewCafMore(){
-  const d=typeof foodDay==='function'?foodDay():today(), use=cafDrinkUse();
+  const d=typeof foodDay==='function'?foodDay():today(), use=cafDrinkUse(), day=cafDrinkDay(d), ahead=d>today();
   const grp=function(g){
     const list=CAF_DRINKS.filter(function(x){return x.grp===g}).map(function(x,i){return{x:x,i:i,n:use[x.id]||0}})
       .sort(function(a,b){return b.n-a.n||a.i-b.i});
-    return uiList(list.map(function(o){const x=o.x, mg=cafDrinkMg(x), name=cafDrinkName(x);
-      return uiRow({raw:true,pic:'<span class="cafpic">'+icon(CAF_ICON[x.id],20)+'</span>',label:esc(name),sub:esc(t('food.cafPortion',{ml:x.g,mg:mg})),
-        attr:'aria-label="'+uiAttr(t('food.cafAddA',{name:name,mg:mg}))+'"',onclick:"cafMoreAdd('"+x.id+"')",end:'<span class="cafplus">'+icon('plus',20)+'</span>'})}),t(CAF_G_KEY[g]));
+    /* A row: the name adds (as before), the Water card's back arrow takes the newest of today's (variant W,
+       Ivan, 20 Dec: «по моментах повернути назад… Одобряю»), and the + adds (the same button as the name,
+       for the thumb, with the same name). */
+    return uiList(list.map(function(o){const x=o.x, mg=cafDrinkMg(x), name=cafDrinkName(x), n=(day[x.id]||[]).length, q="'"+x.id+"'";
+      const sub=t('food.cafPortion',{ml:x.g,mg:mg})+(n?' · '+t('food.cafToday',{n:n}):'');
+      return '<div class="k-row cafrow">'+
+        '<button type="button" class="cafadd" aria-label="'+uiAttr(t('food.cafAddA',{name:name,mg:mg}))+'" onclick="cafMoreAdd('+q+')"'+(ahead?' disabled':'')+'>'+
+          '<span class="k-pic"><span class="cafpic">'+icon(CAF_ICON[x.id],20)+'</span></span>'+
+          '<span class="k-main"><span class="k-label">'+esc(name)+'</span><span class="k-sub">'+esc(sub)+'</span></span></button>'+
+        (n?'<button type="button" class="btn wic cafback" aria-label="'+uiAttr(t('food.cafBackA',{name:name}))+'" onclick="cafMoreBack('+q+')">'+icon('undo',20)+'</button>':'')+
+        '<button type="button" class="cafplus" aria-label="'+uiAttr(t('food.cafAddA',{name:name,mg:mg}))+'" onclick="cafMoreAdd('+q+')"'+(ahead?' disabled':'')+'>'+icon('plus',20)+'</button>'+
+      '</div>'}),t(CAF_G_KEY[g]));
   };
   const sup=cafSuppMine().map(function(s){const def=suppDef(s.id), name=def.custom?def.n:tr(def.n);
     return uiRow({raw:true,pic:'<span class="cafpic">'+icon('pill',20)+'</span>',label:esc(name),
@@ -617,12 +882,25 @@ function viewCafMore(){
   return uiScreen({title:t('food.cafMoreT'),body:'<div class="cafmore">'+body+'</div>',
     bar:uiBtn(t('food.cafOwnBtn'),'cafOwnSave()','primary k-idle',' data-save')});
 }
+/* the screen was drawn again under the own-mg field: what was typed there comes back from its draft */
+function cafMoreRefill(){if(NAV.length&&NAV[NAV.length-1].screen==='cafmore')uiFormDraft('cafmore','.k-screen')}
+/* + stays on the list, like a tap on the Water card (variant W): the row's count goes up and the island
+   offers Undo. */
 function cafMoreAdd(id){
   const d=typeof foodDay==='function'?foodDay():today(); if(d>today())return;
   const from=caffeineDay(d).mg, e=cafDrinkAdd(id,d);
   if(!e){haptic('bad');return}
-  haptic('tap');uiFormDone('cafmore');back();
+  haptic('tap');render();cafMoreRefill();
   cafAddedToast(e,from,d);
+}
+/* The back arrow: the newest of today's entries of this drink goes, through the food log's own removal (its
+   tombstone, dropRec('food')); tapped again it walks back one entry at a time, as Water's does. */
+function cafMoreBack(id){
+  const d=typeof foodDay==='function'?foodDay():today(), e=(cafDrinkDay(d)[id]||[])[0];
+  if(!e)return;
+  const from=caffeineDay(d).mg;
+  haptic('tap');rmFood(safeId(e.id));cafMoreRefill();
+  toast(t('food.cafRemoved',{name:e.name}),{kind:'info',icon:'undo',sub:t('food.cafAddedSub',{a:from,b:caffeineDay(d).mg,lim:CAF_EFSA.day})});
 }
 function cafOwnSave(){
   const d=typeof foodDay==='function'?foodDay():today(), v=decNum(($('#caf_mg')||{}).value);

@@ -15,7 +15,7 @@
        free of asking); "the first 12" → 12 reads and pages 13–14 named as not
        read; "Cancel" → nothing sent, the screen says so;
      - the vision model down → the honest "the reader didn't answer".
-   The model is stood in at the network in DeepSeek's own envelope. Its answer
+   The model is stood in at the network in Anthropic's own envelope. Its answer
    is a HAND transcription of scan-page.jpg in the reader's shape — not a live
    recording (none could be made from here); replace SCAN_READING with a
    recorded reply of the same page when one is made.
@@ -47,15 +47,15 @@ const SCAN_READING={kind:'program',name:'',days:[{name:'Upper A',order:0,weekday
 
 let CALLS=[], DOWN=false;
 function net(url,init){
-  if(!/deepseek\.com/.test(url))return Promise.reject(new Error('unexpected host '+url));
+  if(!/^https:\/\/api\.anthropic\.com\//.test(url))return Promise.reject(new Error('unexpected host '+url));
   const msgs=JSON.parse(init.body).messages;
-  const imgs=[].concat.apply([],msgs.map(m=>Array.isArray(m.content)?m.content.filter(p=>p.type==='image_url'):[]));
-  CALLS.push({images:imgs.length,jpeg:imgs.every(p=>/^data:image\/jpeg;base64,/.test(p.image_url.url))});
-  if(DOWN)return Promise.resolve(new Response('{"error":{"message":"overloaded"}}',{status:503,headers:{'content-type':'application/json'}}));
-  const env={choices:[{message:{content:JSON.stringify(SCAN_READING)}}],usage:{prompt_tokens:1500,completion_tokens:400}};
+  const imgs=[].concat.apply([],msgs.map(m=>Array.isArray(m.content)?m.content.filter(p=>p.type==='image'):[]));
+  CALLS.push({images:imgs.length,jpeg:imgs.every(p=>p.source&&p.source.type==='base64'&&p.source.media_type==='image/jpeg'&&p.source.data.length>0)});
+  if(DOWN)return Promise.resolve(new Response('{"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}',{status:529,headers:{'content-type':'application/json'}}));
+  const env={content:[{type:'text',text:JSON.stringify(SCAN_READING)}],usage:{input_tokens:1500,output_tokens:400}};
   return Promise.resolve(new Response(JSON.stringify(env),{status:200,headers:{'content-type':'application/json'}}));
 }
-const KEYS={DEEPSEEK_API_KEY:'sk-ds-test',DEEPSEEK_MODEL:'deepseek-chat',AI_IMPORT_KEY:'',AI_IMPORT_MODEL:''};
+const KEYS={AI_IMPORT_KEY:'sk-ant-test',AI_IMPORT_MODEL:'claude-haiku-5-5'};
 async function wire(page,W){
   await page.route('**/api/**',async function(route){
     const q=route.request(), u=new URL(q.url());

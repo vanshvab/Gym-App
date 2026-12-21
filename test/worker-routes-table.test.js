@@ -115,7 +115,7 @@ function is(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Er
        nothing personal. A route added to this list is a decision, made here. */
     const want = [
       'POST auth/request', 'GET /^auth\\/([a-z]+)\\/start$/', 'GET /^auth\\/([a-z]+)\\/callback$/', 'POST auth/exchange', 'POST auth/verify',
-      'POST import/hevy', 'POST,DELETE research', 'GET research', 'GET food/usda', 'GET /^food\\/usda\\/(.+)$/',
+      'POST import/hevy', 'POST,DELETE research', 'GET research', 'GET food/usda', 'GET /^food\\/usda\\/(.+)$/', 'GET food/fix',
       /* Garmin: the browser coming back from Garmin's consent page carries no
          session, and Garmin's servers push without one; the push path holds
          a secret compared in constant time (worker/garmin.js). */
@@ -126,7 +126,7 @@ function is(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Er
       'GET integrations/garmin/oauth/callback', 'POST /^integrations\\/garmin\\/webhooks\\/([A-Za-z0-9_-]{16,128})\\/([A-Za-z_]{2,40})$/',
     ].sort();
     is(TABLE.filter(r => r.auth === 'public').map(r => r.methods + ' ' + r.path).sort(), want, 'public');
-    is(TABLE.filter(r => r.auth === 'optional').map(r => r.methods + ' ' + r.path), ['POST import/hevy-link'], 'optional');
+    is(TABLE.filter(r => r.auth === 'optional').map(r => r.methods + ' ' + r.path), [], 'optional');
   });
 
   await t('every public route that writes or reaches outside has a rate limit', () => {

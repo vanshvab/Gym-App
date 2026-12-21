@@ -209,7 +209,8 @@ const RESET="if(typeof SEARCH_ID!=='undefined'&&SEARCH_ID)try{closeSearch()}catc
     ok(r.length===5&&r.every(x=>x==='menu|'+hint),JSON.stringify(r));
   });
   await t('with a sheet up a hold opens nothing over it',async()=>{
-    await pg.evaluate(RESET+"setSheet();");
+    await pg.evaluate(RESET+"gymSheet();");    // a sheet (Settings, the one this opened, is a screen since 20 Dec)
+    must(await P.value("!!SHEET&&!!document.querySelector('#scrim .sheetc')"),'no sheet is up');
     await pg.evaluate(()=>document.querySelector('#tabbar button[data-tab="food"]').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true})));
     ok(!(await open()),'the menu opened over the sheet');
   });
@@ -245,7 +246,8 @@ const RESET="if(typeof SEARCH_ID!=='undefined'&&SEARCH_ID)try{closeSearch()}catc
     must(await P.value("NAV.length&&NAV[NAV.length-1].screen==='tabsc'"),'the Settings row did not open the Tab shortcuts screen');
     const rows=await pg.evaluate(()=>[...document.querySelectorAll('[data-tsc]')].map(x=>x.dataset.tsc));
     await pg.evaluate(()=>navBack());await P.settled();
-    ok(await pg.evaluate(()=>!NAV.length&&!!SHEET&&!!document.getElementById('p_tabsc')),'Back from Tab shortcuts did not return to Settings');
+    /* Settings is a screen since 20 Dec: Back from Tab shortcuts returns to it, its row on screen, no sheet over it */
+    ok(await pg.evaluate(()=>NAV.length===1&&NAV[0].screen==='settings'&&!SHEET&&!!document.querySelector('#view #p_tabsc')),'Back from Tab shortcuts did not return to Settings');
     const want=[].concat(...TABS.map(tb=>Object.keys(WANT[tb]).map(k=>tb+':'+k)));
     ok(rows.join()===want.join(),'rows: '+rows.join());
     for(const row of rows){

@@ -63,6 +63,8 @@ function viewFor(cur,ob){
     if(cur.screen==='crew'){if(CHAT){CHAT=null;if(CREW==='chats')crewQuiet('chats')}}
     if(cur.screen==='crew')return uiBack()+uiTitle(esc(tr('Друзі')),{right:typeof crewHeadRight==='function'?crewHeadRight():''})+viewCrew();
     if(cur.screen==='athletes')return viewAthletes();
+    if(cur.screen==='compete')return viewCompete();            // friend competitions (ui/screen-compete.js)
+    if(cur.screen==='vs')return viewVs(cur.params);            // the 1-on-1 Compare (ui/screen-compete.js)
     if(cur.screen==='post')return viewPost();                  // a post, whole (ui/screen-crew.js)          // Find athletes (ui/screen-crew.js)
     if(cur.screen==='progReview')return viewProgReview();
     if(cur.screen==='run')return viewRun();
@@ -75,6 +77,11 @@ function viewFor(cur,ob){
     if(cur.screen==='recHow')return viewRecImprove();
     if(cur.screen==='endurHist')return viewEndurHist(cur.params);
     /* More · Data in the new design: connections, and import & export (ui/screen-connect.js) */
+    /* Settings and its sections, screens since 20 Dec (ui/screen-profile.js) */
+    if(cur.screen==='settings')return viewSettings();
+    if(cur.screen==='setApp')return viewSetApp();
+    if(cur.screen==='setNotif')return viewSetNotif();
+    if(cur.screen==='setId')return viewSetId();
     if(cur.screen==='connect')return viewConnect();
     if(cur.screen==='dataio')return viewDataIo();
     if(cur.screen==='tabsc')return viewTabsc();                // Settings → Tab shortcuts (ui/tabs.js)
@@ -350,6 +357,8 @@ try{if(normalizeExMerged())save()}catch(e){}
 /* One imported workout, one record: copies joined in by a sync are folded (domain/imports.js). */
 try{if(normalizeSessions())save()}catch(e){}
 try{if(normalizeGarminRpe())save()}catch(e){}
+/* The program-import AI answer, from a bare true to a dated decision (domain/imports.js). */
+try{if(normalizeAiImport())save()}catch(e){}
 /* The routine was kept twice (meal settings, supplements); read once into ST.profile.day. */
 try{if(dayMigrate())save()}catch(e){}
 /* Warm-ups, cool-downs and cardio stored before the app knew what they
@@ -399,6 +408,8 @@ function ndMoveAll(){
   return true;
 }
 window.addEventListener('load',function(){if(!(typeof signedIn==='function'&&signedIn()))try{ndMoveAll()}catch(e){}});
+/* The per-feature AI answers (data/ai-feat.js): the later of this phone's and the account's wins, once the consents and the first sync have had their turn. */
+window.addEventListener('load',function(){setTimeout(function(){try{if(typeof aiFeatSync==='function')aiFeatSync()}catch(e){}},5000)});
 /* The table of tabs first, then the place: restoreUI() asks tabResolve() whether
    a saved tab exists, and the beta's Health is not in the classic table that
    is loaded until tabsApply() runs. Without this a restart from Health landed

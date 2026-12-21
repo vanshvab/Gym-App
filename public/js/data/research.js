@@ -9,7 +9,10 @@
    Turning it off deletes everything sent under that id, and forgets the id. */
 
 const RCID_KEY='oh_research_cid';
-const researchOn=()=>!!(ST.settings&&ST.settings.research);
+/* The answer is a decision, {v:'yes'|'no', at} (SYNC_DECISIONS, data/sync.js): the later
+   one wins on every device, "no" included. Before 20 Dec it was a bare true/false, still read. */
+function researchRec(){const v=ST.settings&&ST.settings.research;return v&&typeof v==='object'&&(v.v==='yes'||v.v==='no')?v:null}
+const researchOn=()=>{const r=researchRec();return r?r.v==='yes':(ST.settings&&ST.settings.research)===true};
 function researchCid(make){
   let c=null; try{c=localStorage.getItem(RCID_KEY)}catch(e){}
   if(!c&&make){
@@ -46,7 +49,7 @@ async function researchSend(force){
 }
 async function researchRevoke(){
   const c=researchCid(false);
-  ST.settings.research=false;ST.settings.researchSent=null;save();
+  ST.settings.research={v:'no',at:Date.now()};ST.settings.researchSent=null;save();
   if(c){try{await rFetch('DELETE','',{cid:c})}catch(e){}}
   try{localStorage.removeItem(RCID_KEY)}catch(e){}
 }
@@ -77,7 +80,7 @@ function researchSheet(){
         '<button class="btn block" style="margin-top:8px" onclick="setSheet()">'+esc(tr('Не зараз'))+'</button>'));
 }
 function researchAgree(){
-  ST.settings.research=true;ST.settings.researchAt=today();save();
+  ST.settings.research={v:'yes',at:Date.now()};ST.settings.researchAt=today();save();
   researchSend(true);toast(tr('Дякую — участь увімкнено'));setSheet();
 }
 function researchRow(){

@@ -282,15 +282,30 @@ function parseHevyRoutines(routines,folders){
     list.sort((a,b)=>(a.index||0)-(b.index||0));
     /* Hevy numbers a routine's supersets 0, 1, …; a day here names them A, B, … in order (audit H7). */
     const ssOf=r=>{const ids=[];(r.exercises||[]).forEach(e=>{if(e.superset_id!=null&&ids.indexOf(e.superset_id)<0)ids.push(e.superset_id)});
-      return e=>{const i=e.superset_id==null?-1:ids.indexOf(e.superset_id);return i>=0&&i<6?'ABCDEF'[i]:null}};
+      return e=>{const i=e.superset_id==null?-1:ids.indexOf(e.superset_id);return i>=0&&i<26?String.fromCharCode(65+i):null}};
     progs.push({name:fname[k]||'',source:'hevy',days:list.map(r=>{const ss=ssOf(r);return{name:ptNorm(r.title||''),items:(r.exercises||[]).map(e=>{
       const work=(e.sets||[]).filter(s=>s.type!=='warmup');
       const rr=work.map(s=>s.rep_range).find(x=>x&&x.start!=null);
       const reps=work.map(s=>s.reps).filter(x=>x>0);
       const lo=rr?rr.start:(reps.length?Math.min.apply(null,reps):null);
       const hi=rr?(rr.end!=null?rr.end:rr.start):(reps.length?Math.max.apply(null,reps):null);
-      return{name:ptNorm(e.title||''),hevyId:e.exercise_template_id||null,sets:work.length||null,repLow:lo,repHigh:hi,
-        rest:e.rest_seconds>=15?Math.round(e.rest_seconds/15)*15:null,note:ptNorm(e.notes||''),superset:ss(e)};
+      /* Every set as Hevy has it — weight, reps, time, distance, the custom
+         metric, warm-ups too — so the check can show what the plan cannot
+         hold (a plan here prescribes sets and reps; the weight comes from the
+         lifter's own history) instead of losing it without a word. */
+      const pos=v=>typeof v==='number'&&v>0?v:null;
+      const hevy=(e.sets||[]).map(s=>({type:s.type==='warmup'?'warmup':s.type||'normal',kg:pos(s.weight_kg),reps:pos(s.reps),
+        lo:s.rep_range&&pos(s.rep_range.start),hi:s.rep_range&&pos(s.rep_range.end),sec:pos(s.duration_seconds),
+        m:pos(s.distance_meters),cm:pos(s.custom_metric)}));
+      /* A set of time or distance and no reps is a block of time here (a plank,
+         a run): its minutes and kilometres are the sets' together. */
+      const timed=work.length&&!reps.length&&!rr&&work.some(s=>pos(s.duration_seconds)||pos(s.distance_meters));
+      const sum=k=>work.reduce((a,s)=>a+(pos(s[k])||0),0);
+      const it={name:ptNorm(e.title||''),hevyId:e.exercise_template_id||null,sets:work.length||null,repLow:lo,repHigh:hi,
+        rest:e.rest_seconds>=15?Math.round(e.rest_seconds/15)*15:null,note:ptNorm(e.notes||''),superset:ss(e),hevy:hevy};
+      if(timed){it.track=sum('distance_meters')>0?'dist':'dur';it.minutes=sum('duration_seconds')>0?Math.round(sum('duration_seconds')/6)/10:null;
+        it.km=it.track==='dist'?Math.round(sum('distance_meters'))/1000:null}
+      return it;
     }).filter(it=>it.name&&!PT_NOT_MOVEMENT.test(it.name))}}).filter(d=>d.items.length)});
   });
   return progs.filter(p=>p.days.length);

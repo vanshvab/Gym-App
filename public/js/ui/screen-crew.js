@@ -11,9 +11,7 @@ function viewCrew(){
   if(!signedIn())return'<div class="empty crewin"><b>'+esc(t('crew.needAccount'))+'</b>'+
     '<p class="sm">'+esc(t('crew.needAccountWhy'))+'</p>'+
     '<button class="btn primary" onclick="authSheet()">'+esc(t('crew.signIn'))+'</button></div>';
-  let h='<div class="seg crewseg">'+
-    [['feed','crew.tab.feed'],['chats','crew.tab.chats'],['friends','crew.tab.friends'],['invites','crew.tab.invites']].map(([k,l])=>
-    '<button aria-pressed="'+(CREW===k)+'" onclick="setCrew(\''+k+'\')">'+esc(t(l))+badge(pulseOf(k))+'</button>').join('')+'</div>';
+  let h=crewSeg();
   h+=pushNudge();
   const d=CREWDATA[CREW];
   if(d===undefined){
@@ -39,6 +37,20 @@ function viewCrew(){
   if(CREW==='friends')return h+(clean?clFriends(d):renderFriends(d));
   if(CREW==='invites')return h+wrap(renderInvites(d));
   return h+(clean?clChats(d):renderChats(d));
+}
+/* Feed / Chats / Friends / Together stays at the top while the list scrolls
+   (Ivan, 21 Dec: «Оцей блок має закріплюватись при скролі»): the kit's pinned
+   mode switch, the one Sport and Food use (uiScope; segDock docks it into the
+   app bar), so it looks and moves as theirs do. Its tap is setCrew, as before.
+   Each tab keeps its badge (pulse-ui.js), set after its name; .crewseg stays
+   the switch's name for the tests and the probes. */
+function crewSeg(){
+  const tabs=[['feed','crew.tab.feed'],['chats','crew.tab.chats'],['friends','crew.tab.friends'],['invites','crew.tab.invites']];
+  let h=uiScope({key:'crew.tab',id:'crew',items:tabs.map(function(x){return[x[0],t(x[1])]}),cur:CREW,label:t('crew.tabs'),act:'setCrew({v})'});
+  h=h.replace('class="k-seg ','class="k-seg crewseg ');
+  tabs.forEach(function(x){const b=badge(pulseOf(x[0]));
+    if(b)h=h.replace('<span class="k-slb">'+esc(t(x[1]))+'</span></button>','<span class="k-slb">'+esc(t(x[1]))+'</span>'+b+'</button>')});
+  return h;
 }
 function setCrew(k){CREW=k;CREWDATA[k]=undefined;delete CREWBUSY[k];CHAT=null;if(k==='feed'&&!FIND.busy)FIND.data=undefined;render()}
 /* Beside the title on the Feed: Find athletes (the person with a plus). */
@@ -394,7 +406,8 @@ function visFirstAsk(){
 function visRow(){
   if(!signedIn())return'';
   return'<div class="setsec">'+esc(t('crew.vis.privacy'))+'</div><button class="card idsum" id="p_vis" onclick="visSheet(false)"><span class="grow" style="min-width:0">'+
-    '<b>'+esc(t('crew.vis.title'))+'</b><small>'+esc(t(visOf()==='approve'?'crew.vis.approve':'crew.vis.all'))+'</small></span>'+icon('fwd',16)+'</button>';
+    '<b>'+esc(t('crew.vis.title'))+'</b><small>'+esc(t(visOf()==='approve'?'crew.vis.approve':'crew.vis.all'))+'</small></span>'+icon('fwd',16)+'</button>'+
+    (typeof cpShareRow==='function'?cpShareRow():'');
 }
 /* People asking to follow, answered on the Friends tab. */
 function followAsks(d){
@@ -538,6 +551,7 @@ function renderFriends(d){
   const more=(f,friend)=>'<button class="iconbtn" aria-label="'+esc(t('crew.more'))+'" onclick="safMore({handle:\''+esc(f.handle)+'\','+
     (friend?'name:\''+esc(f.name).replace(/'/g,'')+'\',':'')+'kind:\'user\''+(friend?',friend:true':'')+'})">'+icon('more',16)+'</button>';
   h+=followAsks(d)+chatAsks(d);
+  if(ok.length)h+=uiList([uiRow({label:esc(t('compete.open')),raw:true,sub:esc(t('compete.openSub')),pic:uiPic('star'),onclick:'cpOpen()',chev:true,cls:'cp-entry'})]);   // friend competitions (ui/screen-compete.js)
   if(inc.length)h+='<div class="sectitle frsec">'+esc(t('crew.requestsIn'))+'</div>'+uiList(inc.map(f=>uiRow(Object.assign(who(f),{cls:'crewrow req',
     end:more(f,false)+'<span class="reqact"><button class="btn sm primary" onclick="respondFriend(\''+esc(f.handle)+'\',true)">'+esc(t('crew.accept'))+'</button>'+
       '<button class="btn sm ghost" onclick="respondFriend(\''+esc(f.handle)+'\',false)">'+esc(t('crew.decline'))+'</button></span>'}))));

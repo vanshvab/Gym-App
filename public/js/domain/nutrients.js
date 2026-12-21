@@ -300,7 +300,8 @@ const cafMgOk=v=>v!=null&&v!==''&&isFinite(+v)&&+v>0&&+v<=CAF_ODD;
 function cafSuppMg(id){
   const def=typeof suppDef==='function'?suppDef(id):null; if(!def)return null;
   if(def.custom){
-    if(cafMgOk(def.caf))return +def.caf;
+    /* caf is one serving; a dose of 2 scoops is two (suppServings, domain/supplements.js) */
+    if(cafMgOk(def.caf))return +def.caf*(typeof suppServings==='function'?suppServings(def):1);
     const n=String(def.n||'');
     if(def.unit==='mg'&&CAF_SUPP_RX.test(n)&&!CAF_PRE_RX.test(n)&&cafMgOk(def.amount))return +def.amount;
     return null;
@@ -315,7 +316,7 @@ function cafSuppMg(id){
    a pre-workout has not said yet). */
 function cafSuppMine(){
   if(typeof suppMine!=='function')return[];
-  return suppMine().filter(function(x){const d=suppDef(x.id);return d&&(d.id==='caffeine'||(d.custom&&CAF_SUPP_RX.test(String(d.n||''))))})
+  return suppMine().filter(function(x){const d=suppDef(x.id);return d&&(d.id==='caffeine'||(d.custom&&(CAF_SUPP_RX.test(String(d.n||''))||cafMgOk(d.caf))))})
     .map(function(x){return{id:x.id,mg:cafSuppMg(x.id)}});
 }
 /* The doses of a day ticked as taken: slot k of the day is taken when k is
@@ -332,6 +333,36 @@ function cafSuppDoses(d){
       out.push({id:'s:'+x.id+':'+k,sid:x.id,name:def.n,cat:!def.custom,mg:Math.round(mg),t:tm,src:'supp',k:null,shots:null});
     }
   });
+  return out;
+}
+
+/* ---------- energy and macros a supplement adds ----------
+   A protein powder or a pre-workout with calories, ticked as taken, adds what
+   its servings hold to the day (Ivan, 20 Dec: «щоб відповідно все правильно
+   рахувалося»). Two guards keep the food arithmetic whole:
+     - only on a day with food logged: a day nobody logged stays a day with
+       nothing logged, so it never reads as a day of low intake
+       (domain/food.js dayCounted, the expenditure);
+     - not when the same product is in the day's food log by name: it is
+       counted once, as food.
+   kcal, p, c, f as sumFood() gives them; items say where each came from. */
+function suppIntakeDay(d){
+  const out={kcal:0,p:0,c:0,f:0,items:[]};
+  if(typeof suppMine!=='function'||!ST.food||!Array.isArray(ST.food.log))return out;
+  const eaten=ST.food.log.filter(function(x){return x.date===d});
+  if(!eaten.length)return out;
+  const names=eaten.map(function(x){return String(x.name||'').trim().toLowerCase()}).filter(Boolean);
+  suppMine().forEach(function(x){
+    const def=suppDef(x.id); if(!def||!def.custom||!Array.isArray(def.ing)||!def.ing.length)return;
+    const n=suppDoneCount(x.id,d); if(!n)return;
+    const nm=String(def.n||'').trim().toLowerCase();
+    if(nm&&names.some(function(e){return e===nm||e.indexOf(nm)>=0||nm.indexOf(e)>=0}))return;
+    const k=n*suppServings(def), g=function(key){return(suppIngAmt(def,key)||0)*k};
+    const it={id:x.id,name:def.n,kcal:g('kcal'),p:g('protein'),c:g('carbs'),f:g('fat')};
+    if(!(it.kcal||it.p||it.c||it.f))return;
+    out.kcal+=it.kcal;out.p+=it.p;out.c+=it.c;out.f+=it.f;out.items.push(it);
+  });
+  ['kcal','p','c','f'].forEach(function(k){out[k]=Math.round(out[k])});
   return out;
 }
 
@@ -370,19 +401,44 @@ function cafDrinkName(d){
 function cafDrinkMg(d){const c=cafOfEntry({name:cafDrinkName(d),g:d.g});return c?Math.round(c.mg):0}
 /* How often each drink was logged in the last 60 days, by its name in either
    language: the "More" screen puts the most used first. A read. */
-function cafDrinkUse(){
-  const from=addDays(today(),-60), n={};
-  const names=CAF_DRINKS.map(function(d){
+/* Which drink of More an entry is, by its name in either language (a coffee logged in Ukrainian is still the
+   coffee after the language changes) -> its id, or null. */
+function cafDrinkHay(){
+  return CAF_DRINKS.map(function(d){
     const b=d.base&&typeof baseById==='function'?baseById(d.base):null;
     const e=typeof STR!=='undefined'&&CAF_D_KEY[d.id]?STR[CAF_D_KEY[d.id]]:null;
-    return{id:d.id,hay:b?[b.name,b.en,b.no]:e?[e.en,e.uk]:[]};
+    return{id:d.id,hay:(b?[b.name,b.en,b.no]:e?[e.en,e.uk]:[]).filter(Boolean).map(cafText)};
   });
+}
+function cafDrinkOf(e,hay){
+  if(!e)return null;
+  const s=cafText(e.name), hit=(hay||cafDrinkHay()).find(function(x){return x.hay.indexOf(s)>=0});
+  return hit?hit.id:null;
+}
+/* How often each drink was logged in the 60 days before today: More's order. Today is left out so a tap on
+   the list never moves the row under the finger (Ivan, 20 Dec, variant W: «+» stays on the list). */
+function cafDrinkUse(){
+  const from=addDays(today(),-60), to=today(), n={}, hay=cafDrinkHay();
   (ST.food&&ST.food.log||[]).forEach(function(e){
-    if(!e||e.date<from)return;
-    const s=cafText(e.name), hit=names.find(function(x){return x.hay.some(function(h){return h&&cafText(h)===s})});
-    if(hit)n[hit.id]=(n[hit.id]||0)+1;
+    if(!e||e.date<from||e.date>=to)return;
+    const id=cafDrinkOf(e,hay);
+    if(id)n[id]=(n[id]||0)+1;
   });
   return n;
+}
+/* The day's entries of each drink, newest first: what the back arrow on More takes, one at a time, like the
+   Water card's (Ivan, 20 Dec: «така сама функція повинна бути як з водичкою»). -> {drinkId:[entry,...]} */
+function cafDrinkDay(d){
+  const day=d||today(), hay=cafDrinkHay(), out={};
+  (ST.food&&ST.food.log||[]).forEach(function(e,i){
+    if(!e||e.date!==day)return;
+    const id=cafDrinkOf(e,hay);
+    if(id)(out[id]=out[id]||[]).push({e:e,i:i});
+  });
+  Object.keys(out).forEach(function(k){
+    out[k]=out[k].sort(function(a,b){return((b.e.t||0)-(a.e.t||0))||(b.i-a.i)}).map(function(x){return x.e});
+  });
+  return out;
 }
 /* Log one drink at the time it is added. The entry is the person's, like any
    other: the food log holds it, and Undo / remove go through the food log. */

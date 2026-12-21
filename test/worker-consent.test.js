@@ -2,7 +2,7 @@
    5.1.2(i)) — against the real Worker and the real schema.
 
    Expected, from the agreed behaviour (not read off the code):
-     - an account starts with no answer: {sync:null, ai:null, bodyai:null};
+     - an account starts with no answer: {sync:null, ai:null, bodyai:null, plan:null};
      - without `sync` the server stores no copy (403 consent.sync); with it,
        it does; withdrawing it deletes the copy in the same step;
      - without `ai` nothing reaches an AI provider — not one request leaves —
@@ -20,7 +20,7 @@ const STATE={base:0,enc:'json',data:JSON.stringify({sessions:[{id:'s1',date:'202
 
 t('a new account has neither answer',async()=>{
   const W=await boot(), a=W.user('anna','Anna',{consent:false});
-  is((await W.call('GET','consents',undefined,a)).data,{sync:null,ai:null,bodyai:null});
+  is((await W.call('GET','consents',undefined,a)).data,{sync:null,ai:null,bodyai:null,plan:null});
 });
 
 t('no copy is kept without the sync consent; with it, it is; withdrawn, it is deleted',async()=>{
@@ -71,7 +71,7 @@ t('bad answers are refused; no session is 401',async()=>{
 t('one person\'s answer is not another\'s',async()=>{
   const W=await boot(), a=W.user('anna','Anna',{consent:false}), b=W.user('bjorn','Bjorn',{consent:false});
   await W.call('POST','consents',{kind:'sync',granted:true},a);
-  is((await W.call('GET','consents',undefined,b)).data,{sync:null,ai:null,bodyai:null});
+  is((await W.call('GET','consents',undefined,b)).data,{sync:null,ai:null,bodyai:null,plan:null});
   is((await W.call('POST','state',STATE,b)).status,403);
 });
 

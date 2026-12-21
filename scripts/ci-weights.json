@@ -444,7 +444,6 @@
 "test/worker-garmin-consent.test.js":325,
 "test/worker-garmin-training.test.js":343,
 "test/worker-garmin.test.js":556,
-"test/worker-hevy.test.js":157,
 "test/worker-import.test.js":1042,
 "test/worker-invite.test.js":421,
 "test/worker-label.test.js":25394,

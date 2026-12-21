@@ -12,10 +12,12 @@
      - "The table could not be read" on a clear table → the model reads it;
      - the New food form showing "Fjordland Proteinbowl", 400 and 50 that were
        not his — they were placeholders; none are left that look like values;
-     - a reading that does not add up is not silently believed: the second
-       model is asked, and doubtful fields are marked;
-     - no quiet stand-in reader: offline / signed out / over the limit / both
-       models failing each say so, with "try again" (the photo kept) and
+     - a reading that does not add up is not silently believed: doubtful
+       fields are marked;
+     - one model reads, Claude: AI requests go only to Anthropic (Ivan, 20 Dec),
+       so the phone never asks a second step, whatever the first answer;
+     - no quiet stand-in reader: offline / signed out / over the limit / the
+       model failing each say so, with "try again" (the photo kept) and
        "enter by hand".
 
      node test/food-label-flow.test.js
@@ -48,7 +50,7 @@ const portionTaken=JSON.stringify(Object.assign(JSON.parse(right),{per100:JSON.p
     const p=plan[b.step];
     if(p==='hang')return;                                  // never answers
     if(p&&p.off)return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(p)});
-    route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({text:p,provider:b.step===1?'deepseek':'claude',model:b.step===1?'deepseek-flash':'claude-haiku-5-5'})});
+    route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({text:p,provider:'claude',model:'claude-haiku-5-5'})});
   });
   function ok(c,m){if(!c)throw new Error(m||'not true')}
   /* The photo is handed to the page as bytes: a page the service worker
@@ -58,10 +60,10 @@ const portionTaken=JSON.stringify(Object.assign(JSON.parse(right),{per100:JSON.p
   const val=id=>pg.$eval('#'+id,e=>e.value).catch(()=>null);
   const marked=()=>pg.$$eval('.nfmark',a=>a.map(e=>e.id));
 
-  await t('a clear King Oscar label: read by the first model, the form filled as printed, nothing marked',async()=>{
+  await t('a clear King Oscar label: read by Claude, the form filled as printed, nothing marked',async()=>{
     plan={1:right,2:'{}'};asked=[];
     await pg.evaluate(()=>{NAV=[];TAB='food';render()}); await read();
-    eq(asked,[1],'the second model is not asked when the first answer holds');
+    eq(asked,[1],'one read');
     eq([await val('nf_n'),await val('nf_k'),await val('nf_p'),await val('nf_c'),await val('nf_f'),await val('nf_s')],
        ['King Oscar Tunfisk i olivenolje','144','27','0','4','60'],'per 100 g as on the tin, the 60 g portion as a unit');
     eq(await marked(),[]);
@@ -74,35 +76,41 @@ const portionTaken=JSON.stringify(Object.assign(JSON.parse(right),{per100:JSON.p
     eq(await v("(ST.food.custom||[])[0].per.p"),27,'after a reload');
     await pg.evaluate(b64=>{const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);window.__photo=new Blob([u],{type:'image/jpeg'})},fs.readFileSync(PHOTO).toString('base64'));
   });
-  await t('the first model takes the 60 g column for per 100 g: caught, the second model asked, its right answer used',async()=>{
-    plan={1:portionTaken,2:right};asked=[];
-    await pg.evaluate(()=>{NAV=[];TAB='food';render()}); await read();
-    eq(asked,[1,2]); eq([await val('nf_k'),await val('nf_p')],['144','27']); eq(await marked(),[]);
+  /* Ivan, 20 Dec: «Тоді відключай, відключай DeepSeek». Step 1 of the read
+     went to DeepSeek, step 2 to Claude; the phone asked step 2 whenever step
+     1 failed or did not add up. Now there is one read, by Claude, and no
+     second request of any kind: a doubtful answer is marked, a failure said. */
+  await t('AI fallback sent the request to DeepSeek: one read, never a second step',async()=>{
+    for(const first of [portionTaken,{off:true,reason:'down',provider:'claude'},'not json at all']){
+      plan={1:first,2:right};asked=[];
+      await pg.evaluate(()=>{NAV=[];TAB='food';render()}); await read();
+      eq(asked,[1],JSON.stringify(first).slice(0,30)+': ');
+    }
   });
-  await t('both models give the portion column: the form opens with it, the doubtful fields marked and a note to check',async()=>{
-    plan={1:portionTaken,2:portionTaken};asked=[];
+  await t('the model gives the portion column: the form opens with it, the doubtful fields marked and a note to check',async()=>{
+    plan={1:portionTaken,2:right};asked=[];
     await read();
-    eq(asked,[1,2]); eq(await val('nf_k'),'86');
+    eq(asked,[1]); eq(await val('nf_k'),'86');
     eq((await marked()).sort(),['nf_c','nf_f','nf_k','nf_p']);
     ok(await pg.$eval('#label_note',e=>getComputedStyle(e).color!==''),'a warning note');
   });
-  await t('the first model down or hanging: the second answers',async()=>{
+  await t('the model down or hanging: an honest "couldn\'t read", nothing asked after it',async()=>{
     plan={1:{off:true,reason:'down'},2:right};asked=[];
-    await read(); eq(asked,[1,2]); eq(await val('nf_p'),'27');
+    await read(); eq(asked,[1]); eq(!!(await pg.$('#label_fail')),true);
     plan={1:'hang',2:right};asked=[];
     await pg.addScriptTag({content:'LABEL_STEP_MS=400;'});
-    await read(1600); eq(asked,[1,2]); eq(await val('nf_p'),'27','after step 1 timed out');
+    await read(1600); eq(asked,[1]); eq(!!(await pg.$('#label_fail')),true,'after the read timed out');
     await pg.addScriptTag({content:'LABEL_STEP_MS=30000;'});
   });
-  await t('both models fail: an honest "couldn\'t read", try again (the same photo) and enter by hand',async()=>{
-    plan={1:{off:true,reason:'down'},2:'not json at all'};asked=[];
+  await t('the model fails: an honest "couldn\'t read", try again (the same photo) and enter by hand',async()=>{
+    plan={1:{off:true,reason:'down'},2:right};asked=[];
     await read();
     eq(!!(await pg.$('#label_fail')),true); eq(await pg.$$eval('#label_fail .btn',b=>b.length),2);
     plan={1:right,2:right};asked=[];
     await pg.click('#label_fail .btn.primary');await pg.waitForTimeout(900);
     eq([asked,await val('nf_p')],[[1],'27'],'"try again" reads the kept photo');
   });
-  await t('over a ceiling: says so with when, and does not ask the second model',async()=>{
+  await t('over a ceiling: says so with when',async()=>{
     /* the Worker's own shape (aiRoom): which ceiling, and ms until it frees */
     plan={1:{off:true,reason:'limit',limit:'burst',retry:5*60*1000},2:right};asked=[];
     await read(); eq(asked,[1]);
@@ -110,20 +118,20 @@ const portionTaken=JSON.stringify(Object.assign(JSON.parse(right),{per100:JSON.p
   });
   /* What Ivan saw on 7 Dec: a clear label and "the table could not be read",
      whatever had really gone wrong. Now each model's outcome is said. */
-  await t('both models failing on our side: says it is not the photo, and what each model did',async()=>{
-    plan={1:{off:true,reason:'refused',provider:'deepseek',status:400,why:'image input is not supported'},2:{off:true,reason:'unset',provider:'claude'}};asked=[];
-    await read(); eq(asked,[1,2]);
+  await t('the model failing on our side: says it is not the photo, and what the model did',async()=>{
+    plan={1:{off:true,reason:'refused',provider:'claude',status:400,why:'invalid_request_error'},2:right};asked=[];
+    await read(); eq(asked,[1]);
     eq(await pg.$eval('#label_fail p',e=>e.textContent),await v("t('food.labelFail_models')"));
-    eq(await pg.$eval('#label_why',e=>e.textContent),'DeepSeek: refused the request (400 · image input is not supported) · Claude: not set up');
+    eq(await pg.$eval('#label_why',e=>e.textContent),'Claude: refused the request (400 · invalid_request_error)');
   });
-  await t('neither model set up: says the server is not configured',async()=>{
-    plan={1:{off:true,reason:'unset',provider:'deepseek'},2:{off:true,reason:'unset',provider:'claude'}};asked=[];
+  await t('the model not set up: says the server is not configured',async()=>{
+    plan={1:{off:true,reason:'unset',provider:'claude'},2:right};asked=[];
     await read(); eq(await pg.$eval('#label_fail p',e=>e.textContent),await v("t('food.labelFail_unset')"));
   });
   await t('a model that answers without a table: the photo is the reason',async()=>{
-    plan={1:'I cannot see a nutrition table.',2:{off:true,reason:'down',provider:'claude',status:503}};asked=[];
+    plan={1:'I cannot see a nutrition table.',2:right};asked=[];
     await read(); eq(await pg.$eval('#label_fail p',e=>e.textContent),await v("t('food.labelFail_unread')"));
-    eq(await pg.$eval('#label_why',e=>e.textContent),'DeepSeek: answered without a nutrition table · Claude: didn’t answer');
+    eq(await pg.$eval('#label_why',e=>e.textContent),'Claude: answered without a nutrition table');
   });
   await t('offline and signed out: no request at all, the reason said',async()=>{
     asked=[];

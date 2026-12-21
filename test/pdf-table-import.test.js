@@ -60,14 +60,14 @@ const ARMS={kind:'program',name:'',days:[{name:'Arms',order:0,weekday:null,block
   it('Wrist Curl 2 x 15, RPE 9','Wrist Curl',2,15,15,9)]}],unknownText:[]};
 let CALLS=[], DOWN=false;
 function net(url,init){
-  if(!/deepseek\.com/.test(url))return Promise.reject(new Error('unexpected host '+url));
+  if(!/^https:\/\/api\.anthropic\.com\//.test(url))return Promise.reject(new Error('unexpected host '+url));
   const msgs=JSON.parse(init.body).messages;
   CALLS.push(msgs.map(m=>typeof m.content==='string'?m.content:'').join('\n'));
-  if(DOWN)return Promise.resolve(new Response('{"error":{"message":"overloaded"}}',{status:503,headers:{'content-type':'application/json'}}));
-  const env={choices:[{message:{content:JSON.stringify(ARMS)}}],usage:{prompt_tokens:900,completion_tokens:300}};
+  if(DOWN)return Promise.resolve(new Response('{"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}',{status:529,headers:{'content-type':'application/json'}}));
+  const env={content:[{type:'text',text:JSON.stringify(ARMS)}],usage:{input_tokens:900,output_tokens:300}};
   return Promise.resolve(new Response(JSON.stringify(env),{status:200,headers:{'content-type':'application/json'}}));
 }
-const KEYS={DEEPSEEK_API_KEY:'sk-ds-test',DEEPSEEK_MODEL:'deepseek-chat',AI_IMPORT_KEY:'',AI_IMPORT_MODEL:''};
+const KEYS={AI_IMPORT_KEY:'sk-ant-test',AI_IMPORT_MODEL:'claude-haiku-5-5'};
 async function wire(page,W){
   await page.route('**/api/**',async function(route){
     const q=route.request(), u=new URL(q.url());
