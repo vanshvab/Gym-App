@@ -140,11 +140,13 @@ const READ=()=>{const n=document.getElementById('tabbar'),nr=n.getBoundingClient
       d:Math.abs(document.querySelector('#tabbar .tpill').getBoundingClientRect().left-document.querySelector('#tabbar [aria-current]').getBoundingClientRect().left)}});
     ok(r.n===0,r.n+' animations in the bar');ok(r.d<1,'the pill is '+r.d+' px off');
   });
-  await t('the classic design keeps its bar: no capsule, no pill, no names, 58 px',async function(){
+  /* One design for everyone since 15 Dec (Ivan: «старого дизайну не повинно бути взагалі ні в кого»): a
+     newDesign false kept from the days of the switch no longer brings the classic 58 px bar back */
+  await t('a stored newDesign false still gets the capsule: the pill, the live name, 64 px',async function(){
     await q.evaluate(()=>{ST.settings.newDesign=false;save();NAV=[];TAB='train';render()});await B.settled();
     const r=await q.evaluate(()=>{const n=document.getElementById('tabbar');return{cap:n.classList.contains('tcap')||document.documentElement.classList.contains('tcap'),
       pill:!!n.querySelector('.tpill'),names:[...n.querySelectorAll('.tlbl')].filter(e=>getComputedStyle(e).display!=='none').length,h:Math.round(innerHeight-n.getBoundingClientRect().top)}});
-    ok(!r.cap&&!r.pill&&r.names===0&&r.h===58,JSON.stringify(r));
+    ok(r.cap&&r.pill&&r.names===1&&r.h===64,JSON.stringify(r));
   });
   if(B.errors.length){fail++;console.log('FAIL page errors: '+B.errors.slice(0,3).join(' | '))}
   await B.close();

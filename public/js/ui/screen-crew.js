@@ -28,15 +28,15 @@ function viewCrew(){
     return h+'<div class="empty crewoff" data-why="'+(net?'net':'server')+'"><p class="sm">'+
       esc(net?t('crew.offline'):(e.message||t('net.server')))+'</p>'+uiBtn(t('crew.retry'),'setCrew(CREW)','primary')+'</div>';
   }
-  /* The beta draws the Clean look (ui/crew-look.js, Ivan 13 Dec); the classic design draws these.
-     Feed and Together keep their content inside the look's root (its 44 px taps). */
-  const clean=crewLook()==='clean', wrap=function(x){return clean?'<div class="cl-root cl-clean">'+x+'</div>':x};
+  /* The Clean look (ui/crew-look.js, Ivan 13 Dec). Feed and Together keep their content inside the
+     look's root (its 44 px taps). */
+  const wrap=function(x){return '<div class="cl-root cl-clean">'+x+'</div>'};
   /* The Feed: the server's copy of who sees your workouts kept in step, and the
      question asked the first time it opens (visFirstAsk, below). */
   if(CREW==='feed'){visPush();visFirstAsk();return h+wrap(renderFeed(d))}
-  if(CREW==='friends')return h+(clean?clFriends(d):renderFriends(d));
+  if(CREW==='friends')return h+clFriends(d);
   if(CREW==='invites')return h+wrap(renderInvites(d));
-  return h+(clean?clChats(d):renderChats(d));
+  return h+clChats(d);
 }
 /* Feed / Chats / Friends / Together stays at the top while the list scrolls
    (Ivan, 21 Dec: «Оцей блок має закріплюватись при скролі»): the kit's pinned
@@ -533,46 +533,6 @@ async function toggleLike(id,on){
 }
 
 /* ---------- friends ---------- */
-function renderFriends(d){
-  if(typeof clInvPrefetch==='function')clInvPrefetch();
-  const fr=d.friends||[];
-  const inc=fr.filter(f=>f.status==='pending'&&f.incoming);
-  const out=fr.filter(f=>f.status==='pending'&&!f.incoming);
-  const ok=fr.filter(f=>f.status==='accepted');
-  let h='<div class="card"><div class="spread"><div class="grow">'+
-    '<div class="tiny dim">'+esc(t('crew.yourHandle'))+'</div><b class="sm">@'+esc(CL().user.handle)+'</b></div>'+
-    '<button class="btn sm fadd" onclick="addFriendPrompt()">'+esc(t('crew.addFriend'))+'</button></div>'+
-    '<button class="btn block frshare" onclick="shareInvite()">'+icon('send',18)+esc(t('crew.shareLink'))+'</button>'+
-    '<p class="tiny muted frnote">'+esc(t('crew.shareWhy'))+'</p></div>';
-  /* A person is one kit row: avatar, name and @handle that shorten with an ellipsis, and the actions on the
-     right that never shrink or cover the text (a long name or code used to run under "Message"). Only the name
-     and handle are ever drawn - never an email (test/friends-privacy.test.js). */
-  const who=f=>({pic:avaFor(f.handle,f.name,f.ava,'fava-lg'),label:esc(f.name),sub:'@'+esc(f.handle),raw:true,cls:'crewrow'});
-  const more=(f,friend)=>'<button class="iconbtn" aria-label="'+esc(t('crew.more'))+'" onclick="safMore({handle:\''+esc(f.handle)+'\','+
-    (friend?'name:\''+esc(f.name).replace(/'/g,'')+'\',':'')+'kind:\'user\''+(friend?',friend:true':'')+'})">'+icon('more',16)+'</button>';
-  h+=followAsks(d)+chatAsks(d);
-  if(ok.length)h+=uiList([uiRow({label:esc(t('compete.open')),raw:true,sub:esc(t('compete.openSub')),pic:uiPic('star'),onclick:'cpOpen()',chev:true,cls:'cp-entry'})]);   // friend competitions (ui/screen-compete.js)
-  if(inc.length)h+='<div class="sectitle frsec">'+esc(t('crew.requestsIn'))+'</div>'+uiList(inc.map(f=>uiRow(Object.assign(who(f),{cls:'crewrow req',
-    end:more(f,false)+'<span class="reqact"><button class="btn sm primary" onclick="respondFriend(\''+esc(f.handle)+'\',true)">'+esc(t('crew.accept'))+'</button>'+
-      '<button class="btn sm ghost" onclick="respondFriend(\''+esc(f.handle)+'\',false)">'+esc(t('crew.decline'))+'</button></span>'}))));
-  if(ok.length)h+='<div class="sectitle frsec">'+esc(t('crew.friendsTitle'))+'</div>'+uiList(ok.map(f=>uiRow(Object.assign(who(f),{
-    end:'<button class="btn sm" onclick="openChat(\''+esc(f.handle)+'\')">'+esc(t('crew.message'))+'</button>'+more(f,true)}))));
-  if(out.length)h+='<div class="sectitle frsec">'+esc(t('crew.requestsOut'))+'</div>'+uiList(out.map(f=>uiRow(Object.assign(who(f),{
-    end:'<span class="pill">'+esc(t('crew.waiting'))+'</span>'}))));
-  if(!fr.length)h+='<div class="empty"><b>'+esc(t('crew.noFriends'))+'</b><p class="sm">'+esc(t('crew.noFriendsHow'))+'</p></div>';
-  /* Who is blocked, behind a tap; and, for the owner only, the reports to act on. */
-  const extra=[];
-  if(d.reports!=null)extra.push(uiRow({label:esc(t('crew.reports')),raw:true,value:String(d.reports),chev:true,onclick:'safReports()',cls:'safreports'}));
-  if(d.blocked)extra.push(uiRow({label:esc(t('crew.blockedList')),raw:true,value:String(d.blocked),chev:true,onclick:'safBlockedSheet()',cls:'safblocked'}));
-  if(extra.length)h+='<div class="safrows">'+uiList(extra)+'</div>';
-  return h;
-}
-function addFriendPrompt(pre){
-  sheet('<h3>'+esc(t('crew.addTitle'))+'</h3><label class="field"><span>'+esc(t('crew.handle'))+'</span>'+
-    '<input type="text" id="fr_h" placeholder="'+esc(t('crew.handlePh'))+'" autocapitalize="off" value="'+esc(pre||'')+'"></label>'+
-    '<button class="btn block primary" onclick="addFriend()">'+esc(t('crew.sendRequest'))+'</button>'+
-    '<div id="fr_msg" class="tiny muted center"></div>');
-}
 /* ---------- invite by link ----------
    "Share your link" gives the personal invite link (?inv=<token>, ui/crew-look.js
    clInvUrl): whoever opens it and says yes is a friend at once, with nothing
@@ -884,15 +844,6 @@ function safModErr(e){
 }
 
 /* ---------- messages ---------- */
-function renderChats(d){
-  const th=d.threads||[];
-  if(!th.length)return'<div class="empty"><b>'+esc(t('crew.noChats'))+'</b><p class="sm">'+esc(t('crew.noChatsHow'))+'</p></div>';
-  return'<div class="card">'+th.map(x=>
-    '<div class="lrow"><button class="grow thrbtn" onclick="openChat(\''+esc(x.handle)+'\')">'+
-    '<span class="nm sm">'+usr(x.name||x.handle)+'</span>'+
-    '<div class="tiny dim">'+(x.last_body?usr(String(x.last_body).slice(0,52)):'—')+'</div></button>'+
-    badge(x.unread)+'</div>').join('')+'</div>';
-}
 /* A thread. From the list, or from a link that started the app, it opens over
    the chat list, so Back is the list. From a notice tapped while the app was
    somewhere (`over`: the push, the banner inside the app) it opens over that
@@ -923,9 +874,6 @@ function closeChat(){back()}
    block with a single tail, a time appears where a run ends rather than
    under every line, and the day is named once above the first message of it.
    Anything else turns four words into four cards. */
-function chatWhen(ts){
-  return new Date(ts).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});
-}
 function chatDay(ts){
   const d=new Date(ts), now=new Date(), y=new Date(Date.now()-86400000);
   const same=(a,b)=>a.toDateString()===b.toDateString();
@@ -945,33 +893,8 @@ function chatRuns(ms){
       day:(!pv||new Date(pv.at).toDateString()!==new Date(m.at).toDateString())?chatDay(m.at):null};
   });
 }
-function viewChat(){
-  if(crewLook()==='clean')return clChat();
-  const d=CHAT.data;
-  /* A conversation is a full screen of its own, like every messenger's: its
-     own header with Back, the thread scrolling in the middle and the field on
-     the bottom edge — directly over the keyboard when it is open. It is
-     pinned to the VISIBLE part of the screen (chatFit), so iOS opening the
-     keyboard cannot push the field into the middle of the page with the tab
-     bar floating over a black gap, which is what a page-flow chat did. */
-  let h='<div class="chatv" id="chatv"><div class="chathead">'+
-    '<button class="iconbtn plain chatback" aria-label="'+esc(t('crew.tab.chats'))+'" onclick="back()">'+icon('back',22)+'</button>';
-  if(d===undefined)return h+'</div>'+uiWait(t('crew.loading'))+'</div>';
-  if(d===null)return h+'</div><p class="muted sm center commoff">'+esc(t('crew.noNet'))+'</p></div>';
-  h+='<div class="grow chatwho"><b>'+usr(d.with.name)+'</b><span>@'+usr(d.with.handle)+'</span></div>'+
-    '<button class="iconbtn plain" aria-label="'+esc(t('crew.more'))+'" onclick="safMore({handle:\''+esc(d.with.handle)+'\',kind:\'user\'})">'+icon('more',22)+'</button></div>';
-  /* Messages still on their way out are shown in place, greyed, so the thread
-     answers immediately and a slow network is visible rather than silent. */
-  h+='<div class="thread" id="thread">'+chatThread()+'</div>';
-  if(chatClosed())return h+chatClosedNote()+'</div>';
-  h+='<div class="composer"><textarea id="msg_in" rows="1" maxlength="2000" aria-label="'+esc(t('a11y.message'))+'" '+
-     'placeholder="'+esc(t('crew.writeMessage'))+'" oninput="chatGrow(this)" '+
-     'onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();sendMsg()}">'+
-     esc(CHAT.draft||'')+'</textarea>'+
-     '<button class="btn primary send" aria-label="'+esc(t('crew.send'))+'" onpointerdown="event.preventDefault()" onclick="sendMsg()">'+
-     icon('send',18)+'</button></div></div>';
-  return h;
-}
+/* A conversation: a full screen of its own, drawn by the Clean look (ui/crew-look.js). */
+function viewChat(){return clChat()}
 /* Pin the conversation to what is actually visible. On an iPhone the keyboard
    shrinks the visual viewport and scrolls it; the layout viewport (which a
    fixed element follows) stays put. So the box takes the visible rectangle's
@@ -997,22 +920,7 @@ function chatRefit(){
 }
 /* The messages alone, so a live update can redraw them without touching the
    box being typed into. */
-function chatThread(){
-  if(crewLook()==='clean')return clThread();
-  let h='';
-  const d=CHAT.data, all=(d.messages||[]).concat(CHAT.pending||[]);
-  if(!all.length)h+='<p class="muted sm center chatquiet">'+esc(t('crew.quiet'))+'</p>';
-  chatRuns(all).forEach(function(r){
-    if(r.day)h+='<div class="bubt">'+esc(r.day)+'</div>';
-    const side=r.m.mine?'me':'you';
-    const pos=r.first&&r.last?'solo':(r.first?'top':(r.last?'end':'mid'));
-    h+='<div class="bub '+side+' '+pos+(r.first?' first':'')+(r.last?' tail':'')+'"'+
-      (r.m.pending?' data-pend="1"':'')+'>'+usr(r.m.body)+'</div>';
-    if(r.last)h+='<div class="bubw'+(r.m.mine?'':' you')+(r.m.pending?' pend':'')+'">'+
-      (r.m.pending?uiWaitIn(t('crew.sending')):esc(chatWhen(r.m.at)))+'</div>';
-  });
-  return h;
-}
+function chatThread(){return clThread()}
 /* The box grows with the text instead of scrolling a single line. */
 function chatGrow(el){
   if(CHAT)CHAT.draft=el.value;

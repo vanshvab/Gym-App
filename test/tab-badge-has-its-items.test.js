@@ -89,7 +89,7 @@ const CASES=[
     for(const c of CASES){
       const p=await boot({lang,seed:c.seed||'lifter',clock:'2026-12-20T09:30:00'});
       if(!p){console.log('SKIP: playwright is not installed here');process.exit(1)}
-      must(await p.value('ndOn()'),'the new design is off, so this is not the app Ivan saw');
+      must(await p.value("!!document.querySelector('button[data-tab=\"health\"]')"),'no Health tab is drawn, so this is not the app Ivan saw');
       if(c.ms)must(await p.value('msIsDue()&&msSet().on'),'the lifter is not due a check-in on 20 Dec, so the 1 this test is about is not there');
       if(c.learn)await p.page.evaluate(BLOCK);
       const lp=await p.value('learnProposals().map(r=>r.k)');
