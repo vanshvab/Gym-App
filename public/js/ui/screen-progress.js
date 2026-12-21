@@ -426,8 +426,8 @@ function viewProg(){
   h+=progVolBlock();
   h+='<div class="sectitle">Динаміка</div><div class="card" id="progtrend">'+progTrendHTML()+'</div>';
   h+=progTrendMusBlock();
-  /* the new design: the twelve-week chart moves here from More, without its Weight mode (R3, Ivan 10 Dec) */
-  if(ndOn())h+=meChart({noWeight:true});
+  /* the twelve-week chart, moved here from More, without its Weight mode (R3, Ivan 10 Dec) */
+  h+=meChart({noWeight:true});
 
   /* What is trained now by default; the whole history behind one tap. A summary first: how many are rising,
      holding, falling or too new to tell, and the first few rows; the whole list opens on a tap and stays open

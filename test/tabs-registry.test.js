@@ -4,18 +4,21 @@
    the desktop's list of dashboard tabs, and the alias for friends. The
    redesign changes tabs; with six lists one of them is always forgotten.
 
-   On this step the registry holds TODAY's tabs and nothing a person sees
-   changes. The expected values below are written out by hand from the app as
-   it was before the registry (main at 75474d7), not read off the registry:
+   Since 15 Dec there is one design for everyone (Ivan: «старого дизайну не
+   повинно бути взагалі ні в кого»), so the registry holds its tabs. The
+   expected values below are written out by hand from that decision and
+   docs/redesign/ia.md, not read off the registry:
 
-     the bar, in order       train · food · strat · prog · me (icons train,
-                             food, meso, prog, more; badge on me)
-     a swipe moves between   train · food · prog · me (strat is a tap only)
-     the desktop's columns   train, food, strat, prog, me, crew
-     a start minutes later   every tab of the bar comes back as it was
-                             (T05: a fresh place restores, Strategy too);
+     the bar, in order       health · train · food · prog · me, named
+                             Здоровʼя · Спорт · Їжа · Аналітика · Інше
+     each tab draws          Health, Sport, Food, Analytics, More; Friends
+     a swipe moves between   all five
+     the desktop's columns   health, train, food, prog, me, crew
+     a start minutes later   every tab of the bar comes back as it was;
                              crew comes back as More with Friends open;
-                             anything unknown opens the cold tab
+                             anything unknown — the old Strategy tab too, and
+                             a newDesign false kept from an old phone changes
+                             nothing — opens the cold tab, Health
 
    And no file but ui/tabs.js may hold a list of tab ids again. */
 const fs=require('fs'),path=require('path');
@@ -24,16 +27,15 @@ let pass=0,fail=0;
 function t(n,f){return Promise.resolve().then(f).then(function(){console.log('PASS '+n);pass++},function(e){console.log('FAIL '+n+': '+e.message);fail++})}
 function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error(m+': got '+x+', expected '+y)}
 
-const BAR=[['train','Тренування'],['food','Їжа'],['strat','Стратегія'],['prog','Прогрес'],['me','Більше']];
-const SWIPE=['train','food','prog','me'];
-const DESK=['train','food','strat','prog','me','crew'];
-/* saved tab, five minutes ago -> [TAB after start, top screen after start]; the cold tab is the gym (T05) */
-const RESTORE={train:['train',null],food:['food',null],strat:['strat',null],prog:['prog',null],me:['me',null],
-  crew:['me','crew'],nonsense:['train',null]};
+const BAR=[['health','Здоровʼя'],['train','Спорт'],['food','Їжа'],['prog','Аналітика'],['me','Інше']];
+const SWIPE=['health','train','food','prog','me'];
+const DESK=['health','train','food','prog','me','crew'];
+/* saved tab, five minutes ago -> [TAB after start, top screen after start]; the cold tab is Health */
+const RESTORE={health:['health',null],train:['train',null],food:['food',null],prog:['prog',null],me:['me',null],
+  crew:['me','crew'],strat:['health',null],nonsense:['health',null]};
 
 (async function(){
-  /* The classic table (the one written out above): since 14 Dec the new design is everyone's
-     default, so the classic is the person's switch off — newDesignAll: never moved back on a reload. */
+  /* a newDesign false kept from the days of the switch: it no longer brings any other table back */
   const P=await boot({lang:'uk',seed:'lifter',page:{viewport:{width:390,height:844}},
     state:'ST.settings.newDesign=false;ST.settings.newDesignAll=1;'});
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 1 failed');process.exit(1)}
@@ -44,21 +46,21 @@ const RESTORE={train:['train',null],food:['food',null],strat:['strat',null],prog
       if(!ok)throw new Error('no TABS / TAB_ALIAS / tabResolve in the page');
     });
     await t('the bar draws today\'s five tabs, in order, with their names',async function(){
-      const got=await pg.evaluate(function(){TAB='train';NAV=[];render();
+      const got=await pg.evaluate(function(){TAB='health';NAV=[];render();
         return [...document.querySelectorAll('#tabbar > button')].map(function(b){
           const m=(b.getAttribute('onclick')||'').match(/setTab\('(\w+)'\)/);return [m&&m[1],b.getAttribute('aria-label')]})});
       eq(got,BAR,'tab bar');
     });
-    await t('each tab draws the same root as before the registry',async function(){
+    await t('each tab draws its own screen',async function(){
       const bad=await pg.evaluate(function(){
-        const old={train:viewTrain,food:viewFood,strat:viewStrategy,crew:viewCrew,prog:viewProg,me:viewMe};
+        const old={health:viewHealth,train:viewSport,food:viewFoodTab,prog:viewAnalytics,me:viewMe,crew:viewCrew};
         /* the body map numbers its drawings (bm1, bm2 …) as it draws them */
         const n=function(h){return h.replace(/\bbm\d+\b/g,'bm#')};
         const out=[];Object.keys(old).forEach(function(k){TAB=k;NAV=[];
           if(n(viewFor(null,null))!==n(old[k]()))out.push(k)});return out});
       eq(bad,[],'tabs whose root changed');
     });
-    await t('a swipe moves between the same four tabs',async function(){
+    await t('a swipe moves between the five tabs',async function(){
       eq(await pg.evaluate(function(){return SWIPE_TABS.slice()}),SWIPE,'SWIPE_TABS');
     });
     await t('the desktop splits the same tabs into columns',async function(){

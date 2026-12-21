@@ -65,6 +65,14 @@ function viewFor(cur,ob){
     if(cur.screen==='bpSort')return viewBpSort();
     if(cur.screen==='bfAi')return viewBfAi();
     if(cur.screen==='erase')return viewErase(cur.params);
+    /* the owner's admin panel (ui/screen-admin.js); the server answers anyone else 404 */
+    if(cur.screen==='admin')return viewAdmin();
+    if(cur.screen==='adminPeople')return viewAdminPeople();
+    if(cur.screen==='adminPerson')return viewAdminPerson(cur.params);
+    if(cur.screen==='adminWhy')return viewAdminWhy(cur.params);
+    if(cur.screen==='adminData')return viewAdminData(cur.params);
+    if(cur.screen==='adminLog')return viewAdminLog(cur.params);
+    if(cur.screen==='adminSec')return viewAdminSec(cur.params);
     if(cur.screen==='chat'&&CHAT)return viewChat();
     if(cur.screen==='friend')return viewFriend(cur.params);   // a friend's profile (ui/crew-look.js)
     if(cur.screen==='crew'){if(CHAT){CHAT=null;if(CREW==='chats')crewQuiet('chats')}}
@@ -117,8 +125,6 @@ let NAVDEPTH=0, BGOWED=false, BGT=0, BGNOW=false, DRAWDAY='';
 function render(){
   BGOWED=false;          // any redraw pays one owed from the background (renderBg, below)
   DRAWDAY=today();       // the day this drawing is of: a resume on another day redraws (below)
-  /* the table of tabs follows the new-design setting (ui/tabs.js); a no-op unless it just changed */
-  tabsApply();
   /* A row left hanging open would survive a redraw with no way to close it:
      the element it was is gone. See ui/swipe-row.js. */
   if(typeof swrClose==='function')swrClose();
@@ -402,45 +408,16 @@ try{
 }catch(e){}
 if(CL().token)cloudPush();
 navWrapSheets();   // the sheets that can be drawn again (ui/nav.js)
-/* ---------- the new design for everyone ----------
-   Ivan, 14 Dec: "Він вже має бути у всіх" — the new design is what everyone
-   gets. ndOn() (ui/tabs.js) now reads a missing setting as on. A stored false
-   is an answer (CLAUDE.md, State), but while the design was opt-in the switch
-   stood off by default, and a false from then is mostly someone who tried it
-   and flipped it back. So that false is moved once: newDesign becomes true and
-   newDesignAll records that the move was made. Both are plain settings, so
-   save() stamps them and the sync carries them like any decision; nothing is
-   deleted. A person who switches the design after this carries newDesignAll
-   too (setNdS, screen-profile.js), so their false is never moved again.
-   Run where state arrives, never on a read: after the page has loaded (the
-   sync's baseline is taken first, so the move is stamped as a change made
-   now), and — when signed in — after the account's copy has been merged in
-   (syncApply, data/sync.js), so a newer false chosen on another device is
-   seen before anything is moved. Returns whether it moved anything. */
-function ndMoveAll(){
-  const s=ST&&ST.settings;
-  if(!s||s.newDesign!==false||s.newDesignAll)return false;
-  s.newDesign=true; s.newDesignAll=1; save();
-  if(typeof renderBg==='function')renderBg();   // nobody tapped for this redraw
-  return true;
-}
-window.addEventListener('load',function(){if(!(typeof signedIn==='function'&&signedIn()))try{ndMoveAll()}catch(e){}});
 /* The per-feature AI answers (data/ai-feat.js): the later of this phone's and the account's wins, once the consents and the first sync have had their turn. */
 window.addEventListener('load',function(){setTimeout(function(){try{if(typeof aiFeatSync==='function')aiFeatSync()}catch(e){}},5000)});
-/* The table of tabs first, then the place: restoreUI() asks tabResolve() whether
-   a saved tab exists, and the beta's Health is not in the classic table that
-   is loaded until tabsApply() runs. Without this a restart from Health landed
-   on Sport (QA 11 Dec, test/resume-tabs.test.js). */
-tabsApply();
 restoreUI();
 /* A first run (no place to come back to: the first run is showing, or this is a
    new phone about to receive its account) leaves TAB at shell.js's 'train',
    and whatever ends the first run without choosing a tab — the account's copy
    arriving, the new first run's Start — then drew Sport. The new design opens
    on Health, its first tab, as every cold start does (Ivan, 11 Dec; T05a,
-   test/resume-tabs.test.js). A classic account arriving resolves Health back
-   to the gym in tabsApply(). A link opens its own place, so it is left alone. */
-if(RESUMED_BY==='first-run'&&ndOn())TAB=TABS[0].id;
+   test/resume-tabs.test.js). A link opens its own place, so it is left alone. */
+if(RESUMED_BY==='first-run')TAB=TABS[0].id;
 render();
 resumeScroll();   // the place's scroll, once it is drawn (ui/workout-bar.js)
 /* Back from a provider, carrying a one-time code in the address. Run after

@@ -37,7 +37,6 @@ function viewSport(){
 /* The line under the wordmark for a Sport mode other than Gym (the Gym's is its plan, in app.js):
    the mode's name and its week in one figure. null where the Gym's own line applies. */
 function sportBarSub(){
-  if(!ndOn())return null;
   const sc=scopeOf('sport.scope',sportScopes(),'gym');
   if(sc==='gym')return null;
   const ws=weekStart(today()), w=smoSum(ENDUR_SPORTS.indexOf(sc)>=0?sportList(sc):sc==='meditate'?mindSorted():smoActs(sc),ws,addDays(ws,7));

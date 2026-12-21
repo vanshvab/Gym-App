@@ -193,10 +193,12 @@ const circles=(pr,root)=>pr.page.evaluate(root=>{const out=[];document.querySele
   });
   await pr.close();
 
-  /* The old design's Strategy tile (C8, C14). */
+  /* The Strategy tile (C8, C14). There is one design now (Ivan, 21 Dec: «у всіх користувачів завжди має бути
+     лише новий дизайн»): the classic Strategy tab is gone and Strategy is a screen of its own, drawn the same
+     for a phone that still holds the old design's false. */
   pr=await boot({lang:'en',seed:'lifter',clock:'2026-06-06T09:00:00',state:seed().replace('ST.settings.newDesign=true','ST.settings.newDesign=false')});
   await test('the old Strategy tile drew a ring and "~28" from its own average: the badge and the forecast\'s length (C8, C14)',async()=>{
-    await pr.page.evaluate(()=>{NAV=[];TAB='strat';render()});await pr.page.waitForTimeout(500);
+    await pr.page.evaluate(()=>{NAV=[{screen:'strategy'}];render()});await pr.page.waitForTimeout(500);
     ok(await pr.page.$('.vcyc .cyb'),'no badge on the Strategy tile');
     is(await circles(pr,'.vcyc'),[]);
     has(await pr.value("document.querySelector('.vcyc').closest('button,[onclick]').innerText"),/Day 13 of 28/);

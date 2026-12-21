@@ -730,15 +730,6 @@ button.bpslot{font:inherit;padding:0}
 .bfneed{margin:0}
 .fava{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:var(--ava-r);overflow:hidden;background:var(--ava-bg);box-shadow:var(--ava-edge);color:var(--fg);font-weight:600;font-size:var(--fs-sm)}
 .fava img{width:100%;height:100%;object-fit:cover}
-/* A person's row (friends): the larger avatar, and actions that keep their size so the name shortens instead */
-.fava.fava-lg{width:var(--ava-lg);height:var(--ava-lg);font-size:var(--fs-xl)}
-.crewrow .btn,.crewrow .iconbtn,.crewrow .pill{flex:none}
-.crewrow .btn,.crewrow .btn.sm{min-height:var(--tap);white-space:nowrap}
-.crewrow{padding-block:var(--sp-3)}
-/* a request has two answers: they take their own line under the name, so the name keeps its room */
-.crewrow.req{flex-wrap:wrap}
-.crewrow.req .k-main{flex:1 1 0}
-.crewrow.req .reqact{flex:1 0 100%;display:flex;gap:var(--sp-2);padding-left:calc(var(--ava-lg) + var(--sp-3))}
 .favrow{display:flex;align-items:center;gap:var(--sp-3);min-width:0}
 .bfinfo{width:var(--tap);height:var(--tap)}
 .bfdelta{margin:var(--sp-2) 0 0;color:var(--fg-2)}
@@ -1379,27 +1370,6 @@ html.chat-open nav.tabbar,html.chat-open #wbar{display:none!important}
 .chatv .composer{position:static;flex:none;box-shadow:none;border-top:1px solid var(--line);
   padding:8px 0 calc(10px + env(safe-area-inset-bottom,0px))}
 .chatv.kb .composer{padding-bottom:8px}
-.bub{max-width:78%;padding:8px 13px;font-size:15px;line-height:1.35;
-  border-radius:19px;white-space:pre-wrap;word-break:break-word;position:relative}
-.bub.me{align-self:flex-end;background:var(--accent);color:var(--accent-ink)}
-.bub.you{align-self:flex-start;background:color-mix(in srgb,var(--fg) 15%,var(--bg));color:var(--fg)}
-/* A run reads as one block: the inner corners square off and the gap closes. */
-.bub.me.mid,.bub.me.top{border-bottom-right-radius:6px}
-.bub.me.mid,.bub.me.end{border-top-right-radius:6px}
-.bub.you.mid,.bub.you.top{border-bottom-left-radius:6px}
-.bub.you.mid,.bub.you.end{border-top-left-radius:6px}
-.bub+.bub{margin-top:0}
-.bub.first{margin-top:10px}
-/* The tail, drawn once at the foot of a run. */
-.bub.tail::after{content:"";position:absolute;bottom:0;width:14px;height:17px}
-.bub.me.tail::after{right:-6px;background:var(--accent);
-  border-bottom-left-radius:16px;clip-path:path("M0 0 C0 10 4 16 14 17 C8 17 0 13 0 4 Z")}
-.bub.you.tail::after{left:-6px;background:color-mix(in srgb,var(--fg) 15%,var(--bg));
-  border-bottom-right-radius:16px;clip-path:path("M14 0 C14 10 10 16 0 17 C6 17 14 13 14 4 Z")}
-.bubt{align-self:center;color:var(--dim);font-size:11px;margin:14px 0 4px;font-weight:600}
-.bubw{align-self:flex-end;color:var(--dim);font-size:11px;margin:2px 2px 6px}
-.bubw.you{align-self:flex-start}
-.bubw.pend{opacity:.55}
 /* The crew screen (ui/screen-crew.js): spacing as tokens, no inline styles */
 .crewin .btn{margin-top:var(--sp-4)}
 .feed,.invs{display:flex;flex-direction:column;gap:var(--sp-3)}
@@ -1408,17 +1378,11 @@ html.chat-open nav.tabbar,html.chat-open #wbar{display:none!important}
 .inv>.invcancel{align-self:flex-start}
 .ftitle,.invwhen{font-family:var(--font-display);font-weight:800;font-size:var(--fs-lg)}
 .fstats{gap:var(--sp-4)}
-.frshare{margin-top:var(--sp-3)}
-.frnote{margin:var(--sp-3) 0 0}
-.frsec{margin-top:var(--sp-5)}
 .commoff{padding:var(--sp-5)}
 .commlist{gap:var(--sp-3)}
 .comm{align-items:flex-start;gap:var(--sp-3)}
 .commbody{margin-top:var(--sp-1);white-space:pre-wrap}
-.chatquiet{padding:var(--sp-6) 0}
-.bub[data-pend]{opacity:.55}
 .fact.warm{color:var(--bad)}
-.thrbtn{text-align:left}
 /* The crew in the beta: the Clean look (ui/crew-look.js; Ivan 13 Dec). */
 .cl-root .fact{min-width:var(--tap);min-height:var(--tap);justify-content:center}
 .cl-root .btn.sm{min-height:var(--tap)}
@@ -2962,10 +2926,6 @@ nav.tabbar button svg{width:26px;height:26px}
 /* Copper marks the live tab. Spending the accent here and on the primary
    action is the whole of it — the palette calls for copper used sparingly. */
 nav.tabbar button[aria-current="page"]{color:var(--fg)}
-/* The classic bar: the live icon in its area's hue (AREA HUES). */
-@media (max-width:1023px){
-  :root:not([data-pal="classic"]):is([data-area="health"],[data-area="train"],[data-area="food"],[data-area="stats"]) nav.tabbar:not(.tcap) button[aria-current="page"]{color:var(--acc)}
-}
 /* The wordmark and the tab names are for the sidebar on a wide screen (the
    desktop block at the end of <head>); a phone keeps the bar icons only. */
 nav.tabbar .tbrand,nav.tabbar .tlbl{display:none}
@@ -3486,7 +3446,6 @@ nav.tabbar.tsc-on button.tsc-held{transform:scale(1.06)}
 .frow .nm,.frow .tiny{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .frow>.btn,.frow>.iconbtn,.frow>.ava{flex:none}
 .frow>.btn{white-space:nowrap;min-height:var(--tap);min-width:var(--tap)}
-.btn.sm.fadd{min-height:var(--tap);white-space:nowrap}
 .frow>.iconbtn{width:var(--tap);height:var(--tap)}
 .lrow.tap{width:100%;text-align:left;min-height:56px}
 .lrow.tap::after{content:"›";margin-left:auto;color:var(--fg-3);font-size:var(--fs-xl);line-height:1;padding-left:8px}
@@ -4836,6 +4795,9 @@ input[data-sug]{color:var(--ph)!important;font-weight:400!important}
    keyboard's height at its end, so its last line can still be scrolled above
    the bar; 0 otherwise. */
 body.k-hasbar main{padding-bottom:max(var(--kbh,0px),var(--kbhold,0px))}
+/* With the keyboard up the bar stands on it and covers the last rows: the content ends the bar's height
+   earlier (--kbbar, kit.js vvSync; 0 with the keyboard down), so they can scroll out from under it. */
+.k-screen.has-bar>:has(+.k-bar){margin-bottom:var(--kbbar,0px)}
 /* Nothing moves sideways. overflow-y:auto on its own turns overflow-x to auto
    as well (CSS computes the other axis that way), and iOS then lets a finger
    drag a whole sheet, page or search sideways and bounce it back. Every
@@ -5142,6 +5104,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/a11y.js"></script>
 <script src="js/data/strings/access.js"></script>
 <script src="js/data/strings/account.js"></script>
+<script src="js/data/strings/admin.js"></script>
 <script src="js/data/strings/age.js"></script>
 <script src="js/data/strings/ai.js"></script>
 <script src="js/data/strings/body.js"></script>
@@ -5276,6 +5239,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/deload-signal.js"></script>
 <script src="js/domain/learn.js"></script>
 <script src="js/domain/learn-obs.js"></script>
+<script src="js/domain/learn-cut.js"></script>
 <script src="js/domain/muscle-rest.js"></script>
 <script src="js/domain/day-ready.js"></script>
 <script src="js/domain/night.js"></script>
@@ -5387,6 +5351,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-claude.js"></script>
 <script src="js/ui/screen-connect.js"></script>
 <script src="js/ui/screen-erase.js"></script>
+<script src="js/ui/screen-admin.js"></script>
 <script src="js/ui/screen-consent.js"></script>
 <script src="js/ui/screen-access.js"></script>
 <script src="js/ui/screen-age.js"></script>
