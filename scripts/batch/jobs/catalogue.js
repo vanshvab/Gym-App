@@ -32,7 +32,7 @@ const ROOT=path.join(__dirname,'..','..','..');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js',
   'domain/exercise-search.js','domain/exercise-detail.js','data/strings/exd-names.js','domain/exercise-text.js','domain/exercise-videos.js',
   'domain/exercise-merge.js','domain/load.js','domain/stimulus.js','domain/meso.js','domain/session.js','domain/validate.js','domain/records.js',
-  'domain/training.js'];
+  'domain/training.js','data/ex-images.js'];
 function loadCatalogue(root){
   const mem={};
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,parseFloat,parseInt,isNaN,RegExp,Intl,
@@ -41,7 +41,9 @@ function loadCatalogue(root){
   vm.createContext(ctx);
   const src=FILES.map(f=>fs.readFileSync(path.join(root||ROOT,'public/js',f),'utf8')).join('\n;\n');
   /* exercise-merge.js folds EX_MERGED at load (exMergeApply), as in the app. */
-  vm.runInContext(src+'\n;globalThis.__o={CAT,MUS,EXN,EX_MERGED,exSide,exVideo,exTextApply:typeof exTextApply!=="undefined"?exTextApply:null};',ctx);
+  vm.runInContext(src+'\n;globalThis.__o={CAT,MUS,EXN,EX_MERGED,exSide,exVideo,exTextApply:typeof exTextApply!=="undefined"?exTextApply:null,'+
+    /* read by the technique, video and photos jobs: the card's text, the video table, the photo table */
+    'exDetail,EXD,EXF,EXVID,EXVID_NONE,EXVID_CHANNELS,EXIMG,EXIMG_BASE};',ctx);
   const o=ctx.__o; if(o.exTextApply)try{o.exTextApply()}catch(e){}
   return o;
 }
@@ -224,5 +226,5 @@ const job={
     return {markdown:md.join('\n'),proposals,answers};
   }
 };
-job.loadCatalogue=loadCatalogue; job.PILOT_IDS=PILOT_IDS; job.LOAD_WORDS=LOAD_WORDS; job.STOP=STOP; job.ONE_SIDE_NAME=ONE_SIDE_NAME; job.dupCandidates=dupCandidates; job.ownerDecisions=ownerDecisions;
+job.FILES=FILES; job.loadCatalogue=loadCatalogue; job.PILOT_IDS=PILOT_IDS; job.LOAD_WORDS=LOAD_WORDS; job.STOP=STOP; job.ONE_SIDE_NAME=ONE_SIDE_NAME; job.dupCandidates=dupCandidates; job.ownerDecisions=ownerDecisions;
 module.exports=job;

@@ -612,7 +612,7 @@ function exOvEdit(id,o){
   if(r.err)return r;
   /* What a movement records cannot change under sets already logged. */
   if(r.ex.track!==exTrack(exById(id))&&exHasHistory(id))return{err:'track'};
-  const rec={at:Date.now()};
+  const rec={at:stampAt()};
   const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   if(r.ex.name!==base.name&&!(hasOwn(EXN,id)&&r.ex.name===EXN[id][0]))rec.name=r.ex.name;
   if(!same(r.ex.pri,base.pri))rec.pri=r.ex.pri;
@@ -628,7 +628,7 @@ function exOvEdit(id,o){
 function exOvReset(id){
   if(!CAT.some(e=>e.id===id))return false;
   ST.exOv=ST.exOv||{};
-  ST.exOv[id]={at:Date.now()};
+  ST.exOv[id]={at:stampAt()};
   return save();
 }
 const exOvActive=id=>!!(ST.exOv&&ST.exOv[id]&&EX_OV_FIELDS.some(k=>ST.exOv[id][k]!=null));

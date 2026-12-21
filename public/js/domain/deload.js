@@ -77,7 +77,7 @@ function deloadStart(m,now){
   const closedBefore=Object.assign({},m.closed||{});
   if(!endAccumulation(m))return false;
   const e=m.ended;
-  m.ended={planned:e.planned,week:e.at,at:Date.now(),date:e.date,closedBefore,undone:false,why:A.why};
+  m.ended={planned:e.planned,week:e.at,at:stampAt(),date:e.date,closedBefore,undone:false,why:A.why};
   return save();
 }
 function deloadCanUndo(m){
