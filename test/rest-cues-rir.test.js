@@ -64,6 +64,22 @@ const FAKE_AUDIO=()=>{
       is(b.filter(x=>x.d>=0.5).length,1,'no long beep at the end: '+JSON.stringify(b));
       ok(b[b.length-1].d>=0.5,'the long one is not last');
     });
+    /* CI, 21 Dec: five short beeps and no long one. The tick cues, then draws;
+       when zero passes between the two, the drawing let the rest go before the
+       cue had seen it end. The clock here stands one ms before the end for the
+       cue and past it for the drawing, as a busy phone can make it. */
+    await t('the long beep at the end still plays when zero passes between the countdown and the drawing · '+dev,async()=>{
+      const b=await pg.evaluate(()=>{window.__beeps=[];ST.settings.restSound=true;startRest(7,0);
+        const end=ST.draft.rest.end, real=Date.now, draw=drawRest;let at=end-1;
+        Date.now=()=>at;window.drawRest=function(){at=end+5;return draw.apply(this,arguments)};
+        try{tickWorkout()}finally{Date.now=real;window.drawRest=draw}
+        return{rest:ST.draft.rest,beeps:window.__beeps}});
+      is(b.rest,null,'the case is out of date: the drawing did not let the rest go');
+      is(b.beeps.filter(x=>x.d<0.2).length,1,'the second before the end was not said: '+JSON.stringify(b.beeps));
+      is(b.beeps.filter(x=>x.d>=0.5).length,1,'no long beep at the end: '+JSON.stringify(b.beeps));
+      await wait(1500);
+      is(await pg.evaluate(()=>window.__beeps.filter(x=>x.d>=0.5).length),1,'the end was said twice');
+    });
     await t('sound off: not one beep · '+dev,async()=>{
       await pg.evaluate(()=>{window.__beeps=[];ST.settings.restSound=false;startRest(6,0)});
       await wait(7000);
