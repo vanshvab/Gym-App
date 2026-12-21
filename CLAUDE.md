@@ -68,7 +68,9 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
 - The exceptions: the Water card on Food carries a faint `--water` tint on its surface, with its drop and figure in `--water` (Ivan, 15 Dec, of variant B: «Це ок»);
   the Caffeine card under it carries a faint `--caffeine` (plum; a quiet lavender in Sport) tint, with its cup, figure and
   dose bars in `--caffeine` (Ivan, 20 Dec, of variant C: «Мені подобається найбільший варіант… Оцей найбільше мені
-  подобається візуально, дуже гарно»). No other surface takes a hue.
+  подобається візуально, дуже гарно»); and the due «Time to measure» card on Health
+  carries a faint `--acc-health` tint on its surface while measurements are due (Ivan, 20 Dec, of variant A2: «Окей, A2,
+  тоді лишаємо A2»). No other surface takes a hue.
 - One control height: 40px rows in tables, 44px tap targets. One corner radius per control family.
 - Icon buttons carry no text label where the icon is clear. Delete is the trash icon and always asks to confirm —
   except a set in the live workout: it goes at once and the island offers Undo (`delKey(…, undoText)`).

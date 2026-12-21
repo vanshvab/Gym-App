@@ -104,6 +104,11 @@
   --font-ui:'Onest',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
   --fs-xs:11px; --fs-sm:13px; --fs-md:15px; --fs-lg:17px; --fs-xl:22px; --fs-2xl:28px; --fs-3xl:40px;
   --r:20px; --r-sm:12px; --tab-h:58px;
+  /* every avatar is a rounded square, its corner a share of its side (Ivan, 20 Dec: «прямокутником, з закругленими краями. Всюди.») */
+  --ava-r:24%;
+  /* its surface: a step off whatever it sits on (page or card, light or dark) and a hairline, so the shape reads
+     (Ivan, 20 Dec, of the initials in the light Chats strip: «зливається») */
+  --ava-bg:color-mix(in srgb,var(--fg) 12%,transparent); --ava-edge:inset 0 0 0 1px var(--line-strong);
   /* One progress bar (Ivan, 14 Dec: «the thickness here», then «the main bar can be even thicker»): two heights only —
      --meter-main for a card's headline bar (water, the day's calories), --meter-h for every other value bar (macros,
      sets, a job's progress) — one radius and one track. A fill keeps its own colour. */
@@ -149,15 +154,19 @@
    Where it is used, and nowhere else: the live tab, the area's icons, its primary chart series and its key ring or
    progress (--hi inside the four areas), water (--wdf), the volume band (--zone-1/2) and the rest timer (--rest-fg).
    Never on body text, a surface, the primary button or a state. More and Strategy have none. */
-:root,:root[data-pal="slate"]{--acc-health:#E46E8C; --acc-train:#ADC0D4; --acc-food:#90C7DD; --acc-stats:#85A6D7; --acc-more:var(--fg);
+:root,:root[data-pal="slate"]{--acc-health:#E46E8C; --acc-train:#A98BFF; --acc-food:#90C7DD; --acc-stats:#85A6D7; --acc-more:var(--fg);
   --acc-pill:20%}
 @media (prefers-color-scheme:light){
   :root:not([data-theme="dark"]),:root[data-pal="slate"]:not([data-theme="dark"]){
-    --acc-health:#6D1733; --acc-train:#42576E; --acc-food:#2C5E7A; --acc-stats:#345284; --acc-pill:12%}
+    --acc-health:#6D1733; --acc-train:#6A45D9; --acc-food:#2C5E7A; --acc-stats:#345284; --acc-pill:12%}
 }
-:root[data-theme="light"],:root[data-pal="slate"][data-theme="light"]{--acc-health:#6D1733; --acc-train:#42576E; --acc-food:#2C5E7A; --acc-stats:#345284;
+:root[data-theme="light"],:root[data-pal="slate"][data-theme="light"]{--acc-health:#6D1733; --acc-train:#6A45D9; --acc-food:#2C5E7A; --acc-stats:#345284;
   --acc-pill:12%}
-/* Training in Slate is a calm slate, not violet (Ivan, 14 Dec: «Жахливий колір. Давай інший», then of four variants
+/* Sport in Slate is purple again, the Gym mode's own hue (Ivan, 21 Dec: «спорт і food, вони майже однакові по
+   кольорах. Може тоді спорт зробити теж фіолетовим? Знизу… щоб вони виглядали однаково до gym»): #A98BFF dark,
+   #6A45D9 light — 7.46 / 6.85 on the page and a card in dark, 5.52 / 6.06 in light; apart from Health's cherry and
+   Analytics' blue. The heat map and the days trained below keep their slate until Ivan says otherwise.
+   Before: Training in Slate was a calm slate, not violet (Ivan, 14 Dec: «Жахливий колір. Давай інший», then of four variants
    «в B не вистачає контрасту. Текст білим» and «B»). One hue, OKLCH h 250 at chroma 0.035-0.045, for the pill, the rest timer
    and Training's data (--acc-train above), the days trained on the Activity card (--trday, white number --trday-ink) and
    its heat map (--heat-1..4). White on the day: 6.51 light, 5.51 dark; the day on its card: 6.51 / 3.34; the lightest heat
@@ -493,6 +502,42 @@ main{padding-block:8px 44px;
 .soform .sosrc{display:flex;flex-direction:column;gap:var(--sp-1)}
 .soform .sosrc a{min-height:var(--tap);display:flex;align-items:center;color:var(--fg);text-decoration:underline}
 .soform .sofx.red.on{background:var(--bad);color:#fff}
+/* the lookup is a kit row: its icon at the rows' leading inset (Ivan, 20 Dec: «великий відступ … немає ніякої ні іконки») */
+.soform .solookrow>.k-list{flex:1 1 auto}
+/* a picker in the form draws its chevron at a kit row's trailing inset, not the browser's, which sat on the edge (Ivan, 20 Dec) */
+.soform select{-webkit-appearance:none;appearance:none;padding-right:calc(var(--sp-4) + 18px);
+  /* two strokes drawn with the text shade, so the chevron follows the theme: the kit's "down" at 14 px */
+  background-image:linear-gradient(45deg,transparent calc(50% - .9px),var(--fg-2) calc(50% - .9px),var(--fg-2) calc(50% + .9px),transparent calc(50% + .9px)),
+    linear-gradient(-45deg,transparent calc(50% - .9px),var(--fg-2) calc(50% - .9px),var(--fg-2) calc(50% + .9px),transparent calc(50% + .9px));
+  background-position:calc(100% - var(--sp-4) - 6px) calc(50% + 1px),calc(100% - var(--sp-4)) calc(50% + 1px);background-size:7px 7px,7px 7px;background-repeat:no-repeat}
+/* the label scan (Ivan, 20 Dec): one box at the top, one height for every state, so nothing under it moves */
+.soform .soscan{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:92px;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-sm);
+  background:var(--tile);border:1px solid var(--line);color:var(--fg);font:inherit;text-align:left}
+.soform .soscan.busy{justify-content:center}
+.soform .soscanic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--ctl);color:var(--fg)}
+.soform .soscanic.on{background:var(--fg);color:var(--bg)}
+.soform .soscan.fail .soscanic{color:var(--warn)}
+.soform .soscanpic{flex:none;width:52px;height:64px;object-fit:cover;border-radius:8px}
+.soform .soscant{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.soform .soscant>span{font-size:var(--fs-sm);color:var(--fg-2)}
+.soform .soscanre{flex:none;width:var(--tap);min-width:var(--tap);padding:0}
+/* what one serving holds: rows of the kit list's height and insets */
+.soform .soing{display:flex;align-items:center;gap:var(--sp-3);min-height:var(--row-h);padding:var(--sp-2) var(--sp-4);border-bottom:1px solid var(--line)}
+.soform .soingn{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.soform .soingn b{font-weight:500}
+.soform .soing input{width:84px;flex:none;height:40px;padding:0 10px;text-align:right;font-variant-numeric:tabular-nums}
+.soform .soing input.soingname{width:100%;flex:1 1 auto;text-align:left}
+.soform .soing input.nfmark{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn) inset}
+.soform .soingu{flex:none;width:36px;color:var(--fg-2);font-size:var(--fs-sm)}
+.soform .soing select.soingsel{flex:none;width:76px;height:40px;padding-top:0;padding-bottom:0}
+.soform .soingadd{display:flex;align-items:center;gap:var(--sp-2);width:100%;min-height:var(--tap);padding:0 var(--sp-4);background:none;border:0;color:var(--fg);font:inherit;font-weight:600}
+.soform .soingchips .k-chip{display:inline-flex;align-items:center;gap:4px}
+.soform .socafnote{display:flex;gap:var(--sp-2);align-items:flex-start;margin:0;color:var(--fg-2)}
+.soform .socafnote svg{flex:none;margin-top:2px}
+.soform .somark:empty{display:none}
+.soform .soai{display:inline-flex;align-items:center;gap:3px;margin-left:6px;font-size:var(--fs-xs,12px);font-weight:600;line-height:1;vertical-align:baseline;color:var(--fg-3)}
+.soform .soingn .soai{margin-left:0}
+.soform .soai.low{color:var(--warn)}
 /* a state, not a look: whatever the element's own display, hidden wins */
 .soform .sohide{display:none!important}
 /* Water (ui/screen-water.js), option A (Ivan, 14 Dec: «Цей, але з відкатом назад»): the title and the gear, the
@@ -560,6 +605,10 @@ main{padding-block:8px 44px;
 .cafed button{width:var(--tap);height:var(--tap);display:grid;place-items:center;padding:0;border:0;background:none;color:var(--fg-2)}
 .cafed button.del{color:var(--bad)}
 .cafplus{flex:none;display:grid;place-items:center;color:var(--fg-2)}
+.cafrow{gap:var(--sp-2)}
+.cafadd{flex:1;min-width:0;display:flex;align-items:center;gap:var(--sp-3);min-height:var(--tap);padding:0;background:none;border:0;color:inherit;font:inherit;text-align:left}
+.cafrow .cafplus{width:var(--tap);height:var(--tap);padding:0;background:none;border:0}
+.cafback{flex:none;width:40px;height:40px;min-height:40px;padding:0;display:grid;place-items:center}
 .wfig,.caffig{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-2);min-width:0}
 .wnum,.cafnum{font-size:var(--fs-md);font-weight:500;color:var(--fg-2);white-space:nowrap;min-width:0}
 .wnum b,.cafnum b{font-family:var(--font-brand);font-size:var(--fs-2xl);font-weight:700;letter-spacing:-.02em;color:var(--water)}
@@ -590,9 +639,13 @@ main{padding-block:8px 44px;
 .bdconf{display:flex;flex-direction:column;gap:4px;margin:4px 0 12px;padding:16px;border-radius:14px;background:var(--tile-2)}
 .bdconf b{font-family:var(--font-brand);font-size:var(--fs-lg);font-weight:700}
 .bdconf span{font-size:var(--fs-sm);color:var(--fg-3)}
-.bdue{display:flex;align-items:center;gap:12px;margin-bottom:6px;box-shadow:inset 0 0 0 1px var(--line-strong)}
+/* due check-in: a faint Health tint on the surface, Ivan's exception (20 Dec, A2: «Окей, A2, тоді лишаємо A2») */
+.bdue{display:flex;align-items:center;gap:12px;margin-bottom:6px;--bdue-bg:color-mix(in srgb,var(--acc-health) 12%,var(--tile));background:var(--bdue-bg)}
 .bdue b{display:block;font-size:var(--fs-md)}
-.bdue span:not(.metic){display:block;font-size:var(--fs-xs);color:var(--fg-3);margin-top:2px}
+.bdue span:not(.metic){display:block;font-size:var(--fs-xs);color:var(--fg-2);margin-top:2px}
+.bdue .bdue-ic{position:relative;color:var(--acc-health)}
+.bdue .bdue-bang{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;font-style:normal;font-weight:800;box-shadow:0 0 0 1px var(--bdue-bg)}
+.bdue .bdue-day{display:block;font-style:normal;font-size:var(--fs-xs);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--fg);line-height:16px;margin-bottom:2px}
 .bhead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
 .bhead b{display:block;font-family:var(--font-brand);font-size:30px;font-weight:800;line-height:1}
 .bhead b small{font-family:inherit;font-size:var(--fs-sm);font-weight:600;color:var(--fg-3)}
@@ -675,7 +728,7 @@ button.bpslot{font:inherit;padding:0}
 .bpohead h3{margin:0}
 .btn.sm.bpgo{min-height:var(--tap)}
 .bfneed{margin:0}
-.fava{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;overflow:hidden;background:var(--tile-2);color:var(--fg-2);font-weight:600;font-size:var(--fs-sm)}
+.fava{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:var(--ava-r);overflow:hidden;background:var(--ava-bg);box-shadow:var(--ava-edge);color:var(--fg);font-weight:600;font-size:var(--fs-sm)}
 .fava img{width:100%;height:100%;object-fit:cover}
 /* A person's row (friends): the larger avatar, and actions that keep their size so the name shortens instead */
 .fava.fava-lg{width:var(--ava-lg);height:var(--ava-lg);font-size:var(--fs-xl)}
@@ -775,17 +828,19 @@ button.bpslot{font:inherit;padding:0}
 .spempty>i{font-style:normal;color:var(--fg-3)}
 .spempty .grow{display:flex;flex-direction:column;gap:2px}
 .spcard{padding:6px 16px 14px}
-.sprow{display:grid;grid-template-columns:46px 1fr 32px 40px;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sprow{display:grid;grid-template-columns:46px 1fr auto;align-items:center;gap:10px;padding:var(--sp-1) 0;border-bottom:1px solid var(--line)}
 .sptime{font-size:var(--fs-sm);font-weight:600;color:var(--fg-3)}
 .sptime.late{color:var(--warn)}
 .spname{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:0;border:0;background:none;text-align:left;color:var(--fg);min-height:0}
 .spname b{font-size:var(--fs-md);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .spname span{font-size:var(--fs-xs);color:var(--fg-3)}
-.spno,.spck{display:flex;align-items:center;justify-content:center;padding:0;min-height:0;border:0;border-radius:50%;color:var(--fg-3);background:var(--ctl)}
-.spno{width:32px;height:32px}
-.spck{width:40px;height:40px}
-.spno[aria-pressed="true"]{background:color-mix(in srgb,var(--bad) 22%,var(--ctl));color:var(--bad)}
-.spck[aria-pressed="true"]{background:var(--ok);color:#06210f}
+/* Skipped | Taken: one segmented pair, the kit switch's strip and radii (--seg-r outside, --r-sm inside),
+   44 px halves; only the answer given lights up — ok for taken, bad for skipped (Ivan, 20 Dec, variant B) */
+.spseg{display:flex;gap:2px;padding:var(--seg-in);border-radius:var(--seg-r);background:var(--ctl)}
+.spno,.spck{display:flex;align-items:center;justify-content:center;width:var(--tap);height:var(--tap);min-height:0;padding:0;border:0;
+  border-radius:var(--r-sm);background:none;color:var(--fg-3)}
+.spno[aria-pressed="true"]{background:var(--seg-on);color:var(--bad)}
+.spck[aria-pressed="true"]{background:var(--ok);color:var(--ok-ink)}
 .sprow.on .spname b{color:var(--fg-2)}
 .spwarn{display:flex;align-items:center;gap:6px;width:100%;margin-top:10px;padding:8px 10px;border:0;border-radius:10px;background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);font-size:var(--fs-xs);text-align:left;min-height:0}
 .spfoot{display:flex;gap:8px;margin-top:12px}
@@ -847,9 +902,33 @@ button.bpslot{font:inherit;padding:0}
 .spcmp b.up{color:var(--ok)}
 .setsec{margin:22px 4px 8px;font-size:var(--fs-xs);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3)}
 .setsec:first-of-type{margin-top:4px}
+/* Settings and its sections are screens since 20 Dec (Ivan: «Попереднє меню тоді не має напевно бути попапом»):
+   a screen's rules hold on them — every tap 44 px, two cards never glued together. The rows keep their height:
+   a field or a button that grows to 44 px takes the room from its row's padding. */
+.setpage>.card+.card{margin-top:var(--sp-2)}
+.setpage .setrow2 .btn.sm,.setpage .idv .btn.sm{min-height:var(--tap)}
+.setpage .setcard .istep{height:var(--tap)}
+.setpage .setcard .istep button{height:var(--tap)}
+.setpage .avalink{min-height:var(--tap)}
+.setpage .idlist .idrow{padding-top:4px;padding-bottom:4px}
+.setpage .idv input,.setpage .idv .dtbtn{min-height:var(--tap)}
+.setpage .idnum input{min-width:var(--tap)}
+.setpage .idv.idnum{align-items:center}
+/* The kit's switch (uiSeg) on the Settings screens keeps the look its rows had as .seg: a raised grey pill */
+.setpage .k-seg{padding:3px;border-radius:12px;width:100%}
+.setpage .k-segrow{grid-auto-columns:minmax(0,1fr)}
+.setpage .k-segrow>button{border-radius:9px;padding:0 10px;color:var(--fg-2)}
+.setpage .k-segrow>button[aria-selected="true"]{background:var(--seg-on);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.setpage .k-segstrip.moving .k-segrow>button[aria-selected="true"]{box-shadow:none}
+.setpage .k-segpill{background:var(--seg-on);border-radius:9px}
+.setpage .k-segrow>button:disabled{opacity:.45}
 .sheet .setcard{background:var(--tile-2);padding:4px 16px}
 .setinline{display:flex;align-items:center;gap:12px}
 .setinline>span:first-child{flex:1}
+/* A row with its explanation under it (Settings · Private, «Спільні закономірності»): the hairline goes under the
+   explanation, not between them (Ivan, 20 Dec: «треба зробити відступ від лінії, вона прилипла»). */
+.setrow2.setinline:has(+p.tiny){border-bottom:0;padding-bottom:var(--sp-3)}
+.setrow2.setinline+p.tiny{padding-bottom:var(--sp-3);border-bottom:1px solid var(--line)}
 .sheet .setinline .istep,.setinline .istep{display:flex;width:auto}
 .setinline b{min-width:48px;text-align:right;font-family:var(--font-brand);font-weight:700;font-size:var(--fs-md)}
 .mehead{cursor:pointer}
@@ -859,7 +938,7 @@ button.bpslot{font:inherit;padding:0}
 .idsum b{display:block;font-size:var(--fs-md);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .idsum small{display:block;font-size:var(--fs-sm);color:var(--fg-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .idsum svg{color:var(--fg-3);flex:none}
-.idav{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--ctl);font-weight:700;font-size:18px}
+.idav{flex:none;width:44px;height:44px;border-radius:var(--ava-r);display:grid;place-items:center;background:var(--ava-bg);box-shadow:var(--ava-edge);color:var(--fg);font-weight:700;font-size:18px}
 .idrow{display:flex;align-items:center;gap:12px;min-height:52px;padding:12px 16px;border-bottom:1px solid var(--line)}
 .idlist .idrow{width:100%;margin:0;padding:12px 16px;text-align:left;color:var(--fg);font:inherit;font-size:var(--fs-md);justify-content:flex-start;border-radius:0;background:none;min-height:52px}
 .idrowv{flex-direction:row!important;align-items:center;gap:8px}
@@ -1340,6 +1419,99 @@ html.chat-open nav.tabbar,html.chat-open #wbar{display:none!important}
 .cl-pick{padding-bottom:var(--sp-4)}
 .fava.cl-ava{width:56px;height:56px;font-size:var(--fs-lg)}
 .cl-thrd .fava.cl-ava{width:52px;height:52px}
+/* Friend competitions (ui/screen-compete.js; Ivan 20 Dec: Compare A, Board B, the week result r3-4).
+   Avatars are the shared ones (avaFor, .fava): their shape and look come from there alone. No bars in Compare; percent only on the board. */
+.cp-week{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-2);font-size:var(--fs-sm);color:var(--fg-2)}
+.cp-quiet{margin:0;font-size:var(--fs-sm);color:var(--fg-2)}
+.cp-expl{margin:0;font-size:var(--fs-sm);color:var(--fg-2)}
+.cp-pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:var(--sp-2);padding:var(--sp-4) var(--sp-3) 0;background:var(--tile);border-radius:var(--r);overflow:hidden}
+.cp-pod.cp-pod2{grid-template-columns:repeat(2,minmax(0,1fr))}.cp-pod.cp-pod1{grid-template-columns:minmax(0,1fr)}
+.cp-pc{display:flex;flex-direction:column;align-items:center;gap:var(--sp-1);min-width:0}
+.cp-pc .fava{width:52px;height:52px;font-size:var(--fs-md)}
+.cp-pc.p1 .fava{width:64px;height:64px;font-size:var(--fs-lg)}
+.cp-pc b{font-size:var(--fs-sm);font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-pc .pv{font-size:var(--fs-lg);font-weight:700;font-variant-numeric:tabular-nums}
+.cp-pc .cp-pu{font-size:var(--fs-xs);color:var(--fg-2);text-align:center}
+.cp-step{width:100%;height:32px;margin-top:var(--sp-2);border-radius:var(--r-sm) var(--r-sm) 0 0;background:var(--tile-2);display:grid;place-items:start center;padding-top:var(--sp-2);font-weight:700;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.cp-pc.p1 .cp-step{height:72px}.cp-pc.p2 .cp-step{height:48px}
+.cp-me{display:flex;flex-direction:column;gap:var(--sp-4);padding:var(--sp-5) var(--sp-4);background:var(--tile);border-radius:var(--r)}
+.cp-meh{display:flex;align-items:center;gap:var(--sp-4)}
+.cp-meh .grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.cp-meh b{font-size:var(--fs-lg);font-weight:600}
+.cp-meh span{font-size:var(--fs-sm);color:var(--fg-2)}
+.cp-meh .cp-place{align-self:flex-start;padding:4px 10px;border-radius:var(--r-sm);background:var(--ctl);font-weight:600;color:var(--fg)}
+.cp-ring{flex:none;display:grid;width:96px;height:96px}
+.cp-ring svg,.cp-ring b{grid-area:1/1}
+.cp-ring svg{width:96px;height:96px}
+.cp-ring circle{fill:none;stroke-width:8}
+.cp-ring .tr{stroke:var(--meter-track)}
+.cp-ring .fl{stroke:var(--hi);stroke-linecap:round}
+.cp-ring b{place-self:center;font-size:var(--fs-xl);font-weight:700;font-variant-numeric:tabular-nums}
+.cp-fig{flex:none;width:96px;text-align:center;font-family:var(--font-brand);font-size:var(--fs-2xl);font-weight:800;font-variant-numeric:tabular-nums;color:var(--fg)}
+.cp-fig small{display:block;font-family:var(--font-ui);font-size:var(--fs-xs);font-weight:500;color:var(--fg-2)}
+.cp-need{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-3);border-radius:var(--r-sm);background:var(--tile-2)}
+.cp-need .k-ic{color:var(--hi)}
+.cp-need span{min-width:0}
+.cp-need b{display:block;font-size:var(--fs-md);font-weight:600}
+.cp-need small{font-size:var(--fs-xs);color:var(--fg-2)}
+.cp-more{display:flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:var(--tap);width:100%;border:0;border-radius:var(--r);background:var(--tile);color:var(--fg);font:inherit;font-weight:600;font-size:var(--fs-md)}
+.cp-more svg{color:var(--fg-2)}
+.cp-rk{display:flex;align-items:center;gap:var(--sp-3);min-height:56px;padding:var(--sp-2) var(--sp-4);border-bottom:1px solid var(--line)}
+.cp-rk:last-child{border-bottom:0}
+.cp-rk.me{background:var(--tile-2)}
+/* your highlighted row is the avatar's own grey: a hairline keeps it visible without touching its look */
+.cp-rk.me .fava{box-shadow:0 0 0 1px var(--line-strong)}
+.cp-n{flex:none;width:24px;text-align:center;font-weight:700;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.cp-rk .fava{width:36px;height:36px}
+.cp-rm{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.cp-rm b{font-weight:500;font-size:var(--fs-md);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-rm small{font-size:var(--fs-xs);color:var(--fg-2)}
+.cp-m{height:4px;border-radius:999px;background:var(--meter-track);overflow:hidden}
+.cp-m i{display:block;height:100%;background:var(--hi);border-radius:999px}
+.cp-pct{flex:none;font-size:var(--fs-lg);font-weight:700;font-variant-numeric:tabular-nums;min-width:56px;text-align:right}
+.cp-ask{display:flex;flex-direction:column;gap:var(--sp-3);padding:var(--sp-4);background:var(--tile);border-radius:var(--r)}
+.cp-askh{display:flex;align-items:center;gap:var(--sp-3)}
+.cp-askh .k-ic{color:var(--hi)}
+.cp-askh b{font-size:var(--fs-lg);font-weight:600}
+.cp-ask p{margin:0;font-size:var(--fs-sm);color:var(--fg-2)}
+.cp-ask small{font-size:var(--fs-xs);color:var(--fg-2)}
+.cp-acts{display:flex;gap:var(--sp-2)}
+.cp-acts .k-btn{flex:1}
+.cp-card{display:flex;flex-direction:column;background:var(--tile);border-radius:var(--r);overflow:hidden}
+.cp-hero{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);text-align:center;padding:var(--sp-5) var(--sp-4) var(--sp-4)}
+.cp-tag{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:var(--r-sm);background:var(--ctl);font-size:var(--fs-sm);font-weight:600}
+.cp-tag svg{color:var(--hi)}
+.cp-big{font-family:var(--font-brand);font-size:var(--fs-3xl);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.cp-hero p{margin:0;font-size:var(--fs-md);color:var(--fg-2)}
+.cp-hm{display:block;width:100%;height:10px;border-radius:999px;background:var(--meter-track);overflow:hidden;margin-top:var(--sp-2)}
+.cp-hm i{display:block;height:100%;background:var(--hi);border-radius:999px}
+.cp-wk{font-size:var(--fs-sm);color:var(--fg-2)}
+.cp-resl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2);padding:0 var(--sp-4) var(--sp-4)}
+.cp-resl div{display:flex;flex-direction:column;gap:2px;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-sm);background:var(--tile-2);min-width:0}
+.cp-resl span{font-size:var(--fs-xs);color:var(--fg-2)}
+.cp-resl b{font-size:var(--fs-lg);font-weight:700;font-variant-numeric:tabular-nums}
+@media (max-width:359px){.cp-resl b{font-size:var(--fs-md)}}
+.cp-x{display:block;padding:0 var(--sp-4) var(--sp-4);font-size:var(--fs-xs);color:var(--fg-2);text-align:center}
+.cp-vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:var(--sp-3);padding:var(--sp-2) 0}
+.cp-side{display:flex;flex-direction:column;align-items:center;gap:var(--sp-1);min-width:0}
+.cp-side .fava{width:56px;height:56px;font-size:var(--fs-lg)}
+.cp-side b{font-size:var(--fs-md);font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-side small{font-size:var(--fs-xs);color:var(--fg-2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-vsx{font-size:var(--fs-sm);color:var(--fg-2);font-weight:600}
+.cp-sum{display:flex;flex-direction:column;gap:2px;padding:var(--sp-4);background:var(--tile);border-radius:var(--r)}
+.cp-sum b{font-size:var(--fs-lg);font-weight:600}
+.cp-sum small{font-size:var(--fs-sm);color:var(--fg-2)}
+.cp-cols{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px;gap:var(--sp-2);padding:0 var(--sp-4);font-size:var(--fs-xs);color:var(--fg-2);align-items:center}
+.cp-cols span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-cols span:nth-child(n+2){text-align:right}
+.cp-vr{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px;gap:var(--sp-2);align-items:center;min-height:60px;padding:var(--sp-2) var(--sp-4);border-bottom:1px solid var(--line)}
+.cp-vr:last-child{border-bottom:0}
+.cp-vn{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cp-vn b{font-weight:500;font-size:var(--fs-md);overflow-wrap:anywhere}
+.cp-vn small{font-size:var(--fs-sm);color:var(--fg-2)}
+.cp-vn small.me{color:var(--fg);font-weight:600}
+.cp-v{text-align:right;font-size:var(--fs-lg);font-variant-numeric:tabular-nums;color:var(--fg-2)}
+.cp-v.lead{color:var(--fg);font-weight:700;font-size:var(--fs-xl)}
 /* The post card (ui/screen-crew.js feedCard; Ivan 15 Dec «Ці ок», the Hevy-like feed) */
 .fcard{gap:var(--sp-3);padding:var(--sp-4)}
 .fhead,.ftrow{display:flex;align-items:center;gap:var(--sp-3)}
@@ -1456,7 +1628,7 @@ p.fa-note{margin:0;color:var(--fg-3);font-size:var(--fs-xs);text-align:center}
 .hstrip.cl-strip{gap:var(--sp-3);scroll-padding:0;overflow-y:hidden;margin:0;padding:0 0 var(--sp-1)}
 .cl-chip{flex:none;display:flex;flex-direction:column;align-items:center;gap:var(--sp-1);width:64px;padding:0;background:none;color:var(--fg);font:inherit;scroll-snap-align:start}
 .cl-chipnm{max-width:64px;font-size:var(--fs-xs);color:var(--fg-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cl-plus{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--ctl);color:var(--fg)}
+.cl-plus{display:grid;place-items:center;width:56px;height:56px;border-radius:var(--ava-r);background:var(--ava-bg);box-shadow:var(--ava-edge);color:var(--fg)}
 .cl-face{display:grid;flex:none}
 .cl-face>*{grid-area:1/1}
 /* Add a friend and the invite sheet */
@@ -1467,8 +1639,20 @@ p.fa-note{margin:0;color:var(--fg-3);font-size:var(--fs-xs);text-align:center}
 .cl-link{margin:0;font-size:var(--fs-xs);color:var(--fg-2);word-break:break-all;text-align:center}
 .cl-invacts{display:flex;gap:var(--sp-2)}
 .cl-invacts .k-btn{flex:1 1 0;min-width:0}
-.cl-dot{align-self:end;justify-self:end;width:14px;height:14px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 2px var(--bg)}
-.cl-thrd .cl-dot{box-shadow:0 0 0 2px var(--tile)}
+/* The online mark: one rule for every face (Ivan, 20 Dec: «Воно має бути всюди виглядати адекватно»). A rounded square
+   in the bottom-right corner, a quarter of the face (10–16 px), always above the face and fully opaque. Its ring is a
+   notch cut out of the face (a mask), so it shows whatever surface is behind — page, card or sheet, dark or light —
+   instead of a ring painted in one guessed colour. The face is masked only when it carries a mark. */
+.cl-face{--dot:clamp(10px,26%,16px);--dot-gap:2.5px}
+.cl-dot{position:relative;z-index:1;align-self:end;justify-self:end;width:var(--dot);height:auto;aspect-ratio:1;border-radius:30%;background:var(--ok);opacity:1}
+.cl-face:has(>.cl-dot)>.fava{
+  -webkit-mask-image:linear-gradient(#000 0 0),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect width='10' height='10' rx='3.6'/%3E%3C/svg%3E");
+          mask-image:linear-gradient(#000 0 0),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect width='10' height='10' rx='3.6'/%3E%3C/svg%3E");
+  -webkit-mask-size:100% 100%,calc(var(--dot) + 2 * var(--dot-gap)) calc(var(--dot) + 2 * var(--dot-gap));
+          mask-size:100% 100%,calc(var(--dot) + 2 * var(--dot-gap)) calc(var(--dot) + 2 * var(--dot-gap));
+  -webkit-mask-position:0 0,right calc(-1 * var(--dot-gap)) bottom calc(-1 * var(--dot-gap));
+          mask-position:0 0,right calc(-1 * var(--dot-gap)) bottom calc(-1 * var(--dot-gap));
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-composite:xor;mask-composite:exclude}
 .fava.cl-headava{width:36px;height:36px;font-size:var(--fs-sm)}
 .cl-runava .fava.cl-ava{width:28px;height:28px;font-size:var(--fs-xs)}
 .cl-who{min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -1515,7 +1699,7 @@ p.fa-note{margin:0;color:var(--fg-3);font-size:var(--fs-xs);text-align:center}
 .cl-phero .fava.cl-pava{width:96px;height:96px;font-size:var(--fs-xl)}
 .cl-pname{font-family:var(--font-display);font-size:var(--fs-xl);font-weight:800;max-width:100%;overflow-wrap:anywhere}
 .cl-pstat{display:flex;align-items:center;gap:6px;font-size:var(--fs-sm);color:var(--fg-3)}
-.cl-pdot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.cl-pdot{width:8px;height:8px;border-radius:30%;background:var(--ok)}
 .cl-bubs{display:flex;flex-direction:column;gap:2px;max-width:78%;min-width:0}
 .cl-run.me .cl-bubs{align-items:flex-end}
 .cl-run.you .cl-bubs{align-items:flex-start}
@@ -1760,12 +1944,26 @@ body.search-open nav.tabbar{display:none}
 .mehead{display:flex;align-items:center;gap:16px;margin-top:6px}
 .meava,.idav{position:relative}
 .meava.hasimg,.idav.hasimg{background:var(--ctl);overflow:visible}
-.meava img,.idav img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+/* An avatar with no photo: a person's outline on one of eight gradients in one muted family, the same one for
+   the same person (data/avatars.js avaTint). A soft light from the
+   top left and a hairline keep it a designed tile on any page, light or dark. */
+:is(.fava,.meava,.idav):is(.ag0,.ag1,.ag2,.ag3,.ag4,.ag5,.ag6,.ag7){--ag:#92703C,#2E4A6B;overflow:hidden;color:#fff;
+  background:radial-gradient(120% 90% at 22% 12%,rgba(255,255,255,.20),rgba(255,255,255,0) 60%),linear-gradient(135deg,var(--ag));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),0 0 0 .5px var(--line-strong)}
+:is(.fava,.meava,.idav).ag1{--ag:#7457A3,#A24E6C}
+:is(.fava,.meava,.idav).ag2{--ag:#2F7676,#3D4A8F}
+:is(.fava,.meava,.idav).ag3{--ag:#B0614A,#6B3F6E}
+:is(.fava,.meava,.idav).ag4{--ag:#47799A,#3B4656}
+:is(.fava,.meava,.idav).ag5{--ag:#87703F,#2F6E73}
+:is(.fava,.meava,.idav).ag6{--ag:#7A66A8,#2B3A67}
+:is(.fava,.meava,.idav).ag7{--ag:#A8634A,#7A3B55}
+.avasil{display:block;width:100%;height:100%;fill:rgba(255,255,255,.88);filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.18))}
+.meava img,.idav img{width:100%;height:100%;border-radius:var(--ava-r);object-fit:cover;display:block}
 button.meava{padding:0;border:0;cursor:pointer}
 .avaedit{display:flex;flex-direction:column;align-items:center;gap:10px;margin:2px 0 18px}
 .avaedit .meava{width:88px;height:88px;font-size:30px}
 .avalink{color:var(--hi);min-height:36px;font-weight:600;font-size:var(--fs-md)}
-.meava{width:72px;height:72px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);
+.meava{width:72px;height:72px;border-radius:var(--ava-r);flex:0 0 auto;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);
   font-family:var(--font-brand);font-size:26px;font-weight:800;letter-spacing:-.02em}
 .mehead .grow{min-width:0}
 .mehead b{display:block;font-size:var(--fs-xl);font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2079,9 +2277,8 @@ nav.tabbar button{position:relative}
 nav.tabbar .badge{position:absolute;top:8px;left:50%;margin-left:6px;box-shadow:0 0 0 1px var(--bg)}   /* a thin ring off the icon (Ivan, 20 Dec: «повинна бути тонша обводка») */
 .metile{position:relative}
 .metile>.badge{position:absolute;top:14px;right:14px}
-.crewseg{display:flex;width:100%;margin-bottom:16px}
-.crewseg button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
-.crewseg .badge{height:16px;min-width:16px;font-size:var(--fs-xs);padding:0 4px}
+/* the crew's pinned switch (ui/screen-crew.js crewSeg, the kit's uiScope): a tab's badge sits after its name */
+.crewseg .badge{height:16px;min-width:16px;font-size:var(--fs-xs);padding:0 4px;margin-left:4px}
 .pill .badge{margin-left:6px;height:16px;min-width:16px;font-size:var(--fs-xs)}
 .lrow .badge{flex:0 0 auto}
 .pushnudge{display:flex;flex-direction:column;gap:14px;margin-bottom:14px}
@@ -2783,6 +2980,39 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
 }
 
 
+/* ---- hiding blocks, a screen in edit mode (ui/card-edit.js, Ivan 20 Dec: «одну на всю сторінку… редагувати
+   кожен блок», «щоб воно не відволікало», «Обидва окей») ----
+   One quiet «Edit screen» button at the page's end (Ivan, 21 Dec: «Я в кінці сторінки лишив би, мені здається»);
+   in edit mode each optional block carries an eye on a quiet tile beside its title, and «Set up» where it has
+   settings, a hidden block stays in place at a third of its strength, and Done is the bottom bar.
+   No motion. Each eye is a 44 px tap around a 36 px tile. */
+.ced-foot{display:flex;justify-content:center}
+/* Food's page is a run of cards, not the kit's blocks: the button keeps a block's distance from the last one */
+:not(.k-blk)>.ced-foot{padding-top:var(--sp-4)}
+.ced-foot>.k-btn{color:var(--fg-2);border:1px solid var(--line)}
+.ced-set{flex:none;min-height:var(--tap);padding:0 var(--sp-1);border:0;background:none;color:var(--fg-2);
+  font-family:var(--font-ui);font-size:var(--fs-sm);font-weight:500;letter-spacing:0}
+#view:has(>.k-bar.ced-done),#view:has(.k-bar.ced-done){padding-bottom:0}
+.k-bar.ced-done>.k-btn{flex:1}
+/* Edit mode only: one --sp-2 more under «Готово». Food's day card scrolls under the bar, and at 664 px tall its
+   last line sat 7 px off the button (layout-lint tight); the coordinator chose this over narrowing the lint. */
+.k-bar.ced-done{padding-bottom:calc(var(--sp-3) + var(--sp-2) + var(--safe-b))}
+.ced-sec{display:flex;align-items:center;gap:var(--sp-1)}
+.ced-n{flex:1;min-width:0}
+.ced-row{display:flex;justify-content:flex-end;align-items:center;gap:var(--sp-1)}
+.ced-b{flex:none;width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:var(--fg);padding:0}
+.ced-t{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:var(--ctl)}
+.ced-b[aria-pressed="true"] .ced-t{color:var(--fg-2)}
+.ced-hid{font-family:var(--font-ui);font-size:var(--fs-sm);font-weight:500;letter-spacing:0;color:var(--fg-2)}
+.ced-off{opacity:.34;pointer-events:none}
+.ced-dim{display:contents}
+.ced-dim>*{opacity:.34;pointer-events:none}
+.ced-badge{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--ctl);color:var(--fg)}
+/* a hidden tile stays a button that answers (it shows the tile again), so its words stay legible: the icon
+   fades and the name steps down to the secondary grey */
+.ht-tile.ced-toff .ht-ic{opacity:.34}
+.ht-tile.ced-toff .ht-lb{color:var(--fg-2)}
+.ht-tile.ced-toff .ced-badge{color:var(--fg-2)}
 /* ---- tab shortcuts (ui/tabs.js, Ivan 20 Dec, variant A) ----
    Holding a tab opens an iOS context menu above it: the page blurs under a veil, the bar stays sharp
    above the veil with the held tab lifted and the others dimmed, the menu above both. 262 px wide,
@@ -3765,6 +3995,8 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 .pfratio{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden}
 .pfratio i{background:var(--mk);min-width:2px}
 .pfratiol{margin:0;text-align:center}
+/* a number others confirmed (domain/food-crowd.js): one quiet line, the crew icon, the (i) */
+.pfshared{margin:0;display:flex;align-items:center;gap:var(--sp-2)}
 .pfday{display:flex;flex-direction:column;gap:var(--sp-2)}
 .pfday p{margin:0;color:var(--fg-2)}
 /* The slot under the block is one height whatever it holds — the day's bar
@@ -3793,6 +4025,9 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
    under the page it uncovers, or Back put that page's scroll down to what the shorter body allowed. */
 html:has(#view .k-bar .pfslim){--nav-h:0px}
 html:has(#view .k-bar .pfslim) nav.tabbar{display:none}
+/* a screen in edit mode (ui/card-edit.js): Done is the bottom bar, the tab bar steps aside until it is tapped */
+html:has(#view .k-bar.ced-done){--nav-h:0px}
+html:has(#view .k-bar.ced-done) nav.tabbar{display:none}
 .pfwsh .k-ic{background:var(--bg)}
 .pfnut{border-radius:var(--r);background:var(--tile);padding:0 var(--sp-4)}
 .pfnut summary{min-height:var(--tap);display:flex;align-items:center;font-weight:500;cursor:pointer;list-style:none}
@@ -4170,6 +4405,7 @@ html.pad .sheet{max-height:min(88dvh,calc(var(--vvh,100dvh) - var(--padh,0px) - 
    ease-out on the way back); hidden from taps and VoiceOver once away.
    With reduce-motion it simply goes and comes. */
 nav.tabbar{transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s ease-out,visibility 0s}
+nav.tabbar{translate:0 var(--tblag,0px)}   /* a window iOS left short on return: the bar still stands on the screen's bottom edge (kit.js tabLag) */
 html.kb nav.tabbar{transform:translateY(100%);opacity:0;visibility:hidden;pointer-events:none;
   transition:transform .25s cubic-bezier(.4,0,1,1),opacity .2s ease-in,visibility 0s .25s}
 @media (prefers-reduced-motion:reduce){nav.tabbar,html.kb nav.tabbar{transition:none}}
@@ -4316,6 +4552,42 @@ button.k-tl:active{background:var(--tile-2)}
 .k-segstrip.moving .k-segrow>button[aria-selected="true"]{background:none}
 .k-segrow>button[aria-selected="true"] svg{fill:currentColor;fill-opacity:.28}
 .k-segrow .k-sic{display:inline-flex;flex:none}
+/* A screen's MODE switch (pinned, uiScope: Sport, Food, Analytics) is the tab bar's live tab, at the top (Ivan,
+   21 Dec: «вони візуально непримітні. Їх треба якось виділити кольором… незрозуміло, що виділено»; of four
+   variants «мені напевно подобається варіант B… найадекватніше і схожим на стиль»; «має бути подібна логіка, як і
+   знизу, з подібною анімацією… подібна кольорова гама»). The live mode: its hue tinted over the card by the tab
+   bar's own --acc-pill, a ring and the icon in the hue, the name in --fg. The other modes: the name in --fg-2, the
+   icon in its hue. The pill slides on the tab bar's spring (PILL_SPRING) and the page slides as between tabs
+   (ui/transition.js ntScope). Classic keeps the plain pill, as its tab bar does. The value pickers inside cards
+   and sheets (the plain uiSeg) are not touched.
+   Each sport has its own, brighter hue (Ivan, 21 Dec: «кольори саме функцій повинні бути яскравіші… байк… зелений,
+   як в Garmin», then «Running Red, напевно. Swimming Blue, давай»). Two of them sit close to a judging colour for
+   colour-blind eyes, by Ivan's decision: Bike's green near --ok, Run's crimson near --bad (it leans to pink,
+   #FF4D79 against --bad #FF6B6B, so the two are not the same red). They mark a mode only, never a state. Gym is the
+   Sport area's purple (--acc-train) and Other a magenta; nothing orange (--warn). Food's modes wear one stronger
+   Food hue, Analytics' Overall its area hue. Each hue holds 4.5:1 on the page and a card, and the name on its pill
+   keeps 11:1 or more (dark) / 16:1 (light) — test/seg.test.js. */
+:root{--mode-bike:#5DD16A; --mode-run:#FF4D79; --mode-swim:#4D9DFF; --mode-other:#E072D6; --mode-food:#5CC8F2}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){--mode-bike:#2A7F36; --mode-run:#C4163F; --mode-swim:#1D5FCC; --mode-other:#9E2896; --mode-food:#156E94}
+}
+:root[data-theme="light"]{--mode-bike:#2A7F36; --mode-run:#C4163F; --mode-swim:#1D5FCC; --mode-other:#9E2896; --mode-food:#156E94}
+:root[data-pal="sport"]{--mode-food:var(--acc-food)}
+.k-segbar{--mh:var(--acc)}
+.k-segbar :is(.k-segrow[data-cur="gym"],button[data-v="gym"]){--mh:var(--acc-train)}
+.k-segbar :is(.k-segrow[data-cur="bike"],button[data-v="bike"]){--mh:var(--mode-bike)}
+.k-segbar :is(.k-segrow[data-cur="run"],button[data-v="run"]){--mh:var(--mode-run)}
+.k-segbar :is(.k-segrow[data-cur="swim"],button[data-v="swim"]){--mh:var(--mode-swim)}
+.k-segbar :is(.k-segrow[data-cur="other"],button[data-v="other"]){--mh:var(--mode-other)}
+.k-segbar :is(.k-segrow:is([data-cur="log"],[data-cur="strategy"],[data-cur="recipes"]),button:is([data-v="log"],[data-v="strategy"],[data-v="recipes"])){--mh:var(--mode-food)}
+.k-segbar :is(.k-segrow[data-cur="all"],button[data-v="all"]){--mh:var(--acc-stats)}
+:root:not([data-pal="classic"]) .k-segbar .k-segrow>button{color:var(--fg-2)}
+:root:not([data-pal="classic"]) .k-segbar .k-segrow>button .k-sic{color:var(--mh)}
+:root:not([data-pal="classic"]) .k-segbar .k-segrow>button[aria-selected="true"],
+:root:not([data-pal="classic"]) .k-segbar .k-segpill{color:var(--fg);background:color-mix(in srgb,var(--mh) var(--acc-pill),var(--tile));
+  box-shadow:inset 0 0 0 1.5px var(--mh)}
+:root:not([data-pal="classic"]) .k-segbar .k-segrow>button[aria-selected="true"] svg{fill-opacity:.35}
+:root:not([data-pal="classic"]) .k-segbar .k-segstrip.moving .k-segrow>button[aria-selected="true"]{background:none;box-shadow:none}
 /* Pinned = a row OF the app bar, never a sticky layer of its own (P0, Ivan 12 Dec 00:10: «why does it SHAKE when
    scrolling?»). A second sticky layer under .appbar is composited apart from it on an iPhone and drifts 1–3 px
    against it while the page scrolls — the logger's totals shook the same way and moved into the bar (above) — and
@@ -4355,10 +4627,13 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(env(safe-area-inset-top
 /* The day strip "Today", variant C (Ivan, 20 Dec): small tiles, about two and a third on screen, each
    one button - the icon at the top in its area's hue, the action word, one short line. Hold one to
    drag it (ui/screen-health.js); the lifted tile rises, the others make room. */
-/* The gap is the page's own margin, so a tile snapped to the edge leaves no sliver of the one before it; the
-   spacer at the end lets the last tile snap to the edge too (the same two rules as the cards before). */
-.ht-strip{gap:max(18px,env(safe-area-inset-left,0px));scroll-padding:0 max(18px,env(safe-area-inset-left,0px))}
-.ht-strip::after{content:'';flex:0 0 calc(100% - 146px - max(18px,env(safe-area-inset-left,0px)))}
+/* Tiles a step closer (Ivan, 20 Dec: «дуже великі відступи між іконками… трошки меншими»), and the strip ends
+   at the last tile plus the page margin, no empty room after it («коли ти долистуєш до кінця, у тебе ще місце на
+   дві плитки. Навіщо?»). A tile snaps with the gap before it, so no sliver of the one before shows; the first
+   snaps at the page margin, where it rests. */
+.ht-strip{gap:var(--sp-3);scroll-padding:0}
+.ht-strip>.ht-tile{scroll-margin-left:var(--sp-3)}
+.ht-strip>.ht-tile:first-child{scroll-margin-left:max(18px,env(safe-area-inset-left,0px))}
 .ht-tile{flex:0 0 146px;height:112px;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:space-between;
   padding:14px;border-radius:var(--r);background:var(--tile);color:var(--fg);text-align:left;min-width:0;
   -webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -4488,6 +4763,11 @@ input[data-sug]{color:var(--ph)!important;font-weight:400!important}
   margin-left:calc(-1 * max(18px,env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(18px,env(safe-area-inset-right,0px)));
   padding:var(--sp-3) max(18px,env(safe-area-inset-right,0px)) calc(var(--sp-3) + var(--safe-b)) max(18px,env(safe-area-inset-left,0px));
   background:var(--bg);border-top:1px solid var(--line)}
+/* A bar whose every control is still .k-idle (its Save waits for a change) keeps
+   its place, so nothing jumps when Save appears, but paints nothing and takes
+   no tap: the page scrolls on under it. Ivan, 20 Dec, Add caffeine: «Якийсь
+   чорний блок скролиться який перекриває контент». layout-lint: blank-bar. */
+.k-bar:not(:has(>:not(.k-idle))){background:transparent;border-top-color:transparent;pointer-events:none}
 /* With the keyboard up (iOS lays it over the page) the page gets the
    keyboard's height at its end, so its last line can still be scrolled above
    the bar; 0 otherwise. */
@@ -4800,9 +5080,11 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/age.js"></script>
 <script src="js/data/strings/ai.js"></script>
 <script src="js/data/strings/body.js"></script>
+<script src="js/data/strings/cards.js"></script>
 <script src="js/data/strings/claude.js"></script>
 <script src="js/data/strings/cmp.js"></script>
 <script src="js/data/strings/coach.js"></script>
+<script src="js/data/strings/compete.js"></script>
 <script src="js/data/strings/consent.js"></script>
 <script src="js/data/strings/crew.js"></script>
 <script src="js/data/strings/crewlook.js"></script>
@@ -4874,8 +5156,10 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/bodyfat.js"></script>
 <script src="js/domain/age-policy.js"></script>
 <script src="js/domain/moderation.js"></script>
+<script src="js/domain/compete.js"></script>
 <script src="js/domain/photofat.js"></script>
 <script src="js/domain/food.js"></script>
+<script src="js/domain/food-crowd.js"></script>
 <script src="js/domain/food-kind.js"></script>
 <script src="js/domain/food-junk.js"></script>
 <script src="js/data/foods.js"></script>
@@ -4941,8 +5225,10 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/photo-nsfw.js"></script>
 <script src="js/data/i18n.js"></script>
 <script src="js/data/api.js"></script>
+<script src="js/data/ai-feat.js"></script>
 <script src="js/ui/account.js"></script>
 <script src="js/ui/screen-crew.js"></script>
+<script src="js/ui/screen-compete.js"></script>
 <script src="js/data/pulse.js"></script>
 <script src="js/ui/pulse-ui.js"></script>
 <script src="js/data/research.js"></script>
@@ -4976,6 +5262,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/charts.js"></script>
 <script src="js/ui/body.js"></script>
 <script src="js/ui/icons.js"></script>
+<script src="js/ui/card-edit.js"></script>
 <script src="js/data/eq-icons.js"></script>
 <script src="js/ui/muscle-icon.js"></script>
 <script src="js/ui/swipe-row.js"></script>

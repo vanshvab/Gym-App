@@ -9,6 +9,7 @@
      the list's trash     → asks in the same sheet; Remove takes the entry away, with its tombstone
      a pill ticked in Supplements → on the card's list as a supplement; removed there, the same tick is "not taken"
      the gear's switch    → the card is gone, and still gone after a real reload
+     Add caffeine's back arrow → the newest coffee of the day goes, with its tombstone, and stays gone on reload
 
      node test/caffeine-card.test.js                                            */
 const {boot,must}=require('./probe.js');
@@ -72,9 +73,36 @@ const DAY='2026-12-20';
     is(await p.page.evaluate("ST.food.log.filter(function(e){return e.date===today()}).length"),0,'nothing was copied into the food log');
   });
 
+  /* Ivan, 20 Dec, of the Add caffeine list: «немає змоги мінуснути останнє додане… каву з цього меню»; variant W,
+     «Одобряю»: the Water card's back arrow on each drink logged today. Two coffees (95 mg each, 237 g × 40/100);
+     one tap on the arrow → one coffee, 95 mg less, the entry's tombstone, and still one after a real reload.
+     And + keeps the list on screen. */
+  await t('on Add caffeine, the back arrow takes one coffee of two away, and it stays away after a reload',async()=>{
+    await p.page.evaluate("ST.food.log=ST.food.log.filter(function(e){return e.date!==today()});save()");
+    await p.screen("TAB='food';NAV=[];FDAY=null;cafMoreOpen()",'.cafmore');
+    const row="#view .cafrow:has(.cafadd[onclick=\"cafMoreAdd('coffee')\"])";
+    is(await p.page.$(row+' .cafback'),null,'no arrow before anything is logged');
+    await p.page.click(row+' .cafplus'); await p.page.waitForTimeout(120);
+    is(await p.page.evaluate("NAV.length&&NAV[NAV.length-1].screen"),'cafmore','+ keeps the list on screen');
+    await p.page.click(row+' .cafadd'); await p.page.waitForTimeout(120);
+    is(await mg(),190,'two coffees, 95 + 95');
+    is(await p.page.evaluate("(cafDrinkDay(today()).coffee||[]).length"),2,'two coffees today');
+    must(/2/.test(await p.page.$eval(row+' .k-sub',e=>e.textContent)),'the row did not count today\'s two');
+    const g0=await gone();
+    await p.page.click(row+' .cafback'); await p.page.waitForTimeout(150);
+    is(await mg(),95,'one coffee taken back: 190 − 95');
+    is(await p.page.evaluate("(cafDrinkDay(today()).coffee||[]).length"),1,'one coffee left');
+    is(await gone(),g0+1,'its tombstone');
+    is(await p.page.evaluate("NAV.length&&NAV[NAV.length-1].screen"),'cafmore','the arrow keeps the list on screen');
+    await p.page.reload({waitUntil:'load'}); await p.page.waitForTimeout(700);
+    is(await mg(),95,'still one coffee after a real reload');
+    is(await p.page.evaluate("(cafDrinkDay(today()).coffee||[]).length"),1,'one entry after the reload');
+    await p.page.evaluate("ST.food.log.filter(function(e){return e.date===today()}).forEach(function(e){rmFood(safeId(e.id))})");
+  });
+
   await t('the switch hides the card, and that survives a reload',async()=>{
     await card();
-    await p.page.click('#cafcard .whead .wgear:last-child'); await p.page.waitForSelector('#scrim [role=switch]');
+    await p.page.evaluate("cedStart('food')"); await p.page.click('#cafcard .ced-set'); await p.page.evaluate("viewSet('cards.edit','')"); await p.page.waitForSelector('#scrim [role=switch]');
     await p.page.click('#scrim [role=switch]'); await p.page.waitForTimeout(120);
     await p.page.evaluate('closeSheet()'); await p.page.waitForTimeout(250);
     is(await p.page.$('#cafcard'),null,'gone at once');

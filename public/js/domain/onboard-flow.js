@@ -143,7 +143,8 @@ function obProgram(a,days){
   const m=(a.mins&&a.mins.strength)||null;
   /* Work sets that fit, by the app's one time model (session-time.js, T38/T59): the middle of the range less the
      start, over the minutes a set of a mixed day takes — 3 · 6 · 9 · 14 · 20 for the five ranges. It was 2 min 45 s
-     a set, which promised 6 · 11 · 16 · 24 · 33 against what the model then kept (algorithm audit A1, P1-8). */
+     a set, which promised 6 · 11 · 16 · 24 · 33 against what the model then kept (algorithm audit A1, P1-8).
+     `mins` hands the same middle of the range on, so the program that starts is fitted to the minutes the card counted. */
   const mid={20:25,30:37,45:52,60:75,90:100}[m]||null, cap=mid?Math.max(0,Math.floor((mid-TIME.base)/TIME.perSet.unknown)):null;
   const lvl=(a.level&&a.level.strength)||(obStarter(a)?'new':null);
   /* An emphasis is offered wherever the app has it written: a gym program on two days or more. '' and anything
@@ -153,7 +154,7 @@ function obProgram(a,days){
      the program and differ in how its main lifts are loaded — STYLE below; accessory work stays as it is. */
   const style=a.goal==='strong'?'strength':'hypertrophy';
   const focusable=style==='hypertrophy'&&OB_FOCUS_BASE.indexOf(id)>=0&&per>=2, focus=focusable?obFocusList(a.focus,per):[];
-  return{id,per,why,cap,style,level:lvl||'mid',start:lvl==='new'?'mev':lvl==='adv'?'history':'mev-mav',hold:a.goal==='lose'||a.goal==='keep',focusable,focus,
+  return{id,per,why,cap,mins:mid,style,level:lvl||'mid',start:lvl==='new'?'mev':lvl==='adv'?'history':'mev-mav',hold:a.goal==='lose'||a.goal==='keep',focusable,focus,
     mobSuggest:['bw3','yard3','yard4'].indexOf(id)>=0};
 }
 function obAge(bday,today){

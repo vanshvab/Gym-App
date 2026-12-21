@@ -79,7 +79,7 @@ const ok=(c,what)=>is(!!c,true,what);
 
   /* ---------- where it must not fire ---------- */
   await root('train');
-  await p.evaluate(()=>profileSheet());await p.waitForTimeout(300);
+  await p.evaluate(()=>gymSheet());await p.waitForTimeout(300);     // (Settings, the sheet this was, is a screen since 20 Dec)
   is(await after(()=>swipe(200,400,-150,0)),'train','not under an open sheet');
   await p.evaluate(()=>closeSheet());await p.waitForTimeout(150);
 
@@ -109,7 +109,7 @@ const ok=(c,what)=>is(!!c,true,what);
 
   /* ---------- the sheet still closes on a pull ---------- */
   await root('train');
-  await p.evaluate(()=>profileSheet());await p.waitForTimeout(300);
+  await p.evaluate(()=>gymSheet());await p.waitForTimeout(300);     // (Settings, the sheet this was, is a screen since 20 Dec)
   ok(await p.evaluate(()=>!!document.querySelector('#scrim')),'a sheet opens');
   await p.evaluate(()=>{
     const bar=document.querySelector('.grabwrap'), sh=document.querySelector('.sheet');

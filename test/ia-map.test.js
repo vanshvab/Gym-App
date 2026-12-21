@@ -58,13 +58,20 @@ const SCREEN_OF={
   /* Location in the profile (Ivan, 14 Dec): its screen, searches, its two questions, and Settings signed in */
   location:'loc','location-proposed':'loc','search-city':'search','search-country':'search',
   'sheet:location still here':'loc','sheet:location remove':'loc','sheet:settings signed in':'setSheet','sheet:profile signed in':'idSheet',
+  /* Settings and its sections, screens since 20 Dec (Ivan: «Попереднє меню тоді не має напевно бути попапом») */
+  'settings signed in':'settings','profile signed in':'setId','notifications signed in':'setNotif',
   /* the Feed signed in, Find athletes, the one-time «Хто бачить твої тренування» (Ivan, 15 Dec) */
   'crew-feed':'crew',athletes:'athletes',post:'post','sheet:vis first':'visSheet','sheet:vis teen':'visSheet',
+  /* friend competitions (Ivan, 20 Dec; ui/screen-compete.js) */
+  compete:'compete','compete-all':'compete','compete-grow':'compete','compete-result':'compete',vs:'vs','sheet:plan share':'cpShareSheet',
   'sheet:food unit':'pfUnitSheet','sheet:food unit pack':'pfUnitSheet','sheet:food dri':'pfDriInfo',
   /* Share workout (Ivan, 15 Dec): the sheet opens over the finish screen and lives where it does */
   'sheet:share workout':'finish',
   /* Settings → Tab shortcuts (Ivan, 20 Dec, variant A; ui/tabs.js) */
   'nd-tabsc':'tabsc',
+  /* a screen in edit mode (ui/card-edit.js, Ivan 20 Dec): the same screen, its blocks with an eye; Health's gear
+     and eyes live on Health (`body` is its route in ia.md § 8), Food's on the diary */
+  'nd-health':'body','nd-health-edit':'body','nd-food-log':'viewFood','nd-food-edit':'viewFood',
   /* the caffeine card (Ivan, 20 Dec): the card on the diary, its list and its gear */
   'food-caffeine':'viewFood','sheet:caffeine':'caffeineInfo','sheet:caffeine card':'cafGear'
 };

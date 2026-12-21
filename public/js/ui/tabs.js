@@ -136,6 +136,8 @@ function tabsArea(root){
    pill slides and changes width to the next tab on a spring, and the other
    icons slide to their new places (each animated from where it was: FLIP).
    With reduce-motion everything simply stands in its new place. */
+/* The live pill's spring: the tab bar's pill and a screen's mode switch (kit.js segSettle) move on the same one. */
+const PILL_SPRING={duration:460,easing:'cubic-bezier(.34,1.3,.5,1)'};
 function tabsMark(bar,t,cap,fresh){
   const btns=[].slice.call(bar.querySelectorAll('button[data-tab]'));
   const calm=typeof matchMedia!=='function'||matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -159,7 +161,7 @@ function tabsMark(bar,t,cap,fresh){
   const to='translateX('+Math.round(ar.left-nr.left)+'px)', w=Math.round(ar.width)+'px';
   pill.style.opacity='1';pill.style.width=w;pill.style.transform=to;
   if(!anim||!moved||!pw||pw.width<1)return;
-  const spring={duration:460,easing:'cubic-bezier(.34,1.3,.5,1)'};
+  const spring=PILL_SPRING;
   pill.animate([{transform:'translateX('+Math.round(pw.left-nr.left)+'px)',width:Math.round(pw.width)+'px'},{transform:to,width:w}],spring);
   btns.forEach(function(b,i){const dx=was[i]-b.getBoundingClientRect().left;
     if(Math.abs(dx)>0.5)b.animate([{transform:'translateX('+dx+'px)'},{transform:'none'}],spring)});

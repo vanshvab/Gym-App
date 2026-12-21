@@ -31,8 +31,10 @@ async function run(lang){
   const p=await boot({lang,seed:'lifter',state:SEED});
   if(!p)return null;
   const o={lang};
-  /* the water settings are a screen behind the card's gear since 14 Dec (they take typing) */
-  await p.screen("TAB='food';NAV=[]",'.wcard .wgear');
+  /* the water settings are a screen since 14 Dec (they take typing), reached from the Food screen's edit
+     mode since 21 Dec (Ivan: «Я в кінці сторінки лишив би, мені здається») */
+  await p.screen("TAB='food';NAV=[];viewSet('cards.edit','food')",'.wcard .ced-set');
+  await p.page.evaluate("viewSet('cards.edit','')");
   await p.screen("waterOpen()",'.wscr #w_goal');
   const idleW=()=>p.page.evaluate(()=>{const b=document.querySelector('.k-screen [data-save]');return b?b.classList.contains('k-idle'):null});
   o.w0=await idleW();

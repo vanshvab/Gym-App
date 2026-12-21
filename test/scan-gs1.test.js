@@ -97,7 +97,7 @@ function check(data){let s=0;const d=data.split('').reverse();d.forEach((c,i)=>{
     portion:null,name:'Norfersk Karbonadedeig',pack:null,confidence:{kj:.95,kcal:.95,fat:.95,sat:.95,carbs:.95,sugar:.95,fiber:0,protein:.95,salt:.95}});
   await pg.route(/world\.openfoodfacts\.org\/api\/v2\/product/,r=>r.fulfill({status:404,contentType:'application/json',
     body:JSON.stringify({code:N,status:0,status_verbose:'product not found'})}));
-  await pg.route('**/api/food/label',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({text:LABEL,provider:'deepseek',model:'deepseek-flash'})}));
+  await pg.route('**/api/food/label',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({text:LABEL,provider:'claude',model:'claude-haiku-5-5'})}));
   await t('a code the database does not know opens the camera on Label, with the code kept and said',async()=>{
     await pg.evaluate(n=>{ST.food.custom=(ST.food.custom||[]).filter(x=>x.code!==n);NAV=[];setTab('food');lookupCode(n)},N);
     await pg.waitForTimeout(800);

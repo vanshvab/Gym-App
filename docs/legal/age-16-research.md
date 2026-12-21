@@ -20,7 +20,6 @@ with those hosts allowed, should read the unverified sources before launch.
   compliance. This is the biggest product change.
 - **Must stay 18+:**
   - any body photo leaving the phone, whether to a coach or to an AI;
-  - DeepSeek (China);
   - a calorie deficit (already closed under 18 in onboarding);
   - local offers and marketing (off below 18).
 
@@ -240,9 +239,6 @@ with those hosts allowed, should read the unverified sources before launch.
   irrelevant. For comparison, Hevy itself is 16+ (Q9).
 - **Cloudflare (and Resend).** Processors under their DPAs. I found no age term binding the customer, but did not read
   their terms (unverified). Nothing changes beyond the DPIA and the record of processing.
-- **DeepSeek (China).** Not asked, but it matters. Sending a minor's food photos to a country without an adequacy
-  decision is the hardest transfer to defend. **Keep DeepSeek off for under-18s**; `docs/legal-questions.md` Q6 is
-  still open.
 
 ### 8. Anything else when lowering 18 → 16
 
@@ -338,7 +334,6 @@ with those hosts allowed, should read the unverified sources before launch.
    - the safety system prompt and the eating-disorder guard in the AI chat;
    - moderation and a report button in the AI chat;
    - local offers off and not offered;
-   - DeepSeek not called;
    - the teen nutrient and sleep references.
 8. User-generated content (friends, crew, coach messages): report, block, and a filter for objectionable content
    (Apple 1.2). Check that this exists for every place a person can write to another.
@@ -348,7 +343,6 @@ with those hosts allowed, should read the unverified sources before launch.
 
 - Body-fat estimate from photos (AI). Already enforced in `worker/body-ai.js`.
 - Sharing body or progress photos with a coach: the coach photo route refuses when the athlete is under 18.
-- DeepSeek features (China transfer).
 - A calorie deficit. Already enforced in `domain/onboard-flow.js`.
 - Local offers, and any later marketing or ads.
 - Paid features, coaching that costs money, and being a coach (a coach accepts terms with obligations).

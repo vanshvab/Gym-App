@@ -8,15 +8,16 @@
          brief as its system prompt;
      17  as 16, and: no body-photo AI (the server says no even when the phone
          claims an adult's year), no calorie deficit (a cut becomes maintenance),
-         no coach role, no paid features, no local offers, no DeepSeek, no
-         Claude connector;
-     18  unchanged: no brief, DeepSeek still the fallback, a cut is a cut.
+         no coach role, no paid features, no local offers, no Claude connector;
+     18  unchanged: no brief, a cut is a cut.
+   At every age AI requests go only to Anthropic: nothing is sent to any other
+   host, even with another provider's key and model in the settings.
    The ages are worked out here from today's date, by hand: a person born N
    years and one day ago is N.
 
    The phone half runs the real domain files in a VM; the server half is the
    real Worker over the real schema (test/worker-harness.js), with Anthropic's
-   and DeepSeek's answers stood in and every request they would get recorded.
+   answers stood in and every request to any host recorded.
 
      node test/age-16.test.js                                                */
 const fs=require('fs'),path=require('path'),vm=require('vm');
@@ -28,10 +29,13 @@ async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){conso
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 
-/* The date of birth of someone who turned `n` yesterday (UTC). */
-function bdayOf(n){const d=new Date();d.setUTCHours(12,0,0,0);d.setUTCFullYear(d.getUTCFullYear()-n);d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)}
+/* The date of birth of someone who turned `n` yesterday, on the phone's own
+   calendar: ageNow() counts birthdays by the local date, so between local
+   midnight and UTC midnight a UTC date here was a day off (red 20 Dec, 23:05 UTC). */
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function bdayOf(n){const d=new Date();d.setHours(12,0,0,0);d.setFullYear(d.getFullYear()-n);d.setDate(d.getDate()-1);return ymd(d)}
 /* ... and of someone who turns `n` tomorrow: still n-1. */
-function bdayBefore(n){const d=new Date();d.setUTCHours(12,0,0,0);d.setUTCFullYear(d.getUTCFullYear()-n);d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10)}
+function bdayBefore(n){const d=new Date();d.setHours(12,0,0,0);d.setFullYear(d.getFullYear()-n);d.setDate(d.getDate()+1);return ymd(d)}
 
 /* ---------- the phone: the real domain files ---------- */
 const DOMAIN=['core/dates.js','core/store.js','core/drafts.js','core/private.js',
@@ -61,25 +65,24 @@ function phone(bday,cl){
   return X;
 }
 
-/* ---------- the server: Anthropic and DeepSeek, stood in ---------- */
+/* ---------- the server: Anthropic stood in; any other host is recorded ---------- */
 const SENT=[]; let DOWN={};
 async function net(url,init){
-  const who=/anthropic/.test(url)?'claude':/deepseek/.test(url)?'deepseek':null;
-  if(!who)throw new Error('unexpected host '+url);
+  const who=/^https:\/\/api\.anthropic\.com\//.test(url)?'claude':'other';
   const body=JSON.parse(init.body); SENT.push({who,body});
+  if(who!=='claude')throw new Error('unexpected host '+url);
   if(DOWN[who])return new Response(JSON.stringify({type:'error',error:{type:'overloaded_error',message:'x'}}),{status:529});
   const text=REPLY;
   if(who==='claude')return new Response(JSON.stringify({id:'msg_1',type:'message',role:'assistant',model:body.model,
     content:[{type:'text',text}],stop_reason:'end_turn',usage:{input_tokens:900,output_tokens:40}}),{status:200});
-  return new Response(JSON.stringify({choices:[{message:{content:text}}],usage:{prompt_tokens:900,completion_tokens:40}}),{status:200});
 }
 let REPLY='Add one set a week and keep the rest as it is.';
 const BRIEF=n=>({brief:{code:'vol_low_'+n,k:'info',title:'Chest',line:'Chest got 4 sets this week',nums:[{l:'sets',v:4}]},lang:'en'});
 const BRIEF_SYSTEM_MARK='may be 16 or 17 years old';
 
 (async function(){
-  const W=await H.boot({net,env:{AI_IMPORT_KEY:'sk-c',AI_IMPORT_MODEL:'claude-haiku-5-5',DEEPSEEK_API_KEY:'sk-d',DEEPSEEK_MODEL:'deepseek-flash',
-    AI_PROVIDERS:'claude,deepseek',AI_STRONG_DAY:'1000',AI_BURST_MIN:'1000',AI_BURST_HOUR:'1000'}});
+  const W=await H.boot({net,env:{AI_IMPORT_KEY:'sk-c',AI_IMPORT_MODEL:'claude-haiku-5-5',OTHER_API_KEY:'sk-o',OTHER_MODEL:'other-model',
+    AI_PROVIDERS:'claude,other',AI_STRONG_DAY:'1000',AI_BURST_MIN:'1000',AI_BURST_HOUR:'1000'}});
   const u15=W.user('fifteen','F',{bday:bdayOf(15)}), u16=W.user('sixteen','S',{bday:bdayOf(16)}),
     u17=W.user('seventeen','T',{bday:bdayOf(17)}), u18=W.user('eighteen','E',{bday:bdayOf(18)}),
     nobody=W.user('noanswer','N',{age:false}), under=W.user('underdecl','U',{decl:0,born:null});
@@ -114,11 +117,11 @@ const BRIEF_SYSTEM_MARK='may be 16 or 17 years old';
     is(r.data.text,REPLY); is(sent.length,1); is(sent[0].who,'claude');
     ok(String(sent[0].body.system||'').indexOf(BRIEF_SYSTEM_MARK)>=0,'no brief in '+JSON.stringify(sent[0].body.system));
   });
-  await t('16: no DeepSeek even when Claude is down (the answer is "down", not a call to China)',async()=>{
+  await t('16: no other host even when Claude is down (the answer is "down", not a call elsewhere)',async()=>{
     DOWN={claude:true}; const {r,sent}=await explain(u16,4); DOWN={};
     is(r.data.off,true); ok(sent.every(s=>s.who==='claude'),'went to '+sent.map(s=>s.who));
   });
-  await t('16: a food label meant for DeepSeek is read by Claude, with the brief',async()=>{
+  await t('16: a food label is read by Claude, with the brief',async()=>{
     const k=SENT.length;
     const JPG=fs.readFileSync(path.join(__dirname,'fixtures','avatar-256.jpg')).toString('base64');
     await W.call('POST','food/label',{step:1,image:'data:image/jpeg;base64,'+JPG},u16);
@@ -151,9 +154,9 @@ const BRIEF_SYSTEM_MARK='may be 16 or 17 years old';
     const r=X.startPhase({kind:'cut'}); is(r.phase.kind,'maintain'); is(r.swapped,true);
     X.planPhase({kind:'cut',start:X.addDays(X.today(),7)}); is(X.curPhase().next.kind,'maintain');
   });
-  await t('17: no coach role, no paid features, no coach photos, no DeepSeek, no Claude connector',async()=>{
+  await t('17: no coach role, no paid features, no coach photos, no Claude connector',async()=>{
     const X=phone(bdayOf(17));
-    for(const w of ['coach','paid','coachPhotos','deepseek','claude','bodyPhotoAI','deficit','offers'])is(X.ageAllowsNow(w),false,w);
+    for(const w of ['coach','paid','coachPhotos','claude','bodyPhotoAI','deficit','offers'])is(X.ageAllowsNow(w),false,w);
     is(X.ageAllowsNow('aiChat'),true,'aiChat'); is(X.ageAllowsNow('app'),true,'app');
   });
   await t('17: local offers off, whatever the switch said',async()=>{
@@ -176,9 +179,9 @@ const BRIEF_SYSTEM_MARK='may be 16 or 17 years old';
     const {r,sent}=await explain(u18,8); is(r.data.text,REPLY); is(sent.length,1);
     is(sent[0].body.system,undefined);
   });
-  await t('18: DeepSeek is still the fallback when Claude is down',async()=>{
-    DOWN={claude:true}; const {sent}=await explain(u18,9); DOWN={};
-    is(sent.map(s=>s.who),['claude','deepseek']);
+  await t('AI fallback sent the request to a host other than Anthropic: at 18, Claude down is "down", and nothing goes elsewhere',async()=>{
+    DOWN={claude:true}; const {r,sent}=await explain(u18,9); DOWN={};
+    is(r.data.off,true); is(sent.map(s=>s.who),['claude']);
   });
   await t('18: the same answer is served from the cache, the minor\'s is never',async()=>{
     const a=await explain(u18,10), b=await explain(u18,10); is(a.sent.length,1); is(b.sent.length,0); is(b.r.data.cached,true);
@@ -199,7 +202,7 @@ const BRIEF_SYSTEM_MARK='may be 16 or 17 years old';
   });
 
   /* ===== no answer yet ===== */
-  await t('an account with no age answer is not taken for 18: the brief goes, DeepSeek does not',async()=>{
+  await t('an account with no age answer is not taken for 18: the brief goes',async()=>{
     const {sent}=await explain(nobody,11); is(sent[0].who,'claude');
     ok(String(sent[0].body.system||'').indexOf(BRIEF_SYSTEM_MARK)>=0,'no brief for an unknown age');
   });

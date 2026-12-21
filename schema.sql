@@ -159,7 +159,7 @@ CREATE TABLE IF NOT EXISTS ai_calls (
   tok_out INTEGER,
   usd REAL,
   -- 'strong' (Sonnet, Opus and up: a generous allowance a day) or 'light'
-  -- (Haiku, DeepSeek: none) — worker/index.js aiTier
+  -- (Haiku: none) — worker/index.js aiTier
   tier TEXT,
   -- the job a call belongs to (one PDF import read in parts): the per-minute
   -- guard counts a job once — worker/ai-guard.js aiGuard
@@ -294,6 +294,10 @@ CREATE TABLE IF NOT EXISTS supp_plans (
 CREATE TABLE IF NOT EXISTS plans (
   user_id TEXT NOT NULL, kind TEXT NOT NULL, on_ INTEGER NOT NULL, tz TEXT NOT NULL, items TEXT NOT NULL,
   sent TEXT NOT NULL DEFAULT '{}', PRIMARY KEY (user_id, kind));
+-- A week's plan a person lets friends see (worker/compete.js), only with consent 'plan'.
+CREATE TABLE IF NOT EXISTS compete_plan (
+  user_id TEXT NOT NULL, week TEXT NOT NULL, sets INTEGER NOT NULL, sessions INTEGER NOT NULL, at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, week));
 CREATE TABLE IF NOT EXISTS invite_reminded (invite_id TEXT PRIMARY KEY, at INTEGER NOT NULL);
 
 -- Pooled, anonymous research (worker/research.js); also created on first use.
@@ -575,6 +579,27 @@ CREATE TABLE IF NOT EXISTS chat_perms (
   PRIMARY KEY (asker_id, owner_id)
 );
 CREATE INDEX IF NOT EXISTS idx_chat_perms_owner ON chat_perms(owner_id, status);
+
+-- Shared corrections of a product's numbers (worker/food-fix.js; rules in
+-- public/js/domain/food-crowd.js). Nothing here names a person: `tok` is an
+-- HMAC of account and product under a Worker secret, deleted when the value is
+-- decided, after 90 days, or when the account is erased; `day` is a date only.
+CREATE TABLE IF NOT EXISTS food_fix_pending (
+  product   TEXT NOT NULL,
+  nutrient  TEXT NOT NULL,
+  value     REAL NOT NULL,
+  tok       TEXT NOT NULL,
+  day       TEXT NOT NULL,
+  PRIMARY KEY (product, nutrient, tok)
+);
+CREATE TABLE IF NOT EXISTS food_fix_shared (
+  product   TEXT NOT NULL,
+  nutrient  TEXT NOT NULL,
+  value     REAL NOT NULL,
+  n         INTEGER NOT NULL,
+  day       TEXT NOT NULL,
+  PRIMARY KEY (product, nutrient)
+);
 
 -- Which version of this file the database has been brought up to
 -- (worker/schema.js). The Worker applies this file to its own database on the

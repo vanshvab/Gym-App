@@ -67,7 +67,7 @@ function authLanded(r){
   /* The account's consents decide whether there is a copy to fetch; the two
      questions are asked here, at sign-in, if the account has no answer yet. */
   (typeof consentLoad==='function'?consentLoad():Promise.resolve()).then(()=>{if(typeof consentAsk==='function')consentAsk();return syncNow(true)})
-    .then(()=>cloudPush()).then(()=>{renderBg();if(typeof avaPush==='function')avaPush()});render();
+    .then(()=>cloudPush()).then(()=>{renderBg();if(typeof avaPush==='function')avaPush();if(typeof aiFeatSync==='function')aiFeatSync()});render();
 }
 /* The new session is given back to the server unused: its token was never kept. */
 function authRefuse(r,why){

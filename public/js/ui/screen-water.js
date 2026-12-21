@@ -33,7 +33,9 @@ const waterFx=d=>WATER_FX&&WATER_FX.d===d&&Date.now()-WATER_FX.at<700?WATER_FX.f
    off by default. It follows the screen's open day (screen-food.js): water drunk yesterday is entered on
    yesterday, and nothing is drunk on a day ahead. */
 function waterCard(){
-  if(!waterOn())return'';
+  /* off: not drawn, except dimmed in Food's edit mode, where its eye brings it back (ui/card-edit.js) */
+  const ced=typeof cedOn==='function'&&cedOn('food');
+  if(!waterOn()&&!ced)return'';
   const d=typeof foodDay==='function'?foodDay():today(), ahead=d>today(), dq="'"+d+"'";
   const goal=waterGoal(), ml=waterOf(d), u=waterUnitName(), bu=waterBigUnit();
   const s1=waterState().serve, s2=waterServe2(), v=n=>fmtNum(waterFrom(n));
@@ -45,7 +47,8 @@ function waterCard(){
   const SEP='\u0001', fig=t('water.figure',{v:SEP,g:waterBig(goal),u:bu}).split(SEP);
   let h='<div class="card wcard'+(from!=null?' fx':'')+'" id="wcard">'+
     '<div class="whead"><span class="wdrop">'+icon('drop',20)+'</span><b class="wttl">'+esc(t('water.water'))+'</b>'+
-      '<button class="k-icon wgear" aria-label="'+esc(t('water.settings'))+'" onclick="waterOpen()">'+icon('settings',20)+'</button></div>'+
+      /* its settings open from the screen's edit mode (Ivan, 21 Dec: one way in per page, at the page's end) */
+      (ced?cedHidden('water')+cedSetBtn('waterOpen()',t('water.settings'))+cedEye('water'):'')+'</div>'+
     '<div class="wfig" role="text" aria-label="'+esc(waterFigText(d)+', '+(day?day+', ':'')+status)+'">'+
       '<span class="wnum" aria-hidden="true">'+esc(fig[0])+'<b class="num">'+esc(waterBig(ml))+'</b>'+esc(fig[1]||'')+'</span>'+
       '<span class="wpill'+(left>0?'':' ok')+'" aria-hidden="true">'+esc(day?day+' · '+status:status)+'</span></div>'+
@@ -57,7 +60,7 @@ function waterCard(){
     '<button class="btn" aria-label="'+esc(t('water.added',{v:v(s2),u:u}))+'" onclick="waterTap('+s2+','+dq+')"'+dis+'>'+icon('bottle',20)+'<span>'+v(s2)+' '+esc(u)+'</span></button>'+
     '<button class="btn wic" aria-label="'+esc(t('water.undoLast'))+'" onclick="waterBack('+dq+')"'+(ml>0&&!ahead?'':' disabled')+'>'+icon('undo',20)+'</button>'+
     '</div>';
-  return h+'</div>';
+  return ced?cedDimCard('water',h+'</div>','food'):h+'</div>';
 }
 
 /* A tap on an amount: one entry, the capsule grows, and the island offers to take exactly that entry back. */

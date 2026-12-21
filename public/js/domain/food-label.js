@@ -1,7 +1,7 @@
 /* OVERHUMAN — a nutrition label, as a model read it, checked before it is believed
 
    The photo of a packet's back goes to a model that sees pictures (worker
-   route food/label: DeepSeek V4.1 Flash first, Claude Haiku second). It
+   route food/label: Claude Haiku). It
    answers in a strict JSON shape (AI_LABEL_PROMPT in worker/index.js):
      {basis:'g'|'ml', per100:{kj,kcal,fat,sat,carbs,sugar,fiber,protein,salt},
       portion:{size,unit,values}|null, name, pack:{amount,unit}|null,

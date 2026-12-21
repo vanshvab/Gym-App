@@ -9,6 +9,13 @@
 let SCREEN=null;                                  // the screen drawn last time
 let SCREENTAB=null;                               // and which tab it was on
 const ROOTY={};                                 // how far down each tab's own page was, when a screen opened over it
+/* Read while a screen is drawn, so declared before the first render() below: a
+   top-level let read before its line is a ReferenceError (the temporal dead zone).
+   Ivan, 21 Dec: the app opened on More said «The app is updating» with «Cannot
+   access 'APPVER' before initialization» — More prints the version, and this
+   line sat 70 lines below the first render(). test/boot-every-tab.test.js. */
+let APPVER='';                                    // the worker's version, on More (updates, below)
+let SWREG=null, SWRELOADED=false;                // the worker's registration; a reload already asked for
 function viewFor(cur,ob){
   /* An invite opened on this phone comes first, before the first run and any
      screen put back (Ivan, 14 Dec): who invited you, and an account to answer
@@ -63,6 +70,8 @@ function viewFor(cur,ob){
     if(cur.screen==='crew'){if(CHAT){CHAT=null;if(CREW==='chats')crewQuiet('chats')}}
     if(cur.screen==='crew')return uiBack()+uiTitle(esc(tr('Друзі')),{right:typeof crewHeadRight==='function'?crewHeadRight():''})+viewCrew();
     if(cur.screen==='athletes')return viewAthletes();
+    if(cur.screen==='compete')return viewCompete();            // friend competitions (ui/screen-compete.js)
+    if(cur.screen==='vs')return viewVs(cur.params);            // the 1-on-1 Compare (ui/screen-compete.js)
     if(cur.screen==='post')return viewPost();                  // a post, whole (ui/screen-crew.js)          // Find athletes (ui/screen-crew.js)
     if(cur.screen==='progReview')return viewProgReview();
     if(cur.screen==='run')return viewRun();
@@ -75,6 +84,11 @@ function viewFor(cur,ob){
     if(cur.screen==='recHow')return viewRecImprove();
     if(cur.screen==='endurHist')return viewEndurHist(cur.params);
     /* More · Data in the new design: connections, and import & export (ui/screen-connect.js) */
+    /* Settings and its sections, screens since 20 Dec (ui/screen-profile.js) */
+    if(cur.screen==='settings')return viewSettings();
+    if(cur.screen==='setApp')return viewSetApp();
+    if(cur.screen==='setNotif')return viewSetNotif();
+    if(cur.screen==='setId')return viewSetId();
     if(cur.screen==='connect')return viewConnect();
     if(cur.screen==='dataio')return viewDataIo();
     if(cur.screen==='tabsc')return viewTabsc();                // Settings → Tab shortcuts (ui/tabs.js)
@@ -350,6 +364,8 @@ try{if(normalizeExMerged())save()}catch(e){}
 /* One imported workout, one record: copies joined in by a sync are folded (domain/imports.js). */
 try{if(normalizeSessions())save()}catch(e){}
 try{if(normalizeGarminRpe())save()}catch(e){}
+/* The program-import AI answer, from a bare true to a dated decision (domain/imports.js). */
+try{if(normalizeAiImport())save()}catch(e){}
 /* The routine was kept twice (meal settings, supplements); read once into ST.profile.day. */
 try{if(dayMigrate())save()}catch(e){}
 /* Warm-ups, cool-downs and cardio stored before the app knew what they
@@ -399,6 +415,8 @@ function ndMoveAll(){
   return true;
 }
 window.addEventListener('load',function(){if(!(typeof signedIn==='function'&&signedIn()))try{ndMoveAll()}catch(e){}});
+/* The per-feature AI answers (data/ai-feat.js): the later of this phone's and the account's wins, once the consents and the first sync have had their turn. */
+window.addEventListener('load',function(){setTimeout(function(){try{if(typeof aiFeatSync==='function')aiFeatSync()}catch(e){}},5000)});
 /* The table of tabs first, then the place: restoreUI() asks tabResolve() whether
    a saved tab exists, and the beta's Health is not in the classic table that
    is loaded until tabsApply() runs. Without this a restart from Health landed
@@ -437,7 +455,7 @@ if(LOADBROKEN)toast('Збережені дані не читаються. Зас
    it stays there. When a new one takes over, the page reloads itself if
    nothing is in progress (no workout running, no sheet open, nothing being
    typed); otherwise it offers the reload and lets the person choose when. */
-let SWREG=null, SWRELOADED=false;
+/* SWREG, SWRELOADED: declared at the top of this file (the first render() reads them). */
 function swCheck(){if(SWREG&&SWREG.update)SWREG.update().catch(function(){})}
 /* Whether the page may reload itself to pick up a new version.
 
@@ -484,7 +502,7 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
   if(!document.hidden)locOpenCheck();
 });
 if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('pageshow',function(e){if(e.persisted)resumeDay()});
-let APPVER='';
+/* APPVER: declared at the top of this file — More draws it on the first render(). */
 function askVersion(){try{const c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(c)c.postMessage('version')}catch(e){}}
 
 /* ---------- the page does not zoom ----------
