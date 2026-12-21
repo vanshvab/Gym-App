@@ -48,6 +48,7 @@ function viewFood(){
 
   h+='<div class="row" style="margin-top:12px"><button class="btn primary grow" onclick="addAt(null)">+ '+esc(t('food.add'))+'</button>'+
      '<button class="btn qabtn" onclick="quickAddSheet()">'+icon('edit',16)+' '+esc(t('food.kcalByHand'))+'</button></div>';
+  h+=dfillCard(d);   // Fill the rest of the day, under the day's buttons (Ivan, 21 Dec, v3; ui/day-fill.js)
 
   if(checkInDue()&&ck)
     h+='<button class="card" style="margin-top:12px;width:100%;text-align:left;border-color:var(--hi)" onclick="checkInSheet()">'+
