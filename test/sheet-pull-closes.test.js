@@ -92,7 +92,22 @@ function run(part){(async()=>{
         await pg.waitForTimeout(150);
         const y0=await pg.evaluate(()=>Math.round(window.scrollY));
         await tap(row.x,row.y);
-        await sheetAtRest();
+        /* When the sheet never comes to rest, say for which pull and what the page showed after the tap (CI red on
+           #218 and #292, 21 Dec, never seen locally): the same wait and the same failure, only named. */
+        try{await sheetAtRest()}
+        catch(e){
+          const seen=await pg.evaluate(function(pt){
+            const s=document.querySelector('#scrim .sheet'), at=document.elementFromPoint(pt.x,pt.y), r0=document.getElementById('p_plan');
+            const name=el=>el?el.tagName.toLowerCase()+(el.id?'#'+el.id:'')+(typeof el.className==='string'&&el.className?'.'+el.className.trim().split(/\s+/).join('.'):'')+
+              ' «'+(el.textContent||'').trim().replace(/\s+/g,' ').slice(0,40)+'»':'nothing';
+            const r=r0&&r0.getBoundingClientRect();
+            return {SHEET:SHEET?String(SHEET).replace(/\s+/g,' ').slice(0,160):null,NAV:NAV.map(x=>x.screen),
+              underTap:name(at),planSheetOpen:String(SHEET||'').indexOf('cpShareTap')>=0,
+              sheetEl:s?{transform:s.style.transform||'',anims:s.getAnimations().concat(s.parentNode.getAnimations()).map(a=>a.playState+':'+(a.animationName||a.id||'?'))}:null,
+              rowNow:r?{x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}:null,scrollY:Math.round(window.scrollY)};
+          },row).catch(x=>({unreadable:x.message}));
+          throw new Error('pull from '+from[0]+': the sheet did not come to rest after the tap at '+JSON.stringify(row)+' ('+e.message+'); the page showed '+JSON.stringify(seen));
+        }
         must(await pg.evaluate(()=>!!document.querySelector('#scrim .swrow')&&String(SHEET).indexOf('cpShareTap')>=0),
           'the tap on the row did not open the weekly-plan switch');
         const p=await where(from[1]);

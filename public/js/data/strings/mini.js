@@ -1,0 +1,31 @@
+/* OVERHUMAN — keyed text for mini-sets in the workout logger (myo-reps and
+   drop sets under a working set, ui/screen-train.js miniHtml). English first,
+   Ukrainian beside it (core/lang.js). */
+strings('mini',{
+  add:      ['mini-set', 'міні-сет'],
+  addA:     ['Add a mini-set', 'Додати міні-сет'],
+  hint:     ['A mini-set is a short finisher right after a set: a {n} s pause and a few more reps with the same weight. Your program picks the type.',
+             'Міні-сет — коротка добивка одразу після сету: {n} с паузи і ще кілька повторів з тією ж вагою. Тип бере програма.'],
+  gotIt:    ['Got it', 'Зрозуміло'],
+  myo:      ['Myo-reps', 'Майо-повтори'],
+  drop:     ['Drop set', 'Дроп-сет'],
+  kg:       ['{w} kg', '{w} кг'],
+  pause:    ['{n} s pause', 'пауза {n} с'],
+  noPause:  ['no pause', 'без паузи'],
+  dropPct:  ['−{n} % weight', '−{n} % ваги'],
+  target:   {en:{one:'target {n} rep',other:'target {n} reps'},
+             uk:{one:'ціль {n} повтор',few:'ціль {n} повтори',many:'ціль {n} повторів',other:'ціль {n} повтору'}},
+  enoughB:  ['Enough:', 'Досить:'],
+  enough:   {en:{one:'{n} rep — fewer than the target of {t}, no more needed.',other:'{n} reps — fewer than the target of {t}, no more needed.'},
+             uk:{one:'{n} повтор — менше за ціль {t}, далі не треба.',few:'{n} повтори — менше за ціль {t}, далі не треба.',
+                 many:'{n} повторів — менше за ціль {t}, далі не треба.',other:'{n} повтору — менше за ціль {t}, далі не треба.'}},
+  timer:    ['Pause before the next mini-set', 'Пауза перед наступним міні-сетом'],
+  chipA:    ['Mini-set {n}: {v}', 'Міні-сет {n}: {v}'],
+  n:        ['Mini-set {n}', 'Міні-сет {n}'],
+  kgU:      ['kg', 'кг'],
+  repsU:    ['reps', 'повт.'],
+  wA:       ['Mini-set {n} weight', 'Вага міні-сету {n}'],
+  rA:       ['Mini-set {n} reps', 'Повтори міні-сету {n}'],
+  rm:       ['Remove mini-set {n}', 'Прибрати міні-сет {n}'],
+  removed:  ['Mini-set removed', 'Міні-сет прибрано']
+});

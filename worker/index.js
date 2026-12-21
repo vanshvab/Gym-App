@@ -14,11 +14,11 @@ import { swapRoute, weeklyRoute, weeklyPrefsRoute, runWeekly, draftRoute } from 
 import { suppLookupRoute, suppLabelRoute } from './supp-lookup.js';
 import { avatarRoute, avatarTables } from './avatar.js';
 import { importStructureRoute } from './import-ai.js';
-import { aiGuard, aiBudgetWatch, ownerAlert, guardLimits } from './ai-guard.js';
+import { aiGuard, aiBudgetWatch, ownerAlert, guardLimits, aiNewAccount, aiSpentByAge } from './ai-guard.js';
 import { aiFault, aiFaultOf, aiKeyAlarm, aiKeyOk, aiSweep } from './ai-fault.js';
 import { bodyAiRoute } from './body-ai.js';
 import { accountRoute } from './account.js';
-import { consentRoute, consentGranted, consentNote, aiFeatOff } from './consent.js';
+import { consentRoute, consentGranted, consentNote, aiFeatOff, bodyHasCycle } from './consent.js';
 import { ageRoute, accountAge, MINOR_SYSTEM, minorScreen, minorSignal, minorLog } from './age.js';
 import { safetyRoute, safetyTables, notBlockedSql, blockBetween, isOwner, notHiddenSql, modRefusal } from './safety.js';
 import { photoRoute, photoResolve, heldCount, sexualText } from './moderation.js';
@@ -35,6 +35,7 @@ import { schemaReady } from './schema.js';
 import { dispatch, checkRoutes } from './router.js';
 import { foodFixSubmit, foodFixGet, foodFixRollback, foodFixSweep } from './food-fix.js';
 import { retentionSweep } from './retention.js';
+import { adminGate, adminMe, adminRoute, adminAccessFor, adminDaily } from './admin.js';
 
 const CODE_TTL = 10 * 60 * 1000;          // a login code lives 10 minutes
 const SESSION_TTL = 180 * 24 * 3600 * 1000;
@@ -267,6 +268,7 @@ const RATE = {
   research: { max: 10, win: 7 * 24 * 3600 * 1000 },       // a phone sends at most once a week
   garmin:   { max: 6000, win: 60 * 1000 },                // Garmin's push servers, all users behind few addresses
   claude:   { max: 3000, win: 60 * 1000 },
+  admin:    { max: 120, win: 60 * 1000 },                // the owner's admin panel, counted after the owner gate (worker/admin.js)
   invite:   { max: 30, win: 15 * 60 * 1000 },             // who is behind an invite link, before an account (worker/invite.js)                // Claude's sign-in calls: every Claude user comes from Anthropic's few addresses
 };
 /* The network an address stands for. An IPv6 address is counted by its /64:
@@ -512,7 +514,7 @@ async function aiMake(env) {
       hash TEXT PRIMARY KEY, kind TEXT NOT NULL, text TEXT NOT NULL, created_at INTEGER NOT NULL)`),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS owner_alerts (k TEXT PRIMARY KEY, at INTEGER NOT NULL)'),
   ]);
-  for (const c of ['provider TEXT', 'model TEXT', 'tok_in INTEGER', 'tok_out INTEGER', 'usd REAL', 'tier TEXT', 'job TEXT'])
+  for (const c of ['provider TEXT', 'model TEXT', 'tok_in INTEGER', 'tok_out INTEGER', 'usd REAL', 'tier TEXT', 'job TEXT', 'fresh INTEGER'])
     await env.DB.prepare('ALTER TABLE ai_calls ADD COLUMN ' + c).run().catch(() => {});
 }
 /* The allowances, checked with the call's own reservation counted (`own`,
@@ -541,12 +543,12 @@ async function aiRoom(env, me, own) {
   /* The breaker counts the accounts past their first days (this call's own
      reservation included when its account is one of them). New accounts
      have their own shared pool (worker/ai-guard.js), so fresh sign-ups
-     cannot switch AI off for everyone. */
-  const spent = await env.DB.prepare(
-    `SELECT COALESCE(SUM(a.usd),0) AS usd FROM ai_calls a LEFT JOIN users u ON u.id = a.user_id
-      WHERE a.created_at > ?1 AND (u.created_at IS NULL OR u.created_at <= ?2)`
-  ).bind(day, t - guardLimits(env).newDays * 86400e3).first();
-  if ((spent && spent.usd || 0) >= L.dayUsdMax) return { no: 'breaker', retry: 3600 * 1000 };
+     cannot switch AI off for everyone. The side is the one stamped on the
+     row when it was reserved (ai_calls.fresh), so it holds after the account
+     is erased; older rows without one are read by the account's age. One sum
+     for the refusal and the letter: aiSpentByAge in worker/ai-guard.js. */
+  const spent = (await aiSpentByAge(env, '')).old;
+  if (spent >= L.dayUsdMax) return { no: 'breaker', retry: 3600 * 1000 };
   return null;
 }
 /* The abuse guard (worker/ai-guard.js): null, or { no, retry } — the refusal
@@ -566,13 +568,15 @@ async function aiGuardRoom(env, me, own) {
 function aiJob(kind, job) { return typeof job === 'string' && /^[A-Za-z0-9-]{8,40}$/.test(job) ? kind + ':' + job : null; }
 async function aiReserve(env, me, kind, estUsd, model, job) {
   const id = uid(), usd = estUsd || 0, tier = aiTier(model);
+  /* which side of the breaker this call is on, decided now and kept on the row */
+  const fresh = (await aiNewAccount(env, me)) ? 1 : 0;
   const jb = aiJob(kind, job);
   await env.DB.prepare(
-    'INSERT INTO ai_calls (id,user_id,kind,created_at,provider,model,tok_in,tok_out,usd,tier,job) VALUES (?1,?2,?3,?4,?5,?6,0,0,?7,?8,?9)'
-  ).bind(id, me.id, kind, now(), 'reserved', model || '', usd, tier, jb).run();
+    'INSERT INTO ai_calls (id,user_id,kind,created_at,provider,model,tok_in,tok_out,usd,tier,job,fresh) VALUES (?1,?2,?3,?4,?5,?6,0,0,?7,?8,?9,?10)'
+  ).bind(id, me.id, kind, now(), 'reserved', model || '', usd, tier, jb, fresh).run();
   /* The allowances first (aiRoom: the strong models' day, the breaker), then
      the abuse guard (worker/ai-guard.js), which holds on every model. */
-  const no = await aiRoom(env, me, { id, usd, tier }) || await aiGuardRoom(env, me, { id, usd, job: jb });
+  const no = await aiRoom(env, me, { id, usd, tier }) || await aiGuardRoom(env, me, { id, usd, job: jb, kind });
   if (no) { await aiRelease(env, id); return no; }
   return { id };
 }
@@ -584,7 +588,7 @@ async function aiReserve(env, me, kind, estUsd, model, job) {
 async function aiRetake(env, me, kind, id, usd, model, job, back) {
   const tier = aiTier(model);
   await env.DB.prepare('UPDATE ai_calls SET usd = ?2, model = ?3, tier = ?4 WHERE id = ?1').bind(id, usd, model, tier).run();
-  const no = await aiRoom(env, me, { id, usd, tier }) || await aiGuardRoom(env, me, { id, usd, job: aiJob(kind, job) });
+  const no = await aiRoom(env, me, { id, usd, tier }) || await aiGuardRoom(env, me, { id, usd, job: aiJob(kind, job), kind });
   if (no) await env.DB.prepare('UPDATE ai_calls SET usd = ?2, model = ?3, tier = ?4 WHERE id = ?1').bind(id, back.usd, back.model, aiTier(back.model)).run();
   return no;
 }
@@ -1537,7 +1541,10 @@ const ROUTES = checkRoutes([
   { method: 'DELETE', path: 'chat', auth: 'user', handler: async ({ env, url, p, method, body, me }) => socialRoute(env, me, p, method, body, url) },
   { method: 'POST', path: /^account\/erase(?:\/request)?$/, auth: 'user', handler: async ({ env, p, method, body, me }) => accountRoute(env, me, p, method, body, ERASE_DEP(env)) },
 
-  { method: 'GET', path: 'me', auth: 'user', handler: async ({ me }) => json({ user: pub(me), email: me.email }) },
+  /* owner/owner_until only for the owner (worker/admin.js adminMe): absent, not false, for everyone else. */
+  { method: 'GET', path: 'me', auth: 'user', handler: async ({ env, req, me }) => json(Object.assign({ user: pub(me), email: me.email }, await adminMe(env, req, me))) },
+  /* A2: when the owner opened this person's data, with why (worker/admin.js). */
+  { method: 'GET', path: 'me/admin-access', auth: 'user', handler: async ({ env, me }) => json({ access: await adminAccessFor(env, me.id) }) },
   /* Location (docs/redesign/location.md): the country this request came from, as Cloudflare
      reads it off the connection — the phone compares it with its own time zone and keeps it only
      when the two agree. Nothing is stored here; XX (unknown) and T1 (Tor) are no country. */
@@ -1705,6 +1712,8 @@ const ROUTES = checkRoutes([
     if (!(await consentGranted(env, me.id, 'sync'))) return json({ error: 'consent.sync' }, 403);
     /* Below 16 the account keeps nothing (worker/age.js, Ivan 15 Dec 2026). */
     if ((await accountAge(env, me.id, stateProfile)).cls === 'under') return json({ error: 'age.under16' }, 403);
+    /* The cycle goes into the copy only with its own consent (worker/consent.js, GDPR Art. 9). */
+    if (!(await consentGranted(env, me.id, 'cycle')) && await bodyHasCycle(body)) return json({ error: 'consent.cycle' }, 403);
     await stateTables(env); return writeState(env, me, body); } },
   /* The account's age: "I am 16 or over" and the date of birth (worker/age.js). */
   { method: ['GET', 'POST'], path: 'age', auth: 'user', handler: async ({ env, method, body, me }) => ageRoute(env, me, method, body, stateProfile) },
@@ -2183,6 +2192,21 @@ const ROUTES = checkRoutes([
     if (!r || !r.meta || !r.meta.changes) return bad('Запрошення не знайдено', 404);
     return json({ ok: true });
   } },
+  /* The owner's admin panel (worker/admin.js, docs/team/specs/admin-panel.md). Read only; every
+     answer is logged in admin_access before it is sent. Anyone else gets the unknown-path 404. */
+  { method: 'GET', path: 'admin/overview', auth: 'owner', rate: 'admin', handler: async ({ env, url, p, body, me, m }) => adminRoute({ env, url, p, body, me, m }, ADMIN_DEP) },
+  { method: 'GET', path: 'admin/growth', auth: 'owner', rate: 'admin', handler: async ({ env, url, p, body, me, m }) => adminRoute({ env, url, p, body, me, m }, ADMIN_DEP) },
+  { method: 'GET', path: 'admin/people', auth: 'owner', rate: 'admin', handler: async ({ env, url, p, body, me, m }) => adminRoute({ env, url, p, body, me, m }, ADMIN_DEP) },
+  { method: 'GET', path: /^admin\/people\/([A-Za-z0-9_-]{1,64})$/, auth: 'owner', rate: 'admin', handler: async ({ env, url, p, body, me, m }) => adminRoute({ env, url, p, body, me, m }, ADMIN_DEP) },
+  { method: 'POST', path: /^admin\/people\/([A-Za-z0-9_-]{1,64})\/health$/, auth: 'owner', rate: 'admin', handler: async ({ env, url, p, body, me, m }) => adminRoute({ env, url, p, body, me, m }, ADMIN_DEP) },
+  { method: 'POST', path: /^admin\/people\/([A-Za-z0-9_-]{1,64})\/health\/session\/([A-Za-z0-9_:.-]{1,80})$/, auth: 'owner', rate: 'admin', handler: async ({ env, url, p, body, me, m }) => adminRoute({ env, url, p, body, me, m }, ADMIN_DEP) },
+  { method: 'POST', path: /^admin\/people\/([A-Za-z0-9_-]{1,64})\/export$/, auth: 'owner', rate: 'admin', handler: async ({ env, url, p, body, me, m }) => adminRoute({ env, url, p, body, me, m }, ADMIN_DEP) },
+  { method: 'GET', path: 'admin/locations', auth: 'owner', rate: 'admin', handler: async ({ env, url, p, body, me, m }) => adminRoute({ env, url, p, body, me, m }, ADMIN_DEP) },
+  { method: 'GET', path: 'admin/sync', auth: 'owner', rate: 'admin', handler: async ({ env, url, p, body, me, m }) => adminRoute({ env, url, p, body, me, m }, ADMIN_DEP) },
+  { method: 'GET', path: 'admin/ai', auth: 'owner', rate: 'admin', handler: async ({ env, url, p, body, me, m }) => adminRoute({ env, url, p, body, me, m }, ADMIN_DEP) },
+  { method: 'GET', path: 'admin/garmin', auth: 'owner', rate: 'admin', handler: async ({ env, url, p, body, me, m }) => adminRoute({ env, url, p, body, me, m }, ADMIN_DEP) },
+  { method: 'GET', path: 'admin/push', auth: 'owner', rate: 'admin', handler: async ({ env, url, p, body, me, m }) => adminRoute({ env, url, p, body, me, m }, ADMIN_DEP) },
+  { method: 'GET', path: 'admin/access', auth: 'owner', rate: 'admin', handler: async ({ env, url, p, body, me, m }) => adminRoute({ env, url, p, body, me, m }, ADMIN_DEP) },
 ]);
 
 /* The router's refusals, in the words the app already shows. */
@@ -2193,7 +2217,8 @@ function refuse(kind, x) {
   if (kind === 'method') return json({ error: 'Метод не підтримано' }, 405, { allow: x.allow.join(', ') });
   return bad('Невідомий запит', 404);
 }
-const ROUTER_HOOKS = { currentUser, rateAllowed, readBody, refuse };
+const ADMIN_DEP = { readState: async (e, id) => { await stateTables(e); return readState(e, id); }, aiLimits };
+const ROUTER_HOOKS = { currentUser, ownerGate: adminGate, rateAllowed, readBody, refuse };
 const api = (req, env, url, ctx) => dispatch(ROUTES, req, env, url, ctx, ROUTER_HOOKS);
 
 export default {
@@ -2218,6 +2243,8 @@ export default {
       foodFixSweep(env).catch(e => console.log('foodfix', e && e.message)),
       /* the periods privacy.html states, for every table that has one (worker/retention.js) */
       retentionSweep(env, now(), { cacheDays: aiLimits(env).imgDays }).catch(e => console.log('retention', e && e.message)),
+      /* the owner panel's daily totals, for its trend (worker/admin.js) */
+      adminDaily(env, now()).catch(e => console.log('admindaily', e && e.message)),
       env.DB.prepare('DELETE FROM rate_hits WHERE until < ?1').bind(now()).run().catch(() => {})
     ]));
   },

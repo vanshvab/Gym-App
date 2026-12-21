@@ -45,7 +45,7 @@ async function wire(page,W){
     const A=await boot({lang,seed:'none',state:SIGN(ivan)});
     if(!A){console.log('SKIP: playwright is not installed here');process.exit(0)}
     await wire(A.page,W);
-    await A.screen("TAB='me';NAV=[{screen:'crew',params:{}}];CREWDATA={};CREWBUSY={};CREW='chats'",'.crewseg');
+    await A.screen("TAB='me';NAV=[{screen:'crew',params:{}}];CREWDATA={};CREWBUSY={};crewSet('chats')",'.crewseg');
     await A.page.waitForSelector('.cl-strip .cl-add',{timeout:8000});
     await A.page.click('.cl-strip .cl-add');await A.page.waitForTimeout(200);
     const page1=await A.value(`({top:NAV[NAV.length-1].screen,id:(NAV[NAV.length-1].params||{}).id,sheet:!!document.querySelector('#scrim .sheetc'),inv:!!document.querySelector('#shead .cl-invrow')})`);

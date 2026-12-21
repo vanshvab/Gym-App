@@ -163,7 +163,14 @@ CREATE TABLE IF NOT EXISTS ai_calls (
   tier TEXT,
   -- the job a call belongs to (one PDF import read in parts): the per-minute
   -- guard counts a job once — worker/ai-guard.js aiGuard
-  job TEXT
+  job TEXT,
+  -- 1 when the account was younger than AI_NEW_DAYS at the moment of the call
+  -- and 0 when older: written at reservation (worker/index.js aiReserve). The
+  -- breaker and the new-account pools read it: a row keeps its side when the
+  -- account is erased and user_id becomes 'erased'. NULL on rows from before
+  -- it: those are read by joining users as before. (No comma in this comment:
+  -- SQLite 3.51 cuts a dropped last column at the last comma before it.)
+  fresh INTEGER
 );
 CREATE INDEX IF NOT EXISTS idx_ai_calls_user ON ai_calls(user_id, created_at);
 -- the whole app's spending for a day is a scan over time alone
@@ -601,6 +608,26 @@ CREATE TABLE IF NOT EXISTS food_fix_shared (
   PRIMARY KEY (product, nutrient)
 );
 
+-- The owner's admin panel (worker/admin.js, docs/team/specs/admin-panel.md): one
+-- row each time the owner opens a section or someone's data, written BEFORE the
+-- answer (no row, no data). Repeats within 15 minutes raise n. Append-only: kept
+-- 12 months (worker/retention.js); on erasure target_id becomes 'erased' and the
+-- note goes (worker/account.js). scope: 'aggregate' | 'account' | 'health' |
+-- 'health:session:<id>' | 'export'; reason for health and export: 'request' | 'legal'.
+CREATE TABLE IF NOT EXISTS admin_access (
+  id         TEXT PRIMARY KEY,
+  at         INTEGER NOT NULL,
+  actor_id   TEXT NOT NULL,
+  route      TEXT NOT NULL,
+  target_id  TEXT,
+  scope      TEXT NOT NULL,
+  reason     TEXT,
+  note       TEXT,
+  n          INTEGER NOT NULL DEFAULT 1
+);
+CREATE INDEX IF NOT EXISTS idx_admin_access_at ON admin_access(at);
+CREATE INDEX IF NOT EXISTS idx_admin_access_target ON admin_access(target_id, at);
+
 -- Which version of this file the database has been brought up to
 -- (worker/schema.js). The Worker applies this file to its own database on the
 -- first request an isolate serves: every CREATE above, then any column a table
@@ -608,4 +635,16 @@ CREATE TABLE IF NOT EXISTS food_fix_shared (
 -- k = 'schema:' + the SHA-256 of this file, so the next isolate reads one row
 -- and does nothing. A version that changes this file is applied by the first
 -- request it serves, on both Cloudflare accounts, with no step run by hand.
+-- One line a day of the panel's own totals (worker/admin.js adminDaily, from the
+-- 15-minute cron; the day's last run stands): how many accounts and how many
+-- were seen in the last 7 and 30 days. Counts of everyone, no user id. They give
+-- the overview its trend against last week; kept 400 days (retention.js).
+CREATE TABLE IF NOT EXISTS admin_daily (
+  day        TEXT PRIMARY KEY,
+  accounts   INTEGER NOT NULL,
+  active7    INTEGER NOT NULL,
+  active30   INTEGER NOT NULL,
+  at         INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS schema_meta (k TEXT PRIMARY KEY, at INTEGER NOT NULL);

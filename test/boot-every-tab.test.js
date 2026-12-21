@@ -49,7 +49,8 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     await pg.waitForTimeout(200);
     return pg.evaluate(function(){
       const v=document.getElementById('view');
-      return {tab:TAB,nav:NAV.map(function(x){return x.screen}),signed:signedIn(),nd:ndOn(),
+      return {tab:TAB,nav:NAV.map(function(x){return x.screen}),signed:signedIn(),nd:ST.settings.newDesign,   // the stored value: there is one design (Ivan, 21 Dec), a false from an old phone is only kept
+
         upd:!!v.querySelector('.upd'),
         /* viewBroken's plain fallback: an .empty whose way out sends the person to the start */
         broken:!!v.querySelector('.empty button[onclick^="NAV=[];TAB="]'),
@@ -78,13 +79,14 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     eq(P.errors.slice(e0),[],'page errors');
   });
 
-  /* Every tab and every Settings place in the new design, signed in as Ivan was;
-     Settings itself signed out and in the classic design. Each reload costs
+  /* Every tab and every Settings place, signed in as Ivan was; Settings itself
+     signed out, and with a false stored by an old phone from the classic design
+     (there is one design now, Ivan, 21 Dec: «у всіх користувачів завжди має бути лише новий дизайн»). Each reload costs
      seconds, and the whole file must stay well inside the runner's limit. */
   const SET=['settings','setId','setApp','setNotif','tabsc','connect','dataio','garmin','day'];
   await t('new design, signed in: every tab opened as the restored place draws without throwing',async function(){
     const e0=errs0(), bad=[];
-    await pg.evaluate(function(){ST.settings.newDesign=true;save();tabsApply()});
+    await pg.evaluate(function(){ST.settings.newDesign=true;save()});
     const tabs=await pg.evaluate(function(){return TABS.filter(function(x){return x.restore}).map(function(x){return x.id})});
     must(tabs.length>=4,'the table of tabs has '+tabs.length+' restorable tabs');
     for(const id of tabs){
@@ -108,7 +110,7 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     eq(P.errors.slice(e0),[],'page errors');
   });
   for(const [nd,signed] of [[true,false],[false,true]]){
-    await t((nd?'new design':'classic')+', '+(signed?'signed in':'signed out')+': Settings as the restored place',async function(){
+    await t((nd?'new design':'a stored newDesign false')+', '+(signed?'signed in':'signed out')+': Settings as the restored place',async function(){
       const e0=errs0();
       const w=await openOn(nd,signed,'me',['settings']);
       eq([w.nd,w.signed,w.tab,w.nav],[nd,signed,'me',['settings']],'the place put back');

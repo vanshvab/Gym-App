@@ -38,8 +38,8 @@ const q=(W,sql,...a)=>W.DB.db.prepare(sql).all(...a);
 const CYR=/[А-Яа-яІіЇїЄєҐґ]/;
 
 async function run(lang){
-  const W=await H.boot({env:{OWNER_EMAIL:'owner@example.no'}});
-  const anna=W.user('anna','Anna'), bjorn=W.user('bjorn','Bjorn'), owner=W.user('owner','Owner');
+  const W=await H.boot();
+  const anna=W.user('anna','Anna'), bjorn=W.user('bjorn','Bjorn'), owner=W.owner('owner','Owner');
   await W.call('POST','friends/request',{handle:'bjorn'},anna);
   await W.call('POST','friends/respond',{handle:'anna',accept:true},bjorn);
   await W.call('POST','workouts',{workouts:[{id:'w1',date:'2026-12-08',title:'Push',sets:10}]},anna);
@@ -53,7 +53,7 @@ async function run(lang){
   const sheetText=()=>A.page.evaluate(()=>{const s=document.querySelector('#scrim .sheetc');return s?s.innerText:''});
 
   /* the post's comments (the post screen, 15 Dec) → More on Bjorn's comment → a reason */
-  await A.screen("TAB='crew';CREW='feed';CREWDATA={};NAV=[]",'.crewseg');
+  await A.screen("TAB='crew';crewSet('feed');CREWDATA={};NAV=[]",'.crewseg');
   await A.page.waitForSelector('.facts',{timeout:8000});
   await A.page.evaluate("openComments('w1')");
   await A.page.waitForFunction(()=>POST&&Array.isArray(POST.comms)&&document.querySelector('#pdcomms'),null,{timeout:8000});
@@ -85,12 +85,12 @@ async function run(lang){
   await A.page.evaluate('NAV=[];render()');
 
   /* the friends tab: Blocked (1), and still after a reload */
-  await A.screen("TAB='crew';CREW='friends';CREWDATA={};NAV=[]",'.crewseg');
+  await A.screen("TAB='crew';crewSet('friends');CREWDATA={};NAV=[]",'.crewseg');
   await A.page.waitForSelector('.safblocked',{timeout:8000});
   o.blockedRow=await A.page.evaluate(()=>document.querySelector('.safblocked').innerText);
   o.reportsRowForAnna=await A.page.evaluate(()=>!!document.querySelector('.safreports'));
   await A.page.reload({waitUntil:'load'});await A.page.waitForTimeout(600);
-  await A.screen("TAB='crew';CREW='friends';CREWDATA={};NAV=[]",'.crewseg');
+  await A.screen("TAB='crew';crewSet('friends');CREWDATA={};NAV=[]",'.crewseg');
   await A.page.waitForSelector('.safblocked',{timeout:8000});
   o.blockedAfterReload=await A.page.evaluate(()=>document.querySelector('.safblocked .k-value').innerText.trim());
   await A.page.click('.safblocked');
@@ -118,7 +118,7 @@ async function run(lang){
   /* the owner's phone */
   const B=await boot({lang,seed:'none',state:SIGNIN(owner)});
   await wire(B.page,W);
-  await B.screen("TAB='crew';CREW='friends';CREWDATA={};NAV=[]",'.crewseg');
+  await B.screen("TAB='crew';crewSet('friends');CREWDATA={};NAV=[]",'.crewseg');
   await B.page.waitForSelector('.safreports',{timeout:8000});
   o.ownerCount=await B.page.evaluate(()=>document.querySelector('.safreports .k-value').innerText.trim());
   await B.page.click('.safreports');

@@ -1,9 +1,9 @@
-/* OVERHUMAN — the crew in the new design (beta): the Clean look.
+/* OVERHUMAN — the crew: the Clean look.
 
    Ivan chose it on the live screen, 13 Dec 21:31 ("keep Clean, remove the
-   rest"): the Warm and Pattern concepts and their switch are gone. In the beta
-   Friends, Chats, Feed, Together and a conversation are drawn here; the classic
-   design keeps screen-crew.js's own screens (crewLook() is 'today' there).
+   rest"): the Warm and Pattern concepts and their switch are gone. Friends,
+   Chats, Feed, Together and a conversation are drawn here (one design since
+   Ivan, 15 Dec: «Тут повинен бути просто один дизайн»).
 
    Clean: monochrome and calm — black and white bubbles with the iMessage tail,
    kit list rows with a 56 px avatar, name / @nickname / bio and the actions in a
@@ -27,8 +27,6 @@ const CHATBGS=['plain','dots','lines','plates','dusk'];
 const CHATBG_NAME={plain:'crewlook.bg.plain',dots:'crewlook.bg.dots',lines:'crewlook.bg.lines',plates:'crewlook.bg.plates',dusk:'crewlook.bg.dusk'};
 const CL_SWIPE=56;                       // px a message travels before it becomes a reply
 
-/* The look on screen: Clean in the beta, today's screens in the classic design. */
-function crewLook(){return typeof ndOn==='function'&&ndOn()?'clean':'today'}
 function chatBg(){
   const v=viewOf('chat.bg','plain');
   return CHATBGS.indexOf(v)>=0?v:'plain';

@@ -6,9 +6,10 @@
    state a person can be in — steady cycles, irregular cycles (the real
    de-identified Period Calendar file), and during a period — under each
    palette (N1, Sport, Classic) in dark and light, and every round shape is
-   counted and named — and so are the three other places the cycle stands:
-   the row in Health, the row in Strategy (where the old design drew its card) and the
-   tile in More, whose day badge replaced the ring:
+   counted and named — and so are the two other places the cycle stands:
+   the row in Health and the tile in More, whose day badge replaced the ring
+   (the row in Strategy went with the old design, 15 Dec: Ivan, «старого
+   дизайну не повинно бути взагалі ні в кого»):
 
      - an element or its ::before / ::after with something visible on it
        (a fill, a shadow, a border, an outline) and a corner radius of at
@@ -103,11 +104,10 @@ function roundShapes(root){
         await pr.page.evaluate(()=>closeSheet());await pr.page.waitForTimeout(150);
         ok(!onScreen.length&&!onSheet.length,'round shapes — screen: '+JSON.stringify(onScreen)+'; (i) sheet: '+JSON.stringify(onSheet));
       });
-      await test('no circle where the cycle stands elsewhere — the Health row, the Strategy row, the More tile: '+st+', '+pal+', '+th,async()=>{
+      await test('no circle where the cycle stands elsewhere — the Health row, the More tile: '+st+', '+pal+', '+th,async()=>{
         const out={};
-        for(const [nm,go,sel] of [['Health row',"ST.settings.newDesign=true;TAB='health';NAV=[]",'#view [data-cycle="row"]'],
-                                  ['Strategy row',"ST.settings.newDesign=false;TAB='food';NAV=[{screen:'strategy'}]",'#view [data-cycle="row"]'],
-                                  ['More tile',"ST.settings.newDesign=true;TAB='me';NAV=[]",'#view .metile[onclick="go(\'cycle\')"]']]){
+        for(const [nm,go,sel] of [['Health row',"TAB='health';NAV=[]",'#view [data-cycle="row"]'],
+                                  ['More tile',"TAB='me';NAV=[]",'#view .metile[onclick="go(\'cycle\')"]']]){
           await pr.screen(go,sel);
           await pr.page.evaluate(p=>{const h=document.documentElement;if(p==='n1')h.removeAttribute('data-pal');else h.setAttribute('data-pal',p)},pal);
           ok(await pr.page.$(sel+' .cyb'),nm+': no day badge drawn, so there is nothing to count');
@@ -123,19 +123,21 @@ function roundShapes(root){
 
   /* The sheet against the domain. Each number below is worked out by hand
      from the published rule it stands for (docs/science/sources.md, S18):
-     ovulation 14 days before the next period (Lenton 1984), a fertile window
-     of the 5 days before ovulation and the day itself (Wilcox 1995), a
+     ovulation 12 days before the next period (Bull 2019), a fertile window
+     from the shortest cycle − 18 to the longest − 11 (WHO calendar rhythm
+     method), 5 days and the day itself after a test (Wilcox 1995), a
      personal forecast from two kept cycles, at most the last 12, 28 days
      before that, and an irregular history at a spread over 9 days. */
   const pr=await boot({lang:'en',seed:'lifter',clock:'2026-06-04T13:00:00',state:steady('dark')});
-  await test('the (i) sheet says the numbers the forecast uses: 14 days, 5 days and the day itself, 3 first days, the last 12, 28 days, more than 9 days',async()=>{
+  await test('the (i) sheet says the numbers the forecast uses: 12 days, 18 and 11, 5 days and the day itself, 3 first days, the last 12, 28 days, more than 9 days',async()=>{
     const c=await pr.value('JSON.stringify(CYC)');
     const C=JSON.parse(c);
-    ok(C.LUTEAL===14&&C.FERTILE_BEFORE===5&&C.RECENT===12&&C.DEFAULT_LEN===28&&C.FLAG_SPREAD===9,'CYC moved from the sources: '+c+' — rewrite the sheet\'s sentences with it');
+    ok(C.LUTEAL===12&&C.RHYTHM_FIRST===18&&C.RHYTHM_LAST===11&&C.FERTILE_BEFORE===5&&C.RECENT===12&&C.DEFAULT_LEN===28&&C.FLAG_SPREAD===9,'CYC moved from the sources: '+c+' — rewrite the sheet\'s sentences with it');
     await pr.sheet('cycleMarksSheet()','#scrim .cymk');
     const s=(await pr.value(`document.querySelector('#scrim .cymhow').innerText`)).replace(/\s+/g,' ');
-    has(s,/about 14 days before the next period/);
-    has(s,/the 5 before it and the day itself/);
+    has(s,/about 12 days before the next period/);
+    has(s,/from day 18 less than your shortest cycle to day 11 less than your longest/);
+    has(s,/the 5 days before ovulation and the day itself/);
     has(s,/two full cycles are logged \(three first days\)/);
     has(s,/up to the last 12\. Until then it assumes 28 days/);
     has(s,/differ by more than 9 days/);
@@ -143,7 +145,7 @@ function roundShapes(root){
     has(s,/not contraception and not a diagnosis/);
     await pr.page.evaluate(()=>closeSheet());
   });
-  await test('what the sheet says is what cycModel and cycPredict do: personal from the third first day, ovulation 14 days before, a 6-day window ending on it',async()=>{
+  await test('what the sheet says is what cycModel and cycPredict do: personal from the third first day, ovulation 12 days before, the window shortest − 18 to longest − 11',async()=>{
     const r=await pr.value(`(function(){
       var two=cycModel(['2026-04-27','2026-05-25'].map(function(d){return{start:d}})),
           three=cycModel(['2026-03-31','2026-04-27','2026-05-25'].map(function(d){return{start:d}})),
@@ -153,10 +155,11 @@ function roundShapes(root){
     const o=JSON.parse(r);
     ok(o.two===false,'two first days (one cycle) already make a personal forecast: '+r);
     ok(o.three===true,'three first days (two cycles) do not make a personal forecast: '+r);
-    /* 25 May + 28 = 22 Jun; 22 Jun − 14 = 8 Jun; 8 Jun − 5 = 3 Jun */
+    /* 25 May + 28 = 22 Jun ±2 (20–24 Jun: cycles of 26 and 30); 22 Jun − 12 = 10 Jun;
+       window: min(27, 26) − 18 = day 8 = 1 Jun … max(29, 30) − 11 = day 19 = 12 Jun */
     ok(o.len===28&&o.next==='2026-06-22','next period is not 22 Jun after a 28-day usual: '+r);
-    ok(o.ov==='2026-06-08','ovulation is not 14 days before 22 Jun: '+r);
-    ok(o.fer&&o.fer.from==='2026-06-03'&&o.fer.to==='2026-06-08','the fertile window is not 3–8 Jun: '+r);
+    ok(o.ov==='2026-06-10','ovulation is not 12 days before 22 Jun: '+r);
+    ok(o.fer&&o.fer.from==='2026-06-01'&&o.fer.to==='2026-06-12','the fertile window is not 1–12 Jun: '+r);
   });
   await pr.close();
   console.log('\n'+pass+' passed, '+fail+' failed');

@@ -155,6 +155,8 @@ function newMeso(o){
       if(s.ss)sl.ss=s.ss;
       /* a starting weight the person brought with the program (Hevy) */
       if(s.startW>0)sl.startW=+s.startW;
+      /* the programme's finisher (myo-reps, a drop set): the logger's mini-sets take their type from it */
+      if(s.tech&&s.tech.kind)sl.tech={kind:String(s.tech.kind),scope:s.tech.scope==='all'?'all':'last'};
       return sl;
     })}))};
   if(plain)m.plain=true;
@@ -285,8 +287,19 @@ function slotStartW(sl){
   return done?null:sl.startW;
 }
 /* The last real performance of a movement. A deload week and a recovery
-   session are deliberately easy, so neither is something to progress from. */
-function lastPerf(exId,beforeId){
+   session are deliberately easy, so neither is something to progress from.
+
+   o = {mesoId, dayIdx}: the plan day being planned. [GUIDE] "add enough
+   weight to get your target RIR with the same reps as last week" means the
+   same movement in the same session of the week, so when this day of this
+   block has done the movement, that session is the one read — not whichever
+   day did it last. Ivan's Smith Machine Shrug goes 110 x 18 on the Weak
+   Points day and 80 x 20 on Upper Light two days later: reading the newest
+   day gave Weak Points a 75 kg target, and the scorer then measured those
+   75 kg against the 110 (audit TL1). The scorer reads this same rule
+   (perfBaseline). With no history on this day the newest session of any
+   day stands in, as before; `sameDay` says which one was read. */
+function lastPerf(exId,beforeId,o){
   const ss=ST.sessions.filter(s=>{
     if(s.id===beforeId)return false;
     const mm=s.mesoId&&ST.mesos.find(x=>x.id===s.mesoId);
@@ -294,8 +307,9 @@ function lastPerf(exId,beforeId){
     return s.entries.some(e=>e.exId===exId&&!e.rec&&workSets(e).length);
   }).sort((a,b)=>a.date<b.date?1:(a.date>b.date?-1:(b.started||0)-(a.started||0)));
   if(!ss.length)return null;
-  const s=ss[0],en=exEntryOf(s,exId,e=>!e.rec&&workSets(e).length);   /* every entry of it that session (audit T10) */
-  return{date:s.date,week:s.week,entry:en,top:topSet(en,s.date)};
+  const day=o&&o.mesoId&&o.dayIdx!=null?ss.find(s=>s.mesoId===o.mesoId&&s.dayIdx===o.dayIdx):null;
+  const s=day||ss[0],en=exEntryOf(s,exId,e=>!e.rec&&workSets(e).length);   /* every entry of it that session (audit T10) */
+  return{date:s.date,week:s.week,entry:en,top:topSet(en,s.date),sameDay:!!day,peak:!!s.peak};
 }
 /* ---------- "last time", set by set ----------
    Ivan, 20 Dec: «було б гарно щоб памʼятало і звичайні сети і warmup і інші
@@ -480,7 +494,7 @@ const LOADWHY={
 };
 function suggestLoad(exId,m,w,o){
   o=o||{};
-  const p=lastPerf(exId,o.beforeId); if(!p||!p.top)return null;
+  const p=lastPerf(exId,o.beforeId,m&&o.dayIdx!=null?{mesoId:m.id,dayIdx:o.dayIdx}:null); if(!p||!p.top)return null;
   const b=p.top, lo=o.lo||5, hi=Math.max(lo,o.hi||30);
   const R=(nw,reps,rir,k)=>({w:nw,reps,rir,k,why:LOADWHY[k],cap:lcOf()});
 
@@ -558,7 +572,11 @@ function suggestLoad(exId,m,w,o){
   const cap=b.reps+rir;                            // reps to failure at the last load
   let reps=clamp(b.reps,lo,hi);
   /* The ceiling is this movement's own once the log has enough to say so. */
-  const hi5=L0*(1+lc.cap), lo9=L0*0.9;
+  /* After a peak (domain/plan-peak.js) the last top set is a heavy single or
+     triple, far from the reps the plan works in: the way back down is all of
+     Epley's, not ten per cent of it — 144 kg once is 118 kg for 6 with 2 in
+     reserve, where the floor would have asked for 130. */
+  const hi5=L0*(1+lc.cap), lo9=p.peak?0:L0*0.9;
   const raw=clamp(L0*(30+cap)/(30+reps+t),lo9,hi5);
   let nw=W(raw);
   /* The cap is five per cent of the LOAD, and it has to survive the rounding.
@@ -575,7 +593,7 @@ function suggestLoad(exId,m,w,o){
      assisted machine a smaller number on the stack is a heavier set. */
   let Ln=Lof(nw);
   if(Ln>L0+0.01)return R(nw,reps,t,'up');
-  if(Ln<L0-0.01)return R(nw,reps,t,'down');
+  if(Ln<L0-0.01)return p.peak&&typeof peakLoadWhy==='function'?Object.assign(R(nw,reps,t,'peak'),{why:peakLoadWhy()}):R(nw,reps,t,'down');
   const want=Math.round(cap-t);                    // reps at the same load that leave t in reserve
   const atStep=()=>{const s=stepUpW(b.w);return R(s,clamp(Math.round((30+cap)*L0/Math.max(0.1,Lof(s))-30-t),lo,hi),t,'top')};
   if(want>hi)return atStep();
@@ -628,20 +646,35 @@ function perfOfSet(prev,cur,t,pc,cc){
   if(margin<t+2)return 1;
   return 0;
 }
+/* What a session is measured against: the same movement on the same day of
+   the plan in an earlier accumulation week — the session the logger took
+   its target from (lastPerf with the day). A different day is a different
+   session: Ivan's Weak Points curls were scored against his Arms day and
+   marked biceps "drop" (audit TL1, TL2). With no earlier session of this
+   day there is nothing to compare, and null says so. */
 function perfBaseline(m,sess,exId){
-  const c=ST.sessions.filter(s=>s.id!==sess.id&&s.mesoId===m.id&&s.week>=1&&s.week<sess.week&&
+  const c=ST.sessions.filter(s=>s.id!==sess.id&&s.mesoId===m.id&&s.dayIdx===sess.dayIdx&&s.week>=1&&s.week<sess.week&&
     !isDeload(m,s.week)&&s.entries.some(e=>e.exId===exId&&!e.rec&&workSets(e).length));
   if(!c.length)return null;
-  c.sort((a,b)=>(b.week-a.week)||((a.dayIdx===sess.dayIdx?0:1)-(b.dayIdx===sess.dayIdx?0:1))||(a.date<b.date?1:-1));
+  c.sort((a,b)=>(b.week-a.week)||(a.date<b.date?1:-1));
   return{sess:c[0],entry:exEntryOf(c[0],exId,e=>!e.rec&&workSets(e).length)};   /* every entry of it, in order (audit T10) */
 }
+/* The movement is scored on its best set each side, by estimated 1RM with
+   the reserve folded in (topSet) — the set the next target is worked from.
+   Pairing set i with set i read a pyramid, a back-off set or a drop as a
+   failure: Ivan's Overhead Cable Extension went 45 x 15, then 59 x 15 at
+   RIR 4, and the light first set was paired with last week's 45 x 20 and
+   scored "could not match" (audit TL2). [GUIDE] "cannot tie previous
+   reps" is about the work the movement can do, which the best set says.
+   The score counts once per set both sessions have, so a movement of five
+   sets weighs in its muscle's verdict as five, as before. */
 function perfOfEntry(m,sess,en){
   const base=perfBaseline(m,sess,en.exId); if(!base)return null;
-  const a=workSets(base.entry), b=workSets(en), n=Math.min(a.length,b.length); if(!n)return null;
-  const t=targetRIR(m,sess.week,en.exId), scores=[];
-  const pc={exId:en.exId,date:base.sess.date}, cc={exId:en.exId,date:sess.date};
-  for(let i=0;i<n;i++)scores.push(perfOfSet(a[i],b[i],t,pc,cc));
-  return{scores,week:base.sess.week};
+  const n=Math.min(workSets(base.entry).length,workSets(en).length); if(!n)return null;
+  const a=topSet(base.entry,base.sess.date), b=topSet(en,sess.date); if(!a||!b)return null;
+  const t=targetRIR(m,sess.week,en.exId);
+  const one=perfOfSet(a,b,t,{exId:en.exId,date:base.sess.date},{exId:en.exId,date:sess.date});
+  return{scores:Array.from({length:n},()=>one),week:base.sess.week};
 }
 /* One score per muscle: 3 when at least half of its comparable sets fell
    short, otherwise the mean of the rest. null when there is nothing to compare
@@ -679,16 +712,21 @@ function perfByMuscle(m,sess){
    The table gives ranges. RP settles them with the pump ([APP]: low pump,
    barely sore, easy -> more sets; good pump, healing on time -> no change;
    maximal pump, not healing -> fewer), so pump picks the point in the range:
-   low takes the top, good the middle, maximal the bottom. The top is held at
-   +2 a session, because +3 on every training day of a muscle outruns the
-   2-4 sets a week RP's own examples add.
+   low takes the top, good the middle, maximal the bottom.
+   The amounts are for the WEEK, not the session. RP's "Training Volume
+   Landmarks for Muscle Growth": "1s on both metrics: add 2-3 sets next week";
+   "2s or mix of 1-2: add 1 set next week". Read per session, a muscle trained
+   three times a week climbed three times as fast — Ivan's triceps 13 -> 16 in
+   one week on answers that ask for +1 (audit TL3). So each muscle has a
+   weekly budget, the largest any of its sessions that week asked for, and it
+   is spread over the muscle's days still to come (weekAdd).
    Still sore AND struggling to hit the reps are two failing signals at once;
    that is the one case that takes a set away.
 
    sore/pump are asked. perf is measured (above). Without a soreness answer
    nothing is added: no reading, no change.                                   */
 // @source S73
-const ADD={'00':[2,2,1],'01':[2,1,0],'10':[2,1,1],'11':[1,1,0]};   // [soreness][perf] -> by pump 0,1,2
+const ADD={'00':[3,2,2],'01':[1,1,0],'10':[1,1,0],'11':[1,1,0]};   // [soreness][perf] -> by pump 0,1,2, sets a WEEK
 function setChange(sore,perf,pump){
   if(perf===3)return{d:0,why:'drop'};
   if(sore===3)return perf===2?{d:-1,why:'sorehard'}:{d:0,why:'sore'};
@@ -699,6 +737,18 @@ function setChange(sore,perf,pump){
   return{d,why:d?'add':'enough'};
 }
 
+/* This session's share of muscle k's weekly add. `want` is what its answers
+   ask for the week; what earlier sessions of the same week already added is
+   taken off (m.mus[k].wk), and the rest is split over this day and the days
+   of the week that train k and are not done yet, this day taking its share
+   rounded up. Twice a week at +2: one set now, one at the next session. */
+function weekAdd(m,k,w,d,want){
+  const st=m.mus[k], had=st.wk&&st.wk.w===w?st.wk.n:0, left=Math.max(0,want-had);
+  if(!left)return 0;
+  let rest=0;
+  for(let dd=0;dd<m.days.length;dd++)if(dd!==d&&!dayDone(m,w,dd)&&muscleSlots(m,dd,k).length)rest++;
+  return Math.ceil(left/(rest+1));
+}
 /* Move a muscle's sets on one training day, from one week to the end of
    accumulation. A set goes to the movement carrying the fewest (the one that
    loads the muscle at length wins a tie) and comes off the one carrying the
@@ -772,10 +822,16 @@ function resumeAfterRecovery(m,k,at,mrvWeek){
    muscle trained directly, saying what was read and what was done, so the UI
    can show its reasoning instead of changing numbers in silence.
      why: add · enough · intime · sore · sorehard · hard · nodata · first ·
-          drop (first miss) · mrv (second miss) · recovered · deload · cap · last */
+          drop (first miss) · mrv (second miss) · recovered · deload · cap · last ·
+          weekdone (this week's add already given on an earlier day) ·
+          noslot (no day of the plan trains this muscle; `to` names the day an add went to) */
 function applyFeedback(m,sess){
   const out=[]; if(!m||!(sess.week>=1))return out;
   plainExtend(m,sess.week+1);                       // a plain plan always has the week these answers are for
+  /* A week of a peak (domain/plan-peak.js) is deliberately light everywhere but
+     the lifts being peaked: half the sets is not a muscle asking for fewer, and
+     heavy triples are not a stimulus to add sets for. It moves no set count. */
+  if(sess.peak)return out;
   m.mus=m.mus||{};
   const w=sess.week, d=sess.dayIdx, dl=isDeload(m,w);
   const fb=sess.fb||{}, perf=dl?{}:perfByMuscle(m,sess);
@@ -831,8 +887,26 @@ function applyFeedback(m,sess){
         if(lk&&lk.mav&&vol>=lk.mav){row.why='dietcap';return}
       }
     }
+    if(c.d>0){
+      /* A movement added to a day that has no slot for this muscle in the plan
+         (Ivan's neck work on Upper Heavy, 11 Nov) has no sets to move there:
+         the add goes to the muscle's next planned day, and with no planned day
+         at all the reason says so — it used to read "set ceiling" (audit TL9). */
+      let dd=d;
+      if(!muscleSlots(m,d,k).length){
+        const nx=nextMuscleDay(m,k,w,d);
+        if(!nx){row.why='noslot';return}
+        dd=nx.day;row.to=dd;
+      }
+      const give=weekAdd(m,k,w,d,c.d);
+      if(!give){row.why='weekdone';return}
+      row.d=changeMuscleSets(m,dd,k,w+1,give);
+      const had=st.wk&&st.wk.w===w?st.wk.n:0;
+      st.wk={w,n:had+row.d};
+      if(!row.d)row.why='cap';
+      return;
+    }
     row.d=changeMuscleSets(m,d,k,w+1,c.d);
-    if(c.d>0&&!row.d)row.why='cap';
   });
   return out;
 }
@@ -877,6 +951,8 @@ function commitSession(d,o){
   /* Newest first, also when the date was moved back. */
   let at=ST.sessions.findIndex(s=>s.date<=d.date); if(at<0)at=ST.sessions.length;
   ST.sessions.splice(at,0,d);
+  /* The record test of a peak ends the block, and the plan is whole again (domain/plan-peak.js). */
+  if(d.peak==='test'&&typeof peakFinish==='function')peakFinish(d);
   const report=m?applyFeedback(m,d):[];
   ST.draft=null;
   return{report,saved:save(),meso:m||null,routine,changes};
@@ -901,8 +977,14 @@ function mesoSignals(m){
   const watch=live?trained.filter(k=>st[k]&&st[k].strikes===1&&!st[k].mrv):[];
   const rec=live?trained.filter(k=>st[k]&&st[k].rec==='due'):[];
   /* endNow is the call to cut accumulation short and deload. A plain plan has
-     neither, so it is never raised there. */
-  return{week:w,live,trained,atMRV,watch,rec,endNow:!m.plain&&live&&atMRV.length>=2&&atMRV.length*2>=trained.length};
+     neither, so it is never raised there. [GUIDE] deloads early when "nearly
+     all of your muscles start to hit local MRVs" — the muscles RP publishes
+     landmarks for. A provisional muscle (MUS prov: neck, adductors,
+     abductors, erectors — no RP guide, its numbers our own) is shown at its
+     limit like any other but does not vote: with them, Ivan's 18-muscle week
+     needed 9 limits where his 13 RP muscles need 7 (audit TL12). */
+  const core=trained.filter(k=>!MUS[k].prov), coreAt=atMRV.filter(k=>!MUS[k].prov);
+  return{week:w,live,trained,atMRV,watch,rec,endNow:!m.plain&&live&&coreAt.length>=2&&coreAt.length*2>=core.length};
 }
 /* Cut the remaining accumulation weeks; the deload becomes the next week. */
 function endAccumulation(m){

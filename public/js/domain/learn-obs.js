@@ -97,7 +97,7 @@ const lrnHits=(en,k)=>{const ex=exById(en.exId);return!!(ex&&!en.rec&&lrnLifts(e
 const lrnSkipped=(m,w,k)=>{const S=m.skip&&m.skip[w];return !!(S&&(!k||(S.mus||[]).indexOf(k)>=0))};
 const lrnPauseWeeks=m=>(Array.isArray(m.pauseWeeks)?m.pauseWeeks:[]).length;
 function lrnBlockObs(m,k){
-  const ss=ST.sessions.filter(s=>s.mesoId===m.id&&s.week>=1&&!isDeload(m,s.week)&&
+  const ss=ST.sessions.filter(s=>s.mesoId===m.id&&s.week>=1&&!isDeload(m,s.week)&&!s.peak&&
     (s.entries||[]).some(en=>lrnHits(en,k)&&workSets(en).length));
   if(!ss.length)return{obs:[],skip:null};
   let all=0,rir=0;
@@ -195,7 +195,7 @@ function lrnBlockWeeks(m){
   if(m.plain)return{obs:[],skip:null};
   const ended=isEnded(m), done=ended||mesoFinished(m);
   if(!done)return{obs:[],skip:null};
-  const ss=ST.sessions.filter(s=>s.mesoId===m.id&&s.week>=1&&!isDeload(m,s.week));
+  const ss=ST.sessions.filter(s=>s.mesoId===m.id&&s.week>=1&&!isDeload(m,s.week)&&!s.peak);
   if(!ss.length)return{obs:[],skip:null};
   const share=lrnShare(ss);
   if(share<LRN.rirShare)return{obs:[],skip:'rir',share};
@@ -215,6 +215,24 @@ function lrnBlockWeeks(m){
   if(fatigue)out.push(Object.assign({kind:'break',v:climbed+1},base));
   return{obs:out,skip:null};
 }
+/* The block length in force when nothing was accepted: the accumulation
+   weeks the latest block of this goal group was planned for (a block ended
+   early keeps its plan in m.ended.planned) — the length this lifter's plans
+   run. Not a fixed 5: two blocks that held 4 weeks and broke
+   at 5 were offered "5 → 4" to a lifter whose blocks already ran 4, and
+   accepting it would have pinned 4 over every later forecast; blocks that
+   ran 6 with a median of 5 were offered nothing (the same mistake
+   lrnStartNow fixed for the starting volume, audit A1 P1-6). RP's middle, 5,
+   only when no block has run. Held to RP's 4–6, as every proposal is. */
+const lrnPlanned=m=>m.ended&&+m.ended.planned>0?+m.ended.planned:+m.weeks;   // endAccumulation rewrites m.weeks to the weeks run
+function lrnWeeksNow(g){
+  let best=null;
+  (ST.mesos||[]).forEach(m=>{
+    if(!m||m.plain||lrnGroup(m.goal)!==g||!(lrnPlanned(m)>0))return;
+    if(!best||String(m.start||'')>=String(best.start||''))best=m;
+  });
+  return best?clamp(Math.round(lrnPlanned(best)),MESO_MIN,MESO_MAX):LRN.weeksMu;
+}
 function learnWeeks(){
   const g=lrnGroup(ST.profile.goal), key='weeks:'+g, d=learnRead().dec[key]||null;
   const obs=[], skipped=[];
@@ -224,7 +242,7 @@ function learnWeeks(){
     if(r.skip)skipped.push({block:m.id,name:m.name,why:r.skip,share:r.share});
     r.obs.forEach(o=>obs.push(o));
   });
-  const acc=lrnAccepted(d), r=lrnWeeks(obs,acc||LRN.weeksMu,g==='cut');
+  const acc=lrnAccepted(d), r=lrnWeeks(obs,acc||lrnWeeksNow(g),g==='cut');
   Object.assign(r,{type:'weeks',k:'weeks',key,group:g,obs,skipped,dec:d,accepted:acc,hand:false});
   return lrnHold(r,d,false);
 }
@@ -233,7 +251,7 @@ function learnWeeks(){
    Week-1 volume is what the plan held for the muscle (plannedDirect), and
    the answer is what the engine did with week 2 and how week 2 went. */
 function lrnBlockStart(m,k){
-  const all=ST.sessions.filter(s=>s.mesoId===m.id&&(s.week===1||s.week===2)&&
+  const all=ST.sessions.filter(s=>s.mesoId===m.id&&(s.week===1||s.week===2)&&!s.peak&&
     (s.entries||[]).some(en=>lrnHits(en,k)&&workSets(en).length));
   const w1=all.filter(s=>s.week===1), w2=all.filter(s=>s.week===2);
   if(lrnSkipped(m,1,k)||lrnSkipped(m,2,k))return{obs:[],skip:'skipped'};
@@ -287,7 +305,7 @@ function learnStart(k){
 const lrnTime=s=>typeof s.started==='number'&&isFinite(s.started)?s.started:new Date(s.date+'T12:00:00').getTime();
 function lrnEasy(s){
   const m=s.mesoId&&(ST.mesos||[]).find(x=>x.id===s.mesoId);
-  return!!(m&&isDeload(m,s.week));
+  return!!(m&&isDeload(m,s.week))||!!s.peak;                // a peak for a record (plan-peak.js) is not an ordinary week either
 }
 function lrnRecoveryPairs(k){
   const ss=(ST.sessions||[]).filter(s=>!lrnEasy(s)&&(s.entries||[]).some(en=>lrnHits(en,k)&&workSets(en).length))

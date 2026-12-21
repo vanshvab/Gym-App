@@ -24,8 +24,9 @@
 
    Privacy: everything here lives in the separate store (core/private.js),
    never in a backup. Kept: first days, and per day what the person chose to
-   log — flow, pain, energy, mood, sleep, symptoms. No temperature, no tests.
-   See SECURITY.md.
+   log — flow, pain, energy, mood, sleep, symptoms, and her own ovulation test
+   and morning temperature (audit C4), which stay on this phone like the rest.
+   An imported file gives first and last days only. See SECURITY.md.
 
    Layer rule: files under domain/ and core/ never touch the DOM.
 */
@@ -69,9 +70,11 @@ function cyState(){
   if(!p||p.stale)return{kind:'none'};
   const o=cyOpen(), T=today();
   const inPeriod=o&&o.end?T<=o.end:p.phase==='period';
-  const r=cyRecent(c.m);
+  const r=cyRecent(c.m), u=c.m.used||[];
+  /* Irregular is decided in the domain from the cycles the forecast uses
+     (audit C1): a pause in logging no longer hides it. */
   return{kind:inPeriod?'period':'day',day:p.day,len:p.len,p:p,m:c.m,start:c.m.last,flags:cycFlags(c.m,T),recent:r,
-    irregular:cycFlags(c.m,T).indexOf('irregular')>=0};
+    used:u.length?{lo:Math.min.apply(null,u),hi:Math.max.apply(null,u)}:null,irregular:!!p.irregular};
 }
 /* The cycles cycFlags() judges — those that ended in the last year — with the
    numbers a person can check: shortest, longest, the middle one. */
@@ -89,9 +92,9 @@ function cyRecent(m){
 function cySegs(s){
   const L=s.len||28, pl=Math.min(L,Math.max(1,Math.round((s.m&&s.m.periodLen)||5)));
   const segs=[{c:'p',a:0,b:pl/L}];
-  const p=s.p, fer=p&&p.fertile&&!s.irregular&&p.steady&&!p.late?p.fertile:null;
+  const p=s.p, fer=p&&p.fertile&&!p.late?p.fertile:null;
   if(fer){
-    const fa=Math.max(pl,dayGap(s.start,fer.from))/L, fb=Math.min(L,dayGap(s.start,fer.to)+1)/L;
+    const fa=Math.min(1,Math.max(pl,dayGap(s.start,fer.from))/L), fb=Math.max(fa,Math.min(L,dayGap(s.start,fer.to)+1)/L);
     if(fa>pl/L)segs.push({c:'f',a:pl/L,b:fa});
     segs.push({c:'w',a:fa,b:fb});
     if(fb<1)segs.push({c:'l',a:fb,b:1});
@@ -171,13 +174,14 @@ function cyInfoBtn(){
 
 /* What each day of the calendar is: p a logged period day, e the expected
    range (days after today only), w a fertile day, o ovulation. The fertile
-   days and ovulation are cycPredict's, drawn only when the cycles are steady
-   (display rule only; cycPredict is unchanged). */
+   days and ovulation are cycPredict's: it gives a window only for a steady
+   history or after a measured sign (audit C1), so the screen draws what it
+   is given. */
 function cyMarkMap(s){
   const T=today(), ps=(PRIV.periods||[]).slice().sort(), ends=PRIV.ends||{}, M={};
   ps.forEach(function(a){const e=ends[a]&&ends[a]>=a?ends[a]:a;for(let d=a;d<=e&&dayGap(a,d)<15;d=addDays(d,1))M[d]='p'});
   Object.keys(PRIV.days||{}).forEach(function(d){if((PRIV.days[d]||{}).flow>0)M[d]='p'});
-  const p=s.p&&!s.p.stale?s.p:null, steady=!!(p&&!s.irregular&&p.steady&&!p.late);
+  const p=s.p&&!s.p.stale?s.p:null, steady=!!(p&&p.fertile&&!p.late);
   if(p&&!p.late)for(let d=p.next.lo;d<=p.next.hi;d=addDays(d,1))if(!M[d]&&d>T)M[d]='e';
   let fer=null,ov=null;
   if(steady&&p.fertile){
@@ -205,7 +209,7 @@ function cyLine(s){
   const leg=steady?segs.map(function(g){return'<span><i class="cyph-'+g.c+'"></i>'+esc(t(NM[g.c]))+'</span>'}).join(''):
     '<span><i class="cyph-p"></i>'+esc(t('cycle.lgPeriod'))+'</span>'+(p.late?'':'<span><i class="cyph-e"></i>'+esc(t('cycle.lgExpected'))+'</span>');
   return'<div class="cyphl" aria-hidden="true"><div class="cyphb">'+h+'</div><b class="cyphn" style="left:'+pc(f)+'"></b></div>'+
-    '<div class="cyphc num">'+esc(t('cycle.lineDay',{n:s.day,m:Math.round(s.len)}))+'</div><div class="cyphg" aria-hidden="true">'+leg+'</div>';
+    '<div class="cyphc num">'+esc(t(s.day>Math.round(s.len)?'cycle.lineDayOver':'cycle.lineDay',{n:s.day,m:Math.round(s.len)}))+'</div><div class="cyphg" aria-hidden="true">'+leg+'</div>';
 }
 
 /* A date range the way Food writes a tile: the figure big, the month under it. */
@@ -213,8 +217,10 @@ function cyTileRange(a,b){
   b=b||a;
   const da=+a.slice(8), db=+b.slice(8), mon=function(d){return fmtDate(d,{day:'numeric',month:'long'}).replace(/^\d+\s*/,'')};
   if(a.slice(5,7)===b.slice(5,7))return[da===db?String(da):da+'–'+db,mon(a)];
-  const sh=function(d){return fmtDate(d,{month:'short'}).replace(/\.$/,'')};
-  return[da+'–'+db,sh(a)+' – '+sh(b)];
+  /* Across two months each number keeps its month ("23 Mar", "– 26 Apr"):
+     "23–26 / Mar – Apr" read as 23 to 26 March (audit C17). */
+  const dm=function(d){return fmtDate(d,{day:'numeric',month:'short'}).replace(/\.$/,'')};
+  return[dm(a),'– '+dm(b)];
 }
 /* A whole sentence with its number ("16 days to your period"), the number
    drawn big and the words under it, as Food draws its figure and unit. The
@@ -246,7 +252,13 @@ function cyHero(s){
     const c=Math.max(0,dayGap(T,p.next.date));
     big=String(c);line=t('cycle.heroToNext',{n:c});sub=t('cycle.heroStarted',{date:cyDate(s.start)});
   }else if(p.late>0){
-    big=String(p.late);line=t('cycle.late',{n:p.late});sub=t('cycle.likely',{date:cyDate(p.next.date)});
+    big=String(p.late);line=t('cycle.late',{n:p.late});sub=t('cycle.heroWasDue',{date:cyDate(p.next.date)});
+  }else if(T>p.next.date){
+    /* Past the most likely day, still inside the range: how long the range
+       has left, not "0 days to your period" (audit C13). */
+    const b=Math.max(0,dayGap(T,p.next.hi));
+    big=String(b);line=b>0?t('cycle.heroUpTo',{n:b}):t('cycle.heroByToday');
+    sub=t('cycle.heroDueSince',{date:fmtDate(p.next.date,{day:'numeric',month:'short'}),hi:fmtDate(p.next.hi,{day:'numeric',month:'short'})});
   }else{
     const a=Math.max(0,dayGap(T,p.next.lo)), b=Math.max(0,dayGap(T,p.next.hi)), c=Math.max(0,dayGap(T,p.next.date));
     if(s.irregular&&a!==b){big=a+'–'+b;line=t('cycle.heroToRange',{a:a,n:b})}else{big=String(c);line=t('cycle.heroToPeriod',{n:c})}
@@ -257,7 +269,7 @@ function cyHero(s){
   let h='<div class="dashttl">'+esc(ttl)+'</div><div class="dhero"><div class="grow">'+
     '<b class="num dbig'+(bl[0].length>=5?' l5':'')+'">'+esc(bl[0])+'</b><span class="dlab">'+esc(bl[1])+'</span>'+
     '<div class="dsub num cyhsub"><span><i style="background:var(--cy-bar)"></i>'+esc(sub)+'</span>'+(likely?'<span class="cyhlk">'+esc(likely)+'</span>':'')+'</div></div></div>'+cyLine(s);
-  const r=s.recent||{}, last=(PRIV.periods||[]).slice().sort().pop(), L=Math.round(s.len);
+  const r=s.used||{}, last=s.start||(PRIV.periods||[]).slice().sort().pop(), L=Math.round(s.len);
   const pl=Math.round((s.m&&s.m.periodLen)||5), lenT=cyTile('var(--fg-3)',t('cycle.tileCycle'),cySplit(t('cycle.daysN',{n:L}),String(L)));
   const cyc=r.lo!=null?cyTile('var(--fg-3)',t('cycle.tileCycles'),cySplit(t('cycle.rangeDays',{lo:r.lo,n:r.hi}),r.lo+'–'+r.hi)):'';
   h+='<div class="mtiles">';
@@ -266,7 +278,10 @@ function cyHero(s){
   else if(s.irregular)h+=cyTile('var(--cy-bar)',t('cycle.tileLast'),cyTileRange(last,(PRIV.ends||{})[last]))+cyc+lenT;
   else h+=cyTile('var(--cy-bar)',t('cycle.tileNext'),cyTileRange(p.next.lo,p.next.hi))+
     (mk.fer?cyTile('var(--cy-o)',t('cycle.tileFertile'),cyTileRange(mk.fer.from,mk.fer.to)):'')+lenT;
-  return'<section class="dashcard cyhero">'+h+'</div></section>';
+  h+='</div>';
+  /* The line that the window is not contraception is said once, under the
+     calendar where the marked days are (Ivan, 20 Dec, via the coordinator). */
+  return'<section class="dashcard cyhero">'+h+'</section>';
 }
 
 function viewCycle(){
@@ -278,6 +293,7 @@ function viewCycle(){
   }
   const T=today(), parts=[];
   parts.push(cyHero(s)+'<div class="row cylog"><button type="button" class="btn primary grow" onclick="cycleLog(\''+T+'\')">'+esc(t('cycle.logToday'))+'</button></div>');
+  parts.push(cyAskCard());
   parts.push(cyMonths(s));
   /* The lengths the forecast is made of: Analytics' bars, each with its number. */
   const used=s.m?s.m.used:[];
@@ -290,11 +306,39 @@ function viewCycle(){
       uiRow({label:esc(t('cycle.usual')),raw:true,value:t('cycle.daysN',{n:Math.round(s.m.len)})}),
       uiRow({label:esc(t('cycle.spread')),raw:true,value:t('cycle.rangeDays',{lo:Math.min.apply(null,used),n:Math.max.apply(null,used)})})],t('cycle.lengths')));
   }
+  const miss=cyMissedRows(s);
+  if(miss)parts.push(miss);
   if(s.flags&&s.flags.length)parts.push(uiList([uiRow({pic:cyInfoPic(),label:esc(t('cycle.docRow')),sub:esc(t('cycle.docSub')),raw:true,onclick:'cycleDocSheet()',chev:true,cls:'cywrap'})]));
   const hist=cycleList(4);
   if(hist)parts.push(hist);
-  parts.push(uiList([uiRow({pic:cyInfoPic(),label:esc(t('cycle.howRow')),sub:esc(t('cycle.howSub')),raw:true,onclick:'cycleHowSheet()',chev:true,cls:'cywrap'})]));
+  parts.push(uiList([uiRow({pic:cyInfoPic(),label:esc(t('cycle.howRow')),sub:esc(t('cycle.howSub')),raw:true,onclick:'cycleHowSheet()',chev:true,cls:'cywrap'}),
+    uiRow({pic:uiPic('drop'),label:esc(t('cycle.impRow')),sub:cyImpText('cycle.impSub'),raw:true,onclick:'cycleImportPick()',chev:true,cls:'cywrap',attr:'data-cycle="import"'})]));
   return uiScreen({title:t('cycle.title'),body:uiBlocks(parts)});
+}
+
+/* The cycle screen asks for the cycle's own consent too (Ivan, 20 Dec): the
+   person may never open Settings › Private. One calm card while a copy of the
+   account is on and the cycle is still only on this phone: what it gives, what
+   it means, yes or not now. The yes is the same consent as the Settings switch
+   (data/consent.js, the server's guard); "not now" keeps its date on this phone
+   (privAskLater) and the card stays away for PRIV_ASK_GAP — the phone is the
+   only place this cycle exists, so no other device would ask. */
+function cyAskCard(){
+  if(!(typeof signedIn==='function'&&signedIn()&&typeof privAskDue==='function'&&privAskDue()))return'';
+  return uiList(['<div class="k-row cyask" data-cycle="ask">'+uiStack(
+    '<b>'+esc(t('cycle.askHead'))+'</b>',
+    '<p>'+esc(t('cycle.askWhy'))+'</p>',
+    '<p class="dim">'+esc(t('cycle.askWhat'))+'</p>',
+    uiBtn(t('cycle.askYes'),'cyAsk(true,this)','primary'),
+    uiBtn(t('cycle.askLater'),'cyAsk(false,this)','ghost'))+'</div>']);
+}
+async function cyAsk(yes,el){
+  if(!yes){privAskLater();render();return}
+  try{await uiBusy(el,function(){return consentSet('cycle',true)})}
+  catch(e){toast(t('consent.fail'),{kind:'warn'});return}
+  if(typeof syncNow==='function')syncNow(true);
+  toast(t('cycle.askDone'),{kind:'ok'});
+  render();
 }
 
 /* The months, top to bottom, in Health's card: from the one of the last
@@ -326,16 +370,18 @@ function cyMonths(s){
       const st=!!starts[iso];
       const c='cyc'+(k?' '+k:'')+(st?' st':'')+(iso===T?' now':'')+(iso>T?' fut':'');
       const lab=fmtDate(iso,{day:'numeric',month:'long'})+(st?', '+t('cycle.lgStart'):'')+(k==='p'?', '+t('cycle.lgPeriod'):'')+(k==='e'?', '+t('cycle.lgExpected'):'')+
-        (k==='w'||k==='o'?', '+t('cycle.lgFertile'):'')+(k==='o'?', '+t('cycle.lgOvulation'):'')+(note?', '+t('cycle.lgNote'):'')+(iso===T?', '+t('cycle.lgToday'):'');
+        (k==='w'||k==='o'?', '+t('cycle.lgFertile'):'')+(k==='o'?', '+t(s.p&&s.p.ovulation&&s.p.ovulation.source!=='calendar'?'cycle.lgSigned':'cycle.lgOvulation'):'')+(note?', '+t('cycle.lgNote'):'')+(iso===T?', '+t('cycle.lgToday'):'');
       const inner=cyCellIn(d,fl,note,k==='o');
       h+=iso<=T?'<button type="button" class="'+c+'" aria-label="'+esc(lab)+'" onclick="cycleLog(\''+iso+'\')">'+inner+'</button>'
-               :'<span class="'+c+'" aria-label="'+esc(lab)+'">'+inner+'</span>';
+               :'<span class="'+c+'" role="img" aria-label="'+esc(lab)+'">'+inner+'</span>';
     }
     h+='</div></div>';
     if(++m>12){m=1;y++}
   }
-  if(s.irregular&&(s.kind==='day'||s.kind==='period'))
+  if(s.irregular&&!mk.fer&&(s.kind==='day'||s.kind==='period'))
     h+='<button type="button" class="cyhid" onclick="cycleHiddenSheet()">'+cyInfoSvg(15)+'<span>'+esc(t('cycle.lgHidden'))+'</span></button>';
+  /* Under the marked days: an estimate, not contraception (audit C3; Apple Health does the same). */
+  if(mk.fer)h+='<p class="cync">'+esc(t('cycle.notContra'))+'</p>';
   return'<div class="card cycal">'+h+'</div>';
 }
 /* A day's inside, the same on the calendar and in the (i) sheet. */
@@ -354,7 +400,7 @@ function cycleMarksSheet(){
   const row=function(c,key){return'<div class="cymr">'+c+'<p>'+esc(t(key))+'</p></div>'};
   const rows=[row(cell('p',25,3),'cycle.mkPeriod'),row(cell('p st',25,2),'cycle.mkStart'),row(cell('e',20),'cycle.mkExpected'),
     row(cell('w',5),'cycle.mkFertile'),row(cell('o',8,0,0,1),'cycle.mkOvulation'),row(cell('',14,0,1),'cycle.mkNote'),row(cell('now',4),'cycle.mkToday')].join('');
-  const how=[t('cycle.fcAverage',{n:n}),t('cycle.fcOvulation',{luteal:CYC.LUTEAL,before:CYC.FERTILE_BEFORE}),
+  const how=[t('cycle.fcAverage',{n:n}),t('cycle.fcOvulation',{luteal:CYC.LUTEAL,first:CYC.RHYTHM_FIRST,last:CYC.RHYTHM_LAST,before:CYC.FERTILE_BEFORE}),
     t('cycle.fcPersonal',{recent:CYC.RECENT,def:CYC.DEFAULT_LEN}),t('cycle.fcFew',{n:CYC.STEADY_MIN}),t('cycle.fcHidden',{spread:CYC.FLAG_SPREAD})];
   sheet('<div class="cymk"><h3>'+esc(t('cycle.marksTitle'))+'</h3>'+
     '<div class="k-sec">'+esc(t('cycle.marksHead'))+'</div><div class="cymrs">'+rows+'</div>'+
@@ -364,7 +410,7 @@ function cycleMarksSheet(){
 
 /* Why the phase, the fertile window and ovulation are not drawn. */
 function cycleHiddenSheet(){
-  const s=cyState(); const r=s.recent||{};
+  const s=cyState(); const r=s.used||{};
   sheet('<h3>'+esc(t('cycle.lgHidden'))+'</h3><div class="cytext"><p>'+esc(t('cycle.irregular',{lo:r.lo,n:r.hi}))+'</p></div>');
 }
 /* Worth mentioning to a doctor: cycFlags() in words, each with the numbers it
@@ -385,9 +431,24 @@ function cycleDocSheet(){
 function cycleHowSheet(){
   sheet('<h3>'+esc(t('cycle.howRow'))+'</h3><div class="cytext">'+
     '<p>'+esc(t('cycle.howWater'))+'</p><p>'+esc(cycleWindowNote())+'</p><p>'+esc(t('cycle.setsNote'))+'</p>'+
-    '<p class="dim">'+esc(t('cycle.privNote'))+'</p></div>');
+    '<p class="dim">'+esc(cyPrivText())+'</p></div>');
+}
+/* Where the records are kept, as the consents stand: only on the phone while
+   there is a copy in the account without the cycle's own yes (core/private.js
+   privLocal), in the account with it, on the phone and its backup otherwise. */
+function cyPrivText(){
+  if(typeof privLocal==='function'&&privLocal())return t('cycle.privPhone');
+  return t(typeof signedIn==='function'&&signedIn()&&consentOk('sync')&&consentOk('cycle')?'cycle.privAcc':'cycle.privHere');
 }
 /* Every period, from the history's "All" row. */
+/* The app whose backup is read: its name and file type are the same in every language, marked as a
+   name (translate="no") for the browser and the language sweeps, as Garmin's is. */
+const CY_IMP_APP='Period Calendar', CY_IMP_EXT='.pc';
+function cyImpText(key){
+  return esc(t(key,{app:'\u0001',ext:'\u0002'}))
+    .replace('\u0001','<span translate="no">'+esc(CY_IMP_APP)+'</span>')
+    .replace('\u0002','<span translate="no">'+esc(CY_IMP_EXT)+'</span>');
+}
 function cycleAllSheet(){sheet('<h3>'+esc(t('cycle.history'))+'</h3>'+cycleList(0,true))}
 /* The weight chart's marks, said once under it, and a way into the cycle. */
 function cycleChartNote(pts){
@@ -428,9 +489,9 @@ function cyRange(s,e){
   const f=fmtDateOf(LOC(),o), a=new Date(s+'T00:00:00'), b=new Date(e+'T00:00:00');
   return typeof f.formatRange==='function'?f.formatRange(a,b):f.format(a)+' – '+f.format(b);
 }
-/* Settings says where the calendar is, in the design that is switched on. */
+/* Settings says where the calendar is: the Health tab. */
 function cycleWhereNote(){
-  return t('cycle.setWindow')+' '+(typeof ndOn==='function'&&ndOn()?t('cycle.whereNew',{tab:t('nd.tabHealth')}):t('cycle.whereOld'));
+  return t('cycle.setWindow')+' '+t('cycle.whereNew',{tab:t('nd.tabHealth')});
 }
 
 /* Record a day, the way Apple Health's cycle log does it: pick the day from
@@ -438,15 +499,19 @@ function cycleWhereNote(){
    mood, sleep and symptoms — each a row of labelled choices, never a bare
    0–3 that has to be decoded. */
 let CYD=null;
-const CY_FLOW=[['Немає',0],['Легка',1],['Помірна',2],['Сильна',3]];
-const CY_PAIN=['Немає','Легкий','Помірний','Сильний'];
-const CY_ENERGY=['Виснаження','Втома','Норма','Бадьорість','Повна сила'];
-const CY_MOOD=[['calm','Спокійний'],['up','Піднесений'],['irritable','Дратівливий'],['anxious','Тривожний'],['low','Пригнічений'],['tearful','Плаксивий']];
+/* Every answer is a key (audit C20: the log ran on the old dictionary). */
+const CY_FLOW=[['cycle.flow0',0],['cycle.flow1',1],['cycle.flow2',2],['cycle.flow3',3]];
+const CY_PAIN=['cycle.pain0','cycle.pain1','cycle.pain2','cycle.pain3'];
+const CY_ENERGY=['cycle.energy0','cycle.energy1','cycle.energy2','cycle.energy3','cycle.energy4'];
+const CY_MOOD=['calm','up','irritable','anxious','low','tearful'];
 /* Sleep's three answers are keys: through the old dictionary both "Нормально"
    and "Добре" became "OK", so English read Bad / OK / OK. */
 const CY_SLEEP=['cycle.sleepBad','cycle.sleepOk','cycle.sleepGood'];
-const CY_SYM=[['cramps','Спазми'],['back','Біль у спині'],['head','Головний біль'],['bloat','Здуття'],['breast','Чутливість грудей'],
-  ['crave','Тяга до їжі'],['acne','Висипання'],['nausea','Нудота'],['insomnia','Безсоння']];
+const CY_SYM=['cramps','back','head','bloat','breast','crave','acne','nausea','insomnia'];
+/* Each answer's key written out whole, so the strings check sees it used. */
+const CY_KEY={cramps:'cycle.sym_cramps',back:'cycle.sym_back',head:'cycle.sym_head',bloat:'cycle.sym_bloat',
+  breast:'cycle.sym_breast',crave:'cycle.sym_crave',acne:'cycle.sym_acne',nausea:'cycle.sym_nausea',insomnia:'cycle.sym_insomnia',
+  calm:'cycle.mood_calm',up:'cycle.mood_up',irritable:'cycle.mood_irritable',anxious:'cycle.mood_anxious',low:'cycle.mood_low',tearful:'cycle.mood_tearful'};
 /* The day's log: a sheet (nothing in it is typed), opened from the screen's
    button, from a day of the month or from the history. */
 function cycleLog(d){
@@ -458,45 +523,72 @@ function cycleLog(d){
   let days='';
   for(let i=6;i>=0;i--){
     const dt=addDays(today(),-i), r=privDay(dt)||{}, st=(PRIV.periods||[]).indexOf(dt)>=0;
-    const has=r.flow>0||r.pain>0||r.energy!=null||r.feel||r.sleep!=null||(r.sym&&r.sym.length);
+    const has=r.flow>0||r.pain>0||r.energy!=null||r.feel||r.sleep!=null||(r.sym&&r.sym.length)||!!r.lh||r.temp>0;
     days+='<button class="cyday'+(dt===CYD?' on':'')+(st?' start':'')+'" onclick="cycleLog(\''+dt+'\')">'+
       '<span>'+esc(new Date(dt+'T00:00:00').toLocaleDateString(LOC(),{weekday:'short'}).replace(/\.$/,''))+'</span>'+
       '<b class="num">'+new Date(dt+'T00:00:00').getDate()+'</b><i class="'+(r.flow>0?'flow':has?'dot':'')+'"></i></button>';
   }
   const seg=(items,cur,fn)=>'<div class="cyseg">'+items.map((x,i)=>'<button aria-pressed="'+(cur===i)+'" onclick="'+fn+'('+i+')">'+x+'</button>').join('')+'</div>';
   const drops=n=>{let x='';for(let i=0;i<3;i++)x+='<i class="'+(i<n?'f':'')+'">'+icon('drop',13,0,i<n)+'</i>';return'<span class="cydrops">'+x+'</span>'};
-  const chip=(k,x,on,fn)=>'<button class="cychip" aria-pressed="'+on+'" onclick="'+fn+'(\''+k+'\')">'+esc(tr(x))+'</button>';
+  const chip=(k,x,on,fn)=>'<button class="cychip" aria-pressed="'+on+'" onclick="'+fn+'(\''+k+'\')">'+esc(t(x))+'</button>';
   const grp=(title,inner)=>'<div class="cygrp"><div class="cygt">'+esc(title)+'</div>'+inner+'</div>';
   const title=fmtDate(CYD,{weekday:'short',day:'numeric',month:'long'});
   let h='<h3>'+esc(title.charAt(0).toUpperCase()+title.slice(1))+'</h3>'+
     '<div class="cydays">'+days+'</div>'+
     dtField('cy_d',{kind:'date',value:CYD,max:today(),label:t('cycle.otherDay'),onpick:v=>{if(v&&v!==CYD)cycleLog(v)}})+
     grp(t('cycle.grpPeriod'),cyPeriodBtns(isStart)+
-      '<div class="cyrow"><div class="cyl">'+esc(tr('Кровотеча'))+'</div><div class="cyseg">'+CY_FLOW.map(([x,n])=>
-        '<button aria-pressed="'+((rec.flow||0)===n&&(n>0||rec.flow!=null))+'" onclick="cySet(\'flow\','+n+')">'+drops(n)+'<span>'+esc(tr(x))+'</span></button>').join('')+'</div></div>')+
+      '<div class="cyrow"><div class="cyl">'+esc(t('cycle.lgFlow'))+'</div><div class="cyseg">'+CY_FLOW.map(([x,n])=>
+        '<button aria-pressed="'+((rec.flow||0)===n&&(n>0||rec.flow!=null))+'" onclick="cySet(\'flow\','+n+')">'+drops(n)+'<span>'+esc(t(x))+'</span></button>').join('')+'</div></div>')+
     grp(t('cycle.grpBody'),
-      '<div class="cyrow"><div class="cyl">'+esc(tr('Біль'))+'</div>'+seg(CY_PAIN.map(x=>esc(tr(x))),rec.pain,'cySetPain')+'</div>'+
-      '<div class="cyrow"><div class="cyl">'+esc(tr('Симптоми'))+'</div><div class="cychips">'+CY_SYM.map(([k,x])=>chip(k,x,(rec.sym||[]).indexOf(k)>=0,'cySym')).join('')+'</div></div>')+
+      '<div class="cyrow"><div class="cyl">'+esc(t('cycle.lgPain'))+'</div>'+seg(CY_PAIN.map(x=>esc(t(x))),rec.pain,'cySetPain')+'</div>'+
+      '<div class="cyrow"><div class="cyl">'+esc(t('cycle.lgSym'))+'</div><div class="cychips">'+CY_SYM.map(k=>chip(k,CY_KEY[k],(rec.sym||[]).indexOf(k)>=0,'cySym')).join('')+'</div></div>')+
     grp(t('cycle.grpFeel'),
-      '<div class="cyrow"><div class="cyl">'+esc(tr('Енергія'))+'<span>'+(rec.energy!=null?esc(tr(CY_ENERGY[rec.energy]||'')):'')+'</span></div>'+
-        '<div class="cyen">'+CY_ENERGY.map((x,i)=>'<button aria-pressed="'+(rec.energy!=null&&i<=rec.energy)+'" aria-label="'+esc(tr(x))+'" onclick="cySet(\'energy\','+i+')"><i style="height:'+(30+i*14)+'%"></i></button>').join('')+'</div>'+
-        '<div class="cyends"><span>'+esc(tr('Виснаження'))+'</span><span>'+esc(tr('Повна сила'))+'</span></div></div>'+
-      '<div class="cyrow"><div class="cyl">'+esc(tr('Настрій'))+'</div><div class="cychips">'+CY_MOOD.map(([k,x])=>chip(k,x,rec.feel===k,'cyMood')).join('')+'</div></div>'+
-      '<div class="cyrow"><div class="cyl">'+esc(tr('Сон'))+'</div>'+seg(CY_SLEEP.map(k=>esc(t(k))),rec.sleep==null?null:Math.round(rec.sleep/2),'cySetSleep')+'</div>')+
+      '<div class="cyrow"><div class="cyl">'+esc(t('cycle.lgEnergy'))+'<span>'+(rec.energy!=null&&CY_ENERGY[rec.energy]?esc(t(CY_ENERGY[rec.energy])):'')+'</span></div>'+
+        '<div class="cyen">'+CY_ENERGY.map((x,i)=>'<button aria-pressed="'+(rec.energy!=null&&i<=rec.energy)+'" aria-label="'+esc(t(x))+'" onclick="cySet(\'energy\','+i+')"><i style="height:'+(30+i*14)+'%"></i></button>').join('')+'</div>'+
+        '<div class="cyends"><span>'+esc(t('cycle.energy0'))+'</span><span>'+esc(t('cycle.energy4'))+'</span></div></div>'+
+      '<div class="cyrow"><div class="cyl">'+esc(t('cycle.lgMood'))+'</div><div class="cychips">'+CY_MOOD.map(k=>chip(k,CY_KEY[k],rec.feel===k,'cyMood')).join('')+'</div></div>'+
+      '<div class="cyrow"><div class="cyl">'+esc(t('cycle.lgSleep'))+'</div>'+seg(CY_SLEEP.map(k=>esc(t(k))),rec.sleep==null?null:Math.round(rec.sleep/2),'cySetSleep')+'</div>')+
+    grp(t('cycle.grpSigns'),cySignsIn(rec))+
     (cyHasDay(CYD)?'<div class="cyclear">'+uiList([uiRow({label:esc(t('cycle.clearDay')),raw:true,attr:'data-cycle="clear"',
       end:delBtn(t('cycle.clearAsk',{date:fmtDate(CYD,{day:'numeric',month:'long'})}),t('cycle.clearSub'),function(){cyClearDay(CYD)})})])+'</div>':'')+
-    '<p class="tiny muted" style="margin:16px 2px 0">'+esc(tr('Усе це лежить в окремому сховищі на цьому телефоні й не потрапляє в резервну копію.'))+'</p>';
+    '<p class="tiny muted" style="margin:16px 2px 0">'+esc(cyPrivText())+'</p>';
   sheet(h);
 }
 /* Anything logged on this day: a first or last day, or an answer. */
 function cyHasDay(d){
   const r=privDay(d)||{};
   return(PRIV.periods||[]).indexOf(d)>=0||Object.values(PRIV.ends||{}).indexOf(d)>=0||
-    r.flow>0||r.pain>0||r.energy!=null||!!r.feel||r.sleep!=null||!!(r.sym&&r.sym.length);
+    r.flow>0||r.pain>0||r.energy!=null||!!r.feel||r.sleep!=null||!!(r.sym&&r.sym.length)||!!r.lh||r.temp>0;
 }
-/* Clearing a day written by mistake. The intimate store never leaves the
-   phone (SECURITY.md), so nothing has to travel: the day's record, its first
-   day and an end that falls on it go, here, for good. */
+/* Her own ovulation test and morning temperature (audit C4). The test is a
+   pair of choices; the temperature steps by 0.05 °C from her last reading
+   (36.50 the first time), so nothing is typed in the sheet. */
+function cySignsIn(rec){
+  const lh='<div class="cyrow"><div class="cyl">'+esc(t('cycle.lgLh'))+'</div><div class="cyseg">'+
+    [['pos','cycle.lhPos'],['neg','cycle.lhNeg']].map(function(x){return'<button aria-pressed="'+(rec.lh===x[0])+'" onclick="cyLh(\''+x[0]+'\')">'+esc(t(x[1]))+'</button>'}).join('')+'</div></div>';
+  const v=rec.temp>0?rec.temp:null;
+  const tmp='<div class="cyrow"><div class="cyl">'+esc(t('cycle.lgTemp'))+'<span class="num">'+(v?esc(t('cycle.tempVal',{t:fmtFix(v,2)})):'')+'</span></div>'+
+    (v?'<div class="cyseg cytemp"><button aria-label="'+esc(t('cycle.tempDown'))+'" onclick="cyTemp(-1)">−</button>'+
+         '<button aria-label="'+esc(t('cycle.tempUp'))+'" onclick="cyTemp(1)">+</button>'+
+         '<button aria-label="'+esc(t('cycle.tempClear'))+'" onclick="cyTemp(0)">'+icon('close',16)+'</button></div>'
+      :'<div class="cyseg"><button onclick="cyTemp(null)">'+esc(t('cycle.tempAdd'))+'</button></div>')+'</div>';
+  return lh+tmp+'<p class="tiny dim" style="margin:8px 2px 0">'+esc(t('cycle.signsNote'))+'</p>';
+}
+function cyLh(v){setPrivDay(CYD,{lh:(privDay(CYD)||{}).lh===v?null:v});cycleLog();render()}
+/* d: −1 / +1 a step of 0.05 °C, 0 clears, null starts from the last reading. */
+function cyTemp(d){
+  const cur=(privDay(CYD)||{}).temp;
+  let v;
+  if(d===0)v=null;
+  else if(d==null){const ks=Object.keys(PRIV.days||{}).filter(function(k){return k<CYD&&(PRIV.days[k]||{}).temp>0}).sort();
+    v=ks.length?PRIV.days[ks[ks.length-1]].temp:36.5}
+  else v=Math.round(((cur>0?cur:36.5)+d*0.05)*100)/100;
+  if(v!=null)v=Math.max(34,Math.min(42,v));
+  setPrivDay(CYD,{temp:v});cycleLog();render();
+}
+/* Clearing a day written by mistake: the day's record, its first day and an
+   end that falls on it go. psave() writes the tombstones, so the other
+   devices drop them too. */
 function cyClearDay(d){
   if((PRIV.periods||[]).indexOf(d)>=0){removePeriod(d);if(PRIV.ends)delete PRIV.ends[d]}
   Object.keys(PRIV.ends||{}).forEach(function(k){if(PRIV.ends[k]===d)delete PRIV.ends[k]});
@@ -512,34 +604,84 @@ function cyOpen(){
   const ends=PRIV.ends||{};
   return{start:st,end:ends[st]||null};
 }
+/* The period this day belongs to, for its last day: the latest first day on
+   or before it, up to 14 days back — any period, not only the newest (audit
+   C15: an older period's end could not be set). */
+function cyPeriodOf(d){
+  const ps=(PRIV.periods||[]).filter(function(s){return s<=d&&dayGap(s,d)<=14}).sort();
+  return ps.length?ps[ps.length-1]:null;
+}
 function cyPeriodBtns(isStart){
-  const o=cyOpen(), canEnd=o&&!isStart&&CYD>o.start&&dayGap(o.start,CYD)<=14;
-  const isEnd=o&&o.end===CYD;
+  const o=cyOpen(), st=isStart?null:cyPeriodOf(CYD), ends=PRIV.ends||{};
+  const canEnd=!!st&&CYD>st, isEnd=!!st&&ends[st]===CYD;
   let h='<div class="cybtns">'+
     '<button class="cystart'+(isStart?' on':'')+'" onclick="cyStart()">'+icon(isStart?'check':'drop',18)+
-      '<span>'+esc(tr(isStart?'Перший день':'Почались'))+'</span></button>';
+      '<span>'+esc(t(isStart?'cycle.btnFirst':'cycle.btnStarted'))+'</span></button>';
   if(canEnd||isEnd)h+='<button class="cystart end'+(isEnd?' on':'')+'" onclick="cyEnd()">'+icon(isEnd?'check':'close',18)+
-      '<span>'+esc(tr(isEnd?'Останній день':'Закінчились'))+'</span></button>';
+      '<span>'+esc(t(isEnd?'cycle.btnLast':'cycle.btnEnded'))+'</span></button>';
   h+='</div>';
-  if(o&&o.end)h+='<p class="tiny dim" style="margin:8px 2px 0">'+esc(tr('Останні місячні'))+': '+esc(cyRange(o.start,o.end))+' · '+(dayGap(o.start,o.end)+1)+' '+esc(tr('дн.'))+'</p>';
-  else if(o&&dayGap(o.start,today())<=14)h+='<p class="tiny dim" style="margin:8px 2px 0">'+esc(tr('Тривають з'))+' '+fmtD(o.start)+' — '+esc(tr('обери день і натисни «Закінчились».'))+'</p>';
+  if(o&&o.end)h+='<p class="tiny dim" style="margin:8px 2px 0">'+esc(t('cycle.lastPeriodLine',{range:cyRange(o.start,o.end),n:dayGap(o.start,o.end)+1}))+'</p>';
+  else if(o&&dayGap(o.start,today())<=14)h+='<p class="tiny dim" style="margin:8px 2px 0">'+esc(t('cycle.openLine',{date:fmtD(o.start)}))+'</p>';
   return h;
 }
 function cyEnd(){
-  const o=cyOpen(); if(!o)return;
+  const st=cyPeriodOf(CYD); if(!st)return;
   PRIV.ends=PRIV.ends||{};
-  if(o.end===CYD)delete PRIV.ends[o.start];
-  else{PRIV.ends[o.start]=CYD;
-    /* the days after the end carry no flow */
-    for(let d=addDays(CYD,1);d<=today();d=addDays(d,1)){const r=privDay(d);if(r&&r.flow>0)setPrivDay(d,{flow:0})}}
+  if(PRIV.ends[st]===CYD)delete PRIV.ends[st];
+  else{PRIV.ends[st]=CYD;
+    /* the days after the end carry no flow, up to the next first day */
+    const nx=(PRIV.periods||[]).filter(function(s){return s>st}).sort()[0]||addDays(today(),1);
+    for(let d=addDays(CYD,1);d<nx&&d<=today();d=addDays(d,1)){const r=privDay(d);if(r&&r.flow>0)setPrivDay(d,{flow:0})}}
   setPrivDay(CYD,{});cycleLog();render();
 }
+/* Un-marking a first day takes its flow off that day too, so nothing is
+   drawn as a period that the history no longer holds (audit C7). A second
+   first day less than CYC.MIN_GAP from another is the same bleed: it asks
+   to move the first day instead (audit C16). */
 function cyStart(){
-  if((PRIV.periods||[]).indexOf(CYD)>=0){removePeriod(CYD);if(PRIV.ends&&PRIV.ends[CYD]){delete PRIV.ends[CYD];psave()}}
-  else{addPeriod(CYD);setPrivDay(CYD,{flow:Math.max(1,(privDay(CYD)||{}).flow||1)})}
+  if((PRIV.periods||[]).indexOf(CYD)>=0){
+    removePeriod(CYD);
+    if(PRIV.ends&&PRIV.ends[CYD]){delete PRIV.ends[CYD];psave()}
+    if((privDay(CYD)||{}).flow>0)setPrivDay(CYD,{flow:0});
+    cycleLog();render();return;
+  }
+  const near=(PRIV.periods||[]).filter(function(s){return Math.abs(dayGap(s,CYD))<CYC.MIN_GAP})[0];
+  if(near){cySameAsk(near,CYD);return}
+  addPeriod(CYD);setPrivDay(CYD,{flow:Math.max(1,(privDay(CYD)||{}).flow||1)});
   cycleLog();render();
 }
-function cySet(k,v){const r={};r[k]=((privDay(CYD)||{})[k]===v&&k!=='flow')?null:v;setPrivDay(CYD,r);cycleLog();render()}
+function cySameAsk(from,to){
+  const n=dayGap(from,to)+1;
+  sheet('<h3>'+esc(n>0?t('cycle.sameAsk',{n:n,date:cyDate(from)}):t('cycle.sameBody',{to:cyDate(to)}))+'</h3>'+
+    (n>0?'<p class="muted sm">'+esc(t('cycle.sameBody',{to:cyDate(to)}))+'</p>':'')+
+    '<div class="row" style="margin-top:14px"><button class="btn grow" onclick="cycleLog()">'+esc(t('cycle.cancel'))+'</button>'+
+    '<button class="btn primary grow" onclick="cyMoveStart(\''+from+'\',\''+to+'\')">'+esc(t('cycle.sameMove'))+'</button></div>');
+}
+function cyMoveStart(from,to){
+  const e=(PRIV.ends||{})[from];
+  removePeriod(from);addPeriod(to);
+  if(PRIV.ends){delete PRIV.ends[from];if(e&&e>=to)PRIV.ends[to]=e}
+  setPrivDay(to,{flow:Math.max(1,(privDay(to)||{}).flow||1)});
+  psave();cycleLog(to);render();
+}
+/* Bleeding logged at least CYC.MIN_GAP days after the last first day, with
+   no first day near it, starts a period by itself, and the island offers to
+   undo it (audit C6: the calendar drew a period the forecast never counted). */
+function cySet(k,v){
+  const r={};r[k]=((privDay(CYD)||{})[k]===v&&k!=='flow')?null:v;setPrivDay(CYD,r);
+  if(k==='flow'&&v>0&&cyAutoStart(CYD)){
+    const d=CYD;
+    toast(t('cycle.autoStart',{date:cyDate(d)}),{kind:'info',icon:'drop',action:{label:t('train.undo'),fn:function(){removePeriod(d);cycleLog(d);render()}}});
+  }
+  cycleLog();render();
+}
+function cyAutoStart(d){
+  const ps=PRIV.periods||[];
+  if(ps.indexOf(d)>=0||ps.some(function(s){return Math.abs(dayGap(s,d))<CYC.MIN_GAP}))return false;
+  /* the day before bleeding too means this is not the first day */
+  if(((privDay(addDays(d,-1))||{}).flow||0)>0)return false;
+  addPeriod(d);return true;
+}
 function cySetPain(i){cySet('pain',i)}
 /* Sleep and energy share the five-step scale (0–4) of the questions after a
    workout (screen-finish.js), so either screen can write them and Strategy
@@ -561,14 +703,26 @@ function cycleList(limit,inSheet){
          that followed it (the import carries few ends, and eleven rows of
          "end not marked" said nothing). */
       const nx=i>0?ps[i-1]:null, gap=nx?dayGap(d,nx):0;
-      const sub=e?(dayGap(d,e)+1)+' '+esc(tr('дн.')):!nx?(dayGap(d,today())<=14?esc(t('cycle.ongoing')):esc(tr('кінець не позначено'))):gap>=CYC.MIN_GAP&&gap<=CYC.MAX_GAP?esc(t('cycle.cycleLen',{n:gap})):'';
+      const sub=e?esc(t('cycle.daysN',{n:dayGap(d,e)+1})):!nx?(dayGap(d,today())<=14?esc(t('cycle.ongoing')):esc(t('cycle.endNotMarked'))):gap>=CYC.MIN_GAP&&gap<=CYC.MAX_GAP?esc(t('cycle.cycleLen',{n:gap})):'';
       return'<div class="cyper"><button class="grow" onclick="cycleLog(\''+d+'\')"><b>'+esc(cyRange(d,e))+'</b>'+
         (sub?'<span>'+sub+'</span>':'')+'</button>'+
-        delBtn('Прибрати ці місячні?','Перший і останній день буде видалено.',function(){removePeriod(d);if(PRIV.ends){delete PRIV.ends[d]}setPrivDay(d,{});psave();render()})+'</div>';
+        delBtn(t('cycle.delAsk'),t('cycle.delBody'),function(){cyDropPeriod(d)})+'</div>';
     }).join('');
   const more=limit&&ps.length>limit?'<button type="button" class="cyall" onclick="cycleAllSheet()"><span>'+esc(t('cycle.allN',{n:ps.length}))+'</span>'+icon('fwd',14)+'</button>':'';
   const list='<div class="menu cyhist">'+rows+more+'</div>';
   return inSheet?list:'<div class="k-group"><div class="k-sec">'+esc(t('cycle.history'))+'</div>'+list+'</div>';
+}
+/* A period removed from the history takes its bleeding days with it: from
+   its first day to its logged last day, or up to CYC.PERIOD_MAX days when no
+   end was logged, stopping at the next first day (audit C7). The private
+   store never syncs (SECURITY.md), so there is nothing a tombstone would
+   have to carry: the days go here, for good. */
+function cyDropPeriod(d){
+  const e=(PRIV.ends||{})[d], nx=(PRIV.periods||[]).filter(function(s){return s>d}).sort()[0];
+  const last=e&&e>=d?e:addDays(d,CYC.PERIOD_MAX-1);
+  for(let x=d;x<=last&&(!nx||x<nx);x=addDays(x,1)){const r=privDay(x);if(r&&r.flow>0)setPrivDay(x,{flow:0})}
+  removePeriod(d);if(PRIV.ends)delete PRIV.ends[d];
+  psave();render();
 }
 function cycleFirstDay(){
   addPeriod(today());
@@ -584,16 +738,10 @@ function cycleSet(k,v){
    Everything below reads PRIV through the forecast (domain/cycle.js) and
    hands back a mark, a card or a sentence — never a date to a module that
    stores or sends anything. Only for someone who said she has a cycle. */
-function cycleModelNow(){
-  if(typeof hasCycle!=='function'||!hasCycle()||!(PRIV.periods||[]).length)return null;
-  const ends=PRIV.ends||{};
-  return cycModel(PRIV.periods.map(function(s){return{start:s,end:ends[s]||null}}));
-}
-function cycleNow(){
-  const m=cycleModelNow(); if(!m)return null;
-  const p=cycPredict(m,today());
-  return{m:m,p:p,water:cycWaterSpans(m,p)};
-}
+function cycleModelNow(){const c=cycleNow();return c?c.m:null}
+/* The one reading of the private store, with her own tests and temperatures
+   (domain/cycle.js, cycFromStore): the same one the diet check-in uses. */
+function cycleNow(){return cycFromStore(today())}
 /* The marks for the weight chart: a red line on a recorded first day, a
    grey one on a weigh-in taken in the days that carry water (5 before a
    period and its first 2), so a bump can be seen landing on them. */
@@ -602,7 +750,8 @@ function cycleMarks(pts){
   const ps=PRIV.periods||[], out=[];
   pts.forEach(function(p,i){
     if(!p.date)return;
-    if(ps.indexOf(p.date)>=0)out.push({i:i});
+    /* the first day in the cycle's own colour: a period is not a "bad" (audit C19) */
+    if(ps.indexOf(p.date)>=0)out.push({i:i,c:'var(--cy-bar)'});
     else if(cycWaterOn(c.water,p.date))out.push({i:i,c:'var(--fg-3)'});
   });
   return out;
@@ -610,7 +759,8 @@ function cycleMarks(pts){
 /* The Cycle tile for Today's tile grid (docs/team/specs/day-status-placement.md:
    🎨B renders it, 🌸 fills it). Figure = the cycle day the cycle screen shows,
    the line = the next period as a range of days from the forecast (never one
-   date the data does not hold), the ring = day / usual length. null without
+   date the data does not hold), viz.line = day / usual length, drawn as a
+   flat line (no ring: Ivan, 14 Dec, no circles in the cycle). null without
    tracking or without a logged period. */
 function cycleTile(){
   const c=cycleNow(); if(!c||!c.p||c.p.stale)return null;
@@ -618,11 +768,11 @@ function cycleTile(){
   const sub=p.phase==='period'?t('cycle.onPeriod'):p.late>0?t('cycle.late',{n:p.late}):
     hi<=0?t('cycle.dueToday'):lo<=0?t('cycle.inUpTo',{n:hi}):t('cycle.inRange',{a:lo,n:hi});
   return{id:'cycle',title:t('cycle.title'),value:t('cycle.day',{n:p.day}),sub:sub,
-    viz:{ring:Math.max(0,Math.min(1,p.day/p.len))},go:"go('cycle')"};
+    viz:{line:Math.max(0,Math.min(1,p.day/p.len))},go:"go('cycle')"};
 }
 /* For the diet check-in and the pace (domain/nutrition.js, owner A2): is
    this day one that carries cycle water? A yes/no, never a date. */
-function cycleIsWaterDay(date){const c=cycleNow();return!!(c&&cycWaterOn(c.water,date||today()))}
+function cycleIsWaterDay(date){return cycIsWaterDay(date||today())}
 /* A tape check-in taken on a water day says so, under its date. */
 function cycleTapeNote(date){
   const c=cycleNow(); return c&&cycWaterOn(c.water,date)?t('cycle.tapeWater'):'';
@@ -632,4 +782,63 @@ function cycleWeekNote(from,to){
   const c=cycleNow(); if(!c)return'';
   const w=cycWeekContext(c.m,c.p,from,to);
   return w.water>0?t('cycle.weekWater',{n:w.water}):'';
+}
+
+/* ---------- cycles left out as a possible missed first day (audit C5) ----------
+   A cycle at least 1.75 × her usual length is two cycles with a first day
+   not logged between them, so it stays out of the forecast — unless she says
+   it was one cycle. Only those in the stretch the forecast reads (the last
+   CYC.RECENT kept cycles and after), newest first. */
+function cyMissedRows(s){
+  if(!s.m||!(s.kind==='day'||s.kind==='period'))return'';
+  const cs=(s.m.cycles||[]).filter(function(c){return c.why==='missed'||(c.real&&c.use)});
+  const kept=(s.m.cycles||[]).filter(function(c){return c.use}), from=kept.length>CYC.RECENT?kept[kept.length-CYC.RECENT].from:'';
+  const rows=cs.filter(function(c){return c.from>=from}).reverse().slice(0,3).map(function(c){
+    return uiRow({label:esc(t('cycle.missedRow',{n:c.n,date:cyDate(c.from)})),sub:esc(t(c.use?'cycle.realSub':'cycle.missedSub')),raw:true,
+      onclick:"cyMissedAsk('"+c.from+"','"+c.to+"',"+c.n+","+(c.use?1:0)+")",chev:true,cls:'cywrap',attr:'data-cycle="missed"'});
+  });
+  return rows.length?uiList(rows,t('cycle.missedHead')):'';
+}
+function cyMissedAsk(a,b,n,counted){
+  sheet('<h3>'+esc(t(counted?'cycle.realAsk':'cycle.missedAsk'))+'</h3><p class="muted sm">'+
+    esc(counted?t('cycle.realBody'):t('cycle.missedBody',{a:cyDate(a),b:cyDate(b),n:n}))+'</p>'+
+    '<div class="row" style="margin-top:14px"><button class="btn grow" onclick="closeSheet()">'+esc(t('cycle.cancel'))+'</button>'+
+    '<button class="btn primary grow" onclick="cyMissedSet(\''+a+'\','+(counted?'false':'true')+')">'+esc(t(counted?'cycle.realNo':'cycle.missedYes'))+'</button></div>');
+}
+/* Kept as a value both ways (true / false), never a deleted field. */
+function cyMissedSet(a,v){PRIV.real=PRIV.real||{};PRIV.real[a]=!!v;psave();closeSheet();render()}
+
+/* ---------- importing another app's file (audit C9) ----------
+   File → read on this phone (data/cycle-import.js) → what it holds → Import.
+   Only first and last days are kept (and a source's pregnancy mark, which
+   keeps that gap out of the averages); the bytes are dropped with the
+   closure. Nothing is written before "Import". */
+let CYI_PLAN=null;
+function cycleImportPick(){
+  const inp=document.createElement('input');inp.type='file';inp.accept='.pc,application/octet-stream';
+  inp.onchange=function(){const f=inp.files&&inp.files[0];if(f)cycleImportRead(f)};
+  inp.click();
+}
+async function cycleImportRead(file){
+  sheet('<h3>'+esc(t('cycle.impTitle'))+'</h3>'+uiWait(t('cycle.impReading')));
+  let got=null;
+  try{got=await cyiRead(new Uint8Array(await file.arrayBuffer()))}catch(e){got=null}
+  if(!got||!(got.periods||[]).length){sheet('<h3>'+esc(t('cycle.impTitle'))+'</h3><p class="muted sm">'+cyImpText('cycle.impBad')+'</p>');return}
+  const plan=cyiPlan({periods:PRIV.periods||[],ends:PRIV.ends||{},days:{}},{periods:got.periods,days:{}});
+  CYI_PLAN=plan;
+  const ss=got.periods.map(function(p){return p.start}).sort();
+  let h='<h3>'+esc(t('cycle.impTitle'))+'</h3><div class="cytext">'+
+    '<p>'+esc(t('cycle.impFound',{n:got.periods.length,a:cyDate(ss[0]),b:cyDate(ss[ss.length-1])}))+'</p>'+
+    '<p>'+esc(t('cycle.impNew',{n:plan.add.length}))+(plan.same.length?' · '+esc(t('cycle.impSame',{n:plan.same.length})):'')+'</p>'+
+    '<p class="dim">'+esc(t('cycle.impKept'))+'</p></div>';
+  if(plan.add.length||plan.ends.length)h+='<div class="row" style="margin-top:14px"><button class="btn primary grow" data-cycle="import-go" onclick="cycleImportApply()">'+esc(t('cycle.impGo'))+'</button></div>';
+  else h+='<p class="muted sm">'+esc(t('cycle.impNothing'))+'</p>';
+  sheet(h);
+}
+function cycleImportApply(){
+  const plan=CYI_PLAN; if(!plan)return;
+  CYI_PLAN=null;
+  cyiApplyPriv(plan);
+  closeSheet();render();
+  toast(t('cycle.impDone',{n:plan.add.length}),{kind:'ok'});
 }

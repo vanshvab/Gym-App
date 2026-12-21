@@ -8,7 +8,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/exercise-videos.js','domain/load.js','domain/stimulus.js',
-  'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
+  'domain/cycle.js','domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
   'domain/activities.js','domain/stations.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/session-time.js','domain/coach.js','domain/swap.js','domain/weekly.js','domain/compare.js','domain/stats.js','domain/draft.js','domain/recovery.js',
   /* the words of the notes (core/lang.js reads the device below: Ukrainian, as these tests were written) */
   'data/strings/coach.js','data/strings/cmp.js','data/strings/mus.js','data/strings/food.js','data/strings/rcv.js'];
@@ -215,8 +215,11 @@ t('a movement with no weigh-in behaves as it always did',()=>{
 
 /* ---------- set progression table ---------- */
 t('RP set progression: soreness x performance, pump picks inside the range',()=>{
-  is(A.setChange(0,0,0).d,2);is(A.setChange(0,0,2).d,1);
-  is(A.setChange(0,1,0).d,2);is(A.setChange(0,1,1).d,1);is(A.setChange(0,1,2).d,0);
+  /* Sets a WEEK (audit TL3, Ivan 21 Dec): RP's "1s on both metrics: add 2-3
+     sets next week" — low pump the top, 3; "2s or mix of 1-2: add 1 set next
+     week" — a maximal pump on a mix adds none (RP's app help). */
+  is(A.setChange(0,0,0).d,3);is(A.setChange(0,0,2).d,2);
+  is(A.setChange(0,1,0).d,1);is(A.setChange(0,1,1).d,1);is(A.setChange(0,1,2).d,0);
   is(A.setChange(1,0,1).d,1);is(A.setChange(1,1,0).d,1);is(A.setChange(1,1,2).d,0);
   is(A.setChange(2,0,0).d,0,'healed just in time: no add');
   is(A.setChange(3,1,0).d,0,'still sore: no add');
@@ -249,8 +252,10 @@ t('good recovery adds sets to the muscle, on that day, from next week on',()=>{
   is(B.plannedDirect(m,2).chest,8,'week 1 has no soreness reading: no change');
   run(1,1,{'Incline Dumbbell Press':[[26,10,3],[26,10,3],[26,10,3]],'Seated Cable Row':[[60,10,3],[60,10,3],[60,10,3]]},{chest:{sore:0,pump:0}});
   is(B.plannedDirect(m,1).chest,8,'the week already trained is untouched');
-  is(B.plannedDirect(m,2).chest,10,'+2 on day B');
-  is(B.plannedDirect(m,5).chest,10,'carried forward');
+  /* never sore, no baseline yet (performance counts as planned): RP's mix of
+     1 and 2, one set for the week; day A of the week is done, so day B takes it */
+  is(B.plannedDirect(m,2).chest,9,'+1 on day B');
+  is(B.plannedDirect(m,5).chest,9,'carried forward');
   is(m.days[0].slots[0].ws[1],3,'day A unchanged');
   is(B.mesoWeek(m),2,'week 1 done, on to week 2');
 });
@@ -1679,6 +1684,7 @@ function lived(o){
   if(o.bf)B.ST.profile.bf=[{date:B.today(),pct:o.bf}];
   let mass=84;
   for(let day=0;day<o.days;day++){
+    if(o.onDay)o.onDay(B,day);
     const tdee=typeof o.tdee==='function'?o.tdee(day):o.tdee;
     B.ST.profile.bw.unshift({date:B.today(),kg:Math.round((mass+(o.water?o.water(day):0)+(o.sigma==null?0.4:o.sigma)*g())*10)/10});
     if(day>=15&&(day-15)%7===0){const c=B.checkIn();if(c){B.acceptCheckIn(c);log.push({day,c,kcal:B.ST.food.goals.kcal})}}
@@ -1737,6 +1743,28 @@ t('one absurd week cannot swing the targets',()=>{
      the step is the 4 % bound. */
   ok(q.c.cor.gap>q.c.cor.step,'the bound is still what is binding: gap '+q.c.cor.gap+' kcal against a step of '+q.c.cor.step);
   ok(q.kcal-p.kcal<=Math.round(p.c.tdee*0.04)+10,'targets up by no more than that: '+p.kcal+' -> '+q.kcal);
+});
+t('a check-in in the days before a period cut the calories for water: on a cycle water day the plan stays put and says why (cycle audit C11)',()=>{
+  /* A 28-day cycle: first days on day 8 (9 Jun) and day 36 (7 Jul), the next one forecast on day 64 (4 Aug).
+     0.8 kg of water on the 5 days before each first day and its first 2 (days 3–9, 31–37, 59–65; White et al. 2011).
+     The check-ins fall on days 15, 22, …, 64; day 64 is inside the forecast's water days (59–65). */
+  const water=d=>[8,36,64].some(s=>d>=s-5&&d<=s+1)?0.8:0;
+  const run=on=>lived({days:65,tdee:2900,water,onDay:(B,day)=>{
+    if(day===0)B.setCycle(!!on);
+    if(on&&(day===8||day===36))B.addPeriod(B.today());
+  }});
+  const wet=run(true), dry=run(false);
+  const at=(r,d)=>r.log.find(x=>x.day===d);
+  /* day 22 is no water day: the same check-in with or without the cycle */
+  is(at(wet,22).c.cor,at(dry,22).c.cor,'day 22');
+  /* day 64 without the cycle: the water reads as a lower expenditure, and the plan is cut */
+  ok(at(dry,64).c.cor.step<0,'precondition: the water alone cuts the plan '+JSON.stringify(at(dry,64).c.cor));
+  const c=at(wet,64).c;
+  is([c.cor.why,c.cor.step],['water',0],'day 64 with the cycle');
+  is(c.tdee,Math.round(wet.B.ST.food.plan.tdee),'the plan\'s expenditure as it was');
+  ok(Math.abs(at(wet,64).kcal-at(wet,57).kcal)<=10,'targets as they were: '+at(wet,57).kcal+' -> '+at(wet,64).kcal);
+  ok(c.flags.some(f=>f.code==='cycleWater'),'and it says why');
+  ok(!c.moved,'the plan is not stamped as moved');
 });
 t('a real change in expenditure is followed within weeks, not swallowed at once',()=>{
   const r=lived({days:120,tdee:d=>d<71?2900:3300}), at=d=>r.log.find(x=>x.day===d).c.tdee, base=at(71);
@@ -1799,8 +1827,9 @@ t('a cycle, when one is kept, sets the window to its own length',()=>{
   B.addPeriod('2026-01-01'); B.addPeriod('2026-02-01');
   is(B.loopWindow(),31,'with dates, the length of the last completed cycle');
   is(B.lastCycleLen(),31);
-  /* And the dates themselves stay out of ST, where a backup would carry them. */
-  ok(JSON.stringify(B.ST).indexOf('2026-01-01')<0,'the date is not in the exported state');
+  /* The dates are kept with the other health data (ST.cycle, Ivan 15 Dec); the
+     engine still reads only the length. */
+  is(B.ST.cycle.periods.map(p=>p.date),['2026-01-01','2026-02-01']);
   B.setCycle(false);
   is(B.loopWindow(),28,'answering no puts it back, dates or not');
 });
@@ -2063,7 +2092,7 @@ t('body-fat notes are per sex, and say nothing when sex is not stated',()=>{
      on sex are still shown. */
   is(codes('',{kind:'bulk',preset:'rec',weeksIn:10,bf:bf(29)}),[],'no sex: no threshold note');
   is(codes('',{kind:'cut',preset:'rec',weeksIn:3,bf:null}),['noBodyFat'],'but the sex-free notes stay');
-  is(codes('',{kind:'cut',preset:'rec',weeksIn:13,bf:bf(16)}),['cutLong'],'and so does the length of the phase');
+  is(codes('',{kind:'cut',preset:'rec',weeksIn:17,bf:bf(16)}),['cutLong'],'and so does the length of the phase');
   /* And what she is told at low body fat is not the men's sentence. */
   const low=A.dietPhaseFlags({sex:'f',kind:'cut',preset:'rec',weeksIn:3,bf:bf(17)})[0];
   ok(/цикл і кістка/.test(low.p),'the first cost named is the cycle and the bone');
@@ -2117,18 +2146,21 @@ t('the stop fires through the whole engine, and says so',()=>{
 });
 t('a phase says when it has run its course, and where the evidence for that is thin',()=>{
   const codes=o=>A.dietPhaseFlags(Object.assign({sex:'m'},o)).map(f=>f.code), bf=pct=>({pct,ageDays:3});
-  is(codes({kind:'cut',preset:'rec',weeksIn:12,bf:bf(16)}),[]);
-  is(codes({kind:'cut',preset:'rec',weeksIn:13,bf:bf(16)}),['cutLong'],'past twelve weeks');
+  /* Ivan, 21 Dec: a gentle review after 16 weeks of a cut (was 12; S145) */
+  is(codes({kind:'cut',preset:'rec',weeksIn:16,bf:bf(16)}),[]);
+  is(codes({kind:'cut',preset:'rec',weeksIn:17,bf:bf(16)}),['cutLong'],'past sixteen weeks');
   is(codes({kind:'cut',preset:'fast',weeksIn:7,bf:bf(16)}),['fastCutLong'],'an aggressive cut, past six');
   is(codes({kind:'cut',preset:'rec',weeksIn:3,bf:null}),['noBodyFat']);
   is(codes({kind:'cut',preset:'rec',weeksIn:3,bf:bf(9.5)}),['bfLow']);
   is([20,50].map(daysAgo=>codes({kind:'cut',preset:'rec',weeksIn:1,bf:bf(16),lastCut:{weeks:9,daysAgo}})),[['maintShort'],[]],'maintenance for two thirds of the last cut');
   is([14,16].map(p=>codes({kind:'bulk',preset:'rec',weeksIn:10,bf:bf(p)})),[[],['bfHigh']]);
-  is(codes({kind:'bulk',preset:'rec',weeksIn:17,bf:{pct:21,ageDays:60}}),['bfCeiling','bulkReview','bfStale']);
+  /* and after 26 weeks of a bulk (was 16; S145) */
+  is(codes({kind:'bulk',preset:'rec',weeksIn:26,bf:{pct:21,ageDays:60}}),['bfCeiling','bfStale']);
+  is(codes({kind:'bulk',preset:'rec',weeksIn:27,bf:{pct:21,ageDays:60}}),['bfCeiling','bulkReview','bfStale']);
   is(codes({kind:'bulk',preset:'rec',weeksIn:null,bf:null}),[],'no start date and no estimate: nothing is claimed');
   const top=A.dietPhaseFlags({sex:'m',kind:'bulk',preset:'rec',weeksIn:4,bf:bf(21)})[0];
   ok(top.k==='bad'&&/Доказів.*немає/.test(top.p),'the ceiling is called what it is: practical, not physiological');
-  is(A.dietPhaseFlags({sex:'m',kind:'cut',preset:'rec',weeksIn:15,bf:bf(16),sex:'m'})[0].p.slice(-3),'10.','fifteen weeks of cut: ten of maintenance');
+  ok(/\b11\b/.test(A.dietPhaseFlags({sex:'m',kind:'cut',preset:'rec',weeksIn:17,bf:bf(16),sex:'m'})[0].p),'seventeen weeks of cut: about eleven of maintenance (17 × 2/3 = 11.3)');
 });
 
 /* ---------- phases ---------- */
@@ -2583,8 +2615,9 @@ t('a plan started the simple way trains: weeks follow one another and sets still
   is(B.plansNextWeek(m,2),true);
   let r=run(2,0,DAY_A(10,2),{chest:{sore:0,pump:0},back:{sore:1,pump:1}});
   const chest=r.find(x=>x.k==='chest');
-  is([chest.why,chest.d],['add',2],'same table as a block');
-  is([B.plannedDirect(m,2).chest,B.plannedDirect(m,3).chest],[8,10],'added from next week on, this week untouched');
+  /* never sore, reps matched as planned: RP's mix, +1 for the week (audit TL3) */
+  is([chest.why,chest.d],['add',1],'same table as a block');
+  is([B.plannedDirect(m,2).chest,B.plannedDirect(m,3).chest],[8,9],'added from next week on, this week untouched');
   run(2,1,DAY_B(10,2));
   /* a long run: no week is the last, none is a deload, the reserve never moves */
   const seen={};
@@ -2596,7 +2629,7 @@ t('a plan started the simple way trains: weeks follow one another and sets still
   is([B.mesoFinished(m),B.isDeload(m,B.mesoWeek(m))],[false,false]);
   is(m.rirs.length,m.weeks);ok(m.rirs.every(x=>x===2),'flat');
   ok(m.days.every(d=>d.slots.every(s=>s.ws.length===m.weeks)),'every slot holds every week');
-  is(B.plannedDirect(m,15).chest,10,'what feedback added in week 2 is still there in week 15');
+  is(B.plannedDirect(m,15).chest,9,'what feedback added in week 2 is still there in week 15');
   is(B.ST.sessions.filter(s=>s.mesoId===m.id).length,28);
   /* closing a week by hand moves on the same way */
   B.closeWeek(m,15);is([B.mesoWeek(m),m.weeks],[16,16]);

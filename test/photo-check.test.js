@@ -62,8 +62,8 @@ const pick=(P,b64)=>P.page.evaluate(function(b){
 const posts=c=>c.filter(x=>x==='POST /api/avatar').length;
 
 (async function(){
-  const W=await H.boot({net,env:{AI_IMPORT_KEY:'sk-test',OWNER_EMAIL:'boss@example.no',AI_BURST_MIN:'1000',AI_BURST_HOUR:'1000'}});
-  const ivan=W.user('ivan','Ivan'), masha=W.user('masha','Masha'), boss=W.user('boss','Boss');
+  const W=await H.boot({net,env:{AI_IMPORT_KEY:'sk-test',AI_BURST_MIN:'1000',AI_BURST_HOUR:'1000'}});
+  const ivan=W.user('ivan','Ivan'), masha=W.user('masha','Masha'), boss=W.owner('boss','Boss');
   await W.call('POST','friends/request',{handle:'masha'},ivan);
   await W.call('POST','friends/respond',{handle:'ivan',accept:true},masha);
   await W.call('POST','workouts',{workouts:[{id:'w1',date:'2026-12-01',title:'Push',sets:10}]},ivan);
@@ -193,7 +193,7 @@ const posts=c=>c.filter(x=>x==='POST /api/avatar').length;
     /* Ivan's held photo was replaced by the blocked one since; as the owner
        finds it after a check that was not sure: held, with its bytes. */
     W.DB.db.prepare("UPDATE photo_mod SET status='held', why='unsure', category='sexual', data=? WHERE kind='avatar' AND ref=?").run(FX('avatar-256.jpg'),ivan.id);
-    await O.screen("TAB='crew';CREW='friends';CREWDATA={};NAV=[]",'.crewseg');
+    await O.screen("TAB='crew';crewSet('friends');CREWDATA={};NAV=[]",'.crewseg');
     await O.page.evaluate('safReports()');
     await O.page.waitForSelector('#scrim .safphoto img.safpic',{timeout:10000});
     is(await O.value("document.querySelector('#scrim .safphoto img.safpic').src"),'data:image/jpeg;base64,'+FX('avatar-256.jpg'));

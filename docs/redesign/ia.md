@@ -93,6 +93,7 @@
 | 4 | Вага: число, темп, поле + «Записати», графік | `bodyWeight()` | як є | переїхав з `body` |
 | 5 | Заміри: останні, різниця, «Усі заміри», «Історія», «Нові заміри» | `bodyTape()`, `msSheet()` | як є | переїхав з `body` |
 | 6 | % жиру: поєднана оцінка, джерела, графік, вхід до оцінки за фото | `bodyFat()`, `bfaiEntry()` → `bfAi` | як є | переїхав з `body` |
+| 6а | Склад тіла: за період — вага, жир, безжирова, талія чи живіт, сила смугами 95 %, «було → стало», (i) «Як я рахую» | `bodyRecomp()`, `rcPerSheet()`, `rcInfo()`, `rcTips()` з `ui/screen-bfai.js`; `bfRecomp()` з `domain/bodyfat.js` | нове (Іван, 21.12: версія 3) | під «% жиру», і на «Тілі», і на «Здоровʼї» |
 | 7 | Фото тіла | `bodyPhotos()` → `bpCmp`, `bpCam`, `bpSort` | як є | переїхав з `body` |
 | 8 | Цикл (лише якщо людина сказала, що він є): рядок одразу під «Сьогодні», тап → екран `cycle` | `cycleRow()` (`cycleCard()`), `cycleSheet()` → `cycle` | новий вигляд (Іван 14.12: «Словом все, ботцей дизай ґнинеприйнятний») | переїхав зі «Стратегії»; 14.12 піднявся під «Сьогодні» |
 | 9 | Нагадування про заміри | `bodyRemind()` | як є | переїхав з `body` |
@@ -140,7 +141,7 @@
 
 Усі екрани під «Залом» — як є: `log`, `finish`, `swap`, `ex`, `exList`, `newEx`, `plans`,
 `planFolder`, `planPick`, `planLook`, `how`, `lib`, `prog`, `run`, `mesoNew`, `mesoEdit`, `mesoDraft`,
-`progImport`, `progReview`, `history`.
+`progImport`, `progReview`, `history`; підготовка до рекорду — `peak`, `peakPlan`, `peakWeek`, `peakTest` (нове, 21.12).
 
 ### 3.2 Вело, Біг, Плавання — корінь режиму (один шаблон `viewEndur(scope)`)
 
@@ -438,6 +439,7 @@ CTL, ATL, IF, NP і їхніх повних назв в інтерфейсі н�
 | `ex`, `exList`, `newEx` | вправа, каталог, своя вправа | Спорт · Зал (входи також з Аналітика · Зал та «Інше») | на місці |
 | `plans`, `planFolder`, `planPick`, `planLook` | мої програми, папка, додати, вигляд | Спорт · Зал | на місці |
 | `how`, `lib`, `prog`, `run`, `mesoNew`, `mesoEdit`, `mesoDraft` | вибір і складання програми | Спорт · Зал | на місці |
+| `peak`, `peakPlan`, `peakWeek`, `peakTest` | підготовка до рекорду: вибір вправ, план тижнів, тиждень у програмі, день тесту (рядок на Залі; Іван, 21.12) | Спорт · Зал | нове (21.12) |
 | `progImport`, `progReview` | перенести програму | Спорт · Зал; вхід також з Інше → Імпорт і дані | на місці |
 | `history` | історія тренувань | Спорт · Зал | переїхав з «Інше» разом зі стрічкою |
 | `sessEdit` | змінити завершене тренування: сети, вправи, дата, нотатка (кнопка олівця на аркуші тренування `histOpen`; аудит TRK-6, 15.12) | Спорт · Зал | новий |
@@ -463,6 +465,7 @@ CTL, ATL, IF, NP і їхніх повних назв в інтерфейсі н�
 | `tabsc` | швидкі дії вкладок: кожна вкладка зі своїми швидкими діями рядками (Іван, 20.12, варіант A; `ui/tabs.js`) | Інше → Налаштування (рядок «Швидкі дії вкладок», у новому дизайні); ті самі дії — утриманням вкладки в нижньому меню | новий |
 | `cycle` | екран циклу: стан, місяці, довжини, «Варто сказати лікарю», історія, «Як застосунок враховує цикл» (`ui/screen-cycle.js`) | Здоровʼя (рядок циклу); також плитка «Цикл» в Інше, Налаштування, щотижневий звіт, примітка під графіком ваги (Іван 14.12: «цикл має повністю відкриватись по кліку», «Може є сенс додати в more?») | новий |
 | `erase` | видалення акаунта | Інше → Налаштування | на місці |
+| `admin`, `adminPeople`, `adminPerson`, `adminWhy`, `adminData`, `adminLog`, `adminSec` | адмін-панель власника: огляд з плитками й розділами, люди з пошуком і фільтрами, картка людини, причина перед даними здоровʼя чи копією за ст. 15, зведення даних, журнал доступу, розділи (міста, синхронізація, ШІ, Garmin, сповіщення) (Іван, 14.12: «мені в профілі треба окрема адмін панель де я бачу все та всіх»; картинки 21.12: «Все гарно, мені все подобається»; `ui/screen-admin.js`) | Інше → Налаштування → Профіль: рядок «Адмін», лише для власника (`owner:true` з `/api/me`) | новий |
 | `crew`, `chat` | друзі, чат | Інше | на місці |
 | `athletes` | «Знайди атлетів»: можливо знайомі, місто, активні атлети, пошук за нікнеймом (Іван, 15.12: «Ці ок»; `ui/screen-crew.js`) | Інше → Друзі · Стрічка (смуга «Знайди атлетів» → «Усі», кнопка біля заголовка) | новий |
 | `post` | Тренування з поста цілком: хто й коли, програма окремим рядком, час / обʼєм / сети / стим. повтори, кому сподобалось, кожна вправа з сетами (W/D/F, рекорд), коментарі з полем унизу (Іван, 15.12: «Екран 1, як у Hevy»; `ui/screen-crew.js`) | Інше → Друзі · Стрічка → картка поста (або значок коментаря) | новий |
@@ -481,9 +484,9 @@ CTL, ATL, IF, NP і їхніх повних назв в інтерфейсі н�
 
 | Батько після редизайну | Листи |
 |---|---|
-| Здоровʼя | `msSheet`, `cycleSheet`, `bwSheet` (швидка вага; викликається також зі «Стратегії») |
+| Здоровʼя | `msSheet`, `cycleSheet`, `bwSheet` (швидка вага; викликається також зі «Стратегії»), `rcPerSheet` (картка «Склад тіла»: період — фаза, 4, 6 чи 12 тижнів; Іван, 21.12, версія 3) |
 | Здоровʼя · `cycle` | `cycleLog` (запис дня), `cycleDocSheet`, `cycleHowSheet`, `cycleAllSheet`, `cycleHiddenSheet`, `cycleMarksSheet` (як читати календар) |
-| Спорт · Зал: корінь | `otherDaySheet`, `endWeekSheet`, `deloadSheet`, `stimSheet`, `blockSheet`, `soreSheet`, `painSheet`, `planSwitchSheet`, `planOffSheet`, `wadvSheet` (the warm-up advice of a day), `wcSheet` (warm-up and cool-down blocks: the one question, also from Settings) |
+| Спорт · Зал: корінь | `otherDaySheet`, `endWeekSheet`, `deloadSheet`, `stimSheet`, `blockSheet`, `soreSheet`, `painSheet`, `planSwitchSheet`, `planOffSheet`, `wadvSheet` (the warm-up advice of a day), `wcSheet` (warm-up and cool-down blocks: the one question, also from Settings), `budgetSheet` (today's resource: the row in the day card opens it, Ivan 21 Dec), `legsInfoSheet` (why the legs are tired after cardio: the (i) in the day card) |
 | Спорт · Зал: логер | `wSheet`, `ssSheet`, `oddSheet`, `setTypeSheet`, `reorderSheet`, `plateSheet`, `dietHoldSheet`, `stimBeepSheet` (сигнал через проміжок у таймері сету) |
 | Спорт · Зал: програми | `planSheet`, `planOrderSheet`, `planMoveSheet`, `planArchiveSheet`, `planReturnSheet`, `planAddSheet`, `planFolderSheet`, `planFolderOrderSheet`, `planSortSheet`, `mbDiscardSheet`, `peDayOrderSheet` |
 | Спорт · Зал: вправи | `fltSheet`, `newExSheet`, `liftSignSheet` (the (i) of the signed scale: help minus, bodyweight 0, added weight plus) |

@@ -71,6 +71,12 @@ AI_IMPORT_MODEL = "claude-haiku-5-5"
 #   AI_NEW_DAYS / AI_NEW_DAY_USD  accounts younger than this many days share
 #                   one pool of this many $ a day; when it is full only new
 #                   accounts wait, and ALERT_EMAIL gets a letter
+#   AI_IMPORT_DAY_USD  what one account's import reads (a file or a program
+#                   read with AI) may spend in 24 h, outside AI_USER_DAY_USD;
+#                   $1 is about 230 of the dearest reads
+#   AI_NEW_IMPORT_DAY_USD  the import reads of all new accounts together in
+#                   24 h; when it is full only new accounts' imports wait,
+#                   and ALERT_EMAIL gets a letter
 #   AI_MAX_TOKENS / AI_IN_CHARS / AI_IMG_CACHE_D  one call's output, its input
 #                   (cut before it is paid for), how long a cached answer lives
 AI_STRONG_DAY  = "30"
@@ -82,6 +88,8 @@ AI_DAY_USD     = "5"
 AI_DAY_USD_MAX = "25"
 AI_NEW_DAYS    = "7"
 AI_NEW_DAY_USD = "5"
+AI_IMPORT_DAY_USD = "1"
+AI_NEW_IMPORT_DAY_USD = "15"
 AI_MAX_TOKENS  = "600"
 AI_IN_CHARS    = "8000"
 AI_IMG_CACHE_D = "30"
@@ -104,12 +112,13 @@ GARMIN_CAPTURE = "0"
 # "1" lets workouts go to the watch through the Training API - only after the request body
 # is written against the portal specification (docs/GARMIN.md). Both environments.
 GARMIN_TRAINING_ON = "0"
-# The account that acts on reports between people (worker/safety.js): sees them
-# under Friends > Reports and removes the content or dismisses the report.
-# A SECRET, not a var, in both accounts:
-#   npx wrangler secret put OWNER_EMAIL
-#   npx wrangler secret put OWNER_EMAIL --env legacy
-# Unset, it is hello@overhuman.app (worker/safety.js isOwner).
+# The owner: the one account that acts on reports between people (worker/safety.js)
+# and opens the admin panel (worker/admin.js). Its users.id, as a SECRET, never a var,
+# in both accounts:
+#   npx wrangler secret put OWNER_USER_ID
+#   npx wrangler secret put OWNER_USER_ID --env legacy
+# Unset or empty, nobody is the owner: the reports queue answers 403 and every admin
+# route the unknown-path 404 (worker/admin.js roleOf). OWNER_EMAIL is no longer read.
 
 # AI_IMPORT_KEY is a secret, never a var:
 #   npx wrangler secret put AI_IMPORT_KEY
@@ -192,6 +201,8 @@ AI_DAY_USD     = "5"
 AI_DAY_USD_MAX = "25"
 AI_NEW_DAYS    = "7"
 AI_NEW_DAY_USD = "5"
+AI_IMPORT_DAY_USD = "1"
+AI_NEW_IMPORT_DAY_USD = "15"
 AI_MAX_TOKENS  = "600"
 AI_IN_CHARS    = "8000"
 AI_IMG_CACHE_D = "30"
@@ -214,12 +225,13 @@ GARMIN_CAPTURE = "0"
 # "1" lets workouts go to the watch through the Training API - only after the request body
 # is written against the portal specification (docs/GARMIN.md). Both environments.
 GARMIN_TRAINING_ON = "0"
-# The account that acts on reports between people (worker/safety.js): sees them
-# under Friends > Reports and removes the content or dismisses the report.
-# A SECRET, not a var, in both accounts:
-#   npx wrangler secret put OWNER_EMAIL
-#   npx wrangler secret put OWNER_EMAIL --env legacy
-# Unset, it is hello@overhuman.app (worker/safety.js isOwner).
+# The owner: the one account that acts on reports between people (worker/safety.js)
+# and opens the admin panel (worker/admin.js). Its users.id, as a SECRET, never a var,
+# in both accounts:
+#   npx wrangler secret put OWNER_USER_ID
+#   npx wrangler secret put OWNER_USER_ID --env legacy
+# Unset or empty, nobody is the owner: the reports queue answers 403 and every admin
+# route the unknown-path 404 (worker/admin.js roleOf). OWNER_EMAIL is no longer read.
 
 [env.legacy.ai]
 binding = "AI"

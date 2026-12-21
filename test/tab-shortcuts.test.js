@@ -39,7 +39,7 @@ const RESET="if(typeof SEARCH_ID!=='undefined'&&SEARCH_ID)try{closeSearch()}catc
     state:"setWaterOn(true);ST.water.serve=250;"});
   if(!P){console.log('SKIP: playwright is not installed here');console.log('\n0 passed, 1 failed');process.exit(1)}
   const pg=P.page, cdp=await pg.context().newCDPSession(pg);
-  must(await P.value('ndOn()'),'the new design is off, so there is no bar of Ivan\'s to hold');
+  must(await P.value("!!document.querySelector('button[data-tab]')"),'no tab bar is drawn, so there is no bar of Ivan\'s to hold');
   must(await P.value('waterOn()'),'the water tracker did not switch on, so its shortcut cannot be checked');
   must(await P.value('!!healthNextDay()'),'the fixture has no next workout, so Today\'s workout cannot be checked');
   /* Each function a shortcut must call is watched — the real one still runs. */

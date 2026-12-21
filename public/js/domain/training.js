@@ -19,7 +19,8 @@ function volumeOf(sessions){
   sessions.forEach(s=>(s.entries||[]).forEach(en=>{
     const ex=exById(en.exId);if(!ex)return;
     if(!exCountsVolume(ex))return;   // cardio and warm-ups are not hypertrophy volume
-    const n=workSets(en).length;if(!n)return;
+    /* each set 1, and its mini-sets half a set each, at most 1 more (S153) */
+    const n=sum(workSets(en).map(setVolume));if(!n)return;
     ex.pri.forEach(k=>dir[k]=(dir[k]||0)+n);
     (ex.sec||[]).forEach(k=>ind[k]=(ind[k]||0)+n*IND_SET);
   }));
