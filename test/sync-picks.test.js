@@ -65,6 +65,8 @@ const ARRAYS={
   'supps.custom':  'gone:supp',
   'profile.bfAi':  'gone:bfai history',
   'water.ent':     'gone:water history',
+  'cycle.periods': 'gone:cyc history',
+  'cycle.days':    'gone:cycday history',
   'profile.ms':    'history',
   'profile.bw':    'history',
   'profile.bp':    'history',

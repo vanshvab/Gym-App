@@ -1,26 +1,28 @@
-/* OVERHUMAN — the intimate store stays where it was put
-   SECURITY.md promises that cycle and wellbeing data never leave the device.
-   A promise in a document is worth nothing a year from now; this is the part
-   a machine can hold.
+/* OVERHUMAN — the cycle and wellbeing records travel and are never lost
+   Ivan, 15 Dec: «дані цифри ми переносимо між пристроями і все має бути
+   збережено». Until then they lived under a device-only key; now they are
+   ST.cycle, synced and in the backup like the other health data.
 
      node test/private.test.js
 
    What it checks, and why each one is a separate failure:
-     1. the records are NOT in ST, so a backup, an import or a future sync
-        cannot carry them by accident
-     2. "clear everything" clears them too — separate must not become forgotten
-     3. nothing that reaches the network mentions the store
-     4. the cycle-length rule refuses a gap that is not a cycle            */
+     1. the records are in ST, stamped, and a removal leaves a tombstone
+     2. the old device-only key moves into ST once, every entry kept, and
+        stays where it is while the save is refused
+     3. "clear everything" clears them too
+     4. the cycle-length rule refuses a gap that is not a cycle
+   Two devices: test/sync.test.js.                                         */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','domain/muscles.js',
   'domain/catalog.js','domain/exercise-names.js','domain/exercise-search.js',
   'domain/exercise-detail.js','domain/load.js','domain/stimulus.js','domain/meso.js'];
 
-function boot(){
+function boot(o){
   const mem={};
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,
-    localStorage:{getItem:k=>(k in mem?mem[k]:null),setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]}},
+    localStorage:{getItem:k=>(k in mem?mem[k]:null),
+      setItem:(k,v)=>{if(o&&o.full&&k==='overhuman.v1')throw new Error('QuotaExceededError');mem[k]=String(v)},removeItem:k=>{delete mem[k]}},
     Intl,navigator:{languages:['uk-UA']}};
   vm.createContext(ctx);
   const src=FILES.map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
@@ -36,27 +38,113 @@ function ok(c,label){if(!c)throw new Error(label||'assertion failed')}
 function is(got,want,label){if(JSON.stringify(got)!==JSON.stringify(want))
   throw new Error((label||'')+' got '+JSON.stringify(got)+', want '+JSON.stringify(want))}
 
-t('a period date is not in ST, so a backup cannot carry it',()=>{
-  const {api:A}=boot();
+/* Real first days and ends: the de-identified Period Calendar backup
+   (test/fixtures/real/period-calendar-deidentified.pc), as test/cycle.test.js reads it. */
+const PC_2016=['2015-12-19','2016-01-21','2016-02-17','2016-03-22','2016-05-13','2016-07-12','2016-08-23','2016-09-24','2016-11-01','2016-12-24'];
+
+t('a period date is in ST, so the backup and the account carry it (Ivan, 15 Dec)',()=>{
+  const {api:A,mem}=boot();
   A.setCycle(true); A.addPeriod('2026-02-01'); A.addPeriod('2026-03-02');
   A.setPrivDay('2026-02-01',{sleep:2,energy:1,calm:3,mood:2,pain:1});
-  /* The backup is exactly this string. If a date appears in it, the rule in
-     SECURITY.md is broken no matter what any comment says. */
+  /* The backup is this object minus the session; the sync sends the same. */
   const backup=JSON.stringify(A.ST);
-  ok(backup.indexOf('2026-02-01')<0,'a period date reached the backup');
-  ok(backup.indexOf('periods')<0,'the field name reached the backup');
-  ok(backup.indexOf('"mood"')<0,'a wellbeing answer reached the backup');
-  /* and it really was stored — otherwise this test passes by storing nothing */
+  ok(backup.indexOf('"2026-02-01"')>=0,'a period date is missing from the backup');
+  is(A.ST.cycle.periods.map(p=>p.date).sort(),['2026-02-01','2026-03-02']);
+  is(A.ST.cycle.days.length,1); is(A.ST.cycle.days[0].mood,2);
+  ok(A.ST.cycle.periods.every(p=>typeof p.at==='number')&&typeof A.ST.cycle.has.at==='number','every record and the answer carry when they were decided');
+  ok(mem['overhuman.v1'].indexOf('"2026-03-02"')>=0,'save() did not write it');
+  ok(!('overhuman.private.v1' in mem),'the device-only key is written again');
   is(A.PRIV.periods,['2026-02-01','2026-03-02']);
   is(A.privDay('2026-02-01').mood,2);
 });
 
-t('the two stores are different keys in storage',()=>{
+t('a removed first day leaves a tombstone, an unchanged one keeps its stamp',()=>{
+  const {api:A}=boot();
+  A.addPeriod('2026-02-01'); A.addPeriod('2026-03-02');
+  const at=A.ST.cycle.periods.find(p=>p.id==='2026-02-01').at;
+  A.removePeriod('2026-03-02');
+  ok(A.isGone('cyc','2026-03-02'),'no tombstone, so the other device hands it back');
+  is(A.ST.cycle.periods.map(p=>p.id),['2026-02-01']);
+  is(A.ST.cycle.periods[0].at,at,'a record nobody changed got a new decision time');
+});
+
+t('the old device-only store moves into ST once, every entry kept',()=>{
   const {api:A,mem}=boot();
-  A.setCycle(true); A.addPeriod('2026-02-01'); A.ST.profile.name='Ivan'; A.save();
-  const keys=Object.keys(mem);
-  ok(keys.indexOf('overhuman.v1')>=0&&keys.indexOf('overhuman.private.v1')>=0,'both keys: '+keys);
-  ok(mem['overhuman.v1'].indexOf('2026-02-01')<0,'the main key holds a period date');
+  const ends={}; PC_2016.forEach((d,i)=>{if(i%2===0)ends[d]=A.addDays(d,4)});
+  const old={v:1,cycle:{has:true,asked:'2016-01-02'},periods:PC_2016.slice(),ends,
+    real:{'2016-05-13':true},preg:{'2016-12-24':true},
+    days:{'2016-01-21':{flow:2,pain:1},'2016-02-18':{sleep:3,mood:2},'2016-03-23':{lh:'pos',temp:36.55}},ask:false};
+  mem['overhuman.private.v1']=JSON.stringify(old);
+  A.ploadPrivate();
+  is(A.PRIV.periods,PC_2016,'first days');
+  is(A.PRIV.ends,ends,'ends');
+  is(A.PRIV.real,{'2016-05-13':true}); is(A.PRIV.preg,{'2016-12-24':true});
+  is(A.PRIV.days,old.days,'day records');
+  is([A.hasCycle(),A.asksWellbeing()],[true,false]);
+  is(A.ST.cycle.periods.length,10); is(A.ST.cycle.days.length,3);
+  ok(!('overhuman.private.v1' in mem),'the old key stayed, so the next start moves it again');
+  ok(JSON.parse(mem['overhuman.v1']).cycle.periods.length===10,'not saved');
+  /* Once: a first day removed afterwards does not come back from the old key. */
+  A.removePeriod('2016-02-17'); A.ploadPrivate();
+  ok(A.PRIV.periods.indexOf('2016-02-17')<0,'the removed first day came back');
+});
+
+t('the move joins what the account already holds and keeps the key when the save fails',()=>{
+  const {api:A,mem}=boot();
+  A.setCycle(true); A.addPeriod('2016-12-24'); A.setPrivDay('2016-12-24',{flow:3});
+  mem['overhuman.private.v1']=JSON.stringify({cycle:{has:true,asked:'2016-01-02'},periods:['2016-11-01','2016-12-24'],
+    ends:{'2016-12-24':'2016-12-28'},days:{'2016-12-24':{flow:1,pain:2}}});
+  A.ploadPrivate();
+  is(A.PRIV.periods,['2016-11-01','2016-12-24']);
+  is(A.PRIV.ends['2016-12-24'],'2016-12-28','an end only the old key had');
+  is(A.privDay('2016-12-24'),{flow:3,pain:2},'the newer answer kept, the missing one filled in');
+  /* Storage full: save() refuses, and the old key is the only copy — it stays. */
+  const F=boot({full:true}); F.mem['overhuman.private.v1']=JSON.stringify({periods:['2016-11-01']});
+  F.api.ploadPrivate();
+  ok('overhuman.private.v1' in F.mem,'the only copy was removed though nothing was saved');
+});
+
+/* GDPR art. 9: the cycle goes into the account only with its own explicit consent, `cycle` (Ivan and the
+   coordinator, 20 Dec; first decided 15 Dec for the old wording '1', which said it never leaves the phone).
+   With a copy in the account and no such yes, under any wording of the copy, the records stay under the
+   device-only key. */
+const v1=A=>{A.ST.cloud={token:'t',user:{handle:'h'},consent:{sync:{granted:true,at:1,v:'1'},ai:null,cycle:null}};A.save()};
+const v2=A=>{A.ST.cloud={token:'t',user:{handle:'h'},consent:{sync:{granted:true,at:1,v:'2'},ai:null,cycle:null}};A.save()};
+for(const [w,copy] of [['1',v1],['2',v2]])
+t('a copy in the account (wording '+w+') without the cycle\'s own yes: the cycle is written to the phone only, and asked about once a month at most',()=>{
+  const {api:A,mem}=boot(); copy(A);
+  is(A.privAskDue(),false,'asked with nothing to keep');
+  A.setCycle(true); A.addPeriod('2016-11-01'); A.setPrivDay('2016-11-01',{flow:2});
+  is(JSON.parse(mem['overhuman.private.v1']).periods,['2016-11-01']);
+  is(A.ST.cycle.periods.length+A.ST.cycle.days.length,0,'in ST, which the sync carries');
+  ok(mem['overhuman.v1'].indexOf('2016-11-01')<0,'a date in the saved state');
+  is(A.privAskDue(),true,'never asked, so due');
+  A.privAskLater(); is(A.privAskDue(),false,'asked again right after "not now"');
+  const o=JSON.parse(mem['overhuman.private.v1']);
+  ok(o.later>0,'"not now" is not kept as a value');
+  o.later=Date.now()-29*864e5; mem['overhuman.private.v1']=JSON.stringify(o); A.ploadPrivate();
+  is(A.privAskDue(),false,'asked again after 29 days');
+  o.later=Date.now()-30*864e5-1000; mem['overhuman.private.v1']=JSON.stringify(o); A.ploadPrivate();
+  is(A.privAskDue(),true,'not asked again after 30 days');
+});
+
+t('the cycle\'s own yes moves every entry into ST; the copy\'s new wording alone does not; taking the yes back moves them to the phone',()=>{
+  const {api:A,mem}=boot();
+  A.setCycle(true); PC_2016.slice(0,4).forEach(d=>A.addPeriod(d)); A.setPrivDay('2016-01-21',{flow:3});
+  v1(A); A.privSettle();                              // a phone used without an account signs into a '1' account
+  is(A.ST.cycle.periods.length,0); is(Object.keys(A.ST.gone||{}).filter(k=>/^cyc/.test(k)),[],'a tombstone would carry the dates');
+  is(A.PRIV.periods,PC_2016.slice(0,4)); is(A.privDay('2016-01-21'),{flow:3});
+  A.addPeriod(PC_2016[4]);
+  A.ST.cloud.consent.sync.v='2'; A.save(); A.privSettle();
+  is(A.ST.cycle.periods.length,0,'the copy\'s wording 2 alone put the cycle in the account\'s store');
+  is(A.PRIV.periods,PC_2016.slice(0,5));
+  A.ST.cloud.consent.cycle={granted:true,at:2,v:'1'}; A.save(); A.privSettle();
+  is(A.ST.cycle.periods.map(p=>p.id),PC_2016.slice(0,5)); is(A.privDay('2016-01-21'),{flow:3});
+  ok(!('overhuman.private.v1' in mem),'the phone-only copy stayed');
+  A.ST.cloud.consent.cycle={granted:false,at:3,v:'1'}; A.save(); A.privSettle();
+  is(A.ST.cycle.periods.length,0,'a withdrawn yes left the cycle in the account\'s store');
+  is(Object.keys(A.ST.gone||{}).filter(k=>/^cyc/.test(k)),[],'a tombstone would carry the dates');
+  is(A.PRIV.periods,PC_2016.slice(0,5)); is(A.privDay('2016-01-21'),{flow:3});
 });
 
 t('clearing everything clears this too',()=>{
