@@ -922,7 +922,7 @@ function miniHtml(ei,si,lastWork){
   let h='<div class="ms-wrap" data-mini="'+ei+'_'+si+'">';
   /* the one-time hint, until «Got it» or the first mini-set */
   if(!list.length&&ST.settings.miniHint!==true)
-    h+='<div class="ms-tip"><span class="t">'+icon('info',16)+'<span>'+esc(t('mini.hint',{n:MINI_REST.myo}))+'</span></span>'+
+    h+='<div class="ms-tip"><span class="t">'+uiInfoGlyph()+'<span>'+esc(t('mini.hint',{n:MINI_REST.myo}))+'</span></span>'+
        uiBtn(t('mini.gotIt'),'miniHintDone()','','id="ms_got"')+'</div>';
   if(list.length)h+='<span class="ms-cap"><b>'+esc(t(k==='drop'?'mini.drop':'mini.myo'))+'</b>'+
     (k==='drop'?' · '+esc(t('mini.noPause'))+' · '+esc(t('mini.dropPct',{n:Math.round(MINI_DROP*100)})):
