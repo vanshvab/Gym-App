@@ -97,10 +97,10 @@ export async function foodFixGet(env, url) {
   const ps = String(url.searchParams.get('p') || '').split(',').map(x => x.trim()).filter(x => PRODUCT_RE.test(x)).slice(0, 40);
   if (!ps.length) return json({ fix: {} });
   await foodFixTables(env);
-  const { results } = await env.DB.prepare('SELECT product, nutrient, value FROM food_fix_shared WHERE product IN (' +
-    ps.map((_, i) => '?' + (i + 1)).join(',') + ')').bind(...ps).all();
+  /* One whole statement per product, in one batch: the SQL is checked against schema.sql as written. */
+  const got = await env.DB.batch(ps.map(p => env.DB.prepare('SELECT product, nutrient, value FROM food_fix_shared WHERE product = ?1').bind(p)));
   const fix = {};
-  (results || []).forEach(r => { (fix[r.product] = fix[r.product] || {})[r.nutrient] = r.value; });
+  (got || []).forEach(g => (g && g.results || []).forEach(r => { (fix[r.product] = fix[r.product] || {})[r.nutrient] = r.value; }));
   return json({ fix });
 }
 
@@ -109,10 +109,11 @@ export async function foodFixRollback(env, body) {
   const product = String(body.product || ''), n = body.nutrient;
   if (!PRODUCT_RE.test(product) || (n != null && FC.FIX_NUTRIENTS.indexOf(n) < 0)) return fail('foodfix.bad', 400);
   await foodFixTables(env);
-  const where = n == null ? 'product = ?1' : 'product = ?1 AND nutrient = ?2';
-  const bind = st => n == null ? st.bind(product) : st.bind(product, n);
-  await env.DB.batch([bind(env.DB.prepare('DELETE FROM food_fix_shared WHERE ' + where)),
-    bind(env.DB.prepare('DELETE FROM food_fix_pending WHERE ' + where))]);
+  await env.DB.batch(n == null
+    ? [env.DB.prepare('DELETE FROM food_fix_shared WHERE product = ?1').bind(product),
+      env.DB.prepare('DELETE FROM food_fix_pending WHERE product = ?1').bind(product)]
+    : [env.DB.prepare('DELETE FROM food_fix_shared WHERE product = ?1 AND nutrient = ?2').bind(product, n),
+      env.DB.prepare('DELETE FROM food_fix_pending WHERE product = ?1 AND nutrient = ?2').bind(product, n)]);
   return json({ ok: true });
 }
 
