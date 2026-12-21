@@ -17,19 +17,20 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const REAL=path.join(__dirname,'fixtures','real');
 const initSqlJs=require(path.join(ROOT,'vendor','sqljs-1.17.0','sql-wasm.js'));
-const FILES=['core/dates.js','core/lang.js','data/strings/cycle.js','core/private.js','data/zip.js','domain/cycle.js','data/cycle-import.js','ui/screen-cycle.js'];
+const FILES=['core/dates.js','core/store.js','core/lang.js','data/strings/cycle.js','core/private.js','data/zip.js','domain/cycle.js','data/cycle-import.js','ui/screen-cycle.js'];
 function boot(nowIso,lang){
   const mem={}, RealDate=Date, fixed=new RealDate(nowIso+'T12:00:00').getTime();
   class FDate extends RealDate{constructor(...a){a.length?super(...a):super(fixed)} static now(){return fixed}}
   const ctx={console,Math,Date:FDate,JSON,Object,Array,String,Number,Error,Promise,Uint8Array,DataView,Intl,
     Blob,Response,TextDecoder,DecompressionStream,isFinite,isNaN,Infinity,
-    navigator:{languages:[lang==='en'?'en-GB':'uk-UA']},ST:{settings:{lang:lang}},
+    navigator:{languages:[lang==='en'?'en-GB':'uk-UA']},
     localStorage:{getItem:k=>(k in mem?mem[k]:null),setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]}},
     loadScript:()=>{throw new Error('no')}};
   vm.createContext(ctx);
   const src=FILES.map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
   const names=[...src.matchAll(/^(?:const|let|function|async function)\s+([A-Za-z_$][\w$]*)/gm)].map(m=>m[1]);
-  vm.runInContext(src+'\n;globalThis.__api={'+[...new Set(names)].map(n=>n+':typeof '+n+"!=='undefined'?"+n+':undefined').join(',')+',get PRIV(){return PRIV}};',ctx);
+  /* The real store: the cycle is kept in ST.cycle and written through save() (core/private.js). */
+  vm.runInContext(src+'\n;ST.settings.lang='+JSON.stringify(lang||'')+';globalThis.__api={'+[...new Set(names)].map(n=>n+':typeof '+n+"!=='undefined'?"+n+':undefined').join(',')+',get PRIV(){return PRIV},get ST(){return ST}};',ctx);
   return ctx.__api;
 }
 const tests=[];let pass=0,fail=0;
@@ -48,7 +49,7 @@ async function her(nowIso,lang,opts){
 }
 const BW=JSON.parse(fs.readFileSync(path.join(REAL,'hevy-bodyweight-anon.json'),'utf8')).weighins;
 
-t('weight chart: a red mark on a first day, a grey one on each water-day weigh-in',async()=>{
+t('weight chart: a first-day mark in the cycle\'s own colour (it was red, the colour that judges: audit C19), a grey one on each water-day weigh-in',async()=>{
   const {A,r}=await her('2026-04-26');
   /* the real weigh-ins, the last on 26 Apr; and one more placed on the first day itself, 25 Apr */
   const pts=BW.map(w=>({date:plus('2026-04-26',-w.daysAgo),v:w.kg})).reverse().concat([]);
@@ -56,19 +57,19 @@ t('weight chart: a red mark on a first day, a grey one on each water-day weigh-i
   const starts=r.periods.map(p=>p.start);
   const want=[];
   pts.forEach((p,i)=>{
-    if(starts.indexOf(p.date)>=0)want.push({i:i});
+    if(starts.indexOf(p.date)>=0)want.push({i:i,c:'var(--cy-bar)'});
     else if(starts.some(s=>{for(let k=-5;k<=1;k++)if(plus(s,k)===p.date)return true;return false}))want.push({i:i,c:'var(--fg-3)'});
   });
   is(A.cycleMarks(pts),want);
-  ok(want.some(m=>!m.c)&&want.some(m=>m.c),'both kinds of mark should be on this data: '+JSON.stringify(want));
+  ok(want.some(m=>m.c==='var(--cy-bar)')&&want.some(m=>m.c==='var(--fg-3)'),'both kinds of mark should be on this data: '+JSON.stringify(want));
 });
 t('Cycle tile on Today: day 2 is the period; later the next period as a range of days, in both languages',async()=>{
   let {A}=await her('2026-04-26');
   let c=A.cycleTile(); is([c.id,c.value,c.sub],['cycle','Day 2','Period']);
   ({A}=await her('2026-05-10'));
-  /* forecast 5 Jun, range 24 May – 17 Jun (41 ±12, 80 % prediction interval: sample SD 8.404 of the 12 kept cycles × t(0.90, 11) 1.363 × √(13/12) = 11.92 → ±12 (audit F9)); from 10 May: 14 and 38 days; ring 16/41 */
+  /* forecast 5 Jun, range 24 May – 17 Jun (41 ±12, 80 % prediction interval: sample SD 8.404 of the 12 kept cycles × t(0.90, 11) 1.363 × √(13/12) = 11.92 → ±12 (audit F9)); from 10 May: 14 and 38 days; line 16/41 (no ring: Ivan, 14 Dec, no circles in the cycle; audit C8) */
   c=A.cycleTile(); is([c.value,c.sub],['Day 16','Next period in 14–38 days']);
-  ok(Math.abs(c.viz.ring-16/41)<1e-12,'ring '+c.viz.ring);
+  ok(Math.abs(c.viz.line-16/41)<1e-12&&c.viz.ring===undefined,'line '+c.viz.line);
   ({A}=await her('2026-05-10','uk'));
   is(A.cycleTile().sub,'Наступні місячні через 14–38 днів');
   ({A}=await her('2026-05-28'));

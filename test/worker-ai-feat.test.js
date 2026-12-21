@@ -69,13 +69,13 @@ t('turned on again, it goes again',async()=>{
 t('a new account reads as before; a feature is listed once on record; an unknown one is refused',async()=>{
   const {W,a}=await world();
   const b=W.user('bjorn','Bjorn',{consent:false});
-  is((await W.call('GET','consents',undefined,b)).data,{sync:null,ai:null,bodyai:null,plan:null});
+  is((await W.call('GET','consents',undefined,b)).data,{sync:null,ai:null,bodyai:null,plan:null,cycle:null});
   await W.call('POST','consents',{kind:'ai.label',granted:false,v:'1'},a);
   const c=(await W.call('GET','consents',undefined,a)).data;
   is([c['ai.label']&&c['ai.label'].granted,'ai.supp' in c],[false,false]);
   ok(c['ai.label'].at>0,'no time on the answer');
   is((await W.call('POST','consents',{kind:'ai.horoscope',granted:false},a)).data.error,'consent.kind');
-  is((await W.call('GET','consents',undefined,b)).data,{sync:null,ai:null,bodyai:null,plan:null},'one person\'s answer reached another');
+  is((await W.call('GET','consents',undefined,b)).data,{sync:null,ai:null,bodyai:null,plan:null,cycle:null},'one person\'s answer reached another');
 });
 
 (async()=>{

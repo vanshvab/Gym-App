@@ -35,9 +35,9 @@ async function friends(W,a,b){
 /* Anna's workout w1 with Bjorn's comment under it; Carl, Dina and Erik are
    Anna's friends and so can read it — none of them is Bjorn's friend. */
 async function stage(){
-  const W=await H.boot({env:{OWNER_EMAIL:'owner@example.no'}});
+  const W=await H.boot();
   const u={};
-  ['anna','bjorn','carl','dina','erik','owner','zed'].forEach(h=>u[h]=W.user(h,h[0].toUpperCase()+h.slice(1)));
+  ['anna','bjorn','carl','dina','erik','owner','zed'].forEach(h=>u[h]=(h==='owner'?W.owner:W.user)(h,h[0].toUpperCase()+h.slice(1)));
   for(const h of ['bjorn','carl','dina','erik'])await friends(W,u.anna,u[h]);
   await W.call('POST','workouts',{workouts:[{id:'w1',date:'2026-12-08',title:'Push',sets:10}]},u.anna);
   const cid=(await W.call('POST','comments',{workout_id:'w1',body:'kjøp proteinet mitt på shop.example'},u.bjorn)).data.id;
@@ -52,7 +52,7 @@ const report=(W,who,kind,id,reason)=>W.call('POST','reports',{kind,id,reason},wh
 
   await t('every reason Ivan named is accepted, and the six from before are still among them', async()=>{
     is(MOD.MOD_REASONS.slice().sort(),ALL.slice().sort(),'reasons');
-    const W=await H.boot({env:{OWNER_EMAIL:'owner@example.no'}});
+    const W=await H.boot();
     for(let i=0;i<ALL.length;i++){
       const by=W.user('rep'+i), about=W.user('tgt'+i);
       const r=await report(W,by,'user',about.handle,ALL[i]);
