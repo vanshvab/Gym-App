@@ -436,7 +436,9 @@ function curPhase(){
    the card, rather than a rate chosen for them. Called from wherever a goal
    is actually set; nothing discovers a goal change by itself. */
 function switchGoal(kind){
-  kind=dietKind(kind);
+  /* Under 18 a cut is maintenance here too, as in startPhase (audit B3: the
+     profile's goal and the plan builder's quick start opened a deficit). */
+  kind=phaseKindFor(kind);
   const f=ST.food, cur=curPhase();
   if(kind===cur.kind)return cur;
   cur.end=today(); f.phases=[cur].concat(f.phases||[]).slice(0,40);
@@ -922,7 +924,7 @@ function realVsPlan(days){
   for(let i=0;i<n;i++){
     /* each day against the targets in force that day (dayTargetOn, audit N1) */
     const d=addDays(today(),-i-1), t=dayTotals(d), gd=dayTargetOn(d);
-    if(t.kcal>0&&gd.kcal>0)out.push({kcal:t.kcal,p:t.p,gk:+gd.kcal,gp:+gd.p||0});
+    if(t.kcal>0&&gd.kcal>0&&dayCounted(d,t.kcal))out.push({kcal:t.kcal,p:t.p,gk:+gd.kcal,gp:+gd.p||0});
   }
   if(out.length<3)return null;           /* three real days before a verdict */
   const avg=function(k){return out.reduce(function(s,t){return s+t[k]},0)/out.length};
@@ -1011,6 +1013,13 @@ function protPerKg(kind){
   return dietKind(kind)==='cut'?l.cut:l.bw;
 }
 
+/* Whether accepting this check-in would change the targets in force. False
+   under targets kept by hand (manual), and under shared targets when the
+   energy will not fit round the person's protein and fat: then accepting
+   keeps the measurement only, and the screen must not say "targets updated". */
+function checkInWrites(c){
+  return !!(c&&c.kcal>0&&styleTargets({kcal:c.kcal,p:c.p,c:c.c,f:c.f,fib:c.fib}));
+}
 /* Accept a proposal: the targets, and the plan they now rest on. */
 function acceptCheckIn(c){
   if(!c||!(c.kcal>0))return false;
@@ -1021,7 +1030,11 @@ function acceptCheckIn(c){
     date:c.moved?today():(old.date||today()),last:c.moved?c.cor.why:(old.last||null),
     kcal:c.kcal,phase:c.phase.id,floor:cutFloor(c.phase,c.w),
     days:c.measured.days};     // the window it was measured over, for "over N days" later (audit N3)
-  logTargets({kcal:c.kcal,p:c.p,c:c.c,f:c.f,tdee:Math.round(c.cor.tdee),raw:c.measured.tdee,intake:c.measured.intake,
+  /* The journal holds the targets IN FORCE — the day and week verdicts read
+     it (dayTargetOn). What was written, or nothing: under targets kept by hand
+     the engine's figures used to go in, and every later day was judged against
+     a target the person never had (audit B1: hand-set 2 500, judged on 2 000). */
+  if(g)logTargets({kcal:g.kcal,p:g.p,c:g.c,f:g.f,tdee:Math.round(c.cor.tdee),raw:c.measured.tdee,intake:c.measured.intake,
     rate:c.measured.rate,want:c.perWeek,step:c.cor.step,why:c.cor.why,kind:c.phase.kind,preset:c.phase.preset});
   /* Accepting a check-in confirms the rate is in use. It is written as a
      value: a `delete` here cannot travel to the other device, so the flag
@@ -1264,6 +1277,17 @@ function weekdayHabit(){
    into the state, which the sync then had to carry as news. */
 function planMarks(){const f=ST.food;return (f&&f.planDays)||{}}
 function planMarksEdit(){const f=ST.food||(ST.food={});return f.planDays||(f.planDays={})}
+/* One day's mark: true (training), false (rest) or null (not marked — the
+   habit decides). A mark is a stamped record {on, at}: "back to auto" is
+   written as on:null with its time, never deleted — the merge joins the two
+   devices' marks by day and takes the newer answer whole, so a deleted mark
+   came straight back off the other phone (audit B7). A plain boolean is a
+   mark from before 21 Dec and reads as it always did. */
+function planMark(d){
+  const m=planMarks(), v=Object.prototype.hasOwnProperty.call(m,d)?m[d]:null;
+  if(typeof v==='boolean')return v;
+  return v&&typeof v==='object'&&typeof v.on==='boolean'?v.on:null;
+}
 let WTP_K=null,WTP_V=null;
 function weekTrainPlan(ws){
   /* Asked many times per screen; the answer only moves when sessions, marks,
@@ -1273,13 +1297,13 @@ function weekTrainPlan(ws){
   WTP_K=k; WTP_V=weekTrainPlanRaw(ws); return WTP_V;
 }
 function weekTrainPlanRaw(ws){
-  const n=trainDaysPerWeek(), t=today(), ov=planMarks(), cnt=weekdayHabit();
+  const n=trainDaysPerWeek(), t=today(), cnt=weekdayHabit();
   const days=[];for(let i=0;i<7;i++)days.push(addDays(ws,i));
   const on={};
   days.forEach(function(d){
     if(d<t)on[d]=trainedOn(d);
     else if(trainedOn(d))on[d]=true;
-    else if(Object.prototype.hasOwnProperty.call(ov,d))on[d]=!!ov[d];
+    else if(planMark(d)!==null)on[d]=planMark(d);
     else on[d]=null;
   });
   /* The usual weekdays: the n most trained, ties by WD_ORDER. A day still to
@@ -1298,16 +1322,16 @@ function weekTrainPlanRaw(ws){
 function planSource(d){
   if(d<today())return'past';
   if(trainedOn(d))return'done';
-  return Object.prototype.hasOwnProperty.call(planMarks(),d)?'set':'auto';
+  return planMark(d)!==null?'set':'auto';
 }
 /* Marks a coming day as a training or rest day. Old marks are dropped so
    the store does not grow forever. */
 function setPlanDay(d,isTrain){
   const m=planMarksEdit(), cut=addDays(today(),-14);
   Object.keys(m).forEach(function(k){if(k<cut)delete m[k]});
-  m[d]=!!isTrain;
+  m[d]={on:!!isTrain,at:Date.now()};
 }
-function clearPlanDay(d){delete planMarksEdit()[d]}
+function clearPlanDay(d){planMarksEdit()[d]={on:null,at:Date.now()}}
 
 /* Targets for one day. The weekly total is unchanged — carbohydrate is
    moved off the week's rest days onto its training days, in proportion, so
@@ -1360,7 +1384,7 @@ function dayTargets(d){
      trained yet would move food around for nothing. */
   const ws0=weekStart(d), from=addDays(ws0,-28), marks=planMarks();
   const known=ST.sessions.some(function(x){return x.date>=from})||!!(ST.draft&&ST.draft.date)||
-    Object.keys(marks).some(function(k){return k>=ws0&&k<addDays(ws0,7)});
+    Object.keys(marks).some(function(k){return k>=ws0&&k<addDays(ws0,7)&&planMark(k)!==null});
   if(!known)return Object.assign({},g,{kind:'flat'});
   const kinds=fuelWeekKinds(ws0), days=Object.keys(kinds).sort();
 
