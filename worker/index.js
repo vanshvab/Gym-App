@@ -1104,29 +1104,52 @@ async function hevyGet(key, path) {
   if (!res.ok) throw Object.assign(new Error('upstream'), { code: 502 });
   return res.json();
 }
+/* One request to Hevy per page, and a Worker may make only so many requests
+   while answering one (Cloudflare's subrequest limit, 50 on the free plan).
+   So a big account is read in turns: each call reads what fits, says which
+   page of routines comes next, and the phone asks again from there. Nothing
+   is cut off quietly. Hevy's pages hold at most 10 (developers.hevy.com/docs:
+   GET /v1/routines and /v1/routine_folders, pageSize "Max 10"). */
+const HEVY_PAGES = 40;
+/* A set as Hevy's API documents it for a routine (developers.hevy.com/docs,
+   Routine → exercises → sets): everything the person wrote, passed on as it
+   is — the weight, the reps or the range, the time, the distance and the
+   custom metric (steps or floors on a stair machine). */
+function hevySet(x) {
+  const num = v => (typeof v === 'number' && isFinite(v) ? v : null);
+  const rr = x.rep_range && typeof x.rep_range === 'object' ? { start: num(x.rep_range.start), end: num(x.rep_range.end) } : null;
+  return { type: x.type, reps: num(x.reps), rep_range: rr, weight_kg: num(x.weight_kg),
+    distance_meters: num(x.distance_meters), duration_seconds: num(x.duration_seconds), custom_metric: num(x.custom_metric) };
+}
 async function hevyImport(body) {
   const key = typeof body.key === 'string' ? body.key.trim() : '';
   if (!/^[A-Za-z0-9-]{20,80}$/.test(key)) return bad('Ключ Hevy виглядає не так');
+  const from = Number.isInteger(body.from) && body.from > 1 && body.from < 10000 ? body.from : 1;
   try {
     const folders = [], routines = [];
-    for (let page = 1; page <= 10; page++) {
-      const d = await hevyGet(key, 'routine_folders?page=' + page + '&pageSize=10');
+    let used = 0, foldersDone = from > 1;
+    /* the folders once, on the first turn */
+    for (let page = 1; !foldersDone && used < HEVY_PAGES - 5; page++) {
+      const d = await hevyGet(key, 'routine_folders?page=' + page + '&pageSize=10'); used++;
       (d.routine_folders || []).forEach(f => folders.push({ id: f.id, title: f.title, index: f.index }));
-      if (!d.page_count || page >= d.page_count) break;
+      if (!d.page_count || page >= d.page_count) foldersDone = true;
     }
-    for (let page = 1; page <= 30; page++) {
-      const d = await hevyGet(key, 'routines?page=' + page + '&pageSize=10');
+    let page = from, next = null;
+    for (; used < HEVY_PAGES; page++) {
+      const d = await hevyGet(key, 'routines?page=' + page + '&pageSize=10'); used++;
       (d.routines || []).forEach(r => routines.push({
         id: r.id, title: r.title, folder_id: r.folder_id, index: r.index,
         exercises: (r.exercises || []).map(e => ({
           title: e.title, exercise_template_id: e.exercise_template_id, rest_seconds: e.rest_seconds, notes: e.notes,
           superset_id: e.superset_id == null ? null : e.superset_id,   // a superset is how the day is done (audit H7)
-          sets: (e.sets || []).map(x => ({ type: x.type, reps: x.reps, rep_range: x.rep_range || null }))
+          sets: (e.sets || []).map(hevySet)
         }))
       }));
       if (!d.page_count || page >= d.page_count) break;
+      if (used >= HEVY_PAGES) next = page + 1;
     }
-    return json({ folders, routines });
+    /* folders that did not fit (over 350 of them) are said, not dropped */
+    return json({ folders, routines, next, foldersLeft: !foldersDone });
   } catch (e) {
     if (e.code === 401) return bad('Hevy не прийняв цей ключ', 401);
     return bad('Hevy зараз не відповідає. Спробуй пізніше', 502);
