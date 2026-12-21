@@ -45,7 +45,7 @@
    recovery is being lost outside the gym, which is not a number to plan
    around — the same reasoning meso.js uses for its floor.                   */
 
-const LRN={
+const LRN={        // @source S140
   grid:60,          // the grid runs 0..60 direct sets a week
   edge:0.5,         // softness of an interval's edge, in sets (see below)
   mrvStep:2,        // the most one accepted proposal moves MRV, in sets

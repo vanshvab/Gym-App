@@ -85,11 +85,10 @@ const mesoOf=()=>{const m=ST.mesos.filter(x=>/Twelve weeks/.test(x.name)).pop();
 for(const lang of ['en','uk']){
   const W=await H.boot({net,env:KEYS});
   const u=W.user('ivan','Ivan');
-  const p=await boot({lang,seed:'lifter',state:SIGNIN(u)});
+  const p=await boot({lang,seed:'lifter',state:SIGNIN(u),wire:pg=>wire(pg,W)});
   if(!p){console.log('SKIP: playwright is not installed here');process.exit(0)}
   let r=null;
   try{
-    await wire(p.page,W);
     const names=await p.page.evaluate(NAMES);
     if(names.length<12)throw new Error('ASSUMPTION BROKEN: the catalogue gave '+names.length+' exact names');
     await p.page.evaluate("go('progImport')");
@@ -117,16 +116,20 @@ for(const lang of ['en','uk']){
     await p.page.reload(); await p.page.waitForFunction(()=>typeof ST!=='undefined'&&ST.mesos,null,{timeout:15000});
     const reloaded=await p.page.evaluate(mesoOf);
     /* a second device, the same account */
-    const q=await boot({lang,seed:'none',state:SIGNIN(u)});
+    /* Wired before the page opens (probe.js o.wire): wired after boot(), the
+       app's service worker could take the page over just before the route was
+       set, and then none of the page's requests reached the Worker — red on CI
+       15, 20 and 21 Dec, en only by chance (test/second-phone-sync.test.js). */
+    const said=[];
+    const q=await boot({lang,seed:'none',state:SIGNIN(u),wire:pg=>wire(pg,W,said)});
     let other=null;
-    if(q){const said=[];q.page.on('console',m=>{if(/^sync /.test(m.text()))said.push(m.text().slice(0,160))});
-      try{await wire(q.page,W,said);await q.page.evaluate(()=>syncNow&&syncNow(true));
+    if(q){q.page.on('console',m=>{if(/^sync /.test(m.text()))said.push(m.text().slice(0,160))});
+      try{await q.page.evaluate(()=>syncNow&&syncNow(true));
       await q.page.waitForFunction(()=>ST.mesos&&ST.mesos.some(m=>/Twelve weeks/.test(m.name)),null,{timeout:15000}).catch(()=>{});
       other=await q.page.evaluate(mesoOf);
-      /* Red twice on a loaded CI (15 Dec, 20 Dec, en only), never alone or
-         locally in 40 runs, and the cause is not known. Should it be missing
-         again, the red says why: what the second device was told (a failed
-         sync logs "sync …"; every answer that was not 2xx) and what it held. */
+      /* Should it be missing again, the red says why: what the second device
+         was told (a failed sync logs "sync …"; every answer that was not 2xx)
+         and what it held. */
       if(!other)console.log('second device:',JSON.stringify(await q.page.evaluate(()=>({mesos:(ST.mesos||[]).map(m=>m.name),rev:CL().rev,
         signedIn:signedIn(),sync:syncAllowed(),syncing:!!SYNCING}))),'said:',JSON.stringify(said),
         'server rev:',JSON.stringify(W.DB.db.prepare('SELECT rev FROM user_state').all()));
