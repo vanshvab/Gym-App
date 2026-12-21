@@ -249,4 +249,14 @@ strings('body',{
   msMore:       ['{n} more: {list}…', 'Ще {n}: {list}…'],
   msChecks:     {en:{one:'{n} check-in since {date}', other:'{n} check-ins since {date}'},
                  uk:{one:'{n} замір від {date}', few:'{n} заміри від {date}', many:'{n} замірів від {date}', other:'{n} заміру від {date}'}},
+  /* the due check-in card (Health, Body): Ivan, 20 Dec — «воно зливається з фоном…
+     треба його якось візуально виділити, що це саме зараз треба, сьогодні» */
+  dueToday:     ['Today', 'Сьогодні'],
+  dueTitle:     ['Time to measure', 'Час замірів'],
+  dueBadge:     ['Due today', 'Треба сьогодні'],
+  dueEvery1:    ['A tape and three photos — every week', 'Сантиметр і три фото — раз на тиждень'],
+  dueEvery2:    ['A tape and three photos — every two weeks', 'Сантиметр і три фото — раз на два тижні'],
+  dueLast:      {en:{one:'Last — {date}, {n} day ago', other:'Last — {date}, {n} days ago'},
+                 uk:{one:'Минулі — {date}, {n} день тому', few:'Минулі — {date}, {n} дні тому', many:'Минулі — {date}, {n} днів тому', other:'Минулі — {date}, {n} дня тому'}},
+  dueStart:     ['Start', 'Почати'],
 });

@@ -406,7 +406,10 @@ function beginDay(m,dayIdx,week,off){
     /* One block, whatever the plan says: a warm-up done three times with a
        rest between is not a warm-up. */
     if(!trackHasSets(tk))n=1;
-    const sg=timed?null:suggestLoad(sl.exId,m,week,{dayIdx,lo:sl.repLow,hi:sl.repHigh,rec,minRIR:back?2:0});
+    let sg=timed?null:suggestLoad(sl.exId,m,week,{dayIdx,lo:sl.repLow,hi:sl.repHigh,rec,minRIR:back?2:0});
+    /* Nothing logged here yet: the starting weight the program came with
+       (domain/meso.js slotStartW), until the first set of it is logged. */
+    if(!sg&&!timed&&slotStartW(sl))sg={w:slotStartW(sl),reps:null,why:t('imp.startHint')};
     /* A movement that loads a place marked painful (domain/avoid.js) keeps
        last time's weight: no climbing into pain. The swap is one tap away. */
     const hurt=typeof exBlocked==='function'?exBlocked(sl.exId):null;
@@ -618,7 +621,11 @@ function viewLog(){
     /* One side at a time: the cue to start with the weaker side, in the
        Target box until the movement's first set is ticked (Ivan, 15 Dec). */
     const wk=wWeakFirst(en)?'<span class="exweak">'+esc(t('wmode.weakFirst'))+'</span>':'';
-    if(tl||en.hint||wk)h+='<div class="extarget">'+(tl?'<b class="num">'+tl+'</b>':'')+(en.hint?'<span>'+esc(en.hint)+'</span>':'')+wk+'</div>';
+    /* The warm-up block: one grey line under its target instead of the
+       five paragraphs of advice (Ivan, 21 Dec: «Ну, от, маленька
+       рекомендація для 5 хвилин» — the picture he approved). */
+    const wl=(en.wc==='warm'||en.exId===WC_WARM_ID)?'<span class="wadvline">'+esc(t('wadv.line'))+'</span>':'';
+    if(tl||en.hint||wk||wl)h+='<div class="extarget">'+(tl?'<b class="num">'+tl+'</b>':'')+(en.hint?'<span>'+esc(en.hint)+'</span>':'')+wl+wk+'</div>';
     h+=wcLogHtml(d,ei);
 
     const tk=exTrack(exById(en.exId)), timed=!trackHasReps(tk);
@@ -2046,15 +2053,13 @@ function wcRow(){
   return'<div class="setrow2 setinline" id="p_wc"><span>'+esc(t('wc.set'))+'</span>'+
     '<button class="btn sm" onclick="wcSheet(true)">'+esc(t(c===true?'wc.on':c===false?'wc.off':'wc.unset'))+'</button></div>';
 }
-/* In the logger: the advice inside the warm-up block, the cool-down's one
-   honest line, and a skip for this workout alone — the standing choice stays. */
+/* In the logger: the cool-down's one honest line and a skip for this
+   workout alone — the standing choice stays. The warm-up's advice is one
+   line in its target box (the exercise block above); the full advice stays
+   on the plan's day card (wadvRow / wadvSheet). */
 function wcLogHtml(d,ei){
   const en=d.entries[ei]; if(!en)return'';
   let h='';
-  if(en.wc==='warm'||en.exId===WC_WARM_ID){
-    const adv=warmupAdvice(d);
-    if(adv.lines.length)h+=wadvHtml(adv);
-  }
   if(en.wc==='cool'||en.exId===WC_COOL_ID)h+='<div class="k-stack wadv"><p class="sm" style="margin:0">'+esc(t('wadv.cool',{min:WC_COOL_MIN}))+'</p></div>';
   if(en.wc&&!en.sets.some(s=>s.done))h+='<button class="btn sm ghost" data-wcskip="'+ei+'" onclick="wcSkip('+ei+')">'+esc(t('wc.skip'))+'</button>';
   return h?'<div class="k-stack" style="margin-top:10px">'+h+'</div>':'';

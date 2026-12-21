@@ -10,7 +10,8 @@
      - white on that day clears 4.5:1 and the day clears 3:1 against its card (WCAG 2.x, worked out here from the
        painted pixels, not read off a constant);
      - the 3-month heat map steps through the slate ramp, its lightest step 3:1 on the card;
-     - the Sport pill's name is the slate --acc-train;
+     - the Sport pill's name is --acc-train — purple since 21 Dec (Ivan: «Може тоді спорт зробити теж фіолетовим?»),
+       #A98BFF dark / #6A45D9 light; the trained days and the heat map below keep their slate;
      - the body map keeps its violet (#8B5CF6) on the logger's exercise picture;
      - Sport and Classic keep the violet calendar they had (Sport is Ivan's other palette, Classic "the look before").
 
@@ -26,8 +27,8 @@ const nums=c=>c.match(/[\d.]+/g).map(Number);
 const lum=a=>{const l=a.slice(0,3).map(v=>{v/=255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)});return 0.2126*l[0]+0.7152*l[1]+0.0722*l[2]};
 const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)};
 
-const SLATE={light:{day:'#4A6076',heat:['#788FA7','#61778E','#4A6076','#2B3F54'],acc:'#42576E'},
-             dark:{day:'#556B82',heat:['#556B82','#758CA4','#96AEC7','#BBD4EE'],acc:'#ADC0D4'}};
+const SLATE={light:{day:'#4A6076',heat:['#788FA7','#61778E','#4A6076','#2B3F54'],acc:'#6A45D9'},
+             dark:{day:'#556B82',heat:['#556B82','#758CA4','#96AEC7','#BBD4EE'],acc:'#A98BFF'}};
 const VIOLET={light:'#662BC7',dark:'#AF98FD'};
 const BODY_MAP='#8B5CF6';
 

@@ -1,9 +1,8 @@
 /* OVERHUMAN — bringing a training program in from anywhere
-   Six ways a plan arrives, one result: a draft the person checks and then
+   Five ways a plan arrives, one result: a draft the person checks and then
    opens in the plan builder, where it becomes an ordinary mesocycle.
 
      Hevy account   official API with the person's key, every folder and routine
-     Hevy link      hevy.com/routine/… — the picture Hevy draws of it, read as a photo
      Picture        a screenshot, a photo of a sheet, "Save as image"
      PDF            its words
      Spreadsheet    .xlsx / .xls / .csv / .tsv — read here, exactly, by columns
@@ -493,53 +492,25 @@ function piReadResult(r){
 }
 
 /* ---------- Hevy ---------- */
-/* Why the last link failed, so the sheet can say the true thing:
-   limit — the edge browser's free quota for today; parse — it rendered and
-   held nothing we could read; none — there is no browser configured. */
-let HEVY_WHY='none';
-/* What the link said about itself even when nothing could be imported: the
-   routine's real title and how many movements it holds, read from the page's
-   head. Free, and true on every link. */
-let HEVY_META=null;
+/* Official routes only (Ivan, 20 Dec): the person's own API key here, or
+   Hevy's CSV export through the history import (data/hevy.js). A share
+   link is not read — opening Hevy's web pages is scraping. */
+/* A big account comes in turns (worker/index.js, hevyImport): each answer
+   says which page of routines is next, and the next turn starts there. */
+const HEVY_TURNS=20;
 async function readHevyAccount(key){
-  const r=await api('import/hevy',{method:'POST',body:{key:String(key||'').trim()}});
-  return parseHevyRoutines(r.routines,r.folders);
-}
-async function readHevyLink(url,onProgress){
-  const r=await api('import/hevy-link',{method:'POST',body:{url:String(url||'').trim()}});
-  HEVY_META=r.meta||null;
-  /* The picture Hevy draws of the routine for link previews. Read with the
-     same OCR as an imported screenshot, which is why this works at all: the
-     page itself is a shell, but Hevy renders that preview on their server. */
-  /* The picture Hevy draws of the routine for link previews, read like a
-     screenshot: the page itself is a shell, but the preview is rendered on
-     Hevy's side and holds the exercises, sets and reps. */
-  if(r.image){
-    try{
-      const blob=await (await fetch(r.image)).blob();
-      onProgress&&onProgress('read');
-      const got=await readProgramImages([new File([blob],'hevy.jpg',{type:blob.type||'image/jpeg'})],null,'program');
-      const prog=got.prog;
-      if(prog&&prog.days&&prog.days.some(function(d){return(d.items||[]).length})){
-        /* One routine, one day: the link's own title names it better than
-           anything read off the picture. */
-        if(HEVY_META&&HEVY_META.title&&prog.days.length===1&&!prog.days[0].name)prog.days[0].name=HEVY_META.title;
-        if(HEVY_META&&HEVY_META.title&&!prog.name)prog.name=HEVY_META.title;
-        return[prog];
-      }
-    }catch(e){if(e instanceof PiReadError)PI_WHY=e.why}
-  }
-  if(r.unreadable){HEVY_WHY=r.limited?'limit':(r.rendered?'parse':(r.browser?'parse':'none'));return null}
-  /* The page opened in a real browser on the edge, but its data was not in a
-     shape the reader could pick apart — so the server sent the words on the
-     page instead. That is exactly what a person who selected all and copied
-     would have pasted, and it is read the same way. */
-  if(r.text&&(!r.routines||!r.routines.length)){
-    try{const got=await readProgramText(r.text,'program');const prog=got.prog;
-      return prog&&prog.days&&prog.days.length?[prog]:null}
-    catch(e){if(e instanceof PiReadError)PI_WHY=e.why;return null}
-  }
-  return parseHevyRoutines(r.routines,r.folders);
+  const k=String(key||'').trim(), routines=[];
+  let folders=[], from=1, turns=0, r=null, foldersLeft=false;
+  do{
+    r=await api('import/hevy',{method:'POST',body:from>1?{key:k,from:from}:{key:k}});
+    if(from===1){folders=r.folders||[];foldersLeft=!!r.foldersLeft}
+    (r.routines||[]).forEach(x=>routines.push(x));
+    from=r.next||0; turns++;
+  }while(from>1&&turns<HEVY_TURNS);
+  const progs=parseHevyRoutines(routines,folders);
+  /* what did not come across is said on the check, never dropped quietly */
+  if(from>1||foldersLeft)progs.forEach(p=>{p.hevyLeft=true});
+  return progs;
 }
 
 /* ---------- names to exercises ----------
@@ -585,7 +556,7 @@ function programDraft(prog){
       sets:timed?1:(it.sets||3),repLow:it.repLow||8,repHigh:it.repHigh||it.repLow||12,rest:it.rest||null,setsKnown:!!it.sets||!!timed,
       note:it.note||'',raw:it.raw||'',flags:(it.flags||[]).slice(),conf:it.conf==null?null:it.conf,
       rir:it.rir==null?null:it.rir,rpe:it.rpe==null?null:it.rpe,rpeLast:it.rpeLast==null?null:it.rpeLast,
-      technique:it.technique||'',superset:it.superset||null};
+      technique:it.technique||'',superset:it.superset||null,hevy:it.hevy||null};
   })}))};
 }
 /* Rows that still wait for the person: a similar match nobody has settled. */
@@ -652,7 +623,21 @@ function draftSlot(it){
   const s={exId:it.exId,sets:clamp(it.sets,1,10),repLow:clamp(it.repLow,1,50),repHigh:clamp(Math.max(it.repHigh,it.repLow),1,60)};
   if(it.rest)s.rest=it.rest;
   if(it.note)s.note=String(it.note).slice(0,200);
+  /* a superset as the plan keeps it (meso.js, slot.ss); a group needs two */
+  if(it.superset)s.ss='g'+it.superset;
+  /* Hevy's weight becomes the starting weight (Ivan, 21 Dec: «записуємо як
+     стартову»): the first WORKING set's, as the plan holds one weight per
+     movement — warm-ups are not it, and where the working sets differ
+     (a top set and back-offs) the first is the one the day opens with. */
+  const w0=(it.hevy||[]).find(x=>x.type!=='warmup'&&x.kg>0);
+  if(w0)s.startW=w0.kg;
   return s;
+}
+/* A superset whose partner was left out of the plan is not a superset. */
+function draftSsPairs(slots){
+  const n={};slots.forEach(s=>{if(s.ss)n[s.ss]=(n[s.ss]||0)+1});
+  slots.forEach(s=>{if(s.ss&&n[s.ss]<2)delete s.ss});
+  return slots;
 }
 /* The reviewed draft as what the plan builder starts from.
    A program written over weeks is not a list of days to train in a row: each
@@ -669,7 +654,7 @@ function draftToPlan(dr){
      whatever else came from there (ui/screen-onboard.js, runStartNow). */
   const base={name:dr.name||'',kind:'custom',src:'import',dirName:dr.from==='hevy'?'Hevy':''};
   if(!draftWeeks(dr))return Object.assign(base,{days:dr.days.map(d=>({name:d.name,
-    slots:d.items.filter(it=>it.on&&it.exId&&it.how!=='similar').map(draftSlot)})).filter(d=>d.slots.length)});
+    slots:draftSsPairs(d.items.filter(it=>it.on&&it.exId&&it.how!=='similar').map(draftSlot))})).filter(d=>d.slots.length)});
   const prog=draftProgram(dr), shape=PROGF.compat(prog);
   /* the draft row behind a slot: the same day and place in the block's first working week */
   const plans=prog.blocks.map((b,bi)=>{
@@ -678,11 +663,11 @@ function draftToPlan(dr){
     const src=dr.days.filter(d=>(d.block||'')===b.name&&(d.week==null?1:d.week)===first.n);
     const days=bp.days.map((d,di)=>{
       const items=(src[di]?src[di].items:[]).filter(it=>it.on&&it.exId&&it.how!=='similar');
-      return{name:d.name,slots:d.slots.map((sl,si)=>{
+      return{name:d.name,slots:draftSsPairs(d.slots.map((sl,si)=>{
         const s=draftSlot(items[si]||{exId:sl.name,sets:sl.sets,repLow:sl.repLow,repHigh:sl.repHigh});
         if(bp.fits&&sl.wk&&s.sets===sl.wk[0]){s.wk=sl.wk.slice();if(sl.dlw)s.dlw=sl.dlw}
         return s;
-      })};
+      }))};
     }).filter(d=>d.slots.length);
     const rir=v=>v==null?null:clamp(Math.round(v),0,4);
     return{name:(dr.name||'')+(prog.blocks.length>1?' · '+(b.name||String(bi+1)):''),days,

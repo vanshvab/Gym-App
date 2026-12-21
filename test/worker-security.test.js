@@ -350,11 +350,10 @@ t('Google sign-in is pinned to the browser that started it',async()=>{
 });
 
 /* ---------- B6: public routes nobody had to sign in to, with no limit ----------
-   import/hevy and import/hevy-link (which can start a paid Browser Rendering
-   session), the USDA proxy, and research — where one network could post 30
+   import/hevy, the USDA proxy, and research — where one network could post 30
    made-up contributors and publish an "average" that K=30 was meant to stop.
-   Each now has a per-network limit, and the paid rendering step runs only for
-   a signed-in person. */
+   Each now has a per-network limit. (import/hevy-link, which read Hevy's web
+   pages, is gone: Hevy comes in only by its official routes, Ivan, 20 Dec.) */
 const NET1={'cf-connecting-ip':'203.0.113.9'}, NET2={'cf-connecting-ip':'198.51.100.4'};
 async function hammer(W,n,fn){const st=[];for(let i=0;i<n;i++)st.push((await fn(i)).status);return st}
 
@@ -371,9 +370,9 @@ t('one network cannot fake a crowd in research',async()=>{
 });
 function ago2(W,ms){W.DB.db.prepare('UPDATE rate_hits SET at=at-?, until=until-?').run(ms,ms)}
 
-t('Hevy key and link reading are limited per network',async()=>{
+t('Hevy key reading is limited per network',async()=>{
   const W=await boot();
-  const st=await hammer(W,21,i=>W.call('POST',i%2?'import/hevy':'import/hevy-link',i%2?{key:'x'}:{url:'https://hevy.com/routine/abcd1234'},null,NET1));
+  const st=await hammer(W,21,i=>W.call('POST','import/hevy',{key:'x'},null,NET1));
   ok(st.slice(0,20).every(s=>s!==429),'20 an hour go through: '+st);
   is(st[20],429,'the 21st');
 });
@@ -384,19 +383,6 @@ t('USDA search is limited per network',async()=>{
   ok(st.slice(0,60).every(s=>s!==429),'60 in 15 minutes: '+st.slice(0,60).join(','));
   is(st[60],429);
   is((await W.call('GET','food/usda/12345',undefined,null,NET1)).status,429,'a single food counts too');
-});
-
-t('the paid browser step runs only for a signed-in person',async()=>{
-  const seen=[];
-  const net=async(url)=>{seen.push(String(url));
-    if(/api\.cloudflare\.com/.test(String(url)))return new Response(JSON.stringify({success:true,result:'<html><body>nothing here</body></html>'}),{status:200,headers:{'content-type':'application/json'}});
-    return new Response('<html><head></head><body></body></html>',{status:200,headers:{'content-type':'text/html'}})};
-  const W=await boot({net,env:{CF_ACCOUNT_ID:'acc',CF_BROWSER_TOKEN:'tok'}});
-  await W.call('POST','import/hevy-link',{url:'https://hevy.com/routine/abcd1234'});
-  ok(!seen.some(u=>/api\.cloudflare\.com/.test(u)),'signed out: no rendering call');
-  const me=W.user('ivan');
-  await W.call('POST','import/hevy-link',{url:'https://hevy.com/routine/abcd1234'},me);
-  ok(seen.some(u=>/api\.cloudflare\.com/.test(u)),'signed in: rendering may run');
 });
 
 /* B7 through a real route (a burst of label photos) lives in test/worker-label.test.js. */

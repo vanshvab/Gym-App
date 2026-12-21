@@ -138,7 +138,7 @@ const sheetUp=P=>P.page.evaluate(()=>!!document.querySelector('#scrim .sheetc #l
     await P.page.waitForTimeout(2000);                          // the boot's own check asks; that sheet is put away
     await P.page.evaluate(()=>closeSheet()); await P.page.waitForTimeout(400);
     await P.page.evaluate(t0=>{ST.profile.loc.checkedAt=t0-31*864e5;save()},T0);
-    await P.sheet('idSheet()','#p_loc');
+    await P.sheet('gymSheet()');            // a sheet (Profile, the one this opened, is a screen since 20 Dec)
     is(await P.value('locOnOpen()'),'wait');
     is(await P.value('ST.profile.loc.checkedAt'),T0-31*D,'the check was spent without asking');
     await P.close();
@@ -169,7 +169,7 @@ const sheetUp=P=>P.page.evaluate(()=>!!document.querySelector('#scrim .sheetc #l
     const P=await app({net:'NO'});
     await P.page.evaluate(()=>{CL().token=null;CL().user=null;save()});
     is(await P.value('locOnOpen()'),'');
-    await P.sheet('idSheet()','h3');
+    await P.sheet('idSheet()','#view .k-screen .idlist');     // Profile is a screen since 20 Dec
     ok(!(await P.page.$('#p_loc')),'the row is drawn without an account');
     await P.close();
   });

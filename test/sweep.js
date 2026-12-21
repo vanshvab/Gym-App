@@ -26,6 +26,11 @@ const SCREENS=[
   ['activities: swim and run', "ST.activities=[];addAct({type:'swim',dist:1.4,dur:42,date:addDays(today(),-3)});addAct({type:'run',dist:8.3,dur:47,date:addDays(today(),-1)});addAct({type:'bike',dist:23.7,dur:70,date:addDays(today(),-5)});NAV=[{screen:'acts',params:{}}]"],
   ['my day',     "ST.profile.day={wk:{wake:450,meals:[480,780,1110,1260],sleep:1380},we:{wake:540,meals:[600,840,1200],sleep:1440},train:{days:[0,2,4],at:1080},at:1};NAV=[{screen:'day',params:{}}]"],
   ['body',       "NAV=[{screen:'body',params:{}}]"],
+  /* Settings and its sections: screens since 20 Dec (they were the 'profile' sheet) */
+  ['settings',   "NAV=[{screen:'settings',params:{}}]"],
+  ['settings: theme, language, units', "NAV=[{screen:'settings',params:{}},{screen:'setApp',params:{}}]"],
+  ['settings: notifications', "NAV=[{screen:'settings',params:{}},{screen:'setNotif',params:{}}]"],
+  ['settings: profile', "NAV=[{screen:'settings',params:{}},{screen:'setId',params:{}}]"],
   /* the water settings and the day's entries, behind the water card's gear (a screen since 14 Dec: it takes typing) */
   ['water',      "TAB='food';setWaterOn(true);if(!waterEntries(today()).length){waterAdd(250);waterAdd(500)}NAV=[{screen:'water',params:{}}]"],
   /* every caffeine source, behind the caffeine card's + (Ivan, 20 Dec): a screen, it takes an amount in mg */
@@ -90,7 +95,6 @@ const SHEETS=[
   ['food own',       'foodOwnSheet'],
   ['partial days',   'partialDaysSheet'],
   ['label camera',   'scanSheet', "'label'"],
-  ['profile',        'profileSheet'],
   ['quick add',      'quickAddSheet'],
   ['scan',           'scanSheet'],
   ['stimulus',       'stimSheet'],
@@ -179,7 +183,10 @@ const UK_ALLOWED=new Set([
   'CSV','PDF','zip','https','com','HRV','Body','Battery',
   'MEV','MAV','MRV','RIR','RPE','RP','DL','e1RM','kcal','kg','lb',
   'AI','Claude','Anthropic','DEXA',
-  'JM','TRX','EZ-'
+  'JM','TRX','EZ-',
+  /* The L- of an amino acid (L-цитрулін, L-теанін, ацетил-L-карнітин) is the chemical
+     stereodescriptor, written in Latin in every language, like EZ- of the EZ bar. */
+  'L-'
 ]);
 
 /* Latin words on screen that are data or quotation, not interface text. */
@@ -188,6 +195,10 @@ const UK_KNOWN={
      and a packaged food passed to the food page by name. Data, not interface.
      (Exercise names are the catalogue's Ukrainian ones now — exNameIn.) */
   fixture:['Upper','Lower','Heavy','Light','Ivan','Fjordland','Proteinbowl'],
+  /* The language picker (Settings → Theme, language, units; a screen of its own since 20 Dec, so the sweep
+     draws it now): it names each language in that language, and its label carries "Language" beside «Мова»,
+     so someone who cannot read Ukrainian still finds English. */
+  langPicker:['Language','English'],
   /* Hevy's own menu, quoted so the person can find the export there. */
   hevyMenu:['Profile','Settings','Export','Data'],
   /* Titles and journals of the papers the phase sheet cites — a citation is
@@ -208,6 +219,8 @@ const CYCLE_STARTS=['2025-07-17','2025-08-25','2025-10-12','2025-11-18','2026-01
   '2026-04-16','2026-05-19','2026-07-19','2026-09-07','2026-10-14','2026-11-22'];
 const CYCLE_ON="if(window.__sex0===undefined)window.__sex0=ST.profile.sex;ST.profile.sex='f';setCycle(true);"+
   JSON.stringify(CYCLE_STARTS)+".forEach(function(d){addPeriod(d)});PRIV.ends['2026-11-22']='2026-11-26';psave();";
+/* every block shown again and edit mode ended, as Done and the eyes would leave it */
+const CED_OFF="ST.settings.cards={};ST.settings.cafCard=true;"+ndMode('cards.edit','');
 const ND_SCREENS=[
   ['nd-health',        nd("NAV=[];TAB='health'")],
   ['nd-sport-gym',     nd(ndMode('sport.scope','gym')+"NAV=[];TAB='train'")],
@@ -230,13 +243,17 @@ const ND_SCREENS=[
   ['nd-connect',       nd("NAV=[{screen:'connect'}]")],
   ['nd-dataio',        nd("NAV=[{screen:'dataio'}]")],
   ['nd-tabsc',         nd("NAV=[{screen:'tabsc'}]")],      // Settings → Tab shortcuts (ui/tabs.js)
+  /* A screen in edit mode (ui/card-edit.js, Ivan 20 Dec): an eye on every optional block, one block and one
+     tile hidden and dimmed in place, Done as the bottom bar. The cycle entry after them puts it all back. */
+  ['nd-health-edit',   nd("ST.settings.cards={fat:false,tpain:false};"+ndMode('cards.edit','health')+"NAV=[];TAB='health'")],
+  ['nd-food-edit',     nd("ST.settings.cafCard=false;"+ndMode('cards.edit','food')+ndMode('food.scope','log')+"NAV=[];TAB='food'")],
   /* The cycle (🌸). The 13 most recent period starts of the real Period Calendar
      export (test/fixtures/real/period-calendar-deidentified.pc), every gap kept and
      the whole run moved 211 days later so the last start falls just before the
      lints' clocks (5 and 7 Dec) instead of being 7 months stale. The intimate store
      lives beside ST, so the last entry switches tracking off and puts the lifter's
      sex back: the screens that follow on the next pass draw as before. */
-  ['nd-cycle',         nd(CYCLE_ON+"NAV=[{screen:'cycle'}]")],
+  ['nd-cycle',         nd(CED_OFF+CYCLE_ON+"NAV=[{screen:'cycle'}]")],
   ['nd-cycle-health',  nd(CYCLE_ON+"NAV=[];TAB='health'")],
   ['nd-cycle-more',    nd(CYCLE_ON+"NAV=[];TAB='me'")],
   ['nd-cycle-off',     nd("setCycle(false);if(window.__sex0!==undefined)ST.profile.sex=window.__sex0;NAV=[{screen:'cycle'}]")],

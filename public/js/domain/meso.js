@@ -153,6 +153,8 @@ function newMeso(o){
         ws:wk?Array.from({length:weeks},(_,i)=>clamp(Math.round(wk[Math.min(i,wk.length-1)])||n,1,SLOT_MAX)):Array(weeks).fill(n),
         dl:wk&&s.dlw>0?clamp(Math.round(s.dlw),1,SLOT_MAX):Math.max(1,Math.floor(n/2))};   /* the deload is half the sets, never more: 3 sets were rounded up to 2 (audit T18) */
       if(s.ss)sl.ss=s.ss;
+      /* a starting weight the person brought with the program (Hevy) */
+      if(s.startW>0)sl.startW=+s.startW;
       return sl;
     })}))};
   if(plain)m.plain=true;
@@ -270,6 +272,18 @@ const topSet=(en,date)=>{
    measure of stimulus, it means little (see stimulus.js). */
 const volOf=en=>sum(workSets(en).map(s=>setTon(en.exId,s)));   /* an assisted movement's help is not tonnage (audit TRK-4) */
 
+/* A starting weight brought with a program from another app (Hevy, import):
+   used only while this app has no logged set of the movement at all. Ivan,
+   21 Dec: «записуємо як стартову, і наша повинна зберігатися. Тобто, після
+   того, як виконалася наша, от ми рухаємося від нашої.» Once one working set
+   is logged here, this app's own history and progression decide, and the
+   starting weight is never read again — a later import of the same routine
+   cannot pull a lifter back to it. */
+function slotStartW(sl){
+  if(!sl||!(sl.startW>0))return null;
+  const done=ST.sessions.some(s=>(s.entries||[]).some(e=>e.exId===sl.exId&&workSets(e).length));
+  return done?null:sl.startW;
+}
 /* The last real performance of a movement. A deload week and a recovery
    session are deliberately easy, so neither is something to progress from. */
 function lastPerf(exId,beforeId){

@@ -56,6 +56,8 @@
   <li><b>Your age:</b> your answer to "Are you 16 or over?", when you gave it, and your date of birth once you set it in the app. It decides what is open to you (<a href="#age">Age</a>).</li>
   <li><b>Reports and blocks:</b> who you blocked; a report you make — what kind of thing, the reason you chose, and a copy of what you reported as it was then, so it can be judged even if it is deleted. Only the person who runs OVERHUMAN reads reports, and acts on them within 24 hours.</li>
   <li><b>What you share with friends:</b> a summary of each workout (name, date, duration, total volume, the exercises and how many sets), likes, comments, messages, workout invitations, and a 256 px profile photo if you add one. Only your friends see them. Removing the profile photo deletes it from the server at once.</li>
+  <li><b>Competitions with friends:</b> the board («Weekly plan», «Strength growth») and the 1-on-1 Compare are worked out from the workouts you already share with friends — each set's weight and reps as the post shows them. Only your friends (and people you let follow you, for Compare) see the result: a percent, a place, your heaviest set per exercise. Nothing new is collected for this.</li>
+  <li><b>Your weekly plan for friends, only if you agree:</b> if you answer yes to "Show friends how much of your weekly plan is done?", the app sends, for this week and last week, how many working sets and workouts your plan holds — nothing about the programme itself. Friends see it only as a percent and "41 of 50 sets". Without your yes the server refuses it and your percent is counted against your own usual week instead. Turning it off in Settings → Privacy deletes every week the server holds, at once.</li>
   <li><b>Garmin Connect, if you connect it:</b> Garmin's ID for your Garmin account, the access tokens Garmin issues (encrypted), and the summaries Garmin sends as your watch syncs — workouts, sleep, HRV, stress, Body Battery and daily activity, with the device name. They are kept while you stay connected, to deliver them to your devices (<a href="#garmin">more below</a>), and you connect Garmin by your explicit consent (Art. 9(2)(a)), which you withdraw by disconnecting: we then delete the Garmin data on our server, delete the tokens and tell Garmin to stop sharing. Deleting your account does the same.</li>
   <li><b>Claude (by Anthropic), if you connect it:</b> when you add OVERHUMAN as a connector in your own Claude account and allow it in the app, Claude can read — never change — the training, food, bodyweight, measurements, sleep, HRV and activities your account holds, when you ask it something. What it reads goes to Anthropic under your Claude account and Anthropic's terms, not ours. We keep only the connection itself (which app, when it was made and last used) and the access tokens as one-way hashes. The basis is your explicit consent (Art. 9(2)(a)); disconnecting in the app or in Claude ends it at once, and deleting your account removes it.</li>
   <li><b>Location, if you have one:</b> a country and, if you give it, a city — never your exact position, never a history of places. The country is guessed once from the connection your phone uses, and kept only when it agrees with your phone's time zone; "Use my location" finds the nearest city on your phone and keeps only that city's name and country. Once a month, when you open the app, it checks the same two signals and asks you before changing anything. It is part of your app data, so it is on our server only with the copy in your account. Your friends see it only if you turn on "Visible to friends". The app shows offers and tips from local partners and clubs inside the app, picked by your city and country when you have given them — never by notification or email, and never to anyone under 18. To object to that use of your location at any time, remove it in Settings → Location, or write to us at <a href="mailto:hello@overhuman.app">hello@overhuman.app</a>. "Remove location" clears it on every device.</li>
@@ -68,22 +70,24 @@
   <li><b>To give you the service you ask for</b> (GDPR Art. 6(1)(b)): the account, friends, reminders.</li>
   <li><b>To keep the service safe</b> (legitimate interest, Art. 6(1)(f)): the short-lived fingerprint of your network address, limits on AI use, the record of AI cost, reports and blocks, and the check that keeps nude and sexual content out of what other people see (below).</li>
   <li><b>Location</b> (legitimate interest, Art. 6(1)(f)): the guessed country, and picking offers and tips from local partners and clubs in the app by your city and country. Your right to object to that is absolute (Art. 21(2)): remove your location in Settings → Location, or write to <a href="mailto:hello@overhuman.app">hello@overhuman.app</a>. A city you give and sharing it with friends are your own choice.</li>
+  <li><b>Your weekly plan for friends</b> (your consent, Art. 6(1)(a)): shown only to your friends, for the competition board; withdraw it at any time in Settings → Privacy, which deletes it.</li>
   <li><b>With your separate, explicit consent</b> (Art. 9(2)(a)): keeping a copy of your data in your account, the AI features, the body-fat estimate from photos and the shared patterns. You can withdraw it at any time — the first two in Settings → Private, where turning the copy off deletes it from the server at once; what was done before stays lawful. Without the AI consent no AI feature sends anything and explanations come from the app's templates; the one exception is the safety check of a photo you share with others, described below.</li>
 </ul>
 
 <h2>What AI features send, and where</h2>
 <table>
   <tr><th>Feature</th><th>What is sent</th><th>To whom</th></tr>
-  <tr><td>Explanations, exercise swap, weekly summary, building a plan</td><td>Numbers the app has already calculated, exercise IDs from the catalogue, rule codes. No notes, no food diary, no name or email.</td><td>Anthropic (Claude Haiku); DeepSeek if Anthropic is unavailable</td></tr>
-  <tr><td>Import: matching a file's columns</td><td>Column names and up to three rows in which every cell is only a number, a date or a time. Any other text is replaced on your phone before sending.</td><td>Anthropic or DeepSeek</td></tr>
-  <tr><td>Reading a program or workouts from text or a photo</td><td>The text or photo you chose to import.</td><td>DeepSeek, then Anthropic if needed</td></tr>
-  <tr><td>Reading a food label</td><td>The photo of the label you took.</td><td>DeepSeek, then Anthropic if needed</td></tr>
+  <tr><td>Explanations, exercise swap, weekly summary, building a plan</td><td>Numbers the app has already calculated, exercise IDs from the catalogue, rule codes. No notes, no food diary, no name or email.</td><td>Anthropic only (Claude Haiku)</td></tr>
+  <tr><td>Import: matching a file's columns</td><td>Column names and up to three rows in which every cell is only a number, a date or a time. Any other text is replaced on your phone before sending.</td><td>Anthropic only (Claude Haiku)</td></tr>
+  <tr><td>Reading a program or workouts from text or a photo</td><td>The text or photo you chose to import.</td><td>Anthropic only (Claude Haiku)</td></tr>
+  <tr><td>Reading a food label</td><td>The photo of the label you took.</td><td>Anthropic only (Claude Haiku)</td></tr>
+  <tr><td>Reading a supplement or medicine label ("Scan the label" on your own supplement)</td><td>Only after you take or pick it: the photo of the label. Not your name, email or the rest of your list. Answers are cached by the picture, not by person.</td><td>Anthropic only (Claude Haiku)</td></tr>
   <tr><td>Body-fat estimate from photos</td><td>Only after a separate consent on its own screen, only for people 18 and over: the photos you chose for that estimate (and an earlier set, if you compare), your sex, age and height, and, where you have recorded them, your weight, how it changed over the week, and your waist, neck, abdomen and hip measurements.</td><td>Anthropic only (Claude Sonnet; Claude Opus if Sonnet cannot read the photos)</td></tr>
   <tr><td>"Look it up" next to your own supplement or medicine</td><td>Only after you tap it: the name you typed in the Name field. Not your name, email, the rest of your list or your side-effect notes; answers are cached by the name, not by person. Warnings and interactions are worked out on your phone.</td><td>Anthropic only (Claude Haiku)</td></tr>
 </table>
-<p>For anyone under 18, or whose age the account does not know yet, every AI feature uses Anthropic only, never DeepSeek, with the safety instructions described under <a href="#age">Age</a>.</p>
+<p>Every AI feature, for everyone, sends its request to Anthropic and to no other AI provider. For anyone under 18, or whose age the account does not know yet, it also carries the safety instructions described under <a href="#age">Age</a>.</p>
 <p><b>Photos you share with other people</b> (your profile photo, a photo under a workout) are checked for nude and sexual content before anyone else can see them, for everyone and at every age, whether or not you agreed to the AI features: keeping that content out of a service that is open from 16 is a legal duty and a legitimate interest (Art. 6(1)(c) and (f)). First on your phone, by a model that runs on the phone itself and sends nothing; then on our server, where the photo alone (no name, no text) goes to Anthropic (Claude Haiku), which answers allow, block or unsure. Until there is an answer only you see the photo. A blocked photo is not kept; an unsure one waits, for at most as long as it takes us to look at it, and only the owner of the service sees it. The answer is kept by the photo's fingerprint (SHA-256) for 30 days, so the same photo is not sent twice. If you think a photo was blocked by mistake, write to <a href="mailto:hello@overhuman.app">hello@overhuman.app</a> (Digital Services Act, Art. 17 and 20). Words others read — comments, messages, workout titles and names — are checked on our server against a short list of clearly sexual words; nothing is sent anywhere for that.</p>
-<p>Body-fat photos are not stored, cached or logged on our server; only the estimate's numbers come back and stay with your body data. Your cycle and "How's the day" answers are never sent to any model. Anthropic processes data in the United States; DeepSeek processes data in China. Both receive the request only to answer it, under their own terms for API customers.</p>
+<p>Body-fat photos are not stored, cached or logged on our server; only the estimate's numbers come back and stay with your body data. Your cycle and "How's the day" answers are never sent to any model. Anthropic processes data in the United States and receives the request only to answer it, under its own terms for API customers.</p>
 
 <h2>Other services we rely on</h2>
 <ul>
@@ -92,7 +96,7 @@
   <li><b>Google</b>, only if you choose "Sign in with Google".</li>
   <li><b>Open Food Facts:</b> your phone asks it directly for a scanned barcode or the words you search, and for a product's picture, so it sees your network address.</li>
   <li><b>USDA FoodData Central:</b> food searches pass through our server, so USDA sees the search words but not your address.</li>
-  <li><b>Hevy:</b> when you import from Hevy, your Hevy key or shared link passes through our server for that one request and is never stored. A shared link is opened by Cloudflare's browser service.</li>
+  <li><b>Hevy:</b> when you import from Hevy with your Hevy API key, the key passes through our server for that one request and is never stored. A Hevy CSV export is read on your phone. We do not open Hevy share links.</li>
   <li><b>jsDelivr</b> serves the exercise photos, so it sees your network address.</li>
   <li><b>YouTube</b> (Google): an exercise card can show a technique video. Nothing is loaded from YouTube until you tap the video; then the video plays in YouTube's privacy-enhanced player (youtube-nocookie.com), with its first frame from YouTube's image server while it loads, so YouTube sees your network address and handles the playback under its own terms and privacy policy. We send it nothing else and never download or keep the videos.</li>
   <li><b>GeoNames</b> (geonames.org): the list of cities behind Location is from GeoNames, under CC BY 4.0. It is part of the app; GeoNames receives nothing from us.</li>
@@ -108,6 +112,18 @@
   <li><b>Shown to others</b> only once at least 30 people stand behind a name; fewer are never shown.</li>
   <li><b>Withdrawing:</b> switch it off in Settings → Private; everything sent under your code is deleted at once and the code is forgotten.</li>
   <li>It is an observation, not a study: it does not mean a substance causes anything, and it is not medical advice.</li>
+</ul>
+
+<h2 id="food-fixes">Shared food corrections</h2>
+<p>When you correct or complete a product's numbers (calories, protein, carbohydrates, fat per 100 g), the correction applies to you at once and, if you are signed in, also counts toward fixing that product for everyone. You are not asked each time; this is how corrections work.</p>
+<ul>
+  <li><b>What is sent:</b> the product's barcode (or the id of a generic food in our list) and the four numbers per 100 g. Not your name, account, email, what you ate, how much, when, or any reason.</li>
+  <li><b>What is kept while a correction waits:</b> the product, the numbers, the day (no time), and a one-way code made from your account and that product with a secret key held only by our server. The code tells two people apart for that one product; it cannot be turned back into your account and cannot be matched across products.</li>
+  <li><b>When it becomes everyone's:</b> when three different adult accounts, each at least 14 days old with food logged on at least 3 days, enter numbers within 5 % of each other that also add up to the calories. These checks are made when you send and are not stored.</li>
+  <li><b>How long:</b> the codes for a product are deleted the moment its value is decided (accepted or rolled back), after 90 days if it never is, and at once if you delete your account. After that only the agreed number, how many agreed and the day remain, and nobody, us included, can see who corrected a product.</li>
+  <li><b>Others never see</b> who made a correction, how many you made, or that you made one.</li>
+  <li><b>Legal basis:</b> legitimate interest (GDPR Art. 6(1)(f)) in a correct food base for everyone. You can object at <a href="mailto:hello@overhuman.app">hello@overhuman.app</a>; corrections from people under 18, or whose age is not known, are never counted.</li>
+  <li>An estimate the app or AI makes for a missing number stays only in your account and is never sent.</li>
 </ul>
 
 <h2 id="garmin">Garmin Connect</h2>
@@ -126,7 +142,9 @@
 <ul>
   <li>Account and app data: as long as the account exists. Of a location only the current one is kept; a new one replaces it.</li>
   <li>A sign-in lasts 180 days; a sign-in code works for 10 minutes.</li>
+  <li>Your weekly plan for friends: at most 14 weeks back, and only while your consent stands.</li>
   <li>Anonymous shared patterns: until you withdraw.</li>
+  <li>Shared food corrections: the code that tells contributors apart — until the product's value is decided, 90 days at most, or until you delete your account. The agreed numbers stay, with nothing about who.</li>
 </ul>
 
 <h2>Deleting</h2>
@@ -147,7 +165,6 @@
 <ul>
   <li><b>The body-fat estimate from photos.</b> A photo of your body never leaves your phone for an AI. Progress photos you keep on your phone are fine.</li>
   <li><b>A calorie deficit.</b> If you ask for a cut, the app sets maintenance calories with plenty of protein and strength training instead.</li>
-  <li><b>DeepSeek.</b> AI features use Anthropic (Claude) only, never DeepSeek in China.</li>
   <li><b>Connecting your own Claude account.</b> Claude's own apps are for adults.</li>
   <li><b>Local offers and any marketing.</b> Off, and not offered.</li>
   <li><b>Paid features and coaching other people,</b> when they come: they need a contract you sign as an adult.</li>
@@ -199,6 +216,8 @@
   <li><b>Твій вік:</b> відповідь на питання «Тобі вже виповнилося 16?», коли її дано, і дата народження, щойно ти вкажеш її в застосунку. Від цього залежить, що тобі відкрито (<a href="#age-uk">Вік</a>).</li>
   <li><b>Скарги й блокування:</b> кого ти блокуєш; скарга, яку ти подаєш, — на що, обрана причина і копія того, на що скарга, як воно було тоді, щоб це можна було оцінити, навіть якщо його видалять. Скарги читає лише людина, яка веде OVERHUMAN, і реагує протягом 24 годин.</li>
   <li><b>Те, чим ти ділишся з друзями:</b> підсумок кожного тренування (назва, дата, тривалість, загальний обʼєм, вправи й кількість сетів), лайки, коментарі, повідомлення, запрошення на тренування і фото профілю 256 px, якщо ти його додаєш. Бачать це лише твої друзі. Прибереш фото профілю — воно одразу зникне й із сервера.</li>
+  <li><b>Змагання з друзями:</b> рейтинг («План тижня», «Ріст сили») і порівняння один на один рахуються з тренувань, якими ти вже ділишся з друзями, — вага й повтори кожного підходу, як їх показує допис. Результат бачать лише твої друзі (а порівняння — ще й ті, кому ти дозволяєш стежити за собою): відсоток, місце, найкраща вага у вправі. Нічого нового для цього не збирається.</li>
+  <li><b>Твій план тижня для друзів, лише за твоєю згодою:</b> якщо ти відповідаєш «Показувати» на питання «Показувати друзям, скільки з плану тижня вже зроблено?», застосунок надсилає для цього й минулого тижня, скільки робочих підходів і тренувань містить твій план, — і нічого про саму програму. Друзі бачать це лише як відсоток і «41 з 50 підходів». Без твоєї згоди сервер це відхиляє, а твій відсоток рахується від твого звичного тижня. Вимкнеш у Налаштуваннях → Приватність — сервер одразу видалить усі збережені тижні.</li>
   <li><b>Garmin Connect, якщо ти його підключаєш:</b> ідентифікатор твого акаунта Garmin, токени доступу, які видає Garmin (зашифровані), і підсумки, які Garmin надсилає, коли годинник синхронізується, — тренування, сон, HRV, стрес, Body Battery й денна активність, з назвою пристрою. Вони зберігаються, поки підключення діє, для доставки на твої пристрої (<a href="#garmin-uk">докладніше нижче</a>), а підключення відбувається за твоєю явною згодою (ст. 9(2)(a)), яку ти відкликаєш, відключивши Garmin: тоді ми видаляємо дані Garmin на сервері, видаляємо токени й повідомляємо Garmin, що доступ закрито. Видалення акаунта робить те саме.</li>
   <li><b>Claude (від Anthropic), якщо ти його підключаєш:</b> коли ти додаєш OVERHUMAN як конектор у своєму акаунті Claude і дозволяєш це в застосунку, Claude може читати — але не змінювати — тренування, їжу, вагу, заміри, сон, HRV і активності з твого акаунта, коли ти його про щось питаєш. Прочитане потрапляє до Anthropic у межах твого акаунта Claude і за умовами Anthropic, а не нашими. Ми зберігаємо лише саме підключення (який застосунок, коли створено й коли востаннє використано) і токени доступу як односторонні хеші. Підстава — твоя явна згода (ст. 9(2)(a)); відключення в застосунку чи в Claude припиняє доступ одразу, а видалення акаунта прибирає його.</li>
   <li><b>Локація, якщо вона є:</b> країна й, якщо ти її вказуєш, місто — ніколи точне місце, ніколи історія місць. Країну один раз визначаємо за зʼєднанням, яким користується телефон, і зберігаємо, лише коли вона збігається з часовим поясом телефона; «Визначити моє місто» знаходить найближче місто на самому телефоні й зберігає лише назву міста й країну. Раз на місяць, коли ти відкриваєш застосунок, він звіряє ті самі дві ознаки і питає тебе, перш ніж щось змінити. Це частина даних застосунку, тож на нашому сервері вона є лише з копією в акаунті. Друзі бачать її, лише якщо ти вмикаєш «Бачать друзі». Застосунок показує пропозиції й поради від місцевих партнерів і клубів у самому застосунку, дібрані за твоїм містом і країною, якщо їх вказано, — ніколи сповіщенням чи листом і ніколи тим, кому менше 18. Щоб будь-коли заперечити проти такого використання локації, прибери її в «Налаштування» → «Локація» або напиши нам на <a href="mailto:hello@overhuman.app">hello@overhuman.app</a>. «Прибрати локацію» стирає її на всіх пристроях.</li>
@@ -211,22 +230,24 @@
   <li><b>Щоб надати сервіс, який ти просиш</b> (GDPR, ст. 6(1)(b)): акаунт, друзі, нагадування.</li>
   <li><b>Щоб сервіс був безпечним</b> (законний інтерес, ст. 6(1)(f)): короткочасний відбиток мережевої адреси, обмеження використання ШІ, облік вартості ШІ, скарги й блокування, а також перевірка, яка не пускає оголений і сексуальний вміст у те, що бачать інші (нижче).</li>
   <li><b>Локація</b> (законний інтерес, ст. 6(1)(f)): визначена країна і добір пропозицій та порад від місцевих партнерів і клубів у застосунку за твоїм містом і країною. Твоє право заперечити проти цього безумовне (ст. 21(2)): прибери локацію в «Налаштування» → «Локація» або напиши на <a href="mailto:hello@overhuman.app">hello@overhuman.app</a>. Місто, яке ти вказуєш, і те, що його бачать друзі, — твій власний вибір.</li>
+  <li><b>Твій план тижня для друзів</b> (твоя згода, ст. 6(1)(a)): його бачать лише друзі, для рейтингу змагань; відкликати можна будь-коли в Налаштуваннях → Приватність, і він видаляється.</li>
   <li><b>За твоєю окремою явною згодою</b> (ст. 9(2)(a)): копія твоїх даних в акаунті, функції ШІ, оцінка жиру за фото і спільні закономірності. Згоду можна відкликати будь-коли — перші дві в «Налаштування» → «Приватне», де вимкнення копії одразу видаляє її з сервера; те, що зроблено до того, лишається законним. Без згоди на ШІ жодна функція ШІ нічого не надсилає, а пояснення беруться з шаблонів застосунку; єдиний виняток — перевірка безпеки фото, яким ти ділишся з іншими, описана нижче.</li>
 </ul>
 
 <h2>Що надсилають функції ШІ і куди</h2>
 <table>
   <tr><th>Функція</th><th>Що надсилається</th><th>Кому</th></tr>
-  <tr><td>Пояснення, заміна вправи, тижневий підсумок, складання плану</td><td>Числа, які застосунок уже порахував, id вправ із каталогу, коди правил. Без нотаток, щоденника їжі, імені чи пошти.</td><td>Anthropic (Claude Haiku); DeepSeek, якщо Anthropic недоступний</td></tr>
-  <tr><td>Імпорт: зіставлення стовпців файла</td><td>Назви стовпців і до трьох рядків, де кожна клітинка — лише число, дата чи час. Будь-який інший текст замінюється ще на телефоні.</td><td>Anthropic або DeepSeek</td></tr>
-  <tr><td>Читання програми чи тренувань із тексту або фото</td><td>Текст чи фото, обрані тобою для імпорту.</td><td>DeepSeek, за потреби — Anthropic</td></tr>
-  <tr><td>Читання етикетки продукту</td><td>Фото етикетки, зняте тобою для цього.</td><td>DeepSeek, за потреби — Anthropic</td></tr>
+  <tr><td>Пояснення, заміна вправи, тижневий підсумок, складання плану</td><td>Числа, які застосунок уже порахував, id вправ із каталогу, коди правил. Без нотаток, щоденника їжі, імені чи пошти.</td><td>Лише Anthropic (Claude Haiku)</td></tr>
+  <tr><td>Імпорт: зіставлення стовпців файла</td><td>Назви стовпців і до трьох рядків, де кожна клітинка — лише число, дата чи час. Будь-який інший текст замінюється ще на телефоні.</td><td>Лише Anthropic (Claude Haiku)</td></tr>
+  <tr><td>Читання програми чи тренувань із тексту або фото</td><td>Текст чи фото, обрані тобою для імпорту.</td><td>Лише Anthropic (Claude Haiku)</td></tr>
+  <tr><td>Читання етикетки продукту</td><td>Фото етикетки, зняте тобою для цього.</td><td>Лише Anthropic (Claude Haiku)</td></tr>
+  <tr><td>Читання етикетки добавки чи ліків («Сканувати етикетку» у своїй добавці)</td><td>Лише після того, як ти знімеш чи обереш фото: фото етикетки. Без твого імені, пошти й решти списку. Відповіді кешуються за фото, а не за людиною.</td><td>Лише Anthropic (Claude Haiku)</td></tr>
   <tr><td>Оцінка жиру за фото</td><td>Лише після окремої згоди на власному екрані і лише з 18 років: фото, обрані для цієї оцінки (і попередній набір, якщо порівнюєш), стать, вік і зріст, а також, якщо вони записані, вага, її зміна за тиждень і обхвати талії, шиї, живота та стегон.</td><td>Лише Anthropic (Claude Sonnet; Claude Opus, якщо Sonnet не може прочитати фото)</td></tr>
   <tr><td>«Знайти дані» біля своєї добавки чи ліків</td><td>Лише після натискання: назва з поля «Назва». Без твого імені, пошти, решти списку й нотаток про самопочуття; відповіді кешуються за назвою, а не за людиною. Попередження й взаємодії рахуються на телефоні.</td><td>Лише Anthropic (Claude Haiku)</td></tr>
 </table>
-<p>Для всіх, кому ще немає 18, або чий вік акаунт поки не знає, кожна функція ШІ використовує лише Anthropic і ніколи DeepSeek, з інструкціями безпеки, описаними в розділі <a href="#age-uk">Вік</a>.</p>
+<p>Кожна функція ШІ, для всіх, надсилає запит Anthropic і жодному іншому постачальнику ШІ. Для всіх, кому ще немає 18, або чий вік акаунт поки не знає, з ним ідуть ще й інструкції безпеки, описані в розділі <a href="#age-uk">Вік</a>.</p>
 <p><b>Фото, якими ти ділишся з іншими</b> (фото профілю, фото під тренуванням), перевіряються на оголене тіло й сексуальний вміст, перш ніж їх побачить хтось інший, — для всіх і в будь-якому віці, незалежно від згоди на функції ШІ: не пускати такий вміст у сервіс, відкритий з 16 років, — це обовʼязок за законом і законний інтерес (ст. 6(1)(c) і (f)). Спершу на твоєму телефоні — моделлю, що працює на самому телефоні й нічого не надсилає; потім на нашому сервері, звідки лише фото (без імені й тексту) йде до Anthropic (Claude Haiku), а та відповідає: дозволити, заблокувати або не впевнена. Доки відповіді немає, фото бачиш тільки ти. Заблоковане фото не зберігається; сумнівне чекає не довше, ніж потрібно, щоб ми на нього подивилися, і бачить його лише власник сервісу. Відповідь зберігається за відбитком фото 30 днів, щоб те саме фото не надсилати двічі. Якщо вважаєш, що фото заблоковано помилково, напиши на <a href="mailto:hello@overhuman.app">hello@overhuman.app</a> (Акт про цифрові послуги, ст. 17 і 20). Слова, які читають інші, — коментарі, повідомлення, назви тренувань та імена — сервер звіряє з коротким списком явно сексуальних слів; для цього нічого нікуди не надсилається.</p>
-<p>Фото для оцінки жиру не зберігаються, не кешуються й не записуються в журнали на нашому сервері; повертаються лише числа оцінки, і вони лишаються разом з іншими даними тіла. Цикл і відповіді «Як день» не надсилаються жодній моделі. Anthropic обробляє дані в США, DeepSeek — у Китаї. Обидва отримують запит лише для відповіді на нього, за власними умовами для клієнтів API.</p>
+<p>Фото для оцінки жиру не зберігаються, не кешуються й не записуються в журнали на нашому сервері; повертаються лише числа оцінки, і вони лишаються разом з іншими даними тіла. Цикл і відповіді «Як день» не надсилаються жодній моделі. Anthropic обробляє дані в США й отримує запит лише для відповіді на нього, за власними умовами для клієнтів API.</p>
 
 <h2>Інші сервіси, на які ми спираємося</h2>
 <ul>
@@ -235,7 +256,7 @@
   <li><b>Google</b> — лише якщо ти обираєш «Увійти через Google».</li>
   <li><b>Open Food Facts:</b> телефон напряму питає його про відсканований штрихкод чи слова пошуку й про фото продукту, тож він бачить твою мережеву адресу.</li>
   <li><b>USDA FoodData Central:</b> пошук продуктів іде через наш сервер, тож USDA бачить слова пошуку, але не твою адресу.</li>
-  <li><b>Hevy:</b> під час імпорту з Hevy твій ключ Hevy чи посилання проходить через наш сервер лише для цього запиту й ніде не зберігається. Посилання відкриває браузерний сервіс Cloudflare.</li>
+  <li><b>Hevy:</b> під час імпорту з Hevy за твоїм ключем API Hevy ключ проходить через наш сервер лише для цього запиту й ніде не зберігається. Експорт CSV із Hevy читається на твоєму телефоні. Посилання Hevy ми не відкриваємо.</li>
   <li><b>jsDelivr</b> віддає фото вправ, тож бачить твою мережеву адресу.</li>
   <li><b>YouTube</b> (Google): на картці вправи може бути відео техніки. Поки ти не торкнешся відео, з YouTube нічого не завантажується; після цього відео грає в плеєрі YouTube з посиленою приватністю (youtube-nocookie.com), а поки воно вантажиться, видно його перший кадр із сервера зображень YouTube, тож YouTube бачить твою мережеву адресу й обробляє перегляд за своїми умовами й політикою приватності. Більше ми йому нічого не передаємо й самі відео не завантажуємо й не зберігаємо.</li>
   <li><b>GeoNames</b> (geonames.org): список міст для локації взято з GeoNames за ліцензією CC BY 4.0. Він лежить у самому застосунку; GeoNames нічого від нас не отримує.</li>
@@ -251,6 +272,18 @@
   <li><b>Іншим показується</b>, лише коли за назвою щонайменше 30 людей; менша кількість не розкривається.</li>
   <li><b>Відкликання:</b> вимкни участь у «Налаштування → Приватне» — усе надіслане під твоїм кодом видаляється одразу, а код забувається.</li>
   <li>Це спостереження, а не дослідження: воно не означає, що речовина щось спричиняє, і не є медичною порадою.</li>
+</ul>
+
+<h2 id="food-fixes-uk">Спільні виправлення продуктів</h2>
+<p>Коли ти виправляєш або доповнюєш числа продукту (калорії, білок, вуглеводи, жири на 100 г), виправлення одразу діє для тебе, а якщо ти в акаунті — ще й зараховується до виправлення цього продукту для всіх. Щоразу тебе про це не питають: так влаштовані виправлення.</p>
+<ul>
+  <li><b>Що надсилається:</b> штрихкод продукту (або id загального продукту з нашого списку) і чотири числа на 100 г. Не імʼя, не акаунт, не пошта, не те, що, скільки й коли ти їв(-ла), і не причина.</li>
+  <li><b>Що зберігається, поки виправлення чекає:</b> продукт, числа, день (без часу) й односторонній код, зроблений з твого акаунта й цього продукту секретним ключем, який є лише на нашому сервері. Код розрізняє двох людей для одного продукту; його не можна перетворити назад на акаунт і не можна звʼязати між продуктами.</li>
+  <li><b>Коли воно стає спільним:</b> коли три різні акаунти дорослих, кожному щонайменше 14 днів і з їжею хоча б за 3 дні, вводять числа в межах 5 % одне від одного, і вони сходяться з калоріями. Ці перевірки робляться під час надсилання й не зберігаються.</li>
+  <li><b>Як довго:</b> коди продукту видаляються щойно його значення вирішено (прийнято або скасовано), через 90 днів, якщо цього не сталося, і одразу, якщо ти видаляєш акаунт. Після цього лишаються тільки узгоджене число, скільки людей погодилося, і день, і хто виправив продукт, не бачить ніхто, навіть ми.</li>
+  <li><b>Інші ніколи не бачать</b>, хто виправив, скільки виправлень зробив ти чи що ти взагалі щось виправляв(-ла).</li>
+  <li><b>Підстава:</b> законний інтерес (GDPR, ст. 6(1)(f)) — правильна база продуктів для всіх. Заперечити можна на <a href="mailto:hello@overhuman.app">hello@overhuman.app</a>; виправлення від людей, молодших за 18, або тих, чий вік невідомий, не зараховуються ніколи.</li>
+  <li>Оцінка відсутнього числа, яку робить застосунок чи ШІ, лишається тільки в твоєму акаунті й нікуди не надсилається.</li>
 </ul>
 
 <h2 id="garmin-uk">Garmin Connect</h2>
@@ -269,7 +302,9 @@
 <ul>
   <li>Дані акаунта й застосунку — поки існує акаунт. З локації зберігається лише поточна; нова заміняє її.</li>
   <li>Вхід діє 180 днів; код входу — 10 хвилин.</li>
+  <li>Твій план тижня для друзів — щонайбільше 14 тижнів назад і лише поки діє твоя згода.</li>
   <li>Анонімні спільні закономірності — доки ти не відкличеш згоду.</li>
+  <li>Спільні виправлення продуктів: код, що розрізняє тих, хто виправляв, — доки значення продукту не вирішено, найдовше 90 днів, або доки ти не видалиш акаунт. Узгоджені числа лишаються, без нічого про те, хто їх ввів.</li>
 </ul>
 
 <h2>Видалення</h2>
@@ -290,7 +325,6 @@
 <ul>
   <li><b>Оцінка жиру за фото.</b> Фото твого тіла ніколи не покидає телефон заради ШІ. Фото прогресу, які лишаються на телефоні, — можна.</li>
   <li><b>Дефіцит калорій.</b> Якщо обираєш мету схуднути, застосунок натомість ставить калорії підтримки, багато білка й силові тренування.</li>
-  <li><b>DeepSeek.</b> Функції ШІ використовують лише Anthropic (Claude) і ніколи DeepSeek у Китаї.</li>
   <li><b>Підключення власного акаунта Claude.</b> Застосунки Claude — для дорослих.</li>
   <li><b>Місцеві пропозиції й будь-який маркетинг.</b> Вимкнено й не пропонується.</li>
   <li><b>Платні функції й тренування інших людей,</b> коли вони зʼявляться: для них потрібен договір, який укладають дорослі.</li>

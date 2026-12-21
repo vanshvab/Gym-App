@@ -7,10 +7,11 @@
       stack under it), in the old design and the new: open it from its parent
       scrolled down, close it with its own Back button, and the parent is there
       at the same scroll (± 4 px).
-   2. What Ivan saw: More → Settings → Units / Notifications (a section of the
-      Settings sheet) — pulled down, it returns to Settings at its scroll; and
-      Settings → Garmin Connect (a screen opened from the sheet) — Back returns
-      to More with Settings open again at its scroll.
+   2. What Ivan saw (20 Dec): More → Settings → Theme, language, units — the
+      Settings sheet swapped for a short one and hopped on a theme switch.
+      Settings is a screen now: each section opens over it, Back returns to it
+      at its scroll, and its own Back to More; a sheet asked from one of its
+      rows closes back onto it.
    3. The browser's back does the same as Back, and a deep link opened with no
       history behind it goes back to its logical parent, not out of the app. */
 const {boot,must}=require('./probe.js');
@@ -35,6 +36,15 @@ const near=(a,b)=>Math.abs(a-b)<=4;
     const got=await pg.evaluate(function(){return document.querySelector('#scrim .sheet').scrollTop|0});
     must(got>=y-1,'the Settings sheet is too short to scroll to '+y+' (went to '+got+')');
   };
+  /* the page's own scroll, moved the way a finger moves it */
+  const winScroll=async function(y){
+    await pg.evaluate(function(y){window.scrollTo(0,y)},y);
+    await pg.waitForTimeout(150);
+    const got=await pg.evaluate(function(){return Math.round(window.scrollY)});
+    must(got>=y-1,'the Settings screen is too short to scroll to '+y+' (went to '+got+')');
+  };
+  /* where the screen's title is drawn on the glass */
+  const titleTop=()=>pg.evaluate(function(){const h=document.querySelector('#view .k-title');return h?Math.round(h.getBoundingClientRect().top):null});
   const clickIn=async function(sel){
     const ok=await pg.evaluate(function(s){const e=document.querySelector(s);if(!e)return false;e.click();return true},sel);
     must(ok,'nothing to tap at '+sel);await settle();
@@ -76,77 +86,138 @@ const near=(a,b)=>Math.abs(a-b)<=4;
         if(bad.length)throw new Error(bad.length+' of '+n+':\n    '+bad.join('\n    '));
       });
 
-      await t(D+': Settings → Units, pulled down → Settings, at its scroll',async function(){
+      /* Ivan, 20 Dec, of the old Settings sheet: «Дивно працює. Попереднє меню тоді не має напевно бути
+         попапом. Треба виправити.» — the sheet was full height, a section replaced it with a short one,
+         a theme switch made it hop, and going back reopened it at another scroll. Settings is a screen
+         now and every section is a screen pushed over it. */
+      await t(D+': settings is a screen and its sections open over it without jumping',async function(){
         await home(nd);
-        await pg.evaluate(function(){setSheet()});await settle();
-        await sheetScroll(260);
-        const y0=(await at()).sy;
-        await pg.evaluate(function(){appSheet()});await settle();
-        must((await at()).sheet!==null,'the Units section did not open');
-        await pg.evaluate(function(){sheetSoftClose()});await settle();
-        const w=await at();
-        eq([w.tab,w.nav,!!w.sheet],['me',[],true],'after closing Units');
-        if(!/Налаштування|Settings/.test(w.sheet))throw new Error('the sheet open is "'+w.sheet+'", not Settings');
-        if(!near(w.sy,y0))throw new Error('Settings is at '+w.sy+' px, it was left at '+y0);
-      });
-
-      await t(D+': Settings → Notifications, back by the "‹ Settings" link → Settings, at its scroll',async function(){
-        await home(nd);
-        await pg.evaluate(function(){setSheet()});await settle();
-        await sheetScroll(200);
-        const y0=(await at()).sy;
-        await pg.evaluate(function(){notifSheet()});await settle();
-        await clickIn('#scrim .backlink');
-        const w=await at();
-        if(!/Налаштування|Settings/.test(w.sheet||''))throw new Error('the sheet open is "'+w.sheet+'", not Settings');
-        if(!near(w.sy,y0))throw new Error('Settings is at '+w.sy+' px, it was left at '+y0);
-      });
-
-      /* beta: Settings' Integrations is one row, Connections (More · Data, Ivan 11 Dec) */
-      await t(D+': Settings → '+(nd?'Connections':'Garmin Connect')+', Back → More with Settings open at its scroll',async function(){
-        await home(nd);
-        await pg.evaluate(function(){setSheet()});await settle();
-        await sheetScroll(300);
-        const y0=(await at()).sy;
-        await clickIn(nd?'#p_conn':'#p_garmin');
+        await clickIn('#view .mehgear');
         let w=await at();
-        eq([w.nav,w.sheet],[[nd?'connect':'garmin'],null],(nd?'Connections':'Garmin')+' opened as a screen');
-        await clickIn('#view .k-back, #view .backlink');
+        eq([w.tab,w.nav,w.sheet],['me',['settings'],null],'the gear on More');
+        await winScroll(260);
+        const y0=(await at()).y;
+        await clickIn('#view button.idsum[onclick="appSheet()"]');
         w=await at();
-        eq([w.tab,w.nav],['me',[]],'after Back');
-        if(!/Налаштування|Settings/.test(w.sheet||''))throw new Error('the sheet open is "'+w.sheet+'", not Settings');
-        if(!near(w.sy,y0))throw new Error('Settings is at '+w.sy+' px, it was left at '+y0);
+        eq([w.nav,w.sheet],[['settings','setApp'],null],'Theme, language, units opened as a screen over Settings');
+        const top0=await titleTop();
+        /* the theme switched both ways: the screen stays, nothing on it moves */
+        for(const k of ['light','dark','']){
+          await clickIn('#view button[onclick="setThemeS(\''+k+'\')"]');
+          w=await at();
+          eq([w.nav,w.sheet],[['settings','setApp'],null],'after the theme '+(k||'system'));
+          const tp=await titleTop();
+          if(!near(tp,top0))throw new Error('the title moved from '+top0+' to '+tp+' px on the theme '+(k||'system'));
+        }
+        await clickIn('#view .k-back');
+        w=await at();
+        eq([w.nav,w.sheet],[['settings'],null],'Back from Theme');
+        if(!near(w.y,y0))throw new Error('Settings is at '+w.y+' px, it was left at '+y0);
+        await clickIn('#view .k-back');
+        w=await at();
+        eq([w.tab,w.nav,w.sheet],['me',[],null],'Back from Settings');
       });
 
-      /* Location in the profile (Ivan, 14 Dec), a line of the Profile sheet since 15 Dec («Це треба щоб було
+      /* every section: from Settings scrolled down, Back returns to it at that scroll, and its Back to More */
+      await t(D+': Settings → each section → Back → Back, with the scroll kept',async function(){
+        const bad=[];
+        const rows=[['Profile','button.idsum[onclick="idSheet()"]','setId'],['My day','.daylink','day'],
+          ['Theme, language, units','button.idsum[onclick="appSheet()"]','setApp'],['Notifications','button.idsum[onclick="notifSheet()"]','setNotif'],
+          [nd?'Connections':'Garmin Connect',nd?'#p_conn':'#p_garmin',nd?'connect':'garmin']].concat(nd?[]:[['Claude','#p_claude','claude']]);
+        for(const [name,sel,scr] of rows){
+          await home(nd);
+          await pg.evaluate(function(){CL().token='t';CL().user={handle:'ivan',name:'Ivan'};setSheet()});await settle();
+          const r=await pg.evaluate(function(s){const e=document.querySelector('#view '+s);if(!e)return -1;
+            window.scrollTo(0,Math.max(0,e.getBoundingClientRect().top+window.scrollY-200));return Math.round(window.scrollY)},sel);
+          if(r<0){bad.push(name+': no row in Settings');continue}
+          await pg.waitForTimeout(150);
+          const y0=(await at()).y;
+          await clickIn('#view '+sel);
+          let w=await at();
+          if(JSON.stringify([w.nav,w.sheet])!==JSON.stringify([['settings',scr],null])){bad.push(name+': opened '+w.nav.join('>')+(w.sheet?' with a sheet "'+w.sheet+'"':''));continue}
+          await clickIn('#view .k-back, #view .backlink');
+          w=await at();
+          if(JSON.stringify([w.nav,w.sheet])!==JSON.stringify([['settings'],null])){bad.push(name+': Back landed on '+w.nav.join('>'));continue}
+          if(!near(w.y,y0))bad.push(name+': Settings is at '+w.y+' px, it was left at '+y0);
+          await clickIn('#view .k-back');
+          w=await at();
+          if(JSON.stringify([w.tab,w.nav])!==JSON.stringify(['me',[]]))bad.push(name+': the second Back landed on '+w.tab+'/'+w.nav.join('>'));
+        }
+        await pg.evaluate(function(){CL().token='';CL().user=null});
+        if(bad.length)throw new Error(bad.join('\n    '));
+      });
+
+      /* a short answer asked from a row stays a sheet — over the Settings screen, which never moves under it */
+      await t(D+': a sheet opened from Settings closes back onto the Settings screen, at its scroll',async function(){
+        await home(nd);
+        await pg.evaluate(function(){setSheet()});await settle();
+        const r=await pg.evaluate(function(){const e=document.querySelector('#view #p_wc button');if(!e)return -1;
+          window.scrollTo(0,Math.max(0,e.getBoundingClientRect().top+window.scrollY-200));return 1});
+        must(r>0,'Settings has no warm-up row');
+        await pg.waitForTimeout(150);
+        const y0=(await at()).y;
+        await clickIn('#view #p_wc button');
+        let w=await at();
+        must(w.sheet!==null,'the warm-up question did not open');
+        eq(w.nav,['settings'],'the Settings screen under the sheet');
+        await pg.evaluate(function(){sheetSoftClose()});await settle();
+        w=await at();
+        eq([w.nav,w.sheet],[['settings'],null],'pulled down');
+        if(!near(w.y,y0))throw new Error('Settings is at '+w.y+' px, it was left at '+y0);
+        await clickIn('#view #p_wc button');
+        await clickIn('#scrim .backlink');
+        w=await at();
+        eq([w.nav,w.sheet],[['settings'],null],'its "‹ Settings" link');
+        if(!near(w.y,y0))throw new Error('Settings is at '+w.y+' px after the link, it was left at '+y0);
+      });
+
+      /* Location in the profile (Ivan, 14 Dec), a line of Profile since 15 Dec («Це треба щоб було
          в налаштуванні профілю»): signed in only, it opens a screen whose Back returns to Profile, and
          Settings no longer lists it. */
       await t(D+': Profile → Location, Back → Profile; Settings has no Location row',async function(){
         await home(nd);
         await pg.evaluate(function(){CL().token='t';CL().user={handle:'ivan',name:'Ivan'};
           ST.profile.loc={country:'NO',city:'Oslo',cityUk:'',cityId:3143244,source:'pick',confirmed:1,at:1,checkedAt:Date.now()};setSheet()});await settle();
-        must(await pg.evaluate(function(){return !!document.querySelector('#scrim .idsum')&&!document.getElementById('p_loc')}),
+        must(await pg.evaluate(function(){return !!document.querySelector('#view .idsum')&&!document.getElementById('p_loc')}),
           'Settings still lists Location: it belongs to Profile now');
-        await pg.evaluate(function(){idSheet()});await settle();
+        await clickIn('#view button.idsum[onclick="idSheet()"]');
         const y=await pg.evaluate(function(){const r=document.getElementById('p_loc');if(!r||!r.closest('.idlist'))return -1;
-          const s=document.querySelector('#scrim .sheet');s.scrollTop=Math.max(0,r.offsetTop-120);return s.scrollTop|0});
+          window.scrollTo(0,Math.max(0,r.getBoundingClientRect().top+window.scrollY-120));return 1});
         must(y>=0,'Profile has no Location row in its card while signed in');
         await pg.waitForTimeout(150);
-        const y0=(await at()).sy;
+        const y0=(await at()).y;
         await clickIn('#p_loc');
         let w=await at();
-        eq([w.nav,w.sheet],[['loc'],null],'Location opened as a screen');
+        eq([w.nav,w.sheet],[['settings','setId','loc'],null],'Location opened as a screen');
         await clickIn('#view .k-back, #view .backlink');
         w=await at();
-        eq([w.tab,w.nav],['me',[]],'after Back');
-        if(!/^(Профіль|Profile)$/.test(w.sheet||''))throw new Error('the sheet open is "'+w.sheet+'", not Profile');
-        must(await pg.evaluate(function(){return !!document.querySelector('#scrim #p_loc')}),'Back did not return to the Profile sheet');
-        if(!near(w.sy,y0))throw new Error('Profile is at '+w.sy+' px, it was left at '+y0);
+        eq([w.tab,w.nav,w.sheet],['me',['settings','setId'],null],'after Back');
+        must(await pg.evaluate(function(){return !!document.querySelector('#view #p_loc')}),'Back did not return to Profile');
+        if(!near(w.y,y0))throw new Error('Profile is at '+w.y+' px, it was left at '+y0);
         await pg.evaluate(function(){CL().token='';CL().user=null});
       });
     }
 
-    await t('the browser\'s back returns to the previous screen, then to the parent sheet',async function(){
+    /* What the person saw (20 Dec): the caffeine card's list → a drink's pencil → the entry, and Back
+       landed on Food with the list gone — CLAUDE.md's one way back says it returns to the list. */
+    await t('caffeine list → edit a drink, Back → the caffeine list again',async function(){
+      await pg.evaluate(function(){if(SHEET)closeSheet();ST.settings.newDesign=false;save();TAB='food';NAV=[];FDAY=null;render()});await settle();
+      const id=await pg.evaluate(function(){const e=cafDrinkAdd('coffee',today());return e&&e.id});
+      must(id,'the coffee was not logged');
+      await pg.evaluate(function(){caffeineInfo(today())});await settle();
+      must(await pg.evaluate(function(){return !!document.querySelector('#scrim .cafed')}),'the caffeine list did not open');
+      await clickIn('#scrim .cafed button:not(.del)');
+      let w=await at();
+      eq([w.nav,w.sheet],[['foodedit'],null],'the pencil opened the entry as a screen');
+      await clickIn('#view .k-back, #view .backlink');
+      w=await at();
+      eq([w.tab,w.nav],['food',[]],'after Back');
+      if(!await pg.evaluate(function(){return !!document.querySelector('#scrim .cafed')}))
+        throw new Error('Back did not return to the caffeine list (the sheet open is "'+w.sheet+'")');
+      await pg.evaluate(function(id){closeSheet();rmFood(id)},id);await settle();
+    });
+
+    await t('the browser\'s back returns to the previous screen, and from a Settings section to Settings',async function(){
       await pg.evaluate(function(){if(SHEET)closeSheet();ST.settings.newDesign=false;save();TAB='me';NAV=[];render()});await settle();
       await pg.evaluate(function(){go('body')});await settle();
       await pg.evaluate(function(){go('day')});await settle();
@@ -157,7 +228,7 @@ const near=(a,b)=>Math.abs(a-b)<=4;
       await pg.evaluate(function(){appSheet()});await settle();
       await pg.goBack();await settle();
       w=await at();
-      if(!/Налаштування|Settings/.test(w.sheet||''))throw new Error('after the browser\'s back the sheet is "'+w.sheet+'"');
+      eq([w.nav,w.sheet],[['settings'],null],'after the browser\'s back from Theme, language, units');
       await pg.goBack();await settle();
       w=await at();
       eq([w.nav,w.sheet],[[],null],'a second back closes Settings');

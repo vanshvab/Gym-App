@@ -7,7 +7,7 @@ function CL(){ if(!ST.cloud)ST.cloud={token:null,user:null,synced:{},email:''}; 
 
 /* How long a request may take before the person is told so. Photos read by
    AI, the AI coach and the whole-state sync are slow by nature. */
-const API_TIMEOUT={normal:30000,slow:90000,slowPaths:/^(ai\/|import\/(vision|suggest|hevy-link)|food\/label|state$)/};
+const API_TIMEOUT={normal:30000,slow:90000,slowPaths:/^(ai\/|import\/(vision|suggest)|food\/label|state$)/};
 
 /* One request to the Worker. Every way it can fail ends as an Error with a
    sentence the person can act on, in their language, and a `code` a screen
@@ -28,6 +28,10 @@ const apiSay=(k,p)=>typeof t==='function'?t(k,p):k;
 const SRV_SAY={'social.many':'net.tooMany'};
 async function api(path,opts){
   opts=opts||{};
+  /* An AI feature the person turned off answers here, as the Worker would, and nothing is sent (data/ai-feat.js). */
+  const featOff=typeof aiFeatGate==='function'?aiFeatGate(path):null;
+  if(featOff&&featOff.raise){const e=new Error(featOff.raise);e.code=featOff.raise;e.status=featOff.status;e.data={error:featOff.raise};throw e}
+  if(featOff)return featOff;
   const h=Object.assign({},opts.headers||{});
   if(opts.body!==undefined){h['content-type']='application/json';opts.body=JSON.stringify(opts.body)}
   if(CL().token)h.authorization='Bearer '+CL().token;

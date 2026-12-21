@@ -81,19 +81,24 @@ function ntFinish(){
    page keeps its height (min-height) until ntRelease(), so nothing that
    reads the scroll in between sees a shorter page. A redraw of the same
    place returns null and leaves a slide that is running alone. */
+/* A screen's mode switch (kit.js scopeSet) asks for the tab's slide on the next draw: the page comes in from
+   the side its pill moved to (d), while the header that holds the switch stays where it is. */
+let NTSCOPE=null;
+function ntScope(d){NTSCOPE={d:d}}
 function ntBegin(wasScreen,wasTab,depth,nowScreen){
-  const k=ntKind(wasScreen,wasTab,depth,nowScreen);
+  const sc=NTSCOPE; NTSCOPE=null;
+  const k=sc&&wasTab!=null&&TAB===wasTab&&nowScreen==null&&wasScreen==null?{kind:'tab',d:sc.d,scope:true}:ntKind(wasScreen,wasTab,depth,nowScreen);
   if(!k)return null;
   /* Somewhere else: a slide still running ends here, whoever moved. */
   ntFinish();
   const v=V();
   if(!ntByHand()||!v||typeof v.animate!=='function')return null;
-  if(ntCalm())return {kind:'fade',d:0,ghost:null};
-  return {kind:k.kind,d:k.d,ghost:ntGhost(v)};
+  if(ntCalm())return {kind:'fade',d:0,ghost:null,scope:!!k.scope};
+  return {kind:k.kind,d:k.d,ghost:ntGhost(v,!!k.scope),scope:!!k.scope};
 }
 /* Just before the new page goes in: the old one's height is let go. */
 function ntRelease(){const v=V();if(v&&v.style&&v.style.minHeight)v.style.minHeight=''}   // only ntGhost sets it
-function ntGhost(v){
+function ntGhost(v,keepHead){
   const vh=window.innerHeight;
   /* The children on screen. One with no box shows nothing and goes. */
   const kids=[], at=[], off=[];
@@ -104,7 +109,7 @@ function ntGhost(v){
   const vr=v.getBoundingClientRect();
   /* The header goes with the page it belongs to (the Training tab's own
      bar, the logger's): a copy of it as it stands leaves with the old page. */
-  const head=document.querySelector('header.appbar'), hr=head&&head.getBoundingClientRect();
+  const head=keepHead?null:document.querySelector('header.appbar'), hr=head&&head.getBoundingClientRect();
   /* The new page gets a fresh element in the old one's place (right after the
      header, so `.appbar.hide+main` still holds for it, and first in the
      document, so getElementById finds the id the new page draws again). The
@@ -191,7 +196,7 @@ function ntPlay(p){
   const o={duration:NT_MS,easing:NT_EASE};
   /* The live header moves with the page it heads (when it is shown). */
   const head=document.querySelector('header.appbar');
-  const withHead=head&&t===v&&!head.classList.contains('hide')&&head.getBoundingClientRect().height>0;
+  const withHead=!p.scope&&head&&t===v&&!head.classList.contains('hide')&&head.getBoundingClientRect().height>0;
   const run=function(el,kf,opt){
     const a=el.animate(kf,Object.assign({},o,opt||{}));NTRUN.push(a);
     if(el===t&&withHead)NTRUN.push(head.animate(kf,Object.assign({},o,opt||{})));

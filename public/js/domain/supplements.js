@@ -198,6 +198,11 @@ function suppCustomError(o){
   if(l!=null&&!(isFinite(l)&&l>=0&&l<1e6))return'stock';
   /* caffeine a serving (a pill or a pre-workout): empty, or a real dose (domain/nutrients.js CAF_ODD) */
   if(o.caf!=null&&o.caf!==''&&!(typeof cafMgOk==='function'&&cafMgOk(o.caf)))return'caf';
+  /* what one serving holds: every row a name and an amount above zero */
+  const ing=o.ing===undefined?[]:suppIngList(o.ing);
+  if(!ing)return'ing';
+  const cg=ing.find(x=>x.k==='caffeine');
+  if(cg&&!(typeof cafMgOk==='function'&&cafMgOk(cg.amt)))return'caf';
   return'';
 }
 function suppSaveCustom(o,id){
@@ -218,7 +223,12 @@ function suppSaveCustom(o,id){
     on:SUPP_ON[o.on]?o.on:(was&&SUPP_ON[was.on]?was.on:'energy'),why:'',tip:'',
     /* mg of caffeine a serving, counted on the caffeine card (Ivan, 20 Dec); a value either way, null = not said */
     caf:o.caf!=null&&o.caf!==''?Math.round(+o.caf):(o.caf===undefined&&was?(was.caf==null?null:was.caf):null),
+    /* a value either way: [] when nothing is said (CLAUDE.md, State) */
+    ing:o.ing!==undefined?suppIngList(o.ing):(was&&Array.isArray(was.ing)?was.ing:[]),
+    srv:o.srv!==undefined?suppSrv(o.srv):(was&&was.srv?was.srv:null),
     at:Date.now()});
+  /* the caffeine row and `caf` are one figure: the row wins when there is one */
+  const cg=d.ing.find(x=>x.k==='caffeine'); if(cg)d.caf=Math.round(cg.amt);
   /* `at` on a catalogue item is its timing anchor ('pre', 'bed' …); on a
      record of one's own it is the decision stamp the merge reads. Custom items
      are always on their own clock — suppOwnClock() — so nothing confuses the two. */
@@ -229,6 +239,113 @@ function suppSaveCustom(o,id){
   const entry={id:d.id,time:times[0]||'',times,days:d.days,auto:false};
   if(x)Object.assign(x,entry);else s.stack.push(entry);
   return d;
+}
+/* ---------- what one serving holds (Ivan, 20 Dec) ----------
+   «якщо людина додає свій кастомний якийсь supplement, повинна бути кнопочка,
+   з камерою відсканувати, і AI потім все розставить … щоб відповідно все
+   правильно рахувалося». A record of one's own may say what ONE serving of it
+   holds: ing = [{k, n, amt, unit}], k a known ingredient (SUPP_ING) or null for
+   any other, n the name as on the label, amt a number above zero in unit. The
+   dose is how many servings are taken at once when the label's serving is
+   known (srv = {amount, unit, g}: 2 scoops of a 1-scoop serving are two);
+   without it the dose is one serving (suppServings). Caffeine from here is the record's `caf`,
+   written in the same breath, so the caffeine card reads one figure only. */
+const SUPP_ING=[
+  {k:'caffeine',   rx:/caffein|кофеїн|кофеин|koffein/i, unit:'mg'},
+  {k:'betaAlanine',rx:/beta[\s-]*alanin|β[\s-]*alanin|бета[\s-]*аланін/i, unit:'g'},
+  {k:'creatine',   rx:/creatin|креатин|kreatin/i, unit:'g'},
+  {k:'citrulline', rx:/citrullin|цитрулін|цитруллин/i, unit:'g'},
+  {k:'theanine',   rx:/theanin|теанін/i, unit:'mg'},
+  {k:'protein',    rx:/^(total\s+)?protein|^білок|^протеїн|^protein/i, unit:'g'},
+  {k:'kcal',       rx:/^calories|^energy|^energi|^калорі|^енергія|^kcal/i, unit:'kcal'},
+  {k:'carbs',      rx:/carbohydrate|^carbs|вуглевод|karbohydrat/i, unit:'g'},
+  {k:'fat',        rx:/^(total\s+)?fat\b|^жири?(\s|,|$)|^fett\b/i, unit:'g'}
+];
+const SUPP_ING_UNITS=['mg','mcg','g','iu','kcal','ml'];
+const suppIngKey=n=>{const s=String(n||'').trim();const x=SUPP_ING.find(z=>z.rx.test(s));return x?x.k:null};
+const suppIngDef=k=>SUPP_ING.find(z=>z.k===k)||null;
+/* An amount in another unit of the same kind: mg, mcg and g are one scale; IU,
+   kcal and ml stand alone. null when it cannot be said in that unit. */
+function suppIngIn(amt,from,to){
+  if(from===to)return amt;
+  const m={mcg:0.001,mg:1,g:1000};
+  return m[from]!=null&&m[to]!=null?amt*m[from]/m[to]:null;
+}
+/* One row as given, or null: a known key keeps its own unit (a label's
+   "0.2 g caffeine" is 200 mg), anything else its unit as printed. */
+function suppIngRow(o){
+  if(!o||typeof o!=='object')return null;
+  const n=String(o.n==null?'':o.n).trim().slice(0,40), a=+String(o.amt==null?'':o.amt).replace(',','.');
+  const unit=SUPP_ING_UNITS.includes(o.unit)?o.unit:null;
+  if(!n||!unit||!isFinite(a)||!(a>0)||a>=100000)return null;
+  const k=SUPP_ING.some(z=>z.k===o.k)?o.k:suppIngKey(n), d=suppIngDef(k);
+  if(d&&unit!==d.unit){const v=suppIngIn(a,unit,d.unit);if(v==null)return{k:null,n,amt:a,unit};return{k,n,amt:Math.round(v*1000)/1000,unit:d.unit}}
+  return{k,n,amt:Math.round(a*1000)/1000,unit};
+}
+/* The list as given, or null when a row is not one (refused, not mended). */
+function suppIngList(list){
+  if(list==null)return[];
+  if(!Array.isArray(list)||list.length>30)return null;
+  const out=[];
+  for(const r of list){const x=suppIngRow(r);if(!x)return null;out.push(x)}
+  return out;
+}
+/* The serving as the label prints it, {amount, unit, g}, or null. */
+function suppSrv(v){
+  if(!v||typeof v!=='object')return null;
+  const a=+v.amount, g=v.g==null?null:+v.g;
+  if(!SUPP_UNITS.includes(v.unit)||!isFinite(a)||!(a>0)||a>=100)return null;
+  return{amount:a,unit:v.unit,g:g!=null&&isFinite(g)&&g>0&&g<1000?g:null};
+}
+/* How many servings one dose is: the dose over the label's serving when both
+   are in the same unit (2 capsules of a 2-capsule serving are one); else one. */
+function suppServings(def){
+  const a=def?+def.amount:NaN;
+  if(!def||!def.srv||def.srv.unit!==def.unit||!isFinite(a)||!(a>0))return 1;
+  return a/def.srv.amount;
+}
+/* What one serving holds of a known ingredient, in its unit, or null. */
+function suppIngAmt(def,k){
+  const r=def&&Array.isArray(def.ing)?def.ing.find(x=>x.k===k):null;return r?r.amt:null;
+}
+
+/* ---------- a Supplement Facts panel, read by the AI ----------
+   The worker (worker/supp-lookup.js, route ai/supp-label, Claude only) sends
+   back the model's JSON as it is. It is believed only after this check, on
+   the phone, the way domain/food-label.js checks a food label:
+     - every figure a number above zero, in a unit of the list, under 100 000;
+     - a known ingredient said in its own unit (0.2 g caffeine → 200 mg);
+     - how sure the model was, per figure: under LABEL_SURE (food-label.js)
+       the figure is marked "check it against the pack" (low);
+     - caffeine over CAF_ODD a serving is a misread, marked as well.
+   The figures land in the form either way; nothing is saved until the person
+   saves the form. Returns null when the answer is not a reading at all. */
+function suppLabelRead(text){
+  const s=String(text||''), a=s.indexOf('{'), b=s.lastIndexOf('}');
+  if(a<0||b<=a)return null;
+  let o;try{o=JSON.parse(s.slice(a,b+1))}catch(e){return null}
+  if(!o||typeof o!=='object'||!Array.isArray(o.items))return null;
+  const sure=typeof LABEL_SURE==='number'?LABEL_SURE:1;   // food-label.js loads first; without it every figure is to be checked
+  const cf=v=>{const x=+v;return isFinite(x)?Math.max(0,Math.min(1,x)):1};
+  const items=[];
+  o.items.slice(0,30).forEach(function(it){
+    if(!it||typeof it!=='object')return;
+    const r=suppIngRow({n:it.name,amt:it.amount,unit:String(it.unit||'').toLowerCase().replace('µg','mcg').replace('ug','mcg')});
+    if(!r)return;
+    let low=cf(it.conf)<sure;
+    if(r.k==='caffeine'&&typeof cafMgOk==='function'&&!cafMgOk(r.amt))low=true;
+    items.push(Object.assign(r,{low}));
+  });
+  const nm=typeof o.name==='string'?o.name.trim().slice(0,40):'';
+  const UNIT={scoop:'scoops',capsule:'caps',softgel:'caps',tablet:'tabs',drop:'drops',ml:'ml',g:'g'};
+  const sv=o.serving&&typeof o.serving==='object'?o.serving:null;
+  const svAmt=sv&&isFinite(+sv.amount)&&+sv.amount>0&&+sv.amount<100?+sv.amount:null;
+  const serving=sv&&svAmt&&UNIT[sv.unit]?{amount:svAmt,unit:UNIT[sv.unit],g:isFinite(+sv.grams)&&+sv.grams>0&&+sv.grams<1000?+sv.grams:null}:null;
+  const n=isFinite(+o.servings)&&+o.servings>0&&+o.servings<10000?Math.round(+o.servings):null;
+  const form=SUPP_FORMS.includes(o.form)?o.form:null;
+  if(!items.length&&!nm)return null;
+  const c=o.conf&&typeof o.conf==='object'?o.conf:{};
+  return{name:nm||null,nameLow:!!nm&&cf(c.name)<sure,form,serving,servingLow:!!serving&&cf(c.serving)<sure,servings:n,items};
 }
 function suppDropCustom(id){const s=suppEdit();dropRec('supp',id);s.custom=suppCustom().filter(x=>x.id!==id);suppRemove(id)}
 
