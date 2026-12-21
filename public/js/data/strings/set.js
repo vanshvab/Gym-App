@@ -21,7 +21,6 @@ strings('set',{
   countWarm:  ['Count warm-up sets in totals', 'Рахувати розминкові сети в підсумках'],
   countWarmF: ['Sets and tonnage in the workout, history and charts. Warm-ups never go into weekly volume against MEV/MAV/MRV or into progression.',
                'Сети й тоннаж у тренуванні, історії та графіках. В обʼєм за тиждень проти MEV/MAV/MRV і в прогресію розминка не йде ніколи.'],
-  well:       ['Ask “How was your day” after training', 'Питати «Як день» після тренування'],
   /* Nutrition */
   carbs:      ['More carbs on training days', 'Більше вуглеводів у дні тренувань'],
   carbsF:     ['Same weekly total — only how it is spread across days changes.', 'Тижнева сума та сама — змінюється лише розподіл по днях.'],

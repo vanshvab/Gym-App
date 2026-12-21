@@ -194,7 +194,7 @@ function viewSetTrain(){
     stGroup(t('set.warmGrp'),[stSwitch(t('warm.auto'),autoWarmOn(),'setAutoWarmS'),
       typeof wcChoice==='function'?stRow({label:t('wc.set'),value:t(wc===true?'wc.on':wc===false?'wc.off':'wc.unset'),onclick:'wcSheet(true)',attr:'id="p_wc"'}):''].filter(Boolean),t('warm.autoSub')),
     stGroup('',[stSwitch(t('set.countWarm'),!!ST.settings.countWarm,'setWarmS')],t('set.countWarmF')),
-    typeof asksWellbeing==='function'?stGroup('',[stSwitch(t('set.well'),asksWellbeing(),'setWellS')]):''].filter(Boolean))});
+    typeof asksWellbeing==='function'?stGroup('',[stSwitch(t('well.switchL'),asksWellbeing(),'setWellS')]):''].filter(Boolean))});
 }
 /* Settings › Training › Effort: the scale, ticked; the chosen one explained under it. */
 function viewSetEff(){
