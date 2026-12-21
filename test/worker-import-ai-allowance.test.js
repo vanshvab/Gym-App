@@ -29,14 +29,19 @@ const DEPLOYED = {};
 
 /* Anthropic's envelope: the program as JSON for an import, a sentence for an explanation. */
 const P = JSON.stringify(PROGRAM);
+/* Anthropic's documented "overloaded" reply (test/fixtures/anthropic-errors.json), for a model in log.down */
+const OVER = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'anthropic-errors.json'), 'utf8')).overloaded_529;
 async function stand() {
-  const log = { ai: 0, mail: [] };
+  const log = { ai: 0, mail: [], down: [], asked: [] };
   const W = await boot({ env: Object.assign({}, DEPLOYED, { AI_IMPORT_KEY: 'sk-test', AI_IMPORT_MODEL: 'claude-haiku-5-5', AI_PROVIDERS: 'claude', RESEND_API_KEY: 're-test' }),
     net: async (url, init) => {
       url = String(url);
       if (/api\.resend\.com/.test(url)) { log.mail.push(JSON.parse(init.body)); return new Response('{"id":"x"}', { status: 200 }) }
       if (!/api\.anthropic\.com/.test(url)) throw new Error('unexpected host ' + url);
       log.ai++;
+      const model = JSON.parse(init.body).model;
+      log.asked.push(model);
+      if (log.down.includes(model)) return new Response(JSON.stringify(OVER.body), { status: OVER.status, headers: { 'content-type': 'application/json' } });
       const imp = /PROGRAM/.test(init.body);
       return new Response(JSON.stringify({ id: 'msg_01', type: 'message', role: 'assistant', model: JSON.parse(init.body).model,
         content: [{ type: 'text', text: imp ? P : 'Keep going.' }], stop_reason: 'end_turn', stop_sequence: null,
@@ -201,6 +206,23 @@ const explain = (W, who) => W.call('POST', 'ai/explain', { brief: { code: 'e' + 
     const u = await explain(W, a);
     ok(u.data.text, 'the account itself: ' + JSON.stringify(u.data));
     is(W.DB.db.prepare('SELECT fresh FROM ai_calls WHERE user_id = ? AND tok_in > 0').get(a.id).fresh, 0, 'its call today, stamped: ');
+  });
+
+  /* The backup model (worker/index.js AI_FALLBACK): when Haiku has a bad minute the same read
+     goes once to Sonnet, re-reserved at Sonnet's price. That re-reservation is an import too.
+     Estimates from AI_PRICE and IMP.maxTokens (6 000 out), the program text being ~15 tokens in:
+       Haiku  ($0.10 in, $0.50 out per 1M): 6000 × 0.5 / 1e6 ≈ $0.003
+       Sonnet ($2 in, $10 out per 1M):      6000 × 10 / 1e6  ≈ $0.060
+     With $14.95 of new accounts' imports already in the day, Haiku fits under the $15 pool and
+     Sonnet does not; the other new-account pool ($5, imports left out) would let Sonnet through. */
+  await t("a new account's import moved to the backup model is still held by the new accounts' import pool", async () => {
+    const W = await stand();
+    const others = W.user('imp-a'); fresh(W, others, 1); spent(W, others, 14.95, 'import');
+    const me = W.user('imp-b'); fresh(W, me, 0);
+    W.log.down = ['claude-haiku-5-5'];
+    const r = await read(W, me);
+    is(W.log.asked, ['claude-haiku-5-5'], 'the models asked: ');
+    is([r.status, r.data.off, r.data.reason], [200, true, 'down'], 'the answer: ');
   });
 
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
