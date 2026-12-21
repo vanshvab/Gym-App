@@ -131,7 +131,7 @@ function foodPatch(o){
 function editFood(id,o){
   const e=foodEntry(id), p=foodPatch(o);
   if(!e||!p)return null;
-  Object.assign(e,p,{at:Date.now()});
+  Object.assign(e,p,{at:stampAt()});
   save();
   return e;
 }
@@ -140,7 +140,7 @@ function editFood(id,o){
 function copyFood(id,o){
   const e=foodEntry(id), p=foodPatch(o);
   if(!e||!p)return null;
-  const c=Object.assign({},e,p,{id:uid(),at:Date.now()});
+  const c=Object.assign({},e,p,{id:uid(),at:stampAt()});
   ST.food.log.push(c);
   save();
   return c;
@@ -149,7 +149,7 @@ function copyFood(id,o){
    is already in the tombstones (and may be on the other device by now). */
 function restoreFood(e){
   if(!e||!foodAmountOk(e.g))return null;
-  const c=Object.assign({},e,{id:uid(),at:Date.now()});
+  const c=Object.assign({},e,{id:uid(),at:stampAt()});
   ST.food.log.push(c);
   save();
   return c;
@@ -180,7 +180,7 @@ function dishById(id){return id?(ST.food.custom||[]).find(function(x){return x.i
 function saveDish(f,id,extra){
   if(!f)return null;
   const own=ST.food.custom||[], old=dishById(id), ex=extra||{};
-  const d=Object.assign({},f,{id:old?old.id:(ex.id||uid()),at:Date.now()});
+  const d=Object.assign({},f,{id:old?old.id:(ex.id||uid()),at:stampAt()});
   if(ex.ph!=null)d.ph=ex.ph?1:0; else if(old&&old.ph!=null)d.ph=old.ph;
   ST.food.custom=[d].concat(own.filter(function(x){return x!==old&&!(x.id==null&&foodKey(x)===foodKey(d))})).slice(0,200);
   save();
@@ -188,7 +188,7 @@ function saveDish(f,id,extra){
 }
 function dupDish(id,name){
   const o=dishById(id); if(!o)return null;
-  const d=Object.assign(JSON.parse(JSON.stringify(o)),{id:uid(),at:Date.now(),name:String(name||o.name).slice(0,80)});
+  const d=Object.assign(JSON.parse(JSON.stringify(o)),{id:uid(),at:stampAt(),name:String(name||o.name).slice(0,80)});
   if(d.ph!=null)d.ph=0;                       // the picture stays on the dish it was taken for
   ST.food.custom=[d].concat(ST.food.custom||[]).slice(0,200);
   save();
@@ -565,7 +565,7 @@ function moveFood(id,mid,index){
    time again (mid and its place cleared as values, so the clearing travels). */
 function retimeFood(id,t){
   const e=(ST.food.log||[]).find(function(f){return f.id===id}); if(!e||!isFinite(t))return null;
-  e.t=clamp(Math.round(t),0,1439);e.mid=null;e.o=null;e.at=Date.now();
+  e.t=clamp(Math.round(t),0,1439);e.mid=null;e.o=null;e.at=stampAt();
   save();
   return e;
 }
@@ -577,7 +577,7 @@ function mealSet(id,patch){
   if(patch.name!==undefined)r.name=String(patch.name||'').trim().slice(0,40)||null;
   if(patch.t!==undefined&&isFinite(patch.t))r.t=clamp(Math.round(patch.t),0,1439);
   if(patch.off!==undefined)r.off=!!patch.off;
-  r.at=Date.now();
+  r.at=stampAt();
   save();
   return r;
 }

@@ -120,7 +120,7 @@ function endWeek(m,w){
     }));
   }
   m.skip=m.skip||{};
-  m.skip[w]={days:S.days,mus:S.mus,prev,at:Date.now()};
+  m.skip[w]={days:S.days,mus:S.mus,prev,at:stampAt()};
   closeWeek(m,w);
   return true;
 }

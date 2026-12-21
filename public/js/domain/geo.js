@@ -187,6 +187,6 @@ function locChecked(now,confirm){
 /* A switch: share, offers, coach. Stored as a value with `at`, never deleted. */
 function locPrefSet(k,on){
   if(!LOC_PREF_KEY[k])return;
-  ST.profile[LOC_PREF_KEY[k]]={on:!!on,at:Date.now()};
+  ST.profile[LOC_PREF_KEY[k]]={on:!!on,at:stampAt()};
   save();
 }

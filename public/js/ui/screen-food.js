@@ -2518,7 +2518,7 @@ function fcSave(){
   delete own.base;
   ST.food.custom=[own].concat((ST.food.custom||[]).filter(function(x){return foodKey(x)!==foodKey(own)})).slice(0,200);
   /* The entry is a decision: stamped, so the merge takes this one whole. */
-  Object.assign(e,{per:per,at:Date.now()});
+  Object.assign(e,{per:per,at:stampAt()});
   save();
   fixSend(own,per);
   uiFormDone('fc:'+id);

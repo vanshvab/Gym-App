@@ -49,7 +49,7 @@ async function researchSend(force){
 }
 async function researchRevoke(){
   const c=researchCid(false);
-  ST.settings.research={v:'no',at:Date.now()};ST.settings.researchSent=null;save();
+  ST.settings.research={v:'no',at:stampAt()};ST.settings.researchSent=null;save();
   if(c){try{await rFetch('DELETE','',{cid:c})}catch(e){}}
   try{localStorage.removeItem(RCID_KEY)}catch(e){}
 }
@@ -80,7 +80,7 @@ function researchSheet(){
         '<button class="btn block" style="margin-top:8px" onclick="setSheet()">'+esc(tr('Не зараз'))+'</button>'));
 }
 function researchAgree(){
-  ST.settings.research={v:'yes',at:Date.now()};ST.settings.researchAt=today();save();
+  ST.settings.research={v:'yes',at:stampAt()};ST.settings.researchAt=today();save();
   researchSend(true);toast(tr('Дякую — участь увімкнено'));setSheet();
 }
 function researchRow(){
