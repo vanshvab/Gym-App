@@ -74,21 +74,19 @@ function overlaps(){
     if(!P){console.log('SKIP: playwright is not installed here');process.exit(0)}
     const calls=[]; await wire(P.page,W,calls);
     const open=async function(tab){
-      await P.screen(`TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWBUSY={};CREW='${tab}'`,'.crewseg');
-      await P.page.waitForFunction(()=>CREWDATA[CREW]!==undefined&&CREWDATA[CREW]!==null,null,{timeout:8000});
+      await P.screen(`TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWBUSY={};crewSet('${tab}')`,'.crewseg');
+      await P.page.waitForFunction(()=>CREWDATA[crewTab()]!==undefined&&CREWDATA[crewTab()]!==null,null,{timeout:8000});
       await P.page.waitForTimeout(150);
     };
 
-    /* the hand-over: the classic design draws screen-crew.js; the beta draws Clean, the only look (Ivan, 13 Dec 21:31) */
+    /* one design (Ivan, 15 Dec: «Тут повинен бути просто один дизайн»): Clean is the only look, whatever
+       newDesign holds — the classic screen-crew.js list is gone */
     await open('friends');
     const hand=await P.value(`(function(){
-      ST.settings.newDesign=false; const classic=viewCrew(), cl=crewLook();
-      ST.settings.newDesign=true; const beta=viewCrew(), bl=crewLook();
-      return{cl:cl,bl:bl,classicIsOld:classic.indexOf('cl-root')<0&&classic.indexOf('crewrow')>=0,
-        betaIsClean:beta.indexOf('cl-root cl-clean')>=0&&beta.indexOf('crewrow')<0,
-        noSwitch:(beta.match(/role="tablist" aria-label="[^"]*"/g)||[]).filter(x=>x.indexOf(t('crew.tabs'))<0).length}})()`);   // the pinned Feed / Chats / Friends / Together switch is not a look switch
-    t(lang+': the classic design draws screen-crew.js as it was',()=>{is(hand.cl,'today');ok(hand.classicIsOld)});
-    t(lang+': the beta draws Clean, and no look switch is left above the list',()=>{is(hand.bl,'clean');ok(hand.betaIsClean);is(hand.noSwitch,0,'switches on the page')});
+      ST.settings.newDesign=false; const v=viewCrew();
+      return{clean:v.indexOf('cl-root cl-clean')>=0&&v.indexOf('crewrow')<0,
+        noSwitch:(v.match(/role="tablist" aria-label="[^"]*"/g)||[]).filter(x=>x.indexOf(t('crew.tabs'))<0).length}})()`);   // the pinned Feed / Chats / Friends / Together switch is not a look switch
+    t(lang+': Clean is drawn even with a stored newDesign false, and no look switch is left above the list',()=>{ok(hand.clean);is(hand.noSwitch,0,'switches on the page')});
 
     for(const [dn,w,h] of [['SE',375,667],['13',390,844],['Pro Max',430,932]]){
       await P.page.setViewportSize({width:w,height:h});

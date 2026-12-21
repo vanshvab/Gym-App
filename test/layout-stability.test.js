@@ -217,7 +217,11 @@ async function fieldPart(P,part,found){
           await pg.waitForTimeout(80);
           /* Where the field is: on the screen, or in a sheet from the sheet's top (a sheet stands on the keyboard and rises with it, as on iOS). */
           const fy=()=>pg.evaluate(q=>{const e=document.querySelector(q);if(!e)return null;const r=e.getBoundingClientRect(),sh=e.closest('#scrim .sheet');
-            return{t:r.top-(sh?sh.getBoundingClientRect().top:0),b:r.bottom,vv:visualViewport.height}},q);
+            /* The screen's bottom bar stands on the keyboard and covers what is under it: the visible
+               part ends at its top (iPhone SE, 20 Dec: the last set's field was typed into under Save). */
+            const bar=!sh&&e.closest('#view .k-screen.has-bar'), b=bar&&bar.querySelector('.k-bar');
+            const bt=b&&!b.contains(e)?b.getBoundingClientRect().top:Infinity;
+            return{t:r.top-(sh?sh.getBoundingClientRect().top:0),b:r.bottom,vv:Math.min(visualViewport.height,bt)}},q);
           const snap=()=>pg.evaluate(o=>window.__stabSnap(o),o);
           const fid=F.id.replace(/^__stf\d+$/,'(field)');
           const put=(step,what,v,d)=>{const k=S.id+'|field-'+step+'|'+fid+' '+what;if(!found[k]||found[k].v<v)found[k]={v,d:dev+'/'+lang+' '+d}};
@@ -232,8 +236,9 @@ async function fieldPart(P,part,found){
           await P.settled();
           const s1=await snap(), f1=await fy();
           if(!f1){put('focus','gone',99,'the tap redrew the field away');continue}
-          /* Focus: the field stays where it was, unless the keyboard hid it — then it rises just
-             enough to be seen (iOS: the smallest scroll), and what scrolls with it rises as much. */
+          /* Focus: the field stays where it was, unless the keyboard (or the bottom bar standing on it)
+             hid it — then it rises just enough to be seen (iOS: the smallest scroll), and what scrolls
+             with it rises as much. */
           const hidden=f0.b>f1.vv-1, need=hidden?f0.b-(f1.vv-8):0, shift=f1.t-f0.t;
           if(!hidden&&Math.abs(shift)>1)put('focus','(the field)',Math.abs(shift),'moved '+shift.toFixed(1)+' px, it was in sight');
           if(hidden&&(shift>1||-shift>need+48))put('focus','(the field)',Math.abs(shift),'moved '+shift.toFixed(1)+' px to be seen, needed '+need.toFixed(0));

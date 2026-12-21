@@ -39,7 +39,6 @@ strings('cycle',{
   /* Settings: where the calendar is, in the design that is on */
   setWindow:  ['This sets the window used to measure expenditure.','Від цього залежить вікно, за яким рахуються витрати.'],
   whereNew:   ['The cycle calendar is in {tab}, under Cycle.','Календар циклу — у вкладці «{tab}», блок «Цикл».'],
-  whereOld:   ['The cycle calendar is a tile in Strategy.','Календар циклу — плитка в «Стратегії».'],
   /* ---------- the Cycle screen and its entry points (Ivan, 14 Dec: "this design is unacceptable") ---------- */
   rowDay:     ['Cycle · day {n}','Цикл · день {n}'],
   rowPeriod:  ['Period · day {n}','Місячні · день {n}'],

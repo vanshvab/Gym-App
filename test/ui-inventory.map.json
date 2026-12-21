@@ -407,6 +407,454 @@
   "view": "як є",
   "note": "рішення Івана 11.12: усі активності — Аналітика · Загальна"
  },
+ "adm-ai|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminSec",
+  "block": "adminSec",
+  "view": "як є"
+ },
+ "adm-data|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminData",
+  "block": "adminData",
+  "view": "як є"
+ },
+ "adm-export|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminWhy",
+  "block": "adminWhy",
+  "view": "як є"
+ },
+ "adm-export|button|Download and record": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminWhy",
+  "block": "adminWhy",
+  "view": "як є"
+ },
+ "adm-export|textbox|e.g. email #": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminWhy",
+  "block": "adminWhy",
+  "view": "як є"
+ },
+ "adm-garmin|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminSec",
+  "block": "adminSec",
+  "view": "як є"
+ },
+ "adm-log|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminLog",
+  "block": "adminLog",
+  "view": "як є"
+ },
+ "adm-overview|button|AI": {
+  "tab": "me",
+  "mode": null,
+  "screen": "admin",
+  "block": "admin",
+  "view": "як є"
+ },
+ "adm-overview|button|AI today, $#, of $# a day": {
+  "tab": "me",
+  "mode": null,
+  "screen": "admin",
+  "block": "admin",
+  "view": "як є"
+ },
+ "adm-overview|button|Access log": {
+  "tab": "me",
+  "mode": null,
+  "screen": "admin",
+  "block": "admin",
+  "view": "як є"
+ },
+ "adm-overview|button|Accounts, #, +# this week": {
+  "tab": "me",
+  "mode": null,
+  "screen": "admin",
+  "block": "admin",
+  "view": "як є"
+ },
+ "adm-overview|button|Active # d, #, active # d: #": {
+  "tab": "me",
+  "mode": null,
+  "screen": "admin",
+  "block": "admin",
+  "view": "як є"
+ },
+ "adm-overview|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "admin",
+  "block": "admin",
+  "view": "як є"
+ },
+ "adm-overview|button|Garmin": {
+  "tab": "me",
+  "mode": null,
+  "screen": "admin",
+  "block": "admin",
+  "view": "як є"
+ },
+ "adm-overview|button|Notifications": {
+  "tab": "me",
+  "mode": null,
+  "screen": "admin",
+  "block": "admin",
+  "view": "як є"
+ },
+ "adm-overview|button|People": {
+  "tab": "me",
+  "mode": null,
+  "screen": "admin",
+  "block": "admin",
+  "view": "як є"
+ },
+ "adm-overview|button|Reports": {
+  "tab": "me",
+  "mode": null,
+  "screen": "admin",
+  "block": "admin",
+  "view": "як є"
+ },
+ "adm-overview|button|Reports, #, open": {
+  "tab": "me",
+  "mode": null,
+  "screen": "admin",
+  "block": "admin",
+  "view": "як є"
+ },
+ "adm-overview|button|Sign-ups, #, this week · last #": {
+  "tab": "me",
+  "mode": null,
+  "screen": "admin",
+  "block": "admin",
+  "view": "як є"
+ },
+ "adm-overview|button|Sync": {
+  "tab": "me",
+  "mode": null,
+  "screen": "admin",
+  "block": "admin",
+  "view": "як є"
+ },
+ "adm-overview|button|Sync stuck, #, seen, copy older than # d": {
+  "tab": "me",
+  "mode": null,
+  "screen": "admin",
+  "block": "admin",
+  "view": "як є"
+ },
+ "adm-overview|button|Where people are": {
+  "tab": "me",
+  "mode": null,
+  "screen": "admin",
+  "block": "admin",
+  "view": "як є"
+ },
+ "adm-people|button|AI": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPeople",
+  "block": "adminPeople",
+  "view": "як є"
+ },
+ "adm-people|button|Active # d": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPeople",
+  "block": "adminPeople",
+  "view": "як є"
+ },
+ "adm-people|button|All #": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPeople",
+  "block": "adminPeople",
+  "view": "як є"
+ },
+ "adm-people|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPeople",
+  "block": "adminPeople",
+  "view": "як є"
+ },
+ "adm-people|button|Garmin": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPeople",
+  "block": "adminPeople",
+  "view": "як є"
+ },
+ "adm-people|button|Ingrid S.": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPeople",
+  "block": "adminPeople",
+  "view": "як є"
+ },
+ "adm-people|button|Ivan": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPeople",
+  "block": "adminPeople",
+  "view": "як є"
+ },
+ "adm-people|button|Marius H.": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPeople",
+  "block": "adminPeople",
+  "view": "як є"
+ },
+ "adm-people|button|New": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPeople",
+  "block": "adminPeople",
+  "view": "як є"
+ },
+ "adm-people|button|Nickname, name or email": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPeople",
+  "block": "adminPeople",
+  "view": "як є"
+ },
+ "adm-people|button|Sofie": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPeople",
+  "block": "adminPeople",
+  "view": "як є"
+ },
+ "adm-people|button|Андрій": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPeople",
+  "block": "adminPeople",
+  "view": "як є"
+ },
+ "adm-people|button|Олена К.": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPeople",
+  "block": "adminPeople",
+  "view": "як є"
+ },
+ "adm-people|button|Тарас": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPeople",
+  "block": "adminPeople",
+  "view": "як є"
+ },
+ "adm-person|button|AI, # d, $#, # requests": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPerson",
+  "block": "adminPerson",
+  "view": "як є"
+ },
+ "adm-person|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPerson",
+  "block": "adminPerson",
+  "view": "як є"
+ },
+ "adm-person|button|Copy in account, # MB, ver. # · now": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPerson",
+  "block": "adminPerson",
+  "view": "як є"
+ },
+ "adm-person|button|Copy of their data (Art. #)": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPerson",
+  "block": "adminPerson",
+  "view": "як є"
+ },
+ "adm-person|button|Garmin, No": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPerson",
+  "block": "adminPerson",
+  "view": "як є"
+ },
+ "adm-person|button|Last active, now, since # Dec": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPerson",
+  "block": "adminPerson",
+  "view": "як є"
+ },
+ "adm-person|button|Training and health data": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPerson",
+  "block": "adminPerson",
+  "view": "як є"
+ },
+ "adm-person|button|When this account was opened": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPerson",
+  "block": "adminPerson",
+  "view": "як є"
+ },
+ "adm-places|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminSec",
+  "block": "adminSec",
+  "view": "як є"
+ },
+ "adm-push|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminSec",
+  "block": "adminSec",
+  "view": "як є"
+ },
+ "adm-row|button|Add a photo": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setId",
+  "block": "setId",
+  "view": "як є"
+ },
+ "adm-row|button|Admin": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setId",
+  "block": "setId",
+  "view": "як є"
+ },
+ "adm-row|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setId",
+  "block": "setId",
+  "view": "як є"
+ },
+ "adm-row|button|Delete account": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setId",
+  "block": "setId",
+  "view": "як є"
+ },
+ "adm-row|button|Location": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setId",
+  "block": "setId",
+  "view": "як є"
+ },
+ "adm-row|button|Set the exact date": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setId",
+  "block": "setId",
+  "view": "як є"
+ },
+ "adm-row|button|Sex": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setId",
+  "block": "setId",
+  "view": "як є"
+ },
+ "adm-row|button|Sign in by email": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setId",
+  "block": "setId",
+  "view": "як є"
+ },
+ "adm-row|button|Sign out": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setId",
+  "block": "setId",
+  "view": "як є"
+ },
+ "adm-row|textbox|Your name": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setId",
+  "block": "setId",
+  "view": "як є"
+ },
+ "adm-row|textbox|—": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setId",
+  "block": "setId",
+  "view": "як є"
+ },
+ "adm-sync|button|#u#": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminSec",
+  "block": "adminSec",
+  "view": "як є"
+ },
+ "adm-sync|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminSec",
+  "block": "adminSec",
+  "view": "як є"
+ },
+ "adm-why|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminWhy",
+  "block": "adminWhy",
+  "view": "як є"
+ },
+ "adm-why|button|Open and record": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminWhy",
+  "block": "adminWhy",
+  "view": "як є"
+ },
+ "adm-why|button|Required by law": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminWhy",
+  "block": "adminWhy",
+  "view": "як є"
+ },
+ "adm-why|button|The person asked for help": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminWhy",
+  "block": "adminWhy",
+  "view": "як є"
+ },
+ "adm-why|textbox|e.g. email #": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminWhy",
+  "block": "adminWhy",
+  "view": "як є"
+ },
  "athletes|button|Back": {
   "tab": "me",
   "mode": null,
@@ -552,6 +1000,27 @@
   "mode": null,
   "screen": "bfAi",
   "block": "bfAi",
+  "view": "як є"
+ },
+ "body-recomp|button|How I calculate": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "body-recomp|button|Measure with less error": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "body-recomp|button|Period: # weeks": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
   "view": "як є"
  },
  "body|button|Add photos": {
@@ -11992,6 +12461,55 @@
   "block": "quick add",
   "view": "як є"
  },
+ "sheet:recomp info|button|Close": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "recomp info",
+  "view": "як є"
+ },
+ "sheet:recomp info|button|Got it": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "recomp info",
+  "view": "як є"
+ },
+ "sheet:recomp info|button|What DEXA is": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "recomp info",
+  "view": "як є"
+ },
+ "sheet:recomp info|button|What is #RM": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "recomp info",
+  "view": "як є"
+ },
+ "sheet:recomp period|button|# weeks": {
+  "tab": "health",
+  "mode": null,
+  "screen": "rcPerSheet",
+  "block": "recomp period",
+  "view": "як є"
+ },
+ "sheet:recomp period|button|Close": {
+  "tab": "health",
+  "mode": null,
+  "screen": "rcPerSheet",
+  "block": "recomp period",
+  "view": "як є"
+ },
+ "sheet:recomp tips|button|Close": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "recomp tips",
+  "view": "як є"
+ },
  "sheet:scan|button|Close": {
   "tab": "food",
   "mode": "log",
@@ -14869,6 +15387,174 @@
   "mode": null,
   "screen": "weekly",
   "block": "weekly",
+  "view": "як є"
+ },
+ "peakPlan|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakPlan",
+  "block": "peakPlan",
+  "view": "як є"
+ },
+ "peakPlan|button|Stop the peak": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakPlan",
+  "block": "peakPlan",
+  "view": "як є"
+ },
+ "peakPlan|button|What is #RM": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakPlan",
+  "block": "peakPlan",
+  "view": "як є"
+ },
+ "peakPlan|button|What the bars show": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakPlan",
+  "block": "peakPlan",
+  "view": "як є"
+ },
+ "peakPlan|button|Your week": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakPlan",
+  "block": "peakPlan",
+  "view": "як є"
+ },
+ "peakTestOn|button|A little": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|button|A lot": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|button|As planned": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|button|Easy": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|button|Finish the test": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|button|Hard": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|button|No": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|button|What is #RM": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|checkbox|# kg × #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTest|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTest|button|Start the test": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTest|button|What is #RM": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakWeek|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakWeek",
+  "block": "peakWeek",
+  "view": "як є"
+ },
+ "peakWeek|button|Peak for a record": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakWeek",
+  "block": "peakWeek",
+  "view": "як є"
+ },
+ "peak|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peak",
+  "block": "peak",
+  "view": "як є"
+ },
+ "peak|button|Next": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peak",
+  "block": "peak",
+  "view": "як є"
+ },
+ "peak|button|What is #RM": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peak",
+  "block": "peak",
+  "view": "як є"
+ },
+ "tab-train|button|Peak for a record": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
   "view": "як є"
  }
 }

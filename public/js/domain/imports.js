@@ -125,6 +125,109 @@ function workbookTables(name,sheets){
   });
   return{app:'MacroFactor',left:left,tables:tables};
 }
+/* ---------- any other file: what is in it, by its content ----------
+   Import files takes whatever the person picks (Ivan, 21 Dec: «Excel та всі
+   інші типи документів повинні приймати, з TXT, там, я не знаю, EPUB, що
+   завгодно»). The kind is read from the first bytes, never the name: a phone
+   may hand over a file with no extension, or with the wrong one. */
+function fileMagic(b){
+  b=b||[];
+  if(b[0]===0x50&&b[1]===0x4b&&(b[2]===3||b[2]===5)&&(b[3]===4||b[3]===6))return'zip';
+  if(b[0]===0xd0&&b[1]===0xcf&&b[2]===0x11&&b[3]===0xe0)return'ole';          // a legacy .xls (or .doc)
+  if(b[0]===0x25&&b[1]===0x50&&b[2]===0x44&&b[3]===0x46)return'pdf';          // %PDF
+  /* a picture, a sound, a film: nothing a table import can take */
+  if((b[0]===0xff&&b[1]===0xd8)||(b[0]===0x89&&b[1]===0x50&&b[2]===0x4e&&b[3]===0x47)||
+     (b[4]===0x66&&b[5]===0x74&&b[6]===0x79&&b[7]===0x70)||(b[0]===0x47&&b[1]===0x49&&b[2]===0x46))return'media';
+  return'text';
+}
+const XML_ENT={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' '};
+const xmlDecode=s=>String(s).replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi,(m,e)=>{
+  if(e[0]==='#'){const n=e[1]==='x'||e[1]==='X'?parseInt(e.slice(2),16):parseInt(e.slice(1),10);return isFinite(n)&&n>0&&n<0x110000?String.fromCodePoint(n):m}
+  const k=XML_ENT[e.toLowerCase()];return k==null?m:k});
+/* Lines of text; a table row is its cells joined by tabs, so the tables of a
+   document read like a TSV file. An empty cell stays a cell: a row keeps its
+   width, even when its last cells are empty. */
+const tidyLines=t=>t.split('\n').map(l=>l.replace(/[ \u00a0]+/g,' ').replace(/ *\t */g,'\t').replace(/^ +| +$/g,'')).filter(l=>/[^\t ]/.test(l)).join('\n');
+/* A table's cells, whatever is inside them: a paragraph break in a cell is a
+   space, a cell ends with a tab and a row with a line, with no tab after its
+   last cell. `cell` and `row` are the format's own closing tags. */
+function cellsFlat(xml,cell,row){
+  return String(xml).replace(new RegExp('<('+cell[0]+')\\b[^>]*>([\\s\\S]*?)</'+cell[0]+'>','gi'),(m,tag,inner)=>
+    '\u0001'+inner.replace(/<\/(w:p|text:p|text:h|p|div|li)>|<br\s*\/?>|<w:br\/>|<text:line-break\/>/gi,' ').replace(/<[^>]+>/g,'')+'\u0002')
+    .replace(new RegExp('\u0002\\s*(</'+row+'>)','gi'),'$1').replace(/\u0002/g,'\t').replace(/\u0001/g,'');
+}
+/* Word (.docx, its main part) and OpenDocument text (content.xml). */
+function docxText(xml){
+  let s=String(xml||'').replace(/<w:tab\/>|<text:tab\/>/g,' ');
+  s=cellsFlat(cellsFlat(s,['w:tc'],'w:tr'),['table:table-cell'],'table:table-row');
+  return tidyLines(xmlDecode(s
+    .replace(/<\/w:tr>|<\/table:table-row>|<\/w:p>|<\/text:p>|<\/text:h>|<w:br\/>|<w:cr\/>|<text:line-break\/>/g,'\n')
+    .replace(/<[^>]+>/g,'')));
+}
+/* HTML and XHTML (an EPUB chapter, a saved page), and any other XML: a
+   closing tag that ends a block ends a line. */
+function htmlText(html){
+  let s=String(html||'').replace(/<(script|style|head)\b[\s\S]*?<\/\1>/gi,'');
+  s=cellsFlat(cellsFlat(s,['td'],'tr'),['th'],'tr');
+  return tidyLines(xmlDecode(s
+    .replace(/<br\s*\/?>/gi,'\n')
+    .replace(/<\/(?!(?:span|a|b|i|em|strong|sup|sub|small|u|code|font)>)[A-Za-z][^>]*>/gi,'\n')
+    .replace(/<[^>]+>/g,'')));
+}
+/* The order an EPUB is read in: the rootfile META-INF/container.xml names,
+   its spine of itemrefs, each pointing at a manifest item's href (relative to
+   the rootfile's folder). */
+function epubRoot(container){const m=/full-path="([^"]+)"/.exec(String(container||''));return m?m[1]:''}
+function epubSpine(opf,root){
+  const dir=String(root||'').replace(/[^/]*$/,''), items={}, out=[];
+  String(opf||'').replace(/<item\b[^>]*>/g,tag=>{
+    const id=/\bid="([^"]+)"/.exec(tag), href=/\bhref="([^"]+)"/.exec(tag);
+    if(id&&href)items[id[1]]=dir+decodeURIComponent(href[1]);return tag});
+  String(opf||'').replace(/<itemref\b[^>]*\bidref="([^"]+)"[^>]*>/g,(t,id)=>{if(items[id])out.push(items[id]);return t});
+  return out;
+}
+/* The tables inside a document's text: runs of two lines or more with the
+   same number of tab-separated cells, two or more. Each comes out as TSV. */
+function docTables(text){
+  const out=[]; let run=[], w=0;
+  const end=()=>{if(run.length>=2)out.push(run.join('\n'));run=[];w=0};
+  String(text||'').split('\n').forEach(l=>{
+    const n=l.split('\t').length;
+    if(n>=2&&(!run.length||n===w)){run.push(l);w=n}
+    else{end();if(n>=2){run.push(l);w=n}}
+  });
+  end();
+  return out;
+}
+/* A JSON file as a table, when it holds one: an array of flat records, at the
+   top or as the first such array one level down. null otherwise. */
+function jsonTable(text){
+  let v; try{v=JSON.parse(String(text||'').replace(/^\uFEFF/,''))}catch(e){return null}
+  const flat=a=>Array.isArray(a)&&a.length>0&&a.every(x=>x&&typeof x==='object'&&!Array.isArray(x));
+  let list=flat(v)?v:null;
+  if(!list&&v&&typeof v==='object'&&!Array.isArray(v))for(const k of Object.keys(v))if(flat(v[k])){list=v[k];break}
+  if(!list)return null;
+  const head=[]; list.forEach(x=>Object.keys(x).forEach(k=>{if(head.indexOf(k)<0&&(x[k]==null||typeof x[k]!=='object'))head.push(k)}));
+  if(!head.length)return null;
+  return sheetText([head].concat(list.map(x=>head.map(k=>x[k]==null||typeof x[k]==='object'?'':x[k]))));
+}
+/* Is this text a table at all: a header of two cells or more, and rows that
+   mostly split into as many. Prose cut at its commas is not. */
+function looksTabular(text){
+  const t=parseTable(text);
+  if(t.head.length<2||!t.rows.length)return false;
+  const rows=t.rows.slice(0,30).filter(r=>r.some(v=>String(v||'').trim()!==''));
+  return rows.length>0&&rows.filter(r=>r.length===t.head.length).length>=Math.ceil(rows.length*0.8);
+}
+/* Bytes that are not text: a NUL, or more than one character in fifty that
+   the decoder could not read (U+FFFD), in the first 4 000. Text in any
+   language passes; an unknown binary file does not. */
+function looksBinary(text){
+  const s=String(text||'').slice(0,4000);
+  if(s.indexOf('\u0000')>=0)return true;
+  let bad=0;for(let i=0;i<s.length;i++)if(s.charCodeAt(i)===0xfffd)bad++;
+  return bad*50>s.length;
+}
 /* What identifies a shape of file: its column names, whatever their order. */
 const tableSig=head=>head.filter(h=>h!=='').slice().sort().join('|');
 function colSamples(tbl,name,n){

@@ -149,6 +149,13 @@ const CONTROLS=[
    read:"ST.settings.distMode",
    also:x=>is(x,'muscle','the radar came back on the groups view')},
 
+  {name:'the admin people filter, Garmin chosen on its chip (the owner\'s panel, ui/screen-admin.js)',
+   /* The chip tapped the way its button does it; the list itself comes from the
+      server, which has nothing here, so only the choice is measured. */
+   do:"NAV=[{screen:'adminPeople'}];render();document.querySelectorAll('.k-screen .k-chip')[3].click()",
+   read:"({v:viewOf('admin.people',''),g:admFilter()})",
+   also:x=>{is(x.v,'gm','the stored filter');is(x.g,'gm','the list came back on another filter')}},
+
   {name:'the muscle distribution period: week, block or year, through its own switch',
    /* The switch on the weekly report's zone bars (ui/charts.js), tapped the
       way its button does it; read back through the card's own getter. */
@@ -182,7 +189,9 @@ const CONTROLS=[
       the state, so this fills it the same way. Typing a rate must not quietly
       reset the meals-a-day the lifter set on another screen. */
    do:"ST.profile.goal='cut';curPhase();"+
-       "PH={kind:'cut',preset:'slow',weeks:'8',start:'',bf:'',meals:ST.settings.meals};phaseSave();",
+       "PH={kind:'cut',preset:'slow',weeks:'8',start:'',bf:'',meals:ST.settings.meals};phaseSave();"+
+       /* another goal is named and confirmed first (Ivan, 21 Dec); no maintenance break */
+       "if(GOALCF){goalPick(0);goalDo()}",
    read:"({preset:ST.food.phase.preset,fresh:!!ST.food.phase.fresh,weeks:ST.food.phase.weeks})",
    also:x=>{ok(!x.fresh,'the card still asks for a rate that was chosen');
             is(x.preset,'slow','the rate itself did not stick')}},
@@ -414,18 +423,12 @@ const CONTROLS=[
    do:"soundsSheet();sndEvent('rest');sndPick('rest','gong');closeSheet()",
    read:"(ST.settings.sounds||{}).rest"},
 
-  /* the new design: the switch in Settings, and the three switches above its tabs. On for
-     everyone since 14 Dec (Ivan: "Він вже має бути у всіх"), so the person first goes back
-     to the classic design and then switches it on again on the Settings switch: the value
-     read back is the stored true, not a missing field. The way back (off) across a reload
-     is held by test/new-design-everyone.test.js. */
-  {name:'the new design switched on in Settings',
-   do:"setNdS('0');closeSheet();setSheet();document.querySelector('#p_nd [onclick]').click();closeSheet()",
-   read:"({s:ST.settings.newDesign,on:ndOn()})",
-   also:x=>{is(x.s,true,'the switch did not store its value');is(x.on,true,'the getter did not read the stored switch')}},
+  /* the new design's three switches above its tabs. Its Settings switch went on 15 Dec (Ivan:
+     «Тут повинен бути просто один дизайн»); test/new-design-everyone.test.js holds that a
+     stored false no longer brings the classic design back. */
   /* hiding blocks (ui/card-edit.js): before the Food switch row below moves Food to Recipes */
   {name:'Supplements hidden in Food\'s edit mode',
-   do:"ST.settings.newDesign=true;NAV=[];TAB='food';render();document.querySelector('.ced-foot .k-btn').click();document.querySelector('[data-card=\"supp\"]').click();document.querySelector('.ced-done .k-btn').click()",
+   do:"NAV=[];TAB='food';render();document.querySelector('.ced-foot .k-btn').click();document.querySelector('[data-card=\"supp\"]').click();document.querySelector('.ced-done .k-btn').click()",
    read:"({v:ST.settings.cards.supp,drawn:/spcard|spempty/.test(viewFood())})",
    also:x=>is(x,{v:false,drawn:false},'the hidden card came back after a reload')},
   {name:'Sport on Bike, tapped on its switch',
@@ -440,6 +443,10 @@ const CONTROLS=[
    do:"NAV=[];TAB='prog';render();document.querySelectorAll('.k-seg [role=tab]')[3].click()",
    read:"({v:viewOf('stats.scope',''),g:scopeOf('stats.scope',STATS_SCOPES,'gym')})",
    also:x=>is(x.g,'run','the screen\'s getter did not read the stored mode')},
+  {name:'Friends on its Friends tab, tapped on the pinned Feed / Chats / Friends / Together switch',
+   do:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};TAB='me';NAV=[{screen:'crew',params:{}}];render();document.querySelector('.crewseg [role=tab][data-i=\"2\"]').click()",
+   read:"({v:viewOf('crew.tab',''),g:crewTab()})",
+   also:x=>is(x,{v:'friends',g:'friends'},'the Friends screen did not open on the tab chosen before the reload')},
   /* Location (ui/screen-location.js, docs/redesign/location.md): the city picked from the list, the friends switch, a stored offers off */
   {name:'Location: Bergen picked in the city search',
    do:"NAV=[{screen:'loc',params:{}}];render();locFindCity();LOC_CITIES=[[3161732,'Bergen',60.39,5.32,'NO','\u0411\u0435\u0440\u0433\u0435\u043d',294]];locPickCity(3161732)",
@@ -517,6 +524,19 @@ const CONTROLS=[
    also:x=>{is([x.s,x.f],['C','square'],'the stored style and format');
      is(x.o.split(',').length,1,'exactly the one item tapped is off');
      is(x.g,['C','square',x.o],'the editor\'s getters did not read the stored choices')}},
+  /* Peak for a record (Ivan, 21 Dec): the lifts ticked, the weeks chosen, then started and postponed */
+  {name:'Peak for a record: bench ticked and 3 weeks picked on its chip, before the start',
+   do:"NAV=[];go('peak');peakPickToggle('s_bench_press');go('peakPlan');[...document.querySelectorAll('#pk-plan .k-chip')][0].click()",
+   read:"({p:peakPicks(),w:peakWeeksPicked()})",
+   also:x=>is(x,{p:['s_bench_press'],w:3},'the getters did not read the stored lift and weeks')},
+  {name:'Peak for a record: started, then the test morning postponed — the new date stands',
+   /* a short night (330 min against about 470) so the morning asks; the first of the two buttons is Postpone */
+   do:"NAV=[];const m=ST.mesos.find(x=>x.active);m.peak=null;go('peakPlan');peakStartTap();"+
+      "for(let i=1;i<=20;i++){const k=addDays(today(),-i);ST.daily[k]=Object.assign({},ST.daily[k],{sleep:{total:460+(i%3)*10}})}"+
+      "ST.daily[today()]=Object.assign({},ST.daily[today()],{sleep:{total:330}});"+
+      "m.peak=Object.assign({},m.peak,{test:today()});save();go('peakTest');document.querySelector('#pk-test .pk-two button').click()",
+   read:"(function(){const p=peakOf(ST.mesos.find(x=>x.active));return p&&{test:p.test,want:addDays(today(),3),from:p.moved&&p.moved.from,today:today(),why:p.moved&&p.moved.why,lifts:p.lifts,at:p.at>0}})()",
+   also:x=>is([x.test,x.from,x.why,x.lifts,x.at],[x.want,x.today,'ready',['s_bench_press'],true],'postponed 3 days from today, and why')},
   /* the workout share sheet on the finish screen (ui/share-card.js): which card, which size, the photo on or off */
   {name:'Share workout: the fun-fact card in 1:1 picked in its sheet, the photo left out',
    do:"NAV=[];if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}"+
@@ -526,7 +546,13 @@ const CONTROLS=[
    /* With no picture of an object in the app yet, the fun fact is not offered and the sheet draws the photo card;
       the choice is kept for when the pictures come. */
    also:x=>{is([x.k,x.f,x.p],['fact','square','off'],'the stored choices');
-     is(x.g,[x.g[3]?'fact':'photo','square',false,x.g[3]],'the sheet\'s getter did not read the stored choices')}}
+     is(x.g,[x.g[3]?'fact':'photo','square',false,x.g[3]],'the sheet\'s getter did not read the stored choices')}},
+  {name:'the period of «Body composition» on Body, 12 weeks picked from its chip (Ivan, 21 Dec: version 3)',
+   /* the owner's two real tape check-ins (tape-ivan.json) so the card is drawn */
+   do:"ST.profile.sex='m';ST.profile.height=181;ST.profile.ms=(ST.profile.ms||[]).concat([{date:addDays(today(),-14),neck:41,abdomen:86,waist:84},{date:addDays(today(),-50),neck:42,abdomen:87,waist:84}]);save();"+
+      "NAV=[];go('body');render();document.querySelector('#rccard .rcper').click();[...document.querySelectorAll('#scrim .rcopt')][3].click()",
+   read:"({v:ST.settings.view['recomp.per'],r:rcPer()})",
+   also:x=>is(x,{v:12,r:12},'the getter did not read the stored period')},
 ];
 
 (async function(){

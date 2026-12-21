@@ -20,7 +20,6 @@ function viewStrategy(){
   h+=stratGoal();
   h+=stratDesign();
   h+=stratInputs();
-  h+=(typeof cycleCard==='function'&&!ndOn()?cycleCard():'');     // the new design draws the cycle in Health
   h+=stratCheckins();
   return h;
 }
@@ -492,3 +491,221 @@ function feelSheet(){
 }
 function feelSet(d,k,v){wellSet(d,k,v);feelSheet()}
 function feelOff(){setAskWellbeing(false);closeSheet();render()}
+
+/* ---------- Suggested changes, on Food (domain suggList, Ivan 21 Dec) ----------
+   Variant A as Ivan chose it («A — на екрані Їжі»): on the check-in day, a
+   head card and one card per change, each with what the days showed, the
+   person's number against the suggested one, where it comes from (i), and
+   Not now / Apply. An applied change says so and offers to take it back.
+   Between check-ins, one line says when the next one is. Targets the app
+   works out itself (auto) have the check-in instead, so nothing shows. */
+function suggCard(d){
+  if(d!==today())return'';
+  return bridgeCard()+suggCardInner();
+}
+/* The maintenance bridge between two goals, every day it runs. */
+function bridgeCard(){
+  const b=bridgeNow(); if(!b)return'';
+  const nx=gkName(b.next);
+  return'<div class="card" id="suggbridge" style="margin-top:12px"><b class="sm">'+esc(t('food.brTitle',{i:b.week,n:b.weeks,next:nx}))+'</b>'+
+    '<div class="tiny muted" style="margin-top:3px">'+esc(t('food.brSub',{last:fmtDate(b.last,{day:'numeric',month:'short'}),start:fmtDate(b.start,{day:'numeric',month:'short'}),next:nx}))+'</div></div>';
+}
+function suggCardInner(){
+  const auto=dietStyle()==='auto';
+  const list=suggList(), done=suggApplied();
+  if(!suggRoundOpen()){
+    if(auto)return'';                 // the app's own targets: the check-in card says when
+    return'<div class="card" id="suggnext" style="margin-top:12px"><b class="sm">'+esc(t('food.suggNext',{date:fmtDate(suggNextDay(),{weekday:'short',day:'numeric',month:'short'})}))+'</b>'+
+      '<div class="tiny muted" style="margin-top:3px">'+esc(t('food.suggNextP'))+'</div></div>';
+  }
+  if(!list.length&&!done.length)return'';
+  let h='<div id="sugg"><div class="card" style="margin-top:12px;border-color:var(--hi)"><div class="spread"><div>'+
+    '<b class="sm">'+esc(t('food.suggTitle',{day:fmtDate(today(),{weekday:'long'})}))+'</b>'+
+    '<div class="tiny muted" style="margin-top:3px">'+esc(t(list.length?(auto?'food.suggSubAuto':'food.suggSub'):'food.suggSubNone',{n:list.length}))+'</div></div>'+
+    (list.length?'<span class="pill acc">'+list.length+'</span>':'')+'</div></div>';
+  done.forEach(function(a){h+=suggDoneCard(a)});
+  list.forEach(function(s){h+=suggOne(s)});
+  return h+'</div>';
+}
+function suggOne(s){
+  let title, why=[], chL, ch, src, sub='';
+  if(s.kind==='break'){
+    return'<div class="card" id="sugg-break" style="margin-top:10px"><b class="sm">'+esc(t('food.dbT'))+'</b>'+
+      '<p class="tiny muted" style="margin:6px 0 0">'+esc(t('food.dbWhy',{n:s.weeksIn}))+'</p>'+
+      '<p class="tiny muted" style="margin:6px 0 0">'+esc(t('food.dbWhy2'))+'</p>'+
+      '<div style="margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--ctl)"><div class="tiny dim">'+esc(t('food.dbChL'))+'</div>'+
+      '<b class="sm">'+esc(t('food.dbCh'))+'</b></div>'+
+      '<p class="tiny dim" style="margin:8px 0 0">'+esc(t('food.suggGoalSrc'))+'</p>'+
+      '<div class="row" style="margin-top:12px"><button class="btn grow sm" onclick="suggNotNow(\'break\');render()">'+esc(t('food.suggNo'))+'</button>'+
+      '<button class="btn grow sm primary" onclick="breakConfirm()">'+esc(t('food.dbOk'))+'</button></div></div>';
+  }
+  if(s.kind==='goal'){
+    title=t('food.suggGoalT');
+    why.push(t('food.suggGoalWhy',{w:fmtFix(s.w,1),gw:fmtFix(s.gw,1)}));
+    why.push(t(s.from==='cut'?'food.suggGoalCut':'food.suggGoalBulk'));
+    return'<div class="card" id="sugg-goal" style="margin-top:10px"><b class="sm">'+esc(title)+'</b>'+
+      why.map(function(x){return'<p class="tiny muted" style="margin:6px 0 0">'+esc(x)+'</p>'}).join('')+
+      '<div style="margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--ctl)"><div class="tiny dim">'+esc(t('food.suggGoalChL'))+'</div>'+
+      '<b class="sm">'+esc(t('food.gcArrow',{from:gkName(s.from),to:gkName(s.to)}))+'</b></div>'+
+      '<p class="tiny dim" style="margin:8px 0 0">'+esc(t('food.suggGoalSrc'))+'</p>'+
+      '<div class="row" style="margin-top:12px"><button class="btn grow sm" onclick="suggNotNow(\'goal\');render()">'+esc(t('food.suggNo'))+'</button>'+
+      '<button class="btn grow sm primary" onclick="goalConfirm(\''+s.to+'\')">'+esc(t('food.gcOk'))+'</button></div></div>';
+  }
+  if(s.kind==='kcal'){
+    const r=s.review, pc=r.pace;
+    title=t('food.suggKcalT');
+    why.push(t('food.revPace',{got:sgn(pc.got,2),lo:sgn(pc.lo,2),hi:sgn(pc.hi,2)}));
+    why.push(t('food.suggKcalWhy',{d:sgn(s.to-s.from,0),i:s.step,n:s.steps}));
+    if(s.goalWeeks)why.push(t('food.suggGoalWk',{n:s.goalWeeks,gw:fmtFix(+ST.profile.goalW,1)}));
+    if(r.lifts.down.length)why.push(t('food.revLifts',{n:r.lifts.down.length,names:r.lifts.down.slice(0,3).map(function(x){return exName(x.id)+' '+sgn(x.d,1)+'%'}).join(', ')}));
+    why.push(t('food.suggBurn',{tdee:fnum(r.tdee)}));
+    chL=t('food.suggYours');
+    if(s.weeks>1){ch=t('food.suggKcalWk',{from:fnum(s.from),to:fnum(s.to)});sub=t('food.suggKcalRest',{full:fnum(s.full),n:s.weeks})}
+    else ch=t('food.suggKcalCh',{from:fnum(s.from),to:fnum(s.to)});
+    src=t('food.suggKcalSrc');
+  }else{
+    title=t('food.suggCarbT');
+    why.push(t('food.suggCarbWhy',{n:s.days,c:fnum(s.c)}));
+    why.push(t('food.suggCarbWhy2'));
+    chL=t('food.suggCarbChL'); ch=t('food.suggCarbCh',{hi:fnum(s.hi),lo:fnum(s.lo)}); src=t('food.suggCarbSrc');
+  }
+  return'<div class="card" id="sugg-'+s.kind+'" style="margin-top:10px"><div class="spread"><b class="sm">'+esc(title)+'</b>'+
+    uiInfo({label:t('food.suggInfoL'),onclick:"suggInfo('"+s.kind+"')"})+'</div>'+
+    why.map(function(x){return'<p class="tiny muted" style="margin:6px 0 0">'+esc(x)+'</p>'}).join('')+
+    '<div style="margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--ctl)"><div class="tiny dim">'+esc(chL)+'</div><b class="sm num">'+esc(ch)+'</b>'+(sub?'<div class="tiny muted" style="margin-top:3px">'+esc(sub)+'</div>':'')+'</div>'+
+    '<p class="tiny dim" style="margin:8px 0 0">'+esc(src)+'</p>'+
+    '<div class="row" style="margin-top:12px"><button class="btn grow sm" onclick="suggNotNow(\''+s.kind+'\');render()">'+esc(t('food.suggNo'))+'</button>'+
+    '<button class="btn grow sm primary" onclick="fSuggApply(\''+s.kind+'\')">'+esc(t('food.suggApply'))+'</button></div></div>';
+}
+function suggDoneCard(a){
+  const kc=a.kind==='kcal';
+  return'<div class="card" id="suggdone-'+a.kind+'" style="margin-top:10px"><div class="coach ok"><b>'+
+    esc(kc?t('food.suggKcalDone',{kcal:fnum(a.to)}):t('food.suggCarbDone'))+'</b>'+
+    '<p>'+esc(t(kc?'food.suggKcalDoneP':'food.suggCarbDoneP'))+'</p></div>'+
+    '<div class="row" style="margin-top:10px"><button class="btn grow sm" onclick="fSuggUndo(\''+a.kind+'\')">'+
+    esc(kc?t('food.suggUndoKcal',{kcal:fnum(a.back)}):t('food.suggUndoCarb'))+'</button></div></div>';
+}
+function fSuggApply(kind){
+  if(!suggApply(kind))return;
+  haptic('ok');render();
+  toast(kind==='kcal'?t('food.revApplied',{kcal:fnum(foodState().goals.kcal)}):t('food.suggCarbDone'),{kind:'info'});
+}
+function fSuggUndo(kind){
+  if(!suggUndo(kind))return;
+  render();toast(t('food.suggUndone'),{kind:'info'});
+}
+function suggInfo(kind){
+  sheet('<h3>'+esc(t(kind==='kcal'?'food.suggKcalT':'food.suggCarbT'))+'</h3>'+
+    '<p class="sm muted">'+esc(t(kind==='kcal'?'food.suggInfoKcal':'food.suggInfoCarb'))+'</p>'+
+    (kind==='kcal'?'<p class="sm muted" style="margin-top:8px">'+esc(t('food.suggKcalCap'))+'</p>':'')+
+    '<p class="tiny dim" style="margin-top:10px">'+esc(t(kind==='kcal'?'food.suggKcalSrc':'food.suggCarbSrc'))+'</p>');
+}
+
+/* ---------- the change of goal, confirmed (Ivan, 21 Dec) ----------
+   «людина має бути свідомою, і розуміти, що вона її змінює». A popup with a
+   choice and no typing: it names the goal now and the goal after, what the
+   daily calories become, and nothing changes until "Change goal". From the
+   Suggested changes card it switches the goal (switchGoal, which writes the
+   phase journal). From a screen that saves the phase itself (the phase
+   editor, the quick plan) `then` runs instead, once confirmed. */
+/* The goal's name, lower case, for a sentence: «схуднення → підтримка». */
+function gkName(k){return k==='cut'?t('food.gk_cut'):k==='bulk'?t('food.gk_bulk'):t('food.gk_maintain')}
+let GOALCF=null;
+function goalConfirm(kind,then,preset){
+  const v=goalPreview(kind,preset);
+  if(v.same){if(then)then();return}
+  const br=bridgeOffer(v.from,v.to);
+  GOALCF={kind:kind,then:then||null,preset:preset,bridge:br?br.rec:0};
+  goalDraw();
+}
+function goalPick(w){if(!GOALCF)return;GOALCF.bridge=+w||0;goalDraw()}
+function goalDraw(){
+  const c=GOALCF, v=goalPreview(c.kind,c.preset), br=bridgeOffer(v.from,v.to);
+  const fromN=gkName(v.from), toN=gkName(v.to), a=fnum(v.kcalFrom||0);
+  const day=x=>fmtDate(x,{day:'numeric',month:'short'});
+  let kc='', stepped=false;
+  if(v.mine)kc=t('food.gcMine',{a:a});
+  else if(br&&c.bridge){
+    const m=goalPreview('maintain');
+    kc=t('food.gcKcalBr',{a:a,s:fnum(m.kcalStep||m.kcalTo||0),m:fnum(m.kcalTo||0),b:fnum(v.kcalTo||0),to:toN});
+    stepped=true;
+  }
+  else if(v.weeks>1){kc=t('food.gcKcalStep',{a:a,s:fnum(v.kcalStep),b:fnum(v.kcalTo),n:v.weeks});stepped=true}
+  else if(v.kcalTo&&v.kcalFrom&&v.kcalTo!==v.kcalFrom)kc=t('food.gcKcal',{a:a,b:fnum(v.kcalTo)});
+  else if(v.kcalFrom)kc=t('food.gcKcalSame',{a:a});
+  let opts='';
+  if(br){
+    const one=function(w,label,sub){
+      const on=c.bridge===w;
+      return'<button class="lrow" role="radio" aria-checked="'+on+'" style="width:100%;text-align:left;min-height:44px;padding:10px 12px;border-radius:12px;margin-top:8px;background:var(--ctl);border:1.5px solid '+(on?'var(--fg)':'transparent')+'" onclick="goalPick('+w+')">'+
+        '<div class="grow"><b class="sm">'+esc(label)+'</b>'+(w===br.rec?' <span class="pill" style="font-size:11px">'+esc(t('food.brRec'))+'</span>':'')+
+        '<div class="tiny muted" style="margin-top:3px">'+esc(sub)+'</div></div></button>';
+    };
+    opts='<div role="radiogroup" aria-label="'+esc(t('food.brAsk'))+'" style="margin-top:12px"><b class="sm">'+esc(t('food.brAsk'))+'</b>'+
+      br.weeks.map(function(w){return one(w,t('food.brWeeks',{n:w}),t('food.brWeeksSub',{last:day(addDays(today(),7*w-1)),start:day(addDays(today(),7*w)),to:toN}))}).join('')+
+      one(0,t('food.brNone'),t('food.brNoneSub',{to:toN}))+
+      '<p class="tiny dim" style="margin:8px 0 0">'+esc(t('food.brWhy'))+'</p></div>';
+  }
+  sheet('<h3 id="goalcf">'+esc(t('food.gcTitle',{from:fromN,to:toN}))+'</h3>'+
+    (v.minor?'<p class="sm muted">'+esc(t('food.gcMinor'))+'</p>':'')+
+    opts+
+    (kc?'<p class="sm" style="margin-top:12px"><b>'+esc(kc)+'</b></p>':'')+
+    (stepped?'<p class="tiny muted" style="margin-top:4px">'+esc(t('food.gcStepNote'))+'</p>':'')+
+    '<p class="sm muted" style="margin-top:8px">'+esc(t(br&&c.bridge?'food.gcPhaseBr':'food.gcPhase'))+'</p>'+
+    '<div class="row" style="margin-top:16px"><button class="btn grow" onclick="goalCancel()">'+esc(t('food.gcCancel'))+'</button>'+
+    '<button class="btn grow primary" onclick="goalDo()">'+esc(t('food.gcOk'))+'</button></div>');
+}
+function goalCancel(){GOALCF=null;closeSheet()}
+function goalDo(){
+  const c=GOALCF; GOALCF=null; if(!c)return closeSheet();
+  closeSheet();
+  /* A bridge is a plan of two phases, so it is written here even when the
+     screen that asked saves a phase itself; without one that screen saves. */
+  if(c.then&&!(c.bridge&&bridgeOffer(curPhase().kind,phaseKindFor(c.kind)))){GOALOK=phaseKindFor(c.kind);c.then();GOALOK=null;return}
+  const ph=goalChange(c.kind,c.bridge,c.preset);
+  if(c.then&&typeof back==='function')back();         // the phase editor asked: it closes as its Save would
+  const b=bridgeNow();
+  render();toast(b?t('food.gcDoneBr',{n:b.weeks,next:gkName(b.next)}):t('food.gcDone',{to:gkName(ph.kind)}),{kind:'info'});
+}
+/* For a screen that saves a phase itself: true when it has to wait for the
+   confirmation (which calls it again), false when it may go on. */
+let GOALOK=null;
+function goalAsk(kind,then,preset){
+  const to=phaseKindFor(kind);
+  if(to===curPhase().kind||GOALOK===to)return false;
+  goalConfirm(kind,then,preset);
+  return true;
+}
+/* The quick plan asks "what are we doing with weight?" — the answer is
+   offered as a change of goal once the plan builder is open, not made. */
+function goalAskLater(kind){
+  if(phaseKindFor(kind)===curPhase().kind)return;
+  setTimeout(function(){goalConfirm(kind)},0);
+}
+
+/* The diet break, confirmed: 1 or 2 weeks at maintenance, then the same cut. */
+let BREAKCF=0;
+function breakConfirm(){const o=breakOffer(); if(!o)return; BREAKCF=o.rec; breakDraw()}
+function breakPick(w){BREAKCF=+w||0;breakDraw()}
+function breakDraw(){
+  const o=breakOffer(); if(!o)return closeSheet();
+  const g=foodState().goals||{}, m=goalPreview('maintain'), day=x=>fmtDate(x,{day:'numeric',month:'short'});
+  const opt=function(w){
+    const on=BREAKCF===w;
+    return'<button class="lrow" role="radio" aria-checked="'+on+'" style="width:100%;text-align:left;min-height:44px;padding:10px 12px;border-radius:12px;margin-top:8px;background:var(--ctl);border:1.5px solid '+(on?'var(--fg)':'transparent')+'" onclick="breakPick('+w+')">'+
+      '<div class="grow"><b class="sm">'+esc(t('food.brWeeks',{n:w}))+'</b>'+(w===o.rec?' <span class="pill" style="font-size:11px">'+esc(t('food.brRec'))+'</span>':'')+
+      '<div class="tiny muted" style="margin-top:3px">'+esc(t('food.dbSub',{last:day(addDays(today(),7*w-1)),start:day(addDays(today(),7*w))}))+'</div></div></button>';
+  };
+  const kc=m.mine?t('food.gcMine',{a:fnum(g.kcal||0)}):(m.kcalTo&&g.kcal&&m.kcalTo!==g.kcal?t('food.dbKcal',{a:fnum(g.kcal),m:fnum(m.kcalTo)}):'');
+  sheet('<h3 id="breakcf">'+esc(t('food.dbTitle'))+'</h3>'+
+    '<div role="radiogroup" aria-label="'+esc(t('food.dbTitle'))+'" style="margin-top:4px">'+o.weeks.map(opt).join('')+'</div>'+
+    (kc?'<p class="sm" style="margin-top:12px"><b>'+esc(kc)+'</b></p>':'')+
+    '<p class="tiny dim" style="margin:8px 0 0">'+esc(t('food.dbAdvice'))+'</p>'+
+    '<div class="row" style="margin-top:16px"><button class="btn grow" onclick="closeSheet()">'+esc(t('food.gcCancel'))+'</button>'+
+    '<button class="btn grow primary" onclick="breakDo()">'+esc(t('food.dbOk'))+'</button></div>');
+}
+function breakDo(){
+  const w=BREAKCF; BREAKCF=0; closeSheet();
+  if(!dietBreak(w))return;
+  render();toast(t('food.gcDoneBr',{n:w,next:t('food.gk_cut')}),{kind:'info'});
+}

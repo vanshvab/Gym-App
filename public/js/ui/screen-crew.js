@@ -6,16 +6,24 @@
 /* ============================================================
    SCREEN: crew
    ============================================================ */
-let CREW='feed', CREWDATA={}, CREWBUSY={}, CREWERR={}, CHAT=null;
+let CREWDATA={}, CREWBUSY={}, CREWERR={}, CHAT=null;
+/* Which of Feed / Chats / Friends / Together is open: a view choice, kept
+   through viewOf / viewSet (core/view.js) so it is still the one open after
+   iOS stops the app in the background (CLAUDE.md, State). Read with crewTab(),
+   kept with crewSet() — setCrew() keeps it and opens it. */
+const CREW_TABS=['feed','chats','friends','invites'];
+function crewTab(){const v=viewOf('crew.tab','feed');return CREW_TABS.indexOf(v)>=0?v:'feed'}
+function crewSet(k){return viewSet('crew.tab',CREW_TABS.indexOf(k)>=0?k:'feed')}
 function viewCrew(){
   if(!signedIn())return'<div class="empty crewin"><b>'+esc(t('crew.needAccount'))+'</b>'+
     '<p class="sm">'+esc(t('crew.needAccountWhy'))+'</p>'+
     '<button class="btn primary" onclick="authSheet()">'+esc(t('crew.signIn'))+'</button></div>';
+  const tab=crewTab();
   let h=crewSeg();
   h+=pushNudge();
-  const d=CREWDATA[CREW];
+  const d=CREWDATA[tab];
   if(d===undefined){
-    if(!CREWBUSY[CREW]){CREWBUSY[CREW]=1;setTimeout(loadCrew,0)}
+    if(!CREWBUSY[tab]){CREWBUSY[tab]=1;setTimeout(loadCrew,0)}
     return h+uiSkel(4);
   }
   /* Design audit V10: the reason, and a way to try again without leaving. */
@@ -24,19 +32,19 @@ function viewCrew(){
      says so; a server that answered with an error says what api() made of it
      (data/api.js: the server's problem, too slow, or its own refusal). */
   if(d===null){
-    const e=CREWERR[CREW]||{}, net=e.code==='offline'||(e.code==='unreachable'&&!e.status);
+    const e=CREWERR[tab]||{}, net=e.code==='offline'||(e.code==='unreachable'&&!e.status);
     return h+'<div class="empty crewoff" data-why="'+(net?'net':'server')+'"><p class="sm">'+
-      esc(net?t('crew.offline'):(e.message||t('net.server')))+'</p>'+uiBtn(t('crew.retry'),'setCrew(CREW)','primary')+'</div>';
+      esc(net?t('crew.offline'):(e.message||t('net.server')))+'</p>'+uiBtn(t('crew.retry'),'setCrew(crewTab())','primary')+'</div>';
   }
-  /* The beta draws the Clean look (ui/crew-look.js, Ivan 13 Dec); the classic design draws these.
-     Feed and Together keep their content inside the look's root (its 44 px taps). */
-  const clean=crewLook()==='clean', wrap=function(x){return clean?'<div class="cl-root cl-clean">'+x+'</div>':x};
+  /* The Clean look (ui/crew-look.js, Ivan 13 Dec). Feed and Together keep their content inside the
+     look's root (its 44 px taps). */
+  const wrap=function(x){return '<div class="cl-root cl-clean">'+x+'</div>'};
   /* The Feed: the server's copy of who sees your workouts kept in step, and the
      question asked the first time it opens (visFirstAsk, below). */
-  if(CREW==='feed'){visPush();visFirstAsk();return h+wrap(renderFeed(d))}
-  if(CREW==='friends')return h+(clean?clFriends(d):renderFriends(d));
-  if(CREW==='invites')return h+wrap(renderInvites(d));
-  return h+(clean?clChats(d):renderChats(d));
+  if(tab==='feed'){visPush();visFirstAsk();return h+wrap(renderFeed(d))}
+  if(tab==='friends')return h+clFriends(d);
+  if(tab==='invites')return h+wrap(renderInvites(d));
+  return h+clChats(d);
 }
 /* Feed / Chats / Friends / Together stays at the top while the list scrolls
    (Ivan, 21 Dec: «Оцей блок має закріплюватись при скролі»): the kit's pinned
@@ -46,24 +54,24 @@ function viewCrew(){
    the switch's name for the tests and the probes. */
 function crewSeg(){
   const tabs=[['feed','crew.tab.feed'],['chats','crew.tab.chats'],['friends','crew.tab.friends'],['invites','crew.tab.invites']];
-  let h=uiScope({key:'crew.tab',id:'crew',items:tabs.map(function(x){return[x[0],t(x[1])]}),cur:CREW,label:t('crew.tabs'),act:'setCrew({v})'});
+  let h=uiScope({key:'crew.tab',id:'crew',items:tabs.map(function(x){return[x[0],t(x[1])]}),cur:crewTab(),label:t('crew.tabs'),act:'setCrew({v})'});
   h=h.replace('class="k-seg ','class="k-seg crewseg ');
   tabs.forEach(function(x){const b=badge(pulseOf(x[0]));
     if(b)h=h.replace('<span class="k-slb">'+esc(t(x[1]))+'</span></button>','<span class="k-slb">'+esc(t(x[1]))+'</span>'+b+'</button>')});
   return h;
 }
-function setCrew(k){CREW=k;CREWDATA[k]=undefined;delete CREWBUSY[k];CHAT=null;if(k==='feed'&&!FIND.busy)FIND.data=undefined;render()}
+function setCrew(k){k=crewSet(k);CREWDATA[k]=undefined;delete CREWBUSY[k];CHAT=null;if(k==='feed'&&!FIND.busy)FIND.data=undefined;render()}
 /* Beside the title on the Feed: Find athletes (the person with a plus). */
 function crewHeadRight(){
-  if(!signedIn()||CREW!=='feed')return'';
+  if(!signedIn()||crewTab()!=='feed')return'';
   return'<button type="button" class="iconbtn fa-head" aria-label="'+esc(t('crew.find.title'))+'" onclick="findOpen()">'+icon('userPlus',22)+'</button>';
 }
 async function loadCrew(){
-  const k=CREW;
+  const k=crewTab();
   const route={feed:'feed',friends:'friends',invites:'invites',chats:'messages'}[k];
   try{CREWDATA[k]=await api(route);CREWERR[k]=null}catch(e){CREWDATA[k]=null;CREWERR[k]=e}
   delete CREWBUSY[k];
-  if(CREW===k)renderBg();
+  if(crewTab()===k)renderBg();
   if(CREWDATA[k])safNoticeCheck();
 }
 
@@ -117,7 +125,7 @@ function feedCard(w){
       '<span class="fwhen">'+esc(feedWhen(w))+'</span></div>'+menu+'</div>'+
     /* The body of the card is one button: it opens the post (Ivan, 15 Dec:
        «Екран 1, як у Hevy»). Spans only inside, so it stays valid in a button. */
-    '<button type="button" class="fopen" aria-label="'+esc(t('crew.post.open',{title:w.title||t('crew.workout')}))+'" onclick="postOpen(\''+esc(w.id)+'\')">'+
+    '<button type="button" class="fopen" aria-label="'+esc(t('crew.post.open',{title:w.title||t('crew.workout')}))+'" onclick="feedTap(event,\''+esc(w.id)+'\')">'+
     '<span class="ftrow"><span class="ftitle grow">'+(w.title?usr(w.title):esc(t('crew.workout')))+'</span>'+
       (w.prs>0?'<span class="fpr">'+icon('star',12)+esc(t('crew.nPrs',{n:w.prs}))+'</span>':'')+'</span>'+
     (w.meso?'<span class="fmeso">'+usr(w.meso)+(w.week?' · W'+(+w.week):'')+'</span>':'')+
@@ -400,7 +408,7 @@ function visTeenTap(on){visSet(visOf(),on==='1');visSheet(false)}
 function visFirstAsk(){
   if(VISASKED||visAnswered()||!signedIn())return;
   VISASKED=true; VISPICK='all'; VISTEEN=false;
-  setTimeout(function(){if(CREW==='feed'&&!visAnswered())visSheet(true)},0);
+  setTimeout(function(){if(crewTab()==='feed'&&!visAnswered())visSheet(true)},0);
 }
 /* Settings → Privacy: one row that says the choice and opens it. */
 function visRow(){
@@ -523,56 +531,83 @@ function commCount(id,n){
   if(w)w.comments=n;
 }
 
+/* Double tap to like (Ivan, 21 Dec: «Нам теж потрібно лайкати подвійним
+   тапом.», as Hevy and Instagram do). A double tap on the card's body likes
+   it and only ever likes: a second double tap on a liked post plays the heart
+   again and changes nothing. The like itself is toggleLike, the same call the
+   heart button makes, so the count, the server and the heart are one rule.
+
+   The body is also the button that opens the post, and a tap that opens a
+   screen cannot be taken back: the post would already be on screen when the
+   second tap lands. So the body's single tap waits FEED_DBL_MS for a second
+   one before it opens — the way iOS itself tells a tap from a double tap — and
+   only there: the heart, comment, message, ⋯ and every other control answer at
+   once. A tap from the keyboard or a switch (click detail 0) opens at once too.
+   FEED_DBL_MS is a feel of the interface, not a number the logic decides with. */
+const FEED_DBL_MS=250;
+let FEED_TAP=null;                        // the body tap waiting for a second one: {id, timer}
+const FEED_LIKING={};                     // ids whose like or unlike is on its way to the server
+function feedTap(ev,id){
+  const p=FEED_TAP;
+  if(p&&p.id===id){clearTimeout(p.timer);FEED_TAP=null;feedDblLike(id);return}
+  if(p)clearTimeout(p.timer);
+  if(!ev||!ev.detail){FEED_TAP=null;postOpen(id);return}
+  FEED_TAP={id:id,timer:setTimeout(function(){
+    FEED_TAP=null;
+    /* opened only while the feed it was tapped in is still the screen */
+    if(feedHeartBtn(id))postOpen(id);
+  },FEED_DBL_MS)};
+}
+function feedDblLike(id){
+  if(typeof haptic==='function')haptic('ok');
+  const w=((CREWDATA.feed||{}).feed||[]).find(function(f){return f.id===id});
+  if(!w||w.liked||FEED_LIKING[id]){feedPop(id,true);return}
+  toggleLike(id,true);
+}
+function feedHeartBtn(id){return document.querySelector('.fcard[data-w="'+String(id).replace(/["\\]/g,'')+'"] .ffoot .fact')}
+/* The like's motion (Ivan, 21 Dec, of the variants: «Давай лайк першим
+   варіантом поки зробимо» — v2 «Pop»; and «Взагалі не зафарбовуй»). Only the
+   heart's own drawing moves, around its middle, and nothing is drawn around
+   it; the liked heart stays an outline in the liked colour. A like: the colour
+   turns at once, the heart grows to 1.25, dips to 0.95 and settles, 420 ms. An
+   unlike: grey at once, a small press to 0.86 and back, 200 ms. With
+   reduce-motion only the state changes. The colour and the pressed state are
+   set on the button the moment it is tapped; the server's answer redraws the
+   card once the motion is over, so the redraw does not cut it short. */
+const FEED_POP={dur:420,kf:[
+  {transform:'scale(1)',easing:'cubic-bezier(.2,.9,.3,1)'},
+  {transform:'scale(1.25)',offset:.36,easing:'cubic-bezier(.45,0,.35,1)'},
+  {transform:'scale(.95)',offset:.68,easing:'cubic-bezier(.45,0,.35,1)'},
+  {transform:'scale(1)'}]};
+const FEED_UNPOP={dur:200,kf:[
+  {transform:'scale(1)',easing:'cubic-bezier(.4,0,.6,1)'},
+  {transform:'scale(.86)',offset:.45,easing:'cubic-bezier(.3,0,.3,1)'},
+  {transform:'scale(1)'}]};
+function feedPop(id,on){
+  const b=feedHeartBtn(id); if(!b)return null;
+  b.classList.toggle('on',on);b.classList.toggle('warm',on);b.setAttribute('aria-pressed',on?'true':'false');
+  const svg=b.querySelector('svg');
+  if(on)svg.setAttribute('stroke-width','2');else svg.setAttribute('stroke-width','1.75');
+  if(!svg.animate||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))return null;
+  svg.style.transformOrigin='50% 50%';
+  const m=on?FEED_POP:FEED_UNPOP;
+  return svg.animate(m.kf,{duration:m.dur});
+}
 async function toggleLike(id,on){
+  if(FEED_LIKING[id])return;
+  FEED_LIKING[id]=1;
+  const motion=feedPop(id,on);
   try{
     await api('likes',{method:on?'POST':'DELETE',body:{workout_id:id}});
     const w=(CREWDATA.feed.feed||[]).find(x=>x.id===id);
     if(w){w.liked=on;w.likes=(w.likes||0)+(on?1:-1);if(w.likes<0)w.likes=0}
-    render();
   }catch(e){toast(e.message)}
+  if(motion)await motion.finished.catch(function(){});
+  delete FEED_LIKING[id];
+  renderBg();                             // after an await: a redraw nobody tapped for (CLAUDE.md)
 }
 
 /* ---------- friends ---------- */
-function renderFriends(d){
-  if(typeof clInvPrefetch==='function')clInvPrefetch();
-  const fr=d.friends||[];
-  const inc=fr.filter(f=>f.status==='pending'&&f.incoming);
-  const out=fr.filter(f=>f.status==='pending'&&!f.incoming);
-  const ok=fr.filter(f=>f.status==='accepted');
-  let h='<div class="card"><div class="spread"><div class="grow">'+
-    '<div class="tiny dim">'+esc(t('crew.yourHandle'))+'</div><b class="sm">@'+esc(CL().user.handle)+'</b></div>'+
-    '<button class="btn sm fadd" onclick="addFriendPrompt()">'+esc(t('crew.addFriend'))+'</button></div>'+
-    '<button class="btn block frshare" onclick="shareInvite()">'+icon('send',18)+esc(t('crew.shareLink'))+'</button>'+
-    '<p class="tiny muted frnote">'+esc(t('crew.shareWhy'))+'</p></div>';
-  /* A person is one kit row: avatar, name and @handle that shorten with an ellipsis, and the actions on the
-     right that never shrink or cover the text (a long name or code used to run under "Message"). Only the name
-     and handle are ever drawn - never an email (test/friends-privacy.test.js). */
-  const who=f=>({pic:avaFor(f.handle,f.name,f.ava,'fava-lg'),label:esc(f.name),sub:'@'+esc(f.handle),raw:true,cls:'crewrow'});
-  const more=(f,friend)=>'<button class="iconbtn" aria-label="'+esc(t('crew.more'))+'" onclick="safMore({handle:\''+esc(f.handle)+'\','+
-    (friend?'name:\''+esc(f.name).replace(/'/g,'')+'\',':'')+'kind:\'user\''+(friend?',friend:true':'')+'})">'+icon('more',16)+'</button>';
-  h+=followAsks(d)+chatAsks(d);
-  if(ok.length)h+=uiList([uiRow({label:esc(t('compete.open')),raw:true,sub:esc(t('compete.openSub')),pic:uiPic('star'),onclick:'cpOpen()',chev:true,cls:'cp-entry'})]);   // friend competitions (ui/screen-compete.js)
-  if(inc.length)h+='<div class="sectitle frsec">'+esc(t('crew.requestsIn'))+'</div>'+uiList(inc.map(f=>uiRow(Object.assign(who(f),{cls:'crewrow req',
-    end:more(f,false)+'<span class="reqact"><button class="btn sm primary" onclick="respondFriend(\''+esc(f.handle)+'\',true)">'+esc(t('crew.accept'))+'</button>'+
-      '<button class="btn sm ghost" onclick="respondFriend(\''+esc(f.handle)+'\',false)">'+esc(t('crew.decline'))+'</button></span>'}))));
-  if(ok.length)h+='<div class="sectitle frsec">'+esc(t('crew.friendsTitle'))+'</div>'+uiList(ok.map(f=>uiRow(Object.assign(who(f),{
-    end:'<button class="btn sm" onclick="openChat(\''+esc(f.handle)+'\')">'+esc(t('crew.message'))+'</button>'+more(f,true)}))));
-  if(out.length)h+='<div class="sectitle frsec">'+esc(t('crew.requestsOut'))+'</div>'+uiList(out.map(f=>uiRow(Object.assign(who(f),{
-    end:'<span class="pill">'+esc(t('crew.waiting'))+'</span>'}))));
-  if(!fr.length)h+='<div class="empty"><b>'+esc(t('crew.noFriends'))+'</b><p class="sm">'+esc(t('crew.noFriendsHow'))+'</p></div>';
-  /* Who is blocked, behind a tap; and, for the owner only, the reports to act on. */
-  const extra=[];
-  if(d.reports!=null)extra.push(uiRow({label:esc(t('crew.reports')),raw:true,value:String(d.reports),chev:true,onclick:'safReports()',cls:'safreports'}));
-  if(d.blocked)extra.push(uiRow({label:esc(t('crew.blockedList')),raw:true,value:String(d.blocked),chev:true,onclick:'safBlockedSheet()',cls:'safblocked'}));
-  if(extra.length)h+='<div class="safrows">'+uiList(extra)+'</div>';
-  return h;
-}
-function addFriendPrompt(pre){
-  sheet('<h3>'+esc(t('crew.addTitle'))+'</h3><label class="field"><span>'+esc(t('crew.handle'))+'</span>'+
-    '<input type="text" id="fr_h" placeholder="'+esc(t('crew.handlePh'))+'" autocapitalize="off" value="'+esc(pre||'')+'"></label>'+
-    '<button class="btn block primary" onclick="addFriend()">'+esc(t('crew.sendRequest'))+'</button>'+
-    '<div id="fr_msg" class="tiny muted center"></div>');
-}
 /* ---------- invite by link ----------
    "Share your link" gives the personal invite link (?inv=<token>, ui/crew-look.js
    clInvUrl): whoever opens it and says yes is a friend at once, with nothing
@@ -721,7 +756,7 @@ async function safSend(reason,el){
     await uiBusy(el,()=>api('reports',{method:'POST',body:{kind:o.kind,id:o.kind==='user'?o.handle:o.id,reason:reason}}));
     if(SAF!==o)return;
     safHideLocal(o);
-    if((o.kind==='workout'&&CREW==='feed')||o.kind==='comment')renderBg();
+    if((o.kind==='workout'&&crewTab()==='feed')||o.kind==='comment')renderBg();
     sheet('<div class="safsheet safthanks">'+uiStack('<h3>'+esc(t('crew.done'))+'</h3>','<p class="sm">'+esc(t('crew.reported'))+'</p>',
       uiBtn(t('crew.block',{h:o.handle}),'safBlockAsk()','danger'),uiBtn(t('crew.done'),'safDone()','primary'))+'</div>');
   }catch(e){toast(safErr(e),{kind:'warn'})}
@@ -744,7 +779,7 @@ async function safBlock(h){
     if(typeof haptic==='function')haptic('ok');
     /* Out of their conversation, and every list redrawn without them. */
     if(CHAT&&CHAT.handle===h){CHAT=null;NAV=[];}
-    CREWDATA={};setCrew(CREW);if(typeof pulse==='function')pulse();
+    CREWDATA={};setCrew(crewTab());if(typeof pulse==='function')pulse();
   }catch(e){toast(safErr(e),{kind:'warn'})}
 }
 async function safBlockedSheet(){
@@ -763,7 +798,7 @@ async function safUnblock(h,el){
     toast(t('crew.unblocked',{h:h}));
     CREWDATA.friends=undefined;delete CREWBUSY.friends;
     safBlockedSheet();
-    if(CREW==='friends')render();
+    if(crewTab()==='friends')render();
   }catch(e){toast(safErr(e),{kind:'warn'})}
 }
 /* The owner's queue: what was reported, by whom, about whom, and the copy of
@@ -817,7 +852,7 @@ async function safPhoto(kind,ref,action,el){
     await uiBusy(el,()=>api('reports/photo',{method:'POST',body:{kind:kind,ref:ref,action:action}}));
     CREWDATA.friends=undefined;delete CREWBUSY.friends;
     safReports();
-    if(CREW==='friends')render();
+    if(crewTab()==='friends')render();
   }catch(e){toast(safErr(e),{kind:'warn'})}
 }
 async function safResolve(id,action,el){
@@ -826,7 +861,7 @@ async function safResolve(id,action,el){
     await (el?uiBusy(el,go):go());
     CREWDATA.friends=undefined;delete CREWBUSY.friends;
     safReports();
-    if(CREW==='friends')render();
+    if(crewTab()==='friends')render();
   }catch(e){toast(safErr(e),{kind:'warn'})}
 }
 
@@ -884,15 +919,6 @@ function safModErr(e){
 }
 
 /* ---------- messages ---------- */
-function renderChats(d){
-  const th=d.threads||[];
-  if(!th.length)return'<div class="empty"><b>'+esc(t('crew.noChats'))+'</b><p class="sm">'+esc(t('crew.noChatsHow'))+'</p></div>';
-  return'<div class="card">'+th.map(x=>
-    '<div class="lrow"><button class="grow thrbtn" onclick="openChat(\''+esc(x.handle)+'\')">'+
-    '<span class="nm sm">'+usr(x.name||x.handle)+'</span>'+
-    '<div class="tiny dim">'+(x.last_body?usr(String(x.last_body).slice(0,52)):'—')+'</div></button>'+
-    badge(x.unread)+'</div>').join('')+'</div>';
-}
 /* A thread. From the list, or from a link that started the app, it opens over
    the chat list, so Back is the list. From a notice tapped while the app was
    somewhere (`over`: the push, the banner inside the app) it opens over that
@@ -907,7 +933,7 @@ async function openChat(handle,over){
   if(over){
     if(NAV.length&&NAV[NAV.length-1].screen==='chat')NAV.pop();
     NAV.push(typeof navEntry==='function'?navEntry('chat',{}):{screen:'chat',params:{}});
-  }else{TAB='me';CREW='chats';NAV=[{screen:'crew',params:{}},{screen:'chat',params:{}}]}
+  }else{TAB='me';crewSet('chats');NAV=[{screen:'crew',params:{}},{screen:'chat',params:{}}]}
   render();
   try{c.data=await api('messages?with='+encodeURIComponent(handle))}catch(e){c.data=null}
   if(CHAT!==c)return;                  // left, or another thread opened, while this one loaded
@@ -923,9 +949,6 @@ function closeChat(){back()}
    block with a single tail, a time appears where a run ends rather than
    under every line, and the day is named once above the first message of it.
    Anything else turns four words into four cards. */
-function chatWhen(ts){
-  return new Date(ts).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});
-}
 function chatDay(ts){
   const d=new Date(ts), now=new Date(), y=new Date(Date.now()-86400000);
   const same=(a,b)=>a.toDateString()===b.toDateString();
@@ -945,33 +968,8 @@ function chatRuns(ms){
       day:(!pv||new Date(pv.at).toDateString()!==new Date(m.at).toDateString())?chatDay(m.at):null};
   });
 }
-function viewChat(){
-  if(crewLook()==='clean')return clChat();
-  const d=CHAT.data;
-  /* A conversation is a full screen of its own, like every messenger's: its
-     own header with Back, the thread scrolling in the middle and the field on
-     the bottom edge — directly over the keyboard when it is open. It is
-     pinned to the VISIBLE part of the screen (chatFit), so iOS opening the
-     keyboard cannot push the field into the middle of the page with the tab
-     bar floating over a black gap, which is what a page-flow chat did. */
-  let h='<div class="chatv" id="chatv"><div class="chathead">'+
-    '<button class="iconbtn plain chatback" aria-label="'+esc(t('crew.tab.chats'))+'" onclick="back()">'+icon('back',22)+'</button>';
-  if(d===undefined)return h+'</div>'+uiWait(t('crew.loading'))+'</div>';
-  if(d===null)return h+'</div><p class="muted sm center commoff">'+esc(t('crew.noNet'))+'</p></div>';
-  h+='<div class="grow chatwho"><b>'+usr(d.with.name)+'</b><span>@'+usr(d.with.handle)+'</span></div>'+
-    '<button class="iconbtn plain" aria-label="'+esc(t('crew.more'))+'" onclick="safMore({handle:\''+esc(d.with.handle)+'\',kind:\'user\'})">'+icon('more',22)+'</button></div>';
-  /* Messages still on their way out are shown in place, greyed, so the thread
-     answers immediately and a slow network is visible rather than silent. */
-  h+='<div class="thread" id="thread">'+chatThread()+'</div>';
-  if(chatClosed())return h+chatClosedNote()+'</div>';
-  h+='<div class="composer"><textarea id="msg_in" rows="1" maxlength="2000" aria-label="'+esc(t('a11y.message'))+'" '+
-     'placeholder="'+esc(t('crew.writeMessage'))+'" oninput="chatGrow(this)" '+
-     'onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();sendMsg()}">'+
-     esc(CHAT.draft||'')+'</textarea>'+
-     '<button class="btn primary send" aria-label="'+esc(t('crew.send'))+'" onpointerdown="event.preventDefault()" onclick="sendMsg()">'+
-     icon('send',18)+'</button></div></div>';
-  return h;
-}
+/* A conversation: a full screen of its own, drawn by the Clean look (ui/crew-look.js). */
+function viewChat(){return clChat()}
 /* Pin the conversation to what is actually visible. On an iPhone the keyboard
    shrinks the visual viewport and scrolls it; the layout viewport (which a
    fixed element follows) stays put. So the box takes the visible rectangle's
@@ -997,22 +995,7 @@ function chatRefit(){
 }
 /* The messages alone, so a live update can redraw them without touching the
    box being typed into. */
-function chatThread(){
-  if(crewLook()==='clean')return clThread();
-  let h='';
-  const d=CHAT.data, all=(d.messages||[]).concat(CHAT.pending||[]);
-  if(!all.length)h+='<p class="muted sm center chatquiet">'+esc(t('crew.quiet'))+'</p>';
-  chatRuns(all).forEach(function(r){
-    if(r.day)h+='<div class="bubt">'+esc(r.day)+'</div>';
-    const side=r.m.mine?'me':'you';
-    const pos=r.first&&r.last?'solo':(r.first?'top':(r.last?'end':'mid'));
-    h+='<div class="bub '+side+' '+pos+(r.first?' first':'')+(r.last?' tail':'')+'"'+
-      (r.m.pending?' data-pend="1"':'')+'>'+usr(r.m.body)+'</div>';
-    if(r.last)h+='<div class="bubw'+(r.m.mine?'':' you')+(r.m.pending?' pend':'')+'">'+
-      (r.m.pending?uiWaitIn(t('crew.sending')):esc(chatWhen(r.m.at)))+'</div>';
-  });
-  return h;
-}
+function chatThread(){return clThread()}
 /* The box grows with the text instead of scrolling a single line. */
 function chatGrow(el){
   if(CHAT)CHAT.draft=el.value;

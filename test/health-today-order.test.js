@@ -66,7 +66,7 @@ async function run(o){
   {
     const {P,pg,touch,box,drag}=await run({lang:'uk'});
     await pg.evaluate(ALL+HOME);await P.settled();
-    must(await P.value('ndOn()'),'the new design is off, so there is no Health strip');
+    must(await P.value("!!document.querySelector('button[data-tab=\"health\"]')"),'no Health tab is drawn, so there is no Health strip');
     must(await P.value('msIsDue()'),'the measurements are not due in the fixture, so their tile cannot be checked');
     must(await P.value('hasCycle()'),'no cycle in the fixture, so its tile cannot be checked');
     must(await P.value('!!healthNextDay()'),'the fixture has no next workout, so the workout tile cannot be checked');

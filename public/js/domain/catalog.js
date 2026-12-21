@@ -208,6 +208,11 @@ const AXES={
      renegade    the renegade row is a one-arm row held in a plank: the
                  obliques, like the one-arm presses.
      snatches    the power and hang snatch book the quads, like the snatch.
+     band ext.   the band back extension books the hamstrings beside the
+                 glutes: nothing straps the hips, so the trunk rises partly
+                 by hip extension, as on the 45-degree bench (the back
+                 extension rule above); only the lumbar machine, hips
+                 strapped, is the erectors alone.
                  Test: test/catalogue-review-1221.test.js.
    @source S24 */
 const CAT=[
@@ -467,7 +472,7 @@ const CAT=[
  X('Cable Skull Crusher',['triceps'],[],'cable','isolation'),
  X('Tate Press',['triceps'],[],'dumbbell','isolation',{rirMin:1}),
  X('Dumbbell Kickback',['triceps'],[],'dumbbell','isolation'),
- X('Cable Kickback',['triceps'],[],'cable','isolation'),
+ X('Cable Triceps Kickback',['triceps'],[],'cable','isolation',{id:'s_cable_kickback',was:'Cable Kickback'}),
  X('Bench Dip',['triceps'],['chest'],'bodyweight','compound'),
  X('Triceps Dip',['chest','triceps'],['fdelt'],'bodyweight','compound'),
  X('Machine Triceps Dip',['triceps'],['chest'],'machine','compound'),
@@ -513,8 +518,8 @@ const CAT=[
  X('Kettlebell Goblet Squat',['quads'],['glutes'],'kettlebell','compound'),
  X('Dumbbell Sumo Squat',['quads'],['glutes','adduct'],'dumbbell','compound',{id:'s_sumo_squat',was:'Sumo Squat'}),
  X('Dumbbell Lunge',['quads'],['glutes'],'dumbbell','compound'),
- X('Walking Lunge',['quads'],['glutes'],'dumbbell','compound'),
- X('Reverse Lunge',['quads'],['glutes'],'dumbbell','compound'),
+ X('Dumbbell Walking Lunge',['quads'],['glutes'],'dumbbell','compound',{id:'s_walking_lunge',was:'Walking Lunge'}),
+ X('Dumbbell Reverse Lunge',['quads'],['glutes'],'dumbbell','compound',{id:'s_reverse_lunge',was:'Reverse Lunge'}),
  X('Dumbbell Split Squat',['quads'],['glutes'],'dumbbell','compound'),
  X('Front Foot Elevated Split Squat',['quads'],['glutes'],'dumbbell','compound'),
  X('Dumbbell Step Up',['quads'],['glutes'],'dumbbell','compound'),
@@ -663,7 +668,7 @@ const CAT=[
  X('Full Can Raise',['cuff'],['sdelt'],'dumbbell','isolation'),
  X('Jefferson Curl',['erectors'],['hams'],'dumbbell','isolation',{rirMin:2}),
  X('Seated Good Morning',['erectors'],['hams','glutes'],'barbell','compound',{rirMin:1}),
- X('Band Back Extension',['erectors'],['glutes'],'band','isolation'),
+ X('Band Back Extension',['erectors'],['glutes','hams'],'band','isolation'),
  X('Seated Tibialis Raise',['tibialis'],[],'plate','isolation'),
  X('Tib Bar Raise',['tibialis'],[],'plate','isolation'),
  /* From Hevy's library, so an import lands on a movement and the picker has it. */
@@ -938,8 +943,8 @@ const LEN1={
     'Dumbbell Squat',
     'Kettlebell Goblet Squat',
     'Dumbbell Lunge',
-    'Walking Lunge',
-    'Reverse Lunge',
+    'Dumbbell Walking Lunge',
+    'Dumbbell Reverse Lunge',
     'Dumbbell Split Squat',
     'Front Foot Elevated Split Squat',
     'Smith Machine Split Squat',
