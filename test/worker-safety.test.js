@@ -209,6 +209,25 @@ t('more than 30 reports a day from one person is refused',async()=>{
   is((await W.call('POST','reports',{kind:'user',id:'one_more',reason:'spam'},a)).status,429);
 });
 
+/* Ivan, 21 Dec: his main account and a backup both act on reports. The
+   secret holds several ids separated by commas (worker/admin.js ownerIds);
+   the stand's ids are u1, u2 … so u1 is a real prefix of u10. */
+t('two owners in OWNER_USER_ID both see the reports; blanks and a trailing comma ignored; ",," nobody; a prefix never',async()=>{
+  const W=await world(), o=W.owner('owner'), a=W.user('anna');
+  for(let i=0;i<7;i++)W.user('p'+i);
+  const ten=W.user('tenth');
+  is([o.id,ten.id],['u1','u10'],'the stand\'s ids');
+  const setOwners=v=>{W.env.OWNER_USER_ID=v};
+  const q=async who=>(await W.call('GET','reports',undefined,who)).status;
+  setOwners(o.id);is([await q(o),await q(a)],[200,403],'one id');
+  setOwners(o.id+','+a.id);is([await q(o),await q(a),await q(ten)],[200,200,403],'two ids');
+  setOwners('  '+o.id+' ,  '+a.id+'  ');is([await q(o),await q(a)],[200,200],'"a, b" with blanks');
+  setOwners(a.id+',');is([await q(a),await q(o)],[200,403],'a trailing comma');
+  for(const v of [',,','',' , ']){setOwners(v);is([await q(o),await q(a),await q(ten)],[403,403,403],JSON.stringify(v)+' made someone the owner')}
+  setOwners(o.id);is(await q(ten),403,'u10 passed for the owner u1');
+  setOwners(ten.id);is([await q(ten),await q(o)],[200,403],'u1 passed for the owner u10');
+});
+
 t('no owner configured: nobody is the owner',async()=>{
   const W=await boot({}), a=W.user('owner');
   is((await W.call('GET','reports',undefined,a)).status,403);
