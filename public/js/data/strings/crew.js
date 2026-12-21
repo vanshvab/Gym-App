@@ -12,6 +12,7 @@ strings('crew',{
   'tab.chats':  ['Chats', 'Чати'],
   'tab.friends':['Friends', 'Друзі'],
   'tab.invites':['Together', 'Разом'],
+  tabs:         ['Friends sections', 'Розділи друзів'],
   feedEmpty:    ['Feed is empty', 'Стрічка порожня'],
   feedEmptyHow: ["Your workouts and your friends' will appear here. Add someone on the Friends tab.",
                  'Тут зʼявляться твої тренування й тренування друзів. Додай когось у вкладці «Друзі».'],

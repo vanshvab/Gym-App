@@ -86,7 +86,7 @@ function overlaps(){
       ST.settings.newDesign=true; const beta=viewCrew(), bl=crewLook();
       return{cl:cl,bl:bl,classicIsOld:classic.indexOf('cl-root')<0&&classic.indexOf('crewrow')>=0,
         betaIsClean:beta.indexOf('cl-root cl-clean')>=0&&beta.indexOf('crewrow')<0,
-        noSwitch:beta.split('role="tablist"').length-1}})()`);
+        noSwitch:(beta.match(/role="tablist" aria-label="[^"]*"/g)||[]).filter(x=>x.indexOf(t('crew.tabs'))<0).length}})()`);   // the pinned Feed / Chats / Friends / Together switch is not a look switch
     t(lang+': the classic design draws screen-crew.js as it was',()=>{is(hand.cl,'today');ok(hand.classicIsOld)});
     t(lang+': the beta draws Clean, and no look switch is left above the list',()=>{is(hand.bl,'clean');ok(hand.betaIsClean);is(hand.noSwitch,0,'switches on the page')});
 
