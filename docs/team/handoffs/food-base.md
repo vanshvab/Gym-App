@@ -1,5 +1,12 @@
 # 🍽 Food base — handoff
 
+## Search finds the food however it is typed (21 Dec 2026)
+- Ivan, 21 Dec: «чи підбирає коли ти пишеш слова з тайпу… іншу варіацію слова… люди можуть по-іншому це писати».
+- `domain/food.js`: `foodMatches` now ranks (whole name typed > whole word > word begun > inside a compound; the name's first word; list order last) and reads each query word in its other forms (`wordForms`: Ukrainian case endings, English/Norwegian plurals, Latin-typed Ukrainian/Russian, synonym groups). In the basic foods an unknown Latin word (a brand) is left out unless it is a typo; a typo still goes to "did you mean". `foodSuggest` also reads the query on the other keyboard as a food name ("jdtc" → «овес») and in the other alphabet ("gerchka", "чікен"); ties go by list order (chicken breast before chicken broth). Indexes and distances are kept per food (WeakMap, keyed by the names) — the per-keystroke work fell to about half in Chrome at 4× CPU slowdown.
+- `data/foods.js`: `FOOD_SEARCH` (letter folding, transliteration both ways, 72 synonym groups: Russian, British/American, Norwegian); `k` words added on cheddar (ost, gulost, Norvegia, Jarlsberg), walnut, oatmeal, peanut butter, heavy cream, water.
+- `test/food-search-corpus.test.js`: 262 queries in 11 kinds + 65 held-out, top-3 hit rate with thresholds (97 % / 90 % per kind / 90 % held out), exact-first checks, and the same through the running app. Before: 79 % / 77 %; after: 100 % / 100 %.
+- Open: the shop search (Open Food Facts) gets the query as typed — a typo or a wrong layout reaches it uncorrected (that is `screen-food.js`, zone foodui). "did you mean" still offers a near word for a food the base does not have ("granola" → canola oil, "курага" → chicken), as before. The oatmeal's icon is the water bottle (`foodKind` reads "with water").
+
 ## State (21 Dec 2026)
 - Shipped: PR #234 merged as `ea6c0fb19` on main (21 Dec), CI green, 17 checks. Branch commits: `1a0b15d41` the feature, `cfe79fbd2` age-16 test on local dates, `8581241a9` and `c5bfae771` merges of main, `560e73e3e` the CI fixes (ARCHITECTURE.md rows for `domain/food-crowd.js` and `worker/food-fix.js`, `worker/schema-sql.js` regenerated, the two new tables registered in `test/worker-schema.fixed.json`, whole SQL statements in `worker/food-fix.js`: one SELECT per product in a batch, fixed DELETE pairs for rollback).
 

@@ -418,7 +418,7 @@ function logBW(){
    the year of birth (age is worked out from it, so it moves on its own) is
    changed only on request. Locked lines say so and say why, rather than
    just refusing the tap. */
-const NAME_EVERY=182, SUPPORT_MAIL='vanshvab@gmail.com';
+const NAME_EVERY=182, SUPPORT_MAIL='hello@overhuman.app';
 function nameFreeFrom(){const a=ST.profile.nameAt;return a?addDays(a,NAME_EVERY):null}
 function nameLocked(){const f=nameFreeFrom();return!!(f&&f>today())}
 function meIdentity(keep){

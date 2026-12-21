@@ -95,11 +95,16 @@ Object.keys(SPEC).forEach(id=>ok(A.exById(id),'ASSUMPTION BROKEN: no catalogue e
 const sets=n=>Array.from({length:n},()=>({w:40,reps:10,done:true}));
 const one=(exId,n)=>{const v=A.volumeOf([{id:'t1',date:'2026-12-20',entries:[{exId,sets:sets(n)}]}]);return{dir:sorted(v.dir),ind:sorted(v.ind)}};
 
+/* What the rest of the review (21 Dec, test/catalogue-review-1221.test.js) changed since, on rows of
+   the table above: id → [target now, assisting now]. */
+const LATER={
+  s_power_snatch:[['glutes'],['hams','traps','sdelt','erectors','quads']]
+};
 t('36 movements count toward the muscles of the 20 Dec decision',()=>{
   is(Object.keys(SPEC).length,36,'rows in the decision: ');
   const bad=[];
-  Object.entries(SPEC).forEach(([id,s])=>{const e=A.exById(id);
-    if(set(e.pri)!==set(s[2])||set(e.sec)!==set(s[3]))bad.push(id+' is '+e.pri+' / '+e.sec+', want '+s[2]+' / '+s[3])});
+  Object.entries(SPEC).forEach(([id,s])=>{const e=A.exById(id), w=LATER[id]||[s[2],s[3]];
+    if(set(e.pri)!==set(w[0])||set(e.sec)!==set(w[1]))bad.push(id+' is '+e.pri+' / '+e.sec+', want '+w[0]+' / '+w[1])});
   is(bad,[],'');
 });
 t('a barbell row: 4 sets are back 4, and rear delts, biceps, traps and erectors 2 each',()=>{
