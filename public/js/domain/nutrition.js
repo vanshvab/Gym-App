@@ -445,7 +445,7 @@ function switchGoal(kind){
   f.phase=dietNewPhase(kind,{id:uid(),start:today(),
     startW:trendAt(trendSeries(30),today()),afterCutWeeks:cutWeeks(cur)});
   f.phase.fresh=true;                 // no rate yet, and the card says so
-  f.phase.at=Date.now();              // but the switch itself was decided now
+  f.phase.at=stampAt();              // but the switch itself was decided now
   ST.profile.goal=kind;
   phaseNote('switchGoal',f.phase,{note:'from '+cur.kind});
   retarget(); save();
@@ -493,7 +493,7 @@ function startPhase(o){
   /* The lifter decided this, just now. The stamp is what lets another
      device — or this one after a reload — tell this decision from the copy
      it still holds, instead of handing the older one back. */
-  f.phase.at=Date.now();
+  f.phase.at=stampAt();
   phaseNote('startPhase',f.phase);
   const targets=retarget(); save();
   return{phase:f.phase,targets,swapped:kind!==asked};
@@ -1329,9 +1329,9 @@ function planSource(d){
 function setPlanDay(d,isTrain){
   const m=planMarksEdit(), cut=addDays(today(),-14);
   Object.keys(m).forEach(function(k){if(k<cut)delete m[k]});
-  m[d]={on:!!isTrain,at:Date.now()};
+  m[d]={on:!!isTrain,at:stampAt()};
 }
-function clearPlanDay(d){planMarksEdit()[d]={on:null,at:Date.now()}}
+function clearPlanDay(d){planMarksEdit()[d]={on:null,at:stampAt()}}
 
 /* Targets for one day. The weekly total is unchanged — carbohydrate is
    moved off the week's rest days onto its training days, in proportion, so

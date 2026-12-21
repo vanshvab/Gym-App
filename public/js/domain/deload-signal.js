@@ -212,6 +212,6 @@ function deloadSignal(m,now){
    down, so only a new one brings the card back. false with no signal. */
 function deloadDecline(m,now){
   const sg=deloadSignal(m,now); if(!sg)return false;
-  learnState().dec[dlsDecKey(m,sg.week)]={choice:'reject',down:sg.strength.down.length,at:Date.now()};
+  learnState().dec[dlsDecKey(m,sg.week)]={choice:'reject',down:sg.strength.down.length,at:stampAt()};
   return save();
 }
