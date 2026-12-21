@@ -37,10 +37,10 @@ const EXN={
  s_bench_press:['Жим штанги лежачи','жим лежа, bench, flat bench, bb bench, bench press barbell, бенч'],
  s_incline_barbell_press:['Жим штанги на похилій лаві','жим на похилій, incline bench'],
  s_incline_dumbbell_press:['Жим гантелей на похилій лаві','incline db press, incline bench press dumbbell'],
- s_dumbbell_bench_press:['Жим гантелей лежачи','db bench, db press'],
+ s_dumbbell_bench_press:['Жим гантелей лежачи','db bench, db press, db bench press, flat dumbbell press, dumbbell chest press, жим гантелей'],   // cyr-ok search words, matched and never shown
  s_machine_chest_press:['Жим у тренажері для грудей','chest press machine, hammer press, chest press'],   // cyr-ok search words, matched and never shown
  s_cable_fly:['Зведення рук на блоках','кросовер, cable crossover, crossover, single arm cable crossover, seated chest flys cable'],
- s_pec_deck:['Зведення рук у тренажері (пек-дек)','пек дек, pec fly, butterfly, машина бабочка, fly machine, butterfly pec deck, chest fly machine, метелик, peck deck, pek dek, pack deck'],   // cyr-ok search words, matched and never shown
+ s_pec_deck:['Зведення рук у тренажері (пек-дек)','пек дек, pec fly, butterfly, машина бабочка, fly machine, butterfly pec deck, chest fly machine, метелик, peck deck, pek dek, pack deck, пендек'],   // cyr-ok search words, matched and never shown
  s_dip:['Віджимання на брусах','бруси, dips, chest dip, брусья, отжимания на брусьях'],
  s_decline_bench_press:['Жим штанги лежачи на негативній лаві','negative bench'],
  s_low_incline_barbell_press:['Жим штанги на лаві з малим нахилом','low incline bench'],

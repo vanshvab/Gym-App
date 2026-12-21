@@ -114,6 +114,7 @@ function exWords(e){
   /* the same, split once here rather than on every search of every movement */
   o.compacts=o.compact.split('|');
   o.stems=names.map(ukStem);
+  o.heads=[split(e.name)[0]].concat(uk?[split(uk[0])[0]]:[]);
   o.aliasCompact=alias.map(a=>a.replace(/ /g,''));
   _SIDX.set(e.id,o);
   return o;
@@ -411,6 +412,12 @@ function searchScore(all,words,typed,qf,fuzzy){
        it. Small on purpose — it separates a tie, it never overturns a better
        match. */
     sc+=Math.min(x.alias.length,6)*3;
+    /* The word a name starts with says what the movement IS: «жим лежачи» is
+       a press done lying, «Жим гантелей лежачи», before «Французький жим
+       лежачи», whose «жим» only describes it (the coordinator's check of
+       #272, 21 Dec). Bigger than the alias tie-break, far below a word that
+       does not match. */
+    if(x.heads.indexOf(typed[0])>=0)sc+=20;
     out.push({e,sc});
   });
   out.sort((a,b)=>b.sc-a.sc||(a.e.name<b.e.name?-1:1));

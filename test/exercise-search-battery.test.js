@@ -79,7 +79,9 @@ const BATTERY={
     ['подъем ног в висе','s_hanging_leg_raise'],['икры стоя','s_standing_calf_raise']],
   /* another name for the same movement, the gym's slang */
   synonym:[
-    ['pec deck','s_pec_deck'],['butterfly','s_pec_deck'],['метелик','s_pec_deck'],
+    ['pec deck','s_pec_deck'],
+    /* the coordinator's check of #272, 21 Dec: «пендек» is said for the pec deck too */
+    ['пендек','s_pec_deck'],['butterfly','s_pec_deck'],['метелик','s_pec_deck'],
     ['зведення в тренажері','s_pec_deck'],['зведення рук в тренажері','s_pec_deck'],['chest fly machine','s_pec_deck'],
     ['тяга нижнього блоку','s_seated_cable_row'],['тяга блоку сидячи','s_seated_cable_row'],
     ['тяга блока сидячи','s_seated_cable_row'],['seated cable row','s_seated_cable_row'],['cable row','s_seated_cable_row'],
@@ -128,6 +130,21 @@ const BATTERY={
 };
 
 let pass=0,fail=0;
+const ok0=(c,m)=>{if(c){pass++;console.log('PASS '+m)}else{fail++;console.log('FAIL '+m)}};
+/* Order, not just the first three (the coordinator's check of #272, 21 Dec).
+   «пендек» is the pec deck first, then the Pendlay row it sounds like.
+   «жим лежачи» / «жим лежа» is the barbell bench press, then the dumbbell
+   one, and the skull crusher — a «французький» press — after both. */
+{
+  const ids=q=>searchEx(q,CAT).map(e=>e.id);
+  const p=ids('пендек');
+  ok0(p[0]==='s_pec_deck'&&p.indexOf('s_pendlay_row')>0&&p.indexOf('s_pendlay_row')<3,
+    '«пендек» gives the pec deck first and the Pendlay row in the first three ('+p.slice(0,3).join(', ')+')');
+  ['жим лежачи','жим лежа'].forEach(q=>{
+    const r=ids(q), d=r.indexOf('s_dumbbell_bench_press'), k=r.indexOf('s_skull_crusher');
+    ok0(r[0]==='s_bench_press'&&d===1&&(k<0||d<k),'«'+q+'» gives the bench press, then the dumbbell bench press, the skull crusher after both ('+r.slice(0,3).join(', ')+')');
+  });
+}
 const ok=(c,m)=>{if(c){pass++;console.log('PASS '+m)}else{fail++;console.log('FAIL '+m)}};
 const REPORT=process.argv.indexOf('--report')>=0;
 let total=0,totalHit=0;
