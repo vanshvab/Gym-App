@@ -11,8 +11,9 @@ Red since 20 Dec: `test/food-entry-edit.test.js` (an «Unsaved entry» sheet ove
 main's `ai.<feature>`; Settings › Private shows copy, cycle, AI, «Read programs with AI». Settings is a screen since #224,
 so `test/consent-screen.test.js` reads the cycle switch on `#view .setpage`; `test/worker-ai-feat.test.js` expects
 `cycle:null` in a new account's answers. privacy.html dated 21 Dec.
-Open: #256 (Settings › Access and privacy, `stRow`) lists sync, AI and the rest but not the cycle's consent; once it
-lands, the cycle wants its row there (Data group, detail screen like `sync`) — a ticket for 🛡/interface with 🌸.
+Open: #256 (Settings › Access and privacy, `stRow`, landed be2219c5f) lists sync, AI and the rest but not the cycle's
+consent; the cycle wants its row there (Data group, a detail screen like `sync`, off asks first) — a visual change in
+`ui/screen-access.js` and `data/strings/access.js`, so pictures and Ivan's yes first; owner of those files with 🌸.
 
 ## 15 Dec — the cycle audit (C1–C22) and C10, branch `claude/fix-cycle`
 Cut from `wave2/health` (a7dbc113, rewrites the cycle files); rebase onto main once that merges, then ship.
