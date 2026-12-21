@@ -109,6 +109,10 @@ const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TA
 const SCREENS=[
   {id:'tab-train', go:"NAV=[];TAB='train'"},
   {id:'tab-food',  go:"NAV=[];TAB='food'"},
+  /* Diary › By hour with the meal windows on: the strip of meals with the colour key first (Ivan, 21 Dec, variant B).
+     On for this one drawing only (the wrapped render puts the switch back), and only the strip is measured: the
+     rest of the food tab stays the 'tab-food' entry's */
+  {id:'food-windows', root:'.fmstrip', go:"NAV=[];TAB='food';ST.food.view='hours';(function(){var s=mwEdit(),o=s.on,r0=render;s.on=true;render=function(){render=r0;r0.apply(this,arguments);s.on=o}})()"},
   /* the day's caffeine line under the water card (Ivan, 15 Dec): one espresso at 16:10 is in the state for this
      one drawing only — the wrapped render takes it out again once the screen is drawn — and only the line is
      measured, so the rest of the food tab stays the 'tab-food' entry's */

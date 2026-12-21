@@ -73,7 +73,9 @@ const SCREEN_OF={
      and eyes live on Health (`body` is its route in ia.md § 8), Food's on the diary */
   'nd-health':'body','nd-health-edit':'body','nd-food-log':'viewFood','nd-food-edit':'viewFood',
   /* the caffeine card (Ivan, 20 Dec): the card on the diary, its list and its gear */
-  'food-caffeine':'viewFood','sheet:caffeine':'caffeineInfo','sheet:caffeine card':'cafGear'
+  'food-caffeine':'viewFood','sheet:caffeine':'caffeineInfo','sheet:caffeine card':'cafGear',
+  /* Diary › By hour (Ivan, 21 Dec, variant B): the strip of meals with the colour key, and the key's sheet */
+  'food-windows':'viewFood','sheet:food colours':'mealKeySheet'
 };
 /* Where the tab roots and the bar live (ia.md § 1: each present tab page is a mode of its tab, drawn whole). */
 const ROOTS={viewTrain:{tab:'train',mode:'gym'},viewFood:{tab:'food',mode:'log'},viewProg:{tab:'prog',mode:'gym'},

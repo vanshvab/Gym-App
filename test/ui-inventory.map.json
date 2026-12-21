@@ -1905,6 +1905,48 @@
   "block": "viewFood",
   "view": "як є"
  },
+ "food-windows|button|Breakfast": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-windows|button|Dinner": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-windows|button|Lunch": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-windows|button|New meal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-windows|button|Snack": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-windows|button|What the colours mean": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
  "foodSearch|button|Back": {
   "tab": "food",
   "mode": "log",
@@ -6229,6 +6271,20 @@
   "mode": "log",
   "screen": "codeSheet",
   "block": "enter code",
+  "view": "як є"
+ },
+ "sheet:food colours|button|Close": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "mealKeySheet",
+  "block": "food colours",
+  "view": "як є"
+ },
+ "sheet:food colours|button|Set up": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "mealKeySheet",
+  "block": "food colours",
   "view": "як є"
  },
  "sheet:food dri|button|Close": {

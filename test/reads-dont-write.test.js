@@ -45,6 +45,8 @@ const SCREENS=[
     "{handle:'masha',name:'Masha',me:false,w:[{d:addDays(today(),-8),x:[['s_bench_press',[[80,5,0],[80,5,0]],0]]},{d:addDays(today(),-15),x:[['s_bench_press',[[77.5,5,0]],0]]},{d:today(),x:[['s_bench_press',[[82.5,5,1]],0]]}],plan:{}},"+
     "{handle:'olena',name:'Olena',me:false,w:[],plan:{}},{handle:'taras',name:'Taras',me:false,w:[],plan:{}}]},busy:false,err:false};"+
     "NAV=[]",
+  /* Diary › By hour with the meal windows on (Ivan, 21 Dec, variant B): the strip of meals and its colour key */
+  {set:"ST.food.view='hours';setMwOn(true)",go:"TAB='food';NAV=[]"},
   {set:"viewSet('compete.tab','plan');viewSet('compete.all','1');viewSet('compete.seen',addDays(weekStart(today()),-7))",go:"NAV=[{screen:'compete',params:{}}]"},
   {set:"viewSet('compete.tab','grow')",go:"NAV=[{screen:'compete',params:{}}]"},
   {set:"viewSet('compete.tab','plan');viewSet('compete.seen','open')",go:"NAV=[{screen:'compete',params:{}}]"},
@@ -52,7 +54,7 @@ const SCREENS=[
 ];
 /* Popups that need nothing set up first. */
 const POPUPS=['setSheet','appSheet','notifSheet','gymSheet','dataSheet',
-  'suppPick','phaseSheet','goalsSheet','bwSheet','msSheet','planDraftFirst','planSortSheet','caffeineInfo','cafGear','cpShareSheet'];
+  'suppPick','phaseSheet','goalsSheet','bwSheet','msSheet','planDraftFirst','planSortSheet','caffeineInfo','cafGear','cpShareSheet','mealKeySheet'];
 
 (async function(){
   /* A place set (Location), so its screen draws its whole self: switches, the line under them, Remove. */
