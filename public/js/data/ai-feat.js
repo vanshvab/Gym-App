@@ -19,15 +19,33 @@
      - the account holds a mirror (worker/consent.js, kind ai.<feature>), so
        the server refuses it too and not one request leaves;
      - aiFeatSync() at sign-in squares the two: whichever was decided later wins.
-   The feature names are the kinds the Worker's aiAsk is called with. */
+   The feature names are the kinds the Worker's aiAsk is called with.
+
+   Reading programs with AI ('import') has one record, not two: the stamped
+   ST.settings.aiImport = {v, at} that the program import asks for once and that
+   Settings › Private switches (domain/imports.js aiImportOk, ui/screen-progimport.js
+   aiImportSet). The Access screen's row reads and writes that same value through
+   aiFeatRec / aiFeatWrite, so the two switches cannot disagree (coordinator's
+   decision, 21 Dec: «one decision, two places»). */
 const AI_FEATS=['explain','weekly','swap','draft','label','supp','import'];
 /* The routes each feature is asked through (worker/index.js routes). */
 const AI_FEAT_PATH=[[/^ai\/explain\b/,'explain'],[/^ai\/weekly$/,'weekly'],[/^ai\/swap\b/,'swap'],[/^ai\/draft\b/,'draft'],
   [/^food\/label\b/,'label'],[/^ai\/supp-lookup\b/,'supp'],[/^import\/(structure|suggest|vision)\b/,'import']];
 /* The record, or null while never answered. A read only. */
 function aiFeatRec(k){
+  if(k==='import'){
+    const v=ST.settings&&ST.settings.aiImport;
+    if(typeof v==='boolean')return{on:v,at:1};   // the first version's bare answer (normalizeAiImport dates it where it arrives)
+    return v&&typeof v==='object'&&typeof v.v==='boolean'?{on:v.v,at:+v.at||1}:null;
+  }
   const m=ST.settings&&ST.settings.aiFeat, r=m&&typeof m==='object'?m[k]:null;
   return r&&typeof r==='object'&&typeof r.on==='boolean'?r:null;
+}
+/* The one place a feature's answer is written: import's goes to its own record. */
+function aiFeatWrite(k,on,at){
+  if(k==='import'){ST.settings.aiImport={v:!!on,at:at};return}
+  if(!ST.settings.aiFeat||typeof ST.settings.aiFeat!=='object')ST.settings.aiFeat={};
+  ST.settings.aiFeat[k]={on:!!on,at:at};
 }
 function aiFeatOn(k){const r=aiFeatRec(k);return r?r.on:true}
 /* A path's feature, or null for a request that is not an AI feature. */
@@ -65,8 +83,7 @@ function aiFeatGate(path){
 /* The person's answer: stamped, saved, mirrored to the account. */
 async function aiFeatSet(k,on){
   if(AI_FEATS.indexOf(k)<0)return;
-  if(!ST.settings.aiFeat||typeof ST.settings.aiFeat!=='object')ST.settings.aiFeat={};
-  ST.settings.aiFeat[k]={on:!!on,at:Date.now()};
+  aiFeatWrite(k,on,Date.now());
   save();
   await aiFeatPush(k);
 }
@@ -89,8 +106,7 @@ async function aiFeatSync(){
     const theirs=s&&typeof s==='object'&&typeof s.granted==='boolean'?s:null;
     if(mine&&(!theirs||(theirs.granted!==mine.on&&mine.at>(+theirs.at||0))))await aiFeatPush(k);
     else if(theirs&&(!mine||(mine.on!==theirs.granted&&(+theirs.at||0)>mine.at))){
-      if(!ST.settings.aiFeat||typeof ST.settings.aiFeat!=='object')ST.settings.aiFeat={};
-      ST.settings.aiFeat[k]={on:theirs.granted,at:+theirs.at||Date.now()};took=true;
+      aiFeatWrite(k,theirs.granted,+theirs.at||Date.now());took=true;
     }
   }
   if(took){save();if(typeof renderBg==='function')renderBg()}
