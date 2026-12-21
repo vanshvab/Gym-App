@@ -153,7 +153,9 @@ function viewFriend(p){
   const works=mine===null?uiSkel(2):mine.length?uiList(mine.slice(0,10).map(clWorkRow)):'<p class="cl-quiet">'+esc(t('crewlook.prof.noWorkouts'))+'</p>';
   const body=uiStack(hero,uiBtn(t('crewlook.message'),"clProfChat('"+esc(h)+"')",'primary'),
     '<div class="k-group"><div class="k-sec">'+esc(t('crewlook.prof.workouts'))+'</div>'+works+'</div>',
-    uiList([uiRow({label:esc(t('crewlook.prof.call')),raw:true,pic:uiPic('calendar'),onclick:"newInvite('"+esc(h)+"')",chev:true})],t('crewlook.prof.together')));
+    uiList([uiRow({label:esc(t('crewlook.prof.call')),raw:true,pic:uiPic('calendar'),onclick:"newInvite('"+esc(h)+"')",chev:true}),
+      /* the 1-on-1 Compare (ui/screen-compete.js; Ivan, 20 Dec: variant A) */
+      uiRow({label:esc(t('compete.vs.open')),raw:true,pic:uiPic('barbell'),onclick:"cpVsOpen('"+esc(h)+"')",chev:true,cls:'cp-vsentry'})],t('crewlook.prof.together')));
   return'<div class="cl-root cl-clean cl-prof">'+uiScreen({right:clMore(f,f.status==='accepted'),body:body})+'</div>';
 }
 /* Message: back to the thread when the profile was opened from it, otherwise the thread opens over the profile. */
@@ -190,6 +192,8 @@ function clFriends(d){
   /* people asking to write (ui/screen-crew.js chatAsks) */
   if(typeof chatAsks==='function'&&chatAsks(d))blocks.push(chatAsks(d));
   if(inc.length)blocks.push(clGroup(t('crewlook.incoming'),'<div class="k-list">'+inc.map(clAsk).join('')+'</div>'));
+  /* friend competitions (ui/screen-compete.js; Ivan, 20 Dec) */
+  if(ok.length)blocks.push(uiList([uiRow({label:esc(t('compete.open')),raw:true,sub:esc(t('compete.openSub')),pic:uiPic('star'),onclick:'cpOpen()',chev:true,cls:'cp-entry'})]));
   if(ok.length)blocks.push(clGroup(t('crewlook.friends'),'<div class="k-list">'+ok.map(clPerson).join('')+'</div>'));
   if(out.length)blocks.push(clGroup(t('crewlook.sent'),'<div class="k-list">'+out.map(clSent).join('')+'</div>'));
   if(!fr.length)blocks.push('<div class="empty"><b>'+esc(t('crewlook.none'))+'</b><p class="sm">'+esc(t('crewlook.noneHow'))+'</p></div>');
