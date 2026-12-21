@@ -37,7 +37,13 @@ function syncSnapshot(){
      neither ST.cycle nor a tombstone naming one of its dates goes out
      (core/private.js privLocal; the server refuses them too, worker/consent.js). */
   const keep=typeof privLocal==='function'&&privLocal();
-  Object.keys(ST).forEach(k=>{if(SYNC_SKIP.indexOf(k)<0&&!(keep&&k==='cycle'))o[k]=ST[k]});
+  /* Left out only when it holds something — the test the server applies
+     (worker/consent.js stateHasCycle): the empty record (no answer, no
+     period, no day) is no health data, and dropping it would change the
+     snapshot, and so the hash, the moment a consent is answered, as if the
+     state had news (test/reads-dont-write.test.js). */
+  const cy=ST.cycle, cyFull=!!(cy&&typeof cy==='object'&&((Array.isArray(cy.periods)&&cy.periods.length)||(Array.isArray(cy.days)&&cy.days.length)||cy.has||cy.ask));
+  Object.keys(ST).forEach(k=>{if(SYNC_SKIP.indexOf(k)<0&&!(keep&&k==='cycle'&&cyFull))o[k]=ST[k]});
   if(keep&&syncRec(o.gone)){const g={};for(const k in o.gone)if(!/^cyc(day)?:/.test(k))g[k]=o.gone[k];o.gone=g}
   return o;
 }
