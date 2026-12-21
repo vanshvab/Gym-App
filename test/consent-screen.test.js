@@ -62,18 +62,24 @@ async function run(lang){
   await p.page.reload({waitUntil:'load'});await p.page.waitForTimeout(1500);
   o.askedAgain=await asked();
 
-  /* Settings → Private: the copy on (Settings is a screen since 20 Dec) */
-  await p.sheet('setSheet()','#view .setpage');
-  o.rows=await p.page.evaluate(()=>[...document.querySelectorAll('#view .swrow')].filter(r=>/consent(Sync|Ai)S/.test(r.getAttribute('onclick')||'')).map(r=>r.getAttribute('aria-checked')));
-  await p.page.evaluate(()=>[...document.querySelectorAll('#view .swrow')].find(r=>/consentSyncS/.test(r.getAttribute('onclick')||'')).click());
+  /* Settings → Access and privacy: the copy on. The two switches of the root's old Privacy panel live there since
+     Settings took the iPhone's shape (21 Dec): the copy on its own screen, AI as the master of AI features. */
+  const SYNC="setSheet();go('access');go('accDet',{k:'sync'})", AIALL="setSheet();go('access');go('accAi')";
+  const sw=fn=>p.page.evaluate(f=>{const r=[...document.querySelectorAll('#view .swrow')].find(r=>(r.getAttribute('onclick')||'').indexOf(f+'(')===0);return r?r.getAttribute('aria-checked'):'none'},fn);
+  await p.sheet(SYNC,'#view .swrow[onclick^="accSyncS"]');
+  const syncRow=await sw('accSyncS');
+  await p.sheet(AIALL,'#view .swrow[onclick^="accAiAllS"]');
+  o.rows=[syncRow,await sw('accAiAllS')];
+  await p.sheet(SYNC,'#view .swrow[onclick^="accSyncS"]');
+  await p.page.click('#view .swrow[onclick^="accSyncS"]');
   await p.page.waitForFunction(()=>CL().consent&&CL().consent.sync&&CL().consent.sync.granted,null,{timeout:8000});
   await p.page.waitForTimeout(1200);
   o.pushedWith=calls.filter(c=>c==='POST /api/state').length;
   o.copyWith=q('SELECT COUNT(*) n FROM user_state_parts').n;
 
   /* and off: asked first, then the copy is gone and the phone keeps its data */
-  await p.sheet('setSheet()','#view .setpage');
-  await p.page.evaluate(()=>[...document.querySelectorAll('#view .swrow')].find(r=>/consentSyncS/.test(r.getAttribute('onclick')||'')).click());
+  await p.sheet(SYNC,'#view .swrow[onclick^="accSyncS"]');
+  await p.page.click('#view .swrow[onclick^="accSyncS"]');
   await p.page.waitForSelector('#scrim .btn.danger',{timeout:4000});
   o.confirm=await p.page.evaluate(()=>document.querySelector('#scrim .sheetc').innerText);
   await p.page.click('#scrim .btn.danger');

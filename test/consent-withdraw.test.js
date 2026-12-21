@@ -127,12 +127,15 @@ async function aiImport(lang){
   const o={};
   o.before=await p.value('aiImportOk()');
   await p.page.evaluate('piConsentYes()');
-  await p.sheet('setSheet()','#view .setpage .swrow[onclick^="consentAiImportS"]');    // Settings is a screen since 20 Dec (#224)
-  o.rowOn=await p.value(`document.querySelector('#view .setpage .swrow[onclick^="consentAiImportS"]').getAttribute('aria-checked')`);
-  o.rowText=await p.textOf('#view .setpage .swrow[onclick^="consentAiImportS"]');
-  await p.page.click('#view .setpage .swrow[onclick^="consentAiImportS"]');
+  /* the switch lives in Settings › Access and privacy › AI › Programs and files since Settings took the iPhone's shape
+     (21 Dec: the root's Privacy panel moved there — one switch, one record, ST.settings.aiImport) */
+  await p.sheet("setSheet();go('access');go('accAi');go('accDet',{k:'import'})",'#view .swrow[onclick^="accFeatS"]');
+  o.rowOn=await p.value(`document.querySelector('#view .swrow[onclick^="accFeatS"]').getAttribute('aria-checked')`);
+  o.rowText=await p.textOf('#view .swrow[onclick^="accFeatS"]');
+  o.feat=await p.value("NAV[NAV.length-1].screen+':'+NAV[NAV.length-1].params.k");
+  await p.page.click('#view .swrow[onclick^="accFeatS"]');
   await p.page.waitForTimeout(200);
-  o.rowOff=await p.value(`document.querySelector('#view .setpage .swrow[onclick^="consentAiImportS"]').getAttribute('aria-checked')`);
+  o.rowOff=await p.value(`document.querySelector('#view .swrow[onclick^="accFeatS"]').getAttribute('aria-checked')`);
   o.rec=await p.value("({v:ST.settings.aiImport.v,at:ST.settings.aiImport.at>0,ok:aiImportOk()})");
   await p.page.evaluate('closeSheet()');
   /* the import asks again, and nothing goes until it is answered */
@@ -190,7 +193,8 @@ async function aiImport(lang){
     const a=await aiImport(lang);
     t(lang+': program import with AI could not be turned off — Settings → Private has the switch, and off makes the import ask again',function(){
       is(a.before,false); is(a.rowOn,'true'); is(a.rowOff,'false');
-      ok(lang==='uk'?/AI/.test(a.rowText)&&/програм/i.test(a.rowText):/Read programs with AI/.test(a.rowText),a.rowText);
+      /* the switch names the programs, on the AI feature's own screen */
+      ok((lang==='uk'?/програм/i:/Programs/).test(a.rowText)&&a.feat==='accDet:import',a.rowText+' on '+a.feat);
       is(a.rec,{v:false,at:true,ok:false},'the off is a dated value'); is(a.asks,{sheet:true,ran:0});
     });
     t(lang+': the off survives a reload',function(){is(a.reloaded,{v:false,ok:false})});

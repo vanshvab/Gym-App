@@ -84,11 +84,12 @@ function run(part){(async()=>{
   try{
     if(part===1)await t('pulling down the settings sheet on the Competition screen did not close it',async()=>{
       for(const from of [['its title','#scrim h3'],['its switch','#scrim .swrow'],['its grab bar','#scrim .grabwrap']]){
-        await pg.evaluate(s=>{if(SHEET)closeSheet();(0,eval)(s);NAV=[];TAB='me';render();setSheet()},SIGN);
-        /* Settings the way More opens it (a screen since #224; it was a sheet before) */
-        const row=await pg.evaluate(()=>{const e=document.getElementById('p_plan');if(!e)return null;
+        await pg.evaluate(s=>{if(SHEET)closeSheet();(0,eval)(s);NAV=[];TAB='me';render();setSheet();go('access')},SIGN);
+        /* Settings the way More opens it (a screen since #224), and in it Access and privacy, where the row lives
+           since Settings took the iPhone's shape (21 Dec: the Privacy panel moved there; #279 gave it its id) */
+        const row=await pg.evaluate(()=>{const e=document.getElementById('acc_plan');if(!e)return null;
           e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}});
-        must(row,'Settings draws no «Weekly plan for friends» row (#p_plan): not signed in?');
+        must(row,'Settings › Access draws no «Weekly plan for friends» row (#acc_plan): not signed in?');
         await pg.waitForTimeout(150);
         const y0=await pg.evaluate(()=>Math.round(window.scrollY));
         await tap(row.x,row.y);
@@ -100,8 +101,8 @@ function run(part){(async()=>{
         await pull(p.x,p.y);
         const a=await settled();
         ok(!a.sheet&&!a.scrim,'pulled down from '+from[0]+', a sheet is still open ('+(a.back?'its link: '+a.back+', ':'')+'top '+a.top+'px)');
-        ok(a.nav.join('/')==='settings','pulled down from '+from[0]+', the screen is '+JSON.stringify(a.nav)+', not Settings');
-        ok(Math.abs(a.y-y0)<=1,'pulled down from '+from[0]+', Settings moved from '+y0+' to '+a.y+' px');
+        ok(a.nav.join('/')==='settings/access','pulled down from '+from[0]+', the screen is '+JSON.stringify(a.nav)+', not Settings › Access');
+        ok(Math.abs(a.y-y0)<=1,'pulled down from '+from[0]+', Settings › Access moved from '+y0+' to '+a.y+' px');
       }
     });
 
