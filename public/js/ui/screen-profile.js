@@ -198,7 +198,7 @@ function viewSettings(){
     (typeof wcRow==='function'?wcRow():'')+
     soundsRow()+
     switchRow('Рахувати розминкові сети в підсумках',!!ST.settings.countWarm,'setWarmS',{sub:'Сети й тоннаж у тренуванні, історії та графіках. В обʼєм за тиждень проти MEV/MAV/MRV і в прогресію розминка не йде ніколи.'})+
-    (typeof asksWellbeing==='function'?switchRow('Питати «Як день» після тренування',asksWellbeing(),'setWellS'):'')+
+    (typeof asksWellbeing==='function'?switchRow(t('well.switchL'),asksWellbeing(),'setWellS'):'')+
     '</div>';
   const fm=typeof foodMode==='function'?foodMode():'soft';
   h+=sec('Харчування')+'<div class="card setcard">'+

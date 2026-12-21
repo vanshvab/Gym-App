@@ -526,7 +526,17 @@ const CONTROLS=[
    /* With no picture of an object in the app yet, the fun fact is not offered and the sheet draws the photo card;
       the choice is kept for when the pictures come. */
    also:x=>{is([x.k,x.f,x.p],['fact','square','off'],'the stored choices');
-     is(x.g,[x.g[3]?'fact':'photo','square',false,x.g[3]],'the sheet\'s getter did not read the stored choices')}}
+     is(x.g,[x.g[3]?'fact':'photo','square',false,x.g[3]],'the sheet\'s getter did not read the stored choices')}},
+  /* "How was your day" on the finish screen (ui/screen-finish.js wellBlock): an answer is kept the moment it is
+     tapped — there is no confirm button to lose it behind (Ivan, 21 Dec). */
+  {name:'energy, tapped on the finish screen\'s "How was your day"',
+   do:"NAV=[];if(SHEET)closeSheet();if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}"+
+      "NAV=[{screen:'finish',params:{}}];render();document.querySelectorAll('#view .scale')[1].children[1].click()",
+   read:"(privDay(today())||{}).energy", also:x=>is(x,1,'the second answer to Energy')},
+  /* Last, because it switches the questions off: "Stop asking", confirmed in its question, stays off. */
+  {name:'"Stop asking" how the day was, confirmed in the Strategy sheet',
+   do:"NAV=[];feelSheet();document.querySelector('#scrim .wellstop').click();document.querySelector('#scrim .wellq .k-btn.danger').click()",
+   read:"asksWellbeing()", also:x=>is(x,false,'the questions came back on')}
 ];
 
 (async function(){

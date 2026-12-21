@@ -34,16 +34,18 @@ function t(n,f){return Promise.resolve().then(f).then(function(){console.log('PA
       if(bad.length)throw new Error(bad.map(function(x){return x.c+' '+x.s+' '+x.d}).join('\n    '));
     });
   }
-  await t('the answers, the button under them and the switch look as they did: plates 38, 38 and 32 px tall',async function(){
+  /* "Don't ask about this" lost its plate on 21 Dec (Ivan: it looked like the confirm button — test/well-stop-asking.test.js):
+     it is a line of text now, still 44 px to the finger. */
+  await t('the answers and the switch look as they did: plates 38 and 32 px tall; "Stop asking" is 44 px to the finger',async function(){
     await pg.setViewportSize({width:375,height:667});
     await pg.evaluate(function(go){ST.settings.lang='uk';eval(go)},OPEN);await pg.waitForTimeout(260);
     const p=await pg.evaluate(function(){
       /* the painted plate: the box less its clear border when the background stops at the padding */
       const plate=function(e){const c=getComputedStyle(e),r=e.getBoundingClientRect();
         return Math.round(c.backgroundClip==='padding-box'?r.height-parseFloat(c.borderTopWidth)-parseFloat(c.borderBottomWidth):r.height)};
-      const sc=document.querySelector('.scale button'), off=document.querySelector('.scale~.btn'), sw=[...document.querySelectorAll('.finbody .bmsw button')].find(function(b){return b.offsetParent});
-      return{scale:plate(sc),off:plate(off),sw:plate(sw)}});
-    must(p.scale===38&&p.off===38&&p.sw===32,'plates '+JSON.stringify(p));
+      const sc=document.querySelector('.scale button'), off=document.querySelector('.wellacts .wellstop'), sw=[...document.querySelectorAll('.finbody .bmsw button')].find(function(b){return b.offsetParent});
+      return{scale:plate(sc),off:Math.round(off.getBoundingClientRect().height),sw:plate(sw)}});
+    must(p.scale===38&&p.off>=44&&p.sw===32,'plates '+JSON.stringify(p));
   });
   await t('no page errors',async function(){must(!P.errors.length,'page errors: '+P.errors.slice(0,3).join(' | '))});
   await P.close();

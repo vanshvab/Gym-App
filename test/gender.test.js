@@ -84,6 +84,8 @@ const CASES=[
   {frag:'які додав саме цей файл',word:'додав',why:'subject: файл'},
   {frag:'те, що додав саме файл',word:'додав',why:'subject: файл'},
   {frag:'те, що цей файл замінив',word:'замінив',why:'subject: файл'},
+  {frag:'як минув день',word:'минув',why:'subject: день ("How was your day", ui/screen-finish.js wellBlock)'},
+  {frag:'Як минув день',word:'минув',why:'subject: день (the title of the same block)'},
   {frag:'Якщо закінчився',word:'закінчився',why:'subject: тиждень (ellipsis of "тиждень")'},
   {frag:'Якщо тиждень ще не закінчився',word:'закінчився',why:'subject: тиждень'},
   {frag:'план витрат лишився як був',word:'лишився',why:'subject: план'},

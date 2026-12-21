@@ -90,5 +90,11 @@
  {"from":"setId|button|Male","to":"setId|button|Sex","allowed":"дозвіл Івана, 2026-12-20",
   "why":"the Sex switch (Male | Female) became one row, Sex · Not set ›, that opens a short choice of the two (variant C); Ivan, 20 Dec: «Я б обрав би варіант… C, напевно»"},
  {"from":"setId|button|Female","to":"setId|button|Sex","allowed":"дозвіл Івана, 2026-12-20",
-  "why":"the Sex switch (Male | Female) became one row, Sex · Not set ›, that opens a short choice of the two (variant C); Ivan, 20 Dec: «Я б обрав би варіант… C, напевно»"}
+  "why":"the Sex switch (Male | Female) became one row, Sex · Not set ›, that opens a short choice of the two (variant C); Ivan, 20 Dec: «Я б обрав би варіант… C, напевно»"},
+ {"from":"settings signed in|switch|Ask “How was your day” after training","to":"settings signed in|switch|Ask how your day was","allowed":"дозвіл Івана, 2026-12-21",
+  "why":"the switch «Питати «Як день» після тренування» became «Питати, як минув день»: the block was retitled «Як минув день?» and the confirmation names this switch as the way back (Ivan, 21 Dec: «треба додати, де його можна потім знову буде увімкнути»); renamed at Ivan's request relayed by the coordinator — confirmed on the v2 picture, 21 Dec ~10:07: «все виглядає гарно, подобається»"},
+ {"from":"settings|switch|Ask “How was your day” after training","to":"settings|switch|Ask how your day was","allowed":"дозвіл Івана, 2026-12-21",
+  "why":"the switch «Питати «Як день» після тренування» became «Питати, як минув день»: the block was retitled «Як минув день?» and the confirmation names this switch as the way back (Ivan, 21 Dec: «треба додати, де його можна потім знову буде увімкнути»); renamed at Ivan's request relayed by the coordinator — confirmed on the v2 picture, 21 Dec ~10:07: «все виглядає гарно, подобається»"},
+ {"from":"sheet:profile|switch|Ask “How was your day” after training","to":"sheet:profile|switch|Ask how your day was","allowed":"дозвіл Івана, 2026-12-21",
+  "why":"the switch «Питати «Як день» після тренування» became «Питати, як минув день»: the block was retitled «Як минув день?» and the confirmation names this switch as the way back (Ivan, 21 Dec: «треба додати, де його можна потім знову буде увімкнути»); renamed at Ivan's request relayed by the coordinator — confirmed on the v2 picture, 21 Dec ~10:07: «все виглядає гарно, подобається»"}
 ]
