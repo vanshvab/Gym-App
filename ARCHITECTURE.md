@@ -154,6 +154,7 @@ public/
 | `domain/food-sources.js` | Відповідь Open Food Facts чи USDA → продукт у формі застосунку |
 | `domain/food-kind.js` | Яку картинку отримує продукт — за назвою чотирма мовами |
 | `domain/food-label.js` | Етикетка, прочитана моделлю, перевірена перед тим, як їй повірити |
+| `domain/food-crowd.js` | Shared corrections of a product's numbers: a person's own fix applies to them at once; 3 adult contributors within ±5 % make it everyone's (S120–S123); nothing kept about who |
 | `domain/food-junk.js` | Перший запис порожнього дня: солодке чи енергетик — м'яке попередження |
 | `domain/nutrients.js` | Клітковина, жири, амінокислоти, вітаміни, мінерали; добові орієнтири |
 | `domain/diet.js` | Модель дієти: фази, темпи, макроси, тижнева корекція, зупинки. Чисті функції |
@@ -254,6 +255,7 @@ public/
 | `worker/ai-coach.js` | ШІ-функції коуча: заміна вправи, тижневий підсумок, чернетка блоку |
 | `worker/import-ai.js` | Читання програми чи тренувань моделлю у фіксовану форму |
 | `worker/body-ai.js` | Оцінка жиру за фото — лише за згодою, лише Claude |
+| `worker/food-fix.js` | Server side of `domain/food-crowd.js`: takes a correction with an opaque token (no account id stored), applies it for everyone once 3 agree, serves `GET food/fix`, owner rollback, daily sweep of old tokens |
 | `worker/supp-lookup.js` | «Знайти дані» про свій засіб: лише назва йде в Claude, кеш за назвою; будь-яке число у відповіді — відмова |
 | `worker/router.js` | Таблиця маршрутів `/api`: кожен маршрут каже `auth` (`public` / `optional` / `user`) і ліміт; `dispatch()` для всіх однаково — сесія → ліміт → тіло → обробник; 404, 405 з `Allow`. Сама таблиця `ROUTES` — у `index.js` |
 | `worker/account.js` | Видалення акаунта: код на пошту, потім усе про людину однією транзакцією; кожна таблиця або в `ERASE`, або в `NOT_PERSONAL` |
