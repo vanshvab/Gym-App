@@ -172,7 +172,7 @@ function syncMerge(a,b,d,inRec){
 /* oddOk: "it is correct" about a kind of strange set, per movement (domain/validate.js). The list
    stays one JSON array with no comment inside it: test/thresholds.test.js reads it as JSON. */
 const SYNC_DECISIONS=[['food','phase'],['learn','dec','*'],['profile','lmSet','*'],['profile','swapRun','*'],['thr','*'],['exAliases','*'],['oddOk','*'],
-  ['profile','loc'],['profile','locShare'],['profile','locOffers'],['profile','locCoach'],['settings','feedVis']];   // where I am from, and its switches (domain/geo.js); who sees my workouts (ui/screen-crew.js)
+  ['profile','loc'],['profile','locShare'],['profile','locOffers'],['profile','locCoach'],['settings','feedVis'],['settings','planShare'],['settings','aiImport']];   // where I am from, and its switches (domain/geo.js); who sees my workouts (ui/screen-crew.js); my weekly plan for friends (ui/screen-compete.js); a program read with AI (domain/imports.js)
 /* A path ending in '*' stands for every key of that object: each answer to
    a learned proposal (learn.dec, one per muscle and goal) and each muscle's
    hand landmarks (profile.lmSet) is a decision of its own, stamped with `at`,
@@ -576,6 +576,7 @@ function syncApply(state){
   if(typeof normalizeExMerged==='function')try{normalizeExMerged()}catch(e){}
   if(typeof normalizeSessions==='function')try{normalizeSessions()}catch(e){}
   if(typeof normalizeGarminRpe==='function')try{normalizeGarminRpe()}catch(e){}
+  if(typeof normalizeAiImport==='function')try{normalizeAiImport()}catch(e){}
   if(typeof dayMigrate==='function')try{dayMigrate()}catch(e){}
   if(typeof fixTimedRecords==='function')try{fixTimedRecords()}catch(e){}
   const ph=ST.food&&ST.food.phase;

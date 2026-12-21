@@ -90,6 +90,26 @@
   - Tests: `test/worker-moderation.test.js`, `test/photo-check.test.js`; `worker-avatar` and `avatar-friends` now
     stand Claude in answering allow.
 
+- Friend competitions (Ivan, 20 Dec: Compare «Мені подобається варіант A», the board B, the week result r3-4, the
+  whole list expanding in place «Я б обрав би B», «Номер місця кожному», the plan «Лише за згодою.», the fixed
+  pictures «Молодець, добре.»). Files: `worker/compete.js`, `public/js/domain/compete.js`,
+  `public/js/ui/screen-compete.js`, `public/js/data/strings/compete.js`; routes `compete`, `vs`.
+  - Board: tabs «План тижня» / «Ріст сили» (`compete.tab`), all friends open in place (`compete.all`), a place for
+    everyone, ties share it, no data reads «—» with no number (`cpShowPlace` is the one line for the old top-3 rule).
+    Everyone is ranked by % of their own week: their plan if they agreed to share it, otherwise their usual week
+    (the mean of the weeks with training among the 4 before, at least 2; S132), and such a row and podium name say
+    «звичний тиждень». Strength growth: best e1RM (Epley, S15) of the last 28 days vs the 28 before, base lifts.
+  - Week result: shows by itself Mon–Tue until «Рейтинг тижня» (`compete.seen`), any day from the «Минулий
+    тиждень» row; share uses the share sheet or the clipboard. Compare: heaviest working set per lift over all
+    shared workouts, `canSee` rule, warm-ups and assisted help left out.
+  - Plan consent: `ST.settings.planShare={v,at}` (SYNC_DECISIONS), asked by a card on the first board open,
+    switch in Settings → Privacy (`cpShareSheet`); mirrored to the consent kind `plan`. The server refuses
+    `compete/plan` without it (403 consent.plan); withdrawal and account erasure delete `compete_plan`. privacy.html
+    (en, uk) names the category, purpose, recipients, consent basis, ≤ 14 weeks, withdrawal.
+  - Avatars: only the shared `avaFor` / `.fava`, so the shared new look reaches the board without a change here.
+  - Tests: `test/compete.test.js`, `test/worker-compete.test.js`, `test/compete-board.test.js` (app + real Worker,
+    both consent paths); rows in state-persists, reads-dont-write, layout-lint, ia-map.
+
 ## Open
 
 - A real iPhone has not seen the post screen, Find athletes or the chat requests.
@@ -126,9 +146,24 @@
 - Share: the finish screen is not in the layout-lint sweep; added, it shows 22 earlier violations (soreness chips
   38 px, body-map switch, a bento caption) — training zone.
 
+- Competitions: no real iPhone has seen them. The board loads friends' workouts of up to 100 days on every open
+  (no cache); with many friends this may need paging.
+
 - Group chats do not exist on the server (only 1:1 `messages`); a group thread id in the payload waits for them.
 - Needs a real iPhone (home-screen app): tap with the app closed, in the background and open.
 - Reports: an appeal is by email only; there is no in-app way for the owner to lift a ban or a suspension early
   (today: a row in `mod_actions`). The friend profile's and the chat header's ⋯ still call `safMore` directly. The owner's
   queue lists one card per reporter, not one per reported thing. The notice is asked for when the crew opens, not
   at app start. Account erasure removes `mod_actions`, so a banned person who erases and signs up again starts clean.
+
+## 20 Dec — consent switches reach where the decision is kept
+
+- Body fat from photos: Agree / ⋯ → Turn off now also write the account's `bodyai` consent (`bfaiTell`,
+  `consentSet('bodyai', …)`); `consentLoad` reads `bodyai`; `bfaiConsentSettle` at start settles the phone and the
+  account by the later answer (a phone turned off before the fix tells the account; an off on another device
+  switches this phone off). A grant on the account never switches a phone on by itself.
+- Program import with AI (import zone, cross-zone by the coordinator's ticket): `settings.aiImport` is now `{v, at}` in
+  SYNC_DECISIONS, the old `true` is dated in `normalizeAiImport()` where the state arrives (the field's own stamp, or 1),
+  and Settings → Private has the switch «Read programs with AI» (Ivan, 20 Dec: «це те, про що я просив»).
+- Tests: `test/consent-withdraw.test.js`; rows in state-persists and reads-dont-write; one ui-inventory key.
+- Open: `screen-body.js`'s "Body fat from photos" row reads `bfAiOn` alone (it follows once the settle has run).

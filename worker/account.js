@@ -75,6 +75,7 @@ export const ERASE = [
   ['reminders',        'DELETE FROM reminders WHERE user_id = ?1'],
   ['supp_plans',       'DELETE FROM supp_plans WHERE user_id = ?1'],
   ['plans',            'DELETE FROM plans WHERE user_id = ?1'],
+  ['compete_plan',     'DELETE FROM compete_plan WHERE user_id = ?1'],
   ['avatars',          'DELETE FROM avatars WHERE user_id = ?1'],
   ['avatar_hits',      'DELETE FROM avatar_hits WHERE user_id = ?1'],
   ['photo_mod',        "DELETE FROM photo_mod WHERE user_id = ?1 OR (kind = 'workout' AND ref IN (SELECT id FROM workouts WHERE user_id = ?1))"],

@@ -512,6 +512,153 @@
   "block": "chat",
   "view": "як є"
  },
+ "compete-all|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-all|button|Last week": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-all|button|Show less": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-all|tab|Strength growth": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-all|tab|Weekly plan": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-grow|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-grow|button|Show less": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-grow|tab|Strength growth": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-grow|tab|Weekly plan": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-result|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-result|button|Share": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-result|button|This week’s ranking": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-result|tab|Strength growth": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-result|tab|Weekly plan": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete|button|All # friends": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete|button|Last week": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete|button|Not now": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete|button|Show": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete|tab|Strength growth": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete|tab|Weekly plan": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
  "day|button|Add a meal": {
   "tab": "me",
   "mode": null,
@@ -1878,6 +2025,13 @@
   "view": "новий"
  },
  "friend|button|Call a joint session": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "новий"
+ },
+ "friend|button|Compare lifts": {
   "tab": "me",
   "mode": null,
   "screen": "friend",
@@ -3445,6 +3599,13 @@
   "block": "newExSheet",
   "view": "як є"
  },
+ "notifications signed in|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setNotif",
+  "block": "setNotif",
+  "view": "як є"
+ },
  "pick|button|#s Bicep Curl": {
   "tab": "train",
   "mode": "gym",
@@ -4586,6 +4747,69 @@
   "block": "portion",
   "view": "як є"
  },
+ "profile signed in|button|Add a photo": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setId",
+  "block": "setId",
+  "view": "як є"
+ },
+ "profile signed in|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setId",
+  "block": "setId",
+  "view": "як є"
+ },
+ "profile signed in|button|Location": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setId",
+  "block": "setId",
+  "view": "як є"
+ },
+ "profile signed in|button|Set the exact date": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setId",
+  "block": "setId",
+  "view": "як є"
+ },
+ "profile signed in|button|Sex": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setId",
+  "block": "setId",
+  "view": "як є"
+ },
+ "profile signed in|button|Sign in by email": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setId",
+  "block": "setId",
+  "view": "як є"
+ },
+ "profile signed in|button|Sign out": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setId",
+  "block": "setId",
+  "view": "як є"
+ },
+ "profile signed in|textbox|Your name": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setId",
+  "block": "setId",
+  "view": "як є"
+ },
+ "profile signed in|textbox|—": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setId",
+  "block": "setId",
+  "view": "як є"
+ },
  "search-city|button|Back": {
   "tab": "me",
   "mode": null,
@@ -4612,6 +4836,503 @@
   "mode": null,
   "screen": "search",
   "block": "search",
+  "view": "як є"
+ },
+ "setApp|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setApp",
+  "block": "setApp",
+  "view": "як є"
+ },
+ "setApp|button|Dark": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setApp",
+  "block": "setApp",
+  "view": "як є"
+ },
+ "setApp|button|English": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setApp",
+  "block": "setApp",
+  "view": "як є"
+ },
+ "setApp|button|Light": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setApp",
+  "block": "setApp",
+  "view": "як є"
+ },
+ "setApp|button|System": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setApp",
+  "block": "setApp",
+  "view": "як є"
+ },
+ "setApp|button|Ukrainian": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setApp",
+  "block": "setApp",
+  "view": "як є"
+ },
+ "setApp|button|kg": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setApp",
+  "block": "setApp",
+  "view": "як є"
+ },
+ "setApp|button|pounds — later": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setApp",
+  "block": "setApp",
+  "view": "як є"
+ },
+ "setId|button|Add a photo": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setId",
+  "block": "setId",
+  "view": "як є"
+ },
+ "setId|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setId",
+  "block": "setId",
+  "view": "як є"
+ },
+ "setId|button|Female": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setId",
+  "block": "setId",
+  "view": "як є"
+ },
+ "setId|button|Male": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setId",
+  "block": "setId",
+  "view": "як є"
+ },
+ "setId|button|Set date": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setId",
+  "block": "setId",
+  "view": "як є"
+ },
+ "setId|button|Sign in by email": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setId",
+  "block": "setId",
+  "view": "як є"
+ },
+ "setId|textbox|Your name": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setId",
+  "block": "setId",
+  "view": "як є"
+ },
+ "setId|textbox|—": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setId",
+  "block": "setId",
+  "view": "як є"
+ },
+ "setNotif|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setNotif",
+  "block": "setNotif",
+  "view": "як є"
+ },
+ "settings signed in|button|+": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings signed in|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings signed in|button|Beep": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings signed in|button|Claude": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings signed in|button|Delete account": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings signed in|button|Do not ask": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings signed in|button|Garmin Connect": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings signed in|button|I": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings signed in|button|My day": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings signed in|button|Not chosen": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings signed in|button|Notifications": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings signed in|button|Off": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings signed in|button|Professional": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings signed in|button|RIR": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings signed in|button|RPE": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings signed in|button|Set up": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings signed in|button|Sign out": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings signed in|button|Soft": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings signed in|button|Theme, language, units": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings signed in|button|Who sees your workouts": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings signed in|button|−": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings signed in|switch|Ask “How was your day” after training": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings signed in|switch|Copy of my data in the account": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings signed in|switch|Count warm-up sets in totals": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings signed in|switch|Explanations from AI": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings signed in|switch|More carbs on training days": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings signed in|switch|New design": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings signed in|switch|Warm-up sets automatically": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings signed in|switch|Water tracker": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings|button|+": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings|button|Beep": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings|button|Claude": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings|button|Do not ask": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings|button|Garmin Connect": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings|button|I": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings|button|My day": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings|button|No": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings|button|Not chosen": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings|button|Off": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings|button|Professional": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings|button|RIR": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings|button|RPE": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings|button|Set up": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings|button|Soft": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings|button|Theme, language, units": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings|button|Yes": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings|button|−": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings|switch|Ask “How was your day” after training": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings|switch|Count warm-up sets in totals": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings|switch|More carbs on training days": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings|switch|New design": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings|switch|Warm-up sets automatically": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "settings|switch|Water tracker": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
   "view": "як є"
  },
  "sheet:activity|button|# Dec #": {
@@ -5706,6 +6427,27 @@
   "block": "plan return",
   "view": "як є"
  },
+ "sheet:plan share|button|Close": {
+  "tab": "me",
+  "mode": null,
+  "screen": "cpShareSheet",
+  "block": "plan share",
+  "view": "новий"
+ },
+ "sheet:plan share|button|‹ Settings": {
+  "tab": "me",
+  "mode": null,
+  "screen": "cpShareSheet",
+  "block": "plan share",
+  "view": "новий"
+ },
+ "sheet:plan share|switch|Show friends how much of my weekly plan is done": {
+  "tab": "me",
+  "mode": null,
+  "screen": "cpShareSheet",
+  "block": "plan share",
+  "view": "новий"
+ },
  "sheet:plan switch|button|Close": {
   "tab": "train",
   "mode": "gym",
@@ -6042,7 +6784,21 @@
   "block": "profile signed in",
   "view": "як є"
  },
+ "sheet:settings signed in|button|Weekly plan for friends": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setSheet",
+  "block": "settings signed in",
+  "view": "новий"
+ },
  "sheet:settings signed in|switch|Caffeine card": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setSheet",
+  "block": "settings signed in",
+  "view": "як є"
+ },
+ "sheet:settings signed in|switch|Read programs with AI": {
   "tab": "me",
   "mode": null,
   "screen": "setSheet",
@@ -6644,6 +7400,13 @@
   "block": "strategy",
   "view": "як є"
  },
+ "suppOwn|button|Another ingredient": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "suppOwn",
+  "block": "suppOwn",
+  "view": "як є"
+ },
  "suppOwn|button|Another time": {
   "tab": "food",
   "mode": "log",
@@ -6658,7 +7421,56 @@
   "block": "suppOwn",
   "view": "як є"
  },
+ "suppOwn|button|Beta-alanine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "suppOwn",
+  "block": "suppOwn",
+  "view": "як є"
+ },
+ "suppOwn|button|Caffeine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "suppOwn",
+  "block": "suppOwn",
+  "view": "як є"
+ },
+ "suppOwn|button|Calories": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "suppOwn",
+  "block": "suppOwn",
+  "view": "як є"
+ },
+ "suppOwn|button|Creatine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "suppOwn",
+  "block": "suppOwn",
+  "view": "як є"
+ },
+ "suppOwn|button|L-citrulline": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "suppOwn",
+  "block": "suppOwn",
+  "view": "як є"
+ },
  "suppOwn|button|Look it up": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "suppOwn",
+  "block": "suppOwn",
+  "view": "як є"
+ },
+ "suppOwn|button|Protein": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "suppOwn",
+  "block": "suppOwn",
+  "view": "як є"
+ },
+ "suppOwn|button|Scan the label": {
   "tab": "food",
   "mode": "log",
   "screen": "suppOwn",
@@ -7835,6 +8647,13 @@
   "screen": "viewTrain",
   "block": "viewTrain",
   "view": "як є"
+ },
+ "vs|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "vs",
+  "block": "vs",
+  "view": "новий"
  },
  "water|button|Add another amount": {
   "tab": "food",

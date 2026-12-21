@@ -498,6 +498,42 @@ main{padding-block:8px 44px;
 .soform .sosrc{display:flex;flex-direction:column;gap:var(--sp-1)}
 .soform .sosrc a{min-height:var(--tap);display:flex;align-items:center;color:var(--fg);text-decoration:underline}
 .soform .sofx.red.on{background:var(--bad);color:#fff}
+/* the lookup is a kit row: its icon at the rows' leading inset (Ivan, 20 Dec: «великий відступ … немає ніякої ні іконки») */
+.soform .solookrow>.k-list{flex:1 1 auto}
+/* a picker in the form draws its chevron at a kit row's trailing inset, not the browser's, which sat on the edge (Ivan, 20 Dec) */
+.soform select{-webkit-appearance:none;appearance:none;padding-right:calc(var(--sp-4) + 18px);
+  /* two strokes drawn with the text shade, so the chevron follows the theme: the kit's "down" at 14 px */
+  background-image:linear-gradient(45deg,transparent calc(50% - .9px),var(--fg-2) calc(50% - .9px),var(--fg-2) calc(50% + .9px),transparent calc(50% + .9px)),
+    linear-gradient(-45deg,transparent calc(50% - .9px),var(--fg-2) calc(50% - .9px),var(--fg-2) calc(50% + .9px),transparent calc(50% + .9px));
+  background-position:calc(100% - var(--sp-4) - 6px) calc(50% + 1px),calc(100% - var(--sp-4)) calc(50% + 1px);background-size:7px 7px,7px 7px;background-repeat:no-repeat}
+/* the label scan (Ivan, 20 Dec): one box at the top, one height for every state, so nothing under it moves */
+.soform .soscan{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:92px;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-sm);
+  background:var(--tile);border:1px solid var(--line);color:var(--fg);font:inherit;text-align:left}
+.soform .soscan.busy{justify-content:center}
+.soform .soscanic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--ctl);color:var(--fg)}
+.soform .soscanic.on{background:var(--fg);color:var(--bg)}
+.soform .soscan.fail .soscanic{color:var(--warn)}
+.soform .soscanpic{flex:none;width:52px;height:64px;object-fit:cover;border-radius:8px}
+.soform .soscant{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.soform .soscant>span{font-size:var(--fs-sm);color:var(--fg-2)}
+.soform .soscanre{flex:none;width:var(--tap);min-width:var(--tap);padding:0}
+/* what one serving holds: rows of the kit list's height and insets */
+.soform .soing{display:flex;align-items:center;gap:var(--sp-3);min-height:var(--row-h);padding:var(--sp-2) var(--sp-4);border-bottom:1px solid var(--line)}
+.soform .soingn{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.soform .soingn b{font-weight:500}
+.soform .soing input{width:84px;flex:none;height:40px;padding:0 10px;text-align:right;font-variant-numeric:tabular-nums}
+.soform .soing input.soingname{width:100%;flex:1 1 auto;text-align:left}
+.soform .soing input.nfmark{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn) inset}
+.soform .soingu{flex:none;width:36px;color:var(--fg-2);font-size:var(--fs-sm)}
+.soform .soing select.soingsel{flex:none;width:76px;height:40px;padding-top:0;padding-bottom:0}
+.soform .soingadd{display:flex;align-items:center;gap:var(--sp-2);width:100%;min-height:var(--tap);padding:0 var(--sp-4);background:none;border:0;color:var(--fg);font:inherit;font-weight:600}
+.soform .soingchips .k-chip{display:inline-flex;align-items:center;gap:4px}
+.soform .socafnote{display:flex;gap:var(--sp-2);align-items:flex-start;margin:0;color:var(--fg-2)}
+.soform .socafnote svg{flex:none;margin-top:2px}
+.soform .somark:empty{display:none}
+.soform .soai{display:inline-flex;align-items:center;gap:3px;margin-left:6px;font-size:var(--fs-xs,12px);font-weight:600;line-height:1;vertical-align:baseline;color:var(--fg-3)}
+.soform .soingn .soai{margin-left:0}
+.soform .soai.low{color:var(--warn)}
 /* a state, not a look: whatever the element's own display, hidden wins */
 .soform .sohide{display:none!important}
 /* Water (ui/screen-water.js), option A (Ivan, 14 Dec: «Цей, але з відкатом назад»): the title and the gear, the
@@ -565,6 +601,10 @@ main{padding-block:8px 44px;
 .cafed button{width:var(--tap);height:var(--tap);display:grid;place-items:center;padding:0;border:0;background:none;color:var(--fg-2)}
 .cafed button.del{color:var(--bad)}
 .cafplus{flex:none;display:grid;place-items:center;color:var(--fg-2)}
+.cafrow{gap:var(--sp-2)}
+.cafadd{flex:1;min-width:0;display:flex;align-items:center;gap:var(--sp-3);min-height:var(--tap);padding:0;background:none;border:0;color:inherit;font:inherit;text-align:left}
+.cafrow .cafplus{width:var(--tap);height:var(--tap);padding:0;background:none;border:0}
+.cafback{flex:none;width:40px;height:40px;min-height:40px;padding:0;display:grid;place-items:center}
 .wfig,.caffig{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-2);min-width:0}
 .wnum,.cafnum{font-size:var(--fs-md);font-weight:500;color:var(--fg-2);white-space:nowrap;min-width:0}
 .wnum b,.cafnum b{font-family:var(--font-brand);font-size:var(--fs-2xl);font-weight:700;letter-spacing:-.02em;color:var(--water)}
@@ -784,17 +824,19 @@ button.bpslot{font:inherit;padding:0}
 .spempty>i{font-style:normal;color:var(--fg-3)}
 .spempty .grow{display:flex;flex-direction:column;gap:2px}
 .spcard{padding:6px 16px 14px}
-.sprow{display:grid;grid-template-columns:46px 1fr 32px 40px;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sprow{display:grid;grid-template-columns:46px 1fr auto;align-items:center;gap:10px;padding:var(--sp-1) 0;border-bottom:1px solid var(--line)}
 .sptime{font-size:var(--fs-sm);font-weight:600;color:var(--fg-3)}
 .sptime.late{color:var(--warn)}
 .spname{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:0;border:0;background:none;text-align:left;color:var(--fg);min-height:0}
 .spname b{font-size:var(--fs-md);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .spname span{font-size:var(--fs-xs);color:var(--fg-3)}
-.spno,.spck{display:flex;align-items:center;justify-content:center;padding:0;min-height:0;border:0;border-radius:50%;color:var(--fg-3);background:var(--ctl)}
-.spno{width:32px;height:32px}
-.spck{width:40px;height:40px}
-.spno[aria-pressed="true"]{background:color-mix(in srgb,var(--bad) 22%,var(--ctl));color:var(--bad)}
-.spck[aria-pressed="true"]{background:var(--ok);color:#06210f}
+/* Skipped | Taken: one segmented pair, the kit switch's strip and radii (--seg-r outside, --r-sm inside),
+   44 px halves; only the answer given lights up — ok for taken, bad for skipped (Ivan, 20 Dec, variant B) */
+.spseg{display:flex;gap:2px;padding:var(--seg-in);border-radius:var(--seg-r);background:var(--ctl)}
+.spno,.spck{display:flex;align-items:center;justify-content:center;width:var(--tap);height:var(--tap);min-height:0;padding:0;border:0;
+  border-radius:var(--r-sm);background:none;color:var(--fg-3)}
+.spno[aria-pressed="true"]{background:var(--seg-on);color:var(--bad)}
+.spck[aria-pressed="true"]{background:var(--ok);color:var(--ok-ink)}
 .sprow.on .spname b{color:var(--fg-2)}
 .spwarn{display:flex;align-items:center;gap:6px;width:100%;margin-top:10px;padding:8px 10px;border:0;border-radius:10px;background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);font-size:var(--fs-xs);text-align:left;min-height:0}
 .spfoot{display:flex;gap:8px;margin-top:12px}
@@ -856,9 +898,33 @@ button.bpslot{font:inherit;padding:0}
 .spcmp b.up{color:var(--ok)}
 .setsec{margin:22px 4px 8px;font-size:var(--fs-xs);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3)}
 .setsec:first-of-type{margin-top:4px}
+/* Settings and its sections are screens since 20 Dec (Ivan: «Попереднє меню тоді не має напевно бути попапом»):
+   a screen's rules hold on them — every tap 44 px, two cards never glued together. The rows keep their height:
+   a field or a button that grows to 44 px takes the room from its row's padding. */
+.setpage>.card+.card{margin-top:var(--sp-2)}
+.setpage .setrow2 .btn.sm,.setpage .idv .btn.sm{min-height:var(--tap)}
+.setpage .setcard .istep{height:var(--tap)}
+.setpage .setcard .istep button{height:var(--tap)}
+.setpage .avalink{min-height:var(--tap)}
+.setpage .idlist .idrow{padding-top:4px;padding-bottom:4px}
+.setpage .idv input,.setpage .idv .dtbtn{min-height:var(--tap)}
+.setpage .idnum input{min-width:var(--tap)}
+.setpage .idv.idnum{align-items:center}
+/* The kit's switch (uiSeg) on the Settings screens keeps the look its rows had as .seg: a raised grey pill */
+.setpage .k-seg{padding:3px;border-radius:12px;width:100%}
+.setpage .k-segrow{grid-auto-columns:minmax(0,1fr)}
+.setpage .k-segrow>button{border-radius:9px;padding:0 10px;color:var(--fg-2)}
+.setpage .k-segrow>button[aria-selected="true"]{background:var(--seg-on);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.setpage .k-segstrip.moving .k-segrow>button[aria-selected="true"]{box-shadow:none}
+.setpage .k-segpill{background:var(--seg-on);border-radius:9px}
+.setpage .k-segrow>button:disabled{opacity:.45}
 .sheet .setcard{background:var(--tile-2);padding:4px 16px}
 .setinline{display:flex;align-items:center;gap:12px}
 .setinline>span:first-child{flex:1}
+/* A row with its explanation under it (Settings · Private, «Спільні закономірності»): the hairline goes under the
+   explanation, not between them (Ivan, 20 Dec: «треба зробити відступ від лінії, вона прилипла»). */
+.setrow2.setinline:has(+p.tiny){border-bottom:0;padding-bottom:var(--sp-3)}
+.setrow2.setinline+p.tiny{padding-bottom:var(--sp-3);border-bottom:1px solid var(--line)}
 .sheet .setinline .istep,.setinline .istep{display:flex;width:auto}
 .setinline b{min-width:48px;text-align:right;font-family:var(--font-brand);font-weight:700;font-size:var(--fs-md)}
 .mehead{cursor:pointer}
@@ -1349,6 +1415,99 @@ html.chat-open nav.tabbar,html.chat-open #wbar{display:none!important}
 .cl-pick{padding-bottom:var(--sp-4)}
 .fava.cl-ava{width:56px;height:56px;font-size:var(--fs-lg)}
 .cl-thrd .fava.cl-ava{width:52px;height:52px}
+/* Friend competitions (ui/screen-compete.js; Ivan 20 Dec: Compare A, Board B, the week result r3-4).
+   Avatars are the shared ones (avaFor, .fava): their shape and look come from there alone. No bars in Compare; percent only on the board. */
+.cp-week{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-2);font-size:var(--fs-sm);color:var(--fg-2)}
+.cp-quiet{margin:0;font-size:var(--fs-sm);color:var(--fg-2)}
+.cp-expl{margin:0;font-size:var(--fs-sm);color:var(--fg-2)}
+.cp-pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:var(--sp-2);padding:var(--sp-4) var(--sp-3) 0;background:var(--tile);border-radius:var(--r);overflow:hidden}
+.cp-pod.cp-pod2{grid-template-columns:repeat(2,minmax(0,1fr))}.cp-pod.cp-pod1{grid-template-columns:minmax(0,1fr)}
+.cp-pc{display:flex;flex-direction:column;align-items:center;gap:var(--sp-1);min-width:0}
+.cp-pc .fava{width:52px;height:52px;font-size:var(--fs-md)}
+.cp-pc.p1 .fava{width:64px;height:64px;font-size:var(--fs-lg)}
+.cp-pc b{font-size:var(--fs-sm);font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-pc .pv{font-size:var(--fs-lg);font-weight:700;font-variant-numeric:tabular-nums}
+.cp-pc .cp-pu{font-size:var(--fs-xs);color:var(--fg-2);text-align:center}
+.cp-step{width:100%;height:32px;margin-top:var(--sp-2);border-radius:var(--r-sm) var(--r-sm) 0 0;background:var(--tile-2);display:grid;place-items:start center;padding-top:var(--sp-2);font-weight:700;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.cp-pc.p1 .cp-step{height:72px}.cp-pc.p2 .cp-step{height:48px}
+.cp-me{display:flex;flex-direction:column;gap:var(--sp-4);padding:var(--sp-5) var(--sp-4);background:var(--tile);border-radius:var(--r)}
+.cp-meh{display:flex;align-items:center;gap:var(--sp-4)}
+.cp-meh .grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.cp-meh b{font-size:var(--fs-lg);font-weight:600}
+.cp-meh span{font-size:var(--fs-sm);color:var(--fg-2)}
+.cp-meh .cp-place{align-self:flex-start;padding:4px 10px;border-radius:var(--r-sm);background:var(--ctl);font-weight:600;color:var(--fg)}
+.cp-ring{flex:none;display:grid;width:96px;height:96px}
+.cp-ring svg,.cp-ring b{grid-area:1/1}
+.cp-ring svg{width:96px;height:96px}
+.cp-ring circle{fill:none;stroke-width:8}
+.cp-ring .tr{stroke:var(--meter-track)}
+.cp-ring .fl{stroke:var(--hi);stroke-linecap:round}
+.cp-ring b{place-self:center;font-size:var(--fs-xl);font-weight:700;font-variant-numeric:tabular-nums}
+.cp-fig{flex:none;width:96px;text-align:center;font-family:var(--font-brand);font-size:var(--fs-2xl);font-weight:800;font-variant-numeric:tabular-nums;color:var(--fg)}
+.cp-fig small{display:block;font-family:var(--font-ui);font-size:var(--fs-xs);font-weight:500;color:var(--fg-2)}
+.cp-need{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-3);border-radius:var(--r-sm);background:var(--tile-2)}
+.cp-need .k-ic{color:var(--hi)}
+.cp-need span{min-width:0}
+.cp-need b{display:block;font-size:var(--fs-md);font-weight:600}
+.cp-need small{font-size:var(--fs-xs);color:var(--fg-2)}
+.cp-more{display:flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:var(--tap);width:100%;border:0;border-radius:var(--r);background:var(--tile);color:var(--fg);font:inherit;font-weight:600;font-size:var(--fs-md)}
+.cp-more svg{color:var(--fg-2)}
+.cp-rk{display:flex;align-items:center;gap:var(--sp-3);min-height:56px;padding:var(--sp-2) var(--sp-4);border-bottom:1px solid var(--line)}
+.cp-rk:last-child{border-bottom:0}
+.cp-rk.me{background:var(--tile-2)}
+/* your highlighted row is the avatar's own grey: a hairline keeps it visible without touching its look */
+.cp-rk.me .fava{box-shadow:0 0 0 1px var(--line-strong)}
+.cp-n{flex:none;width:24px;text-align:center;font-weight:700;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.cp-rk .fava{width:36px;height:36px}
+.cp-rm{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.cp-rm b{font-weight:500;font-size:var(--fs-md);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-rm small{font-size:var(--fs-xs);color:var(--fg-2)}
+.cp-m{height:4px;border-radius:999px;background:var(--meter-track);overflow:hidden}
+.cp-m i{display:block;height:100%;background:var(--hi);border-radius:999px}
+.cp-pct{flex:none;font-size:var(--fs-lg);font-weight:700;font-variant-numeric:tabular-nums;min-width:56px;text-align:right}
+.cp-ask{display:flex;flex-direction:column;gap:var(--sp-3);padding:var(--sp-4);background:var(--tile);border-radius:var(--r)}
+.cp-askh{display:flex;align-items:center;gap:var(--sp-3)}
+.cp-askh .k-ic{color:var(--hi)}
+.cp-askh b{font-size:var(--fs-lg);font-weight:600}
+.cp-ask p{margin:0;font-size:var(--fs-sm);color:var(--fg-2)}
+.cp-ask small{font-size:var(--fs-xs);color:var(--fg-2)}
+.cp-acts{display:flex;gap:var(--sp-2)}
+.cp-acts .k-btn{flex:1}
+.cp-card{display:flex;flex-direction:column;background:var(--tile);border-radius:var(--r);overflow:hidden}
+.cp-hero{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);text-align:center;padding:var(--sp-5) var(--sp-4) var(--sp-4)}
+.cp-tag{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:var(--r-sm);background:var(--ctl);font-size:var(--fs-sm);font-weight:600}
+.cp-tag svg{color:var(--hi)}
+.cp-big{font-family:var(--font-brand);font-size:var(--fs-3xl);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.cp-hero p{margin:0;font-size:var(--fs-md);color:var(--fg-2)}
+.cp-hm{display:block;width:100%;height:10px;border-radius:999px;background:var(--meter-track);overflow:hidden;margin-top:var(--sp-2)}
+.cp-hm i{display:block;height:100%;background:var(--hi);border-radius:999px}
+.cp-wk{font-size:var(--fs-sm);color:var(--fg-2)}
+.cp-resl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2);padding:0 var(--sp-4) var(--sp-4)}
+.cp-resl div{display:flex;flex-direction:column;gap:2px;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-sm);background:var(--tile-2);min-width:0}
+.cp-resl span{font-size:var(--fs-xs);color:var(--fg-2)}
+.cp-resl b{font-size:var(--fs-lg);font-weight:700;font-variant-numeric:tabular-nums}
+@media (max-width:359px){.cp-resl b{font-size:var(--fs-md)}}
+.cp-x{display:block;padding:0 var(--sp-4) var(--sp-4);font-size:var(--fs-xs);color:var(--fg-2);text-align:center}
+.cp-vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:var(--sp-3);padding:var(--sp-2) 0}
+.cp-side{display:flex;flex-direction:column;align-items:center;gap:var(--sp-1);min-width:0}
+.cp-side .fava{width:56px;height:56px;font-size:var(--fs-lg)}
+.cp-side b{font-size:var(--fs-md);font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-side small{font-size:var(--fs-xs);color:var(--fg-2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-vsx{font-size:var(--fs-sm);color:var(--fg-2);font-weight:600}
+.cp-sum{display:flex;flex-direction:column;gap:2px;padding:var(--sp-4);background:var(--tile);border-radius:var(--r)}
+.cp-sum b{font-size:var(--fs-lg);font-weight:600}
+.cp-sum small{font-size:var(--fs-sm);color:var(--fg-2)}
+.cp-cols{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px;gap:var(--sp-2);padding:0 var(--sp-4);font-size:var(--fs-xs);color:var(--fg-2);align-items:center}
+.cp-cols span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-cols span:nth-child(n+2){text-align:right}
+.cp-vr{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px;gap:var(--sp-2);align-items:center;min-height:60px;padding:var(--sp-2) var(--sp-4);border-bottom:1px solid var(--line)}
+.cp-vr:last-child{border-bottom:0}
+.cp-vn{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cp-vn b{font-weight:500;font-size:var(--fs-md);overflow-wrap:anywhere}
+.cp-vn small{font-size:var(--fs-sm);color:var(--fg-2)}
+.cp-vn small.me{color:var(--fg);font-weight:600}
+.cp-v{text-align:right;font-size:var(--fs-lg);font-variant-numeric:tabular-nums;color:var(--fg-2)}
+.cp-v.lead{color:var(--fg);font-weight:700;font-size:var(--fs-xl)}
 /* The post card (ui/screen-crew.js feedCard; Ivan 15 Dec «Ці ок», the Hevy-like feed) */
 .fcard{gap:var(--sp-3);padding:var(--sp-4)}
 .fhead,.ftrow{display:flex;align-items:center;gap:var(--sp-3)}
@@ -4528,6 +4687,11 @@ input[data-sug]{color:var(--ph)!important;font-weight:400!important}
   margin-left:calc(-1 * max(18px,env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(18px,env(safe-area-inset-right,0px)));
   padding:var(--sp-3) max(18px,env(safe-area-inset-right,0px)) calc(var(--sp-3) + var(--safe-b)) max(18px,env(safe-area-inset-left,0px));
   background:var(--bg);border-top:1px solid var(--line)}
+/* A bar whose every control is still .k-idle (its Save waits for a change) keeps
+   its place, so nothing jumps when Save appears, but paints nothing and takes
+   no tap: the page scrolls on under it. Ivan, 20 Dec, Add caffeine: «Якийсь
+   чорний блок скролиться який перекриває контент». layout-lint: blank-bar. */
+.k-bar:not(:has(>:not(.k-idle))){background:transparent;border-top-color:transparent;pointer-events:none}
 /* With the keyboard up (iOS lays it over the page) the page gets the
    keyboard's height at its end, so its last line can still be scrolled above
    the bar; 0 otherwise. */
@@ -4843,6 +5007,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/claude.js"></script>
 <script src="js/data/strings/cmp.js"></script>
 <script src="js/data/strings/coach.js"></script>
+<script src="js/data/strings/compete.js"></script>
 <script src="js/data/strings/consent.js"></script>
 <script src="js/data/strings/crew.js"></script>
 <script src="js/data/strings/crewlook.js"></script>
@@ -4914,6 +5079,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/bodyfat.js"></script>
 <script src="js/domain/age-policy.js"></script>
 <script src="js/domain/moderation.js"></script>
+<script src="js/domain/compete.js"></script>
 <script src="js/domain/photofat.js"></script>
 <script src="js/domain/food.js"></script>
 <script src="js/domain/food-crowd.js"></script>
@@ -4984,6 +5150,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/api.js"></script>
 <script src="js/ui/account.js"></script>
 <script src="js/ui/screen-crew.js"></script>
+<script src="js/ui/screen-compete.js"></script>
 <script src="js/data/pulse.js"></script>
 <script src="js/ui/pulse-ui.js"></script>
 <script src="js/data/research.js"></script>

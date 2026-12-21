@@ -55,6 +55,11 @@ const CONTROLS=[
    do:"setSheet();document.querySelector('#p_wc button').click();document.querySelector('#wcno').click()",
    read:"({v:ST.settings.warmCool,c:wcChoice()})",
    also:x=>{is(x.v,false,'the no is stored as false, not as a missing field');is(x.c,false,'the getter did not read the stored answer')}},
+  {name:'sex picked on Profile: its row opens a short choice, Male tapped, Save, confirmed (Ivan, 20 Dec: variant C)',
+   do:"ST.profile.sex=null;save();idSheet();document.querySelector('#p_sx').click();[...document.querySelectorAll('#scrim .menu button')][0].click();"+
+      "if(document.querySelector('#p_sx').dataset.v!=='m')throw new Error('the pick did not wait on the row');saveProfile();sexSave()",
+   read:"ST.profile.sex",
+   also:x=>is(x,'m','the sex chosen is not the one stored')},
   {name:'the bar of your gym, picked on its chip in the plates sheet',
    do:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));render();plateSheet(0,'gym');document.querySelector('#platebar .k-chip:nth-child(2)').click()",
    read:"ST.profile.gym.bar"},
@@ -112,8 +117,14 @@ const CONTROLS=[
       "const c=checkWorkoutsStructure({kind:'workouts',items:[{date:'2026-03-29',title:'D1 / CUT MESO1 W1 / Upper Heavy / RIR 3',exercises:[{raw:'Bench Press (Barbell)',name:'Bench Press (Barbell)',sets:["+
       "{w:20,unit:'kg',reps:12,type:'warmup'},{w:60,unit:'kg',reps:12,type:'warmup'},{w:80,unit:'kg',reps:6,type:'normal'}]}]}]});"+
       "piGotWorkouts({value:c.value,flags:c.flags});piWkToggle(0)",
-   read:"({ai:ST.settings.aiImport,on:ST.impDraft.wdraft.items[0].on,sets:ST.impDraft.wdraft.items[0].exercises[0].sets.length,at:typeof ST.impDraft.at})",
+   /* The consent itself is the next row's: it says yes the same way, then switches it off in Settings. */
+   read:"({on:ST.impDraft.wdraft.items[0].on,sets:ST.impDraft.wdraft.items[0].exercises[0].sets.length,at:typeof ST.impDraft.at})",
    also:x=>{is(x.on,false,'the workout ticked off must be stored as false');is(x.sets,3);is(x.at,'number','the draft carries no `at`')}},
+
+  {name:'reading programs with AI, switched off in Settings > Private after it was said yes to once («program import with AI could not be turned off»)',
+   do:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};piConsentYes();setSheet();document.querySelector('#scrim .swrow[onclick^=\"consentAiImportS\"]').click();CL().token=null;CL().user=null;closeSheet()",
+   read:"({v:ST.settings.aiImport.v,at:ST.settings.aiImport.at>0,ok:aiImportOk()})",
+   also:x=>is(x,{v:false,at:true,ok:false},'the off is not stored as a dated false, or the getter ignores it')},
 
   {name:'the photo tips: once they have been shown in full they are folded away',
    do:"bpRulesDone()",
@@ -246,6 +257,13 @@ const CONTROLS=[
    do:"setTheme('light')",
    read:"ST.settings.theme"},
 
+  {name:'a supplement ticked taken on its segmented pair, and another skipped (Ivan, 20 Dec, variant B)',
+   /* The card's own halves, tapped: Taken on creatine, Skipped on ZMA. */
+   do:"['creatine','zma'].forEach(function(i){if(!suppHas(i))suppAdd(i)});save();TAB='food';NAV=[];FDAY=null;render();"+
+      "[...document.querySelectorAll('.spcard .sprow')].forEach(function(r){var n=r.querySelector('.spname').getAttribute('onclick');"+
+      "if(/'creatine'/.test(n))r.querySelector('.spseg .spck').click();if(/'zma'/.test(n))r.querySelector('.spseg .spno').click()})",
+   read:"[suppTaken('creatine',today()),suppTaken('zma',today())]",
+   also:x=>is(x,[true,false],'taken and skipped did not come back as ticked')},
   {name:'a supplement of the lifter\'s own',
    do:"(ST.supps||(ST.supps={})).custom=[{id:'s1',name:'Creatine',dose:'5 g'}];save()",
    read:"JSON.stringify(suppCustom().filter(function(x){return x.id==='s1'}))"},
@@ -446,6 +464,17 @@ const CONTROLS=[
    do:"clBgSet('dusk');closeSheet()",
    read:"({v:viewOf('chat.bg',''),g:chatBg()})",
    also:x=>is(x.g,'dusk','the getter did not read the stored background')},
+  /* friend competitions (ui/screen-compete.js, Ivan, 20 Dec): the board's tab and the whole list opened in place */
+  {name:'the competition board: Strength growth picked on its switch',
+   do:"NAV=[{screen:'crew',params:{}}];TAB='me';go('compete');document.querySelectorAll('#seg-compete_tab [role=tab]')[1].click()",
+   read:"({v:viewOf('compete.tab',''),g:cpTabOf()})",
+   also:x=>is(x,{v:'grow',g:'grow'},'the screen\'s getter did not read the stored tab')},
+  {name:'the competition board: all friends opened under your card',
+   do:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};CPPLANSENT=true;"+
+      "COMPETE={data:{people:[{handle:'ivan',name:'Ivan',me:true,w:[],plan:{}}].concat(['Masha','Olena','Taras','Iryna'].map(function(n,i){return{handle:'f'+i,name:n,ava:null,me:false,w:[],plan:{}}}))},busy:false,err:false};"+
+      "viewSet('compete.seen',addDays(weekStart(today()),-7));NAV=[{screen:'crew',params:{}}];TAB='me';go('compete');document.querySelector('.cp-more').click();CL().token=null;CL().user=null",
+   read:"({v:viewOf('compete.all',''),g:cpAllOpen()})",
+   also:x=>is(x,{v:'1',g:true},'the screen\'s getter did not read the stored choice')},
   /* the workout share sheet on the finish screen (ui/share-card.js): which card, which size, the photo on or off */
   {name:'Share workout: the fun-fact card in 1:1 picked in its sheet, the photo left out',
    do:"NAV=[];if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}"+
