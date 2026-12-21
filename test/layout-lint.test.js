@@ -141,6 +141,10 @@ const SCREENS=[
   {id:'setApp',    go:"NAV=[{screen:'settings'},{screen:'setApp'}]"},
   {id:'setNotif',  go:"NAV=[{screen:'settings'},{screen:'setNotif'}]"},
   {id:'setId',     go:"NAV=[{screen:'settings'},{screen:'setId'}]", input:'#p_n'},
+  /* Settings › Access and privacy (Ivan, 20 Dec, variant B), signed out; signed in below (acc-*) */
+  {id:'access',    go:"NAV=[{screen:'settings'},{screen:'access'}]"},
+  {id:'accAi',     go:"NAV=[{screen:'settings'},{screen:'access'},{screen:'accAi'}]"},
+  {id:'accDet',    go:"NAV=[{screen:'settings'},{screen:'access'},{screen:'accDet',params:{k:'explain'}}]"},
   /* the water card's gear: its entries, the week, the goal and the two amounts (14 Dec) */
   {id:'water',     go:"TAB='food';setWaterOn(true);if(!waterEntries(today()).length){waterAdd(250);waterAdd(500)}NAV=[{screen:'water'}]", input:'#w_goal'},
   {id:'bpCmp',     go:"ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];NAV=[{screen:'body'},{screen:'bpCmp'}]"},
@@ -217,7 +221,15 @@ const COMPETE_DATA="(function(){var T=today(),ws=weekStart(T),B='s_bench_press',
   "ppl.push({handle:'quiet.one',name:'Quiet One',ava:null,me:false,w:[],plan:{}});"+
   "COMPETE={data:{people:ppl},busy:false,err:false};CPPLANSENT=true;"+
   "CPVS={handle:'masha',data:{them:{handle:'masha',name:'Masha Kovalenko-Sydorenko',ava:null},best:[[B,135],[S,140],['s_deadlift',175],['s_overhead_press',65],[R,95],['s_romanian_deadlift',130]]},busy:false,err:false};})();";
+/* Access and privacy signed in, with both account answers on record (or the AI one off) */
+const ACC_SIGN=CREW_SIGN+"CL().consent={sync:{granted:true,at:Date.parse('2026-12-03T10:00:00Z'),v:'1'},ai:{granted:true,at:Date.parse('2026-12-03T10:00:00Z'),v:'1'}};";
 const CREW_SCREENS=[
+  /* Settings › Access and privacy signed in: the whole list, AI with the master on and off, the details with the most text */
+  {id:'acc-list',    go:ACC_SIGN+"NAV=[{screen:'settings'},{screen:'access'}]"},
+  {id:'acc-ai',      go:ACC_SIGN+"NAV=[{screen:'settings'},{screen:'access'},{screen:'accAi'}]"},
+  {id:'acc-ai-off',  go:ACC_SIGN+"CL().consent.ai={granted:false,at:1,v:'1'};NAV=[{screen:'settings'},{screen:'access'},{screen:'accAi'}]"},
+  {id:'acc-bodyfat', go:ACC_SIGN+"NAV=[{screen:'settings'},{screen:'access'},{screen:'accDet',params:{k:'bodyfat'}}]"},
+  {id:'acc-sync',    go:ACC_SIGN+"NAV=[{screen:'settings'},{screen:'access'},{screen:'accDet',params:{k:'sync'}}]"},
   /* the posts and the strip only: the tab switch above them is the crew's own, not this change's */
   {id:'crew-feed', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}]", root:'.feed'},
   {id:'athletes',  go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}},{screen:'athletes'}]"},
@@ -228,7 +240,9 @@ const CREW_SCREENS=[
   {id:'compete-all', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare={v:'yes',at:1};viewSet('compete.tab','plan');viewSet('compete.all','1');viewSet('compete.seen',addDays(weekStart(today()),-7));NAV=[{screen:'crew',params:{}},{screen:'compete'}]"},
   {id:'compete-grow', go:CREW_SIGN+COMPETE_DATA+"viewSet('compete.tab','grow');viewSet('compete.all','1');NAV=[{screen:'crew',params:{}},{screen:'compete'}]"},
   {id:'compete-result', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare={v:'yes',at:1};viewSet('compete.tab','plan');viewSet('compete.seen','open');NAV=[{screen:'crew',params:{}},{screen:'compete'}]"},
-  {id:'vs', go:CREW_SIGN+COMPETE_DATA+"NAV=[{screen:'crew',params:{}},{screen:'vs',params:{handle:'masha'}}]"}];
+  {id:'vs', go:CREW_SIGN+COMPETE_DATA+"NAV=[{screen:'crew',params:{}},{screen:'vs',params:{handle:'masha'}}]"},
+  /* Share your week (Ivan, 21 Dec): the card editor over the week result, every item on */
+  {id:'compete-share', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare={v:'yes',at:1};viewSet('compete.tab','plan');viewSet('compete.seen','open');viewSet('share.cp.off','');NAV=[{screen:'crew',params:{}},{screen:'compete'},{screen:'cpShare',params:{w:addDays(weekStart(today()),-7)}}]"}];
 const CREW_SHEETS=[
   {id:'sheet:plan share', go:CREW_SIGN+"NAV=[];render();cpShareSheet()"},
   {id:'sheet:vis first', go:CREW_SIGN.replace("ST.settings.feedVis={v:'all',at:1};","ST.settings.feedVis=null;")+"NAV=[];render();VISPICK='all';visSheet(true)"},

@@ -104,6 +104,23 @@ function importInspect(name,text){
   f.status=Object.keys(cols).length?'guess':'unknown';
   return f;
 }
+/* A workbook read with the vendored SheetJS (`X`, js/vendor/xlsx-0.18.5.min.js,
+   Apache-2.0): every sheet as rows of text, a date cell (Excel's day number
+   under a date format) as YYYY-MM-DD, so parseDay reads it with no guessing. */
+function xlsxSheets(X,bytes){
+  const wb=X.read(bytes,{type:'array',dateNF:'yyyy-mm-dd'});
+  return wb.SheetNames.map(nm=>({name:nm,
+    rows:X.utils.sheet_to_json(wb.Sheets[nm],{header:1,raw:false,blankrows:false,defval:'',dateNF:'yyyy-mm-dd'})}));
+}
+/* A workbook's tables, each looked at like a picked file. What the workbook
+   holds and is not taken rides on its first table (`left`), for the preview
+   to say. */
+function importWorkbookFiles(name,sheets){
+  const w=workbookTables(name,sheets);
+  const files=w.tables.map(tb=>importInspect(tb.name,tb.text));
+  if(files.length&&w.left.length)files[0].left=w.left;
+  return files;
+}
 function importRead(f){
   try{f.parcel=f.adapter.read(f.tbl);f.status='ready';f.err=null}
   catch(e){f.parcel=null;f.status='error';f.err=(e&&e.message)||'не вдалося прочитати'}

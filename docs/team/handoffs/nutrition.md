@@ -2,6 +2,33 @@
 
 Written 14 Dec, 19:30. A2 has stopped and the work moves to Claude Code. A fresh session for this zone starts here.
 
+## 21 Dec — audit and fixes (nutrition zone session)
+
+- **Audit** (read-only report to the coordinator). Zone tests were all green.
+  Bugs found:
+  - **B1** — a check-in under hand-set targets re-logged the engine's figures.
+  - **B2** — the week's carb split moves the targets of past days after the fact.
+  - **B3** — `switchGoal` let a minor into a deficit.
+  - **B4** — with sex not set, the floor sits on the whole bodyweight, so no cut is possible.
+  - **B5** — `realVsPlan` counted days marked incomplete.
+  - **B6** — one outlier weigh-in moves measured expenditure by ~900 kcal a day for two weeks.
+  - **B7** — a cleared plan mark was deleted, so the other device brought it back.
+- **Fixed in this PR** (Ivan: «Так, випускай»):
+  - B1: `checkInWrites`; the journal gets only the targets written; the weekly kcal decision only when accepting changes something; an honest toast.
+  - B3, B5 and B7: plan marks are now `{on, at}`, read through `planMark(d)`.
+  - New source rows S141 (`DIET_PRESETS`) and S142 (meal-window constants).
+  - Tests: `test/hand-set-targets-kept.test.js`, `test/goal-minor-plan-mark.test.js`.
+- **Waiting on Ivan** (logic changes, not touched): B2, B4, B6.
+  Also: water per kg, caffeine limits for minors and pregnancy, protein for high body fat, a "fasted" day mark, and melatonin/ashwagandha legal status.
+- **Not fixed, outside the zone or not provable by reads-dont-write:**
+  - `waterState` writes on read when `ST.water` is malformed; its render readers are other zones'.
+  - The `delete` on the legacy water log (a B7-type bug; needs its own ticket).
+  - `curPhase` writing `profile.goal`.
+  - The UTC weekday in `screen-food` (reported to food-body-screens).
+- **Next:** "Suggested changes", variant A (Ivan: «A — на екрані Їжі»).
+  A weekly card on Food with at most 2 suggestions, each with Apply / Not now; a dismissed one returns after 7 days.
+  Mockups: scratchpad `manual-nudge/`.
+
 ## Done (in main)
 
 - **Audit fixes (ticket #69).**

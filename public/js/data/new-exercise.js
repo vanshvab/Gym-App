@@ -76,10 +76,11 @@ function proposeNewExercise(name,ai){
     if(c.ok&&c.value.pri.length){value=c.value;source='ai';dropped=c.dropped}
   }
   if(!value){
-    const m=guessMuscle(n);
+    /* the catalogue family's muscles first (data/hevy.js, guessMuscles), its words only without one */
+    const g=guessMuscles(n);
     const cyr=/[а-яіїєґ]/i.test(n);
-    value={uk:cyr?n:'',en:cyr?'':n,pri:m?[m]:[],sec:[],eq:NEWEX_EQ.indexOf(hevyEquip(n))>=0?hevyEquip(n):'other',
-      t:'isolation',uni:/\b(single|one)[\s-](arm|leg)\b|\bунілатерал|однією (рукою|ногою)/i.test(n)};
+    value={uk:cyr?n:'',en:cyr?'':n,pri:g.pri.slice(0,NEWEX_PRI),sec:g.sec.slice(0,NEWEX_SEC),eq:NEWEX_EQ.indexOf(hevyEquip(n))>=0?hevyEquip(n):'other',
+      t:g.t,uni:/\b(single|one)[\s-](arm|leg)\b|\bунілатерал|однією (рукою|ногою)/i.test(n)};
   }
   if(!value.uk&&!value.en)value.en=n;
   return{name:n,source:source,value:value,dropped:dropped,twin:newExerciseTwin([n,value.uk,value.en])};
