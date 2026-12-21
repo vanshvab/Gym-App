@@ -635,4 +635,16 @@ CREATE INDEX IF NOT EXISTS idx_admin_access_target ON admin_access(target_id, at
 -- k = 'schema:' + the SHA-256 of this file, so the next isolate reads one row
 -- and does nothing. A version that changes this file is applied by the first
 -- request it serves, on both Cloudflare accounts, with no step run by hand.
+-- One line a day of the panel's own totals (worker/admin.js adminDaily, from the
+-- 15-minute cron; the day's last run stands): how many accounts and how many
+-- were seen in the last 7 and 30 days. Counts of everyone, no user id. They give
+-- the overview its trend against last week; kept 400 days (retention.js).
+CREATE TABLE IF NOT EXISTS admin_daily (
+  day        TEXT PRIMARY KEY,
+  accounts   INTEGER NOT NULL,
+  active7    INTEGER NOT NULL,
+  active30   INTEGER NOT NULL,
+  at         INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS schema_meta (k TEXT PRIMARY KEY, at INTEGER NOT NULL);

@@ -35,7 +35,7 @@ import { schemaReady } from './schema.js';
 import { dispatch, checkRoutes } from './router.js';
 import { foodFixSubmit, foodFixGet, foodFixRollback, foodFixSweep } from './food-fix.js';
 import { retentionSweep } from './retention.js';
-import { adminGate, adminMe, adminRoute, adminAccessFor } from './admin.js';
+import { adminGate, adminMe, adminRoute, adminAccessFor, adminDaily } from './admin.js';
 
 const CODE_TTL = 10 * 60 * 1000;          // a login code lives 10 minutes
 const SESSION_TTL = 180 * 24 * 3600 * 1000;
@@ -2243,6 +2243,8 @@ export default {
       foodFixSweep(env).catch(e => console.log('foodfix', e && e.message)),
       /* the periods privacy.html states, for every table that has one (worker/retention.js) */
       retentionSweep(env, now(), { cacheDays: aiLimits(env).imgDays }).catch(e => console.log('retention', e && e.message)),
+      /* the owner panel's daily totals, for its trend (worker/admin.js) */
+      adminDaily(env, now()).catch(e => console.log('admindaily', e && e.message)),
       env.DB.prepare('DELETE FROM rate_hits WHERE until < ?1').bind(now()).run().catch(() => {})
     ]));
   },
