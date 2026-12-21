@@ -167,6 +167,20 @@ const NUM='82,4', TEXT='Oats 2';
   /* Recording the weight, the way Ivan does it: comma and dot, old design
      (Body) and the beta (Health). The background runs between the typing and
      the tap on Record; then the page is reloaded for real. */
+  /* The sweep's cycle screens gave this person a cycle (sweep.js CYCLE_ON:
+     13 real period starts), and since the cycle's own consent (#222, 21 Dec) every start asks
+     whether the account may keep it too, in a sheet over the screen. The
+     reload in the cases below is such a start: left unanswered, the question
+     opened over Health and the tap on the weight field met the sheet (CI red
+     on #278 and #303, 21 Dec). This person answers it first, "not now", the
+     way the question itself takes the answer (asked again no sooner than 30
+     days later). */
+  if(await pg.evaluate(()=>{if(SHEET)closeSheet();return privAskDue()})){
+    await pg.evaluate(()=>consentAsk());
+    ok(await pg.$('#scrim [data-consent=cycle] [data-no]'),'the cycle question is due but was not asked');
+    await pg.tap('#scrim [data-consent=cycle] [data-no]');
+    await pg.waitForFunction(()=>!SHEET&&!privAskDue());
+  }
   const WEIGHT=[
     {d:'classic · Body', go:"ST.settings.newDesign=false;TAB='me';NAV=[{screen:'body'}]"},
     {d:'beta · Health',  go:"ST.settings.newDesign=true;TAB='health';NAV=[]"}];
@@ -175,6 +189,12 @@ const NUM='82,4', TEXT='Oats 2';
       await pg.evaluate(function(go){if(SHEET)closeSheet();ST.profile.bw=(ST.profile.bw||[]).filter(b=>b.date!==today());save();
         /* eslint-disable no-eval */ eval(go);render()},W.go);
       ok(await pg.$('#bwin'),'no weight field on '+W.d);
+      /* Nothing lies over the field: a sheet that opened on its own after the
+         reload (a question asked at every start) is named here, not met as a
+         30 s tap timeout. */
+      const cover=await pg.evaluate(()=>{const e=document.querySelector('#scrim .sheet');
+        return SHEET&&e?(e.querySelector('[data-consent]')?'the consent question «'+e.querySelector('[data-consent]').dataset.consent+'»':(e.textContent||'').trim().slice(0,60)):''});
+      ok(!cover,'a sheet covers the weight field on '+W.d+': '+cover);
       await pg.tap('#bwin');await P.keyboard(KB,'#bwin');
       await pg.keyboard.type(typedW,{delay:20});
       await background();

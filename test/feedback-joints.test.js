@@ -2,8 +2,8 @@
    (Ivan, 21 Dec: step 1 variant B, steps 2–3 as on the picture he approved)
 
    The load is RP's third question beside soreness and pump (meso.js setChange,
-   @source S145). A joint that hurt is asked per movement after Save
-   (sess.jp, meso.js jpHurt / applyFeedback, swap.js jpOffers, @source S146).
+   @source S155). A joint that hurt is asked per movement after Save
+   (sess.jp, meso.js jpHurt / applyFeedback, swap.js jpOffers, @source S156).
    Every expected value is read off the ADD table by hand
    (ADD = {'00':[2,2,1], '01':[2,1,0], '10':[2,1,1], '11':[1,1,0]}, [soreness][perf] → by pump 0,1,2),
    or counted from the sessions written here.
@@ -36,7 +36,7 @@ const A=boot();
 const id=n=>{const e=A.CAT.find(e=>e.name===n);if(!e)throw new Error('no '+n+' in the catalogue');return e.id};
 const S=(w,reps,rir)=>({w,reps,rir,done:true,warm:false,fail:rir===0});
 
-/* ---------- the load answer (S145) ---------- */
+/* ---------- the load answer (S155) ---------- */
 t('"too little" lets the add go to the top of the range, as a weak pump does',()=>{
   is(A.setChange(0,0,2),{d:1,why:'add'},'pump maximal alone: ADD 00 by pump 2 = 1');
   is(A.setChange(0,0,2,0),{d:2,why:'add'},'with load too little: ADD 00 by pump 0 = 2');
@@ -64,7 +64,7 @@ t('no pump answer is no reading, whatever the load',()=>{
   is(A.setChange(null,0,0,0),{d:0,why:'nodata'});
 });
 
-/* ---------- a joint that hurt: the add goes elsewhere (S146 for the offer) ---------- */
+/* ---------- a joint that hurt: the add goes elsewhere (S156 for the offer) ---------- */
 function block(){
   const B=boot();
   const m=B.newMeso({name:'T',weeks:5,days:[

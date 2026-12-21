@@ -59,6 +59,8 @@ export const ADMIN = {
   noteMax: 200,             // the optional note on a health read
   weeks: 12,                // sign-ups by week, this many weeks back
   journal: 30,              // sync journal entries shown on a health read
+  dailyDays: 400,           // admin_daily lines kept (a year and a month of trend)
+  trendDays: 8,             // daily totals drawn on the Active tile: a week and today
   sessions: 10,             // newest sessions listed on a health read
   /* The sync-consent version whose wording tells the person the owner can open
      their copy when they ask (legal review §2). '1' does not; the new wording
@@ -183,7 +185,7 @@ async function spend(env, since) {
 
 /* ---------- sections ---------- */
 
-async function overview(env) {
+async function overview(env, dep) {
   const t = Date.now();
   const users = await one(env, `SELECT COUNT(*) AS n,
       SUM(CASE WHEN created_at > ?1 THEN 1 ELSE 0 END) AS w0,
@@ -197,13 +199,30 @@ async function overview(env) {
     at: t,
     accounts: users.n || 0,
     signups: { week: users.w0 || 0, prev: users.w1 || 0 },
-    active: await activeCounts(env, t),
+    active: Object.assign(await activeCounts(env, t), await activeTrend(env, t)),
     sync: { copies: copies.n || 0, stuck: await stuckCount(env, t) },
-    ai: { today: await spend(env, t - DAY), week: await spend(env, t - WEEK) },
+    /* limit: the shared daily budget (AI_DAY_USD), the ring on the tile */
+    ai: { today: await spend(env, t - DAY), week: await spend(env, t - WEEK), limit: dep && dep.aiLimits ? dep.aiLimits(env).dayUsd : null },
     reports: { open: reports.n || 0 },
     garmin: { active: garmin.n || 0, cap: garminConfig(env).cap },
     push: { accounts: push.n || 0 },
   };
+}
+
+/* The 15-minute cron writes today's totals; the day's last run stands. */
+export async function adminDaily(env, t) {
+  t = t || Date.now();
+  const a = await activeCounts(env, t);
+  const u = await one(env, 'SELECT COUNT(*) AS n FROM users');
+  await env.DB.prepare('INSERT OR REPLACE INTO admin_daily (day, accounts, active7, active30, at) VALUES (?1, ?2, ?3, ?4, ?5)')
+    .bind(isoDay(t), u.n || 0, a.d7, a.d30, t).run();
+}
+/* Active-in-7-days a week ago, and the last days of it, from admin_daily. */
+async function activeTrend(env, t) {
+  const rows = await all(env, 'SELECT day, active7 FROM admin_daily WHERE day >= ?1 AND day < ?2 ORDER BY day',
+    isoDay(t - (ADMIN.trendDays - 1) * DAY), isoDay(t));
+  const ago = rows.find(r => r.day === isoDay(t - WEEK));
+  return { prev7: ago ? ago.active7 : null, days: rows.map(r => r.active7) };
 }
 
 async function growth(env) {
@@ -512,15 +531,21 @@ export async function adminRoute({ env, url, p, body, me, m }, dep) {
   return fail('admin.none', 404);
 }
 
+/* The owner's own log. ?target=<id> narrows it to one account (the card's
+   "who opened this account"). The handle is joined in for reading; an erased
+   account's rows say 'erased' and join nothing. */
 async function accessLog(env, dep, url) {
   const before = parseInt(url.searchParams.get('before') || '', 10);
-  const rows = await all(env, 'SELECT id, at, route, target_id, scope, reason, note, n FROM admin_access WHERE at < ?1 ORDER BY at DESC LIMIT ?2',
-    isFinite(before) && before > 0 ? before : Date.now() + 1, ADMIN.page);
+  const tg = String(url.searchParams.get('target') || '').match(/^[A-Za-z0-9_-]{1,64}$/);
+  const rows = await all(env, `SELECT a.id, a.at, a.route, a.target_id, u.handle, a.scope, a.reason, a.note, a.n
+      FROM admin_access a LEFT JOIN users u ON u.id = a.target_id
+      WHERE a.at < ?1 AND (?3 IS NULL OR a.target_id = ?3) ORDER BY a.at DESC LIMIT ?2`,
+    isFinite(before) && before > 0 ? before : Date.now() + 1, ADMIN.page, tg ? tg[0] : null);
   return { rows, before: rows.length === ADMIN.page ? rows[rows.length - 1].at : null };
 }
 
 const SECTIONS = {
-  overview: env => overview(env),
+  overview: (env, dep) => overview(env, dep),
   growth: env => growth(env),
   people: (env, dep, url) => people(env, url),
   locations: env => locations(env),
