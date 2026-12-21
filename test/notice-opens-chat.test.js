@@ -52,7 +52,7 @@ const CLICK=`(url=>{const ev=new ExtendableEvent('notificationclick');
   Object.defineProperty(ev,'notification',{value:{data:{url:url},close:function(){}}});
   try{self.dispatchEvent(ev)}catch(e){}
   return new Promise(r=>setTimeout(r,400))})`;
-const where=p=>p.evaluate(()=>({tab:TAB,nav:NAV.map(x=>x.screen),chat:CHAT?CHAT.handle:null,crew:CREW,
+const where=p=>p.evaluate(()=>({tab:TAB,nav:NAV.map(x=>x.screen),chat:CHAT?CHAT.handle:null,crew:crewTab(),
   thread:!!document.querySelector('#chatv #thread'),who:(document.querySelector('#chatv .chatwho span')||{}).textContent||null,
   list:!!document.querySelector('.crewseg')}));
 const settle=async p=>{await p.waitForFunction(()=>!CHAT||CHAT.data!==undefined,null,{timeout:8000}).catch(()=>{});await p.waitForTimeout(250)};

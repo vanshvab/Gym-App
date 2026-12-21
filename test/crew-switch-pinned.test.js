@@ -38,7 +38,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   });
   const pay=await P.value("ST.sessions.slice().sort((a,b)=>b.date<a.date?-1:1).slice(0,5).map(s=>{const p=toPayload(s);p.id='m-'+s.id;p.date=today();return p})");
   await W.call('POST','workouts',{workouts:pay},masha);
-  await P.screen("TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWBUSY={};CREW='feed'",'.crewseg');
+  await P.screen("TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWBUSY={};crewSet('feed')",'.crewseg');
   await P.page.waitForSelector('.fcard',{timeout:8000});await P.page.waitForTimeout(800);
   await P.page.evaluate(()=>pulse());await P.page.waitForTimeout(500);
   await P.page.evaluate(()=>window.scrollTo(0,900));await P.page.waitForTimeout(400);
@@ -53,7 +53,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   t('the Friends tab still carries its badge after its name',function(){is(badge,{name:'Друзі',badge:'1'})});
   await P.page.click('.crewseg [role=tab][data-i="2"]');
   await P.page.waitForTimeout(800);
-  const now=await P.value("({crew:CREW,tabs:[...document.querySelectorAll('.crewseg [role=tab]')].map(x=>x.getAttribute('aria-selected'))})");
+  const now=await P.value("({crew:crewTab(),tabs:[...document.querySelectorAll('.crewseg [role=tab]')].map(x=>x.getAttribute('aria-selected'))})");
   t('a tap on Friends switches the tab',function(){is(now,{crew:'friends',tabs:['false','false','true','false']})});
   if(!P.clean())t('no page errors',function(){throw new Error(P.errors.slice(0,3).join(' | '))});
   await P.close();

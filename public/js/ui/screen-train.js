@@ -431,7 +431,8 @@ function beginDay(m,dayIdx,week,off){
     const rir=rec||dl||timed?null:Math.max(targetRIR(m,week,sl.exId),back?2:0);
     const sets=[];
     for(let i=0;i<n;i++)sets.push(newSetFor(tk,sg?sg.w:''));
-    return{exId:sl.exId,src:si,sets,note:sl.note||'',rest:sl.rest>0?sl.rest:null,hint:sg?sg.why:null,ss:groups[si],rec,
+    const mk=miniKindOf(sl);
+    return{exId:sl.exId,src:si,sets,note:sl.note||'',rest:sl.rest>0?sl.rest:null,hint:sg?sg.why:null,ss:groups[si],rec,...(mk?{mini:mk}:{}),
       tgt:{w:sg?sg.w:null,reps:sg?sg.reps:null,rir,lo:timed?null:(sl.repLow||null),hi:timed?null:(sl.repHigh||null),sec:timed?(sl.sec||ts.sec):null}};
   });
   /* Today's soreness answers from the home screen stand in the workout's
@@ -666,6 +667,8 @@ function viewLog(){
     /* "Last time" lines up each row with last time's set of the same kind at
        the same place among that kind — warm-up with warm-up, working with
        working, drop with drop (prevSetAt, domain/meso.js; Ivan, 20 Dec). */
+    /* The latest set done: «+ mini-set» hangs under it (miniHtml). */
+    const lastWork=en.sets.reduce((a,x,i)=>isWork(x)?i:a,-1);
     en.sets.forEach((s,si)=>{
       const ps=prevSetAt(prev&&prev.entry,en.sets,si);
       const pw=ps?wShow(ps.w,en.exId):'кг', pr=(en.tgt&&en.tgt.reps!=null)?en.tgt.reps:(ps?ps.reps:'повт');
@@ -715,7 +718,7 @@ function viewLog(){
         (eff&&!timed?'<button class="fbtn'+(v&&v.flags.some(x=>x.field==='rir')?' oddin':'')+'" aria-label="'+esc(t('a11y.setRir',{n:si+1}))+'" id="sf_'+ei+'_'+si+'" aria-pressed="'+(!!s.fail)+'" onclick="rirSet('+ei+','+si+')">'+
           (s.fail?'0':(s.rir===''?icon('effort',20):effortLabel(rirToShown(s.rir))))+'</button>':'')+
         '<button class="ck" data-padkeep onclick="doneSet('+ei+','+si+')" aria-label="Сет виконано">'+icon('check',18)+'</button></div>'+
-        '<div class="oddslot" id="odd_'+ei+'_'+si+'">'+oddLine(v,ei,si)+'</div></div>';
+        '<div class="oddslot" id="odd_'+ei+'_'+si+'">'+oddLine(v,ei,si)+'</div>'+(tk==='wr'?miniHtml(ei,si,lastWork):'')+'</div>';
     });
     h+='</div>';
     /* A block of time is one block: nothing to add a set to. */
@@ -920,6 +923,89 @@ function doneSet(ei,si,opt){
   /* opt.bg: ticked by the set timer reaching 0, not by a tap. */
   save();if(opt&&opt.bg)renderBg();else render();
 }
+/* ---------- mini-sets ----------
+   A short finisher hangs from the set it finishes, quieter than the set
+   (Ivan, 21 Dec: «Так і робимо» — chips under the main set in a muted tone,
+   «+ міні-сет» in one tap, the type from the programme, a one-time hint).
+   The rules — the type, the pause, the myo target, the drop weight — are
+   domain/session.js; how they count is domain/stimulus.js. A mini-set's own
+   numbers are typed on the set pad, in a row opened by tapping its chip. */
+let MINI_ED=null;   // the chip open for typing {ei,si,mi}: where the pad is, not a choice that is kept
+function miniHtml(ei,si,lastWork){
+  const d=ST.draft, en=d.entries[ei], s=en.sets[si], list=Array.isArray(s.mini)?s.mini:[];
+  if(!isWork(s)||s.warm||(!list.length&&si!==lastWork))return'';
+  const k=miniKind(en,s), u=t('mini.kgU'), wv=x=>decBox(wShow(x,en.exId));
+  const enough=myoEnough(s), tgt=myoTarget(s);
+  let h='<div class="ms-wrap" data-mini="'+ei+'_'+si+'">';
+  /* the one-time hint, until «Got it» or the first mini-set */
+  if(!list.length&&ST.settings.miniHint!==true)
+    h+='<div class="ms-tip"><span class="t">'+uiInfoGlyph()+'<span>'+esc(t('mini.hint',{n:MINI_REST.myo}))+'</span></span>'+
+       uiBtn(t('mini.gotIt'),'miniHintDone()','','id="ms_got"')+'</div>';
+  if(list.length)h+='<span class="ms-cap"><b>'+esc(t(k==='drop'?'mini.drop':'mini.myo'))+'</b>'+
+    (k==='drop'?' · '+esc(t('mini.noPause'))+' · '+esc(t('mini.dropPct',{n:Math.round(MINI_DROP*100)})):
+      ' · '+esc(t('mini.kg',{w:wv(s.w)}))+' · '+esc(enough?t('mini.pause',{n:MINI_REST.myo}):t('mini.target',{n:tgt})))+'</span>';
+  const ed=MINI_ED&&MINI_ED.ei===ei&&MINI_ED.si===si?MINI_ED.mi:-1;
+  h+='<div class="ms-row">'+list.map((m,mi)=>{
+    const has=+m.reps>0, low=k!=='drop'&&has&&+m.reps<tgt;
+    const txt=k==='drop'?(m.w===''?'–':wv(m.w))+' <small>×</small> '+(has?m.reps:'–'):(has?'+'+m.reps:'+–');
+    return'<button type="button" class="ms-chip'+(low?' low':'')+(mi===ed?' edit':'')+'" aria-pressed="'+(mi===ed)+'" onclick="miniEdit('+ei+','+si+','+mi+')" aria-label="'+
+      esc(t('mini.chipA',{n:mi+1,v:(k==='drop'?(m.w===''?'':wv(m.w)+' '+u+' × '):'')+(has?m.reps:'–')}))+'">'+txt+'</button>';
+  }).join('');
+  const r=d.rest, left=r&&r.mini===ei+'_'+si?restLeft(r,Date.now()):0;
+  if(left)h+='<span class="ms-tmr" id="mtmr" role="timer" aria-label="'+esc(t('mini.timer'))+'">'+icon('timer',16)+'<b class="num">'+fmtClock(left)+'</b></span>';
+  if(!enough)h+='<button type="button" class="ms-add" id="ms_add_'+ei+'_'+si+'" onclick="miniPlus('+ei+','+si+')" aria-label="'+esc(t('mini.addA'))+'">'+icon('plus',16)+esc(t('mini.add'))+'</button>';
+  h+='</div>';
+  if(enough){const l=miniDone(s).slice(-1)[0];
+    h+='<p class="ms-note"><b>'+esc(t('mini.enoughB'))+'</b> '+esc(t('mini.enough',{n:+l.reps,t:tgt}))+'</p>'}
+  if(ed>=0&&list[ed]){const m=list[ed], id='_'+ei+'_'+si+'_'+ed;
+    h+='<div class="ms-ed" data-padrow><span class="u">'+esc(t('mini.n',{n:ed+1}))+'</span>'+
+      '<input type="text" inputmode="none" autocomplete="off" data-pad="set" data-padgroup="mini" data-step="2.5" class="f" id="mw'+id+'" aria-label="'+esc(t('mini.wA',{n:ed+1}))+'" value="'+(m.w===''||m.w==null?'':wv(m.w))+'" oninput="miniVal('+ei+','+si+','+ed+',\'w\',this.value)">'+
+      '<span class="u">'+esc(u)+'</span>'+
+      '<input type="text" inputmode="none" autocomplete="off" data-pad="set" data-padgroup="mini" data-step="1" class="f" id="mr'+id+'" aria-label="'+esc(t('mini.rA',{n:ed+1}))+'" value="'+(m.reps===''||m.reps==null?'':m.reps)+'" oninput="miniVal('+ei+','+si+','+ed+',\'reps\',this.value)">'+
+      '<span class="u">'+esc(t('mini.repsU'))+'</span>'+
+      '<button type="button" class="iconbtn plain" onclick="miniRm('+ei+','+si+','+ed+')" aria-label="'+esc(t('mini.rm',{n:ed+1}))+'">'+icon('trash',18)+'</button></div>'}
+  return h+'</div>';
+}
+function miniHintDone(){ST.settings.miniHint=true;save();render()}
+/* One tap: the mini-set is there, its pause runs (myo-reps) and the pad is
+   on its reps. The hint has done its job once a mini-set has been taken. */
+function miniPlus(ei,si){
+  const d=ST.draft, en=d&&d.entries[ei], s=en&&en.sets[si]; if(!s)return;
+  miniAdd(en,s);
+  if(ST.settings.miniHint!==true)ST.settings.miniHint=true;
+  MINI_ED={ei,si,mi:s.mini.length-1};
+  const p=MINI_REST[s.mk]||0;
+  if(p){d.rest=restStart(p,Date.now(),ei);if(d.rest)d.rest.mini=ei+'_'+si;restAudio()}
+  save();render();drawRest();restSync();
+  const f=document.getElementById('mr_'+ei+'_'+si+'_'+MINI_ED.mi);if(f&&typeof padOpen==='function')padOpen(f);
+}
+function miniEdit(ei,si,mi){
+  MINI_ED=MINI_ED&&MINI_ED.ei===ei&&MINI_ED.si===si&&MINI_ED.mi===mi?null:{ei,si,mi};
+  render();
+  const f=MINI_ED&&document.getElementById('mr_'+ei+'_'+si+'_'+mi);if(f&&typeof padOpen==='function')padOpen(f);
+}
+/* Typed, kept at once, like a set's own boxes (setVal). The first reps of a
+   mini-set mean it is done: the movement's rest starts from there. */
+function miniVal(ei,si,mi,k,v){
+  const en=ST.draft.entries[ei], s=en&&en.sets[si], m=s&&s.mini&&s.mini[mi]; if(!m)return;
+  const n=decNum(v), was=+m.reps>0;
+  m[k]=(v===''||n===null||isNaN(n))?'':(k==='w'?Math.round(n/wK(en.exId)*1000)/1000:Math.round(n));
+  if(k==='reps'&&!was&&+m.reps>0&&ssLast(ei))startRest(restFor(en),ei);
+  save();updateHeader();
+  /* the chip and the enough line follow without drawing the list again */
+  const w=document.querySelector('[data-mini="'+ei+'_'+si+'"]');
+  if(w){const tmp=document.createElement('div');tmp.innerHTML=miniHtml(ei,si,-1);const nw=tmp.firstChild;
+    if(nw){['.ms-cap','.ms-row','.ms-note'].forEach(q=>{const a=w.querySelector(q),b=nw.querySelector(q);
+      if(a&&b)a.replaceWith(b);else if(a)a.remove();else if(b){const ed=w.querySelector('.ms-ed');w.insertBefore(b,ed||null)}})}}
+}
+/* A mini-set in the live workout goes at once, with Undo — as a set does. */
+function miniRm(ei,si,mi){
+  const d=ST.draft, s=d&&d.entries[ei]&&d.entries[ei].sets[si]; if(!s||!s.mini||!s.mini[mi])return;
+  const gone=s.mini.splice(mi,1)[0]; MINI_ED=null; save();render();
+  toast(t('mini.removed'),{kind:'info',icon:'trash',action:{label:t('train.undo'),fn:function(){
+    if(!ST.draft||ST.draft.id!==d.id||!Array.isArray(s.mini))return;
+    s.mini.splice(Math.min(mi,s.mini.length),0,gone);save();render()}}});
+}
 /* ---------- what kind of set this is ----------
    The marker in the first column, and the sheet behind it.
 
@@ -932,6 +1018,8 @@ function doneSet(ei,si,opt){
    engine would believe whichever it read last. */
 function setMark(s,en,si){
   if(s.warm)return'W';
+  /* a set with mini-sets under it: M for myo-reps, D for a drop set */
+  if(miniDone(s).length||Array.isArray(s.mini)&&s.mini.length)return s.mk==='drop'?'D':'M';
   if(s.fail||s.rir===0||s.rir==='0')return'F';
   if(s.drop)return'D';
   return String(si+1-en.sets.slice(0,si).filter(x=>x.warm).length);
@@ -1347,6 +1435,8 @@ function drawRest(){
      (RESTCUE), and still not for a rest found long over. */
   if(d&&d.rest&&!left){restCue();const go=restOver(d.rest.end);d.rest=null;save();if(go)stimGo()}
   document.body.classList.toggle('hasrest',!!(left&&onLog()));
+  /* the myo pause shown where the next mini-set goes (miniHtml) */
+  const mt=$('#mtmr');if(mt){if(left)mt.querySelector('b').textContent=fmtClock(left);else mt.remove()}
   if(!left||!onLog()){if(el)el.remove();return left}
   /* The rest is the app bar's first row while it runs (Ivan, 7 Dec: the
      island over the header hid the clock, the sets and Finish). It takes the
@@ -1628,7 +1718,8 @@ function finishTickFilled(){
 /* What each reading did to next week, in words. */
 const FBWHY={add:'fbk.wAdd',enough:'fbk.wEnough',intime:'fbk.wIntime',sore:'fbk.wSore',sorehard:'fbk.wSorehard',hard:'fbk.wHard',
   nodata:'fbk.wNodata',drop:'fbk.wDrop',cap:'fbk.wCap',diethold:'fbk.wDiethold',dietcap:'fbk.wDietcap',last:'fbk.wLast',
-  recovered:'fbk.wRecovered',heavy:'fbk.wHeavy',joint:'fbk.wJoint'};
+  recovered:'fbk.wRecovered',heavy:'fbk.wHeavy',joint:'fbk.wJoint',
+  weekdone:'train.fbWeekDone',noslot:'train.fbNoSlot'};
 /* The reason a row shows, in plain words with its numbers (Ivan, 21 Dec:
    "+1 set — pump low, no soreness"): the rule that decided it when it was a
    rule (a ceiling, the diet, the limit), then what was answered, then the

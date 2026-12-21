@@ -93,6 +93,7 @@
 | 4 | Вага: число, темп, поле + «Записати», графік | `bodyWeight()` | як є | переїхав з `body` |
 | 5 | Заміри: останні, різниця, «Усі заміри», «Історія», «Нові заміри» | `bodyTape()`, `msSheet()` | як є | переїхав з `body` |
 | 6 | % жиру: поєднана оцінка, джерела, графік, вхід до оцінки за фото | `bodyFat()`, `bfaiEntry()` → `bfAi` | як є | переїхав з `body` |
+| 6а | Склад тіла: за період — вага, жир, безжирова, талія чи живіт, сила смугами 95 %, «було → стало», (i) «Як я рахую» | `bodyRecomp()`, `rcPerSheet()`, `rcInfo()`, `rcTips()` з `ui/screen-bfai.js`; `bfRecomp()` з `domain/bodyfat.js` | нове (Іван, 21.12: версія 3) | під «% жиру», і на «Тілі», і на «Здоровʼї» |
 | 7 | Фото тіла | `bodyPhotos()` → `bpCmp`, `bpCam`, `bpSort` | як є | переїхав з `body` |
 | 8 | Цикл (лише якщо людина сказала, що він є): рядок одразу під «Сьогодні», тап → екран `cycle` | `cycleRow()` (`cycleCard()`), `cycleSheet()` → `cycle` | новий вигляд (Іван 14.12: «Словом все, ботцей дизай ґнинеприйнятний») | переїхав зі «Стратегії»; 14.12 піднявся під «Сьогодні» |
 | 9 | Нагадування про заміри | `bodyRemind()` | як є | переїхав з `body` |
@@ -483,7 +484,7 @@ CTL, ATL, IF, NP і їхніх повних назв в інтерфейсі н�
 
 | Батько після редизайну | Листи |
 |---|---|
-| Здоровʼя | `msSheet`, `cycleSheet`, `bwSheet` (швидка вага; викликається також зі «Стратегії») |
+| Здоровʼя | `msSheet`, `cycleSheet`, `bwSheet` (швидка вага; викликається також зі «Стратегії»), `rcPerSheet` (картка «Склад тіла»: період — фаза, 4, 6 чи 12 тижнів; Іван, 21.12, версія 3) |
 | Здоровʼя · `cycle` | `cycleLog` (запис дня), `cycleDocSheet`, `cycleHowSheet`, `cycleAllSheet`, `cycleHiddenSheet`, `cycleMarksSheet` (як читати календар) |
 | Спорт · Зал: корінь | `otherDaySheet`, `endWeekSheet`, `deloadSheet`, `stimSheet`, `blockSheet`, `soreSheet`, `painSheet`, `planSwitchSheet`, `planOffSheet`, `wadvSheet` (the warm-up advice of a day), `wcSheet` (warm-up and cool-down blocks: the one question, also from Settings), `budgetSheet` (today's resource: the row in the day card opens it, Ivan 21 Dec), `legsInfoSheet` (why the legs are tired after cardio: the (i) in the day card) |
 | Спорт · Зал: логер | `wSheet`, `ssSheet`, `oddSheet`, `setTypeSheet`, `reorderSheet`, `plateSheet`, `dietHoldSheet`, `stimBeepSheet` (сигнал через проміжок у таймері сету), `jpSheet` (суглоби після «Зберегти» на завершенні), `fbkResSheet` (що зміниться наступного тижня і заміна руху, що болів) |

@@ -53,7 +53,7 @@ const SERVER={en:'The server had a problem — not your doing. Try again in a mo
       await route.fulfill({status:res.status,headers:hdr,body:Buffer.from(await res.arrayBuffer())});
     });
     const feed=async function(){
-      await p.screen("TAB='crew';CREW='feed';CREWDATA={};CREWBUSY={};NAV=[]",'.crewseg');
+      await p.screen("TAB='crew';crewSet('feed');CREWDATA={};CREWBUSY={};NAV=[]",'.crewseg');
       await P.waitForFunction(()=>CREWDATA.feed!==undefined,null,{timeout:8000});
       await P.waitForTimeout(300);
       return P.evaluate(function(){
