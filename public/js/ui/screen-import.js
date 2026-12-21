@@ -67,7 +67,7 @@ function importFilesSheet(){
     '<p class="tiny dim" style="margin-top:8px">Архіви zip теж: розпакую прямо на телефоні. '+
     'Garmin: garmin.com → Акаунт → Керування даними → Експорт даних. Прийде лист із посиланням на архів — обирай його тут як є, розпаковувати не треба. '+
     'Візьму активності з підходами силових, сон, HRV, пульс спокою, Body Battery, готовність і навантаження. Решту архіву не читаю.</p>'+
-    '<p class="tiny dim" style="margin-top:8px">'+esc(t('imp.bookHint'))+'</p>'+
+    '<p class="tiny dim" style="margin-top:8px">'+importQuote(t('imp.bookHint'),{path:IMP_MF_MENU})+'</p>'+
     (maps.length?'<div class="sectitle">Формати, які я вже знаю</div><div class="card">'+
       maps.map((m,i)=>'<div class="lrow"><div class="grow"><span class="nm sm">'+esc(m.app)+'</span>'+
         '<div class="tiny dim">'+esc(KIND_N[m.kind]||'')+' · стовпців у відповідності: '+Object.keys(m.cols||{}).length+'</div></div>'+
@@ -164,11 +164,20 @@ async function importWorkbook(blob,name,say){
   const files=importWorkbookFiles(name,sheets);
   return files.length?files:[importRefused(name,t('imp.bookEmpty'))];
 }
+/* Another app's own words — its menu, its sheet and column names — are quoted as
+   they are, in any language: each {name} in the text is put in as a translate="no"
+   span, so the person finds the same words in that app. */
+const IMP_MF_MENU='More → Data Management → Data Export';
+function importQuote(text,quoted){
+  return esc(text).replace(/\{(\w+)\}/g,(m,k)=>Object.prototype.hasOwnProperty.call(quoted,k)?'<span translate="no">'+esc(quoted[k])+'</span>':m);
+}
+const IMP_LEFT={micro:'imp.left_micro',tape:'imp.left_tape',trend:'imp.left_trend',tdee:'imp.left_tdee',steps:'imp.left_steps'};
 /* What a workbook holds and is not taken, sheet by sheet: said, not dropped. */
 function importLeftHtml(f){
   const base=String(f.name).split(' › ')[0];
   return '<div class="card flat" style="margin-top:12px"><div class="sm" style="overflow-wrap:anywhere">'+esc(t('imp.leftTitle',{name:base}))+'</div>'+
-    f.left.map(x=>'<div class="tiny muted" style="margin-top:6px">'+esc(x.why==='tape'?t('imp.left_tape',{cols:x.cols.join(', ')}):t('imp.left_'+x.why,{n:x.n}))+'</div>').join('')+'</div>';
+    f.left.filter(x=>IMP_LEFT[x.why]).map(x=>'<div class="tiny muted" style="margin-top:6px">'+
+      importQuote(t(IMP_LEFT[x.why],{n:x.n}),{sheet:x.sheet,cols:(x.cols||[]).join(', ')})+'</div>').join('')+'</div>';
 }
 /* The next thing the person has to be asked, or the confirmation. */
 function importNext(){
