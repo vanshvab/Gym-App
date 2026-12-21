@@ -601,6 +601,26 @@ CREATE TABLE IF NOT EXISTS food_fix_shared (
   PRIMARY KEY (product, nutrient)
 );
 
+-- The owner's admin panel (worker/admin.js, docs/team/specs/admin-panel.md): one
+-- row each time the owner opens a section or someone's data, written BEFORE the
+-- answer (no row, no data). Repeats within 15 minutes raise n. Append-only: kept
+-- 12 months (worker/retention.js); on erasure target_id becomes 'erased' and the
+-- note goes (worker/account.js). scope: 'aggregate' | 'account' | 'health' |
+-- 'health:session:<id>' | 'export'; reason for health and export: 'request' | 'legal'.
+CREATE TABLE IF NOT EXISTS admin_access (
+  id         TEXT PRIMARY KEY,
+  at         INTEGER NOT NULL,
+  actor_id   TEXT NOT NULL,
+  route      TEXT NOT NULL,
+  target_id  TEXT,
+  scope      TEXT NOT NULL,
+  reason     TEXT,
+  note       TEXT,
+  n          INTEGER NOT NULL DEFAULT 1
+);
+CREATE INDEX IF NOT EXISTS idx_admin_access_at ON admin_access(at);
+CREATE INDEX IF NOT EXISTS idx_admin_access_target ON admin_access(target_id, at);
+
 -- Which version of this file the database has been brought up to
 -- (worker/schema.js). The Worker applies this file to its own database on the
 -- first request an isolate serves: every CREATE above, then any column a table

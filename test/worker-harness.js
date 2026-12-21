@@ -92,7 +92,11 @@ async function boot(opts){
     let data=null;const text=await res.text();try{data=JSON.parse(text)}catch(e){data=text}
     return{status:res.status,data,headers:res.headers};
   }
-  return{env,DB,user,call,settle:()=>Promise.all(waits),fetchRaw:(req)=>worker.fetch(req,env,ctx)};
+  /* The owner (worker/admin.js roleOf): an account like any other whose made-up
+     id the stand's OWNER_USER_ID secret then holds — what `wrangler secret put
+     OWNER_USER_ID` does in production. */
+  function owner(handle,name,o){const u=user(handle,name,o);env.OWNER_USER_ID=u.id;return u}
+  return{env,DB,user,owner,call,settle:()=>Promise.all(waits),fetchRaw:(req)=>worker.fetch(req,env,ctx)};
 }
 
 module.exports={boot,d1,ROOT};
