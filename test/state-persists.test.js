@@ -524,6 +524,19 @@ const CONTROLS=[
    also:x=>{is([x.s,x.f],['C','square'],'the stored style and format');
      is(x.o.split(',').length,1,'exactly the one item tapped is off');
      is(x.g,['C','square',x.o],'the editor\'s getters did not read the stored choices')}},
+  /* Peak for a record (Ivan, 21 Dec): the lifts ticked, the weeks chosen, then started and postponed */
+  {name:'Peak for a record: bench ticked and 3 weeks picked on its chip, before the start',
+   do:"NAV=[];go('peak');peakPickToggle('s_bench_press');go('peakPlan');[...document.querySelectorAll('#pk-plan .k-chip')][0].click()",
+   read:"({p:peakPicks(),w:peakWeeksPicked()})",
+   also:x=>is(x,{p:['s_bench_press'],w:3},'the getters did not read the stored lift and weeks')},
+  {name:'Peak for a record: started, then the test morning postponed — the new date stands',
+   /* a short night (330 min against about 470) so the morning asks; the first of the two buttons is Postpone */
+   do:"NAV=[];const m=ST.mesos.find(x=>x.active);m.peak=null;go('peakPlan');peakStartTap();"+
+      "for(let i=1;i<=20;i++){const k=addDays(today(),-i);ST.daily[k]=Object.assign({},ST.daily[k],{sleep:{total:460+(i%3)*10}})}"+
+      "ST.daily[today()]=Object.assign({},ST.daily[today()],{sleep:{total:330}});"+
+      "m.peak=Object.assign({},m.peak,{test:today()});save();go('peakTest');document.querySelector('#pk-test .pk-two button').click()",
+   read:"(function(){const p=peakOf(ST.mesos.find(x=>x.active));return p&&{test:p.test,want:addDays(today(),3),from:p.moved&&p.moved.from,today:today(),why:p.moved&&p.moved.why,lifts:p.lifts,at:p.at>0}})()",
+   also:x=>is([x.test,x.from,x.why,x.lifts,x.at],[x.want,x.today,'ready',['s_bench_press'],true],'postponed 3 days from today, and why')},
   /* the workout share sheet on the finish screen (ui/share-card.js): which card, which size, the photo on or off */
   {name:'Share workout: the fun-fact card in 1:1 picked in its sheet, the photo left out',
    do:"NAV=[];if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}"+

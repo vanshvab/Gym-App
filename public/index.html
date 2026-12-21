@@ -2665,6 +2665,7 @@ label.field>span,div.field>span{display:block;font-size:var(--fs-sm);color:var(-
 .daycard .idx{font-family:var(--font-display);font-size:var(--fs-lg);font-weight:700;color:var(--fg-3);min-width:30px}
 .daycard .nm{font-weight:500}
 #blockrow{margin-top:var(--sp-3)}
+#peakrow{margin-top:var(--sp-3)}   /* the peak row under the block row, the same space (ui/plan-peak-screen.js) */
 .dltot .k-label,.dltot .k-value{font-weight:600;color:var(--fg)}
 .daycard.done .idx{color:var(--ok)}
 .hero .sorechk{display:flex;flex-direction:column;gap:var(--sp-2);margin-top:var(--sp-3)}
@@ -4500,6 +4501,46 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 .st-foot{margin:0;padding:0 var(--sp-4);font-size:var(--fs-sm);line-height:1.35;color:var(--fg-2)}
 .k-value.st-ask{color:var(--warn)}
 .st-dim .k-label,.st-dim .k-value{color:var(--fg-3)}
+/* Peak for a record (ui/plan-peak-screen.js; Ivan, 21 Dec: pictures 5-peaking-1/2, day headers 5-week-days «Стало»). */
+.pk-p{margin:0;line-height:1.4}
+.pk-chead{display:flex;align-items:center;gap:var(--sp-1)}
+.pk-card{display:flex;flex-direction:column;gap:var(--sp-3);padding:var(--sp-4);background:var(--tile);border-radius:var(--r)}
+.pk-pill{align-self:flex-start;padding:4px 10px;border-radius:999px;font-size:var(--fs-sm);font-weight:600}
+.pk-pill.warn{color:var(--warn);background:color-mix(in srgb,var(--warn) 16%,transparent)}
+.pk-note{color:var(--fg-2)}
+.pk-moved{display:flex;gap:var(--sp-2);align-items:flex-start;margin:0;line-height:1.4}
+.pk-moved>svg{flex:none;color:var(--warn);margin-top:2px}
+.pk-dim .k-label,.pk-dim .k-sub{color:var(--fg-3)}
+.pk-dim .chk{opacity:.5}
+.pk-chart{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2);align-items:end}
+.pk-chart:has(.pk-col:nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}
+.pk-col{display:flex;flex-direction:column;align-items:center;gap:var(--sp-1);min-width:0}
+.pk-ctop{font-size:var(--fs-md);font-weight:600;color:var(--fg)}
+.pk-bar{display:flex;align-items:flex-end;width:100%;height:96px;background:var(--ctl);border-radius:var(--r-sm);overflow:hidden}
+.pk-bar>i{display:block;width:100%;background:var(--acc);border-radius:var(--r-sm)}
+.pk-cwk{font-size:var(--fs-sm);font-weight:600;color:var(--fg)}
+.pk-col small{font-size:var(--fs-sm);color:var(--fg-2);text-align:center}
+.pk-wk{min-width:40px;font-weight:600;color:var(--fg)}
+.pk-days{display:flex;flex-direction:column;gap:var(--sp-6)}
+.pk-day{display:flex;flex-direction:column;gap:var(--sp-2)}
+.pk-dh{display:flex;align-items:center;gap:var(--sp-3);padding:0 var(--sp-1)}
+.pk-dh .k-ic{color:var(--acc);background:var(--tile)}
+.pk-dt{display:flex;flex-direction:column;gap:1px;min-width:0}
+.pk-dt small{font-size:13px;color:var(--fg-2)}
+.pk-dt b{font-size:17px;font-weight:600;color:var(--fg)}
+.k-row.pk-rec{box-shadow:inset 3px 0 0 var(--acc)}
+.pk-tag{flex:none;padding:4px 10px;border-radius:999px;font-size:var(--fs-sm);font-weight:600;color:var(--fg);background:color-mix(in srgb,var(--acc) 28%,transparent)}
+.pk-half{flex:none;font-size:var(--fs-sm);color:var(--fg-2)}
+.pk-two{display:grid;grid-template-columns:1fr;gap:var(--sp-2)}
+.pk-q{display:flex;flex-direction:column;gap:var(--sp-2)}
+.pk-lift{display:flex;flex-direction:column;gap:var(--sp-5)}
+.pk-n{display:grid;place-items:center;width:28px;height:28px;border-radius:var(--r-sm);background:var(--ctl);font-weight:600}
+.pk-tick{display:grid;place-items:center;width:28px;height:28px;color:var(--fg-3)}
+.pk-tick.on{color:var(--ok)}
+.pk-res{flex:none;font-size:var(--fs-sm);font-weight:600;color:var(--ok)}
+.pk-res.miss{color:var(--fg-2)}
+.pk-three{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
+.pk-three>.k-btn:last-child{grid-column:1/-1}
 .st-dim .k-ic{opacity:.5}
 .k-row.st-two{align-items:flex-start;padding-top:var(--sp-3);padding-bottom:var(--sp-3)}
 .k-row.st-two .k-sub{white-space:normal;overflow:visible;text-overflow:clip;font-size:var(--fs-md);line-height:1.35;color:var(--fg-2)}
@@ -5155,6 +5196,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/net.js"></script>
 <script src="js/data/strings/night.js"></script>
 <script src="js/data/strings/onboard.js"></script>
+<script src="js/data/strings/peak.js"></script>
 <script src="js/data/strings/plans.js"></script>
 <script src="js/data/strings/profile.js"></script>
 <script src="js/data/strings/prog.js"></script>
@@ -5257,6 +5299,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/recovery.js"></script>
 <script src="js/domain/deload.js"></script>
 <script src="js/domain/deload-signal.js"></script>
+<script src="js/domain/plan-peak.js"></script>
 <script src="js/domain/learn.js"></script>
 <script src="js/domain/learn-obs.js"></script>
 <script src="js/domain/learn-cut.js"></script>
@@ -5337,6 +5380,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/plan-sheet.js"></script>
 <script src="js/ui/plan-switch.js"></script>
 <script src="js/ui/plan-drag.js"></script>
+<script src="js/ui/plan-peak-screen.js"></script>
 <script src="js/ui/screen-plans.js"></script>
 <script src="js/ui/sore-checkin.js"></script>
 <script src="js/ui/screen-food.js"></script>
