@@ -18,7 +18,8 @@ function near(a,b,d,m){if(!(Math.abs(a-b)<=d))throw new Error((m||'')+' got '+a+
 function domain(){
   let saves=0;
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,RegExp,Intl,isFinite,
-    ST:{profile:{name:'',bw:[],ms:[]}},save:()=>{saves++}};
+    ST:{profile:{name:'',bw:[],ms:[]}},save:()=>{saves++},
+    stampAt:(()=>{let last=0;return()=>last=Math.max(Date.now(),last+1)})()};   // core/store.js: one decision, one later stamp
   vm.createContext(ctx);
   for(const f of ['public/js/data/tz-country.js','public/js/domain/geo.js'])
     vm.runInContext(fs.readFileSync(path.join(ROOT,f),'utf8'),ctx,{filename:f});

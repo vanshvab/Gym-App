@@ -215,6 +215,24 @@ function lrnBlockWeeks(m){
   if(fatigue)out.push(Object.assign({kind:'break',v:climbed+1},base));
   return{obs:out,skip:null};
 }
+/* The block length in force when nothing was accepted: the accumulation
+   weeks the latest block of this goal group was planned for (a block ended
+   early keeps its plan in m.ended.planned) — the length this lifter's plans
+   run. Not a fixed 5: two blocks that held 4 weeks and broke
+   at 5 were offered "5 → 4" to a lifter whose blocks already ran 4, and
+   accepting it would have pinned 4 over every later forecast; blocks that
+   ran 6 with a median of 5 were offered nothing (the same mistake
+   lrnStartNow fixed for the starting volume, audit A1 P1-6). RP's middle, 5,
+   only when no block has run. Held to RP's 4–6, as every proposal is. */
+const lrnPlanned=m=>m.ended&&+m.ended.planned>0?+m.ended.planned:+m.weeks;   // endAccumulation rewrites m.weeks to the weeks run
+function lrnWeeksNow(g){
+  let best=null;
+  (ST.mesos||[]).forEach(m=>{
+    if(!m||m.plain||lrnGroup(m.goal)!==g||!(lrnPlanned(m)>0))return;
+    if(!best||String(m.start||'')>=String(best.start||''))best=m;
+  });
+  return best?clamp(Math.round(lrnPlanned(best)),MESO_MIN,MESO_MAX):LRN.weeksMu;
+}
 function learnWeeks(){
   const g=lrnGroup(ST.profile.goal), key='weeks:'+g, d=learnRead().dec[key]||null;
   const obs=[], skipped=[];
@@ -224,7 +242,7 @@ function learnWeeks(){
     if(r.skip)skipped.push({block:m.id,name:m.name,why:r.skip,share:r.share});
     r.obs.forEach(o=>obs.push(o));
   });
-  const acc=lrnAccepted(d), r=lrnWeeks(obs,acc||LRN.weeksMu,g==='cut');
+  const acc=lrnAccepted(d), r=lrnWeeks(obs,acc||lrnWeeksNow(g),g==='cut');
   Object.assign(r,{type:'weeks',k:'weeks',key,group:g,obs,skipped,dec:d,accepted:acc,hand:false});
   return lrnHold(r,d,false);
 }
@@ -334,7 +352,7 @@ function learnDecide(k,choice){
   const r=learnOne(k); if(!r)return false;
   if(choice==='accept'&&r.propose==null)return false;
   const L=learnState();
-  const rec={choice,n:r.n,from:r.inForce,at:Date.now()};
+  const rec={choice,n:r.n,from:r.inForce,at:stampAt()};
   if(choice==='accept')rec.v=r.propose;
   L.dec[r.key]=rec;
   return save();
