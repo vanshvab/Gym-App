@@ -1739,6 +1739,8 @@ const FBWHY={
   last:'останній тиждень накопичення — далі розвантаження',
   recovered:'далі — сетів посередині між стартом і межею, RIR 2'
 };
+/* The reasons written as keys (English first, data/strings/train.js). */
+const FBKEY={weekdone:'train.fbWeekDone',noslot:'train.fbNoSlot'};
 /* `update` is the lifter's answer to "update the program?" — true only when
    that button was pressed. */
 function finishSession(update){
@@ -1777,7 +1779,7 @@ function finishSession(update){
       else tag='без змін';
       h+='<div class="lrow"><div class="grow"><span class="nm sm">'+mn(r.k)+'</span><div class="tiny muted">'+
         (r.why==='mrv'?'двічі поспіль не вдалось повторити повтори: це межа, близько '+r.mrv+' сетів на тиждень. Наступного разу — відновлювальна сесія: половина сетів, повторів і ваги'
-          :FBWHY[r.why]||'')+'</div></div><span class="pill '+cls+'">'+tag+'</span></div>';
+          :FBWHY[r.why]||(FBKEY[r.why]?esc(t(FBKEY[r.why])):''))+'</div></div><span class="pill '+cls+'">'+tag+'</span></div>';
     });
     if(mesoSignals(m).endNow)h+='<p class="sm" style="margin-top:12px">Уперлась у межу половина груп або більше. Час закінчувати накопичення.</p>'+
       '<button class="btn block primary" style="margin-top:10px" onclick="deloadSheet(\''+m.id+'\')">'+esc(t('deload.see'))+'</button>';
