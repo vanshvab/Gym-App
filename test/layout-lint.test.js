@@ -80,8 +80,18 @@ const XCHECKS=['h-scroll','off-x','x-scroll','x-axis','x-wide'];
 const {SHEETS:SWEEP_SHEETS}=require('./sweep.js');
 /* Sheets: open over a plain screen. A sheet that cannot open on the fixture
    (it needs something the lifter has not got) is skipped, as in the sweeps. */
+/* «Body composition» needs two tape check-ins, a sex and a height, which the lifter fixture has not: RC_SEED
+   keeps what was there and puts in the owner's two real tapes (tape-ivan.json, as days before today), with the
+   reminder off so the Body screen shows the card and not the reminder's day picker; RC_UNDO, at the start of the
+   next entry, puts the fixture back, so no other screen is measured on a state it was never measured on. */
+const RC_SEED="if(!window.__rcKeep)window.__rcKeep=JSON.stringify({ms:ST.profile.ms||[],sex:ST.profile.sex,height:ST.profile.height,rem:ST.settings.msRemind});"+
+  "ST.profile.sex='m';ST.profile.height=181;ST.profile.ms=[{date:addDays(today(),-14),neck:41,abdomen:86,waist:84},{date:addDays(today(),-50),neck:42,abdomen:87,waist:84}];ST.settings.msRemind=false;";
+const RC_UNDO="if(window.__rcKeep){const k=JSON.parse(window.__rcKeep);ST.profile.ms=k.ms;ST.profile.sex=k.sex;ST.profile.height=k.height;ST.settings.msRemind=k.rem;window.__rcKeep=null}";
 const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TAB='train';render();try{"+fn+"("+(args||'')+")}catch(e){}"}))
-  .concat([{id:'sheet:plan exercise',go:"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}];render();peSlot(0,0)"},
+  .concat([{id:'sheet:recomp info',go:RC_SEED+"NAV=[{screen:'body'}];render();rcInfo()"},
+    {id:'sheet:recomp period',go:RC_SEED+"NAV=[{screen:'body'}];render();rcPerSheet()"},
+    {id:'sheet:recomp tips',go:RC_SEED+"NAV=[{screen:'body'}];render();rcTips()"},
+    {id:'sheet:plan exercise',go:RC_UNDO+"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}];render();peSlot(0,0)"},
     /* a programme's sheet and the question asked before switching away from a block */
     {id:'sheet:plan',go:"NAV=[{screen:'plans'}];render();planSheet(ST.mesos[0].id)"},
     {id:'sheet:plan move',go:"if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'plans'}];render();planMoveSheet(ST.mesos[0].id)"},
@@ -139,7 +149,9 @@ const SCREENS=[
   {id:'portion-full',go:"NAV=[];openPortion(offFood(window.__OFF['4260686521343']))"},
   {id:'acts',      go:"NAV=[{screen:'acts'}]"},
   {id:'body',      go:"NAV=[{screen:'body'}]"},
-  {id:'day',       go:"NAV=[{screen:'day'}]"},
+  /* «Body composition» (Ivan, 21 Dec), on the owner's two real tape check-ins (tape-ivan.json); the entry after it puts the fixture back */
+  {id:'body-recomp',go:RC_SEED+"NAV=[{screen:'body'}]"},
+  {id:'day',       go:RC_UNDO+"NAV=[{screen:'day'}]"},
   /* Settings and its sections, screens since 20 Dec (Ivan: «Попереднє меню тоді не має напевно бути попапом») */
   {id:'settings',  go:"NAV=[{screen:'settings'}]"},
   {id:'setApp',    go:"NAV=[{screen:'settings'},{screen:'setApp'}]"},

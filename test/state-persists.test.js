@@ -526,7 +526,13 @@ const CONTROLS=[
    /* With no picture of an object in the app yet, the fun fact is not offered and the sheet draws the photo card;
       the choice is kept for when the pictures come. */
    also:x=>{is([x.k,x.f,x.p],['fact','square','off'],'the stored choices');
-     is(x.g,[x.g[3]?'fact':'photo','square',false,x.g[3]],'the sheet\'s getter did not read the stored choices')}}
+     is(x.g,[x.g[3]?'fact':'photo','square',false,x.g[3]],'the sheet\'s getter did not read the stored choices')}},
+  {name:'the period of «Body composition» on Body, 12 weeks picked from its chip (Ivan, 21 Dec: version 3)',
+   /* the owner's two real tape check-ins (tape-ivan.json) so the card is drawn */
+   do:"ST.profile.sex='m';ST.profile.height=181;ST.profile.ms=(ST.profile.ms||[]).concat([{date:addDays(today(),-14),neck:41,abdomen:86,waist:84},{date:addDays(today(),-50),neck:42,abdomen:87,waist:84}]);save();"+
+      "NAV=[];go('body');render();document.querySelector('#rccard .rcper').click();[...document.querySelectorAll('#scrim .rcopt')][3].click()",
+   read:"({v:ST.settings.view['recomp.per'],r:rcPer()})",
+   also:x=>is(x,{v:12,r:12},'the getter did not read the stored period')},
 ];
 
 (async function(){
