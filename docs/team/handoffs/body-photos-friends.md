@@ -90,6 +90,26 @@
   - Tests: `test/worker-moderation.test.js`, `test/photo-check.test.js`; `worker-avatar` and `avatar-friends` now
     stand Claude in answering allow.
 
+- Friend competitions (Ivan, 20 Dec: Compare «Мені подобається варіант A», the board B, the week result r3-4, the
+  whole list expanding in place «Я б обрав би B», «Номер місця кожному», the plan «Лише за згодою.», the fixed
+  pictures «Молодець, добре.»). Files: `worker/compete.js`, `public/js/domain/compete.js`,
+  `public/js/ui/screen-compete.js`, `public/js/data/strings/compete.js`; routes `compete`, `vs`.
+  - Board: tabs «План тижня» / «Ріст сили» (`compete.tab`), all friends open in place (`compete.all`), a place for
+    everyone, ties share it, no data reads «—» with no number (`cpShowPlace` is the one line for the old top-3 rule).
+    Everyone is ranked by % of their own week: their plan if they agreed to share it, otherwise their usual week
+    (the mean of the weeks with training among the 4 before, at least 2; S132), and such a row and podium name say
+    «звичний тиждень». Strength growth: best e1RM (Epley, S15) of the last 28 days vs the 28 before, base lifts.
+  - Week result: shows by itself Mon–Tue until «Рейтинг тижня» (`compete.seen`), any day from the «Минулий
+    тиждень» row; share uses the share sheet or the clipboard. Compare: heaviest working set per lift over all
+    shared workouts, `canSee` rule, warm-ups and assisted help left out.
+  - Plan consent: `ST.settings.planShare={v,at}` (SYNC_DECISIONS), asked by a card on the first board open,
+    switch in Settings → Privacy (`cpShareSheet`); mirrored to the consent kind `plan`. The server refuses
+    `compete/plan` without it (403 consent.plan); withdrawal and account erasure delete `compete_plan`. privacy.html
+    (en, uk) names the category, purpose, recipients, consent basis, ≤ 14 weeks, withdrawal.
+  - Avatars: only the shared `avaFor` / `.fava`, so the shared new look reaches the board without a change here.
+  - Tests: `test/compete.test.js`, `test/worker-compete.test.js`, `test/compete-board.test.js` (app + real Worker,
+    both consent paths); rows in state-persists, reads-dont-write, layout-lint, ia-map.
+
 ## Open
 
 - A real iPhone has not seen the post screen, Find athletes or the chat requests.
@@ -125,6 +145,9 @@
   the rest) do not resolve from these sessions, so none was opened. Open them before the pictures go in.
 - Share: the finish screen is not in the layout-lint sweep; added, it shows 22 earlier violations (soreness chips
   38 px, body-map switch, a bento caption) — training zone.
+
+- Competitions: no real iPhone has seen them. The board loads friends' workouts of up to 100 days on every open
+  (no cache); with many friends this may need paging.
 
 - Group chats do not exist on the server (only 1:1 `messages`); a group thread id in the payload waits for them.
 - Needs a real iPhone (home-screen app): tap with the app closed, in the background and open.

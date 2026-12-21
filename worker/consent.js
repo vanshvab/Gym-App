@@ -22,6 +22,10 @@
            the first such request writes this record (worker/body-ai.js), so
            the server can show when it was given. A record withdrawn through
            POST /api/consents refuses the estimate until it is given again.
+     plan  friends may see how much of the weekly plan the person has done
+           (Ivan, 20 Dec: «Лише за згодою.»; worker/compete.js). Without it
+           POST /api/compete/plan → 403 consent.plan; withdrawing it deletes
+           every planned week the server holds, in the same batch.
 
    The record is the decision, when, and which version of the wording was
    shown (`v`), so a change in wording can ask again.
@@ -33,7 +37,7 @@
 import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
 
-export const CONSENT_KINDS = ['sync', 'ai', 'bodyai'];
+export const CONSENT_KINDS = ['sync', 'ai', 'bodyai', 'plan'];
 
 export async function consentTables(env) {
   return once(env, 'consent', e => e.DB.prepare(`CREATE TABLE IF NOT EXISTS consents (
@@ -83,6 +87,13 @@ export async function consentRoute(env, me, p, method, body) {
     env.DB.prepare('DELETE FROM user_state_parts WHERE user_id = ?1').bind(me.id),
     env.DB.prepare('DELETE FROM user_state_rev WHERE user_id = ?1').bind(me.id),
     env.DB.prepare('DELETE FROM user_state WHERE user_id = ?1').bind(me.id));
+  /* The weekly plan friends saw goes with its consent (worker/compete.js). */
+  if (kind === 'plan' && !body.granted) {
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS compete_plan (
+      user_id TEXT NOT NULL, week TEXT NOT NULL, sets INTEGER NOT NULL, sessions INTEGER NOT NULL, at INTEGER NOT NULL,
+      PRIMARY KEY (user_id, week))`).run();
+    stmts.push(env.DB.prepare('DELETE FROM compete_plan WHERE user_id = ?1').bind(me.id));
+  }
   await env.DB.batch(stmts);
   return json({ kind, granted: body.granted, at, v });
 }

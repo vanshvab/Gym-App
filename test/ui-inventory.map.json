@@ -512,6 +512,153 @@
   "block": "chat",
   "view": "як є"
  },
+ "compete-all|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-all|button|Last week": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-all|button|Show less": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-all|tab|Strength growth": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-all|tab|Weekly plan": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-grow|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-grow|button|Show less": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-grow|tab|Strength growth": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-grow|tab|Weekly plan": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-result|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-result|button|Share": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-result|button|This week’s ranking": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-result|tab|Strength growth": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-result|tab|Weekly plan": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete|button|All # friends": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete|button|Last week": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete|button|Not now": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete|button|Show": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete|tab|Strength growth": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete|tab|Weekly plan": {
+  "tab": "me",
+  "mode": null,
+  "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
  "day|button|Add a meal": {
   "tab": "me",
   "mode": null,
@@ -1878,6 +2025,13 @@
   "view": "новий"
  },
  "friend|button|Call a joint session": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "новий"
+ },
+ "friend|button|Compare lifts": {
   "tab": "me",
   "mode": null,
   "screen": "friend",
@@ -5706,6 +5860,27 @@
   "block": "plan return",
   "view": "як є"
  },
+ "sheet:plan share|button|Close": {
+  "tab": "me",
+  "mode": null,
+  "screen": "cpShareSheet",
+  "block": "plan share",
+  "view": "новий"
+ },
+ "sheet:plan share|button|‹ Settings": {
+  "tab": "me",
+  "mode": null,
+  "screen": "cpShareSheet",
+  "block": "plan share",
+  "view": "новий"
+ },
+ "sheet:plan share|switch|Show friends how much of my weekly plan is done": {
+  "tab": "me",
+  "mode": null,
+  "screen": "cpShareSheet",
+  "block": "plan share",
+  "view": "новий"
+ },
  "sheet:plan switch|button|Close": {
   "tab": "train",
   "mode": "gym",
@@ -6041,6 +6216,13 @@
   "screen": "idSheet",
   "block": "profile signed in",
   "view": "як є"
+ },
+ "sheet:settings signed in|button|Weekly plan for friends": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setSheet",
+  "block": "settings signed in",
+  "view": "новий"
  },
  "sheet:settings signed in|switch|Caffeine card": {
   "tab": "me",
@@ -7842,6 +8024,13 @@
   "screen": "viewTrain",
   "block": "viewTrain",
   "view": "як є"
+ },
+ "vs|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "vs",
+  "block": "vs",
+  "view": "новий"
  },
  "water|button|Add another amount": {
   "tab": "food",
