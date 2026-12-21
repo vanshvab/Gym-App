@@ -29,7 +29,7 @@ function viewFood(){
   /* The title says which day is open in words, and the strip under it is
      the way to change it: arrows beside a date did not read as "other days". */
   let h=uiTitle(esc(t('food.title')),{sub:esc(foodDayWord(d)),
-    right:(d===today()?'':'<button class="pill acc daynow" onclick="pickDay(\''+today()+'\')">'+icon('undo',14)+' '+esc(t('food.today'))+'</button>')+cedHead('food')});
+    right:(d===today()?'':'<button class="pill acc daynow" onclick="pickDay(\''+today()+'\')">'+icon('undo',14)+' '+esc(t('food.today'))+'</button>')});
   /* The days stay in reach while the page scrolls: a pinned row of the app bar, right under the tab's switch
      (uiPin, kit.js). The title and the day's word above scroll away under it (Ivan, 13 Dec 19:10). */
   h+=uiPin(dayStrip(d));
@@ -80,6 +80,7 @@ function viewFood(){
     h+=insights(ck);
   }
   h+=habits();
+  h+=cedFoot('food');   // the screen's one way into edit mode, at its end (Ivan, 21 Dec, ui/card-edit.js)
   /* The bar of actions for picked entries, and room under the page for it. */
   /* in edit mode Done is the bottom bar; the picked entries' bar waits until it ends (ui/card-edit.js) */
   const sb=cedOn('food')?'':fSelBar();

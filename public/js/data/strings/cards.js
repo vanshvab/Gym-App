@@ -7,6 +7,7 @@ strings('cards',{
   hide:       ['Hide {name}','Сховати: {name}'],
   show:       ['Show {name}','Показати: {name}'],
   settingsOf: ['{name} settings','Налаштування: {name}'],
+  setup:      ['Set up','Налаштувати'],          // a block's own settings, in edit mode (Ivan, 21 Dec: one way in per page)
   ms:         ['Measurements','Заміри'],
   fat:        ['Body fat','Жир'],
   bp:         ['Photos','Фото'],
