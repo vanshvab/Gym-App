@@ -60,7 +60,8 @@ t('the photo goes to Anthropic only, as an image block with the supplement promp
 t('Claude down: {off:"down"}, and still no other host',async()=>{
   const seen=[];const W=await boot({net:net({claude:503,other:ANSWER},seen),env:ENV}),me=W.user('ivan');
   const r=await W.call('POST','ai/supp-label',{image:IMG},me);
-  is([r.data.off,r.data.reason,r.data.provider],[true,'down','claude']);is(seen.map(s=>s.who),['claude']);
+  /* the backup model is Anthropic's too (Haiku → Sonnet, worker/index.js AI_FALLBACK) */
+  is([r.data.off,r.data.reason,r.data.provider],[true,'down','claude']);is(seen.map(s=>s.who+':'+s.body.model),['claude:claude-haiku-5-5','claude:claude-sonnet-5-5']);
 });
 t('cached by the picture: the same photo again costs nothing; counted as kind supplabel',async()=>{
   const seen=[];const W=await boot({net:net({claude:ANSWER},seen),env:ENV}),me=W.user('ivan');
