@@ -30,6 +30,8 @@ strings('consent',{
   'row.syncSub':['Every device shows the same. Off: the copy is deleted, this phone keeps everything.', 'Кожен пристрій показує те саме. Вимкнено: копію видалено, цей телефон зберігає все.'],
   'row.ai':     ['Explanations from AI', 'Пояснення від AI'],
   'row.aiSub':  ['Anthropic, or DeepSeek as a fallback. Off: templates.', 'Anthropic, або DeepSeek як запасний. Вимкнено: шаблони.'],
+  'row.aiImport':   ['Read programs with AI', 'Читати програми за допомогою AI'],
+  'row.aiImportSub':['A program photo or text you import is read by AI. Off: it asks you first each time.', 'Фото чи текст програми, яку імпортуєш, читає AI. Вимкнено: щоразу спершу запитує.'],
   'off.q':      ['Delete the copy in the account?', 'Видалити копію в акаунті?'],
   'off.body':   ['The copy on the server is deleted now. Everything on this phone stays, and other devices stop updating.', 'Копію на сервері буде видалено зараз. Усе на цьому телефоні лишиться, а інші пристрої перестануть оновлюватися.'],
   'off.ok':     ['Delete the copy', 'Видалити копію'],

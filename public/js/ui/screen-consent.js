@@ -56,8 +56,12 @@ async function consentAnswer(kind,yes,el){
 function consentRows(){
   if(!signedIn())return'';
   return switchRow(t('consent.row.sync'),consentOk('sync'),'consentSyncS',{sub:t('consent.row.syncSub')})+
-    switchRow(t('consent.row.ai'),consentOk('ai'),'consentAiS',{sub:t('consent.row.aiSub')});
+    switchRow(t('consent.row.ai'),consentOk('ai'),'consentAiS',{sub:t('consent.row.aiSub')})+
+    /* The program import's own yes (ui/screen-progimport.js piConsent): asked
+       there once, changed here. Kept in the synced state, not on the server. */
+    (typeof aiImportOk==='function'?switchRow(t('consent.row.aiImport'),aiImportOk(),'consentAiImportS',{sub:t('consent.row.aiImportSub')}):'');
 }
+function consentAiImportS(v){aiImportSet(v==='1');toast(t('consent.saved'),{kind:'ok'});if(typeof setSheet==='function')setSheet()}
 function consentSyncS(v){
   if(v==='1'){consentSwitch('sync',true);return}
   /* Off deletes the account's copy: asked first, said plainly. */

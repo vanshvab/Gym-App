@@ -117,8 +117,14 @@ const CONTROLS=[
       "const c=checkWorkoutsStructure({kind:'workouts',items:[{date:'2026-03-29',title:'D1 / CUT MESO1 W1 / Upper Heavy / RIR 3',exercises:[{raw:'Bench Press (Barbell)',name:'Bench Press (Barbell)',sets:["+
       "{w:20,unit:'kg',reps:12,type:'warmup'},{w:60,unit:'kg',reps:12,type:'warmup'},{w:80,unit:'kg',reps:6,type:'normal'}]}]}]});"+
       "piGotWorkouts({value:c.value,flags:c.flags});piWkToggle(0)",
-   read:"({ai:ST.settings.aiImport,on:ST.impDraft.wdraft.items[0].on,sets:ST.impDraft.wdraft.items[0].exercises[0].sets.length,at:typeof ST.impDraft.at})",
+   /* The consent itself is the next row's: it says yes the same way, then switches it off in Settings. */
+   read:"({on:ST.impDraft.wdraft.items[0].on,sets:ST.impDraft.wdraft.items[0].exercises[0].sets.length,at:typeof ST.impDraft.at})",
    also:x=>{is(x.on,false,'the workout ticked off must be stored as false');is(x.sets,3);is(x.at,'number','the draft carries no `at`')}},
+
+  {name:'reading programs with AI, switched off in Settings > Private after it was said yes to once («program import with AI could not be turned off»)',
+   do:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};piConsentYes();setSheet();document.querySelector('#scrim .swrow[onclick^=\"consentAiImportS\"]').click();CL().token=null;CL().user=null;closeSheet()",
+   read:"({v:ST.settings.aiImport.v,at:ST.settings.aiImport.at>0,ok:aiImportOk()})",
+   also:x=>is(x,{v:false,at:true,ok:false},'the off is not stored as a dated false, or the getter ignores it')},
 
   {name:'the photo tips: once they have been shown in full they are folded away',
    do:"bpRulesDone()",
