@@ -184,7 +184,7 @@ function accFeatS(v){const k=accCurK();if(AI_FEATS.indexOf(k)<0)return;aiFeatSet
 /* The shared patterns' own writers redraw Settings (data/research.js); here the answer is
    written the same way, stamped, and this screen is drawn again where it is. */
 function accResearchS(v){
-  if(v==='1'){ST.settings.research={v:'yes',at:Date.now()};ST.settings.researchAt=today();save();researchSend(true)}
+  if(v==='1'){ST.settings.research={v:'yes',at:stampAt()};ST.settings.researchAt=today();save();researchSend(true)}
   else researchRevoke().then(render);
   render();
 }

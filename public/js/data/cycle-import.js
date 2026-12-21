@@ -200,3 +200,20 @@ function cyiPlan(have,got){
   const preg=add.filter(p=>p.preg).map(p=>p.start);
   return{add:add,same:same,ends:ends,days:days,preg:preg};
 }
+
+/* A plan → the private store (core/private.js). Her own entries were already
+   kept by cyiPlan; this adds the new first days, the last days the plan
+   allows, and a pregnancy mark on the first day a source gave it (so that
+   gap stays out of the averages; audit C22). Days (temperatures, notes) are
+   not written: SECURITY.md keeps an imported file to its dates. Returns
+   how many first days were added. */
+function cyiApplyPriv(plan){
+  if(!plan||typeof PRIV==='undefined')return 0;
+  PRIV.ends=PRIV.ends||{};
+  (plan.add||[]).forEach(function(p){if(PRIV.periods.indexOf(p.start)<0)PRIV.periods.push(p.start)});
+  PRIV.periods.sort();
+  (plan.ends||[]).forEach(function(e){if(!PRIV.ends[e.start])PRIV.ends[e.start]=e.end});
+  if((plan.preg||[]).length){PRIV.preg=PRIV.preg||{};plan.preg.forEach(function(d){PRIV.preg[d]=true})}
+  psave();
+  return(plan.add||[]).length;
+}

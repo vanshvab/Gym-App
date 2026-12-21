@@ -138,7 +138,7 @@ function importUseMapping(f,map){
   const m=settleMapping(map,f.tbl).map, cols={};
   Object.keys(m.cols).forEach(k=>{if(m.cols[k])cols[k]=m.cols[k]});
   const rec={sig:tableSig(f.tbl.head),app:String(map.app).trim().slice(0,40),kind:mapKind(m),
-             cols:cols,order:m.order||null,wUnit:m.wUnit||null,eUnit:m.eUnit||null,basis:m.basis||null,at:Date.now()};
+             cols:cols,order:m.order||null,wUnit:m.wUnit||null,eUnit:m.eUnit||null,basis:m.basis||null,at:stampAt()};
   const was={status:f.status,adapter:f.adapter,app:f.app,kind:f.kind};
   f.adapter=learnedAdapter(rec); f.app=rec.app; f.kind=rec.kind;
   importRead(f);
@@ -151,7 +151,7 @@ function learnMapping(rec){
      tombstone cannot be deleted — a delete does not travel between devices.
      This is what tells the merge that the person put this one back after
      that (syncSweepGone in data/sync.js). */
-  rec.at=Date.now();
+  rec.at=stampAt();
   ST.importMaps=[rec].concat((ST.importMaps||[]).filter(m=>m.sig!==rec.sig)).slice(0,40);
 }
 function forgetMapping(sig){

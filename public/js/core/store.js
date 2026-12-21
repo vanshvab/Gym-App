@@ -74,6 +74,9 @@ function blank(){return{
   learn:{on:true,dec:{}},
   /* Soreness answered before a plan day (domain/muscle-rest.js, soreCheck). */
   soreLog:[],
+  /* The cycle and the day's answers (core/private.js): two stamped answers and
+     two lists of records, synced with the account like the weigh-ins. */
+  cycle:{has:null,ask:null,periods:[],days:[]},
   friends:[],
   onboard:null
 }}
@@ -135,6 +138,23 @@ function save(){
   if(!SAVEHOLD){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){if(typeof onSaveFailed==='function')onSaveFailed();ok=false}}
   for(const f of SAVE_HOOKS.after){try{f(ok)}catch(e){}}
   return ok;
+}
+/* When the person decided something: the one clock every decision's `at`
+   is read from (data/sync.js merges a stamped record by it, the newer whole).
+   Strictly increasing on this device: two decisions never share a stamp, so
+   the later is always the newer. Date.now() alone is not: "back to auto"
+   right after marking a plan day landed in the same millisecond 11 times in
+   20 on CI, the merge then had no newer decision and kept the mark
+   (goal-minor-plan-mark B7, 21 Dec). The last stamp is kept in ST.cloud —
+   this phone's own part of the state, never synced — so a clock set back
+   after a reload cannot hand out a stamp older than one already given; the
+   save that follows every decision writes it. */
+let STAMP_LAST=0;
+function stampAt(){
+  const c=ST&&ST.cloud&&typeof ST.cloud==='object'?ST.cloud:null;
+  const t=Math.max(Date.now(),STAMP_LAST+1,(c&&+c.stampAt||0)+1);
+  STAMP_LAST=t; if(c)c.stampAt=t;
+  return t;
 }
 
 /* ---------- reads kept between draws ----------
@@ -237,7 +257,9 @@ const GONE_KINDS={food:1,foodCustom:1,ex:1,sess:1,supp:1,meso:1,bfai:1,
      one was not merely joined back but deliberately put back. */
   act:1,imp:1,impmap:1,
   /* one glass of water logged (domain/water.js, ST.water.ent): a record, deleted from the water screen */
-  water:1};
+  water:1,
+  /* a period's first day and one day's cycle or wellbeing record (core/private.js, ST.cycle) */
+  cyc:1,cycday:1};
 const GONE_MAX=4000;
 function goneAll(){
   if(!ST.gone||typeof ST.gone!=='object'||Array.isArray(ST.gone))ST.gone={};

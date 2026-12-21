@@ -230,8 +230,8 @@ function weeklyApplyTap(id){
   if(!r.applied||typeof r.applied!=='object')r.applied={};
   /* The decision as it was taken, so the card still shows it after the plan
      moved, and what it takes to put things back. */
-  r.applied[id]={at:Date.now(),undone:false,dec:d,undo:undo};
-  r.at=Date.now();
+  r.applied[id]={at:stampAt(),undone:false,dec:d,undo:undo};
+  r.at=stampAt();
   save();
   toast(t('weekly.appliedToast'));
   render();
@@ -239,8 +239,8 @@ function weeklyApplyTap(id){
 function weeklyUndoTap(id){
   const w=weeklyWindow(new Date()), all=weeklyStore(), r=all[w.from], a=r&&r.applied&&r.applied[id];
   if(!a||!weeklyUndo(a.undo)){toast(t('weekly.undoFail'),{kind:'warn'});render();return}
-  r.applied[id]={at:Date.now(),undone:true,dec:a.dec,undo:null};
-  r.at=Date.now();
+  r.applied[id]={at:stampAt(),undone:true,dec:a.dec,undo:null};
+  r.at=stampAt();
   save();
   toast(t('weekly.undoneToast'));
   render();
@@ -258,7 +258,7 @@ function weeklyWhen(){
 function weeklyWhenSet(k,v){
   const p=weeklyPref();
   p[k]=v;
-  ST.settings.weekly={dow:p.dow,hour:p.hour,at:Date.now()};
+  ST.settings.weekly={dow:p.dow,hour:p.hour,at:stampAt()};
   save();
   weeklyPrefsSync(true);
   WEEKLY_UI.week='';

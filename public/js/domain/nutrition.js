@@ -445,7 +445,7 @@ function switchGoal(kind){
   f.phase=dietNewPhase(kind,{id:uid(),start:today(),
     startW:trendAt(trendSeries(30),today()),afterCutWeeks:cutWeeks(cur)});
   f.phase.fresh=true;                 // no rate yet, and the card says so
-  f.phase.at=Date.now();              // but the switch itself was decided now
+  f.phase.at=stampAt();              // but the switch itself was decided now
   ST.profile.goal=kind;
   phaseNote('switchGoal',f.phase,{note:'from '+cur.kind});
   retarget(); save();
@@ -493,7 +493,7 @@ function startPhase(o){
   /* The lifter decided this, just now. The stamp is what lets another
      device — or this one after a reload — tell this decision from the copy
      it still holds, instead of handing the older one back. */
-  f.phase.at=Date.now();
+  f.phase.at=stampAt();
   phaseNote('startPhase',f.phase);
   const targets=retarget(); save();
   return{phase:f.phase,targets,swapped:kind!==asked};
@@ -688,8 +688,14 @@ function checkIn(){
   const s=trendSeries(40), w=trendAt(s,today()); if(!w)return null;
   const f=foodState(), ph=curPhase(), pre=dietPreset(ph.kind,ph.preset), lean=leanMass(), noise=weightNoise();
   const plan=f.plan&&f.plan.tdee>0?f.plan:null, daysIn=phaseDays(ph);
-  const cor=dietCorrect({plan,measured:e.tdee,se:noise?noise.tdeeSe:0,intake:e.intake,got:e.rate,
+  let cor=dietCorrect({plan,measured:e.tdee,se:noise?noise.tdeeSe:0,intake:e.intake,got:e.rate,
     rateSe:noise?noise.rateSe:0,daysIn,window:e.days,daysSince:plan&&plan.date?dayGap(plan.date,today()):null});
+  /* A check-in on a day the cycle holds water (the 5 days before a period and
+     its first 2; domain/cycle.js) does not cut the plan: the water reads as
+     a lower expenditure that is not there. The plan stays as it is and says
+     why (cycle audit C11; the cycle zone's selector, edited here by the cycle
+     owner on the coordinator's call, 15 Dec). */
+  if(plan&&cor.step<0&&typeof cycIsWaterDay==='function'&&cycIsWaterDay(today()))cor=Object.assign({},cor,{tdee:plan.tdee,step:0,why:'water'});
   if(!(cor.tdee>0))return null;                                  // no expenditure, no targets
   const x=targetsFor(cor.tdee,ph,w,lean), t=x.t, m=x.m;
   m.why.kcal={calc:Math.round(cor.tdee)+' '+(t.delta<0?'−':'+')+' '+Math.abs(t.delta)+' = '+t.asked+' → '+m.kcal+' ккал',
@@ -729,7 +735,7 @@ function checkIn(){
   const pace=wp?dietPace({kind:ph.kind,preset:ph.preset,weight:w,rate:wp.perWeek,rateSe:wp.se,daysIn,window:e.days}):null;
 
   const flags=[], note=checkInNote(cor,{daysIn,window:e.days});
-  if(cor.why==='held'||cor.why==='believed')flags.push(note);
+  if(cor.why==='held'||cor.why==='believed'||cor.why==='water')flags.push(note);
   /* A contradiction that was held at the last check-in stays on the screen
      through the week that follows: that week is when the log gets checked. */
   else if(cor.why==='soon'&&plan&&plan.last==='held')flags.push({k:'warn',code:'underlogSeen',t:'Вага не сходиться із записаною їжею',
@@ -756,7 +762,7 @@ function checkIn(){
     perWeek:Math.round(t.perWeek*100)/100,w:Math.round(w*10)/10,
     measured:e,noise,cor,note,target:t,stop:t.stop,macros:m,att,pace,paceLine:dietPaceLine(pace),
     phase:ph,preset:pre,lean,flags,weeksIn:phaseWeek(ph),
-    moved:['soon','settling','thin'].indexOf(cor.why)<0};
+    moved:['soon','settling','thin','water'].indexOf(cor.why)<0};
 }
 /* Kept under its old name: everything that asked for proposed targets still
    gets them, now by way of the plan and its bounded step. */
@@ -775,6 +781,7 @@ function checkInNote(cor,o){
   if(cor.why==='first')return{k:'cool',code:'first',t:t('food.ciFirstT'),p:t('food.ciFirst')};
   if(cor.why==='stale')return{k:'cool',code:'stale',t:t('food.ciStaleT'),p:t('food.ciStale')};
   if(cor.why==='soon')return{k:'cool',code:'soon',t:t('food.ciSameT'),p:t('food.ciSoon')};
+  if(cor.why==='water')return{k:'cool',code:'cycleWater',t:t('food.ciSameT'),p:t('cycle.ciWater')};
   if(cor.why==='settling')return{k:'cool',code:'settling',t:t('food.ciSameT'),
     p:t('food.ciSettling',{n:Math.max(0,o.daysIn||0),w,need:Math.max(DIET.LOOP.settleDays,w)})};
   const wait=' '+t('food.ciWait');
@@ -1329,9 +1336,9 @@ function planSource(d){
 function setPlanDay(d,isTrain){
   const m=planMarksEdit(), cut=addDays(today(),-14);
   Object.keys(m).forEach(function(k){if(k<cut)delete m[k]});
-  m[d]={on:!!isTrain,at:Date.now()};
+  m[d]={on:!!isTrain,at:stampAt()};
 }
-function clearPlanDay(d){planMarksEdit()[d]={on:null,at:Date.now()}}
+function clearPlanDay(d){planMarksEdit()[d]={on:null,at:stampAt()}}
 
 /* Targets for one day. The weekly total is unchanged — carbohydrate is
    moved off the week's rest days onto its training days, in proportion, so

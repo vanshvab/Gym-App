@@ -9,7 +9,9 @@
      - after a reload nothing is asked again (the answers come from the account);
      - Settings → Private: turning the copy on sends the state; turning it off
        asks first and deletes the copy on the server; the phone keeps its data;
-     - in English nothing in the questions is left in Ukrainian.
+     - in English nothing in the questions is left in Ukrainian;
+     - an account that agreed under wording 1 keeps its cycle on the phone and is asked once
+       whether to keep it with the account too (decision of 15 Dec).
    If Playwright is missing it says so and exits 0. */
 const {boot}=require('./probe.js');
 const H=require('./worker-harness.js');
@@ -92,8 +94,215 @@ async function run(lang){
   return o;
 }
 
+/* Decision of 15 Dec (GDPR art. 9: a new purpose needs its own consent): an account that agreed to the copy
+   under wording 1 — which said the cycle never leaves the phone — keeps its cycle on the phone and is asked
+   once whether to keep it with the account too; "not now" is asked again no sooner than 30 days later.
+   Real first days from the de-identified Period Calendar backup. */
+async function runCycle(lang){
+  const W=await H.boot();
+  const a=W.user('vera','Vera');                          // both consents given, wording 1
+  const p=await boot({lang,seed:'lifter',state:SIGNIN(a)+"ST.profile.sex='f';save();"});
+  if(!p)return null;
+  const calls=[]; await wire(p.page,W,calls);
+  const o={};
+  const asked=()=>p.page.evaluate(()=>{const s=document.querySelector('#scrim .cnsheet');return s?{kind:s.getAttribute('data-consent'),text:s.innerText}:null});
+  const stored=()=>{const r=W.DB.db.prepare('SELECT enc FROM user_state WHERE user_id=?').get(a.id);if(!r)return'';
+    const d=W.DB.db.prepare('SELECT data FROM user_state_parts WHERE user_id=? ORDER BY part').all(a.id).map(x=>x.data).join('');
+    return r.enc==='gzip64'?require('zlib').gunzipSync(Buffer.from(d,'base64')).toString():d};
+  await p.page.evaluate(()=>localStorage.setItem('overhuman.private.v1',JSON.stringify({v:1,cycle:{has:true,asked:'2016-11-01'},
+    periods:['2016-11-01','2016-12-24'],ends:{'2016-12-24':'2016-12-28'},days:{'2016-12-24':{flow:2}},ask:true})));
+  await p.page.reload({waitUntil:'load'});
+  await p.page.waitForSelector('#scrim .cnsheet[data-consent="cycle"]',{timeout:8000});
+  o.first=await asked();
+  await p.page.evaluate("ST.profile.name='Vera';save();syncNow(false)"); await p.page.waitForTimeout(1000);
+  o.beforeYes=stored();
+  await p.page.click('#scrim .cnsheet [data-no]');
+  await p.page.waitForFunction(()=>!document.querySelector('#scrim .cnsheet'),null,{timeout:8000});
+  o.laterKept=await p.value("JSON.parse(localStorage.getItem('overhuman.private.v1')).later>0");
+  o.consentAfterNo=W.DB.db.prepare("SELECT granted,v FROM consents WHERE user_id=? AND kind='sync'").get(a.id);
+  o.cycleAfterNo=W.DB.db.prepare("SELECT granted,v FROM consents WHERE user_id=? AND kind='cycle'").get(a.id)||null;
+  await p.page.reload({waitUntil:'load'});await p.page.waitForTimeout(1500);
+  o.askedAgain=await asked();
+  /* a month on */
+  await p.page.evaluate(()=>{const k='overhuman.private.v1',x=JSON.parse(localStorage.getItem(k));x.later=Date.now()-31*864e5;localStorage.setItem(k,JSON.stringify(x))});
+  await p.page.reload({waitUntil:'load'});
+  await p.page.waitForSelector('#scrim .cnsheet[data-consent="cycle"]',{timeout:8000});
+  await p.page.click('#scrim .cnsheet [data-yes]');
+  await p.page.waitForFunction(()=>!document.querySelector('#scrim .cnsheet'),null,{timeout:8000});
+  await p.page.waitForTimeout(1500);
+  o.consentAfterYes=W.DB.db.prepare("SELECT granted,v FROM consents WHERE user_id=? AND kind='sync'").get(a.id);
+  o.cycleAfterYes=W.DB.db.prepare("SELECT granted,v FROM consents WHERE user_id=? AND kind='cycle'").get(a.id)||null;
+  o.afterYes=stored();
+  o.periods=await p.value('PRIV.periods');
+  o.oldKey=await p.value("localStorage.getItem('overhuman.private.v1')");
+  o.errors=p.errors.slice();
+  await p.close();
+  return o;
+}
+
+/* GDPR Art. 9 (Ivan and the coordinator, 20 Dec): the cycle's own question goes to EVERY account that keeps a
+   cycle, a new one included — after the copy and AI, in the same sheet — and nothing of the cycle reaches the
+   account before its yes. Off in Settings asks first and takes the cycle out of the copy; the phone keeps it. */
+async function runNew(lang){
+  const W=await H.boot();
+  const a=W.user('nina','Nina',{consent:false});
+  const p=await boot({lang,seed:'lifter',state:SIGNIN(a)+"ST.profile.sex='f';ST.profile.name='Nina';save();setCycle(true);addPeriod('2016-11-01');addPeriod('2016-12-24');setPrivDay('2016-12-24',{flow:2});"});
+  if(!p)return null;
+  const calls=[]; await wire(p.page,W,calls);
+  const o={kinds:[]};
+  const asked=()=>p.page.evaluate(()=>{const s=document.querySelector('#scrim .cnsheet');return s?{kind:s.getAttribute('data-consent'),text:s.innerText}:null});
+  const stored=()=>{const r=W.DB.db.prepare('SELECT enc FROM user_state WHERE user_id=?').get(a.id);if(!r)return'';
+    const d=W.DB.db.prepare('SELECT data FROM user_state_parts WHERE user_id=? ORDER BY part').all(a.id).map(x=>x.data).join('');
+    return r.enc==='gzip64'?require('zlib').gunzipSync(Buffer.from(d,'base64')).toString():d};
+  await p.page.reload({waitUntil:'load'});
+  for(const want of ['sync','ai']){
+    await p.page.waitForSelector('#scrim .cnsheet[data-consent="'+want+'"]',{timeout:8000});
+    o.kinds.push((await asked()).kind); await p.page.click('#scrim .cnsheet [data-yes]');
+  }
+  await p.page.waitForSelector('#scrim .cnsheet[data-consent="cycle"]',{timeout:8000});
+  o.cycleQ=await asked(); o.kinds.push(o.cycleQ.kind);
+  await p.page.evaluate("syncNow(false)"); await p.page.waitForTimeout(1500);
+  o.beforeYes=stored();
+  o.footerBefore=await p.page.evaluate(()=>cyPrivText());
+  await p.page.click('#scrim .cnsheet [data-yes]');
+  await p.page.waitForFunction(()=>!document.querySelector('#scrim .cnsheet'),null,{timeout:8000});
+  await p.page.waitForTimeout(1500);
+  o.afterYes=stored();
+  o.footerAfter=await p.page.evaluate(()=>cyPrivText());
+  /* Settings → Private: the cycle's own switch, on; off asks first */
+  await p.sheet('setSheet()','#view .setpage .swrow[onclick^="consentCycleS"]');   // Settings is a screen since 20 Dec (#224)
+  o.row=await p.page.evaluate(()=>{const r=document.querySelector('#view .setpage .swrow[onclick^="consentCycleS"]');return r?r.getAttribute('aria-checked'):null});
+  await p.page.click('#view .setpage .swrow[onclick^="consentCycleS"]');
+  await p.page.waitForSelector('#scrim .btn.danger',{timeout:4000});
+  o.confirm=await p.page.evaluate(()=>document.querySelector('#scrim .sheetc').innerText);
+  await p.page.click('#scrim .btn.danger');
+  await p.page.waitForFunction(()=>CL().consent.cycle&&CL().consent.cycle.granted===false,null,{timeout:8000});
+  await p.page.waitForTimeout(1500);
+  o.afterOff=stored();
+  o.phoneKept=await p.value('PRIV.periods');
+  o.footerOff=await p.page.evaluate(()=>cyPrivText());
+  o.errors=p.errors.slice();
+  await p.close();
+  return o;
+}
+
+/* The cycle screen asks too (Ivan, 20 Dec: «його треба запитувати також… на сторінці циклу… людина може не знати,
+   що вона є на налаштуваннях»). Whoever closed the start question without an answer finds one card on the cycle
+   screen: "not now" keeps only its date on the phone and nothing goes to the account; a month later the card is back,
+   and its yes is the same consent as the Settings switch, with the cycle then in the account. */
+async function runCard(lang){
+  const W=await H.boot();
+  const a=W.user('olia','Olia');
+  const p=await boot({lang,seed:'lifter',state:SIGNIN(a)+"ST.profile.sex='f';ST.profile.name='Olia';save();"});
+  if(!p)return null;
+  const calls=[]; await wire(p.page,W,calls);
+  const o={};
+  const stored=()=>{const r=W.DB.db.prepare('SELECT enc FROM user_state WHERE user_id=?').get(a.id);if(!r)return'';
+    const d=W.DB.db.prepare('SELECT data FROM user_state_parts WHERE user_id=? ORDER BY part').all(a.id).map(x=>x.data).join('');
+    return r.enc==='gzip64'?require('zlib').gunzipSync(Buffer.from(d,'base64')).toString():d};
+  const cycleRow=()=>W.DB.db.prepare("SELECT granted,v FROM consents WHERE user_id=? AND kind='cycle'").get(a.id)||null;
+  await p.page.evaluate(()=>localStorage.setItem('overhuman.private.v1',JSON.stringify({v:1,cycle:{has:true,asked:'2016-11-01'},
+    periods:['2016-11-01','2016-12-24'],ends:{'2016-12-24':'2016-12-28'},days:{'2016-12-24':{flow:2}},ask:true})));
+  const openCycle=async function(){
+    await p.page.reload({waitUntil:'load'});
+    /* the start question is pulled down unanswered */
+    await p.page.waitForSelector('#scrim .cnsheet[data-consent="cycle"]',{timeout:8000});
+    await p.page.evaluate(()=>{closeSheet();NAV=[];go('cycle')});
+    await p.page.waitForSelector('[data-cycle="ask"]',{timeout:8000});
+    return p.page.evaluate(()=>document.querySelector('[data-cycle="ask"]').innerText);
+  };
+  o.card=await openCycle();
+  await p.page.click('[data-cycle="ask"] .k-btn.ghost');
+  await p.page.waitForFunction(()=>!document.querySelector('[data-cycle="ask"]'),null,{timeout:8000});
+  await p.page.evaluate("syncNow(false)"); await p.page.waitForTimeout(1200);
+  o.laterKept=await p.value("JSON.parse(localStorage.getItem('overhuman.private.v1')).later>0");
+  o.cycleAfterNo=cycleRow(); o.afterNo=stored();
+  await p.page.reload({waitUntil:'load'}); await p.page.waitForTimeout(1200);
+  o.cardAgain=await p.page.evaluate(()=>{closeSheet();NAV=[];go('cycle');return !!document.querySelector('[data-cycle="ask"]')});
+  await p.page.evaluate(()=>{const k='overhuman.private.v1',x=JSON.parse(localStorage.getItem(k));x.later=Date.now()-31*864e5;localStorage.setItem(k,JSON.stringify(x))});
+  o.cardMonth=await openCycle();
+  await p.page.click('[data-cycle="ask"] .k-btn.primary');
+  await p.page.waitForFunction(()=>!document.querySelector('[data-cycle="ask"]'),null,{timeout:8000});
+  await p.page.waitForTimeout(1500);
+  o.cycleAfterYes=cycleRow(); o.afterYes=stored();
+  o.local=await p.value('privLocal()');
+  o.errors=p.errors.slice();
+  await p.close();
+  return o;
+}
+
 (async function(){
   for(const lang of ['uk','en']){
+    const c=await runCycle(lang);
+    if(c){
+      const L=lang+': ';
+      t(L+'cycle synced although consent said it never leaves the phone: a wording-1 account is asked, and nothing goes before yes',function(){
+        is(c.first&&c.first.kind,'cycle');
+        ok(c.beforeYes.indexOf('Vera')>=0,'nothing was pushed, so this proves nothing');
+        ok(c.beforeYes.indexOf('2016-12-24')<0&&c.beforeYes.indexOf('2016-11-01')<0,'a cycle date reached the account before the yes');
+      });
+      t(L+'"not now" keeps the copy, is kept as a date, and is not asked again on the next start',function(){
+        is(c.laterKept,true);is(c.consentAfterNo,{granted:1,v:'1'});is(c.cycleAfterNo,null,'"not now" was recorded as an answer');is(c.askedAgain,null);
+      });
+      /* The yes is the cycle's own consent (GDPR Art. 9; Ivan and the coordinator, 20 Dec): the copy's answer is untouched. */
+      t(L+'a month later, yes: the cycle\'s own consent on the server and every entry in the account',function(){
+        is([c.cycleAfterYes,c.consentAfterYes],[{granted:1,v:'1'},{granted:1,v:'1'}]);
+        ok(c.afterYes.indexOf('2016-12-24')>=0&&c.afterYes.indexOf('2016-11-01')>=0,'not in the account');
+        is(c.periods,['2016-11-01','2016-12-24']);is(c.oldKey,null);
+      });
+      if(lang==='en')t('en: nothing in the cycle question is left in Ukrainian',function(){ok(!CYR.test(c.first.text),c.first.text)});
+      t(L+'no page errors in the cycle question',function(){is(c.errors,[])});
+    }
+    const k=await runCard(lang);
+    if(k){
+      const L=lang+': ';
+      t(L+'the cycle screen asks for the cycle\'s own consent when the start question was closed unanswered',function(){
+        ok(k.card&&k.card.length>60,k.card);
+        if(lang==='en')ok(!CYR.test(k.card),k.card);
+      });
+      t(L+'the card\'s "not now": its date on the phone, no answer on the server, no cycle in the account, not shown again',function(){
+        is(k.laterKept,true);is(k.cycleAfterNo,null);
+        ok(k.afterNo.indexOf('Olia')>=0,'nothing was pushed, so this proves nothing');
+        ok(k.afterNo.indexOf('2016-12-24')<0,'a cycle date reached the account after "not now"');
+        is(k.cardAgain,false);
+      });
+      t(L+'a month later the card is back, and its yes is the cycle\'s consent on the server with the cycle in the account',function(){
+        ok(k.cardMonth&&k.cardMonth.length>60,'no card a month later');
+        is(k.cycleAfterYes,{granted:1,v:'1'});
+        ok(k.afterYes.indexOf('2016-12-24')>=0&&k.afterYes.indexOf('2016-11-01')>=0,'not in the account');
+        is(k.local,false);
+      });
+      t(L+'no page errors around the cycle screen\'s card',function(){is(k.errors,[])});
+    }
+    const n=await runNew(lang);
+    if(n){
+      const L=lang+': ';
+      t(L+'a new account that keeps a cycle is asked the copy, AI, then the cycle\'s own question, in that order',function(){
+        is(n.kinds,['sync','ai','cycle']);
+      });
+      t(L+'a new account: nothing of the cycle reaches the account before its own yes, the copy itself does',function(){
+        ok(n.beforeYes.indexOf('Nina')>=0,'nothing was pushed, so this proves nothing');
+        ok(n.beforeYes.indexOf('2016-12-24')<0&&n.beforeYes.indexOf('2016-11-01')<0,'a cycle date reached the account before the yes');
+        ok(n.afterYes.indexOf('2016-12-24')>=0&&n.afterYes.indexOf('2016-11-01')>=0,'the yes did not bring the cycle into the account');
+      });
+      t(L+'the day log says where the cycle is kept: only on the phone before the yes, in the account after, on the phone again when it is off',function(){
+        is([n.footerBefore,n.footerAfter,n.footerOff],lang==='uk'?
+          ['Зберігається лише на цьому телефоні, поза резервною копією, поки ти не погодишся зберігати це в акаунті. До ШІ не йде ніколи.',
+           'Зберігається в акаунті й у резервній копії, як інші дані про здоровʼя. До ШІ не йде ніколи.',
+           'Зберігається лише на цьому телефоні, поза резервною копією, поки ти не погодишся зберігати це в акаунті. До ШІ не йде ніколи.']:
+          ['Kept only on this phone, outside the backup file, until you agree to keep it in your account. Never sent to an AI.',
+           'Kept in your account and in the backup file, like your other health data. Never sent to an AI.',
+           'Kept only on this phone, outside the backup file, until you agree to keep it in your account. Never sent to an AI.']);
+      });
+      t(L+'Settings: the cycle\'s own switch is on; off asks first, takes the cycle out of the account, and the phone keeps it',function(){
+        is(n.row,'true'); ok(n.confirm&&n.confirm.length>20,n.confirm);
+        ok(n.afterOff.indexOf('Nina')>=0,'the copy itself went too');
+        ok(n.afterOff.indexOf('2016-12-24')<0&&n.afterOff.indexOf('2016-11-01')<0,'a cycle date stayed in the account after off');
+        is(n.phoneKept,['2016-11-01','2016-12-24']);
+      });
+      if(lang==='en')t('en: nothing in the cycle question or its off is left in Ukrainian',function(){[n.cycleQ.text,n.confirm].forEach(x=>ok(!CYR.test(x),x))});
+      t(L+'no page errors for a new account\'s cycle',function(){is(n.errors,[])});
+    }
     const o=await run(lang);
     if(!o){console.log('SKIP: playwright is not installed here');process.exit(0)}
     const L=lang+': ';
