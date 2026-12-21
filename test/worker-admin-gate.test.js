@@ -402,6 +402,51 @@ const rows = W => W.DB.db.prepare('SELECT * FROM admin_access ORDER BY at').all(
     is((src.match(/from '\.\/[^']+'/g) || []).filter(x => /ai-coach|body-ai|import-ai|ai-fault|supp-lookup|moderation/.test(x)), [], 'AI modules imported');
   });
 
+  /* Ivan, 21 Dec: the owner role for more than one account — his main and a
+     backup. The secret holds several ids separated by commas; made-up ids here,
+     never a real one. Each case worked out by hand from that rule. */
+  await t('OWNER_USER_ID with several ids: each is the owner, blanks and a trailing comma ignored, ",," and "" nobody, a prefix never', async () => {
+    const { roleOf, ownerIds } = await import(path.join(ROOT, 'worker/admin.js'));
+    const env = v => ({ ['OWNER_' + 'USER_ID']: v });
+    const role = (v, id) => roleOf(env(v), { id });
+    is(role('u_owner1', 'u_owner1'), 'owner', 'one id');
+    is(role('u_owner1', 'u_other'), 'user', 'one id, someone else');
+    is(role('u_owner1,u_owner2', 'u_owner1'), 'owner', 'two ids, the first');
+    is(role('u_owner1,u_owner2', 'u_owner2'), 'owner', 'two ids, the second');
+    is(role('u_owner1,u_owner2', 'u_other'), 'user', 'two ids, someone else');
+    is(role(' u_owner1 ,  u_owner2 ', 'u_owner2'), 'owner', '"a, b" with blanks, the second');
+    is(role(' u_owner1 ,  u_owner2 ', 'u_owner1'), 'owner', '"a, b" with blanks, the first');
+    is(role('u_owner1,', 'u_owner1'), 'owner', 'a trailing comma');
+    is(ownerIds(env('u_owner1,')), ['u_owner1'], 'a trailing comma adds no empty id');
+    for (const v of [',,', '', ' , ', '   ', undefined, null]) {
+      is(ownerIds(env(v)), [], 'ids of ' + JSON.stringify(v));
+      for (const id of ['', ' ', ',', 'u_owner1']) is(role(v, id), 'user', JSON.stringify(v) + ' made ' + JSON.stringify(id) + ' the owner');
+    }
+    is(role('u_owner1,,u_owner2', ''), 'user', 'an empty item matched an empty id');
+    is(role('u_owner1', 'u_owner10'), 'user', 'a longer id that starts with the owner\'s');
+    is(role('u_owner10', 'u_owner1'), 'user', 'a prefix of the owner\'s id');
+    is(role('u_owner10,u_owner2', 'u_owner'), 'user', 'a part of an id');
+    is(role('u_owner1,u_owner2', 'u_owner1,u_owner2'), 'user', 'the whole secret as an id');
+    is(roleOf(env('u_owner1'), null), 'user', 'no account');
+  });
+
+  await t('two owner ids through the real Worker: both accounts get owner and the panel, the third does not', async () => {
+    const keep = W.env.OWNER_USER_ID;
+    const setOwners = v => { W.env.OWNER_USER_ID = v; };
+    fresh(W, owner); fresh(W, bo);
+    const me = async who => 'owner' in (await W.call('GET', 'me', undefined, who)).data;
+    const panel = async who => (await W.call('GET', 'admin/overview', undefined, who)).status;
+    try {
+      setOwners(' ' + owner.id + ' , ' + bo.id + ' ,');
+      is([await me(owner), await me(bo), await me(anna)], [true, true, false], '/api/me owner');
+      is([await panel(owner), await panel(bo), await panel(anna)], [200, 200, 404], 'admin/overview');
+      is([(await W.call('GET', 'reports', undefined, bo)).status, (await W.call('GET', 'reports', undefined, anna)).status], [200, 403], 'the reports queue');
+      setOwners(',,');
+      is([await me(owner), await me(bo)], [false, false], '",," made someone the owner');
+      is(await panel(owner), 404, '",," opened the panel');
+    } finally { setOwners(keep); }
+  });
+
   await t('the owner id lives only in the secret: no file sets OWNER_USER_ID', () => {
     const toml = fs.readFileSync(path.join(ROOT, 'wrangler.toml'), 'utf8');
     is(toml.split('\n').filter(l => /^\s*OWNER_USER_ID\s*=/.test(l)), [], 'a var in wrangler.toml');

@@ -43,6 +43,7 @@ const SCREENS=[
   /* Peak for a record (ui/plan-peak-screen.js): choosing, the plan, the week, the test morning — a block seeded first */
   "NAV=[{screen:'peak',params:{}}]",
   {set:PK_SEED(10),go:"NAV=[{screen:'peakPlan',params:{}}]"}, {set:PK_SEED(10),go:"NAV=[{screen:'peakWeek',params:{}}]"},
+  {set:PK_SEED(10),go:"NAV=[{screen:'peakDate',params:{}}]"},
   {set:PK_SEED(25),go:"NAV=[{screen:'peakTest',params:{}}]"}, {set:PK_SEED(10),go:"TAB='train';NAV=[]"},
   /* Friend competitions (ui/screen-compete.js), signed in, the board's data already arrived: the plan board with the
      consent card, the whole list, growth, the week's result and Compare. Last: they leave a session behind. */

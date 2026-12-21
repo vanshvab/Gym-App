@@ -152,6 +152,41 @@ strings('fin',{
   save:       ['Save workout', 'Зберегти тренування'],
 });
 
+/* "How was your day": four 1–5 questions after a workout and in the Strategy sheet (ui/screen-finish.js wellBlock).
+   Each tap is saved at once, so nothing waits for a confirmation; "Stop asking" is the quiet last line and asks first
+   (Ivan, 21 Dec: «знизу є кнопка Stop asking this, і вона дуже активна… треба її зробити другою»). */
+strings('well',{
+  title:    ['How was your day?', 'Як минув день?'],
+  intro:    ['Rate 1 to 5. Later you’ll see why a workout went better or worse.',
+             'Оціни від 1 до 5. Потім буде видно, чому тренування йшло краще чи гірше.'],
+  sleep:    ['Sleep', 'Сон'],
+  energy:   ['Energy', 'Енергія'],
+  calm:     ['Calm', 'Спокій'],
+  mood:     ['Mood', 'Настрій'],
+  sleep0:   ['Bad', 'Погано'],   sleep1:  ['So-so', 'Так собі'],   sleep2:  ['OK', 'Нормально'],  sleep3:  ['Good', 'Добре'],    sleep4:  ['Great', 'Чудово'],
+  energy0:  ['Empty', 'Порожньо'], energy1: ['Low', 'Мало'],      energy2: ['OK', 'Нормально'],  energy3: ['Good', 'Добре'],    energy4: ['Full', 'Повно'],
+  calm0:    ['On edge', 'На межі'], calm1:  ['Tense', 'Напружено'], calm2:  ['OK', 'Нормально'],  calm3:   ['Calm', 'Спокійно'], calm4:   ['Easy', 'Легко'],
+  mood0:    ['Poor', 'Кепсько'], mood1:   ['So-so', 'Так собі'],   mood2:   ['OK', 'Нормально'],  mood3:   ['Good', 'Добре'],    mood4:   ['Great', 'Чудово'],
+  ends:     ['1 — {lo} · 5 — {hi}', '1 — {lo} · 5 — {hi}'],
+  done:     ['Done', 'Готово'],
+  saved:    ['Saved', 'Збережено'],
+  stop:     ['Don’t ask again', 'Більше не питати'],
+  stopA11y: ['Don’t ask how your day was again', 'Більше не питати, як минув день'],
+  stopQ:    ['Stop asking about your day?', 'Більше не питати про день?'],
+  /* what goes with the answers — each line is a place in the code that reads them (wellStopAsk) */
+  loseSupp: ['Supplements: no check of what they do to your sleep and energy', 'Добавки: не буде видно, як вони впливають на сон і енергію'],
+  loseStrat:['Strategy: the “Sleep and how you feel” row goes', 'Стратегія: зникне рядок «Сон і самопочуття»'],
+  loseToday:['Today: the Sleep tile goes', 'Сьогодні: зникне плитка «Сон»'],
+  /* the way back, spelled as the app spells it: the gear on More, the Training group, the switch */
+  where:    ['Settings › Training › Ask how your day was', 'Налаштування › Тренування › Питати, як минув день'],
+  switchL:  ['Ask how your day was', 'Питати, як минув день'],
+  stopBody: ['Your answers are kept. You can turn this back on here:', 'Твої відповіді збережуться. Повернути можна тут:'],
+  keep:     ['Keep', 'Залишити'],
+  stopOk:   ['Stop asking', 'Не питати'],
+  off:      ['Turned off', 'Вимкнено'],
+  offWhere: ['To turn it back on: {where}', 'Повернути: {where}'],
+});
+
 /* the exercise form: make one, or change one (ui/screen-exercise.js) */
 strings('exform',{
   newTitle:      ['New exercise', 'Нова вправа'],
