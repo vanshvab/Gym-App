@@ -261,7 +261,7 @@ async function authMake(env) {
    nightly sweep never cuts a long window short. */
 const RATE = {
   auth:     { max: IP_MAX, win: IP_WINDOW },              // sign-in: codes, verify, the letter page
-  hevy:     { max: 20, win: 60 * 60 * 1000 },             // reading a Hevy key or link
+  hevy:     { max: 20, win: 60 * 60 * 1000 },             // reading a Hevy key
   usda:     { max: 60, win: 15 * 60 * 1000 },             // generic food search
   research: { max: 10, win: 7 * 24 * 3600 * 1000 },       // a phone sends at most once a week
   garmin:   { max: 6000, win: 60 * 1000 },                // Garmin's push servers, all users behind few addresses
@@ -1089,24 +1089,14 @@ async function writeState(env, me, body) {
 }
 
 /* ---------- bringing a program over from Hevy ----------
-   Two ways in, both read-only, both to fixed Hevy addresses — nothing in the
-   request chooses where the Worker connects (SECURITY.md: a proxy, never a
-   relay).
-
-   1. The person's own Hevy API key (Hevy → Settings → Developer, a Pro
-      feature). It is used for this one request and not stored anywhere: not in
-      D1, not in a log. We read their routine folders and routines and hand
-      them back; the browser turns them into a plan.
-   2. A shared link, hevy.com/routine/… or hevy.com/folder/…. Hevy renders those
-      pages in the browser, so the HTML a server gets is a shell with no
-      routine in it. We ask for the page three times over, each a step more
-      expensive than the last: the plain HTML (free, instant, and right on the
-      day Hevy starts server-rendering), then the same page opened in a REAL
-      browser on Cloudflare's edge, which is what finally makes the link work,
-      and from that browser's result either the embedded JSON or, failing
-      that, the page's own text — which the program reader already handles,
-      because it is exactly what a person copying the page would have pasted.
-      Only when all three come back empty do we say the link cannot be read. */
+   Official routes only (CLAUDE.md, Integrations; Ivan, 20 Dec): the person's
+   own Hevy API key (Hevy → Settings → Developer, a Pro feature), read-only,
+   to a fixed Hevy address — nothing in the request chooses where the Worker
+   connects (SECURITY.md: a proxy, never a relay). The key is used for this
+   one request and not stored anywhere: not in D1, not in a log. We read their
+   routine folders and routines and hand them back; the browser turns them
+   into a plan. Hevy's CSV export is read on the phone (data/hevy.js).
+   A share link is not read: opening Hevy's public web pages is scraping. */
 const HEVY_API = 'https://api.hevyapp.com/v1/';
 async function hevyGet(key, path) {
   const res = await fetch(HEVY_API + path, { headers: { 'api-key': key, accept: 'application/json' }, signal: AbortSignal.timeout(10000) });
@@ -1142,172 +1132,6 @@ async function hevyImport(body) {
     return bad('Hevy зараз не відповідає. Спробуй пізніше', 502);
   }
 }
-/* Anything in a page's scripts shaped like a routine: a title and a list of
-   exercises. Works on the shell's HTML and on a rendered page alike. */
-function hevyRoutinesIn(html) {
-  const found = [];
-  const walk = (o, d) => {
-    if (!o || typeof o !== 'object' || d > 12) return;
-    if (Array.isArray(o)) { o.forEach(x => walk(x, d + 1)); return; }
-    if (Array.isArray(o.exercises) && o.exercises.length && o.exercises.every(e => e && typeof e.title === 'string'))
-      found.push({ title: o.title || o.name || '', folder_id: null, index: found.length,
-        exercises: o.exercises.map(e => ({ title: e.title, rest_seconds: e.rest_seconds, notes: e.notes,
-          sets: (e.sets || []).map(x => ({ type: x.type || x.indicator, reps: x.reps, rep_range: x.rep_range || null })) })) });
-    Object.keys(o).forEach(k => walk(o[k], d + 1));
-  };
-  /* Next.js puts it in one known place; other frameworks put it in any
-     script, so every script that looks like JSON is tried. */
-  const nd = html.match(/<script[^>]+id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
-  if (nd) { try { walk(JSON.parse(nd[1]), 0); } catch (e) {} }
-  if (!found.length) {
-    const re = /<script[^>]*>([\s\S]{40,400000}?)<\/script>/g;
-    let mm, n = 0;
-    while ((mm = re.exec(html)) && n < 40) {
-      n++;
-      const body = mm[1].trim();
-      const i = body.indexOf('{'), j = body.lastIndexOf('}');
-      if (i < 0 || j <= i) continue;
-      try { walk(JSON.parse(body.slice(i, j + 1)), 0); } catch (e) {}
-      if (found.length) break;
-    }
-  }
-  return found;
-}
-/* The page's own words, in order, the way a person who selected all and
-   copied would have them. Scripts and styles out, every tag a line break,
-   entities back to characters, blank lines collapsed. */
-function htmlText(html) {
-  return String(html || '')
-    .replace(/<(script|style|noscript|svg)[\s\S]*?<\/\1>/gi, ' ')
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/(p|div|li|tr|h[1-6]|section|article)>/gi, '\n')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#(\d+);/g, (x, n) => String.fromCharCode(+n))
-    .split('\n').map(l => l.replace(/[ \t\u00a0]+/g, ' ').trim()).filter(Boolean).join('\n');
-}
-/* The page as a real browser sees it, rendered on Cloudflare's edge.
-
-   This is the answer to "why can't you just open it in a browser": a Worker
-   has no browser, and a page whose content arrives by JavaScript is empty to
-   fetch(). Browser Rendering gives the Worker one. It is on the free plan,
-   ten minutes of browser time a day — a share page settles in two or three
-   seconds, so that is a hundred-odd imports a day, and the only person
-   importing is the one who asked.
-
-   Needs two secrets: CF_ACCOUNT_ID and CF_BROWSER_TOKEN, a token with the
-   Browser Rendering: Edit permission. Without them this returns null and the
-   old behaviour stands, which is why the sheet explaining the manual ways is
-   still there and still correct. */
-async function renderPage(env, url) {
-  const acc = env && env.CF_ACCOUNT_ID, tok = env && env.CF_BROWSER_TOKEN;
-  if (!acc || !tok) return null;
-  try {
-    const res = await fetch('https://api.cloudflare.com/client/v4/accounts/' + acc + '/browser-rendering/content', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tok },
-      body: JSON.stringify({
-        url,
-        gotoOptions: { waitUntil: 'networkidle0', timeout: 20000 },
-        /* Pictures and fonts are most of the bytes and none of the meaning,
-           and browser time is the thing being spent. */
-        rejectResourceTypes: ['image', 'media', 'font']
-      }),
-      /* The page gets 20 s inside the browser; the call itself a little more. */
-      signal: AbortSignal.timeout(30000)
-    });
-    /* 429 is the free plan's two limits: ten minutes of browser time a day,
-       and one of these calls every ten seconds. Worth telling apart from a
-       page that rendered and could not be read — one is "wait a moment",
-       the other is "this link will never work". */
-    if (res.status === 429) return { limited: true };
-    if (!res.ok) return null;
-    const d = await res.json().catch(() => null);
-    return d && d.success && typeof d.result === 'string' ? { html: d.result } : null;
-  } catch (e) { return null; }
-}
-/* What a share link says about itself without anyone opening it.
-   The page is a shell, but its head is filled in on the server for the sake
-   of link previews, and that head carries the routine's real title and how
-   many movements it holds. It is not an import, but it is true, it is free,
-   and it is enough for the screen to say "D1 / CUT MESO1 W1 / Upper Heavy,
-   11 exercises" instead of "could not read this link". */
-function hevyMeta(html) {
-  const pick = (re) => { const m = re.exec(html); return m ? m[1].trim() : ''; };
-  const dec = (t) => String(t || '')
-    .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<').replace(/&gt;/g, '>');
-  const title = dec(pick(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']*)["']/i)
-    || pick(/<title[^>]*>([^<]*)<\/title>/i));
-  const n = pick(/<meta[^>]+name=["']twitter:data2["'][^>]+content=["']([^"']*)["']/i);
-  const img = dec(pick(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']*)["']/i));
-  const count = /^\d+$/.test(n) ? +n : null;
-  if (!title && !count && !img) return null;
-  return { title, count, image: img };
-}
-
-/* The picture Hevy draws of the routine for those link previews. It is made
-   on their server, so it holds what the page would have shown — and it costs
-   no browser time, no account id and no token, which is the whole trouble
-   with the rendering path. The bytes come back through here rather than
-   being fetched by the browser directly, because the browser would be
-   refused by CORS; this is a proxy to one fixed address, not a relay. */
-async function hevyPreview(url) {
-  if (!/^https:\/\/(?:api\.)?hevyapp\.com\/[A-Za-z0-9/_-]+\.jpg$/.test(url)) return null;
-  try {
-    const res = await fetch(url, { headers: { accept: 'image/jpeg' }, signal: AbortSignal.timeout(10000) });
-    if (!res.ok) return null;
-    const buf = await res.arrayBuffer();
-    /* A preview is a couple of hundred kilobytes; anything far over that is
-       not the picture we asked for. */
-    if (!buf.byteLength || buf.byteLength > 4 * 1024 * 1024) return null;
-    const b = new Uint8Array(buf);
-    let s = '';
-    for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
-    return 'data:image/jpeg;base64,' + btoa(s);
-  } catch (e) { return null; }
-}
-
-async function hevyLink(body, env, mayRender) {
-  const m = String(body.url || '').trim().match(/^https?:\/\/(?:www\.)?hevy(?:app)?\.com\/(routine|folder|workout)\/([A-Za-z0-9_-]{4,40})\/?(?:[?#].*)?$/);
-  if (!m) return bad('Це не посилання Hevy на програму чи папку');
-  const target = 'https://hevy.com/' + m[1] + '/' + m[2];
-  /* 1. the plain HTML: free, instant, and right the day Hevy renders on the server */
-  let found = [], meta = null;
-  try {
-    const res = await fetch(target, { headers: { accept: 'text/html', 'user-agent': 'Mozilla/5.0 OVERHUMAN' }, signal: AbortSignal.timeout(10000) });
-    if (res.ok) { const html = await res.text(); found = hevyRoutinesIn(html); meta = hevyMeta(html); }
-  } catch (e) {}
-  if (found.length) return json({ folders: [], routines: found, meta: meta });
-  /* 2. the picture Hevy drew of it for link previews — free, and it needs
-     neither an account id nor a token, so it is tried before the browser
-     rather than after it. The reading is done in the browser, where the OCR
-     already lives for imported screenshots. */
-  if (meta && meta.image) {
-    const img = await hevyPreview(meta.image);
-    if (img) return json({ folders: [], routines: [], meta: meta, image: img });
-  }
-  /* 3. the same page in a real browser — paid per page, so signed in only */
-  const r = mayRender ? await renderPage(env, target) : null;
-  if (r && r.limited) return json({ unreadable: true, limited: true, meta: meta });
-  if (r && r.html) {
-    found = hevyRoutinesIn(r.html);
-    if (found.length) return json({ folders: [], routines: found, rendered: true, meta: meta });
-    /* 3. and if its data has moved somewhere this cannot see, the words on
-       the page — which is what the person would have copied by hand. */
-    const text = htmlText(r.html);
-    if (text.length > 60) return json({ folders: [], routines: [], text: text.slice(0, 40000), rendered: true, meta: meta });
-  }
-  /* `browser` says whether the rendering step was even possible: with no
-     CF_ACCOUNT_ID and CF_BROWSER_TOKEN set it never ran, and the screen
-     should say that rather than blaming the link. */
-  const canRender = !!(env && env.CF_ACCOUNT_ID && env.CF_BROWSER_TOKEN);
-  /* `signin`: the browser step exists but needs an account — the screen can
-     say "sign in and try again" instead of blaming the link. */
-  return json({ unreadable: true, rendered: !!(r && r.html), meta: meta,
-    browser: canRender && !!mayRender, signin: canRender && !mayRender });
-}
-
 /* ---------- reading a food label with a model that sees the picture ---------- */
 /* The back of a food packet, read by a model that sees the picture. The
    answer is strict JSON and is NOT trusted as it comes: the phone checks it
@@ -1535,9 +1359,6 @@ const ROUTES = checkRoutes([
 
   /* Program import from Hevy: no account needed, nothing stored. */
   { method: 'POST', path: 'import/hevy', auth: 'public', rate: 'hevy', handler: async ({ body }) => hevyImport(body) },
-  /* Rendering in a real browser costs money per page, so it runs only for a
-     signed-in person; signed out, the free steps still run. */
-  { method: 'POST', path: 'import/hevy-link', auth: 'optional', rate: 'hevy', handler: async ({ env, body, me }) => hevyLink(body, env, !!me) },
 
   /* --- pooled, anonymous research: no session on purpose, so nothing sent
      here can be tied to an account (worker/research.js) --- */
