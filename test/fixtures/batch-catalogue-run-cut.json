@@ -1,0 +1,442 @@
+{
+ "_note": "A cut of the real run 50662692228 (branch batch/catalogue-full-50662692228, docs/batch/catalogue/full-50662692228.json): its first 12 answers and their proposals, unchanged.",
+ "job": "catalogue",
+ "mode": "full",
+ "run_id": "50662692228",
+ "batch_id": "msgbatch_01QjxpKNCYuxLQgp7k6bnYMr",
+ "failures": [],
+ "proposals": [
+  {
+   "id": "s_dumbbell_squat",
+   "name": "Dumbbell Squat",
+   "uk": "Присідання з гантелями",
+   "agreed": false,
+   "changes": [
+    {
+     "muscle": "adduct",
+     "old": 0,
+     "new": 0.5
+    }
+   ],
+   "other": [],
+   "notes": "",
+   "confidence": "medium",
+   "reason": "Squats keep hamstrings at 0 and adductors at 0.5 per the owner's fixed points (Kubo 2019); the current list lacks adductors.",
+   "primary": [
+    "quads"
+   ],
+   "secondary": [
+    "glutes",
+    "adduct"
+   ],
+   "old_primary": [
+    "quads"
+   ],
+   "old_secondary": [
+    "glutes"
+   ]
+  },
+  {
+   "id": "s_machine_high_row",
+   "name": "Machine High Row",
+   "uk": "Тяга в тренажері зверху",
+   "agreed": false,
+   "changes": [],
+   "other": [
+    "English and Ukrainian names differ"
+   ],
+   "notes": "Ukrainian name 'Тяга в тренажері зверху' reads like a top (lat pulldown-style) pull, whereas English is a high row; wording is ambiguous, consider 'Тяга у тренажері високо/горизонтальна тяга верхня'.",
+   "confidence": "medium",
+   "reason": "High row (chest-supported, hands above mid-chest) is a lat/upper-back pull with elbow flexors, rear delts and traps assisting; current split fits EMG of rows.",
+   "primary": [
+    "back"
+   ],
+   "secondary": [
+    "biceps",
+    "rdelt",
+    "traps"
+   ],
+   "old_primary": [
+    "back"
+   ],
+   "old_secondary": [
+    "biceps",
+    "rdelt",
+    "traps"
+   ]
+  },
+  {
+   "id": "s_dumbbell_preacher_curl",
+   "name": "Dumbbell Preacher Curl",
+   "uk": "Згинання гантелі на лаві Скотта",
+   "agreed": false,
+   "changes": [
+    {
+     "muscle": "forearm",
+     "old": 0,
+     "new": 0.5
+    }
+   ],
+   "other": [],
+   "notes": "Often done one arm at a time, but the name does not say so; no finding as it can be done with two dumbbells too.",
+   "confidence": "low",
+   "reason": "Preacher curls load the elbow flexors including brachialis and brachioradialis; the brachioradialis is counted under forearm and works meaningfully, though the evidence is modest, so this is a marginal call.",
+   "primary": [
+    "biceps"
+   ],
+   "secondary": [
+    "forearm"
+   ],
+   "old_primary": [
+    "biceps"
+   ],
+   "old_secondary": []
+  },
+  {
+   "id": "s_kettlebell_high_pull",
+   "name": "Kettlebell High Pull",
+   "uk": "Протяжка гирі",
+   "agreed": false,
+   "changes": [
+    {
+     "muscle": "back",
+     "old": 0,
+     "new": 0.5
+    },
+    {
+     "muscle": "rdelt",
+     "old": 0,
+     "new": 0.5
+    }
+   ],
+   "other": [],
+   "notes": "Ukrainian name 'Протяжка гирі' is loose but acceptable; the movement is often done one arm at a time, but the default is unclear.",
+   "confidence": "low",
+   "reason": "The high pull is a hip-extension-driven upright row: the traps and rear delts and mid-back (rhomboids, lower traps) pull the elbows high, and the side delts help, so the back and rear delts are added as assisting muscles.",
+   "primary": [
+    "traps"
+   ],
+   "secondary": [
+    "glutes",
+    "sdelt",
+    "rdelt",
+    "back"
+   ],
+   "old_primary": [
+    "traps"
+   ],
+   "old_secondary": [
+    "glutes",
+    "sdelt"
+   ]
+  }
+ ],
+ "answers": [
+  {
+   "id": "s_neck_extension",
+   "name": "Neck Extension",
+   "uk": "Розгинання шиї з диском",
+   "agreed": true,
+   "changes": [],
+   "other": [],
+   "notes": "English name omits the plate, but the Ukrainian name specifies a plate (з диском); same movement, so no issue.",
+   "confidence": "high",
+   "reason": "Loaded neck extension targets the neck extensors (splenius, semispinalis, upper traps assist minimally); no other muscle is a substantial assistor.",
+   "primary": [
+    "neck"
+   ],
+   "secondary": [],
+   "old_primary": [
+    "neck"
+   ],
+   "old_secondary": []
+  },
+  {
+   "id": "s_machine_high_row",
+   "name": "Machine High Row",
+   "uk": "Тяга в тренажері зверху",
+   "agreed": false,
+   "changes": [],
+   "other": [
+    "English and Ukrainian names differ"
+   ],
+   "notes": "Ukrainian name 'Тяга в тренажері зверху' reads like a top (lat pulldown-style) pull, whereas English is a high row; wording is ambiguous, consider 'Тяга у тренажері високо/горизонтальна тяга верхня'.",
+   "confidence": "medium",
+   "reason": "High row (chest-supported, hands above mid-chest) is a lat/upper-back pull with elbow flexors, rear delts and traps assisting; current split fits EMG of rows.",
+   "primary": [
+    "back"
+   ],
+   "secondary": [
+    "biceps",
+    "rdelt",
+    "traps"
+   ],
+   "old_primary": [
+    "back"
+   ],
+   "old_secondary": [
+    "biceps",
+    "rdelt",
+    "traps"
+   ]
+  },
+  {
+   "id": "s_chest_supported_row",
+   "name": "Chest Supported Row",
+   "uk": "Тяга в тренажері з упором для грудей",
+   "agreed": true,
+   "changes": [],
+   "other": [],
+   "notes": "",
+   "confidence": "high",
+   "reason": "Chest-supported machine row is a horizontal pull: lats/mid-back are prime movers, with rear delts, elbow flexors and traps assisting; the chest support removes erector load.",
+   "primary": [
+    "back"
+   ],
+   "secondary": [
+    "rdelt",
+    "biceps",
+    "traps"
+   ],
+   "old_primary": [
+    "back"
+   ],
+   "old_secondary": [
+    "rdelt",
+    "biceps",
+    "traps"
+   ]
+  },
+  {
+   "id": "s_iso_lateral_lat_pulldown",
+   "name": "Iso-Lateral Lat Pulldown",
+   "uk": "Вертикальна тяга в тренажері з незалежними важелями",
+   "agreed": true,
+   "changes": [],
+   "other": [],
+   "notes": "Iso-lateral levers allow unilateral work, but the movement is usually done with both arms together, so no one-side flag is needed.",
+   "confidence": "high",
+   "reason": "Vertical pull with independent arms: lats are the prime mover, elbow flexors assist (Lehman 2004; Signorile 2002 show lat pulldown lat and biceps activity).",
+   "primary": [
+    "back"
+   ],
+   "secondary": [
+    "biceps"
+   ],
+   "old_primary": [
+    "back"
+   ],
+   "old_secondary": [
+    "biceps"
+   ]
+  },
+  {
+   "id": "s_reverse_grip_incline_bench_press",
+   "name": "Reverse Grip Incline Bench Press",
+   "uk": "Жим на похилій лаві зворотним хватом",
+   "agreed": true,
+   "changes": [],
+   "other": [],
+   "notes": "Not a duplicate of the flat Reverse Grip Bench Press: the incline bench angle changes the movement.",
+   "confidence": "medium",
+   "reason": "Reverse-grip incline press shifts load to clavicular pec and anterior delt (Bailey 2020 EMG), with triceps assisting; the current split fits.",
+   "primary": [
+    "chest"
+   ],
+   "secondary": [
+    "fdelt",
+    "triceps"
+   ],
+   "old_primary": [
+    "chest"
+   ],
+   "old_secondary": [
+    "fdelt",
+    "triceps"
+   ]
+  },
+  {
+   "id": "s_weighted_crunch",
+   "name": "Weighted Crunch",
+   "uk": "Скручування з обтяженням",
+   "agreed": true,
+   "changes": [],
+   "other": [],
+   "notes": "",
+   "confidence": "high",
+   "reason": "Crunch is spinal flexion driven by rectus abdominis; obliques assist only minimally in a straight crunch, so no secondary is warranted.",
+   "primary": [
+    "abs"
+   ],
+   "secondary": [],
+   "old_primary": [
+    "abs"
+   ],
+   "old_secondary": []
+  },
+  {
+   "id": "s_dumbbell_squat",
+   "name": "Dumbbell Squat",
+   "uk": "Присідання з гантелями",
+   "agreed": false,
+   "changes": [
+    {
+     "muscle": "adduct",
+     "old": 0,
+     "new": 0.5
+    }
+   ],
+   "other": [],
+   "notes": "",
+   "confidence": "medium",
+   "reason": "Squats keep hamstrings at 0 and adductors at 0.5 per the owner's fixed points (Kubo 2019); the current list lacks adductors.",
+   "primary": [
+    "quads"
+   ],
+   "secondary": [
+    "glutes",
+    "adduct"
+   ],
+   "old_primary": [
+    "quads"
+   ],
+   "old_secondary": [
+    "glutes"
+   ]
+  },
+  {
+   "id": "s_kettlebell_high_pull",
+   "name": "Kettlebell High Pull",
+   "uk": "Протяжка гирі",
+   "agreed": false,
+   "changes": [
+    {
+     "muscle": "back",
+     "old": 0,
+     "new": 0.5
+    },
+    {
+     "muscle": "rdelt",
+     "old": 0,
+     "new": 0.5
+    }
+   ],
+   "other": [],
+   "notes": "Ukrainian name 'Протяжка гирі' is loose but acceptable; the movement is often done one arm at a time, but the default is unclear.",
+   "confidence": "low",
+   "reason": "The high pull is a hip-extension-driven upright row: the traps and rear delts and mid-back (rhomboids, lower traps) pull the elbows high, and the side delts help, so the back and rear delts are added as assisting muscles.",
+   "primary": [
+    "traps"
+   ],
+   "secondary": [
+    "glutes",
+    "sdelt",
+    "rdelt",
+    "back"
+   ],
+   "old_primary": [
+    "traps"
+   ],
+   "old_secondary": [
+    "glutes",
+    "sdelt"
+   ]
+  },
+  {
+   "id": "s_negative_pull_up",
+   "name": "Negative Pull Up",
+   "uk": "Негативні підтягування",
+   "agreed": true,
+   "changes": [],
+   "other": [],
+   "notes": "",
+   "confidence": "high",
+   "reason": "Eccentric pull-up still loads lats as prime mover with elbow flexors assisting; current split matches pull-up convention.",
+   "primary": [
+    "back"
+   ],
+   "secondary": [
+    "biceps"
+   ],
+   "old_primary": [
+    "back"
+   ],
+   "old_secondary": [
+    "biceps"
+   ]
+  },
+  {
+   "id": "s_lat_pulldown",
+   "name": "Lat Pulldown",
+   "uk": "Тяга верхнього блока до грудей",
+   "agreed": true,
+   "changes": [],
+   "other": [],
+   "notes": "",
+   "confidence": "high",
+   "reason": "Lat pulldown is a vertical pull driven by the lats and teres major, with the elbow flexors assisting (Lusk 2010; Snarr 2020 EMG).",
+   "primary": [
+    "back"
+   ],
+   "secondary": [
+    "biceps"
+   ],
+   "old_primary": [
+    "back"
+   ],
+   "old_secondary": [
+    "biceps"
+   ]
+  },
+  {
+   "id": "s_low_to_high_cable_woodchop",
+   "name": "Low-to-High Cable Woodchop",
+   "uk": "Дроворуб на блоці знизу вгору",
+   "agreed": true,
+   "changes": [],
+   "other": [],
+   "notes": "The movement is done with both hands on one handle, so it is not a one-arm exercise. The English and Ukrainian names match.",
+   "confidence": "medium",
+   "reason": "Low-to-high cable woodchop is a rotational trunk movement with obliques as the prime mover (EMG shows high oblique activation in diagonal chops); rectus abdominis assists, and glutes and shoulders contribute mainly as force transfer rather than as hypertrophy targets.",
+   "primary": [
+    "obliques"
+   ],
+   "secondary": [
+    "abs"
+   ],
+   "old_primary": [
+    "obliques"
+   ],
+   "old_secondary": [
+    "abs"
+   ]
+  },
+  {
+   "id": "s_dumbbell_preacher_curl",
+   "name": "Dumbbell Preacher Curl",
+   "uk": "Згинання гантелі на лаві Скотта",
+   "agreed": false,
+   "changes": [
+    {
+     "muscle": "forearm",
+     "old": 0,
+     "new": 0.5
+    }
+   ],
+   "other": [],
+   "notes": "Often done one arm at a time, but the name does not say so; no finding as it can be done with two dumbbells too.",
+   "confidence": "low",
+   "reason": "Preacher curls load the elbow flexors including brachialis and brachioradialis; the brachioradialis is counted under forearm and works meaningfully, though the evidence is modest, so this is a marginal call.",
+   "primary": [
+    "biceps"
+   ],
+   "secondary": [
+    "forearm"
+   ],
+   "old_primary": [
+    "biceps"
+   ],
+   "old_secondary": []
+  }
+ ]
+}
