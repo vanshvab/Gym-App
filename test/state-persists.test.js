@@ -149,6 +149,13 @@ const CONTROLS=[
    read:"ST.settings.distMode",
    also:x=>is(x,'muscle','the radar came back on the groups view')},
 
+  {name:'the admin people filter, Garmin chosen on its chip (the owner\'s panel, ui/screen-admin.js)',
+   /* The chip tapped the way its button does it; the list itself comes from the
+      server, which has nothing here, so only the choice is measured. */
+   do:"NAV=[{screen:'adminPeople'}];render();document.querySelectorAll('.k-screen .k-chip')[3].click()",
+   read:"({v:viewOf('admin.people',''),g:admFilter()})",
+   also:x=>{is(x.v,'gm','the stored filter');is(x.g,'gm','the list came back on another filter')}},
+
   {name:'the muscle distribution period: week, block or year, through its own switch',
    /* The switch on the weekly report's zone bars (ui/charts.js), tapped the
       way its button does it; read back through the card's own getter. */

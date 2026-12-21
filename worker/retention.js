@@ -41,6 +41,7 @@ export async function retentionSweep(env, t, o) {
     ['DELETE FROM ai_minor_log WHERE at < ?1', t - AGE.logDays * DAY],
     ['DELETE FROM compete_plan WHERE week < ?1', iso(t - COMPETE_BACK_DAYS * DAY)],
     ['DELETE FROM admin_access WHERE at < ?1', t - ADMIN.logDays * DAY],
+    ['DELETE FROM admin_daily WHERE at < ?1', t - ADMIN.dailyDays * DAY],
   ];
   const out = {};
   for (const [sql, arg] of lines) {

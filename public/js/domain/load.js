@@ -76,7 +76,7 @@ function bwPart(exId,date){
    load. Assistance at or above the lifter's own weight is a logging mistake
    anyway — the machine would be lifting them off the floor — so it is floored
    at a tenth rather than silently producing an infinity. */
-const ASST_FLOOR=0.1;
+const ASST_FLOOR=0.1;     // @source S165
 
 /* The load one logged set put on the body. */
 function loadOf(set,exId,date){
