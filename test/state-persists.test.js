@@ -55,6 +55,11 @@ const CONTROLS=[
    do:"setSheet();document.querySelector('#p_wc button').click();document.querySelector('#wcno').click()",
    read:"({v:ST.settings.warmCool,c:wcChoice()})",
    also:x=>{is(x.v,false,'the no is stored as false, not as a missing field');is(x.c,false,'the getter did not read the stored answer')}},
+  {name:'sex picked on Profile: its row opens a short choice, Male tapped, Save, confirmed (Ivan, 20 Dec: variant C)',
+   do:"ST.profile.sex=null;save();idSheet();document.querySelector('#p_sx').click();[...document.querySelectorAll('#scrim .menu button')][0].click();"+
+      "if(document.querySelector('#p_sx').dataset.v!=='m')throw new Error('the pick did not wait on the row');saveProfile();sexSave()",
+   read:"ST.profile.sex",
+   also:x=>is(x,'m','the sex chosen is not the one stored')},
   {name:'the bar of your gym, picked on its chip in the plates sheet',
    do:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));render();plateSheet(0,'gym');document.querySelector('#platebar .k-chip:nth-child(2)').click()",
    read:"ST.profile.gym.bar"},

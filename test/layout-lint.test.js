@@ -40,6 +40,7 @@
      seg         a segmented switch (role=tablist, or .seg with two buttons or more) not drawn by the
                  kit's one component, uiSeg (Ivan, 11 Dec 21:16: «one size, pinned, glass, icons»).
                  Today's others are on the list, which only shrinks as screens move onto uiSeg
+     sep         a paragraph that starts on the separator line of the row above it, closer than --sp-2
      x-wide      content wider than a layer (page, sheet, search, chat): the
                  second way a screen ends up dragged or cut off at the side
 
@@ -135,6 +136,11 @@ const SCREENS=[
   {id:'acts',      go:"NAV=[{screen:'acts'}]"},
   {id:'body',      go:"NAV=[{screen:'body'}]"},
   {id:'day',       go:"NAV=[{screen:'day'}]"},
+  /* Settings and its sections, screens since 20 Dec (Ivan: «Попереднє меню тоді не має напевно бути попапом») */
+  {id:'settings',  go:"NAV=[{screen:'settings'}]"},
+  {id:'setApp',    go:"NAV=[{screen:'settings'},{screen:'setApp'}]"},
+  {id:'setNotif',  go:"NAV=[{screen:'settings'},{screen:'setNotif'}]"},
+  {id:'setId',     go:"NAV=[{screen:'settings'},{screen:'setId'}]", input:'#p_n'},
   /* the water card's gear: its entries, the week, the goal and the two amounts (14 Dec) */
   {id:'water',     go:"TAB='food';setWaterOn(true);if(!waterEntries(today()).length){waterAdd(250);waterAdd(500)}NAV=[{screen:'water'}]", input:'#w_goal'},
   {id:'bpCmp',     go:"ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];NAV=[{screen:'body'},{screen:'bpCmp'}]"},
@@ -324,6 +330,16 @@ function LINT(o){
       const gap=b.top>=a.top?b.top-a.bottom:a.top-b.bottom;
       if(gap>-0.5&&gap<7.5)out.push({c:'tight',s:sel(P)+' / '+sel(C),d:'gap '+gap.toFixed(1)});
     });
+  });
+  /* sep: a paragraph that starts on a separator line — the border under the row before it — closer than --sp-2
+     (Ivan, 20 Dec, Settings · Private: «треба зробити відступ від лінії, вона прилипла»). 'tight' sees controls and
+     surfaces only; a row's hairline is neither. Text pulled over the line by a negative margin counts too. */
+  paras.forEach(function(P){
+    let S=P.previousElementSibling; while(S&&!vis(S))S=S.previousElementSibling; if(!S)return;
+    const st=cs(S), w=parseFloat(st.borderBottomWidth)||0;
+    if(w<0.5||st.borderBottomStyle==='none'||/rgba\([^)]*,\s*0\)$|transparent/.test(st.borderBottomColor))return;
+    const gap=P.getBoundingClientRect().top-S.getBoundingClientRect().bottom;
+    if(gap>-8&&gap<7.5)out.push({c:'sep',s:sel(S)+' / '+sel(P),d:'gap '+gap.toFixed(1)});
   });
   /* stick: a card and the heading of the next block right under it, with no
      space between them (Ivan, 11 Dec, on the beta's Health: Weight under How

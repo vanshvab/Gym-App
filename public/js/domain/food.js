@@ -5,7 +5,12 @@
 
 /* ---------- food ---------- */
 const dayFood=d=>ST.food.log.filter(f=>f.date===d);
-const dayTotals=d=>sumFood(dayFood(d));
+/* The day's food, and what supplements of one's own add to it (suppIntakeDay,
+   domain/nutrients.js: only on a day with food logged, never twice). */
+const dayTotals=d=>{const t=sumFood(dayFood(d));
+  const s=typeof suppIntakeDay==='function'?suppIntakeDay(d):null;
+  if(s&&s.items.length){t.kcal+=s.kcal;t.p+=s.p;t.c+=s.c;t.f+=s.f}
+  return t};
 /* ---------- a barcode, looked up at home first ----------
    A code is compared by its digits with leading zeros dropped: a scanner may
    read a 13-digit EAN as the 12-digit UPC-A it extends ("0" in front), and

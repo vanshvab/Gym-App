@@ -177,7 +177,8 @@ async function pushOff(silent){
   await pushUnsubscribe();
   if(!silent){toast('Сповіщення вимкнено');pushRedraw()}
 }
-function pushRedraw(){if($('#notifsh')&&typeof notifSheet==='function'){notifSheet();return}if($('#scrim .sheetc')&&typeof setSheet==='function'&&$('#scrim .setsec'))setSheet();else render()}
+/* After the permission prompt and the subscription (awaited): Settings and Notifications are screens now (ui/screen-profile.js), so the screen on top is drawn again, the background way. */
+function pushRedraw(){renderBg()}
 function pushSet(v){v==='1'?pushOn():pushOff()}
 function pushDismiss(){ST.settings.pushAsked=true;save();render()}
 function pushHomeSheet(){

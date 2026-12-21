@@ -97,9 +97,9 @@ const {boot}=require('./probe.js');
   const r=await p.page.evaluate(async function(){
     const wait=()=>new Promise(r=>setTimeout(r,120));
     TAB='me';NAV=[];render();
-    setSheet(); await wait();
+    gymSheet(); await wait();                      // (Settings, the first popup here until 20 Dec, is a screen now)
     const one=document.querySelectorAll('#scrim').length;
-    appSheet(); await wait();                      // a popup asked for from inside a popup
+    dataSheet(); await wait();                     // a popup asked for from inside a popup
     return{one:one,two:document.querySelectorAll('#scrim').length,
       sheets:document.querySelectorAll('#scrim .sheet').length};
   });

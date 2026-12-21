@@ -166,7 +166,7 @@ const asked=a=>a.value("!!document.querySelector('#scrim #wcq')");
   await p.click('#p_wc button'); await p.waitForTimeout(150);
   await p.click('#wcyes'); await p.waitForTimeout(150);
   is(await a.value("ST.settings.warmCool"),true,'the Settings row changes the answer to yes');
-  is(await a.value("!!document.querySelector('#scrim #p_wc')"),true,'and goes back to Settings');
+  is(await a.value("!SHEET&&NAV.length===1&&NAV[0].screen==='settings'&&!!document.querySelector('#view #p_wc')"),true,'and goes back to Settings');   // a screen since 20 Dec
   await a.value("(closeSheet(),1)");
 
   /* "Yes": the blocks are in, they are no sets, and the plan is not offered them. */
