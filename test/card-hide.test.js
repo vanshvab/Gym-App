@@ -33,6 +33,16 @@ const recs="({w:ST.water.ent.map(e=>e.id+':'+e.ml),ml:waterOf(today()),caf:caffe
     page:{viewport:{width:390,height:844},hasTouch:true,isMobile:true}});
   if(!p){console.log('SKIP: playwright is not installed here');process.exit(0)}
   const pg=p.page, ev=s=>pg.evaluate(new Function('return ('+s+')'));
+  /* An eye is tapped from the middle of the screen, and the screen must still be in edit mode after it. Main went red
+     (#252, CI shard 3/10 under load): with the cards of this seed, Water's eye sat 1 px above the pinned «Готово» bar
+     (eye 722–766, bar from 767 on a 390×844 phone), so a page that moved up by 23 px between Playwright's hit check
+     and the touch put the touch on «Готово»: edit mode ended, the hidden Caffeine card was no longer drawn, and the
+     next tap waited 30 s for an eye that could not come. */
+  const eye=async(sel)=>{
+    await pg.evaluate(s=>document.querySelector(s).scrollIntoView({block:'center'}),sel);
+    await p.tap(sel);
+    is(await ev("viewOf('cards.edit','')")!=='',true,'still in edit mode after a tap on '+sel+' (a tap that lands on «Готово» ends it)');
+  };
   const reload=async()=>{await pg.reload({waitUntil:'load'});await pg.waitForTimeout(800)};
 
   await p.screen(FOOD+"viewSet('food.scope','log')",'#wcard');
@@ -56,8 +66,8 @@ const recs="({w:ST.water.ent.map(e=>e.id+':'+e.ml),ml:waterOf(today()),caf:caffe
 
   await t('Water and Caffeine hidden with their eyes: after a reload neither is drawn, and every record is kept',async()=>{
     await p.tap('.ced-foot .k-btn');
-    await p.tap('#wcard [data-card="water"]');
-    await p.tap('#cafcard [data-card="caf"]');
+    await eye('#wcard [data-card="water"]');
+    await eye('#cafcard [data-card="caf"]');
     await p.tap('.ced-done .k-btn');
     await reload();
     await p.screen(FOOD,'.ced-foot .k-btn');
@@ -73,8 +83,8 @@ const recs="({w:ST.water.ent.map(e=>e.id+':'+e.ml),ml:waterOf(today()),caf:caffe
   });
 
   await t('shown again: after a reload the cards are back with the same figures',async()=>{
-    await p.tap('#wcard [data-card="water"]');
-    await p.tap('#cafcard [data-card="caf"]');
+    await eye('#wcard [data-card="water"]');
+    await eye('#cafcard [data-card="caf"]');
     await p.tap('.ced-done .k-btn');
     await reload();
     await p.screen(FOOD,'#wcard');
@@ -86,7 +96,7 @@ const recs="({w:ST.water.ent.map(e=>e.id+':'+e.ml),ml:waterOf(today()),caf:caffe
   await t('Body fat hidden on Health: gone from the screen, and no trace of it out of edit mode',async()=>{
     await p.screen("if(SHEET)closeSheet();NAV=[];TAB='health'",'#bfcard');
     await p.tap('.ced-foot .k-btn');
-    await p.tap('[data-card="fat"]');
+    await eye('[data-card="fat"]');
     must(await pg.$('.ced-off #bfcard'),'in edit mode the hidden block stays, dimmed');
     await p.tap('.ced-done .k-btn');
     await reload();

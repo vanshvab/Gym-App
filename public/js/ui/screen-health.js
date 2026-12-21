@@ -14,7 +14,7 @@
 function viewHealth(){
   const bs=(html,id)=>html?{cls:'bodyscr',id:id,html:html}:'';
   /* the optional blocks go through cardBlock (ui/card-edit.js): hidden ones are not drawn, and «Edit screen» at the
-     page's end puts the screen in edit mode (Ivan, 21 Dec: «Я в кінці сторінки лишив би, мені здається») */
+     page's end puts the screen in edit mode (Ivan chose the page's end on 21 Dec; see ui/card-edit.js) */
   const cb=(k,html,o)=>cardBlock(k,html,Object.assign({tab:'health'},o));
   return uiTitle(esc(t('nd.tabHealth')))+uiBlocks([healthToday(),(typeof cycleRow==='function'?cycleRow():''),bs(cb('ms',bodyDue(),{dep:1})),
     cb('rec',recoverySection(true)),cb('rec',healthFolds(),{dep:1}),

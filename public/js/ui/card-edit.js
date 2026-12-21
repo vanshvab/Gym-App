@@ -3,9 +3,9 @@
    Ivan, 15 Dec: «ті блоки, які людям не потрібні, вони повинні мати змогу їх виключити і включити в
    налаштування»; 20 Dec: «Окей, добре, тоді шестерню… не на окремо на кожний блок, а на одну на всю
    сторінку, тобто на весь екран», «І потім обирати, редагувати кожен блок», «щоб воно не відволікало»;
-   of the pictures of the edit mode: «Обидва окей». 21 Dec, of one way in per page: «Я в кінці сторінки
-   лишив би, мені здається» (Варіант 3), having been told that the Water and Caffeine cards' own gears
-   then move into the edit mode.
+   of the pictures of the edit mode: «Обидва окей». On 21 Dec he chose one way in per page, at the
+   page's end (variant 3; his words are in the commit and docs/team/handoffs/interface-state.md), having been
+   told that the Water and Caffeine cards' own gears then move into the edit mode.
 
    One quiet «Edit screen» button at the END of a screen puts that screen into edit mode (no gear at the top,
    none on a card): every optional block gets an eye beside its title (and «Set up», where it has settings —
