@@ -3034,6 +3034,22 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
 .ced-dim{display:contents}
 .ced-dim>*{opacity:.34;pointer-events:none}
 .ced-badge{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--ctl);color:var(--fg)}
+/* ---- the person's own Sport modes (ui/sport-modes.js, Ivan 21 Dec: «щоб щось можна ховати, щось можна додавати») */
+/* a meditation session's delete keeps the full tap target, as the kit's rows do */
+/* the editor above the Gym page keeps a block's distance from it (the Gym page is not a list of kit blocks) */
+.smo-gym-ed{padding-bottom:var(--sp-5)}
+.smo-mind .iconbtn.del{min-width:var(--tap);min-height:var(--tap)}
+.smo-row .k-label{min-width:0}
+.smo-off .k-label{color:var(--fg-2)}
+.smo-drag{flex:none;display:grid;place-items:center;width:24px;color:var(--fg-3)}
+.smo-tick,.smo-plus{flex:none;display:grid;place-items:center;width:24px;color:var(--fg-2)}
+.smorun{text-align:center;justify-items:center}
+.smoclock{font-size:64px;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.smorun .k-tiles{width:100%}
+.smo-season{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);padding:var(--sp-1)}
+.smo-snav{flex:none;min-width:44px;min-height:44px;display:grid;place-items:center}
+.smo-snav:disabled{opacity:.3}
+.smo-sname{display:grid;justify-items:center;text-align:center}
 /* a hidden tile stays a button that answers (it shows the tile again), so its words stay legible: the icon
    fades and the name steps down to the secondary grey */
 .ht-tile.ced-toff .ht-ic{opacity:.34}
@@ -5155,6 +5171,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/ready.js"></script>
 <script src="js/data/strings/sedit.js"></script>
 <script src="js/data/strings/share.js"></script>
+<script src="js/data/strings/smode.js"></script>
 <script src="js/data/strings/stats.js"></script>
 <script src="js/data/strings/supp.js"></script>
 <script src="js/data/strings/tabsc.js"></script>
@@ -5222,6 +5239,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/geo.js"></script>
 <script src="js/domain/activities.js"></script>
 <script src="js/domain/endur-stats.js"></script>
+<script src="js/domain/sport-modes.js"></script>
 <script src="js/domain/thresholds.js"></script>
 <script src="js/domain/train-load.js"></script>
 <script src="js/domain/cardio-rest.js"></script>
@@ -5371,6 +5389,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/desktop.js"></script>
 <script src="js/ui/screen-health.js"></script>
 <script src="js/ui/screen-sport.js"></script>
+<script src="js/ui/sport-modes.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

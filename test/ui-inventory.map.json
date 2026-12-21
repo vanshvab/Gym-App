@@ -4299,6 +4299,986 @@
   "block": "body",
   "view": "як є"
  },
+ "nd-slog|button|#": {
+  "tab": "train",
+  "mode": null,
+  "screen": "slog",
+  "block": "slog",
+  "view": "як є"
+ },
+ "nd-slog|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "slog",
+  "block": "slog",
+  "view": "як є"
+ },
+ "nd-slog|date|#sl_date": {
+  "tab": "train",
+  "mode": null,
+  "screen": "slog",
+  "block": "slog",
+  "view": "як є"
+ },
+ "nd-slog|textbox|#sl_dur": {
+  "tab": "train",
+  "mode": null,
+  "screen": "slog",
+  "block": "slog",
+  "view": "як є"
+ },
+ "nd-slog|textbox|Optional": {
+  "tab": "train",
+  "mode": null,
+  "screen": "slog",
+  "block": "slog",
+  "view": "як є"
+ },
+ "nd-smhist|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "smhist",
+  "block": "smhist",
+  "view": "як є"
+ },
+ "nd-smhist|button|Ski & snowboard": {
+  "tab": "train",
+  "mode": null,
+  "screen": "smhist",
+  "block": "smhist",
+  "view": "як є"
+ },
+ "nd-smode-search|button|Add Badminton": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-smode-search|button|Add Basketball": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-smode-search|button|Add Canoe": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-smode-search|button|Add Climbing": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-smode-search|button|Add Cross-country ski": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-smode-search|button|Add Football": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-smode-search|button|Add Hiking": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-smode-search|button|Add Kayak": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-smode-search|button|Add Martial arts": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-smode-search|button|Add Pickleball": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-smode-search|button|Add Pilates": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-smode-search|button|Add Rowing": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-smode-search|button|Add Squash": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-smode-search|button|Add Stand-up paddle": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-smode-search|button|Add Swim": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-smode-search|button|Add Table tennis": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-smode-search|button|Add Tennis": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-smode-search|button|Add Volleyball": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-smode-search|button|Add Walking": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-smode-search|button|Add Yoga": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-smode-search|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-smode-search|textbox|Search sports": {
+  "tab": "train",
+  "mode": null,
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "nd-sport-edit|button|Add a sport": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-edit|button|Connect a device or app": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-edit|button|Done": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-edit|button|Garmin Connect": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-edit|button|Hide Bike": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-edit|button|Hide Meditation": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-edit|button|Hide Other": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-edit|button|Hide Padel": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-edit|button|Hide Run": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-edit|button|Hide Ski & snowboard": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-edit|button|Log a workout": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-edit|button|Show Swim": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-edit|tab|Bike": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-edit|tab|Gym": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-edit|tab|Meditation": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-edit|tab|Other": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-edit|tab|Padel": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-edit|tab|Run": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-edit|tab|Ski & snowboard": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|# DEC": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|# NOV": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|# mo": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|#reps": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|Add a sport": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|All #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|All workouts": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|Another day": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|Another program": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|D#": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|Done": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|Exercises": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|Explanation": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|Hide Bike": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|Hide Meditation": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|Hide Other": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|Hide Padel": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|Hide Run": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|Hide Ski & snowboard": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|Month": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|My programs": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|Next": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|Plan and volume": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|Show Swim": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|Start": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|Warm-up · about # min": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|Week": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|Week # of #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|Week streak": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|What is RIR": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|What is Stim.": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|Year": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|group|Activity by day": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|tab|Bike": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|tab|Gym": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|tab|Meditation": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|tab|Other": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|tab|Padel": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|tab|Run": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|tab|Ski & snowboard": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-meditate|button|Delete": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-meditate|button|Edit screen": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-meditate|button|Log a past one": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-meditate|button|Start": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-meditate|tab|Bike": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-meditate|tab|Gym": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-meditate|tab|Meditation": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-meditate|tab|Other": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-meditate|tab|Padel": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-meditate|tab|Run": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-meditate|tab|Ski & snowboard": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-padel|button|Connect a device or app": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-padel|button|Edit screen": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-padel|button|Log a past one": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-padel|button|Start": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-padel|tab|Bike": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-padel|tab|Gym": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-padel|tab|Meditation": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-padel|tab|Other": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-padel|tab|Padel": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-padel|tab|Run": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-padel|tab|Ski & snowboard": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-snow|button|All history · #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-snow|button|Edit screen": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-snow|button|Log a past one": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-snow|button|Next season": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-snow|button|Previous season": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-snow|button|Ski & snowboard": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-snow|button|Start": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-snow|tab|Bike": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-snow|tab|Gym": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-snow|tab|Meditation": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-snow|tab|Other": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-snow|tab|Padel": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-snow|tab|Run": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-snow|tab|Ski & snowboard": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-srun-done|button|#": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-srun-done|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-srun-done|button|Do not save": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-srun-done|button|Save": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-srun-done|textbox|Optional": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-srun|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-srun|button|Stop": {
+  "tab": "train",
+  "mode": null,
+  "screen": "srun",
+  "block": "srun",
+  "view": "як є"
+ },
+ "nd-stats-padel|tab|Bike": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "nd-stats-padel|tab|Gym": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "nd-stats-padel|tab|Meditation": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "nd-stats-padel|tab|Other": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "nd-stats-padel|tab|Overall": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "nd-stats-padel|tab|Padel": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "nd-stats-padel|tab|Run": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "nd-stats-padel|tab|Ski & snowboard": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
  "nd-tabsc|button|Add food": {
   "tab": "me",
   "mode": null,

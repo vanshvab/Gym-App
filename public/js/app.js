@@ -84,6 +84,10 @@ function viewFor(cur,ob){
     if(cur.screen==='recPat')return viewRecPatterns();
     if(cur.screen==='recHow')return viewRecImprove();
     if(cur.screen==='endurHist')return viewEndurHist(cur.params);
+    /* the person's own Sport modes (ui/sport-modes.js): Start / Stop, a past session, a mode's history */
+    if(cur.screen==='srun')return viewSrun();
+    if(cur.screen==='slog')return viewSlog(cur.params);
+    if(cur.screen==='smhist')return viewSmHist(cur.params);
     /* More · Data in the new design: connections, and import & export (ui/screen-connect.js) */
     /* Settings and its sections, screens since 20 Dec (ui/screen-profile.js) */
     if(cur.screen==='settings')return viewSettings();
@@ -222,6 +226,7 @@ function render(){
   try{segSettle()}catch(e){}         // the segmented switches: live item in view, the pill's slide (ui/kit.js)
   try{fSelMount()}catch(e){}
   try{afterRenderEx()}catch(e){}
+  try{smoAfterRender(now)}catch(e){}  // a past session and a stopped timer keep what is typed (ui/sport-modes.js)
   try{postAfterRender()}catch(e){}   // the post screen's comment field keeps what is typed (ui/screen-crew.js)
   try{chatFit()}catch(e){}
   try{plansAfterRender(now)}catch(e){}  // the folder name form keeps what is typed (ui/screen-plans.js)

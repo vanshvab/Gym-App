@@ -123,7 +123,8 @@ Object.assign(ICON,{
 "row": "<path d=\"M2 15.5h20l-2.5 3.5h-15z\" /><path d=\"M4 9.5 20 14\" /><path d=\"M2 8.5 5.5 9.5\" /><path d=\"M18.5 13.5 22 14.5\" /><circle cx=\"11\" cy=\"8\" r=\"1.5\" />",
 "climb": "<path d=\"M8 3h8l4 18H4z\" /><circle cx=\"10\" cy=\"9\" r=\"1\" /><circle cx=\"14.5\" cy=\"13\" r=\"1\" /><circle cx=\"9.5\" cy=\"17\" r=\"1\" />",
 "yoga": "<circle cx=\"12\" cy=\"4.5\" r=\"1.8\" /><path d=\"M12 8v6\" /><path d=\"M5 9.5l7 1.5 7-1.5\" /><path d=\"M6 20c2-3 4-5 6-6 2 1 4 3 6 6\" /><path d=\"M4 20h16\" />",
-"ball": "<circle cx=\"12\" cy=\"12\" r=\"9\" /><path d=\"m12 7.5 4 3-1.5 4.5h-5L8 10.5z\" /><path d=\"M12 3v4.5\" /><path d=\"m16 10.5 4.5-1.5\" /><path d=\"m14.5 15 2.5 4\" /><path d=\"m9.5 15-2.5 4\" /><path d=\"M8 10.5 3.5 9\" />"
+"ball": "<circle cx=\"12\" cy=\"12\" r=\"9\" /><path d=\"m12 7.5 4 3-1.5 4.5h-5L8 10.5z\" /><path d=\"M12 3v4.5\" /><path d=\"m16 10.5 4.5-1.5\" /><path d=\"m14.5 15 2.5 4\" /><path d=\"m9.5 15-2.5 4\" /><path d=\"M8 10.5 3.5 9\" />",
+"meditate": "<path d=\"M12 4c-2 3-2 8 0 12c2-4 2-9 0-12z\" /><path d=\"M12 16c-3-1-6-3.5-7-7c3 0 6 2 7 5\" /><path d=\"M12 16c3-1 6-3.5 7-7c-3 0-6 2-7 5\" /><path d=\"M4 19.5c3 1.3 13 1.3 16 0\" />"
 });
 
 /* The three looks of the muscle volume card (ui/charts.js musLookSeg; Ivan, 14 Dec: «як опційний / на вибір

@@ -7,6 +7,9 @@
    these screens only gather the ways in, they hold no logic of their own.
    The classic design keeps its tile and Settings section (ia.md § 6 № 3). */
 
+
+/* Google's name for Android's health store: a product name, the same in every language, like GARMIN_NAME. */
+const HC_NAME='Health Connect';
 /* The group in More: one list, two rows. */
 function ndDataGroup(){
   /* The title of a list sits on its list through a negative margin that only the gap of a
@@ -29,9 +32,16 @@ const ZWIFT_NAME='Zwift';
    that says "Soon", with nothing to tap and no status. */
 function viewConnect(){
   const row=(ic,name,sub,fn)=>uiRow({pic:uiPic(ic),raw:true,label:'<span translate="no">'+esc(name)+'</span>',sub:esc(sub||''),onclick:fn,chev:true});
+  const soon=(ic,name,sub)=>uiRow({cls:'conn-soon',pic:uiPic(ic),raw:true,label:'<span translate="no">'+esc(name)+'</span>',sub:esc(sub),value:t('nd.soonTag')});
   return uiScreen({title:t('nd.conn'),body:uiStack(
     uiList([row('clock',GARMIN_NAME,garminRowSub(),'garminOpen()'),row('comment',CLAUDE_NAME,claudeRowSub(),'claudeOpen()'),
       uiRow({cls:'conn-soon',pic:uiPic('bike'),raw:true,label:'<span translate="no">'+esc(ZWIFT_NAME)+'</span>',value:t('nd.soonTag')})]),
+    /* One connection for every watch that writes to the phone's health store, files from any watch, and a way in for
+       the rest (Ivan, 21 Dec: «треба зробити щось універсальне під все»; free only, the native app first). Announced,
+       not connected: rows that say "Soon", with nothing to tap. */
+    uiList([soon('heart',t('smode.apple'),'iPhone'),soon('heart',HC_NAME,'Android')],t('smode.allT'))+'<p class="tiny muted">'+esc(t('smode.allNote'))+'</p>',
+    uiList([soon('upload',t('smode.fileT'),t('smode.fileSub')),
+      uiRow({pic:uiPic('upload'),raw:true,label:esc(t('smode.notSeen')),sub:esc(t('smode.notSeenSub')),onclick:"go('dataio')",chev:true,attr:'id="conn_file"'})]),
     ndSoon(t('nd.connSoon')))});
 }
 

@@ -193,3 +193,34 @@ Ivan, 20 Dec: «Треба зробити… всюди, де людина да�
 - Worktrees to remove when done: scratchpad `wt-acc`, `wt-acc2`, `wt-acc3`, `wt-acc4`, `wt-acc5`, `wt-gate`,
   `wt-m233`, `wt-nodeepseek`; refs `refs/scratch/pr224`, `refs/scratch/pr233`; a `ship-pr: work in progress`
   stash (a29d8b1c7) holding an older copy of this PR.
+
+## Sport modes and Meditation (21 Dec)
+
+Ivan, 21 Dec: «щоб щось можна ховати, щось можна додавати», «Да, налаштовуємо. Запускаємо.»; typed later, through the
+coordinator: the eye, adding, hiding and reordering happen only inside «Редагувати екран», ending with «Готово».
+
+### State
+
+- `domain/sport-modes.js`: the catalogue (`SMO_CAT`), the person's list (`ST.settings.sportModes`, one plain string such
+  as `run,swim,-bike,padel`; Gym is never in it and always first; `-` = hidden), its readers (`smoList`, `smoShown`,
+  read-only, defaults when unwritten) and writers (`smoFlip`, `smoAdd`, `smoMove`, through `save()`; `settings` is
+  per-field stamped in `SYNC_FIELDS`). A new person: Gym, Run, Swim, Bike. Someone with data: Gym, Bike, Run, Swim,
+  Other plus every catalogue mode their activities belong to, in the order they first appear.
+- Meditation lives in `ST.mind` (`mindAdd`, `mindRm` → `dropRec('mind')`), never in `ST.activities`: no load, no
+  calories, no trained day. Synced: `SYNC_GONE`, `SYNC_HISTORY`, `SYNC_SORTED` (data/sync.js), `GONE_KINDS.mind`
+  (core/store.js). It is in the backup file and comes back from it (test/meditation-backup.test.js).
+- Start / Stop: `ST.settings.sportRun` = `k@t0` → `k@t0@t1` → `''`. Stop looks for a watch activity that overlaps
+  the session and keeps that instead of a second record (`smoOverlap`).
+- Ski seasons: `smoSeasons` (north July–June, south the calendar year; hemisphere from the place, else from the
+  months); the shown season is the view choice `sport.season`.
+- `ui/sport-modes.js`: the editor inside Sport's edit mode (`cedOn('sport')`, ui/card-edit.js), the picker (shared
+  search `smode`), an added mode's page, Meditation's page, `srun`, `slog`, `smhist`. Connections lists Apple Health
+  and Health Connect as «Скоро» and a file row (Soon); no brand in a mode's empty state.
+
+### Open
+
+- Meditation is not in the old Activities screen (`ui/screen-activities.js`, sport zone); it has its own page,
+  history and Analytics mode.
+- A hand-logged `other` session (padel…) has no MET, so the day's training kcal are unknown that day (as before).
+- Apple Health Mindful minutes → `ST.mind`, and Garmin meditation/breathwork, are not imported yet.
+- FIT/GPX/TCX file import is a separate ticket.

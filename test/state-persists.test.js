@@ -35,6 +35,10 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))
 /* Order matters in one place only: what the profile says feeds the targets,
    so it is answered before the targets are read. Everything else is
    independent. */
+/* Ivan's real snow days (the de-identified Garmin export the domain tests read): two seasons, so the
+   season switch on Ski & snowboard has somewhere to go. */
+const SNOW=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'))
+  .acts.filter(a=>a.type==='snowboard'||a.type==='ski');
 const CONTROLS=[
   {name:'the food reading mode, Professional chosen on its segment in Settings',
    do:"setSheet();[...document.querySelectorAll('#p_fmode .seg button')][0].click()",
@@ -526,7 +530,20 @@ const CONTROLS=[
    /* With no picture of an object in the app yet, the fun fact is not offered and the sheet draws the photo card;
       the choice is kept for when the pictures come. */
    also:x=>{is([x.k,x.f,x.p],['fact','square','off'],'the stored choices');
-     is(x.g,[x.g[3]?'fact':'photo','square',false,x.g[3]],'the sheet\'s getter did not read the stored choices')}}
+     is(x.g,[x.g[3]?'fact':'photo','square',false,x.g[3]],'the sheet\'s getter did not read the stored choices')}},
+  /* last, and season first: it adds Snow, which the modes row then reads as it stands */
+  {name:'Ski & snowboard on the season before, tapped on its ‹',
+   do:"const was=viewOf('sport.scope','');ST.activities=(ST.activities||[]).concat("+JSON.stringify(SNOW)+");save();smoAdd('snow');NAV=[];TAB='train';viewSet('sport.scope','snow');render();"+
+      "document.querySelector('#smo_season .smo-snav').click();viewSet('sport.scope',was);NAV=[];TAB='train';render()",
+   read:"({v:viewOf('sport.season',''),g:smoSeasonCur(smoActs('snow')),n:smoSeasonsOf(smoActs('snow')).map(s=>s.id)})",
+   also:x=>{is(x.g,x.n[1],'the screen shows the season before the newest');is(x.v,x.g,'the getter did not read the stored season')}},
+  {name:'Sport modes: Swim hidden with its eye and moved to the top, Meditation added from the picker — all inside «Редагувати екран» (Ivan, 21 Dec)',
+   do:"const was=viewOf('sport.scope',''),ed=viewOf('cards.edit','');NAV=[];TAB='train';viewSet('sport.scope','gym');viewSet('cards.edit','');render();document.querySelector('.ced-foot button').click();"+
+      "document.querySelector('#smo_list [data-k=swim] .ced-b').click();"+
+      "smoMoved(null,[...document.querySelectorAll('#smo_list [data-sortrow]')].findIndex(r=>r.dataset.k==='swim'),0);"+
+      "document.querySelector('#smo_add').click();smoPick('meditate');NAV=[];TAB='train';render();document.querySelector('.ced-done .k-btn').click();if(viewOf('cards.edit','')!=='')throw new Error('Done did not leave edit mode');viewSet('sport.scope',was);viewSet('cards.edit',ed)",
+   read:"({v:ST.settings.sportModes,l:smoList().map(m=>(m.on?'':'-')+m.k),s:smoShown()})",
+   also:x=>{is(x.l[0],'-swim','Swim, hidden, is first');ok(x.s[0]==='gym'&&x.s.indexOf('swim')<0&&x.s.indexOf('meditate')>0,'the switch: '+x.s.join())}}
 ];
 
 (async function(){

@@ -226,6 +226,9 @@ const CYCLE_ON="if(window.__sex0===undefined)window.__sex0=ST.profile.sex;ST.pro
   JSON.stringify(CYCLE_STARTS)+".forEach(function(d){addPeriod(d)});PRIV.ends['2026-11-22']='2026-11-26';psave();";
 /* every block shown again and edit mode ended, as Done and the eyes would leave it */
 const CED_OFF="ST.settings.cards={};ST.settings.cafCard=true;"+ndMode('cards.edit','');
+/* Ivan's real snow days (the de-identified Garmin export, test/fixtures/real), as a JS literal for the page. */
+const SNOW=JSON.stringify(JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'))
+  .acts.filter(a=>a.type==='snowboard'||a.type==='ski'));
 const ND_SCREENS=[
   ['nd-health',        nd("NAV=[];TAB='health'")],
   ['nd-sport-gym',     nd(ndMode('sport.scope','gym')+"NAV=[];TAB='train'")],
@@ -252,6 +255,24 @@ const ND_SCREENS=[
      tile hidden and dimmed in place, Done as the bottom bar. The cycle entry after them puts it all back. */
   ['nd-health-edit',   nd("ST.settings.cards={fat:false,tpain:false};"+ndMode('cards.edit','health')+"NAV=[];TAB='health'")],
   ['nd-food-edit',     nd("ST.settings.cafCard=false;"+ndMode('cards.edit','food')+ndMode('food.scope','log')+"NAV=[];TAB='food'")],
+  /* The person's own Sport modes (ui/sport-modes.js, Ivan 21 Dec): Sport in edit mode with the modes editor (Swim
+     hidden), a mode with nothing yet (Padel), Meditation with two sessions, Ski & snowboard on Ivan's real snow days
+     with its seasons, a mode in Analytics, Start / Stop running and stopped, a past session by hand, a mode's whole
+     history. Every value is set, never added to, so a second pass draws the same; the last puts it all back. */
+  ['nd-sport-edit',    nd("ST.settings.sportModes='bike,run,-swim,other,padel,meditate,snow';"+ndMode('cards.edit','sport')+ndMode('sport.scope','bike')+"NAV=[];TAB='train'")],
+  ['nd-sport-gym-edit',nd(ndMode('sport.scope','gym')+"NAV=[];TAB='train'")],
+  ['nd-sport-padel',   nd(ndMode('cards.edit','')+ndMode('sport.scope','padel')+"NAV=[];TAB='train'")],
+  ['nd-sport-meditate',nd("ST.mind=[{id:'sw-m1',date:'2026-12-05',t:'07:40',dur:12,src:'timer',note:'Box breathing'},{id:'sw-m2',date:'2026-12-03',dur:20,src:'manual'}];"+
+                          ndMode('sport.scope','meditate')+"NAV=[];TAB='train'")],
+  ['nd-sport-snow',    nd("window.__acts0=window.__acts0||ST.activities;ST.activities=window.__acts0.concat("+SNOW+");"+ndMode('sport.scope','snow')+"NAV=[];TAB='train'")],
+  ['nd-stats-padel',   nd(ndMode('stats.scope','padel')+"NAV=[];TAB='prog'")],
+  ['nd-srun',          nd("ST.settings.sportRun='meditate@'+(Date.now()-683000);NAV=[{screen:'srun'}]")],
+  ['nd-srun-done',     nd("ST.settings.sportRun='padel@'+(Date.now()-3600000)+'@'+Date.now();NAV=[{screen:'srun'}]")],
+  ['nd-slog',          nd("ST.settings.sportRun='';NAV=[{screen:'slog',params:{k:'padel'}}]")],
+  ['nd-smhist',        nd("NAV=[{screen:'smhist',params:{k:'snow'}}]")],
+  ['nd-smode-search',  nd("NAV=[{screen:'search',params:{id:'smode'}}]")],
+  ['nd-sport-reset',   nd("if(window.__acts0)ST.activities=window.__acts0;window.__acts0=null;ST.mind=[];ST.settings.sportModes='';"+
+                          ndMode('sport.scope','gym')+ndMode('stats.scope','all')+ndMode('sport.season','')+"NAV=[];TAB='train'")],
   /* The cycle (🌸). The 13 most recent period starts of the real Period Calendar
      export (test/fixtures/real/period-calendar-deidentified.pc), every gap kept and
      the whole run moved 211 days later so the last start falls just before the

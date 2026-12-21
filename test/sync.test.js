@@ -222,6 +222,24 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
     await B.syncNow(true); is(ids(B),['a2','b1'],'a workout deleted on one device must not come back');
   });
 
+  /* Meditation (domain/sport-modes.js, Ivan 21 Dec) keeps its sessions in ST.mind, a record of something that
+     happened: removed by a tombstone and nothing else (mindRm: filter, dropRec('mind'), save). By hand: A logs
+     m1 and m2; B pulls both; A deletes m1; B, not yet told, logs m3 and pushes; both end with m2 and m3. */
+  t('a meditation session deleted on one device stays gone on the other, and the other\'s new one stays',async()=>{
+    const W=await world(), A=W.dev(), B=W.dev(), mids=X=>(X.ST.mind||[]).map(m=>m.id).sort();
+    A.ST.mind=[{id:'m1',date:'2026-12-20',dur:10,src:'timer'},{id:'m2',date:'2026-12-21',dur:15,src:'manual'}]; A.save(); await A.syncNow(true);
+    await B.syncNow(true); is(mids(B),['m1','m2'],'B after the first pull');
+    A.ST.mind=A.ST.mind.filter(m=>m.id!=='m1'); A.dropRec('mind','m1'); A.save(); await A.syncNow(false);
+    B.ST.mind.push({id:'m3',date:'2026-12-21',dur:5,src:'timer'}); B.save(); await B.syncNow(false);
+    is(mids(B),['m2','m3'],'B after merging: the session deleted on A came back');
+    await A.syncNow(true); is(mids(A),['m2','m3'],'A after the next pull');
+    /* the other way round: deleted on B and not yet pushed, while A pushes a state that still has it */
+    B.ST.mind=B.ST.mind.filter(m=>m.id!=='m2'); B.dropRec('mind','m2'); B.save();
+    A.ST.mind[0].note='calm'; A.save(); await A.syncNow(false);
+    await B.syncNow(true); is(mids(B),['m3'],'B after pulling A\'s state that still had m2');
+    B.ST.mind[0].note='later'; B.save(); await B.syncNow(false); await A.syncNow(true); is(mids(A),['m3'],'A still holding m2 when B\'s state arrives: the deletion is honoured');
+  });
+
   /* Ivan, 14 Dec: «з відкатом назад, щоб можна мінусувати було воду» — water is taken back with the arrow or
      deleted from the day's entries. An entry is a record: one taken back on the phone must stay gone on the
      laptop that still had it, and two devices that both logged a glass on the same day keep both glasses.

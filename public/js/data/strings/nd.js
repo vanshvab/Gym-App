@@ -128,7 +128,7 @@ strings('nd',{
   dataSec:    ['Data','Дані'],
   conn:       ['Connections','Підключення'],
   connSub:    ['Garmin Connect, Claude','Годинник Garmin, Claude'],
-  connSoon:   ['Strava and Apple Health will be connected here too.','Strava та Apple Здоровʼя теж підключатимуться тут.'],
+  connSoon:   ['More watches and apps will connect here one at a time, each through its own official API.','Інші годинники й застосунки підключатимуться тут по одному, кожен через свій офіційний API.'],
   soonTag:    ['Soon','Скоро'],
   io:         ['Import and export','Імпорт і експорт'],
   ioSub:      ['Workout files, programs, food, your copy','Файли тренувань, програми, їжа, твоя копія'],

@@ -60,6 +60,7 @@ const ARRAYS={
   'imports':       'gone:imp',
   'importMaps':    'gone:impmap',
   'activities':    'gone:act history',
+  'mind':          'gone:mind history',     // meditation sessions (domain/sport-modes.js), a record of something that happened
   'food.log':      'gone:food history',
   'food.custom':   'gone:foodCustom',
   'supps.custom':  'gone:supp',

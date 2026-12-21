@@ -17,30 +17,38 @@ const SCOPE_LABEL={gym:()=>t('nd.gym'),bike:()=>t('nd.bike'),run:()=>t('nd.run')
   all:()=>t('nd.all'),log:()=>t('nd.log'),strategy:()=>t('nd.strategy'),recipes:()=>t('nd.recipes')};
 /* each mode's icon (ui/icons.js) — the segmented switch draws an icon and a name in every item */
 const SCOPE_ICON={gym:'gym',bike:'bike',run:'run',swim:'swim',other:'other',all:'overall',log:'diary',strategy:'strategy',recipes:'recipes'};
-const scopeItems=list=>list.map(k=>[k,SCOPE_LABEL[k](),SCOPE_ICON[k]]);
+const scopeItems=list=>list.map(k=>[k,SCOPE_LABEL[k]?SCOPE_LABEL[k]():smoName(k),SCOPE_ICON[k]||smoIc(k)]);
+/* The person's own modes (domain/sport-modes.js, Ivan 21 Dec: «щоб щось можна ховати, щось можна додавати»):
+   Gym first, then the ones they keep on. A hidden mode leaves the switch here and in Analytics; its workouts stay. */
+const sportScopes=()=>smoShown(), statsScopes=()=>['all'].concat(smoShown());
+/* A built-in sport's workouts; «Other» keeps only what no added mode claims. */
+const sportList=sc=>sc==='other'?smoActs('other'):sportActs(acts(),sc);
 /* What a switch shows: the stored choice, or the default — never written while drawing. */
 function scopeOf(key,list,def){const v=viewOf(key,def);return list.indexOf(v)>=0?v:def}
 
 /* ---------- Sport ---------- */
 function viewSport(){
-  const sc=scopeOf('sport.scope',SPORT_SCOPES,'gym');
-  const bar=uiScope({key:'sport.scope',items:scopeItems(SPORT_SCOPES),cur:sc,label:t('nd.scSport')});
-  return bar+(sc==='gym'?viewTrain():uiBlocks(viewEndur(sc)));
+  const sc=scopeOf('sport.scope',sportScopes(),'gym');
+  const bar=uiScope({key:'sport.scope',items:scopeItems(sportScopes()),cur:sc,label:t('nd.scSport')});
+  /* in edit mode the modes editor sits under the switch and Done is the bottom bar (ui/sport-modes.js) */
+  const ed=smoEditBlock();
+  return bar+(sc==='gym'?(ed?'<div class="smo-gym-ed">'+ed+'</div>':'')+viewTrain()+smoFoot():uiBlocks([ed].concat(ENDUR_SPORTS.indexOf(sc)>=0?viewEndur(sc).concat(smoFoot()):smoPage(sc))))+cedBar('sport');
 }
 /* The line under the wordmark for a Sport mode other than Gym (the Gym's is its plan, in app.js):
    the mode's name and its week in one figure. null where the Gym's own line applies. */
 function sportBarSub(){
   if(!ndOn())return null;
-  const sc=scopeOf('sport.scope',SPORT_SCOPES,'gym');
+  const sc=scopeOf('sport.scope',sportScopes(),'gym');
   if(sc==='gym')return null;
-  const ws=weekStart(today()), w=endurSum(sportActs(acts(),sc),sc,ws,addDays(ws,7));
-  return w.n?t('nd.barWeek',{s:t('nd.'+sc),h:fmtNum(Math.round(w.dur/6)/10)}):t('nd.barNone',{s:t('nd.'+sc)});
+  const ws=weekStart(today()), w=smoSum(ENDUR_SPORTS.indexOf(sc)>=0?sportList(sc):sc==='meditate'?mindSorted():smoActs(sc),ws,addDays(ws,7));
+  if(sc==='meditate')return w.n?t('smode.barMin',{s:smoName(sc),m:fmtNum(Math.round(w.dur))}):t('smode.barMinNone',{s:smoName(sc)});
+  return w.n?t('nd.barWeek',{s:smoName(sc),h:fmtNum(Math.round(w.dur/6)/10)}):t('nd.barNone',{s:smoName(sc)});
 }
 /* The kind a new workout of the sport starts as, in the Activities form. */
 const SPORT_FIRST={bike:'bike',run:'run',swim:'swim',other:'hike'};
 
 function viewEndur(sc){
-  const list=sportActs(acts(),sc), T=today(), parts=[];
+  const list=sportList(sc), T=today(), parts=[];
   const td=list.find(a=>a.date===T);
   if(td)parts.push('<div class="hero"><div class="tiny dim">'+esc(t('nd.todayAct'))+'</div>'+
     '<h3 class="endname">'+esc(td.type==='other'&&td.name?td.name:tr((ACT[td.type]||ACT.other).n))+'</h3>'+
@@ -48,7 +56,7 @@ function viewEndur(sc){
     '<div class="k-stack endact">'+uiBtn(t('nd.details'),"actDetail('"+safeId(td.id)+"')",'')+'</div></div>');
   /* Nothing in this mode yet: say so and how it fills (a watch, or by hand). The action itself is the one row below. */
   else if(!list.length)parts.push('<div class="card ndsoon"><p class="sm muted">'+esc(sc==='other'?t('nd.logOther'):t('nd.empty'))+'</p>'+
-    (sc==='other'?'':'<div class="k-stack endact">'+uiBtn(t('nd.connect'),"go('garmin')",'')+'</div>')+'</div>');
+    (sc==='other'?'':'<div class="k-stack endact">'+uiBtn(t('smode.connect'),'connectOpen()','')+'</div>')+'</div>');
   if(list.length){
     parts.push(endurWeek(list,sc));
     parts.push('<div class="sectitle">'+esc(t('nd.recent'))+'</div><div class="card actlist">'+list.slice(0,5).map(actRowHtml).join('')+
@@ -85,7 +93,7 @@ function endurWeek(list,sc){
 }
 /* One sport's whole history, by month, with the same rows. */
 function viewEndurHist(p){
-  const sc=p&&ENDUR_SPORTS.indexOf(p.sc)>=0?p.sc:'other', list=sportActs(acts(),sc);
+  const sc=p&&ENDUR_SPORTS.indexOf(p.sc)>=0?p.sc:'other', list=sportList(sc);
   let h='',mo='',body='';
   list.forEach(function(a){
     const m=a.date.slice(0,7);
@@ -121,14 +129,14 @@ function viewRecipes(){
 
 /* ---------- Analytics ---------- */
 function viewAnalytics(){
-  const sc=scopeOf('stats.scope',STATS_SCOPES,endurAny(acts())?'all':'gym');
-  const bar=uiScope({key:'stats.scope',items:scopeItems(STATS_SCOPES),cur:sc,label:t('nd.scStats')});
+  const sc=scopeOf('stats.scope',statsScopes(),endurAny(acts())?'all':'gym');
+  const bar=uiScope({key:'stats.scope',items:scopeItems(statsScopes()),cur:sc,label:t('nd.scStats')});
   let h='';
   if(sc==='gym')h=viewProg();
   /* Overall is overall (Ivan, 11 Dec): the gym's volume block on top, the same function as in Gym */
   else if(sc==='all')h=uiBlocks([progVolBlock(),weeklyOpenRow(),actWeekCard(),triCard(),
     uiList([uiRow({pic:uiPic('heart'),raw:true,label:esc(t('nd.acts')),sub:esc(t('nd.actsSub')),onclick:"go('acts')",chev:true})])]);
-  else h=uiBlocks(statsSport(sc));
+  else h=uiBlocks(ENDUR_SPORTS.indexOf(sc)>=0?statsSport(sc):smoStats(sc));
   return bar+h;
 }
 /* Time by week as columns: a scale on the left (0, half, top in hours), the hours written above each column, and a
@@ -161,7 +169,7 @@ function sportWkPick(el){
 }
 /* One sport: the last four weeks, and its time by week over twelve. */
 function statsSport(sc){
-  const list=sportActs(acts(),sc), T=today(), parts=[weeklyOpenRow()];
+  const list=sportList(sc), T=today(), parts=[weeklyOpenRow()];
   if(!list.length)return parts.concat('<div class="card ndsoon"><p class="sm muted">'+esc(t('nd.empty'))+'</p><div class="k-stack endact">'+uiBtn(t('nd.logIt'),"actSheet('"+SPORT_FIRST[sc]+"')",'primary')+'</div></div>');
   /* The last 28 days, today included, under a title that says so (audit F14:
      "Last 4 weeks" were three weeks and the days of this one). */

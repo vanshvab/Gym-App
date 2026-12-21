@@ -239,6 +239,32 @@ const near=(a,b)=>Math.abs(a-b)<=4;
       await pg.evaluate(function(id){closeSheet();rmFood(id)},id);await settle();
     });
 
+    /* Sport modes (Ivan, 21 Dec): a mode with nothing yet says how its sessions can arrive and leads to Connections;
+       Back from there, and from «Record a past one», lands on the same mode at the same scroll. The Garmin row stays
+       reachable in Connections. */
+    await t('beta: a mode with nothing yet → Connections, Back → the mode; → Record past, Back → the mode',async function(){
+      await pg.evaluate(function(){if(SHEET)closeSheet();ST.settings.newDesign=true;ST.settings.sportModes='run,swim,bike,padel';
+        viewSet('sport.scope','padel');viewSet('cards.edit','');save();TAB='train';NAV=[];render();window.scrollTo(0,0)});await settle();
+      must(await pg.evaluate(function(){return !!document.querySelector('#smo_conn')&&!!document.querySelector('#smo_past')}),'Padel is not drawn empty');
+      await pg.evaluate(function(){window.scrollTo(0,40)});await pg.waitForTimeout(150);
+      const y0=(await at()).y;
+      await clickIn('#smo_conn');
+      let w=await at();
+      eq(w.nav,['connect'],'the empty state opened Connections');
+      must(await pg.evaluate(function(){return /garmin/i.test(document.querySelector('#view').textContent)}),'Connections lost its Garmin row');
+      await clickIn('#view .k-back, #view .backlink');
+      w=await at();
+      eq([w.tab,w.nav],['train',[]],'after Back from Connections');
+      must(near(w.y,y0),'the mode came back at '+w.y+', not at '+y0);
+      await clickIn('#smo_past');
+      w=await at(); eq(w.nav,['slog'],'Record past opened its screen');
+      await clickIn('#view .k-back, #view .backlink');
+      w=await at();
+      eq([w.tab,w.nav],['train',[]],'after Back from Record past');
+      eq(await pg.evaluate(function(){return viewOf('sport.scope','')}),'padel','Back did not land on Padel');
+      await pg.evaluate(function(){ST.settings.sportModes='';viewSet('sport.scope','gym');save()});
+    });
+
     await t('the browser\'s back returns to the previous screen, and from a Settings section to Settings',async function(){
       await pg.evaluate(function(){if(SHEET)closeSheet();ST.settings.newDesign=false;save();TAB='me';NAV=[];render()});await settle();
       await pg.evaluate(function(){go('body')});await settle();
