@@ -14,7 +14,7 @@
    changes it through that owner's own writer. Every switch also stays where it is
    used (Nothing goes). Three screens, all go() screens with Back:
      access          the list, in groups, one line per row: tile, name, value, chevron
-     accAi           «Усі AI-функції» (the account's `ai` consent) and each feature
+     accAi           «Усі функції AI» (the account's `ai` consent) and each feature
      accDet {k}      one decision: its switch, what it does, what is sent, to whom,
                      what stays, and when it was decided
    A row that already has a screen or a sheet of its own (who sees your workouts,
@@ -101,7 +101,7 @@ function viewAccess(){
   ph.push(stRow({ic:'camera',label:t('access.cam'),value:accPermV('cam'),onclick:"go('accDet',{k:'cam'})"}));
   g.push(stGroup(t('access.g.phone'),ph,t('access.f.phone')));
   const cn=[];
-  if(typeof garminOpen==='function')cn.push(stRow({ic:'run',label:GARMIN_NAME,value:typeof garminRowSub==='function'?garminRowSub():'',onclick:'garminOpen()'}));
+  if(typeof garminOpen==='function')cn.push(stRow({ic:'run',label:t('access.garmin'),value:typeof garminRowSub==='function'?garminRowSub():'',onclick:'garminOpen()'}));
   if(s&&typeof claudeOpen==='function')cn.push(stRow({ic:'comment',label:CLAUDE_NAME,value:typeof claudeRowSub==='function'?claudeRowSub():'',onclick:'claudeOpen()'}));
   if(cn.length)g.push(stGroup(t('access.g.conn'),cn));
   g.push(stGroup(t('access.g.health'),[stRow({ic:'image',label:t('access.photos'),value:t('access.v.onlyHere'),onclick:"go('accDet',{k:'photos'})"})]));

@@ -36,7 +36,7 @@ strings('access',{
   /* rows */
   'sync':         ['Copy in your account', 'Копія в акаунті'],
   'research':     ['Shared patterns', 'Закономірності'],
-  'ai':           ['AI features', 'AI-функції'],
+  'ai':           ['AI features', 'Функції AI'],
   'vis':          ['Who sees you', 'Хто бачить'],
   'city':         ['City on your profile', 'Місто в профілі'],
   'notif':        ['Notifications', 'Сповіщення'],
@@ -45,7 +45,10 @@ strings('access',{
   'photos':       ['Progress photos', 'Фото прогресу'],
 
   /* the AI screen */
-  'aiAll':        ['All AI features', 'Усі AI-функції'],
+  /* The connection's name: Garmin's own «Garmin Connect» in English; in Ukrainian what it connects,
+     the watch, with the brand alone as everywhere else in the app («Підключити Garmin»). */
+  'garmin':       ['Garmin Connect', 'Годинник Garmin'],
+  'aiAll':        ['All AI features', 'Усі функції AI'],
   'aiAllOn':      ['Turn it off and no feature sends anything. Your choices below are kept.', 'Вимкнеш — жодна функція нічого не надсилає. Твій вибір нижче збережеться.'],
   'aiAllOff':     ['All off: nothing is sent and the app works from its own rules. Turn it on and your choices below come back.', 'Усе вимкнено: нічого не надсилається, застосунок працює за своїми правилами. Увімкнеш — і твій вибір нижче повернеться.'],
   'f.explain':    ['Explanations: “Why”', 'Пояснення «Чому»'],
