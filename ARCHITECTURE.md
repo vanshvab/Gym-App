@@ -159,6 +159,7 @@ public/
 | `domain/nutrients.js` | Клітковина, жири, амінокислоти, вітаміни, мінерали; добові орієнтири |
 | `domain/diet.js` | Модель дієти: фази, темпи, макроси, тижнева корекція, зупинки. Чисті функції |
 | `domain/nutrition.js` | Тренд ваги, виміряні витрати, фаза, чек-ін. Читає сховище й передає в `diet.js` |
+| `domain/day-fill.js` | Fill the rest of the day: the meals still ahead from foods the person often logs, at their usual portions, within ±10 % of the calories left and ≥90 % of the protein; the other rows re-fit when one is changed; Finish the pack |
 | `domain/fuel.js` | Вид дня (відпочинок / тренування / важкий / довгий) з навантаження й хвилин витривалості; розподіл вуглеводів тижня 3:5:7:9 з межами й підлогою; паливо до / під час / після довгого тренування (docs/brain-spec.md §4) |
 | `domain/energy.js` | Доступна енергія: (зʼїдено − тренування понад спокій) / безжирова маса; витрати тренування з годинника, потужності або MET (Compendium 2011, код біля кожного числа); стан тихо / мало даних / мало / триває; виміряні тренування для підлоги калорій (docs/brain-spec.md §5) |
 | `domain/meal-windows.js` | Коли їсти — без міфу про анаболічне вікно |
