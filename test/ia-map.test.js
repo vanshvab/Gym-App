@@ -56,6 +56,10 @@ const SCREEN_OF={
   'sheet:plan switch':'planSwitchSheet','sheet:plan return':'planReturnSheet',
   'sheet:food when':'pfWhenSheet','sheet:food when time':'pfWhenSheet','sheet:food own':'foodOwnSheet',
   /* Location in the profile (Ivan, 14 Dec): its screen, searches, its two questions, and Settings signed in */
+  /* the owner's admin panel (ui/screen-admin.js), drawn by layout-lint's ADM_SCREENS */
+  'adm-overview':'admin','adm-people':'adminPeople','adm-person':'adminPerson','adm-why':'adminWhy','adm-export':'adminWhy',
+  'adm-data':'adminData','adm-log':'adminLog','adm-places':'adminSec','adm-ai':'adminSec','adm-garmin':'adminSec','adm-sync':'adminSec',
+  'adm-push':'adminSec','adm-row':'setId',
   location:'loc','location-proposed':'loc','search-city':'search','search-country':'search',
   'sheet:location still here':'loc','sheet:location remove':'loc','sheet:settings signed in':'setSheet','sheet:profile signed in':'idSheet',
   /* Settings and its sections, screens since 20 Dec (Ivan: «Попереднє меню тоді не має напевно бути попапом») */
@@ -89,7 +93,9 @@ const SCREEN_OF={
   'sheet:coach':'coachSheet','sheet:coach undermev':'coachSheet','sheet:coach why':'coachSheet',
   'sheet:cycle day log':'cycleLog','sheet:cycle marks':'cycleMarksSheet',swapList:'swap',
   /* Diary › By hour (Ivan, 21 Dec, variant B): the strip of meals with the colour key, and the key's sheet */
-  'food-windows':'viewFood','sheet:food colours':'mealKeySheet'
+  'food-windows':'viewFood','sheet:food colours':'mealKeySheet',
+  /* Peak for a record (Ivan, 21 Dec): the test day under way is the test day's route */
+  peakTestOn:'peakTest'
 };
 /* Routes ia.md places in the section of a tab rather than in the table of § 8: the section that names the route
    (in backticks) gives its tab. Read from ia.md, so a route the section stops naming loses its place. */

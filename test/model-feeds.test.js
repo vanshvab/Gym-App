@@ -44,12 +44,13 @@ const WANT={
 };
 
 async function run(lang){
-  /* The Strategy tab is the classic design's (the new design is everyone's since 14 Dec; the classic is the switch off). */
-  const p=await boot({lang,seed:'lifter',state:SEED+';ST.settings.newDesign=false;ST.settings.newDesignAll=1;'});
+  /* Strategy is Food's Strategy mode: the classic Strategy tab went on 15 Dec (Ivan: «старого дизайну не повинно
+     бути взагалі ні в кого»), the page is the same viewStrategy(). */
+  const p=await boot({lang,seed:'lifter',state:SEED});
   if(!p)return null;
   const o={lang};
   o.n=await p.value('(function(){var n=measureNeeds(usableWindow());return {days:n.days,food:n.food,need:n.needFood}})()');
-  await p.screen("TAB='strat';NAV=[]",'.mcardm');
+  await p.screen("TAB='food';NAV=[];viewSet('food.scope','strategy')",'.mcardm');
   const read=()=>p.page.evaluate(()=>({
     line:(document.querySelector('.mline')||{}).textContent,
     pct:(document.querySelector('.mready span')||{}).textContent,
@@ -63,7 +64,7 @@ async function run(lang){
   await p.page.click('.mintro .k-btn.primary');
   o.flag=await p.value('ST.food.modelIntro');
   await p.page.reload();await p.page.waitForFunction('typeof render==="function"');
-  await p.screen("TAB='strat';NAV=[]",'.mcardm');
+  await p.screen("TAB='food';NAV=[];viewSet('food.scope','strategy')",'.mcardm');
   o.afterReload=await p.page.evaluate(()=>document.querySelectorAll('.mintro .mcard').length);
   /* (i) brings them back */
   await p.page.click('.mhead .micon');

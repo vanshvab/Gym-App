@@ -37,10 +37,10 @@ function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' 
 
 const FIX=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-bodyweight-anon.json'),'utf8'));
 const SEED="ST.profile.bw=[];"+JSON.stringify(FIX.weighins)+".forEach(function(w){addBW(w.kg,addDays(today(),-w.daysAgo))});"+
-  "ST.profile.goal='cut';"+
-  /* The twelve-week chart's Weight mode lives in the classic More tab (the new design draws the chart
-     without it, R3); the new design is everyone's default since 14 Dec, so the classic is the switch off. */
-  "ST.settings.newDesign=false;ST.settings.newDesignAll=1;";
+  "ST.profile.goal='cut';";
+/* The twelve-week chart's Weight mode went with the classic More tab (15 Dec, Ivan: «старого дизайну не
+   повинно бути взагалі ні в кого»; the chart is in Analytics without it, R3): the weight and its pace are
+   Health's weight card, read in its place. */
 /* Ukrainian writes the decimal with a comma (Intl, uk-UA), English with a dot. */
 /* The percent carries the minus too: it used to read "1.64%" beside "−1.39" (audit U5/N23). */
 const WANT={uk:'−1,39 кг/тиждень · −1,64% ваги',en:'−1.39 kg/week · −1.64% of bodyweight'};
@@ -54,8 +54,8 @@ async function read(lang){
   out.phase=await p.value('phasePace()');
   await p.screen("TAB='train';NAV=[]",'.bento .tile .sub');
   out.home=await p.textOf('.bento .tile .sub');
-  await p.screen("TAB='me';NAV=[];mechS('bw')",'.mech span');
-  out.profile=await p.textOf('.mech span');
+  await p.screen("TAB='health';NAV=[]",'.bhead span');
+  out.health=await p.textOf('.bhead span');
   await p.sheet('bwSheet()','#scrim p.tiny b.num');
   out.sheet=await p.textOf('#scrim p.tiny b.num');
   await p.page.evaluate('closeSheet()');
@@ -91,9 +91,9 @@ async function read(lang){
   });
   [uk,en].forEach(function(r){
     const want=WANT[r.lang];
-    t(r.lang+': the home tile, profile and body screen show the same weight pace as the analysis, not half of it',function(){
+    t(r.lang+': the home tile, Health, the weight sheet and body screen show the same weight pace as the analysis, not half of it',function(){
       is(r.home,want,'home tile');
-      is(r.profile,want,'profile chart');
+      ok(r.health.indexOf(want)>=0,'Health weight card: '+r.health);
       is(r.sheet,want,'weight sheet');
       ok(r.body.indexOf(want)>=0,'body screen: '+r.body);
       ok(r.analysis&&r.analysis.indexOf(want)===0,'analysis: '+r.analysis);
