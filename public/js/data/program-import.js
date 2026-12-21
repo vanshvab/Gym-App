@@ -1,9 +1,8 @@
 /* OVERHUMAN — bringing a training program in from anywhere
-   Six ways a plan arrives, one result: a draft the person checks and then
+   Five ways a plan arrives, one result: a draft the person checks and then
    opens in the plan builder, where it becomes an ordinary mesocycle.
 
      Hevy account   official API with the person's key, every folder and routine
-     Hevy link      hevy.com/routine/… — the picture Hevy draws of it, read as a photo
      Picture        a screenshot, a photo of a sheet, "Save as image"
      PDF            its words
      Spreadsheet    .xlsx / .xls / .csv / .tsv — read here, exactly, by columns
@@ -493,52 +492,11 @@ function piReadResult(r){
 }
 
 /* ---------- Hevy ---------- */
-/* Why the last link failed, so the sheet can say the true thing:
-   limit — the edge browser's free quota for today; parse — it rendered and
-   held nothing we could read; none — there is no browser configured. */
-let HEVY_WHY='none';
-/* What the link said about itself even when nothing could be imported: the
-   routine's real title and how many movements it holds, read from the page's
-   head. Free, and true on every link. */
-let HEVY_META=null;
+/* Official routes only (Ivan, 20 Dec): the person's own API key here, or
+   Hevy's CSV export through the history import (data/hevy.js). A share
+   link is not read — opening Hevy's web pages is scraping. */
 async function readHevyAccount(key){
   const r=await api('import/hevy',{method:'POST',body:{key:String(key||'').trim()}});
-  return parseHevyRoutines(r.routines,r.folders);
-}
-async function readHevyLink(url,onProgress){
-  const r=await api('import/hevy-link',{method:'POST',body:{url:String(url||'').trim()}});
-  HEVY_META=r.meta||null;
-  /* The picture Hevy draws of the routine for link previews. Read with the
-     same OCR as an imported screenshot, which is why this works at all: the
-     page itself is a shell, but Hevy renders that preview on their server. */
-  /* The picture Hevy draws of the routine for link previews, read like a
-     screenshot: the page itself is a shell, but the preview is rendered on
-     Hevy's side and holds the exercises, sets and reps. */
-  if(r.image){
-    try{
-      const blob=await (await fetch(r.image)).blob();
-      onProgress&&onProgress('read');
-      const got=await readProgramImages([new File([blob],'hevy.jpg',{type:blob.type||'image/jpeg'})],null,'program');
-      const prog=got.prog;
-      if(prog&&prog.days&&prog.days.some(function(d){return(d.items||[]).length})){
-        /* One routine, one day: the link's own title names it better than
-           anything read off the picture. */
-        if(HEVY_META&&HEVY_META.title&&prog.days.length===1&&!prog.days[0].name)prog.days[0].name=HEVY_META.title;
-        if(HEVY_META&&HEVY_META.title&&!prog.name)prog.name=HEVY_META.title;
-        return[prog];
-      }
-    }catch(e){if(e instanceof PiReadError)PI_WHY=e.why}
-  }
-  if(r.unreadable){HEVY_WHY=r.limited?'limit':(r.rendered?'parse':(r.browser?'parse':'none'));return null}
-  /* The page opened in a real browser on the edge, but its data was not in a
-     shape the reader could pick apart — so the server sent the words on the
-     page instead. That is exactly what a person who selected all and copied
-     would have pasted, and it is read the same way. */
-  if(r.text&&(!r.routines||!r.routines.length)){
-    try{const got=await readProgramText(r.text,'program');const prog=got.prog;
-      return prog&&prog.days&&prog.days.length?[prog]:null}
-    catch(e){if(e instanceof PiReadError)PI_WHY=e.why;return null}
-  }
   return parseHevyRoutines(r.routines,r.folders);
 }
 

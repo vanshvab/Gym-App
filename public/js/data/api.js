@@ -7,7 +7,7 @@ function CL(){ if(!ST.cloud)ST.cloud={token:null,user:null,synced:{},email:''}; 
 
 /* How long a request may take before the person is told so. Photos read by
    AI, the AI coach and the whole-state sync are slow by nature. */
-const API_TIMEOUT={normal:30000,slow:90000,slowPaths:/^(ai\/|import\/(vision|suggest|hevy-link)|food\/label|state$)/};
+const API_TIMEOUT={normal:30000,slow:90000,slowPaths:/^(ai\/|import\/(vision|suggest)|food\/label|state$)/};
 
 /* One request to the Worker. Every way it can fail ends as an Error with a
    sentence the person can act on, in their language, and a `code` a screen
