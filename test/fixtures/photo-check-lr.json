@@ -348,10 +348,6 @@
    "verdict": "ok",
    "note": "a pause cannot be seen in two frames; same squat"
   },
-  "s_reverse_lunge": {
-   "photo": "Dumbbell_Rear_Lunge",
-   "verdict": "ok"
-  },
   "s_pendulum_squat": {
    "photo": null,
    "verdict": "removed",
