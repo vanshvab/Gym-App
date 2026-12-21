@@ -103,9 +103,19 @@ function syncKey(x){
    a decision nobody made. Nothing is stamped unless a person chose it, so
    a record the app built by itself never beats one the lifter set.
 
-   Two devices' clocks can disagree by a few minutes. On a tie this device
-   wins, which is the same rule the rest of this file follows.           */
+   Two devices' clocks can disagree by a few minutes. One device never
+   stamps two decisions alike (stampAt, core/store.js), so an equal `at` is
+   two devices deciding in the same millisecond. Then the record whose JSON
+   sorts later wins, on both devices alike: "this device wins" kept each
+   phone's own answer for ever, and the two never agreed again. Equal JSON is
+   the same answer, and either copy will do.                              */
 const syncAt=x=>(x&&typeof x==='object'&&!Array.isArray(x)&&typeof x.at==='number'&&isFinite(x.at))?x.at:null;
+/* a's decision wins over b's: later, or — at the same moment — the one that sorts later */
+function syncNewer(a,b){
+  const ta=syncAt(a)||0, tb=syncAt(b)||0;
+  if(ta!==tb)return ta>tb;
+  return JSON.stringify(a)>=JSON.stringify(b);
+}
 /* `inRec`: the two sides are the same record, matched by id inside a list. A list INSIDE a
    record — a plan day's movements, a day's slots, a workout's exercises and their sets — has
    no ids of its own, so joining it by content made every changed movement a second one: a set
@@ -117,7 +127,7 @@ function syncMerge(a,b,d,inRec){
   if(b===undefined||b===null)return a;
   const ta=syncAt(a), tb=syncAt(b);
   if(ta!==null||tb!==null){
-    if(ta!==null&&tb!==null)return Object.assign({},ta>=tb?a:b);
+    if(ta!==null&&tb!==null)return Object.assign({},syncNewer(a,b)?a:b);
     return Object.assign({},ta!==null?a:b);
   }
   if(inRec&&(Array.isArray(a)||Array.isArray(b)))return a;
@@ -224,7 +234,7 @@ function syncKeepDecisions(incoming,local){
     const k=p[p.length-1], a=mine[k], b=theirs[k];
     if(!syncRec(a))continue;
     const ta=syncAt(a)||0, tb=syncRec(b)?(syncAt(b)||0):0;
-    if(ta>tb)theirs[k]=a;
+    if(ta>tb||(ta>0&&ta===tb&&syncNewer(a,b)))theirs[k]=a;
   }
   return incoming;
 }

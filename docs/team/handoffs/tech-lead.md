@@ -2,6 +2,20 @@
 
 Area: architecture, worker/API, sync, CI, `scripts/ship.sh` and the merge queue (`docs/team/areas.md`).
 
+## 21 Dec — a backup Claude model on a bad minute (Ivan: «як бекап, якщо один перестає працювати, його підхоплює інший», «роби те, що доступно і не перешкоджає, не ламає закон»)
+- Tier 1 only, same provider: `AI_FALLBACK` in `worker/index.js` (Haiku 5.5 → Sonnet 5.5, Sonnet 5.5 → Haiku 5.5), once per call, in `aiAsk` and `aiAskImage`. Triggers: 529, any 5xx, Anthropic's 429, a network failure (`aiTransient`). Not: 4xx, key/credit faults, our ceilings, our own deadline (sent, usually billed, and a second wait overruns the phone's 30 s).
+- Money: `aiRetake` re-reserves the call's ONE `ai_calls` row at the backup's price and tier and re-runs `aiRoom` + the abuse guard; refused → generic `down`, row restored. Settled at the model that answered.
+- Body fat: `AI_NO_FALLBACK` = `bodyfat_photo`; body-ai.js (zone ai) keeps its own Sonnet, Sonnet, Opus plan; busy everywhere → `bodyai.down`.
+- Anthropic's server-side `fallbacks` (refusals) not used: every aiAsk route is Haiku 5.5, which has none.
+- Test: `test/worker-ai-fallback.test.js` (17); worker-ai / worker-label / age-16 assertions now expect the backup call (still Anthropic only).
+- Open, other zones: `public/privacy.html` (interface) names "Claude Haiku" for the Haiku features — Sonnet may now answer on a bad minute (same recipient, Anthropic); `worker/moderation.js` (body) has its own direct Haiku call with no backup.
+
+## 21 Dec — legal fixes (Ivan: «Так, запускай» to «Запустити юридичні виправлення? …»)
+- #264 (724a57d3b): `worker/retention.js` on the existing 15-minute cron deletes rows past the periods privacy.html states — `ai_cache` 30 days (or the longer configured cache window), expired `sessions`, `login_codes` after a day (the daily limits read 24 h), `account_erase` a day after expiry, `ai_minor_log` 90 days, `compete_plan` past `COMPETE_BACK_DAYS`. Test: `test/worker-retention.test.js` (a row either side of each period through the real `scheduled()`). A new table with a stated period gets a line there and a pair of rows in the test.
+- #270 (ae2925f30): `OWNER_EMAIL` and `GARMIN_PERSONAL_EMAILS` are Worker secrets, not vars (both deploys; unset → hello@overhuman.app). The date-of-birth letter goes to hello@overhuman.app.
+- #276: privacy.html / terms.html, both languages — Anthropic's processor role and transfer basis with links to its terms, the weekly summary's health data named, periods listed, partner offers marked as not yet available.
+- Open (with the coordinator): the AI consent wording v2 and its re-ask at the next AI use are drafted, not shipped (waits for Ivan's look); the fixture rename is prepared, not shipped.
+
 ## An account's data never goes into another account (20 Dec, Ivan: «Так» to «Дані акаунта ніколи не переходять в інший акаунт … Записи, зроблені без входу, ідуть у перший акаунт … Переносити дані можна тільки експортом»)
 - Was: sign-out kept A's whole state on the phone; signing in as B set rev 0, so syncPull took the "fresh device" merge, joined A's records into B's copy and pushed them into B. syncKeepHistory / syncGuardPush defended A's history and decisions on B's behalf.
 - Now (`data/sync.js`): `CL().owner` (account id, '' = nobody; undefined = pre-rule phone, owner = signed-in user) and `CL().ownerName`. `syncLeave()` before sign-out sends A's changes and refuses ('unsynced' offline, 'onlyHere' no account copy, 'workout' a workout running) with a toast; then `authForget` → `syncStartOver('')`: blank state, keeps lang/theme/onboard/invite/email, drops CL().hist/dec/synced/consent. `syncArrive(user)` in `authLanded`: nobody's state goes into the first account by the normal merge; another account's state is set aside only if `syncSettled()` (rev + hash match), else the sign-in is refused ('other', `authRefuse` logs the new token out). The 401 handler (api.js) writes the owner before dropping the user. Account deletion keeps the data on the phone, owner ''.

@@ -24,7 +24,7 @@ function draftSet(k,v){
   const s=draftEdit();
   if(k==='prio'){const i=s.prio.indexOf(v);if(i>=0)s.prio.splice(i,1);else{if(s.prio.length>=2)s.prio.shift();s.prio.push(v)}}
   else s[k]=v;
-  s.res=null; s.at=Date.now();                // a changed answer makes the old draft stale
+  s.res=null; s.at=stampAt();                // a changed answer makes the old draft stale
   save();
   const y=window.scrollY; render(); window.scrollTo(0,y);
 }
@@ -91,13 +91,13 @@ function draftFlags(){
 async function draftMake(){
   const s=draftEdit();
   const inp={goal:s.goal,days:s.days,min:s.min,level:s.level,prio:s.prio.slice()};
-  s.res=draftRule(inp); s.at=Date.now(); save();
+  s.res=draftRule(inp); s.at=stampAt(); save();
   if(!signedIn()){render();return}
   DRAFT_UI.busy=true; render();
   const a=await aiDraft(inp);
   DRAFT_UI.busy=false;
   if(a&&a.days){const r=draftCheck(a.days,inp,{src:'ai'});if(r.days.length){s.res=r;save()}}
-  else if(a&&a.off&&a.reason==='limit'){s.res.limit={limit:a.limit||null,retry:+a.retry||0,at:Date.now()};save()}
+  else if(a&&a.off&&a.reason==='limit'){s.res.limit={limit:a.limit||null,retry:+a.retry||0,at:stampAt()};save()}
   const y=window.scrollY; render(); window.scrollTo(0,y);
 }
 function draftOpen(){

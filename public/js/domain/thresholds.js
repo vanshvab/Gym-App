@@ -47,7 +47,7 @@ function thrAt(kind,sport,date){const r=thrRec(kind,sport||'all',date||today());
 
 function thrSet(kind,sport,v,from,src){
   if(!ST.thr||typeof ST.thr!=='object'||Array.isArray(ST.thr))ST.thr={};
-  const r={id:uid(),kind:kind,sport:sport||'all',v:+v,from:from||today(),at:Date.now(),src:src||'typed',off:false};
+  const r={id:uid(),kind:kind,sport:sport||'all',v:+v,from:from||today(),at:stampAt(),src:src||'typed',off:false};
   ST.thr[r.id]=r; save();
   return r;
 }

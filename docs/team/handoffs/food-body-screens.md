@@ -2,6 +2,22 @@
 
 The history of this area before Claude Code is in `food-design-d.md`.
 
+## State (21 Dec 2026) — Diary › By hour: the meals as one strip, the colour key first (Ivan's variant B)
+- Ivan, 21 Dec, his screenshot of the block under By hour / By meal circled: «він займає дуже багато місця… можна
+  зробити слайдером… І оці штуки around training on the meal plan, before sleep теж треба якось взяти». It was
+  245 px (legend over two lines, an underlined Set up, five pills over three rows). Three variants as pictures
+  (scratchpad `diary-hour/`); he picked B: «Ну, B, напевно.»
+- Built: `mealStrip(groups,win)` (screen-food.js) — one `.hstrip.fmstrip` of 104×52 tiles (name over time, then New
+  meal); with the windows on it opens with `.fmkey`, three bars in the rail's colours, which opens `mealKeySheet()`:
+  the three meanings beside their rail colour (uiList) and Set up → `mealSheet()`. `mealLegend()` and the `.wlegend`
+  / `.wkey` CSS are gone; By meal keeps `mealPills()` as it was. New key `food.winKey`. 74 px on SE / 13 / Pro Max.
+- Tests: `test/food-diary-strip.test.js` ("Diary by-hour legend and meal chips took 245px…": under 90 px, every meal
+  tile adds to its meal, New meal reachable by a swipe, the key's colours are the rail's, Set up opens the hours;
+  the old block put back turns 6 of 7 red). Lint: `food-windows` (layout-lint, root `.fmstrip`), sheet
+  `food colours` (sweep.js, so layout-lint sheets / a11y / inventory), reads-dont-write draws both.
+- Open: the meanings sheet has no back link to `mealSheet` (Set up replaces it; pulling down closes); scrim-sweep
+  sheets flaked here under load 80+ (blur still on, sheets of every area) — not reproduced alone.
+
 ## State (20 Dec 2026) — the food search: the field first (Ivan's variant C)
 - Ivan, 20 Dec: «На цьому екрані я постійно тикаю на "Створити страву" замість того щоб знайти продукт. Пошук
   продуктів взагалі трохи як схований, заблюрений вгорі…». Three variants as pictures (A tiles + Own choice, B one

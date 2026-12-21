@@ -26,7 +26,7 @@ function nightOfferHTML(d,m){
 function nightTake(k){
   const d=ST.draft;if(!d)return;
   const n=nightOf(d.date), p=nightProof(d.date);
-  d.night={k,at:Date.now(),sleep:n.ok?n.sleep.v:null,hrv:n.hrv?n.hrv.v:null,rhr:n.rhr?n.rhr.v:null,drop:p.drop};
+  d.night={k,at:stampAt(),sleep:n.ok?n.sleep.v:null,hrv:n.hrv?n.hrv.v:null,rhr:n.rhr?n.rhr.v:null,drop:p.drop};
   if(k==='light')d.entries.forEach(en=>{
     if(en.rec||!en.tgt)return;
     const a=nightLighter(en.exId,en.tgt);
@@ -37,6 +37,6 @@ function nightTake(k){
 function nightUndo(){
   const d=ST.draft;if(!d||!d.night)return;
   d.entries.forEach(en=>{if(en.tgtPlan){en.tgt=en.tgtPlan;en.tgtPlan=null}});
-  d.night=Object.assign({},d.night,{k:'plan',at:Date.now()});
+  d.night=Object.assign({},d.night,{k:'plan',at:stampAt()});
   save();render();
 }

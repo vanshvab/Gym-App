@@ -62,7 +62,7 @@ function gxLinkSet(e,exId){
   ST.exAliases=ST.exAliases||{};
   const was=ST.exAliases[k];
   if(was&&was.id===exId)return true;
-  ST.exAliases[k]={id:exId,at:Date.now()};
+  ST.exAliases[k]={id:exId,at:stampAt()};
   return save();
 }
 
