@@ -678,6 +678,8 @@ main{padding-block:8px 44px;
 @media (prefers-reduced-motion:reduce){.msmore summary>i{transition:none}}
 .msline{display:grid;grid-template-columns:1fr auto 44px;align-items:center;gap:8px;width:100%;padding:9px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-size:var(--fs-sm);color:var(--fg);min-height:0;border-radius:0}
 .msline em{text-align:right}
+/* a check-in of the tape's History opens on a tap: a 44-px target (layout-lint saw it once the lint's Body had two tapes, 21 Dec) */
+button.msline{min-height:var(--tap)}
 .msform{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .msform label{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:12px;background:var(--tile-2);position:relative}
 .msform span{font-size:var(--fs-xs);color:var(--fg-3)}
@@ -720,6 +722,29 @@ button.bpslot{font:inherit;padding:0}
 .menu .bad{color:var(--bad)}
 .bpodel{margin-top:var(--sp-4)}
 .bfparts{margin-top:var(--sp-3)}
+/* «Body composition» (ui/screen-bfai.js bodyRecomp): one grid — name | band | number, zero on one vertical */
+.rccard{display:flex;flex-direction:column;gap:var(--sp-3)}
+.rchead{display:flex;align-items:center;gap:var(--sp-2)}
+.rccard .rcper{display:inline-flex;align-items:center;gap:var(--sp-1);min-height:var(--tap)}
+.rcsay{margin:0}
+.rccard .k-list,.rcck .k-list{margin:0}
+.rccard .k-row,.rcck .k-row{padding-left:0;padding-right:0}
+.k-row.rcrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(52px,.8fr) minmax(76px,.9fr)}
+.rcrow .k-label,.rcrow .k-sub{white-space:normal;overflow:visible;text-overflow:clip}
+.rcrow .rcval{text-align:right;font-size:var(--fs-sm)}
+.rcband{width:100%;height:16px;display:block}
+.rctrack{stroke:var(--fg);stroke-opacity:.15;stroke-width:1}
+.rcband:not(.rcacross) .rcrange{fill:var(--fg);fill-opacity:.32}
+.rcfat:not(.rcacross) .rcrange{fill:var(--acc);fill-opacity:.85}
+.rcacross .rcrange{stroke:var(--fg);stroke-opacity:.35;stroke-width:.8}
+.rchbg{fill:var(--fg);fill-opacity:.12}
+.rchl{stroke:var(--fg);stroke-opacity:.55;stroke-width:1.6}
+.rczero{stroke:var(--fg-3);stroke-width:1}
+.rctick{stroke:var(--fg);stroke-width:2.2;stroke-linecap:round}
+.rccard .rcphoto{display:inline-flex;align-items:center;gap:var(--sp-2);align-self:flex-start;min-height:var(--tap)}
+.rcfoot{margin:0}
+.rcinfos{display:flex;flex-direction:column;gap:var(--sp-3)}
+.rcinfo{margin:0}
 .bfchart{margin-top:var(--sp-3)}
 .bflegend{display:flex;flex-wrap:wrap;gap:var(--sp-3);margin-top:var(--sp-2);font-size:var(--fs-xs);color:var(--fg-2)}
 .bfkey{display:inline-flex;align-items:center;gap:var(--sp-1,4px)}
@@ -4826,11 +4851,10 @@ input[data-sug]{color:var(--ph)!important;font-weight:400!important}
 .k-bar:not(:has(>:not(.k-idle))){background:transparent;border-top-color:transparent;pointer-events:none}
 /* With the keyboard up (iOS lays it over the page) the page gets the
    keyboard's height at its end, so its last line can still be scrolled above
-   the bar; 0 otherwise. */
+   the bar; 0 otherwise. That alone is the room: the bar stands on the keyboard
+   and, scrolled to the end, sits in its own place after the last row, so no
+   row under it needs a margin of its own (kbReveal lifts a focused field). */
 body.k-hasbar main{padding-bottom:max(var(--kbh,0px),var(--kbhold,0px))}
-/* With the keyboard up the bar stands on it and covers the last rows: the content ends the bar's height
-   earlier (--kbbar, kit.js vvSync; 0 with the keyboard down), so they can scroll out from under it. */
-.k-screen.has-bar>:has(+.k-bar){margin-bottom:var(--kbbar,0px)}
 /* Nothing moves sideways. overflow-y:auto on its own turns overflow-x to auto
    as well (CSS computes the other axis that way), and iOS then lets a finger
    drag a whole sheet, page or search sideways and bounce it back. Every

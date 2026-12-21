@@ -71,7 +71,7 @@ function marks(){
     const P=await boot({lang,seed:'none',state:SIGN,page:{viewport:{width:w,height:h},deviceScaleFactor:1}});
     if(!P){console.log('SKIP: playwright is not installed here');process.exit(0)}
     await wire(P.page,W); await P.page.evaluate(()=>applyTheme());
-    await P.screen("TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWBUSY={};CREW='chats'",'.crewseg');
+    await P.screen("TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWBUSY={};crewSet('chats')",'.crewseg');
     await P.page.waitForFunction(()=>CREWDATA.chats!=null&&CREWDATA.friends!==undefined,null,{timeout:8000}).catch(()=>{});
     await P.page.evaluate(()=>render());
     await P.page.waitForFunction(()=>document.querySelectorAll('.cl-dot').length>=6&&document.querySelectorAll('.cl-face .fava.hasimg').length>=2,null,{timeout:8000}).catch(()=>{});

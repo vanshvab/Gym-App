@@ -443,6 +443,10 @@ const CONTROLS=[
    do:"NAV=[];TAB='prog';render();document.querySelectorAll('.k-seg [role=tab]')[3].click()",
    read:"({v:viewOf('stats.scope',''),g:scopeOf('stats.scope',STATS_SCOPES,'gym')})",
    also:x=>is(x.g,'run','the screen\'s getter did not read the stored mode')},
+  {name:'Friends on its Friends tab, tapped on the pinned Feed / Chats / Friends / Together switch',
+   do:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};TAB='me';NAV=[{screen:'crew',params:{}}];render();document.querySelector('.crewseg [role=tab][data-i=\"2\"]').click()",
+   read:"({v:viewOf('crew.tab',''),g:crewTab()})",
+   also:x=>is(x,{v:'friends',g:'friends'},'the Friends screen did not open on the tab chosen before the reload')},
   /* Location (ui/screen-location.js, docs/redesign/location.md): the city picked from the list, the friends switch, a stored offers off */
   {name:'Location: Bergen picked in the city search',
    do:"NAV=[{screen:'loc',params:{}}];render();locFindCity();LOC_CITIES=[[3161732,'Bergen',60.39,5.32,'NO','\u0411\u0435\u0440\u0433\u0435\u043d',294]];locPickCity(3161732)",
@@ -543,6 +547,12 @@ const CONTROLS=[
       the choice is kept for when the pictures come. */
    also:x=>{is([x.k,x.f,x.p],['fact','square','off'],'the stored choices');
      is(x.g,[x.g[3]?'fact':'photo','square',false,x.g[3]],'the sheet\'s getter did not read the stored choices')}},
+  {name:'the period of «Body composition» on Body, 12 weeks picked from its chip (Ivan, 21 Dec: version 3)',
+   /* the owner's two real tape check-ins (tape-ivan.json) so the card is drawn */
+   do:"ST.profile.sex='m';ST.profile.height=181;ST.profile.ms=(ST.profile.ms||[]).concat([{date:addDays(today(),-14),neck:41,abdomen:86,waist:84},{date:addDays(today(),-50),neck:42,abdomen:87,waist:84}]);save();"+
+      "NAV=[];go('body');render();document.querySelector('#rccard .rcper').click();[...document.querySelectorAll('#scrim .rcopt')][3].click()",
+   read:"({v:ST.settings.view['recomp.per'],r:rcPer()})",
+   also:x=>is(x,{v:12,r:12},'the getter did not read the stored period')},
   /* "How was your day" on the finish screen (ui/screen-finish.js wellBlock): an answer is kept the moment it is
      tapped — there is no confirm button to lose it behind (Ivan, 21 Dec). */
   {name:'energy, tapped on the finish screen\'s "How was your day"',

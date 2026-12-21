@@ -18,7 +18,7 @@ function viewHealth(){
   const cb=(k,html,o)=>cardBlock(k,html,Object.assign({tab:'health'},o));
   return uiTitle(esc(t('nd.tabHealth')))+uiBlocks([healthToday(),(typeof cycleRow==='function'?cycleRow():''),bs(cb('ms',bodyDue(),{dep:1})),
     cb('rec',recoverySection(true)),cb('rec',healthFolds(),{dep:1}),
-    bs(bodyWeight(),'hweight'),bs(cb('ms',bodyTape(),{set:'cedMsSet()'})),bs(cb('fat',bodyFat())),bs(cb('bp',bodyPhotos())),bs(cb('ms',bodyRemind(),{dep:1}),'hremind'),cedFoot('health')])+cedBar('health');
+    bs(bodyWeight(),'hweight'),bs(cb('ms',bodyTape(),{set:'cedMsSet()'})),bs(cb('fat',bodyFat())),bs(cb('fat',bodyRecomp(),{dep:1})),bs(cb('bp',bodyPhotos())),bs(cb('ms',bodyRemind(),{dep:1}),'hremind'),cedFoot('health')])+cedBar('health');
 }
 
 /* The day strip "Today" (Ivan, 20 Dec, variant C of the second round: «мені подобається варіант C,

@@ -36,7 +36,7 @@ async function wire(page,W,calls,override){
   });
 }
 const SIGNIN=u=>`CL().token=${JSON.stringify(u.token)};CL().user={handle:${JSON.stringify(u.handle)},name:${JSON.stringify(u.handle)}};`;
-const CARDS="TAB='crew';CREW='invites';CREWDATA={};NAV=[]";
+const CARDS="TAB='crew';crewSet('invites');CREWDATA={};NAV=[]";
 const statusOf=(W,who)=>(W.DB.db.prepare("SELECT g.status FROM invite_guests g JOIN users u ON u.id=g.user_id WHERE u.handle=?").get(who)||{}).status;
 
 (async function(){
