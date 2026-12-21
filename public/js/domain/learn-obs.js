@@ -97,7 +97,7 @@ const lrnHits=(en,k)=>{const ex=exById(en.exId);return!!(ex&&!en.rec&&lrnLifts(e
 const lrnSkipped=(m,w,k)=>{const S=m.skip&&m.skip[w];return !!(S&&(!k||(S.mus||[]).indexOf(k)>=0))};
 const lrnPauseWeeks=m=>(Array.isArray(m.pauseWeeks)?m.pauseWeeks:[]).length;
 function lrnBlockObs(m,k){
-  const ss=ST.sessions.filter(s=>s.mesoId===m.id&&s.week>=1&&!isDeload(m,s.week)&&
+  const ss=ST.sessions.filter(s=>s.mesoId===m.id&&s.week>=1&&!isDeload(m,s.week)&&!s.peak&&
     (s.entries||[]).some(en=>lrnHits(en,k)&&workSets(en).length));
   if(!ss.length)return{obs:[],skip:null};
   let all=0,rir=0;
@@ -195,7 +195,7 @@ function lrnBlockWeeks(m){
   if(m.plain)return{obs:[],skip:null};
   const ended=isEnded(m), done=ended||mesoFinished(m);
   if(!done)return{obs:[],skip:null};
-  const ss=ST.sessions.filter(s=>s.mesoId===m.id&&s.week>=1&&!isDeload(m,s.week));
+  const ss=ST.sessions.filter(s=>s.mesoId===m.id&&s.week>=1&&!isDeload(m,s.week)&&!s.peak);
   if(!ss.length)return{obs:[],skip:null};
   const share=lrnShare(ss);
   if(share<LRN.rirShare)return{obs:[],skip:'rir',share};
@@ -233,7 +233,7 @@ function learnWeeks(){
    Week-1 volume is what the plan held for the muscle (plannedDirect), and
    the answer is what the engine did with week 2 and how week 2 went. */
 function lrnBlockStart(m,k){
-  const all=ST.sessions.filter(s=>s.mesoId===m.id&&(s.week===1||s.week===2)&&
+  const all=ST.sessions.filter(s=>s.mesoId===m.id&&(s.week===1||s.week===2)&&!s.peak&&
     (s.entries||[]).some(en=>lrnHits(en,k)&&workSets(en).length));
   const w1=all.filter(s=>s.week===1), w2=all.filter(s=>s.week===2);
   if(lrnSkipped(m,1,k)||lrnSkipped(m,2,k))return{obs:[],skip:'skipped'};
@@ -287,7 +287,7 @@ function learnStart(k){
 const lrnTime=s=>typeof s.started==='number'&&isFinite(s.started)?s.started:new Date(s.date+'T12:00:00').getTime();
 function lrnEasy(s){
   const m=s.mesoId&&(ST.mesos||[]).find(x=>x.id===s.mesoId);
-  return!!(m&&isDeload(m,s.week));
+  return!!(m&&isDeload(m,s.week))||!!s.peak;                // a peak for a record (plan-peak.js) is not an ordinary week either
 }
 function lrnRecoveryPairs(k){
   const ss=(ST.sessions||[]).filter(s=>!lrnEasy(s)&&(s.entries||[]).some(en=>lrnHits(en,k)&&workSets(en).length))

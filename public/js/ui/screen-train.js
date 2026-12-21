@@ -82,6 +82,8 @@ function viewTrainBody(m){
     '<p class="tiny muted" style="margin:7px 0 0">Половина сетів і повторів, вага першого тижня; у другій половині тижня — половина ваги. '+
     'Розвантаження — частина програми, не пауза в ній.</p></div>';
 
+  /* A peak that is on stands above the days it changes (ui/plan-peak-screen.js). */
+  if(peakOn(m))h+='<div id="peakrow">'+uiList([peakRow(m)])+'</div>';
   h+='<div class="sectitle">Дні</div><div class="stack">';
   let doneN=0;
   const recIdx=(!fin&&w===cur)?weekRecDay(m,w).day:-1;
@@ -113,6 +115,8 @@ function trainManage(m,w){
   return'<div id="trainmanage"><div class="sectitle">'+esc(t('train.manage'))+'</div>'+uiList([
     uiRow({pic:uiPic('meso'),label:'План і обʼєм',onclick:"go('mesoEdit',{id:'"+m.id+"'})",chev:true,rawSub:true,
       sub:t('train.planLine',{n:sets,name:m.name||''})}),
+    /* Peak for a record (ui/plan-peak-screen.js): its state, the test date the moment it moves. */
+    peakOn(m)?null:peakRow(m),
     uiRow({pic:uiPic('barbell'),label:'Вправи',onclick:"go('exList')",chev:true,rawSub:true,
       sub:own?t('train.exSubOwn',{n:CAT.length,c:own}):t('train.exSub',{n:CAT.length})}),
     /* new design: all activities live in Analytics · Overall only (Ivan, 11 Dec; ia.md 3.1 №10) */
@@ -397,12 +401,18 @@ function newSetFor(tk,w){
    it like any other session. `m` may be a plan that was never stored. */
 function beginDay(m,dayIdx,week,off){
   const day=m.days[dayIdx], dl=isDeload(m,week), st=m.mus||{}, groups=slotGroups(day.slots);
-  const entries=day.slots.map((sl,si)=>{
-    const ex=exById(sl.exId), ks=ex?ex.pri:[];
+  /* A peak for a record is on (domain/plan-peak.js): the chosen lifts take their
+     week of the peak, every other slot half its sets. Never on a workout off plan. */
+  const pk=off?null:peakOf(m), pkK=pk?peakWeekOf(pk,today()):0, pkDay=pkK?peakDay(m,pk,dayIdx,pkK,today()):null;
+  const entries=day.slots.map((sl0,si)=>{
+    const pd=pkDay&&pkDay[si];
+    if(pd&&pd.peak)return peakEntry(pd,si,groups);
+    const sl=sl0, ex=exById(sl.exId), ks=ex?ex.pri:[];
     const rec=!dl&&ks.some(k=>st[k]&&st[k].rec==='due');            // RP recovery session for this muscle
     const back=!dl&&ks.some(k=>st[k]&&st[k].resume&&st[k].resume.week===week&&st[k].resume.day===dayIdx);
     const tk=exTrack(ex), timed=!trackHasReps(tk), ts=trackSlot(tk);
     let n=plannedSets(m,dayIdx,si,week); if(rec)n=Math.max(1,Math.ceil(n/2));
+    if(pd&&!dl)n=pd.sets;                                              // the rest of a peak week: half the sets
     /* One block, whatever the plan says: a warm-up done three times with a
        rest between is not a warm-up. */
     if(!trackHasSets(tk))n=1;
@@ -444,12 +454,23 @@ function beginDay(m,dayIdx,week,off){
     {id:uid(),date:today(),started:Date.now(),mesoId:null,week:0,dayIdx:0,fb:soreFb,
       off:{from:m.name||'',day:dayBare(day.name)},dayName:dayBare(day.name),title:{off:true,name:dayBare(day.name)},
       entries,plan:planSnapshot(entries),rest:null,restOwn:true,fin:{}}:
-    {id:uid(),date:today(),started:Date.now(),mesoId:m.id,week,dayIdx,fb:soreFb,
+    {id:uid(),date:today(),started:Date.now(),mesoId:m.id,week,dayIdx,fb:soreFb,peak:pkK||undefined,peakOf:pkK?pk.start:undefined,
     dayName:'D'+(dayIdx+1)+' · '+dayBare(day.name)+' · '+(dl?'DELOAD':'W'+week),title:{n:dayIdx+1,name:dayBare(day.name),w:week,dl:!!dl},entries,plan:planSnapshot(entries),rest:null,restOwn:true,fin:{}};
   /* The warm-up and cool-down blocks, after the plan snapshot: they are not
      the plan's, and the snapshot's rows are matched by slot index. */
   wcApply(ST.draft);
   VW=null;LOGY=0;save();openLog();
+}
+
+/* A chosen lift on a day of its peak: the week's sets at the week's load, and the
+   single first in the third week (domain/plan-peak.js peakWork). */
+function peakEntry(pd,si,groups){
+  const wk=pd.work, tk=exTrack(exById(pd.exId)), sets=[];
+  /* `gw`: the app chose these loads (validate.js, judgeSet 7) — a peak's 107.5 is not a typo on a 10 kg step */
+  if(wk.top)sets.push(Object.assign(newSetFor(tk,wk.top.w),{reps:wk.top.reps,gw:wk.top.w,as:{w:true,reps:true}}));
+  for(let i=0;i<wk.sets;i++)sets.push(Object.assign(newSetFor(tk,wk.w),{reps:wk.reps,gw:wk.w,as:{w:true,reps:true}}));
+  return{exId:pd.exId,src:si,sets,note:'',rest:PEAK_REST_SEC,hint:t('peak.hint',{pct:Math.round(wk.pct*100)}),ss:groups[si],rec:false,peak:1,
+    tgt:{w:wk.w,reps:wk.reps,rir:wk.rir,lo:wk.reps,hi:wk.reps,sec:null}};
 }
 
 /* A workout with nothing in it and no plan behind it: exercises are added as
@@ -1643,6 +1664,7 @@ function finishSession(update){
   const say=!!m&&rows.some(r=>!quiet[r.why]);
   if(!res.saved)toast('Не вдалось зберегти — пам’ять браузера заповнена');
   else if(m&&mesoFinished(m))toast('Блок завершено',{kind:'event',icon:'flame',sub:tr('Розвантаження позаду — час планувати наступний')});
+  else if(d.peak==='test')toast(t('peak.done'),{kind:'event'});   /* the peak is over, the plan whole again (domain/plan-peak.js) */
   else if(!say)toast(res.routine?'Тренування збережено, програму оновлено':'Тренування збережено');
   if(say){
     let h='<h3>Тренування збережено</h3>'+(res.routine?'<p class="muted sm">Програму оновлено змінами з цього тренування.</p>':'')+
@@ -1952,6 +1974,7 @@ function draftTitle(d){
   const T=d.title;
   if(!T||typeof T!=='object')return d.dayName||'—';
   if(T.empty)return t('train.emptyTitle',{date:fmtD(d.date)});
+  if(T.peak)return t('peak.sessName');
   const name=dayBare(T.name);
   if(T.off)return t('plans.offLogTitle',{name});
   return T.dl?t('train.logTitleDl',{n:T.n,name}):t('train.logTitle',{n:T.n,name,w:T.w});

@@ -295,7 +295,7 @@ function lastPerf(exId,beforeId){
   }).sort((a,b)=>a.date<b.date?1:(a.date>b.date?-1:(b.started||0)-(a.started||0)));
   if(!ss.length)return null;
   const s=ss[0],en=exEntryOf(s,exId,e=>!e.rec&&workSets(e).length);   /* every entry of it that session (audit T10) */
-  return{date:s.date,week:s.week,entry:en,top:topSet(en,s.date)};
+  return{date:s.date,week:s.week,entry:en,top:topSet(en,s.date),peak:!!s.peak};
 }
 /* ---------- "last time", set by set ----------
    Ivan, 20 Dec: «було б гарно щоб памʼятало і звичайні сети і warmup і інші
@@ -558,7 +558,11 @@ function suggestLoad(exId,m,w,o){
   const cap=b.reps+rir;                            // reps to failure at the last load
   let reps=clamp(b.reps,lo,hi);
   /* The ceiling is this movement's own once the log has enough to say so. */
-  const hi5=L0*(1+lc.cap), lo9=L0*0.9;
+  /* After a peak (domain/plan-peak.js) the last top set is a heavy single or
+     triple, far from the reps the plan works in: the way back down is all of
+     Epley's, not ten per cent of it — 144 kg once is 118 kg for 6 with 2 in
+     reserve, where the floor would have asked for 130. */
+  const hi5=L0*(1+lc.cap), lo9=p.peak?0:L0*0.9;
   const raw=clamp(L0*(30+cap)/(30+reps+t),lo9,hi5);
   let nw=W(raw);
   /* The cap is five per cent of the LOAD, and it has to survive the rounding.
@@ -575,7 +579,7 @@ function suggestLoad(exId,m,w,o){
      assisted machine a smaller number on the stack is a heavier set. */
   let Ln=Lof(nw);
   if(Ln>L0+0.01)return R(nw,reps,t,'up');
-  if(Ln<L0-0.01)return R(nw,reps,t,'down');
+  if(Ln<L0-0.01)return p.peak&&typeof peakLoadWhy==='function'?Object.assign(R(nw,reps,t,'peak'),{why:peakLoadWhy()}):R(nw,reps,t,'down');
   const want=Math.round(cap-t);                    // reps at the same load that leave t in reserve
   const atStep=()=>{const s=stepUpW(b.w);return R(s,clamp(Math.round((30+cap)*L0/Math.max(0.1,Lof(s))-30-t),lo,hi),t,'top')};
   if(want>hi)return atStep();
@@ -776,6 +780,10 @@ function resumeAfterRecovery(m,k,at,mrvWeek){
 function applyFeedback(m,sess){
   const out=[]; if(!m||!(sess.week>=1))return out;
   plainExtend(m,sess.week+1);                       // a plain plan always has the week these answers are for
+  /* A week of a peak (domain/plan-peak.js) is deliberately light everywhere but
+     the lifts being peaked: half the sets is not a muscle asking for fewer, and
+     heavy triples are not a stimulus to add sets for. It moves no set count. */
+  if(sess.peak)return out;
   m.mus=m.mus||{};
   const w=sess.week, d=sess.dayIdx, dl=isDeload(m,w);
   const fb=sess.fb||{}, perf=dl?{}:perfByMuscle(m,sess);
@@ -877,6 +885,8 @@ function commitSession(d,o){
   /* Newest first, also when the date was moved back. */
   let at=ST.sessions.findIndex(s=>s.date<=d.date); if(at<0)at=ST.sessions.length;
   ST.sessions.splice(at,0,d);
+  /* The record test of a peak ends the block, and the plan is whole again (domain/plan-peak.js). */
+  if(d.peak==='test'&&typeof peakFinish==='function')peakFinish(d);
   const report=m?applyFeedback(m,d):[];
   ST.draft=null;
   return{report,saved:save(),meso:m||null,routine,changes};
