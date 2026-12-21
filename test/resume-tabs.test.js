@@ -1,17 +1,18 @@
 /* "The beta threw me from Health to Sport" (Ivan, 11 Dec; claude/qa/bug-2026-12-11-health-to-sport.md).
 
-   Every tab of the beta and of the classic design is opened by a tap, the page
-   is really reloaded five minutes later, and the app must open the same tab.
-   Then a cold start (more than 30 minutes): the beta opens Health, its first
-   tab (Ivan's decision, 11 Dec); the classic opens the gym, as before.
+   Every tab is opened by a tap, the page is really reloaded five minutes
+   later, and the app must open the same tab. Then a cold start (more than 30
+   minutes) opens Health, the first tab (Ivan's decision, 11 Dec). Since 15 Dec
+   there is one design (Ivan: «старого дизайну не повинно бути взагалі ні в
+   кого»): an account that still carries newDesign false from the days of the
+   switch gets the very same tabs and the very same cold start.
 
    The lists of tabs below are written out by hand, not read off the registry:
    a tab added or dropped there must be noticed here. */
 const {boot,must}=require('./probe.js');
 const T0=Date.parse('2026-12-07T14:00:00+01:00');
 const MIN=60000;
-const BETA=['health','train','food','prog','me'];
-const CLASSIC=['train','food','strat','prog','me'];
+const TABS5=['health','train','food','prog','me'];
 let pass=0,fail=0;
 function t(n,f){return Promise.resolve().then(f).then(function(){console.log('PASS '+n);pass++},function(e){console.log('FAIL '+n+': '+e.message);fail++})}
 function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error(m+': got '+x+', expected '+y)}
@@ -38,12 +39,12 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       ST.settings.newDesign=nd;save();NAV=[];render();window.scrollTo(0,0)},nd);
     await pg.waitForTimeout(400);
     eq(await pg.evaluate(function(){return TABS.filter(function(x){return x.restore}).map(function(x){return x.id})}),
-       nd?BETA:CLASSIC,'the restorable tabs of the '+(nd?'beta':'classic design'));
+       TABS5,'the restorable tabs, newDesign '+nd);
   };
 
   for(const nd of [true,false]){
-    const name=nd?'beta':'classic';
-    for(const id of (nd?BETA:CLASSIC)){
+    const name=nd?'one design':'one design, a stored newDesign false';
+    for(const id of TABS5){
       await t(name+': '+id+' → reload → '+id,async function(){
         await design(nd);
         await pg.evaluate(function(id){setTab(id)},id);
@@ -53,16 +54,16 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
         eq(await tab(),id,'after the reload');
       });
     }
-    await t(name+': a cold start opens '+(nd?'Health':'the gym'),async function(){
+    await t(name+': a cold start opens Health',async function(){
       await design(nd);
       await pg.evaluate(function(){setTab('food')});
       await pg.waitForTimeout(500);
       await reload(T0+40*MIN);
-      eq(await tab(),nd?'health':'train','after 40 minutes');
+      eq(await tab(),'health','after 40 minutes');
     });
   }
-  /* A tab the design no longer has (Strategy in the beta) is no place: cold. */
-  await t('beta: a saved Strategy place opens Health, not a blank',async function(){
+  /* A tab the design no longer has (the old Strategy tab) is no place: cold. */
+  await t('a saved Strategy place opens Health, not a blank',async function(){
     await design(true);
     /* written before the app's scripts run, so the leaving page's pagehide cannot overwrite it */
     await pg.addInitScript(function(rec){try{if(!sessionStorage.getItem('strat-rec')){sessionStorage.setItem('strat-rec','1');localStorage.setItem('overhuman.ui',rec)}}catch(e){}},
