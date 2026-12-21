@@ -22,6 +22,13 @@
    Control keys are read in English, on an iPhone 13, so a missing translation
    cannot hide one. `--report` prints what was found.
 
+   A list drawn from reference data — the exercise catalogue, the countries —
+   is one control, not one per entry: its rows (DATA_ROWS below) are keyed
+   as the list ("screen|list|rows: exercise"), so a movement added to or
+   renamed in the catalogue does not read as a control removed or added.
+   The row's own key is still read, only to keep the keys committed before
+   this was in place covered; it is never added to the baseline.
+
    Not covered, said plainly: a screen the fixture cannot open (a sheet that
    needs something the demo lifter has not got) is skipped here exactly as it
    is in the lint, and a control that appears only in a state the fixture does
@@ -37,7 +44,15 @@ const RENAMES=path.join(__dirname,'ui-inventory.renames.json');
 const PERMIT=/^дозвіл Івана, \d{4}-\d\d-\d\d$/;
 const GROW=process.argv.includes('--grow'), REPORT=process.argv.includes('--report');
 
-/* Runs inside the page. Returns the keys of every visible control in a layer. */
+/* Rows that are entries of reference data, not controls of their own: one key per list (its role), so the data
+   can change. sel is matched on the control itself; name is the list's name in the key. */
+const DATA_ROWS=[
+  {sel:'.exrow',name:'rows: exercise'},                         // a movement of the catalogue (exList, search, pick, swap)
+  {sel:'[onclick^="locPickCountry("]',name:'rows: country'}       // the country search of Location
+];
+
+/* Runs inside the page. Returns the keys of every visible control in a layer; a row of reference data
+   (o.rows) gives its list's key, and its own key goes to `data:`-prefixed keys the caller keeps apart. */
 function INV(o){
   try{document.getAnimations().forEach(function(a){try{a.finish()}catch(e){}})}catch(e){}
   const out={};
@@ -76,6 +91,8 @@ function INV(o){
     if(!vis(e))return;
     /* a clickable wrapper around real buttons is not itself a control */
     const k=o.screen+'|'+roleOf(e)+'|'+nameOf(e);
+    const row=(o.rows||[]).find(function(d){return e.matches(d.sel)});
+    if(row){out[o.screen+'|list|'+row.name]=1;out['data:'+k]=1;return}
     out[k]=1;
   });
   return Object.keys(out);
@@ -86,7 +103,7 @@ async function collect(){
   if(!P)return null;
   const pg=P.page; await pg.addScriptTag({content:'window.__INV='+INV.toString()});
   await pg.addScriptTag({content:'window.__OFF='+fs.readFileSync(path.join(__dirname,'fixtures','real','off-products.json'),'utf8')});
-  const found=new Set(), broken=[];
+  const found=new Set(), data=new Set(), broken=[];
   let shell=false;
   /* The exercise list shows 60 rows and "show more" for the rest, so a movement added to the catalogue pushes
      later ones onto page two: they have not gone, but the first page alone no longer shows them. The list is
@@ -113,19 +130,19 @@ async function collect(){
       await pg.waitForTimeout(sheet?140:260);
       const keys=await pg.evaluate(function(o){
         const root=document.querySelector(o.root)||document.getElementById('view');
-        let k=window.__INV({root:root,screen:o.screen});
+        let k=window.__INV({root:root,screen:o.screen,rows:o.rows});
         /* what a screen docks into the app bar (segDock: its pinned switch, its pinned row) is that screen's */
-        const dock=!o.sheet&&document.getElementById('barSeg');if(dock&&dock.children.length)k=k.concat(window.__INV({root:dock,screen:o.screen}));
+        const dock=!o.sheet&&document.getElementById('barSeg');if(dock&&dock.children.length)k=k.concat(window.__INV({root:dock,screen:o.screen,rows:o.rows}));
         if(o.shell){const sh=document.querySelectorAll('nav.tabbar,#appbar,.appbar');
-          sh.forEach(function(n){k=k.concat(window.__INV({root:n,screen:'shell'}))})}
+          sh.forEach(function(n){k=k.concat(window.__INV({root:n,screen:'shell',rows:o.rows}))})}
         return k;
-      },{root:sheet?'#scrim':(S.root||'#view'),screen:S.id,shell:!shell,sheet:sheet});
-      shell=true; keys.forEach(function(k){found.add(k)});
+      },{root:sheet?'#scrim':(S.root||'#view'),screen:S.id,shell:!shell,sheet:sheet,rows:DATA_ROWS});
+      shell=true; keys.forEach(function(k){if(k.startsWith('data:'))data.add(k.slice(5));else found.add(k)});
     }catch(e){broken.push(S.id+': '+String(e.message).slice(0,80))}
     if(sheet)await pg.evaluate(function(){if(SHEET)closeSheet()});
   }
   const errors=P.errors.slice(); await P.close();
-  return {found,broken,errors};
+  return {found,data,broken,errors};
 }
 
 function committedBase(){
@@ -133,10 +150,12 @@ function committedBase(){
   catch(e){return null}                       // first commit of the file, or no git
 }
 
-/* The judgement, kept apart from the browser so it can be tested on its own. */
-function judge(base,found,head,renames){
+/* The judgement, kept apart from the browser so it can be tested on its own. `data` are the own keys of rows of
+   reference data (DATA_ROWS): they keep a key committed before the lists were keyed as one covered, and are never
+   new (their list's key is). */
+function judge(base,found,head,renames,data){
   const tail=function(k){return k.slice(k.indexOf('|')+1)};
-  const here=new Set(found.map(tail));
+  const here=new Set(found.concat(data||[]).map(tail));
   /* A removal is the same entry with "removed": true in place of "to" — Ivan's yes, dated, and the reason in his
      words ("why"). It excuses exactly that key and nothing else. */
   const okRemoval=function(r){return r&&r.removed===true&&!('to' in r)&&PERMIT.test(String(r.allowed||''))&&String(r.why||'').trim().length>0};
@@ -176,6 +195,14 @@ async function main(){
     if(judge(base,less,null,[{from:'a|button|Delete',removed:true,allowed:'дозвіл Івана, 2026-12-14'}]).gone.length!==1)throw new Error('a removal with no reason was accepted');
     if(judge(['a|button|Delete','b|button|Close','a|button|Save'],['a|button|Save'],null,rm).gone.join()!=='b|button|Close')throw new Error('a removal excused another control');
   });
+  await t('the judge: a row of reference data is its list, never a key of its own; a row key committed before still counts',async function(){
+    const base=['ex|button|Ab Wheel','ex|list|rows: exercise'];
+    const r=judge(base,['ex|list|rows: exercise'],null,[],['ex|button|Ab Wheel','ex|button|Zercher Squat']);
+    if(r.gone.length)throw new Error('a committed row key present as data was reported gone: '+r.gone);
+    if(r.fresh.length)throw new Error('a data row was offered for the baseline: '+r.fresh);
+    if(judge(base,['ex|list|rows: exercise'],null,[],[]).gone.join()!=='ex|button|Ab Wheel')throw new Error('a committed row key found nowhere was not caught');
+    if(judge(base,[],null,[],['ex|button|Ab Wheel']).gone.join()!=='ex|list|rows: exercise')throw new Error('a list whose rows are all gone was not caught');
+  });
   const R=await collect();
   if(!R){console.log('SKIP no browser');console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0)}
   const found=[...R.found].sort();
@@ -187,7 +214,7 @@ async function main(){
   }
   const base=fs.existsSync(BASE)?JSON.parse(fs.readFileSync(BASE,'utf8')):[];
   const renames=fs.existsSync(RENAMES)?JSON.parse(fs.readFileSync(RENAMES,'utf8')):[];
-  const J=judge(base,found,committedBase(),renames);
+  const J=judge(base,found,committedBase(),renames,[...R.data]);
   await t('every rename carries Ivan\'s yes and its new name is in the app',async function(){
     if(J.badRenames.length)throw new Error(J.badRenames.join('; '));
   });
@@ -208,4 +235,4 @@ async function main(){
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 }
 if(require.main===module)main();
-module.exports={judge,INV};
+module.exports={judge,INV,DATA_ROWS};
