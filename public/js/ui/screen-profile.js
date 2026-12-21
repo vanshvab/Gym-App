@@ -532,6 +532,8 @@ function viewSetId(keep){
     '<div id="avamod" aria-live="polite">'+(typeof avaModLine==='function'?avaModLine():'')+'</div>'+
     meIdentity(keep)+
     '<button class="btn block primary holds" id="p_save" style="margin-top:12px" hidden onclick="saveProfile()">'+esc(tr('Зберегти зміни'))+'</button>'+
+    /* The owner's admin panel: drawn only after the server said this account is the owner (ui/screen-admin.js). */
+    (typeof adminRow==='function'?adminRow():'')+
     (signedIn()?'<button class="btn block ghost danger" style="margin-top:12px" onclick="signOutAsk()">'+esc(tr('Вийти з акаунта'))+'</button>'+
       /* Deleting the account sits right under signing out, the one place for both (Ivan, 21 Dec), where
          App Store review and a person both look for it: Settings → Profile (ui/screen-erase.js). */
