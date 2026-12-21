@@ -109,7 +109,7 @@ function dfillCard(d){
   if(d!==today())return'';
   const plan=dfillPlan(d); if(!plan)return'';
   let h='<div class="card dfcard" id="dfcard"><div class="dfhead"><h3>'+esc(t('food.fillTitle'))+'</h3>'+
-    '<button type="button" class="dfib" aria-label="'+esc(t('food.fillHow'))+'" onclick="dfillInfo()">'+icon('info',18)+'</button></div>';
+    '<button type="button" class="dfib" aria-label="'+esc(t('food.fillHow'))+'" onclick="dfillInfo()">'+uiInfoGlyph()+'</button></div>';
   if(plan.state==='off')h+='<p class="dfwhy">'+esc(t(plan.why==='skip'?'food.fillWhySkip':plan.why==='one'?'food.fillWhyOne':'food.fillWhyProtein'))+'</p>';
   (plan.slots||[]).forEach(function(s){
     const rows=plan.rows.filter(function(r){return r.slot===s.id}); if(!rows.length)return;
