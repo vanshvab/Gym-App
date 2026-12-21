@@ -112,12 +112,13 @@ GARMIN_CAPTURE = "0"
 # "1" lets workouts go to the watch through the Training API - only after the request body
 # is written against the portal specification (docs/GARMIN.md). Both environments.
 GARMIN_TRAINING_ON = "0"
-# The account that acts on reports between people (worker/safety.js): sees them
-# under Friends > Reports and removes the content or dismisses the report.
-# A SECRET, not a var, in both accounts:
-#   npx wrangler secret put OWNER_EMAIL
-#   npx wrangler secret put OWNER_EMAIL --env legacy
-# Unset, it is hello@overhuman.app (worker/safety.js isOwner).
+# The owner: the one account that acts on reports between people (worker/safety.js)
+# and opens the admin panel (worker/admin.js). Its users.id, as a SECRET, never a var,
+# in both accounts:
+#   npx wrangler secret put OWNER_USER_ID
+#   npx wrangler secret put OWNER_USER_ID --env legacy
+# Unset or empty, nobody is the owner: the reports queue answers 403 and every admin
+# route the unknown-path 404 (worker/admin.js roleOf). OWNER_EMAIL is no longer read.
 
 # AI_IMPORT_KEY is a secret, never a var:
 #   npx wrangler secret put AI_IMPORT_KEY
@@ -224,12 +225,13 @@ GARMIN_CAPTURE = "0"
 # "1" lets workouts go to the watch through the Training API - only after the request body
 # is written against the portal specification (docs/GARMIN.md). Both environments.
 GARMIN_TRAINING_ON = "0"
-# The account that acts on reports between people (worker/safety.js): sees them
-# under Friends > Reports and removes the content or dismisses the report.
-# A SECRET, not a var, in both accounts:
-#   npx wrangler secret put OWNER_EMAIL
-#   npx wrangler secret put OWNER_EMAIL --env legacy
-# Unset, it is hello@overhuman.app (worker/safety.js isOwner).
+# The owner: the one account that acts on reports between people (worker/safety.js)
+# and opens the admin panel (worker/admin.js). Its users.id, as a SECRET, never a var,
+# in both accounts:
+#   npx wrangler secret put OWNER_USER_ID
+#   npx wrangler secret put OWNER_USER_ID --env legacy
+# Unset or empty, nobody is the owner: the reports queue answers 403 and every admin
+# route the unknown-path 404 (worker/admin.js roleOf). OWNER_EMAIL is no longer read.
 
 [env.legacy.ai]
 binding = "AI"
