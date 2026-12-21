@@ -195,6 +195,26 @@ t('"сир" brings a cheese first, never a raw food ("сирий" begins with "�
   const rows=c.foodMatches('сир',c.FOOD_BASE).slice(0,5).map(id);
   if(!rows.every(r=>/cottage|cheddar|mozz|feta|parmesan|creamch|ricotta/.test(r)))throw new Error(rows.join())});
 
+/* Ivan, 21 Dec: "cheese" and "ost" brought cottage cheese first, and "melk"
+   put milk chocolate second. Worked out by hand: for "cheese" every cheese
+   named "… cheese" scores the same and the list's order decided; cottage
+   cheese is another food (data/foods.js FOOD_SEARCH.apart), so it now comes
+   after every plain cheese. For "melk", "Melk 2 %" holds the word whole and
+   first, "Skummet melk" whole; milk chocolate ("Melkesjokolade") is another
+   food and comes after every milk. */
+const rows=(q,n)=>c.foodMatches(q,c.FOOD_BASE).slice(0,n).map(id);
+for(const q of ['cheese','ost'])t('"'+q+'" brings a plain cheese first, cheddar (Norvegia), and every cottage cheese after the plain ones',()=>{
+  const r=rows(q,20);
+  if(r[0]!=='cheddar')throw new Error(r.join());
+  const lastPlain=Math.max(...r.map((x,i)=>/^(cheddar|feta|parmesan|mozz)/.test(x)?i:-1));
+  const firstCott=r.findIndex(x=>/^cottage/.test(x));
+  if(firstCott>=0&&firstCott<lastPlain)throw new Error(r.join());
+});
+t('"melk" never puts milk chocolate in the top two: semi-skimmed, then skimmed',()=>{
+  const r=rows('melk',2);
+  if(r.join()!=='milk-2,milk-0')throw new Error(r.join());
+});
+
 /* Nothing is offered as found that is another food. */
 t('a Russian or Ukrainian word for a food the base does not have is not dropped to show another: "подсолнечное масло" shows no butter',()=>{
   const r=shown('подсолнечное масло',[]).map(id);if(r.length)throw new Error(r.join())});
