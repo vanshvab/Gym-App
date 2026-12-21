@@ -123,6 +123,7 @@ public/
 | `domain/recovery.js` | Відновлення в часі: ночі годинника поруч із тренуваннями й їжею |
 | `domain/learn.js` | Самонавчання, модель: байєсівське оновлення MRV на мʼяз. Чисте |
 | `domain/learn-obs.js` | Докази з блоків і рішення людини (`ST.learn.dec` з `at`) |
+| `domain/learn-cut.js` | Strength on a cut: main lifts falling while the weight drops → the next slower diet pace (`cutStrength`, S146) |
 | `domain/coach.js` | Правила над усім вищим. Жодної поради без даних під нею |
 | `domain/explain.js` | Бриф вердикту правила для пояснення ШІ — лише те, що правило порахувало |
 | `domain/weekly.js` | Тижневий звіт за правилами з власних записів |
