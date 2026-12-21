@@ -1105,7 +1105,7 @@ function startPlan(o){
      would flatten the author's ramp. */
   const written=days.some(d=>d.slots.some(s=>Array.isArray(s.wk)&&s.wk.length));
   if(!plain&&!written)applyLearnedStarts(m);
-  if(o.idle){m.active=false;m.run={s:'off',at:Date.now()};ST.mesos.push(m)}
+  if(o.idle){m.active=false;m.run={s:'off',at:stampAt()};ST.mesos.push(m)}
   else activateMeso(m);
   onboard().done=true;
   return{ok:true,meso:m,saved:save()};

@@ -72,7 +72,7 @@ function openBuilder(from){newBuilder(from);mbKeep();go('mesoNew')}
    the whole state to storage per key is what makes a form feel slow. */
 function mbKeep(){
   if(!MB)return;
-  ST.planDraft={at:Date.now(),mb:JSON.parse(JSON.stringify(MB))};
+  ST.planDraft={at:stampAt(),mb:JSON.parse(JSON.stringify(MB))};
   save();
 }
 function mbDrop(){ST.planDraft=null;MB=null;save()}

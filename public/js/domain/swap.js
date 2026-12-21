@@ -289,15 +289,15 @@ function swapNote(from,to){
   if(!exById(from)||!exById(to)||from===to)return{ask:false};
   const p=ST.profile; if(!p.swapRun)p.swapRun={};
   const r=p.swapRun[from];
-  if(r&&r.to===to){r.n++;r.at=Date.now()}
-  else p.swapRun[from]={to:to,n:1,ask:null,at:Date.now()};
+  if(r&&r.to===to){r.n++;r.at=stampAt()}
+  else p.swapRun[from]={to:to,n:1,ask:null,at:stampAt()};
   save();
   const x=p.swapRun[from];
   return{ask:x.n>=SWAP_ASK_AT&&x.ask===null,to:to};
 }
 function swapAnswer(from,yes){
   const r=swapRun(from); if(!r)return;
-  r.ask=yes?'yes':'no';r.at=Date.now();save();
+  r.ask=yes?'yes':'no';r.at=stampAt();save();
 }
 /* The movement that stands in for `from` in every plan, or null. */
 function swapPermanent(from){

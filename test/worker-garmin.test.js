@@ -270,9 +270,9 @@ async function net(url,init){
     is((await W.call('POST','integrations/garmin/personal/pull',{days:1},owner)).status,429);is(NETLOG.length,0,'called Garmin during the back-off');
     PERSONAL429=false;
   });
-  await t('the owner\'s address is vanshvab@gmail.com unless configured',async()=>{
+  await t('the Personal API list is the service\'s own address unless configured',async()=>{
     const {garminConfig}=await import(require('path').join(__dirname,'..','worker','garmin.js'));
-    is(garminConfig({}).personalEmails,['vanshvab@gmail.com']);is(garminConfig({GARMIN_OWNER_EMAIL:'Old@X.no'}).personalEmails,['old@x.no'],'the old single address still counts');
+    is(garminConfig({}).personalEmails,['hello@overhuman.app']);is(garminConfig({GARMIN_OWNER_EMAIL:'Old@X.no'}).personalEmails,['old@x.no'],'the old single address still counts');
     is(garminConfig({GARMIN_PERSONAL_EMAILS:' a@x.no, B@x.no ,',GARMIN_OWNER_EMAIL:'old@x.no'}).personalEmails,['a@x.no','b@x.no'],'the list wins, trimmed, lower-case');is(garminConfig({GARMIN_STARTER_MAX_ACTIVE_USERS:'5000'}).cap,990,'the cap never above 990');
   });
   await t('erasing an account tells Garmin and leaves no Garmin row behind',async()=>{

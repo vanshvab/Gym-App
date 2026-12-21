@@ -69,7 +69,7 @@ function planLeaveCheck(m){
    deload is simply closed. The sessions stay as they are. */
 function planFinishEarly(m){
   if(planLeaveCheck(m).kind!=='finish')return false;
-  const st=planStatus(m), rec={s:'done',at:Date.now(),week:st.week,day:st.day,date:today()};
+  const st=planStatus(m), rec={s:'done',at:stampAt(),week:st.week,day:st.day,date:today()};
   for(let guard=0;!mesoFinished(m)&&guard<4;guard++){
     const w=mesoWeek(m);
     if(isDeload(m,w))closeWeek(m,w); else if(!endWeek(m,w))break;

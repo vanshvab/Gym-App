@@ -249,7 +249,7 @@ t('a stamped list stamps every record, and nothing is removed from it',function(
          file-wide search would pass a writer that forgot it. */
       if(!WRITE.test(line))return;
       const near=lines.slice(Math.max(0,i-6),i+10).join('\n');
-      if(!/\bat\s*[:=]\s*(Date\.now\(\)|now\b)/.test(near))unstamped.push(where);
+      if(!/\bat\s*[:=]\s*(Date\.now\(\)|stampAt\(\)|now\b)/.test(near))unstamped.push(where);
     });
   }
   ok(!bad.length,'a record is removed from a stamped list, which has no tombstone, so it comes back:\n   '+bad.join('\n   '));

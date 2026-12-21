@@ -131,7 +131,7 @@ function foodPatch(o){
 function editFood(id,o){
   const e=foodEntry(id), p=foodPatch(o);
   if(!e||!p)return null;
-  Object.assign(e,p,{at:Date.now()});
+  Object.assign(e,p,{at:stampAt()});
   save();
   return e;
 }
@@ -140,7 +140,7 @@ function editFood(id,o){
 function copyFood(id,o){
   const e=foodEntry(id), p=foodPatch(o);
   if(!e||!p)return null;
-  const c=Object.assign({},e,p,{id:uid(),at:Date.now()});
+  const c=Object.assign({},e,p,{id:uid(),at:stampAt()});
   ST.food.log.push(c);
   save();
   return c;
@@ -149,7 +149,7 @@ function copyFood(id,o){
    is already in the tombstones (and may be on the other device by now). */
 function restoreFood(e){
   if(!e||!foodAmountOk(e.g))return null;
-  const c=Object.assign({},e,{id:uid(),at:Date.now()});
+  const c=Object.assign({},e,{id:uid(),at:stampAt()});
   ST.food.log.push(c);
   save();
   return c;
@@ -180,7 +180,7 @@ function dishById(id){return id?(ST.food.custom||[]).find(function(x){return x.i
 function saveDish(f,id,extra){
   if(!f)return null;
   const own=ST.food.custom||[], old=dishById(id), ex=extra||{};
-  const d=Object.assign({},f,{id:old?old.id:(ex.id||uid()),at:Date.now()});
+  const d=Object.assign({},f,{id:old?old.id:(ex.id||uid()),at:stampAt()});
   if(ex.ph!=null)d.ph=ex.ph?1:0; else if(old&&old.ph!=null)d.ph=old.ph;
   ST.food.custom=[d].concat(own.filter(function(x){return x!==old&&!(x.id==null&&foodKey(x)===foodKey(d))})).slice(0,200);
   save();
@@ -188,7 +188,7 @@ function saveDish(f,id,extra){
 }
 function dupDish(id,name){
   const o=dishById(id); if(!o)return null;
-  const d=Object.assign(JSON.parse(JSON.stringify(o)),{id:uid(),at:Date.now(),name:String(name||o.name).slice(0,80)});
+  const d=Object.assign(JSON.parse(JSON.stringify(o)),{id:uid(),at:stampAt(),name:String(name||o.name).slice(0,80)});
   if(d.ph!=null)d.ph=0;                       // the picture stays on the dish it was taken for
   ST.food.custom=[d].concat(ST.food.custom||[]).slice(0,200);
   save();
@@ -393,19 +393,205 @@ function foldText(s){
     .replace(/ø/g,'o').replace(/æ/g,'ae').replace(/å/g,'a')
     .normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 }
-function foodMatches(q,list,hay){
-  /* Endings are dropped from longer words, so "варене", "варена" and
-     "варений" all find each other, and "cooked" finds "cook". */
-  const words=foldText(q).split(' ').filter(Boolean)
-    .map(function(w){return w.length>=6?w.slice(0,-2):(w.length===5?w.slice(0,-1):w)});
-  if(!words.length)return[];
-  const seen={}, out=[];
-  (list||[]).forEach(function(x){
-    const k=foodKey(x); if(seen[k])return;
-    const h=foldText(hay?hay(x):[x.name,x.en||'',x.no||'',x.k||'',x.brand||''].join(' '));
-    if(words.every(function(w){return h.indexOf(w)>=0})){seen[k]=1;out.push(x)}
+/* The search vocabulary (data/foods.js FOOD_SEARCH) with its words folded
+   the way a query is, built once. foods.js loads after this file, so it is
+   read when the first search runs, never at load. */
+let FSV=null;
+function foodVocab(){
+  if(FSV)return FSV;
+  /* Before foods.js has loaded there is nothing to keep: plain folding only. */
+  if(typeof FOOD_SEARCH==='undefined')return{fold:{},vowels:'aeiouy',translit:[],back:[],syn:[],apart:[]};
+  const V=FOOD_SEARCH;
+  FSV={fold:V.fold,vowels:V.vowels,translit:V.translit,back:V.back,syn:[],apart:[]};
+  const groups=function(l){return(l||[]).map(function(g){return g.split(' ').map(foodFold).filter(Boolean)})};
+  FSV.syn=groups(V.syn);FSV.apart=groups(V.apart);
+  return FSV;
+}
+/* The spelling two words are compared in: foldText, apostrophes gone ("кешʼю"
+   is one word), and the letters Ukrainian and Russian spell one word with
+   collapsed ("сыр" and "сир", "мёд" and "мед"). For comparing only. */
+function foodFold(s){
+  const f=foldText(String(s==null?'':s).replace(/['\u2019\u02bc`]/g,''));
+  const m=foodVocab().fold;
+  return f.replace(/[^\x00-\x7f]/g,function(ch){return Object.prototype.hasOwnProperty.call(m,ch)?m[ch]:ch});
+}
+/* Latin letters read as Ukrainian or Russian ("grechka" is "гречка"), and
+   Cyrillic read as English ("чікен" is "chiken"). '' when there is nothing to turn. */
+function foodTranslit(w,pairs){
+  let s=String(w||'');
+  (pairs||[]).forEach(function(p){s=s.split(p[0]).join(p[1])});
+  return s===w?'':s;
+}
+/* The other forms of one query word: the word without its ending (Ukrainian
+   cases, English and Norwegian plurals), the Cyrillic it spells when it was
+   typed in Latin, and every word its synonym group gives. Each carries how
+   much it is worth: the word as typed 1, its own stem .9, anything else .8.
+   `plain`: the word as it is spelt only, never read in the other alphabet. */
+function wordForms(w,plain){
+  const V=foodVocab(), out=[], has={};
+  const add=function(v,wt){if(v&&!(v in has)){has[v]=1;out.push({v:v,wt:wt})}};
+  const stems=function(x,wt){
+    const n=x.length;
+    if(/^[a-z]+$/.test(x)){
+      if(n>=5&&/ies$/.test(x))add(x.slice(0,-3)+'y',wt);
+      if(n>=5&&/(oes|ses|xes|ches|shes)$/.test(x))add(x.slice(0,-2),wt);
+      if(n>=4&&/s$/.test(x)&&!/ss$/.test(x))add(x.slice(0,-1),wt);
+    }
+    if(n>=6)add(x.slice(0,-2),wt);
+    if(n>=6&&!/^[a-z]+$/.test(x))add(x.slice(0,-3),wt);
+    if(n>=5)add(x.slice(0,-1),wt);
+    if(n===4&&V.vowels.indexOf(x[3])>=0)add(x.slice(0,-1),wt);
+  };
+  add(w,1);stems(w,.9);
+  if(!plain&&/^[a-z]{3,}$/.test(w)){const c=foodFold(foodTranslit(w,V.translit));if(c&&c!==w){add(c,.8);stems(c,.8)}}
+  /* Synonyms of the word and of each form found so far. */
+  out.slice().forEach(function(f){
+    V.syn.forEach(function(g){
+      if(!g.some(function(m){return m.length<=3?f.v===m:f.v.indexOf(m)===0}))return;
+      g.forEach(function(m){add(m,.8)});
+    });
   });
   return out;
+}
+/* How well one form fits one word of a name: the whole word 4, its
+   beginning 3, inside a compound ("melk" in "lettmelk") 1.5. A form of three
+   letters or fewer that is not the word as typed must be the whole word. */
+function formFit(f,h){
+  /* "almond" is the whole of "almonds", "oat" of "oats". */
+  if(h===f.v||h===f.v+'s'||h===f.v+'es')return 4*f.wt;
+  if(f.v.length<=3&&f.wt<1)return 0;
+  if(h.indexOf(f.v)===0)return 3*f.wt;
+  if(f.wt>=.9&&f.v.length>=3&&h.indexOf(f.v)>0)return 1.5*f.wt;
+  return 0;
+}
+/* A food's words, folded once and kept while its names stay the same. The
+   names it is called by come first; `k` (the other ways people say it) and
+   the brand count for a little less. */
+const FIDX=typeof WeakMap!=='undefined'?new WeakMap():null;
+function foodIndex(x,hay){
+  const main=hay?[hay(x)]:[x.name,x.en||'',x.no||''], more=hay?[]:[x.k||'',x.brand||''];
+  const sig=main.join('|')+'|'+more.join('|');
+  const old=FIDX&&FIDX.get(x); if(old&&old.sig===sig)return old;
+  const split=function(s){return foodFold(s).split(' ').filter(Boolean)};
+  const o={sig:sig,heads:[],whole:[],words:[],names:[]};
+  main.forEach(function(s){
+    const ws=split(s); if(!ws.length)return;
+    o.names.push({cyr:/[\u0400-\u04ff]/.test(s),ws:ws});
+    o.heads.push(ws[0]);
+    o.whole.push(ws.join(' '),foodFold(String(s).split(',')[0]));
+    ws.forEach(function(w){o.words.push([w,1])});
+  });
+  more.forEach(function(s){split(s).forEach(function(w){o.words.push([w,.85])})});
+  if(FIDX&&x&&typeof x==='object')FIDX.set(x,o);
+  return o;
+}
+/* The distinct words of a list, sorted, so a form finds the words it begins
+   by halving instead of by reading every food. The basic foods never change:
+   theirs is built once. */
+const FVOC=typeof WeakMap!=='undefined'?new WeakMap():null;
+function listVocab(list,items){
+  const fixed=FVOC&&items.length&&items.every(function(it){return it.x&&it.x.src==='base'});
+  const old=fixed&&FVOC.get(list); if(old&&old.n===items.length)return old;
+  const set=new Set();
+  items.forEach(function(it){it.ix.words.forEach(function(p){set.add(p[0])})});
+  const o={n:items.length,set:set,sorted:Array.from(set).sort()};
+  if(fixed)FVOC.set(list,o);
+  return o;
+}
+/* What each word of the list scores for one query word: the best of its forms. */
+function fitTable(forms,voc){
+  const t=new Map(), S=voc.sorted;
+  const put=function(w,s){if(s>(t.get(w)||0))t.set(w,s)};
+  forms.forEach(function(f){
+    [f.v,f.v+'s',f.v+'es'].forEach(function(w){if(voc.set.has(w))put(w,formFit(f,w))});
+    if(f.v.length<=3&&f.wt<1)return;
+    let lo=0,hi=S.length;
+    while(lo<hi){const mid=(lo+hi)>>1;if(S[mid]<f.v)lo=mid+1;else hi=mid}
+    for(;lo<S.length&&S[lo].indexOf(f.v)===0;lo++)if(S[lo]!==f.v)put(S[lo],formFit(f,S[lo]));
+    if(f.wt>=.9&&f.v.length>=3)S.forEach(function(h){if(h.indexOf(f.v)>0)put(h,formFit(f,h))});
+  });
+  return t;
+}
+/* How a query word fits a food: its best word, a word of `k` worth a little less. */
+function wordFit(table,ix){
+  let best=0;
+  for(const p of ix.words){const s=(table.get(p[0])||0)*p[1];if(s>best)best=s}
+  return best;
+}
+/* Every word of the query must be found, in any of its forms; the foods are
+   then ordered by how well: the name itself typed first ("рис" brings rice
+   before rice cakes, "egg" eggs before eggplant), then a name whose first
+   word is the query's first, then the words whole before the words begun,
+   and among equals the order of the list. In the list of basic foods, which
+   has no brands, a word that is no food and no typo of one ("tine
+   lettmelk", "barilla spaghetti") is left out, so the generic food is still
+   found; a word one typo away is not left out — "did you mean" corrects it. */
+function foodMatches(q,list,hay){
+  let words=foodFold(q).split(' ').filter(Boolean);
+  /* A lone letter beside other words is a brand's initial ("q lettmelk") or a
+     slip, never the food; a digit stays ("milk 1"). */
+  const long=words.filter(function(w){return w.length>1||/\d/.test(w)});
+  if(long.length)words=long;
+  if(!words.length)return[];
+  const forms=words.map(wordForms);
+  const items=[], seen={};
+  (list||[]).forEach(function(x,i){
+    const k=foodKey(x); if(seen[k])return; seen[k]=1;
+    items.push({x:x,i:i,ix:foodIndex(x,hay)});
+  });
+  const voc=listVocab(list,items), tables=forms.map(function(f){return fitTable(f,voc)});
+  const fits=items.map(function(it){return tables.map(function(t){return wordFit(t,it.ix)})});
+  let use=words.map(function(){return true});
+  const known=words.map(function(w,j){return fits.some(function(f){return f[j]>0})});
+  const latin=function(w){return /^[a-z0-9]+$/.test(w)};
+  const loose=words.length>1&&items.length&&items.every(function(it){return it.x&&it.x.src==='base'})&&known.some(Boolean)&&!known.every(Boolean);
+  if(loose){
+    let vocab=null;
+    use=words.map(function(w,j){
+      if(known[j])return true;
+      /* Only a word in Latin letters can be a brand here: a Ukrainian or
+         Russian word that names no basic food ("подсолнечное") is a food the
+         list does not have, and is not dropped to show another. */
+      if(!latin(w))return true;
+      if(w.length<3)return false;
+      vocab=vocab||foodWordList(items);
+      const m=distMemo(w);
+      return vocab.some(function(v){return wordDistM(w,v[0],m)<=sugCap(w)});
+    });
+  }
+  const qf=words.join(' ');
+  /* Another food made of this one: a name holding a word of an `apart` group
+     the query does not hold ("Cottage cheese" for "cheese", "Melkesjokolade"
+     for "melk") comes after the foods named by the query alone. The names
+     read are those in the query's alphabet (data/foods.js says why). */
+  const apart=foodVocab().apart.filter(function(g){
+    return!forms.some(function(fs){return fs.some(function(f){return g.some(function(m){return f.v.indexOf(m)>=0})})});
+  });
+  const qcyr=/[\u0400-\u04ff]/.test(String(q));
+  const other=function(ix){
+    let ns=ix.names.filter(function(n){return n.cyr===qcyr}); if(!ns.length)ns=ix.names;
+    return ns.some(function(n){return n.ws.some(function(w){return apart.some(function(g){return g.some(function(m){return w.indexOf(m)>=0})})})});
+  };
+  const rank=function(use){
+    const out=[];
+    items.forEach(function(it,n){
+      let s=0;
+      for(let j=0;j<words.length;j++){if(!use[j])continue;if(!fits[n][j])return;s+=fits[n][j]}
+      if(it.ix.whole.indexOf(qf)>=0)s+=6;
+      const first=forms[use.indexOf(true)]||[];
+      if(first.some(function(f){return f.wt>=.9&&it.ix.heads.some(function(h){return h===f.v||(f.wt===1&&h.indexOf(f.v)===0)})}))s+=1;
+      out.push({x:it.x,s:s,i:it.i,o:apart.length&&other(it.ix)?1:0});
+    });
+    out.sort(function(a,b){return a.o-b.o||b.s-a.s||a.i-b.i});
+    return out.map(function(o){return o.x});
+  };
+  let found=rank(use);
+  /* A word kept as a likely typo that "did you mean" cannot place either
+     ("tine" is one letter from "lime", but no food is called "lime yoghurt")
+     is a brand after all: the food is found without it. */
+  if(loose&&!found.length&&use.some(function(u,j){return u&&!known[j]&&latin(words[j])})&&!foodSuggest(q,list).foods.length)
+    found=rank(words.map(function(w,j){return known[j]||!latin(w)}));
+  return found;
 }
 /* ---------- "did you mean" ----------
    When nothing matches, the query is most often a typo ("грчка"), a word
@@ -414,61 +600,192 @@ function foodMatches(q,list,hay){
    names in every language, by edit distance (an adjacent swap counts as one)
    with a prefix allowed — "кури" finds "куряче" — and the foods whose names
    come closest are offered, with the corrected query when there is one.
-   Nothing is offered that is further than a typo away: one edit in a word
-   of up to five letters, two up to eight, three beyond. */
+   Nothing is offered that is further than a typo away (SUG_ONE below):
+   a food the base does not have is left to the shop search, not answered
+   with the nearest word ("granola" is not canola oil). The query is also
+   read in the other alphabet: "gerchka" as "герчка", "чікен" as "chiken". */
 const KB_EN='qwertyuiop[]asdfghjkl;\'zxcvbnm,.', KB_UK='\u0439\u0446\u0443\u043a\u0435\u043d\u0433\u0448\u0449\u0437\u0445\u0457\u0444\u0456\u0432\u0430\u043f\u0440\u043e\u043b\u0434\u0436\u0454\u044f\u0447\u0441\u043c\u0438\u0442\u044c\u0431\u044e';   // the Ukrainian layout, key for key (escaped: a keyboard, not a phrase)
 function kbSwap(s){
   return String(s).split('').map(function(ch){const lo=ch.toLowerCase();
     let i=KB_EN.indexOf(lo);if(i>=0)return KB_UK[i];i=KB_UK.indexOf(lo);return i>=0?KB_EN[i]:ch}).join('');
 }
-function editDist(a,b,cap){
-  const n=a.length,m=b.length; if(Math.abs(n-m)>cap)return cap+1;
-  let p2=null,p=[];for(let j=0;j<=m;j++)p.push(j);
-  for(let i=1;i<=n;i++){const c=[i];let lo=i;
-    for(let j=1;j<=m;j++){
-      let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));
-      if(p2&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,p2[j-2]+1);
-      c.push(v);if(v<lo)lo=v}
-    if(lo>cap)return cap+1;p2=p;p=c}
-  return p[m];
-}
-const sugCap=w=>w.length<=5?1:w.length<=8?2:3;
-/* How far one query word is from a name word: whole, or as its beginning. */
-function wordDist(q,w){
-  const cap=sugCap(q);
-  let d=editDist(q,w,cap);
-  if(w.length>q.length)d=Math.min(d,editDist(q,w.slice(0,q.length),cap));
+/* How many edits a typo may carry: one in a word of up to SUG_ONE letters,
+   two up to SUG_TWO, three beyond. Read on the other keyboard or in the other
+   alphabet, a word shorter than SUG_READ letters must be a food word
+   exactly; a mistyped beginning counts from SUG_BEGIN letters. */
+// @source S160
+const SUG_ONE=7, SUG_TWO=11, SUG_READ=6, SUG_BEGIN=5;
+const sugCap=w=>w.length<=SUG_ONE?1:w.length<=SUG_TWO?2:3;
+/* How far one query word is from a name word: whole, or as its beginning
+   (as many letters as were typed). One table answers both — the beginning is
+   a column of the whole word's — and its three rows are reused: a search
+   holds one word against a thousand on every letter typed, and new arrays
+   each time were most of the work. An adjacent swap counts as one edit. */
+let edRows=[new Int32Array(64),new Int32Array(64),new Int32Array(64)];
+function wordDist(a,b){
+  const cap=sugCap(a), n=a.length, m=b.length;
+  const whole=Math.abs(n-m)<=cap, pre=m>n;
+  if(!whole&&!pre)return cap+1;
+  /* The beginning may be a letter or two longer than what was typed:
+     "kyling" begins "kyllingbryst", one letter short of "kylling". */
+  const L=whole?m:Math.min(m,n+cap);
+  if(edRows[0].length<=L)edRows=[new Int32Array(L+16),new Int32Array(L+16),new Int32Array(L+16)];
+  let p2=edRows[0],p=edRows[1],c=edRows[2];
+  for(let j=0;j<=L;j++)p[j]=j;
+  for(let i=1;i<=n;i++){c[0]=i;let lo=i;const ai=a.charCodeAt(i-1);
+    for(let j=1;j<=L;j++){
+      const bj=b.charCodeAt(j-1);
+      let v=p[j]+1;const l=c[j-1]+1;if(l<v)v=l;const d=p[j-1]+(ai===bj?0:1);if(d<v)v=d;
+      if(i>1&&j>1&&ai===b.charCodeAt(j-2)&&a.charCodeAt(i-2)===bj&&p2[j-2]+1<v)v=p2[j-2]+1;
+      c[j]=v;if(v<lo)lo=v}
+    if(lo>cap)return cap+1;const t=p2;p2=p;p=c;c=t}
+  let d=cap+1;
+  if(whole&&p[m]<d)d=p[m];
+  /* A beginning is a guess at what is being typed, so a mistyped one counts
+     only from five letters: "сало" is not the start of "солодка", nor "кутя"
+     of "куряче", nor "борщ" of "борошно". */
+  if(pre)for(let j=n;j<=L;j++)if(p[j]<d&&(p[j]===0||n>=SUG_BEGIN))d=p[j];
   return d;
 }
+/* Every food's words: [folded, as written], at least two letters, kept
+   while its names stay the same. */
+const FWDS=typeof WeakMap!=='undefined'?new WeakMap():null;
+function foodWords(x){
+  const src=[x.name,x.en||'',x.no||'',x.k||'',x.brand||''].join(' ');
+  const old=FWDS&&FWDS.get(x); if(old&&old.src===src)return old.o;
+  const o=[];
+  src.toLowerCase().split(/[^\p{L}\p{N}\u02bc'\u2019]+/u).forEach(function(raw){
+    const v=foodFold(raw); if(v.length>=2)o.push([v,raw.replace(/['\u2019\u02bc]/g,'')])});
+  if(FWDS&&x&&typeof x==='object')FWDS.set(x,{src:src,o:o});
+  return o;
+}
+/* A query word's distance to each word it has been held against, kept
+   across the letters typed: "chiken" is compared once, not on every redraw. */
+const FDIST=typeof Map!=='undefined'?new Map():null;
+function distMemo(w){
+  let m=FDIST.get(w);
+  if(!m){if(FDIST.size>300)FDIST.clear();m=new Map();FDIST.set(w,m)}
+  return m;
+}
+function wordDistM(w,v,m){let d=m.get(v);if(d===undefined){d=wordDist(w,v);m.set(v,d)}return d}
+function foodWordList(items){
+  const seen={}, out=[];
+  items.forEach(function(it){foodWords(it.x).forEach(function(w){if(!seen[w[0]]){seen[w[0]]=1;out.push(w)}})});
+  return out;
+}
+let FSUG_IN=false;
 function foodSuggest(q,list){
-  const tries=[foldText(q),foldText(kbSwap(q))].filter(function(x,i,a){return x&&a.indexOf(x)===i});
+  const V=foodVocab(), raw=String(q||'');
+  /* The query as the other keyboard or the other alphabet would have typed
+     it, as written, each also held against the names letter by letter. */
+  const other=[kbSwap(raw).toLowerCase(),foodTranslit(foldText(raw),V.translit),foodTranslit(foldText(raw),V.back)];
+  const typed=foodFold(raw);
+  const tries=[typed].concat(other.map(foodFold)).filter(function(x,i,a){return x&&a.indexOf(x)===i});
+  /* Each food's words once, and each distance once per query word. */
+  const foods=[], seen={};
+  (list||[]).forEach(function(x){const k=foodKey(x);if(seen[k])return;seen[k]=1;foods.push({x:x,i:foods.length,words:foodWords(x)})});
   let best=null;
   tries.forEach(function(fq){
     const qw=fq.split(' ').filter(function(w){return w.length>=2});
     if(!qw.length)return;
-    const scored=[];const seen={};
-    (list||[]).forEach(function(x){
-      const k=foodKey(x); if(seen[k])return; seen[k]=1;
-      /* The folded word to compare, and the word as written to show. */
-      const words=[];
-      String([x.name,x.en||'',x.no||'',x.k||'',x.brand||''].join(' ')).toLowerCase().split(/[^\p{L}\p{N}]+/u).forEach(function(raw){
-        const v=foldText(raw); if(v.length>=2)words.push([v,raw])});
-      let total=0, fix=[];
-      for(const w of qw){
-        let d=sugCap(w)+1, at='';
-        for(const v of words){const e=wordDist(w,v[0]);if(e<d){d=e;at=v[1]}}
-        if(d>sugCap(w))return;
+    const memo=qw.map(distMemo);
+    const scored=[];
+    /* Read on the other keyboard or in the other alphabet, a short word
+       must then be a food word exactly: "sushi" read as «суші» is not a
+       typo of «сухі», "skyr" as «скир» not of «сир». */
+    const exact=fq!==typed;
+    foods.forEach(function(F){
+      let total=0; const fix=[];
+      for(let j=0;j<qw.length;j++){
+        const w=qw[j], cap=exact&&w.length<SUG_READ?0:sugCap(w);
+        let d=cap+1, at='';
+        for(const v of F.words){
+          const e=wordDistM(w,v[0],memo[j]);
+          if(e<d){d=e;at=v[1]}
+        }
+        if(d>cap)return;
         total+=d;fix.push(at);
       }
-      scored.push({x:x,d:total,fix:fix});
+      scored.push({x:F.x,i:F.i,d:total,fix:fix});
     });
-    scored.sort(function(a,b){return a.d-b.d||String(a.x.name).length-String(b.x.name).length});
-    if(scored.length&&(!best||scored[0].d<best.list[0].d))best={q:fq,list:scored};
+    /* Among equals the list's own order: the person's foods first, then the
+       basic foods as they are ordered (chicken breast before chicken broth). */
+    scored.sort(function(a,b){return a.d-b.d||a.i-b.i});
+    /* A reading in the other alphabet or on the other keyboard is itself a
+       change, so it counts one more than its letters: a typo in the
+       alphabet typed is preferred to an exact word in the other one
+       ("брокколі" is «броколі», not Norwegian "brokkoli"; "brocoli" is
+       broccoli, not «броколі»). */
+    const cost=scored.length?scored[0].d+(exact?1:0):0;
+    if(scored.length&&(!best||cost<best.cost))best={q:fq,list:scored,cost:cost};
   });
-  if(!best)return{fix:null,foods:[]};
+  if(!best){
+    /* No typo comes near. Read on the other keyboard it may simply be a
+       food under one of its names ("jdtc" is "овес", oats): that reading is
+       offered as the correction. (Not the other alphabet: read as Cyrillic,
+       an English word half-matches all sorts of Ukrainian ones.) */
+    if(!FSUG_IN){
+      FSUG_IN=true;
+      try{
+        const o=other[0];
+        if(o&&foodFold(o)!==foodFold(raw)){const m=foodMatches(o,list);if(m.length)return{fix:o,foods:m.slice(0,6)}}
+      }finally{FSUG_IN=false}
+    }
+    return{fix:null,foods:[]};
+  }
   const top=best.list[0], fix=top.fix.join(' ');
   /* Only the nearest: one edit further is already another food. */
   return{fix:fix&&foldText(fix)!==foldText(q)?fix:null,foods:best.list.filter(function(s){return s.d===top.d}).slice(0,6).map(function(s){return s.x})};
+}
+/* ---------- what the shop search is asked ----------
+   Open Food Facts matches the words it is sent and corrects nothing, so a
+   typo or the other keyboard reached it as typed and it answered with
+   nothing, or with the wrong products. The shop is asked what the person
+   meant, read the way this phone's search reads it:
+   - nothing on the phone matches as typed, and "did you mean" places it
+     (a typo, the other keyboard, the other alphabet): its correction —
+     "chiken" asks for "chicken", "uhtxrf" for "гречка";
+   - it matches, but a word in Latin letters names a food only as Ukrainian
+     or Russian typed in Latin ("grechka", "tvorog"): that word as the
+     foods spell it, in Cyrillic, the alphabet those packets are named in;
+   - anything else, a brand above all ("tine lettmelk", "granola"), as typed.
+   `list` is what the phone searched: the person's foods and the basic foods. */
+function foodShopQuery(q,list){
+  const raw=String(q==null?'':q).trim().replace(/\s+/g,' ');
+  if(!raw)return raw;
+  if(!foodMatches(raw,list).length){
+    const s=foodSuggest(raw,list);
+    return s.fix&&s.foods.length?s.fix:raw;
+  }
+  const items=[], seen={};
+  (list||[]).forEach(function(x){const k=foodKey(x);if(seen[k])return;seen[k]=1;items.push({x:x,ix:foodIndex(x)})});
+  const voc=listVocab(list,items), V=foodVocab();
+  const fits=function(forms){let y=false;fitTable(forms,voc).forEach(function(v){if(v>0)y=true});return y};
+  let spell=null;
+  /* Each Latin word: whether it is found as spelt, and its Cyrillic reading —
+     the food word that reading is, else the reading itself when only its
+     synonyms are found ("ovsyanka" is «овсянка»; the foods say «вівсянка»). */
+  const toks=raw.split(' ').map(function(tok){
+    const w=foodFold(tok);
+    if(!/^[a-z]{3,}$/.test(w))return{tok:tok};
+    const c=foodTranslit(w,V.translit), cf=c&&foodFold(c);
+    if(!cf||!fits(wordForms(w).filter(function(f){return/[^\x00-\x7f]/.test(f.v)})))return{tok:tok,own:fits(wordForms(w,true))};
+    /* A typo of a word in Latin letters is that word ("brocoli" is
+       broccoli), not its reading in Cyrillic. */
+    const own=fits(wordForms(w,true));
+    if(!own){const s=foodSuggest(tok,list);if(s.fix&&s.foods.length&&/^[\x00-\x7f]+$/.test(s.fix))return{tok:s.fix,own:true}}
+    /* the reading and its own stems, not its synonyms */
+    let best='', bs=0;
+    fitTable(wordForms(cf,true).filter(function(f){return f.wt>=.9}),voc)
+      .forEach(function(v,word){if(v>bs||(v===bs&&v>0&&word.length<best.length)){bs=v;best=word}});
+    if(best&&!spell){spell={};foodWordList(items).forEach(function(p){if(!(p[0] in spell))spell[p[0]]=p[1]})}
+    return{tok:tok,own:own,cyr:best?spell[best]||best:c};
+  });
+  /* Read in Cyrillic when some word is found only that way ("grechka");
+     then every word that has a Cyrillic reading goes with it ("kuryache
+     file" asks for «куряче філе»), and the rest stays as typed (a brand). */
+  if(!toks.some(function(t){return t.cyr&&!t.own}))return toks.map(function(t){return t.tok}).join(' ');
+  return toks.map(function(t){return t.cyr||t.tok}).join(' ');
 }
 /* A day split into the hours it was eaten in. Entries written before the log
    carried a clock, and every entry imported from another app, have no time at
@@ -565,7 +882,7 @@ function moveFood(id,mid,index){
    time again (mid and its place cleared as values, so the clearing travels). */
 function retimeFood(id,t){
   const e=(ST.food.log||[]).find(function(f){return f.id===id}); if(!e||!isFinite(t))return null;
-  e.t=clamp(Math.round(t),0,1439);e.mid=null;e.o=null;e.at=Date.now();
+  e.t=clamp(Math.round(t),0,1439);e.mid=null;e.o=null;e.at=stampAt();
   save();
   return e;
 }
@@ -577,7 +894,7 @@ function mealSet(id,patch){
   if(patch.name!==undefined)r.name=String(patch.name||'').trim().slice(0,40)||null;
   if(patch.t!==undefined&&isFinite(patch.t))r.t=clamp(Math.round(patch.t),0,1439);
   if(patch.off!==undefined)r.off=!!patch.off;
-  r.at=Date.now();
+  r.at=stampAt();
   save();
   return r;
 }

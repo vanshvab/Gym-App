@@ -151,6 +151,21 @@ He approved the edit mode («Обидва окей») and, on 21 Dec, shipping i
 - «Готово» has one `--sp-2` more bottom inset in edit mode so Food's day card line does not sit 7 px off it at
   664 px tall (layout-lint tight); it only holds for today's content.
 
+## A sheet pulled down closes (21 Dec)
+
+- Ivan, 21 Dec: «по свайпу даун не завжди закриває екран … Weekly Plans for Friends … swipe down не працює».
+- Cause: on a build before #224 the «Weekly plan for friends» switch (`cpShareSheet`) was a section of the Settings
+  *sheet*, so a pull down stepped up to Settings (ui/nav.js, «‹ Settings»), which looked like a pull that did
+  nothing. On main Settings is a screen and the pull closes the switch onto it at its scroll. The phone that
+  reported it was most likely still on the older cached build (the same day he wrote that the new design had not
+  arrived yet). No gesture defect on main: 50 sheets pulled with a real touch, clean and with a 3 px wiggle.
+- Regression: `test/sheet-pull-closes.test.js` + `-2` (real CDP touch; fails on 46408dd4f^, and with the close
+  in `dragToClose` taken out).
+- Open: a section whose «‹ …» link names another *sheet* still steps up on a pull (food When → Another time,
+  the RIR of a set → the set before) — that is the 11 Dec «One way back» rule; if Ivan wants a pull to close
+  everything, that is his call. The island (a toast) stands over the bottom of a short sheet and keeps a finger
+  that lands on it (his 15 Dec decision), so a pull started on a toast does not move the sheet.
+
 ## Boot on Settings: «The app is updating» with «Cannot access 'APPVER' before initialization» (P0, 21 Dec)
 
 - Cause: `app.js` drew the first screen (`render()`, boot) ~70 lines above `let APPVER=''`, and
@@ -165,6 +180,23 @@ He approved the edit mode («Обидва окей») and, on 21 Dec, shipping i
   signed in and out, opened as the restored place after a real reload. Fails with the old order.
 - Open: headless Chrome reported the old defect as "APPVER is not defined", which `brokenCode()` still
   counts as a version mismatch; only Safari's and Chrome's usual wording are recognised as our bug.
+
+## P0 briefs re-checked and closed (21 Dec)
+
+- `docs/team/p0/background-redraw.md` and `docs/team/p0/today-strip.md` were still listed as open; every point
+  re-checked on main 3727e48dc and both are marked **Status: CLOSED** in place (the README says how a brief is closed).
+  Root fix 54f48d2e0 (13 Dec: the sync loop, `syncShown`, `viewPut`/`viewMorph`); strip ff88e1475, 7b0db30e2, 87be45d24.
+- `test/background-steady.test.js` now runs iPhone SE and 13 side by side and holds each of the six screens for 15 s
+  of real time with the traced trigger armed and another device's revision merged in: no node new, no strip moved,
+  no section closed, no redraw at all, at most two fetches. Mutations each red: morph off, count not lowered, pull
+  redrawing with no change, a timer calling `render()`. It takes about 3 min (four browsers at once).
+- New `test/today-strip-steady.test.js`: theme and language changed in Settings keep the strip on its tile; a finger
+  swipe at 4× CPU costs 0 layouts and 0 style recalculations.
+- Seen while tracing, not changed: a Hevy import is not run through `fixTimedRecords` until the next boot or sync,
+  and a hand-built `ST.activities` is not sorted until a sync arrives; the first arrival then changes what is shown
+  once (one background redraw, nodes kept). The test lets one copy come back before it measures.
+- Open: the captures for Ivan (before a9cf4f8b2 / after 3727e48dc; Health, Food, Body) are with the coordinator.
+  Headless Chrome loads the photos from memory at once, so the reload in the before clip is counted, not seen.
 
 ## Access and privacy (20–21 Dec)
 
