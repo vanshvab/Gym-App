@@ -8,7 +8,7 @@ const {boot}=require('./probe.js');
 let pass=0,fail=0;
 async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
 function ok(c,m){if(!c)throw new Error(m||'not true')}
-const SEED="const c=CL();c.token='t';c.user={handle:'ivan',name:'Ivan'};TAB='crew';NAV=[];CREW='friends';CREWDATA.friends={friends:["+
+const SEED="const c=CL();c.token='t';c.user={handle:'ivan',name:'Ivan'};TAB='crew';NAV=[];crewSet('friends');CREWDATA.friends={friends:["+
  "{status:'accepted',handle:'oleksandr_volodymyrovych_2026',name:'Oleksandr Volodymyrovych Shevchenko-Kovalenko'},"+
  "{status:'accepted',handle:'bohdana_yaroslavivna_k',name:'Богдана Ярославівна Коваленко-Шевченко'},"+
  "{status:'accepted',handle:'maximilian_alexander_vo',name:'Maximilian Alexander von Hohenzollern'},"+

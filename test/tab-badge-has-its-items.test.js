@@ -104,7 +104,7 @@ const CASES=[
           TAB='me';NAV=[];CHAT=null;closeSheet&&closeSheet();render();
           const b=document.querySelector('[data-need="'+k+'"]');if(!b)return null;b.click();
           const top=NAV.length?NAV[NAV.length-1].screen:null;
-          return k==='learn'?[top]:[top,CREW];
+          return k==='learn'?[top]:[top,crewTab()];
         },k);
       }
       if(c.ms)taps.ms=await p.page.evaluate(function(){

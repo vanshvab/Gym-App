@@ -74,8 +74,8 @@ function overlaps(){
     if(!P){console.log('SKIP: playwright is not installed here');process.exit(0)}
     const calls=[]; await wire(P.page,W,calls);
     const open=async function(tab){
-      await P.screen(`TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWBUSY={};CREW='${tab}'`,'.crewseg');
-      await P.page.waitForFunction(()=>CREWDATA[CREW]!==undefined&&CREWDATA[CREW]!==null,null,{timeout:8000});
+      await P.screen(`TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWBUSY={};crewSet('${tab}')`,'.crewseg');
+      await P.page.waitForFunction(()=>CREWDATA[crewTab()]!==undefined&&CREWDATA[crewTab()]!==null,null,{timeout:8000});
       await P.page.waitForTimeout(150);
     };
 

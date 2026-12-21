@@ -37,7 +37,7 @@ function pulsePaint(changed){
   const a=document.activeElement, typing=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
   const top=NAV.length?NAV[NAV.length-1].screen:null;
   if(changed&&!typing&&!$('#scrim .sheetc')&&!CHAT&&((TAB==='me'&&!top)||top==='crew')){
-    if(top==='crew'&&CREWDATA[CREW]!==undefined)crewQuiet(CREW);
+    if(top==='crew'&&CREWDATA[crewTab()]!==undefined)crewQuiet(crewTab());
     else render();
   }
   appBadge();
@@ -53,7 +53,7 @@ function appBadge(){
    until the new one is here, so a refresh is never a flash of "Loading". */
 async function crewQuiet(k){
   const route={feed:'feed',friends:'friends',invites:'invites',chats:'messages'}[k];
-  try{const d=await api(route);CREWDATA[k]=d;if(CREW===k&&!CHAT)renderBg()}catch(e){}
+  try{const d=await api(route);CREWDATA[k]=d;if(crewTab()===k&&!CHAT)renderBg()}catch(e){}
 }
 /* What the poll found (data/pulse.js pulse): a banner inside the app for what
    is new since the last look — but not when a system notification has already

@@ -38,7 +38,7 @@ async function wire(page,W){
       "ST.settings.newDesign=false;ST.settings.newDesignAll=1;",page:{viewport:{width:dev[1],height:dev[2]}}});
     if(!A){console.log('SKIP: playwright is not installed here');process.exit(0)}
     await wire(A.page,W);
-    await A.screen("TAB='crew';CREW='friends';CREWDATA={};NAV=[]",'.crewseg');
+    await A.screen("TAB='crew';crewSet('friends');CREWDATA={};NAV=[]",'.crewseg');
     await A.page.waitForSelector('.crewrow',{timeout:8000});await A.page.waitForTimeout(500);
     await t(dev[0]+' '+lang+' '+theme+': text stays left of the actions, actions keep their size, nothing past the edge',async function(){
       const r=await A.page.evaluate(function(){
