@@ -43,6 +43,14 @@ const recs="({w:ST.water.ent.map(e=>e.id+':'+e.ml),ml:waterOf(today()),caf:caffe
     await p.tap(sel);
     is(await ev("viewOf('cards.edit','')")!=='',true,'still in edit mode after a tap on '+sel+' (a tap that lands on «Готово» ends it)');
   };
+  /* «Edit screen» is the page's last button, so it can sit just above the tab bar; the same move under load
+     (#299, CI shard 3/10: Food grew by the Fill the rest of the day card, and the tap missed it) is met the same
+     way — centred first, and the screen must be in edit mode after it. */
+  const edit=async()=>{
+    await pg.evaluate(()=>document.querySelector('.ced-foot .k-btn').scrollIntoView({block:'center'}));
+    await p.tap('.ced-foot .k-btn');
+    is(await ev("viewOf('cards.edit','')")!=='',true,'in edit mode after a tap on «Edit screen»');
+  };
   const reload=async()=>{await pg.reload({waitUntil:'load'});await pg.waitForTimeout(800)};
 
   await p.screen(FOOD+"viewSet('food.scope','log')",'#wcard');
@@ -58,14 +66,14 @@ const recs="({w:ST.water.ent.map(e=>e.id+':'+e.ml),ml:waterOf(today()),caf:caffe
       [1,0],'[edit buttons at the end, gears at the top or on Water/Caffeine]');
     is(await ev("(function(){var v=document.getElementById('view'),f=v.querySelector('.ced-foot');var last=null;v.querySelectorAll('button').forEach(function(b){if(b.offsetParent&&!b.closest('.k-bar'))last=b});return last===f.querySelector('.k-btn')})()"),
       true,'«Edit screen» is the last button on the page');
-    await p.tap('.ced-foot .k-btn');
+    await edit();
     is(await ev("[document.querySelector('#wcard .ced-set').getAttribute('aria-label'),document.querySelector('#cafcard .ced-set').getAttribute('aria-label')]"),
       [await ev("t('water.settings')"),await ev("t('food.cafSet')")],'Water and Caffeine reach their settings from the edit mode');
     await p.tap('.ced-done .k-btn');
   });
 
   await t('Water and Caffeine hidden with their eyes: after a reload neither is drawn, and every record is kept',async()=>{
-    await p.tap('.ced-foot .k-btn');
+    await edit();
     await eye('#wcard [data-card="water"]');
     await eye('#cafcard [data-card="caf"]');
     await p.tap('.ced-done .k-btn');
@@ -76,7 +84,7 @@ const recs="({w:ST.water.ent.map(e=>e.id+':'+e.ml),ml:waterOf(today()),caf:caffe
   });
 
   await t('in edit mode the hidden cards stay in place, dimmed, each with its eye to show it again',async()=>{
-    await p.tap('.ced-foot .k-btn');
+    await edit();
     is(await ev("[...document.querySelectorAll('#wcard>.ced-dim,#cafcard>.ced-dim')].length"),2,'the hidden cards are not drawn dimmed');
     is(await ev("[document.querySelector('#wcard [data-card=\"water\"]').getAttribute('aria-pressed'),document.querySelector('#cafcard [data-card=\"caf\"]').getAttribute('aria-pressed')]"),
       ['true','true'],'the eyes do not say hidden');
@@ -95,7 +103,7 @@ const recs="({w:ST.water.ent.map(e=>e.id+':'+e.ml),ml:waterOf(today()),caf:caffe
 
   await t('Body fat hidden on Health: gone from the screen, and no trace of it out of edit mode',async()=>{
     await p.screen("if(SHEET)closeSheet();NAV=[];TAB='health'",'#bfcard');
-    await p.tap('.ced-foot .k-btn');
+    await edit();
     await eye('[data-card="fat"]');
     must(await pg.$('.ced-off #bfcard'),'in edit mode the hidden block stays, dimmed');
     await p.tap('.ced-done .k-btn');

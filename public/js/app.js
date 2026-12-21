@@ -75,7 +75,7 @@ function viewFor(cur,ob){
     if(cur.screen==='adminSec')return viewAdminSec(cur.params);
     if(cur.screen==='chat'&&CHAT)return viewChat();
     if(cur.screen==='friend')return viewFriend(cur.params);   // a friend's profile (ui/crew-look.js)
-    if(cur.screen==='crew'){if(CHAT){CHAT=null;if(CREW==='chats')crewQuiet('chats')}}
+    if(cur.screen==='crew'){if(CHAT){CHAT=null;if(crewTab()==='chats')crewQuiet('chats')}}
     if(cur.screen==='crew')return uiBack()+uiTitle(esc(tr('Друзі')),{right:typeof crewHeadRight==='function'?crewHeadRight():''})+viewCrew();
     if(cur.screen==='athletes')return viewAthletes();
     if(cur.screen==='compete')return viewCompete();            // friend competitions (ui/screen-compete.js)
@@ -93,6 +93,7 @@ function viewFor(cur,ob){
     if(cur.screen==='peakPlan')return viewPeakPlan();
     if(cur.screen==='peakWeek')return viewPeakWeek();
     if(cur.screen==='peakTest')return viewPeakTest();
+    if(cur.screen==='peakDate')return viewPeakDate();
     /* the new design (beta): the two folded parts of Recovery, and one sport's history */
     if(cur.screen==='recPat')return viewRecPatterns();
     if(cur.screen==='recHow')return viewRecImprove();

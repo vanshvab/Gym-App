@@ -42,6 +42,7 @@ const ARRAYS={
   /* what the person ticked */
   'supps.stack':   'pick',
   'food.fav':      'pick',
+  'food.fillSkip': 'pick',
   'profile.gym.no':'pick',
   'profile.gym.have':'pick',
   'profile.sports':'pick',

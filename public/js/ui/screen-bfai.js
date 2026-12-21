@@ -313,3 +313,157 @@ async function bfaiRun(){
   }
   render();
 }
+
+/* ---------- «Body composition» on Body, under Body fat (Ivan, 21 Dec: version 3) ----------
+   One list on one grid: the name with "was → now" under it, a band with zero
+   on one vertical line, the number at the end — or "not visible yet" where
+   the band takes in zero (for the weight, "steady": zero is its answer). A
+   verdict sentence only when R6 holds (bfRecomp); otherwise, when nothing
+   shows, "not visible yet" with the next measurement and when it would show.
+   The period is a view choice (viewOf 'recomp.per'). (i) «How I calculate»
+   carries a line for every signal on the card (RC_SIGNALS). */
+const rcPer=()=>{const v=viewOf('recomp.per',6);return RC_PERIODS.indexOf(v)>=0?v:6};
+function rcPhaseStart(){const f=ST.food,p=f&&f.phase;return p&&typeof p.start==='string'?p.start:null}
+function rcReading(asOf){
+  const s=ST.profile||{}, sex=SEX(), minor=typeof pfAllowed==='function'&&pfAllowed(sex,typeof ageNow==='function'?ageNow():null)==='minor';
+  return bfRecomp({sex:sex,height:HEIGHT(),ms:s.ms,bw:s.bw,asOf:asOf||today(),per:rcPer(),phaseStart:rcPhaseStart(),
+    photos:minor?[]:bfaiList(),due:typeof msDue==='function'?msDue():null,every:typeof msSet==='function'?msSet().every:1});
+}
+const rcName=k=>t(k==='weight'?'body.rcWeight':k==='fat'?'body.rcFat':k==='lean'?'body.rcLean':k==='abdomen'?'body.rcAbdomen':k==='waist'?'body.rcWaist':'body.rcStrength');
+function rcVal(r,v){
+  return r.unit==='kg'?t('body.rcValKg',{v:uiSigned(v,1)}):r.unit==='pp'?t('body.rcValPp',{v:uiSigned(v,1)}):
+    r.unit==='cm'?t('body.rcValCm',{v:uiSigned(v,1)}):t('body.rcValPct',{v:uiSigned(v,0)});
+}
+function rcSub(r){
+  const f=v=>fmtNum(v,{minimumFractionDigits:1,maximumFractionDigits:1});
+  if(r.k==='weight'||r.k==='lean')return t('body.rcSubKg',{a:f(r.a),b:f(r.b)});
+  if(r.k==='fat')return t('body.rcSubPct',{a:f(r.a),b:f(r.b)});
+  if(r.k==='strength')return r.down?t('body.rcSubDown',{k:r.falling||1,n:r.n}):r.up?t('body.rcSubUp',{k:r.up,n:r.n}):t('body.rcSubHeld',{k:r.held,n:r.n});
+  const c=v=>fmtNum(v,{maximumFractionDigits:1});
+  return r.trend?t('body.rcSubCmN',{a:c(r.a),b:c(r.b),n:r.n}):t('body.rcSubCm',{a:c(r.a),b:c(r.b)});
+}
+/* The band on the row's own scale, zero always in the middle. Kilograms share one scale. */
+function rcBand(r,S,i){
+  const x=v=>Math.round((50+v/S*46)*10)/10, across=r.lo<=0&&r.hi>=0;
+  const lo=x(r.lo), hi=x(r.hi), w=Math.max(3,hi-lo), id='rch'+i;
+  const label=t('body.rcBandAria',{name:rcName(r.k),lo:rcVal(r,r.lo),hi:rcVal(r,r.hi),v:rcVal(r,r.d)});
+  return'<svg class="rcband'+(r.k==='fat'?' rcfat':'')+(across?' rcacross':'')+'" viewBox="0 0 100 16" preserveAspectRatio="none" role="img" aria-label="'+esc(label)+'">'+
+    (across?'<defs><pattern id="'+id+'" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" class="rchbg"/><line x1="0" y1="0" x2="0" y2="4" class="rchl"/></pattern></defs>':'')+
+    '<line class="rctrack" x1="2" x2="98" y1="8" y2="8"/>'+
+    '<rect class="rcrange" x="'+lo+'" y="4" width="'+w+'" height="8" rx="4"'+(across?' fill="url(#'+id+')"':'')+'/>'+
+    '<line class="rczero" x1="50" x2="50" y1="1" y2="15"/>'+
+    '<line class="rctick" x1="'+x(r.d)+'" x2="'+x(r.d)+'" y1="3" y2="13"/></svg>';
+}
+function rcRows(R){
+  const sc=u=>{const m=Math.max.apply(null,R.rows.filter(r=>(r.unit==='kg')===(u==='kg')&&(u==='kg'||r.unit===u)).map(r=>Math.max(Math.abs(r.lo),Math.abs(r.hi))));return Math.max(m*1.1,0.5)};
+  return R.rows.map(function(r,i){
+    const val=r.k==='weight'?(r.stall?t('body.rcSteady'):rcVal(r,r.d)):r.seen?rcVal(r,r.d):t('body.rcNotYet');
+    return uiRow({cls:'rcrow',label:rcName(r.k),sub:rcSub(r),rawSub:true,
+      end:rcBand(r,sc(r.unit),i)+'<span class="rcval'+(r.seen||r.k==='weight'&&!r.stall?' num':' dim')+'" data-k="'+r.k+'">'+esc(val)+'</span>'});
+  });
+}
+/* The sentence on top: a verdict, "not visible yet" with the dates, or nothing. */
+function rcHead(R){
+  const str=R.rows.find(r=>r.k==='strength'), fat=R.rows.find(r=>r.k==='fat'), ws=R.rows.find(r=>r.k===R.site);
+  if(R.verdict){
+    const s=uiSigned(str.d,0);
+    if(fat&&fat.seen&&fat.unit==='kg')return t('body.rcVerdict',{fat:uiSigned(fat.d,1),str:s});
+    return t(R.site==='abdomen'?'body.rcVerdictA':'body.rcVerdictW',{cm:uiSigned(ws.d,1),str:s});
+  }
+  return'';
+}
+function bodyRecomp(){
+  const R=rcReading(); if(!R)return'';
+  const per=rcPer(), perTxt=per==='phase'?t('body.rcPerPhase'):t('body.rcPerWeeks',{n:per});
+  let h='<div class="sectitle">'+esc(t('body.rcTitle'))+'</div><div class="card rccard" id="rccard">'+
+    '<div class="rchead"><b class="grow">'+esc(t('body.rcPeriod'))+'</b>'+
+    '<button type="button" class="pill rcper" aria-label="'+esc(t('body.rcPerAria',{p:perTxt}))+'" onclick="rcPerSheet()">'+esc(perTxt)+icon('down',14)+'</button>'+
+    uiInfo({label:t('body.rcInfoTitle'),onclick:'rcInfo()'})+'</div>';
+  const head=rcHead(R);
+  if(head)h+='<p class="sm rcsay" data-k="verdict">'+esc(head)+'</p>';
+  if(R.low){
+    h+='<p class="sm rcsay" data-k="low">'+esc(t('body.rcLow'))+(typeof msDue==='function'?' '+esc(t('body.rcNextDue',{date:fmtD(msDue())})):'')+'</p>';
+    if(R.next)h+='<p class="sm muted rcsay" data-k="next">'+esc(t('body.rcNextShow',{n:R.next.n,date:fmtD(R.next.date)}))+'</p>';
+    if(R.cheer)h+='<p class="sm rcsay" data-k="cheer">'+esc(t('body.rcCheer',{pct:fmtNum(Math.round(R.cheer.d)),n:R.cheer.n}))+'</p>';
+  }
+  h+=uiList(rcRows(R));
+  if(R.photo){
+    const w=R.photo.trend==='leaner'?'body.rcPhLeaner':R.photo.trend==='same'?'body.rcPhSame':R.photo.trend==='fuller'?'body.rcPhFuller':'body.rcPhUnclear';
+    h+='<button type="button" class="pill rcphoto" data-k="photo" onclick="go(\'bfai\')">'+icon('camera',14)+esc(t('body.rcPhoto',{from:fmtD(R.photo.from),to:fmtD(R.photo.to),trend:t(w)}))+icon('fwd',12)+'</button>';
+  }
+  if(R.low)h+=uiList([uiRow({label:t('body.rcTipsRow'),chev:true,onclick:'rcTips()',cls:'rctips'})]);
+  h+='<p class="tiny muted rcfoot">'+esc(t('body.rcFoot'))+'</p>';
+  return h+'</div>';
+}
+/* The period: a short choice, kept as a view (no typing, so a sheet). */
+function rcPerSheet(){
+  const cur=rcPer(), ps=rcPhaseStart();
+  const opts=RC_PERIODS.filter(p=>p!=='phase'||ps).map(p=>uiRow({label:p==='phase'?t('body.rcPerPhase'):t('body.rcPerWeeks',{n:p}),
+    sub:p==='phase'?t('body.rcPerSince',{date:fmtD(ps)}):'',rawSub:true,cls:'rcopt'+(p===cur?' on':''),attr:'aria-pressed="'+(p===cur)+'"',
+    end:p===cur?icon('check',18):'',onclick:'rcPerSet('+(p==='phase'?"'phase'":p)+')'}));
+  sheet('<h3>'+esc(t('body.rcPerPick'))+'</h3>'+uiList(opts));
+}
+function rcPerSet(p){viewSet('recomp.per',p);closeSheet();render()}
+/* «How I calculate»: a line for every signal the card or the check-in can show. */
+function rcInfoLines(){
+  return['band','zero','weight','fat','lean','waist','trend','strength','photo','verdict','low','next','cheer','tips','why','forecast','wait'].map(k=>RC_SIGNALS[k]);
+}
+function rcInfo(){
+  const line=k=>'<p class="sm rcinfo" data-k="'+k+'">'+esc(t(k))+'</p>';
+  /* the two abbreviations of these lines, each with its explanation one tap away, as the photo screen does for DEXA */
+  sheet('<h3>'+esc(t('body.rcInfoTitle'))+'</h3><div class="rcinfos">'+rcInfoLines().filter((k,i,a)=>a.indexOf(k)===i).map(line).join('')+line('body.rcInfoDexa')+
+    uiList([uiRow({label:t('body.rcWhat1rm'),pic:uiInfoGlyph(),chev:true,cls:'rcabbr',onclick:"abbrSheet('E1RM')"}),
+      uiRow({label:t('body.dexaWhat'),pic:uiInfoGlyph(),chev:true,cls:'rcabbr',onclick:"abbrSheet('DEXA')"})])+'</div>'+
+    uiBtn(t('body.rcInfoOk'),'closeSheet()','primary block'));
+}
+function rcTips(){
+  sheet('<h3>'+esc(t('body.rcTipsRow'))+'</h3>'+uiList(['body.rcTip1','body.rcTip2','body.rcTip3','body.rcTip4'].map(k=>uiRow({label:t(k),cls:'rctip'}))));
+}
+
+/* ---------- the check-in on a cut when the weight stands (Ivan, 21 Dec) ----------
+   When the model asks for fewer calories because the weight has not moved for
+   the 21 days of weightPace, the check-in says first why weight can stand
+   still (a cause only when the person's own data shows it), the same bands for
+   weight, waist and strength, and what two weeks of each choice would do —
+   from the energy model as it is, which this does not change. Three ways on:
+   keep, take, or wait a week and measure again. */
+function rcStalled(c){
+  if(!c||!c.phase||c.phase.kind!=='cut'||!(ST.food&&ST.food.goals&&c.kcal<ST.food.goals.kcal))return false;
+  const wp=typeof weightPace==='function'?weightPace():null;
+  if(!wp)return false;
+  return (wp.perWeek-RC_Z*wp.se<=0&&wp.perWeek+RC_Z*wp.se>=0)||Math.abs(wp.pct)<RC_STALL_PCT;
+}
+function rcWhy(){
+  const c=rcStallCause(today());
+  if(c&&c.k==='carbs')return{k:'carbs',text:t('body.rcWhyCarbs',{now:c.now,was:c.was})};
+  if(c&&c.k==='sleep')return{k:'sleep',text:t('body.rcWhySleep')};
+  if(SEX()==='f'&&typeof cycleIsWaterDay==='function'&&cycleIsWaterDay(today()))return{k:'cycle',text:t('body.rcWhyCycle')};
+  return{k:'water',text:t('body.rcWhyWater')};
+}
+function rcCheckBlock(c){
+  if(!rcStalled(c))return'';
+  const R=rcReading(), g=ST.food.goals, se=c.noise?c.noise.tdeeSe:0;
+  /* the weight row is the pace the check-in judged — weightPace's 21 days — not the card's period */
+  const wp=weightPace(), n=PACE_DAYS/7, wd=wp.perWeek*n, wsd=wp.se*n;
+  const wrow={k:'weight',d:wd,sd:wsd,lo:wd-RC_Z*wsd,hi:wd+RC_Z*wsd,a:wp.kg-wd/2,b:wp.kg+wd/2,unit:'kg',stall:true,seen:false};
+  const pick=[wrow].concat(R?R.rows.filter(r=>r.k===R.site||r.k==='strength'):[]);
+  const ws=pick.find(r=>r.k===(R&&R.site)), str=pick.find(r=>r.k==='strength');
+  const progress=rcIsRecomp(wrow,ws,str);   // the same R6 as the card, on the check-in's own weight
+  const weeks=Math.round(PACE_DAYS/7), why=rcWhy();
+  let h='<div class="card stack rcck" id="rcck"><b class="sm" data-k="'+(progress?'progress':'stood')+'">'+esc(t(progress?'body.rcCkProgress':'body.rcCkStood',{n:weeks}))+'</b>'+
+    '<p class="sm muted" data-k="why" data-why="'+why.k+'">'+esc(why.text)+'</p>';
+  if(pick.length)h+=uiList(rcRows({rows:pick}));
+  h+='<p class="sm" data-k="decide">'+esc(t('body.rcCkDecide',{d:uiSigned(c.kcal-g.kcal,0)}))+'</p>';
+  const ah=(kcal)=>{const a=rcAhead(kcal,c.tdee,se);return a?t('body.rcAhead',{lo:uiSigned(a.lo,1),hi:uiSigned(a.hi,1)}):''};
+  h+=uiList([
+    uiRow({label:t('body.rcKeep',{kcal:fmtNum(g.kcal)}),sub:ah(g.kcal),rawSub:true,chev:true,onclick:'rcCkKeep()',cls:'rcchoice',attr:'data-k="keep"'}),
+    uiRow({label:t('body.rcTake',{kcal:fmtNum(c.kcal)}),sub:ah(c.kcal),rawSub:true,chev:true,onclick:'checkInAccept()',cls:'rcchoice',attr:'data-k="take"'}),
+    uiRow({label:t('body.rcWait'),sub:t('body.rcWaitSub',{date:fmtD(addDays(today(),DIET.LOOP.minDays))}),rawSub:true,chev:true,onclick:'rcCkWait()',cls:'rcchoice',attr:'data-k="wait"'})]);
+  return h+'</div>';
+}
+function rcCkKeep(){skipCheckIn()}
+function rcCkWait(){
+  const d=addDays(today(),DIET.LOOP.minDays);
+  declineCheckIn(CK); CK=null; closeSheet();
+  toast(t('body.rcWaitToast',{date:fmtD(d)})); render();
+}

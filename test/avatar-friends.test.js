@@ -89,9 +89,9 @@ const SIGNIN=u=>`CL().token=${JSON.stringify(u.token)};CL().user={handle:${JSON.
     await B.page.waitForTimeout(600);
     return B.page.evaluate(function(){return[...document.querySelectorAll('.fava')].map(e=>{const i=e.querySelector('img');return i?i.src.split(',')[1]:'blank:'+(e.className.match(/\bag\d\b/)||[''])[0]+':'+(e.querySelector('svg.avasil')?'outline':'text '+e.textContent)})});
   };
-  await B.screen("TAB='crew';CREW='feed';CREWDATA={};NAV=[]",'.crewseg');
+  await B.screen("TAB='crew';crewSet('feed');CREWDATA={};NAV=[]",'.crewseg');
   const feed=await shows();
-  await B.screen("CREW='friends';CREWDATA={}",'.crewseg');
+  await B.screen("crewSet('friends');CREWDATA={}",'.crewseg');
   const friends=await shows();
   const want=kept.toString('base64');
   t('the friend\'s feed card shows his picture, byte for byte',function(){is(feed,[want])});
@@ -101,7 +101,7 @@ const SIGNIN=u=>`CL().token=${JSON.stringify(u.token)};CL().user={handle:${JSON.
   await A.page.evaluate("ST.profile.avatar=null;save();avaPush()");
   await A.page.waitForFunction(()=>ST.settings.avaSent==='',null,{timeout:8000});
   await B.page.reload({waitUntil:'load'});await B.page.waitForTimeout(700);
-  await B.screen("TAB='crew';CREW='friends';CREWDATA={};NAV=[]",'.crewseg');
+  await B.screen("TAB='crew';crewSet('friends');CREWDATA={};NAV=[]",'.crewseg');
   const gone=await shows();
   /* no photo: the outline on his gradient — avaTint('ivan'): h=h*31+code per letter (i105 v118 a97 n110) = 3244570, mod 8 = 2 */
   t('removed, and after a reload she sees the outline on his own gradient instead',function(){is(gone,['blank:ag2:outline'])});

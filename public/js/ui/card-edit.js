@@ -31,7 +31,7 @@ ICON.eyeOff='<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0
 
 /* Every key that can be hidden, with the string of its name. t* (tsore, tpain…) are tiles of Health's Today strip; no dot in a key: the sync flattens keys with dots. */
 const CARD_NAMES={ms:'cards.ms',fat:'cards.fat',bp:'cards.bp',rec:'cards.rec',
-  water:'cards.water',caf:'cards.caf',supp:'cards.supp'};
+  water:'cards.water',caf:'cards.caf',supp:'cards.supp',fill:'cards.fill'};
 /* the Today strip: tile id (screen-health.js HT_ORDER) -> its key; tiles not listed are core */
 const CARD_TILES={measure:'tmeasure',sore:'tsore',pain:'tpain',sleep:'tsleep',photos:'tphotos'};
 

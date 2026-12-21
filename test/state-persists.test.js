@@ -355,6 +355,12 @@ const CONTROLS=[
    do:"if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}NAV=[{screen:'log',params:{}}];render();const i=Math.max(0,ST.draft.entries.findIndex(e=>e.sets.some(s=>s.warm)));editRest(i);setRest(i,wheelVal('w_rest'),45)",
    read:"(ST.draft.entries.find(e=>e.wrest>0)||{}).wrest"},
 
+  /* Mini-sets (Ivan, 21 Dec): «+ mini-set» and its reps typed as the logger types them, and the hint put away. */
+  {name:'a mini-set under a ticked set, its reps, and the one-time hint put away',
+   do:"if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}NAV=[{screen:'log',params:{}}];const ei=1,en=ST.draft.entries[ei],si=en.sets.length-1,s=en.sets[si];s.w=90;s.reps=12;s.rir=1;s.done=true;save();render();miniHintDone();miniPlus(ei,si);miniVal(ei,si,0,'reps','4')",
+   read:"({h:ST.settings.miniHint,m:ST.draft.entries[1].sets.filter(function(x){return x.mini}).map(function(x){return x.mini})})",
+   also:x=>is(JSON.stringify(x),JSON.stringify({h:true,m:[[{w:90,reps:4}]]}),'hint away, one mini-set of 4 at 90')},
+
   /* The view choices. Each of these lived in a `let` at the top of its
      screen file until 7 December, so every one of them was gone the moment
      iOS stopped the app in the background — the same complaint as a
@@ -400,6 +406,22 @@ const CONTROLS=[
    do:"TAB='food';NAV=[];FDAY=null;render();const d=document.querySelector('#fd_week details.wrdet');if(d){d.open=true;wrDetToggle(d)}else wrDetToggle({open:true})",
    read:"viewOf('food.wrDet','0')",
    also:v=>{if(v!=='1')throw new Error('Day by day open is not what came back: '+v)}},
+  /* Fill the rest of the day (ui/day-fill.js, Ivan 21 Dec): an amount set on a row's wheel and Done, and a food
+     replaced from its sheet — the day's view choices, read back through the card's own getters */
+  {name:'Food: Fill the rest of the day, the yogurt set to 130 g on its wheel and a food replaced',
+   do:"dfillSetRow('n:greek yogurt',130,null,0);dfillSetSwap('n:rice','n:potato')",
+   read:"({g:dfillFixed(today())['n:greek yogurt'],s:dfillSwapsOf(today())['n:rice']})",
+   also:x=>is(x,{g:130,s:(function(s){let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)})('n:potato')},'the stored amount and replacement')},
+  /* v4 (Ivan, 21 Dec: «ця штука повинна бути опційною»): «Hide this card» in its (i) keeps off as a value */
+  {name:'Food: Fill the rest of the day hidden with Hide this card',
+   do:"dfillHide()",
+   read:"({v:ST.settings.cards.fill,on:cardOn('fill')})",
+   also:x=>is(x,{v:false,on:false},'the hidden card came back after a reload')},
+  /* the span the foods come from (Ivan, 21 Dec: «давати людині самому може обрати, за скільки днів»): its chip in the (i) */
+  {name:'Food: Fill the rest of the day reads foods from 28 days, chosen in its (i)',
+   do:"dfillInfo();[...document.querySelectorAll('#scrim .k-chip')].find(b=>/28/.test(b.textContent)).click();closeSheet()",
+   read:"({v:ST.settings.fillWin,g:dfillWinOf()})",
+   also:x=>is(x,{v:'28',g:'28'},'the chosen span after a reload')},
   {name:'Recovery: the period switched to a week',
    do:"recMode('week')",
    read:"RECP.mode",
@@ -443,6 +465,10 @@ const CONTROLS=[
    do:"NAV=[];TAB='prog';render();document.querySelectorAll('.k-seg [role=tab]')[3].click()",
    read:"({v:viewOf('stats.scope',''),g:scopeOf('stats.scope',STATS_SCOPES,'gym')})",
    also:x=>is(x.g,'run','the screen\'s getter did not read the stored mode')},
+  {name:'Friends on its Friends tab, tapped on the pinned Feed / Chats / Friends / Together switch',
+   do:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};TAB='me';NAV=[{screen:'crew',params:{}}];render();document.querySelector('.crewseg [role=tab][data-i=\"2\"]').click()",
+   read:"({v:viewOf('crew.tab',''),g:crewTab()})",
+   also:x=>is(x,{v:'friends',g:'friends'},'the Friends screen did not open on the tab chosen before the reload')},
   /* Location (ui/screen-location.js, docs/redesign/location.md): the city picked from the list, the friends switch, a stored offers off */
   {name:'Location: Bergen picked in the city search',
    do:"NAV=[{screen:'loc',params:{}}];render();locFindCity();LOC_CITIES=[[3161732,'Bergen',60.39,5.32,'NO','\u0411\u0435\u0440\u0433\u0435\u043d',294]];locPickCity(3161732)",
@@ -525,6 +551,13 @@ const CONTROLS=[
    do:"NAV=[];go('peak');peakPickToggle('s_bench_press');go('peakPlan');[...document.querySelectorAll('#pk-plan .k-chip')][0].click()",
    read:"({p:peakPicks(),w:peakWeeksPicked()})",
    also:x=>is(x,{p:['s_bench_press'],w:3},'the getters did not read the stored lift and weeks')},
+  /* Peak follow-up (Ivan, 21 Dec: «3 повторення, чи одне повторення може обрати людина»): the test type and its day,
+     picked before the start (the row below starts the plan with them), then the type changed once it runs */
+  {name:'Peak for a record: 3 reps and a later test day picked before the start',
+   do:"NAV=[];const m=ST.mesos.find(x=>x.active);m.peak=null;go('peakPlan');"+
+      "[...document.querySelectorAll('#pk-plan .k-chip')][3].click();go('peakDate');[...document.querySelectorAll('#pk-date .k-row:not(.pk-dim)')][1].click()",
+   read:"({r:peakRepsPicked(),d:peakDatePicked(),want:peakDateOptions(ST.mesos.find(x=>x.active),peakWeeksPicked(),today()).filter(o=>!o.guard)[1].date})",
+   also:x=>{is(x.r,3,'the getter did not read the stored test type');is(x.d,x.want,'the getter did not read the stored test day')}},
   {name:'Peak for a record: started, then the test morning postponed — the new date stands',
    /* a short night (330 min against about 470) so the morning asks; the first of the two buttons is Postpone */
    do:"NAV=[];const m=ST.mesos.find(x=>x.active);m.peak=null;go('peakPlan');peakStartTap();"+
@@ -533,6 +566,10 @@ const CONTROLS=[
       "m.peak=Object.assign({},m.peak,{test:today()});save();go('peakTest');document.querySelector('#pk-test .pk-two button').click()",
    read:"(function(){const p=peakOf(ST.mesos.find(x=>x.active));return p&&{test:p.test,want:addDays(today(),3),from:p.moved&&p.moved.from,today:today(),why:p.moved&&p.moved.why,lifts:p.lifts,at:p.at>0}})()",
    also:x=>is([x.test,x.from,x.why,x.lifts,x.at],[x.want,x.today,'ready',['s_bench_press'],true],'postponed 3 days from today, and why')},
+  {name:'Peak for a record: started on 3 reps, then switched to 1 rep on its chip — the plan keeps 1',
+   do:"NAV=[];go('peakPlan');[...document.querySelectorAll('#pk-plan .k-chip')][0].click()",
+   read:"(function(){const p=peakOf(ST.mesos.find(x=>x.active));return p&&{r:p.reps,at:p.at>0,n:peakReps(p)}})()",
+   also:x=>is(x,{r:1,at:true,n:1},'the plan\'s test type after a reload')},
   /* the workout share sheet on the finish screen (ui/share-card.js): which card, which size, the photo on or off */
   {name:'Share workout: the fun-fact card in 1:1 picked in its sheet, the photo left out',
    do:"NAV=[];if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}"+
@@ -542,7 +579,23 @@ const CONTROLS=[
    /* With no picture of an object in the app yet, the fun fact is not offered and the sheet draws the photo card;
       the choice is kept for when the pictures come. */
    also:x=>{is([x.k,x.f,x.p],['fact','square','off'],'the stored choices');
-     is(x.g,[x.g[3]?'fact':'photo','square',false,x.g[3]],'the sheet\'s getter did not read the stored choices')}}
+     is(x.g,[x.g[3]?'fact':'photo','square',false,x.g[3]],'the sheet\'s getter did not read the stored choices')}},
+  {name:'the period of «Body composition» on Body, 12 weeks picked from its chip (Ivan, 21 Dec: version 3)',
+   /* the owner's two real tape check-ins (tape-ivan.json) so the card is drawn */
+   do:"ST.profile.sex='m';ST.profile.height=181;ST.profile.ms=(ST.profile.ms||[]).concat([{date:addDays(today(),-14),neck:41,abdomen:86,waist:84},{date:addDays(today(),-50),neck:42,abdomen:87,waist:84}]);save();"+
+      "NAV=[];go('body');render();document.querySelector('#rccard .rcper').click();[...document.querySelectorAll('#scrim .rcopt')][3].click()",
+   read:"({v:ST.settings.view['recomp.per'],r:rcPer()})",
+   also:x=>is(x,{v:12,r:12},'the getter did not read the stored period')},
+  /* "How was your day" on the finish screen (ui/screen-finish.js wellBlock): an answer is kept the moment it is
+     tapped — there is no confirm button to lose it behind (Ivan, 21 Dec). */
+  {name:'energy, tapped on the finish screen\'s "How was your day"',
+   do:"NAV=[];if(SHEET)closeSheet();if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}"+
+      "NAV=[{screen:'finish',params:{}}];render();document.querySelectorAll('#view .scale')[1].children[1].click()",
+   read:"(privDay(today())||{}).energy", also:x=>is(x,1,'the second answer to Energy')},
+  /* Last, because it switches the questions off: "Stop asking", confirmed in its question, stays off. */
+  {name:'"Stop asking" how the day was, confirmed in the Strategy sheet',
+   do:"NAV=[];feelSheet();document.querySelector('#scrim .wellstop').click();document.querySelector('#scrim .wellq .k-btn.danger').click()",
+   read:"asksWellbeing()", also:x=>is(x,false,'the questions came back on')}
 ];
 
 (async function(){
