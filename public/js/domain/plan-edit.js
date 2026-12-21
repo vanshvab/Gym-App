@@ -124,6 +124,9 @@ function planMoveSlot(m,di,si,to){
 function planSwapSlot(m,di,si,exId){
   const sl=m&&m.days[di]&&m.days[di].slots[si]; if(!sl||!exById(exId))return false;
   const old=repRange(exById(sl.exId)), mine=!(sl.repLow===old[0]&&sl.repHigh===old[1]);
+  /* the starting weight brought with the old movement is not this one's:
+     written as a value, so the other device takes it too */
+  if(sl.exId!==exId&&sl.startW)sl.startW=0;
   sl.exId=exId;
   if(!mine){const rr=repRange(exById(exId));sl.repLow=rr[0];sl.repHigh=rr[1]}
   return save();

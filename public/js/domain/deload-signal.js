@@ -88,9 +88,12 @@ function dlsCompare(ref,cur){
   const a=workSets(ref.en), b=workSets(cur.en), n=Math.min(a.length,b.length);
   const m=dlsMeso(cur.s), t=m?targetRIR(m,cur.s.week||1,cur.en.exId):2;
   const pc={exId:ref.en.exId,date:ref.s.date}, cc={exId:cur.en.exId,date:cur.s.date};
-  let drops=0;
-  for(let i=0;i<n;i++)if(perfOfSet(a[i],b[i],t,pc,cc)===3)drops++;
-  return{drops,n};
+  /* Only sets with reps on both sides compare: a plank's seconds read as reps
+     never scored a drop, so a shorter hold counted as strength held (meso.js
+     repsPair). */
+  let drops=0, k=0;
+  for(let i=0;i<n;i++){if(!repsPair(a[i],b[i]))continue;k++;if(perfOfSet(a[i],b[i],t,pc,cc)===3)drops++}
+  return{drops,n:k};
 }
 /* Every movement on every plan day up to `date`, oldest first, each exposure
    marked down or not against its reference. */
@@ -103,6 +106,7 @@ function dlsExposures(date){
     (s.entries||[]).forEach(en=>{
       if(!en||en.rec||!workSets(en).length)return;          // a recovery session likewise
       const ex=exById(en.exId); if(!ex||!exCountsVolume(ex))return;   // a warm-up, cardio by distance: not strength
+      if(!workSets(en).some(x=>+x.reps>0))return;            // a hold: seconds, no reps to read strength from
       (by[day+'|'+en.exId]=by[day+'|'+en.exId]||{day,exId:en.exId,list:[]}).list.push({s,en});
     });
   });

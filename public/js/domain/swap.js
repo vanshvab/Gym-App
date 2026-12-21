@@ -259,7 +259,7 @@ function swapGone(m,from,to){
   const was=[];
   if(m&&m.days&&to&&exById(to))m.days.forEach((d,di)=>(d.slots||[]).forEach((sl,si)=>{
     if(sl.exId!==from)return;
-    was.push({di:di,si:si,exId:sl.exId,repLow:sl.repLow,repHigh:sl.repHigh});
+    was.push({di:di,si:si,exId:sl.exId,repLow:sl.repLow,repHigh:sl.repHigh,startW:sl.startW||0});
     planSwapSlot(m,di,si,to);
   }));
   save();
@@ -272,6 +272,7 @@ function swapGoneUndo(m,rec){
   rec.was.forEach(w=>{
     const sl=m&&m.days&&m.days[w.di]&&m.days[w.di].slots[w.si]; if(!sl)return;
     sl.exId=w.exId;sl.repLow=w.repLow;sl.repHigh=w.repHigh;
+    if(w.startW>0)sl.startW=w.startW;     /* the swap wrote 0 (planSwapSlot) */
   });
   save();
 }

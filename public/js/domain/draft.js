@@ -101,6 +101,7 @@ function draftCheck(daysIn,inp,o){
         const alt=subFor(s.exId,d.slots.map(x=>x.exId));
         if(!alt){dropped++;return false}
         s.exId=alt;swapped++;
+        if(s.startW)s.startW=0;           /* the starting weight was the old movement's */
       }
       if(seen[s.exId]){dup++;return false}
       seen[s.exId]=1;return true;

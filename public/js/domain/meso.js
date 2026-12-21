@@ -154,7 +154,10 @@ function newMeso(o){
         dl:wk&&s.dlw>0?clamp(Math.round(s.dlw),1,SLOT_MAX):Math.max(1,Math.floor(n/2))};   /* the deload is half the sets, never more: 3 sets were rounded up to 2 (audit T18) */
       if(s.ss)sl.ss=s.ss;
       /* a starting weight the person brought with the program (Hevy) */
-      if(s.startW>0)sl.startW=+s.startW;
+      /* rounded to the plate step as it is stored: Hevy keeps kilograms to
+         the gram, so a routine set up in pounds arrives as 61.235 (135 lb) */
+      const sw=s.startW>0?roundLoad(+s.startW):0;
+      if(sw>0)sl.startW=sw;
       return sl;
     })}))};
   if(plain)m.plain=true;
@@ -279,10 +282,15 @@ const volOf=en=>sum(workSets(en).map(s=>setTon(en.exId,s)));   /* an assisted mo
    is logged here, this app's own history and progression decide, and the
    starting weight is never read again — a later import of the same routine
    cannot pull a lifter back to it. */
-function slotStartW(sl){
+/* On the plate step, whatever was stored before that rule (a plan brought
+   from Hevy in pounds kept 61.235), and halved in a recovery session like
+   every other load there (suggestLoad's 'rec'). */
+function slotStartW(sl,rec){
   if(!sl||!(sl.startW>0))return null;
   const done=ST.sessions.some(s=>(s.entries||[]).some(e=>e.exId===sl.exId&&workSets(e).length));
-  return done?null:sl.startW;
+  if(done)return null;
+  const w=roundLoad(rec?sl.startW/2:sl.startW);
+  return w>0?w:null;
 }
 /* The last real performance of a movement. A deload week and a recovery
    session are deliberately easy, so neither is something to progress from. */
@@ -372,6 +380,21 @@ const stepUp=(w,step)=>w+loadStep(w,step);
    Below about 50 kg that happened on every single suggestion. So anywhere a
    cap has to hold, the rounding goes down and never up. */
 const floorLoad=(w,step)=>{const q=loadStep(w,step);return Math.floor(w/q+1e-9)*q};
+/* And UP where the floor has to hold: ten per cent under 40 kg is 36, and the
+   nearest 2.5 is 35. */
+const ceilLoad=(w,step)=>{const q=loadStep(w,step);return Math.ceil(w/q-1e-9)*q};
+/* The step a load can move in on a gym's equipment, in hundredths of a kg:
+   0.25 kg, the smallest change disc there is (IPF technical rules). A load off
+   it was converted from pounds (Hevy keeps 135 lb as 61.23), and the common
+   step of such loads is a few grams — which then rounded every suggestion to
+   the gram (68.18). The step is learnt only from loads on this grid. */
+// @source S143
+const KG_GRID=25;
+function gridStep(exId,beforeId){
+  const p=typeof exProfile==='function'?exProfile(exId,beforeId):null;
+  const ws=((p&&p.loads)||[]).filter(c=>c%KG_GRID===0);
+  return ws.length>=3?ws.reduce(gcdInt)/100:null;
+}
 /* ---------- how fast THIS lift is allowed to climb ----------
    The ceiling on a week's jump was five per cent for everyone and for every
    movement. A lifter who has added 2.5 kg to a bench every week for three
@@ -504,12 +527,15 @@ function suggestLoad(exId,m,w,o){
   const L0=(b.L!=null?b.L:loadOf(b,exId,p.date)) , asst=exAsst(exId);
   /* The increment this movement has actually moved in, when the log shows one.
      o.step lets a caller pass it; otherwise it is read here. */
-  const q=o.step!=null?o.step:(typeof exProfile==='function'?(exProfile(exId,o.beforeId)||{}).step:null);
+  const q=o.step!=null?o.step:gridStep(exId,o.beforeId);
   const W=L=>roundLoad(extFor(L,exId,day),q);
   const Lof=lw=>loadOf({w:lw},exId,day);
   /* One step UP in load, as a number to log. On an assisted machine that is
      one step DOWN the stack: less help is more load. */
-  const stepUpW=lw=>asst?Math.max(0,lw-loadStep(lw,q)):stepUp(lw,q);
+  /* From a load off the plates (a history in pounds: 90 lb is 40.82) the step
+     lands on the plates (42.5), not beside them (43.32). On the plates it is
+     the same one step. */
+  const stepUpW=lw=>asst?Math.max(0,ceilLoad(lw,q)-loadStep(lw,q)):floorLoad(lw,q)+loadStep(lw,q);
 
   /* [GUIDE] recovery session: half the planned sets, half the reps, half the
      load. On a movement that carries the lifter, half the load is below what
@@ -526,7 +552,10 @@ function suggestLoad(exId,m,w,o){
   if(m&&isDeload(m,w)){
     const f=firstWeekTop(m,exId), base=f?(f.L!=null?f.L:f.w):L0*0.9;
     const reps=Math.max(1,Math.round((f?f.reps:b.reps)/2));
-    const late=(o.dayIdx||0)>=Math.ceil(m.days.length/2);
+    /* The half of the week is the session's place in it, not the day's
+       number: days are trained in any order, and Day 4 done first is the
+       first session of the deload. */
+    const late=dlOrder(m,w,o)>=Math.ceil(m.days.length/2);
     return R(W(late?base/2:base),reps,null,late?'dl2':'dl1');
   }
 
@@ -570,6 +599,14 @@ function suggestLoad(exId,m,w,o){
     const alt=asst?Math.ceil(extFor(hi5,exId,day)/loadStep(nw,q)-1e-9)*loadStep(nw,q)
                   :floorLoad(extFor(hi5,exId,day),q);
     if(Lof(alt)<=hi5+1e-9)nw=alt;
+  }
+  /* The same for the floor: ten per cent down is the most, and the nearest
+     plate can be under it (40 kg: 36, rounded to 35), so there the next
+     number up is taken. */
+  if(Lof(nw)<lo9-1e-9){
+    const alt=asst?floorLoad(extFor(lo9,exId,day),loadStep(nw,q))
+                  :ceilLoad(extFor(lo9,exId,day),q);
+    if(Lof(alt)>=lo9-1e-9&&Lof(alt)<=hi5+1e-9)nw=alt;
   }
   /* Up and down are decided in load, never in the logged number: on an
      assisted machine a smaller number on the stack is a heavier set. */
@@ -635,12 +672,27 @@ function perfBaseline(m,sess,exId){
   c.sort((a,b)=>(b.week-a.week)||((a.dayIdx===sess.dayIdx?0:1)-(b.dayIdx===sess.dayIdx?0:1))||(a.date<b.date?1:-1));
   return{sess:c[0],entry:exEntryOf(c[0],exId,e=>!e.rec&&workSets(e).length)};   /* every entry of it, in order (audit T10) */
 }
+/* A pair of sets the reps can compare. A hold or a block of time has seconds
+   and no reps; read as reps it scored 0, "easy", and could add sets to a
+   muscle whose plank had just got shorter. */
+const repsPair=(a,b)=>+a.reps>0&&+b.reps>0;
+/* How many distinct days of this block's week `w` were trained before the
+   one being planned (o.dayIdx), whatever their numbers. */
+function dlOrder(m,w,o){
+  const seen={};
+  ST.sessions.forEach(s=>{
+    if(!s||s.id===o.beforeId||s.mesoId!==m.id||s.week!==w||s.dayIdx==null||s.dayIdx===o.dayIdx)return;
+    seen[s.dayIdx]=1;
+  });
+  return Object.keys(seen).length;
+}
 function perfOfEntry(m,sess,en){
   const base=perfBaseline(m,sess,en.exId); if(!base)return null;
   const a=workSets(base.entry), b=workSets(en), n=Math.min(a.length,b.length); if(!n)return null;
   const t=targetRIR(m,sess.week,en.exId), scores=[];
   const pc={exId:en.exId,date:base.sess.date}, cc={exId:en.exId,date:sess.date};
-  for(let i=0;i<n;i++)scores.push(perfOfSet(a[i],b[i],t,pc,cc));
+  for(let i=0;i<n;i++)if(repsPair(a[i],b[i]))scores.push(perfOfSet(a[i],b[i],t,pc,cc));
+  if(!scores.length)return null;
   return{scores,week:base.sess.week};
 }
 /* One score per muscle: 3 when at least half of its comparable sets fell

@@ -409,7 +409,7 @@ function beginDay(m,dayIdx,week,off){
     let sg=timed?null:suggestLoad(sl.exId,m,week,{dayIdx,lo:sl.repLow,hi:sl.repHigh,rec,minRIR:back?2:0});
     /* Nothing logged here yet: the starting weight the program came with
        (domain/meso.js slotStartW), until the first set of it is logged. */
-    if(!sg&&!timed&&slotStartW(sl))sg={w:slotStartW(sl),reps:null,why:t('imp.startHint')};
+    if(!sg&&!timed&&slotStartW(sl,rec))sg={w:slotStartW(sl,rec),reps:null,why:t('imp.startHint')};
     /* A movement that loads a place marked painful (domain/avoid.js) keeps
        last time's weight: no climbing into pain. The swap is one tap away. */
     const hurt=typeof exBlocked==='function'?exBlocked(sl.exId):null;

@@ -306,6 +306,7 @@ function applyRoutineChanges(m,d){
       sl={exId:en.exId,repLow:t.lo||rr[0],repHigh:t.hi||rr[1],note:'',rest:en.rest,
         ws:Array.from({length:m.weeks},(_,j)=>j+1>=w?n:0),dl:deload?n:Math.max(1,Math.round(n/2))};
     } else {
+      if(sl.exId!==en.exId&&sl.startW)sl.startW=0;   /* the old movement's starting weight */
       sl.exId=en.exId;
       if(!p.rec&&liveSets(en)>0&&n!==p.sets){
         if(deload){if(sl.dl!==undefined)sl.dl=n;else sl.ws[sl.ws.length-1]=n}

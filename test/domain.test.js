@@ -366,7 +366,11 @@ t('deload: week-1 load and half the reps, then half the load',()=>{
   run(1,0,{'Dumbbell Bench Press':[[100,10,3]],'Cable Fly':[[10,12,3]],'Lat Pulldown':[[60,10,3]]});
   run(2,0,{'Dumbbell Bench Press':[[110,10,2]],'Cable Fly':[[10,13,2]],'Lat Pulldown':[[62.5,10,2]]});
   let s=B.suggestLoad(id('Dumbbell Bench Press'),m,6,{dayIdx:0});is([s.w,s.reps,s.k],[100,5,'dl1']);
-  s=B.suggestLoad(id('Dumbbell Bench Press'),m,6,{dayIdx:1});is([s.w,s.reps,s.k],[50,5,'dl2']);
+  /* The half of the week is the session's place in it (audit, 21 Dec): Day B
+     trained first is the first half; after Day A it is the second. */
+  s=B.suggestLoad(id('Dumbbell Bench Press'),m,6,{dayIdx:1});is([s.w,s.reps,s.k],[100,5,'dl1'],'Day B first');
+  run(6,0,{'Dumbbell Bench Press':[[100,5]],'Cable Fly':[[10,6]],'Lat Pulldown':[[60,5]]});
+  s=B.suggestLoad(id('Dumbbell Bench Press'),m,6,{dayIdx:1});is([s.w,s.reps,s.k],[50,5,'dl2'],'Day B after Day A');
   s=B.suggestLoad(id('Dumbbell Bench Press'),m,3,{rec:true});is([s.w,s.reps,s.k],[55,5,'rec']);
 });
 
