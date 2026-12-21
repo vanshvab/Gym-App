@@ -208,6 +208,11 @@ const AXES={
      renegade    the renegade row is a one-arm row held in a plank: the
                  obliques, like the one-arm presses.
      snatches    the power and hang snatch book the quads, like the snatch.
+     band ext.   the band back extension books the hamstrings beside the
+                 glutes: nothing straps the hips, so the trunk rises partly
+                 by hip extension, as on the 45-degree bench (the back
+                 extension rule above); only the lumbar machine, hips
+                 strapped, is the erectors alone.
                  Test: test/catalogue-review-1221.test.js.
    @source S24 */
 const CAT=[
@@ -663,7 +668,7 @@ const CAT=[
  X('Full Can Raise',['cuff'],['sdelt'],'dumbbell','isolation'),
  X('Jefferson Curl',['erectors'],['hams'],'dumbbell','isolation',{rirMin:2}),
  X('Seated Good Morning',['erectors'],['hams','glutes'],'barbell','compound',{rirMin:1}),
- X('Band Back Extension',['erectors'],['glutes'],'band','isolation'),
+ X('Band Back Extension',['erectors'],['glutes','hams'],'band','isolation'),
  X('Seated Tibialis Raise',['tibialis'],[],'plate','isolation'),
  X('Tib Bar Raise',['tibialis'],[],'plate','isolation'),
  /* From Hevy's library, so an import lands on a movement and the picker has it. */
