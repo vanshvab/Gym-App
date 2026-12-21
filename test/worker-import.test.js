@@ -53,9 +53,9 @@ function net(url,init){
     :{content:[{type:'text',text:p}],stop_reason:'end_turn',usage:{input_tokens:3000,output_tokens:1500}};
   return Promise.resolve(new Response(JSON.stringify(env),{status:200,headers:{'content-type':'application/json'}}));
 }
-/* The settings as they were before 20 Dec, DeepSeek's key and model included:
-   the route must send it nothing. */
-const KEYS={AI_IMPORT_KEY:'sk-ant-secret-1',AI_IMPORT_MODEL:'claude-haiku-5-5',DEEPSEEK_API_KEY:'sk-ds-secret-2',DEEPSEEK_MODEL:'deepseek-chat',AI_PROVIDERS:'claude,deepseek'};
+/* Claude's settings, with a stray key and model for a provider the code does
+   not know named second in the order: the route must send it nothing. */
+const KEYS={AI_IMPORT_KEY:'sk-ant-secret-1',AI_IMPORT_MODEL:'claude-haiku-5-5',OTHER_API_KEY:'sk-other-secret-2',OTHER_MODEL:'other-model',AI_PROVIDERS:'claude,other'};
 async function stand(env){
   const S=await boot({net,env:Object.assign({},KEYS,env||{})});
   return Object.assign(S,{me:S.user('ivan')});
@@ -116,13 +116,12 @@ await t('text goes to claude-haiku-5-5',async()=>{
   is(typeof CALLS[0].body.messages[0].content,'string','plain text content: ');
   is(r.data.value.kind,'workouts');
 });
-/* Ivan, 20 Dec: «Тоді відключай, відключай DeepSeek». The reader used to ask
-   DeepSeek first, in China, and Claude second. Now a read Claude cannot give
+/* AI requests go to Anthropic and nowhere else: a read Claude cannot give
    is {off} — the phone offers to try again or to build by hand — and nothing
    is sent on to anyone else, whatever the settings still say. */
 for(const [what,cl,why] of [['answers with prose','Sorry, the image is too blurry to read.','shape'],['answers with the wrong kind',Wk,'shape'],
   ['times out','timeout','down'],['is down (503)',503,'down'],['refuses the picture (400)',400,'refused']]){
-  await t('AI fallback sent the request to DeepSeek: claude '+what+', and nothing goes elsewhere',async()=>{
+  await t('AI fallback sent the request to a host other than Anthropic: claude '+what+', and nothing goes elsewhere',async()=>{
     const S=await stand(); CALLS=[]; PLAN={claude:cl};
     const r=await S.call('POST','import/structure',{kind:'program',images:[JPG]},S.me);
     is([r.data.off,r.data.reason],[true,why]);

@@ -9,7 +9,7 @@ State at v243 (last shipped: de301e7 + the PI_OCR cleanup commit after it).
 - Dead `PI_OCR` constant and the unreferenced vendored `public/js/vendor/tesseract/` removed (Ivan wants model reading only); its LICENSES.md entry too.
 
 ## Open (not mine, or blocked)
-- Golden live-test per model (deepseek-flash photo, deepseek-v4-pro text, claude-haiku-5-5 fallback): needs Ivan's golden photos and keys. Report the numbers; if DeepSeek is worse, say so.
+- Golden live-test (claude-haiku-5-5, photo and text): needs Ivan's golden photos and the key. Report the numbers.
 - A real Garmin export fixture for the slider (now synthetic: `test/fixtures/garmin-format/week-bad-night.json`, sleep and HRV only).
 - Deploy check on live overhuman.app: not done, the sandbox cannot reach it. Ivan checks in the morning: caches v220, v239, v243.
 - `worker-security.test.js` is flaky (reported to the coordinator, not fixed).
@@ -38,5 +38,5 @@ State at v243 (last shipped: de301e7 + the PI_OCR cleanup commit after it).
 
 ## Agreements
 - Import stays the priority; the coordinator approves any import/structure change.
-- Models: photo -> deepseek-flash, text -> deepseek-v4-pro, fallback on error / timeout / invalid JSON -> claude-haiku-5-5. Offline or limit: an honest "not now" plus hand-made or retry.
+- Model: claude-haiku-5-5 for photo and text; an error, timeout or invalid JSON is an honest "not now". Offline or limit: an honest "not now" plus hand-made or retry.
 - Waves of 3-4 chats, no shared files. Tests: only changed files while working, the full set once in ship.sh. Screens: changed ones only, SE + 13, one theme.

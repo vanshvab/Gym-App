@@ -13,7 +13,7 @@
      node test/legal-lang.test.js
 */
 const fs=require('fs'),path=require('path');
-const NAMES=new Set(['API','Anthropic','Apple','Central','Claude','Cloudflare','Datatilsynet','DeepSeek','Facts','Food',
+const NAMES=new Set(['API','Anthropic','Apple','Central','Claude','Cloudflare','Datatilsynet','Facts','Food',
   'FoodData','GDPR','Google','Haiku','Hevy','Mozilla','OVERHUMAN','Open','Opus','Push-','Resend','Sonnet','USDA','app',
   'hello','id','jsDelivr','overhuman','px','Garmin','MacroFactor','CSV','PDF','iPhone','iOS','PWA','AI','Apple',
   'Connect','HRV','Body','Battery','GPS-','Ltd',

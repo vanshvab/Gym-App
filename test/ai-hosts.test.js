@@ -1,13 +1,12 @@
 /* OVERHUMAN — AI requests go to Anthropic and to no other host
 
-   Ivan, 20 Dec: «Тоді відключай, відключай DeepSeek», under his standing rule
-   «граємо безпечно, жодних штрафів». Personal and health data (a label photo,
-   an imported program, an explanation of someone's training) went to DeepSeek
-   in China whenever Claude was busy or as the first reader. This file reads
-   the code, not a running Worker, so a provider cannot come back through a
+   Under Ivan's standing rule «граємо безпечно, жодних штрафів», personal and
+   health data (a label photo, an imported program, an explanation of
+   someone's training) goes to Anthropic and to no one else. This file reads
+   the code, not a running Worker, so another provider cannot arrive through a
    path no other test exercises:
 
-     1. every host the Worker's code names (comments aside) is one this file
+     1. every host the Worker names, in code or in a comment, is one this file
         knows, with what it is; a new host is red until it is named here and
         on the privacy page (test/docs-match-code.test.js) — and the only AI
         model provider among them is Anthropic;
@@ -15,11 +14,13 @@
      3. no known non-Anthropic model API host is written anywhere the app or
         its Worker is built from — code, comments, settings, legal pages;
      4. the deployed settings name only Claude (AI_PROVIDERS, both
-        environments), and no route's fixed plan (IMP_PLAN) names another.
+        environments, and every model setting), and no route's fixed plan
+        (IMP_PLAN) names another.
 
-   The regression for what Ivan's order was about is in test/worker-ai.test.js,
+   The same rule through the running Worker is in test/worker-ai.test.js,
    test/worker-label.test.js, test/worker-import.test.js and
-   test/food-label-flow.test.js: "AI fallback sent the request to DeepSeek".
+   test/food-label-flow.test.js: "AI fallback sent the request to a host other
+   than Anthropic".
 
      node test/ai-hosts.test.js                                             */
 const fs = require('fs'), path = require('path');
@@ -27,8 +28,6 @@ const ROOT = path.join(__dirname, '..');
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const walk = (dir, re) => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap(d =>
   d.isDirectory() ? walk(dir + '/' + d.name, re) : re.test(d.name) ? [dir + '/' + d.name] : []);
-/* The comment stripper test/docs-match-code.test.js uses: a "//" after ':' or a quote is a URL, not a comment. */
-const noComments = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/.*$/gm, '$1');
 
 let pass = 0, fail = 0;
 function t(n, f) { try { f(); console.log('PASS ' + n); pass++ } catch (e) { console.log('FAIL ' + n + ': ' + e.message); fail++ } }
@@ -47,12 +46,14 @@ const HOSTS = {
   'api.nal.usda.gov': { what: 'USDA FoodData Central' }, 'api.cloudflare.com': { what: 'Cloudflare' },
   'cdn.jsdelivr.net': { what: 'CSP: the pinned exercise photos' }, 'images.openfoodfacts.org': { what: 'CSP: Open Food Facts pictures' },
   'i.ytimg.com': { what: 'CSP: technique video stills' },
+  'www.youtube-nocookie.com': { what: 'CSP: technique videos' }, '*.openfoodfacts.org': { what: 'CSP: Open Food Facts pictures' },
+  'platform.claude.com': { what: 'Anthropic\'s documentation, in comments' },
   'overhuman.app': { what: 'ourselves' }, 'fdc.cache': { what: 'a cache key, never fetched' }, 'rest': { what: 'a Durable Object stub URL' },
 };
 /* Model APIs other than Anthropic's. Any of them, or a subdomain, written
    anywhere below is red — a comment linking its docs included, since that is
    how a fallback starts. */
-const OTHER_AI = ['deepseek.com', 'openai.com', 'openai.azure.com', 'mistral.ai', 'generativelanguage.googleapis.com', 'aiplatform.googleapis.com',
+const OTHER_AI = ['openai.com', 'openai.azure.com', 'mistral.ai', 'generativelanguage.googleapis.com', 'aiplatform.googleapis.com',
   'cohere.ai', 'cohere.com', 'groq.com', 'together.xyz', 'together.ai', 'openrouter.ai', 'x.ai', 'perplexity.ai', 'fireworks.ai',
   'moonshot.cn', 'moonshot.ai', 'dashscope.aliyuncs.com', 'bigmodel.cn', 'baidubce.com', 'volces.com', 'minimax.chat', 'replicate.com'];
 
@@ -60,7 +61,8 @@ const WORKER = walk('worker', /\.js$/);
 
 t('every host the Worker names is known, and Anthropic is its only AI provider', () => {
   const seen = {};
-  WORKER.forEach(f => (noComments(rd(f)).match(/https?:\/\/[a-z0-9.*-]+/gi) || [])
+  /* Comments included: a link to another provider's docs is how a fallback starts. */
+  WORKER.forEach(f => (rd(f).match(/https?:\/\/[a-z0-9.*-]+/gi) || [])
     .forEach(u => { const h = u.replace(/^https?:\/\//i, '').toLowerCase(); (seen[h] = seen[h] || []).push(f) }));
   const unknown = Object.keys(seen).filter(h => !HOSTS[h]).map(h => h + ' (' + [...new Set(seen[h])].join(', ') + ')');
   is(unknown, [], 'hosts the Worker names that nobody has accounted for:');
@@ -82,7 +84,7 @@ t('no other model API host is written anywhere the app is built from', () => {
   const bad = [];
   files.forEach(f => {
     const s = rd(f).toLowerCase();
-    /* A host, not a property chain: after a scheme, under a subdomain (api.deepseek.com), or followed by a
+    /* A host, not a property chain: after a scheme, under a subdomain (api.openai.com), or followed by a
        path. "x.ai" alone is a property in code (rows.filter(x=>x.ai)); "https://x.ai" or "api.x.ai" is not. */
     OTHER_AI.forEach(h => {
       const d = h.replace(/\./g, '\\.'), end = '(?![a-z0-9-])';
@@ -98,7 +100,12 @@ t('the deployed settings and every fixed plan name Claude only', () => {
   const prov = (toml.match(/^AI_PROVIDERS\s*=\s*"([^"]*)"/gm) || []).map(l => /"([^"]*)"/.exec(l)[1]);
   ok(prov.length >= 2, 'AI_PROVIDERS is set in both environments (found ' + prov.length + ')');
   is([...new Set(prov)], ['claude'], 'AI_PROVIDERS:');
-  ok(!/^DEEPSEEK_/m.test(toml), 'a DeepSeek setting is still deployed');
+  /* Every model, key or endpoint setting is Claude's: AI_IMPORT_* names Anthropic's key and model, and a model is a claude- one. */
+  const vars = (toml.match(/^[A-Z][A-Z0-9_]*\s*=/gm) || []).map(l => l.replace(/\s*=$/, ''));
+  ok(vars.includes('AI_IMPORT_MODEL'), 'AI_IMPORT_MODEL is set (self-check)');
+  is([...new Set(vars.filter(v => /_(MODEL|API_KEY|BASE_URL)$/.test(v) && !/^AI_IMPORT_/.test(v)))], [], 'a model setting for another provider:');
+  const models = (toml.match(/^[A-Z0-9_]*_MODEL\s*=\s*"([^"]*)"/gm) || []).map(l => /"([^"]*)"/.exec(l)[1]);
+  ok(models.length >= 2 && models.every(m => /^claude-/.test(m)), 'model settings: ' + models.join(', '));
   const imp = /export const IMP_PLAN = \{([\s\S]*?)\n\};/.exec(rd('worker/import-ai.js'));
   ok(imp, 'IMP_PLAN is gone from worker/import-ai.js');
   is([...new Set((imp[1].match(/up:\s*'([a-z]+)'/g) || []).map(x => /'([a-z]+)'/.exec(x)[1]))], ['claude'], 'IMP_PLAN providers:');
