@@ -1,6 +1,25 @@
 # 🎨 Design Lead — kit and layout (14 Dec 2026, night)
 
 
+## ui-inventory guards every control again (21 Dec 2026)
+The baseline had fallen ~1,500 keys behind: a control not in it is never checked (CLAUDE.md «Nothing goes»).
+- #265 (merge 402595cd0). `test/ui-inventory.test.js`: `DATA_ROWS` — a row of reference data is keyed as its list, not
+  by its name: `.exrow` (exercise catalogue: exList, search-exercises, pick) → `screen|list|rows: exercise`;
+  `locPickCountry(` → `rows: country`; `locPickCity(` → `rows: city`. The row's own key still goes to `judge` as
+  `data`, only so the row keys committed before (exList ~60, pick ~70) stay covered; it is never offered by `--grow`.
+  Judge test for it, red with `data` taken out of `here`.
+- Walk made deterministic: bpCam gets a fake canvas MediaStream while it is walked (CI refused the headless camera and
+  the shutter and flip read as gone); search-city waits for `locLoad()` (its cities appeared only if an earlier screen
+  had loaded data/cities.json). Both reproduced locally before the fix.
+- Baseline 1400 → 2121 (no key removed). `test/ia-map.test.js`: places for the nd-* tab pages per mode, chat-rx,
+  coach/cycle sheets, swapList, search-exercises; `PLACED_IN` reads recPat/recHow (§ 2) and endurHist (§ 3) from
+  ia.md's sections. On main d980ebb27 `--report` finds 0 controls missing from the baseline.
+- Open: exercise names drawn from the fixture (stats, sessEdit, swapList) stay as plain keys; a fixture change there
+  reads as a removal. Names cut at 48 characters keep a trailing space in their key (crew-feed, lib) — left, since
+  trimming would retire committed keys.
+- For tech-lead (from the share-editor agent, not fixed here): `test/strings.test.js` strips comments with a pattern
+  that also matches `/*` inside a string literal — share-card.js hid ~100 lines from the scan that way.
+
 ## Mode switches in colour — variant B (21 Dec 2026)
 Ivan, 21 Dec: «вони візуально непримітні. Їх треба якось виділити кольором… незрозуміло, що виділено»; of four variants «варіант B… найадекватніше і схожим на стиль»; «має бути подібна логіка, як і знизу, з подібною анімацією»; «Running Red… Swimming Blue» (Bike green); «спорт… теж фіолетовим»; of the built shots «Да, випускай перемикачі». Sport keeps its sideways slider («Swim… наче як окей… можна свайпнути далі»).
 - `index.html`, after `.k-segrow .k-sic`: the pinned switch (`.k-segbar`, uiScope — Sport, Food, Analytics, and since #248 Friends) is the tab bar's live tab: hue over the card by `--acc-pill`, a 1.5 px ring and the icon in the hue, the name `--fg`; the other names `--fg-2`, their icons in their hue. `--mh` per mode from `data-v` (button) / `data-cur` (row, for the sliding pill), both now written by `uiSeg`. Hues: `--mode-bike/run/swim/other/food`, Gym = `--acc-train`, Overall = `--acc-stats`, anything else `--acc` (Friends in More: neutral). Classic keeps the plain pill. The value pickers (plain uiSeg) are untouched.
@@ -9,6 +28,13 @@ Ivan, 21 Dec: «вони візуально непримітні. Їх треб�
 - Close to judging colours by Ivan's decision: Bike green ~ `--ok`, Run crimson ~ `--bad` (leans pink).
 - Tests: `test/seg.test.js` 8 and 9 (every palette × theme × mode; slide / fade), its rgb() now reads color(srgb …); `area-accents`, `train-colour` expect the purple.
 - Open: Friends' switch (neutral pill + ring) was not shown to Ivan; a real iPhone not checked.
+
+## The tab bar hung mid-screen on return to the app (21 Dec 2026, bug)
+Ivan, 21 Dec: «Часом коли заходжу в апку меню зависає», «А потім падає».
+- Cause: the home-screen app shrinks its WINDOW with the keyboard; brought back after one, iOS keeps the short window a while with nothing focused. `vvSync` rightly drops `html.kb`, so the fixed tab bar showed on the short window's bottom edge (~half-way down) until iOS gave the height back. `--kbh` was not it.
+- #249 (e820b17fe): `tabLag()` in `kit.js`, run at the end of `vvSync` (so inside pageshow/visibilitychange, before the frame), measures the bar's layout bottom against `vvFloor()` — the window, the visual viewport, and with `navigator.standalone` held upright the screen (only when more than `KB_MIN` short) — and writes the gap to `--tblag`; `nav.tabbar{translate:0 var(--tblag)}`. Re-read every frame while non-zero, so it never doubles once iOS fixes itself.
+- Follow-up: the island, the workout bar (`.wkbar`), the food pick bar (`.fselbar`) and `.k-bar` take `--tblag` off their `bottom`; `kitFit` fills to `vvFloor()` without the keyboard; `toastFit` (shell.js, interface zone, minimal) measures against `vvFloor()` and is refit when the lag changes.
+- Tests: `test/tabbar-resume-short.test.js`, `test/bottom-bars-resume-short.test.js` (each red with the fix taken out). Not verified on a real iPhone; the number pad (`.kpad`) is not corrected. `toastFit` lists `#wbar`, an id nothing has (the workout bar is `#wkbar`) — left as is, not this ticket.
 
 ## Blank bottom bar over the page (20 Dec 2026, bug)
 Ivan, 20 Dec, screen recording of Add caffeine: «Якийсь чорний блок скролиться який перекриває контент. Треба виправити. Всюди де така фігня повторюється.»

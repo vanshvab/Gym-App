@@ -14,7 +14,7 @@
      - without FOOD_FIX_KEY nothing is accepted and nothing is served. */
 const fs = require('fs'), path = require('path');
 const H = require('./worker-harness.js');
-const KEY = { FOOD_FIX_KEY: 'test-only-key', OWNER_EMAIL: 'boss@example.no' };
+const KEY = { FOOD_FIX_KEY: 'test-only-key' };
 const YOG = '9300658410130';
 
 let pass = 0, fail = 0;
@@ -121,7 +121,7 @@ const sharedP = W => (shared(W).find(r => r.nutrient === 'p') || {}).value;
   await t('the owner rolls a value back by hand; nobody else can', async () => {
     const W = await H.boot({ env: KEY });
     W.DB.db.prepare("INSERT INTO food_fix_shared VALUES (?, 'p', 4.4, 3, '2026-12-01')").run(YOG);
-    const someone = W.user('anna'), boss = W.user('boss');
+    const someone = W.user('anna'), boss = W.owner('boss');
     is((await W.call('POST', 'food/fix/rollback', { product: YOG, nutrient: 'p' }, someone)).status, 403);
     is(sharedP(W), 4.4);
     is((await W.call('POST', 'food/fix/rollback', { product: YOG, nutrient: 'p' }, boss)).status, 200);

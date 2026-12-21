@@ -12,9 +12,9 @@ Coding work moved from claude.ai chats to Claude Code (Ivan, 13 Dec, 16:33). Thi
 
 ## Work
 - `queue.md`: tasks waiting for their area.
-- `p0/`: open P0 briefs, each with its Definition of Done:
-  - `background-redraw.md`
-  - `today-strip.md`
+- `p0/`: P0 briefs, each with its Definition of Done. A brief is closed by a **Status: CLOSED** line at its top naming the commits and tests that meet each point; it stays here for its history.
+  - open: none
+  - closed: `background-redraw.md` (21 Dec), `today-strip.md` (21 Dec)
 - `specs/`: specs and decisions that are not P0:
   - `cycle-tracking.md` (new area 🌸, Ivan 13 Dec)
   - `strategy-phase-start.md` (Food → Strategy: future start and layout; 🎨D with 💊)

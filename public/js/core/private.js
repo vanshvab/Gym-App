@@ -1,31 +1,37 @@
-/* OVERHUMAN — the intimate store
-   Cycle and wellbeing records, kept apart from everything else.
+/* OVERHUMAN — the cycle and wellbeing records
    Layer rule: files under core/ and domain/ never touch the DOM.
 
-   WHY THIS IS A SEPARATE FILE AND A SEPARATE KEY, and not two more fields on
-   ST. ST is exported whole into a backup, replaced whole by an import, and
-   one day will be synchronised whole to a server. Anything living in it
-   travels by default, and a mistake there is not recoverable: period dates
-   show a pregnancy, its end, a miscarriage, an attempt to conceive, an
-   illness. SECURITY.md has the full rule and why it is stricter than the one
-   for photographs.
+   WHERE THEY LIVE. In ST.cycle, with the account, like the weigh-ins and the
+   rest of the health data (Ivan, 15 Dec: «дані цифри ми переносимо між
+   пристроями і все має бути збережено»). Until then they sat under a key of
+   their own on one phone: a new phone started from nothing, and the backup
+   file left them out. SECURITY.md says what still holds — none of it goes to
+   an AI provider, the feed, an invite, a Worker log or a notification.
+
+   THE SHAPE IN ST, built for the merge rather than for reading:
+     cycle.has    {has:true|false|null, asked:'YYYY-MM-DD'|'', at}  a decision
+     cycle.ask    {on:true|false, at}                               a decision
+     cycle.periods [{id:first day, date, end, real, preg, at}]      records
+     cycle.days    [{id:day, date, sleep, energy, …, flow, lh, temp, at}]
+   Each record carries `at`, so two devices that changed the same period take
+   the later answer whole (syncMerge). A removed period or day is a tombstone
+   (dropRec 'cyc' / 'cycday'), and SYNC_GONE lets one added again after it
+   stand. Both lists are history: a state that arrives without them gets them
+   back (SYNC_HISTORY).
+
+   THE SHAPE THE CODE READS, PRIV, is the old one — {cycle, periods[], ends{},
+   real{}, preg{}, days{}, ask} — kept so the screens and the forecast read
+   what they always read. It is built from ST.cycle when ST.cycle changes (a
+   read; nothing is written), changed in place by the screen, and psave()
+   writes it back: only the records that differ get a new `at`, and the ones
+   it no longer holds get their tombstone.
 
    What is NOT here, deliberately: sex and year of birth. Those are parameters
-   of a calculation — they set the energy-availability floor, the body-fat
-   thresholds, the fibre target — and the engine cannot work without them, so
-   they live in ST.profile like height. A period date is not a parameter of
-   anything; it only narrows the measurement window, and that narrowing can be
-   done on the device.
+   of a calculation and live in ST.profile like height.                     */
 
-   The key is not a secret and this is not encryption. It is a boundary: code
-   that serialises ST cannot serialise what is not in ST. That is the whole
-   mechanism, and it is worth more than a promise in a comment, because it
-   cannot be forgotten by the next person adding a field.                   */
-
+/* Where the records lived until 15 Dec. Read once at boot and moved into ST. */
 const PKEY='overhuman.private.v1';
 
-/* Written only through the functions below, never assigned from outside. */
-let PRIV=pblank();
 function pblank(){return{
   v:1,
   /* Was the question answered, and what with. null means never asked. */
@@ -35,57 +41,170 @@ function pblank(){return{
   periods:[],          // ['YYYY-MM-DD', ...]
   /* The last day of each period, by its first day. */
   ends:{},             // {'YYYY-MM-DD (first)': 'YYYY-MM-DD (last)'}
+  /* A long gap she confirmed was one cycle (true) or not (false), by first day. */
+  real:{},
+  /* First days a source marked as the start of a pregnancy. */
+  preg:{},
   /* Symptoms and the four daily questions, one record per day. */
   days:{},             // {'YYYY-MM-DD': {sleep,energy,calm,mood,pain,flow,note}}
   /* Whether the daily questions are asked at all. Default on, as [GUIDE]
      asked; off is one tap and is remembered. */
-  ask:true
+  ask:true,
+  /* When she said "not now" to keeping the cycle with the account (ms; 0:
+     never). Read only in the device-only store — see privLocal below. */
+  later:0
 }}
 
-/* ---------- whose store it is ----------
-   Ivan, 20 Dec 2026: «Дані акаунта ніколи не переходять в інший акаунт.» The main
-   state carries its owner (data/sync.js, CL().owner). This store never goes to an
-   account, so it cannot come back from one: it stays on the phone, one per owner, and
-   only the owner of the phone's state sees theirs. Nobody's ('' — signed out, or a
-   phone from before accounts) lives under PKEY itself; an account's under PKEY@id.
+/* ---------- ST.cycle ⇄ PRIV ---------- */
+function cycStore(){
+  const c=ST&&ST.cycle;
+  return(c&&typeof c==='object'&&!Array.isArray(c))?c:{has:null,ask:null,periods:[],days:[]};
+}
+const privList=l=>Array.isArray(l)?l.filter(x=>x&&typeof x==='object'&&typeof x.id==='string'):[];
+const PRIV_DAY_SKIP={id:1,date:1,at:1};
+function privFrom(c){
+  const v=pblank();
+  if(c.has&&typeof c.has==='object'&&(c.has.has===true||c.has.has===false))
+    v.cycle={has:c.has.has,asked:c.has.asked||''};
+  if(c.ask&&typeof c.ask==='object'&&c.ask.on===false)v.ask=false;
+  privList(c.periods).forEach(function(p){
+    if(v.periods.indexOf(p.id)<0)v.periods.push(p.id);
+    if(p.end)v.ends[p.id]=p.end;
+    if(p.real===true||p.real===false)v.real[p.id]=p.real;
+    if(p.preg===true)v.preg[p.id]=true;
+  });
+  v.periods.sort();
+  privList(c.days).forEach(function(d){
+    const r={}; for(const k in d)if(!PRIV_DAY_SKIP[k])r[k]=d[k];
+    v.days[d.id]=r;
+  });
+  return v;
+}
+/* The view is kept while ST.cycle is the same object with the same lists; a
+   sync, a backup restored or a test setting the state replaces one of them,
+   and the next read builds it again. */
+let PRIVV=null, PRIVSRC=null;
+function privView(){
+  if(privLocal())return PLOCAL;
+  const c=cycStore();
+  if(!PRIVV||!PRIVSRC||PRIVSRC.st!==ST||PRIVSRC.c!==c||PRIVSRC.p!==c.periods||PRIVSRC.d!==c.days||PRIVSRC.h!==c.has||PRIVSRC.a!==c.ask){
+    PRIVV=privFrom(c); PRIVSRC={st:ST,c,p:c.periods,d:c.days,h:c.has,a:c.ask};
+  }
+  return PRIVV;
+}
+/* PRIV reads like the variable it used to be. Assigning it replaces the view
+   (the tests and a few writers set a whole new list); psave() stores it. */
+Object.defineProperty(globalThis,'PRIV',{configurable:true,
+  get:privView,
+  set:function(v){if(privLocal()){PLOCAL=Object.assign(pblank(),v||{});return}privView();PRIVV=Object.assign(pblank(),v||{})}});
+
+/* ---------- which store: the account's or this phone's ----------
+   GDPR art. 9: the cycle is health data of a special kind, so it goes into
+   the account only with its own explicit yes (Ivan and the coordinator,
+   20 Dec; first decided 15 Dec for the old wording). Whoever keeps a copy in
+   the account but has not said yes to the cycle (ui/screen-consent.js asks,
+   at most once a month) keeps her records under the device-only key, in
+   PLOCAL, and nothing of them is in ST — data/sync.js leaves ST.cycle and its
+   tombstones out of a push too, and the server refuses them (worker/consent.js).
+   Everyone else — no account copy, or the cycle's yes — keeps them in ST.cycle. */
+const PRIV_ASK_GAP=30*864e5;           // "not now" is asked again no sooner than 30 days later (decision, 15 Dec)
+let PLOCAL=pblank();
+function privLocal(){
+  const cl=typeof ST!=='undefined'&&ST&&ST.cloud, c=cl&&cl.consent, s=c&&c.sync, y=c&&c.cycle;
+  return !!(s&&s.granted&&!(y&&y.granted));
+}
+function plocalWrite(){
+  try{localStorage.setItem(pkeyOf(POWN),JSON.stringify(PLOCAL));return true}
+  catch(e){return false}
+}
+/* Is the question "keep the cycle with the account too?" due: a copy in the
+   account without the cycle's yes, something to keep, and no "not now" in
+   the last 30 days. */
+function privAskDue(){
+  return privLocal()&&hasPrivate()&&(Date.now()-(+PLOCAL.later||0))>=PRIV_ASK_GAP;
+}
+function privAskLater(){PLOCAL.later=Date.now();return plocalWrite()}
+
+const privSame=(a,b)=>{
+  const x=Object.assign({},a), y=Object.assign({},b); delete x.at; delete y.at;
+  return JSON.stringify(x)===JSON.stringify(y);
+};
+function privRecs(old,want,kind,now){
+  const had={}; privList(old).forEach(x=>{had[x.id]=x});
+  const out=want.map(function(r){
+    const o=had[r.id]; delete had[r.id];
+    return(o&&privSame(o,r))?o:Object.assign(r,{at:now});
+  });
+  Object.keys(had).forEach(id=>dropRec(kind,id));   // gone from the view: a tombstone travels, a missing row does not
+  return out;
+}
+/* Writes the view into ST.cycle and saves. The one writer. */
+function psave(){
+  if(privLocal())return plocalWrite();
+  const v=privView(), c=cycStore(), now=Date.now();
+  const ends=v.ends||{}, real=v.real||{}, preg=v.preg||{}, days=v.days||{};
+  const periods=Array.from(new Set(v.periods||[])).filter(d=>typeof d==='string').sort().map(d=>({
+    id:d,date:d,end:ends[d]||null,real:(real[d]===true||real[d]===false)?real[d]:null,preg:preg[d]===true}));
+  const dayRecs=Object.keys(days).sort().filter(d=>days[d]&&typeof days[d]==='object').map(function(d){
+    const r={id:d,date:d}; for(const k in days[d])if(!PRIV_DAY_SKIP[k])r[k]=days[d][k];
+    return r;
+  });
+  let has=c.has;
+  const hv=v.cycle?{has:!!v.cycle.has,asked:v.cycle.asked||''}:{has:null,asked:''};
+  if(!(has&&typeof has==='object'&&has.has===hv.has&&(has.asked||'')===hv.asked)){
+    has=(!has&&hv.has===null)?null:Object.assign(hv,{at:now});
+  }
+  let ask=c.ask;
+  const on=v.ask!==false;
+  if(!(ask&&typeof ask==='object'&&ask.on===on))ask=(!ask&&on)?null:{on,at:now};
+  ST.cycle={has,ask,periods:privRecs(c.periods,periods,'cyc',now),days:privRecs(c.days,dayRecs,'cycday',now)};
+  PRIVSRC={st:ST,c:ST.cycle,p:ST.cycle.periods,d:ST.cycle.days,h:ST.cycle.has,a:ST.cycle.ask};
+  return save();
+}
+
+/* ---------- the device-only key, and moving between the two ----------
+   Read at boot, where the state arrives, and settled again whenever the
+   consent changes (data/consent.js). With the account's store in use, every
+   first day, end, answer and day record the key held is joined into ST.cycle
+   (a record ST already has for that date stays: it came from the account,
+   later), and the key is removed only once the save has succeeded, so a
+   refused write leaves it to try again. With the phone's store in use (a '1'
+   consent), anything in ST.cycle moves the other way. An unreadable key is
+   moved aside, never overwritten: it may be the only copy. */
+
+/* ---------- whose phone store it is ----------
+   Ivan, 20 Dec 2026: «Дані акаунта ніколи не переходять в інший акаунт.» What is kept only
+   on this phone — the cycle of an account that keeps a copy but has not said yes to the
+   cycle, or of nobody (PLOCAL above) — never goes to an account, so it cannot come back
+   from one: it stays on the phone, one per owner of the phone's state (data/sync.js,
+   CL().owner), and only that owner sees theirs. Nobody's ('' — signed out, or a phone from
+   before accounts) lives under PKEY itself; an account's under PKEY@id.
      · signing out of A: A's store stays on the phone, hidden, and is A's again when A
        signs back in. Nothing is deleted and nothing is shown to the next account.
      · signing in over nobody's store: it joins that account's, once (as the state does).
      · the account deleted: its data stays on the phone and is nobody's now (the
        promise of ui/screen-erase.js), so the store goes with it.
    A store kept under PKEY before this rule is nobody's, and so joins the owner the
-   phone already has when this first runs: nothing is lost.
+   phone already has when this first runs: nothing is lost. The cycle kept in the
+   account (ST.cycle, with its own consent) is part of the state and follows it.
    data/sync.js tells this store when the owner changes (privOwner); a reading never
    moves anything. */
 let POWN='';
 const pkeyOf=o=>o?PKEY+'@'+o:PKEY;
 const pOwnerNow=()=>typeof syncOwner==='function'?syncOwner():'';
+let PBROKEN=false;
 function pread(key){
   let r=null;
   try{r=localStorage.getItem(key)}catch(e){return null}
   if(!r)return null;
   try{return Object.assign(pblank(),JSON.parse(r))}
   catch(e){
-    /* Moved aside rather than overwritten, for the same reason as the main
-       store: it is the only copy, and a later version may read it. */
+    /* Moved aside rather than overwritten: it is the only copy, and a later version may read it. */
     PBROKEN=true;
     try{localStorage.setItem(key+'.broken',r);localStorage.removeItem(key)}catch(e2){}
     return null;
   }
 }
-/* `from` joins `into`: nothing of either is lost; where both answered, `into` wins. */
-function pjoin(into,from){
-  if(!from)return into;
-  const out=into||pblank();
-  if(!out.cycle&&from.cycle)out.cycle=from.cycle;
-  (from.periods||[]).forEach(function(d){if(out.periods.indexOf(d)<0)out.periods.push(d)});
-  out.periods.sort();
-  Object.keys(from.ends||{}).forEach(function(k){if(!(k in out.ends))out.ends[k]=from.ends[k]});
-  Object.keys(from.days||{}).forEach(function(d){out.days[d]=Object.assign({},from.days[d],out.days[d]||{})});
-  if(from.ask===false&&!into)out.ask=false;
-  return out;
-}
-let PBROKEN=false;
 function ploadPrivate(){
   const o=pOwnerNow();
   POWN=o;
@@ -97,8 +216,55 @@ function ploadPrivate(){
       try{localStorage.setItem(pkeyOf(o),JSON.stringify(pjoin(pread(pkeyOf(o)),nobody)));localStorage.removeItem(PKEY)}catch(e){}
     }
   }
-  const mine=pread(pkeyOf(o));
-  PRIV=mine||pblank();
+  PLOCAL=pread(pkeyOf(o))||pblank();
+  privSettle();
+}
+/* Joins `old` into `v`; what `v` already holds wins. */
+function privJoin(v,old,askDecided){
+  if(!v.cycle&&old.cycle&&typeof old.cycle==='object')v.cycle={has:!!old.cycle.has,asked:old.cycle.asked||''};
+  if(old.ask===false&&v.ask!==false&&!askDecided)v.ask=false;
+  v.ends=v.ends||{}; v.real=v.real||{}; v.preg=v.preg||{}; v.days=v.days||{};
+  (Array.isArray(old.periods)?old.periods:[]).forEach(function(d){
+    if(typeof d==='string'&&v.periods.indexOf(d)<0)v.periods.push(d);
+  });
+  v.periods.sort();
+  v.periods.forEach(function(d){
+    if(!v.ends[d]&&old.ends&&old.ends[d])v.ends[d]=old.ends[d];
+    if(!(d in v.real)&&old.real&&(old.real[d]===true||old.real[d]===false))v.real[d]=old.real[d];
+    if(!v.preg[d]&&old.preg&&old.preg[d]===true)v.preg[d]=true;
+  });
+  const od=(old.days&&typeof old.days==='object')?old.days:{};
+  Object.keys(od).forEach(function(d){
+    if(od[d]&&typeof od[d]==='object')v.days[d]=Object.assign({},od[d],v.days[d]||{});
+  });
+}
+function privSettle(){
+  const c=cycStore();
+  if(privLocal()){
+    if(!privList(c.periods).length&&!privList(c.days).length&&!c.has&&!c.ask)return false;
+    privJoin(PLOCAL,privFrom(c),false);
+    if(!plocalWrite())return false;
+    /* Never in the account under '1', so no tombstone: one would carry the dates. */
+    ST.cycle={has:null,ask:null,periods:[],days:[]};
+    save();
+    return true;
+  }
+  let r=null;
+  try{r=localStorage.getItem(pkeyOf(POWN))}catch(e){return false}
+  if(!r)return false;
+  privJoin(privView(),PLOCAL,!!c.ask);
+  if(!psave())return false;
+  try{localStorage.removeItem(pkeyOf(POWN))}catch(e){}
+  PLOCAL=pblank();
+  return true;
+}
+/* `from` joins `into`: nothing of either is lost; where both answered, `into` wins. */
+function pjoin(into,from){
+  if(!from)return into;
+  const out=into||pblank();
+  privJoin(out,from,!!into);
+  out.later=Math.max(+out.later||0,+from.later||0);
+  return out;
 }
 /* The phone's owner changed (data/sync.js). how: 'give' — the store goes with the
    phone's state to the new owner (the account was deleted); otherwise it stays with
@@ -106,7 +272,7 @@ function ploadPrivate(){
 function privOwner(next,how){
   next=next?String(next):'';
   if(next===POWN)return;
-  const prev=POWN, cur=PRIV;
+  const prev=POWN, cur=PLOCAL;
   let mine=pread(pkeyOf(next));
   if(how==='give'||(!prev&&next)){
     /* what is stored, and what is in memory should storage have refused the last write */
@@ -114,11 +280,7 @@ function privOwner(next,how){
     try{localStorage.setItem(pkeyOf(next),JSON.stringify(mine));localStorage.removeItem(pkeyOf(prev))}catch(e){}
   }
   POWN=next;
-  PRIV=mine||pblank();
-}
-function psave(){
-  try{localStorage.setItem(pkeyOf(POWN),JSON.stringify(PRIV));return true}
-  catch(e){return false}
+  PLOCAL=mine||pblank();
 }
 
 /* ---------- the questions ---------- */
@@ -144,6 +306,8 @@ function addPeriod(date){
   if(PRIV.periods.indexOf(d)<0){PRIV.periods.push(d);PRIV.periods.sort()}
   psave();
 }
+/* psave() writes the tombstone (dropRec 'cyc') for a first day the view no
+   longer holds, so the other device drops it too. */
 function removePeriod(date){
   const i=PRIV.periods.indexOf(date);
   if(i>=0){PRIV.periods.splice(i,1);psave()}
@@ -166,10 +330,13 @@ function lastCycleLen(){
 
 /* ---------- forgetting ---------- */
 /* One action, and it removes everything: the answers, the dates, the daily
-   records, the setting. SECURITY.md promises this, so it lives next to the
-   data rather than in a screen, where a second screen could miss a field. */
+   records, the setting — here and, through the tombstones and the stamped
+   answers, on every other device. SECURITY.md promises this, so it lives next
+   to the data rather than in a screen, where a second screen could miss a
+   field. The old device-only key goes too, if a boot never moved it. */
 function wipePrivate(){
-  PRIV=pblank();
+  PLOCAL=pblank();
+  if(!privLocal()){PRIV=pblank();psave()}
   /* Every owner's store on this phone: "Clear everything erases all data on the phone,
      the private cycle and day records included" (public/privacy.html). */
   try{localStorage.removeItem(PKEY);localStorage.removeItem(PKEY+'.broken')}catch(e){}
@@ -181,6 +348,5 @@ function wipePrivate(){
   return true;
 }
 
-/* Does this device hold anything intimate at all? The backup asks, so that it
-   can stay silent for someone who has never answered the question. */
+/* Does this device hold anything about the cycle or the day at all? */
 const hasPrivate=()=>!!(PRIV.cycle||PRIV.periods.length||Object.keys(PRIV.days).length);

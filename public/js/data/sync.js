@@ -33,7 +33,18 @@ let SYNCFIX=false;
 
 function syncSnapshot(){
   const o={};
-  Object.keys(ST).forEach(k=>{if(SYNC_SKIP.indexOf(k)<0)o[k]=ST[k]});
+  /* The cycle goes into the account only with its own consent: until then
+     neither ST.cycle nor a tombstone naming one of its dates goes out
+     (core/private.js privLocal; the server refuses them too, worker/consent.js). */
+  const keep=typeof privLocal==='function'&&privLocal();
+  /* Left out only when it holds something — the test the server applies
+     (worker/consent.js stateHasCycle): the empty record (no answer, no
+     period, no day) is no health data, and dropping it would change the
+     snapshot, and so the hash, the moment a consent is answered, as if the
+     state had news (test/reads-dont-write.test.js). */
+  const cy=ST.cycle, cyFull=!!(cy&&typeof cy==='object'&&((Array.isArray(cy.periods)&&cy.periods.length)||(Array.isArray(cy.days)&&cy.days.length)||cy.has||cy.ask));
+  Object.keys(ST).forEach(k=>{if(SYNC_SKIP.indexOf(k)<0&&!(keep&&k==='cycle'&&cyFull))o[k]=ST[k]});
+  if(keep&&syncRec(o.gone)){const g={};for(const k in o.gone)if(!/^cyc(day)?:/.test(k))g[k]=o.gone[k];o.gone=g}
   return o;
 }
 /* FNV-1a: a cheap fingerprint, so an unchanged state is not sent again. */
@@ -103,9 +114,19 @@ function syncKey(x){
    a decision nobody made. Nothing is stamped unless a person chose it, so
    a record the app built by itself never beats one the lifter set.
 
-   Two devices' clocks can disagree by a few minutes. On a tie this device
-   wins, which is the same rule the rest of this file follows.           */
+   Two devices' clocks can disagree by a few minutes. One device never
+   stamps two decisions alike (stampAt, core/store.js), so an equal `at` is
+   two devices deciding in the same millisecond. Then the record whose JSON
+   sorts later wins, on both devices alike: "this device wins" kept each
+   phone's own answer for ever, and the two never agreed again. Equal JSON is
+   the same answer, and either copy will do.                              */
 const syncAt=x=>(x&&typeof x==='object'&&!Array.isArray(x)&&typeof x.at==='number'&&isFinite(x.at))?x.at:null;
+/* a's decision wins over b's: later, or — at the same moment — the one that sorts later */
+function syncNewer(a,b){
+  const ta=syncAt(a)||0, tb=syncAt(b)||0;
+  if(ta!==tb)return ta>tb;
+  return JSON.stringify(a)>=JSON.stringify(b);
+}
 /* `inRec`: the two sides are the same record, matched by id inside a list. A list INSIDE a
    record — a plan day's movements, a day's slots, a workout's exercises and their sets — has
    no ids of its own, so joining it by content made every changed movement a second one: a set
@@ -117,7 +138,7 @@ function syncMerge(a,b,d,inRec){
   if(b===undefined||b===null)return a;
   const ta=syncAt(a), tb=syncAt(b);
   if(ta!==null||tb!==null){
-    if(ta!==null&&tb!==null)return Object.assign({},ta>=tb?a:b);
+    if(ta!==null&&tb!==null)return Object.assign({},syncNewer(a,b)?a:b);
     return Object.assign({},ta!==null?a:b);
   }
   if(inRec&&(Array.isArray(a)||Array.isArray(b)))return a;
@@ -172,7 +193,9 @@ function syncMerge(a,b,d,inRec){
 /* oddOk: "it is correct" about a kind of strange set, per movement (domain/validate.js). The list
    stays one JSON array with no comment inside it: test/thresholds.test.js reads it as JSON. */
 const SYNC_DECISIONS=[['food','phase'],['learn','dec','*'],['profile','lmSet','*'],['profile','swapRun','*'],['thr','*'],['exAliases','*'],['oddOk','*'],
-  ['profile','loc'],['profile','locShare'],['profile','locOffers'],['profile','locCoach'],['settings','feedVis'],['settings','planShare'],['settings','aiImport'],['settings','aiFeat','*'],['settings','research']];   // where I am from, and its switches (domain/geo.js); who sees my workouts (ui/screen-crew.js); my weekly plan for friends (ui/screen-compete.js); a program read with AI (domain/imports.js); each AI feature on or off (data/ai-feat.js); taking part in the shared patterns (data/research.js)
+  ['profile','loc'],['profile','locShare'],['profile','locOffers'],['profile','locCoach'],['settings','feedVis'],['settings','planShare'],['settings','aiImport'],['settings','aiFeat','*'],['settings','research'],
+  ['cycle','has'],['cycle','ask']];   // where I am from, and its switches (domain/geo.js); who sees my workouts (ui/screen-crew.js); my weekly plan for friends (ui/screen-compete.js); a program read with AI (domain/imports.js); each AI feature on or off (data/ai-feat.js); taking part in the shared patterns (data/research.js);
+     // has a cycle, asks the daily questions (core/private.js)
 /* A path ending in '*' stands for every key of that object: each answer to
    a learned proposal (learn.dec, one per muscle and goal) and each muscle's
    hand landmarks (profile.lmSet) is a decision of its own, stamped with `at`,
@@ -224,7 +247,7 @@ function syncKeepDecisions(incoming,local){
     const k=p[p.length-1], a=mine[k], b=theirs[k];
     if(!syncRec(a))continue;
     const ta=syncAt(a)||0, tb=syncRec(b)?(syncAt(b)||0):0;
-    if(ta>tb)theirs[k]=a;
+    if(ta>tb||(ta>0&&ta===tb&&syncNewer(a,b)))theirs[k]=a;
   }
   return incoming;
 }
@@ -262,6 +285,10 @@ const SYNC_GONE=[
      forgotten stands. Without it the import would silently never remember
      that shape again, and a tombstone cannot be deleted: a delete does not
      travel, so the other device would hand it straight back. */
+  /* A period's first day and one day's cycle record (core/private.js). Each
+     carries `at`, so a first day marked again after it was removed stands. */
+  ['cyc',        s=>(s.cycle||{}).periods, x=>x.id, (s,v)=>{if(s.cycle)s.cycle.periods=v}, x=>x.at],
+  ['cycday',     s=>(s.cycle||{}).days,    x=>x.id, (s,v)=>{if(s.cycle)s.cycle.days=v},    x=>x.at],
   ['impmap',     s=>s.importMaps,        x=>x.sig, (s,v)=>{s.importMaps=v}, x=>x.at],
 ];
 function syncSweepGone(out,local,server){
@@ -348,7 +375,8 @@ function syncSweepUndone(out,local,server){
    the state arrives. Ivan's 7 December measurements were in the state the
    whole time; the card simply showed the first row of an unsorted list. */
 const SYNC_SORTED=[s=>s.sessions,s=>s.profile&&s.profile.ms,
-  s=>s.profile&&s.profile.bw,s=>s.profile&&s.profile.bp,s=>s.activities];
+  s=>s.profile&&s.profile.bw,s=>s.profile&&s.profile.bp,s=>s.activities,
+  s=>s.cycle&&s.cycle.periods,s=>s.cycle&&s.cycle.days];
 const syncByDate=(x,y)=>x.date<y.date?1:x.date>y.date?-1:0;
 /* ---------- one activity from a watch, one record ----------
    Each device that fetches from Garmin before it has synced writes the same activity under
@@ -451,6 +479,9 @@ const SYNC_HISTORY=[
   ['food entries', s=>s.food&&s.food.log,        (s,v)=>{(s.food=s.food||{}).log=v},    'food'],
   ['activities',   s=>s.activities,              (s,v)=>{s.activities=v},               'act'],
   ['water entries',s=>s.water&&s.water.ent,      (s,v)=>{(s.water=s.water||{}).ent=v},  'water'],
+  /* Ivan, 15 Dec: cycle data moves between devices and nothing is lost. */
+  ['period first days', s=>s.cycle&&s.cycle.periods, (s,v)=>{(s.cycle=s.cycle||{}).periods=v},'cyc'],
+  ['cycle days',        s=>s.cycle&&s.cycle.days,    (s,v)=>{(s.cycle=s.cycle||{}).days=v},   'cycday'],
 ];
 const SYNC_LOG_MAX=30;
 function syncNote(st,what){
@@ -708,6 +739,13 @@ async function syncPush(){
     if(err.status===403&&err.code==='consent.sync'){
       CL().consent=Object.assign({},CL().consent||{},{sync:{granted:false,at:Date.now(),v:'?'}});CL().rev=0;CL().hash=null;save();
       return;
+    }
+    /* The cycle's consent was withdrawn on another device: the cycle goes back
+       onto this phone, and the push goes again without it. */
+    if(err.status===403&&err.code==='consent.cycle'&&typeof privLocal==='function'&&!privLocal()){
+      CL().consent=Object.assign({},CL().consent||{},{cycle:{granted:false,at:Date.now(),v:'?'}});CL().hash=null;save();
+      if(typeof privSettle==='function')privSettle();
+      return syncPush();
     }
     if(err.status===409&&err.data&&err.data.rev){
       const server=await syncUnpack(err.data.enc,err.data.data), seen=syncShown();

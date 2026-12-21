@@ -99,13 +99,15 @@ function toastKind(m){
    keyboard (both already in the CSS) or a screen's own bottom bar — and never
    over it: it is a layer above the screen, it does not move the content. */
 function toastFit(el){
-  const bars=document.querySelectorAll('.k-bar,#wbar,#fselbar');
-  let top=window.innerHeight;
+  const bars=document.querySelectorAll('.k-bar,#wkbar,#fselbar');
+  /* The screen's bottom, not the window's: iOS can hand a short window back for a moment (kit.js vvFloor). */
+  const floor=typeof vvFloor==='function'?vvFloor():window.innerHeight;
+  let top=floor;
   bars.forEach(function(b){
     const r=b.getBoundingClientRect();
-    if(r.height>0&&r.top<window.innerHeight&&r.bottom>0)top=Math.min(top,r.top);
+    if(r.height>0&&r.top<floor&&r.bottom>0)top=Math.min(top,r.top);
   });
-  el.style.bottom=top<window.innerHeight?(window.innerHeight-top+12)+'px':'';
+  el.style.bottom=top<floor?(window.innerHeight-top+12)+'px':'';
 }
 function toast(msg,opt){
   opt=opt||{};
