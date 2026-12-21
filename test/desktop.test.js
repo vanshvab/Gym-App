@@ -36,7 +36,8 @@ let pass=0,fail=0;
 async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
 function ok(c,m){if(!c)throw new Error(m)}
 
-const TABS=[['train',"NAV=[];TAB='train'"],['food',"NAV=[];TAB='food'"],['strat',"NAV=[];TAB='strat'"],
+/* the one design's five (15 Dec, Ivan: «старого дизайну не повинно бути взагалі ні в кого»); Strategy is Food's mode */
+const TABS=[['health',"NAV=[];TAB='health'"],['train',"NAV=[];TAB='train'"],['food',"NAV=[];TAB='food'"],
   ['prog',"NAV=[];TAB='prog'"],['me',"NAV=[];TAB='me'"]];
 const PHONE_SCREENS=TABS.concat([['exercises',"NAV=[{screen:'exList',params:{}}]"],
   ['logger',"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))"],
@@ -106,10 +107,7 @@ async function closeAll(P){await P.page.evaluate(()=>{if(typeof closeSheet==='fu
 
   /* ---- 2–6. wide screens ---- */
   for(const [w,h] of [[768,1024],[1024,768],[1440,900],[1920,1080]])for(const lang of ['uk','en']){
-    /* The classic tabs (Strategy among them) — the design this layer was cut for; the new design is
-       everyone's default since 14 Dec, so the classic one is the person's switch turned off. */
-    const P=await boot({lang,seed:'lifter',clock:'2026-12-07T10:00:00',page:{viewport:{width:w,height:h},reducedMotion:'reduce'},
-      state:'ST.settings.newDesign=false;ST.settings.newDesignAll=1;'});
+    const P=await boot({lang,seed:'lifter',clock:'2026-12-07T10:00:00',page:{viewport:{width:w,height:h},reducedMotion:'reduce'}});
     const pg=P.page, at=w+' '+lang;
     await go(P,"NAV=[];TAB='train'");
 
@@ -161,7 +159,9 @@ async function closeAll(P){await P.page.evaluate(()=>{if(typeof closeSheet==='fu
       await t(at+': the Training tab flows in two columns, nothing lost and nothing reordered',async()=>{
         /* The screen as drawn, before anything moved it: its HTML in a detached box. */
         const SEL='[id], .card, .sectitle';
+        /* the mode switch and a pinned row move into the app bar (segDock, kit.js), out of the screen's flow */
         const flat=await pg.evaluate(sel=>{const d=document.createElement('div');d.innerHTML=tr(viewFor(null,null));
+          d.querySelectorAll('.k-segbar,.k-pinrow').forEach(e=>e.remove());
           return[...d.querySelectorAll(sel)].map(e=>e.id||e.className)},SEL);
         const s=await pg.evaluate(sel=>({order:[...document.getElementById('view').querySelectorAll(sel)].map(e=>e.id||e.className),
           xs:[...new Set([...document.querySelectorAll('#view .dksec')].map(e=>Math.round(e.getBoundingClientRect().left)))],
@@ -177,7 +177,10 @@ async function closeAll(P){await P.page.evaluate(()=>{if(typeof closeSheet==='fu
         ok(n<40,n+' changes to the screen after one redraw');
       });
       await t(at+': every tab dashboard is two columns; a pushed screen is one',async()=>{
-        for(const [n,js] of TABS){await go(P,js);
+        /* Health and More are drawn in one column on a wide window, as they have been for everyone since
+           14 Dec (main at 64812fe5 draws them so with the new design on): Health is built from the kit's
+           blocks and More from its own groups, which the desktop layer does not cut yet — an open item, not a claim */
+        for(const [n,js] of TABS.filter(x=>x[0]!=='health'&&x[0]!=='me')){await go(P,js);
           ok(await pg.evaluate(()=>document.body.classList.contains('dk2')&&!!document.querySelector('.dkcols')),n+' is not in two columns')}
         await go(P,"NAV=[{screen:'exList',params:{}}]");
         const s=await pg.evaluate(()=>({dk2:document.body.classList.contains('dk2'),cols:!!document.querySelector('.dkcols')}));

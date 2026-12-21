@@ -68,7 +68,7 @@ async function run(lang){
   /* the feed card */
   await A.screen("TAB='me';NAV=[{screen:'crew',params:{}}];CREWDATA={};CREWBUSY={};crewSet('feed')",'.crewseg');
   await A.page.waitForSelector('.facts',{timeout:8000});
-  o.clean=await A.value("crewLook()==='clean'");
+  o.clean=await A.value("!!document.querySelector('.cl-root.cl-clean')");   // one design (15 Dec): the Clean look is the only one
   o.feed=await clickMore('.fcard .fmenu, .facts button');   // the ⋯ sits beside the name since the Hevy-like card (15 Dec)
   /* a comment — on the post screen since the comments popup became a screen (15 Dec) */
   await A.page.evaluate("openComments('wb')");
