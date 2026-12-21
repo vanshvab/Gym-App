@@ -23,7 +23,7 @@ async function wire(page,W,said,T0){
   const N=+process.env.N||20, MAXD=+process.env.MAXD||0; let bad=0;
   for(let i=0;i<N;i++){
     const said=[],T0=Date.now();
-    const q=await boot({lang:i%2?'uk':'en',seed:'none',state:SIGNIN(u)});
+    const PRE=process.env.PRE==='1';const q=await boot({lang:i%2?'uk':'en',seed:'none',state:SIGNIN(u),wire:PRE?(pg=>wire(pg,W,said,T0)):undefined});
     said.push('booted '+(Date.now()-T0));
     q.page.context().on('request',rq=>{if(/\/api\//.test(rq.url()))said.push((Date.now()-T0)+' CTX-REQ '+rq.method()+' '+rq.url().replace(/^http:\/\/[^/]+/,'')+' sw='+!!rq.serviceWorker()+' frame='+(()=>{try{return !!rq.frame()}catch(e){return 'x'}})())});
     q.page.on('console',m=>{said.push((Date.now()-T0)+' C '+m.text().slice(0,100))});
@@ -31,11 +31,12 @@ async function wire(page,W,said,T0){
     const d=Math.floor(Math.random()*MAXD);
     if(d)await q.page.waitForTimeout(d);
     const sw=await q.page.evaluate(()=>navigator.serviceWorker.getRegistration().then(r=>({ctl:!!navigator.serviceWorker.controller,act:r&&r.active&&r.active.state,inst:r&&r.installing&&r.installing.state,syncing:!!SYNCING})));
-    await wire(q.page,W,said,T0); said.push((Date.now()-T0)+' wired d='+d+' '+JSON.stringify(sw));
+    if(!PRE)await wire(q.page,W,said,T0); said.push((Date.now()-T0)+' wired d='+d+' '+JSON.stringify(sw));
     await q.page.evaluate(()=>syncNow&&syncNow(true));
     const ok=await q.page.waitForFunction(()=>ST.mesos&&ST.mesos.some(m=>/Twelve weeks/.test(m.name)),null,{timeout:15000}).then(()=>true,()=>false);
     if(!ok){bad++;const end=await q.page.evaluate(()=>navigator.serviceWorker.getRegistration().then(r=>({ctl:!!navigator.serviceWorker.controller,act:r&&r.active&&r.active.state,rev:CL().rev})));
       console.log('FAILED iteration',i,JSON.stringify(end),JSON.stringify(said));}
+    console.log('iter',i,ok?'OK':'BAD','ctlAtWire',sw.ctl,'d',d);
     await q.close();
   }
   console.log('qloop: '+N+' runs, '+bad+' failed');

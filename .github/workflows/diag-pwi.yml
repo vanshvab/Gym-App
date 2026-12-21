@@ -38,10 +38,13 @@ jobs:
       - if: steps.apt-cache.outputs.cache-hit != 'true'
         run: scripts/ci-setup.sh apt-fetch "$RUNNER_TEMP/apt"
       - run: scripts/ci-setup.sh apt-install "$RUNNER_TEMP/apt"
-      - name: q loop, four at once
+      - name: q loop, wired after boot (as now), four at once
         run: |
-          for k in 1 2 3 4; do (N=60 MAXD=$((k*700)) timeout 1500 node test/zz-qloop-diag.js > q$k.txt 2>&1 &); done; sleep 5
+          for k in 1 2 3 4; do (N=50 MAXD=$((k*600)) timeout 1500 node test/zz-qloop-diag.js > q$k.txt 2>&1 &); done; sleep 5
           while pgrep -f zz-qloop-diag >/dev/null; do sleep 5; done
-          for k in 1 2 3 4; do echo "=== q$k"; cut -c1-8000 q$k.txt; done
-      - name: q loop, alone
-        run: N=60 MAXD=2000 timeout 1500 node test/zz-qloop-diag.js 2>&1 | cut -c1-8000
+          for k in 1 2 3 4; do echo "=== q$k"; grep -E "FAILED|qloop" q$k.txt | cut -c1-6000; done
+      - name: q loop, wired before load (probe o.wire), four at once
+        run: |
+          for k in 1 2 3 4; do (PRE=1 N=50 MAXD=$((k*600)) timeout 1500 node test/zz-qloop-diag.js > p$k.txt 2>&1 &); done; sleep 5
+          while pgrep -f zz-qloop-diag >/dev/null; do sleep 5; done
+          for k in 1 2 3 4; do echo "=== p$k"; grep -E "FAILED|qloop" p$k.txt | cut -c1-6000; done
