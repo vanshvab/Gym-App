@@ -150,3 +150,18 @@ He approved the edit mode («Обидва окей») and, on 21 Dec, shipping i
 - Not built: eyes for Sport's modes and Recipes; a Settings › «Картки» row.
 - «Готово» has one `--sp-2` more bottom inset in edit mode so Food's day card line does not sit 7 px off it at
   664 px tall (layout-lint tight); it only holds for today's content.
+
+## A sheet pulled down closes (21 Dec)
+
+- Ivan, 21 Dec: «по свайпу даун не завжди закриває екран … Weekly Plans for Friends … swipe down не працює».
+- Cause: on a build before #224 the «Weekly plan for friends» switch (`cpShareSheet`) was a section of the Settings
+  *sheet*, so a pull down stepped up to Settings (ui/nav.js, «‹ Settings»), which looked like a pull that did
+  nothing. On main Settings is a screen and the pull closes the switch onto it at its scroll. The phone that
+  reported it was most likely still on the older cached build (the same day he wrote that the new design had not
+  arrived yet). No gesture defect on main: 50 sheets pulled with a real touch, clean and with a 3 px wiggle.
+- Regression: `test/sheet-pull-closes.test.js` + `-2` (real CDP touch; fails on 46408dd4f^, and with the close
+  in `dragToClose` taken out).
+- Open: a section whose «‹ …» link names another *sheet* still steps up on a pull (food When → Another time,
+  the RIR of a set → the set before) — that is the 11 Dec «One way back» rule; if Ivan wants a pull to close
+  everything, that is his call. The island (a toast) stands over the bottom of a short sheet and keeps a finger
+  that lands on it (his 15 Dec decision), so a pull started on a toast does not move the sheet.
