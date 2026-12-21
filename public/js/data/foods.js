@@ -52,7 +52,7 @@ const FOOD_ROWS=[
   ['buck-c','grain',170686,'Buckwheat groats, cooked','Гречка, варена','Bokhvete, kokt','гречана каша',[92,3.4,19.9,0.6],{sugars:0.9,fiber:2.7,sat:0.13,sodium:4},[{n:'склянка',g:168}],0,'Buckwheat groats, roasted, cooked'],
   ['buck-r','grain',170685,'Buckwheat groats, raw','Гречка, суха','Bokhvete, rå','крупа',[346,11.7,75,2.7],{fiber:10.3,sat:0.59,sodium:11},[{n:'ст. л.',g:12}],0,'Buckwheat groats, roasted, dry'],
   ['oats-r','grain',173904,'Oats, rolled, dry','Вівсяні пластівці, сухі','Havregryn','геркулес вівсянка',[379,13.2,67.7,6.5],{sugars:0.99,fiber:10.1,sat:1.11,sodium:6},[{n:'склянка',g:81},{n:'ст. л.',g:5}],0,'Cereals, oats, regular and quick, not fortified, dry'],
-  ['oats-c','grain',173905,'Oatmeal, cooked with water','Вівсянка на воді, зварена','Havregrøt, kokt på vann','каша',[71,2.5,12,1.5],{sugars:0.27,fiber:1.7,sat:0.31,sodium:4},[{n:'склянка',g:234}],0,'Cereals, oats, regular and quick, unenriched, cooked with water (includes boiling and microwaving), without salt'],
+  ['oats-c','grain',173905,'Oatmeal, cooked with water','Вівсянка на воді, зварена','Havregrøt, kokt på vann','каша porridge',[71,2.5,12,1.5],{sugars:0.27,fiber:1.7,sat:0.31,sodium:4},[{n:'склянка',g:234}],0,'Cereals, oats, regular and quick, unenriched, cooked with water (includes boiling and microwaving), without salt'],
   ['pasta-c','grain',169737,'Pasta, cooked','Макарони, варені','Pasta, kokt','спагеті паста',[158,5.8,30.9,0.9],{sugars:0.56,fiber:1.8,sat:0.18,sodium:1},[{n:'склянка',g:140}],0,'Pasta, cooked, enriched, without added salt'],
   ['pasta-r','grain',169736,'Pasta, dry','Макарони, сухі','Pasta, tørr','спагеті паста',[371,13,74.7,1.5],{sugars:2.67,fiber:3.2,sat:0.28,sodium:6},[],0,'Pasta, dry, enriched'],
   ['quinoa-c','grain',168917,'Quinoa, cooked','Кіноа, варена','Quinoa, kokt','',[120,4.4,21.3,1.9],{sugars:0.87,fiber:2.8,sat:0.23,sodium:7},[{n:'склянка',g:185}],0,'Quinoa, cooked'],
@@ -89,7 +89,7 @@ const FOOD_ROWS=[
   ['gy-0','dairy',170894,'Greek yogurt, nonfat','Грецький йогурт 0%','Gresk yoghurt 0%','',[59,10.2,3.6,0.4],{sugars:3.24,fiber:0,sat:0.12,sodium:36},[{n:'стакан',g:170}],0,'Yogurt, Greek, plain, nonfat (Includes foods for USDA\'s Food Distribution Program)'],
   ['gy-full','dairy',171304,'Greek yogurt, whole milk','Грецький йогурт класичний','Gresk yoghurt','',[97,9,4,5],{sugars:4,fiber:0,sat:2.4,sodium:35},[{n:'стакан',g:170}],0,'Yogurt, Greek, plain, whole milk'],
   ['cottage','dairy',172182,'Cottage cheese 2%','Сир кисломолочний 2%','Cottage cheese','творог зернистий',[81,10.5,4.8,2.3],{sugars:4,fiber:0,sat:1.24,sodium:308},[{n:'склянка',g:226}],0,'Cheese, cottage, lowfat, 2% milkfat'],
-  ['cheddar','dairy',173414,'Cheddar cheese','Сир твердий (чедер)','Cheddar','',[403,22.9,3.4,33.3],{sugars:0.48,fiber:0,sat:18.87,sodium:653},[{n:'скибка',g:21}],0,'Cheese, cheddar (Includes foods for USDA\'s Food Distribution Program)'],
+  ['cheddar','dairy',173414,'Cheddar cheese','Сир твердий (чедер)','Cheddar','ost gulost norvegia jarlsberg',[403,22.9,3.4,33.3],{sugars:0.48,fiber:0,sat:18.87,sodium:653},[{n:'скибка',g:21}],0,'Cheese, cheddar (Includes foods for USDA\'s Food Distribution Program)'],
   ['mozz','dairy',170845,'Mozzarella','Моцарела','Mozzarella','',[299,22.2,2.4,22.1],{sugars:0,fiber:0,sat:13.9,sodium:486},[],0,'Cheese, mozzarella, whole milk'],
   ['banana','veg',173944,'Banana','Банан','Banan','',[89,1.1,22.8,0.3],{sugars:12.23,fiber:2.6,sat:0.11,sodium:1},[{n:'шт (середній)',g:118}],0,'Bananas, raw'],
   ['apple','veg',171688,'Apple','Яблуко','Eple','',[52,0.3,13.8,0.2],{sugars:10.39,fiber:2.4,sat:0.03,sodium:1},[{n:'шт (середнє)',g:182}],0,'Apples, raw, with skin (Includes foods for USDA\'s Food Distribution Program)'],
@@ -106,9 +106,9 @@ const FOOD_ROWS=[
   ['chick-c','legume',173757,'Chickpeas, boiled','Нут, варений','Kikerter, kokte','',[164,8.9,27.4,2.6],{sugars:4.8,fiber:7.6,sat:0.27,sodium:7},[{n:'склянка',g:164}],0,'Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt'],
   ['bean-c','legume',173735,'Black beans, boiled','Квасоля чорна, варена','Svarte bønner, kokte','',[132,8.9,23.7,0.5],{sugars:0.32,fiber:8.7,sat:0.14,sodium:1},[{n:'склянка',g:172}],0,'Beans, black, mature seeds, cooked, boiled, without salt'],
   ['tofu','legume',172475,'Tofu, firm','Тофу твердий','Tofu','',[144,17.3,2.8,8.7],{fiber:2.3,sat:1.26,sodium:14},[],0,'Tofu, raw, firm, prepared with calcium sulfate'],
-  ['pb','fat',172470,'Peanut butter','Арахісова паста','Peanøttsmør','',[598,22.2,22.3,51.4],{sugars:10.49,fiber:5,sat:10.33,sodium:17},[{n:'ст. л.',g:16}],0,'Peanut butter, smooth style, without salt'],
+  ['pb','fat',172470,'Peanut butter','Арахісова паста','Peanøttsmør','масло',[598,22.2,22.3,51.4],{sugars:10.49,fiber:5,sat:10.33,sodium:17},[{n:'ст. л.',g:16}],0,'Peanut butter, smooth style, without salt'],
   ['almond','fat',170567,'Almonds','Мигдаль','Mandler','горіхи',[579,21.2,21.6,49.9],{sugars:4.35,fiber:12.5,sat:3.8,sodium:1},[{n:'жменя',g:28}],0,'Nuts, almonds'],
-  ['walnut','fat',170187,'Walnuts','Волоські горіхи','Valnøtter','горіх',[654,15.2,13.7,65.2],{sugars:2.61,fiber:6.7,sat:6.13,sodium:2},[{n:'жменя',g:28}],0,'Nuts, walnuts, english'],
+  ['walnut','fat',170187,'Walnuts','Волоські горіхи','Valnøtter','горіх грецькі',[654,15.2,13.7,65.2],{sugars:2.61,fiber:6.7,sat:6.13,sodium:2},[{n:'жменя',g:28}],0,'Nuts, walnuts, english'],
   ['olive-oil','fat',171413,'Olive oil','Олія оливкова','Olivenolje','',[884,0,0,100],{sugars:0,fiber:0,sat:13.81,sodium:2},[{n:'ст. л.',g:13.5},{n:'ч. л.',g:4.5},{n:'мл',g:0.91}],0,'Oil, olive, salad or cooking'],
   ['butter','fat',173410,'Butter','Масло вершкове','Smør','',[717,0.9,0.1,81.1],{sugars:0.06,fiber:0,sat:51.37,sodium:643},[{n:'ч. л.',g:5}],0,'Butter, salted'],
   ['honey','fat',169640,'Honey','Мед','Honning','',[304,0.3,82.4,0],{sugars:82.12,fiber:0.2,sat:0,sodium:4},[{n:'ч. л.',g:7},{n:'ст. л.',g:21}],1,'Honey'],
@@ -170,7 +170,7 @@ const FOOD_ROWS=[
   ['yog-0','dairy',170887,'Yogurt, plain, skim','Йогурт натуральний 0%','Yoghurt naturell, mager','кисломолочний',[56,5.7,7.7,0.2],{sugars:7.68,fiber:0,sat:0.12,sodium:77},[{n:'склянка',g:245}],0,'Yogurt, plain, skim milk'],
   ['yog-lf','dairy',170886,'Yogurt, plain, low-fat','Йогурт натуральний 1,5%','Yoghurt naturell, lett','кисломолочний',[63,5.3,7,1.6],{sugars:7.04,fiber:0,sat:1,sodium:70},[{n:'склянка',g:245}],0,'Yogurt, plain, low fat'],
   ['milk-2','dairy',171267,'Milk, 2% fat','Молоко 2%','Melk 2 %','',[50,3.3,4.8,2],{sugars:5.06,fiber:0,sat:1.26,sodium:47},[{n:'мл',g:1.03},{n:'склянка',g:244}],0,'Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D'],
-  ['cream-h','dairy',170859,'Heavy cream','Вершки жирні','Kremfløte','вершки 35%',[340,2.8,2.8,36.1],{sugars:2.92,fiber:0,sat:23.03,sodium:27},[{n:'ст. л.',g:15},{n:'мл',g:1.01}],0,'Cream, fluid, heavy whipping'],
+  ['cream-h','dairy',170859,'Heavy cream','Вершки жирні','Kremfløte','вершки 35% сливки',[340,2.8,2.8,36.1],{sugars:2.92,fiber:0,sat:23.03,sodium:27},[{n:'ст. л.',g:15},{n:'мл',g:1.01}],0,'Cream, fluid, heavy whipping'],
   ['sourcream-rf','dairy',171256,'Sour cream, reduced fat','Сметана зі зниженою жирністю','Lett rømme','сметана',[135,2.9,4.3,12],{sugars:0.16,fiber:0,sat:7.47,sodium:89},[{n:'ст. л.',g:15}],0,'Cream, sour, reduced fat, cultured'],
   ['whey','dairy',173180,'Whey protein powder','Протеїн сироватковий (порошок)','Myseproteinpulver','протеїн вей whey сироватка мірна ложка',[352,78.1,6.3,1.6],{sugars:0,fiber:3.1,sat:0.78,sodium:156},[{n:'порція',g:32}],0,'Beverages, Protein powder whey based'],
   ['almondmilk','dairy',174832,'Almond milk, unsweetened','Мигдальне молоко без цукру','Mandelmelk, usøtet','рослинне',[15,0.4,1.3,1],{sugars:0.81,fiber:0.2,sat:0.08,sodium:72},[{n:'мл',g:1.11},{n:'склянка',g:262}],0,'Beverages, almond milk, unsweetened, shelf stable'],
@@ -270,5 +270,111 @@ const FOOD_ROWS=[
   ['broth-chk','other',174536,'Chicken broth','Бульйон курячий','Kyllingbuljong','суп',[6,0.6,0.4,0.2],{sugars:0.43,fiber:0,sat:0.01,sodium:371},[{n:'мл',g:1.05},{n:'склянка',g:249}],0,'Soup, chicken broth, ready-to-serve'],
   ['cinnamon','other',171320,'Cinnamon, ground','Кориця мелена','Kanel','спеції',[247,4,80.6,1.2],{sugars:2.17,fiber:53.1,sat:0.35,sodium:10},[{n:'ч. л.',g:2.6}],0,'Spices, cinnamon, ground'],
   ['gelatin','other',169599,'Gelatin powder','Желатин','Gelatin','',[335,85.6,0,0.1],{sugars:0,fiber:0,sat:0.07,sodium:196},[],0,'Gelatins, dry powder, unsweetened'],
-  ['water','other',173647,'Water','Вода','Vann','',[0,0,0,0],{sugars:0,fiber:0,sat:0,sodium:4},[{n:'мл',g:1},{n:'склянка',g:237}],0,'Beverages, water, tap, drinking']
+  ['water','other',173647,'Water','Вода','Vann','sparkling mineral',[0,0,0,0],{sugars:0,fiber:0,sat:0,sodium:4},[{n:'мл',g:1},{n:'склянка',g:237}],0,'Beverages, water, tap, drinking']
 ];
+/* ---------- how people type a food: the search vocabulary ----------
+   Read by foodMatches() and foodSuggest() in domain/food.js. Input only:
+   nothing here is ever shown. Ivan, 21 Dec: «чи підбирає коли ти пишеш слова
+   з тайпу… іншу варіацію слова… це одне і те ж саме, але люди можуть
+   по-іншому це писати».
+
+   fold      letters the Ukrainian and Russian spellings of one word differ
+             by, collapsed for the comparison only («сыр» meets «сир»,
+             «мёд» meets «мед»). й and ї already lose their marks in foldText.
+   vowels    a four-letter word ending in one of these is also tried without
+             it: «рису» finds «рис», «eple» finds «eple»'s plural.
+   translit  Ukrainian or Russian typed in Latin letters («grechka»,
+             «tvorog», «yaytse»), longest spellings first.
+   back      the other way: an English word typed in Cyrillic («чікен»),
+             used only for "did you mean".
+   syn       words that name the same food, one group per line. Each entry
+             is the start of a word: a query word that begins with one of
+             them («курицею») also looks for every other entry of its group.
+             Entries of three letters or fewer match whole words only, so
+             «сир» never reaches «сирий». Russian spellings people still
+             type, British and American English, Norwegian. */
+const FOOD_SEARCH={
+  fold:{'і':'и','ы':'и','є':'е','э':'е','ґ':'г','ь':'','ъ':''},
+  vowels:'aeiouyåøæаеєиіїоуюяыэ',
+  translit:[['shch','щ'],['sch','щ'],['zh','ж'],['kh','х'],['ch','ч'],['sh','ш'],['ts','ц'],['ya','я'],['ia','я'],
+    ['yu','ю'],['iu','ю'],['ye','е'],['yo','е'],['yi','и'],['a','а'],['b','б'],['v','в'],['w','в'],['g','г'],['h','г'],
+    ['d','д'],['e','е'],['z','з'],['i','и'],['y','и'],['j','и'],['k','к'],['l','л'],['m','м'],['n','н'],['o','о'],
+    ['p','п'],['r','р'],['s','с'],['t','т'],['u','у'],['f','ф'],['c','к'],['q','к'],['x','кс']],
+  back:[['щ','sch'],['ж','zh'],['х','h'],['ч','ch'],['ш','sh'],['ц','ts'],['ю','yu'],['я','ya'],['є','ye'],['ї','yi'],
+    ['а','a'],['б','b'],['в','v'],['г','g'],['ґ','g'],['д','d'],['е','e'],['з','z'],['и','i'],['і','i'],['й','y'],
+    ['к','k'],['л','l'],['м','m'],['н','n'],['о','o'],['п','p'],['р','r'],['с','s'],['т','t'],['у','u'],['ф','f'],
+    ['ы','y'],['э','e'],['ё','e'],['ь',''],['ъ','']],
+  syn:[
+    'курк куряч курятин курин куриц курочк курят chicken kylling',
+    'філе филе fillet filet',
+    'грудк breast bryst',
+    'стегн бедр бедрышк thigh lår',
+    'яйц яєц яєчк яич egg',
+    'білок білк белок белк',
+    'жовток жовтк желток желтк yolk plomme',
+    'греч buckwheat bokhvet',
+    'вівсян овсян овес геркулес oat havre',
+    'пластівц хлопь flake',
+    'макарон спагет spaghett macaroni',
+    'локшин лапш вермиш noodle nudler',
+    'хліб хлеб bread brød',
+    'картопл картоф картошк бульб potat potet',
+    'батат søtpotet',
+    'огір огур cucumber agurk',
+    'помідор томат tomat',
+    'морков моркв carrot gulrot gulrøt',
+    'буряк бурак свекл свёкл beet rødbet',
+    'цибул лук onion løk',
+    'часник чеснок garlic hvitløk',
+    'капуст cabbage kål',
+    'кабачок кабачк цукін цукин zucchini courgette squash',
+    'баклажан eggplant aubergine',
+    'гриб печериц шампін шампин mushroom sjampinjong',
+    'горош горох pea erter',
+    'квасол фасол bean bønne',
+    'нут chickpea garbanzo kikert',
+    'сочевиц чечевиц lentil linse',
+    'кукуруд кукуруз corn mais',
+    'полуниц клубник клубніка strawberr jordbær',
+    'чорниц черник лохин голубик blueberr blåbær',
+    'малин raspberr bringebær',
+    'вишн черешн cherr kirsebær',
+    'яблук яблок apple eple',
+    'груш pear pære',
+    'виноград grape drue',
+    'родзинк изюм ізюм raisin rosin',
+    'лосос сьомг семг salmon laks',
+    'тріск треск cod torsk',
+    'тунец тунц tuna tunfisk',
+    'скумбри макрел mackerel makrell',
+    'оселед сельд селедк herring sild',
+    'креветк shrimp prawn reke reker',
+    'індич индейк индюш turkey kalkun',
+    'ялович говяж говядин beef storfe',
+    'свинин свиняч pork svin',
+    'фарш mince minced ground kjøttdeig',
+    'шинк ветчин ham skinke',
+    'молок milk melk mjølk',
+    'сир cheese ost',
+    'творог творож cottage curd',
+    'йогурт yogurt yoghurt yoghourt jogurt',
+    'сметан rømme',
+    'вершк сливк cream fløte',
+    'масл олія олії oil olje',
+    'вершков сливочн butter smør',
+    'оливк оливков olive oliven',
+    'горіх орех nut nøtt',
+    'мигдал миндал almond mandel',
+    'арахіс арахис peanut peanøtt',
+    'насінн семечк семен seed frø',
+    'протеїн протеин whey сироватк сыворотк protein',
+    'цукор сахар sugar sukker',
+    'мед honey honning',
+    'вода water vann',
+    'варен відвар отвар boiled cooked kokt kokte',
+    'смажен жарен fried stekt',
+    'запечен печен baked bakt',
+    'сирий сира сире сирі сыро raw rå',
+    'заморож frozen fryst frosne',
+    'консерв canned hermetisk']
+};
