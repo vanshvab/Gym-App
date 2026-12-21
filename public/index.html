@@ -1338,14 +1338,21 @@ button.bpslot{font:inherit;padding:0}
 .hrow.w-good::before{background:color-mix(in srgb,var(--ok) 45%,transparent)}
 .hrow.w-avoid::before{background:var(--warn)}
 .hrow.w-off{opacity:.42}
-.wlegend{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 2px 10px}
-.wkey{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-tiny);color:var(--dim)}
-.wkey i{width:10px;height:10px;border-radius:3px;flex:0 0 auto}
-.wkey.w-best i{background:var(--ok)}
-.wkey.w-good i{background:color-mix(in srgb,var(--ok) 45%,transparent)}
-.wkey.w-avoid i{background:var(--warn)}
-.wkey.lnk{margin-left:auto;background:none;border:0;color:var(--fg);
-  text-decoration:underline;text-underline-offset:3px;min-height:32px;padding:0}
+/* Diary › By hour: the meals as one strip of tiles, the colour key first (Ivan, 21 Dec, variant B) */
+.hstrip.fmstrip{gap:var(--sp-2);margin-top:var(--sp-3);padding-top:0;padding-bottom:0;scroll-snap-type:x proximity;overflow-y:hidden}
+.fmtile,.fmkey{flex:0 0 auto;height:52px;border-radius:var(--r-sm);background:var(--ctl);color:var(--fg);scroll-snap-align:start}
+.fmtile{min-width:104px;max-width:168px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 var(--sp-3);text-align:left}
+.fmtile b{display:flex;align-items:center;gap:var(--sp-1);max-width:100%;font-size:var(--fs-sm);font-weight:600}
+.fmtile b>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fmtile b>svg{flex:none}
+.fmtile>.num{font-size:var(--fs-xs);color:var(--fg-2)}
+.fmkey{width:52px;display:grid;place-items:center}
+.fmbars{display:flex;flex-direction:column;gap:var(--sp-1)}
+.fmbars i{display:block;width:16px;height:3px;border-radius:2px}
+.fmbar{display:block;width:4px;height:28px;border-radius:2px}
+.fmbars .w-best,.fmbar.w-best{background:var(--ok)}
+.fmbars .w-good,.fmbar.w-good{background:color-mix(in srgb,var(--ok) 45%,transparent)}
+.fmbars .w-avoid,.fmbar.w-avoid{background:var(--warn)}
 
 /* ---------- messages, the way a phone draws a thread ----------
    Bubbles on the side of whoever wrote them, runs from one person pulled
@@ -2409,7 +2416,7 @@ details.why p span{display:block;color:var(--fg-3);font-size:var(--fs-xs);margin
   display:flex;align-items:center;gap:12px;padding:12px 14px 12px 12px;min-height:68px;
   box-shadow:0 18px 50px rgba(0,0,0,var(--isl-shadow)),inset 0 0 0 1px var(--isl-edge);transform-origin:50% 0;
   animation:islandIn .5s cubic-bezier(.32,1.4,.5,1) both}
-.island{position:fixed;left:50%;z-index:60;bottom:calc(var(--nav-h,0px) + var(--kbh,0px) + var(--sp-3,12px));
+.island{position:fixed;left:50%;z-index:60;bottom:calc(var(--nav-h,0px) + var(--kbh,0px) + var(--sp-3,12px) - var(--tblag,0px));
   transform:translateX(-50%);width:min(calc(100vw - 24px),400px);box-sizing:border-box;
   background:var(--isl-bg);color:var(--isl-fg);border-radius:var(--r-sm,12px);
   -webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);
@@ -3493,7 +3500,7 @@ nav.tabbar.tsc-on button.tsc-held{transform:scale(1.06)}
 :root{--wk-h:58px}
 .wkbar{position:fixed;z-index:32;
   left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));
-  bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + 8px);
+  bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + 8px - var(--tblag,0px));
   max-width:700px;margin:0 auto;height:var(--wk-h);
   display:flex;align-items:stretch;gap:0;
   background:var(--tile-2);border:1px solid var(--line);border-radius:20px;
@@ -3766,7 +3773,7 @@ textarea{resize:vertical;min-height:76px}
 .tlitem.sel .fpick{background:var(--bm-hi);box-shadow:none}
 .tlitem.sel{background:color-mix(in srgb,var(--bm-hi) 12%,transparent);border-radius:12px}
 .fselroom{padding-bottom:96px}
-.fselbar{position:fixed;left:0;right:0;bottom:var(--nav-h);z-index:35;display:flex;align-items:center;gap:var(--sp-2);
+.fselbar{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) - var(--tblag,0px));z-index:35;display:flex;align-items:center;gap:var(--sp-2);
   padding:var(--sp-2) var(--sp-3);background:var(--tile);box-shadow:0 -1px 0 var(--line),0 -8px 24px rgba(0,0,0,.18);max-width:var(--page-max,100%);margin-inline:auto}
 body:has(>#fselbar) .wkbar{visibility:hidden}
 .fselbar.in{animation:fselin .2s ease-out}
@@ -4430,7 +4437,8 @@ html.pad .sheet{max-height:min(88dvh,calc(var(--vvh,100dvh) - var(--padh,0px) - 
    ease-out on the way back); hidden from taps and VoiceOver once away.
    With reduce-motion it simply goes and comes. */
 nav.tabbar{transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s ease-out,visibility 0s}
-nav.tabbar{translate:0 var(--tblag,0px)}   /* a window iOS left short on return: the bar still stands on the screen's bottom edge (kit.js tabLag) */
+nav.tabbar{translate:0 var(--tblag,0px)}   /* a window iOS left short on return: the bar still stands on the screen's bottom edge (kit.js tabLag);
+   the island, the workout bar, the food pick bar and a screen's bottom bar take the same --tblag off their bottom */
 html.kb nav.tabbar{transform:translateY(100%);opacity:0;visibility:hidden;pointer-events:none;
   transition:transform .25s cubic-bezier(.4,0,1,1),opacity .2s ease-in,visibility 0s .25s}
 @media (prefers-reduced-motion:reduce){nav.tabbar,html.kb nav.tabbar{transition:none}}
@@ -4799,7 +4807,7 @@ input[data-sug]{color:var(--ph)!important;font-weight:400!important}
 /* The one BottomBar: on the bottom edge above the tab bar (or on the keyboard),
    full width, with the home-indicator inset inside it — never a floating slab. */
 .k-idle{visibility:hidden}
-.k-bar{position:sticky;bottom:calc(var(--nav-h) + var(--kbh,0px));z-index:5;display:flex;gap:var(--sp-2);align-items:center;margin-top:auto;
+.k-bar{position:sticky;bottom:calc(var(--nav-h) + var(--kbh,0px) - var(--tblag,0px));z-index:5;display:flex;gap:var(--sp-2);align-items:center;margin-top:auto;
   margin-left:calc(-1 * max(18px,env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(18px,env(safe-area-inset-right,0px)));
   padding:var(--sp-3) max(18px,env(safe-area-inset-right,0px)) calc(var(--sp-3) + var(--safe-b)) max(18px,env(safe-area-inset-left,0px));
   background:var(--bg);border-top:1px solid var(--line)}
@@ -5081,7 +5089,7 @@ button[aria-busy="true"]:disabled{opacity:1}
   .wkbar{left:calc(var(--side-w) + 16px);right:16px;bottom:16px}
   body.haswk{padding-bottom:calc(var(--wk-h) + 32px)}
   .island,.resttimer{left:calc(50% + var(--side-w) / 2)}
-  .island{bottom:calc(var(--kbh,0px) + var(--sp-4))}
+  .island{bottom:calc(var(--kbh,0px) + var(--sp-4) - var(--tblag,0px))}
 }
 
 @media (min-width:1280px){
