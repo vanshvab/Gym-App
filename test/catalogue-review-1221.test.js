@@ -5,7 +5,9 @@
    hip abductors, though the side plank with a leg lift did; a renegade row,
    a one-arm row held in a plank, put nothing on the obliques, though every
    one-arm press does; the power and hang snatch put nothing on the quads,
-   though the snatch does. Ivan, 21 Dec: «Роби, ти маєш сам все перевіряти».
+   though the snatch does; a band back extension, the trunk rising through
+   the hips, put nothing on the hamstrings though it did on the glutes; a
+   program that said "Kroc Row" was logged as the plain one-arm row. Ivan, 21 Dec: «Роби, ти маєш сам все перевіряти».
    Five changes taken; the review's other open findings were turned down, each
    with its reason (most against the decisions written in catalog.js).
    Evidence and levels: docs/science/sources.md, row S24 (the 21 Dec part).
@@ -50,7 +52,8 @@ const SPEC={
   s_weighted_side_plank:[['obliques'],['abs'],['obliques'],['abs','abduct']],
   s_renegade_row:[['back'],['abs','biceps','rdelt','traps'],['back'],['abs','biceps','rdelt','traps','obliques']],
   s_power_snatch:[['glutes'],['hams','traps','sdelt','erectors'],['glutes'],['hams','traps','sdelt','erectors','quads']],
-  s_hang_snatch:[['glutes'],['hams','traps','sdelt'],['glutes'],['hams','traps','sdelt','quads']]
+  s_hang_snatch:[['glutes'],['hams','traps','sdelt'],['glutes'],['hams','traps','sdelt','quads']],
+  s_band_back_extension:[['erectors'],['glutes'],['erectors'],['glutes','hams']]
 };
 
 const A=boot();
@@ -62,7 +65,7 @@ Object.keys(SPEC).forEach(id=>ok(A.exById(id),'ASSUMPTION BROKEN: no catalogue e
 const sets=n=>Array.from({length:n},()=>({w:40,reps:10,done:true}));
 const one=(exId,n)=>{const v=A.volumeOf([{id:'t1',date:'2026-12-21',entries:[{exId,sets:sets(n)}]}]);return{dir:sorted(v.dir),ind:sorted(v.ind)}};
 
-t('5 movements count toward the muscles of the 21 Dec check',()=>{
+t('6 movements count toward the muscles of the 21 Dec check',()=>{
   const bad=[];
   Object.entries(SPEC).forEach(([id,s])=>{const e=A.exById(id);
     if(set(e.pri)!==set(s[2])||set(e.sec)!==set(s[3]))bad.push(id+' is '+e.pri+' / '+e.sec+', want '+s[2]+' / '+s[3])});
@@ -83,18 +86,24 @@ t('a power snatch: 2 sets are glutes 2, and hams, traps, side delts, erectors an
 t('a hang snatch: 2 sets are glutes 2, and hams, traps, side delts and quads 1 each',()=>{
   is(one('s_hang_snatch',2),{dir:{glutes:2},ind:{hams:1,quads:1,sdelt:1,traps:1}});
 });
+t('a band back extension: 2 sets are erectors 2, and glutes and hamstrings 1 each',()=>{
+  is(one('s_band_back_extension',2),{dir:{erectors:2},ind:{glutes:1,hams:1}});
+});
+t('a Kroc row is the one-arm row with the forearms assisting: 3 sets are back 3, and rear delts, biceps, forearms and traps 1.5 each',()=>{
+  is(one('s_kroc_row',3),{dir:{back:3},ind:{biceps:1.5,forearm:1.5,rdelt:1.5,traps:1.5}});
+});
 t('Band Deadlift still waits for decision D9: glutes the target',()=>{
   const e=A.exById('s_band_deadlift'); is([e.pri,e.sec],[['glutes'],['hams','erectors']]);
 });
 
 /* ---- Ivan's real history, before and after ---- */
-const TITLES=/side plank|renegade|snatch/i;
+const TITLES=/side plank|renegade|snatch|band back extension|kroc/i;
 const csvTitles=[...new Set(CSV.split('\n').slice(1).map(l=>{const m=l.match(/^(?:"[^"]*"|[^,]*),(?:"[^"]*"|[^,]*),(?:"[^"]*"|[^,]*),(?:"[^"]*"|[^,]*),("[^"]*"|[^,]*)/);return m?m[1].replace(/"/g,''):''}))];
 function withBefore(fn){
   const saved=Object.keys(SPEC).map(id=>{const e=A.exById(id);const o={e,pri:e.pri,sec:e.sec};e.pri=SPEC[id][0].slice();e.sec=SPEC[id][1].slice();return o});
   try{return fn()}finally{saved.forEach(o=>{o.e.pri=o.pri;o.e.sec=o.sec})}
 }
-t('the history the expectations were worked out on: none of the five is in it',()=>{
+t('the history the expectations were worked out on: none of the six, nor a Kroc row, is in it',()=>{
   ok(csvTitles.length>50,'ASSUMPTION BROKEN: titles read off the CSV: '+csvTitles.length);
   is(csvTitles.filter(x=>TITLES.test(x)),[]);
 });

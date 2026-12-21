@@ -100,6 +100,7 @@ public/
 | `domain/week-flow.js` | Як проживається тиждень плану: лише вперед, наступний день |
 | `domain/deload.js` | Делоад раніше: рішення, до/після, скасування |
 | `domain/deload-signal.js` | Сигнал розвантаження: сила нижче двічі поспіль (S) і відновлення гірше (R); тиша й «Не зараз» з `at` (brain-spec.md §3) |
+| `domain/plan-peak.js` | Peak for a record: 1–3 lifts, a 3–4 week block laid over the active plan (`m.peak`, the plan's days never rewritten), the gate, the test morning's readiness, the warm-up and three attempts, the result |
 | `domain/session.js` | Тренування, що йде: годинник, таймер відпочинку, план проти зробленого |
 | `domain/session-volume.js` | Що одне тренування дає кожному мʼязу проти його тижня |
 | `domain/set-spec.js` | Один читач запису «сети × повтори» для всіх джерел |
@@ -123,6 +124,7 @@ public/
 | `domain/recovery.js` | Відновлення в часі: ночі годинника поруч із тренуваннями й їжею |
 | `domain/learn.js` | Самонавчання, модель: байєсівське оновлення MRV на мʼяз. Чисте |
 | `domain/learn-obs.js` | Докази з блоків і рішення людини (`ST.learn.dec` з `at`) |
+| `domain/learn-cut.js` | Strength on a cut: main lifts falling while the weight drops → the next slower diet pace (`cutStrength`, S146) |
 | `domain/coach.js` | Правила над усім вищим. Жодної поради без даних під нею |
 | `domain/explain.js` | Бриф вердикту правила для пояснення ШІ — лише те, що правило порахувало |
 | `domain/weekly.js` | Тижневий звіт за правилами з власних записів |
@@ -159,6 +161,7 @@ public/
 | `domain/nutrients.js` | Клітковина, жири, амінокислоти, вітаміни, мінерали; добові орієнтири |
 | `domain/diet.js` | Модель дієти: фази, темпи, макроси, тижнева корекція, зупинки. Чисті функції |
 | `domain/nutrition.js` | Тренд ваги, виміряні витрати, фаза, чек-ін. Читає сховище й передає в `diet.js` |
+| `domain/day-fill.js` | Fill the rest of the day: the meals still ahead from foods the person often logs, at their usual portions, within ±10 % of the calories left and ≥90 % of the protein; the other rows re-fit when one is changed; Finish the pack |
 | `domain/fuel.js` | Вид дня (відпочинок / тренування / важкий / довгий) з навантаження й хвилин витривалості; розподіл вуглеводів тижня 3:5:7:9 з межами й підлогою; паливо до / під час / після довгого тренування (docs/brain-spec.md §4) |
 | `domain/energy.js` | Доступна енергія: (зʼїдено − тренування понад спокій) / безжирова маса; витрати тренування з годинника, потужності або MET (Compendium 2011, код біля кожного числа); стан тихо / мало даних / мало / триває; виміряні тренування для підлоги калорій (docs/brain-spec.md §5) |
 | `domain/meal-windows.js` | Коли їсти — без міфу про анаболічне вікно |

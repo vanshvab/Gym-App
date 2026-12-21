@@ -82,6 +82,8 @@ function viewTrainBody(m){
     '<p class="tiny muted" style="margin:7px 0 0">Половина сетів і повторів, вага першого тижня; у другій половині тижня — половина ваги. '+
     'Розвантаження — частина програми, не пауза в ній.</p></div>';
 
+  /* A peak that is on stands above the days it changes (ui/plan-peak-screen.js). */
+  if(peakOn(m))h+='<div id="peakrow">'+uiList([peakRow(m)])+'</div>';
   h+='<div class="sectitle">Дні</div><div class="stack">';
   let doneN=0;
   const recIdx=(!fin&&w===cur)?weekRecDay(m,w).day:-1;
@@ -100,24 +102,22 @@ function viewTrainBody(m){
 
   /* The rest of the training section as one grouped list, each row with what
      is behind it: an icon, the name and a line from the data. */
-  /* the new design: the history strip moves here from More, between the days and Manage (ia.md 3.1) */
-  if(ndOn())h+=historyStrip();
+  /* the history strip, between the days and Manage (ia.md 3.1) */
+  h+=historyStrip();
   h+=trainManage(m,w);
   h+=garminSendBlock(m,w);           // a block of its own: ui/garmin-send.js
   return h;
 }
 function trainManage(m,w){
   const sets=m.days.reduce((a,d,i)=>a+d.slots.reduce((b,_,si)=>b+plannedSets(m,i,si,w),0),0);
-  const own=(ST.customEx||[]).length, last=(typeof acts==='function'?acts():[])[0];
-  const what=last?tr((ACT[last.type]||ACT.other).n):'';
+  const own=(ST.customEx||[]).length;
   return'<div id="trainmanage"><div class="sectitle">'+esc(t('train.manage'))+'</div>'+uiList([
     uiRow({pic:uiPic('meso'),label:'План і обʼєм',onclick:"go('mesoEdit',{id:'"+m.id+"'})",chev:true,rawSub:true,
       sub:t('train.planLine',{n:sets,name:m.name||''})}),
+    /* Peak for a record (ui/plan-peak-screen.js): its state, the test date the moment it moves. */
+    peakOn(m)?null:peakRow(m),
     uiRow({pic:uiPic('barbell'),label:'Вправи',onclick:"go('exList')",chev:true,rawSub:true,
       sub:own?t('train.exSubOwn',{n:CAT.length,c:own}):t('train.exSub',{n:CAT.length})}),
-    /* new design: all activities live in Analytics · Overall only (Ivan, 11 Dec; ia.md 3.1 №10) */
-    ndOn()?null:uiRow({pic:uiPic('heart'),label:'Активності',onclick:"go('acts')",chev:true,rawSub:true,
-      sub:last?t('train.actLast',{what:what,date:fmtDate(last.date)}):t('train.actNone')}),
     uiRow({pic:uiPic('download'),label:'Інша програма',onclick:"go('how')",chev:true,rawSub:true,sub:t('train.otherSub')})
   ].filter(Boolean))+'</div>';
 }
@@ -401,12 +401,18 @@ function newSetFor(tk,w){
    it like any other session. `m` may be a plan that was never stored. */
 function beginDay(m,dayIdx,week,off){
   const day=m.days[dayIdx], dl=isDeload(m,week), st=m.mus||{}, groups=slotGroups(day.slots);
-  const entries=day.slots.map((sl,si)=>{
-    const ex=exById(sl.exId), ks=ex?ex.pri:[];
+  /* A peak for a record is on (domain/plan-peak.js): the chosen lifts take their
+     week of the peak, every other slot half its sets. Never on a workout off plan. */
+  const pk=off?null:peakOf(m), pkK=pk?peakWeekOf(pk,today()):0, pkDay=pkK?peakDay(m,pk,dayIdx,pkK,today()):null;
+  const entries=day.slots.map((sl0,si)=>{
+    const pd=pkDay&&pkDay[si];
+    if(pd&&pd.peak)return peakEntry(pd,si,groups);
+    const sl=sl0, ex=exById(sl.exId), ks=ex?ex.pri:[];
     const rec=!dl&&ks.some(k=>st[k]&&st[k].rec==='due');            // RP recovery session for this muscle
     const back=!dl&&ks.some(k=>st[k]&&st[k].resume&&st[k].resume.week===week&&st[k].resume.day===dayIdx);
     const tk=exTrack(ex), timed=!trackHasReps(tk), ts=trackSlot(tk);
     let n=plannedSets(m,dayIdx,si,week); if(rec)n=Math.max(1,Math.ceil(n/2));
+    if(pd&&!dl)n=pd.sets;                                              // the rest of a peak week: half the sets
     /* One block, whatever the plan says: a warm-up done three times with a
        rest between is not a warm-up. */
     if(!trackHasSets(tk))n=1;
@@ -425,7 +431,8 @@ function beginDay(m,dayIdx,week,off){
     const rir=rec||dl||timed?null:Math.max(targetRIR(m,week,sl.exId),back?2:0);
     const sets=[];
     for(let i=0;i<n;i++)sets.push(newSetFor(tk,sg?sg.w:''));
-    return{exId:sl.exId,src:si,sets,note:sl.note||'',rest:sl.rest>0?sl.rest:null,hint:sg?sg.why:null,ss:groups[si],rec,
+    const mk=miniKindOf(sl);
+    return{exId:sl.exId,src:si,sets,note:sl.note||'',rest:sl.rest>0?sl.rest:null,hint:sg?sg.why:null,ss:groups[si],rec,...(mk?{mini:mk}:{}),
       tgt:{w:sg?sg.w:null,reps:sg?sg.reps:null,rir,lo:timed?null:(sl.repLow||null),hi:timed?null:(sl.repHigh||null),sec:timed?(sl.sec||ts.sec):null}};
   });
   /* Today's soreness answers from the home screen stand in the workout's
@@ -448,7 +455,7 @@ function beginDay(m,dayIdx,week,off){
     {id:uid(),date:today(),started:Date.now(),mesoId:null,week:0,dayIdx:0,fb:soreFb,
       off:{from:m.name||'',day:dayBare(day.name)},dayName:dayBare(day.name),title:{off:true,name:dayBare(day.name)},
       entries,plan:planSnapshot(entries),rest:null,restOwn:true,fin:{}}:
-    {id:uid(),date:today(),started:Date.now(),mesoId:m.id,week,dayIdx,fb:soreFb,
+    {id:uid(),date:today(),started:Date.now(),mesoId:m.id,week,dayIdx,fb:soreFb,peak:pkK||undefined,peakOf:pkK?pk.start:undefined,
     dayName:'D'+(dayIdx+1)+' · '+dayBare(day.name)+' · '+(dl?'DELOAD':'W'+week),title:{n:dayIdx+1,name:dayBare(day.name),w:week,dl:!!dl},entries,plan:planSnapshot(entries),rest:null,restOwn:true,fin:{}};
   /* The day's answers from the day card — lighter legs, today's budget
      (🧠 domain/day-ready.js) — after the snapshot, so a set taken off today
@@ -458,6 +465,17 @@ function beginDay(m,dayIdx,week,off){
      the plan's, and the snapshot's rows are matched by slot index. */
   wcApply(ST.draft);
   VW=null;LOGY=0;save();openLog();
+}
+
+/* A chosen lift on a day of its peak: the week's sets at the week's load, and the
+   single first in the third week (domain/plan-peak.js peakWork). */
+function peakEntry(pd,si,groups){
+  const wk=pd.work, tk=exTrack(exById(pd.exId)), sets=[];
+  /* `gw`: the app chose these loads (validate.js, judgeSet 7) — a peak's 107.5 is not a typo on a 10 kg step */
+  if(wk.top)sets.push(Object.assign(newSetFor(tk,wk.top.w),{reps:wk.top.reps,gw:wk.top.w,as:{w:true,reps:true}}));
+  for(let i=0;i<wk.sets;i++)sets.push(Object.assign(newSetFor(tk,wk.w),{reps:wk.reps,gw:wk.w,as:{w:true,reps:true}}));
+  return{exId:pd.exId,src:si,sets,note:'',rest:PEAK_REST_SEC,hint:t('peak.hint',{pct:Math.round(wk.pct*100)}),ss:groups[si],rec:false,peak:1,
+    tgt:{w:wk.w,reps:wk.reps,rir:wk.rir,lo:wk.reps,hi:wk.reps,sec:null}};
 }
 
 /* A workout with nothing in it and no plan behind it: exercises are added as
@@ -649,6 +667,8 @@ function viewLog(){
     /* "Last time" lines up each row with last time's set of the same kind at
        the same place among that kind — warm-up with warm-up, working with
        working, drop with drop (prevSetAt, domain/meso.js; Ivan, 20 Dec). */
+    /* The latest set done: «+ mini-set» hangs under it (miniHtml). */
+    const lastWork=en.sets.reduce((a,x,i)=>isWork(x)?i:a,-1);
     en.sets.forEach((s,si)=>{
       const ps=prevSetAt(prev&&prev.entry,en.sets,si);
       const pw=ps?wShow(ps.w,en.exId):'кг', pr=(en.tgt&&en.tgt.reps!=null)?en.tgt.reps:(ps?ps.reps:'повт');
@@ -698,7 +718,7 @@ function viewLog(){
         (eff&&!timed?'<button class="fbtn'+(v&&v.flags.some(x=>x.field==='rir')?' oddin':'')+'" aria-label="'+esc(t('a11y.setRir',{n:si+1}))+'" id="sf_'+ei+'_'+si+'" aria-pressed="'+(!!s.fail)+'" onclick="rirSet('+ei+','+si+')">'+
           (s.fail?'0':(s.rir===''?icon('effort',20):effortLabel(rirToShown(s.rir))))+'</button>':'')+
         '<button class="ck" data-padkeep onclick="doneSet('+ei+','+si+')" aria-label="Сет виконано">'+icon('check',18)+'</button></div>'+
-        '<div class="oddslot" id="odd_'+ei+'_'+si+'">'+oddLine(v,ei,si)+'</div></div>';
+        '<div class="oddslot" id="odd_'+ei+'_'+si+'">'+oddLine(v,ei,si)+'</div>'+(tk==='wr'?miniHtml(ei,si,lastWork):'')+'</div>';
     });
     h+='</div>';
     /* A block of time is one block: nothing to add a set to. */
@@ -903,6 +923,89 @@ function doneSet(ei,si,opt){
   /* opt.bg: ticked by the set timer reaching 0, not by a tap. */
   save();if(opt&&opt.bg)renderBg();else render();
 }
+/* ---------- mini-sets ----------
+   A short finisher hangs from the set it finishes, quieter than the set
+   (Ivan, 21 Dec: «Так і робимо» — chips under the main set in a muted tone,
+   «+ міні-сет» in one tap, the type from the programme, a one-time hint).
+   The rules — the type, the pause, the myo target, the drop weight — are
+   domain/session.js; how they count is domain/stimulus.js. A mini-set's own
+   numbers are typed on the set pad, in a row opened by tapping its chip. */
+let MINI_ED=null;   // the chip open for typing {ei,si,mi}: where the pad is, not a choice that is kept
+function miniHtml(ei,si,lastWork){
+  const d=ST.draft, en=d.entries[ei], s=en.sets[si], list=Array.isArray(s.mini)?s.mini:[];
+  if(!isWork(s)||s.warm||(!list.length&&si!==lastWork))return'';
+  const k=miniKind(en,s), u=t('mini.kgU'), wv=x=>decBox(wShow(x,en.exId));
+  const enough=myoEnough(s), tgt=myoTarget(s);
+  let h='<div class="ms-wrap" data-mini="'+ei+'_'+si+'">';
+  /* the one-time hint, until «Got it» or the first mini-set */
+  if(!list.length&&ST.settings.miniHint!==true)
+    h+='<div class="ms-tip"><span class="t">'+uiInfoGlyph()+'<span>'+esc(t('mini.hint',{n:MINI_REST.myo}))+'</span></span>'+
+       uiBtn(t('mini.gotIt'),'miniHintDone()','','id="ms_got"')+'</div>';
+  if(list.length)h+='<span class="ms-cap"><b>'+esc(t(k==='drop'?'mini.drop':'mini.myo'))+'</b>'+
+    (k==='drop'?' · '+esc(t('mini.noPause'))+' · '+esc(t('mini.dropPct',{n:Math.round(MINI_DROP*100)})):
+      ' · '+esc(t('mini.kg',{w:wv(s.w)}))+' · '+esc(enough?t('mini.pause',{n:MINI_REST.myo}):t('mini.target',{n:tgt})))+'</span>';
+  const ed=MINI_ED&&MINI_ED.ei===ei&&MINI_ED.si===si?MINI_ED.mi:-1;
+  h+='<div class="ms-row">'+list.map((m,mi)=>{
+    const has=+m.reps>0, low=k!=='drop'&&has&&+m.reps<tgt;
+    const txt=k==='drop'?(m.w===''?'–':wv(m.w))+' <small>×</small> '+(has?m.reps:'–'):(has?'+'+m.reps:'+–');
+    return'<button type="button" class="ms-chip'+(low?' low':'')+(mi===ed?' edit':'')+'" aria-pressed="'+(mi===ed)+'" onclick="miniEdit('+ei+','+si+','+mi+')" aria-label="'+
+      esc(t('mini.chipA',{n:mi+1,v:(k==='drop'?(m.w===''?'':wv(m.w)+' '+u+' × '):'')+(has?m.reps:'–')}))+'">'+txt+'</button>';
+  }).join('');
+  const r=d.rest, left=r&&r.mini===ei+'_'+si?restLeft(r,Date.now()):0;
+  if(left)h+='<span class="ms-tmr" id="mtmr" role="timer" aria-label="'+esc(t('mini.timer'))+'">'+icon('timer',16)+'<b class="num">'+fmtClock(left)+'</b></span>';
+  if(!enough)h+='<button type="button" class="ms-add" id="ms_add_'+ei+'_'+si+'" onclick="miniPlus('+ei+','+si+')" aria-label="'+esc(t('mini.addA'))+'">'+icon('plus',16)+esc(t('mini.add'))+'</button>';
+  h+='</div>';
+  if(enough){const l=miniDone(s).slice(-1)[0];
+    h+='<p class="ms-note"><b>'+esc(t('mini.enoughB'))+'</b> '+esc(t('mini.enough',{n:+l.reps,t:tgt}))+'</p>'}
+  if(ed>=0&&list[ed]){const m=list[ed], id='_'+ei+'_'+si+'_'+ed;
+    h+='<div class="ms-ed" data-padrow><span class="u">'+esc(t('mini.n',{n:ed+1}))+'</span>'+
+      '<input type="text" inputmode="none" autocomplete="off" data-pad="set" data-padgroup="mini" data-step="2.5" class="f" id="mw'+id+'" aria-label="'+esc(t('mini.wA',{n:ed+1}))+'" value="'+(m.w===''||m.w==null?'':wv(m.w))+'" oninput="miniVal('+ei+','+si+','+ed+',\'w\',this.value)">'+
+      '<span class="u">'+esc(u)+'</span>'+
+      '<input type="text" inputmode="none" autocomplete="off" data-pad="set" data-padgroup="mini" data-step="1" class="f" id="mr'+id+'" aria-label="'+esc(t('mini.rA',{n:ed+1}))+'" value="'+(m.reps===''||m.reps==null?'':m.reps)+'" oninput="miniVal('+ei+','+si+','+ed+',\'reps\',this.value)">'+
+      '<span class="u">'+esc(t('mini.repsU'))+'</span>'+
+      '<button type="button" class="iconbtn plain" onclick="miniRm('+ei+','+si+','+ed+')" aria-label="'+esc(t('mini.rm',{n:ed+1}))+'">'+icon('trash',18)+'</button></div>'}
+  return h+'</div>';
+}
+function miniHintDone(){ST.settings.miniHint=true;save();render()}
+/* One tap: the mini-set is there, its pause runs (myo-reps) and the pad is
+   on its reps. The hint has done its job once a mini-set has been taken. */
+function miniPlus(ei,si){
+  const d=ST.draft, en=d&&d.entries[ei], s=en&&en.sets[si]; if(!s)return;
+  miniAdd(en,s);
+  if(ST.settings.miniHint!==true)ST.settings.miniHint=true;
+  MINI_ED={ei,si,mi:s.mini.length-1};
+  const p=MINI_REST[s.mk]||0;
+  if(p){d.rest=restStart(p,Date.now(),ei);if(d.rest)d.rest.mini=ei+'_'+si;restAudio()}
+  save();render();drawRest();restSync();
+  const f=document.getElementById('mr_'+ei+'_'+si+'_'+MINI_ED.mi);if(f&&typeof padOpen==='function')padOpen(f);
+}
+function miniEdit(ei,si,mi){
+  MINI_ED=MINI_ED&&MINI_ED.ei===ei&&MINI_ED.si===si&&MINI_ED.mi===mi?null:{ei,si,mi};
+  render();
+  const f=MINI_ED&&document.getElementById('mr_'+ei+'_'+si+'_'+mi);if(f&&typeof padOpen==='function')padOpen(f);
+}
+/* Typed, kept at once, like a set's own boxes (setVal). The first reps of a
+   mini-set mean it is done: the movement's rest starts from there. */
+function miniVal(ei,si,mi,k,v){
+  const en=ST.draft.entries[ei], s=en&&en.sets[si], m=s&&s.mini&&s.mini[mi]; if(!m)return;
+  const n=decNum(v), was=+m.reps>0;
+  m[k]=(v===''||n===null||isNaN(n))?'':(k==='w'?Math.round(n/wK(en.exId)*1000)/1000:Math.round(n));
+  if(k==='reps'&&!was&&+m.reps>0&&ssLast(ei))startRest(restFor(en),ei);
+  save();updateHeader();
+  /* the chip and the enough line follow without drawing the list again */
+  const w=document.querySelector('[data-mini="'+ei+'_'+si+'"]');
+  if(w){const tmp=document.createElement('div');tmp.innerHTML=miniHtml(ei,si,-1);const nw=tmp.firstChild;
+    if(nw){['.ms-cap','.ms-row','.ms-note'].forEach(q=>{const a=w.querySelector(q),b=nw.querySelector(q);
+      if(a&&b)a.replaceWith(b);else if(a)a.remove();else if(b){const ed=w.querySelector('.ms-ed');w.insertBefore(b,ed||null)}})}}
+}
+/* A mini-set in the live workout goes at once, with Undo — as a set does. */
+function miniRm(ei,si,mi){
+  const d=ST.draft, s=d&&d.entries[ei]&&d.entries[ei].sets[si]; if(!s||!s.mini||!s.mini[mi])return;
+  const gone=s.mini.splice(mi,1)[0]; MINI_ED=null; save();render();
+  toast(t('mini.removed'),{kind:'info',icon:'trash',action:{label:t('train.undo'),fn:function(){
+    if(!ST.draft||ST.draft.id!==d.id||!Array.isArray(s.mini))return;
+    s.mini.splice(Math.min(mi,s.mini.length),0,gone);save();render()}}});
+}
 /* ---------- what kind of set this is ----------
    The marker in the first column, and the sheet behind it.
 
@@ -915,6 +1018,8 @@ function doneSet(ei,si,opt){
    engine would believe whichever it read last. */
 function setMark(s,en,si){
   if(s.warm)return'W';
+  /* a set with mini-sets under it: M for myo-reps, D for a drop set */
+  if(miniDone(s).length||Array.isArray(s.mini)&&s.mini.length)return s.mk==='drop'?'D':'M';
   if(s.fail||s.rir===0||s.rir==='0')return'F';
   if(s.drop)return'D';
   return String(si+1-en.sets.slice(0,si).filter(x=>x.warm).length);
@@ -1330,6 +1435,8 @@ function drawRest(){
      (RESTCUE), and still not for a rest found long over. */
   if(d&&d.rest&&!left){restCue();const go=restOver(d.rest.end);d.rest=null;save();if(go)stimGo()}
   document.body.classList.toggle('hasrest',!!(left&&onLog()));
+  /* the myo pause shown where the next mini-set goes (miniHtml) */
+  const mt=$('#mtmr');if(mt){if(left)mt.querySelector('b').textContent=fmtClock(left);else mt.remove()}
   if(!left||!onLog()){if(el)el.remove();return left}
   /* The rest is the app bar's first row while it runs (Ivan, 7 Dec: the
      island over the header hid the clock, the sets and Finish). It takes the
@@ -1632,6 +1739,8 @@ const FBWHY={
   last:'останній тиждень накопичення — далі розвантаження',
   recovered:'далі — сетів посередині між стартом і межею, RIR 2'
 };
+/* The reasons written as keys (English first, data/strings/train.js). */
+const FBKEY={weekdone:'train.fbWeekDone',noslot:'train.fbNoSlot'};
 /* `update` is the lifter's answer to "update the program?" — true only when
    that button was pressed. */
 function finishSession(update){
@@ -1655,6 +1764,7 @@ function finishSession(update){
   const say=!!m&&rows.some(r=>!quiet[r.why]);
   if(!res.saved)toast('Не вдалось зберегти — пам’ять браузера заповнена');
   else if(m&&mesoFinished(m))toast('Блок завершено',{kind:'event',icon:'flame',sub:tr('Розвантаження позаду — час планувати наступний')});
+  else if(d.peak==='test')toast(t('peak.done'),{kind:'event'});   /* the peak is over, the plan whole again (domain/plan-peak.js) */
   else if(!say)toast(res.routine?'Тренування збережено, програму оновлено':'Тренування збережено');
   if(say){
     let h='<h3>Тренування збережено</h3>'+(res.routine?'<p class="muted sm">Програму оновлено змінами з цього тренування.</p>':'')+
@@ -1669,7 +1779,7 @@ function finishSession(update){
       else tag='без змін';
       h+='<div class="lrow"><div class="grow"><span class="nm sm">'+mn(r.k)+'</span><div class="tiny muted">'+
         (r.why==='mrv'?'двічі поспіль не вдалось повторити повтори: це межа, близько '+r.mrv+' сетів на тиждень. Наступного разу — відновлювальна сесія: половина сетів, повторів і ваги'
-          :FBWHY[r.why]||'')+'</div></div><span class="pill '+cls+'">'+tag+'</span></div>';
+          :FBWHY[r.why]||(FBKEY[r.why]?esc(t(FBKEY[r.why])):''))+'</div></div><span class="pill '+cls+'">'+tag+'</span></div>';
     });
     if(mesoSignals(m).endNow)h+='<p class="sm" style="margin-top:12px">Уперлась у межу половина груп або більше. Час закінчувати накопичення.</p>'+
       '<button class="btn block primary" style="margin-top:10px" onclick="deloadSheet(\''+m.id+'\')">'+esc(t('deload.see'))+'</button>';
@@ -1964,6 +2074,7 @@ function draftTitle(d){
   const T=d.title;
   if(!T||typeof T!=='object')return d.dayName||'—';
   if(T.empty)return t('train.emptyTitle',{date:fmtD(d.date)});
+  if(T.peak)return t('peak.sessName');
   const name=dayBare(T.name);
   if(T.off)return t('plans.offLogTitle',{name});
   return T.dl?t('train.logTitleDl',{n:T.n,name}):t('train.logTitle',{n:T.n,name,w:T.w});

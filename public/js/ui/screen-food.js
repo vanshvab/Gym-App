@@ -41,13 +41,14 @@ function viewFood(){
      standing between the reader and the one thing they opened the screen for,
      which is how much is left today. */
   h+=foodDash();
-  if(d===today())h+=manualFloorCard()+reviewCard();
+  if(d===today())h+=manualFloorCard()+suggCard(d);
   h+=dayReadCard(d);
   const cw=d<today()?dayCleanWhy(d):'';
   h+=cw==='gaps'||cw==='partial'?dayCleanCard(d):dayJudgeNote(d,tot)+dayGapNote(d);
 
   h+='<div class="row" style="margin-top:12px"><button class="btn primary grow" onclick="addAt(null)">+ '+esc(t('food.add'))+'</button>'+
      '<button class="btn qabtn" onclick="quickAddSheet()">'+icon('edit',16)+' '+esc(t('food.kcalByHand'))+'</button></div>';
+  h+=dfillCard(d);   // Fill the rest of the day, under the day's buttons (Ivan, 21 Dec, v3; ui/day-fill.js)
 
   if(checkInDue()&&ck)
     h+='<button class="card" style="margin-top:12px;width:100%;text-align:left;border-color:var(--hi)" onclick="checkInSheet()">'+
@@ -283,6 +284,7 @@ function phaseSave(){
     toast(t('food.phPlanned',{kind:tr(DIET_KIND_N[dietKind(PH.kind)]),date:phaseDay(start)}));
     return;
   }
+  if(goalAsk(PH.kind,phaseSave,PH.preset))return;   // another goal: named and confirmed first (ui/screen-strategy.js)
   const res=startPhase({kind:PH.kind,preset:PH.preset,weeks,start});
   back();
   if(res.targets)toast(t('food.phSaved'));

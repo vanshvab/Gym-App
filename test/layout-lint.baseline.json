@@ -1,10 +1,6 @@
 [
  "body|seg|div.card.setcard>div.setrow2>div.seg",
  "body|tap|div.setrow2>div.wdpick>button",
- "chat|spill|div#thread>div.bub.me",
- "chat|tap|div.chathead>button.iconbtn.plain",
- "chat|tap|div.composer>button.btn.primary",
- "chat|tap|div.composer>textarea#msg_in",
  "foodSearch|tap|div#slocal>div.fcats>button.pill",
  "lib|old-back|button.backlink",
  "lib|tap|button.tiny.muted",
@@ -44,14 +40,15 @@
  "sheet:scan|seg|div#cam>div.camtop>div.camseg",
  "tab-food|seg|div.seg.fdview",
  "tab-food|tap|div.grow>div.row>button.btn.sm",
- "tab-me|seg|div#mechart>div.seg.mech-seg",
  "tab-me|tap|div.mehead>button.iconbtn.mehgear",
- "tab-me|tap|div.sechead>button.seclink",
  "tab-prog|tap|div#vcdetail>div.vcfoot>button.iconbtn.plain",
  "tab-prog|tap|div.vchart>div.vcweek>button.iconbtn.sm",
  "tab-prog|tap|div.vcticks>span.r.tr>button.abbr",
  "tab-prog|tap|div.vcticks>span.tl>button.abbr",
  "tab-prog|tap|div.vcticks>span>button.abbr",
  "tab-train|seg|div.bento>div.tile.w2>div.seg",
- "tab-train|tap|div.spread.acthead>div.row>button.iconbtn.sm"
+ "tab-train|tap|div.spread.acthead>div.row>button.iconbtn.sm",
+ "nd-sport-gym|tap|div.sechead>button.seclink",
+ "tab-prog|seg|div#mechart>div.seg.mech-seg",
+ "tab-train|tap|div.sechead>button.seclink"
 ]

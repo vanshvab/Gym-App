@@ -215,8 +215,11 @@ t('a movement with no weigh-in behaves as it always did',()=>{
 
 /* ---------- set progression table ---------- */
 t('RP set progression: soreness x performance, pump picks inside the range',()=>{
-  is(A.setChange(0,0,0).d,2);is(A.setChange(0,0,2).d,1);
-  is(A.setChange(0,1,0).d,2);is(A.setChange(0,1,1).d,1);is(A.setChange(0,1,2).d,0);
+  /* Sets a WEEK (audit TL3, Ivan 21 Dec): RP's "1s on both metrics: add 2-3
+     sets next week" — low pump the top, 3; "2s or mix of 1-2: add 1 set next
+     week" — a maximal pump on a mix adds none (RP's app help). */
+  is(A.setChange(0,0,0).d,3);is(A.setChange(0,0,2).d,2);
+  is(A.setChange(0,1,0).d,1);is(A.setChange(0,1,1).d,1);is(A.setChange(0,1,2).d,0);
   is(A.setChange(1,0,1).d,1);is(A.setChange(1,1,0).d,1);is(A.setChange(1,1,2).d,0);
   is(A.setChange(2,0,0).d,0,'healed just in time: no add');
   is(A.setChange(3,1,0).d,0,'still sore: no add');
@@ -249,8 +252,10 @@ t('good recovery adds sets to the muscle, on that day, from next week on',()=>{
   is(B.plannedDirect(m,2).chest,8,'week 1 has no soreness reading: no change');
   run(1,1,{'Incline Dumbbell Press':[[26,10,3],[26,10,3],[26,10,3]],'Seated Cable Row':[[60,10,3],[60,10,3],[60,10,3]]},{chest:{sore:0,pump:0}});
   is(B.plannedDirect(m,1).chest,8,'the week already trained is untouched');
-  is(B.plannedDirect(m,2).chest,10,'+2 on day B');
-  is(B.plannedDirect(m,5).chest,10,'carried forward');
+  /* never sore, no baseline yet (performance counts as planned): RP's mix of
+     1 and 2, one set for the week; day A of the week is done, so day B takes it */
+  is(B.plannedDirect(m,2).chest,9,'+1 on day B');
+  is(B.plannedDirect(m,5).chest,9,'carried forward');
   is(m.days[0].slots[0].ws[1],3,'day A unchanged');
   is(B.mesoWeek(m),2,'week 1 done, on to week 2');
 });
@@ -2087,7 +2092,7 @@ t('body-fat notes are per sex, and say nothing when sex is not stated',()=>{
      on sex are still shown. */
   is(codes('',{kind:'bulk',preset:'rec',weeksIn:10,bf:bf(29)}),[],'no sex: no threshold note');
   is(codes('',{kind:'cut',preset:'rec',weeksIn:3,bf:null}),['noBodyFat'],'but the sex-free notes stay');
-  is(codes('',{kind:'cut',preset:'rec',weeksIn:13,bf:bf(16)}),['cutLong'],'and so does the length of the phase');
+  is(codes('',{kind:'cut',preset:'rec',weeksIn:17,bf:bf(16)}),['cutLong'],'and so does the length of the phase');
   /* And what she is told at low body fat is not the men's sentence. */
   const low=A.dietPhaseFlags({sex:'f',kind:'cut',preset:'rec',weeksIn:3,bf:bf(17)})[0];
   ok(/цикл і кістка/.test(low.p),'the first cost named is the cycle and the bone');
@@ -2141,18 +2146,21 @@ t('the stop fires through the whole engine, and says so',()=>{
 });
 t('a phase says when it has run its course, and where the evidence for that is thin',()=>{
   const codes=o=>A.dietPhaseFlags(Object.assign({sex:'m'},o)).map(f=>f.code), bf=pct=>({pct,ageDays:3});
-  is(codes({kind:'cut',preset:'rec',weeksIn:12,bf:bf(16)}),[]);
-  is(codes({kind:'cut',preset:'rec',weeksIn:13,bf:bf(16)}),['cutLong'],'past twelve weeks');
+  /* Ivan, 21 Dec: a gentle review after 16 weeks of a cut (was 12; S145) */
+  is(codes({kind:'cut',preset:'rec',weeksIn:16,bf:bf(16)}),[]);
+  is(codes({kind:'cut',preset:'rec',weeksIn:17,bf:bf(16)}),['cutLong'],'past sixteen weeks');
   is(codes({kind:'cut',preset:'fast',weeksIn:7,bf:bf(16)}),['fastCutLong'],'an aggressive cut, past six');
   is(codes({kind:'cut',preset:'rec',weeksIn:3,bf:null}),['noBodyFat']);
   is(codes({kind:'cut',preset:'rec',weeksIn:3,bf:bf(9.5)}),['bfLow']);
   is([20,50].map(daysAgo=>codes({kind:'cut',preset:'rec',weeksIn:1,bf:bf(16),lastCut:{weeks:9,daysAgo}})),[['maintShort'],[]],'maintenance for two thirds of the last cut');
   is([14,16].map(p=>codes({kind:'bulk',preset:'rec',weeksIn:10,bf:bf(p)})),[[],['bfHigh']]);
-  is(codes({kind:'bulk',preset:'rec',weeksIn:17,bf:{pct:21,ageDays:60}}),['bfCeiling','bulkReview','bfStale']);
+  /* and after 26 weeks of a bulk (was 16; S145) */
+  is(codes({kind:'bulk',preset:'rec',weeksIn:26,bf:{pct:21,ageDays:60}}),['bfCeiling','bfStale']);
+  is(codes({kind:'bulk',preset:'rec',weeksIn:27,bf:{pct:21,ageDays:60}}),['bfCeiling','bulkReview','bfStale']);
   is(codes({kind:'bulk',preset:'rec',weeksIn:null,bf:null}),[],'no start date and no estimate: nothing is claimed');
   const top=A.dietPhaseFlags({sex:'m',kind:'bulk',preset:'rec',weeksIn:4,bf:bf(21)})[0];
   ok(top.k==='bad'&&/Доказів.*немає/.test(top.p),'the ceiling is called what it is: practical, not physiological');
-  is(A.dietPhaseFlags({sex:'m',kind:'cut',preset:'rec',weeksIn:15,bf:bf(16),sex:'m'})[0].p.slice(-3),'10.','fifteen weeks of cut: ten of maintenance');
+  ok(/\b11\b/.test(A.dietPhaseFlags({sex:'m',kind:'cut',preset:'rec',weeksIn:17,bf:bf(16),sex:'m'})[0].p),'seventeen weeks of cut: about eleven of maintenance (17 × 2/3 = 11.3)');
 });
 
 /* ---------- phases ---------- */
@@ -2607,8 +2615,9 @@ t('a plan started the simple way trains: weeks follow one another and sets still
   is(B.plansNextWeek(m,2),true);
   let r=run(2,0,DAY_A(10,2),{chest:{sore:0,pump:0},back:{sore:1,pump:1}});
   const chest=r.find(x=>x.k==='chest');
-  is([chest.why,chest.d],['add',2],'same table as a block');
-  is([B.plannedDirect(m,2).chest,B.plannedDirect(m,3).chest],[8,10],'added from next week on, this week untouched');
+  /* never sore, reps matched as planned: RP's mix, +1 for the week (audit TL3) */
+  is([chest.why,chest.d],['add',1],'same table as a block');
+  is([B.plannedDirect(m,2).chest,B.plannedDirect(m,3).chest],[8,9],'added from next week on, this week untouched');
   run(2,1,DAY_B(10,2));
   /* a long run: no week is the last, none is a deload, the reserve never moves */
   const seen={};
@@ -2620,7 +2629,7 @@ t('a plan started the simple way trains: weeks follow one another and sets still
   is([B.mesoFinished(m),B.isDeload(m,B.mesoWeek(m))],[false,false]);
   is(m.rirs.length,m.weeks);ok(m.rirs.every(x=>x===2),'flat');
   ok(m.days.every(d=>d.slots.every(s=>s.ws.length===m.weeks)),'every slot holds every week');
-  is(B.plannedDirect(m,15).chest,10,'what feedback added in week 2 is still there in week 15');
+  is(B.plannedDirect(m,15).chest,9,'what feedback added in week 2 is still there in week 15');
   is(B.ST.sessions.filter(s=>s.mesoId===m.id).length,28);
   /* closing a week by hand moves on the same way */
   B.closeWeek(m,15);is([B.mesoWeek(m),m.weeks],[16,16]);

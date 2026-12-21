@@ -48,6 +48,9 @@ function checkInDraw(){
   const lines=[c.note].concat(c.paceLine?[c.paceLine]:[]).concat(c.flags.filter(x=>x!==c.note));
   h+='<div class="card stack" style="margin-top:10px">'+coachLines(lines)+checkInSplit(c)+'</div>';
 
+  /* On a cut with the weight standing: why, the bands, two weeks of each choice, and three ways on (Ivan, 21 Dec). */
+  const rc=typeof rcCheckBlock==='function'?rcCheckBlock(c):'';
+  h+=rc;
   h+='<div class="sectitle">Нові цілі</div><div class="card">'+
     [['Калорії',g.kcal,c.kcal,'ккал'],['Білок',g.p,c.p,'г'],['Вуглеводи',g.c,c.c,'г'],['Жири',g.f,c.f,'г']]
       .map(([l,o,n,u])=>'<div class="lrow"><span class="grow sm">'+l+'</span>'+
@@ -60,8 +63,8 @@ function checkInDraw(){
     '</div>'+
     '<button class="btn block ghost sm" style="margin-top:8px" onclick="checkInWhy()">'+(CKWHY?'Сховати розрахунок':'Звідки ці числа')+'</button>'+
     (CKWHY?checkInReasons(c):'')+
-    '<button class="btn block primary" style="margin-top:14px" onclick="checkInAccept()">Прийняти цілі</button>'+
-    '<button class="btn block ghost sm" style="margin-top:8px" onclick="skipCheckIn()">Лишити як є</button>';
+    (rc?'':'<button class="btn block primary" style="margin-top:14px" onclick="checkInAccept()">Прийняти цілі</button>'+
+    '<button class="btn block ghost sm" style="margin-top:8px" onclick="skipCheckIn()">Лишити як є</button>');   // the three choices above take their place
   sheet(h);
 }
 function checkInAccept(){

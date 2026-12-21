@@ -35,6 +35,17 @@
      costs a week to make, so the breaker stays a breaker for a loop in our
      own code, not a switch anyone can reach with fresh accounts.
 
+   - Reading an imported file (kind 'import': a file or program read, a
+     column mapping) is there for every account (Ivan, 21 Dec: «на
+     розпізнання повинна йти ШІ… не повинно лімітуватися Pro чи звичайною
+     версією. Воно завжди повинно бути»). It is outside the dollar share and
+     the new-account pool above, and has limits of its own instead, set far
+     past what a person moving their history needs: AI_IMPORT_DAY_USD for
+     one account, and AI_NEW_IMPORT_DAY_USD for the imports of all new
+     accounts together. The bursts and the breaker hold for it as for every
+     call (the breaker counts older accounts only, imports included); the
+     size caps of worker/import-ai.js and the age rules (aiAsk) too.
+
    Everything is counted in ai_calls, the same ledger aiReserve() writes
    first, so twenty calls sent at once are ordered by the database and no
    more than the limit can pass. */
@@ -55,6 +66,19 @@ export function guardLimits(env) {
     /* an account younger than this is new: its spending goes to the shared new-account pool */
     newDays: num(env.AI_NEW_DAYS, 7),
     newDayUsd: num(env.AI_NEW_DAY_USD, 5),
+    /* Import reads, one account in 24 hours. Rationale, not a source: the
+       dearest read (Haiku 5.5 at $0.10 / $0.50 per 1M tokens, worker/index.js
+       AI_PRICE) is reserved at most at 20 000 characters = 5 000 tokens and
+       4 pictures = 6 000 tokens in (worker/import-ai.js IMP; aiAsk counts
+       ~4 characters and 1 500 tokens a picture), 6 000 out: about $0.0041,
+       so $1 is about 240 full reads a day; a guide of 60 pages is read in
+       under 20. */
+    importDayUsd: num(env.AI_IMPORT_DAY_USD, 1),
+    /* Import reads of all new accounts together in 24 hours. Rationale, not a
+       source: at the same $0.0041 a read, $15 is about 3 600 full reads a day,
+       room for hundreds of new people bringing their history in on the same
+       day. Only new accounts' imports wait when it is full. */
+    newImportDayUsd: num(env.AI_NEW_IMPORT_DAY_USD, 15),
   };
 }
 
@@ -69,17 +93,29 @@ async function accountBorn(env, me) {
 export async function aiNewAccount(env, me) {
   return (await accountBorn(env, me)) > Date.now() - guardLimits(env).newDays * 86400e3;
 }
+/* Which side of the breaker a ledger row is on (a: ai_calls, u: users joined
+   on it, ?3 the cut-off: born after it is new). The side stamped at
+   reservation (a.fresh) wins, so erasing an account (user_id 'erased')
+   does not move its spending; a row from before the stamp is read by the
+   account's age, and one whose account is gone counts as old. */
+const FRESH_NEW = '(a.fresh = 1 OR (a.fresh IS NULL AND u.created_at > ?3))';
+
 /* The spending of the last 24 hours, split by the age of the account that
-   made it: { old, young }. A call whose account is gone counts as old. */
+   made it: { old, young, youngImp }. `old` is the breaker's own sum
+   (aiRoom in worker/index.js refuses on it, aiBudgetWatch writes on it), so
+   the refusal and the letter cannot disagree; it counts every kind. `young`
+   is the new-account pool (imports are not part of it); `youngImp` the new
+   accounts' imports, which have their own pool. */
 export async function aiSpentByAge(env, exceptId) {
   const t = Date.now(), cut = t - guardLimits(env).newDays * 86400e3;
   const r = await env.DB.prepare(
-    `SELECT COALESCE(SUM(CASE WHEN u.created_at > ?3 THEN 0 ELSE a.usd END), 0) AS old,
-            COALESCE(SUM(CASE WHEN u.created_at > ?3 THEN a.usd ELSE 0 END), 0) AS young
+    `SELECT COALESCE(SUM(CASE WHEN ${FRESH_NEW} THEN 0 ELSE a.usd END), 0) AS old,
+            COALESCE(SUM(CASE WHEN ${FRESH_NEW} AND a.kind != 'import' THEN a.usd ELSE 0 END), 0) AS young,
+            COALESCE(SUM(CASE WHEN ${FRESH_NEW} AND a.kind = 'import' THEN a.usd ELSE 0 END), 0) AS youngImp
        FROM ai_calls a LEFT JOIN users u ON u.id = a.user_id
       WHERE a.created_at > ?1 AND a.id != ?2`
   ).bind(t - 86400e3, exceptId || '', cut).first();
-  return { old: (r && r.old) || 0, young: (r && r.young) || 0 };
+  return { old: (r && r.old) || 0, young: (r && r.young) || 0, youngImp: (r && r.youngImp) || 0 };
 }
 
 /* null to go ahead, or { no: 'burst' | 'share', retry } — why not, and how
@@ -103,8 +139,11 @@ export async function aiGuard(env, me, own) {
   const rows = (await env.DB.prepare(
     `SELECT created_at, id, job FROM ai_calls WHERE user_id = ?1 AND created_at > ?2 AND id != ?3 ORDER BY created_at DESC`
   ).bind(me.id, t - 3600e3, oid).all()).results || [];
+  /* the account's spending of the last 24 hours: its imports, and the rest
+     (the dollar share), counted apart */
+  const imp = !!(own && own.kind === 'import');
   const r = await env.DB.prepare(
-    'SELECT COALESCE(SUM(usd), 0) AS usd FROM ai_calls WHERE user_id = ?1 AND created_at > ?2'
+    "SELECT COALESCE(SUM(CASE WHEN kind = 'import' THEN 0 ELSE usd END), 0) AS usd, COALESCE(SUM(CASE WHEN kind = 'import' THEN usd ELSE 0 END), 0) AS imp FROM ai_calls WHERE user_id = ?1 AND created_at > ?2"
   ).bind(me.id, t - 86400e3).first();
   /* rows: the account's other calls in the last hour, newest first */
   const inHour = rows.length - one;
@@ -128,6 +167,7 @@ export async function aiGuard(env, me, own) {
   }
   if (inHour >= G.perHour) wait = Math.max(wait, frees(rows, G.perHour, 3600e3));
   if (wait) return { no: 'burst', retry: wait };
+  if (imp) return importRoom(env, me, G, oid, mine, (r && r.imp) || 0);
   if ((r.usd || 0) - mine >= G.userDayUsd) {
     await ownerAlert(env, 'share:' + me.id, `AI: one account reached its daily cap`,
       `Account ${me.id} has spent $${(r.usd || 0).toFixed(4)} on AI in the last 24 hours, ` +
@@ -143,6 +183,28 @@ export async function aiGuard(env, me, own) {
         `Accounts younger than ${G.newDays} days have spent $${s.young.toFixed(4)} on AI in the last 24 hours, ` +
         `their shared pool ($${G.newDayUsd.toFixed(2)}, AI_NEW_DAY_USD). New accounts wait; older accounts are still served. ` +
         `Many new accounts spending at once: look for sign-ups made to use AI.`);
+      return { no: 'breaker', retry: 3600 * 1000 };
+    }
+  }
+  return null;
+}
+
+/* An import's own limits: the account's import ceiling, then, for a new
+   account, the pool all new accounts' imports share. Refused with the same
+   neutral limits as the rest ('share', 'breaker'). */
+async function importRoom(env, me, G, oid, mine, spentImp) {
+  if (spentImp - mine >= G.importDayUsd) {
+    await ownerAlert(env, 'import:' + me.id, `AI: one account reached its daily import limit`,
+      `Account ${me.id} has spent $${spentImp.toFixed(4)} on import reads in the last 24 hours, ` +
+      `its limit ($${G.importDayUsd.toFixed(2)}, AI_IMPORT_DAY_USD). Its further import reads are refused until the 24 hours roll on.`);
+    return { no: 'share', retry: 24 * 3600 * 1000 };
+  }
+  if (await aiNewAccount(env, me)) {
+    const s = await aiSpentByAge(env, oid);
+    if (s.youngImp + mine >= G.newImportDayUsd) {
+      await ownerAlert(env, 'newimport', `AI: new accounts' imports reached the daily pool`,
+        `Accounts younger than ${G.newDays} days have spent $${s.youngImp.toFixed(4)} on import reads in the last 24 hours, ` +
+        `their shared pool ($${G.newImportDayUsd.toFixed(2)}, AI_NEW_IMPORT_DAY_USD). New accounts' imports wait; older accounts and every other AI feature are still served.`);
       return { no: 'breaker', retry: 3600 * 1000 };
     }
   }

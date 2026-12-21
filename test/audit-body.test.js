@@ -28,7 +28,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     /* V10: every call to the server fails, as with no network. */
     await P.route('**/api/**',r=>r.abort('internetdisconnected'));
     await P.evaluate("CL().token='x';CL().user={handle:'me',name:'Me'};save()");
-    await p.screen("TAB='crew';CREW='friends';CREWDATA={};NAV=[]",'.crewseg');
+    await p.screen("TAB='crew';crewSet('friends');CREWDATA={};NAV=[]",'.crewseg');
     await P.waitForSelector('.crewoff',{timeout:5000});
     const off=await P.evaluate("({txt:document.querySelector('.crewoff').innerText,btn:!!document.querySelector('.crewoff .k-btn')})");
     await P.unroute('**/api/**');

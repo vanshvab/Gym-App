@@ -163,7 +163,14 @@ CREATE TABLE IF NOT EXISTS ai_calls (
   tier TEXT,
   -- the job a call belongs to (one PDF import read in parts): the per-minute
   -- guard counts a job once — worker/ai-guard.js aiGuard
-  job TEXT
+  job TEXT,
+  -- 1 when the account was younger than AI_NEW_DAYS at the moment of the call
+  -- and 0 when older: written at reservation (worker/index.js aiReserve). The
+  -- breaker and the new-account pools read it: a row keeps its side when the
+  -- account is erased and user_id becomes 'erased'. NULL on rows from before
+  -- it: those are read by joining users as before. (No comma in this comment:
+  -- SQLite 3.51 cuts a dropped last column at the last comma before it.)
+  fresh INTEGER
 );
 CREATE INDEX IF NOT EXISTS idx_ai_calls_user ON ai_calls(user_id, created_at);
 -- the whole app's spending for a day is a scan over time alone

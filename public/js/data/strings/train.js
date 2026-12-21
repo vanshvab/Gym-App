@@ -44,8 +44,6 @@ strings('train',{
                  uk:{one:'{name} · {n} сет на тиждень', few:'{name} · {n} сети на тиждень', many:'{name} · {n} сетів на тиждень', other:'{name} · {n} сета на тиждень'}},
   exSub:        ['{n} in the catalogue', '{n} у каталозі'],
   exSubOwn:     ['{n} in the catalogue · {c} yours', '{n} у каталозі · {c} своїх'],
-  actLast:      ['Last: {what} · {date}', 'Остання: {what} · {date}'],
-  actNone:      ['Runs, rides, swims — or a watch export', 'Біг, вело, плавання — або дані годинника'],
   otherSub:     ['Pick a ready program or import one', 'Обрати готову програму або імпортувати'],
   undo:       ['Undo',            'Відмінити'],
 
@@ -120,6 +118,9 @@ strings('train',{
   musSum:       {en:{one:'{d} of {n} set done', other:'{d} of {n} sets done'},
                  uk:{one:'Зроблено {d} з {n} сету', few:'Зроблено {d} з {n} сетів', many:'Зроблено {d} з {n} сетів', other:'Зроблено {d} з {n} сету'}},
   musDone:      ['{d} of {p} today', '{d} з {p} сьогодні'],
+  /* the finish sheet's "next week" rows: why a muscle's sets did not move (domain/meso.js applyFeedback) */
+  fbWeekDone: ["this week's added sets were already given on an earlier day", 'сети цього тижня вже додано на попередньому дні'],
+  fbNoSlot:   ["no day of the plan trains this muscle — nothing to add to", 'жоден день плану не тренує цей мʼяз — нема куди додати'],
   /* the diet's hold on set additions (dietSetsRule, domain/nutrition.js) */
   dietHold:       ['Hard cut: no sets added', 'Жорсткий дефіцит: сети не додаються'],
   dietHoldDeficit:['You eat about {n} kcal a day less than you burn. Past 500 the plan keeps your sets where they are and adds none until the deficit is smaller.', 'Ти їси приблизно на {n} ккал на день менше, ніж витрачаєш. Понад 500 план тримає сети як є і не додає нових, доки дефіцит не зменшиться.'],

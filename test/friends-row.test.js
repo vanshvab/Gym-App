@@ -34,22 +34,23 @@ async function wire(page,W){
   const dir=process.env.SHOTS;if(dir)fs.mkdirSync(dir,{recursive:true});
   for(const dev of [['se',375,667],['13',390,844],['max',430,932]])for(const lang of ['en','uk'])for(const theme of ['dark','light']){
     const A=await boot({lang,seed:'none',state:SIGN+"ST.settings.theme='"+theme+"';"+
-      /* the classic friends rows (.crewrow); the new design's Clean look is test/crew-look.test.js. Classic = the switch off since 14 Dec */
-      "ST.settings.newDesign=false;ST.settings.newDesignAll=1;",page:{viewport:{width:dev[1],height:dev[2]}}});
+      /* the one design's Clean rows (.cl-person, ui/crew-look.js): the classic .crewrow list went with the classic
+         design (Ivan, 15 Dec: «старого дизайну не повинно бути взагалі ні в кого») and the rule moved with the rows */
+      "",page:{viewport:{width:dev[1],height:dev[2]}}});
     if(!A){console.log('SKIP: playwright is not installed here');process.exit(0)}
     await wire(A.page,W);
-    await A.screen("TAB='crew';CREW='friends';CREWDATA={};NAV=[]",'.crewseg');
-    await A.page.waitForSelector('.crewrow',{timeout:8000});await A.page.waitForTimeout(500);
+    await A.screen("TAB='crew';crewSet('friends');CREWDATA={};NAV=[]",'.crewseg');
+    await A.page.waitForSelector('.cl-person',{timeout:8000});await A.page.waitForTimeout(500);
     await t(dev[0]+' '+lang+' '+theme+': text stays left of the actions, actions keep their size, nothing past the edge',async function(){
       const r=await A.page.evaluate(function(){
         const W=innerWidth,out=[];
-        document.querySelectorAll('.crewrow').forEach(function(row){
-          const m=row.querySelector('.k-main').getBoundingClientRect();
+        document.querySelectorAll('.cl-person').forEach(function(row){
+          const m=row.querySelector('.cl-who').getBoundingClientRect();
           /* only what shares a line with the text can cover it; a request's answers sit on the line below */
-          const all=[...row.querySelectorAll('.btn,.iconbtn,.pill')].map(e=>e.getBoundingClientRect());
+          const all=[...row.querySelectorAll('.btn,.k-btn,.iconbtn,.pill')].map(e=>e.getBoundingClientRect());
           const acts=all.filter(a=>a.top<m.bottom-1);
           const first=acts.length?Math.min.apply(null,acts.map(a=>a.left)):W;
-          out.push({text:row.querySelector('.k-label').textContent.slice(0,20),mainRight:m.right,firstAct:first,
+          out.push({text:row.querySelector('.cl-nm').textContent.slice(0,20),mainRight:m.right,firstAct:first,
             lastRight:Math.max(row.getBoundingClientRect().right,...all.map(a=>a.right)),
             smallTap:all.filter(a=>a.width&&a.height<40).length,
             ava:row.querySelector('.fava').getBoundingClientRect().width});

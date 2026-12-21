@@ -120,6 +120,10 @@ function vvSync(){
      keyboard where nobody sees it (a page with a bottom bar gets the keyboard's height instead). */
   if(kb&&!was&&document.body)r.style.setProperty('--kbroom',getComputedStyle(document.body).paddingBottom);
   r.classList.toggle('kb',kb);
+  /* The bottom bar stands on the keyboard, so with the keyboard up it covers the last rows of the page:
+     on an iPhone SE the last set's field was typed into under the Save bar (20 Dec). The page's end
+     already has the keyboard's height (main's padding, index.html), enough to scroll the last row out
+     from under the bar; a focused field the bar covers rises by the one smallest scroll (kbReveal). */
   /* A screen that keeps its field in one place over the keyboard (the
      logger) hears it once, after the change, instead of listening itself. */
   if(kb!==was&&document.dispatchEvent)document.dispatchEvent(new Event(kb?'kb:up':'kb:down'));
@@ -128,7 +132,21 @@ function vvSync(){
   if(typeof chatRefit==='function')chatRefit();
   kitFit();
   if(sheetGlide)sheetGlide();
+  if(kb)requestAnimationFrame(kbReveal);
   tabLag();
+}
+/* A field on the screen that the bottom bar covers while the keyboard is up rises just enough to be
+   seen above the bar, 8 px clear — the smallest scroll, as iOS brings a field above the keyboard.
+   Fields in a sheet and anything already clear are left alone. */
+const KB_CLEAR=8;   // px above the bar, the margin the browser itself keeps above the keyboard
+function kbReveal(){
+  if(typeof document==='undefined'||!document.documentElement.classList.contains('kb'))return;
+  const f=document.activeElement;
+  if(!f||!f.getBoundingClientRect||f===document.body||f.closest('#scrim'))return;
+  const scr=f.closest('#view .k-screen.has-bar'), bar=scr&&scr.querySelector('.k-bar');
+  if(!bar||bar.contains(f)||!bar.offsetHeight)return;   // an empty bar is not drawn and covers nothing
+  const d=f.getBoundingClientRect().bottom-(bar.getBoundingClientRect().top-KB_CLEAR);
+  if(d>0.5)window.scrollBy(0,d);
 }
 /* The tab bar hung in the middle of the screen after returning to the app, then dropped by itself (Ivan, 21 Dec:
    «Часом коли заходжу в апку меню зависає», «А потім падає»). The home-screen app shrinks its window with the
@@ -267,7 +285,7 @@ if(typeof window!=='undefined'&&window.visualViewport&&window.addEventListener){
   /* The height before the keyboard, taken the moment a field is focused —
      the keyboard is not up yet then. Not a refit: moving between two fields
      must not refit a sheet while the person types. */
-  document.addEventListener('focusin',function(){if(!document.documentElement.classList.contains('kb'))vvBase(window.visualViewport.height)});
+  document.addEventListener('focusin',function(){if(!document.documentElement.classList.contains('kb'))vvBase(window.visualViewport.height);else requestAnimationFrame(kbReveal)});
   vvSync();
 }
 

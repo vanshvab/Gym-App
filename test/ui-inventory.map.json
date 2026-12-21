@@ -1002,6 +1002,27 @@
   "block": "bfAi",
   "view": "як є"
  },
+ "body-recomp|button|How I calculate": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "body-recomp|button|Measure with less error": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "body-recomp|button|Period: # weeks": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
  "body|button|Add photos": {
   "tab": "health",
   "mode": null,
@@ -3487,6 +3508,692 @@
   "block": "viewFood",
   "view": "як є"
  },
+ "food-fill-pack|button|Add all to diary": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|button|Bread, whole-wheat: replace or remove": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|button|Change amount, # g": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|button|Finish the pack: # g": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|button|Greek yogurt, nonfat: replace or remove": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|button|Ground beef #% lean, cooked: replace or remove": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|button|How I pick": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|tab|Friday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|tab|Friday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|tab|Friday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|tab|Monday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|tab|Monday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|tab|Monday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|tab|Saturday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|tab|Saturday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|tab|Saturday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|tab|Sunday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|tab|Sunday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|tab|Thursday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|tab|Thursday # December, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|tab|Thursday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|tab|Thursday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|tab|Today, # December, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|tab|Tomorrow, # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|tab|Tuesday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|tab|Tuesday # December, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|tab|Tuesday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|tab|Tuesday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|tab|Wednesday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|tab|Wednesday # December, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|tab|Wednesday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|tab|Wednesday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|tab|Yesterday, # December, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|button|Add all to diary": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|button|Bread, whole-wheat: replace or remove": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|button|Change amount, # g": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|button|Done": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|button|Greek yogurt, nonfat: replace or remove": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|button|Ground beef #% lean, cooked: replace or remove": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|button|How I pick": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|tab|Friday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|tab|Friday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|tab|Friday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|tab|Monday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|tab|Monday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|tab|Monday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|tab|Saturday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|tab|Saturday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|tab|Saturday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|tab|Sunday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|tab|Sunday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|tab|Thursday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|tab|Thursday # December, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|tab|Thursday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|tab|Thursday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|tab|Today, # December, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|tab|Tomorrow, # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|tab|Tuesday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|tab|Tuesday # December, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|tab|Tuesday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|tab|Tuesday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|tab|Wednesday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|tab|Wednesday # December, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|tab|Wednesday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|tab|Wednesday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-wheel|tab|Yesterday, # December, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill|button|Add all to diary": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill|button|Bread, whole-wheat: replace or remove": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill|button|Change amount, # g": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill|button|Greek yogurt, nonfat: replace or remove": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill|button|Ground beef #% lean, cooked: replace or remove": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill|button|How I pick": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill|tab|Friday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill|tab|Friday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill|tab|Friday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill|tab|Monday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill|tab|Monday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill|tab|Monday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill|tab|Saturday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill|tab|Saturday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill|tab|Saturday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill|tab|Sunday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill|tab|Sunday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill|tab|Thursday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill|tab|Thursday # December, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill|tab|Thursday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill|tab|Thursday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill|tab|Today, # December, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill|tab|Tomorrow, # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill|tab|Tuesday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill|tab|Tuesday # December, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill|tab|Tuesday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill|tab|Tuesday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill|tab|Wednesday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill|tab|Wednesday # December, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill|tab|Wednesday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill|tab|Wednesday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill|tab|Yesterday, # December, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
  "food-windows|button|Breakfast": {
   "tab": "food",
   "mode": "log",
@@ -4193,6 +4900,48 @@
   "screen": "loc",
   "block": "loc",
   "view": "як є"
+ },
+ "log mini hint|button|Add a mini-set": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "mini-sets",
+  "view": "новий"
+ },
+ "log mini hint|button|Got it": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "mini-sets",
+  "view": "новий"
+ },
+ "log mini|button|Mini-set #: #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "mini-sets",
+  "view": "новий"
+ },
+ "log mini|button|Remove mini-set #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "mini-sets",
+  "view": "новий"
+ },
+ "log mini|textbox|Mini-set # reps": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "mini-sets",
+  "view": "новий"
+ },
+ "log mini|textbox|Mini-set # weight": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "mini-sets",
+  "view": "новий"
  },
  "log|button|Add exercise": {
   "tab": "train",
@@ -11271,6 +12020,34 @@
   "block": "enter code",
   "view": "як є"
  },
+ "sheet:fill info|button|Close": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "dfillInfo",
+  "block": "fill info",
+  "view": "як є"
+ },
+ "sheet:fill row|button|Close": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "dfillRowSheet",
+  "block": "fill row",
+  "view": "як є"
+ },
+ "sheet:fill row|button|Remove for today": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "dfillRowSheet",
+  "block": "fill row",
+  "view": "як є"
+ },
+ "sheet:fill row|button|Salmon, cooked": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "dfillRowSheet",
+  "block": "fill row",
+  "view": "як є"
+ },
  "sheet:food colours|button|Close": {
   "tab": "food",
   "mode": "log",
@@ -12438,6 +13215,55 @@
   "mode": "log",
   "screen": "quickAddSheet",
   "block": "quick add",
+  "view": "як є"
+ },
+ "sheet:recomp info|button|Close": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "recomp info",
+  "view": "як є"
+ },
+ "sheet:recomp info|button|Got it": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "recomp info",
+  "view": "як є"
+ },
+ "sheet:recomp info|button|What DEXA is": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "recomp info",
+  "view": "як є"
+ },
+ "sheet:recomp info|button|What is #RM": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "recomp info",
+  "view": "як є"
+ },
+ "sheet:recomp period|button|# weeks": {
+  "tab": "health",
+  "mode": null,
+  "screen": "rcPerSheet",
+  "block": "recomp period",
+  "view": "як є"
+ },
+ "sheet:recomp period|button|Close": {
+  "tab": "health",
+  "mode": null,
+  "screen": "rcPerSheet",
+  "block": "recomp period",
+  "view": "як є"
+ },
+ "sheet:recomp tips|button|Close": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "recomp tips",
   "view": "як є"
  },
  "sheet:scan|button|Close": {
@@ -15317,6 +16143,244 @@
   "mode": null,
   "screen": "weekly",
   "block": "weekly",
+  "view": "як є"
+ },
+ "peakDate|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakDate",
+  "block": "peakDate",
+  "view": "як є"
+ },
+ "peakDate|radio|Friday # December": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakDate",
+  "block": "peakDate",
+  "view": "як є"
+ },
+ "peakDate|radio|Friday # January": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakDate",
+  "block": "peakDate",
+  "view": "як є"
+ },
+ "peakDate|radio|Monday # December": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakDate",
+  "block": "peakDate",
+  "view": "як є"
+ },
+ "peakDate|radio|Monday # January": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakDate",
+  "block": "peakDate",
+  "view": "як є"
+ },
+ "peakDate|radio|Wednesday # December": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakDate",
+  "block": "peakDate",
+  "view": "як є"
+ },
+ "peakDate|radio|Wednesday # January": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakDate",
+  "block": "peakDate",
+  "view": "як є"
+ },
+ "peakPlan|button|# rep": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakPlan",
+  "block": "peakPlan",
+  "view": "як є"
+ },
+ "peakPlan|button|# reps": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakPlan",
+  "block": "peakPlan",
+  "view": "як є"
+ },
+ "peakPlan|button|Test day": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakPlan",
+  "block": "peakPlan",
+  "view": "як є"
+ },
+ "peakPlan|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakPlan",
+  "block": "peakPlan",
+  "view": "як є"
+ },
+ "peakPlan|button|Stop the peak": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakPlan",
+  "block": "peakPlan",
+  "view": "як є"
+ },
+ "peakPlan|button|What is #RM": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakPlan",
+  "block": "peakPlan",
+  "view": "як є"
+ },
+ "peakPlan|button|What the bars show": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakPlan",
+  "block": "peakPlan",
+  "view": "як є"
+ },
+ "peakPlan|button|Your week": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakPlan",
+  "block": "peakPlan",
+  "view": "як є"
+ },
+ "peakTestOn|button|A little": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|button|A lot": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|button|As planned": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|button|Easy": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|button|Finish the test": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|button|Hard": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|button|No": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|button|What is #RM": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|checkbox|# kg × #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTest|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTest|button|Start the test": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTest|button|What is #RM": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakWeek|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakWeek",
+  "block": "peakWeek",
+  "view": "як є"
+ },
+ "peakWeek|button|Peak for a record": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakWeek",
+  "block": "peakWeek",
+  "view": "як є"
+ },
+ "peak|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peak",
+  "block": "peak",
+  "view": "як є"
+ },
+ "peak|button|Next": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peak",
+  "block": "peak",
+  "view": "як є"
+ },
+ "peak|button|What is #RM": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peak",
+  "block": "peak",
+  "view": "як є"
+ },
+ "tab-train|button|Peak for a record": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
   "view": "як є"
  }
 }

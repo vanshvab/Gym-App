@@ -61,11 +61,16 @@ const AT={
   acts:"TAB='train';NAV=[{screen:'acts'}]",
   strategy:"TAB='food';NAV=[{screen:'strategy'}]",
   me:"NAV=[];TAB='me'",
+  /* the one design's tabs (15 Dec): Health, Sport in its Gym mode, Analytics */
+  health:"NAV=[];TAB='health'",
+  sport:"NAV=[];TAB='train';viewSet('sport.scope','gym')",
+  prog:"NAV=[];TAB='prog';viewSet('stats.scope','gym')",
 };
 /* id      the block
    fn      the function that draws it (or sel: a selector, for a block with no function of its own)
    from    where it is drawn today
-   to      where it is drawn after its move — null until it moves */
+   to      where it is drawn after its move — null until it moves
+   args    what its place passes the function, when it passes anything */
 const MOVED=[
   {id:'bodyWeight',      fn:'bodyWeight',      from:AT.body,     to:null},
   {id:'bodyTape',        fn:'bodyTape',        from:AT.body,     to:null},
@@ -74,9 +79,14 @@ const MOVED=[
   {id:'bodyRemind',      fn:'bodyRemind',      from:AT.body,     to:null},
   {id:'bdue',            sel:'.bdue',          from:AT.body,     to:null},
   {id:'recoverySection', fn:'recoverySection', from:AT.acts,     to:null},
-  {id:'cycleCard',       fn:'cycleCard',       from:AT.strategy, to:null},
-  {id:'historyStrip',    fn:'historyStrip',    from:AT.me,       to:null},
-  {id:'meChart',         fn:'meChart',         from:AT.me,       to:null},
+  /* 15 Dec: the classic design is gone (Ivan: «старого дизайну не повинно бути взагалі ні в кого»), and with it
+     the old places of these three. Each lives where the one design has drawn it for everyone since 14 Dec —
+     the cycle row in Health, the history strip in Sport (ia.md 3.1), the twelve-week chart in Analytics
+     without its Weight mode (R3, Ivan 10 Dec) — and was photographed again THERE, so a later change of its
+     look is caught as before. */
+  {id:'cycleCard',       fn:'cycleCard',       from:AT.health,   to:null},
+  {id:'historyStrip',    fn:'historyStrip',    from:AT.sport,    to:null},
+  {id:'meChart',         fn:'meChart',         from:AT.prog,     to:null, args:[{noWeight:true}]},
   {id:'actWeekCard',     fn:'actWeekCard',     from:AT.acts,     to:null},
   {id:'triCard',         fn:'triCard',         from:AT.acts,     to:null},
 ];
@@ -104,7 +114,7 @@ function READ(o){
   else{
     /* The function's own output, translated as render() translates it, gives
        the run of elements to look for: same tags, same classes, same text. */
-    const tpl=document.createElement('template');tpl.innerHTML=tr(window[o.fn]());
+    const tpl=document.createElement('template');tpl.innerHTML=tr(window[o.fn].apply(null,o.args||[]));
     /* A row pinned into the app bar (uiPin, kit.js — the diary's strip of days) is not in the page: segDock moves it
        into the bar after the draw, so it is not part of the run to find. */
     const want=[...tpl.content.children].filter(function(e){return !e.matches('.k-pinrow')});
@@ -179,9 +189,7 @@ async function bootBlocks(){
   await pg.addScriptTag({path:path.join(__dirname,'fixture-lifter.js')});
   const seeded=await pg.evaluate(function(){
     let x=20261207;Math.random=function(){x=(x*1103515245+12345)%2147483648;return x/2147483648};
-    /* The blocks moved inside the classic design: the person's switch off (the new design is
-       everyone's default since 14 Dec; newDesignAll — the choice was made after that move). */
-    seedDemo();ST.settings.newDesign=false;ST.settings.newDesignAll=1;save();return ST.sessions.length});
+    seedDemo();save();return ST.sessions.length});
   must(seeded>0,'the lifter fixture seeded no sessions');
   await pg.addScriptTag({content:'window.__READ='+READ.toString()+';window.__DIFF='+DIFF.toString()});
   await pg.evaluate('('+STATE.toString()+')('+JSON.stringify({garmin})+')');
@@ -198,7 +206,7 @@ async function drawBlock(pg,r,o){
     eval(a.go);render();window.scrollTo(0,0);
   },{lang:o.lang,theme:o.theme,go:o.where});
   await pg.waitForTimeout(220);
-  return pg.evaluate(function(x){return window.__READ(x)},{fn:r.fn||null,sel:r.sel||null});
+  return pg.evaluate(function(x){return window.__READ(x)},{fn:r.fn||null,sel:r.sel||null,args:r.args||null});
 }
 
 async function main(){

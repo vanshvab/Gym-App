@@ -1,0 +1,307 @@
+/* OVERHUMAN — Fill the rest of the day: the arithmetic (domain/day-fill.js)
+
+   Ivan, 21 Dec 2026, of picture v3: «Погоджую, подобається». His words on
+   the way there: «хочу ще впливати на цифри… 130 замість 125» (the wheel and
+   the recalculation), «чи треба доїсти 50 грам, які лишилися в баночці»
+   (Finish the pack).
+
+   Real data only: the foods are the USDA SR Legacy rows of data/foods.js, read
+   here in Node from the file itself, and every expected number is worked out
+   here from those rows or by hand (the worked examples are the v3 notes'):
+     the starting set of the picture  147.5 + 57 + 106.8 + 330 + 325 + (52.5 + 88.4) = 1107.2 kcal, P 99.87
+     yogurt 250 → 130 g               −70.8 kcal, P −12.24 → 1036.4 kcal, P 87.63: out of the band
+     chicken 200 → 240 g             +66 kcal, P +12.4 → 1102.4 kcal, P 100.03: in it
+     the pack                         500 g jar, 200 g logged since 19 Dec → 300 g left; after 250 g, 50 g:
+                                      +29.5 kcal, P +5.1 → 1136.7 kcal
+
+     node test/day-fill.test.js                                              */
+const fs=require('fs'),path=require('path'),vm=require('vm');
+const {boot}=require('./probe.js');
+const {DFILL_SEED,GOALS,MENU,TIMES}=require('./day-fill-seed.js');
+
+/* The catalogue, read independently of the app. */
+const box={};vm.createContext(box);
+vm.runInContext(fs.readFileSync(path.join(__dirname,'..','public','js','data','foods.js'),'utf8')+';this.ROWS=FOOD_ROWS',box);
+const ROW={};box.ROWS.forEach(r=>{ROW[r[0]]={id:r[0],en:r[3],uk:r[4],per:{kcal:r[7][0],p:r[7][1],c:r[7][2],f:r[7][3]}}});
+const BYNAME={};Object.values(ROW).forEach(r=>{BYNAME[r.uk]=r;BYNAME[r.en]=r});
+const kcalOf=(id,g)=>ROW[id].per.kcal*g/100, pOf=(id,g)=>ROW[id].per.p*g/100;
+/* A row's totals from the catalogue: the food and the fat cooked with it. */
+function rowTot(r){
+  const a=BYNAME[r.name], b=r.pair?BYNAME[r.pair.name]:null;
+  if(!a||(r.pair&&!b))throw new Error('not a catalogue food: '+r.name);
+  const t={kcal:a.per.kcal*r.g/100,p:a.per.p*r.g/100,c:a.per.c*r.g/100,f:a.per.f*r.g/100};
+  if(b){t.kcal+=b.per.kcal*r.g2/100;t.p+=b.per.p*r.g2/100;t.c+=b.per.c*r.g2/100;t.f+=b.per.f*r.g2/100}
+  return t;
+}
+const sumRows=rows=>rows.reduce((s,r)=>{const t=rowTot(r);return{kcal:s.kcal+t.kcal,p:s.p+t.p,c:s.c+t.c,f:s.f+t.f}},{kcal:0,p:0,c:0,f:0});
+/* The role by the spec's rule (P7), from the catalogue: kcal from protein 4/g, carbohydrate 4/g, fat 9/g. */
+function roleOf(per){const p=4*per.p,c=4*per.c,f=9*per.f,e=p+c+f;
+  return p/e>=0.4?'protein':f/e>=0.6?'fat':per.kcal<80&&c>=p&&c>=f?'veg':'carb'}
+
+let pass=0,fail=0;
+async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
+function ok(c,m){if(!c)throw new Error(m||'not true')}
+function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' expected '+JSON.stringify(b)+', got '+JSON.stringify(a))}
+function near(a,b,e,m){if(!(Math.abs(a-b)<=(e||1e-6)))throw new Error((m||'')+' expected '+b+', got '+a)}
+
+/* A deterministic random number source for the property runs. */
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let x=Math.imul(seed^seed>>>15,1|seed);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
+
+(async()=>{
+  let P;
+  /* Monday 21 Dec 2026, 15:30: breakfast and lunch logged, the snack (16:40) and dinner (21:00) ahead. */
+  try{P=await boot({lang:'uk',seed:'lifter',clock:'2026-12-21T15:30:00',
+    state:"ST.food.log=[];if(ST.supps)ST.supps.stack=[];ST.settings.cycleCarbs=false;"+DFILL_SEED+";ST.food.goals="+JSON.stringify(GOALS)+";save();"})}
+  catch(e){console.log('boot failed: '+e.message);P=null}
+  if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
+  const pg=P.page, ev=(f,a)=>pg.evaluate(f,a);
+  const plan=()=>ev(()=>{DFILL_MEMO=null;const p=dfillPlan(today());return p&&JSON.parse(JSON.stringify(p))});
+
+  await t('what is left is the day\'s target less breakfast and lunch, worked out from the catalogue',async()=>{
+    const L=await ev(()=>dfillRemain(today()));
+    let k=0,p=0;MENU.slice(0,2).forEach(m=>m.forEach(([id,g])=>{k+=kcalOf(id,g);p+=pOf(id,g)}));
+    /* the diary rounds a day's totals to whole numbers (sumFood) */
+    eq([L.kcal,L.p],[GOALS.kcal-Math.round(k),GOALS.p-Math.round(p)],'remainder');
+  });
+
+  await t('the card offers a set within ±10 % of the calories left and at least 90 % of the protein, from the catalogue',async()=>{
+    const p=await plan();ok(p&&p.state==='ok','no set: '+JSON.stringify(p&&p.state));
+    const T=sumRows(p.rows);
+    ok(Math.abs(T.kcal-p.L.kcal)<=0.1*p.L.kcal,'calories '+T.kcal+' for '+p.L.kcal);
+    ok(T.p>=0.9*p.L.p,'protein '+T.p+' for '+p.L.p);
+    near(T.kcal,p.tot.kcal,1e-6,'the card\'s own total');
+    ok(p.ok,'it does not say within target');
+  });
+
+  await t('only the meals still ahead get food, and a meal 31 min past its time gets none (29 min: it does)',async()=>{
+    const r=await ev(()=>{DFILL_MEMO=null;const a=dfillPlan(today(),{now:1000+31});DFILL_MEMO=null;const b=dfillPlan(today(),{now:1000+29});
+      return{a:a&&a.rows.map(x=>x.slot),b:b&&b.rows.map(x=>x.slot),as:a&&a.slots.map(s=>s.id),bs:b&&b.slots.map(s=>s.id)}});
+    ok(r.as&&r.as.indexOf('s1')<0&&r.a.indexOf('s1')<0,'the snack at 16:40 still had food at 17:11: '+JSON.stringify(r));
+    ok(r.bs&&r.bs.indexOf('s1')>=0,'the snack at 16:40 was dropped at 17:09');
+    const p=await plan();
+    ok(p.rows.every(x=>x.slot==='s1'||x.slot==='d'),'food went into a meal already logged: '+p.rows.map(x=>x.slot));
+  });
+
+  await t('the same diary gives the same set every time',async()=>{
+    const a=await plan(), b=await plan();
+    eq(b.rows.map(r=>[r.name,r.g,r.slot]),a.rows.map(r=>[r.name,r.g,r.slot]));
+  });
+
+  await t('every portion is ½, 1 or 1½ of the usual amount (the median logged), in 10 g',async()=>{
+    const p=await plan();
+    /* the usual amounts of the seed, from its menu: every food is logged at one amount */
+    const usual={};MENU.forEach(m=>m.forEach(([id,g])=>{usual[ROW[id].uk]=g}));
+    p.rows.forEach(r=>{
+      const u=Math.max(10,Math.round(usual[r.name]/10)*10);
+      ok([0.5,1,1.5].some(m=>Math.max(10,Math.round(u*m/10)*10)===r.g),r.name+' '+r.g+' g is not a step of '+u);
+      ok(r.g%10===0,r.name+' '+r.g+' g is not in 10 g');
+    });
+  });
+
+  await t('the roles follow where the calories come from (P7), on the catalogue',async()=>{
+    const r=await ev(()=>['gy-0','chk-cook','olive-oil','broc','blueb','rice-w-c','egg-boil','banana'].map(id=>[id,dfillRole(baseById(id).per)]));
+    r.forEach(([id,role])=>eq(role,roleOf(ROW[id].per),id));
+    eq(r.map(x=>x[1]),['protein','protein','fat','veg','veg','carb','fat','carb'],'by hand');
+  });
+
+  await t('a vegetable and the oil it is always cooked with are one row (broccoli + olive oil)',async()=>{
+    const c=await ev(()=>dfillCands(today()).map(x=>[x.name,x.pair&&x.pair.name]));
+    const b=c.find(x=>x[0]===ROW.broc.uk);
+    eq(b[1],ROW['olive-oil'].uk,'broccoli\'s pair');
+  });
+
+  /* The worked example of the v3 notes, on the rows of the picture. */
+  const PICT="(function(){var L={kcal:1185,p:101,c:142,f:24};var row=function(id,g,slot,id2,g2){var b=baseById(id),r={k:'b:'+id,name:b.name,per:b.per,usual:g,role:dfillRole(b.per),slot:slot,g:g,pair:null,g2:0};"+
+    "if(id2){var o=baseById(id2);r.pair={k:'b:'+id2,name:o.name,per:o.per,usual:g2};r.g2=g2}return r};"+
+    "return{L:L,rows:[row('gy-0',250,'s1'),row('blueb',100,'s1'),row('banana',120,'s1'),row('chk-cook',200,'d'),row('rice-w-c',250,'d'),row('broc',150,'d','olive-oil',10)]}})()";
+  await t('the picture\'s set comes to 1107.2 kcal and P 99.87, and is within target',async()=>{
+    const r=await ev(new Function('const x='+PICT+';const t=dfillTot(x.rows);return{t:t,ok:dfillInBand(t,x.L)}'));
+    const hand=147.5+57+106.8+330+325+52.5+88.4;
+    near(r.t.kcal,hand,1e-6,'kcal');near(r.t.p,25.5+0.7+1.32+62+6.75+3.6,1e-6,'protein');
+    ok(r.ok,'not in the band');
+  });
+
+  await t('yogurt 250 → 130 g: the chicken moves 200 → 240 g, nothing else, 1102.4 kcal and P 100.03 (the notes\' example)',async()=>{
+    const r=await ev(new Function('const x='+PICT+';x.rows[0].g=130;const a=dfillAdjust(x.rows,{"b:gy-0":1},x.L,"s1");return{a:a,t:dfillTot(a.rows)}'));
+    ok(r.a.ok,'it did not fit');
+    eq(r.a.moved,{'b:chk-cook':200},'what moved');
+    eq(r.a.rows.map(x=>x.g),[130,100,120,240,250,150],'the grams');
+    near(r.t.kcal,1107.2-70.8+66,1e-6,'kcal');near(r.t.p,99.87-12.24+12.4,1e-6,'protein');
+  });
+
+  await t('yogurt 250 → 260 g stays in the band: nothing else moves, the total grows by 5.9 kcal',async()=>{
+    const r=await ev(new Function('const x='+PICT+';x.rows[0].g=260;const a=dfillAdjust(x.rows,{"b:gy-0":1},x.L,"s1");return{a:a,t:dfillTot(a.rows)}'));
+    eq(r.a.moved,{},'something moved');near(r.t.kcal,1107.2+5.9,1e-6,'kcal');
+  });
+
+  await t('a row the person set is never moved, and nothing goes past ½–1½ of its usual amount',async()=>{
+    const r=await ev(new Function('const x='+PICT+';x.rows[3].g=100;const a=dfillAdjust(x.rows,{"b:chk-cook":1},x.L,"d");return a'));
+    eq(r.rows[3].g,100,'the chicken the person set');
+    r.rows.forEach((x,i)=>{if(i!==3)ok(x.g>=x.usual*0.5&&x.g<=x.usual*1.5,x.name+' '+x.g)});
+    if(r.ok){const T=sumRows(r.rows);ok(Math.abs(T.kcal-1185)<=118.5&&T.p>=90.9,'said it fits but '+T.kcal+' / '+T.p)}
+  });
+
+  await t('when no other row can make it up, it says so and moves nothing',async()=>{
+    const r=await ev(new Function('const x='+PICT+';x.L={kcal:3000,p:250,c:300,f:80};x.rows[0].g=130;return dfillAdjust(x.rows,{"b:gy-0":1},x.L,"s1")'));
+    ok(!r.ok,'3000 kcal cannot be reached from a 1100 kcal set');eq(r.moved,{});
+  });
+
+  await t('Remove for today: until Wednesday 23rd, back on Thursday 24th, and the set is made without it',async()=>{
+    const y='n:'+ROW['gy-0'].uk.toLowerCase();
+    const r=await ev(k=>{const was=JSON.stringify(ST.food.fillSkip||[]);dfillSkipAdd(k);DFILL_MEMO=null;const p=dfillPlan(today());
+      const out={list:ST.food.fillSkip,back:dfillBackOn(),day:new Date(dfillBackOn()+'T00:00:00').getDay(),in:p&&p.rows.some(x=>x.k===k),
+        wed:dfillSkipped(k,'2026-12-23'),thu:dfillSkipped(k,'2026-12-24')};
+      dfillSkipSet(JSON.parse(was));return out},y);
+    eq(r.list,[{k:y,until:'2026-12-23'}]);eq([r.back,r.day],['2026-12-24',4],'Thursday');
+    ok(!r.in,'the yogurt is still offered');ok(r.wed,'already back on Wednesday');ok(!r.thu,'not back on Thursday');
+  });
+
+  await t('Replace with: only foods of the same role, from the same meal, not in the set, at most 3',async()=>{
+    const r=await ev(()=>{const p=dfillPlan(today());return p.rows.map(x=>({k:x.k,slot:x.slot,role:x.role,sw:dfillSwaps(p,x.k).map(o=>({k:o.c.k,name:o.c.name,slot:o.c.slot,g:o.row.g})),set:p.rows.map(y=>y.k)}))});
+    let any=0;
+    r.forEach(x=>{ok(x.sw.length<=3,'more than 3');x.sw.forEach(o=>{any++;
+      eq(roleOf(BYNAME[o.name].per),x.role,o.name+' for a '+x.role+' row');eq(o.slot,x.slot,o.name+' meal');
+      ok(x.set.indexOf(o.k)<0,o.name+' is already in the set')})});
+    ok(any>0,'no replacement offered for any row, so this proved nothing');
+  });
+
+  await t('a replacement and an amount are kept for today as view choices, and the row says so',async()=>{
+    const r=await ev(()=>{const p=dfillPlan(today()), a=p.rows[0], sw=dfillSwaps(p,a.k)[0];
+      dfillSetSwap(a.k,sw.c.k);const q=dfillPlan(today());const n=q.rows.find(x=>x.k===sw.c.k);
+      dfillSetGrams(sw.c.k,n.g+10);const z=dfillPlan(today()), m=z.rows.find(x=>x.k===sw.c.k);
+      const out={was:n.was,from:a.name,mine:!!z.mine[sw.c.k],g:m.g,want:n.g+10,tomorrow:dfillFixed(addDays(today(),1))[sw.c.k]};
+      Object.keys(ST.settings.view).filter(k=>/^fill\./.test(k)).forEach(k=>viewSet(k,''));return out});
+    eq(r.was,r.from,'instead of');ok(r.mine,'not marked as the person\'s');eq(r.g,r.want,'the grams');eq(r.tomorrow,undefined,'it carried into tomorrow');
+  });
+
+  await t('Finish the pack, Ivan\'s case: 500 g jar, 200 g logged since 19 Dec, 250 g suggested → 300 g, +29.5 kcal, P +5.1, 1136.7 kcal',async()=>{
+    const r=await ev(new Function('return ('+String(function(x){
+      const code='5701234567892', keep={log:ST.food.log,recent:ST.food.recent};
+      ST.food.recent=[{name:'Greek yogurt',per:baseById('gy-0').per,code:code,pack:'500 g'}];
+      ST.food.log=[{id:'p1',date:'2026-12-19',t:960,name:'Greek yogurt',g:200,per:baseById('gy-0').per,code:code}];
+      const pl={L:x.L,tot:dfillTot(x.rows),rows:x.rows};pl.rows[0].code=code;
+      const a=dfillPack(pl,'b:gy-0');
+      pl.rows[0].g=300;const done=dfillPack(pl,'b:gy-0');pl.rows[0].g=250;
+      ST.food.recent=[{name:'Greek yogurt',per:baseById('gy-0').per,code:code,pack:'4 x 125 g'}];const multi=dfillPack(pl,'b:gy-0');
+      ST.food.recent=[];const none=dfillPack(pl,'b:gy-0');
+      ST.food.recent=[{name:'Greek yogurt',per:baseById('gy-0').per,code:code,pack:'500 g'}];
+      ST.food.recent[0].pack='400 g';ST.food.log[0].g=30;const big=dfillPack(pl,'b:gy-0');  // 370 left of 400: 120 g would stay, 30 % of the pack (under half a portion)
+      ST.food.recent[0].pack='500 g';ST.food.log[0].g=200;
+      pl.rows[0].usual=80;const scrap=dfillPack(pl,'b:gy-0');pl.rows[0].usual=250;       // 50 g is more than half of an 80 g portion
+      pl.L={kcal:1000,p:101};const over=dfillPack(pl,'b:gy-0');pl.L=x.L;                  // 1136.7 is over 1000 + 10 %
+      ST.food.log.push({id:'p2',date:'2026-12-20',t:960,name:'Greek yogurt',g:300,per:baseById('gy-0').per,code:code},
+                       {id:'p3',date:'2026-12-21',t:600,name:'Greek yogurt',g:200,per:baseById('gy-0').per,code:code});
+      const next=dfillPack(pl,'b:gy-0');                                                   // 200 + 300 = a pack; a new one from the 21st, 200 g in
+      ST.food.log=keep.log;ST.food.recent=keep.recent;
+      return{a:a,done:done,multi:multi,none:none,big:big,scrap:scrap,over:over,next:next};
+    })+')('+PICT+')'));
+    eq([r.a.pack,r.a.left,r.a.rest,r.a.since,r.a.done],[500,300,50,'2026-12-19',false]);
+    near(r.a.add.kcal,29.5,1e-9,'kcal');near(r.a.add.p,5.1,1e-9,'protein');near(r.a.tot.kcal,1136.7,1e-9,'total');ok(r.a.ok,'not within target');
+    eq(r.done&&[r.done.done,r.done.left],[true,300],'the row at 300 g is finishing the pack');
+    eq([r.multi,r.none,r.big,r.scrap,r.over],[null,null,null,null,null],'a line where there must be silence');
+    eq(r.next&&[r.next.left,r.next.since],[300,'2026-12-21'],'the next pack');
+  });
+
+  await t('Add all: ordinary entries at their meal\'s time, the oil of a pair as its own entry, the card\'s total exactly',async()=>{
+    const r=await ev(()=>{const p=dfillPlan(today());return{e:dfillEntries(p),rows:p.rows,slots:p.slots}});
+    const n=r.rows.reduce((s,x)=>s+(x.pair?2:1),0);eq(r.e.length,n,'entries');
+    r.e.forEach(e=>{const s=r.slots.find(x=>x.id===e.mid);ok(s&&s.t===e.t,e.name+' not at its meal\'s time');eq(e.date,'2026-12-21')});
+    const k=r.e.reduce((s,e)=>s+BYNAME[e.name].per.kcal*e.g/100,0);near(k,sumRows(r.rows).kcal,1e-6,'kcal');
+  });
+
+  await t('silence: another day, under 250 kcal left, under 18, fewer than 6 foods eaten on 3 days',async()=>{
+    const r=await ev(()=>{const g=ST.food.goals, b=ST.profile.born, log=ST.food.log;
+      const other=dfillPlan(addDays(today(),-1));
+      ST.food.goals=Object.assign({},g,{kcal:dayTotals(today()).kcal+240});DFILL_MEMO=null;const low=dfillPlan(today());ST.food.goals=g;
+      ST.profile.born=2010;const minor=dfillPlan(today());ST.profile.born=b;
+      const keep={};ST.food.log=log.filter(e=>{if(e.date===today())return true;if(Object.keys(keep).length<5)keep[e.name]=1;return!!keep[e.name]});const few=dfillPlan(today());ST.food.log=log;
+      DFILL_MEMO=null;return{other:other,low:low,minor:minor,few:few,still:!!dfillPlan(today())}});
+    eq([r.other,r.low,r.minor,r.few],[null,null,null,null]);ok(r.still,'the card did not come back');
+  });
+
+  await t('nothing fits and nothing is put aside: the partial set only with half the protein, otherwise silence',async()=>{
+    const r=await ev(()=>{const g=ST.food.goals,out=[];
+      for(let p=120;p<=900;p+=20){ST.food.goals=Object.assign({},g,{p:p});DFILL_MEMO=null;const x=dfillPlan(today());
+        out.push(x&&{s:x.state,rows:x.rows.map(r=>({name:r.name,g:r.g,g2:r.g2,pair:r.pair&&{name:r.pair.name}})),L:x.L})}
+      ST.food.goals=g;DFILL_MEMO=null;return out});
+    const off=r.filter(x=>x&&x.s==='off');
+    ok(off.length,'no protein target made the set fail, so this proved nothing');
+    off.forEach(x=>ok(x.rows.length&&sumRows(x.rows).p>=0.5*x.L.p,'a partial set under half the protein: '+sumRows(x.rows).p+' of '+x.L.p));
+    ok(r[r.length-1]===null,'900 g of protein left: still a card');
+  });
+
+  await t('a food put aside that the day needed: the card says so, with Bring back',async()=>{
+    const r=await ev(()=>{const g=ST.food.goals;ST.food.goals=Object.assign({},g,{p:900});
+      const keys=dfillCands(today()).filter(c=>c.role==='protein').map(c=>({k:c.k,until:'2026-12-23'}));ST.food.fillSkip=keys;DFILL_MEMO=null;
+      const x=dfillPlan(today());ST.food.goals=g;ST.food.fillSkip=[];DFILL_MEMO=null;return x&&{s:x.state,why:x.why,n:x.skips}});
+    ok(r,'silence, so there is no way to bring the foods back');eq([r.s,r.why],['off','skip']);ok(r.n>0);
+  });
+
+  /* Rule E, on combined data: the list of foods put aside travels in the backup and between devices as one
+     answer; what Add all writes is the diary every other module reads. */
+  await t('rule E: "put aside" is in the backup and comes back from it as it was',async()=>{
+    const r=await ev(()=>{ST.food.fillSkip=[{k:'n:a',until:'2026-12-23'},{k:'n:b',until:'2026-12-22'}];save();
+      const o={};Object.keys(ST).forEach(k=>{if(k!=='cloud')o[k]=ST[k]});   // what exportData() writes
+      const file=JSON.parse(JSON.stringify(o)), back=syncFill(blank(),JSON.parse(JSON.stringify(o)));ST.food.fillSkip=[];save();
+      return{file:file.food.fillSkip,back:back.food.fillSkip}});
+    eq(r.file,[{k:'n:a',until:'2026-12-23'},{k:'n:b',until:'2026-12-22'}],'the file');eq(r.back,r.file,'the restored state');
+  });
+
+  await t('rule E: phone A puts the yogurt aside, phone B later the chicken: the merge takes B\'s answer whole, not both',async()=>{
+    const r=await ev(()=>{const rev=CL().rev;CL().rev=rev||5;
+      const A={food:{fillSkip:[{k:'n:yogurt',until:'2026-12-23'}]},stamps:{'pick:food.fillSkip':1000}};
+      const B={food:{fillSkip:[{k:'n:chicken',until:'2026-12-23'}]},stamps:{'pick:food.fillSkip':2000}};
+      const joined={food:{fillSkip:A.food.fillSkip.concat(B.food.fillSkip)}};
+      const out=syncSettlePicks(JSON.parse(JSON.stringify(joined)),A,B);
+      const out2=syncSettlePicks(JSON.parse(JSON.stringify(joined)),B,A);
+      CL().rev=rev;return{a:out.food.fillSkip,b:out2.food.fillSkip,listed:SYNC_PICKS.some(p=>p.join('.')==='food.fillSkip')}});
+    ok(r.listed,'not in SYNC_PICKS');
+    eq(r.a,[{k:'n:chicken',until:'2026-12-23'}],'the later answer, seen from A');eq(r.b,[{k:'n:chicken',until:'2026-12-23'}],'seen from B');
+  });
+
+  await t('rule E: what Add all writes is in the day\'s totals like any entry, and an undo takes it out with a tombstone',async()=>{
+    const r=await ev(()=>{const p=dfillPlan(today()), t0=dayTotals(today()).kcal, n0=ST.food.log.length;
+      const add=dfillEntries(p).map(o=>addFood(o));const t1=dayTotals(today()).kcal;
+      const raw=ST.food.log.filter(e=>e.date===today()).reduce((s,e)=>s+e.per.kcal*e.g/100,0);
+      add.forEach(undoAddFood);return{t0:t0,t1:t1,n:ST.food.log.length===n0,gone:add.every(e=>isGone('food',e.id)),
+        raw:raw,card:!!dfillPlan(today())}});
+    eq(r.t1,Math.round(r.raw),'the day\'s total, worked out from every entry of the day');ok(r.n&&r.gone,'undo');ok(r.card,'the card did not come back after the undo');
+  });
+
+  await t('property, 200 random diaries of catalogue foods: every set is in the band, never over +10 %, in meals ahead, in steps',async()=>{
+    const ids=Object.keys(ROW).filter(id=>ROW[id].per.kcal>20);
+    const R=rng(20261221);let shown=0;const bad=[];
+    for(let n=0;n<200;n++){
+      const foods=[];for(let i=0;i<12;i++){const id=ids[Math.floor(R()*ids.length)];if(foods.some(f=>f.id===id))continue;
+        foods.push({id:id,home:Math.floor(R()*4),g:10*Math.round((40+R()*260)/10)})}
+      const MT=[480,740,1000,1260], now=600+Math.floor(R()*500);
+      const log=[];let k=0;
+      for(let d=27;d>=1;d--)foods.forEach(f=>{if(R()<0.55)log.push({id:'q'+(k++),back:d,t:MT[f.home],name:ROW[f.id].uk,g:f.g,per:ROW[f.id].per})});
+      foods.forEach(f=>{if(MT[f.home]<now-30&&R()<0.7)log.push({id:'q'+(k++),back:0,t:MT[f.home],name:ROW[f.id].uk,g:f.g,per:ROW[f.id].per})});
+      const goals={kcal:1800+Math.round(R()*1400),p:110+Math.round(R()*110),c:150+Math.round(R()*200),f:50+Math.round(R()*40)};
+      const r=await ev(a=>{ST.food.log=a.log.map(e=>Object.assign({},e,{date:addDays(today(),-e.back)}));ST.food.goals=a.goals;ST.food.fillSkip=[];
+        const p=dfillPlan(today(),{now:a.now});return p&&{s:p.state,mine:Object.keys(p.mine).length,rows:p.rows.map(r=>({name:r.name,g:r.g,g2:r.g2,slot:r.slot,usual:r.usual,pair:r.pair&&{name:r.pair.name}})),slots:p.slots}},{log,goals,now});
+      if(!r||r.s!=='ok')continue;
+      shown++;
+      /* what is left, from the catalogue: the target less today's entries (the diary rounds a day's sums) */
+      const td=log.filter(e=>e.back===0), Lk=goals.kcal-Math.round(td.reduce((s,e)=>s+e.per.kcal*e.g/100,0)), Lp=goals.p-Math.round(td.reduce((s,e)=>s+e.per.p*e.g/100,0));
+      const T=sumRows(r.rows);
+      if(!(Math.abs(T.kcal-Lk)<=0.1*Lk+1e-9))bad.push(n+': kcal '+T.kcal.toFixed(1)+' for '+Lk);
+      if(!(T.kcal<=1.1*Lk+1e-9))bad.push(n+': over +10 %');
+      if(Lp>0&&!(T.p>=0.9*Lp-1e-9))bad.push(n+': protein '+T.p.toFixed(1)+' for '+Lp);
+      r.rows.forEach(x=>{
+        const s=r.slots.find(y=>y.id===x.slot);
+        if(!s||s.t<now-30||td.some(e=>e.t===s.t))bad.push(n+': '+x.name+' in a meal not ahead');
+        if(x.g%10||x.g<0.5*x.usual-5||x.g>1.5*x.usual+5)bad.push(n+': '+x.name+' '+x.g+' g of '+x.usual);
+      });
+    }
+    ok(!bad.length,bad.slice(0,5).join(' ; '));
+    ok(shown>=40,'only '+shown+' of 200 diaries gave a set, so the property is barely tested');
+    console.log('     ('+shown+' of 200 diaries gave a set)');
+  });
+
+  await t('the page drew no errors',async()=>{ok(P.clean(),P.errors.join(' ; '))});
+  await P.close();
+  console.log('\n'+pass+' passed, '+fail+' failed');
+  process.exit(fail?1:0);
+})();

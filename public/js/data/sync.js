@@ -611,7 +611,10 @@ function syncApply(state){
   if(typeof dayMigrate==='function')try{dayMigrate()}catch(e){}
   if(typeof fixTimedRecords==='function')try{fixTimedRecords()}catch(e){}
   const ph=ST.food&&ST.food.phase;
-  if(ph&&ph.kind&&ph.at&&ST.profile)ST.profile.goal=ph.kind;
+  if(ph&&ph.kind&&ph.at&&ST.profile&&ST.profile.goal!==ph.kind){
+    if(typeof phaseNote==='function')phaseNote('sync: the goal follows the phase that arrived',ph,{note:'goal was '+ST.profile.goal});
+    ST.profile.goal=ph.kind;
+  }
   syncRemember(ST);
   syncRememberHistory(ST);
   if(typeof phaseNote==='function'&&ph&&ph.fresh&&was&&!was.fresh)
@@ -624,10 +627,6 @@ function syncApply(state){
      win every later merge by sheer coincidence of having synced. */
   syncBaseReset();
   save();
-  /* The new design for everyone (app.js ndMoveAll): after the baseline, so the
-     move is stamped as this device's change, and after the merge, so a newer
-     false from another device is already here and is kept. */
-  if(typeof ndMoveAll==='function')try{ndMoveAll()}catch(e){}
 }
 /* Never synced on this device: what the account holds wins every setting, and
    this device's records are added to it — a fresh phone's blank profile must
@@ -970,6 +969,7 @@ function syncFlat(root){
 const SYNC_PICKS=[
   ['supps','stack'],        // what I take
   ['food','fav'],           // my favourite foods
+  ['food','fillSkip'],      // foods put aside for a few days in Fill the rest of the day (domain/day-fill.js): {k, until}
   ['profile','gym','no'],   // the machines my gym does not have
   ['profile','gym','have'], // the stations my gym has (T44): the whole list is one answer, empty included
   ['profile','sports'],     // what I do (first run, T37): in the order tapped, ['none'] is an answer too

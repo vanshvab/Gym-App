@@ -18,12 +18,12 @@ function badge(n,cls){return n>0?'<span class="badge'+(cls?' '+cls:'')+'">'+(n>9
    is invented to fill them. The old design has no Health tab: the check-in stays with More, whose
    Body tile carries it there. The app icon is the sum of every tab (appBadge). */
 function tabNeeds(tab){
-  const L=[], nd=typeof ndOn!=='function'||ndOn(), add=function(k,n){if(n>0)L.push({k:k,n:n})};
-  if(tab==='health'&&nd)add('ms',pulseMs());
+  const L=[], add=function(k,n){if(n>0)L.push({k:k,n:n})};
+  if(tab==='health')add('ms',pulseMs());
   if(tab==='me'){add('friends',pulseOf('friends'));add('chats',pulseOf('chats'));add('invites',pulseOf('invites'));
     /* what the app learned and proposes to change, waiting for a yes or no on «Мої межі» */
     add('learn',typeof learnProposals==='function'?stMemo('tabNeeds.learn',[],function(){return learnProposals().length}):0);   // 5 ms a call: kept between draws (core/store.js stMemo)
-    if(!nd)add('ms',pulseMs())}
+  }
   return L;
 }
 function tabNeedN(tab){return tabNeeds(tab).reduce(function(s,x){return s+x.n},0)}
@@ -37,7 +37,7 @@ function pulsePaint(changed){
   const a=document.activeElement, typing=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
   const top=NAV.length?NAV[NAV.length-1].screen:null;
   if(changed&&!typing&&!$('#scrim .sheetc')&&!CHAT&&((TAB==='me'&&!top)||top==='crew')){
-    if(top==='crew'&&CREWDATA[CREW]!==undefined)crewQuiet(CREW);
+    if(top==='crew'&&CREWDATA[crewTab()]!==undefined)crewQuiet(crewTab());
     else render();
   }
   appBadge();
@@ -53,7 +53,7 @@ function appBadge(){
    until the new one is here, so a refresh is never a flash of "Loading". */
 async function crewQuiet(k){
   const route={feed:'feed',friends:'friends',invites:'invites',chats:'messages'}[k];
-  try{const d=await api(route);CREWDATA[k]=d;if(CREW===k&&!CHAT)renderBg()}catch(e){}
+  try{const d=await api(route);CREWDATA[k]=d;if(crewTab()===k&&!CHAT)renderBg()}catch(e){}
 }
 /* What the poll found (data/pulse.js pulse): a banner inside the app for what
    is new since the last look — but not when a system notification has already

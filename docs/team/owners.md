@@ -175,6 +175,8 @@ nutrition   public/js/domain/supplements.js
 nutrition   public/js/domain/supp-safety.js
 nutrition   public/js/domain/water.js
 nutrition   public/js/domain/nutrients.js
+nutrition   public/js/domain/day-fill.js
+nutrition   public/js/ui/day-fill.js
 nutrition   public/js/ui/screen-supps.js
 nutrition   public/js/ui/screen-strategy.js
 nutrition   worker/supp-lookup.js
