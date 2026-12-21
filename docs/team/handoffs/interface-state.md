@@ -81,3 +81,36 @@ Updated 15 Dec 2026 (session of the Location ticket).
   while the badge shows none»), `worker-thread-order`, `reply-keeps-quote`, `report-stays-gone`.
 - Open: `ui-inventory --grow` on main adds 1540 controls nobody committed and `ia-map --write` then fails on routes
   missing from ia.md — not committed (no new control in the unread fix).
+
+## Settings is a screen (20 Dec)
+
+Ivan, 20 Dec, of the Settings sheet: «Дивно працює. Попереднє меню тоді не має напевно бути попапом. Треба виправити.»
+Of the pictures: «Це мене влаштовує, виглядає наче гарно, немає ніяких зауважень».
+
+### State
+
+- Settings is the screen `settings` (`viewSettings()`, `ui/screen-profile.js`), drawn with `uiScreen`. Its sections are the
+  screens `setApp` (theme, language, units), `setNotif` and `setId` (Profile), pushed over it with `go()`. Back
+  returns to Settings at the same scroll, and Settings' Back returns to More.
+- `setSheet()`, `appSheet()`, `notifSheet()` and `idSheet()` keep their names, so every caller still works:
+  - `setSheet()` closes any sheet. If Settings is already in the stack with only its sections above it, it cuts back
+    to Settings; otherwise it calls `go('settings')`.
+  - The other three call `if(setOpen(screen))go(screen)`: the go() is written out so `test/reachable.test.js` sees it.
+  - None of them is in `SHEET_RETURN` any more (`ui/nav.js`, design zone, by the coordinator's ticket).
+- The Profile form keeps its draft through `uiFormDef('pid')` / `uiFormDraft('pid','.k-screen')` / `uiFormDone('pid')`.
+- Theme, Language and Units are the kit's `uiSeg`, drawn by the `.setpage` rules in `index.html` as they looked before
+  (Ivan: «Да, мова тема одиниці підходять.»). `setSegRow()` draws one row.
+- Sex, not set, is variant C (Ivan, 20 Dec: «Я б обрав би варіант… C, напевно»): the row `#p_sx` «Sex · Not set ›»
+  opens a sheet (`sexAsk()`); the pick (`sexPick()`) waits on the row's `data-v` for Save, which asks to confirm
+  (`saveProfile` → `sexSave`). Once set, the row is locked, as before.
+- Settings · Private: the shared-patterns explanation sits under its row, with the separator under it. layout-lint
+  rule `sep` holds this: a paragraph starting within --sp-2 of the line above it.
+- Regression tests: `test/nav-back.test.js` › "settings is a screen and its sections open over it without jumping";
+  `test/state-persists.test.js` › "sex picked on Profile…"; `test/tab-shortcuts.test.js` checks Back to the screen.
+
+### Open
+
+- Ivan wants Settings regrouped into folders like iPhone Settings, each opening its own screen. This is a separate
+  task, with mockups first.
+- Settings still carries `settings|seg` baseline lines for `#p_fmode` and the cycle row: two hand-drawn `.seg` that came
+  over from the sheet. They can move to `uiSeg` the same way.

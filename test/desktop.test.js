@@ -39,8 +39,10 @@ function ok(c,m){if(!c)throw new Error(m)}
 const TABS=[['train',"NAV=[];TAB='train'"],['food',"NAV=[];TAB='food'"],['strat',"NAV=[];TAB='strat'"],
   ['prog',"NAV=[];TAB='prog'"],['me',"NAV=[];TAB='me'"]];
 const PHONE_SCREENS=TABS.concat([['exercises',"NAV=[{screen:'exList',params:{}}]"],
-  ['logger',"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))"]]);
-const PHONE_SHEETS=[['goals','goalsSheet()'],['profile','profileSheet()']];
+  ['logger',"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))"],
+  /* Settings, the 'profile' sheet until 20 Dec: a screen now */
+  ['settings',"NAV=[{screen:'settings',params:{}}]"]]);
+const PHONE_SHEETS=[['goals','goalsSheet()'],['gym','gymSheet()']];
 const SIDE=232;
 
 async function go(P,js){

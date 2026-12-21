@@ -47,10 +47,12 @@ const LOOK=function(){
     const b=e.getBoundingClientRect();
     return{y:Math.round(b.top),h:Math.round(b.height)};
   };
-  const sh=document.querySelector('#scrim .sheet');
-  return{field:box('#p_n'),row:box('.idlist label.idrow'),sheet:box('#scrim .sheet'),
+  /* Profile is a screen since 20 Dec (Ivan: «Попереднє меню тоді не має напевно бути попапом»): its layer
+     is the screen and its scroller the page; a sheet, where one is open, is measured as before. */
+  const sh=document.querySelector('#scrim .sheet'), sc=sh||document.scrollingElement;
+  return{field:box('#p_n'),row:box('.idlist label.idrow'),sheet:sh?box('#scrim .sheet'):box('#view .k-screen'),
     save:box('#p_save'),list:box('.idlist'),
-    content:sh?Math.round(sh.scrollHeight):null,scroll:sh?Math.round(sh.scrollTop):null};
+    content:Math.round(sc.scrollHeight),scroll:Math.round(sh?sc.scrollTop:window.scrollY),win:sh?null:Math.round(window.visualViewport.height)};
 };
 const SAVE=function(){
   const b=document.querySelector('#p_save');
@@ -67,20 +69,18 @@ const SAVE=function(){
     const vp=SIZES[dev];
     const p=await boot({lang:'uk',seed:'lifter',page:Object.assign({isMobile:true,hasTouch:true},{viewport:vp})});
     if(!p){console.log('SKIP: playwright is not installed here');process.exit(0)}
-    await p.screen("TAB='me';NAV=[];render();idSheet()",'#scrim .sheet');
+    await p.screen("TAB='me';NAV=[];render();idSheet()",'#view .k-screen #p_n');
 
     /* The keyboard, the way the layout lint raises it: the layout viewport
        loses 300 px and the app is told, which is what iOS does. Focus first —
        putting the cursor in a field scrolls it into view, and that movement is
        the browser's, not the app's. What is measured here is what happens
        while typing. */
-    await p.page.setViewportSize({width:vp.width,height:vp.height-300});
-    await p.page.evaluate(function(){
-      const e=document.querySelector('#p_n'); if(e)e.focus();
-      document.documentElement.classList.add('kb');
-      document.documentElement.style.setProperty('--vvh',innerHeight+'px');
-      if(typeof kitFit==='function')kitFit();
-    });
+    /* Profile is a screen since 20 Dec, sized by the page and the tab bar: the keyboard is raised the iOS way
+       (the window keeps its height, visualViewport shrinks by 300 px, the app's own vvSync is told —
+       probe.keyboard), so the app does not take back a keyboard it was never told about halfway through. */
+    await p.keyboard(300,'#p_n');
+    await p.settled();
 
     /* A sheet slides in, like every sheet does. Waiting for it to settle is
        not the same as waiting a fixed number of milliseconds: this waits until
@@ -124,7 +124,7 @@ const SAVE=function(){
   each('the sheet opened and was measured',function(s){
     ok(s.before,'the sheet never stopped moving after it opened');
     ok(s.before.field,'the profile sheet has no name field, so nothing was measured');
-    ok(s.before.content>s.before.sheet.h||s.dev==='i13',
+    ok(s.before.content>(s.before.win||s.before.sheet.h)||s.dev==='i13',
       'with the keyboard up the SE sheet should be a window onto taller content, got '+
       s.before.content+' inside '+s.before.sheet.h);
   });

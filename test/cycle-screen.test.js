@@ -82,11 +82,12 @@ const seedSteady=`ST.profile.sex='f';ST.settings.newDesign=true;save();setCycle(
   });
   await test('Settings opens the Cycle screen, and Back is Settings again',async()=>{
     await pg.evaluate(()=>{if(SHEET)closeSheet();NAV=[];TAB='me';render();setSheet()});await pg.waitForTimeout(250);
-    ok(await pg.$('#scrim [data-cycle="settings"]'),'no way into the cycle in Settings');
-    await pg.click('#scrim [data-cycle="settings"]');await onCycle('Settings');
+    /* Settings is a screen since 20 Dec: the row is on it, and Back from the Cycle screen is Settings again */
+    ok(await pg.$('#view [data-cycle="settings"]'),'no way into the cycle in Settings');
+    await pg.click('#view [data-cycle="settings"]');await onCycle('Settings');
     await pg.evaluate(()=>navBack());await pg.waitForTimeout(400);
-    ok(await pg.$('#scrim [data-cycle="settings"]'),'Back from the Cycle screen did not reopen Settings');
-    await pg.evaluate(()=>closeSheet());
+    ok(await pg.$('#view [data-cycle="settings"]'),'Back from the Cycle screen did not return to Settings');
+    await pg.evaluate(()=>{NAV=[];render()});
   });
   await test('the weekly report\'s cycle line opens the Cycle screen, and Back is the report',async()=>{
     await entry('weekly',"TAB='prog';NAV=[{screen:'weekly',params:{from:'2026-04-18'}}]",'[data-cycle="weekly"]');

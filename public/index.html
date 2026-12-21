@@ -898,9 +898,33 @@ button.bpslot{font:inherit;padding:0}
 .spcmp b.up{color:var(--ok)}
 .setsec{margin:22px 4px 8px;font-size:var(--fs-xs);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3)}
 .setsec:first-of-type{margin-top:4px}
+/* Settings and its sections are screens since 20 Dec (Ivan: «Попереднє меню тоді не має напевно бути попапом»):
+   a screen's rules hold on them — every tap 44 px, two cards never glued together. The rows keep their height:
+   a field or a button that grows to 44 px takes the room from its row's padding. */
+.setpage>.card+.card{margin-top:var(--sp-2)}
+.setpage .setrow2 .btn.sm,.setpage .idv .btn.sm{min-height:var(--tap)}
+.setpage .setcard .istep{height:var(--tap)}
+.setpage .setcard .istep button{height:var(--tap)}
+.setpage .avalink{min-height:var(--tap)}
+.setpage .idlist .idrow{padding-top:4px;padding-bottom:4px}
+.setpage .idv input,.setpage .idv .dtbtn{min-height:var(--tap)}
+.setpage .idnum input{min-width:var(--tap)}
+.setpage .idv.idnum{align-items:center}
+/* The kit's switch (uiSeg) on the Settings screens keeps the look its rows had as .seg: a raised grey pill */
+.setpage .k-seg{padding:3px;border-radius:12px;width:100%}
+.setpage .k-segrow{grid-auto-columns:minmax(0,1fr)}
+.setpage .k-segrow>button{border-radius:9px;padding:0 10px;color:var(--fg-2)}
+.setpage .k-segrow>button[aria-selected="true"]{background:var(--seg-on);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.setpage .k-segstrip.moving .k-segrow>button[aria-selected="true"]{box-shadow:none}
+.setpage .k-segpill{background:var(--seg-on);border-radius:9px}
+.setpage .k-segrow>button:disabled{opacity:.45}
 .sheet .setcard{background:var(--tile-2);padding:4px 16px}
 .setinline{display:flex;align-items:center;gap:12px}
 .setinline>span:first-child{flex:1}
+/* A row with its explanation under it (Settings · Private, «Спільні закономірності»): the hairline goes under the
+   explanation, not between them (Ivan, 20 Dec: «треба зробити відступ від лінії, вона прилипла»). */
+.setrow2.setinline:has(+p.tiny){border-bottom:0;padding-bottom:var(--sp-3)}
+.setrow2.setinline+p.tiny{padding-bottom:var(--sp-3);border-bottom:1px solid var(--line)}
 .sheet .setinline .istep,.setinline .istep{display:flex;width:auto}
 .setinline b{min-width:48px;text-align:right;font-family:var(--font-brand);font-weight:700;font-size:var(--fs-md)}
 .mehead{cursor:pointer}

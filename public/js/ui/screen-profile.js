@@ -140,13 +140,41 @@ function bwSheet(){
    they are, how they train, how they eat, how the app looks, what is
    private. Every switch takes effect on the tap; only the identity lines
    (name, sex, date of birth) wait for "Зберегти", because two of them are
-   kept for good. The sheet redraws in place, so nothing jumps. */
+   kept for good. The screen redraws in place, so nothing jumps. */
+/* Settings is a screen of its own, the iOS Settings way, and so is each of
+   its sections: they are pushed on top of it and their Back returns to it at
+   the same scroll (ui/nav.js), its own Back to where it was opened from.
+   It used to be a full-height sheet whose sections replaced it with a short
+   one, so the popup hopped between two heights on every step and on a theme
+   switch (Ivan, 20 Dec: «Дивно працює. Попереднє меню тоді не має напевно
+   бути попапом. Треба виправити.»). A short answer asked from a row (warm-up,
+   sounds, who sees your workouts) is still a sheet, over the Settings screen.
+   setSheet(), appSheet(), notifSheet() and idSheet() keep their names: every
+   caller, including a sheet's "‹ Settings" link, now lands on the screen. */
+const SET_SCREENS=['settings','setApp','setNotif','setId'];
+const setTop=()=>NAV.length?NAV[NAV.length-1].screen:null;
 function setSheet(){
-  const keep=window.__pkeep; window.__pkeep=null;
+  if(SHEET)closeSheet();
+  const i=NAV.map(x=>x.screen).lastIndexOf('settings');
+  /* Settings is already open (a switch on it was flipped, or a section above
+     it steps back): it is drawn again where it is, at its scroll. */
+  if(i>=0&&NAV.slice(i+1).every(x=>SET_SCREENS.indexOf(x.screen)>=0)){if(i<NAV.length-1)NAV.length=i+1;render()}
+  else go('settings');
+  if(typeof askVersion==='function')askVersion();
+}
+/* A section: drawn again where it is when it is already on top, else pushed. */
+/* A section of Settings: true when it has to be pushed (the caller writes the go() itself, so the route is
+   reachable as written — test/reachable.test.js); already on top, it is drawn again in place. */
+function setOpen(scr){
+  if(SHEET)closeSheet();
+  if(setTop()===scr){render();return false}
+  return true;
+}
+function viewSettings(){
   PREST=ST.settings.rest||150;
   const sec=t=>'<div class="setsec">'+esc(tr(t))+'</div>';
   const eff=effortScale(), cc=ST.settings.cycleCarbs===false?'off':'on';
-  let h='<h3>Налаштування</h3>';
+  let h='';
   /* Who they are is one row that opens; nobody needs their own name and
      email laid out every time they come to change the rest time. */
   const p=ST.profile, acc=signedIn()?CL():null, nm=p.name||'';
@@ -189,13 +217,13 @@ function setSheet(){
       esc(tr(typeof mwOn==='function'&&mwOn()?'Налаштовано':'Налаштувати'))+'</button></div>'+
     '</div>';
   /* new design: one row to More · Data → Connections, where Garmin and Claude now live (Ivan, 11 Dec) */
-  if(ndOn())h+=sec('Інтеграції')+'<button class="card idsum" id="p_conn" onclick="closeSheet();connectOpen()"><span class="grow" style="min-width:0"><b>'+esc(t('nd.conn'))+'</b>'+
+  if(ndOn())h+=sec('Інтеграції')+'<button class="card idsum" id="p_conn" onclick="connectOpen()"><span class="grow" style="min-width:0"><b>'+esc(t('nd.conn'))+'</b>'+
     '<small>'+esc(t('nd.connSub'))+'</small></span>'+icon('fwd',16)+'</button>';
   /* Garmin Connect: its own screen (ui/screen-garmin.js). */
-  else h+=sec('Інтеграції')+'<button class="card idsum" id="p_garmin" onclick="closeSheet();garminOpen()"><span class="grow" style="min-width:0"><b translate="no">'+esc(GARMIN_NAME)+'</b>'+
+  else h+=sec('Інтеграції')+'<button class="card idsum" id="p_garmin" onclick="garminOpen()"><span class="grow" style="min-width:0"><b translate="no">'+esc(GARMIN_NAME)+'</b>'+
     '<small>'+esc(typeof garminRowSub==='function'?garminRowSub():'')+'</small></span>'+icon('fwd',16)+'</button>'+
     /* Claude: its own screen (ui/screen-claude.js). */
-    '<button class="card idsum" id="p_claude" onclick="closeSheet();claudeOpen()"><span class="grow" style="min-width:0"><b translate="no">'+esc(CLAUDE_NAME)+'</b>'+
+    '<button class="card idsum" id="p_claude" onclick="claudeOpen()"><span class="grow" style="min-width:0"><b translate="no">'+esc(CLAUDE_NAME)+'</b>'+
     '<small>'+esc(typeof claudeRowSub==='function'?claudeRowSub():'')+'</small></span>'+icon('fwd',16)+'</button>';
   if(signedIn()){
     const ps=typeof pushState==='function'?pushState():'none';
@@ -207,7 +235,7 @@ function setSheet(){
   const thN={'':'Як у системі',dark:'Темна',light:'Світла'}[ST.settings.theme||''];
   h+=sec('Застосунок')+'<div class="card setcard" id="p_nd">'+switchRow(t('nd.toggle'),ndOn(),'setNdS',{sub:t('nd.toggleSub')})+'</div>'+
     /* the tab shortcuts as a list, for whoever never holds a tab (ui/tabs.js, viewTabsc) */
-    (ndOn()?'<button class="card idsum" id="p_tabsc" onclick="closeSheet();go(\'tabsc\')"><span class="grow" style="min-width:0"><b>'+esc(t('tabsc.settingsRow'))+'</b>'+
+    (ndOn()?'<button class="card idsum" id="p_tabsc" onclick="go(\'tabsc\')"><span class="grow" style="min-width:0"><b>'+esc(t('tabsc.settingsRow'))+'</b>'+
       '<small>'+esc(t('tabsc.settingsSub'))+'</small></span>'+icon('fwd',16)+'</button>':'')+
     '<button class="card idsum" onclick="appSheet()"><span class="grow" style="min-width:0">'+
     '<b>'+esc(tr('Тема, мова, одиниці'))+'</b><small>'+esc(tr(thN))+' · '+(LANGUAGE()==='en'?'English':'Українська')+' · '+esc(tr('кг'))+'</small></span>'+icon('fwd',16)+'</button>';
@@ -221,8 +249,8 @@ function setSheet(){
   if(signedIn())h+='<button class="btn block ghost danger" style="margin-top:8px" onclick="eraseAsk()">'+esc(t('account.del'))+'</button>';
   /* Which build is running, so "is it updated?" has an answer on the phone. */
   h+='<p class="tiny dim center" style="margin:22px 0 4px">OVERHUMAN · <span id="appver">'+esc(APPVER?APPVER.replace('overhuman-',''):'…')+'</span></p>';
-  sheet(h);
-  if(typeof askVersion==='function')askVersion();
+  /* one block, so the sections keep the spacing they had (.setsec), not the kit's gap between every row */
+  return uiScreen({title:t('profile.settings'),body:'<div class="setpage">'+h+'</div>'});
 }
 const EFFORT_SHORT={rir:'RIR',rpe:'RPE',none:'Не питати'};
 /* The new design, on or off: a value either way (CLAUDE.md, State). Turning it on
@@ -253,16 +281,18 @@ function setLangS(l){setLang(l);appSheet()}
    lets them through at all, then each kind in its group, then quiet hours.
    With the main switch off nothing below it is shown — there is nothing to
    tune yet. The hours appear only once quiet hours are on. */
-function notifSheet(){
+function notifSheet(){if(setOpen('setNotif'))go('setNotif')}
+function viewSetNotif(){
   const st=typeof pushState==='function'?pushState():'none', on=st==='on';
   const sec=t=>'<div class="setsec">'+esc(tr(t))+'</div>';
-  let h='<button class="backlink" onclick="setSheet()">‹ '+esc(tr('Налаштування'))+'</button><h3 id="notifsh">'+esc(tr('Сповіщення'))+'</h3>';
+  const scr=b=>uiScreen({title:t('profile.notif'),body:'<div id="notifsh">'+b+'</div>'});
+  let h='';
   if(st==='home')h+='<div class="card setcard"><button class="swrow" onclick="pushHomeSheet()">'+icon('bell',18)+
     '<span class="grow"><span class="swl">'+esc(tr('Дозволити сповіщення'))+'</span><span class="tiny dim swsub">'+esc(tr('На iPhone — коли OVERHUMAN на головному екрані'))+'</span></span>'+icon('fwd',16)+'</button></div>';
   else if(st==='none')h+='<div class="card setcard"><div class="swrow">'+icon('bell',18)+'<span class="grow"><span class="swl">'+esc(tr('Дозволити сповіщення'))+'</span><span class="tiny dim swsub">'+esc(tr('Цей браузер не вміє сповіщень'))+'</span></span></div></div>';
   else if(st==='denied')h+='<div class="card setcard"><div class="swrow">'+icon('bell',18)+'<span class="grow"><span class="swl">'+esc(tr('Дозволити сповіщення'))+'</span><span class="tiny dim swsub">'+esc(tr('Заборонено в налаштуваннях телефона. Дозволь там сповіщення для OVERHUMAN.'))+'</span></span></div></div>';
   else h+='<div class="card setcard">'+switchRow('Дозволити сповіщення',on,'pushSet',{icon:'bell'})+'</div>';
-  if(!on){sheet(h);return}
+  if(!on)return scr(h);
   const sp=suppState(), hasSupp=suppMine().length>0;
   const th=trainRemindOn();
   h+=sec('Тренування')+'<div class="card setcard">'+
@@ -276,7 +306,7 @@ function notifSheet(){
     switchRow('За годину до спільного',notifOn('invsoon'),'notifSetInvSoon',{icon:'clock'})+'</div>';
   h+=sec('Нагадування')+'<div class="card setcard">'+
     (hasSupp?switchRow('Добавки',!!sp.remind,'notifSetSupp',{icon:'pill',sub:'У час прийому'})
-      :'<button class="swrow" onclick="closeSheet();openTarget(\'supps\')">'+icon('pill',18)+'<span class="grow"><span class="swl">'+esc(tr('Добавки'))+'</span><span class="tiny dim swsub">'+esc(tr('Спершу додай добавки'))+'</span></span>'+icon('fwd',16)+'</button>')+
+      :'<button class="swrow" onclick="openTarget(\'supps\')">'+icon('pill',18)+'<span class="grow"><span class="swl">'+esc(tr('Добавки'))+'</span><span class="tiny dim swsub">'+esc(tr('Спершу додай добавки'))+'</span></span>'+icon('fwd',16)+'</button>')+
     switchRow('Заміри',msSet().on,'notifSetMeasure',{icon:'ruler',sub:'У день замірів'})+
     switchRow(t('day.mealsRemind'),mealRemindOn(),'notifSetMeals',{icon:'food',sub:t('day.mealsRemindSub')})+
     (waterOn()?switchRow('Вода',waterRemindOn(),'notifSetWater',{icon:'drop',sub:t('day.waterSub')})
@@ -285,7 +315,7 @@ function notifSheet(){
   h+='<div class="card setcard" style="margin-top:22px">'+
     switchRow('Тихі години',!!q.on,'notifSetQuiet',{icon:'sleep',sub:'Без звуку. Кінець відпочинку — завжди зі звуком.'})+
     (q.on?quietStep('Від','from',q.from)+quietStep('До','to',q.to):'')+'</div>';
-  sheet(h);
+  return scr(h);
 }
 function hourStep(label,fn,v){
   return'<div class="setrow2 setinline"><span>'+esc(tr(label))+'</span><b class="num">'+String(v).padStart(2,'0')+':00</b>'+
@@ -310,13 +340,22 @@ function notifSetSupp(v){suppState().remind=v==='1';save();suppSync();notifSheet
 function notifSetMeasure(v){ST.settings.msRemind=v==='1';save();remindSync();notifSheet()}
 function notifSetQuiet(v){notifPrefs().quiet.on=v==='1';save();notifSync();notifSheet()}
 function notifQuietStep(k,d){const q=notifPrefs().quiet;q[k]=((q[k]+d)%24+24)%24;save();notifSync();notifSheet()}
-function appSheet(){
-  sheet('<button class="backlink" onclick="setSheet()">‹ '+esc(tr('Налаштування'))+'</button><h3>'+esc(tr('Тема, мова, одиниці'))+'</h3>'+
-    '<div class="card setcard">'+
-    pillRow('Тема',[['','Як у системі'],['dark','Темна'],['light','Світла']],ST.settings.theme||'','setThemeS')+
-    pillRow('Мова · Language',[['uk','Українська'],['en','English']],LANGUAGE(),'setLangS')+
-    '<div class="setrow2"><span>Одиниці</span><div class="seg"><button aria-pressed="true">кг</button>'+
-    '<button disabled style="opacity:.45">фунти — пізніше</button></div></div></div>');
+function appSheet(){if(setOpen('setApp'))go('setApp')}
+function viewSetApp(){
+  return uiScreen({title:t('profile.app'),body:
+    '<div class="setpage"><div class="card setcard">'+
+    setSegRow('Тема',[['','Як у системі'],['dark','Темна'],['light','Світла']],ST.settings.theme||'','setThemeS')+
+    setSegRow('Мова · Language',[['uk','Українська'],['en','English']],LANGUAGE(),'setLangS')+
+    setSegRow(t('profile.units'),[['kg',t('profile.kg')],['lb',t('profile.lbLater')]],'kg','',['lb'])+'</div></div>'});
+}
+/* A setting with two or three answers on the Settings screens is the kit's switch (uiSeg); .setpage in index.html
+   draws it the way these rows looked as hand-drawn .seg (Ivan, 20 Dec: «Це мене влаштовує»). `off`: answers
+   shown but not offered yet (pounds), drawn disabled. */
+function setSegRow(label,items,cur,fn,off){
+  let h=uiSeg({id:'set-'+fn+label.length,label:label,items:items,cur:cur,act:fn?fn+'({v})':''});
+  (off||[]).forEach(function(v){const i=items.findIndex(function(x){return x[0]===v});
+    h=h.replace('data-i="'+i+'"','data-i="'+i+'" disabled')});
+  return'<div class="setrow2"><span>'+esc(label)+'</span>'+h+'</div>';
 }
 function dataSheet(){
   const has=ST.sessions.some(x=>x.imp||x.hevy)||(ST.imports||[]).length;
@@ -402,7 +441,8 @@ function meIdentity(keep){
     :'<div class="idrow"><span class="idk">'+esc(tr('Пошта'))+'</span><span class="idv"><button class="btn sm" onclick="closeSheet();authSheet()">'+esc(tr('Увійти поштою'))+'</button></span></div>';
   h+=sx
     ?'<button class="idrow"'+why('Стать задається один раз: від неї залежать формули й норми')+'><span class="idk">'+esc(tr('Стать'))+'</span><span class="idv"><b>'+esc(tr(sx==='m'?'Чоловік':'Жінка'))+'</b></span></button>'
-    :'<div class="idrow"><span class="idk">'+esc(tr('Стать'))+'</span><span class="idv"><span class="seg" id="p_sx" data-v="">'+[['m','Чоловік'],['f','Жінка']].map(o=>'<button aria-pressed="false" onclick="segPick(this,\''+o[0]+'\')">'+esc(tr(o[1]))+'</button>').join('')+'</span></span></div>';
+    :'<button type="button" class="idrow" id="p_sx" data-v="" onclick="sexAsk()"><span class="idk">'+esc(t('profile.sex'))+'</span>'+
+      '<span class="idv"><span id="p_sxv" class="muted">'+esc(t('profile.sexNone'))+'</span></span>'+icon('fwd',16)+'</button>';
   /* A set date of birth opens the change request on a tap. */
   const bd=BDAY();
   h+=bd
@@ -456,9 +496,19 @@ function restStep(d){
   const el=$('#p_rest'); if(el)el.textContent=fmtRest(PREST);
   ST.settings.rest=PREST; save();
 }
-function segPick(btn,v){
-  const g=btn.parentNode; g.dataset.v=v;
-  Array.prototype.forEach.call(g.children,b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));
+/* Sex, not set yet (Ivan picked variant C of the mockups, 20 Dec): the row opens a short choice;
+   the pick waits on the row for Save, which asks to confirm it, as it is set once. */
+function sexAsk(){
+  const r=$('#p_sx'), cur=r?r.dataset.v:'';
+  sheet('<h3>'+esc(t('profile.sex'))+'</h3><div class="menu">'+[['m','profile.male'],['f','profile.female']].map(function(o){
+    return'<button type="button" aria-pressed="'+(cur===o[0])+'" onclick="sexPick(\''+o[0]+'\')"><span>'+esc(t(o[1]))+'</span>'+(cur===o[0]?icon('check',20,0,1):'')+'</button>'}).join('')+'</div>');
+}
+function sexPick(v){
+  closeSheet();
+  const r=$('#p_sx'), s=$('#p_sxv'); if(!r||(v!=='m'&&v!=='f'))return;
+  r.dataset.v=v;
+  if(s){s.className='';s.innerHTML='<b>'+esc(t(v==='m'?'profile.male':'profile.female'))+'</b>'}
+  r.dispatchEvent(new Event('change'));
 }
 function setEffort(k){
   ST.settings.effort=EFFORT_SCALES[k]?k:'rir';
@@ -470,20 +520,29 @@ function sexSave(){
 }
 /* The profile on its own: the save button appears only once something in it
    has actually been changed, and goes again if the change is undone. */
-function idSheet(keep){
+function idSheet(){if(setOpen('setId'))go('setId')}
+/* Typing on it is kept as it is typed and when the page is hidden (ui/form-draft.js). */
+if(typeof uiFormDef==='function')uiFormDef('pid',{get title(){return t('profile.id')},open:function(){idSheet()}});
+function viewSetId(keep){
   const nm=ST.profile.name||'', ini=nm.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'O';
-  sheet('<button class="backlink" onclick="setSheet()">‹ '+esc(tr('Налаштування'))+'</button><h3>'+esc(tr('Профіль'))+'</h3>'+
+  setTimeout(idWire,0);
+  return uiScreen({title:t('profile.id'),body:'<div class="setpage">'+
     '<div class="avaedit">'+avaHtml('meava',ini)+'<button class="avalink" onclick="avaTap()">'+esc(tr(ST.profile.avatar?'Змінити фото':'Додати фото'))+'</button></div>'+
     /* where the photo stands with friends: checking, waiting for review, not shown (data/avatars.js) */
     '<div id="avamod" aria-live="polite">'+(typeof avaModLine==='function'?avaModLine():'')+'</div>'+
     meIdentity(keep)+
     '<button class="btn block primary holds" id="p_save" style="margin-top:12px" hidden onclick="saveProfile()">'+esc(tr('Зберегти зміни'))+'</button>'+
-    (signedIn()?'<button class="btn block ghost danger" style="margin-top:12px" onclick="signOutAsk()">'+esc(tr('Вийти з акаунта'))+'</button>':''));
+    (signedIn()?'<button class="btn block ghost danger" style="margin-top:12px" onclick="signOutAsk()">'+esc(tr('Вийти з акаунта'))+'</button>':'')+'</div>'});
+}
+/* After the Profile screen is drawn: the save button follows the fields, and the form keeps its draft. */
+function idWire(){
+  if(setTop()!=='setId'||!$('#p_save'))return;
   const n=$('#p_n'), b=$('#p_save'), p=ST.profile;
   const dirty=()=>{const sx=$('#p_sx');return !!((n&&n.value.trim()&&n.value.trim()!==(p.name||''))||(sx&&sx.dataset.v))};
   const upd=()=>{if(b)b.hidden=!dirty()};
   if(n)n.addEventListener('input',upd);
-  const sx=$('#p_sx'); if(sx)sx.addEventListener('click',()=>setTimeout(upd,0));
+  const sx=$('#p_sx'); if(sx)sx.addEventListener('change',upd);
+  if(typeof uiFormDraft==='function')uiFormDraft('pid','.k-screen');
   upd();
 }
 function signOutAsk(){
@@ -498,10 +557,11 @@ function saveProfile(){
     save();
     window.__sx=sx;
     return sheet('<h3>'+esc(tr('Стать'))+': '+esc(tr(sx==='m'?'Чоловік':'Жінка'))+'?</h3><p class="muted sm">'+esc(tr('Змінити її потім не можна.'))+'</p>'+
-      '<div class="row" style="margin-top:14px"><button class="btn grow" onclick="setSheet()">'+esc(tr('Назад'))+'</button>'+
+      '<div class="row" style="margin-top:14px"><button class="btn grow" onclick="closeSheet()">'+esc(tr('Назад'))+'</button>'+
       '<button class="btn primary grow" onclick="sexSave()">'+esc(tr('Підтвердити'))+'</button></div>');
   }
-  save();toast(tr('Профіль збережено'),{kind:'ok'});idSheet();render();
+  if(typeof uiFormDone==='function')uiFormDone('pid');
+  save();toast(tr('Профіль збережено'),{kind:'ok'});idSheet();
 }
 function delSession(id){
   confirmSheet('Видалити тренування?','Запис зникне з історії та зі статистики.','Видалити',function(){
@@ -1106,7 +1166,7 @@ function avaLoad(file){
     const m=Math.min(img.naturalWidth,img.naturalHeight);
     c.getContext('2d').drawImage(img,(img.naturalWidth-m)/2,(img.naturalHeight-m)/2,m,m,0,0,S,S);
     URL.revokeObjectURL(url);
-    ST.profile.avatar=c.toDataURL('image/jpeg',.85); save(); render(); if($('#scrim'))idSheet();
+    ST.profile.avatar=c.toDataURL('image/jpeg',.85); save(); renderBg();     // read after an await: the typing on the screen stays
     if(typeof avaPush==='function')avaPush();      // friends see it too (data/avatars.js)
     toast(tr('Фото оновлено'),{kind:'ok'});
   };

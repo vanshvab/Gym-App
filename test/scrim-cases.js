@@ -14,18 +14,22 @@ const SW=require('./sweep.js');
 /* 2. GUARD */
 const DEFECTS=[
   ['an orphan scrim with no sheet',function(){SHEET=null;const d=document.createElement('div');d.className='scrim';d.id='scrim';d.innerHTML='<div class="sheet"><div class="sheetc">x</div></div>';document.body.appendChild(d);sheetState(true)}],
-  ['a second scrim over the first',function(){setSheet();const d=document.createElement('div');d.className='scrim';document.body.appendChild(d)}],
-  ['a sheet that is set but has no scrim',function(){setSheet();document.getElementById('scrim').remove()}],
+  ['a second scrim over the first',function(){setSheet();wcSheet(true);const d=document.createElement('div');d.className='scrim';document.body.appendChild(d)}],
+  ['a sheet that is set but has no scrim',function(){setSheet();wcSheet(true);document.getElementById('scrim').remove()}],
   ['sheet-open left on with nothing open',function(){document.documentElement.classList.add('sheet-open');document.body.classList.add('sheet-open')}],
-  ['a sheet left parked below the screen',function(){setSheet();const sh=document.querySelector('#scrim .sheet');sh.style.transform='translateY(100%)'}],
-  ['a backdrop left overridden',function(){setSheet();document.getElementById('scrim').style.background='rgba(0,0,0,0)'}],
+  ['a sheet left parked below the screen',function(){setSheet();wcSheet(true);const sh=document.querySelector('#scrim .sheet');sh.style.transform='translateY(100%)'}],
+  ['a backdrop left overridden',function(){setSheet();wcSheet(true);document.getElementById('scrim').style.background='rgba(0,0,0,0)'}],
   ['the page left blurred with nothing open',function(){document.querySelector('main').style.filter='blur(3px)'}],
 ];
-/* 3. SETTINGS - through the real pills of the open sheet */
+/* 3. SETTINGS - through the real pills of Theme, language, units: a screen over the Settings screen since
+   20 Dec (Ivan: «Попереднє меню тоді не має напевно бути попапом»), so a pull there finds no sheet and the
+   page must be left with no backdrop at all. A sheet opened over the Settings screen is its warm-up question
+   (wcSheet(true), "‹ Settings"), and it stands in for the Settings sheet in the defects above. */
 const PILLS=[['theme dark','dark'],['theme light','light'],['theme system',''],['language uk','uk'],['language en','en']];
 const WAYS=['tap then pull','tap then Escape','tap then tab switch','tap during a pull'];
-/* the settings sheets, left every way, and a real reload with one open */
-const OPEN=[['settings','setSheet()'],['theme, language','setSheet();appSheet()'],['notifications','setSheet();notifSheet()'],['profile','idSheet()']];
+/* the settings places, left every way, and a real reload with one open: Settings with its warm-up
+   question open over it, and the three sections, each a screen */
+const OPEN=[['settings','setSheet();wcSheet(true)'],['theme, language','setSheet();appSheet()'],['notifications','setSheet();notifSheet()'],['profile','idSheet()']];
 const SETTINGS_LEAVE=['pulled down','Escape','tab switch','theme change','language change'];
 /* test/scrim-sweep-sheets: every sheet of test/sweep.js, left four ways */
 const SWEEP_LEAVE=['pulled down','tab switch','theme change','language change'];
@@ -62,7 +66,7 @@ function guardCases(){
         await pg.evaluate('setSheet();appSheet()');await pg.waitForTimeout(500);
         const fn=/theme/.test(pn)?'setThemeS':'setLangS';
         const tapPill=()=>pg.evaluate(function(a){
-          const b=[...document.querySelectorAll('#scrim button')].find(x=>(x.getAttribute('onclick')||'').indexOf(a.fn+"('"+a.val+"')")>=0);
+          const b=[...document.querySelectorAll('#scrim button,#view button')].find(x=>(x.getAttribute('onclick')||'').indexOf(a.fn+"('"+a.val+"')")>=0);
           if(!b)throw new Error('no pill for '+a.fn+"('"+a.val+"')");b.click();
         },{fn,val});
         if(way==='tap during a pull'){await pull();await pg.waitForTimeout(60);await tapPill()}

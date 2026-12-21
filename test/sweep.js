@@ -26,6 +26,11 @@ const SCREENS=[
   ['activities: swim and run', "ST.activities=[];addAct({type:'swim',dist:1.4,dur:42,date:addDays(today(),-3)});addAct({type:'run',dist:8.3,dur:47,date:addDays(today(),-1)});addAct({type:'bike',dist:23.7,dur:70,date:addDays(today(),-5)});NAV=[{screen:'acts',params:{}}]"],
   ['my day',     "ST.profile.day={wk:{wake:450,meals:[480,780,1110,1260],sleep:1380},we:{wake:540,meals:[600,840,1200],sleep:1440},train:{days:[0,2,4],at:1080},at:1};NAV=[{screen:'day',params:{}}]"],
   ['body',       "NAV=[{screen:'body',params:{}}]"],
+  /* Settings and its sections: screens since 20 Dec (they were the 'profile' sheet) */
+  ['settings',   "NAV=[{screen:'settings',params:{}}]"],
+  ['settings: theme, language, units', "NAV=[{screen:'settings',params:{}},{screen:'setApp',params:{}}]"],
+  ['settings: notifications', "NAV=[{screen:'settings',params:{}},{screen:'setNotif',params:{}}]"],
+  ['settings: profile', "NAV=[{screen:'settings',params:{}},{screen:'setId',params:{}}]"],
   /* the water settings and the day's entries, behind the water card's gear (a screen since 14 Dec: it takes typing) */
   ['water',      "TAB='food';setWaterOn(true);if(!waterEntries(today()).length){waterAdd(250);waterAdd(500)}NAV=[{screen:'water',params:{}}]"],
   /* every caffeine source, behind the caffeine card's + (Ivan, 20 Dec): a screen, it takes an amount in mg */
@@ -90,7 +95,6 @@ const SHEETS=[
   ['food own',       'foodOwnSheet'],
   ['partial days',   'partialDaysSheet'],
   ['label camera',   'scanSheet', "'label'"],
-  ['profile',        'profileSheet'],
   ['quick add',      'quickAddSheet'],
   ['scan',           'scanSheet'],
   ['stimulus',       'stimSheet'],
@@ -191,6 +195,10 @@ const UK_KNOWN={
      and a packaged food passed to the food page by name. Data, not interface.
      (Exercise names are the catalogue's Ukrainian ones now — exNameIn.) */
   fixture:['Upper','Lower','Heavy','Light','Ivan','Fjordland','Proteinbowl'],
+  /* The language picker (Settings → Theme, language, units; a screen of its own since 20 Dec, so the sweep
+     draws it now): it names each language in that language, and its label carries "Language" beside «Мова»,
+     so someone who cannot read Ukrainian still finds English. */
+  langPicker:['Language','English'],
   /* Hevy's own menu, quoted so the person can find the export there. */
   hevyMenu:['Profile','Settings','Export','Data'],
   /* Titles and journals of the papers the phase sheet cites — a citation is
