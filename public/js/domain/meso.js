@@ -155,6 +155,8 @@ function newMeso(o){
       if(s.ss)sl.ss=s.ss;
       /* a starting weight the person brought with the program (Hevy) */
       if(s.startW>0)sl.startW=+s.startW;
+      /* the programme's finisher (myo-reps, a drop set): the logger's mini-sets take their type from it */
+      if(s.tech&&s.tech.kind)sl.tech={kind:String(s.tech.kind),scope:s.tech.scope==='all'?'all':'last'};
       return sl;
     })}))};
   if(plain)m.plain=true;
