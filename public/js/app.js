@@ -72,6 +72,7 @@ function viewFor(cur,ob){
     if(cur.screen==='athletes')return viewAthletes();
     if(cur.screen==='compete')return viewCompete();            // friend competitions (ui/screen-compete.js)
     if(cur.screen==='vs')return viewVs(cur.params);            // the 1-on-1 Compare (ui/screen-compete.js)
+    if(cur.screen==='cpShare')return viewCpShare();            // Share your week, the card editor (ui/screen-compete.js)
     if(cur.screen==='post')return viewPost();                  // a post, whole (ui/screen-crew.js)          // Find athletes (ui/screen-crew.js)
     if(cur.screen==='progReview')return viewProgReview();
     if(cur.screen==='run')return viewRun();

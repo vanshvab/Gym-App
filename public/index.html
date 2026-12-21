@@ -1475,8 +1475,26 @@ html.chat-open nav.tabbar,html.chat-open #wbar{display:none!important}
 .cp-askh b{font-size:var(--fs-lg);font-weight:600}
 .cp-ask p{margin:0;font-size:var(--fs-sm);color:var(--fg-2)}
 .cp-ask small{font-size:var(--fs-xs);color:var(--fg-2)}
-.cp-acts{display:flex;gap:var(--sp-2)}
-.cp-acts .k-btn{flex:1}
+.cp-acts{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+/* Each button as wide as its words and the rest shared: «This week’s ranking» broke onto two lines at half the row (Ivan, 21 Dec). */
+.cp-acts .k-btn{flex:1 1 auto;white-space:nowrap}
+/* Share your week: the card as it will go, the styles as small cards, the switches (Ivan, 21 Dec «Пробуй.») */
+.cps-prev{display:grid;place-items:center}
+.cps-prev>*{grid-area:1/1}
+.cps-prev img{display:block;border-radius:18px;box-shadow:0 0 0 1px var(--line),0 12px 40px rgba(0,0,0,.35);background:var(--tile)}
+.cps-prev.story img{height:420px;aspect-ratio:9/16}
+.cps-prev.post img{width:280px;aspect-ratio:4/5}
+.cps-prev.square img{width:290px;aspect-ratio:1}
+.cps-prev.wait img{opacity:0}
+.cps-prev:not(.wait) .k-waitin{display:none}
+.cps-styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2)}
+.cps-st{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;border-radius:14px;background:var(--tile);border:2px solid transparent;color:var(--fg-2);font-size:var(--fs-sm);font-weight:600;min-width:0}
+.cps-st.on{border-color:var(--hi);color:var(--fg)}
+.cps-st img{display:block;width:100%;aspect-ratio:4/5;border-radius:8px;background:var(--tile-2)}
+.cps-sw{background:var(--tile);border-radius:var(--r);padding:0 var(--sp-4)}
+/* the editor's Share is the bottom bar: the tab bar steps aside, as on a food's page and in edit mode */
+html:has(#view .k-bar .cps-go){--nav-h:0px}
+html:has(#view .k-bar .cps-go) nav.tabbar{display:none}
 .cp-card{display:flex;flex-direction:column;background:var(--tile);border-radius:var(--r);overflow:hidden}
 .cp-hero{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);text-align:center;padding:var(--sp-5) var(--sp-4) var(--sp-4)}
 .cp-tag{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:var(--r-sm);background:var(--ctl);font-size:var(--fs-sm);font-weight:600}
