@@ -19,7 +19,7 @@
    Reporting the same thing twice is one report. Each report sends the owner
    one letter (ownerAlert).
 
-   The OWNER (OWNER_EMAIL, both wrangler environments) sees the open reports
+   The OWNER (OWNER_USER_ID, a secret in both wrangler environments) sees the open reports
    and either removes the reported content or dismisses the report. Nobody
    else can: 403.
 
@@ -67,6 +67,7 @@
             the decisions about me I have not read yet, and a suspension or ban in force
      POST   /api/mod/notice {id}                 → {ok:true}           read
    Errors are codes, turned into words on the phone (rule 14). */
+import { roleOf } from './admin.js';
 import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
 import { uid } from './lib/crypto.js';
@@ -157,12 +158,10 @@ export async function modRefusal(env, me) {
   return json({ error: r.action === 'ban' ? 'mod.banned' : 'mod.suspended', reason: r.reason, until: r.until, appeal: MOD_APPEAL }, 403);
 }
 
-/* OWNER_EMAIL is a Worker secret (wrangler.toml says how to set it); unset,
-   the owner is the service's own address. */
-export const OWNER_FALLBACK = 'hello@overhuman.app';
+/* The owner is decided in one place, worker/admin.js roleOf: the account
+   whose id is the secret OWNER_USER_ID. Unset, nobody is (fail closed). */
 export function isOwner(env, me) {
-  const owner = String(env.OWNER_EMAIL || OWNER_FALLBACK).trim().toLowerCase();
-  return !!owner && !!me && String(me.email || '').toLowerCase() === owner;
+  return roleOf(env, me) === 'owner';
 }
 
 const handleOf = s => String(s == null ? '' : s).trim().replace(/^@/, '').toLowerCase().slice(0, 60);

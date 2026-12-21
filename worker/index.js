@@ -35,6 +35,7 @@ import { schemaReady } from './schema.js';
 import { dispatch, checkRoutes } from './router.js';
 import { foodFixSubmit, foodFixGet, foodFixRollback, foodFixSweep } from './food-fix.js';
 import { retentionSweep } from './retention.js';
+import { adminGate, adminMe, adminRoute, adminAccessFor } from './admin.js';
 
 const CODE_TTL = 10 * 60 * 1000;          // a login code lives 10 minutes
 const SESSION_TTL = 180 * 24 * 3600 * 1000;
@@ -267,6 +268,7 @@ const RATE = {
   research: { max: 10, win: 7 * 24 * 3600 * 1000 },       // a phone sends at most once a week
   garmin:   { max: 6000, win: 60 * 1000 },                // Garmin's push servers, all users behind few addresses
   claude:   { max: 3000, win: 60 * 1000 },
+  admin:    { max: 120, win: 60 * 1000 },                // the owner's admin panel, counted after the owner gate (worker/admin.js)
   invite:   { max: 30, win: 15 * 60 * 1000 },             // who is behind an invite link, before an account (worker/invite.js)                // Claude's sign-in calls: every Claude user comes from Anthropic's few addresses
 };
 /* The network an address stands for. An IPv6 address is counted by its /64:
@@ -1537,7 +1539,10 @@ const ROUTES = checkRoutes([
   { method: 'DELETE', path: 'chat', auth: 'user', handler: async ({ env, url, p, method, body, me }) => socialRoute(env, me, p, method, body, url) },
   { method: 'POST', path: /^account\/erase(?:\/request)?$/, auth: 'user', handler: async ({ env, p, method, body, me }) => accountRoute(env, me, p, method, body, ERASE_DEP(env)) },
 
-  { method: 'GET', path: 'me', auth: 'user', handler: async ({ me }) => json({ user: pub(me), email: me.email }) },
+  /* owner/owner_until only for the owner (worker/admin.js adminMe): absent, not false, for everyone else. */
+  { method: 'GET', path: 'me', auth: 'user', handler: async ({ env, req, me }) => json(Object.assign({ user: pub(me), email: me.email }, await adminMe(env, req, me))) },
+  /* A2: when the owner opened this person's data, with why (worker/admin.js). */
+  { method: 'GET', path: 'me/admin-access', auth: 'user', handler: async ({ env, me }) => json({ access: await adminAccessFor(env, me.id) }) },
   /* Location (docs/redesign/location.md): the country this request came from, as Cloudflare
      reads it off the connection — the phone compares it with its own time zone and keeps it only
      when the two agree. Nothing is stored here; XX (unknown) and T1 (Tor) are no country. */
@@ -2185,6 +2190,21 @@ const ROUTES = checkRoutes([
     if (!r || !r.meta || !r.meta.changes) return bad('Запрошення не знайдено', 404);
     return json({ ok: true });
   } },
+  /* The owner's admin panel (worker/admin.js, docs/team/specs/admin-panel.md). Read only; every
+     answer is logged in admin_access before it is sent. Anyone else gets the unknown-path 404. */
+  { method: 'GET', path: 'admin/overview', auth: 'owner', rate: 'admin', handler: async ({ env, url, p, body, me, m }) => adminRoute({ env, url, p, body, me, m }, ADMIN_DEP) },
+  { method: 'GET', path: 'admin/growth', auth: 'owner', rate: 'admin', handler: async ({ env, url, p, body, me, m }) => adminRoute({ env, url, p, body, me, m }, ADMIN_DEP) },
+  { method: 'GET', path: 'admin/people', auth: 'owner', rate: 'admin', handler: async ({ env, url, p, body, me, m }) => adminRoute({ env, url, p, body, me, m }, ADMIN_DEP) },
+  { method: 'GET', path: /^admin\/people\/([A-Za-z0-9_-]{1,64})$/, auth: 'owner', rate: 'admin', handler: async ({ env, url, p, body, me, m }) => adminRoute({ env, url, p, body, me, m }, ADMIN_DEP) },
+  { method: 'POST', path: /^admin\/people\/([A-Za-z0-9_-]{1,64})\/health$/, auth: 'owner', rate: 'admin', handler: async ({ env, url, p, body, me, m }) => adminRoute({ env, url, p, body, me, m }, ADMIN_DEP) },
+  { method: 'POST', path: /^admin\/people\/([A-Za-z0-9_-]{1,64})\/health\/session\/([A-Za-z0-9_:.-]{1,80})$/, auth: 'owner', rate: 'admin', handler: async ({ env, url, p, body, me, m }) => adminRoute({ env, url, p, body, me, m }, ADMIN_DEP) },
+  { method: 'POST', path: /^admin\/people\/([A-Za-z0-9_-]{1,64})\/export$/, auth: 'owner', rate: 'admin', handler: async ({ env, url, p, body, me, m }) => adminRoute({ env, url, p, body, me, m }, ADMIN_DEP) },
+  { method: 'GET', path: 'admin/locations', auth: 'owner', rate: 'admin', handler: async ({ env, url, p, body, me, m }) => adminRoute({ env, url, p, body, me, m }, ADMIN_DEP) },
+  { method: 'GET', path: 'admin/sync', auth: 'owner', rate: 'admin', handler: async ({ env, url, p, body, me, m }) => adminRoute({ env, url, p, body, me, m }, ADMIN_DEP) },
+  { method: 'GET', path: 'admin/ai', auth: 'owner', rate: 'admin', handler: async ({ env, url, p, body, me, m }) => adminRoute({ env, url, p, body, me, m }, ADMIN_DEP) },
+  { method: 'GET', path: 'admin/garmin', auth: 'owner', rate: 'admin', handler: async ({ env, url, p, body, me, m }) => adminRoute({ env, url, p, body, me, m }, ADMIN_DEP) },
+  { method: 'GET', path: 'admin/push', auth: 'owner', rate: 'admin', handler: async ({ env, url, p, body, me, m }) => adminRoute({ env, url, p, body, me, m }, ADMIN_DEP) },
+  { method: 'GET', path: 'admin/access', auth: 'owner', rate: 'admin', handler: async ({ env, url, p, body, me, m }) => adminRoute({ env, url, p, body, me, m }, ADMIN_DEP) },
 ]);
 
 /* The router's refusals, in the words the app already shows. */
@@ -2195,7 +2215,8 @@ function refuse(kind, x) {
   if (kind === 'method') return json({ error: 'Метод не підтримано' }, 405, { allow: x.allow.join(', ') });
   return bad('Невідомий запит', 404);
 }
-const ROUTER_HOOKS = { currentUser, rateAllowed, readBody, refuse };
+const ADMIN_DEP = { readState: async (e, id) => { await stateTables(e); return readState(e, id); }, aiLimits };
+const ROUTER_HOOKS = { currentUser, ownerGate: adminGate, rateAllowed, readBody, refuse };
 const api = (req, env, url, ctx) => dispatch(ROUTES, req, env, url, ctx, ROUTER_HOOKS);
 
 export default {

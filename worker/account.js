@@ -61,6 +61,9 @@ export const ERASE = [
   ['invite_guests',    'DELETE FROM invite_guests WHERE user_id = ?1 OR invite_id IN (SELECT id FROM invites WHERE host_id = ?1)'],
   ['invites',          'DELETE FROM invites WHERE host_id = ?1'],
   ['ai_calls',         "UPDATE ai_calls SET user_id = 'erased' WHERE user_id = ?1"],
+  /* The owner's access log keeps that someone was looked at, not who, nor the
+     note (it may quote their request) — worker/admin.js. */
+  ['admin_access',     "UPDATE admin_access SET target_id = 'erased', note = NULL WHERE target_id = ?1"],
   ['ai_weekly',        'DELETE FROM ai_weekly WHERE user_id = ?1'],
   ['weekly_prefs',     'DELETE FROM weekly_prefs WHERE user_id = ?1'],
   ['weekly_push',      'DELETE FROM weekly_push WHERE user_id = ?1'],
