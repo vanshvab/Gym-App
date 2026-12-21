@@ -16,7 +16,7 @@
 - Обгортка: Capacitor на iOS і Android. Веб-файли вшиті в застосунок, overhuman.app з мережі не вантажиться (ризик App Store 4.2 менший, офлайн без sw.js).
 - Нативне, щоб пройти 4.2: пуші APNs і FCM, локальний таймер відпочинку, HealthKit і Health Connect, haptics, камера, системне «поділитися», повний офлайн.
 - Перша версія лише для iPhone (без iPad, тож без iPad-скріншотів). Android-телефони.
-- У магазинних збірках DeepSeek вимкнено, лише Anthropic (до рішення юриста, R1).
+- ШІ — лише Anthropic.
 - Збірки: офіційні — GitHub Actions на macOS (репо публічне, раннери безкоштовні); розробка й перевірка на пристроях — MacBook Івана (Xcode 26, Android Studio).
 - Акаунти: Іван — ENK. Apple: Individual (продавець — його імʼя, D-U-N-S не потрібен). Google: особистий акаунт, тож закрите тестування 12 людей × 14 днів. DSA: non-trader, поки немає оплат; з преміумом — trader (адреса й телефон ENK у сторах ЄС; порада — бізнес-адреса).
 - Метод для health-даних (ПІДТВЕРДЖЕНО Іваном 10.12.2026): денні підсумки з HealthKit / Health Connect (вага, % жиру, сон, пульс спокою, HRV, кроки, тренування) → `ST.daily` у формі Garmin; цифри рахують правила (`day-ready.js`, `recovery.js`) проти власної норми людини; картка «Відновлення»; запис силових тренувань назад у Health; сирі health-дані в AI не йдуть ніколи, AI лише пояснює висновок і лише за згодою (згода `ai` уже є, `ba99e9a`).
@@ -37,7 +37,7 @@
 ### Задачі за областями
 - **🛡** CORS лише для двох Origin; Google-вхід із застосунку (`?client=native` → редірект на `/app/signin?x=`); `/.well-known/apple-app-site-association` і `assetlinks.json` в обох середовищах wrangler (Team ID і SHA-256 відбитки — несекретні vars); при видаленні акаунта — видаляти push-токени і відкликати токен Apple; *якщо погоджено* — Sign in with Apple (JWT за JWKS Apple, звʼязка за `sub`), і тоді оновити правило п. 2 «Apple не робимо».
 - **🔔** таблиця нативних push-токенів (`platform`: web/apns/fcm), `POST /api/push/device`; відправники APNs (.p8, топік `app.overhuman`) і FCM HTTP v1; 410/UNREGISTERED → видалити; таймер відпочинку в застосунку — локальне сповіщення; контрактні тести на записаних відповідях.
-- **🤖** `aiAsk()` без DeepSeek для `X-OH-Client`; шаблон, коли Anthropic недоступний.
+- **🤖** шаблон, коли Anthropic недоступний.
 - **🧩** у застосунку: не реєструвати `sw.js` і web push; API на `https://overhuman.app/api/` з `X-OH-Client`; `haptic()` → `ohNative.haptic`; зовнішні посилання → `ohNative.openExternal`.
 - **⌚** `domain/health-source.js`: підсумки Health → `ST.daily`, пріоритет джерела, без подвоєння з Garmin, фікстури зі справжнього експорту Health.
 - **📱 (мій чат)** нативні проєкти, міст `ohNative`, HealthKit і Health Connect, іконки й сплеш із `public/icon.png`, CI-збірки й завантаження, пакет подання (лістинг UK/EN, ключові слова, Health & Fitness, вікові рейтинги, App Privacy, Data safety, скріншоти, review notes з входом кодом із пошти, чекліст для Івана).

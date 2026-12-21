@@ -19,8 +19,7 @@
 
    Which model reads it is fixed here like the upstream itself (nothing in a
    request chooses where it goes): claude-haiku-5-5, for a picture and for
-   text. AI requests go only to Anthropic (Ivan, 20 Dec: «відключай
-   DeepSeek»), so there is no second model: a read that fails, times out or
+   text. There is no second model: a read that fails, times out or
    does not pass the check is {off}, and the phone offers to try again or to
    build the program by hand. Without the key the answer is
    {off:true,reason:'unset'}.
@@ -113,7 +112,7 @@ export function importCheck(text, kind) {
 
 /* A reading of a page that holds no exercises (a foreword, a chapter on
    sleep — most of a bought guide) is a true answer, not a failed one: it is
-   neither retried on the second model nor charged twice, and the phone is
+   neither retried nor charged twice, and the phone is
    told 'empty' so it can go on to the next part of the document. */
 function importRead(text, kind) {
   const c = importCheck(text, kind);

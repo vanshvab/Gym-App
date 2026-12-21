@@ -34,6 +34,7 @@ import { once } from './lib/db.js';
 import { schemaReady } from './schema.js';
 import { dispatch, checkRoutes } from './router.js';
 import { foodFixSubmit, foodFixGet, foodFixRollback, foodFixSweep } from './food-fix.js';
+import { retentionSweep } from './retention.js';
 
 const CODE_TTL = 10 * 60 * 1000;          // a login code lives 10 minutes
 const SESSION_TTL = 180 * 24 * 3600 * 1000;
@@ -377,9 +378,9 @@ async function areFriends(env, a, b) {
 
 /* ---------- the AI layer: who answers, and what it is allowed to cost ----------
 
-   One provider: Anthropic. AI requests go to Anthropic and nowhere else
-   (Ivan, 20 Dec: «Тоді відключай, відключай DeepSeek»); AI_UP holds that one
-   host, and test/ai-hosts.test.js fails on any other model host in worker/.
+   One provider: Anthropic. AI requests go to Anthropic and nowhere else;
+   AI_UP holds that one host, and test/ai-hosts.test.js fails on any other
+   model host in worker/.
    The domain never learns which model answered: aiAsk() takes a prompt and
    returns text, or {off}. Without its key the layer is off and every feature
    shows its rule-made answer — the app keeps working with nothing configured.
@@ -1573,8 +1574,7 @@ const ROUTES = checkRoutes([
 
   /* A photo of a nutrition declaration, read by Claude Haiku; the phone then
      checks the answer (domain/food-label.js). Nothing else reads labels: no
-     Tesseract, no Workers AI. AI requests go only to Anthropic (Ivan, 20 Dec:
-     «відключай DeepSeek»), so there is one step; `step` 2, which a phone with
+     Tesseract, no Workers AI. There is one step; `step` 2, which a phone with
      the older script still sends, is the same question to the same model,
      and the cache key (the picture and the prompt version, not the step)
      answers it from the first read for nothing. */
@@ -2111,6 +2111,8 @@ export default {
       aiSweep(env).catch(e => console.log('aisweep', e && e.message)),
       /* food correction tokens older than 90 days (worker/food-fix.js) */
       foodFixSweep(env).catch(e => console.log('foodfix', e && e.message)),
+      /* the periods privacy.html states, for every table that has one (worker/retention.js) */
+      retentionSweep(env, now(), { cacheDays: aiLimits(env).imgDays }).catch(e => console.log('retention', e && e.message)),
       env.DB.prepare('DELETE FROM rate_hits WHERE until < ?1').bind(now()).run().catch(() => {})
     ]));
   },

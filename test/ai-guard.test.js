@@ -17,7 +17,7 @@
      Haiku 5.5      $0.10 in, $0.50 out — 1 000 in + 200 out = $0.0002 (explain)
                     a label: 1 700 in + 300 out = $0.00017 + $0.00015 = $0.00032
                     a table read: 6 000 in + 4 000 out = $0.0006 + $0.002 = $0.0026
-   Every AI request goes to Anthropic (Ivan, 20 Dec: «відключай DeepSeek»). */
+   Every AI request goes to Anthropic. */
 const { boot } = require('./worker-harness');
 let pass = 0, fail = 0;
 async function t(n, f) { try { await f(); console.log('PASS ' + n); pass++ } catch (e) { console.log('FAIL ' + n + ': ' + (e && e.message)); fail++ } }

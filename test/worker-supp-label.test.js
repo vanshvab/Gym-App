@@ -1,9 +1,9 @@
 /* The supplement label route on the real worker: POST /api/ai/supp-label
 
    Ivan, 20 Dec: «кнопочка, з камерою відсканувати, і AI потім все розставить».
-   The photo of a supplement's (or a medicine's) label goes to Claude only —
-   never DeepSeek, even where DeepSeek is set up and is the food label's first
-   step: a medicine's label says something about health (privacy.html). The
+   The photo of a supplement's (or a medicine's) label goes to Anthropic and
+   to no other host, even where another provider's key is in the settings: a
+   medicine's label says something about health (privacy.html). The
    body is the picture and nothing else; the call is reserved, counted and
    cached by the picture like the food label's. Providers are the fakes of
    test/worker-label.test.js, answering in Anthropic's own envelope.
@@ -17,12 +17,14 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error((m||'')+' got '+x+' want '+y)}
 
 const IMG='data:image/jpeg;base64,'+Buffer.from('a supplement label photo').toString('base64');
-const ENV={AI_IMPORT_KEY:'sk-claude',AI_IMPORT_MODEL:'claude-haiku-5-5',DEEPSEEK_API_KEY:'sk-ds',DEEPSEEK_MODEL:'deepseek-flash',AI_PROVIDERS:'claude,deepseek'};
+const ENV={AI_IMPORT_KEY:'sk-claude',AI_IMPORT_MODEL:'claude-haiku-5-5',OTHER_API_KEY:'sk-other',OTHER_MODEL:'other-model',AI_PROVIDERS:'claude,other'};
 
-/* A provider fake: plan[who] is a reply text, a status number, or 'hang'. */
+/* A provider fake: plan[who] is a reply text, a status number, or 'hang'.
+   Any host but Anthropic's is 'other', answers too, and is seen, so a stray
+   request shows. */
 function net(plan,seen){
   return async(url,opt)=>{
-    const who=/anthropic/.test(String(url))?'claude':/deepseek/.test(String(url))?'deepseek':'other';
+    const who=/^https:\/\/api\.anthropic\.com\//.test(String(url))?'claude':'other';
     const body=opt&&opt.body?JSON.parse(opt.body):null; seen.push({who,body,headers:opt&&opt.headers});
     const p=plan[who];
     /* As the real Claude Haiku 5.5: a non-default temperature, top_p or top_k
@@ -33,7 +35,7 @@ function net(plan,seen){
     if(p==='hang')return new Promise((_,no)=>{const s=opt&&opt.signal;if(s)s.addEventListener('abort',()=>{const e=new Error('aborted');e.name='AbortError';no(e)})});
     if(typeof p==='number')return new Response('{}',{status:p});
     /* An error in the provider's own documented envelope: Anthropic
-       {"type":"error","error":{"type","message"}}, DeepSeek/OpenAI
+       {"type":"error","error":{"type","message"}}, any other host
        {"error":{"message","type","code"}}. */
     if(p&&typeof p==='object')return new Response(JSON.stringify(who==='claude'?{type:'error',error:{type:p.type,message:p.message}}
       :{error:{message:p.message,type:p.type,param:null,code:p.type}}),{status:p.status,headers:{'content-type':'application/json'}});
@@ -46,8 +48,8 @@ function net(plan,seen){
 const ANSWER=JSON.stringify({name:'Pre-workout Fruit Punch',form:'powder',serving:{amount:1,unit:'scoop',grams:12},servings:30,
   items:[{name:'Caffeine Anhydrous',amount:200,unit:'mg',conf:0.97},{name:'Creatine Monohydrate',amount:1.5,unit:'g',conf:0.4}],conf:{name:0.9,serving:0.95}});
 
-t('the photo goes to Claude only, as an Anthropic image block with the supplement prompt; DeepSeek is never asked',async()=>{
-  const seen=[];const W=await boot({net:net({claude:ANSWER,deepseek:ANSWER},seen),env:ENV}),me=W.user('ivan');
+t('the photo goes to Anthropic only, as an image block with the supplement prompt; no other host is asked',async()=>{
+  const seen=[];const W=await boot({net:net({claude:ANSWER,other:ANSWER},seen),env:ENV}),me=W.user('ivan');
   const r=await W.call('POST','ai/supp-label',{image:IMG},me);
   is(r.status,200);is([r.data.provider,r.data.model],['claude','claude-haiku-5-5']);is(r.data.text,ANSWER);
   is(seen.map(s=>s.who),['claude']);
@@ -55,8 +57,8 @@ t('the photo goes to Claude only, as an Anthropic image block with the supplemen
   is(c.find(x=>x.type==='image').source,{type:'base64',media_type:'image/jpeg',data:Buffer.from('a supplement label photo').toString('base64')});
   ok(c.some(x=>x.type==='text'&&/Supplement Facts/.test(x.text)&&/PER ONE SERVING/.test(x.text)&&/Never guess/.test(x.text)),'the strict prompt');
 });
-t('Claude down: {off:"down"}, and still never DeepSeek',async()=>{
-  const seen=[];const W=await boot({net:net({claude:503,deepseek:ANSWER},seen),env:ENV}),me=W.user('ivan');
+t('Claude down: {off:"down"}, and still no other host',async()=>{
+  const seen=[];const W=await boot({net:net({claude:503,other:ANSWER},seen),env:ENV}),me=W.user('ivan');
   const r=await W.call('POST','ai/supp-label',{image:IMG},me);
   is([r.data.off,r.data.reason,r.data.provider],[true,'down','claude']);is(seen.map(s=>s.who),['claude']);
 });
@@ -81,8 +83,8 @@ t('bad input is 400 before anything is spent: not a picture, a gif, an extra fie
   is((await W.call('POST','ai/supp-label',{},me)).status,400);
   is(seen.length,0);
 });
-t('Claude not set up: {off:"unset"} even with DeepSeek ready',async()=>{
-  const seen=[];const W=await boot({net:net({deepseek:ANSWER},seen),env:{DEEPSEEK_API_KEY:'sk-ds',DEEPSEEK_MODEL:'deepseek-flash',AI_PROVIDERS:'deepseek'}}),me=W.user('ivan');
+t('Claude not set up: {off:"unset"} even with another provider ready',async()=>{
+  const seen=[];const W=await boot({net:net({other:ANSWER},seen),env:{OTHER_API_KEY:'sk-other',OTHER_MODEL:'other-model',AI_PROVIDERS:'other'}}),me=W.user('ivan');
   const r=await W.call('POST','ai/supp-label',{image:IMG},me);
   is([r.data.off,r.data.reason],[true,'unset']);is(seen.length,0);
 });
