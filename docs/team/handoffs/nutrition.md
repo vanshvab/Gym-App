@@ -35,6 +35,12 @@ Written 14 Dec, 19:30. A2 has stopped and the work moves to Claude Code. A fresh
   - `test/day-fill.test.js`: 25, including a property check on 200 random diaries and the notes' worked examples. Mutations checked.
   - `test/day-fill-card.test.js`: 10, end to end with a reload.
   - Rows in `state-persists`, `sync-picks`, `layout-lint`/`a11y-lint` (`food-fill*`, `sheet:fill*`), `ui-inventory` (only `food-fill*`/`sheet:fill*` keys) and `ia-map`.
+- **After the built picture (Ivan, 21 Dec: «виглядає гарно, зрозуміло, мені подобається», then «Пофікси це. Відразу.»):**
+  the line under the wheel is one sentence (`dfillLive` → `dfillOneLine`): "−71 kcal → Ground beef 220 g for protein".
+  The food being changed is not named (it is the row right above; with both names, both were cut to "Greek yo… → Ground …").
+  Only the moved food's name may give way with "…", never a number; a second moved row says "and one more". The "Total" line went
+  (the card's footer has it). Carbs and fat up to 10 % over what is left read "≈" instead of "of" (`dfillNear`, the S171 tolerance).
+  The (i) states the rule with today's numbers (band, protein floor, the set's fat against what is left).
 - **Open:**
   - A Settings on/off toggle for the card, like caffeine and water (spec 2.8). It needs a `CARD_NAMES` entry in `ui/card-edit.js` (design zone).
   - The swipe interaction from v2 was not built; v3 has none.

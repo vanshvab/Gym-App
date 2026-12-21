@@ -48,14 +48,25 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     ok(order,'the card is not under the buttons');
   });
 
-  await t('the grams open the wheel in place; turning it to 130 g says what else moves, before Done',async()=>{
+  let liveTo=null;
+  await t('the grams open the wheel in place; turning it to 130 g says in one line what else moves, before Done',async()=>{
     await tapRow(YOG,'.dfg');
     ok(await pg.$('#dfcard .dfw #dfw_a'),'no wheel');
     await ev(()=>{const el=document.getElementById('dfw_a');el.scrollTop=DFILL_GR.indexOf(130)*WH_ROW;el.dispatchEvent(new Event('scroll'))});
     await settle(600);
     const live=await ev(()=>document.getElementById('dflive').textContent);
-    ok(/250 → 130/.test(live),'the live line: '+live);
-    ok(/\d+ → \d+/.test(live.split('130')[1]||''),'it does not say what else moves: '+live);
+    /* 250 → 130 g of Greek yogurt 0 % (59 kcal per 100 g, USDA 170894): 120 g × 0.59 = 70.8, said −71.
+       The protein falls under 90 % of what is left, so the beef moves up "for protein"; the yogurt is the row above and is not named again (Ivan, 21 Dec:
+       three small lines under the wheel became one: «Пофікси це. Відразу.»). */
+    const m=/^−71 ккал → Фарш яловичий (\d+) г для білка$/.exec(live);
+    ok(m,'the live line: '+live);liveTo=+m[1];
+    const lines=await ev(()=>{const el=document.getElementById('dflive');return el.querySelectorAll('br').length+'|'+el.getBoundingClientRect().height+'|'+parseFloat(getComputedStyle(el).lineHeight)});
+    const [br,h,lh]=lines.split('|').map(Number);
+    eq(br,0,'line breaks');ok(h<=lh*1.2,'the live line takes '+h+' px, one line is '+lh);
+    /* only the names may give way with "…": the kcal and the grams are in parts that never shrink (the built
+       picture first cut "220 г" to "2…") */
+    const cut=await ev(()=>[...document.querySelectorAll('#dflive .dfln')].map(x=>x.textContent).join('|'));
+    ok(!/\d/.test(cut),'a number is in a part that can be cut: '+cut);
     const before=await ev(()=>JSON.stringify(ST.settings.view||{}));
     ok(!/fill\.g\./.test(before),'a turned wheel was kept before Done');
   });
@@ -65,12 +76,37 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     const r=await rowOf(YOG);ok(/^130\s/.test(r.g),r.g);ok(/твоя кількість/.test(r.sub),r.sub);
     const moved=await ev(()=>[...document.querySelectorAll('#dfcard .dfr.dfchg .dfsb')].map(x=>x.textContent));
     eq(moved.length,1,'rows marked as moved');ok(/було \d+ г/.test(moved[0]),moved[0]);
+    const beef=await rowOf(await ev(()=>baseById('beef90-c').name));
+    ok(beef&&new RegExp('^'+liveTo+'\\s').test(beef.g),'the beef is '+(beef&&beef.g)+', the live line said '+liveTo);
     ok(await pg.$('#dfcard .dfok'),'the set no longer says within target');
   });
 
   await t('the amount is still 130 g after the app is closed and reopened',async()=>{
     await pg.reload({waitUntil:'load'});await settle(700);await open();
     const r=await rowOf(YOG);ok(r&&/^130\s/.test(r.g),r&&r.g);
+  });
+
+  await t('carbs and fat over what is left by up to 10 % read "≈", not "of", under "within target"',async()=>{
+    /* By hand: 26 g of fat for 24 g left is 8 % over — "≈"; 27 g is 12.5 % over — "of"; 24 g of 24 is "of". */
+    eq(await ev(()=>[dfillNear(26,24),dfillNear(27,24),dfillNear(24,24),dfillNear(20,24)]),[true,false,false,false],'the rule');
+    const x=await ev(()=>{const p=dfillPlan(today());return{c:Math.round(p.tot.c),lc:Math.round(p.L.c),f:Math.round(p.tot.f),lf:Math.round(p.L.f),
+      txt:document.querySelector('#dfcard .dftot2 span').textContent}});
+    const sym=(v,l)=>v>l&&v<=l*1.1?'≈':'з';
+    const want='В '+x.c+' '+sym(x.c,x.lc)+' '+x.lc+' · Ж '+x.f+' '+sym(x.f,x.lf)+' '+x.lf;
+    eq(x.txt.replace(/\s/g,' '),want.replace(/\s/g,' '),'the carbs and fat line');
+  });
+
+  await t('the (i) says "within target" is calories ±10 % and protein at least 90 %, with today\'s numbers',async()=>{
+    const L=await ev(()=>{const p=dfillPlan(today());return{kcal:p.L.kcal,p:p.L.p,f:p.L.f,tf:p.tot.f}});
+    await tap('#dfcard .dfib');
+    try{
+    const txt=await ev(()=>document.getElementById('scrim').textContent.replace(/\s/g,' '));
+    const n=x=>String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+    for(const want of ['лишилось '+n(L.kcal)+' ккал і '+n(L.p)+' г білка','від '+n(L.kcal*0.9)+' до '+n(L.kcal*1.1)+' ккал','щонайменше '+n(L.p*0.9)+' г білка',
+      'тут жирів '+n(L.tf)+' г, а лишалось '+n(L.f)+' г'])
+      ok(txt.includes(want),'the (i) does not say «'+want+'»: '+txt);
+    eq(await ev(()=>document.querySelectorAll('#scrim input,#scrim textarea').length),0,'a field in the (i)');
+    }finally{await ev(()=>{if(SHEET)closeSheet()});await settle()}
   });
 
   await t('the row opens one sheet, with no field: Replace with and Remove for today, which says until Thursday',async()=>{

@@ -59,24 +59,49 @@ function dfillWheelHtml(r,plan){
     '<div class="dflive" id="dflive" role="status" aria-live="polite">'+dfillLive(r.k,p.g,p.g2)+'</div>'+
     uiBtn(t('food.fillDone'),'dfillDone()','primary')+'</div>';
 }
-/* The live line: this row's change, what else moves, the total — before Done. */
+/* A food's name short enough for one line: up to its first comma and before the
+   first word with a digit in it — "Ground beef 90% lean, cooked" is "Ground beef",
+   «Грецький йогурт 0%» is «Грецький йогурт». A name that is nothing else stays whole. */
+function dfillShort(name){
+  const w=String(name||'').split(',')[0].trim().split(/\s+/), out=[];
+  for(const x of w){if(/\d/.test(x))break;out.push(x)}
+  return out.length?out.join(' '):String(name||'').split(',')[0].trim();
+}
+/* The live line: one sentence before Done — this row's change in kcal and what
+   else moves to where (Ivan, 21 Dec, of the built card: «Пофікси це. Відразу.»). */
+/* One sentence on one line: the key is read whole, then its names are set in
+   a span that gives way with "…" when the line is too narrow; the words and
+   numbers never do. The food being changed is not named: it is the row right
+   above the wheel, and with both names on one line both were cut ("Greek yo… →
+   Ground …"). */
+function dfillOneLine(key,p){
+  const q=Object.assign({},p,{moved:'\u0001b\u0001'}), nm={b:p.moved};
+  return String(t(key,q)).split('\u0001').map(function(x,i){
+    if(i%2)return'<span class="dfln '+x+'">'+esc(nm[x]||'')+'</span>';
+    return x?'<span class="dflt">'+esc(x)+'</span>':'';
+  }).join('');
+}
 function dfillLive(k,g,g2){
   const pv=dfillPreview(k,g,g2); if(!pv)return'';
-  const r=pv.before.rows.find(function(x){return x.k===k}), L=pv.plan.L, tot=pv.plan.tot;
+  const L=pv.plan.L;
   const sg=n=>(n>=0?'+':'−')+dfillN(Math.abs(n));
-  const lines=[esc(t('food.fillLiveRow',{name:r.name,from:dfillN(r.g),to:dfillN(g),dk:sg(pv.d.kcal),dp:sg(pv.d.p)}))];
+  const dk=sg(pv.d.kcal);
+  if(!pv.plan.ok)return dfillOneLine('food.fillLiveOff',{dk:dk});
+  const moved=Object.keys(pv.plan.moved).map(function(mk){return pv.plan.rows.find(function(x){return x.k===mk})}).filter(Boolean);
+  if(!moved.length)return dfillOneLine('food.fillLiveSame',{dk:dk,dp:sg(pv.d.p)});
   const short=L.p>0&&dfillTot(pv.before.rows.map(function(x){return x.k===k?Object.assign({},x,{g:g,g2:g2!=null?g2:x.g2}):x})).p<DFILL_P_MIN*L.p;
-  Object.keys(pv.plan.moved).forEach(function(mk){
-    const m=pv.plan.rows.find(function(x){return x.k===mk}); if(!m)return;
-    lines.push(esc(t(short?'food.fillLiveMoveP':'food.fillLiveMoveK',{name:m.name,from:dfillN(pv.plan.moved[mk]),to:dfillN(m.g)})));
-  });
-  lines.push(pv.plan.ok?esc(t('food.fillLiveTot',{kcal:dfillN(tot.kcal),left:dfillN(L.kcal),p:dfillN(tot.p),lp:dfillN(L.p)})):esc(t('food.fillLiveOff')));
-  return lines.join('<br>');
+  const m=moved[0], two=moved.length>1;
+  return dfillOneLine(short?(two?'food.fillLiveMoveP2':'food.fillLiveMoveP'):(two?'food.fillLiveMoveK2':'food.fillLiveMoveK'),{dk:dk,moved:dfillShort(m.name),g:dfillN(m.g)});
 }
+/* Carbs and fat do not decide whether a set is within target; one that comes up
+   to 10 % over what is left reads "≈", not "of" (Ivan, 21 Dec: «Ж 26 з 24 · ✓ у
+   межах цілі» read as a contradiction). The same tolerance as the calories, S171. */
+const dfillNear=(v,l)=>l>0&&v>l&&v<=l*(1+DFILL_KCAL_TOL);
 function dfillTotHtml(plan){
   const T=plan.tot, L=plan.L;
+  const mac=function(keys,v,l){return t(keys[dfillNear(v,l)?1:0],{v:dfillN(v),l:dfillN(l)})};
   return'<div class="dftot"><span>'+esc(t('food.fillTot',{kcal:dfillN(T.kcal),left:dfillN(L.kcal),p:dfillN(T.p),lp:dfillN(L.p)}))+'</span></div>'+
-    '<div class="dftot2"><span>'+esc(t('food.fillTot2',{c:dfillN(T.c),lc:dfillN(L.c),f:dfillN(T.f),lf:dfillN(L.f)}))+'</span>'+
+    '<div class="dftot2"><span>'+esc(mac(['food.fillTotC','food.fillTotCNear'],T.c,L.c)+' · '+mac(['food.fillTotF','food.fillTotFNear'],T.f,L.f))+'</span>'+
       (plan.ok?'<span class="dfok">'+icon('check',14)+esc(t('food.fillOk'))+'</span>':'')+'</div>'+
     (plan.ok||!plan.rows.length?'':'<p class="dfnote">'+esc(t('food.fillOffBand'))+'</p>');
 }
@@ -168,6 +193,11 @@ function dfillAddAll(){
     action:{label:t('train.undo'),fn:function(){added.forEach(undoAddFood);render()}}});
 }
 function dfillInfo(){
-  sheet('<h3>'+esc(t('food.fillHow'))+'</h3>'+uiStack(
-    ['food.fillInfo1','food.fillInfo2','food.fillInfo3','food.fillInfo4'].map(function(k){return'<p class="dfinfo">'+esc(t(k))+'</p>'}).join('')));
+  /* The rule with today's own numbers: what is left, the band it makes, and the fat of the set shown. */
+  const plan=dfillPlan(today()), L=plan&&plan.L||dfillRemain(today());
+  const p=[t('food.fillInfo1')];
+  if(L)p.push(t('food.fillInfo2',{left:dfillN(L.kcal),lp:dfillN(L.p),lo:dfillN(L.kcal*(1-DFILL_KCAL_TOL)),hi:dfillN(L.kcal*(1+DFILL_KCAL_TOL)),pmin:dfillN(L.p*DFILL_P_MIN)}));
+  if(L&&plan&&plan.ok&&plan.rows&&plan.rows.length)p.push(t('food.fillInfo5',{f:dfillN(plan.tot.f),lf:dfillN(L.f)}));
+  p.push(t('food.fillInfo3'),t('food.fillInfo4'));
+  sheet('<h3>'+esc(t('food.fillHow'))+'</h3>'+uiStack(p.map(function(x){return'<p class="dfinfo">'+esc(x)+'</p>'}).join('')));
 }
