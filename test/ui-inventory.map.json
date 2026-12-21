@@ -12020,7 +12020,35 @@
   "block": "enter code",
   "view": "як є"
  },
+ "sheet:fill info|button|# days": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "dfillInfo",
+  "block": "fill info",
+  "view": "як є"
+ },
+ "sheet:fill info|button|All time": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "dfillInfo",
+  "block": "fill info",
+  "view": "як є"
+ },
+ "sheet:fill info|button|Auto": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "dfillInfo",
+  "block": "fill info",
+  "view": "як є"
+ },
  "sheet:fill info|button|Close": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "dfillInfo",
+  "block": "fill info",
+  "view": "як є"
+ },
+ "sheet:fill info|button|Hide this card": {
   "tab": "food",
   "mode": "log",
   "screen": "dfillInfo",

@@ -159,7 +159,8 @@ export async function modRefusal(env, me) {
 }
 
 /* The owner is decided in one place, worker/admin.js roleOf: the account
-   whose id is the secret OWNER_USER_ID. Unset, nobody is (fail closed). */
+   whose id is in the secret OWNER_USER_ID (one id or several, comma-separated,
+   ownerIds). Unset, nobody is (fail closed). */
 export function isOwner(env, me) {
   return roleOf(env, me) === 'owner';
 }

@@ -153,6 +153,70 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     eq(await ev(ids=>ids.filter(id=>isGone('food',id)).length,ids),ids.length,'tombstones');
   });
 
+  /* v4 (Ivan, 21 Dec: «і favorites, і продукти, які я використовую… дуже часто»; «ця штука повинна бути
+     опційною… їй треба показати, де її потім знову включити»). */
+  await t('a favourite in the set carries a star and says so to VoiceOver',async()=>{
+    await ev(()=>{Object.keys(ST.settings.view||{}).filter(k=>/^fill\./.test(k)).forEach(k=>viewSet(k,''));
+      const y=ST.food.log.find(e=>/йогурт/i.test(e.name));ST.food.fav=[{name:y.name,per:y.per,g:250}];save();DFILL_MEMO=null;render()});
+    await settle();
+    const r=await ev(n=>{const row=[...document.querySelectorAll('#dfcard .dfr')].find(x=>x.querySelector('.dfnm').textContent===n);
+      const others=[...document.querySelectorAll('#dfcard .dfr')].filter(x=>x!==row).some(x=>x.querySelector('.dffav'));
+      return row&&{star:!!row.querySelector('.dfnm .dffav svg'),label:row.querySelector('.dfmain').getAttribute('aria-label'),others}},YOG);
+    ok(r&&r.star,'no star on the favourite');ok(/улюблене/.test(r.label),r.label);eq(r.others,false,'a star on a food that is not a favourite');
+  });
+
+  await t('the (i) says where the foods come from, with today\'s counts',async()=>{
+    /* counted here from the diary itself: one food per barcode, else per name (earlier steps gave part of the
+       yogurt a barcode, so it is two foods here). The seed logs daily, so Auto takes the last 7 days (15–21 Dec):
+       a food is regular on 30 % of the logged days in them and on 2 at least; a favourite always counts */
+    const raw=await ev(()=>({log:ST.food.log.filter(e=>e.date<=today()&&+e.g>0).map(e=>[e.code||'',e.name,e.date]),fav:(ST.food.fav||[]).map(x=>[x.code||'',x.name])}));
+    const key=(c,n)=>c?'c:'+c:'n:'+n.trim().toLowerCase(), days={}, fav=new Set(raw.fav.map(x=>key(x[0],x[1]))), logged=new Set();
+    raw.log.filter(x=>x[2]>='2026-12-15').forEach(([c,n,d])=>{logged.add(d);(days[key(c,n)]=days[key(c,n)]||new Set()).add(d)});
+    const need=Math.max(2,0.3*logged.size), reg=Object.keys(days).filter(k=>days[k].size>=need);
+    const pool=[...new Set(reg.concat([...fav]))];
+    const want={fav:pool.filter(k=>fav.has(k)).length,often:pool.filter(k=>!fav.has(k)).length,logged:logged.size,reg:reg.length};
+    ok(want.fav===1&&want.logged===7,'the seed: '+JSON.stringify(want));
+    await tap('#dfcard .dfib');
+    try{
+      const txt=await ev(()=>document.getElementById('scrim').textContent.replace(/\s/g,' '));
+      ok(txt.includes('з твоїх улюблених ('+want.fav+') і з тих, що трапляються щонайменше в 30% днів із записами за відрізок нижче й не менше ніж 2 дні ('+want.often+')'),txt.slice(0,400));
+      ok(txt.includes('Авто: останні 7 днів, бо записи є за '+want.logged+' з них, а регулярних продуктів у них — '+want.reg+'.'),txt);
+      eq(await ev(()=>[...document.querySelectorAll('#scrim .k-chip')].map(b=>b.textContent+(b.getAttribute('aria-pressed')==='true'?'*':''))),
+        ['Авто*','7 днів','14 днів','28 днів','Увесь час'],'the chips');
+    }finally{await ev(()=>{if(SHEET)closeSheet()});await settle()}
+  });
+
+  await t('14 days chosen in the (i) is kept as a value, says it is the person\'s choice, and is still chosen after a reload',async()=>{
+    await tap('#dfcard .dfib');
+    await ev(()=>{[...document.querySelectorAll('#scrim .k-chip')].find(b=>b.textContent==='14 днів').click()});await settle();
+    eq(await ev(()=>ST.settings.fillWin),'14','the stored choice');
+    ok(/Твій вибір: останні 14 днів/.test(await ev(()=>document.getElementById('scrim').textContent)),'the reason');
+    await ev(()=>{if(SHEET)closeSheet()});
+    await pg.reload({waitUntil:'load'});await settle(700);await open();
+    await tap('#dfcard .dfib');
+    try{
+      eq(await ev(()=>document.querySelector('#scrim .k-chip[aria-pressed="true"]').textContent),'14 днів','the chip after a reload');
+      eq(await ev(()=>dfillWindow(today()).win),14,'the span after a reload');
+    }finally{await ev(()=>{dfillWinSet('auto');if(SHEET)closeSheet()});await settle()}
+  });
+
+  await t('Hide this card: the card goes, off is kept as a value, and one line says where it comes back; Show opens Food\'s edit mode with its eye',async()=>{
+    await tap('#dfcard .dfib');
+    await tap('#scrim .k-btn');
+    ok(!(await pg.$('#dfcard')),'the card is still there');
+    eq(await ev(()=>ST.settings.cards.fill),false,'the stored answer');
+    const isl=await ev(()=>document.getElementById('island').textContent);
+    ok(/Увімкнути знову: Їжа › Редагувати екран/.test(isl),'the line: '+isl);
+    await tap('#island .iact');
+    eq(await ev(()=>viewOf('cards.edit','')),'food','edit mode');
+    ok(await pg.$('#dfcard'),'the card is not shown, dimmed, in edit mode');
+    ok(await pg.$('.ced-b[data-card="fill"][aria-pressed="true"]'),'no eye for it');
+    await tap('.ced-b[data-card="fill"]');
+    eq(await ev(()=>ST.settings.cards.fill),true,'the eye did not turn it back on');
+    await ev(()=>cedDone());await settle();
+    ok(await pg.$('#dfcard'),'the card did not come back');
+  });
+
   await t('the page drew no errors',async()=>{ok(P.clean(),P.errors.join(' ; '))});
   await P.close();
   console.log('\n'+pass+' passed, '+fail+' failed');
