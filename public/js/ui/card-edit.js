@@ -3,10 +3,13 @@
    Ivan, 15 Dec: «ті блоки, які людям не потрібні, вони повинні мати змогу їх виключити і включити в
    налаштування»; 20 Dec: «Окей, добре, тоді шестерню… не на окремо на кожний блок, а на одну на всю
    сторінку, тобто на весь екран», «І потім обирати, редагувати кожен блок», «щоб воно не відволікало»;
-   of the pictures of the edit mode: «Обидва окей».
+   of the pictures of the edit mode: «Обидва окей». On 21 Dec he chose one way in per page, at the
+   page's end (variant 3; his words are in the commit and docs/team/handoffs/interface-state.md), having been
+   told that the Water and Caffeine cards' own gears then move into the edit mode.
 
-   One small grey gear in a screen's title row puts that screen into edit mode: every optional block gets
-   an eye beside its title (and its own gear, where it has settings), a hidden block stays where it is,
+   One quiet «Edit screen» button at the END of a screen puts that screen into edit mode (no gear at the top,
+   none on a card): every optional block gets an eye beside its title (and «Set up», where it has settings —
+   for Water and Caffeine that is where their settings now open), a hidden block stays where it is,
    dimmed, marked "hidden", and «Done» in the bottom bar ends it. Out of edit mode a hidden block is not
    drawn at all. Core blocks (weight, the day, the workout) get no control.
 
@@ -54,10 +57,11 @@ function cedStart(tab){viewSet('cards.edit',tab);haptic('light');render()}
 function cedDone(){viewSet('cards.edit','');render()}
 function cedFlip(k){cardSet(k,!cardOn(k));haptic('light');render()}
 
-/* The screen's one gear, in its title row; nothing while editing (Done is in the bottom bar). */
-function cedHead(tab){
+/* The screen's one way into edit mode, its last button; nothing while editing (Done is in the bottom bar). */
+function cedFoot(tab){
   if(cedOn(tab))return'';
-  return'<button type="button" class="k-icon ced-gear" aria-label="'+uiAttr(t('cards.edit'))+'" onclick="cedStart(\''+tab+'\')">'+icon('settings',20)+'</button>';
+  return'<div class="ced-foot"><button type="button" class="k-btn ghost" onclick="cedStart(\''+tab+'\')">'+
+    icon('settings',18)+esc(t('cards.edit'))+'</button></div>';
 }
 /* Done, the bottom bar of a screen in edit mode. */
 function cedBar(tab){return cedOn(tab)?uiBar(uiBtn(t('cards.done'),'cedDone()','primary')).replace('class="k-bar"','class="k-bar ced-done"'):''}
@@ -67,11 +71,13 @@ function cedEye(k){
   return'<button type="button" class="ced-b" data-card="'+k+'" aria-pressed="'+(!on)+'" aria-label="'+uiAttr(t(on?'cards.hide':'cards.show',{name:name}))+'" onclick="cedFlip(\''+k+'\')">'+
     '<span class="ced-t">'+icon(on?'eye':'eyeOff',20)+'</span></button>';
 }
-function cedSet(k,fn){
-  return'<button type="button" class="ced-b" aria-label="'+uiAttr(t('cards.settingsOf',{name:t(CARD_NAMES[k])}))+'" onclick="'+uiAttr(fn)+'">'+
-    '<span class="ced-t">'+icon('settings',20)+'</span></button>';
+/* A block's own settings in edit mode: the word, not a gear (one gear-like way in per page). label: what
+   VoiceOver reads, the name the control has always had. */
+function cedSetBtn(fn,label){
+  return'<button type="button" class="ced-set" aria-label="'+uiAttr(label)+'" onclick="'+uiAttr(fn)+'">'+esc(t('cards.setup'))+'</button>';
 }
-/* The tools a block's head carries in edit mode: "hidden", its gear, its eye. */
+function cedSet(k,fn){return cedSetBtn(fn,t('cards.settingsOf',{name:t(CARD_NAMES[k])}))}
+/* The tools a block's head carries in edit mode: "hidden", «Set up», its eye. */
 function cedTools(k,set){
   return(cardOn(k)?'':'<span class="ced-hid">'+esc(t('cards.hidden'))+'</span>')+(set?cedSet(k,set):'')+cedEye(k);
 }
@@ -95,8 +101,8 @@ function cardBlock(k,html,o){
 /* What a hidden block shows in edit mode: itself, dimmed and inactive (nothing in it answers a tap; the eye
    beside its title brings it back), so its faded text is not read as text that has to be legible. */
 function cedOffHtml(html){return'<div class="ced-off" aria-disabled="true">'+html+'</div>'}
-/* A card with its own head (Water, Caffeine): "hidden" before its gear, and in edit mode the card's body dimmed
-   under its head, which keeps its gear and its eye. */
+/* A card with its own head (Water, Caffeine): in edit mode "hidden", «Set up» and the eye in its head, and the
+   card's body dimmed under it when hidden. Out of edit mode the head carries none of them. */
 function cedHidden(k){return cardOn(k)?'':'<span class="ced-hid">'+esc(t('cards.hidden'))+'</span>'}
 function cedDimCard(k,html,tab){
   if(!cedOn(tab)||cardOn(k))return html;
