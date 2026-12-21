@@ -178,6 +178,47 @@ function normalizeRest(){
   return moved;
 }
 
+/* ---------- mini-sets in the running workout ----------
+   The rules of counting them are in stimulus.js; here is how one is taken.
+   Myo-reps (Borge Fagerli): after the activation set, about 15 s of pause,
+   then a few reps with the same weight, again and again until a mini-set
+   falls short of its target — then it is enough. The target is a third of
+   the activation set's reps, 3 to 5 for a set of 9 to 15: 12 reps -> 4.
+   A drop set: no pause, the weight down by about a third, reps to failure.
+   The type is the programme's (slot.tech, data/program-format.js); a plan
+   that names none gets myo-reps. These are practitioner values, C.          */
+const MINI_REST={myo:15,drop:0};   // @source S154
+const MINI_DROP=0.3;               // @source S154
+const MYO_PART=3, MYO_MIN=2, MYO_MAX=5;   // @source S154
+const MINI_TECH={myo:'myo',restpause:'myo',drop:'drop',dropmech:'drop'};
+/* The kind a plan slot asks for, or null when it names none of these. */
+function miniKindOf(sl){const k=sl&&sl.tech&&sl.tech.kind;return MINI_TECH[k]||null}
+/* The kind of a set's mini-sets: the one it already has, else the movement's. */
+function miniKind(en,s){return(s&&MINI_REST[s.mk]!=null?s.mk:null)||(en&&MINI_REST[en.mini]!=null?en.mini:'myo')}
+/* The reps a myo mini-set aims for: 12 -> 4, 15 -> 5, 6 -> 2. */
+function myoTarget(s){return clamp(Math.round((+(s&&s.reps)||0)/MYO_PART),MYO_MIN,MYO_MAX)}
+/* Enough: the latest myo mini-set came up short of its target. */
+function myoEnough(s){
+  const l=miniDone(s).slice(-1)[0];
+  return!!(l&&s.mk!=='drop'&&+l.reps<myoTarget(s));
+}
+/* A drop set's weight: a third off the weight before it, to the step the gym
+   has (loadStep, meso.js): 90 -> 62.5, 40 -> 27.5, 15 -> 11. */
+function miniDropW(w){
+  const x=(+w||0)*(1-MINI_DROP), st=loadStep(x);
+  return x>0?Math.round(Math.round(x/st)*st*100)/100:'';
+}
+/* One more mini-set on set s of entry en: same weight for myo-reps, the
+   weight down for a drop set; reps empty until they are typed. */
+function miniAdd(en,s){
+  const k=miniKind(en,s), list=s.mini=Array.isArray(s.mini)?s.mini:[];
+  const before=list.length?list[list.length-1].w:s.w;
+  s.mk=k;
+  const m={w:k==='drop'?miniDropW(before):(s.w===''||s.w==null?'':+s.w),reps:''};
+  list.push(m);
+  return m;
+}
+
 function normalizeDraft(d){
   if(!d||typeof d!=='object')return null;
   if(!Array.isArray(d.entries))d.entries=[];

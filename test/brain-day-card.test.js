@@ -40,7 +40,12 @@ ST.draft.entries.forEach(en=>en.sets.forEach(s=>{s.w=s.w||40;s.reps=10;s.rir=2;s
 
     /* C: the row, its sheet, and the answer. */
     const row=await a.value("document.querySelector('#budrow')&&document.querySelector('#budrow').textContent");
-    is(!!row&&/22/.test(row)&&/24/.test(row)&&/92/.test(row),true,lang+': the row says 92 % · 22 of 24 sets (Upper Light 7 + 6 + 6 + 5, one fewer on the pulldown and the incline press)');
+    /* Upper Light in week 4: pulldown 5, incline press 4, lateral raise 6, shrug 5 = 20. Sets are added a
+       WEEK since audit TL3 (RP: "2s or mix of 1-2: add 1 set next week"): chest and back each get +1 a week
+       on the first of their two days (bench, row), the second day's add is already given, so the pulldown
+       and the incline press keep week 2's 5 and 4 (they were 7 and 6 when every session added one).
+       Two points take one set off each compound: 18 of 20, 18 / 20 = 90 %. */
+    is(!!row&&/18/.test(row)&&/20/.test(row)&&/90/.test(row),true,lang+': the row says 90 % · 18 of 20 sets (Upper Light 5 + 4 + 6 + 5, one fewer on the pulldown and the incline press)');
     await p.click('#budrow');await p.waitForTimeout(250);
     is(await a.value("['#bud_plan','#bud_take'].every(s=>!!document.querySelector('#scrim '+s))&&document.querySelectorAll('#budrows .budline').length"),3,lang+': the sheet lists HRV, sleep and resting HR, with both choices');
     is(await a.value("!!document.querySelector('#budrows .k-info')"),true,lang+': HRV has its (i)');

@@ -33,7 +33,8 @@ function sessPlanVolume(d){
     const ex=exById(en.exId); if(!ex||!exCountsVolume(ex))return;
     const sets=(en.sets||[]).filter(function(s){return s&&!s.warm&&!s.odd});
     if(!sets.length)return;
-    const plan=sets.length, done=sets.filter(isWork).length;
+    /* a mini-set logged today is half a set more, planned and done (S153) */
+    const mv=sum(sets.map(miniVol)), plan=sets.length+mv, done=sum(sets.map(setVolume));
     const row=function(k){return out[k]||(out[k]={plan:0,done:0,iplan:0,idone:0})};
     (ex.pri||[]).forEach(function(k){const o=row(k);o.plan+=plan;o.done+=done});
     (ex.sec||[]).forEach(function(k){if((ex.pri||[]).indexOf(k)>=0)return;const o=row(k);o.iplan+=plan*IND_SET;o.idone+=done*IND_SET});

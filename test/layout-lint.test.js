@@ -58,6 +58,7 @@
    it whole (only when Ivan agrees). */
 const fs=require('fs'),path=require('path');
 const {boot}=require('./probe.js');
+const DFILL=require('./day-fill-seed.js');
 const BASE=path.join(__dirname,'layout-lint.baseline.json');
 const REPORT=process.argv.includes('--report'), REBASE=process.argv.includes('--rebaseline'), PRUNE=process.argv.includes('--prune');
 
@@ -113,6 +114,9 @@ const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TA
     {id:'sheet:location remove',go:"NAV=[];TAB='me';render();ST.profile.loc={country:'NO',city:'Oslo',cityUk:'Осло',cityId:3143244,source:'pick',confirmed:1,at:1,checkedAt:Date.now()};locRemoveAsk()"},
     /* the finish screen's Share workout (Ivan, 15 Dec): the sheet with the card, its chips and the photo strip */
     {id:'sheet:share workout',go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=s.w||40;s.reps=s.reps||8;s.rir=2;s.done=true})});NAV=[{screen:'finish',params:{}}];render();shareFinSheet()"},
+    /* Fill the rest of the day: a row's sheet (Replace with, Remove for today) and How I pick */
+    {id:'sheet:fill row',go:DFILL.dfillOnce("dfillRowSheet(dfillPlan(today()).rows[0].k)")+";render()"},
+    {id:'sheet:fill info',go:DFILL.dfillOnce("dfillInfo()")+";render()"},
     {id:'sheet:coach why',go:"NAV=[];TAB='prog';render();var i=Math.max(0,COACHLIST.findIndex(function(x){return x.code==='undermev'}));coachSheet(i);coachWhy(i)"}]);
 /* go: code that opens the screen. root: the layer to lint when the screen is
    a full-screen layer over the page. input: a field, if it takes typing. */
@@ -127,6 +131,11 @@ const SCREENS=[
      one drawing only — the wrapped render takes it out again once the screen is drawn — and only the line is
      measured, so the rest of the food tab stays the 'tab-food' entry's */
   {id:'food-caffeine', root:'.cafcard', go:"NAV=[];TAB='food';(function(){var e={id:'caf-lint',date:today(),t:970,name:LANGUAGE()==='en'?'Espresso':'Еспресо',g:30,per:{kcal:1,p:0.1,c:0,f:0}},r0=render;ST.food.log.push(e);render=function(){render=r0;r0.apply(this,arguments);ST.food.log=ST.food.log.filter(function(x){return x!==e})}})()"},
+  /* Fill the rest of the day (Ivan, 21 Dec, v3; ui/day-fill.js): three weeks of the base foods are in the state for
+     one drawing only (test/day-fill-seed.js), and only the card is measured — the card, its wheel open, Finish the pack */
+  {id:'food-fill', root:'#dfcard', go:DFILL.dfillOnce()},
+  {id:'food-fill-wheel', root:'#dfcard', go:DFILL.dfillOnce("dfillWheel(dfillPlan(today()).rows[0].k)")},
+  {id:'food-fill-pack', root:'#dfcard', go:DFILL.dfillOnce('',DFILL.DFILL_PACK)},
   /* Food → Strategy → Phase: the When card (13 Dec, Ivan's screenshot: half columns, the wheel squeezed). */
   {id:'phase',     go:"NAV=[];phaseSheet()", input:'#ph_bf'},
   {id:'tab-prog',  go:"NAV=[];TAB='prog'"},
@@ -191,6 +200,9 @@ const SCREENS=[
   {id:'peakTest',  go:PK_SEED(25)+"ST.draft=null;NAV=[{screen:'peakWeek'},{screen:'peakTest'}]"},
   {id:'peakTestOn',go:PK_SEED(25)+"ST.draft=null;peakBegin();NAV=[{screen:'peakWeek'},{screen:'peakTest'}]"},
   {id:'log',       go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))"},
+  /* Mini-sets under a ticked set (Ivan, 21 Dec): two myo chips, the second open on the set pad's row; and the hint the first time. */
+  {id:'log mini', root:'[data-mini]', go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));const en=ST.draft.entries[0],s=en.sets.filter(function(x){return!x.warm}).pop();en.sets.forEach(function(x){x.w=x.w||40;x.reps=x.reps||8;x.done=true});s.w=90;s.reps=12;s.rir=1;ST.settings.miniHint=true;s.mk='myo';s.mini=[{w:90,reps:5},{w:90,reps:3}];MINI_ED={ei:0,si:en.sets.indexOf(s),mi:1};NAV=[{screen:'log',params:{}}]"},
+  {id:'log mini hint', root:'[data-mini]', go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));const en=ST.draft.entries[0],s=en.sets.filter(function(x){return!x.warm}).pop();en.sets.forEach(function(x){x.w=x.w||40;x.reps=x.reps||8;x.done=true});s.w=90;s.reps=12;s.rir=1;ST.settings.miniHint=false;MINI_ED=null;NAV=[{screen:'log',params:{}}]"},
   {id:'swap',      go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));NAV=[{screen:'swap',params:{ei:0}}]"},
   {id:'swapList', go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));NAV=[{screen:'swap',params:{ei:0}}];render();swapWhy('plain')"},
   {id:'swapOver',  go:"ST.draft=null;NAV=[{screen:'swap',params:{ei:0}}]"},

@@ -359,6 +359,12 @@ const CONTROLS=[
    do:"if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}NAV=[{screen:'log',params:{}}];render();const i=Math.max(0,ST.draft.entries.findIndex(e=>e.sets.some(s=>s.warm)));editRest(i);setRest(i,wheelVal('w_rest'),45)",
    read:"(ST.draft.entries.find(e=>e.wrest>0)||{}).wrest"},
 
+  /* Mini-sets (Ivan, 21 Dec): «+ mini-set» and its reps typed as the logger types them, and the hint put away. */
+  {name:'a mini-set under a ticked set, its reps, and the one-time hint put away',
+   do:"if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}NAV=[{screen:'log',params:{}}];const ei=1,en=ST.draft.entries[ei],si=en.sets.length-1,s=en.sets[si];s.w=90;s.reps=12;s.rir=1;s.done=true;save();render();miniHintDone();miniPlus(ei,si);miniVal(ei,si,0,'reps','4')",
+   read:"({h:ST.settings.miniHint,m:ST.draft.entries[1].sets.filter(function(x){return x.mini}).map(function(x){return x.mini})})",
+   also:x=>is(JSON.stringify(x),JSON.stringify({h:true,m:[[{w:90,reps:4}]]}),'hint away, one mini-set of 4 at 90')},
+
   /* The view choices. Each of these lived in a `let` at the top of its
      screen file until 7 December, so every one of them was gone the moment
      iOS stopped the app in the background — the same complaint as a
@@ -404,6 +410,12 @@ const CONTROLS=[
    do:"TAB='food';NAV=[];FDAY=null;render();const d=document.querySelector('#fd_week details.wrdet');if(d){d.open=true;wrDetToggle(d)}else wrDetToggle({open:true})",
    read:"viewOf('food.wrDet','0')",
    also:v=>{if(v!=='1')throw new Error('Day by day open is not what came back: '+v)}},
+  /* Fill the rest of the day (ui/day-fill.js, Ivan 21 Dec): an amount set on a row's wheel and Done, and a food
+     replaced from its sheet — the day's view choices, read back through the card's own getters */
+  {name:'Food: Fill the rest of the day, the yogurt set to 130 g on its wheel and a food replaced',
+   do:"dfillSetRow('n:greek yogurt',130,null,0);dfillSetSwap('n:rice','n:potato')",
+   read:"({g:dfillFixed(today())['n:greek yogurt'],s:dfillSwapsOf(today())['n:rice']})",
+   also:x=>is(x,{g:130,s:(function(s){let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)})('n:potato')},'the stored amount and replacement')},
   {name:'Recovery: the period switched to a week',
    do:"recMode('week')",
    read:"RECP.mode",

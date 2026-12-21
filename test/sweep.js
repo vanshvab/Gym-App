@@ -75,7 +75,10 @@ const SCREENS=[
   ['peak: test running', PK_SEED(25)+"ST.draft=null;peakBegin();NAV=[{screen:'peakTest',params:{}}]"],
   /* The end of a session: the note, the duration and the four daily
      questions. It needs a day open to draw anything, hence beginDay. */
-  ['finish',     "beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));NAV=[{screen:'finish',params:{}}]"]
+  ['finish',     "beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));NAV=[{screen:'finish',params:{}}]"],
+  /* Mini-sets under a ticked set (Ivan, 21 Dec): the chips, the enough line, the open chip's row; then the one-time hint. */
+  ['log: mini-sets', "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));const en=ST.draft.entries[0],s=en.sets.filter(function(x){return!x.warm}).pop();en.sets.forEach(function(x){x.w=x.w||40;x.reps=x.reps||8;x.done=true});s.w=90;s.reps=12;s.rir=1;ST.settings.miniHint=true;s.mk='myo';s.mini=[{w:90,reps:5},{w:90,reps:3}];MINI_ED={ei:0,si:en.sets.indexOf(s),mi:1};NAV=[{screen:'log',params:{}}]"],
+  ['log: mini-set hint', "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));const en=ST.draft.entries[0],s=en.sets.filter(function(x){return!x.warm}).pop();en.sets.forEach(function(x){x.w=x.w||40;x.reps=x.reps||8;x.done=true});s.w=90;s.reps=12;s.rir=1;ST.settings.miniHint=false;MINI_ED=null;NAV=[{screen:'log',params:{}}]"]
 ];
 /* Sheets are drawn over a screen and are easy to forget. */
 /* Sheets are drawn over a screen and are easy to forget. Each one added here
