@@ -257,6 +257,7 @@ public/
 | `worker/import-ai.js` | Читання програми чи тренувань моделлю у фіксовану форму |
 | `worker/body-ai.js` | Оцінка жиру за фото — лише за згодою, лише Claude |
 | `worker/food-fix.js` | Server side of `domain/food-crowd.js`: takes a correction with an opaque token (no account id stored), applies it for everyone once 3 agree, serves `GET food/fix`, owner rollback, daily sweep of old tokens |
+| `worker/retention.js` | The periods `privacy.html` states, kept by the cron for every table that has one: cached AI answers, expired sign-ins and codes, the under-18 note, old planned weeks |
 | `worker/supp-lookup.js` | «Знайти дані» про свій засіб: лише назва йде в Claude, кеш за назвою; будь-яке число у відповіді — відмова |
 | `worker/router.js` | Таблиця маршрутів `/api`: кожен маршрут каже `auth` (`public` / `optional` / `user`) і ліміт; `dispatch()` для всіх однаково — сесія → ліміт → тіло → обробник; 404, 405 з `Allow`. Сама таблиця `ROUTES` — у `index.js` |
 | `worker/account.js` | Видалення акаунта: код на пошту, потім усе про людину однією транзакцією; кожна таблиця або в `ERASE`, або в `NOT_PERSONAL` |
@@ -283,7 +284,8 @@ public/
 для людини — на клієнті.
 
 **ШІ** — лише через `aiAsk()` / `aiAskImage()`: порядок провайдерів, резерв у
-`ai_calls` до виклику, стелі, кеш, фолбек на правила. Деталі й числа —
+`ai_calls` до виклику, стелі, кеш, запасна модель того самого Anthropic на погану
+хвилину провайдера (Haiku ↔ Sonnet, перерезервована за її ціною), фолбек на правила. Деталі й числа —
 `SECURITY.md`, «Шар ШІ».
 
 **D1.** `schema.sql` — повна схема; кожна таблиця `CREATE TABLE IF NOT EXISTS`. Баз

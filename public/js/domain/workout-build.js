@@ -174,7 +174,7 @@ function stwSave(w){
     ST.stw[i]=Object.assign(copy,{off:false,at:Math.max(Date.now(),(ST.stw[i].at||0)+1)});
     save(); return ST.stw[i];
   }
-  const r=Object.assign(copy,{id:copy.id||uid(),off:false,at:Date.now()});
+  const r=Object.assign(copy,{id:copy.id||uid(),off:false,at:stampAt()});
   ST.stw.push(r); save();
   return r;
 }

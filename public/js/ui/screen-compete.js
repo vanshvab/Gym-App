@@ -29,7 +29,7 @@ let CPPLANSENT=false;
 function cpShareRec(){const v=ST.settings&&ST.settings.planShare;return v&&typeof v==='object'&&(v.v==='yes'||v.v==='no')?v:null}
 function cpShareOn(){const r=cpShareRec();return!!(r&&r.v==='yes')}
 async function cpShareSet(yes){
-  ST.settings.planShare={v:yes?'yes':'no',at:Date.now()};
+  ST.settings.planShare={v:yes?'yes':'no',at:stampAt()};
   save();CPPLANSENT=false;
   if(!signedIn())return;
   try{await api('consents',{method:'POST',body:{kind:'plan',granted:!!yes,v:'1'}});if(yes)cpPlanPush()}
@@ -239,13 +239,113 @@ function cpResult(R,people){
   return uiStack('<div class="k-group"><div class="k-sec">'+esc(t('compete.res.last'))+'</div><div class="cp-card">'+hero+stats+'</div></div>',
     '<div class="k-group"><div class="k-sec">'+esc(t('compete.res.top3'))+'</div><div class="k-list cp-list">'+list+'</div></div>',
     uiList([uiRow({label:esc(t('compete.res.goal')),raw:true,sub:esc(gsub),pic:uiPic('target')})]),
-    '<div class="cp-acts">'+uiBtn(t('compete.res.share'),"cpShare("+me.v+","+(win?1:0)+",this)",'')+uiBtn(t('compete.res.board'),"cpSeen('"+last+"')",'primary cp-toboard')+'</div>');
+    '<div class="cp-acts">'+uiBtn(t('compete.res.share'),"cpShare('"+last+"')",'')+uiBtn(t('compete.res.board'),"cpSeen('"+last+"')",'primary cp-toboard')+'</div>');
 }
 function cpSeen(w){viewSet('compete.seen',w||'');render()}
-async function cpShare(v,win,el){
-  const text=t(win?'compete.res.text1':'compete.res.text',{pct:v});
-  try{if(navigator.share){await navigator.share({text:text});return}}catch(e){if(e&&e.name==='AbortError')return}
-  try{await navigator.clipboard.writeText(text);toast(t('compete.res.copied'),{kind:'ok'})}catch(e){}
+/* ---------- Share your week (Ivan, 21 Dec) ----------
+   The button used to send one bare line of text («Дуже погано і не професійно з share»).
+   It now opens an editor of its own: the card as it will go, its style (B Number by
+   default, A Ring, C Poster — ui/share-card.js), its shape, and what is on it. The
+   choices are view keys (share.cp.style / fmt / off): how a picture looks is this
+   phone's preference, not a decision another device has to share. */
+function cpShare(w){go('cpShare',{w:String(w||'')})}
+/* What last week was, as the card says it: only my own numbers. */
+function cpShareData(people,last){
+  const rows=cpPlanRows(people,last), me=rows.find(function(r){return r.me}), mine=people.find(function(p){return p.me});
+  if(!me||me.v==null||!mine)return null;
+  const wk=me.wk, usual=cpUsual(mine.w,last);
+  return{pct:me.v,place:me.place,usual:wk.kind==='usual'?'usual':'plan',from:last,to:addDays(last,6),
+    sets:[wk.done,wk.goal.sets],ses:[wk.sessions,wk.goal.sessions],
+    vs:usual&&usual.sets>0?Math.round((wk.done/usual.sets-1)*100):null,
+    recs:cpRecords(mine.w,last,addDays(last,6)).length};
+}
+function cpsStyle(){const v=viewOf('share.cp.style','B');return SHARE_CP_STYLES.indexOf(v)>=0?v:'B'}
+function cpsFmt(){const v=viewOf('share.cp.fmt','post');return SHARE_FMT[v]?v:'post'}
+function cpsOff(){return String(viewOf('share.cp.off','')).split(',').filter(function(k){return SHARE_CP_ITEMS.indexOf(k)>=0})}
+function cpsShow(){const off=cpsOff(),o={};SHARE_CP_ITEMS.forEach(function(k){o[k]=off.indexOf(k)<0});return o}
+function cpsSetStyle(v){viewSet('share.cp.style',SHARE_CP_STYLES.indexOf(v)>=0?v:'B');render()}
+function cpsSetFmt(v){viewSet('share.cp.fmt',SHARE_FMT[v]?v:'post');render()}
+function cpsTog(k,on){
+  const off=cpsOff().filter(function(x){return x!==k});
+  if(on!=='1')off.push(k);
+  viewSet('share.cp.off',SHARE_CP_ITEMS.filter(function(x){return off.indexOf(x)>=0}).join(','));render();
+}
+function cpsTogRank(v){cpsTog('rank',v)}
+function cpsTogSets(v){cpsTog('sets',v)}
+function cpsTogSes(v){cpsTog('ses',v)}
+function cpsTogUsual(v){cpsTog('usual',v)}
+function cpsTogRecs(v){cpsTog('recs',v)}
+function cpsTogDates(v){cpsTog('dates',v)}
+const CPS_TOG={rank:'cpsTogRank',sets:'cpsTogSets',ses:'cpsTogSes',usual:'cpsTogUsual',recs:'cpsTogRecs',dates:'cpsTogDates'};
+const CPS_LABEL={rank:'compete.sh.i.rank',sets:'compete.sh.i.sets',ses:'compete.sh.i.ses',usual:'compete.sh.i.usual',recs:'compete.sh.i.recs',dates:'compete.sh.i.dates'};
+/* The words that go with the picture, with the link. A rank switched off is not in them either. */
+function cpsText(d,show){
+  const rank=show.rank&&d.place>=1&&d.place<=3, u=d.usual==='usual';
+  return t(u?(rank?'compete.sh.textURank':'compete.sh.textU'):(rank?'compete.sh.textRank':'compete.sh.text'),{pct:fmtNum(d.pct),n:d.place})+'\nhttps://'+SHARE_CP_LINK;
+}
+function cpsSpec(d){return{kind:'compete',style:cpsStyle(),fmt:cpsFmt(),show:cpsShow(),d:d,title:'my-week'}}
+/* The pictures are drawn after the screen is: the newest drawing goes in, an older one is let go.
+   The last one stays on screen while the next is drawn, so a switch does not blank the preview. */
+let CPS_N=0, CPS_PREV='', CPS_THUMB={};
+function cpsDraw(d){
+  const n=++CPS_N, spec=cpsSpec(d), tk=JSON.stringify(spec.show)+'|'+LANGUAGE();
+  setTimeout(async function(){
+    const blob=await shareBlob(spec);
+    if(n!==CPS_N)return;
+    const img=document.getElementById('cpsimg'); if(!img)return;
+    const url=URL.createObjectURL(blob), was=CPS_PREV;
+    img.src=url;CPS_PREV=url;img.closest('.cps-prev').classList.remove('wait');
+    if(was)setTimeout(function(){try{URL.revokeObjectURL(was)}catch(e){}},500);
+    for(const st of SHARE_CP_STYLES){
+      const k=st+'|'+tk;
+      if(!CPS_THUMB[k]){const cv=shareCanvas(Object.assign({},spec,{style:st,fmt:'post'}));CPS_THUMB[k]=cv.toDataURL('image/png')}
+      if(n!==CPS_N)return;
+      const el=document.querySelector('.cps-st[data-st="'+st+'"] img');if(el&&el.getAttribute('src')!==CPS_THUMB[k])el.src=CPS_THUMB[k];
+    }
+  },0);
+}
+async function cpsGo(btn){
+  const d=cpsData(); if(!d)return;
+  await uiBusy(btn,async function(){
+    const spec=Object.assign(cpsSpec(d),{text:cpsText(d,cpsShow())});
+    const how=await shareSend(spec);
+    if(how==='saved'){
+      let copied=false;try{await navigator.clipboard.writeText(spec.text);copied=true}catch(e){}
+      toast(t(copied?'compete.sh.saved':'share.saved'),{kind:'ok'});
+    }
+  });
+}
+function cpsData(){
+  const p=NAV.length?NAV[NAV.length-1].params||{}:{}, people=signedIn()?cpPeople():null;
+  const last=/^\d{4}-\d\d-\d\d$/.test(p.w||'')?p.w:addDays(weekStart(today()),-7);
+  return people?cpShareData(people,last):null;
+}
+function viewCpShare(){
+  if(!signedIn())return'<div class="cp-root">'+uiScreen({title:t('compete.sh.title'),compact:true,body:'<p class="cp-quiet">'+esc(t('compete.signIn'))+'</p>'})+'</div>';
+  cpLoad();
+  if(COMPETE.err&&!cpPeople())return'<div class="cp-root">'+uiScreen({title:t('compete.sh.title'),compact:true,body:uiStack('<p class="cp-quiet">'+esc(t('compete.err'))+'</p>',uiBtn(t('compete.retry'),'cpRetry()',''))})+'</div>';
+  const d=cpsData();
+  if(!d)return'<div class="cp-root">'+uiScreen({title:t('compete.sh.title'),compact:true,body:uiWait(t('compete.loading'))})+'</div>';
+  const st=cpsStyle(), fmt=cpsFmt(), show=cpsShow();
+  /* An item with nothing to say is not offered: no place under 4th, no records, no usual week yet. */
+  const has={rank:d.place>=1&&d.place<=3,sets:true,ses:true,usual:d.vs!=null,recs:d.recs>0,dates:true};
+  const keep=CPS_PREV;
+  const prev='<div class="cps-prev '+fmt+(keep?'':' wait')+'"><img id="cpsimg" alt="'+uiAttr(t('share.alt'))+'"'+(keep?' src="'+keep+'"':'')+'>'+(keep?'':uiWaitIn(t('share.drawing')))+'</div>';
+  const styles='<div class="cps-styles">'+SHARE_CP_STYLES.map(function(k){
+    return'<button type="button" class="cps-st'+(k===st?' on':'')+'" data-st="'+k+'" aria-pressed="'+(k===st)+'" onclick="cpsSetStyle(\''+k+'\')">'+
+      '<img alt=""><span>'+esc(t(SHARE_CP_STYLE_KEY[k]))+'</span></button>'}).join('')+'</div>';
+  const fmts=uiChips(Object.keys(SHARE_FMT).map(function(k){return[k,t(SHARE_FMT_KEY[k])]}),fmt,'cpsSetFmt');
+  const sw='<div class="cps-sw">'+SHARE_CP_ITEMS.filter(function(k){return has[k]}).map(function(k){
+    return switchRow(t(CPS_LABEL[k]),show[k],CPS_TOG[k],k==='rank'?{sub:t('compete.sh.i.rankSub')}:{})}).join('')+'</div>';
+  const body=uiStack(prev,
+    '<div class="k-group"><div class="k-sec">'+esc(t('compete.sh.style'))+'</div>'+styles+'</div>',
+    '<div class="k-group"><div class="k-sec">'+esc(t('share.format'))+'</div>'+fmts+'</div>',
+    '<div class="k-group"><div class="k-sec">'+esc(t('compete.sh.show'))+'</div>'+sw+'</div>',
+    '<p class="k-sub sharenote">'+esc(t('share.note'))+'</p>');
+  cpsDraw(d);
+  const can=!!(navigator.share&&typeof File==='function');
+  return'<div class="cp-root">'+uiScreen({title:t('compete.sh.title'),compact:true,body:body,
+    bar:uiBtn(t(can?'share.send':'share.save'),'cpsGo(this)','primary grow cps-go')})+'</div>';
 }
 
 function viewCompete(){

@@ -229,9 +229,9 @@ function obnLevel(){
 }
 
 const OBN_EV={run:['5k','10k','half','full','trail'],bike:['fondo','race','tt'],swim:['ow','pool'],tri:['sprint','oly','703','im']};
-function obnEvYes(y){obnSet(p=>{p.event=y?{kind:'',date:'',at:Date.now()}:null})}
-function obnEvKind(k){obnSet(p=>{p.event=Object.assign({},p.event||{},{kind:k,at:Date.now()})})}
-function obnEvDate(v){ST.profile.event=Object.assign({},ST.profile.event||{},{date:v||'',at:Date.now()});save();render()}
+function obnEvYes(y){obnSet(p=>{p.event=y?{kind:'',date:'',at:stampAt()}:null})}
+function obnEvKind(k){obnSet(p=>{p.event=Object.assign({},p.event||{},{kind:k,at:stampAt()})})}
+function obnEvDate(v){ST.profile.event=Object.assign({},ST.profile.event||{},{date:v||'',at:stampAt()});save();render()}
 function obnEvent(){
   const a=obnA(), e=obEndur(a), kinds=e.length>=3?OBN_EV.tri:OBN_EV[e[0]]||[], ev=a.event;
   let body=uiList([obnPick({label:t('obn.eNo'),on:ev===null,onclick:'obnEvYes(false)'}),obnPick({label:t('obn.eYes'),on:!!ev,onclick:'obnEvYes(true)'})]);

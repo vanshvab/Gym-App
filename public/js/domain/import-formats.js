@@ -118,6 +118,25 @@ const IMPORT_FORMATS=[
          kcal:'calories (kcal)',f:'fat (g)',c:'carbs (g)',p:'protein (g)',fib:'fiber (g)',alc:'alcohol (g)'},
    order:'ymd', eUnit:'kcal', basis:'row'},
 
+  /* MacroFactor's own export is a workbook (.xlsx), one sheet per kind (Ivan's real export,
+     21 Dec: none of it showed in What came from where). workbookTables()
+     (domain/imports.js) turns it into two tables under MacroFactor's own column names:
+     the day's totals (Calories & Macros, with Fiber and Alcohol joined from Micronutrients),
+     and the body (Scale Weight joined with Body Metrics by date). No food names in it:
+     one entry per day, the day's totals. `none` keeps the per-food file above its own. */
+  {id:'macrofactor-daily', app:'MacroFactor', kind:'food', level:'verified',
+   need:['date','calories (kcal)','fat (g)','carbs (g)','protein (g)'], none:['food name'],
+   cols:{date:'date',kcal:'calories (kcal)',f:'fat (g)',c:'carbs (g)',p:'protein (g)',fib:'fiber (g)',alc:'alcohol (g)'},
+   order:'ymd', eUnit:'kcal'},
+
+  {id:'macrofactor-body', app:'MacroFactor', kind:'body', level:'verified',
+   need:['date','weight (kg)','fat percent'],
+   cols:{date:'date',kg:'weight (kg)',fat:'fat percent',chest:'chest (cm)',hips:'hips (cm)',neck:'neck (cm)',
+         shoulder:'shoulders (cm)',waist:'waist (cm)',bicepL:'left bicep (cm)',bicepR:'right bicep (cm)',
+         forearmL:'left forearm (cm)',forearmR:'right forearm (cm)',thighL:'left thigh (cm)',thighR:'right thigh (cm)',
+         calfL:'left calf (cm)',calfR:'right calf (cm)'},
+   order:'ymd', wUnit:'kg'},
+
   /* Strong does not write the unit into the file — it follows the app's
      setting — so wUnit is left out and the person is asked. Set Order,
      Duration, Distance and Seconds are not mapped: what their values look
