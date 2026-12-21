@@ -81,7 +81,7 @@ function cards(){
     const nEx=W.DB.db.prepare("SELECT payload FROM workouts WHERE user_id=?").all(masha.id).map(r=>JSON.parse(r.payload).exercises.length)[0];
 
     /* 1. The first time the Feed opens: the question, once, Everyone chosen. */
-    await P.screen("TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWBUSY={};CREW='feed'",'.crewseg');
+    await P.screen("TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWBUSY={};crewSet('feed')",'.crewseg');
     await P.page.waitForSelector('#vissh',{timeout:8000});
     const first=await P.value("({on:[...document.querySelectorAll('#scrim .visopt')].map(b=>b.getAttribute('aria-checked')),go:!!document.querySelector('#scrim .visgo .k-btn'),rec:ST.settings.feedVis||null})");
     if(lang==='uk')t('the first open of the Feed asks who sees the workouts, with Everyone chosen and nothing stored yet',function(){
@@ -97,7 +97,7 @@ function cards(){
         is(rec.v,'all');ok(rec.at>0,'no time');is(row,{vis:'all',vis_at:rec.at});
       });
       await P.page.reload({waitUntil:'load'});await P.page.waitForTimeout(700);
-      await P.screen("TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWBUSY={};CREW='feed'",'.crewseg');
+      await P.screen("TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWBUSY={};crewSet('feed')",'.crewseg');
       await P.page.waitForSelector('.fcard',{timeout:8000});await P.page.waitForTimeout(500);
       const again=await P.value("!!document.querySelector('#vissh')");
       t('after a real reload the Feed opens with no question',function(){is(again,false,'the question came back after a reload')});

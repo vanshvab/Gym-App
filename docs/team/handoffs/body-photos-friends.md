@@ -1,5 +1,34 @@
 # Body, photos, friends — handoff
 
+## State (21 Dec): «Body composition» (Склад тіла), version 3
+
+- Ivan, 21 Dec: «мені візуально подобається варіант Б, смуги діапазонів… Що змінилося?… професійніше», then version 3
+  of `nut-ideas/v2/3a-sklad-tila.jpg` and the states of `3b-sklad-tila-stany.jpg`; his additions (~10:04–10:07):
+  a trend line, tips against measuring error behind a tap, an encouraging line only when a band backs it, when a
+  change would show, the check-in on a cut with the weight standing (why / two weeks of each choice / wait a week),
+  and (i) growing with the card. Spec: `docs/redesign/nutrition-ideas-2026-12-21.md` § 3.
+- Domain, `public/js/domain/bodyfat.js`: `bfRecomp(o)` (window `rcWindow`, lines `rcLine`, the Navy slope
+  `rcNavyGrad` / `rcBfSd`, strength `rcStrength`, R6 `rcIsRecomp`, the forecast of "visible" `rcNext`), plus
+  `rcAhead` (two weeks of a choice from the energy model as it is) and `rcStallCause` (carbs jump / sleep).
+  Constants `RC_*` → `docs/science/sources.md` S171–S174. `RC_SIGNALS` maps every signal to its (i) line.
+- UI, `public/js/ui/screen-bfai.js`: `bodyRecomp()` (card), `rcPerSheet()` (period, `viewOf('recomp.per')`),
+  `rcInfo()` («How I calculate»), `rcTips()`, `rcCheckBlock(c)` (the check-in block). One line each in
+  `ui/screen-body.js` (foodui) and `ui/screen-health.js` (health) to draw the card under Body fat; the check-in
+  sheet (`ui/screen-checkin.js`, ours) draws the block and its three choices replace «Прийняти цілі / Лишити як є»
+  in that state only. `domain/nutrition.js` and the energy model are not touched.
+- Tests: `test/recomp.test.js` (real Hevy workouts + measurements, Ivan's tape → «ще не видно», every number by hand,
+  each checked by putting the defect back), a row in `test/state-persists.test.js` for the period.
+
+## Open (21 Dec)
+
+- The check-in block lives in the check-in SHEET; the mock drew it on the Food diary's check-in card
+  (`ui/screen-food.js`, foodui). Moving it there is a foodui ticket.
+- Salt is not named as a cause: the food log carries no sodium for most entries. Carbohydrate and sleep are; the
+  cycle's water days are named for women.
+- The weekly report line «склад тіла» and the AI coach context (rule E d) are not wired; the coach gets nothing new,
+  so privacy.html is unchanged.
+- The verdict state («Схоже на рекомпозицію») has no window in the owner's real history; it is tested band by band.
+
 ## State (15 Dec)
 
 - The Feed like Hevy (Ivan, 15 Dec: «Ці ок»): the post card (who and when, ⋯, title with a records chip, Time / Volume /

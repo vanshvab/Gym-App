@@ -67,7 +67,7 @@ const msIsDue=()=>msDue()<=today();
 /* ---------- the screen ---------- */
 function viewBody(){
   let h=bodyDue();
-  h+=bodyWeight()+bodyTape()+bodyFat()+bodyPhotos()+bodyRemind();
+  h+=bodyWeight()+bodyTape()+bodyFat()+bodyRecomp()+bodyPhotos()+bodyRemind();   // «Склад тіла» under Body fat (Ivan, 21 Dec; ui/screen-bfai.js)
   /* On the kit: the icon Back and the title like every other screen (design audit V12). */
   return uiScreen({title:'Тіло',body:'<div class="bodyscr">'+h+'</div>'});
 }

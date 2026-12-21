@@ -93,6 +93,7 @@
 | 4 | Вага: число, темп, поле + «Записати», графік | `bodyWeight()` | як є | переїхав з `body` |
 | 5 | Заміри: останні, різниця, «Усі заміри», «Історія», «Нові заміри» | `bodyTape()`, `msSheet()` | як є | переїхав з `body` |
 | 6 | % жиру: поєднана оцінка, джерела, графік, вхід до оцінки за фото | `bodyFat()`, `bfaiEntry()` → `bfAi` | як є | переїхав з `body` |
+| 6а | Склад тіла: за період — вага, жир, безжирова, талія чи живіт, сила смугами 95 %, «було → стало», (i) «Як я рахую» | `bodyRecomp()`, `rcPerSheet()`, `rcInfo()`, `rcTips()` з `ui/screen-bfai.js`; `bfRecomp()` з `domain/bodyfat.js` | нове (Іван, 21.12: версія 3) | під «% жиру», і на «Тілі», і на «Здоровʼї» |
 | 7 | Фото тіла | `bodyPhotos()` → `bpCmp`, `bpCam`, `bpSort` | як є | переїхав з `body` |
 | 8 | Цикл (лише якщо людина сказала, що він є): рядок одразу під «Сьогодні», тап → екран `cycle` | `cycleRow()` (`cycleCard()`), `cycleSheet()` → `cycle` | новий вигляд (Іван 14.12: «Словом все, ботцей дизай ґнинеприйнятний») | переїхав зі «Стратегії»; 14.12 піднявся під «Сьогодні» |
 | 9 | Нагадування про заміри | `bodyRemind()` | як є | переїхав з `body` |
@@ -140,7 +141,7 @@
 
 Усі екрани під «Залом» — як є: `log`, `finish`, `swap`, `ex`, `exList`, `newEx`, `plans`,
 `planFolder`, `planPick`, `planLook`, `how`, `lib`, `prog`, `run`, `mesoNew`, `mesoEdit`, `mesoDraft`,
-`progImport`, `progReview`, `history`; підготовка до рекорду — `peak`, `peakPlan`, `peakWeek`, `peakTest` (нове, 21.12).
+`progImport`, `progReview`, `history`; підготовка до рекорду — `peak`, `peakPlan`, `peakDate`, `peakWeek`, `peakTest` (нове, 21.12).
 
 ### 3.2 Вело, Біг, Плавання — корінь режиму (один шаблон `viewEndur(scope)`)
 
@@ -270,6 +271,7 @@
 | 2 | Дашборд зі свайпом: день, тиждень, баланс енергії | `foodDash()` (`dashDay()`, `dashWeek()`, `dashEnergy()`) | як є | на місці |
 | 3 | Оцінка дня, неповний день | `dayReadCard()`, `dayCleanCard()`, `dayJudgeNote()`, `dayGapNote()` | як є | на місці |
 | 4 | «+ Додати» і «Ккал вручну» | `addAt()` → `search`, `quickAddSheet()` | як є | на місці |
+| 4a | «Добери решту дня» (Fill the rest of the day): решта ккал і білка з твоїх звичних продуктів, грами на колесі, «Замінити на» / «Прибрати на сьогодні», «Доїсти упаковку», «Додати все в щоденник» | `dfillCard()`, `dfillRowSheet()`, `dfillInfo()` | варіант v3 (Іван, 21 Dec: «Погоджую, подобається») | на місці, під кнопками дня |
 | 5 | «Час для чек-іну» (коли настав) | `checkInSheet()` | як є | на місці |
 | 6 | Фаза (вище, коли темп не обрано; інакше після добавок) | `phaseCard()`, `phaseSheet()` → `phase` | як є | на місці; тап по картці з обраним темпом тепер перемикає на «Стратегію» (той самий екран, на один рівень «Назад» менше) |
 | 7 | Вода | `waterCard()` → `water` (`waterOpen()`) | картка A (Іван, 14 Dec): крапля і назва, цифра, синя капсула, [склянка] [пляшка] [↶]; шестерня відкриває екран `water` — лише налаштування: одиниці, ціль, дві кількості, вимкнути (записи дня, інша кількість і тиждень прибрані: «Прибери все що не є налаштуваннями») | на місці |
@@ -438,7 +440,7 @@ CTL, ATL, IF, NP і їхніх повних назв в інтерфейсі н�
 | `ex`, `exList`, `newEx` | вправа, каталог, своя вправа | Спорт · Зал (входи також з Аналітика · Зал та «Інше») | на місці |
 | `plans`, `planFolder`, `planPick`, `planLook` | мої програми, папка, додати, вигляд | Спорт · Зал | на місці |
 | `how`, `lib`, `prog`, `run`, `mesoNew`, `mesoEdit`, `mesoDraft` | вибір і складання програми | Спорт · Зал | на місці |
-| `peak`, `peakPlan`, `peakWeek`, `peakTest` | підготовка до рекорду: вибір вправ, план тижнів, тиждень у програмі, день тесту (рядок на Залі; Іван, 21.12) | Спорт · Зал | нове (21.12) |
+| `peak`, `peakPlan`, `peakDate`, `peakWeek`, `peakTest` | підготовка до рекорду: вибір вправ, план тижнів, вибір дня тесту, тиждень у програмі, день тесту (рядок на Залі; Іван, 21.12) | Спорт · Зал | нове (21.12) |
 | `progImport`, `progReview` | перенести програму | Спорт · Зал; вхід також з Інше → Імпорт і дані | на місці |
 | `history` | історія тренувань | Спорт · Зал | переїхав з «Інше» разом зі стрічкою |
 | `sessEdit` | змінити завершене тренування: сети, вправи, дата, нотатка (кнопка олівця на аркуші тренування `histOpen`; аудит TRK-6, 15.12) | Спорт · Зал | новий |
@@ -485,14 +487,14 @@ CTL, ATL, IF, NP і їхніх повних назв в інтерфейсі н�
 
 | Батько після редизайну | Листи |
 |---|---|
-| Здоровʼя | `msSheet`, `cycleSheet`, `bwSheet` (швидка вага; викликається також зі «Стратегії») |
+| Здоровʼя | `msSheet`, `cycleSheet`, `bwSheet` (швидка вага; викликається також зі «Стратегії»), `rcPerSheet` (картка «Склад тіла»: період — фаза, 4, 6 чи 12 тижнів; Іван, 21.12, версія 3) |
 | Здоровʼя · `cycle` | `cycleLog` (запис дня), `cycleDocSheet`, `cycleHowSheet`, `cycleAllSheet`, `cycleHiddenSheet`, `cycleMarksSheet` (як читати календар) |
 | Спорт · Зал: корінь | `otherDaySheet`, `endWeekSheet`, `deloadSheet`, `stimSheet`, `blockSheet`, `soreSheet`, `painSheet`, `planSwitchSheet`, `planOffSheet`, `wadvSheet` (the warm-up advice of a day), `wcSheet` (warm-up and cool-down blocks: the one question, also from Settings), `budgetSheet` (today's resource: the row in the day card opens it, Ivan 21 Dec), `legsInfoSheet` (why the legs are tired after cardio: the (i) in the day card) |
 | Спорт · Зал: логер | `wSheet`, `ssSheet`, `oddSheet`, `setTypeSheet`, `reorderSheet`, `plateSheet`, `dietHoldSheet`, `stimBeepSheet` (сигнал через проміжок у таймері сету) |
 | Спорт · Зал: програми | `planSheet`, `planOrderSheet`, `planMoveSheet`, `planArchiveSheet`, `planReturnSheet`, `planAddSheet`, `planFolderSheet`, `planFolderOrderSheet`, `planSortSheet`, `mbDiscardSheet`, `peDayOrderSheet` |
 | Спорт · Зал: вправи | `fltSheet`, `newExSheet`, `liftSignSheet` (the (i) of the signed scale: help minus, bodyweight 0, added weight plus) |
 | Спорт: активності | `actAllSheet`; `actSheet` стає екраном `actNew` (C1) |
-| Їжа · Щоденник | `quickAddSheet`, `addFoodSheet`, `newFoodSheet`, `foodOwnSheet` (пошук їжі: «Своє» — свій продукт чи своя страва; варіант C Івана, 20.12), `codeSheet`, `scanSheet`, `junkSheet`, `fCopySheet`, `fMoveSheet`, `mealSheet`, `mealKeySheet` (щоденник «По годинах»: що означають кольори вікон і «Налаштувати»; варіант B Івана, 21.12), `checkInSheet`, `pfWhenSheet` (екран `portion`: «Коли» — зараз, прийом, інший час; Іван, 14.12), `pfUnitSheet` (екран `portion`: «Одиниця» — усі одиниці продукту, з кінця поля кількості; варіант A Івана, 14.12), `pfDriInfo` ((i) «Повного складу»: звідки норми; Іван, 14.12), `caffeineInfo` (картка кофеїну: напої дня, змінити й прибрати; Іван, 20.12), `cafGear` (картка кофеїну: показувати чи ні, звідки час сну) |
+| Їжа · Щоденник | `quickAddSheet`, `addFoodSheet`, `newFoodSheet`, `foodOwnSheet` (пошук їжі: «Своє» — свій продукт чи своя страва; варіант C Івана, 20.12), `codeSheet`, `scanSheet`, `junkSheet`, `fCopySheet`, `fMoveSheet`, `mealSheet`, `mealKeySheet` (щоденник «По годинах»: що означають кольори вікон і «Налаштувати»; варіант B Івана, 21.12), `checkInSheet`, `pfWhenSheet` (екран `portion`: «Коли» — зараз, прийом, інший час; Іван, 14.12), `pfUnitSheet` (екран `portion`: «Одиниця» — усі одиниці продукту, з кінця поля кількості; варіант A Івана, 14.12), `pfDriInfo` ((i) «Повного складу»: звідки норми; Іван, 14.12), `caffeineInfo` (картка кофеїну: напої дня, змінити й прибрати; Іван, 20.12), `cafGear` (картка кофеїну: показувати чи ні, звідки час сну), `dfillRowSheet` («Добери решту дня»: рядок — замінити або прибрати на сьогодні; v3 Івана, 21.12), `dfillInfo` («Як я добираю») |
 | Їжа · Стратегія | `phaseSheet`, `goalsSheet`, `todaySheet`, `protSheet`, `feelSheet` |
 | Аналітика | `coachSheet`, `vcLmSheet` |
 | Інше | `setSheet`, `profileSheet`, `idSheet`, `notifSheet`, `appSheet`, `dataSheet`, `gymSheet`, `soundsSheet`, `researchSheet`, `pushHomeSheet`, `importSheet`, `importFilesSheet`, `mapSheet`, `importPreviewSheet`, `importDoneSheet`, `partialDaysSheet`, `coverageSheet`, `undoImportSheet`, `authSheet` |

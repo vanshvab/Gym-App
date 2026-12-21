@@ -66,6 +66,16 @@ function run(part){(async()=>{
       const moving=e=>e.getAnimations().some(a=>a.playState==='running');
       return s&&!moving(s)&&!moving(s.parentNode)&&!s.style.transform},null,{timeout:4000});
   }
+  /* The page under a sheet is drawn receded (index.html: body.sheet-open main and .appbar, scale .94 and 8 px down)
+     and eases back over 380 ms once the sheet has gone (main,.appbar{transition:transform .38s}). A row measured
+     while it eases back is not where it will be a moment later: after the previous pull the Weekly plan row was
+     read 25-33 px below where it came to rest, and the finger landed on its bottom edge or past it, so the tap
+     opened nothing and the wait for the sheet ran out (CI red on #309, #310 and main, 21 Dec — the first of
+     the three pulls never has a sheet before it, and passed every time). */
+  async function pageAtRest(){
+    await pg.waitForFunction(()=>!document.getAnimations().some(a=>a.playState==='running'&&a.effect&&a.effect.target&&
+      a.effect.target.matches&&a.effect.target.matches('main,.appbar')),null,{timeout:4000});
+  }
   /* What the page shows when nothing more is moving: the slide-out and the close take ~180 ms. */
   async function settled(){
     await pg.waitForTimeout(250);
@@ -85,6 +95,7 @@ function run(part){(async()=>{
     if(part===1)await t('pulling down the settings sheet on the Competition screen did not close it',async()=>{
       for(const from of [['its title','#scrim h3'],['its switch','#scrim .swrow'],['its grab bar','#scrim .grabwrap']]){
         await pg.evaluate(s=>{if(SHEET)closeSheet();(0,eval)(s);NAV=[];TAB='me';render();setSheet();go('access')},SIGN);
+        await pageAtRest();
         /* Settings the way More opens it (a screen since #224), and in it Access and privacy, where the row lives
            since Settings took the iPhone's shape (21 Dec: the Privacy panel moved there; #279 gave it its id) */
         const row=await pg.evaluate(()=>{const e=document.getElementById('acc_plan');if(!e)return null;
@@ -92,8 +103,27 @@ function run(part){(async()=>{
         must(row,'Settings › Access draws no «Weekly plan for friends» row (#acc_plan): not signed in?');
         await pg.waitForTimeout(150);
         const y0=await pg.evaluate(()=>Math.round(window.scrollY));
+        /* the finger comes down on the row itself, not on whatever has moved under the point measured */
+        const under=await pg.evaluate(p=>{const e=document.elementFromPoint(p.x,p.y), r=document.getElementById('acc_plan');
+          return r&&e&&r.contains(e)?null:(e?e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+' '+String(e.className||''):'nothing')},row);
+        must(!under,'the tap at '+JSON.stringify(row)+' would land on '+under+', not on the Weekly plan row: the page moved after it was measured');
         await tap(row.x,row.y);
-        await sheetAtRest();
+        /* When the sheet never comes to rest, say for which pull and what the page showed after the tap (CI red on
+           #218 and #292, 21 Dec, never seen locally): the same wait and the same failure, only named. */
+        try{await sheetAtRest()}
+        catch(e){
+          const seen=await pg.evaluate(function(pt){
+            const s=document.querySelector('#scrim .sheet'), at=document.elementFromPoint(pt.x,pt.y), r0=document.getElementById('acc_plan');
+            const name=el=>el?el.tagName.toLowerCase()+(el.id?'#'+el.id:'')+(typeof el.className==='string'&&el.className?'.'+el.className.trim().split(/\s+/).join('.'):'')+
+              ' «'+(el.textContent||'').trim().replace(/\s+/g,' ').slice(0,40)+'»':'nothing';
+            const r=r0&&r0.getBoundingClientRect();
+            return {SHEET:SHEET?String(SHEET).replace(/\s+/g,' ').slice(0,160):null,NAV:NAV.map(x=>x.screen),
+              underTap:name(at),planSheetOpen:String(SHEET||'').indexOf('cpShareTap')>=0,
+              sheetEl:s?{transform:s.style.transform||'',anims:s.getAnimations().concat(s.parentNode.getAnimations()).map(a=>a.playState+':'+(a.animationName||a.id||'?'))}:null,
+              rowNow:r?{x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}:null,scrollY:Math.round(window.scrollY)};
+          },row).catch(x=>({unreadable:x.message}));
+          throw new Error('pull from '+from[0]+': the sheet did not come to rest after the tap at '+JSON.stringify(row)+' ('+e.message+'); the page showed '+JSON.stringify(seen));
+        }
         must(await pg.evaluate(()=>!!document.querySelector('#scrim .swrow')&&String(SHEET).indexOf('cpShareTap')>=0),
           'the tap on the row did not open the weekly-plan switch');
         const p=await where(from[1]);
