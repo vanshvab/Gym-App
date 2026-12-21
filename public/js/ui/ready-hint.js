@@ -22,9 +22,12 @@ function readyLines(r){
 const brainHHMM=ms=>{const x=new Date(ms);return pad2(x.getHours())+':'+pad2(x.getMinutes())};
 /* "~20:00": the hour the window ends, to the nearest hour. */
 const brainHour=ms=>{const x=new Date(ms+30*60000);return pad2(x.getHours())+':00'};
-const BRAIN_AFTER={run:'afterRun',treadmill:'afterRun',bike:'afterRide',spin:'afterRide',hike:'afterHike',walk:'afterWalk',ski:'afterSki',snowboard:'afterBoard'};
-const legsAfter=a=>t('ready.'+(BRAIN_AFTER[a.type]||'afterRun'));
-const legsAct=a=>t('ready.act'+(BRAIN_AFTER[a.type]||'afterRun').slice(5));
+/* Each kind of cardio by its whole key names (test/strings.test.js reads them): [after the …, the …]. */
+const BRAIN_RUN=['ready.afterRun','ready.actRun'], BRAIN_RIDE=['ready.afterRide','ready.actRide'];
+const BRAIN_AFTER={run:BRAIN_RUN,treadmill:BRAIN_RUN,bike:BRAIN_RIDE,spin:BRAIN_RIDE,hike:['ready.afterHike','ready.actHike'],
+  walk:['ready.afterWalk','ready.actWalk'],ski:['ready.afterSki','ready.actSki'],snowboard:['ready.afterBoard','ready.actBoard']};
+const legsAfter=a=>t((BRAIN_AFTER[a.type]||BRAIN_RUN)[0]);
+const legsAct=a=>t((BRAIN_AFTER[a.type]||BRAIN_RUN)[1]);
 /* today, yesterday or the date, inside a sentence. */
 const brainWhen=date=>date===today()?t('ready.dayLater'):date===addDays(today(),-1)?t('ready.whenYest'):fmtD(date);
 /* Today, Yesterday or the date — the day an activity happened. */
@@ -74,11 +77,13 @@ function brainDayRows(m,w,i){
   }
   return h;
 }
+const BUD_NAME={hrv:'ready.budName_hrv',sleep:'ready.budName_sleep',rhr:'ready.budName_rhr',form:'ready.budName_form'};
+const BUD_LOW=['ready.budLow1','ready.budLow2','ready.budLow3','ready.budLow4'];
 /* "HRV and sleep under your usual". */
 function budLowText(low){
-  const n=low.map(k=>t('ready.budName_'+k));
+  const n=low.map(k=>t(BUD_NAME[k]));
   if(!n.length)return'';
-  const s=t('ready.budLow'+Math.min(4,n.length),{a:n[0],b:n[1],c:n[2],d:n[3]});
+  const s=t(BUD_LOW[Math.min(4,n.length)-1],{a:n[0],b:n[1],c:n[2],d:n[3]});
   return s.charAt(0).toUpperCase()+s.slice(1);
 }
 function legsInfoSheet(){
