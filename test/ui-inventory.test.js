@@ -117,6 +117,14 @@ async function collect(){
   const SIGNED_ID={id:'profile signed in',go:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};NAV=[{screen:'settings'},{screen:'setId'}]"};
   /* Notifications, signed in: Settings lists it only then (a screen since 20 Dec). */
   const SIGNED_NOTIF={id:'notifications signed in',go:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};NAV=[{screen:'settings'},{screen:'setNotif'}]"};
+  /* The photo camera draws its shutter and its flip only with a camera that answers. A headless browser has
+     none, or refuses it (CI: both buttons were "gone"), so while that screen is walked the page gets a camera that
+     behaves like one, as test/body-photos.test.js gives it: a live MediaStream from a canvas. Put back after. */
+  const CAMERA_ON="window.__gum0=window.__gum0||navigator.mediaDevices.getUserMedia;BPCAM_NO=false;"+
+    "navigator.mediaDevices.getUserMedia=async function(){const cv=document.createElement('canvas');cv.width=640;cv.height=480;"+
+    "const g=cv.getContext('2d');g.fillStyle='#456';g.fillRect(0,0,640,480);return cv.captureStream(25)};";
+  const CAMERA_OFF="if(window.__gum0){navigator.mediaDevices.getUserMedia=window.__gum0;window.__gum0=null}";
+  const CAMERA_SCREENS=['bpCam'];
   const {CREW_SCREENS,CREW_SHEETS}=require('./layout-lint.test.js');   // the Feed signed in, Find athletes, the visibility sheet
   for(const S of SCREENS.concat(SHEETS,[ALLPAGES,SIGNED,SIGNED_ID,SIGNED_NOTIF],CREW_SCREENS,CREW_SHEETS)){
     const sheet=S.id.startsWith('sheet:');
@@ -124,8 +132,8 @@ async function collect(){
       await pg.evaluate(function(a){
         if(typeof closeSearch==='function'&&typeof SEARCH_ID!=='undefined'&&SEARCH_ID)try{closeSearch()}catch(e){}
         if(SHEET)closeSheet(); document.documentElement.classList.remove('kb');
-        ST.settings.lang='en'; ST.settings.newDesign=false; eval(a.go); if(!a.sheet)render();
-      },{go:S.go,sheet});
+        ST.settings.lang='en'; ST.settings.newDesign=false; eval(a.cam); eval(a.go); if(!a.sheet)render();
+      },{go:S.go,sheet,cam:CAMERA_SCREENS.indexOf(S.id)>=0?CAMERA_ON:CAMERA_OFF});
       if(sheet&&!(await pg.$('#scrim .sheet')))continue;      // cannot open on the fixture
       await pg.waitForTimeout(sheet?140:260);
       const keys=await pg.evaluate(function(o){
