@@ -238,6 +238,26 @@ function switchRow(label,on,fn,opt){
     (opt.icon?icon(opt.icon,18):'')+'<span class="grow"><span class="swl">'+esc(tr(label))+'</span>'+
     (opt.sub?'<span class="tiny dim swsub">'+esc(tr(opt.sub))+'</span>':'')+'</span><i class="sw" aria-hidden="true"></i></button>';
 }
+/* The iOS Settings look (Ivan, 20 Dec: variant B): grouped inset lists, one line per row, the
+   explanation in a footer under the group. Shared by every Settings section (Access and privacy first,
+   ui/screen-access.js), so they all look the same. Built on the kit's uiRow.
+   stTile: the icon on its grey tile. hue — 'train', 'food', 'health' or 'stats' — is for the rows that
+   stand for an area (Settings: Training, Food, Health and cycle) and only those (Ivan, 21 Dec: the colour
+   names the area; Access and privacy and the like stay grey). It colours the tile only, never a state.
+   stRow({ic, hue, label, value, ask, onclick, cls, attr}): tile, name, the value in grey (ask: an
+   unanswered question, in the warning tone), a chevron when it leads somewhere.
+   stGroup(title, rows, foot, cls): a small header, the rows, and a short footer. stPage wraps the groups. */
+function stTile(ic,hue){return'<span class="k-ic'+(hue?' st-'+hue:'')+'" aria-hidden="true">'+icon(ic,20)+'</span>'}
+function stRow(o){
+  return uiRow({pic:o.ic?stTile(o.ic,o.hue):'',label:esc(o.label),raw:true,
+    end:o.value!=null&&o.value!==''?'<span class="k-value'+(o.ask?' st-ask':'')+'">'+esc(o.value)+'</span>':'',
+    chev:!!o.onclick,onclick:o.onclick||'',cls:o.cls||'',attr:o.attr||''});
+}
+function stGroup(title,rows,foot,cls){
+  return'<div class="k-group'+(cls?' '+cls:'')+'">'+(title?'<div class="k-sec">'+esc(title)+'</div>':'')+
+    '<div class="k-list">'+rows.join('')+'</div>'+(foot?'<p class="st-foot">'+esc(foot)+'</p>':'')+'</div>';
+}
+function stPage(groups){return'<div class="st-page">'+groups.join('')+'</div>'}
 function sheet(html){
   const c=SHEET&&$('#scrim .sheetc');
   const to=navSheetShown(html,c&&c.parentNode?c.parentNode.scrollTop:null);   // ui/nav.js: the scroll this sheet comes back to

@@ -151,7 +151,7 @@ function bwSheet(){
    sounds, who sees your workouts) is still a sheet, over the Settings screen.
    setSheet(), appSheet(), notifSheet() and idSheet() keep their names: every
    caller, including a sheet's "‹ Settings" link, now lands on the screen. */
-const SET_SCREENS=['settings','setApp','setNotif','setId'];
+const SET_SCREENS=['settings','setApp','setNotif','setId','access','accAi','accDet'];
 const setTop=()=>NAV.length?NAV[NAV.length-1].screen:null;
 function setSheet(){
   if(SHEET)closeSheet();
@@ -240,7 +240,8 @@ function viewSettings(){
     '<button class="card idsum" onclick="appSheet()"><span class="grow" style="min-width:0">'+
     '<b>'+esc(tr('Тема, мова, одиниці'))+'</b><small>'+esc(tr(thN))+' · '+(LANGUAGE()==='en'?'English':'Українська')+' · '+esc(tr('кг'))+'</small></span>'+icon('fwd',16)+'</button>';
   /* Asked only of someone it can concern; the answer is already intimate. */
-  h+=sec('Приватне')+'<div class="card setcard">'+(typeof consentRows==='function'?consentRows():'')+(typeof researchRow==='function'?researchRow():'')+
+  /* Every permission in one place (ui/screen-access.js); the switches below stay where they are too. */
+  h+=sec('Приватне')+(typeof accSettingsRow==='function'?'<div class="k-list">'+accSettingsRow()+'</div>':'')+'<div class="card setcard">'+(typeof consentRows==='function'?consentRows():'')+(typeof researchRow==='function'?researchRow():'')+
     (SEX()==='m'?'':pillRow('Менструальний цикл',[['1','Є цикл'],['0','Немає циклу']],cycleAsked()?(hasCycle()?'1':'0'):'','setCycleS'))+
     (SEX()!=='m'&&hasCycle()&&typeof cycleWhereNote==='function'?'<p class="tiny dim" style="margin:8px 0 0">'+esc(cycleWhereNote())+'</p>'+cycleSettingsLink():'')+'</div>';
   if(signedIn())h+='<button class="btn block ghost danger" style="margin-top:22px" onclick="signOutAsk()">'+esc(tr('Вийти з акаунта'))+'</button>';

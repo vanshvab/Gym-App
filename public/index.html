@@ -906,6 +906,7 @@ button.bpslot{font:inherit;padding:0}
    a screen's rules hold on them — every tap 44 px, two cards never glued together. The rows keep their height:
    a field or a button that grows to 44 px takes the room from its row's padding. */
 .setpage>.card+.card{margin-top:var(--sp-2)}
+.setpage>.k-list+.card{margin-top:var(--sp-2)}
 .setpage .setrow2 .btn.sm,.setpage .idv .btn.sm{min-height:var(--tap)}
 .setpage .setcard .istep{height:var(--tap)}
 .setpage .setcard .istep button{height:var(--tap)}
@@ -4454,6 +4455,21 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 .k-list>.swrow{padding:var(--sp-2) var(--sp-4);min-height:var(--row-h)}
 .k-row>svg:last-child{flex:none;color:var(--fg-3)}
 .k-ic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:var(--r-sm);background:var(--ctl);color:var(--fg)}
+/* The iOS Settings look Ivan chose (variant B, 20 Dec), shared by every Settings section (ui/shell.js stTile,
+   stRow, stGroup, stPage). Tiles are grey; only a row that stands for an area wears its hue, on the tile only,
+   never a state; the glyph takes the page colour so it reads on the pale hues of the dark theme and the deep
+   ones of the light. */
+.st-page{display:flex;flex-direction:column;gap:var(--sp-5)}
+.k-ic.st-train{background:var(--acc-train);color:var(--bg)}
+.k-ic.st-food{background:var(--acc-food);color:var(--bg)}
+.k-ic.st-health{background:var(--acc-health);color:var(--bg)}
+.k-ic.st-stats{background:var(--acc-stats);color:var(--bg)}
+.st-foot{margin:0;padding:0 var(--sp-4);font-size:var(--fs-sm);line-height:1.35;color:var(--fg-2)}
+.k-value.st-ask{color:var(--warn)}
+.st-dim .k-label,.st-dim .k-value{color:var(--fg-3)}
+.st-dim .k-ic{opacity:.5}
+.k-row.st-two{align-items:flex-start;padding-top:var(--sp-3);padding-bottom:var(--sp-3)}
+.k-row.st-two .k-sub{white-space:normal;overflow:visible;text-overflow:clip;font-size:var(--fs-md);line-height:1.35;color:var(--fg-2)}
 .k-pic{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:32px}
 .k-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
 .k-label,.k-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -5071,6 +5087,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/core/resume.js"></script>
 <script src="js/core/lang.js"></script>
 <script src="js/data/strings/a11y.js"></script>
+<script src="js/data/strings/access.js"></script>
 <script src="js/data/strings/account.js"></script>
 <script src="js/data/strings/age.js"></script>
 <script src="js/data/strings/ai.js"></script>
@@ -5316,6 +5333,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-connect.js"></script>
 <script src="js/ui/screen-erase.js"></script>
 <script src="js/ui/screen-consent.js"></script>
+<script src="js/ui/screen-access.js"></script>
 <script src="js/ui/screen-age.js"></script>
 <script src="js/ui/screen-body.js"></script>
 <script src="js/ui/screen-import.js"></script>

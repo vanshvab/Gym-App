@@ -144,3 +144,31 @@ He approved the edit mode («Обидва окей») and, on 21 Dec, shipping i
 - Not built: eyes for Sport's modes and Recipes; a Settings › «Картки» row.
 - «Готово» has one `--sp-2` more bottom inset in edit mode so Food's day card line does not sit 7 px off it at
   664 px tall (layout-lint tight); it only holds for today's content.
+
+## Access and privacy (20–21 Dec)
+
+Ivan, 20 Dec: «Треба зробити… всюди, де людина дає доступ, зручне місце, в налаштуваннях… Так само і AI»;
+«От доступ і приватність, це все роби. Все як має бути.»; of the built screens «Я ж сказав, що да, підходить.»;
+21 Dec: variant B, coloured tiles only on the area rows; Access and its rows grey.
+
+### State
+
+- #233 (e1ea10298): each AI feature on or off on its own — `ST.settings.aiFeat[k]={on,at}` (SYNC_DECISIONS
+  `settings.aiFeat.*`), the phone gate `aiFeatGate` in `api()`, the account mirror `ai.<feature>` with the Worker's
+  `aiFeatOff` in aiAsk / aiAskImage; the shared-patterns answer stamped `{v,at}`.
+- #246 (e5f72d5f3): «Усі AI-функції» is the account's `ai` consent; with a recorded no, nothing leaves for any AI
+  route (`aiAllOff`, `AI_ANY_PATH`). An answer not read from the account yet is not a no.
+- #236 (86b96bd84, taken over): DeepSeek removed; merged main into it.
+- This PR: the screens `access` / `accAi` / `accDet` (`ui/screen-access.js`, `data/strings/access.js`), reached from
+  Settings › Private (`#p_access`); the shared iOS-Settings helpers `stTile` / `stRow` / `stGroup` / `stPage` in
+  `ui/shell.js` (grey tiles; `hue` only for rows that stand for an area) for the other Settings sections.
+- Reading programs with AI is ONE record: `ST.settings.aiImport {v,at}`; `aiFeatRec/aiFeatWrite('import')` read and
+  write it, mirrored as `ai.import` (coordinator, 21 Dec: «one decision, two places»). `test/import-switch-one.test.js`.
+
+### Open
+
+- The rest of Settings in the B look (Training, Food, Health & cycle sub-screens; agent a310 is mocking it).
+- Decision history keeps only the latest answer per decision (no journal).
+- Worktrees to remove when done: scratchpad `wt-acc`, `wt-acc2`, `wt-acc3`, `wt-acc4`, `wt-acc5`, `wt-gate`,
+  `wt-m233`, `wt-nodeepseek`; refs `refs/scratch/pr224`, `refs/scratch/pr233`; a `ship-pr: work in progress`
+  stash (a29d8b1c7) holding an older copy of this PR.
