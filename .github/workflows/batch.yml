@@ -22,6 +22,11 @@
 # The repository is public and so are these logs: they hold counts, ids,
 # token totals and cost only.
 #
+# Second opinion (Ivan, 21 Dec): job "review" sends a finished Claude run
+# (review_of) to OpenAI with the same catalogue evidence; secret OPENAI_API_KEY
+# reaches the same one step, "Run the batch", and nothing else. Only catalogue
+# data, never user data. One ledger and one $90 stop for both providers.
+#
 # Spending: docs/batch/ledger.json, kept also on branch batch/ledger (pushed
 # by every run, so an unmerged PR still counts). A run whose ceiling would
 # take the programme over $90 is refused before anything is sent. The
@@ -35,13 +40,18 @@ on:
         description: 'Which job (muscles = catalogue)'
         type: choice
         required: true
-        options: [catalogue, muscles, strings, sources, stores, food, formulas, texts]
+        options: [catalogue, muscles, strings, sources, stores, food, formulas, texts, technique, video, photos, review]
       mode:
         description: 'pilot = 10 items first; full = everything'
         type: choice
         required: true
         default: pilot
         options: [pilot, full]
+      review_of:
+        description: 'review only: the Claude run to give a second opinion on, as <job>/<mode>-<run id>, e.g. technique/full-50712345678'
+        type: string
+        required: false
+        default: ''
       batch_id:
         description: 'Resume this batch instead of sending a new one (from a summary that says "still running")'
         type: string
@@ -93,16 +103,41 @@ jobs:
           flag=''; [ "${{ inputs.job }}" = texts ] && flag=--abbr
           timeout 1500 node scripts/batch/mix-render.js $flag --out "$RUNNER_TEMP/render.md" \
             || echo "### Rendered scan: did not finish (see the step log)" > "$RUNNER_TEMP/render.md"
+      # video / photos: titles, channels and pictures from official public
+      # endpoints only (YouTube oEmbed, i.ytimg.com thumbnails, the pinned
+      # free-exercise-db frames). No video is downloaded, no page is read.
+      # review: the Claude run's own JSON, from the branch publish.sh pushed.
+      - name: Fetch the run to review (no key, no model)
+        if: inputs.job == 'review'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEW_OF: ${{ inputs.review_of }}
+        run: |
+          [[ "$REVIEW_OF" =~ ^(catalogue|technique|video|photos)/(pilot|full)-[0-9]+$ ]] || { echo "review_of must be <job>/<mode>-<run id>"; exit 1; }
+          src=${REVIEW_OF%%/*}; stem=${REVIEW_OF#*/}
+          gh api -H "Accept: application/vnd.github.raw" "repos/$GITHUB_REPOSITORY/contents/docs/batch/$src/$stem.json?ref=batch/$src-$stem" > "$RUNNER_TEMP/review.json"
+          echo "REVIEW_KIND=$src" >> "$GITHUB_ENV"; echo "REVIEW_MODE=${stem%%-*}" >> "$GITHUB_ENV"
+      - name: Fetch titles, thumbnails and photo frames (no key, no model)
+        if: inputs.job == 'video' || inputs.job == 'photos' || (inputs.job == 'review' && (env.REVIEW_KIND == 'video' || env.REVIEW_KIND == 'photos'))
+        env:
+          JOB: ${{ inputs.job }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          kind=$JOB; mode=$MODE; [ "$JOB" = review ] && { kind=$REVIEW_KIND; mode=$REVIEW_MODE; }
+          node scripts/batch/media.js --job "$kind" --mode "$mode" --out "$RUNNER_TEMP/media"
       - name: Gather the $0 reports
         run: cat "$RUNNER_TEMP"/mix.md "$RUNNER_TEMP"/render.md > "$RUNNER_TEMP/extra.md" 2>/dev/null || true
 
       - name: Run the batch
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_BATCH_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GH_TOKEN: ${{ github.token }}
           JOB: ${{ inputs.job }}
           MODE: ${{ inputs.mode }}
           BATCH_ID: ${{ inputs.batch_id }}
+          BATCH_MEDIA_DIR: ${{ runner.temp }}/media
+          BATCH_REVIEW_FILE: ${{ runner.temp }}/review.json
         run: |
           node scripts/batch/run.js --job "$JOB" --mode "$MODE" --batch-id "$BATCH_ID" \
             --run-id "$GITHUB_RUN_ID" --wait-min 300 --extra-md "$RUNNER_TEMP/extra.md" --state "$RUNNER_TEMP/state.json"

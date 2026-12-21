@@ -74,6 +74,9 @@ function blank(){return{
   learn:{on:true,dec:{}},
   /* Soreness answered before a plan day (domain/muscle-rest.js, soreCheck). */
   soreLog:[],
+  /* The cycle and the day's answers (core/private.js): two stamped answers and
+     two lists of records, synced with the account like the weigh-ins. */
+  cycle:{has:null,ask:null,periods:[],days:[]},
   friends:[],
   onboard:null
 }}
@@ -254,7 +257,9 @@ const GONE_KINDS={food:1,foodCustom:1,ex:1,sess:1,supp:1,meso:1,bfai:1,
      one was not merely joined back but deliberately put back. */
   act:1,imp:1,impmap:1,
   /* one glass of water logged (domain/water.js, ST.water.ent): a record, deleted from the water screen */
-  water:1};
+  water:1,
+  /* a period's first day and one day's cycle or wellbeing record (core/private.js, ST.cycle) */
+  cyc:1,cycday:1};
 const GONE_MAX=4000;
 function goneAll(){
   if(!ST.gone||typeof ST.gone!=='object'||Array.isArray(ST.gone))ST.gone={};

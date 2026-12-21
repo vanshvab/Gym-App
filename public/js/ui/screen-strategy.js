@@ -168,13 +168,14 @@ function stratShortcuts(){
          them says so in figures (audit D8: the bars had no caption). */
       '<span class="vis vweek'+(due?' due':'')+'" aria-hidden="true">'+d+'<b class="num">'+since+'/7</b></span>','checkInSheet()',due]);
   }
-  if(typeof hasCycle==='function'&&hasCycle()){ // cycle: a ring, today marked
-    const d=typeof cycleDay==='function'?cycleDay():null, lens=typeof cycleLens==='function'?cycleLens():[];
-    const avg=lens.length?Math.round(lens.reduce((a,x)=>a+x.n,0)/lens.length):28, R=17, C=2*Math.PI*R, f=d?Math.min(1,d/avg):0;
-    tiles.push(['Цикл',d?tr('День')+' '+d+' '+tr('з')+' ~'+avg:'Записати перший день',
-      '<span class="vis vcyc"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="'+R+'" class="t"/>'+
-      (d?'<circle cx="22" cy="22" r="'+R+'" class="a" style="stroke-dasharray:'+(C*f).toFixed(1)+' '+C.toFixed(1)+'"/>':'')+
-      '</svg><b class="num">'+(d||'—')+'</b></span>','cycleSheet()']);
+  if(typeof hasCycle==='function'&&hasCycle()){ // cycle: the day over its phase line
+    /* The cycle zone's badge and its one length (the forecast's, cycModel):
+       the ring broke Ivan's no-circles rule (14 Dec) and its "~43" was a
+       plain mean of every gap, not the 41 the Cycle screen shows (cycle
+       audit C8, C14; edited by the cycle owner on the coordinator's call). */
+    const s=cyState(), on=s.kind==='day'||s.kind==='period';
+    tiles.push([t('cycle.title'),on?t('cycle.dayOf',{n:s.day,m:Math.round(s.len)}):t('cycle.rowFirst'),
+      '<span class="vis vcyc">'+(on?cyBadge(s):'<b class="num">—</b>')+'</span>','cycleSheet()']);
   }
   { // goal: the weekly rate, with its direction
     const ph=curPhase(), pre=dietPreset(ph.kind,ph.preset), sign=dietSign(ph.kind);
