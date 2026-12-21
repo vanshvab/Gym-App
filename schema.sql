@@ -294,6 +294,10 @@ CREATE TABLE IF NOT EXISTS supp_plans (
 CREATE TABLE IF NOT EXISTS plans (
   user_id TEXT NOT NULL, kind TEXT NOT NULL, on_ INTEGER NOT NULL, tz TEXT NOT NULL, items TEXT NOT NULL,
   sent TEXT NOT NULL DEFAULT '{}', PRIMARY KEY (user_id, kind));
+-- A week's plan a person lets friends see (worker/compete.js), only with consent 'plan'.
+CREATE TABLE IF NOT EXISTS compete_plan (
+  user_id TEXT NOT NULL, week TEXT NOT NULL, sets INTEGER NOT NULL, sessions INTEGER NOT NULL, at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, week));
 CREATE TABLE IF NOT EXISTS invite_reminded (invite_id TEXT PRIMARY KEY, at INTEGER NOT NULL);
 
 -- Pooled, anonymous research (worker/research.js); also created on first use.
