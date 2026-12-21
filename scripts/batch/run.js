@@ -37,7 +37,8 @@ const L=require('./lib.js');
 const ROOT=path.join(__dirname,'..','..');
 const JOBS={catalogue:require('./jobs/catalogue.js'),strings:require('./jobs/strings.js'),sources:require('./jobs/sources.js'),
   stores:require('./jobs/stores.js'),food:require('./jobs/food.js'),formulas:require('./jobs/formulas.js'),texts:require('./jobs/texts.js'),
-  technique:require('./jobs/technique.js'),video:require('./jobs/video.js'),photos:require('./jobs/photos.js')};
+  technique:require('./jobs/technique.js'),video:require('./jobs/video.js'),photos:require('./jobs/photos.js'),
+  review:require('./jobs/review.js')};
 const ALIAS={muscles:'catalogue'};
 const REPO=process.env.GITHUB_REPOSITORY||'vanshvab/gym-app';
 const LEDGER_FILE='docs/batch/ledger.json', LEDGER_BRANCH='batch/ledger';
@@ -46,7 +47,7 @@ const log=s=>console.log('[batch] '+s);
 const arg=(a,f,d)=>{const i=a.indexOf(f);return i>=0&&a[i+1]!==undefined&&!a[i+1].startsWith('--')?a[i+1]:d};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* children never see the key */
-const childEnv=()=>{const e=Object.assign({},process.env);delete e.ANTHROPIC_API_KEY;delete e.ANTHROPIC_AUTH_TOKEN;return e};
+const childEnv=()=>{const e=Object.assign({},process.env);delete e.ANTHROPIC_API_KEY;delete e.ANTHROPIC_AUTH_TOKEN;delete e.OPENAI_API_KEY;return e};
 const gh=(args,input)=>cp.execFileSync('gh',args,{env:childEnv(),input,stdio:['pipe','pipe','pipe']}).toString();
 /* An API error, without its body: status, type and request id. */
 const apiErr=e=>'API error'+(e&&e.status?' '+e.status:'')+(e&&e.error&&e.error.error&&e.error.error.type?' '+e.error.error.type:'')+(e&&e.requestID?' (request '+e.requestID+')':'');
@@ -128,6 +129,8 @@ async function main(){
   const notReady=job.ready?job.ready(sel):'';
   if(notReady){log(notReady);return done({status:'error',why:notReady})}
 
+  /* the second opinion goes to OpenAI: its own runner, the same ledger and stop */
+  if(job.provider==='openai')return require('./run-openai.js').run({job,mode,sel,reqs,ceil,runId,resume,deadline,done,stateFileBody:stateFile+'.body.md'});
   const prep=job.prepare?job.prepare(sel):{markdown:''};
   const remote=readRemoteLedger();
   let ledger=L.mergeLedgers(readLocalLedger(),remote.ledger);
@@ -213,5 +216,6 @@ async function main(){
   done({status:'done',batch_id:batchId,stage2_batch_id:b2,cost_line:line,over_cap:over,files:[rel(mdFile),rel(jsFile),LEDGER_FILE],body:bodyFile,
     title:'Batch '+job.id+' '+mode+': proposals',failures:failed.length,proposals:Array.isArray(rep.proposals)?rep.proposals.length:null});
 }
+/* exported before main runs: the review job reads the other jobs back through this module */
+module.exports={JOBS,ALIAS,jobOf,select,toSend,requestsOf,ceilingRun,main,ROOT,LEDGER_FILE,readLocalLedger,readRemoteLedger,pushLedger,writeLedger,upsert,log};
 if(require.main===module)main().catch(e=>{console.error('[batch] failed: '+(e&&e.status?apiErr(e):String(e&&e.message||e).split('\n')[0]));process.exit(1)});
-module.exports={JOBS,ALIAS,jobOf,select,toSend,requestsOf,ceilingRun,main};

@@ -24,6 +24,15 @@ const PRICES={
   'claude-sonnet-5-5':{in:1,out:5,cacheRead:0.05,cacheWrite:1.25},
   'claude-opus-5-5':  {in:2,out:10,cacheRead:0.10,cacheWrite:2.50},
 };
+/* The second opinion (Ivan, 21 Dec: OpenAI reviews what Claude proposes; one
+   $90 stop for both providers). OpenAI's Batch API is half its standard price.
+   The model and its batch price are NOT confirmed: the docs (developers.openai.com)
+   could not be read from the session that wrote this, and the public lists
+   disagree on the current names. Read the pricing page, put the model's id and
+   its batch $ per million tokens here, and set confirmed:true; until then
+   run-openai.js refuses to send anything. */
+const OPENAI_MODEL='gpt-6.2-sol';
+PRICES[OPENAI_MODEL]={in:1,out:5,cacheRead:0.1,cacheWrite:0,provider:'openai',confirmed:false};
 const SEARCH_USD=0.01;
 const CAP_USD=90;            // Ivan: "Stop the whole programme at $90 spent."
 const ACCOUNT_LIMIT_USD=100; // the account's own monthly limit; ours stops first
@@ -203,5 +212,5 @@ const safeId=s=>String(s).replace(/[^A-Za-z0-9_-]+/g,'_').slice(0,64);
 /* A markdown table cell. */
 const cell=s=>String(s==null?'':s).replace(/\|/g,'\\|').replace(/\r?\n/g,' ');
 
-module.exports={PRICES,SEARCH_USD,CAP_USD,ACCOUNT_LIMIT_USD,PILOT_N,cents,usd,fmtInt,addUsage,costOf,costOfAll,costLine,
+module.exports={PRICES,OPENAI_MODEL,SEARCH_USD,CAP_USD,ACCOUNT_LIMIT_USD,PILOT_N,cents,usd,fmtInt,addUsage,costOf,costOfAll,costLine,
   roughTokens,ceilingOf,IMAGE_TOKENS_MAX,imageBlocks,withoutImageData,jpegSize,imageTokens,mergeLedgers,spentCents,capCheck,pilotOf,textOf,extractJson,parseResults,safeId,cell};

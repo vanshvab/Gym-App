@@ -155,6 +155,7 @@ t('results: every succeeded message is paid for, failed ones included — 7 × 1
 const MODEL={catalogue:'claude-sonnet-5-5',strings:'claude-sonnet-5-5',texts:'claude-sonnet-5-5',stores:'claude-sonnet-5-5',
   sources:'claude-opus-5-5',formulas:'claude-opus-5-5',food:'claude-haiku-5-5',
   technique:'claude-sonnet-5-5',video:'claude-sonnet-5-5',photos:'claude-sonnet-5-5'};
+/* (the review job goes to OpenAI; its requests are checked in the second-opinion tests below) */
 /* A user turn is a string, or blocks (images first, then one text). */
 const userText=c=>typeof c==='string'?c:c.filter(b=>b.type==='text').map(b=>b.text).join('');
 function strict(s,where){ // every object of a structured-outputs schema closes itself
@@ -407,6 +408,80 @@ t('mannequin: the dips light chest but not triceps (drawn from the front); the f
   for(const s of ['m','f'])is(r.figures[s].rows.filter(x=>x.extra.length).length,0,s+': a lit muscle the entry does not name');
 });
 
+/* ---------- the second opinion: OpenAI reviews a Claude run (Ivan, 21 Dec) ----------
+   «Claude proposes, OpenAI reviews, and only disagreements become proposals for review.»
+   Source: a cut of the real catalogue run 50662692228 (its first 12 answers, unchanged). */
+const O=require('../scripts/batch/openai.js'), RV=jobs.review;
+const SRC=JSON.parse(fs.readFileSync(path.join(ROOT,'test/fixtures/batch-catalogue-run-cut.json'),'utf8'));
+const RVI=RV.itemsFrom(SRC,ROOT);
+t('review: every answer the run kept is reviewed (12 of 12), agreements too, each with Claude\'s own answer',()=>{
+  is(RVI.map(x=>x.id).sort(),SRC.answers.map(a=>a.id).sort());   // in the catalogue's order
+  is(RVI.length,12);
+  const ds=RVI.find(x=>x.id==='s_dumbbell_squat'); ok(ds&&ds.claude.agreed===false&&ds.claude.reason,'the dumbbell squat finding is not carried');
+});
+t('review: the request is the Claude request word for word, then Claude\'s answer; Responses API, strict JSON schema, no tool',()=>{
+  const it=RVI.find(x=>x.id==='s_dumbbell_squat'), r=RV.buildRequest(it), L1=JSON.parse(r.line), b=L1.body;
+  const claude=jobs.catalogue.buildRequest(it.item).params;
+  is([L1.method,L1.url,L1.custom_id],['POST','/v1/responses','rev-s_dumbbell_squat']);
+  is(b.model,L.OPENAI_MODEL); ok(!b.tools&&!('stream' in b));
+  is(b.input.map(m=>m.role),['developer','user']);
+  ok(b.input[0].content[0].text.endsWith(claude.system),'the Claude instructions are not passed whole');
+  is(b.input[1].content[0],{type:'input_text',text:claude.messages[0].content});
+  ok(/The first reviewer's answer/.test(b.input[1].content[1].text)&&b.input[1].content[1].text.indexOf(it.claude.reason)>0,'Claude\'s answer is missing');
+  is(b.text.format.type,'json_schema'); ok(b.text.format.strict===true); strict(b.text.format.schema,'review');
+  ok(/Never propose removing/.test(b.input[0].content[0].text));
+});
+t('review: a picture goes as an input_image data URL, the text as input_text',()=>{
+  const img={type:'image',source:{type:'base64',media_type:'image/jpeg',data:'QUJD'}};
+  is(O.toInput('sys',[img,{type:'text',text:'t'}])[1].content,[{type:'input_image',image_url:'data:image/jpeg;base64,QUJD'},{type:'input_text',text:'t'}]);
+});
+t('review: only disagreements are proposals — "partly", "no", or a missed point of severity 2 or 3; a "yes" with a minor note is not',()=>{
+  const d=(agree,missed)=>({agree,missed:missed||[],disputed:[]});
+  is([d('yes'),d('yes',[{severity:1}]),d('yes',[{severity:2}]),d('partly'),d('no')].map(RV.disagrees),[false,false,true,true,true]);
+  const cid=it=>L.safeId('rev-'+it.id), a=RVI[0], b=RVI[6];
+  const rep=RV.report(RVI,{ok:[{id:cid(a),data:{agree:'yes',confidence:'high',disputed:[],missed:[],note:''}},
+    {id:cid(b),data:{agree:'no',confidence:'medium',disputed:[{point:'p',why:'w'}],missed:[],note:''}}],failed:[]});
+  is(rep.proposals.map(p=>p.id),[b.id]); is(rep.answers.length,2);
+});
+t('review: OpenAI answers are read like Claude\'s — incomplete, refusal, an error line and prose are failures, and every answer that ran is paid for',()=>{
+  /* lines in the Batch API's documented shape (not a recording: the API was not reachable from here) */
+  const body=(status,content,u)=>({status,output:[{type:'reasoning',summary:[]},{type:'message',content}],usage:Object.assign({input_tokens:1000,input_tokens_details:{cached_tokens:200},output_tokens:300},u||{})});
+  const ok1={agree:'yes',confidence:'high',disputed:[],missed:[],note:''};
+  const lines=[
+    {custom_id:'a',response:{status_code:200,body:body('completed',[{type:'output_text',text:JSON.stringify(ok1)}])},error:null},
+    {custom_id:'b',response:{status_code:200,body:Object.assign(body('incomplete',[]),{incomplete_details:{reason:'max_output_tokens'}})},error:null},
+    {custom_id:'c',response:{status_code:200,body:body('completed',[{type:'refusal',refusal:'no'}])},error:null},
+    {custom_id:'d',response:{status_code:400,body:{error:{type:'invalid_request_error'}}},error:null},
+    {custom_id:'e',response:{status_code:200,body:body('completed',[{type:'output_text',text:'I agree.'}])},error:null}];
+  const r=O.parseOpenAI(lines,d=>RV.validate(d),L.OPENAI_MODEL);
+  is(r.ok.map(x=>x.id),['a']);
+  is(r.failed.map(f=>f.id+': '+f.reason),['b: incomplete (max_output_tokens)','c: refusal','d: error (invalid_request_error)','e: no JSON in the answer']);
+  /* four ran (a, b, c, e): 4 × (1000 − 200) in, 4 × 200 cached, 4 × 300 out */
+  is(r.usage[L.OPENAI_MODEL],{input:3200,output:1200,cacheRead:800,cacheWrite:0,searches:0});
+});
+t('review: run-openai refuses an unconfirmed price before any network call',()=>{
+  const p=L.PRICES[L.OPENAI_MODEL]; ok(p&&p.provider==='openai');
+  let state=null; const was=p.confirmed; p.confirmed=false;
+  const pr=require('../scripts/batch/run-openai.js').run({job:RV,mode:'pilot',sel:[],reqs:[],ceil:{usd:0},runId:'t',resume:'',deadline:0,done:s=>{state=s}});
+  p.confirmed=was;
+  ok(state&&state.status==='refused'&&/not confirmed/.test(state.why),JSON.stringify(state));
+  /* the ledger: a Claude run of $2.17 and an OpenAI run of $1.10 = $3.27 against the one $90 stop */
+  const lg={runs:[{batch_id:'msgbatch_x',status:'ended',cost_usd:2.17,date:'1'},{batch_id:'batch_y',provider:'openai',status:'ended',cost_usd:1.10,date:'2'}]};
+  is(L.spentCents(lg),327); ok(!L.capCheck(lg,86.74).ok&&L.capCheck(lg,86.73).ok);
+  /* 1,000,000 in × $1 + 200,000 out × $5 per MTok = $2.00 at the price row as written */
+  near(L.costOf(L.OPENAI_MODEL,{input:1e6,output:2e5,cacheRead:0,cacheWrite:0,searches:0}),p.in+p.out*0.2);
+});
+t('openai.js: the key is read in one place, sent only as the Authorization header to api.openai.com, and never logged',()=>{
+  const src=fs.readFileSync(path.join(ROOT,'scripts/batch/openai.js'),'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
+  is((src.match(/OPENAI_API_KEY/g)||[]).length,2,'the key is read in more than auth()');   // the read and its error message
+  ok(!/console\./.test(src),'openai.js prints');
+  is([...new Set([...src.matchAll(/https?:\/\/([a-z0-9.-]+)/gi)].map(m=>m[1]))],['api.openai.com']);
+  const ro=fs.readFileSync(path.join(ROOT,'scripts/batch/run-openai.js'),'utf8');
+  ok(!/OPENAI_API_KEY|console\.log\([^)]*(line|body|input)/.test(ro.replace(/\/\*[\s\S]*?\*\//g,'')),'run-openai.js reads the key or logs a request');
+  const wf=fs.readFileSync(path.join(ROOT,'.github/workflows/batch.yml'),'utf8');
+  ok(/review_of/.test(wf)&&/options: \[[^\]]*review/.test(wf),'the workflow does not offer the review');
+});
+
 /* ---------- language mix (B1) ---------- */
 t('mix: Cyrillic in English, a Latin word in Ukrainian, one side missing or empty, and a copy are each caught',()=>{
   const c=MIX.scan([{key:'a.cyr',file:'f',en:'Сет done',uk:'Сет'},{key:'a.lat',file:'f',en:'Save',uk:'Save зміни'},
@@ -422,9 +497,9 @@ t('mix: on the real strings, "AI" in a Ukrainian line is a case (the app says Ш
 
 /* ---------- the workflow and the key ---------- */
 const WF=fs.readFileSync(path.join(ROOT,'.github/workflows/batch.yml'),'utf8');
-t('workflow: the key reaches exactly one step, "Run the batch", and is never echoed',()=>{
+t('workflow: the keys (Anthropic, and OpenAI for the second opinion) reach exactly one step, "Run the batch", and are never echoed',()=>{
   const uses=WF.match(/secrets\.[A-Z_]+/g)||[];
-  is(uses,['secrets.ANTHROPIC_BATCH_KEY']);
+  is(uses,['secrets.ANTHROPIC_BATCH_KEY','secrets.OPENAI_API_KEY']);
   const steps=WF.split(/\n      - /); const withKey=steps.filter(s=>/secrets\./.test(s));
   is(withKey.length,1); ok(/^name: Run the batch/.test(withKey[0]),'the key is on another step');
   ok(/ANTHROPIC_API_KEY: \$\{\{ secrets\.ANTHROPIC_BATCH_KEY \}\}/.test(withKey[0]));
@@ -442,7 +517,7 @@ t('workflow: dispatch only, every job (and the alias) on offer, pilot by default
 });
 t('runner: no child process gets the key, and the runner never reads it itself',()=>{
   const src=fs.readFileSync(path.join(ROOT,'scripts/batch/run.js'),'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
-  ok(/delete e\.ANTHROPIC_API_KEY/.test(src),'childEnv does not drop the key');
+  ok(/delete e\.ANTHROPIC_API_KEY/.test(src)&&/delete e\.OPENAI_API_KEY/.test(src),'childEnv does not drop a key');
   ok(!/process\.env\.ANTHROPIC/.test(src),'run.js reads the key');
   ok((src.match(/execFileSync\(/g)||[]).length===1&&/env:childEnv\(\)/.test(src),'a child process with the full environment');
 });
