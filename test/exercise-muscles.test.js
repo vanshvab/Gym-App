@@ -24,7 +24,7 @@
                     traps +305 × 0.5 = +152.5        (+3.11 a week)
      P2 hinges      Romanian Deadlift 42, Deadlift 6               = 48
                     back (lats) −24, erectors +24     (∓0.49 a week)
-     P3 close grip  Bench Press - Close Grip 28: chest +28 target, −14
+     P3 close grip  Bench Press - Close Grip 28 rows, 27.5 sets (one drop row is a mini-set): chest +27.5 target, −13.75
                     assisting (it was assisting before) (+0.57 target a week)
      P4 flies       Cable Fly Crossovers 82: front delt +41      (+0.84)
      P5 presses     Chest Press (Machine) 12 (15 rows; the 3 of 12 May 2025,
@@ -281,6 +281,10 @@ const TITLES={
 const SWAPPED=3;   // Chest Press (Machine), 12 May 2025: 81, 81 and 72 reps at 8, 5 and 9 kg
 const N={};Object.entries(TITLES).forEach(([g,o])=>N[g]=Object.values(o).reduce((a,b)=>a+b,0));
 N.P5-=SWAPPED;
+/* 9 Jun 2025, close grip: 100 × 3, 90 × 5, 80 × 9, then a "dropset" row 50 × 8 — lighter than the set before, so it is
+   that set's mini-set and counts half a set (dropFold, S153): 27 sets and a half, not 28. */
+const FOLDED={P3:0.5};
+Object.keys(FOLDED).forEach(g=>N[g]-=FOLDED[g]);
 const WEEKS=(()=>{const M={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11},w=new Set();
   rowsCsv.slice(1).forEach(r=>{const m=/^(\d+) (\w+) (\d{4})/.exec(r[col('start_time')]||'');if(!m)return;
     const d=new Date(Date.UTC(+m[3],M[m[2]],+m[1])),dow=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-dow);w.add(d.toISOString().slice(0,10))});
@@ -328,13 +332,13 @@ t('Ivan\'s history: the groups he does not log move nothing',()=>{
   ['P9','P10','P11','P12','P13'].forEach(g=>{const before=at1214(()=>withBefore(GROUPS[g],()=>A.volumeOf(A.ST.sessions)));
     is(diff(after,before),{dir:{},ind:{}},g+' ')});
 });
-t('Ivan\'s week: rows add 3.1 sets to the traps, close grip 0.57 target sets to the chest',()=>{
+t('Ivan\'s week: rows add 3.1 sets to the traps, close grip 0.56 target sets to the chest',()=>{
   const before=at1214(()=>withBefore([].concat(...Object.values(GROUPS)),()=>A.volumeOf(A.ST.sessions)));
   const d=diff(after,before), wk=x=>+(x/WEEKS).toFixed(2);
   is(wk(N.P1*0.5),3.11,'P1 alone, traps a week: ');
-  is(wk(d.dir.chest),0.57,'chest target a week: ');
-  is(sorted(d.dir),{abs:-4,chest:28,obliques:4},'all groups, target sets: ');
-  is(sorted(d.ind),{abs:2,back:-34.5,chest:-14,erectors:24,fdelt:47,traps:142},'all groups, assisting sets x 0.5: ');
+  is(wk(d.dir.chest),0.56,'chest target a week: ');
+  is(sorted(d.dir),{abs:-4,chest:27.5,obliques:4},'all groups, target sets: ');
+  is(sorted(d.ind),{abs:2,back:-34.5,chest:-13.75,erectors:24,fdelt:47,traps:142},'all groups, assisting sets x 0.5: ');
 });
 
 console.log('');

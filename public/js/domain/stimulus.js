@@ -113,6 +113,29 @@ function miniStim(s){
   const r=setRIR(s), top=STIM_REPS-(r==null?0:Math.round(r));
   return miniDone(s).reduce((a,m)=>a+Math.max(0,Math.min(+m.reps,top)),0);
 }
+/* An imported drop set. Hevy writes a drop set as a row of its own, marked
+   "dropset", so the file reads 100 × 8, 80 × 6 as two working sets — one set
+   counted twice in volume and in stimulating reps. Here such a row is the
+   mini-set of the set before it, counted by the rules above (half a set, its
+   reps as a mini-set's). Only when it really is a drop: it follows a working
+   set of the same movement at the same or a lower weight (a chain of drops
+   each at or under the row before it). Some of Ivan's 57 "dropset" rows are
+   heavier than the set before them; those stay ordinary sets, as they always
+   counted. Only imported sessions: a drop the logger records is already a
+   mini-set (s.mini). The stored sets are never changed — this is a reading.
+     100 × 8, drop 80 × 6, drop 60 × 6  ->  one set with two mini-sets: 1.5 sets */
+function dropFold(sets,sess){
+  if(!(sess&&sess.imp))return sets||[];
+  const out=[];let lastW=null;
+  (sets||[]).forEach(s=>{
+    const p=out[out.length-1], w=+s.w||0;
+    if(s.drop&&p&&lastW!=null&&w<=lastW&&+s.reps>0){
+      out[out.length-1]=Object.assign({},p,{mini:miniDone(p).concat([{w,reps:+s.reps}])});
+    }else out.push(s);
+    lastW=w;
+  });
+  return out;
+}
 /* { stim, rated, unrated } over any list of sets. A set's mini-sets add
    their stimulating reps to it; they are not sets of their own here. */
 function stimOf(sets){
@@ -127,7 +150,7 @@ function stimOf(sets){
 }
 function sessionStim(sess){
   const out={stim:0,rated:0,unrated:0};
-  ((sess&&sess.entries)||[]).forEach(en=>{const s=stimOf(countedSets(en));out.stim+=s.stim;out.rated+=s.rated;out.unrated+=s.unrated});
+  ((sess&&sess.entries)||[]).forEach(en=>{const s=stimOf(dropFold(countedSets(en),sess));out.stim+=s.stim;out.rated+=s.rated;out.unrated+=s.unrated});
   return out;
 }
 function stimIn(from,to){

@@ -20,7 +20,7 @@ function volumeOf(sessions){
     const ex=exById(en.exId);if(!ex)return;
     if(!exCountsVolume(ex))return;   // cardio and warm-ups are not hypertrophy volume
     /* each set 1, and its mini-sets half a set each, at most 1 more (S153) */
-    const n=sum(workSets(en).map(setVolume));if(!n)return;
+    const n=sum(dropFold(workSets(en),s).map(setVolume));if(!n)return;   /* an imported drop row is its set's mini-set */
     ex.pri.forEach(k=>dir[k]=(dir[k]||0)+n);
     (ex.sec||[]).forEach(k=>ind[k]=(ind[k]||0)+n*IND_SET);
   }));
@@ -241,7 +241,7 @@ function exTrend(exId,lim){
     .sort((a,b)=>a.date<b.date?1:-1).slice(0,lim||18).map(s=>{
       const en=exEntryOf(s,exId),t=topSet(en,s.date);
       return{date:s.date,e1rm:t?t.e1rm:0,e1x:exE1(en,s.date),w:t?t.w:0,reps:t?t.reps:0,rir:t?setRIR(t):null,
-        vol:volOf(en),bsv:exBestSetVol(en),stim:stimOf(en.sets).stim,sets:workSets(en).length,repsTot:sum(workSets(en).map(x=>x.reps||0)),
+        vol:volOf(en),bsv:exBestSetVol(en),stim:stimOf(dropFold(workSets(en),s)).stim,sets:workSets(en).length,repsTot:sum(workSets(en).map(x=>x.reps||0)),
         fail:workSets(en).some(x=>x.fail)};
     }).reverse(),'e1c');
 }
@@ -377,7 +377,7 @@ function exSeries(exId,by,n){
       row.n++;row.sets+=ws.length;
       ws.forEach(x=>{row.reps+=x.reps||0;if((x.w||0)>row.top)row.top=x.w||0;if(row.lo==null||(x.w||0)<row.lo)row.lo=x.w||0});   /* lo: the least help, for an assisted movement */
       row.vol+=volOf(en);row.bsv=Math.max(row.bsv,exBestSetVol(en));
-      const st=stimOf(en.sets);row.stim+=st.stim;row.unrated+=st.unrated;
+      const st=stimOf(dropFold(workSets(en),s));row.stim+=st.stim;row.unrated+=st.unrated;
       const x=exE1(en,s.date),p=row.e1x;
       const mx=(a,b)=>a==null?b:(b==null?a:Math.max(a,b));
       if(!p)row.e1x=x;else{if(exE1Has(x))p.rated=(exE1Has(p)?p.rated:true)&&x.rated;p.full=mx(p.full,x.full);p.bare=mx(p.bare,x.bare)}   /* rated only when every session of the period is */

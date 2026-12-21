@@ -147,6 +147,16 @@ t('the latest tape check-in is the newest day of the tape file',()=>{
   ok(rows[0]&&rows[0].date===days[days.length-1],(rows[0]&&rows[0].date)+' want '+days[days.length-1]);
 });
 
+/* What a movement's rows count as sets, worked out here apart from the app (S153): each working row 1; an imported
+   "dropset" row at the same or a lower weight than the row before is that set's mini-set, half a set, at most one
+   more per set (test/hevy-drop-guard.test.js). */
+function rowSets(sets,sess,work){
+  let n=0,lastW=null,extra=0;
+  (sets||[]).filter(work).forEach(x=>{const w=+x.w||0;
+    if(sess&&sess.imp&&x.drop&&lastW!=null&&w<=lastW&&n>0){if(extra<1){extra+=0.5;n+=0.5}}else{n++;extra=0}
+    lastW=w});
+  return n;
+}
 /* ---------- 6. sessions -> weekly sets per muscle (training.js volumeOf) ---------- */
 t('sets per muscle on every real Monday–Sunday week: direct 1, assisting 0.5, from the catalogue',()=>{
   const weeks={}, bad=[];
@@ -154,7 +164,7 @@ t('sets per muscle on every real Monday–Sunday week: direct 1, assisting 0.5, 
   Object.keys(weeks).forEach(ws=>{
     const dir={},ind={};
     weeks[ws].forEach(s=>(s.entries||[]).forEach(en=>{const ex=A.exById(en.exId);if(!ex||!A.exCountsVolume(ex))return;
-      const n=(en.sets||[]).filter(isWorkRaw).length;if(!n)return;
+      const n=rowSets(en.sets,s,isWorkRaw);if(!n)return;
       ex.pri.forEach(k=>dir[k]=(dir[k]||0)+n);(ex.sec||[]).forEach(k=>{if(!ex.pri.includes(k))ind[k]=(ind[k]||0)+n/2})}));
     const v=A.volumeOf(weeks[ws]);
     Object.keys(A.MUS).forEach(k=>{if((v.dir[k]||0)!==(dir[k]||0)||(v.ind[k]||0)!==(ind[k]||0))bad.push(ws+' '+k+': '+(v.dir[k]||0)+'/'+(v.ind[k]||0)+' want '+(dir[k]||0)+'/'+(ind[k]||0))});

@@ -48,15 +48,27 @@ ok(A.ST.sessions.length===145,'ASSUMPTION BROKEN: the real export imports 145 wo
 
 /* The separate rule: direct work sets per muscle over a list of sessions. */
 const work=x=>!!(x&&x.done&&!x.warm&&!x.odd&&(x.reps>0||x.sec>0||x.km>0));
+/* What a movement's rows count as sets, worked out here apart from the app (S153): each working row 1; an imported
+   "dropset" row at the same or a lower weight than the row before is that set's mini-set, half a set, at most one
+   more per set (test/hevy-drop-guard.test.js). */
+function rowSets(sets,sess,work){
+  let n=0,lastW=null,extra=0;
+  (sets||[]).filter(work).forEach(x=>{const w=+x.w||0;
+    if(sess&&sess.imp&&x.drop&&lastW!=null&&w<=lastW&&n>0){if(extra<1){extra+=0.5;n+=0.5}}else{n++;extra=0}
+    lastW=w});
+  return n;
+}
 function direct(ss){
   const o={};
   ss.forEach(s=>(s.entries||[]).forEach(en=>{const e=A.exById(en.exId);if(!e||!A.exCountsVolume(e))return;
     /* every target muscle takes the set whole: a dip is chest and triceps (S20), a close-grip bench triceps and chest (S24) */
-    const n=(en.sets||[]).filter(work).length;if(n)e.pri.forEach(k=>{o[k]=(o[k]||0)+n})}));
+    const n=rowSets(en.sets,s,work);if(n)e.pri.forEach(k=>{o[k]=(o[k]||0)+n})}));
   return o;
 }
 /* A logged workout opened again as the running one: the same entries, nothing in ST.sessions under its id. */
-const asDraft=s=>Object.assign(JSON.parse(JSON.stringify(s)),{id:'draft-'+s.id});
+/* The running workout was never imported, so its rows are counted as the logger's (imp:null): an imported "dropset" row
+   is folded only in history (dropFold, S153). */
+const asDraft=s=>Object.assign(JSON.parse(JSON.stringify(s)),{id:'draft-'+s.id,imp:null});
 const weekOf=ws=>A.ST.sessions.filter(s=>s.date>=ws&&s.date<A.addDays(ws,7));
 
 t('the week of 22 Dec 2025: triceps 17 direct sets, inside its MRV of 18 — not "past MRV"',()=>{
@@ -80,7 +92,7 @@ t('every real week: each row\'s week figure is its direct sets, and "over" is di
     const ss=weekOf(ws).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0), last=ss[ss.length-1];
     A.ST.sessions.splice(A.ST.sessions.indexOf(last),1);
     try{
-      const want=direct(ss), before=direct(ss.slice(0,-1));
+      const want=direct(ss.slice(0,-1).concat([asDraft(last)])), before=direct(ss.slice(0,-1));
       A.sessMuscleRows(asDraft(last)).forEach(r=>{rows++;
         const L=A.lm(r.k);
         is([r.before,r.after,r.over],[before[r.k]||0,want[r.k]||0,(want[r.k]||0)>L.mrv],ws+' '+r.k+' (before, after, over): ');
@@ -95,7 +107,7 @@ t('the help a muscle gets as a helper is kept, apart: triceps from the week\'s p
      shown beside, never added into the landmark comparison. */
   const ss=weekOf('2025-12-22'), last=ss.sort((a,b)=>a.date<b.date?-1:1)[ss.length-1];
   const ind={};ss.forEach(s=>s.entries.forEach(en=>{const e=A.exById(en.exId);if(!e||!A.exCountsVolume(e))return;
-    const n=en.sets.filter(work).length;(e.sec||[]).forEach(k=>{if(e.pri.indexOf(k)<0)ind[k]=(ind[k]||0)+n*0.5})}));
+    const n=rowSets(en.sets,s,work);(e.sec||[]).forEach(k=>{if(e.pri.indexOf(k)<0)ind[k]=(ind[k]||0)+n*0.5})}));
   A.ST.sessions.splice(A.ST.sessions.indexOf(last),1);
   try{
     const r=A.sessMuscleRows(asDraft(last)).find(x=>x.k==='triceps');
