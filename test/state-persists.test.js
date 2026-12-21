@@ -48,6 +48,14 @@ const CONTROLS=[
    do:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};setSheet();document.querySelector('#p_vis').click();document.querySelectorAll('#scrim .visopt')[1].click();CL().token=null;CL().user=null;closeSheet()",
    read:"({v:visOf(),at:ST.settings.feedVis.at>0})",
    also:x=>is(x,{v:'approve',at:true},'the getter did not read the stored choice')},
+  {name:'one AI feature, Exercise swap, switched off on its own in Settings > Access and privacy > AI (Ivan, 20 Dec: «доступи до AI мають бути… категорії, підкатегорії»)',
+   do:"go('accDet',{k:'swap'});document.querySelector('.swrow[onclick^=\"accFeatS\"]').click()",
+   read:"({on:aiFeatOn('swap'),rec:ST.settings.aiFeat.swap.on,at:ST.settings.aiFeat.swap.at>0,other:aiFeatOn('explain')})",
+   also:x=>is([x.on,x.rec,x.at,x.other],[false,false,true,true],'swap off, stored as a stamped false, the getter reading it, and the other features untouched')},
+  {name:'shared patterns answered yes in Settings > Access and privacy, a stamped decision',
+   do:"go('accDet',{k:'research'});document.querySelector('.swrow[onclick^=\"accResearchS\"]').click()",
+   read:"({on:researchOn(),v:ST.settings.research.v,at:ST.settings.research.at>0})",
+   also:x=>is(x,{on:true,v:'yes',at:true},'the getter did not read the stored yes')},
   {name:'automatic warm-up sets switched off in the profile',
    do:"setAutoWarmS('0')",
    read:"ST.settings.autoWarm"},
@@ -495,6 +503,20 @@ const CONTROLS=[
       "viewSet('compete.seen',addDays(weekStart(today()),-7));NAV=[{screen:'crew',params:{}}];TAB='me';go('compete');document.querySelector('.cp-more').click();CL().token=null;CL().user=null",
    read:"({v:viewOf('compete.all',''),g:cpAllOpen()})",
    also:x=>is(x,{v:'1',g:true},'the screen\'s getter did not read the stored choice')},
+  /* Share your week, the card editor (ui/screen-compete.js, Ivan, 21 Dec: «Я б дав би людині можливість редагувати, поділитися»):
+     style C, the square and the first item switched off, each tapped on the editor itself */
+  {name:'Share your week: style C, the square and one item off, tapped in the card editor',
+   do:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};CPPLANSENT=true;"+
+      "COMPETE={data:{people:[{handle:'ivan',name:'Ivan',me:true,w:[],plan:{}},{handle:'f0',name:'Masha',ava:null,me:false,w:[],plan:{}}]},busy:false,err:false};"+
+      "NAV=[{screen:'crew',params:{}},{screen:'compete',params:{}}];TAB='me';go('cpShare',{w:addDays(weekStart(today()),-7)});"+
+      "document.querySelector('.cps-st[data-st=C]').click();"+
+      "document.querySelector('#view .k-chip[onclick*=square]').click();"+
+      "document.querySelector('.cps-sw .swrow').click();"+
+      "CL().token=null;CL().user=null",
+   read:"({s:viewOf('share.cp.style',''),f:viewOf('share.cp.fmt',''),o:viewOf('share.cp.off',''),g:[cpsStyle(),cpsFmt(),cpsOff().join(',')]})",
+   also:x=>{is([x.s,x.f],['C','square'],'the stored style and format');
+     is(x.o.split(',').length,1,'exactly the one item tapped is off');
+     is(x.g,['C','square',x.o],'the editor\'s getters did not read the stored choices')}},
   /* the workout share sheet on the finish screen (ui/share-card.js): which card, which size, the photo on or off */
   {name:'Share workout: the fun-fact card in 1:1 picked in its sheet, the photo left out',
    do:"NAV=[];if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}"+
