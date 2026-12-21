@@ -226,7 +226,7 @@ function suppSaveCustom(o,id){
     /* a value either way: [] when nothing is said (CLAUDE.md, State) */
     ing:o.ing!==undefined?suppIngList(o.ing):(was&&Array.isArray(was.ing)?was.ing:[]),
     srv:o.srv!==undefined?suppSrv(o.srv):(was&&was.srv?was.srv:null),
-    at:Date.now()});
+    at:stampAt()});
   /* the caffeine row and `caf` are one figure: the row wins when there is one */
   const cg=d.ing.find(x=>x.k==='caffeine'); if(cg)d.caf=Math.round(cg.amt);
   /* `at` on a catalogue item is its timing anchor ('pre', 'bed' …); on a
@@ -498,7 +498,7 @@ function suppUsed(id,n){
     def.si=v<-1?((v%L)+L)%L:v>=L?v%L:v;
     changed=true;
   }
-  if(changed)def.at=Date.now();
+  if(changed)def.at=stampAt();
 }
 function suppNextSite(id){
   const def=suppCustom().find(x=>x.id===id);

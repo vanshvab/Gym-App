@@ -29,7 +29,7 @@ let CPPLANSENT=false;
 function cpShareRec(){const v=ST.settings&&ST.settings.planShare;return v&&typeof v==='object'&&(v.v==='yes'||v.v==='no')?v:null}
 function cpShareOn(){const r=cpShareRec();return!!(r&&r.v==='yes')}
 async function cpShareSet(yes){
-  ST.settings.planShare={v:yes?'yes':'no',at:Date.now()};
+  ST.settings.planShare={v:yes?'yes':'no',at:stampAt()};
   save();CPPLANSENT=false;
   if(!signedIn())return;
   try{await api('consents',{method:'POST',body:{kind:'plan',granted:!!yes,v:'1'}});if(yes)cpPlanPush()}

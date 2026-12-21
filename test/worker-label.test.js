@@ -57,7 +57,10 @@ t('AI fallback sent the request to a host other than Anthropic',async()=>{
     const seen=[];const W=await boot({net:net({claude:bad},seen),env:ENV}),me=W.user('ivan');
     const r=await W.call('POST','food/label',{image:IMG,step:1},me);
     is(r.data.off,true,String(bad));
-    is(seen.map(s=>s.who),['claude'],'Claude '+bad+', and nobody after it: ');
+    /* A bad minute (503, 429) hands the read once to the backup model at
+       Anthropic (Haiku → Sonnet, worker/index.js AI_FALLBACK); our own
+       deadline does not. Nothing ever goes to another host. */
+    is(seen.map(s=>s.who+':'+s.body.model),bad==='hang'?['claude:claude-haiku-5-5']:['claude:claude-haiku-5-5','claude:claude-sonnet-5-5'],'Claude '+bad+', and nobody but Claude after it: ');
   }
 });
 t('the read asks Claude with an Anthropic base64 image block',async()=>{

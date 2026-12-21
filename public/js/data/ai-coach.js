@@ -60,7 +60,7 @@ async function aiWeekly(facts,decs){
   /* The decisions keep the rules' own words: they are what a tap will do. */
   const ai={good:r.good.slice(0,4),bad:r.bad.slice(0,4),focus:r.focus.slice(0,3)};
   const all=weeklyStore(), rec=all[facts.week]||(all[facts.week]={});
-  rec.ai=ai; rec.at=Date.now();
+  rec.ai=ai; rec.at=stampAt();
   save();
   return ai;
 }
