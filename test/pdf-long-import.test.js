@@ -210,8 +210,9 @@ const cases=[
      page as pictures (Ivan, 12 Dec) — test/pdf-scan-import.test.js */
   ['AI switched off for the account: says where to turn it on',PDF,{user:{consent:false}},
     {en:/AI reading is switched off/,uk:/Читання з AI вимкнено/}],
-  ['the day\'s AI budget used up (the breaker): says so',PDF,{env:{AI_DAY_USD_MAX:'0.0000001'}},
-    {en:/reading limit is used up/,uk:/Ліміт читання на сьогодні вичерпано/}],
+  /* a limit says when to come back, never which limit or whose: no provider, budget or breaker */
+  ['the day\'s AI budget used up (the breaker): says to try again later, and nothing of why',PDF,{env:{AI_DAY_USD_MAX:'0.0000001'}},
+    {en:/^(?![\s\S]*(limit|budget|breaker|Anthropic|Claude))[\s\S]*Try again later/,uk:/^(?![\s\S]*(ліміт|бюджет|Anthropic|Claude))[\s\S]*Спробуй пізніше/i}],
 ];
 for(const [name,pdf,o,want] of cases)for(const lang of ['en','uk']){
   const r=await importPdf(lang,pdf,o);

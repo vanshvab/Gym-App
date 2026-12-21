@@ -27,7 +27,9 @@ strings('imp',{
   readingN:     ['Reading {n} of {of}…','Читаю {n} з {of}…'],
   failTitle:    ["Couldn't read it right now","Зараз не вдалося прочитати"],
   why_offline:  ['No connection. Reading needs the internet.',"Немає звʼязку. Для читання потрібен інтернет."],
-  why_limit:    ["Today's reading limit is used up. Try again tomorrow, or build the plan by hand.",'Ліміт читання на сьогодні вичерпано. Спробуй завтра або склади план вручну.'],
+  why_limit:    ["Reading with AI isn't available right now. Try again later, or build the plan by hand.",'Читання з AI зараз недоступне. Спробуй пізніше або склади план вручну.'],
+  /* the column mapper, refused by a limit: when to try again, never why */
+  aiLater:      ["AI can't help with the columns right now. Try again {when}.",'AI зараз не може допомогти зі стовпцями. Спробуй {when}.'],
   why_unset:    ['Reading is not set up on the server yet.','Читання на сервері ще не налаштовано.'],
   why_shape:    ["The reader's answer didn't make sense, so nothing was taken from it.",'Відповідь читача не мала сенсу, тож із неї нічого не взято.'],
   why_down:     ["The reader didn't answer. Try again in a minute.",'Читач не відповідає. Спробуй за хвилину.'],
