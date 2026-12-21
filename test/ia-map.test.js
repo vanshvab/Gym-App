@@ -60,7 +60,7 @@ const SCREEN_OF={
   /* the owner's admin panel (ui/screen-admin.js), drawn by layout-lint's ADM_SCREENS */
   'adm-overview':'admin','adm-people':'adminPeople','adm-person':'adminPerson','adm-why':'adminWhy','adm-export':'adminWhy',
   'adm-data':'adminData','adm-log':'adminLog','adm-places':'adminSec','adm-ai':'adminSec','adm-garmin':'adminSec','adm-sync':'adminSec',
-  'adm-push':'adminSec','adm-row':'setId',
+  'adm-push':'adminSec','adm-row':'setId','adm-stale':'admin','adm-code':'adminCode',
   location:'loc','location-proposed':'loc','search-city':'search','search-country':'search',
   'sheet:location still here':'loc','sheet:location remove':'loc','sheet:settings signed in':'setSheet','sheet:profile signed in':'idSheet',
   /* Settings and its sections, screens since 20 Dec (Ivan: «Попереднє меню тоді не має напевно бути попапом») */

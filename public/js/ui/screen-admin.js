@@ -18,8 +18,9 @@
    Every fetch is logged by the server, so a screen fetches when it is opened
    and at most once a minute while it stays open. */
 
-let ADM_OWNER=null;          // null: not asked yet · false · {until} from /api/me
+let ADM_OWNER=null;          // null: not asked yet · false · {until, email} from /api/me
 let ADM_ASKED=false;
+let ADM_TOK=null;            // the session everything below was asked with
 const ADMC={};               // route → {at, data} | {at, err}
 const ADM_FRESH=60e3;
 let ADMH=null;               // the last health summary {id, handle, data} — drawn and dropped
@@ -31,41 +32,120 @@ const ADM_ERR={'admin.reason':()=>t('admin.err.admin.reason'),'admin.note':()=>t
   'admin.consent':()=>t('admin.err.admin.consent'),'admin.minor':()=>t('admin.err.admin.minor'),
   'admin.log':()=>t('admin.err.admin.log'),'admin.none':()=>t('admin.err.admin.none')};
 
-/* Ask the server once per page whether this account is the owner. */
+/* Everything the panel knows belongs to one session: the owner flag, its hours, the answers, the
+   health summary. Ivan, 21 Dec: signed out and in again on the same page, and the panel still asked
+   him to sign in again — the 404 of the old session was cached, and so was "asked already". So the
+   session token is the key: whenever it is not the one these were asked with (a sign-in, a sign-out,
+   a session the server ended, a fresh code below), all of it is dropped and asked again. One check
+   here covers every door the account changes through, and nothing of it is stored. */
+function admAccount(){
+  const k=typeof signedIn==='function'&&signedIn()?String(CL().token):'';
+  if(k===ADM_TOK)return;
+  ADM_TOK=k;ADM_OWNER=null;ADM_ASKED=false;ADMH=null;ADMR={};
+  Object.keys(ADMC).forEach(function(r){delete ADMC[r]});
+}
+/* Ask the server once per session whether this account is the owner. */
 function admProbe(){
+  admAccount();
   if(ADM_ASKED||typeof signedIn!=='function'||!signedIn())return;
   ADM_ASKED=true;
+  const tok=ADM_TOK;
   api('me').then(function(r){
-    ADM_OWNER=r&&r.owner===true?{until:+r.owner_until||0}:false;
+    if(tok!==ADM_TOK)return;                     // an answer for a session that is gone
+    ADM_OWNER=r&&r.owner===true?{until:+r.owner_until||0,email:String(r.email||'')}:false;
     if(ADM_OWNER)renderBg();
-  }).catch(function(){setTimeout(function(){ADM_ASKED=false},ADM_FRESH)});   // offline: asked again in a minute, not on every draw
+  }).catch(function(){setTimeout(function(){if(tok===ADM_TOK)ADM_ASKED=false},ADM_FRESH)});   // offline: asked again in a minute, not on every draw
 }
-/* The Profile row: nothing at all for anyone but the owner. */
+/* Whole hours this session still opens the panel, or -1 once it no longer does. */
+function admLeft(){
+  const u=ADM_OWNER&&ADM_OWNER.until;
+  return u&&u>Date.now()?Math.floor((u-Date.now())/36e5):-1;
+}
+/* The Admin row: nothing at all for anyone but the owner. Its second line says
+   whether this sign-in still opens the panel, and for how long. */
 function adminRow(){
+  admAccount();
   if(ADM_OWNER===null)setTimeout(admProbe,0);
   if(!ADM_OWNER)return'';
-  return uiList([uiRow({label:t('admin.row'),sub:t('admin.rowSub'),pic:uiPic('lock'),chev:1,onclick:"go('admin')"})]);
+  const h=admLeft();
+  return uiList([uiRow({label:t('admin.row'),rawSub:1,sub:t('admin.rowSub')+' · '+(h<0?t('admin.rowShut'):h<1?t('admin.rowSoon'):t('admin.rowOpen',{h:h})),
+    pic:uiPic('lock'),chev:1,onclick:"go('admin')"})]);
 }
+/* The same row at the top of More, where the owner sees it at once (Ivan, 21 Dec: «дуже заховане»);
+   the one in Settings › Profile stays. */
+function adminTop(){const r=adminRow();return r?uiBlocks([uiStack(r)]):''}
 
-/* One route's answer, fetched when missing or older than a minute. */
+/* One route's answer, fetched when missing or older than a minute. A refusal or
+   a failure is not an answer: it is asked again after a few seconds, not a minute. */
+const ADM_ERR_MS=5e3;
 function admData(route){
-  const c=ADMC[route], fresh=c&&Date.now()-c.at<ADM_FRESH;
+  admAccount();
+  const c=ADMC[route], age=c?Date.now()-c.at:Infinity, fresh=c&&(c.data?age<ADM_FRESH:age<ADM_ERR_MS);
   if(!fresh&&!(c&&c.busy)){
+    const tok=ADM_TOK;
     ADMC[route]=Object.assign({},c||{},{busy:true});
-    api('admin/'+route).then(function(d){ADMC[route]={at:Date.now(),data:d}})
-      .catch(function(e){const c=e&&e.code;ADMC[route]={at:Date.now(),err:c==='admin.none'?'none':e&&e.status===404?'stale':'failed'}})
+    api('admin/'+route).then(function(d){if(tok===ADM_TOK)ADMC[route]={at:Date.now(),data:d}})
+      .catch(function(e){const c=e&&e.code;if(tok===ADM_TOK)ADMC[route]={at:Date.now(),err:c==='admin.none'?'none':e&&e.status===404?'stale':'failed'}})
       .then(function(){renderBg()});
   }
   return c&&c.data?c.data:null;
 }
 function admRetry(route){delete ADMC[route];render()}
+/* The address the code goes to: the one the server holds for the account. */
+function admMail(){return(ADM_OWNER&&ADM_OWNER.email)||CL().email||''}
 /* What stands where a section's numbers will be: loading, or why not. */
 function admWait(route){
   const c=ADMC[route];
+  /* The owner on a session older than 12 hours (A8): one step, a code to his own address, and this
+     same session is swapped for a fresh one — no sign-out, no confirmation in between (Ivan, 21 Dec:
+     «Я нажимаю sign in, воно пропонує sign out»). Anyone else keeps the plain answer. */
+  if(c&&c.err==='stale'&&ADM_OWNER&&admMail())return uiStack('<p class="sm muted">'+esc(t('admin.staleCode',{email:admMail()}))+'</p>',
+    uiBtn(t('admin.sendCode'),'admCodeSend(this)','primary'),'<p class="sm danger" id="adm_cerr" role="status" aria-live="polite"></p>');
   if(c&&c.err==='stale')return uiStack('<p class="sm muted">'+esc(t('admin.stale'))+'</p>',uiBtn(t('admin.signAgain'),'signOutAsk()','ghost'));
   if(c&&c.err==='none')return'<p class="sm muted">'+esc(t('admin.err.admin.none'))+'</p>';
   if(c&&c.err)return uiStack('<p class="sm muted">'+esc(t('admin.failed'))+'</p>',uiBtn(t('admin.again'),"admRetry('"+route+"')",'ghost'));
   return uiWait(t('admin.loading'));
+}
+
+/* ---------- a fresh session for the panel, by a code to the owner's address ----------
+   The 12-hour rule stays whole: the server still checks the age of the session on every
+   request; this only gets a new one the ordinary way (auth/request, auth/verify) and puts it
+   in place of the old, which is then ended. A code that signs into another account is given
+   back unused. Typing is a screen of its own (ui/screen-erase.js does the same); a one-time
+   code that dies in minutes is not kept as a draft. */
+async function admCodeSend(btn,again){
+  const err=$('#adm_cerr');
+  if(err)err.textContent='';
+  try{
+    await uiBusy(btn,()=>api('auth/request',{method:'POST',body:{email:admMail(),lang:LANGUAGE()}}));
+    if(again)toast(t('admin.codeSent'),{kind:'ok'});else go('adminCode');
+  }catch(e){if(err)err.textContent=(e&&e.message?tr(e.message):'')||t('admin.failed')}
+}
+function viewAdminCode(){
+  admAccount();
+  return uiScreen({title:t('admin.codeTitle'),body:uiStack(
+    '<p class="sm muted">'+esc(t('admin.codeLead',{email:admMail()||'…'}))+'</p>',
+    uiField({id:'adm_code',label:t('admin.codeLabel'),mode:'numeric',place:'000000'}),
+    '<p class="sm danger" id="adm_cerr" role="status" aria-live="polite"></p>',
+    uiBtn(t('admin.codeAgain'),'admCodeSend(this,true)','ghost')),
+    bar:uiBtn(t('admin.codeGo'),'admCodeCheck(this)','primary')});
+}
+async function admCodeCheck(btn){
+  const f=$('#adm_code'), err=$('#adm_cerr'), code=f?String(f.value).replace(/\D/g,''):'';
+  const say=m=>{if(err)err.textContent=m};
+  say('');
+  if(code.length!==6)return say(t('admin.codeSix'));
+  const was=CL().token, me=CL().user;
+  let r;
+  try{r=await uiBusy(btn,()=>api('auth/verify',{method:'POST',body:{email:admMail(),code:code}}))}
+  catch(e){return say((e&&e.message?tr(e.message):'')||t('admin.failed'))}
+  const end=tok=>fetch('/api/auth/logout',{method:'POST',headers:{authorization:'Bearer '+tok,'content-type':'application/json'},body:'{}'}).catch(function(){});
+  if(!r||!r.token||!r.user||!me||String(r.user.id)!==String(me.id)){if(r&&r.token)end(r.token);return say(t('admin.codeOther'))}
+  CL().token=r.token;CL().user=r.user;save();
+  if(was)end(was);                               // the old session ends; this phone no longer holds it
+  admAccount();                                  // a new session: the owner flag and every answer asked again
+  toast(t('admin.codeDone'),{kind:'ok'});
+  navBack();
 }
 
 /* ---------- small formatting ---------- */
@@ -119,7 +199,7 @@ function viewAdmin(){
       uiRow({label:t('admin.reports'),pic:uiPic('warn'),value:fmtNum(o.reports.open),chev:1,onclick:'safReports()'}),
       uiRow({label:t('admin.log'),sub:t('admin.logSub'),pic:uiPic('lock'),chev:1,onclick:"go('adminLog')"})
     ],t('admin.sections'));
-    const left=ADM_OWNER&&ADM_OWNER.until?Math.floor((ADM_OWNER.until-Date.now())/36e5):-1;
+    const left=admLeft();
     body=uiStack(tiles,sec,'<p class="muted sm">'+esc(left>=0?t('admin.foot',{h:left}):t('admin.footOld'))+'</p>');
   }
   return uiScreen({title:t('admin.title'),body:body});
@@ -248,6 +328,7 @@ async function admOpen(btn,id,ex){
 
 /* ---------- the health summary, drawn from memory and dropped ---------- */
 function viewAdminData(p){
+  admAccount();
   const id=String((p&&p.id)||'');
   if(!ADMH||ADMH.id!==id)return uiScreen({title:t('admin.hTitle'),body:'<p class="sm muted">'+esc(t('admin.dGone'))+'</p>'});
   const d=ADMH.data;

@@ -16382,5 +16382,75 @@
   "screen": "viewTrain",
   "block": "viewTrain",
   "view": "як є"
+ },
+ "adm-code|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminCode",
+  "block": "adminCode",
+  "view": "новий"
+ },
+ "adm-code|button|Confirm": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminCode",
+  "block": "adminCode",
+  "view": "новий"
+ },
+ "adm-code|button|Send a new code": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminCode",
+  "block": "adminCode",
+  "view": "новий"
+ },
+ "adm-code|textbox|#": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminCode",
+  "block": "adminCode",
+  "view": "новий"
+ },
+ "adm-stale|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "admin",
+  "block": "admin",
+  "view": "як є"
+ },
+ "adm-stale|button|Send code": {
+  "tab": "me",
+  "mode": null,
+  "screen": "admin",
+  "block": "admin",
+  "view": "як є"
+ },
+ "nd-cycle-more|button|Sign in": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "як є"
+ },
+ "nd-more|button|Sign in": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "як є"
+ },
+ "settings|button|Sign in": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "tab-me|button|Sign in": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "як є"
  }
 }

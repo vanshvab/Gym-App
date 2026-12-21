@@ -73,6 +73,7 @@ function viewFor(cur,ob){
     if(cur.screen==='adminData')return viewAdminData(cur.params);
     if(cur.screen==='adminLog')return viewAdminLog(cur.params);
     if(cur.screen==='adminSec')return viewAdminSec(cur.params);
+    if(cur.screen==='adminCode')return viewAdminCode();     // a fresh session for the panel, by a code
     if(cur.screen==='chat'&&CHAT)return viewChat();
     if(cur.screen==='friend')return viewFriend(cur.params);   // a friend's profile (ui/crew-look.js)
     if(cur.screen==='crew'){if(CHAT){CHAT=null;if(crewTab()==='chats')crewQuiet('chats')}}
@@ -243,6 +244,7 @@ function render(){
   /* The first run is one question at a time: no tabs to wander off into. */
   $('#tabbar').style.display=ob||inv||(typeof ageBlocked==='function'&&ageBlocked())?'none':'';
   renderTabs();
+  try{signDot()}catch(e){}           // the red dot on More while signed out (ui/pulse-ui.js)
   /* The running workout follows the lifter to every screen but its own. */
   try{renderWorkoutBar();drawRest();hydratePhotos();vcReveal()}catch(e){}
   try{hydrateAvas()}catch(e){}

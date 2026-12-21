@@ -262,7 +262,7 @@ const ACC_SIGN=CREW_SIGN+"CL().consent={sync:{granted:true,at:Date.parse('2026-1
    the test stand (test/fixtures/admin-replies.json, recorded through test/worker-harness.js over schema.sql) put
    where the screen keeps them for this page's life, so the screens draw their data, not their wait. */
 const ADM_FIX=require('./fixtures/admin-replies.json');
-const ADM_SIGN=CREW_SIGN+"(function(){var f="+JSON.stringify(ADM_FIX)+";ADM_OWNER={until:Date.now()+9*36e5};ADM_ASKED=true;"+
+const ADM_SIGN=CREW_SIGN+"(function(){var f="+JSON.stringify(ADM_FIX)+";ADM_TOK=String(CL().token);ADM_OWNER={until:Date.now()+9*36e5,email:'ivan@example.no'};ADM_ASKED=true;"+
   "['overview','growth','people','locations','sync','ai','garmin','push','access'].forEach(function(k){ADMC[k]={at:Date.now(),data:f[k]}});"+
   "ADMC['people/'+f.person]={at:Date.now(),data:f['people/'+f.person]};ADMH={id:f.person,handle:'olena_k',data:f.health};window.__admP=f.person})();";
 const ADM_P=ADM_FIX.person;
@@ -280,6 +280,9 @@ const ADM_SCREENS=[
   {id:'adm-sync',     go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'sync'}}]"},
   {id:'adm-push',     go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'push'}}]"},
   {id:'adm-row',      go:ADM_SIGN+"NAV=[{screen:'settings'},{screen:'setId'}]"},
+  /* a session past 12 hours: the code to his own address, and the screen it is typed on (Ivan, 21 Dec) */
+  {id:'adm-stale',    go:ADM_SIGN+"ADMC.overview={at:Date.now()+36e5,err:'stale'};NAV=[{screen:'admin'}]"},
+  {id:'adm-code',     go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminCode'}]", input:'#adm_code'},
 ];
 const CREW_SCREENS=[
   /* Settings › Access and privacy signed in: the whole list, AI with the master on and off, the details with the most text */

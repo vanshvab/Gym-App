@@ -2295,6 +2295,10 @@ html[data-pal="classic"][data-theme="light"]{--cy-p:color-mix(in srgb,var(--fg) 
 .badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:5px;
   background:#D93636;color:#fff;font-size:11px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 nav.tabbar button{position:relative}
+/* Not signed in: a red dot, a state (`bad`), on the More tab and the Profile row (ui/pulse-ui.js signDot) */
+.tdot{display:inline-block;flex:none;width:10px;height:10px;border-radius:50%;background:var(--bad)}
+.idsum .tdot{margin-right:8px}
+nav.tabbar .tdot{position:absolute;top:10px;left:50%;margin-left:7px;box-shadow:0 0 0 1px var(--bg)}
 nav.tabbar .badge{position:absolute;top:8px;left:50%;margin-left:6px;box-shadow:0 0 0 1px var(--bg)}   /* a thin ring off the icon (Ivan, 20 Dec: «повинна бути тонша обводка») */
 .metile{position:relative}
 .metile>.badge{position:absolute;top:14px;right:14px}
@@ -3012,6 +3016,8 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
   nav.tabbar.tcap button[aria-current="page"] .tlbl{display:block;margin-left:8px;max-width:120px;overflow:hidden;white-space:nowrap;
     text-overflow:ellipsis;font-size:var(--fs-sm,13px);font-weight:600;line-height:1.2;color:var(--bg)}
   nav.tabbar.tcap .badge{top:2px;margin-left:4px}
+  nav.tabbar.tcap .tdot{top:4px;margin-left:5px}
+  nav.tabbar.tcap button[aria-current="page"] .tdot{left:auto;right:2px;top:0;margin-left:0}
   nav.tabbar.tcap button[aria-current="page"] .badge{left:auto;right:-2px;top:-4px;margin-left:0}
   /* Slate (AREA HUES): in the four areas the pill is the area's hue tinted over the card (20 % dark, 12 % light), with
      the icon and name in the hue itself. More keeps the black / white pill. */
@@ -5162,6 +5168,7 @@ button[aria-busy="true"]:disabled{opacity:1}
   nav.tabbar .tlbl{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   nav.tabbar button[aria-current="page"]{background-color:var(--ctl);color:var(--fg);font-weight:600}
   nav.tabbar .badge{position:static;margin-left:auto;box-shadow:none}
+  nav.tabbar .tdot{position:static;margin-left:auto;box-shadow:none}
   nav.tabbar :focus-visible{outline-offset:-2px}
   /* Hovering a tab is a lighter tint than the tab you are on. */
   nav.tabbar button:not([aria-current="page"]):hover{background-image:linear-gradient(color-mix(in srgb,var(--fg) 4%,transparent),color-mix(in srgb,var(--fg) 4%,transparent))}
