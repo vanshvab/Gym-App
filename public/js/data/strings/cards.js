@@ -14,5 +14,6 @@ strings('cards',{
   rec:        ['Recovery','Відновлення'],
   water:      ['Water','Вода'],
   caf:        ['Caffeine','Кофеїн'],
-  supp:       ['Supplements','Добавки']
+  supp:       ['Supplements','Добавки'],
+  fill:       ['Fill the rest of the day','Добери решту дня']
 });

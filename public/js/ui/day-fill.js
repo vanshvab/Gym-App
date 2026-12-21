@@ -36,8 +36,8 @@ function dfillRowHtml(r,plan,i,last){
   const gs=dfillGText(open&&DFILL_PEND?Object.assign({},r,{g:DFILL_PEND.g,g2:DFILL_PEND.g2}):r);
   const ka=esc(JSON.stringify(r.k)).replace(/"/g,'&quot;');
   let h='<div class="dfr'+(last?' last':'')+(mv?' dfchg':'')+'">'+
-    '<button type="button" class="dfmain" aria-label="'+esc(t('food.fillRowAct',{name:r.name}))+'" onclick="dfillRowSheet('+ka+')">'+
-      '<span class="dfnm">'+esc(r.name)+'</span><span class="dfsb">'+sub+'</span></button>'+
+    '<button type="button" class="dfmain" aria-label="'+esc(t(r.fav?'food.fillRowActFav':'food.fillRowAct',{name:r.name}))+'" onclick="dfillRowSheet('+ka+')">'+
+      '<span class="dfnm">'+esc(r.name)+(r.fav?'<span class="dffav" aria-hidden="true">'+icon('star',13)+'</span>':'')+'</span><span class="dfsb">'+sub+'</span></button>'+
     '<button type="button" class="dfg'+(open?' on':'')+'" aria-label="'+esc(t('food.fillAmount',{g:gs}))+'" aria-expanded="'+open+'" onclick="dfillWheel('+ka+')">'+
       esc(gs)+icon(open?'up':'down',14)+'</button>'+
     /* the chevron opens the same sheet as the row: the same name, out of the tab order */
@@ -95,7 +95,7 @@ function dfillLive(k,g,g2){
 }
 /* Carbs and fat do not decide whether a set is within target; one that comes up
    to 10 % over what is left reads "≈", not "of" (Ivan, 21 Dec: «Ж 26 з 24 · ✓ у
-   межах цілі» read as a contradiction). The same tolerance as the calories, S171. */
+   межах цілі» read as a contradiction). The same tolerance as the calories, S175. */
 const dfillNear=(v,l)=>l>0&&v>l&&v<=l*(1+DFILL_KCAL_TOL);
 function dfillTotHtml(plan){
   const T=plan.tot, L=plan.L;
@@ -105,8 +105,12 @@ function dfillTotHtml(plan){
       (plan.ok?'<span class="dfok">'+icon('check',14)+esc(t('food.fillOk'))+'</span>':'')+'</div>'+
     (plan.ok||!plan.rows.length?'':'<p class="dfnote">'+esc(t('food.fillOffBand'))+'</p>');
 }
+/* The card can be turned off (Ivan, 21 Dec: «ця штука повинна бути опційною… може відключити її, і
+   відповідно їй треба показати, де її потім знову включити»): key 'fill' of the screen cards
+   (ui/card-edit.js) — its eye in Food's edit mode, «Hide this card» in its (i). */
 function dfillCard(d){
   if(d!==today())return'';
+  if(!cardOn('fill')&&!cedOn('food'))return'';
   const plan=dfillPlan(d); if(!plan)return'';
   let h='<div class="card dfcard" id="dfcard"><div class="dfhead"><h3>'+esc(t('food.fillTitle'))+'</h3>'+
     '<button type="button" class="dfib" aria-label="'+esc(t('food.fillHow'))+'" onclick="dfillInfo()">'+uiInfoGlyph()+'</button></div>';
@@ -122,7 +126,7 @@ function dfillCard(d){
     h+='<div class="dfskip"><span>'+esc(t('food.fillSkipped',{n:plan.skips}))+'</span>'+uiBtn(t('food.fillBringBack'),'dfillBringBack()','')+'</div>';
   DFILL_SHOWMV=false;
   if(DFILL_OPEN&&typeof queueMicrotask==='function')queueMicrotask(dfillBind);
-  return h+'</div>';
+  return cardBlock('fill',h+'</div>',{tab:'food'});
 }
 /* The wheel turns: the live line follows; nothing is kept until Done. */
 function dfillBind(){
@@ -193,11 +197,37 @@ function dfillAddAll(){
     action:{label:t('train.undo'),fn:function(){added.forEach(undoAddFood);render()}}});
 }
 function dfillInfo(){
-  /* The rule with today's own numbers: what is left, the band it makes, and the fat of the set shown. */
+  /* The rule with today's own numbers: where the foods come from and over which span (the person may choose it),
+     what is left, the band it makes, and the fat of the set shown. */
   const plan=dfillPlan(today()), L=plan&&plan.L||dfillRemain(today());
-  const p=[t('food.fillInfo1')];
-  if(L)p.push(t('food.fillInfo2',{left:dfillN(L.kcal),lp:dfillN(L.p),lo:dfillN(L.kcal*(1-DFILL_KCAL_TOL)),hi:dfillN(L.kcal*(1+DFILL_KCAL_TOL)),pmin:dfillN(L.p*DFILL_P_MIN)}));
-  if(L&&plan&&plan.ok&&plan.rows&&plan.rows.length)p.push(t('food.fillInfo5',{f:dfillN(plan.tot.f),lf:dfillN(L.f)}));
-  p.push(t('food.fillInfo3'),t('food.fillInfo4'));
-  sheet('<h3>'+esc(t('food.fillHow'))+'</h3>'+uiStack(p.map(function(x){return'<p class="dfinfo">'+esc(x)+'</p>'}).join('')));
+  const ahead=dfillSlots(today(),minsNow()), cs=dfillCands(today(),ahead[0]&&ahead[0].id), W=dfillWindow(today());
+  const nf=cs.filter(function(c){return c.fav}).length, ch=dfillWinOf();
+  const p=[t('food.fillInfo1',{fav:dfillN(nf),often:dfillN(cs.length-nf),share:dfillN(DFILL_REG_SHARE*100),min:dfillN(DFILL_REG_MIN)})];
+  const n={logged:dfillN(W.logged),foods:dfillN(W.foods)};
+  const why=!W.auto?(W.win==='all'?t('food.fillWinMineAll',n):t('food.fillWinMine',Object.assign({n:W.win},n)))
+    :W.win!=='all'?t('food.fillWinAuto',Object.assign({n:W.win},n))
+    :W.total<DFILL_WIN_LOGGED?t('food.fillWinAutoFew',n)
+    :t('food.fillWinAutoAll',Object.assign({minDays:dfillN(DFILL_WIN_LOGGED),minFoods:dfillN(DFILL_WIN_FOODS)},n));
+  const win='<div class="dfwin"><div class="sectitle">'+esc(t('food.fillWinTitle'))+'</div>'+
+    uiChips([['auto',t('food.fillWinA')],['7',t('food.fillWin7')],['14',t('food.fillWin14')],['28',t('food.fillWin28')],['all',t('food.fillWinAll')]],ch,'dfillWinPick')+
+    '<p class="dfinfo dfwhy2">'+esc(why)+'</p></div>';
+  const q=[];
+  if(L)q.push(t('food.fillInfo2',{left:dfillN(L.kcal),lp:dfillN(L.p),lo:dfillN(L.kcal*(1-DFILL_KCAL_TOL)),hi:dfillN(L.kcal*(1+DFILL_KCAL_TOL)),pmin:dfillN(L.p*DFILL_P_MIN)}));
+  if(L&&plan&&plan.ok&&plan.rows&&plan.rows.length)q.push(t('food.fillInfo5',{f:dfillN(plan.tot.f),lf:dfillN(L.f)}));
+  q.push(t('food.fillInfo3'),t('food.fillInfo4'));
+  const para=x=>'<p class="dfinfo">'+esc(x)+'</p>';
+  sheet('<h3>'+esc(t('food.fillHow'))+'</h3>'+uiStack(p.map(para).join('')+win+q.map(para).join('')+
+    (cardOn('fill')?uiBtn(t('food.fillHide'),'dfillHide()',''):'')));
+}
+/* A span chosen in the (i): kept as a value, the card drawn again under the sheet, the sheet with its new reason. */
+function dfillWinPick(v){dfillWinSet(v);haptic('light');render();dfillInfo()}
+/* «Hide this card»: off as a value (ST.settings.cards.fill=false, synced per key), and one line saying where it
+   comes back, with a button that takes the person there — Food's edit mode, where the card waits dimmed
+   with its eye. */
+function dfillHide(){
+  cardSet('fill',false);closeSheet();haptic('light');render();
+  toast(t('food.fillHidden'),{sub:t('food.fillWhereBack'),action:{label:t('food.fillShowWhere'),fn:function(){
+    TAB='food';NAV=[];FDAY=null;cedStart('food');
+    const c=document.getElementById('dfcard');if(c)c.scrollIntoView({block:'center'});
+  }}});
 }

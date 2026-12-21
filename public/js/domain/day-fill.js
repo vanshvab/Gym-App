@@ -16,22 +16,28 @@
                   twice), then calories, then fat and carbohydrate. A set is
                   taken when calories are within ±10 % of what is left and
                   protein is at least 90 % of it. At most 2000 sets of foods
-                  are tried, always in the same order (S171).
+                  are tried, always in the same order (S175).
      a change     the row the person set stays as they set it; if the total
                   leaves the band, the fewest other rows move in 10 g steps
-                  within ½–1½ of their usual portion, protein first (S171).
+                  within ½–1½ of their usual portion, protein first (S175).
      pairs        a vegetable and the fat it is always cooked in are one row (S170).
      roles        protein, fat, vegetable or carbohydrate by where the calories
                   come from (S170), for "Replace with".
      remove       "Remove for today" puts a food aside for 3 days (S170).
      the pack     "Finish the pack" is offered only for a product whose pack
                   size Open Food Facts gave, when what would be left is a scrap:
-                  at most a quarter of the pack and half the usual portion (S172).
+                  at most a quarter of the pack and half the usual portion (S176).
 
    Layer rule: files under domain/ and core/ never touch the DOM. */
 
-const DFILL_DAYS=28;            // @source S170 — the window candidates are read from
-const DFILL_MIN_DAYS=3;         // @source S170 — days a food must have been logged on
+/* The span the foods are read from (Ivan, 21 Dec: «якщо дуже мало даних… використовувати всі дані, які є.
+   Якщо часто і одне те саме, то можна робити вибірку останній там тиждень»; the person may choose it). */
+const DFILL_WINS=[7,14,28];     // @source S177 — the spans Auto tries, shortest first, before all time
+const DFILL_WIN_LOGGED=7;       // @source S177 — Auto takes a span only with this many logged days in it
+const DFILL_WIN_FOODS=8;        // @source S177 — and this many regular foods
+const DFILL_REG_SHARE=0.3;      // @source S177 — a regular food is on 30 % of the span's logged days
+const DFILL_REG_MIN=2;          // @source S177 — and on 2 of them at least
+const DFILL_WIN_CHOICES=['auto','7','14','28','all'];
 const DFILL_MIN_FOODS=6;        // @source S170 — fewer candidates than this: silence
 const DFILL_MIN_KCAL=250;       // @source S170 — less left than this: no card
 const DFILL_LATE_MIN=30;        // @source S170 — a meal counts as ahead until 30 min after its time
@@ -42,15 +48,15 @@ const DFILL_ROLE_F=0.6;         // @source S170 — fat: 60 % of the calories or
 const DFILL_ROLE_VEG=80;        // @source S170 — vegetable or fruit: under 80 kcal per 100 g, carbohydrate first
 const DFILL_SKIP_DAYS=3;        // @source S170 — "Remove for today": today and the next two days
 const DFILL_PART_P=0.5;         // @source S170 — a partial set is shown only with half the protein left
-const DFILL_KCAL_TOL=0.1;       // @source S171 — calories within ±10 % of what is left
-const DFILL_P_MIN=0.9;          // @source S171 — protein at least 90 % of what is left
-const DFILL_STEPS=[0.5,1,1.5];  // @source S171 — the portions a set is built from, of the usual
-const DFILL_MAX_TRIES=2000;     // @source S171 — sets of foods tried, at most
-const DFILL_SLOT_MAX=6;         // @source S171 — candidates per meal the search looks at
-const DFILL_PER_SLOT=3;         // @source S171 — foods in one meal, at most
-const DFILL_STEP_G=10;          // @source S171 — portions and moves are in 10 g
-const DFILL_PACK_LEFT=0.25;     // @source S172 — what would be left: at most a quarter of the pack
-const DFILL_PACK_PORTION=0.5;   // @source S172 — and at most half the usual portion
+const DFILL_KCAL_TOL=0.1;       // @source S175 — calories within ±10 % of what is left
+const DFILL_P_MIN=0.9;          // @source S175 — protein at least 90 % of what is left
+const DFILL_STEPS=[0.5,1,1.5];  // @source S175 — the portions a set is built from, of the usual
+const DFILL_MAX_TRIES=2000;     // @source S175 — sets of foods tried, at most
+const DFILL_SLOT_MAX=6;         // @source S175 — candidates per meal the search looks at
+const DFILL_PER_SLOT=3;         // @source S175 — foods in one meal, at most
+const DFILL_STEP_G=10;          // @source S175 — portions and moves are in 10 g
+const DFILL_PACK_LEFT=0.25;     // @source S176 — what would be left: at most a quarter of the pack
+const DFILL_PACK_PORTION=0.5;   // @source S176 — and at most half the usual portion
 
 /* ---------- small arithmetic ---------- */
 const dfillR=g=>Math.max(DFILL_STEP_G,Math.round(g/DFILL_STEP_G)*DFILL_STEP_G);
@@ -133,30 +139,85 @@ function dfillSkipSet(list){ST.food.fillSkip=Array.isArray(list)?list.slice():[]
 
 /* ---------- the candidates ---------- */
 function dfillMedian(a){const s=a.slice().sort(function(x,y){return x-y}), n=s.length;return n?(n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2):0}
-function dfillCands(d){
-  const from=addDays(d,-(DFILL_DAYS-1)), by={}, mealsOf={};
+/* The span the foods come from: the person's choice (ST.settings.fillWin, 'auto' unless chosen), and Auto
+   takes the shortest of 7, 14 and 28 days that has DFILL_WIN_LOGGED logged days and DFILL_WIN_FOODS regular
+   foods in it, else all time. A food is regular in a span when it is on DFILL_REG_SHARE of its logged days and
+   on DFILL_REG_MIN of them at least. Reads only. */
+function dfillWinOf(){
+  const v=ST.settings&&ST.settings.fillWin;
+  return DFILL_WIN_CHOICES.indexOf(v)>=0?v:'auto';
+}
+function dfillWinSet(v){
+  if(DFILL_WIN_CHOICES.indexOf(v)<0)return;
+  ST.settings.fillWin=v;DFILL_MEMO=null;save();
+}
+/* The diary to day d, read once: per food its entries, and the days anything was logged. */
+function dfillScan(d){
+  const by={}, days={};
+  (ST.food.log||[]).forEach(function(e){
+    if(!e||e.date>d||!(+e.g>0)||!e.per||!macroKnown(e.per.kcal))return;
+    days[e.date]=1;
+    (by[foodKey(e)]=by[foodKey(e)]||[]).push(e);
+  });
+  return{by:by,days:Object.keys(days).sort()};
+}
+const dfillRegN=logged=>Math.max(DFILL_REG_MIN,DFILL_REG_SHARE*logged);
+function dfillSpan(sc,d,w){
+  const from=w==='all'?'':addDays(d,-(w-1));
+  const logged=sc.days.filter(function(x){return x>=from}).length, need=dfillRegN(logged);
+  let foods=0;
+  Object.keys(sc.by).forEach(function(k){
+    const n={};sc.by[k].forEach(function(e){if(e.date>=from)n[e.date]=1});
+    if(Object.keys(n).length>=need-1e-9)foods++;
+  });
+  return{win:w,from:from,logged:logged,foods:foods};
+}
+/* Which span, and why: {win, from, logged, foods, auto, total} — total: the logged days of all time. */
+function dfillWindow(d,sc){
+  sc=sc||dfillScan(d);
+  const ch=dfillWinOf(), total=sc.days.length;
+  if(ch!=='auto')return Object.assign(dfillSpan(sc,d,ch==='all'?'all':+ch),{auto:false,total:total});
+  for(const w of DFILL_WINS){
+    const s=dfillSpan(sc,d,w);
+    if(s.logged>=DFILL_WIN_LOGGED&&s.foods>=DFILL_WIN_FOODS)return Object.assign(s,{auto:true,total:total});
+  }
+  return Object.assign(dfillSpan(sc,d,'all'),{auto:true,total:total});
+}
+/* Where the foods come from (Ivan, 21 Dec: «більше треба, щоб туди йшло і favorites, і продукти, які я
+   використовую, в принципі, дуже часто»): the person's favourites, and the foods regular in the span
+   (dfillWindow). Their usual amount and meal are those of the span; a favourite not in it takes those of its
+   whole history, and one never logged its saved amount and the next meal ahead (`first`). In a meal they are
+   tried favourite first, then by the days logged in the span, then the most recent (dfillRank). */
+function dfillCands(d,first){
+  const sc=dfillScan(d), W=dfillWindow(d,sc), from=W.from, need=dfillRegN(W.logged), mealsOf={};
   const mealOn=function(e){
     const ms=mealsOf[e.date]||(mealsOf[e.date]=foodMeals(e.date));
     return mealOfEntry(e,ms);
   };
-  (ST.food.log||[]).forEach(function(e){
-    if(!e||e.date<from||e.date>d||!(+e.g>0)||!e.per||!macroKnown(e.per.kcal))return;
-    const k=foodKey(e);
-    const c=by[k]||(by[k]={k:k,g:[],days:{},slots:{},meals:{},last:null});
-    c.g.push(+e.g);c.days[e.date]=1;
-    const m=mealOn(e);
-    if(m){c.slots[m]=(c.slots[m]||0)+1;(c.meals[e.date]=c.meals[e.date]||{})[m]=1}
-    if(!c.last||e.date>c.last.date||(e.date===c.last.date&&(e.t||0)>=(c.last.t||0)))c.last=e;
-  });
+  const fav={};
+  (Array.isArray(ST.food.fav)?ST.food.fav:[]).forEach(function(x){if(x&&x.per&&macroKnown(x.per.kcal))fav[foodKey(x)]=x});
+  const top=function(o){let slot=null,best=-1;Object.keys(o).sort().forEach(function(s){if(o[s]>best){best=o[s];slot=s}});return slot};
   const out=[];
-  Object.keys(by).sort().forEach(function(k){
-    const c=by[k], days=Object.keys(c.days).length;
-    if(days<DFILL_MIN_DAYS)return;
-    let slot=null,best=-1;
-    Object.keys(c.slots).sort().forEach(function(s){if(c.slots[s]>best){best=c.slots[s];slot=s}});
-    const e=c.last;
-    out.push({k:k,name:e.name,per:e.per,code:e.code||null,nut:e.nut||null,usual:dfillR(dfillMedian(c.g)),
-      slot:slot,days:days,role:dfillRole(e.per),meals:c.meals,pair:null});
+  Object.keys(sc.by).sort().forEach(function(k){
+    const all=sc.by[k], inW=all.filter(function(e){return e.date>=from}), f=!!fav[k];
+    const dw={};inW.forEach(function(e){dw[e.date]=1});
+    const days=Object.keys(dw).length;
+    if(!f&&days<need-1e-9)return;
+    const src=inW.length?inW:all, slots={}, meals={};
+    let last=null;
+    src.forEach(function(e){
+      const m=mealOn(e);
+      if(m){slots[m]=(slots[m]||0)+1;(meals[e.date]=meals[e.date]||{})[m]=1}
+      if(!last||e.date>last.date||(e.date===last.date&&(e.t||0)>=(last.t||0)))last=e;
+    });
+    out.push({k:k,name:last.name,per:last.per,code:last.code||null,nut:last.nut||null,usual:dfillR(dfillMedian(src.map(function(e){return+e.g}))),
+      slot:top(slots)||first||null,days:days,fav:f,lastD:last.date,role:dfillRole(last.per),meals:meals,pair:null});
+  });
+  Object.keys(fav).sort().forEach(function(k){
+    const x=fav[k];
+    if(sc.by[k]||!(+x.g>0)||!first)return;
+    out.push({k:k,name:x.name,per:x.per,code:x.code||null,nut:x.nut||null,usual:dfillR(+x.g),
+      slot:first,days:0,fav:true,lastD:'',role:dfillRole(x.per),meals:{},pair:null});
   });
   /* A vegetable and the fat it is cooked in, logged in the same meal on at
      least half the vegetable's days (and 3 of them), are one row. */
@@ -190,7 +251,7 @@ function dfillSubsets(list,max){
 }
 /* Rows of a set: one food (and its fat) at a share of its usual portion. */
 function dfillRow(c,slot,m){
-  return{k:c.k,name:c.name,per:c.per,code:c.code,nut:c.nut,usual:c.usual,role:c.role,slot:slot,
+  return{k:c.k,name:c.name,per:c.per,code:c.code,nut:c.nut,usual:c.usual,role:c.role,slot:slot,fav:!!c.fav,
     g:dfillR(c.usual*m),pair:c.pair?{k:c.pair.k,name:c.pair.name,per:c.pair.per,code:c.pair.code,nut:c.pair.nut,usual:c.pair.usual}:null,
     g2:c.pair?c.pair.usual:0};
 }
@@ -238,12 +299,16 @@ function* dfillCombos(per){
     })(0,size);
   }
 }
+/* The order foods are tried in a meal: favourite first, then the days logged, then the most recent. */
+function dfillRank(a,b){
+  return (b.fav?1:0)-(a.fav?1:0)||b.days-a.days||(a.lastD<b.lastD?1:a.lastD>b.lastD?-1:0)||(a.k<b.k?-1:a.k>b.k?1:0);
+}
 /* The search is the one costly step and a draw asks for it on every render:
    the last answer is kept against everything it was computed from. */
 let DFILL_MEMO=null;
 function dfillSearch(cands,slots,L,skip){
   const key=JSON.stringify([slots.map(function(s){return s.id+'@'+s.t}),[L.kcal,L.p,L.c,L.f],Object.keys(skip).sort(),
-    cands.map(function(c){return[c.k,c.usual,c.slot,c.days,c.role,c.per.kcal,c.per.p,c.per.c,c.per.f,c.pair&&c.pair.k]})]);
+    cands.map(function(c){return[c.k,c.usual,c.slot,c.days,c.fav,c.lastD,c.role,c.per.kcal,c.per.p,c.per.c,c.per.f,c.pair&&c.pair.k]})]);
   if(DFILL_MEMO&&DFILL_MEMO.key===key)return DFILL_MEMO.val;
   const val=dfillSearchRun(cands,slots,L,skip);
   DFILL_MEMO={key:key,val:val};
@@ -253,7 +318,7 @@ function dfillSearchRun(cands,slots,L,skip){
   const per=[], used=[];
   slots.forEach(function(s){
     const list=cands.filter(function(c){return c.slot===s.id&&!skip[c.k]})
-      .sort(function(a,b){return b.days-a.days||(a.k<b.k?-1:a.k>b.k?1:0)})
+      .sort(dfillRank)
       /* a fat that is always cooked into a vegetable is not offered on its own */
       .filter(function(c){return!(c.role==='fat'&&cands.some(function(a){return a.pair&&a.pair.k===c.k}))})
       .slice(0,DFILL_SLOT_MAX)
@@ -378,11 +443,11 @@ function dfillPlan(d,o){
   if(!L||L.kcal<DFILL_MIN_KCAL)return null;
   const floor=typeof dayFloor==='function'?dayFloor():0;
   if(floor>0&&L.goal<floor)return null;
-  const cands=dfillCands(d);
-  if(cands.length<DFILL_MIN_FOODS)return null;
   const now=o.now!=null?o.now:minsNow();
   const slots=dfillSlots(d,now);
   if(!slots.length)return null;
+  const cands=dfillCands(d,slots[0].id);
+  if(cands.length<DFILL_MIN_FOODS)return null;
   const skips=dfillSkips(d), skip={};
   skips.forEach(function(x){skip[x.k]=1});
   const s=dfillSearch(cands,slots,L,skip);
@@ -432,7 +497,8 @@ function dfillPreview(k,g,g2){
 function dfillSwaps(plan,k){
   const r=plan.rows.find(function(x){return x.k===k}); if(!r)return[];
   const skip={};dfillSkips().forEach(function(x){skip[x.k]=1});
-  return dfillCands(today()).filter(function(c){
+  const ahead=dfillSlots(today(),minsNow());
+  return dfillCands(today(),ahead[0]&&ahead[0].id).filter(function(c){
     return c.slot===r.slot&&c.role===r.role&&c.k!==k&&!skip[c.k]&&!plan.rows.some(function(y){return y.k===c.k})})
     .map(function(c){
       const n=dfillRow(c,r.slot,1), rows=plan.rows.map(function(y){return y.k===k?n:y});
