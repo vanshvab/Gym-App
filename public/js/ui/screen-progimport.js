@@ -129,7 +129,7 @@ function piConsent(then){
   sheet('<h3>'+esc(t('imp.consentTitle'))+'</h3><p class="muted sm">'+esc(t('imp.consentBody'))+'</p>'+
     uiStack(uiBtn(t('imp.consentYes'),'piConsentYes()','primary'),uiBtn(t('imp.consentNo'),'closeSheet()','ghost')));
 }
-function aiImportSet(on){ST.settings.aiImport={v:!!on,at:Date.now()};save()}
+function aiImportSet(on){ST.settings.aiImport={v:!!on,at:stampAt()};save()}
 function piConsentYes(){aiImportSet(true);closeSheet();const f=window.__piThen;window.__piThen=null;if(f)f()}
 /* job(onStep) → {kind:'program',prog} | {kind:'workouts',…}. */
 function piRun(job){
@@ -270,7 +270,7 @@ function piOpen(i){
    device's older draft (data/sync.js), and the finished import would come
    back to be checked again. */
 function piKeep(){
-  ST.impDraft={at:Date.now(),draft:PIMP&&PIMP.draft||null,wdraft:PIMP&&!PIMP.draft&&PIMP.wdraft||null};
+  ST.impDraft={at:stampAt(),draft:PIMP&&PIMP.draft||null,wdraft:PIMP&&!PIMP.draft&&PIMP.wdraft||null};
   save();
 }
 function piDraftNow(){
