@@ -131,6 +131,91 @@ const OPEN="NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);m.weeks=Math
       const r=await pg.evaluate(()=>({draft:!!ST.draft,jp:ST.sessions[0].jp}));
       ok(!r.draft&&r.jp===undefined,JSON.stringify(r));
     });
+    /* ---------- Ivan, 21 Dec, after the built picture: «додаємо всі покращення перед випуском» ---------- */
+    await t('a card nobody touched writes nothing: one muscle answered, the others are not answered — not "just right"',async()=>{
+      await pg.evaluate(()=>closeSheet());
+      await fin();
+      const ks=await pg.evaluate(()=>[...document.querySelectorAll('.fbk-card')].map(e=>e.dataset.fb));
+      await tapStop('#step-fbk-'+ks[0]+'-pump',1);
+      await pg.evaluate(()=>document.getElementById('finsave').click());await pg.waitForTimeout(400);
+      await pg.click('#jp_skip');await pg.waitForTimeout(500);
+      const r=await pg.evaluate(()=>({fb:ST.sessions[0].fb,rows:(FBRES&&FBRES.rows||[]).map(x=>[x.k,x.pump,x.load])}));
+      ok(JSON.stringify(Object.keys(r.fb))===JSON.stringify([ks[0]]),'only the answered muscle has a record: '+JSON.stringify(r.fb));
+      ok(r.fb[ks[0]].pump===1&&r.fb[ks[0]].load===undefined,'its load untouched stays unanswered: '+JSON.stringify(r.fb[ks[0]]));
+      ks.slice(1).forEach(k=>{const x=r.rows.find(y=>y[0]===k);ok(!x||(x[1]==null&&x[2]==null),k+' read as answered: '+JSON.stringify(x))});
+    });
+    await t('Skip on how it went folds the cards in one tap, writes nothing, and Answer brings them back',async()=>{
+      await pg.evaluate(()=>closeSheet());
+      await fin();
+      await pg.click('#fbk_skip');await pg.waitForTimeout(250);
+      const a=await pg.evaluate(()=>({cards:document.querySelectorAll('.fbk-card').length,skip:ST.draft.fin.fbSkip,fb:ST.draft.fb,
+        lead:document.querySelector('.fbk-lead').textContent,btn:document.getElementById('fbk_skip').textContent}));
+      ok(a.cards===0&&a.skip===true,JSON.stringify(a));
+      ok(JSON.stringify(a.fb)==='{}','nothing written: '+JSON.stringify(a.fb));
+      ok(a.lead==='Skipped — nothing is recorded for a muscle you did not answer.'&&a.btn==='Answer',a.lead+' / '+a.btn);
+      await pg.reload({waitUntil:'load'});await pg.waitForTimeout(700);
+      await P.screen("NAV=[{screen:'finish',params:{}}]",'#fbk');
+      ok(await pg.evaluate(()=>document.querySelectorAll('.fbk-card').length===0),'the skip survives closing the app');
+      await pg.click('#fbk_skip');await pg.waitForTimeout(250);
+      const b=await pg.evaluate(()=>({cards:document.querySelectorAll('.fbk-card').length,skip:ST.draft.fin.fbSkip}));
+      ok(b.cards>=2&&b.skip===false,JSON.stringify(b));
+    });
+    await t('cards only for muscles trained in this session: a movement with no set done brings no card',async()=>{
+      /* the plan's day, with every set of the movements for one muscle left undone */
+      const r=await pg.evaluate(()=>{
+        const d=ST.draft, all=d.entries.map(e=>exById(e.exId).pri[0]);
+        const k=all.find(x=>all.filter(y=>y===x).length===1&&d.entries.filter(e=>exById(e.exId).pri.indexOf(x)>=0).length===1);
+        d.entries.forEach(e=>{if(exById(e.exId).pri.indexOf(k)>=0)e.sets.forEach(s=>{s.done=false})});save();
+        NAV=[{screen:'finish',params:{}}];render();
+        return{k:k,cards:[...document.querySelectorAll('.fbk-card')].map(e=>e.dataset.fb),
+          sec:d.entries.reduce((a,e)=>a.concat(exById(e.exId).sec||[]),[]).filter(x=>!d.entries.some(e=>exById(e.exId).pri.indexOf(x)>=0))}});
+      ok(r.k,'a muscle trained by one movement only');
+      ok(r.cards.indexOf(r.k)<0,r.k+' was not trained and has a card: '+r.cards);
+      r.sec.forEach(x=>ok(r.cards.indexOf(x)<0,x+' only assisted and has a card'));
+      ok(r.cards.length>=1,'the trained ones still do');
+    });
+    await t('what changes next week names each reason with its numbers in plain words',async()=>{
+      await pg.evaluate(()=>{ST.draft=null;const m=ST.mesos.find(x=>x.active);NAV=[];render();
+        FBRES={mesoId:m.id,routine:false,offers:[],rows:[
+          {k:'chest',sore:0,pump:0,load:null,perf:1,pn:4,pd:0,d:1,why:'add'},
+          {k:'back',sore:null,pump:null,load:null,perf:2,pn:4,pd:0,d:0,why:'hard'},
+          {k:'biceps',sore:null,pump:null,load:null,perf:3,pn:4,pd:2,d:0,why:'drop'},
+          {k:'triceps',sore:0,pump:0,load:null,perf:0,pn:3,pd:0,d:0,why:'cap'}]};fbkResSheet()});
+      const rows=await pg.evaluate(()=>[...document.querySelectorAll('.fbk-rrow')].map(r=>[r.querySelector('small').textContent,r.querySelector('.fbk-rv').textContent]));
+      const want=[['Pump weak, no soreness, reps as planned','+1 set'],
+        ['Reps used the whole reserve','no change'],
+        ['Reps short on 2 of 4 sets, once is not a verdict yet','watch'],
+        ['At the ceiling: 12 sets for a muscle or 30 in all in one session, pump weak, no soreness, reps beat the plan','no change']];
+      ok(JSON.stringify(rows)===JSON.stringify(want),JSON.stringify(rows));
+      await pg.evaluate(()=>closeSheet());
+    });
+    await t('"It hurt" opens the joints right under it; one tap names it, stored with the answer and used by the swap',async()=>{
+      await fin();
+      await pg.evaluate(()=>document.getElementById('finsave').click());await pg.waitForTimeout(400);
+      /* a movement not kept earlier in this file (a keep waits for a new run) */
+      const ex=await pg.evaluate(()=>[...document.querySelectorAll('.jp-ex')].map(e=>e.dataset.ex).find(id=>!(ST.learn.dec||{})['jp:'+id]));
+      ok(ex,'a movement with no keep on it');
+      ok(await pg.evaluate(()=>!document.querySelector('.jp-where')),'no picker before "It hurt"');
+      await pg.click('.jp-ex[data-ex="'+ex+'"] button[data-v="2"]');await pg.waitForTimeout(250);
+      const names=await pg.evaluate(id=>[...document.querySelectorAll('.jp-ex[data-ex="'+id+'"] .jp-where .k-chip')].map(b=>b.textContent),ex);
+      ok(JSON.stringify(names)===JSON.stringify(['Shoulder','Elbow','Wrist','Lower back','Hip','Knee']),'joints '+names);
+      await pg.evaluate(id=>[...document.querySelectorAll('.jp-ex[data-ex="'+id+'"] .k-chip')].find(b=>b.textContent==='Knee').click(),ex);await pg.waitForTimeout(200);
+      const a=await pg.evaluate(id=>({j:ST.draft.jpj[id],on:[...document.querySelectorAll('.jp-ex[data-ex="'+id+'"] .k-chip[aria-pressed="true"]')].map(b=>b.textContent)}),ex);
+      ok(a.j==='knee'&&JSON.stringify(a.on)==='["Knee"]',JSON.stringify(a));
+      /* another answer clears it as a value; "It hurt" again, the elbow this time */
+      await pg.click('.jp-ex[data-ex="'+ex+'"] button[data-v="1"]');await pg.waitForTimeout(200);
+      ok(await pg.evaluate(id=>ST.draft.jpj[id]===''&&!document.querySelector('.jp-where'),ex),'"A bit" clears the joint to an empty value');
+      await pg.click('.jp-ex[data-ex="'+ex+'"] button[data-v="2"]');await pg.waitForTimeout(200);
+      await pg.evaluate(id=>[...document.querySelectorAll('.jp-ex[data-ex="'+id+'"] .k-chip')].find(b=>b.textContent==='Elbow').click(),ex);await pg.waitForTimeout(200);
+      await pg.click('#jp_done');await pg.waitForTimeout(600);
+      const r=await pg.evaluate(id=>({jp:ST.sessions[0].jp[id],jpj:ST.sessions[0].jpj,o:FBRES&&FBRES.offers.find(o=>o.exId===id)}),ex);
+      ok(r.jp===2&&r.jpj&&r.jpj[ex]==='elbow','stored with the session: '+JSON.stringify(r));
+      ok(r.o&&r.o.area==='elbow','the offer carries the joint: '+JSON.stringify(r.o));
+      await pg.click('.fbk-offer[data-ex="'+ex+'"] button[data-v="swap"]');await pg.waitForTimeout(300);
+      const inj=await pg.evaluate(id=>injuries().find(x=>(x.off||[]).indexOf(id)>=0),ex);
+      ok(inj&&inj.area==='elbow','the injury it records is the joint named, not a guess: '+JSON.stringify(inj));
+      await pg.evaluate(()=>closeSheet());
+    });
     await t('the Ukrainian has every key the screen uses',async()=>{
       const miss=await pg.evaluate(()=>{const ks=Object.keys(STR).filter(k=>k.indexOf('fbk.')===0);return ks.length<40?['only '+ks.length+' keys']:ks.filter(k=>!STR[k].uk)});
       ok(!miss.length,'no Ukrainian for '+miss);

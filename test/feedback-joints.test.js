@@ -165,5 +165,33 @@ t('"replace" puts the stand-in in every slot that held the movement, and undo pu
   is([m.days[0].slots[0].exId,m.days[1].slots[0].exId],[ex,ex]);
 });
 
+/* ---------- the joint named under "It hurt" (Ivan, 21 Dec: one tap to name it) ---------- */
+t('lower back named on a barbell row: the stand-in is the chest-supported row, which does not load the lower back',()=>{
+  /* Barbell Row's rules' first stand-in is Pendlay Row (erectors among its helpers); Chest Supported Row
+     helps with rear delts, biceps and traps — no erectors, the muscle INJURY_AREAS.back names. */
+  const B=boot(), ex=id('Barbell Row');
+  const last=hist(B,ex,[null,2]);
+  is(B.exById(B.jpOffers(last)[0].to).name,'Pendlay Row','no joint named: the rules\' first');
+  last.jpj={[ex]:'back'};
+  const o=B.jpOffers(last)[0];
+  is([B.exById(o.to).name,o.area],['Chest Supported Row','back']);
+  ok((B.exById(o.to).pri.concat(B.exById(o.to).sec)).indexOf('erectors')<0,'the stand-in spares the erectors');
+});
+t('a joint no stand-in can spare keeps the rules\' first: elbow on a bench press (every press uses the triceps)',()=>{
+  const B=boot(), ex=id('Bench Press');
+  const last=hist(B,ex,[null,2]); last.jpj={[ex]:'elbow'};
+  const o=B.jpOffers(last)[0];
+  is(o.to,B.swapCandidates(ex,{taken:[ex],max:1})[0].id);
+  is(o.area,'elbow','the joint still goes with the offer, for the injury it records');
+});
+t('a joint that is not one of the six, or cleared to an empty value, is no joint',()=>{
+  const B=boot(), ex=id('Barbell Row');
+  is(B.jpArea({jpj:{[ex]:''}},ex),null);
+  is(B.jpArea({jpj:{[ex]:'neckA'}},ex),null,'only the six on the picker');
+  is(B.jpArea({jpj:{[ex]:'knee'}},ex),'knee');
+  is(B.JP_JOINTS,['shoulder','elbow','wrist','back','hip','knee']);
+  B.JP_JOINTS.forEach(a=>ok(B.INJURY_AREAS[a],a+' is an injury area the swap and the profile know'));
+});
+
 console.log('\n'+pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);

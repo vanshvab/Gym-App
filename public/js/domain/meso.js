@@ -811,7 +811,7 @@ function applyFeedback(m,sess){
   ks.forEach(k=>{
     const st=m.mus[k]=m.mus[k]||{strikes:0}, f=fb[k]||{};
     const row={k,sore:f.sore==null?null:f.sore,pump:f.pump==null?null:f.pump,load:f.load==null?null:f.load,
-      perf:perf[k]?perf[k].score:null,d:0,why:'nodata'};
+      perf:perf[k]?perf[k].score:null,pn:perf[k]?perf[k].n:0,pd:perf[k]?perf[k].drops:0,d:0,why:'nodata'};
     out.push(row);
     if(dl){row.why='deload';return}
     /* First time this muscle is trained in the plan: there is no earlier

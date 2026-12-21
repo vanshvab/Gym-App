@@ -80,9 +80,15 @@ function viewFinishBody(d,o){
      21 Dec, variant B: «варіант Б твій подобається»). */
   const ks=plansNextWeek(m,d.week)?feedbackMuscles(sess):[];
   if(ks.length){
-    const perf=perfByMuscle(m,sess);
+    const perf=perfByMuscle(m,sess), skip=!!(d.fin&&d.fin.fbSkip);
+    /* A quiet Skip (Ivan, 21 Dec: under half a minute). A card nobody touched
+       writes nothing: it is "not answered", never the middle stop, so the
+       learning is not pulled towards "just right". Skipped, the cards fold
+       into one line that brings them back. */
     h+='<div class="sectitle">'+esc(t('fin.howWent'))+'</div><div class="fbk" id="fbk">'+
-      '<p class="fbk-lead">'+esc(t('fbk.lead'))+'</p>'+ks.map(k=>fbkCard(k,perf[k],d.fb&&d.fb[k]||{})).join('')+'</div>';
+      '<div class="fbk-top"><p class="fbk-lead">'+esc(t(skip?'fbk.skipped':'fbk.lead'))+'</p>'+
+      '<button type="button" class="fbk-skip" id="fbk_skip" onclick="fbkSkip('+(!skip)+')">'+esc(t(skip?'fbk.answer':'fbk.skip'))+'</button></div>'+
+      (skip?'':ks.map(k=>fbkCard(k,perf[k],d.fb&&d.fb[k]||{})).join(''))+'</div>';
   }
 
   /* Asked here, where the person already is, rather than as a daily form
@@ -199,6 +205,12 @@ function fbkPick(i,el,arg){
   d.fb=d.fb||{}; const f=d.fb[k]=d.fb[k]||{};
   if(f[q]===+i)return;
   f[q]=+i; save();
+  const y=window.scrollY; render(); window.scrollTo(0,y);
+}
+/* Skip: kept as a value on the open workout; what was answered stays answered. */
+function fbkSkip(on){
+  const d=ST.draft; if(!d)return;
+  d.fin=d.fin||{}; d.fin.fbSkip=!!on; save();
   const y=window.scrollY; render(); window.scrollTo(0,y);
 }
 function oddFromFinish(ei,si){

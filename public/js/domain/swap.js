@@ -392,10 +392,31 @@ function jpOffers(sess){
     if(sessMs(sess)<=since)return;
     const n=jpRun(sess,exId,since);
     if(lvl<2&&n<JP_SWAP_RUN)return;
-    const c=swapCandidates(exId,{taken:taken,max:1})[0]; if(!c)return;
-    out.push({exId:exId,lvl:lvl,n:n,to:c.id,why:c.why});
+    const area=jpArea(sess,exId);
+    const c=jpPick(swapCandidates(exId,{taken:taken,max:JP_LOOK}),exId,area); if(!c)return;
+    out.push({exId:exId,lvl:lvl,n:n,to:c.id,why:c.why,area:area});
   });
   return out;
+}
+/* The joint named under "It hurt" (sess.jpj), when it is one the catalogue
+   can steer around: INJURY_AREAS says which muscles load it. */
+const JP_JOINTS=['shoulder','elbow','wrist','back','hip','knee'];
+const JP_LOOK=8;   // @source S146 — stand-ins weighed for one that spares the joint: the rules' order is kept among them
+function jpArea(sess,exId){
+  const a=sess&&sess.jpj&&sess.jpj[exId];
+  return a&&JP_JOINTS.indexOf(a)>=0&&INJURY_AREAS[a]?a:null;
+}
+/* Among the rules' stand-ins (best first), the first that loads the named
+   joint through fewer muscles than the movement it replaces does — elbow pain
+   on a bench press: a fly (no triceps) before a dumbbell press. The muscles
+   the movement is FOR are not counted: a stand-in must train them. With no
+   joint named, or none that spares it, the rules' first. */
+function jpPick(cands,exId,area){
+  if(!cands.length)return null;
+  const A=area&&INJURY_AREAS[area], e=exById(exId); if(!A||!e)return cands[0];
+  const load=x=>{const ex=exById(x.id||x)||{};return((ex.pri||[]).concat(ex.sec||[])).filter(k=>A.pri.indexOf(k)>=0&&(e.pri||[]).indexOf(k)<0).length};
+  const base=load(exId), best=cands.reduce((b,c)=>load(c)<load(b)?c:b,cands[0]);
+  return load(best)<base?best:cands[0];
 }
 /* "Keep it": the answer, stamped. */
 function jpKeep(exId){

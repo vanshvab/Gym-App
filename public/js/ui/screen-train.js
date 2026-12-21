@@ -1600,19 +1600,25 @@ function finishTickFilled(){
 const FBWHY={add:'fbk.wAdd',enough:'fbk.wEnough',intime:'fbk.wIntime',sore:'fbk.wSore',sorehard:'fbk.wSorehard',hard:'fbk.wHard',
   nodata:'fbk.wNodata',drop:'fbk.wDrop',cap:'fbk.wCap',diethold:'fbk.wDiethold',dietcap:'fbk.wDietcap',last:'fbk.wLast',
   recovered:'fbk.wRecovered',heavy:'fbk.wHeavy',joint:'fbk.wJoint'};
-/* The reason a row shows: what was answered, when the answers decided it;
-   the rule's own words, when something measured did (a miss, a ceiling,
-   the diet, the limit). */
+/* The reason a row shows, in plain words with its numbers (Ivan, 21 Dec:
+   "+1 set — pump low, no soreness"): the rule that decided it when it was a
+   rule (a ceiling, the diet, the limit), then what was answered, then the
+   reps as measured against last week. One list, each item whole. */
+/* each answer and measure as its own whole item (one key each) */
+const FBS_PUMP=['fbk.sPump0','fbk.sPump1','fbk.sPump2'], FBS_SORE=['fbk.sSore0','fbk.sSore1','fbk.sSore2','fbk.sSore3'],
+  FBS_LOAD=['fbk.sLoad0','fbk.sLoad1','fbk.sLoad2'], FBS_PERF=['fbk.pr0','fbk.pr1','fbk.pr2'];
 function fbkWhy(r){
   if(r.why==='mrv')return t('fbk.wMrv',{n:r.mrv});
-  if(['add','enough','intime','sore','heavy'].indexOf(r.why)>=0){
-    const a=[];
-    if(r.pump!=null)a.push(t('fbk.sPump'+r.pump));
-    if(r.sore!=null)a.push(t('fbk.sSore'+r.sore));
-    if(r.load!=null)a.push(t('fbk.sLoad'+r.load));
-    if(a.length){const x=a.join(', ');return x.charAt(0).toLocaleUpperCase(LANGUAGE())+x.slice(1)}
-  }
-  return FBWHY[r.why]?t(FBWHY[r.why]):'';
+  const a=[];
+  if(r.why==='cap')a.push(t('fbk.wCap',{m:MUSCLE_DAY_MAX,d:DAY_MAX}));
+  else if(['add','enough','intime','sore','sorehard','hard','heavy','drop'].indexOf(r.why)<0&&FBWHY[r.why])a.push(t(FBWHY[r.why]));
+  if(r.pump!=null&&FBS_PUMP[r.pump])a.push(t(FBS_PUMP[r.pump]));
+  if(r.sore!=null&&FBS_SORE[r.sore])a.push(t(FBS_SORE[r.sore]));
+  if(r.load!=null&&FBS_LOAD[r.load])a.push(t(FBS_LOAD[r.load]));
+  if(r.perf===3)a.push(t('fbk.pr3',{n:r.pd||0,t:r.pn||0}),t('fbk.wOnce'));
+  else if(r.perf!=null&&FBS_PERF[r.perf])a.push(t(FBS_PERF[r.perf]));
+  if(!a.length)return FBWHY[r.why]?t(FBWHY[r.why]):'';
+  const x=a.join(', ');return x.charAt(0).toLocaleUpperCase(LANGUAGE())+x.slice(1);
 }
 
 /* ---------- step 2: a joint that hurt, after Save ----------
@@ -1632,6 +1638,7 @@ function jpAsk(d){
   return order.map(k=>({k:k,ex:by[k]}));
 }
 let JPUPDATE=false;
+const JP_JOINT_KEY={shoulder:'fbk.jt_shoulder',elbow:'fbk.jt_elbow',wrist:'fbk.jt_wrist',back:'fbk.jt_back',hip:'fbk.jt_hip',knee:'fbk.jt_knee'};
 function jpSheet(update){
   const d=ST.draft; if(!d)return;
   if(update!=null)JPUPDATE=!!update;
@@ -1639,18 +1646,30 @@ function jpSheet(update){
   sheet('<h3>'+esc(t('fbk.jTitle'))+'</h3><p class="tiny dim">'+esc(t('fbk.jHint'))+'</p>'+
     '<div class="jp-list">'+jpAsk(d).map(g=>'<div class="jp-group"><span class="tiny dim">'+esc(mn(g.k))+'</span>'+
       g.ex.map(id=>'<div class="jp-ex" data-ex="'+esc(id)+'"><b class="sm">'+esc(exTitle(id))+'</b>'+
-        uiSeg({items:L,cur:jp[id]==null?null:String(jp[id]),act:"jpSet('"+esc(id)+"',{v})",id:'jp-'+id,label:exTitle(id)})+'</div>').join('')+'</div>').join('')+'</div>'+
+        uiSeg({items:L,cur:jp[id]==null?null:String(jp[id]),act:"jpSet('"+esc(id)+"',{v})",id:'jp-'+id,label:exTitle(id)})+
+        /* "It hurt": which joint, one tap, right under it */
+        (jp[id]===2?'<div class="jp-where"><span class="tiny dim">'+esc(t('fbk.jWhere'))+'</span>'+
+          uiChips(JP_JOINTS.map(a=>[a,t(JP_JOINT_KEY[a])]),(d.jpj&&d.jpj[id])||'','jpJoint')+'</div>':'')+'</div>').join('')+'</div>').join('')+'</div>'+
     '<div class="jp-bar">'+uiBtn(t('fbk.jSkip'),'jpDone(false)','',' id="jp_skip"')+uiBtn(t('fbk.jDone'),'jpDone(true)','primary',' id="jp_done"')+'</div>');
 }
 function jpSet(id,v){
   const d=ST.draft; if(!d)return;
-  d.jp=d.jp||{}; d.jp[id]=+v; save(); jpSheet();
+  d.jp=d.jp||{}; d.jp[id]=+v;
+  /* the joint belongs to "it hurt": another answer clears it, as a value */
+  if(+v!==2&&d.jpj&&d.jpj[id])d.jpj[id]='';
+  save(); jpSheet();
+}
+/* The joint named under "It hurt" (Ivan, 21 Dec): the area the swap then
+   steers around and the injury it records (INJURY_AREAS, avoid.js). */
+function jpJoint(a,el){
+  const d=ST.draft, x=el&&el.closest('[data-ex]'), id=x&&x.getAttribute('data-ex'); if(!d||!id||JP_JOINTS.indexOf(a)<0)return;
+  d.jpj=d.jpj||{}; d.jpj[id]=d.jpj[id]===a?'':a; save(); jpSheet();
 }
 /* Skip leaves every movement unasked — never "no pain". */
 function jpDone(keep){
   const d=ST.draft; if(!d)return;
   d.fin=d.fin||{}; d.fin.jpAsked=true;
-  if(!keep||!d.jp||!Object.keys(d.jp).length)d.jp=null;
+  if(!keep||!d.jp||!Object.keys(d.jp).length){d.jp=null;d.jpj=null}
   save(); finishSession(JPUPDATE);
 }
 
@@ -1664,6 +1683,7 @@ function finishSession(update){
   if(d.fin.place==null)d.fin.place=ST.settings.place||'';
   d.fin.place=d.fin.place.trim();ST.settings.place=d.fin.place;
   if(!d.jp)delete d.jp;
+  if(!d.jpj)delete d.jpj;
   const res=commitSession(d,{updateRoutine:!!update});
   /* Refused: nothing was marked off. The draft is left exactly as it was,
      so the lifter can tick what was actually done and save again. */
@@ -1729,7 +1749,7 @@ function fbkOffer(i,v){
   const m=ST.mesos.find(x=>x.id===R.mesoId);
   if(o.pick==='swap'){jpSwapUndo(m,o.was);o.was=null;fbkInjUndo(o)}
   if(v==='swap'){
-    const area=swapArea(o.exId), had=injuries().find(x=>x.area===area);
+    const area=o.area||swapArea(o.exId), had=injuries().find(x=>x.area===area);
     o.inj={area:area,made:!had,had:!!(had&&(had.off||[]).indexOf(o.exId)>=0)};
     exHurts(o.exId,area);o.was=jpSwapPlan(m,o.exId,o.to);
   } else jpKeep(o.exId);

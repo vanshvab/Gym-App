@@ -68,7 +68,7 @@ const SCREEN_OF={
   /* Share workout (Ivan, 15 Dec): the sheet opens over the finish screen and lives where it does */
   'sheet:share workout':'finish',
   /* How it went (Ivan, 21 Dec, variant B): the cards on the finish screen, then the joints and what changes next week */
-  'finish fb':'finish','sheet:joints':'jpSheet','sheet:next week':'fbkResSheet',
+  'finish fb':'finish','finish fb skipped':'finish','sheet:joints':'jpSheet','sheet:next week':'fbkResSheet',
   /* Settings › Access and privacy signed in (Ivan, 20 Dec, variant B; ui/screen-access.js) */
   'acc-list':'access','acc-ai':'accAi','acc-ai-off':'accAi','acc-bodyfat':'accDet','acc-sync':'accDet',
   /* Settings → Tab shortcuts (Ivan, 20 Dec, variant A; ui/tabs.js) */

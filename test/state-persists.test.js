@@ -352,6 +352,12 @@ const CONTROLS=[
    read:"({l:ST.draft.fb.chest.load,p:ST.draft.fb.chest.pump,j:ST.draft.jp[ST.draft.entries[0].exId]})",
    also:x=>is(JSON.stringify(x),JSON.stringify({l:2,p:0,j:1}),'too much, weak, a bit')},
 
+  /* Ivan, 21 Dec, after the built picture: Skip on how it went, and the joint named under "It hurt". */
+  {name:'how it went skipped, and the joint named under "It hurt"',
+   do:"if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}NAV=[{screen:'finish',params:{}}];render();fbkSkip(true);const id=ST.draft.entries[1].exId;jpSet(id,2);document.body.insertAdjacentHTML('beforeend','<div data-ex=\"'+id+'\"><i id=\"jpx\"></i></div>');jpJoint('knee',document.getElementById('jpx'));closeSheet()",
+   read:"({s:ST.draft.fin.fbSkip,j:ST.draft.jpj[ST.draft.entries[1].exId]})",
+   also:x=>is(JSON.stringify(x),JSON.stringify({s:true,j:'knee'}),'skipped, knee')},
+
   /* The view choices. Each of these lived in a `let` at the top of its
      screen file until 7 December, so every one of them was gone the moment
      iOS stopped the app in the background — the same complaint as a

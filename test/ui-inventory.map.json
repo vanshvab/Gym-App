@@ -2885,6 +2885,20 @@
   "block": "ex",
   "view": "як є"
  },
+ "finish fb skipped|button|Answer": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|button|Skip": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
  "finish fb|slider|Back: Load": {
   "tab": "train",
   "mode": "gym",
@@ -11530,7 +11544,49 @@
   "block": "joints",
   "view": "новий"
  },
+ "sheet:joints|button|Elbow": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "jpSheet",
+  "block": "joints",
+  "view": "новий"
+ },
+ "sheet:joints|button|Hip": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "jpSheet",
+  "block": "joints",
+  "view": "новий"
+ },
+ "sheet:joints|button|Knee": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "jpSheet",
+  "block": "joints",
+  "view": "новий"
+ },
+ "sheet:joints|button|Lower back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "jpSheet",
+  "block": "joints",
+  "view": "новий"
+ },
+ "sheet:joints|button|Shoulder": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "jpSheet",
+  "block": "joints",
+  "view": "новий"
+ },
  "sheet:joints|button|Skip": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "jpSheet",
+  "block": "joints",
+  "view": "новий"
+ },
+ "sheet:joints|button|Wrist": {
   "tab": "train",
   "mode": "gym",
   "screen": "jpSheet",

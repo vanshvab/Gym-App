@@ -5,6 +5,9 @@
    as on the picture. */
 strings('fbk',{
   lead:       ['This decides how many sets you do next week.', 'Від цього залежить, скільки сетів буде наступного тижня.'],
+  skip:       ['Skip', 'Пропустити'],
+  skipped:    ['Skipped — nothing is recorded for a muscle you did not answer.', 'Пропущено — для мʼяза без відповіді нічого не записано.'],
+  answer:     ['Answer', 'Відповісти'],
   /* the badge under the muscle's name: performance is measured, not asked */
   reps:       ['Reps: {v}', 'Повтори: {v}'],
   perf0:      ['easier than planned', 'легше, ніж план'],
@@ -32,6 +35,13 @@ strings('fbk',{
   j0:         ['No', 'Ні'],
   j1:         ['A bit', 'Трохи'],
   j2:         ['It hurt', 'Боліло'],
+  jWhere:     ['Where?', 'Де саме?'],
+  jt_shoulder:['Shoulder', 'Плече'],
+  jt_elbow:   ['Elbow', 'Лікоть'],
+  jt_wrist:   ['Wrist', 'Запʼясток'],
+  jt_back:    ['Lower back', 'Поперек'],
+  jt_hip:     ['Hip', 'Таз'],
+  jt_knee:    ['Knee', 'Коліно'],
   jSkip:      ['Skip', 'Пропустити'],
   jDone:      ['Done', 'Готово'],
 
@@ -55,6 +65,13 @@ strings('fbk',{
   sLoad0:     ['load too little', 'навантаження — замало'],
   sLoad1:     ['load just right', 'навантаження — якраз'],
   sLoad2:     ['load too much', 'навантаження — забагато'],
+  /* the reps as measured against last week's same sets */
+  pr0:        ['reps beat the plan', 'повторів більше, ніж за планом'],
+  pr1:        ['reps as planned', 'повтори за планом'],
+  pr2:        ['reps used the whole reserve', 'повтори вийшли тільки ціною запасу'],
+  pr3:        {en:{one:'reps short on {n} of {t} sets',other:'reps short on {n} of {t} sets'},
+               uk:{one:'повторів забракло в {n} сеті з {t}',few:'повторів забракло в {n} сетах з {t}',many:'повторів забракло в {n} сетах з {t}',other:'повторів забракло в {n} сета з {t}'}},
+  wOnce:      ['once is not a verdict yet', 'один раз — ще не висновок'],
   /* the reason when it is the rule's, not an answer */
   wAdd:       ['recovered, and the stimulus is still small', 'відновлення є, стимулу ще мало'],
   wEnough:    ['recovered, and the stimulus is already enough', 'відновлення є, стимулу вже досить'],
@@ -64,7 +81,7 @@ strings('fbk',{
   wHard:      ['the reps cost the whole reserve', 'повтори вийшли тільки ціною запасу'],
   wNodata:    ['no answers — nothing changes', 'немає відповідей — нічого не міняю'],
   wDrop:      ['last week’s reps were not matched. Once is not a verdict yet', 'не вдалось повторити повтори минулого тижня. Один раз — ще не висновок'],
-  wCap:       ['the ceiling of sets per session or per week', 'стеля сетів на сесію або на тиждень'],
+  wCap:       ['at the ceiling: {m} sets for a muscle or {d} in all in one session', 'уперлось у стелю: {m} сетів на мʼяз або {d} усього за сесію'],
   wDiethold:  ['a hard deficit — sets are not added, volume is held', 'сильний дефіцит — сети не додаю, тримаю обʼєм'],
   wDietcap:   ['on a cut the volume does not climb past MAV', 'на сушці обʼєм не росте вище MAV'],
   wLast:      ['last accumulation week — a deload follows', 'останній тиждень накопичення — далі розвантаження'],
@@ -74,7 +91,7 @@ strings('fbk',{
   wMrv:       ['reps not matched twice in a row: this is the limit, about {n} sets a week. Next time a recovery session — half the sets, reps and load', 'двічі поспіль не вдалось повторити повтори: це межа, близько {n} сетів на тиждень. Наступного разу — відновлювальна сесія: половина сетів, повторів і ваги'],
   endNow:     ['Half the muscle groups or more have hit their limit. Time to end accumulation.', 'Уперлась у межу половина груп або більше. Час закінчувати накопичення.'],
   done:       ['Done', 'Готово'],
-  offBit:     {en:{one:'A bit', other:'A bit · {n} in a row'}, uk:{one:'Трохи', few:'Трохи · {n}-й раз', many:'Трохи · {n}-й раз', other:'Трохи · {n}-й раз'}},
+  offBit:     {en:{one:'A bit · {n} in a row', other:'A bit · {n} in a row'}, uk:{one:'Трохи · {n}-й раз', few:'Трохи · {n}-й раз', many:'Трохи · {n}-й раз', other:'Трохи · {n}-й раз'}},
   offHurt:    ['It hurt', 'Боліло'],
   offText:    ['Next time, instead of it — a movement for the same muscles:', 'Наступного разу замість нього — рух на ті самі мʼязи:'],
   keep:       ['Keep', 'Лишити'],
