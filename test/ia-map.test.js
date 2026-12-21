@@ -98,7 +98,9 @@ const SCREEN_OF={
      Sport's own page; a mode in Analytics is Analytics'; Start / Stop, a past session and a mode's history are routes */
   'nd-sport-edit':'viewTrain','nd-sport-gym-edit':'viewTrain','nd-sport-padel':'viewTrain','nd-sport-meditate':'viewTrain',
   'nd-sport-snow':'viewTrain','nd-stats-padel':'viewProg','nd-srun':'srun','nd-srun-done':'srun','nd-slog':'slog',
-  'nd-smhist':'smhist','nd-smode-search':'search'
+  'nd-smhist':'smhist','nd-smode-search':'search',
+  /* Peak for a record (Ivan, 21 Dec): the test day under way is the test day's route */
+  peakTestOn:'peakTest'
 };
 /* Routes ia.md places in the section of a tab rather than in the table of § 8: the section that names the route
    (in backticks) gives its tab. Read from ia.md, so a route the section stops naming loses its place. */
