@@ -83,13 +83,14 @@ const GUARD={};
 const LIB={};
 /* worker/ai-fault.js: what a refusal from Anthropic was, and the owner's letter. */
 const FAULT={};
-const API=new Function('now','uid','crypto','fetch','setTimeout','clearTimeout','AbortController','TextEncoder','aiGuard','aiBudgetWatch','guardLimits','sha256','once','consentGranted','aiFeatOff',
+const API=new Function('now','uid','crypto','fetch','setTimeout','clearTimeout','AbortController','TextEncoder','aiGuard','aiBudgetWatch','guardLimits','aiNewAccount','aiSpentByAge','sha256','once','consentGranted','aiFeatOff',
   'aiMinor','MINOR_SYSTEM','minorScreen','minorSignal','minorLog',
   'aiFault','aiFaultOf','aiKeyAlarm','aiKeyOk',
   SETUP+';return{aiLimits,aiProviders,aiCost,aiRoom,aiAsk,aiHash,aiCall,aiTier}')(
   ()=>Date.now(), ()=>'id'+Math.random(), require('crypto').webcrypto, fakeFetch,
   setTimeout, clearTimeout, AbortController, TextEncoder,
   (...a)=>GUARD.aiGuard(...a), (...a)=>GUARD.aiBudgetWatch(...a), (...a)=>GUARD.guardLimits(...a),
+  (...a)=>GUARD.aiNewAccount(...a), (...a)=>GUARD.aiSpentByAge(...a),
   (...a)=>LIB.sha256Hex(...a), (...a)=>LIB.once(...a),
   /* The person here has consented to AI (the gate itself: test/worker-consent.test.js). */
   async()=>true,

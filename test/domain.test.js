@@ -2087,7 +2087,7 @@ t('body-fat notes are per sex, and say nothing when sex is not stated',()=>{
      on sex are still shown. */
   is(codes('',{kind:'bulk',preset:'rec',weeksIn:10,bf:bf(29)}),[],'no sex: no threshold note');
   is(codes('',{kind:'cut',preset:'rec',weeksIn:3,bf:null}),['noBodyFat'],'but the sex-free notes stay');
-  is(codes('',{kind:'cut',preset:'rec',weeksIn:13,bf:bf(16)}),['cutLong'],'and so does the length of the phase');
+  is(codes('',{kind:'cut',preset:'rec',weeksIn:17,bf:bf(16)}),['cutLong'],'and so does the length of the phase');
   /* And what she is told at low body fat is not the men's sentence. */
   const low=A.dietPhaseFlags({sex:'f',kind:'cut',preset:'rec',weeksIn:3,bf:bf(17)})[0];
   ok(/цикл і кістка/.test(low.p),'the first cost named is the cycle and the bone');
@@ -2141,18 +2141,21 @@ t('the stop fires through the whole engine, and says so',()=>{
 });
 t('a phase says when it has run its course, and where the evidence for that is thin',()=>{
   const codes=o=>A.dietPhaseFlags(Object.assign({sex:'m'},o)).map(f=>f.code), bf=pct=>({pct,ageDays:3});
-  is(codes({kind:'cut',preset:'rec',weeksIn:12,bf:bf(16)}),[]);
-  is(codes({kind:'cut',preset:'rec',weeksIn:13,bf:bf(16)}),['cutLong'],'past twelve weeks');
+  /* Ivan, 21 Dec: a gentle review after 16 weeks of a cut (was 12; S145) */
+  is(codes({kind:'cut',preset:'rec',weeksIn:16,bf:bf(16)}),[]);
+  is(codes({kind:'cut',preset:'rec',weeksIn:17,bf:bf(16)}),['cutLong'],'past sixteen weeks');
   is(codes({kind:'cut',preset:'fast',weeksIn:7,bf:bf(16)}),['fastCutLong'],'an aggressive cut, past six');
   is(codes({kind:'cut',preset:'rec',weeksIn:3,bf:null}),['noBodyFat']);
   is(codes({kind:'cut',preset:'rec',weeksIn:3,bf:bf(9.5)}),['bfLow']);
   is([20,50].map(daysAgo=>codes({kind:'cut',preset:'rec',weeksIn:1,bf:bf(16),lastCut:{weeks:9,daysAgo}})),[['maintShort'],[]],'maintenance for two thirds of the last cut');
   is([14,16].map(p=>codes({kind:'bulk',preset:'rec',weeksIn:10,bf:bf(p)})),[[],['bfHigh']]);
-  is(codes({kind:'bulk',preset:'rec',weeksIn:17,bf:{pct:21,ageDays:60}}),['bfCeiling','bulkReview','bfStale']);
+  /* and after 26 weeks of a bulk (was 16; S145) */
+  is(codes({kind:'bulk',preset:'rec',weeksIn:26,bf:{pct:21,ageDays:60}}),['bfCeiling','bfStale']);
+  is(codes({kind:'bulk',preset:'rec',weeksIn:27,bf:{pct:21,ageDays:60}}),['bfCeiling','bulkReview','bfStale']);
   is(codes({kind:'bulk',preset:'rec',weeksIn:null,bf:null}),[],'no start date and no estimate: nothing is claimed');
   const top=A.dietPhaseFlags({sex:'m',kind:'bulk',preset:'rec',weeksIn:4,bf:bf(21)})[0];
   ok(top.k==='bad'&&/Доказів.*немає/.test(top.p),'the ceiling is called what it is: practical, not physiological');
-  is(A.dietPhaseFlags({sex:'m',kind:'cut',preset:'rec',weeksIn:15,bf:bf(16),sex:'m'})[0].p.slice(-3),'10.','fifteen weeks of cut: ten of maintenance');
+  ok(/\b11\b/.test(A.dietPhaseFlags({sex:'m',kind:'cut',preset:'rec',weeksIn:17,bf:bf(16),sex:'m'})[0].p),'seventeen weeks of cut: about eleven of maintenance (17 × 2/3 = 11.3)');
 });
 
 /* ---------- phases ---------- */

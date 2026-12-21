@@ -140,8 +140,9 @@ function claude(reply, usage, log) {
     return Object.assign(W, { log });
   };
   const fresh = (W, who, daysOld) => W.DB.db.prepare('UPDATE users SET created_at = ? WHERE id = ?').run(Date.now() - daysOld * 86400e3, who.id);
-  const spent = (W, who, usd) => W.DB.db.prepare("INSERT INTO ai_calls (id,user_id,kind,created_at,provider,model,tok_in,tok_out,usd,tier) VALUES (?,?,'import',?,'claude','claude-haiku-5-5',0,0,?,'light')")
-    .run('h' + Math.random(), who.id, Date.now() - 3600e3, usd);
+  /* imports have a pool of their own (worker/ai-guard.js importRoom); the shared new-account pool is the other features' */
+  const spent = (W, who, usd, kind) => W.DB.db.prepare("INSERT INTO ai_calls (id,user_id,kind,created_at,provider,model,tok_in,tok_out,usd,tier) VALUES (?,?,?,?,'claude','claude-haiku-5-5',0,0,?,'light')")
+    .run('h' + Math.random(), who.id, kind || 'explain', Date.now() - 3600e3, usd);
 
   await t('new accounts that fill their shared pool are refused, older accounts are still served, and Ivan gets a letter', async () => {
     const W = await stand();
@@ -164,6 +165,7 @@ function claude(reply, usage, log) {
     const W = await stand();
     const old = W.user('old');
     for (let i = 0; i < 15; i++) { const x = W.user('n' + i); fresh(W, x, 2); spent(W, x, 2) }   // $30 by new accounts
+    for (let i = 0; i < 15; i++) { const x = W.user('ni' + i); fresh(W, x, 2); spent(W, x, 2, 'import') }   // and $30 of their imports
     ok((await explain(W, old, 'b1')).data.text, 'new accounts switched AI off for an older one');
     ok(!W.log.mail.some(m => /breaker/i.test(m.subject)), 'a breaker letter for spending that does not trip it');
     for (let i = 0; i < 13; i++) { const x = W.user('o' + i); spent(W, x, 2) }                    // $26 by older accounts
