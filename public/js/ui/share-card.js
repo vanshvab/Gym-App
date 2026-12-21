@@ -70,6 +70,7 @@ function shareRound(c,x,y,w,h,r){
 /* ---------- the painting ---------- */
 function shareCanvas(spec){
   spec=spec||{};
+  if(spec.kind==='compete')return shareCompeteCanvas(spec);   /* the week card, at the end */
   if(spec.kind)return shareWorkoutCanvas(spec);   /* the workout card, below */
   const col=shareColors();
   const cv=document.createElement('canvas');
@@ -177,6 +178,7 @@ function shareRadar(c,col,axes,y){
    paints, and a card drawn a moment too early comes out in Times. */
 async function shareBlob(spec){
   try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
+  if(spec&&spec.kind==='compete')await shareCpIcon();
   const cv=shareCanvas(spec);
   return await new Promise(function(res){cv.toBlob(res,'image/png')});
 }
@@ -196,7 +198,9 @@ async function shareSend(spec){
   const blob=await shareBlob(spec), name=shareName(spec);
   const file=(typeof File==='function')?new File([blob],name,{type:'image/png'}):null;
   if(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-    try{await navigator.share({files:[file],title:spec.title||'OVERHUMAN'});return'shared'}
+    /* A card that carries words of its own (the week card: the result and the link) sends them with the picture. */
+    const o={files:[file],title:spec.title||'OVERHUMAN'};if(spec.text)o.text=spec.text;
+    try{await navigator.share(o);return'shared'}
     catch(e){if(e&&e.name==='AbortError')return'cancelled'}
   }
   const url=URL.createObjectURL(blob), a=document.createElement('a');
@@ -278,10 +282,12 @@ const SHARE_WHAT_KEY={
 function shareText(L,c,s,x,y,max,align){
   const s0=String(s==null?'':s);s=shareClip(c,s0,max);
   if(s!==s0)L.cut.push(s);
-  const w=c.measureText(s).width, x0=align==='right'?x-w:x;
+  const w=c.measureText(s).width, x0=align==='right'?x-w:align==='center'?x-w/2:x;
   c.textAlign='left';
   c.fillText(s,x0,y);
   if(y>L.bottom+0.5||x0<L.left-0.5||x0+w>L.right+0.5)L.over.push(s);
+  /* the week card notes the ink of every text it draws (its test holds the frame and the gaps) */
+  if(L.boxes){const m=c.measureText(s);L.boxes.push({b:L.blk||'?',s:s,x0:x0-m.actualBoundingBoxLeft,y0:y-m.actualBoundingBoxAscent,x1:x0+m.actualBoundingBoxRight,y1:y+m.actualBoundingBoxDescent})}
   return w;
 }
 /* A number is never cut: it takes a smaller size until it fits (down to
@@ -633,7 +639,9 @@ function shareFinPhotoUse(v){viewSet('share.photo',v);shareFinSheet()}
    so the popup holds no field of its own. */
 function shareFinPick(){
   const inp=document.createElement('input');
-  inp.type='file';inp.accept='image/*';inp.hidden=true;
+  /* 'image/' and '*' apart: test/strings.test.js strips block comments from their opening pair, and that pair inside a
+     string would hide the rest of this file from its scan */
+  inp.type='file';inp.accept='image/'+'*';inp.hidden=true;
   inp.onchange=function(){shareFinPhoto(inp);inp.remove()};
   document.body.appendChild(inp);inp.click();
 }
@@ -644,4 +652,332 @@ function shareFinPhoto(inp){
     if(ST.draft!==d)return;
     finSet('photo',id);viewSet('share.photo','on');renderBg();shareFinSheet();
   }).catch(function(){toast(t('share.photoFail'),{kind:'bad'})});
+}
+
+/* ============================================================
+   THE WEEK CARD (Competition → Share). Ivan, 21 Dec: «Дуже погано і не
+   професійно з share» — the button sent a bare line of text. Then «Я б дав би
+   людині можливість редагувати, поділитися»: keep variant B, refine the others,
+   «B можна теж трошки покращити», and on the editor pictures: «Пробуй.»
+
+   Three styles, each its own look whatever the app's theme (the person picks
+   the look, so it is not the running theme):
+     B  Number  — light: the week's percent large, a bar, the rank pill, the numbers
+     A  Ring    — dark: the ring as the object, the brand signed at the foot
+     C  Poster  — dark blue: the rank set huge, the week under it
+   in the three shapes of SHARE_FMT. Only the sharer's own week is on it: the
+   rank is a number, never a friend's name or picture.
+
+     spec  {kind:'compete', style, fmt, show:{rank,sets,ses,usual,recs,dates},
+            d:{pct, place, usual:'plan'|'usual', from, to, sets:[a,b], ses:[a,b], vs, recs}}
+   Every text goes through shareText / shareNum, so the test reads the same
+   note of anything placed past the margins (cv.shareOverflow).
+   ============================================================ */
+const SHARE_CP_STYLES=['B','A','C'];
+const SHARE_CP_STYLE_KEY={B:'compete.sh.st.B',A:'compete.sh.st.A',C:'compete.sh.st.C'};
+const SHARE_CP_ITEMS=['rank','sets','ses','usual','recs','dates'];
+const SHARE_CP_LINK='overhuman.app';
+/* The palette of each style. The blue is the app's own --hi, dark and light. */
+const SHARE_CP_INK={
+  B:{bg:'#F6F6F8',fg:'#0E0E11',fg2:'#3A3A42',fg3:'#5F5F68',line:'rgba(0,0,0,.08)',tile:'#FFFFFF',hi:'#1F62D6',hi2:'#4C8DFF',track:'rgba(0,0,0,.07)'},
+  A:{bg:'#060608',fg:'#FFFFFF',fg2:'#A4A4AD',fg3:'#8A8A94',line:'rgba(255,255,255,.10)',hi:'#5C9DFF',hi2:'#8DC2FF',hi0:'#2F6BFF',soft:'#CFE2FF'},
+  C:{bg:'#050507',fg:'#FFFFFF',fg2:'rgba(255,255,255,.74)',fg3:'rgba(255,255,255,.66)',line:'rgba(255,255,255,.16)',soft:'#BFD8FF',top:'#1B3FA8',mid:'#0B1640'}
+};
+/* Letter spacing where the canvas has it; a canvas without it draws the caps untracked. */
+function shareTrack(c,px){try{c.letterSpacing=px+'px'}catch(e){}}
+function shareUB(px,w){return SHARE_BRAND.replace('{px}',px).replace('700',w||'800')}
+/* The OH icon, decoded once. */
+let SHARE_CP_ICON=null;
+function shareCpIcon(){
+  if(SHARE_CP_ICON)return Promise.resolve(SHARE_CP_ICON);
+  return new Promise(function(res){
+    const i=new Image();i.onload=function(){SHARE_CP_ICON=i;res(i)};i.onerror=function(){res(null)};i.src='icon-180.png';
+  });
+}
+/* A fine grain over the colour, so a gradient does not band on a phone. Seeded: the same card every time. */
+function shareGrain(c,W,H,a){
+  const n=document.createElement('canvas');n.width=n.height=128;
+  const g=n.getContext('2d'),im=g.createImageData(128,128);let s=7;
+  for(let i=0;i<im.data.length;i+=4){s=(s*16807)%2147483647;const v=s%255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}
+  g.putImageData(im,0,0);
+  c.save();c.globalAlpha=a;c.globalCompositeOperation='overlay';c.fillStyle=c.createPattern(n,'repeat');c.fillRect(0,0,W,H);c.restore();
+}
+/* The week's dates, short: «14–20 груд.», «28 Dec – 3 Jan». */
+function shareCpDates(a,b){
+  const da=new Date(a+'T00:00:00'), db=new Date(b+'T00:00:00');
+  const dm=d=>d.toLocaleDateString(LOC(),{day:'numeric',month:'short'});
+  if(da.getMonth()===db.getMonth())return da.getDate()+'–'+dm(db);
+  return dm(da)+' – '+dm(db);
+}
+/* What the card holds, in words: the numbers of the items that are shown. */
+function shareCpBits(spec){
+  const d=spec.d, sh=spec.show||{};
+  const on=k=>sh[k]!==false;
+  const items=[];
+  if(on('sets'))items.push([t('compete.sh.i.sets'),fmtNum(d.sets[0])+'/'+fmtNum(d.sets[1])]);
+  if(on('ses'))items.push([t('compete.sh.i.ses'),fmtNum(d.ses[0])+'/'+fmtNum(d.ses[1])]);
+  if(on('usual')&&d.vs!=null)items.push([t('compete.sh.c.usual'),uiSigned(d.vs)+'%']);
+  return{items,place:d.place,rank:on('rank')&&d.place>=1&&d.place<=3,recs:on('recs')&&d.recs>0,dates:on('dates'),
+    of:t(d.usual==='usual'?'compete.sh.ofUsual':'compete.sh.ofPlan'),pct:fmtNum(d.pct),
+    rankTxt:t('compete.sh.rank',{n:d.place}),when:shareCpDates(d.from,d.to),recTxt:t('compete.sh.recs',{n:d.recs})};
+}
+function shareCpStar(c,x,y,r,fill){c.fillStyle=fill;shareStar(c,x,y,r)}
+function shareCompeteCanvas(spec){
+  const fmt=SHARE_FMT[spec.fmt]?spec.fmt:'post', W=SHARE_FMT[fmt][0], H=SHARE_FMT[fmt][1];
+  const style=SHARE_CP_STYLES.indexOf(spec.style)>=0?spec.style:'B';
+  spec.fmt=fmt;spec.style=style;
+  const cv=document.createElement('canvas');
+  cv.width=W*SHARE_SCALE;cv.height=H*SHARE_SCALE;
+  const c=cv.getContext('2d');c.scale(SHARE_SCALE,SHARE_SCALE);c.textBaseline='alphabetic';
+  const M=SHARE_CP_M;
+  /* A big digit is placed by its ink, so its pen may start a few points left of the frame (its side
+     bearing): the margins here are the pen's; the ink's frame is held by the test through shareBoxes. */
+  const L={left:M-12,right:W-M+1,top:M,bottom:H-M+1,over:[],cut:[],boxes:[]};
+  const b=shareCpBits(spec), icon=spec.icon||SHARE_CP_ICON;
+  if(style==='A')shareCpRing(L,c,W,H,fmt,b,icon);
+  else if(style==='C')shareCpPoster(L,c,W,H,fmt,b,icon);
+  else shareCpNumber(L,c,W,H,fmt,b,icon);
+  shareTrack(c,0);
+  cv.shareOverflow=L.over;cv.shareCut=L.cut;cv.shareBoxes=L.boxes;cv.shareW=W;cv.shareH=H;
+  return cv;
+}
+/* ---------- the week card's geometry ----------
+   Every card is laid out from measured type, not from guessed offsets: a text is placed by
+   the top of its capitals, so a block starts where its letters start. The frame is the same
+   on every side — SHARE_CP_M from each edge to the ink — and every block is noted with its
+   ink box (L.boxes, by block name in L.blk), so the test can hold the frame, the gaps
+   between blocks, the foot at the foot and the head at the head on every card. */
+const SHARE_CP_M=28;
+function shareCpBox(L,x0,y0,x1,y1){if(L.boxes)L.boxes.push({b:L.blk||'?',x0:x0,y0:y0,x1:x1,y1:y1})}
+/* the height of the capitals, and of what hangs under the line, in the font set now */
+function shareCpCap(c){return c.measureText('H').actualBoundingBoxAscent}
+function shareCpDesc(c,s){return c.measureText(s||'gjpqy').actualBoundingBoxDescent}
+/* A text placed by the top of its capitals; returns its advance width and baseline. */
+function shareCpT(L,c,s,x,top,max,align){
+  const y=top+shareCpCap(c);
+  const w=shareText(L,c,s,x,y,max,align);
+  return{w:w,y:y};
+}
+/* A number that may take a smaller size to fit, placed by the top of its capitals at its FULL size. */
+function shareCpN(L,c,s,x,top,max,align){
+  const y=top+shareCpCap(c);
+  const w=shareNum(L,c,s,x,y,max,align);
+  return{w:w,y:y};
+}
+/* The head of B and C: the OH icon and the wordmark on the left, the week's dates on the right,
+   all on the icon's middle line. */
+function shareCpHead(L,c,W,size,ink,dates,when,dateInk,icon){
+  const M=SHARE_CP_M, mid=M+size/2;
+  L.blk='head';
+  if(icon){c.save();shareRound(c,M,M,size,size,size*0.24);c.clip();c.drawImage(icon,M,M,size,size);c.restore()}
+  shareCpBox(L,M,M,M+size,M+size);
+  c.fillStyle=ink;c.font=shareUB(size*0.46,'700');
+  const ww=shareCpT(L,c,'OVERHUMAN',M+size+8,mid-shareCpCap(c)/2,150).w;
+  if(dates){shareTrack(c,1);c.fillStyle=dateInk;c.font=shareFont(10.5,700);
+    shareCpT(L,c,when.toUpperCase(),W-M,mid-shareCpCap(c)/2,W-2*M-size-8-ww-16,'right');shareTrack(c,0)}
+  return M+size;
+}
+/* The foot of B and C: the records on the left, the address on the right, the address's ink
+   ending exactly the frame's width above the bottom edge. Returns the top of its capitals. */
+function shareCpFoot(L,c,W,H,ink,recs,recTxt,recInk,star){
+  const M=SHARE_CP_M;
+  L.blk='foot';
+  c.font=shareFont(11.5,700);
+  const base=H-M-shareCpDesc(c,SHARE_CP_LINK), top=base-shareCpCap(c);
+  c.fillStyle=ink;shareText(L,c,SHARE_CP_LINK,W-M,base,130,'right');
+  const lw=c.measureText(SHARE_CP_LINK).width;
+  if(recs){c.font=shareFont(11.5,600);
+    shareCpStar(c,M+5,top+shareCpCap(c)/2,5,star);shareCpBox(L,M,top,M+10,top+10);
+    c.fillStyle=recInk;shareText(L,c,recTxt,M+15,base,W-2*M-15-lw-16)}
+  return top;
+}
+/* The pill with a star: the rank. Its box is the pill. */
+function shareCpPill(L,c,x,y,h,txt,bg,fg,star){
+  c.font=shareFont(h>=30?13:12,700);
+  const w=Math.min(c.measureText(txt).width,L.right-x-44)+44;
+  c.fillStyle=bg;shareRound(c,x,y,w,h,h/2);c.fill();shareCpBox(L,x,y,x+w,y+h);
+  shareCpStar(c,x+17,y+h/2,7,star);
+  c.fillStyle=fg;shareCpT(L,c,txt,x+30,y+(h-shareCpCap(c))/2,w-40);
+}
+/* B — Number. Ivan's favourite and the default: the week's percent large, the bar, the rank pill,
+   the numbers on a white card, the records and the address at the foot. The blocks keep their
+   4:5 order and spacing in every shape; the group sits in the middle of the room between head and foot. */
+const SHARE_CP_B={story:{num:104,g:18,pill:30,stat:64,room:28},post:{num:92,g:14,pill:30,stat:64,room:24},square:{num:70,g:9,pill:28,stat:52,room:16}};
+function shareCpNumber(L,c,W,H,fmt,b,icon){
+  const k=SHARE_CP_INK.B, P=SHARE_CP_B[fmt], M=SHARE_CP_M;
+  c.fillStyle=k.bg;c.fillRect(0,0,W,H);
+  const g=c.createRadialGradient(W+20,-30,10,W+20,-30,W*1.1);g.addColorStop(0,'rgba(31,98,214,.16)');g.addColorStop(1,'rgba(31,98,214,0)');
+  c.fillStyle=g;c.fillRect(0,0,W,H);shareGrain(c,W,H,.05);
+  const top=shareCpHead(L,c,W,24,k.fg,b.dates,b.when,k.fg3,icon)+P.room;
+  const bot=shareCpFoot(L,c,W,H,k.fg,b.recs,b.recTxt,k.fg2,k.hi)-P.room;
+  /* the heights, measured */
+  c.font=shareFont(11,800);const hLab=shareCpCap(c);
+  c.font=shareUB(P.num);const hNum=shareCpCap(c);
+  c.font=shareFont(16,500);const hOf=shareCpCap(c)+shareCpDesc(c,b.of);
+  const parts=[['label',hLab,P.g],['pct',hNum,P.g],['of',hOf,P.g+2],['bar',8,P.g+6]];
+  if(b.rank)parts.push(['rank',P.pill,P.g+8]);
+  if(b.items.length)parts.push(['stats',P.stat,0]);
+  parts[parts.length-1][2]=0;
+  const total=parts.reduce((a,p)=>a+p[1]+p[2],0);
+  let y=top+Math.max(0,(bot-top-total)/2);
+  const pct=Math.min(100,Math.max(0,+String(b.pct).replace(/\D/g,'')||0));
+  parts.forEach(function(p){
+    L.blk=p[0];
+    if(p[0]==='label'){shareTrack(c,1.8);c.fillStyle=k.hi;c.font=shareFont(11,800);shareCpT(L,c,t('compete.sh.myWeek').toUpperCase(),M,y,W-2*M);shareTrack(c,0)}
+    if(p[0]==='pct'){c.fillStyle=k.fg;c.font=shareUB(P.num);
+      /* the ink of the first digit on the frame's line: a big digit carries its own side bearing */
+      const lb=c.measureText(b.pct).actualBoundingBoxLeft;
+      c.font=shareUB(Math.round(P.num*0.43));const pw=c.measureText('%').width+1;
+      c.font=shareUB(P.num);c.fillStyle=k.fg;
+      const n=shareCpN(L,c,b.pct,M+lb,y,W-2*M-lb-pw-4);
+      c.font=shareUB(Math.round(P.num*0.43));c.fillStyle=k.hi;shareCpT(L,c,'%',M+lb+n.w+4,y,pw+1)}
+    if(p[0]==='of'){c.fillStyle=k.fg2;c.font=shareFont(16,500);shareCpT(L,c,b.of,M,y,W-2*M)}
+    if(p[0]==='bar'){c.fillStyle=k.track;shareRound(c,M,y,W-2*M,8,4);c.fill();shareCpBox(L,M,y,W-M,y+8);
+      const bw=Math.max(8,(W-2*M)*pct/100);
+      const bg=c.createLinearGradient(M,0,M+bw,0);bg.addColorStop(0,k.hi);bg.addColorStop(1,k.hi2);
+      c.fillStyle=bg;shareRound(c,M,y,bw,8,4);c.fill()}
+    if(p[0]==='rank')shareCpPill(L,c,M,y,P.pill,b.rankTxt,k.fg,'#FFFFFF','#7FB0FF');
+    if(p[0]==='stats'){const sh=P.stat;
+      c.save();c.shadowColor='rgba(16,24,40,.10)';c.shadowBlur=18;c.shadowOffsetY=6;c.fillStyle=k.tile;shareRound(c,M,y,W-2*M,sh,16);c.fill();c.restore();
+      shareCpBox(L,M,y,W-M,y+sh);
+      const cw=(W-2*M)/b.items.length;
+      c.font=shareUB(18);const hn=shareCpCap(c);c.font=shareFont(9,700);const hl=shareCpCap(c);
+      const y0=y+(sh-hn-8-hl)/2;
+      b.items.forEach(function(it,i){const x=M+i*cw;
+        if(i){c.fillStyle=k.line;c.fillRect(x,y+14,1,sh-28)}
+        c.fillStyle=k.fg;c.font=shareUB(18);shareCpN(L,c,it[1],x+cw/2,y0,cw-16,'center');
+        shareTrack(c,1);c.fillStyle=k.fg3;c.font=shareFont(9,700);shareCpT(L,c,it[0].toUpperCase(),x+cw/2,y0+hn+8,cw-12,'center');shareTrack(c,0);
+      });
+    }
+    y+=p[1]+p[2];
+  });
+  if(y>bot+P.room-8)L.over.push('B: the blocks run into the foot');
+}
+/* A — Ring. Tracked caps over a hairline at the head, the ring with its glow in the middle, the
+   numbers in columns, then the records, and the brand signed at the foot with the address. */
+const SHARE_CP_A={story:{r:118,num:20,g:26},post:{r:92,num:20,g:20},square:{r:70,num:17,g:12}};
+function shareCpRing(L,c,W,H,fmt,b,icon){
+  const k=SHARE_CP_INK.A, P=SHARE_CP_A[fmt], M=SHARE_CP_M, fs=18, pct=Math.min(100,Math.max(0,+String(b.pct).replace(/\D/g,'')||0));
+  /* first the places, measured; then the painting */
+  c.font=shareFont(10.5,700);const headLine=M+shareCpCap(c)+12;
+  const fy=H-M-fs, footLine=fy-14;
+  let y=footLine-P.g, recY=null, statY=null;
+  c.font=shareFont(11.5,600);const hRec=shareCpCap(c);
+  if(b.recs){y-=hRec;recY=y;y-=16}
+  c.font=shareUB(P.num);const hn=shareCpCap(c);c.font=shareFont(9.5,700);const hl=shareCpCap(c);
+  if(b.items.length){y-=1+14+hl+9+hn;statY=y;y-=P.g}
+  c.font=shareFont(12,800);const hr=b.rank?shareCpCap(c)+22:0;
+  const zoneT=headLine+P.g, zoneB=y;
+  const r=Math.max(30,Math.min(P.r,(zoneB-zoneT-hr)/2.14)), lw=Math.max(8,r*0.13);
+  const ringH=2*r+lw, y0=zoneT+Math.max(0,(zoneB-zoneT-ringH-hr)/2), cx=W/2, cy=y0+ringH/2;
+  /* the ground: black, the ring's glow, a shade at the foot, the grain */
+  c.fillStyle=k.bg;c.fillRect(0,0,W,H);
+  let g=c.createRadialGradient(cx,cy,r*0.2,cx,cy,r*2.6);g.addColorStop(0,'rgba(64,128,255,.30)');g.addColorStop(.45,'rgba(40,80,200,.10)');g.addColorStop(1,'rgba(0,0,0,0)');
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  g=c.createLinearGradient(0,H*.7,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.5)');c.fillStyle=g;c.fillRect(0,0,W,H);
+  shareGrain(c,W,H,.06);
+  /* the head: label and dates on one line, the hairline under it */
+  L.blk='head';
+  shareTrack(c,1.6);c.font=shareFont(10.5,700);c.fillStyle=k.fg3;
+  const lab=shareCpT(L,c,t('compete.sh.myWeek').toUpperCase(),M,M,W/2-M);
+  if(b.dates){shareTrack(c,1);shareCpT(L,c,b.when.toUpperCase(),W-M,M,W-2*M-lab.w-16,'right')}
+  shareTrack(c,0);
+  c.fillStyle=k.line;c.fillRect(M,headLine,W-2*M,1);c.fillRect(M,footLine,W-2*M,1);
+  /* the foot: the icon's bottom on the frame, the wordmark and the address on its middle */
+  L.blk='foot';
+  if(icon){c.save();shareRound(c,M,fy,fs,fs,fs*0.24);c.clip();c.drawImage(icon,M,fy,fs,fs);c.restore()}
+  shareCpBox(L,M,fy,M+fs,fy+fs);
+  c.fillStyle='#F5F5F7';c.font=shareUB(fs*0.46,'700');shareCpT(L,c,'OVERHUMAN',M+fs+8,fy+fs/2-shareCpCap(c)/2,150);
+  c.fillStyle=k.fg3;c.font=shareFont(11,600);shareCpT(L,c,SHARE_CP_LINK,W-M,fy+fs/2-shareCpCap(c)/2,130,'right');
+  if(recY!=null){L.blk='recs';c.font=shareFont(11.5,600);
+    shareCpStar(c,M+5,recY+hRec/2,5,k.hi);shareCpBox(L,M,recY+hRec/2-5,M+10,recY+hRec/2+5);c.fillStyle=k.fg2;shareCpT(L,c,b.recTxt,M+15,recY,W-2*M-15)}
+  if(statY!=null){L.blk='stats';
+    const cw=(W-2*M)/b.items.length;c.fillStyle=k.line;c.fillRect(M,statY,W-2*M,1);shareCpBox(L,M,statY,W-M,statY+1);
+    b.items.forEach(function(it,i){const x=M+i*cw;
+      shareTrack(c,1.2);c.fillStyle=k.fg3;c.font=shareFont(9.5,700);shareCpT(L,c,it[0].toUpperCase(),x,statY+15,cw-10);shareTrack(c,0);
+      c.fillStyle=k.fg;c.font=shareUB(P.num);shareCpN(L,c,it[1],x,statY+15+hl+9,cw-10)})}
+  L.blk='ring';
+  c.lineWidth=lw;c.strokeStyle='rgba(255,255,255,.07)';c.beginPath();c.arc(cx,cy,r,0,7);c.stroke();
+  const a0=-Math.PI/2, a1=a0+2*Math.PI*Math.max(pct,0.5)/100;
+  const cg=c.createConicGradient?c.createConicGradient(a0,cx,cy):null;
+  if(cg){cg.addColorStop(0,k.hi0);cg.addColorStop(Math.max(pct,1)/100,k.hi2);cg.addColorStop(1,k.hi0)}
+  c.save();c.shadowColor='rgba(92,157,255,.55)';c.shadowBlur=18;c.lineCap='round';c.strokeStyle=cg||k.hi;c.beginPath();c.arc(cx,cy,r,a0,a1);c.stroke();c.restore();
+  shareCpBox(L,cx-r-lw/2,cy-r-lw/2,cx+r+lw/2,cy+r+lw/2);
+  /* inside: the number with a small raised %, the words under it, centred together */
+  const room=2*r-lw*2-14, np=Math.round(r*0.6);
+  c.font=shareUB(np);const nw0=c.measureText(b.pct).width, hN=shareCpCap(c);
+  c.font=shareUB(Math.round(np*0.42));const pw=c.measureText('%').width;
+  let fz=Math.max(11,r*0.14);c.font=shareFont(fz,500);
+  while(c.measureText(b.of).width>room&&fz>8.5){fz-=0.5;c.font=shareFont(fz,500)}
+  const hOf=shareCpCap(c), gap=Math.max(8,r*0.12), blockH=hN+gap+hOf;
+  const ny=cy-blockH/2, x0=cx-Math.min(room,nw0+pw+3)/2;
+  c.fillStyle=k.fg;c.font=shareUB(np);const n=shareCpN(L,c,b.pct,x0,ny,room-pw-3);
+  c.font=shareUB(Math.round(np*0.42));c.fillStyle=k.soft;shareCpT(L,c,'%',x0+n.w+3,ny,pw+2);
+  c.fillStyle=k.fg2;c.font=shareFont(fz,500);shareCpT(L,c,b.of,cx,ny+hN+gap,room,'center');
+  if(b.rank){L.blk='rank';shareTrack(c,1.4);c.font=shareFont(12,800);
+    const s=b.rankTxt.toUpperCase(), tw=Math.min(c.measureText(s).width,W-2*M-16), ry=y0+ringH+22;
+    shareCpStar(c,cx-tw/2-4,ry+shareCpCap(c)/2,6,k.hi);shareCpBox(L,cx-tw/2-10,ry+shareCpCap(c)/2-6,cx-tw/2+2,ry+shareCpCap(c)/2+6);
+    c.fillStyle=k.soft;shareCpT(L,c,s,cx-tw/2+8,ry,W-2*M-16);shareTrack(c,0)}
+}
+/* C — Poster. The rank set huge with «among friends» beside it (under it in a story), or «My week»
+   when no rank is shown; under it the percent, the bar, the numbers, the foot. Built from the foot up. */
+const SHARE_CP_C={story:{big:170,among:30,pct:36,g:22},post:{big:116,among:0,pct:36,g:20},square:{big:96,among:0,pct:30,g:14}};
+function shareCpPoster(L,c,W,H,fmt,b,icon){
+  const k=SHARE_CP_INK.C, P=SHARE_CP_C[fmt], M=SHARE_CP_M;
+  c.fillStyle=k.bg;c.fillRect(0,0,W,H);
+  let g=c.createLinearGradient(0,0,W*0.9,H);g.addColorStop(0,k.top);g.addColorStop(.42,k.mid);g.addColorStop(1,k.bg);
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  g=c.createRadialGradient(W*0.95,-20,10,W*0.95,-20,W*0.9);g.addColorStop(0,'rgba(120,170,255,.35)');g.addColorStop(1,'rgba(120,170,255,0)');c.fillStyle=g;c.fillRect(0,0,W,H);
+  shareGrain(c,W,H,.08);
+  const headB=shareCpHead(L,c,W,22,k.fg,b.dates,b.when,k.fg3,icon);
+  let y=shareCpFoot(L,c,W,H,k.fg,b.recs,b.recTxt,k.fg3,k.soft)-14;
+  c.fillStyle=k.line;c.fillRect(M,y,W-2*M,1);
+  y-=P.g-4;
+  const pct=Math.min(100,Math.max(0,+String(b.pct).replace(/\D/g,'')||0));
+  if(b.items.length){L.blk='stats';
+    c.font=shareUB(16);const hn=shareCpCap(c);c.font=shareFont(9,700);const hl=shareCpCap(c);
+    y-=hn+7+hl;const cw=(W-2*M)/b.items.length;
+    b.items.forEach(function(it,i){const x=M+i*cw;c.fillStyle=k.fg;c.font=shareUB(16);shareCpN(L,c,it[1],x,y,cw-10);
+      shareTrack(c,1.1);c.fillStyle=k.fg3;c.font=shareFont(9,700);shareCpT(L,c,it[0].toUpperCase(),x,y+hn+7,cw-10);shareTrack(c,0)});
+    y-=P.g}
+  L.blk='bar';y-=6;
+  c.fillStyle='rgba(255,255,255,.14)';shareRound(c,M,y,W-2*M,6,3);c.fill();shareCpBox(L,M,y,W-M,y+6);
+  c.fillStyle=k.fg;shareRound(c,M,y,Math.max(6,(W-2*M)*pct/100),6,3);c.fill();
+  y-=16;
+  L.blk='pct';c.font=shareUB(P.pct);const hp=shareCpCap(c);y-=hp;
+  const lb=c.measureText(b.pct+'%').actualBoundingBoxLeft;
+  c.fillStyle=k.fg;const pw=shareCpN(L,c,b.pct+'%',M+lb,y,W/2).w;
+  c.font=shareFont(14,500);c.fillStyle=k.fg2;
+  shareText(L,c,b.of,M+lb+pw+10,y+hp,W-2*M-lb-pw-10);
+  y-=P.g+4;
+  /* the headline: as large as the room between the head and the percent allows */
+  L.blk='headline';
+  const roomTop=headB+24;
+  if(b.rank){
+    const no=t('compete.sh.no',{n:b.place}), among=t('compete.sh.among').split(' ');
+    if(fmt==='story'){
+      c.font=shareUB(P.among,'700');const ha=shareCpCap(c);
+      c.fillStyle=k.soft;shareCpT(L,c,among.join(' '),M,y-ha,W-2*M);y-=ha+18;
+      let big=P.big;
+      const fit=()=>{c.font=shareUB(big);const m=c.measureText(no);return m.width<=W-2*M&&shareCpCap(c)<=y-roomTop};
+      while(!fit()&&big>40)big-=2;
+      const hb=shareCpCap(c), l2=c.measureText(no).actualBoundingBoxLeft;
+      c.fillStyle=k.fg;shareCpT(L,c,no,M+l2,y-hb,W-2*M);
+    }else{
+      let big=P.big,aw=0,nw=0,hb=0,l2=0;
+      const fit=function(){c.font=shareUB(big*0.2,'700');aw=Math.max.apply(null,among.map(w=>c.measureText(w).width));
+        c.font=shareUB(big);nw=c.measureText(no).width;hb=shareCpCap(c);l2=c.measureText(no).actualBoundingBoxLeft;
+        return nw+14+aw<=W-2*M&&hb<=y-roomTop};
+      while(!fit()&&big>40)big-=2;
+      c.fillStyle=k.fg;c.font=shareUB(big);shareCpT(L,c,no,M+l2,y-hb,nw+1);
+      c.font=shareUB(big*0.2,'700');c.fillStyle=k.soft;
+      const ha=shareCpCap(c), lh=ha*1.6, y1=y-ha-(among.length-1)*lh;
+      among.forEach(function(w,i){shareCpT(L,c,w,M+l2+nw+14,y1+i*lh,aw+1)});
+    }
+  }else{
+    let fs=fmt==='square'?40:52;c.font=shareUB(fs);
+    while(c.measureText(t('compete.sh.myWeek')).width>W-2*M&&fs>20){fs-=2;c.font=shareUB(fs)}
+    const l2=c.measureText(t('compete.sh.myWeek')).actualBoundingBoxLeft;
+    c.fillStyle=k.fg;shareCpT(L,c,t('compete.sh.myWeek'),M+l2,y-shareCpCap(c),W-2*M);
+  }
 }

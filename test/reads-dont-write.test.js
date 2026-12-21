@@ -49,6 +49,15 @@ const SCREENS=[
   {set:"viewSet('compete.tab','grow')",go:"NAV=[{screen:'compete',params:{}}]"},
   {set:"viewSet('compete.tab','plan');viewSet('compete.seen','open')",go:"NAV=[{screen:'compete',params:{}}]"},
   "CPVS={handle:'masha',data:{them:{handle:'masha',name:'Masha',ava:null},best:[['s_bench_press',82.5],['s_back_squat',120]]},busy:false,err:false};NAV=[{screen:'vs',params:{handle:'masha'}}]",
+  /* Settings › Access and privacy (ui/screen-access.js), still signed in: the list, AI with the master
+     on and off, and each kind of detail. Reading a decision never writes one. */
+  "CL().consent={sync:{granted:true,at:1,v:'1'},ai:{granted:true,at:1,v:'1'}};NAV=[{screen:'settings',params:{}},{screen:'access',params:{}}]",
+  "NAV=[{screen:'settings',params:{}},{screen:'access',params:{}},{screen:'accAi',params:{}}]",
+  "NAV=[{screen:'settings',params:{}},{screen:'access',params:{}},{screen:'accDet',params:{k:'swap'}}]",
+  "NAV=[{screen:'settings',params:{}},{screen:'access',params:{}},{screen:'accDet',params:{k:'bodyfat'}}]",
+  "NAV=[{screen:'settings',params:{}},{screen:'access',params:{}},{screen:'accDet',params:{k:'research'}}]",
+  "NAV=[{screen:'settings',params:{}},{screen:'access',params:{}},{screen:'accDet',params:{k:'cam'}}]",
+  "CL().consent.ai={granted:false,at:2,v:'1'};NAV=[{screen:'settings',params:{}},{screen:'access',params:{}},{screen:'accAi',params:{}}]",
 ];
 /* Popups that need nothing set up first. */
 const POPUPS=['setSheet','appSheet','notifSheet','gymSheet','dataSheet',
