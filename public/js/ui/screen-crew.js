@@ -394,7 +394,8 @@ function visFirstAsk(){
 function visRow(){
   if(!signedIn())return'';
   return'<div class="setsec">'+esc(t('crew.vis.privacy'))+'</div><button class="card idsum" id="p_vis" onclick="visSheet(false)"><span class="grow" style="min-width:0">'+
-    '<b>'+esc(t('crew.vis.title'))+'</b><small>'+esc(t(visOf()==='approve'?'crew.vis.approve':'crew.vis.all'))+'</small></span>'+icon('fwd',16)+'</button>';
+    '<b>'+esc(t('crew.vis.title'))+'</b><small>'+esc(t(visOf()==='approve'?'crew.vis.approve':'crew.vis.all'))+'</small></span>'+icon('fwd',16)+'</button>'+
+    (typeof cpShareRow==='function'?cpShareRow():'');
 }
 /* People asking to follow, answered on the Friends tab. */
 function followAsks(d){

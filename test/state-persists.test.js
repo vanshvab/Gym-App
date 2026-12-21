@@ -246,6 +246,13 @@ const CONTROLS=[
    do:"setTheme('light')",
    read:"ST.settings.theme"},
 
+  {name:'a supplement ticked taken on its segmented pair, and another skipped (Ivan, 20 Dec, variant B)',
+   /* The card's own halves, tapped: Taken on creatine, Skipped on ZMA. */
+   do:"['creatine','zma'].forEach(function(i){if(!suppHas(i))suppAdd(i)});save();TAB='food';NAV=[];FDAY=null;render();"+
+      "[...document.querySelectorAll('.spcard .sprow')].forEach(function(r){var n=r.querySelector('.spname').getAttribute('onclick');"+
+      "if(/'creatine'/.test(n))r.querySelector('.spseg .spck').click();if(/'zma'/.test(n))r.querySelector('.spseg .spno').click()})",
+   read:"[suppTaken('creatine',today()),suppTaken('zma',today())]",
+   also:x=>is(x,[true,false],'taken and skipped did not come back as ticked')},
   {name:'a supplement of the lifter\'s own',
    do:"(ST.supps||(ST.supps={})).custom=[{id:'s1',name:'Creatine',dose:'5 g'}];save()",
    read:"JSON.stringify(suppCustom().filter(function(x){return x.id==='s1'}))"},
@@ -440,6 +447,17 @@ const CONTROLS=[
    do:"clBgSet('dusk');closeSheet()",
    read:"({v:viewOf('chat.bg',''),g:chatBg()})",
    also:x=>is(x.g,'dusk','the getter did not read the stored background')},
+  /* friend competitions (ui/screen-compete.js, Ivan, 20 Dec): the board's tab and the whole list opened in place */
+  {name:'the competition board: Strength growth picked on its switch',
+   do:"NAV=[{screen:'crew',params:{}}];TAB='me';go('compete');document.querySelectorAll('#seg-compete_tab [role=tab]')[1].click()",
+   read:"({v:viewOf('compete.tab',''),g:cpTabOf()})",
+   also:x=>is(x,{v:'grow',g:'grow'},'the screen\'s getter did not read the stored tab')},
+  {name:'the competition board: all friends opened under your card',
+   do:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};CPPLANSENT=true;"+
+      "COMPETE={data:{people:[{handle:'ivan',name:'Ivan',me:true,w:[],plan:{}}].concat(['Masha','Olena','Taras','Iryna'].map(function(n,i){return{handle:'f'+i,name:n,ava:null,me:false,w:[],plan:{}}}))},busy:false,err:false};"+
+      "viewSet('compete.seen',addDays(weekStart(today()),-7));NAV=[{screen:'crew',params:{}}];TAB='me';go('compete');document.querySelector('.cp-more').click();CL().token=null;CL().user=null",
+   read:"({v:viewOf('compete.all',''),g:cpAllOpen()})",
+   also:x=>is(x,{v:'1',g:true},'the screen\'s getter did not read the stored choice')},
   /* the workout share sheet on the finish screen (ui/share-card.js): which card, which size, the photo on or off */
   {name:'Share workout: the fun-fact card in 1:1 picked in its sheet, the photo left out',
    do:"NAV=[];if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}"+
