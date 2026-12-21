@@ -14,7 +14,7 @@ import { swapRoute, weeklyRoute, weeklyPrefsRoute, runWeekly, draftRoute } from 
 import { suppLookupRoute, suppLabelRoute } from './supp-lookup.js';
 import { avatarRoute, avatarTables } from './avatar.js';
 import { importStructureRoute } from './import-ai.js';
-import { aiGuard, aiBudgetWatch, ownerAlert, guardLimits } from './ai-guard.js';
+import { aiGuard, aiBudgetWatch, ownerAlert, guardLimits, aiNewAccount, aiSpentByAge } from './ai-guard.js';
 import { aiFault, aiFaultOf, aiKeyAlarm, aiKeyOk, aiSweep } from './ai-fault.js';
 import { bodyAiRoute } from './body-ai.js';
 import { accountRoute } from './account.js';
@@ -468,7 +468,7 @@ async function aiMake(env) {
       hash TEXT PRIMARY KEY, kind TEXT NOT NULL, text TEXT NOT NULL, created_at INTEGER NOT NULL)`),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS owner_alerts (k TEXT PRIMARY KEY, at INTEGER NOT NULL)'),
   ]);
-  for (const c of ['provider TEXT', 'model TEXT', 'tok_in INTEGER', 'tok_out INTEGER', 'usd REAL', 'tier TEXT', 'job TEXT'])
+  for (const c of ['provider TEXT', 'model TEXT', 'tok_in INTEGER', 'tok_out INTEGER', 'usd REAL', 'tier TEXT', 'job TEXT', 'fresh INTEGER'])
     await env.DB.prepare('ALTER TABLE ai_calls ADD COLUMN ' + c).run().catch(() => {});
 }
 /* The allowances, checked with the call's own reservation counted (`own`,
@@ -497,12 +497,12 @@ async function aiRoom(env, me, own) {
   /* The breaker counts the accounts past their first days (this call's own
      reservation included when its account is one of them). New accounts
      have their own shared pool (worker/ai-guard.js), so fresh sign-ups
-     cannot switch AI off for everyone. */
-  const spent = await env.DB.prepare(
-    `SELECT COALESCE(SUM(a.usd),0) AS usd FROM ai_calls a LEFT JOIN users u ON u.id = a.user_id
-      WHERE a.created_at > ?1 AND (u.created_at IS NULL OR u.created_at <= ?2)`
-  ).bind(day, t - guardLimits(env).newDays * 86400e3).first();
-  if ((spent && spent.usd || 0) >= L.dayUsdMax) return { no: 'breaker', retry: 3600 * 1000 };
+     cannot switch AI off for everyone. The side is the one stamped on the
+     row when it was reserved (ai_calls.fresh), so it holds after the account
+     is erased; older rows without one are read by the account's age. One sum
+     for the refusal and the letter: aiSpentByAge in worker/ai-guard.js. */
+  const spent = (await aiSpentByAge(env, '')).old;
+  if (spent >= L.dayUsdMax) return { no: 'breaker', retry: 3600 * 1000 };
   return null;
 }
 /* The abuse guard (worker/ai-guard.js): null, or { no, retry } — the refusal
@@ -519,15 +519,17 @@ async function aiGuardRoom(env, me, own) {
    ahead, or { no, retry }. */
 async function aiReserve(env, me, kind, estUsd, model, job) {
   const id = uid(), usd = estUsd || 0, tier = aiTier(model);
+  /* which side of the breaker this call is on, decided now and kept on the row */
+  const fresh = (await aiNewAccount(env, me)) ? 1 : 0;
   /* job: the parts of one import share it, and the per-minute guard counts
      them as one request (Ivan, 12 Dec); every other ceiling counts each call. */
   const jb = typeof job === 'string' && /^[A-Za-z0-9-]{8,40}$/.test(job) ? kind + ':' + job : null;
   await env.DB.prepare(
-    'INSERT INTO ai_calls (id,user_id,kind,created_at,provider,model,tok_in,tok_out,usd,tier,job) VALUES (?1,?2,?3,?4,?5,?6,0,0,?7,?8,?9)'
-  ).bind(id, me.id, kind, now(), 'reserved', model || '', usd, tier, jb).run();
+    'INSERT INTO ai_calls (id,user_id,kind,created_at,provider,model,tok_in,tok_out,usd,tier,job,fresh) VALUES (?1,?2,?3,?4,?5,?6,0,0,?7,?8,?9,?10)'
+  ).bind(id, me.id, kind, now(), 'reserved', model || '', usd, tier, jb, fresh).run();
   /* The allowances first (aiRoom: the strong models' day, the breaker), then
      the abuse guard (worker/ai-guard.js), which holds on every model. */
-  const no = await aiRoom(env, me, { id, usd, tier }) || await aiGuardRoom(env, me, { id, usd, job: jb });
+  const no = await aiRoom(env, me, { id, usd, tier }) || await aiGuardRoom(env, me, { id, usd, job: jb, kind });
   if (no) { await aiRelease(env, id); return no; }
   return { id };
 }
