@@ -136,11 +136,17 @@ He approved the edit mode («Обидва окей») and, on 21 Dec, shipping i
   `test/state-persists.test.js`, `test/sync.test.js` (later answer wins, off included), sweep screens
   `nd-health-edit` and `nd-food-edit` for the lints.
 
+### One way in per page (21 Dec, Варіант 3)
+
+- Ivan, 21 Dec: «це мала бути одна шестерня на всю сторінку, а не на кожен блок»; of three pictures, «Я в кінці
+  сторінки лишив би, мені здається», then «Да, роби.» No gear at the top or on any card: «Edit screen»
+  (`cedFoot(tab)`) is the last button of Health and Food. In edit mode Water, Caffeine, Measurements and
+  Supplements reach their settings by the word «Set up» (`cedSetBtn`, key `cards.setup`), which keeps the old
+  accessible names, so ui-inventory needed no rename. Tests that opened those settings by the card gear now go
+  through the edit mode; `test/card-hide.test.js` checks there is one way in and it is the page's last button.
+
 ### Open
 
-- Ivan, 21 Dec: «це мала бути одна шестерня на всю сторінку, а не на кожен блок» — mockups of one gear per page
-  (cards' own gears move into edit mode as «Налаштувати») are with the coordinator; recommendation: right end of
-  the title row.
 - Not built: eyes for Sport's modes and Recipes; a Settings › «Картки» row.
 - «Готово» has one `--sp-2` more bottom inset in edit mode so Food's day card line does not sit 7 px off it at
   664 px tall (layout-lint tight); it only holds for today's content.
