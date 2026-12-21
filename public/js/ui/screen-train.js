@@ -1316,7 +1316,11 @@ function restSync(){
 function drawRest(){
   const d=ST.draft, left=d?restLeft(d.rest,Date.now()):0;
   const el=$('#rest');
-  if(d&&d.rest&&!left){const go=restOver(d.rest.end);d.rest=null;save();if(go)stimGo()}
+  /* The end is said before the rest is let go: restCue reads its own clock, so
+     when zero is crossed between the tick's cue and this drawing, the cue saw
+     a second left and the long beep would never come (CI, 21 Dec). Said once
+     (RESTCUE), and still not for a rest found long over. */
+  if(d&&d.rest&&!left){restCue();const go=restOver(d.rest.end);d.rest=null;save();if(go)stimGo()}
   document.body.classList.toggle('hasrest',!!(left&&onLog()));
   if(!left||!onLog()){if(el)el.remove();return left}
   /* The rest is the app bar's first row while it runs (Ivan, 7 Dec: the
