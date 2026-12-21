@@ -440,18 +440,12 @@ const CONTROLS=[
    do:"soundsSheet();sndEvent('rest');sndPick('rest','gong');closeSheet()",
    read:"(ST.settings.sounds||{}).rest"},
 
-  /* the new design: the switch in Settings, and the three switches above its tabs. On for
-     everyone since 14 Dec (Ivan: "Він вже має бути у всіх"), so the person first goes back
-     to the classic design and then switches it on again on the Settings switch: the value
-     read back is the stored true, not a missing field. The way back (off) across a reload
-     is held by test/new-design-everyone.test.js. */
-  {name:'the new design switched on in Settings',
-   do:"setNdS('0');closeSheet();setSheet();appSheet();document.querySelector('#p_nd [onclick]').click();closeSheet()",
-   read:"({s:ST.settings.newDesign,on:ndOn()})",
-   also:x=>{is(x.s,true,'the switch did not store its value');is(x.on,true,'the getter did not read the stored switch')}},
+  /* the new design's three switches above its tabs. Its Settings switch went on 15 Dec (Ivan:
+     «Тут повинен бути просто один дизайн»); test/new-design-everyone.test.js holds that a
+     stored false no longer brings the classic design back. */
   /* hiding blocks (ui/card-edit.js): before the Food switch row below moves Food to Recipes */
   {name:'Supplements hidden in Food\'s edit mode',
-   do:"ST.settings.newDesign=true;NAV=[];TAB='food';render();document.querySelector('.ced-foot .k-btn').click();document.querySelector('[data-card=\"supp\"]').click();document.querySelector('.ced-done .k-btn').click()",
+   do:"NAV=[];TAB='food';render();document.querySelector('.ced-foot .k-btn').click();document.querySelector('[data-card=\"supp\"]').click();document.querySelector('.ced-done .k-btn').click()",
    read:"({v:ST.settings.cards.supp,drawn:/spcard|spempty/.test(viewFood())})",
    also:x=>is(x,{v:false,drawn:false},'the hidden card came back after a reload')},
   {name:'Sport on Bike, tapped on its switch',

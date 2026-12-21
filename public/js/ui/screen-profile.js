@@ -34,35 +34,29 @@ function viewMe(){
     '<div><b class="num">'+ST.sessions.length+'</b><span>'+esc(tr('тренувань'))+'</span></div>'+
     '<div><b class="num">'+streak+'</b><span>'+esc(tr('тижнів поспіль'))+'</span></div>'+
     '<div><b class="num">'+(bw?fmtNum(bw.kg)+'<small>'+esc(tr('кг'))+'</small>':'—')+'</b><span>'+esc(tr('вага'))+'</span></div></div>';
-  const nd=ndOn();              // the new design: the chart is in Analytics, the strip in Sport, Body in Health (R1, R2)
-  if(!nd)h+=meChart();
-  if(nd)h+=meNeeds();
+  /* the twelve-week chart is in Analytics, the history strip in Sport, Body in Health (R1, R2) */
+  h+=meNeeds();
   const inj=injuries().length, lp=learnProposals().length;
   /* Each thing in one place only. History is the strip below, weight is in
      the chart above, settings are the gear in the header. */
   const T=[
     ['crew','Друзі',acc?(PULSE.unread?'Нових повідомлень: '+PULSE.unread:PULSE.requests?'Запитів у друзі: '+PULSE.requests:PULSE.invites?'Запрошень: '+PULSE.invites:'Стрічка й повідомлення'):'Увійти поштою',acc?"go('crew')":'authSheet()',acc?PULSE.requests+PULSE.unread+PULSE.invites:0],
-    nd?null:['ruler','Тіло',msIsDue()?'Час замірів':'Вага, заміри, фото',"go('body')",msIsDue()&&msSet().on?1:0],
-    nd?null:['barbell','Вправи','Каталог і рекорди',"go('exList')"],
     /* The screen that holds sleep, HRV, resting heart rate, Body Battery,
        readiness and everything that is not a lifting session. It existed,
        it was routed, and nothing in the app led to it: Ivan imported a
        Garmin archive, the data landed correctly, and he could not find a
        single number of it. A screen with no way in is a screen that is not
        there. */
-    /* new design: the tile moves to Analytics · Overall → «Усі активності» (Ivan, 11 Dec; ia.md 7 №3) */
-    nd?null:['heart','Активності',actsSub(),"go('acts')"],
+    /* the list of all activities is Analytics · Overall → «Усі активності» (Ivan, 11 Dec; ia.md 7 №3) */
     ['person','Зал і стан',inj?'Травм: '+inj:'Що обходити','gymSheet()'],
     /* the cycle, one tap to all of it (Ivan, 14 Dec: "Може є сенс додати в more?"); its own icon, the ring */
     (typeof cycleMoreTile==='function'?cycleMoreTile():null),
-    ['trendUp','Мої межі',lp?t('learn.props',{n:lp}):t('learn.tile'),"go('learn')",lp],
-    /* new design: becomes the row «Імпорт і експорт» of More · Data below (Ivan, 11 Dec; ia.md 7 №3) */
-    nd?null:['download','Імпорт і дані','Перенести, копія','dataSheet()']
+    ['trendUp','Мої межі',lp?t('learn.props',{n:lp}):t('learn.tile'),"go('learn')",lp]
+    /* import and data is the row «Імпорт і експорт» of More · Data below (Ivan, 11 Dec; ia.md 7 №3) */
   ].filter(Boolean);
   h+='<div class="metiles">'+T.map(([ic,t,sub,fn,n])=>'<button class="metile" onclick="'+fn+'">'+
     '<span class="metic">'+(ic.charAt(0)==='<'?ic:icon(ic,20))+'</span>'+badge(n||0)+'<b>'+esc(tr(t))+'</b><span>'+esc(tr(sub))+'</span></button>').join('')+'</div>';
-  if(nd)h+=ndDataGroup();          // Connections + Import and export, one group (ui/screen-connect.js)
-  if(!nd)h+=historyStrip();
+  h+=ndDataGroup();          // Connections + Import and export, one group (ui/screen-connect.js)
   return h;
 }
 /* More · «Needs you»: what the More tab's badge is made of, one row each, so the number on the tab
@@ -79,17 +73,6 @@ function meNeeds(){
       attr:'data-need="'+x.k+'" aria-label="'+esc(t(d[2],{n:x.n}))+'"',end:badge(x.n),chev:true});
   });
   return rows.length?uiBlocks([uiStack(uiList(rows,t('profile.needs')))]):'';
-}
-/* What the Activities tile says it holds, out of what is actually there:
-   the watch's figures when an archive has been imported, the activities
-   themselves when they have been logged, and an invitation when neither. */
-function actsSub(){
-  const rec=(typeof dailyLast==='function')&&(dailyLast('sleep')||dailyLast('hrv')||dailyLast('rhr'));
-  const n=(typeof acts==='function'?acts():[]).length;
-  if(rec&&n)return'Сон, пульс і все, крім залу';
-  if(rec)return'Сон, пульс, відновлення';
-  if(n)return'Біг, вело, плавання, гори';
-  return'Біг, вело, дані годинника';
 }
 
 /* The chart Hevy keeps at the top of a profile: twelve weeks, one figure at
@@ -181,9 +164,7 @@ function viewSettings(){
     sub:esc(acc&&acc.email?acc.email:t('set.notIn')),onclick:'idSheet()',chev:true,attr:'id="p_me"'});
   const ps=typeof pushState==='function'?pushState():'none';
   const nv=t(ps==='on'?(notifPrefs().quiet.on?'set.nQuietOn':'set.on'):{denied:'set.nBlocked',home:'set.nHomeV',none:'set.nNoneV'}[ps]||'set.off');
-  const conn=ndOn()?[stRow({ic:'share',label:t('set.conn'),onclick:'connectOpen()',attr:'id="p_conn"'})]
-    :[stRow({ic:'run',label:GARMIN_NAME,value:typeof garminRowSub==='function'?garminRowSub():'',onclick:'garminOpen()',attr:'id="p_garmin" translate="no"'}),
-      stRow({ic:'comment',label:CLAUDE_NAME,value:typeof claudeRowSub==='function'?claudeRowSub():'',onclick:'claudeOpen()',attr:'id="p_claude" translate="no"'})];
+  const conn=[stRow({ic:'share',label:t('set.conn'),onclick:'connectOpen()',attr:'id="p_conn"'})];
   const thN={'':'set.themeSys',dark:'set.themeDark',light:'set.themeLight'}[ST.settings.theme||''];
   return uiScreen({title:t('profile.settings'),body:setBody([
     stGroup('',[me]),
@@ -195,8 +176,8 @@ function viewSettings(){
     stGroup('',[typeof accSettingsRow==='function'?accSettingsRow():''].concat(conn,
       signedIn()?[stRow({ic:'bell',label:t('profile.notif'),value:nv,onclick:'notifSheet()',attr:'id="p_notif"'})]:[]).filter(Boolean)),
     stGroup('',[stRow({ic:'sliders',hue:'theme',label:t('set.look'),value:t(thN),onclick:'appSheet()',attr:'id="p_look"'}),
-      ndOn()?stRow({ic:'more',label:t('tabsc.settingsRow'),onclick:"go('tabsc')",attr:'id="p_tabsc"'}):''].filter(Boolean),
-      ndOn()?t('tabsc.settingsSub'):''),
+      stRow({ic:'more',label:t('tabsc.settingsRow'),onclick:"go('tabsc')",attr:'id="p_tabsc"'})],
+      t('tabsc.settingsSub')),
     stGroup('',[stRow({ic:'me',label:t('set.account'),onclick:'idSheet()',attr:'id="p_acc"'})]),
     /* Which build is running, so "is it updated?" has an answer on the phone. */
     '<p class="st-foot center">OVERHUMAN · <span id="appver">'+esc(APPVER?APPVER.replace('overhuman-',''):'…')+'</span></p>'])});
@@ -256,15 +237,6 @@ function viewSetHealth(){
     has?stGroup('',[stRow({label:t('cycle.openRow'),onclick:"go('cycle')",attr:'data-cycle="settings"'})]):''].filter(Boolean))});
 }
 const EFFORT_SHORT={rir:'RIR',rpe:'RPE',none:'Не питати'};
-/* The new design, on or off: a value either way (CLAUDE.md, State). Turning it on
-   from Strategy lands on Food in its Strategy mode — the same page. A tap is an
-   answer given after the design became everyone's, so it carries newDesignAll
-   and the one-time move (ndMoveAll, app.js) never touches it. */
-function setNdS(v){
-  const on=v==='1';
-  if(on&&TAB==='strat'&&viewOf('food.scope','log')!=='strategy')viewSet('food.scope','strategy');
-  ST.settings.newDesign=on;ST.settings.newDesignAll=1;save();setSheet();render();
-}
 function setWarmS(v){ST.settings.countWarm=v==='1';save();setSheet();render()}
 /* Off is stored as false, never as a missing field (CLAUDE.md, State). */
 function setAutoWarmS(v){ST.settings.autoWarm=v==='1';save();setSheet();render()}
@@ -339,8 +311,7 @@ function viewSetApp(){
   return uiScreen({title:t('profile.app'),body:setBody([
     stGroup(t('set.theme'),[['','set.themeSys'],['dark','set.themeDark'],['light','set.themeLight']].map(o=>stCheck(t(o[1]),th===o[0],"setThemeS('"+o[0]+"')"))),
     stGroup(t('set.lang'),[['uk','Українська'],['en','English']].map(o=>stCheck(o[1],lg===o[0],"setLangS('"+o[0]+"')",{attr:'lang="'+o[0]+'" translate="no"'}))),   // cyr-ok a language's own name
-    stGroup(t('profile.units'),[stCheck(t('profile.kg'),true,''),stCheck(t('profile.lbLater'),false,'',{dis:true})]),
-    '<div id="p_nd">'+stGroup(t('set.design'),[stSwitch(t('nd.toggle'),ndOn(),'setNdS')],t('nd.toggleSub'))+'</div>'])});
+    stGroup(t('profile.units'),[stCheck(t('profile.kg'),true,''),stCheck(t('profile.lbLater'),false,'',{dis:true})])])});
 }
 /* A setting with two or three answers on the Settings screens is the kit's switch (uiSeg); .setpage in index.html
    draws it the way these rows looked as hand-drawn .seg (Ivan, 20 Dec: «Це мене влаштовує»). `off`: answers

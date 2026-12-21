@@ -20,7 +20,6 @@ function viewStrategy(){
   h+=stratGoal();
   h+=stratDesign();
   h+=stratInputs();
-  h+=(typeof cycleCard==='function'&&!ndOn()?cycleCard():'');     // the new design draws the cycle in Health
   h+=stratCheckins();
   return h;
 }

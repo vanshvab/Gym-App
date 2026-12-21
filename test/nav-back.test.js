@@ -50,13 +50,14 @@ const near=(a,b)=>Math.abs(a-b)<=4;
     must(ok,'nothing to tap at '+sel);await settle();
   };
   const home=async function(nd){
-    await pg.evaluate(function(nd){if(SHEET)closeSheet();ST.settings.newDesign=nd;save();TAB='me';NAV=[];render();window.scrollTo(0,0)},nd);
+    await pg.evaluate(function(nd){if(SHEET)closeSheet();TAB='me';NAV=[];render();window.scrollTo(0,0)},nd);
     await settle();
   };
 
   try{
-    for(const nd of [false,true]){
-      const D=nd?'beta':'old';
+    /* one design since 15 Dec (Ivan: «Тут повинен бути просто один дизайн»): the old design's pass went with it */
+    for(const nd of [true]){
+      const D='one design';
       await t(D+': every screen opened over another closes back onto it, at its scroll',async function(){
         const bad=[];let n=0;
         for(const S of SCREENS){
@@ -269,7 +270,7 @@ const near=(a,b)=>Math.abs(a-b)<=4;
     });
 
     await t('the browser\'s back returns to the previous screen, and from a Settings section to Settings',async function(){
-      await pg.evaluate(function(){if(SHEET)closeSheet();ST.settings.newDesign=false;save();TAB='me';NAV=[];render()});await settle();
+      await pg.evaluate(function(){if(SHEET)closeSheet();TAB='me';NAV=[];render()});await settle();
       await pg.evaluate(function(){go('body')});await settle();
       await pg.evaluate(function(){go('day')});await settle();
       await pg.goBack();await settle();

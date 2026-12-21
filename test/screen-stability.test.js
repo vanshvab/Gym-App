@@ -166,8 +166,7 @@ async function walk(P,part,found){
 async function coldBoot(P,part,found){
   const pg=P.page, [w,h]=DEV[part.dev];
   await pg.setViewportSize({width:w,height:h});
-  /* The design as everyone has it (a stored old false is moved once on load, app.js ndMoveAll, and that
-     one redraw is not what is measured here). */
+  /* The one design everyone has (a stored old false changes nothing, Ivan, 21 Dec). */
   await pg.evaluate(l=>{ST.settings.lang=l;NAV=[];TAB='train';save()},part.lang);
   await pg.route(/\/fonts\/.*\.woff2/,r=>setTimeout(()=>r.continue().catch(()=>{}),400));
   await pg.reload({waitUntil:'load'});

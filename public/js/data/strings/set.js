@@ -40,7 +40,6 @@ strings('set',{
   themeDark:  ['Dark', 'Темна'],
   themeLight: ['Light', 'Світла'],
   lang:       ['Language', 'Мова'],
-  design:     ['Design', 'Дизайн'],
   /* Notifications */
   nBlocked:   ['Blocked', 'Заборонено'],
   nQuietOn:   ['On · quiet hours', 'Увімкнено · тихі години'],
