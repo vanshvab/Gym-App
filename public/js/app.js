@@ -9,6 +9,13 @@
 let SCREEN=null;                                  // the screen drawn last time
 let SCREENTAB=null;                               // and which tab it was on
 const ROOTY={};                                 // how far down each tab's own page was, when a screen opened over it
+/* Read while a screen is drawn, so declared before the first render() below: a
+   top-level let read before its line is a ReferenceError (the temporal dead zone).
+   Ivan, 21 Dec: the app opened on More said «The app is updating» with «Cannot
+   access 'APPVER' before initialization» — More prints the version, and this
+   line sat 70 lines below the first render(). test/boot-every-tab.test.js. */
+let APPVER='';                                    // the worker's version, on More (updates, below)
+let SWREG=null, SWRELOADED=false;                // the worker's registration; a reload already asked for
 function viewFor(cur,ob){
   /* An invite opened on this phone comes first, before the first run and any
      screen put back (Ivan, 14 Dec): who invited you, and an account to answer
@@ -452,7 +459,7 @@ if(LOADBROKEN)toast('Збережені дані не читаються. Зас
    it stays there. When a new one takes over, the page reloads itself if
    nothing is in progress (no workout running, no sheet open, nothing being
    typed); otherwise it offers the reload and lets the person choose when. */
-let SWREG=null, SWRELOADED=false;
+/* SWREG, SWRELOADED: declared at the top of this file (the first render() reads them). */
 function swCheck(){if(SWREG&&SWREG.update)SWREG.update().catch(function(){})}
 /* Whether the page may reload itself to pick up a new version.
 
@@ -499,7 +506,7 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
   if(!document.hidden)locOpenCheck();
 });
 if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('pageshow',function(e){if(e.persisted)resumeDay()});
-let APPVER='';
+/* APPVER: declared at the top of this file — More draws it on the first render(). */
 function askVersion(){try{const c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(c)c.postMessage('version')}catch(e){}}
 
 /* ---------- the page does not zoom ----------

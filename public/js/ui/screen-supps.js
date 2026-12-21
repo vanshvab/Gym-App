@@ -725,7 +725,8 @@ function caffeineCard(){
     '<div class="whead"><span class="cafic">'+icon('cafCup',20)+'</span><b class="wttl">'+esc(t('food.cafName'))+'</b>'+
       /* in edit mode the quick add steps aside: the head carries the card's gear and its eye */
       (ced?'':'<button class="k-icon wgear" aria-label="'+esc(t('food.cafMore'))+'" onclick="cafMoreOpen()"'+(ahead?' disabled':'')+'>'+icon('plus',20)+'</button>')+
-      (ced?cedHidden('caf'):'')+'<button class="k-icon wgear" aria-label="'+esc(t('food.cafSet'))+'" onclick="cafGear()">'+icon('settings',20)+'</button>'+(ced?cedEye('caf'):'')+'</div>'+
+      /* its settings open from the screen's edit mode (Ivan, 21 Dec: one way in per page, at the page's end) */
+      (ced?cedHidden('caf')+cedSetBtn('cafGear()',t('food.cafSet'))+cedEye('caf'):'')+'</div>'+
     '<div class="caffig" role="text" aria-label="'+esc(line+', '+status+(over?', '+t('food.cafOverShort'):'')+'. '+meta)+'">'+
       '<span class="cafnum" aria-hidden="true">'+esc(fig[0])+'<b class="num'+(over?' cafover':'')+'">'+esc(fmtNum(c.mg))+'</b>'+esc(fig[1]||'')+'</span>'+
       '<span class="cafpill '+(late?'warn':'ok')+'" aria-hidden="true">'+icon(late?'warn':'cafMoon',14)+esc(status)+'</span></div>'+

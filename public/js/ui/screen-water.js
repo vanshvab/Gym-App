@@ -47,7 +47,8 @@ function waterCard(){
   const SEP='\u0001', fig=t('water.figure',{v:SEP,g:waterBig(goal),u:bu}).split(SEP);
   let h='<div class="card wcard'+(from!=null?' fx':'')+'" id="wcard">'+
     '<div class="whead"><span class="wdrop">'+icon('drop',20)+'</span><b class="wttl">'+esc(t('water.water'))+'</b>'+
-      (ced?cedHidden('water'):'')+'<button class="k-icon wgear" aria-label="'+esc(t('water.settings'))+'" onclick="waterOpen()">'+icon('settings',20)+'</button>'+(ced?cedEye('water'):'')+'</div>'+
+      /* its settings open from the screen's edit mode (Ivan, 21 Dec: one way in per page, at the page's end) */
+      (ced?cedHidden('water')+cedSetBtn('waterOpen()',t('water.settings'))+cedEye('water'):'')+'</div>'+
     '<div class="wfig" role="text" aria-label="'+esc(waterFigText(d)+', '+(day?day+', ':'')+status)+'">'+
       '<span class="wnum" aria-hidden="true">'+esc(fig[0])+'<b class="num">'+esc(waterBig(ml))+'</b>'+esc(fig[1]||'')+'</span>'+
       '<span class="wpill'+(left>0?'':' ok')+'" aria-hidden="true">'+esc(day?day+' · '+status:status)+'</span></div>'+

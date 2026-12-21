@@ -5783,6 +5783,13 @@
   "block": "setId",
   "view": "як є"
  },
+ "profile signed in|button|Delete account": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setId",
+  "block": "setId",
+  "view": "як є"
+ },
  "profile signed in|button|Location": {
   "tab": "me",
   "mode": null,
@@ -6017,8 +6024,8 @@
  "settings signed in|button|Delete account": {
   "tab": "me",
   "mode": null,
-  "screen": "settings",
-  "block": "settings",
+  "screen": "setId",
+  "block": "setId",
   "view": "як є"
  },
  "settings signed in|button|Do not ask": {
@@ -6101,8 +6108,8 @@
  "settings signed in|button|Sign out": {
   "tab": "me",
   "mode": null,
-  "screen": "settings",
-  "block": "settings",
+  "screen": "setId",
+  "block": "setId",
   "view": "як є"
  },
  "settings signed in|button|Soft": {
