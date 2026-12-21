@@ -4818,11 +4818,10 @@ input[data-sug]{color:var(--ph)!important;font-weight:400!important}
 .k-bar:not(:has(>:not(.k-idle))){background:transparent;border-top-color:transparent;pointer-events:none}
 /* With the keyboard up (iOS lays it over the page) the page gets the
    keyboard's height at its end, so its last line can still be scrolled above
-   the bar; 0 otherwise. */
+   the bar; 0 otherwise. That alone is the room: the bar stands on the keyboard
+   and, scrolled to the end, sits in its own place after the last row, so no
+   row under it needs a margin of its own (kbReveal lifts a focused field). */
 body.k-hasbar main{padding-bottom:max(var(--kbh,0px),var(--kbhold,0px))}
-/* With the keyboard up the bar stands on it and covers the last rows: the content ends the bar's height
-   earlier (--kbbar, kit.js vvSync; 0 with the keyboard down), so they can scroll out from under it. */
-.k-screen.has-bar>:has(+.k-bar){margin-bottom:var(--kbbar,0px)}
 /* Nothing moves sideways. overflow-y:auto on its own turns overflow-x to auto
    as well (CSS computes the other axis that way), and iOS then lets a finger
    drag a whole sheet, page or search sideways and bounce it back. Every

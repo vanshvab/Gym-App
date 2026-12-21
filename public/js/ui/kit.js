@@ -101,7 +101,7 @@ function vvSync(){
      Scrolled into that room, the page used to land in one frame; the room is held first (before
      --kbh falls, or the browser clamps the scroll at once) and the page glides down, as an
      iPhone's own pages do; the room goes when it is back. */
-  if(was&&!kb)kbGlideFrom(r,(parseFloat(r.style.getPropertyValue('--kbh'))||0)+(parseFloat(r.style.getPropertyValue('--kbbar'))||0));
+  if(was&&!kb)kbGlideFrom(r,parseFloat(r.style.getPropertyValue('--kbh'))||0);
   /* A sheet grows back as the keyboard goes, and the scroll it had inside (to show the field above
      the keyboard) was cut short in one frame: it keeps the room the same way and glides. */
   const sheetGlide=was&&!kb?kbSheetHold(Math.max(0,window.innerHeight-(parseFloat(r.style.getPropertyValue('--vvh'))||window.innerHeight))):null;
@@ -122,11 +122,8 @@ function vvSync(){
   r.classList.toggle('kb',kb);
   /* The bottom bar stands on the keyboard, so with the keyboard up it covers the last rows of the page:
      on an iPhone SE the last set's field was typed into under the Save bar (20 Dec). The page's end
-     gets the bar's height too while the keyboard is up (never with it down), and a focused field the
-     bar covers rises by the one smallest scroll (kbReveal). */
-  const kbar=kb&&document.body&&document.body.classList.contains('k-hasbar')?document.querySelector('#view .k-screen.has-bar .k-bar'):null;
-  const kbb=kbar?kbar.offsetHeight+'px':'0px';
-  if(r.style.getPropertyValue('--kbbar')!==kbb)r.style.setProperty('--kbbar',kbb);
+     already has the keyboard's height (main's padding, index.html), enough to scroll the last row out
+     from under the bar; a focused field the bar covers rises by the one smallest scroll (kbReveal). */
   /* A screen that keeps its field in one place over the keyboard (the
      logger) hears it once, after the change, instead of listening itself. */
   if(kb!==was&&document.dispatchEvent)document.dispatchEvent(new Event(kb?'kb:up':'kb:down'));

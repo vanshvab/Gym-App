@@ -9,6 +9,8 @@
      - with the keyboard up the focused field ends at least 8 px above the bar's top, so what is
        typed is seen; it got there by the smallest scroll (no more than 8 px past the bar's top
        plus the one row of slack the layout-stability bound allows);
+     - scrolled to the end with the keyboard up, the last row ends above the bar's top: the room the
+       page gets at its end is the keyboard's height (main's padding), and no more than that;
      - with the keyboard down nothing changed: the page has the same height and the bar the same
        place as before the tap.
    Both languages, because the labels differ in length. If Playwright is missing it says so and
@@ -44,6 +46,11 @@ async function run(lang){
   await P.settled();
   o.up=await look();
   o.focused=await pg.evaluate(q=>document.activeElement===document.querySelector(q),q);
+  /* scrolled to the end with the keyboard up: where the last row ends, and how much room the page got */
+  o.endUp=await pg.evaluate(()=>{window.scrollTo(0,document.documentElement.scrollHeight);
+    const b=document.querySelector('#view .k-screen.has-bar .k-bar'), last=b.previousElementSibling;
+    return{lastEnd:last.getBoundingClientRect().bottom,bt:b.getBoundingClientRect().top,sh:document.documentElement.scrollHeight,
+      kbh:parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kbh'))||0}});
   await P.keyboard(0);
   await pg.evaluate(()=>document.activeElement&&document.activeElement.blur&&document.activeElement.blur());
   await P.settled(); await pg.waitForTimeout(450);
@@ -69,6 +76,13 @@ async function run(lang){
     await t(L+'it rose by the smallest scroll, not more',async()=>{
       const need=o.down0.fb-(o.up.bt-8), moved=o.down0.ft-o.up.ft;
       ok(moved<=need+48,'moved '+moved.toFixed(1)+' px where '+need.toFixed(1)+' were needed');
+    });
+    await t(L+'scrolled to the end with the keyboard up, the last row comes out from under the bar',async()=>{
+      ok(o.endUp.kbh>0,'ASSUMPTION BROKEN: the keyboard covers nothing of the page (--kbh '+o.endUp.kbh+')');
+      ok(o.endUp.lastEnd<=o.endUp.bt+0.5,'the last row ends at '+o.endUp.lastEnd.toFixed(1)+', under the bar that starts at '+o.endUp.bt.toFixed(1));
+    });
+    await t(L+'the page gets the keyboard\'s height at its end and no more, so it scrolls no further than it must',async()=>{
+      ok(o.endUp.sh<=o.down0.sh+o.endUp.kbh+0.5,'page height '+o.down0.sh+' → '+o.endUp.sh+' with a '+o.endUp.kbh+' px keyboard');
     });
     await t(L+'with the keyboard down nothing changed: the same page height and the bar in the same place',async()=>{
       ok(Math.abs(o.down1.sh-o.down0.sh)<=0.5,'page height '+o.down0.sh+' → '+o.down1.sh);
