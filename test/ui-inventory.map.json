@@ -1,4 +1,396 @@
 {
+ "acc-ai-off|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "новий"
+ },
+ "acc-ai-off|button|Block draft": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "новий"
+ },
+ "acc-ai-off|button|Body fat from photo": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "новий"
+ },
+ "acc-ai-off|button|Exercise swap": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "новий"
+ },
+ "acc-ai-off|button|Explanations: “Why”": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "новий"
+ },
+ "acc-ai-off|button|Label from a photo": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "новий"
+ },
+ "acc-ai-off|button|Programs and files": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "новий"
+ },
+ "acc-ai-off|button|Supplement by name": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "новий"
+ },
+ "acc-ai-off|button|Weekly report": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "новий"
+ },
+ "acc-ai-off|switch|All AI features": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "новий"
+ },
+ "acc-ai|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "новий"
+ },
+ "acc-ai|button|Block draft": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "новий"
+ },
+ "acc-ai|button|Body fat from photo": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "новий"
+ },
+ "acc-ai|button|Exercise swap": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "новий"
+ },
+ "acc-ai|button|Explanations: “Why”": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "новий"
+ },
+ "acc-ai|button|Label from a photo": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "новий"
+ },
+ "acc-ai|button|Programs and files": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "новий"
+ },
+ "acc-ai|button|Supplement by name": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "новий"
+ },
+ "acc-ai|button|Weekly report": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "новий"
+ },
+ "acc-ai|switch|All AI features": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "новий"
+ },
+ "acc-bodyfat|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accDet",
+  "block": "accDet",
+  "view": "новий"
+ },
+ "acc-bodyfat|button|Body › Body fat from photo": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accDet",
+  "block": "accDet",
+  "view": "новий"
+ },
+ "acc-bodyfat|switch|Body fat from photo": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accDet",
+  "block": "accDet",
+  "view": "новий"
+ },
+ "acc-list|button|AI features": {
+  "tab": "me",
+  "mode": null,
+  "screen": "access",
+  "block": "access",
+  "view": "новий"
+ },
+ "acc-list|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "access",
+  "block": "access",
+  "view": "новий"
+ },
+ "acc-list|button|Camera": {
+  "tab": "me",
+  "mode": null,
+  "screen": "access",
+  "block": "access",
+  "view": "новий"
+ },
+ "acc-list|button|City on your profile": {
+  "tab": "me",
+  "mode": null,
+  "screen": "access",
+  "block": "access",
+  "view": "новий"
+ },
+ "acc-list|button|Claude": {
+  "tab": "me",
+  "mode": null,
+  "screen": "access",
+  "block": "access",
+  "view": "новий"
+ },
+ "acc-list|button|Copy in your account": {
+  "tab": "me",
+  "mode": null,
+  "screen": "access",
+  "block": "access",
+  "view": "новий"
+ },
+ "acc-list|button|Garmin Connect": {
+  "tab": "me",
+  "mode": null,
+  "screen": "access",
+  "block": "access",
+  "view": "новий"
+ },
+ "acc-list|button|Location": {
+  "tab": "me",
+  "mode": null,
+  "screen": "access",
+  "block": "access",
+  "view": "новий"
+ },
+ "acc-list|button|Notifications": {
+  "tab": "me",
+  "mode": null,
+  "screen": "access",
+  "block": "access",
+  "view": "новий"
+ },
+ "acc-list|button|Progress photos": {
+  "tab": "me",
+  "mode": null,
+  "screen": "access",
+  "block": "access",
+  "view": "новий"
+ },
+ "acc-list|button|Shared patterns": {
+  "tab": "me",
+  "mode": null,
+  "screen": "access",
+  "block": "access",
+  "view": "новий"
+ },
+ "acc-list|button|Weekly plan for friends": {
+  "tab": "me",
+  "mode": null,
+  "screen": "access",
+  "block": "access",
+  "view": "новий"
+ },
+ "acc-list|button|Who sees you": {
+  "tab": "me",
+  "mode": null,
+  "screen": "access",
+  "block": "access",
+  "view": "новий"
+ },
+ "acc-sync|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accDet",
+  "block": "accDet",
+  "view": "новий"
+ },
+ "acc-sync|switch|Copy in your account": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accDet",
+  "block": "accDet",
+  "view": "новий"
+ },
+ "accAi|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "новий"
+ },
+ "accAi|button|Block draft": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "новий"
+ },
+ "accAi|button|Body fat from photo": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "новий"
+ },
+ "accAi|button|Exercise swap": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "новий"
+ },
+ "accAi|button|Explanations: “Why”": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "новий"
+ },
+ "accAi|button|Label from a photo": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "новий"
+ },
+ "accAi|button|Programs and files": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "новий"
+ },
+ "accAi|button|Supplement by name": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "новий"
+ },
+ "accAi|button|Weekly report": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accAi",
+  "block": "accAi",
+  "view": "новий"
+ },
+ "accDet|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accDet",
+  "block": "accDet",
+  "view": "новий"
+ },
+ "accDet|switch|Explanations: “Why”": {
+  "tab": "me",
+  "mode": null,
+  "screen": "accDet",
+  "block": "accDet",
+  "view": "новий"
+ },
+ "access|button|AI features": {
+  "tab": "me",
+  "mode": null,
+  "screen": "access",
+  "block": "access",
+  "view": "новий"
+ },
+ "access|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "access",
+  "block": "access",
+  "view": "новий"
+ },
+ "access|button|Camera": {
+  "tab": "me",
+  "mode": null,
+  "screen": "access",
+  "block": "access",
+  "view": "новий"
+ },
+ "access|button|Garmin Connect": {
+  "tab": "me",
+  "mode": null,
+  "screen": "access",
+  "block": "access",
+  "view": "новий"
+ },
+ "access|button|Location": {
+  "tab": "me",
+  "mode": null,
+  "screen": "access",
+  "block": "access",
+  "view": "новий"
+ },
+ "access|button|Progress photos": {
+  "tab": "me",
+  "mode": null,
+  "screen": "access",
+  "block": "access",
+  "view": "новий"
+ },
+ "access|button|Shared patterns": {
+  "tab": "me",
+  "mode": null,
+  "screen": "access",
+  "block": "access",
+  "view": "новий"
+ },
  "acts|button|Back": {
   "tab": "prog",
   "mode": "all",
@@ -607,6 +999,97 @@
   "tab": "me",
   "mode": null,
   "screen": "compete",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-share|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "cpShare",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-share|button|Number": {
+  "tab": "me",
+  "mode": null,
+  "screen": "cpShare",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-share|button|Post #": {
+  "tab": "me",
+  "mode": null,
+  "screen": "cpShare",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-share|button|Poster": {
+  "tab": "me",
+  "mode": null,
+  "screen": "cpShare",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-share|button|Ring": {
+  "tab": "me",
+  "mode": null,
+  "screen": "cpShare",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-share|button|Save image": {
+  "tab": "me",
+  "mode": null,
+  "screen": "cpShare",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-share|button|Square #": {
+  "tab": "me",
+  "mode": null,
+  "screen": "cpShare",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-share|button|Story #": {
+  "tab": "me",
+  "mode": null,
+  "screen": "cpShare",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-share|switch|Personal records": {
+  "tab": "me",
+  "mode": null,
+  "screen": "cpShare",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-share|switch|Sets": {
+  "tab": "me",
+  "mode": null,
+  "screen": "cpShare",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-share|switch|Week dates": {
+  "tab": "me",
+  "mode": null,
+  "screen": "cpShare",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-share|switch|Workouts": {
+  "tab": "me",
+  "mode": null,
+  "screen": "cpShare",
+  "block": "compete",
+  "view": "новий"
+ },
+ "compete-share|switch|vs usual week": {
+  "tab": "me",
+  "mode": null,
+  "screen": "cpShare",
   "block": "compete",
   "view": "новий"
  },
@@ -5601,6 +6084,13 @@
   "block": "settings",
   "view": "як є"
  },
+ "settings signed in|button|Access and privacy": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "новий"
+ },
  "settings signed in|button|Back": {
   "tab": "me",
   "mode": null,
@@ -5803,6 +6293,13 @@
   "screen": "settings",
   "block": "settings",
   "view": "як є"
+ },
+ "settings|button|Access and privacy": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "новий"
  },
  "settings|button|Back": {
   "tab": "me",

@@ -31,6 +31,10 @@ const SCREENS=[
   ['settings: theme, language, units', "NAV=[{screen:'settings',params:{}},{screen:'setApp',params:{}}]"],
   ['settings: notifications', "NAV=[{screen:'settings',params:{}},{screen:'setNotif',params:{}}]"],
   ['settings: profile', "NAV=[{screen:'settings',params:{}},{screen:'setId',params:{}}]"],
+  /* Settings › Access and privacy, signed out (signed in: layout-lint's CREW_SCREENS, acc-*) */
+  ['access and privacy', "NAV=[{screen:'settings',params:{}},{screen:'access',params:{}}]"],
+  ['access: AI', "NAV=[{screen:'settings',params:{}},{screen:'access',params:{}},{screen:'accAi',params:{}}]"],
+  ['access: one AI feature', "NAV=[{screen:'settings',params:{}},{screen:'access',params:{}},{screen:'accDet',params:{k:'explain'}}]"],
   /* the water settings and the day's entries, behind the water card's gear (a screen since 14 Dec: it takes typing) */
   ['water',      "TAB='food';setWaterOn(true);if(!waterEntries(today()).length){waterAdd(250);waterAdd(500)}NAV=[{screen:'water',params:{}}]"],
   /* every caffeine source, behind the caffeine card's + (Ivan, 20 Dec): a screen, it takes an amount in mg */

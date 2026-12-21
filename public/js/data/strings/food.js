@@ -498,6 +498,9 @@ strings('food',{
      (claude/qa/algo-audit-nutrition.md, N10). */
   ciDiff:       ['Measured expenditure differs from the plan by {gap} kcal.', 'Виміряні витрати відрізняються від плану на {gap} ккал.'],
   ciFirstT:     ['First measurement', 'Перший вимір'],
+  /* the toast after "Accept": what really happened (audit B1) */
+  ciUpdated:    ['Targets updated', 'Цілі оновлено'],
+  ciKeptMine:   ['Measurement saved. Your own targets stay as they are.', 'Вимір збережено. Твої цілі лишаються без змін.'],
   ciFirst:      ['There is no earlier plan, so the measured expenditure is taken as it is. From now on each new measurement moves it only part of the way.',
                  'Попереднього плану немає: беру виміряні витрати як є. Далі кожен новий вимір зсуватиме їх лише частково.'],
   ciStaleT:     ['The old plan was dropped', 'Старий план відкинуто'],
