@@ -38,9 +38,9 @@ const EXN={
  s_incline_barbell_press:['Жим штанги на похилій лаві','жим на похилій, incline bench'],
  s_incline_dumbbell_press:['Жим гантелей на похилій лаві','incline db press, incline bench press dumbbell'],
  s_dumbbell_bench_press:['Жим гантелей лежачи','db bench, db press'],
- s_machine_chest_press:['Жим у тренажері для грудей','chest press machine, hammer press'],
+ s_machine_chest_press:['Жим у тренажері для грудей','chest press machine, hammer press, chest press'],   // cyr-ok search words, matched and never shown
  s_cable_fly:['Зведення рук на блоках','кросовер, cable crossover, crossover, single arm cable crossover, seated chest flys cable'],
- s_pec_deck:['Зведення рук у тренажері (пек-дек)','пек дек, pec fly, butterfly, машина бабочка, fly machine, butterfly pec deck, chest fly machine'],
+ s_pec_deck:['Зведення рук у тренажері (пек-дек)','пек дек, pec fly, butterfly, машина бабочка, fly machine, butterfly pec deck, chest fly machine, метелик, peck deck, pek dek, pack deck'],   // cyr-ok search words, matched and never shown
  s_dip:['Віджимання на брусах','бруси, dips, chest dip, брусья, отжимания на брусьях'],
  s_decline_bench_press:['Жим штанги лежачи на негативній лаві','negative bench'],
  s_low_incline_barbell_press:['Жим штанги на лаві з малим нахилом','low incline bench'],
@@ -57,7 +57,7 @@ const EXN={
  s_kettlebell_floor_press:['Жим гирі лежачи з підлоги','kb floor press'],
  s_pause_bench_press:['Жим лежачи з паузою','paused bench'],
  s_reverse_grip_bench_press:['Жим штанги лежачи зворотним хватом','underhand bench'],
- s_dumbbell_fly:['Розведення гантелей лежачи','fly, разведення, flyes, flies, chest fly dumbbell'],
+ s_dumbbell_fly:['Розведення гантелей лежачи','fly, разведення, flyes, flies, chest fly dumbbell, db fly'],   // cyr-ok search words, matched and never shown
  s_incline_dumbbell_fly:['Розведення гантелей на похилій лаві','incline fly, incline chest fly dumbbell'],
  s_incline_cable_fly:['Зведення рук на блоках на похилій лаві'],
  s_low_to_high_cable_fly:['Зведення рук на блоках знизу вгору','low cable crossover, low cable fly crossovers'],
@@ -78,14 +78,14 @@ const EXN={
  s_ring_push_up:['Віджимання на кільцях','suspension push up'],
  s_weighted_dip:['Віджимання на брусах з обтяженням','weighted dips, dip belt, chest dip weighted'],
  s_assisted_dip:['Віджимання на брусах з допомогою','assisted dips, chest dip assisted'],
- s_pull_up:['Підтягування','підтягування, pull-up, pullup, турнік'],
- s_chin_up:['Підтягування зворотним хватом','chin-up, підтягування під себе, подтягивания обратным хватом'],
- s_lat_pulldown:['Тяга верхнього блока до грудей','вертикальна тяга, lat pull down, тяга зверху, латка, латуха, тяга верхнего блока'],
+ s_pull_up:['Підтягування','підтягування, pull-up, pullup, турнік, пул ап'],   // cyr-ok search words, matched and never shown
+ s_chin_up:['Підтягування зворотним хватом','chin-up, підтягування під себе, подтягивания обратным хватом, чин ап'],   // cyr-ok search words, matched and never shown
+ s_lat_pulldown:['Тяга верхнього блока до грудей','вертикальна тяга, lat pull down, тяга зверху, латка, латуха, тяга верхнего блока, пулдаун, лат пулдаун'],   // cyr-ok search words, matched and never shown
  s_barbell_row:['Тяга штанги в нахилі','bent over row, тяга в нахилі, bb row, тяга штанги в наклоне'],
  s_pendlay_row:['Тяга Пендлея','пендлей, pendlay'],
  s_chest_supported_row:['Тяга в тренажері з упором для грудей','chest supported machine row'],
  s_seated_cable_row:['Тяга нижнього блока сидячи','горизонтальна тяга, cable row, seated row, seated cable row bar wide grip, seated cable row v grip cable'],
- s_single_arm_dumbbell_row:['Тяга гантелі однією рукою','one arm row, dumbbell row'],
+ s_single_arm_dumbbell_row:['Тяга гантелі однією рукою','one arm row, dumbbell row, db row'],   // cyr-ok search words, matched and never shown
  s_straight_arm_pulldown:['Пулловер на верхньому блоці прямими руками','straight arm pushdown, lat prayer, пулловер блок, rope straight arm pulldown'],
  s_wide_grip_pull_up:['Підтягування широким хватом','wide pull up, wide pull up'],
  s_neutral_grip_pull_up:['Підтягування нейтральним хватом','hammer grip pull up, parallel grip pull up'],
@@ -174,7 +174,7 @@ const EXN={
  s_dumbbell_upright_row:['Тяга гантелей до підборіддя','upright row db, upright row dumbbell'],
  s_barbell_upright_row:['Тяга штанги до підборіддя','upright row, bb upright row, upright row barbell'],
  s_cable_upright_row:['Тяга на блоці до підборіддя','upright row cable'],
- s_overhead_press:['Жим штанги стоячи','military press, жим стоячи, ohp, shoulder press, standing military press barbell, армейский жим'],
+ s_overhead_press:['Жим штанги стоячи','military press, жим стоячи, ohp, shoulder press, standing military press barbell, армейский жим, армійський жим, жим над головою'],   // cyr-ok search words, matched and never shown
  s_seated_dumbbell_press:['Жим гантелей сидячи','db shoulder press, seated press, seated overhead press dumbbell, overhead press dumbbell'],
  s_dumbbell_shoulder_press:['Жим гантелей стоячи','standing dumbbell press'],
  s_arnold_press:['Жим Арнольда','арнольд'],
@@ -204,7 +204,7 @@ const EXN={
  s_band_pull_apart:['Розведення гуми перед собою','pull apart, band pullapart, band pullaparts'],
  s_band_face_pull:['Тяга гуми до обличчя'],
  s_barbell_curl:['Згинання рук зі штангою','підйом на біцепс, bb curl, біцепс штанга, bicep curl barbell, бицуха, подъем на бицепс, подъем штанги на бицепс'],
- s_dumbbell_curl:['Згинання рук з гантелями','db curl, біцепс гантелі, bicep curl dumbbell'],
+ s_dumbbell_curl:['Згинання рук з гантелями','db curl, біцепс гантелі, bicep curl dumbbell, bicep curl, biceps curl'],   // cyr-ok search words, matched and never shown
  s_incline_dumbbell_curl:['Згинання рук з гантелями на похилій лаві','incline curl, seated incline curl dumbbell'],
  s_hammer_curl:['Молотки з гантелями','молотки, hammer'],
  s_preacher_curl:['Згинання рук у тренажері Скотта','скотт, preacher, лава скотта'],
@@ -231,7 +231,7 @@ const EXN={
  s_machine_biceps_curl:['Згинання рук у тренажері','biceps machine, curl machine, bicep curl machine'],
  s_band_curl:['Згинання рук з гумою'],
  s_close_grip_bench_press:['Жим штанги лежачи вузьким хватом','вузький жим, cgbp, close grip bench'],
- s_skull_crusher:['Французький жим лежачи','french press, лобовий жим, скуллкрашер, skullcrusher, черепушка, французский жим'],
+ s_skull_crusher:['Французький жим лежачи','french press, лобовий жим, скуллкрашер, skullcrusher, черепушка, французский жим, скул крашер'],   // cyr-ok search words, matched and never shown
  s_triceps_pushdown:['Розгинання рук на верхньому блоці','pushdown, трицепс блок, push down, triceps pressdown, triceps rope pushdown, разгибание на блок'],
  s_overhead_cable_extension:['Розгинання рук над головою на блоці','overhead triceps extension, трицепс над головою, triceps extension cable'],
  s_rope_pushdown:['Розгинання рук із канатом на блоці','rope extension'],
@@ -272,13 +272,13 @@ const EXN={
  s_plate_pinch:['Утримання дисків щипком','pinch grip'],
  s_wrist_roller:['Ролик для передпліч','forearm roller'],
  s_hand_gripper:['Еспандер кистьовий','grip trainer, кистьовий еспандер'],
- s_back_squat:['Присідання зі штангою на спині','присід, squat, high bar squat, присед, squat barbell'],
+ s_back_squat:['Присідання зі штангою на спині','присід, squat, high bar squat, присед, squat barbell, barbell squat'],   // cyr-ok search words, matched and never shown
  s_front_squat:['Фронтальне присідання','присід фронтальний, front'],
  s_smith_machine_squat:['Присідання в машині Сміта','smith squat, сміт присід'],
  s_hack_squat:['Гакк-присідання','hack, гакк'],
  s_leg_press:['Жим ногами','жим платформи, leg press 45, leg press machine'],
  s_belt_squat:['Присідання з поясом','belt squat machine'],
- s_bulgarian_split_squat:['Болгарське спліт-присідання','болгарські присідання, bulgarian, rear foot elevated split squat, RFESS'],
+ s_bulgarian_split_squat:['Болгарське спліт-присідання','болгарські присідання, bulgarian, rear foot elevated split squat, RFESS, bss'],   // cyr-ok search words, matched and never shown
  s_leg_extension:['Розгинання ніг у тренажері','розгинання, leg ext, квадрицепс тренажер, разгибание ног'],
  s_low_bar_squat:['Присідання зі штангою низько на спині','low bar, powerlifting squat'],
  s_pause_squat:['Присідання з паузою','paused squat'],

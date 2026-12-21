@@ -74,7 +74,8 @@ const SEARCH_SYN=[
   ['спин','спин'],['груд','груд'],['плеч','плеч'],
   /* lifts */
   ['становая','станов'],['становой','станов'],['подем','пидйом'],['выпад','випад'],
-  ['отвед','видвед'],['присяд','присид']];
+  ['отвед','видвед'],['присяд','присид'],
+  ['ног','ниг']];   // cyr-ok search words: Russian «подъем ног» for «підйом ніг», matched, never shown
 const MUS_WORDS={
   chest:'груди грудні chest pecs pectorals',back:'спина спини найширші lats back',traps:'трапеції трапеція traps trapezius',
   neck:'шия шиї neck',sdelt:'середні дельти плечі плече delts shoulders side lateral',rdelt:'задні дельти плечі плече delts shoulders rear',
@@ -110,6 +111,10 @@ function exWords(e){
   split(e.eq||'').concat(hasOwn(EQ_UK,e.eq||'')?split(EQ_UK[e.eq]):[]).forEach(w=>kw.push(w));
   const o={k,names,nEn:split(e.name).length,nUk:uk?split(uk[0]).length:99,alias,aliasWords:[].concat(...alias.map(a=>a.split(' '))),kw,
     full:fold(e.name),fullUk:uk?fold(uk[0]):'',compact:fold(e.name).replace(/ /g,'')+'|'+(uk?fold(uk[0]).replace(/ /g,''):'')};
+  /* the same, split once here rather than on every search of every movement */
+  o.compacts=o.compact.split('|');
+  o.stems=names.map(ukStem);
+  o.aliasCompact=alias.map(a=>a.replace(/ /g,''));
   _SIDX.set(e.id,o);
   return o;
 }
@@ -133,7 +138,28 @@ function translit(w){
   TRANSLIT.forEach(p=>{s=s.split(p[0]).join(p[1])});
   return /^[a-z]+$/.test(s)?s:'';
 }
+/* Ukrainian and Russian say the same movement in many cases: «жиму»,
+   «тягу верхнього блоку», «румунську тягу», «приседания со штангой». The
+   names are written in one case, so the ending a word was typed with is taken
+   off and the stem looked for (written on the folded spelling: і and й are и here).
+   A stem keeps three letters at least. */
+const UK_END=/(ами|ями|ого|его|ому|ему|ими|ия|ие|ою|ею|ои|еи|ии|ом|ем|ам|ям|ах|ях|ов|ев|ив|ую|юю|а|я|у|ю|и|е|о)$/;   // cyr-ok case endings matched against the folded query, never shown
+/* A word without its case ending: «гантелі» and «гантелей», «блоку» and
+   «блока» are one word, and count as the whole word, not as a part of it. */
+function ukStem(w){
+  const m=w.length>=4&&/^[а-я]+$/.test(w)&&w.match(UK_END);
+  return m&&w.length-m[0].length>=3?w.slice(0,-m[0].length):w;
+}
+const _QV=new Map();
 function queryVariants(t){
+  const hit=_QV.get(t);
+  if(hit)return hit;
+  if(_QV.size>800)_QV.clear();
+  const v=queryVariants0(t);
+  _QV.set(t,v);
+  return v;
+}
+function queryVariants0(t){
   const base=[t];
   SEARCH_SYN.forEach(p=>{if(t.startsWith(p[0]))base.push(p[1]+t.slice(p[0].length))});
   if(/^[а-я]+$/.test(t)&&t.length>=3){const l=translit(t);if(l&&l!==t)base.push(l)}
@@ -148,9 +174,17 @@ function queryVariants(t){
       if(b.length>=6&&b.endsWith('ing'))v.push(b.slice(0,-3));       // benching -> bench
       if(b.length>=7&&b.endsWith('ing'))v.push(b.slice(0,-3)+'e');   // raising -> raise
     }
-    else if(/[а-я]/.test(b)){if(b.length>=6)v.push(b.slice(0,-1));if(b.length>=8)v.push(b.slice(0,-2))}
+    else if(/[а-я]/.test(b)){
+      if(b.length>=6)v.push(b.slice(0,-1));
+      if(b.length>=8)v.push(b.slice(0,-2));
+      const m=b.length>=4&&b.match(UK_END);
+      if(m&&b.length-m[0].length>=3)v.push(b.slice(0,-m[0].length));
+    }
+    /* a letter pressed twice: "pull upp", «брусахх» */
+    const sq=b.replace(/(.)\1+/g,'$1');
+    if(sq!==b&&sq.length>=2)v.push(sq);
   });
-  return v;
+  return v.filter((x,i)=>v.indexOf(x)===i);
 }
 const starts=(words,v)=>words.some(w=>w.startsWith(v));
 /* A phone's autocorrect slips on gym words constantly — "Overhead" becomes
@@ -201,11 +235,42 @@ function nearPrefix(n,v){
 /* Points for one query word against one movement; 0 means it does not match.
    The near-miss pass is only reached when the whole query found nothing at
    all, and it scores low, so a typo never outranks a real match. */
+/* A three-letter word is too short for the budget above to reach anything
+   safely, but a slip at its end is still the commonest one on a phone:
+   «тяа» for «тяга», «ніх» for «ніг», "dek" for "deck". One edit, against a
+   word of three or four letters that begins with the same two. Near-miss
+   pass only. */
+const nearShort=(n,v)=>v.length===3&&n.length>=3&&n.length<=4&&n.charAt(0)===v.charAt(0)&&n.charAt(1)===v.charAt(1)&&editsWithin(n,v,1);
+/* The near misses of a query word are worked out once per search, against
+   every word the catalogue uses, and each movement then only asks whether one
+   of its words is among them. Comparing letters movement by movement did the
+   same comparisons hundreds of times over: a long exact name, which leaves
+   few strict matches and so reaches this pass, took 80 ms on a desktop. */
+let _NEAR=null;
+function nearBegin(all){
+  const vocab=new Set();
+  all.forEach(e=>{const x=exWords(e);x.names.forEach(n=>vocab.add(n));x.aliasWords.forEach(n=>vocab.add(n))});
+  _NEAR={vocab:Array.from(vocab),byWord:new Map()};
+}
+function nearSets(w){
+  let r=_NEAR.byWord.get(w);
+  if(r)return r;
+  r={w:new Set(),p:new Set()};
+  const vs=queryVariants(w).filter(v=>v.length>=4);
+  _NEAR.vocab.forEach(n=>{
+    if(w.length===3){if(nearShort(n,w))r.w.add(n)}
+    else if(vs.some(v=>nearWord(n,v)))r.w.add(n);
+    else if(vs.some(v=>nearPrefix(n,v)))r.p.add(n);
+  });
+  _NEAR.byWord.set(w,r);
+  return r;
+}
 function wordScore(w,x,fuzzy){
   let best=0;
   queryVariants(w).forEach((v,i)=>{
     const pen=i?4:0;
     if(x.names.indexOf(v)>=0)best=Math.max(best,100-pen);
+    else if(x.stems.indexOf(ukStem(v))>=0&&/[а-я]/.test(v))best=Math.max(best,96);
     else if(starts(x.names,v))best=Math.max(best,80-pen);
     else if(starts(x.aliasWords,v))best=Math.max(best,60-pen);
     else if(starts(x.kw,v))best=Math.max(best,25-pen);
@@ -215,10 +280,10 @@ function wordScore(w,x,fuzzy){
      it is the main reason this pass exists for Cyrillic input: «дедлифт»
      becomes "dedlift", which is one insertion from "deadlift" — and matching
      the raw Cyrillic against an English alias could never find it. */
-  if(!best&&fuzzy&&w.length>=4){
-    const vs=queryVariants(w).filter(v=>v.length>=4);
-    if(vs.some(v=>x.names.some(n=>nearWord(n,v))||x.aliasWords.some(n=>nearWord(n,v))))best=15;
-    else if(vs.some(v=>x.names.some(n=>nearPrefix(n,v))||x.aliasWords.some(n=>nearPrefix(n,v))))best=12;
+  if(!best&&fuzzy&&w.length>=3){
+    const ns=nearSets(w), has=S=>S.size&&(x.names.some(n=>S.has(n))||x.aliasWords.some(n=>S.has(n)));
+    if(has(ns.w))best=w.length===3?10:15;
+    else if(has(ns.p))best=12;
   }
   return best;
 }
@@ -238,11 +303,82 @@ function searchEx(q,list){
      dumbbell one, «пулловер», one letter away. So a short list is followed by
      the near misses, after every strict match — a typo still never outranks
      a real one. */
-  const seen=new Set(hit.map(e=>e.id));
-  return hit.concat(searchPass(all,qf,true).filter(e=>!seen.has(e.id)));
+  const out=hit.slice(), seen=new Set(hit.map(e=>e.id));
+  const add=r=>r.forEach(e=>{if(!seen.has(e.id)){seen.add(e.id);out.push(e)}});
+  /* What was typed found nothing at all: it may be the right words in the
+     wrong letters — the keyboard left on the other language, or Ukrainian
+     spelled in Latin. Those readings are searched next, before any near miss
+     of what was typed, because when one of them matches it is the movement. */
+  const alts=hit.length?[]:exAltQueries(q,qf);
+  alts.forEach(a=>add(searchPass(all,a,false)));
+  if(out.length<5){
+    nearBegin(all);
+    try{
+      add(searchPass(all,qf,true));
+      if(out.length<5)alts.forEach(a=>add(searchPass(all,a,true)));
+    }finally{_NEAR=null}
+  }
+  return out;
 }
+/* ---------- the right words in the wrong letters ----------
+   The keyboard left on the other language: «жим лежачи» typed on the English
+   layout arrives as ";bv kt;fxb", "bench press" on the Ukrainian one as
+   «иутср зкуіі». The key is the same, so the letter is given back key by key —
+   before folding, because «ж», «б», «ю», «х», «ї», «є» sit on ; , . [ ] '.
+   The Russian layout differs from the Ukrainian on four keys (ы э ъ ё), read
+   back too. */
+const EX_KB_LAT='qwertyuiop[]asdfghjkl;\'zxcvbnm,.';
+const EX_KB_UK='йцукенгшщзхїфівапролджєячсмитьбю';   // cyr-ok the Ukrainian keyboard, key for key with EX_KB_LAT, never shown
+const EX_KB_RU='йцукенгшщзхъфывапролджэячсмитьбю';   // cyr-ok the Russian keyboard, key for key with EX_KB_LAT, never shown
+function exKbSwap(q){
+  const s=String(q==null?'':q).toLowerCase();
+  const cyr=/[а-яёіїєґ]/.test(s), lat=/[a-z]/.test(s);
+  if(lat&&!cyr)return s.replace(/[a-z;',.\[\]]/g,c=>EX_KB_UK.charAt(EX_KB_LAT.indexOf(c)));
+  if(cyr&&!lat)return s.replace(/[а-яёіїєґ]/g,c=>{let i=EX_KB_UK.indexOf(c);if(i<0)i=EX_KB_RU.indexOf(c);return i<0?c:EX_KB_LAT.charAt(i)});
+  return '';
+}
+/* Ukrainian or Russian spelled in Latin letters: "zhym lezhachy",
+   "stanova tyaga", "podtyagivaniya". The other direction (English in
+   Cyrillic, «бенч») is TRANSLIT above. Longest letter groups first; both the
+   Ukrainian h and the Russian g are г. Folding then makes і and и one. */
+const DETRANS=[['shch','щ'],['sch','щ'],['zh','ж'],['kh','х'],['ch','ч'],['sh','ш'],['ts','ц'],   // cyr-ok Latin read back as Cyrillic for the search, never shown
+  ['yu','ю'],['ya','я'],['ye','е'],['yi','і'],['yo','йо'],['a','а'],['b','б'],['v','в'],['w','в'],   // cyr-ok Latin read back as Cyrillic for the search, never shown
+  ['h','г'],['g','г'],['d','д'],['e','е'],['z','з'],['y','и'],['i','і'],['j','й'],['k','к'],['c','к'],   // cyr-ok Latin read back as Cyrillic for the search, never shown
+  ['q','к'],['l','л'],['m','м'],['n','н'],['o','о'],['p','п'],['r','р'],['s','с'],['t','т'],['u','у'],   // cyr-ok Latin read back as Cyrillic for the search, never shown
+  ['f','ф'],['x','кс']];   // cyr-ok Latin letters read back as Cyrillic for the search, never shown
+function detranslit(qf){
+  if(!/^[a-z ]+$/.test(qf))return '';
+  let out='',i=0;
+  while(i<qf.length){
+    let hit=null;
+    for(let j=0;j<DETRANS.length;j++)if(qf.startsWith(DETRANS[j][0],i)){hit=DETRANS[j];break}
+    if(hit){out+=hit[1];i+=hit[0].length}else{out+=qf.charAt(i);i++}
+  }
+  return out;
+}
+function exAltQueries(q,qf){
+  const out=[];
+  const push=s=>{const f=fold(s);if(f&&f!==qf&&out.indexOf(f)<0)out.push(f)};
+  push(exKbSwap(q));
+  push(detranslit(qf));
+  return out;
+}
+/* The little words between: «зведення в тренажері» against a name written
+   «у тренажері», «приседания со штангой», "curl with dumbbells". Ukrainian
+   swaps в and у, з and із, by sound alone, so such a word is not required
+   to match — as long as some other word is left to search by. Folded
+   spellings (із is из here). */
+const EX_STOP=new Set(['в','у','з','из','зи','зо','с','со','на','до','для','по','пид','над','вид','от','за','о','об','при','и','й','та','with','the','of','on','a','an','for','and','to']);   // cyr-ok little words dropped from the query, never shown
 function searchPass(all,qf,fuzzy){
-  const words=qf.split(' '), qc=qf.replace(/ /g,'');
+  const typed=qf.split(' ');
+  const kept=typed.filter(w=>!EX_STOP.has(w));
+  const words=kept.length?kept:typed;
+  /* called on its own (the import's matcher does), the near misses are set up here */
+  const own=fuzzy&&!_NEAR;
+  if(own)nearBegin(all);
+  try{return searchScore(all,words,typed,qf,fuzzy)}finally{if(own)_NEAR=null}
+}
+function searchScore(all,words,typed,qf,fuzzy){
   /* The whole query, also in Latin letters. The bonuses below are the strong
      ones — they are what puts the movement a person actually meant at the
      top — and they compare the query as a PHRASE. Without this they never
@@ -250,7 +386,7 @@ function searchPass(all,qf,fuzzy){
      transliteration found the movement but could not promote it, so a lifter
      typing the single most common word for the lift got Bench Dip first. */
   const qfs=[qf];
-  const lat=words.map(w=>(/^[а-я]+$/.test(w)&&w.length>=3?(translit(w)||w):w)).join(' ');
+  const lat=typed.map(w=>(/^[а-я]+$/.test(w)&&w.length>=3?(translit(w)||w):w)).join(' ');
   if(lat!==qf)qfs.push(lat);
   const qcs=qfs.map(s=>s.replace(/ /g,''));
   const out=[];
@@ -260,12 +396,12 @@ function searchPass(all,qf,fuzzy){
     for(let i=0;i<words.length;i++){const s=wordScore(words[i],x,fuzzy);if(!s){ok=false;break}sc+=s}
     if(!ok){
       /* «pullup» for "Pull Up", «хіптраст» for «Хіп-траст» */
-      if(qcs.some(c=>c.length>=4&&x.compact.split('|').some(n=>n.indexOf(c)>=0)))sc=50;
-      else if(qcs.some(c=>c.length>=3&&x.alias.some(a=>a.replace(/ /g,'').indexOf(c)>=0)))sc=45;
+      if(qcs.some(c=>c.length>=4&&x.compacts.some(n=>n.indexOf(c)>=0)))sc=50;
+      else if(qcs.some(c=>c.length>=3&&x.aliasCompact.some(a=>a.indexOf(c)>=0)))sc=45;
       else return;
     }
     /* of two movements the words fit equally, the one with fewer words left over is the closer */
-    sc-=Math.max(0,Math.min(x.nEn,x.nUk)-words.length)*4;
+    sc-=Math.max(0,Math.min(x.nEn,x.nUk)-typed.length)*4;
     if(qfs.some(s=>x.full===s||x.fullUk===s))sc+=200;
     else if(qfs.some(s=>x.alias.indexOf(s)>=0))sc+=180;   // a name another app uses for exactly this movement
     /* The last word, for movements the query fits equally well. A movement
