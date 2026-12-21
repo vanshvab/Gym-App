@@ -32,4 +32,17 @@ t('English: "bukwheat" → "buckwheat", "chiken brest" → "chicken breast", "ba
 t('English: "ommelette" and "omlette" find the omelette, "cotage chese" the cottage cheese',()=>{is(S('ommelette').fix,'omelette');is(S('omlette').fix,'omelette');is(S('cotage chese').fix,'cottage cheese')});
 t('English: the foods offered are the ones the corrected word names ("salmn" → salmon only)',()=>is(S('salmn').foods.every(x=>/salmon/i.test(x.en)),true));
 t('no food is offered for what is no food',()=>is(S('xyzqw'),{fix:null,foods:[]}));
+/* Ivan, 21 Dec: for foods the base does not have, "did you mean" offered
+   another food — "granola" canola oil, "курага" (dried apricots) chicken,
+   "fiskekaker" rice cakes. A suggestion must be a typo away: one letter in a
+   word of up to seven, two up to eleven; read in the other alphabet a short
+   word must be a food word exactly, and a mistyped beginning counts from
+   five letters. Otherwise nothing is offered and the shop search answers. */
+t('"granola" is not turned into canola oil',()=>is(S('granola'),{fix:null,foods:[]}));
+t('"курага" (dried apricots) is not turned into chicken',()=>is(S('курага'),{fix:null,foods:[]}));
+t('"fiskekaker" (fish cakes) is not turned into rice cakes',()=>is(S('fiskekaker'),{fix:null,foods:[]}));
+t('other foods the base does not have get nothing either: "кутя", "борщ", "сало", "sushi", "skyr", "ramen"',()=>
+  is(['кутя','борщ','сало','sushi','skyr','ramen'].filter(q=>S(q).foods.length).map(q=>q+' -> '+S(q).fix),[]));
+t('a real typo is still corrected: "kyling" finds the chicken, "брокколі" is «броколі», not Norwegian "brokkoli"',()=>{
+  is(S('kyling').foods.every(x=>/chicken/i.test(x.en)),true);is(S('kyling').foods.length>0,true);is(S('брокколі').fix,'броколі')});
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
