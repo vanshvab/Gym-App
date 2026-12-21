@@ -93,7 +93,9 @@ const SCREEN_OF={
   'sheet:coach':'coachSheet','sheet:coach undermev':'coachSheet','sheet:coach why':'coachSheet',
   'sheet:cycle day log':'cycleLog','sheet:cycle marks':'cycleMarksSheet',swapList:'swap',
   /* Diary › By hour (Ivan, 21 Dec, variant B): the strip of meals with the colour key, and the key's sheet */
-  'food-windows':'viewFood','sheet:food colours':'mealKeySheet'
+  'food-windows':'viewFood','sheet:food colours':'mealKeySheet',
+  /* Peak for a record (Ivan, 21 Dec): the test day under way is the test day's route */
+  peakTestOn:'peakTest'
 };
 /* Routes ia.md places in the section of a tab rather than in the table of § 8: the section that names the route
    (in backticks) gives its tab. Read from ia.md, so a route the section stops naming loses its place. */

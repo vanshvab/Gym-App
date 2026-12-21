@@ -15318,5 +15318,173 @@
   "screen": "weekly",
   "block": "weekly",
   "view": "як є"
+ },
+ "peakPlan|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakPlan",
+  "block": "peakPlan",
+  "view": "як є"
+ },
+ "peakPlan|button|Stop the peak": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakPlan",
+  "block": "peakPlan",
+  "view": "як є"
+ },
+ "peakPlan|button|What is #RM": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakPlan",
+  "block": "peakPlan",
+  "view": "як є"
+ },
+ "peakPlan|button|What the bars show": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakPlan",
+  "block": "peakPlan",
+  "view": "як є"
+ },
+ "peakPlan|button|Your week": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakPlan",
+  "block": "peakPlan",
+  "view": "як є"
+ },
+ "peakTestOn|button|A little": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|button|A lot": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|button|As planned": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|button|Easy": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|button|Finish the test": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|button|Hard": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|button|No": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|button|What is #RM": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|checkbox|# kg × #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTest|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTest|button|Start the test": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTest|button|What is #RM": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakWeek|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakWeek",
+  "block": "peakWeek",
+  "view": "як є"
+ },
+ "peakWeek|button|Peak for a record": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakWeek",
+  "block": "peakWeek",
+  "view": "як є"
+ },
+ "peak|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peak",
+  "block": "peak",
+  "view": "як є"
+ },
+ "peak|button|Next": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peak",
+  "block": "peak",
+  "view": "як є"
+ },
+ "peak|button|What is #RM": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peak",
+  "block": "peak",
+  "view": "як є"
+ },
+ "tab-train|button|Peak for a record": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
  }
 }
