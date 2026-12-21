@@ -140,16 +140,6 @@ function fileMagic(b){
      (b[4]===0x66&&b[5]===0x74&&b[6]===0x79&&b[7]===0x70)||(b[0]===0x47&&b[1]===0x49&&b[2]===0x46))return'media';
   return'text';
 }
-/* What a zip is, by the names inside it and its `mimetype` entry. */
-function zipKindOf(names,mimetype){
-  const has=n=>names.indexOf(n)>=0, m=String(mimetype||'').trim();
-  if(has('xl/workbook.xml')||m==='application/vnd.oasis.opendocument.spreadsheet')return'book';
-  if(has('Index/Document.iwa'))return'numbers';
-  if(has('word/document.xml'))return'docx';
-  if(m==='application/epub+zip'||has('META-INF/container.xml'))return'epub';
-  if(m==='application/vnd.oasis.opendocument.text')return'odt';
-  return'zip';
-}
 const XML_ENT={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' '};
 const xmlDecode=s=>String(s).replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi,(m,e)=>{
   if(e[0]==='#'){const n=e[1]==='x'||e[1]==='X'?parseInt(e.slice(2),16):parseInt(e.slice(1),10);return isFinite(n)&&n>0&&n<0x110000?String.fromCodePoint(n):m}
@@ -166,7 +156,7 @@ function cellsFlat(xml,cell,row){
     '\u0001'+inner.replace(/<\/(w:p|text:p|text:h|p|div|li)>|<br\s*\/?>|<w:br\/>|<text:line-break\/>/gi,' ').replace(/<[^>]+>/g,'')+'\u0002')
     .replace(new RegExp('\u0002\\s*(</'+row+'>)','gi'),'$1').replace(/\u0002/g,'\t').replace(/\u0001/g,'');
 }
-/* Word (.docx word/document.xml) and OpenDocument text (content.xml). */
+/* Word (.docx, its main part) and OpenDocument text (content.xml). */
 function docxText(xml){
   let s=String(xml||'').replace(/<w:tab\/>|<text:tab\/>/g,' ');
   s=cellsFlat(cellsFlat(s,['w:tc'],'w:tr'),['table:table-cell'],'table:table-row');

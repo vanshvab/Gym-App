@@ -192,6 +192,17 @@ async function importAnyBlob(blob,name,say,depth){
   if(looksBinary(text))return[importRefused(name,t('imp.binaryNo'))];
   return importTextAny(name,text,blob);
 }
+/* What a zip is, by the names inside it and its `mimetype` entry. Kept beside
+   zipDocText, which opens the same parts. */
+function zipKindOf(names,mimetype){
+  const has=n=>names.indexOf(n)>=0, m=String(mimetype||'').trim();
+  if(has('xl/workbook.xml')||m==='application/vnd.oasis.opendocument.spreadsheet')return'book';
+  if(has('Index/Document.iwa'))return'numbers';
+  if(has('word/document.xml'))return'docx';
+  if(m==='application/epub+zip'||has('META-INF/container.xml'))return'epub';
+  if(m==='application/vnd.oasis.opendocument.text')return'odt';
+  return'zip';
+}
 /* The text of a Word, OpenDocument or EPUB file, read here with the zip
    reader (data/zip.js): its paragraphs as lines, its table rows as cells
    joined by tabs (domain/imports.js docxText, htmlText). */
