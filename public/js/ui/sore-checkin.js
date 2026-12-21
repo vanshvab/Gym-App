@@ -16,7 +16,9 @@ function soreBlock(m,w,rec){
   const r=weekRecDay(m,w);
   let h='';
   /* Why this day and not the next in order — one line. */
-  if(r.passed>=0&&r.because.length)h+='<p class="tiny dim" id="recwhy">'+esc(t(r.sore?'sore.becauseSore':'sore.because',
+  /* When cardio alone moved it, the line above Start says so with its figures (ready-hint.js). */
+  const legs=typeof legsWhy==='function'?legsWhy(m,w):null;
+  if(r.passed>=0&&r.because.length&&!(legs&&legs.only))h+='<p class="tiny dim" id="recwhy">'+esc(t(r.sore?'sore.becauseSore':'sore.because',
     {mus:r.because.map(mn).join(', '),day:dayBare(m.days[r.day].name)}))+'</p>';
   if(said.length){
     const sore=said.filter(x=>x[1].level>0);
