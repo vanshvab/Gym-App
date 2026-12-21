@@ -95,7 +95,7 @@ function dfillLive(k,g,g2){
 }
 /* Carbs and fat do not decide whether a set is within target; one that comes up
    to 10 % over what is left reads "≈", not "of" (Ivan, 21 Dec: «Ж 26 з 24 · ✓ у
-   межах цілі» read as a contradiction). The same tolerance as the calories, S175. */
+   межах цілі» read as a contradiction). The same tolerance as the calories, S177. */
 const dfillNear=(v,l)=>l>0&&v>l&&v<=l*(1+DFILL_KCAL_TOL);
 function dfillTotHtml(plan){
   const T=plan.tot, L=plan.L;

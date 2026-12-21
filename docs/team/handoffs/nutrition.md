@@ -7,14 +7,15 @@ Written 14 Dec, 19:30. A2 has stopped and the work moves to Claude Code. A fresh
 - **Ivan, 21 Dec:** «більше треба, щоб туди йшло і favorites, і продукти, які я використовую, в принципі, дуже часто»;
   «ця штука повинна бути опційною… їй треба показати, де її потім знову включити»; «якщо дуже мало даних… використовувати
   всі дані, які є. Якщо часто і одне те саме, то можна робити вибірку останній там тиждень»; the numbers are the
-  coordinator's call on his words (S177).
+  coordinator's call on his words (S179).
 - **Pool** (`dfillCands`, `dfillWindow`): favourites, and the foods regular in the span: on 30 % of its logged days and on
   2 at least. Span: `ST.settings.fillWin` ('auto' | '7' | '14' | '28' | 'all', a value, synced with settings). Auto takes the
   shortest of 7 / 14 / 28 days with 7 logged days and 8 regular foods, else all time. Usual amount and meal come from the
   span; a favourite outside it from its whole history; a favourite never logged from its saved grams and the next meal.
   Rank: favourite, days in the span, most recent (`dfillRank`).
 - **Source ids:** #299 and the body-recomposition rows (`RC_*`) both landed as S171–S172 on main; the day-fill rows
-  are renumbered here to S175 (search), S176 (finish the pack) and S177 (span), so each id names one row again.
+  are renumbered to S177 (search), S178 (finish the pack) and S179 (span), the ids the coordinator assigned to day-fill
+  (S175/S176 belong to #277 and a training PR); S170 stays.
 - **(i):** the source line with today's counts; the chip row «Foods from»; the reason in words with numbers; «Hide this card».
 - **Off:** key `fill` of the screen cards (`ui/card-edit.js` CARD_NAMES, `ST.settings.cards.fill=false`), its eye in
   Food › Edit screen; hiding from the (i) shows one line "Turn it back on in Food › Edit screen" with Show.
@@ -32,7 +33,7 @@ Written 14 Dec, 19:30. A2 has stopped and the work moves to Claude Code. A fresh
   - The row → one sheet: "Replace with" (same role, same meal, ≤ 3) and "Remove for today" (3 days).
   - "Finish the pack" only for an Open Food Facts product with a pack size (`food.pack`, already stored).
   - "Add all to diary" → `addFood` entries + one island with Undo (`undoAddFood`, tombstones).
-- **Files:** `public/js/domain/day-fill.js` (all logic, `dfill*`, constants `DFILL_*` S170, S175–S177) and
+- **Files:** `public/js/domain/day-fill.js` (all logic, `dfill*`, constants `DFILL_*` S170, S177–S179) and
   `public/js/ui/day-fill.js` (card, wheel, sheet, `DFILL_OPEN`/`DFILL_PEND` transient), both in this zone (owners.md).
   - Minimal edits in other zones:
     - `ui/screen-food.js`: one line, `h+=dfillCard(d)`.
@@ -60,7 +61,7 @@ Written 14 Dec, 19:30. A2 has stopped and the work moves to Claude Code. A fresh
   the line under the wheel is one sentence (`dfillLive` → `dfillOneLine`): "−71 kcal → Ground beef 220 g for protein".
   The food being changed is not named (it is the row right above; with both names, both were cut to "Greek yo… → Ground …").
   Only the moved food's name may give way with "…", never a number; a second moved row says "and one more". The "Total" line went
-  (the card's footer has it). Carbs and fat up to 10 % over what is left read "≈" instead of "of" (`dfillNear`, the S175 tolerance).
+  (the card's footer has it). Carbs and fat up to 10 % over what is left read "≈" instead of "of" (`dfillNear`, the S177 tolerance).
   The (i) states the rule with today's numbers (band, protein floor, the set's fat against what is left).
 - **Open:**
   - A Settings on/off toggle for the card, like caffeine and water (spec 2.8). It needs a `CARD_NAMES` entry in `ui/card-edit.js` (design zone).
