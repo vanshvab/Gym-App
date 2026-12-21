@@ -195,6 +195,7 @@ endurance   public/js/domain/sport-map.js
 endurance   public/js/domain/activities.js
 
 brains      public/js/domain/learn*.js
+brains      public/js/domain/muscle-rest.js
 brains      public/js/domain/recovery.js
 brains      public/js/domain/soreness.js
 brains      public/js/domain/load.js

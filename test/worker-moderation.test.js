@@ -83,9 +83,8 @@ async function net(url,init){
       is(M.modRead(x),null,String(x));
   });
 
-  const OWNER='boss@example.no';
-  const W=await H.boot({net,env:{AI_IMPORT_KEY:'sk-test',OWNER_EMAIL:OWNER,AI_BURST_MIN:'1000',AI_BURST_HOUR:'1000'}});
-  const ivan=W.user('ivan','Ivan'), masha=W.user('masha','Masha'), boss=W.user('boss','Boss');
+  const W=await H.boot({net,env:{AI_IMPORT_KEY:'sk-test',AI_BURST_MIN:'1000',AI_BURST_HOUR:'1000'}});
+  const ivan=W.user('ivan','Ivan'), masha=W.user('masha','Masha'), boss=W.owner('boss','Boss');
   const noai=W.user('noai','No AI',{consent:false}), teen=W.user('teen','Teen',{born:new Date().getUTCFullYear()-17});
   for(const u of [masha,noai,teen]){await W.call('POST','friends/request',{handle:u.handle},ivan);await W.call('POST','friends/respond',{handle:'ivan',accept:true},u)}
   const seen=async(h,who)=>(await W.call('GET','avatar/'+h,undefined,who||masha));
@@ -198,8 +197,8 @@ async function net(url,init){
     const f=await W.call('GET','friends',undefined,boss); ok(f.data.reports>=6,'the count does not include held photos: '+f.data.reports);
   });
   await t('the owner\'s queue: reports for sexual content first, then the oldest; photos that may involve a minor first',async function(){
-    const W4=await H.boot({net,env:{AI_IMPORT_KEY:'sk-test',OWNER_EMAIL:OWNER}});
-    const a=W4.user('a'), b=W4.user('b'), c=W4.user('c'), o=W4.user('boss');
+    const W4=await H.boot({net,env:{AI_IMPORT_KEY:'sk-test'}});
+    const a=W4.user('a'), b=W4.user('b'), c=W4.user('c'), o=W4.owner('boss');
     await W4.call('POST','reports',{kind:'user',id:'c',reason:'spam'},a);
     await W4.call('POST','reports',{kind:'user',id:'a',reason:'abuse'},b);
     await W4.call('POST','reports',{kind:'user',id:'b',reason:'sexual'},c);
