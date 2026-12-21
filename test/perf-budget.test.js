@@ -62,9 +62,10 @@ let pass=0,fail=0;
 function t(name,c,why){if(c){pass++;console.log('PASS '+name)}else{fail++;console.log('FAIL '+name+(why?': '+why:''))}}
 
 (async()=>{
-  for(const nd of [true,false])for(const lang of ['en','uk']){
-    if(process.env.ONLY&&process.env.ONLY!==(nd?'new':'old')+'-'+lang)continue;   // one setting, by hand
-    const tag=(nd?'new design':'old design')+', '+lang;
+  /* one design since 15 Dec (Ivan: «Тут повинен бути просто один дизайн»): the old design's pass went with it */
+  for(const lang of ['en','uk']){
+    if(process.env.ONLY&&process.env.ONLY!=='new-'+lang)continue;   // one setting, by hand
+    const tag='new design, '+lang;
     let P;
     try{P=await boot({lang,seed:'lifter',page:{viewport:{width:390,height:844},hasTouch:true,isMobile:true}})}
     catch(e){console.log('boot failed: '+e.message);P=null}
@@ -73,16 +74,16 @@ function t(name,c,why){if(c){pass++;console.log('PASS '+name)}else{fail++;consol
       const page=P.page;
       const got=await page.evaluate(function(a){
         ST.sessions=[];ST.profile.bw=[];ST.profile.ms=[];hevyImport(a.wk);measureImport(a.ms);   // the demo lifter's own history out first
-        ST.activities=a.acts;ST.daily=a.days;ST.settings.newDesign=a.nd;save();
+        ST.activities=a.acts;ST.daily=a.days;save();
         if(typeof closeSheet==='function')closeSheet();   // the import's summary sheet
         TAB='me';NAV=[];render();
         return{s:ST.sessions.length,a:ST.activities.length,d:Object.keys(ST.daily).length,bw:(ST.profile.bw||[]).length,
-          tabs:TABS.filter(x=>x.bar).map(x=>x.id),nd:ndOn(),sheet:!!document.querySelector('#scrim .sheetc')};
-      },Object.assign({nd},DATA));
+          tabs:TABS.filter(x=>x.bar).map(x=>x.id),sheet:!!document.querySelector('#scrim .sheetc')};
+      },DATA);
       /* counted from the files: 145 workouts, 770 activities, 938 days, 43 weigh-ins (fixtures/real/README.md) */
       must(got.s===145&&got.a===770&&got.d===938&&got.bw===43,'the real history did not go in whole: '+JSON.stringify(got));
       must(!got.sheet,'a sheet is still open over the tab bar');
-      must(got.nd===nd,'asked for '+tag+', the app has newDesign '+got.nd);
+      must(got.tabs[0]==='health','not the one design\'s bar: '+got.tabs);
       must(got.tabs.includes('food'),'no Food tab in the bar: '+got.tabs);
       const cdp=await page.context().newCDPSession(page);
       await cdp.send('Emulation.setCPUThrottlingRate',{rate:CPU});

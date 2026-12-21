@@ -109,7 +109,6 @@ const NUM='82,4', TEXT='Oats 2';
     await pg.evaluate(function(go){
       if(typeof SHEET!=='undefined'&&SHEET)closeSheet();
       if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
-      ST.settings.newDesign=false;
       /* eslint-disable no-eval */ eval(go);
       render();
     },go);
@@ -164,8 +163,8 @@ const NUM='82,4', TEXT='Oats 2';
   }
   await t('the sweep found fields to type into',async()=>ok(ONLY||seen>=40,'only '+seen+' fields — the screen list is out of date'));
 
-  /* Recording the weight, the way Ivan does it: comma and dot, old design
-     (Body) and the beta (Health). The background runs between the typing and
+  /* Recording the weight, the way Ivan does it: comma and dot, on Body and on
+     Health. The background runs between the typing and
      the tap on Record; then the page is reloaded for real. */
   /* The sweep's cycle screens gave this person a cycle (sweep.js CYCLE_ON:
      13 real period starts), and since the cycle's own consent (#222, 21 Dec) every start asks
@@ -182,8 +181,8 @@ const NUM='82,4', TEXT='Oats 2';
     await pg.waitForFunction(()=>!SHEET&&!privAskDue());
   }
   const WEIGHT=[
-    {d:'classic · Body', go:"ST.settings.newDesign=false;TAB='me';NAV=[{screen:'body'}]"},
-    {d:'beta · Health',  go:"ST.settings.newDesign=true;TAB='health';NAV=[]"}];
+    {d:'Body', go:"TAB='me';NAV=[{screen:'body'}]"},
+    {d:'Health',  go:"TAB='health';NAV=[]"}];
   for(const W of WEIGHT)for(const [typedW,kg] of [['82,4',82.4],['81.7',81.7]]){
     await t('weight '+typedW+' · '+W.d+' · recorded and still there after a reload',async()=>{
       await pg.evaluate(function(go){if(SHEET)closeSheet();ST.profile.bw=(ST.profile.bw||[]).filter(b=>b.date!==today());save();
