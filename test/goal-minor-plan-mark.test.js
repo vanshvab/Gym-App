@@ -39,6 +39,9 @@ const FED="ST.food.log=[];for(var i=1;i<=40;i++){var d=addDays(today(),-i);ST.fo
     /* phone A marks the day as training; phone B, holding the same state, sets it back to auto */
     setPlanDay(d,true); save();
     const A=JSON.parse(JSON.stringify(ST.food.planDays));
+    /* B decides after A, as on two real phones: both answers are stamped with Date.now(), and two
+       in the same millisecond are a tie the merge cannot order (CI red on #213, shard 2/10, under load) */
+    const tA=Date.now(); while(Date.now()<=tA){}
     clearPlanDay(d); save();
     const B=JSON.parse(JSON.stringify(ST.food.planDays));
     o.srcB=planSource(d);
