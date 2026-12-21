@@ -46,7 +46,7 @@ const SCREEN_OF={
   'tab-train':'viewTrain','tab-food':'viewFood','tab-prog':'viewProg','tab-me':'viewMe','shell':'tabbar',
   exEdit:'newExSheet',newEx:'newExSheet',pick:'search',foodSearch:'search','portion-full':'portion',
   bpCmpSlide:'bpCmp',bfAiOff:'bfAi',bfAiOn:'bfAi',bfAiLimit:'bfAi',weeklyFocus:'weekly',weeklyApplied:'weekly',
-  swapOver:'swap',statsDay:'stats',exTech:'ex',exHist:'ex',exNever:'ex',
+  swapOver:'swap',statsDay:'stats',exTech:'ex',exHist:'ex',exNever:'ex','compete-share':'cpShare',
   'sheet:activity':'actSheet','sheet:sign in':'authSheet','sheet:check-in':'checkInSheet','sheet:enter code':'codeSheet',
   'sheet:coverage':'coverageSheet','sheet:delete account':'erase','sheet:goals':'goalsSheet','sheet:import files':'importFilesSheet',
   'sheet:import':'importSheet','sheet:new food':'newFoodSheet','sheet:partial days':'partialDaysSheet','sheet:label camera':'scanSheet',
@@ -67,13 +67,17 @@ const SCREEN_OF={
   'sheet:food unit':'pfUnitSheet','sheet:food unit pack':'pfUnitSheet','sheet:food dri':'pfDriInfo',
   /* Share workout (Ivan, 15 Dec): the sheet opens over the finish screen and lives where it does */
   'sheet:share workout':'finish',
+  /* Settings › Access and privacy signed in (Ivan, 20 Dec, variant B; ui/screen-access.js) */
+  'acc-list':'access','acc-ai':'accAi','acc-ai-off':'accAi','acc-bodyfat':'accDet','acc-sync':'accDet',
   /* Settings → Tab shortcuts (Ivan, 20 Dec, variant A; ui/tabs.js) */
   'nd-tabsc':'tabsc',
   /* a screen in edit mode (ui/card-edit.js, Ivan 20 Dec): the same screen, its blocks with an eye; Health's gear
      and eyes live on Health (`body` is its route in ia.md § 8), Food's on the diary */
   'nd-health':'body','nd-health-edit':'body','nd-food-log':'viewFood','nd-food-edit':'viewFood',
   /* the caffeine card (Ivan, 20 Dec): the card on the diary, its list and its gear */
-  'food-caffeine':'viewFood','sheet:caffeine':'caffeineInfo','sheet:caffeine card':'cafGear'
+  'food-caffeine':'viewFood','sheet:caffeine':'caffeineInfo','sheet:caffeine card':'cafGear',
+  /* Diary › By hour (Ivan, 21 Dec, variant B): the strip of meals with the colour key, and the key's sheet */
+  'food-windows':'viewFood','sheet:food colours':'mealKeySheet'
 };
 /* Where the tab roots and the bar live (ia.md § 1: each present tab page is a mode of its tab, drawn whole). */
 const ROOTS={viewTrain:{tab:'train',mode:'gym'},viewFood:{tab:'food',mode:'log'},viewProg:{tab:'prog',mode:'gym'},
