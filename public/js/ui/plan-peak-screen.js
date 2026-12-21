@@ -20,6 +20,33 @@ function peakPickToggle(id){
 }
 const peakWeeksPicked=()=>clamp(+viewOf('peak.weeks',PEAK_WEEKS_DEF)||PEAK_WEEKS_DEF,PEAK_WEEKS_MIN,PEAK_SCHEME.length);
 function peakWeeksSet(v){viewSet('peak.weeks',+v);haptic('tap');render()}
+/* The test the person chose before the start (1 or 3 reps) and the day they picked ('' = the suggested one). */
+const peakRepsPicked=()=>+viewOf('peak.reps','1')===3?3:1;
+const peakDatePicked=()=>{const d=viewOf('peak.date','');return /^\d{4}-\d\d-\d\d$/.test(d)&&d>today()?d:''};
+function peakRepsSet(v){
+  const m=pkMeso(), n=+v===3?3:1;
+  if(peakOn(m))peakSetReps(m,n);else viewSet('peak.reps',String(n));
+  haptic('tap');render();
+}
+function peakDatePick(d){
+  const m=pkMeso();
+  if(peakOn(m)){peakSetDate(m,d);toast(t('peak.started',{date:pkDay(m.peak.test)}),{kind:'ok'})}else viewSet('peak.date',d);
+  haptic('tap');back();
+}
+const pkNewOf=m=>peakNew(m,peakPicks(),peakWeeksPicked(),null,{test:peakDatePicked(),reps:peakRepsPicked()});
+/* The rows of the choices: the test's type and its day, editable until test day. */
+function pkChoices(m,p,on){
+  const open=!on||p.test>today(), lock=peakRepsLocked(), R=peakReps(p);
+  const rows=[];
+  if(!on)rows.push(uiRow({label:t('peak.weeks'),end:uiChips([['3',t('peak.weeksN',{n:3})],['4',t('peak.weeksN',{n:4})]],String(p.weeks),'peakWeeksSet')}));
+  rows.push(uiRow({label:t('peak.type'),
+    end:lock||!open?'<span class="sm muted">'+esc(t(R===3?'peak.typeThree':'peak.typeOne'))+'</span>':
+      uiChips([['1',t('peak.typeOne')],['3',t('peak.typeThree')]],String(R),'peakRepsSet')}));
+  rows.push(uiRow({label:t('peak.dayRow'),value:pkDay(p.test),chev:open,onclick:open?"go('peakDate')":''}));
+  /* What the chosen type means goes under the rows, in full: inside the row it was cut to one line. */
+  const why=lock?t('peak.typeLocked'):R===3?t('peak.typeSubThree'):t('peak.typeSubOne');
+  return'<div class="pk-two">'+uiList(rows)+'<p class="tiny muted pk-p">'+esc(why)+'</p></div>';
+}
 const pkMeso=()=>ST.mesos.find(x=>x.active)||null;
 const pkKg=v=>fmtNum(Math.round(v*10)/10);
 const pkDay=d=>fmtDate(d,{weekday:'short',day:'numeric',month:'short'});
@@ -105,22 +132,22 @@ function pkTable(p,id){
       pic:'<b class="pk-wk">'+esc(t('peak.wk',{k:k}))+'</b>'}));
   }
   const at=peakAttempts(p,id,p.test);
-  rows.push(uiRow({label:t('peak.rowTest',{list:at.map(a=>(bw?'+':'')+pkKg(a.w)).join(' → ')}),rawSub:true,
+  rows.push(uiRow({label:t('peak.rowTest',{list:at.map(a=>(bw?'+':'')+pkKg(a.w)+(a.reps>1?' × '+a.reps:'')).join(' → ')}),rawSub:true,
     sub:bw?t('peak.rowTestTot',{list:at.map(a=>pkKg(a.L)).join(' → ')}):at.map(a=>t('peak.rowPct',{p:Math.round(a.pct*100)})).join(' → '),
     pic:'<b class="pk-wk">'+esc(t('peak.dayTest'))+'</b>'}));
   return uiList(rows);
 }
 function pkMovedLine(p){
   if(!p.moved)return'';
-  const k=p.moved.why==='deload'?'peak.movedDeload':'peak.movedReady';
+  const k=p.moved.why==='deload'?'peak.movedDeload':p.moved.why==='hard'?'peak.movedHard':'peak.movedReady';
   return'<p class="sm pk-moved">'+icon('calendar',16)+'<span>'+esc(t(k,{from:fmtDate(p.moved.from,{day:'numeric',month:'short'}),to:fmtDate(p.test,{day:'numeric',month:'short'})}))+'</span></p>';
 }
 function viewPeakPlan(){
   const m=pkMeso(); if(!m)return viewPeak();
-  const on=peakOn(m), p=on?m.peak:peakNew(m,peakPicks(),peakWeeksPicked());
+  const on=peakOn(m), p=on?m.peak:pkNewOf(m);
   if(!p.lifts.length)return viewPeak();
-  const parts=['<p class="sm muted pk-p">'+esc(t('peak.planLine',{lifts:pkLifts(p.lifts),n:p.weeks,date:pkDay(p.test)}))+'</p>',pkMovedLine(p)];
-  if(!on)parts.push(uiList([uiRow({label:t('peak.weeks'),end:uiChips([['3',t('peak.weeksN',{n:3})],['4',t('peak.weeksN',{n:4})]],String(p.weeks),'peakWeeksSet')})]));
+  const parts=['<p class="sm muted pk-p">'+esc(t('peak.planLine',{lifts:pkLifts(p.lifts),n:p.weeks,date:pkDay(p.test)}))+'</p>',
+    '<p class="tiny muted pk-p">'+esc(t('peak.span',{start:pkDay(p.start),date:pkDay(p.test)}))+'</p>',pkMovedLine(p),pkChoices(m,p,on)];
   p.lifts.forEach(id=>{
     parts.push('<div class="pk-card"><p class="sm muted pk-p">'+esc(t('peak.cardHead',{name:pkName(id),kg:pkKg(p.base[id])})).replace('{i}',abbrInfo('1RM'))+'</p>'+
       '<p class="tiny muted pk-p pk-chead">'+esc(t('peak.chartLabel'))+uiInfo({label:t('peak.chartInfo'),onclick:'peakChartInfo()'})+'</p>'+pkChart(m,p,id)+'</div>'+pkTable(p,id));
@@ -131,7 +158,7 @@ function viewPeakPlan(){
 }
 function peakStartTap(){
   const m=pkMeso(); if(!m)return;
-  if(!peakStart(m,peakPicks(),peakWeeksPicked()))return;
+  if(!peakStart(m,peakPicks(),peakWeeksPicked(),{test:peakDatePicked(),reps:peakRepsPicked()}))return;
   haptic('ok');toast(t('peak.started',{date:pkDay(m.peak.test)}),{kind:'ok'});
   NAV.push({screen:'peakWeek',params:{}});render();
 }
@@ -189,13 +216,15 @@ function peakFeelSet(v,el){const d=pkDraft(),id=el&&el.closest('[data-ex]').getA
 function peakPainSet(v,el){const d=pkDraft(),id=el&&el.closest('[data-ex]').getAttribute('data-ex');if(!d||!id)return;d.pk=Object.assign({},d.pk,{['p_'+id]:v});save();haptic('tap');render()}
 function peakWarmTick(id,i){
   const d=pkDraft(), en=d&&d.entries.find(e=>e.exId===id), s=en&&en.sets.filter(x=>x.warm)[i]; if(!s)return;
-  s.done=!s.done;save();haptic('tap');render();
+  s.done=!s.done;haptic('tap');
+  if(s.done&&s.rest>0)startRest(s.rest);else save();
+  render();
 }
 function peakAttTap(id,k,how){
   const d=pkDraft(); if(!d)return;
   const p=peakOf(pkMeso()), plan=peakAttempts(p,id,d.date,{feel:pkFeel(id),pain:pkPain(id),done:peakDone(d,id)}), a=plan[k-1];
-  const s=d.entries.find(e=>e.exId===id).sets.find(x=>x.att===k); if(a){s.w=a.w;s.gw=a.w}
-  peakAttemptSet(d,id,k,how);
+  const s=d.entries.find(e=>e.exId===id).sets.find(x=>x.att===k); if(a){s.w=a.w;s.gw=a.w;s.reps=a.reps}
+  peakAttemptSet(d,id,k,how,a?a.reps:0);
   haptic(how==='miss'?'bad':'ok');
   if(k<PEAK_ATT.length)startRest(PEAK_REST_SEC);else save();
   render();
@@ -205,13 +234,22 @@ function peakBegin(){
   ST.draft=peakTestDraft(m,p,today());haptic('tap');save();render();
 }
 function peakFinishTap(){const d=pkDraft();if(!d||!d.entries.some(e=>e.sets.some(s=>s.done)))return;go('finish')}
+const pkAttLabel=(a,bw)=>a.reps>1?t(bw?'peak.attRepsBw':'peak.attReps',{kg:pkKg(a.w),n:a.reps}):t(bw?'peak.attKgBw':'peak.attKg',{kg:pkKg(a.w)});
+/* Before the start: the warm-up from the opener, with its growing rests, and the attempts (Ivan, 21 Dec). */
+function pkPreview(p,id,date){
+  const bw=bwPart(id,date)>0, wkg=w=>bw?(w>0?t('peak.attKgBw',{kg:pkKg(w)}):t('peak.warmBw')):t('peak.attKg',{kg:pkKg(w)});
+  const lad=peakLadder(p,id,date).map(r=>uiRow({label:wkg(r.w)+' × '+r.reps,rawSub:true,sub:t('peak.restAfter',{m:fmtNum(r.rest/60)})}));
+  const att=peakAttempts(p,id,date).map(a=>uiRow({pic:'<b class="pk-n">'+a.k+'</b>',label:pkAttLabel(a,bw),rawSub:true,
+    sub:bw?t('peak.attSubBw',{kg:pkKg(a.L),p:Math.round(a.pct*100)}):t('peak.attSub',{p:Math.round(a.pct*100)})}));
+  return uiList(lad,t('peak.warm'))+uiList(att,t('peak.attHead'));
+}
 function pkLiftBlock(p,id,d){
   const bw=bwPart(id,d.date)>0, full=p.base[id], en=d.entries.find(e=>e.exId===id); if(!en)return'';
   const feel=pkFeel(id), pain=pkPain(id), done=peakDone(d,id), plan=peakAttempts(p,id,d.date,{feel:feel,pain:pain,done:done});
   const warm=en.sets.filter(x=>x.warm), lastW=warm[warm.length-1];
   const head=bw?t('peak.liftLineBw',{name:pkName(id),bw:pkKg(bwPart(id,d.date)),ext:pkKg(full-bwPart(id,d.date)),kg:pkKg(full)}):t('peak.liftLine',{name:pkName(id),kg:pkKg(full)});
   const wkg=w=>bw?(w>0?t('peak.attKgBw',{kg:pkKg(w)}):t('peak.warmBw')):t('peak.attKg',{kg:pkKg(w)});
-  const ladder=warm.map((s,i)=>uiRow({label:wkg(s.w)+' × '+s.reps,rawSub:true,cls:'pk-warm',attr:'role="checkbox" aria-checked="'+!!s.done+'"',
+  const ladder=warm.map((s,i)=>uiRow({label:wkg(s.w)+' × '+s.reps,rawSub:true,cls:'pk-warm',sub:s.rest>0?t('peak.restAfter',{m:fmtNum(s.rest/60)}):'',attr:'role="checkbox" aria-checked="'+!!s.done+'"',
     end:'<span class="pk-tick'+(s.done?' on':'')+'" aria-hidden="true">'+icon('check',16)+'</span>',onclick:"peakWarmTick('"+id+"',"+i+")"}));
   const q='<div class="pk-q" data-ex="'+id+'"><p class="sm muted pk-p">'+esc(t('peak.feelQ',{w:wkg(lastW?lastW.w:0)}))+'</p>'+
     uiChips([['easy',t('peak.feelEasy')],['ok',t('peak.feelOk')],['hard',t('peak.feelHard')]],feel,'peakFeelSet')+
@@ -219,14 +257,14 @@ function pkLiftBlock(p,id,d){
   let note='';
   if(pain==='bad')note=t('peak.painStop');
   else if(feel==='hard')note=t('peak.capHard');
-  else if(pain==='some')note=t('peak.capPain');
+  else if(pain==='some')note=peakReps(p)===3?t('peak.capPain'):t('peak.painThree');
   const cur=done.length, att=plan.map(a=>{
     const s=en.sets.find(x=>x.att===a.k), sub0=bw?t('peak.attSubBw',{kg:pkKg(a.L),p:Math.round(a.pct*100)}):t('peak.attSub',{p:Math.round(a.pct*100)});
     const sub=a.off?sub0:a.pct===PEAK_CAP&&(feel==='hard'||pain==='some')?t('peak.attCap',{sub:sub0}):a.rec?t('peak.attRec',{sub:sub0}):sub0;
     let end='';
     if(s&&s.done)end='<span class="pk-res'+(s.fail?' miss':'')+'">'+esc(t(s.fail?'peak.missed':s.feel==='easy'?'peak.madeEasy':'peak.madeHard'))+'</span>';
 
-    return uiRow({pic:'<b class="pk-n">'+a.k+'</b>',label:bw?t('peak.attKgBw',{kg:pkKg(a.w)}):t('peak.attKg',{kg:pkKg(a.w)}),rawSub:true,sub:sub,
+    return uiRow({pic:'<b class="pk-n">'+a.k+'</b>',label:pkAttLabel(a,bw),rawSub:true,sub:sub,
       cls:'pk-att'+(a.off?' pk-dim':''),attr:a.off?'aria-disabled="true"':'',end:end});
   });
   /* the attempt up next, answered in one of three ways, under the list (a row is too narrow for three) */
@@ -241,6 +279,25 @@ function pkLiftBlock(p,id,d){
     uiList(att,t('peak.attHead'))+acts+
     (off?'<p class="sm muted pk-p">'+esc(t(off.off==='second'?'peak.offSecond':'peak.offFirst'))+'</p>':'')+rest;
 }
+/* The test day, picked (Ivan, 21 Dec): the plan's days from the first the weeks allow,
+   week by week; a day in the hardest or deload week says where it moves. */
+function viewPeakDate(){
+  const m=pkMeso(), on=peakOn(m), p=m?(on?m.peak:pkNewOf(m)):null; if(!p||!p.lifts.length)return viewPeak();
+  /* once started, the weeks keep their start: the day can move from the test week on */
+  const from=on?[addDays(p.test,-3),addDays(peakTestDate(p.start,p.weeks),-3),addDays(today(),1)].sort().pop():null;
+  const opts=peakDateOptions(m,p.weeks,today(),from);
+  const cur=p.test, groups={}, order=[];
+  opts.forEach(o=>{const k=weekStart(o.date);if(!groups[k]){groups[k]=[];order.push(k)}groups[k].push(o)});
+  const parts=['<p class="sm muted pk-p">'+esc(t('peak.dateLead'))+'</p>'];
+  order.forEach(k=>parts.push(uiList(groups[k].map(o=>{
+    const sel=o.date===cur||(o.guard&&o.guard.to===cur&&!opts.some(x=>x.date===cur));
+    const sub=o.guard?t(o.guard.why==='deload'?'peak.dateDeload':'peak.dateHard',{date:pkDay(o.guard.to)}):o.week?t('peak.dateWeek',{n:o.week}):'';
+    return uiRow({label:fmtDate(o.date,{weekday:'long',day:'numeric',month:'long'}),rawSub:true,sub:sub,cls:o.guard?'pk-dim':'',
+      attr:'role="radio" aria-checked="'+sel+'"',end:sel?'<span class="pk-tick on" aria-hidden="true">'+icon('check',16)+'</span>':'',
+      onclick:"peakDatePick('"+o.date+"')"});
+  }),t('peak.dateWk',{date:pkDay(k)}))));
+  return'<div class="pk-root" id="pk-date">'+uiScreen({title:t('peak.dateTitle'),body:uiStack.apply(null,parts)})+'</div>';
+}
 function viewPeakTest(){
   const m=pkMeso(), p=peakOf(m); if(!p)return viewPeak();
   const d=pkDraft(), date=today(), r=peakReady(date);
@@ -249,7 +306,8 @@ function viewPeakTest(){
   parts.push('<p class="tiny muted pk-p">'+esc(t('peak.safety'))+'</p>');
   if(!d){
     p.lifts.forEach(id=>{const bw=bwPart(id,date)>0, full=p.base[id];
-      parts.push('<p class="sm pk-p">'+esc(bw?t('peak.liftLineBw',{name:pkName(id),bw:pkKg(bwPart(id,date)),ext:pkKg(full-bwPart(id,date)),kg:pkKg(full)}):t('peak.liftLine',{name:pkName(id),kg:pkKg(full)})).replace('{i}',abbrInfo('1RM'))+'</p>')});
+      parts.push('<p class="sm pk-p">'+esc(bw?t('peak.liftLineBw',{name:pkName(id),bw:pkKg(bwPart(id,date)),ext:pkKg(full-bwPart(id,date)),kg:pkKg(full)}):t('peak.liftLine',{name:pkName(id),kg:pkKg(full)})).replace('{i}',abbrInfo('1RM'))+'</p>'+
+        pkPreview(p,id,date))});
   }else p.lifts.forEach(id=>parts.push('<div class="pk-lift" data-ex="'+id+'">'+pkLiftBlock(p,id,d)+'</div>'));
   const bar=d?uiBtn(t('peak.finish'),'peakFinishTap()','primary'):uiBtn(t('peak.begin'),'peakBegin()','primary');
   return'<div class="pk-root" id="pk-test">'+uiScreen({title:t('peak.testTitle'),body:uiStack.apply(null,parts),bar:bar})+'</div>';

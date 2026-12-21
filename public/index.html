@@ -2735,6 +2735,30 @@ button.prev:active{background:var(--ctl)}
 .setrow .n[data-t="W"],.mk[data-t="W"]{color:var(--warn)}
 .setrow .n[data-t="F"],.mk[data-t="F"]{color:var(--bad)}
 .setrow .n[data-t="D"],.mk[data-t="D"]{color:var(--hi)}
+.setrow .n[data-t="M"],.mk[data-t="M"]{color:var(--hi)}
+/* Mini-sets (myo-reps, a drop set) hang from their set on a thin guide line,
+   quieter than the set: muted chips, a small caption (Ivan, 21 Dec). */
+.ms-wrap{display:flex;flex-direction:column;gap:var(--sp-2);margin:2px 0 var(--sp-3) 18px;padding-left:var(--sp-3);border-left:2px solid var(--line)}
+.ms-cap{font-size:var(--fs-xs);color:var(--fg-3);overflow-wrap:anywhere}
+.ms-cap b{color:var(--fg-2);font-weight:600}
+.ms-row{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center}
+.ms-chip{height:44px;min-width:52px;padding:0 12px;border-radius:10px;border:0;background:color-mix(in srgb,var(--tile-2) 60%,transparent);color:var(--fg-2);font:inherit;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.ms-chip small{font-size:12px;color:var(--fg-3)}
+.ms-chip.low{color:var(--warn)}
+.ms-chip.edit{box-shadow:inset 0 0 0 2px var(--fg);color:var(--fg);background:var(--tile-2)}
+.ms-tmr{height:44px;padding:0 12px;border-radius:10px;display:inline-flex;align-items:center;gap:6px;color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.ms-tmr svg{color:var(--acc)}
+.ms-add{height:44px;padding:0 12px;border-radius:10px;border:0;background:transparent;color:var(--fg-2);font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.ms-note{font-size:13px;color:var(--fg-2);line-height:1.35;margin:0}
+.ms-note b{color:var(--fg);font-weight:600}
+.ms-ed{display:flex;align-items:center;gap:var(--sp-1);flex-wrap:wrap}
+.ms-ed .f{height:44px;width:60px;border:0;border-radius:10px;background:var(--tile-2);text-align:center;font:inherit;font-weight:700;font-size:16px;color:var(--fg)}
+.ms-ed .f.padon{box-shadow:inset 0 0 0 2px var(--fg)}
+.ms-ed .u{color:var(--fg-2);font-size:13px}
+.ms-tip{background:var(--tile-2);border-radius:12px;padding:var(--sp-3);display:flex;flex-direction:column;gap:var(--sp-2)}
+.ms-tip .t{display:flex;gap:var(--sp-2);align-items:flex-start;font-size:14px;line-height:1.4;color:var(--fg)}
+.ms-tip .t .k-ig{flex:none;color:var(--fg-2);margin-top:2px}
+.ms-tip .k-btn{align-self:flex-end}
 .sethead{font-size:var(--fs-xs);color:var(--fg-3);padding:0 4px 4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 .sethead>span:nth-child(n+3){text-align:center}
 .sethead>span:last-child{display:flex;justify-content:flex-end;padding-right:9px}
@@ -4121,6 +4145,43 @@ html:has(#view .k-bar.ced-done) nav.tabbar{display:none}
 /* Opened near the bottom, the wheels and their Done scroll up clear of the floating tab bar, not under it. */
 .dtw{scroll-margin-bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + var(--sp-4))}
 .dtwheels{display:flex;justify-content:center;margin-bottom:10px}
+/* Fill the rest of the day (ui/day-fill.js; Ivan, 21 Dec, v3) */
+.dfcard{margin-top:var(--sp-3)}
+.dfhead{display:flex;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-1)}
+.dfhead h3{font-size:17px;font-weight:650;flex:1;margin:0}
+.dfib{width:44px;height:44px;margin:-10px -12px -10px 0;display:grid;place-items:center;color:var(--fg-3);background:none;border:0}
+.dfmeal{font-size:13px;color:var(--fg-3);margin:var(--sp-3) 0 0;font-weight:600}
+.dfr{display:flex;align-items:center;gap:6px;min-height:52px;border-bottom:1px solid var(--line)}
+.dfr.last{border-bottom:0}
+.dfmain{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:none;border:0;color:var(--fg);text-align:left;padding:6px 0;min-height:44px;font:inherit}
+.dfnm{font-size:15px;line-height:1.25;max-width:100%;overflow-wrap:anywhere}
+.dfsb{font-size:12.5px;color:var(--fg-3);font-variant-numeric:tabular-nums}
+.dfsb i{font-style:normal;color:var(--fg-2)}
+.dfg{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;min-height:44px;min-width:76px;justify-content:center;padding:0 10px;border-radius:10px;
+  background:var(--tile);border:1px solid var(--line);color:var(--fg);font:inherit;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dfg svg{color:var(--fg-3)}
+.dfg.on{border-color:var(--fg-2)}
+.dfch{flex:0 0 44px;width:44px;height:44px;display:grid;place-items:center;background:none;border:0;color:var(--fg-3);margin:0 -14px 0 -8px}
+.dfchg{box-shadow:inset 3px 0 0 var(--fg-2);padding-left:var(--sp-2);margin-left:calc(-1 * var(--sp-2))}
+.dfw{padding:6px 0 10px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.dfw .dtwheels{margin-bottom:0}
+.dflive{font-size:13px;color:var(--fg-2);line-height:1.5;font-variant-numeric:tabular-nums;display:flex;justify-content:center;white-space:nowrap;min-width:0}
+.dflt{flex:none;white-space:pre}
+.dfln{min-width:0;overflow:hidden;text-overflow:ellipsis;flex-shrink:1}
+.dfpack{display:flex;flex-direction:column;gap:8px;padding:10px 12px;margin:2px 0 8px;border-radius:12px;background:var(--tile-2)}
+.dfpack p{margin:0;font-size:13.5px;color:var(--fg-2);line-height:1.4;font-variant-numeric:tabular-nums}
+.dfpack .dfpk2{text-align:center;font-size:12.5px}
+.dftot{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);margin-top:var(--sp-3);font-size:13px;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.dftot2{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);font-size:13px;color:var(--fg-3);margin-top:2px;font-variant-numeric:tabular-nums}
+.dfok{color:var(--ok);display:inline-flex;align-items:center;gap:4px;font-weight:600;white-space:nowrap}
+.dfnote,.dfwhy{font-size:13px;color:var(--fg-2);margin:var(--sp-2) 0 0;line-height:1.4}
+.dfbtns{display:flex;margin-top:var(--sp-4)}.dfbtns .k-btn{flex:1}
+.dfskip{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);margin-top:var(--sp-3);font-size:13px;color:var(--fg-2)}
+.dfshh{margin:0 0 2px}
+.dfshs{font-size:14px;color:var(--fg-3);margin:0 0 var(--sp-4);font-variant-numeric:tabular-nums}
+.dfrm{display:flex;flex-direction:column;gap:var(--sp-2)}.dfrm .k-btn{width:100%}
+.dfcap{font-size:13px;color:var(--fg-3);text-align:center;line-height:1.45;margin:0}
+.dfinfo{margin:0;line-height:1.5}
 .dtcols{position:relative;display:inline-flex;align-items:center;gap:2px;height:180px;padding:0 6px}
 .dtcols .whband{left:0;right:0;background:color-mix(in srgb,var(--fg) 9%,transparent)}
 .dtcols.d .whcol{width:52px}
@@ -5178,6 +5239,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/learn.js"></script>
 <script src="js/data/strings/lift.js"></script>
 <script src="js/data/strings/location.js"></script>
+<script src="js/data/strings/mini.js"></script>
 <script src="js/data/strings/mus.js"></script>
 <script src="js/data/strings/nd.js"></script>
 <script src="js/data/strings/net.js"></script>
@@ -5248,6 +5310,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/food-icons.js"></script>
 <script src="js/domain/diet.js"></script>
 <script src="js/domain/nutrition.js"></script>
+<script src="js/domain/day-fill.js"></script>
 <script src="js/domain/fuel.js"></script>
 <script src="js/domain/energy.js"></script>
 <script src="js/domain/water.js"></script>
@@ -5370,6 +5433,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-plans.js"></script>
 <script src="js/ui/sore-checkin.js"></script>
 <script src="js/ui/screen-food.js"></script>
+<script src="js/ui/day-fill.js"></script>
 <script src="js/ui/screen-checkin.js"></script>
 <script src="js/ui/screen-strategy.js"></script>
 <script src="js/ui/screen-water.js"></script>

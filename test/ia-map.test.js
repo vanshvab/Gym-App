@@ -43,6 +43,7 @@ const MODE_OF={'Зал':'gym','Вело':'bike','Біг':'run','Плавання
 /* The screen of the inventory (layout-lint's ids) -> the route or sheet of
    the code it draws. A tab's own page is its tab root; "shell" is the bar. */
 const SCREEN_OF={
+  'log mini':'log','log mini hint':'log',
   'tab-train':'viewTrain','tab-food':'viewFood','tab-prog':'viewProg','tab-me':'viewMe','shell':'tabbar',
   exEdit:'newExSheet',newEx:'newExSheet',pick:'search',foodSearch:'search','portion-full':'portion',
   bpCmpSlide:'bpCmp',bfAiOff:'bfAi',bfAiOn:'bfAi',bfAiLimit:'bfAi',weeklyFocus:'weekly',weeklyApplied:'weekly',
@@ -94,6 +95,8 @@ const SCREEN_OF={
   'sheet:cycle day log':'cycleLog','sheet:cycle marks':'cycleMarksSheet',swapList:'swap',
   /* Diary › By hour (Ivan, 21 Dec, variant B): the strip of meals with the colour key, and the key's sheet */
   'food-windows':'viewFood','sheet:food colours':'mealKeySheet',
+  /* Fill the rest of the day (Ivan, 21 Dec, v3; ui/day-fill.js): the card, its wheel and Finish the pack, a row's sheet, How I pick */
+  'food-fill':'viewFood','food-fill-wheel':'viewFood','food-fill-pack':'viewFood','sheet:fill row':'dfillRowSheet','sheet:fill info':'dfillInfo',
   /* Peak for a record (Ivan, 21 Dec): the test day under way is the test day's route */
   peakTestOn:'peakTest'
 };
