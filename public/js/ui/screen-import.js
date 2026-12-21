@@ -58,7 +58,9 @@ function importFilesSheet(){
        that does not look like a button. On a phone it reads as nothing at
        all. It stays, because it is the only thing that can open the picker,
        but it is hidden behind a real one. */
-    '<input type="file" multiple accept=".csv,.tsv,.txt,.zip,.xlsx,.xlsm,.xls,.ods,text/csv,text/plain,application/zip,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/vnd.oasis.opendocument.spreadsheet" id="imp_f" '+
+    /* No accept= filter (Ivan, 21 Dec: «Excel та всі інші типи документів повинні приймати»):
+       iOS greys out whatever a filter leaves out. What a file is, is read from its content. */
+    '<input type="file" multiple id="imp_f" '+
       'style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" onchange="importPicked(this)">'+
     '<button class="btn block primary" style="margin-top:16px" onclick="importPick()">Обрати файли</button>'+
     '<div id="imp_msg" class="tiny muted" style="margin-top:12px"></div>'+
@@ -68,6 +70,7 @@ function importFilesSheet(){
     'Garmin: garmin.com → Акаунт → Керування даними → Експорт даних. Прийде лист із посиланням на архів — обирай його тут як є, розпаковувати не треба. '+
     'Візьму активності з підходами силових, сон, HRV, пульс спокою, Body Battery, готовність і навантаження. Решту архіву не читаю.</p>'+
     '<p class="tiny dim" style="margin-top:8px">'+importQuote(t('imp.bookHint'),{path:IMP_MF_MENU})+'</p>'+
+    '<p class="tiny dim" style="margin-top:8px">'+esc(t('imp.anyHint'))+'</p>'+
     (maps.length?'<div class="sectitle">Формати, які я вже знаю</div><div class="card">'+
       maps.map((m,i)=>'<div class="lrow"><div class="grow"><span class="nm sm">'+esc(m.app)+'</span>'+
         '<div class="tiny dim">'+esc(KIND_N[m.kind]||'')+' · стовпців у відповідності: '+Object.keys(m.cols||{}).length+'</div></div>'+
@@ -93,28 +96,13 @@ async function importPicked(inp){
   const files=[];
   try{
     for(const f of list){
-      let isZip=false; try{isZip=await zipSniff(f)}catch(e){}
-      if(IMP_BOOK.test(f.name))(await importWorkbook(f,f.name,say)).forEach(x=>files.push(x));
-      else if(isZip)(await importZip(f,f.name,say,0)).forEach(x=>files.push(x));
-      else files.push(await importTextFile(f));
+      (await importAnyBlob(f,f.name,say,0)).forEach(x=>files.push(x));
     }
   }catch(e){
     files.push(importRefused(list[0].name,'не вдалося прочитати: '+String((e&&e.message)||e)));
   }finally{try{if(lock)lock.release()}catch(e){}}
   IMP={choices:{},files:files};
   importNext();
-}
-/* One file read as text and looked at. */
-function importTextFile(f,name){
-  return new Promise(res=>{
-    name=name||f.name;
-    const refuse=why=>{const x=importInspect(name,'');x.err=why;res(x)};
-    if(f.size>25*1024*1024){refuse('файл більший за 25 МБ');return}
-    const r=new FileReader();
-    r.onload=()=>res(importInspect(name,String(r.result||'')));
-    r.onerror=()=>refuse('браузер не зміг прочитати файл');
-    r.readAsText(f);
-  });
 }
 const importRefused=(name,why)=>{const x=importInspect(name,'');x.err=why;return x};
 /* A zip: a Garmin export is read as one; any other archive gives up its
@@ -133,8 +121,16 @@ async function importZip(blob,name,say,depth){
       return[garminImportFile(name,parcel)];
     }catch(e){return[importRefused(name,'архів Garmin не вдалося прочитати')]}
   }
-  /* an .xlsx is a zip too, whatever it is called */
-  if(names.indexOf('xl/workbook.xml')>=0)return importWorkbook(blob,name,say);
+  /* a workbook, a Word, OpenDocument or EPUB file is a zip too, whatever it is called */
+  const mt=z.entries.find(e=>e.name==='mimetype'&&e.size<200);
+  let mime=''; try{if(mt)mime=await z.readText(mt)}catch(e){}
+  const zk=zipKindOf(names,mime);
+  if(zk==='book'||zk==='numbers')return importWorkbook(blob,name,say,zk==='numbers'?t('imp.numbersBad'):null);
+  if(zk==='docx'||zk==='odt'||zk==='epub'){
+    say(t('imp.docReading',{name:name}));
+    try{return importDocFiles(name,zk,await zipDocText(z,zk),{blob:blob})}
+    catch(e){return[importRefused(name,t('imp.docBad'))]}
+  }
   const out=[];
   const usable=z.entries.filter(e=>!/(^|\/)(__MACOSX|\.)/.test(e.name));
   for(const e of usable){
@@ -144,6 +140,11 @@ async function importZip(blob,name,say,depth){
       if(e.size>25*1024*1024){out.push(importRefused(label,'файл більший за 25 МБ'));continue}
       try{out.push(importInspect(label,await z.readText(e)))}
       catch(err){out.push(importRefused(label,'файл в архіві не вдалося розпакувати'))}
+    }else if(IMP_INNER.test(e.base)&&depth<2){
+      /* a workbook, a document or JSON inside the archive: looked at like a picked file */
+      if(e.size>25*1024*1024){out.push(importRefused(label,t('imp.tooBig')));continue}
+      try{(await importAnyBlob(new Blob([await z.read(e)]),label,say,depth+1)).forEach(x=>out.push(x))}
+      catch(err){out.push(importRefused(label,t('imp.docBad')))}
     }else if(/\.zip$/i.test(e.base)&&depth<2){
       if(e.method!==0&&e.size>ZIP_INNER_MAX){out.push(importRefused(label,'архів в архіві завеликий, щоб розпакувати його на телефоні — розпакуй зовнішній і обери цей окремо'));continue}
       try{(await importZip(e.method===0?await zipSlice(z.blob,e):new Blob([await z.read(e)]),label,say,depth+1)).forEach(x=>out.push(x))}
@@ -156,11 +157,11 @@ async function importZip(blob,name,say,depth){
    only CSV, so nothing of it came in). Read with the vendored SheetJS, then
    each table goes through the same adapters as a picked file. */
 const IMP_BOOK=/\.(xlsx|xlsm|xls|ods)$/i;
-async function importWorkbook(blob,name,say){
+async function importWorkbook(blob,name,say,bad){
   say(t('imp.bookReading',{name:name}));
   let sheets;
   try{sheets=xlsxSheets(await loadScript(PI_XLSX,'XLSX'),new Uint8Array(await blob.arrayBuffer()))}
-  catch(e){return[importRefused(name,t('imp.bookBad'))]}
+  catch(e){return[importRefused(name,bad||t('imp.bookBad'))]}
   const files=importWorkbookFiles(name,sheets);
   return files.length?files:[importRefused(name,t('imp.bookEmpty'))];
 }
@@ -172,6 +173,88 @@ function importQuote(text,quoted){
   return esc(text).replace(/\{(\w+)\}/g,(m,k)=>Object.prototype.hasOwnProperty.call(quoted,k)?'<span translate="no">'+esc(quoted[k])+'</span>':m);
 }
 const IMP_LEFT={micro:'imp.left_micro',tape:'imp.left_tape',trend:'imp.left_trend',tdee:'imp.left_tdee',steps:'imp.left_steps'};
+/* Any file, by its first bytes (domain/imports.js fileMagic): an archive, a
+   workbook (an old .xls too), a PDF, a picture, or text of any kind. Returns
+   the files the preview lists: read, to be asked about, refused with a
+   reason, or a document offered to the AI read. Never nothing. */
+const IMP_INNER=/\.(xlsx|xlsm|xls|ods|numbers|json|xml|html?|pdf|docx|odt|epub)$/i;
+async function importAnyBlob(blob,name,say,depth){
+  let head=[]; try{head=Array.from(new Uint8Array(await blob.slice(0,8).arrayBuffer()))}catch(e){}
+  const kind=fileMagic(head);
+  if(kind==='zip')return importZip(blob,name,say,depth);
+  if(kind==='ole')return importWorkbook(blob,name,say,t('imp.oleBad'));
+  if(kind==='pdf')return importPdf(blob,name,say);
+  if(kind==='media')return /\.(jpe?g|png|heic|heif|webp|gif)$/i.test(name)||head[0]===0xff||head[0]===0x89
+    ?[importDoc(name,'image','',{blob:blob})]:[importRefused(name,t('imp.mediaNo'))];
+  if(blob.size>25*1024*1024)return[importRefused(name,t('imp.tooBig'))];
+  let text; try{text=await blob.text()}catch(e){return[importRefused(name,t('imp.docBad'))]}
+  if(!String(text).trim())return[importRefused(name,t('imp.empty'))];
+  if(looksBinary(text))return[importRefused(name,t('imp.binaryNo'))];
+  return importTextAny(name,text,blob);
+}
+/* What a zip is, by the names inside it and its `mimetype` entry. Kept beside
+   zipDocText, which opens the same parts. */
+function zipKindOf(names,mimetype){
+  const has=n=>names.indexOf(n)>=0, m=String(mimetype||'').trim();
+  if(has('xl/workbook.xml')||m==='application/vnd.oasis.opendocument.spreadsheet')return'book';
+  if(has('Index/Document.iwa'))return'numbers';
+  if(has('word/document.xml'))return'docx';
+  if(m==='application/epub+zip'||has('META-INF/container.xml'))return'epub';
+  if(m==='application/vnd.oasis.opendocument.text')return'odt';
+  return'zip';
+}
+/* The text of a Word, OpenDocument or EPUB file, read here with the zip
+   reader (data/zip.js): its paragraphs as lines, its table rows as cells
+   joined by tabs (domain/imports.js docxText, htmlText). */
+async function zipDocText(z,kind){
+  const at=n=>z.entries.find(e=>e.name===n);
+  if(kind==='docx')return docxText(await z.readText(at('word/document.xml')));
+  if(kind==='odt')return docxText(await z.readText(at('content.xml')));
+  const root=epubRoot(await z.readText(at('META-INF/container.xml')));
+  const spine=epubSpine(await z.readText(at(root)),root), out=[];
+  for(const n of spine){const e=at(n);if(e)out.push(htmlText(await z.readText(e)))}
+  return out.join('\n');
+}
+/* A PDF: its pages counted and its words read here (pdf.js, vendored), the
+   same reader the program import uses. Its tables are read by rule there. */
+async function importPdf(blob,name,say){
+  say(t('imp.docReading',{name:name}));
+  try{
+    const doc=await piPdfOpen(blob,true), n=doc.numPages, lines=[];
+    for(let p=1;p<=Math.min(n,PI_PDF_PAGES);p++)lines.push(await piPdfText(doc,p));
+    if(doc.destroy)doc.destroy();
+    return[importDoc(name,'pdf',lines.join('\n'),{blob:blob,pages:n})];
+  }catch(e){return[importRefused(name,t('imp.docBad'))]}
+}
+const IMP_DOC_FOUND={pdf:'imp.docFound_pdf',docx:'imp.docFound_docx',odt:'imp.docFound_odt',epub:'imp.docFound_epub',text:'imp.docFound_text',
+  json:'imp.docFound_json',xml:'imp.docFound_xml',html:'imp.docFound_html',image:'imp.docFound_image'};
+/* A document no adapter reads: what it is, what the AI read can take from it,
+   and what is read without AI (Ivan, 21 Dec: «на розпізнання повинна йти
+   ШІ… Воно завжди повинно бути»). The AI read asks for consent in place
+   (piConsent) when it has not been given; nothing is sent without it. */
+function importDocCard(f,i){
+  const d=f.doc, found=t(IMP_DOC_FOUND[d.kind]||'imp.docFound_text',{n:d.pages});
+  return '<div class="card imp-doc" data-kind="'+esc(d.kind)+'" style="margin-top:12px">'+
+    '<div class="sm" style="overflow-wrap:anywhere">'+esc(f.name)+'</div>'+
+    '<div class="tiny muted" style="margin-top:4px">'+esc(found)+'</div>'+
+    '<div class="tiny muted" style="margin-top:6px">'+esc(t('imp.docAiWhat'))+'</div>'+
+    '<div class="tiny dim" style="margin-top:6px">'+importQuote(t('imp.docSupported'),{apps:'Garmin, Hevy, MacroFactor, Strong, CSV, Excel'})+'</div>'+
+    '<button class="btn block ghost" style="margin-top:12px" onclick="importDocAi('+i+')">'+esc(t('imp.docAi'))+'</button></div>';
+}
+/* Hand the document to the program reader (ui/screen-progimport.js): a PDF
+   or a picture as the file, which has its own readers; anything else as the
+   text read out of it. */
+function importDocAi(i){
+  const f=IMP&&IMP.files[i]; if(!f||f.status!=='doc')return;
+  IMP=null; closeSheet();
+  const base=String(f.name).split(' › ').pop();
+  if(f.doc.kind==='pdf'||f.doc.kind==='image'){
+    const file=f.blob instanceof File?f.blob:new File([f.blob],base,{type:f.doc.kind==='pdf'?'application/pdf':(f.blob&&f.blob.type)||'image/jpeg'});
+    return piFile({files:[file]});
+  }
+  const text=f.docText;
+  piRun(function(step){return readProgramText(text,'auto',function(st,n,of,parts){step(st,n,of,parts)})});
+}
 /* What a workbook holds and is not taken, sheet by sheet: said, not dropped. */
 function importLeftHtml(f){
   const base=String(f.name).split(' › ')[0];
@@ -432,7 +515,9 @@ function importPreviewSheet(){
       (p.multiKg?'<div class="tiny muted" style="margin-top:6px">Зважувань понад одне на день: '+p.multiKg+'. Беру найраніше за день.</div>':'')+
       '</div>';
   });
-  rest.forEach(f=>{
+  const docs=rest.filter(f=>f.status==='doc');
+  docs.forEach(f=>{h+=importDocCard(f,IMP.files.indexOf(f))});
+  rest.filter(f=>f.status!=='doc').forEach(f=>{
     h+='<div class="card flat" style="margin-top:12px"><div class="sm" style="overflow-wrap:anywhere">'+esc(f.name)+'</div>'+
       '<div class="tiny muted" style="margin-top:4px">'+(f.skip?'Пропущено на твоє прохання.':'Не імпортую: '+esc(f.err||'не вдалося прочитати')+'.')+'</div></div>';
   });
@@ -442,7 +527,8 @@ function importPreviewSheet(){
     plan.overlaps.forEach((o,i)=>{o.idx=i;h+=overlapText(o)});
   }
   offAll=anySwitch&&anyOff;
-  if(!ready.length)
+  if(!ready.length&&docs.length){/* a document's card carries its own way on */}
+  else if(!ready.length)
     h+='<p class="muted sm" style="margin-top:14px">Жодного файла прочитати не вдалося, тож і записувати нічого.</p>'+
        '<button class="btn block primary" style="margin-top:14px" onclick="importFilesSheet()">Обрати інші файли</button>';
   /* Nothing to write has two quite different reasons, and the app used to
