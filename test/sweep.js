@@ -219,6 +219,8 @@ const CYCLE_STARTS=['2025-07-17','2025-08-25','2025-10-12','2025-11-18','2026-01
   '2026-04-16','2026-05-19','2026-07-19','2026-09-07','2026-10-14','2026-11-22'];
 const CYCLE_ON="if(window.__sex0===undefined)window.__sex0=ST.profile.sex;ST.profile.sex='f';setCycle(true);"+
   JSON.stringify(CYCLE_STARTS)+".forEach(function(d){addPeriod(d)});PRIV.ends['2026-11-22']='2026-11-26';psave();";
+/* every block shown again and edit mode ended, as Done and the eyes would leave it */
+const CED_OFF="ST.settings.cards={};ST.settings.cafCard=true;"+ndMode('cards.edit','');
 const ND_SCREENS=[
   ['nd-health',        nd("NAV=[];TAB='health'")],
   ['nd-sport-gym',     nd(ndMode('sport.scope','gym')+"NAV=[];TAB='train'")],
@@ -241,13 +243,17 @@ const ND_SCREENS=[
   ['nd-connect',       nd("NAV=[{screen:'connect'}]")],
   ['nd-dataio',        nd("NAV=[{screen:'dataio'}]")],
   ['nd-tabsc',         nd("NAV=[{screen:'tabsc'}]")],      // Settings → Tab shortcuts (ui/tabs.js)
+  /* A screen in edit mode (ui/card-edit.js, Ivan 20 Dec): an eye on every optional block, one block and one
+     tile hidden and dimmed in place, Done as the bottom bar. The cycle entry after them puts it all back. */
+  ['nd-health-edit',   nd("ST.settings.cards={fat:false,tpain:false};"+ndMode('cards.edit','health')+"NAV=[];TAB='health'")],
+  ['nd-food-edit',     nd("ST.settings.cafCard=false;"+ndMode('cards.edit','food')+ndMode('food.scope','log')+"NAV=[];TAB='food'")],
   /* The cycle (🌸). The 13 most recent period starts of the real Period Calendar
      export (test/fixtures/real/period-calendar-deidentified.pc), every gap kept and
      the whole run moved 211 days later so the last start falls just before the
      lints' clocks (5 and 7 Dec) instead of being 7 months stale. The intimate store
      lives beside ST, so the last entry switches tracking off and puts the lifter's
      sex back: the screens that follow on the next pass draw as before. */
-  ['nd-cycle',         nd(CYCLE_ON+"NAV=[{screen:'cycle'}]")],
+  ['nd-cycle',         nd(CED_OFF+CYCLE_ON+"NAV=[{screen:'cycle'}]")],
   ['nd-cycle-health',  nd(CYCLE_ON+"NAV=[];TAB='health'")],
   ['nd-cycle-more',    nd(CYCLE_ON+"NAV=[];TAB='me'")],
   ['nd-cycle-off',     nd("setCycle(false);if(window.__sex0!==undefined)ST.profile.sex=window.__sex0;NAV=[{screen:'cycle'}]")],

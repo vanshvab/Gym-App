@@ -96,7 +96,7 @@
   <li><b>Google</b>, only if you choose "Sign in with Google".</li>
   <li><b>Open Food Facts:</b> your phone asks it directly for a scanned barcode or the words you search, and for a product's picture, so it sees your network address.</li>
   <li><b>USDA FoodData Central:</b> food searches pass through our server, so USDA sees the search words but not your address.</li>
-  <li><b>Hevy:</b> when you import from Hevy, your Hevy key or shared link passes through our server for that one request and is never stored. A shared link is opened by Cloudflare's browser service.</li>
+  <li><b>Hevy:</b> when you import from Hevy with your Hevy API key, the key passes through our server for that one request and is never stored. A Hevy CSV export is read on your phone. We do not open Hevy share links.</li>
   <li><b>jsDelivr</b> serves the exercise photos, so it sees your network address.</li>
   <li><b>YouTube</b> (Google): an exercise card can show a technique video. Nothing is loaded from YouTube until you tap the video; then the video plays in YouTube's privacy-enhanced player (youtube-nocookie.com), with its first frame from YouTube's image server while it loads, so YouTube sees your network address and handles the playback under its own terms and privacy policy. We send it nothing else and never download or keep the videos.</li>
   <li><b>GeoNames</b> (geonames.org): the list of cities behind Location is from GeoNames, under CC BY 4.0. It is part of the app; GeoNames receives nothing from us.</li>
@@ -112,6 +112,18 @@
   <li><b>Shown to others</b> only once at least 30 people stand behind a name; fewer are never shown.</li>
   <li><b>Withdrawing:</b> switch it off in Settings → Private; everything sent under your code is deleted at once and the code is forgotten.</li>
   <li>It is an observation, not a study: it does not mean a substance causes anything, and it is not medical advice.</li>
+</ul>
+
+<h2 id="food-fixes">Shared food corrections</h2>
+<p>When you correct or complete a product's numbers (calories, protein, carbohydrates, fat per 100 g), the correction applies to you at once and, if you are signed in, also counts toward fixing that product for everyone. You are not asked each time; this is how corrections work.</p>
+<ul>
+  <li><b>What is sent:</b> the product's barcode (or the id of a generic food in our list) and the four numbers per 100 g. Not your name, account, email, what you ate, how much, when, or any reason.</li>
+  <li><b>What is kept while a correction waits:</b> the product, the numbers, the day (no time), and a one-way code made from your account and that product with a secret key held only by our server. The code tells two people apart for that one product; it cannot be turned back into your account and cannot be matched across products.</li>
+  <li><b>When it becomes everyone's:</b> when three different adult accounts, each at least 14 days old with food logged on at least 3 days, enter numbers within 5 % of each other that also add up to the calories. These checks are made when you send and are not stored.</li>
+  <li><b>How long:</b> the codes for a product are deleted the moment its value is decided (accepted or rolled back), after 90 days if it never is, and at once if you delete your account. After that only the agreed number, how many agreed and the day remain, and nobody, us included, can see who corrected a product.</li>
+  <li><b>Others never see</b> who made a correction, how many you made, or that you made one.</li>
+  <li><b>Legal basis:</b> legitimate interest (GDPR Art. 6(1)(f)) in a correct food base for everyone. You can object at <a href="mailto:hello@overhuman.app">hello@overhuman.app</a>; corrections from people under 18, or whose age is not known, are never counted.</li>
+  <li>An estimate the app or AI makes for a missing number stays only in your account and is never sent.</li>
 </ul>
 
 <h2 id="garmin">Garmin Connect</h2>
@@ -132,6 +144,7 @@
   <li>A sign-in lasts 180 days; a sign-in code works for 10 minutes.</li>
   <li>Your weekly plan for friends: at most 14 weeks back, and only while your consent stands.</li>
   <li>Anonymous shared patterns: until you withdraw.</li>
+  <li>Shared food corrections: the code that tells contributors apart — until the product's value is decided, 90 days at most, or until you delete your account. The agreed numbers stay, with nothing about who.</li>
 </ul>
 
 <h2>Deleting</h2>
@@ -243,7 +256,7 @@
   <li><b>Google</b> — лише якщо ти обираєш «Увійти через Google».</li>
   <li><b>Open Food Facts:</b> телефон напряму питає його про відсканований штрихкод чи слова пошуку й про фото продукту, тож він бачить твою мережеву адресу.</li>
   <li><b>USDA FoodData Central:</b> пошук продуктів іде через наш сервер, тож USDA бачить слова пошуку, але не твою адресу.</li>
-  <li><b>Hevy:</b> під час імпорту з Hevy твій ключ Hevy чи посилання проходить через наш сервер лише для цього запиту й ніде не зберігається. Посилання відкриває браузерний сервіс Cloudflare.</li>
+  <li><b>Hevy:</b> під час імпорту з Hevy за твоїм ключем API Hevy ключ проходить через наш сервер лише для цього запиту й ніде не зберігається. Експорт CSV із Hevy читається на твоєму телефоні. Посилання Hevy ми не відкриваємо.</li>
   <li><b>jsDelivr</b> віддає фото вправ, тож бачить твою мережеву адресу.</li>
   <li><b>YouTube</b> (Google): на картці вправи може бути відео техніки. Поки ти не торкнешся відео, з YouTube нічого не завантажується; після цього відео грає в плеєрі YouTube з посиленою приватністю (youtube-nocookie.com), а поки воно вантажиться, видно його перший кадр із сервера зображень YouTube, тож YouTube бачить твою мережеву адресу й обробляє перегляд за своїми умовами й політикою приватності. Більше ми йому нічого не передаємо й самі відео не завантажуємо й не зберігаємо.</li>
   <li><b>GeoNames</b> (geonames.org): список міст для локації взято з GeoNames за ліцензією CC BY 4.0. Він лежить у самому застосунку; GeoNames нічого від нас не отримує.</li>
@@ -259,6 +272,18 @@
   <li><b>Іншим показується</b>, лише коли за назвою щонайменше 30 людей; менша кількість не розкривається.</li>
   <li><b>Відкликання:</b> вимкни участь у «Налаштування → Приватне» — усе надіслане під твоїм кодом видаляється одразу, а код забувається.</li>
   <li>Це спостереження, а не дослідження: воно не означає, що речовина щось спричиняє, і не є медичною порадою.</li>
+</ul>
+
+<h2 id="food-fixes-uk">Спільні виправлення продуктів</h2>
+<p>Коли ти виправляєш або доповнюєш числа продукту (калорії, білок, вуглеводи, жири на 100 г), виправлення одразу діє для тебе, а якщо ти в акаунті — ще й зараховується до виправлення цього продукту для всіх. Щоразу тебе про це не питають: так влаштовані виправлення.</p>
+<ul>
+  <li><b>Що надсилається:</b> штрихкод продукту (або id загального продукту з нашого списку) і чотири числа на 100 г. Не імʼя, не акаунт, не пошта, не те, що, скільки й коли ти їв(-ла), і не причина.</li>
+  <li><b>Що зберігається, поки виправлення чекає:</b> продукт, числа, день (без часу) й односторонній код, зроблений з твого акаунта й цього продукту секретним ключем, який є лише на нашому сервері. Код розрізняє двох людей для одного продукту; його не можна перетворити назад на акаунт і не можна звʼязати між продуктами.</li>
+  <li><b>Коли воно стає спільним:</b> коли три різні акаунти дорослих, кожному щонайменше 14 днів і з їжею хоча б за 3 дні, вводять числа в межах 5 % одне від одного, і вони сходяться з калоріями. Ці перевірки робляться під час надсилання й не зберігаються.</li>
+  <li><b>Як довго:</b> коди продукту видаляються щойно його значення вирішено (прийнято або скасовано), через 90 днів, якщо цього не сталося, і одразу, якщо ти видаляєш акаунт. Після цього лишаються тільки узгоджене число, скільки людей погодилося, і день, і хто виправив продукт, не бачить ніхто, навіть ми.</li>
+  <li><b>Інші ніколи не бачать</b>, хто виправив, скільки виправлень зробив ти чи що ти взагалі щось виправляв(-ла).</li>
+  <li><b>Підстава:</b> законний інтерес (GDPR, ст. 6(1)(f)) — правильна база продуктів для всіх. Заперечити можна на <a href="mailto:hello@overhuman.app">hello@overhuman.app</a>; виправлення від людей, молодших за 18, або тих, чий вік невідомий, не зараховуються ніколи.</li>
+  <li>Оцінка відсутнього числа, яку робить застосунок чи ШІ, лишається тільки в твоєму акаунті й нікуди не надсилається.</li>
 </ul>
 
 <h2 id="garmin-uk">Garmin Connect</h2>
@@ -279,6 +304,7 @@
   <li>Вхід діє 180 днів; код входу — 10 хвилин.</li>
   <li>Твій план тижня для друзів — щонайбільше 14 тижнів назад і лише поки діє твоя згода.</li>
   <li>Анонімні спільні закономірності — доки ти не відкличеш згоду.</li>
+  <li>Спільні виправлення продуктів: код, що розрізняє тих, хто виправляв, — доки значення продукту не вирішено, найдовше 90 днів, або доки ти не видалиш акаунт. Узгоджені числа лишаються, без нічого про те, хто їх ввів.</li>
 </ul>
 
 <h2>Видалення</h2>

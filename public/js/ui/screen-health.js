@@ -13,8 +13,12 @@
 
 function viewHealth(){
   const bs=(html,id)=>html?{cls:'bodyscr',id:id,html:html}:'';
-  return uiTitle(esc(t('nd.tabHealth')))+uiBlocks([healthToday(),(typeof cycleRow==='function'?cycleRow():''),bs(bodyDue()),recoverySection(true),healthFolds(),
-    bs(bodyWeight(),'hweight'),bs(bodyTape()),bs(bodyFat()),bs(bodyPhotos()),bs(bodyRemind(),'hremind')]);
+  /* the optional blocks go through cardBlock (ui/card-edit.js): hidden ones are not drawn, and the gear in the
+     title puts the screen in edit mode (Ivan, 20 Dec: «одну на всю сторінку… редагувати кожен блок») */
+  const cb=(k,html,o)=>cardBlock(k,html,Object.assign({tab:'health'},o));
+  return uiTitle(esc(t('nd.tabHealth')),{right:cedHead('health')})+uiBlocks([healthToday(),(typeof cycleRow==='function'?cycleRow():''),bs(cb('ms',bodyDue(),{dep:1})),
+    cb('rec',recoverySection(true)),cb('rec',healthFolds(),{dep:1}),
+    bs(bodyWeight(),'hweight'),bs(cb('ms',bodyTape(),{set:'cedMsSet()'})),bs(cb('fat',bodyFat())),bs(cb('bp',bodyPhotos())),bs(cb('ms',bodyRemind(),{dep:1}),'hremind')])+cedBar('health');
 }
 
 /* The day strip "Today" (Ivan, 20 Dec, variant C of the second round: «мені подобається варіант C,
@@ -101,13 +105,13 @@ function htOrdered(cells){
   return cells.slice().sort((a,b)=>full.indexOf(a.k)-full.indexOf(b.k)).map(c=>Object.assign(c,{dot:set&&c.due&&!c.done}));
 }
 function healthToday(){
-  const cells=healthCells();
+  const cells=cardTiles(healthCells()), ed=cedOn('health');
   /* The strip has an id: render() keeps the scroll of every element with one across a redraw
      (a sync or a timer redraws this screen nobody tapped for) - without it the strip went back to the first tile. */
-  return'<div class="sectitle">'+esc(t('nd.today'))+'</div><div id="hdaystrip" class="hstrip ht-strip" data-hthold="1">'+cells.map(c=>
-    '<button type="button" class="ht-tile'+(c.done?' done':'')+'" data-k="'+c.k+'"'+(c.dot?' aria-label="'+uiAttr(t('nd.htDueA11y',{lb:c.lb,sub:c.sub}))+'"':'')+' onclick="'+uiAttr(c.onclick)+'">'+
+  return'<div class="sectitle">'+esc(t('nd.today'))+'</div><div id="hdaystrip" class="hstrip ht-strip"'+(ed?'':' data-hthold="1"')+'>'+cells.map(c=>
+    '<button type="button" class="ht-tile'+(c.done?' done':'')+(c.ced==='off'?' ced-toff':'')+'" data-k="'+c.k+'"'+(c.ced?' aria-pressed="'+(c.ced==='off')+'" aria-label="'+uiAttr(c.a11y)+'"':c.dot?' aria-label="'+uiAttr(t('nd.htDueA11y',{lb:c.lb,sub:c.sub}))+'"':'')+' onclick="'+uiAttr(c.onclick)+'">'+
     '<span class="ht-top"><span class="ht-ic" aria-hidden="true">'+icon(c.pic,22)+'</span>'+
-    (c.done?'<span class="ht-ok" aria-hidden="true">'+icon('check',14,0,true)+'</span>':c.dot?'<span class="ht-dot" aria-hidden="true"></span>':'')+'</span>'+
+    (c.ced?'<span class="ced-badge" aria-hidden="true">'+icon(c.ced==='on'?'eye':'eyeOff',16)+'</span>':c.done?'<span class="ht-ok" aria-hidden="true">'+icon('check',14,0,true)+'</span>':c.dot?'<span class="ht-dot" aria-hidden="true"></span>':'')+'</span>'+
     '<span class="ht-tx"><span class="ht-lb">'+esc(c.lb)+'</span><span class="ht-sub">'+esc(c.sub)+'</span></span></button>').join('')+'</div>';
 }
 /* Where the tiles go once one is let go: the visible ids in their new order put back into the

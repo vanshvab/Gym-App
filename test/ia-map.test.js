@@ -69,6 +69,9 @@ const SCREEN_OF={
   'sheet:share workout':'finish',
   /* Settings → Tab shortcuts (Ivan, 20 Dec, variant A; ui/tabs.js) */
   'nd-tabsc':'tabsc',
+  /* a screen in edit mode (ui/card-edit.js, Ivan 20 Dec): the same screen, its blocks with an eye; Health's gear
+     and eyes live on Health (`body` is its route in ia.md § 8), Food's on the diary */
+  'nd-health':'body','nd-health-edit':'body','nd-food-log':'viewFood','nd-food-edit':'viewFood',
   /* the caffeine card (Ivan, 20 Dec): the card on the diary, its list and its gear */
   'food-caffeine':'viewFood','sheet:caffeine':'caffeineInfo','sheet:caffeine card':'cafGear'
 };

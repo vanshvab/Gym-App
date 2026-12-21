@@ -1,8 +1,13 @@
 /* OVERHUMAN — strings: bringing a program or workouts in (ui/screen-progimport.js).
    English first, Ukrainian beside it (core/lang.js). */
 strings('imp',{
-  shotHow:      ['Take a screenshot of the program in Hevy (or Share → Save as Image) and give it here. Several days can go in at once.',
-                 'Зроби скриншот програми в Hevy (або Share → Save as Image) і дай його сюди. Можна кілька днів одразу.'],
+  heroTitle:    ['Photo, file or text', 'Фото, файл чи текст'],
+  pasteLabel:   ['Text or Hevy API key', 'Текст чи ключ API Hevy'],
+  hevyRoutes:   ['From Hevy: paste your API key here, or add its CSV export under history below.',
+                 'З Hevy: сюди можна вставити ключ API або додати його експорт CSV в історії нижче.'],
+  hevyLinkNo:   ['Hevy links aren\'t opened', 'Посилання Hevy не відкриваються'],
+  linkNo:       ['This link can\'t be opened', 'Це посилання не відкривається'],
+  linkNoSub:    ['Save the program as a file or a screenshot', 'Збережи програму як файл чи скриншот'],
   wkBatch:      ['Workouts from a photo or text','Тренування з фото чи тексту'],
   wkSession:    ['Imported workout','Імпортоване тренування'],
   wkTitle:      ['Check the workouts','Перевір тренування'],

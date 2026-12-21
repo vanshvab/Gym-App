@@ -27,6 +27,17 @@
            POST /api/compete/plan → 403 consent.plan; withdrawing it deletes
            every planned week the server holds, in the same batch.
 
+     ai.<feature>  one AI feature turned off on its own while `ai` stays on
+           (Ivan, 20 Dec: «Так само і AI, доступи до AI мають бути… все дуже
+           зручно і якісно розбито»; Settings › Access › AI). One per kind
+           aiAsk / aiAskImage are called with: explain, weekly, swap, draft,
+           label, supp, import. No record is the default, allowed, as before;
+           a record with granted 0 makes that feature answer {off, reason:
+           'consent'} and nothing of it leaves (worker/index.js aiAsk). The
+           phone keeps the decision stamped in ST.settings.aiFeat and mirrors
+           it here, so the refusal holds on the server too. GET lists these
+           only when one is on record.
+
    The record is the decision, when, and which version of the wording was
    shown (`v`), so a change in wording can ask again.
 
@@ -38,6 +49,10 @@ import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
 
 export const CONSENT_KINDS = ['sync', 'ai', 'bodyai', 'plan'];
+/* The AI features that can be turned off one by one: the `kind` aiAsk is called with. */
+export const AI_FEATS = ['explain', 'weekly', 'swap', 'draft', 'label', 'supp', 'import'];
+const AI_FEAT_KINDS = AI_FEATS.map(k => 'ai.' + k);
+const knownKind = k => CONSENT_KINDS.indexOf(k) >= 0 || AI_FEAT_KINDS.indexOf(k) >= 0;
 
 export async function consentTables(env) {
   return once(env, 'consent', e => e.DB.prepare(`CREATE TABLE IF NOT EXISTS consents (
@@ -51,6 +66,14 @@ export async function consentGranted(env, userId, kind) {
   await consentTables(env);
   const r = await env.DB.prepare('SELECT granted FROM consents WHERE user_id = ?1 AND kind = ?2').bind(userId, kind).first();
   return !!(r && r.granted);
+}
+
+/* True only when this one AI feature was turned off and not turned on again. */
+export async function aiFeatOff(env, userId, kind) {
+  if (!userId || AI_FEATS.indexOf(kind) < 0) return false;
+  await consentTables(env);
+  const r = await env.DB.prepare('SELECT granted FROM consents WHERE user_id = ?1 AND kind = ?2').bind(userId, 'ai.' + kind).first();
+  return !!(r && !r.granted);
 }
 
 /* Writes a consent the person gave inside a feature's own request, the first
@@ -69,12 +92,12 @@ export async function consentRoute(env, me, p, method, body) {
     const { results } = await env.DB.prepare('SELECT kind, granted, at, v FROM consents WHERE user_id = ?1').bind(me.id).all();
     const out = {};
     CONSENT_KINDS.forEach(k => { out[k] = null; });
-    (results || []).forEach(r => { if (CONSENT_KINDS.indexOf(r.kind) >= 0) out[r.kind] = { granted: !!r.granted, at: r.at, v: r.v }; });
+    (results || []).forEach(r => { if (knownKind(r.kind)) out[r.kind] = { granted: !!r.granted, at: r.at, v: r.v }; });
     return json(out);
   }
   body = body || {};
   const kind = String(body.kind || '');
-  if (CONSENT_KINDS.indexOf(kind) < 0) return fail('consent.kind');
+  if (!knownKind(kind)) return fail('consent.kind');
   if (typeof body.granted !== 'boolean') return fail('consent.granted');
   const v = String(body.v == null ? '1' : body.v).slice(0, 20) || '1', at = Date.now();
   const stmts = [env.DB.prepare(

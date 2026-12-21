@@ -37,8 +37,8 @@ t('a route that needs a session is refused with 401 by the router',()=>{
 });
 
 t('every import route that costs money needs a session',()=>{
-  /* import/hevy and import/hevy-link are the deliberate exceptions —
-     parsing a pasted key or a public link needs no account. */
+  /* import/hevy is the deliberate exception —
+     parsing a pasted key needs no account. */
   ['import/structure','import/suggest'].forEach(p=>{
     const r=routeFor(TABLE,'POST',p);
     ok(r,p+' is in the table');
@@ -54,7 +54,6 @@ t('a request body is judged before any work is done on it',()=>{
   const checks=[
     ['importSuggest', /return bad\('Запит не схожий на перелік стовпців'\)/, 'the columns are tested'],
     ['hevyImport',    /return bad\('Ключ Hevy виглядає не так'\)/, 'the key is tested'],
-    ['hevyLink',      /return bad\('Це не посилання Hevy на програму чи папку'\)/, 'the link is tested'],
   ];
   checks.forEach(([where,re,why])=>{
     const i=SRC.indexOf('function '+where);
@@ -63,7 +62,7 @@ t('a request body is judged before any work is done on it',()=>{
     ok(re.test(chunk),why+' in '+where);
     /* and tested before the first thing that costs anything */
     const guard=chunk.search(re);
-    const spend=chunk.search(/await (aiHash|env\.DB|fetch|env\.AI|aiTables|renderPage|hevyGet)/);
+    const spend=chunk.search(/await (aiHash|env\.DB|fetch|env\.AI|aiTables|hevyGet)/);
     ok(guard>=0&&(spend<0||guard<spend),
        where+' starts work before it has decided the body is usable');
   });

@@ -127,12 +127,12 @@ async function aiImport(lang){
   const o={};
   o.before=await p.value('aiImportOk()');
   await p.page.evaluate('piConsentYes()');
-  await p.sheet('setSheet()','#scrim .swrow[onclick^="consentAiImportS"]');
-  o.rowOn=await p.value(`document.querySelector('#scrim .swrow[onclick^="consentAiImportS"]').getAttribute('aria-checked')`);
-  o.rowText=await p.textOf('#scrim .swrow[onclick^="consentAiImportS"]');
-  await p.page.click('#scrim .swrow[onclick^="consentAiImportS"]');
+  await p.sheet('setSheet()','#view .setpage .swrow[onclick^="consentAiImportS"]');    // Settings is a screen since 20 Dec (#224)
+  o.rowOn=await p.value(`document.querySelector('#view .setpage .swrow[onclick^="consentAiImportS"]').getAttribute('aria-checked')`);
+  o.rowText=await p.textOf('#view .setpage .swrow[onclick^="consentAiImportS"]');
+  await p.page.click('#view .setpage .swrow[onclick^="consentAiImportS"]');
   await p.page.waitForTimeout(200);
-  o.rowOff=await p.value(`document.querySelector('#scrim .swrow[onclick^="consentAiImportS"]').getAttribute('aria-checked')`);
+  o.rowOff=await p.value(`document.querySelector('#view .setpage .swrow[onclick^="consentAiImportS"]').getAttribute('aria-checked')`);
   o.rec=await p.value("({v:ST.settings.aiImport.v,at:ST.settings.aiImport.at>0,ok:aiImportOk()})");
   await p.page.evaluate('closeSheet()');
   /* the import asks again, and nothing goes until it is answered */

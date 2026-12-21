@@ -2977,6 +2977,34 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
 }
 
 
+/* ---- hiding blocks, a screen in edit mode (ui/card-edit.js, Ivan 20 Dec: «одну на всю сторінку… редагувати
+   кожен блок», «щоб воно не відволікало», «Обидва окей») ----
+   One grey gear in the title row; in edit mode each optional block carries an eye (and its own gear) on a quiet
+   tile beside its title, a hidden block stays in place at a third of its strength, and Done is the bottom bar.
+   No motion, no outline. Each button is a 44 px tap around a 36 px tile. */
+/* the 44 px tap reaches up past the title's line, never down onto the date under it (layout-lint tight) */
+.k-trow .ced-gear{margin:-17px calc(-1 * var(--sp-3)) 0 auto;align-self:flex-start}
+#view:has(>.k-bar.ced-done),#view:has(.k-bar.ced-done){padding-bottom:0}
+.k-bar.ced-done>.k-btn{flex:1}
+/* Edit mode only: one --sp-2 more under «Готово». Food's day card scrolls under the bar, and at 664 px tall its
+   last line sat 7 px off the button (layout-lint tight); the coordinator chose this over narrowing the lint. */
+.k-bar.ced-done{padding-bottom:calc(var(--sp-3) + var(--sp-2) + var(--safe-b))}
+.ced-sec{display:flex;align-items:center;gap:var(--sp-1)}
+.ced-n{flex:1;min-width:0}
+.ced-row{display:flex;justify-content:flex-end;align-items:center;gap:var(--sp-1)}
+.ced-b{flex:none;width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:var(--fg);padding:0}
+.ced-t{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:var(--ctl)}
+.ced-b[aria-pressed="true"] .ced-t{color:var(--fg-2)}
+.ced-hid{font-family:var(--font-ui);font-size:var(--fs-sm);font-weight:500;letter-spacing:0;color:var(--fg-2)}
+.ced-off{opacity:.34;pointer-events:none}
+.ced-dim{display:contents}
+.ced-dim>*{opacity:.34;pointer-events:none}
+.ced-badge{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--ctl);color:var(--fg)}
+/* a hidden tile stays a button that answers (it shows the tile again), so its words stay legible: the icon
+   fades and the name steps down to the secondary grey */
+.ht-tile.ced-toff .ht-ic{opacity:.34}
+.ht-tile.ced-toff .ht-lb{color:var(--fg-2)}
+.ht-tile.ced-toff .ced-badge{color:var(--fg-2)}
 /* ---- tab shortcuts (ui/tabs.js, Ivan 20 Dec, variant A) ----
    Holding a tab opens an iOS context menu above it: the page blurs under a veil, the bar stays sharp
    above the veil with the held tab lifted and the others dimmed, the menu above both. 262 px wide,
@@ -3959,6 +3987,8 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 .pfratio{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden}
 .pfratio i{background:var(--mk);min-width:2px}
 .pfratiol{margin:0;text-align:center}
+/* a number others confirmed (domain/food-crowd.js): one quiet line, the crew icon, the (i) */
+.pfshared{margin:0;display:flex;align-items:center;gap:var(--sp-2)}
 .pfday{display:flex;flex-direction:column;gap:var(--sp-2)}
 .pfday p{margin:0;color:var(--fg-2)}
 /* The slot under the block is one height whatever it holds — the day's bar
@@ -3987,6 +4017,9 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
    under the page it uncovers, or Back put that page's scroll down to what the shorter body allowed. */
 html:has(#view .k-bar .pfslim){--nav-h:0px}
 html:has(#view .k-bar .pfslim) nav.tabbar{display:none}
+/* a screen in edit mode (ui/card-edit.js): Done is the bottom bar, the tab bar steps aside until it is tapped */
+html:has(#view .k-bar.ced-done){--nav-h:0px}
+html:has(#view .k-bar.ced-done) nav.tabbar{display:none}
 .pfwsh .k-ic{background:var(--bg)}
 .pfnut{border-radius:var(--r);background:var(--tile);padding:0 var(--sp-4)}
 .pfnut summary{min-height:var(--tap);display:flex;align-items:center;font-weight:500;cursor:pointer;list-style:none}
@@ -5002,6 +5035,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/age.js"></script>
 <script src="js/data/strings/ai.js"></script>
 <script src="js/data/strings/body.js"></script>
+<script src="js/data/strings/cards.js"></script>
 <script src="js/data/strings/claude.js"></script>
 <script src="js/data/strings/cmp.js"></script>
 <script src="js/data/strings/coach.js"></script>
@@ -5080,6 +5114,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/compete.js"></script>
 <script src="js/domain/photofat.js"></script>
 <script src="js/domain/food.js"></script>
+<script src="js/domain/food-crowd.js"></script>
 <script src="js/domain/food-kind.js"></script>
 <script src="js/domain/food-junk.js"></script>
 <script src="js/data/foods.js"></script>
@@ -5145,6 +5180,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/photo-nsfw.js"></script>
 <script src="js/data/i18n.js"></script>
 <script src="js/data/api.js"></script>
+<script src="js/data/ai-feat.js"></script>
 <script src="js/ui/account.js"></script>
 <script src="js/ui/screen-crew.js"></script>
 <script src="js/ui/screen-compete.js"></script>
@@ -5181,6 +5217,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/charts.js"></script>
 <script src="js/ui/body.js"></script>
 <script src="js/ui/icons.js"></script>
+<script src="js/ui/card-edit.js"></script>
 <script src="js/data/eq-icons.js"></script>
 <script src="js/ui/muscle-icon.js"></script>
 <script src="js/ui/swipe-row.js"></script>

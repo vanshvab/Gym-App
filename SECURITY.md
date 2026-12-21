@@ -18,7 +18,7 @@
 
 | Де | Що там лежить |
 |---|---|
-| `wrangler secret put` (в обох акаунтах) | `RESEND_API_KEY`, `GOOGLE_CLIENT_SECRET`, `AI_IMPORT_KEY` (Claude), `FDC_API_KEY` (USDA), `CF_ACCOUNT_ID` і `CF_BROWSER_TOKEN` (рендер сторінки Hevy) |
+| `wrangler secret put` (в обох акаунтах) | `RESEND_API_KEY`, `GOOGLE_CLIENT_SECRET`, `AI_IMPORT_KEY` (Claude), `FDC_API_KEY` (USDA) |
 | `wrangler.toml` `[vars]` | Лише неприватне: `GOOGLE_CLIENT_ID` (він і так їде в адресі входу), `MAIL_FROM`, моделі, стелі ШІ, `ALERT_EMAIL`. Файл у git |
 | D1 | Пара ключів VAPID для Web Push (`push_vapid`): створюється при першому використанні, публічна половина віддається телефону. Приватна половина — секрет у базі, а не в `wrangler secret`; хто має доступ до D1, той може підписати пуш |
 | Браузер, `localStorage`, service worker, репозиторій | Жодного ключа стороннього сервісу. **Але** токен сесії самої людини лежить у `localStorage` — див. «Сесія» |
@@ -43,7 +43,7 @@ put` перезаписує значення.
 | Маршрут | Куди | Чому через Worker |
 |---|---|---|
 | `/api/food/usda`, `/api/food/usda/:id` | USDA FoodData Central | ключ `FDC_API_KEY` (без нього `DEMO_KEY`); відповідь кешується на краю на тиждень |
-| `/api/import/hevy`, `/api/import/hevy-link` | Hevy API, сторінка Hevy | ключ людини йде лише в цей запит і **ніде не зберігається**; рендер сторінки — лише з сесією, бо він платний |
+| `/api/import/hevy` | Hevy API | ключ людини йде лише в цей запит і **ніде не зберігається**; сторінки сайту Hevy не відкриваються (лише офіційні шляхи, 20 груд.) |
 | `/api/ai/*`, `/api/import/*`, `/api/food/label` | Claude (Anthropic) | ключ ШІ (див. «Шар ШІ») |
 
 Open Food Facts браузер читає **напряму** (`world.` і `search.openfoodfacts.org`,
@@ -61,7 +61,7 @@ IP не зберігається: лише SHA-256 від `кошик:IP` (`rate
 | Кошик | Ліміт | Що захищає |
 |---|---|---|
 | `RATE.auth` | 40 за 15 хв | вхід: запит коду, перевірка коду, сторінка з листа |
-| `RATE.hevy` | 20 за 1 год | читання ключа чи посилання Hevy |
+| `RATE.hevy` | 20 за 1 год | читання ключа Hevy |
 | `RATE.usda` | 60 за 15 хв | пошук USDA |
 | `RATE.research` | 10 за 1 тиж | анонімні зведення (телефон шле раз на тиждень) |
 | `AVA_PUTS` / `AVA_WIN` | 20 за 1 доба | завантаження фото профілю — на людину, не на мережу |

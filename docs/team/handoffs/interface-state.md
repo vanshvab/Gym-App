@@ -114,3 +114,33 @@ Of the pictures: «Це мене влаштовує, виглядає наче �
   task, with mockups first.
 - Settings still carries `settings|seg` baseline lines for `#p_fmode` and the cycle row: two hand-drawn `.seg` that came
   over from the sheet. They can move to `uiSeg` the same way.
+
+## Show / hide optional cards (21 Dec)
+
+Ivan, 15 Dec: «ті блоки, які людям не потрібні, вони повинні мати змогу їх виключити і включити в налаштування»;
+20 Dec: «Перемикачів налаштування, щоб вимикати кофеїн, вода тощо, він теж потрібен. В роботу його пустити.»
+He approved the edit mode («Обидва окей») and, on 21 Dec, shipping it as it is now, with one gear per page later
+(«Да, давай так, напевно.»).
+
+### State
+
+- `public/js/ui/card-edit.js`: `cardOn(k)` (read-only), `cardSet(k,on)` through `save()`, the edit flag through
+  `viewOf`/`viewSet('cards.edit')` (value: the tab being edited, `''` when off). Water and caffeine keep their own
+  stored switches (`waterOn()`, `ST.settings.cafCard`); the rest is `ST.settings.cards[k]=true/false`, synced per
+  field (`['settings','cards']` in `SYNC_FIELDS`). Keys never contain a dot (`syncFlat` splits on dots):
+  `ms`, `fat`, `bp`, `rec`, `water`, `caf`, `supp`, tiles `tmeasure`, `tsore`, `tpain`, `tsleep`, `tphotos`.
+- Health and Food: a grey gear in the title row; tapping it shows an eye on every optional block and tile, a hidden
+  one dims in place with «сховано», blocks with settings keep their gear beside the eye, «Готово» is the bottom bar
+  (the tab bar steps aside). Core blocks get no control. Hidden blocks are not drawn outside edit mode.
+- Tests: `test/card-hide.test.js` (a hidden card came back after reload; records untouched), rows in
+  `test/state-persists.test.js`, `test/sync.test.js` (later answer wins, off included), sweep screens
+  `nd-health-edit` and `nd-food-edit` for the lints.
+
+### Open
+
+- Ivan, 21 Dec: «це мала бути одна шестерня на всю сторінку, а не на кожен блок» — mockups of one gear per page
+  (cards' own gears move into edit mode as «Налаштувати») are with the coordinator; recommendation: right end of
+  the title row.
+- Not built: eyes for Sport's modes and Recipes; a Settings › «Картки» row.
+- «Готово» has one `--sp-2` more bottom inset in edit mode so Food's day card line does not sit 7 px off it at
+  664 px tall (layout-lint tight); it only holds for today's content.
