@@ -378,14 +378,51 @@ function firstWeekTop(m,exId){
    A lifter whose dumbbells go up in 2 kg, or whose stack moves in 5, gets
    suggestions on their own equipment instead of on an assumed rack. */
 const loadStep=(w,step)=>step>0?step:(w<20?1:2.5);
-const roundLoad=(w,step)=>{const q=loadStep(w,step);return Math.round(w/q)*q};
-const stepUp=(w,step)=>w+loadStep(w,step);
+/* To the hundredth: 0.1 x 146 is 14.600000000000001 in floating point, and
+   that number reached the logger's placeholder (audit TL5). */
+const kg2=x=>Math.round(x*100)/100;
+const roundLoad=(w,step)=>{const q=loadStep(w,step);return kg2(Math.round(w/q)*q)};
+const stepUp=(w,step)=>kg2(w+loadStep(w,step));
+/* The step the PLAN moves this movement in. The log's own step is the
+   largest number every load ever logged is a multiple of (validate.js), and
+   one odd load breaks it: a single 4 kg set took Ivan's dumbbell bench from
+   2.5 kg to 0.5 and the plan asked for 34, 35.5 and 36.5 kg dumbbells; Hevy's
+   pound stacks (6.8, 11.3 kg) took cables to 0.1; and only ever loading tens
+   took his Romanian deadlift to a 10 kg step, 9 % in one jump, and his belt
+   squat 120 -> 140 in the last hard week (audit TL4). [GUIDE] "we recommend
+   being conservative on nearly all weekly weight additions".
+   So: the most common gap between the loads he has logged, next to each
+   other — the jump his equipment actually makes — and never more than what
+   the equipment offers: plates and dumbbells come in 2.5 kg, a stack or a
+   plate-loaded machine in 5 (STEP_MAX). Two gaps as common as each other: the
+   larger, since a step that does not exist is worse than one rep more. */
+// @source S176
+const STEP_MAX={barbell:2.5,smith:2.5,dumbbell:2.5,ez:2.5,other:5};
+function planStep(exId,p){
+  const ls=((p&&p.loads)||[]).slice().sort((a,b)=>a-b);
+  if(ls.length<3)return p&&p.step>0?p.step:null;
+  const n={};let best=0,c=0;
+  for(let i=1;i<ls.length;i++){const d=ls[i]-ls[i-1];n[d]=(n[d]||0)+1}
+  Object.keys(n).forEach(d=>{if(n[d]>c||(n[d]===c&&+d>best)){best=+d;c=n[d]}});
+  const ex=exById(exId), eq=ex&&ex.eq, top=STEP_MAX[eq]||STEP_MAX.other;
+  return Math.min(best/100,top);
+}
+/* A load the lifter has actually logged, when the plan's number is within
+   half a step of it: a pound stack converted by Hevy goes 11.3, 14, 16.3 —
+   steps of 2.3 land on 13.8, which is no pin on that stack. Plates are
+   exact, so a barbell or a Smith machine keeps its own number. */
+function snapLoad(w,exId,p,q){
+  const ex=exById(exId), eq=ex&&ex.eq; if(!(w>0)||!q||eq==='barbell'||eq==='smith')return w;
+  let b=w,dd=q/2;
+  ((p&&p.loads)||[]).forEach(c=>{const x=c/100,d=Math.abs(x-w);if(d<dd-1e-9){dd=d;b=x}});
+  return b;
+}
 /* Round DOWN to what the gym offers. The cap on a week's jump is five per
    cent, and rounding to the nearest plate can walk straight past it: at 25 kg
    the ceiling is 26.25 and the nearest 2.5 is 27.5, which is ten per cent.
    Below about 50 kg that happened on every single suggestion. So anywhere a
    cap has to hold, the rounding goes down and never up. */
-const floorLoad=(w,step)=>{const q=loadStep(w,step);return Math.floor(w/q+1e-9)*q};
+const floorLoad=(w,step)=>{const q=loadStep(w,step);return kg2(Math.floor(w/q+1e-9)*q)};
 /* ---------- how fast THIS lift is allowed to climb ----------
    The ceiling on a week's jump was five per cent for everyone and for every
    movement. A lifter who has added 2.5 kg to a bench every week for three
@@ -518,12 +555,13 @@ function suggestLoad(exId,m,w,o){
   const L0=(b.L!=null?b.L:loadOf(b,exId,p.date)) , asst=exAsst(exId);
   /* The increment this movement has actually moved in, when the log shows one.
      o.step lets a caller pass it; otherwise it is read here. */
-  const q=o.step!=null?o.step:(typeof exProfile==='function'?(exProfile(exId,o.beforeId)||{}).step:null);
-  const W=L=>roundLoad(extFor(L,exId,day),q);
+  const prof=typeof exProfile==='function'?exProfile(exId,o.beforeId):null;
+  const q=o.step!=null?o.step:planStep(exId,prof);
+  const W=L=>snapLoad(roundLoad(extFor(L,exId,day),q),exId,prof,q);
   const Lof=lw=>loadOf({w:lw},exId,day);
   /* One step UP in load, as a number to log. On an assisted machine that is
      one step DOWN the stack: less help is more load. */
-  const stepUpW=lw=>asst?Math.max(0,lw-loadStep(lw,q)):stepUp(lw,q);
+  const stepUpW=lw=>asst?Math.max(0,kg2(lw-loadStep(lw,q))):snapLoad(stepUp(lw,q),exId,prof,q);
 
   /* [GUIDE] recovery session: half the planned sets, half the reps, half the
      load. On a movement that carries the lifter, half the load is below what
@@ -577,6 +615,19 @@ function suggestLoad(exId,m,w,o){
      Epley's, not ten per cent of it — 144 kg once is 118 kg for 6 with 2 in
      reserve, where the floor would have asked for 130. */
   const hi5=L0*(1+lc.cap), lo9=p.peak?0:L0*0.9;
+  /* Out of the rep range at the top: last time's reps were more than the
+     range holds, so the reps were clamped to its top. [GUIDE] "If you start
+     to exit a range by adding reps, add weight to take yourself back into
+     that range, even if the increments are big" — the five per cent ceiling
+     does not hold here. Ivan's wrist curl went 16 x 40 to failure on a 10-20
+     range; the ceiling made it 16.5 x 20, some 18 reps short of a hard set,
+     and the next session was scored against the 40 (audit TL6). The load
+     goes where the formula puts it, and the reps are worked out again for
+     the load that can actually be put on, like any step at the top. */
+  if(b.reps>hi){
+    const s=W(Math.max(lo9,L0*(30+cap)/(30+reps+t)));
+    if(Lof(s)>L0+0.01)return R(s,clamp(Math.round((30+cap)*L0/Math.max(0.1,Lof(s))-30-t),lo,hi),t,'top');
+  }
   const raw=clamp(L0*(30+cap)/(30+reps+t),lo9,hi5);
   let nw=W(raw);
   /* The cap is five per cent of the LOAD, and it has to survive the rounding.
@@ -585,8 +636,9 @@ function suggestLoad(exId,m,w,o){
      taken instead. On an assisted machine "down in load" is up the stack,
      which is why this is written in load and not in the logged number. */
   if(Lof(nw)>hi5+1e-9){
-    const alt=asst?Math.ceil(extFor(hi5,exId,day)/loadStep(nw,q)-1e-9)*loadStep(nw,q)
-                  :floorLoad(extFor(hi5,exId,day),q);
+    const fl=floorLoad(extFor(hi5,exId,day),q), sn=snapLoad(fl,exId,prof,q);
+    const alt=asst?kg2(Math.ceil(extFor(hi5,exId,day)/loadStep(nw,q)-1e-9)*loadStep(nw,q))
+                  :(sn<=fl?sn:fl);
     if(Lof(alt)<=hi5+1e-9)nw=alt;
   }
   /* Up and down are decided in load, never in the logged number: on an
