@@ -89,6 +89,11 @@ function viewFor(cur,ob){
     if(cur.screen==='prog')return viewProgram(cur.params);
     if(cur.screen==='mesoNew')return viewMesoNew();
     if(cur.screen==='mesoEdit')return viewMesoEdit(cur.params);
+    /* peak for a record (ui/plan-peak-screen.js) */
+    if(cur.screen==='peak')return viewPeak();
+    if(cur.screen==='peakPlan')return viewPeakPlan();
+    if(cur.screen==='peakWeek')return viewPeakWeek();
+    if(cur.screen==='peakTest')return viewPeakTest();
     /* the new design (beta): the two folded parts of Recovery, and one sport's history */
     if(cur.screen==='recPat')return viewRecPatterns();
     if(cur.screen==='recHow')return viewRecImprove();

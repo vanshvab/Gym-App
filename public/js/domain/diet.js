@@ -52,6 +52,8 @@ const DIET_SRC={
 
 /* Every constant of the model in one place. Nothing below is tuned by feel:
    each line has its paragraph in NUTRITION.md. */
+/* Weeks after which the phase card offers to stop and review (S145). */
+const DIET_REVIEW={cut:16,bulk:26};   // @source S145
 const DIET={  // @source S01
   PROTEIN:{
     lo:1.6, hi:2.2,         // g/kg bodyweight: the plateau and the top of its interval [morton2018]
@@ -160,7 +162,10 @@ const DIET={  // @source S01
     f :{ea:30, bf:{low:18, soft:23, hard:28}, fibre:25},
     '':{ea:30, bf:null,                       fibre:25}
   },
-  LEN:{cutMax:12, fastCutMax:6, bulkReview:16, maintAfterCut:2/3},   // weeks [rpLoss][rpMinicut][rpGain][rpMaint]
+  /* cutMax 12 → 16 and bulkReview 16 → 26 weeks (Ivan, 21 Dec, «твої
+     рекомендації я всі приймаю»): a gentle offer to stop and review, not a
+     red flag; from week 8 of a cut a diet break is offered (BREAK, S144). */
+  LEN:{cutMax:DIET_REVIEW.cut, fastCutMax:6, bulkReview:DIET_REVIEW.bulk, maintAfterCut:2/3},   // weeks [rpLoss][rpMinicut][rpGain][rpMaint]
   MAINT_BAND:0.1,           // per cent of bodyweight a week that still counts as holding
   DEFICIT_HARD:500          // kcal a day past which lean mass stops being safe [murphy2022]
 };
@@ -521,8 +526,8 @@ function dietPhaseFlags(o){
   const out=[], kind=dietKind(o.kind), L=DIET.LEN, B=dietSex(o.sex).bf, SB=DIET.BF,
     wk=o.weeksIn, bf=o.bf&&o.bf.pct>0?o.bf:null;
   if(kind==='cut'){
-    if(wk!=null&&wk>L.cutMax)out.push({k:'bad',code:'cutLong',t:'Сушка, тиждень '+wk,
-      p:'RP ставить межу на 12 тижнях: далі втома від дієти росте швидше за результат. Чесний наступний крок — підтримка приблизно на дві третини цієї тривалості. Тижнів підтримки: '+Math.max(1,Math.round(wk*L.maintAfterCut))+'.'});
+    if(wk!=null&&wk>L.cutMax)out.push({k:'cool',code:'cutLong',t:t('food.flagCutLongT',{wk:wk}),
+      p:t('food.flagCutLongP',{max:L.cutMax,n:Math.max(1,Math.round(wk*L.maintAfterCut))})});
     else if(wk!=null&&o.preset==='fast'&&wk>L.fastCutMax)out.push({k:'warn',code:'fastCutLong',t:'Агресивний темп довше шести тижнів',
       p:'Темп 0,75–1% на тиждень розрахований на короткий відрізок: у RP це мінікат на 2–6 тижнів. Далі — або повільніше, або підтримка.'});
     /* What the floor really stands on without an estimate: a lean build for
@@ -549,8 +554,8 @@ function dietPhaseFlags(o){
       p:'Ніппард радить триматися в межах 10–20%, RP — закінчувати набір до 15%. Чесний наступний крок — сушка, а не ще місяць набору. Доказів, що вище цієї межі мʼязи ростуть гірше, немає: межа практична — що далі за неї, то довша наступна сушка.'});
     else if(B&&bf&&bf.pct>=B.soft)out.push({k:'cool',code:'bfHigh',t:'Відсоток жиру '+dietFix(bf.pct,1)+'%: зона, де варто думати про сушку',
       p:'Ніппард: із 15–20% головною ціллю стає втрата жиру. RP радить закінчувати набір до 15%. Це порада з практики, а не доведений поріг.'});
-    if(wk!=null&&wk>L.bulkReview)out.push({k:'cool',code:'bulkReview',t:'Набір, тиждень '+wk,
-      p:'RP радить набирати 8–16 тижнів поспіль, а далі звіритись: оновити оцінку відсотка жиру й вирішити, чи продовжувати.'});
+    if(wk!=null&&wk>L.bulkReview)out.push({k:'cool',code:'bulkReview',t:t('food.flagBulkLongT',{wk:wk}),
+      p:t('food.flagBulkLongP')});
   }
   if(bf&&bf.ageDays!=null&&bf.ageDays>SB.staleDays&&kind!=='maintain')out.push({k:'cool',code:'bfStale',t:'Оцінка відсотка жиру застаріла',
     p:'Від неї залежать межа калорій і білок на сушці, а на масі — момент, коли час зупинитись. Онови її.'});

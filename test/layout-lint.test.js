@@ -77,7 +77,7 @@ const HSCROLL='.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exre
 /* The layers a screen lives in: nothing inside them may be wider than they are. */
 const LAYERS='#view,main,.scrim,.sheet,.sfscroll,.srch,.srchbody,.chatv,.thread';
 const XCHECKS=['h-scroll','off-x','x-scroll','x-axis','x-wide'];
-const {SHEETS:SWEEP_SHEETS}=require('./sweep.js');
+const {SHEETS:SWEEP_SHEETS,PK_SEED}=require('./sweep.js');
 /* Sheets: open over a plain screen. A sheet that cannot open on the fixture
    (it needs something the lifter has not got) is skipped, as in the sweeps. */
 const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TAB='train';render();try{"+fn+"("+(args||'')+")}catch(e){}"}))
@@ -181,6 +181,12 @@ const SCREENS=[
   {id:'planFolder',go:"NAV=[{screen:'planFolder',params:{}}]", input:'#pf_name'},
   {id:'planPick',  go:"if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'planPick',params:{folder:planFolders()[1].id,fresh:true}}]"},
   {id:'planLook',  go:"NAV=[{screen:'planLook',params:{id:ST.mesos[0].id}}]", input:'#pl_note'},
+  /* Peak for a record (Ivan, 21 Dec), before 'log', which opens a day in place of the test's */
+  {id:'peak',      go:"ST.draft=null;NAV=[{screen:'peak'}]"},
+  {id:'peakPlan',  go:PK_SEED(10)+"NAV=[{screen:'peak'},{screen:'peakPlan'}]"},
+  {id:'peakWeek',  go:PK_SEED(10)+"NAV=[{screen:'peakPlan'},{screen:'peakWeek'}]"},
+  {id:'peakTest',  go:PK_SEED(25)+"ST.draft=null;NAV=[{screen:'peakWeek'},{screen:'peakTest'}]"},
+  {id:'peakTestOn',go:PK_SEED(25)+"ST.draft=null;peakBegin();NAV=[{screen:'peakWeek'},{screen:'peakTest'}]"},
   {id:'log',       go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))"},
   {id:'swap',      go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));NAV=[{screen:'swap',params:{ei:0}}]"},
   {id:'swapList', go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));NAV=[{screen:'swap',params:{ei:0}}];render();swapWhy('plain')"},

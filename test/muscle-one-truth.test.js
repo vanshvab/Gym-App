@@ -160,14 +160,11 @@ path_('import by name (matchHevy, matchExercise)',e=>{const bad=[];
   return bad.join(', ')});
 
 /* Divergences found here whose answer is the catalogue ticket's, not this
-   test's. The Kroc row: the program import's synonym table (T56, settled by
-   hand: "the way of doing it does not make a name unknown") sends "Kroc Row"
-   to the one-arm dumbbell row, while the catalogue keeps the Kroc row as an
-   entry of its own with the forearms assisting. One movement, one entry
-   (claude/decisions/2026-12-13-catalogue-no-duplicates.md): either it is
-   folded into the one-arm row (EX_MERGED) or the synonym goes. Until then
-   the import credits the one-arm row's muscles. The list may only get shorter. */
-const PATH_PENDING={'s_kroc_row|import by name (matchHevy, matchExercise)':'"Kroc Row" imports as s_single_arm_dumbbell_row (no forearm helper)'};
+   test's. Settled 21 Dec: "Kroc Row" imports as the Kroc row, its own entry
+   (the synonym in data/ex-match.js points there; folding it into the one-arm
+   row would remove an entry, which is Ivan's to allow). The list may only
+   get shorter. */
+const PATH_PENDING={};
 Object.keys(PATHS).forEach(name=>{
   t('every catalogue movement, '+name+', credits exactly its catalogue muscles',()=>{
     const bad=[];
@@ -428,9 +425,7 @@ const RULES=[
 /* Catalogue entries a rule found that the catalogue ticket of 21 Dec puts
    right (catalogue values are that ticket's, not this test's). The list may
    only get shorter: an entry fixed and still listed fails, so it is taken out. */
-const CAT_PENDING={
-  's_band_back_extension|a back extension targets the lower back with the glutes and hamstrings assisting':'no hams as a helper'
-};
+const CAT_PENDING={};
 t('no catalogue movement breaks an anatomy rule ('+RULES.length+' rules over the whole catalogue)',()=>{
   const bad=[], seen={};
   A.CAT.forEach(e=>RULES.forEach(([rn,m,c])=>{if(!m(e))return;const r=c(e);if(!r.length)return;
