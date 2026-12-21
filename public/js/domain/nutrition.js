@@ -1390,6 +1390,10 @@ function suggList(){
      numbers, and only ever made through the confirmation. */
   const gr=goalReached(); if(gr&&!suggWeek(f.suggNoGoal))out.push(Object.assign({kind:'goal'},gr));
   const br=gr?null:breakOffer(); if(br&&!suggWeek(f.suggNoBreak))out.push(Object.assign({kind:'break'},br));
+  /* Strength falling on the cut (learn-cut.js, S146): one step to a slower
+     pace. It changes the phase's rate, so it is offered whoever sets the
+     targets. */
+  const cs=gr?null:cutSlowOffer(); if(cs&&!suggWeek(f.suggNoStr))out.push(cs);
   /* The two that move the person's own numbers: only for targets they set
      (manual or macros). The app's own targets follow the check-in. */
   if(dietStyle()==='auto')return out;
@@ -1420,6 +1424,7 @@ function suggApply(kind){
     f.suggPath=[today(),s.full,s.step,Math.sign(s.to-s.from)].join(';');
     return save();
   }
+  if(kind==='strength')return cutSlowApply();
   if(kind==='carb'){
     if(!suggCarb())return false;
     ST.settings.cycleCarbs=true;
@@ -1434,6 +1439,7 @@ function suggNotNow(kind){
   else if(kind==='carb')f.suggNoCarb=today();
   else if(kind==='goal'){if(!goalReached())return false;f.suggNoGoal=today()}
   else if(kind==='break'){if(!breakOffer())return false;f.suggNoBreak=today()}
+  else if(kind==='strength')return cutSlowNotNow();
   else return false;
   return save();
 }

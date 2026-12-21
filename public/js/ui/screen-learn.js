@@ -94,3 +94,43 @@ function lrnLimitRow(k){
 function learnAccept(k){learnDecide(k,'accept');render()}
 function learnReject(k){learnDecide(k,'reject');render()}
 function learnReset(k){learnDecide(k,'reset');render()}
+
+/* ---------- strength falling on a cut: its card in Food's Suggested changes ----------
+   Ivan, 21 Dec: «Окей, тоді так і робимо» (variant 2). suggOne (screen-strategy.js)
+   hands the 'strength' kind here, so the card stays with the logic that decides it
+   (domain cutSlowOffer). The same shape as its neighbours: what the numbers show,
+   your pace against the suggested one, where it comes from (i), Not now / Apply.
+   The lifts are a kit list, one row each with the fall and the estimated maxes. */
+const csPctS=x=>fmtNum(x,{maximumFractionDigits:2});
+function cutSlowCard(s){
+  const kg=x=>fmtFix(x,1);
+  const rows=s.down.map(x=>uiRow({raw:true,label:esc(exNameIn(x.exId)),sub:esc(t('food.csLiftSub',{ref:kg(x.ref),now:kg(x.now)})),
+    value:t('food.csPct',{d:fmtSigned(x.d,1)})}));
+  const why=[t('food.csLifts',{down:s.down.length,main:s.main,n:s.weeks})];
+  const p=x=>'<p class="tiny muted" style="margin:6px 0 0">'+esc(x)+'</p>';
+  const after=[t('food.csPace',{kg:fmtFix(-s.pace.perWeek,2),pct:fmtFix(s.pace.pct,1),lo:csPctS(s.from.lo),hi:csPctS(s.from.hi)})];
+  if(s.burn&&s.burn.under>0)after.push(t('food.csBurn',{intake:fmtFix(s.burn.intake,0),tdee:fmtFix(s.burn.tdee,0),under:fmtFix(s.burn.under,0)}));
+  after.push(t('food.csWhy'));
+  return'<div class="card" id="sugg-strength" style="margin-top:10px"><div class="spread"><b class="sm">'+esc(t('food.csT'))+'</b>'+
+    uiInfo({label:t('food.suggInfoL'),onclick:'cutSlowInfo()'})+'</div>'+
+    why.map(p).join('')+
+    '<div style="margin-top:8px">'+uiList(rows)+'</div>'+
+    after.map(p).join('')+
+    '<div style="margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--ctl)"><div class="tiny dim">'+esc(t('food.csChL'))+'</div>'+
+    '<b class="sm num">'+esc(t('food.csCh',{a:csPctS(s.from.lo),b:csPctS(s.from.hi),c:csPctS(s.to.lo),d:csPctS(s.to.hi)}))+'</b>'+
+    (s.kcal?'<div class="tiny muted" style="margin-top:3px">'+esc(t('food.csKcal',{a:fmtFix(s.kcal.from,0),b:fmtFix(s.kcal.to,0)}))+'</div>':'')+'</div>'+
+    '<p class="tiny dim" style="margin:8px 0 0">'+esc(t('food.csSrc'))+'</p>'+
+    '<div class="row" style="margin-top:12px"><button class="btn grow sm" onclick="suggNotNow(\'strength\');render()">'+esc(t('food.suggNo'))+'</button>'+
+    '<button class="btn grow sm primary" onclick="cutSlowTap()">'+esc(t('food.suggApply'))+'</button></div></div>';
+}
+function cutSlowTap(){
+  const o=cutSlowOffer(); if(!o||!cutSlowApply())return;
+  haptic('ok');render();
+  toast(t('food.csDone',{a:csPctS(o.to.lo),b:csPctS(o.to.hi)}),{kind:'info'});
+}
+function cutSlowInfo(){
+  sheet('<h3>'+esc(t('food.csT'))+'</h3>'+
+    '<p class="sm muted">'+esc(t('food.csInfo'))+'</p>'+
+    '<p class="sm muted" style="margin-top:8px">'+esc(t('food.csInfo2'))+'</p>'+
+    '<p class="tiny dim" style="margin-top:10px">'+esc(t('food.csInfoSrc'))+'</p>');
+}
