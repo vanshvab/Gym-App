@@ -23,8 +23,13 @@ const DFILL_SEED='(function(){var MENU='+JSON.stringify(MENU)+',TIMES='+JSON.str
    `then` runs after the drawing (a sheet, the wheel), still with the diary in. */
 function dfillOnce(then,pre){
   return "NAV=[];TAB='food';FDAY=null;DFILL_OPEN=null;DFILL_PEND=null;(function(){var g0=ST.food.goals,r0v=ST.food.recent,add="+DFILL_SEED+",r0=render;"+
-    "ST.food.goals="+JSON.stringify(GOALS)+";"+(pre||'')+";"+
-    "render=function(){render=r0;r0.apply(this,arguments);try{"+(then||'')+"}finally{ST.food.log=ST.food.log.filter(function(x){return add.indexOf(x)<0});ST.food.goals=g0;ST.food.recent=r0v}}})()";
+    "ST.food.goals="+JSON.stringify(GOALS)+";"+
+    // Draw the afternoon diary at 15:30, including the wheel or sheet it opens.
+    // Keep the browser's frame clock running for the stability measurements.
+    "render=function(){render=r0;var plan=dfillPlan;try{"+
+    "dfillPlan=function(d,o){return plan(d,Object.assign({now:930},o))};"+(pre||'')+";"+
+    "r0.apply(this,arguments);"+(then||'')+"}finally{dfillPlan=plan;"+
+    "ST.food.log=ST.food.log.filter(function(x){return add.indexOf(x)<0});ST.food.goals=g0;ST.food.recent=r0v}}})()";
 }
 /* The Greek yogurt as a scanned product with a 500 g pack (Open Food Facts gives the
    size: food.pack) and 50 g more left in the current pack than the set suggests —
