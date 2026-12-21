@@ -51,6 +51,9 @@ const PEAK_REST_SEC=270;                            // @source S151
 /* The test, the person's choice: a true single, or three reps — safer with no
    spotter, the max then worked out by Epley (S15). Under 18 it is always three. */
 const PEAK_REPS=[1,3];                              // @source S151
+/* A last warm-up that felt hard lowers all three attempts by 2.5 % (Ivan, 21 Dec);
+   the person may keep the planned weights. */
+const PEAK_HARD_DROP=0.025;                         // @source S151
 /* The test day the person may pick: up to four weeks after the first possible one. */
 const PEAK_PICK_DAYS=28;                            // @source S152
 /* When not to: losing more than 1 % of bodyweight a week blocks; 0.5 % or more is
@@ -330,15 +333,18 @@ function peakLadder(p,exId,date,o){
    o.feel  the last warm-up: 'easy' | 'ok' | 'hard'
    o.pain  'no' | 'some' | 'bad'
    o.done  [{how:'easy'|'hard'|'miss'}] the attempts logged, in order
-   A hard warm-up or a little pain caps the day at the estimate and takes the
-   third away; strong pain takes all three. A missed first is tried again at the
+   o.keep  the planned weights kept after a hard warm-up
+   A hard warm-up lowers all three by PEAK_HARD_DROP unless the person keeps
+   them; a little pain caps the day at the estimate and takes the third away;
+   strong pain takes all three. A missed first is tried again at the
    same weight; a second that did not go easily leaves out the third.
-   -> [{k, pct, w, L, off:'' | 'cap' | 'pain' | 'second' | 'first', rec:bool}] */
+   -> [{k, pct, w, L, reps, drop:bool, off:'' | 'cap' | 'pain' | 'second' | 'first', rec:bool}] */
 function peakAttempts(p,exId,date,o){
   o=o||{};const done=o.done||[];
   /* a little pain turns a single into the three-rep test, and caps it (spec, pain rule) */
-  const reps=o.pain==='some'?3:peakReps(p), full=peakRepLoad(p.base[exId]||0,reps);
-  const capped=o.feel==='hard'||o.pain==='some';
+  const reps=o.pain==='some'?3:peakReps(p), max=peakRepLoad(p.base[exId]||0,reps);
+  const drop=o.feel==='hard'&&!o.keep, full=drop?max*(1-PEAK_HARD_DROP):max;
+  const capped=o.pain==='some';
   const pcts=PEAK_ATT.slice();
   if(capped)pcts[1]=PEAK_CAP;
   if(done[0]&&done[0].how==='miss')pcts[1]=pcts[0];
@@ -349,7 +355,7 @@ function peakAttempts(p,exId,date,o){
     else if(i===2&&done[0]&&(done[0].how==='miss'||done[0].how==='hard'))off='first';
     else if(i===2&&done[1]&&done[1].how!=='easy')off='second';
     const a=peakLoad(exId,full,pct,date);
-    return{k:i+1,pct:pct,w:a.w,L:a.L,reps:reps,off:off,rec:a.L>full+1e-9};
+    return{k:i+1,pct:pct,w:a.w,L:a.L,reps:reps,drop:drop,off:off,rec:a.L>max+1e-9};
   });
 }
 /* The test as a workout of its own (off plan: it marks no day done and feeds no
@@ -401,6 +407,34 @@ function peakResult(sess){
     if(x.att&&isWork(x)&&(!out[en.exId]||x.w>out[en.exId].w))out[en.exId]={w:x.w,att:x.att,L:loadOf(x,en.exId,sess.date)};
   }));
   return out;
+}
+/* What the test came to, lift by lift, for the result screen (Ivan, 21 Dec):
+   [{exId, w, reps, L, max, est, base, gain}] — `max` the best made attempt as a max:
+   a single is its own (est false), a triple stands for one by Epley at no reserve
+   (S15, est true: an estimate, never a record); `base` the estimate the block was
+   planned from; `gain` max − base. A lift with no attempt made: w 0, max 0. */
+function peakOutcome(sess,p){
+  const res=peakResult(sess), lifts=(p&&p.lifts)||Object.keys(res);
+  return lifts.map(id=>{
+    const en=((sess&&sess.entries)||[]).find(e=>e.exId===id);
+    const best=en?(en.sets||[]).filter(x=>x.att&&isWork(x)).map(x=>({x:x,max:e1rm(loadOf(x,id,sess.date),x.reps,0)}))
+      .sort((a,b)=>b.max-a.max)[0]:null;
+    const base=(p&&p.base&&p.base[id])||0;
+    if(!best)return{exId:id,w:0,reps:0,L:0,max:0,est:false,base:base,gain:0};
+    const max=Math.round(best.max*100)/100;
+    return{exId:id,w:best.x.w,reps:best.x.reps,L:loadOf(best.x,id,sess.date),max:max,est:best.x.reps>1,base:base,gain:Math.round((max-base)*100)/100};
+  });
+}
+/* The day before the test, one reminder (Ivan, 21 Dec): «Tomorrow: bench press test.
+   Warm-up and attempts are ready.» Sent with the training reminders (data/pulse.js),
+   under their switch, at the same hour as they are: [{date, time, p:{peak}}] or []. */
+function peakRemindItems(){
+  const m=(ST.mesos||[]).find(x=>x.active), p=peakOf(m); if(!p||p.done)return[];
+  const d=addDays(p.test,-1), t0=today();
+  if(d<t0||d>addDays(t0,6))return[];
+  const hh=String(dayMorningHour(d)).padStart(2,'0')+':00';
+  const nm=p.lifts.map(id=>exNames(id));
+  return[{date:d,time:hh,p:{peak:{en:nm.map(x=>x.en).join(', '),uk:nm.map(x=>x.uk).join(', ')}}}];
 }
 /* Why the first working weight after a peak drops (domain/meso.js suggestLoad,
    where `t` is the week's reserve). */

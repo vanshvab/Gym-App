@@ -87,6 +87,14 @@ const ok=(v,what)=>{if(v){pass++;console.log('PASS '+what)}else{fail++;console.l
   ok(T.localize(T.planMsg('train',{date:'d',p:{day:'Legs',deload:true,first:true}}),'en').title==='Deload week starts','the first deload day says the week starts');
   ok(T.localize(T.planMsg('train',{date:'d',p:{deload:true}}),'uk').title==='Сьогодні розвантаження','a later deload day says deload today');
   ok(T.localize(T.planMsg('water',{date:'d'}),'en').title==='Water','water');
+  /* the day before a record test (Ivan, 21 Dec): «Tomorrow: bench press test. Warm-up and attempts are ready.» */
+  const pk=T.planMsg('train',{date:'2027-01-14',p:{peak:{en:'Bench Press',uk:'Жим штанги лежачи'},day:'Upper'}});
+  ok(T.localize(pk,'en').title==='Tomorrow: Bench Press test'&&T.localize(pk,'en').body==='Warm-up and attempts are ready.','the day before a test says which lift, in English');
+  ok(T.localize(pk,'uk').title==='Завтра: тест — Жим штанги лежачи'&&T.localize(pk,'uk').body==='Розминка і спроби готові.','and in Ukrainian');
+  ok(pk.tag==='peak-2027-01-14'&&pk.kind==='train','its own tag, so the training reminder of that day is not replaced; muted with training reminders');
+  const both=[{date:'2027-01-14',time:'08:00',p:{day:'Upper',week:3}},{date:'2027-01-14',time:'08:00',p:{peak:{en:'Bench Press',uk:'Жим'}}}];
+  ok(T.planSends(both).length===2&&T.planSends(both)[1].p.peak,'a training day and the day-before note at the same hour: both are sent');
+  ok(T.planSends([{date:'d',time:'09:00'},{date:'d',time:'09:30'}]).length===1,'two water slots missed at once still go out as one');
   const its=[{date:'2026-12-07',time:'09:00'},{date:'2026-12-07',time:'14:00',done:true},{date:'2026-12-08',time:'09:00'}];
   ok(T.planDueNow(its,{},{date:'2026-12-07',min:9*60+10}).length===1,'due at its time');
   ok(T.planDueNow(its,{'2026-12-07|09:00':1},{date:'2026-12-07',min:9*60+10}).length===0,'sent once');

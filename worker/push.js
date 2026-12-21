@@ -466,7 +466,9 @@ export async function savePlan(env, userId, b) {
       date: x.date, time: x.time, done: !!x.done,
       p: { day: String((x.p && x.p.day) || '').slice(0, 40), week: Math.max(0, Math.min(20, Math.round(+(x.p && x.p.week) || 0))),
         deload: !!(x.p && x.p.deload), first: !!(x.p && x.p.first),
-        n: Math.max(0, Math.min(8, Math.round(+(x.p && x.p.n) || 0))), of: Math.max(0, Math.min(8, Math.round(+(x.p && x.p.of) || 0))) } }));
+        n: Math.max(0, Math.min(8, Math.round(+(x.p && x.p.n) || 0))), of: Math.max(0, Math.min(8, Math.round(+(x.p && x.p.of) || 0))),
+        /* the day before a record test: the lifts' names (training zone, peak for a record) */
+        peak: nameIn(x.p && x.p.peak, 80) } }));
   await env.DB.prepare(`INSERT INTO plans (user_id,kind,on_,tz,items,sent) VALUES (?1,?2,?3,?4,?5,'{}')
     ON CONFLICT(user_id,kind) DO UPDATE SET on_=?3, tz=?4, items=?5`).bind(userId, b.kind, b.on ? 1 : 0, tz, JSON.stringify(items)).run();
   return true;
@@ -482,6 +484,9 @@ function planMsg(kind, x) {
   if (kind === 'water') return { kind: 'water', title: L('Вода', 'Water'),
     body: L('Час для склянки води', 'Time for a glass of water'), tag: 'water-' + x.date, url: '/?open=water' };
   const p = x.p || {};
+  /* The day before a record test (Ivan, 21 Dec): only what the plan holds. */
+  if (p.peak) return { kind: 'train', title: L('Завтра: тест — ' + pick(p.peak, 'uk'), 'Tomorrow: ' + pick(p.peak, 'en') + ' test'),
+    body: L('Розминка і спроби готові.', 'Warm-up and attempts are ready.'), tag: 'peak-' + x.date, url: '/?open=train' };
   const wk = p.week ? [' · тиждень ' + p.week, ' · week ' + p.week] : ['', ''];
   return { kind: 'train',
     title: p.deload ? (p.first ? L('Почався тиждень розвантаження', 'Deload week starts') : L('Сьогодні розвантаження', 'Deload today'))
@@ -498,6 +503,13 @@ function planDueNow(items, sent, L) {
     return t != null && L.min >= t && L.min < t + 25 && !sent[x.date + '|' + x.time];
   });
 }
+/* Pure: which due items go out. Two water slots missed at once go out as one; the
+   day-before note of a record test is a message of its own, even at the hour of
+   that day's training reminder. */
+function planSends(due) {
+  const pk = due.filter(x => x.p && x.p.peak), rest = due.filter(x => !(x.p && x.p.peak));
+  return (rest.length ? [rest[rest.length - 1]] : []).concat(pk);
+}
 export async function runPlans(env, origin) {
   await planTables(env);
   const { results } = await env.DB.prepare('SELECT * FROM plans WHERE on_=1').all();
@@ -507,8 +519,7 @@ export async function runPlans(env, origin) {
     try { items = JSON.parse(r.items); sent = JSON.parse(r.sent || '{}'); } catch (e) { continue; }
     const due = planDueNow(items, sent, L0);
     if (!due.length) continue;
-    /* Two water slots missed at once go out as one. */
-    await notify(env, r.user_id, planMsg(r.kind, due[due.length - 1]), origin);
+    for (const x of planSends(due)) await notify(env, r.user_id, planMsg(r.kind, x), origin);
     due.forEach(x => { sent[x.date + '|' + x.time] = 1; });
     Object.keys(sent).forEach(k => { if (!k.startsWith(L0.date)) delete sent[k]; });
     await env.DB.prepare('UPDATE plans SET sent=?1 WHERE user_id=?2 AND kind=?3').bind(JSON.stringify(sent), r.user_id, r.kind).run();
@@ -547,4 +558,4 @@ export async function runInviteSoon(env, origin) {
   await env.DB.prepare('DELETE FROM invite_reminded WHERE at < ?1').bind(t - 2 * 864e5).run();
 }
 
-export const _test = { encrypt, b64u, ub64u, remindNow, localNow, suppDueNow, localize, restPlan, inQuiet, gate, planMsg, planDueNow, suppMsg, restMsg, measureMsg, inviteSoonMsgs, nameIn };
+export const _test = { encrypt, b64u, ub64u, remindNow, localNow, suppDueNow, localize, restPlan, inQuiet, gate, planMsg, planDueNow, planSends, suppMsg, restMsg, measureMsg, inviteSoonMsgs, nameIn };

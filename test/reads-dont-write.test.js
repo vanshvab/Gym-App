@@ -21,7 +21,7 @@
    Boots through test/probe.js, which refuses to measure until the language,
    the screen and the seeded state are each verified. */
 const {boot}=require('./probe.js');
-const {PK_SEED}=require('./sweep.js');
+const {PK_SEED,PK_DONE,PK_HARD}=require('./sweep.js');
 
 let pass=0,fail=0;
 function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
@@ -44,6 +44,7 @@ const SCREENS=[
   "NAV=[{screen:'peak',params:{}}]",
   {set:PK_SEED(10),go:"NAV=[{screen:'peakPlan',params:{}}]"}, {set:PK_SEED(10),go:"NAV=[{screen:'peakWeek',params:{}}]"},
   {set:PK_SEED(10),go:"NAV=[{screen:'peakDate',params:{}}]"},
+  {set:PK_HARD,go:"NAV=[{screen:'peakTest',params:{}}]"}, {set:PK_DONE,go:"NAV=[{screen:'peakDone',params:{}}]"},
   {set:PK_SEED(25),go:"NAV=[{screen:'peakTest',params:{}}]"}, {set:PK_SEED(10),go:"TAB='train';NAV=[]"},
   /* Friend competitions (ui/screen-compete.js), signed in, the board's data already arrived: the plan board with the
      consent card, the whole list, growth, the week's result and Compare. Last: they leave a session behind. */

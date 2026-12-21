@@ -78,7 +78,7 @@ const HSCROLL='.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exre
 /* The layers a screen lives in: nothing inside them may be wider than they are. */
 const LAYERS='#view,main,.scrim,.sheet,.sfscroll,.srch,.srchbody,.chatv,.thread';
 const XCHECKS=['h-scroll','off-x','x-scroll','x-axis','x-wide'];
-const {SHEETS:SWEEP_SHEETS,PK_SEED}=require('./sweep.js');
+const {SHEETS:SWEEP_SHEETS,PK_SEED,PK_DONE,PK_HARD}=require('./sweep.js');
 /* Sheets: open over a plain screen. A sheet that cannot open on the fixture
    (it needs something the lifter has not got) is skipped, as in the sweeps. */
 /* «Body composition» needs two tape check-ins, a sex and a height, which the lifter fixture has not: RC_SEED
@@ -196,6 +196,8 @@ const SCREENS=[
   /* Peak for a record (Ivan, 21 Dec), before 'log', which opens a day in place of the test's */
   {id:'peak',      go:"ST.draft=null;NAV=[{screen:'peak'}]"},
   {id:'peakPlan',  go:PK_SEED(10)+"NAV=[{screen:'peak'},{screen:'peakPlan'}]"},
+  {id:'peakTestHard',go:PK_HARD+"NAV=[{screen:'peakWeek'},{screen:'peakTest'}]"},
+  {id:'peakDone',  go:PK_DONE+"NAV=[{screen:'peakDone',params:{}}]"},
   {id:'peakDate',  go:PK_SEED(10)+"NAV=[{screen:'peakPlan'},{screen:'peakDate'}]"},
   {id:'peakWeek',  go:PK_SEED(10)+"NAV=[{screen:'peakPlan'},{screen:'peakWeek'}]"},
   {id:'peakTest',  go:PK_SEED(25)+"ST.draft=null;NAV=[{screen:'peakWeek'},{screen:'peakTest'}]"},

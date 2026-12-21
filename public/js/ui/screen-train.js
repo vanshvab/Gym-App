@@ -1764,7 +1764,8 @@ function finishSession(update){
   const say=!!m&&rows.some(r=>!quiet[r.why]);
   if(!res.saved)toast('Не вдалось зберегти — пам’ять браузера заповнена');
   else if(m&&mesoFinished(m))toast('Блок завершено',{kind:'event',icon:'flame',sub:tr('Розвантаження позаду — час планувати наступний')});
-  else if(d.peak==='test')toast(t('peak.done'),{kind:'event'});   /* the peak is over, the plan whole again (domain/plan-peak.js) */
+  else if(d.peak==='test'){   /* the peak is over, the plan whole again (domain/plan-peak.js): its result screen */
+    toast(t('peak.done'),{kind:'event'});NAV=[{screen:'peakDone',params:{id:d.id}}];render();window.scrollTo(0,0)}
   else if(!say)toast(res.routine?'Тренування збережено, програму оновлено':'Тренування збережено');
   if(say){
     let h='<h3>Тренування збережено</h3>'+(res.routine?'<p class="muted sm">Програму оновлено змінами з цього тренування.</p>':'')+

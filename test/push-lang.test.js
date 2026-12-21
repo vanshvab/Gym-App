@@ -39,6 +39,7 @@ const latinOk=w=>/^[A-Z0-9][A-Z0-9-]*$/.test(w)||/^(kg|mg|ml|g|mcg|IU)$/i.test(w
     ['deload starts', T.planMsg('train',{date:'d',p:{deload:true,first:true}})],
     ['deload', T.planMsg('train',{date:'d',p:{deload:true}})],
     ['water', T.planMsg('water',{date:'d'})],
+    ['record test tomorrow', T.planMsg('train',{date:'d',p:{peak:{en:'Bench Press',uk:'Жим штанги лежачи'}}})],
     ['meal', T.planMsg('meal',{date:'d',p:{n:2,of:4}})],
     /* The exercise name as the logger now sends it: exNames() (🌐), for every
        catalogue movement that has a Ukrainian name — the first one is checked here,
