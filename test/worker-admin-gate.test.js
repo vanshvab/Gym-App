@@ -148,6 +148,45 @@ const rows = W => W.DB.db.prepare('SELECT * FROM admin_access ORDER BY at').all(
     is(rows(W).map(r => r.n), [2, 1], 'a read 16 minutes later');
   });
 
+  await t('the log narrowed to one account, with its handle; the overview carries the daily AI budget', async () => {
+    W.DB.db.prepare('DELETE FROM admin_access').run();
+    const pia = W.user('pia_log');
+    await W.call('GET', 'admin/people/' + bo.id, undefined, owner);
+    await W.call('GET', 'admin/people/' + pia.id, undefined, owner);
+    const all = (await W.call('GET', 'admin/access', undefined, owner)).data.rows;
+    is(all.filter(r => r.scope === 'account').length, 2, 'both cards in the whole log');
+    const one = (await W.call('GET', 'admin/access?target=' + pia.id, undefined, owner)).data.rows;
+    is(one.map(r => [r.target_id, r.handle, r.scope]), [[pia.id, 'pia_log', 'account']], 'only her row');
+    is((await W.call('GET', 'admin/access?target=' + encodeURIComponent("x' OR 1=1"), undefined, owner)).data.rows.filter(r => r.target_id).length >= 2, true, 'a malformed target is ignored, not a filter');
+    /* AI_DAY_USD unset: the default of worker/index.js aiLimits, $2 a day. */
+    is((await W.call('GET', 'admin/overview', undefined, owner)).data.ai.limit, 2);
+  });
+
+  await t('the Active tile: last week from the daily totals the cron writes, by hand', async () => {
+    const W5 = await boot(); const o = W5.owner('ivan'); fresh(W5, o);
+    const { adminDaily } = await import(path.join(ROOT, 'worker/admin.js'));
+    const now = Date.now(), day = t => new Date(t).toISOString().slice(0, 10);
+    /* Nothing written yet: no comparison, no bars, and no made-up zero. */
+    let a = (await W5.call('GET', 'admin/overview', undefined, o)).data.active;
+    is([a.prev7, a.days], [null, []], 'before the first cron');
+    /* The cron at work today: owner seen now plus two seen 2 d and 10 d ago → 2 active in 7 d, 3 in 30. */
+    const p1 = W5.user('p1'), p2 = W5.user('p2');
+    W5.DB.db.prepare('UPDATE users SET last_seen = ? WHERE id = ?').run(now - 2 * DAY, p1.id);
+    W5.DB.db.prepare('UPDATE users SET last_seen = ? WHERE id = ?').run(now - 10 * DAY, p2.id);
+    await adminDaily(W5.env, now);
+    is(W5.DB.db.prepare('SELECT day, accounts, active7, active30 FROM admin_daily').all().map(r => ({ ...r })),
+      [{ day: day(now), accounts: 3, active7: 2, active30: 3 }], 'today\'s line');
+    await adminDaily(W5.env, now + 60e3);
+    is(W5.DB.db.prepare('SELECT COUNT(*) AS n FROM admin_daily').get().n, 1, 'the day\'s last run stands, one line');
+    /* Seven past days by hand: 1..7 d ago held 5,6,7,8,9,10,11 (7 d ago = 11). */
+    for (let i = 1; i <= 7; i++) W5.DB.db.prepare('INSERT INTO admin_daily (day, accounts, active7, active30, at) VALUES (?, 3, ?, 3, ?)').run(day(now - i * DAY), 4 + i, now - i * DAY);
+    W5.DB.db.prepare('INSERT INTO admin_daily (day, accounts, active7, active30, at) VALUES (?, 3, 99, 3, ?)').run(day(now - 8 * DAY), now - 8 * DAY);
+    a = (await W5.call('GET', 'admin/overview', undefined, o)).data.active;
+    is(a.prev7, 11, 'a week ago');
+    is(a.days, [11, 10, 9, 8, 7, 6, 5], 'the last seven days, oldest first, not today and not 8 d ago');
+    ok(!/"u\d+"/.test(JSON.stringify(W5.DB.db.prepare('SELECT * FROM admin_daily').all())), 'a user id in the totals');
+  });
+
   await t('no log row, no data: when the log cannot be written the answer is 500 and empty', async () => {
     const W2 = await boot(); const o = W2.owner('ivan'); fresh(W2, o); const p = W2.user('pia');
     await W2.call('GET', 'me', undefined, o);     // the schema is in place before the log is broken

@@ -31,8 +31,8 @@ async function wire(page,W){
 }
 /* signed in, the one-time «who sees your workouts» already answered */
 const SIGNIN=u=>`CL().token=${JSON.stringify(u.token)};CL().user={handle:${JSON.stringify(u.handle)},name:${JSON.stringify(u.handle)}};ST.settings.feedVis={v:'all',at:1};`;
-const FEED="TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWBUSY={};CREW='feed'";
-const FRIENDS="TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWBUSY={};CREW='friends'";
+const FEED="TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWBUSY={};crewSet('feed')";
+const FRIENDS="TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWBUSY={};crewSet('friends')";
 const card="'.fcard[data-w=\"wb\"]'";
 /* the actions after like and comment */
 const foot="(function(){const c=document.querySelector("+card+");if(!c)return null;return{acts:[...c.querySelectorAll('.ffoot .fact')].slice(2).map(b=>b.getAttribute('aria-label')),sent:(c.querySelector('.ffoot .fsent')||{}).textContent||''}})()";

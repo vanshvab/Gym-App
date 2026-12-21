@@ -340,6 +340,11 @@ t('the four answers are what the editor starts from',()=>{
   ownPlan(a,{run:'plain',goal:'cut',per:3});
   is(a.js('MB.run'),'plain','the philosophy was chosen first, not after the days were built');
   is(a.js('MB.days.length'),3,'three days, as asked');
+  /* Ivan, 21 Dec: the diet goal changes only knowingly — the answer is offered
+     as a change of goal with a confirmation (ui/screen-strategy.js goalConfirm),
+     and the person says yes to it here, with no maintenance break. */
+  ok(a.js('ST.profile.goal')!=='cut','the answer alone changes no goal');
+  a.js('goalConfirm("cut");goalPick(0);goalDo()');
   is(a.js('ST.profile.goal'),'cut','and training now knows which phase it belongs to');
   /* The phase is pointed at, not started: starting one would invent calorie
      targets out of nothing, which the nutrition side refuses to do. */

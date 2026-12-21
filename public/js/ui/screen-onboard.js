@@ -182,8 +182,8 @@ function viewHow(first){
 /* Ends the first run with no plan, on the app's first tab: Health in the new
    design, where there is something to see without a plan, while Sport would
    only say that no plan is chosen (Ivan, 15 Dec: «Згоден з тобою» — skipping
-   the plan opens Health, starting one opens Sport, runStartNow below). The
-   classic design has no Health: its first tab is the gym, as before. The tab
+   the plan opens Health, starting one opens Sport, runStartNow below). There is
+   one design since 15 Dec, so the first tab is always Health. The tab
    is set through setTab(), the tab bar's own way, which also empties the
    stack and closes a sheet. test/onboard-skip-tab.test.js. */
 function obSkipPlan(){

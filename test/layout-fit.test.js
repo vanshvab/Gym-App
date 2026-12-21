@@ -3,16 +3,15 @@
    longest strings are English:
    - a short chat thread left the message field floating mid-screen;
    - the More tiles ran off the right edge (a long subtitle widened a 1fr column);
-   - the other person's bubble was almost the colour of the chat behind it (classic, and the new design's Clean look). */
+   - the other person's bubble was almost the colour of the chat behind it (first in the classic chat, then in
+     the Clean look; since 15 Dec Clean is the only chat — Ivan: «старого дизайну не повинно бути взагалі ні в кого»). */
 const {boot}=require('./probe.js');
 let pass=0,fail=0;
 async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 (async()=>{
   let P;
-  try{P=await boot({lang:'en',seed:'lifter',page:{viewport:{width:390,height:664},colorScheme:'dark'},state:"ST.settings.theme='dark';"+
-    /* the classic chat (.bub), where Ivan saw it; the new design is everyone's since 14 Dec, so the classic is the switch off */
-    "ST.settings.newDesign=false;ST.settings.newDesignAll=1;"})}catch(e){P=null}
+  try{P=await boot({lang:'en',seed:'lifter',page:{viewport:{width:390,height:664},colorScheme:'dark'},state:"ST.settings.theme='dark';"})}catch(e){P=null}
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
   const pg=P.page;
   await pg.evaluate(()=>{const n=Date.now();CHAT={id:'x',data:{with:{name:'m',handle:'m'},messages:[{at:n-60000,mine:false,body:'hi'},{at:n-1000,mine:true,body:'hey'}]},pending:[],draft:''};NAV=[{screen:'chat'}];TAB='me';render()});
@@ -34,20 +33,13 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
     /* a thread left is closed (chatGone, #116): coming back puts the same one on screen again, as openChat does */
     await pg.evaluate(()=>{CHAT=window.__thread;NAV=[{screen:'chat'}];render()});await pg.waitForTimeout(200);
   });
-  await t('the other person\'s bubble stands apart from the chat background',async()=>{
-    const c=await pg.evaluate(()=>{const x=document.createElement('div');x.style.background='var(--bg)';document.body.appendChild(x);
-      const bg=getComputedStyle(x).backgroundColor;x.remove();return{b:getComputedStyle(document.querySelector('.bub.you')).backgroundColor,bg}});
-    /* A see-through bubble is the background showing through it: composite. */
-    const px=s=>{const k=/^color\(srgb/.test(s)?255:1, n=(s.match(/[\d.]+/g)||[]).map(Number);return{c:n.slice(0,3).map(v=>v*k),a:n.length>3?n[3]:1}};
-    const L=a=>a.reduce((x,y)=>x+y,0)/3, B=px(c.bg).c, b=px(c.b), mix=b.c.map((v,i)=>v*b.a+B[i]*(1-b.a));
-    const d=Math.abs(L(mix)-L(B));
-    ok(d>=25,'bubble '+c.b+' vs background '+c.bg+' — only '+Math.round(d)+' apart');
-  });
+  /* the friend's bubble: the Clean chat below, dark and light (the classic .bub went with the classic design) */
   await t('no More tile reaches past the right edge of the screen',async()=>{
-    /* With a watch archive in, the Activities tile carries its longest line. */
-    await pg.evaluate(()=>{ST.daily=ST.daily||{};ST.daily[today()]={sleep:{total:430,score:70},hrv:45,rhr:55};if(!acts().length)addAct({type:'bike',date:today(),dist:10,dur:30,source:'garmin'});NAV=[];TAB='me';render()});await pg.waitForTimeout(250);
-    const sub=await pg.evaluate(()=>tr(actsSub()));
-    ok(/everything but/.test(sub),'the long Activities subtitle is not the one drawn: '+sub);
+    /* The line that ran off was the Activities tile's longest, "Sleep, heart rate and everything but the gym"; that
+       tile went with the classic design, so the same line is put into a tile that is drawn and the grid laid out again. */
+    await pg.evaluate(()=>{NAV=[];TAB='me';render()});await pg.waitForTimeout(250);
+    const sub=await pg.evaluate(()=>{const s=document.querySelector('.metile span:last-child');if(!s)return '';s.textContent='Sleep, heart rate and everything but the gym';return s.textContent});
+    ok(sub,'ASSUMPTION BROKEN: no More tile with a subtitle');
     const r=await pg.evaluate(()=>Math.max(...[...document.querySelectorAll('.metile')].map(e=>e.getBoundingClientRect().right)));
     ok(r<=390,'a tile ends at '+Math.round(r)+'px on a 390px screen');
   });
@@ -80,8 +72,8 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
      rgb(244,244,246) in light — 12 and 11 apart, the same thing Ivan saw in the classic chat. */
   let Q;
   try{Q=await boot({lang:'en',seed:'lifter',page:{viewport:{width:390,height:664},colorScheme:'dark'},state:"ST.settings.theme='dark';"+
-    "ST.settings.newDesign=true;ST.settings.newDesignAll=1;"})}catch(e){Q=null}
-  if(!Q){console.log('FAIL the new design did not boot');fail++}
+    ""})}catch(e){Q=null}
+  if(!Q){console.log('FAIL the app did not boot');fail++}
   else{
     const qg=Q.page;
     for(const theme of ['dark','light']){

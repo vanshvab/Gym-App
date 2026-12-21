@@ -77,11 +77,21 @@ const HSCROLL='.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exre
 /* The layers a screen lives in: nothing inside them may be wider than they are. */
 const LAYERS='#view,main,.scrim,.sheet,.sfscroll,.srch,.srchbody,.chatv,.thread';
 const XCHECKS=['h-scroll','off-x','x-scroll','x-axis','x-wide'];
-const {SHEETS:SWEEP_SHEETS}=require('./sweep.js');
+const {SHEETS:SWEEP_SHEETS,PK_SEED}=require('./sweep.js');
 /* Sheets: open over a plain screen. A sheet that cannot open on the fixture
    (it needs something the lifter has not got) is skipped, as in the sweeps. */
+/* «Body composition» needs two tape check-ins, a sex and a height, which the lifter fixture has not: RC_SEED
+   keeps what was there and puts in the owner's two real tapes (tape-ivan.json, as days before today), with the
+   reminder off so the Body screen shows the card and not the reminder's day picker; RC_UNDO, at the start of the
+   next entry, puts the fixture back, so no other screen is measured on a state it was never measured on. */
+const RC_SEED="if(!window.__rcKeep)window.__rcKeep=JSON.stringify({ms:ST.profile.ms||[],sex:ST.profile.sex,height:ST.profile.height,rem:ST.settings.msRemind});"+
+  "ST.profile.sex='m';ST.profile.height=181;ST.profile.ms=[{date:addDays(today(),-14),neck:41,abdomen:86,waist:84},{date:addDays(today(),-50),neck:42,abdomen:87,waist:84}];ST.settings.msRemind=false;";
+const RC_UNDO="if(window.__rcKeep){const k=JSON.parse(window.__rcKeep);ST.profile.ms=k.ms;ST.profile.sex=k.sex;ST.profile.height=k.height;ST.settings.msRemind=k.rem;window.__rcKeep=null}";
 const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TAB='train';render();try{"+fn+"("+(args||'')+")}catch(e){}"}))
-  .concat([{id:'sheet:plan exercise',go:"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}];render();peSlot(0,0)"},
+  .concat([{id:'sheet:recomp info',go:RC_SEED+"NAV=[{screen:'body'}];render();rcInfo()"},
+    {id:'sheet:recomp period',go:RC_SEED+"NAV=[{screen:'body'}];render();rcPerSheet()"},
+    {id:'sheet:recomp tips',go:RC_SEED+"NAV=[{screen:'body'}];render();rcTips()"},
+    {id:'sheet:plan exercise',go:RC_UNDO+"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}];render();peSlot(0,0)"},
     /* a programme's sheet and the question asked before switching away from a block */
     {id:'sheet:plan',go:"NAV=[{screen:'plans'}];render();planSheet(ST.mesos[0].id)"},
     {id:'sheet:plan move',go:"if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'plans'}];render();planMoveSheet(ST.mesos[0].id)"},
@@ -139,7 +149,9 @@ const SCREENS=[
   {id:'portion-full',go:"NAV=[];openPortion(offFood(window.__OFF['4260686521343']))"},
   {id:'acts',      go:"NAV=[{screen:'acts'}]"},
   {id:'body',      go:"NAV=[{screen:'body'}]"},
-  {id:'day',       go:"NAV=[{screen:'day'}]"},
+  /* «Body composition» (Ivan, 21 Dec), on the owner's two real tape check-ins (tape-ivan.json); the entry after it puts the fixture back */
+  {id:'body-recomp',go:RC_SEED+"NAV=[{screen:'body'}]"},
+  {id:'day',       go:RC_UNDO+"NAV=[{screen:'day'}]"},
   /* Settings and its sections, screens since 20 Dec (Ivan: «Попереднє меню тоді не має напевно бути попапом») */
   {id:'settings',  go:"NAV=[{screen:'settings'}]"},
   {id:'setApp',    go:"NAV=[{screen:'settings'},{screen:'setApp'}]"},
@@ -172,6 +184,12 @@ const SCREENS=[
   {id:'planFolder',go:"NAV=[{screen:'planFolder',params:{}}]", input:'#pf_name'},
   {id:'planPick',  go:"if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'planPick',params:{folder:planFolders()[1].id,fresh:true}}]"},
   {id:'planLook',  go:"NAV=[{screen:'planLook',params:{id:ST.mesos[0].id}}]", input:'#pl_note'},
+  /* Peak for a record (Ivan, 21 Dec), before 'log', which opens a day in place of the test's */
+  {id:'peak',      go:"ST.draft=null;NAV=[{screen:'peak'}]"},
+  {id:'peakPlan',  go:PK_SEED(10)+"NAV=[{screen:'peak'},{screen:'peakPlan'}]"},
+  {id:'peakWeek',  go:PK_SEED(10)+"NAV=[{screen:'peakPlan'},{screen:'peakWeek'}]"},
+  {id:'peakTest',  go:PK_SEED(25)+"ST.draft=null;NAV=[{screen:'peakWeek'},{screen:'peakTest'}]"},
+  {id:'peakTestOn',go:PK_SEED(25)+"ST.draft=null;peakBegin();NAV=[{screen:'peakWeek'},{screen:'peakTest'}]"},
   {id:'log',       go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))"},
   {id:'swap',      go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));NAV=[{screen:'swap',params:{ei:0}}]"},
   {id:'swapList', go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));NAV=[{screen:'swap',params:{ei:0}}];render();swapWhy('plain')"},
@@ -209,7 +227,7 @@ const CREW_DATA="var __id=function(n){return(CAT.find(function(e){return e.name=
   "title:'D3 · Upper Light · W1 · Shoulders and arms finisher',meso:'Hybrid Upper/Lower Split · 2',week:1,duration_min:104,sets:26,volume_kg:18420,stim:67,prs:2,likes:12,liked:true,comments:3,ex_n:6,chat:'pending',"+
   "exercises:[{id:__id('Bench Press'),name:'Bench Press',sets:4},{id:__id('Romanian Deadlift'),name:'Romanian Deadlift',sets:3},{name:'Single Arm Dumbbell Row With A Very Long Name',sets:2}]},"+
   "{id:'w2',handle:'ivan',name:'Ivan',mine:true,date:addDays(today(),-1),at:Date.now()-26*3600e3,title:'Push day',duration_min:58,sets:16,volume_kg:6150,stim:null,likes:0,comments:0,ex_n:1,exercises:[{name:'Pull Up',sets:4}]}]}};"+
-  "CREWBUSY={};CREW='feed';CHAT=null;";
+  "CREWBUSY={};crewSet('feed');CHAT=null;";
 const POST_DATA="POST={id:'w1',comms:[{id:'c1',handle:'masha.kovalenko_sydorenko',name:'Masha Kovalenko-Sydorenko',body:'Plus ten on pull-ups for eight reps, a very long sentence to wrap across lines.',at:Date.now()-3600e3},{id:'c2',handle:'ivan',name:'Ivan',body:'104',at:Date.now()-60e3,mine:true}],"+
   "data:{id:'w1',handle:'oleksandra.bondarenko_lift',name:'Oleksandra Bondarenko-Hrytsenko',friend:false,chat:'pending',date:today(),at:Date.now()-2*3600e3,"+
   "title:'D3 · Upper Light · W1 · Shoulders and arms finisher',meso:'Hybrid Upper/Lower Split · 2',week:1,duration_min:104,sets:26,volume_kg:7104,stim:67,prs:2,likes:3,liked:true,comments:2,ex_n:2,"+
@@ -227,6 +245,29 @@ const COMPETE_DATA="(function(){var T=today(),ws=weekStart(T),B='s_bench_press',
   "CPVS={handle:'masha',data:{them:{handle:'masha',name:'Masha Kovalenko-Sydorenko',ava:null},best:[[B,135],[S,140],['s_deadlift',175],['s_overhead_press',65],[R,95],['s_romanian_deadlift',130]]},busy:false,err:false};})();";
 /* Access and privacy signed in, with both account answers on record (or the AI one off) */
 const ACC_SIGN=CREW_SIGN+"CL().consent={sync:{granted:true,at:Date.parse('2026-12-03T10:00:00Z'),v:'1'},ai:{granted:true,at:Date.parse('2026-12-03T10:00:00Z'),v:'1'}};";
+/* The owner's admin panel (ui/screen-admin.js): signed in as the owner with the replies the real Worker gave on
+   the test stand (test/fixtures/admin-replies.json, recorded through test/worker-harness.js over schema.sql) put
+   where the screen keeps them for this page's life, so the screens draw their data, not their wait. */
+const ADM_FIX=require('./fixtures/admin-replies.json');
+const ADM_SIGN=CREW_SIGN+"(function(){var f="+JSON.stringify(ADM_FIX)+";ADM_OWNER={until:Date.now()+9*36e5};ADM_ASKED=true;"+
+  "['overview','growth','people','locations','sync','ai','garmin','push','access'].forEach(function(k){ADMC[k]={at:Date.now(),data:f[k]}});"+
+  "ADMC['people/'+f.person]={at:Date.now(),data:f['people/'+f.person]};ADMH={id:f.person,handle:'olena_k',data:f.health};window.__admP=f.person})();";
+const ADM_P=ADM_FIX.person;
+const ADM_SCREENS=[
+  {id:'adm-overview', go:ADM_SIGN+"NAV=[{screen:'admin'}]"},
+  {id:'adm-people',   go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminPeople'}]"},
+  {id:'adm-person',   go:ADM_SIGN+"NAV=[{screen:'adminPeople'},{screen:'adminPerson',params:{id:'"+ADM_P+"'}}]"},
+  {id:'adm-why',      go:ADM_SIGN+"NAV=[{screen:'adminPerson',params:{id:'"+ADM_P+"'}},{screen:'adminWhy',params:{id:'"+ADM_P+"',m:'health'}}]", input:'#adm_note'},
+  {id:'adm-export',   go:ADM_SIGN+"NAV=[{screen:'adminPerson',params:{id:'"+ADM_P+"'}},{screen:'adminWhy',params:{id:'"+ADM_P+"',m:'export'}}]"},
+  {id:'adm-data',     go:ADM_SIGN+"NAV=[{screen:'adminPerson',params:{id:'"+ADM_P+"'}},{screen:'adminData',params:{id:'"+ADM_P+"'}}]"},
+  {id:'adm-log',      go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminLog'}]"},
+  {id:'adm-places',   go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'locations'}}]"},
+  {id:'adm-ai',       go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'ai'}}]"},
+  {id:'adm-garmin',   go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'garmin'}}]"},
+  {id:'adm-sync',     go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'sync'}}]"},
+  {id:'adm-push',     go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'push'}}]"},
+  {id:'adm-row',      go:ADM_SIGN+"NAV=[{screen:'settings'},{screen:'setId'}]"},
+];
 const CREW_SCREENS=[
   /* Settings › Access and privacy signed in: the whole list, AI with the master on and off, the details with the most text */
   {id:'acc-list',    go:ACC_SIGN+"NAV=[{screen:'settings'},{screen:'access'}]"},
@@ -246,7 +287,7 @@ const CREW_SCREENS=[
   {id:'compete-result', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare={v:'yes',at:1};viewSet('compete.tab','plan');viewSet('compete.seen','open');NAV=[{screen:'crew',params:{}},{screen:'compete'}]"},
   {id:'vs', go:CREW_SIGN+COMPETE_DATA+"NAV=[{screen:'crew',params:{}},{screen:'vs',params:{handle:'masha'}}]"},
   /* Share your week (Ivan, 21 Dec): the card editor over the week result, every item on */
-  {id:'compete-share', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare={v:'yes',at:1};viewSet('compete.tab','plan');viewSet('compete.seen','open');viewSet('share.cp.off','');NAV=[{screen:'crew',params:{}},{screen:'compete'},{screen:'cpShare',params:{w:addDays(weekStart(today()),-7)}}]"}];
+  {id:'compete-share', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare={v:'yes',at:1};viewSet('compete.tab','plan');viewSet('compete.seen','open');viewSet('share.cp.off','');NAV=[{screen:'crew',params:{}},{screen:'compete'},{screen:'cpShare',params:{w:addDays(weekStart(today()),-7)}}]"}].concat(ADM_SCREENS);
 const CREW_SHEETS=[
   {id:'sheet:plan share', go:CREW_SIGN+"NAV=[];render();cpShareSheet()"},
   {id:'sheet:vis first', go:CREW_SIGN.replace("ST.settings.feedVis={v:'all',at:1};","ST.settings.feedVis=null;")+"NAV=[];render();VISPICK='all';visSheet(true)"},

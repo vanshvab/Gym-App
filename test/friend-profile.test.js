@@ -39,7 +39,7 @@ async function wire(page,W){
   });
 }
 const where=p=>p.evaluate(()=>({nav:NAV.map(x=>x.screen),handle:NAV.length?(NAV[NAV.length-1].params||{}).handle||null:null,
-  chat:CHAT?CHAT.handle:null,crew:CREW,sheet:!!SHEET}));
+  chat:CHAT?CHAT.handle:null,crew:crewTab(),sheet:!!SHEET}));
 const settle=p=>p.waitForTimeout(400);
 const backTap=async p=>{await p.click('#view .k-back');await settle(p)};
 
@@ -111,7 +111,7 @@ const backTap=async p=>{await p.click('#view .k-back');await settle(p)};
     t(`${at}: Message on a profile opened from the thread goes back to that thread`,()=>{is(w5.nav,['crew','chat']);is(w5.chat,'dmytro')});
 
     /* 3. the friends list */
-    await pg.evaluate(()=>{TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWBUSY={};CREW='friends';render()});
+    await pg.evaluate(()=>{TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWBUSY={};crewSet('friends');render()});
     await pg.waitForFunction(()=>document.querySelector('.cl-popen'),null,{timeout:8000});
     await settle(pg);
     await pg.evaluate(()=>{const b=[...document.querySelectorAll('.cl-popen')].find(x=>/dmytro/.test(x.textContent));b.click()});

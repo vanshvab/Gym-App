@@ -121,6 +121,35 @@ function importWorkbookFiles(name,sheets){
   if(files.length&&w.left.length)files[0].left=w.left;
   return files;
 }
+/* A document: text with no table an adapter knows (a PDF, a Word or EPUB
+   file, prose, JSON or XML with no list of records, a picture). It stays on
+   the list, saying what it is, and the AI read is offered for it
+   (ui/screen-import.js importDocCard). `text` is what was read out of it;
+   `blob` the file itself, for the readers that take the file (PDF, picture). */
+function importDoc(name,kind,text,o){
+  o=o||{};
+  return{name:String(name||''),text:'',tbl:null,status:'doc',err:null,adapter:null,parcel:null,map:null,learn:null,app:'',kind:null,conf:0,
+    doc:{kind:kind,chars:String(text||'').length,pages:o.pages||0},docText:String(text||''),blob:o.blob||null};
+}
+/* A document's text: a table in it that an adapter recognises comes in like
+   a file of its own; with none, the document is offered to the AI read. */
+function importDocFiles(name,kind,text,o){
+  const ready=docTables(text).map((tb,i,all)=>importInspect(all.length>1?name+' › '+(i+1):name,tb)).filter(f=>f.status==='ready');
+  return ready.length?ready:[importDoc(name,kind,text,o)];
+}
+/* Text of any kind, by what it holds: JSON records and anything that splits
+   into a table go to the adapters (and the column mapper); XML, HTML, prose
+   and JSON with no records are documents. */
+function importTextAny(name,text,blob){
+  const s=String(text||'').replace(/^\uFEFF/,''), lead=s.trimStart().slice(0,1);
+  if(lead==='{'||lead==='['){
+    const csv=jsonTable(s);
+    return csv?[importInspect(name,csv)]:[importDoc(name,'json',s,{blob:blob})];
+  }
+  if(lead==='<')return importDocFiles(name,/<html|<!doctype html/i.test(s.slice(0,400))?'html':'xml',htmlText(s),{blob:blob});
+  if(looksTabular(s))return[importInspect(name,s)];
+  return importDocFiles(name,'text',s,{blob:blob});
+}
 function importRead(f){
   try{f.parcel=f.adapter.read(f.tbl);f.status='ready';f.err=null}
   catch(e){f.parcel=null;f.status='error';f.err=(e&&e.message)||'не вдалося прочитати'}
