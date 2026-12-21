@@ -195,7 +195,8 @@ function viewSettings(){
     stGroup('',[typeof accSettingsRow==='function'?accSettingsRow():''].concat(conn,
       signedIn()?[stRow({ic:'bell',label:t('profile.notif'),value:nv,onclick:'notifSheet()',attr:'id="p_notif"'})]:[]).filter(Boolean)),
     stGroup('',[stRow({ic:'sliders',hue:'theme',label:t('set.look'),value:t(thN),onclick:'appSheet()',attr:'id="p_look"'}),
-      ndOn()?stRow({ic:'more',label:t('tabsc.settingsRow'),onclick:"go('tabsc')",attr:'id="p_tabsc"'}):''].filter(Boolean)),
+      ndOn()?stRow({ic:'more',label:t('tabsc.settingsRow'),onclick:"go('tabsc')",attr:'id="p_tabsc"'}):''].filter(Boolean),
+      ndOn()?t('tabsc.settingsSub'):''),
     stGroup('',[stRow({ic:'me',label:t('set.account'),onclick:'idSheet()',attr:'id="p_acc"'})]),
     /* Which build is running, so "is it updated?" has an answer on the phone. */
     '<p class="st-foot center">OVERHUMAN · <span id="appver">'+esc(APPVER?APPVER.replace('overhuman-',''):'…')+'</span></p>'])});
