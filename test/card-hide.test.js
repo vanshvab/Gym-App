@@ -1,0 +1,89 @@
+/* OVERHUMAN — hiding a block draws less; it deletes nothing
+
+   Ivan, 15 Dec: «ті блоки, які людям не потрібні, вони повинні мати змогу їх виключити і включити в
+   налаштування»; 20 Dec, of the edit mode: «Обидва окей». A screen's gear puts it into edit mode, an eye
+   hides a block (ui/card-edit.js).
+
+   What a person would see, through the running app (test/probe.js), the eye and Done tapped the way a finger
+   taps them, with a real reload in between:
+
+     - water drunk today and caffeine logged today, then Water and Caffeine hidden: after a reload the cards are
+       not drawn, and every record is still in the state, unchanged;
+     - shown again: the cards are back with the same figures they had;
+     - a hidden block came back after a reload (the regression this guards): it stays hidden;
+     - out of edit mode a hidden block leaves no trace on the screen; in edit mode it stays in place, dimmed.
+
+     node test/card-hide.test.js                                                                         */
+const {boot,must}=require('./probe.js');
+let pass=0,fail=0;
+async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
+function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error(m+': got '+x+', want '+y)}
+
+const DAY='2026-12-20';
+/* 500 ml at 09:00 and 250 ml at 13:00; a filter coffee (95 mg) at 08:10 — the same entries the water and
+   caffeine cards are drawn from (domain/water.js waterAdd, food log addFood). */
+const SEED="ST.settings.newDesign=true;ST.water={on:true,goal:0,serve:250,serve2:500,log:{},ent:["+
+  "{id:'w1',date:'"+DAY+"',ml:500,t:new Date(2026,11,20,9,0).getTime()},{id:'w2',date:'"+DAY+"',ml:250,t:new Date(2026,11,20,13,0).getTime()}]};"+
+  "(function(){var b=FOOD_BASE.find(function(x){return x.base==='coffee'});addFood({date:'"+DAY+"',t:490,name:b.name,g:237,per:b.per})})();save();";
+const FOOD="if(SHEET)closeSheet();NAV=[];TAB='food';ST.settings.view=Object.assign({},ST.settings.view);";
+const recs="({w:ST.water.ent.map(e=>e.id+':'+e.ml),ml:waterOf(today()),caf:caffeineDay(today()).mg,food:dayFood(today()).length})";
+
+(async function(){
+  const p=await boot({lang:'uk',seed:'lifter',clock:DAY+'T15:00:00',state:SEED,
+    page:{viewport:{width:390,height:844},hasTouch:true,isMobile:true}});
+  if(!p){console.log('SKIP: playwright is not installed here');process.exit(0)}
+  const pg=p.page, ev=s=>pg.evaluate(new Function('return ('+s+')'));
+  const reload=async()=>{await pg.reload({waitUntil:'load'});await pg.waitForTimeout(800)};
+
+  await p.screen(FOOD+"viewSet('food.scope','log')",'#wcard');
+  must(await pg.$('#cafcard'),'the caffeine card is drawn before anything is hidden');
+  const before=await ev(recs);
+  must(before.ml===750&&before.caf===95,'the seeded water and caffeine: '+JSON.stringify(before));
+  const figW=await p.textOf('#wcard .wnum'), figC=await p.textOf('#cafcard .cafnum');
+
+  await t('Water and Caffeine hidden with their eyes: after a reload neither is drawn, and every record is kept',async()=>{
+    await p.tap('.ced-gear');
+    await p.tap('#wcard [data-card="water"]');
+    await p.tap('#cafcard [data-card="caf"]');
+    await p.tap('.ced-done .k-btn');
+    await reload();
+    await p.screen(FOOD,'.ced-gear');
+    is([!!await pg.$('#wcard'),!!await pg.$('#cafcard')],[false,false],'a hidden card came back after a reload');
+    is(await ev(recs),before,'hiding changed the records');
+  });
+
+  await t('in edit mode the hidden cards stay in place, dimmed, each with its eye to show it again',async()=>{
+    await p.tap('.ced-gear');
+    is(await ev("[...document.querySelectorAll('#wcard>.ced-dim,#cafcard>.ced-dim')].length"),2,'the hidden cards are not drawn dimmed');
+    is(await ev("[document.querySelector('#wcard [data-card=\"water\"]').getAttribute('aria-pressed'),document.querySelector('#cafcard [data-card=\"caf\"]').getAttribute('aria-pressed')]"),
+      ['true','true'],'the eyes do not say hidden');
+  });
+
+  await t('shown again: after a reload the cards are back with the same figures',async()=>{
+    await p.tap('#wcard [data-card="water"]');
+    await p.tap('#cafcard [data-card="caf"]');
+    await p.tap('.ced-done .k-btn');
+    await reload();
+    await p.screen(FOOD,'#wcard');
+    is([await p.textOf('#wcard .wnum'),await p.textOf('#cafcard .cafnum')],[figW,figC],'the figures changed');
+    is(await ev(recs),before,'the records changed');
+    is(await ev("document.querySelectorAll('.ced-b,.ced-done').length"),0,'edit mode left something on the screen');
+  });
+
+  await t('Body fat hidden on Health: gone from the screen, and no trace of it out of edit mode',async()=>{
+    await p.screen("if(SHEET)closeSheet();NAV=[];TAB='health'",'#bfcard');
+    await p.tap('.ced-gear');
+    await p.tap('[data-card="fat"]');
+    must(await pg.$('.ced-off #bfcard'),'in edit mode the hidden block stays, dimmed');
+    await p.tap('.ced-done .k-btn');
+    await reload();
+    await p.screen("NAV=[];TAB='health'",'.ced-gear');
+    is(await ev("[!!document.getElementById('bfcard'),document.querySelectorAll('.ced-off,.ced-hid').length]"),[false,0],'the hidden block left a trace');
+  });
+
+  if(!p.clean())console.log('page errors: '+p.errors.join(' | '));
+  if(!p.clean())fail++;
+  await p.close();
+  console.log('\n'+pass+' passed, '+fail+' failed');
+  process.exit(fail?1:0);
+})().catch(e=>{console.error(e);process.exit(1)});

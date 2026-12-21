@@ -3144,6 +3144,636 @@
   "block": "mesoNew",
   "view": "як є"
  },
+ "nd-food-edit|button|# – #": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|+ Add food": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|+# ml": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|Add Coffee, # mg of caffeine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|Add Energy, # mg of caffeine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|Add Espresso, # mg of caffeine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|Add food at #": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|Breakfast": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|By hour": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|By meal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|Caffeine card settings": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|Caffeine today": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|Calories by hand": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|Consumed": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|Creatine, vitamin D, magnesium…": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|Dinner": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|Done": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|Fri": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|Hide Supplements": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|Hide Water": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|Lunch": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|Mon": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|New meal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|Not now": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|Phase": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|Remaining": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|Sat": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|Set up": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|Show Caffeine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|Snack": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|Sun": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|Supplements settings": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|Thu": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|Tue": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|Undo last": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|Water settings": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|button|Wed": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|tab|Diary": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|tab|Friday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|tab|Friday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|tab|Monday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|tab|Monday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|tab|Recipes": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|tab|Saturday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|tab|Saturday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|tab|Strategy": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|tab|Sunday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|tab|Thursday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|tab|Thursday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|tab|Today, # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|tab|Tomorrow, # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|tab|Tuesday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|tab|Tuesday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|tab|Wednesday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|tab|Wednesday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-edit|tab|Yesterday, # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-food-log|button|Edit screen": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "nd-health-edit|button|Add food": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "nd-health-edit|button|Body fat from photos": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "nd-health-edit|button|Check-in": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "nd-health-edit|button|Compare": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "nd-health-edit|button|Done": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "nd-health-edit|button|Every # weeks": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "nd-health-edit|button|First measurements": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "nd-health-edit|button|Fri": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "nd-health-edit|button|Hide Measurements": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "nd-health-edit|button|Hide Photos": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "nd-health-edit|button|Hide Sleep": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "nd-health-edit|button|Hide Sore": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "nd-health-edit|button|Hour": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "nd-health-edit|button|How body fat is estimated": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "nd-health-edit|button|Measurements settings": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "nd-health-edit|button|Mon": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "nd-health-edit|button|Open the Back photo of # Nov": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "nd-health-edit|button|Open the Front photo of # Nov": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "nd-health-edit|button|Open the Side photo of # Nov": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "nd-health-edit|button|Record": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "nd-health-edit|button|Sat": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "nd-health-edit|button|Show Body fat": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "nd-health-edit|button|Show Pain": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "nd-health-edit|button|Start": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "nd-health-edit|button|Sun": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "nd-health-edit|button|Thu": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "nd-health-edit|button|Tue": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "nd-health-edit|button|Wed": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "nd-health-edit|button|Weekly": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "nd-health-edit|button|Weight": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "nd-health-edit|switch|Remind me to measure": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "nd-health-edit|textbox|Weight today, kg": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "nd-health|button|Edit screen": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
  "nd-tabsc|button|Add food": {
   "tab": "me",
   "mode": null,
@@ -7828,6 +8458,13 @@
   "view": "як є"
  },
  "tab-food|button|Dinner": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "tab-food|button|Edit screen": {
   "tab": "food",
   "mode": "log",
   "screen": "viewFood",
