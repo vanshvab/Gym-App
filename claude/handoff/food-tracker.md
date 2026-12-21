@@ -6,12 +6,11 @@ Rules: CLAUDE.md + project rules. Ship only via scripts/ship.sh. Reply to Ivan i
 ## State (in main)
 - K3, V5, V6/V7, N1 (4-digit kcal on SE) closed. Offline crash fixed (api.js jsonRead/jsonFetch, SW index.html fallback only for navigations).
 - Diary fold fix (v211): needs Ivan's check of scrolling on a real iPhone (WebKit not installed on his Mac, do not install).
-- AI label reader: POST /api/food/label (deepseek-flash, then claude-haiku-5-5), no limits on labels (Haiku and DeepSeek carry no day allowance since row 81; only the abuse guard applies), per-model reasons shown in #label_why.
+- AI label reader: POST /api/food/label (claude-haiku-5-5), no limits on labels (Haiku carries no day allowance since row 81; only the abuse guard applies), per-model reasons shown in #label_why.
 - Scanner: zxing-wasm in js/scan-worker.js reads EAN/UPC/ITF/Code128/DataMatrix/QRCode; gtinFrom() in domain/food.js extracts GTIN from "(01)…", FNC1, ]d2, Digital Link URLs (valid check digit required).
 - Unknown code -> camera sheet opens on Label with LABEL_CODE; the product is saved under that code (rows 79-80 of the table).
 
 ## Wave 2 (7 Dec, evening) — in main
-- 9acaf03 label read: DeepSeek thinking off. Ledger shows deepseek-flash label call 7 Dec 11:45 UTC (1728/124 tokens) with no Claude fallback after it → likely read; Ivan to confirm on the Norfersk photo.
 - b67a306, 852b347 diary entry edit/copy/undo; 9a5c967 Add says how much + Undo.
 - 9fe15d0 food page redesign (amount + unit + "Add at HH:MM" in the bar, one block kcal/macros + one energy-split bar, one line "left for the day", composition folded, star in header, "…" = correct numbers / read label / dish change-dup-delete). "Edit as my own food" removed. My dishes: id + at, units "уся страва" + "порція", tombstone on delete.
 - 04fc411 food page holds still while typing (split per 100 g, over-limit/no-target share the day slot); OFF names HTML-decoded (offText).

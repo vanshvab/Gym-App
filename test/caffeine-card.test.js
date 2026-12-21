@@ -102,7 +102,7 @@ const DAY='2026-12-20';
 
   await t('the switch hides the card, and that survives a reload',async()=>{
     await card();
-    await p.page.click('#cafcard .whead .wgear:last-child'); await p.page.waitForSelector('#scrim [role=switch]');
+    await p.page.evaluate("cedStart('food')"); await p.page.click('#cafcard .ced-set'); await p.page.evaluate("viewSet('cards.edit','')"); await p.page.waitForSelector('#scrim [role=switch]');
     await p.page.click('#scrim [role=switch]'); await p.page.waitForTimeout(120);
     await p.page.evaluate('closeSheet()'); await p.page.waitForTimeout(250);
     is(await p.page.$('#cafcard'),null,'gone at once');

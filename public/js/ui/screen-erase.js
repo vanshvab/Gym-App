@@ -3,7 +3,7 @@
    App Store guideline 5.1.1(v) and GDPR Art. 17: a person who can make an
    account here can delete it here, without writing to anyone.
 
-   Settings → Delete account → a sheet that says what goes and what stays (no
+   Settings → Profile → Delete account → a sheet that says what goes and what stays (no
    typing, so a sheet) → a code to the account's email → this screen, where the
    code is typed (typing is a screen of its own, never a popup) → the account
    and everything about the person on the server goes in one transaction. The

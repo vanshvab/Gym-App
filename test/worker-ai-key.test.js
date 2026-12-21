@@ -5,8 +5,7 @@
    What Ivan saw (15 Dec 2026): his body-fat photo estimate said «The
    estimate service did not answer», and on overhuman.app every Claude call
    since 9 Dec 11:22 UTC (swap, draft, weekly, label) sat in ai_calls as
-   provider='reserved' and was never settled, while DeepSeek's settled
-   normally. The Worker took any 4xx from Anthropic for "our request was
+   provider='reserved' and was never settled. The Worker took any 4xx from Anthropic for "our request was
    bad": it said nothing to anyone, and aiAsk / aiAskImage returned without
    releasing the reservation, which then counted against the ceilings.
 

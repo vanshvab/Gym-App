@@ -2988,11 +2988,16 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
 
 /* ---- hiding blocks, a screen in edit mode (ui/card-edit.js, Ivan 20 Dec: «одну на всю сторінку… редагувати
    кожен блок», «щоб воно не відволікало», «Обидва окей») ----
-   One grey gear in the title row; in edit mode each optional block carries an eye (and its own gear) on a quiet
-   tile beside its title, a hidden block stays in place at a third of its strength, and Done is the bottom bar.
-   No motion, no outline. Each button is a 44 px tap around a 36 px tile. */
-/* the 44 px tap reaches up past the title's line, never down onto the date under it (layout-lint tight) */
-.k-trow .ced-gear{margin:-17px calc(-1 * var(--sp-3)) 0 auto;align-self:flex-start}
+   One quiet «Edit screen» button at the page's end (Ivan, 21 Dec: «Я в кінці сторінки лишив би, мені здається»);
+   in edit mode each optional block carries an eye on a quiet tile beside its title, and «Set up» where it has
+   settings, a hidden block stays in place at a third of its strength, and Done is the bottom bar.
+   No motion. Each eye is a 44 px tap around a 36 px tile. */
+.ced-foot{display:flex;justify-content:center}
+/* Food's page is a run of cards, not the kit's blocks: the button keeps a block's distance from the last one */
+:not(.k-blk)>.ced-foot{padding-top:var(--sp-4)}
+.ced-foot>.k-btn{color:var(--fg-2);border:1px solid var(--line)}
+.ced-set{flex:none;min-height:var(--tap);padding:0 var(--sp-1);border:0;background:none;color:var(--fg-2);
+  font-family:var(--font-ui);font-size:var(--fs-sm);font-weight:500;letter-spacing:0}
 #view:has(>.k-bar.ced-done),#view:has(.k-bar.ced-done){padding-bottom:0}
 .k-bar.ced-done>.k-btn{flex:1}
 /* Edit mode only: one --sp-2 more under «Готово». Food's day card scrolls under the bar, and at 664 px tall its
