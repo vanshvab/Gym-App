@@ -137,21 +137,30 @@ function vvSync(){
    back. Here the bar's own bottom (its layout box, not its slide) is compared with the bottom of the screen — the
    window, the visible part, and on an iPhone home-screen app held upright the screen itself — and the bar is moved
    down by what is missing, before the frame is drawn. While it is moved, it is read again every frame, so the
-   moment iOS gives the height back it is taken away again, never added twice. */
+   moment iOS gives the height back it is taken away again, never added twice. Everything else that stands on the
+   bottom edge reads the same --tblag (index.html: the island, the workout bar, the food pick bar, a screen's bottom
+   bar), and a screen with a bottom bar fills down to the same bottom (kitFit). */
 let TBLAG=0, TBLAGF=0;
+/* The bottom of the screen in the page's coordinates: the window, the visible part, and where only iOS sets
+   navigator.standalone, its home-screen app held upright, which fills the whole screen. */
+function vvFloor(){
+  const vv=window.visualViewport, sc=window.screen;
+  let floor=Math.max(window.innerHeight,vv?Math.round(vv.offsetTop+vv.height):0);
+  if(navigator.standalone===true&&sc&&sc.width===window.innerWidth&&sc.height-floor>KB_MIN)floor=sc.height;
+  return floor;
+}
 function tabLag(){
   if(typeof document==='undefined')return;
-  const r=document.documentElement, bar=document.getElementById('tabbar'), vv=window.visualViewport;
+  const r=document.documentElement, bar=document.getElementById('tabbar');
   let lag=0;
-  if(bar&&!document.hidden&&!r.classList.contains('kb')&&getComputedStyle(bar).display!=='none'){
-    let floor=Math.max(window.innerHeight,vv?Math.round(vv.offsetTop+vv.height):0);
-    /* Only iOS sets navigator.standalone; held upright, its home-screen app fills the whole screen. */
-    const sc=window.screen;
-    if(navigator.standalone===true&&sc&&sc.width===window.innerWidth&&sc.height-floor>KB_MIN)floor=sc.height;
-    const gap=floor-(bar.offsetTop+bar.offsetHeight);
+  if(!document.hidden&&!r.classList.contains('kb')){
+    /* The bar's own bottom where it is shown; with it hidden (a screen without it, the first run), the window's. */
+    const shown=bar&&getComputedStyle(bar).display!=='none';
+    const gap=vvFloor()-(shown?bar.offsetTop+bar.offsetHeight:window.innerHeight);
     lag=gap>1?Math.round(gap):0;
   }
-  if(lag!==TBLAG){TBLAG=lag;r.style.setProperty('--tblag',lag+'px')}
+  if(lag!==TBLAG){TBLAG=lag;r.style.setProperty('--tblag',lag+'px');kitFit();
+    const isl=document.getElementById('island');if(isl&&typeof toastFit==='function')toastFit(isl)}
   cancelAnimationFrame(TBLAGF);
   if(lag)TBLAGF=requestAnimationFrame(tabLag);
 }
@@ -229,7 +238,8 @@ function kitFit(){
   /* The visible height only while the keyboard is up; otherwise the window's,
      which a scroll does not change — the visible height moves with Safari's
      toolbar on every frame of one, and the screen's height went with it. */
-  const vh=(pad?window.innerHeight:window.visualViewport&&document.documentElement.classList.contains('kb')?window.visualViewport.height:window.innerHeight)||0;
+  /* Without the keyboard, down to the screen's bottom (vvFloor): a window iOS left short on return is not the page's end. */
+  const vh=(pad?window.innerHeight:window.visualViewport&&document.documentElement.classList.contains('kb')?window.visualViewport.height:vvFloor())||0;
   ks.forEach(function(k){
     /* Measured as it stands and written only when it differs: clearing it
        first shortened the page for a moment, and a page scrolled near its end

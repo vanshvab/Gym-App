@@ -30,7 +30,7 @@ function statsPref(){
 /* A choice is stored, then only the parts it changes are redrawn, with the
    tapped chip kept under the finger (uiKeep). */
 function statsPrefSet(k,v,el,parts){
-  const p=statsPref(), next={per:p.per,step:p.step,mus:p.mus||statsDefaultMus(p.per),at:Date.now()};
+  const p=statsPref(), next={per:p.per,step:p.step,mus:p.mus||statsDefaultMus(p.per),at:stampAt()};
   next[k]=v;
   ST.settings.stats=next;
   save();

@@ -217,8 +217,8 @@ function lmSave(k,v){
      the default. Compared with lmDefault, not the table — with a learned MRV
      accepted, picking the table's numbers is a real choice of its own. */
   const T=lmDefault(k);
-  if(a===T.mev&&b===T.mav&&c===T.mrv)ST.profile.lmSet[k]={off:true,at:Date.now()};
-  else ST.profile.lmSet[k]={mev:a,mav:b,mrv:c,date:today(),at:Date.now()};
+  if(a===T.mev&&b===T.mav&&c===T.mrv)ST.profile.lmSet[k]={off:true,at:stampAt()};
+  else ST.profile.lmSet[k]={mev:a,mav:b,mrv:c,date:today(),at:stampAt()};
   save();return true;
 }
 /* Hand landmarks written before they carried `at` (December 2026). They were
@@ -235,6 +235,6 @@ function normalizeLandmarks(){
 function lmReset(k){
   if(!MUS[k])return false;
   ST.profile.lmSet=ST.profile.lmSet||{};
-  ST.profile.lmSet[k]={off:true,at:Date.now()};
+  ST.profile.lmSet[k]={off:true,at:stampAt()};
   save();return true;
 }

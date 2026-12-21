@@ -97,6 +97,7 @@ strings('food',{
   winTraining:    ['Around training', 'Навколо тренування'],
   winPlan:        ['On the meal plan', 'За планом прийомів'],
   winBed:         ['Before sleep', 'Перед сном'],
+  winKey:         ['What the colours mean', 'Що означають кольори'],
   viewLabel:      ['Diary view', 'Вигляд щоденника'],
   viewHours:      ['By hour', 'По годинах'],
   viewMeals:      ['By meal', 'По прийомах'],

@@ -125,7 +125,9 @@ for(const [what,cl,why] of [['answers with prose','Sorry, the image is too blurr
     const S=await stand(); CALLS=[]; PLAN={claude:cl};
     const r=await S.call('POST','import/structure',{kind:'program',images:[JPG]},S.me);
     is([r.data.off,r.data.reason],[true,why]);
-    is(CALLS.map(c=>c.url),['https://api.anthropic.com/v1/messages'],'one call, to Anthropic only: ');
+    /* A bad minute (503) hands the read once to the backup model, Anthropic's
+       too (Haiku → Sonnet, worker/index.js AI_FALLBACK); the rest do not. */
+    is(CALLS.map(c=>c.url),cl===503?['https://api.anthropic.com/v1/messages','https://api.anthropic.com/v1/messages']:['https://api.anthropic.com/v1/messages'],'to Anthropic only: ');
   });
 }
 await t('when the paid reply was refused, the call still counts — with what it cost',async()=>{

@@ -371,37 +371,72 @@ function matchHevy(title){
   }
   return null;
 }
-/* Read top to bottom, first hit wins, so the specific patterns come first.
-   "Hip adduction" has to be caught before "hip", "external rotation" before
-   "rotation", and "woodchop" before "ab". */
+/* What a movement of the lifter's own trains, when its title is not one of
+   ours. The catalogue answers first: "Hammer Curl (Kettlebell)" is the hammer
+   curl with a kettlebell, so it gets exactly the muscles the catalogue gives
+   the hammer curl, target and assisting both — one truth about a movement's
+   muscles, never a second guess at the anatomy (Ivan, 21 Dec: «якщо тебе
+   працюють hamstrings, а ти виконуєш back extension, чи якщо ти виконуєш
+   bench press, а тебе працює glutes… це дуже дивно»). The family is found by
+   the name without its bracket, then without the words that only say what it
+   is done with or how it is loaded. */
+const HEVY_KIT_WORDS=/\b(barbell|dumbbells?|cables?|bands?|banded|kettlebells?|machine|smith|plates?|weighted|bodyweight|ez bar|trap bar|landmine|resistance|single arm|single leg|one arm|one leg|alternating|assisted)\b/g;
+const hevyCore=s=>normName(s).replace(HEVY_KIT_WORDS,' ').replace(/\s+/g,' ').trim();
+let _byCore=null;
+function hevyFamily(title){
+  catIndex();
+  const bare=_byBare.get(normName(title));
+  if(bare&&bare.length)return bare[0];
+  if(!_byCore){
+    _byCore=new Map();
+    CAT.forEach(e=>[e.name,e.was].forEach(n=>{const k=n&&hevyCore(n);if(k&&!_byCore.has(k))_byCore.set(k,e)}));
+  }
+  const k=hevyCore(title);
+  return (k&&_byCore.get(k))||null;
+}
+/* When the catalogue has no family for the title, its words. Read top to
+   bottom, first hit wins, so the specific patterns come first: "hip
+   adduction" before "hip", "calf" before "leg press" (a calf raise on the
+   leg press is calf work), "rear delt" and "reverse fly" before "fly", "upright
+   row" before "row", "chest supported row" is a row, "bench dip" and "close
+   grip bench" are triceps, and "hammer" is not "ham". */
 const MUSCLE_HINTS=[
   [/hip adduction|adductor|inner thigh|copenhagen|cossack/,'adduct'],
-  [/hip abduction|abductor|clamshell|lateral walk|monster walk/,'abduct'],
+  [/hip abduction|abductor|clamshell|lateral walk|monster walk|fire hydrant|lateral leg raise|side lying leg/,'abduct'],
   [/external rotation|internal rotation|rotator|cuff|cuban/,'cuff'],
-  [/oblique|torso rotation|woodchop|russian twist|side bend|pallof|side plank|suitcase/,'obliques'],
-  [/back extension|hyperextension|erector|good morning|superman|bird ?dog/,'erectors'],
+  [/\bcalf\b|\bcalves\b/,'calves'],
   [/tibialis|dorsiflex|shin/,'tibialis'],
-  [/bench|chest|pec|fly|dip|push ?up/,'chest'],
-  [/squat|leg press|leg extension|lunge|hack|quad/,'quads'],
-  [/deadlift|rdl|romanian|leg curl|ham/,'hams'],
-  [/hip thrust|glute/,'glutes'],
-  [/calf/,'calves'],
-  [/row|pulldown|pull ?up|chin ?up|lat |pullover/,'back'],
-  [/shrug|trap/,'traps'],
+  [/oblique|torso rotation|woodchop|russian twist|side bend|pallof|side plank|suitcase/,'obliques'],
+  [/reverse hyper/,'glutes'],
+  [/back extension|hyperextension|erector|good morning|superman|bird ?dog/,'erectors'],
+  [/rear delt|face pull|reverse (pec|fly|flye)/,'rdelt'],
+  [/upright row|lateral raise|\blat raise|side raise|side delt/,'sdelt'],
+  [/shrug|\btraps\b|\by raise/,'traps'],
+  [/wrist|forearm|reverse curl/,'forearm'],
+  [/leg curl|nordic|glute ham|\bhamstrings?\b|\bham curl|deadlift|\brdl\b|romanian/,'hams'],
+  [/\brows?\b|pulldown|pull ?up|chin ?up|\blat\b|\blats\b|pullover/,'back'],
+  [/close grip bench|bench dip|tricep|pushdown|pressdown|skull|french press/,'triceps'],
+  [/bench|chest|\bpec\b|\bfly\b|\bflye|\bflys\b|\bdips?\b|push ?up/,'chest'],
+  [/squat|leg press|leg extension|lunge|\bhack\b|\bquads?\b|step ?up/,'quads'],
+  [/hip thrust|glute|kickback|donkey/,'glutes'],
   [/neck (curl|flexion)|head lift|chin tuck/,'neckflex'],
   [/neck/,'neck'],
-  [/lateral raise|side delt/,'sdelt'],
-  [/rear delt|face pull|reverse (pec|fly)/,'rdelt'],
-  [/overhead press|shoulder press|military|front raise/,'fdelt'],
+  [/overhead press|shoulder press|military|front raise|arnold/,'fdelt'],
   [/curl/,'biceps'],
-  [/tricep|pushdown|skull|extension.*(tricep|overhead)/,'triceps'],
-  [/wrist|forearm/,'forearm'],
-  [/crunch|plank|ab |abs|leg raise|hanging/,'abs'],
+  [/crunch|plank|\bab\b|\babs\b|leg raise|knee raise|hanging|sit ?up/,'abs'],
 ];
 function guessMuscle(name){
   const n=normName(name);
   for(const [re,m] of MUSCLE_HINTS) if(re.test(n)) return m;
   return null;
+}
+/* {pri, sec, t, from}: the catalogue family's muscles and kind when there is
+   one (`from` its id), else the word guess as the one target muscle. */
+function guessMuscles(name){
+  const f=hevyFamily(name);
+  if(f&&f.pri&&f.pri.length)return{pri:f.pri.slice(),sec:(f.sec||[]).filter(k=>f.pri.indexOf(k)<0),t:f.t==='compound'?'compound':'isolation',from:f.id};
+  const m=guessMuscle(name);
+  return{pri:m?[m]:[],sec:[],t:'isolation',from:null};
 }
 /* Returns {exId, v}. A movement the catalogue holds is linked to it, with its
    technique, its stretch grading and its muscle; only what the catalogue does
@@ -421,9 +456,9 @@ function resolveExercise(title,made){
   const fk=fullKey(title);
   const own=ST.customEx.find(e=>fullKey(e.name)===fk);
   if(own)return{exId:own.id,v:null};
-  const m=guessMuscle(title);
-  const ex={id:'u_'+uid(),name:String(title).trim(),pri:m?[m]:[],sec:[],
-            eq:hevyEquip(title)||'other',t:'isolation',custom:true,imported:true,
+  const g=guessMuscles(title);
+  const ex={id:'u_'+uid(),name:String(title).trim(),pri:g.pri,sec:g.sec,
+            eq:hevyEquip(title)||'other',t:g.t,custom:true,imported:true,
             nomus:HEVY_NOT_A_MOVEMENT[fk]?1:0};
   if(made.app)ex.src=made.app;
   ST.customEx.push(ex); made.push(ex);

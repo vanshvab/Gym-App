@@ -88,10 +88,10 @@ function viewAccess(){
     const fr=[];
     if(typeof visOf==='function')fr.push(stRow({ic:'person',label:t('access.vis'),
       value:typeof visAnswered==='function'&&!visAnswered()?t('access.v.undecided'):t(visOf()==='approve'?'access.v.approve':'access.v.everyone'),
-      ask:typeof visAnswered==='function'&&!visAnswered(),onclick:'visSheet(false)'}));
+      ask:typeof visAnswered==='function'&&!visAnswered(),onclick:'visSheet(false)',attr:'id="acc_vis"'}));
     /* My weekly plan for friends (ui/screen-compete.js): its own sheet, the answer stamped there. */
     if(typeof cpShareRec==='function')fr.push(stRow({ic:'calendar',label:t('compete.set.title'),
-      value:cpShareRec()?accOnOff(cpShareOn()):t('access.v.undecided'),onclick:'cpShareSheet()'}));
+      value:cpShareRec()?accOnOff(cpShareOn()):t('access.v.undecided'),onclick:'cpShareSheet()',attr:'id="acc_plan"'}));
     if(typeof locShared==='function')fr.push(stRow({ic:'pin',label:t('access.city'),value:accOnOff(!!locShared()),onclick:"go('loc')"}));
     if(fr.length)g.push(stGroup(t('access.g.friends'),fr));
   }
@@ -184,7 +184,7 @@ function accFeatS(v){const k=accCurK();if(AI_FEATS.indexOf(k)<0)return;aiFeatSet
 /* The shared patterns' own writers redraw Settings (data/research.js); here the answer is
    written the same way, stamped, and this screen is drawn again where it is. */
 function accResearchS(v){
-  if(v==='1'){ST.settings.research={v:'yes',at:Date.now()};ST.settings.researchAt=today();save();researchSend(true)}
+  if(v==='1'){ST.settings.research={v:'yes',at:stampAt()};ST.settings.researchAt=today();save();researchSend(true)}
   else researchRevoke().then(render);
   render();
 }
