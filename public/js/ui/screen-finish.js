@@ -217,35 +217,50 @@ function finPhotoDrop(){
 
    The answers live in core/private.js, outside ST, with the cycle: they are
    about a body and a mood, not a parameter of a calculation. */
+/* Each question: the field it is stored as, its name and its five answers, as keys (data/strings/train.js). */
 const WELL_Q=[
-  ['sleep', 'Сон',        ['Погано','Так собі','Нормально','Добре','Чудово']],
-  ['energy','Енергія',    ['Порожньо','Мало','Нормально','Добре','Повно']],
-  ['calm',  'Спокій',     ['На межі','Напружено','Нормально','Спокійно','Легко']],
-  ['mood',  'Настрій',    ['Кепсько','Так собі','Нормально','Добре','Чудово']]
+  ['sleep', 'well.sleep', ['well.sleep0','well.sleep1','well.sleep2','well.sleep3','well.sleep4']],
+  ['energy','well.energy',['well.energy0','well.energy1','well.energy2','well.energy3','well.energy4']],
+  ['calm',  'well.calm',  ['well.calm0','well.calm1','well.calm2','well.calm3','well.calm4']],
+  ['mood',  'well.mood',  ['well.mood0','well.mood1','well.mood2','well.mood3','well.mood4']]
 ];
 /* on: which functions the taps call — {set, off}. The finish screen redraws the
    page; the same four questions in a sheet (Strategy → "Sleep and how you
-   feel") have to redraw the sheet instead. */
+   feel") have to redraw the sheet instead.
+
+   What closes it (Ivan, 21 Dec: «знизу є кнопка Stop asking this, і вона дуже
+   активна… треба її зробити другою, і можеш зробити кнопку першою, як
+   підтвердити»). Every tap is saved as it is made, so there is nothing to
+   confirm. In the sheet the first button after an answer is Done, and it
+   closes the sheet the way pulling it down does (ui/nav.js). On the finish
+   screen the confirmation is the screen's own Save workout, so the block says
+   only that the answers are kept. "Stop asking" is the last line, quiet, and
+   asks before it turns the questions off. */
 function wellBlock(date,on){
   if(typeof asksWellbeing!=='function'||!asksWellbeing())return'';
   const fs=on&&on.set||'wellSet', fo=on&&on.off||'wellOff';
   const d=date||today(), rec=privDay(d)||{};
-  let h='<div class="sectitle">Як день</div><div class="card">'+
-    '<p class="muted sm" style="margin:0 0 12px">Чотири дотики. Це не бал готовності — такої шкали немає. Це щоб потім було видно, чому повтори просіли саме того тижня.</p>';
-  WELL_Q.forEach(function(q){
-    const v=rec[q[0]];
+  let h='<div class="sectitle">'+esc(t('well.title'))+'</div><div class="card">'+
+    '<p class="muted sm" style="margin:0 0 12px">'+esc(t('well.intro'))+'</p>';
+  let any=false;
+  WELL_Q.forEach(function(Q){
+    const q=Q[0], v=rec[q], lab=function(i){return t(Q[2][i])};
+    if(v!=null)any=true;
     // The ends sit on the question's own line: a separate row of end-labels under
     // every scale cost four more lines of height and said nothing new.
-    const hint=v==null?'1 — '+esc(q[2][0])+' · 5 — '+esc(q[2][4]):esc(q[2][v]);
+    const hint=v==null?t('well.ends',{lo:lab(0),hi:lab(4)}):lab(v);
     h+='<div class="row" style="margin-top:16px;justify-content:space-between;align-items:baseline;gap:10px">'+
-        '<span class="sm">'+q[1]+'</span>'+
-        '<span class="tiny '+(v==null?'dim':'')+'">'+hint+'</span></div>'+
+        '<span class="sm">'+esc(t(Q[1]))+'</span>'+
+        '<span class="tiny '+(v==null?'dim':'')+'">'+esc(hint)+'</span></div>'+
       '<div class="scale">'+
-      q[2].map(function(lab,i){
-        return'<button aria-pressed="'+(v===i)+'" aria-label="'+esc(lab)+'" onclick="'+fs+'(\''+d+'\',\''+q[0]+'\','+i+')">'+(i+1)+'</button>';
+      [0,1,2,3,4].map(function(i){
+        return'<button aria-pressed="'+(v===i)+'" aria-label="'+esc(t(Q[1])+': '+lab(i))+'" onclick="'+fs+'(\''+d+'\',\''+q+'\','+i+')">'+(i+1)+'</button>';
       }).join('')+'</div>';
   });
-  h+='<button class="btn block ghost sm" style="margin-top:14px" onclick="'+fo+'()">Не питати про це</button>';
+  const first=!any?'':on?uiBtn(t('well.done'),'wellDone()','primary'):
+    '<p class="wellsaved" role="status">'+icon('check',18)+esc(t('well.saved'))+'</p>';
+  h+='<div class="wellacts">'+uiStack(first,
+    uiBtn(t('well.stop'),'wellStopAsk(\''+fo+'\','+(on?1:0)+')','ghost wellstop',' aria-label="'+esc(t('well.stopA11y'))+'"'))+'</div>';
   return h+'</div>';
 }
 function wellSet(d,k,v){
@@ -253,4 +268,33 @@ function wellSet(d,k,v){
   rec[k]=cur[k]===v?null:v;                     // tap the same answer again to clear it
   setPrivDay(d,rec);render();
 }
-function wellOff(){setAskWellbeing(false);render()}
+/* Done in the sheet: the answers are already kept; it leaves the way a pull
+   down does, to exactly where the person was (sheetSoftClose, ui/nav.js). */
+function wellDone(){sheetSoftClose()}
+/* Turning the questions off takes a feature away, so it asks first, in the
+   one sheet (a popup never opens over another): from the Strategy sheet the
+   question replaces the four scales and "Keep" draws them again; from the
+   finish screen it is a sheet of its own and "Keep" closes it.
+   It says what goes (Ivan, 21 Dec: «розкажи людині, що вона втрачає… гарно
+   візуалізований список, на що воно впливає») — only what reads the answers:
+   the supplement check (sleepAfter / energyOn, domain/supplements.js), the
+   "Sleep and how you feel" row on Strategy and the Sleep tile on Today, both
+   drawn only while asksWellbeing() — and where to turn it back on, as its
+   own line («щоб вона знала, запамʼятала»). */
+const WELL_LOSE=[['pill','well.loseSupp'],['strategy','well.loseStrat'],['sleep','well.loseToday']];
+function wellWhere(){
+  return'<p class="wellwhere">'+icon('settings',18)+'<b>'+esc(t('well.where'))+'</b></p>';
+}
+function wellStopAsk(off,inSheet){
+  const keep=inSheet?'feelSheet()':'closeSheet()';
+  sheet('<div class="wellq">'+uiStack('<h3>'+esc(t('well.stopQ'))+'</h3>',
+    uiList(WELL_LOSE.map(function(x){return uiRow({pic:uiPic(x[0]),label:esc(t(x[1])),raw:true,cls:'welllose'})})),
+    '<p class="muted sm">'+esc(t('well.stopBody'))+'</p>',wellWhere(),
+    '<div class="row">'+uiBtn(t('well.keep'),keep,'grow')+uiBtn(t('well.stopOk'),'wellStopGo(\''+off+'\')','danger grow')+'</div>')+'</div>');
+}
+function wellStopGo(off){
+  if(!/^[A-Za-z]+$/.test(off)||typeof window[off]!=='function')return;
+  window[off]();
+  toast(t('well.off'),{kind:'ok',icon:'settings',sub:t('well.offWhere',{where:t('well.where')})});
+}
+function wellOff(){if(SHEET)closeSheet();setAskWellbeing(false);render()}

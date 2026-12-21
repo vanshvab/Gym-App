@@ -3705,10 +3705,18 @@ textarea{resize:vertical;min-height:76px}
   border-block:3px solid transparent;box-shadow:inset 0 0 0 1px var(--line);
   font-size:15px;font-weight:500;color:var(--fg-2)}
 .scale button[aria-pressed="true"]{background:var(--accent) padding-box;color:var(--accent-ink);box-shadow:none}
-/* "Don't ask about this" under the scales: 44 px for the finger, 38 to the eye, the same way (3 px of clear
-   border above and below). Its gap above is the page's own, so it is lifted 3 px (translate, which a press's
-   scale composes with) and the margin under it takes back the 6 px: the plate stays exactly where it was. */
-.scale~.btn.sm{min-height:44px;border-radius:11px/14px;border-block:3px solid transparent;background-clip:padding-box;translate:0 -3px;margin-bottom:-6px}
+/* Under the scales: Done (in the sheet) or "Saved as you tap" (after a workout) first, then "Stop asking" as a quiet
+   line of text — 44 px to the finger, no plate, so it no longer reads as the confirmation (Ivan, 21 Dec). */
+.wellacts{margin-top:var(--sp-4)}
+.wellacts .k-btn.wellstop{align-self:center;font-size:var(--fs-sm);font-weight:400;color:var(--fg-2);padding:0 var(--sp-4)}
+.wellq .k-stack>h3,.wellq .k-stack>p{margin:0}
+.wellq .welllose .k-label{white-space:normal;overflow:visible;text-overflow:clip}
+.wellwhere{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-md)}
+.wellwhere b{font-weight:600}
+/* «✓ Saved» reads stronger than the quiet link under it (Ivan, 21 Dec: «Збережено… виглядає меншим, ніж більше не питати»):
+   body size, semibold, the tick in ok — it says the answers are done. */
+.wellsaved{margin:0;display:flex;align-items:center;justify-content:center;gap:var(--sp-2);font-size:var(--fs-md);font-weight:600;color:var(--fg)}
+.wellsaved svg{color:var(--ok)}
 
 #scanvideo{width:100%;border-radius:var(--r);background:#000;aspect-ratio:4/3;object-fit:cover}
 
@@ -4145,6 +4153,45 @@ html:has(#view .k-bar.ced-done) nav.tabbar{display:none}
 /* Opened near the bottom, the wheels and their Done scroll up clear of the floating tab bar, not under it. */
 .dtw{scroll-margin-bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + var(--sp-4))}
 .dtwheels{display:flex;justify-content:center;margin-bottom:10px}
+/* Fill the rest of the day (ui/day-fill.js; Ivan, 21 Dec, v3) */
+.dfcard{margin-top:var(--sp-3)}
+.dfhead{display:flex;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-1)}
+.dfhead h3{font-size:17px;font-weight:650;flex:1;margin:0}
+.dfib{width:44px;height:44px;margin:-10px -12px -10px 0;display:grid;place-items:center;color:var(--fg-3);background:none;border:0}
+.dfmeal{font-size:13px;color:var(--fg-3);margin:var(--sp-3) 0 0;font-weight:600}
+.dfr{display:flex;align-items:center;gap:6px;min-height:52px;border-bottom:1px solid var(--line)}
+.dfr.last{border-bottom:0}
+.dfmain{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:none;border:0;color:var(--fg);text-align:left;padding:6px 0;min-height:44px;font:inherit}
+.dfnm{font-size:15px;line-height:1.25;max-width:100%;overflow-wrap:anywhere}
+.dffav{display:inline-flex;vertical-align:-1px;margin-left:6px;color:var(--acc)}
+.dfsb{font-size:12.5px;color:var(--fg-3);font-variant-numeric:tabular-nums}
+.dfsb i{font-style:normal;color:var(--fg-2)}
+.dfg{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;min-height:44px;min-width:76px;justify-content:center;padding:0 10px;border-radius:10px;
+  background:var(--tile);border:1px solid var(--line);color:var(--fg);font:inherit;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dfg svg{color:var(--fg-3)}
+.dfg.on{border-color:var(--fg-2)}
+.dfch{flex:0 0 44px;width:44px;height:44px;display:grid;place-items:center;background:none;border:0;color:var(--fg-3);margin:0 -14px 0 -8px}
+.dfchg{box-shadow:inset 3px 0 0 var(--fg-2);padding-left:var(--sp-2);margin-left:calc(-1 * var(--sp-2))}
+.dfw{padding:6px 0 10px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.dfw .dtwheels{margin-bottom:0}
+.dflive{font-size:13px;color:var(--fg-2);line-height:1.5;font-variant-numeric:tabular-nums;display:flex;justify-content:center;white-space:nowrap;min-width:0}
+.dflt{flex:none;white-space:pre}
+.dfln{min-width:0;overflow:hidden;text-overflow:ellipsis;flex-shrink:1}
+.dfpack{display:flex;flex-direction:column;gap:8px;padding:10px 12px;margin:2px 0 8px;border-radius:12px;background:var(--tile-2)}
+.dfpack p{margin:0;font-size:13.5px;color:var(--fg-2);line-height:1.4;font-variant-numeric:tabular-nums}
+.dfpack .dfpk2{text-align:center;font-size:12.5px}
+.dftot{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);margin-top:var(--sp-3);font-size:13px;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.dftot2{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);font-size:13px;color:var(--fg-3);margin-top:2px;font-variant-numeric:tabular-nums}
+.dfok{color:var(--ok);display:inline-flex;align-items:center;gap:4px;font-weight:600;white-space:nowrap}
+.dfnote,.dfwhy{font-size:13px;color:var(--fg-2);margin:var(--sp-2) 0 0;line-height:1.4}
+.dfbtns{display:flex;margin-top:var(--sp-4)}.dfbtns .k-btn{flex:1}
+.dfskip{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);margin-top:var(--sp-3);font-size:13px;color:var(--fg-2)}
+.dfshh{margin:0 0 2px}
+.dfshs{font-size:14px;color:var(--fg-3);margin:0 0 var(--sp-4);font-variant-numeric:tabular-nums}
+.dfrm{display:flex;flex-direction:column;gap:var(--sp-2)}.dfrm .k-btn{width:100%}
+.dfcap{font-size:13px;color:var(--fg-3);text-align:center;line-height:1.45;margin:0}
+.dfinfo{margin:0;line-height:1.5}
+.dfwin{display:flex;flex-direction:column;gap:var(--sp-2)}
 .dtcols{position:relative;display:inline-flex;align-items:center;gap:2px;height:180px;padding:0 6px}
 .dtcols .whband{left:0;right:0;background:color-mix(in srgb,var(--fg) 9%,transparent)}
 .dtcols.d .whcol{width:52px}
@@ -5273,6 +5320,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/food-icons.js"></script>
 <script src="js/domain/diet.js"></script>
 <script src="js/domain/nutrition.js"></script>
+<script src="js/domain/day-fill.js"></script>
 <script src="js/domain/fuel.js"></script>
 <script src="js/domain/energy.js"></script>
 <script src="js/domain/water.js"></script>
@@ -5395,6 +5443,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-plans.js"></script>
 <script src="js/ui/sore-checkin.js"></script>
 <script src="js/ui/screen-food.js"></script>
+<script src="js/ui/day-fill.js"></script>
 <script src="js/ui/screen-checkin.js"></script>
 <script src="js/ui/screen-strategy.js"></script>
 <script src="js/ui/screen-water.js"></script>

@@ -2,6 +2,72 @@
 
 Written 14 Dec, 19:30. A2 has stopped and the work moves to Claude Code. A fresh session for this zone starts here.
 
+## 21 Dec — Fill the rest of the day v4: favourites, an adaptive span, the card can be hidden
+
+- **Ivan, 21 Dec:** «більше треба, щоб туди йшло і favorites, і продукти, які я використовую, в принципі, дуже часто»;
+  «ця штука повинна бути опційною… їй треба показати, де її потім знову включити»; «якщо дуже мало даних… використовувати
+  всі дані, які є. Якщо часто і одне те саме, то можна робити вибірку останній там тиждень»; the numbers are the
+  coordinator's call on his words (S179).
+- **Pool** (`dfillCands`, `dfillWindow`): favourites, and the foods regular in the span: on 30 % of its logged days and on
+  2 at least. Span: `ST.settings.fillWin` ('auto' | '7' | '14' | '28' | 'all', a value, synced with settings). Auto takes the
+  shortest of 7 / 14 / 28 days with 7 logged days and 8 regular foods, else all time. Usual amount and meal come from the
+  span; a favourite outside it from its whole history; a favourite never logged from its saved grams and the next meal.
+  Rank: favourite, days in the span, most recent (`dfillRank`).
+- **Source ids:** #299 and the body-recomposition rows (`RC_*`) both landed as S171–S172 on main; the day-fill rows
+  are renumbered to S177 (search), S178 (finish the pack) and S179 (span), the ids the coordinator assigned to day-fill
+  (S175/S176 belong to #277 and a training PR); S170 stays.
+- **(i):** the source line with today's counts; the chip row «Foods from»; the reason in words with numbers; «Hide this card».
+- **Off:** key `fill` of the screen cards (`ui/card-edit.js` CARD_NAMES, `ST.settings.cards.fill=false`), its eye in
+  Food › Edit screen; hiding from the (i) shows one line "Turn it back on in Food › Edit screen" with Show.
+- **Open:** after the Settings › Cards work (wt-cards) is on main, add `['fill', <icon>]` to its Food group (`cards.gFood`)
+  and point the line there (coordinator, 21 Dec).
+- **Tests:** day-fill 34, day-fill-card 16, state-persists rows for Hide and the span; each new rule checked by putting
+  the defect back (share 0.2, floor 1, Auto from 28 first, choice ignored, no star, no off).
+
+## 21 Dec — "Fill the rest of the day" built (variant v3, Ivan: «Погоджую, подобається»)
+
+- **What:** a card on Food → Diary under the day's buttons. It fills what is left of today's calories and protein from
+  foods the person logged on ≥ 3 of the last 28 days, in the meals still ahead. Picture: scratchpad `nut-ideas/v3/doberi-v3.jpg`.
+  Built: `nut-ideas/v3/built.jpg`. Spec: `docs/redesign/nutrition-ideas-2026-12-21.md` § 2, with the v3 notes on top.
+  - Grams button → the app's wheel in place (5 g, 10–1000 g; a pair has two), a live line, Done.
+  - The row → one sheet: "Replace with" (same role, same meal, ≤ 3) and "Remove for today" (3 days).
+  - "Finish the pack" only for an Open Food Facts product with a pack size (`food.pack`, already stored).
+  - "Add all to diary" → `addFood` entries + one island with Undo (`undoAddFood`, tombstones).
+- **Files:** `public/js/domain/day-fill.js` (all logic, `dfill*`, constants `DFILL_*` S170, S177–S179) and
+  `public/js/ui/day-fill.js` (card, wheel, sheet, `DFILL_OPEN`/`DFILL_PEND` transient), both in this zone (owners.md).
+  - Minimal edits in other zones:
+    - `ui/screen-food.js`: one line, `h+=dfillCard(d)`.
+    - `data/sync.js`: `['food','fillSkip']` in `SYNC_PICKS`.
+    - `index.html`: two script lines and the `.df*` CSS.
+    - `strings/food.js`: the `food.fill*` keys.
+- **State:**
+  - `ST.food.fillSkip=[{k,until}]` is a pick list. Reading filters it and never writes.
+  - The day's own amounts and swaps are view keys, holding the day they belong to, so tomorrow starts clean:
+    - `fill.g.<foodKey>` = `'YYYY-MM-DD|g'`
+    - `fill.sw.<foodKey>` = `'YYYY-MM-DD|hash'`
+    - `fill.last`
+  - The search is memoised (`DFILL_MEMO`) against everything it reads.
+- **Decisions made here** (open to Ivan):
+  - Labels: «Прибрати на сьогодні»; generic «Доїсти упаковку» (not банку/пачку); «Замінити на» without the food's name; «твоя кількість».
+  - A swapped-in row says «замість: …».
+  - A fat pairs only with a vegetable (P6). The 2000 tries count sets of foods.
+  - Recalc: when protein is short, a protein row moves to the protein closest to what is left. That gives 240 g, as in the notes.
+  - Otherwise, a carb or fat row moves to the calories closest to what is left. One row, then two, then "outside the target", which may warn and never forbids.
+- **Tests:**
+  - `test/day-fill.test.js`: 25, including a property check on 200 random diaries and the notes' worked examples. Mutations checked.
+  - `test/day-fill-card.test.js`: 10, end to end with a reload.
+  - Rows in `state-persists`, `sync-picks`, `layout-lint`/`a11y-lint` (`food-fill*`, `sheet:fill*`), `ui-inventory` (only `food-fill*`/`sheet:fill*` keys) and `ia-map`.
+- **After the built picture (Ivan, 21 Dec: «виглядає гарно, зрозуміло, мені подобається», then «Пофікси це. Відразу.»):**
+  the line under the wheel is one sentence (`dfillLive` → `dfillOneLine`): "−71 kcal → Ground beef 220 g for protein".
+  The food being changed is not named (it is the row right above; with both names, both were cut to "Greek yo… → Ground …").
+  Only the moved food's name may give way with "…", never a number; a second moved row says "and one more". The "Total" line went
+  (the card's footer has it). Carbs and fat up to 10 % over what is left read "≈" instead of "of" (`dfillNear`, the S177 tolerance).
+  The (i) states the rule with today's numbers (band, protein floor, the set's fat against what is left).
+- **Open:**
+  - A Settings on/off toggle for the card, like caffeine and water (spec 2.8). It needs a `CARD_NAMES` entry in `ui/card-edit.js` (design zone).
+  - The swipe interaction from v2 was not built; v3 has none.
+  - P9's partial set has no worked example with real numbers in a picture.
+
 ## 21 Dec — audit and fixes (nutrition zone session)
 
 - **Audit** (read-only report to the coordinator). Zone tests were all green.

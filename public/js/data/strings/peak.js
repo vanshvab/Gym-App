@@ -134,5 +134,25 @@ strings('peak',{
   sessName:   ['Record test','Тест рекорду'],
   loadWhy:    ['From your heavy peak sets, worked back to these reps','З важких сетів підготовки, перераховано на ці повтори'],
   hint:       ['Peak: {pct}% of your max','Підготовка: {pct} % від максимуму'],
-  done:       ['Record test done','Тест рекорду завершено']
+  done:       ['Record test done','Тест рекорду завершено'],
+  /* the person's choices (Ivan, 21 Dec, ~11:09 UTC) */
+  type:       ['Test','Тест'],
+  typeOne:    ['1 rep','1 повторення'],
+  typeThree:  ['3 reps','3 повторення'],
+  typeSubOne: ['Your true max. Needs a spotter or safety bars.','Справжній максимум. Потрібна страховка або стопори.'],
+  typeSubThree:['Safer without a spotter. Your max is worked out from it.','Безпечніше без страхувальника. Максимум розрахую.'],
+  typeLocked: ['Under 18 the test is 3 reps: a true single needs a spotter.','До 18 років тест — 3 повторення: справжній максимум потребує страхувальника.'],
+  dayRow:     ['Test day','День тесту'],
+  span:       ['Weeks from {start}, the test on {date}','Тижні з {start}, тест — {date}'],
+  dateTitle:  ['Pick the test day','Обери день тесту'],
+  dateLead:   ['The weeks are laid out back from the day you pick.','Тижні розкладуться назад від дня, який обереш.'],
+  dateWeek:   ['Plan week {n}','Тиждень плану {n}'],
+  dateHard:   ['Hardest week of the plan: moves to {date}','Найважчий тиждень плану: перенесу на {date}'],
+  dateDeload: ['Deload week: moves to {date}','Тиждень розвантаження: перенесу на {date}'],
+  dateWk:     ['Week of {date}','Тиждень з {date}'],
+  movedHard:  ['Test moved from {from} to {to}: {from} falls in your plan\'s hardest week.','Тест перенесено з {from} на {to}: {from} — найважчий тиждень плану.'],
+  restAfter:  ['then rest {m} min','далі відпочинок {m} хв'],
+  attReps:    ['{kg} kg × {n}','{kg} кг × {n}'],
+  attRepsBw:  ['+{kg} kg × {n}','+{kg} кг × {n}'],
+  painThree:  ['Something hurts a little: today is a 3-rep test, capped at your estimate.','Трохи болить: сьогодні тест на 3 повторення, не важче за оцінку.']
 });
