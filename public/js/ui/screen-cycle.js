@@ -489,9 +489,9 @@ function cyRange(s,e){
   const f=fmtDateOf(LOC(),o), a=new Date(s+'T00:00:00'), b=new Date(e+'T00:00:00');
   return typeof f.formatRange==='function'?f.formatRange(a,b):f.format(a)+' – '+f.format(b);
 }
-/* Settings says where the calendar is, in the design that is switched on. */
+/* Settings says where the calendar is: the Health tab. */
 function cycleWhereNote(){
-  return t('cycle.setWindow')+' '+(typeof ndOn==='function'&&ndOn()?t('cycle.whereNew',{tab:t('nd.tabHealth')}):t('cycle.whereOld'));
+  return t('cycle.setWindow')+' '+t('cycle.whereNew',{tab:t('nd.tabHealth')});
 }
 
 /* Record a day, the way Apple Health's cycle log does it: pick the day from

@@ -73,14 +73,15 @@ t('every routed screen is navigated to from somewhere',function(){
 });
 
 /* The watch's data had one door, inside the training tab's list of further
-   places — not where somebody looks for last night's sleep. It now also has
-   one in the profile, beside Тіло and Імпорт, where the rest of the data
-   screens are. Named outright so that losing it says which screen lost a
-   door rather than only that some screen did. */
-t('the activities screen, which holds the watch data, is linked from the profile',function(){
-  const prof=SRC[path.join(UI,'ui','screen-profile.js')]||'';
-  ok(/go\(\\?['"]acts\\?['"]/.test(prof),
-    'the profile no longer leads to Activities: sleep, HRV and resting heart rate have no door again');
+   places — not where somebody looks for last night's sleep. The classic
+   design also had one in the profile; with one design for everyone (Ivan,
+   15 Dec, ui-inventory.renames.json) the door is Sport's «Activities» row,
+   the one every person sees. Named outright so that losing it says which
+   screen lost a door rather than only that some screen did. */
+t('the activities screen, which holds the watch data, is linked from Sport',function(){
+  const sport=SRC[path.join(UI,'ui','screen-sport.js')]||'';
+  ok(/go\(\\?['"]acts\\?['"]/.test(sport),
+    'Sport no longer leads to Activities: sleep, HRV and resting heart rate have no door again');
 });
 
 t('and the scan would notice if a door were removed',function(){

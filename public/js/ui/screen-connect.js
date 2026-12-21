@@ -4,8 +4,7 @@
                                    lifter's own copy out.
    Every row here opens something that already exists (garminOpen, claudeOpen,
    importFilesSheet, progImport, coverageSheet, exportData, importSheet, wipe):
-   these screens only gather the ways in, they hold no logic of their own.
-   The classic design keeps its tile and Settings section (ia.md § 6 № 3). */
+   these screens only gather the ways in, they hold no logic of their own. */
 
 /* The group in More: one list, two rows. */
 function ndDataGroup(){
