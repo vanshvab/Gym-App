@@ -739,7 +739,6 @@ strings('food',{
   csT:          ['Strength is falling on the cut', 'Сила падає на схудненні'],
   csLifts:      {en:{one:'{down} of your {main} main lifts are weaker than {n} week ago.', other:'{down} of your {main} main lifts are weaker than {n} weeks ago.'},
                  uk:{one:'{down} з {main} основних вправ слабші, ніж {n} тиждень тому.', few:'{down} з {main} основних вправ слабші, ніж {n} тижні тому.', many:'{down} з {main} основних вправ слабші, ніж {n} тижнів тому.', other:'{down} з {main} основних вправ слабші, ніж {n} тижня тому.'}},
-  csLiftsL:     ['Lifts that fell', 'Вправи, що просіли'],
   csLiftSub:    ['Estimated max {ref} → {now} kg', 'Оцінка максимуму {ref} → {now} кг'],
   csPct:        ['{d}%', '{d}%'],
   csPace:       ['Your weight is falling {kg} kg a week ({pct}% of it); your pace aims for {lo}–{hi}%.', 'Вага падає на {kg} кг на тиждень ({pct}% від неї); твій темп розрахований на {lo}–{hi}%.'],

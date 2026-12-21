@@ -1393,7 +1393,7 @@ function suggList(){
   /* Strength falling on the cut (learn-cut.js, S146): one step to a slower
      pace. It changes the phase's rate, so it is offered whoever sets the
      targets. */
-  const cs=gr?null:cutSlowOffer(); if(cs&&!suggWeek(f.suggNoStr))out.push(cs);
+  const cs=gr||typeof cutSlowOffer!=='function'?null:cutSlowOffer(); if(cs&&!suggWeek(f.suggNoStr))out.push(cs);
   /* The two that move the person's own numbers: only for targets they set
      (manual or macros). The app's own targets follow the check-in. */
   if(dietStyle()==='auto')return out;
