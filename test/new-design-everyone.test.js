@@ -56,10 +56,12 @@ const reload=async pg=>{await pg.reload({waitUntil:'load'});await pg.waitForTime
 
   /* ---------- 3. no switch, and a stored false changes nothing ---------- */
   await t('one design: Settings has no design switch, and a false chosen on an old device still opens the new design after a reload',async function(){
-    const r=await pg.evaluate(()=>{setSheet();const sh=document.querySelector('#scrim .sheet');
-      const out={sheet:!!sh,row:!!document.querySelector('#p_nd'),fn:typeof setNdS,
-        text:sh?/New design|Новий дизайн/.test(sh.textContent):null};closeSheet();return out});
-    eq(r,{sheet:true,row:false,fn:'undefined',text:false},'the Settings sheet');
+    /* Settings is a screen of its own since #224: it is read where it is drawn, in #view. */
+    const r=await pg.evaluate(()=>{NAV=[];TAB='me';render();setSheet();
+      const top=NAV.length?NAV[NAV.length-1].screen:null, v=document.getElementById('view');
+      const out={settings:top==='settings'&&!!v.querySelector('.setsec'),row:!!document.querySelector('#p_nd'),fn:typeof setNdS,
+        text:top==='settings'?/New design|Новий дизайн/.test(v.textContent):null};NAV=[];render();return out});
+    eq(r,{settings:true,row:false,fn:'undefined',text:false},'the Settings screen');
     for(const all of [1,undefined]){
       await pg.evaluate(a=>{ST.settings.newDesign=false;if(a)ST.settings.newDesignAll=a;else delete ST.settings.newDesignAll;save()},all);
       await reload(pg);
