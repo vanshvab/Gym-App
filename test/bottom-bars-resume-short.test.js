@@ -12,6 +12,9 @@
    still short — and measured again: it stands where it stood at full height. Then iOS gives the height
    back and it is still there (nothing corrected twice).
    Red on #249's code: every "window still short" step (each bar drawn by the short window's edge).
+   And the island never covers what it stands on: the workout bar, the food pick bar, a screen's bottom
+   bar. Red before the fix on 13: toastFit looked for '#wbar', the workout bar is '#wkbar', so the
+   island sat on the workout bar during a live workout (found during #274).
 
      node test/bottom-bars-resume-short.test.js
 */
@@ -44,6 +47,12 @@ async function shortReturn(pg,w,h,kbd){
   });
   await pg.waitForTimeout(300);
 }
+/* The island over a bar: the island's bottom edge against the bar's top edge (null when either is missing). */
+const OVER=sel=>{document.getAnimations().forEach(a=>{try{a.finish()}catch(e){}});
+  const i=document.getElementById('island'),b=document.querySelector(sel);if(!i||!b)return null;
+  const ir=i.getBoundingClientRect(),br=b.getBoundingClientRect();
+  return{island:Math.round(ir.bottom),bar:Math.round(br.top),win:innerHeight}};
+const clear=o=>o&&o.island<=o.bar;
 const near=(a,b)=>a!=null&&b!=null&&Math.abs(a-b)<=1;
 
 (async()=>{
@@ -62,6 +71,11 @@ const near=(a,b)=>a!=null&&b!=null&&Math.abs(a-b)<=1;
     const full=await pg.evaluate(BOTTOMS,SELS);
     await t(dev+': a live workout, full height: the workout bar, the island and the tab bar are drawn',async()=>{
       ok(full['#wkbar']&&full['#island']&&full['#tabbar']===h,JSON.stringify(full));
+    });
+    /* Seen during #274: toastFit looked for '#wbar', the bar is '#wkbar', so the island sat on it. */
+    const wkOver=await pg.evaluate(OVER,'#wkbar');
+    await t(dev+': the island does not cover the workout bar during a live workout',async()=>{
+      ok(clear(wkOver),'island bottom '+(wkOver&&wkOver.island)+', workout bar top '+(wkOver&&wkOver.bar));
     });
     await shortReturn(pg,w,h,kbd);
     await pg.evaluate(()=>toast('Saved',{kind:'ok'}));
@@ -92,7 +106,12 @@ const near=(a,b)=>a!=null&&b!=null&&Math.abs(a-b)<=1;
     await t(dev+': the height given back, the food pick bar is where it was',async()=>{
       ok(near(fAgain['#fselbar'],fFull['#fselbar']),JSON.stringify({fFull,fAgain}));
     });
-    await pg.evaluate(()=>{FSEL={};render()});
+    await pg.evaluate(()=>toast('Saved',{kind:'ok'}));
+    const fOver=await pg.evaluate(OVER,'#fselbar');
+    await t(dev+': the island does not cover the food pick bar',async()=>{
+      ok(clear(fOver),'island bottom '+(fOver&&fOver.island)+', pick bar top '+(fOver&&fOver.bar));
+    });
+    await pg.evaluate(()=>{const i=document.getElementById('island');if(i)i.remove();FSEL={};render()});
 
     /* 3. A screen with its own bottom bar (a plan folder): the bar, and the screen filling down to the screen's bottom. */
     await P.screen("NAV=[{screen:'planFolder',params:{}}];render();window.scrollTo(0,0)",'.k-screen.has-bar .k-bar');
@@ -113,6 +132,11 @@ const near=(a,b)=>a!=null&&b!=null&&Math.abs(a-b)<=1;
     const kAgain=await pg.evaluate(KREAD);
     await t(dev+': the height given back, the screen\'s bottom bar is where it was',async()=>{
       ok(near(kAgain.bar,kFull.bar),JSON.stringify({kFull,kAgain}));
+    });
+    await pg.evaluate(()=>toast('Saved',{kind:'ok'}));
+    const kOver=await pg.evaluate(OVER,'.k-screen.has-bar .k-bar');
+    await t(dev+': the island does not cover a screen\'s bottom bar',async()=>{
+      ok(clear(kOver),'island bottom '+(kOver&&kOver.island)+', bottom bar top '+(kOver&&kOver.bar));
     });
     await t(dev+': no page errors',async()=>ok(!P.errors.length,P.errors.join(' | ')));
     await P.close();

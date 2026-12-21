@@ -576,10 +576,8 @@ function delSession(id){
 }
 
 /* ---------- data ---------- */
-/* The backup is ST and only ST. Cycle and wellbeing live under their own key
-   and are not in it — not by a filter here, which the next person would have
-   to remember, but because they were never in the object being serialised.
-   SECURITY.md explains why a file on disk is already off the device. */
+/* The backup is ST and only ST — the cycle and wellbeing records included
+   (ST.cycle since 15 Dec, core/private.js; SECURITY.md). */
 /* The account's session token (`cloud`) is not in it: a backup is a file
    that gets mailed, uploaded and left in Downloads, and the token in it
    would sign anyone who opens it into the account. */
@@ -1056,7 +1054,7 @@ function seSave(){
   }).filter(function(en){return en.sets.length});
   if(!entries.length){toast(t('sedit.empty'),{kind:'warn'});return}
   const dur=Math.max(0,Math.round(+String(d.dur).replace(',','.')||0));
-  const out=Object.assign({},s,{date:d.date,entries:entries,note:String(d.note||'').trim(),durationMin:dur,at:Date.now()});
+  const out=Object.assign({},s,{date:d.date,entries:entries,note:String(d.note||'').trim(),durationMin:dur,at:stampAt()});
   if(/^\d{2}:\d{2}$/.test(d.time||'')){
     const st=new Date(d.date+'T'+d.time+':00').getTime();
     if(isFinite(st)){out.started=st;out.ended=st+dur*60000}

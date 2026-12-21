@@ -37,7 +37,7 @@ function d1(){
 }
 
 /* ---------- a device ---------- */
-function device(worker,env,token){
+function device(worker,env,token,o){
   const mem={};
   const listeners={};
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,parseFloat,parseInt,isNaN,RegExp,Promise,
@@ -49,12 +49,12 @@ function device(worker,env,token){
     fetch:(u,o)=>worker.fetch(new Request('https://overhuman.app'+u,o),env)};
   vm.createContext(ctx);
   /* domain/water.js as well: its entries are written and removed by its own functions, never by hand here */
-  const src=['public/js/core/dates.js','public/js/core/store.js','public/js/core/private.js','public/js/data/api.js','public/js/data/sync.js','public/js/domain/water.js']
+  const src=['public/js/core/dates.js','public/js/core/store.js','public/js/core/private.js','public/js/data/api.js','public/js/data/sync.js','public/js/domain/water.js','public/js/data/consent.js']
     .map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
   vm.runInContext(src+'\n;globalThis.__x={get ST(){return ST},set ST(v){ST=v},syncNow,save,CL,dropRec,isGone,PRIV:()=>PRIV,psave:typeof psave!=="undefined"?psave:null,'+
-    'waterAdd,waterDrop,undoWater,waterOf,setWaterOn};',ctx);
-  const X=ctx.__x;
-  if(token){X.CL().token=token;X.CL().user={handle:'ivan',name:'Ivan'};X.CL().consent={sync:{granted:true,at:1,v:'1'},ai:{granted:true,at:1,v:'1'}};X.save()}
+    'waterAdd,waterDrop,undoWater,waterOf,setWaterOn,addPeriod,removePeriod,setPrivDay,privDay,setCycle,hasCycle,ploadPrivate,privAskDue,consentSet,consentLoad};',ctx);
+  const X=ctx.__x; X.mem=mem;
+  if(token){X.CL().token=token;X.CL().user={handle:'ivan',name:'Ivan'};const v=(o&&o.v)||'2';X.CL().consent={sync:{granted:true,at:1,v},ai:{granted:true,at:1,v},cycle:o&&o.cycle===false?null:{granted:true,at:1,v:'1'}};X.save()}
   return X;
 }
 const sess=(id,date)=>({id,date,name:'Day '+id,entries:[]});
@@ -134,15 +134,17 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
 
 (async()=>{
   const worker=(await import(path.join(ROOT,'worker','index.js'))).default;
-  async function world(){
+  async function world(wo){
     const DB=d1(), env={DB,ASSETS:{fetch:()=>new Response('')}};
     const token=crypto.randomBytes(32).toString('hex');
     DB.db.prepare('INSERT INTO users (id,email,handle,name,created_at) VALUES (?,?,?,?,?)').run('u1','i@x.no','ivan','Ivan',1);
     /* An account that said yes to keeping a copy (worker/consent.js; the gate itself: test/worker-consent.test.js). */
     DB.db.prepare('INSERT INTO consents (user_id,kind,granted,at,v) VALUES (?,?,1,1,?)').run('u1','sync','1');
+    /* and to keeping the cycle in it, its own consent (GDPR Art. 9; the gate: test/worker-consent.test.js) */
+    if(!(wo&&wo.cycle===false))DB.db.prepare('INSERT INTO consents (user_id,kind,granted,at,v) VALUES (?,?,1,1,?)').run('u1','cycle','1');
     DB.db.prepare('INSERT INTO sessions (token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)')
       .run(crypto.createHash('sha256').update(token).digest('hex'),'u1',1,Date.now()+1e10);
-    return{env,DB,token,dev:()=>device(worker,env,token)};
+    return{env,DB,token,dev:o=>device(worker,env,token,o)};
   }
 
   t('a second device starts where the first one is — data, profile, first run done',async()=>{
@@ -222,6 +224,91 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
     await B.syncNow(true); is(ids(B),['a2','b1'],'a workout deleted on one device must not come back');
   });
 
+  /* The account's copy, as the server holds it. */
+  const stored=W=>{
+    const row=W.DB.db.prepare('SELECT enc FROM user_state').get();
+    const data=W.DB.db.prepare('SELECT data FROM user_state_parts ORDER BY part').all().map(r=>r.data).join('');
+    return row.enc==='gzip64'?require('zlib').gunzipSync(Buffer.from(data,'base64')).toString():data;
+  };
+  /* GDPR art. 9: the cycle goes into the account only with its own explicit consent (Ivan and the
+     coordinator, 20 Dec; first decided 15 Dec for the copy's wording 1, which said the cycle never leaves
+     the phone). Under either wording of the copy it stays on the phone until that yes — then it travels
+     like the rest. */
+  for(const w of ['1','2'])
+  t('cycle synced although consent said it never leaves the phone (copy wording '+w+', no cycle yes)',async()=>{
+    const W=await world({cycle:false}), A=W.dev({v:w,cycle:false}), B=W.dev({v:w,cycle:false});
+    W.DB.db.prepare('UPDATE consents SET v=? WHERE user_id=?').run(w,'u1');
+    A.ST.sessions=[sess('a1','2016-12-20')]; A.save();
+    A.setCycle(true); A.addPeriod('2016-11-01'); A.addPeriod('2016-12-24'); A.setPrivDay('2016-12-24',{flow:2});
+    A.removePeriod('2016-11-01'); A.addPeriod('2016-11-01');
+    is(A.PRIV().periods,['2016-11-01','2016-12-24'],'kept on the phone');
+    is(A.ST.cycle.periods.length,0,'in the state that is pushed');
+    ok(A.privAskDue(),'the question is not due');
+    await A.syncNow(true);
+    let json=stored(W);
+    ok(json.indexOf('a1')>=0,'nothing was pushed at all, so this proves nothing');
+    ok(json.indexOf('2016-12-24')<0&&json.indexOf('2016-11-01')<0&&!/"cyc(day)?:/.test(json),'a cycle date reached the account under wording 1');
+    await B.syncNow(true); is([B.PRIV().periods,B.hasCycle()],[[],false],'the cycle reached the other device');
+    /* She says yes to keeping the cycle in the account. */
+    await A.consentSet('cycle',true); await A.syncNow(true);
+    is(A.mem['overhuman.private.v1'],undefined,'the phone-only copy stayed after the move');
+    json=stored(W);
+    ok(json.indexOf('2016-12-24')>=0&&json.indexOf('2016-11-01')>=0,'accepted, and still not in the account');
+    await B.consentLoad(); await B.syncNow(true);
+    is([B.PRIV().periods,B.privDay('2016-12-24'),B.hasCycle()],[['2016-11-01','2016-12-24'],{flow:2},true]);
+    ok(!A.privAskDue(),'asked again after accepting');
+  });
+
+  /* Ivan, 15 Dec: «дані цифри ми переносимо між пристроями і все має бути збережено». Real first days from
+     the de-identified Period Calendar backup (test/fixtures/real/period-calendar-deidentified.pc). */
+  t('a period marked on the phone shows on the laptop, with its day log and the answer',async()=>{
+    const W=await world(), A=W.dev(), B=W.dev();
+    A.setCycle(true); A.addPeriod('2016-11-01'); A.addPeriod('2016-12-24');
+    A.PRIV().ends['2016-12-24']='2016-12-28'; A.psave(); A.setPrivDay('2016-12-24',{flow:2,pain:1});
+    await A.syncNow(true);
+    await B.syncNow(true);
+    is([B.hasCycle(),B.PRIV().periods,B.PRIV().ends['2016-12-24'],B.privDay('2016-12-24')],
+       [true,['2016-11-01','2016-12-24'],'2016-12-28',{flow:2,pain:1}]);
+    /* and back the other way, joined with what A adds meanwhile */
+    B.addPeriod('2016-09-24'); await B.syncNow(false);
+    A.setPrivDay('2016-11-02',{flow:3}); await A.syncNow(false);
+    await B.syncNow(true);
+    is(A.PRIV().periods,['2016-09-24','2016-11-01','2016-12-24'],'A');
+    is(B.PRIV().periods,['2016-09-24','2016-11-01','2016-12-24'],'B');
+    is(B.privDay('2016-11-02'),{flow:3});
+  });
+
+  t('a period removed on one device stays removed on the other, and a later edit wins whole',async()=>{
+    const W=await world(), A=W.dev(), B=W.dev();
+    A.setCycle(true); ['2016-08-23','2016-09-24','2016-11-01'].forEach(d=>A.addPeriod(d)); await A.syncNow(true);
+    await B.syncNow(true); is(B.PRIV().periods.length,3);
+    B.removePeriod('2016-09-24'); await B.syncNow(false);
+    await A.syncNow(true); is(A.PRIV().periods,['2016-08-23','2016-11-01'],'A after the pull');
+    /* A device that never heard of the removal pushes its old copy: the tombstone still holds. */
+    const C=W.dev(); C.ST.cycle=JSON.parse(JSON.stringify(A.ST.cycle)); C.addPeriod('2016-12-24'); await C.syncNow(false);
+    await B.syncNow(true); is(B.PRIV().periods,['2016-08-23','2016-11-01','2016-12-24'],'B');
+    /* Marked again after it was removed: a new decision, so it stands. */
+    A.addPeriod('2016-09-24'); await A.syncNow(false); await B.syncNow(true);
+    ok(B.PRIV().periods.indexOf('2016-09-24')>=0,'a first day marked again after the removal did not travel');
+    /* Both change the same day before either has heard of the other: the later answer is taken whole,
+       on both, not this device's own because it is this device's. */
+    A.setPrivDay('2016-11-01',{flow:1}); await A.syncNow(false); await B.syncNow(true);
+    A.setPrivDay('2016-11-01',{flow:2}); await new Promise(r=>setTimeout(r,5));
+    B.setPrivDay('2016-11-01',{flow:3,pain:2}); await B.syncNow(false);
+    await A.syncNow(false); await B.syncNow(true);
+    is(A.privDay('2016-11-01'),{flow:3,pain:2},'A'); is(B.privDay('2016-11-01'),{flow:3,pain:2},'B');
+  });
+
+  t('the old device-only cycle store reaches the account after the update',async()=>{
+    const W=await world(), A=W.dev(), B=W.dev();
+    A.mem['overhuman.private.v1']=JSON.stringify({v:1,cycle:{has:true,asked:'2016-01-02'},
+      periods:['2016-07-12','2016-08-23'],ends:{'2016-07-12':'2016-07-16'},days:{'2016-08-23':{flow:2}},ask:true});
+    A.ploadPrivate(); await A.syncNow(true);
+    await B.syncNow(true);
+    is([B.hasCycle(),B.PRIV().periods,B.PRIV().ends,B.privDay('2016-08-23')],
+       [true,['2016-07-12','2016-08-23'],{'2016-07-12':'2016-07-16'},{flow:2}]);
+  });
+
   /* Ivan, 14 Dec: «з відкатом назад, щоб можна мінусувати було воду» — water is taken back with the arrow or
      deleted from the day's entries. An entry is a record: one taken back on the phone must stay gone on the
      laptop that still had it, and two devices that both logged a glass on the same day keep both glasses.
@@ -280,7 +367,7 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
     await B.syncNow(true); is(ids(B),['a1','ax','by']); is(B.ST.profile.height,182);
   });
 
-  t('the session token, a workout in progress and the intimate store stay on the device',async()=>{
+  t('the session token and a workout in progress stay on the device',async()=>{
     const W=await world(), A=W.dev();
     A.ST.draft={started:1}; A.ST.sessions=[sess('a1','2026-11-01')]; A.save();
     await A.syncNow(true);
@@ -289,7 +376,6 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
     const json=row.enc==='gzip64'?require('zlib').gunzipSync(Buffer.from(data,'base64')).toString():data;
     ok(json.indexOf(W.token)<0,'the token must not be uploaded');
     ok(!('draft' in JSON.parse(json))&&!('cloud' in JSON.parse(json)),'draft and cloud must not be uploaded');
-    ok(json.indexOf('overhuman.private')<0&&!('cycle' in JSON.parse(json)),'nothing from the intimate store');
     const B=W.dev(); await B.syncNow(true);
     ok(!B.ST.draft,'a workout in progress must not appear on another device');
   });
@@ -485,8 +571,12 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
     const m=merge({a:1},{a:2,b:3},undefined);
     is([m.a,m.b],[1,3],'an unstamped merge changed shape');
 
-    /* Equal stamps: this device wins, like everywhere else in this file. */
-    is(merge({v:'here',at:5},{v:'there',at:5},undefined).v,'here');
+    /* Equal stamps: two devices decided in the same millisecond. Both must
+       come out with the same answer, whichever is this device — "this device
+       wins" kept each phone's own answer and they never agreed again. The
+       record whose JSON sorts later wins: {"v":"there"} > {"v":"here"}. */
+    is(merge({v:'here',at:5},{v:'there',at:5},undefined).v,'there','this device');
+    is(merge({v:'there',at:5},{v:'here',at:5},undefined).v,'there','the other device');
   });
 
   /* Two devices pushing at the same moment from the same revision.
