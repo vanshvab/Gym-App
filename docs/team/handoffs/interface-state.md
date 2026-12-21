@@ -165,3 +165,18 @@ He approved the edit mode («Обидва окей») and, on 21 Dec, shipping i
   the RIR of a set → the set before) — that is the 11 Dec «One way back» rule; if Ivan wants a pull to close
   everything, that is his call. The island (a toast) stands over the bottom of a short sheet and keeps a finger
   that lands on it (his 15 Dec decision), so a pull started on a toast does not move the sheet.
+
+## Boot on Settings: «The app is updating» with «Cannot access 'APPVER' before initialization» (P0, 21 Dec)
+
+- Cause: `app.js` drew the first screen (`render()`, boot) ~70 lines above `let APPVER=''`, and
+  `viewSettings()` (`ui/screen-profile.js`) prints the version. A place restored onto Settings (Ivan was in
+  Settings → Account) read it in the temporal dead zone. `APPVER`, `SWREG`, `SWRELOADED` now sit at the top
+  of `app.js`; no other top-level `let`/`const` of `app.js` comes after the first `render()` (the other
+  scripts run whole before `app.js`, so only its own lines can be in the dead zone).
+- `brokenCode()` (`ui/shell.js`) no longer takes a dead-zone error ("before initialization",
+  "uninitialized variable", "can't access lexical declaration") for two versions loaded: the plain
+  "couldn't draw this screen" fallback with its way to the start shows instead of the update screen.
+- Regression: `test/boot-every-tab.test.js` — every tab of both designs, Settings and each section over it,
+  signed in and out, opened as the restored place after a real reload. Fails with the old order.
+- Open: headless Chrome reported the old defect as "APPVER is not defined", which `brokenCode()` still
+  counts as a version mismatch; only Safari's and Chrome's usual wording are recognised as our bug.
