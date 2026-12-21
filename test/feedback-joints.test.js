@@ -38,8 +38,8 @@ const S=(w,reps,rir)=>({w,reps,rir,done:true,warm:false,fail:rir===0});
 
 /* ---------- the load answer (S155) ---------- */
 t('"too little" lets the add go to the top of the range, as a weak pump does',()=>{
-  is(A.setChange(0,0,2),{d:1,why:'add'},'pump maximal alone: ADD 00 by pump 2 = 1');
-  is(A.setChange(0,0,2,0),{d:2,why:'add'},'with load too little: ADD 00 by pump 0 = 2');
+  is(A.setChange(0,0,2),{d:2,why:'add'},'pump maximal alone: ADD 00 by pump 2 = 2 a week');
+  is(A.setChange(0,0,2,0),{d:3,why:'add'},'with load too little: ADD 00 by pump 0 = 3 a week');
   is(A.setChange(1,1,2),{d:0,why:'enough'},'ADD 11 by pump 2 = 0');
   is(A.setChange(1,1,2,0),{d:1,why:'add'},'ADD 11 by pump 0 = 1');
 });
@@ -47,7 +47,7 @@ t('"just right" changes nothing',()=>{
   for(const s of [0,1])for(const p of [0,1])for(const u of [0,1,2])is(A.setChange(s,p,u,1),A.setChange(s,p,u),'sore '+s+' perf '+p+' pump '+u);
 });
 t('"too much" holds the sets: no add this week',()=>{
-  is(A.setChange(0,0,0,2),{d:0,why:'heavy'},'would have been +2');
+  is(A.setChange(0,0,0,2),{d:0,why:'heavy'},'would have been +3');
   is(A.setChange(1,0,1,2),{d:0,why:'heavy'},'would have been +1');
 });
 t('the load never takes a set away — only soreness and measured reps do',()=>{
@@ -83,22 +83,23 @@ function block(){
 }
 /* Week 2 of a 5-week block: target RIR 2 (rirSchedule 3,2,2,1,0). The same weight and
    reps at RIR 3 as week 1: margin = 10 + 3 − 10 = 3, under target + 2 = 4, so perf 1.
-   Soreness 0, perf 1, pump 0 → ADD '01' by pump 0 = +2 chest sets on day A from week 3. */
-t('without a joint answer, the +2 goes to the movement with fewer sets first',()=>{
+   Soreness 0, perf 1, pump 0 → ADD '01' by pump 0 = +1 chest set for the week (sets a week, main e353449cb);
+   day B also trains chest and is not done in week 2, so day A takes ceil(1 / 2) = 1, from week 3. */
+t('without a joint answer, the +1 goes to the movement with fewer sets first',()=>{
   const {B,m,run}=block();
   run(1,0);run(1,1);
   const r=run(2,0,{chest:{sore:0,pump:0}}).report.find(x=>x.k==='chest');
-  is([r.why,r.d],['add',2]);
-  is([m.days[0].slots[0].ws[2],m.days[0].slots[1].ws[2]],[4,3],'bench 3→4, fly 2→3');
+  is([r.why,r.d],['add',1]);
+  is([m.days[0].slots[0].ws[2],m.days[0].slots[1].ws[2]],[3,3],'bench stays at 3, fly 2→3');
 });
-t('"a bit" on the fly: both sets go to the bench press, none to the fly',()=>{
+t('"a bit" on the fly: the set goes to the bench press, not to the fly',()=>{
   const {B,m,run}=block();
   run(1,0);run(1,1);
   const fly=id('Cable Fly');
   const res=run(2,0,{chest:{sore:0,pump:0}},{[fly]:1});
   const r=res.report.find(x=>x.k==='chest');
-  is([r.why,r.d],['add',2]);
-  is([m.days[0].slots[0].ws[2],m.days[0].slots[1].ws[2]],[5,2],'bench 3→5, fly stays at 2');
+  is([r.why,r.d],['add',1]);
+  is([m.days[0].slots[0].ws[2],m.days[0].slots[1].ws[2]],[4,2],'bench 3→4, fly stays at 2');
   is(B.ST.sessions.find(s=>s.week===2&&s.dayIdx===0).jp,{[fly]:1},'the answer is stored on the session');
 });
 t('every chest movement of the day hurt: the add has nowhere to go',()=>{
@@ -112,7 +113,7 @@ t('"no" (0) is an answer that blocks nothing',()=>{
   const {B,m,run}=block();
   run(1,0);run(1,1);
   run(2,0,{chest:{sore:0,pump:0}},{[id('Cable Fly')]:0});
-  is([m.days[0].slots[0].ws[2],m.days[0].slots[1].ws[2]],[4,3]);
+  is([m.days[0].slots[0].ws[2],m.days[0].slots[1].ws[2]],[3,3],'the fly, with fewer sets, takes the set as with no answer');
 });
 t('a movement swapped in the workout: the plan slot it stood in for is spared too',()=>{
   const B=boot();
