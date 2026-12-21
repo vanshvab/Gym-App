@@ -736,7 +736,7 @@ function perfByMuscle(m,sess){
      load 2 "too much"     no add this week (why 'heavy')                     */
 // @source S73
 const ADD={'00':[3,2,2],'01':[1,1,0],'10':[1,1,0],'11':[1,1,0]};   // [soreness][perf] -> by pump 0,1,2, sets a WEEK
-// @source S155
+// @source S200
 const FB_LOAD={low:0,ok:1,heavy:2};
 function setChange(sore,perf,pump,load){
   if(perf===3)return{d:0,why:'drop'};

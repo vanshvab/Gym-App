@@ -41,12 +41,18 @@ const PEAK_SCHEME=[                                 // @source S150
 const PEAK_REST=0.5;                                // @source S150
 /* A week's top set 2 or more reps of reserve away from the plan moves the next week by 2.5 %. */
 const PEAK_ADJ=0.025, PEAK_ADJ_RIR=2;               // @source S150
-/* Test day: three attempts at 92, 96 and 102 % of the estimate; a warm-up ladder at
-   50, 70, 80 and 87 % for 5, 3, 2 and 1; 4–5 minutes between attempts. A hard
-   warm-up or a little pain caps the day at the estimate (100 %). */
+/* Test day: three attempts at 92, 96 and 102 % of the estimate; 4–5 minutes between
+   attempts. A hard warm-up or a little pain caps the day at the estimate (100 %).
+   The warm-up is built from the planned opener (Ivan, 21 Dec): 50 % of it for 5,
+   70 % for 3, 85 % for 1, the rest after each growing — 2, 2½, 3 minutes. */
 const PEAK_ATT=[0.92,0.96,1.02], PEAK_CAP=1.0;      // @source S151
-const PEAK_LADDER=[[0.5,5],[0.7,3],[0.8,2],[0.87,1]];   // @source S151
+const PEAK_LADDER=[[0.5,5,120],[0.7,3,150],[0.85,1,180]];   // @source S151
 const PEAK_REST_SEC=270;                            // @source S151
+/* The test, the person's choice: a true single, or three reps — safer with no
+   spotter, the max then worked out by Epley (S15). Under 18 it is always three. */
+const PEAK_REPS=[1,3];                              // @source S151
+/* The test day the person may pick: up to four weeks after the first possible one. */
+const PEAK_PICK_DAYS=28;                            // @source S152
 /* When not to: losing more than 1 % of bodyweight a week blocks; 0.5 % or more is
    allowed with "the aim is to match it"; a cut past 12 weeks blocks; the test goes
    2 weeks after the cut's planned end. A poor night suggests 3 days later; a test
@@ -72,6 +78,14 @@ const peakRIR=(pct,reps)=>Math.max(0,Math.round(EPLEY_REPS*(1/pct-1)-reps));
 /* The scheme of a block of `weeks`: the last weeks of the four. */
 const peakScheme=weeks=>PEAK_SCHEME.slice(PEAK_SCHEME.length-clamp(weeks||PEAK_WEEKS_DEF,PEAK_WEEKS_MIN,PEAK_SCHEME.length));
 const peakTestDate=(start,weeks)=>addDays(start,7*(weeks-1)+PEAK_TEST_DAY);
+/* The weeks laid out backwards from a chosen test day. */
+const peakStartFor=(test,weeks)=>addDays(test,-(7*(weeks-1)+PEAK_TEST_DAY));
+/* 1 or 3 reps: a person known to be under 18 always tests three (a true single
+   needs a spotter the app cannot be; S26's floor is 16). */
+const peakRepsLocked=()=>typeof ageMinorNow==='function'&&ageMinorNow();
+const peakReps=p=>peakRepsLocked()?3:(p&&p.reps===3?3:1);
+/* The max a set of `reps` at no reserve stands for, and back (Epley, S15). */
+const peakRepLoad=(full,reps)=>reps>1?full/(1+reps/EPLEY_REPS):full;
 
 /* Today's estimated max of a lift as a full load (the lifter included on a dip),
    with the logged part beside it: {full, ext, bw, rough, date} or null. One rule
@@ -156,22 +170,54 @@ function peakSlot(m,exId,taken){
 }
 /* A new block, built and not stored: the caller decides (peakStart). The test date
    avoids the plan's deload week and says so (moved). */
-function peakNew(m,lifts,weeks,start){
-  const st=start||today(), W=clamp(Math.round(weeks)||PEAK_WEEKS_DEF,PEAK_WEEKS_MIN,PEAK_SCHEME.length);
+function peakNew(m,lifts,weeks,start,o){
+  o=o||{};
+  let W=clamp(Math.round(weeks)||PEAK_WEEKS_DEF,PEAK_WEEKS_MIN,PEAK_SCHEME.length);
+  /* a test day the person picked: the weeks are laid out backwards from it */
+  const now=start||today();
+  let st=now;
+  if(o.test&&o.test>now){st=peakStartFor(o.test,W);if(st<now)st=now}
   const ids=(lifts||[]).filter((x,i,a)=>a.indexOf(x)===i).slice(0,PEAK_MAX);
   const base={}, put={};
   /* lifts the plan holds keep their own slots; the others then take the closest free one */
   const inPlan=id=>m.days.some(d=>d.slots.some(sl=>sl.exId===id));
   ids.filter(inPlan).concat(ids.filter(id=>!inPlan(id))).forEach(id=>{const b=peakBase(id,st);if(b)base[id]=Math.round(b.full*10)/10;
     const s=peakSlot(m,id,Object.keys(put).map(k=>put[k]));if(s)put[id]=s});
-  let test=peakTestDate(st,W), moved=null;
-  if(!m.plain&&isDeload(m,peakPlanWeek(m,test,st))){
-    moved={from:test,why:'deload'};test=addDays(test,PEAK_DELOAD_SHIFT);
-  }
-  return{lifts:ids.filter(id=>base[id]&&put[id]),weeks:W,start:st,test:test,base:base,put:put,moved:moved,at:Date.now()};
+  let test=o.test&&o.test>now?o.test:peakTestDate(st,W), moved=null;
+  const g=peakDateGuard(m,test,now);
+  if(g){moved={from:test,why:g.why};test=g.to}
+  return{lifts:ids.filter(id=>base[id]&&put[id]),weeks:W,start:st,test:test,base:base,put:put,moved:moved,
+    reps:o.reps===3?3:1,at:Date.now()};
 }
-function peakStart(m,lifts,weeks){
-  const p=peakNew(m,lifts,weeks); if(!p.lifts.length)return false;
+/* A test day in the plan's deload week, or in its hardest week (its last loading
+   week, where fatigue peaks), moves a week later and says why. -> null | {to, why} */
+function peakDateGuard(m,test,asOf){
+  if(!m||m.plain)return null;
+  let to=test,why='';
+  for(let i=0;i<3;i++){
+    const w=peakPlanWeek(m,to,asOf), r=w===m.weeks+1?'deload':(w===m.weeks?'hard':'');   // the deload week itself, not the weeks after the block
+    if(!r)break;
+    if(!why)why=r;to=addDays(to,PEAK_DELOAD_SHIFT);
+  }
+  return why?{to:to,why:why}:null;
+}
+/* The days a test may be put on: from the first the weeks allow (or `from`, once
+   the block has started) to four weeks after it; the person's training days when
+   they have said which. */
+function peakDateOptions(m,weeks,asOf,from){
+  const now=asOf||today(), W=clamp(Math.round(weeks)||PEAK_WEEKS_DEF,PEAK_WEEKS_MIN,PEAK_SCHEME.length);
+  const first=from||peakTestDate(now,W), dd=ST.profile&&ST.profile.day&&ST.profile.day.train&&ST.profile.day.train.days;
+  const out=[];
+  for(let i=0;i<PEAK_PICK_DAYS;i++){
+    const d=addDays(first,i), wd=(new Date(d+'T12:00:00').getDay()+6)%7;
+    if(Array.isArray(dd)&&dd.length&&dd.indexOf(wd)<0)continue;
+    const g=peakDateGuard(m,d,now);
+    out.push({date:d,week:m.plain?0:peakPlanWeek(m,d,now),guard:g});
+  }
+  return out;
+}
+function peakStart(m,lifts,weeks,o){
+  const p=peakNew(m,lifts,weeks,null,o); if(!p.lifts.length)return false;
   m.peak=p; return save();
 }
 /* The cut is still on: the date is kept, the lifts are chosen when it comes. */
@@ -181,6 +227,19 @@ function peakStop(m){if(!m||!m.peak)return false;m.peak=Object.assign({},m.peak,
 function peakPostpone(m,why){
   const p=peakOf(m); if(!p)return false;
   m.peak=Object.assign({},p,{test:addDays(p.test,PEAK_POSTPONE),moved:{from:p.test,why:why||'ready',at:Date.now()},at:Date.now()});
+  return save();
+}
+/* Changed after the start, until test day: the type, or the day (the weeks keep
+   their start; a later day stretches the last week, as a postpone does). */
+function peakSetReps(m,reps){
+  const p=peakOf(m); if(!p||p.test<=today())return false;
+  m.peak=Object.assign({},p,{reps:reps===3?3:1,at:Date.now()});return save();
+}
+function peakSetDate(m,date){
+  const p=peakOf(m); if(!p||p.test<=today()||!(date>today()))return false;
+  const g=peakDateGuard(m,date,today()), to=g?g.to:date;
+  m.peak=Object.assign({},p,{test:to,moved:{from:date,why:g?g.why:'pick',at:Date.now()},at:Date.now()});
+  if(!g)m.peak.moved=null;
   return save();
 }
 /* "Test anyway" on a poor night: a decision of its own, per day. */
@@ -257,10 +316,14 @@ function peakReady(date){
   const hrv=H&&H.lvl==='bad'?Math.round(H.v):null;
   return{bad:sleep!=null||rhr!=null||hrv!=null,sleep:sleep,rhr:rhr,hrv:hrv,hrvMean:H&&H.mean?Math.round(H.mean):null};
 }
-/* The warm-up ladder to the first attempt. */
-function peakLadder(p,exId,date){
-  const full=p.base[exId]||0, out=[];
-  PEAK_LADDER.forEach(r=>{const a=peakLoad(exId,full,r[0],date);out.push({w:a.w,L:a.L,reps:r[1],pct:r[0]})});
+/* The warm-up ladder to the first attempt, built from the opener: [{w, L, reps, pct, rest}].
+   `rest` is the pause after the step, in seconds; the last one leads into the opener. */
+function peakLadder(p,exId,date,o){
+  const at=peakAttempts(p,exId,date,o), open=at[0]?at[0].L:0, out=[];
+  const pct=open/(p.base[exId]||1);
+  PEAK_LADDER.forEach(r=>{const a=peakLoad(exId,p.base[exId]||0,pct*r[0],date);
+    if(out.length&&out[out.length-1].L===a.L)return;
+    out.push({w:a.w,L:a.L,reps:r[1],pct:r[0],rest:r[2]})});
   return out;
 }
 /* The three attempts, as the day has gone so far.
@@ -272,7 +335,9 @@ function peakLadder(p,exId,date){
    same weight; a second that did not go easily leaves out the third.
    -> [{k, pct, w, L, off:'' | 'cap' | 'pain' | 'second' | 'first', rec:bool}] */
 function peakAttempts(p,exId,date,o){
-  o=o||{};const full=p.base[exId]||0, done=o.done||[];
+  o=o||{};const done=o.done||[];
+  /* a little pain turns a single into the three-rep test, and caps it (spec, pain rule) */
+  const reps=o.pain==='some'?3:peakReps(p), full=peakRepLoad(p.base[exId]||0,reps);
   const capped=o.feel==='hard'||o.pain==='some';
   const pcts=PEAK_ATT.slice();
   if(capped)pcts[1]=PEAK_CAP;
@@ -284,7 +349,7 @@ function peakAttempts(p,exId,date,o){
     else if(i===2&&done[0]&&(done[0].how==='miss'||done[0].how==='hard'))off='first';
     else if(i===2&&done[1]&&done[1].how!=='easy')off='second';
     const a=peakLoad(exId,full,pct,date);
-    return{k:i+1,pct:pct,w:a.w,L:a.L,off:off,rec:a.L>full+1e-9};
+    return{k:i+1,pct:pct,w:a.w,L:a.L,reps:reps,off:off,rec:a.L>full+1e-9};
   });
 }
 /* The test as a workout of its own (off plan: it marks no day done and feeds no
@@ -293,23 +358,26 @@ function peakAttempts(p,exId,date,o){
 function peakTestDraft(m,p,date){
   const d=date||today();
   const entries=p.lifts.map(id=>{
-    const sets=peakLadder(p,id,d).map(r=>({w:r.w,reps:r.reps,rir:'',done:false,warm:true,fail:false,gw:r.w,as:{w:true,reps:true}}))
+    const sets=peakLadder(p,id,d).map(r=>({w:r.w,reps:r.reps,rir:'',done:false,warm:true,fail:false,gw:r.w,rest:r.rest,as:{w:true,reps:true}}))
       /* `gw`: a load the app chose (validate.js, judgeSet 7), so an attempt off the lifter's
          usual plate step is not taken for a typo and left out of the records */
-      .concat(peakAttempts(p,id,d).map(a=>({w:a.w,reps:1,rir:'',done:false,warm:false,fail:false,att:a.k,gw:a.w,as:{w:true,reps:true}})));
-    return{exId:id,sets:sets,note:'',rest:PEAK_REST_SEC,hint:null,ss:null,rec:false,peak:1,tgt:{w:null,reps:1,rir:0,lo:1,hi:1}};
+      .concat(peakAttempts(p,id,d).map(a=>({w:a.w,reps:a.reps,rir:'',done:false,warm:false,fail:false,att:a.k,gw:a.w,as:{w:true,reps:true}})));
+    const R=peakReps(p);
+    return{exId:id,sets:sets,note:'',rest:PEAK_REST_SEC,hint:null,ss:null,rec:false,peak:1,tgt:{w:null,reps:R,rir:0,lo:R,hi:R}};
   });
   return{id:uid(),date:d,started:Date.now(),mesoId:null,week:0,dayIdx:0,fb:{},peak:'test',peakOf:p.start,peakMeso:m.id,
     dayName:t('peak.sessName'),title:{peak:true},entries:entries,plan:planSnapshot(entries),rest:null,restOwn:true,fin:{},
     pk:{}};
 }
 /* One attempt, logged: made easily, made hard, or missed. A miss is reps 0 and
-   fail, which isWork already leaves out; a made single is its own max (S15). */
-function peakAttemptSet(d,exId,k,how){
+   fail, which isWork already leaves out; a made single is its own max, a made
+   triple at no reserve stands for a max by Epley (S15) — an estimate. `reps`:
+   the reps the attempt asked for (1 or 3). */
+function peakAttemptSet(d,exId,k,how,reps){
   const en=d&&d.entries.find(e=>e.exId===exId); if(!en)return null;
   const s=en.sets.find(x=>x.att===k); if(!s)return null;
   s.done=true;s.rir=0;s.feel=how;
-  if(how==='miss'){s.reps=0;s.fail=true}else{s.reps=1;s.fail=false}
+  if(how==='miss'){s.reps=0;s.fail=true}else{s.reps=reps===3||(!reps&&s.reps===3)?3:1;s.fail=false}
   return s;
 }
 /* What the attempts logged so far say, for peakAttempts. */

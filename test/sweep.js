@@ -70,6 +70,7 @@ const SCREENS=[
      the test morning and the test under way. Before 'finish', which opens a day of its own in place of the test's. */
   ['peak: choose lifts', "ST.draft=null;NAV=[{screen:'peak',params:{}}]"],
   ['peak: plan',         PK_SEED(10)+"NAV=[{screen:'peakPlan',params:{}}]"],
+  ['peak: test day pick',PK_SEED(10)+"NAV=[{screen:'peakDate',params:{}}]"],
   ['peak: your week',    PK_SEED(10)+"NAV=[{screen:'peakWeek',params:{}}]"],
   ['peak: test day',     PK_SEED(25)+"ST.draft=null;NAV=[{screen:'peakTest',params:{}}]"],
   ['peak: test running', PK_SEED(25)+"ST.draft=null;peakBegin();NAV=[{screen:'peakTest',params:{}}]"],

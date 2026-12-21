@@ -371,7 +371,7 @@ function draftSwap(d,ei,id,how){
    answer is the lifter's; "keep" is a decision stamped in learn.dec, so it
    travels to the other device and the offer is not repeated for the same run.
    Two in a row: our convention, D. */
-// @source S156
+// @source S201
 const JP_SWAP_RUN=2;
 /* How many sessions in a row, this one included, `exId` hurt at least a bit,
    counting only sessions after `since` (ms). */
@@ -401,7 +401,7 @@ function jpOffers(sess){
 /* The joint named under "It hurt" (sess.jpj), when it is one the catalogue
    can steer around: INJURY_AREAS says which muscles load it. */
 const JP_JOINTS=['shoulder','elbow','wrist','back','hip','knee'];
-const JP_LOOK=8;   // @source S156 — stand-ins weighed for one that spares the joint: the rules' order is kept among them
+const JP_LOOK=8;   // @source S201 — stand-ins weighed for one that spares the joint: the rules' order is kept among them
 function jpArea(sess,exId){
   const a=sess&&sess.jpj&&sess.jpj[exId];
   return a&&JP_JOINTS.indexOf(a)>=0&&INJURY_AREAS[a]?a:null;

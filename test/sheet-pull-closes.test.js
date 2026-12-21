@@ -66,6 +66,16 @@ function run(part){(async()=>{
       const moving=e=>e.getAnimations().some(a=>a.playState==='running');
       return s&&!moving(s)&&!moving(s.parentNode)&&!s.style.transform},null,{timeout:4000});
   }
+  /* The page under a sheet is drawn receded (index.html: body.sheet-open main and .appbar, scale .94 and 8 px down)
+     and eases back over 380 ms once the sheet has gone (main,.appbar{transition:transform .38s}). A row measured
+     while it eases back is not where it will be a moment later: after the previous pull the Weekly plan row was
+     read 25-33 px below where it came to rest, and the finger landed on its bottom edge or past it, so the tap
+     opened nothing and the wait for the sheet ran out (CI red on #309, #310 and main, 21 Dec — the first of
+     the three pulls never has a sheet before it, and passed every time). */
+  async function pageAtRest(){
+    await pg.waitForFunction(()=>!document.getAnimations().some(a=>a.playState==='running'&&a.effect&&a.effect.target&&
+      a.effect.target.matches&&a.effect.target.matches('main,.appbar')),null,{timeout:4000});
+  }
   /* What the page shows when nothing more is moving: the slide-out and the close take ~180 ms. */
   async function settled(){
     await pg.waitForTimeout(250);
@@ -85,12 +95,17 @@ function run(part){(async()=>{
     if(part===1)await t('pulling down the settings sheet on the Competition screen did not close it',async()=>{
       for(const from of [['its title','#scrim h3'],['its switch','#scrim .swrow'],['its grab bar','#scrim .grabwrap']]){
         await pg.evaluate(s=>{if(SHEET)closeSheet();(0,eval)(s);NAV=[];TAB='me';render();setSheet()},SIGN);
+        await pageAtRest();
         /* Settings the way More opens it (a screen since #224; it was a sheet before) */
         const row=await pg.evaluate(()=>{const e=document.getElementById('p_plan');if(!e)return null;
           e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}});
         must(row,'Settings draws no «Weekly plan for friends» row (#p_plan): not signed in?');
         await pg.waitForTimeout(150);
         const y0=await pg.evaluate(()=>Math.round(window.scrollY));
+        /* the finger comes down on the row itself, not on whatever has moved under the point measured */
+        const under=await pg.evaluate(p=>{const e=document.elementFromPoint(p.x,p.y), r=document.getElementById('p_plan');
+          return r&&e&&r.contains(e)?null:(e?e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+' '+String(e.className||''):'nothing')},row);
+        must(!under,'the tap at '+JSON.stringify(row)+' would land on '+under+', not on the Weekly plan row: the page moved after it was measured');
         await tap(row.x,row.y);
         /* When the sheet never comes to rest, say for which pull and what the page showed after the tap (CI red on
            #218 and #292, 21 Dec, never seen locally): the same wait and the same failure, only named. */

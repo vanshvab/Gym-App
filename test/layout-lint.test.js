@@ -58,6 +58,7 @@
    it whole (only when Ivan agrees). */
 const fs=require('fs'),path=require('path');
 const {boot}=require('./probe.js');
+const DFILL=require('./day-fill-seed.js');
 const BASE=path.join(__dirname,'layout-lint.baseline.json');
 const REPORT=process.argv.includes('--report'), REBASE=process.argv.includes('--rebaseline'), PRUNE=process.argv.includes('--prune');
 
@@ -118,6 +119,9 @@ const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TA
     {id:'sheet:joints',go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active),w0=m.weeks;m.weeks=Math.max(m.weeks,mesoWeek(m)+1);beginDay(m,0,mesoWeek(m));ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=s.w||40;s.reps=s.reps||8;s.rir=2;s.done=true})});const k=feedbackMuscles(draftDone());ST.draft.fb={};ST.draft.fb[k[0]]={pump:0,sore:1,src:'logger',load:1};NAV=[{screen:'finish',params:{}}];render();ST.draft.jp={};ST.draft.jp[ST.draft.entries[0].exId]=2;ST.draft.jpj={};ST.draft.jpj[ST.draft.entries[0].exId]='elbow';jpSheet(false);m.weeks=w0"},
     {id:'sheet:next week',go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active),w0=m.weeks;m.weeks=Math.max(m.weeks,mesoWeek(m)+1);beginDay(m,0,mesoWeek(m));ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=s.w||40;s.reps=s.reps||8;s.rir=2;s.done=true})});const k=feedbackMuscles(draftDone());ST.draft.fb={};ST.draft.fb[k[0]]={pump:0,sore:1,src:'logger',load:1};NAV=[];render();FBRES={mesoId:m.id,routine:false,rows:feedbackMuscles(draftDone()).map(function(x,i){return{k:x,sore:i?null:1,pump:i?null:0,load:i?2:1,perf:1,d:i?0:1,why:i?'heavy':'add'}}),offers:[{exId:ST.draft.entries[0].exId,lvl:1,n:2,to:swapCandidates(ST.draft.entries[0].exId,{max:1})[0].id,why:swapCandidates(ST.draft.entries[0].exId,{max:1})[0].why,pick:null,was:null,inj:null}]};fbkResSheet();m.weeks=w0"},
     {id:'sheet:share workout',go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=s.w||40;s.reps=s.reps||8;s.rir=2;s.done=true})});NAV=[{screen:'finish',params:{}}];render();shareFinSheet()"},
+    /* Fill the rest of the day: a row's sheet (Replace with, Remove for today) and How I pick */
+    {id:'sheet:fill row',go:DFILL.dfillOnce("dfillRowSheet(dfillPlan(today()).rows[0].k)")+";render()"},
+    {id:'sheet:fill info',go:DFILL.dfillOnce("dfillInfo()")+";render()"},
     {id:'sheet:coach why',go:"NAV=[];TAB='prog';render();var i=Math.max(0,COACHLIST.findIndex(function(x){return x.code==='undermev'}));coachSheet(i);coachWhy(i)"}]);
 /* go: code that opens the screen. root: the layer to lint when the screen is
    a full-screen layer over the page. input: a field, if it takes typing. */
@@ -132,6 +136,11 @@ const SCREENS=[
      one drawing only — the wrapped render takes it out again once the screen is drawn — and only the line is
      measured, so the rest of the food tab stays the 'tab-food' entry's */
   {id:'food-caffeine', root:'.cafcard', go:"NAV=[];TAB='food';(function(){var e={id:'caf-lint',date:today(),t:970,name:LANGUAGE()==='en'?'Espresso':'Еспресо',g:30,per:{kcal:1,p:0.1,c:0,f:0}},r0=render;ST.food.log.push(e);render=function(){render=r0;r0.apply(this,arguments);ST.food.log=ST.food.log.filter(function(x){return x!==e})}})()"},
+  /* Fill the rest of the day (Ivan, 21 Dec, v3; ui/day-fill.js): three weeks of the base foods are in the state for
+     one drawing only (test/day-fill-seed.js), and only the card is measured — the card, its wheel open, Finish the pack */
+  {id:'food-fill', root:'#dfcard', go:DFILL.dfillOnce()},
+  {id:'food-fill-wheel', root:'#dfcard', go:DFILL.dfillOnce("dfillWheel(dfillPlan(today()).rows[0].k)")},
+  {id:'food-fill-pack', root:'#dfcard', go:DFILL.dfillOnce('',DFILL.DFILL_PACK)},
   /* Food → Strategy → Phase: the When card (13 Dec, Ivan's screenshot: half columns, the wheel squeezed). */
   {id:'phase',     go:"NAV=[];phaseSheet()", input:'#ph_bf'},
   {id:'tab-prog',  go:"NAV=[];TAB='prog'"},
@@ -194,6 +203,7 @@ const SCREENS=[
   /* Peak for a record (Ivan, 21 Dec), before 'log', which opens a day in place of the test's */
   {id:'peak',      go:"ST.draft=null;NAV=[{screen:'peak'}]"},
   {id:'peakPlan',  go:PK_SEED(10)+"NAV=[{screen:'peak'},{screen:'peakPlan'}]"},
+  {id:'peakDate',  go:PK_SEED(10)+"NAV=[{screen:'peakPlan'},{screen:'peakDate'}]"},
   {id:'peakWeek',  go:PK_SEED(10)+"NAV=[{screen:'peakPlan'},{screen:'peakWeek'}]"},
   {id:'peakTest',  go:PK_SEED(25)+"ST.draft=null;NAV=[{screen:'peakWeek'},{screen:'peakTest'}]"},
   {id:'peakTestOn',go:PK_SEED(25)+"ST.draft=null;peakBegin();NAV=[{screen:'peakWeek'},{screen:'peakTest'}]"},
