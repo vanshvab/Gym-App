@@ -196,6 +196,7 @@ const SCREENS=[
   /* Peak for a record (Ivan, 21 Dec), before 'log', which opens a day in place of the test's */
   {id:'peak',      go:"ST.draft=null;NAV=[{screen:'peak'}]"},
   {id:'peakPlan',  go:PK_SEED(10)+"NAV=[{screen:'peak'},{screen:'peakPlan'}]"},
+  {id:'peakDate',  go:PK_SEED(10)+"NAV=[{screen:'peakPlan'},{screen:'peakDate'}]"},
   {id:'peakWeek',  go:PK_SEED(10)+"NAV=[{screen:'peakPlan'},{screen:'peakWeek'}]"},
   {id:'peakTest',  go:PK_SEED(25)+"ST.draft=null;NAV=[{screen:'peakWeek'},{screen:'peakTest'}]"},
   {id:'peakTestOn',go:PK_SEED(25)+"ST.draft=null;peakBegin();NAV=[{screen:'peakWeek'},{screen:'peakTest'}]"},
