@@ -371,7 +371,7 @@ function visAnswered(){const r=visRec();return!!(r&&r.at>0)}
 function visTeen(){const r=visRec();return!!(r&&r.teen===true)}
 function visMinor(){return typeof ageMinorNow==='function'&&ageMinorNow()}
 function visSet(v,teen){
-  ST.settings.feedVis={v:v==='approve'?'approve':'all',at:Date.now(),teen:teen==null?visTeen():teen===true};
+  ST.settings.feedVis={v:v==='approve'?'approve':'all',at:stampAt(),teen:teen==null?visTeen():teen===true};
   save();VISSENT=false;visPush();
 }
 /* The server holds its own copy, which decides who may follow: sent when the

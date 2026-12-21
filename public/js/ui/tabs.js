@@ -157,13 +157,16 @@ function tabsMark(bar,t,cap,fresh){
   if(!pill)return;
   const a=bar.querySelector('button[aria-current="page"]');
   if(!a){pill.style.opacity='0';return}
-  const nr=bar.getBoundingClientRect(), ar=a.getBoundingClientRect();
-  const to='translateX('+Math.round(ar.left-nr.left)+'px)', w=Math.round(ar.width)+'px';
+  /* Where the live tab IS in the layout, not where a slide still running from the last draw shows it:
+     a rectangle carries the slide's transform, offsetLeft does not (Ivan, 20 Dec: a second draw during the
+     slide left the Food pill beside its icon). The pill is placed in the bar, which is its offsetParent. */
+  const nr=bar.getBoundingClientRect();
+  const to='translateX('+Math.round(a.offsetLeft)+'px)', w=Math.round(a.offsetWidth)+'px';
   pill.style.opacity='1';pill.style.width=w;pill.style.transform=to;
   if(!anim||!moved||!pw||pw.width<1)return;
   const spring=PILL_SPRING;
   pill.animate([{transform:'translateX('+Math.round(pw.left-nr.left)+'px)',width:Math.round(pw.width)+'px'},{transform:to,width:w}],spring);
-  btns.forEach(function(b,i){const dx=was[i]-b.getBoundingClientRect().left;
+  btns.forEach(function(b,i){const dx=was[i]-(nr.left+b.offsetLeft);
     if(Math.abs(dx)>0.5)b.animate([{transform:'translateX('+dx+'px)'},{transform:'none'}],spring)});
   const l=a.querySelector('.tlbl');if(l)l.animate([{opacity:0},{opacity:1}],{duration:200,delay:140,fill:'backwards'});
 }

@@ -46,7 +46,7 @@ const SCREEN_OF={
   'tab-train':'viewTrain','tab-food':'viewFood','tab-prog':'viewProg','tab-me':'viewMe','shell':'tabbar',
   exEdit:'newExSheet',newEx:'newExSheet',pick:'search',foodSearch:'search','portion-full':'portion',
   bpCmpSlide:'bpCmp',bfAiOff:'bfAi',bfAiOn:'bfAi',bfAiLimit:'bfAi',weeklyFocus:'weekly',weeklyApplied:'weekly',
-  swapOver:'swap',statsDay:'stats',exTech:'ex',exHist:'ex',exNever:'ex',
+  swapOver:'swap',statsDay:'stats',exTech:'ex',exHist:'ex',exNever:'ex','compete-share':'cpShare',
   'sheet:activity':'actSheet','sheet:sign in':'authSheet','sheet:check-in':'checkInSheet','sheet:enter code':'codeSheet',
   'sheet:coverage':'coverageSheet','sheet:delete account':'erase','sheet:goals':'goalsSheet','sheet:import files':'importFilesSheet',
   'sheet:import':'importSheet','sheet:new food':'newFoodSheet','sheet:partial days':'partialDaysSheet','sheet:label camera':'scanSheet',
@@ -67,14 +67,33 @@ const SCREEN_OF={
   'sheet:food unit':'pfUnitSheet','sheet:food unit pack':'pfUnitSheet','sheet:food dri':'pfDriInfo',
   /* Share workout (Ivan, 15 Dec): the sheet opens over the finish screen and lives where it does */
   'sheet:share workout':'finish',
+  /* Settings › Access and privacy signed in (Ivan, 20 Dec, variant B; ui/screen-access.js) */
+  'acc-list':'access','acc-ai':'accAi','acc-ai-off':'accAi','acc-bodyfat':'accDet','acc-sync':'accDet',
   /* Settings → Tab shortcuts (Ivan, 20 Dec, variant A; ui/tabs.js) */
   'nd-tabsc':'tabsc',
   /* a screen in edit mode (ui/card-edit.js, Ivan 20 Dec): the same screen, its blocks with an eye; Health's gear
      and eyes live on Health (`body` is its route in ia.md § 8), Food's on the diary */
   'nd-health':'body','nd-health-edit':'body','nd-food-log':'viewFood','nd-food-edit':'viewFood',
   /* the caffeine card (Ivan, 20 Dec): the card on the diary, its list and its gear */
-  'food-caffeine':'viewFood','sheet:caffeine':'caffeineInfo','sheet:caffeine card':'cafGear'
+  'food-caffeine':'viewFood','sheet:caffeine':'caffeineInfo','sheet:caffeine card':'cafGear',
+  /* the new design's tab pages (test/sweep.js ND_SCREENS): each mode of a tab is that tab's page (OPENED_FROM
+     gives the mode), the cycle drawn on Health and More, and the beta's own screens */
+  'nd-sport-gym':'viewTrain','nd-sport-bike':'viewTrain','nd-sport-run':'viewTrain','nd-sport-swim':'viewTrain','nd-sport-other':'viewTrain',
+  'nd-food-strategy':'viewFood','nd-food-recipes':'viewFood',
+  'nd-stats-all':'viewProg','nd-stats-gym':'viewProg','nd-stats-bike':'viewProg','nd-stats-swim':'viewProg','nd-stats-other':'viewProg',
+  'nd-more':'viewMe','nd-cycle-more':'viewMe','nd-cycle-health':'body',
+  'nd-cycle':'cycle','nd-cycle-off':'cycle','nd-connect':'connect','nd-dataio':'dataio',
+  'nd-history-bike':'endurHist','nd-patterns':'recPat','nd-improve':'recHow',
+  /* the chat with reactions, the exercise search, the coach's sheets, the cycle's sheets, the swap's list */
+  'chat-rx':'chat','chat-rxbar':'chat','search-exercises':'search',
+  'sheet:coach':'coachSheet','sheet:coach undermev':'coachSheet','sheet:coach why':'coachSheet',
+  'sheet:cycle day log':'cycleLog','sheet:cycle marks':'cycleMarksSheet',swapList:'swap',
+  /* Diary › By hour (Ivan, 21 Dec, variant B): the strip of meals with the colour key, and the key's sheet */
+  'food-windows':'viewFood','sheet:food colours':'mealKeySheet'
 };
+/* Routes ia.md places in the section of a tab rather than in the table of § 8: the section that names the route
+   (in backticks) gives its tab. Read from ia.md, so a route the section stops naming loses its place. */
+const PLACED_IN={recPat:2,recHow:2,endurHist:3};
 /* Where the tab roots and the bar live (ia.md § 1: each present tab page is a mode of its tab, drawn whole). */
 const ROOTS={viewTrain:{tab:'train',mode:'gym'},viewFood:{tab:'food',mode:'log'},viewProg:{tab:'prog',mode:'gym'},
   viewMe:{tab:'me',mode:null},tabbar:{tab:'shell',mode:null}};
@@ -98,15 +117,28 @@ function readIA(text){
     const w=/Усюди/.test(c[1])?{tab:'any',mode:null}:where(c[1]);
     (c[2].match(/`(\w+)`/g)||[]).forEach(function(r){place[r.replace(/`/g,'')]=w});
   });
+  Object.keys(PLACED_IN).forEach(function(r){
+    const body=sec(PLACED_IN[r]);
+    if(place[r]||body.indexOf('`'+r+'`')<0)return;
+    const m=body.split('\n')[1].match(/(Здоровʼя|Спорт|Їжа|Аналітика|Інше)/);   // cyr-ok: ia.md's tab names
+    if(m)place[r]={tab:TAB_OF[m[1]],mode:null};
+  });
   return place;
 }
 
 /* The search lives where it was opened from (ia.md § 8): the food search
    from the diary, the exercise picker from the gym. */
-const OPENED_FROM={foodSearch:{tab:'food',mode:'log'},pick:{tab:'train',mode:'gym'}};
+const OPENED_FROM={foodSearch:{tab:'food',mode:'log'},pick:{tab:'train',mode:'gym'},'search-exercises':{tab:'train',mode:'gym'},
+  'search-country':{tab:'me',mode:null},'search-city':{tab:'me',mode:null},   // the Location screen's searches (Інше → Налаштування → Профіль)
+  /* a mode of a tab page in the new design: the page is the tab's, the mode the one it was drawn in */
+  'nd-sport-gym':{tab:'train',mode:'gym'},'nd-sport-bike':{tab:'train',mode:'bike'},'nd-sport-run':{tab:'train',mode:'run'},
+  'nd-sport-swim':{tab:'train',mode:'swim'},'nd-sport-other':{tab:'train',mode:'other'},
+  'nd-food-strategy':{tab:'food',mode:'strategy'},'nd-food-recipes':{tab:'food',mode:'recipes'},
+  'nd-stats-all':{tab:'prog',mode:'all'},'nd-stats-gym':{tab:'prog',mode:'gym'},'nd-stats-bike':{tab:'prog',mode:'bike'},
+  'nd-stats-swim':{tab:'prog',mode:'swim'},'nd-stats-other':{tab:'prog',mode:'other'}};
 function rowFor(key,place){
   const scr=key.split('|')[0], name=SCREEN_OF[scr]||scr;
-  const at=ROOTS[name]||OPENED_FROM[scr]||place[name];
+  const at=OPENED_FROM[scr]||ROOTS[name]||place[name];
   if(!at)return null;
   return {tab:at.tab,mode:at.mode,screen:name,block:/^sheet:/.test(scr)?scr.slice(6):name,view:'як є'};
 }

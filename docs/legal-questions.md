@@ -11,7 +11,7 @@ public pages.
 Context for the reviewer: OVERHUMAN is a free PWA for strength training and
 nutrition, run by one private person in Norway (no company yet). Users sign in
 with an emailed code or Google. Data the person records is synced to Cloudflare
-(Workers + D1). Some features call AI models (Anthropic only since 20 Dec 2026; DeepSeek was removed). No ads, no
+(Workers + D1). Some features call AI models (Anthropic only). No ads, no
 analytics, no payments. Contact: hello@overhuman.app.
 
 ## 1. Who the controller is
@@ -36,12 +36,7 @@ analytics, no payments. Contact: hello@overhuman.app.
 
 ## 3. AI providers and transfers outside the EEA
 
-6. **Answered 20 Dec 2026: DeepSeek removed; AI requests go only to Anthropic.** Was: **DeepSeek processes data in China**, which has no adequacy decision. What is
-   sent: food-label photos, the text or photo of a training program the person
-   chose to import, and (as a fallback) rule-made explanations with numbers. Is
-   this lawful at all with SCCs and a transfer impact assessment, or must DeepSeek
-   be removed, made opt-in per feature, or limited to data that is clearly not
-   personal (column names, numbers)?
+6. **Closed 20 Dec 2026: all AI requests go only to Anthropic.**
 7. Anthropic (US), Cloudflare (US/global), Resend (US), Google (US): are their
    EU-US Data Privacy Framework certifications plus their standard DPAs enough?
    Which DPAs must be accepted or signed, and must the page name the transfer
@@ -50,7 +45,7 @@ analytics, no payments. Contact: hello@overhuman.app.
    consent screen, 18+ only, photos not stored on our server. Is the consent
    wording sufficient? Are body photos biometric data in the Art. 9 sense when
    not used to identify anyone?
-9. Do Anthropic's and DeepSeek's API terms (retention, use for training) need to
+9. Do Anthropic's API terms (retention, use for training) need to
    be stated on the page, and what do they currently say for API customers?
 
 ## 4. Third parties the phone talks to directly
@@ -132,7 +127,7 @@ the spec (its L2 was the owner's count view, which Ivan dropped):
 Ivan approved 16+ on 15 Dec 2026 («переводь на 16+, я не проти … будемо спиратися на цю практику»), on the research in
 `docs/legal/age-16-research.md` (section D is the source of these questions). What is built: an "I am 16 or over"
 answer at sign-in kept on the server with the date of birth (`worker/age.js`), the app closed under 16, and for 16–17:
-no body-photo AI, no calorie deficit, no DeepSeek, no Claude connector, no local offers, a child-safety system prompt
+no body-photo AI, no calorie deficit, no Claude connector, no local offers, a child-safety system prompt
 on every Claude call, a screen on the replies and a content-free log. None of it is reviewed. **Question A1 is the
 first one to answer**: everything else rests on it.
 
@@ -169,7 +164,7 @@ high, 16+ critical. An assessment to help the lawyer prioritise, not legal advic
 
 | # | Risk | S | L | Score | Mitigation proposed | Owner |
 |---|---|---|---|---|---|---|
-| R1 | **Closed 20 Dec 2026: DeepSeek removed, AI requests go only to Anthropic.** Was: **DeepSeek receives personal data in China** (label photos, imported program text/photos, explanation fallback). No adequacy decision; several EU authorities (Italy, Berlin, the German notice to Apple/Google) acted against DeepSeek; Norway's parliament banned it on its devices. Our use is a classic controller → processor transfer, so SCCs + a transfer impact assessment would be needed, and may not be achievable. | 4 | 3 | 12 high | Stop sending anything that may identify a person to DeepSeek: Anthropic first for every feature, DeepSeek only for column names/numbers, or replace it with an EEA-hosted model. Until then the page names China plainly (done). | Ivan → 🤖 AI chat |
+| R1 | **Closed 20 Dec 2026: all AI requests go only to Anthropic.** | — | — | — | — | done |
 | R2 | **No in-app account deletion** — DONE 7 Dec: Settings → Delete account, code to the account's email, everything about the person in one transaction (`worker/account.js`, `test/account-erase.test.js`). Email remains only for a person who can no longer sign in. Open question for the lawyer: is keeping the AI cost ledger rows with the user id replaced by 'erased' acceptable (no content, needed for the day's totals)? | 3 | 1 | 3 low | — | done |
 | R3 | **Synced health data without an explicit Art. 9 consent step** — DONE 10 Dec: the account keeps a copy only with the person's explicit consent, asked at sign-in on its own screen (what is kept, where, what never leaves the phone, how to withdraw), recorded on the server with time and wording version (`worker/consent.js`); without it `POST /api/state` is refused and the data stays on the phone; withdrawing in Settings → Private deletes the copy at once. AI features got the same kind of consent (App Store 5.1.2(i)); without it nothing reaches a provider. Open for the lawyer: is the workout summary shared with friends (feed) covered by Art. 6(1)(b), or does it need the same consent? | 4 | 1 | 4 low | — | done |
 | R4 | **Controller identity**: the pages say "a private person in Norway"; Art. 13(1)(a) requires the controller's identity and contact details. | 3 | 3 | 9 medium | Name, postal contact (or an ENK with org. number) on the pages once Ivan decides. | Ivan |
@@ -188,7 +183,7 @@ high, 16+ critical. An assessment to help the lawyer prioritise, not legal advic
 |---|---|---|---|---|---|
 | L1 | **EU MDR: програма як медичний виріб.** Якщо призначення — моніторинг, діагностика чи підтримка рішень щодо лікування, це виріб (MDR ст. 2(1), Правило 11; MDCG 2019-11). Найчутливіше — перевірка взаємодій у стеку людини («у тебе є інсулін + засіб класу GLP-1») і підсвічування симптомів у щоденнику: це персоналізована підтримка рішень, а не довідка. | 4 Висока | 3 Можлива | 12 | 🟠 |
 | L2 | **Доза / схема для рецептурних і несхвалених засобів** — калькулятор доз або титрація для людини — це однозначно медичний виріб і пряма шкода. | 5 Критична | 1 Майже неможлива (заборонено в коді: сервер вирізає будь-яке число з відповіді AI, у моделі немає поля для дози з AI, тест) | 5 | 🟡 |
-| L3 | **GDPR, ст. 9: дані про здоров'я йдуть в AI.** Назва ліків, яку ввела людина, — це дані про здоров'я, якщо їх можна пов'язати з людиною. Окремо: DeepSeek як запасний провайдер означає передачу в Китай без рішення про адекватність. | 4 Висока | 3 Можлива | 12 | 🟠 |
+| L3 | **GDPR, ст. 9: дані про здоров'я йдуть в AI.** Назва ліків, яку ввела людина, — це дані про здоров'я, якщо їх можна пов'язати з людиною. | 4 Висока | 3 Можлива | 12 | 🟠 |
 | L4 | **Відповідальність за неточну довідку** (AI назвав рецептурний засіб добавкою, пропустив взаємодію). | 4 Висока | 2 Малоймовірна | 8 | 🟡 |
 | L5 | **Сприяння обігу несхвалених засобів**: щоб застосунок не виглядав як інструкція з придбання чи вживання. | 3 Помірна | 2 Малоймовірна | 6 | 🟡 |
 | L6 | **App Store 1.4.1 / 5.1.1**, якщо PWA колись загорнуть у нативну оболонку: медична інформація має бути точною й з джерелами, калькулятори доз — лише від схвалених організацій, нагадування звернутись до лікаря. Зараз PWA поза App Store. | 3 Помірна | 2 Малоймовірна | 6 | 🟡 |
@@ -196,7 +191,7 @@ high, 16+ critical. An assessment to help the lawyer prioritise, not legal advic
 ### Що вже зроблено в коді (зменшує ризик)
 - **L2:** доза ніколи не приходить від AI. Сервер відкидає будь-яку відповідь із числом, у схемі відповіді немає поля дози, тест падає, якщо воно з'явиться. Поле дози заповнює лише людина, з підказкою «Від лікаря» під заголовком «Доза».
 - **L1:** червоні прапорці, протипоказання й взаємодії — це статичні факти з етикеток, однакові для всіх, з посиланням на джерело і дією «обговори з лікарем». Застосунок не ставить діагнозу, не рахує персонального балу ризику, не каже «можна» чи «не можна». Щоденник лише показує той самий список з етикетки й рядок «це привід звернутись до лікаря».
-- **L3:** пошук іде **лише через Claude (Anthropic)**, DeepSeek для цього маршруту вимкнено. У запиті тільки назва, без ідентифікатора людини, без інших пунктів стеку і без щоденника. Взаємодії зі стеком рахуються на телефоні за класами, а не в AI. Кеш — за назвою, а не за людиною. Пошук запускає сама людина кнопкою, з поясненням, що назва піде в AI.
+- **L3:** пошук іде **лише через Claude (Anthropic)**. У запиті тільки назва, без ідентифікатора людини, без інших пунктів стеку і без щоденника. Взаємодії зі стеком рахуються на телефоні за класами, а не в AI. Кеш — за назвою, а не за людиною. Пошук запускає сама людина кнопкою, з поясненням, що назва піде в AI.
 - **L4:** для відомих рецептурних і несхвалених речовин статус із курованого довідника має пріоритет над відповіддю AI. Біля відповіді AI позначка «довідка, може помилятися — перевір у джерелі». Посилання на джерела будує застосунок (DailyMed, ClinicalTrials.gov, FDA), а не AI.
 - **L5:** попередження про сірий ринок для несхвалених засобів. Жодної інформації, де взяти чи скільки вводити.
 

@@ -27,6 +27,9 @@ const SEED="setWaterOn(true);setWaterGoal(2950);setWaterServe(250);ST.water.log=
   const p=await boot({lang:'en',seed:'lifter',state:SEED});
   if(!p){console.log('SKIP no browser');console.log('\n0 passed, 1 failed');process.exit(1)}
   const card=()=>p.screen("TAB='food';NAV=[];FDAY=null",'.wcard .wbtns');
+  /* the water settings open from the Food screen's edit mode since 21 Dec (Ivan: «Я в кінці сторінки лишив би, мені
+     здається»): Edit screen, then the card's «Set up» */
+  const openWaterSet=async()=>{await p.page.evaluate("cedStart('food')");await p.page.click('.wcard .ced-set');await p.page.evaluate("viewSet('cards.edit','')")};
   await card();
   const ml=()=>p.page.evaluate('waterOf(today())');
   const one='.wcard .wbtns .btn.primary', two='.wcard .wbtns .btn:nth-child(2)', back='.wcard .wbtns .btn.wic';
@@ -75,7 +78,7 @@ const SEED="setWaterOn(true);setWaterGoal(2950);setWaterServe(250);ST.water.log=
   });
   await t('the second amount set on the water screen survives a reload and is what the button adds',async()=>{
     await reset(0);
-    await p.page.click('.wcard .wgear'); await p.page.waitForSelector('.wscr #w_serve2');
+    await openWaterSet(); await p.page.waitForSelector('.wscr #w_serve2');
     await p.page.fill('#w_serve2','600'); await p.page.dispatchEvent('#w_serve2','input');
     await p.page.click('.k-screen [data-save]'); await p.page.waitForTimeout(60);
     await p.page.reload({waitUntil:'load'}); await p.page.waitForTimeout(700);
@@ -88,7 +91,7 @@ const SEED="setWaterOn(true);setWaterGoal(2950);setWaterServe(250);ST.water.log=
     await p.page.evaluate('setWaterServe2(500)');   // the test above set it to 600
     await reset(100); await tap(one); await tap(two);
     const before=await p.page.evaluate('JSON.stringify(ST.water)');
-    await p.page.click('.wcard .wgear'); await p.page.waitForSelector('.wscr #w_serve2');
+    await openWaterSet(); await p.page.waitForSelector('.wscr #w_serve2');
     is(await p.page.$$eval('.wscr .k-row',r=>r.length),0,'rows on the gear screen');
     is(await p.page.$$eval('.wscr .iconbtn.del',r=>r.length),0,'trash buttons on the gear screen');
     is(await p.page.evaluate('JSON.stringify(ST.water)'),before,'ST.water after opening the gear screen');
@@ -108,7 +111,7 @@ const SEED="setWaterOn(true);setWaterGoal(2950);setWaterServe(250);ST.water.log=
   });
   await t('the tracker\'s switch row (Ivan, 14 Dec: «Має бути як в налаштуваннях»): Cancel keeps it on, Switch off turns it off as a value',async()=>{
     await card();
-    await p.page.click('.wcard .wgear'); await p.page.waitForSelector('.wscr [role=switch]');
+    await openWaterSet(); await p.page.waitForSelector('.wscr [role=switch]');
     is(await p.page.$eval('.wscr [role=switch]',b=>b.getAttribute('aria-checked')),'true','on while tracking');
     is(await p.page.$$eval('.wscr .btn.ghost',b=>b.length),0,'the old centred button');
     await p.page.click('.wscr [role=switch]'); await p.page.waitForSelector('#scrim .btn.danger');

@@ -66,7 +66,8 @@ function checkInDraw(){
 }
 function checkInAccept(){
   if(!CK)return;
+  const wrote=checkInWrites(CK);
   acceptCheckIn(CK); CK=null; closeSheet();
-  toast('Цілі оновлено'); render();
+  toast(t(wrote?'food.ciUpdated':'food.ciKeptMine')); render();
 }
 function skipCheckIn(){ declineCheckIn(CK); CK=null; closeSheet(); render() }

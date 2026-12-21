@@ -29,7 +29,7 @@ function viewFood(){
   /* The title says which day is open in words, and the strip under it is
      the way to change it: arrows beside a date did not read as "other days". */
   let h=uiTitle(esc(t('food.title')),{sub:esc(foodDayWord(d)),
-    right:(d===today()?'':'<button class="pill acc daynow" onclick="pickDay(\''+today()+'\')">'+icon('undo',14)+' '+esc(t('food.today'))+'</button>')+cedHead('food')});
+    right:(d===today()?'':'<button class="pill acc daynow" onclick="pickDay(\''+today()+'\')">'+icon('undo',14)+' '+esc(t('food.today'))+'</button>')});
   /* The days stay in reach while the page scrolls: a pinned row of the app bar, right under the tab's switch
      (uiPin, kit.js). The title and the day's word above scroll away under it (Ivan, 13 Dec 19:10). */
   h+=uiPin(dayStrip(d));
@@ -80,6 +80,7 @@ function viewFood(){
     h+=insights(ck);
   }
   h+=habits();
+  h+=cedFoot('food');   // the screen's one way into edit mode, at its end (Ivan, 21 Dec, ui/card-edit.js)
   /* The bar of actions for picked entries, and room under the page for it. */
   /* in edit mode Done is the bottom bar; the picked entries' bar waits until it ends (ui/card-edit.js) */
   const sb=cedOn('food')?'':fSelBar();
@@ -996,16 +997,27 @@ function mealDrag(){
 }
 mealDrag();
 
-/* What the colours mean, said once above the day rather than guessed at.
-   Three of them, and the fourth state — asleep — is simply dimmed. */
-function mealLegend(win){
-  const has=function(k){return win.some(function(h){return h.kind===k})};
-  const dot=function(k,key){return has(k)?'<span class="wkey w-'+k+'"><i></i>'+esc(t(key))+'</span>':''};
-  return'<div class="wlegend">'+
-    dot('best','food.winTraining')+
-    dot('good','food.winPlan')+
-    dot('avoid','food.winBed')+
-    '<button class="wkey lnk" onclick="mealSheet()">'+esc(t('food.setUp'))+'</button></div>';
+/* The meals of the day as one strip of tiles that swipes sideways, each its
+   name over its time, then a new meal; with the meal windows on, the strip
+   opens with the colour key (Ivan, 21 Dec, of variant B: «Ну, B, напевно.»).
+   The three-line legend, Set up and two rows of pills took 245 px above the
+   day (Ivan: «весь блок займає… прям дуже багато місця»). */
+function mealStrip(groups,win){
+  const tile=function(on,name,time){return'<button type="button" class="fmtile" onclick="'+on+'"><b>'+icon('plus',14)+'<span>'+esc(name)+'</span></b>'+
+    (time?'<span class="num">'+esc(time)+'</span>':'')+'</button>'};
+  return'<div class="hstrip fmstrip">'+
+    (win?'<button type="button" class="fmkey" aria-label="'+esc(t('food.winKey'))+'" onclick="mealKeySheet()">'+
+      '<span class="fmbars" aria-hidden="true"><i class="w-best"></i><i class="w-good"></i><i class="w-avoid"></i></span></button>':'')+
+    groups.map(function(g){return tile('addToMeal(\''+esc(g.id)+'\')',mealName(g),hmOf(g.t))}).join('')+
+    tile('mealEdit(null)',t('food.mealNew'),'')+'</div>';
+}
+/* What the colours on the hours mean — each beside the stretch of rail it
+   paints — and the way to the hours that set them. Asleep is simply dimmed. */
+function mealKeySheet(){
+  const row=function(k,key){return uiRow({pic:'<i class="fmbar w-'+k+'"></i>',label:t(key)})};
+  sheet('<h3>'+esc(t('food.winKey'))+'</h3>'+uiStack(
+    uiList([row('best','food.winTraining'),row('good','food.winPlan'),row('avoid','food.winBed')]),
+    uiBtn(t('food.setUp'),'mealSheet()')));
 }
 /* One hour on the day's timeline. The time is plain text in a column of its
    own; the meal-window colour is a stretch of the rail beside it, so a run
@@ -1069,8 +1081,7 @@ function dayItems(d){
      colours on the hours). Otherwise, until the person has told the app
      their hours (or said not now), the diary asks for them right above. */
   const win=view==='hours'&&(typeof mwOn==='function'&&mwOn())?mealWindows({}):null;
-  if(win)h+=mealLegend(win);
-  else if(typeof mwState==='function'&&!mwState().set&&!mwState().later&&d===today())
+  if(!win&&typeof mwState==='function'&&!mwState().set&&!mwState().later&&d===today())
     h+='<div class="mwhint">'+icon('clock',20)+'<div class="grow"><b>'+esc(t('food.mwHint'))+'</b>'+
       '<span class="tiny">'+esc(t('food.mwHintBody'))+'</span>'+
       '<div class="row" style="margin-top:10px;gap:8px"><button class="btn sm primary" onclick="mealSheet()">'+esc(t('food.setUp'))+'</button>'+
@@ -1084,8 +1095,9 @@ function dayItems(d){
   }else{
     const f=hourFood(d);
     /* Quick add by meal (Ivan, 10 Dec: the Breakfast / Lunch / Dinner / Snack buttons
-       come back): every meal of the day, at its time, and a new one. */
-    h+=mealPills(dayMeals(d));
+       come back): every meal of the day, at its time, and a new one — one
+       strip, with the colour key at its head when the windows are on. */
+    h+=mealStrip(dayMeals(d),win);
     /* Each hour with food says which meal it begins, once: the first hour of
        a meal carries its name, the next hours of the same meal do not. */
     const meals=foodMeals(d);
@@ -1722,7 +1734,9 @@ searchDef('food',{
   live:function(q,show){
     if(q.trim().length<3){show('',true);return}
     if(typeof navigator!=='undefined'&&navigator.onLine===false){show(t('food.searchOffline'),true);return}
-    foodOnline(q,function(list,info){
+    /* The shop is asked what was meant, not the typo or the other keyboard
+       (domain/food.js foodShopQuery). */
+    foodOnline(foodShopQuery(q,favList().concat(ST.food.recent||[],ST.food.custom||[],FOOD_BASE)),function(list,info){
       if(!list.length&&info&&info.offDown){show(t(navigator.onLine===false?'food.searchOffline':'food.searchDown'),true);return}
       /* With suggestions on the page, an empty shop answer says nothing. */
       if(!list.length){show(FSUG?'':'У базі магазинів нічого. Спробуй інакше написати бренд чи назву, відскануй етикетку або додай свій продукт.',true);return}
@@ -2506,7 +2520,7 @@ function fcSave(){
   delete own.base;
   ST.food.custom=[own].concat((ST.food.custom||[]).filter(function(x){return foodKey(x)!==foodKey(own)})).slice(0,200);
   /* The entry is a decision: stamped, so the merge takes this one whole. */
-  Object.assign(e,{per:per,at:Date.now()});
+  Object.assign(e,{per:per,at:stampAt()});
   save();
   fixSend(own,per);
   uiFormDone('fc:'+id);

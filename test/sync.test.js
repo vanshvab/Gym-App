@@ -485,8 +485,12 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
     const m=merge({a:1},{a:2,b:3},undefined);
     is([m.a,m.b],[1,3],'an unstamped merge changed shape');
 
-    /* Equal stamps: this device wins, like everywhere else in this file. */
-    is(merge({v:'here',at:5},{v:'there',at:5},undefined).v,'here');
+    /* Equal stamps: two devices decided in the same millisecond. Both must
+       come out with the same answer, whichever is this device — "this device
+       wins" kept each phone's own answer and they never agreed again. The
+       record whose JSON sorts later wins: {"v":"there"} > {"v":"here"}. */
+    is(merge({v:'here',at:5},{v:'there',at:5},undefined).v,'there','this device');
+    is(merge({v:'there',at:5},{v:'here',at:5},undefined).v,'there','the other device');
   });
 
   /* Two devices pushing at the same moment from the same revision.

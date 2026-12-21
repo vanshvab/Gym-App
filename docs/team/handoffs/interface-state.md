@@ -136,11 +136,92 @@ He approved the edit mode («Обидва окей») and, on 21 Dec, shipping i
   `test/state-persists.test.js`, `test/sync.test.js` (later answer wins, off included), sweep screens
   `nd-health-edit` and `nd-food-edit` for the lints.
 
+### One way in per page (21 Dec, Варіант 3)
+
+- Ivan, 21 Dec: «це мала бути одна шестерня на всю сторінку, а не на кожен блок»; of three pictures, «Я в кінці
+  сторінки лишив би, мені здається», then «Да, роби.» No gear at the top or on any card: «Edit screen»
+  (`cedFoot(tab)`) is the last button of Health and Food. In edit mode Water, Caffeine, Measurements and
+  Supplements reach their settings by the word «Set up» (`cedSetBtn`, key `cards.setup`), which keeps the old
+  accessible names, so ui-inventory needed no rename. Tests that opened those settings by the card gear now go
+  through the edit mode; `test/card-hide.test.js` checks there is one way in and it is the page's last button.
+
 ### Open
 
-- Ivan, 21 Dec: «це мала бути одна шестерня на всю сторінку, а не на кожен блок» — mockups of one gear per page
-  (cards' own gears move into edit mode as «Налаштувати») are with the coordinator; recommendation: right end of
-  the title row.
 - Not built: eyes for Sport's modes and Recipes; a Settings › «Картки» row.
 - «Готово» has one `--sp-2` more bottom inset in edit mode so Food's day card line does not sit 7 px off it at
   664 px tall (layout-lint tight); it only holds for today's content.
+
+## A sheet pulled down closes (21 Dec)
+
+- Ivan, 21 Dec: «по свайпу даун не завжди закриває екран … Weekly Plans for Friends … swipe down не працює».
+- Cause: on a build before #224 the «Weekly plan for friends» switch (`cpShareSheet`) was a section of the Settings
+  *sheet*, so a pull down stepped up to Settings (ui/nav.js, «‹ Settings»), which looked like a pull that did
+  nothing. On main Settings is a screen and the pull closes the switch onto it at its scroll. The phone that
+  reported it was most likely still on the older cached build (the same day he wrote that the new design had not
+  arrived yet). No gesture defect on main: 50 sheets pulled with a real touch, clean and with a 3 px wiggle.
+- Regression: `test/sheet-pull-closes.test.js` + `-2` (real CDP touch; fails on 46408dd4f^, and with the close
+  in `dragToClose` taken out).
+- Open: a section whose «‹ …» link names another *sheet* still steps up on a pull (food When → Another time,
+  the RIR of a set → the set before) — that is the 11 Dec «One way back» rule; if Ivan wants a pull to close
+  everything, that is his call. The island (a toast) stands over the bottom of a short sheet and keeps a finger
+  that lands on it (his 15 Dec decision), so a pull started on a toast does not move the sheet.
+
+## Boot on Settings: «The app is updating» with «Cannot access 'APPVER' before initialization» (P0, 21 Dec)
+
+- Cause: `app.js` drew the first screen (`render()`, boot) ~70 lines above `let APPVER=''`, and
+  `viewSettings()` (`ui/screen-profile.js`) prints the version. A place restored onto Settings (Ivan was in
+  Settings → Account) read it in the temporal dead zone. `APPVER`, `SWREG`, `SWRELOADED` now sit at the top
+  of `app.js`; no other top-level `let`/`const` of `app.js` comes after the first `render()` (the other
+  scripts run whole before `app.js`, so only its own lines can be in the dead zone).
+- `brokenCode()` (`ui/shell.js`) no longer takes a dead-zone error ("before initialization",
+  "uninitialized variable", "can't access lexical declaration") for two versions loaded: the plain
+  "couldn't draw this screen" fallback with its way to the start shows instead of the update screen.
+- Regression: `test/boot-every-tab.test.js` — every tab of both designs, Settings and each section over it,
+  signed in and out, opened as the restored place after a real reload. Fails with the old order.
+- Open: headless Chrome reported the old defect as "APPVER is not defined", which `brokenCode()` still
+  counts as a version mismatch; only Safari's and Chrome's usual wording are recognised as our bug.
+
+## P0 briefs re-checked and closed (21 Dec)
+
+- `docs/team/p0/background-redraw.md` and `docs/team/p0/today-strip.md` were still listed as open; every point
+  re-checked on main 3727e48dc and both are marked **Status: CLOSED** in place (the README says how a brief is closed).
+  Root fix 54f48d2e0 (13 Dec: the sync loop, `syncShown`, `viewPut`/`viewMorph`); strip ff88e1475, 7b0db30e2, 87be45d24.
+- `test/background-steady.test.js` now runs iPhone SE and 13 side by side and holds each of the six screens for 15 s
+  of real time with the traced trigger armed and another device's revision merged in: no node new, no strip moved,
+  no section closed, no redraw at all, at most two fetches. Mutations each red: morph off, count not lowered, pull
+  redrawing with no change, a timer calling `render()`. It takes about 3 min (four browsers at once).
+- New `test/today-strip-steady.test.js`: theme and language changed in Settings keep the strip on its tile; a finger
+  swipe at 4× CPU costs 0 layouts and 0 style recalculations.
+- Seen while tracing, not changed: a Hevy import is not run through `fixTimedRecords` until the next boot or sync,
+  and a hand-built `ST.activities` is not sorted until a sync arrives; the first arrival then changes what is shown
+  once (one background redraw, nodes kept). The test lets one copy come back before it measures.
+- Open: the captures for Ivan (before a9cf4f8b2 / after 3727e48dc; Health, Food, Body) are with the coordinator.
+  Headless Chrome loads the photos from memory at once, so the reload in the before clip is counted, not seen.
+
+## Access and privacy (20–21 Dec)
+
+Ivan, 20 Dec: «Треба зробити… всюди, де людина дає доступ, зручне місце, в налаштуваннях… Так само і AI»;
+«От доступ і приватність, це все роби. Все як має бути.»; of the built screens «Я ж сказав, що да, підходить.»;
+21 Dec: variant B, coloured tiles only on the area rows; Access and its rows grey.
+
+### State
+
+- #233 (e1ea10298): each AI feature on or off on its own — `ST.settings.aiFeat[k]={on,at}` (SYNC_DECISIONS
+  `settings.aiFeat.*`), the phone gate `aiFeatGate` in `api()`, the account mirror `ai.<feature>` with the Worker's
+  `aiFeatOff` in aiAsk / aiAskImage; the shared-patterns answer stamped `{v,at}`.
+- #246 (e5f72d5f3): «Усі функції AI» is the account's `ai` consent; with a recorded no, nothing leaves for any AI
+  route (`aiAllOff`, `AI_ANY_PATH`). An answer not read from the account yet is not a no.
+- #236 (86b96bd84, taken over): DeepSeek removed; merged main into it.
+- This PR: the screens `access` / `accAi` / `accDet` (`ui/screen-access.js`, `data/strings/access.js`), reached from
+  Settings › Private (`#p_access`); the shared iOS-Settings helpers `stTile` / `stRow` / `stGroup` / `stPage` in
+  `ui/shell.js` (grey tiles; `hue` only for rows that stand for an area) for the other Settings sections.
+- Reading programs with AI is ONE record: `ST.settings.aiImport {v,at}`; `aiFeatRec/aiFeatWrite('import')` read and
+  write it, mirrored as `ai.import` (coordinator, 21 Dec: «one decision, two places»). `test/import-switch-one.test.js`.
+
+### Open
+
+- The rest of Settings in the B look (Training, Food, Health & cycle sub-screens; agent a310 is mocking it).
+- Decision history keeps only the latest answer per decision (no journal).
+- Worktrees to remove when done: scratchpad `wt-acc`, `wt-acc2`, `wt-acc3`, `wt-acc4`, `wt-acc5`, `wt-gate`,
+  `wt-m233`, `wt-nodeepseek`; refs `refs/scratch/pr224`, `refs/scratch/pr233`; a `ship-pr: work in progress`
+  stash (a29d8b1c7) holding an older copy of this PR.

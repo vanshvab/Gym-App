@@ -76,11 +76,9 @@ const portionTaken=JSON.stringify(Object.assign(JSON.parse(right),{per100:JSON.p
     eq(await v("(ST.food.custom||[])[0].per.p"),27,'after a reload');
     await pg.evaluate(b64=>{const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);window.__photo=new Blob([u],{type:'image/jpeg'})},fs.readFileSync(PHOTO).toString('base64'));
   });
-  /* Ivan, 20 Dec: «Тоді відключай, відключай DeepSeek». Step 1 of the read
-     went to DeepSeek, step 2 to Claude; the phone asked step 2 whenever step
-     1 failed or did not add up. Now there is one read, by Claude, and no
-     second request of any kind: a doubtful answer is marked, a failure said. */
-  await t('AI fallback sent the request to DeepSeek: one read, never a second step',async()=>{
+  /* There is one read, by Claude, and no second request of any kind, whatever
+     the first answer was: a doubtful answer is marked, a failure said. */
+  await t('AI fallback sent a second request: one read, never a second step',async()=>{
     for(const first of [portionTaken,{off:true,reason:'down',provider:'claude'},'not json at all']){
       plan={1:first,2:right};asked=[];
       await pg.evaluate(()=>{NAV=[];TAB='food';render()}); await read();

@@ -294,7 +294,7 @@ Each needs a test on combined data (rule E).
 - the friends list bug.
 
 **After that:**
-1. **Health → "Day strip" in a compact form (Ivan, 11 Dec, not urgent). Model: Opus.** (now a P0: docs/team/p0/today-strip.md)
+1. **Health → "Day strip" in a compact form (Ivan, 11 Dec, not urgent). Model: Opus.** (now a P0: docs/team/p0/today-strip.md, closed 21 Dec)
    - **Now:** rows (session, food against target, weigh-in, check-in) take a lot of space. Ivan: "definitely not in rows".
    - **Keep:**
      - all items, food included;
