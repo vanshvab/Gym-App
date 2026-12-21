@@ -1734,7 +1734,9 @@ searchDef('food',{
   live:function(q,show){
     if(q.trim().length<3){show('',true);return}
     if(typeof navigator!=='undefined'&&navigator.onLine===false){show(t('food.searchOffline'),true);return}
-    foodOnline(q,function(list,info){
+    /* The shop is asked what was meant, not the typo or the other keyboard
+       (domain/food.js foodShopQuery). */
+    foodOnline(foodShopQuery(q,favList().concat(ST.food.recent||[],ST.food.custom||[],FOOD_BASE)),function(list,info){
       if(!list.length&&info&&info.offDown){show(t(navigator.onLine===false?'food.searchOffline':'food.searchDown'),true);return}
       /* With suggestions on the page, an empty shop answer says nothing. */
       if(!list.length){show(FSUG?'':'У базі магазинів нічого. Спробуй інакше написати бренд чи назву, відскануй етикетку або додай свій продукт.',true);return}

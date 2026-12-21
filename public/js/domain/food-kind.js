@@ -242,6 +242,17 @@ const FOOD_KIND_RULES=[
 function foodKindText(s){
   return String(s==null?'':s).toLowerCase().replace(/[«»"“”„()\[\],.;:!?%/+*]+/g,' ').replace(/\s+/g,' ').trim();
 }
+/* What a food is cooked in, served in or poured over it — water, milk,
+   cream, oil, a sauce — names the food only when nothing before "with", "in",
+   "on" does. "Oatmeal, cooked with water" is porridge, not a bottle of water
+   (Ivan's oatmeal, 21 Dec); "Vann med kullsyre" is still water, and a
+   coffee with milk keeps its own picture (that rule is not a medium). */
+const FOOD_KIND_MEDIUM={'bottle-water':1,'milk-carton':1,'glass-of-milk':1,'cream-carton':1,'sour-cream':1,'oil-bottle':1,'butter':1,'ketchup':1};
+const FOOD_KIND_WITH=/ (with|in|on|med|i|på|на|у|в|з|із|зі|с|со) /;
+function foodKindOf(s){
+  for(let i=0;i<FOOD_KIND_RULES.length;i++)if(FOOD_KIND_RULES[i][1].test(s))return i;
+  return-1;
+}
 /* The illustration key for a food name. The name is read with its brand in
    front of it, as the app stores it ("Coop · Kjøttdeig"), and a brand rarely
    matches anything, so it does no harm; a brand that IS the food (Fjordland
@@ -249,6 +260,20 @@ function foodKindText(s){
 function foodKind(name){
   const s=foodKindText(name);
   if(!s)return'fork-and-knife';
-  for(let i=0;i<FOOD_KIND_RULES.length;i++)if(FOOD_KIND_RULES[i][1].test(s))return FOOD_KIND_RULES[i][0];
-  return'fork-and-knife';
+  const i=foodKindOf(s);
+  if(i<0)return'fork-and-knife';
+  const k=FOOD_KIND_RULES[i][0];
+  if(!FOOD_KIND_MEDIUM[k])return k;
+  /* The words before "with", or before the first comma ("Greek yogurt,
+     whole milk"): if they name a food, and not the medium itself, that is
+     what is drawn. */
+  const cut=FOOD_KIND_WITH.exec(s), heads=[];
+  if(cut)heads.push(s.slice(0,cut.index));
+  const comma=String(name).indexOf(',');
+  if(comma>0)heads.push(foodKindText(String(name).slice(0,comma)));
+  for(const head of heads){
+    const h=foodKindOf(head);
+    if(h>=0&&!FOOD_KIND_RULES[i][1].test(head))return FOOD_KIND_RULES[h][0];
+  }
+  return k;
 }
