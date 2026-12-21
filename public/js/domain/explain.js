@@ -24,7 +24,7 @@
    a short list it writes ("1.", "2.", "3."), and the ordinary small counts
    a sentence needs — "one or two sets", "a week or two". Anything larger is
    a claim about this person's training and must have come from the rules. */
-const EXPLAIN_FREE=[1,2,3];   // @source S146
+const EXPLAIN_FREE=[1,2,3];   // @source S166
 
 /* The brief for one verdict. Returns null when there is nothing numeric to
    explain, which is also the signal to keep the rules' own text. */

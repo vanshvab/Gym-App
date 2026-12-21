@@ -20,13 +20,13 @@ A new user and the owner's real Hevy history give 0 proposals and 48 h rest for 
 ## Landed in this ticket
 
 - a1 Patterns: "usual" Load only with all 28 days of history behind the week and a usual above zero
-  (`RCV_USUAL_DAYS`, S141). Before: a lifter who began 12 days earlier read "Load 303 a week against
+  (`RCV_USUAL_DAYS`, S161). Before: a lifter who began 12 days earlier read "Load 303 a week against
   your usual 60"; one back after four weeks off read "the load is your usual" against 0.
 - a2 Learn: the block length "in force" is the planned length of the latest block of the goal group
   (`lrnWeeksNow`; an ended block keeps its plan in `m.ended.planned`), not a fixed 5.
 - c6 `muscleRestInfo` kept per state (`stMemo`). Owner's 145 sessions, Node: a second home draw's
   22 muscles 110 ms → 0.2 ms; `muscleTiredness` ×5 37–91 ms → 1 ms.
-- c7 sources.md S140–S146: `LRN`, `RCV_PAIRS`/`RCV_LOOK`/`RCV_USUAL_DAYS`, `REC_HOURS`/`REC_LOOK_H`
+- c7 sources.md S140, S161–S166: `LRN`, `RCV_PAIRS`/`RCV_LOOK`/`RCV_USUAL_DAYS`, `REC_HOURS`/`REC_LOOK_H`
   (tag only in week-flow.js, another zone, at the coordinator's request), `SORE_MIN_H`/`SORE_LOOK_H`,
   `SORE_LEVELS`, `ASST_FLOOR` (new `test/assist-floor.test.js`), `EXPLAIN_FREE`. Baseline 207 → 197.
 - a4 day-ready.js comment: learning has no off switch.

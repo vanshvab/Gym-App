@@ -151,7 +151,7 @@ function bwSheet(){
    sounds, who sees your workouts) is still a sheet, over the Settings screen.
    setSheet(), appSheet(), notifSheet() and idSheet() keep their names: every
    caller, including a sheet's "‹ Settings" link, now lands on the screen. */
-const SET_SCREENS=['settings','setApp','setNotif','setId'];
+const SET_SCREENS=['settings','setApp','setNotif','setId','access','accAi','accDet'];
 const setTop=()=>NAV.length?NAV[NAV.length-1].screen:null;
 function setSheet(){
   if(SHEET)closeSheet();
@@ -240,7 +240,8 @@ function viewSettings(){
     '<button class="card idsum" onclick="appSheet()"><span class="grow" style="min-width:0">'+
     '<b>'+esc(tr('Тема, мова, одиниці'))+'</b><small>'+esc(tr(thN))+' · '+(LANGUAGE()==='en'?'English':'Українська')+' · '+esc(tr('кг'))+'</small></span>'+icon('fwd',16)+'</button>';
   /* Asked only of someone it can concern; the answer is already intimate. */
-  h+=sec('Приватне')+'<div class="card setcard">'+(typeof consentRows==='function'?consentRows():'')+(typeof researchRow==='function'?researchRow():'')+
+  /* Every permission in one place (ui/screen-access.js); the switches below stay where they are too. */
+  h+=sec('Приватне')+(typeof accSettingsRow==='function'?'<div class="k-list">'+accSettingsRow()+'</div>':'')+'<div class="card setcard">'+(typeof consentRows==='function'?consentRows():'')+(typeof researchRow==='function'?researchRow():'')+
     (SEX()==='m'?'':pillRow('Менструальний цикл',[['1','Є цикл'],['0','Немає циклу']],cycleAsked()?(hasCycle()?'1':'0'):'','setCycleS'))+
     (SEX()!=='m'&&hasCycle()&&typeof cycleWhereNote==='function'?'<p class="tiny dim" style="margin:8px 0 0">'+esc(cycleWhereNote())+'</p>'+cycleSettingsLink():'')+'</div>';
   /* Signing out and deleting the account live in one place only, the Profile screen this page opens
@@ -423,7 +424,7 @@ function logBW(){
    the year of birth (age is worked out from it, so it moves on its own) is
    changed only on request. Locked lines say so and say why, rather than
    just refusing the tap. */
-const NAME_EVERY=182, SUPPORT_MAIL='vanshvab@gmail.com';
+const NAME_EVERY=182, SUPPORT_MAIL='hello@overhuman.app';
 function nameFreeFrom(){const a=ST.profile.nameAt;return a?addDays(a,NAME_EVERY):null}
 function nameLocked(){const f=nameFreeFrom();return!!(f&&f>today())}
 function meIdentity(keep){
@@ -1055,7 +1056,7 @@ function seSave(){
   }).filter(function(en){return en.sets.length});
   if(!entries.length){toast(t('sedit.empty'),{kind:'warn'});return}
   const dur=Math.max(0,Math.round(+String(d.dur).replace(',','.')||0));
-  const out=Object.assign({},s,{date:d.date,entries:entries,note:String(d.note||'').trim(),durationMin:dur,at:Date.now()});
+  const out=Object.assign({},s,{date:d.date,entries:entries,note:String(d.note||'').trim(),durationMin:dur,at:stampAt()});
   if(/^\d{2}:\d{2}$/.test(d.time||'')){
     const st=new Date(d.date+'T'+d.time+':00').getTime();
     if(isFinite(st)){out.started=st;out.ended=st+dur*60000}

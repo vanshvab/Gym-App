@@ -40,7 +40,7 @@
    any number yet: one feeling for the whole body says nothing about which
    muscle, and no rule here was written for it.                             */
 
-const SORE_LEVELS=[1,2];   // @source S144
+const SORE_LEVELS=[1,2];   // @source S164
 
 /* The answers that stand: the newest per plan day per date. */
 function soreLogRead(){

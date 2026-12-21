@@ -20,8 +20,8 @@
    holds a muscle still inside its window) and in the workout, one row before
    the first movement of each muscle. No answer is no data, never "fresh". */
 
-const SORE_MIN_H=24;      // @source S143
-const SORE_LOOK_H=72;     /* muscles trained this recently are the ones offered */  // @source S143
+const SORE_MIN_H=24;      // @source S163
+const SORE_LOOK_H=72;     /* muscles trained this recently are the ones offered */  // @source S163
 
 /* Today's answers, newest first. */
 function soreToday(){

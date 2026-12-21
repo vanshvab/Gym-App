@@ -1,4 +1,4 @@
-/* OVERHUMAN — an assisted set never has a load of zero or less (ASST_FLOOR, S145; brains audit 21 Dec 2026)
+/* OVERHUMAN — an assisted set never has a load of zero or less (ASST_FLOOR, S165; brains audit 21 Dec 2026)
 
    On an assisted pull-up the weight logged is the help the machine gives, so the load on the body is
    the bodyweight part less the help (domain/load.js). Help at or above the lifter's own weight is a

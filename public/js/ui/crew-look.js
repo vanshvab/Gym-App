@@ -63,8 +63,8 @@ function clPhotosArrived(){
   if(typeof hydrateAvas==='function')hydrateAvas();
 }
 /* The name a person reads. An account with no name of its own has a
-   generated nickname ("masha15069916e66a"): that is an id, not a name, so the
-   letters before the hex tail are shown instead ("Masha"). */
+   generated nickname ("taras0417b9e2c5d8"): that is an id, not a name, so the
+   letters before the hex tail are shown instead ("Taras"). */
 function clName(p){
   const v=String(p.name||'').trim()||String(p.handle||'');
   const m=/^([a-z]+)[._-]?[0-9a-f]{6,}$/i.exec(v);
@@ -729,7 +729,7 @@ function invPending(){
 function invShown(){return!!invPending()}
 function invFromUrl(){
   /* The token kept by yesterday's version, moved once to where it lives now. */
-  if(ST.settings&&ST.settings.invTok){if(!ST.invite)ST.invite={k:'inv',v:ST.settings.invTok,at:Date.now(),go:false};ST.settings.invTok='';save()}
+  if(ST.settings&&ST.settings.invTok){if(!ST.invite)ST.invite={k:'inv',v:ST.settings.invTok,at:stampAt(),go:false};ST.settings.invTok='';save()}
   const q=new URLSearchParams(location.search||''), add=q.get('add'), inv=q.get('inv');
   if(add==null&&inv==null)return;
   q.delete('add');q.delete('inv');
@@ -737,11 +737,11 @@ function invFromUrl(){
   history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')+location.hash);
   if(inv!=null){
     if(!/^[0-9a-f]{32}$/.test(inv)){toast(t('crewlook.invBroken'),{kind:'warn'});return}
-    ST.invite={k:'inv',v:inv,at:Date.now(),go:false};
+    ST.invite={k:'inv',v:inv,at:stampAt(),go:false};
   }else{
     const h=String(add).trim().replace(/^@/,'').toLowerCase();
     if(!INV_HANDLE.test(h)){toast(t('crewlook.invBroken'),{kind:'warn'});return}
-    ST.invite={k:'add',v:h,at:Date.now(),go:false};
+    ST.invite={k:'add',v:h,at:stampAt(),go:false};
   }
   INVWHO=null;save();
 }

@@ -10,8 +10,8 @@
          claims an adult's year), no calorie deficit (a cut becomes maintenance),
          no coach role, no paid features, no local offers, no Claude connector;
      18  unchanged: no brief, a cut is a cut.
-   At every age AI requests go only to Anthropic (Ivan, 20 Dec): nothing is
-   sent to DeepSeek even with its old key and model still in the settings.
+   At every age AI requests go only to Anthropic: nothing is sent to any other
+   host, even with another provider's key and model in the settings.
    The ages are worked out here from today's date, by hand: a person born N
    years and one day ago is N.
 
@@ -81,8 +81,8 @@ const BRIEF=n=>({brief:{code:'vol_low_'+n,k:'info',title:'Chest',line:'Chest got
 const BRIEF_SYSTEM_MARK='may be 16 or 17 years old';
 
 (async function(){
-  const W=await H.boot({net,env:{AI_IMPORT_KEY:'sk-c',AI_IMPORT_MODEL:'claude-haiku-5-5',DEEPSEEK_API_KEY:'sk-d',DEEPSEEK_MODEL:'deepseek-flash',
-    AI_PROVIDERS:'claude,deepseek',AI_STRONG_DAY:'1000',AI_BURST_MIN:'1000',AI_BURST_HOUR:'1000'}});
+  const W=await H.boot({net,env:{AI_IMPORT_KEY:'sk-c',AI_IMPORT_MODEL:'claude-haiku-5-5',OTHER_API_KEY:'sk-o',OTHER_MODEL:'other-model',
+    AI_PROVIDERS:'claude,other',AI_STRONG_DAY:'1000',AI_BURST_MIN:'1000',AI_BURST_HOUR:'1000'}});
   const u15=W.user('fifteen','F',{bday:bdayOf(15)}), u16=W.user('sixteen','S',{bday:bdayOf(16)}),
     u17=W.user('seventeen','T',{bday:bdayOf(17)}), u18=W.user('eighteen','E',{bday:bdayOf(18)}),
     nobody=W.user('noanswer','N',{age:false}), under=W.user('underdecl','U',{decl:0,born:null});
@@ -117,7 +117,7 @@ const BRIEF_SYSTEM_MARK='may be 16 or 17 years old';
     is(r.data.text,REPLY); is(sent.length,1); is(sent[0].who,'claude');
     ok(String(sent[0].body.system||'').indexOf(BRIEF_SYSTEM_MARK)>=0,'no brief in '+JSON.stringify(sent[0].body.system));
   });
-  await t('16: no DeepSeek even when Claude is down (the answer is "down", not a call to China)',async()=>{
+  await t('16: no other host even when Claude is down (the answer is "down", not a call elsewhere)',async()=>{
     DOWN={claude:true}; const {r,sent}=await explain(u16,4); DOWN={};
     is(r.data.off,true); ok(sent.every(s=>s.who==='claude'),'went to '+sent.map(s=>s.who));
   });
@@ -179,9 +179,10 @@ const BRIEF_SYSTEM_MARK='may be 16 or 17 years old';
     const {r,sent}=await explain(u18,8); is(r.data.text,REPLY); is(sent.length,1);
     is(sent[0].body.system,undefined);
   });
-  await t('AI fallback sent the request to DeepSeek: at 18, Claude down is "down", and nothing goes elsewhere',async()=>{
+  await t('AI fallback sent the request to a host other than Anthropic: at 18, Claude down is "down", and nothing goes elsewhere',async()=>{
     DOWN={claude:true}; const {r,sent}=await explain(u18,9); DOWN={};
-    is(r.data.off,true); is(sent.map(s=>s.who),['claude']);
+    /* the backup model is Anthropic's too (Haiku → Sonnet, worker/index.js AI_FALLBACK) */
+    is(r.data.off,true); is(sent.map(s=>s.who),['claude','claude']);
   });
   await t('18: the same answer is served from the cache, the minor\'s is never',async()=>{
     const a=await explain(u18,10), b=await explain(u18,10); is(a.sent.length,1); is(b.sent.length,0); is(b.r.data.cached,true);

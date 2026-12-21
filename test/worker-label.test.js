@@ -2,8 +2,7 @@
 
    Claude Haiku reads the label, in Anthropic's documented image format; the
    read is reserved, counted and cached; nothing else reads labels (no
-   Workers AI, and since 20 Dec no DeepSeek: AI requests go only to
-   Anthropic). `step` 2, which a phone with the older script still sends, is
+   Workers AI: AI requests go only to Anthropic). `step` 2, which a phone with the older script still sends, is
    the same question and is answered from the same cache entry. Anthropic is
    replaced by a fake that answers in its own envelope and fails the way it
    does (429, 5xx, a hang). The models' real answers on Ivan's photos are in
@@ -20,9 +19,9 @@ function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
 const IMG='data:image/jpeg;base64,'+Buffer.from('a label photo').toString('base64');
 const ANSWER=JSON.stringify({basis:'g',per100:{kj:607,kcal:144,fat:4.0,sat:1.0,carbs:0,sugar:0,fiber:null,protein:27,salt:1.0},
   portion:{size:60,unit:'g',values:{kj:364,kcal:86,fat:2.4,sat:0.6,carbs:0,sugar:0,fiber:null,protein:16,salt:0.6}},name:'King Oscar Tunfisk',pack:null,confidence:{}});
-/* The live settings as they were before 20 Dec, DeepSeek's key and model
-   included: the route must send it nothing. */
-const ENV={AI_IMPORT_KEY:'sk-claude',AI_IMPORT_MODEL:'claude-haiku-5-5',DEEPSEEK_API_KEY:'sk-ds',DEEPSEEK_MODEL:'deepseek-flash',AI_PROVIDERS:'claude,deepseek'};
+/* Claude's settings, with a stray key and model for a provider the code does
+   not know named second in the order: the route must send it nothing. */
+const ENV={AI_IMPORT_KEY:'sk-claude',AI_IMPORT_MODEL:'claude-haiku-5-5',OTHER_API_KEY:'sk-other',OTHER_MODEL:'other-model',AI_PROVIDERS:'claude,other'};
 
 /* A provider fake: plan[who] is a reply text, a status number, or 'hang'.
    Any host but Anthropic is 'other' and is seen, so a stray request shows. */
@@ -45,11 +44,9 @@ function net(plan,seen){
   };
 }
 
-t('AI fallback sent the request to DeepSeek',async()=>{
-  /* Ivan, 20 Dec: «Тоді відключай, відключай DeepSeek». Step 1 of a label read
-     used to go to DeepSeek in China. Now every step goes to Anthropic, even
-     with DeepSeek's key and model still in the settings, and when Claude is
-     down nothing is sent on to anyone. */
+t('AI fallback sent the request to a host other than Anthropic',async()=>{
+  /* Every step goes to Anthropic, even with another provider's key and model
+     in the settings, and when Claude is down nothing is sent on to anyone. */
   for(const step of [1,2]){
     const seen=[];const W=await boot({net:net({claude:ANSWER},seen),env:ENV}),me=W.user('ivan');
     const r=await W.call('POST','food/label',{image:IMG,step},me);
@@ -60,7 +57,10 @@ t('AI fallback sent the request to DeepSeek',async()=>{
     const seen=[];const W=await boot({net:net({claude:bad},seen),env:ENV}),me=W.user('ivan');
     const r=await W.call('POST','food/label',{image:IMG,step:1},me);
     is(r.data.off,true,String(bad));
-    is(seen.map(s=>s.who),['claude'],'Claude '+bad+', and nobody after it: ');
+    /* A bad minute (503, 429) hands the read once to the backup model at
+       Anthropic (Haiku → Sonnet, worker/index.js AI_FALLBACK); our own
+       deadline does not. Nothing ever goes to another host. */
+    is(seen.map(s=>s.who+':'+s.body.model),bad==='hang'?['claude:claude-haiku-5-5']:['claude:claude-haiku-5-5','claude:claude-sonnet-5-5'],'Claude '+bad+', and nobody but Claude after it: ');
   }
 });
 t('the read asks Claude with an Anthropic base64 image block',async()=>{
@@ -133,8 +133,8 @@ t('bad input is 400 before any money is spent; no session is 401',async()=>{
 t('no keys: {off:"unset"}, so the phone says it cannot read labels here',async()=>{
   const seen=[];const W=await boot({net:net({},seen),env:{}}),me=W.user('ivan');
   is((await W.call('POST','food/label',{image:IMG,step:1},me)).data,{off:true,reason:'unset',provider:'claude'});
-  /* DeepSeek's key and model alone are no provider at all. */
-  const W2=await boot({net:net({},seen),env:{DEEPSEEK_API_KEY:'sk-ds',DEEPSEEK_MODEL:'deepseek-flash',AI_PROVIDERS:'deepseek'}});
+  /* An unknown provider's key and model alone are no provider at all. */
+  const W2=await boot({net:net({},seen),env:{OTHER_API_KEY:'sk-other',OTHER_MODEL:'other-model',AI_PROVIDERS:'other'}});
   is((await W2.call('POST','food/label',{image:IMG,step:1},W2.user('ivan'))).data,{off:true,reason:'unset',provider:'claude'});
   is(seen.length,0,'no request at all');
 });

@@ -157,8 +157,11 @@ export async function modRefusal(env, me) {
   return json({ error: r.action === 'ban' ? 'mod.banned' : 'mod.suspended', reason: r.reason, until: r.until, appeal: MOD_APPEAL }, 403);
 }
 
+/* OWNER_EMAIL is a Worker secret (wrangler.toml says how to set it); unset,
+   the owner is the service's own address. */
+export const OWNER_FALLBACK = 'hello@overhuman.app';
 export function isOwner(env, me) {
-  const owner = String(env.OWNER_EMAIL || '').trim().toLowerCase();
+  const owner = String(env.OWNER_EMAIL || OWNER_FALLBACK).trim().toLowerCase();
   return !!owner && !!me && String(me.email || '').toLowerCase() === owner;
 }
 

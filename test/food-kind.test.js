@@ -164,6 +164,25 @@ t('no food in the app\'s own base gets the plate, in either of its names',()=>{
   (ctx.FOOD_BASE||[]).forEach(x=>['name','en'].forEach(f=>{if(x[f]&&K(x[f])==='fork-and-knife')bad.push(x[f])}));
   if(bad.length)throw new Error(bad.join(' | '));
 });
+/* Ivan, 21 Dec: the oatmeal on his list showed a water bottle — the base
+   food's English name is "Oatmeal, cooked with water", and the water rule
+   came first. What a food is cooked in or made with names it only when the
+   words before "with", "in", "на" or the first comma name nothing. */
+t('the oatmeal shows a bowl, not a water bottle: "Oatmeal, cooked with water" in all three of its names',()=>{
+  const got=['Oatmeal, cooked with water','Вівсянка на воді, зварена','Havregrøt, kokt på vann','Oatmeal with milk'].map(K);
+  if(got.some(k=>k!=='bowl-with-spoon'))throw new Error(got.join());
+});
+t('the base\'s own oatmeal row: its picture is the bowl',()=>{
+  const o=ctx.FOOD_BASE.find(x=>x.base==='oats-c');
+  if(!o||K(o.en)!=='bowl-with-spoon')throw new Error(o&&K(o.en));
+});
+t('"Greek yogurt, whole milk" is a yoghurt, not a carton of milk',()=>{if(K('Greek yogurt, whole milk')!=='yogurt-cup')throw new Error(K('Greek yogurt, whole milk'))});
+t('what is itself the drink keeps its picture: water with bubbles, coffee with milk, tuna in water, a whole milk',()=>{
+  const want={'Vann med kullsyre':'bottle-water','Mineral water with lemon':'bottle-water','Coffee with milk':'americano-milk',
+    'Kaffe med melk':'americano-milk','Tuna, canned in water':'can-tuna','Milk, whole':'milk-carton','Melk med sjokoladesmak':'milk-carton'};
+  const bad=Object.keys(want).filter(n=>K(n)!==want[n]).map(n=>n+' -> '+K(n));
+  if(bad.length)throw new Error(bad.join('; '));
+});
 t('a name that is no food at all still gets the plate (the rules do not catch everything)',()=>{
   if(K('Xyzzy 42')!=='fork-and-knife')throw new Error(K('Xyzzy 42'));
 });

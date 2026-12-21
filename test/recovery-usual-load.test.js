@@ -9,7 +9,7 @@
        "Load 303 a week against your usual 60" — the 28 days held five days of training;
      a lifter back after four weeks off was told "the load is your usual" against a usual of 0.
 
-   Now the load is compared only when the history reaches back all 28 days (RCV_USUAL_DAYS, S141) and
+   Now the load is compared only when the history reaches back all 28 days (RCV_USUAL_DAYS, S161) and
    there is a usual to compare with; otherwise the load is not named at all — too little data is
    silence (CLAUDE.md). The rest of Patterns is untouched.
 

@@ -104,6 +104,23 @@ function importInspect(name,text){
   f.status=Object.keys(cols).length?'guess':'unknown';
   return f;
 }
+/* A workbook read with the vendored SheetJS (`X`, js/vendor/xlsx-0.18.5.min.js,
+   Apache-2.0): every sheet as rows of text, a date cell (Excel's day number
+   under a date format) as YYYY-MM-DD, so parseDay reads it with no guessing. */
+function xlsxSheets(X,bytes){
+  const wb=X.read(bytes,{type:'array',dateNF:'yyyy-mm-dd'});
+  return wb.SheetNames.map(nm=>({name:nm,
+    rows:X.utils.sheet_to_json(wb.Sheets[nm],{header:1,raw:false,blankrows:false,defval:'',dateNF:'yyyy-mm-dd'})}));
+}
+/* A workbook's tables, each looked at like a picked file. What the workbook
+   holds and is not taken rides on its first table (`left`), for the preview
+   to say. */
+function importWorkbookFiles(name,sheets){
+  const w=workbookTables(name,sheets);
+  const files=w.tables.map(tb=>importInspect(tb.name,tb.text));
+  if(files.length&&w.left.length)files[0].left=w.left;
+  return files;
+}
 function importRead(f){
   try{f.parcel=f.adapter.read(f.tbl);f.status='ready';f.err=null}
   catch(e){f.parcel=null;f.status='error';f.err=(e&&e.message)||'не вдалося прочитати'}
@@ -121,7 +138,7 @@ function importUseMapping(f,map){
   const m=settleMapping(map,f.tbl).map, cols={};
   Object.keys(m.cols).forEach(k=>{if(m.cols[k])cols[k]=m.cols[k]});
   const rec={sig:tableSig(f.tbl.head),app:String(map.app).trim().slice(0,40),kind:mapKind(m),
-             cols:cols,order:m.order||null,wUnit:m.wUnit||null,eUnit:m.eUnit||null,basis:m.basis||null,at:Date.now()};
+             cols:cols,order:m.order||null,wUnit:m.wUnit||null,eUnit:m.eUnit||null,basis:m.basis||null,at:stampAt()};
   const was={status:f.status,adapter:f.adapter,app:f.app,kind:f.kind};
   f.adapter=learnedAdapter(rec); f.app=rec.app; f.kind=rec.kind;
   importRead(f);
@@ -134,7 +151,7 @@ function learnMapping(rec){
      tombstone cannot be deleted — a delete does not travel between devices.
      This is what tells the merge that the person put this one back after
      that (syncSweepGone in data/sync.js). */
-  rec.at=Date.now();
+  rec.at=stampAt();
   ST.importMaps=[rec].concat((ST.importMaps||[]).filter(m=>m.sig!==rec.sig)).slice(0,40);
 }
 function forgetMapping(sig){

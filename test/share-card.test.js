@@ -13,6 +13,8 @@
         (1, 1.5, 3, 7, 18 — one / few / many / other), fits the fact card in
         every format: the longest Ukrainian noun is the one that would spill;
      4. a card without a photo has the page colour at its edge (no stray fill);
+     4a. the week card (Competition → Share, 21 Dec): three styles, three shapes, the items
+        switched on and off, four weeks — nothing past the margins, rank only for places 1–3;
      5. Share hands the system share sheet ONE PNG file; where the phone cannot
         share files the picture is saved instead; a cancelled share saves nothing;
      6. the fun fact's pictures are files (public/img/things, Ivan's, to come):
@@ -206,6 +208,74 @@ const OPEN="NAV=[];beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));"+
         ok(/^overhuman-.*\.png$/.test(dl.suggestedFilename()),'saved as '+dl.suggestedFilename());
       });
     }
+    /* The week card (Competition → Share, Ivan 21 Dec, and his check before it shipped: «чи все адекватно
+       розміщується на всіх варіантах… чи текст всюди влазить… чи зберігаються відступи… чи не вилазить
+       нічого за шейпи»). Every style in every shape, with every item on, every item off and each one left
+       out alone, over five weeks that push the layout: 0 % and 158 %, places 1, 2, 3 and 6, a week across
+       two months and one across the new year, four-digit sets, two-digit workouts, ±1260 % against the
+       usual week, no records and 28. The card notes the ink box of everything it draws (cv.shareBoxes,
+       by block); here, for every card:
+         - the picture is the shape's size, and no text was cut or placed past the margins;
+         - the frame: the ink touches the frame line on the left, right, top and bottom and never
+           crosses it — the same 28 pt from every edge (the top may rise 4 pt for a breve: Й, Ї);
+         - the head is above everything and the foot (logo, address) under everything, the address on
+           the frame's bottom and right lines;
+         - no two blocks overlap or come closer than 6 pt (the ring and the numbers included). */
+    const WEEKS=[
+      {pct:43,place:1,usual:'plan',from:'2026-12-14',to:'2026-12-20',sets:[61,141],ses:[3,6],vs:126,recs:11},
+      {pct:0,place:2,usual:'usual',from:'2026-11-30',to:'2026-12-06',sets:[0,141],ses:[0,6],vs:-100,recs:0},
+      {pct:158,place:3,usual:'plan',from:'2026-12-28',to:'2027-01-03',sets:[223,141],ses:[12,14],vs:1260,recs:28},
+      {pct:100,place:6,usual:'usual',from:'2026-10-26',to:'2026-11-01',sets:[141,141],ses:[10,10],vs:-95,recs:1},
+      {pct:131,place:1,usual:'plan',from:'2026-09-28',to:'2026-10-04',sets:[1248,950],ses:[14,9],vs:null,recs:3}];
+    await t(tag+': the week card — 3 styles × 3 shapes × 8 sets of items × 5 weeks: size, frame, head and foot, no overlap',async()=>{
+      const r=await P.page.evaluate(async WEEKS=>{
+        await shareCpIcon();
+        try{await Promise.all(['800 40px Unbounded','700 20px Unbounded','500 14px Onest','700 14px Onest','800 14px Onest','600 14px Onest'].map(f=>document.fonts.load(f)))}catch(e){}
+        const shows=[{}].concat(SHARE_CP_ITEMS.map(k=>({[k]:false})),[Object.fromEntries(SHARE_CP_ITEMS.map(k=>[k,false]))]);
+        const SIZE={story:[360,640],post:[360,450],square:[360,360]}, M=SHARE_CP_M, bad=[];let n=0;
+        for(const style of SHARE_CP_STYLES)for(const fmt of Object.keys(SIZE))for(const show of shows)for(const d of WEEKS){
+          const cv=shareCanvas({kind:'compete',style,fmt,show,d});n++;
+          const W=SIZE[fmt][0], H=SIZE[fmt][1], B=cv.shareBoxes||[], e=[];
+          if(cv.width!==W*SHARE_SCALE||cv.height!==H*SHARE_SCALE)e.push('size '+cv.width+'×'+cv.height);
+          (cv.shareOverflow||[]).forEach(x=>e.push('past the margin: '+x));
+          (cv.shareCut||[]).forEach(x=>e.push('cut: '+x));
+          if(!B.length)e.push('no boxes noted');
+          else{
+            const x0=Math.min(...B.map(b=>b.x0)),x1=Math.max(...B.map(b=>b.x1)),y0=Math.min(...B.map(b=>b.y0)),y1=Math.max(...B.map(b=>b.y1));
+            const f=v=>Math.round(v*10)/10;
+            if(Math.abs(x0-M)>1.5)e.push('left '+f(x0));
+            if(Math.abs(W-M-x1)>1.5)e.push('right '+f(W-x1));
+            if(y0<M-4||y0>M+1.5)e.push('top '+f(y0));
+            if(Math.abs(H-M-y1)>1.5)e.push('bottom '+f(H-y1));
+            const blk={};B.forEach(b=>{const u=blk[b.b]||(blk[b.b]={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9});u.x0=Math.min(u.x0,b.x0);u.y0=Math.min(u.y0,b.y0);u.x1=Math.max(u.x1,b.x1);u.y1=Math.max(u.y1,b.y1)});
+            const names=Object.keys(blk);
+            if(blk.head&&blk.foot){
+              /* the foot (the address, and the logo in A) sits on the frame's right and bottom lines */
+              if(Math.abs(W-M-blk.foot.x1)>1.5||Math.abs(H-M-blk.foot.y1)>1.5)e.push('the foot is off the frame '+[blk.foot.x1,blk.foot.y1].map(f).join('/'));
+              if(Math.abs(blk.head.x0-M)>1.5||blk.head.y0>M+1.5)e.push('the head is off the frame '+[blk.head.x0,blk.head.y0].map(f).join('/'));
+            }
+            if(!blk.head||!blk.foot)e.push('no head or foot: '+names.join(','));
+            else names.forEach(k=>{if(k==='head'||k==='foot')return;
+              if(blk[k].y0<blk.head.y1+6)e.push(k+' under the head by '+f(blk.head.y1-blk[k].y0));
+              if(blk[k].y1>blk.foot.y0-6)e.push(k+' into the foot by '+f(blk[k].y1-blk.foot.y0))});
+            for(let i=0;i<names.length;i++)for(let j=i+1;j<names.length;j++){const a=blk[names[i]],b=blk[names[j]];
+              const gx=Math.max(a.x0,b.x0)-Math.min(a.x1,b.x1), gy=Math.max(a.y0,b.y0)-Math.min(a.y1,b.y1);
+              if(gx<6&&gy<6)e.push(names[i]+'/'+names[j]+' '+(gy<0&&gx<0?'overlap':'closer than 6 pt ('+f(Math.max(gx,gy))+')'))}
+          }
+          if(e.length)bad.push(style+'/'+fmt+' '+JSON.stringify(show)+' '+d.pct+'%#'+d.place+' '+d.from+': '+e.join(', '));
+        }
+        return{n,bad};
+      },WEEKS);
+      ok(r.n===3*3*8*WEEKS.length,'drew '+r.n+' cards');
+      ok(!r.bad.length,r.bad.length+' of '+r.n+' cards are off: '+r.bad.slice(0,8).join(' | '));
+    });
+    await t(tag+': the week card shows a rank only for places 1–3, and not when switched off',async()=>{
+      const r=await P.page.evaluate(()=>{
+        const d={pct:43,place:4,usual:'plan',from:'2026-12-14',to:'2026-12-20',sets:[61,141],ses:[3,6],vs:126,recs:11};
+        return{four:shareCpBits({d,show:{}}).rank,two:shareCpBits({d:Object.assign({},d,{place:2}),show:{}}).rank,
+          off:shareCpBits({d:Object.assign({},d,{place:1}),show:{rank:false}}).rank}});
+      ok(r.four===false&&r.two===true&&r.off===false,'rank shown: '+JSON.stringify(r));
+    });
     await t(tag+': no page errors',async()=>ok(P.clean(),P.errors.join(' | ')));
     await P.close();
   }

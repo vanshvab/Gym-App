@@ -126,7 +126,6 @@ Free plan: 3 repos, 25k nodes, 10 PR reviews a month. The index refreshes on its
   - aiCall sends everything as one user message, with no `system` and no `cache_control`;
   - measure the static part of each prompt (coach, swap, weekly, import, supp lookup, body-ai);
   - where it is at least 1024 tokens (Sonnet) / 2048 (Haiku) and repeats, move it into `system` with `cache_control: ephemeral`;
-  - for DeepSeek, keep the static part first (its cache works on the prompt prefix);
   - test: the second identical call reports cache_read_input_tokens > 0;
   - the ai_cache response cache stays as it is.
 - **Ponytail:** not in the plugin catalogue or the connector registry, not in December either. Waiting for a link from Ivan.

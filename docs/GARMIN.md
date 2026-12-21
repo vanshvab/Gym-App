@@ -7,7 +7,7 @@ Code: `worker/garmin.js` (server), `public/js/ui/screen-garmin.js` (screen and s
 
 | | Starter Access (everyone) | Personal API (listed accounts only) |
 |---|---|---|
-| Who | any signed-in account | the accounts on `GARMIN_PERSONAL_EMAILS` (comma-separated; `GARMIN_OWNER_EMAIL` is the fallback; default `vanshvab@gmail.com`), each with its own key, token and records; every other account gets **403** on the server |
+| Who | any signed-in account | the accounts on `GARMIN_PERSONAL_EMAILS` (comma-separated; `GARMIN_OWNER_EMAIL` is the fallback; default `hello@overhuman.app`; set as a Worker secret), each with its own key, token and records; every other account gets **403** on the server |
 | Auth | OAuth2 + PKCE (S256), state, one-time | a personal key made on Garmin Connect Web → 24-hour access token (no refresh token: a new token is asked for with the key) |
 | Data | **push**: Garmin POSTs summaries to our webhooks as the watch syncs; no history, no pull | **pull**: on request (Owner panel) and once a day by the cron |
 | Records | `source_type = 'garmin_starter'` | `source_type = 'garmin_personal'` |
@@ -29,7 +29,7 @@ Vars (`wrangler.toml`, both `[vars]` and `[env.legacy.vars]`):
 | Name | Default |
 |---|---|
 | `GARMIN_STARTER_MAX_ACTIVE_USERS` | `900` |
-| `GARMIN_PERSONAL_EMAILS` | `vanshvab@gmail.com` — add more, comma-separated; the first sees the Starter capacity |
+| `GARMIN_PERSONAL_EMAILS` | a Worker secret (`npx wrangler secret put GARMIN_PERSONAL_EMAILS`, both deploys) — comma-separated; the first sees the Starter capacity |
 | `GARMIN_PERSONAL_TOKEN_URL` | optional — default Garmin's documented token endpoint |
 | `GARMIN_PERSONAL_API_BASE` | optional — default `https://personal.connectapi.garmin.com` |
 | `GARMIN_PERSONAL_PATHS` | optional, replaces the defaults (`PERSONAL_PATHS` in worker/garmin.js) — JSON, e.g. `{"activities":"/…?start={from}&end={to}","sleep":"/…?startDate={fromDate}&endDate={toDate}","hrv":"…","dailies":"…","stress":"…"}`; `{from}`/`{to}` are epoch seconds, `{fromDate}`/`{toDate}` are YYYY-MM-DD |

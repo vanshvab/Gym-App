@@ -136,6 +136,23 @@ function save(){
   for(const f of SAVE_HOOKS.after){try{f(ok)}catch(e){}}
   return ok;
 }
+/* When the person decided something: the one clock every decision's `at`
+   is read from (data/sync.js merges a stamped record by it, the newer whole).
+   Strictly increasing on this device: two decisions never share a stamp, so
+   the later is always the newer. Date.now() alone is not: "back to auto"
+   right after marking a plan day landed in the same millisecond 11 times in
+   20 on CI, the merge then had no newer decision and kept the mark
+   (goal-minor-plan-mark B7, 21 Dec). The last stamp is kept in ST.cloud —
+   this phone's own part of the state, never synced — so a clock set back
+   after a reload cannot hand out a stamp older than one already given; the
+   save that follows every decision writes it. */
+let STAMP_LAST=0;
+function stampAt(){
+  const c=ST&&ST.cloud&&typeof ST.cloud==='object'?ST.cloud:null;
+  const t=Math.max(Date.now(),STAMP_LAST+1,(c&&+c.stampAt||0)+1);
+  STAMP_LAST=t; if(c)c.stampAt=t;
+  return t;
+}
 
 /* ---------- reads kept between draws ----------
    A screen asks the same heavy question many times in one draw and again on

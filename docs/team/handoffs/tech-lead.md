@@ -2,6 +2,20 @@
 
 Area: architecture, worker/API, sync, CI, `scripts/ship.sh` and the merge queue (`docs/team/areas.md`).
 
+## 21 Dec — a backup Claude model on a bad minute (Ivan: «як бекап, якщо один перестає працювати, його підхоплює інший», «роби те, що доступно і не перешкоджає, не ламає закон»)
+- Tier 1 only, same provider: `AI_FALLBACK` in `worker/index.js` (Haiku 5.5 → Sonnet 5.5, Sonnet 5.5 → Haiku 5.5), once per call, in `aiAsk` and `aiAskImage`. Triggers: 529, any 5xx, Anthropic's 429, a network failure (`aiTransient`). Not: 4xx, key/credit faults, our ceilings, our own deadline (sent, usually billed, and a second wait overruns the phone's 30 s).
+- Money: `aiRetake` re-reserves the call's ONE `ai_calls` row at the backup's price and tier and re-runs `aiRoom` + the abuse guard; refused → generic `down`, row restored. Settled at the model that answered.
+- Body fat: `AI_NO_FALLBACK` = `bodyfat_photo`; body-ai.js (zone ai) keeps its own Sonnet, Sonnet, Opus plan; busy everywhere → `bodyai.down`.
+- Anthropic's server-side `fallbacks` (refusals) not used: every aiAsk route is Haiku 5.5, which has none.
+- Test: `test/worker-ai-fallback.test.js` (17); worker-ai / worker-label / age-16 assertions now expect the backup call (still Anthropic only).
+- Open, other zones: `public/privacy.html` (interface) names "Claude Haiku" for the Haiku features — Sonnet may now answer on a bad minute (same recipient, Anthropic); `worker/moderation.js` (body) has its own direct Haiku call with no backup.
+
+## 21 Dec — legal fixes (Ivan: «Так, запускай» to «Запустити юридичні виправлення? …»)
+- #264 (724a57d3b): `worker/retention.js` on the existing 15-minute cron deletes rows past the periods privacy.html states — `ai_cache` 30 days (or the longer configured cache window), expired `sessions`, `login_codes` after a day (the daily limits read 24 h), `account_erase` a day after expiry, `ai_minor_log` 90 days, `compete_plan` past `COMPETE_BACK_DAYS`. Test: `test/worker-retention.test.js` (a row either side of each period through the real `scheduled()`). A new table with a stated period gets a line there and a pair of rows in the test.
+- #270 (ae2925f30): `OWNER_EMAIL` and `GARMIN_PERSONAL_EMAILS` are Worker secrets, not vars (both deploys; unset → hello@overhuman.app). The date-of-birth letter goes to hello@overhuman.app.
+- #276: privacy.html / terms.html, both languages — Anthropic's processor role and transfer basis with links to its terms, the weekly summary's health data named, periods listed, partner offers marked as not yet available.
+- Open (with the coordinator): the AI consent wording v2 and its re-ask at the next AI use are drafted, not shipped (waits for Ivan's look); the fixture rename is prepared, not shipped.
+
 ## An account's data never goes into another account (20 Dec, Ivan: «Так» to «Дані акаунта ніколи не переходять в інший акаунт … Записи, зроблені без входу, ідуть у перший акаунт … Переносити дані можна тільки експортом»)
 - Was: sign-out kept A's whole state on the phone; signing in as B set rev 0, so syncPull took the "fresh device" merge, joined A's records into B's copy and pushed them into B. syncKeepHistory / syncGuardPush defended A's history and decisions on B's behalf.
 - Now (`data/sync.js`): `CL().owner` (account id, '' = nobody; undefined = pre-rule phone, owner = signed-in user) and `CL().ownerName`. `syncLeave()` before sign-out sends A's changes and refuses ('unsynced' offline, 'onlyHere' no account copy, 'workout' a workout running) with a toast; then `authForget` → `syncStartOver('')`: blank state, keeps lang/theme/onboard/invite/email, drops CL().hist/dec/synced/consent. `syncArrive(user)` in `authLanded`: nobody's state goes into the first account by the normal merge; another account's state is set aside only if `syncSettled()` (rev + hash match), else the sign-in is refused ('other', `authRefuse` logs the new token out). The 401 handler (api.js) writes the owner before dropping the user. Account deletion keeps the data on the phone, owner ''.
@@ -128,19 +142,18 @@ Area: architecture, worker/API, sync, CI, `scripts/ship.sh` and the merge queue 
 
 ## 14 Dec night — import reader thinks its budget away (Ivan: «Не розпізнає навіть звичайний текст з аі»)
 - **Cause** (found by the import agent, b32abd2b, verified here against the docs): `aiCall` never switched thinking
-  off. Claude Haiku 5.5 runs adaptive thinking by default and DeepSeek's thinking mode is on by default; the thinking
+  off. Claude Haiku 5.5 runs adaptive thinking by default; the thinking
   is paid out of `max_tokens`, so the 6000-token `IMP.maxTokens` came back with no JSON → `{off, reason:'shape'}`.
 - **Fix** (`worker/index.js`): `AI_NO_THINK = ['import']` — every `aiAsk` of kind `import` (the program/workout
-  reader and the CSV column mapper) sends `thinking:{type:'disabled'}` to both providers. Haiku 5.5 accepts it at
+  reader and the CSV column mapper) sends `thinking:{type:'disabled'}`. Haiku 5.5 accepts it at
   effort high or below (we send none: default medium). Other kinds are unchanged. `IMP.maxTokens` unchanged.
 - **Label reader, step 2**: `aiCallImage` sent `temperature: 0` to Claude; Haiku 5.5 refuses any non-default
-  temperature with a 400 on every request, so it is gone (DeepSeek's step keeps it).
+  temperature with a 400 on every request, so it is gone.
 - **Tests**: the stand-ins in `test/worker-import.test.js` and `test/worker-label.test.js` now behave like the models
   (think unless switched off and spend `max_tokens`; Claude 400s on sampling params). New: the pasted AI-chat program
   is read; a contract check in `test/worker-ai.test.js`. Both mutations (no `think`, `temperature` back) turn them red.
 - **Open**: other kinds (coach, swap, weekly, supp, explain) still think on Haiku 5.5 with `AI_MAX_TOKENS` 600 —
-  worth measuring; not changed (not asked). DeepSeek docs host is blocked here: its switch is taken from the repo's
-  existing, cited use in `aiCallImage`.
+  worth measuring; not changed (not asked).
 
 ## Next, in order (13 Dec)
 0. Run the queue where nothing stops it: a GitHub Actions workflow (or one long-lived session) as the holder, with sessions only submitting. Needs a token that may push to `main` and a runner with Chrome; until then every holder is a chat.

@@ -352,7 +352,7 @@ function learnDecide(k,choice){
   const r=learnOne(k); if(!r)return false;
   if(choice==='accept'&&r.propose==null)return false;
   const L=learnState();
-  const rec={choice,n:r.n,from:r.inForce,at:Date.now()};
+  const rec={choice,n:r.n,from:r.inForce,at:stampAt()};
   if(choice==='accept')rec.v=r.propose;
   L.dec[r.key]=rec;
   return save();

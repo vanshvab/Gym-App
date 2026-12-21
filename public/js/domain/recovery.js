@@ -23,9 +23,9 @@ const RCV_KEYS=['sleep','hrv','rhr','bb','stress','steps'];
 /* Which way is better: +1 higher, −1 lower. */
 const RCV_BETTER={sleep:1,hrv:1,rhr:-1,bb:1,stress:-1,steps:1};
 const RCV_SPAN={day:1,week:7,month:30,q:90};
-const RCV_PAIRS=5;                 // days in each group before two groups are compared  @source S141
-const RCV_LOOK=90;                 // days a pattern is looked for in  @source S141
-const RCV_USUAL_DAYS=28;           // the days a week's load is held against, all with history  @source S141
+const RCV_PAIRS=5;                 // days in each group before two groups are compared  @source S161
+const RCV_LOOK=90;                 // days a pattern is looked for in  @source S161
+const RCV_USUAL_DAYS=28;           // the days a week's load is held against, all with history  @source S161
 /* What a finding counts as more than noise, each named so it can be checked
    against its row (audit F21: about 40 of them were written inline). The
    readings themselves are judged by the one rule in domain/activities.js.

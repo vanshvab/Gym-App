@@ -33,12 +33,12 @@
 
 /* The kinds a window can be, worst to best, so a later rule can override an
    earlier one without the caller caring about order. */
-const MW_RANK={off:-2,avoid:-1,none:0,ok:1,good:2,best:3};
+const MW_RANK={off:-2,avoid:-1,none:0,ok:1,good:2,best:3};  // @source S142
 
 /* The person names the anchors; the app proposes everything between them.
    Asking "when do you have breakfast" is a question someone can answer
    without thinking; asking them to design a feeding schedule is not. */
-const MW_DEFAULTS={
+const MW_DEFAULTS={  // @source S142
   on:false,         /* off until asked for: an unexplained colour is noise */
   breakfast:true,   /* false = skips it, and the day starts at `first` anyway */
   first:8*60,       /* the first meal, in minutes from midnight */
@@ -166,23 +166,23 @@ function mwMeals(st,n){
    if the only colliding meal is one of those it is left where it is,
    because a plan that quietly overrides what somebody told it is worse
    than one that overlaps for an hour. */
-const MW_PRE=90;       /* before the session */
-const MW_SESSION=75;   /* how long a session is assumed to run */
+const MW_PRE=90;       /* before the session  @source S142 */
+const MW_SESSION=75;   /* how long a session is assumed to run  @source S142 */
 /* Getting out of the gym, home, and something hot on a plate. The session
    ending is not the meal starting: showered, travelled, and either cooking
    or reheating is half an hour at the very least, and marking the hour the
    last set finishes told people to eat at a time they were on a bus. Every
    "after training" hour and every meal moved to after a session is measured
    from the end of the session PLUS this, so the two cannot drift apart. */
-const MW_HOME=30;
+const MW_HOME=30;  // @source S142
 const MW_AFTER=MW_SESSION+MW_HOME;   /* earliest a meal can really happen */
 /* Protein in one sitting at which the meal stops being a meal and becomes a
    challenge. Not a physiological ceiling — there is none, and this file says
    so where it matters — but 60 g is ten eggs or 460 g of cottage cheese, and
    a plan built on sittings like that is a plan that gets abandoned by
    Wednesday. 50 g is the size it aims for when it suggests splitting. */
-const MW_HEAVY_MEAL=60, MW_EASY_MEAL=50;
-const MW_MINGAP=120;   /* meals no closer together than this */
+const MW_HEAVY_MEAL=60, MW_EASY_MEAL=50;  // @source S142
+const MW_MINGAP=120;   /* meals no closer together than this  @source S142 */
 function mwClearTraining(st,plan){
   const t=st.train;
   if(t==null||!isFinite(t)||plan.length<3)return plan;
@@ -266,8 +266,8 @@ const MW_TIPS={
      oats, dry                   60 g carbohydrate
      banana                      23 g carbohydrate (a medium one about 27 g)
      bread                       49 g carbohydrate                          */
-const MW_P100={chicken:31,egg:12.6,curd:13,yog:10,whey:80};
-const MW_C100={rice:28,oats:60,banana:23,bread:49};
+const MW_P100={chicken:31,egg:12.6,curd:13,yog:10,whey:80};  // @source S142
+const MW_C100={rice:28,oats:60,banana:23,bread:49};  // @source S142
 /* Rounded the way a person serves it: to 10 g for a weighed food, to a
    whole one for a thing you count. */
 const mwServe=g=>Math.max(10,Math.round(g/10)*10);
@@ -644,7 +644,7 @@ function mealAdvice(opt){
 /* The gaps that run long. Five waking hours without protein is the thing
    worth seeing on a timeline; it is also the only "warning" here that is
    about muscle rather than about sleep. */
-const MW_LONG=5*60;
+const MW_LONG=5*60;  // @source S142
 function mealGaps(log,date,opt){
   const st=mwState();
   if(!mwOn())return [];
@@ -664,7 +664,7 @@ function mealGaps(log,date,opt){
    near, in minutes from midnight. The screen and the scheduler both read
    this, so a reminder can never point at an hour the timeline did not mark.
    `near` is generous on purpose — a meal half an hour off plan is on plan. */
-const MW_NEAR=75;
+const MW_NEAR=75;  // @source S142
 function mealReminders(log,date,opt){
   if(!mwOn())return [];
   const st=mwState();

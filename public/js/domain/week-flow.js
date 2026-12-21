@@ -12,7 +12,7 @@
    A day is "done" when a session of this plan, this week and this day index
    exists (meso.js, dayDone) — the order they were trained in does not matter. */
 
-const REC_HOURS=48;   /* a muscle trained this recently is still recovering */  // @source S142
+const REC_HOURS=48;   /* a muscle trained this recently is still recovering */  // @source S162
 
 /* The moment a session was trained: when it was finished, else its date. */
 function sessMs(s){
@@ -36,7 +36,7 @@ function sessMuscles(s){
    call is made when the week is drawn; REC_HOURS stands in only where it is
    not loaded at all. */
 const restH=k=>typeof muscleRestH==='function'?muscleRestH(k):REC_HOURS;
-const REC_LOOK_H=72;  /* no muscle is held longer than this */  // @source S142
+const REC_LOOK_H=72;  /* no muscle is held longer than this */  // @source S162
 /* Muscles still recovering now, from any plan: a tired muscle is tired
    whichever plan tired it. Only muscles trained in the last 72 h are asked
    about, so the learned figure is worked out for a handful, not for all. */
@@ -120,7 +120,7 @@ function endWeek(m,w){
     }));
   }
   m.skip=m.skip||{};
-  m.skip[w]={days:S.days,mus:S.mus,prev,at:Date.now()};
+  m.skip[w]={days:S.days,mus:S.mus,prev,at:stampAt()};
   closeWeek(m,w);
   return true;
 }
