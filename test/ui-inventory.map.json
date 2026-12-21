@@ -4215,6 +4215,48 @@
   "block": "loc",
   "view": "як є"
  },
+ "log mini hint|button|Add a mini-set": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "mini-sets",
+  "view": "новий"
+ },
+ "log mini hint|button|Got it": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "mini-sets",
+  "view": "новий"
+ },
+ "log mini|button|Mini-set #: #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "mini-sets",
+  "view": "новий"
+ },
+ "log mini|button|Remove mini-set #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "mini-sets",
+  "view": "новий"
+ },
+ "log mini|textbox|Mini-set # reps": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "mini-sets",
+  "view": "новий"
+ },
+ "log mini|textbox|Mini-set # weight": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "mini-sets",
+  "view": "новий"
+ },
  "log|button|Add exercise": {
   "tab": "train",
   "mode": "gym",
