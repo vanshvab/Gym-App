@@ -16,8 +16,8 @@
      sleep  a short night (under 6 h, or 90 min under the person's own
             median; S40), or under 7 h AND under their own mean − 1 SD (S02).
    Each needs at least 14 of the 30 nights before (READ_BASE_MIN): fewer is
-   too few to call anything usual, and then nothing is said. With learning
-   switched off nothing is said either.
+   too few to call anything usual, and then nothing is said. (Learning has
+   had no off switch since 7 Dec 2026, so nothing here reads one.)
 
    The numbers behind every hint come back with it, so the logger can say
    why in figures ("HRV 41 ms, your usual 55 ms") instead of asserting it. */
