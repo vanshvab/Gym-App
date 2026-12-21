@@ -181,7 +181,8 @@ const BRIEF_SYSTEM_MARK='may be 16 or 17 years old';
   });
   await t('AI fallback sent the request to a host other than Anthropic: at 18, Claude down is "down", and nothing goes elsewhere',async()=>{
     DOWN={claude:true}; const {r,sent}=await explain(u18,9); DOWN={};
-    is(r.data.off,true); is(sent.map(s=>s.who),['claude']);
+    /* the backup model is Anthropic's too (Haiku → Sonnet, worker/index.js AI_FALLBACK) */
+    is(r.data.off,true); is(sent.map(s=>s.who),['claude','claude']);
   });
   await t('18: the same answer is served from the cache, the minor\'s is never',async()=>{
     const a=await explain(u18,10), b=await explain(u18,10); is(a.sent.length,1); is(b.sent.length,0); is(b.r.data.cached,true);
