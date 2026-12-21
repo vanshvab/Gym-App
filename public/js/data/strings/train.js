@@ -1,9 +1,6 @@
 /* OVERHUMAN — keyed text for the workout logger, exercises and programs.
    English first, Ukrainian beside it (core/lang.js). */
 strings('train',{
-  /* the finish sheet's "next week" rows: why a muscle's sets did not move (domain/meso.js applyFeedback) */
-  fbWeekDone: ["this week's added sets were already given on an earlier day", 'сети цього тижня вже додано на попередньому дні'],
-  fbNoSlot:   ["no day of the plan trains this muscle — nothing to add to", 'жоден день плану не тренує цей мʼяз — нема куди додати'],
   /* the logger's totals row in the app bar (logBarHtml) */
   lbMin:     ['Collapse workout', 'Згорнути тренування'],
   lbTime:    ['Time', 'Час'],
@@ -123,6 +120,9 @@ strings('train',{
   musSum:       {en:{one:'{d} of {n} set done', other:'{d} of {n} sets done'},
                  uk:{one:'Зроблено {d} з {n} сету', few:'Зроблено {d} з {n} сетів', many:'Зроблено {d} з {n} сетів', other:'Зроблено {d} з {n} сету'}},
   musDone:      ['{d} of {p} today', '{d} з {p} сьогодні'],
+  /* the finish sheet's "next week" rows: why a muscle's sets did not move (domain/meso.js applyFeedback) */
+  fbWeekDone: ["this week's added sets were already given on an earlier day", 'сети цього тижня вже додано на попередньому дні'],
+  fbNoSlot:   ["no day of the plan trains this muscle — nothing to add to", 'жоден день плану не тренує цей мʼяз — нема куди додати'],
   /* the diet's hold on set additions (dietSetsRule, domain/nutrition.js) */
   dietHold:       ['Hard cut: no sets added', 'Жорсткий дефіцит: сети не додаються'],
   dietHoldDeficit:['You eat about {n} kcal a day less than you burn. Past 500 the plan keeps your sets where they are and adds none until the deficit is smaller.', 'Ти їси приблизно на {n} ккал на день менше, ніж витрачаєш. Понад 500 план тримає сети як є і не додає нових, доки дефіцит не зменшиться.'],
