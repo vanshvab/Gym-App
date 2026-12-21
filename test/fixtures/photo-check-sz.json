@@ -343,12 +343,6 @@
    "was": "Front_Barbell_Squat",
    "note": "a front squat, the bar never goes overhead"
   },
-  "s_walking_lunge": {
-   "photo": null,
-   "verdict": "removed",
-   "was": "Bodyweight_Walking_Lunge",
-   "note": "hands on the hips, no dumbbells; this movement is the walking lunge with a dumbbell in each hand"
-  },
   "s_smith_machine_split_squat": {
    "photo": null,
    "verdict": "removed",

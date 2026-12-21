@@ -3,24 +3,24 @@
    on between leaving and coming back, so the record is written by the app
    itself (navigation, a stopped scroll) and read by the app itself at start.
 
-   The nine cases, as flows.md writes them. Until "Health" exists (T09) the
-   cold tab is the gym, the app's start page today; the cases say "the cold
-   tab" and check RESUME_COLD_TAB's value, 'train', written out here by hand.
+   The nine cases, as flows.md writes them. The cold tab is Health, the first
+   tab (Ivan, 11 Dec), written out here by hand; a workout left open still
+   opens the logger on the gym tab, 'train'.
 
    Case 3 uses the folder form of Programs: of the screens that keep what is
    typed in a draft, it is one drawn as a screen of its own. The portion
    screen named in flows.md keeps no draft yet (🍽, food tracker). */
 const {boot,must}=require('./probe.js');
 const T0=Date.parse('2026-12-07T14:00:00+01:00');
-const MIN=60000, COLD='train';
+const MIN=60000, COLD='health';
 let pass=0,fail=0;
 function t(n,f){return Promise.resolve().then(f).then(function(){console.log('PASS '+n);pass++},function(e){console.log('FAIL '+n+': '+e.message);fail++})}
 function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error(m+': got '+x+', expected '+y)}
 
 (async function(){
-  /* The classic design, whose cold tab is the gym: the new design is everyone's default since
-     14 Dec and its cold tab (Health) is held by test/resume-tabs.test.js. newDesignAll: the
-     person's own switch, never moved back on a reload. */
+  /* One design for everyone since 15 Dec (Ivan: «старого дизайну не повинно бути взагалі ні в
+     кого»): the account still carries newDesign false from the days of the switch, and that
+     changes nothing — the cold tab is Health. */
   const P=await boot({lang:'uk',seed:'lifter',clock:new Date(T0).toISOString(),page:{viewport:{width:390,height:664},timezoneId:'Europe/Oslo'},
     state:'ST.settings.newDesign=false;ST.settings.newDesignAll=1;'});
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 1 failed');process.exit(1)}
@@ -66,12 +66,16 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
   };
 
   try{
-    await t('the cold tab is the gym until Health exists',async function(){
-      eq(await pg.evaluate(function(){return RESUME_COLD_TAB}),COLD,'RESUME_COLD_TAB');
+    await t('the cold tab is Health, the first tab; a workout opens on the gym tab',async function(){
+      eq(await pg.evaluate(function(){return [TABS[0].id,RESUME_COLD_TAB]}),[COLD,'train'],'first tab, gym tab');
     });
 
     await t('1. nothing recorded -> the cold tab, at the top',async function(){
       await fresh();
+      /* the leaving page's pagehide records where it was; take that away before the app's scripts
+         run, so the start really finds nothing (until 15 Dec the gym was both that place and the
+         cold tab, and this case could not tell them apart) */
+      await pg.addInitScript(function(){try{if(!sessionStorage.getItem('resume-none')){sessionStorage.setItem('resume-none','1');localStorage.removeItem('overhuman.ui')}}catch(e){}});
       await reload(T0+5*MIN);
       const w=await where();
       eq([w.tab,w.nav,w.y,w.sheet],[COLD,[],0,false],'place');

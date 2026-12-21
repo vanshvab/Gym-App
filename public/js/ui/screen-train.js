@@ -100,24 +100,20 @@ function viewTrainBody(m){
 
   /* The rest of the training section as one grouped list, each row with what
      is behind it: an icon, the name and a line from the data. */
-  /* the new design: the history strip moves here from More, between the days and Manage (ia.md 3.1) */
-  if(ndOn())h+=historyStrip();
+  /* the history strip, between the days and Manage (ia.md 3.1) */
+  h+=historyStrip();
   h+=trainManage(m,w);
   h+=garminSendBlock(m,w);           // a block of its own: ui/garmin-send.js
   return h;
 }
 function trainManage(m,w){
   const sets=m.days.reduce((a,d,i)=>a+d.slots.reduce((b,_,si)=>b+plannedSets(m,i,si,w),0),0);
-  const own=(ST.customEx||[]).length, last=(typeof acts==='function'?acts():[])[0];
-  const what=last?tr((ACT[last.type]||ACT.other).n):'';
+  const own=(ST.customEx||[]).length;
   return'<div id="trainmanage"><div class="sectitle">'+esc(t('train.manage'))+'</div>'+uiList([
     uiRow({pic:uiPic('meso'),label:'План і обʼєм',onclick:"go('mesoEdit',{id:'"+m.id+"'})",chev:true,rawSub:true,
       sub:t('train.planLine',{n:sets,name:m.name||''})}),
     uiRow({pic:uiPic('barbell'),label:'Вправи',onclick:"go('exList')",chev:true,rawSub:true,
       sub:own?t('train.exSubOwn',{n:CAT.length,c:own}):t('train.exSub',{n:CAT.length})}),
-    /* new design: all activities live in Analytics · Overall only (Ivan, 11 Dec; ia.md 3.1 №10) */
-    ndOn()?null:uiRow({pic:uiPic('heart'),label:'Активності',onclick:"go('acts')",chev:true,rawSub:true,
-      sub:last?t('train.actLast',{what:what,date:fmtDate(last.date)}):t('train.actNone')}),
     uiRow({pic:uiPic('download'),label:'Інша програма',onclick:"go('how')",chev:true,rawSub:true,sub:t('train.otherSub')})
   ].filter(Boolean))+'</div>';
 }
@@ -319,6 +315,8 @@ function trainBento(m,w){
       '<div class="tiny muted" style="margin-top:5px">'+ex+' '+exWord(ex)+' · '+sets+' '+setWord(sets)+
         ' · у тижні зроблено '+inWeek+' з '+planned+'</div>'+
       wadvRow(m,nextIdx)+
+      /* The legs after cardio and today's budget (🧠 ui/ready-hint.js). */
+      (typeof brainDayRows==='function'?brainDayRows(m,w,nextIdx):'')+
       '<button class="btn block primary" style="margin-top:14px" onclick="startDay(\''+m.id+'\','+nextIdx+','+w+')">Почати</button>'+
       (openDays(m,w).length>1?'<button class="btn block ghost" id="otherday" style="margin-top:8px" onclick="otherDaySheet(\''+m.id+'\')">'+esc(t('train.otherDay'))+'</button>':'')+
       soreBlock(m,w,nextIdx)+
@@ -364,6 +362,8 @@ function stimSheet(){
 /* ---------- start / resume a session ---------- */
 function startDay(mesoId,dayIdx,week){
   if(ST.draft){toast('Спочатку заверши поточне тренування');openLog();return}
+  /* Legs still recovering from cardio: a short choice first (🧠 ui/ready-hint.js). */
+  if(typeof legsAsk==='function'&&legsAsk(mesoId,dayIdx,week))return;
   /* The start's sound (ui/sounds.js; none unless chosen), from this tap. */
   sndPlay('start');
   const m=ST.mesos.find(x=>x.id===mesoId);
@@ -446,6 +446,10 @@ function beginDay(m,dayIdx,week,off){
       entries,plan:planSnapshot(entries),rest:null,restOwn:true,fin:{}}:
     {id:uid(),date:today(),started:Date.now(),mesoId:m.id,week,dayIdx,fb:soreFb,
     dayName:'D'+(dayIdx+1)+' · '+dayBare(day.name)+' · '+(dl?'DELOAD':'W'+week),title:{n:dayIdx+1,name:dayBare(day.name),w:week,dl:!!dl},entries,plan:planSnapshot(entries),rest:null,restOwn:true,fin:{}};
+  /* The day's answers from the day card — lighter legs, today's budget
+     (🧠 domain/day-ready.js) — after the snapshot, so a set taken off today
+     is never written back into the plan. */
+  if(!off&&typeof dayBrainApply==='function')dayBrainApply(ST.draft,m);
   /* The warm-up and cool-down blocks, after the plan snapshot: they are not
      the plan's, and the snapshot's rows are matched by slot index. */
   wcApply(ST.draft);

@@ -44,7 +44,20 @@ function must(cond,msg){ if(!cond)throw new Assumption(msg) }
    o.state     extra code run after seeding, as a string.
    o.onboarded default true; false leaves the first run showing.
    o.clock     optional ISO time the page's clock is frozen at.
-   o.clockRun  optional ISO time the page's clock starts at and runs from. */
+   o.clockRun  optional ISO time the page's clock starts at and runs from.
+   o.wire      optional async (page) => …, run before the page is opened: the
+               place for a test's page.route of the /api/ paths. A route added
+               after boot() can miss the page's requests for good: the app's
+               service worker takes control of a fresh page a second or two
+               after the first load (sw.js, clients.claim), and when it does so
+               just before page.route is set, Chromium sends every later fetch
+               of that page past the interception. Playwright sees none of them
+               (no request event, no route) and they reach this file's static
+               server: a 404. On CI that was program-weeks-import's second
+               device (15, 20 and 21 Dec): "The request did not go through
+               (404)" twice, nothing reached the Worker and no plan synced.
+               Wired here, the route is in place before the worker is even
+               registered (test/second-phone-sync.test.js). */
 async function boot(o){
   o=o||{};
   must(o.lang==='uk'||o.lang==='en','boot({lang}) must say which language: a probe that does not set it reads whatever the last one left behind');
@@ -92,6 +105,7 @@ async function boot(o){
      Date.now makes every two taps look 0 ms apart, and the double-tap guard
      then eats the second). */
   if(o.clockRun)await page.clock.install({time:new Date(o.clockRun)});
+  if(o.wire)await o.wire(page);
   await page.goto('http://localhost:'+srv.address().port+'/index.html',{waitUntil:'load'});
   await page.waitForTimeout(700);
 

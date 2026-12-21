@@ -34,35 +34,29 @@ function viewMe(){
     '<div><b class="num">'+ST.sessions.length+'</b><span>'+esc(tr('тренувань'))+'</span></div>'+
     '<div><b class="num">'+streak+'</b><span>'+esc(tr('тижнів поспіль'))+'</span></div>'+
     '<div><b class="num">'+(bw?fmtNum(bw.kg)+'<small>'+esc(tr('кг'))+'</small>':'—')+'</b><span>'+esc(tr('вага'))+'</span></div></div>';
-  const nd=ndOn();              // the new design: the chart is in Analytics, the strip in Sport, Body in Health (R1, R2)
-  if(!nd)h+=meChart();
-  if(nd)h+=meNeeds();
+  /* the twelve-week chart is in Analytics, the history strip in Sport, Body in Health (R1, R2) */
+  h+=meNeeds();
   const inj=injuries().length, lp=learnProposals().length;
   /* Each thing in one place only. History is the strip below, weight is in
      the chart above, settings are the gear in the header. */
   const T=[
     ['crew','Друзі',acc?(PULSE.unread?'Нових повідомлень: '+PULSE.unread:PULSE.requests?'Запитів у друзі: '+PULSE.requests:PULSE.invites?'Запрошень: '+PULSE.invites:'Стрічка й повідомлення'):'Увійти поштою',acc?"go('crew')":'authSheet()',acc?PULSE.requests+PULSE.unread+PULSE.invites:0],
-    nd?null:['ruler','Тіло',msIsDue()?'Час замірів':'Вага, заміри, фото',"go('body')",msIsDue()&&msSet().on?1:0],
-    nd?null:['barbell','Вправи','Каталог і рекорди',"go('exList')"],
     /* The screen that holds sleep, HRV, resting heart rate, Body Battery,
        readiness and everything that is not a lifting session. It existed,
        it was routed, and nothing in the app led to it: Ivan imported a
        Garmin archive, the data landed correctly, and he could not find a
        single number of it. A screen with no way in is a screen that is not
        there. */
-    /* new design: the tile moves to Analytics · Overall → «Усі активності» (Ivan, 11 Dec; ia.md 7 №3) */
-    nd?null:['heart','Активності',actsSub(),"go('acts')"],
+    /* the list of all activities is Analytics · Overall → «Усі активності» (Ivan, 11 Dec; ia.md 7 №3) */
     ['person','Зал і стан',inj?'Травм: '+inj:'Що обходити','gymSheet()'],
     /* the cycle, one tap to all of it (Ivan, 14 Dec: "Може є сенс додати в more?"); its own icon, the ring */
     (typeof cycleMoreTile==='function'?cycleMoreTile():null),
-    ['trendUp','Мої межі',lp?t('learn.props',{n:lp}):t('learn.tile'),"go('learn')",lp],
-    /* new design: becomes the row «Імпорт і експорт» of More · Data below (Ivan, 11 Dec; ia.md 7 №3) */
-    nd?null:['download','Імпорт і дані','Перенести, копія','dataSheet()']
+    ['trendUp','Мої межі',lp?t('learn.props',{n:lp}):t('learn.tile'),"go('learn')",lp]
+    /* import and data is the row «Імпорт і експорт» of More · Data below (Ivan, 11 Dec; ia.md 7 №3) */
   ].filter(Boolean);
   h+='<div class="metiles">'+T.map(([ic,t,sub,fn,n])=>'<button class="metile" onclick="'+fn+'">'+
     '<span class="metic">'+(ic.charAt(0)==='<'?ic:icon(ic,20))+'</span>'+badge(n||0)+'<b>'+esc(tr(t))+'</b><span>'+esc(tr(sub))+'</span></button>').join('')+'</div>';
-  if(nd)h+=ndDataGroup();          // Connections + Import and export, one group (ui/screen-connect.js)
-  if(!nd)h+=historyStrip();
+  h+=ndDataGroup();          // Connections + Import and export, one group (ui/screen-connect.js)
   return h;
 }
 /* More · «Needs you»: what the More tab's badge is made of, one row each, so the number on the tab
@@ -79,17 +73,6 @@ function meNeeds(){
       attr:'data-need="'+x.k+'" aria-label="'+esc(t(d[2],{n:x.n}))+'"',end:badge(x.n),chev:true});
   });
   return rows.length?uiBlocks([uiStack(uiList(rows,t('profile.needs')))]):'';
-}
-/* What the Activities tile says it holds, out of what is actually there:
-   the watch's figures when an archive has been imported, the activities
-   themselves when they have been logged, and an invitation when neither. */
-function actsSub(){
-  const rec=(typeof dailyLast==='function')&&(dailyLast('sleep')||dailyLast('hrv')||dailyLast('rhr'));
-  const n=(typeof acts==='function'?acts():[]).length;
-  if(rec&&n)return'Сон, пульс і все, крім залу';
-  if(rec)return'Сон, пульс, відновлення';
-  if(n)return'Біг, вело, плавання, гори';
-  return'Біг, вело, дані годинника';
 }
 
 /* The chart Hevy keeps at the top of a profile: twelve weeks, one figure at
@@ -216,15 +199,9 @@ function viewSettings(){
       '<button class="btn sm" onclick="mealSheet()">'+
       esc(tr(typeof mwOn==='function'&&mwOn()?'Налаштовано':'Налаштувати'))+'</button></div>'+
     '</div>';
-  /* new design: one row to More · Data → Connections, where Garmin and Claude now live (Ivan, 11 Dec) */
-  if(ndOn())h+=sec('Інтеграції')+'<button class="card idsum" id="p_conn" onclick="connectOpen()"><span class="grow" style="min-width:0"><b>'+esc(t('nd.conn'))+'</b>'+
+  /* one row to More · Data → Connections, where Garmin and Claude live (Ivan, 11 Dec) */
+  h+=sec('Інтеграції')+'<button class="card idsum" id="p_conn" onclick="connectOpen()"><span class="grow" style="min-width:0"><b>'+esc(t('nd.conn'))+'</b>'+
     '<small>'+esc(t('nd.connSub'))+'</small></span>'+icon('fwd',16)+'</button>';
-  /* Garmin Connect: its own screen (ui/screen-garmin.js). */
-  else h+=sec('Інтеграції')+'<button class="card idsum" id="p_garmin" onclick="garminOpen()"><span class="grow" style="min-width:0"><b translate="no">'+esc(GARMIN_NAME)+'</b>'+
-    '<small>'+esc(typeof garminRowSub==='function'?garminRowSub():'')+'</small></span>'+icon('fwd',16)+'</button>'+
-    /* Claude: its own screen (ui/screen-claude.js). */
-    '<button class="card idsum" id="p_claude" onclick="claudeOpen()"><span class="grow" style="min-width:0"><b translate="no">'+esc(CLAUDE_NAME)+'</b>'+
-    '<small>'+esc(typeof claudeRowSub==='function'?claudeRowSub():'')+'</small></span>'+icon('fwd',16)+'</button>';
   if(signedIn()){
     const ps=typeof pushState==='function'?pushState():'none';
     h+=sec('Сповіщення')+'<button class="card idsum" onclick="notifSheet()"><span class="grow" style="min-width:0"><b>'+esc(tr('Сповіщення'))+'</b>'+
@@ -233,10 +210,10 @@ function viewSettings(){
   /* Theme, language and units are set once and then left alone: one row
      that says what they are, the switches a tap away. */
   const thN={'':'Як у системі',dark:'Темна',light:'Світла'}[ST.settings.theme||''];
-  h+=sec('Застосунок')+'<div class="card setcard" id="p_nd">'+switchRow(t('nd.toggle'),ndOn(),'setNdS',{sub:t('nd.toggleSub')})+'</div>'+
+  h+=sec('Застосунок')+
     /* the tab shortcuts as a list, for whoever never holds a tab (ui/tabs.js, viewTabsc) */
-    (ndOn()?'<button class="card idsum" id="p_tabsc" onclick="go(\'tabsc\')"><span class="grow" style="min-width:0"><b>'+esc(t('tabsc.settingsRow'))+'</b>'+
-      '<small>'+esc(t('tabsc.settingsSub'))+'</small></span>'+icon('fwd',16)+'</button>':'')+
+    '<button class="card idsum" id="p_tabsc" onclick="go(\'tabsc\')"><span class="grow" style="min-width:0"><b>'+esc(t('tabsc.settingsRow'))+'</b>'+
+      '<small>'+esc(t('tabsc.settingsSub'))+'</small></span>'+icon('fwd',16)+'</button>'+
     '<button class="card idsum" onclick="appSheet()"><span class="grow" style="min-width:0">'+
     '<b>'+esc(tr('Тема, мова, одиниці'))+'</b><small>'+esc(tr(thN))+' · '+(LANGUAGE()==='en'?'English':'Українська')+' · '+esc(tr('кг'))+'</small></span>'+icon('fwd',16)+'</button>';
   /* Asked only of someone it can concern; the answer is already intimate. */
@@ -253,15 +230,6 @@ function viewSettings(){
   return uiScreen({title:t('profile.settings'),body:'<div class="setpage">'+h+'</div>'});
 }
 const EFFORT_SHORT={rir:'RIR',rpe:'RPE',none:'Не питати'};
-/* The new design, on or off: a value either way (CLAUDE.md, State). Turning it on
-   from Strategy lands on Food in its Strategy mode — the same page. A tap is an
-   answer given after the design became everyone's, so it carries newDesignAll
-   and the one-time move (ndMoveAll, app.js) never touches it. */
-function setNdS(v){
-  const on=v==='1';
-  if(on&&TAB==='strat'&&viewOf('food.scope','log')!=='strategy')viewSet('food.scope','strategy');
-  ST.settings.newDesign=on;ST.settings.newDesignAll=1;save();setSheet();render();
-}
 function setWarmS(v){ST.settings.countWarm=v==='1';save();setSheet();render()}
 /* Off is stored as false, never as a missing field (CLAUDE.md, State). */
 function setAutoWarmS(v){ST.settings.autoWarm=v==='1';save();setSheet();render()}
@@ -532,6 +500,8 @@ function viewSetId(keep){
     '<div id="avamod" aria-live="polite">'+(typeof avaModLine==='function'?avaModLine():'')+'</div>'+
     meIdentity(keep)+
     '<button class="btn block primary holds" id="p_save" style="margin-top:12px" hidden onclick="saveProfile()">'+esc(tr('Зберегти зміни'))+'</button>'+
+    /* The owner's admin panel: drawn only after the server said this account is the owner (ui/screen-admin.js). */
+    (typeof adminRow==='function'?adminRow():'')+
     (signedIn()?'<button class="btn block ghost danger" style="margin-top:12px" onclick="signOutAsk()">'+esc(tr('Вийти з акаунта'))+'</button>'+
       /* Deleting the account sits right under signing out, the one place for both (Ivan, 21 Dec), where
          App Store review and a person both look for it: Settings → Profile (ui/screen-erase.js). */
