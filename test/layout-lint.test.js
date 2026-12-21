@@ -228,7 +228,9 @@ const CREW_SCREENS=[
   {id:'compete-all', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare={v:'yes',at:1};viewSet('compete.tab','plan');viewSet('compete.all','1');viewSet('compete.seen',addDays(weekStart(today()),-7));NAV=[{screen:'crew',params:{}},{screen:'compete'}]"},
   {id:'compete-grow', go:CREW_SIGN+COMPETE_DATA+"viewSet('compete.tab','grow');viewSet('compete.all','1');NAV=[{screen:'crew',params:{}},{screen:'compete'}]"},
   {id:'compete-result', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare={v:'yes',at:1};viewSet('compete.tab','plan');viewSet('compete.seen','open');NAV=[{screen:'crew',params:{}},{screen:'compete'}]"},
-  {id:'vs', go:CREW_SIGN+COMPETE_DATA+"NAV=[{screen:'crew',params:{}},{screen:'vs',params:{handle:'masha'}}]"}];
+  {id:'vs', go:CREW_SIGN+COMPETE_DATA+"NAV=[{screen:'crew',params:{}},{screen:'vs',params:{handle:'masha'}}]"},
+  /* Share your week (Ivan, 21 Dec): the card editor over the week result, every item on */
+  {id:'compete-share', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare={v:'yes',at:1};viewSet('compete.tab','plan');viewSet('compete.seen','open');viewSet('share.cp.off','');NAV=[{screen:'crew',params:{}},{screen:'compete'},{screen:'cpShare',params:{w:addDays(weekStart(today()),-7)}}]"}];
 const CREW_SHEETS=[
   {id:'sheet:plan share', go:CREW_SIGN+"NAV=[];render();cpShareSheet()"},
   {id:'sheet:vis first', go:CREW_SIGN.replace("ST.settings.feedVis={v:'all',at:1};","ST.settings.feedVis=null;")+"NAV=[];render();VISPICK='all';visSheet(true)"},

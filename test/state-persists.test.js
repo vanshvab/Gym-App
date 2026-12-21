@@ -495,6 +495,20 @@ const CONTROLS=[
       "viewSet('compete.seen',addDays(weekStart(today()),-7));NAV=[{screen:'crew',params:{}}];TAB='me';go('compete');document.querySelector('.cp-more').click();CL().token=null;CL().user=null",
    read:"({v:viewOf('compete.all',''),g:cpAllOpen()})",
    also:x=>is(x,{v:'1',g:true},'the screen\'s getter did not read the stored choice')},
+  /* Share your week, the card editor (ui/screen-compete.js, Ivan, 21 Dec: «Я б дав би людині можливість редагувати, поділитися»):
+     style C, the square and the first item switched off, each tapped on the editor itself */
+  {name:'Share your week: style C, the square and one item off, tapped in the card editor',
+   do:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};CPPLANSENT=true;"+
+      "COMPETE={data:{people:[{handle:'ivan',name:'Ivan',me:true,w:[],plan:{}},{handle:'f0',name:'Masha',ava:null,me:false,w:[],plan:{}}]},busy:false,err:false};"+
+      "NAV=[{screen:'crew',params:{}},{screen:'compete',params:{}}];TAB='me';go('cpShare',{w:addDays(weekStart(today()),-7)});"+
+      "document.querySelector('.cps-st[data-st=C]').click();"+
+      "document.querySelector('#view .k-chip[onclick*=square]').click();"+
+      "document.querySelector('.cps-sw .swrow').click();"+
+      "CL().token=null;CL().user=null",
+   read:"({s:viewOf('share.cp.style',''),f:viewOf('share.cp.fmt',''),o:viewOf('share.cp.off',''),g:[cpsStyle(),cpsFmt(),cpsOff().join(',')]})",
+   also:x=>{is([x.s,x.f],['C','square'],'the stored style and format');
+     is(x.o.split(',').length,1,'exactly the one item tapped is off');
+     is(x.g,['C','square',x.o],'the editor\'s getters did not read the stored choices')}},
   /* the workout share sheet on the finish screen (ui/share-card.js): which card, which size, the photo on or off */
   {name:'Share workout: the fun-fact card in 1:1 picked in its sheet, the photo left out',
    do:"NAV=[];if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}"+
