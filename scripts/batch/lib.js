@@ -77,11 +77,49 @@ function ceilingOf(job,requests){
   let inTok=0,outTok=0,searches=0,u=0;
   for(const r of requests){
     const p=PRICES[r.params.model]; if(!p)throw new Error('no batch price for model '+r.params.model);
-    const i=roughTokens({system:r.params.system,messages:r.params.messages,tools:r.params.tools,f:r.params.output_config})+(job.extraInputPerRequest||0);
+    /* An image is counted by its pixels, never by its base64 bytes; an image the
+       job will send but has not fetched yet (a --dry run) at the most one can cost. */
+    const img=imageBlocks(r.params.messages), missing=Math.max(0,(job.imagesPerRequest||0)-img.length);
+    const i=roughTokens({system:r.params.system,messages:withoutImageData(r.params.messages),tools:r.params.tools,f:r.params.output_config})+
+      img.reduce((s,b)=>s+imageTokens(b),0)+missing*IMAGE_TOKENS_MAX+(job.extraInputPerRequest||0);
     const o=r.params.max_tokens, s=(r.params.tools||[]).some(t=>t.name==='web_search')?(job.searchesPerRequest||0):0;
     inTok+=i; outTok+=o; searches+=s; u+=(i*p.in+o*p.out)/1e6+s*SEARCH_USD;
   }
   return {inTok,outTok,searches,usd:u};
+}
+
+/* ---------- images (the video and photos jobs) ----------
+   Image tokens ≈ width × height / 750 (Anthropic's vision docs), and at most
+   4,784 for one image on the high-resolution models (long edge up to 2,576 px;
+   claude-api skill, model-migration.md). A YouTube hqdefault thumbnail is
+   480 × 360 = 231 tokens. Unknown size: the most. */
+const IMAGE_TOKENS_MAX=4784;
+function imageBlocks(messages){
+  const out=[];
+  for(const m of messages||[])if(Array.isArray(m.content))for(const b of m.content)if(b&&b.type==='image')out.push(b);
+  return out;
+}
+function withoutImageData(messages){
+  return (messages||[]).map(m=>Array.isArray(m.content)?Object.assign({},m,{content:m.content.map(b=>b&&b.type==='image'?{type:'image'}:b)}):m);
+}
+/* Width and height of a JPEG from its SOF marker, or null. */
+function jpegSize(buf){
+  if(!buf||buf.length<4||buf[0]!==0xFF||buf[1]!==0xD8)return null;
+  let i=2;
+  while(i+9<buf.length){
+    if(buf[i]!==0xFF){i++;continue}
+    const mk=buf[i+1]; if(mk===0xD8||mk===0x01||(mk>=0xD0&&mk<=0xD7)){i+=2;continue}
+    const len=buf.readUInt16BE(i+2);
+    if(mk>=0xC0&&mk<=0xCF&&mk!==0xC4&&mk!==0xC8&&mk!==0xCC)return {h:buf.readUInt16BE(i+5),w:buf.readUInt16BE(i+7)};
+    i+=2+len;
+  }
+  return null;
+}
+function imageTokens(b){
+  const src=b&&b.source; if(!src||src.type!=='base64')return IMAGE_TOKENS_MAX;
+  const d=jpegSize(Buffer.from(src.data,'base64')); if(!d)return IMAGE_TOKENS_MAX;
+  const k=Math.min(1,2576/Math.max(d.w,d.h));
+  return Math.min(IMAGE_TOKENS_MAX,Math.ceil(Math.round(d.w*k)*Math.round(d.h*k)/750));
 }
 
 /* ---------- the ledger ----------
@@ -166,4 +204,4 @@ const safeId=s=>String(s).replace(/[^A-Za-z0-9_-]+/g,'_').slice(0,64);
 const cell=s=>String(s==null?'':s).replace(/\|/g,'\\|').replace(/\r?\n/g,' ');
 
 module.exports={PRICES,SEARCH_USD,CAP_USD,ACCOUNT_LIMIT_USD,PILOT_N,cents,usd,fmtInt,addUsage,costOf,costOfAll,costLine,
-  roughTokens,ceilingOf,mergeLedgers,spentCents,capCheck,pilotOf,textOf,extractJson,parseResults,safeId,cell};
+  roughTokens,ceilingOf,IMAGE_TOKENS_MAX,imageBlocks,withoutImageData,jpegSize,imageTokens,mergeLedgers,spentCents,capCheck,pilotOf,textOf,extractJson,parseResults,safeId,cell};

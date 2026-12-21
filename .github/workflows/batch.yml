@@ -35,7 +35,7 @@ on:
         description: 'Which job (muscles = catalogue)'
         type: choice
         required: true
-        options: [catalogue, muscles, strings, sources, stores, food, formulas, texts]
+        options: [catalogue, muscles, strings, sources, stores, food, formulas, texts, technique, video, photos]
       mode:
         description: 'pilot = 10 items first; full = everything'
         type: choice
@@ -93,6 +93,15 @@ jobs:
           flag=''; [ "${{ inputs.job }}" = texts ] && flag=--abbr
           timeout 1500 node scripts/batch/mix-render.js $flag --out "$RUNNER_TEMP/render.md" \
             || echo "### Rendered scan: did not finish (see the step log)" > "$RUNNER_TEMP/render.md"
+      # video / photos: titles, channels and pictures from official public
+      # endpoints only (YouTube oEmbed, i.ytimg.com thumbnails, the pinned
+      # free-exercise-db frames). No video is downloaded, no page is read.
+      - name: Fetch titles, thumbnails and photo frames (no key, no model)
+        if: inputs.job == 'video' || inputs.job == 'photos'
+        env:
+          JOB: ${{ inputs.job }}
+          MODE: ${{ inputs.mode }}
+        run: node scripts/batch/media.js --job "$JOB" --mode "$MODE" --out "$RUNNER_TEMP/media"
       - name: Gather the $0 reports
         run: cat "$RUNNER_TEMP"/mix.md "$RUNNER_TEMP"/render.md > "$RUNNER_TEMP/extra.md" 2>/dev/null || true
 
@@ -103,6 +112,7 @@ jobs:
           JOB: ${{ inputs.job }}
           MODE: ${{ inputs.mode }}
           BATCH_ID: ${{ inputs.batch_id }}
+          BATCH_MEDIA_DIR: ${{ runner.temp }}/media
         run: |
           node scripts/batch/run.js --job "$JOB" --mode "$MODE" --batch-id "$BATCH_ID" \
             --run-id "$GITHUB_RUN_ID" --wait-min 300 --extra-md "$RUNNER_TEMP/extra.md" --state "$RUNNER_TEMP/state.json"

@@ -36,7 +36,8 @@ const fs=require('fs'),path=require('path'),cp=require('child_process');
 const L=require('./lib.js');
 const ROOT=path.join(__dirname,'..','..');
 const JOBS={catalogue:require('./jobs/catalogue.js'),strings:require('./jobs/strings.js'),sources:require('./jobs/sources.js'),
-  stores:require('./jobs/stores.js'),food:require('./jobs/food.js'),formulas:require('./jobs/formulas.js'),texts:require('./jobs/texts.js')};
+  stores:require('./jobs/stores.js'),food:require('./jobs/food.js'),formulas:require('./jobs/formulas.js'),texts:require('./jobs/texts.js'),
+  technique:require('./jobs/technique.js'),video:require('./jobs/video.js'),photos:require('./jobs/photos.js')};
 const ALIAS={muscles:'catalogue'};
 const REPO=process.env.GITHUB_REPOSITORY||'vanshvab/gym-app';
 const LEDGER_FILE='docs/batch/ledger.json', LEDGER_BRANCH='batch/ledger';
@@ -52,8 +53,11 @@ const apiErr=e=>'API error'+(e&&e.status?' '+e.status:'')+(e&&e.error&&e.error.e
 
 function jobOf(id){const j=JOBS[ALIAS[id]||id];if(!j)throw new Error('unknown job '+id+' (jobs: '+Object.keys(JOBS).concat(Object.keys(ALIAS)).join(', ')+')');return j}
 function select(job,items,mode){return mode==='pilot'?(job.pilot?job.pilot(items):L.pilotOf(items)):items}
+/* The items a request is sent for: all, or those the job can send (a video
+   oEmbed no longer serves, a photo of a folded movement, are reported by script). */
+const toSend=(job,sel)=>job.sendable?sel.filter(job.sendable):sel;
 function requestsOf(job,sel){
-  const reqs=sel.map(it=>job.buildRequest(it)), ids=new Set();
+  const reqs=toSend(job,sel).map(it=>job.buildRequest(it)), ids=new Set();
   for(const r of reqs){if(!/^[A-Za-z0-9_-]{1,64}$/.test(r.custom_id))throw new Error('bad custom_id '+r.custom_id);
     if(ids.has(r.custom_id))throw new Error('custom_id twice: '+r.custom_id);ids.add(r.custom_id)}
   return reqs;
@@ -120,6 +124,9 @@ async function main(){
   const ceil=ceilingRun(job,sel,reqs);
   log(job.id+' '+mode+': '+n+'; models '+[...new Set(reqs.map(r=>r.params.model))].join(', ')+'; ceiling '+L.fmtInt(ceil.inTok)+' in + '+L.fmtInt(ceil.outTok)+' out'+(ceil.searches?' + '+ceil.searches+' searches':'')+' = $'+ceil.usd.toFixed(2));
   if(dry){console.log(JSON.stringify({job:job.id,mode,requests:reqs.length,items:sel.length,ceiling:ceil}));return}
+  /* A job that looks at fetched pictures is not sent without them. */
+  const notReady=job.ready?job.ready(sel):'';
+  if(notReady){log(notReady);return done({status:'error',why:notReady})}
 
   const prep=job.prepare?job.prepare(sel):{markdown:''};
   const remote=readRemoteLedger();
@@ -207,4 +214,4 @@ async function main(){
     title:'Batch '+job.id+' '+mode+': proposals',failures:failed.length,proposals:Array.isArray(rep.proposals)?rep.proposals.length:null});
 }
 if(require.main===module)main().catch(e=>{console.error('[batch] failed: '+(e&&e.status?apiErr(e):String(e&&e.message||e).split('\n')[0]));process.exit(1)});
-module.exports={JOBS,ALIAS,jobOf,select,requestsOf,ceilingRun,main};
+module.exports={JOBS,ALIAS,jobOf,select,toSend,requestsOf,ceilingRun,main};

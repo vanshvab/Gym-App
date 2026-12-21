@@ -12,8 +12,11 @@
    (half of Sonnet 5.5 $2 / $10, Opus 5.5 $4 / $20, Haiku 5.5 $0.10 / $0.50
    per million tokens) and from the repository's own files.
      node test/ci-batch.test.js                                            */
-const fs=require('fs'),path=require('path');
+const fs=require('fs'),path=require('path'),os=require('os');
 const ROOT=path.join(__dirname,'..');
+/* The video and photos jobs read fetched pictures from here: an empty folder of
+   this run, so nothing fetched earlier on this machine is read. */
+process.env.BATCH_MEDIA_DIR=fs.mkdtempSync(path.join(os.tmpdir(),'ci-batch-media-'));
 const L=require('../scripts/batch/lib.js');
 const R=require('../scripts/batch/run.js');
 const MIX=require('../scripts/batch/mix-scan.js');
@@ -84,7 +87,8 @@ t('the ceiling counts every request at its whole max_tokens, priced by its own m
 
 /* ---------- the pilot ---------- */
 const jobs=R.JOBS;
-const sel=(id,mode)=>R.select(jobs[id],jobs[id].items(ROOT),mode);
+/* each job's items are built once (booting the domain takes seconds); no test changes them in place */
+const ITEMS={}, sel=(id,mode)=>R.select(jobs[id],ITEMS[id]||(ITEMS[id]=jobs[id].items(ROOT)),mode);
 t('pilot: catalogue = a fixed set covering Ivan\'s fixed points (squat, leg press, hinge, lunge, back extension, dip) and four others',()=>{
   /* Not the first 10 of CAT: those were all chest and back, and none of the
      fixed points but the dip was asked. */
@@ -149,7 +153,10 @@ t('results: every succeeded message is paid for, failed ones included — 7 × 1
 
 /* ---------- the requests ---------- */
 const MODEL={catalogue:'claude-sonnet-5-5',strings:'claude-sonnet-5-5',texts:'claude-sonnet-5-5',stores:'claude-sonnet-5-5',
-  sources:'claude-opus-5-5',formulas:'claude-opus-5-5',food:'claude-haiku-5-5'};
+  sources:'claude-opus-5-5',formulas:'claude-opus-5-5',food:'claude-haiku-5-5',
+  technique:'claude-sonnet-5-5',video:'claude-sonnet-5-5',photos:'claude-sonnet-5-5'};
+/* A user turn is a string, or blocks (images first, then one text). */
+const userText=c=>typeof c==='string'?c:c.filter(b=>b.type==='text').map(b=>b.text).join('');
 function strict(s,where){ // every object of a structured-outputs schema closes itself
   if(!s||typeof s!=='object')return;
   if(s.type==='object')ok(s.additionalProperties===false,where+': an object without additionalProperties:false');
@@ -168,7 +175,7 @@ for(const id of Object.keys(MODEL))t('requests: '+id+' goes to '+MODEL[id]+' wit
     ok(!('thinking' in p),'thinking set (disabled is a 400 on Sonnet 5.5 and Opus 5.5)');
     ok(!('tool_choice' in p),'forced tool_choice is a 400 on these models');
     ok(!('stream' in p)&&!('fallbacks' in p),'a batch request cannot stream or fall back');
-    ok(p.messages.length===1&&p.messages[0].role==='user'&&p.messages[0].content.length>20);
+    ok(p.messages.length===1&&p.messages[0].role==='user'&&userText(p.messages[0].content).length>20);
     if(id==='sources'||id==='formulas')ok(!p.output_config.format,id+': JSON in the text, not structured outputs');
     else{ok(p.output_config.format&&p.output_config.format.type==='json_schema',id+': no structured outputs');strict(p.output_config.format.schema,id)}
   }
@@ -176,7 +183,7 @@ for(const id of Object.keys(MODEL))t('requests: '+id+' goes to '+MODEL[id]+' wit
 t('requests: sources carries web_search and web_fetch with a cap each; no other job sends a tool',()=>{
   const p=R.requestsOf(jobs.sources,sel('sources','pilot'))[0].params;
   is(p.tools.map(x=>x.name+':'+x.max_uses),['web_search:4','web_fetch:3']);
-  for(const id of ['catalogue','strings','food','formulas','texts','stores'])ok(!R.requestsOf(jobs[id],sel(id,'pilot'))[0].params.tools,id+' sends a tool');
+  for(const id of ['catalogue','strings','food','formulas','texts','stores','technique','video','photos'])ok(!R.requestsOf(jobs[id],sel(id,'pilot'))[0].params.tools,id+' sends a tool');
 });
 t('requests: stores ends with ONE Opus request over the Sonnet answers',()=>{
   const r2=jobs.stores.stage2(sel('stores','pilot'),{ok:[{data:{item:'weight',status:'pass',findings:[]}}]});
@@ -189,7 +196,7 @@ t('the catalogue schema offers exactly the catalogue\'s own muscle keys (MUS in 
   ok(/Never propose removing/.test(p.system),'the "nothing goes" rule is not in the prompt');
 });
 t('every job\'s prompt carries Ivan\'s "nothing goes" rule',()=>{
-  for(const id of ['catalogue','food','formulas','texts','stores'])ok(/never propose removing/i.test(R.requestsOf(jobs[id],sel(id,'pilot'))[0].params.system),id);
+  for(const id of ['catalogue','food','formulas','texts','stores','technique','video','photos'])ok(/never propose removing/i.test(R.requestsOf(jobs[id],sel(id,'pilot'))[0].params.system),id);
 });
 t('catalogue: old → new per muscle at 1 / 0.5 / 0, only where it moved — Ivan\'s squat example',()=>{
   /* Back Squat today: quads 1, glutes 0.5, adduct 0.5. An answer of quads 1, glutes 0.5, hams 0.5
@@ -292,6 +299,112 @@ t('food: the script flags Cocoa powder (USDA 228 kcal; 4P + 4(C − fibre) + 2·
   const c=jobs.food.scriptChecks(jobs.food.loadFoods(ROOT));
   const cocoa=c.energy.find(e=>e.id==='cocoa'); ok(cocoa,'cocoa not flagged'); is(cocoa.atwaterFibre,359);
   ok(!c.energy.some(e=>e.id==='rice-w-c'),'cooked rice flagged');
+});
+
+/* ---------- the catalogue checks of 21 Dec: technique, video, photos ----------
+   Ivan, 21 Dec: «Ти має бути переконаний, що в правах, в тренажерах там все
+   правильно» — the texts, the technique videos, the photos and the mannequin. */
+const V=jobs.video, P=jobs.photos, T=jobs.technique;
+/* A JPEG's first bytes, by hand: SOI, then SOF0 (FFC0, length 17, precision 8,
+   height, width, 3 components). jpegSize reads height and width from there. */
+const jpegHead=(w,h)=>Buffer.from([0xFF,0xD8,0xFF,0xC0,0x00,0x11,0x08,h>>8,h&255,w>>8,w&255,0x03,1,0x22,0,2,0x11,1,3,0x11,1]);
+t('images: a 480 × 360 thumbnail costs 480·360/750 = 230.4 → 231 tokens, not its base64 bytes; one not fetched yet the most, 4,784',()=>{
+  is(L.jpegSize(jpegHead(480,360)),{h:360,w:480});
+  const img={type:'image',source:{type:'base64',media_type:'image/jpeg',data:Buffer.concat([jpegHead(480,360),Buffer.alloc(30000,7)]).toString('base64')}};
+  is(L.imageTokens(img),231);
+  /* 3000 × 2000 is cut to 2576 × 1717 first: 2576·1717/750 = 5897 → capped at 4784 */
+  is(L.imageTokens({type:'image',source:{type:'base64',data:jpegHead(3000,2000).toString('base64')}}),4784);
+  const req=(content)=>({custom_id:'x',params:{model:'claude-sonnet-5-5',max_tokens:1000,messages:[{role:'user',content}]}});
+  const txt={type:'text',text:'a'.repeat(300)};
+  const withImg=L.ceilingOf({imagesPerRequest:1},[req([img,txt])]), without=L.ceilingOf({imagesPerRequest:1},[req([txt])]), noImg=L.ceilingOf({},[req([txt])]);
+  const text=L.roughTokens({system:undefined,messages:[{role:'user',content:[{type:'image'},txt]}],tools:undefined,f:undefined});
+  is(withImg.inTok,text+231,'the image is not counted by its pixels');
+  is(without.inTok-noImg.inTok,4784,'an image still to be fetched is not counted at the most');
+});
+t('video: the pilot is 4 RP, 3 PureGym and the Jeff Nippard chapter entry, 10 in all; the full run asks about all 197 entries',()=>{
+  const p=sel('video','pilot');
+  is(p.length,10); is(p.map(x=>x.channel).join(''),'rprprprppgpgpgjnrprp');
+  ok(p.some(x=>x.id==='s_romanian_deadlift'&&x.start>0),'the chaptered RDL is not in the pilot');
+  is(sel('video','full').length,197);
+});
+t('video: Straight Bar Pushdown and Triceps Pushdown share one clip, and the script says so',()=>{
+  const all=sel('video','full'), a=all.find(x=>x.id==='s_straight_bar_pushdown');
+  ok(a&&V.scriptFindings(a).some(f=>/same clip is on s_triceps_pushdown/.test(f)),JSON.stringify(a&&V.scriptFindings(a)));
+});
+t('video: a removed video (oEmbed 404, thumbnail 404 — recorded for an id YouTube has not) is reported by script and never sent',()=>{
+  const it=Object.assign({},sel('video','pilot').find(x=>x.id==='s_back_squat'));
+  it.media={videoId:it.videoId,oembed:{status:404,title:'',author:'',author_url:''},images:[{url:'',file:'',status:404,bytes:1097,w:0,h:0}]};
+  const f=V.scriptFindings(it);
+  ok(f.some(x=>/oEmbed answered 404/.test(x))&&f.some(x=>/no thumbnail \(404\)/.test(x)),JSON.stringify(f));
+  ok(!V.sendable(it),'a removed video is sent to the model');
+  /* a channel that changed is a finding; the recorded one is not */
+  const moved=Object.assign({},it,{media:{oembed:{status:200,title:it.title,author:'Someone Else'},images:[{status:200}]}});
+  ok(V.scriptFindings(moved).some(x=>/channel is "Someone Else", recorded "Renaissance Periodization"/.test(x)));
+  const same=Object.assign({},it,{media:{oembed:{status:200,title:it.title,author:'Renaissance Periodization'},images:[{status:200}]}});
+  is(V.scriptFindings(same),[]);
+});
+t('video and photos: a real run without the fetched pictures is refused before anything is sent',()=>{
+  ok(/no fetched title or thumbnail/.test(V.ready(sel('video','pilot'))),'video ran blind');
+  ok(/no fetched photos/.test(P.ready(sel('photos','pilot'))),'photos ran blind');
+  const src=fs.readFileSync(path.join(ROOT,'scripts/batch/run.js'),'utf8');
+  ok(src.indexOf('job.ready')>0&&src.indexOf('job.ready')<src.indexOf('batches.create'),'run.js does not ask job.ready before it creates the batch');
+});
+t('video: the request carries the movement, today\'s oEmbed title and channel, and says when only a chapter plays',()=>{
+  const it=sel('video','pilot').find(x=>x.id==='s_romanian_deadlift');
+  const u=userText(V.buildRequest(it).params.messages[0].content);
+  ok(/Exercise: Romanian Deadlift/.test(u)&&/a chapter of a longer video/.test(u)&&/Channel today \(oEmbed\)/.test(u),u);
+  ok(/A variant is a mismatch/.test(V.SYSTEM),'the variant rule is missing');
+});
+t('media: only YouTube oEmbed, the i.ytimg.com thumbnail and the app\'s own pinned photo set are fetched; no video, no page',()=>{
+  const src=fs.readFileSync(path.join(ROOT,'scripts/batch/media.js'),'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
+  const hosts=[...new Set([...src.matchAll(/https?:\/\/([a-z0-9.-]+)/gi)].map(m=>m[1]))].sort();
+  is(hosts,['i.ytimg.com','www.youtube.com']);
+  ok(/oembed\?url=/.test(src)&&/hqdefault\.jpg/.test(src));
+  ok(!/googlevideo|videoplayback|ytdl|youtube-dl|yt-dlp|\.mp4/i.test(src),'something fetches a video');
+  ok(/it\.urls/.test(src),'photos are not fetched from the entry\'s own urls');
+  ok(P.items(ROOT).every(x=>x.urls.every(u=>u.startsWith(jobs.catalogue.loadCatalogue(ROOT).EXIMG_BASE))),'a photo from outside the pinned set');
+  ok(!/secrets\./.test(fs.readFileSync(path.join(ROOT,'.github/workflows/batch.yml'),'utf8').split('Fetch titles, thumbnails')[1].split('\n      - ')[0]),'the fetch step has a secret');
+});
+t('photos: 341 entries, the 6 folded movements reported by script and not sent; Barbell_Curl on both the 21s and the barbell curl is flagged',()=>{
+  const all=sel('photos','full'); is(all.length,341); is(R.toSend(P,all).length,335);
+  ok(!R.toSend(P,all).some(x=>x.id==='s_triceps_dip'),'a folded movement is sent');
+  const c=all.find(x=>x.id==='s_21s_bicep_curl');
+  ok(P.scriptFindings(c).some(f=>/same photos are on s_barbell_curl/.test(f)),JSON.stringify(P.scriptFindings(c)));
+  is(sel('photos','pilot').map(x=>x.id),Object.keys(jobs.catalogue.loadCatalogue(ROOT).EXIMG).slice(0,10));
+});
+t('technique: the pilot is its fixed set; the full run is every movement with a card (631); the dumbbell squat is told its steps are the goblet squat\'s',()=>{
+  is(sel('technique','pilot').map(x=>x.id),T.PILOT_IDS); is(sel('technique','full').length,631);
+  const it=sel('technique','pilot').find(x=>x.id==='s_dumbbell_squat');
+  const u=T.buildRequest(it).params.messages[0].content;
+  ok(/shared by the family "gsquat"/.test(u)&&/Goblet Squat/.test(u),u.slice(0,600));
+  ok(/English card:/.test(u)&&/Ukrainian card:/.test(u)&&/Присідання з гантеллю/.test(u));
+  ok(/must not be told to take a bar off the rack/.test(T.SYSTEM));
+});
+t('technique: a field in one language only is caught by script — 3 English steps against 2 Ukrainian',()=>{
+  const it=JSON.parse(JSON.stringify(sel('technique','pilot')[0])); it.ukText.steps.pop();
+  ok(new RegExp('`'+it.id+'`[^\\n]*steps '+it.en.steps.length+' en / '+(it.en.steps.length-1)+' uk').test(T.prepare([it]).markdown),T.prepare([it]).markdown);
+  is(T.prepare(sel('technique','pilot').filter(x=>x.id==='s_back_squat')).markdown.split('\n')[0],'### By script (no model): fields that differ in count between the languages (0 of 1)');
+});
+t('technique / video / photos: findings come back worst first, and nothing that agreed is lost',()=>{
+  const its=sel('video','pilot'), cid=it=>V.buildRequest(it).custom_id;
+  const rep=V.report(its,{ok:[{id:cid(its[0]),data:{verdict:'match',confidence:'high',thumbnail:'frame of this movement',shows:'s',problem:''}},
+    {id:cid(its[1]),data:{verdict:'mismatch',confidence:'low',thumbnail:'title card',shows:'s',problem:'p'}}],failed:[]});
+  is(rep.proposals.map(p=>p.id),[its[1].id]); is(rep.answers.length,2);
+  const ti=sel('technique','pilot'), tc=it=>T.buildRequest(it).custom_id;
+  const f=(sev)=>({field:'steps',item:1,kind:'wrong-cue',severity:sev,problem:'p'+sev,suggestion_en:'e',suggestion_uk:'у'});
+  const tr=T.report(ti,{ok:[{id:tc(ti[0]),data:{findings:[f(1)]}},{id:tc(ti[1]),data:{findings:[f(3)]}},{id:tc(ti[2]),data:{findings:[]}}],failed:[]});
+  is(tr.proposals.map(r=>r.severity),[3,1]); ok(/; 1 with none\./.test(tr.markdown),tr.markdown.split('\n')[2]);
+});
+t('mannequin: the dips light chest but not triceps (drawn from the front); the female figure has no neck layer, so a neck curl lights nothing',()=>{
+  /* By hand from domain/body-map.js: triceps layers sit on the back figure only; a dip's first target is chest, so
+     the thumbnail is the front. data/body-female.js has "neck-back" only in the silhouette (s), no neck muscle. */
+  const MC=require('../scripts/batch/mannequin-check.js'), r=MC.check(ROOT);
+  const dip=r.figures.m.rows.find(x=>x.id==='s_dip');
+  ok(dip&&dip.side==='front'&&dip.priUnlit.join()==='triceps (on the back)',JSON.stringify(dip));
+  ok(r.figures.f.noLayer.includes('neck')&&r.figures.f.noLayer.includes('neckflex')&&!r.figures.m.noLayer.length);
+  const nc=r.figures.f.rows.find(x=>x.id==='s_neck_curl'); ok(nc&&/no layer/.test(nc.priUnlit.join()),JSON.stringify(nc));
+  ok(!r.figures.m.rows.find(x=>x.id==='s_lateral_raise'),'a lateral raise (side delt only) is reported');
+  for(const s of ['m','f'])is(r.figures[s].rows.filter(x=>x.extra.length).length,0,s+': a lit muscle the entry does not name');
 });
 
 /* ---------- language mix (B1) ---------- */
