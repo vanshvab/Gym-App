@@ -4396,6 +4396,7 @@ html.pad .sheet{max-height:min(88dvh,calc(var(--vvh,100dvh) - var(--padh,0px) - 
    ease-out on the way back); hidden from taps and VoiceOver once away.
    With reduce-motion it simply goes and comes. */
 nav.tabbar{transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s ease-out,visibility 0s}
+nav.tabbar{translate:0 var(--tblag,0px)}   /* a window iOS left short on return: the bar still stands on the screen's bottom edge (kit.js tabLag) */
 html.kb nav.tabbar{transform:translateY(100%);opacity:0;visibility:hidden;pointer-events:none;
   transition:transform .25s cubic-bezier(.4,0,1,1),opacity .2s ease-in,visibility 0s .25s}
 @media (prefers-reduced-motion:reduce){nav.tabbar,html.kb nav.tabbar{transition:none}}
