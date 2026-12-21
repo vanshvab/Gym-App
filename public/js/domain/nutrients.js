@@ -300,7 +300,8 @@ const cafMgOk=v=>v!=null&&v!==''&&isFinite(+v)&&+v>0&&+v<=CAF_ODD;
 function cafSuppMg(id){
   const def=typeof suppDef==='function'?suppDef(id):null; if(!def)return null;
   if(def.custom){
-    if(cafMgOk(def.caf))return +def.caf;
+    /* caf is one serving; a dose of 2 scoops is two (suppServings, domain/supplements.js) */
+    if(cafMgOk(def.caf))return +def.caf*(typeof suppServings==='function'?suppServings(def):1);
     const n=String(def.n||'');
     if(def.unit==='mg'&&CAF_SUPP_RX.test(n)&&!CAF_PRE_RX.test(n)&&cafMgOk(def.amount))return +def.amount;
     return null;
@@ -315,7 +316,7 @@ function cafSuppMg(id){
    a pre-workout has not said yet). */
 function cafSuppMine(){
   if(typeof suppMine!=='function')return[];
-  return suppMine().filter(function(x){const d=suppDef(x.id);return d&&(d.id==='caffeine'||(d.custom&&CAF_SUPP_RX.test(String(d.n||''))))})
+  return suppMine().filter(function(x){const d=suppDef(x.id);return d&&(d.id==='caffeine'||(d.custom&&(CAF_SUPP_RX.test(String(d.n||''))||cafMgOk(d.caf))))})
     .map(function(x){return{id:x.id,mg:cafSuppMg(x.id)}});
 }
 /* The doses of a day ticked as taken: slot k of the day is taken when k is
@@ -332,6 +333,36 @@ function cafSuppDoses(d){
       out.push({id:'s:'+x.id+':'+k,sid:x.id,name:def.n,cat:!def.custom,mg:Math.round(mg),t:tm,src:'supp',k:null,shots:null});
     }
   });
+  return out;
+}
+
+/* ---------- energy and macros a supplement adds ----------
+   A protein powder or a pre-workout with calories, ticked as taken, adds what
+   its servings hold to the day (Ivan, 20 Dec: «щоб відповідно все правильно
+   рахувалося»). Two guards keep the food arithmetic whole:
+     - only on a day with food logged: a day nobody logged stays a day with
+       nothing logged, so it never reads as a day of low intake
+       (domain/food.js dayCounted, the expenditure);
+     - not when the same product is in the day's food log by name: it is
+       counted once, as food.
+   kcal, p, c, f as sumFood() gives them; items say where each came from. */
+function suppIntakeDay(d){
+  const out={kcal:0,p:0,c:0,f:0,items:[]};
+  if(typeof suppMine!=='function'||!ST.food||!Array.isArray(ST.food.log))return out;
+  const eaten=ST.food.log.filter(function(x){return x.date===d});
+  if(!eaten.length)return out;
+  const names=eaten.map(function(x){return String(x.name||'').trim().toLowerCase()}).filter(Boolean);
+  suppMine().forEach(function(x){
+    const def=suppDef(x.id); if(!def||!def.custom||!Array.isArray(def.ing)||!def.ing.length)return;
+    const n=suppDoneCount(x.id,d); if(!n)return;
+    const nm=String(def.n||'').trim().toLowerCase();
+    if(nm&&names.some(function(e){return e===nm||e.indexOf(nm)>=0||nm.indexOf(e)>=0}))return;
+    const k=n*suppServings(def), g=function(key){return(suppIngAmt(def,key)||0)*k};
+    const it={id:x.id,name:def.n,kcal:g('kcal'),p:g('protein'),c:g('carbs'),f:g('fat')};
+    if(!(it.kcal||it.p||it.c||it.f))return;
+    out.kcal+=it.kcal;out.p+=it.p;out.c+=it.c;out.f+=it.f;out.items.push(it);
+  });
+  ['kcal','p','c','f'].forEach(function(k){out[k]=Math.round(out[k])});
   return out;
 }
 

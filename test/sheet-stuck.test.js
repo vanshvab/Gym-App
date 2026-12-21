@@ -49,10 +49,12 @@ function t(n,f){return Promise.resolve().then(f).then(function(){console.log('PA
   };
   const backdrop=()=>pg.mouse.click(195,12);
   const OPENERS=[
-    {n:'Settings',js:'setSheet()'},
-    {n:'Settings > Theme, language, units',js:'setSheet();appSheet()'},
-    {n:'Settings > Notifications',js:'setSheet();notifSheet()'},
-    {n:'Profile',js:'idSheet()'},
+    /* Settings and its sections are screens since 20 Dec (Ivan: «Попереднє меню тоді не має напевно бути
+       попапом»); the sheets left are the short answers asked from its rows, over the Settings screen */
+    {n:'Settings > Warm-up and cool-down',js:'setSheet();wcSheet(true)'},
+    {n:'Settings > Shared patterns',js:'setSheet();researchSheet()'},
+    {n:'Settings > When to eat',js:'setSheet();mealSheet()'},
+    {n:'Settings > Sounds',js:'setSheet();sndOwnLoad().then(soundsSheet)'},
   ];
   const WAYS=[
     {n:'pulled down',run:async function(){await pull();await settle()}},

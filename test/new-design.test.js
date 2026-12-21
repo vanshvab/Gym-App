@@ -154,7 +154,7 @@ function rnd(seed){let x=seed;return()=>{x=(x*1103515245+12345)%2147483648;retur
   await t('on: More · Data gathers the connections and every import and export, with no second copy',async function(){
     const r=await pg.evaluate(()=>{const calls=sel=>[...document.querySelectorAll(sel+' [onclick]')].map(e=>e.getAttribute('onclick'));
       TAB='me';NAV=[];render();const more=calls('body');
-      setSheet();const set=calls('#scrim');closeSheet();
+      setSheet();const set=calls('#view .setpage');NAV=[];render();   // Settings, a screen since 20 Dec
       NAV=[{screen:'connect'}];render();const conn=calls('.k-screen');
       NAV=[{screen:'dataio'}];render();const io=calls('.k-screen');NAV=[];
       const has=(l,re)=>l.filter(x=>re.test(x)).length;

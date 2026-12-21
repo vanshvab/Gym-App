@@ -117,14 +117,16 @@ const PI_FLAG_TXT={sets:()=>t('imp.f_sets'),reps:()=>t('imp.f_reps'),'reps-order
 function piRetry(){if(PI_LAST)piRun(PI_LAST)}
 function piByHand(){PIMP=null;NAV=NAV.filter(x=>x.screen!=='progReview'&&x.screen!=='progImport');openBuilder({name:'',kind:'custom',src:'hand',days:[]})}
 /* Sending a picture or text to the reader is the person's choice, asked
-   once and kept (settings.aiImport). */
+   once and kept (settings.aiImport, a dated decision: domain/imports.js);
+   Settings → Private turns it off and on again (aiImportS). */
 function piConsent(then){
-  if(ST.settings.aiImport===true)return then();
+  if(aiImportOk())return then();
   window.__piThen=then;
   sheet('<h3>'+esc(t('imp.consentTitle'))+'</h3><p class="muted sm">'+esc(t('imp.consentBody'))+'</p>'+
     uiStack(uiBtn(t('imp.consentYes'),'piConsentYes()','primary'),uiBtn(t('imp.consentNo'),'closeSheet()','ghost')));
 }
-function piConsentYes(){ST.settings.aiImport=true;save();closeSheet();const f=window.__piThen;window.__piThen=null;if(f)f()}
+function aiImportSet(on){ST.settings.aiImport={v:!!on,at:Date.now()};save()}
+function piConsentYes(){aiImportSet(true);closeSheet();const f=window.__piThen;window.__piThen=null;if(f)f()}
 /* job(onStep) → {kind:'program',prog} | {kind:'workouts',…}. */
 function piRun(job){
   PI_LAST=job;

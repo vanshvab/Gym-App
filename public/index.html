@@ -498,6 +498,42 @@ main{padding-block:8px 44px;
 .soform .sosrc{display:flex;flex-direction:column;gap:var(--sp-1)}
 .soform .sosrc a{min-height:var(--tap);display:flex;align-items:center;color:var(--fg);text-decoration:underline}
 .soform .sofx.red.on{background:var(--bad);color:#fff}
+/* the lookup is a kit row: its icon at the rows' leading inset (Ivan, 20 Dec: «великий відступ … немає ніякої ні іконки») */
+.soform .solookrow>.k-list{flex:1 1 auto}
+/* a picker in the form draws its chevron at a kit row's trailing inset, not the browser's, which sat on the edge (Ivan, 20 Dec) */
+.soform select{-webkit-appearance:none;appearance:none;padding-right:calc(var(--sp-4) + 18px);
+  /* two strokes drawn with the text shade, so the chevron follows the theme: the kit's "down" at 14 px */
+  background-image:linear-gradient(45deg,transparent calc(50% - .9px),var(--fg-2) calc(50% - .9px),var(--fg-2) calc(50% + .9px),transparent calc(50% + .9px)),
+    linear-gradient(-45deg,transparent calc(50% - .9px),var(--fg-2) calc(50% - .9px),var(--fg-2) calc(50% + .9px),transparent calc(50% + .9px));
+  background-position:calc(100% - var(--sp-4) - 6px) calc(50% + 1px),calc(100% - var(--sp-4)) calc(50% + 1px);background-size:7px 7px,7px 7px;background-repeat:no-repeat}
+/* the label scan (Ivan, 20 Dec): one box at the top, one height for every state, so nothing under it moves */
+.soform .soscan{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:92px;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-sm);
+  background:var(--tile);border:1px solid var(--line);color:var(--fg);font:inherit;text-align:left}
+.soform .soscan.busy{justify-content:center}
+.soform .soscanic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--ctl);color:var(--fg)}
+.soform .soscanic.on{background:var(--fg);color:var(--bg)}
+.soform .soscan.fail .soscanic{color:var(--warn)}
+.soform .soscanpic{flex:none;width:52px;height:64px;object-fit:cover;border-radius:8px}
+.soform .soscant{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.soform .soscant>span{font-size:var(--fs-sm);color:var(--fg-2)}
+.soform .soscanre{flex:none;width:var(--tap);min-width:var(--tap);padding:0}
+/* what one serving holds: rows of the kit list's height and insets */
+.soform .soing{display:flex;align-items:center;gap:var(--sp-3);min-height:var(--row-h);padding:var(--sp-2) var(--sp-4);border-bottom:1px solid var(--line)}
+.soform .soingn{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.soform .soingn b{font-weight:500}
+.soform .soing input{width:84px;flex:none;height:40px;padding:0 10px;text-align:right;font-variant-numeric:tabular-nums}
+.soform .soing input.soingname{width:100%;flex:1 1 auto;text-align:left}
+.soform .soing input.nfmark{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn) inset}
+.soform .soingu{flex:none;width:36px;color:var(--fg-2);font-size:var(--fs-sm)}
+.soform .soing select.soingsel{flex:none;width:76px;height:40px;padding-top:0;padding-bottom:0}
+.soform .soingadd{display:flex;align-items:center;gap:var(--sp-2);width:100%;min-height:var(--tap);padding:0 var(--sp-4);background:none;border:0;color:var(--fg);font:inherit;font-weight:600}
+.soform .soingchips .k-chip{display:inline-flex;align-items:center;gap:4px}
+.soform .socafnote{display:flex;gap:var(--sp-2);align-items:flex-start;margin:0;color:var(--fg-2)}
+.soform .socafnote svg{flex:none;margin-top:2px}
+.soform .somark:empty{display:none}
+.soform .soai{display:inline-flex;align-items:center;gap:3px;margin-left:6px;font-size:var(--fs-xs,12px);font-weight:600;line-height:1;vertical-align:baseline;color:var(--fg-3)}
+.soform .soingn .soai{margin-left:0}
+.soform .soai.low{color:var(--warn)}
 /* a state, not a look: whatever the element's own display, hidden wins */
 .soform .sohide{display:none!important}
 /* Water (ui/screen-water.js), option A (Ivan, 14 Dec: «Цей, але з відкатом назад»): the title and the gear, the
@@ -862,9 +898,33 @@ button.bpslot{font:inherit;padding:0}
 .spcmp b.up{color:var(--ok)}
 .setsec{margin:22px 4px 8px;font-size:var(--fs-xs);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3)}
 .setsec:first-of-type{margin-top:4px}
+/* Settings and its sections are screens since 20 Dec (Ivan: «Попереднє меню тоді не має напевно бути попапом»):
+   a screen's rules hold on them — every tap 44 px, two cards never glued together. The rows keep their height:
+   a field or a button that grows to 44 px takes the room from its row's padding. */
+.setpage>.card+.card{margin-top:var(--sp-2)}
+.setpage .setrow2 .btn.sm,.setpage .idv .btn.sm{min-height:var(--tap)}
+.setpage .setcard .istep{height:var(--tap)}
+.setpage .setcard .istep button{height:var(--tap)}
+.setpage .avalink{min-height:var(--tap)}
+.setpage .idlist .idrow{padding-top:4px;padding-bottom:4px}
+.setpage .idv input,.setpage .idv .dtbtn{min-height:var(--tap)}
+.setpage .idnum input{min-width:var(--tap)}
+.setpage .idv.idnum{align-items:center}
+/* The kit's switch (uiSeg) on the Settings screens keeps the look its rows had as .seg: a raised grey pill */
+.setpage .k-seg{padding:3px;border-radius:12px;width:100%}
+.setpage .k-segrow{grid-auto-columns:minmax(0,1fr)}
+.setpage .k-segrow>button{border-radius:9px;padding:0 10px;color:var(--fg-2)}
+.setpage .k-segrow>button[aria-selected="true"]{background:var(--seg-on);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.setpage .k-segstrip.moving .k-segrow>button[aria-selected="true"]{box-shadow:none}
+.setpage .k-segpill{background:var(--seg-on);border-radius:9px}
+.setpage .k-segrow>button:disabled{opacity:.45}
 .sheet .setcard{background:var(--tile-2);padding:4px 16px}
 .setinline{display:flex;align-items:center;gap:12px}
 .setinline>span:first-child{flex:1}
+/* A row with its explanation under it (Settings · Private, «Спільні закономірності»): the hairline goes under the
+   explanation, not between them (Ivan, 20 Dec: «треба зробити відступ від лінії, вона прилипла»). */
+.setrow2.setinline:has(+p.tiny){border-bottom:0;padding-bottom:var(--sp-3)}
+.setrow2.setinline+p.tiny{padding-bottom:var(--sp-3);border-bottom:1px solid var(--line)}
 .sheet .setinline .istep,.setinline .istep{display:flex;width:auto}
 .setinline b{min-width:48px;text-align:right;font-family:var(--font-brand);font-weight:700;font-size:var(--fs-md)}
 .mehead{cursor:pointer}

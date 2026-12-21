@@ -440,6 +440,19 @@ function sessKeep(a,b){
   if(!!a.src!==!!b.src)return a.src?a:b;
   return String(a.id)<=String(b.id)?a:b;
 }
+/* Reading a program's picture or text with AI is the person's choice
+   (ui/screen-progimport.js piConsent), changeable in Settings → Private. It is
+   a decision two devices can answer differently, so it is kept as {v, at} and
+   synced as one (SYNC_DECISIONS settings.aiImport). The first version kept a
+   bare `true`; it is read as that answer here, where state arrives — dated
+   when this field was last changed if the device knows it, else as old as
+   possible (1), so any real answer from another device is later than it. */
+function aiImportOk(){const v=ST.settings&&ST.settings.aiImport;return v===true||!!(v&&typeof v==='object'&&v.v===true)}
+function normalizeAiImport(){
+  const s=ST.settings; if(!s||typeof s.aiImport!=='boolean')return 0;
+  s.aiImport={v:s.aiImport,at:+((ST.stamps||{})['settings.aiImport'])||1};
+  return 1;
+}
 function normalizeSessions(){
   const list=ST.sessions||[]; if(list.length<2)return 0;
   const byKey={}, byLook={}, gone=new Map();

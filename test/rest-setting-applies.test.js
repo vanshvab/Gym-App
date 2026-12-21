@@ -24,10 +24,10 @@ async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){conso
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error((m||'')+' got '+x+' want '+y)}
 
-/* In the page: the Settings sheet, its − / + the way the screen does it. */
+/* In the page: Settings (a screen since 20 Dec, left with its Back), its − / + the way the screen does it. */
 const PAGE=`
 window.__w=()=>new Promise(r=>setTimeout(r,150));
-window.__setRest=async function(steps){setSheet();await __w();for(let i=0;i<Math.abs(steps);i++)restStep(steps<0?-1:1);closeSheet();await __w();return ST.settings.rest};
+window.__setRest=async function(steps){setSheet();await __w();for(let i=0;i<Math.abs(steps);i++)restStep(steps<0?-1:1);navBack();await __w();return ST.settings.rest};
 window.__tick=function(ei){const d=ST.draft,en=d.entries[ei];
   if(!en.sets.some(s=>!s.warm&&!s.done))en.sets.push(newSetFor('wr',''));
   const si=en.sets.findIndex(s=>!s.warm&&!s.done),s=en.sets[si];if(s.w==='')s.w=60;if(s.reps==='')s.reps=8;
