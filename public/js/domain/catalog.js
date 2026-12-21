@@ -197,9 +197,10 @@ const AXES={
                  squat the quads as its target, the Olympic and kettlebell
                  pulls the erectors, and four presses the delt or triceps
                  their family has. Test: test/catalogue-review-1220.test.js.
-   And what was left of that review, checked one by one on 21 Dec (Ivan:
-   «Роби, ти маєш сам все перевіряти»; the rest turned down, each with its
-   reason, most against the decisions above):
+   And what was left of that review, checked one by one on 21 Dec at Ivan's
+   word to check each finding and apply it (his words are in the commit);
+   the rest turned down, each with its reason, most against the decisions
+   above:
      side plank  the side plank, with or without a plate, books the hip
                  abductors: the bottom gluteus medius works near its maximum
                  in the side bridge (Ekstrom 2007; Boren 2011), and the side
