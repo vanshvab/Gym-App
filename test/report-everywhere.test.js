@@ -66,7 +66,7 @@ async function run(lang){
   };
 
   /* the feed card */
-  await A.screen("TAB='me';NAV=[{screen:'crew',params:{}}];CREWDATA={};CREWBUSY={};CREW='feed'",'.crewseg');
+  await A.screen("TAB='me';NAV=[{screen:'crew',params:{}}];CREWDATA={};CREWBUSY={};crewSet('feed')",'.crewseg');
   await A.page.waitForSelector('.facts',{timeout:8000});
   o.clean=await A.value("!!document.querySelector('.cl-root.cl-clean')");   // one design (15 Dec): the Clean look is the only one
   o.feed=await clickMore('.fcard .fmenu, .facts button');   // the ⋯ sits beside the name since the Hevy-like card (15 Dec)
@@ -75,7 +75,7 @@ async function run(lang){
   await A.page.waitForFunction(()=>typeof POST!=='undefined'&&POST&&Array.isArray(POST.comms)&&document.querySelector('#pdcomms .pd-com'),null,{timeout:8000});
   o.comment=await clickMore('#pdcomms .fact');
   /* friends: a friend's row and a request to me */
-  await A.screen("TAB='me';NAV=[{screen:'crew',params:{}}];CREWDATA={};CREWBUSY={};CREW='friends'",'.crewseg');
+  await A.screen("TAB='me';NAV=[{screen:'crew',params:{}}];CREWDATA={};CREWBUSY={};crewSet('friends')",'.crewseg');
   await A.page.waitForSelector('.cl-req',{timeout:8000});
   o.request=await clickMore('.cl-req button');
   o.friend=await clickMore('.cl-person:not(.cl-req) button');
@@ -109,7 +109,7 @@ async function run(lang){
   /* the owner: warn, suspend, ban besides remove and dismiss; suspends Bjorn */
   const B=await boot({lang,seed:'none',state:SIGNIN(owner)});
   await wire(B.page,W);
-  await B.screen("TAB='me';NAV=[{screen:'crew',params:{}}];CREWDATA={};CREWBUSY={};CREW='friends'",'.crewseg');
+  await B.screen("TAB='me';NAV=[{screen:'crew',params:{}}];CREWDATA={};CREWBUSY={};crewSet('friends')",'.crewseg');
   await B.page.waitForSelector('.safreports',{timeout:8000});
   await B.page.click('.safreports');
   await B.page.waitForSelector('#scrim .safrep',{timeout:8000});
@@ -127,7 +127,7 @@ async function run(lang){
   /* Bjorn opens the crew: the decision, with its reasons */
   const C=await boot({lang,seed:'none',state:SIGNIN(bjorn)});
   await wire(C.page,W);
-  await C.screen("TAB='me';NAV=[{screen:'crew',params:{}}];CREWDATA={};CREWBUSY={};CREW='chats'",'.crewseg');
+  await C.screen("TAB='me';NAV=[{screen:'crew',params:{}}];CREWDATA={};CREWBUSY={};crewSet('chats')",'.crewseg');
   o.noticeShown=await C.page.waitForSelector('#scrim .safnotice',{timeout:8000}).then(()=>true).catch(()=>false);
   o.notice=o.noticeShown?await C.page.evaluate(()=>document.querySelector('#scrim .sheetc').innerText):'';
   o.mail=await C.page.evaluate(()=>{const a=document.querySelector('#scrim .safmail');return a?a.getAttribute('href'):''});
