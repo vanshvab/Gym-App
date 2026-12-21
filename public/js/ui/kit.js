@@ -128,6 +128,32 @@ function vvSync(){
   if(typeof chatRefit==='function')chatRefit();
   kitFit();
   if(sheetGlide)sheetGlide();
+  tabLag();
+}
+/* The tab bar hung in the middle of the screen after returning to the app, then dropped by itself (Ivan, 21 Dec:
+   «Часом коли заходжу в апку меню зависає», «А потім падає»). The home-screen app shrinks its window with the
+   keyboard; brought back after one, iOS hands the page that short window for a while with no field focused and no
+   keyboard, so the bar on the window's bottom edge is drawn where the keyboard's top was, until iOS gives the height
+   back. Here the bar's own bottom (its layout box, not its slide) is compared with the bottom of the screen — the
+   window, the visible part, and on an iPhone home-screen app held upright the screen itself — and the bar is moved
+   down by what is missing, before the frame is drawn. While it is moved, it is read again every frame, so the
+   moment iOS gives the height back it is taken away again, never added twice. */
+let TBLAG=0, TBLAGF=0;
+function tabLag(){
+  if(typeof document==='undefined')return;
+  const r=document.documentElement, bar=document.getElementById('tabbar'), vv=window.visualViewport;
+  let lag=0;
+  if(bar&&!document.hidden&&!r.classList.contains('kb')&&getComputedStyle(bar).display!=='none'){
+    let floor=Math.max(window.innerHeight,vv?Math.round(vv.offsetTop+vv.height):0);
+    /* Only iOS sets navigator.standalone; held upright, its home-screen app fills the whole screen. */
+    const sc=window.screen;
+    if(navigator.standalone===true&&sc&&sc.width===window.innerWidth&&sc.height-floor>KB_MIN)floor=sc.height;
+    const gap=floor-(bar.offsetTop+bar.offsetHeight);
+    lag=gap>1?Math.round(gap):0;
+  }
+  if(lag!==TBLAG){TBLAG=lag;r.style.setProperty('--tblag',lag+'px')}
+  cancelAnimationFrame(TBLAGF);
+  if(lag)TBLAGF=requestAnimationFrame(tabLag);
 }
 /* The glide back as the keyboard goes: from where the scroller is to where it may now be, in
    300 ms easing out, then `done` gives the held room back. With reduce-motion it lands at once. */
