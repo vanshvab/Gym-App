@@ -1,0 +1,40 @@
+# Pre-flight (scripts/preflight.js, run by scripts/ship-pr.sh before a push):
+# repo-wide guards that need no browser and finish in seconds. A failure here
+# is a red CI run 20-40 minutes later. Only a test that needs no browser goes
+# in, and the whole list stays under a minute (test/ship-preflight.test.js).
+
+# the docs and the code say the same (a new domain/ file must be in ARCHITECTURE.md: #286, #294, #299)
+test/docs-match-code.test.js
+# text by key: unused or missing keys (#304), coverage, plurals, both languages
+test/strings.test.js
+test/i18n-coverage.test.js
+test/t.test.js
+test/lang.test.js
+test/plurals.test.js
+test/gender.test.js
+test/push-lang.test.js
+test/legal-lang.test.js
+test/server-messages.test.js
+test/numbers.test.js
+# baselines that may only shrink
+test/cyrillic-literals.test.js
+test/science-sources.test.js
+test/macro-colors.test.js
+test/compare-rule.test.js
+test/catalog-dupes.test.js
+# structure: globals, owners, the redesign map, screens reachable, no still wait text
+test/globals.test.js
+test/owners.test.js
+test/ia-map.test.js
+test/reachable.test.js
+test/no-static-wait.test.js
+test/conflict-markers.test.js
+# state and sync rules read off the code
+test/sync.test.js
+test/sync-picks.test.js
+test/save-hooks.test.js
+# server and service worker read as files
+test/schema-tables.test.js
+test/worker-routes-table.test.js
+test/wrangler-env.test.js
+test/sw.test.js
