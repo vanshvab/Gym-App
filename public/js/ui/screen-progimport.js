@@ -252,6 +252,8 @@ function piOpen(i){
   PIMP.draft.textUnread=PIMP.progs[i].textUnread||0;
   PIMP.draft.skipped=PIMP.progs[i].skipped||[];
   PIMP.draft.cover=PIMP.progs[i].cover||null;
+  /* more of a Hevy account than one import reads: said on the check */
+  PIMP.draft.hevyLeft=!!PIMP.progs[i].hevyLeft;
   piKeep();
   closeSheet();
   if(NAV.length&&NAV[NAV.length-1].screen==='progReview')render();else go('progReview');
@@ -278,6 +280,7 @@ function piDraftNow(){
 function piRowSub(it,ex){
   if(!it.on)return t('imp.off');
   const bits=[];
+  if(it.superset)bits.push(t('imp.superset',{g:it.superset}));
   const sugg=!ex&&it.how==='similar'&&it.cands&&it.cands[0]?exById(it.cands[0]):null;
   if(sugg)bits.push(t('imp.looksLike',{name:exTitle(sugg)}));
   else if(!ex&&it.prop){
@@ -286,7 +289,21 @@ function piRowSub(it,ex){
   }
   (it.flags||[]).forEach(f=>{const k=PI_FLAG_TXT[String(f).split(':')[0]];if(k)bits.push(k())});
   if(it.raw&&(ex&&exTitle(ex)!==it.raw||(it.flags||[]).length))bits.push(t('imp.readAs',{raw:it.raw}));
+  if(it.hevy&&it.hevy.length)bits.push(t('imp.inHevy',{sets:piHevySets(it.hevy)}));
   return bits.join(' · ');
+}
+/* Hevy's sets as Hevy has them, the same ones in a row counted once:
+   "W 60 kg · 10, 3 × 100 kg · 8–12". */
+function piHevySets(list){
+  const one=x=>(x.type==='warmup'?'W ':'')+[x.kg?t('imp.setKg',{n:fmtNum(x.kg)}):'',
+    x.lo?(x.hi&&x.hi!==x.lo?x.lo+'–'+x.hi:String(x.lo)):(x.reps?String(x.reps):''),
+    x.sec?t('imp.setSec',{n:fmtNum(x.sec)}):'',x.m?(x.m>=1000?t('imp.rowKm',{n:fmtNum(x.m/1000)}):t('imp.setM',{n:fmtNum(x.m)})):'',
+    x.cm?t('imp.setCustom',{n:fmtNum(x.cm)}):''].filter(Boolean).join(' · ');
+  /* the sets wrap onto more lines rather than end in "…": they are the point */
+  const out=[];
+  list.map(one).forEach(txt=>{const last=out[out.length-1];if(last&&last.txt===txt)last.n++;else out.push({txt:txt,n:1})});
+  /* one set never breaks across lines: only between sets */
+  return out.filter(g=>g.txt).map(g=>(g.n>1?g.n+' × '+g.txt:g.txt).replace(/ /g,'\u00a0').replace(/–/g,'\u2060–\u2060')).join(', ');
 }
 function piRowValue(it){
   if(it.track)return it.minutes?t('imp.rowMin',{n:it.minutes}):t('imp.rowBlock');
@@ -313,11 +330,15 @@ function viewProgReview(){
      before the days themselves (domain/program-format.js). */
   if(dr.days.some(d=>d.week!=null))parts.push(piShapeCard(dr));
   if(dr.cover)parts.push(piCoverCard(dr.cover));
+  /* What becomes of Hevy's weights, said once before the rows that show them. */
+  const items=[].concat.apply([],dr.days.map(d=>d.items));
+  if(items.some(it=>(it.hevy||[]).some(x=>x.kg)))parts.push('<p class="muted sm">'+esc(t('imp.hevyStartNote'))+'</p>');
+  if(dr.hevyLeft)parts.push('<div class="pisum warn" role="status">'+icon('warn',18,0,true)+'<span>'+esc(t('imp.hevyLeft'))+'</span></div>');
   dr.days.forEach((d,di)=>{
     const where=d.week!=null?(d.block?d.block+' · ':'')+t('imp.weekN',{n:d.week})+(d.deload?' · '+t('imp.deloadMark'):'')+' · ':'';
     parts.push(uiList(d.items.map((it,ii)=>{
       const ex=it.exId?exById(it.exId):null;
-      return uiRow({raw:true,cls:'pirow2 '+piRowState(it,ex),onclick:'piEdit('+di+','+ii+')',
+      return uiRow({raw:true,cls:'pirow2 '+piRowState(it,ex)+(it.hevy&&it.hevy.length?' wk-wrap':''),onclick:'piEdit('+di+','+ii+')',
         label:esc(ex?exTitle(ex):it.name),sub:esc(piRowSub(it,ex)),value:piRowValue(it),chev:true});
     }),where+(d.name||'')));
   });
