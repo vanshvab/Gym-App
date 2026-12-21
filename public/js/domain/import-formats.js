@@ -119,7 +119,7 @@ const IMPORT_FORMATS=[
    order:'ymd', eUnit:'kcal', basis:'row'},
 
   /* MacroFactor's own export is a workbook (.xlsx), one sheet per kind (Ivan's real export,
-     21 Dec: «тут нічого немає, що я завантажував з Macrofactor App»). workbookTables()
+     21 Dec: none of it showed in What came from where). workbookTables()
      (domain/imports.js) turns it into two tables under MacroFactor's own column names:
      the day's totals (Calories & Macros, with Fiber and Alcohol joined from Micronutrients),
      and the body (Scale Weight joined with Body Metrics by date). No food names in it:

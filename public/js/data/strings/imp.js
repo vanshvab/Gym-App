@@ -159,6 +159,6 @@ strings('imp',{
   left_trend:   ["Weight Trend: MacroFactor's smoothing of your weigh-ins. The app draws its own trend from the same weigh-ins.",
                  'Weight Trend: згладжена MacroFactor вага. Застосунок рахує свій тренд із тих самих зважувань.'],
   left_tdee:    ["Expenditure: MacroFactor's estimate. The app measures your own from what you eat and how your weight moves.",
-                 'Expenditure: оцінка MacroFactor. Застосунок вимірює твої витрати сам — із того, що ти їси, і того, як рухається вага.'],
+                 'Expenditure: оцінка MacroFactor. Застосунок вимірює твої витрати за тим, що ти їси і як рухається вага.'],
   left_steps:   ["Steps: the app does not keep steps yet.",'Steps: кроків застосунок поки не зберігає.'],
 });
