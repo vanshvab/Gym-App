@@ -122,7 +122,7 @@ const CONTROLS=[
    also:x=>{is(x.on,false,'the workout ticked off must be stored as false');is(x.sets,3);is(x.at,'number','the draft carries no `at`')}},
 
   {name:'reading programs with AI, switched off in Settings > Private after it was said yes to once («program import with AI could not be turned off»)',
-   do:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};piConsentYes();setSheet();document.querySelector('#scrim .swrow[onclick^=\"consentAiImportS\"]').click();CL().token=null;CL().user=null;closeSheet()",
+   do:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};piConsentYes();setSheet();document.querySelector('#view .setpage .swrow[onclick^=\"consentAiImportS\"]').click();CL().token=null;CL().user=null;closeSheet()",
    read:"({v:ST.settings.aiImport.v,at:ST.settings.aiImport.at>0,ok:aiImportOk()})",
    also:x=>is(x,{v:false,at:true,ok:false},'the off is not stored as a dated false, or the getter ignores it')},
 
