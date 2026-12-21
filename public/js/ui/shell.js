@@ -639,9 +639,18 @@ function viewBroken(e){
    «Can't find variable: uiStep», a new screen-train.js beside an old kit.js,
    and the screen's first button offered to throw the workout away). Safari
    says "Can't find variable", Chrome and Firefox "is not defined". */
+/* A name read before its own `let` line (the temporal dead zone) is a ReferenceError
+   too, but it is a bug in one version, not two versions side by side: reloading
+   cannot cure it, so it gets the plain fallback with its way to the start. Ivan,
+   21 Dec: «Cannot access 'APPVER' before initialization» behind «The app is
+   updating», and "Reload the app" did nothing. Chrome and Firefox say "before
+   initialization" / "can't access lexical declaration", Safari "uninitialized variable". */
 function brokenCode(e){
-  return !!e&&((typeof ReferenceError==='function'&&e instanceof ReferenceError)||e.name==='ReferenceError'||
-    /Can't find variable|is not defined/.test(String(e.message||e)));
+  if(!e)return false;
+  const m=String(e.message||e);
+  if(/before initiali[sz]ation|uninitiali[sz]ed variable|can't access lexical declaration/i.test(m))return false;
+  return (typeof ReferenceError==='function'&&e instanceof ReferenceError)||e.name==='ReferenceError'||
+    /Can't find variable|is not defined/.test(m);
 }
 /* The cure for that: the app's own file caches go and the page loads again,
    from the network, as one version. The stored state (the workout under way
