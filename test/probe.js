@@ -46,7 +46,7 @@ function must(cond,msg){ if(!cond)throw new Assumption(msg) }
    o.clock     optional ISO time the page's clock is frozen at.
    o.clockRun  optional ISO time the page's clock starts at and runs from.
    o.wire      optional async (page) => …, run before the page is opened: the
-               place for a test's page.route('**/api/**', …). A route added
+               place for a test's page.route of the /api/ paths. A route added
                after boot() can miss the page's requests for good: the app's
                service worker takes control of the page within a second or two
                of the first load (sw.js, clients.claim), and when that lands
