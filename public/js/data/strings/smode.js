@@ -121,8 +121,8 @@ strings('smode',{
   /* Connections */
   allT:           ['Everything in one connection','Усе одним підключенням'],
   apple:          ['Apple Health','Здоровʼя Apple'],
-  allNote:        ['Whoop, Polar, Coros, Oura, Garmin and others — through one connection. Coming in the app from the App Store and Google Play.',
-                   'Whoop, Polar, Coros, Oura, Garmin та інші — через одне підключення. Зʼявиться в застосунку з App Store і Google Play.'],
+  allNote:        ['{names} and others — through one connection. Coming in the app from the {a} and {b}.',
+                   '{names} та інші — через одне підключення. Зʼявиться в застосунку з {a} і {b}.'],
   fileT:          ['Workout file','Файл тренування'],
   fileSub:        ['FIT, GPX, TCX — from any watch','FIT, GPX, TCX — з будь-якого годинника'],
   notSeen:        ["Don't see yours? Upload a file",'Не бачиш свого? Завантаж файл'],

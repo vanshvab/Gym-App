@@ -186,6 +186,8 @@ const LANG_SHEETS=[
 const UK_ALLOWED=new Set([
   'OVERHUMAN','OH','Hevy','Garmin','garmin','MacroFactor','Google','USDA','DRI','Strava','Zwift','Apple','iPhone',
   'CSV','PDF','zip','https','com','HRV','Body','Battery',
+  /* watches and platforms named on Connections, the watch file formats, and API (Sport modes, Ivan 21 Dec) */
+  'Android','Whoop','Polar','Coros','Oura','FIT','GPX','TCX','API',
   'MEV','MAV','MRV','RIR','RPE','RP','DL','e1RM','kcal','kg','lb',
   'AI','Claude','Anthropic','DEXA',
   'JM','TRX','EZ-',

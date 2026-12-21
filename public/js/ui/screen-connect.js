@@ -39,7 +39,7 @@ function viewConnect(){
     /* One connection for every watch that writes to the phone's health store, files from any watch, and a way in for
        the rest (Ivan, 21 Dec: «треба зробити щось універсальне під все»; free only, the native app first). Announced,
        not connected: rows that say "Soon", with nothing to tap. */
-    uiList([soon('heart',t('smode.apple'),'iPhone'),soon('heart',HC_NAME,'Android')],t('smode.allT'))+'<p class="tiny muted">'+esc(t('smode.allNote'))+'</p>',
+    uiList([soon('heart',t('smode.apple'),'iPhone'),soon('heart',HC_NAME,'Android')],t('smode.allT'))+'<p class="tiny muted">'+smoTxt('smode.allNote',{},{names:'Whoop, Polar, Coros, Oura, Garmin',a:'App Store',b:'Google Play'})+'</p>',
     uiList([soon('upload',t('smode.fileT'),t('smode.fileSub')),
       uiRow({pic:uiPic('upload'),raw:true,label:esc(t('smode.notSeen')),sub:esc(t('smode.notSeenSub')),onclick:"go('dataio')",chev:true,attr:'id="conn_file"'})]),
     ndSoon(t('nd.connSoon')))});

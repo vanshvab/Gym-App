@@ -14,6 +14,16 @@ const SMO_GROUP_KEY={base:'smode.g.base',racket:'smode.g.racket',mountain:'smode
 const smoName=k=>k==='gym'||(smoDef(k)&&smoDef(k).builtin)?t('nd.'+k):t(SMO_NAME_KEY[k]);
 const smoIc=k=>k==='gym'?'gym':(smoDef(k)||{}).ic||'other';
 const smoHM=ms=>{const d=new Date(ms);return pad2(d.getHours())+':'+pad2(d.getMinutes())};
+/* A string with names in it that are never translated (a brand, a store, what the person typed): the sentence is
+   escaped as text and each name goes in its own translate="no" span, so a page translator and the language
+   sweeps leave the name alone. names: {placeholder: the name}. */
+function smoTxt(key,params,names){
+  const p=Object.assign({},params||{}), keys=Object.keys(names||{});
+  keys.forEach(function(k,i){p[k]='\u0001'+i+'\u0002'});
+  let h=esc(t(key,p));
+  keys.forEach(function(k,i){h=h.split('\u0001'+i+'\u0002').join('<span translate="no">'+esc(names[k])+'</span>')});
+  return h;
+}
 /* What a mode's page shows, said in the picker. */
 function smoShows(k){
   const m=smoDef(k)||{};
@@ -103,7 +113,7 @@ function smoEmpty(k){
   if(m.mind)return'<div class="card ndsoon smoempty"><b class="sm">'+esc(t('smode.emptyT'))+'</b><p class="sm muted">'+esc(t('smode.emptyMind'))+'</p></div>';
   const src=smoSource();
   return'<div class="card ndsoon smoempty"><b class="sm">'+esc(t('smode.emptyT'))+'</b><p class="sm muted">'+
-    esc(src?t('smode.emptySrc',{src:src,name:smoName(k)}):t('smode.emptyNone'))+'</p>'+
+    (src?smoTxt('smode.emptySrc',{name:smoName(k)},{src:src}):esc(t('smode.emptyNone')))+'</p>'+
     (src?'':'<div class="k-stack endact">'+uiBtn(t('smode.connect'),'connectOpen()','',' id="smo_conn"')+'</div>')+'</div>';
 }
 function smoActRow(a,k){
@@ -174,7 +184,8 @@ function viewSmHist(p){
 /* ---------- Meditation ---------- */
 function mindRow(r){
   return uiRow({pic:uiPic('meditate'),raw:true,cls:'smo-mind',label:esc(t('smode.n.meditate')),
-    sub:esc([fmtD(r.date)+(r.t?' '+r.t:''),r.src==='timer'?t('smode.timer'):t('smode.manual')].concat(r.note?[r.note]:[]).join(' · ')),
+    /* the note is the person's own words: never translated */
+    sub:esc(fmtD(r.date)+(r.t?' '+r.t:'')+' · '+(r.src==='timer'?t('smode.timer'):t('smode.manual')))+(r.note?' · <span translate="no">'+esc(r.note)+'</span>':''),
     end:'<span class="num actmain">'+esc(t('smode.min',{n:fmtNum(r.dur)}))+'</span>'+
       delBtn(t('smode.delT'),t('smode.delB'),function(){mindRm(r.id);render()})});
 }
