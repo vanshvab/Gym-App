@@ -706,16 +706,21 @@ function perfByMuscle(m,sess){
    The table gives ranges. RP settles them with the pump ([APP]: low pump,
    barely sore, easy -> more sets; good pump, healing on time -> no change;
    maximal pump, not healing -> fewer), so pump picks the point in the range:
-   low takes the top, good the middle, maximal the bottom. The top is held at
-   +2 a session, because +3 on every training day of a muscle outruns the
-   2-4 sets a week RP's own examples add.
+   low takes the top, good the middle, maximal the bottom.
+   The amounts are for the WEEK, not the session. RP's "Training Volume
+   Landmarks for Muscle Growth": "1s on both metrics: add 2-3 sets next week";
+   "2s or mix of 1-2: add 1 set next week". Read per session, a muscle trained
+   three times a week climbed three times as fast — Ivan's triceps 13 -> 16 in
+   one week on answers that ask for +1 (audit TL3). So each muscle has a
+   weekly budget, the largest any of its sessions that week asked for, and it
+   is spread over the muscle's days still to come (weekAdd).
    Still sore AND struggling to hit the reps are two failing signals at once;
    that is the one case that takes a set away.
 
    sore/pump are asked. perf is measured (above). Without a soreness answer
    nothing is added: no reading, no change.                                   */
 // @source S73
-const ADD={'00':[2,2,1],'01':[2,1,0],'10':[2,1,1],'11':[1,1,0]};   // [soreness][perf] -> by pump 0,1,2
+const ADD={'00':[3,2,2],'01':[1,1,0],'10':[1,1,0],'11':[1,1,0]};   // [soreness][perf] -> by pump 0,1,2, sets a WEEK
 function setChange(sore,perf,pump){
   if(perf===3)return{d:0,why:'drop'};
   if(sore===3)return perf===2?{d:-1,why:'sorehard'}:{d:0,why:'sore'};
@@ -726,6 +731,18 @@ function setChange(sore,perf,pump){
   return{d,why:d?'add':'enough'};
 }
 
+/* This session's share of muscle k's weekly add. `want` is what its answers
+   ask for the week; what earlier sessions of the same week already added is
+   taken off (m.mus[k].wk), and the rest is split over this day and the days
+   of the week that train k and are not done yet, this day taking its share
+   rounded up. Twice a week at +2: one set now, one at the next session. */
+function weekAdd(m,k,w,d,want){
+  const st=m.mus[k], had=st.wk&&st.wk.w===w?st.wk.n:0, left=Math.max(0,want-had);
+  if(!left)return 0;
+  let rest=0;
+  for(let dd=0;dd<m.days.length;dd++)if(dd!==d&&!dayDone(m,w,dd)&&muscleSlots(m,dd,k).length)rest++;
+  return Math.ceil(left/(rest+1));
+}
 /* Move a muscle's sets on one training day, from one week to the end of
    accumulation. A set goes to the movement carrying the fewest (the one that
    loads the muscle at length wins a tie) and comes off the one carrying the
@@ -799,7 +816,9 @@ function resumeAfterRecovery(m,k,at,mrvWeek){
    muscle trained directly, saying what was read and what was done, so the UI
    can show its reasoning instead of changing numbers in silence.
      why: add · enough · intime · sore · sorehard · hard · nodata · first ·
-          drop (first miss) · mrv (second miss) · recovered · deload · cap · last */
+          drop (first miss) · mrv (second miss) · recovered · deload · cap · last ·
+          weekdone (this week's add already given on an earlier day) ·
+          noslot (no day of the plan trains this muscle; `to` names the day an add went to) */
 function applyFeedback(m,sess){
   const out=[]; if(!m||!(sess.week>=1))return out;
   plainExtend(m,sess.week+1);                       // a plain plan always has the week these answers are for
@@ -858,8 +877,26 @@ function applyFeedback(m,sess){
         if(lk&&lk.mav&&vol>=lk.mav){row.why='dietcap';return}
       }
     }
+    if(c.d>0){
+      /* A movement added to a day that has no slot for this muscle in the plan
+         (Ivan's neck work on Upper Heavy, 11 Nov) has no sets to move there:
+         the add goes to the muscle's next planned day, and with no planned day
+         at all the reason says so — it used to read "set ceiling" (audit TL9). */
+      let dd=d;
+      if(!muscleSlots(m,d,k).length){
+        const nx=nextMuscleDay(m,k,w,d);
+        if(!nx){row.why='noslot';return}
+        dd=nx.day;row.to=dd;
+      }
+      const give=weekAdd(m,k,w,d,c.d);
+      if(!give){row.why='weekdone';return}
+      row.d=changeMuscleSets(m,dd,k,w+1,give);
+      const had=st.wk&&st.wk.w===w?st.wk.n:0;
+      st.wk={w,n:had+row.d};
+      if(!row.d)row.why='cap';
+      return;
+    }
     row.d=changeMuscleSets(m,d,k,w+1,c.d);
-    if(c.d>0&&!row.d)row.why='cap';
   });
   return out;
 }
@@ -928,8 +965,14 @@ function mesoSignals(m){
   const watch=live?trained.filter(k=>st[k]&&st[k].strikes===1&&!st[k].mrv):[];
   const rec=live?trained.filter(k=>st[k]&&st[k].rec==='due'):[];
   /* endNow is the call to cut accumulation short and deload. A plain plan has
-     neither, so it is never raised there. */
-  return{week:w,live,trained,atMRV,watch,rec,endNow:!m.plain&&live&&atMRV.length>=2&&atMRV.length*2>=trained.length};
+     neither, so it is never raised there. [GUIDE] deloads early when "nearly
+     all of your muscles start to hit local MRVs" — the muscles RP publishes
+     landmarks for. A provisional muscle (MUS prov: neck, adductors,
+     abductors, erectors — no RP guide, its numbers our own) is shown at its
+     limit like any other but does not vote: with them, Ivan's 18-muscle week
+     needed 9 limits where his 13 RP muscles need 7 (audit TL12). */
+  const core=trained.filter(k=>!MUS[k].prov), coreAt=atMRV.filter(k=>!MUS[k].prov);
+  return{week:w,live,trained,atMRV,watch,rec,endNow:!m.plain&&live&&coreAt.length>=2&&coreAt.length*2>=core.length};
 }
 /* Cut the remaining accumulation weeks; the deload becomes the next week. */
 function endAccumulation(m){

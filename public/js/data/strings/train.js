@@ -1,6 +1,9 @@
 /* OVERHUMAN — keyed text for the workout logger, exercises and programs.
    English first, Ukrainian beside it (core/lang.js). */
 strings('train',{
+  /* the finish sheet's "next week" rows: why a muscle's sets did not move (domain/meso.js applyFeedback) */
+  fbWeekDone: ["this week's added sets were already given on an earlier day", 'сети цього тижня вже додано на попередньому дні'],
+  fbNoSlot:   ["no day of the plan trains this muscle — nothing to add to", 'жоден день плану не тренує цей мʼяз — нема куди додати'],
   /* the logger's totals row in the app bar (logBarHtml) */
   lbMin:     ['Collapse workout', 'Згорнути тренування'],
   lbTime:    ['Time', 'Час'],
