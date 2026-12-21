@@ -969,6 +969,7 @@ function syncFlat(root){
 const SYNC_PICKS=[
   ['supps','stack'],        // what I take
   ['food','fav'],           // my favourite foods
+  ['food','fillSkip'],      // foods put aside for a few days in Fill the rest of the day (domain/day-fill.js): {k, until}
   ['profile','gym','no'],   // the machines my gym does not have
   ['profile','gym','have'], // the stations my gym has (T44): the whole list is one answer, empty included
   ['profile','sports'],     // what I do (first run, T37): in the order tapped, ['none'] is an answer too

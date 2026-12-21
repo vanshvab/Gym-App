@@ -406,6 +406,12 @@ const CONTROLS=[
    do:"TAB='food';NAV=[];FDAY=null;render();const d=document.querySelector('#fd_week details.wrdet');if(d){d.open=true;wrDetToggle(d)}else wrDetToggle({open:true})",
    read:"viewOf('food.wrDet','0')",
    also:v=>{if(v!=='1')throw new Error('Day by day open is not what came back: '+v)}},
+  /* Fill the rest of the day (ui/day-fill.js, Ivan 21 Dec): an amount set on a row's wheel and Done, and a food
+     replaced from its sheet — the day's view choices, read back through the card's own getters */
+  {name:'Food: Fill the rest of the day, the yogurt set to 130 g on its wheel and a food replaced',
+   do:"dfillSetRow('n:greek yogurt',130,null,0);dfillSetSwap('n:rice','n:potato')",
+   read:"({g:dfillFixed(today())['n:greek yogurt'],s:dfillSwapsOf(today())['n:rice']})",
+   also:x=>is(x,{g:130,s:(function(s){let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)})('n:potato')},'the stored amount and replacement')},
   {name:'Recovery: the period switched to a week',
    do:"recMode('week')",
    read:"RECP.mode",
