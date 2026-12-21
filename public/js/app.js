@@ -59,6 +59,7 @@ function viewFor(cur,ob){
     if(cur.screen==='garmin')return viewGarmin();
     if(cur.screen==='claude')return viewClaude(cur.params);
     if(cur.screen==='day')return viewDay();
+    if(cur.screen==='dayDays')return viewDayDays();         // My day › Days (ui/screen-day.js)
     if(cur.screen==='loc')return viewLoc(cur.params);
     if(cur.screen==='bpCmp')return viewBpCmp();
     if(cur.screen==='bpCam')return viewBpCam(cur.params);
@@ -94,6 +95,13 @@ function viewFor(cur,ob){
     if(cur.screen==='access')return viewAccess();
     if(cur.screen==='accAi')return viewAccAi();
     if(cur.screen==='accDet')return viewAccDet(cur.params);
+    if(cur.screen==='setTrain')return viewSetTrain();
+    if(cur.screen==='setEff')return viewSetEff();
+    if(cur.screen==='setRest')return viewSetRest();
+    if(cur.screen==='setFood')return viewSetFood();
+    if(cur.screen==='setFoodMode')return viewSetFoodMode();
+    if(cur.screen==='setHealth')return viewSetHealth();
+    if(cur.screen==='setQuiet')return viewSetQuiet();
     if(cur.screen==='connect')return viewConnect();
     if(cur.screen==='dataio')return viewDataIo();
     if(cur.screen==='tabsc')return viewTabsc();                // Settings → Tab shortcuts (ui/tabs.js)

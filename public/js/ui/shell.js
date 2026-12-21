@@ -258,6 +258,23 @@ function stGroup(title,rows,foot,cls){
     '<div class="k-list">'+rows.join('')+'</div>'+(foot?'<p class="st-foot">'+esc(foot)+'</p>':'')+'</div>';
 }
 function stPage(groups){return'<div class="st-page">'+groups.join('')+'</div>'}
+/* The rest of the Settings rows, on the same component (Ivan, 21 Dec, of the B+ sheets: «Да, підходить тоді.»).
+   stSwitch(label, on, fn, ic, hue, attr): an on/off answer in the row, the kit's switchRow with a tile when the
+   group has them. stCheck(label, on, onclick, o): one answer of a few, the chosen one ticked, the iOS way a
+   multiple choice is asked (o.html: a label with markup, o.dis: shown, not offered yet). stAct(label,
+   onclick, bad): an action, centred, in the warning red when it ends or deletes something. A tile of hue
+   'theme' (stTile) is the one that carries more than one hue: the area hues behind «Aa» (Ivan, 21 Dec:
+   «Тема варіант 2… от це подобається»), index.html. */
+function stSwitch(label,on,fn,ic,hue,attr){
+  return'<button type="button" class="swrow" role="switch" aria-checked="'+(!!on)+'"'+(attr?' '+attr:'')+' onclick="'+fn+'(\''+(on?'0':'1')+'\')">'+
+    (ic?stTile(ic,hue):'')+'<span class="grow"><span class="swl">'+esc(label)+'</span></span><i class="sw" aria-hidden="true"></i></button>';
+}
+function stCheck(label,on,onclick,o){
+  o=o||{};
+  return uiRow({raw:true,label:o.html||esc(label),cls:'st-ck'+(o.dis?' st-dim':''),onclick:o.dis||!onclick?'void 0':onclick,
+    attr:(o.dis?'disabled':'aria-pressed="'+(!!on)+'"')+(o.attr?' '+o.attr:''),end:'<span class="st-tick" aria-hidden="true">'+(on?icon('check',20):'')+'</span>'});
+}
+function stAct(label,onclick,bad){return uiRow({raw:true,label:esc(label),cls:'st-act'+(bad?' st-bad':''),onclick:onclick})}
 function sheet(html){
   const c=SHEET&&$('#scrim .sheetc');
   const to=navSheetShown(html,c&&c.parentNode?c.parentNode.scrollTop:null);   // ui/nav.js: the scroll this sheet comes back to

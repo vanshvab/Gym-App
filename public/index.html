@@ -4493,6 +4493,36 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 .st-dim .k-ic{opacity:.5}
 .k-row.st-two{align-items:flex-start;padding-top:var(--sp-3);padding-bottom:var(--sp-3)}
 .k-row.st-two .k-sub{white-space:normal;overflow:visible;text-overflow:clip;font-size:var(--fs-md);line-height:1.35;color:var(--fg-2)}
+/* B+, the improvements on B Ivan took (21 Dec: «Да, підходить тоді.»): the hairline between two rows starts
+   where the text starts, as on the iPhone; a switch row reads at the size of every other row; a choice ends in a
+   tick; an action is centred; the account row is the iPhone's Apple ID row. */
+.st-page .k-list>.k-row,.st-page .k-list>.swrow{border-bottom:0;
+  background-image:linear-gradient(var(--line),var(--line));background-repeat:no-repeat;background-position:right bottom;
+  background-size:calc(100% - var(--st-sep,var(--sp-4))) 1px}
+.st-page .k-list:has(>.k-row>.k-pic>.k-ic,>.swrow>.k-ic){--st-sep:calc(var(--sp-4) + 36px + var(--sp-3))}
+.st-page .k-list>:last-child{background-image:none}
+.st-page .swrow .swl{font-size:var(--fs-md)}
+/* a label is never cut: next to a value or a badge it takes a second line (coordinator, 21 Dec, of the built shots) */
+.st-page .k-row .k-label{white-space:normal;overflow:visible;text-overflow:clip}
+.st-tick{flex:none;display:grid;place-items:center;width:24px;color:var(--fg)}
+.k-row.st-act{justify-content:center}
+.k-row.st-act .k-main{flex:0 1 auto;align-items:center}
+.k-row.st-bad .k-label{color:var(--bad)}
+.k-row.st-step{gap:var(--sp-3)}
+.k-row.st-step .istep,.k-row.st-step .istep button{height:var(--tap)}
+.k-row.st-me{min-height:80px;gap:var(--sp-4)}
+.k-row.st-me .k-pic{min-width:0}
+.k-row.st-me .idav{width:60px;height:60px;font-size:24px}
+.k-row.st-me .k-label{font-size:var(--fs-lg);font-weight:600}
+.k-row.st-me .k-sub{font-size:var(--fs-sm);color:var(--fg-2)}
+.st-hero{display:flex;flex-direction:column;align-items:center;gap:2px}
+.st-hero .avaedit{margin:0}
+.st-hero b{font-size:var(--fs-xl);font-weight:700}
+.st-hero small{font-size:var(--fs-md);color:var(--fg-2)}
+/* the Theme row's tile: «Aa» on the area hues (Ivan, 21 Dec: «Тема варіант 2… от це подобається») */
+.k-ic.st-theme{background:linear-gradient(135deg,var(--acc-health),var(--acc-train) 55%,var(--acc-food));color:var(--bg)}
+.k-ic.st-theme svg{display:none}
+.k-ic.st-theme::after{content:"Aa";font-size:15px;font-weight:800;letter-spacing:-.03em}
 .k-pic{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:32px}
 .k-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
 .k-label,.k-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -5147,6 +5177,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/rcv.js"></script>
 <script src="js/data/strings/ready.js"></script>
 <script src="js/data/strings/sedit.js"></script>
+<script src="js/data/strings/set.js"></script>
 <script src="js/data/strings/share.js"></script>
 <script src="js/data/strings/stats.js"></script>
 <script src="js/data/strings/supp.js"></script>

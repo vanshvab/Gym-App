@@ -36,16 +36,34 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))
    so it is answered before the targets are read. Everything else is
    independent. */
 const CONTROLS=[
-  {name:'the food reading mode, Professional chosen on its segment in Settings',
-   do:"setSheet();[...document.querySelectorAll('#p_fmode .seg button')][0].click()",
+  {name:'the food reading mode, Professional ticked on Settings › Nutrition › Reading of the days (Ivan, 21 Dec: «Да, підходить тоді.»)',
+   do:"setSheet();go('setFood');document.querySelector('#p_fmode').click();document.querySelector('#view .st-ck[onclick*=\"pro\"]').click()",
    read:"({m:ST.settings.foodMode,at:ST.settings.foodModeAt>0,r:foodMode()})",
    also:x=>is(x.r,'pro','the getter did not read the stored mode')},
+  /* Settings as iPhone sections (Ivan, 21 Dec: «Тема варіант 2… от це подобається», «Да, підходить тоді.»): each
+     answer ticked or stepped on its own screen, the way the person reaches it. */
+  {name:'the effort scale, RPE ticked on Settings › Training › Effort',
+   do:"setSheet();go('setTrain');document.querySelector('#p_eff').click();document.querySelector('#view .st-ck[onclick*=\"rpe\"]').click()",
+   read:"({e:ST.settings.effort,s:effortScale()})",
+   also:x=>is(x,{e:'rpe',s:'rpe'},'the tick did not store RPE, or the getter ignored it')},
+  {name:'rest between sets, one step up from 2:30 on Settings › Training › Rest',
+   do:"ST.settings.rest=150;save();setSheet();go('setTrain');document.querySelector('#p_rest').click();document.querySelector('#view .st-step .istep button:last-of-type').click()",
+   read:"({r:ST.settings.rest})",
+   also:x=>is(x.r,165,'2:30 and one 15-second step is 2:45 = 165 s')},
+  {name:'the cycle answered No cycle on Settings › Health & cycle',
+   do:"ST.profile.sex='f';save();setSheet();go('setHealth');document.querySelectorAll('#view .st-ck')[1].click()",
+   read:"({a:!!cycleAsked(),h:!!hasCycle()})",
+   also:x=>is(x,{a:true,h:false},'the answer was not kept as asked and no cycle')},
+  {name:'Sunday ticked as a training day on My day › Days',
+   do:"NAV=[{screen:'day',params:{}}];render();document.querySelector('#day_wd').click();const b=()=>document.querySelector(\"#view .st-ck[onclick=\\\"dayWdS(6)\\\"]\");b().click();if(b().getAttribute('aria-pressed')!=='true')b().click()",
+   read:"({d:ST.profile.day.train.days.indexOf(6)>=0,at:!!ST.profile.day.at})",
+   also:x=>is(x,{d:true,at:true},'Sunday was not kept as a training day')},
   {name:'a calorie target typed by hand in Food > Targets by hand (P0, 14 Dec: it did not stick)',
    do:"goalsSheet();document.querySelector('#g_k').value='1500';saveGoals()",
    read:"({k:ST.food.goals.kcal,s:dietStyle(),d:dayTargets(today()).kcal})",
    also:x=>{is(x.k,1500,'the stored target');is(x.s,'manual','the target is hers');is(x.d,1500,'the day shows it')}},
-  {name:'who sees your workouts, Only people I approve chosen in Settings > Privacy (Ivan, 15 Dec: «Ці ок»)',
-   do:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};setSheet();document.querySelector('#p_vis').click();document.querySelectorAll('#scrim .visopt')[1].click();CL().token=null;CL().user=null;closeSheet()",
+  {name:'who sees your workouts, Only people I approve chosen in Settings > Access and privacy (Ivan, 15 Dec: «Ці ок»)',
+   do:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};setSheet();go('access');document.querySelector('#view [onclick=\"visSheet(false)\"]').click();document.querySelectorAll('#scrim .visopt')[1].click();CL().token=null;CL().user=null;closeSheet()",
    read:"({v:visOf(),at:ST.settings.feedVis.at>0})",
    also:x=>is(x,{v:'approve',at:true},'the getter did not read the stored choice')},
   {name:'one AI feature, Exercise swap, switched off on its own in Settings > Access and privacy > AI (Ivan, 20 Dec: «доступи до AI мають бути… категорії, підкатегорії»)',
@@ -59,8 +77,8 @@ const CONTROLS=[
   {name:'automatic warm-up sets switched off in the profile',
    do:"setAutoWarmS('0')",
    read:"ST.settings.autoWarm"},
-  {name:'warm-up and cool-down blocks answered No from their row in Settings (Ivan, 15 Dec: asked once)',
-   do:"setSheet();document.querySelector('#p_wc button').click();document.querySelector('#wcno').click()",
+  {name:'warm-up and cool-down blocks answered No from their row in Settings › Training (Ivan, 15 Dec: asked once)',
+   do:"setSheet();go('setTrain');document.querySelector('#p_wc').click();document.querySelector('#wcno').click()",
    read:"({v:ST.settings.warmCool,c:wcChoice()})",
    also:x=>{is(x.v,false,'the no is stored as false, not as a missing field');is(x.c,false,'the getter did not read the stored answer')}},
   {name:'sex picked on Profile: its row opens a short choice, Male tapped, Save, confirmed (Ivan, 20 Dec: variant C)',
@@ -129,8 +147,8 @@ const CONTROLS=[
    read:"({on:ST.impDraft.wdraft.items[0].on,sets:ST.impDraft.wdraft.items[0].exercises[0].sets.length,at:typeof ST.impDraft.at})",
    also:x=>{is(x.on,false,'the workout ticked off must be stored as false');is(x.sets,3);is(x.at,'number','the draft carries no `at`')}},
 
-  {name:'reading programs with AI, switched off in Settings > Private after it was said yes to once («program import with AI could not be turned off»)',
-   do:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};piConsentYes();setSheet();document.querySelector('#view .setpage .swrow[onclick^=\"consentAiImportS\"]').click();CL().token=null;CL().user=null;closeSheet()",
+  {name:'reading programs with AI, switched off in Settings > Access and privacy > AI > Programs and files after it was said yes to once («program import with AI could not be turned off»; the old Privacy panel moved there, 21 Dec)',
+   do:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};piConsentYes();setSheet();go('access');go('accAi');go('accDet',{k:'import'});document.querySelector('#view .swrow[onclick^=\"accFeatS\"]').click();CL().token=null;CL().user=null;closeSheet()",
    read:"({v:ST.settings.aiImport.v,at:ST.settings.aiImport.at>0,ok:aiImportOk()})",
    also:x=>is(x,{v:false,at:true,ok:false},'the off is not stored as a dated false, or the getter ignores it')},
 
@@ -173,9 +191,10 @@ const CONTROLS=[
    /* the sheet's own button; the meso is the seeded one */
    do:"garminSendYes((ST.mesos[0]||{}).id,1)", read:"ST.settings.garminSendOk", also:x=>is(x,true,'the Garmin consent was asked again after a reload')},
 
-  {name:'meals a day and the rest timer',
-   do:"ST.settings.meals=6;ST.settings.rest=180;save()",
-   read:"({m:ST.settings.meals,r:ST.settings.rest})"},
+  /* the rest timer: its own row above, stepped on Settings › Training › Rest (one field, one row) */
+  {name:'meals a day',
+   do:"ST.settings.meals=6;save()",
+   read:"({m:ST.settings.meals})"},
 
   {name:'the rate of the diet phase',
    /* PH is what the sheet holds while it is open; phaseSheet() fills it from
@@ -420,7 +439,7 @@ const CONTROLS=[
      read back is the stored true, not a missing field. The way back (off) across a reload
      is held by test/new-design-everyone.test.js. */
   {name:'the new design switched on in Settings',
-   do:"setNdS('0');closeSheet();setSheet();document.querySelector('#p_nd [onclick]').click();closeSheet()",
+   do:"setNdS('0');closeSheet();setSheet();appSheet();document.querySelector('#p_nd [onclick]').click();closeSheet()",
    read:"({s:ST.settings.newDesign,on:ndOn()})",
    also:x=>{is(x.s,true,'the switch did not store its value');is(x.on,true,'the getter did not read the stored switch')}},
   /* hiding blocks (ui/card-edit.js): before the Food switch row below moves Food to Recipes */

@@ -95,9 +95,9 @@ const near=(a,b)=>Math.abs(a-b)<=4;
         await clickIn('#view .mehgear');
         let w=await at();
         eq([w.tab,w.nav,w.sheet],['me',['settings'],null],'the gear on More');
-        await winScroll(260);
+        await winScroll(120);   // the iPhone-style Settings (21 Dec) is one screen shorter than the old cards
         const y0=(await at()).y;
-        await clickIn('#view button.idsum[onclick="appSheet()"]');
+        await clickIn('#view #p_look');
         w=await at();
         eq([w.nav,w.sheet],[['settings','setApp'],null],'Theme, language, units opened as a screen over Settings');
         const top0=await titleTop();
@@ -121,12 +121,15 @@ const near=(a,b)=>Math.abs(a-b)<=4;
       /* every section: from Settings scrolled down, Back returns to it at that scroll, and its Back to More */
       await t(D+': Settings → each section → Back → Back, with the scroll kept',async function(){
         const bad=[];
-        const rows=[['Profile','button.idsum[onclick="idSheet()"]','setId'],['My day','.daylink','day'],
-          ['Theme, language, units','button.idsum[onclick="appSheet()"]','setApp'],['Notifications','button.idsum[onclick="notifSheet()"]','setNotif'],
-          [nd?'Connections':'Garmin Connect',nd?'#p_conn':'#p_garmin',nd?'connect':'garmin'],['Access and privacy','#p_access','access']].concat(nd?[]:[['Claude','#p_claude','claude']]);
+        /* the iPhone's sections (Ivan, 21 Dec: «Тема варіант 2… от це подобається», «Да, підходить тоді.») */
+        const rows=[['Profile','#p_me','setId'],['Training','#p_train','setTrain'],['Nutrition','#p_food','setFood'],
+          ['Health & cycle','#p_health','setHealth'],['My day','#p_day','day'],
+          ['Theme, language, units','#p_look','setApp'],['Notifications','#p_notif','setNotif'],
+          [nd?'Connections':'Garmin Connect',nd?'#p_conn':'#p_garmin',nd?'connect':'garmin'],['Access and privacy','#p_access','access'],
+          ['Account','#p_acc','setId']].concat(nd?[['Tab shortcuts','#p_tabsc','tabsc']]:[['Claude','#p_claude','claude']]);
         for(const [name,sel,scr] of rows){
           await home(nd);
-          await pg.evaluate(function(){CL().token='t';CL().user={handle:'ivan',name:'Ivan'};setSheet()});await settle();
+          await pg.evaluate(function(){CL().token='t';CL().user={handle:'ivan',name:'Ivan'};ST.profile.sex='f';setSheet()});await settle();
           const r=await pg.evaluate(function(s){const e=document.querySelector('#view '+s);if(!e)return -1;
             window.scrollTo(0,Math.max(0,e.getBoundingClientRect().top+window.scrollY-200));return Math.round(window.scrollY)},sel);
           if(r<0){bad.push(name+': no row in Settings');continue}
@@ -144,6 +147,32 @@ const near=(a,b)=>Math.abs(a-b)<=4;
           if(JSON.stringify([w.tab,w.nav])!==JSON.stringify(['me',[]]))bad.push(name+': the second Back landed on '+w.tab+'/'+w.nav.join('>'));
         }
         await pg.evaluate(function(){CL().token='';CL().user=null});
+        if(bad.length)throw new Error(bad.join('\n    '));
+      });
+
+      /* a section's own screens: each opens over its section, and Back returns to the section, then Settings */
+      await t(D+': Settings → a section → its screen → Back, Back',async function(){
+        const bad=[];
+        /* notifications allowed on this phone (pushState 'on'), so Notifications lists its quiet hours */
+        const rows=[['#p_train','setTrain','#p_eff','setEff'],['#p_train','setTrain','#p_rest','setRest'],
+          ['#p_food','setFood','#p_fmode','setFoodMode'],['#p_notif','setNotif','#p_quiet','setQuiet'],['#p_day','day','#day_wd','dayDays']];
+        for(const [r1,s1,r2,s2] of rows){
+          await home(nd);
+          await pg.evaluate(function(){CL().token='t';CL().user={handle:'ivan',name:'Ivan'};notifPrefs().quiet.on=true;window.navPS=window.navPS||pushState;pushState=function(){return'on'};setSheet()});await settle();
+          if(!await pg.$('#view '+r1)){bad.push(s1+': no row in Settings');continue}
+          await clickIn('#view '+r1);
+          if(!await pg.$('#view '+r2)){bad.push(s2+': no row on '+s1);continue}
+          await clickIn('#view '+r2);
+          let w=await at();
+          if(JSON.stringify([w.nav,w.sheet])!==JSON.stringify([['settings',s1,s2],null])){bad.push(s2+': opened '+w.nav.join('>'));continue}
+          await clickIn('#view .k-back');
+          w=await at();
+          if(JSON.stringify(w.nav)!==JSON.stringify(['settings',s1])){bad.push(s2+': Back landed on '+w.nav.join('>'));continue}
+          await clickIn('#view .k-back');
+          w=await at();
+          if(JSON.stringify(w.nav)!==JSON.stringify(['settings']))bad.push(s1+': Back landed on '+w.nav.join('>'));
+        }
+        await pg.evaluate(function(){CL().token='';CL().user=null;notifPrefs().quiet.on=false;pushState=window.navPS});
         if(bad.length)throw new Error(bad.join('\n    '));
       });
 
@@ -172,24 +201,24 @@ const near=(a,b)=>Math.abs(a-b)<=4;
       /* a short answer asked from a row stays a sheet — over the Settings screen, which never moves under it */
       await t(D+': a sheet opened from Settings closes back onto the Settings screen, at its scroll',async function(){
         await home(nd);
-        await pg.evaluate(function(){setSheet()});await settle();
-        const r=await pg.evaluate(function(){const e=document.querySelector('#view #p_wc button');if(!e)return -1;
+        await pg.evaluate(function(){setSheet();go('setTrain')});await settle();
+        const r=await pg.evaluate(function(){const e=document.querySelector('#view #p_wc');if(!e)return -1;
           window.scrollTo(0,Math.max(0,e.getBoundingClientRect().top+window.scrollY-200));return 1});
         must(r>0,'Settings has no warm-up row');
         await pg.waitForTimeout(150);
         const y0=(await at()).y;
-        await clickIn('#view #p_wc button');
+        await clickIn('#view #p_wc');
         let w=await at();
         must(w.sheet!==null,'the warm-up question did not open');
-        eq(w.nav,['settings'],'the Settings screen under the sheet');
+        eq(w.nav,['settings','setTrain'],'Settings › Training under the sheet');
         await pg.evaluate(function(){sheetSoftClose()});await settle();
         w=await at();
-        eq([w.nav,w.sheet],[['settings'],null],'pulled down');
-        if(!near(w.y,y0))throw new Error('Settings is at '+w.y+' px, it was left at '+y0);
-        await clickIn('#view #p_wc button');
+        eq([w.nav,w.sheet],[['settings','setTrain'],null],'pulled down');
+        if(!near(w.y,y0))throw new Error('Training is at '+w.y+' px, it was left at '+y0);
+        await clickIn('#view #p_wc');
         await clickIn('#scrim .backlink');
         w=await at();
-        eq([w.nav,w.sheet],[['settings'],null],'its "‹ Settings" link');
+        eq([w.nav,w.sheet],[['settings','setTrain'],null],'its "‹ Settings" link');
         if(!near(w.y,y0))throw new Error('Settings is at '+w.y+' px after the link, it was left at '+y0);
       });
 
@@ -200,9 +229,9 @@ const near=(a,b)=>Math.abs(a-b)<=4;
         await home(nd);
         await pg.evaluate(function(){CL().token='t';CL().user={handle:'ivan',name:'Ivan'};
           ST.profile.loc={country:'NO',city:'Oslo',cityUk:'',cityId:3143244,source:'pick',confirmed:1,at:1,checkedAt:Date.now()};setSheet()});await settle();
-        must(await pg.evaluate(function(){return !!document.querySelector('#view .idsum')&&!document.getElementById('p_loc')}),
+        must(await pg.evaluate(function(){return !!document.querySelector('#view #p_me')&&!document.getElementById('p_loc')}),
           'Settings still lists Location: it belongs to Profile now');
-        await clickIn('#view button.idsum[onclick="idSheet()"]');
+        await clickIn('#view #p_me');
         const y=await pg.evaluate(function(){const r=document.getElementById('p_loc');if(!r||!r.closest('.idlist'))return -1;
           window.scrollTo(0,Math.max(0,r.getBoundingClientRect().top+window.scrollY-120));return 1});
         must(y>=0,'Profile has no Location row in its card while signed in');

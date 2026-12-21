@@ -81,8 +81,8 @@ const seedSteady=`ST.profile.sex='f';ST.settings.newDesign=true;save();setCycle(
     has(await pr.textOf(".metile[onclick=\"go('cycle')\"]"),/Cycle\s+Day 16/);
   });
   await test('Settings opens the Cycle screen, and Back is Settings again',async()=>{
-    await pg.evaluate(()=>{if(SHEET)closeSheet();NAV=[];TAB='me';render();setSheet()});await pg.waitForTimeout(250);
-    /* Settings is a screen since 20 Dec: the row is on it, and Back from the Cycle screen is Settings again */
+    await pg.evaluate(()=>{if(SHEET)closeSheet();NAV=[];TAB='me';render();setSheet();go('setHealth')});await pg.waitForTimeout(250);
+    /* the row is on Settings › Health & cycle since 21 Dec (Ivan: «Да, підходить тоді.»), and Back from the Cycle screen is that section again */
     ok(await pg.$('#view [data-cycle="settings"]'),'no way into the cycle in Settings');
     await pg.click('#view [data-cycle="settings"]');await onCycle('Settings');
     await pg.evaluate(()=>navBack());await pg.waitForTimeout(400);

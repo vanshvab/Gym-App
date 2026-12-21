@@ -138,19 +138,19 @@ function cards(){
     t(lang+': a like is counted in words beside the icons',function(){is(liked,lang==='uk'?'1 вподобання':'1 like')});
     await W.call('DELETE','likes',{workout_id:W.DB.db.prepare("SELECT id FROM workouts WHERE user_id=?").get(masha.id).id},ivan);
 
-    /* 3. Settings → Privacy: the row, the change, a reload, the server. */
+    /* 3. Settings → Access and privacy (the old Privacy panel's home since 21 Dec): the row, the change, a reload, the server. */
     if(lang==='uk'){
-      await P.page.evaluate('setSheet()');await P.page.waitForSelector('#p_vis');
-      const row=await P.value("document.querySelector('#p_vis small').textContent");
-      await P.page.click('#p_vis');await P.page.waitForSelector('#vissh');
+      await P.page.evaluate("setSheet();go('access')");await P.page.waitForSelector('#view [onclick="visSheet(false)"]');
+      const row=await P.value("document.querySelector('#view [onclick=\"visSheet(false)\"] .k-value').textContent");
+      await P.page.click('#view [onclick="visSheet(false)"]');await P.page.waitForSelector('#vissh');
       await P.page.click('#scrim .visopt:nth-of-type(2)');await P.page.waitForTimeout(500);
       await P.page.evaluate('closeSheet()');
       await P.page.reload({waitUntil:'load'});await P.page.waitForTimeout(700);
-      await P.page.evaluate('setSheet()');await P.page.waitForSelector('#p_vis');
-      const after=await P.value("({row:document.querySelector('#p_vis small').textContent,rec:ST.settings.feedVis})");
+      await P.page.evaluate("setSheet();go('access')");await P.page.waitForSelector('#view [onclick="visSheet(false)"]');
+      const after=await P.value("({row:document.querySelector('#view [onclick=\"visSheet(false)\"] .k-value').textContent,rec:ST.settings.feedVis})");
       const srv=W.DB.db.prepare('SELECT vis FROM social_prefs WHERE user_id=?').get(ivan.id);
-      t('Settings → Privacy says Everyone, changes to Only people I approve, and keeps it after a reload',function(){
-        is(row,'Усі');is(after.row,'Лише ті, кого я схвалю');is(after.rec.v,'approve');
+      t('Settings → Access says Everyone, changes to On request (only people I approve), and keeps it after a reload',function(){
+        is(row,'Усі');is(after.row,'За запитом');is(after.rec.v,'approve');
       });
       t('the change reaches the server: new follows of Ivan wait for his yes',function(){is(srv,{vis:'approve'})});
       /* 4. The sync: an older copy arriving does not take the newer choice back; a newer one wins. */
@@ -170,8 +170,8 @@ function cards(){
     const P=await boot({lang:'uk',seed:'none',state:SIGNIN(teen)+"ST.profile.born=2009;ST.settings.feedVis={v:'all',at:1,teen:false};"});
     const calls=[]; await wire(P.page,W,calls);
     const adultSees=await P.value("(function(){const b=ST.profile.born;ST.profile.born=1990;visSheet(false);const n=document.querySelectorAll('#scrim .visteen').length;closeSheet();ST.profile.born=b;return n})()");
-    await P.page.evaluate('setSheet()');await P.page.waitForSelector('#p_vis');
-    await P.page.click('#p_vis');await P.page.waitForSelector('#vissh');
+    await P.page.evaluate("setSheet();go('access')");await P.page.waitForSelector('#view [onclick="visSheet(false)"]');
+    await P.page.click('#view [onclick="visSheet(false)"]');await P.page.waitForSelector('#vissh');
     const before=await P.value("({sw:(document.querySelector('#scrim .visteen [role=switch]')||{getAttribute:()=>null}).getAttribute('aria-checked'),sub:document.querySelector('#scrim .visopt small').textContent})");
     await P.page.click('#scrim .visteen [role=switch]');await P.page.waitForTimeout(500);
     const after=await P.value("({sw:document.querySelector('#scrim .visteen [role=switch]').getAttribute('aria-checked'),rec:ST.settings.feedVis})");

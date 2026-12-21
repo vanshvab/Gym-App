@@ -323,7 +323,7 @@ function claims(doc) {
            кабінеті в профайлі»): the page names that path, and that screen (viewSetId) holds the button. */
         ok(s.indexOf(l === 'en' ? 'Settings → Profile → Delete account' : 'Налаштування → Профіль → Видалити акаунт') >= 0, l + ': the page does not say where in the app to delete');
         const setId = (rd('public/js/ui/screen-profile.js').match(/function viewSetId\([\s\S]*?\n\}/) || [''])[0];
-        ok(/onclick="eraseAsk\(\)"/.test(setId), 'the page points to Settings → Profile → Delete account, and the Profile screen has no such button');
+        ok(/onclick="eraseAsk\(\)"|'eraseAsk\(\)'/.test(setId), 'the page points to Settings → Profile → Delete account, and the Profile screen has no such button');
       }
       else ok(/mailto:hello@overhuman\.app\?subject=Delete%20my%20account/.test(s), l + ': there is no in-app deletion; the page must say how to ask for it');
     });

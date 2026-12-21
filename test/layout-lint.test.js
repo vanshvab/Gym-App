@@ -145,6 +145,15 @@ const SCREENS=[
   {id:'access',    go:"NAV=[{screen:'settings'},{screen:'access'}]"},
   {id:'accAi',     go:"NAV=[{screen:'settings'},{screen:'access'},{screen:'accAi'}]"},
   {id:'accDet',    go:"NAV=[{screen:'settings'},{screen:'access'},{screen:'accDet',params:{k:'explain'}}]"},
+  /* its sections laid out the iPhone way (Ivan, 21 Dec: «Да, підходить тоді.») */
+  {id:'setTrain',  go:"NAV=[{screen:'settings'},{screen:'setTrain'}]"},
+  {id:'setEff',    go:"NAV=[{screen:'settings'},{screen:'setTrain'},{screen:'setEff'}]"},
+  {id:'setRest',   go:"NAV=[{screen:'settings'},{screen:'setTrain'},{screen:'setRest'}]"},
+  {id:'setFood',   go:"NAV=[{screen:'settings'},{screen:'setFood'}]"},
+  {id:'setFoodMode',go:"NAV=[{screen:'settings'},{screen:'setFood'},{screen:'setFoodMode'}]"},
+  {id:'setHealth', go:"NAV=[{screen:'settings'},{screen:'setHealth'}]"},
+  {id:'setQuiet',  go:"notifPrefs().quiet.on=true;NAV=[{screen:'settings'},{screen:'setNotif'},{screen:'setQuiet'}]"},
+  {id:'dayDays',   go:"NAV=[{screen:'day'},{screen:'dayDays'}]"},
   /* the water card's gear: its entries, the week, the goal and the two amounts (14 Dec) */
   {id:'water',     go:"TAB='food';setWaterOn(true);if(!waterEntries(today()).length){waterAdd(250);waterAdd(500)}NAV=[{screen:'water'}]", input:'#w_goal'},
   {id:'bpCmp',     go:"ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];NAV=[{screen:'body'},{screen:'bpCmp'}]"},
@@ -230,6 +239,8 @@ const CREW_SCREENS=[
   {id:'acc-ai-off',  go:ACC_SIGN+"CL().consent.ai={granted:false,at:1,v:'1'};NAV=[{screen:'settings'},{screen:'access'},{screen:'accAi'}]"},
   {id:'acc-bodyfat', go:ACC_SIGN+"NAV=[{screen:'settings'},{screen:'access'},{screen:'accDet',params:{k:'bodyfat'}}]"},
   {id:'acc-sync',    go:ACC_SIGN+"NAV=[{screen:'settings'},{screen:'access'},{screen:'accDet',params:{k:'sync'}}]"},
+  /* reading programs with AI: the switch that stood on the Settings root until it became sections (21 Dec) */
+  {id:'acc-import',  go:ACC_SIGN+"NAV=[{screen:'settings'},{screen:'access'},{screen:'accAi'},{screen:'accDet',params:{k:'import'}}]"},
   /* the posts and the strip only: the tab switch above them is the crew's own, not this change's */
   {id:'crew-feed', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}]", root:'.feed'},
   {id:'athletes',  go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}},{screen:'athletes'}]"},

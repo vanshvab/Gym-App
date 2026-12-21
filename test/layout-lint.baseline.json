@@ -38,8 +38,6 @@
  "nd-health|seg|div.card.setcard>div.setrow2>div.seg",
  "nd-sport-gym|seg|div.bento>div.tile.w2>div.seg",
  "nd-stats-gym|seg|div#mechart>div.seg.mech-seg",
- "settings|seg|div.card.setcard>div#p_fmode>div.seg",
- "settings|seg|div.card.setcard>div.setrow2>div.seg",
  "sheet:label camera|seg|div#cam>div.camtop>div.camseg",
  "sheet:scan|seg|div#cam>div.camtop>div.camseg",
  "tab-food|seg|div.seg.fdview",
