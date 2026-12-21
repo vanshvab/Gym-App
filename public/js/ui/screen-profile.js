@@ -1056,7 +1056,7 @@ function seSave(){
   }).filter(function(en){return en.sets.length});
   if(!entries.length){toast(t('sedit.empty'),{kind:'warn'});return}
   const dur=Math.max(0,Math.round(+String(d.dur).replace(',','.')||0));
-  const out=Object.assign({},s,{date:d.date,entries:entries,note:String(d.note||'').trim(),durationMin:dur,at:Date.now()});
+  const out=Object.assign({},s,{date:d.date,entries:entries,note:String(d.note||'').trim(),durationMin:dur,at:stampAt()});
   if(/^\d{2}:\d{2}$/.test(d.time||'')){
     const st=new Date(d.date+'T'+d.time+':00').getTime();
     if(isFinite(st)){out.started=st;out.ended=st+dur*60000}

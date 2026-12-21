@@ -170,7 +170,7 @@ const SPEC={
   s_rack_pull:[['back'],['traps','glutes','hams'],['erectors'],['glutes','hams','traps']]
 };
 
-/* What the catalogue review of 20 Dec (Ivan: «Так, вносимо», S24) changed since, on rows of the
+/* What the catalogue review of 20 Dec (Ivan: «Так, вносимо», S24) and its rest on 21 Dec changed since, on rows of the
    table above: id → [target now, assisting now]. Its own test is test/catalogue-review-1220.test.js.
    Here the 14 Dec decision is still measured on its own: these rows are put back at their 14 Dec
    lists while the history is compared, so the 20 Dec sets (erectors on the barbell row, quads on
@@ -183,7 +183,8 @@ const LATER={
     s_smith_machine_bent_over_row:[['back'],['rdelt','biceps','traps','erectors']],
     s_deadlift:[['hams'],['erectors','glutes','traps','quads']],
     s_one_arm_push_up:[['chest'],['triceps','obliques','fdelt']],
-    s_bicycle_crunch_raised_legs:[['obliques','abs'],[]]
+    s_bicycle_crunch_raised_legs:[['obliques','abs'],[]],
+    s_renegade_row:[['back'],['abs','biceps','rdelt','traps','obliques']]
 };
 const A=boot();
 const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');

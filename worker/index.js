@@ -390,6 +390,36 @@ async function areFriends(env, a, b) {
    does NOT: a request refused as malformed would be refused again, and
    retrying it only spends money twice to get the same answer.
 
+   THE BACKUP MODEL (Ivan, 21 Dec: «як бекап, якщо один перестає працювати,
+   його підхоплює інший», then «роби те, що доступно і не перешкоджає, не
+   ламає закон»). When a Claude model has a bad minute — 529 overloaded, any
+   5xx, Anthropic's own 429, or the connection failing before an answer — the
+   same question goes ONCE to the other model of the pair in AI_FALLBACK, at
+   the same provider, under the same key, the same consent and the same age
+   rules (checked once, before the first call; the child-safety brief rides
+   on the retry too). Nothing goes to another company: a new provider for
+   health data is a contract and a privacy-page change, not a retry.
+   Not retried:
+     a 400 or any other 4xx          our request; the other model refuses it too
+     a key, permission or credit     the account, not the model (ai-fault.js)
+     our own ceilings                aiReserve said no before anything was sent
+     our own deadline                the call was sent and is usually billed,
+                                     and a second full wait would run past what
+                                     the phone waits (30 s on most routes)
+   The money follows the call actually made: before the backup is asked, the
+   call's ONE ledger row is re-reserved at the backup model's price and tier
+   (aiRetake) and every ceiling is checked again with it; refused, the person
+   hears the same "did not answer" as when nobody answered. One row, so a
+   retry is not a second request in the abuse guard's minute. Body fat from
+   photos never takes a backup here (worker/body-ai.js has its own plan:
+   Sonnet, Sonnet again, Opus — never a weaker model; when all of them are
+   busy it says "did not answer" instead of a worse number).
+   Anthropic's server-side `fallbacks` (beta, for a refusal) is not used:
+   every route here runs Claude Haiku 5.5, which has none, and a body-photo
+   refusal is an answer the body-fat route handles itself.
+   The log line says the feature, which model, which model next and the
+   kind of failure — never the question, never the answer.
+
    MONEY. Ivan's rule (7 Dec): no limits by model for the everyday ones, so
    nobody keeps running into a wall. What is left:
      the light models (Haiku)  no allowance at all — a label scan,
@@ -427,6 +457,19 @@ const AI_PRICE = {
   'claude-opus-5-5':   { in: 10.00, out: 50.00 },
 };
 const AI_PRICE_FALLBACK = { in: 1.00, out: 4.00 };   /* an unknown model is assumed dear */
+/* The backup for each model, at the same provider (see THE BACKUP MODEL
+   above). Sonnet → Haiku: every route that reaches aiAsk or aiAskImage is a
+   reading or a short text Haiku is the default for, so the backup does the
+   same job. Haiku → Sonnet: the stronger model, re-reserved at its price and
+   counted on the strong allowance like any Sonnet call. */
+const AI_FALLBACK = {
+  'claude-sonnet-5-5': 'claude-haiku-5-5',
+  'claude-haiku-5-5':  'claude-sonnet-5-5',
+};
+/* Features that never take a backup model: a body-fat number from a weaker
+   model would be a worse number shown as the same thing. */
+const AI_NO_FALLBACK = ['bodyfat_photo'];
+function aiFallbackOf(kind, model) { return AI_NO_FALLBACK.includes(kind) ? '' : (AI_FALLBACK[model] || ''); }
 /* Which models have an allowance: Sonnet and anything above it. Decided by
    the name, so a new Opus or Mythos model is limited the day it is set,
    without an edit here. */
@@ -518,11 +561,12 @@ async function aiGuardRoom(env, me, own) {
    at worst a few are refused that could have squeezed in. `model` is the
    dearest the call may reach (it decides the tier). Returns { id } to go
    ahead, or { no, retry }. */
+/* job: the parts of one import share it, and the per-minute guard counts
+   them as one request (Ivan, 12 Dec); every other ceiling counts each call. */
+function aiJob(kind, job) { return typeof job === 'string' && /^[A-Za-z0-9-]{8,40}$/.test(job) ? kind + ':' + job : null; }
 async function aiReserve(env, me, kind, estUsd, model, job) {
   const id = uid(), usd = estUsd || 0, tier = aiTier(model);
-  /* job: the parts of one import share it, and the per-minute guard counts
-     them as one request (Ivan, 12 Dec); every other ceiling counts each call. */
-  const jb = typeof job === 'string' && /^[A-Za-z0-9-]{8,40}$/.test(job) ? kind + ':' + job : null;
+  const jb = aiJob(kind, job);
   await env.DB.prepare(
     'INSERT INTO ai_calls (id,user_id,kind,created_at,provider,model,tok_in,tok_out,usd,tier,job) VALUES (?1,?2,?3,?4,?5,?6,0,0,?7,?8,?9)'
   ).bind(id, me.id, kind, now(), 'reserved', model || '', usd, tier, jb).run();
@@ -531,6 +575,18 @@ async function aiReserve(env, me, kind, estUsd, model, job) {
   const no = await aiRoom(env, me, { id, usd, tier }) || await aiGuardRoom(env, me, { id, usd, job: jb });
   if (no) { await aiRelease(env, id); return no; }
   return { id };
+}
+/* Before the backup model is asked: the same row, re-reserved at what has
+   been spent so far plus the most the backup can cost, at the backup's tier,
+   and every ceiling checked again with it (the strong allowance when the
+   backup is Sonnet, the breaker, the abuse guard). Returns null to go ahead,
+   or {no, retry}; refused, the row is put back as it was. */
+async function aiRetake(env, me, kind, id, usd, model, job, back) {
+  const tier = aiTier(model);
+  await env.DB.prepare('UPDATE ai_calls SET usd = ?2, model = ?3, tier = ?4 WHERE id = ?1').bind(id, usd, model, tier).run();
+  const no = await aiRoom(env, me, { id, usd, tier }) || await aiGuardRoom(env, me, { id, usd, job: aiJob(kind, job) });
+  if (no) await env.DB.prepare('UPDATE ai_calls SET usd = ?2, model = ?3, tier = ?4 WHERE id = ?1').bind(id, back.usd, back.model, aiTier(back.model)).run();
+  return no;
 }
 /* What the call really was, written over its reservation. r.tier 'failed'
    (a paid call that gave nothing usable) counts in money and in the abuse
@@ -597,7 +653,7 @@ async function aiCall(env, name, prompt, maxTokens, opt) {
     if (!res.ok) {
       const f = await aiFaultOf(res);
       await aiKeyAlarm(env, name, f, opt.kind);
-      if (f.cls === 'busy') throw { retry: true };
+      if (f.cls === 'busy') throw { retry: true, busy: f.status };
       throw { retry: false, key: f.cls === 'key' };
     }
     const d = await res.json();
@@ -611,11 +667,17 @@ async function aiCall(env, name, prompt, maxTokens, opt) {
       model, provider: name,
     };
   } catch (e) {
-    if (e && e.retry === false) throw e;
+    if (e && (e.retry === false || e.busy)) throw e;
     /* abort, network, bad JSON: try the next. A call cut at our deadline was
        sent and is usually billed, so it says so (slow). */
     throw { retry: true, slow: !!(e && e.name === 'AbortError') };
   } finally { clearTimeout(timer); }
+}
+/* The kind of a failure that may hand over to the backup model, for the log:
+   'busy 529', 'network' — or '' when the backup must not be asked. */
+function aiTransient(e) {
+  if (!e || e.retry !== true || e.slow) return '';
+  return e.busy ? 'busy ' + e.busy : e.status ? 'busy ' + e.status : 'network';
 }
 
 /* The only way anything in this Worker asks a model a question.
@@ -670,7 +732,8 @@ async function aiAsk(env, me, kind, prompt, opt) {
   /* The most this call can cost on the first provider: ~4 characters a token,
      and a picture counted as ~1 500 tokens. */
   const picTok = (opt.images || []).length * 1500;
-  const est = aiCost(steps[0].model, Math.ceil(body.length / 4) + picTok, maxOut);
+  const inTok = Math.ceil(body.length / 4) + picTok;
+  const est = aiCost(steps[0].model, inTok, maxOut);
   /* The tier of the dearest step: a route that may end on a strong model is
      counted against the strong allowance from the start. */
   const dear = steps.map(s => s.model).find(m => aiTier(m) === 'strong') || steps[0].model;
@@ -680,7 +743,21 @@ async function aiAsk(env, me, kind, prompt, opt) {
   /* What the earlier steps already cost: a reply that failed the caller's
      check (opt.next) was still paid for. */
   let spent = 0, tin = 0, tout = 0, reached = false, keyFault = false, replied = false;
-  for (const step of steps) {
+  /* What the ledger row says now (the reservation, then each settle or
+     re-reservation), so a backup that is refused or fails can put it back. */
+  let rowUsd = est, rowModel = dear, lastSettle = null, backed = false;
+  const planned = new Set(steps.map(s => s.model));
+  const queue = steps.slice();
+  for (let i = 0; i < queue.length; i++) {
+    const step = queue[i];
+    /* The backup model (THE BACKUP MODEL above): re-reserved at its own
+       price and tier first; refused by a ceiling, it is not asked. */
+    if (step.backup) {
+      const usd = spent + aiCost(step.model, inTok, maxOut);
+      const no = await aiRetake(env, me, kind, seat.id, usd, step.model, opt.job, { usd: rowUsd, model: rowModel });
+      if (no) { console.log('ai.fallback.held ' + kind + ' ' + step.model + ' ' + no.no); continue; }
+      rowUsd = usd; rowModel = step.model;
+    }
     try {
       const r = await aiCall(env, step.up, body, maxOut,
         { model: step.model, images: opt.images, json: opt.json, timeout: opt.timeout, kind,
@@ -688,7 +765,9 @@ async function aiAsk(env, me, kind, prompt, opt) {
       replied = true;
       spent += aiCost(r.model, r.tin, r.tout); tin += r.tin; tout += r.tout;
       r.usd = spent;
-      await aiSettle(env, seat.id, { provider: r.provider, model: r.model, tin, tout, usd: spent });
+      lastSettle = { provider: r.provider, model: r.model, tin, tout, usd: spent };
+      await aiSettle(env, seat.id, lastSettle);
+      rowUsd = spent; rowModel = r.model;
       /* opt.next: a reply the caller's check refuses is a failed step — try
          the next model, as for a timeout. */
       if (minor) {
@@ -714,23 +793,35 @@ async function aiAsk(env, me, kind, prompt, opt) {
         reached = true; if (e.key) keyFault = true;
         if (!opt.next) {
           if (!spent) await aiRelease(env, seat.id);
+          else if (rowUsd !== spent && lastSettle) await aiSettle(env, seat.id, lastSettle);
           return { off: true, reason: e.key ? 'provider' : 'refused' };
         }
       }
       /* Cut at our deadline: the provider usually bills it anyway, so it is
          counted at this step's estimate, the most it could have cost. */
       if (e && e.slow) {
-        spent += aiCost(step.model, Math.ceil(body.length / 4) + picTok, maxOut);
-        await aiSettle(env, seat.id, { provider: step.up, model: step.model, tin, tout, usd: spent });
+        spent += aiCost(step.model, inTok, maxOut);
+        lastSettle = { provider: step.up, model: step.model, tin, tout, usd: spent };
+        await aiSettle(env, seat.id, lastSettle);
+        rowUsd = spent; rowModel = step.model;
+      }
+      /* A bad minute at the provider: the backup model is asked next, once
+         per call, unless the plan already holds it. */
+      const why = aiTransient(e), to = why && !backed ? aiFallbackOf(kind, step.model) : '';
+      if (to && !planned.has(to)) {
+        backed = true;
+        console.log('ai.fallback ' + kind + ' ' + step.model + ' > ' + to + ' ' + why);
+        queue.splice(i + 1, 0, { up: step.up, model: to, backup: true });
       }
       /* try the next provider */
     }
   }
   /* Nothing was paid for — nobody answered, or every answer was a refusal:
      the call counts nothing. Paid for (an answer refused by the check, or a
-     step cut at our deadline): it stays counted (aiSettle wrote it), and
-     says so. */
+     step cut at our deadline): it stays counted at what was spent (aiSettle
+     wrote it; a backup re-reserved after it is taken back out), and says so. */
   if (!spent) await aiRelease(env, seat.id);
+  else if (rowUsd !== spent && lastSettle) await aiSettle(env, seat.id, lastSettle);
   if (!replied) return { off: true, reason: keyFault ? 'provider' : reached ? 'refused' : 'down' };
   return { off: true, reason: 'shape' };
 }
@@ -744,8 +835,8 @@ function aiImageParts(dataUrl) {
   const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ''));
   return m ? { type: m[1], b64: m[2] } : null;
 }
-async function aiCallImage(env, name, prompt, dataUrl, maxTokens, system, kind) {
-  const up = AI_UP[name], model = env[up.model], img = aiImageParts(dataUrl);
+async function aiCallImage(env, name, prompt, dataUrl, maxTokens, system, kind, asModel) {
+  const up = AI_UP[name], model = asModel || env[up.model], img = aiImageParts(dataUrl);
   if (!img) throw { retry: false };
   const ctl = new AbortController();
   /* A picture takes a model longer than text: 25 s, inside the phone's
@@ -814,38 +905,52 @@ async function aiAskImage(env, me, kind, name, prompt, dataUrl, opt) {
   const est = aiCost(model, AI_IMG_TOKENS + Math.ceil(prompt.length / 4), maxOut);
   const seat = await aiReserve(env, me, kind, est, model);
   if (seat.no) return { off: true, reason: 'limit', limit: seat.no, retry: seat.retry, provider: name };
-  let settled = false;
-  try {
-    const r = await aiCallImage(env, name, prompt, dataUrl, maxOut, minor ? MINOR_SYSTEM : undefined, kind);
-    r.usd = aiCost(r.model, r.tin, r.tout);
-    await aiSettle(env, seat.id, r); settled = true;
-    if (minor) {
-      await minorLog(env, me.id, kind, 'call');
-      if (minorScreen(r.text)) { await minorLog(env, me.id, kind, 'screened'); return { off: true, reason: 'screened', provider: name, model: r.model }; }
+  /* The configured model, then — after a bad minute at the provider — its
+     backup once (THE BACKUP MODEL above), re-reserved at the backup's price. */
+  let use = model, rowUsd = est, backed = false, settled = false;
+  for (;;) {
+    try {
+      const r = await aiCallImage(env, name, prompt, dataUrl, maxOut, minor ? MINOR_SYSTEM : undefined, kind, use);
+      r.usd = aiCost(r.model, r.tin, r.tout);
+      await aiSettle(env, seat.id, r); settled = true;
+      if (minor) {
+        await minorLog(env, me.id, kind, 'call');
+        if (minorScreen(r.text)) { await minorLog(env, me.id, kind, 'screened'); return { off: true, reason: 'screened', provider: name, model: r.model }; }
+      }
+      if (opt.hash && !minor && r.text && (!opt.valid || opt.valid(r.text))) await env.DB.prepare(
+        'INSERT OR REPLACE INTO ai_cache (hash,kind,text,created_at) VALUES (?1,?2,?3,?4)'
+      ).bind(opt.hash, kind, r.text, now()).run();
+      return { text: r.text, provider: r.provider, model: r.model };
+    } catch (e) {
+      /* Answered and counted, then something of ours failed: it stays counted. */
+      if (settled) return { off: true, provider: name, model: use, status: 0, why: '', reason: 'down' };
+      const why = aiTransient(e), to = why && !backed ? aiFallbackOf(kind, use) : '';
+      if (to) {
+        backed = true;
+        const usd = aiCost(to, AI_IMG_TOKENS + Math.ceil(prompt.length / 4), maxOut);
+        const no = await aiRetake(env, me, kind, seat.id, usd, to, null, { usd: rowUsd, model: use });
+        console.log('ai.fallback' + (no ? '.held' : '') + ' ' + kind + ' ' + use + ' > ' + to + ' ' + (no ? no.no : why));
+        if (!no) { use = to; rowUsd = usd; continue; }
+      }
+      /* provider: Claude's key, permission or credit failed (worker/ai-fault.js);
+         refused: the provider said no to this request (4xx — a model that
+         takes no pictures); down: it did not answer (5xx, 429, a network
+         error); none of them is billed, so each is released — a refusal used
+         to stay 'reserved' for ever (9 Dec). slow: past AI_IMG_TIMEOUT; it was
+         sent and is usually billed, so it is kept at its reserved estimate. */
+      const out = { off: true, provider: name, model: use, status: (e && e.status) || 0, why: (e && e.why) || '' };
+      if (!(e && e.slow)) await aiRelease(env, seat.id);
+      /* The cause (spend limit, credit, key) is for the owner's letter only
+         (Ivan, 15 Dec: «лише мені, не користувачам, бо не професійно»): the
+         phone gets no status and no provider text, and says "didn't answer". */
+      if (e && e.key) return Object.assign(out, { reason: 'provider', status: 0, why: '' });
+      if (e && e.retry === false) return Object.assign(out, { reason: 'refused' });
+      if (e && e.slow) {
+        await aiSettle(env, seat.id, { provider: name, model: use, tin: 0, tout: 0, usd: rowUsd });
+        return Object.assign(out, { reason: 'slow' });
+      }
+      return Object.assign(out, { reason: 'down' });
     }
-    if (opt.hash && !minor && r.text && (!opt.valid || opt.valid(r.text))) await env.DB.prepare(
-      'INSERT OR REPLACE INTO ai_cache (hash,kind,text,created_at) VALUES (?1,?2,?3,?4)'
-    ).bind(opt.hash, kind, r.text, now()).run();
-    return { text: r.text, provider: r.provider, model: r.model };
-  } catch (e) {
-    /* provider: Claude's key, permission or credit failed (worker/ai-fault.js);
-       refused: the provider said no to this request (4xx — a model that
-       takes no pictures); down: it did not answer (5xx, 429, a network
-       error); none of them is billed, so each is released — a refusal used
-       to stay 'reserved' for ever (9 Dec). slow: past AI_IMG_TIMEOUT; it was
-       sent and is usually billed, so it is kept at its reserved estimate. */
-    const out = { off: true, provider: name, model, status: (e && e.status) || 0, why: (e && e.why) || '' };
-    if (!settled && !(e && e.slow)) await aiRelease(env, seat.id);
-    /* The cause (spend limit, credit, key) is for the owner's letter only
-       (Ivan, 15 Dec: «лише мені, не користувачам, бо не професійно»): the
-       phone gets no status and no provider text, and says "didn't answer". */
-    if (e && e.key) return Object.assign(out, { reason: 'provider', status: 0, why: '' });
-    if (e && e.retry === false) return Object.assign(out, { reason: 'refused' });
-    if (e && e.slow) {
-      await aiSettle(env, seat.id, { provider: name, model, tin: 0, tout: 0, usd: est });
-      return Object.assign(out, { reason: 'slow' });
-    }
-    return Object.assign(out, { reason: 'down' });
   }
 }
 /* Every number an explanation is allowed to say: the ones the rules counted,

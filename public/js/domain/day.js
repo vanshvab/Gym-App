@@ -66,7 +66,7 @@ function dayState(){
 function dayEdit(){
   const p=ST.profile||(ST.profile={});
   const cur=dayState();
-  const rec={wk:cur.wk,we:cur.we,train:cur.train,at:Date.now()};
+  const rec={wk:cur.wk,we:cur.we,train:cur.train,at:stampAt()};
   p.day=rec;
   return rec;
 }
