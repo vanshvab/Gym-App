@@ -346,6 +346,12 @@ const CONTROLS=[
    do:"if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}NAV=[{screen:'log',params:{}}];render();const i=Math.max(0,ST.draft.entries.findIndex(e=>e.sets.some(s=>s.warm)));editRest(i);setRest(i,wheelVal('w_rest'),45)",
    read:"(ST.draft.entries.find(e=>e.wrest>0)||{}).wrest"},
 
+  /* Mini-sets (Ivan, 21 Dec): «+ mini-set» and its reps typed as the logger types them, and the hint put away. */
+  {name:'a mini-set under a ticked set, its reps, and the one-time hint put away',
+   do:"if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}NAV=[{screen:'log',params:{}}];const ei=1,en=ST.draft.entries[ei],si=en.sets.length-1,s=en.sets[si];s.w=90;s.reps=12;s.rir=1;s.done=true;save();render();miniHintDone();miniPlus(ei,si);miniVal(ei,si,0,'reps','4')",
+   read:"({h:ST.settings.miniHint,m:ST.draft.entries[1].sets.filter(function(x){return x.mini}).map(function(x){return x.mini})})",
+   also:x=>is(JSON.stringify(x),JSON.stringify({h:true,m:[[{w:90,reps:4}]]}),'hint away, one mini-set of 4 at 90')},
+
   /* The view choices. Each of these lived in a `let` at the top of its
      screen file until 7 December, so every one of them was gone the moment
      iOS stopped the app in the background — the same complaint as a

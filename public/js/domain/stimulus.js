@@ -86,13 +86,42 @@ function stimOfSet(s){
   const r=setRIR(s); if(r==null)return null;
   return Math.max(0,Math.min(s.reps,STIM_REPS-Math.round(r)));
 }
-/* { stim, rated, unrated } over any list of sets. */
+/* ---------- mini-sets ----------
+   A mini-set is a short finisher taken right after a working set: myo-reps
+   (a pause of about 15 s, then a few more reps with the same weight) or a
+   drop set (the weight down, no pause). It is kept ON the set it finishes,
+   `s.mini = [{w, reps}]`, never as a row of its own: a 4-rep mini-set after
+   15 s is not a 4-rep max, so it must not pair with last time's set 4, set a
+   record or move the next weight — and as a part of its set it cannot.
+
+   Stimulating reps. A mini-set starts with the muscle already fully
+   recruited, so every rep of it counts, up to STIM_REPS: min(reps, 5 − RIR)
+   with the parent's RIR, min(reps, 5) when none was logged — a mini-set is
+   near failure by definition, so here "no RIR" is not "unrated".
+     90 × 10 at RIR 0, then 4, 4, 3  ->  5 + 4 + 4 + 3 = 16
+   Weekly volume. The set counts 1 and each mini-set half a set, at most one
+   more per set: 90 × 10 with three mini-sets counts 2, not 4. Nobody has
+   agreed how a cluster counts against set landmarks; this is our convention,
+   in the spirit of IND_SET (S20), and the (i) says so.                       */
+const MINI_SET=0.5, MINI_CAP=1;   // @source S153
+const miniDone=s=>(s&&Array.isArray(s.mini)?s.mini:[]).filter(m=>m&&+m.reps>0);
+function miniVol(s){return isWork(s)?Math.min(MINI_CAP,miniDone(s).length*MINI_SET):0}
+/* What one logged set adds to a count of sets: 1 and its mini-sets. */
+const setVolume=s=>isWork(s)?1+miniVol(s):0;
+function miniStim(s){
+  if(!isWork(s))return 0;
+  const r=setRIR(s), top=STIM_REPS-(r==null?0:Math.round(r));
+  return miniDone(s).reduce((a,m)=>a+Math.max(0,Math.min(+m.reps,top)),0);
+}
+/* { stim, rated, unrated } over any list of sets. A set's mini-sets add
+   their stimulating reps to it; they are not sets of their own here. */
 function stimOf(sets){
   let stim=0,rated=0,unrated=0;
   (sets||[]).forEach(s=>{
     if(!isWork(s))return;
     const v=stimOfSet(s);
     if(v==null)unrated++; else{stim+=v;rated++}
+    stim+=miniStim(s);
   });
   return{stim,rated,unrated};
 }
