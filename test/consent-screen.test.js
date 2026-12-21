@@ -175,8 +175,30 @@ async function runNew(lang){
   o.afterOff=stored();
   o.phoneKept=await p.value('PRIV.periods');
   o.footerOff=await p.page.evaluate(()=>cyPrivText());
+  /* Off in Settings is an answer (GDPR Art. 7(3)): the next start does not put the question back, nor does the
+     cycle screen; the switch in Settings still turns it on. */
+  await p.page.reload({waitUntil:'load'});
+  await p.page.waitForFunction(()=>CL().consent&&CL().consent.cycle&&CL().consent.cycle.granted===false,null,{timeout:8000});
+  await p.page.waitForTimeout(2500);
+  o.askedAfterOff=await asked();
+  o.cardAfterOff=await p.page.evaluate(()=>{if(SHEET)closeSheet();NAV=[];go('cycle');return !!document.querySelector('[data-cycle="ask"]')});
+  await p.sheet('setSheet()','#view .setpage .swrow[onclick^="consentCycleS"]');
+  o.rowAfterOff=await p.page.evaluate(()=>document.querySelector('#view .setpage .swrow[onclick^="consentCycleS"]').getAttribute('aria-checked'));
   o.errors=p.errors.slice();
   await p.close();
+  /* The other phone of the same account, with a cycle of its own on it: the withdrawal made on the first one is
+     the account's answer, so it is not asked either. */
+  const p2=await boot({lang,seed:'lifter',state:SIGNIN(a)+"ST.profile.sex='f';save();setCycle(true);addPeriod('2016-10-04');"});
+  if(p2){
+    await wire(p2.page,W,[]);
+    await p2.page.reload({waitUntil:'load'});
+    await p2.page.waitForFunction(()=>CL().consent&&CL().consent.cycle&&CL().consent.cycle.granted===false,null,{timeout:8000});
+    await p2.page.waitForTimeout(2500);
+    o.otherHas=await p2.value('hasPrivate()&&privLocal()');
+    o.otherAsked=await p2.page.evaluate(()=>{const s=document.querySelector('#scrim .cnsheet');return s?s.getAttribute('data-consent'):null});
+    o.errors=o.errors.concat(p2.errors);
+    await p2.close();
+  }
   return o;
 }
 
@@ -293,6 +315,15 @@ async function runCard(lang){
         ok(n.afterOff.indexOf('Nina')>=0,'the copy itself went too');
         ok(n.afterOff.indexOf('2016-12-24')<0&&n.afterOff.indexOf('2016-11-01')<0,'a cycle date stayed in the account after off');
         is(n.phoneKept,['2016-11-01','2016-12-24']);
+      });
+      t(L+'turned cycle off in Settings, reopened the app, was asked again',function(){
+        is(n.askedAfterOff,null,'the start question came back after the withdrawal');
+        is(n.cardAfterOff,false,'the cycle screen asked again after the withdrawal');
+        is(n.rowAfterOff,'false','the Settings switch to turn it back on is not there');
+      });
+      t(L+'turned cycle off on one phone, opened the app on the other, was asked there',function(){
+        is(n.otherHas,true,'the other phone keeps no cycle on the phone, so this proves nothing');
+        is(n.otherAsked,null,'the other phone asked the cycle question after the withdrawal');
       });
       if(lang==='en')t('en: nothing in the cycle question or its off is left in Ukrainian',function(){[n.cycleQ.text,n.confirm].forEach(x=>ok(!CYR.test(x),x))});
       t(L+'no page errors for a new account\'s cycle',function(){is(n.errors,[])});

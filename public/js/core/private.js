@@ -118,9 +118,16 @@ function plocalWrite(){
   catch(e){return false}
 }
 /* Is the question "keep the cycle with the account too?" due: a copy in the
-   account without the cycle's yes, something to keep, and no "not now" in
-   the last 30 days. */
+   account without the cycle's yes, something to keep, no answer from the
+   account, and no "not now" in the last 30 days. An answer is the cycle's
+   consent as the account keeps it, {granted:false} included: turned off in
+   Settings › Private it is a withdrawal (GDPR Art. 7(3)), not an open
+   question, so neither this phone nor any other of the account asks again;
+   the Settings switch turns it back on. "Not now" is not an answer and
+   reaches no account, so only its date on this phone holds it off. */
 function privAskDue(){
+  const cl=typeof ST!=='undefined'&&ST&&ST.cloud, c=cl&&cl.consent, y=c&&c.cycle;
+  if(y&&typeof y==='object')return false;
   return privLocal()&&hasPrivate()&&(Date.now()-(+PLOCAL.later||0))>=PRIV_ASK_GAP;
 }
 function privAskLater(){PLOCAL.later=Date.now();return plocalWrite()}
