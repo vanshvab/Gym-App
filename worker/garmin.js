@@ -14,7 +14,7 @@
    frees (Disconnect, Garmin's own deregistration, an erased account) is
    offered to the longest-waiting person for 48 hours.
 
-   PERSONAL API — GARMIN_OWNER_EMAIL only (vanshvab@gmail.com). Garmin's
+   PERSONAL API — the accounts on GARMIN_PERSONAL_EMAILS only (a secret). Garmin's
    Personal API is one person reading their own data: a key made on Garmin
    Connect Web, exchanged for a 24-hour access token (there is no refresh
    token; a new token is asked for with the key), pull only. It never feeds
@@ -61,7 +61,7 @@ export function garminConfig(env) {
        GARMIN_OWNER_EMAIL, the single address it replaced, still counts when the
        list is not set. The first address is the app's owner (sees the Starter
        capacity). */
-    personalEmails: String(env.GARMIN_PERSONAL_EMAILS || env.GARMIN_OWNER_EMAIL || 'vanshvab@gmail.com').split(',').map(x => x.trim().toLowerCase()).filter(Boolean),
+    personalEmails: String(env.GARMIN_PERSONAL_EMAILS || env.GARMIN_OWNER_EMAIL || 'hello@overhuman.app').split(',').map(x => x.trim().toLowerCase()).filter(Boolean),
     authUrl: env.GARMIN_AUTH_URL || 'https://connect.garmin.com/oauth2Confirm',
     tokenUrl: env.GARMIN_TOKEN_URL || 'https://diauth.garmin.com/di-oauth2-service/oauth/token',
     api: env.GARMIN_API_BASE || 'https://apis.garmin.com/wellness-api/rest',
