@@ -24,18 +24,10 @@
      area     whose hue is in force while it is open (Ivan, 14 Dec, the Calm palette): health,
               train, food, stats or more; html[data-area] carries it and index.html turns it into
               --acc. Strategy and More have none: they span every area, like Apple's Settings */
-const TABS_CLASSIC=[
-  {id:'train', label:'Тренування', icon:'train', area:'train', root:function(){return viewTrain()},    bar:true,  swipe:true,  desk:true, restore:true, gym:true},
-  {id:'food',  label:'Їжа',        icon:'food',  area:'food',  root:function(){return viewFood()},     bar:true,  swipe:true,  desk:true, restore:true},
-  {id:'strat', label:'Стратегія',  icon:'meso',  area:'more',  root:function(){return viewStrategy()}, bar:true,  swipe:false, desk:true, restore:true},
-  {id:'prog',  label:'Прогрес',    icon:'prog',  area:'stats', root:function(){return viewProg()},     bar:true,  swipe:true,  desk:true, restore:true},
-  {id:'me',    label:'Більше',     icon:'more',  area:'more',  root:function(){return viewMe()},       bar:true,  swipe:true,  desk:true, restore:true, badge:true},
-  {id:'crew',  label:'Друзі',      icon:'crew',  area:'more',  root:function(){return viewCrew()},     bar:false, swipe:false, desk:true, restore:false}
-];
-/* The new design (beta, Settings → App; architecture.md § 2): Health first,
-   Sport, Food and Analytics with their switches, More. The ids that already
-   existed keep their names — saved places and the tests name them — and only
-   their root and label change. `caption` puts the name under the icon (Q8). */
+/* The one design (Ivan, 15 Dec: «Тут повинен бути просто один дизайн»): Health
+   first, Sport, Food and Analytics with their switches, More. The ids that
+   existed before it keep their names — saved places and the tests
+   name them. `caption` puts the name under the icon (Q8). */
 const TABS_NEW=[
   {id:'health',label:'nd.tabHealth',icon:'heart', area:'health', root:function(){return viewHealth()},   bar:true,  swipe:true,  desk:true, restore:true, caption:true},
   {id:'train', label:'nd.tabSport', icon:'train', area:'train', root:function(){return viewSport()},    bar:true,  swipe:true,  desk:true, restore:true, gym:true, caption:true},
@@ -44,29 +36,9 @@ const TABS_NEW=[
   {id:'me',    label:'nd.tabMore',  icon:'more',  area:'more',  root:function(){return viewMe()},       bar:true,  swipe:true,  desk:true, restore:true, badge:true, caption:true},
   {id:'crew',  label:'Друзі',       icon:'crew',  area:'more',  root:function(){return viewCrew()},     bar:false, swipe:false, desk:true, restore:false}
 ];
-/* The live table every reader uses. It holds the classic rows until the first
-   render() asks ndOn(); tabsApply() swaps the rows in place, so no reader
-   keeps a stale copy. */
-const TABS=TABS_CLASSIC.slice();
-/* Whether the new design is on. It is everyone's design (Ivan, 14 Dec: "Він вже
-   має бути у всіх"): on unless the person switched it off — a stored false. A
-   false kept from the days it was opt-in is moved once where state arrives
-   (ndMoveAll, app.js); a read never writes. */
-function ndOn(){return !!(typeof ST!=='undefined'&&ST.settings&&ST.settings.newDesign!==false)}
-/* The rows for the setting, and a tab that no longer exists is resolved:
-   Strategy becomes Food, Health becomes the cold tab.
-   Called at the start of every render(); does nothing when nothing changed. */
-let TABS_ND=false;
-function tabsApply(){
-  const on=ndOn(); if(on===TABS_ND)return false;
-  TABS_ND=on; TABS.splice(0,TABS.length,...(on?TABS_NEW:TABS_CLASSIC));
-  if(typeof SWIPE_TABS!=='undefined')SWIPE_TABS.splice(0,SWIPE_TABS.length,...tabIds(x=>x.swipe));
-  if(typeof TAB!=='undefined'&&!(tabOf(TAB)&&tabOf(TAB).bar)&&TAB!=='crew'){
-    TAB=on&&TAB==='strat'?'food':tabGym();     // the Strategy mode itself is chosen by setNdS(), a person's tap — a draw writes nothing
-  }
-  return true;
-}
-/* A label is a key of the new design ('nd.…', t()) or a phrase of the old one (tr()). */
+/* The live table every reader uses. */
+const TABS=TABS_NEW.slice();
+/* A label is a key ('nd.…', t()) or a legacy phrase (tr(), Friends). */
 const tabLabel=l=>/^nd\./.test(l)?t(l):tr(l);
 /* A name that is not a tab of its own and where it leads. */
 const TAB_ALIAS={crew:{tab:'me',nav:[{screen:'crew',params:{}}]}};
@@ -276,7 +248,7 @@ function tscItemAt(x,y){
 }
 function tscWire(bar){
   bar.addEventListener('pointerdown',function(e){
-    if(TSC_OPEN||!ndOn()||(e.button!=null&&e.button>0))return;
+    if(TSC_OPEN||(e.button!=null&&e.button>0))return;
     const b=e.target&&e.target.closest&&e.target.closest('button[data-tab]'); if(!b||!TSC[b.dataset.tab])return;
     tscPressEnd();
     const p={tab:b.dataset.tab,btn:b,x:e.clientX,y:e.clientY,id:e.pointerId};
@@ -313,12 +285,12 @@ function tscWire(bar){
   bar.addEventListener('click',function(e){
     const b=e.target&&e.target.closest&&e.target.closest('button[data-tab]');
     if(TSC_OPEN){e.stopPropagation();e.preventDefault();tscClose(true);return}
-    if(!b||!ndOn()||b.dataset.tab!==TAB||!TSC[b.dataset.tab])return;
+    if(!b||b.dataset.tab!==TAB||!TSC[b.dataset.tab])return;
     if(++TSC_SAME>=2&&!tscHintSeen())tscHint();
   },true);
   /* A right click, a long press where the browser reports it as one, the menu key: the same menu. */
   bar.addEventListener('contextmenu',function(e){
-    const b=e.target&&e.target.closest&&e.target.closest('button[data-tab]'); if(!b||!ndOn()||!TSC[b.dataset.tab])return;
+    const b=e.target&&e.target.closest&&e.target.closest('button[data-tab]'); if(!b||!TSC[b.dataset.tab])return;
     e.preventDefault();
     if(TSC_OPEN)return;
     tscPressEnd();tscOpen(b.dataset.tab,{});
@@ -333,7 +305,7 @@ function tscHint(){
    (its scrim covers the bar anyway) the hold does nothing. */
 function tscOpen(tab,o){
   o=o||{};
-  if(TSC_OPEN||!ndOn()||(typeof SHEET!=='undefined'&&SHEET))return false;
+  if(TSC_OPEN||(typeof SHEET!=='undefined'&&SHEET))return false;
   const bar=$('#tabbar'), btn=bar&&bar.querySelector('button[data-tab="'+tab+'"]'), list=tscItems(tab);
   if(!btn||!list.length)return false;
   const x=tabOf(tab), area=(x&&x.area)||'more';

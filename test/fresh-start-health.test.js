@@ -9,7 +9,8 @@
    already done, and the app stood on Sport.
 
    Each case starts from an empty storage and a real page load, with no
-   newDesign stored and no saved place. The classic design keeps the gym.
+   newDesign stored and no saved place. Since 15 Dec there is one design (Ivan: «Тут повинен
+   бути просто один дизайн»): an account that still carries newDesign false opens Health too.
    The expected tab ids are written out by hand: Health is 'health', the gym 'train'. */
 const {boot,must}=require('./probe.js');
 const VIEW={viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,timezoneId:'Europe/Oslo'};
@@ -55,7 +56,7 @@ async function freshInstall(pg){
     await freshInstall(pg);
     await pg.evaluate(a=>{syncApply(a);renderBg()},acctNew);
     await pg.waitForTimeout(400);
-    must(await pg.evaluate(()=>!onboardStep()&&ndOn()),'the arriving account did not end the first run in the new design');
+    must(await pg.evaluate(()=>!onboardStep()),'the arriving account did not end the first run');
     eq(await pg.evaluate(()=>TAB),'health','the tab after the account arrived');
     eq(await shown(pg),'health','the tab the bar shows');
   });
@@ -67,13 +68,13 @@ async function freshInstall(pg){
     eq(await pg.evaluate(()=>TAB),'health','the tab after the first run');
     eq(await shown(pg),'health','the tab the bar shows');
   });
-  await t('the classic design keeps the gym: an account in the classic design arrives on a new phone',async function(){
+  await t('one design: an account that still carries newDesign false arrives on a new phone and opens Health',async function(){
     await freshInstall(pg);
     await pg.evaluate(a=>{syncApply(a);renderBg()},acctClassic);
     await pg.waitForTimeout(400);
-    must(await pg.evaluate(()=>!onboardStep()&&!ndOn()),'the arriving account is not in the classic design');
-    eq(await pg.evaluate(()=>TAB),'train','the tab after the account arrived');
-    eq(await shown(pg),'train','the tab the bar shows');
+    must(await pg.evaluate(()=>!onboardStep()&&ST.settings.newDesign===false),'the arriving account did not end the first run with its false');
+    eq(await pg.evaluate(()=>TAB),'health','the tab after the account arrived');
+    eq(await shown(pg),'health','the tab the bar shows');
   });
   await t('an existing lifter with no saved place and no design stored opens Health',async function(){
     await pg.evaluate(a=>{ST=a;save()},acctNew);
