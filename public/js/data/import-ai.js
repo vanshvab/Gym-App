@@ -63,7 +63,8 @@ async function aiSuggestMapping(columns,sampleRows){
        like a broken feature: the person pressed a thing and nothing happened.
        The mapper carries on by itself either way. */
     if(r&&r.off&&r.reason==='limit'){
-      aiSaidOnce(aiLimitText(r),
+      /* the person's own burst is said as such; any other limit only says when */
+      aiSaidOnce(r.limit==='burst'?aiLimitText(r):t('imp.aiLater',{when:aiLimitWhen(r.retry)}),
         'Стовпці доведеться вибрати вручну — усе інше працює як завжди');
       return null;
     }

@@ -1002,6 +1002,27 @@
   "block": "bfAi",
   "view": "як є"
  },
+ "body-recomp|button|How I calculate": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "body-recomp|button|Measure with less error": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
+ "body-recomp|button|Period: # weeks": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "body",
+  "view": "як є"
+ },
  "body|button|Add photos": {
   "tab": "health",
   "mode": null,
@@ -13418,6 +13439,55 @@
   "mode": "log",
   "screen": "quickAddSheet",
   "block": "quick add",
+  "view": "як є"
+ },
+ "sheet:recomp info|button|Close": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "recomp info",
+  "view": "як є"
+ },
+ "sheet:recomp info|button|Got it": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "recomp info",
+  "view": "як є"
+ },
+ "sheet:recomp info|button|What DEXA is": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "recomp info",
+  "view": "як є"
+ },
+ "sheet:recomp info|button|What is #RM": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "recomp info",
+  "view": "як є"
+ },
+ "sheet:recomp period|button|# weeks": {
+  "tab": "health",
+  "mode": null,
+  "screen": "rcPerSheet",
+  "block": "recomp period",
+  "view": "як є"
+ },
+ "sheet:recomp period|button|Close": {
+  "tab": "health",
+  "mode": null,
+  "screen": "rcPerSheet",
+  "block": "recomp period",
+  "view": "як є"
+ },
+ "sheet:recomp tips|button|Close": {
+  "tab": "health",
+  "mode": null,
+  "screen": "body",
+  "block": "recomp tips",
   "view": "як є"
  },
  "sheet:scan|button|Close": {

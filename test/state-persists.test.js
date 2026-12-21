@@ -193,7 +193,9 @@ const CONTROLS=[
       the state, so this fills it the same way. Typing a rate must not quietly
       reset the meals-a-day the lifter set on another screen. */
    do:"ST.profile.goal='cut';curPhase();"+
-       "PH={kind:'cut',preset:'slow',weeks:'8',start:'',bf:'',meals:ST.settings.meals};phaseSave();",
+       "PH={kind:'cut',preset:'slow',weeks:'8',start:'',bf:'',meals:ST.settings.meals};phaseSave();"+
+       /* another goal is named and confirmed first (Ivan, 21 Dec); no maintenance break */
+       "if(GOALCF){goalPick(0);goalDo()}",
    read:"({preset:ST.food.phase.preset,fresh:!!ST.food.phase.fresh,weeks:ST.food.phase.weeks})",
    also:x=>{ok(!x.fresh,'the card still asks for a rate that was chosen');
             is(x.preset,'slow','the rate itself did not stick')}},
@@ -545,6 +547,12 @@ const CONTROLS=[
       the choice is kept for when the pictures come. */
    also:x=>{is([x.k,x.f,x.p],['fact','square','off'],'the stored choices');
      is(x.g,[x.g[3]?'fact':'photo','square',false,x.g[3]],'the sheet\'s getter did not read the stored choices')}},
+  {name:'the period of «Body composition» on Body, 12 weeks picked from its chip (Ivan, 21 Dec: version 3)',
+   /* the owner's two real tape check-ins (tape-ivan.json) so the card is drawn */
+   do:"ST.profile.sex='m';ST.profile.height=181;ST.profile.ms=(ST.profile.ms||[]).concat([{date:addDays(today(),-14),neck:41,abdomen:86,waist:84},{date:addDays(today(),-50),neck:42,abdomen:87,waist:84}]);save();"+
+      "NAV=[];go('body');render();document.querySelector('#rccard .rcper').click();[...document.querySelectorAll('#scrim .rcopt')][3].click()",
+   read:"({v:ST.settings.view['recomp.per'],r:rcPer()})",
+   also:x=>is(x,{v:12,r:12},'the getter did not read the stored period')},
   /* last, and season first: it adds Snow, which the modes row then reads as it stands */
   {name:'Ski & snowboard on the season before, tapped on its ‹',
    do:"const was=viewOf('sport.scope','');ST.activities=(ST.activities||[]).concat("+JSON.stringify(SNOW)+");save();smoAdd('snow');NAV=[];TAB='train';viewSet('sport.scope','snow');render();"+
