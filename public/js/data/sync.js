@@ -611,7 +611,10 @@ function syncApply(state){
   if(typeof dayMigrate==='function')try{dayMigrate()}catch(e){}
   if(typeof fixTimedRecords==='function')try{fixTimedRecords()}catch(e){}
   const ph=ST.food&&ST.food.phase;
-  if(ph&&ph.kind&&ph.at&&ST.profile)ST.profile.goal=ph.kind;
+  if(ph&&ph.kind&&ph.at&&ST.profile&&ST.profile.goal!==ph.kind){
+    if(typeof phaseNote==='function')phaseNote('sync: the goal follows the phase that arrived',ph,{note:'goal was '+ST.profile.goal});
+    ST.profile.goal=ph.kind;
+  }
   syncRemember(ST);
   syncRememberHistory(ST);
   if(typeof phaseNote==='function'&&ph&&ph.fresh&&was&&!was.fresh)
