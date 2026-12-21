@@ -408,6 +408,8 @@ function ndMoveAll(){
   return true;
 }
 window.addEventListener('load',function(){if(!(typeof signedIn==='function'&&signedIn()))try{ndMoveAll()}catch(e){}});
+/* The per-feature AI answers (data/ai-feat.js): the later of this phone's and the account's wins, once the consents and the first sync have had their turn. */
+window.addEventListener('load',function(){setTimeout(function(){try{if(typeof aiFeatSync==='function')aiFeatSync()}catch(e){}},5000)});
 /* The table of tabs first, then the place: restoreUI() asks tabResolve() whether
    a saved tab exists, and the beta's Health is not in the classic table that
    is loaded until tabsApply() runs. Without this a restart from Health landed

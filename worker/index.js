@@ -18,7 +18,7 @@ import { aiGuard, aiBudgetWatch, ownerAlert, guardLimits } from './ai-guard.js';
 import { aiFault, aiFaultOf, aiKeyAlarm, aiKeyOk, aiSweep } from './ai-fault.js';
 import { bodyAiRoute } from './body-ai.js';
 import { accountRoute } from './account.js';
-import { consentRoute, consentGranted, consentNote } from './consent.js';
+import { consentRoute, consentGranted, consentNote, aiFeatOff } from './consent.js';
 import { ageRoute, accountAge, MINOR_SYSTEM, minorScreen, minorSignal, minorLog } from './age.js';
 import { safetyRoute, safetyTables, notBlockedSql, blockBetween, isOwner, notHiddenSql, modRefusal } from './safety.js';
 import { photoRoute, photoResolve, heldCount, sexualText } from './moderation.js';
@@ -651,6 +651,8 @@ async function aiAsk(env, me, kind, prompt, opt) {
   opt = opt || {};
   /* Nothing goes to an AI provider without the person's consent (worker/consent.js). */
   if (me && !(await consentGranted(env, me.id, 'ai'))) return { off: true, reason: 'consent' };
+  /* …nor from a feature the person turned off on its own (worker/consent.js, ai.<kind>). */
+  if (me && (await aiFeatOff(env, me.id, kind))) return { off: true, reason: 'consent' };
   /* The account's age, from its own record (worker/age.js), never from the
      request: under 16 nothing goes; not known to be 18, the child-safety brief
      goes with every call, only Claude answers, nothing is shared through the
@@ -827,6 +829,7 @@ async function aiCallImage(env, name, prompt, dataUrl, maxTokens, system, kind) 
 async function aiAskImage(env, me, kind, name, prompt, dataUrl, opt) {
   opt = opt || {};
   if (me && !(await consentGranted(env, me.id, 'ai'))) return { off: true, reason: 'consent', provider: name };
+  if (me && (await aiFeatOff(env, me.id, kind))) return { off: true, reason: 'consent', provider: name };
   /* As in aiAsk: under 16 nothing; not known to be 18, Claude only (a label
      the phone meant for DeepSeek goes to Claude instead), with the brief. */
   const minor = await aiMinor(env, me);
