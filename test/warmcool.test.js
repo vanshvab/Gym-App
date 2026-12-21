@@ -175,7 +175,17 @@ const asked=a=>a.value("!!document.querySelector('#scrim #wcq')");
   const d=await a.value("ST.draft.entries.map(en=>({id:en.exId,wc:en.wc||null,n:en.sets.length,tk:exTrack(exById(en.exId))}))");
   is([d[0].id,d[0].wc,d[0].tk],['s_warm_up','warm','dur'],'"Yes": a warm-up block opens the workout, one block of minutes');
   is([d[d.length-1].id,d[d.length-1].wc],['s_cool_down','cool'],'"Yes": a cool-down block closes it');
-  is(await a.value("document.querySelectorAll('.wadv p').length>=3"),true,'the warm-up block shows the day\'s advice');
+  /* Regression (Ivan, 21 Dec): the warm-up in the workout showed five
+     paragraphs of advice instead of one line under the target. «Краще взагалі
+     вже без опису, ніж так. Ну, от, маленька рекомендація для 5 хвилин.» The
+     warm-up block carries one grey line in its target box and no paragraph;
+     the day's full advice is still on the plan's day card. */
+  await a.screen("NAV=[{screen:'log',params:{}}];TAB='train';render()",'section.exblock');
+  is(await a.value("(function(){const sec=[].find.call(document.querySelectorAll('section.exblock'),s=>s.querySelector('[data-wcskip]')&&s.querySelector('.extarget .wadvline'))||document.querySelector('section.exblock');"+
+    "const tg=sec.querySelector('.extarget');return{paras:sec.querySelectorAll('.wadv p').length,lines:tg?tg.querySelectorAll('.wadvline').length:0,text:tg&&tg.querySelector('.wadvline')?tg.querySelector('.wadvline').textContent:null}})()"),
+    {paras:0,lines:1,text:'Легке кардіо й рухи в суглобах, які сьогодні працюють'},
+    'the warm-up in the workout showed five paragraphs of advice instead of one line under the target');
+  is(await a.value("(function(){const m=ST.mesos.find(x=>x.active);wadvSheet(m.id,0);const n=document.querySelectorAll('#scrim .wadv p').length;closeSheet();return n>=3})()"),true,'the plan\'s day card still opens the full warm-up advice');
   await a.value("(function(){ST.draft.entries.forEach(en=>en.sets.forEach(s=>{if(exTrack(exById(en.exId))==='dur'){s.sec=300}else{s.w=s.w||40;s.reps=s.reps||8;s.rir=s.warm?'':2}s.done=true}));save();return 1})()");
   is(await a.value("routineChanges(ST.draft).filter(c=>c.exId==='s_warm_up'||c.exId==='s_cool_down').length"),0,'the blocks are never offered to the plan');
   const planned=await a.value("ST.draft.entries.filter(en=>!en.wc).map(en=>en.sets.filter(s=>!s.warm).length)");
