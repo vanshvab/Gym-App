@@ -36,7 +36,9 @@ const fs=require('fs'),path=require('path'),cp=require('child_process');
 const L=require('./lib.js');
 const ROOT=path.join(__dirname,'..','..');
 const JOBS={catalogue:require('./jobs/catalogue.js'),strings:require('./jobs/strings.js'),sources:require('./jobs/sources.js'),
-  stores:require('./jobs/stores.js'),food:require('./jobs/food.js'),formulas:require('./jobs/formulas.js'),texts:require('./jobs/texts.js')};
+  stores:require('./jobs/stores.js'),food:require('./jobs/food.js'),formulas:require('./jobs/formulas.js'),texts:require('./jobs/texts.js'),
+  technique:require('./jobs/technique.js'),video:require('./jobs/video.js'),photos:require('./jobs/photos.js'),
+  review:require('./jobs/review.js')};
 const ALIAS={muscles:'catalogue'};
 const REPO=process.env.GITHUB_REPOSITORY||'vanshvab/gym-app';
 const LEDGER_FILE='docs/batch/ledger.json', LEDGER_BRANCH='batch/ledger';
@@ -45,15 +47,18 @@ const log=s=>console.log('[batch] '+s);
 const arg=(a,f,d)=>{const i=a.indexOf(f);return i>=0&&a[i+1]!==undefined&&!a[i+1].startsWith('--')?a[i+1]:d};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* children never see the key */
-const childEnv=()=>{const e=Object.assign({},process.env);delete e.ANTHROPIC_API_KEY;delete e.ANTHROPIC_AUTH_TOKEN;return e};
+const childEnv=()=>{const e=Object.assign({},process.env);delete e.ANTHROPIC_API_KEY;delete e.ANTHROPIC_AUTH_TOKEN;delete e.OPENAI_API_KEY;return e};
 const gh=(args,input)=>cp.execFileSync('gh',args,{env:childEnv(),input,stdio:['pipe','pipe','pipe']}).toString();
 /* An API error, without its body: status, type and request id. */
 const apiErr=e=>'API error'+(e&&e.status?' '+e.status:'')+(e&&e.error&&e.error.error&&e.error.error.type?' '+e.error.error.type:'')+(e&&e.requestID?' (request '+e.requestID+')':'');
 
 function jobOf(id){const j=JOBS[ALIAS[id]||id];if(!j)throw new Error('unknown job '+id+' (jobs: '+Object.keys(JOBS).concat(Object.keys(ALIAS)).join(', ')+')');return j}
 function select(job,items,mode){return mode==='pilot'?(job.pilot?job.pilot(items):L.pilotOf(items)):items}
+/* The items a request is sent for: all, or those the job can send (a video
+   oEmbed no longer serves, a photo of a folded movement, are reported by script). */
+const toSend=(job,sel)=>job.sendable?sel.filter(job.sendable):sel;
 function requestsOf(job,sel){
-  const reqs=sel.map(it=>job.buildRequest(it)), ids=new Set();
+  const reqs=toSend(job,sel).map(it=>job.buildRequest(it)), ids=new Set();
   for(const r of reqs){if(!/^[A-Za-z0-9_-]{1,64}$/.test(r.custom_id))throw new Error('bad custom_id '+r.custom_id);
     if(ids.has(r.custom_id))throw new Error('custom_id twice: '+r.custom_id);ids.add(r.custom_id)}
   return reqs;
@@ -120,7 +125,12 @@ async function main(){
   const ceil=ceilingRun(job,sel,reqs);
   log(job.id+' '+mode+': '+n+'; models '+[...new Set(reqs.map(r=>r.params.model))].join(', ')+'; ceiling '+L.fmtInt(ceil.inTok)+' in + '+L.fmtInt(ceil.outTok)+' out'+(ceil.searches?' + '+ceil.searches+' searches':'')+' = $'+ceil.usd.toFixed(2));
   if(dry){console.log(JSON.stringify({job:job.id,mode,requests:reqs.length,items:sel.length,ceiling:ceil}));return}
+  /* A job that looks at fetched pictures is not sent without them. */
+  const notReady=job.ready?job.ready(sel):'';
+  if(notReady){log(notReady);return done({status:'error',why:notReady})}
 
+  /* the second opinion goes to OpenAI: its own runner, the same ledger and stop */
+  if(job.provider==='openai')return require('./run-openai.js').run({job,mode,sel,reqs,ceil,runId,resume,deadline,done,stateFileBody:stateFile+'.body.md'});
   const prep=job.prepare?job.prepare(sel):{markdown:''};
   const remote=readRemoteLedger();
   let ledger=L.mergeLedgers(readLocalLedger(),remote.ledger);
@@ -206,5 +216,6 @@ async function main(){
   done({status:'done',batch_id:batchId,stage2_batch_id:b2,cost_line:line,over_cap:over,files:[rel(mdFile),rel(jsFile),LEDGER_FILE],body:bodyFile,
     title:'Batch '+job.id+' '+mode+': proposals',failures:failed.length,proposals:Array.isArray(rep.proposals)?rep.proposals.length:null});
 }
+/* exported before main runs: the review job reads the other jobs back through this module */
+module.exports={JOBS,ALIAS,jobOf,select,toSend,requestsOf,ceilingRun,main,ROOT,LEDGER_FILE,readLocalLedger,readRemoteLedger,pushLedger,writeLedger,upsert,log};
 if(require.main===module)main().catch(e=>{console.error('[batch] failed: '+(e&&e.status?apiErr(e):String(e&&e.message||e).split('\n')[0]));process.exit(1)});
-module.exports={JOBS,ALIAS,jobOf,select,requestsOf,ceilingRun,main};
