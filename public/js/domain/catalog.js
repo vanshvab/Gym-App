@@ -197,6 +197,18 @@ const AXES={
                  squat the quads as its target, the Olympic and kettlebell
                  pulls the erectors, and four presses the delt or triceps
                  their family has. Test: test/catalogue-review-1220.test.js.
+   And what was left of that review, checked one by one on 21 Dec at Ivan's
+   word to check each finding and apply it (his words are in the commit);
+   the rest turned down, each with its reason, most against the decisions
+   above:
+     side plank  the side plank, with or without a plate, books the hip
+                 abductors: the bottom gluteus medius works near its maximum
+                 in the side bridge (Ekstrom 2007; Boren 2011), and the side
+                 plank with a leg lift already booked them.
+     renegade    the renegade row is a one-arm row held in a plank: the
+                 obliques, like the one-arm presses.
+     snatches    the power and hang snatch book the quads, like the snatch.
+                 Test: test/catalogue-review-1221.test.js.
    @source S24 */
 const CAT=[
  X('Bench Press',['chest'],['triceps','fdelt'],'barbell','compound',{rirMin:1}),
@@ -334,7 +346,7 @@ const CAT=[
  X('Wide Grip Cable Row',['back'],['rdelt','biceps','traps'],'cable','compound',{varOf:'s_seated_cable_row',v:{handle:'wide'}}),
  X('Underhand Cable Row',['back'],['biceps','rdelt','traps'],'cable','compound',{varOf:'s_seated_cable_row',v:{grip:'sup'}}),
  X('Kettlebell Row',['back'],['rdelt','biceps','traps'],'kettlebell','compound'),
- X('Renegade Row',['back'],['abs','biceps','rdelt','traps'],'dumbbell','compound'),
+ X('Renegade Row',['back'],['abs','biceps','rdelt','traps','obliques'],'dumbbell','compound'),
  X('Inverted Row',['back'],['biceps','rdelt','traps'],'bodyweight','compound'),
  X('Feet Elevated Inverted Row',['back'],['biceps','rdelt','traps'],'bodyweight','compound'),
  X('Band Row',['back'],['biceps','rdelt','traps'],'band','compound'),
@@ -600,7 +612,7 @@ const CAT=[
  X('Cable Woodchop',['obliques'],['abs'],'cable','compound'),
  X('Low-to-High Cable Woodchop',['obliques'],['abs'],'cable','compound'),
  X('Pallof Press',['obliques'],['abs'],'cable','isolation'),
- X('Side Plank',['obliques'],['abs'],'bodyweight','isolation'),
+ X('Side Plank',['obliques'],['abs','abduct'],'bodyweight','isolation'),
  X('Weighted Plank',['abs'],[],'plate','isolation'),
  X('Dead Bug',['abs'],[],'bodyweight','isolation'),
  X('Bird Dog',['erectors'],['abs','glutes'],'bodyweight','isolation'),
@@ -637,7 +649,7 @@ const CAT=[
  X('Internal Rotation',['cuff'],[],'cable','isolation'),
  X('Cuban Press',['cuff'],['sdelt','traps'],'dumbbell','compound'),
  X('Cable Torso Rotation',['obliques'],['abs'],'cable','isolation'),
- X('Weighted Side Plank',['obliques'],['abs'],'plate','isolation'),
+ X('Weighted Side Plank',['obliques'],['abs','abduct'],'plate','isolation'),
  X('Tibialis Raise',['tibialis'],[],'bodyweight','isolation'),
  X('Weighted Tibialis Raise',['tibialis'],[],'plate','isolation'),
  X('Band Dorsiflexion',['tibialis'],[],'band','isolation'),
@@ -704,7 +716,7 @@ const CAT=[
  X('Handstand Hold',['fdelt'],['triceps','traps'],'bodyweight','isolation'),
  X('Handstand Push Up',['fdelt'],['triceps','traps','sdelt'],'bodyweight','compound'),
  X('Hang Clean',['quads'],['glutes','traps','hams'],'barbell','compound'),
- X('Hang Snatch',['glutes'],['hams','traps','sdelt'],'barbell','compound'),
+ X('Hang Snatch',['glutes'],['hams','traps','sdelt','quads'],'barbell','compound'),
  X('Heel Taps',['obliques'],['abs'],'bodyweight','isolation'),
  X('High Knee Skips',[],[],'bodyweight','other',{track:'dur'}),
  X('High Knees',[],[],'bodyweight','other',{track:'dur'}),
@@ -744,7 +756,7 @@ const CAT=[
  X('Plank Push Up',['triceps'],['chest','abs','fdelt'],'bodyweight','compound'),
  X('Plate Curl',['biceps'],['forearm'],'plate','isolation'),
  X('Power Clean',['quads'],['glutes','traps','hams','erectors'],'barbell','compound',{rirMin:1}),
- X('Power Snatch',['glutes'],['hams','traps','sdelt','erectors'],'barbell','compound'),
+ X('Power Snatch',['glutes'],['hams','traps','sdelt','erectors','quads'],'barbell','compound'),
  X('Snatch',['glutes'],['quads','hams','traps','sdelt','erectors'],'barbell','compound',{rirMin:1}),
  X('Press Under',['fdelt'],['triceps','traps'],'barbell','compound',{rirMin:1}),
  X('Reverse Grip Concentration Curl',['biceps'],['forearm'],'dumbbell','isolation'),
