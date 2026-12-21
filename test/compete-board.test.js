@@ -149,8 +149,8 @@ const until=(page,fn,arg)=>page.waitForFunction(fn,arg,{timeout:15000});
   t('after a reload the answer is kept and the card is not shown again',function(){is(afterReload,{ask:false,v:'yes'})});
 
   /* 4. Withdraw in Settings → Privacy. */
-  await A.sheet('setSheet()');
-  await press(A,'#p_plan');
+  await A.sheet('setSheet()','#view .setpage #p_plan');   // Settings is a screen since 20 Dec (#224); its row opens the switch in a sheet
+  await press(A,'#view .setpage #p_plan');
   await until(p,()=>!!document.querySelector('#scrim [role=switch][aria-checked=true]'));
   await press(A,'#scrim [role=switch]');
   for(let i=0;i<60&&rows(W,'ivan').length;i++)await p.waitForTimeout(100);
