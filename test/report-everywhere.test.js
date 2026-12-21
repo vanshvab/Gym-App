@@ -41,8 +41,8 @@ const SIGNIN=u=>`CL().token=${JSON.stringify(u.token)};CL().user={handle:${JSON.
 const q=(W,sql,...a)=>W.DB.db.prepare(sql).all(...a);
 
 async function run(lang){
-  const W=await H.boot({env:{OWNER_EMAIL:'owner@example.no'}});
-  const anna=W.user('anna','Anna'), bjorn=W.user('bjorn','Bjorn'), carl=W.user('carl','Carl'), owner=W.user('owner','Owner');
+  const W=await H.boot();
+  const anna=W.user('anna','Anna'), bjorn=W.user('bjorn','Bjorn'), carl=W.user('carl','Carl'), owner=W.owner('owner','Owner');
   W.user('zed','Zed');
   await W.call('POST','friends/request',{handle:'bjorn'},anna);
   await W.call('POST','friends/respond',{handle:'anna',accept:true},bjorn);
@@ -148,7 +148,7 @@ async function run(lang){
    "selling", the glide ends, the finger comes up. A drag that starts the same way
    (more than 10 px) is a drag, never a tap. */
 async function slideIn(lang){
-  const W=await H.boot({env:{OWNER_EMAIL:'owner@example.no'}});
+  const W=await H.boot();
   const anna=W.user('anna','Anna'), bjorn=W.user('bjorn','Bjorn');
   await W.call('POST','friends/request',{handle:'bjorn'},anna);
   await W.call('POST','friends/respond',{handle:'anna',accept:true},bjorn);

@@ -23,8 +23,9 @@ const RCV_KEYS=['sleep','hrv','rhr','bb','stress','steps'];
 /* Which way is better: +1 higher, −1 lower. */
 const RCV_BETTER={sleep:1,hrv:1,rhr:-1,bb:1,stress:-1,steps:1};
 const RCV_SPAN={day:1,week:7,month:30,q:90};
-const RCV_PAIRS=5;                 // days in each group before two groups are compared
-const RCV_LOOK=90;                 // days a pattern is looked for in
+const RCV_PAIRS=5;                 // days in each group before two groups are compared  @source S161
+const RCV_LOOK=90;                 // days a pattern is looked for in  @source S161
+const RCV_USUAL_DAYS=28;           // the days a week's load is held against, all with history  @source S161
 /* What a finding counts as more than noise, each named so it can be checked
    against its row (audit F21: about 40 of them were written inline). The
    readings themselves are judged by the one rule in domain/activities.js.
@@ -45,6 +46,15 @@ const RCV_MIN={
 /* Steps a day: under 5,000 is a sedentary day, 7,500 and over somewhat active
    (Tudor-Locke 2013). @source S41 */
 const RCV_STEPS_LOW=5000, RCV_STEPS_OK=7500;
+
+/* The first day anything was trained or recorded: a session or an activity. */
+function rcvFirstDay(){
+  let f=null;
+  const see=d=>{if(d&&(!f||d<f))f=d};
+  (Array.isArray(ST.sessions)?ST.sessions:[]).forEach(s=>s&&see(s.date));
+  (Array.isArray(ST.activities)?ST.activities:[]).forEach(a=>a&&see(a.date));
+  return f;
+}
 
 /* One metric of one day as a plain number, or null. Sleep is minutes asleep,
    Body Battery is the value on waking. */
@@ -226,7 +236,14 @@ function recoveryPatternsCalc(mode,off){
      week of eleven rides is not "the usual load" (audit F7). */
   const T=rcvTraining(P.from,P.to);
   const loadOf=(a,b)=>{const L=typeof loadDays==='function'?loadDays(a,b):{};return Object.keys(L).reduce((s,d)=>s+(+L[d].total||0),0)};
-  const loadWk=Math.round(loadOf(P.from,P.to)/P.n*7), usualWk=Math.round(loadOf(addDays(P.from,-28),addDays(P.from,-1))/4);
+  const loadWk=Math.round(loadOf(P.from,P.to)/P.n*7), usualWk=Math.round(loadOf(addDays(P.from,-RCV_USUAL_DAYS),addDays(P.from,-1))/(RCV_USUAL_DAYS/7));
+  /* "Usual" needs the whole four weeks behind it: a lifter who began twelve
+     days ago had five of them, and their steady first week read as "Load 303
+     a week against your usual 60". And a usual of nothing says nothing about
+     a week back after a break ("the load is your usual, usually 0"). Either
+     way the load is not compared at all — too little data is silence. */
+  const first=rcvFirstDay();
+  const usualKnown=!!first&&first<=addDays(P.from,-RCV_USUAL_DAYS)&&!(usualWk===0&&loadWk>0);
   const sleepShort=!!(SL&&SL.lvl!=='ok'), stressHigh=sx!=null&&sx>READ_STRESS_MID;
   const lead=(HV&&HV.lvl==='bad')||(RH&&RH.lvl==='bad')?'bad':'warn';
   const other=t(cut?'rcv.otherCut':'rcv.other');
@@ -237,6 +254,8 @@ function recoveryPatternsCalc(mode,off){
         t:t(sl!=null?'rcv.noloadStressSlT':'rcv.noloadStressT',{days:days,off:offTxt,sl:sl!=null?rcvHM(sl):'',sx:Math.round(sx),lim:READ_STRESS_MID}),
         p:t('rcv.noloadStressP')});
       else say({id:'noload',k:lead,w:100,t:t(sl!=null?'rcv.noloadSlT':'rcv.noloadT',{days:days,off:offTxt,sl:sl!=null?rcvHM(sl):''}),p:t('rcv.noloadP',{other:other})});
+    } else if(!usualKnown){
+      /* nothing to compare this week's load with */
     } else if(usualWk>0&&loadWk>=usualWk*RCV_MIN.heavy&&loadWk-usualWk>=RCV_MIN.heavyAbs){
       say({id:'heavy',k:lead,w:100,t:t('rcv.heavyT',{a:loadWk,u:usualWk,off:offTxt}),p:t('rcv.heavyP',{pct:Math.round((loadWk/usualWk-1)*100)})});
     } else if(sleepShort){

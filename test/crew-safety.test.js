@@ -38,8 +38,8 @@ const q=(W,sql,...a)=>W.DB.db.prepare(sql).all(...a);
 const CYR=/[А-Яа-яІіЇїЄєҐґ]/;
 
 async function run(lang){
-  const W=await H.boot({env:{OWNER_EMAIL:'owner@example.no'}});
-  const anna=W.user('anna','Anna'), bjorn=W.user('bjorn','Bjorn'), owner=W.user('owner','Owner');
+  const W=await H.boot();
+  const anna=W.user('anna','Anna'), bjorn=W.user('bjorn','Bjorn'), owner=W.owner('owner','Owner');
   await W.call('POST','friends/request',{handle:'bjorn'},anna);
   await W.call('POST','friends/respond',{handle:'anna',accept:true},bjorn);
   await W.call('POST','workouts',{workouts:[{id:'w1',date:'2026-12-08',title:'Push',sets:10}]},anna);

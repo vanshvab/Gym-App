@@ -27,7 +27,7 @@ function mailbox(){
 }
 async function world(){
   const mb=mailbox();
-  const W=await boot({net:mb.net,env:{OWNER_EMAIL:'owner@example.no',RESEND_API_KEY:'re_test',ALERT_EMAIL:'hello@overhuman.app'}});
+  const W=await boot({net:mb.net,env:{RESEND_API_KEY:'re_test',ALERT_EMAIL:'hello@overhuman.app'}});
   W.mail=mb.sent;
   W.friends=async(a,b)=>{await W.call('POST','friends/request',{handle:b.handle},a);await W.call('POST','friends/respond',{handle:a.handle,accept:true},b)};
   W.workout=async(who,id,title)=>{await W.call('POST','workouts',{workouts:[{id,date:'2026-12-08',title:title||'Push',payload:{}}]},who);return id};
@@ -146,7 +146,7 @@ t('a message report: only one sent to the reporter; a user report carries their 
 });
 
 t('only the owner sees and acts on reports; remove takes the content, closing every report about it',async()=>{
-  const W=await world(), o=W.user('owner'), a=W.user('anna'), b=W.user('bjorn'), c=W.user('carl');
+  const W=await world(), o=W.owner('owner'), a=W.user('anna'), b=W.user('bjorn'), c=W.user('carl');
   await W.friends(a,b);await W.friends(c,a);await W.workout(a,'wa1');
   const cid=await W.comment(b,'wa1','stygg');
   await W.call('POST','reports',{kind:'comment',id:cid,reason:'abuse'},a);
@@ -169,7 +169,7 @@ t('only the owner sees and acts on reports; remove takes the content, closing ev
 });
 
 t('removing a reported workout takes its likes and comments with it',async()=>{
-  const W=await world(), o=W.user('owner'), a=W.user('anna'), b=W.user('bjorn');
+  const W=await world(), o=W.owner('owner'), a=W.user('anna'), b=W.user('bjorn');
   await W.friends(a,b);await W.workout(b,'wb1','tittel');
   await W.call('POST','likes',{workout_id:'wb1'},a);await W.comment(a,'wb1','hei');
   await W.call('POST','reports',{kind:'workout',id:'wb1',reason:'spam'},a);
@@ -180,7 +180,7 @@ t('removing a reported workout takes its likes and comments with it',async()=>{
 });
 
 t('removing a reported workout leaves it alone once it is no longer the reported person\'s',async()=>{
-  const W=await world(), o=W.user('owner'), a=W.user('anna'), b=W.user('bjorn'), c=W.user('carl');
+  const W=await world(), o=W.owner('owner'), a=W.user('anna'), b=W.user('bjorn'), c=W.user('carl');
   await W.friends(a,b);await W.workout(b,'wb1','tittel');
   await W.call('POST','likes',{workout_id:'wb1'},a);await W.comment(a,'wb1','hei');
   await W.call('POST','reports',{kind:'workout',id:'wb1',reason:'spam'},a);
@@ -193,7 +193,7 @@ t('removing a reported workout leaves it alone once it is no longer the reported
 });
 
 t('removing a reported comment or message takes only what the reported person wrote',async()=>{
-  const W=await world(), o=W.user('owner'), a=W.user('anna'), b=W.user('bjorn');
+  const W=await world(), o=W.owner('owner'), a=W.user('anna'), b=W.user('bjorn');
   await W.friends(a,b);await W.workout(a,'wa1','Legs');
   const cid=await W.comment(b,'wa1','stygt');
   await W.call('POST','reports',{kind:'comment',id:cid,reason:'abuse'},a);

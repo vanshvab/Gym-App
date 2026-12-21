@@ -212,6 +212,9 @@ const PIECES=[
   /^worker\/index\.js:\d+ incomplete input \| ALTER TABLE ai_calls ADD COLUMN/,
   /* worker/schema.js itself: the column and its table come from schema.sql */
   /^worker\/schema\.js:\d+ unrecognized token: "\"" \| ALTER TABLE "$/,
+  /* the Art. 15 export (worker/admin.js exportSelect) turns each account.js ERASE
+     statement, which this test checks whole, into a SELECT of the same rows */
+  /^worker\/admin\.js:\d+ incomplete input \| SELECT \* FROM $/,
 ];
 
 t('every SQL statement in worker/ names only tables and columns schema.sql creates',()=>{

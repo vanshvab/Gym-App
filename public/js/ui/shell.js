@@ -27,7 +27,9 @@ const ABBR={
   E1RM:['Орієнтовний одноповторний максимум','Вага, яку ти, ймовірно, піднімеш один раз. Пробувати максимум не треба: число рахується зі звичайного сету. Наприклад, 100 кг на 10 повторів — це приблизно 133 кг на один раз. Росте число від тренування до тренування — росте і сила.','1ПМ'],
   STIM:['Стимулюючі повтори','Останні, найважчі повтори сету — саме вони найбільше змушують мʼяз рости. Застосунок рахує до пʼяти таких на сет. Наприклад, сет на 10 повторів із RIR 2 дає 3 стимулюючі повтори. Так зручно порівнювати свої тижні між собою.','Стим.'],
   DL:['Розвантаження','Легкий тиждень у кінці блоку: половина сетів і менша вага. Тіло скидає накопичену втому, сили повертаються, і наступний блок починається свіжим.'],
-  DEXA:['Двофотонна рентгенівська абсорбціометрія','Скан у клініці, що точно розділяє тіло на жир, мʼязи й кістки, з похибкою близько 1–2 пунктів. Наприклад, DEXA може показати 16 %, а оцінка за фото — 13–19 %. Застосунок такого скану не робить: його оцінки лише наближені.']
+  DEXA:['Двофотонна рентгенівська абсорбціометрія','Скан у клініці, що точно розділяє тіло на жир, мʼязи й кістки, з похибкою близько 1–2 пунктів. Наприклад, DEXA може показати 16 %, а оцінка за фото — 13–19 %. Застосунок такого скану не робить: його оцінки лише наближені.'],
+  /* Written by key, English first (data/strings/ready.js); a getter, so it follows the language. */
+  get HRV(){return[t('ready.hrvName'),t('ready.hrvText')]}
 };
 const abbrLabel=k=>(ABBR[k]&&ABBR[k][2])||k;
 function abbrSheet(k){
@@ -41,7 +43,7 @@ const infoBtn=k=>uiInfo({label:tr('Пояснення'),onclick:"event.stopPropa
    span, not a button: it sits inside rows and tiles that are buttons
    themselves, and a button inside a button is not HTML — the parser closes
    the outer one. The tap never reaches the row under it. */
-const ABBR_KEY={MEV:'MEV',MAV:'MAV',MRV:'MRV',RIR:'RIR',RPE:'RPE',e1RM:'E1RM','1ПМ':'E1RM','1RM':'E1RM',E1RM:'E1RM',STIM:'STIM',DL:'DL',DEXA:'DEXA'};
+const ABBR_KEY={MEV:'MEV',MAV:'MAV',MRV:'MRV',RIR:'RIR',RPE:'RPE',e1RM:'E1RM','1ПМ':'E1RM','1RM':'E1RM',E1RM:'E1RM',STIM:'STIM',DL:'DL',DEXA:'DEXA',HRV:'HRV'};
 function abbrInfo(k){
   const key=ABBR_KEY[k]; if(!key)return'';
   const open="event.stopPropagation();event.preventDefault();abbrSheet('"+key+"')";
@@ -99,7 +101,7 @@ function toastKind(m){
    keyboard (both already in the CSS) or a screen's own bottom bar — and never
    over it: it is a layer above the screen, it does not move the content. */
 function toastFit(el){
-  const bars=document.querySelectorAll('.k-bar,#wbar,#fselbar');
+  const bars=document.querySelectorAll('.k-bar,#wkbar,#fselbar');
   /* The screen's bottom, not the window's: iOS can hand a short window back for a moment (kit.js vvFloor). */
   const floor=typeof vvFloor==='function'?vvFloor():window.innerHeight;
   let top=floor;

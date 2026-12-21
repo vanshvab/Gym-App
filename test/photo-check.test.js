@@ -62,8 +62,8 @@ const pick=(P,b64)=>P.page.evaluate(function(b){
 const posts=c=>c.filter(x=>x==='POST /api/avatar').length;
 
 (async function(){
-  const W=await H.boot({net,env:{AI_IMPORT_KEY:'sk-test',OWNER_EMAIL:'boss@example.no',AI_BURST_MIN:'1000',AI_BURST_HOUR:'1000'}});
-  const ivan=W.user('ivan','Ivan'), masha=W.user('masha','Masha'), boss=W.user('boss','Boss');
+  const W=await H.boot({net,env:{AI_IMPORT_KEY:'sk-test',AI_BURST_MIN:'1000',AI_BURST_HOUR:'1000'}});
+  const ivan=W.user('ivan','Ivan'), masha=W.user('masha','Masha'), boss=W.owner('boss','Boss');
   await W.call('POST','friends/request',{handle:'masha'},ivan);
   await W.call('POST','friends/respond',{handle:'ivan',accept:true},masha);
   await W.call('POST','workouts',{workouts:[{id:'w1',date:'2026-12-01',title:'Push',sets:10}]},ivan);

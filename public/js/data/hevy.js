@@ -270,7 +270,7 @@ const HEVY_ALIAS={
   'straight arm lat pulldown cable':'Straight Arm Pulldown',
   'back extension weighted hyperextension':'Weighted Back Extension',
   'decline crunch weighted':'Decline Crunch',
-  'triceps kickback cable':'Cable Kickback',
+  'triceps kickback cable':'Cable Triceps Kickback',
   'triceps rope pushdown':['Triceps Pushdown',{handle:'rope'}],
   'torso rotation':'Rotary Torso Machine'
 };

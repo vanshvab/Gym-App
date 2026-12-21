@@ -532,6 +532,8 @@ function viewSetId(keep){
     '<div id="avamod" aria-live="polite">'+(typeof avaModLine==='function'?avaModLine():'')+'</div>'+
     meIdentity(keep)+
     '<button class="btn block primary holds" id="p_save" style="margin-top:12px" hidden onclick="saveProfile()">'+esc(tr('Зберегти зміни'))+'</button>'+
+    /* The owner's admin panel: drawn only after the server said this account is the owner (ui/screen-admin.js). */
+    (typeof adminRow==='function'?adminRow():'')+
     (signedIn()?'<button class="btn block ghost danger" style="margin-top:12px" onclick="signOutAsk()">'+esc(tr('Вийти з акаунта'))+'</button>'+
       /* Deleting the account sits right under signing out, the one place for both (Ivan, 21 Dec), where
          App Store review and a person both look for it: Settings → Profile (ui/screen-erase.js). */
@@ -576,10 +578,8 @@ function delSession(id){
 }
 
 /* ---------- data ---------- */
-/* The backup is ST and only ST. Cycle and wellbeing live under their own key
-   and are not in it — not by a filter here, which the next person would have
-   to remember, but because they were never in the object being serialised.
-   SECURITY.md explains why a file on disk is already off the device. */
+/* The backup is ST and only ST — the cycle and wellbeing records included
+   (ST.cycle since 15 Dec, core/private.js; SECURITY.md). */
 /* The account's session token (`cloud`) is not in it: a backup is a file
    that gets mailed, uploaded and left in Downloads, and the token in it
    would sign anyone who opens it into the account. */

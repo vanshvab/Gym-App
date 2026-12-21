@@ -227,6 +227,29 @@ const COMPETE_DATA="(function(){var T=today(),ws=weekStart(T),B='s_bench_press',
   "CPVS={handle:'masha',data:{them:{handle:'masha',name:'Masha Kovalenko-Sydorenko',ava:null},best:[[B,135],[S,140],['s_deadlift',175],['s_overhead_press',65],[R,95],['s_romanian_deadlift',130]]},busy:false,err:false};})();";
 /* Access and privacy signed in, with both account answers on record (or the AI one off) */
 const ACC_SIGN=CREW_SIGN+"CL().consent={sync:{granted:true,at:Date.parse('2026-12-03T10:00:00Z'),v:'1'},ai:{granted:true,at:Date.parse('2026-12-03T10:00:00Z'),v:'1'}};";
+/* The owner's admin panel (ui/screen-admin.js): signed in as the owner with the replies the real Worker gave on
+   the test stand (test/fixtures/admin-replies.json, recorded through test/worker-harness.js over schema.sql) put
+   where the screen keeps them for this page's life, so the screens draw their data, not their wait. */
+const ADM_FIX=require('./fixtures/admin-replies.json');
+const ADM_SIGN=CREW_SIGN+"(function(){var f="+JSON.stringify(ADM_FIX)+";ADM_OWNER={until:Date.now()+9*36e5};ADM_ASKED=true;"+
+  "['overview','growth','people','locations','sync','ai','garmin','push','access'].forEach(function(k){ADMC[k]={at:Date.now(),data:f[k]}});"+
+  "ADMC['people/'+f.person]={at:Date.now(),data:f['people/'+f.person]};ADMH={id:f.person,handle:'olena_k',data:f.health};window.__admP=f.person})();";
+const ADM_P=ADM_FIX.person;
+const ADM_SCREENS=[
+  {id:'adm-overview', go:ADM_SIGN+"NAV=[{screen:'admin'}]"},
+  {id:'adm-people',   go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminPeople'}]"},
+  {id:'adm-person',   go:ADM_SIGN+"NAV=[{screen:'adminPeople'},{screen:'adminPerson',params:{id:'"+ADM_P+"'}}]"},
+  {id:'adm-why',      go:ADM_SIGN+"NAV=[{screen:'adminPerson',params:{id:'"+ADM_P+"'}},{screen:'adminWhy',params:{id:'"+ADM_P+"',m:'health'}}]", input:'#adm_note'},
+  {id:'adm-export',   go:ADM_SIGN+"NAV=[{screen:'adminPerson',params:{id:'"+ADM_P+"'}},{screen:'adminWhy',params:{id:'"+ADM_P+"',m:'export'}}]"},
+  {id:'adm-data',     go:ADM_SIGN+"NAV=[{screen:'adminPerson',params:{id:'"+ADM_P+"'}},{screen:'adminData',params:{id:'"+ADM_P+"'}}]"},
+  {id:'adm-log',      go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminLog'}]"},
+  {id:'adm-places',   go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'locations'}}]"},
+  {id:'adm-ai',       go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'ai'}}]"},
+  {id:'adm-garmin',   go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'garmin'}}]"},
+  {id:'adm-sync',     go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'sync'}}]"},
+  {id:'adm-push',     go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'push'}}]"},
+  {id:'adm-row',      go:ADM_SIGN+"NAV=[{screen:'settings'},{screen:'setId'}]"},
+];
 const CREW_SCREENS=[
   /* Settings › Access and privacy signed in: the whole list, AI with the master on and off, the details with the most text */
   {id:'acc-list',    go:ACC_SIGN+"NAV=[{screen:'settings'},{screen:'access'}]"},
@@ -246,7 +269,7 @@ const CREW_SCREENS=[
   {id:'compete-result', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare={v:'yes',at:1};viewSet('compete.tab','plan');viewSet('compete.seen','open');NAV=[{screen:'crew',params:{}},{screen:'compete'}]"},
   {id:'vs', go:CREW_SIGN+COMPETE_DATA+"NAV=[{screen:'crew',params:{}},{screen:'vs',params:{handle:'masha'}}]"},
   /* Share your week (Ivan, 21 Dec): the card editor over the week result, every item on */
-  {id:'compete-share', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare={v:'yes',at:1};viewSet('compete.tab','plan');viewSet('compete.seen','open');viewSet('share.cp.off','');NAV=[{screen:'crew',params:{}},{screen:'compete'},{screen:'cpShare',params:{w:addDays(weekStart(today()),-7)}}]"}];
+  {id:'compete-share', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare={v:'yes',at:1};viewSet('compete.tab','plan');viewSet('compete.seen','open');viewSet('share.cp.off','');NAV=[{screen:'crew',params:{}},{screen:'compete'},{screen:'cpShare',params:{w:addDays(weekStart(today()),-7)}}]"}].concat(ADM_SCREENS);
 const CREW_SHEETS=[
   {id:'sheet:plan share', go:CREW_SIGN+"NAV=[];render();cpShareSheet()"},
   {id:'sheet:vis first', go:CREW_SIGN.replace("ST.settings.feedVis={v:'all',at:1};","ST.settings.feedVis=null;")+"NAV=[];render();VISPICK='all';visSheet(true)"},

@@ -46,9 +46,9 @@ t('the history comes through the real reader',async()=>{
 });
 t('phases of one real cycle, by hand: 17 Mar – 24 Apr 2026',()=>{
   /* first days 17 Mar and 25 Apr (39 days); no logged end (period −6) → her usual period, 6 days;
-     ovulation 25 Apr − 14 = 11 Apr; fertile 6–11 Apr; follicular 23 Mar – 5 Apr; luteal 12–24 Apr */
-  const want={'2026-03-17':'period','2026-03-22':'period','2026-03-23':'follicular','2026-04-05':'follicular',
-    '2026-04-06':'fertile','2026-04-11':'fertile','2026-04-12':'luteal','2026-04-24':'luteal'};
+     ovulation 25 Apr − 12 = 13 Apr (luteal 12, Bull 2019); fertile 8–13 Apr; follicular 23 Mar – 7 Apr; luteal 14–24 Apr */
+  const want={'2026-03-17':'period','2026-03-22':'period','2026-03-23':'follicular','2026-04-07':'follicular',
+    '2026-04-08':'fertile','2026-04-13':'fertile','2026-04-14':'luteal','2026-04-24':'luteal'};
   Object.keys(want).forEach(d=>is(A.cycPhaseOn(M,null,d),want[d],d));
   /* a pause of 794 days has no phases */
   is(A.cycPhaseOn(M,null,'2018-01-01'),null,'inside the 794-day gap');
