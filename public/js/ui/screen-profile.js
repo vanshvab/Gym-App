@@ -528,6 +528,8 @@ function viewSetId(keep){
     '<div id="avamod" aria-live="polite">'+(typeof avaModLine==='function'?avaModLine():'')+'</div>'+
     meIdentity(keep)+
     '<button class="btn block primary holds" id="p_save" style="margin-top:12px" hidden onclick="saveProfile()">'+esc(t('set.saveChanges'))+'</button>'+
+    /* The owner's admin panel: drawn only after the server said this account is the owner (ui/screen-admin.js). */
+    (typeof adminRow==='function'?adminRow():'')+
     /* The account's two ways out live here and only here, as under the iPhone's Apple ID (Ivan, 21 Dec: «sign out і
        delete аккаунт повинен бути лише в одному місці … в кабінеті в профайлі»; test/account-one-place.test.js); deleting
        sits right under signing out, where App Store review and a person both look for it (ui/screen-erase.js). */

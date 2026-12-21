@@ -19,10 +19,13 @@
      ai_minor_log   the safety note for people under 18 is kept 90 days
                     (AGE.logDays).
      compete_plan   the weekly plan friends see, at most COMPETE_BACK_DAYS back
-                    (privacy.html: "at most 14 weeks").                       */
+                    (privacy.html: "at most 14 weeks").
+     admin_access   the owner's access log, ADMIN.logDays (12 months,
+                    worker/admin.js).                                         */
 import { AGE } from './age.js';
 import { COMPETE_BACK_DAYS } from './compete.js';
 import { MOD } from './moderation.js';
+import { ADMIN } from './admin.js';
 
 const DAY = 864e5;
 const iso = t => new Date(t).toISOString().slice(0, 10);
@@ -37,6 +40,8 @@ export async function retentionSweep(env, t, o) {
     ['DELETE FROM account_erase WHERE expires_at < ?1', t - DAY],
     ['DELETE FROM ai_minor_log WHERE at < ?1', t - AGE.logDays * DAY],
     ['DELETE FROM compete_plan WHERE week < ?1', iso(t - COMPETE_BACK_DAYS * DAY)],
+    ['DELETE FROM admin_access WHERE at < ?1', t - ADMIN.logDays * DAY],
+    ['DELETE FROM admin_daily WHERE at < ?1', t - ADMIN.dailyDays * DAY],
   ];
   const out = {};
   for (const [sql, arg] of lines) {

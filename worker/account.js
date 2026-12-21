@@ -61,6 +61,9 @@ export const ERASE = [
   ['invite_guests',    'DELETE FROM invite_guests WHERE user_id = ?1 OR invite_id IN (SELECT id FROM invites WHERE host_id = ?1)'],
   ['invites',          'DELETE FROM invites WHERE host_id = ?1'],
   ['ai_calls',         "UPDATE ai_calls SET user_id = 'erased' WHERE user_id = ?1"],
+  /* The owner's access log keeps that someone was looked at, not who, nor the
+     note (it may quote their request) — worker/admin.js. */
+  ['admin_access',     "UPDATE admin_access SET target_id = 'erased', note = NULL WHERE target_id = ?1"],
   ['ai_weekly',        'DELETE FROM ai_weekly WHERE user_id = ?1'],
   ['weekly_prefs',     'DELETE FROM weekly_prefs WHERE user_id = ?1'],
   ['weekly_push',      'DELETE FROM weekly_push WHERE user_id = ?1'],
@@ -110,6 +113,7 @@ export const NOT_PERSONAL = {
   schema_meta: 'which version of schema.sql the database has been brought up to (worker/schema.js): a hash and a time; no user id',
   food_fix_shared:  'a product\'s agreed numbers per 100 g, how many agreed and the day; nothing about who (worker/food-fix.js)',
   food_fix_pending: 'a product\'s numbers waiting for agreement under an HMAC of account and product; no user id. An erased account\'s rows are found by recomputing that HMAC (foodFixForget, below) and go in the same batch',
+  admin_daily: 'one line a day of totals for the owner\'s panel: accounts and how many were seen in 7 and 30 days; no user id',
   research:   'anonymous pooled patterns under a code made on the phone; the server cannot link it to an account (withdrawn from the phone)',
 };
 
