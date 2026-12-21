@@ -2711,6 +2711,40 @@ label.field>span,div.field>span{display:block;font-size:var(--fs-sm);color:var(-
 .sorerow{display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-3) 0}
 .soremain{display:flex;align-items:center;gap:var(--sp-3)}
 .soremus{flex:0 1 42%;min-width:0;display:flex;flex-direction:column;gap:2px}
+.fbk{display:flex;flex-direction:column;gap:var(--sp-4)}
+.fbk-lead{margin:0;color:var(--fg-2);font-size:var(--fs-sm);line-height:1.4}
+/* How it went, per muscle (ui/screen-finish.js fbkCard; Ivan, 21 Dec, variant B): one card each, three questions
+   separated by hairlines, the label left and the answer bold on the right, the kit's step slider under it. */
+.fbk-card{background:var(--tile);border-radius:var(--r);padding:var(--sp-2) var(--sp-4);display:flex;flex-direction:column}
+.fbk-head{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-3) 0}
+.fbk-name{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.fbk-name b{font-size:17px;color:var(--fg)}
+.fbk-q{display:flex;flex-direction:column;gap:var(--sp-1);padding:var(--sp-3) 0 var(--sp-2);border-top:1px solid var(--line)}
+.fbk-ql{display:grid;grid-template-columns:1fr auto;column-gap:var(--sp-3);align-items:baseline}
+.fbk-ql b{font-size:15px;font-weight:600;color:var(--fg)}
+.fbk-ql small{grid-column:1;grid-row:2;font-size:13px;color:var(--fg-2)}
+.fbk-ans{grid-column:2;grid-row:1;font-size:15px;font-weight:600;color:var(--fg);text-align:right}
+.fbk-ans.none{font-weight:400;color:var(--fg-2)}
+.fbk-q .k-stepval{display:none}
+/* the joints after Save, and what changes next week (ui/screen-train.js jpSheet, fbkResSheet) */
+.jp-list{display:flex;flex-direction:column;gap:var(--sp-4)}
+.jp-group{display:flex;flex-direction:column;gap:var(--sp-3);padding-top:var(--sp-3);border-top:1px solid var(--line)}
+.jp-group:first-child{border-top:0;padding-top:0}
+.jp-ex{display:flex;flex-direction:column;gap:var(--sp-2)}
+.jp-bar{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
+.fbk-res{background:var(--tile-2);border-radius:var(--r);padding:0 var(--sp-4);display:flex;flex-direction:column}
+.fbk-rrow{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-3) 0;border-top:1px solid var(--line)}
+.fbk-rrow:first-child{border-top:0}
+.fbk-rl{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.fbk-rl b{font-size:15px;color:var(--fg)}
+.fbk-rl small{font-size:13px;color:var(--fg-2);line-height:1.35}
+.fbk-rv{flex:none;font-size:15px;color:var(--fg)}
+.fbk-rv.warn{color:var(--warn)}.fbk-rv.bad{color:var(--bad)}
+.fbk-offer{background:var(--tile-2);border-radius:var(--r);padding:var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-3)}
+.fbk-offer p{margin:0}
+.fbk-oh{display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-2) var(--sp-3)}
+.fbk-oh b{font-size:15px;color:var(--fg)}
+.fbk-to{display:flex;align-items:center;gap:var(--sp-3)}
 .warnline{color:var(--warn);margin-top:var(--sp-2)}
 .daycard.next{outline:1.5px solid var(--fg-3);outline-offset:-1.5px}
 .daycard.next .idx{color:var(--fg)}
@@ -5143,6 +5177,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/draft.js"></script>
 <script src="js/data/strings/exd-names.js"></script>
 <script src="js/data/strings/exvid.js"></script>
+<script src="js/data/strings/fbk.js"></script>
 <script src="js/data/strings/food.js"></script>
 <script src="js/data/strings/garmin.js"></script>
 <script src="js/data/strings/imp.js"></script>

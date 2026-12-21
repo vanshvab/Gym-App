@@ -72,26 +72,17 @@ function viewFinishBody(d,o){
       '<p class="tiny muted" style="margin:10px 0 0">Зберегти можна й так: дивне число може бути правдою.</p></div>';
   }
 
-  /* Soreness and pump, per muscle — asked only while there is a next
-     accumulation week for the answers to move. A plan run without a block
-     always has one. */
+  /* How it went, per muscle — asked only while there is a next accumulation
+     week for the answers to move. A plan run without a block always has one.
+     Each muscle is its own card: the mannequin and the name, the reps as
+     measured under it, then the three questions — pump, soreness since last
+     time, load — each a step slider with its answer on the right (Ivan,
+     21 Dec, variant B: «варіант Б твій подобається»). */
   const ks=plansNextWeek(m,d.week)?feedbackMuscles(sess):[];
   if(ks.length){
     const perf=perfByMuscle(m,sess);
-    h+='<div class="sectitle">'+esc(t('fin.howWent'))+'</div><div class="card">'+
-      '<p class="muted sm" style="margin:0">Від цього залежить, скільки сетів буде наступного тижня — окремо для кожної групи. '+
-      'Повтори питати не треба: їх видно із записаних сетів.</p>';
-    ks.forEach(k=>{
-      const p=perf[k]?PERF[perf[k].score]:null, fb=d.fb&&d.fb[k]||{};
-      h+='<div style="margin-top:16px"><div class="spread"><b class="sm">'+mn(k)+'</b>'+
-        (p?'<span class="pill '+p[1]+'">Повтори: '+p[0]+'</span>':'<span class="pill">Повтори: нема з чим порівняти</span>')+'</div>';
-      /* Soreness is asked before the muscle is trained, in the workout
-         (ui/screen-train.js, soreLogRow) — after it, the feeling is coloured
-         by the session. Here: the pump, and the reps as measured. */
-      h+='<div class="tiny dim" style="margin:8px 0 4px">Памп сьогодні</div><div class="row wrap">'+
-        PUMP.map((l,v)=>'<button class="btn sm" id="fp_'+k+'_'+v+'" style="'+(fb.pump===v?FBON:'')+'" onclick="fbSet(\''+k+'\',\'pump\','+v+')">'+l+'</button>').join('')+'</div></div>';
-    });
-    h+='</div>';
+    h+='<div class="sectitle">'+esc(t('fin.howWent'))+'</div><div class="fbk" id="fbk">'+
+      '<p class="fbk-lead">'+esc(t('fbk.lead'))+'</p>'+ks.map(k=>fbkCard(k,perf[k],d.fb&&d.fb[k]||{})).join('')+'</div>';
   }
 
   /* Asked here, where the person already is, rather than as a daily form
@@ -175,6 +166,40 @@ function finStrength(sess){
       what.map(w=>'<div class="tiny num" style="color:var(--ok)">'+esc(w)+'</div>').join('')+'</div></div>');
   });
   return rows.length?'<div class="sectitle">'+esc(t('lift.strength'))+abbrInfo('E1RM')+'</div><div class="card finstr">'+rows.join('')+'</div>':'';
+}
+/* One muscle's card on the finish screen. Soreness is the same record the
+   workout asks before the muscle's first movement (d.fb[k].sore, soreLogRow):
+   answered there, it stands here already answered and says where it came
+   from, so it is never asked twice; a muscle trained for the first time has
+   nothing to be sore from, and is not asked. */
+const FBK_PUMP=['fbk.pump0','fbk.pump1','fbk.pump2'], FBK_LOAD=['fbk.load0','fbk.load1','fbk.load2'];
+function fbkCard(k,p,f){
+  const sore=soreAskedBefore(k), from=f.src==='logger'?t('fbk.soreLogged'):f.src==='home'?t('sore.fromHome'):t('fbk.soreSince');
+  return'<div class="fbk-card" data-fb="'+k+'"><div class="fbk-head">'+exPic({pri:[k],sec:[]},44,{fig:1})+
+    '<span class="fbk-name"><b>'+esc(mn(k))+'</b>'+
+    (p?'<span class="pill '+PERF[p.score][1]+'">'+esc(t('fbk.reps',{v:t(PERF[p.score][0])}))+'</span>':'<span class="pill">'+esc(t('fbk.repsNone'))+'</span>')+'</span></div>'+
+    fbkQ(k,'pump',t('fbk.pump'),'',FBK_PUMP.map(x=>t(x)),f.pump)+
+    (sore?fbkQ(k,'sore',t('fbk.sore'),from,SORE_SHORT(),f.sore):'')+
+    fbkQ(k,'load',t('fbk.load'),'',FBK_LOAD.map(x=>t(x)),f.load)+'</div>';
+}
+function fbkQ(k,q,label,sub,steps,cur){
+  const c=cur==null?null:+cur;
+  return'<div class="fbk-q"><div class="fbk-ql"><b>'+esc(label)+'</b>'+
+    '<span class="fbk-ans'+(c==null?' none':'')+'">'+esc(c==null?t('sore.none'):steps[c])+'</span>'+
+    (sub?'<small>'+esc(sub)+'</small>':'')+'</div>'+
+    uiStep({steps:steps,cur:c,fn:'fbkPick',arg:k+':'+q,id:'fbk-'+k+'-'+q,label:t('fbk.ask',{mus:mn(k),q:label}),none:t('sore.none')})+'</div>';
+}
+/* A stop chosen: pump and load are the session's own answers; soreness goes
+   through the same writer as the workout's row, into the day's soreness
+   answer too (soreAnswer), so the learning reads it the one way. */
+function fbkPick(i,el,arg){
+  const p=String(arg).split(':'), k=p[0], q=p[1], d=ST.draft; if(!d||!MUS[k])return;
+  if(q==='sore'){soreLogSet(k+':'+i,'finish');return}
+  if(q!=='pump'&&q!=='load')return;
+  d.fb=d.fb||{}; const f=d.fb[k]=d.fb[k]||{};
+  if(f[q]===+i)return;
+  f[q]=+i; save();
+  const y=window.scrollY; render(); window.scrollTo(0,y);
 }
 function oddFromFinish(ei,si){
   const v=draftVerdict(ST.draft,ei,si);

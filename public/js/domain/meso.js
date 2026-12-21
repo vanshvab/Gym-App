@@ -686,16 +686,28 @@ function perfByMuscle(m,sess){
    that is the one case that takes a set away.
 
    sore/pump are asked. perf is measured (above). Without a soreness answer
-   nothing is added: no reading, no change.                                   */
+   nothing is added: no reading, no change.
+
+   The workload, asked beside them on the finish screen (Ivan, 21 Dec, variant
+   B: pump, soreness since last time, load — each muscle its own card), is
+   RP's third question. It can stop growth and it can let growth go to the top
+   of the range; it never takes a set away — only a measured drop does that,
+   the same line the diet keeps below (dietTraining):
+     load 0 "too little"   the add goes to the top of the range, as a low pump does
+     load 1 "just right"   nothing changes
+     load 2 "too much"     no add this week (why 'heavy')                     */
 // @source S73
 const ADD={'00':[2,2,1],'01':[2,1,0],'10':[2,1,1],'11':[1,1,0]};   // [soreness][perf] -> by pump 0,1,2
-function setChange(sore,perf,pump){
+// @source S145
+const FB_LOAD={low:0,ok:1,heavy:2};
+function setChange(sore,perf,pump,load){
   if(perf===3)return{d:0,why:'drop'};
   if(sore===3)return perf===2?{d:-1,why:'sorehard'}:{d:0,why:'sore'};
   if(perf===2)return{d:0,why:'hard'};
   if(sore===2)return{d:0,why:'intime'};
+  if(load===FB_LOAD.heavy)return{d:0,why:'heavy'};
   if(sore==null||pump==null)return{d:0,why:'nodata'};
-  const d=ADD[''+sore+(perf===0?0:1)][clamp(pump,0,2)];
+  const d=ADD[''+sore+(perf===0?0:1)][load===FB_LOAD.low?0:clamp(pump,0,2)];
   return{d,why:d?'add':'enough'};
 }
 
@@ -707,7 +719,9 @@ function capFor(m,k){
   const L=lm(k), st=m.mus&&m.mus[k];
   return Math.min(L?L.mrv:99,st&&st.mrv?st.mrv-1:99);
 }
-function changeMuscleSets(m,d,k,fromWeek,delta){
+/* `skip`: movements that hurt a joint in the session read (sess.jp) — an add
+   never goes to them; it goes to another movement of the muscle, or not at all. */
+function changeMuscleSets(m,d,k,fromWeek,delta,skip){
   const slots=muscleSlots(m,d,k); if(!slots.length||fromWeek>m.weeks)return 0;
   let done=0;
   for(let i=0;i<Math.abs(delta);i++){
@@ -717,7 +731,7 @@ function changeMuscleSets(m,d,k,fromWeek,delta){
       if(sum(cur)>=MUSCLE_DAY_MAX||dayTotal(m,d,fromWeek)>=DAY_MAX)break;
       if((plannedDirect(m,fromWeek)[k]||0)>=capFor(m,k))break;
       cur.forEach((n,j)=>{
-        if(n>=SLOT_MAX)return;
+        if(n>=SLOT_MAX||(skip&&skip.indexOf(slots[j].sl.exId)>=0))return;
         if(pick<0||n<cur[pick]||(n===cur[pick]&&(slots[j].ex.len||0)>(slots[pick].ex.len||0)))pick=j;
       });
     } else cur.forEach((n,j)=>{if(n>1&&(pick<0||n>cur[pick]))pick=j});
@@ -768,17 +782,27 @@ function resumeAfterRecovery(m,k,at,mrvWeek){
   }));
 }
 
+/* The movements that hurt a joint in a session (sess.jp, asked after Save:
+   {exId: 0 no · 1 a bit · 2 it hurt}), with the planned movement each one
+   stood in for — the plan's slot is what an add would go to. */
+function jpHurt(sess){
+  const jp=sess&&sess.jp||{}, out=[];
+  (sess&&sess.entries||[]).forEach(en=>{if(jp[en.exId]>=1){out.push(en.exId);if(en.was)out.push(en.was)}});
+  return out;
+}
 /* Read one finished session and move next week's sets. Returns one row per
    muscle trained directly, saying what was read and what was done, so the UI
    can show its reasoning instead of changing numbers in silence.
      why: add · enough · intime · sore · sorehard · hard · nodata · first ·
-          drop (first miss) · mrv (second miss) · recovered · deload · cap · last */
+          drop (first miss) · mrv (second miss) · recovered · deload · cap · last ·
+          heavy (the load was too much) · joint (every movement of the muscle
+          that day hurt a joint: the add has nowhere to go)                    */
 function applyFeedback(m,sess){
   const out=[]; if(!m||!(sess.week>=1))return out;
   plainExtend(m,sess.week+1);                       // a plain plan always has the week these answers are for
   m.mus=m.mus||{};
   const w=sess.week, d=sess.dayIdx, dl=isDeload(m,w);
-  const fb=sess.fb||{}, perf=dl?{}:perfByMuscle(m,sess);
+  const fb=sess.fb||{}, perf=dl?{}:perfByMuscle(m,sess), hurt=jpHurt(sess);
   const ks=[], rec={};
   sess.entries.forEach(en=>{
     const ex=exById(en.exId); if(!ex||!workSets(en).length)return;
@@ -786,7 +810,7 @@ function applyFeedback(m,sess){
   });
   ks.forEach(k=>{
     const st=m.mus[k]=m.mus[k]||{strikes:0}, f=fb[k]||{};
-    const row={k,sore:f.sore==null?null:f.sore,pump:f.pump==null?null:f.pump,
+    const row={k,sore:f.sore==null?null:f.sore,pump:f.pump==null?null:f.pump,load:f.load==null?null:f.load,
       perf:perf[k]?perf[k].score:null,d:0,why:'nodata'};
     out.push(row);
     if(dl){row.why='deload';return}
@@ -815,7 +839,7 @@ function applyFeedback(m,sess){
     /* The last accumulation week has no next week to plan: the deload follows
        whatever the answers are, so none are asked for and none are used. */
     if(!plansNextWeek(m,w)){row.why='last';return}
-    const c=setChange(row.sore,row.perf,row.pump);
+    const c=setChange(row.sore,row.perf,row.pump,row.load);
     row.why=c.why;
     if(!c.d)return;
     /* The diet has a say in adding sets (dietTraining, via trainingLimits):
@@ -831,8 +855,8 @@ function applyFeedback(m,sess){
         if(lk&&lk.mav&&vol>=lk.mav){row.why='dietcap';return}
       }
     }
-    row.d=changeMuscleSets(m,d,k,w+1,c.d);
-    if(c.d>0&&!row.d)row.why='cap';
+    row.d=changeMuscleSets(m,d,k,w+1,c.d,c.d>0?hurt:null);
+    if(c.d>0&&!row.d){const sl=muscleSlots(m,d,k);row.why=hurt.length&&sl.length&&sl.every(o=>hurt.indexOf(o.sl.exId)>=0)?'joint':'cap'}
   });
   return out;
 }

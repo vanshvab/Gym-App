@@ -345,6 +345,12 @@ const CONTROLS=[
   {name:'the rest after a warm-up set, picked on its wheel in the rest sheet',
    do:"if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}NAV=[{screen:'log',params:{}}];render();const i=Math.max(0,ST.draft.entries.findIndex(e=>e.sets.some(s=>s.warm)));editRest(i);setRest(i,wheelVal('w_rest'),45)",
    read:"(ST.draft.entries.find(e=>e.wrest>0)||{}).wrest"},
+  /* How it went (Ivan, 21 Dec, variant B): a stop on a muscle card's slider, as the slider calls it, and the
+     joints answer after Save, as its switch calls it — both on the open workout until it is stored. */
+  {name:'how it went: the pump and load sliders of a muscle, and a joint that hurt',
+   do:"if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}NAV=[{screen:'finish',params:{}}];render();fbkPick(2,null,'chest:load');fbkPick(0,null,'chest:pump');jpSet(ST.draft.entries[0].exId,1);closeSheet()",
+   read:"({l:ST.draft.fb.chest.load,p:ST.draft.fb.chest.pump,j:ST.draft.jp[ST.draft.entries[0].exId]})",
+   also:x=>is(JSON.stringify(x),JSON.stringify({l:2,p:0,j:1}),'too much, weak, a bit')},
 
   /* The view choices. Each of these lived in a `let` at the top of its
      screen file until 7 December, so every one of them was gone the moment

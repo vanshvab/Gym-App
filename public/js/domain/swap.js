@@ -361,3 +361,62 @@ function draftSwap(d,ei,id,how){
   en.sets=en.sets.map(s=>s.done?s:corrected(s));
   return ei;
 }
+
+/* ---------- a joint that hurt (asked after Save on the finish screen) ----------
+   sess.jp = {exId: 0 no · 1 a bit · 2 it hurt}: asked per movement, because the
+   catalogue knows muscles, not joints (avoid.js), so the movement is the
+   precise thing to work around. A missing answer is "not asked", never "no".
+   After saving, a movement that hurt — or hurt a bit twice in a row — is
+   offered a stand-in for the next session: the rules' first candidate. Either
+   answer is the lifter's; "keep" is a decision stamped in learn.dec, so it
+   travels to the other device and the offer is not repeated for the same run.
+   Two in a row: our convention, D. */
+// @source S146
+const JP_SWAP_RUN=2;
+/* How many sessions in a row, this one included, `exId` hurt at least a bit,
+   counting only sessions after `since` (ms). */
+function jpRun(sess,exId,since){
+  const t0=sessMs(sess);
+  const older=(ST.sessions||[]).filter(s=>s&&s.id!==sess.id&&sessMs(s)<t0&&(s.entries||[]).some(en=>en.exId===exId&&workSets(en).length))
+    .sort((a,b)=>sessMs(b)-sessMs(a));
+  let n=1;
+  for(const s of older){if(sessMs(s)<=since||!(s.jp&&s.jp[exId]>=1))break;n++}
+  return n;
+}
+/* The offers to make after saving `sess`: [{exId, lvl, n, to, why}]. */
+function jpOffers(sess){
+  const jp=sess&&sess.jp||{}, out=[], taken=(sess&&sess.entries||[]).map(en=>en.exId);
+  Object.keys(jp).forEach(exId=>{
+    const lvl=jp[exId]; if(!(lvl>=1)||!exById(exId))return;
+    const dec=(typeof learnRead==='function'?learnRead().dec:{})['jp:'+exId], since=dec&&dec.choice==='keep'?+dec.at||0:0;
+    if(sessMs(sess)<=since)return;
+    const n=jpRun(sess,exId,since);
+    if(lvl<2&&n<JP_SWAP_RUN)return;
+    const c=swapCandidates(exId,{taken:taken,max:1})[0]; if(!c)return;
+    out.push({exId:exId,lvl:lvl,n:n,to:c.id,why:c.why});
+  });
+  return out;
+}
+/* "Keep it": the answer, stamped. */
+function jpKeep(exId){
+  learnState().dec['jp:'+exId]={choice:'keep',at:Date.now()};
+  return save();
+}
+/* "Replace": every slot of the plan that holds `from` gets `to`, as the swap
+   screen's "not in this gym" does. Returns what an undo needs. */
+function jpSwapPlan(m,from,to){
+  const was=[];
+  if(m&&m.days&&exById(to))m.days.forEach((d,di)=>(d.slots||[]).forEach((sl,si)=>{
+    if(sl.exId!==from)return;
+    was.push({di:di,si:si,exId:sl.exId,repLow:sl.repLow,repHigh:sl.repHigh});
+    planSwapSlot(m,di,si,to);
+  }));
+  return was;
+}
+function jpSwapUndo(m,was){
+  (was||[]).forEach(w=>{
+    const sl=m&&m.days&&m.days[w.di]&&m.days[w.di].slots[w.si]; if(!sl)return;
+    sl.exId=w.exId;sl.repLow=w.repLow;sl.repHigh=w.repHigh;
+  });
+  save();
+}

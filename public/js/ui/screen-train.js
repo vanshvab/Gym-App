@@ -1537,11 +1537,10 @@ function stimSchedule(){
 }
 
 /* ---------- finish: feedback belongs to the muscle group ----------
-   RP reads soreness, pump and performance per muscle group. Two are asked;
-   performance is measured from the sets just logged and only shown. */
-const SORE=['Не боліло','Пройшла заздалегідь','Пройшла якраз вчасно','Ще болить'];
-const PUMP=['Слабкий','Добрий','Максимальний'];
-const PERF=[['Легше, ніж план','ok'],['За планом','ok'],['На межі','warn'],['Не вийшло','bad']];
+   RP reads soreness, pump and performance per muscle group. Soreness, pump
+   and the load are asked (ui/screen-finish.js fbkCard); performance is
+   measured from the sets just logged and only shown, in its judging colour. */
+const PERF=[['fbk.perf0','ok'],['fbk.perf1','ok'],['fbk.perf2','warn'],['fbk.perf3','bad']];
 function draftDone(){
   const d=ST.draft;
   return Object.assign({},d,{entries:d.entries.map(en=>Object.assign({},en,{sets:en.sets.filter(s=>s.done)})).filter(en=>en.sets.length)});
@@ -1597,74 +1596,151 @@ function finishTickFilled(){
   }));
   save();closeSheet();go('finish');
 }
-const FBON='background:var(--accent);color:var(--accent-ink);border-color:transparent';
-function fbSet(k,q,v){
-  const d=ST.draft; d.fb=d.fb||{}; d.fb[k]=d.fb[k]||{};
-  d.fb[k][q]=d.fb[k][q]===v?null:v; if(q==='sore')d.fb[k].src=null; save();
-  const pre=q==='sore'?'fs_':'fp_', n=q==='sore'?SORE.length:PUMP.length;
-  for(let i=0;i<n;i++){const b=$('#'+pre+k+'_'+i);if(b)b.style.cssText=d.fb[k][q]===i?FBON:''}
-}
 /* What each reading did to next week, in words. */
-const FBWHY={
-  add:'відновлення є, стимулу ще мало',
-  enough:'відновлення є, стимулу вже досить',
-  intime:'крепатура пройшла якраз вчасно — більше не треба',
-  sore:'мʼяз ще не відновився',
-  sorehard:'ще болить, і повтори далися важко',
-  hard:'повтори вийшли тільки ціною запасу',
-  nodata:'немає відповідей — нічого не міняю',
-  drop:'не вдалось повторити повтори минулого тижня. Один раз — ще не висновок',
-  cap:'стеля сетів на сесію або на тиждень',
-  diethold:'сильний дефіцит — сети не додаю, тримаю обʼєм',
-  dietcap:'на сушці обʼєм не росте вище MAV',
-  last:'останній тиждень накопичення — далі розвантаження',
-  recovered:'далі — сетів посередині між стартом і межею, RIR 2'
-};
+const FBWHY={add:'fbk.wAdd',enough:'fbk.wEnough',intime:'fbk.wIntime',sore:'fbk.wSore',sorehard:'fbk.wSorehard',hard:'fbk.wHard',
+  nodata:'fbk.wNodata',drop:'fbk.wDrop',cap:'fbk.wCap',diethold:'fbk.wDiethold',dietcap:'fbk.wDietcap',last:'fbk.wLast',
+  recovered:'fbk.wRecovered',heavy:'fbk.wHeavy',joint:'fbk.wJoint'};
+/* The reason a row shows: what was answered, when the answers decided it;
+   the rule's own words, when something measured did (a miss, a ceiling,
+   the diet, the limit). */
+function fbkWhy(r){
+  if(r.why==='mrv')return t('fbk.wMrv',{n:r.mrv});
+  if(['add','enough','intime','sore','heavy'].indexOf(r.why)>=0){
+    const a=[];
+    if(r.pump!=null)a.push(t('fbk.sPump'+r.pump));
+    if(r.sore!=null)a.push(t('fbk.sSore'+r.sore));
+    if(r.load!=null)a.push(t('fbk.sLoad'+r.load));
+    if(a.length){const x=a.join(', ');return x.charAt(0).toLocaleUpperCase(LANGUAGE())+x.slice(1)}
+  }
+  return FBWHY[r.why]?t(FBWHY[r.why]):'';
+}
+
+/* ---------- step 2: a joint that hurt, after Save ----------
+   Asked per movement and grouped by muscle (Ivan, 21 Dec, the picture he
+   approved: «гарно, зрозуміло»), only while there is a next week to plan, and
+   only for movements with a working set. The answers stay on the draft
+   (d.jp) until the session is stored with them. */
+function jpAsk(d){
+  const m=d&&ST.mesos.find(x=>x.id===d.mesoId); if(!m||!plansNextWeek(m,d.week))return[];
+  const by={}, order=[];
+  d.entries.forEach(en=>{
+    const ex=exById(en.exId); if(!ex||en.rec||!workSets({sets:en.sets.filter(s=>s.done)}).length)return;
+    const k=ex.pri.find(x=>MUS[x]); if(!k)return;
+    if(!by[k]){by[k]=[];order.push(k)}
+    if(by[k].indexOf(en.exId)<0)by[k].push(en.exId);
+  });
+  return order.map(k=>({k:k,ex:by[k]}));
+}
+let JPUPDATE=false;
+function jpSheet(update){
+  const d=ST.draft; if(!d)return;
+  if(update!=null)JPUPDATE=!!update;
+  const jp=d.jp||{}, L=[['0',t('fbk.j0')],['1',t('fbk.j1')],['2',t('fbk.j2')]];
+  sheet('<h3>'+esc(t('fbk.jTitle'))+'</h3><p class="tiny dim">'+esc(t('fbk.jHint'))+'</p>'+
+    '<div class="jp-list">'+jpAsk(d).map(g=>'<div class="jp-group"><span class="tiny dim">'+esc(mn(g.k))+'</span>'+
+      g.ex.map(id=>'<div class="jp-ex" data-ex="'+esc(id)+'"><b class="sm">'+esc(exTitle(id))+'</b>'+
+        uiSeg({items:L,cur:jp[id]==null?null:String(jp[id]),act:"jpSet('"+esc(id)+"',{v})",id:'jp-'+id,label:exTitle(id)})+'</div>').join('')+'</div>').join('')+'</div>'+
+    '<div class="jp-bar">'+uiBtn(t('fbk.jSkip'),'jpDone(false)','',' id="jp_skip"')+uiBtn(t('fbk.jDone'),'jpDone(true)','primary',' id="jp_done"')+'</div>');
+}
+function jpSet(id,v){
+  const d=ST.draft; if(!d)return;
+  d.jp=d.jp||{}; d.jp[id]=+v; save(); jpSheet();
+}
+/* Skip leaves every movement unasked — never "no pain". */
+function jpDone(keep){
+  const d=ST.draft; if(!d)return;
+  d.fin=d.fin||{}; d.fin.jpAsked=true;
+  if(!keep||!d.jp||!Object.keys(d.jp).length)d.jp=null;
+  save(); finishSession(JPUPDATE);
+}
+
 /* `update` is the lifter's answer to "update the program?" — true only when
    that button was pressed. */
 function finishSession(update){
   const d=ST.draft; if(!d)return;
   /* The place is remembered: most people train in one gym. */
   d.fin=d.fin||{};
+  if(!d.fin.jpAsked&&jpAsk(d).length){jpSheet(update);return}
   if(d.fin.place==null)d.fin.place=ST.settings.place||'';
   d.fin.place=d.fin.place.trim();ST.settings.place=d.fin.place;
+  if(!d.jp)delete d.jp;
   const res=commitSession(d,{updateRoutine:!!update});
   /* Refused: nothing was marked off. The draft is left exactly as it was,
      so the lifter can tick what was actually done and save again. */
-  if(!res){toast('Жодного сету не відмічено');return}
-  const m=res.meso;
+  if(!res){if(ST.draft&&ST.draft.fin)ST.draft.fin.jpAsked=false;closeSheet();toast('Жодного сету не відмічено');return}
+  const m=res.meso, sess=ST.sessions.find(s=>s.id===d.id)||d;
   closeSheet();NAV=[];skipRest();
   render();window.scrollTo(0,0);
   /* The sheet appears when there is something to say. A first session has no
      earlier week to compare with, the last week has no next one to plan, and a
-     session left unanswered changes nothing. */
+     session left unanswered changes nothing. A movement that hurt is always
+     something to say. */
   const quiet={deload:1,first:1,last:1,nodata:1};
   const rows=res.report.filter(r=>r.why!=='deload'&&r.why!=='first'&&r.why!=='last');
-  const say=!!m&&rows.some(r=>!quiet[r.why]);
+  const offers=jpOffers(sess);
+  const say=!!m&&(rows.some(r=>!quiet[r.why])||offers.length>0);
   if(!res.saved)toast('Не вдалось зберегти — пам’ять браузера заповнена');
   else if(m&&mesoFinished(m))toast('Блок завершено',{kind:'event',icon:'flame',sub:tr('Розвантаження позаду — час планувати наступний')});
   else if(!say)toast(res.routine?'Тренування збережено, програму оновлено':'Тренування збережено');
-  if(say){
-    let h='<h3>Тренування збережено</h3>'+(res.routine?'<p class="muted sm">Програму оновлено змінами з цього тренування.</p>':'')+
-      '<div class="sectitle">Наступного тижня</div>';
-    rows.forEach(r=>{
-      let tag,cls='';
-      if(r.why==='mrv'){tag='MRV';cls='bad'}
-      else if(r.why==='drop'){tag='увага';cls='warn'}
-      else if(r.why==='recovered'){tag='відновлено';cls='cool'}
-      else if(r.d>0){tag='сети +'+r.d;cls='ok'}
-      else if(r.d<0){tag='сети −'+(-r.d);cls='warn'}
-      else tag='без змін';
-      h+='<div class="lrow"><div class="grow"><span class="nm sm">'+mn(r.k)+'</span><div class="tiny muted">'+
-        (r.why==='mrv'?'двічі поспіль не вдалось повторити повтори: це межа, близько '+r.mrv+' сетів на тиждень. Наступного разу — відновлювальна сесія: половина сетів, повторів і ваги'
-          :FBWHY[r.why]||'')+'</div></div><span class="pill '+cls+'">'+tag+'</span></div>';
-    });
-    if(mesoSignals(m).endNow)h+='<p class="sm" style="margin-top:12px">Уперлась у межу половина груп або більше. Час закінчувати накопичення.</p>'+
-      '<button class="btn block primary" style="margin-top:10px" onclick="deloadSheet(\''+m.id+'\')">'+esc(t('deload.see'))+'</button>';
-    h+='<button class="btn block '+(mesoSignals(m).endNow?'ghost':'primary')+'" style="margin-top:12px" onclick="closeSheet()">Готово</button>';
-    sheet(h);
-  }
+  if(say){FBRES={mesoId:m.id,rows:rows,offers:offers.map(o=>Object.assign({pick:null,was:null,inj:null},o)),routine:!!res.routine};fbkResSheet()}
   cloudPush();
+}
+
+/* ---------- step 3: what changes next week, and the stand-in ----------
+   The engine's rows (applyFeedback returns them "so the UI can show its
+   reasoning"), then, for a movement that hurt, the rules' first stand-in with
+   Keep / Replace. The sheet is drawn again from FBRES on each answer. */
+let FBRES=null;
+function fbkDelta(r){
+  if(r.why==='mrv')return['MRV','bad'];
+  if(r.why==='drop')return[t('fbk.tagWatch'),'warn'];
+  if(r.why==='recovered')return[t('fbk.tagRec'),''];
+  if(r.d>0)return[t('fbk.plus',{n:r.d}),''];
+  if(r.d<0)return[t('fbk.minus',{n:-r.d}),'warn'];
+  return[t('fbk.same'),''];
+}
+function fbkResSheet(){
+  const R=FBRES; if(!R)return;
+  const m=ST.mesos.find(x=>x.id===R.mesoId);
+  let h='<h3>'+esc(t('fbk.nextTitle'))+'</h3><p class="tiny dim">'+esc(t('fbk.saved'))+(R.routine?' '+esc(t('fbk.routine')):'')+'</p>';
+  if(R.rows.length)h+='<div class="fbk-res">'+R.rows.map(r=>{const v=fbkDelta(r);
+    return'<div class="fbk-rrow" data-k="'+r.k+'"><span class="fbk-rl"><b>'+esc(mn(r.k))+'</b><small>'+esc(fbkWhy(r))+'</small></span>'+
+      '<b class="fbk-rv'+(v[1]?' '+v[1]:'')+'">'+esc(v[0])+'</b></div>'}).join('')+'</div>';
+  R.offers.forEach((o,i)=>{
+    const to=exById(o.to), lvl=o.lvl>=2?t('fbk.offHurt'):t('fbk.offBit',{n:o.n});
+    h+='<div class="fbk-offer" data-ex="'+esc(o.exId)+'"><div class="fbk-oh"><span class="pill warn">'+esc(lvl)+'</span><b>'+esc(exTitle(o.exId))+'</b></div>'+
+      '<p class="sm muted">'+esc(t('fbk.offText'))+'</p>'+
+      '<div class="fbk-to">'+exPic(to,40)+'<span class="fbk-rl"><b>'+esc(exShown(to))+'</b><small>'+esc(swapWhyKeys(o.why).map(k=>t(k)).join(' · '))+'</small></span></div>'+
+      uiSeg({items:[['keep',t('fbk.keep')],['swap',t('fbk.swap')]],cur:o.pick,act:'fbkOffer('+i+',{v})',id:'fbko-'+i,label:t('fbk.choose',{ex:exTitle(o.exId)})})+
+      (o.pick?'<p class="tiny dim">'+esc(o.pick==='swap'?t('fbk.swapped',{ex:exShown(to)}):t('fbk.kept'))+'</p>':'')+
+      '<p class="tiny muted">'+esc(t('fbk.doctor'))+'</p></div>';
+  });
+  if(m&&mesoSignals(m).endNow)h+='<p class="sm">'+esc(t('fbk.endNow'))+'</p>'+
+    '<button class="btn block primary" onclick="deloadSheet(\''+m.id+'\')">'+esc(t('deload.see'))+'</button>';
+  h+=uiBtn(t('fbk.done'),'closeSheet()',(m&&mesoSignals(m).endNow?'ghost':'primary')+' block',' id="fbk_done"');
+  sheet(h);
+}
+/* Keep or Replace a movement that hurt. Replace files it as hurting (the
+   swap screen's "it hurts", exHurts) and puts the stand-in in every slot of
+   the plan that held it; Keep is stamped. Changing the answer undoes the
+   other one. */
+function fbkOffer(i,v){
+  const R=FBRES, o=R&&R.offers[i]; if(!o||o.pick===v)return;
+  const m=ST.mesos.find(x=>x.id===R.mesoId);
+  if(o.pick==='swap'){jpSwapUndo(m,o.was);o.was=null;fbkInjUndo(o)}
+  if(v==='swap'){
+    const area=swapArea(o.exId), had=injuries().find(x=>x.area===area);
+    o.inj={area:area,made:!had,had:!!(had&&(had.off||[]).indexOf(o.exId)>=0)};
+    exHurts(o.exId,area);o.was=jpSwapPlan(m,o.exId,o.to);
+  } else jpKeep(o.exId);
+  o.pick=v; save(); fbkResSheet();
+}
+function fbkInjUndo(o){
+  const I=o.inj; o.inj=null; if(!I||I.had)return;
+  const inj=injuriesEdit(), x=inj.find(y=>y.area===I.area); if(!x)return;
+  x.off=(x.off||[]).filter(id=>id!==o.exId);
+  if(I.made&&!x.off.length)inj.splice(inj.indexOf(x),1);
+  save();
 }
 
 /* ---------- activity ----------
@@ -1909,11 +1985,16 @@ function soreLogRow(k,d){
     (f.strong&&f.sore===3?'<p class="tiny warnline">'+esc(t('sore.dropSet'))+'</p>':'')+'</div>';
 }
 function soreLogPick(i,el,k){soreLogSet(k+':'+i)}
-function soreLogSet(v){
+/* src: where it was answered — 'logger' before the muscle's first movement,
+   'finish' on the finish screen's card (ui/screen-finish.js fbkPick). One
+   record either way: the finish card shows the workout's answer, not a
+   second question. */
+function soreLogSet(v,src){
   const p=String(v).split(':'), k=p[0], lvl=+p[1], d=ST.draft; if(!d||!MUS[k])return;
+  src=src==='finish'?'finish':'logger';
   d.fb=d.fb||{}; const f=d.fb[k]=d.fb[k]||{};
-  if(f.sore===lvl&&f.src==='logger')return;
-  f.sore=lvl; f.src='logger'; if(lvl!==3)f.strong=false;
+  if(f.sore===lvl&&(f.src===src||src==='finish'))return;
+  f.sore=lvl; f.src=src; if(lvl!==3)f.strong=false;
   /* Into the day's soreness answer (soreCheck): still sore stays as strong
      as it was said at home, else a bit; anything else is fresh. */
   const m=ST.mesos.find(x=>x.id===d.mesoId);

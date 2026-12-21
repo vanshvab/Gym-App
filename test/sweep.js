@@ -64,7 +64,10 @@ const SCREENS=[
   ['run',        "startPlan&&startPlan();NAV=[{screen:'run',params:{}}]"],
   /* The end of a session: the note, the duration and the four daily
      questions. It needs a day open to draw anything, hence beginDay. */
-  ['finish',     "beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));NAV=[{screen:'finish',params:{}}]"]
+  ['finish',     "beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));NAV=[{screen:'finish',params:{}}]"],
+  /* How it went, per muscle (Ivan, 21 Dec, variant B): every set done, in a week with a next one to plan,
+     one muscle answered (its soreness from the workout) and the others not yet. */
+  ['finish: how it went', "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);m.weeks=Math.max(m.weeks,mesoWeek(m)+1);beginDay(m,0,mesoWeek(m));ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=s.w||40;s.reps=s.reps||8;s.rir=2;s.done=true})});const k=feedbackMuscles(draftDone());ST.draft.fb={};ST.draft.fb[k[0]]={pump:0,sore:1,src:'logger',load:1};NAV=[{screen:'finish',params:{}}]"]
 ];
 /* Sheets are drawn over a screen and are easy to forget. */
 /* Sheets are drawn over a screen and are easy to forget. Each one added here
@@ -179,6 +182,9 @@ const LANG_SHEETS=[
   ['first sweet is junk',   "TAB='food';NAV=[];ST.food.log=[];junkSheet(junkFirstTip({kind:'sweet',kcal:520,protein:150,meals:4}))"],
   ['superset', "ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));ssSheet(0)"],
   ['odd set',  "ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));ST.draft.entries[0].sets[0].w=900;oddSheet(0,0)"],
+  /* after Save on the finish screen: a joint that hurt, then what changes next week with a stand-in offer */
+  ['joints',    "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);m.weeks=Math.max(m.weeks,mesoWeek(m)+1);beginDay(m,0,mesoWeek(m));ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=s.w||40;s.reps=s.reps||8;s.rir=2;s.done=true})});const k=feedbackMuscles(draftDone());ST.draft.fb={};ST.draft.fb[k[0]]={pump:0,sore:1,src:'logger',load:1};NAV=[{screen:'finish',params:{}}];render();ST.draft.jp={};ST.draft.jp[ST.draft.entries[0].exId]=1;jpSheet(false)"],
+  ['next week', "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);m.weeks=Math.max(m.weeks,mesoWeek(m)+1);beginDay(m,0,mesoWeek(m));ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=s.w||40;s.reps=s.reps||8;s.rir=2;s.done=true})});const k=feedbackMuscles(draftDone());ST.draft.fb={};ST.draft.fb[k[0]]={pump:0,sore:1,src:'logger',load:1};NAV=[];render();FBRES={mesoId:m.id,routine:false,rows:feedbackMuscles(draftDone()).map(function(x,i){return{k:x,sore:i?null:1,pump:i?null:0,load:i?2:1,perf:1,d:i?0:1,why:i?'heavy':'add'}}),offers:[{exId:ST.draft.entries[0].exId,lvl:1,n:2,to:swapCandidates(ST.draft.entries[0].exId,{max:1})[0].id,why:swapCandidates(ST.draft.entries[0].exId,{max:1})[0].why,pick:null,was:null,inj:null}]};fbkResSheet()"],
 ];
 
 /* Latin words that are the same in every language: brands, units, the names a
