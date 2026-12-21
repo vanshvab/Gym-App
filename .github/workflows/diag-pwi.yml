@@ -1,0 +1,46 @@
+name: diag-pwi
+on:
+  push:
+    branches: ['diag/**']
+env:
+  PLAYWRIGHT_VERSION: 1.63.0
+  CHROME_VERSION: 158.0.8127.107
+  NODE_VERSION: 22.23.0
+  PLAYWRIGHT_BROWSERS_PATH: /home/runner/ms-playwright
+  FORCE_COLOR: 0
+  TZ: Europe/Oslo
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '${{ env.NODE_VERSION }}'}
+      - id: pw-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ${{ runner.temp }}/pw
+            ${{ env.PLAYWRIGHT_BROWSERS_PATH }}
+          key: pw-${{ runner.os }}-${{ env.PLAYWRIGHT_VERSION }}-cft-${{ env.CHROME_VERSION }}-v2
+      - run: scripts/ci-setup.sh playwright "${{ steps.pw-cache.outputs.cache-hit }}"
+      - id: apt-key
+        run: echo "key=$(scripts/ci-setup.sh apt-key "$RUNNER_TEMP/apt")" >> "$GITHUB_OUTPUT"
+      - id: apt-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/apt
+          key: ${{ steps.apt-key.outputs.key }}
+      - if: steps.apt-cache.outputs.cache-hit != 'true'
+        run: scripts/ci-setup.sh apt-fetch "$RUNNER_TEMP/apt"
+      - run: scripts/ci-setup.sh apt-install "$RUNNER_TEMP/apt"
+      - name: alone, three times
+        run: |
+          for i in 1 2 3; do echo "=== alone $i"; LANGS=en,uk ALWAYS=1 timeout 600 node test/zz-pwi-diag.test.js 2>&1 | grep -E "second device|FAIL|passed" | cut -c1-6000 || true; done
+      - name: four at once, twice
+        run: |
+          for r in 1 2; do for i in 1 2 3 4; do (LANGS=en,uk ALWAYS=1 timeout 600 node test/zz-pwi-diag.test.js > out$r$i.txt 2>&1 &) ; done; sleep 5; while pgrep -f zz-pwi-diag >/dev/null; do sleep 3; done; for i in 1 2 3 4; do echo "=== par $r/$i"; grep -E "second device|FAIL|passed" out$r$i.txt | cut -c1-6000; done; done
