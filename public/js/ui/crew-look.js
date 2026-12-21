@@ -63,8 +63,8 @@ function clPhotosArrived(){
   if(typeof hydrateAvas==='function')hydrateAvas();
 }
 /* The name a person reads. An account with no name of its own has a
-   generated nickname ("masha15069916e66a"): that is an id, not a name, so the
-   letters before the hex tail are shown instead ("Masha"). */
+   generated nickname ("taras0417b9e2c5d8"): that is an id, not a name, so the
+   letters before the hex tail are shown instead ("Taras"). */
 function clName(p){
   const v=String(p.name||'').trim()||String(p.handle||'');
   const m=/^([a-z]+)[._-]?[0-9a-f]{6,}$/i.exec(v);
