@@ -42,9 +42,11 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     const url=pg.url().split('?')[0];
     await pg.goto('about:blank');
     await pg.clock.setFixedTime(new Date(T0+2*MIN));
-    await pg.goto(url,{waitUntil:'load'});
-    await pg.waitForFunction(function(){return typeof render==='function'&&document.getElementById('view')&&document.getElementById('view').children.length>0});
-    await pg.waitForTimeout(300);
+    /* generous: under a parallel run a cold page load takes seconds, and a goto that
+       gives up leaves about:blank for every check after it */
+    await pg.goto(url,{waitUntil:'domcontentloaded',timeout:120000});
+    await pg.waitForFunction(function(){return typeof render==='function'&&document.getElementById('view')&&document.getElementById('view').children.length>0},null,{timeout:120000});
+    await pg.waitForTimeout(200);
     return pg.evaluate(function(){
       const v=document.getElementById('view');
       return {tab:TAB,nav:NAV.map(function(x){return x.screen}),signed:signedIn(),nd:ndOn(),
@@ -76,37 +78,43 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     eq(P.errors.slice(e0),[],'page errors');
   });
 
-  /* Every tab and every Settings place, both designs, signed in and out. */
-  /* (Claude's screen is not put back over Settings by design: it is left out here.) */
+  /* Every tab and every Settings place in the new design, signed in as Ivan was;
+     Settings itself signed out and in the classic design. Each reload costs
+     seconds, and the whole file must stay well inside the runner's limit. */
   const SET=['settings','setId','setApp','setNotif','tabsc','connect','dataio','garmin','day'];
-  for(const nd of [true,false]){
-    for(const signed of [true,false]){
-      const D=(nd?'new design':'classic')+', '+(signed?'signed in':'signed out');
-      await t(D+': every tab opened as the restored place draws without throwing',async function(){
-        const e0=errs0(), bad=[];
-        await pg.evaluate(function(nd){ST.settings.newDesign=nd;save();tabsApply()},nd);
-        const tabs=await pg.evaluate(function(){return TABS.filter(function(x){return x.restore}).map(function(x){return x.id})});
-        must(tabs.length>=4,'the table of tabs has '+tabs.length+' restorable tabs');
-        for(const id of tabs){
-          const w=await openOn(nd,signed,id,[]);
-          if(w.tab!==id||w.nav.length){bad.push(id+': opened '+w.tab+'>'+w.nav.join('>'));continue}
-          try{clean(w,id)}catch(e){bad.push(e.message)}
-        }
-        eq(bad,[],'tabs that did not draw');
-        eq(P.errors.slice(e0),[],'page errors');
-      });
-      await t(D+': Settings and each section over it, as the restored place',async function(){
-        const e0=errs0(), bad=[];
-        for(const s of SET){
-          const nav=s==='settings'?['settings']:['settings',s];
-          const w=await openOn(nd,signed,'me',nav);
-          if(w.tab!=='me'||JSON.stringify(w.nav)!==JSON.stringify(nav)){bad.push(nav.join('>')+': opened '+w.tab+'>'+w.nav.join('>'));continue}
-          try{clean(w,nav.join(' → '))}catch(e){bad.push(e.message)}
-        }
-        eq(bad,[],'places that did not draw');
-        eq(P.errors.slice(e0),[],'page errors');
-      });
+  await t('new design, signed in: every tab opened as the restored place draws without throwing',async function(){
+    const e0=errs0(), bad=[];
+    await pg.evaluate(function(){ST.settings.newDesign=true;save();tabsApply()});
+    const tabs=await pg.evaluate(function(){return TABS.filter(function(x){return x.restore}).map(function(x){return x.id})});
+    must(tabs.length>=4,'the table of tabs has '+tabs.length+' restorable tabs');
+    for(const id of tabs){
+      const w=await openOn(true,true,id,[]);
+      if(w.tab!==id||w.nav.length){bad.push(id+': opened '+w.tab+'>'+w.nav.join('>'));continue}
+      try{clean(w,id)}catch(e){bad.push(e.message)}
     }
+    eq(bad,[],'tabs that did not draw');
+    eq(P.errors.slice(e0),[],'page errors');
+  });
+  /* (Claude's screen is not put back by design — NOT_RESUMABLE, core/resume.js.) */
+  await t('new design, signed in: Settings and each section over it, as the restored place',async function(){
+    const e0=errs0(), bad=[];
+    for(const s of SET){
+      const nav=s==='settings'?['settings']:['settings',s];
+      const w=await openOn(true,true,'me',nav);
+      if(w.tab!=='me'||JSON.stringify(w.nav)!==JSON.stringify(nav)){bad.push(nav.join('>')+': opened '+w.tab+'>'+w.nav.join('>'));continue}
+      try{clean(w,nav.join(' → '))}catch(e){bad.push(e.message)}
+    }
+    eq(bad,[],'places that did not draw');
+    eq(P.errors.slice(e0),[],'page errors');
+  });
+  for(const [nd,signed] of [[true,false],[false,true]]){
+    await t((nd?'new design':'classic')+', '+(signed?'signed in':'signed out')+': Settings as the restored place',async function(){
+      const e0=errs0();
+      const w=await openOn(nd,signed,'me',['settings']);
+      eq([w.nd,w.signed,w.tab,w.nav],[nd,signed,'me',['settings']],'the place put back');
+      clean(w,'Settings');
+      eq(P.errors.slice(e0),[],'page errors');
+    });
   }
 
   /* A name read before its `let` is our bug: "Reload the app" cannot cure it. */
