@@ -58,7 +58,7 @@ function importFilesSheet(){
        that does not look like a button. On a phone it reads as nothing at
        all. It stays, because it is the only thing that can open the picker,
        but it is hidden behind a real one. */
-    '<input type="file" multiple accept=".csv,.tsv,.txt,.zip,text/csv,text/plain,application/zip" id="imp_f" '+
+    '<input type="file" multiple accept=".csv,.tsv,.txt,.zip,.xlsx,.xlsm,.xls,.ods,text/csv,text/plain,application/zip,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/vnd.oasis.opendocument.spreadsheet" id="imp_f" '+
       'style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" onchange="importPicked(this)">'+
     '<button class="btn block primary" style="margin-top:16px" onclick="importPick()">Обрати файли</button>'+
     '<div id="imp_msg" class="tiny muted" style="margin-top:12px"></div>'+
@@ -67,6 +67,7 @@ function importFilesSheet(){
     '<p class="tiny dim" style="margin-top:8px">Архіви zip теж: розпакую прямо на телефоні. '+
     'Garmin: garmin.com → Акаунт → Керування даними → Експорт даних. Прийде лист із посиланням на архів — обирай його тут як є, розпаковувати не треба. '+
     'Візьму активності з підходами силових, сон, HRV, пульс спокою, Body Battery, готовність і навантаження. Решту архіву не читаю.</p>'+
+    '<p class="tiny dim" style="margin-top:8px">'+esc(t('imp.bookHint'))+'</p>'+
     (maps.length?'<div class="sectitle">Формати, які я вже знаю</div><div class="card">'+
       maps.map((m,i)=>'<div class="lrow"><div class="grow"><span class="nm sm">'+esc(m.app)+'</span>'+
         '<div class="tiny dim">'+esc(KIND_N[m.kind]||'')+' · стовпців у відповідності: '+Object.keys(m.cols||{}).length+'</div></div>'+
@@ -93,7 +94,8 @@ async function importPicked(inp){
   try{
     for(const f of list){
       let isZip=false; try{isZip=await zipSniff(f)}catch(e){}
-      if(isZip)(await importZip(f,f.name,say,0)).forEach(x=>files.push(x));
+      if(IMP_BOOK.test(f.name))(await importWorkbook(f,f.name,say)).forEach(x=>files.push(x));
+      else if(isZip)(await importZip(f,f.name,say,0)).forEach(x=>files.push(x));
       else files.push(await importTextFile(f));
     }
   }catch(e){
@@ -131,6 +133,8 @@ async function importZip(blob,name,say,depth){
       return[garminImportFile(name,parcel)];
     }catch(e){return[importRefused(name,'архів Garmin не вдалося прочитати')]}
   }
+  /* an .xlsx is a zip too, whatever it is called */
+  if(names.indexOf('xl/workbook.xml')>=0)return importWorkbook(blob,name,say);
   const out=[];
   const usable=z.entries.filter(e=>!/(^|\/)(__MACOSX|\.)/.test(e.name));
   for(const e of usable){
@@ -147,6 +151,24 @@ async function importZip(blob,name,say,depth){
     }
   }
   return out.length?out:[importRefused(name,'в архіві немає файлів, які я вмію читати')];
+}
+/* A workbook: MacroFactor's export is one (Ivan, 21 Dec — the picker took
+   only CSV, so nothing of it came in). Read with the vendored SheetJS, then
+   each table goes through the same adapters as a picked file. */
+const IMP_BOOK=/\.(xlsx|xlsm|xls|ods)$/i;
+async function importWorkbook(blob,name,say){
+  say(t('imp.bookReading',{name:name}));
+  let sheets;
+  try{sheets=xlsxSheets(await loadScript(PI_XLSX,'XLSX'),new Uint8Array(await blob.arrayBuffer()))}
+  catch(e){return[importRefused(name,t('imp.bookBad'))]}
+  const files=importWorkbookFiles(name,sheets);
+  return files.length?files:[importRefused(name,t('imp.bookEmpty'))];
+}
+/* What a workbook holds and is not taken, sheet by sheet: said, not dropped. */
+function importLeftHtml(f){
+  const base=String(f.name).split(' › ')[0];
+  return '<div class="card flat" style="margin-top:12px"><div class="sm" style="overflow-wrap:anywhere">'+esc(t('imp.leftTitle',{name:base}))+'</div>'+
+    f.left.map(x=>'<div class="tiny muted" style="margin-top:6px">'+esc(x.why==='tape'?t('imp.left_tape',{cols:x.cols.join(', ')}):t('imp.left_'+x.why,{n:x.n}))+'</div>').join('')+'</div>';
 }
 /* The next thing the person has to be asked, or the confirmation. */
 function importNext(){
@@ -405,6 +427,7 @@ function importPreviewSheet(){
     h+='<div class="card flat" style="margin-top:12px"><div class="sm" style="overflow-wrap:anywhere">'+esc(f.name)+'</div>'+
       '<div class="tiny muted" style="margin-top:4px">'+(f.skip?'Пропущено на твоє прохання.':'Не імпортую: '+esc(f.err||'не вдалося прочитати')+'.')+'</div></div>';
   });
+  IMP.files.filter(f=>f.left&&f.left.length).forEach(f=>{h+=importLeftHtml(f)});
   if(plan.overlaps.length){
     h+='<div class="sectitle">Де джерела перетинаються</div>';
     plan.overlaps.forEach((o,i)=>{o.idx=i;h+=overlapText(o)});

@@ -47,6 +47,84 @@ function parseTable(text){
   if(all.length<2)return{head:[],raw:[],rows:[],delim:delim};
   return{head:all[0].map(normHead),raw:all[0].map(h=>String(h).trim()),rows:all.slice(1),delim:delim};
 }
+/* ---------- a workbook (.xlsx, .xls, .ods) ----------
+   The vendored reader (data/import.js xlsxSheets) hands the sheets over as
+   [{name, rows}], every cell as text and a date cell as YYYY-MM-DD. Here they
+   become tables the adapters read exactly as they read a CSV file, so a
+   workbook goes through the one pipeline (rule E).
+
+   MacroFactor's export (Ivan's real one, 21 Dec) has a sheet per kind. Two
+   tables come out of it under MacroFactor's own column names:
+     food — Calories & Macros, with Fiber and Alcohol joined from
+            Micronutrients by date (fibre and alcohol are what an entry keeps
+            beside the macros, as from MacroFactor's per-food file);
+     body — Scale Weight joined with Body Metrics by date. Body fat is the
+            scale's Fat Percent; where the scale has none, MacroFactor's Visual
+            Body Fat Assessment, which is a percentage too.
+   What is not taken is said, sheet by sheet, in `left`: never dropped quietly.
+   Any other workbook: every sheet with a header and a row is a table of its
+   own, recognised or asked about like a picked file. */
+const MF_BOOK={food:'Calories & Macros',micro:'Micronutrients',scale:'Scale Weight',body:'Body Metrics'};
+const MF_BOOK_DERIVED=[['Weight Trend','trend'],['Expenditure','tdee'],['Steps','steps']];
+const MF_MICRO_KEEP=['fiber (g)','alcohol (g)'];
+const MF_TAPE_HEAD=['Chest (cm)','Hips (cm)','Neck (cm)','Shoulders (cm)','Waist (cm)','Left Bicep (cm)','Right Bicep (cm)',
+  'Left Forearm (cm)','Right Forearm (cm)','Left Thigh (cm)','Right Thigh (cm)','Left Calf (cm)','Right Calf (cm)'];
+const csvCell=v=>{v=String(v==null?'':v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const sheetText=rows=>rows.map(r=>r.map(csvCell).join(',')).join('\n');
+const cellSet=v=>String(v==null?'':v).trim()!=='';
+/* The rows of a sheet keyed by its first column (the date), and the column
+   index of each header, lower-cased as parseTable lower-cases it. */
+function sheetByDate(rows){
+  const head=(rows[0]||[]).map(normHead), by={};
+  rows.slice(1).forEach(r=>{const d=String(r[0]==null?'':r[0]).trim();if(d)by[d]=r});
+  return{head:head,by:by,col:h=>head.indexOf(normHead(h))};
+}
+function isMacroFactorBook(book){
+  const f=book[MF_BOOK.food], w=book[MF_BOOK.scale];
+  return !!(f&&w&&normHead((f[0]||[])[0])==='date'&&normHead((w[0]||[])[0])==='date'&&
+    (f[0]||[]).map(normHead).indexOf('calories (kcal)')>=0&&(w[0]||[]).map(normHead).indexOf('weight (kg)')>=0);
+}
+function workbookTables(name,sheets){
+  const book={}, list=(sheets||[]).filter(s=>s&&s.name&&Array.isArray(s.rows));
+  list.forEach(s=>{book[s.name]=s.rows});
+  if(!isMacroFactorBook(book))
+    return{app:null,left:[],tables:list.filter(s=>s.rows.length>1).map(s=>({name:name+' › '+s.name,text:sheetText(s.rows)}))};
+  const left=[];
+  /* food: the day's totals, fibre and alcohol beside them */
+  const F=sheetByDate(book[MF_BOOK.food]), M=sheetByDate(book[MF_BOOK.micro]||[]);
+  const fHead=book[MF_BOOK.food][0].slice(), mCols=MF_MICRO_KEEP.map(h=>M.col(h)).filter(i=>i>=0);
+  mCols.forEach(i=>fHead.push(book[MF_BOOK.micro][0][i]));
+  const fRows=Object.keys(F.by).map(d=>F.by[d].slice(0,F.head.length).concat(mCols.map(i=>{const r=M.by[d];return r?r[i]:''})));
+  const tables=[{name:name+' › '+MF_BOOK.food,text:sheetText([fHead].concat(fRows))}];
+  if(book[MF_BOOK.micro]){
+    const other=M.head.filter((h,i)=>i>0&&MF_MICRO_KEEP.indexOf(h)<0&&Object.keys(M.by).some(d=>cellSet(M.by[d][i])));
+    if(other.length)left.push({sheet:MF_BOOK.micro,why:'micro',n:other.length});
+  }
+  /* body: weigh-ins with the tape of the same day */
+  const W=sheetByDate(book[MF_BOOK.scale]), B=sheetByDate(book[MF_BOOK.body]||[]);
+  const iKg=W.col('Weight (kg)'), iFat=W.col('Fat Percent'), iVis=B.col('Visual Body Fat Assessment');
+  const tape=MF_TAPE_HEAD.map(h=>[h,B.col(h)]).filter(x=>x[1]>=0);
+  const days=Object.keys(Object.assign({},W.by,B.by)).sort();
+  const bRows=days.map(d=>{
+    const w=W.by[d]||[], b=B.by[d]||[];
+    const fat=iFat>=0&&cellSet(w[iFat])?w[iFat]:(iVis>=0&&cellSet(b[iVis])?b[iVis]:'');
+    return[d,iKg>=0?(w[iKg]==null?'':w[iKg]):'',fat].concat(tape.map(x=>b[x[1]]==null?'':b[x[1]]));
+  });
+  if(bRows.length)tables.push({name:name+' › '+MF_BOOK.scale+(book[MF_BOOK.body]?' + '+MF_BOOK.body:''),
+    text:sheetText([['Date','Weight (kg)','Fat Percent'].concat(tape.map(x=>x[0]))].concat(bRows))});
+  if(book[MF_BOOK.body]){
+    const used=['date','visual body fat assessment'].concat(MF_TAPE_HEAD.map(normHead));
+    const rest=(book[MF_BOOK.body][0]||[]).filter((h,i)=>used.indexOf(normHead(h))<0&&Object.keys(B.by).some(d=>cellSet(B.by[d][i])));
+    if(rest.length)left.push({sheet:MF_BOOK.body,why:'tape',cols:rest.map(String)});
+  }
+  /* MacroFactor's own estimates, and what the app does not keep */
+  MF_BOOK_DERIVED.forEach(([nm,why])=>{
+    const rows=book[nm]; if(!rows)return;
+    const n=rows.slice(1).filter(r=>cellSet(r[0])&&r.slice(1).some(cellSet)).length;
+    if(n)left.push({sheet:nm,why:why,n:n});
+  });
+  return{app:'MacroFactor',left:left,tables:tables};
+}
 /* What identifies a shape of file: its column names, whatever their order. */
 const tableSig=head=>head.filter(h=>h!=='').slice().sort().join('|');
 function colSamples(tbl,name,n){
@@ -150,6 +228,7 @@ function formatConfidence(fmt,head,rows){
   const has=c=>head.indexOf(c)>=0;
   if(!(fmt.need||[]).every(has))return null;
   if(fmt.any&&!fmt.any.some(has))return null;
+  if(fmt.none&&fmt.none.some(has))return null;
   const cols=Object.keys(fmt.cols).map(k=>fmt.cols[k]);
   let c=0.6+0.4*(cols.filter(has).length/(cols.length||1));
   const iD=head.indexOf(fmt.cols.date);
