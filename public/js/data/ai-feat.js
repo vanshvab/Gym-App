@@ -10,6 +10,8 @@
    decision in SYNC_DECISIONS (data/sync.js), so the later answer wins on every
    device, off included. No record is the default: on, as it was before.
 
+   Above them all, «Усі AI-функції» is the account's `ai` consent (aiAllOff below).
+
    Three places hold it, and they are kept together:
      - this phone skips the call: api() (data/api.js) answers a turned-off
        feature's request itself with {off:true, reason:'consent'} — the shape
@@ -34,9 +36,30 @@ function aiFeatOf(path){
   for(const x of AI_FEAT_PATH)if(x[0].test(p))return x[1];
   return null;
 }
+/* Every route that reaches an AI model — the seven features and the body-fat estimate.
+   The weekly report's schedule (ai/weekly-prefs) only stores a weekday and an hour. */
+const AI_ANY_PATH=/^(ai\/(?!weekly-prefs\b)|food\/label\b|import\/(structure|suggest|vision)\b)/;
+/* «Усі AI-функції» is the account's `ai` consent (data/consent.js, worker/consent.js):
+   the person's own decision, kept apart from the features' records, so turning it
+   on again brings each feature back exactly as it was. Turned off, the server refuses
+   every AI kind and the phone answers here, so nothing leaves. Only a no that is on
+   record counts: an answer not read from the account yet (offline, before sign-in,
+   a copy holding only the body-photo answer) is not a no — the server still holds
+   the gate for a question never answered. */
+function aiAllOff(){
+  if(typeof consentOf!=='function')return false;
+  const c=consentOf('ai');
+  return !!(c&&c.granted===false);
+}
 /* api()'s gate: the answer for a turned-off feature, or null to send the request. */
 function aiFeatGate(path){
-  const k=aiFeatOf(path);
+  const p=String(path||'');
+  if(AI_ANY_PATH.test(p)&&aiAllOff()){
+    /* The body-fat estimate is refused the way its route refuses (worker/body-ai.js: 403 bodyai.consent). */
+    if(/^ai\/bodyfat-photo\b/.test(p))return{raise:'bodyai.consent',status:403};
+    return{off:true,reason:'consent',all:true};
+  }
+  const k=aiFeatOf(p);
   return k&&!aiFeatOn(k)?{off:true,reason:'consent',feat:k}:null;
 }
 /* The person's answer: stamped, saved, mirrored to the account. */

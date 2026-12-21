@@ -30,6 +30,7 @@ async function api(path,opts){
   opts=opts||{};
   /* An AI feature the person turned off answers here, as the Worker would, and nothing is sent (data/ai-feat.js). */
   const featOff=typeof aiFeatGate==='function'?aiFeatGate(path):null;
+  if(featOff&&featOff.raise){const e=new Error(featOff.raise);e.code=featOff.raise;e.status=featOff.status;e.data={error:featOff.raise};throw e}
   if(featOff)return featOff;
   const h=Object.assign({},opts.headers||{});
   if(opts.body!==undefined){h['content-type']='application/json';opts.body=JSON.stringify(opts.body)}
