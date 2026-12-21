@@ -170,9 +170,9 @@ async function runNew(lang){
   o.afterYes=stored();
   o.footerAfter=await p.page.evaluate(()=>cyPrivText());
   /* Settings → Private: the cycle's own switch, on; off asks first */
-  await p.sheet('setSheet()','#view .setpage .swrow[onclick^="consentCycleS"]');   // Settings is a screen since 20 Dec (#224)
-  o.row=await p.page.evaluate(()=>{const r=document.querySelector('#view .setpage .swrow[onclick^="consentCycleS"]');return r?r.getAttribute('aria-checked'):null});
-  await p.page.click('#view .setpage .swrow[onclick^="consentCycleS"]');
+  await p.sheet("go('access')",'#view .st-page .swrow[onclick^="consentCycleS"]');   // Settings › Access and privacy › Data since 21 Dec (#280)
+  o.row=await p.page.evaluate(()=>{const r=document.querySelector('#view .st-page .swrow[onclick^="consentCycleS"]');return r?r.getAttribute('aria-checked'):null});
+  await p.page.click('#view .st-page .swrow[onclick^="consentCycleS"]');
   await p.page.waitForSelector('#scrim .btn.danger',{timeout:4000});
   o.confirm=await p.page.evaluate(()=>document.querySelector('#scrim .sheetc').innerText);
   await p.page.click('#scrim .btn.danger');
