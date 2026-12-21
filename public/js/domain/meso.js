@@ -694,6 +694,9 @@ function perfBaseline(m,sess,exId){
   c.sort((a,b)=>(b.week-a.week)||(a.date<b.date?1:-1));
   return{sess:c[0],entry:exEntryOf(c[0],exId,e=>!e.rec&&workSets(e).length)};   /* every entry of it, in order (audit T10) */
 }
+/* A pair of sets the reps can compare. A hold or a block of time has seconds
+   and no reps (deload-signal.js reads its pairs through this). */
+const repsPair=(a,b)=>+a.reps>0&&+b.reps>0;
 /* How many distinct days of this block's week `w` were trained before the
    one being planned (o.dayIdx), whatever their numbers. */
 function dlOrder(m,w,o){
@@ -726,7 +729,6 @@ function perfOfEntry(m,sess,en){
   const t=targetRIR(m,sess.week,en.exId);
   const one=perfOfSet(a,b,t,{exId:en.exId,date:base.sess.date},{exId:en.exId,date:sess.date});
   return{scores:Array.from({length:n},()=>one),week:base.sess.week};
-}
 }
 /* One score per muscle: 3 when at least half of its comparable sets fell
    short, otherwise the mean of the rest. null when there is nothing to compare

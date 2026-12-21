@@ -153,6 +153,30 @@ t('a plank that got shorter is not counted as strength held in the deload signal
   is(A.dlsCompare(ref,cur),{drops:0,n:0});
 });
 
+/* Main's best-set scoring (audit TL2) with #277's rule that a hold is not a
+   rep: the coordinator's combination, 21 Dec. */
+t('a side made only of holds gives the movement no score', ()=>{
+  const A=boot(); A.ST=A.blank(); const b=ex(A,'Bench Press');
+  const m=A.newMeso({name:'h',weeks:4,startRIR:3,endRIR:0,days:[{name:'A',slots:[{exId:b.id,sets:2}]}]}); A.ST.mesos.push(m);
+  const s1=sess('w1','2026-11-02',m.id,1,0,b.id,[{w:100,reps:10,rir:2},{w:100,reps:10,rir:2}]);
+  const s2=sess('w2','2026-11-09',m.id,2,0,b.id,[{w:100,reps:'',sec:30},{w:100,reps:'',sec:30}]);
+  A.ST.sessions=[s2,s1];
+  /* no set with reps this week: no 1RM to compare, so null, not a score */
+  is(A.perfOfEntry(m,s2,s2.entries[0]),null);
+});
+t('a hold beside a set with reps: only the set with reps is scored, once', ()=>{
+  const A=boot(); A.ST=A.blank(); const b=ex(A,'Bench Press');
+  const m=A.newMeso({name:'h',weeks:4,startRIR:3,endRIR:0,days:[{name:'A',slots:[{exId:b.id,sets:2}]}]}); A.ST.mesos.push(m);
+  is(A.targetRIR(m,2,b.id),2,'ASSUMPTION BROKEN: week 2 asks RIR 2');
+  const s1=sess('w1','2026-11-02',m.id,1,0,b.id,[{w:100,reps:10,rir:2},{w:100,reps:10,rir:2}]);
+  const s2=sess('w2','2026-11-09',m.id,2,0,b.id,[{w:100,reps:11,rir:2},{w:100,reps:'',sec:30}]);
+  A.ST.sessions=[s2,s1];
+  /* By hand: best with reps 100 x 10 @2 last week, 100 x 11 @2 now; reps at
+     the same load 10, margin 11 + 2 - 10 = 3, inside [2, 4): 1. Sets with
+     reps on both sides: min(2, 1) = 1, so one score. */
+  is(A.perfOfEntry(m,s2,s2.entries[0]).scores,[1]);
+});
+
 /* ---------- 4. the floor ---------- */
 t('a bad week at 40 kg suggests 37.5, not 35', ()=>{
   const A=boot(); A.ST=A.blank(); const b=ex(A,'Bench Press');
