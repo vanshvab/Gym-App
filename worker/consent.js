@@ -13,7 +13,7 @@
            deletes the account's copy in the same batch.
      ai    AI features may send what they need (the rule's numbers and
            verdict, a typed supplement name, a label or program the person
-           sends) to Anthropic, or DeepSeek as a fallback. Without it every
+           sends) to Anthropic, and to no one else. Without it every
            aiAsk / aiAskImage answers {off:true, reason:'consent'} and the
            feature uses its rules and templates. The body-fat estimate needs
            this one too, and its own on top (bodyai).

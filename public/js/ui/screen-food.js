@@ -2865,16 +2865,16 @@ function scanFile(input){
   scanPhoto(input);
 }
 /* ---------- reading a label ----------
-   The photo goes to a model that sees pictures — DeepSeek V4.1 Flash first,
-   Claude Haiku when Flash fails, times out or its answer does not hold
-   (worker route food/label, one step per request). Its strict-JSON answer is
+   The photo goes to a model that sees pictures — Claude Haiku (worker route
+   food/label). AI requests go only to Anthropic (Ivan, 20 Dec), so there is
+   one read, no second model. Its strict-JSON answer is
    believed only after domain/food-label.js has checked it: energy against
    4/4/9/2 with fibre, kJ against kcal, ranges, the sum of the grams,
    saturates under fat, sugars under carbohydrate, and a row shift tried.
    The numbers land in the form either way, the doubtful ones marked.
 
    There is no quiet stand-in reader. Offline, not signed in, over the day's
-   limit, or both models failing: the sheet says so plainly and offers to try
+   limit, or the model failing: the sheet says so plainly and offers to try
    again (the photo is kept on the phone until then) or to type the numbers
    from the packet. */
 function labelShot(){
@@ -2909,19 +2909,18 @@ function labelWait(step){
 /* Why the label could not be read, and the two ways on. */
 const LABEL_FAIL={offline:'food.labelFail_offline',signin:'food.labelFail_signin',limit:'food.labelFail_limit',
   unread:'food.labelFail_unread',photo:'food.labelFail_photo',unset:'food.labelFail_unset',models:'food.labelFail_models'};
-const LABEL_MODEL={deepseek:'DeepSeek',claude:'Claude'};
+const LABEL_MODEL={claude:'Claude'};
 const LABEL_WHY={unset:'food.labelWhy_unset',refused:'food.labelWhy_refused',down:'food.labelWhy_down',slow:'food.labelWhy_slow',
   net:'food.labelWhy_net',shape:'food.labelWhy_shape',limit:'food.labelWhy_limit'};
 /* What each model did, one short phrase each — the real reason, shown under
-   the message: "DeepSeek: refused the request (400 · image input is not
-   supported) · Claude: not set up". */
+   the message: "Claude: refused the request (400 · invalid_request_error)". */
 function labelTries(tries){
   return (tries||[]).map(function(x){
     const said=x.status?x.status+(x.why?' · '+x.why:''):'';
     return (LABEL_MODEL[x.model]||x.model)+': '+t(LABEL_WHY[x.what]||LABEL_WHY.down,{status:said});
   }).join(' · ');
 }
-/* The main reason, from what the two models did: both not set up → the
+/* The main reason, from what the model did: not set up → the
    server is not configured; a model that answered without a table → the
    photo; refused, down, slow or unreachable → our side, not the photo. */
 function labelWhy(tries){
@@ -2972,11 +2971,13 @@ async function readLabel(blob){
   if(!live())return;                             // closed while the photo was being prepared
   let best=null;
   const tries=[];
-  for(const step of [1,2]){
+  /* One read, by Claude (the worker's only model). A loop, so a second model
+     is one entry here should there ever be one again. */
+  for(const step of [1]){
     if(step>1)labelWait(step);
     const a=await labelAsk(img,step);
     if(!live())return;                           // closed while waiting: nothing opens behind the person's back
-    const model=step===1?'deepseek':'claude';
+    const model='claude';
     if(a.off||a.error){tries.push({model:model,what:a.off||a.error,status:a.status||0,why:a.why||''});if(a.off==='limit'){LABEL_LIMIT=a.limit;break}continue}
     if(a.read&&a.read.ok){best=a.read;break}
     /* Not good enough to stop on: kept if it is the best seen, and the next

@@ -98,8 +98,11 @@ async function run(lang){
       const x=o.first.text;
       ok(lang==='uk'?/вага[\s\S]*щоденник їжі[\s\S]*Cloudflare[\s\S]*Цикл[\s\S]*Вимкнути/.test(x):/weight[\s\S]*food diary[\s\S]*Cloudflare[\s\S]*cycle[\s\S]*turn it off/.test(x),x);
     });
-    t(L+'the AI question names who receives it, including DeepSeek in China',function(){
-      ok(/Anthropic/.test(o.second.text)&&/DeepSeek/.test(o.second.text)&&(lang==='uk'?/Китай/:/China/).test(o.second.text),o.second.text);
+    /* Ivan, 20 Dec: «Тоді відключай, відключай DeepSeek» — the question named
+       DeepSeek in China as a recipient; now it names Anthropic and no one else. */
+    t(L+'the AI question names who receives it: Anthropic, and no one else (no DeepSeek, nothing in China)',function(){
+      ok(/Anthropic/.test(o.second.text)&&(lang==='uk'?/нікому більше/:/no one else/).test(o.second.text),o.second.text);
+      ok(!/DeepSeek/.test(o.second.text)&&!(lang==='uk'?/Китай/:/China/).test(o.second.text),o.second.text);
     });
     t(L+'"only on this phone": not one push, no copy on the server; both answers kept there',function(){
       is(o.pushedWithout,0);is(o.copyWithout,0);is(o.server,[{kind:'ai',granted:1},{kind:'sync',granted:0}]);

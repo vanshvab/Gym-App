@@ -80,8 +80,8 @@ strings('imp',{
   byHand:       ['Build by hand','Скласти вручну'],
   /* consent, once */
   consentTitle: ['Read it with AI?','Прочитати за допомогою AI?'],
-  consentBody:  ['To read a picture or text, it is sent to our server and read by an AI model (DeepSeek; Claude if that fails). The model only copies what is written; it learns nothing about you. The result is kept for 30 days so the same file is not read twice.',
-                 'Щоб прочитати фото чи текст, його надсилають на наш сервер, і AI-модель (DeepSeek; якщо не вийде — Claude) переписує те, що там написано. Більше вона нічого про тебе не дізнається. Результат зберігається 30 днів, щоб той самий файл не читати двічі.'],
+  consentBody:  ['To read a picture or text, it is sent to our server and read by an AI model (Claude, by Anthropic). The model only copies what is written; it learns nothing about you. The result is kept for 30 days so the same file is not read twice.',
+                 'Щоб прочитати фото чи текст, його надсилають на наш сервер, і AI-модель (Claude від Anthropic) переписує те, що там написано. Більше вона нічого про тебе не дізнається. Результат зберігається 30 днів, щоб той самий файл не читати двічі.'],
   consentYes:   ['Read with AI','Читати з AI'],
   consentNo:    ['Not now','Не зараз'],
   /* the check */

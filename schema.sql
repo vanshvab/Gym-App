@@ -159,7 +159,7 @@ CREATE TABLE IF NOT EXISTS ai_calls (
   tok_out INTEGER,
   usd REAL,
   -- 'strong' (Sonnet, Opus and up: a generous allowance a day) or 'light'
-  -- (Haiku, DeepSeek: none) — worker/index.js aiTier
+  -- (Haiku: none) — worker/index.js aiTier
   tier TEXT,
   -- the job a call belongs to (one PDF import read in parts): the per-minute
   -- guard counts a job once — worker/ai-guard.js aiGuard

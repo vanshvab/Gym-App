@@ -109,8 +109,8 @@ function claude(reply, usage, log) {
   });
 
   await t('a label provider whose error type is free text: the phone gets no text at all', async () => {
-    const W = await boot({ env: { DEEPSEEK_API_KEY: 'sk-ds', DEEPSEEK_MODEL: 'deepseek-flash', AI_PROVIDERS: 'deepseek' },
-      net: async () => new Response(JSON.stringify({ error: { message: 'bad', type: 'Invalid key sk-ds-7f3', param: null, code: null } }), { status: 400, headers: { 'content-type': 'application/json' } }) });
+    const W = await boot({ env: { AI_IMPORT_KEY: 'sk-test', AI_IMPORT_MODEL: 'claude-haiku-5-5', AI_PROVIDERS: 'claude' },
+      net: async () => new Response(JSON.stringify({ type: 'error', error: { type: 'Invalid key sk-ant-7f3', message: 'bad' } }), { status: 400, headers: { 'content-type': 'application/json' } }) });
     const r = await W.call('POST', 'food/label', { image: 'data:image/jpeg;base64,' + Buffer.from('a label photo').toString('base64'), step: 1 }, W.user('lab'));
     is([r.data.reason, r.data.status, r.data.why], ['refused', 400, '']);
   });
@@ -140,7 +140,7 @@ function claude(reply, usage, log) {
     return Object.assign(W, { log });
   };
   const fresh = (W, who, daysOld) => W.DB.db.prepare('UPDATE users SET created_at = ? WHERE id = ?').run(Date.now() - daysOld * 86400e3, who.id);
-  const spent = (W, who, usd) => W.DB.db.prepare("INSERT INTO ai_calls (id,user_id,kind,created_at,provider,model,tok_in,tok_out,usd,tier) VALUES (?,?,'import',?,'deepseek','deepseek-v4-pro',0,0,?,'light')")
+  const spent = (W, who, usd) => W.DB.db.prepare("INSERT INTO ai_calls (id,user_id,kind,created_at,provider,model,tok_in,tok_out,usd,tier) VALUES (?,?,'import',?,'claude','claude-haiku-5-5',0,0,?,'light')")
     .run('h' + Math.random(), who.id, Date.now() - 3600e3, usd);
 
   await t('new accounts that fill their shared pool are refused, older accounts are still served, and Ivan gets a letter', async () => {

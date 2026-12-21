@@ -15,12 +15,9 @@
    Costs are worked from the providers' published prices per 1M tokens
    (the same figures as AI_PRICE in worker/index.js):
      Haiku 5.5      $0.10 in, $0.50 out — 1 000 in + 200 out = $0.0002 (explain)
-     deepseek-flash $0.30 in, $1.20 out — a label: 1 700 in + 300 out
-                    = $0.00051 + $0.00036 = $0.00087
-     deepseek-v4-pro $1.32 in, $3.96 out — a table read: 6 000 in + 4 000 out
-                    = $0.00792 + $0.01584 = $0.02376
-     Haiku 5.5 as the table read's fallback: 6 000 in + 4 000 out
-                    = $0.0006 + $0.002 = $0.0026 */
+                    a label: 1 700 in + 300 out = $0.00017 + $0.00015 = $0.00032
+                    a table read: 6 000 in + 4 000 out = $0.0006 + $0.002 = $0.0026
+   Every AI request goes to Anthropic (Ivan, 20 Dec: «відключай DeepSeek»). */
 const { boot } = require('./worker-harness');
 let pass = 0, fail = 0;
 async function t(n, f) { try { await f(); console.log('PASS ' + n); pass++ } catch (e) { console.log('FAIL ' + n + ': ' + (e && e.message)); fail++ } }
@@ -44,9 +41,12 @@ async function stand(o) {
   const log = { ai: 0, mail: [] , mailFails: false };
   const W = await boot({ env: ENV(o), net: async (url, init) => {
     url = String(url);
-    if (/api\.anthropic\.com/.test(url)) { log.ai++; return new Response(JSON.stringify(REPLY), { status: 200 }) }
-    /* DeepSeek's OpenAI-style envelope, as test/worker-label.test.js records it. */
-    if (/api\.deepseek\.com/.test(url)) { log.ai++; return new Response(JSON.stringify({ choices: [{ message: { role: 'assistant', content: LABEL } }], usage: { prompt_tokens: 1700, completion_tokens: 300 } }), { status: 200 }) }
+    /* A label photo is answered with the label, anything else with an explanation. */
+    if (/api\.anthropic\.com/.test(url)) {
+      log.ai++;
+      const pic = /"type":"image"/.test(String(init && init.body));
+      return new Response(JSON.stringify(pic ? { content: [{ type: 'text', text: LABEL }], usage: { input_tokens: 1700, output_tokens: 300 } } : REPLY), { status: 200 })
+    }
     if (/api\.resend\.com/.test(url)) {
       if (log.mailFails) throw new Error('resend unreachable');
       log.mail.push(JSON.parse(init.body)); return new Response('{"id":"x"}', { status: 200 })
@@ -62,7 +62,6 @@ function history(W, id, n, agoMs, usd, kind) {
   const st = W.DB.db.prepare("INSERT INTO ai_calls (id,user_id,kind,created_at,provider,model,tok_in,tok_out,usd) VALUES (?,?,?,?,'claude','claude-haiku-5-5',0,0,?)");
   for (let i = 0; i < n; i++) st.run('h' + id + Math.random(), id, kind || 'explain', Date.now() - agoMs, usd || 0);
 }
-const DS = { DEEPSEEK_API_KEY: 'sk-ds', DEEPSEEK_MODEL: 'deepseek-flash', AI_PROVIDERS: 'claude,deepseek' };
 
 (async () => {
   await t('without a session nothing reaches a model (401)', async () => {
@@ -107,13 +106,12 @@ const DS = { DEEPSEEK_API_KEY: 'sk-ds', DEEPSEEK_MODEL: 'deepseek-flash', AI_PRO
     ok(+DEPLOYED.AI_USER_DAY_USD >= 1 && +DEPLOYED.AI_DAY_USD > 0 && +DEPLOYED.AI_BURST_MIN > 0, JSON.stringify(DEPLOYED));
   });
 
-  await t('a person\'s day is never refused: 50 label scans and a dozen table reads, on the deployed values', async () => {
-    const W = await stand(DS); const me = W.user('ivan');
+  await t('a person\'s day is never refused: 50 label scans and a long guide read in 50 parts, on the deployed values', async () => {
+    const W = await stand(); const me = W.user('ivan');
     /* Earlier today, spread over the morning and afternoon (none in the last hour). */
-    for (let h = 2; h < 11; h++) history(W, me.id, 5, h * 3600e3, 0.00087, 'label');   // 45 scans  = $0.03915
-    history(W, me.id, 8, 3 * 3600e3, 0.02376, 'import');                                // 8 reads   = $0.19008
-    history(W, me.id, 4, 3 * 3600e3, 0.0026, 'import');                                 // 4 fallbacks = $0.0104
-    /* $0.2396 so far — past the old $0.125 wall. Now the evening's shopping: */
+    for (let h = 2; h < 11; h++) history(W, me.id, 5, h * 3600e3, 0.00032, 'label');   // 45 scans  = $0.0144
+    history(W, me.id, 50, 3 * 3600e3, 0.0026, 'import');                                // 50 parts  = $0.13
+    /* $0.1444 so far — past the old $0.125 wall. Now the evening's shopping: */
     for (let i = 0; i < 5; i++) {
       const r = await scan(W, me, i);
       ok(r.status === 200 && r.data.text && !r.data.off, 'scan ' + (46 + i) + ' refused: ' + JSON.stringify(r.data));
@@ -123,7 +121,7 @@ const DS = { DEEPSEEK_API_KEY: 'sk-ds', DEEPSEEK_MODEL: 'deepseek-flash', AI_PRO
   });
 
   await t('a script firing hundreds of scans is stopped at the eleventh, before a model is asked', async () => {
-    const W = await stand(DS); const me = W.user('bot');
+    const W = await stand(); const me = W.user('bot');
     let served = 0, refused = 0;
     for (let i = 0; i < 200; i++) {
       const r = await scan(W, me, i);
