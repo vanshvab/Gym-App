@@ -4,7 +4,7 @@ strings('imp',{
   heroTitle:    ['Photo, file or text', 'Фото, файл чи текст'],
   pasteLabel:   ['Text or Hevy API key', 'Текст чи ключ API Hevy'],
   hevyRoutes:   ['From Hevy: paste your API key here, or add its CSV export under history below.',
-                 'З Hevy: встав сюди ключ API або додай його експорт CSV в історії нижче.'],
+                 'З Hevy: сюди можна вставити ключ API або додати його експорт CSV в історії нижче.'],
   hevyLinkNo:   ['Hevy links aren\'t opened', 'Посилання Hevy не відкриваються'],
   linkNo:       ['This link can\'t be opened', 'Це посилання не відкривається'],
   linkNoSub:    ['Save the program as a file or a screenshot', 'Збережи програму як файл чи скриншот'],
