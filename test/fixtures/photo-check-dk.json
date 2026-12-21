@@ -832,6 +832,16 @@
    "verdict": "removed",
    "was": "Kettlebell_One-Legged_Deadlift",
    "note": "a kettlebell in the photo, the catalogue says dumbbell; removed as in D-K Goblet Squat and L-R Renegade Row (coordinator, one rule for all ranges)"
+  },
+  "s_walking_lunge": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Bodyweight_Walking_Lunge",
+   "note": "hands on the hips, no dumbbells; this movement is the walking lunge with a dumbbell in each hand"
+  },
+  "s_reverse_lunge": {
+   "photo": "Dumbbell_Rear_Lunge",
+   "verdict": "ok"
   }
  },
  "previous": "🔎2, catalogue audit D–K, 2026-12-11 (verdicts kept where this check agrees)"

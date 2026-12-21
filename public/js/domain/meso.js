@@ -285,8 +285,19 @@ function slotStartW(sl){
   return done?null:sl.startW;
 }
 /* The last real performance of a movement. A deload week and a recovery
-   session are deliberately easy, so neither is something to progress from. */
-function lastPerf(exId,beforeId){
+   session are deliberately easy, so neither is something to progress from.
+
+   o = {mesoId, dayIdx}: the plan day being planned. [GUIDE] "add enough
+   weight to get your target RIR with the same reps as last week" means the
+   same movement in the same session of the week, so when this day of this
+   block has done the movement, that session is the one read — not whichever
+   day did it last. Ivan's Smith Machine Shrug goes 110 x 18 on the Weak
+   Points day and 80 x 20 on Upper Light two days later: reading the newest
+   day gave Weak Points a 75 kg target, and the scorer then measured those
+   75 kg against the 110 (audit TL1). The scorer reads this same rule
+   (perfBaseline). With no history on this day the newest session of any
+   day stands in, as before; `sameDay` says which one was read. */
+function lastPerf(exId,beforeId,o){
   const ss=ST.sessions.filter(s=>{
     if(s.id===beforeId)return false;
     const mm=s.mesoId&&ST.mesos.find(x=>x.id===s.mesoId);
@@ -294,8 +305,9 @@ function lastPerf(exId,beforeId){
     return s.entries.some(e=>e.exId===exId&&!e.rec&&workSets(e).length);
   }).sort((a,b)=>a.date<b.date?1:(a.date>b.date?-1:(b.started||0)-(a.started||0)));
   if(!ss.length)return null;
-  const s=ss[0],en=exEntryOf(s,exId,e=>!e.rec&&workSets(e).length);   /* every entry of it that session (audit T10) */
-  return{date:s.date,week:s.week,entry:en,top:topSet(en,s.date)};
+  const day=o&&o.mesoId&&o.dayIdx!=null?ss.find(s=>s.mesoId===o.mesoId&&s.dayIdx===o.dayIdx):null;
+  const s=day||ss[0],en=exEntryOf(s,exId,e=>!e.rec&&workSets(e).length);   /* every entry of it that session (audit T10) */
+  return{date:s.date,week:s.week,entry:en,top:topSet(en,s.date),sameDay:!!day};
 }
 /* ---------- "last time", set by set ----------
    Ivan, 20 Dec: «було б гарно щоб памʼятало і звичайні сети і warmup і інші
@@ -480,7 +492,7 @@ const LOADWHY={
 };
 function suggestLoad(exId,m,w,o){
   o=o||{};
-  const p=lastPerf(exId,o.beforeId); if(!p||!p.top)return null;
+  const p=lastPerf(exId,o.beforeId,m&&o.dayIdx!=null?{mesoId:m.id,dayIdx:o.dayIdx}:null); if(!p||!p.top)return null;
   const b=p.top, lo=o.lo||5, hi=Math.max(lo,o.hi||30);
   const R=(nw,reps,rir,k)=>({w:nw,reps,rir,k,why:LOADWHY[k],cap:lcOf()});
 
@@ -628,20 +640,35 @@ function perfOfSet(prev,cur,t,pc,cc){
   if(margin<t+2)return 1;
   return 0;
 }
+/* What a session is measured against: the same movement on the same day of
+   the plan in an earlier accumulation week — the session the logger took
+   its target from (lastPerf with the day). A different day is a different
+   session: Ivan's Weak Points curls were scored against his Arms day and
+   marked biceps "drop" (audit TL1, TL2). With no earlier session of this
+   day there is nothing to compare, and null says so. */
 function perfBaseline(m,sess,exId){
-  const c=ST.sessions.filter(s=>s.id!==sess.id&&s.mesoId===m.id&&s.week>=1&&s.week<sess.week&&
+  const c=ST.sessions.filter(s=>s.id!==sess.id&&s.mesoId===m.id&&s.dayIdx===sess.dayIdx&&s.week>=1&&s.week<sess.week&&
     !isDeload(m,s.week)&&s.entries.some(e=>e.exId===exId&&!e.rec&&workSets(e).length));
   if(!c.length)return null;
-  c.sort((a,b)=>(b.week-a.week)||((a.dayIdx===sess.dayIdx?0:1)-(b.dayIdx===sess.dayIdx?0:1))||(a.date<b.date?1:-1));
+  c.sort((a,b)=>(b.week-a.week)||(a.date<b.date?1:-1));
   return{sess:c[0],entry:exEntryOf(c[0],exId,e=>!e.rec&&workSets(e).length)};   /* every entry of it, in order (audit T10) */
 }
+/* The movement is scored on its best set each side, by estimated 1RM with
+   the reserve folded in (topSet) — the set the next target is worked from.
+   Pairing set i with set i read a pyramid, a back-off set or a drop as a
+   failure: Ivan's Overhead Cable Extension went 45 x 15, then 59 x 15 at
+   RIR 4, and the light first set was paired with last week's 45 x 20 and
+   scored "could not match" (audit TL2). [GUIDE] "cannot tie previous
+   reps" is about the work the movement can do, which the best set says.
+   The score counts once per set both sessions have, so a movement of five
+   sets weighs in its muscle's verdict as five, as before. */
 function perfOfEntry(m,sess,en){
   const base=perfBaseline(m,sess,en.exId); if(!base)return null;
-  const a=workSets(base.entry), b=workSets(en), n=Math.min(a.length,b.length); if(!n)return null;
-  const t=targetRIR(m,sess.week,en.exId), scores=[];
-  const pc={exId:en.exId,date:base.sess.date}, cc={exId:en.exId,date:sess.date};
-  for(let i=0;i<n;i++)scores.push(perfOfSet(a[i],b[i],t,pc,cc));
-  return{scores,week:base.sess.week};
+  const n=Math.min(workSets(base.entry).length,workSets(en).length); if(!n)return null;
+  const a=topSet(base.entry,base.sess.date), b=topSet(en,sess.date); if(!a||!b)return null;
+  const t=targetRIR(m,sess.week,en.exId);
+  const one=perfOfSet(a,b,t,{exId:en.exId,date:base.sess.date},{exId:en.exId,date:sess.date});
+  return{scores:Array.from({length:n},()=>one),week:base.sess.week};
 }
 /* One score per muscle: 3 when at least half of its comparable sets fell
    short, otherwise the mean of the rest. null when there is nothing to compare
