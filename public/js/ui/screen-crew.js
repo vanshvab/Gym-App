@@ -394,7 +394,8 @@ function visFirstAsk(){
 function visRow(){
   if(!signedIn())return'';
   return'<div class="setsec">'+esc(t('crew.vis.privacy'))+'</div><button class="card idsum" id="p_vis" onclick="visSheet(false)"><span class="grow" style="min-width:0">'+
-    '<b>'+esc(t('crew.vis.title'))+'</b><small>'+esc(t(visOf()==='approve'?'crew.vis.approve':'crew.vis.all'))+'</small></span>'+icon('fwd',16)+'</button>';
+    '<b>'+esc(t('crew.vis.title'))+'</b><small>'+esc(t(visOf()==='approve'?'crew.vis.approve':'crew.vis.all'))+'</small></span>'+icon('fwd',16)+'</button>'+
+    (typeof cpShareRow==='function'?cpShareRow():'');
 }
 /* People asking to follow, answered on the Friends tab. */
 function followAsks(d){
@@ -538,6 +539,7 @@ function renderFriends(d){
   const more=(f,friend)=>'<button class="iconbtn" aria-label="'+esc(t('crew.more'))+'" onclick="safMore({handle:\''+esc(f.handle)+'\','+
     (friend?'name:\''+esc(f.name).replace(/'/g,'')+'\',':'')+'kind:\'user\''+(friend?',friend:true':'')+'})">'+icon('more',16)+'</button>';
   h+=followAsks(d)+chatAsks(d);
+  if(ok.length)h+=uiList([uiRow({label:esc(t('compete.open')),raw:true,sub:esc(t('compete.openSub')),pic:uiPic('star'),onclick:'cpOpen()',chev:true,cls:'cp-entry'})]);   // friend competitions (ui/screen-compete.js)
   if(inc.length)h+='<div class="sectitle frsec">'+esc(t('crew.requestsIn'))+'</div>'+uiList(inc.map(f=>uiRow(Object.assign(who(f),{cls:'crewrow req',
     end:more(f,false)+'<span class="reqact"><button class="btn sm primary" onclick="respondFriend(\''+esc(f.handle)+'\',true)">'+esc(t('crew.accept'))+'</button>'+
       '<button class="btn sm ghost" onclick="respondFriend(\''+esc(f.handle)+'\',false)">'+esc(t('crew.decline'))+'</button></span>'}))));
