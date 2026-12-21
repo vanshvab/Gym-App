@@ -227,7 +227,7 @@ const CREW_DATA="var __id=function(n){return(CAT.find(function(e){return e.name=
   "title:'D3 · Upper Light · W1 · Shoulders and arms finisher',meso:'Hybrid Upper/Lower Split · 2',week:1,duration_min:104,sets:26,volume_kg:18420,stim:67,prs:2,likes:12,liked:true,comments:3,ex_n:6,chat:'pending',"+
   "exercises:[{id:__id('Bench Press'),name:'Bench Press',sets:4},{id:__id('Romanian Deadlift'),name:'Romanian Deadlift',sets:3},{name:'Single Arm Dumbbell Row With A Very Long Name',sets:2}]},"+
   "{id:'w2',handle:'ivan',name:'Ivan',mine:true,date:addDays(today(),-1),at:Date.now()-26*3600e3,title:'Push day',duration_min:58,sets:16,volume_kg:6150,stim:null,likes:0,comments:0,ex_n:1,exercises:[{name:'Pull Up',sets:4}]}]}};"+
-  "CREWBUSY={};CREW='feed';CHAT=null;";
+  "CREWBUSY={};crewSet('feed');CHAT=null;";
 const POST_DATA="POST={id:'w1',comms:[{id:'c1',handle:'masha.kovalenko_sydorenko',name:'Masha Kovalenko-Sydorenko',body:'Plus ten on pull-ups for eight reps, a very long sentence to wrap across lines.',at:Date.now()-3600e3},{id:'c2',handle:'ivan',name:'Ivan',body:'104',at:Date.now()-60e3,mine:true}],"+
   "data:{id:'w1',handle:'oleksandra.bondarenko_lift',name:'Oleksandra Bondarenko-Hrytsenko',friend:false,chat:'pending',date:today(),at:Date.now()-2*3600e3,"+
   "title:'D3 · Upper Light · W1 · Shoulders and arms finisher',meso:'Hybrid Upper/Lower Split · 2',week:1,duration_min:104,sets:26,volume_kg:7104,stim:67,prs:2,likes:3,liked:true,comments:2,ex_n:2,"+
