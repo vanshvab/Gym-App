@@ -67,6 +67,8 @@ const SCREEN_OF={
   'sheet:food unit':'pfUnitSheet','sheet:food unit pack':'pfUnitSheet','sheet:food dri':'pfDriInfo',
   /* Share workout (Ivan, 15 Dec): the sheet opens over the finish screen and lives where it does */
   'sheet:share workout':'finish',
+  /* Settings › Access and privacy signed in (Ivan, 20 Dec, variant B; ui/screen-access.js) */
+  'acc-list':'access','acc-ai':'accAi','acc-ai-off':'accAi','acc-bodyfat':'accDet','acc-sync':'accDet',
   /* Settings → Tab shortcuts (Ivan, 20 Dec, variant A; ui/tabs.js) */
   'nd-tabsc':'tabsc',
   /* a screen in edit mode (ui/card-edit.js, Ivan 20 Dec): the same screen, its blocks with an eye; Health's gear
