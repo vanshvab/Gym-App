@@ -120,7 +120,6 @@ strings('peak',{
   attSubBw:   ['total {kg} kg · {p}%','разом {kg} кг · {p} %'],
   attRec:     ['{sub} · a new record if it goes','{sub} · новий рекорд, якщо вийде'],
   attCap:     ['{sub} · your ceiling today','{sub} · стеля на сьогодні'],
-  made:       ['Made','Вийшло'],
   madeEasy:   ['Made, easy','Вийшло легко'],
   madeHard:   ['Made, hard','Вийшло важко'],
   missed:     ['Missed','Не вийшло'],
