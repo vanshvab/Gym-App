@@ -228,6 +228,9 @@ body        public/js/ui/screen-bfai.js
 body        public/js/ui/screen-checkin.js
 body        public/js/ui/screen-crew.js
 body        public/js/ui/crew-look.js
+body        public/js/ui/screen-compete.js
+body        public/js/domain/compete.js
+body        worker/compete.js
 body        public/js/ui/share-card.js
 body        public/js/ui/share-art.js
 body        public/js/domain/share-things.js

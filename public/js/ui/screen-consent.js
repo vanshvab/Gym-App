@@ -64,8 +64,12 @@ function consentRows(){
     /* The cycle's own consent, once there is a copy and a cycle to keep in it (or it was given). */
     (consentOk('sync')&&(consentOk('cycle')||(typeof hasPrivate==='function'&&hasPrivate()))?
       switchRow(t('consent.row.cycle'),consentOk('cycle'),'consentCycleS',{sub:t('consent.row.cycleSub')}):'')+
-    switchRow(t('consent.row.ai'),consentOk('ai'),'consentAiS',{sub:t('consent.row.aiSub')});
+    switchRow(t('consent.row.ai'),consentOk('ai'),'consentAiS',{sub:t('consent.row.aiSub')})+
+    /* The program import's own yes (ui/screen-progimport.js piConsent): asked
+       there once, changed here. Kept in the synced state, not on the server. */
+    (typeof aiImportOk==='function'?switchRow(t('consent.row.aiImport'),aiImportOk(),'consentAiImportS',{sub:t('consent.row.aiImportSub')}):'');
 }
+function consentAiImportS(v){aiImportSet(v==='1');toast(t('consent.saved'),{kind:'ok'});if(typeof setSheet==='function')setSheet()}
 function consentCycleS(v){
   if(v==='1'){consentSwitch('cycle',true);return}
   /* Off takes the cycle out of the account: asked first, said plainly. */

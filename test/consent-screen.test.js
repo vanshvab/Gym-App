@@ -64,18 +64,18 @@ async function run(lang){
   await p.page.reload({waitUntil:'load'});await p.page.waitForTimeout(1500);
   o.askedAgain=await asked();
 
-  /* Settings → Private: the copy on */
-  await p.sheet('setSheet()');
-  o.rows=await p.page.evaluate(()=>[...document.querySelectorAll('#scrim .swrow')].filter(r=>/consent(Sync|Ai)S/.test(r.getAttribute('onclick')||'')).map(r=>r.getAttribute('aria-checked')));
-  await p.page.evaluate(()=>[...document.querySelectorAll('#scrim .swrow')].find(r=>/consentSyncS/.test(r.getAttribute('onclick')||'')).click());
+  /* Settings → Private: the copy on (Settings is a screen since 20 Dec) */
+  await p.sheet('setSheet()','#view .setpage');
+  o.rows=await p.page.evaluate(()=>[...document.querySelectorAll('#view .swrow')].filter(r=>/consent(Sync|Ai)S/.test(r.getAttribute('onclick')||'')).map(r=>r.getAttribute('aria-checked')));
+  await p.page.evaluate(()=>[...document.querySelectorAll('#view .swrow')].find(r=>/consentSyncS/.test(r.getAttribute('onclick')||'')).click());
   await p.page.waitForFunction(()=>CL().consent&&CL().consent.sync&&CL().consent.sync.granted,null,{timeout:8000});
   await p.page.waitForTimeout(1200);
   o.pushedWith=calls.filter(c=>c==='POST /api/state').length;
   o.copyWith=q('SELECT COUNT(*) n FROM user_state_parts').n;
 
   /* and off: asked first, then the copy is gone and the phone keeps its data */
-  await p.sheet('setSheet()');
-  await p.page.evaluate(()=>[...document.querySelectorAll('#scrim .swrow')].find(r=>/consentSyncS/.test(r.getAttribute('onclick')||'')).click());
+  await p.sheet('setSheet()','#view .setpage');
+  await p.page.evaluate(()=>[...document.querySelectorAll('#view .swrow')].find(r=>/consentSyncS/.test(r.getAttribute('onclick')||'')).click());
   await p.page.waitForSelector('#scrim .btn.danger',{timeout:4000});
   o.confirm=await p.page.evaluate(()=>document.querySelector('#scrim .sheetc').innerText);
   await p.page.click('#scrim .btn.danger');
@@ -164,9 +164,9 @@ async function runNew(lang){
   o.afterYes=stored();
   o.footerAfter=await p.page.evaluate(()=>cyPrivText());
   /* Settings → Private: the cycle's own switch, on; off asks first */
-  await p.sheet('setSheet()');
-  o.row=await p.page.evaluate(()=>{const r=[...document.querySelectorAll('#scrim .swrow')].find(r=>/consentCycleS/.test(r.getAttribute('onclick')||''));return r?r.getAttribute('aria-checked'):null});
-  await p.page.evaluate(()=>[...document.querySelectorAll('#scrim .swrow')].find(r=>/consentCycleS/.test(r.getAttribute('onclick')||'')).click());
+  await p.sheet('setSheet()','#view .setpage .swrow[onclick^="consentCycleS"]');   // Settings is a screen since 20 Dec (#224)
+  o.row=await p.page.evaluate(()=>{const r=document.querySelector('#view .setpage .swrow[onclick^="consentCycleS"]');return r?r.getAttribute('aria-checked'):null});
+  await p.page.click('#view .setpage .swrow[onclick^="consentCycleS"]');
   await p.page.waitForSelector('#scrim .btn.danger',{timeout:4000});
   o.confirm=await p.page.evaluate(()=>document.querySelector('#scrim .sheetc').innerText);
   await p.page.click('#scrim .btn.danger');
@@ -307,8 +307,11 @@ async function runCard(lang){
       const x=o.first.text;
       ok(lang==='uk'?/вага[\s\S]*щоденник їжі[\s\S]*Cloudflare[\s\S]*Цикл[\s\S]*Вимкнути/.test(x):/weight[\s\S]*food diary[\s\S]*Cloudflare[\s\S]*cycle[\s\S]*turn it off/.test(x),x);
     });
-    t(L+'the AI question names who receives it, including DeepSeek in China',function(){
-      ok(/Anthropic/.test(o.second.text)&&/DeepSeek/.test(o.second.text)&&(lang==='uk'?/Китай/:/China/).test(o.second.text),o.second.text);
+    /* Ivan, 20 Dec: «Тоді відключай, відключай DeepSeek» — the question named
+       DeepSeek in China as a recipient; now it names Anthropic and no one else. */
+    t(L+'the AI question names who receives it: Anthropic, and no one else (no DeepSeek, nothing in China)',function(){
+      ok(/Anthropic/.test(o.second.text)&&(lang==='uk'?/нікому більше/:/no one else/).test(o.second.text),o.second.text);
+      ok(!/DeepSeek/.test(o.second.text)&&!(lang==='uk'?/Китай/:/China/).test(o.second.text),o.second.text);
     });
     t(L+'"only on this phone": not one push, no copy on the server; both answers kept there',function(){
       is(o.pushedWithout,0);is(o.copyWithout,0);is(o.server,[{kind:'ai',granted:1},{kind:'sync',granted:0}]);

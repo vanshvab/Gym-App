@@ -1,6 +1,38 @@
 # 🎨 Design Lead — kit and layout (14 Dec 2026, night)
 
 
+## Mode switches in colour — variant B (21 Dec 2026)
+Ivan, 21 Dec: «вони візуально непримітні. Їх треба якось виділити кольором… незрозуміло, що виділено»; of four variants «варіант B… найадекватніше і схожим на стиль»; «має бути подібна логіка, як і знизу, з подібною анімацією»; «Running Red… Swimming Blue» (Bike green); «спорт… теж фіолетовим»; of the built shots «Да, випускай перемикачі». Sport keeps its sideways slider («Swim… наче як окей… можна свайпнути далі»).
+- `index.html`, after `.k-segrow .k-sic`: the pinned switch (`.k-segbar`, uiScope — Sport, Food, Analytics, and since #248 Friends) is the tab bar's live tab: hue over the card by `--acc-pill`, a 1.5 px ring and the icon in the hue, the name `--fg`; the other names `--fg-2`, their icons in their hue. `--mh` per mode from `data-v` (button) / `data-cur` (row, for the sliding pill), both now written by `uiSeg`. Hues: `--mode-bike/run/swim/other/food`, Gym = `--acc-train`, Overall = `--acc-stats`, anything else `--acc` (Friends in More: neutral). Classic keeps the plain pill. The value pickers (plain uiSeg) are untouched.
+- Slate `--acc-train` is purple #A98BFF / #6A45D9 (was slate #ADC0D4 / #42576E); the trained days and heat map keep their slate; the rest timer follows `--acc-train`. The Sport palette keeps its indigo.
+- Motion: `PILL_SPRING` (tabs.js) is the one spring for the tab bar and the switch; `scopeSet` → `ntScope(d)` (transition.js) slides the page as a tab change does, the header with the switch stays; reduce-motion fades.
+- Close to judging colours by Ivan's decision: Bike green ~ `--ok`, Run crimson ~ `--bad` (leans pink).
+- Tests: `test/seg.test.js` 8 and 9 (every palette × theme × mode; slide / fade), its rgb() now reads color(srgb …); `area-accents`, `train-colour` expect the purple.
+- Open: Friends' switch (neutral pill + ring) was not shown to Ivan; a real iPhone not checked.
+
+## Blank bottom bar over the page (20 Dec 2026, bug)
+Ivan, 20 Dec, screen recording of Add caffeine: «Якийсь чорний блок скролиться який перекриває контент. Треба виправити. Всюди де така фігня повторюється.»
+- Cause: `uiBar` (`.k-bar`) is sticky above the tab bar and paints `var(--bg)` with a top line. On a screen whose only bar control is a Save drawn `.k-idle` (hidden until something changes), the bar kept painting: an empty ~70 px slab the list scrolled under.
+- Fix, once, in the kit block of `index.html`: `.k-bar:not(:has(>:not(.k-idle)))` paints nothing and takes no tap; it keeps its place, so nothing jumps when Save appears, and Save brings the surface back.
+- Screens it fixed (found by the new check): cafmore, suppOwn, water, sessEdit, planFolder, planLook; by reading the code also meal edit and the recipe screen (same pattern, not in the lint, not screenshotted).
+- Check: `blank-bar` in `test/layout-lint.test.js` (screens and sheets) — a bar with nothing visible in it that paints a background. With the defect put back it fails on those six screens.
+
+
+## The online mark on a face (20 Dec 2026)
+Ivan, 20 Dec: «Він якийсь незрозуміло працює на кожному елементі… на деяких він transparent, частково на деяких він типу Z-індекс має вищий, ніж сама іконка… Воно має бути всюди виглядати адекватно»; of the picture: «Випускай виправлений значок.»
+- Cause: the outline on a face without a photo (`.avasil`) has a drop-shadow filter, which paints it in a layer above the mark, so the shoulders covered the mark on outline faces and not on photos.
+- `index.html`, one rule by `.cl-dot`: `--dot: clamp(10px,26%,16px)` of the face, bottom-right, `position:relative; z-index:1`, opaque; the ring is a 2.5 px notch masked out of the face (`.cl-face:has(>.cl-dot)>.fava`, mask + composite), so it is whatever surface is behind. Drawn only by `clFace()` (Chats strip and thread rows).
+- Test: `test/online-mark.test.js` (real Worker; uk 13 and en SE, dark and light; on top via elementFromPoint, opacity 1, corner and size ±1 px, the ring's pixel from a real screenshot equals the surface beside the face). Main's CSS put back: 6 fail.
+- Not verified: a real iPhone (mask-composite needs iOS 15.4+).
+
+## Avatars — rounded squares, a gradient and an outline when there is no photo (20 Dec 2026)
+Ivan, 20 Dec: «мені не подобається, реалізація колом, будь-якої аватарки на будь-якому екрані. Треба зробити, прямокутником, з закругленими краями. Всюди.»; then of people with no photo «вони повинні бути якимсь градієнтом… Але в одній гамі»; of the two variants «саме силует людини, а не ініціали. Так виглядає цікавіше.»; of the online dots «Тоді виправляй».
+- `index.html`: `--ava-r:24%` (corner as a share of the side, every size 28–96 px) on `.fava`, `.idav`, `.meava` and their `img`, and on the Chats strip's «+ Add» tile (`.cl-plus`, with `--ava-bg` / `--ava-edge` so it does not blend into the light page). Online dots `.cl-dot` / `.cl-pdot` are rounded squares (30%).
+- No photo: `avaFor()` (`data/avatars.js`) and `avaHtml()` (`screen-profile.js`) draw `avaBlank()` — an inline SVG outline — on `.ag0`–`.ag7`, eight muted gradients picked by `avaTint(handle)` (h=h*31+code, mod 8), so a person has the same one everywhere; your own uses your handle. A photo still replaces it (`hydrateAvas`).
+- The initials are gone from avatars, so two controls whose first line was the letter are now keyed by the name: `test/ui-inventory.renames.json` (tab-me and sheet:profile, "I" → "Ivan").
+- Tests: `test/avatar-friends.test.js` expects the outline on ag2 for `ivan` (worked by hand; checked by shifting the pick).
+- Not verified: Pro Max pictures; SE checked in English only.
+
 ## Tab shortcuts — hold a tab (20 Dec 2026)
 Ivan, 20 Dec: «Затискаючи нижні елементи меню хочеться щоб вилітали шорткати до потрібних трошки схованих функцій»; he approved variant A by sending back its mockup (iOS context menu above the held tab).
 - `ui/tabs.js` (tab shortcuts block): a hold of 450 ms with under 10 px of drift on a tab of the new design's bar opens `#tscmenu` (role=menu) above it with `haptic('heavy')`; the page blurs under `.tsc-scrim`, the bar is raised above it, the held tab lifts, the others dim. Lifting on an item runs it; a tap outside closes it on the lift and swallows the click that follows. A right click / `contextmenu` opens it too. Escape and an outside tap give the focus back to the tab; arrows, Home and End move through the items. With a sheet up nothing opens. The items are the `TSC` table (each calls a function the app already had); `tscRun(tab,k)` moves to the tab first.

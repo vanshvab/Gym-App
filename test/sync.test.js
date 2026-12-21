@@ -859,6 +859,26 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
     is([A.ST.settings.ibeep.s_stretching,B.ST.settings.ibeep.s_stretching],[20,20],'the other movement\'s choice was lost: ');
   });
 
+  /* Hiding blocks (ui/card-edit.js, Ivan 20 Dec): each block is one answer, written as cardSet writes it — the
+     whole map replaced with the one key changed, false for hidden. A block hidden on one phone stays hidden
+     when the other phone, which still shows it, syncs; and turned back on later, on stays on. */
+  t('a block hidden on one phone stays hidden after the other syncs, and the later answer wins',async()=>{
+    const W=await world(), A=W.dev();
+    const set=(D,k,v)=>{D.ST.settings.cards=Object.assign({},D.ST.settings.cards||{},{[k]:v});D.save()};
+    set(A,'fat',true); set(A,'tpain',true); await A.syncNow(true);
+    const B=W.dev(); await B.syncNow(true);
+    is((B.ST.settings.cards||{}).fat,true,'the answer did not reach the second device');
+    set(A,'fat',false);                                          // hidden here
+    /* meanwhile the other phone hides a tile, and gets there first */
+    set(B,'tpain',false); await B.syncNow(false);
+    await A.syncNow(false); await B.syncNow(true); await A.syncNow(true);
+    is([A.ST.settings.cards.fat,B.ST.settings.cards.fat],[false,false],'a hidden block came back: ');
+    is([A.ST.settings.cards['tpain'],B.ST.settings.cards['tpain']],[false,false],'the other phone\'s hidden tile was lost: ');
+    set(B,'fat',true); await B.syncNow(false);                   // shown again, later
+    await A.syncNow(true);
+    is(A.ST.settings.cards.fat,true,'the later answer (shown again) did not win: ');
+  });
+
   /* Ivan, 15 Dec: «Якщо людина увела що це правильно. Ти апка запам'ятовує і
      не питає більше». "It is correct" about a kind of strange set on a movement
      (ST.oddOk, domain/validate.js oddConfirm) is a decision: it reaches the

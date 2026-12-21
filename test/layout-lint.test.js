@@ -24,6 +24,9 @@
      under-nav   the end of the page hidden under the tab bar
      bar-float   a bottom bar that is not on the bottom edge
      under-bar   the end of the page hidden under the screen's own bottom bar
+     blank-bar   a bottom bar with nothing visible in it (its Save not yet shown)
+                 that still paints its surface, a blank slab over the scrolling page
+                 (Ivan, 20 Dec: «Якийсь чорний блок скролиться який перекриває контент»)
      old-back    the old blue "‹ Назад" text link instead of the kit's back
      title-gap   the screen title (uiTitle / uiScreen) is not one --sp-4
                  (16 px) above the first block (Progress had 0, Activities 32)
@@ -37,6 +40,7 @@
      seg         a segmented switch (role=tablist, or .seg with two buttons or more) not drawn by the
                  kit's one component, uiSeg (Ivan, 11 Dec 21:16: «one size, pinned, glass, icons»).
                  Today's others are on the list, which only shrinks as screens move onto uiSeg
+     sep         a paragraph that starts on the separator line of the row above it, closer than --sp-2
      x-wide      content wider than a layer (page, sheet, search, chat): the
                  second way a screen ends up dragged or cut off at the side
 
@@ -132,6 +136,11 @@ const SCREENS=[
   {id:'acts',      go:"NAV=[{screen:'acts'}]"},
   {id:'body',      go:"NAV=[{screen:'body'}]"},
   {id:'day',       go:"NAV=[{screen:'day'}]"},
+  /* Settings and its sections, screens since 20 Dec (Ivan: «Попереднє меню тоді не має напевно бути попапом») */
+  {id:'settings',  go:"NAV=[{screen:'settings'}]"},
+  {id:'setApp',    go:"NAV=[{screen:'settings'},{screen:'setApp'}]"},
+  {id:'setNotif',  go:"NAV=[{screen:'settings'},{screen:'setNotif'}]"},
+  {id:'setId',     go:"NAV=[{screen:'settings'},{screen:'setId'}]", input:'#p_n'},
   /* the water card's gear: its entries, the week, the goal and the two amounts (14 Dec) */
   {id:'water',     go:"TAB='food';setWaterOn(true);if(!waterEntries(today()).length){waterAdd(250);waterAdd(500)}NAV=[{screen:'water'}]", input:'#w_goal'},
   {id:'bpCmp',     go:"ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];NAV=[{screen:'body'},{screen:'bpCmp'}]"},
@@ -199,13 +208,29 @@ const POST_DATA="POST={id:'w1',comms:[{id:'c1',handle:'masha.kovalenko_sydorenko
   "likers:[{handle:'masha',name:'Masha Kovalenko-Sydorenko'},{handle:'andriy',name:'Andriy'},{handle:'olena',name:'Olena'}],"+
   "exercises:[{id:__id('Bench Press'),name:'Bench Press',sets:4,rows:[{w:14,r:12,k:'w',pr:0},{w:28.5,r:10,k:'',pr:1},{w:28,r:9,k:'',pr:0},{w:20,r:8,k:'d',pr:0},{w:28,r:7,k:'f',pr:0}]},"+
   "{id:__id('Pull Up'),name:'Pull Up',sets:3,bw:1,rows:[{w:10,r:8,k:'',pr:0},{w:0,r:7,k:'',pr:0},{w:10,r:6,k:'f',pr:0}]},{name:'Single Arm Dumbbell Row With A Very Long Name',sets:2}]}};";
+/* Friend competitions (Ivan, 20 Dec): long names, ties, a friend with no number, a friend with a shared plan and
+   one measured against the usual week; Compare with a long name and a lift only one side has. Answers in place. */
+const COMPETE_DATA="(function(){var T=today(),ws=weekStart(T),B='s_bench_press',S='s_back_squat',R='s_barbell_row';"+
+  "function w(days,sets,base,rate){return days.map(function(d){return{d:addDays(T,-d),x:[[B,Array.from({length:sets},function(){return[Math.round(base*(1-d*rate)/2.5)*2.5,5,0]}),0],[S,Array.from({length:sets},function(){return[Math.round((base+40)*(1-d*rate)/2.5)*2.5,5,1]}),0]]}})}"+
+  "var ppl=[{handle:'ivan',name:'Ivan',me:true,w:[],plan:{}}],nm=['Oleksandra Bondarenko-Hrytsenko','Masha Kovalenko-Sydorenko','Dmytro','Olena','Taras','Iryna'];"+
+  "nm.forEach(function(n,i){var days=[];for(var d=0;d<84;d+=2+(i%3))days.push(d);var p={handle:'f'+i,name:n,ava:null,me:false,w:w(days,3+(i%2),60+i*8,(i%4+1)/2500),plan:{}};if(i%2===0)p.plan[ws]={s:30,n:3};ppl.push(p)});"+
+  "ppl.push({handle:'quiet.one',name:'Quiet One',ava:null,me:false,w:[],plan:{}});"+
+  "COMPETE={data:{people:ppl},busy:false,err:false};CPPLANSENT=true;"+
+  "CPVS={handle:'masha',data:{them:{handle:'masha',name:'Masha Kovalenko-Sydorenko',ava:null},best:[[B,135],[S,140],['s_deadlift',175],['s_overhead_press',65],[R,95],['s_romanian_deadlift',130]]},busy:false,err:false};})();";
 const CREW_SCREENS=[
   /* the posts and the strip only: the tab switch above them is the crew's own, not this change's */
   {id:'crew-feed', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}]", root:'.feed'},
   {id:'athletes',  go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}},{screen:'athletes'}]"},
   /* the post screen (Ivan, 15 Dec: «Екран 1, як у Hevy»): long names, every set kind, a record, a weighted body-weight lift, comments */
-  {id:'post', go:CREW_SIGN+CREW_DATA+POST_DATA+"NAV=[{screen:'crew',params:{}},{screen:'post',params:{id:'w1'}}]"}];
+  {id:'post', go:CREW_SIGN+CREW_DATA+POST_DATA+"NAV=[{screen:'crew',params:{}},{screen:'post',params:{id:'w1'}}]"},
+  /* friend competitions (ui/screen-compete.js): the plan board with the consent card, the whole list open, growth, Compare */
+  {id:'compete', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare=null;viewSet('compete.tab','plan');viewSet('compete.all','0');viewSet('compete.seen',addDays(weekStart(today()),-7));NAV=[{screen:'crew',params:{}},{screen:'compete'}]"},
+  {id:'compete-all', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare={v:'yes',at:1};viewSet('compete.tab','plan');viewSet('compete.all','1');viewSet('compete.seen',addDays(weekStart(today()),-7));NAV=[{screen:'crew',params:{}},{screen:'compete'}]"},
+  {id:'compete-grow', go:CREW_SIGN+COMPETE_DATA+"viewSet('compete.tab','grow');viewSet('compete.all','1');NAV=[{screen:'crew',params:{}},{screen:'compete'}]"},
+  {id:'compete-result', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare={v:'yes',at:1};viewSet('compete.tab','plan');viewSet('compete.seen','open');NAV=[{screen:'crew',params:{}},{screen:'compete'}]"},
+  {id:'vs', go:CREW_SIGN+COMPETE_DATA+"NAV=[{screen:'crew',params:{}},{screen:'vs',params:{handle:'masha'}}]"}];
 const CREW_SHEETS=[
+  {id:'sheet:plan share', go:CREW_SIGN+"NAV=[];render();cpShareSheet()"},
   {id:'sheet:vis first', go:CREW_SIGN.replace("ST.settings.feedVis={v:'all',at:1};","ST.settings.feedVis=null;")+"NAV=[];render();VISPICK='all';visSheet(true)"},
   /* under 18 (Ivan, 15 Dec, «Це ок»): the extra switch; the birth year goes back on the next tick */
   {id:'sheet:vis teen', go:CREW_SIGN+"var __b=ST.profile.born;ST.profile.born=2009;setTimeout(function(){ST.profile.born=__b},0);NAV=[];render();VISPICK='all';VISTEEN=false;visSheet(true)"}];
@@ -306,6 +331,16 @@ function LINT(o){
       if(gap>-0.5&&gap<7.5)out.push({c:'tight',s:sel(P)+' / '+sel(C),d:'gap '+gap.toFixed(1)});
     });
   });
+  /* sep: a paragraph that starts on a separator line — the border under the row before it — closer than --sp-2
+     (Ivan, 20 Dec, Settings · Private: «треба зробити відступ від лінії, вона прилипла»). 'tight' sees controls and
+     surfaces only; a row's hairline is neither. Text pulled over the line by a negative margin counts too. */
+  paras.forEach(function(P){
+    let S=P.previousElementSibling; while(S&&!vis(S))S=S.previousElementSibling; if(!S)return;
+    const st=cs(S), w=parseFloat(st.borderBottomWidth)||0;
+    if(w<0.5||st.borderBottomStyle==='none'||/rgba\([^)]*,\s*0\)$|transparent/.test(st.borderBottomColor))return;
+    const gap=P.getBoundingClientRect().top-S.getBoundingClientRect().bottom;
+    if(gap>-8&&gap<7.5)out.push({c:'sep',s:sel(S)+' / '+sel(P),d:'gap '+gap.toFixed(1)});
+  });
   /* stick: a card and the heading of the next block right under it, with no
      space between them (Ivan, 11 Dec, on the beta's Health: Weight under How
      to improve, Reminders under Body photos — a block moved from another
@@ -382,6 +417,10 @@ function LINT(o){
     const pad=document.getElementById('kpad');
     const r=e.getBoundingClientRect(), edge=pad&&vis(pad)?pad.getBoundingClientRect().top:(tb&&vis(tb)&&!o.root)?tb.getBoundingClientRect().top:H;
     if(Math.abs(r.bottom-edge)>1.5)out.push({c:'bar-float',s:sel(e),d:Math.round(r.bottom)+' vs '+Math.round(edge)});
+    /* blank-bar: a bar with nothing in it to see (its Save still hidden, .k-idle) that paints a surface
+       over the page. Ivan, 20 Dec, Add caffeine: «Якийсь чорний блок скролиться який перекриває контент». */
+    const shows=[...e.querySelectorAll('*')].some(vis), bg=cs(e).backgroundColor, painted=bg!=='transparent'&&!/,\s*0\)$/.test(bg);
+    if(!shows&&painted)out.push({c:'blank-bar',s:sel(e),d:bg});
     /* Scrolled to the end, the last of the page clears the bar. */
     const scr=e.parentElement, body=scr&&scr.querySelector(':scope>.k-body');
     if(body){let low=null;[...body.querySelectorAll('*')].filter(vis).forEach(x=>{const b=x.getBoundingClientRect().bottom;if(!low||b>low.b)low={b,e:x}});
@@ -446,7 +485,7 @@ async function main(part){
           if(kb)await P.keyboard(300,S.input);
           await pg.waitForTimeout(only0(sheet,kb)?140:260);
           /* sheets: the sideways rules, and 'seg' — a value picker in a sheet is the kit's switch too */
-          const only=sheet?(kb?XCHECKS:XCHECKS.concat('seg','sgap','tight')):kb==='x'?XCHECKS:null;
+          const only=sheet?(kb?XCHECKS:XCHECKS.concat('seg','sgap','tight','blank-bar')):kb==='x'?XCHECKS:null;
           const v=await pg.evaluate(function(o){return window.__LINT(o)},{root:sheet?'#scrim':(S.root||null),only,hscroll:HSCROLL,layers:LAYERS});
           v.forEach(x=>{const k=S.id+'|'+x.c+'|'+x.s;if(!found[k])found[k]=dev+'/'+lang+(kb?'/kb':'')+' '+x.d});
           await pg.evaluate(function(){if(window.__bodyn!=null)BODYN=window.__bodyn});

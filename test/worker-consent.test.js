@@ -2,7 +2,7 @@
    5.1.2(i)) — against the real Worker and the real schema.
 
    Expected, from the agreed behaviour (not read off the code):
-     - an account starts with no answer: {sync:null, ai:null, bodyai:null, cycle:null};
+     - an account starts with no answer: {sync:null, ai:null, bodyai:null, plan:null, cycle:null};
      - the cycle has its own consent (GDPR Art. 9; Ivan and the coordinator, 20 Dec): without it the copy
        takes no state that carries a period, a logged day, the cycle's answers or a tombstone naming one —
        JSON or gzip alike (403 consent.cycle) — and withdrawing it takes the cycle out of the stored copy
@@ -24,7 +24,7 @@ const STATE={base:0,enc:'json',data:JSON.stringify({sessions:[{id:'s1',date:'202
 
 t('a new account has neither answer',async()=>{
   const W=await boot(), a=W.user('anna','Anna',{consent:false});
-  is((await W.call('GET','consents',undefined,a)).data,{sync:null,ai:null,bodyai:null,cycle:null});
+  is((await W.call('GET','consents',undefined,a)).data,{sync:null,ai:null,bodyai:null,plan:null,cycle:null});
 });
 
 t('no copy is kept without the sync consent; with it, it is; withdrawn, it is deleted',async()=>{
@@ -108,7 +108,7 @@ t('bad answers are refused; no session is 401',async()=>{
 t('one person\'s answer is not another\'s',async()=>{
   const W=await boot(), a=W.user('anna','Anna',{consent:false}), b=W.user('bjorn','Bjorn',{consent:false});
   await W.call('POST','consents',{kind:'sync',granted:true},a);
-  is((await W.call('GET','consents',undefined,b)).data,{sync:null,ai:null,bodyai:null,cycle:null});
+  is((await W.call('GET','consents',undefined,b)).data,{sync:null,ai:null,bodyai:null,plan:null,cycle:null});
   is((await W.call('POST','state',STATE,b)).status,403);
 });
 

@@ -10,8 +10,10 @@
      paid         anything that costs money (vergemålsloven § 9)
      coach        being a coach (the coach terms carry obligations)
      coachPhotos  body or progress photos shared with a coach
-     deepseek     DeepSeek, or any AI route outside the EEA and the US
      claude       connecting one's own Claude account (claude.ai itself is 18+)
+
+   AI requests go only to Anthropic, for everyone (Ivan, 20 Dec 2026), so there is no
+   entry for an AI route elsewhere.
 
    Everything else is open at 16. The Worker holds the same two ages
    (worker/age.js) and decides for itself from the account's stored record,
@@ -30,7 +32,7 @@
 
 const AGE_MIN=16;      // @source S26 — the youngest the app is for
 const AGE_ADULT=18;    // @source S26 — what stays closed until this age
-const AGE_ADULT_ONLY=['bodyPhotoAI','deficit','offers','paid','coach','coachPhotos','deepseek','claude'];
+const AGE_ADULT_ONLY=['bodyPhotoAI','deficit','offers','paid','coach','coachPhotos','claude'];
 
 function ageClass(age){
   if(age==null||!isFinite(age))return'unknown';

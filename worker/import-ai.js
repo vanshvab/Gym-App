@@ -17,13 +17,12 @@
    code the app uses (public/js/domain/import-structure.js): what does not fit
    the shape is dropped, doubtful rows are flagged for the person.
 
-   Which model reads what is Ivan's decision, fixed here like the upstreams
-   themselves (nothing in a request chooses where it goes):
-     a picture   deepseek-flash   — DeepSeek's model that sees
-     text        deepseek-v4-pro
-     and when that one fails, times out or answers with something that does
-     not pass the check: claude-haiku-5-5.
-   A provider without its key is skipped; with none, the answer is
+   Which model reads it is fixed here like the upstream itself (nothing in a
+   request chooses where it goes): claude-haiku-5-5, for a picture and for
+   text. AI requests go only to Anthropic (Ivan, 20 Dec: «відключай
+   DeepSeek»), so there is no second model: a read that fails, times out or
+   does not pass the check is {off}, and the phone offers to try again or to
+   build the program by hand. Without the key the answer is
    {off:true,reason:'unset'}.
 
    The order of work is the Worker's: the body is checked before anything is
@@ -40,8 +39,8 @@ export const IMP = {
   timeout: 60000,              // a picture takes longer to read than a question
 };
 export const IMP_PLAN = {
-  image: [{ up: 'deepseek', model: 'deepseek-flash' }, { up: 'claude', model: 'claude-haiku-5-5' }],
-  text:  [{ up: 'deepseek', model: 'deepseek-v4-pro' }, { up: 'claude', model: 'claude-haiku-5-5' }],
+  image: [{ up: 'claude', model: 'claude-haiku-5-5' }],
+  text:  [{ up: 'claude', model: 'claude-haiku-5-5' }],
 };
 const IMG_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 

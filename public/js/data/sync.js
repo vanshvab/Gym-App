@@ -177,8 +177,8 @@ function syncMerge(a,b,d,inRec){
 /* oddOk: "it is correct" about a kind of strange set, per movement (domain/validate.js). The list
    stays one JSON array with no comment inside it: test/thresholds.test.js reads it as JSON. */
 const SYNC_DECISIONS=[['food','phase'],['learn','dec','*'],['profile','lmSet','*'],['profile','swapRun','*'],['thr','*'],['exAliases','*'],['oddOk','*'],
-  ['profile','loc'],['profile','locShare'],['profile','locOffers'],['profile','locCoach'],['settings','feedVis'],
-  ['cycle','has'],['cycle','ask']];   // where I am from, and its switches (domain/geo.js); who sees my workouts (ui/screen-crew.js);
+  ['profile','loc'],['profile','locShare'],['profile','locOffers'],['profile','locCoach'],['settings','feedVis'],['settings','planShare'],['settings','aiImport'],['settings','aiFeat','*'],['settings','research'],
+  ['cycle','has'],['cycle','ask']];   // where I am from, and its switches (domain/geo.js); who sees my workouts (ui/screen-crew.js); my weekly plan for friends (ui/screen-compete.js); a program read with AI (domain/imports.js); each AI feature on or off (data/ai-feat.js); taking part in the shared patterns (data/research.js);
      // has a cycle, asks the daily questions (core/private.js)
 /* A path ending in '*' stands for every key of that object: each answer to
    a learned proposal (learn.dec, one per muscle and goal) and each muscle's
@@ -591,6 +591,7 @@ function syncApply(state){
   if(typeof normalizeExMerged==='function')try{normalizeExMerged()}catch(e){}
   if(typeof normalizeSessions==='function')try{normalizeSessions()}catch(e){}
   if(typeof normalizeGarminRpe==='function')try{normalizeGarminRpe()}catch(e){}
+  if(typeof normalizeAiImport==='function')try{normalizeAiImport()}catch(e){}
   if(typeof dayMigrate==='function')try{dayMigrate()}catch(e){}
   if(typeof fixTimedRecords==='function')try{fixTimedRecords()}catch(e){}
   const ph=ST.food&&ST.food.phase;
@@ -899,6 +900,8 @@ function syncArrive(user){
 const SYNC_FIELDS=['settings','water','profile',['food','goals'],'food','learn',
   /* The set timer's interval beep, per movement: each value one answer, off (0) included. */
   ['settings','ibeep'],
+  /* The blocks a person hid (ui/card-edit.js): each key one answer, off (false) included. */
+  ['settings','cards'],
   /* The folders of the programmes: four flat maps, every value one answer of
      its own (domain/plan-folders.js). */
   ['plans','fname'],['plans','ford'],['plans','fshut'],['plans','in'],

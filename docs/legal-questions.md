@@ -11,7 +11,7 @@ public pages.
 Context for the reviewer: OVERHUMAN is a free PWA for strength training and
 nutrition, run by one private person in Norway (no company yet). Users sign in
 with an emailed code or Google. Data the person records is synced to Cloudflare
-(Workers + D1). Some features call AI models (Anthropic, DeepSeek). No ads, no
+(Workers + D1). Some features call AI models (Anthropic only since 20 Dec 2026; DeepSeek was removed). No ads, no
 analytics, no payments. Contact: hello@overhuman.app.
 
 ## 1. Who the controller is
@@ -49,7 +49,7 @@ analytics, no payments. Contact: hello@overhuman.app.
 
 ## 3. AI providers and transfers outside the EEA
 
-6. **DeepSeek processes data in China**, which has no adequacy decision. What is
+6. **Answered 20 Dec 2026: DeepSeek removed; AI requests go only to Anthropic.** Was: **DeepSeek processes data in China**, which has no adequacy decision. What is
    sent: food-label photos, the text or photo of a training program the person
    chose to import, and (as a fallback) rule-made explanations with numbers. Is
    this lawful at all with SCCs and a transfer impact assessment, or must DeepSeek
@@ -182,7 +182,7 @@ high, 16+ critical. An assessment to help the lawyer prioritise, not legal advic
 
 | # | Risk | S | L | Score | Mitigation proposed | Owner |
 |---|---|---|---|---|---|---|
-| R1 | **DeepSeek receives personal data in China** (label photos, imported program text/photos, explanation fallback). No adequacy decision; several EU authorities (Italy, Berlin, the German notice to Apple/Google) acted against DeepSeek; Norway's parliament banned it on its devices. Our use is a classic controller → processor transfer, so SCCs + a transfer impact assessment would be needed, and may not be achievable. | 4 | 3 | 12 high | Stop sending anything that may identify a person to DeepSeek: Anthropic first for every feature, DeepSeek only for column names/numbers, or replace it with an EEA-hosted model. Until then the page names China plainly (done). | Ivan → 🤖 AI chat |
+| R1 | **Closed 20 Dec 2026: DeepSeek removed, AI requests go only to Anthropic.** Was: **DeepSeek receives personal data in China** (label photos, imported program text/photos, explanation fallback). No adequacy decision; several EU authorities (Italy, Berlin, the German notice to Apple/Google) acted against DeepSeek; Norway's parliament banned it on its devices. Our use is a classic controller → processor transfer, so SCCs + a transfer impact assessment would be needed, and may not be achievable. | 4 | 3 | 12 high | Stop sending anything that may identify a person to DeepSeek: Anthropic first for every feature, DeepSeek only for column names/numbers, or replace it with an EEA-hosted model. Until then the page names China plainly (done). | Ivan → 🤖 AI chat |
 | R2 | **No in-app account deletion** — DONE 7 Dec: Settings → Delete account, code to the account's email, everything about the person in one transaction (`worker/account.js`, `test/account-erase.test.js`). Email remains only for a person who can no longer sign in. Open question for the lawyer: is keeping the AI cost ledger rows with the user id replaced by 'erased' acceptable (no content, needed for the day's totals)? | 3 | 1 | 3 low | — | done |
 | R3 | **Synced health data without an explicit Art. 9 consent step** — DONE 10 Dec: the account keeps a copy only with the person's explicit consent, asked at sign-in on its own screen (what is kept, where, what never leaves the phone, how to withdraw), recorded on the server with time and wording version (`worker/consent.js`); without it `POST /api/state` is refused and the data stays on the phone; withdrawing in Settings → Private deletes the copy at once. AI features got the same kind of consent (App Store 5.1.2(i)); without it nothing reaches a provider. Open for the lawyer: is the workout summary shared with friends (feed) covered by Art. 6(1)(b), or does it need the same consent? | 4 | 1 | 4 low | — | done |
 | R4 | **Controller identity**: the pages say "a private person in Norway"; Art. 13(1)(a) requires the controller's identity and contact details. | 3 | 3 | 9 medium | Name, postal contact (or an ENK with org. number) on the pages once Ivan decides. | Ivan |

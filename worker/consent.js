@@ -13,7 +13,7 @@
            deletes the account's copy in the same batch.
      ai    AI features may send what they need (the rule's numbers and
            verdict, a typed supplement name, a label or program the person
-           sends) to Anthropic, or DeepSeek as a fallback. Without it every
+           sends) to Anthropic, and to no one else. Without it every
            aiAsk / aiAskImage answers {off:true, reason:'consent'} and the
            feature uses its rules and templates. The body-fat estimate needs
            this one too, and its own on top (bodyai).
@@ -22,6 +22,21 @@
            the first such request writes this record (worker/body-ai.js), so
            the server can show when it was given. A record withdrawn through
            POST /api/consents refuses the estimate until it is given again.
+     plan  friends may see how much of the weekly plan the person has done
+           (Ivan, 20 Dec: «Лише за згодою.»; worker/compete.js). Without it
+           POST /api/compete/plan → 403 consent.plan; withdrawing it deletes
+           every planned week the server holds, in the same batch.
+
+     ai.<feature>  one AI feature turned off on its own while `ai` stays on
+           (Ivan, 20 Dec: «Так само і AI, доступи до AI мають бути… все дуже
+           зручно і якісно розбито»; Settings › Access › AI). One per kind
+           aiAsk / aiAskImage are called with: explain, weekly, swap, draft,
+           label, supp, import. No record is the default, allowed, as before;
+           a record with granted 0 makes that feature answer {off, reason:
+           'consent'} and nothing of it leaves (worker/index.js aiAsk). The
+           phone keeps the decision stamped in ST.settings.aiFeat and mirrors
+           it here, so the refusal holds on the server too. GET lists these
+           only when one is on record.
 
      cycle  the menstrual cycle and "How's the day" answers are kept with the
            account's copy too. They are special-category health data (GDPR
@@ -42,7 +57,11 @@
 import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
 
-export const CONSENT_KINDS = ['sync', 'ai', 'bodyai', 'cycle'];
+export const CONSENT_KINDS = ['sync', 'ai', 'bodyai', 'plan', 'cycle'];
+/* The AI features that can be turned off one by one: the `kind` aiAsk is called with. */
+export const AI_FEATS = ['explain', 'weekly', 'swap', 'draft', 'label', 'supp', 'import'];
+const AI_FEAT_KINDS = AI_FEATS.map(k => 'ai.' + k);
+const knownKind = k => CONSENT_KINDS.indexOf(k) >= 0 || AI_FEAT_KINDS.indexOf(k) >= 0;
 
 /* ---------- the cycle in a stored or arriving state ----------
    A state is JSON, or gzip in base64 (data/sync.js syncPack). */
@@ -115,6 +134,14 @@ export async function consentGranted(env, userId, kind) {
   return !!(r && r.granted);
 }
 
+/* True only when this one AI feature was turned off and not turned on again. */
+export async function aiFeatOff(env, userId, kind) {
+  if (!userId || AI_FEATS.indexOf(kind) < 0) return false;
+  await consentTables(env);
+  const r = await env.DB.prepare('SELECT granted FROM consents WHERE user_id = ?1 AND kind = ?2').bind(userId, 'ai.' + kind).first();
+  return !!(r && !r.granted);
+}
+
 /* Writes a consent the person gave inside a feature's own request, the first
    time only: an answer already on record (a withdrawal included) is kept. */
 export async function consentNote(env, userId, kind, v) {
@@ -131,12 +158,12 @@ export async function consentRoute(env, me, p, method, body) {
     const { results } = await env.DB.prepare('SELECT kind, granted, at, v FROM consents WHERE user_id = ?1').bind(me.id).all();
     const out = {};
     CONSENT_KINDS.forEach(k => { out[k] = null; });
-    (results || []).forEach(r => { if (CONSENT_KINDS.indexOf(r.kind) >= 0) out[r.kind] = { granted: !!r.granted, at: r.at, v: r.v }; });
+    (results || []).forEach(r => { if (knownKind(r.kind)) out[r.kind] = { granted: !!r.granted, at: r.at, v: r.v }; });
     return json(out);
   }
   body = body || {};
   const kind = String(body.kind || '');
-  if (CONSENT_KINDS.indexOf(kind) < 0) return fail('consent.kind');
+  if (!knownKind(kind)) return fail('consent.kind');
   if (typeof body.granted !== 'boolean') return fail('consent.granted');
   const v = String(body.v == null ? '1' : body.v).slice(0, 20) || '1', at = Date.now();
   const stmts = [env.DB.prepare(
@@ -149,6 +176,13 @@ export async function consentRoute(env, me, p, method, body) {
     env.DB.prepare('DELETE FROM user_state_parts WHERE user_id = ?1').bind(me.id),
     env.DB.prepare('DELETE FROM user_state_rev WHERE user_id = ?1').bind(me.id),
     env.DB.prepare('DELETE FROM user_state WHERE user_id = ?1').bind(me.id));
+  /* The weekly plan friends saw goes with its consent (worker/compete.js). */
+  if (kind === 'plan' && !body.granted) {
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS compete_plan (
+      user_id TEXT NOT NULL, week TEXT NOT NULL, sets INTEGER NOT NULL, sessions INTEGER NOT NULL, at INTEGER NOT NULL,
+      PRIMARY KEY (user_id, week))`).run();
+    stmts.push(env.DB.prepare('DELETE FROM compete_plan WHERE user_id = ?1').bind(me.id));
+  }
   /* Withdrawing the cycle consent takes the cycle out of the copy the same
      way. The new revision is claimed like a push: if a device pushed in
      between, the batch (the answer included) rolls back and is tried again

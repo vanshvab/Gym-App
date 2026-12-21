@@ -326,7 +326,10 @@ t('a coffee, a caffeine pill and a pre-workout on one day: 95 + 200 + 300 = 595 
   const L=A.caffeineLate(DAY); is([L.late,L.before],[true,360],'23:00 − 17:00 = 6 h, under 8');
   /* the card shows the same total, warn: over 400 a day and 300 in one dose */
   const h=A.caffeineCard(); ok(/<b class="num cafover">595<\/b>/.test(h),'the card');
-  ok(/3 drinks/.test(h),'three on the list');
+  /* QA, 20 Dec: the card said «3 напої» with a pill among them — a pill is not a drink. With a supplement on the
+     list the link counts sources; a day of drinks only still says drinks. */
+  ok(/3 sources/.test(h)&&!/drinks?\b/.test(h.replace(/aria-label="[^"]*"/g,'')),'three sources on the list, no pill called a drink');
+  A.ST.settings.lang='uk';ok(/3 джерела/.test(A.caffeineCard()),'uk: «3 джерела»');A.ST.settings.lang='en';
   /* Supplements say the same late dose, from the same selector */
   const n=A.suppNotes().find(x=>x.id==='caffeine'&&x.k==='warn');
   ok(n,'the late note in Supplements');

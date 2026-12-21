@@ -9,7 +9,7 @@
        week, sets 3,3,4,4,4,5,5,5,5,6,6 on the first two movements of a day,
        RPE 7 → 8 → 9, week 12 a deload at 2 sets — names taken from the real
        catalogue, so every row is settled;
-     - DeepSeek stood in at the network, transcribing what it was sent;
+     - Claude stood in at the network, transcribing what it was sent;
      - the check screen states 12 weeks, 48 trainings, 144 exercises, every row
        read, 1 mesocycle; the plan made from it has 4 days and 11 weeks; the
        mesocycle that starts carries the written sets week by week (ws), the
@@ -41,7 +41,7 @@ function guide(names){
   }
   return pages;
 }
-/* DeepSeek, stood in: it transcribes the text it was sent into the prompt's shape. */
+/* Claude, stood in: it transcribes the text it was sent into the prompt's shape. */
 function transcribe(doc){
   const days=[]; let week=null, deload=null, day=null;
   doc.split('\n').forEach(line=>{
@@ -55,13 +55,13 @@ function transcribe(doc){
   return{kind:'program',name:days.length?'Twelve weeks':'',days,unknownText:[]};
 }
 function net(url,init){
-  if(!/deepseek\.com/.test(url))return Promise.reject(new Error('unexpected host '+url));
+  if(!/^https:\/\/api\.anthropic\.com\//.test(url))return Promise.reject(new Error('unexpected host '+url));
   const prompt=JSON.parse(init.body).messages.map(m=>typeof m.content==='string'?m.content:'').join('\n');
   const m=/"""\n([\s\S]*)\n"""/.exec(prompt);
-  const env={choices:[{message:{content:JSON.stringify(transcribe(m?m[1]:''))}}],usage:{prompt_tokens:1000,completion_tokens:800}};
+  const env={content:[{type:'text',text:JSON.stringify(transcribe(m?m[1]:''))}],usage:{input_tokens:1000,output_tokens:800}};
   return Promise.resolve(new Response(JSON.stringify(env),{status:200,headers:{'content-type':'application/json'}}));
 }
-const KEYS={DEEPSEEK_API_KEY:'sk-ds-test',DEEPSEEK_MODEL:'deepseek-chat',AI_IMPORT_KEY:'',AI_IMPORT_MODEL:''};
+const KEYS={AI_IMPORT_KEY:'sk-ant-test',AI_IMPORT_MODEL:'claude-haiku-5-5'};
 async function wire(page,W,said){
   await page.route('**/api/**',async function(route){
     const q=route.request(), u=new URL(q.url());
@@ -99,6 +99,13 @@ for(const lang of ['en','uk']){
     const review=await p.page.evaluate(()=>{const dr=piDraftNow();return{draft:dr&&JSON.parse(JSON.stringify(dr)),bad:(document.querySelector('.pistate.bad')||{}).innerText||null,
       shape:dr&&draftShape(dr),text:document.body.innerText,plan:dr&&(x=>({days:x.days.length,weeks:x.weeks,queue:(x.queue||[]).length,
         wk:x.days[0].slots.map(s=>s.wk),dlw:x.days[0].slots.map(s=>s.dlw),startRIR:x.startRIR,endRIR:x.endRIR}))(draftToPlan(dr))}});
+    /* The wait above also ends on the error card. Building from there has no
+       draft to build from, and on a loaded CI (PR #223, 20 Dec, uk) the red
+       said only "Cannot read properties of undefined (reading 'days') at
+       piMakeMissing" — the reason the read failed was lost. Stop here and
+       say it: the card's words and the reason the screen holds. */
+    if(!review.draft)throw new Error('the read did not reach the check screen: '+JSON.stringify({card:review.bad,
+      read:await p.page.evaluate(()=>PIMP&&PIMP.read||null),nav:await p.page.evaluate(()=>NAV.map(x=>x.screen))}));
     /* create → the builder → start */
     await p.page.evaluate(()=>piBuild());
     await p.page.waitForFunction(()=>typeof MB!=='undefined'&&MB&&MB.days&&MB.days.length,null,{timeout:8000});
