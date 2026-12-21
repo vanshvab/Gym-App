@@ -58,10 +58,12 @@ Ivan's words: «мені в профілі треба окрема адмін п
 - **Secret `OWNER_USER_ID`** = Ivan's `users.id`, set with `npx wrangler secret put OWNER_USER_ID` in **both** deploys
   (default and `legacy`). An id, not an email: it does not change when the email does, it is not guessable from the
   public repository, and it cannot be claimed by signing up with an address. Never a var, never in `wrangler.toml`,
-  never in a test fixture other than a made-up id.
+  never in a test fixture other than a made-up id. Several accounts (Ivan, 21 Dec: his main and a backup) go in the
+  same secret separated by commas, `id1,id2`; blanks around each are ignored (`ownerIds` in `worker/admin.js`).
 - **One function**, `roleOf(env, me)` in a new `worker/admin.js`: `'owner'` when `me` exists and
-  `me.id === env.OWNER_USER_ID` (trimmed, non-empty), otherwise `'user'`. **Fails closed**: secret unset or empty →
-  nobody is the owner, every admin route answers 404.
+  `me.id` equals, whole and exactly, one of the ids in `env.OWNER_USER_ID` (split on commas, each trimmed, empty
+  items dropped), otherwise `'user'`. **Fails closed**: secret unset, empty or only commas → nobody is the owner,
+  every admin route answers 404. A prefix or a part of an id never matches.
 - `isOwner` in `safety.js` is rewritten to call `roleOf` (body zone's file, one line, their ticket or agreed), and
   `OWNER_EMAIL` leaves `wrangler.toml`; `isGarminAdmin` follows later in ⌚'s ticket. Until then the email check keeps
   working for the reports queue only — it never opens an admin route.

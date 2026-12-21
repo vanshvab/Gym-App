@@ -3705,10 +3705,18 @@ textarea{resize:vertical;min-height:76px}
   border-block:3px solid transparent;box-shadow:inset 0 0 0 1px var(--line);
   font-size:15px;font-weight:500;color:var(--fg-2)}
 .scale button[aria-pressed="true"]{background:var(--accent) padding-box;color:var(--accent-ink);box-shadow:none}
-/* "Don't ask about this" under the scales: 44 px for the finger, 38 to the eye, the same way (3 px of clear
-   border above and below). Its gap above is the page's own, so it is lifted 3 px (translate, which a press's
-   scale composes with) and the margin under it takes back the 6 px: the plate stays exactly where it was. */
-.scale~.btn.sm{min-height:44px;border-radius:11px/14px;border-block:3px solid transparent;background-clip:padding-box;translate:0 -3px;margin-bottom:-6px}
+/* Under the scales: Done (in the sheet) or "Saved as you tap" (after a workout) first, then "Stop asking" as a quiet
+   line of text — 44 px to the finger, no plate, so it no longer reads as the confirmation (Ivan, 21 Dec). */
+.wellacts{margin-top:var(--sp-4)}
+.wellacts .k-btn.wellstop{align-self:center;font-size:var(--fs-sm);font-weight:400;color:var(--fg-2);padding:0 var(--sp-4)}
+.wellq .k-stack>h3,.wellq .k-stack>p{margin:0}
+.wellq .welllose .k-label{white-space:normal;overflow:visible;text-overflow:clip}
+.wellwhere{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-md)}
+.wellwhere b{font-weight:600}
+/* «✓ Saved» reads stronger than the quiet link under it (Ivan, 21 Dec: «Збережено… виглядає меншим, ніж більше не питати»):
+   body size, semibold, the tick in ok — it says the answers are done. */
+.wellsaved{margin:0;display:flex;align-items:center;justify-content:center;gap:var(--sp-2);font-size:var(--fs-md);font-weight:600;color:var(--fg)}
+.wellsaved svg{color:var(--ok)}
 
 #scanvideo{width:100%;border-radius:var(--r);background:#000;aspect-ratio:4/3;object-fit:cover}
 
@@ -4155,6 +4163,7 @@ html:has(#view .k-bar.ced-done) nav.tabbar{display:none}
 .dfr.last{border-bottom:0}
 .dfmain{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:none;border:0;color:var(--fg);text-align:left;padding:6px 0;min-height:44px;font:inherit}
 .dfnm{font-size:15px;line-height:1.25;max-width:100%;overflow-wrap:anywhere}
+.dffav{display:inline-flex;vertical-align:-1px;margin-left:6px;color:var(--acc)}
 .dfsb{font-size:12.5px;color:var(--fg-3);font-variant-numeric:tabular-nums}
 .dfsb i{font-style:normal;color:var(--fg-2)}
 .dfg{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;min-height:44px;min-width:76px;justify-content:center;padding:0 10px;border-radius:10px;
@@ -4182,6 +4191,7 @@ html:has(#view .k-bar.ced-done) nav.tabbar{display:none}
 .dfrm{display:flex;flex-direction:column;gap:var(--sp-2)}.dfrm .k-btn{width:100%}
 .dfcap{font-size:13px;color:var(--fg-3);text-align:center;line-height:1.45;margin:0}
 .dfinfo{margin:0;line-height:1.5}
+.dfwin{display:flex;flex-direction:column;gap:var(--sp-2)}
 .dtcols{position:relative;display:inline-flex;align-items:center;gap:2px;height:180px;padding:0 6px}
 .dtcols .whband{left:0;right:0;background:color-mix(in srgb,var(--fg) 9%,transparent)}
 .dtcols.d .whcol{width:52px}
