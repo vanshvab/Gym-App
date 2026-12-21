@@ -90,6 +90,10 @@ function viewFor(cur,ob){
     if(cur.screen==='setApp')return viewSetApp();
     if(cur.screen==='setNotif')return viewSetNotif();
     if(cur.screen==='setId')return viewSetId();
+    /* Settings › Access and privacy (ui/screen-access.js) */
+    if(cur.screen==='access')return viewAccess();
+    if(cur.screen==='accAi')return viewAccAi();
+    if(cur.screen==='accDet')return viewAccDet(cur.params);
     if(cur.screen==='connect')return viewConnect();
     if(cur.screen==='dataio')return viewDataIo();
     if(cur.screen==='tabsc')return viewTabsc();                // Settings → Tab shortcuts (ui/tabs.js)
