@@ -40,7 +40,7 @@
    any number yet: one feeling for the whole body says nothing about which
    muscle, and no rule here was written for it.                             */
 
-const SORE_LEVELS=[1,2];
+const SORE_LEVELS=[1,2];   // @source S144
 
 /* The answers that stand: the newest per plan day per date. */
 function soreLogRead(){
@@ -103,8 +103,16 @@ function sorePairs(k){
   return out;
 }
 
-/* The answer for one muscle, with the evidence behind it. */
+/* The answer for one muscle, with the evidence behind it. Kept between draws
+   (stMemo, core/store.js): it walks every session that trains the muscle and
+   every check-in, ~11 ms a muscle on the owner's 145 sessions, and the home
+   screen asks for it per muscle several times a draw (week-flow.js restH,
+   soreness.js soreAskFor / soreTired). A copy goes out, so no caller can
+   change what is kept. */
 function muscleRestInfo(k){
+  return Object.assign({},stMemo('muscleRestInfo',[k],function(){return muscleRestCalc(k)}));
+}
+function muscleRestCalc(k){
   const base=REC_HOURS;
   if(!MUS[k])return{k,h:base,base,why:'rp',perf:null,sore:null};
   const perf=lrnRecovery(lrnRecoveryPairs(k)), sore=lrnRecovery(sorePairs(k));
