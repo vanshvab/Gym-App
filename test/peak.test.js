@@ -13,7 +13,7 @@ const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','co
   'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/food.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
   'domain/activities.js','domain/stations.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/coach.js','domain/swap.js','domain/recovery.js',
   'domain/week-flow.js','domain/soreness.js','domain/thresholds.js','domain/train-load.js',
-  'domain/deload.js','domain/deload-signal.js','domain/learn.js','domain/learn-obs.js','domain/muscle-rest.js','domain/day-ready.js','domain/plan-peak.js'];
+  'domain/deload.js','domain/deload-signal.js','domain/learn.js','domain/learn-obs.js','domain/muscle-rest.js','domain/day-ready.js','domain/age-policy.js','domain/day.js','domain/plan-peak.js'];
 function boot(){
   const mem={};
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,parseFloat,parseInt,isNaN,RegExp,
@@ -77,6 +77,8 @@ t('bench 1RM 120 kg: weeks 102.5 / 107.5 / 112.5 + 102.5, attempts 110 → 115 �
   is(A.peakWork(p,'s_bench_press',3,TODAY).top.w,112.5);
   is(A.peakAttempts(p,'s_bench_press',TODAY).map(a=>a.w),[110,115,122.5]);
   is(A.peakAttempts(p,'s_bench_press',TODAY).map(a=>a.rec),[false,false,true],'only the third is past the max');
+  /* the warm-up from the opener 110: 55 × 5, 77 → 77.5 × 3, 93.5 → 92.5 × 1; rests 2, 2½, 3 min */
+  is(A.peakLadder(p,'s_bench_press',TODAY).map(r=>[r.w,r.reps,r.rest]),[[55,5,120],[77.5,3,150],[92.5,1,180]]);
 });
 t('weighted dip at 84 kg bodyweight, 1RM 131.5: +37.5 / +42.5 / +50 kg, totals 121.5 / 126.5 / 134 (the picture)',()=>{
   fresh();plan();A.ST.profile.bw=[{date:TODAY,kg:84}];
@@ -85,8 +87,69 @@ t('weighted dip at 84 kg bodyweight, 1RM 131.5: +37.5 / +42.5 / +50 kg, totals 1
   const p={lifts:['s_weighted_dip'],weeks:4,start:TODAY,test:TODAY,base:{s_weighted_dip:131.5},put:{}};
   const a=A.peakAttempts(p,'s_weighted_dip',TODAY);
   is(a.map(x=>x.w),[37.5,42.5,50]);is(a.map(x=>x.L),[121.5,126.5,134]);
-  /* the ladder: 65.75 under bodyweight → 0; 92.05 − 84 = 8.05 → 7.5; 105.2 − 84 = 21.2 → 20; 114.4 − 84 = 30.4 → 30 */
-  is(A.peakLadder(p,'s_weighted_dip',TODAY).map(r=>[r.w,r.reps]),[[0,5],[7.5,3],[20,2],[30,1]]);
+  /* the ladder from the opener (121.5 kg in all): 50 % = 60.75, under bodyweight → 0 × 5; 70 % = 85.05 − 84
+     = 1.05 → 0 on the belt, the same as the step before, so left out; 85 % = 103.3 − 84 = 19.3 → 20 × 1 */
+  is(A.peakLadder(p,'s_weighted_dip',TODAY).map(r=>[r.w,r.reps,r.rest]),[[0,5,120],[20,1,180]]);
+});
+
+/* ---------- the person's choices (Ivan, 21 Dec, ~11:09 UTC: «3 повторення, чи одне повторення може обрати людина») ---------- */
+t('a three-rep test at 1RM 120: the 3RM is 120 / 1.1 = 109.1, attempts 100 × 3, 105 × 3, 112.5 × 3',()=>{
+  fresh();
+  /* 109.09 × 0.92 = 100.36 → 100; × 0.96 = 104.73 → 105; × 1.02 = 111.27 → 112.5 (2.5 kg plates) */
+  const p={lifts:['s_bench_press'],weeks:4,start:TODAY,test:TODAY,base:{s_bench_press:120},put:{},reps:3};
+  const a=A.peakAttempts(p,'s_bench_press',TODAY);
+  is(a.map(x=>[x.w,x.reps]),[[100,3],[105,3],[112.5,3]]);
+  /* only the third stands for more than the max: 112.5 × 1.1 = 123.75 > 120; 105 × 1.1 = 115.5 */
+  is(a.map(x=>x.rec),[false,false,true]);
+});
+t('a made triple is an estimate: 112.5 × 3 is the real set, its max 123.75 by Epley — not a 1RM of 112.5',()=>{
+  fresh();const m=plan();history('s_bench_press',100,5,1,6);
+  m.peak=A.peakNew(m,['s_bench_press'],4,A.addDays(TODAY,-25),{reps:3});m.peak.test=TODAY;
+  const d=A.peakTestDraft(m,m.peak,TODAY);
+  is(d.entries[0].sets.filter(x=>x.att).map(x=>x.reps),[3,3,3],'the draft asks three reps');
+  [1,2,3].forEach(k=>A.peakAttemptSet(d,'s_bench_press',k,'easy'));
+  A.ST.draft=d;A.commitSession(d,{});
+  const b=A.liftBests('s_bench_press',TODAY);
+  /* base 120 (100 × (1 + 6/30)); the third: 120/1.1 × 1.02 = 111.27 → 112.5 */
+  is([b.real.w,b.real.reps],[112.5,3]);near(b.est.kg,123.75,1e-9,'the estimate');
+});
+t('under 18 the test is always three reps, whatever was chosen; a little pain turns a single into three',()=>{
+  fresh();const p={lifts:['s_bench_press'],weeks:4,start:TODAY,test:TODAY,base:{s_bench_press:120},put:{},reps:1};
+  is(A.peakAttempts(p,'s_bench_press',TODAY).map(x=>x.reps),[1,1,1],'adult, single chosen');
+  A.ST.profile.born=new Date().getFullYear()-17;
+  is([A.peakRepsLocked(),A.peakReps(p)],[true,3],'17');
+  is(A.peakAttempts(p,'s_bench_press',TODAY).map(x=>x.reps),[3,3,3]);
+  A.ST.profile.born=null;
+  is(A.peakAttempts(p,'s_bench_press',TODAY,{pain:'some'}).map(x=>[x.reps,x.off]),[[3,''],[3,''],[3,'cap']],'some pain');
+});
+t('a picked test day: the weeks are laid out backwards from it; one in the hardest or deload week moves and says why',()=>{
+  fresh();const m=plan({weeks:6});history('s_bench_press',100,5,1,6);
+  /* week 1 now; 29 Jan is plan week 1 + floor(39/7) = 6 = m.weeks, the hardest → 5 Feb, week 7 = deload → 12 Feb */
+  const pick=A.addDays(TODAY,39);
+  let p=A.peakNew(m,['s_bench_press'],4,TODAY,{test:pick});
+  is([p.test,p.moved&&p.moved.from,p.moved&&p.moved.why],[A.addDays(TODAY,53),pick,'hard']);
+  /* a day in week 4 stays, and the start is 25 days before it */
+  const ok4=A.addDays(TODAY,25);
+  p=A.peakNew(m,['s_bench_press'],4,TODAY,{test:A.addDays(ok4,3)});
+  is([p.test,p.start,p.moved],[A.addDays(ok4,3),A.addDays(TODAY,3),null]);
+});
+t('the days offered: 28 from the first the weeks allow, only the training days once the person has named them',()=>{
+  fresh();const m=plan({plain:true});
+  const all=A.peakDateOptions(m,4,TODAY);
+  is([all.length,all[0].date],[28,A.addDays(TODAY,25)]);
+  A.ST.profile.day={train:{days:[0,2,4]},at:1};
+  const mwf=A.peakDateOptions(m,4,TODAY);
+  /* 28 consecutive days hold exactly four of each weekday: 3 × 4 = 12 */
+  is(mwf.length,12);
+  ok(mwf.every(o=>[1,3,5].indexOf(new Date(o.date+'T12:00:00').getDay())>=0),'Mon, Wed, Fri only');
+});
+t('after the start, until test day, the type and the day can change — stamped; on test day they cannot',()=>{
+  fresh();const m=plan({plain:true});history('s_bench_press',100,5,1,6);A.peakStart(m,['s_bench_press'],4);
+  const at0=m.peak.at, test0=m.peak.test;
+  ok(A.peakSetReps(m,3),'type');is(m.peak.reps,3);ok(m.peak.at>=at0,'stamped');
+  ok(A.peakSetDate(m,A.addDays(test0,2)),'day');is([m.peak.test,m.peak.start,m.peak.moved],[A.addDays(test0,2),TODAY,null]);
+  m.peak.test=TODAY;
+  is([A.peakSetReps(m,1),A.peakSetDate(m,A.addDays(TODAY,3))],[false,false],'on test day');
 });
 
 /* ---------- which lifts ---------- */

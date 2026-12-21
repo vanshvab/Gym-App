@@ -15319,6 +15319,76 @@
   "block": "weekly",
   "view": "як є"
  },
+ "peakDate|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakDate",
+  "block": "peakDate",
+  "view": "як є"
+ },
+ "peakDate|radio|Friday # December": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakDate",
+  "block": "peakDate",
+  "view": "як є"
+ },
+ "peakDate|radio|Friday # January": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakDate",
+  "block": "peakDate",
+  "view": "як є"
+ },
+ "peakDate|radio|Monday # December": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakDate",
+  "block": "peakDate",
+  "view": "як є"
+ },
+ "peakDate|radio|Monday # January": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakDate",
+  "block": "peakDate",
+  "view": "як є"
+ },
+ "peakDate|radio|Wednesday # December": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakDate",
+  "block": "peakDate",
+  "view": "як є"
+ },
+ "peakDate|radio|Wednesday # January": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakDate",
+  "block": "peakDate",
+  "view": "як є"
+ },
+ "peakPlan|button|# rep": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakPlan",
+  "block": "peakPlan",
+  "view": "як є"
+ },
+ "peakPlan|button|# reps": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakPlan",
+  "block": "peakPlan",
+  "view": "як є"
+ },
+ "peakPlan|button|Test day": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakPlan",
+  "block": "peakPlan",
+  "view": "як є"
+ },
  "peakPlan|button|Back": {
   "tab": "train",
   "mode": "gym",

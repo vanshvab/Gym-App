@@ -93,6 +93,7 @@ function viewFor(cur,ob){
     if(cur.screen==='peakPlan')return viewPeakPlan();
     if(cur.screen==='peakWeek')return viewPeakWeek();
     if(cur.screen==='peakTest')return viewPeakTest();
+    if(cur.screen==='peakDate')return viewPeakDate();
     /* the new design (beta): the two folded parts of Recovery, and one sport's history */
     if(cur.screen==='recPat')return viewRecPatterns();
     if(cur.screen==='recHow')return viewRecImprove();
