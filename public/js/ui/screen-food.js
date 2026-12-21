@@ -29,7 +29,7 @@ function viewFood(){
   /* The title says which day is open in words, and the strip under it is
      the way to change it: arrows beside a date did not read as "other days". */
   let h=uiTitle(esc(t('food.title')),{sub:esc(foodDayWord(d)),
-    right:d===today()?'':'<button class="pill acc daynow" onclick="pickDay(\''+today()+'\')">'+icon('undo',14)+' '+esc(t('food.today'))+'</button>'});
+    right:(d===today()?'':'<button class="pill acc daynow" onclick="pickDay(\''+today()+'\')">'+icon('undo',14)+' '+esc(t('food.today'))+'</button>')+cedHead('food')});
   /* The days stay in reach while the page scrolls: a pinned row of the app bar, right under the tab's switch
      (uiPin, kit.js). The title and the day's word above scroll away under it (Ivan, 13 Dec 19:10). */
   h+=uiPin(dayStrip(d));
@@ -64,7 +64,7 @@ function viewFood(){
   if(phFresh)h+=phaseCard(ck);
   h+=waterCard();
   h+=caffeineCard();   // the day's caffeine from the food log, under the water (Ivan, 15 Dec)
-  h+=suppCard();
+  h+=cardBlock('supp',suppCard(),{tab:'food',set:'suppPick()'});   // hidden or edited in place (ui/card-edit.js)
   if(!phFresh)h+=phaseCard(ck);
   h+=modelNotes(ck);
   h+=dayItems(d);
@@ -81,8 +81,9 @@ function viewFood(){
   }
   h+=habits();
   /* The bar of actions for picked entries, and room under the page for it. */
-  const sb=fSelBar();
-  return sb?'<div class="fselroom">'+h+'</div>'+sb:h;
+  /* in edit mode Done is the bottom bar; the picked entries' bar waits until it ends (ui/card-edit.js) */
+  const sb=cedOn('food')?'':fSelBar();
+  return sb?'<div class="fselroom">'+h+'</div>'+sb:h+cedBar('food');
 }
 
 /* ---------- the diet phase ---------- */
