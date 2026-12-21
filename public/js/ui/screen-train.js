@@ -319,6 +319,8 @@ function trainBento(m,w){
       '<div class="tiny muted" style="margin-top:5px">'+ex+' '+exWord(ex)+' · '+sets+' '+setWord(sets)+
         ' · у тижні зроблено '+inWeek+' з '+planned+'</div>'+
       wadvRow(m,nextIdx)+
+      /* The legs after cardio and today's budget (🧠 ui/ready-hint.js). */
+      (typeof brainDayRows==='function'?brainDayRows(m,w,nextIdx):'')+
       '<button class="btn block primary" style="margin-top:14px" onclick="startDay(\''+m.id+'\','+nextIdx+','+w+')">Почати</button>'+
       (openDays(m,w).length>1?'<button class="btn block ghost" id="otherday" style="margin-top:8px" onclick="otherDaySheet(\''+m.id+'\')">'+esc(t('train.otherDay'))+'</button>':'')+
       soreBlock(m,w,nextIdx)+
@@ -364,6 +366,8 @@ function stimSheet(){
 /* ---------- start / resume a session ---------- */
 function startDay(mesoId,dayIdx,week){
   if(ST.draft){toast('Спочатку заверши поточне тренування');openLog();return}
+  /* Legs still recovering from cardio: a short choice first (🧠 ui/ready-hint.js). */
+  if(typeof legsAsk==='function'&&legsAsk(mesoId,dayIdx,week))return;
   /* The start's sound (ui/sounds.js; none unless chosen), from this tap. */
   sndPlay('start');
   const m=ST.mesos.find(x=>x.id===mesoId);
@@ -446,6 +450,10 @@ function beginDay(m,dayIdx,week,off){
       entries,plan:planSnapshot(entries),rest:null,restOwn:true,fin:{}}:
     {id:uid(),date:today(),started:Date.now(),mesoId:m.id,week,dayIdx,fb:soreFb,
     dayName:'D'+(dayIdx+1)+' · '+dayBare(day.name)+' · '+(dl?'DELOAD':'W'+week),title:{n:dayIdx+1,name:dayBare(day.name),w:week,dl:!!dl},entries,plan:planSnapshot(entries),rest:null,restOwn:true,fin:{}};
+  /* The day's answers from the day card — lighter legs, today's budget
+     (🧠 domain/day-ready.js) — after the snapshot, so a set taken off today
+     is never written back into the plan. */
+  if(!off&&typeof dayBrainApply==='function')dayBrainApply(ST.draft,m);
   /* The warm-up and cool-down blocks, after the plan snapshot: they are not
      the plan's, and the snapshot's rows are matched by slot index. */
   wcApply(ST.draft);
