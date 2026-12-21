@@ -283,7 +283,7 @@ function weeklyDecisions(f){
   if(f.to>=addDays(today(),-1)){
     try{
       const c=checkIn(), g=ST.food.goals;
-      if(c&&c.kcal>0&&g&&g.kcal>0&&Math.abs(c.kcal-g.kcal)>=WEEKLY_KCAL_STEP)
+      if(c&&c.kcal>0&&g&&g.kcal>0&&checkInWrites(c)&&Math.abs(c.kcal-g.kcal)>=WEEKLY_KCAL_STEP)
         out.push({id:'kcal',kind:'kcal',was:Math.round(g.kcal),to:Math.round(c.kcal)});
     }catch(e){}
   }

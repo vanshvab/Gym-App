@@ -108,6 +108,8 @@ function tabsArea(root){
    pill slides and changes width to the next tab on a spring, and the other
    icons slide to their new places (each animated from where it was: FLIP).
    With reduce-motion everything simply stands in its new place. */
+/* The live pill's spring: the tab bar's pill and a screen's mode switch (kit.js segSettle) move on the same one. */
+const PILL_SPRING={duration:460,easing:'cubic-bezier(.34,1.3,.5,1)'};
 function tabsMark(bar,t,cap,fresh){
   const btns=[].slice.call(bar.querySelectorAll('button[data-tab]'));
   const calm=typeof matchMedia!=='function'||matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -127,13 +129,16 @@ function tabsMark(bar,t,cap,fresh){
   if(!pill)return;
   const a=bar.querySelector('button[aria-current="page"]');
   if(!a){pill.style.opacity='0';return}
-  const nr=bar.getBoundingClientRect(), ar=a.getBoundingClientRect();
-  const to='translateX('+Math.round(ar.left-nr.left)+'px)', w=Math.round(ar.width)+'px';
+  /* Where the live tab IS in the layout, not where a slide still running from the last draw shows it:
+     a rectangle carries the slide's transform, offsetLeft does not (Ivan, 20 Dec: a second draw during the
+     slide left the Food pill beside its icon). The pill is placed in the bar, which is its offsetParent. */
+  const nr=bar.getBoundingClientRect();
+  const to='translateX('+Math.round(a.offsetLeft)+'px)', w=Math.round(a.offsetWidth)+'px';
   pill.style.opacity='1';pill.style.width=w;pill.style.transform=to;
   if(!anim||!moved||!pw||pw.width<1)return;
-  const spring={duration:460,easing:'cubic-bezier(.34,1.3,.5,1)'};
+  const spring=PILL_SPRING;
   pill.animate([{transform:'translateX('+Math.round(pw.left-nr.left)+'px)',width:Math.round(pw.width)+'px'},{transform:to,width:w}],spring);
-  btns.forEach(function(b,i){const dx=was[i]-b.getBoundingClientRect().left;
+  btns.forEach(function(b,i){const dx=was[i]-(nr.left+b.offsetLeft);
     if(Math.abs(dx)>0.5)b.animate([{transform:'translateX('+dx+'px)'},{transform:'none'}],spring)});
   const l=a.querySelector('.tlbl');if(l)l.animate([{opacity:0},{opacity:1}],{duration:200,delay:140,fill:'backwards'});
 }

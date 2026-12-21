@@ -18,7 +18,7 @@ import { aiGuard, aiBudgetWatch, ownerAlert, guardLimits } from './ai-guard.js';
 import { aiFault, aiFaultOf, aiKeyAlarm, aiKeyOk, aiSweep } from './ai-fault.js';
 import { bodyAiRoute } from './body-ai.js';
 import { accountRoute } from './account.js';
-import { consentRoute, consentGranted, consentNote } from './consent.js';
+import { consentRoute, consentGranted, consentNote, aiFeatOff } from './consent.js';
 import { ageRoute, accountAge, MINOR_SYSTEM, minorScreen, minorSignal, minorLog } from './age.js';
 import { safetyRoute, safetyTables, notBlockedSql, blockBetween, isOwner, notHiddenSql, modRefusal } from './safety.js';
 import { photoRoute, photoResolve, heldCount, sexualText } from './moderation.js';
@@ -33,6 +33,8 @@ import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
 import { schemaReady } from './schema.js';
 import { dispatch, checkRoutes } from './router.js';
+import { foodFixSubmit, foodFixGet, foodFixRollback, foodFixSweep } from './food-fix.js';
+import { retentionSweep } from './retention.js';
 
 const CODE_TTL = 10 * 60 * 1000;          // a login code lives 10 minutes
 const SESSION_TTL = 180 * 24 * 3600 * 1000;
@@ -260,7 +262,7 @@ async function authMake(env) {
    nightly sweep never cuts a long window short. */
 const RATE = {
   auth:     { max: IP_MAX, win: IP_WINDOW },              // sign-in: codes, verify, the letter page
-  hevy:     { max: 20, win: 60 * 60 * 1000 },             // reading a Hevy key or link
+  hevy:     { max: 20, win: 60 * 60 * 1000 },             // reading a Hevy key
   usda:     { max: 60, win: 15 * 60 * 1000 },             // generic food search
   research: { max: 10, win: 7 * 24 * 3600 * 1000 },       // a phone sends at most once a week
   garmin:   { max: 6000, win: 60 * 1000 },                // Garmin's push servers, all users behind few addresses
@@ -376,23 +378,21 @@ async function areFriends(env, a, b) {
 
 /* ---------- the AI layer: who answers, and what it is allowed to cost ----------
 
-   Two providers behind one shape. The domain never learns which answered:
-   aiAsk() takes a prompt and returns text, or null, and a caller that cared
-   would be a caller that breaks the day the order in AI_PROVIDERS changes.
+   One provider: Anthropic. AI requests go to Anthropic and nowhere else;
+   AI_UP holds that one host, and test/ai-hosts.test.js fails on any other
+   model host in worker/.
+   The domain never learns which model answered: aiAsk() takes a prompt and
+   returns text, or {off}. Without its key the layer is off and every feature
+   shows its rule-made answer — the app keeps working with nothing configured.
 
-   ORDER is a variable, not code. AI_PROVIDERS = "claude,deepseek" means
-   Claude first; swapping them needs a deploy, not an edit. A provider with
-   no key is skipped silently — that is how the whole layer stays optional
-   and how the app keeps working with nothing configured at all.
-
-   WHAT COUNTS AS "TRY THE NEXT ONE": no key, 429, any 5xx, a timeout, or a
-   reply that is not JSON. A 400 does NOT: a request this provider refused as
-   malformed will be refused by the next one too, and retrying it only spends
-   money twice to get the same answer.
+   A route with a fixed plan of models (opt.plan) tries them in order: a 429,
+   any 5xx, a timeout or a reply that is not JSON moves to the next. A 400
+   does NOT: a request refused as malformed would be refused again, and
+   retrying it only spends money twice to get the same answer.
 
    MONEY. Ivan's rule (7 Dec): no limits by model for the everyday ones, so
    nobody keeps running into a wall. What is left:
-     the light models (Haiku, DeepSeek)  no allowance at all — a label scan,
+     the light models (Haiku)  no allowance at all — a label scan,
                          an import, an explanation are never refused for
                          being too many
      the strong ones (Sonnet, Opus and up)  a generous allowance a day
@@ -415,7 +415,6 @@ async function areFriends(env, a, b) {
 
 const AI_UP = {
   claude:   { url: 'https://api.anthropic.com/v1/messages', key: 'AI_IMPORT_KEY',    model: 'AI_IMPORT_MODEL' },
-  deepseek: { url: 'https://api.deepseek.com/chat/completions', key: 'DEEPSEEK_API_KEY', model: 'DEEPSEEK_MODEL' },
 };
 /* Prices per 1M tokens, only to keep a running total against the day's
    budget. They are not billing: a number here that drifts from the real
@@ -426,8 +425,6 @@ const AI_PRICE = {
   'claude-haiku-5-5':  { in: 0.10, out: 0.50 },
   'claude-sonnet-5-5': { in: 2.00, out: 10.00 },
   'claude-opus-5-5':   { in: 10.00, out: 50.00 },
-  'deepseek-flash':    { in: 0.30, out: 1.20 },
-  'deepseek-v4-pro':   { in: 1.32, out: 3.96 },
 };
 const AI_PRICE_FALLBACK = { in: 1.00, out: 4.00 };   /* an unknown model is assumed dear */
 /* Which models have an allowance: Sonnet and anything above it. Decided by
@@ -450,7 +447,7 @@ function aiLimits(env) {
   };
 }
 function aiProviders(env) {
-  return String(env.AI_PROVIDERS || 'claude,deepseek').split(',')
+  return String(env.AI_PROVIDERS || 'claude').split(',')
     .map(s => s.trim().toLowerCase())
     .filter(p => AI_UP[p] && env[AI_UP[p].key] && env[AI_UP[p].model]);
 }
@@ -551,17 +548,15 @@ async function aiRelease(env, id) {
   await env.DB.prepare('DELETE FROM ai_calls WHERE id = ?1').bind(id).run();
 }
 
-/* The message content for one provider: plain text, or text with pictures
-   in the provider's own format (Anthropic: image blocks with base64;
-   DeepSeek, OpenAI-style: image_url parts with the data URL). */
-function aiContent(claude, prompt, images) {
+/* The message content: plain text, or Anthropic's base64 image blocks
+   followed by the text. */
+function aiContent(prompt, images) {
   if (!images || !images.length) return prompt;
   const parts = images.map(u => {
     const m = /^data:(image\/(?:jpeg|png|webp));base64,(.*)$/.exec(u) || [];
-    return claude ? { type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } }
-      : { type: 'image_url', image_url: { url: u } };
+    return { type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } };
   });
-  return claude ? parts.concat([{ type: 'text', text: prompt }]) : [{ type: 'text', text: prompt }].concat(parts);
+  return parts.concat([{ type: 'text', text: prompt }]);
 }
 /* Reads that copy, not reason: what is on the page goes into a fixed JSON
    shape, and the app checks every row itself. Both import models think by
@@ -569,12 +564,10 @@ function aiContent(claude, prompt, images) {
    answer exists — Ivan, 14 Dec: «Не розпізнає навіть звичайний текст з аі»
    (a pasted program came back "the reader's answer made no sense": the
    6000-token budget was spent thinking, the JSON came back empty or cut).
-   Each provider's own documented switch turns it off:
-     Claude Haiku 5.5 — thinking is on by default; {type:'disabled'} is
-       accepted at effort high or below (the default effort is medium)
-       https://platform.claude.com/docs/en/build-with-claude/thinking
-     DeepSeek — thinking mode is on by default; {type:'disabled'}
-       https://api-docs.deepseek.com/guides/thinking_mode (as aiCallImage). */
+   The documented switch turns it off: on Claude Haiku 5.5 thinking is on by
+   default, and {type:'disabled'} is accepted at effort high or below (the
+   default effort is medium)
+   https://platform.claude.com/docs/en/build-with-claude/thinking */
 const AI_NO_THINK = ['import'];
 /* One provider, once. Returns {text,tin,tout} or throws {retry:true} when
    the next provider should be tried instead. opt: {model} to ask a fixed
@@ -587,41 +580,34 @@ async function aiCall(env, name, prompt, maxTokens, opt) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), opt.timeout || AI_TIMEOUT);
   try {
-    const claude = name === 'claude';
-    const content = aiContent(claude, prompt, opt.images);
+    const content = aiContent(prompt, opt.images);
     const res = await fetch(up.url, {
       method: 'POST',
       signal: ctl.signal,
-      headers: claude
-        ? { 'content-type': 'application/json', 'x-api-key': env[up.key], 'anthropic-version': '2023-06-01' }
-        : { 'content-type': 'application/json', authorization: 'Bearer ' + env[up.key] },
+      headers: { 'content-type': 'application/json', 'x-api-key': env[up.key], 'anthropic-version': '2023-06-01' },
       body: JSON.stringify(Object.assign(
-        { model, max_tokens: maxTokens, messages: (!claude && opt.system ? [{ role: 'system', content: opt.system }] : []).concat([{ role: 'user', content }]) },
-        claude && opt.system ? { system: opt.system } : {},
-        opt.think === false ? { thinking: { type: 'disabled' } } : {},
-        !claude && opt.json ? { response_format: { type: 'json_object' } } : {})),
+        { model, max_tokens: maxTokens, messages: [{ role: 'user', content }] },
+        opt.system ? { system: opt.system } : {},
+        opt.think === false ? { thinking: { type: 'disabled' } } : {})),
     });
     /* 429 and 5xx are this provider having a bad day; 4xx is our request,
        and the next provider would refuse it the same way — except a key,
        permission or credit fault (worker/ai-fault.js), which is ours and is
        named: logged, the owner told once a day, the app told 'provider'. */
     if (!res.ok) {
-      const f = claude ? await aiFaultOf(res)
-        : { status: res.status, type: 'http_' + res.status, cls: res.status === 429 || res.status >= 500 ? 'busy' : 'request' };
-      if (claude) await aiKeyAlarm(env, name, f, opt.kind);
+      const f = await aiFaultOf(res);
+      await aiKeyAlarm(env, name, f, opt.kind);
       if (f.cls === 'busy') throw { retry: true };
       throw { retry: false, key: f.cls === 'key' };
     }
     const d = await res.json();
-    if (claude) await aiKeyOk(env, name);
-    const text = claude
-      ? (((d.content || []).find(x => x.type === 'text') || {}).text || '')
-      : (((d.choices || [])[0] || {}).message || {}).content || '';
+    await aiKeyOk(env, name);
+    const text = ((d.content || []).find(x => x.type === 'text') || {}).text || '';
     const u = d.usage || {};
     return {
       text: String(text || ''),
-      tin: u.input_tokens || u.prompt_tokens || 0,
-      tout: u.output_tokens || u.completion_tokens || 0,
+      tin: u.input_tokens || 0,
+      tout: u.output_tokens || 0,
       model, provider: name,
     };
   } catch (e) {
@@ -650,6 +636,8 @@ async function aiAsk(env, me, kind, prompt, opt) {
   opt = opt || {};
   /* Nothing goes to an AI provider without the person's consent (worker/consent.js). */
   if (me && !(await consentGranted(env, me.id, 'ai'))) return { off: true, reason: 'consent' };
+  /* …nor from a feature the person turned off on its own (worker/consent.js, ai.<kind>). */
+  if (me && (await aiFeatOff(env, me.id, kind))) return { off: true, reason: 'consent' };
   /* The account's age, from its own record (worker/age.js), never from the
      request: under 16 nothing goes; not known to be 18, the child-safety brief
      goes with every call, only Claude answers, nothing is shared through the
@@ -748,10 +736,9 @@ async function aiAsk(env, me, kind, prompt, opt) {
 }
 /* ---------- asking a model about a picture ----------
    The same reservation, ledger and cache as aiAsk, for a question that comes
-   with an image. One provider per call, named by the caller: the label reader
-   asks DeepSeek first and Claude second, and decides on the phone whether the
-   first answer was good enough (domain/food-label.js checks it), so each step
-   is its own call, reserved, counted and cached on its own. */
+   with an image, one call each, reserved, counted and cached on its own. The
+   label reader asks Claude Haiku, and the phone decides whether the answer
+   holds (domain/food-label.js checks it). */
 const AI_IMG_TOKENS = 1600;   /* what one ~1600 px photo costs as input, for the estimate only */
 function aiImageParts(dataUrl) {
   const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ''));
@@ -765,31 +752,16 @@ async function aiCallImage(env, name, prompt, dataUrl, maxTokens, system, kind) 
      30 s for a step, so the phone hears the real reason, not its own timeout. */
   const timer = setTimeout(() => ctl.abort(), AI_IMG_TIMEOUT);
   try {
-    const claude = name === 'claude';
-    /* Each provider's own documented shape for an image in a message:
-       Anthropic's base64 image block, and the OpenAI-style image_url part
-       DeepSeek's chat endpoint takes. */
-    const content = claude
-      ? [{ type: 'image', source: { type: 'base64', media_type: img.type, data: img.b64 } }, { type: 'text', text: prompt }]
-      : [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: dataUrl } }];
+    /* Anthropic's documented shape for an image in a message: a base64 image block. */
+    const content = [{ type: 'image', source: { type: 'base64', media_type: img.type, data: img.b64 } }, { type: 'text', text: prompt }];
     const res = await fetch(up.url, {
       method: 'POST', signal: ctl.signal,
-      headers: claude
-        ? { 'content-type': 'application/json', 'x-api-key': env[up.key], 'anthropic-version': '2023-06-01' }
-        : { 'content-type': 'application/json', authorization: 'Bearer ' + env[up.key] },
-      body: JSON.stringify(claude
-        /* No temperature: on Claude Haiku 5.5 a non-default temperature is a
-           400 on every request ("temperature must be 1" on 2023-06-01;
-           https://platform.claude.com/docs/en/build-with-claude/thinking),
-           so the label reader's second step was refused before it read. */
-        ? Object.assign({ model, max_tokens: maxTokens, messages: [{ role: 'user', content }] }, system ? { system } : {})
-        /* DeepSeek's thinking mode is ON by default (effort high): the model
-           reasons first, and that reasoning spends max_tokens and the 25 s
-           before a word of the answer exists — a label then comes back empty
-           or not at all. Reading a table is copying, not reasoning, and the
-           phone checks the numbers itself (domain/food-label.js), so it is
-           switched off. https://api-docs.deepseek.com/guides/thinking_mode */
-        : { model, max_tokens: maxTokens, temperature: 0, thinking: { type: 'disabled' }, response_format: { type: 'json_object' }, messages: [{ role: 'user', content }] }),
+      headers: { 'content-type': 'application/json', 'x-api-key': env[up.key], 'anthropic-version': '2023-06-01' },
+      /* No temperature: on Claude Haiku 5.5 a non-default temperature is a
+         400 on every request ("temperature must be 1" on 2023-06-01;
+         https://platform.claude.com/docs/en/build-with-claude/thinking),
+         so the label reader was refused before it read. */
+      body: JSON.stringify(Object.assign({ model, max_tokens: maxTokens, messages: [{ role: 'user', content }] }, system ? { system } : {})),
     });
     if (!res.ok) {
       /* Only the status and the provider's error TYPE (a fixed code such as
@@ -801,18 +773,16 @@ async function aiCallImage(env, name, prompt, dataUrl, maxTokens, system, kind) 
       let why = '', j = null;
       try { j = await res.json(); const ty = j && j.error && j.error.type; why = typeof ty === 'string' && /^[a-z_]{1,40}$/.test(ty) ? ty : '' } catch (x) {}
       console.warn('ai image', name, model, res.status, why);
-      /* Claude's key, permission or credit fault is named (worker/ai-fault.js). */
-      const f = claude ? aiFault(res.status, j) : null;
+      /* A key, permission or credit fault is named (worker/ai-fault.js). */
+      const f = aiFault(res.status, j);
       if (f) await aiKeyAlarm(env, name, f, kind);
       throw { retry: f ? f.cls === 'busy' : res.status === 429 || res.status >= 500, status: res.status, why, key: !!f && f.cls === 'key' };
     }
     const d = await res.json();
-    if (claude) await aiKeyOk(env, name);
-    const text = claude
-      ? (((d.content || []).find(x => x.type === 'text') || {}).text || '')
-      : (((d.choices || [])[0] || {}).message || {}).content || '';
+    await aiKeyOk(env, name);
+    const text = ((d.content || []).find(x => x.type === 'text') || {}).text || '';
     const u = d.usage || {};
-    return { text: String(text || ''), tin: u.input_tokens || u.prompt_tokens || 0, tout: u.output_tokens || u.completion_tokens || 0, model, provider: name };
+    return { text: String(text || ''), tin: u.input_tokens || 0, tout: u.output_tokens || 0, model, provider: name };
   } catch (e) {
     if (e && (e.retry === false || e.status)) throw e;
     const slow = e && e.name === 'AbortError';
@@ -826,11 +796,11 @@ async function aiCallImage(env, name, prompt, dataUrl, maxTokens, system, kind) 
 async function aiAskImage(env, me, kind, name, prompt, dataUrl, opt) {
   opt = opt || {};
   if (me && !(await consentGranted(env, me.id, 'ai'))) return { off: true, reason: 'consent', provider: name };
-  /* As in aiAsk: under 16 nothing; not known to be 18, Claude only (a label
-     the phone meant for DeepSeek goes to Claude instead), with the brief. */
+  if (me && (await aiFeatOff(env, me.id, kind))) return { off: true, reason: 'consent', provider: name };
+  /* As in aiAsk: under 16 nothing; not known to be 18, the brief goes with
+     the call, nothing is shared through the cache, and the reply is screened. */
   const minor = await aiMinor(env, me);
   if (minor === 'under') return { off: true, reason: 'age', provider: name };
-  if (minor && name !== 'claude') name = 'claude';
   const L = aiLimits(env);
   if (!aiProviders(env).includes(name)) return { off: true, reason: 'unset', provider: name };
   await aiTables(env);
@@ -1030,6 +1000,22 @@ async function stateProfile(env, userId) {
   const bday = typeof p.bday === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.bday) ? p.bday : null;
   return born || bday ? { born, bday } : null;
 }
+/* On how many days the account's stored copy has food — for who may count
+   toward a shared food correction (worker/food-fix.js). Read, never kept. */
+async function stateFoodDays(env, userId) {
+  await stateTables(env);
+  const st = await readState(env, userId);
+  if (!st || !st.data) return 0;
+  let text = st.data;
+  if (st.enc === 'gzip64') {
+    const bin = atob(st.data), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    text = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  }
+  const log = ((JSON.parse(text) || {}).food || {}).log;
+  return Array.isArray(log) ? new Set(log.map(e => e && e.date).filter(Boolean)).size : 0;
+}
+const FOODFIX_DEP = { ageOf: (env, id) => accountAge(env, id, stateProfile), foodDaysOf: stateFoodDays };
 async function writeState(env, me, body) {
   const base = Number(body.base) || 0, enc = body.enc === 'gzip64' ? 'gzip64' : 'json';
   const data = typeof body.data === 'string' ? body.data : '';
@@ -1069,24 +1055,14 @@ async function writeState(env, me, body) {
 }
 
 /* ---------- bringing a program over from Hevy ----------
-   Two ways in, both read-only, both to fixed Hevy addresses — nothing in the
-   request chooses where the Worker connects (SECURITY.md: a proxy, never a
-   relay).
-
-   1. The person's own Hevy API key (Hevy → Settings → Developer, a Pro
-      feature). It is used for this one request and not stored anywhere: not in
-      D1, not in a log. We read their routine folders and routines and hand
-      them back; the browser turns them into a plan.
-   2. A shared link, hevy.com/routine/… or hevy.com/folder/…. Hevy renders those
-      pages in the browser, so the HTML a server gets is a shell with no
-      routine in it. We ask for the page three times over, each a step more
-      expensive than the last: the plain HTML (free, instant, and right on the
-      day Hevy starts server-rendering), then the same page opened in a REAL
-      browser on Cloudflare's edge, which is what finally makes the link work,
-      and from that browser's result either the embedded JSON or, failing
-      that, the page's own text — which the program reader already handles,
-      because it is exactly what a person copying the page would have pasted.
-      Only when all three come back empty do we say the link cannot be read. */
+   Official routes only (CLAUDE.md, Integrations; Ivan, 20 Dec): the person's
+   own Hevy API key (Hevy → Settings → Developer, a Pro feature), read-only,
+   to a fixed Hevy address — nothing in the request chooses where the Worker
+   connects (SECURITY.md: a proxy, never a relay). The key is used for this
+   one request and not stored anywhere: not in D1, not in a log. We read their
+   routine folders and routines and hand them back; the browser turns them
+   into a plan. Hevy's CSV export is read on the phone (data/hevy.js).
+   A share link is not read: opening Hevy's public web pages is scraping. */
 const HEVY_API = 'https://api.hevyapp.com/v1/';
 async function hevyGet(key, path) {
   const res = await fetch(HEVY_API + path, { headers: { 'api-key': key, accept: 'application/json' }, signal: AbortSignal.timeout(10000) });
@@ -1094,206 +1070,63 @@ async function hevyGet(key, path) {
   if (!res.ok) throw Object.assign(new Error('upstream'), { code: 502 });
   return res.json();
 }
+/* One request to Hevy per page, and a Worker may make only so many requests
+   while answering one (Cloudflare's subrequest limit, 50 on the free plan).
+   So a big account is read in turns: each call reads what fits, says which
+   page of routines comes next, and the phone asks again from there. Nothing
+   is cut off quietly. Hevy's pages hold at most 10 (developers.hevy.com/docs:
+   GET /v1/routines and /v1/routine_folders, pageSize "Max 10"). */
+const HEVY_PAGES = 40;
+/* A set as Hevy's API documents it for a routine (developers.hevy.com/docs,
+   Routine → exercises → sets): everything the person wrote, passed on as it
+   is — the weight, the reps or the range, the time, the distance and the
+   custom metric (steps or floors on a stair machine). */
+function hevySet(x) {
+  const num = v => (typeof v === 'number' && isFinite(v) ? v : null);
+  const rr = x.rep_range && typeof x.rep_range === 'object' ? { start: num(x.rep_range.start), end: num(x.rep_range.end) } : null;
+  return { type: x.type, reps: num(x.reps), rep_range: rr, weight_kg: num(x.weight_kg),
+    distance_meters: num(x.distance_meters), duration_seconds: num(x.duration_seconds), custom_metric: num(x.custom_metric) };
+}
 async function hevyImport(body) {
   const key = typeof body.key === 'string' ? body.key.trim() : '';
   if (!/^[A-Za-z0-9-]{20,80}$/.test(key)) return bad('Ключ Hevy виглядає не так');
+  const from = Number.isInteger(body.from) && body.from > 1 && body.from < 10000 ? body.from : 1;
   try {
     const folders = [], routines = [];
-    for (let page = 1; page <= 10; page++) {
-      const d = await hevyGet(key, 'routine_folders?page=' + page + '&pageSize=10');
+    let used = 0, foldersDone = from > 1;
+    /* the folders once, on the first turn */
+    for (let page = 1; !foldersDone && used < HEVY_PAGES - 5; page++) {
+      const d = await hevyGet(key, 'routine_folders?page=' + page + '&pageSize=10'); used++;
       (d.routine_folders || []).forEach(f => folders.push({ id: f.id, title: f.title, index: f.index }));
-      if (!d.page_count || page >= d.page_count) break;
+      if (!d.page_count || page >= d.page_count) foldersDone = true;
     }
-    for (let page = 1; page <= 30; page++) {
-      const d = await hevyGet(key, 'routines?page=' + page + '&pageSize=10');
+    let page = from, next = null;
+    for (; used < HEVY_PAGES; page++) {
+      const d = await hevyGet(key, 'routines?page=' + page + '&pageSize=10'); used++;
       (d.routines || []).forEach(r => routines.push({
         id: r.id, title: r.title, folder_id: r.folder_id, index: r.index,
         exercises: (r.exercises || []).map(e => ({
           title: e.title, exercise_template_id: e.exercise_template_id, rest_seconds: e.rest_seconds, notes: e.notes,
           superset_id: e.superset_id == null ? null : e.superset_id,   // a superset is how the day is done (audit H7)
-          sets: (e.sets || []).map(x => ({ type: x.type, reps: x.reps, rep_range: x.rep_range || null }))
+          sets: (e.sets || []).map(hevySet)
         }))
       }));
       if (!d.page_count || page >= d.page_count) break;
+      if (used >= HEVY_PAGES) next = page + 1;
     }
-    return json({ folders, routines });
+    /* folders that did not fit (over 350 of them) are said, not dropped */
+    return json({ folders, routines, next, foldersLeft: !foldersDone });
   } catch (e) {
     if (e.code === 401) return bad('Hevy не прийняв цей ключ', 401);
     return bad('Hevy зараз не відповідає. Спробуй пізніше', 502);
   }
 }
-/* Anything in a page's scripts shaped like a routine: a title and a list of
-   exercises. Works on the shell's HTML and on a rendered page alike. */
-function hevyRoutinesIn(html) {
-  const found = [];
-  const walk = (o, d) => {
-    if (!o || typeof o !== 'object' || d > 12) return;
-    if (Array.isArray(o)) { o.forEach(x => walk(x, d + 1)); return; }
-    if (Array.isArray(o.exercises) && o.exercises.length && o.exercises.every(e => e && typeof e.title === 'string'))
-      found.push({ title: o.title || o.name || '', folder_id: null, index: found.length,
-        exercises: o.exercises.map(e => ({ title: e.title, rest_seconds: e.rest_seconds, notes: e.notes,
-          sets: (e.sets || []).map(x => ({ type: x.type || x.indicator, reps: x.reps, rep_range: x.rep_range || null })) })) });
-    Object.keys(o).forEach(k => walk(o[k], d + 1));
-  };
-  /* Next.js puts it in one known place; other frameworks put it in any
-     script, so every script that looks like JSON is tried. */
-  const nd = html.match(/<script[^>]+id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
-  if (nd) { try { walk(JSON.parse(nd[1]), 0); } catch (e) {} }
-  if (!found.length) {
-    const re = /<script[^>]*>([\s\S]{40,400000}?)<\/script>/g;
-    let mm, n = 0;
-    while ((mm = re.exec(html)) && n < 40) {
-      n++;
-      const body = mm[1].trim();
-      const i = body.indexOf('{'), j = body.lastIndexOf('}');
-      if (i < 0 || j <= i) continue;
-      try { walk(JSON.parse(body.slice(i, j + 1)), 0); } catch (e) {}
-      if (found.length) break;
-    }
-  }
-  return found;
-}
-/* The page's own words, in order, the way a person who selected all and
-   copied would have them. Scripts and styles out, every tag a line break,
-   entities back to characters, blank lines collapsed. */
-function htmlText(html) {
-  return String(html || '')
-    .replace(/<(script|style|noscript|svg)[\s\S]*?<\/\1>/gi, ' ')
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/(p|div|li|tr|h[1-6]|section|article)>/gi, '\n')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#(\d+);/g, (x, n) => String.fromCharCode(+n))
-    .split('\n').map(l => l.replace(/[ \t\u00a0]+/g, ' ').trim()).filter(Boolean).join('\n');
-}
-/* The page as a real browser sees it, rendered on Cloudflare's edge.
-
-   This is the answer to "why can't you just open it in a browser": a Worker
-   has no browser, and a page whose content arrives by JavaScript is empty to
-   fetch(). Browser Rendering gives the Worker one. It is on the free plan,
-   ten minutes of browser time a day — a share page settles in two or three
-   seconds, so that is a hundred-odd imports a day, and the only person
-   importing is the one who asked.
-
-   Needs two secrets: CF_ACCOUNT_ID and CF_BROWSER_TOKEN, a token with the
-   Browser Rendering: Edit permission. Without them this returns null and the
-   old behaviour stands, which is why the sheet explaining the manual ways is
-   still there and still correct. */
-async function renderPage(env, url) {
-  const acc = env && env.CF_ACCOUNT_ID, tok = env && env.CF_BROWSER_TOKEN;
-  if (!acc || !tok) return null;
-  try {
-    const res = await fetch('https://api.cloudflare.com/client/v4/accounts/' + acc + '/browser-rendering/content', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tok },
-      body: JSON.stringify({
-        url,
-        gotoOptions: { waitUntil: 'networkidle0', timeout: 20000 },
-        /* Pictures and fonts are most of the bytes and none of the meaning,
-           and browser time is the thing being spent. */
-        rejectResourceTypes: ['image', 'media', 'font']
-      }),
-      /* The page gets 20 s inside the browser; the call itself a little more. */
-      signal: AbortSignal.timeout(30000)
-    });
-    /* 429 is the free plan's two limits: ten minutes of browser time a day,
-       and one of these calls every ten seconds. Worth telling apart from a
-       page that rendered and could not be read — one is "wait a moment",
-       the other is "this link will never work". */
-    if (res.status === 429) return { limited: true };
-    if (!res.ok) return null;
-    const d = await res.json().catch(() => null);
-    return d && d.success && typeof d.result === 'string' ? { html: d.result } : null;
-  } catch (e) { return null; }
-}
-/* What a share link says about itself without anyone opening it.
-   The page is a shell, but its head is filled in on the server for the sake
-   of link previews, and that head carries the routine's real title and how
-   many movements it holds. It is not an import, but it is true, it is free,
-   and it is enough for the screen to say "D1 / CUT MESO1 W1 / Upper Heavy,
-   11 exercises" instead of "could not read this link". */
-function hevyMeta(html) {
-  const pick = (re) => { const m = re.exec(html); return m ? m[1].trim() : ''; };
-  const dec = (t) => String(t || '')
-    .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<').replace(/&gt;/g, '>');
-  const title = dec(pick(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']*)["']/i)
-    || pick(/<title[^>]*>([^<]*)<\/title>/i));
-  const n = pick(/<meta[^>]+name=["']twitter:data2["'][^>]+content=["']([^"']*)["']/i);
-  const img = dec(pick(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']*)["']/i));
-  const count = /^\d+$/.test(n) ? +n : null;
-  if (!title && !count && !img) return null;
-  return { title, count, image: img };
-}
-
-/* The picture Hevy draws of the routine for those link previews. It is made
-   on their server, so it holds what the page would have shown — and it costs
-   no browser time, no account id and no token, which is the whole trouble
-   with the rendering path. The bytes come back through here rather than
-   being fetched by the browser directly, because the browser would be
-   refused by CORS; this is a proxy to one fixed address, not a relay. */
-async function hevyPreview(url) {
-  if (!/^https:\/\/(?:api\.)?hevyapp\.com\/[A-Za-z0-9/_-]+\.jpg$/.test(url)) return null;
-  try {
-    const res = await fetch(url, { headers: { accept: 'image/jpeg' }, signal: AbortSignal.timeout(10000) });
-    if (!res.ok) return null;
-    const buf = await res.arrayBuffer();
-    /* A preview is a couple of hundred kilobytes; anything far over that is
-       not the picture we asked for. */
-    if (!buf.byteLength || buf.byteLength > 4 * 1024 * 1024) return null;
-    const b = new Uint8Array(buf);
-    let s = '';
-    for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
-    return 'data:image/jpeg;base64,' + btoa(s);
-  } catch (e) { return null; }
-}
-
-async function hevyLink(body, env, mayRender) {
-  const m = String(body.url || '').trim().match(/^https?:\/\/(?:www\.)?hevy(?:app)?\.com\/(routine|folder|workout)\/([A-Za-z0-9_-]{4,40})\/?(?:[?#].*)?$/);
-  if (!m) return bad('Це не посилання Hevy на програму чи папку');
-  const target = 'https://hevy.com/' + m[1] + '/' + m[2];
-  /* 1. the plain HTML: free, instant, and right the day Hevy renders on the server */
-  let found = [], meta = null;
-  try {
-    const res = await fetch(target, { headers: { accept: 'text/html', 'user-agent': 'Mozilla/5.0 OVERHUMAN' }, signal: AbortSignal.timeout(10000) });
-    if (res.ok) { const html = await res.text(); found = hevyRoutinesIn(html); meta = hevyMeta(html); }
-  } catch (e) {}
-  if (found.length) return json({ folders: [], routines: found, meta: meta });
-  /* 2. the picture Hevy drew of it for link previews — free, and it needs
-     neither an account id nor a token, so it is tried before the browser
-     rather than after it. The reading is done in the browser, where the OCR
-     already lives for imported screenshots. */
-  if (meta && meta.image) {
-    const img = await hevyPreview(meta.image);
-    if (img) return json({ folders: [], routines: [], meta: meta, image: img });
-  }
-  /* 3. the same page in a real browser — paid per page, so signed in only */
-  const r = mayRender ? await renderPage(env, target) : null;
-  if (r && r.limited) return json({ unreadable: true, limited: true, meta: meta });
-  if (r && r.html) {
-    found = hevyRoutinesIn(r.html);
-    if (found.length) return json({ folders: [], routines: found, rendered: true, meta: meta });
-    /* 3. and if its data has moved somewhere this cannot see, the words on
-       the page — which is what the person would have copied by hand. */
-    const text = htmlText(r.html);
-    if (text.length > 60) return json({ folders: [], routines: [], text: text.slice(0, 40000), rendered: true, meta: meta });
-  }
-  /* `browser` says whether the rendering step was even possible: with no
-     CF_ACCOUNT_ID and CF_BROWSER_TOKEN set it never ran, and the screen
-     should say that rather than blaming the link. */
-  const canRender = !!(env && env.CF_ACCOUNT_ID && env.CF_BROWSER_TOKEN);
-  /* `signin`: the browser step exists but needs an account — the screen can
-     say "sign in and try again" instead of blaming the link. */
-  return json({ unreadable: true, rendered: !!(r && r.html), meta: meta,
-    browser: canRender && !!mayRender, signin: canRender && !mayRender });
-}
-
 /* ---------- reading a food label with a model that sees the picture ---------- */
 /* The back of a food packet, read by a model that sees the picture. The
    answer is strict JSON and is NOT trusted as it comes: the phone checks it
    (domain/food-label.js — energy against 4/4/9/2 with fibre, ranges, the
    sum of the grams, saturates under fat, sugars under carbohydrate) and asks
-   the second model, or the person, when it does not hold. Bump the version
+   the person when it does not hold. Bump the version
    when the wording changes: it is part of the cache key. */
 const AI_LABEL_V = 'label-2';
 /* The JSON object in a model's answer: the whole answer, or the span from
@@ -1515,9 +1348,6 @@ const ROUTES = checkRoutes([
 
   /* Program import from Hevy: no account needed, nothing stored. */
   { method: 'POST', path: 'import/hevy', auth: 'public', rate: 'hevy', handler: async ({ body }) => hevyImport(body) },
-  /* Rendering in a real browser costs money per page, so it runs only for a
-     signed-in person; signed out, the free steps still run. */
-  { method: 'POST', path: 'import/hevy-link', auth: 'optional', rate: 'hevy', handler: async ({ env, body, me }) => hevyLink(body, env, !!me) },
 
   /* --- pooled, anonymous research: no session on purpose, so nothing sent
      here can be tied to an account (worker/research.js) --- */
@@ -1534,6 +1364,13 @@ const ROUTES = checkRoutes([
      edge for a week because the SR tables do not change. --- */
   { method: 'GET', path: 'food/usda', auth: 'public', rate: 'usda', handler: async ({ env, url }) => usdaSearch(env, url.searchParams.get('q')) },
   { method: 'GET', path: /^food\/usda\/(.+)$/, auth: 'public', rate: 'usda', handler: async ({ env, m }) => usdaFood(env, m[1]) },
+  /* --- shared corrections of a product's numbers (worker/food-fix.js): the
+     agreed values are about products, not people, so reading them needs no
+     account, as the USDA search does not; contributing needs one, and the
+     owner alone rolls a value back by hand. --- */
+  { method: 'GET', path: 'food/fix', auth: 'public', rate: 'usda', handler: async ({ env, url }) => foodFixGet(env, url) },
+  { method: 'POST', path: 'food/fix', auth: 'user', handler: async ({ env, body, me }) => foodFixSubmit(env, me, body, FOODFIX_DEP) },
+  { method: 'POST', path: 'food/fix/rollback', auth: 'user', handler: async ({ env, body, me }) => isOwner(env, me) ? foodFixRollback(env, body) : fail('foodfix.owner', 403) },
 
   /* --- everything below needs a session --- */
 
@@ -1735,22 +1572,20 @@ const ROUTES = checkRoutes([
     return json({ text: String(r.text || '').trim(), cached: !!r.cached });
   } },
 
-  /* A photo of a nutrition declaration, read by a model. `step` 1 asks
-     DeepSeek (V4.1 Flash, which sees images), `step` 2 asks Claude Haiku —
-     the phone moves to step 2 when step 1 fails, times out, or its answer
-     does not pass the check in domain/food-label.js. Nothing else reads
-     labels any more: no Tesseract, no Workers AI. Each step is reserved,
-     counted and cached on its own (the cache key is the picture, the step
-     and the prompt version). */
+  /* A photo of a nutrition declaration, read by Claude Haiku; the phone then
+     checks the answer (domain/food-label.js). Nothing else reads labels: no
+     Tesseract, no Workers AI. There is one step; `step` 2, which a phone with
+     the older script still sends, is the same question to the same model,
+     and the cache key (the picture and the prompt version, not the step)
+     answers it from the first read for nothing. */
   { method: 'POST', path: 'food/label', auth: 'user', handler: async ({ env, body, me }) => {
     const img = String(body.image || '');
     if (!aiImageParts(img)) return bad('Очікується зображення: data:image/jpeg|png|webp у base64');
     if (img.length > 8 * 1024 * 1024) return bad('Зображення завелике', 413);
     const step = body.step === 2 ? 2 : body.step === 1 || body.step == null ? 1 : 0;
     if (!step) return bad('step: 1 або 2');
-    const name = step === 1 ? 'deepseek' : 'claude';
-    const hash = await aiHash(AI_LABEL_V + ':' + step + ':' + img);
-    const r = await aiAskImage(env, me, 'label', name, AI_LABEL_PROMPT, img, {
+    const hash = await aiHash(AI_LABEL_V + ':' + img);
+    const r = await aiAskImage(env, me, 'label', 'claude', AI_LABEL_PROMPT, img, {
       hash, maxTokens: 700,
       /* Only an answer that holds a JSON object with per100 is kept; whether
          its numbers hold is the phone's call, after it arrives. */
@@ -2274,6 +2109,10 @@ export default {
       mcpSweep(env).catch(e => console.log('mcp', e && e.message)),
       /* AI reservations nobody settled or released (worker/ai-fault.js) */
       aiSweep(env).catch(e => console.log('aisweep', e && e.message)),
+      /* food correction tokens older than 90 days (worker/food-fix.js) */
+      foodFixSweep(env).catch(e => console.log('foodfix', e && e.message)),
+      /* the periods privacy.html states, for every table that has one (worker/retention.js) */
+      retentionSweep(env, now(), { cacheDays: aiLimits(env).imgDays }).catch(e => console.log('retention', e && e.message)),
       env.DB.prepare('DELETE FROM rate_hits WHERE until < ?1').bind(now()).run().catch(() => {})
     ]));
   },

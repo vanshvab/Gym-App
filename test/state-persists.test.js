@@ -48,6 +48,14 @@ const CONTROLS=[
    do:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};setSheet();document.querySelector('#p_vis').click();document.querySelectorAll('#scrim .visopt')[1].click();CL().token=null;CL().user=null;closeSheet()",
    read:"({v:visOf(),at:ST.settings.feedVis.at>0})",
    also:x=>is(x,{v:'approve',at:true},'the getter did not read the stored choice')},
+  {name:'one AI feature, Exercise swap, switched off on its own in Settings > Access and privacy > AI (Ivan, 20 Dec: «доступи до AI мають бути… категорії, підкатегорії»)',
+   do:"go('accDet',{k:'swap'});document.querySelector('.swrow[onclick^=\"accFeatS\"]').click()",
+   read:"({on:aiFeatOn('swap'),rec:ST.settings.aiFeat.swap.on,at:ST.settings.aiFeat.swap.at>0,other:aiFeatOn('explain')})",
+   also:x=>is([x.on,x.rec,x.at,x.other],[false,false,true,true],'swap off, stored as a stamped false, the getter reading it, and the other features untouched')},
+  {name:'shared patterns answered yes in Settings > Access and privacy, a stamped decision',
+   do:"go('accDet',{k:'research'});document.querySelector('.swrow[onclick^=\"accResearchS\"]').click()",
+   read:"({on:researchOn(),v:ST.settings.research.v,at:ST.settings.research.at>0})",
+   also:x=>is(x,{on:true,v:'yes',at:true},'the getter did not read the stored yes')},
   {name:'automatic warm-up sets switched off in the profile',
    do:"setAutoWarmS('0')",
    read:"ST.settings.autoWarm"},
@@ -117,8 +125,14 @@ const CONTROLS=[
       "const c=checkWorkoutsStructure({kind:'workouts',items:[{date:'2026-03-29',title:'D1 / CUT MESO1 W1 / Upper Heavy / RIR 3',exercises:[{raw:'Bench Press (Barbell)',name:'Bench Press (Barbell)',sets:["+
       "{w:20,unit:'kg',reps:12,type:'warmup'},{w:60,unit:'kg',reps:12,type:'warmup'},{w:80,unit:'kg',reps:6,type:'normal'}]}]}]});"+
       "piGotWorkouts({value:c.value,flags:c.flags});piWkToggle(0)",
-   read:"({ai:ST.settings.aiImport,on:ST.impDraft.wdraft.items[0].on,sets:ST.impDraft.wdraft.items[0].exercises[0].sets.length,at:typeof ST.impDraft.at})",
+   /* The consent itself is the next row's: it says yes the same way, then switches it off in Settings. */
+   read:"({on:ST.impDraft.wdraft.items[0].on,sets:ST.impDraft.wdraft.items[0].exercises[0].sets.length,at:typeof ST.impDraft.at})",
    also:x=>{is(x.on,false,'the workout ticked off must be stored as false');is(x.sets,3);is(x.at,'number','the draft carries no `at`')}},
+
+  {name:'reading programs with AI, switched off in Settings > Private after it was said yes to once («program import with AI could not be turned off»)',
+   do:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};piConsentYes();setSheet();document.querySelector('#view .setpage .swrow[onclick^=\"consentAiImportS\"]').click();CL().token=null;CL().user=null;closeSheet()",
+   read:"({v:ST.settings.aiImport.v,at:ST.settings.aiImport.at>0,ok:aiImportOk()})",
+   also:x=>is(x,{v:false,at:true,ok:false},'the off is not stored as a dated false, or the getter ignores it')},
 
   {name:'the photo tips: once they have been shown in full they are folded away',
    do:"bpRulesDone()",
@@ -231,7 +245,7 @@ const CONTROLS=[
    also:x=>is(x,{s:'none',c:'none'},'the sound switched off did not come back off')},
   /* Ivan, 15 Dec: on/off for optional cards (caffeine, water); the caffeine card's gear, its switch row (20 Dec) */
   {name:'the caffeine card switched off on its gear\'s switch row',
-   do:"NAV=[];setTab('food');render();document.querySelector('#cafcard .whead .wgear:last-child').click();document.querySelector('#scrim [role=switch]').click()",
+   do:"NAV=[];setTab('food');render();cedStart('food');document.querySelector('#cafcard .ced-set').click();viewSet('cards.edit','');document.querySelector('#scrim [role=switch]').click()",
    read:"({s:ST.settings.cafCard,on:cafCardOn()})",
    also:x=>is([x.s,x.on],[false,false],'the card switched off did not come back off')},
   {name:'the water tracker and its goal',
@@ -403,6 +417,11 @@ const CONTROLS=[
   /* the new design's three switches above its tabs. Its Settings switch went on 15 Dec (Ivan:
      «Тут повинен бути просто один дизайн»); test/new-design-everyone.test.js holds that a
      stored false no longer brings the classic design back. */
+  /* hiding blocks (ui/card-edit.js): before the Food switch row below moves Food to Recipes */
+  {name:'Supplements hidden in Food\'s edit mode',
+   do:"NAV=[];TAB='food';render();document.querySelector('.ced-foot .k-btn').click();document.querySelector('[data-card=\"supp\"]').click();document.querySelector('.ced-done .k-btn').click()",
+   read:"({v:ST.settings.cards.supp,drawn:/spcard|spempty/.test(viewFood())})",
+   also:x=>is(x,{v:false,drawn:false},'the hidden card came back after a reload')},
   {name:'Sport on Bike, tapped on its switch',
    do:"NAV=[];TAB='train';render();document.querySelectorAll('.k-seg [role=tab]')[1].click()",
    read:"({v:viewOf('sport.scope',''),g:scopeOf('sport.scope',SPORT_SCOPES,'gym')})",
@@ -447,6 +466,21 @@ const CONTROLS=[
    do:"ST.settings.newDesign=true;NAV=[];TAB='health';render();const ids=[...document.querySelectorAll('#hdaystrip .ht-tile')].map(x=>x.dataset.k);ids.splice(ids.indexOf('weight'),1);ids.unshift('weight');htDrop(ids)",
    read:"({v:ST.settings.todayOrder&&ST.settings.todayOrder[0],g:healthCells()[0].k})",
    also:x=>is(x,{v:'weight',g:'weight'},'the strip did not draw the stored order')},
+  /* hiding blocks (ui/card-edit.js, Ivan 20 Dec: one gear per screen puts it into edit mode, an eye per block).
+     Each read draws the screen again after the reload and looks for the block: a getter that ignored the stored
+     answer would draw it. */
+  {name:'Body fat hidden with its eye in Health\'s edit mode, then Done',
+   do:"ST.settings.newDesign=true;NAV=[];TAB='health';render();document.querySelector('.ced-foot .k-btn').click();document.querySelector('[data-card=\"fat\"]').click();document.querySelector('.ced-done .k-btn').click()",
+   read:"({v:ST.settings.cards.fat,g:cardOn('fat'),drawn:cardBlock('fat',bodyFat(),{tab:'-'})!==''})",
+   also:x=>is(x,{v:false,g:false,drawn:false},'the hidden block came back after a reload')},
+  {name:'the Injury tile hidden in Health\'s edit mode',
+   do:"ST.settings.newDesign=true;NAV=[];TAB='health';render();document.querySelector('.ced-foot .k-btn').click();document.querySelector('#hdaystrip [data-k=\"pain\"]').click();document.querySelector('.ced-done .k-btn').click()",
+   read:"(()=>{NAV=[];TAB='health';render();const e=document.querySelector('#hdaystrip [data-k=\"pain\"]');return {v:ST.settings.cards['tpain'],drawn:!!e&&!e.classList.contains('ced-toff')}})()",
+   also:x=>is(x,{v:false,drawn:false},'the hidden tile came back after a reload')},
+  {name:'Health left in edit mode stays in edit mode',
+   do:"ST.settings.newDesign=true;NAV=[];TAB='health';render();document.querySelector('.ced-foot .k-btn').click()",
+   read:"(()=>{NAV=[];TAB='health';render();return {v:viewOf('cards.edit',''),g:cedOn('health'),eyes:document.querySelectorAll('.ced-b[data-card]').length>0}})()",
+   also:x=>is(x,{v:'health',g:true,eyes:true},'edit mode was dropped by a reload')},
   /* the crew (ui/crew-look.js): a chat's background */
   {name:'a chat background, Dusk picked in its sheet',
    do:"clBgSet('dusk');closeSheet()",
@@ -463,6 +497,20 @@ const CONTROLS=[
       "viewSet('compete.seen',addDays(weekStart(today()),-7));NAV=[{screen:'crew',params:{}}];TAB='me';go('compete');document.querySelector('.cp-more').click();CL().token=null;CL().user=null",
    read:"({v:viewOf('compete.all',''),g:cpAllOpen()})",
    also:x=>is(x,{v:'1',g:true},'the screen\'s getter did not read the stored choice')},
+  /* Share your week, the card editor (ui/screen-compete.js, Ivan, 21 Dec: «Я б дав би людині можливість редагувати, поділитися»):
+     style C, the square and the first item switched off, each tapped on the editor itself */
+  {name:'Share your week: style C, the square and one item off, tapped in the card editor',
+   do:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};CPPLANSENT=true;"+
+      "COMPETE={data:{people:[{handle:'ivan',name:'Ivan',me:true,w:[],plan:{}},{handle:'f0',name:'Masha',ava:null,me:false,w:[],plan:{}}]},busy:false,err:false};"+
+      "NAV=[{screen:'crew',params:{}},{screen:'compete',params:{}}];TAB='me';go('cpShare',{w:addDays(weekStart(today()),-7)});"+
+      "document.querySelector('.cps-st[data-st=C]').click();"+
+      "document.querySelector('#view .k-chip[onclick*=square]').click();"+
+      "document.querySelector('.cps-sw .swrow').click();"+
+      "CL().token=null;CL().user=null",
+   read:"({s:viewOf('share.cp.style',''),f:viewOf('share.cp.fmt',''),o:viewOf('share.cp.off',''),g:[cpsStyle(),cpsFmt(),cpsOff().join(',')]})",
+   also:x=>{is([x.s,x.f],['C','square'],'the stored style and format');
+     is(x.o.split(',').length,1,'exactly the one item tapped is off');
+     is(x.g,['C','square',x.o],'the editor\'s getters did not read the stored choices')}},
   /* the workout share sheet on the finish screen (ui/share-card.js): which card, which size, the photo on or off */
   {name:'Share workout: the fun-fact card in 1:1 picked in its sheet, the photo left out',
    do:"NAV=[];if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}"+

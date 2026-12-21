@@ -30,6 +30,7 @@ import { sha256Hex, sameHex, sixDigits } from './lib/crypto.js';
 import { json } from './lib/http.js';
 import { once } from './lib/db.js';
 import { garminForget } from './garmin.js';
+import { foodFixForget } from './food-fix.js';
 
 export const ERASE_TTL = 10 * 60 * 1000;      // a code works for 10 minutes
 export const ERASE_TRIES = 5;                 // wrong tries before the code burns
@@ -107,6 +108,8 @@ export const NOT_PERSONAL = {
   push_vapid: 'the server\'s own key pair for Web Push',
   mcp_clients: 'apps that registered to offer sign-in (Claude registers itself): a name and return addresses, no user id',
   schema_meta: 'which version of schema.sql the database has been brought up to (worker/schema.js): a hash and a time; no user id',
+  food_fix_shared:  'a product\'s agreed numbers per 100 g, how many agreed and the day; nothing about who (worker/food-fix.js)',
+  food_fix_pending: 'a product\'s numbers waiting for agreement under an HMAC of account and product; no user id. An erased account\'s rows are found by recomputing that HMAC (foodFixForget, below) and go in the same batch',
   research:   'anonymous pooled patterns under a code made on the phone; the server cannot link it to an account (withdrawn from the phone)',
 };
 
@@ -183,5 +186,5 @@ export async function eraseUser(env, me) {
   await env.DB.batch(ERASE.filter(([tb]) => have.has(tb)).map(([, sql]) => {
     const st = env.DB.prepare(sql);
     return /\?2/.test(sql) ? st.bind(me.id, me.email || '') : st.bind(me.id);
-  }));
+  }).concat(await foodFixForget(env, me.id)));
 }

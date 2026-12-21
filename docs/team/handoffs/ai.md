@@ -1,5 +1,27 @@
 # Handoff: ai (AI in the app)
 
+## AI routing (21 Dec 2026)
+
+AI requests go only to Anthropic («граємо безпечно, жодних штрафів»).
+
+- `worker/index.js`: `AI_UP` holds Claude alone; `AI_PROVIDERS` defaults to `claude`, and a provider it does not know
+  is filtered out. The ledger, reservations and limits are Claude's.
+- Explanations, swaps, weekly, column matching: no other Anthropic model is configured for them, so Claude down is
+  `{off}` and the feature shows its rule-made answer.
+- Import reader (`IMP_PLAN`): Haiku alone for pictures and text. Sonnet as a second step was not chosen: every part of
+  a long PDF would then count against the strong allowance (aiAsk reserves at the dearest step), and Sonnet 5.5
+  refuses `thinking:{type:'disabled'}`, which the import read needs.
+- Food label: one read by Claude Haiku. The Worker still takes `step` 2 from an old cached script and answers it from the same cache entry (the cache key is the picture and the prompt version).
+- `test/ai-hosts.test.js` guards it: every host the Worker names (comments included) known, Anthropic the only AI
+  provider, AI_UP Anthropic only, no other model API host anywhere in worker/, public/, wrangler.toml; AI_PROVIDERS,
+  every model setting and IMP_PLAN Claude only.
+- "AI fallback sent the request to a host other than Anthropic" in worker-ai, worker-label, worker-import and
+  age-16 boot the Worker with a stray unknown provider in the settings and assert every request goes to
+  api.anthropic.com; worker-supp-label the same for supplement labels.
+
+Open: `food.labelStep2` and `food.labelFail_models` ("The reading models…") stay as they were; the second step's
+wait line is not shown.
+
 ## Body-fat photo brief v3 (15 Dec 2026, branch claude/bodyai-brief on claude/age-16)
 
 Ivan: «AI-аналіз з фото треба зробити… якісні промпти, щоб воно знало, куди дивитися, що дивитися, як дивитися»,
@@ -91,5 +113,3 @@ Ivan raised the limit; AI_IMPORT_KEY was not touched.
   'reserved' after an hour.
 - Tests: `test/worker-ai-key.test.js` (fixtures `test/fixtures/anthropic-errors.json`), each defect put back.
 
-Open: with Claude's key failing, aiAsk still does not fall through to DeepSeek (a 4xx stops the chain). Falling
-through on an account fault would keep swap/draft/weekly working in such an outage — a behaviour change, Ivan's call.

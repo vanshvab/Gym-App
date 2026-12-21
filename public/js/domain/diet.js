@@ -176,7 +176,7 @@ const dietSex=x=>DIET.SEX[x==='m'||x==='f'?x:''];
    point inside it the targets are aimed at. Magnitudes only: the phase gives
    the sign. `rec` marks the one recommended for an intermediate-to-advanced
    natural lifter, and `why` is the argument for it as data.                */
-const DIET_PRESETS={
+const DIET_PRESETS={  // @source S141
   bulk:[
     {id:'slow',lo:0.06,hi:0.12,pct:0.10,weeks:16,n:'Обережний',
       cost:'Жир майже не додається, але й мʼязи можуть рости повільніше, ніж могли б. Приріст такий малий, що ваги підтвердять його не раніше ніж за місяць.',
@@ -226,7 +226,7 @@ function dietPreset(kind,id){
 }
 /* Weeks in a month, for turning a weekly share into the monthly one the
    sources quote. */
-const DIET_WK_MONTH=365.25/12/7;
+const DIET_WK_MONTH=365.25/12/7;  // @source S141
 const dietPerMonth=pct=>Math.round(pct*DIET_WK_MONTH*100)/100;
 const dietKgWeek=(pct,weight)=>Math.round(pct/100*weight*1000)/1000;
 const dietRound10=n=>Math.round(n/10)*10;

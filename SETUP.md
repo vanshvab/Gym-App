@@ -32,33 +32,15 @@ npx wrangler deploy
 Builds → Connect → цей репозиторій. Build command лишається порожнім,
 deploy command `npx wrangler deploy`.
 
-## 3. Посилання Hevy: справжній браузер для Worker'а
+## 3. Hevy: лише офіційні шляхи
 
-Сторінка спільної програми в Hevy малюється в браузері: `fetch()` з Worker'а
-отримує порожню оболонку без жодної вправи. Щоб посилання читалось, Worker
-відкриває ту саму сторінку в **справжньому браузері** на краю Cloudflare
-(Browser Rendering) і бере з результату або JSON програми, або самі слова
-сторінки — те, що людина скопіювала б руками.
-
-Це є на безкоштовному плані Workers: **10 хвилин браузерного часу на добу**,
-3 паралельні браузери. Сторінка встигає за дві-три секунди, тобто близько
-сотні імпортів на день.
-
-Треба два секрети:
-
-```
-npx wrangler secret put CF_ACCOUNT_ID
-npx wrangler secret put CF_BROWSER_TOKEN
-```
-
-- `CF_ACCOUNT_ID` — Account ID з головної сторінки Cloudflare (праворуч,
-  під списком доменів).
-- `CF_BROWSER_TOKEN` — My Profile → API Tokens → Create Token → Custom token,
-  єдине право **Browser Rendering: Edit**, Account Resources — цей акаунт.
-
-Поки їх немає, нічого не ламається: посилання просто не читається, і
-застосунок показує ті самі ручні способи, що й раніше — скопіювати текст
-сторінки, ключ API Hevy або скриншот.
+Hevy приходить у застосунок двома шляхами: ключ API Hevy самої людини
+(`/api/import/hevy`, ключ ніде не зберігається) і файл експорту CSV, який
+читається на телефоні. Посилання Hevy не відкриваються: читати сторінки сайту
+Hevy — це скрейпінг (рішення Івана, 20 грудня). Два секрети Cloudflare
+(Account ID і токен Browser Rendering), що відкривали ці сторінки в
+справжньому браузері, більше не потрібні: їх можна видалити командою
+`npx wrangler secret delete`.
 
 ## 4. Пошта
 
@@ -68,8 +50,7 @@ npx wrangler secret put RESEND_API_KEY
 # --- помічник імпорту (необовʼязково) ---------------------------------------
 # Без цих ключів маршрути відповідають {off:true}, а застосунок працює на
 # розпізнавачі, що живе на телефоні. Ключі в клієнт не потрапляють ніколи.
-npx wrangler secret put AI_IMPORT_KEY        # Claude
-npx wrangler secret put DEEPSEEK_API_KEY     # запасний
+npx wrangler secret put AI_IMPORT_KEY        # Claude — єдиний провайдер ШІ
 
 # --- база загальних продуктів USDA (необовʼязково) ---------------------------
 # Повний склад (амінокислоти, вітаміни, мінерали) на сторінці продукту.
@@ -78,9 +59,8 @@ npx wrangler secret put DEEPSEEK_API_KEY     # запасний
 npx wrangler secret put FDC_API_KEY
 
 # Порядок, моделі та стелі витрат — у wrangler.toml [vars]:
-#   AI_PROVIDERS="claude,deepseek"  AI_IMPORT_MODEL="claude-haiku-5-5"
-#   DEEPSEEK_MODEL="deepseek-flash"
-#   AI_STRONG_DAY="30" (Sonnet і сильніші, на людину за добу; Haiku і DeepSeek — без ліміту)
+#   AI_PROVIDERS="claude"  AI_IMPORT_MODEL="claude-haiku-5-5"
+#   AI_STRONG_DAY="30" (Sonnet і сильніші, на людину за добу; Haiku — без ліміту)
 #   AI_BURST_MIN="10"  AI_BURST_HOUR="120"  AI_USER_DAY_USD="2"  (захист від зловживань)
 #   AI_DAY_USD="5" (сигнал: лист на ALERT_EMAIL)  AI_DAY_USD_MAX="25" (запобіжник)
 #   Що кожна означає — SECURITY.md, «Стелі витрат».

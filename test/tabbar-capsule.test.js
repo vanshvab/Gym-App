@@ -81,6 +81,18 @@ const READ=()=>{const n=document.getElementById('tabbar'),nr=n.getBoundingClient
     ok(r.moved>=3,'only '+r.moved+' buttons slid');
     ok(r.fill&&r.fill!=='none','the live icon is not filled ('+r.fill+')');
   });
+  /* Ivan, 20 Dec, on the supplement screens: the Food pill stood beside its icon, half off it, and stayed there.
+     A second draw while the pill and the buttons were still sliding (a stacked screen opened with the tab, a sync
+     arriving) measured the live tab with the slide's transform still on it, and nothing moved afterwards to put it right. */
+  await t('the pill settles under its tab when a second draw comes during the slide (the Food pill stood beside its icon)',async function(){
+    await pg.evaluate(()=>{ST.settings.newDesign=true;save();NAV=[];TAB='health';render()});await A.settled();
+    await pg.evaluate(()=>{TAB='food';render();render()});
+    await pg.waitForTimeout(900);
+    const d=await pg.evaluate(()=>{const p=document.querySelector('#tabbar .tpill').getBoundingClientRect(),a=document.querySelector('#tabbar [aria-current="page"]').getBoundingClientRect();
+      return{l:Math.abs(p.left-a.left),w:Math.abs(p.width-a.width),n:document.querySelector('#tabbar [aria-current="page"]').dataset.tab}});
+    ok(d.n==='food','food is not live');
+    ok(d.l<1&&d.w<1,'the pill is '+Math.round(d.l)+' px off its tab and '+Math.round(d.w)+' px wider or narrower');
+  });
   /* Ivan, 11 Dec 14:27 (T-bar3): black, rounded rectangles. The pill is the text colour with the page colour on it
      (black / white in light, the inverse in dark), no glow; the panel has the kit's card corner and the pill that
      corner less its inset, so the curves run parallel. Since Ivan's area hues (14 Dec, «Можна calm», then «N1, Сланець») this holds on

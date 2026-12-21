@@ -706,7 +706,9 @@ document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){tr
 /* an id as it may ride in an inline handler: only the characters an id is made of (as screen-food.js safeId) */
 const cafSid=s=>String(s==null?'':s).replace(/[^A-Za-z0-9_-]/g,'');
 function caffeineCard(){
-  if(!cafCardOn())return'';
+  /* off: not drawn, except dimmed in Food's edit mode, where its eye brings it back (ui/card-edit.js) */
+  const ced=typeof cedOn==='function'&&cedOn('food');
+  if(!cafCardOn()&&!ced)return'';
   const d=typeof foodDay==='function'?foodDay():today(), ahead=d>today(), dq="'"+d+"'";
   const c=caffeineDay(d), L=caffeineLate(d), bed=cafBed(d), lim=CAF_EFSA.day;
   const over=c.mg>lim||c.items.some(function(x){return x.mg>CAF_EFSA.dose});
@@ -719,10 +721,12 @@ function caffeineCard(){
   const qb=function(id){const x=cafDrink(id), mg=cafDrinkMg(x);
     return'<button class="btn" aria-label="'+esc(t('food.cafAddA',{name:t(CAF_Q_KEY[id]),mg:mg}))+'" onclick="cafQuick(\''+id+'\','+dq+')"'+(ahead?' disabled':'')+'>'+
       '<span class="cafbl"><b>'+esc(t(CAF_Q_KEY[id]))+'</b><small>'+icon(CAF_ICON[id],16)+'<span class="num">'+esc(t('food.cafMg',{mg:mg}))+'</span></small></span></button>'};
-  return'<div class="card cafcard" id="cafcard">'+
+  return(ced?cedDimCard:(k,h)=>h)('caf','<div class="card cafcard" id="cafcard">'+
     '<div class="whead"><span class="cafic">'+icon('cafCup',20)+'</span><b class="wttl">'+esc(t('food.cafName'))+'</b>'+
-      '<button class="k-icon wgear" aria-label="'+esc(t('food.cafMore'))+'" onclick="cafMoreOpen()"'+(ahead?' disabled':'')+'>'+icon('plus',20)+'</button>'+
-      '<button class="k-icon wgear" aria-label="'+esc(t('food.cafSet'))+'" onclick="cafGear()">'+icon('settings',20)+'</button></div>'+
+      /* in edit mode the quick add steps aside: the head carries the card's gear and its eye */
+      (ced?'':'<button class="k-icon wgear" aria-label="'+esc(t('food.cafMore'))+'" onclick="cafMoreOpen()"'+(ahead?' disabled':'')+'>'+icon('plus',20)+'</button>')+
+      /* its settings open from the screen's edit mode (Ivan, 21 Dec: one way in per page, at the page's end) */
+      (ced?cedHidden('caf')+cedSetBtn('cafGear()',t('food.cafSet'))+cedEye('caf'):'')+'</div>'+
     '<div class="caffig" role="text" aria-label="'+esc(line+', '+status+(over?', '+t('food.cafOverShort'):'')+'. '+meta)+'">'+
       '<span class="cafnum" aria-hidden="true">'+esc(fig[0])+'<b class="num'+(over?' cafover':'')+'">'+esc(fmtNum(c.mg))+'</b>'+esc(fig[1]||'')+'</span>'+
       '<span class="cafpill '+(late?'warn':'ok')+'" aria-hidden="true">'+icon(late?'warn':'cafMoon',14)+esc(status)+'</span></div>'+
@@ -731,7 +735,7 @@ function caffeineCard(){
     /* named for what it opens, so its name stays the same whatever the day says (the meta is read with the figure) */
     '<button type="button" class="cafmeta" aria-label="'+esc(t('food.cafTitle'))+'" onclick="caffeineInfo('+dq+')"><span aria-hidden="true">'+esc(meta)+'</span>'+
       '<span class="cafmr">'+(c.items.length?esc(t(c.items.some(function(x){return x.src==='supp'})?'food.cafSources':'food.cafDrinks',{n:c.items.length})):'')+icon('fwd',14)+'</span></button>'+
-    '<div class="cafbtns">'+CAF_QUICK.map(qb).join('')+'</div></div>';
+    '<div class="cafbtns">'+CAF_QUICK.map(qb).join('')+'</div></div>','food');
 }
 const CAF_Q_KEY={espresso:'food.cafQ_espresso',coffee:'food.cafQ_coffee',energy:'food.cafQ_energy'};
 const CAF_G_KEY={coffee:'food.cafG_coffee',tea:'food.cafG_tea',soda:'food.cafG_soda'};

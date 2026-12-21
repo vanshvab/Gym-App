@@ -232,6 +232,8 @@ strings('wadv',{
   rHinge:      ['lower back', 'поперек'],
   rPush:       ['shoulders', 'плечі'],
   rPull:       ['back and arms', 'спина й руки'],
+  /* the one line under the warm-up block's target in the logger (ui/screen-train.js) */
+  line:        ["Easy cardio, then move the joints you'll train today", 'Легке кардіо й рухи в суглобах, які сьогодні працюють'],
 });
 
 /* the one question about warm-up and cool-down blocks, and its row in Settings */

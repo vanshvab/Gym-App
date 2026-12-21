@@ -127,3 +127,82 @@ Of the pictures: «Це мене влаштовує, виглядає наче �
   task, with mockups first.
 - Settings still carries `settings|seg` baseline lines for `#p_fmode` and the cycle row: two hand-drawn `.seg` that came
   over from the sheet. They can move to `uiSeg` the same way.
+
+## Show / hide optional cards (21 Dec)
+
+Ivan, 15 Dec: «ті блоки, які людям не потрібні, вони повинні мати змогу їх виключити і включити в налаштування»;
+20 Dec: «Перемикачів налаштування, щоб вимикати кофеїн, вода тощо, він теж потрібен. В роботу його пустити.»
+He approved the edit mode («Обидва окей») and, on 21 Dec, shipping it as it is now, with one gear per page later
+(«Да, давай так, напевно.»).
+
+### State
+
+- `public/js/ui/card-edit.js`: `cardOn(k)` (read-only), `cardSet(k,on)` through `save()`, the edit flag through
+  `viewOf`/`viewSet('cards.edit')` (value: the tab being edited, `''` when off). Water and caffeine keep their own
+  stored switches (`waterOn()`, `ST.settings.cafCard`); the rest is `ST.settings.cards[k]=true/false`, synced per
+  field (`['settings','cards']` in `SYNC_FIELDS`). Keys never contain a dot (`syncFlat` splits on dots):
+  `ms`, `fat`, `bp`, `rec`, `water`, `caf`, `supp`, tiles `tmeasure`, `tsore`, `tpain`, `tsleep`, `tphotos`.
+- Health and Food: a grey gear in the title row; tapping it shows an eye on every optional block and tile, a hidden
+  one dims in place with «сховано», blocks with settings keep their gear beside the eye, «Готово» is the bottom bar
+  (the tab bar steps aside). Core blocks get no control. Hidden blocks are not drawn outside edit mode.
+- Tests: `test/card-hide.test.js` (a hidden card came back after reload; records untouched), rows in
+  `test/state-persists.test.js`, `test/sync.test.js` (later answer wins, off included), sweep screens
+  `nd-health-edit` and `nd-food-edit` for the lints.
+
+### One way in per page (21 Dec, Варіант 3)
+
+- Ivan, 21 Dec: «це мала бути одна шестерня на всю сторінку, а не на кожен блок»; of three pictures, «Я в кінці
+  сторінки лишив би, мені здається», then «Да, роби.» No gear at the top or on any card: «Edit screen»
+  (`cedFoot(tab)`) is the last button of Health and Food. In edit mode Water, Caffeine, Measurements and
+  Supplements reach their settings by the word «Set up» (`cedSetBtn`, key `cards.setup`), which keeps the old
+  accessible names, so ui-inventory needed no rename. Tests that opened those settings by the card gear now go
+  through the edit mode; `test/card-hide.test.js` checks there is one way in and it is the page's last button.
+
+### Open
+
+- Not built: eyes for Sport's modes and Recipes; a Settings › «Картки» row.
+- «Готово» has one `--sp-2` more bottom inset in edit mode so Food's day card line does not sit 7 px off it at
+  664 px tall (layout-lint tight); it only holds for today's content.
+
+## Boot on Settings: «The app is updating» with «Cannot access 'APPVER' before initialization» (P0, 21 Dec)
+
+- Cause: `app.js` drew the first screen (`render()`, boot) ~70 lines above `let APPVER=''`, and
+  `viewSettings()` (`ui/screen-profile.js`) prints the version. A place restored onto Settings (Ivan was in
+  Settings → Account) read it in the temporal dead zone. `APPVER`, `SWREG`, `SWRELOADED` now sit at the top
+  of `app.js`; no other top-level `let`/`const` of `app.js` comes after the first `render()` (the other
+  scripts run whole before `app.js`, so only its own lines can be in the dead zone).
+- `brokenCode()` (`ui/shell.js`) no longer takes a dead-zone error ("before initialization",
+  "uninitialized variable", "can't access lexical declaration") for two versions loaded: the plain
+  "couldn't draw this screen" fallback with its way to the start shows instead of the update screen.
+- Regression: `test/boot-every-tab.test.js` — every tab of both designs, Settings and each section over it,
+  signed in and out, opened as the restored place after a real reload. Fails with the old order.
+- Open: headless Chrome reported the old defect as "APPVER is not defined", which `brokenCode()` still
+  counts as a version mismatch; only Safari's and Chrome's usual wording are recognised as our bug.
+
+## Access and privacy (20–21 Dec)
+
+Ivan, 20 Dec: «Треба зробити… всюди, де людина дає доступ, зручне місце, в налаштуваннях… Так само і AI»;
+«От доступ і приватність, це все роби. Все як має бути.»; of the built screens «Я ж сказав, що да, підходить.»;
+21 Dec: variant B, coloured tiles only on the area rows; Access and its rows grey.
+
+### State
+
+- #233 (e1ea10298): each AI feature on or off on its own — `ST.settings.aiFeat[k]={on,at}` (SYNC_DECISIONS
+  `settings.aiFeat.*`), the phone gate `aiFeatGate` in `api()`, the account mirror `ai.<feature>` with the Worker's
+  `aiFeatOff` in aiAsk / aiAskImage; the shared-patterns answer stamped `{v,at}`.
+- #246 (e5f72d5f3): «Усі функції AI» is the account's `ai` consent; with a recorded no, nothing leaves for any AI
+  route (`aiAllOff`, `AI_ANY_PATH`). An answer not read from the account yet is not a no.
+- #236 (86b96bd84, taken over): DeepSeek removed; merged main into it.
+- This PR: the screens `access` / `accAi` / `accDet` (`ui/screen-access.js`, `data/strings/access.js`), reached from
+  Settings › Private (`#p_access`); the shared iOS-Settings helpers `stTile` / `stRow` / `stGroup` / `stPage` in
+  `ui/shell.js` (grey tiles; `hue` only for rows that stand for an area) for the other Settings sections.
+- Reading programs with AI is ONE record: `ST.settings.aiImport {v,at}`; `aiFeatRec/aiFeatWrite('import')` read and
+  write it, mirrored as `ai.import` (coordinator, 21 Dec: «one decision, two places»). `test/import-switch-one.test.js`.
+
+### Open
+
+- The rest of Settings in the B look (Training, Food, Health & cycle sub-screens; agent a310 is mocking it).
+- Decision history keeps only the latest answer per decision (no journal).
+- Worktrees to remove when done: scratchpad `wt-acc`, `wt-acc2`, `wt-acc3`, `wt-acc4`, `wt-acc5`, `wt-gate`,
+  `wt-m233`, `wt-nodeepseek`; refs `refs/scratch/pr224`, `refs/scratch/pr233`; a `ship-pr: work in progress`
+  stash (a29d8b1c7) holding an older copy of this PR.

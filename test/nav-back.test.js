@@ -124,7 +124,7 @@ const near=(a,b)=>Math.abs(a-b)<=4;
         const bad=[];
         const rows=[['Profile','button.idsum[onclick="idSheet()"]','setId'],['My day','.daylink','day'],
           ['Theme, language, units','button.idsum[onclick="appSheet()"]','setApp'],['Notifications','button.idsum[onclick="notifSheet()"]','setNotif'],
-          [nd?'Connections':'Garmin Connect',nd?'#p_conn':'#p_garmin',nd?'connect':'garmin']].concat(nd?[]:[['Claude','#p_claude','claude']]);
+          [nd?'Connections':'Garmin Connect',nd?'#p_conn':'#p_garmin',nd?'connect':'garmin'],['Access and privacy','#p_access','access']].concat(nd?[]:[['Claude','#p_claude','claude']]);
         for(const [name,sel,scr] of rows){
           await home(nd);
           await pg.evaluate(function(){CL().token='t';CL().user={handle:'ivan',name:'Ivan'};setSheet()});await settle();
@@ -146,6 +146,28 @@ const near=(a,b)=>Math.abs(a-b)<=4;
         }
         await pg.evaluate(function(){CL().token='';CL().user=null});
         if(bad.length)throw new Error(bad.join('\n    '));
+      });
+
+      /* Settings › Access and privacy › AI › one feature, and Back three times to Settings (Ivan, 20 Dec:
+         «Повинні бути категорії, підкатегорії, все дуже зручно і якісно розбито»). */
+      await t(D+': Access and privacy → AI → a feature → Back, Back, Back to Settings',async function(){
+        await home(nd);
+        await pg.evaluate(function(){CL().token='t';CL().user={handle:'ivan',name:'Ivan'};setSheet()});await settle();
+        await clickIn('#view #p_access');
+        let w=await at();
+        eq([w.nav,w.sheet],[['settings','access'],null],'Access opened over Settings');
+        await clickIn('#view [onclick="go(\'accAi\')"]');
+        w=await at();
+        eq([w.nav,w.sheet],[['settings','access','accAi'],null],'AI opened over Access');
+        await clickIn('#view [onclick="go(\'accDet\',{k:\'swap\'})"]');
+        w=await at();
+        eq([w.nav,w.sheet],[['settings','access','accAi','accDet'],null],'Exercise swap opened over AI');
+        for(const back of [['settings','access','accAi'],['settings','access'],['settings']]){
+          await clickIn('#view .k-back');
+          w=await at();
+          eq([w.nav,w.sheet],[back,null],'Back to '+back[back.length-1]);
+        }
+        await pg.evaluate(function(){CL().token='';CL().user=null});
       });
 
       /* a short answer asked from a row stays a sheet — over the Settings screen, which never moves under it */

@@ -42,21 +42,19 @@ MAIL_FROM = "OVERHUMAN <no-reply@overhuman.app>"
 #   npx wrangler secret put RESEND_API_KEY
 
 # ---- the AI layer ----------------------------------------------------------
-# Order of providers. First one that has both its key and its model set gets
-# the question; the next takes over on 429, 5xx or a timeout. Swapping them is
-# a deploy, not an edit. A provider with no key is skipped, which is how the
-# whole layer stays optional.
-AI_PROVIDERS   = "claude,deepseek"
-# Both models live here rather than only in the dashboard: `wrangler deploy`
+# AI requests go only to Anthropic (Ivan, 20 Dec). Without its key the layer
+# is off and every feature shows its rule-made answer, which is how the whole
+# layer stays optional.
+AI_PROVIDERS   = "claude"
+# The model lives here rather than only in the dashboard: `wrangler deploy`
 # replaces the Worker's variables with this file's, so a model set only in the
 # dashboard disappears on the next deploy - and a provider whose model is
 # missing is skipped, which would have quietly demoted Claude to nothing.
 AI_IMPORT_MODEL = "claude-haiku-5-5"
-DEEPSEEK_MODEL = "deepseek-flash"
 
 # What AI may cost (worker/index.js aiLimits, worker/ai-guard.js guardLimits;
 # SECURITY.md, "Стелі витрат", explains each). Ivan's rule of 7 Dec: the light
-# models (Haiku, DeepSeek) have no allowance per person at all.
+# models (Haiku) have no allowance per person at all.
 #   AI_STRONG_DAY   calls a person a day on Sonnet and stronger models
 #   AI_BURST_JOB       parts of one import job a minute (the job is one request
 #                      for AI_BURST_MIN; every part still counts for the rest)
@@ -64,7 +62,7 @@ DEEPSEEK_MODEL = "deepseek-flash"
 #                   past a hand on a phone, far short of a script
 #   AI_USER_DAY_USD the most one account may spend in 24 h, any model: an
 #                   abuse cap only (never under $1 in code), independent of
-#                   AI_DAY_USD; $2 is hundreds of Haiku/DeepSeek scans
+#                   AI_DAY_USD; $2 is hundreds of Haiku scans
 #   AI_DAY_USD      a SIGNAL: a letter to ALERT_EMAIL at 50/80/100 %, nobody
 #                   is refused for it
 #   AI_DAY_USD_MAX  the breaker: past it in 24 h every AI call is refused
@@ -91,13 +89,15 @@ ALERT_EMAIL    = "hello@overhuman.app"
 
 # Garmin Connect (worker/garmin.js, docs/GARMIN.md). The Starter cap stays
 # under Garmin's ~1,000-user Starter limit; the owner is the only account
-# allowed the Personal API (GARMIN_PERSONAL_EMAILS). Secrets (never here): GARMIN_CLIENT_ID,
+# allowed the Personal API (GARMIN_PERSONAL_EMAILS, a secret). Secrets (never here): GARMIN_CLIENT_ID,
 # GARMIN_CLIENT_SECRET, GARMIN_TOKEN_KEY, GARMIN_WEBHOOK_SECRET.
 GARMIN_STARTER_MAX_ACTIVE_USERS = "900"
 # Accounts that may use the Personal API, comma-separated: each has its own
-# key, token and data. (GARMIN_OWNER_EMAIL, the single address before it, is
-# still read when this is unset.) The first one is the app's owner.
-GARMIN_PERSONAL_EMAILS = "vanshvab@gmail.com,masha.1506.9916@gmail.com"
+# key, token and data; the first one is the app's owner. A SECRET, not a var
+# (people's addresses stay out of the repository), in both accounts:
+#   npx wrangler secret put GARMIN_PERSONAL_EMAILS
+#   npx wrangler secret put GARMIN_PERSONAL_EMAILS --env legacy
+# Unset, it is hello@overhuman.app (worker/garmin.js garminConfig).
 # "1" records the owner's OWN pushes, de-identified, for the tests
 # (test/fixtures/garmin-push/README.md); "0" otherwise. Both environments.
 GARMIN_CAPTURE = "0"
@@ -106,10 +106,13 @@ GARMIN_CAPTURE = "0"
 GARMIN_TRAINING_ON = "0"
 # The account that acts on reports between people (worker/safety.js): sees them
 # under Friends > Reports and removes the content or dismisses the report.
-OWNER_EMAIL = "vanshvab@gmail.com"
+# A SECRET, not a var, in both accounts:
+#   npx wrangler secret put OWNER_EMAIL
+#   npx wrangler secret put OWNER_EMAIL --env legacy
+# Unset, it is hello@overhuman.app (worker/safety.js isOwner).
 
-# DEEPSEEK_API_KEY and AI_IMPORT_KEY are secrets, never vars:
-#   npx wrangler secret put DEEPSEEK_API_KEY
+# AI_IMPORT_KEY is a secret, never a var:
+#   npx wrangler secret put AI_IMPORT_KEY
 
 
 # Workers AI. A binding, not a key: nothing to put in `wrangler secret`, and
@@ -178,9 +181,8 @@ database_id = "b5d4c7bb-f0e7-4c1b-b614-1750d4afdd47"
 [env.legacy.vars]
 GOOGLE_CLIENT_ID = "907725829948-nkmid22o2fhkqs9o9jnc22s703gg5abs.apps.googleusercontent.com"
 MAIL_FROM = "OVERHUMAN <no-reply@overhuman.app>"
-AI_PROVIDERS   = "claude,deepseek"
+AI_PROVIDERS   = "claude"
 AI_IMPORT_MODEL = "claude-haiku-5-5"
-DEEPSEEK_MODEL = "deepseek-flash"
 AI_STRONG_DAY  = "30"
 AI_BURST_MIN   = "10"
 AI_BURST_HOUR  = "120"
@@ -197,13 +199,15 @@ ALERT_EMAIL    = "hello@overhuman.app"
 
 # Garmin Connect (worker/garmin.js, docs/GARMIN.md). The Starter cap stays
 # under Garmin's ~1,000-user Starter limit; the owner is the only account
-# allowed the Personal API (GARMIN_PERSONAL_EMAILS). Secrets (never here): GARMIN_CLIENT_ID,
+# allowed the Personal API (GARMIN_PERSONAL_EMAILS, a secret). Secrets (never here): GARMIN_CLIENT_ID,
 # GARMIN_CLIENT_SECRET, GARMIN_TOKEN_KEY, GARMIN_WEBHOOK_SECRET.
 GARMIN_STARTER_MAX_ACTIVE_USERS = "900"
 # Accounts that may use the Personal API, comma-separated: each has its own
-# key, token and data. (GARMIN_OWNER_EMAIL, the single address before it, is
-# still read when this is unset.) The first one is the app's owner.
-GARMIN_PERSONAL_EMAILS = "vanshvab@gmail.com,masha.1506.9916@gmail.com"
+# key, token and data; the first one is the app's owner. A SECRET, not a var
+# (people's addresses stay out of the repository), in both accounts:
+#   npx wrangler secret put GARMIN_PERSONAL_EMAILS
+#   npx wrangler secret put GARMIN_PERSONAL_EMAILS --env legacy
+# Unset, it is hello@overhuman.app (worker/garmin.js garminConfig).
 # "1" records the owner's OWN pushes, de-identified, for the tests
 # (test/fixtures/garmin-push/README.md); "0" otherwise. Both environments.
 GARMIN_CAPTURE = "0"
@@ -212,7 +216,10 @@ GARMIN_CAPTURE = "0"
 GARMIN_TRAINING_ON = "0"
 # The account that acts on reports between people (worker/safety.js): sees them
 # under Friends > Reports and removes the content or dismisses the report.
-OWNER_EMAIL = "vanshvab@gmail.com"
+# A SECRET, not a var, in both accounts:
+#   npx wrangler secret put OWNER_EMAIL
+#   npx wrangler secret put OWNER_EMAIL --env legacy
+# Unset, it is hello@overhuman.app (worker/safety.js isOwner).
 
 [env.legacy.ai]
 binding = "AI"

@@ -23,7 +23,7 @@
 
    The PDF is built here, by hand (no copyrighted guide in the repository):
    US-letter pages with a JPEG on each, prose chapters, then weeks of tables.
-   DeepSeek is stood in at the network in its own envelope and transcribes
+   Anthropic is stood in at the network in its own envelope and transcribes
    what it is sent, line by line — it sees only what the phone sent.
 
      node test/pdf-long-import.test.js                                        */
@@ -62,7 +62,7 @@ const GUIDE=guide(20);
 const WANT_DAYS=20*3;
 const WANT_ITEMS=20*3*6;
 
-/* ---------- DeepSeek, stood in: it transcribes the text it was sent ---------- */
+/* ---------- Claude, stood in: it transcribes the text it was sent ---------- */
 let SENT=[];
 function transcribe(doc){
   const days=[]; let week=0, day=null;
@@ -76,16 +76,16 @@ function transcribe(doc){
   return{kind:'program',name:days.length?'Guide':'',days,unknownText:[]};
 }
 function net(url,init){
-  if(!/deepseek\.com/.test(url))return Promise.reject(new Error('unexpected host '+url));
+  if(!/^https:\/\/api\.anthropic\.com\//.test(url))return Promise.reject(new Error('unexpected host '+url));
   const prompt=JSON.parse(init.body).messages.map(m=>typeof m.content==='string'?m.content:'').join('\n');
   const m=/"""\n([\s\S]*)\n"""/.exec(prompt), doc=m?m[1]:'';
   SENT.push(doc.length);
-  const env={choices:[{message:{content:JSON.stringify(transcribe(doc))}}],usage:{prompt_tokens:Math.ceil(prompt.length/4),completion_tokens:800}};
+  const env={content:[{type:'text',text:JSON.stringify(transcribe(doc))}],usage:{input_tokens:Math.ceil(prompt.length/4),output_tokens:800}};
   return Promise.resolve(new Response(JSON.stringify(env),{status:200,headers:{'content-type':'application/json'}}));
 }
 /* The real per-minute guard (AI_BURST_MIN 10): the parts of one import are
    one job and count as one request (Ivan, 12 Dec), so 9+ parts do not wait. */
-const KEYS={DEEPSEEK_API_KEY:'sk-ds-test',DEEPSEEK_MODEL:'deepseek-chat',AI_IMPORT_KEY:'',AI_IMPORT_MODEL:''};
+const KEYS={AI_IMPORT_KEY:'sk-ant-test',AI_IMPORT_MODEL:'claude-haiku-5-5'};
 
 async function wire(page,W){
   await page.route('**/api/**',async function(route){

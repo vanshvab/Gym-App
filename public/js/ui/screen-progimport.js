@@ -7,8 +7,10 @@
 let PIMP=null;   // {progs:[...], draft, busy, msg}
 
 /* One way in. The person does not have to know what kind of thing they
-   hold: a file is read by its type, and whatever is pasted is sorted into a
-   link, an account key or plain text. Hevy is one app among many. */
+   hold: a file is read by its type, and whatever is pasted is sorted into an
+   account key or plain text. A link is not opened (Ivan, 20 Dec): reading
+   Hevy's web pages is scraping, so Hevy comes in only by its official routes,
+   the API key in this field or its CSV export through the history import. Hevy is one app among many. */
 function viewProgImport(){
   const chip=(ic,t)=>'<span>'+icon(ic,14)+t+'</span>';
   const hero=PIMP&&PIMP.read?piReadHtml():
@@ -16,16 +18,18 @@ function viewProgImport(){
        tiles say "anything goes" before a word is read. */
     '<div class="pihero">'+
       '<div class="pifan" aria-hidden="true"><span>'+icon('camera',22)+'</span><span>'+icon('note',24)+'</span><span>'+icon('meso',22)+'</span></div>'+
-      '<b>Фото, файл чи посилання</b>'+
+      '<b>'+esc(t('imp.heroTitle'))+'</b>'+
       '<p>Розпізнаю дні, вправи, сети й повтори</p>'+
       '<button class="btn block primary" onclick="piPickFile()">'+icon('upload',18)+' Обрати файли</button>'+
       '<div class="pichips">'+chip('camera','Скриншот')+chip('note','PDF')+chip('meso','Excel · CSV')+'</div>'+
       '<div class="pisep"></div>'+
       /* the field's name is said out loud too, not only shown as a placeholder (audit D15) */
       '<div class="pipaste">'+
-        '<textarea id="pi_in" rows="1" aria-label="'+esc(tr('Посилання чи текст'))+'" placeholder="'+esc(tr('Посилання чи текст'))+'" oninput="piSense(this.value)"></textarea>'+
+        '<textarea id="pi_in" rows="1" aria-label="'+esc(t('imp.pasteLabel'))+'" placeholder="'+esc(t('imp.pasteLabel'))+'" oninput="piSense(this.value)"></textarea>'+
         '<button class="pipbtn" id="pi_go" onclick="piPasteOrRead()">'+esc(tr('Вставити'))+'</button></div>'+
       '<span id="pi_kind" class="pikind" aria-live="polite"></span>'+
+      /* where the share-link reader was: the two official ways from Hevy */
+      '<p class="muted sm">'+esc(t('imp.hevyRoutes'))+'</p>'+
     '</div>';
   /* On the kit (audit V12): its own Back, title and spacing; the reading or
      failed state stands where the card was — same place, nothing jumps. */
@@ -48,7 +52,7 @@ async function piPasteOrRead(){
 const PI_KEY=/^[A-Za-z0-9]{8}-[A-Za-z0-9]{4}-[A-Za-z0-9]{4}-[A-Za-z0-9]{4}-[A-Za-z0-9]{12}$/;
 /* The address inside a short message, which is what Hevy's Share button
    actually puts on the clipboard: "check out my routine folder on Hevy."
-   and then the link. Only for a SHORT paste — a copied routine page carries
+   and then the link — recognised only to say it is not opened. Only for a SHORT paste — a copied routine page carries
    the address too, at the end of thousands of characters, and that one is
    meant to be read as text. */
 const PI_URL=/https?:\/\/[^\s<>"']+/i;
@@ -117,14 +121,16 @@ const PI_FLAG_TXT={sets:()=>t('imp.f_sets'),reps:()=>t('imp.f_reps'),'reps-order
 function piRetry(){if(PI_LAST)piRun(PI_LAST)}
 function piByHand(){PIMP=null;NAV=NAV.filter(x=>x.screen!=='progReview'&&x.screen!=='progImport');openBuilder({name:'',kind:'custom',src:'hand',days:[]})}
 /* Sending a picture or text to the reader is the person's choice, asked
-   once and kept (settings.aiImport). */
+   once and kept (settings.aiImport, a dated decision: domain/imports.js);
+   Settings → Private turns it off and on again (aiImportS). */
 function piConsent(then){
-  if(ST.settings.aiImport===true)return then();
+  if(aiImportOk())return then();
   window.__piThen=then;
   sheet('<h3>'+esc(t('imp.consentTitle'))+'</h3><p class="muted sm">'+esc(t('imp.consentBody'))+'</p>'+
     uiStack(uiBtn(t('imp.consentYes'),'piConsentYes()','primary'),uiBtn(t('imp.consentNo'),'closeSheet()','ghost')));
 }
-function piConsentYes(){ST.settings.aiImport=true;save();closeSheet();const f=window.__piThen;window.__piThen=null;if(f)f()}
+function aiImportSet(on){ST.settings.aiImport={v:!!on,at:Date.now()};save()}
+function piConsentYes(){aiImportSet(true);closeSheet();const f=window.__piThen;window.__piThen=null;if(f)f()}
 /* job(onStep) → {kind:'program',prog} | {kind:'workouts',…}. */
 function piRun(job){
   PI_LAST=job;
@@ -193,49 +199,11 @@ async function piHevy(k){
   try{const r=await readHevyAccount(k);piState(null);piGot(r)}
   catch(e){piState(null);toast(e.status===401?'Ключ недійсний':'Немає звʼязку з Hevy',{sub:e.status===401?'Перевір ключ у налаштуваннях Hevy':'Спробуй пізніше'})}
 }
-async function piLink(u){
-  if(!/hevy\.com\//i.test(u)){toast('Це посилання не відкривається',{kind:'warn',sub:'Збережи програму як файл чи скриншот'});return}
-  piConsent(async function(){
-    piState({state:'busy',step:'prepare'});
-    let p=null;
-    try{p=await readHevyLink(u,function(st){piState({state:'busy',step:st})})}catch(e){}
-    piState(null);
-    if(p&&p.length)return piGot(p);
-    piLinkHelp(u);
-  });
-}
-/* What is left when the link cannot be read. The order is how likely each
-   one is to work RIGHT NOW, which is not the order they were in: copying a
-   page's text is five steps on a phone and was first, while a screenshot is
-   two taps and reads in about a second, and it was last.
-
-   The screenshot path needs nothing installed and no Hevy Pro. So it leads,
-   with the button that opens the picker right in the row. */
-function piLinkHelp(u){
-  sheet('<h3>'+esc(tr('Посилання напряму не читається'))+'</h3>'+
-    '<p class="muted sm" style="margin:-10px 0 16px">'+esc(tr(
-      HEVY_WHY==='limit'?'На сьогодні вичерпано браузерний час на читання посилань. Спробуй за хвилину або один із цих способів:'
-      :HEVY_WHY==='parse'?'Сторінку відкрито, але вправ у ній не вийшло розібрати. Найшвидше так:'
-      :'Сервер не може відкрити цю сторінку. Найшвидше так:'))+'</p>'+
-    /* What the link did say about itself. The head of the page carries the
-       routine's real title and how many movements it holds even when
-       nothing could be imported, and saying that is the difference between
-       "we read your link and could not get the exercises out" and "we have
-       no idea what you sent us". */
-    (HEVY_META&&(HEVY_META.title||HEVY_META.count)
-      ? '<div class="card" style="margin:-6px 0 16px;padding:12px 14px">'+
-        (HEVY_META.title?'<b class="sm">'+usr(HEVY_META.title)+'</b>':'')+
-        (HEVY_META.count?'<div class="tiny dim" style="margin-top:3px">'+HEVY_META.count+' '+esc(tr('вправ у програмі'))+'</div>':'')+
-        '</div>':'')+
-    '<div class="pihelp"><b>1</b><div><strong>'+esc(tr('Скриншот — два дотики'))+'</strong>'+
-      '<span>'+esc(t('imp.shotHow'))+'</span>'+
-      '<button class="btn sm primary" onclick="closeSheet();piPickFile()">'+esc(tr('Обрати файл'))+'</button></div></div>'+
-    '<div class="pihelp"><b>2</b><div><strong>'+esc(tr('Скопіюй текст сторінки'))+'</strong>'+
-      '<span>'+esc(tr('Відкрий посилання, дочекайся вправ, виділи все й скопіюй. Потім натисни «Вставити» тут.'))+'</span>'+
-      '<button class="btn sm" onclick="window.open(\'' + "'+esc(u).replace(/'/g,'%27')+'" + '\',\'_blank\')">'+esc(tr('Відкрити посилання'))+'</button></div></div>'+
-    '<div class="pihelp"><b>3</b><div><strong>'+esc(tr('Ключ API Hevy'))+'</strong>'+
-      '<span>'+esc(tr('Усі папки й програми за раз. Hevy → Settings → Developer, потрібен Hevy Pro. Ключ — у те саме поле.'))+'</span></div></div>'+
-    '<button class="btn block" style="margin-top:18px" onclick="closeSheet();var e=$(\'#pi_in\');if(e){e.value=\'\';piSense(\'\');e.focus()}">'+esc(tr('Зрозуміло'))+'</button>');
+/* A link is never opened (Ivan, 20 Dec): a Hevy one is answered with the
+   two official routes, any other with the ways that always work. */
+function piLink(u){
+  if(/hevy(?:app)?\.com\//i.test(u)){toast(t('imp.hevyLinkNo'),{kind:'warn',sub:t('imp.hevyRoutes')});return}
+  toast(t('imp.linkNo'),{kind:'warn',sub:t('imp.linkNoSub')});
 }
 /* What a folder gives, and where the exercises actually live. */
 function piFolderHelp(){
@@ -284,6 +252,8 @@ function piOpen(i){
   PIMP.draft.textUnread=PIMP.progs[i].textUnread||0;
   PIMP.draft.skipped=PIMP.progs[i].skipped||[];
   PIMP.draft.cover=PIMP.progs[i].cover||null;
+  /* more of a Hevy account than one import reads: said on the check */
+  PIMP.draft.hevyLeft=!!PIMP.progs[i].hevyLeft;
   piKeep();
   closeSheet();
   if(NAV.length&&NAV[NAV.length-1].screen==='progReview')render();else go('progReview');
@@ -310,6 +280,7 @@ function piDraftNow(){
 function piRowSub(it,ex){
   if(!it.on)return t('imp.off');
   const bits=[];
+  if(it.superset)bits.push(t('imp.superset',{g:it.superset}));
   const sugg=!ex&&it.how==='similar'&&it.cands&&it.cands[0]?exById(it.cands[0]):null;
   if(sugg)bits.push(t('imp.looksLike',{name:exTitle(sugg)}));
   else if(!ex&&it.prop){
@@ -318,7 +289,21 @@ function piRowSub(it,ex){
   }
   (it.flags||[]).forEach(f=>{const k=PI_FLAG_TXT[String(f).split(':')[0]];if(k)bits.push(k())});
   if(it.raw&&(ex&&exTitle(ex)!==it.raw||(it.flags||[]).length))bits.push(t('imp.readAs',{raw:it.raw}));
+  if(it.hevy&&it.hevy.length)bits.push(t('imp.inHevy',{sets:piHevySets(it.hevy)}));
   return bits.join(' · ');
+}
+/* Hevy's sets as Hevy has them, the same ones in a row counted once:
+   "W 60 kg · 10, 3 × 100 kg · 8–12". */
+function piHevySets(list){
+  const one=x=>(x.type==='warmup'?'W ':'')+[x.kg?t('imp.setKg',{n:fmtNum(x.kg)}):'',
+    x.lo?(x.hi&&x.hi!==x.lo?x.lo+'–'+x.hi:String(x.lo)):(x.reps?String(x.reps):''),
+    x.sec?t('imp.setSec',{n:fmtNum(x.sec)}):'',x.m?(x.m>=1000?t('imp.rowKm',{n:fmtNum(x.m/1000)}):t('imp.setM',{n:fmtNum(x.m)})):'',
+    x.cm?t('imp.setCustom',{n:fmtNum(x.cm)}):''].filter(Boolean).join(' · ');
+  /* the sets wrap onto more lines rather than end in "…": they are the point */
+  const out=[];
+  list.map(one).forEach(txt=>{const last=out[out.length-1];if(last&&last.txt===txt)last.n++;else out.push({txt:txt,n:1})});
+  /* one set never breaks across lines: only between sets */
+  return out.filter(g=>g.txt).map(g=>(g.n>1?g.n+' × '+g.txt:g.txt).replace(/ /g,'\u00a0').replace(/–/g,'\u2060–\u2060')).join(', ');
 }
 function piRowValue(it){
   if(it.track)return it.minutes?t('imp.rowMin',{n:it.minutes}):t('imp.rowBlock');
@@ -345,11 +330,15 @@ function viewProgReview(){
      before the days themselves (domain/program-format.js). */
   if(dr.days.some(d=>d.week!=null))parts.push(piShapeCard(dr));
   if(dr.cover)parts.push(piCoverCard(dr.cover));
+  /* What becomes of Hevy's weights, said once before the rows that show them. */
+  const items=[].concat.apply([],dr.days.map(d=>d.items));
+  if(items.some(it=>(it.hevy||[]).some(x=>x.kg)))parts.push('<p class="muted sm">'+esc(t('imp.hevyStartNote'))+'</p>');
+  if(dr.hevyLeft)parts.push('<div class="pisum warn" role="status">'+icon('warn',18,0,true)+'<span>'+esc(t('imp.hevyLeft'))+'</span></div>');
   dr.days.forEach((d,di)=>{
     const where=d.week!=null?(d.block?d.block+' · ':'')+t('imp.weekN',{n:d.week})+(d.deload?' · '+t('imp.deloadMark'):'')+' · ':'';
     parts.push(uiList(d.items.map((it,ii)=>{
       const ex=it.exId?exById(it.exId):null;
-      return uiRow({raw:true,cls:'pirow2 '+piRowState(it,ex),onclick:'piEdit('+di+','+ii+')',
+      return uiRow({raw:true,cls:'pirow2 '+piRowState(it,ex)+(it.hevy&&it.hevy.length?' wk-wrap':''),onclick:'piEdit('+di+','+ii+')',
         label:esc(ex?exTitle(ex):it.name),sub:esc(piRowSub(it,ex)),value:piRowValue(it),chev:true});
     }),where+(d.name||'')));
   });

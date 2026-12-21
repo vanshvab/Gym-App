@@ -226,6 +226,29 @@ function traces(W, who, tag) {
     ok((left.workouts || 0) === 1 && (left.user_state || 0) === 1, 'part of the account went: ' + JSON.stringify(left));
   });
 
+  /* Shared food corrections keep no account id: the pending rows carry an HMAC
+     of account and product (worker/food-fix.js). Erasing the account recomputes
+     it with the key and deletes those rows in the same batch; another person's
+     rows for the same product stay. */
+  t('an erased account’s pending food corrections go; another person’s stay', async () => {
+    const mb = mailbox();
+    const W = await boot({ env: Object.assign({ FOOD_FIX_KEY: 'test-only-key' }, MAILENV), net: mb.net });
+    W.mb = mb;
+    const a = W.user('anna'), b = W.user('bjorn');
+    [a, b].forEach(u => {
+      const data = JSON.stringify({ food: { log: [1, 2, 3].map(i => ({ id: 'e' + i, date: '2026-12-0' + i })) } });
+      W.DB.db.prepare("INSERT INTO user_state (user_id, rev, enc, parts, bytes, updated_at) VALUES (?, 1, 'json', 1, ?, 1)").run(u.id, data.length);
+      W.DB.db.prepare('INSERT INTO user_state_parts (user_id, part, data) VALUES (?, 0, ?)').run(u.id, data);
+    });
+    for (const u of [a, b]) is((await W.call('POST', 'food/fix', { product: '9300658410130', kcal: 87, p: 4.4, c: 13, f: 1.9 }, u)).data.counted, true);
+    const toks = () => W.DB.db.prepare('SELECT DISTINCT tok FROM food_fix_pending').all().map(r => r.tok);
+    is(toks().length, 2, 'two contributors pending (self-check)');
+    await W.call('POST', 'account/erase/request', {}, a);
+    is((await W.call('POST', 'account/erase', { code: W.mb.code() }, a)).status, 200);
+    is(toks().length, 1, 'her pending row is still there');
+    is(W.DB.db.prepare('SELECT COUNT(*) AS c FROM food_fix_pending').get().c, 4, 'his four numbers went too');
+  });
+
   for (const [n, f] of T) { try { await f(); console.log('PASS ' + n); pass++ } catch (e) { console.log('FAIL ' + n + ': ' + e.message); fail++ } }
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

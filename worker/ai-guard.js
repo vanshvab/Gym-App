@@ -13,7 +13,7 @@
      thing again costs nothing and counts nothing.
    - Share: one account may not spend more than AI_USER_DAY_USD in 24 hours
      (default $2, never below USER_DAY_USD_FLOOR, $1). That is hundreds of
-     label scans or table reads on Haiku/DeepSeek — no person gets near it;
+     label scans or table reads on Haiku — no person gets near it;
      it only stops one runaway client or a stolen session. In money, not in
      calls, so it scales with the model. It does NOT depend on AI_DAY_USD:
      a quarter of the signal budget ($0.125 of $0.50) was a wall a person

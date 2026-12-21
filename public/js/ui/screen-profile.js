@@ -134,7 +134,7 @@ function bwSheet(){
    sounds, who sees your workouts) is still a sheet, over the Settings screen.
    setSheet(), appSheet(), notifSheet() and idSheet() keep their names: every
    caller, including a sheet's "‹ Settings" link, now lands on the screen. */
-const SET_SCREENS=['settings','setApp','setNotif','setId'];
+const SET_SCREENS=['settings','setApp','setNotif','setId','access','accAi','accDet'];
 const setTop=()=>NAV.length?NAV[NAV.length-1].screen:null;
 function setSheet(){
   if(SHEET)closeSheet();
@@ -217,13 +217,13 @@ function viewSettings(){
     '<button class="card idsum" onclick="appSheet()"><span class="grow" style="min-width:0">'+
     '<b>'+esc(tr('Тема, мова, одиниці'))+'</b><small>'+esc(tr(thN))+' · '+(LANGUAGE()==='en'?'English':'Українська')+' · '+esc(tr('кг'))+'</small></span>'+icon('fwd',16)+'</button>';
   /* Asked only of someone it can concern; the answer is already intimate. */
-  h+=sec('Приватне')+'<div class="card setcard">'+(typeof consentRows==='function'?consentRows():'')+(typeof researchRow==='function'?researchRow():'')+
+  /* Every permission in one place (ui/screen-access.js); the switches below stay where they are too. */
+  h+=sec('Приватне')+(typeof accSettingsRow==='function'?'<div class="k-list">'+accSettingsRow()+'</div>':'')+'<div class="card setcard">'+(typeof consentRows==='function'?consentRows():'')+(typeof researchRow==='function'?researchRow():'')+
     (SEX()==='m'?'':pillRow('Менструальний цикл',[['1','Є цикл'],['0','Немає циклу']],cycleAsked()?(hasCycle()?'1':'0'):'','setCycleS'))+
     (SEX()!=='m'&&hasCycle()&&typeof cycleWhereNote==='function'?'<p class="tiny dim" style="margin:8px 0 0">'+esc(cycleWhereNote())+'</p>'+cycleSettingsLink():'')+'</div>';
-  if(signedIn())h+='<button class="btn block ghost danger" style="margin-top:22px" onclick="signOutAsk()">'+esc(tr('Вийти з акаунта'))+'</button>';
-  /* Deleting the account sits right under signing out, where App Store review
-     and a person both look for it (ui/screen-erase.js). */
-  if(signedIn())h+='<button class="btn block ghost danger" style="margin-top:8px" onclick="eraseAsk()">'+esc(t('account.del'))+'</button>';
+  /* Signing out and deleting the account live in one place only, the Profile screen this page opens
+     with (viewSetId; Ivan, 21 Dec: «sign out і delete аккаунт повинен бути лише в одному місці … в кабінеті
+     в профайлі»). test/account-one-place.test.js holds it. */
   /* Which build is running, so "is it updated?" has an answer on the phone. */
   h+='<p class="tiny dim center" style="margin:22px 0 4px">OVERHUMAN · <span id="appver">'+esc(APPVER?APPVER.replace('overhuman-',''):'…')+'</span></p>';
   /* one block, so the sections keep the spacing they had (.setsec), not the kit's gap between every row */
@@ -392,7 +392,7 @@ function logBW(){
    the year of birth (age is worked out from it, so it moves on its own) is
    changed only on request. Locked lines say so and say why, rather than
    just refusing the tap. */
-const NAME_EVERY=182, SUPPORT_MAIL='vanshvab@gmail.com';
+const NAME_EVERY=182, SUPPORT_MAIL='hello@overhuman.app';
 function nameFreeFrom(){const a=ST.profile.nameAt;return a?addDays(a,NAME_EVERY):null}
 function nameLocked(){const f=nameFreeFrom();return!!(f&&f>today())}
 function meIdentity(keep){
@@ -500,7 +500,10 @@ function viewSetId(keep){
     '<div id="avamod" aria-live="polite">'+(typeof avaModLine==='function'?avaModLine():'')+'</div>'+
     meIdentity(keep)+
     '<button class="btn block primary holds" id="p_save" style="margin-top:12px" hidden onclick="saveProfile()">'+esc(tr('Зберегти зміни'))+'</button>'+
-    (signedIn()?'<button class="btn block ghost danger" style="margin-top:12px" onclick="signOutAsk()">'+esc(tr('Вийти з акаунта'))+'</button>':'')+'</div>'});
+    (signedIn()?'<button class="btn block ghost danger" style="margin-top:12px" onclick="signOutAsk()">'+esc(tr('Вийти з акаунта'))+'</button>'+
+      /* Deleting the account sits right under signing out, the one place for both (Ivan, 21 Dec), where
+         App Store review and a person both look for it: Settings → Profile (ui/screen-erase.js). */
+      '<button class="btn block ghost danger" style="margin-top:8px" onclick="eraseAsk()">'+esc(t('account.del'))+'</button>':'')+'</div>'});
 }
 /* After the Profile screen is drawn: the save button follows the fields, and the form keeps its draft. */
 function idWire(){

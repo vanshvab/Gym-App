@@ -159,7 +159,7 @@ CREATE TABLE IF NOT EXISTS ai_calls (
   tok_out INTEGER,
   usd REAL,
   -- 'strong' (Sonnet, Opus and up: a generous allowance a day) or 'light'
-  -- (Haiku, DeepSeek: none) — worker/index.js aiTier
+  -- (Haiku: none) — worker/index.js aiTier
   tier TEXT,
   -- the job a call belongs to (one PDF import read in parts): the per-minute
   -- guard counts a job once — worker/ai-guard.js aiGuard
@@ -579,6 +579,27 @@ CREATE TABLE IF NOT EXISTS chat_perms (
   PRIMARY KEY (asker_id, owner_id)
 );
 CREATE INDEX IF NOT EXISTS idx_chat_perms_owner ON chat_perms(owner_id, status);
+
+-- Shared corrections of a product's numbers (worker/food-fix.js; rules in
+-- public/js/domain/food-crowd.js). Nothing here names a person: `tok` is an
+-- HMAC of account and product under a Worker secret, deleted when the value is
+-- decided, after 90 days, or when the account is erased; `day` is a date only.
+CREATE TABLE IF NOT EXISTS food_fix_pending (
+  product   TEXT NOT NULL,
+  nutrient  TEXT NOT NULL,
+  value     REAL NOT NULL,
+  tok       TEXT NOT NULL,
+  day       TEXT NOT NULL,
+  PRIMARY KEY (product, nutrient, tok)
+);
+CREATE TABLE IF NOT EXISTS food_fix_shared (
+  product   TEXT NOT NULL,
+  nutrient  TEXT NOT NULL,
+  value     REAL NOT NULL,
+  n         INTEGER NOT NULL,
+  day       TEXT NOT NULL,
+  PRIMARY KEY (product, nutrient)
+);
 
 -- Which version of this file the database has been brought up to
 -- (worker/schema.js). The Worker applies this file to its own database on the

@@ -98,8 +98,12 @@ async function run(lang){
       const x=o.first.text;
       ok(lang==='uk'?/вага[\s\S]*щоденник їжі[\s\S]*Cloudflare[\s\S]*Цикл[\s\S]*Вимкнути/.test(x):/weight[\s\S]*food diary[\s\S]*Cloudflare[\s\S]*cycle[\s\S]*turn it off/.test(x),x);
     });
-    t(L+'the AI question names who receives it, including DeepSeek in China',function(){
-      ok(/Anthropic/.test(o.second.text)&&/DeepSeek/.test(o.second.text)&&(lang==='uk'?/Китай/:/China/).test(o.second.text),o.second.text);
+    /* The question names who receives the data: Anthropic and no one else. */
+    t(L+'the AI question names who receives it: Anthropic, and no one else',function(){
+      ok(/Anthropic/.test(o.second.text)&&(lang==='uk'?/нікому більше/:/no one else/).test(o.second.text),o.second.text);
+      /* the recipient named is Anthropic alone: nothing but it between "to whom" and "no one else" */
+      const who=(lang==='uk'?/Кому:\s*([^\n]*?),?\s*і нікому більше/:/To whom:\s*([^\n]*?),?\s*and no one else/).exec(o.second.text);
+      ok(who,o.second.text);is(who[1],lang==='uk'?'Anthropic (Claude, США)':'Anthropic (Claude, USA)','the recipients:');
     });
     t(L+'"only on this phone": not one push, no copy on the server; both answers kept there',function(){
       is(o.pushedWithout,0);is(o.copyWithout,0);is(o.server,[{kind:'ai',granted:1},{kind:'sync',granted:0}]);

@@ -97,6 +97,7 @@ strings('food',{
   winTraining:    ['Around training', 'Навколо тренування'],
   winPlan:        ['On the meal plan', 'За планом прийомів'],
   winBed:         ['Before sleep', 'Перед сном'],
+  winKey:         ['What the colours mean', 'Що означають кольори'],
   viewLabel:      ['Diary view', 'Вигляд щоденника'],
   viewHours:      ['By hour', 'По годинах'],
   viewMeals:      ['By meal', 'По прийомах'],
@@ -378,7 +379,16 @@ strings('food',{
   cleanDelete:  ['Delete the day’s entries', 'Видалити записи дня'],
   cleanCount:   ['This is the whole day — count it', 'Це повний день — рахувати'],
   cleanFix:     ['Complete the food', 'Доповнити продукт'],
-  fixNote:      ['Per 100 g, as on the label. The numbers you add are yours only.', 'На 100 г, як на етикетці. Числа, які ти додаси, — лише твої.'],
+  fixNote:      ['Per 100 g, as on the label. Your numbers apply to you at once.', 'На 100 г, як на етикетці. Твої числа діють для тебе одразу.'],
+  /* shared corrections (domain/food-crowd.js): the caption near Save, the
+     quiet line on a food whose number others confirmed, and its (i) */
+  fixHelps:     ['Your fix also helps others once it’s confirmed.', 'Твоє виправлення допоможе й іншим, коли його підтвердять.'],
+  fixShared:    ['{what} confirmed by the community', '{what}: уточнено спільнотою'],
+  fixSharedT:   ['Confirmed by the community', 'Уточнено спільнотою'],
+  fixSharedP:   ['Several people entered this number from the label on their own, and it matches the calories. Nobody, us included, can see who.',
+                 'Кілька людей незалежно ввели це число з етикетки, і воно сходиться з калоріями. Хто саме — не бачить ніхто, навіть ми.'],
+  fixSharedFix: ['Correct it', 'Виправити'],
+  fixSharedSub: ['If your pack says otherwise', 'Якщо на твоїй упаковці інакше'],
   fixMissing:   ['Missing: {what}', 'Бракує: {what}'],
   fixKcal:      ['Enter the calories', 'Вкажи калорії'],
   fixSaved:     ['Food completed', 'Продукт доповнено'],
@@ -489,6 +499,9 @@ strings('food',{
      (claude/qa/algo-audit-nutrition.md, N10). */
   ciDiff:       ['Measured expenditure differs from the plan by {gap} kcal.', 'Виміряні витрати відрізняються від плану на {gap} ккал.'],
   ciFirstT:     ['First measurement', 'Перший вимір'],
+  /* the toast after "Accept": what really happened (audit B1) */
+  ciUpdated:    ['Targets updated', 'Цілі оновлено'],
+  ciKeptMine:   ['Measurement saved. Your own targets stay as they are.', 'Вимір збережено. Твої цілі лишаються без змін.'],
   ciFirst:      ['There is no earlier plan, so the measured expenditure is taken as it is. From now on each new measurement moves it only part of the way.',
                  'Попереднього плану немає: беру виміряні витрати як є. Далі кожен новий вимір зсуватиме їх лише частково.'],
   ciStaleT:     ['The old plan was dropped', 'Старий план відкинуто'],

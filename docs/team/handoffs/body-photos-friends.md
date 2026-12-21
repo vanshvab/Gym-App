@@ -155,3 +155,33 @@
   (today: a row in `mod_actions`). The friend profile's and the chat header's ⋯ still call `safMore` directly. The owner's
   queue lists one card per reporter, not one per reported thing. The notice is asked for when the crew opens, not
   at app start. Account erasure removes `mod_actions`, so a banned person who erases and signs up again starts clean.
+
+## 20 Dec — consent switches reach where the decision is kept
+
+- Body fat from photos: Agree / ⋯ → Turn off now also write the account's `bodyai` consent (`bfaiTell`,
+  `consentSet('bodyai', …)`); `consentLoad` reads `bodyai`; `bfaiConsentSettle` at start settles the phone and the
+  account by the later answer (a phone turned off before the fix tells the account; an off on another device
+  switches this phone off). A grant on the account never switches a phone on by itself.
+- Program import with AI (import zone, cross-zone by the coordinator's ticket): `settings.aiImport` is now `{v, at}` in
+  SYNC_DECISIONS, the old `true` is dated in `normalizeAiImport()` where the state arrives (the field's own stamp, or 1),
+  and Settings → Private has the switch «Read programs with AI» (Ivan, 20 Dec: «це те, про що я просив»).
+- Tests: `test/consent-withdraw.test.js`; rows in state-persists and reads-dont-write; one ui-inventory key.
+- Open: `screen-body.js`'s "Body fat from photos" row reads `bfAiOn` alone (it follows once the settle has run).
+
+## 21 Dec — Share your week: the card editor
+
+- Ivan, 21 Dec: «Дуже погано і не професійно з share» (Competition → Share sent one bare line), then «Я б дав би
+  людині можливість редагувати, поділитися»: keep B, refine A and C, «B можна теж трошки покращити», «Пробуй.»
+- Share under the week result opens the screen `cpShare` (`viewCpShare`, `ui/screen-compete.js`): a live preview,
+  style B Number (default) / A Ring / C Poster, Story / Post / Square (`SHARE_FMT`), six switches (rank, sets,
+  workouts, vs usual, records, dates; only those with a value). Choices: `share.cp.style`, `share.cp.fmt`,
+  `share.cp.off` (view keys, `state-persists` row). Share sends one PNG plus words (percent, place, link); with no
+  system share sheet the PNG downloads and the words go to the clipboard. Only the sharer's own week; never a friend.
+- Painting: `shareCompeteCanvas` in `ui/share-card.js` (one painter per style, laid out by measuring first).
+  Text is placed by its ink, so the outer padding is exact; `L.boxes` keeps every text's ink box per block, and
+  `test/share-card.test.js` holds 3 styles × 3 shapes × 8 switch sets × 5 edge weeks for frame, cut, overlap and
+  foot/head position. `test/compete-share.test.js`: the regression ("Share from Competition sent bare text"), Back,
+  and on SE / 13 / Pro Max × dark / light × every shape 44 px switches and an uncropped preview.
+- Cross-zone: one route line in `app.js` (coordinator's leave); `.cp-acts` buttons wrap instead of squeezing.
+- Open: `test/strings.test.js` strips block comments by a regex that also matches `/*` inside a string (share-card's
+  file input took `'image/'+'*'` for that) — the test's owner may want a real tokenizer.

@@ -136,6 +136,7 @@ function vvSync(){
   kitFit();
   if(sheetGlide)sheetGlide();
   if(kb)requestAnimationFrame(kbReveal);
+  tabLag();
 }
 /* A field on the screen that the bottom bar covers while the keyboard is up rises just enough to be
    seen above the bar, 8 px clear — the smallest scroll, as iOS brings a field above the keyboard.
@@ -149,6 +150,40 @@ function kbReveal(){
   if(!bar||bar.contains(f)||!bar.offsetHeight)return;   // an empty bar is not drawn and covers nothing
   const d=f.getBoundingClientRect().bottom-(bar.getBoundingClientRect().top-KB_CLEAR);
   if(d>0.5)window.scrollBy(0,d);
+}
+/* The tab bar hung in the middle of the screen after returning to the app, then dropped by itself (Ivan, 21 Dec:
+   «Часом коли заходжу в апку меню зависає», «А потім падає»). The home-screen app shrinks its window with the
+   keyboard; brought back after one, iOS hands the page that short window for a while with no field focused and no
+   keyboard, so the bar on the window's bottom edge is drawn where the keyboard's top was, until iOS gives the height
+   back. Here the bar's own bottom (its layout box, not its slide) is compared with the bottom of the screen — the
+   window, the visible part, and on an iPhone home-screen app held upright the screen itself — and the bar is moved
+   down by what is missing, before the frame is drawn. While it is moved, it is read again every frame, so the
+   moment iOS gives the height back it is taken away again, never added twice. Everything else that stands on the
+   bottom edge reads the same --tblag (index.html: the island, the workout bar, the food pick bar, a screen's bottom
+   bar), and a screen with a bottom bar fills down to the same bottom (kitFit). */
+let TBLAG=0, TBLAGF=0;
+/* The bottom of the screen in the page's coordinates: the window, the visible part, and where only iOS sets
+   navigator.standalone, its home-screen app held upright, which fills the whole screen. */
+function vvFloor(){
+  const vv=window.visualViewport, sc=window.screen;
+  let floor=Math.max(window.innerHeight,vv?Math.round(vv.offsetTop+vv.height):0);
+  if(navigator.standalone===true&&sc&&sc.width===window.innerWidth&&sc.height-floor>KB_MIN)floor=sc.height;
+  return floor;
+}
+function tabLag(){
+  if(typeof document==='undefined')return;
+  const r=document.documentElement, bar=document.getElementById('tabbar');
+  let lag=0;
+  if(!document.hidden&&!r.classList.contains('kb')){
+    /* The bar's own bottom where it is shown; with it hidden (a screen without it, the first run), the window's. */
+    const shown=bar&&getComputedStyle(bar).display!=='none';
+    const gap=vvFloor()-(shown?bar.offsetTop+bar.offsetHeight:window.innerHeight);
+    lag=gap>1?Math.round(gap):0;
+  }
+  if(lag!==TBLAG){TBLAG=lag;r.style.setProperty('--tblag',lag+'px');kitFit();
+    const isl=document.getElementById('island');if(isl&&typeof toastFit==='function')toastFit(isl)}
+  cancelAnimationFrame(TBLAGF);
+  if(lag)TBLAGF=requestAnimationFrame(tabLag);
 }
 /* The glide back as the keyboard goes: from where the scroller is to where it may now be, in
    300 ms easing out, then `done` gives the held room back. With reduce-motion it lands at once. */
@@ -224,7 +259,8 @@ function kitFit(){
   /* The visible height only while the keyboard is up; otherwise the window's,
      which a scroll does not change — the visible height moves with Safari's
      toolbar on every frame of one, and the screen's height went with it. */
-  const vh=(pad?window.innerHeight:window.visualViewport&&document.documentElement.classList.contains('kb')?window.visualViewport.height:window.innerHeight)||0;
+  /* Without the keyboard, down to the screen's bottom (vvFloor): a window iOS left short on return is not the page's end. */
+  const vh=(pad?window.innerHeight:window.visualViewport&&document.documentElement.classList.contains('kb')?window.visualViewport.height:vvFloor())||0;
   ks.forEach(function(k){
     /* Measured as it stands and written only when it differs: clearing it
        first shortened the page for a moment, and a page scrolled near its end
@@ -349,10 +385,10 @@ function uiSeg(o){
   const sid='seg-'+String(o.id||o.key||'x').replace(/[^\w-]/g,'_');
   const tap=function(v){return o.act?String(o.act).replace(/\{v\}/g,"'"+v+"'"):"scopeSet('"+o.key+"','"+v+"','"+o.cur+"')"};
   return'<div class="k-seg'+(o.pin?' k-segbar k-glass':'')+'"><div class="k-segstrip" id="'+sid+'">'+
-    '<div class="k-segrow" role="tablist" aria-label="'+esc(o.label||'')+'">'+
+    '<div class="k-segrow" role="tablist" aria-label="'+esc(o.label||'')+'" data-cur="'+uiAttr(o.cur==null?'':o.cur)+'">'+
     (ci>=0?'<span class="k-segpill" style="grid-column:'+(ci+1)+'" aria-hidden="true"></span>':'')+
     items.map(function(it,i){const on=i===ci;
-      return'<button type="button" role="tab" data-i="'+i+'" style="grid-column:'+(i+1)+'" aria-selected="'+on+'" onclick="'+uiAttr(tap(it[0]))+'">'+
+      return'<button type="button" role="tab" data-i="'+i+'" data-v="'+uiAttr(it[0])+'" style="grid-column:'+(i+1)+'" aria-selected="'+on+'" onclick="'+uiAttr(tap(it[0]))+'">'+
         (it[2]?'<span class="k-sic" aria-hidden="true">'+icon(it[2],18,0,on)+'</span>':'')+'<span class="k-slb">'+esc(it[1])+'</span></button>'}).join('')+
     '</div></div></div>';
 }
@@ -432,6 +468,11 @@ const SCOPEY={};                          // the scroll of each mode, for this v
 function scopeSet(key,val,was){
   if(val===was)return;
   SCOPEY[key+':'+was]=window.scrollY;
+  /* The page slides in from the side the pill moves to, as between two tabs (ui/transition.js ntScope; Ivan,
+     21 Dec: «має бути подібна логіка, як і знизу, з подібною анімацією, з між блоками»). */
+  const e=typeof window!=='undefined'?window.event:null, b=e&&e.target&&e.target.closest&&e.target.closest('.k-segrow>button');
+  const on=b&&b.parentNode.querySelector('button[aria-selected="true"]');
+  if(on&&typeof ntScope==='function')ntScope(+b.getAttribute('data-i')>+on.getAttribute('data-i')?1:-1);
   viewSet(key,val);render();
   window.scrollTo(0,SCOPEY[key+':'+val]||0);
 }
@@ -501,7 +542,7 @@ function segSettle(root){
       if(from&&!calm&&pill&&pill.animate&&from.i>=0&&from.i!==i){
         const old=s.querySelector('.k-segrow>button[data-i="'+from.i+'"]');
         if(old){s.classList.add('moving');
-          const a=pill.animate([{transform:'translateX('+(old.offsetLeft-l)+'px)'},{transform:'none'}],{duration:460,easing:'cubic-bezier(.34,1.3,.5,1)'});
+          const a=pill.animate([{transform:'translateX('+(old.offsetLeft-l)+'px)'},{transform:'none'}],PILL_SPRING);   // the tab bar's own spring (ui/tabs.js)
           const done=function(){s.classList.remove('moving')};a.onfinish=done;a.oncancel=done}
       }
     }

@@ -1,8 +1,13 @@
 /* OVERHUMAN — strings: bringing a program or workouts in (ui/screen-progimport.js).
    English first, Ukrainian beside it (core/lang.js). */
 strings('imp',{
-  shotHow:      ['Take a screenshot of the program in Hevy (or Share → Save as Image) and give it here. Several days can go in at once.',
-                 'Зроби скриншот програми в Hevy (або Share → Save as Image) і дай його сюди. Можна кілька днів одразу.'],
+  heroTitle:    ['Photo, file or text', 'Фото, файл чи текст'],
+  pasteLabel:   ['Text or Hevy API key', 'Текст чи ключ API Hevy'],
+  hevyRoutes:   ['From Hevy: paste your API key here, or add its CSV export under history below.',
+                 'З Hevy: сюди можна вставити ключ API або додати його експорт CSV в історії нижче.'],
+  hevyLinkNo:   ['Hevy links aren\'t opened', 'Посилання Hevy не відкриваються'],
+  linkNo:       ['This link can\'t be opened', 'Це посилання не відкривається'],
+  linkNoSub:    ['Save the program as a file or a screenshot', 'Збережи програму як файл чи скриншот'],
   wkBatch:      ['Workouts from a photo or text','Тренування з фото чи тексту'],
   wkSession:    ['Imported workout','Імпортоване тренування'],
   wkTitle:      ['Check the workouts','Перевір тренування'],
@@ -75,8 +80,8 @@ strings('imp',{
   byHand:       ['Build by hand','Скласти вручну'],
   /* consent, once */
   consentTitle: ['Read it with AI?','Прочитати за допомогою AI?'],
-  consentBody:  ['To read a picture or text, it is sent to our server and read by an AI model (DeepSeek; Claude if that fails). The model only copies what is written; it learns nothing about you. The result is kept for 30 days so the same file is not read twice.',
-                 'Щоб прочитати фото чи текст, його надсилають на наш сервер, і AI-модель (DeepSeek; якщо не вийде — Claude) переписує те, що там написано. Більше вона нічого про тебе не дізнається. Результат зберігається 30 днів, щоб той самий файл не читати двічі.'],
+  consentBody:  ['To read a picture or text, it is sent to our server and read by an AI model (Claude, by Anthropic). The model only copies what is written; it learns nothing about you. The result is kept for 30 days so the same file is not read twice.',
+                 'Щоб прочитати фото чи текст, його надсилають на наш сервер, і AI-модель (Claude від Anthropic) переписує те, що там написано. Більше вона нічого про тебе не дізнається. Результат зберігається 30 днів, щоб той самий файл не читати двічі.'],
   consentYes:   ['Read with AI','Читати з AI'],
   consentNo:    ['Not now','Не зараз'],
   /* the check */
@@ -126,8 +131,35 @@ strings('imp',{
   unskip:       ['Carry this over','Переносити цю вправу'],
   added:        {en:{one:'{n} new exercise added',other:'{n} new exercises added'},uk:{one:'Додано {n} нову вправу',few:'Додано {n} нові вправи',many:'Додано {n} нових вправ',other:'Додано {n} нової вправи'}},
   /* a workout file (data/hevy.js) */
+  superset:     ['Superset {g}', 'Суперсет {g}'],
+  inHevy:       ['In Hevy: {sets}', 'У Hevy: {sets}'],
+  setKg:        ['{n} kg', '{n} кг'],
+  setSec:       ['{n} s', '{n} с'],
+  setM:         ['{n} m', '{n} м'],
+  setCustom:    ['{n} steps or floors', '{n} кроків чи поверхів'],
+  hevyStartNote:['Hevy\'s weights become starting weights: the first workout opens with them. After that, the weights you log here take over.',
+                 'Вага з Hevy стане стартовою: з неї почнеться перше тренування. Далі рахується вага, яку записуєш тут.'],
+  startHint:    ['Starting weight from the imported program', 'Стартова вага з перенесеної програми'],
+  hevyLeft:     ['Not everything came across: Hevy has more routines than one import can read.',
+                 'Перенесено не все: у Hevy більше програм, ніж може прочитати один імпорт.'],
   noWeightCol:  ['The file names a weight column, "{col}", that is not in it. Nothing was imported, so no set is stored as 0 kg.',
                  'Файл називає стовпець ваги «{col}», якого в ньому немає. Нічого не імпортовано, тож жоден сет не записано як 0 кг.'],
   wkUpdated:    {en:{one:'{n} workout in the file differs from the copy here, so it was updated from the file. Undo puts it back as it was.',other:'{n} workouts in the file differ from the copies here, so they were updated from the file. Undo puts them back as they were.'},
                  uk:{one:'{n} тренування у файлі відрізняється від того, що тут, тож його оновлено з файла. Скасування поверне як було.',few:'{n} тренування у файлі відрізняються від тих, що тут, тож їх оновлено з файла. Скасування поверне як було.',many:'{n} тренувань у файлі відрізняються від тих, що тут, тож їх оновлено з файла. Скасування поверне як було.',other:'{n} тренування у файлі відрізняється від того, що тут, тож його оновлено з файла. Скасування поверне як було.'}},
+  /* a workbook in Import files (MacroFactor's export is one; Ivan, 21 Dec) */
+  bookHint:     ['Spreadsheet workbooks too. MacroFactor: {path}, then pick the file it makes.',
+                 'Книги електронних таблиць теж. MacroFactor: {path}, і обери файл, який він зробить.'],
+  bookReading:  ['Reading the workbook {name}','Читаю книгу {name}'],
+  bookBad:      ["the workbook can't be opened — it may be damaged, or protected with a password","книгу не вдається відкрити — можливо, вона пошкоджена або захищена паролем"],
+  bookEmpty:    ['the workbook has no sheet with a header row and data under it','у книзі немає аркуша з рядком заголовків і даними під ним'],
+  leftTitle:    ['Not taken from {name}','Не беру з {name}'],
+  /* {sheet} and {cols} are MacroFactor's own sheet and column names, quoted as the file has them */
+  left_micro:   {en:{one:'{sheet}: fibre and alcohol are taken; {n} other column is not kept.',other:'{sheet}: fibre and alcohol are taken; {n} other columns are not kept.'},
+                 uk:{one:'{sheet}: клітковину й алкоголь беру; ще {n} стовпець не зберігаю.',few:'{sheet}: клітковину й алкоголь беру; ще {n} стовпці не зберігаю.',many:'{sheet}: клітковину й алкоголь беру; ще {n} стовпців не зберігаю.',other:'{sheet}: клітковину й алкоголь беру; ще {n} стовпця не зберігаю.'}},
+  left_tape:    ['{sheet}: {cols} — the app does not measure these.','{sheet}: {cols} — застосунок таких замірів не веде.'],
+  left_trend:   ["{sheet}: MacroFactor's smoothing of your weigh-ins. The app draws its own trend from the same weigh-ins.",
+                 '{sheet}: згладжена MacroFactor вага. Застосунок рахує свій тренд із тих самих зважувань.'],
+  left_tdee:    ["{sheet}: MacroFactor's estimate. The app measures your own from what you eat and how your weight moves.",
+                 '{sheet}: оцінка MacroFactor. Застосунок вимірює твої витрати за тим, що ти їси і як рухається вага.'],
+  left_steps:   ["{sheet}: the app does not keep steps yet.",'{sheet}: кроків застосунок поки не зберігає.'],
 });

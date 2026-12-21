@@ -1,5 +1,22 @@
 # 🎨 Design Lead — kit and layout (14 Dec 2026, night)
 
+
+## Mode switches in colour — variant B (21 Dec 2026)
+Ivan, 21 Dec: «вони візуально непримітні. Їх треба якось виділити кольором… незрозуміло, що виділено»; of four variants «варіант B… найадекватніше і схожим на стиль»; «має бути подібна логіка, як і знизу, з подібною анімацією»; «Running Red… Swimming Blue» (Bike green); «спорт… теж фіолетовим»; of the built shots «Да, випускай перемикачі». Sport keeps its sideways slider («Swim… наче як окей… можна свайпнути далі»).
+- `index.html`, after `.k-segrow .k-sic`: the pinned switch (`.k-segbar`, uiScope — Sport, Food, Analytics, and since #248 Friends) is the tab bar's live tab: hue over the card by `--acc-pill`, a 1.5 px ring and the icon in the hue, the name `--fg`; the other names `--fg-2`, their icons in their hue. `--mh` per mode from `data-v` (button) / `data-cur` (row, for the sliding pill), both now written by `uiSeg`. Hues: `--mode-bike/run/swim/other/food`, Gym = `--acc-train`, Overall = `--acc-stats`, anything else `--acc` (Friends in More: neutral). Classic keeps the plain pill. The value pickers (plain uiSeg) are untouched.
+- Slate `--acc-train` is purple #A98BFF / #6A45D9 (was slate #ADC0D4 / #42576E); the trained days and heat map keep their slate; the rest timer follows `--acc-train`. The Sport palette keeps its indigo.
+- Motion: `PILL_SPRING` (tabs.js) is the one spring for the tab bar and the switch; `scopeSet` → `ntScope(d)` (transition.js) slides the page as a tab change does, the header with the switch stays; reduce-motion fades.
+- Close to judging colours by Ivan's decision: Bike green ~ `--ok`, Run crimson ~ `--bad` (leans pink).
+- Tests: `test/seg.test.js` 8 and 9 (every palette × theme × mode; slide / fade), its rgb() now reads color(srgb …); `area-accents`, `train-colour` expect the purple.
+- Open: Friends' switch (neutral pill + ring) was not shown to Ivan; a real iPhone not checked.
+
+## The tab bar hung mid-screen on return to the app (21 Dec 2026, bug)
+Ivan, 21 Dec: «Часом коли заходжу в апку меню зависає», «А потім падає».
+- Cause: the home-screen app shrinks its WINDOW with the keyboard; brought back after one, iOS keeps the short window a while with nothing focused. `vvSync` rightly drops `html.kb`, so the fixed tab bar showed on the short window's bottom edge (~half-way down) until iOS gave the height back. `--kbh` was not it.
+- #249 (e820b17fe): `tabLag()` in `kit.js`, run at the end of `vvSync` (so inside pageshow/visibilitychange, before the frame), measures the bar's layout bottom against `vvFloor()` — the window, the visual viewport, and with `navigator.standalone` held upright the screen (only when more than `KB_MIN` short) — and writes the gap to `--tblag`; `nav.tabbar{translate:0 var(--tblag)}`. Re-read every frame while non-zero, so it never doubles once iOS fixes itself.
+- Follow-up: the island, the workout bar (`.wkbar`), the food pick bar (`.fselbar`) and `.k-bar` take `--tblag` off their `bottom`; `kitFit` fills to `vvFloor()` without the keyboard; `toastFit` (shell.js, interface zone, minimal) measures against `vvFloor()` and is refit when the lag changes.
+- Tests: `test/tabbar-resume-short.test.js`, `test/bottom-bars-resume-short.test.js` (each red with the fix taken out). Not verified on a real iPhone; the number pad (`.kpad`) is not corrected. `toastFit` lists `#wbar`, an id nothing has (the workout bar is `#wkbar`) — left as is, not this ticket.
+
 ## Blank bottom bar over the page (20 Dec 2026, bug)
 Ivan, 20 Dec, screen recording of Add caffeine: «Якийсь чорний блок скролиться який перекриває контент. Треба виправити. Всюди де така фігня повторюється.»
 - Cause: `uiBar` (`.k-bar`) is sticky above the tab bar and paints `var(--bg)` with a top line. On a screen whose only bar control is a Save drawn `.k-idle` (hidden until something changes), the bar kept painting: an empty ~70 px slab the list scrolled under.

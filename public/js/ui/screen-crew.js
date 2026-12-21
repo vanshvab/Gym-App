@@ -11,9 +11,7 @@ function viewCrew(){
   if(!signedIn())return'<div class="empty crewin"><b>'+esc(t('crew.needAccount'))+'</b>'+
     '<p class="sm">'+esc(t('crew.needAccountWhy'))+'</p>'+
     '<button class="btn primary" onclick="authSheet()">'+esc(t('crew.signIn'))+'</button></div>';
-  let h='<div class="seg crewseg">'+
-    [['feed','crew.tab.feed'],['chats','crew.tab.chats'],['friends','crew.tab.friends'],['invites','crew.tab.invites']].map(([k,l])=>
-    '<button aria-pressed="'+(CREW===k)+'" onclick="setCrew(\''+k+'\')">'+esc(t(l))+badge(pulseOf(k))+'</button>').join('')+'</div>';
+  let h=crewSeg();
   h+=pushNudge();
   const d=CREWDATA[CREW];
   if(d===undefined){
@@ -39,6 +37,20 @@ function viewCrew(){
   if(CREW==='friends')return h+clFriends(d);
   if(CREW==='invites')return h+wrap(renderInvites(d));
   return h+clChats(d);
+}
+/* Feed / Chats / Friends / Together stays at the top while the list scrolls
+   (Ivan, 21 Dec: «Оцей блок має закріплюватись при скролі»): the kit's pinned
+   mode switch, the one Sport and Food use (uiScope; segDock docks it into the
+   app bar), so it looks and moves as theirs do. Its tap is setCrew, as before.
+   Each tab keeps its badge (pulse-ui.js), set after its name; .crewseg stays
+   the switch's name for the tests and the probes. */
+function crewSeg(){
+  const tabs=[['feed','crew.tab.feed'],['chats','crew.tab.chats'],['friends','crew.tab.friends'],['invites','crew.tab.invites']];
+  let h=uiScope({key:'crew.tab',id:'crew',items:tabs.map(function(x){return[x[0],t(x[1])]}),cur:CREW,label:t('crew.tabs'),act:'setCrew({v})'});
+  h=h.replace('class="k-seg ','class="k-seg crewseg ');
+  tabs.forEach(function(x){const b=badge(pulseOf(x[0]));
+    if(b)h=h.replace('<span class="k-slb">'+esc(t(x[1]))+'</span></button>','<span class="k-slb">'+esc(t(x[1]))+'</span>'+b+'</button>')});
+  return h;
 }
 function setCrew(k){CREW=k;CREWDATA[k]=undefined;delete CREWBUSY[k];CHAT=null;if(k==='feed'&&!FIND.busy)FIND.data=undefined;render()}
 /* Beside the title on the Feed: Find athletes (the person with a plus). */

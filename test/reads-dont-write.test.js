@@ -45,18 +45,31 @@ const SCREENS=[
     "{handle:'masha',name:'Masha',me:false,w:[{d:addDays(today(),-8),x:[['s_bench_press',[[80,5,0],[80,5,0]],0]]},{d:addDays(today(),-15),x:[['s_bench_press',[[77.5,5,0]],0]]},{d:today(),x:[['s_bench_press',[[82.5,5,1]],0]]}],plan:{}},"+
     "{handle:'olena',name:'Olena',me:false,w:[],plan:{}},{handle:'taras',name:'Taras',me:false,w:[],plan:{}}]},busy:false,err:false};"+
     "NAV=[]",
+  /* Diary › By hour with the meal windows on (Ivan, 21 Dec, variant B): the strip of meals and its colour key */
+  {set:"ST.food.view='hours';setMwOn(true)",go:"TAB='food';NAV=[]"},
   {set:"viewSet('compete.tab','plan');viewSet('compete.all','1');viewSet('compete.seen',addDays(weekStart(today()),-7))",go:"NAV=[{screen:'compete',params:{}}]"},
   {set:"viewSet('compete.tab','grow')",go:"NAV=[{screen:'compete',params:{}}]"},
   {set:"viewSet('compete.tab','plan');viewSet('compete.seen','open')",go:"NAV=[{screen:'compete',params:{}}]"},
   "CPVS={handle:'masha',data:{them:{handle:'masha',name:'Masha',ava:null},best:[['s_bench_press',82.5],['s_back_squat',120]]},busy:false,err:false};NAV=[{screen:'vs',params:{handle:'masha'}}]",
+  /* Settings › Access and privacy (ui/screen-access.js), still signed in: the list, AI with the master
+     on and off, and each kind of detail. Reading a decision never writes one. */
+  "CL().consent={sync:{granted:true,at:1,v:'1'},ai:{granted:true,at:1,v:'1'}};NAV=[{screen:'settings',params:{}},{screen:'access',params:{}}]",
+  "NAV=[{screen:'settings',params:{}},{screen:'access',params:{}},{screen:'accAi',params:{}}]",
+  "NAV=[{screen:'settings',params:{}},{screen:'access',params:{}},{screen:'accDet',params:{k:'swap'}}]",
+  "NAV=[{screen:'settings',params:{}},{screen:'access',params:{}},{screen:'accDet',params:{k:'bodyfat'}}]",
+  "NAV=[{screen:'settings',params:{}},{screen:'access',params:{}},{screen:'accDet',params:{k:'research'}}]",
+  "NAV=[{screen:'settings',params:{}},{screen:'access',params:{}},{screen:'accDet',params:{k:'cam'}}]",
+  "CL().consent.ai={granted:false,at:2,v:'1'};NAV=[{screen:'settings',params:{}},{screen:'access',params:{}},{screen:'accAi',params:{}}]",
 ];
 /* Popups that need nothing set up first. */
 const POPUPS=['setSheet','appSheet','notifSheet','gymSheet','dataSheet',
-  'suppPick','phaseSheet','goalsSheet','bwSheet','msSheet','planDraftFirst','planSortSheet','caffeineInfo','cafGear','cpShareSheet'];
+  'suppPick','phaseSheet','goalsSheet','bwSheet','msSheet','planDraftFirst','planSortSheet','caffeineInfo','cafGear','cpShareSheet','mealKeySheet'];
 
 (async function(){
   /* A place set (Location), so its screen draws its whole self: switches, the line under them, Remove. */
-  const p=await boot({lang:'uk',seed:'lifter',state:"ST.profile.loc={country:'NO',city:'Oslo',cityUk:'',cityId:3143244,source:'list',confirmed:1,at:1797238800000,checkedAt:1797238800000}"});
+  /* And the program import's AI yes as the first version kept it, a bare true: it is dated where the
+     state arrives (domain/imports.js normalizeAiImport), never by a screen or aiImportOk() reading it. */
+  const p=await boot({lang:'uk',seed:'lifter',state:"ST.profile.loc={country:'NO',city:'Oslo',cityUk:'',cityId:3143244,source:'list',confirmed:1,at:1797238800000,checkedAt:1797238800000};ST.settings.aiImport=true"});
   if(!p){console.log('SKIP: playwright is not installed here');process.exit(0)}
 
   const r=await p.page.evaluate(async function(a){
@@ -97,7 +110,7 @@ const POPUPS=['setSheet','appSheet','notifSheet','gymSheet','dataSheet',
       step('popup '+fn+'()');
     }
     /* And the readings that were the actual offenders, called directly. */
-    const reads=['foodState','curPhase','dayTargets','coach','trainingLimits','nutritionStatus','leanMass','caffeineDay','caffeineLate','suppNotes'];
+    const reads=['foodState','curPhase','dayTargets','coach','trainingLimits','nutritionStatus','leanMass','caffeineDay','caffeineLate','suppNotes','aiImportOk'];
     for(const fn of reads){
       if(typeof window[fn]!=='function')continue;
       try{window[fn](typeof today==='function'?today():undefined)}catch(e){}

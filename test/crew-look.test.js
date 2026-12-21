@@ -53,7 +53,7 @@ function overlaps(){
   const ole=W.user('oleksandra.bondarenko_lift','Oleksandra Bondarenko-Hrytsenko'), andriy=W.user('andriy.k','Andriy Kravchenko-Lysenko');
   W.user('olena_runs','Olena');
   /* An account that never set a name: the server gives it a generated nickname (Ivan's live chat, 13 Dec). */
-  const anon=W.user('masha15069916e66a');
+  const anon=W.user('taras0417b9e2c5d8');
   for(const f of [masha,ole,anon]){
     await W.call('POST','friends/request',{handle:f.handle},ivan);
     await W.call('POST','friends/respond',{handle:'ivan',accept:true},f);
@@ -85,7 +85,7 @@ function overlaps(){
     const hand=await P.value(`(function(){
       ST.settings.newDesign=false; const v=viewCrew();
       return{clean:v.indexOf('cl-root cl-clean')>=0&&v.indexOf('crewrow')<0,
-        noSwitch:v.split('role="tablist"').length-1}})()`);
+        noSwitch:(v.match(/role="tablist" aria-label="[^"]*"/g)||[]).filter(x=>x.indexOf(t('crew.tabs'))<0).length}})()`);   // the pinned Feed / Chats / Friends / Together switch is not a look switch
     t(lang+': Clean is drawn even with a stored newDesign false, and no look switch is left above the list',()=>{ok(hand.clean);is(hand.noSwitch,0,'switches on the page')});
 
     for(const [dn,w,h] of [['SE',375,667],['13',390,844],['Pro Max',430,932]]){
@@ -109,12 +109,12 @@ function overlaps(){
     await P.page.waitForFunction(()=>CREWDATA.friends!==undefined,null,{timeout:8000});
     await P.page.evaluate(()=>render());await P.page.waitForTimeout(200);
     const ch=await P.value(`({names:[...document.querySelectorAll('.cl-thrd .cl-nm')].map(e=>e.textContent),
-      raw:document.querySelector('#view').textContent.indexOf('masha15069916e66a')>=0,
+      raw:document.querySelector('#view').textContent.indexOf('taras0417b9e2c5d8')>=0,
       first:(document.querySelector('.cl-strip .cl-chip')||{}).className||'',
       chips:document.querySelectorAll('.cl-strip .cl-chip').length,
       dotMasha:!!(([...document.querySelectorAll('.cl-thrd')].find(r=>/Kovalenko/.test(r.textContent))||document.body).querySelector('.cl-dot')),
       dotOle:!!(([...document.querySelectorAll('.cl-chip')].find(r=>/Oleksandra/.test(r.getAttribute('aria-label')||''))||document.body).querySelector('.cl-dot'))})`);
-    t(lang+': a chat with an account that set no name shows "Masha", never the generated id',()=>{ok(ch.names.indexOf('Masha')>=0,'names: '+ch.names);ok(!ch.raw,'the raw id is on the screen')});
+    t(lang+': a chat with an account that set no name shows "Taras", never the generated id',()=>{ok(ch.names.indexOf('Taras')>=0,'names: '+ch.names);ok(!ch.raw,'the raw id is on the screen')});
     t(lang+': the strip starts with Add and then holds each friend',()=>{ok(/cl-add/.test(ch.first),'first chip: '+ch.first);is(ch.chips,4)});
     t(lang+': the online dot is on the friend the server saw a minute ago, not on one it never saw',()=>{ok(ch.dotMasha,'no dot on Masha');ok(!ch.dotOle,'a dot on Oleksandra')});
     await P.page.click('.cl-search');await P.page.waitForTimeout(200);

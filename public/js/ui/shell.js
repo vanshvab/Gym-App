@@ -100,12 +100,14 @@ function toastKind(m){
    over it: it is a layer above the screen, it does not move the content. */
 function toastFit(el){
   const bars=document.querySelectorAll('.k-bar,#wbar,#fselbar');
-  let top=window.innerHeight;
+  /* The screen's bottom, not the window's: iOS can hand a short window back for a moment (kit.js vvFloor). */
+  const floor=typeof vvFloor==='function'?vvFloor():window.innerHeight;
+  let top=floor;
   bars.forEach(function(b){
     const r=b.getBoundingClientRect();
-    if(r.height>0&&r.top<window.innerHeight&&r.bottom>0)top=Math.min(top,r.top);
+    if(r.height>0&&r.top<floor&&r.bottom>0)top=Math.min(top,r.top);
   });
-  el.style.bottom=top<window.innerHeight?(window.innerHeight-top+12)+'px':'';
+  el.style.bottom=top<floor?(window.innerHeight-top+12)+'px':'';
 }
 function toast(msg,opt){
   opt=opt||{};
@@ -238,6 +240,26 @@ function switchRow(label,on,fn,opt){
     (opt.icon?icon(opt.icon,18):'')+'<span class="grow"><span class="swl">'+esc(tr(label))+'</span>'+
     (opt.sub?'<span class="tiny dim swsub">'+esc(tr(opt.sub))+'</span>':'')+'</span><i class="sw" aria-hidden="true"></i></button>';
 }
+/* The iOS Settings look (Ivan, 20 Dec: variant B): grouped inset lists, one line per row, the
+   explanation in a footer under the group. Shared by every Settings section (Access and privacy first,
+   ui/screen-access.js), so they all look the same. Built on the kit's uiRow.
+   stTile: the icon on its grey tile. hue — 'train', 'food', 'health' or 'stats' — is for the rows that
+   stand for an area (Settings: Training, Food, Health and cycle) and only those (Ivan, 21 Dec: the colour
+   names the area; Access and privacy and the like stay grey). It colours the tile only, never a state.
+   stRow({ic, hue, label, value, ask, onclick, cls, attr}): tile, name, the value in grey (ask: an
+   unanswered question, in the warning tone), a chevron when it leads somewhere.
+   stGroup(title, rows, foot, cls): a small header, the rows, and a short footer. stPage wraps the groups. */
+function stTile(ic,hue){return'<span class="k-ic'+(hue?' st-'+hue:'')+'" aria-hidden="true">'+icon(ic,20)+'</span>'}
+function stRow(o){
+  return uiRow({pic:o.ic?stTile(o.ic,o.hue):'',label:esc(o.label),raw:true,
+    end:o.value!=null&&o.value!==''?'<span class="k-value'+(o.ask?' st-ask':'')+'">'+esc(o.value)+'</span>':'',
+    chev:!!o.onclick,onclick:o.onclick||'',cls:o.cls||'',attr:o.attr||''});
+}
+function stGroup(title,rows,foot,cls){
+  return'<div class="k-group'+(cls?' '+cls:'')+'">'+(title?'<div class="k-sec">'+esc(title)+'</div>':'')+
+    '<div class="k-list">'+rows.join('')+'</div>'+(foot?'<p class="st-foot">'+esc(foot)+'</p>':'')+'</div>';
+}
+function stPage(groups){return'<div class="st-page">'+groups.join('')+'</div>'}
 function sheet(html){
   const c=SHEET&&$('#scrim .sheetc');
   const to=navSheetShown(html,c&&c.parentNode?c.parentNode.scrollTop:null);   // ui/nav.js: the scroll this sheet comes back to
@@ -296,25 +318,34 @@ function sheetSizeGlide(sh,top0){
    browser gave the click to neither: the tap did nothing at all. The press is
    remembered while the glide runs, and a click that lands on neither is given
    to the control it started on. A finger that moves more than 10 px is a drag
-   (the pull that closes the sheet), never a tap. */
+   (the pull that closes the sheet), never a tap.
+   A sheet that glides SHORTER moves the control down and away, so the finger
+   comes up over the dimmed backdrop: that click lands on the scrim, outside
+   the sheet. The scrim hands it to sheetGlideTap() first, so the press still
+   goes to its control and is never read as a tap on the backdrop. */
 const GLIDE_TAP_SLOP=10;
 function sheetGlideTaps(n){
   if(n.__taps)return;
   n.__taps=true;
-  let down=null, x0=0, y0=0;
+  let x0=0, y0=0;
+  n.__tapDown=null;
   n.addEventListener('pointerdown',function(e){
-    down=n.__glide&&e.target&&e.target.closest?e.target.closest('button,a,[onclick]'):null;
+    n.__tapDown=n.__glide&&e.target&&e.target.closest?e.target.closest('button,a,[onclick]'):null;
     x0=e.clientX;y0=e.clientY;
   },true);
   n.addEventListener('pointermove',function(e){
-    if(down&&Math.hypot(e.clientX-x0,e.clientY-y0)>GLIDE_TAP_SLOP)down=null;
+    if(n.__tapDown&&Math.hypot(e.clientX-x0,e.clientY-y0)>GLIDE_TAP_SLOP)n.__tapDown=null;
   },true);
-  n.addEventListener('click',function(e){
-    const d=down; down=null;
-    if(!d||!d.isConnected||!n.contains(d)||d.contains(e.target))return;
-    e.stopPropagation();e.preventDefault();
-    d.click();
-  },true);
+  n.addEventListener('click',function(e){sheetGlideTap(n,e)},true);
+}
+/* Gives a click that landed away from the control the press began on to that
+   control. True when it did: the click is spent. */
+function sheetGlideTap(n,e){
+  const d=n&&n.__tapDown; if(n)n.__tapDown=null;
+  if(!d||!d.isConnected||!n.contains(d)||d.contains(e.target))return false;
+  e.stopPropagation();e.preventDefault();
+  d.click();
+  return true;
 }
 /* The app's number pad belongs to the field it was opened on. A sheet covers the
    page, so a pad left up for a field on the page stood over the sheet and hid its
@@ -516,8 +547,16 @@ function renderSheet(){
   d.innerHTML='<div class="sheet"><div class="grabwrap"><div class="grab"></div></div>'+
     '<div class="sheetc">'+tr(SHEET)+'</div>'+
     '<button class="vh sheetclose" onclick="sheetSoftClose()" aria-label="'+esc(tr('Закрити'))+'"></button></div>';
+  /* A tap on the backdrop is a press AND a release on the backdrop. A press
+     that began inside the sheet and came up over the backdrop (the sheet
+     glided shorter under the finger) is not one: it never closes the sheet. */
+  d.addEventListener('pointerdown',function(e){d.__pressIn=e.target!==d},true);
+  d.addEventListener('pointercancel',function(){d.__pressIn=false},true);
   d.addEventListener('click',function(e){
     if(e.target!==d)return;
+    const pin=d.__pressIn; d.__pressIn=false;
+    if(sheetGlideTap(d.querySelector('.sheet'),e))return;
+    if(pin)return;
     /* With the keyboard up the first tap outside only puts it away, as on iOS. */
     const a=document.activeElement;
     if(document.documentElement.classList.contains('kb')&&a&&d.contains(a)&&a.blur){a.blur();return}
@@ -639,9 +678,18 @@ function viewBroken(e){
    «Can't find variable: uiStep», a new screen-train.js beside an old kit.js,
    and the screen's first button offered to throw the workout away). Safari
    says "Can't find variable", Chrome and Firefox "is not defined". */
+/* A name read before its own `let` line (the temporal dead zone) is a ReferenceError
+   too, but it is a bug in one version, not two versions side by side: reloading
+   cannot cure it, so it gets the plain fallback with its way to the start. Ivan,
+   21 Dec: «Cannot access 'APPVER' before initialization» behind «The app is
+   updating», and "Reload the app" did nothing. Chrome and Firefox say "before
+   initialization" / "can't access lexical declaration", Safari "uninitialized variable". */
 function brokenCode(e){
-  return !!e&&((typeof ReferenceError==='function'&&e instanceof ReferenceError)||e.name==='ReferenceError'||
-    /Can't find variable|is not defined/.test(String(e.message||e)));
+  if(!e)return false;
+  const m=String(e.message||e);
+  if(/before initiali[sz]ation|uninitiali[sz]ed variable|can't access lexical declaration/i.test(m))return false;
+  return (typeof ReferenceError==='function'&&e instanceof ReferenceError)||e.name==='ReferenceError'||
+    /Can't find variable|is not defined/.test(m);
 }
 /* The cure for that: the app's own file caches go and the page loads again,
    from the network, as one version. The stored state (the workout under way
