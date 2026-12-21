@@ -2273,9 +2273,8 @@ nav.tabbar button{position:relative}
 nav.tabbar .badge{position:absolute;top:8px;left:50%;margin-left:6px;box-shadow:0 0 0 1px var(--bg)}   /* a thin ring off the icon (Ivan, 20 Dec: «повинна бути тонша обводка») */
 .metile{position:relative}
 .metile>.badge{position:absolute;top:14px;right:14px}
-.crewseg{display:flex;width:100%;margin-bottom:16px}
-.crewseg button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
-.crewseg .badge{height:16px;min-width:16px;font-size:var(--fs-xs);padding:0 4px}
+/* the crew's pinned switch (ui/screen-crew.js crewSeg, the kit's uiScope): a tab's badge sits after its name */
+.crewseg .badge{height:16px;min-width:16px;font-size:var(--fs-xs);padding:0 4px;margin-left:4px}
 .pill .badge{margin-left:6px;height:16px;min-width:16px;font-size:var(--fs-xs)}
 .lrow .badge{flex:0 0 auto}
 .pushnudge{display:flex;flex-direction:column;gap:14px;margin-bottom:14px}
