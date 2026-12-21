@@ -154,15 +154,19 @@
    Where it is used, and nowhere else: the live tab, the area's icons, its primary chart series and its key ring or
    progress (--hi inside the four areas), water (--wdf), the volume band (--zone-1/2) and the rest timer (--rest-fg).
    Never on body text, a surface, the primary button or a state. More and Strategy have none. */
-:root,:root[data-pal="slate"]{--acc-health:#E46E8C; --acc-train:#ADC0D4; --acc-food:#90C7DD; --acc-stats:#85A6D7; --acc-more:var(--fg);
+:root,:root[data-pal="slate"]{--acc-health:#E46E8C; --acc-train:#A98BFF; --acc-food:#90C7DD; --acc-stats:#85A6D7; --acc-more:var(--fg);
   --acc-pill:20%}
 @media (prefers-color-scheme:light){
   :root:not([data-theme="dark"]),:root[data-pal="slate"]:not([data-theme="dark"]){
-    --acc-health:#6D1733; --acc-train:#42576E; --acc-food:#2C5E7A; --acc-stats:#345284; --acc-pill:12%}
+    --acc-health:#6D1733; --acc-train:#6A45D9; --acc-food:#2C5E7A; --acc-stats:#345284; --acc-pill:12%}
 }
-:root[data-theme="light"],:root[data-pal="slate"][data-theme="light"]{--acc-health:#6D1733; --acc-train:#42576E; --acc-food:#2C5E7A; --acc-stats:#345284;
+:root[data-theme="light"],:root[data-pal="slate"][data-theme="light"]{--acc-health:#6D1733; --acc-train:#6A45D9; --acc-food:#2C5E7A; --acc-stats:#345284;
   --acc-pill:12%}
-/* Training in Slate is a calm slate, not violet (Ivan, 14 Dec: «Жахливий колір. Давай інший», then of four variants
+/* Sport in Slate is purple again, the Gym mode's own hue (Ivan, 21 Dec: «спорт і food, вони майже однакові по
+   кольорах. Може тоді спорт зробити теж фіолетовим? Знизу… щоб вони виглядали однаково до gym»): #A98BFF dark,
+   #6A45D9 light — 7.46 / 6.85 on the page and a card in dark, 5.52 / 6.06 in light; apart from Health's cherry and
+   Analytics' blue. The heat map and the days trained below keep their slate until Ivan says otherwise.
+   Before: Training in Slate was a calm slate, not violet (Ivan, 14 Dec: «Жахливий колір. Давай інший», then of four variants
    «в B не вистачає контрасту. Текст білим» and «B»). One hue, OKLCH h 250 at chroma 0.035-0.045, for the pill, the rest timer
    and Training's data (--acc-train above), the days trained on the Activity card (--trday, white number --trday-ink) and
    its heat map (--heat-1..4). White on the day: 6.51 light, 5.51 dark; the day on its card: 6.51 / 3.34; the lightest heat
@@ -4543,6 +4547,42 @@ button.k-tl:active{background:var(--tile-2)}
 .k-segstrip.moving .k-segrow>button[aria-selected="true"]{background:none}
 .k-segrow>button[aria-selected="true"] svg{fill:currentColor;fill-opacity:.28}
 .k-segrow .k-sic{display:inline-flex;flex:none}
+/* A screen's MODE switch (pinned, uiScope: Sport, Food, Analytics) is the tab bar's live tab, at the top (Ivan,
+   21 Dec: «вони візуально непримітні. Їх треба якось виділити кольором… незрозуміло, що виділено»; of four
+   variants «мені напевно подобається варіант B… найадекватніше і схожим на стиль»; «має бути подібна логіка, як і
+   знизу, з подібною анімацією… подібна кольорова гама»). The live mode: its hue tinted over the card by the tab
+   bar's own --acc-pill, a ring and the icon in the hue, the name in --fg. The other modes: the name in --fg-2, the
+   icon in its hue. The pill slides on the tab bar's spring (PILL_SPRING) and the page slides as between tabs
+   (ui/transition.js ntScope). Classic keeps the plain pill, as its tab bar does. The value pickers inside cards
+   and sheets (the plain uiSeg) are not touched.
+   Each sport has its own, brighter hue (Ivan, 21 Dec: «кольори саме функцій повинні бути яскравіші… байк… зелений,
+   як в Garmin», then «Running Red, напевно. Swimming Blue, давай»). Two of them sit close to a judging colour for
+   colour-blind eyes, by Ivan's decision: Bike's green near --ok, Run's crimson near --bad (it leans to pink,
+   #FF4D79 against --bad #FF6B6B, so the two are not the same red). They mark a mode only, never a state. Gym is the
+   Sport area's purple (--acc-train) and Other a magenta; nothing orange (--warn). Food's modes wear one stronger
+   Food hue, Analytics' Overall its area hue. Each hue holds 4.5:1 on the page and a card, and the name on its pill
+   keeps 11:1 or more (dark) / 16:1 (light) — test/seg.test.js. */
+:root{--mode-bike:#5DD16A; --mode-run:#FF4D79; --mode-swim:#4D9DFF; --mode-other:#E072D6; --mode-food:#5CC8F2}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){--mode-bike:#2A7F36; --mode-run:#C4163F; --mode-swim:#1D5FCC; --mode-other:#9E2896; --mode-food:#156E94}
+}
+:root[data-theme="light"]{--mode-bike:#2A7F36; --mode-run:#C4163F; --mode-swim:#1D5FCC; --mode-other:#9E2896; --mode-food:#156E94}
+:root[data-pal="sport"]{--mode-food:var(--acc-food)}
+.k-segbar{--mh:var(--acc)}
+.k-segbar :is(.k-segrow[data-cur="gym"],button[data-v="gym"]){--mh:var(--acc-train)}
+.k-segbar :is(.k-segrow[data-cur="bike"],button[data-v="bike"]){--mh:var(--mode-bike)}
+.k-segbar :is(.k-segrow[data-cur="run"],button[data-v="run"]){--mh:var(--mode-run)}
+.k-segbar :is(.k-segrow[data-cur="swim"],button[data-v="swim"]){--mh:var(--mode-swim)}
+.k-segbar :is(.k-segrow[data-cur="other"],button[data-v="other"]){--mh:var(--mode-other)}
+.k-segbar :is(.k-segrow:is([data-cur="log"],[data-cur="strategy"],[data-cur="recipes"]),button:is([data-v="log"],[data-v="strategy"],[data-v="recipes"])){--mh:var(--mode-food)}
+.k-segbar :is(.k-segrow[data-cur="all"],button[data-v="all"]){--mh:var(--acc-stats)}
+:root:not([data-pal="classic"]) .k-segbar .k-segrow>button{color:var(--fg-2)}
+:root:not([data-pal="classic"]) .k-segbar .k-segrow>button .k-sic{color:var(--mh)}
+:root:not([data-pal="classic"]) .k-segbar .k-segrow>button[aria-selected="true"],
+:root:not([data-pal="classic"]) .k-segbar .k-segpill{color:var(--fg);background:color-mix(in srgb,var(--mh) var(--acc-pill),var(--tile));
+  box-shadow:inset 0 0 0 1.5px var(--mh)}
+:root:not([data-pal="classic"]) .k-segbar .k-segrow>button[aria-selected="true"] svg{fill-opacity:.35}
+:root:not([data-pal="classic"]) .k-segbar .k-segstrip.moving .k-segrow>button[aria-selected="true"]{background:none;box-shadow:none}
 /* Pinned = a row OF the app bar, never a sticky layer of its own (P0, Ivan 12 Dec 00:10: «why does it SHAKE when
    scrolling?»). A second sticky layer under .appbar is composited apart from it on an iPhone and drifts 1–3 px
    against it while the page scrolls — the logger's totals shook the same way and moved into the bar (above) — and

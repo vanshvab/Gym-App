@@ -18,8 +18,11 @@ const rgb=h=>'rgb('+[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(', ')+')';
 /* N1 Slate, dark / light (Ivan, 14 Dec); Training is the calm slate of variant B (Ivan, 14 Dec: «в B не вистачає контрасту. Текст білим», «B»):
    OKLCH L 0.80 C 0.035 / L 0.45 C 0.045, h 250; Health became black cherry K1 the same day (Ivan: «Треба до червонішого»,
    «Не рожевий», «Можна вишневий», «K1 поки») — before it, #EBBAD4 / #562B4E */
-const HUE={dark:{health:'#E46E8C',train:'#ADC0D4',food:'#90C7DD',stats:'#85A6D7'},
-           light:{health:'#6D1733',train:'#42576E',food:'#2C5E7A',stats:'#345284'}};
+/* Training became purple on 21 Dec, the Gym mode's hue (Ivan: «спорт і food, вони майже однакові по кольорах. Може
+   тоді спорт зробити теж фіолетовим? Знизу»), shown next to his 14 Dec answer: #A98BFF / #6A45D9 — before it, the
+   slate #ADC0D4 / #42576E above */
+const HUE={dark:{health:'#E46E8C',train:'#A98BFF',food:'#90C7DD',stats:'#85A6D7'},
+           light:{health:'#6D1733',train:'#6A45D9',food:'#2C5E7A',stats:'#345284'}};
 /* N3 Sport, dark / light (Ivan, 14 Dec: «Sport теж ок варіант») */
 const SPORT={dark:{health:'#50D9EF',train:'#908FFE',food:'#C978E2',stats:'#319CFC'},
              light:{health:'#005C71',train:'#4E3DBC',food:'#832298',stats:'#0364B4'}};
