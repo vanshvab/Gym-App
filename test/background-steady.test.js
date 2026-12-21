@@ -127,7 +127,14 @@ const SCREENS=[['Health',"NAV=[];TAB='health'"],['Sport',"NAV=[];TAB='train'"],[
       t(lang+': 15 s with a history count that can no longer be met: the account is asked '+(gets-g0)+' time(s) and the screen redrawn '+loop+' time(s) (was every 4.4 s)',
         gets-g0<=1&&loop<=1);
 
-      /* 2 and 3, on every screen */
+      /* 2 and 3, on every screen — with the page's clock held still. "Nothing changed"
+         must include the time: the caffeine card's "now" marker (ui/screen-supps.js,
+         .cafnow / .caftop, left:N%) moves every minute or so, and a step falling between
+         the mark and the redraw replaced those two spans — "uk: Food … (2 of 366 new)"
+         on PR #253's CI, under load, at 07:06 UTC. A moved marker is a real change. */
+      await pg.clock.setFixedTime(new Date(await pg.evaluate(()=>Date.now())));
+      {const a=await pg.evaluate(()=>Date.now());await pg.waitForTimeout(250);const b=await pg.evaluate(()=>Date.now());
+        must(a===b,'the page clock did not hold still ('+a+' → '+b+'), so a moved "now" marker would read as a needless redraw')}
       for(const [name,js] of SCREENS){
         await open(js);
         const m=await mark();

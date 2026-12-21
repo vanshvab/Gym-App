@@ -237,7 +237,7 @@ const CONTROLS=[
    also:x=>is(x,{s:'none',c:'none'},'the sound switched off did not come back off')},
   /* Ivan, 15 Dec: on/off for optional cards (caffeine, water); the caffeine card's gear, its switch row (20 Dec) */
   {name:'the caffeine card switched off on its gear\'s switch row',
-   do:"NAV=[];setTab('food');render();document.querySelector('#cafcard .whead .wgear:last-child').click();document.querySelector('#scrim [role=switch]').click()",
+   do:"NAV=[];setTab('food');render();cedStart('food');document.querySelector('#cafcard .ced-set').click();viewSet('cards.edit','');document.querySelector('#scrim [role=switch]').click()",
    read:"({s:ST.settings.cafCard,on:cafCardOn()})",
    also:x=>is([x.s,x.on],[false,false],'the card switched off did not come back off')},
   {name:'the water tracker and its goal',
@@ -417,7 +417,7 @@ const CONTROLS=[
    also:x=>{is(x.s,true,'the switch did not store its value');is(x.on,true,'the getter did not read the stored switch')}},
   /* hiding blocks (ui/card-edit.js): before the Food switch row below moves Food to Recipes */
   {name:'Supplements hidden in Food\'s edit mode',
-   do:"ST.settings.newDesign=true;NAV=[];TAB='food';render();document.querySelector('.ced-gear').click();document.querySelector('[data-card=\"supp\"]').click();document.querySelector('.ced-done .k-btn').click()",
+   do:"ST.settings.newDesign=true;NAV=[];TAB='food';render();document.querySelector('.ced-foot .k-btn').click();document.querySelector('[data-card=\"supp\"]').click();document.querySelector('.ced-done .k-btn').click()",
    read:"({v:ST.settings.cards.supp,drawn:/spcard|spempty/.test(viewFood())})",
    also:x=>is(x,{v:false,drawn:false},'the hidden card came back after a reload')},
   {name:'Sport on Bike, tapped on its switch',
@@ -468,15 +468,15 @@ const CONTROLS=[
      Each read draws the screen again after the reload and looks for the block: a getter that ignored the stored
      answer would draw it. */
   {name:'Body fat hidden with its eye in Health\'s edit mode, then Done',
-   do:"ST.settings.newDesign=true;NAV=[];TAB='health';render();document.querySelector('.ced-gear').click();document.querySelector('[data-card=\"fat\"]').click();document.querySelector('.ced-done .k-btn').click()",
+   do:"ST.settings.newDesign=true;NAV=[];TAB='health';render();document.querySelector('.ced-foot .k-btn').click();document.querySelector('[data-card=\"fat\"]').click();document.querySelector('.ced-done .k-btn').click()",
    read:"({v:ST.settings.cards.fat,g:cardOn('fat'),drawn:cardBlock('fat',bodyFat(),{tab:'-'})!==''})",
    also:x=>is(x,{v:false,g:false,drawn:false},'the hidden block came back after a reload')},
   {name:'the Injury tile hidden in Health\'s edit mode',
-   do:"ST.settings.newDesign=true;NAV=[];TAB='health';render();document.querySelector('.ced-gear').click();document.querySelector('#hdaystrip [data-k=\"pain\"]').click();document.querySelector('.ced-done .k-btn').click()",
+   do:"ST.settings.newDesign=true;NAV=[];TAB='health';render();document.querySelector('.ced-foot .k-btn').click();document.querySelector('#hdaystrip [data-k=\"pain\"]').click();document.querySelector('.ced-done .k-btn').click()",
    read:"(()=>{NAV=[];TAB='health';render();const e=document.querySelector('#hdaystrip [data-k=\"pain\"]');return {v:ST.settings.cards['tpain'],drawn:!!e&&!e.classList.contains('ced-toff')}})()",
    also:x=>is(x,{v:false,drawn:false},'the hidden tile came back after a reload')},
   {name:'Health left in edit mode stays in edit mode',
-   do:"ST.settings.newDesign=true;NAV=[];TAB='health';render();document.querySelector('.ced-gear').click()",
+   do:"ST.settings.newDesign=true;NAV=[];TAB='health';render();document.querySelector('.ced-foot .k-btn').click()",
    read:"(()=>{NAV=[];TAB='health';render();return {v:viewOf('cards.edit',''),g:cedOn('health'),eyes:document.querySelectorAll('.ced-b[data-card]').length>0}})()",
    also:x=>is(x,{v:'health',g:true,eyes:true},'edit mode was dropped by a reload')},
   /* the crew (ui/crew-look.js): a chat's background */
