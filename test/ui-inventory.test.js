@@ -48,7 +48,8 @@ const GROW=process.argv.includes('--grow'), REPORT=process.argv.includes('--repo
    can change. sel is matched on the control itself; name is the list's name in the key. */
 const DATA_ROWS=[
   {sel:'.exrow',name:'rows: exercise'},                         // a movement of the catalogue (exList, search, pick, swap)
-  {sel:'[onclick^="locPickCountry("]',name:'rows: country'}       // the country search of Location
+  {sel:'[onclick^="locPickCountry("]',name:'rows: country'},      // the country search of Location
+  {sel:'[onclick^="locPickCity("]',name:'rows: city'}             // the city search of Location (data/cities.json)
 ];
 
 /* Runs inside the page. Returns the keys of every visible control in a layer; a row of reference data
@@ -125,6 +126,9 @@ async function collect(){
     "const g=cv.getContext('2d');g.fillStyle='#456';g.fillRect(0,0,640,480);return cv.captureStream(25)};";
   const CAMERA_OFF="if(window.__gum0){navigator.mediaDevices.getUserMedia=window.__gum0;window.__gum0=null}";
   const CAMERA_SCREENS=['bpCam'];
+  /* A screen whose list arrives after a fetch is read once the fetch has ended, not whenever it happens to: the
+     city search drew its cities only when an earlier screen had already loaded data/cities.json. */
+  const SETTLE={'search-city':'locLoad()'};
   const {CREW_SCREENS,CREW_SHEETS}=require('./layout-lint.test.js');   // the Feed signed in, Find athletes, the visibility sheet
   for(const S of SCREENS.concat(SHEETS,[ALLPAGES,SIGNED,SIGNED_ID,SIGNED_NOTIF],CREW_SCREENS,CREW_SHEETS)){
     const sheet=S.id.startsWith('sheet:');
@@ -135,6 +139,7 @@ async function collect(){
         ST.settings.lang='en'; ST.settings.newDesign=false; eval(a.cam); eval(a.go); if(!a.sheet)render();
       },{go:S.go,sheet,cam:CAMERA_SCREENS.indexOf(S.id)>=0?CAMERA_ON:CAMERA_OFF});
       if(sheet&&!(await pg.$('#scrim .sheet')))continue;      // cannot open on the fixture
+      if(SETTLE[S.id])await pg.evaluate('Promise.resolve('+SETTLE[S.id]+').then(function(){})');
       await pg.waitForTimeout(sheet?140:260);
       const keys=await pg.evaluate(function(o){
         const root=document.querySelector(o.root)||document.getElementById('view');
