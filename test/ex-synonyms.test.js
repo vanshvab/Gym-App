@@ -61,7 +61,7 @@ const NAMES=[
   ["High-Incline Smith Machine Press","smith_machine_incline_press"],
   ["Inverse DB Zottman Curl","zottman_curl"],
   ["Inverse Zottman Curl","zottman_curl"],
-  ["Kroc Row","single_arm_dumbbell_row"],
+  ["Kroc Row","kroc_row"],
   ["LLPT Plank","plank"],
   ["Larsen Press","feet_up_bench_press"],
   ["Lat-Focused Cable Row","seated_cable_row"],
@@ -113,6 +113,6 @@ t('a name that is not a synonym is still not matched exactly',()=>{
 });
 t('the way of doing it does not make a name unknown',()=>{
   const m=A.matchExercise('Kroc Row 3-1-1 tempo');
-  if(m.status==='exact'&&m.ex.id!=='s_single_arm_dumbbell_row')throw new Error(m.ex.id);
+  if(m.status==='exact'&&m.ex.id!=='s_kroc_row')throw new Error(m.ex.id);
 });
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
