@@ -75,7 +75,12 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     const r=await ev(()=>{const f=x=>parseFloat(getComputedStyle(document.querySelector(x)).fontSize);
       return {tot:f('#fe_tot'),inp:f('#fe_q')}});
     eq(r.tot>=20,true,'total at least 20px, got '+r.tot);
-    await ev(()=>formDraftList().forEach(d=>formDraftDrop(d.id||d)));
+    /* The form is still watched and its keep-timer (FORM_WAIT, 250 ms) may not have
+       fired: settle() is 250 ms too. On a loaded CI runner it fired after the drop and
+       wrote the draft back; after the reload below the app rightly asked about an
+       "Unsaved entry" and its sheet covered Edit (PR #222, 20 Dec). Finish the form
+       the way Save does, which cancels the timer, then drop what is left. */
+    await ev(()=>{if(FORMNOW)uiFormDone(FORMNOW.id);formDraftList().forEach(d=>formDraftDrop(d.id||d))});
     await fresh();
   });
 
