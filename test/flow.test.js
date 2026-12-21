@@ -394,6 +394,10 @@ t('a plan run without a block, trained from the tab: the next week is there, and
   a.tap('D1');done();
   ok(a.view.indexOf('Як зайшло')>=0,'week 1 of a plain plan has a next week, so the answers are asked for');
   a.tap('Зберегти тренування');
+  /* After Save the joints are asked about, then the workout is kept (Ivan, 21 Dec: step 2 of the survey, «гарно,
+     зрозуміло»); nothing hurt, so Done with no answer keeps it as it was. */
+  ok(a.has('Готово'),'the joints question after Save');
+  a.tap('Готово');
   const m=plan(a);
   is([m.weeks,a.js('mesoWeek(ST.mesos.find(m=>m.active))'),a.st.sessions.length],[2,2,1]);
   ok(/Тиждень 2 · RIR 2$/.test(a.sub),a.sub);
