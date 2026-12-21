@@ -1,0 +1,521 @@
+{
+ "overview": {
+  "at": 1797848631613,
+  "accounts": 7,
+  "signups": {
+   "week": 5,
+   "prev": 1
+  },
+  "active": {
+   "d1": 5,
+   "d7": 7,
+   "d30": 7,
+   "prev7": null,
+   "days": []
+  },
+  "sync": {
+   "copies": 1,
+   "stuck": 0
+  },
+  "ai": {
+   "today": {
+    "calls": 0,
+    "usd": 0
+   },
+   "week": {
+    "calls": 0,
+    "usd": 0
+   },
+   "limit": 2
+  },
+  "reports": {
+   "open": 0
+  },
+  "garmin": {
+   "active": 0,
+   "cap": 900
+  },
+  "push": {
+   "accounts": 0
+  }
+ },
+ "growth": {
+  "at": 1797848631667,
+  "weeks": [
+   {
+    "week": "2026-10-05",
+    "n": 0
+   },
+   {
+    "week": "2026-10-12",
+    "n": 0
+   },
+   {
+    "week": "2026-10-19",
+    "n": 0
+   },
+   {
+    "week": "2026-10-26",
+    "n": 0
+   },
+   {
+    "week": "2026-11-02",
+    "n": 0
+   },
+   {
+    "week": "2026-11-09",
+    "n": 0
+   },
+   {
+    "week": "2026-11-16",
+    "n": 0
+   },
+   {
+    "week": "2026-11-23",
+    "n": 0
+   },
+   {
+    "week": "2026-11-30",
+    "n": 0
+   },
+   {
+    "week": "2026-12-07",
+    "n": 0
+   },
+   {
+    "week": "2026-12-14",
+    "n": 1
+   },
+   {
+    "week": "2026-12-21",
+    "n": 0
+   }
+  ],
+  "active": {
+   "d1": 5,
+   "d7": 7,
+   "d30": 7
+  },
+  "signin": {
+   "google": 0,
+   "email": 7
+  },
+  "consents": {
+   "ai": {
+    "yes": 7,
+    "answered": 7
+   },
+   "sync": {
+    "yes": 7,
+    "answered": 7
+   }
+  },
+  "invited": 0
+ },
+ "people": {
+  "people": [
+   {
+    "id": "u2",
+    "handle": "olena_k",
+    "name": "Олена К.",
+    "created": 1797675831353,
+    "last_seen": 1797830631353,
+    "flags": {
+     "sync": true,
+     "garmin": false,
+     "push": false,
+     "ai30": 0
+    }
+   },
+   {
+    "id": "u3",
+    "handle": "marius",
+    "name": "Marius H.",
+    "created": 1797589431353,
+    "last_seen": 1797812631353,
+    "flags": {
+     "sync": false,
+     "garmin": false,
+     "push": false,
+     "ai30": 0
+    }
+   },
+   {
+    "id": "u4",
+    "handle": "andrii.lifts",
+    "name": "Андрій",
+    "created": 1797503031353,
+    "last_seen": 1797794631353,
+    "flags": {
+     "sync": false,
+     "garmin": false,
+     "push": false,
+     "ai30": 0
+    }
+   },
+   {
+    "id": "u5",
+    "handle": "ingrid",
+    "name": "Ingrid S.",
+    "created": 1797416631353,
+    "last_seen": 1797776631353,
+    "flags": {
+     "sync": false,
+     "garmin": false,
+     "push": false,
+     "ai30": 0
+    }
+   },
+   {
+    "id": "u6",
+    "handle": "taras_b",
+    "name": "Тарас",
+    "created": 1797330231353,
+    "last_seen": 1797758631353,
+    "flags": {
+     "sync": false,
+     "garmin": false,
+     "push": false,
+     "ai30": 0
+    }
+   },
+   {
+    "id": "u7",
+    "handle": "sofie.run",
+    "name": "Sofie",
+    "created": 1797243831353,
+    "last_seen": 1797740631353,
+    "flags": {
+     "sync": false,
+     "garmin": false,
+     "push": false,
+     "ai30": 0
+    }
+   },
+   {
+    "id": "u1",
+    "handle": "ivan",
+    "name": "Ivan",
+    "created": 1,
+    "last_seen": 1797848631691,
+    "flags": {
+     "sync": false,
+     "garmin": false,
+     "push": false,
+     "ai30": 0
+    }
+   }
+  ],
+  "cursor": null
+ },
+ "locations": {
+  "k": 5,
+  "cities": [
+   {
+    "city_id": 3161732,
+    "n": 5
+   }
+  ],
+  "other": 0,
+  "unset": 2,
+  "folded": false
+ },
+ "sync": {
+  "at": 1797848631719,
+  "copies": 1,
+  "bytes": 220,
+  "biggest": [
+   {
+    "id": "u2",
+    "bytes": 220,
+    "rev": 214,
+    "updated_at": 1797841431353
+   }
+  ],
+  "stuck": 0
+ },
+ "ai": {
+  "at": 1797848631727,
+  "spend": {
+   "today": {
+    "calls": 0,
+    "usd": 0
+   },
+   "d7": {
+    "calls": 0,
+    "usd": 0
+   },
+   "d30": {
+    "calls": 0,
+    "usd": 0
+   }
+  },
+  "d30": {
+   "provider": [],
+   "model": [],
+   "kind": [],
+   "tier": []
+  },
+  "top": [],
+  "alerts": [],
+  "cache": [],
+  "limits": {
+   "strongDay": 30,
+   "dayUsd": 2,
+   "dayUsdMax": 25,
+   "maxTokens": 600,
+   "inChars": 8000,
+   "imgDays": 30,
+   "perMin": 10,
+   "perJob": 30,
+   "perHour": 120,
+   "userDayUsd": 2,
+   "newDays": 7,
+   "newDayUsd": 5
+  }
+ },
+ "garmin": {
+  "active": 0,
+  "cap": 900,
+  "waitlist": {
+   "n": 0,
+   "invited": 0
+  },
+  "events": {
+   "waiting": 0,
+   "failed": 0,
+   "errors": []
+  },
+  "purges": 0
+ },
+ "push": {
+  "accounts": 0,
+  "devices": 0,
+  "reminders": {},
+  "plans": {},
+  "supps": 0,
+  "weekly": 0
+ },
+ "people/u2": {
+  "under18": false,
+  "id": "u2",
+  "handle": "olena_k",
+  "name": "Олена К.",
+  "email": "olena_k@example.no",
+  "created": 1797675831353,
+  "last_seen": 1797830631353,
+  "signin": [],
+  "consents": [
+   {
+    "kind": "ai",
+    "granted": true,
+    "at": 1,
+    "v": "1"
+   },
+   {
+    "kind": "sync",
+    "granted": true,
+    "at": 1,
+    "v": "1"
+   }
+  ],
+  "sync": {
+   "rev": 214,
+   "bytes": 220,
+   "updated_at": 1797841431353
+  },
+  "ai": {
+   "d7": {
+    "calls": 0,
+    "usd": 0
+   },
+   "d30": {
+    "calls": 0,
+    "usd": 0
+   },
+   "kinds": []
+  },
+  "garmin": null,
+  "push": {
+   "devices": 0,
+   "reminders": [],
+   "plans": [],
+   "supps": false
+  },
+  "friends": 0,
+  "reports": {
+   "by": 0,
+   "about": 0
+  },
+  "claude": {
+   "grants": 0,
+   "last_used": null
+  },
+  "city_id": 3161732
+ },
+ "access": {
+  "rows": [
+   {
+    "id": "2c0c39b3d2eb47398beb",
+    "at": 1797848631773,
+    "route": "access",
+    "target_id": null,
+    "handle": null,
+    "scope": "aggregate",
+    "reason": null,
+    "note": null,
+    "n": 1
+   },
+   {
+    "id": "ec5705d45f7044d68fa1",
+    "at": 1797848631767,
+    "route": "people/:id",
+    "target_id": "u2",
+    "handle": "olena_k",
+    "scope": "account",
+    "reason": null,
+    "note": null,
+    "n": 1
+   },
+   {
+    "id": "f649b362ce46410bbe5d",
+    "at": 1797848631749,
+    "route": "push",
+    "target_id": null,
+    "handle": null,
+    "scope": "aggregate",
+    "reason": null,
+    "note": null,
+    "n": 1
+   },
+   {
+    "id": "e05cab155ccc4baeb8a1",
+    "at": 1797848631736,
+    "route": "garmin",
+    "target_id": null,
+    "handle": null,
+    "scope": "aggregate",
+    "reason": null,
+    "note": null,
+    "n": 1
+   },
+   {
+    "id": "a6e20701aad9424da12c",
+    "at": 1797848631727,
+    "route": "ai",
+    "target_id": null,
+    "handle": null,
+    "scope": "aggregate",
+    "reason": null,
+    "note": null,
+    "n": 1
+   },
+   {
+    "id": "acd2e76414fd48f6ada0",
+    "at": 1797848631719,
+    "route": "sync",
+    "target_id": null,
+    "handle": null,
+    "scope": "aggregate",
+    "reason": null,
+    "note": null,
+    "n": 1
+   },
+   {
+    "id": "d9307b2a50794347aeff",
+    "at": 1797848631697,
+    "route": "locations",
+    "target_id": null,
+    "handle": null,
+    "scope": "aggregate",
+    "reason": null,
+    "note": null,
+    "n": 1
+   },
+   {
+    "id": "1148013f08974edb9842",
+    "at": 1797848631691,
+    "route": "people",
+    "target_id": null,
+    "handle": null,
+    "scope": "aggregate",
+    "reason": null,
+    "note": null,
+    "n": 1
+   },
+   {
+    "id": "8116690dcbaa4bc796f0",
+    "at": 1797848631667,
+    "route": "growth",
+    "target_id": null,
+    "handle": null,
+    "scope": "aggregate",
+    "reason": null,
+    "note": null,
+    "n": 1
+   },
+   {
+    "id": "d1604651509f4ec698cb",
+    "at": 1797848631612,
+    "route": "overview",
+    "target_id": null,
+    "handle": null,
+    "scope": "aggregate",
+    "reason": null,
+    "note": null,
+    "n": 1
+   }
+  ],
+  "before": null
+ },
+ "health": {
+  "copy": true,
+  "lists": {
+   "sessions": {
+    "n": 1,
+    "first": "2026-12-20",
+    "last": "2026-12-20"
+   },
+   "food": {
+    "n": 0,
+    "first": null,
+    "last": null
+   },
+   "weighins": {
+    "n": 0,
+    "first": null,
+    "last": null
+   },
+   "measurements": {
+    "n": 0,
+    "first": null,
+    "last": null
+   },
+   "activities": {
+    "n": 0,
+    "first": null,
+    "last": null
+   },
+   "water": {
+    "n": 0,
+    "first": null,
+    "last": null
+   },
+   "soreness": {
+    "n": 0,
+    "first": null,
+    "last": null
+   }
+  },
+  "sessions": [
+   {
+    "id": "h1",
+    "date": "2026-12-20",
+    "name": "Push A",
+    "sets": 2
+   }
+  ],
+  "journal": []
+ },
+ "person": "u2"
+}
