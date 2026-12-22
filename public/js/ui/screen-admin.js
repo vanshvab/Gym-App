@@ -5,7 +5,7 @@
    scratchpad admin-ui/admin-1..4 — overview, people, a person's card, the
    health-data reason screen, the access log.
 
-   Who sees it: the row under Profile is drawn only after GET /api/me said
+   Who sees it: the row at the top of More is drawn only after GET /api/me said
    owner:true in this page's life. The server checks again on every request
    and answers anyone else with the unknown-path 404, so nothing here is a
    lock — only a door that is not drawn for others.
@@ -71,8 +71,8 @@ function adminRow(){
   return uiList([uiRow({label:t('admin.row'),rawSub:1,sub:t('admin.rowSub')+' · '+(h<0?t('admin.rowShut'):h<1?t('admin.rowSoon'):t('admin.rowOpen',{h:h})),
     pic:uiPic('lock'),chev:1,onclick:"go('admin')"})]);
 }
-/* The same row at the top of More, where the owner sees it at once (Ivan, 21 Dec: «дуже заховане»);
-   the one in Settings › Profile stays. */
+/* At the top of More, where the owner sees it at once (Ivan, 21 Dec: «дуже заховане»), and only there
+   (Ivan, 22 Dec: «з профайлу тоді його треба прибрати, щоб в якомусь одному місці воно було»). */
 function adminTop(){const r=adminRow();return r?uiBlocks([uiStack(r)]):''}
 
 /* One route's answer, fetched when missing or older than a minute. A refusal or
