@@ -50,6 +50,8 @@ const SCREENS=[
   ['water',      "TAB='food';setWaterOn(true);if(!waterEntries(today()).length){waterAdd(250);waterAdd(500)}NAV=[{screen:'water',params:{}}]"],
   /* every caffeine source, behind the caffeine card's + (Ivan, 20 Dec): a screen, it takes an amount in mg */
   ['caffeine sources', "TAB='food';NAV=[{screen:'cafmore',params:{}}]"],
+  /* a drink of one's own (Ivan, 22 Dec) */
+  ['own drink', "NAV=[];TAB='food';openDrink();RC.name='Bumblebee';RC.items=[{name:'Espresso',g:30,ml:1,per:{kcal:9,p:0.1,c:1.7,f:0.2}},rcItem(FOOD_BASE.find(x=>x.base==='orange-j'),210)]"],
   ['photo compare', "ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];NAV=[{screen:'bpCmp',params:{}}]"],
   ['photo AI consent', "ST.profile.sex='m';ST.profile.born=1995;ST.settings.bfAiOn=false;NAV=[{screen:'bfAi',params:{}}]"],
   ['photo AI on',    "ST.profile.sex='m';ST.profile.born=1995;ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];ST.profile.bfAi=[{id:'a1',date:'2026-11-29',pose:'front',prev:'2026-11-01',lo:13,hi:17,conf:'medium',comparable:true,trend:'leaner',notes:[],at:1},{id:'a2',date:'2026-11-01',pose:'front',prev:null,lo:15,hi:19,conf:'low',comparable:null,trend:null,notes:[],at:1}];ST.settings.bfAiOn=true;NAV=[{screen:'bfAi',params:{}}]"],
