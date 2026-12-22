@@ -33,6 +33,11 @@ const SPORT_IMG=['gym','bike','run','swim','hike','walk','climb','snow','xcski',
 const sportImg=k=>SPORT_IMG.indexOf(k)<0?'':[['dk',''],['lt','light/']].map(x=>'<img class="sp-img pic-'+x[0]+'" src="/img/sport/'+x[1]+k+'.webp" alt="" width="44" height="44" loading="lazy" decoding="async" onerror="this.remove()">').join('');
 /* A sport's tile in a row: its picture over its icon. */
 const sportPic=k=>'<span class="k-ic"'+sportAttr(k)+' aria-hidden="true">'+icon(smoIc(k),20)+sportImg(k)+'</span>';
+/* The same figure large and cut out, whole from head to soles, for the Activity card: public/img/sport-big/<id>.webp,
+   transparent, one file for both themes. SPORT_TILED are the ones cut by their scene (a wall, a table, water): they stand in
+   a tile, never as a broken figure. */
+const SPORT_TILED=['swim','hike','climb','snow','kayak','squash','badminton','tabletennis','pickleball','football','basketball'];
+const sportBigSrc=k=>SPORT_IMG.indexOf(k)<0?'':'/img/sport-big/'+k+'.webp';
 /* The same for one activity, over its emoji. A snowboarder is not a skier: that kind keeps its emoji. */
 const actImg=a=>/snowboard/.test(String(a&&a.type)+' '+String(a&&a.gtype||''))?'':sportImg(sportOfAct(a));
 /* The sport of an activity: the treadmill is running, the exercise bike cycling (domain/endur-stats.js), and the rest
