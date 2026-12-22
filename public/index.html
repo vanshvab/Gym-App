@@ -3343,11 +3343,15 @@ nav.tabbar.tsc-on button.tsc-held{transform:scale(1.06)}
 /* The sculpted figure (ui/body-figure.js). Its pictures are per figure and theme; a tile lays pieces of one of them. */
 .bpl{display:block;width:100%;height:100%;background-repeat:no-repeat}
 .bpl-t{--bpl:var(--bpl-tm)}.bpl-t.woman{--bpl:var(--bpl-tw)}.bpl-p{--bpl:var(--bpl-pm)}.bpl-p.woman{--bpl:var(--bpl-pw)}
-:root{--bpl-tm:url(/img/body/thumb-man-dark-1.webp);--bpl-tw:url(/img/body/thumb-woman-dark-1.webp);--bpl-pm:url(/img/body/part-man-dark-1.webp);--bpl-pw:url(/img/body/part-woman-dark-1.webp);}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bpl-tm:url(/img/body/thumb-man-light-1.webp);--bpl-tw:url(/img/body/thumb-woman-light-1.webp);--bpl-pm:url(/img/body/part-man-light-1.webp);--bpl-pw:url(/img/body/part-woman-light-1.webp);}}
-:root[data-theme="light"]{--bpl-tm:url(/img/body/thumb-man-light-1.webp);--bpl-tw:url(/img/body/thumb-woman-light-1.webp);--bpl-pm:url(/img/body/part-man-light-1.webp);--bpl-pw:url(/img/body/part-woman-light-1.webp);}
+:root{--bpl-tm:url(/img/body/thumb-man-dark-2.webp);--bpl-tw:url(/img/body/thumb-woman-dark-2.webp);--bpl-pm:url(/img/body/part-man-dark-2.webp);--bpl-pw:url(/img/body/part-woman-dark-2.webp);}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bpl-tm:url(/img/body/thumb-man-light-2.webp);--bpl-tw:url(/img/body/thumb-woman-light-2.webp);--bpl-pm:url(/img/body/part-man-light-2.webp);--bpl-pw:url(/img/body/part-woman-light-2.webp);}}
+:root[data-theme="light"]{--bpl-tm:url(/img/body/thumb-man-light-2.webp);--bpl-tw:url(/img/body/thumb-woman-light-2.webp);--bpl-pm:url(/img/body/part-man-light-2.webp);--bpl-pw:url(/img/body/part-woman-light-2.webp);}
 .exthumb i.bpl-t{width:100%;height:100%;background-color:transparent}
 .bplwait{display:contents}
+/* the figure while its pictures load: its silhouette in its place */
+.bplsil{fill:color-mix(in srgb,var(--fg) 13%,transparent)}
+svg.bplstill .bplsil{animation:k-breathe 1.8s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){svg.bplstill .bplsil{animation:none}}
 .fltfig .bpl-p{width:auto;height:100%;aspect-ratio:1;border-radius:var(--r-sm)}
 .bplover{fill:none;stroke:var(--bad);stroke-width:5;stroke-opacity:.85;stroke-linejoin:round;pointer-events:none}
 .bplhit{fill:transparent}

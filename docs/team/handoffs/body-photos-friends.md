@@ -5,10 +5,16 @@
 - Ivan, 22 Dec, on the figures: «Нові фігури так, вони дуже подобаються»; on the filter close-ups: «саме то, що я
   очікував»; on the week, the legs filter, Progress and Injuries: «Да, окей, дуже гарно… Погоджено, молодець».
 - `public/js/ui/body-figure.js` (what draws it), `public/js/data/body-figure.js` (where each piece lies, written with the
-  pictures), `public/img/body/{thumb,map,part,week,sore}-{man,woman}-{dark,light}-1.webp`. A changed picture takes a new
+  pictures), `public/img/body/{thumb,map,part,sore,front,back,small}-{man,woman}-{dark,light}-2.webp`. A changed picture takes a new
   number in its name (`BPL_VER`): the service worker keeps `/img/body/` for good.
 - `BODY_PLACES` switches each place on its own; 0 puts the drawing back there. The drawing also stands until a file has
   loaded and for good when it cannot (offline before the first load), so `ui/body.js` and `ui/muscle-icon.js` stay.
+- The light on a lit muscle (Ivan, 22 Dec: «світло на м'язах… не природнє, не є таким, як всюди в інших місцях апки»):
+  its lightness is the graphite's own, its colour the violet of the cardio mannequins (`img/eq/cardio`), no white, no glow.
+  The bands of the week are shares of that one picture, so there is no `week-*` sheet any more.
+- Light sheets for a screen that opens first: `bplBody(side, w, sex, cls, 'lite')` (one side, crown to below the hips,
+  1.5 px per unit; about 100 KB) and `'small'` (both whole bodies, 0.6). A silhouette of the same size stands until the
+  file is here; the svg that then comes has the class `bplin`. The source plates are about one pixel to a unit.
 - Rules from Ivan's words: clothes are never coloured (glutes are lit on the skin beside the brief); no flat paint, every
   shade is the figure's own picture; helper-only is clearly weaker than own sets.
 - Tests: `test/body-figure.test.js` (every muscle on both figures, the shades measured on rendered pictures, the switch,
