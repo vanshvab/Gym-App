@@ -45,9 +45,9 @@ function explainBrief(note){
     /* A raw label is an exercise name, and a custom exercise is named by the
        person: it stays on the device. */
     b.nums.push({l:x.raw?'':String(x.l||x.k||'').slice(0,24),v:Math.round(+x.v||0),
-      u:'сетів', of:Math.round(+x.of||0), unit:note.unit||''});
+      u:t('coach.briefSets'), of:Math.round(+x.of||0), unit:note.unit||''});
   });
-  if(note.weeks!=null)num('тижнів',note.weeks);
+  if(note.weeks!=null)num(t('coach.briefWeeks'),note.weeks);
   if(note.pct!=null)num('%',note.pct,'%');
   return b;
 }
@@ -96,30 +96,18 @@ function explainFallback(note){
    actions, written once per rule. No figure that depends on the person:
    those are in the line above the button already. */
 const EXPLAIN_RULES={
-  deload:{why:'Повтори падають у половині груп або більше. Це означає, що втома вже більша, ніж тіло встигає зняти за тиждень, і нові сети лише її додають.',
-    do:['Закінчуй важкі тижні зараз і переходь до розвантаження.','На розвантаженні роби половину сетів із легшою вагою.','Після нього починай новий блок з меншої кількості сетів.']},
-  atmrv:{why:'Двічі поспіль повторів вийшло менше, ніж тиждень тому. Для цих груп сетів уже стільки, що м’яз не встигає відновитися.',
-    do:['Наступне тренування цих груп зроби легким — план уже це враховує.','Не додавай цим групам сетів до кінця блоку.','Подбай про сон: його брак дає такий самий спад.']},
-  repdrop:{why:'Один спад повторів ще не висновок: так само діють поганий сон, стрес чи мало їжі напередодні.',
-    do:['Тренуйся за планом, не додаючи сетів.','Перед наступним тренуванням добре виспись і поїж.','Якщо спад повториться — план поставить легше тренування.']},
-  overmrv:{why:'Сетів більше, ніж м’яз встигає відновити за тиждень. Тоді втома накопичується, а результати стоять або падають.',
-    do:['Прибери в цих групах по кілька сетів на тиждень.','Почни з вправ, після яких найдовше болять м’язи чи суглоби.','Якщо втомлене все тіло — зроби легкий тиждень.']},
-  failtoomuch:{why:'Сет до відмови втомлює набагато сильніше, ніж сет із запасом, а росту дає майже стільки ж. Зайва втома забирає сили на наступні сети й тренування.',
-    do:['Зупиняй сет, коли в запасі лишається стільки повторів, скільки просить план.','До відмови можна йти хіба в останньому сеті вправи.']},
-  rirlow:{why:'Сети важчі, ніж задумано на цьому тижні. Якщо на початку блоку віддати все, далі не буде куди додавати вагу чи повтори.',
-    do:['Візьми трохи меншу вагу.','Або зупиняй сет на повтор раніше.']},
-  undermev:{why:'Сетів менше, ніж потрібно, щоб м’яз ріс. Форма тримається, але приросту майже не буде.',
-    do:['Додай цим групам по сету на тренування.','Або додай ще одну вправу групі, якій бракує найбільше.','Якщо група зараз не в пріоритеті — можна лишити як є.']},
-  strdown:{why:'Сила падає, коли втома накопичується швидше, ніж ти відновлюєшся: через недосип, стрес або завеликий дефіцит калорій.',
-    do:['Перевір сон і їжу за останні дні.','Якщо падає кілька вправ — зроби легший тиждень.','Якщо одна — перевір техніку і чи не завелика вага.']},
-  flat:{why:'Вправа стоїть кілька тренувань поспіль. М’яз росте тоді, коли навантаження поступово збільшується.',
-    do:['Наступного разу додай один повтор або найменший крок ваги.','Не виходить — перевір сон і їжу.','Стоїть далі — заміни вправу на схожу в наступному блоці.']},
-  cutslow:{why:'Вага не знижується — отже, споживання й витрати зараз приблизно однакові, навіть якщо здається, що їжі мало.',
-    do:['Цільовому темпу відповідає споживання на 200–300 ккал на день нижче.','Напої, соуси й олія найчастіше лишаються незаписаними; повний запис робить розрахунок точнішим.','Наступний чек-ін перерахує цілі з нових днів.']},
-  cutfast:{why:'Коли вага знижується швидше за цільовий темп, більша частка втрати припадає на мʼязи, а сила на тренуваннях падає.',
-    do:['Цільовому темпу відповідає споживання на 200–300 ккал на день вище.','Білок у діапазоні зберігає мʼязи за дефіциту.']},
-  bulkslow:{why:'Вага стоїть — споживання покриває витрати й не більше. Приріст мʼязів іде, коли споживання трохи вище за витрати.',
-    do:['Цільовому темпу відповідає споживання на 200–300 ккал на день вище.','Наступний чек-ін перерахує цілі з нових днів.']},
+  deload:{key:1,why:'coach.deloadWhy',do:['coach.deloadDo1','coach.deloadDo2','coach.deloadDo3']},
+  atmrv:{key:1,why:'coach.atmrvWhy',do:['coach.atmrvDo1','coach.atmrvDo2','coach.atmrvDo3']},
+  repdrop:{key:1,why:'coach.repdropWhy',do:['coach.repdropDo1','coach.repdropDo2','coach.repdropDo3']},
+  overmrv:{key:1,why:'coach.overmrvWhy',do:['coach.overmrvDo1','coach.overmrvDo2','coach.overmrvDo3']},
+  failtoomuch:{key:1,why:'coach.failtoomuchWhy',do:['coach.failtoomuchDo1','coach.failtoomuchDo2']},
+  rirlow:{key:1,why:'coach.rirlowWhy',do:['coach.rirlowDo1','coach.rirlowDo2']},
+  undermev:{key:1,why:'coach.undermevWhy',do:['coach.undermevDo1','coach.undermevDo2','coach.undermevDo3']},
+  strdown:{key:1,why:'coach.strdownWhy',do:['coach.strdownDo1','coach.strdownDo2','coach.strdownDo3']},
+  flat:{key:1,why:'coach.flatWhy',do:['coach.flatDo1','coach.flatDo2','coach.flatDo3']},
+  cutslow:{key:1,why:'coach.cutslowWhy',do:['coach.paceLowerDo','coach.cutslowDo2','coach.paceNextDo']},
+  cutfast:{key:1,why:'coach.cutfastWhy',do:['coach.paceHigherDo','coach.cutfastDo2']},
+  bulkslow:{key:1,why:'coach.bulkslowWhy',do:['coach.paceHigherDo','coach.paceNextDo']},
   /* The pace running the wrong way (coach.js: a loss on a bulk, a gain on a
      cut). Written as keys of data/strings/coach.js, read when drawn. */
   bulkdown:{key:1,why:'coach.bulkdownWhy',do:['coach.bulkdownDo1','coach.paceLogDo','coach.paceNextDo']},
@@ -127,14 +115,10 @@ const EXPLAIN_RULES={
   /* The right way but slower than the target pace (U4). */
   bulkunder:{key:1,why:'coach.bulkunderWhy',do:['coach.bulkdownDo1','coach.paceNextDo']},
   cutunder:{key:1,why:'coach.cutunderWhy',do:['coach.cutupDo1','coach.paceLogDo','coach.paceNextDo']},
-  bulkfast:{why:'Мʼязи не ростуть швидше від більшої кількості їжі: приріст понад цільовий темп відкладається переважно жиром.',
-    do:['Цільовому темпу відповідає споживання на 200–300 ккал на день нижче.','Наступний чек-ін перерахує цілі з нових днів.']},
-  protlow:{why:'Білок — матеріал, з якого будується мʼяз. За нестачі білка частина роботи на тренуваннях не перетворюється на ріст.',
-    do:['Порція мʼяса, риби, яєць чи кисломолочного сиру — це 20–30 г білка.','Білок, розподілений на 3–4 прийоми за день, використовується мʼязами рівномірніше.']},
-  weeklong:{why:'Норми сетів розраховані на тиждень. Коли коло тренувань розтягується, м’яз за тиждень отримує менше роботи, ніж показує план.',
-    do:['Тренуйся частіше, щоб коло вкладалося в тиждень.','Або обери план на меншу кількість днів.']},
-  noplan:{why:'Без програми ніхто не веде рахунок сетів, запасу і легких тижнів, тож поради можливі лише заднім числом.',
-    do:['Обери програму на вкладці Тренування.']}
+  bulkfast:{key:1,why:'coach.bulkfastWhy',do:['coach.paceLowerDo','coach.paceNextDo']},
+  protlow:{key:1,why:'coach.protlowWhy',do:['coach.protlowDo1','coach.protlowDo2']},
+  weeklong:{key:1,why:'coach.weeklongWhy',do:['coach.weeklongDo1','coach.weeklongDo2']},
+  noplan:{key:1,why:'coach.noplanWhy',do:['coach.noplanDo1']}
 };
 const EXPLAIN_SEV={bad:1,warn:1};
 function explainable(note){
