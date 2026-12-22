@@ -395,6 +395,14 @@ const CONTROLS=[
    read:"(function(){const p=statsPref();return{per:p.per,step:p.step,mus:p.mus}})()",
    also:x=>{is(x.per,'y1');is(x.step,'m');ok(x.mus.indexOf('calves')>=0&&x.mus.indexOf('biceps')>=0,'the muscles did not stick')}},
 
+  {name:'Routes: the sport, the length and the climb looked for, and the tab of my routes',
+   do:"rtKindSet('bike');rtFilt('km.bike','20-50');rtFilt('up.bike','100-500');closeSheet();go('trailsMine');document.querySelectorAll('#seg-routes-mine [role=tab],[id^=seg-routes][id$=mine] [role=tab]')[1].click();NAV=[]",
+   read:"({k:rtKind(),f:rtFilter(),m:viewOf('routes.mine','')})",
+   also:x=>is(x,{k:'bike',f:{kind:'bike',km:[20,50],up:[100,500]},m:'done'},'the choices were not kept')},
+  {name:'Routes: a heart, and a route marked as done',
+   do:"RT_CUR={id:'osm:1417687',row:{n:'Gjendesheim-Besseggen-Memurubu',k:'hike',km:14.12,up:1041,c:'8_122'}};rtFav();rtDone();RT_CUR=null",
+   read:"({t:trailOf('osm:1417687'),f:trailList('fav').map(r=>[r.id,r.n,r.km,r.c]),day:today()})",
+   also:x=>{is(x.t,{fav:true,done:x.day,own:false});is(x.f,[['osm:1417687','Gjendesheim-Besseggen-Memurubu',14.12,'8_122']])}},
   {name:'the place in the monthly recap, the card put away, and what goes on its picture',
    /* The story's own step, the card's cross, a switch of the picture. A session last month makes a finished month to tell. */
    do:"if(!recapMonths().length)ST.sessions.push(Object.assign(JSON.parse(JSON.stringify(ST.sessions[0])),{id:'rcpst',date:ymPrev(ymOf(today()))+'-10',started:0}));const ym=recapMonths()[0];recapOpen(ym);recapStep(1);recapKeep();window.__rcs=RECAP_NOW.R.screens;recapClose(ym);NAV=[{screen:'recapShare',params:{ym:ym}}];recapTogSleep('1');recapLookSet('muscle')",
