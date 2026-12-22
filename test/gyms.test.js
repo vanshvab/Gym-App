@@ -134,6 +134,24 @@ t('the rotating and the thick handle are gone (Ivan, 22 Dec: «Оце треба
 });
 t('a deleted gym is never chosen',()=>{const{h}=three();A.ST.sessions=[ses(h,7),ses(h,14)];A.gymPick(h);A.gymDrop(h);is(A.gymChoice().id,'main')});
 
+/* ---------- the 53 cable handles ---------- */
+t('the cable handles are the 53 approved, each with its two pictures',()=>{
+  const g=A.GYM_CATS.find(c=>c.id==='grips');
+  is(g.subs.map(s=>s.items.length),[15,11,7,7,6,7]);
+  is(g.items.filter(i=>['','-l'].some(x=>!fs.existsSync(path.join(ROOT,'..','img','eq','gym',i+x+'.webp')))),[]);
+});
+t('handles marked missing before the list grew stay missing, the neck harness too, and the new ones are there',()=>{
+  const was=['latwide','latneutral','rowtriangle','neckharness','anklestrap'];
+  fresh({lack:was.slice()});
+  is(lacks().slice().sort(),was.slice().sort());
+  ok(A.gymHasItem(A.gymState('main'),'magunder')&&A.gymHasItem(A.gymState('main'),'crunchharness'));
+});
+t('a gym whose cable machine was marked missing in the first run has none of the new handles, but keeps a neck harness',()=>{
+  fresh({have:A.STATION_ALL.filter(i=>i!=='cable')});
+  const g=A.gymState('main');
+  is(['latwide','latfour','magunder','pulleygrips','footstrap','neckharness'].map(i=>A.gymHasItem(g,i)),[false,false,false,false,false,true]);
+});
+
 /* ---------- where it is: the phone only ---------- */
 t('a place is kept apart from the state, removed in one go, and is not another owner\'s',()=>{
   fresh();const b=JSON.stringify(A.ST);
