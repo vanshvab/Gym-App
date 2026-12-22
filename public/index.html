@@ -4693,6 +4693,8 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 /* Priority muscles (ui/plan-prio-screen.js; Ivan, 22 Dec, variant 1): the row in the editor, the sets now → after. */
 .prio-in{margin-top:var(--sp-4)}
 .prio-n{flex:none;display:inline-flex;align-items:baseline;gap:var(--sp-2);color:var(--fg-3);font-variant-numeric:tabular-nums}
+/* an empty box has to be seen as one: the hairline all but vanished on the dark tile */
+.prio-r .chk[aria-checked="false"]{border-color:var(--fg-3)}
 .prio-n>i{font-style:normal}
 .prio-n>b{min-width:22px;text-align:right;font-weight:600;color:var(--fg-2)}
 .prio-n.on>b{color:var(--fg)}
