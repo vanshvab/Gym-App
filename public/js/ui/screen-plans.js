@@ -24,7 +24,7 @@ function plansEntry(){
   const L=planList(), n=(L.active?1:0)+L.rest.length, f=planFolders().length;
   if(!n&&!f&&!L.archived.length)return'';
   const sub=[t('plans.entryN',{n:n})].concat(f?[t('plans.entryFolders',{n:f})]:[]).join(' · ');
-  return'<div id="plansentry">'+uiList([uiRow({pic:uiPic('folder'),raw:true,label:esc(t('plans.title')),sub:esc(sub),chev:true,onclick:"go('plans')"})])+'</div>';
+  return'<div id="plansentry">'+uiList([uiRow({cls:'plentry',pic:uiPic('folder'),raw:true,label:esc(t('plans.title')),sub:esc(sub),chev:true,onclick:"go('plans')"})])+'</div>';
 }
 
 function viewPlans(){
