@@ -125,7 +125,9 @@ const EX_ART={
 const EX_FIG={
   s_treadmill:'treadmill', s_stationary_bike:'bike', s_assault_bike:'airbike', s_elliptical:'elliptical',
   s_rowing_machine:'row', s_stair_climber:'stairs', s_ski_erg:'skierg', s_jump_rope:'jumprope', s_battle_ropes:'ropes',
-  s_swimming:'swim', s_mobility:'yoga', s_walk:'walk', s_running:'run'
+  s_swimming:'swim', s_mobility:'yoga', s_walk:'walk', s_running:'run',
+  /* Ivan, 22 Dec, the flame circled among the mannequins of a session: two of these pictures, framed closer */
+  s_warm_up:'warmup', s_cool_down:'stretch', s_stretching:'stretch'
 };
 /* Pictures that have loaded once: a redraw puts them straight in, with no frame of the glyph between. */
 const EX_FIG_IN={};

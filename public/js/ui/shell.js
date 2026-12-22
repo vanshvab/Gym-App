@@ -527,6 +527,11 @@ function sheetState(on){
   on=!!on;
   const h=document.documentElement, b=document.body;
   if(on&&!SHEETLOCK)SHEETY=(typeof window!=='undefined'&&window.scrollY)||0;
+  /* The page behind steps back around the middle of what is on the SCREEN. CSS shrinks an element around its own
+     middle, and on a long page that is thousands of px below: the Feed fell out of sight when its "…" opened and
+     climbed back when it closed (Ivan's recording, 22 Dec). */
+  if(on&&!SHEETLOCK&&typeof document.querySelector==='function'){const m=document.querySelector('main');
+    if(m&&m.style&&m.getBoundingClientRect)m.style.transformOrigin='50% '+Math.round(window.innerHeight/2-m.getBoundingClientRect().top)+'px'}
   [h,b].forEach(function(e){if(e&&e.classList&&e.classList.toggle)e.classList.toggle('sheet-open',on)});
   if(!on&&SHEETLOCK&&typeof window!=='undefined'&&typeof window.scrollTo==='function'&&
      Math.abs((window.scrollY||0)-SHEETY)>1)window.scrollTo(0,SHEETY);
