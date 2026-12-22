@@ -1,0 +1,175 @@
+/* OVERHUMAN — the first run of 22 Dec (Ivan's A2): programs as cards on the first screen, one step for how the plan is
+   run, one for food, then the workout; the account is offered after the first saved workout.
+
+   1. The arithmetic of the first screen (domain/onboard-flow.js): days, weekdays, minutes, muscles left short and
+      myo-reps, against values worked out by hand and properties that must hold for every program.
+   2. The walk through the running app with real taps, a real reload in the middle and the real Worker: first screen →
+      step 1 → goal → body → finished workout → account; then a second phone that did its own first workout signs in to
+      the same account and both workouts are on it.
+   3. What must not get weaker: no deficit under 18, no phase while the age is unknown, a person who already uses the
+      app never sees it.
+
+     node test/first-run.test.js                                        */
+const {boot}=require('./probe.js');
+const H=require('./worker-harness.js');
+let pass=0,fail=0;
+function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
+function ok(c,m){if(!c)throw new Error(m||'not true')}
+function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
+
+let COPIES;
+const BOX=[];
+const net=async(url,init)=>{
+  if(String(url)==='https://api.resend.com/emails'){BOX.push(JSON.parse(init.body));
+    return new Response(JSON.stringify({id:'4ef9a417-02e9-4d39-ad75-9611e0fcc33c'}),{status:200,headers:{'content-type':'application/json'}})}
+  throw new Error('network unavailable in tests');
+};
+const lastCode=()=>(BOX[BOX.length-1].subject.match(/\b(\d{6})\b/)||[])[1];
+async function wire(page,W){
+  await page.route('**/api/**',async function(route){
+    const q=route.request(), u=new URL(q.url()), init={method:q.method(),headers:q.headers()}, body=q.postData();
+    if(body!=null&&!/^(GET|HEAD)$/.test(init.method))init.body=body;
+    const res=await W.fetchRaw(new Request('https://overhuman.app'+u.pathname+u.search,init));
+    const hdr={}; res.headers.forEach((v,k)=>{hdr[k]=v});
+    await route.fulfill({status:res.status,headers:hdr,body:Buffer.from(await res.arrayBuffer())});
+  });
+}
+const PHONE={viewport:{width:390,height:844},isMobile:true,hasTouch:true};
+const fresh=lang=>boot({lang,seed:'none',onboarded:false,page:PHONE});
+const tap=async(p,s)=>{await p.click(s);await p.waitForTimeout(250)};
+const at=p=>p.evaluate(()=>onboardStep()&&onboard().at);
+/* every set of the open workout filled and ticked, then Finish and Save as their own buttons do it */
+async function finish(p){
+  await p.evaluate(()=>{ST.draft.entries.forEach(e=>e.sets.forEach(s=>{s.w=20;s.reps=10;s.done=true}));save();finishPrompt()});
+  await p.waitForSelector('#finsave');await tap(p,'#finsave');
+  if(await p.$('#jp_skip'))await tap(p,'#jp_skip');   // the joints are asked about first; skipped
+}
+/* …and the questions the app asks after it: the copy on the account is agreed to, AI is not. */
+async function signIn(p,mail,known){
+  await tap(p,'#fskeep');await p.waitForSelector('#au_mail');await p.fill('#au_mail',mail);await p.click('#au_go');
+  await p.waitForSelector('#au_code',{timeout:10000});await p.fill('#au_code',lastCode());
+  await p.waitForFunction(()=>signedIn(),null,{timeout:15000});
+  if(known)return;                                       // an account that has already answered is not asked again
+  await p.waitForSelector('[data-consent="sync"] [data-yes]',{timeout:20000});
+  const before=COPIES();
+  await tap(p,'[data-consent="sync"] [data-yes]');
+  await p.waitForSelector('[data-consent="ai"] [data-no]',{timeout:15000});await tap(p,'[data-consent="ai"] [data-no]');
+  await p.waitForTimeout(1500);
+  return before;
+}
+
+(async function(){
+  const W=await H.boot({net,env:{RESEND_API_KEY:'re_test',MAIL_FROM:'OVERHUMAN <no-reply@overhuman.app>'}});
+  COPIES=()=>W.DB.db.prepare('SELECT COUNT(*) AS n FROM user_state').get().n;
+  const A=await fresh('en');
+  if(!A){console.log('SKIP: playwright is not installed here');process.exit(0)}
+  const a=A.page; await wire(a,W);
+
+  /* ---------- 1. the arithmetic ---------- */
+  const D=await a.evaluate(()=>{
+    const slot=(exId,sets,repLow)=>({exId,sets,repLow:repLow||8,repHigh:12});
+    const ids=[].concat(...Object.values(OB_RUN)), all=[];
+    ids.forEach(id=>[2,3,4,5,6].forEach(n=>OB_RUN_MINS.forEach(m=>{const R=obRun(id,n,m),b=R.low.length?obRunBetter(id,n,m):null;
+      all.push({id,n,m,days:R.days.length,empty:R.days.some(d=>!d.slots.length||!(d.sets>0)),over:Math.max(...R.days.map(d=>d.min))-m,low:R.low.length,
+        better:b&&{n:b.n,m:b.m,low:obRun(id,b.n,b.m).low.length}})})));
+    const myo=ids.map(id=>obRunDays(obRun(id,4,90),true)).flat().map(d=>d.slots).flat().filter(s=>s.tech&&s.tech.kind==='myo').map(s=>({t:exById(s.exId).t,lo:s.repLow,sc:s.tech.scope}));
+    return{per:[0,1,4.4,9,'x'].map(obRunPer),wd:OB_RUN_WD,wed3:obRunWeek(3,2),sun5:obRunWeek(5,6),start:[OB_RUN_MIN,viewOf('start.min',OB_RUN_MIN)],
+      chest:[obRunLow([{slots:[slot('s_bench_press',12)]}]),obRunLow([])],
+      myo,myoOne:[obMyoSlot(slot('s_dumbbell_curl',3,8)),obMyoSlot(slot('s_dumbbell_curl',3,7)),obMyoSlot(slot('s_bench_press',3,12)),obMyoSlot(slot('s_back_squat',3,15))],
+      off:obRunDays(obRun('fb3',3,75),false).some(d=>d.slots.some(s=>s.tech&&s.tech.kind==='myo')),all};
+  });
+  t('days a week are 2 to 6, whatever arrives',()=>is(D.per,[2,2,4,6,2]));
+  t('the training days start today, are never the same day twice, and up to four a week no three come in a row',()=>{
+    [2,3,4,5,6].forEach(n=>{const x=D.wd[n];is([x.length,new Set(x).size,x[0]],[n,n,0],'days for '+n);
+      if(n<=4)for(let i=0;i<7;i++)ok(![0,1,2].every(k=>x.includes((i+k)%7)),n+' days: three in a row')});
+    is(D.wed3,[2,4,6],'three days from a Wednesday: Wed, Fri, Sun');
+    is(D.sun5,[6,0,1,3,4],'five days from a Sunday: Sun, Mon, Tue, Thu, Fri');
+  });
+  t('it starts at 75 minutes',()=>is(D.start,[75,75]));
+  t('twelve sets of bench press hold the chest and leave the back and the quads behind',()=>{
+    const [b,none]=D.chest;ok(!b.includes('chest'),'chest is named short');['back','quads'].forEach(k=>ok(b.includes(k),k+' is not named'));
+    ok(none.includes('chest'),'an empty week leaves the chest behind too')});
+  t('every program on 2 to 6 days and every session length: the days asked for, none of them empty',()=>{
+    is(D.all.length,8*5*4);const bad=D.all.filter(x=>x.days!==x.n||x.empty);is(bad,[])});
+  t('the way out it offers always leaves fewer muscles behind, and changes the days or the minutes, never both',()=>{
+    const O=D.all.filter(x=>x.better);ok(O.length>0,'nothing was ever offered');
+    is(O.filter(x=>x.better.low>=x.low||(x.better.n!==x.n)===(x.better.m!==x.m)),[])});
+  t('myo-reps go to one-joint movements of 8 reps or more, on the last set, and nowhere when they are off',()=>{
+    is(D.myoOne,[true,false,false,false]);ok(D.myo.length>0,'no myo-reps at all');
+    is(D.myo.filter(x=>x.t!=='isolation'||x.lo<8||x.sc!=='last'),[]);is(D.off,false)});
+
+  /* ---------- 2. the walk ---------- */
+  const home=await a.evaluate(()=>({on:document.querySelector('.fs-card[data-on="true"]').dataset.p,cards:document.querySelectorAll('.fs-card[data-p]').length,
+    links:[...document.querySelectorAll('.fs-legal a')].map(x=>x.getAttribute('href')),sign:!!document.querySelector('.fs-sign')}));
+  t('the first screen: four programs, the first one chosen, sign-in for who has an account, terms and privacy',()=>
+    is(home,{on:'fb3',cards:4,links:['/terms.html','/privacy.html'],sign:true}));
+  await tap(a,'.fs-sex button:first-child');
+  const more='.fs-card[data-p="fb3"] .fs-pm button:last-child';await tap(a,more);
+  await tap(a,'#fsgo');
+  const step=await a.evaluate(()=>[...document.querySelectorAll('.fs-sw [role=switch]')].map(b=>b.getAttribute('aria-checked')));
+  t('step 1: the mesocycle is on, myo-reps are off',()=>is(step,['true','false']));
+  await tap(a,'.fs-sw + .fs-sw [role=switch]');
+  await a.reload({waitUntil:'load'});await a.waitForTimeout(700);
+  const back=await a.evaluate(()=>({at:onboard().at,sw:[...document.querySelectorAll('.fs-sw [role=switch]')].map(b=>b.getAttribute('aria-checked')),n:fsRun(fsCur()).per,sex:ST.profile.sex}));
+  t('closed and reopened: the same step, both ticks, four days and her mannequin',()=>is(back,{at:'tune',sw:['true','true'],n:4,sex:'f'}));
+  await tap(a,'#fsnext');
+  const goals=await a.evaluate(()=>[...document.querySelectorAll('.fs-goal')].map(b=>({n:b.querySelector('b').textContent.replace(/\u00a0/g,' '),w:b.querySelector('small').textContent,
+    pic:b.querySelector('img').getAttribute('src'),drawn:b.querySelector('img').complete&&b.querySelector('img').naturalWidth>0})));
+  t('step 2: three goals by their proper names, explained in brackets, on her mannequin',()=>is(goals,[
+    {n:'Bulk',w:'(more muscle and strength)',pic:'img/goal/muscle-f.webp',drawn:true},{n:'Cut',w:'(less fat, muscle stays)',pic:'img/goal/lose-f.webp',drawn:true},
+    {n:'Recomposition / Maintenance',w:'(less fat, more muscle, same weight)',pic:'img/goal/recomp-f.webp',drawn:true}]));
+  await tap(a,'.fs-goal.g-lose');
+  await a.fill('#obn_h','170');await a.fill('#obn_w','70');await tap(a,'#fscount');
+  const gap=await a.evaluate(()=>({at:onboard().at,say:document.querySelector('.fs-gap').textContent.length>0,ph:(curPhase()||{}).kind||null,draft:!!ST.draft,h:ST.profile.height}));
+  t('without an age nothing is started: it says what is missing and keeps the rest',()=>{ok(gap.say,'says nothing');is([gap.at,gap.draft,gap.h],['foodbody',false,170]);ok(gap.ph!=='cut','a deficit began with no age')});
+  await a.evaluate(()=>obnBday('1994-05-17'));await a.waitForTimeout(250);await tap(a,'#fscount');
+  const go=await a.evaluate(()=>{const m=ST.mesos.find(x=>x.active);return{over:!onboardStep(),tpl:m&&m.tpl,days:m&&m.days.length,myo:m&&m.days.some(d=>d.slots.some(s=>s.tech&&s.tech.kind==='myo')),
+    draft:!!(ST.draft&&ST.draft.entries.length),cut:(curPhase()||{}).kind,aim:ST.profile.aim}});
+  t('one tap later the workout is open, the plan is on four days with myo-reps, and the cut has begun',()=>is(go,{over:true,tpl:'fb3',days:4,myo:true,draft:true,cut:'cut',aim:'lose'}));
+  await a.reload({waitUntil:'load'});await a.waitForTimeout(700);
+  const mid=await a.evaluate(()=>!!(ST.draft&&ST.draft.entries.length)&&!onboardStep());
+  t('closed in the middle of it: the workout is still there and the first run does not come back',()=>is(mid,true));
+  await finish(a);
+  const done=await a.evaluate(()=>({scr:NAV.length&&NAV[NAV.length-1].screen,n:ST.sessions.length,keep:!!document.querySelector('#fskeep'),no:!!document.querySelector('#fsnot'),signed:signedIn()}));
+  t('the first workout is saved with no account, and its own screen offers one and a way past it',()=>is(done,{scr:'fsdone',n:1,keep:true,no:true,signed:false}));
+  const early=await signIn(a,'first.run@example.no');
+  const inn=await a.evaluate(()=>({n:ST.sessions.length,scr:NAV.length&&NAV[NAV.length-1].screen,keep:!!document.querySelector('#fskeep')}));
+  t('signed in: the workout stays and nothing is left to ask',()=>is([inn.n,inn.keep],[1,false]));
+  t('nothing leaves the phone before the yes to a copy on the account; after it the copy is there',()=>is([early,COPIES()],[0,1]));
+  t('no page error on her way',()=>ok(A.clean(),A.errors.join(' ; ')));
+  const hers=await a.evaluate(()=>ST.sessions[0].id);
+  await A.close();
+
+  /* a second phone: its own first workout, an empty one, then the same account */
+  const B=await fresh('uk'), b=B.page; await wire(b,W);
+  await tap(b,'#fsempty');
+  const blank=await b.evaluate(()=>({draft:!!ST.draft,n:ST.draft&&ST.draft.entries.length,picks:document.querySelectorAll('.fs-picks button').length,add:!!document.querySelector('#fsadd'),plan:ST.mesos.length}));
+  t('«Пусте тренування»: straight into it, four common exercises to tap, no plan made and nothing asked',()=>is(blank,{draft:true,n:0,picks:4,add:true,plan:0}));
+  await tap(b,'.fs-picks button:first-child');
+  await finish(b);
+  const his=await b.evaluate(()=>ST.sessions.map(s=>s.id));
+  await signIn(b,'first.run@example.no',true);
+  await b.waitForFunction(()=>ST.sessions.length===2,null,{timeout:15000}).catch(()=>{});
+  const both=await b.evaluate(()=>ST.sessions.map(s=>s.id).sort());
+  t('signing in to an account that has a workout keeps this phone\'s too: both are there',()=>is(both,[hers].concat(his).sort()));
+  t('no page error on the second phone',()=>ok(B.clean(),B.errors.join(' ; ')));
+  await B.close();
+
+  /* ---------- 3. what must not get weaker ---------- */
+  const C=await fresh('uk'), c=C.page;
+  const y=new Date().getFullYear()-17;
+  await tap(c,'#fsgo');await tap(c,'#fsnext');await tap(c,'.fs-goal.g-lose');
+  await c.evaluate(()=>{ST.profile.sex='m';onboard().sexAns=true;save();render()});
+  await c.evaluate(d=>obnBday(d),y+'-01-01');await c.waitForTimeout(250);
+  await c.fill('#obn_h','178');await c.fill('#obn_w','80');await tap(c,'#fscount');
+  const young=await c.evaluate(()=>({draft:!!ST.draft,kind:(curPhase()||{}).kind}));
+  t('at 17, «Сушка» starts the workout and no deficit: his phase is maintenance',()=>is(young,{draft:true,kind:'maintain'}));
+  await C.close();
+  const E=await boot({lang:'uk',page:PHONE});
+  const old=await E.page.evaluate(()=>({step:onboardStep(),fs:!!document.querySelector('.fs'),blank:(beginEmpty(),!!document.querySelector('.fs-blank')),first:onboard().first===true}));
+  t('a person who already uses the app sees none of it',()=>is([old.fs,old.first,!old.step,old.blank],[false,false,true,false]));
+  await E.close();
+
+  console.log('\n'+pass+' passed, '+fail+' failed');
+  process.exit(fail?1:0);
+})().catch(e=>{console.log('FAIL '+(e.stack||e.message));console.log('\n'+pass+' passed, '+(fail+1)+' failed');process.exit(1)});

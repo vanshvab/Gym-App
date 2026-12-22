@@ -309,22 +309,24 @@ function obnBday(v){if(!v)return;
   const keep=d=>{ST.profile.born=+d.slice(0,4);ST.profile.bday=d;phaseAgeCheck();save();if(typeof ageSync==='function')ageSync();render()};
   if(typeof ageBdayCheck==='function')ageBdayCheck(v,keep);else keep(v)}
 function obnBodyDraft(){if(obnAt()==='body'&&document.getElementById('obn_h'))uiFormDraft('onboard:body','.obn')}
-function obnBodyDone(){
+function obnBodyDone(then){
   const val=id=>String((document.getElementById(id)||{}).value||'').replace(',','.');
   const h=Math.round(+val('obn_h')), kg=+val('obn_w');
   if(h>=120&&h<=230)ST.profile.height=h;
   if(kg>=30&&kg<=300)addBW(Math.round(kg*10)/10);
-  save();uiFormDone('onboard:body');obnGo('plan');
+  save();uiFormDone('onboard:body');if(then)then();else obnGo('plan');
 }
-function obnBody(){
+/* frame: the first run's food step draws the same questions in its own frame, and does not ask again the sex its
+   first screen has (ui/screen-onboard-start.js). */
+function obnBody(frame){
   const a=obnA(), sx=ST.onboard&&ST.onboard.sexAns?(ST.profile.sex||'x'):null;
   const sexRows=['f','m','x'].map(v=>obnPick({label:obnT('obn.sx_'+v),sub:obnT('obn.sx_'+v+'Sub'),on:sx===v,onclick:"obnSex('"+v+"')"}));
   const lab=(k,key)=>'<span class="obn-fl"><span>'+esc(t(k))+'</span>'+obnInfo(t(k),key)+'</span>';
   const fld=(id,k,key,val,mode)=>'<label class="k-row obn-num">'+lab(k,key)+'<input id="'+id+'" type="text" inputmode="'+mode+'" autocomplete="off" aria-label="'+esc(t(k))+'" placeholder="—" value="'+esc(val==null?'':String(val))+'"></label>';
-  const body='<div class="k-stack"><div class="obn-sechead"><span class="k-sec">'+esc(t('obn.bRef'))+obnInfo(t('obn.bRef'),'sex')+'</span></div>'+uiList(sexRows)+'</div>'+
+  const body=(frame&&SEX()?'':'<div class="k-stack"><div class="obn-sechead"><span class="k-sec">'+esc(t('obn.bRef'))+obnInfo(t('obn.bRef'),'sex')+'</span></div>'+uiList(sexRows)+'</div>')+
     uiList(['<div class="k-row obn-num">'+lab('obn.bBday','bday')+dtField('obn_bd',{kind:'date',value:a.bday||'',max:obnToday(),onpick:'obnBday',empty:'—'})+'</div>',
             fld('obn_h','obn.bHeight','height',a.height,'numeric'),fld('obn_w','obn.bWeight','weight',a.weight,'decimal')]);
-  return obnFrame({title:'obn.bTitle',sub:'obn.bSub',body:body,nextLabel:'obn.showPlan',nextJs:'obnBodyDone()'});
+  return(frame||obnFrame)({title:'obn.bTitle',sub:'obn.bSub',body:body,nextLabel:'obn.showPlan',nextJs:'obnBodyDone()'});
 }
 
 /* ---------- the plan ---------- */

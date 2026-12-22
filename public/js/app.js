@@ -118,6 +118,9 @@ function viewFor(cur,ob){
     if(cur.screen==='setApp')return viewSetApp();
     if(cur.screen==='setNotif')return viewSetNotif();
     if(cur.screen==='setId')return viewSetId();
+    /* the first run's last screen and the sign-in it leads to (ui/screen-onboard-start.js) */
+    if(cur.screen==='fsdone')return viewFsDone(cur.params.id);
+    if(cur.screen==='fsauth')return viewFsAuth(cur.params.id);
     /* Settings › Access and privacy (ui/screen-access.js) */
     if(cur.screen==='access')return viewAccess();
     if(cur.screen==='accAi')return viewAccAi();
@@ -178,9 +181,7 @@ function render(){
   const inv=typeof invShown==='function'&&invShown();   // an invitation is up: no bar, no tabs (ui/crew-look.js)
   let title='OVERHUMAN',sub='—';
   /* "із", not "з": the bar sets its subtitle in capitals, where З reads as a 3. */
-  /* The third step is "what is trained" and every screen under it; "how it
-     is run" is the fourth, and has no step of its own in onboardStep(). */
-  if(ob)sub='Крок '+(OBSTEPS.indexOf(now==='run'?'run':ob)+1)+' із '+OBSTEPS.length;
+  if(ob)sub='—';                                // the first run has no bar: its screens carry their own
   /* A plan run without a block has no "out of": its weeks are not counted
      towards an end. */
   else if(m){const w=viewWeek(m);sub=m.name+' · '+(mesoFinished(m)?'Блок завершено':
@@ -193,8 +194,8 @@ function render(){
   /* The bar is the Training tab's own header, not chrome over every screen.
      Every other screen names itself in its first line, and a second, global
      title above it cost ~120px of a phone screen to repeat the block name.
-     The first run keeps only its step counter: the wordmark is on the page. */
-  const showBar=!inv&&!(typeof ageBlocked==='function'&&ageBlocked())&&(ob||(!cur&&TAB==='train')||(cur&&(cur.screen==='log'||cur.screen==='finish')));
+     The first run has none: the wordmark and the steps are on its pages. */
+  const showBar=!inv&&!(typeof ageBlocked==='function'&&ageBlocked())&&!ob&&((!cur&&TAB==='train')||(cur&&(cur.screen==='log'||cur.screen==='finish')));
   const bar=$('.appbar'), bt=$('#barTitle');
   if(bar&&bar.classList)bar.classList.toggle('hide',!showBar);
   /* The logger's totals ride in the app bar as its second row (logBarHtml). */
