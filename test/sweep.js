@@ -302,9 +302,14 @@ const ND_SCREENS=[
   ['nd-stats-padel',   nd(ndMode('stats.scope','padel')+"NAV=[];TAB='prog'")],
   ['nd-srun',          nd("ST.settings.sportRun='meditate@'+(Date.now()-683000);NAV=[{screen:'srun'}]")],
   ['nd-srun-done',     nd("ST.settings.sportRun='padel@'+(Date.now()-3600000)+'@'+Date.now();NAV=[{screen:'srun'}]")],
+  /* Breathing with a rhythm (ui/breath.js): the screen that starts it, a session paused five breaths in (it stands
+     still, so every pass measures the same picture), and Yoga with its way in. */
+  ['nd-breath',        nd("ST.settings.sportRun='';"+ndMode('breath.pat','box')+"NAV=[{screen:'breath'}]")],
+  ['nd-breath-run',    nd("ST.settings.sportRun='meditate@'+(Date.now()-86000)+'@0@box-5@'+Date.now();NAV=[{screen:'srun'}]")],
   ['nd-slog',          nd("ST.settings.sportRun='';NAV=[{screen:'slog',params:{k:'padel'}}]")],
   ['nd-smhist',        nd("NAV=[{screen:'smhist',params:{k:'snow'}}]")],
   ['nd-smode-search',  nd("NAV=[{screen:'search',params:{id:'smode'}}]")],
+  ['nd-sport-yoga',    nd("ST.settings.sportRun='';ST.settings.sportModes='bike,run,-swim,other,padel,meditate,snow,yoga';"+ndMode('sport.scope','yoga')+"NAV=[];TAB='train'")],
   ['nd-sport-reset',   nd("if(window.__acts0)ST.activities=window.__acts0;window.__acts0=null;ST.mind=[];ST.settings.sportModes='';"+
                           ndMode('sport.scope','gym')+ndMode('stats.scope','all')+ndMode('sport.season','')+"NAV=[];TAB='train'")],
   /* The cycle (🌸). The 13 most recent period starts of the real Period Calendar

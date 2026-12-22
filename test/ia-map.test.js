@@ -100,7 +100,9 @@ const SCREEN_OF={
   /* the person's own Sport modes (Ivan, 21 Dec; ui/sport-modes.js): Sport in its edit mode and an added mode's page are
      Sport's own page; a mode in Analytics is Analytics'; Start / Stop, a past session and a mode's history are routes */
   'nd-sport-edit':'viewTrain','nd-sport-gym-edit':'viewTrain','nd-sport-padel':'viewTrain','nd-sport-meditate':'viewTrain',
-  'nd-sport-snow':'viewTrain','nd-stats-padel':'viewProg','nd-srun':'srun','nd-srun-done':'srun','nd-slog':'slog',
+  'nd-sport-snow':'viewTrain','nd-stats-padel':'viewProg','nd-srun':'srun','nd-srun-done':'srun',
+  'nd-breath':'breath','nd-breath-run':'srun','nd-sport-yoga':'viewTrain',   // breathing with a rhythm (ui/breath.js)
+  'nd-slog':'slog',
   'nd-smhist':'smhist','nd-smode-search':'search',
   /* Fill the rest of the day (Ivan, 21 Dec, v3; ui/day-fill.js): the card, its wheel and Finish the pack, a row's sheet, How I pick */
   'food-fill':'viewFood','food-fill-wheel':'viewFood','food-fill-pack':'viewFood','sheet:fill row':'dfillRowSheet','sheet:fill info':'dfillInfo',
