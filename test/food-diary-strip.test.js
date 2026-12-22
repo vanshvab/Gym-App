@@ -118,6 +118,16 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     await clock('13:30');await day(2);near(await now(),'13',.5,'13:30');
     await clock('13:02');await ev(()=>nowPaint());near(await now(),'13',2/60,'13:02');
   });
+  await t('the line of now steps on as the same two elements, and in the same minute writes nothing (Food had "2 of 358 new" nodes whenever a minute turned)',async()=>{
+    await clock('16:20');await day(2);
+    await ev(()=>{window.__now=[...document.querySelectorAll('.nowt,.nowl')];window.__wr=0;
+      window.__mo=new MutationObserver(l=>{window.__wr+=l.length});window.__mo.observe(document.querySelector('.tl'),{subtree:true,childList:true,attributes:true,characterData:true})});
+    const same=()=>ev(()=>{const n=[...document.querySelectorAll('.nowt,.nowl')];return n.length===2&&n.every((e,i)=>e===window.__now[i])});
+    await ev(()=>nowPaint());eq(await ev(()=>window.__wr),0,'writes in the same minute');
+    for(const [hm,row,at] of [['16:21','16',21/60],['17:45','17-23',45/420]]){
+      await clock(hm);await ev(()=>nowPaint());near(await now(),row,at,hm);eq(await same(),true,hm+': the same two elements')}
+    await ev(()=>window.__mo.disconnect());
+  });
   await t('yesterday and tomorrow have no line, and midnight takes it off a day left open',async()=>{
     for(const n of [-1,1]){await ev(n=>pickDay(addDays(today(),n)),n);await settle();await ev(()=>nowPaint());eq(await now(),null,'day '+n)}
     await clock('16:20');await day(2);must(await now(),'no line to take off');

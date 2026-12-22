@@ -1126,19 +1126,28 @@ function nowPos(from,hours,n){
   return{k:k,pc:Math.round(clamp(f-k,0,1)*1e4)/100};
 }
 const nowMark=pc=>'<div class="nowt num" style="--at:'+pc+'%" aria-hidden="true">'+esc(hmOf(minsNow()))+'</div><i class="nowl" style="--at:'+pc+'%"></i>';
-/* Each minute, and on coming back to the app: the line steps on in the drawing that is there. */
+/* Each minute, and on coming back to the app: the line steps on in the drawing that is there. The mark and its time stay
+   the same two elements and only what differs is written: a step nobody tapped for makes nothing anew. */
 function nowPaint(){
   const tl=document.querySelector('.tl[data-day]'); if(!tl)return;
-  tl.querySelectorAll('.nowt,.nowl').forEach(function(e){e.remove()});
-  tl.querySelectorAll('.tlr.now').forEach(function(e){e.classList.remove('now')});
-  if(tl.dataset.day!==today())return;
   const h=Math.floor(minsNow()/60);
-  let rows=[...tl.querySelectorAll('.tlr[data-h="'+h+'"]')], at=null;
-  if(rows.length)at=nowPos(h,1,rows.length);
-  else{rows=[...tl.querySelectorAll('.tlr.gap')].filter(function(g){return+g.dataset.a<=h&&h<=+g.dataset.b});
-    if(!rows.length)return;
-    at=nowPos(+rows[0].dataset.a,+rows[0].dataset.b-rows[0].dataset.a+1,1)}
-  rows[at.k].classList.add('now');rows[at.k].insertAdjacentHTML('beforeend',nowMark(at.pc));
+  let row=null, at=null;
+  if(tl.dataset.day===today()){
+    let rows=[...tl.querySelectorAll('.tlr[data-h="'+h+'"]')];
+    if(rows.length)at=nowPos(h,1,rows.length);
+    else{rows=[...tl.querySelectorAll('.tlr.gap')].filter(function(g){return+g.dataset.a<=h&&h<=+g.dataset.b});
+      if(rows.length)at=nowPos(+rows[0].dataset.a,+rows[0].dataset.b-rows[0].dataset.a+1,1)}
+    if(at)row=rows[at.k];
+  }
+  tl.querySelectorAll('.tlr.now').forEach(function(e){if(e!==row)e.classList.remove('now')});
+  const mt=tl.querySelector('.nowt'), ml=tl.querySelector('.nowl');
+  if(!row){if(mt)mt.remove();if(ml)ml.remove();return}
+  if(!row.classList.contains('now'))row.classList.add('now');
+  if(!mt||!ml){if(mt)mt.remove();if(ml)ml.remove();row.insertAdjacentHTML('beforeend',nowMark(at.pc));return}
+  if(mt.parentNode!==row)row.append(mt,ml);
+  const pc=at.pc+'%', hm=hmOf(minsNow());
+  if(mt.textContent!==hm)mt.textContent=hm;
+  [mt,ml].forEach(function(e){if(e.style.getPropertyValue('--at')!==pc)e.style.setProperty('--at',pc)});
 }
 if(typeof document!=='undefined'){
   const tick=function(){nowPaint();setTimeout(tick,60000-Date.now()%60000+50)};
