@@ -1461,7 +1461,7 @@ function editRest(ei){
     (warm?'<p class="sm muted">'+esc(t('rest.work'))+'</p>':'')+
     wheelHTML('w_rest',REST_STEPS,cur,'Відпочинок')+
     (warm?'<p class="sm muted">'+esc(t('rest.warm'))+'</p>'+wheelHTML('w_wrest',REST_STEPS,warmRest(en),t('rest.warm')):'')+
-    uiList([uiRow({label:esc(t('rest.sound')),sub:esc(t('rest.soundSub')),raw:true,value:t(restSoundOn()?'rest.on':'rest.off'),onclick:'restSoundToggle()',cls:'rsound'})])+
+    uiList([uiRow({label:esc(t('rest.sound')),sub:esc(t('rest.soundSub')),raw:true,value:t(restSoundOn()?'rest.on':'rest.off'),onclick:'restSoundToggle()',cls:'rsound'}),restSignalRow(ei)])+
     '<button class="btn block primary" style="margin-top:14px" onclick="setRest('+ei+',wheelVal(\'w_rest\')'+(warm?',wheelVal(\'w_wrest\')':'')+')">Готово</button>');
   wheelInit('w_rest');if(warm)wheelInit('w_wrest');
 }
@@ -1474,6 +1474,38 @@ function setRest(ei,v,wv){
   if(wv!=null){en.wrest=0;const rule=warmRest(en);en.wrest=wv===rule?0:wv}
   save();closeSheet();render();
 }
+/* Will the end of the rest be heard with the phone locked (Ivan, 22 Dec, approved with the mockup: «все так»)?
+   The server sends that signal, so it needs an account, the permission and a connection: the first thing
+   missing is named here, and the tap goes to where it is put right. */
+function restSignal(){
+  if(!signedIn())return'out';
+  const st=pushState(); if(st!=='on')return st;
+  if(!notifOn('rest'))return'muted';
+  return navigator.onLine===false?'net':'on';
+}
+const REST_WHY={on:'rest.lock_on',net:'rest.lock_net',out:'rest.lock_out',home:'rest.lock_home',off:'rest.lock_off',denied:'rest.lock_denied',muted:'rest.lock_muted',none:'rest.lock_none'};
+const REST_FIX={out:1,home:1,off:1,denied:1,muted:1};
+function restSignalRow(ei){
+  const k=restSignal();
+  return uiRow({raw:true,cls:'rsignal',label:esc(t('rest.lock')),sub:esc(t(REST_WHY[k])),value:t(k==='on'?'rest.comes':'rest.comesNot'),
+    onclick:REST_FIX[k]?'restSignalFix('+ei+')':''});
+}
+async function restSignalFix(ei){
+  const k=restSignal();
+  if(k==='out'||k==='home'){
+    /* Another sheet takes this one's place: a wheel already turned is kept first. */
+    const en=ST.draft&&ST.draft.entries[ei], v=wheelVal('w_rest'), w=$('#w_wrest')?wheelVal('w_wrest'):null;
+    if(en&&(v!==restFor(en)||(w!=null&&w!==warmRest(en))))setRest(ei,v,w);
+    if(k==='out')authSheet();else pushHomeSheet();
+    return;
+  }
+  if(k==='muted'){notifPrefs().off.rest=false;save();notifSync()}
+  else await pushOn();
+  restSync();
+  const r=$('#scrim .rsignal'); if(r)r.outerHTML=restSignalRow(ei);
+}
+/* A rest started with no connection reaches the server when it is back. */
+window.addEventListener('online',function(){if(ST.draft)restSync()});
 /* The first rest of a lifter whose phone will not say when it ends — the app
    is not on the home screen, or notifications are off — says so once, with
    the button that fixes it (pushOn: the iPhone steps, or the permission). */
