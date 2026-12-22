@@ -41,6 +41,11 @@ One source, `food.kind_bulk / kind_cut / kind_maintain`; every screen reads them
   never under maintenance. The numbers are in the PR; the claims are in `test/training-days.test.js`.
 - Plans already running are stored and are not rebuilt.
 
+## Limits of myo-reps (own PR)
+The app holds them (S214): `slotFinisher(m, week, slot)` in `domain/session.js` is the one place a finisher is read from,
+none in the light week or a muscle's recovery session; `finisherSwapped` drops myo-reps when a slot is swapped onto a multi-joint lift. By hand is free.
+Tested in `test/finisher-limits.test.js`.
+
 ## Checking the first run
 The fr- places in `test/sweep.js` hold a first run's state for every draw of the place, a redraw and Back too. CSS that
 reads the page with `:has()` must name the live page (`:where(#view)`): the page sliding out is still in the document.
@@ -49,4 +54,6 @@ reads the page with `:has()` must name the live page (`:where(#view)`): the page
 - Push/pull/legs on 4 days as a rolling order: worse than upper / lower at 45, 60 and 90 minutes; left out (22 Dec).
 
 ## Open
+- An imported program's technique (myo-reps, a drop set) is read by `PROGF.tech` but `draftSlot` (`data/program-import.js`)
+  does not put it in the slot, so the logger offers no finisher for it.
 - Proposal to write: a mixed program (some days split, some full body). No build.

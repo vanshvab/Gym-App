@@ -46,7 +46,7 @@ strings('start',{
   mesoOff:    ['Every week the same, no planned lighter week.','Щотижня однаково, без легшого тижня за планом.'],
   mesoI:      ['For {n} weeks you do a little more: more sets, and you stop closer to failure. Week {m} has about half the sets, and then a new block begins.','Тижнів росту: {n}. Щотижня робиш трохи більше: додаються сети, а запас повторів до відмови меншає. На {m}-му тижні сетів удвічі менше, а потім починається новий блок.'],
   myoS:       ['A last hard push on small exercises: {n} s of rest, 3–5 more reps, a few times. Adds work, not saves time.','Добивання в малих вправах: {n} с паузи, ще 3–5 повторів, кілька разів. Це додає роботи, а не економить час.'],
-  myoI:       ['Example: 12 reps, {s} seconds of rest, 4 reps, rest, 4 reps, rest, 3 reps: enough. Used on curls, raises and extensions, never on squats, presses or deadlifts.','Приклад: 12 повторів, {s} секунд паузи, 4 повтори, пауза, 4, пауза, 3 — досить. Працює у згинаннях, махах і розгинаннях, а не в присіді, жимі чи тязі.'],
+  myoI:       ['Example: 12 reps, {s} seconds of rest, 4 reps, rest, 4 reps, rest, 3 reps: enough. Used on curls, raises and extensions, never on squats, presses or deadlifts. The light week has none.','Приклад: 12 повторів, {s} секунд паузи, 4 повтори, пауза, 4, пауза, 3 — досить. Працює у згинаннях, махах і розгинаннях, а не в присіді, жимі чи тязі. У легкому тижні добивань немає.'],
   secs:       ['{n} s','{n} с'],
   go2:        ['Continue','Далі'], chg:['Both can be changed later in the plan','І те, і те можна змінити потім у плані'],
   /* the food goal */
