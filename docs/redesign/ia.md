@@ -141,7 +141,7 @@
 
 Усі екрани під «Залом» — як є: `log`, `finish`, `swap`, `ex`, `exList`, `newEx`, `plans`,
 `planFolder`, `planPick`, `planLook`, `how`, `lib`, `prog`, `run`, `mesoNew`, `mesoEdit`, `mesoDraft`,
-`progImport`, `progReview`, `history`; підготовка до рекорду — `peak`, `peakPlan`, `peakDate`, `peakWeek`, `peakTest` (нове, 21.12).
+`progImport`, `progReview`, `history`; підготовка до рекорду — `peak`, `peakPlan`, `peakDate`, `peakWeek`, `peakTest`, `peakDone` (нове, 21.12).
 
 ### 3.2 Вело, Біг, Плавання — корінь режиму (один шаблон `viewEndur(scope)`)
 
@@ -440,7 +440,7 @@ CTL, ATL, IF, NP і їхніх повних назв в інтерфейсі н�
 | `ex`, `exList`, `newEx` | вправа, каталог, своя вправа | Спорт · Зал (входи також з Аналітика · Зал та «Інше») | на місці |
 | `plans`, `planFolder`, `planPick`, `planLook` | мої програми, папка, додати, вигляд | Спорт · Зал | на місці |
 | `how`, `lib`, `prog`, `run`, `mesoNew`, `mesoEdit`, `mesoDraft` | вибір і складання програми | Спорт · Зал | на місці |
-| `peak`, `peakPlan`, `peakDate`, `peakWeek`, `peakTest` | підготовка до рекорду: вибір вправ, план тижнів, вибір дня тесту, тиждень у програмі, день тесту (рядок на Залі; Іван, 21.12) | Спорт · Зал | нове (21.12) |
+| `peak`, `peakPlan`, `peakDate`, `peakWeek`, `peakTest`, `peakDone` | підготовка до рекорду: вибір вправ, план тижнів, вибір дня тесту, тиждень у програмі, день тесту, результат тесту (рядок на Залі; Іван, 21.12) | Спорт · Зал | нове (21.12) |
 | `progImport`, `progReview` | перенести програму | Спорт · Зал; вхід також з Інше → Імпорт і дані | на місці |
 | `history` | історія тренувань | Спорт · Зал | переїхав з «Інше» разом зі стрічкою |
 | `sessEdit` | змінити завершене тренування: сети, вправи, дата, нотатка (кнопка олівця на аркуші тренування `histOpen`; аудит TRK-6, 15.12) | Спорт · Зал | новий |
@@ -473,6 +473,7 @@ CTL, ATL, IF, NP і їхніх повних назв в інтерфейсі н�
 | `friend` | профіль друга: обличчя, імʼя, нікнейм, «Друзі з», його тренування зі стрічки, Написати, Покликати разом, ⋯ (Іван, 15.12: «не можу перейти на профіль друга», «всі дизайни круті») | Інше → Друзі: рядок друга; чат: обличчя й імʼя в шапці, обличчя біля повідомлень | новий |
 | `compete`, `vs`, `cpShare` | змагання з друзями: «План тижня» і «Ріст сили», трійка, твоя картка з місцем, «Усі N друзів» розгортаються на місці, підсумок тижня; порівняння один на один — базові вправи й спільні (Іван, 20.12: Compare A, Board B, r3-4, «Лише за згодою.»; `ui/screen-compete.js`); «Поділитися» під підсумком тижня відкриває редактор картки `cpShare`: стиль B / A / C, формат, що показати (Іван, 21.12: «Я б дав би людині можливість редагувати, поділитися», «Пробуй.») | Інше → Друзі: рядок «Змагання» над списком друзів; профіль друга → «Порівняти вправи» | новий |
 | `cal`, `calItem`, `calAdd`, `calEdit` | календар, заплановане тренування, додати на день, форма (T60, ще не в коді) | Спорт (усі режими; вхід також зі смуги дня) | новий |
+| `srun`, `slog`, `smhist` | власні режими Спорту: Старт / Стоп і його підсумок, минуле тренування вручну, уся історія режиму (Іван, 21.12: «Да, налаштовуємо. Запускаємо.»; `ui/sport-modes.js`); редактор режимів — у режимі «Редагувати екран» самого Спорту | Спорт | новий |
 
 Нові маршрути: у каркасі (етапи 1–4) — лише `endurHistory`; решта — на етапі 6 (розділ 3.2а):
 `act`, `actNew`, `cal`, `calItem`, `calAdd`, `calEdit` (T60; замість `endurPlan` і `endurPlanEdit`), `zones`, `zoneTest`,
@@ -488,7 +489,7 @@ CTL, ATL, IF, NP і їхніх повних назв в інтерфейсі н�
 | Здоровʼя | `msSheet`, `cycleSheet`, `bwSheet` (швидка вага; викликається також зі «Стратегії»), `rcPerSheet` (картка «Склад тіла»: період — фаза, 4, 6 чи 12 тижнів; Іван, 21.12, версія 3) |
 | Здоровʼя · `cycle` | `cycleLog` (запис дня), `cycleDocSheet`, `cycleHowSheet`, `cycleAllSheet`, `cycleHiddenSheet`, `cycleMarksSheet` (як читати календар) |
 | Спорт · Зал: корінь | `otherDaySheet`, `endWeekSheet`, `deloadSheet`, `stimSheet`, `blockSheet`, `soreSheet`, `painSheet`, `planSwitchSheet`, `planOffSheet`, `wadvSheet` (the warm-up advice of a day), `wcSheet` (warm-up and cool-down blocks: the one question, also from Settings), `budgetSheet` (today's resource: the row in the day card opens it, Ivan 21 Dec), `legsInfoSheet` (why the legs are tired after cardio: the (i) in the day card) |
-| Спорт · Зал: логер | `wSheet`, `ssSheet`, `oddSheet`, `setTypeSheet`, `reorderSheet`, `plateSheet`, `dietHoldSheet`, `stimBeepSheet` (сигнал через проміжок у таймері сету) |
+| Спорт · Зал: логер | `wSheet`, `ssSheet`, `oddSheet`, `setTypeSheet`, `reorderSheet`, `plateSheet`, `dietHoldSheet`, `stimBeepSheet` (сигнал через проміжок у таймері сету), `jpSheet` (суглоби після «Зберегти» на завершенні), `fbkResSheet` (що зміниться наступного тижня і заміна руху, що болів) |
 | Спорт · Зал: програми | `planSheet`, `planOrderSheet`, `planMoveSheet`, `planArchiveSheet`, `planReturnSheet`, `planWaySheet` (cancel a mesocycle or change approach), `freeSheet` (a workout done without a plan), `planAddSheet`, `planFolderSheet`, `planFolderOrderSheet`, `planSortSheet`, `mbDiscardSheet`, `peDayOrderSheet` |
 | Спорт · Зал: вправи | `fltSheet`, `newExSheet`, `liftSignSheet` (the (i) of the signed scale: help minus, bodyweight 0, added weight plus) |
 | Спорт: активності | `actAllSheet`; `actSheet` стає екраном `actNew` (C1) |

@@ -705,7 +705,7 @@ function viewLog(){
          (Ivan, 15 Dec). The group gives Next its order; a ticked set is skipped. */
       const PK=st=>'autocomplete="off" data-pad="set" data-padgroup="log" data-step="'+st+'"'+(s.done?' data-padskip':'');
       h+='<div class="setwrap"><div class="setrow '+(s.done?'done':'')+'" data-padrow'+(dk?' data-del="'+dk+'"':'')+'>'+
-        '<button class="n" data-t="'+setMark(s,en,si)+'" onclick="setTypeSheet('+ei+','+si+')" aria-label="Тип сета">'+setMark(s,en,si)+'</button>'+
+        '<button class="n" data-t="'+setMark(s,en,si)+'" onclick="setTypeSheet('+ei+','+si+')" aria-label="'+esc(t('settype.title'))+'">'+setMark(s,en,si)+'</button>'+
         /* Last time's numbers, a tap puts them in the row ("as last time",
            once the ⇄ key on the keyboard's bar: Ivan, 15 Dec, «Кнопка зі
            стрілочками не зробила нічого» — on a set with no last time it had
@@ -920,7 +920,8 @@ function doneSet(ei,si,opt){
        gets the shorter one (warmup.js warmRest). Inside a superset the next
        movement follows at once; the rest starts after the last of the group. */
     const later=opt&&opt.pad&&en.sets.some((x,j)=>j>si&&x.done);
-    if(trackHasSets(tk)&&ssLast(ei)&&!later)startRest(s.warm?warmRest(en):restFor(en),ei);
+    if(s.mk==='myo'&&tk==='wr'&&!s.warm&&!later&&!myoEnough(s))myoPause(ei,si);
+    else if(trackHasSets(tk)&&ssLast(ei)&&!later)startRest(s.warm?warmRest(en):restFor(en),ei);
     /* the weight on the signed scale where the movement is on it: help minus, added weight plus (Ivan, 15 Dec) */
     const sgn=liftSigned(en.exId)&&+s.w?(exAsst(en.exId)?'\u2212':'+'):'';
     if(isPR(en.exId,s,ST.draft.id,ST.draft.date,ST.draft)){toast(t('lift.newBest'),{kind:'event',icon:'star',sub:tr(exTitle(en.exId))+' · '+sgn+kgStr(wShow(s.w,en.exId))+' '+t('lift.kgU')+' × '+s.reps});
@@ -941,14 +942,12 @@ function doneSet(ei,si,opt){
 let MINI_ED=null;   // the chip open for typing {ei,si,mi}: where the pad is, not a choice that is kept
 function miniHtml(ei,si,lastWork){
   const d=ST.draft, en=d.entries[ei], s=en.sets[si], list=Array.isArray(s.mini)?s.mini:[];
-  if(!isWork(s)||s.warm||(!list.length&&si!==lastWork))return'';
+  if(!isWork(s)||s.warm)return'';
+  if(miniKind(en,s)==='myo')return myoHtml(ei,si,lastWork);
+  if(!list.length&&si!==lastWork)return'';
   const k=miniKind(en,s), u=t('mini.kgU'), wv=x=>decBox(wShow(x,en.exId));
   const enough=myoEnough(s), tgt=myoTarget(s);
-  let h='<div class="ms-wrap" data-mini="'+ei+'_'+si+'">';
-  /* the one-time hint, until «Got it» or the first mini-set */
-  if(!list.length&&ST.settings.miniHint!==true)
-    h+='<div class="ms-tip"><span class="t">'+uiInfoGlyph()+'<span>'+esc(t('mini.hint',{n:MINI_REST.myo}))+'</span></span>'+
-       uiBtn(t('mini.gotIt'),'miniHintDone()','','id="ms_got"')+'</div>';
+  let h='<div class="ms-wrap" data-mini="'+ei+'_'+si+'">'+miniTip(list);
   if(list.length)h+='<span class="ms-cap"><b>'+esc(t(k==='drop'?'mini.drop':'mini.myo'))+'</b>'+
     (k==='drop'?' · '+esc(t('mini.noPause'))+' · '+esc(t('mini.dropPct',{n:Math.round(MINI_DROP*100)})):
       ' · '+esc(t('mini.kg',{w:wv(s.w)}))+' · '+esc(enough?t('mini.pause',{n:MINI_REST.myo}):t('mini.target',{n:tgt})))+'</span>';
@@ -974,11 +973,121 @@ function miniHtml(ei,si,lastWork){
       '<button type="button" class="iconbtn plain" onclick="miniRm('+ei+','+si+','+ed+')" aria-label="'+esc(t('mini.rm',{n:ed+1}))+'">'+icon('trash',18)+'</button></div>'}
   return h+'</div>';
 }
+/* The one-time hint where the programme asks for mini-sets, until «Got it» or the first one. */
+function miniTip(list){
+  if(list.length||ST.settings.miniHint===true)return'';
+  return'<div class="ms-tip"><span class="t">'+uiInfoGlyph()+'<span>'+esc(t('mini.hint',{n:MINI_REST.myo}))+'</span></span>'+
+    uiBtn(t('mini.gotIt'),'miniHintDone()','','id="ms_got"')+'</div>';
+}
+/* ---------- myo-reps ----------
+   Chosen from the set's own type (a tap on its number), never offered under a
+   plain set; one block under the main set that folds to «8 + 6 + 4» once the
+   lifter is done (Ivan, 22 Dec, of the picture: «Ось це воно, це виглядає
+   зручно»). The next mini-set stands with its target filled in, so a tick is
+   all it takes. Where the programme itself asks for them, the latest set done
+   offers one, as before. What the block remembers is on the set, s.my:
+   n — the reps of the mini-set not ticked yet, add — one more asked for after
+   the end, open — folded or not by hand, due — the full rest is still owed. */
+function myoSet(ei,si){const en=ST.draft&&ST.draft.entries[ei];return en&&en.sets[si]||null}
+function myoMem(s){return s.my&&typeof s.my==='object'?s.my:(s.my={})}
+function myoLast(ei,si){const en=ST.draft.entries[ei];return si===en.sets.reduce((a,x,i)=>isWork(x)?i:a,-1)}
+/* Is a mini-set waiting to be ticked under this set? */
+function myoWaits(s,last){return!!((s.my&&s.my.add)||(last&&!myoEnough(s)))}
+function myoNext(s){return s.my&&s.my.n>0?s.my.n:myoTarget(s)}
+function myoOpen(s,last){return s.my&&typeof s.my.open==='boolean'?s.my.open:myoWaits(s,last)}
+function myoStep(run,n,down){
+  return'<button type="button" class="my-k" onclick="'+run+'" aria-label="'+esc(t(down?'mini.less':'mini.more',{n:n}))+'">'+icon(down?'minus':'plus',18)+'</button>';
+}
+function myoHtml(ei,si,lastWork){
+  const d=ST.draft, en=d.entries[ei], s=en.sets[si], list=Array.isArray(s.mini)?s.mini:[], at=ei+','+si, key=ei+'_'+si;
+  const own=s.mk==='myo'||list.length>0;
+  if(!own&&!(en.mini==='myo'&&si===lastWork))return'';
+  const add='<button type="button" class="my-add" id="ms_add_'+key+'" onclick="miniPlus('+at+')" aria-label="'+esc(t('mini.addA'))+'">'+icon('plus',16)+esc(t('mini.addN'))+'</button>';
+  const wrap='<div class="my-wrap" data-mini="'+key+'">';
+  if(!own)return wrap+miniTip(list)+'<div class="my"><div class="my-h"><span class="my-t">'+esc(t('mini.myo'))+'</span>'+add+'</div></div></div>';
+  const last=si===lastWork, open=myoOpen(s,last), dn=miniDone(s);
+  const total=(+s.reps||0)+dn.reduce((a,m)=>a+(+m.reps),0);
+  let h=wrap+'<div class="my"><button type="button" class="my-h" aria-expanded="'+open+'" onclick="myoFold('+at+')"><span class="my-t">'+esc(t('mini.myo'))+'</span>'+
+    '<span class="my-sum num">'+esc(open||!dn.length?t('mini.sum',{n:total}):dn.map(m=>m.reps).join(' + '))+'</span>'+icon('down',16)+'</button>';
+  if(!open)return h+'</div></div>';
+  const ed=MINI_ED&&MINI_ED.ei===ei&&MINI_ED.si===si?MINI_ED.mi:-1;
+  const PK=st=>'type="text" inputmode="none" autocomplete="off" data-pad="set" data-padgroup="mini" data-step="'+st+'"';
+  list.forEach((m,mi)=>{
+    const n=mi+1, id='_'+key+'_'+mi, r=+m.reps>0?m.reps:'';
+    if(mi===ed)h+='<div class="my-r" data-live="ed" data-padrow>'+
+      '<input '+PK(2.5)+' class="f w" id="mw'+id+'" aria-label="'+esc(t('mini.wA',{n}))+'" value="'+(m.w===''||m.w==null?'':decBox(wShow(m.w,en.exId)))+'" oninput="miniVal('+at+','+mi+',\'w\',this.value)"><span class="u">'+esc(t('mini.kgU'))+'</span><span class="sp"></span>'+
+      myoStep('myoBump('+at+','+mi+',-1)',n,1)+
+      '<input '+PK(1)+' class="f" id="mr'+id+'" aria-label="'+esc(t('mini.rA',{n}))+'" value="'+r+'" oninput="miniVal('+at+','+mi+',\'reps\',this.value)">'+
+      myoStep('myoBump('+at+','+mi+',1)',n,0)+
+      '<button type="button" class="my-ok" data-padkeep onclick="miniEdit('+at+','+mi+')" aria-label="'+esc(t('mini.okA',{n}))+'">'+icon('check',18)+'</button></div>';
+    else h+='<div class="my-r" data-done><button type="button" class="my-v" onclick="miniEdit('+at+','+mi+')" aria-label="'+esc(t('mini.chipA',{n,v:r||'–'}))+'">'+icon('check',16)+'<span>'+(r?esc(t('mini.sum',{n:r})).replace(String(r),'<b class="num">$&</b>'):'<b>–</b>')+'</span></button>'+
+      '<button type="button" class="iconbtn plain" onclick="miniRm('+at+','+mi+')" aria-label="'+esc(t('mini.rm',{n}))+'">'+icon('trash',18)+'</button></div>';
+  });
+  if(myoWaits(s,last)){
+    const n=list.length+1, r=d.rest, left=r&&r.mini===key?restLeft(r,Date.now()):0;
+    h+='<div class="my-r" data-live="next" data-padrow><span class="my-n"><b>'+esc(t('mini.n',{n}))+'</b><span class="my-p">'+
+      (left?'<span id="mtmr" role="timer" aria-label="'+esc(t('mini.timer'))+'">'+esc(t('mini.rest'))+' <b class="num">'+fmtClock(left)+'</b></span>':esc(t('mini.target',{n:myoTarget(s)})))+'</span></span>'+
+      myoStep('myoBump('+at+',-1,-1)',n,1)+
+      '<input '+PK(1)+' class="f" id="mn_'+key+'" aria-label="'+esc(t('mini.rA',{n}))+'" value="'+myoNext(s)+'" oninput="myoType('+at+',this.value)">'+
+      myoStep('myoBump('+at+',-1,1)',n,0)+
+      '<button type="button" class="my-ok" data-padkeep onclick="myoOk('+at+')" aria-label="'+esc(t('mini.okA',{n}))+'">'+icon('check',18)+'</button></div>';
+  }else h+='<div class="my-r">'+add+'</div>';
+  return h+'</div></div>';
+}
+/* The myo pause, shown in the row of the mini-set it leads to. */
+function myoPause(ei,si){
+  const d=ST.draft, s=myoSet(ei,si); if(!s)return;
+  d.rest=restStart(MINI_REST.myo,Date.now(),ei);if(d.rest)d.rest.mini=ei+'_'+si;
+  myoMem(s).due=true;restAudio();
+}
+/* The mini-sets are over: the movement's own rest starts, once. */
+function myoRestNow(ei,si){
+  const s=myoSet(ei,si); if(!s||!s.my||!s.my.due)return;
+  s.my.due=false;
+  if(ssLast(ei))startRest(restFor(ST.draft.entries[ei]),ei);else skipRest();
+}
+function myoFold(ei,si){
+  const s=myoSet(ei,si); if(!s)return;
+  const last=myoLast(ei,si), open=myoOpen(s,last);
+  myoMem(s).open=!open;MINI_ED=null;
+  if(open){s.my.add=false;if(last)myoRestNow(ei,si)}
+  save();render();
+}
+/* − and +: on the mini-set waiting (mi −1) or on one already done. */
+function myoBump(ei,si,mi,by){
+  const s=myoSet(ei,si); if(!s)return;
+  const m=mi<0?null:s.mini&&s.mini[mi]; if(mi>=0&&!m)return;
+  const v=clamp((mi<0?myoNext(s):+m.reps||0)+by,1,99);
+  if(m)m.reps=v;else myoMem(s).n=v;
+  save();render();
+}
+function myoType(ei,si,v){
+  const s=myoSet(ei,si), n=decNum(v); if(!s)return;
+  myoMem(s).n=n>0?Math.round(n):null;save();
+}
+/* Ticked: kept with the reps shown. Short of the target is the last one — the
+   block folds and the full rest starts; otherwise the next pause runs. */
+function myoOk(ei,si){
+  const s=myoSet(ei,si); if(!s)return;
+  const n=myoNext(s), extra=!!(s.my&&s.my.add);
+  miniAdd(ST.draft.entries[ei],s).reps=n;
+  const my=myoMem(s);my.n=null;my.add=false;MINI_ED=null;
+  if(ST.settings.miniHint!==true)ST.settings.miniHint=true;
+  if(myoEnough(s)||extra&&!myoLast(ei,si)){my.open=null;my.due=true;save();if(myoLast(ei,si))myoRestNow(ei,si)}
+  else myoPause(ei,si);
+  haptic('tap');save();render();drawRest();restSync();
+}
 function miniHintDone(){ST.settings.miniHint=true;save();render()}
 /* One tap: the mini-set is there, its pause runs (myo-reps) and the pad is
    on its reps. The hint has done its job once a mini-set has been taken. */
 function miniPlus(ei,si){
   const d=ST.draft, en=d&&d.entries[ei], s=en&&en.sets[si]; if(!s)return;
+  if(miniKind(en,s)==='myo'){
+    /* the block opens with the mini-set to do; nothing is written until its tick */
+    s.mk='myo';const my=myoMem(s);my.open=true;my.add=true;my.n=null;MINI_ED=null;
+    if(ST.settings.miniHint!==true)ST.settings.miniHint=true;
+    myoPause(ei,si);save();render();drawRest();restSync();return;
+  }
   miniAdd(en,s);
   if(ST.settings.miniHint!==true)ST.settings.miniHint=true;
   MINI_ED={ei,si,mi:s.mini.length-1};
@@ -1003,7 +1112,7 @@ function miniVal(ei,si,mi,k,v){
   /* the chip and the enough line follow without drawing the list again */
   const w=document.querySelector('[data-mini="'+ei+'_'+si+'"]');
   if(w){const tmp=document.createElement('div');tmp.innerHTML=miniHtml(ei,si,-1);const nw=tmp.firstChild;
-    if(nw){['.ms-cap','.ms-row','.ms-note'].forEach(q=>{const a=w.querySelector(q),b=nw.querySelector(q);
+    if(nw){['.ms-cap','.ms-row','.ms-note','.my-sum'].forEach(q=>{const a=w.querySelector(q),b=nw.querySelector(q);
       if(a&&b)a.replaceWith(b);else if(a)a.remove();else if(b){const ed=w.querySelector('.ms-ed');w.insertBefore(b,ed||null)}})}}
 }
 /* A mini-set in the live workout goes at once, with Undo — as a set does. */
@@ -1026,6 +1135,7 @@ function miniRm(ei,si,mi){
    engine would believe whichever it read last. */
 function setMark(s,en,si){
   if(s.warm)return'W';
+  if(s.mk==='myo')return'M';   /* chosen, or already taken */
   /* a set with mini-sets under it: M for myo-reps, D for a drop set */
   if(miniDone(s).length||Array.isArray(s.mini)&&s.mini.length)return s.mk==='drop'?'D':'M';
   if(s.fail||s.rir===0||s.rir==='0')return'F';
@@ -1036,33 +1146,51 @@ function setTypeSheet(ei,si){
   /* The same sheet Hevy uses, because it is the right one: one grouped list,
      the letter in its colour, the name, a line on what it does, a tick on the
      current type, and removing the set as the last row in red. */
-  const s=ST.draft.entries[ei].sets[si], en=ST.draft.entries[ei];
+  const s=ST.draft.entries[ei].sets[si], en=ST.draft.entries[ei], myo=!s.warm&&s.mk==='myo';
   const row=(mark,k,name,why,on)=>
     '<button class="typerow" onclick="setType('+ei+','+si+',\''+k+'\')">'+
       '<b class="mk" data-t="'+mark+'">'+mark+'</b>'+
-      '<span class="grow"><span class="nm">'+name+'</span><span class="tiny dim">'+why+'</span></span>'+
+      '<span class="grow"><span class="nm">'+esc(name)+'</span><span class="tiny dim">'+esc(why)+'</span></span>'+
       (on?'<span class="tick">'+icon('check',18)+'</span>':'')+'</button>';
   const n=String(si+1-en.sets.slice(0,si).filter(x=>x.warm).length);
-  sheet('<h3>Тип сета</h3><div class="menu">'+
-    row('W','warm','Розминковий','Не рахується в обʼєм і стимул',!!s.warm)+
-    row(s.warm?'1':n,'work','Робочий','Звичайний сет, рахується повністю',!s.warm&&!s.drop&&!(s.fail||s.rir===0))+
-    row('F','fail','До відмови','Запас 0 повторів',!!(s.fail||s.rir===0))+
-    row('D','drop','Дроп-сет','Одразу після попереднього, менша вага',!!s.drop)+
+  const fail=!myo&&!!(s.fail||s.rir===0);
+  sheet('<h3>'+esc(t('settype.title'))+'</h3><div class="menu">'+
+    row('W','warm',t('settype.warm'),t('settype.warmWhy'),!!s.warm)+
+    row(s.warm?'1':n,'work',t('settype.work'),t('settype.workWhy'),!s.warm&&!s.drop&&!myo&&!fail)+
+    row('F','fail',t('settype.fail'),t('settype.failWhy'),fail)+
+    row('D','drop',t('settype.drop'),t('settype.dropWhy'),!!s.drop&&!myo)+
+    (exTrack(exById(en.exId))==='wr'?row('M','myo',t('mini.myo'),t('settype.myoWhy',{n:MINI_REST.myo}),myo):'')+
     '<button class="typerow danger" onclick="askDropSet('+ei+','+si+')"><b class="mk">'+icon('close',18)+'</b>'+
-      '<span class="grow"><span class="nm">Прибрати сет</span></span></button></div>');
+      '<span class="grow"><span class="nm">'+esc(t('settype.rm'))+'</span></span></button></div>');
 }
 function askDropSet(ei,si){
   const x=ST.draft.entries[ei].sets[si];
-  if(x&&(x.done||x.w!==''||x.reps!==''))confirmSheet('Прибрати сет?','Внесені вага й повтори зникнуть.','Прибрати',()=>dropSetAt(ei,si));
+  if(x&&(x.done||x.w!==''||x.reps!==''))confirmSheet(t('settype.rmQ'),t('settype.rmWhy'),t('settype.rmYes'),()=>dropSetAt(ei,si));
   else dropSetAt(ei,si);
 }
 function setType(ei,si,k){
-  const s=ST.draft.entries[ei].sets[si];
-  s.warm=k==='warm'; s.drop=k==='drop';
-  if(k==='fail'){s.fail=true;s.rir=0}
-  else if(s.fail||s.rir===0){s.fail=false;s.rir=''}
+  const s=ST.draft.entries[ei].sets[si], was={warm:s.warm,drop:!!s.drop,fail:s.fail,rir:s.rir,mk:s.mk||null,mini:s.mini||null,my:s.my||null};
+  if(k==='myo'){
+    s.warm=false;s.drop=false;
+    if(s.mk!=='myo'){s.mk='myo';s.mini=null;s.my=null}
+    if(s.done&&myoLast(ei,si)&&!myoEnough(s))myoPause(ei,si);
+  }else{
+    s.warm=k==='warm'; s.drop=k==='drop';
+    if(k==='fail'){s.fail=true;s.rir=0}
+    else if(s.fail||s.rir===0){s.fail=false;s.rir=''}
+    if(s.mk==='myo'){
+      s.mk=null;s.mini=null;s.my=null;
+      if(ST.draft.rest&&ST.draft.rest.mini===ei+'_'+si)skipRest();
+    }
+  }
+  MINI_ED=null;
   typeRefill(ST.draft.entries[ei],si);
-  save();closeSheet();render();
+  save();closeSheet();render();drawRest();restSync();
+  /* mini-sets that went with the old type come back with Undo */
+  if(was.mini&&was.mini.length&&!(s.mini&&s.mini.length)){const id=ST.draft.id;
+    toast(t('mini.cleared'),{kind:'info',icon:'trash',action:{label:t('train.undo'),fn:function(){
+      if(!ST.draft||ST.draft.id!==id)return;
+      Object.assign(s,was);save();render()}}})}
 }
 /* A row whose kind changed takes the numbers of its new kind and place
    (setFillFor, domain/meso.js) — only in a box the lifter has not typed in:
@@ -1664,14 +1792,13 @@ function stimSchedule(){
 }
 
 /* ---------- finish: feedback belongs to the muscle group ----------
-   RP reads soreness, pump and performance per muscle group. Two are asked;
-   performance is measured from the sets just logged and only shown. */
-const SORE=['Не боліло','Пройшла заздалегідь','Пройшла якраз вчасно','Ще болить'];
-const PUMP=['Слабкий','Добрий','Максимальний'];
-const PERF=[['Легше, ніж план','ok'],['За планом','ok'],['На межі','warn'],['Не вийшло','bad']];
+   RP reads soreness, pump and performance per muscle group. Soreness, pump
+   and the load are asked (ui/screen-finish.js fbkCard); performance is
+   measured from the sets just logged and only shown, in its judging colour. */
+const PERF=[['fbk.perf0','ok'],['fbk.perf1','ok'],['fbk.perf2','warn'],['fbk.perf3','bad']];
 function draftDone(){
   const d=ST.draft;
-  return Object.assign({},d,{entries:d.entries.map(en=>Object.assign({},en,{sets:en.sets.filter(s=>s.done)})).filter(en=>en.sets.length)});
+  return Object.assign({},d,{entries:d.entries.map(en=>Object.assign({},en,{sets:en.sets.filter(s=>s.done).map(s=>s.my?Object.assign({},s,{my:null}):s)})).filter(en=>en.sets.length)});
 }
 function feedbackMuscles(sess){
   const ks=[];
@@ -1724,77 +1851,174 @@ function finishTickFilled(){
   }));
   save();closeSheet();go('finish');
 }
-const FBON='background:var(--accent);color:var(--accent-ink);border-color:transparent';
-function fbSet(k,q,v){
-  const d=ST.draft; d.fb=d.fb||{}; d.fb[k]=d.fb[k]||{};
-  d.fb[k][q]=d.fb[k][q]===v?null:v; if(q==='sore')d.fb[k].src=null; save();
-  const pre=q==='sore'?'fs_':'fp_', n=q==='sore'?SORE.length:PUMP.length;
-  for(let i=0;i<n;i++){const b=$('#'+pre+k+'_'+i);if(b)b.style.cssText=d.fb[k][q]===i?FBON:''}
-}
 /* What each reading did to next week, in words. */
-const FBWHY={
-  add:'відновлення є, стимулу ще мало',
-  enough:'відновлення є, стимулу вже досить',
-  intime:'крепатура пройшла якраз вчасно — більше не треба',
-  sore:'мʼяз ще не відновився',
-  sorehard:'ще болить, і повтори далися важко',
-  hard:'повтори вийшли тільки ціною запасу',
-  nodata:'немає відповідей — нічого не міняю',
-  drop:'не вдалось повторити повтори минулого тижня. Один раз — ще не висновок',
-  cap:'стеля сетів на сесію або на тиждень',
-  diethold:'сильний дефіцит — сети не додаю, тримаю обʼєм',
-  dietcap:'на сушці обʼєм не росте вище MAV',
-  last:'останній тиждень накопичення — далі розвантаження',
-  recovered:'далі — сетів посередині між стартом і межею, RIR 2'
-};
-/* The reasons written as keys (English first, data/strings/train.js). */
-const FBKEY={weekdone:'train.fbWeekDone',noslot:'train.fbNoSlot'};
+const FBWHY={add:'fbk.wAdd',enough:'fbk.wEnough',intime:'fbk.wIntime',sore:'fbk.wSore',sorehard:'fbk.wSorehard',hard:'fbk.wHard',
+  nodata:'fbk.wNodata',drop:'fbk.wDrop',cap:'fbk.wCap',diethold:'fbk.wDiethold',dietcap:'fbk.wDietcap',last:'fbk.wLast',
+  recovered:'fbk.wRecovered',heavy:'fbk.wHeavy',joint:'fbk.wJoint',
+  weekdone:'train.fbWeekDone',noslot:'train.fbNoSlot'};
+/* The reason a row shows, in plain words with its numbers (Ivan, 21 Dec:
+   "+1 set — pump low, no soreness"): the rule that decided it when it was a
+   rule (a ceiling, the diet, the limit), then what was answered, then the
+   reps as measured against last week. One list, each item whole. */
+/* each answer and measure as its own whole item (one key each) */
+const FBS_PUMP=['fbk.sPump0','fbk.sPump1','fbk.sPump2'], FBS_SORE=['fbk.sSore0','fbk.sSore1','fbk.sSore2','fbk.sSore3'],
+  FBS_LOAD=['fbk.sLoad0','fbk.sLoad1','fbk.sLoad2'], FBS_PERF=['fbk.pr0','fbk.pr1','fbk.pr2'];
+function fbkWhy(r){
+  if(r.why==='mrv')return t('fbk.wMrv',{n:r.mrv});
+  const a=[];
+  if(r.why==='cap')a.push(t('fbk.wCap',{m:MUSCLE_DAY_MAX,d:DAY_MAX}));
+  else if(['add','enough','intime','sore','sorehard','hard','heavy','drop'].indexOf(r.why)<0&&FBWHY[r.why])a.push(t(FBWHY[r.why]));
+  if(r.pump!=null&&FBS_PUMP[r.pump])a.push(t(FBS_PUMP[r.pump]));
+  if(r.sore!=null&&FBS_SORE[r.sore])a.push(t(FBS_SORE[r.sore]));
+  if(r.load!=null&&FBS_LOAD[r.load])a.push(t(FBS_LOAD[r.load]));
+  if(r.perf===3)a.push(t('fbk.pr3',{n:r.pd||0,t:r.pn||0}),t('fbk.wOnce'));
+  else if(r.perf!=null&&FBS_PERF[r.perf])a.push(t(FBS_PERF[r.perf]));
+  if(!a.length)return FBWHY[r.why]?t(FBWHY[r.why]):'';
+  const x=a.join(', ');return x.charAt(0).toLocaleUpperCase(LANGUAGE())+x.slice(1);
+}
+
+/* ---------- step 2: a joint that hurt, after Save ----------
+   Asked per movement and grouped by muscle (Ivan, 21 Dec, the picture he
+   approved: «гарно, зрозуміло»), only while there is a next week to plan, and
+   only for movements with a working set. The answers stay on the draft
+   (d.jp) until the session is stored with them. */
+function jpAsk(d){
+  const m=d&&ST.mesos.find(x=>x.id===d.mesoId); if(!m||!plansNextWeek(m,d.week))return[];
+  const by={}, order=[];
+  d.entries.forEach(en=>{
+    const ex=exById(en.exId); if(!ex||en.rec||!workSets({sets:en.sets.filter(s=>s.done)}).length)return;
+    const k=ex.pri.find(x=>MUS[x]); if(!k)return;
+    if(!by[k]){by[k]=[];order.push(k)}
+    if(by[k].indexOf(en.exId)<0)by[k].push(en.exId);
+  });
+  return order.map(k=>({k:k,ex:by[k]}));
+}
+let JPUPDATE=false;
+const JP_JOINT_KEY={shoulder:'fbk.jt_shoulder',elbow:'fbk.jt_elbow',wrist:'fbk.jt_wrist',back:'fbk.jt_back',hip:'fbk.jt_hip',knee:'fbk.jt_knee'};
+function jpSheet(update){
+  const d=ST.draft; if(!d)return;
+  if(update!=null)JPUPDATE=!!update;
+  const jp=d.jp||{}, L=[['0',t('fbk.j0')],['1',t('fbk.j1')],['2',t('fbk.j2')]];
+  sheet('<h3>'+esc(t('fbk.jTitle'))+'</h3><p class="tiny dim">'+esc(t('fbk.jHint'))+'</p>'+
+    '<div class="jp-list">'+jpAsk(d).map(g=>'<div class="jp-group"><span class="tiny dim">'+esc(mn(g.k))+'</span>'+
+      g.ex.map(id=>'<div class="jp-ex" data-ex="'+esc(id)+'"><b class="sm">'+esc(exTitle(id))+'</b>'+
+        uiSeg({items:L,cur:jp[id]==null?null:String(jp[id]),act:"jpSet('"+esc(id)+"',{v})",id:'jp-'+id,label:exTitle(id)})+
+        /* "It hurt": which joint, one tap, right under it */
+        (jp[id]===2?'<div class="jp-where"><span class="tiny dim">'+esc(t('fbk.jWhere'))+'</span>'+
+          uiChips(JP_JOINTS.map(a=>[a,t(JP_JOINT_KEY[a])]),(d.jpj&&d.jpj[id])||'','jpJoint')+'</div>':'')+'</div>').join('')+'</div>').join('')+'</div>'+
+    '<div class="jp-bar">'+uiBtn(t('fbk.jSkip'),'jpDone(false)','',' id="jp_skip"')+uiBtn(t('fbk.jDone'),'jpDone(true)','primary',' id="jp_done"')+'</div>');
+}
+function jpSet(id,v){
+  const d=ST.draft; if(!d)return;
+  d.jp=d.jp||{}; d.jp[id]=+v;
+  /* the joint belongs to "it hurt": another answer clears it, as a value */
+  if(+v!==2&&d.jpj&&d.jpj[id])d.jpj[id]='';
+  save(); jpSheet();
+}
+/* The joint named under "It hurt" (Ivan, 21 Dec): the area the swap then
+   steers around and the injury it records (INJURY_AREAS, avoid.js). */
+function jpJoint(a,el){
+  const d=ST.draft, x=el&&el.closest('[data-ex]'), id=x&&x.getAttribute('data-ex'); if(!d||!id||JP_JOINTS.indexOf(a)<0)return;
+  d.jpj=d.jpj||{}; d.jpj[id]=d.jpj[id]===a?'':a; save(); jpSheet();
+}
+/* Skip leaves every movement unasked — never "no pain". */
+function jpDone(keep){
+  const d=ST.draft; if(!d)return;
+  d.fin=d.fin||{}; d.fin.jpAsked=true;
+  if(!keep||!d.jp||!Object.keys(d.jp).length){d.jp=null;d.jpj=null}
+  save(); finishSession(JPUPDATE);
+}
+
 /* `update` is the lifter's answer to "update the program?" — true only when
    that button was pressed. */
 function finishSession(update){
   const d=ST.draft; if(!d)return;
   /* The place is remembered: most people train in one gym. */
   d.fin=d.fin||{};
+  if(!d.fin.jpAsked&&jpAsk(d).length){jpSheet(update);return}
   if(d.fin.place==null)d.fin.place=ST.settings.place||'';
   d.fin.place=d.fin.place.trim();ST.settings.place=d.fin.place;
+  if(!d.jp)delete d.jp;
+  if(!d.jpj)delete d.jpj;
   const res=commitSession(d,{updateRoutine:!!update});
   /* Refused: nothing was marked off. The draft is left exactly as it was,
      so the lifter can tick what was actually done and save again. */
-  if(!res){toast('Жодного сету не відмічено');return}
-  const m=res.meso;
+  if(!res){if(ST.draft&&ST.draft.fin)ST.draft.fin.jpAsked=false;closeSheet();toast('Жодного сету не відмічено');return}
+  const m=res.meso, sess=ST.sessions.find(s=>s.id===d.id)||d;
   closeSheet();NAV=[];skipRest();
   render();window.scrollTo(0,0);
   /* The sheet appears when there is something to say. A first session has no
      earlier week to compare with, the last week has no next one to plan, and a
-     session left unanswered changes nothing. */
+     session left unanswered changes nothing. A movement that hurt is always
+     something to say. */
   const quiet={deload:1,first:1,last:1,nodata:1};
   const rows=res.report.filter(r=>r.why!=='deload'&&r.why!=='first'&&r.why!=='last');
-  const say=!!m&&rows.some(r=>!quiet[r.why]);
+  const offers=jpOffers(sess);
+  const say=!!m&&(rows.some(r=>!quiet[r.why])||offers.length>0);
   if(!res.saved)toast('Не вдалось зберегти — пам’ять браузера заповнена');
   else if(m&&mesoFinished(m))toast('Блок завершено',{kind:'event',icon:'flame',sub:tr('Розвантаження позаду — час планувати наступний')});
-  else if(d.peak==='test')toast(t('peak.done'),{kind:'event'});   /* the peak is over, the plan whole again (domain/plan-peak.js) */
+  else if(d.peak==='test'){   /* the peak is over, the plan whole again (domain/plan-peak.js): its result screen */
+    toast(t('peak.done'),{kind:'event'});NAV=[{screen:'peakDone',params:{id:d.id}}];render();window.scrollTo(0,0)}
   else if(!say)toast(res.routine?'Тренування збережено, програму оновлено':'Тренування збережено');
-  if(say){
-    let h='<h3>Тренування збережено</h3>'+(res.routine?'<p class="muted sm">Програму оновлено змінами з цього тренування.</p>':'')+
-      '<div class="sectitle">Наступного тижня</div>';
-    rows.forEach(r=>{
-      let tag,cls='';
-      if(r.why==='mrv'){tag='MRV';cls='bad'}
-      else if(r.why==='drop'){tag='увага';cls='warn'}
-      else if(r.why==='recovered'){tag='відновлено';cls='cool'}
-      else if(r.d>0){tag='сети +'+r.d;cls='ok'}
-      else if(r.d<0){tag='сети −'+(-r.d);cls='warn'}
-      else tag='без змін';
-      h+='<div class="lrow"><div class="grow"><span class="nm sm">'+mn(r.k)+'</span><div class="tiny muted">'+
-        (r.why==='mrv'?'двічі поспіль не вдалось повторити повтори: це межа, близько '+r.mrv+' сетів на тиждень. Наступного разу — відновлювальна сесія: половина сетів, повторів і ваги'
-          :FBWHY[r.why]||(FBKEY[r.why]?esc(t(FBKEY[r.why])):''))+'</div></div><span class="pill '+cls+'">'+tag+'</span></div>';
-    });
-    if(mesoSignals(m).endNow)h+='<p class="sm" style="margin-top:12px">Уперлась у межу половина груп або більше. Час закінчувати накопичення.</p>'+
-      '<button class="btn block primary" style="margin-top:10px" onclick="deloadSheet(\''+m.id+'\')">'+esc(t('deload.see'))+'</button>';
-    h+='<button class="btn block '+(mesoSignals(m).endNow?'ghost':'primary')+'" style="margin-top:12px" onclick="closeSheet()">Готово</button>';
-    sheet(h);
-  }
+  if(say){FBRES={mesoId:m.id,rows:rows,offers:offers.map(o=>Object.assign({pick:null,was:null,inj:null},o)),routine:!!res.routine};fbkResSheet()}
   cloudPush();
+}
+
+/* ---------- step 3: what changes next week, and the stand-in ----------
+   The engine's rows (applyFeedback returns them "so the UI can show its
+   reasoning"), then, for a movement that hurt, the rules' first stand-in with
+   Keep / Replace. The sheet is drawn again from FBRES on each answer. */
+let FBRES=null;
+function fbkDelta(r){
+  if(r.why==='mrv')return['MRV','bad'];
+  if(r.why==='drop')return[t('fbk.tagWatch'),'warn'];
+  if(r.why==='recovered')return[t('fbk.tagRec'),''];
+  if(r.d>0)return[t('fbk.plus',{n:r.d}),''];
+  if(r.d<0)return[t('fbk.minus',{n:-r.d}),'warn'];
+  return[t('fbk.same'),''];
+}
+function fbkResSheet(){
+  const R=FBRES; if(!R)return;
+  const m=ST.mesos.find(x=>x.id===R.mesoId);
+  let h='<h3>'+esc(t('fbk.nextTitle'))+'</h3><p class="tiny dim">'+esc(t('fbk.saved'))+(R.routine?' '+esc(t('fbk.routine')):'')+'</p>';
+  if(R.rows.length)h+='<div class="fbk-res">'+R.rows.map(r=>{const v=fbkDelta(r);
+    return'<div class="fbk-rrow" data-k="'+r.k+'"><span class="fbk-rl"><b>'+esc(mn(r.k))+'</b><small>'+esc(fbkWhy(r))+'</small></span>'+
+      '<b class="fbk-rv'+(v[1]?' '+v[1]:'')+'">'+esc(v[0])+'</b></div>'}).join('')+'</div>';
+  R.offers.forEach((o,i)=>{
+    const to=exById(o.to), lvl=o.lvl>=2?t('fbk.offHurt'):t('fbk.offBit',{n:o.n});
+    h+='<div class="fbk-offer" data-ex="'+esc(o.exId)+'"><div class="fbk-oh"><span class="pill warn">'+esc(lvl)+'</span><b>'+esc(exTitle(o.exId))+'</b></div>'+
+      '<p class="sm muted">'+esc(t('fbk.offText'))+'</p>'+
+      '<div class="fbk-to">'+exPic(to,40)+'<span class="fbk-rl"><b>'+esc(exShown(to))+'</b><small>'+esc(swapWhyKeys(o.why).map(k=>t(k)).join(' · '))+'</small></span></div>'+
+      uiSeg({items:[['keep',t('fbk.keep')],['swap',t('fbk.swap')]],cur:o.pick,act:'fbkOffer('+i+',{v})',id:'fbko-'+i,label:t('fbk.choose',{ex:exTitle(o.exId)})})+
+      (o.pick?'<p class="tiny dim">'+esc(o.pick==='swap'?t('fbk.swapped',{ex:exShown(to)}):t('fbk.kept'))+'</p>':'')+
+      '<p class="tiny muted">'+esc(t('fbk.doctor'))+'</p></div>';
+  });
+  if(m&&mesoSignals(m).endNow)h+='<p class="sm">'+esc(t('fbk.endNow'))+'</p>'+
+    '<button class="btn block primary" onclick="deloadSheet(\''+m.id+'\')">'+esc(t('deload.see'))+'</button>';
+  h+=uiBtn(t('fbk.done'),'closeSheet()',(m&&mesoSignals(m).endNow?'ghost':'primary')+' block',' id="fbk_done"');
+  sheet(h);
+}
+/* Keep or Replace a movement that hurt. Replace files it as hurting (the
+   swap screen's "it hurts", exHurts) and puts the stand-in in every slot of
+   the plan that held it; Keep is stamped. Changing the answer undoes the
+   other one. */
+function fbkOffer(i,v){
+  const R=FBRES, o=R&&R.offers[i]; if(!o||o.pick===v)return;
+  const m=ST.mesos.find(x=>x.id===R.mesoId);
+  if(o.pick==='swap'){jpSwapUndo(m,o.was);o.was=null;fbkInjUndo(o)}
+  if(v==='swap'){
+    const area=o.area||swapArea(o.exId), had=injuries().find(x=>x.area===area);
+    o.inj={area:area,made:!had,had:!!(had&&(had.off||[]).indexOf(o.exId)>=0)};
+    exHurts(o.exId,area);o.was=jpSwapPlan(m,o.exId,o.to);
+  } else jpKeep(o.exId);
+  o.pick=v; save(); fbkResSheet();
+}
+function fbkInjUndo(o){
+  const I=o.inj; o.inj=null; if(!I||I.had)return;
+  const inj=injuriesEdit(), x=inj.find(y=>y.area===I.area); if(!x)return;
+  x.off=(x.off||[]).filter(id=>id!==o.exId);
+  if(I.made&&!x.off.length)inj.splice(inj.indexOf(x),1);
+  save();
 }
 
 /* ---------- activity ----------
@@ -2039,11 +2263,16 @@ function soreLogRow(k,d){
     (f.strong&&f.sore===3?'<p class="tiny warnline">'+esc(t('sore.dropSet'))+'</p>':'')+'</div>';
 }
 function soreLogPick(i,el,k){soreLogSet(k+':'+i)}
-function soreLogSet(v){
+/* src: where it was answered — 'logger' before the muscle's first movement,
+   'finish' on the finish screen's card (ui/screen-finish.js fbkPick). One
+   record either way: the finish card shows the workout's answer, not a
+   second question. */
+function soreLogSet(v,src){
   const p=String(v).split(':'), k=p[0], lvl=+p[1], d=ST.draft; if(!d||!MUS[k])return;
+  src=src==='finish'?'finish':'logger';
   d.fb=d.fb||{}; const f=d.fb[k]=d.fb[k]||{};
-  if(f.sore===lvl&&f.src==='logger')return;
-  f.sore=lvl; f.src='logger'; if(lvl!==3)f.strong=false;
+  if(f.sore===lvl&&(f.src===src||src==='finish'))return;
+  f.sore=lvl; f.src=src; if(lvl!==3)f.strong=false;
   /* Into the day's soreness answer (soreCheck): still sore stays as strong
      as it was said at home, else a bit; anything else is fresh. */
   const m=ST.mesos.find(x=>x.id===d.mesoId);

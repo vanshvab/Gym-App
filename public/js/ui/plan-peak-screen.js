@@ -212,6 +212,11 @@ function peakPostponeTap(){
 const pkDraft=()=>ST.draft&&ST.draft.peak==='test'?ST.draft:null;
 function pkFeel(id){const d=pkDraft();return d&&d.pk&&d.pk['f_'+id]||''}
 function pkPain(id){const d=pkDraft();return d&&d.pk&&d.pk['p_'+id]||''}
+function pkKeep(id){const d=pkDraft();return!!(d&&d.pk&&d.pk['k_'+id])}
+/* The attempts as the day has gone, the answers of this lift's warm-up included. */
+const pkPlan=(p,id,d)=>peakAttempts(p,id,d.date,{feel:pkFeel(id),pain:pkPain(id),keep:pkKeep(id),done:peakDone(d,id)});
+/* After a hard warm-up the lighter attempts, or the planned ones kept (a value both ways, never a missing field). */
+function peakKeepSet(id,v){const d=pkDraft();if(!d)return;d.pk=Object.assign({},d.pk,{['k_'+id]:!!v});save();haptic('tap');render()}
 function peakFeelSet(v,el){const d=pkDraft(),id=el&&el.closest('[data-ex]').getAttribute('data-ex');if(!d||!id)return;d.pk=Object.assign({},d.pk,{['f_'+id]:v});save();haptic('tap');render()}
 function peakPainSet(v,el){const d=pkDraft(),id=el&&el.closest('[data-ex]').getAttribute('data-ex');if(!d||!id)return;d.pk=Object.assign({},d.pk,{['p_'+id]:v});save();haptic('tap');render()}
 function peakWarmTick(id,i){
@@ -222,7 +227,7 @@ function peakWarmTick(id,i){
 }
 function peakAttTap(id,k,how){
   const d=pkDraft(); if(!d)return;
-  const p=peakOf(pkMeso()), plan=peakAttempts(p,id,d.date,{feel:pkFeel(id),pain:pkPain(id),done:peakDone(d,id)}), a=plan[k-1];
+  const p=peakOf(pkMeso()), plan=pkPlan(p,id,d), a=plan[k-1];
   const s=d.entries.find(e=>e.exId===id).sets.find(x=>x.att===k); if(a){s.w=a.w;s.gw=a.w;s.reps=a.reps}
   peakAttemptSet(d,id,k,how,a?a.reps:0);
   haptic(how==='miss'?'bad':'ok');
@@ -245,7 +250,7 @@ function pkPreview(p,id,date){
 }
 function pkLiftBlock(p,id,d){
   const bw=bwPart(id,d.date)>0, full=p.base[id], en=d.entries.find(e=>e.exId===id); if(!en)return'';
-  const feel=pkFeel(id), pain=pkPain(id), done=peakDone(d,id), plan=peakAttempts(p,id,d.date,{feel:feel,pain:pain,done:done});
+  const feel=pkFeel(id), pain=pkPain(id), done=peakDone(d,id), plan=pkPlan(p,id,d);
   const warm=en.sets.filter(x=>x.warm), lastW=warm[warm.length-1];
   const head=bw?t('peak.liftLineBw',{name:pkName(id),bw:pkKg(bwPart(id,d.date)),ext:pkKg(full-bwPart(id,d.date)),kg:pkKg(full)}):t('peak.liftLine',{name:pkName(id),kg:pkKg(full)});
   const wkg=w=>bw?(w>0?t('peak.attKgBw',{kg:pkKg(w)}):t('peak.warmBw')):t('peak.attKg',{kg:pkKg(w)});
@@ -256,11 +261,18 @@ function pkLiftBlock(p,id,d){
     '<p class="sm muted pk-p">'+esc(t('peak.painQ'))+'</p>'+uiChips([['no',t('peak.painNo')],['some',t('peak.painSome')],['bad',t('peak.painBad')]],pain,'peakPainSet')+'</div>';
   let note='';
   if(pain==='bad')note=t('peak.painStop');
-  else if(feel==='hard')note=t('peak.capHard');
   else if(pain==='some')note=peakReps(p)===3?t('peak.capPain'):t('peak.painThree');
+  /* a hard warm-up: one line why the attempts are lighter, and the planned weights one tap away */
+  let drop='';
+  if(feel==='hard'&&pain!=='bad'&&!done.length){
+    const kgs=pl=>pl.filter(a=>!a.off).map(a=>pkKg(a.w)).join(', ');
+    const other=peakAttempts(p,id,d.date,{feel:feel,pain:pain,keep:!pkKeep(id)});
+    drop='<div class="pk-card pk-drop">'+(pkKeep(id)?'<p class="sm pk-moved">'+icon('warn',16)+'<span>'+esc(t('peak.dropKept',{kg:kgs(plan)}))+'</span></p>'+uiBtn(t('peak.dropUse'),"peakKeepSet('"+id+"',0)",'ghost')
+      :'<p class="sm pk-moved">'+icon('warn',16)+'<span>'+esc(t('peak.dropHard',{kg:kgs(plan)}))+'</span></p>'+uiBtn(t('peak.dropKeep',{kg:kgs(other)}),"peakKeepSet('"+id+"',1)",'ghost'))+'</div>';
+  }
   const cur=done.length, att=plan.map(a=>{
     const s=en.sets.find(x=>x.att===a.k), sub0=bw?t('peak.attSubBw',{kg:pkKg(a.L),p:Math.round(a.pct*100)}):t('peak.attSub',{p:Math.round(a.pct*100)});
-    const sub=a.off?sub0:a.pct===PEAK_CAP&&(feel==='hard'||pain==='some')?t('peak.attCap',{sub:sub0}):a.rec?t('peak.attRec',{sub:sub0}):sub0;
+    const sub=a.off?sub0:a.pct===PEAK_CAP&&pain==='some'?t('peak.attCap',{sub:sub0}):a.rec?t('peak.attRec',{sub:sub0}):sub0;
     let end='';
     if(s&&s.done)end='<span class="pk-res'+(s.fail?' miss':'')+'">'+esc(t(s.fail?'peak.missed':s.feel==='easy'?'peak.madeEasy':'peak.madeHard'))+'</span>';
 
@@ -275,7 +287,7 @@ function pkLiftBlock(p,id,d){
   const rest=d.rest&&d.rest.end>Date.now()?'<p class="sm muted pk-p">'+esc(t('peak.restUntil',{time:fmtDate(d.rest.end,{hour:'2-digit',minute:'2-digit'})}))+'</p>':'';
   return'<p class="sm pk-p">'+esc(head).replace('{i}',abbrInfo('1RM'))+'</p>'+
     uiList(ladder,t('peak.warm'))+q+
-    (note?'<p class="sm pk-moved">'+icon('warn',16)+'<span>'+abbrMark(esc(note))+'</span></p>':'')+(pain==='bad'?uiBtn(t('peak.postpone'),'peakPostponeTap()','primary'):'')+
+    (note?'<p class="sm pk-moved">'+icon('warn',16)+'<span>'+abbrMark(esc(note))+'</span></p>':'')+drop+(pain==='bad'?uiBtn(t('peak.postpone'),'peakPostponeTap()','primary'):'')+
     uiList(att,t('peak.attHead'))+acts+
     (off?'<p class="sm muted pk-p">'+esc(t(off.off==='second'?'peak.offSecond':'peak.offFirst'))+'</p>':'')+rest;
 }
@@ -312,3 +324,34 @@ function viewPeakTest(){
   const bar=d?uiBtn(t('peak.finish'),'peakFinishTap()','primary'):uiBtn(t('peak.begin'),'peakBegin()','primary');
   return'<div class="pk-root" id="pk-test">'+uiScreen({title:t('peak.testTitle'),body:uiStack.apply(null,parts),bar:bar})+'</div>';
 }
+
+/* The result (Ivan, 21 Dec): the best of the day as a max — a single is the real thing,
+   a triple an estimate and says so — against the estimate the block was planned from,
+   and the way back to the plan, which goes on as it was. */
+function viewPeakDone(params){
+  const sess=(ST.sessions||[]).find(s=>s.id===params.id)||(ST.sessions||[]).find(s=>s.peak==='test');
+  if(!sess)return viewPeak();
+  const m=(ST.mesos||[]).find(x=>x.id===sess.peakMeso), p=m&&m.peak&&m.peak.start===sess.peakOf?m.peak:null;
+  const parts=[];
+  peakOutcome(sess,p||{lifts:null,base:{}}).forEach(r=>{
+    const bw=bwPart(r.exId,sess.date)>0;
+    if(!r.max){parts.push('<div class="pk-card"><p class="sm muted pk-p">'+esc(pkName(r.exId))+'</p><p class="sm pk-p">'+esc(t('peak.resNone'))+'</p></div>');return}
+    const up=r.base>0&&r.gain>0, head=r.est?t('peak.resEst'):up||!r.base?t('peak.resBest'):t('peak.resNoBest');
+    const how=r.est?t('peak.resFrom',{kg:pkKg(bw?r.L:r.w),n:r.reps}):t('peak.resSingle',{kg:pkKg(bw?r.L:r.w)});
+    const vs=!r.base?'':r.gain>0?t('peak.resUp',{kg:pkKg(r.gain),base:pkKg(r.base)}):r.gain<0?t('peak.resDown',{kg:pkKg(-r.gain),base:pkKg(r.base)}):t('peak.resSame',{base:pkKg(r.base)});
+    parts.push('<div class="pk-card pk-res-card"><p class="sm muted pk-p">'+esc(pkName(r.exId))+' · '+esc(head)+'</p>'+
+      '<p class="pk-big">'+esc(t('peak.attKg',{kg:pkKg(r.max)}))+'</p>'+
+      (vs?'<p class="sm pk-p'+(r.gain>0?' pk-up':'')+'">'+esc(vs)+'</p>':'')+'<p class="tiny muted pk-p">'+esc(how)+'</p></div>');
+  });
+  /* each attempt as it went, under the results */
+  ((sess&&sess.entries)||[]).forEach(en=>{
+    const bw=bwPart(en.exId,sess.date)>0, at=(en.sets||[]).filter(x=>x.att).sort((a,b)=>a.att-b.att);
+    if(!at.length)return;
+    parts.push(uiList(at.map(x=>uiRow({pic:'<b class="pk-n">'+x.att+'</b>',label:pkAttLabel({w:x.w,reps:x.fail?1:x.reps},bw),
+      end:'<span class="pk-res'+(x.fail?' miss':'')+'">'+esc(t(x.fail?'peak.missed':x.feel==='easy'?'peak.madeEasy':'peak.madeHard'))+'</span>'})),t('peak.resAtt',{name:pkName(en.exId)})));
+  });
+  const act=(ST.mesos||[]).find(x=>x.active);
+  parts.push('<p class="sm muted pk-p">'+esc(act&&!act.plain?t('peak.resPlan',{n:mesoWeek(act)}):t('peak.resPlanAll'))+'</p>');
+  return'<div class="pk-root" id="pk-done">'+uiScreen({title:t('peak.resTitle'),body:uiStack.apply(null,parts),bar:uiBtn(t('peak.resBack'),'peakDoneBack()','primary')})+'</div>';
+}
+function peakDoneBack(){haptic('tap');planGoTrain()}
