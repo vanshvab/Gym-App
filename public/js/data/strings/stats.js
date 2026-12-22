@@ -38,7 +38,7 @@ strings('stats',{
   stAbove:      ['Above MRV','Понад MRV'],
   rowWeek:      ['{st} · MEV {mev} to MRV {mrv}','{st} · від MEV {mev} до MRV {mrv}'],
   rowDay:       ['Week {w} · {st}','За тиждень {w} · {st}'],
-  setsN:        STATS_PL('{n} set','{n} sets','{n} сет','{n} сети','{n} сетів'),
+  setsN:        {en:{one:'{n} set',other:'{n} sets'},uk:{one:'{n} сет',few:'{n} сети',many:'{n} сетів',other:'{n} сета'}},
   indN:         ['+{v} assisting','+{v} допоміжних'],
   zeroN:        STATS_PL('{n} more muscle with no sets','{n} more muscles with no sets','Ще {n} мʼяз без сетів','Ще {n} мʼязи без сетів','Ще {n} мʼязів без сетів'),
   noSetsWeek:   ['No sets this week','Цього тижня сетів немає'],
@@ -59,6 +59,7 @@ strings('stats',{
   noBandM:      ['By month the zone is not drawn: MEV and MRV are weekly numbers','По місяцях зону не показано: MEV і MRV — тижневі числа'],
   noteIn:       ['Last 4 full weeks: {v} sets a week on average, inside MEV {mev} – MRV {mrv}, where the muscle grows','Останні 4 повні тижні: у середньому {v} сетів на тиждень, у межах MEV {mev} – MRV {mrv}, де мʼяз росте'],
   noteUnder:    ['Last 4 full weeks: {v} sets a week on average, under MEV {mev}: too little to grow — add sets','Останні 4 повні тижні: у середньому {v} сетів на тиждень, нижче MEV {mev}: замало для росту — додай сети'],
+  noteEasy:     ['Last 4 full weeks: {all} sets a week on average, counted as {v}, under MEV {mev}: some were easy for you — make them harder before adding more','Останні 4 повні тижні: у середньому {all} сетів на тиждень, зараховано {v}, менше за MEV {mev}: частина була для тебе легкою — спершу зроби їх важчими, а тоді додавай нові'],
   noteOver:     ['Last 4 full weeks: {v} sets a week on average, over MRV {mrv}: more than the muscle recovers from','Останні 4 повні тижні: у середньому {v} сетів на тиждень, понад MRV {mrv}: більше, ніж мʼяз встигає відновити'],
 
   about:        ['About this chart','Про цей графік'],

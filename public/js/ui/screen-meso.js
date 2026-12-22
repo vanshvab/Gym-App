@@ -125,7 +125,7 @@ function mbDerivedHtml(){
   const fc=rampForecast(MB.days);
   return'<div class="sectitle">Обʼєм 1-го тижня проти орієнтирів</div><div class="card">'+
     '<p class="tiny muted" style="margin:0 0 4px">Старт має лежати в зоні росту, між MEV і MAV.</p>'+
-    volChart(Object.fromEntries(fc.rows.map(r=>[r.k,r.start])),{},fc.rows.map(r=>r.k),{m:MB})+'</div>';
+    volChart(Object.fromEntries(fc.rows.map(r=>[r.k,r.start])),{},fc.rows.map(r=>r.k),{m:MB,all:Object.fromEntries(fc.rows.map(r=>[r.k,r.sets]))})+'</div>';
 }
 function mbDerived(){
   const d=$('#mb_derived');
@@ -316,7 +316,8 @@ function forecastCard(fc,weeks,rp){
      names ran under the figures or broke in two, and the rows sat ragged. */
   h+='<div style="margin-top:10px">'+fc.rows.slice().sort((a,b)=>a.zone-b.zone).map(r=>
     '<div class="lrow" style="padding:8px 0"><span class="grow"><span class="sm" style="display:block">'+mn(r.k)+'</span>'+
-    '<span class="tiny dim num" style="display:block;margin-top:2px">'+r.start+' сетів, +'+r.rate+' на тиждень</span></span>'+
+    '<span class="tiny dim num" style="display:block;margin-top:2px">'+esc(t('vol.fcRow',{n:r.sets,rate:fmtNum(r.rate)}))+'</span>'+
+    (r.sets-r.start>=VC_EASY_MIN?'<span class="tiny dim num" style="display:block;margin-top:2px">'+esc(t('vol.countedAs',{n:r.start}))+'</span>':'')+'</span>'+
     '<span class="pill '+(r.zone<=weeks?'warn':'')+'" style="flex:0 0 auto">тиждень '+r.zone+'</span></div>').join('')+'</div>';
   if(late.length)h+='<p class="tiny" style="margin:8px 0 0;color:var(--warn)">Уже на старті вище MAV: '+late.map(r=>mn(r.k)).join(', ')+'. Рости буде нікуди — зменш сети.</p>';
   if(low.length)h+='<p class="tiny muted" style="margin:8px 0 0">Нижче MEV на старті: '+low.map(r=>mn(r.k)).join(', ')+'. Це підтримка, не ріст — якщо так задумано, лишай.</p>';
@@ -415,7 +416,7 @@ function viewMesoEdit(p){
   });
   h+=(m.days.length<PLAN_DAY_MAX?'<button class="btn block primary" style="margin-top:16px" onclick="peAddDay()">+ '+esc(tr('Додати день'))+'</button>':'');
   const pv=plannedWeeklyVol(m,w),pi=plannedIndirect(m,w),ks=Object.keys(MUS).filter(k=>pv[k]);
-  h+='<div class="sectitle">Запланований обʼєм · '+(isDeload(m,w)?'розвантаження':'тиждень '+w)+'</div><div class="card">'+volChart(pv,pi,ks,{m})+'</div>';
+  h+='<div class="sectitle">Запланований обʼєм · '+(isDeload(m,w)?'розвантаження':'тиждень '+w)+'</div><div class="card">'+volChart(pv,pi,ks,{m,all:plannedDirect(m,w)})+'</div>';
 
   if(!isDeload(m,w)&&!mesoFinished(m)){
     const fc=mesoForecast(m);

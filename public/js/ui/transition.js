@@ -187,7 +187,7 @@ function ntQuiet(g){
    full-screen layer of its own (the search, a chat) — a transform on the page
    would pin those to the page's top instead of the screen's. */
 function ntTarget(v){
-  return v.querySelector(':scope > .srch, :scope > .chatv')||v;
+  return v.querySelector(':scope > .srch, :scope > .chatv, :scope > .rcs')||v;
 }
 /* After render() has drawn the new page and put its scroll back. */
 function ntPlay(p){

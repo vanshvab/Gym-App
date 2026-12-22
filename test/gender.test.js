@@ -68,6 +68,7 @@ const LEXICAL={
   'справ':'справа, genitive plural',
   'вистав':'imperative of виставити (set it)',
   'трав':'«трав.», the abbreviation of травень (May) in a date',
+  'заплив':'noun: a swim',
   'відрив':'noun: the lift-off of the chest from the bench',
 };
 
