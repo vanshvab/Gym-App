@@ -125,7 +125,7 @@ function viewFinishBody(d,o){
   const q=ch.length?finProgState(d,m):null;
   if(q)h+='<div class="sectitle">'+esc(t(q.blank?'fin.dayEmpty':'fin.progChanged'))+'</div><div class="card">'+
     ch.map(c=>'<div class="lrow sm" style="padding:10px 0"><span class="chgdot" aria-hidden="true"></span><span class="grow">'+esc(changeText(c))+'</span></div>').join('')+
-    (q.blank?'':'<p class="sm" style="margin:14px 0 0"><b>'+esc(t('fin.progQ'))+'</b></p>')+finProgAnswers(q)+'</div>';
+    finProgAnswers(q,'<p class="sm"><b>'+esc(t('fin.progQ'))+'</b></p>')+'</div>';
   /* The pinned Save is there in both cases (Ivan, 22 Dec: «щоб вона приклеювалася до екрану … а не шукати її
      десь знизу»). With the day changed it used to be missing: both answers stood only in the card at the page's
      end. Now Save asks that one question on the spot, with the same two answers. */
@@ -139,17 +139,17 @@ function finProgState(d,m){
   return{blank:!!(m&&d.plan&&!d.plan.length&&m.days[d.dayIdx]&&!m.days[d.dayIdx].slots.length),deload:!!(m&&isDeload(m,d.week))};
 }
 /* Its two answers, each with what it does to the plan: one drawing for the card and for the sheet Save opens. */
-function finProgAnswers(q){
-  const ans=(k,up,cls,sub)=>'<button class="btn block '+cls+'" style="margin-top:14px" onclick="finishSession('+up+')">'+esc(t(k))+'</button>'+
-    (sub?'<p class="tiny muted center" style="margin:6px 0 0">'+esc(t(sub))+'</p>':'');
-  return q.blank?ans('fin.dayFill',true,'primary','fin.dayFillSub')+ans('fin.dayLeave',false,'ghost','')
-    :'<p class="tiny muted" style="margin:6px 0 0">'+esc(t('fin.progHint'))+'</p>'+
-      ans('fin.progKeep',false,'primary','fin.progKeepSub')+ans('fin.progUpdate',true,'primary',q.deload?'fin.progUpdDeload':'fin.progUpdSub');
+function finProgAnswers(q,head){
+  const say=(k,cls)=>'<p class="tiny muted'+(cls||'')+'">'+esc(t(k))+'</p>',
+    ans=(k,up,cls,sub)=>uiStack('<button class="btn block '+cls+'" onclick="finishSession('+up+')">'+esc(t(k))+'</button>',sub&&say(sub,' center'));
+  return'<div class="finans">'+(q.blank?ans('fin.dayFill',true,'primary','fin.dayFillSub')+ans('fin.dayLeave',false,'ghost','')
+    :uiStack(head||'',say('fin.progHint'))+
+      ans('fin.progKeep',false,'primary','fin.progKeepSub')+ans('fin.progUpdate',true,'primary',q.deload?'fin.progUpdDeload':'fin.progUpdSub'))+'</div>';
 }
 function finProgSheet(){
   const d=ST.draft; if(!d)return;
   const q=finProgState(d,ST.mesos.find(x=>x.id===d.mesoId));
-  sheet('<h3>'+esc(t(q.blank?'fin.dayEmpty':'fin.progQ'))+'</h3><div>'+finProgAnswers(q)+'</div>');
+  sheet('<h3>'+esc(t(q.blank?'fin.dayEmpty':'fin.progQ'))+'</h3>'+finProgAnswers(q));
 }
 /* Strength, lift by lift: the real best and the estimated max as the exercise
    page shows them (liftBests), this session counted; a star and what was beaten
