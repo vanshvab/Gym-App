@@ -4284,11 +4284,29 @@ html:has(#view .k-bar.ced-done) nav.tabbar{display:none}
 .dtw{scroll-margin-bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + var(--sp-4))}
 .dtwheels{display:flex;justify-content:center;margin-bottom:10px}
 /* Fill the rest of the day (ui/day-fill.js; Ivan, 21 Dec, v3) */
-.dfcard{margin-top:var(--sp-3)}
-.dfhead{display:flex;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-1)}
-.dfhead h3{font-size:17px;font-weight:650;flex:1;margin:0}
 .dfib{width:44px;height:44px;margin:-10px -12px -10px 0;display:grid;place-items:center;color:var(--fg-3);background:none;border:0}
-.dfmeal{font-size:13px;color:var(--fg-3);margin:var(--sp-3) 0 0;font-weight:600}
+.ced-row:has(+.dfx),.ced-row:has(+.ced-off>.dfx){margin-top:var(--sp-2)}
+/* inside Add food, folded to one line (Ivan, 22 Dec, variant B) */
+.dfx{margin:var(--sp-3) 0 0;padding:0 var(--sp-4)}
+.dfx.open{padding-bottom:var(--sp-3)}
+.dfxhead{display:flex;align-items:center;gap:var(--sp-2);width:100%;min-height:48px;background:none;border:0;color:var(--fg);font:inherit;text-align:left;padding:8px 0}
+.dfxhead>svg{color:var(--fg-3);flex:0 0 auto}
+.dfxt{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 var(--sp-2)}
+.dfxt b{font-size:15px;font-weight:600}
+.dfxl{font-size:13px;color:var(--fg-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dfbars{display:flex;flex-direction:column;gap:10px;padding:4px 0 2px}
+.dfbt{display:flex;justify-content:space-between;gap:var(--sp-2);font-size:13px;color:var(--fg-2);margin-bottom:5px;font-variant-numeric:tabular-nums}
+.dfbar{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden;background:var(--ctl-press)}
+.dfbar i,.dfleg i{background:var(--fg-3)}
+.dfbar i.s,.dfleg i.s{background:var(--acc)}
+.dfleg{display:flex;align-items:center;gap:var(--sp-3);font-size:12px;color:var(--fg-3);min-height:24px}
+.dfleg span{display:inline-flex;align-items:center;gap:5px}
+.dfleg span i{width:8px;height:8px;border-radius:2px}
+.dfleg .dfib{margin-left:auto}
+.dfgrp{background:var(--tile-2);border-radius:14px;padding:10px 12px 2px;margin-top:var(--sp-2)}
+.dfgh{display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-2);font-size:13px;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.dfgh b{color:var(--fg);font-weight:600}
+.dfhide{display:block;width:100%;min-height:44px;margin-top:var(--sp-1);background:none;border:0;color:var(--fg-2);font:inherit;font-size:14px}
 .dfr{display:flex;align-items:center;gap:6px;min-height:52px;border-bottom:1px solid var(--line)}
 .dfr.last{border-bottom:0}
 .dfmain{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:none;border:0;color:var(--fg);text-align:left;padding:6px 0;min-height:44px;font:inherit}

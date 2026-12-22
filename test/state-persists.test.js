@@ -434,6 +434,11 @@ const CONTROLS=[
    do:"dfillSetRow('n:greek yogurt',130,null,0);dfillSetSwap('n:rice','n:potato')",
    read:"({g:dfillFixed(today())['n:greek yogurt'],s:dfillSwapsOf(today())['n:rice']})",
    also:x=>is(x,{g:130,s:(function(s){let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)})('n:potato')},'the stored amount and replacement')},
+  /* folded until opened, inside Add food (Ivan, 22 Dec, variant B) */
+  {name:'Food: Fill the rest of the day unfolded in Add food',
+   do:"dfillFold()",
+   read:"({v:viewOf('fill.open','0'),o:dfillOpened()})",
+   also:x=>is(x,{v:'1',o:true},'the unfolded block came back folded')},
   /* v4 (Ivan, 21 Dec: «ця штука повинна бути опційною»): «Hide this card» in its (i) keeps off as a value */
   {name:'Food: Fill the rest of the day hidden with Hide this card',
    do:"dfillHide()",

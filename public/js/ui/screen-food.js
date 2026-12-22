@@ -1791,6 +1791,7 @@ function foodHome(){
         '<span class="favnm">'+fName(x)+'</span></div>';
     }).join('')+'</div>';
   }
+  h+=dfillBox();   // Fill the rest of the day, folded (ui/day-fill.js)
   /* My dishes right under the favourites: a dish is what a person eats again
      and again. The way to make one is Own → Own dish (Ivan, 20 Dec: the wide
      "Create a dish" row here was what he kept hitting instead of the field);
