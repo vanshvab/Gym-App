@@ -155,12 +155,13 @@ if(require.main===module)(async()=>{
     for(const S of SCREENS.concat(SHEETS,LL.CREW_SCREENS,LL.CREW_SHEETS.map(x=>Object.assign({sheet:true},x)))){
       try{
         await pg.evaluate(function(a){
+          eval(a.off);
           if(typeof closeSearch==='function'&&typeof SEARCH_ID!=='undefined'&&SEARCH_ID)try{closeSearch()}catch(e){}
           if(SHEET)closeSheet();
           ST.settings.lang=a.lang;ST.settings.theme=a.theme;applyTheme();
           window.__bodyn=a.nd?BODYN:null;      // the new design's body maps must not shift the next pass's #bm ids
           ST.settings.newDesign=false;eval(a.go);if(!a.sheet)render();      // every entry starts in the classic design; the new design's own entries turn it on
-        },{lang,theme,go:S.go,sheet:!!S.sheet,nd:S.id.indexOf('nd-')===0});
+        },{lang,theme,go:S.go,off:LL.CREW_OFF,sheet:!!S.sheet,nd:S.id.indexOf('nd-')===0});
         if(S.sheet&&!(await pg.$('#scrim .sheet')))continue;      // cannot open on the fixture
         await pg.waitForTimeout(120);
         const root=S.sheet?'#scrim':(await pg.$('.srch'))?'.srch':null;
