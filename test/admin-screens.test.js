@@ -201,6 +201,18 @@ function realState() {
     ok(await adminRowThere(), 'no Admin row in Settings › Profile');
   });
 
+  /* CI, 22 Dec (account-one-place, after #320): the session ended while the panel was open, the panel was
+     drawn again signed out, and its "Sign in again" was a Sign out — for someone no longer signed in, and a
+     second Sign out besides Profile's (Ivan, 21 Dec: «sign out … повинен бути лише в кабінеті в профайлі»). */
+  await t('signed out on the panel, "Sign in again" signs in, never out', async () => {
+    await open("NAV=[];go('admin')");
+    await pg.evaluate(() => { CL().token = null; CL().user = null; });
+    await open("render()");
+    ok(!(await tiles()), 'tiles drawn signed out');
+    ok(!(await pg.evaluate(() => document.querySelector('.k-screen button[onclick="signOutAsk()"]'))), 'a Sign out on the panel for someone signed out');
+    ok(await pg.evaluate(() => !!document.querySelector('.k-screen button[onclick="authSheet()"]')), 'no way to sign in from the panel');
+  });
+
   await P.close();
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
