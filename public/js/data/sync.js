@@ -233,7 +233,7 @@ function syncMerge(a,b,d,inRec){
    stays one JSON array with no comment inside it: test/thresholds.test.js reads it as JSON. */
 const SYNC_DECISIONS=[['food','phase'],['learn','dec','*'],['profile','lmSet','*'],['profile','swapRun','*'],['profile','gyms','*'],['profile','gymCur'],['thr','*'],['exAliases','*'],['oddOk','*'],
   ['profile','loc'],['profile','locShare'],['profile','locOffers'],['profile','locCoach'],['settings','feedVis'],['settings','planShare'],['settings','aiImport'],['settings','aiFeat','*'],['settings','research'],
-  ['cycle','has'],['cycle','ask'],['recap','*']];   // where I am from, and its switches (domain/geo.js); who sees my workouts (ui/screen-crew.js); my weekly plan for friends (ui/screen-compete.js); a program read with AI (domain/imports.js); each AI feature on or off (data/ai-feat.js); taking part in the shared patterns (data/research.js);
+  ['cycle','has'],['cycle','ask'],['recap','*'],['sleepFix','*']];   // where I am from, and its switches (domain/geo.js); who sees my workouts (ui/screen-crew.js); my weekly plan for friends (ui/screen-compete.js); a program read with AI (domain/imports.js); each AI feature on or off (data/ai-feat.js); taking part in the shared patterns (data/research.js);
      // has a cycle, asks the daily questions (core/private.js); a month's recap: its card put away, its tip taken or undone (domain/recap.js)
 /* A path ending in '*' stands for every key of that object: each answer to
    a learned proposal (learn.dec, one per muscle and goal) and each muscle's

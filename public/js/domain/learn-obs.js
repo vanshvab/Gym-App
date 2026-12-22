@@ -64,12 +64,12 @@ function normalizeLearn(){
    sleep, or HRV more than one standard deviation under the lifter's own
    previous 30 days (at least ten readings to judge by). */
 function lrnBadNight(date){
-  const D=ST.daily||{}, d=D[date]; if(!d)return false;
+  const d=dayRead(date); if(!d)return false;
   const sl=d.sleep&&+d.sleep.total;
   if(sl>0&&sl<LRN.badSleep)return true;
   const h=+d.hrv; if(!(h>0))return false;
   const vals=[];
-  for(let i=1;i<=30;i++){const x=D[addDays(date,-i)];if(x&&+x.hrv>0)vals.push(+x.hrv)}
+  for(let i=1;i<=30;i++){const x=dayRead(addDays(date,-i));if(x&&+x.hrv>0)vals.push(+x.hrv)}
   if(vals.length<10)return false;
   const m=avg(vals), sd=Math.sqrt(sum(vals.map(v=>(v-m)*(v-m)))/(vals.length-1));
   return h<m-sd;

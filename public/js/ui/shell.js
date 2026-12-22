@@ -782,7 +782,8 @@ function restLabel(sec){
    the CSP (worker/headers.js) does not allow, so it would have silently done
    nothing. A wheel now carries a real function. */
 const WHEEL_ON={};
-function wheelHTML(id,values,cur,label,onpick){
+/* `fmt`: what a value reads as; a length of rest when left out. */
+function wheelHTML(id,values,cur,label,onpick,fmt){
   if(typeof onpick==='function')WHEEL_ON[id]=onpick;else delete WHEEL_ON[id];
   const near=values.reduce((a,b)=>Math.abs(b-cur)<Math.abs(a-cur)?b:a,values[0]);
   return'<div class="wheelbox"><div class="wheel" id="'+id+'" data-val="'+near+'"'+
@@ -790,7 +791,7 @@ function wheelHTML(id,values,cur,label,onpick){
     ' onscroll="wheelScrolled(\''+id+'\')">'+
     '<div class="wpad"></div>'+
     values.map(v=>'<button role="option" data-v="'+v+'" aria-selected="'+(v===near)+'"'+
-      ' onclick="wheelGo(\''+id+'\','+v+')">'+esc(restLabel(v))+'</button>').join('')+
+      ' onclick="wheelGo(\''+id+'\','+v+')">'+esc((fmt||restLabel)(v))+'</button>').join('')+
     '<div class="wpad"></div></div></div>';
 }
 /* Put the current value under the band once the sheet is in the document.

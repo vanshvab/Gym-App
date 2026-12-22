@@ -61,6 +61,8 @@ function blank(){return{
   /* One object per date of what a watch measured: sleep, HRV, resting
      pulse, readiness, load — see domain/garmin.js for the fields. */
   daily:{},
+  /* Nights the person corrected or added, laid over the watch's (domain/activities.js dayRead). */
+  sleepFix:{},
   extGone:[],                            // ids of imported activities deleted by hand
   /* Everything the lifter has deleted, as {'<kind>:<id>': when}. A deletion
      cannot be stored as the absence of a row: states are merged by joining

@@ -1,0 +1,20 @@
+/* OVERHUMAN — strings: a night corrected or added by hand (ui/sleep-fix.js). English first, Ukrainian beside it. */
+strings('sleepfix',{
+  fix:      ['Correct this night','Виправити сон'],
+  add:      ['Add sleep','Додати сон'],
+  nightOf:  ['Night to {date}: {v}','Ніч на {date}: {v}'],
+  none:     ['No sleep recorded for this night','Даних про сон за цю ніч немає'],
+  title:    ['Sleep, night to {date}','Сон, ніч на {date}'],
+  watch:    ['The watch recorded {v}. If that is wrong, set your own times.','Дані годинника: {v}. Якщо це не так, постав свій час.'],
+  from:     ['Fell asleep','Початок сну'],
+  to:       ['Woke up','Пробудження'],
+  hand:     ['by hand','вручну'],
+  handN:    {en:{one:'{n} night entered by hand',other:'{n} nights entered by hand'},uk:{one:'{n} ніч введено вручну',few:'{n} ночі введено вручну',many:'{n} ночей введено вручну',other:'{n} ночі введено вручну'}},
+  tooLong:  ['More than 16 hours: check the times','Більш як 16 годин: перевір час'],
+  save:     ['Save','Зберегти'],
+  back:     ['Back to the watch’s data','Повернути дані годинника'],
+  remove:   ['Remove this night','Прибрати цю ніч'],
+  saved:    ['Sleep saved','Сон збережено'],
+  restored: ['The watch’s data is back','Дані годинника повернуто'],
+  removed:  ['Night removed','Ніч прибрано'],
+});
