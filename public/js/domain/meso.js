@@ -968,7 +968,9 @@ function jpHurt(sess){
           weekdone (this week's add already given on an earlier day) ·
           noslot (no day of the plan trains this muscle; `to` names the day an add went to) ·
           heavy (the load was too much) · joint (every movement of the muscle
-          that day hurt a joint: the add has nowhere to go)                    */
+          that day hurt a joint: the add has nowhere to go)
+   What it changes is written down (m.fx, fxNote below), so deleting the
+   workout later can take it back (feedbackForget, audit TRK-5).             */
 function applyFeedback(m,sess){
   const out=[]; if(!m||!(sess.week>=1))return out;
   plainExtend(m,sess.week+1);                       // a plain plan always has the week these answers are for
@@ -976,6 +978,12 @@ function applyFeedback(m,sess){
      the lifts being peaked: half the sets is not a muscle asking for fewer, and
      heavy triples are not a stimulus to add sets for. It moves no set count. */
   if(sess.peak)return out;
+  const was=fxBefore(m);
+  feedbackRows(m,sess,out);
+  fxNote(m,sess.id,was);
+  return out;
+}
+function feedbackRows(m,sess,out){
   m.mus=m.mus||{};
   const w=sess.week, d=sess.dayIdx, dl=isDeload(m,w);
   const fb=sess.fb||{}, perf=dl?{}:perfByMuscle(m,sess), hurt=jpHurt(sess);
@@ -1056,7 +1064,78 @@ function applyFeedback(m,sess){
     }
     row.d=changeMuscleSets(m,d,k,w+1,c.d);
   });
-  return out;
+}
+
+/* ---------- a workout deleted (audit TRK-5) ----------
+   A finished workout's answers move next week's sets and the muscles' state
+   (strikes, MRV, recovery). Deleting the workout used to leave all of that in
+   the plan. So applyFeedback writes down what it changed, in m.fx under the
+   session's id: n, the order the workouts were read in; mus, each muscle's
+   state before and after (JSON, only the ones that changed); cells, each
+   planned set count it moved [day, slot, week index, before, after, exId].
+   It is bookkeeping the app builds, not a decision: it travels inside its
+   mesocycle record and carries no `at`. A forgotten entry is written `false`,
+   never deleted, so the other device's copy cannot bring it back.       */
+function fxBefore(m){
+  return{mus:JSON.parse(JSON.stringify(m.mus||{})),
+    ws:m.days.map(d=>d.slots.map(sl=>({ex:sl.exId,ws:(sl.ws||[]).slice()})))};
+}
+function fxNote(m,sid,was){
+  if(!sid)return;
+  const mus={}, now=m.mus||{};
+  new Set(Object.keys(was.mus).concat(Object.keys(now))).forEach(k=>{
+    const a=was.mus[k]===undefined?null:JSON.stringify(was.mus[k]), b=now[k]===undefined?null:JSON.stringify(now[k]);
+    if(a!==b)mus[k]=[a,b];
+  });
+  const cells=[];
+  m.days.forEach((day,di)=>day.slots.forEach((sl,si)=>{
+    const o=was.ws[di]&&was.ws[di][si]; if(!o||o.ex!==sl.exId)return;
+    sl.ws.forEach((v,i)=>{if(i<o.ws.length&&o.ws[i]!==v)cells.push([di,si,i,o.ws[i],v,sl.exId])});
+  }));
+  m.fx=m.fx||{}; m.fxN=(m.fxN||0)+1;
+  m.fx[sid]={n:m.fxN,mus,cells};
+}
+/* Take one record back: a number or a muscle's state is put back only where
+   it still reads what the workout left — one changed by hand since stays. */
+function fxUndo(m,r){
+  r.cells.slice().reverse().forEach(c=>{
+    const sl=m.days[c[0]]&&m.days[c[0]].slots[c[1]];
+    if(sl&&sl.exId===c[5]&&sl.ws[c[2]]===c[4])sl.ws[c[2]]=c[3];
+  });
+  m.mus=m.mus||{};
+  Object.keys(r.mus).forEach(k=>{
+    const [a,b]=r.mus[k], cur=m.mus[k]===undefined?null:JSON.stringify(m.mus[k]);
+    if(cur!==b)return;
+    if(a===null)m.mus[k]=null;else m.mus[k]=JSON.parse(a);
+  });
+}
+/* Deleting workout `sid` takes back what its answers did to the plan. The
+   workouts of the plan read after it are taken back too and read again, in
+   their order, each seeing only the workouts that were there when it was
+   first read — so what each decides is what it decided before, less what
+   the deleted one had added. Call it after the session has left ST.sessions;
+   the caller saves. A workout read before this record existed changes
+   nothing, as before. Returns true when the plan was rolled back. */
+function feedbackForget(sid){
+  const m=(ST.mesos||[]).find(x=>x.fx&&x.fx[sid]); if(!m)return false;
+  const me=m.fx[sid], live=k=>k===sid||ST.sessions.some(s=>s.id===k);
+  const after=Object.keys(m.fx).filter(k=>m.fx[k]&&m.fx[k].n>=me.n&&live(k)).sort((a,b)=>m.fx[b].n-m.fx[a].n);
+  after.forEach(k=>fxUndo(m,m.fx[k]));
+  after.forEach(k=>{m.fx[k]=false});
+  const redo=after.filter(k=>k!==sid).reverse(), all=ST.sessions;
+  redo.forEach((k,i)=>{
+    const later=new Set(redo.slice(i+1)), seen=all.filter(s=>!later.has(s.id));
+    fxReadAsSeen(seen,()=>applyFeedback(m,all.find(s=>s.id===k)));
+  });
+  return true;
+}
+/* Run `read` against the history as it stood when a workout was first read
+   (`seen`: today's list without the workouts read after it). Not a removal:
+   the list is put back the moment the read ends, and nothing is saved in
+   between — no record leaves the state, so there is nothing to tombstone. */
+function fxReadAsSeen(seen,read){
+  const keep=ST.sessions; ST.sessions=seen;
+  try{return read()}finally{ST.sessions=keep}
 }
 
 /* Store a finished session. Everything the UI needs back is returned.
