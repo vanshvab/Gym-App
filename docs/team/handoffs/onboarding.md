@@ -27,6 +27,11 @@ later. Then the workout opens. The account is offered after the first saved work
 `data/body-plate.js`, `ui/body-plate.js`, `img/body/*` belong to the body zone. `BODY_PLATE_ON` is off, so only the
 first run draws them; the rest of the app is unchanged.
 
+## Technique of an imported program (own PR)
+`draftSlot` (`data/program-import.js`) carries the author's technique into the plan (`slot.tech`). Myo-reps written on a
+multi-joint lift are not run (`finisherFits`, S214); the words stay in the slot's note. `test/import-technique.test.js` goes
+from a PDF written for it to the logger; no recorded program with a technique exists here yet.
+
 ## Goal names (own PR)
 One source, `food.kind_bulk / kind_cut / kind_maintain`; every screen reads them through `DIET_KIND_N`
 (`domain/diet.js`). `test/goal-names.test.js` compares the first run with Strategy and taps each goal.

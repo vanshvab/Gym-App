@@ -121,6 +121,7 @@ const OBN_X='<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke=
    o.on chosen · o.sq a square (pick several) · o.x the mark is a cross (struck out) */
 function obnPick(o){
   return'<button type="button" class="k-row obn-pick'+(o.x?' obn-x':'')+'" aria-pressed="'+!!o.on+'" onclick="'+uiAttr(o.onclick)+'">'+
+    (o.pic||'')+
     '<span class="k-main"><span class="k-label">'+esc(o.label)+'</span>'+(o.sub?'<span class="k-sub">'+esc(o.sub)+'</span>':'')+'</span>'+
     (o.end||'')+'<span class="obn-ck'+(o.sq?' sq':'')+'">'+(o.x?OBN_X:OBN_CK)+'</span></button>';
 }
@@ -264,7 +265,7 @@ function obnPlace(){
       const n=mode==='gone'?it.filter(s=>hv.indexOf(s.id)<0).length:it.filter(s=>hv.indexOf(s.id)>=0).length;
       return obnFold({id:mode+'-'+g[0],label:en?g[2]:g[1],value:mode==='gone'?(n?t('obn.pGone',{n:n}):t('obn.pAll')):(n?t('obn.pHasN',{n:n}):t('obn.pNone')),warn:mode==='gone'&&n>0,
         html:it.map(s=>{const off=hv.indexOf(s.id)<0;
-          return obnPick({label:s.name,sub:s.hint,sq:true,x:mode==='gone',on:mode==='gone'?off:!off,onclick:"obnSt('"+s.id+"')"})}).join('')});
+          return obnPick({pic:stationPic(s.id),label:s.name,sub:s.hint,sq:true,x:mode==='gone',on:mode==='gone'?off:!off,onclick:"obnSt('"+s.id+"')"})}).join('')});
     }).join('')};
     const count='<span class="k-value">'+esc(t('obn.pCount',{n:obnCan(hv),m:CAT.length}))+'</span>';
     if(gym){

@@ -320,11 +320,12 @@ async function recapYFigsIn(host){
 }
 const RECAP_YIMG={};
 function recapYImg(url){return RECAP_YIMG[url]||(RECAP_YIMG[url]=new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>{delete RECAP_YIMG[url];res(null)};im.src=url}))}
-/* The two bodies: every piece is a part of the sheet its fill points to (bplPiece), laid straight on the canvas. */
+/* The two bodies: every piece is a part of a sheet, laid straight on the canvas. A piece is a
+   box filled with a pattern, or an svg of its own holding the sheet: both carry the crop as a viewBox. */
 async function recapYMap(c,g){
   const V=g.e.viewBox.baseVal, k=Math.min(g.w/V.width,g.h/V.height), x0=g.x+(g.w-V.width*k)/2, y0=g.y+(g.h-V.height*k)/2, n=(e,a)=>+e.getAttribute(a);
-  for(const r of g.e.querySelectorAll('rect[data-k]')){
-    const p=document.getElementById(r.getAttribute('fill').slice(5,-1)), im=p&&await recapYImg(p.firstChild.getAttribute('href'));if(!im)continue;
+  for(const r of g.e.querySelectorAll('rect[data-k],svg[data-k]')){
+    const p=r.localName==='svg'?r:document.getElementById(r.getAttribute('fill').slice(5,-1)), im=p&&await recapYImg(p.firstChild.getAttribute('href'));if(!im)continue;
     const s=p.viewBox.baseVal;c.globalAlpha=r.hasAttribute('opacity')?n(r,'opacity'):1;
     c.drawImage(im,s.x,s.y,s.width,s.height,x0+(n(r,'x')-V.x)*k,y0+(n(r,'y')-V.y)*k,n(r,'width')*k,n(r,'height')*k);
   }

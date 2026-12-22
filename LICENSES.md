@@ -234,6 +234,9 @@ one ground, and the lit muscles set to the sport's hue; `light/<sport id>.webp`
 is the same figure cut out of it for the light theme. No real person, brand or text is in them. Each file says what it is
 in its XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`). `test/sport-pictures.test.js` holds the folder.
 
+The same illustrations cut out large, transparent, for the Activity card stand in `public/img/sport-big` (gym and run are two
+more of the same day and kind). Same note in the XMP; `test/activity-card.test.js` holds the folder.
+
 ## Cardio pictures in the exercise list (`public/img/eq/cardio`)
 
 One mannequin per machine or movement that names no muscle (192 × 192), vendored. All 13 are AI illustrations generated on
@@ -241,6 +244,14 @@ One mannequin per machine or movement that names no muscle (192 × 192), vendore
 evened to one ground, and the lit muscles set to the app's violet. `<name>-l.webp` is the same picture with its ground cut
 away, for the light theme. No real person, brand or text is in them. Each file says
 what it is in its XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`). `test/exercise-icons.test.js` holds the folder.
+
+## Gym equipment pictures (`public/img/eq/gym`)
+
+One picture per station of `domain/stations.js` (69) and six more (plate, no equipment, mat, chair, towel, backpack), twice: `<id>.webp` for the dark theme and `<id>-l.webp` for the light
+one, 160 × 160, cut out, vendored. AI illustrations generated on 22 Dec 2026 with Recraft (model `nano_banana_3`) on a paid
+account, whose output belongs to the account holder; then cut out, toned to graphite and given one violet part. No brand
+is in them. Each file says what it is in its XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`).
+`test/station-pictures.test.js` holds the folder.
 
 ## Recipe pictures (`public/img/recipes`)
 

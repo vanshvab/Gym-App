@@ -238,6 +238,7 @@ body        public/js/data/avatars.js
 body        public/js/data/body-*.js
 body        public/js/ui/screen-bfai.js
 body        public/js/ui/screen-checkin.js
+body        public/js/ui/screen-week-an.js
 body        public/js/ui/screen-crew.js
 body        public/js/ui/crew-look.js
 body        public/js/ui/screen-compete.js

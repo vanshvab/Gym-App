@@ -333,6 +333,8 @@ function viewProgReview(){
   /* What becomes of Hevy's weights, said once before the rows that show them. */
   const items=[].concat.apply([],dr.days.map(d=>d.items));
   if(items.some(it=>(it.hevy||[]).some(x=>x.kg)))parts.push('<p class="muted sm">'+esc(t('imp.hevyStartNote'))+'</p>');
+  const held=draftTechHeld(dr);
+  if(held.length)parts.push('<p class="muted sm">'+esc(t('imp.myoNote',{names:held.map(id=>exTitle(exById(id))).join(', ')}))+'</p>');
   if(dr.hevyLeft)parts.push('<div class="pisum warn" role="status">'+icon('warn',18,0,true)+'<span>'+esc(t('imp.hevyLeft'))+'</span></div>');
   dr.days.forEach((d,di)=>{
     const where=d.week!=null?(d.block?d.block+' · ':'')+t('imp.weekN',{n:d.week})+(d.deload?' · '+t('imp.deloadMark'):'')+' · ':'';

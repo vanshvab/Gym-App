@@ -12,7 +12,7 @@ strings('food',{
   /* the actions under the dashboard */
   add:            ['Add food', 'Додати їжу'],
   kcalByHand:     ['Calories by hand', 'Ккал вручну'],
-  checkinDue:     ['Time to check in', 'Час чек-іну'],
+  checkinDue:     ['Week analysis is ready', 'Аналіз тижня готовий'],
   checkinDueSub:  {en:{one:'Targets recalculated from {n} day of expenditure', other:'Targets recalculated from {n} days of expenditure'},
                    uk:{one:'Перерахую цілі з витрат за {n} день', few:'Перерахую цілі з витрат за {n} дні', many:'Перерахую цілі з витрат за {n} днів', other:'Перерахую цілі з витрат за {n} дня'}},
   open:           ['Open', 'Відкрити'],
@@ -309,8 +309,8 @@ strings('food',{
   modelPct:     ['Model ready: {pct}%', 'Модель готова на {pct}%'],
   modelMeasured:['Your targets come from your own days: the model measured {kcal} kcal a day.',
                  'Цілі рахуються з твоїх днів: модель виміряла {kcal} ккал на день.'],
-  modelCheckin: ['There is enough data. Do the check-in and the model will measure your expenditure.',
-                 'Даних досить. Зроби чек-ін — і модель виміряє твої витрати.'],
+  modelCheckin: ['There is enough data. Open the week analysis and the model will measure your expenditure.',
+                 'Даних досить. Відкрий аналіз тижня — і модель виміряє твої витрати.'],
   modelLeft:    ['Targets are a starting estimate for now. {what} — and the model works out your expenditure.',
                  'Цілі поки стартові. {what} — і модель порахує твої витрати.'],
   modelAnd:     ['{a} and {b}', '{a} і {b}'],
@@ -370,7 +370,7 @@ strings('food',{
   mi3T:         ['It sets the target', 'Ставить ціль'],
   mi3:          ['Your pace is added or taken off. Losing 0.5% a week at 80 kg means about {kcal} kcal a day less.',
                  'До витрат додається або віднімається твій темп. Мінус 0,5% на тиждень при 80 кг — це приблизно на {kcal} ккал на день менше.'],
-  mi4T:         ['A check-in once a week', 'Чек-ін раз на тиждень'],
+  mi4T:         ['A week analysis every week', 'Аналіз тижня — щотижня'],
   mi4:          ['Each week the model works it out again from the new days and adjusts the targets. Nothing to count yourself.',
                  'Щотижня модель перераховує все з нових днів і підправляє цілі. Самому рахувати нічого не треба.'],
   /* how a day and a week are read: professional or soft (domain/nutrition.js, foodMode) */
@@ -552,7 +552,7 @@ strings('food',{
                     'Найбільше бракує — {macro}: {avg} г на день проти {goal}, це ≈{mk} ккал недобору на день саме по собі, а весь день — на {kk} ккал менше за ціль.'],
   wrBiggest:    ['The biggest day — {day}', 'Найбільший день — {day}'],
   wrSmallest:   ['The smallest day — {day}', 'Найменший день — {day}'],
-  /* the weekly check-in, in words (domain/nutrition.js checkInNote). The
+  /* the week's analysis, in words (domain/nutrition.js checkInNote). The
      window is the one the measurement used, never a fixed "14 days"
      (claude/qa/algo-audit-nutrition.md, N10). */
   ciDiff:       ['Measured expenditure differs from the plan by {gap} kcal.', 'Виміряні витрати відрізняються від плану на {gap} ккал.'],
@@ -579,16 +579,16 @@ strings('food',{
                  'За записами це дефіцит, який мав дати близько {kg} кг на тиждень униз, а вага за {days} днів униз не пішла. Найчастіше це їжа, якої немає в щоденнику: олія, перекуси, вихідні. Рідше — вода, яка ховає втрату й зійде сама.'],
   ciHuge:       ['Over {days} days the weight moved as if expenditure had fallen by {gap} kcal a day. Expenditure does not fall that far in {days} days: this is either water or food missing from the diary.',
                  'За {days} днів вага пішла так, ніби витрати впали на {gap} ккал на день. Витрати не падають на стільки за {days} днів: це або вода, або їжа, якої немає в щоденнику.'],
-  ciWait:       ['The plan is left alone: cutting food because of water or a gap in the log is the classic mistake. If this happens at the third check-in in a row, it is taken as the new expenditure.',
-                 'План не чіпаю: урізати їжу через воду чи дірку в записах — класична помилка. Якщо так буде й на третьому чек-іні поспіль, прийму це як нові витрати.'],
+  ciWait:       ['The plan is left alone: cutting food because of water or a gap in the log is the classic mistake. If this happens in the third week analysis in a row, it is taken as the new expenditure.',
+                 'План не чіпаю: урізати їжу через воду чи дірку в записах — класична помилка. Якщо так буде й на третьому аналізі тижня поспіль, прийму це як нові витрати.'],
   ciBelievedT:  ['The gap was accepted as the new expenditure', 'Розбіжність прийнято як нові витрати'],
-  ciBelieved:   ['It has held for a third check-in running, so it is no longer water. The plan moves by a bounded step: {step} kcal. If the cause is the log rather than expenditure, the targets are now short by exactly what is missing from the diary.',
-                 'Вона тримається третій чек-ін поспіль, тож це вже не вода. Зсуваю план обмеженим кроком: {step} ккал. Якщо причина не у витратах, а в записах, цілі тепер занижені рівно на те, чого бракує в щоденнику.'],
+  ciBelieved:   ['It has held for a third week analysis running, so it is no longer water. The plan moves by a bounded step: {step} kcal. If the cause is the log rather than expenditure, the targets are now short by exactly what is missing from the diary.',
+                 'Вона тримається третій аналіз тижня поспіль, тож це вже не вода. Зсуваю план обмеженим кроком: {step} ккал. Якщо причина не у витратах, а в записах, цілі тепер занижені рівно на те, чого бракує в щоденнику.'],
   ciBig:        ['The gap is large. If your activity changed, that is as it should be; if not, it is water or the log, and the next measurement will show which.',
                  'Розбіжність велика. Якщо змінилась активність — так і має бути; якщо ні, це вода або записи, і наступний вимір це покаже.'],
   ciBoundedT:   ['Correction step bounded: {step} kcal', 'Крок корекції обмежено: {step} ккал'],
-  ciBounded:    ['In one check-in the plan moves by at most 4% of expenditure: one noisy week must not overturn the targets.',
-                 'За один чек-ін план рухається щонайбільше на 4% витрат: один шумний тиждень не повинен перевертати цілі.'],
+  ciBounded:    ['In one week analysis the plan moves by at most 4% of expenditure: one noisy week must not overturn the targets.',
+                 'За один аналіз тижня план рухається щонайбільше на 4% витрат: один шумний тиждень не повинен перевертати цілі.'],
   ciStepT:      ['Correction step: {step} kcal', 'Крок корекції: {step} ккал'],
   ciStepAll:    ['The whole difference is taken: one {w}-day measurement is noisier than expenditure can change in a week.',
                  'Беру всю різницю: один {w}-денний вимір шумить сильніше, ніж витрати встигають змінитись за тиждень.'],
@@ -679,10 +679,10 @@ strings('food',{
 
   /* targets typed by hand: the person's own (P0, 14 Dec; domain setManualTargets) */
   goalsTitle:   ['Targets by hand', 'Цілі вручну'],
-  goalsIntroAuto:['Usually not needed: the app works out your targets and refines them every week. Numbers you type here are yours — check-ins stop changing them until you switch back to automatic targets.',
-                 'Зазвичай не потрібно: застосунок рахує цілі й щотижня їх уточнює. Числа, які введеш тут, — твої: чек-іни їх більше не змінюють, доки не повернеш автоматичні цілі.'],
-  goalsIntroMine:['These targets are yours: check-ins don’t change them. Automatic targets follow your food and weight every week.',
-                 'Ці цілі — твої: чек-іни їх не змінюють. Автоматичні цілі щотижня йдуть за твоєю їжею й вагою.'],
+  goalsIntroAuto:['Usually not needed: the app works out your targets and refines them every week. Numbers you type here are yours — the week analysis stops changing them until you switch back to automatic targets.',
+                 'Зазвичай не потрібно: застосунок рахує цілі й щотижня їх уточнює. Числа, які введеш тут, — твої: аналіз тижня їх більше не змінює, доки не повернеш автоматичні цілі.'],
+  goalsIntroMine:['These targets are yours: the week analysis doesn’t change them. Automatic targets follow your food and weight every week.',
+                 'Ці цілі — твої: аналіз тижня їх не змінює. Автоматичні цілі щотижня йдуть за твоєю їжею й вагою.'],
   goalsKcal:    ['Calories', 'Калорії'],
   goalsP:       ['Protein, g', 'Білок, г'],
   goalsC:       ['Carbs, g', 'Вуглеводи, г'],
@@ -699,7 +699,11 @@ strings('food',{
   goalsModel:   ['Work them out from the model', 'Порахувати з моделі'],
   goalsAuto:    ['Back to automatic targets', 'Повернути автоматичні цілі'],
   goalsAutoDone:['Automatic targets again: {kcal} kcal', 'Знову автоматичні цілі: {kcal} ккал'],
-  srcYou:       ['Set by you. Check-ins don’t change it.', 'Задано тобою. Чек-іни це не змінюють.'],
+  srcMeas:      ['Measured in the week analysis from your food and weight.', 'Виміряно в аналізі тижня з твоєї їжі й ваги.'],
+  estYet:       ['This is still an estimate, not a measurement. Log your food and weigh in: the week analysis turns these numbers into your own.', 'Поки що це оцінка, а не вимір. Записуй їжу й зважуйся — аналіз тижня зробить ці числа твоїми власними.'],
+  macHow:       ['Protein from fat-free mass, fat as a share of calories, the rest is carbs. The full working with its sources is in the week analysis.', 'Білок від безжирової маси, жири часткою калорій, решта — вуглеводи. Повний розрахунок із джерелами — в аналізі тижня.'],
+  heldSeen:     ['It looked like this at the last week analysis, and planned expenditure was left as it was. Until the next one, check that everything eaten reaches the diary: oil, snacks, weekends.', 'Так було в минулому аналізі тижня, і план витрат лишився як був. До наступного перевір, чи все зʼїдене потрапляє в щоденник: олія, перекуси, вихідні.'],
+  srcYou:       ['Set by you. The week analysis doesn’t change it.', 'Задано тобою. Аналіз тижня це не змінює.'],
   floorMineTitle:['Your target is under the safe minimum', 'Твоя ціль нижча за безпечний мінімум'],
   floorMine:    ['You set {kcal} kcal a day. The safe minimum for you is {floor} kcal: {perKg} kcal for each kg of lean mass ({mass} kg). Under it for weeks, the body runs short of energy for its own work — hormones, bones, recovery. Your number stays as you set it.',
                  'Твоя ціль — {kcal} ккал на день. Безпечний мінімум для тебе — {floor} ккал: {perKg} ккал на кожен кг нежирової маси ({mass} кг). Тижнями нижче нього тілу бракує енергії на власну роботу — гормони, кістки, відновлення. Твоє число лишається таким, як ти його задаєш.'],
@@ -720,7 +724,7 @@ strings('food',{
   revApply:     ['Apply {sugg} kcal', 'Застосувати {sugg} ккал'],
   revApplied:   ['Your target is now {kcal} kcal — still yours', 'Твоя ціль тепер {kcal} ккал — і далі твоя'],
   /* Suggested changes (ui/screen-strategy.js suggCard, domain suggList; Ivan 21 Dec, variant A) */
-  suggTitle:    ['Weekly check-in · {day}', 'Тижневий чек-ін · {day}'],
+  suggTitle:    ['Week analysis · {day}', 'Аналіз тижня · {day}'],
   suggSub:      {en:{one:'Your targets stay yours. {n} suggestion — apply it if you want.', other:'Your targets stay yours. {n} suggestions — apply each on its own.'},
                  uk:{one:'Твої цілі лишаються твоїми. Є {n} пропозиція — застосуй, якщо хочеш.', few:'Твої цілі лишаються твоїми. Є {n} пропозиції — кожну можна застосувати окремо.', many:'Твої цілі лишаються твоїми. Є {n} пропозицій — кожну можна застосувати окремо.', other:'Твої цілі лишаються твоїми. Є {n} пропозиції — кожну можна застосувати окремо.'}},
   suggSubNone:  ['Your targets stay yours. Nothing else to change this week.', 'Твої цілі лишаються твоїми. Цього тижня більше нічого змінювати.'],
@@ -729,8 +733,8 @@ strings('food',{
   suggYours:    ['Your target → suggested', 'Твоя ціль → пропозиція'],
   suggKcalCh:   ['{from} → {to} kcal · protein and fat stay', '{from} → {to} ккал · білок і жири як є'],
   suggKcalWk:   ['{from} → {to} kcal this week', '{from} → {to} ккал цього тижня'],
-  suggKcalRest: {en:{one:'To {full} in about {n} week, one step at each check-in. Protein and fat stay.', other:'To {full} in about {n} weeks, one step at each check-in. Protein and fat stay.'},
-                 uk:{one:'До {full} приблизно за {n} тиждень, крок на кожному чек-іні. Білок і жири як є.', few:'До {full} приблизно за {n} тижні, крок на кожному чек-іні. Білок і жири як є.', many:'До {full} приблизно за {n} тижнів, крок на кожному чек-іні. Білок і жири як є.', other:'До {full} приблизно за {n} тижня, крок на кожному чек-іні. Білок і жири як є.'}},
+  suggKcalRest: {en:{one:'To {full} in about {n} week, one step at each week analysis. Protein and fat stay.', other:'To {full} in about {n} weeks, one step at each week analysis. Protein and fat stay.'},
+                 uk:{one:'До {full} приблизно за {n} тиждень, крок на кожному аналізі тижня. Білок і жири як є.', few:'До {full} приблизно за {n} тижні, крок на кожному аналізі тижня. Білок і жири як є.', many:'До {full} приблизно за {n} тижнів, крок на кожному аналізі тижня. Білок і жири як є.', other:'До {full} приблизно за {n} тижня, крок на кожному аналізі тижня. Білок і жири як є.'}},
   suggKcalCap:  ['One step is at most a tenth of your target and never more than 250 kcal: a big jump is hard on hunger and training, and a week of weigh-ins cannot yet show what it did.',
                  'Один крок — не більше десятої частини твоєї цілі й не більше 250 ккал: великий стрибок важкий для апетиту й тренувань, а за тиждень зважувань ще не видно, що він дав.'],
   suggKcalSrc:  ['The burn is measured from your food and weight, not taken from a formula.', 'Витрати виміряно з твоєї їжі й ваги, а не взято з формули.'],
@@ -762,7 +766,7 @@ strings('food',{
   gcTitle:      ['You are changing your goal: {from} → {to}', 'Ти змінюєш ціль: {from} → {to}'],
   gcKcal:       ['Calories a day: {a} → {b} kcal.', 'Калорії на день: {a} → {b} ккал.'],
   gcKcalSame:   ['Calories a day stay at {a} kcal.', 'Калорії на день лишаються {a} ккал.'],
-  gcMine:       ['Your calories stay at {a} kcal: they are your own numbers, and only you change them. Each weekly check-in will suggest one step toward the new goal.', 'Твої калорії лишаються {a} ккал: це твої власні цифри, і змінюєш їх лише ти. Щотижневий чек-ін запропонує один крок до нової цілі.'],
+  gcMine:       ['Your calories stay at {a} kcal: they are your own numbers, and only you change them. Each week analysis will suggest one step toward the new goal.', 'Твої калорії лишаються {a} ккал: це твої власні цифри, і змінюєш їх лише ти. Аналіз тижня щоразу пропонуватиме один крок до нової цілі.'],
   gcPhase:      ['A new phase starts today. The one before stays in your history.', 'Сьогодні починається нова фаза. Попередня лишається в історії.'],
   gcMinor:      ['Under 18 the app does not set a calorie deficit, so this will be maintenance.', 'До 18 років застосунок не ставить дефіцит калорій, тому це буде підтримка.'],
   gcKcalBr:     ['Calories a day: {a} → {s} kcal this week, then step by step to {m} at maintenance, and on to {b} for the {to}.', 'Калорії на день: {a} → {s} ккал цього тижня, далі крок за кроком до {m} на підтримці, а потім до {b} — {to}.'],
@@ -831,8 +835,8 @@ strings('food',{
   suggUndoKcal: ['Back to {kcal}', 'Повернути {kcal}'],
   suggUndoCarb: ['Same every day again', 'Знову однаково щодня'],
   suggUndone:   ['Taken back', 'Повернуто'],
-  suggNext:     ['Next check-in — {date}', 'Наступний чек-ін — {date}'],
-  suggNextP:    ['No suggestions between check-ins. Only the safety limit shows here — if a target is under the energy minimum.', 'Між чек-інами пропозицій немає. Тут зʼявиться лише межа безпеки — якщо ціль нижча за мінімум енергії.'],
+  suggNext:     ['Next week analysis — {date}', 'Наступний аналіз тижня — {date}'],
+  suggNextP:    ['No suggestions until the next week analysis. Only the safety limit shows here — if a target is under the energy minimum.', 'До наступного аналізу тижня пропозицій немає. Тут зʼявиться лише межа безпеки — якщо ціль нижча за мінімум енергії.'],
 
   /* Food › Analytics and Habits (audit N3, N14, U1) */
   anTitle:      ['Analytics', 'Аналітика'],
@@ -851,12 +855,12 @@ strings('food',{
   habLast7:     ['in the last 7 days', 'за останні 7 днів'],
 
   /* the phase card: where the targets came from (audit N7) */
-  originCk:     ['The model has not worked the targets out yet. The data for it is there: open the check-in.', 'Цілі ще не розраховані моделлю. Дані для цього вже є: відкрий чек-ін.'],
+  originCk:     ['The model has not worked the targets out yet. The data for it is there: open the week analysis.', 'Цілі ще не розраховані моделлю. Дані для цього вже є: відкрий аналіз тижня.'],
   originNone:   ['The targets have not been worked out yet.', 'Цілі ще не розраховані.'],
   originHand:   ['The targets were set by hand; the model has not worked them out yet.', 'Цілі задано вручну, модель їх ще не рахувала.'],
   originEst:    ['The targets are a starting estimate; the model has not measured them yet.', 'Цілі — стартова оцінка, модель їх ще не виміряла.'],
 
-  /* the check-in sheet: the window it measured over (audit N3) */
+  /* the week's analysis: the window it measured over (audit N3) */
   ciFrom:       {en:{one:'Expenditure is computed from your intake and weight movement over {n} day, not from a formula.', other:'Expenditure is computed from your intake and weight movement over {n} days, not from a formula.'},
                  uk:{one:'Витрати пораховані з твого харчування і руху ваги за {n} день, не з формули.', few:'Витрати пораховані з твого харчування і руху ваги за {n} дні, не з формули.', many:'Витрати пораховані з твого харчування і руху ваги за {n} днів, не з формули.', other:'Витрати пораховані з твого харчування і руху ваги за {n} дня, не з формули.'}},
 
@@ -871,7 +875,7 @@ strings('food',{
   notMeasured:  ['Not measured yet.', 'Ще не виміряно.'],
   overDays:     {en:{one:'over {n} day', other:'over {n} days'},
                  uk:{one:'за {n} день', few:'за {n} дні', many:'за {n} днів', other:'за {n} дня'}},
-  ckNone:       ['None yet. The first check-in is when the model can first compare the plan with what happened.', 'Ще жодного. Перший чек-ін — це коли модель уперше зможе порівняти план із тим, що сталось.'],
+  ckNone:       ['None yet. The first week analysis is when the model can first compare the plan with what happened.', 'Ще жодного. Перший аналіз тижня — це коли модель уперше зможе порівняти план із тим, що сталось.'],
   /* today's macros: a difference from the week's average carries its unit, so it never reads as a share (audit U9) */
   gDelta:       ['{v} g', '{v} г'],
 
@@ -913,9 +917,9 @@ strings('food',{
                  'Клітковина — щонайменше {per} г на мегаджоуль (МДж, це ≈239 ккал) їжі. Це орієнтир, а не межа.'],
   whyFibMin:    ['Fibre: at least {per} g per megajoule (MJ, about 239 kcal) of food, and never under {min} g a day, so {min} g. A guide, not a limit.',
                  'Клітковина — щонайменше {per} г на мегаджоуль (МДж, це ≈239 ккал) їжі й не менше ніж {min} г на день, тож {min} г. Це орієнтир, а не межа.'],
-  /* Strategy › Check-ins: the record of every target written */
-  ckTitle:      ['Check-ins', 'Чек-іни'],
-  ckEarlier:    ['Earlier check-ins · {n}', 'Раніші чек-іни · {n}'],
+  /* Strategy › Past analyses: the record of every target written */
+  ckTitle:      ['Past analyses', 'Минулі аналізи'],
+  ckEarlier:    ['Earlier analyses · {n}', 'Раніші аналізи · {n}'],
   kcalN:        ['{n} kcal', '{n} ккал'],
   ckTdee:       ['expenditure {n}', 'витрати {n}'],
   ckSame:       ['no change', 'без змін'],
@@ -925,7 +929,7 @@ strings('food',{
   ckWhyPhase:   ['the phase changed', 'змінено фазу'],
   ckWhyBelieved:['the gap has held — accepted as the new expenditure', 'розбіжність тримається — приймаю як нові витрати'],
   ckWhyPart:    ['moved by a limited step', 'зсув обмеженим кроком'],
-  ckWhyCap:     ['the move hit the 4%-per-check-in ceiling', 'зсув уперся в стелю 4% за чек-ін'],
+  ckWhyCap:     ['the move hit the 4%-a-week ceiling', 'зсув уперся в стелю 4% за тиждень'],
   ckWhyHeld:    ['the plan was left alone: this looks like water or a hole in the log', 'план не чіпав: схоже на воду або на дірку в записах'],
   ckWhyStale:   ['no measurement for a long time', 'давно не було вимірів'],
   ckWhySettling:['the measurement has not settled yet', 'вимір ще не вкладається'],
@@ -939,8 +943,8 @@ strings('food',{
   rpProtHalf:   ['Protein reached (within 10% of the target) on {hit} of {n} days. Even beats in bursts.',
                  'Білок узято (до 10% від цілі) в {hit} з {n} днів. Рівно — працює краще, ніж ривками.'],
   rpOverT:      ['You are eating more than planned', 'Їси більше, ніж плановано'],
-  rpOver:       ['On average {kcal} against {gk} kcal. If the weight is moving as it should, the plan will catch up at the check-in by itself. If it is not, this is why.',
-                 'У середньому {kcal} проти {gk} ккал. Якщо вага йде як треба — на чек-іні план це наздожене. Якщо ні — ось причина.'],
+  rpOver:       ['On average {kcal} against {gk} kcal. If the weight is moving as it should, the plan will catch up at the week analysis by itself. If it is not, this is why.',
+                 'У середньому {kcal} проти {gk} ккал. Якщо вага йде як треба — під час аналізу тижня план це наздожене. Якщо ні — ось причина.'],
   rpUnderT:     ['You are eating less than planned', 'Їси менше, ніж плановано'],
   rpUnder:      ['On average {kcal} against {gk} kcal. On a bulk that is simply no bulk.', 'У середньому {kcal} проти {gk} ккал. На масі це просто відсутність маси.'],
   rpOkT:        ['You are holding the plan', 'Тримаєш план'],
