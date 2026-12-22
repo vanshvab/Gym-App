@@ -96,6 +96,8 @@ t('Pepsi Max was counted as a cola, 33 mg a can: it has 40',()=>{
   A.addFood({date:DAY,t:600,name:'Pepsi Max 0,33l',g:330,per:{kcal:0.4,p:0,c:0,f:0},nut:{sugars:0}});
   is(A.caffeineDay(DAY).mg,40);
   is(A.caffeineDay(DAY).items[0].k,'pepsi0');
+  A.addFood({date:DAY,t:610,name:'Пепсі Макс 0,33 л',g:330,per:{kcal:0.4,p:0,c:0,f:0}});A.addFood({date:DAY,t:620,name:'Пепсі 0,33 л',g:330,per:{kcal:43,p:0,c:11,f:0}});
+  is(A.caffeineDay(DAY).items.map(x=>[x.k,x.mg]),[['pepsi0',40],['pepsi0',40],['cola',33]],'spelt in Ukrainian');
 });
 t('the food\'s own caffeine wins over the table: a 500 ml can labelled 30 mg/100 ml is 150, not 32 × 5 = 160',()=>{
   const A=boot(DAY+'T18:00:00');

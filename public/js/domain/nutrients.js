@@ -198,8 +198,8 @@ const CAF_PEPSI0=12;
    @source S117 */
 const CAF_TYPICAL=[
   {k:'energy',  per100:32, rx:/red ?bull|monster energy|(^| )monster( |$)|\bburn\b|celsius|nocco|battery|energy ?drink|energidrikk|енергетик|энергетик/},
-  {k:'pepsi0',  per100:CAF_PEPSI0, rx:/\bpepsi (maxx?|zero)\b/},
-  {k:'cola',    per100:10, rx:/\b(coca|cola|pepsi)\b|coca-cola|(^| )кола( |$)/},
+  {k:'pepsi0',  per100:CAF_PEPSI0, rx:/\bpepsi (maxx?|zero)\b|(^| )пепсі (без цукру|макс|зеро|max|zero)( |$)/},
+  {k:'cola',    per100:10, rx:/\b(coca|cola|pepsi)\b|coca-cola|(^| )(кола|пепсі)( |$)/},
   {k:'latte',   shot:63, cup:240, rx:/latte|cappuccino|flat ?white|macchiato|cortado|mocha|лате|латте|капучино|макіато|флет ?вайт|(^| )раф( |$)/},
   {k:'americano',shot:63, cup:240, rx:/americano|американо|lungo|лунго/},
   {k:'espresso',per100:212, rx:/espresso|ristretto|doppio|еспресо|эспрессо|ристрет/},
