@@ -2,7 +2,7 @@
 
 ## State
 The first run is `ui/screen-onboard-start.js` (Ivan's A2). The first screen shows programs as cards on the chosen
-mannequin, with days a week and minutes on the card. Step 1: mesocycle and myo-reps, two ticks. Step 2: food goal, or
+mannequin, with days a week and minutes on the card. Step 1: mesocycle, myo-reps, regular training. Step 2: food goal, or
 later. Then the workout opens. The account is offered after the first saved workout, never before it.
 `ui/screen-onboard-new.js` (flag `obNew`, off) stays as it was.
 
@@ -40,6 +40,14 @@ One source, `food.kind_bulk / kind_cut / kind_maintain`; every screen reads them
 - Accepted cost: full body on 4 and 5 days gives the quads, hamstrings and calves fewer sets than the split it replaced,
   never under maintenance. The numbers are in the PR; the claims are in `test/training-days.test.js`.
 - Plans already running are stored and are not rebuilt.
+
+## Three cards on step 1 (own PR)
+Ivan, 22 Dec, wanted the choice of three: «Як тренуємось?» with mesocycle, myo-reps and regular training. Two stored answers as before
+(`start.meso`, `start.myo`); the regular training is neither of them (`fsFlip` in `ui/screen-onboard-start.js`), so one of
+the three always stands chosen. Without a mesocycle the sets still move with recovery, so its text does not say "same sets".
+With no sex chosen the two mannequins stand right of the program's name.
+Still to come: the figure itself. This step brightens its lit muscles with a filter of its own (`.fs-fig image`), and
+Ivan rejects that light; it moves onto the shared `bplFig` once that one's light is approved.
 
 ## Limits of myo-reps (own PR)
 The app holds them (S214): `slotFinisher(m, week, slot)` in `domain/session.js` is the one place a finisher is read from,

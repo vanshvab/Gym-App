@@ -107,11 +107,17 @@ async function signIn(p,mail,known){
   const more='.fs-card[data-p="fb3"] .fs-pm button:last-child';await tap(a,more);
   await tap(a,'#fsgo');
   const step=await a.evaluate(()=>[...document.querySelectorAll('.fs-sw [role=switch]')].map(b=>b.getAttribute('aria-checked')));
-  t('step 1: the mesocycle is on, myo-reps are off',()=>is(step,['true','false']));
-  await tap(a,'.fs-sw + .fs-sw [role=switch]');
+  t('step 1: the mesocycle is on, myo-reps and the regular training are off',()=>is(step,['true','false','false']));
+  const sw=()=>a.evaluate(()=>[...document.querySelectorAll('.fs-sw [role=switch]')].map(b=>b.getAttribute('aria-checked')==='true'?1:0).join('')), seen=[];
+  for(const i of [2,3,3,2,2,1,2]){await (await a.$$('.fs-sw [role=switch]'))[i-1].click();await a.waitForTimeout(150);seen.push(await sw())}
+  t('one of the three always stands chosen: both ticks go together, the regular training clears them, clearing both brings it back',()=>
+    is(seen,['110','001','001','010','001','100','110']));
   await a.reload({waitUntil:'load'});await a.waitForTimeout(700);
   const back=await a.evaluate(()=>({at:onboard().at,sw:[...document.querySelectorAll('.fs-sw [role=switch]')].map(b=>b.getAttribute('aria-checked')),n:fsRun(fsCur()).per,sex:ST.profile.sex}));
-  t('closed and reopened: the same step, both ticks, four days and her mannequin',()=>is(back,{at:'tune',sw:['true','true'],n:4,sex:'f'}));
+  t('closed and reopened: the same step, both ticks, four days and her mannequin',()=>is(back,{at:'tune',sw:['true','true','false'],n:4,sex:'f'}));
+  const plain=await a.evaluate(()=>{fsFlip('reg');const P=fsRun(fsCur()),r={meso:fsMeso(),myo:fsMyo()};
+    fsInfo('reg');const reg=document.querySelector('#scrim').textContent;closeSheet();fsInfo('myo');const my=document.querySelector('#scrim').textContent;closeSheet();fsFlip('meso');fsFlip('myo');return{r,reg:/sets/.test(reg),my:/adds work, it does not save time/.test(my)}});
+  t('the (i) of the regular training says what happens to the sets, the one of myo-reps that they add work',()=>is(plain,{r:{meso:false,myo:false},reg:true,my:true}));
   await tap(a,'#fsnext');
   const goals=await a.evaluate(()=>[...document.querySelectorAll('.fs-goal')].map(b=>({n:b.querySelector('b').textContent.replace(/\u00a0/g,' '),w:b.querySelector('small').textContent,
     pic:b.querySelector('img').getAttribute('src'),drawn:b.querySelector('img').complete&&b.querySelector('img').naturalWidth>0})));
@@ -176,6 +182,21 @@ async function signIn(p,mail,known){
     return{want:R.days[i].slots.filter(s=>s.ss).map(s=>s.exId),got:ST.draft.entries.filter(e=>e.ss).map(e=>e.exId),tags:document.querySelectorAll('.sstag').length}});
   t('two movements paired to fit the minutes reach the workout as a superset, marked as one',()=>{is(pair.got,pair.want);is([pair.want.length,pair.tags],[2,2])});
   await G.close();
+  /* Ivan's screen, 22 Dec: with no sex chosen the two mannequins stood over the program's name and days */
+  for(const lang of ['uk','en'])for(const [w,h] of [[375,667],[390,664],[390,844],[430,739],[430,932]]){
+    const K=await boot({lang,seed:'none',onboarded:false,page:{viewport:{width:w,height:h},isMobile:true,hasTouch:true}});
+    const bad=await K.page.evaluate(async()=>{await document.fonts.ready;const out=[];
+      for(const id of Object.keys(OB_RUN).reduce((l,k)=>l.concat(OB_RUN[k]),[]).filter((x,i,l)=>l.indexOf(x)===i)){
+        viewSet('start.place',Object.keys(OB_RUN).find(k=>OB_RUN[k].indexOf(id)>=0));viewSet('start.prog',id);onboard().at='tune';NAV=[];render();window.scrollTo(0,0);
+        const r=document.createRange();r.selectNodeContents(document.querySelector('.fs-mini>div'));
+        const text=Math.max(...[...r.getClientRects()].map(x=>x.right)), figs=[...document.querySelectorAll('.fs-mini .fs-fig')].map(x=>x.getBoundingClientRect().left);
+        const last=[...document.querySelectorAll('.fs-sw')].pop().getBoundingClientRect().bottom, foot=document.querySelector('.fs-stick').getBoundingClientRect().top;
+        if(figs.length!==2||text>Math.min(...figs))out.push(id+' text '+Math.round(text)+' figures '+figs.map(Math.round));
+        if(last>foot)out.push(id+' the last card ends at '+Math.round(last)+' under the button at '+Math.round(foot))}
+      return out});
+    t('the two mannequins stand clear of the program\'s name and all three cards stand above the button, '+lang+' '+w+'x'+h,()=>is(bad,[]));
+    await K.close();
+  }
   const E=await boot({lang:'uk',page:PHONE});
   const old=await E.page.evaluate(()=>({step:onboardStep(),fs:!!document.querySelector('.fs'),blank:(beginEmpty(),!!document.querySelector('.fs-blank')),first:onboard().first===true}));
   t('a person who already uses the app sees none of it',()=>is([old.fs,old.first,!old.step,old.blank],[false,false,true,false]));
