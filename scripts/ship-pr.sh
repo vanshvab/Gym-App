@@ -13,7 +13,12 @@
 #   1. Work not yet committed (those paths) and commits this checkout has made on
 #      main go onto a branch pr/<topic>-<time> cut from the newest main. Run it
 #      again on that branch after a red CI: the fix is committed on the same PR.
-#   2. Before anything leaves: no conflict markers, every changed .js parses.
+#   2. Before anything leaves: no conflict markers, every changed .js parses, and
+#      the pre-flight (scripts/preflight.js): the fast tests that need no browser
+#      (scripts/preflight-tests.txt, about 10 s) on the work merged with the newest
+#      main. One red there pushes nothing — it would be a red CI run 20-40 min later.
+#      There is no switch to skip it. It also warns, without stopping, when main's
+#      latest full CI run is red, naming the failing tests: that red is main's.
 #   3. No cache-version bump: the deploy stamps sw.js (scripts/stamp-sw.js).
 #   4. The branch is pushed, a PR opened (gh), and auto-merge asked for. With the
 #      merge queue on (Ivan's ruleset), "merge when ready" puts it in the queue;
@@ -86,6 +91,32 @@ git config merge.ohlists.driver "node scripts/merge-lists.js %O %A %B %P"
 git config push.negotiate true
 gh api "repos/$repo_slug" --jq .full_name >/dev/null 2>&1 || die "gh cannot reach $repo_slug from this session (attach the repo with push access)"
 
+# ---- main's own CI: a red that is main's, said before it looks like yours (Ivan, 21 Dec)
+# The newest completed full run of ci on main (a push or the nightly; a cancelled one
+# proves nothing). Red: the failing test files, from the shards' "Test failed"
+# annotations (scripts/ci-run-shard.sh). Never stops the ship.
+main_ci() {
+  local runs id jobs ids files
+  runs=$(api "repos/$repo_slug/actions/workflows/ci.yml/runs?branch=main&status=completed&per_page=50" 2>/dev/null) \
+    || { say "(could not read main's CI runs; carrying on)"; return 0; }
+  read -r id concl url < <(node -e '
+    const r=(JSON.parse(process.argv[1]).workflow_runs||[]).filter(r=>["push","schedule"].includes(r.event)&&["success","failure"].includes(r.conclusion))
+      .sort((a,b)=>(b.created_at||"").localeCompare(a.created_at||""))[0];
+    console.log(r?[r.id,r.conclusion,r.html_url].join(" "):"- none -")' "$runs" 2>/dev/null || echo "- none -") || true
+  [ "${concl:-none}" = failure ] || return 0
+  jobs=$(api --paginate "repos/$repo_slug/actions/runs/$id/jobs?per_page=100" --jq '.jobs[]' 2>/dev/null || true)
+  ids=$(node -e 'process.argv[1].split("\n").forEach(l=>{try{const j=JSON.parse(l);if(j.conclusion==="failure"&&/^test /.test(j.name||""))console.log(j.id)}catch(e){}})' "$jobs" 2>/dev/null || true)
+  files=$(for j in $ids; do
+    node -e 'try{JSON.parse(process.argv[1]).forEach(a=>{if(a.title==="Test failed")console.log(a.message)})}catch(e){}' \
+      "$(api "repos/$repo_slug/check-runs/$j/annotations" 2>/dev/null || true)" || true
+  done | sort -u)
+  say "WARNING: main itself is RED on its latest full CI run ($url)."
+  if [ -n "$files" ]; then say "  failing on main:"; while IFS= read -r f; do say "    $f"; done <<<"$files"
+  else say "  (the failing test could not be read; see the run)"; fi
+  say "  A red in these on your PR is main's, not yours. This does not stop the ship."
+}
+main_ci
+
 # ---- 1. a branch from the newest main, carrying this work
 git fetch -q --depth=50 origin main
 cur=$(git branch --show-current)
@@ -133,6 +164,24 @@ Claude-Session: $CLAUDE_SESSION_URL"
 $trailer"
 fi
 [ "$(git rev-list --count origin/main..HEAD)" -gt 0 ] || die "nothing to ship: $branch has no change against main"
+
+# ---- 3. pre-flight: the fast tests, on this work merged with the newest main
+# A branch cut above already sits on the newest main; a pr/ branch run again may
+# not, so the merge is made here without touching the checkout (merge-tree).
+rev=HEAD
+if ! git merge-base --is-ancestor origin/main HEAD 2>/dev/null; then
+  if tree=$(git merge-tree --write-tree HEAD origin/main 2>/dev/null); then
+    rev=$(git commit-tree "$tree" -p HEAD -p origin/main -m "pre-flight: $branch merged with main")
+  else
+    say "pre-flight: $branch does not merge cleanly with the newest main here; it runs on $branch alone"
+  fi
+fi
+say "pre-flight: the fast tests on $(git rev-parse --short "$rev") (scripts/preflight-tests.txt)"
+if ! node scripts/preflight.js --rev "$rev"; then
+  say "STOP: pre-flight is red — nothing was pushed. Each of these would have been a red CI run."
+  say "Your work is committed on $branch: fix it here and run scripts/ship-pr.sh again with a message for the fix."
+  exit 1
+fi
 
 # ---- 4. push, PR, queue
 out=$(git push -q origin "HEAD:refs/heads/$branch" 2>&1) || true
@@ -188,6 +237,7 @@ while :; do
     failed)
       cat /tmp/ship-pr-$$.log
       say "CI is red — the failing job's log is behind the link above (or: gh api repos/$repo_slug/actions/jobs/<job id>/logs)."
+      main_ci
       say "Fix it here (you are on $branch) and run scripts/ship-pr.sh again with a message for the fix."
       exit 1 ;;
     dirty)

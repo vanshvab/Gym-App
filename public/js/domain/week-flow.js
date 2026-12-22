@@ -154,7 +154,11 @@ function weekStartMs(m,w){
   const mine=ST.sessions.filter(s=>s.mesoId===m.id);
   const inW=mine.filter(s=>s.week===w).map(sessMs);
   if(inW.length)return Math.min.apply(null,inW);
-  const before=mine.filter(s=>s.week<w).map(sessMs);
+  /* The week before was ended by hand: this one began at that moment. Counted
+     from the last workout it was already "seven days late" as it opened, and
+     the same card came back however many weeks were ended (22 Dec). */
+  const sk=m.skip&&m.skip[w-1], ended=sk&&m.closed&&m.closed[w-1]&&isFinite(+sk.at)?+sk.at:0;
+  const before=mine.filter(s=>s.week<w).map(sessMs).concat(ended||[]);
   if(before.length)return Math.max.apply(null,before);
   return sessMs({date:m.start});
 }
