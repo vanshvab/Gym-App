@@ -159,6 +159,70 @@ function fitDaysToTime(daysIn,budget,scale){
     minutes:days.map(d=>dayMinutes(d,scale))};
 }
 
+/* ---------- a short week shares what it cuts ----------
+   fitDaysToTime cuts in the same order every week, so in a short week the same small muscles stay under their
+   maintenance volume for the whole block. Here two one-joint movements of different muscles on one day are done as a
+   superset (2 minutes a set instead of 3, S74) and the minutes that frees go back, as sets the program had written, to
+   the muscle furthest under its maintenance (MV, S21). Supersets cost no growth and no strength at the same number of
+   sets (S217). A movement the minutes cut whole may return as the second of a pair. Sets are only ever added, never above what was written and never past the budget, so no muscle ends
+   with less than the plain cut left it. One pair a day, one of the two on free weights or bodyweight, so nobody holds
+   two machines. A day where a pair would help no muscle that is short stays as it was. */
+const PAIR_FREE=['dumbbell','barbell','bodyweight'], PAIR_BACK=2;   // @source S217
+function pairShort(written,days,budget,scale){
+  const zone=s=>((exById(s.exId)||{}).pri||[]).map(musZone);
+  const part=F=>{let n=0;Object.keys(MUS).forEach(k=>{const L=lm(k);if(!MUS[k].opt&&L.mv>0)n+=Math.min(1,(F[k]||0)/L.mv)});return n};
+  const low=F=>Object.keys(MUS).filter(k=>!MUS[k].opt&&(F[k]||0)<lm(k).mv);
+  const free=d=>budget-dayMinutes(d,scale)+1e-9;
+  /* the sets that fit back into day i, the muscle furthest under MV first */
+  const back=(L,i)=>{
+    const W=written[i]?written[i].slots:[], d=L[i];
+    for(let g=0;g<60;g++){
+      const F=weekFrac(L), now=part(F), L0=low(F); let best=null;
+      if(!L0.length)break;
+      W.forEach((w,wi)=>{
+        if(!zone(w).some(k=>L0.indexOf(k)>=0))return;
+        const at=d.slots.findIndex(s=>s.exId===w.exId), add=at>=0?1:PAIR_BACK;
+        if(at>=0?d.slots[at].sets>=w.sets:w.sets<add)return;
+        const slots=d.slots.map(s=>Object.assign({},s));
+        if(at>=0)slots[at].sets++;
+        else{
+          /* a movement that was cut whole returns to its written place, never between the two of a pair */
+          let to=slots.findIndex(s=>W.findIndex(x=>x.exId===s.exId)>wi); if(to<0)to=slots.length;
+          if(to>0&&to<slots.length&&slots[to].ss&&slots[to].ss===slots[to-1].ss)to++;
+          slots.splice(to,0,Object.assign({},w,{sets:add}));
+        }
+        const nd={name:d.name,slots}; if(dayMinutes(nd,scale)>budget+1e-9)return;
+        const cost=dayMinutes(nd,scale)-dayMinutes(d,scale), gain=(part(weekFrac(L.map((x,j)=>j===i?nd:x)))-now)/cost;
+        if(gain>1e-9&&(!best||gain>best.gain+1e-9))best={gain,slots};
+      });
+      if(!best)break; d.slots=best.slots;
+    }
+  };
+  let L=copyDays(days);
+  for(let g=0;g<L.length;g++){
+    const F=weekFrac(L); if(!low(F).length)break;
+    const now=part(F); let best=null;
+    L.forEach((d,i)=>{
+      if(d.slots.some(s=>s.ss))return;
+      const small=s=>timeKind(exById(s.exId))==='isolation', iso=d.slots.filter(small);
+      /* a movement the minutes cut whole can come back as the second of a pair: two sets of it cost 4 minutes there, 6 alone */
+      const gone=(written[i]?written[i].slots:[]).filter(w=>small(w)&&w.sets>=PAIR_BACK&&!d.slots.some(s=>s.exId===w.exId));
+      iso.forEach((a,ai)=>iso.slice(ai+1).concat(gone).forEach(b=>{
+        if(zone(a).some(k=>zone(b).indexOf(k)>=0))return;
+        if(![a,b].some(s=>PAIR_FREE.indexOf(exById(s.exId).eq)>=0))return;
+        const T=copyDays(L), S=T[i].slots, x=S[d.slots.indexOf(a)], at=d.slots.indexOf(b), y=at<0?Object.assign({},b,{sets:PAIR_BACK}):S[at];
+        x.ss=y.ss='g1'; if(at>=0)S.splice(S.indexOf(y),1); S.splice(S.indexOf(x)+1,0,y);
+        if(dayMinutes(T[i],scale)>budget+1e-9)return;
+        back(T,i);
+        const gain=part(weekFrac(T))-now;
+        if(gain>1e-9&&(!best||gain>best.gain+1e-9))best={gain,T};
+      }));
+    });
+    if(!best)break; L=best.T;
+  }
+  return L;
+}
+
 /* ---------- a library program for a given time ---------- */
 /* One label for how long a plan's days take: the shortest to the longest,
    to five minutes ("55–70"), by the same model as everything above. The
@@ -176,6 +240,7 @@ function programFit(days,min,sessions){
   const sc=timeScale(sessions===undefined?ST.sessions:sessions);
   const r=min>0?fitDaysToTime(days,min,sc.scale)
     :{days:days.map(d=>({name:d.name,slots:d.slots.map(s=>Object.assign({},s))})),removedSets:0,removedSlots:[],over:[],below:[]};
+  if(min>0)r.days=pairShort(days,r.days,min,sc.scale);
   r.minutes=r.days.map(d=>dayMinutes(d,sc.scale));
   r.scale=sc;
   return r;

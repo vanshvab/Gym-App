@@ -27,7 +27,26 @@ later. Then the workout opens. The account is offered after the first saved work
 `data/body-plate.js`, `ui/body-plate.js`, `img/body/*` belong to the body zone. `BODY_PLATE_ON` is off, so only the
 first run draws them; the rest of the app is unchanged.
 
+## Goal names (own PR)
+One source, `food.kind_bulk / kind_cut / kind_maintain`; every screen reads them through `DIET_KIND_N`
+(`domain/diet.js`). `test/goal-names.test.js` compares the first run with Strategy and taps each goal.
+
+## Training days (own PR)
+- Full body on 4 and 5 days is full body each day (`fullBodyDays`, `domain/rebuild.js`, S216): two kinds of day
+  alternate, so heavy work on a muscle is never on two days in a row. Only the gym program (`fb3`): home and yard still
+  become upper / lower, because at 45 minutes they lost sets.
+- A week cut to the minutes pairs two small movements a day and gives the time to the muscles under maintenance
+  (`pairShort`, `domain/session-time.js`, S217). It only adds sets.
+- Accepted cost: full body on 4 and 5 days gives the quads, hamstrings and calves fewer sets than the split it replaced,
+  never under maintenance. The numbers are in the PR; the claims are in `test/training-days.test.js`.
+- Plans already running are stored and are not rebuilt.
+
+## Checking the first run
+The fr- places in `test/sweep.js` hold a first run's state for every draw of the place, a redraw and Back too. CSS that
+reads the page with `:has()` must name the live page (`:where(#view)`): the page sliding out is still in the document.
+
+## Closed
+- Push/pull/legs on 4 days as a rolling order: worse than upper / lower at 45, 60 and 90 minutes; left out (22 Dec).
+
 ## Open
-- Training days: a true full body on 4 and 5 days, and time cuts that do not leave the same muscle short every week. Own PR.
-- One name for the bulk phase in the whole app (Food says «Маса»). Own PR.
-- Push/pull/legs on 4 days as a rolling order: proposal first, no build.
+- Proposal to write: a mixed program (some days split, some full body). No build.
