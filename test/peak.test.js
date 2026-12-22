@@ -113,6 +113,34 @@ t('a made triple is an estimate: 112.5 × 3 is the real set, its max 123.75 by E
   /* base 120 (100 × (1 + 6/30)); the third: 120/1.1 × 1.02 = 111.27 → 112.5 */
   is([b.real.w,b.real.reps],[112.5,3]);near(b.est.kg,123.75,1e-9,'the estimate');
 });
+t('the result: a single is the new best, a triple an estimate, each against the 120 kg the block began from',()=>{
+  fresh();const m=plan();history('s_bench_press',100,5,1,6);
+  m.peak=A.peakNew(m,['s_bench_press'],4,A.addDays(TODAY,-25));m.peak.test=TODAY;
+  const d=A.peakTestDraft(m,m.peak,TODAY);
+  A.peakAttemptSet(d,'s_bench_press',1,'easy');A.peakAttemptSet(d,'s_bench_press',2,'easy');
+  const s3=d.entries[0].sets.find(x=>x.att===3);s3.w=122.5;A.peakAttemptSet(d,'s_bench_press',3,'hard');
+  const p=m.peak;A.ST.draft=d;A.commitSession(d,{});
+  const sess=A.ST.sessions.find(x=>x.peak==='test');
+  /* 122.5 × 1 at no reserve is 122.5 itself; 122.5 − 120 = 2.5 */
+  is(A.peakOutcome(sess,p).map(r=>[r.w,r.reps,r.max,r.est,r.base,r.gain]),[[122.5,1,122.5,false,120,2.5]]);
+  /* a triple: 112.5 × (1 + 3/30) = 123.75, an estimate, 3.75 over 120 */
+  const tri={date:TODAY,entries:[{exId:'s_bench_press',sets:[{w:105,reps:3,rir:0,done:true,att:2},{w:112.5,reps:3,rir:0,done:true,att:3}]}]};
+  is(A.peakOutcome(tri,p).map(r=>[r.max,r.est,r.gain]),[[123.75,true,3.75]]);
+  /* a miss is no result: reps 0 */
+  const miss={date:TODAY,entries:[{exId:'s_bench_press',sets:[{w:110,reps:0,rir:0,done:true,fail:true,att:1}]}]};
+  is(A.peakOutcome(miss,p).map(r=>[r.max,r.gain]),[[0,0]]);
+});
+t('one reminder the day before the test, at the morning hour, and none outside the coming week or once done',()=>{
+  fresh();const m=plan();history('s_bench_press',100,5,1,6);
+  m.peak=A.peakNew(m,['s_bench_press'],4,A.addDays(TODAY,-20));m.peak.test=A.addDays(TODAY,5);m.peak.moved=null;
+  const r=A.peakRemindItems();
+  is(r.map(x=>[x.date,x.time]),[[A.addDays(TODAY,4),String(A.dayMorningHour(A.addDays(TODAY,4))).padStart(2,'0')+':00']]);
+  is(r[0].p.peak.en,'Bench Press');ok(/[а-я]/i.test(r[0].p.peak.uk),'the Ukrainian name for a Ukrainian reader: '+r[0].p.peak.uk);
+  m.peak.test=A.addDays(TODAY,8);is(A.peakRemindItems(),[],'the day before is 7 days away: not in the 7 days sent');
+  m.peak.test=A.addDays(TODAY,7);is(A.peakRemindItems().length,1,'the day before is the last of the 7 days');
+  m.peak.test=TODAY;is(A.peakRemindItems(),[],'the day before has passed');
+  m.peak.test=A.addDays(TODAY,5);m.peak.done={date:TODAY,at:1};is(A.peakRemindItems(),[],'a finished block reminds of nothing');
+});
 t('under 18 the test is always three reps, whatever was chosen; a little pain turns a single into three',()=>{
   fresh();const p={lifts:['s_bench_press'],weeks:4,start:TODAY,test:TODAY,base:{s_bench_press:120},put:{},reps:1};
   is(A.peakAttempts(p,'s_bench_press',TODAY).map(x=>x.reps),[1,1,1],'adult, single chosen');
@@ -217,10 +245,16 @@ t('a poor night suggests postponing, named in the person\'s own numbers (sleep, 
 });
 
 /* ---------- the test day ---------- */
-t('a hard warm-up caps the day at the estimate and takes the third away',()=>{
+t('a hard warm-up lowers all three attempts by 2.5 %: 110/115/122.5 become 107.5/112.5/120, or stay if kept',()=>{
   fresh();const p={lifts:['s_bench_press'],weeks:4,start:TODAY,test:TODAY,base:{s_bench_press:120},put:{}};
+  /* by hand: 120 × 0.975 = 117; × 0.92 = 107.64 → 107.5; × 0.96 = 112.32 → 112.5; × 1.02 = 119.34 → 120 (2.5 kg steps) */
   const a=A.peakAttempts(p,'s_bench_press',TODAY,{feel:'hard'});
-  is(a.map(x=>[x.pct,x.w,x.off]),[[0.92,110,''],[1,120,''],[1.02,122.5,'cap']]);
+  is(a.map(x=>[x.w,x.off,x.drop]),[[107.5,'',true],[112.5,'',true],[120,'',true]]);
+  /* kept: 120 × 0.92 = 110.4 → 110; × 0.96 = 115.2 → 115; × 1.02 = 122.4 → 122.5 */
+  is(A.peakAttempts(p,'s_bench_press',TODAY,{feel:'hard',keep:true}).map(x=>[x.w,x.off,x.drop]),[[110,'',false],[115,'',false],[122.5,'',false]]);
+  is(A.peakAttempts(p,'s_bench_press',TODAY,{feel:'ok'}).map(x=>x.w),[110,115,122.5],'as planned: the planned weights');
+  /* the pain rule is unchanged: a little pain still caps at the estimate and drops the third */
+  is(A.peakAttempts(p,'s_bench_press',TODAY,{pain:'some'}).map(x=>x.off),['','','cap']);
   is(A.peakAttempts(p,'s_bench_press',TODAY,{pain:'bad'}).map(x=>x.off),['pain','pain','pain']);
   is(A.peakAttempts(p,'s_bench_press',TODAY,{done:[{how:'miss'}]}).map(x=>[x.w,x.off]),[[110,''],[110,''],[122.5,'first']],'a missed first is tried again');
   is(A.peakAttempts(p,'s_bench_press',TODAY,{done:[{how:'easy'},{how:'hard'}]})[2].off,'second');

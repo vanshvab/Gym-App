@@ -357,7 +357,7 @@ const CONTROLS=[
 
   /* Mini-sets (Ivan, 21 Dec): «+ mini-set» and its reps typed as the logger types them, and the hint put away. */
   {name:'a mini-set under a ticked set, its reps, and the one-time hint put away',
-   do:"if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}NAV=[{screen:'log',params:{}}];const ei=1,en=ST.draft.entries[ei],si=en.sets.length-1,s=en.sets[si];s.w=90;s.reps=12;s.rir=1;s.done=true;save();render();miniHintDone();miniPlus(ei,si);miniVal(ei,si,0,'reps','4')",
+   do:"if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}NAV=[{screen:'log',params:{}}];const ei=1,en=ST.draft.entries[ei],si=en.sets.length-1,s=en.sets[si];s.w=90;s.reps=12;s.rir=1;s.done=true;save();render();miniHintDone();setType(ei,si,'myo');myoOk(ei,si)",
    read:"({h:ST.settings.miniHint,m:ST.draft.entries[1].sets.filter(function(x){return x.mini}).map(function(x){return x.mini})})",
    also:x=>is(JSON.stringify(x),JSON.stringify({h:true,m:[[{w:90,reps:4}]]}),'hint away, one mini-set of 4 at 90')},
 

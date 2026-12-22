@@ -43,7 +43,7 @@ const MODE_OF={'Зал':'gym','Вело':'bike','Біг':'run','Плавання
 /* The screen of the inventory (layout-lint's ids) -> the route or sheet of
    the code it draws. A tab's own page is its tab root; "shell" is the bar. */
 const SCREEN_OF={
-  'log mini':'log','log mini hint':'log',
+  'log mini':'log','log mini hint':'log','log mini next':'log','log mini fold':'log',
   'tab-train':'viewTrain','tab-food':'viewFood','tab-prog':'viewProg','tab-me':'viewMe','shell':'tabbar',
   exEdit:'newExSheet',newEx:'newExSheet',pick:'search',foodSearch:'search','portion-full':'portion',
   bpCmpSlide:'bpCmp',bfAiOff:'bfAi',bfAiOn:'bfAi',bfAiLimit:'bfAi',weeklyFocus:'weekly',weeklyApplied:'weekly',
@@ -60,7 +60,7 @@ const SCREEN_OF={
   /* the owner's admin panel (ui/screen-admin.js), drawn by layout-lint's ADM_SCREENS */
   'adm-overview':'admin','adm-people':'adminPeople','adm-person':'adminPerson','adm-why':'adminWhy','adm-export':'adminWhy',
   'adm-data':'adminData','adm-log':'adminLog','adm-places':'adminSec','adm-ai':'adminSec','adm-garmin':'adminSec','adm-sync':'adminSec',
-  'adm-push':'adminSec','adm-row':'setId',
+  'adm-push':'adminSec','adm-row':'setId','adm-stale':'admin','adm-code':'adminCode',
   location:'loc','location-proposed':'loc','search-city':'search','search-country':'search',
   'sheet:location still here':'loc','sheet:location remove':'loc','sheet:settings signed in':'setSheet','sheet:profile signed in':'idSheet',
   /* Settings and its sections, screens since 20 Dec (Ivan: «Попереднє меню тоді не має напевно бути попапом») */
@@ -98,7 +98,7 @@ const SCREEN_OF={
   /* Fill the rest of the day (Ivan, 21 Dec, v3; ui/day-fill.js): the card, its wheel and Finish the pack, a row's sheet, How I pick */
   'food-fill':'viewFood','food-fill-wheel':'viewFood','food-fill-pack':'viewFood','sheet:fill row':'dfillRowSheet','sheet:fill info':'dfillInfo',
   /* Peak for a record (Ivan, 21 Dec): the test day under way is the test day's route */
-  peakTestOn:'peakTest'
+  peakTestOn:'peakTest', peakTestHard:'peakTest'
 };
 /* Routes ia.md places in the section of a tab rather than in the table of § 8: the section that names the route
    (in backticks) gives its tab. Read from ia.md, so a route the section stops naming loses its place. */

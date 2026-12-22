@@ -45,11 +45,21 @@ ok(A.ST.sessions.length===145,'ASSUMPTION BROKEN: the real export imports 145 wo
 /* the bar's four zones under the picture's four names */
 const ZONE={below:'low',prod:'mev',over:'mav',above:'over'};
 const work=x=>!!(x&&x.done&&!x.warm&&!x.odd&&(x.reps>0||x.sec>0||x.km>0));
+/* What a movement's rows count as sets, worked out here apart from the app (S153): each working row 1; an imported
+   "dropset" row at the same or a lower weight than the row before is that set's mini-set, half a set, at most one
+   more per set (test/hevy-drop-guard.test.js). */
+function rowSets(sets,sess,work){
+  let n=0,lastW=null,extra=0;
+  (sets||[]).filter(work).forEach(x=>{const w=+x.w||0;
+    if(sess&&sess.imp&&x.drop&&lastW!=null&&w<=lastW&&n>0){if(extra<1){extra+=0.5;n+=0.5}}else{n++;extra=0}
+    lastW=w});
+  return n;
+}
 function direct(ws){
   const o={},end=A.addDays(ws,7);
   A.ST.sessions.forEach(s=>{if(s.date<ws||s.date>=end)return;s.entries.forEach(en=>{const e=A.exById(en.exId);if(!e||!A.exCountsVolume(e))return;
     /* every target muscle: a close-grip bench is a direct set for triceps and chest (S24), a dip for chest and triceps (S20) */
-    const n=en.sets.filter(work).length;if(n)e.pri.forEach(k=>o[k]=(o[k]||0)+n)})});
+    const n=rowSets(en.sets,s,work);if(n)e.pri.forEach(k=>o[k]=(o[k]||0)+n)})});
   return o;
 }
 

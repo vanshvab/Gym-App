@@ -8,6 +8,11 @@
    the test day); the 1RM is set, the plan's own data has too few sessions to qualify. */
 const PK_SEED=ago=>"(()=>{const m=ST.mesos.find(x=>x.active)||ST.mesos[0];m.active=true;const s=addDays(today(),-"+ago+");"+
   "m.peak={lifts:['s_bench_press'],weeks:4,start:s,test:addDays(s,25),base:{s_bench_press:120},put:{s_bench_press:peakSlot(m,'s_bench_press',[])},at:1}})();";
+/* The test done, three attempts made, for the result screen; and the test under way after a hard last warm-up.
+   The test is filed two years back so the screens drawn after it (this week, today's food) do not change. */
+const PK_DONE=PK_SEED(25)+"(()=>{ST.draft=null;const m=ST.mesos.find(x=>x.active);const d=peakTestDraft(m,m.peak,today());"+
+  "[1,2,3].forEach(k=>peakAttemptSet(d,'s_bench_press',k,'easy'));d.fin={date:addDays(today(),-730)};commitSession(d,{})})();";
+const PK_HARD=PK_SEED(25)+"ST.draft=null;peakBegin();ST.draft.pk={f_s_bench_press:'hard',p_s_bench_press:'no'};";
 /* Every screen the app can draw, reached the way the app reaches it. */
 const SCREENS=[
   ['training',   "TAB='train';NAV=[]"],
@@ -74,12 +79,16 @@ const SCREENS=[
   ['peak: your week',    PK_SEED(10)+"NAV=[{screen:'peakWeek',params:{}}]"],
   ['peak: test day',     PK_SEED(25)+"ST.draft=null;NAV=[{screen:'peakTest',params:{}}]"],
   ['peak: test running', PK_SEED(25)+"ST.draft=null;peakBegin();NAV=[{screen:'peakTest',params:{}}]"],
+  ['peak: hard warm-up', PK_HARD+"NAV=[{screen:'peakTest',params:{}}]"],
+  ['peak: result',       PK_DONE+"NAV=[{screen:'peakDone',params:{}}]"],
   /* The end of a session: the note, the duration and the four daily
      questions. It needs a day open to draw anything, hence beginDay. */
   ['finish',     "beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));NAV=[{screen:'finish',params:{}}]"],
   /* Mini-sets under a ticked set (Ivan, 21 Dec): the chips, the enough line, the open chip's row; then the one-time hint. */
-  ['log: mini-sets', "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));const en=ST.draft.entries[0],s=en.sets.filter(function(x){return!x.warm}).pop();en.sets.forEach(function(x){x.w=x.w||40;x.reps=x.reps||8;x.done=true});s.w=90;s.reps=12;s.rir=1;ST.settings.miniHint=true;s.mk='myo';s.mini=[{w:90,reps:5},{w:90,reps:3}];MINI_ED={ei:0,si:en.sets.indexOf(s),mi:1};NAV=[{screen:'log',params:{}}]"],
-  ['log: mini-set hint', "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));const en=ST.draft.entries[0],s=en.sets.filter(function(x){return!x.warm}).pop();en.sets.forEach(function(x){x.w=x.w||40;x.reps=x.reps||8;x.done=true});s.w=90;s.reps=12;s.rir=1;ST.settings.miniHint=false;MINI_ED=null;NAV=[{screen:'log',params:{}}]"]
+  ['log: mini-sets', "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));const en=ST.draft.entries[0],s=en.sets.filter(function(x){return!x.warm}).pop();en.sets.forEach(function(x){x.w=x.w||40;x.reps=x.reps||8;x.done=true});s.w=90;s.reps=12;s.rir=0;s.fail=true;ST.settings.miniHint=true;s.mk='myo';s.mini=[{w:90,reps:5},{w:90,reps:3}];s.my={open:true};MINI_ED={ei:0,si:en.sets.indexOf(s),mi:1};NAV=[{screen:'log',params:{}}]"],
+  ['log: mini-set next', "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));const en=ST.draft.entries[0],s=en.sets.filter(function(x){return!x.warm}).pop();en.sets.forEach(function(x){x.w=x.w||40;x.reps=x.reps||8;x.done=true});s.w=90;s.reps=12;s.rir=1;ST.settings.miniHint=true;MINI_ED=null;s.mk='myo';s.mini=[{w:90,reps:5},{w:90,reps:4}];NAV=[{screen:'log',params:{}}]"],
+  ['log: mini-sets folded', "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));const en=ST.draft.entries[0],s=en.sets.filter(function(x){return!x.warm}).pop();en.sets.forEach(function(x){x.w=x.w||40;x.reps=x.reps||8;x.done=true});s.w=90;s.reps=12;s.rir=1;ST.settings.miniHint=true;MINI_ED=null;s.mk='myo';s.mini=[{w:90,reps:5},{w:90,reps:3}];NAV=[{screen:'log',params:{}}]"],
+  ['log: mini-set hint', "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));const en=ST.draft.entries[0],s=en.sets.filter(function(x){return!x.warm}).pop();en.sets.forEach(function(x){x.w=x.w||40;x.reps=x.reps||8;x.done=true});s.w=90;s.reps=12;s.rir=0;s.fail=true;ST.settings.miniHint=false;en.mini='myo';MINI_ED=null;NAV=[{screen:'log',params:{}}]"]
 ];
 /* Sheets are drawn over a screen and are easy to forget. */
 /* Sheets are drawn over a screen and are easy to forget. Each one added here
@@ -176,6 +185,7 @@ const LANG_SHEETS=[
      The fixture's block stands at its last week, so the switch sheet is the
      "finish the block" one; the stop one is drawn by test/plan-switch.test.js. */
   ['plan',          "planSheet(ST.mesos[0].id)"],
+  ['plan: approach', "planWaySheet(ST.mesos[0].id)"],
   ['plan: move',    "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}planMoveSheet(ST.mesos[0].id)"],
   ['plan: add',     "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}planAddSheet(planFolders()[0].id)"],
   ['plan: sort',    "planSortSheet()"],
@@ -280,4 +290,4 @@ const ND_SCREENS=[
 ];
 /* The language sweeps draw them too (after everything else in their list). */
 LANG_SCREENS.push(...ND_SCREENS);
-module.exports={PK_SEED,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};
+module.exports={PK_SEED,PK_DONE,PK_HARD,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};

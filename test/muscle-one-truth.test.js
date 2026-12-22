@@ -495,6 +495,16 @@ t('an imported title the catalogue does not hold trains what its family trains',
 
 /* ---------- Ivan's real export ---------- */
 const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
+/* What a movement's rows count as sets, worked out here apart from the app (S153): each working row 1; an imported
+   "dropset" row at the same or a lower weight than the row before is that set's mini-set, half a set, at most one
+   more per set (test/hevy-drop-guard.test.js). */
+function rowSets(sets,sess,work){
+  let n=0,lastW=null,extra=0;
+  (sets||[]).filter(work).forEach(x=>{const w=+x.w||0;
+    if(sess&&sess.imp&&x.drop&&lastW!=null&&w<=lastW&&n>0){if(extra<1){extra+=0.5;n+=0.5}}else{n++;extra=0}
+    lastW=w});
+  return n;
+}
 t('Ivan\'s 145 real workouts: every title lands on a catalogue movement and credits only its catalogue muscles',()=>{
   const B=boot();
   const res=B.hevyImport(CSV);
@@ -510,7 +520,7 @@ t('Ivan\'s 145 real workouts: every title lands on a catalogue movement and cred
   /* the whole history: every muscle's sets are exactly the catalogue's sum over the logged work sets */
   const v=B.volumeOf(B.ST.sessions), dir={}, ind={};
   B.ST.sessions.forEach(s=>s.entries.forEach(en=>{const c=CATROW[B.exById(en.exId).id];if(!c||!B.exCountsVolume(c))return;
-    const n=B.workSets(en).length;c.pri.forEach(k=>dir[k]=(dir[k]||0)+n);c.sec.forEach(k=>ind[k]=(ind[k]||0)+n*IND)}));
+    const n=rowSets(B.workSets(en),s,()=>true);c.pri.forEach(k=>dir[k]=(dir[k]||0)+n);c.sec.forEach(k=>ind[k]=(ind[k]||0)+n*IND)}));
   if(J(sorted(v.dir))!==J(sorted(dir)))bad.push('history direct '+J(sorted(v.dir))+' vs '+J(sorted(dir)));
   if(J(sorted(v.ind))!==J(sorted(ind)))bad.push('history helper '+J(sorted(v.ind))+' vs '+J(sorted(ind)));
   noBad(bad,'problems');
