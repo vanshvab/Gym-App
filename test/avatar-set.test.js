@@ -68,7 +68,7 @@ const DIR=path.join(__dirname,'..','public','img','ava');
   t('two uploads stand in the row, the newest first and in use',function(){is(two2,[[true,'true'],[true,'false']])});
   await p.click('.avaset button[aria-label="Raccoon in a ski helmet"]'); await p.waitForSelector('.avabig img');
   await p.waitForFunction(()=>document.querySelector('.avabig img').naturalWidth===720,null,{timeout:8000});
-  const big=await p.evaluate(()=>[document.querySelector('.avabig img').getBoundingClientRect().width>240,[...document.querySelectorAll('#scrim .btn')].map(b=>b.textContent),avaIsReady(ST.profile.avatar)]);
+  const big=await p.evaluate(()=>[document.querySelector('.avabig img').offsetWidth>240/* its place on the screen, not a frame of the growing */,[...document.querySelectorAll('#scrim .btn')].map(b=>b.textContent),avaIsReady(ST.profile.avatar)]);
   t('an animal tapped is shown large, can be put on and never deleted',function(){is(big,[true,['Make profile photo'],false])});
   await p.click('#scrim .btn.primary');
   await p.waitForFunction(()=>avaIsReady(ST.profile.avatar),null,{timeout:8000});
