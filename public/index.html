@@ -678,6 +678,21 @@ main{padding-block:8px 44px;
 .bhead b{display:block;font-family:var(--font-brand);font-size:30px;font-weight:800;line-height:1}
 .bhead b small{font-family:inherit;font-size:var(--fs-sm);font-weight:600;color:var(--fg-3)}
 .bhead span{display:block;margin-top:6px;font-size:var(--fs-xs);color:var(--fg-3)}
+/* the week's analysis (ui/screen-week-an.js) and its card on Strategy */
+.wan{display:flex;flex-direction:column;gap:var(--sp-3)}
+.wan>.card,.wan>p,.wan>.sectitle,.card.wan-card{margin:0}
+.wan>.sectitle{padding-top:var(--sp-3)}
+.wan .readout+.tiny{margin-top:var(--sp-2)}
+.wan-split .lrow{padding:var(--sp-2) 0}
+.wan-new{color:var(--hi);min-width:64px;text-align:right}
+.wan-d{min-width:42px;text-align:right}
+.wan-why{display:flex;flex-direction:column;gap:4px}
+.wan-h{font-size:var(--fs-lg)}
+.wan-bar{display:flex;flex-direction:column;gap:var(--sp-2)}
+.card.wan-in{display:flex;flex-direction:column;gap:var(--sp-3);width:100%;text-align:left}
+/* first on the page, under the title: the title holds the gap (.k-tgroup+*) */
+#st_week>.sectitle{margin-top:0}
+.wan-foot{padding-top:var(--sp-3);border-top:1px solid var(--line)}
 /* the check-in (ui/screen-checkin.js): one card per thing to enter */
 .card.ck{display:flex;flex-direction:column;gap:var(--sp-4);margin:0}
 .ck-h{display:flex;align-items:center;gap:var(--sp-3)}
@@ -6079,6 +6094,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/time.js"></script>
 <script src="js/data/strings/train.js"></script>
 <script src="js/data/strings/water.js"></script>
+<script src="js/data/strings/week-an.js"></script>
 <script src="js/data/strings/weekly.js"></script>
 <script src="js/core/private.js"></script>
 <script src="js/domain/muscles.js"></script>
@@ -6271,6 +6287,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-food.js"></script>
 <script src="js/ui/day-fill.js"></script>
 <script src="js/ui/screen-checkin.js"></script>
+<script src="js/ui/screen-week-an.js"></script>
 <script src="js/ui/screen-strategy.js"></script>
 <script src="js/ui/screen-water.js"></script>
 <script src="js/ui/screen-supps.js"></script>

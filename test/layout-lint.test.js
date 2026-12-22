@@ -93,6 +93,14 @@ const RC_UNDO="if(window.__rcKeep){const k=JSON.parse(window.__rcKeep);ST.profil
 /* The check-in: a tape and photos of late November, Saturday the measuring day; CK_UNDO puts the fixture back. */
 const CK_SEED="if(!window.__ckKeep)window.__ckKeep=JSON.stringify({ms:ST.profile.ms||[],bp:ST.profile.bp||[],bw:ST.profile.bw||[],day:msSet().day});ST.settings.msDay=5;ST.profile.bw=[{date:'2026-12-01',kg:82.9}];";
 const CK_UNDO="if(window.__ckKeep){const k=JSON.parse(window.__ckKeep);ST.profile.ms=k.ms;ST.profile.bp=k.bp;ST.profile.bw=k.bw;ST.settings.msDay=k.day;ST.settings.ckSkipP='';window.__ckKeep=null}";
+/* The week's analysis with a measurement in it: the owner's real week of food (food-week-ivan.json) repeated over
+   four weeks and a weigh-in every other day, on a cut, the arithmetic open; WA_UNDO puts the fixture back. */
+const WA_FOOD=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','food-week-ivan.json'),'utf8'));
+const WA_SEED="if(!window.__waKeep)window.__waKeep=JSON.stringify(ST);(function(){const D="+JSON.stringify(Object.values(WA_FOOD.days))+";"+
+  "ST.profile.sex='m';ST.profile.height=181;ST.food.log=[];ST.profile.bw=[];ST.food.plan=null;ST.food.checkins=[];ST.food.lastCheckIn=null;"+
+  "for(let i=1;i<=30;i++){const x=D[i%D.length];ST.food.log.push({id:'wa'+i,date:addDays(today(),-i),t:720,name:'day',g:100,per:{kcal:x.kcal,p:x.p,c:x.c,f:x.f},meal:'M'});if(i%2===0)ST.profile.bw.push({date:addDays(today(),-i),kg:83+i*0.02})}"+
+  "ST.food.goals="+JSON.stringify(WA_FOOD.goals)+";ST.profile.goal='cut';startPhase({kind:'cut',preset:'rec',start:addDays(today(),-40)})})();";
+const WA_UNDO="if(window.__waKeep){ST=JSON.parse(window.__waKeep);syncBaseReset();window.__waKeep=null}";   // the whole state: a phase started is remembered as a decision too
 const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TAB='train';render();try{"+fn+"("+(args||'')+")}catch(e){}"}))
   .concat([{id:'sheet:recomp info',go:RC_SEED+"NAV=[{screen:'body'}];render();rcInfo()"},
     {id:'sheet:recomp period',go:RC_SEED+"NAV=[{screen:'body'}];render();rcPerSheet()"},
@@ -204,7 +212,11 @@ const SCREENS=[
   /* Edit a finished workout (audit TRK-6): fields, set rows, the Save bar. */
   {id:'sessEdit',  go:"NAV=[{screen:'history'},{screen:'sessEdit',params:{id:ST.sessions[0].id}}]", input:'#se_w_0_0'},
   {id:'learn',     go:"NAV=[{screen:'learn'}]"},
-  {id:'strategy',  go:"NAV=[{screen:'strategy'}]"},
+  /* the week's analysis (Ivan, 22 Dec): too little data, the whole of it, and its card on Strategy */
+  {id:'weekAnFew', go:"TAB='food';NAV=[{screen:'strategy'},{screen:'weekAn'}]"},
+  {id:'weekAn',    go:WA_SEED+"TAB='food';NAV=[{screen:'strategy'},{screen:'weekAn',params:{why:true}}]"},
+  {id:'strategyWeek', root:'#st_week', go:WA_SEED+"NAV=[{screen:'strategy'}]"},
+  {id:'strategy',  go:WA_UNDO+"NAV=[{screen:'strategy'}]"},
   {id:'weekly',    go:"NAV=[{screen:'weekly'}]"},
   {id:'weeklyArchive',go:"NAV=[{screen:'weeklyArchive'}]"},
   /* the monthly recap (Ivan, 22 Dec): each screen of the story, its numbers, past months, the picture's editor */
