@@ -125,7 +125,7 @@ function coach(){
   }
 
   // 2. volume against the landmarks: direct sets, the way RP counts them
-  const above=[],below=[],none=[],once=[],slow=[];
+  const above=[],below=[],none=[],once=[],slow=[],short=[];
   /* Under MEV in direct sets: too little, or slow growth / maintenance from
      the assisting work (volZone, training.js; Ivan 14 Dec, the volume review). */
   const under=(k,n,ind,hip,L,item)=>{(volZone(k,n,ind,hip)==='slow'?slow:below).push(item)};
@@ -136,6 +136,9 @@ function coach(){
       if(n>L.mrv)above.push({k,l:mnIn(k),v:n,of:L.mrv});
       if(L.opt||!(L.mev>0))return;
       if(n<=0)none.push({k,l:mnIn(k),t:W.ind[k]>0?t('coach.indirect',{n:r1(W.ind[k])}):t('coach.noSet')});
+      /* Held while the priority muscles grow (meso.js holdSets): under MEV on purpose, a
+         note only under its maintenance. */
+      else if(holdSets(m,k)!=null){const h=holdSets(m,k);if(n<h)short.push({k,l:mnIn(k),v:n,of:h})}
       else if(n<L.mev)under(k,n,W.ind[k]||0,hip,L,{k,l:mnIn(k),v:n,of:L.mev});
       /* Six sets or more, all on one day: enough to be worth splitting. */
       if(n>=6&&Object.keys(W.days[k]||{}).length===1)once.push({k,l:mnIn(k),t:t('coach.oneSession',{n})});
@@ -186,6 +189,8 @@ function coach(){
       p:t(running?(below.length===1?'coach.undermevPRunOne':'coach.undermevPRun'):(below.length===1?'coach.undermevPWkOne':'coach.undermevPWk'),
         {muscle:worst.l,sets:t('coach.sets',{n:worst.of-worst.v})})});
   }
+
+  if(short.length)say({k:'warn',code:'underhold',t:t('coach.underholdT'),s:t('coach.undermevSRun',{groups:t('coach.groups',{n:short.length})}),items:short,p:t('coach.underholdP')});
 
   if(slow.length){
     slow.sort((a,b)=>(b.of-b.v)-(a.of-a.v));

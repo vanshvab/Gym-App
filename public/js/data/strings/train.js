@@ -308,6 +308,19 @@ strings('wkb',{
   warm:    ['Warm-up', 'Розминка'],
   allDone: ['All sets ticked', 'Усі сети відмічено'],
   none:    ['No exercises yet', 'Вправ ще немає'],
+  rest:    ['Rest {t}', 'Відпочинок {t}'],
+  back:    ['Back to the workout', 'Повернутись до тренування'],
+  discard: ['Discard workout', 'Відхилити тренування'],
+  /* a session of any other mode, breathing included */
+  backRun:    ['Back to the session', 'Повернутись до сесії'],
+  discardRun: ['Discard session', 'Відхилити сесію'],
+  dropB:      ['Its time is not kept.', 'Її час не збережеться.'],
+  toSave:     ['Finished, not saved yet', 'Завершено, ще не збережено'],
+  left:       ['left', 'лишилося'],
+  /* folded to the side */
+  fold:     ['Fold to the side', 'Згорнути вбік'],
+  unfold:   ['Unfold the bar', 'Розгорнути плашку'],
+  restOver: ['Rest is over', 'Відпочинок завершено'],
 });
 
 /* a pair of dumbbells: the weight of one or of both (screen-train.js wSheet) */

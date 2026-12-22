@@ -242,7 +242,7 @@ const SCREENS=[
   {id:'search-country', go:"NAV=[{screen:'search',params:{id:'locCountry'}}]"}
 ].concat(
   /* the new design (beta): its tabs, modes and screens, last — they leave the setting on (test/sweep.js) */
-  require('./sweep.js').ND_SCREENS.map(([id,go])=>({id,go})));
+  require('./sweep.js').ND_SCREENS.map(([id,go,root])=>({id,go,root})));
 /* The Feed signed in (Ivan, 15 Dec «Ці ок»): post cards with long names, a long title, records and the
    programme; the Find athletes strip; the Find athletes screen; the one-time «Хто бачить твої тренування».
    Signed in only for the drawing: the session is dropped on the next tick, so no screen drawn after these
@@ -295,7 +295,7 @@ const ADM_SCREENS=[
   {id:'adm-garmin',   go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'garmin'}}]"},
   {id:'adm-sync',     go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'sync'}}]"},
   {id:'adm-push',     go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'push'}}]"},
-  {id:'adm-row',      go:ADM_SIGN+"NAV=[{screen:'settings'},{screen:'setId'}]"},
+  {id:'adm-row',      go:ADM_SIGN+"NAV=[];TAB='me'"},
   /* a session past 12 hours: the code to his own address, and the screen it is typed on (Ivan, 21 Dec) */
   {id:'adm-stale',    go:ADM_SIGN+"ADMC.overview={at:Date.now()+36e5,err:'stale'};NAV=[{screen:'admin'}]"},
   {id:'adm-code',     go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminCode'}]", input:'#adm_code'},

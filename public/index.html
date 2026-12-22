@@ -158,7 +158,7 @@
    html[data-area] (ui/tabs.js, the tab's `area`), and is the only token a rule reads.
    Where it is used, and nowhere else: the live tab, the area's icons, its primary chart series and its key ring or
    progress (--hi inside the four areas), water (--wdf), the volume band (--zone-1/2) and the rest timer (--rest-fg).
-   Never on body text, a surface, the primary button or a state. More and Strategy have none. */
+   Never on body text, a surface, the primary button (but the one that starts a workout: .wkstart) or a state. More and Strategy have none. */
 :root,:root[data-pal="slate"]{--acc-health:#E46E8C; --acc-train:#A98BFF; --acc-food:#90C7DD; --acc-stats:#85A6D7; --acc-more:var(--fg);
   --acc-pill:20%}
 @media (prefers-color-scheme:light){
@@ -1309,6 +1309,10 @@ button.bpslot{font:inherit;padding:0}
 .btn svg{flex:0 0 auto}
 .btn.primary{background:var(--accent);color:var(--accent-ink);font-weight:700}
 .btn.primary:active{background:var(--accent);opacity:.85}
+/* The button that starts the workout, wherever it stands, is the one primary button with a hue (Ivan, 22 Dec: «кнопку
+   Start можна було б зробити там фіолетовою… бо вона біла, вона зливається»). Its text is --accent-ink, dark on the dark
+   theme's violet (7.46) and white on the light theme's (6.06); Sport 7.19 / 7.73. In Classic the hue is --fg: as before. */
+.btn.primary.wkstart,.btn.primary.wkstart:active{background:var(--acc-train);color:var(--accent-ink)}
 .btn.primary.block{min-height:54px;border-radius:16px;font-size:var(--fs-lg)}
 .btn.ghost{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line-strong)}
 .btn.danger{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
@@ -2308,7 +2312,7 @@ html[data-pal="classic"][data-theme="light"]{--cy-p:color-mix(in srgb,var(--fg) 
 .metiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
 .metile{min-width:0}
 .metile:last-child:nth-child(odd){grid-column:1/-1;min-height:0}
-.mehgear{flex:0 0 auto;margin-left:auto}
+.mehgear{flex:0 0 auto;margin-left:auto;width:var(--tap);height:var(--tap)}
 /* A count: a rounded rectangle, never a circle (Ivan, 20 Dec: «Червоненькі, їх зробити теж не кружками, а прямокутниками з
    округленими краями»). 5px is about 30% of its 16-18px height: one digit a small rounded square, more a rounded rectangle. */
 .badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:5px;
@@ -3730,7 +3734,7 @@ html:has(#view>.rcs) nav.tabbar,html:has(#view>.rcs) .wkbar{display:none}
   max-width:700px;margin:0 auto;height:var(--wk-h);
   display:flex;align-items:stretch;gap:0;
   background:var(--tile-2);border:1px solid var(--line);border-radius:20px;
-  box-shadow:0 12px 36px rgba(0,0,0,.45);overflow:hidden}
+  box-shadow:0 12px 36px rgba(0,0,0,.45);overflow:hidden;touch-action:pan-y}
 .wkmain{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:0 6px 0 16px;text-align:left}
 .wkdot{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:var(--ok);
   box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 22%,transparent)}
@@ -3746,7 +3750,24 @@ html:has(#view>.rcs) nav.tabbar,html:has(#view>.rcs) .wkbar{display:none}
 .setrow .stb .num{font-size:var(--fs-sm);font-weight:700;font-variant-numeric:tabular-nums}
 .setrow .stb.paused .num{color:var(--fg-3)}
 .wkx{flex:0 0 auto;width:52px;display:grid;place-items:center;color:var(--bad);border-left:1px solid var(--line)}
+.wkbar button{touch-action:pan-y}
+.wkdot.calm{background:var(--fg-3);box-shadow:none}
+.wkalt{flex:0 0 auto;width:52px;display:grid;place-items:center;border-right:1px solid var(--line)}
+.wkalt+.wkmain{padding-left:12px}
+.wkfoldb{flex:0 0 auto;width:44px;display:grid;place-items:center;color:var(--fg-2)}
+/* Folded to the side (Ivan, 22 Dec): a tab on the right edge, the clock alone. */
+.wkbar.fold{left:auto;right:0;height:46px;margin:0;border-right:0;border-radius:14px 0 0 14px}
+.wktab{display:flex;align-items:center;gap:10px;min-width:44px;padding:0 calc(12px + env(safe-area-inset-right,0px)) 0 14px;border-radius:14px 0 0 14px}
+.wktab b{font-weight:600;font-size:15px;white-space:nowrap}
+.wktab .wkt{display:none}
+.wkbar.resting .wktab{color:var(--warn)}
+.wkbar.resting .wkdot,.wkbar.restend .wkdot{display:none}
+.wkbar.resting .wkt,.wkbar.restend .wkt{display:grid}
+.wkbar.restend{background:var(--fg);color:var(--bg)}
+.wkbar.wkmv{animation:wkIn .22s ease-out}
+@keyframes wkIn{from{transform:translateX(60%);opacity:.2}}
 body.haswk{padding-bottom:calc(var(--tab-h) + var(--wk-h) + 18px + env(safe-area-inset-bottom,0px))}
+body.haswk.wkfold{padding-bottom:calc(var(--tab-h) + 46px + 18px + env(safe-area-inset-bottom,0px))}
 /* Over the search (food, an exercise to add or swap in) and with the keyboard
    up it would lie on the results and over the keys (Ivan, 7 Dec): it steps aside. */
 body.search-open .wkbar,html.kb .wkbar{display:none}

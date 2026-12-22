@@ -285,7 +285,7 @@ function dzMuscles(a,mode,was){
           '<span class="dz-st wk-'+radarTone(x.state)+'">'+esc(t(RADAR_ST[x.state]))+'</span>'+
           '<span class="dz-mr">'+esc(t('dist.ofRange',{v:x.n,lo:x.mev,hi:x.mrv}))+'</span></div>'+
         dzTrack(x.pos,radarTone(x.state),was&&was[x.k]!=null?was[x.k]:null)+
-        '<p class="k-sub dz-adv">'+(x.ind>0?esc(t('dist.indirect',{v:x.ind}))+'. ':'')+esc(tr(vcAdvice(x.k,x.n,x.ind,x.hip)))+'</p></div>';
+        '<p class="k-sub dz-adv">'+(x.ind>0?esc(t('dist.indirect',{v:x.ind}))+'. ':'')+esc(tr(vcAdvice(x.k,x.n,x.ind,x.hip,ST.mesos.find(function(o){return o.active}))))+'</p></div>';
     }).join('')+'</div>';
 }
 
@@ -367,7 +367,7 @@ const musColKeys=(dir,ind)=>Object.keys(MUS).filter(function(k){return(dir&&dir[
 function musVolWeekly(f,prev,title){
   const look=musLook('weekly'), d=f.dist;
   let card;
-  if(look==='cols')card='<div class="card ml-cols">'+volChart(d.dir,d.ind,musColKeys(d.dir,d.ind),{hip:d.hip})+'</div>';
+  if(look==='cols')card='<div class="card ml-cols">'+volChart(d.dir,d.ind,musColKeys(d.dir,d.ind),{hip:d.hip,m:ST.mesos.find(function(o){return o.active})})+'</div>';
   else if(look==='radar')card=radarCard({dir:d.dir,ind:d.ind,hip:d.hip,prev:prev&&prev.dist?prev.dist.dir:null,weeks:1,
     names:radarWeekNames(f.to===weeklyWindow(new Date()).to)});
   else card=dzCard({to:f.to,now:f.to===weeklyWindow(new Date()).to});
