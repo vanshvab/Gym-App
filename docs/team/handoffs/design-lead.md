@@ -191,6 +191,6 @@ Muscle volume now has three looks the person picks between: Columns (volchart, u
 ## 22 Dec: the top of the page, one definition (branch `claude/top-menus-clear`)
 - `--topfree` in `index.html` (24 px under the safe area, 0 with no status bar) is the only place that reads `env(safe-area-inset-top)`. The app bar, the pinned switch, screens without a bar, the search, the chat, the rest timer, sheets, the first run and the sidebar all read it as `max(own space, --topfree)`. A new thing at the top does the same.
 - A screen without the app bar gets a solid strip of `--topfree` (`body::before`), so scrolled lines no longer run under the clock.
-- The Sport switch showed two sports because "Ski & snowboard" (#286) stretched every item. `segCols()` in `ui/kit.js`: in a pinned switch of four or more, a name longer than 8 letters keeps its own width.
+- The Sport switch showed two sports because "Ski & snowboard" (#286) stretched every item to its width. In a pinned switch each item is now its own content and one padding, so the gap between neighbours is the same everywhere (Ivan, 22 Dec: «вони не однорідні»). Spare width is shared equally when all fit. `test/seg.test.js` measures the gaps (Friends included); it no longer asks for one width.
 - `test/top-clear.test.js` sets the safe area through the browser (62 / 59 / 47 px) and sweeps every lint screen and sheet. It is red with the old files.
 - Open: not seen on a real iPhone 18 Pro. The depth of the iOS fade is the one measured for the search on 21 Dec.
