@@ -53,7 +53,7 @@ function viewFinishBody(d,o){
      work was done; this says where it went. */
   const done=(sess&&sess.entries)||d.entries;
   h+='<div class="card" style="margin-top:14px"><div class="sectitle" style="margin:0 0 8px">Що зачепили</div>'+
-     '<div class="finbody">'+bodyMap(bodyForSets(done),{sex:SEX(),sw:'plain'})+'</div>'+
+     '<div class="finbody">'+bodyMap(bodyForSets(done),{sex:SEX(),sw:'plain',place:'summary'})+'</div>'+
      '<div class="bmlg"><span><i class="p"></i>'+esc(tr('Цільові'))+'</span><span><i class="s"></i>'+esc(tr('Допоміжні'))+'</span></div></div>';
 
   h+=finStrength(Object.assign({},sess||draftDone(),{date:f.date||d.date}));
@@ -187,19 +187,20 @@ function finStrength(sess){
 const FBK_PUMP=['fbk.pump0','fbk.pump1','fbk.pump2'], FBK_LOAD=['fbk.load0','fbk.load1','fbk.load2'];
 function fbkCard(k,p,f){
   const sore=soreAskedBefore(k), from=f.src==='logger'?t('fbk.soreLogged'):f.src==='home'?t('sore.fromHome'):t('fbk.soreSince');
-  return'<div class="fbk-card" data-fb="'+k+'"><div class="fbk-head">'+exPic({pri:[k],sec:[]},44,{fig:1})+
+  return'<div class="fbk-card" data-fb="'+k+'"><div class="fbk-head">'+exPic({pri:[k],sec:[]},44,{fig:1,place:'feedback'})+
     '<span class="fbk-name"><b>'+esc(mn(k))+'</b>'+
     (p?'<span class="pill '+PERF[p.score][1]+'">'+esc(t('fbk.reps',{v:t(PERF[p.score][0])}))+'</span>':'<span class="pill">'+esc(t('fbk.repsNone'))+'</span>')+'</span></div>'+
     fbkQ(k,'pump',t('fbk.pump'),'',FBK_PUMP.map(x=>t(x)),f.pump)+
     (sore?fbkQ(k,'sore',t('fbk.sore'),from,SORE_SHORT(),f.sore):'')+
     fbkQ(k,'load',t('fbk.load'),'',FBK_LOAD.map(x=>t(x)),f.load)+'</div>';
 }
+/* One question: what is asked on the left, the answer's word on the right, the kit's slider under them. */
 function fbkQ(k,q,label,sub,steps,cur){
   const c=cur==null?null:+cur;
   return'<div class="fbk-q"><div class="fbk-ql"><b>'+esc(label)+'</b>'+
-    '<span class="fbk-ans'+(c==null?' none':'')+'">'+esc(c==null?t('sore.none'):steps[c])+'</span>'+
+    '<span class="fbk-ans'+(c==null?' none':'')+'" data-tone="'+uiStepTone(q,c)+'">'+esc(c==null?t('sore.none'):steps[c])+'</span>'+
     (sub?'<small>'+esc(sub)+'</small>':'')+'</div>'+
-    uiStep({steps:steps,cur:c,fn:'fbkPick',arg:k+':'+q,id:'fbk-'+k+'-'+q,label:t('fbk.ask',{mus:mn(k),q:label}),none:t('sore.none')})+'</div>';
+    uiStep({steps:steps,ramp:q,cur:c,fn:'fbkPick',arg:k+':'+q,id:'fbk-'+k+'-'+q,label:t('fbk.ask',{mus:mn(k),q:label}),none:t('sore.none')})+'</div>';
 }
 /* A stop chosen: pump and load are the session's own answers; soreness goes
    through the same writer as the workout's row, into the day's soreness

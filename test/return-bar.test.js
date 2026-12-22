@@ -119,10 +119,10 @@ const CLEAN="ST.draft=null;ST.settings.sportRun='';viewSet('bar.fold',0);";
     await wait(5200); b=await bar(); ok(!b.end&&secs(b.clock)>=1800,'the workout clock did not come back: '+b.clock);
   });
   await t('with reduce-motion the fold does not slide',async()=>{
-    const anim=()=>E("(()=>{wkbFold(0);wkbFold(1);return getComputedStyle(document.querySelector('#wkbar')).animationName})()");
+    const anim=()=>E("(()=>{wkbFold(0);wkbFold(1);return document.querySelector('#wkbar').getAnimations().some(a=>a.effect.getKeyframes().some(k=>k.transform&&k.transform!=='none'))})()");
     await pg.emulateMedia({reducedMotion:'no-preference'}); const a=await anim();
     await pg.emulateMedia({reducedMotion:'reduce'}); const b=await anim();
-    ok(a!=='none'&&b==='none',a+' / '+b);
+    ok(a===true&&b===false,a+' / '+b);
   });
 
   /* «я її не можу тягати, я не можу її переносити, вона просто згортається в сторону»; «По правій стороні або по

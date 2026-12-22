@@ -134,7 +134,7 @@ function feedCard(w){
       stat('crew.stat.sets',String(w.sets||0))+
       (w.stim!=null?stat('crew.stat.stim',String(w.stim)):'')+'</span>'+
     (ex.length?'<span class="fexl">'+ex.slice(0,FEED_EX).map(function(x){const r=feedEx(x);
-      return'<span class="fexr">'+exPic(r.e||{name:x.name},36,{fig:1})+'<span><b>'+esc(t('crew.nSets',{n:+x.sets||0}))+'</b> · '+r.name+'</span></span>'}).join('')+
+      return'<span class="fexr">'+exPic(r.e||{name:x.name},36,{fig:1,place:'feed'})+'<span><b>'+esc(t('crew.nSets',{n:+x.sets||0}))+'</b> · '+r.name+'</span></span>'}).join('')+
       (more>0?'<span class="fmore">'+esc(t('crew.moreEx',{n:more}))+'</span>':'')+'</span>':'')+
     '</button>'+
     '<div class="ffoot"><span class="fcount">'+esc(counts)+'</span>'+feedActions(w)+'</div>'+
@@ -174,7 +174,7 @@ function postSetRows(x){
 }
 function postExCard(x){
   const r=feedEx(x), rows=postSetRows(x);
-  return'<section class="pd-ex"><div class="pd-exh">'+exPic(r.e||{name:x.name},40,{fig:1})+
+  return'<section class="pd-ex"><div class="pd-exh">'+exPic(r.e||{name:x.name},40,{fig:1,place:'feed'})+
     '<span class="grow"><b>'+r.name+'</b><small>'+esc(t('crew.nSets',{n:+x.sets||0}))+'</small></span></div>'+
     (rows?'<div class="pd-cols" aria-hidden="true"><span>'+esc(t('crew.post.set'))+'</span><span>'+esc(t('crew.post.wr'))+'</span></div><div class="hsl">'+rows+'</div>':'')+
   '</section>';
