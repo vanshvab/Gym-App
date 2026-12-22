@@ -18,7 +18,7 @@ import { aiGuard, aiBudgetWatch, ownerAlert, guardLimits, aiNewAccount, aiSpentB
 import { aiFault, aiFaultOf, aiKeyAlarm, aiKeyOk, aiSweep } from './ai-fault.js';
 import { bodyAiRoute } from './body-ai.js';
 import { accountRoute } from './account.js';
-import { consentRoute, consentGranted, consentNote, aiFeatOff, bodyHasCycle } from './consent.js';
+import { consentRoute, consentGranted, consentNote, aiFeatOff, withoutCycle, consentSettle } from './consent.js';
 import { ageRoute, accountAge, MINOR_SYSTEM, minorScreen, minorSignal, minorLog } from './age.js';
 import { safetyRoute, safetyTables, notBlockedSql, blockBetween, isOwner, notHiddenSql, modRefusal } from './safety.js';
 import { photoRoute, photoResolve, heldCount, sexualText } from './moderation.js';
@@ -1085,18 +1085,26 @@ async function stateMake(env) {
       PRIMARY KEY (user_id, rev))`),
   ]);
 }
-async function readState(env, userId) {
+async function readStateRaw(env, userId) {
   const meta = await env.DB.prepare('SELECT * FROM user_state WHERE user_id = ?1').bind(userId).first();
   if (!meta) return { rev: 0 };
   const rows = await env.DB.prepare('SELECT data FROM user_state_parts WHERE user_id = ?1 ORDER BY part')
     .bind(userId).all();
   return { rev: meta.rev, enc: meta.enc, updated_at: meta.updated_at, data: (rows.results || []).map(r => r.data).join('') };
 }
+/* The account's copy as it is handed out — to a device, the Claude connector or the
+   owner's screens: without the cycle unless its consent stands (worker/consent.js). */
+async function readState(env, userId) {
+  const st = await readStateRaw(env, userId);
+  if (!st.data || await consentGranted(env, userId, 'cycle')) return st;
+  const w = await withoutCycle(st.enc, st.data);
+  return w ? { ...st, data: w.data } : st;
+}
 /* The profile out of the account's stored copy — {born, bday} or null — for
    the age check (worker/age.js). Read only when the age record has no date. */
 async function stateProfile(env, userId) {
   await stateTables(env);
-  const st = await readState(env, userId);
+  const st = await readStateRaw(env, userId);
   if (!st || !st.data) return null;
   let text = st.data;
   if (st.enc === 'gzip64') {
@@ -1113,7 +1121,7 @@ async function stateProfile(env, userId) {
    toward a shared food correction (worker/food-fix.js). Read, never kept. */
 async function stateFoodDays(env, userId) {
   await stateTables(env);
-  const st = await readState(env, userId);
+  const st = await readStateRaw(env, userId);
   if (!st || !st.data) return 0;
   let text = st.data;
   if (st.enc === 'gzip64') {
@@ -1125,7 +1133,7 @@ async function stateFoodDays(env, userId) {
   return Array.isArray(log) ? new Set(log.map(e => e && e.date).filter(Boolean)).size : 0;
 }
 const FOODFIX_DEP = { ageOf: (env, id) => accountAge(env, id, stateProfile), foodDaysOf: stateFoodDays };
-async function writeState(env, me, body) {
+async function writeState(env, me, body, note) {
   const base = Number(body.base) || 0, enc = body.enc === 'gzip64' ? 'gzip64' : 'json';
   const data = typeof body.data === 'string' ? body.data : '';
   if (!data) return bad('Порожні дані');
@@ -1160,7 +1168,7 @@ async function writeState(env, me, body) {
     /* Someone else claimed this revision first. Nothing was written. */
     return json({ conflict: true, ...(await readState(env, me.id)) }, 409);
   }
-  return json({ rev, updated_at: at });
+  return json({ rev, updated_at: at, ...note });
 }
 
 /* ---------- bringing a program over from Hevy ----------
@@ -1712,9 +1720,19 @@ const ROUTES = checkRoutes([
     if (!(await consentGranted(env, me.id, 'sync'))) return json({ error: 'consent.sync' }, 403);
     /* Below 16 the account keeps nothing (worker/age.js, Ivan 15 Dec 2026). */
     if ((await accountAge(env, me.id, stateProfile)).cls === 'under') return json({ error: 'age.under16' }, 403);
-    /* The cycle goes into the copy only with its own consent (worker/consent.js, GDPR Art. 9). */
-    if (!(await consentGranted(env, me.id, 'cycle')) && await bodyHasCycle(body)) return json({ error: 'consent.cycle' }, 403);
-    await stateTables(env); return writeState(env, me, body); } },
+    /* The cycle goes into the copy only with its own consent (worker/consent.js, GDPR Art. 9): without
+       it the state is stored without the cycle, and the reply says so, whichever version of the app sent it. */
+    const cycle = await consentGranted(env, me.id, 'cycle');
+    let left = false;
+    if (!cycle && typeof body.data === 'string' && body.data && body.data.length <= STATE_MAX) {
+      const w = await withoutCycle(body.enc, body.data);
+      if (!w) return fail('consent.state');
+      if (w.cut) { body = { ...body, data: w.data }; left = true; }
+    }
+    await stateTables(env);
+    const r = await writeState(env, me, body, left ? { left: ['cycle'] } : null);
+    if (r.status === 200) await consentSettle(env, me.id, { cycle });
+    return r; } },
   /* The account's age: "I am 16 or over" and the date of birth (worker/age.js). */
   { method: ['GET', 'POST'], path: 'age', auth: 'user', handler: async ({ env, method, body, me }) => ageRoute(env, me, method, body, stateProfile) },
   { method: ['GET', 'POST'], path: 'consents', auth: 'user', handler: async ({ env, p, method, body, me }) => { await stateTables(env); return consentRoute(env, me, p, method, body); } },

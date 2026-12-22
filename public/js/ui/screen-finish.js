@@ -33,7 +33,7 @@ function viewFinish(){
    їздила за тб по екрану». So the Save is in the kit's bar, pinned above the
    tab bar (on the keyboard while it is up) and in sight wherever the page is
    scrolled. When the day was changed in the gym the two answers to the
-   program question stay in their card: each says what it does to the plan. */
+   program question stay in their card, and Save opens the same two. */
 function viewFinishBody(d,o){
   o=o||{};
   const f=d.fin=d.fin||{}, m=ST.mesos.find(x=>x.id===d.mesoId), sess=draftDone(), st=sessionStats(sess);
@@ -53,7 +53,7 @@ function viewFinishBody(d,o){
      work was done; this says where it went. */
   const done=(sess&&sess.entries)||d.entries;
   h+='<div class="card" style="margin-top:14px"><div class="sectitle" style="margin:0 0 8px">Що зачепили</div>'+
-     '<div class="finbody">'+bodyMap(bodyForSets(done),{sex:SEX(),sw:'plain'})+'</div>'+
+     '<div class="finbody">'+bodyMap(bodyForSets(done),{sex:SEX(),sw:'plain',place:'summary'})+'</div>'+
      '<div class="bmlg"><span><i class="p"></i>'+esc(tr('Цільові'))+'</span><span><i class="s"></i>'+esc(tr('Допоміжні'))+'</span></div></div>';
 
   h+=finStrength(Object.assign({},sess||draftDone(),{date:f.date||d.date}));
@@ -122,28 +122,34 @@ function viewFinishBody(d,o){
      the buttons that save, with the way back to tick them. */
   if(open)h+='<div class="odd solo" id="finopen" style="margin-top:18px">'+ODDICON+'<span>'+esc(t('fin.unticked',{n:open}))+'</span></div>'+
     '<button class="btn block ghost" id="finback" style="margin-top:8px" onclick="back()">'+esc(t('fin.backToTick'))+'</button>';
-  const blank=ch.length&&m&&d.plan&&!d.plan.length&&m.days[d.dayIdx]&&!m.days[d.dayIdx].slots.length;
-  if(blank){
-    h+='<div class="sectitle">У плані цей день порожній</div><div class="card">'+
-      ch.map(c=>'<div class="lrow sm" style="padding:10px 0"><span class="chgdot" aria-hidden="true"></span><span class="grow">'+esc(changeText(c))+'</span></div>').join('')+
-      '<button class="btn block primary" style="margin-top:14px" onclick="finishSession(true)">Зберегти як цей день програми</button>'+
-      '<p class="tiny muted center" style="margin:6px 0 0">Наступного разу цей день буде саме таким.</p>'+
-      '<button class="btn block ghost" style="margin-top:12px" onclick="finishSession(false)">Зберегти, день лишити порожнім</button></div>';
-  } else if(ch.length){
-    const wk=m&&isDeload(m,d.week);
-    h+='<div class="sectitle">Програму змінено під час тренування</div><div class="card">'+
-      ch.map(c=>'<div class="lrow sm" style="padding:10px 0"><span class="chgdot" aria-hidden="true"></span><span class="grow">'+esc(changeText(c))+'</span></div>').join('')+
-      '<p class="sm" style="margin:14px 0 0"><b>Що робити з програмою далі?</b></p>'+
-      '<p class="tiny muted" style="margin:6px 0 0">Тренування збережеться в обох випадках без змін. '+
-      'Вага сюди не входить: наступна ціль рахується із записаних сетів сама.</p>'+
-      '<button class="btn block primary" style="margin-top:14px" onclick="finishSession(false)">Зберегти, програму не чіпати</button>'+
-      '<p class="tiny muted center" style="margin:6px 0 0">Наступного разу цей день буде таким, як у плані.</p>'+
-      '<button class="btn block primary" style="margin-top:14px" onclick="finishSession(true)">Зберегти й оновити програму</button>'+
-      '<p class="tiny muted center" style="margin:6px 0 0">'+(wk?'Ці зміни стануть частиною цього дня програми.':'Ці зміни будуть у цьому дні з цього тижня й далі.')+'</p></div>';
-  } else o.bar=uiBtn(t('fin.save'),'finishSession(false)','primary grow',' id="finsave"');
+  const q=ch.length?finProgState(d,m):null;
+  if(q)h+='<div class="sectitle">'+esc(t(q.blank?'fin.dayEmpty':'fin.progChanged'))+'</div><div class="card">'+
+    ch.map(c=>'<div class="lrow sm" style="padding:10px 0"><span class="chgdot" aria-hidden="true"></span><span class="grow">'+esc(changeText(c))+'</span></div>').join('')+
+    finProgAnswers(q,'<p class="sm"><b>'+esc(t('fin.progQ'))+'</b></p>')+'</div>';
+  /* The pinned Save is there in both cases (Ivan, 22 Dec: «щоб вона приклеювалася до екрану … а не шукати її
+     десь знизу»). With the day changed it used to be missing: both answers stood only in the card at the page's
+     end. Now Save asks that one question on the spot, with the same two answers. */
+  o.bar=uiBtn(t('fin.save'),q?'finProgSheet()':'finishSession(false)','primary grow',' id="finsave"');
 
   h+='<div class="findiscard"><button class="btn block ghost danger" onclick="cancelDraft()">Відхилити тренування</button></div>';
   return h;
+}
+/* The program question for a day changed in the gym. blank: the plan had this day empty; deload: a deload week. */
+function finProgState(d,m){
+  return{blank:!!(m&&d.plan&&!d.plan.length&&m.days[d.dayIdx]&&!m.days[d.dayIdx].slots.length),deload:!!(m&&isDeload(m,d.week))};
+}
+/* Its two answers, each with what it does to the plan: one drawing for the card and for the sheet Save opens. */
+function finProgAnswers(q,head){
+  const say=(k,cls)=>'<p class="tiny muted'+(cls||'')+'">'+esc(t(k))+'</p>',
+    ans=(k,up,cls,sub)=>uiStack('<button class="btn block '+cls+'" onclick="finishSession('+up+')">'+esc(t(k))+'</button>',sub&&say(sub,' center'));
+  return'<div class="finans">'+(q.blank?ans('fin.dayFill',true,'primary','fin.dayFillSub')+ans('fin.dayLeave',false,'ghost','')
+    :uiStack(head||'',say('fin.progHint'))+
+      ans('fin.progKeep',false,'primary','fin.progKeepSub')+ans('fin.progUpdate',true,'primary',q.deload?'fin.progUpdDeload':'fin.progUpdSub'))+'</div>';
+}
+function finProgSheet(){
+  const d=ST.draft; if(!d)return;
+  const q=finProgState(d,ST.mesos.find(x=>x.id===d.mesoId));
+  sheet('<h3>'+esc(t(q.blank?'fin.dayEmpty':'fin.progQ'))+'</h3>'+finProgAnswers(q));
 }
 /* Strength, lift by lift: the real best and the estimated max as the exercise
    page shows them (liftBests), this session counted; a star and what was beaten
@@ -181,19 +187,20 @@ function finStrength(sess){
 const FBK_PUMP=['fbk.pump0','fbk.pump1','fbk.pump2'], FBK_LOAD=['fbk.load0','fbk.load1','fbk.load2'];
 function fbkCard(k,p,f){
   const sore=soreAskedBefore(k), from=f.src==='logger'?t('fbk.soreLogged'):f.src==='home'?t('sore.fromHome'):t('fbk.soreSince');
-  return'<div class="fbk-card" data-fb="'+k+'"><div class="fbk-head">'+exPic({pri:[k],sec:[]},44,{fig:1})+
+  return'<div class="fbk-card" data-fb="'+k+'"><div class="fbk-head">'+exPic({pri:[k],sec:[]},44,{fig:1,place:'feedback'})+
     '<span class="fbk-name"><b>'+esc(mn(k))+'</b>'+
     (p?'<span class="pill '+PERF[p.score][1]+'">'+esc(t('fbk.reps',{v:t(PERF[p.score][0])}))+'</span>':'<span class="pill">'+esc(t('fbk.repsNone'))+'</span>')+'</span></div>'+
     fbkQ(k,'pump',t('fbk.pump'),'',FBK_PUMP.map(x=>t(x)),f.pump)+
     (sore?fbkQ(k,'sore',t('fbk.sore'),from,SORE_SHORT(),f.sore):'')+
     fbkQ(k,'load',t('fbk.load'),'',FBK_LOAD.map(x=>t(x)),f.load)+'</div>';
 }
+/* One question: what is asked on the left, the answer's word on the right, the kit's slider under them. */
 function fbkQ(k,q,label,sub,steps,cur){
   const c=cur==null?null:+cur;
   return'<div class="fbk-q"><div class="fbk-ql"><b>'+esc(label)+'</b>'+
-    '<span class="fbk-ans'+(c==null?' none':'')+'">'+esc(c==null?t('sore.none'):steps[c])+'</span>'+
+    '<span class="fbk-ans'+(c==null?' none':'')+'" data-tone="'+uiStepTone(q,c)+'">'+esc(c==null?t('sore.none'):steps[c])+'</span>'+
     (sub?'<small>'+esc(sub)+'</small>':'')+'</div>'+
-    uiStep({steps:steps,cur:c,fn:'fbkPick',arg:k+':'+q,id:'fbk-'+k+'-'+q,label:t('fbk.ask',{mus:mn(k),q:label}),none:t('sore.none')})+'</div>';
+    uiStep({steps:steps,ramp:q,cur:c,fn:'fbkPick',arg:k+':'+q,id:'fbk-'+k+'-'+q,label:t('fbk.ask',{mus:mn(k),q:label}),none:t('sore.none')})+'</div>';
 }
 /* A stop chosen: pump and load are the session's own answers; soreness goes
    through the same writer as the workout's row, into the day's soreness

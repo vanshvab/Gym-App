@@ -18,6 +18,11 @@
    which groups the thumbnail paints in the target colour (--pick) and the
    assisting one (--mt-sec), and compares them with the entry's pri and sec.
 
+   The sculpted figure (ui/body-figure.js) stands in for that drawing once its
+   pictures have loaded; there are none in a VM, so what is read here is the
+   drawing under it. Both take the side and the muscles from the same mtFrame
+   and pri / sec, and test/body-figure.test.js checks the figure itself.
+
    Reported, per figure:
      pri-unlit   a target muscle the thumbnail does not light (it is on the
                  other side of the body from the one drawn, or the map has no
@@ -34,7 +39,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','..');
 const C=require('./jobs/catalogue.js');
 
-const UI_FILES=['domain/body-map.js','data/body-male.js','data/body-female.js','ui/body.js','ui/muscle-icon.js'];
+const UI_FILES=['domain/body-map.js','data/body-male.js','data/body-female.js','ui/body.js','data/body-figure.js','ui/body-figure.js','ui/muscle-icon.js'];
 /* The smallest DOM mtSprite / musThumb read: body.appendChild, getElementById,
    querySelector, createElement('div') with an innerHTML that registers ids. */
 function fakeDom(){

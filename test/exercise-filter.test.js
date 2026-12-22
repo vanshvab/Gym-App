@@ -69,11 +69,23 @@ const countOf=(p,ctx)=>p.value(ctx==='ex'
         }
         await reset(P);
       });
-      await t(tag+'every tile has a picture, and the equipment is drawn in the body map\'s three tones',async()=>{
+      /* The sculpted figure's tile (22 Dec) is one cell of a picture: lit when the cell the tile really shows — read
+         back from its computed background — holds the body map's violet. */
+      await P.page.waitForFunction("bplReady('part')");
+      await P.page.evaluate(async()=>{const im=new Image();im.src=bplUrl('part-'+bplSex()+'-'+bplTheme());await im.decode();
+        window.__lit=el=>{const s=getComputedStyle(el),z=s.backgroundSize.split(' ').map(parseFloat),q=s.backgroundPosition.split(' ').map(parseFloat);
+          if(s.backgroundImage.indexOf('/part-')<0||z.some(v=>!(v>100)))return false;
+          const w=im.width*100/z[0],h=im.height*100/z[1],c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+          g.drawImage(im,(im.width-w)*q[0]/100,(im.height-h)*q[1]/100,w,h,0,0,w,h);
+          const d=g.getImageData(0,0,w,h).data;let n=0;for(let k=0;k<d.length;k+=4)if(d[k+3]>200&&d[k+2]-d[k+1]>35)n++;return n/(d.length/4)>0.04}});
+      await t(tag+'every tile has a picture: a drawing in the body map\'s three tones, or the thing itself (stationPic, Ivan, 22 Dec: «Да, публікуємо всі»)',async()=>{
         for(const kind of ['m','eq']){
           for(const v of ['',...(kind==='m'?GROUPS_M:GROUPS_EQ)]){
             await P.page.evaluate(a=>{fltOpen(a.c,a.k);fltBack();if(a.v)fltTile(a.v);if(!document.querySelector('#scrim'))fltOpen(a.c,a.k)},{c:ctx,k:kind,v});
             const bad=await P.page.evaluate(()=>[...document.querySelectorAll('#scrim .flttile')].filter(b=>{
+              const img=[...b.querySelectorAll('.fltfig .stpic img')].map(m=>m.getAttribute('src'));
+              if(img.length)return!/^\/img\/eq\/gym\/([a-z]+)\.webp \/img\/eq\/gym\/\1-l\.webp$/.test(img.join(' '));
+              const pic=b.querySelector('.fltfig .bpl-p');if(pic)return!window.__lit(pic);
               const svg=b.querySelector('.fltfig svg');if(!svg)return true;
               const fills=[...svg.querySelectorAll('[fill],[stroke]')].map(e=>(e.getAttribute('fill')||'')+(e.getAttribute('stroke')||''));
               return !fills.some(f=>/--bm-hi/.test(f))||fills.some(f=>/#[0-9a-f]{3}/i.test(f));
@@ -90,7 +102,7 @@ const countOf=(p,ctx)=>p.value(ctx==='ex'
         for(const g of Object.keys(MUS_PARTS)){
           await P.page.evaluate(a=>{fltOpen(a.c,'m');fltBack();fltTile(a.g)},{c:ctx,g});
           const dark=await P.page.evaluate(()=>[...document.querySelectorAll('#scrim .fltparts .flttile')].filter(b=>
-            !b.querySelector('g[fill="var(--bm-hi)"] path')).map(b=>b.textContent.trim()));
+            !(b.querySelector('.bpl-p')?window.__lit(b.querySelector('.bpl-p')):b.querySelector('g[fill="var(--bm-hi)"] path'))).map(b=>b.textContent.trim()));
           is(dark.join(','),'',g+': a part with nothing lit');
           /* No caption breaks inside a word or spills out of its tile. */
           const broken=await P.page.evaluate(()=>[...document.querySelectorAll('#scrim .fltcap')].filter(c=>{
@@ -114,9 +126,9 @@ const countOf=(p,ctx)=>p.value(ctx==='ex'
         await P.page.evaluate(c=>{fltOpen(c,'m');fltBack();fltTile('chest')},ctx);
         const sel=await P.page.evaluate(()=>{
           const on=document.querySelector('#scrim .fltpane[data-p="0"] .flttile.on'), off=document.querySelector('#scrim .flttile:not(.on)');
-          const lit=on.querySelector('g[fill="var(--bm-hi)"] path');
+          const lit=on.querySelector('g[fill="var(--bm-hi)"] path'),pic=on.querySelector('.bpl-p');
           return {onC:getComputedStyle(on).color,offC:getComputedStyle(off).color,ring:getComputedStyle(on).boxShadow,
-            lit:getComputedStyle(lit).fill,pick:getComputedStyle(document.documentElement).getPropertyValue('--pick').trim()}});
+            lit:pic?(window.__lit(pic)?'rgb(139, 92, 246)':'unlit'):getComputedStyle(lit).fill,pick:getComputedStyle(document.documentElement).getPropertyValue('--pick').trim()}});
         is(sel.onC,sel.offC,'the chosen tile inverted its colours');
         ok(/139, 92, 246/.test(sel.ring),'no violet edge: '+sel.ring);
         is(sel.lit,'rgb(139, 92, 246)','the lit muscle of the chosen tile');

@@ -34,18 +34,57 @@ let SYNCFIX=false;
 function syncSnapshot(){
   const o={};
   /* The cycle goes into the account only with its own consent: until then
-     neither ST.cycle nor a tombstone naming one of its dates goes out
-     (core/private.js privLocal; the server refuses them too, worker/consent.js). */
-  const keep=typeof privLocal==='function'&&privLocal();
+     neither ST.cycle nor a tombstone, a time or a journal line that speaks of
+     it goes out (core/private.js privLocal; the server takes them out too,
+     whatever arrives: worker/consent.js cycleCut). */
+  const keep=syncCycHere();
   /* Left out only when it holds something — the test the server applies
-     (worker/consent.js stateHasCycle): the empty record (no answer, no
+     (worker/consent.js cycleCut): the empty record (no answer, no
      period, no day) is no health data, and dropping it would change the
      snapshot, and so the hash, the moment a consent is answered, as if the
      state had news (test/reads-dont-write.test.js). */
   const cy=ST.cycle, cyFull=!!(cy&&typeof cy==='object'&&((Array.isArray(cy.periods)&&cy.periods.length)||(Array.isArray(cy.days)&&cy.days.length)||cy.has||cy.ask));
   Object.keys(ST).forEach(k=>{if(SYNC_SKIP.indexOf(k)<0&&!(keep&&k==='cycle'&&cyFull))o[k]=ST[k]});
-  if(keep&&syncRec(o.gone)){const g={};for(const k in o.gone)if(!/^cyc(day)?:/.test(k))g[k]=o.gone[k];o.gone=g}
+  if(keep){
+    const less=(f,re)=>{if(!syncRec(o[f]))return;const g={};let n=0;for(const k in o[f])if(re.test(k))n++;else g[k]=o[f][k];if(n)o[f]=g};
+    less('gone',/^cyc(day)?:/);
+    less('stamps',/^(pick:|rec:)?cyc(le|day)?[.:]/);
+    const f=syncCycFood(o.food,(o.profile||{}).sex);
+    if(f)o.food=f;
+    if(Array.isArray(o.synclog)&&o.synclog.some(syncCycLine))o.synclog=o.synclog.filter(e=>!syncCycLine(e));
+  }
   return o;
+}
+/* The cycle is kept on this phone only, for want of its own consent. */
+const syncCycHere=()=>typeof privLocal==='function'&&privLocal();
+/* A line of the sync's journal about one of the cycle's lists (SYNC_HISTORY). */
+const syncCycLine=e=>/period first days|cycle days/.test(JSON.stringify(e)||'');
+/* The two places in the diet's records that say something of the cycle: a check-in held for the
+   water around a period, and a plan measured over one cycle's length (worker/consent.js cycleCut).
+   A copy without them, or null when there are none. */
+function syncCycFood(f,sex){
+  if(!syncRec(f))return null;
+  const w=x=>syncRec(x)&&x.why==='water', p=syncRec(f.plan)?f.plan:null;
+  const c=Array.isArray(f.checkins)&&f.checkins.some(w), last=!!p&&p.last==='water';
+  const days=!!p&&p.days!=null&&[28,21,14].indexOf(p.days)<0&&sex!=='m';
+  if(!c&&!last&&!days)return null;
+  const out=Object.assign({},f);
+  if(c)out.checkins=f.checkins.map(x=>{if(!w(x))return x;const y=Object.assign({},x);delete y.why;return y});
+  if(last||days){out.plan=Object.assign({},p);if(last)out.plan.last=null;if(days)delete out.plan.days}
+  return out;
+}
+/* The account's copy came without them: this phone keeps what it says of its own records. */
+function syncCycFoodKeep(out,local){
+  const a=syncRec(out)&&out.food, b=syncRec(local)&&local.food;
+  if(!syncCycHere()||!syncRec(a)||!syncRec(b))return out;
+  const same=(x,y)=>syncRec(x)&&syncRec(y)&&x.date===y.date&&x.kcal===y.kcal&&x.tdee===y.tdee;
+  const held=(Array.isArray(b.checkins)?b.checkins:[]).filter(x=>syncRec(x)&&x.why==='water');
+  if(held.length&&Array.isArray(a.checkins))a.checkins=a.checkins.map(x=>syncRec(x)&&x.why===undefined&&held.some(y=>same(x,y))?Object.assign({},x,{why:'water'}):x);
+  if(same(a.plan,b.plan)){
+    if(a.plan.days==null&&b.plan.days!=null)a.plan=Object.assign({},a.plan,{days:b.plan.days});
+    if(a.plan.last==null&&b.plan.last==='water')a.plan=Object.assign({},a.plan,{last:'water'});
+  }
+  return out;
 }
 /* FNV-1a: a cheap fingerprint, so an unchanged state is not sent again. */
 function syncHash(s){
@@ -192,10 +231,10 @@ function syncMerge(a,b,d,inRec){
    here, once. */
 /* oddOk: "it is correct" about a kind of strange set, per movement (domain/validate.js). The list
    stays one JSON array with no comment inside it: test/thresholds.test.js reads it as JSON. */
-const SYNC_DECISIONS=[['food','phase'],['learn','dec','*'],['profile','lmSet','*'],['profile','swapRun','*'],['thr','*'],['exAliases','*'],['oddOk','*'],
+const SYNC_DECISIONS=[['food','phase'],['learn','dec','*'],['profile','lmSet','*'],['profile','swapRun','*'],['profile','gyms','*'],['profile','gymCur'],['thr','*'],['exAliases','*'],['oddOk','*'],
   ['profile','loc'],['profile','locShare'],['profile','locOffers'],['profile','locCoach'],['settings','feedVis'],['settings','planShare'],['settings','aiImport'],['settings','aiFeat','*'],['settings','research'],
-  ['cycle','has'],['cycle','ask']];   // where I am from, and its switches (domain/geo.js); who sees my workouts (ui/screen-crew.js); my weekly plan for friends (ui/screen-compete.js); a program read with AI (domain/imports.js); each AI feature on or off (data/ai-feat.js); taking part in the shared patterns (data/research.js);
-     // has a cycle, asks the daily questions (core/private.js)
+  ['cycle','has'],['cycle','ask'],['recap','*']];   // where I am from, and its switches (domain/geo.js); who sees my workouts (ui/screen-crew.js); my weekly plan for friends (ui/screen-compete.js); a program read with AI (domain/imports.js); each AI feature on or off (data/ai-feat.js); taking part in the shared patterns (data/research.js);
+     // has a cycle, asks the daily questions (core/private.js); a month's recap: its card put away, its tip taken or undone (domain/recap.js)
 /* A path ending in '*' stands for every key of that object: each answer to
    a learned proposal (learn.dec, one per muscle and goal) and each muscle's
    hand landmarks (profile.lmSet) is a decision of its own, stamped with `at`,
@@ -231,7 +270,9 @@ function syncRemember(st){
    is about to be sent is older than it. */
 function syncGuardPush(snap){
   const c=CL(); if(!syncRec(c.dec))return snap;
-  for(const p0 of SYNC_DECISIONS)for(const p of syncDecPaths(p0,[snap],c.dec)){
+  /* Kept on this phone: the cycle's remembered answers are not put into what is sent. */
+  const here=syncCycHere();
+  for(const p0 of SYNC_DECISIONS)for(const p of here&&p0[0]==='cycle'?[]:syncDecPaths(p0,[snap],c.dec)){
     const key=p.join('.'), had=c.dec[key]; if(!syncRec(had))continue;
     const o=syncPath(snap,p.slice(0,-1)); if(!o)continue;
     const k=p[p.length-1], v=o[k];
@@ -486,6 +527,7 @@ const SYNC_HISTORY=[
   ['period first days', s=>s.cycle&&s.cycle.periods, (s,v)=>{(s.cycle=s.cycle||{}).periods=v},'cyc'],
   ['cycle days',        s=>s.cycle&&s.cycle.days,    (s,v)=>{(s.cycle=s.cycle||{}).days=v},   'cycday'],
 ];
+const syncCycKind=k=>k==='cyc'||k==='cycday';
 const SYNC_LOG_MAX=30;
 function syncNote(st,what){
   if(!Array.isArray(st.synclog))st.synclog=[];
@@ -518,7 +560,10 @@ function syncHistMark(st){
     const u=syncRec(b)&&b.undone&&syncRec(b.undoneN)?b.undoneN:null;
     if(u){undone['weigh-ins']+=+u.bw||0;undone['measurements']+=+u.ms||0}
   });
+  const here=syncCycHere();
   SYNC_HISTORY.forEach(function(h){
+    /* The cycle kept on this phone only (core/private.js) left the state, not the phone. */
+    if(here&&syncCycKind(h[3]))return;
     const l=h[1](st);
     if(!Array.isArray(l))return;
     /* Only this list's OWN tombstones. Counting every tombstone in the state
@@ -575,7 +620,8 @@ function syncKeepHistory(out,local){
     });
     if(!back.length)return;
     put(out,(Array.isArray(theirs)?theirs:[]).concat(back));
-    syncNote(out,{kept:name,n:back.length,days:back.slice(0,6).map(syncWhen),
+    /* The journal counts the cycle's records and never names their days. */
+    syncNote(out,{kept:name,n:back.length,days:syncCycKind(kind)?[]:back.slice(0,6).map(syncWhen),
       note:'the arriving state did not have '+back.length+' of this device\'s '+name});
   });
   /* what was just put back may belong to an import taken back on the other device */
@@ -587,7 +633,7 @@ function syncApply(state){
   /* Both paths come through here — the merge and the pure take-it-whole — so
      this is where history is defended and where every list of days is put in
      order, rather than in one of the two callers. */
-  state=syncTidy(syncKeepHistory(state||{},ST));
+  state=syncTidy(syncCycFoodKeep(syncKeepHistory(state||{},ST),ST));
   /* What this device held before the account's copy replaced it, so that a
      phase arriving with its rate unanswered can be recorded against the one
      it displaced. Four times Ivan has re-chosen the same rate and every
@@ -602,6 +648,7 @@ function syncApply(state){
      is a copy of that decision, so it follows. */
   /* Cleaned up here, where it arrives, rather than on every read. */
   if(typeof normalizeFood==='function')try{normalizeFood()}catch(e){}
+  if(typeof phaseAgeCheck==='function')try{phaseAgeCheck()}catch(e){}   // no cut under 18 (nutrition.js)
   if(typeof phaseDue==='function')try{phaseDue()}catch(e){}   // a planned phase whose day has come (nutrition.js)
   if(typeof normalizeLandmarks==='function')try{normalizeLandmarks()}catch(e){}
   if(typeof normalizeLearn==='function')try{normalizeLearn()}catch(e){}
@@ -682,6 +729,23 @@ function syncEmpty(s){
    (data/consent.js, worker/consent.js): without it nothing is sent and
    nothing is fetched — the data lives on this phone. */
 function syncAllowed(){const c=CL().consent;return !!(c&&c.sync&&c.sync.granted)}
+/* Is anything of the cycle in the state that would be sent, with this device's word that it may be? */
+function syncCycAccount(){
+  const c=ST.cycle, k=CL().consent;
+  return !!(k&&k.cycle&&k.cycle.granted&&syncRec(c)&&((c.periods||[]).length||(c.days||[]).length||c.has||c.ask));
+}
+/* The account keeps no cycle: this device takes the account's answer and holds its records under
+   the phone's own key (core/private.js privSettle). Nothing on the phone is deleted. */
+async function syncCycBack(){
+  if(syncCycHere()||typeof privLocal!=='function')return;
+  if(typeof consentFresh==='function'&&await consentFresh(true)){
+    /* Given again in the meantime: the next sync sends the state with it. */
+    if(!syncCycHere())CL().hash=null;
+    return;
+  }
+  CL().consent=Object.assign({},CL().consent||{},{cycle:{granted:false,at:Date.now(),v:'?'}});save();
+  if(typeof privSettle==='function')privSettle();
+}
 async function syncPush(){
   if(!signedIn()||!syncAllowed())return;
   /* Never send a decision older than the newest this device has held: the
@@ -727,24 +791,25 @@ async function syncPush(){
   }
   const json=JSON.stringify(snap), h=syncHash(json);
   if(h===CL().hash)return;
+  /* The cycle is about to go: only on the account's answer as it stands now. */
+  if(syncCycAccount()&&typeof consentFresh==='function'){
+    await consentFresh();
+    if(!syncAllowed())return;
+    if(syncCycHere())return syncPush();
+  }
   const pk=await syncPack(json);
   try{
     const r=await api('state',{method:'POST',body:{base:CL().rev||0,enc:pk.enc,data:pk.data}});
     CL().rev=r.rev; CL().hash=h; CL().syncedAt=r.updated_at;
     syncRememberHistory(ST);
     save();
+    /* The account left the cycle out: its consent is not there. It goes back onto this phone. */
+    if(Array.isArray(r.left)&&r.left.indexOf('cycle')>=0)await syncCycBack();
   }catch(err){
     /* The consent was withdrawn on another device: this one stops too. */
     if(err.status===403&&err.code==='consent.sync'){
       CL().consent=Object.assign({},CL().consent||{},{sync:{granted:false,at:Date.now(),v:'?'}});CL().rev=0;CL().hash=null;save();
       return;
-    }
-    /* The cycle's consent was withdrawn on another device: the cycle goes back
-       onto this phone, and the push goes again without it. */
-    if(err.status===403&&err.code==='consent.cycle'&&typeof privLocal==='function'&&!privLocal()){
-      CL().consent=Object.assign({},CL().consent||{},{cycle:{granted:false,at:Date.now(),v:'?'}});CL().hash=null;save();
-      if(typeof privSettle==='function')privSettle();
-      return syncPush();
     }
     if(err.status===409&&err.data&&err.data.rev){
       const server=await syncUnpack(err.data.enc,err.data.data), seen=syncShown();
@@ -759,6 +824,8 @@ async function syncPush(){
 async function syncPull(){
   if(!signedIn()||!syncAllowed())return;
   LASTPULL=Date.now();
+  /* The account's answers first: another device may have changed one since. */
+  if(typeof consentFresh==='function'){await consentFresh();if(!syncAllowed())return}
   const r=await api('state');
   if(!r.rev){return syncPush()}                         // the account has nothing yet: this device seeds it
   if(r.rev===CL().rev)return syncPush();                // up to date; send anything changed here
@@ -975,6 +1042,8 @@ const SYNC_PICKS=[
   ['food','fillSkip'],      // foods put aside for a few days in Fill the rest of the day (domain/day-fill.js): {k, until}
   ['profile','gym','no'],   // the machines my gym does not have
   ['profile','gym','have'], // the stations my gym has (T44): the whole list is one answer, empty included
+  ['profile','gym','lack'], // the things marked missing in my first gym (domain/gyms.js): one answer, empty included
+  ['profile','gym','own'],  // the household things there are for it
   ['profile','sports'],     // what I do (first run, T37): in the order tapped, ['none'] is an answer too
   ['profile','week','free'],// the days I can train (first run): seven ticks, Monday first
   ['profile','focus'],      // the zones my program leans on (first run): [] is "no emphasis"
@@ -983,6 +1052,7 @@ const SYNC_PICKS=[
   ['profile','limb'],       // a limb out of action
   ['profile','events'],     // what changed in my life (removed by index: splice)
   ['settings','todayOrder'],// the order of the Health day strip, set by holding and dragging a tile: one answer, in order
+  ['settings','basicOrder'],// the order of the basic foods' groups on Add food (domain/food-basic.js): one answer, [] is the usual order
   ['friends'],
 ];
 const syncPickKey=p=>'pick:'+p.join('.');

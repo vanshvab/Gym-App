@@ -17,7 +17,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/exercise-videos.js','domain/load.js','domain/stimulus.js',
-  'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/session-volume.js','domain/validate.js','domain/records.js','domain/training.js','domain/week-flow.js','domain/stations.js','domain/avoid.js','domain/swap.js',
+  'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/session-volume.js','domain/validate.js','domain/records.js','domain/training.js','domain/week-flow.js','domain/stations.js','domain/gyms.js','domain/avoid.js','domain/swap.js',
   'domain/program-format.js','data/strings/mus.js'];
 function boot(){
   const mem={};

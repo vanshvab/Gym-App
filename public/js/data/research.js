@@ -6,7 +6,10 @@
    (not in the synced state), so the server cannot join it to an account, and
    the request goes without the sign-in token for the same reason.
 
-   Turning it off deletes everything sent under that id, and forgets the id. */
+   Turning it off deletes everything sent under that id, and forgets the id. Each phone has
+   an id of its own, so each phone does this for itself: the one it was turned off on at once,
+   any other once the answer has reached it (researchSettle), and one with no connection when
+   it has one. The id is forgotten only after the server has answered. */
 
 const RCID_KEY='oh_research_cid';
 /* The answer is a decision, {v:'yes'|'no', at} (SYNC_DECISIONS, data/sync.js): the later
@@ -41,17 +44,23 @@ function researchPayload(){
   });
   return items;
 }
+/* The answer is no and this phone still has an id: what was sent under it is deleted. */
+const researchOff=()=>{const r=researchRec();return r?r.v==='no':(ST.settings&&ST.settings.research)===false};
+async function researchSettle(){
+  if(!researchOff())return;
+  const c=researchCid(false); if(!c)return;
+  try{const r=await rFetch('DELETE','',{cid:c});if(!r||!r.ok)return}catch(e){return}
+  try{localStorage.removeItem(RCID_KEY)}catch(e){}
+}
 async function researchSend(force){
-  if(!researchOn())return;
+  if(!researchOn())return researchSettle();
   const last=ST.settings.researchSent;
   if(!force&&last&&dayGap(last,today())<7)return;
   try{await rFetch('POST','',{cid:researchCid(true),items:researchPayload()});ST.settings.researchSent=today();save()}catch(e){}
 }
 async function researchRevoke(){
-  const c=researchCid(false);
   ST.settings.research={v:'no',at:stampAt()};ST.settings.researchSent=null;save();
-  if(c){try{await rFetch('DELETE','',{cid:c})}catch(e){}}
-  try{localStorage.removeItem(RCID_KEY)}catch(e){}
+  await researchSettle();
 }
 const RPOOL={};
 async function researchPool(id){
@@ -68,7 +77,7 @@ function researchSheet(){
   sheet('<h3>'+esc(tr('Спільні закономірності'))+'</h3>'+
     '<p class="sm" style="margin:0;color:var(--fg-2)">'+esc(tr('Добровільно. Твої закономірності по добавках і своїх позначках — анонімно — додаються до спільних, і ти бачиш, що помічали інші люди з тим самим.'))+'</p>'+
     '<div class="rlist">'+
-      '<div><b>'+esc(tr('Що надсилається'))+'</b><span>'+esc(tr('Раз на тиждень: назва позначки та середні значення сну, енергії, тренувань, крепатури й темпу ваги — з нею і без неї. Ті самі цифри, що на екрані «Закономірності».'))+'</span></div>'+
+      '<div><b>'+esc(tr('Що надсилається'))+'</b><span>'+esc(t('supp.rs.sends'))+'</span></div>'+
       '<div><b>'+esc(tr('Що не надсилається'))+'</b><span>'+esc(tr('Дні й дати, акаунт, пошта, імʼя, вік, вага, їжа, тренування, дози.'))+'</span></div>'+
       '<div><b>'+esc(tr('Як анонімно'))+'</b><span>'+esc(tr('Під випадковим кодом, що живе лише на цьому телефоні, без входу в акаунт. Спільне показується, лише коли за назвою щонайменше 30 людей.'))+'</span></div>'+
       '<div><b>'+esc(tr('Як прочитати'))+'</b><span>'+esc(tr('«У людей, що позначали X, сон у середньому такий-то» — не «X покращує сон»: хто щось приймає, часто міняє водночас і їжу, і сон, і тренування.'))+'</span></div>'+

@@ -134,16 +134,21 @@ let BODYN=0, SELG=null, BODYPICK=null;
    guess that the answer was behind the other tab. The side showing more of
    what is lit opens; a tie keeps the front. */
 function bodyBestSide(fig,w){
-  let f=0,b=0;
+  let f=0,b=0; const lit={};
   ['f','b'].forEach(function(side){
     Object.keys(fig[side]||{}).forEach(function(id){
-      const g=BODY_OF[bodyBase(id)]; if(!g)return;
-      const v=w[g]; if(!v)return;
-      const n=typeof v==='object'?1:Math.abs(+v||0);
+      /* One drawn shape can serve two groups (the rear deltoid is rdelt and
+         sdelt, the glute glutes and abduct): the strongest one counts. Read as
+         one name it matched nothing, and a glute or a rear delt alone opened
+         on a front with nothing lit. */
+      let n=0; bodyGroups(id).forEach(function(g){
+        const v=w[g]; if(!v)return; lit[side]=1; n=Math.max(n,Math.abs(+v||0))});
       if(side==='f')f+=n; else b+=n;
     });
   });
-  return b>f?'b':'f';
+  /* A named band or state ('mev', 'hurt') has no number to weigh: it moves the
+     map to the back only when the front shows nothing at all. */
+  return b>f||(!lit.f&&lit.b)?'b':'f';
 }
 function bodyMap(weights,o){
   o=o||{};
@@ -152,8 +157,13 @@ function bodyMap(weights,o){
   /* One group can be singled out — the muscle opened under the volume chart —
      and is outlined wherever it is drawn. */
   SELG=o.sel||null; BODYPICK=o.pick||null;
-  const f0=bodyFig(fig,'f',w), b0=bodyFig(fig,'b',w);
+  /* o.place: where the map stands (BODY_PLACES, ui/body-figure.js). There the sculpted figure takes the drawing's
+     place once its file has loaded, with the same muscle singled out and the same taps. */
+  const plate=function(s){return function(){SELG=o.sel||null; BODYPICK=o.pick||null; const h=bplFig(s,w); SELG=null; BODYPICK=null; return h}};
+  const draw=(s,now)=>bodyPlaceOn(o.place)&&fig===bodyData()?bplOr(bplKind(w),now,plate(s)):now;
+  const fv=bodyFig(fig,'f',w), bv=bodyFig(fig,'b',w);
   SELG=null; BODYPICK=null;
+  const f0=draw('f',fv), b0=draw('b',bv);
   /* With a pick handler every muscle is a button: a tap opens that group. */
   return'<div class="bm'+(o.cls?' '+o.cls:'')+(o.pick?' pick':'')+'" id="'+id+'" data-side="'+side+'"'+
     /* A picking map is a group VoiceOver can find and name (audit D14). */

@@ -441,13 +441,15 @@ function writtenDays(src){
 function programDays(id,focus,per){
   const src=progSource(id,focus,per); if(!src)return[];
   const days=writtenDays(src);
-  return per&&per!==days.length?rebuildDays(days,per).days:days;
+  return per&&per!==days.length?rebuildDays(days,per,progFull(src)).days:days;
 }
+/* Full body stays full body on four and five days (fullBodyDays); a focus week keeps its own rules. */
+const progFull=src=>src.base==='fb3'&&!src.focus;
 /* The same with the account of what the rebuild did. */
 function programPlan(id,focus,per){
   const p=progById(id); if(!p)return null;
-  const days=writtenDays(progSource(id,focus,per||p.per));
-  return rebuildDays(days,per||days.length);
+  const src=progSource(id,focus,per||p.per), days=writtenDays(src);
+  return rebuildDays(days,per||days.length,progFull(src));
 }
 /* A program as a working plan: same object the builder makes, so the engine
    takes it from here. The length comes from the ramp forecast, not a guess. */

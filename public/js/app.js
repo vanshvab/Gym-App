@@ -35,6 +35,8 @@ function viewFor(cur,ob){
     if(cur.screen==='recipe')return viewRecipe();
     if(cur.screen==='mealedit')return viewMealEdit();
     if(cur.screen==='water')return viewWater();
+    if(cur.screen==='weekAn')return viewWeekAn(cur.params);   // the week's analysis, on Strategy (ui/screen-week-an.js)
+    if(cur.screen==='checkin')return viewCheckin(cur.params);   // weight, tape, photos (ui/screen-checkin.js)
     if(cur.screen==='cafmore')return viewCafMore();   // every caffeine source (ui/screen-supps.js, Ivan 20 Dec)
     if(cur.screen==='phase')return viewPhase();
     if(cur.screen==='acts')return viewActs();
@@ -45,6 +47,7 @@ function viewFor(cur,ob){
     if(cur.screen==='planPick')return viewPlanPick(cur.params);
     if(cur.screen==='planLook')return viewPlanLook(cur.params);
     if(cur.screen==='strategy')return viewStrategy();
+    if(cur.screen==='foodAn')return viewFoodAn(cur.params);   // a tile of Food › Analytics opened (ui/screen-food-an.js)
     if(cur.screen==='suppOwn')return viewSuppOwn(cur.params);
     if(cur.screen==='progImport')return viewProgImport();
     if(cur.screen==='history')return viewHistory();
@@ -54,6 +57,12 @@ function viewFor(cur,ob){
     if(cur.screen==='cycle')return viewCycle(cur.params);       // the whole cycle (ui/screen-cycle.js)
     if(cur.screen==='weeklyArchive')return viewWeeklyArchive();
     if(cur.screen==='stats')return viewStats(cur.params);
+    /* the monthly recap (ui/screen-recap.js) */
+    if(cur.screen==='recap')return viewRecap(cur.params);
+    if(cur.screen==='recapList')return viewRecapList();
+    if(cur.screen==='recapNums')return viewRecapNums(cur.params);
+    if(cur.screen==='recapPhotos')return viewRecapPhotos(cur.params);
+    if(cur.screen==='recapShare')return viewRecapShare(cur.params);
     if(cur.screen==='mesoDraft')return viewDraft();
     if(cur.screen==='planPrio')return viewPlanPrio(cur.params);   // priority muscles of a plan (ui/plan-prio-screen.js)
     if(cur.screen==='body')return viewBody();
@@ -112,12 +121,22 @@ function viewFor(cur,ob){
     if(cur.screen==='setApp')return viewSetApp();
     if(cur.screen==='setNotif')return viewSetNotif();
     if(cur.screen==='setId')return viewSetId();
+    /* the first run's last screen and the sign-in it leads to (ui/screen-onboard-start.js) */
+    if(cur.screen==='fsdone')return viewFsDone(cur.params.id);
+    if(cur.screen==='fsauth')return viewFsAuth(cur.params.id);
     /* Settings › Access and privacy (ui/screen-access.js) */
     if(cur.screen==='access')return viewAccess();
     if(cur.screen==='accAi')return viewAccAi();
     if(cur.screen==='accDet')return viewAccDet(cur.params);
     if(cur.screen==='connect')return viewConnect();
     if(cur.screen==='dataio')return viewDataIo();
+    /* my gyms (ui/screen-gyms.js) */
+    if(cur.screen==='gyms')return viewGyms();
+    if(cur.screen==='gymSet')return viewGymSet(cur.params);
+    if(cur.screen==='gymName')return viewGymName(cur.params);
+    if(cur.screen==='gymPic')return viewGymPic(cur.params);
+    if(cur.screen==='gymMiss')return viewGymMiss(cur.params);
+    if(cur.screen==='gymCat')return viewGymCat(cur.params);
     if(cur.screen==='tabsc')return viewTabsc();                // Settings → Tab shortcuts (ui/tabs.js)
     /* A screen name nothing answers to. It used to return an empty string,
        which drew a blank page: no title, no message, no back — only the tab
@@ -131,6 +150,7 @@ function viewFor(cur,ob){
   /* A tab's own page: the registry (ui/tabs.js). An unknown TAB is More. */
   return (tabOf(TAB)||tabOf('me')).root();
 }
+let STRIPX=[];            // the sideways place of each level's strips, by id, while another screen lies over it
 let NAVDEPTH=0, BGOWED=false, BGT=0, BGNOW=false, DRAWDAY='';
 function render(){
   BGOWED=false;          // any redraw pays one owed from the background (renderBg, below)
@@ -140,6 +160,10 @@ function render(){
   if(typeof swrClose==='function')swrClose();
   const cur=NAV.length?NAV[NAV.length-1]:null;
   const was=SCREEN, now=cur?cur.screen:null;
+  /* A screen opened over this one and closed again comes back to the same strips, as it does to the same scroll (Ivan,
+     22 Dec, the Analytics tiles of Food): kept per level of the stack, read before the transition takes the page away. */
+  if(TAB===SCREENTAB&&NAV.length>NAVDEPTH){
+    const x={};V().querySelectorAll('[id]').forEach(e=>{if(e.scrollLeft>0)x[e.id]=e.scrollLeft});STRIPX[NAVDEPTH]={tab:TAB,screen:was,x:x}}
   /* Arriving somewhere new slides from where the person went (ui/transition.js):
      the visible part of the page being left, and its header, are kept live to
      slide away. First, before anything here retitles the header. A redraw of
@@ -172,9 +196,7 @@ function render(){
   const inv=typeof invShown==='function'&&invShown();   // an invitation is up: no bar, no tabs (ui/crew-look.js)
   let title='OVERHUMAN',sub='—';
   /* "із", not "з": the bar sets its subtitle in capitals, where З reads as a 3. */
-  /* The third step is "what is trained" and every screen under it; "how it
-     is run" is the fourth, and has no step of its own in onboardStep(). */
-  if(ob)sub='Крок '+(OBSTEPS.indexOf(now==='run'?'run':ob)+1)+' із '+OBSTEPS.length;
+  if(ob)sub='—';                                // the first run has no bar: its screens carry their own
   /* A plan run without a block has no "out of": its weeks are not counted
      towards an end. */
   else if(m){const w=viewWeek(m);sub=m.name+' · '+(mesoFinished(m)?'Блок завершено':
@@ -187,8 +209,8 @@ function render(){
   /* The bar is the Training tab's own header, not chrome over every screen.
      Every other screen names itself in its first line, and a second, global
      title above it cost ~120px of a phone screen to repeat the block name.
-     The first run keeps only its step counter: the wordmark is on the page. */
-  const showBar=!inv&&!(typeof ageBlocked==='function'&&ageBlocked())&&(ob||(!cur&&TAB==='train')||(cur&&(cur.screen==='log'||cur.screen==='finish')));
+     The first run has none: the wordmark and the steps are on its pages. */
+  const showBar=!inv&&!(typeof ageBlocked==='function'&&ageBlocked())&&!ob&&((!cur&&TAB==='train')||(cur&&(cur.screen==='log'||cur.screen==='finish')));
   const bar=$('.appbar'), bt=$('#barTitle');
   if(bar&&bar.classList)bar.classList.toggle('hide',!showBar);
   /* The logger's totals ride in the app bar as its second row (logBarHtml). */
@@ -212,6 +234,7 @@ function render(){
      inside it is tapped. Kept by id, for a redraw of the same screen only. */
   const keepX={};
   if(now===was&&TAB===SCREENTAB)V().querySelectorAll('[id]').forEach(e=>{if(e.scrollLeft>0)keepX[e.id]=e.scrollLeft});
+  else if(TAB===SCREENTAB&&NAV.length<NAVDEPTH){const k=STRIPX[NAV.length];if(k&&k.tab===TAB&&k.screen===now)Object.assign(keepX,k.x)}   // back: the strips as they were left
   /* The search's results scroll in a box of their own: a redraw of the same
      search keeps it (ui/screen-search.js, Ivan 14 Dec). */
   const keepS=(now===was&&now==='search'&&NAV.length===NAVDEPTH&&typeof searchKeep==='function')?searchKeep():null;
@@ -246,6 +269,7 @@ function render(){
   try{postAfterRender()}catch(e){}   // the post screen's comment field keeps what is typed (ui/screen-crew.js)
   try{chatFit()}catch(e){}
   try{plansAfterRender(now)}catch(e){}  // the folder name form keeps what is typed (ui/screen-plans.js)
+  try{gymsAfterRender(now)}catch(e){}   // my gyms: the cards' place, the name form (ui/screen-gyms.js)
   try{bpCamSync(now)}catch(e){}       // the camera runs only on its own screen
   camGuard();                         // and any camera whose element is gone is off (ui/camera.js)
   try{kitFit()}catch(e){}
@@ -380,7 +404,7 @@ load();ploadPrivate();applyTheme();
    normalizeFood(). */
 try{normalizeFood()}catch(e){}
 /* A phase planned for a later day begins on its day (domain/nutrition.js phaseDue). */
-try{if(phaseDue())save()}catch(e){}
+try{const aged=phaseAgeCheck();if(phaseDue()||aged)save()}catch(e){}
 try{if(normalizeLandmarks())save()}catch(e){}
 try{if(normalizeLearn())save()}catch(e){}
 try{if(normalizeDeload())save()}catch(e){}
@@ -491,7 +515,7 @@ if('serviceWorker' in navigator){
    "Today, 15 December" with the 15th's totals while "+ Add food" logged to the 16th (audit TRK-7).
    Nobody tapped, so it is renderBg(): a field being typed in keeps its text. */
 function resumeDay(){
-  try{if(phaseDue()){save();renderBg();return}}catch(e){}
+  try{const aged=phaseAgeCheck();if(phaseDue()||aged){save();renderBg();return}}catch(e){}
   if(DRAWDAY&&today()!==DRAWDAY)renderBg();
 }
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('visibilitychange',function(){

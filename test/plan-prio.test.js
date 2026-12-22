@@ -111,6 +111,10 @@ function ok(c,m){if(!c)throw new Error(m)}
       await P.page.click('.prio-in .k-row');await P.page.waitForTimeout(300);
       await ev(()=>TAP('Chest'));
       const r=await ev(()=>ROWS());is([r.Chest.slice(0,3),r.Back.slice(0,3),r.Triceps.slice(0,3)],[[true,10,14],[false,11,6],[false,5,4]]);
+      /* The day with no chest gets a movement of three sets: it is longer, and the screen says so. Quads grow by nothing here: silence. */
+      const say=()=>ev(()=>(/Some workouts get longer, by up to about \d+ min\./.exec(document.querySelector('#view').innerText)||[''])[0]);
+      ok(await say(),'longer sessions are not mentioned');
+      await ev(()=>{TAP('Chest');TAP('Quads')});is(await say(),'','no day gets longer');await ev(()=>{TAP('Quads');TAP('Chest')});
       await P.page.click('#priosave');await P.page.waitForTimeout(300);
       const a=await ev(id=>{const m=ST.mesos.find(x=>x.id===id);return{s:JSON.stringify(ST.sessions),w:[1,2,3,4].map(w=>CNTM(m,w)),mv:m.days.map(d=>d.slots.filter(s=>!s.pa).map(s=>s.exId)),pa:m.days.map(d=>d.slots.filter(s=>s.pa).map(s=>s.ws))}},id);
       is(a.s,was.s,'the logged sessions');is(a.w.slice(0,3),was.w.slice(0,3),'weeks 1–3');
@@ -161,8 +165,8 @@ function ok(c,m){if(!c)throw new Error(m)}
     /* ---------- what follows from it, and only from it ---------- */
     await t('after a workout a held muscle gets no added set; the priority does; with no choice both do',async()=>{
       const r=await ev(()=>{
-        const days=()=>[{name:'A',slots:[{exId:'s_bench_press',sets:3,repLow:8,repHigh:12},{exId:'s_barbell_row',sets:3,repLow:8,repHigh:12}]}];
-        const run=prio=>{
+        let more=0;const days=()=>[{name:'A',slots:[{exId:'s_bench_press',sets:3,repLow:8,repHigh:12},{exId:'s_barbell_row',sets:3,repLow:8,repHigh:12}]}].concat(more?[{name:'B',slots:[{exId:'s_barbell_row',sets:more,repLow:8,repHigh:12}]}]:[]);
+        const run=(prio,n)=>{more=n;
           const m=newMeso({name:'T',weeks:5,days:days(),prio});ST.mesos.push(m);
           const ses=(w,n)=>({id:m.id+w,mesoId:m.id,week:w,dayIdx:0,date:addDays(today(),-7+w),fb:{chest:{sore:0,pump:0},back:{sore:0,pump:0}},
             entries:['s_bench_press','s_barbell_row'].map(x=>({exId:x,sets:[1,2,3].map(()=>({w:60,reps:n,rir:2,done:true}))}))});
@@ -170,10 +174,12 @@ function ok(c,m){if(!c)throw new Error(m)}
           const o={};applyFeedback(m,b).forEach(x=>o[x.k]=[x.d>0,x.why]);
           ST.sessions=ST.sessions.filter(s=>s.mesoId!==m.id);ST.mesos.pop();return o;
         };
-        return{none:run(),p:run({v:['chest'],at:5,was:{}})};
+        return{none:run(null,3),p:run({v:['chest'],at:5,was:{}},3),low:run({v:['chest'],at:5,was:{}},0)};
       });
       is([r.none.chest[0],r.none.back[0]],[true,true],'no choice: '+JSON.stringify(r.none));
       is([r.p.chest[0],r.p.back],[true,[false,'held']]);
+      /* back is at its maintenance above, 3 + 3 = 6 sets a week (S21); at 3 it is under it */
+      is(r.low.back[0],true,'three sets a week, under maintenance');
     });
     await t('no choice, no trace: a new plan carries no priority field',async()=>{
       is(await ev(()=>{const m=newMeso({name:'T',weeks:4,days:[{name:'A',slots:[{exId:'s_bench_press',sets:3}]}]});return['prio' in m,'pr' in m.days[0],'pa' in m.days[0].slots[0]]}),[false,false,false]);

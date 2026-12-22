@@ -17,7 +17,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js',
   'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/food.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
-  'domain/activities.js','domain/stations.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/coach.js','domain/swap.js','domain/recovery.js',
+  'domain/activities.js','domain/stations.js','domain/gyms.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/coach.js','domain/swap.js','domain/recovery.js',
   'domain/week-flow.js','domain/soreness.js','domain/thresholds.js','domain/train-load.js',
   'domain/deload.js','domain/deload-signal.js','domain/learn.js','domain/learn-obs.js','domain/muscle-rest.js','domain/day-ready.js'];
 
@@ -270,7 +270,7 @@ t('"Not now" is a decision with at: silent until one more movement is held lower
 t('the "Not now" travels: decisions on every sync path, the newer one wins a merge',()=>{
   const src=fs.readFileSync(path.join(ROOT,'data','sync.js'),'utf8');
   const line=re=>{const m=src.match(re);if(!m)throw new Error('sync.js changed: '+re);return m[0]};
-  const body=line(/^const syncRec=.*$/m)+'\n'+line(/^const syncAt=.*$/m)+'\n'+line(/^const syncPath=.*$/m)+'\n'+
+  const body=line(/^const syncRec=.*$/m)+'\n'+line(/^const syncAt=.*$/m)+'\n'+line(/^const syncPath=.*$/m)+'\n'+line(/^const syncCycHere=.*$/m)+'\n'+
     src.slice(src.indexOf('const SYNC_DECISIONS='),src.indexOf('/* ---------- what was deleted'));
   const S2=new Function('CL',body+';return{syncKeepDecisions}')(()=>({rev:1}));
   const mine={learn:{on:true,dec:{'deload:b:3':{choice:'reject',down:3,at:500}}}};

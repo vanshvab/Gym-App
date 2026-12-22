@@ -43,6 +43,7 @@ strings('imp',{
   why_consent:  ['AI reading is switched off. Turn it on in Settings → Private, or build the plan by hand.','Читання з AI вимкнено. Увімкни його в «Налаштування» → «Приватне» або склади план вручну.'],
   why_refused:  ['The reader refused this document. Try a screenshot of the program pages, or build the plan by hand.','Читання цього документа відхилено. Спробуй скриншот сторінок із програмою або склади план вручну.'],
   readingParts: ['A long document is read in parts, a few at a time. It can take a couple of minutes.','Довгий документ читаю частинами, по кілька одразу. Це може тривати кілька хвилин.'],
+  myoNote:['Myo-reps become a note on: {names}. The app runs them only on small exercises.','Майо-повтори стануть нотаткою: {names}. Застосунок веде їх лише в малих вправах.'],
   unreadTitle:  ['Not read — check these pages yourself','Не прочитано — переглянь ці сторінки'],
   unreadPages:  ['Pages {from}–{to}: the reader could not make them out','Сторінки {from}–{to}: не вдалося розібрати'],
   unreadPage:   ['Page {n}: the reader could not make it out','Сторінка {n}: не вдалося розібрати'],

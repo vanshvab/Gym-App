@@ -103,6 +103,7 @@ const EXPLAIN_RULES={
   failtoomuch:{key:1,why:'coach.failtoomuchWhy',do:['coach.failtoomuchDo1','coach.failtoomuchDo2']},
   rirlow:{key:1,why:'coach.rirlowWhy',do:['coach.rirlowDo1','coach.rirlowDo2']},
   undermev:{key:1,why:'coach.undermevWhy',do:['coach.undermevDo1','coach.undermevDo2','coach.undermevDo3']},
+  underhold:{key:1,why:'coach.underholdWhy',do:['coach.underholdDo1']},
   strdown:{key:1,why:'coach.strdownWhy',do:['coach.strdownDo1','coach.strdownDo2','coach.strdownDo3']},
   flat:{key:1,why:'coach.flatWhy',do:['coach.flatDo1','coach.flatDo2','coach.flatDo3']},
   cutslow:{key:1,why:'coach.cutslowWhy',do:['coach.paceLowerDo','coach.cutslowDo2','coach.paceNextDo']},
@@ -126,6 +127,6 @@ function explainable(note){
 }
 function explainTemplate(note){
   const r=note&&EXPLAIN_RULES[note.code]; if(!r)return null;
-  const w=r.key?k=>t(k):k=>k;
+  const w=k=>r.key||/^coach\./.test(k)?t(k):k;
   return{why:w(r.why),do:r.do.slice(0,3).map(w)};
 }

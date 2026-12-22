@@ -35,23 +35,23 @@
    the point of the movement: those are flagged rather than removed, because
    removing everything that touches a shoulder leaves almost no upper body. */
 const INJURY_AREAS={
-  neckA:   {n:'Шия',            pri:['neck','neckflex'],              near:['traps','sdelt']},
+  neckA:   {get n(){return t('avoid.area.neckA')}, pri:['neck','neckflex'],              near:['traps','sdelt']},
   /* [GUIDE]'s own example: a pinch between the shoulder blades after shrugs
      with bad form. The catalogue has no rhomboid of its own, so this is the
      traps and the back together, and the file says so rather than implying a
      precision it does not have. */
-  scap:    {n:'Між лопатками',  pri:['traps','back'],                 near:['rdelt','erectors','biceps']},
-  shoulder:{n:'Плече',          pri:['sdelt','fdelt','rdelt','cuff'], near:['chest','traps','triceps']},
-  chestA:  {n:'Груди, ребра',   pri:['chest'],                        near:['fdelt','triceps','abs']},
-  elbow:   {n:'Лікоть',         pri:['triceps','biceps'],             near:['chest','back','forearm']},
-  wrist:   {n:'Запʼясток, кисть',pri:['forearm'],                     near:['biceps','triceps','chest','back']},
-  back:    {n:'Поперек',        pri:['erectors'],                     near:['back','glutes','hams','quads']},
-  absA:    {n:'Прес, пахвина',  pri:['abs','obliques','adduct'],      near:['erectors','glutes','quads']},
-  hip:     {n:'Таз',            pri:['glutes','abduct','adduct'],     near:['hams','quads','erectors']},
-  knee:    {n:'Коліно',         pri:['quads'],                        near:['hams','glutes','calves']},
-  ham:     {n:'Задня стегна',   pri:['hams'],                         near:['glutes','erectors','calves']},
-  calfA:   {n:'Литка, ахілл',   pri:['calves'],                       near:['hams','quads','tibialis']},
-  ankle:   {n:'Гомілковостоп',  pri:['calves','tibialis'],            near:['quads','hams','glutes']}
+  scap:    {get n(){return t('avoid.area.scap')}, pri:['traps','back'],                 near:['rdelt','erectors','biceps']},
+  shoulder:{get n(){return t('avoid.area.shoulder')}, pri:['sdelt','fdelt','rdelt','cuff'], near:['chest','traps','triceps']},
+  chestA:  {get n(){return t('avoid.area.chestA')}, pri:['chest'],                        near:['fdelt','triceps','abs']},
+  elbow:   {get n(){return t('avoid.area.elbow')}, pri:['triceps','biceps'],             near:['chest','back','forearm']},
+  wrist:   {get n(){return t('avoid.area.wrist')}, pri:['forearm'],                     near:['biceps','triceps','chest','back']},
+  back:    {get n(){return t('avoid.area.back')}, pri:['erectors'],                     near:['back','glutes','hams','quads']},
+  absA:    {get n(){return t('avoid.area.absA')}, pri:['abs','obliques','adduct'],      near:['erectors','glutes','quads']},
+  hip:     {get n(){return t('avoid.area.hip')}, pri:['glutes','abduct','adduct'],     near:['hams','quads','erectors']},
+  knee:    {get n(){return t('avoid.area.knee')}, pri:['quads'],                        near:['hams','glutes','calves']},
+  ham:     {get n(){return t('avoid.area.ham')}, pri:['hams'],                         near:['glutes','erectors','calves']},
+  calfA:   {get n(){return t('avoid.area.calfA')}, pri:['calves'],                       near:['hams','quads','tibialis']},
+  ankle:   {get n(){return t('avoid.area.ankle')}, pri:['calves','tibialis'],            near:['quads','hams','glutes']}
 };
 
 /* ---------- a limb out of action ----------
@@ -74,9 +74,9 @@ const INJURY_AREAS={
    The proper fix is a per-movement record of what a movement REQUIRES, for
    all 428 — the same size of job as adding joints, and it is in BACKLOG.md. */
 const LIMB_OUT={
-  arm:{n:'Рука',  mus:['biceps','triceps','forearm','sdelt','fdelt','rdelt','cuff','chest','back','traps','neck','neckflex'],
+  arm:{get n(){return t('avoid.limb.arm')}, mus:['biceps','triceps','forearm','sdelt','fdelt','rdelt','cuff','chest','back','traps','neck','neckflex'],
        eq:['barbell','dumbbell','kettlebell','cable','plate','smith','band']},
-  leg:{n:'Нога',  mus:['quads','hams','glutes','calves','tibialis','abduct','adduct'],
+  leg:{get n(){return t('avoid.limb.leg')}, mus:['quads','hams','glutes','calves','tibialis','abduct','adduct'],
        eq:['barbell','smith','plate']}
 };
 const limbsOut=()=>{const p=ST.profile;if(!p.limb)p.limb=[];return p.limb};
@@ -97,17 +97,24 @@ const limbsOut=()=>{const p=ST.profile;if(!p.limb)p.limb=[];return p.limb};
 const GYM_DEFAULTS={eq:{},no:[],asked:false};
 /* `have` is the answer to "what stands in your gym", a list of station ids (domain/stations.js). null means it was
    never asked, which blocks nothing; [] is an answer too — "nothing" — and blocks everything that needs a station. */
-function gymState(){
-  const g=ST.profile&&ST.profile.gym;
-  if(!g)return{eq:{},no:[],asked:false,have:null};
-  return{eq:g.eq||{},no:g.no||[],asked:!!g.asked,have:Array.isArray(g.have)?g.have:null};
+/* One gym's equipment, the current one unless another is named. 'main' lives here, in ST.profile.gym, as it always did;
+   every other gym in ST.profile.gyms (domain/gyms.js). `lack`: the things marked missing, null before anyone marked one. */
+const gymRaw=id=>id==='main'?ST.profile&&ST.profile.gym:((ST.profile&&ST.profile.gyms)||{})[id];
+const gymIdOf=id=>id||(typeof gymNow==='function'?gymNow():'main');
+function gymState(id){
+  const g=gymRaw(gymIdOf(id));
+  if(!g)return{eq:{},no:[],asked:false,have:null,lack:null,own:[]};
+  return{eq:g.eq||{},no:g.no||[],asked:!!g.asked,have:Array.isArray(g.have)?g.have:null,
+    lack:Array.isArray(g.lack)?g.lack:null,own:Array.isArray(g.own)?g.own:[],bar:g.bar,plates:g.plates};
 }
-function gymEdit(){
-  const p=ST.profile;
-  if(!p.gym)p.gym={eq:{},no:[],asked:false};
-  if(!p.gym.eq)p.gym.eq={};
-  if(!p.gym.no)p.gym.no=[];
-  return p.gym;
+function gymEdit(id){
+  const p=ST.profile, k=gymIdOf(id), other=k!=='main'&&p.gyms&&p.gyms[k];
+  if(!other&&!p.gym)p.gym={eq:{},no:[],asked:false};
+  const g=other||p.gym;
+  if(!g.eq)g.eq={};
+  if(!g.no)g.no=[];
+  if(other)g.at=stampAt();               // one decision, merged whole
+  return g;
 }
 /* Reading what hurts does not record that nothing does. Same reason as the
    gym record above: opening the profile wrote an empty list into the state
@@ -123,10 +130,10 @@ function injuriesEdit(){
    torn that wants it left alone and the neighbours treated carefully, and a
    limb that is simply not available. */
 const INJURY_HOW={
-  tweak:{n:'Защемило, потягнуло',  d:'Обійду те, що навантажує цю ділянку напряму.'},
-  tear: {n:'Надрив, розтягнення', d:'Обійду і її, і те, що тягне поруч. Повертати навантаження — поступово і не за порадою застосунку.'},
-  out:  {n:'Кінцівка не робоча',  d:'Гіпс, перелом, нога підвернута так, що не стати. Лишиться те, що можна робити рештою тіла.'},
-  dx:   {n:'Є діагноз від лікаря',d:'Запишу, що сказав лікар, і триматиму це перед очима. Тлумачити діагноз і вирішувати, коли обмеження знімати, застосунок не буде.'}
+  tweak:{get n(){return t('avoid.how.tweak')}, get d(){return t('avoid.how.tweakD')}},
+  tear: {get n(){return t('avoid.how.tear')}, get d(){return t('avoid.how.tearD')}},
+  out:  {get n(){return t('avoid.how.out')}, get d(){return t('avoid.how.outD')}},
+  dx:   {get n(){return t('avoid.how.dx')}, get d(){return t('avoid.how.dxD')}}
 };
 
 /* ---------- a diagnosis someone was given ----------
@@ -150,11 +157,12 @@ const hasClinicalNote=()=>injuries().some(x=>x.clinic&&x.dx);
 
 /* Equipment classes. Absent from the map means "I have it": a new lifter has
    answered nothing and should not find half the catalogue missing. */
+/* [key, name]: the name is read in the reader's language when it is drawn (data/strings/avoid.js). */
 const EQ_CLASSES=[
-  ['barbell','Штанга'],['dumbbell','Гантелі'],['machine','Тренажери'],
-  ['cable','Блоки'],['smith','Сміт'],['plate','Диски'],
-  ['kettlebell','Гирі'],['band','Гуми'],['bodyweight','Своя вага']
-];
+  ['barbell','avoid.eq.barbell'],['dumbbell','avoid.eq.dumbbell'],['machine','avoid.eq.machine'],
+  ['cable','avoid.eq.cable'],['smith','avoid.eq.smith'],['plate','avoid.eq.plate'],
+  ['kettlebell','avoid.eq.kettlebell'],['band','avoid.eq.band'],['bodyweight','avoid.eq.bodyweight']
+].map(x=>Object.defineProperty([x[0]],1,{get(){return t(x[1])},enumerable:true}));
 const hasEq=k=>gymState().eq[k]!==false;
 
 /* ---------- is this movement available ----------
@@ -166,8 +174,8 @@ function exBlocked(exId){
   if(!hasEq(e.eq))return{why:'eq',eq:e.eq};
   /* The stations the gym has (T44): a movement is out when it needs one that is not there. `station` is the first
      missing one, so the screen can say which. */
-  if(g.have){
-    const miss=stationsMissing(e,g.have);
+  if(g.have||g.lack){
+    const miss=gymNeedMiss(e,g);
     if(miss.length)return{why:'station',station:miss[0],stations:miss};
   }
   const all=(e.pri||[]).concat(e.sec||[]);
@@ -364,11 +372,11 @@ const planNeedsFixing=days=>fixPlan(days).notes.length;
    A limb going out of action files one of these by itself, because the
    person already told us the date. Everything else is theirs to add. */
 const EVENT_KINDS={
-  move:  'Рухаюсь значно менше або більше',
-  trip:  'Відпустка, відрядження',
-  ill:   'Хвороба',
-  work:  'Змінилась робота чи дорога на неї',
-  other: 'Інше, що змінило звичайний день'
+  get move(){return t('avoid.ev.move')},
+  get trip(){return t('avoid.ev.trip')},
+  get ill(){return t('avoid.ev.ill')},
+  get work(){return t('avoid.ev.work')},
+  get other(){return t('avoid.ev.other')}
 };
 function lifeEvents(){const p=ST.profile;if(!p.events)p.events=[];return p.events}
 function addEvent(kind,date,note){

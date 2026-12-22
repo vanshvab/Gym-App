@@ -161,7 +161,7 @@ function weeklyLiftsHTML(f){
   if(!f.lifts.length)return wkNone(title);
   return uiList(f.lifts.map(x=>{
     const s=weeklyLiftState(x), cls=s==='up'?'ok':(s==='down'?'bad':'');
-    return uiRow({pic:exPic(exById(x.ex),32),label:esc(exTitle(x.ex)),sub:'<span class="wk-'+cls+'">'+esc(t(WEEKLY_LIFT[s]))+'</span>',raw:true,
+    return uiRow({pic:exPic(exById(x.ex),32,{place:'report'}),label:esc(exTitle(x.ex)),sub:'<span class="wk-'+cls+'">'+esc(t(WEEKLY_LIFT[s]))+'</span>',raw:true,
       end:wkNum(t('weekly.e1rm',{a:x.prev,b:x.now}))});
   }).concat([uiRow({label:esc(t('weekly.liftsNote')),raw:true,cls:'wk-wrap wk-note'})]),title);
 }
@@ -201,7 +201,7 @@ function weeklyDecHTML(f,decs){
     if(d.kind!=='kcal')d.items.forEach(x=>{
       const v=f.volume.find(y=>y.m===x.m)||{};
       /* MEV / MRV get their (i) where they are read (audit U22). */
-      rows.push(uiRow({label:esc(tr(mn(x.m))),sub:abbrMark(esc(t(d.kind==='setsUp'?'weekly.decItemUp':'weekly.decItemDown',{v:v.v,mev:v.mev,mrv:v.mrv}))),raw:true,
+      rows.push(uiRow({label:esc(tr(mn(x.m))),sub:abbrMark(esc(d.kind==='setsUp'&&v.hold!=null?t('prio.weekHold',{v:v.v,n:v.hold}):t(d.kind==='setsUp'?'weekly.decItemUp':'weekly.decItemDown',{v:v.v,mev:v.mev,mrv:v.mrv}))),raw:true,
         end:wkNum(t('weekly.decSets',{was:x.was,to:x.to})),cls:'wk-wrap'}));   // wraps, so the (i) is never cut off
     });
     const act=done

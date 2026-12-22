@@ -198,7 +198,7 @@ const DIET_PRESETS={  // @source S141
       why:[{t:'Це темп Ніппарда для початківців: 1–2% ваги на місяць. Досвідченому атлетові він лишає жир, який потім доведеться зрізати.',src:['nippardBulk','mfBulk']}]}
   ],
   maintain:[
-    {id:'hold',lo:0,hi:0.1,pct:0,weeks:null,rec:true,n:'Підтримка',
+    {id:'hold',lo:0,hi:0.1,pct:0,weeks:null,rec:true,get n(){return t('food.kind_maintain')},
       cost:'Вага тримається в межах 0,1% на тиждень у будь-який бік. Ріст можливий, але повільніший, ніж у профіциті.',
       why:[{t:'Менше за 0,1% на тиждень у таблицях MacroFactor уже не рахується ні набором, ні сушкою.',src:['mfBulk','mfCut']}]}
   ],
@@ -221,7 +221,7 @@ const DIET_PRESETS={  // @source S141
   ]
 };
 const DIET_KINDS=['bulk','maintain','cut'];
-const DIET_KIND_N={bulk:'Маса',maintain:'Підтримка',cut:'Сушка'};
+const DIET_KIND_N={get bulk(){return t('food.kind_bulk')},get maintain(){return t('food.kind_maintain')},get cut(){return t('food.kind_cut')}};
 const dietKind=k=>DIET_KINDS.indexOf(k)>=0?k:'maintain';       // never a key off the prototype: the goal comes from the store
 const dietSign=k=>k==='bulk'?1:(k==='cut'?-1:0);
 const dietPresets=k=>DIET_PRESETS[dietKind(k)];
@@ -558,7 +558,7 @@ function dietPhaseFlags(o){
       p:t('food.flagBulkLongP')});
   }
   if(bf&&bf.ageDays!=null&&bf.ageDays>SB.staleDays&&kind!=='maintain')out.push({k:'cool',code:'bfStale',t:'Оцінка відсотка жиру застаріла',
-    p:'Від неї залежать межа калорій і білок на сушці, а на масі — момент, коли час зупинитись. Онови її.'});
+    p:t('food.bfStaleP')});
   return out;
 }
 

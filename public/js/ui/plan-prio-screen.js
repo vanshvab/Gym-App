@@ -21,7 +21,7 @@ function prioRow(o,id){
 /* What is ticked on screen: the pick not applied yet, else what the plan has. */
 function prioPicked(o,id){
   const raw=id?(viewOf('prio.for','')===id?viewOf('prio.pick','-'):'-'):(typeof o.pick==='string'?o.pick:'-');
-  return raw==='-'?prioOf(o):raw.split(',').filter(k=>MUS[k]).slice(0,PRIO_MAX);
+  return raw==='-'?prioOf(o):raw.split(',').filter(k=>MUS[k]);
 }
 /* '-' is "nothing pending"; '' is "all unticked", an answer of its own. */
 function prioPickSet(o,id,v){
@@ -54,7 +54,7 @@ function viewPlanPrio(p){
   const num=(k,on)=>'<span class="prio-n'+(on?' on':'')+'">'+(now(k)===to(k)?'':fmtNum(now(k))+' <i aria-hidden="true">→</i> ')+'<b>'+fmtNum(to(k))+'</b></span>';
   const row=k=>{
     const on=v.indexOf(k)>=0, why=on?'':prioWhyNot(days,v,k,o.prio);
-    return uiRow({raw:true,cls:'wk-wrap'+(why&&why!=='max'?' pk-dim':''),
+    return uiRow({raw:true,cls:'wk-wrap prio-r'+(why&&why!=='max'?' pk-dim':''),
       pic:'<span class="chk" aria-hidden="true" aria-checked="'+on+'">'+(on?icon('check',16):'')+'</span>',
       label:esc(mnIn(k)),sub:why&&why!=='max'?esc(prioWhyText(why,days)):'',end:num(k,on),
       attr:'aria-pressed="'+on+'"'+(why?' aria-disabled="true"':''),onclick:"prioTap('"+id+"','"+k+"')"});
@@ -62,6 +62,7 @@ function viewPlanPrio(p){
   const group=(title,list,right)=>list.length?'<div class="k-group"><div class="obn-sechead"><span class="k-sec">'+esc(title)+'</span>'+
     (right?'<span class="k-value">'+esc(right)+'</span>':'')+'</div>'+uiList(list.map(row))+'</div>':'';
   const rest=ks.filter(k=>v.indexOf(k)<0), some=k=>now(k)>0||to(k)>0, T={n:prioDayN(days),a:r.total[0],b:r.total[1]};
+  const longer=r.ok&&!same?prioLonger(days,r.days):0;
   const note=s=>'<p class="k-sub wk-src prio-p">'+esc(s)+'</p>';
   return uiScreen({title:t('prio.title'),
     body:note(t('prio.lead'))+
@@ -70,7 +71,8 @@ function viewPlanPrio(p){
       group(t('prio.zero'),rest.filter(k=>!some(k)))+
       (v.length>=PRIO_MAX?note(t('prio.whyMax')):'')+
       (r.ok?'':note(mnIn(r.off)+': '+prioWhyText(r.why,days)))+
-      note(r.total[0]===r.total[1]?t('prio.totalNow',T):t('prio.total',T)),
+      note(r.total[0]===r.total[1]?t('prio.totalNow',T):t('prio.total',T))+
+      (longer?note(t('prio.longer',{n:longer})):''),
     bar:same||!r.ok?'':uiBtn(t('prio.apply'),"prioSave('"+id+"')",'primary grow',' id="priosave"')});
 }
 function prioSave(id){

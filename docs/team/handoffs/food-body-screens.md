@@ -2,6 +2,96 @@
 
 The history of this area before Claude Code is in `food-design-d.md`.
 
+## State (22 Dec 2026) — each drink drawn as what it is
+- Ivan, 22 Dec: «Battery Original вони показують як кава. А це енергетик… Якщо це щось інше, це повинно бути значок інше».
+  The card took the icon from where the caffeine figure came from; a drink with its own figure had no kind and got the cup.
+- One answer: `foodPicKind(x)` / `drinkKind(x)` (domain/food-kind.js) — the record's `dk` (from the packet's categories,
+  `drinkOfTags`), then the name, then the caffeine for a brand that is also a word ("Hell"). `foodPic` (diary, search,
+  favourites) and `drinkIcon` (the caffeine card, its lists, the toast) read it. Unknown = a bottle, never a coffee.
+- Nothing new drawn. Old entries have no `dk`: they go by name, nothing is written.
+- Test: `test/drink-icons.test.js` (over 100 names), and the strip and the list in `caffeine-card`.
+- Open: tea and a latte or black coffee share the mug, as the card's list has had it since 20 Dec.
+
+## State (22 Dec 2026) — the diary: one lit meal, the line of now, a whole meal moves (PR 366)
+- Released on Ivan's yes of 22 Dec, passed on by the coordinator (pictures diary7, dark and light). Three redesigns
+  before it were refused: «Ти не повинен був змінювати дизайн щоденника і логіку додавання». The hours, cards, ticks and
+  buttons stay as they were.
+- More space and a larger head; the switch larger, its choice a fill of the food hue. The strip of meals above the hours
+  (21 Dec, below) is gone («навіщо тоді дублювати?»): each meal's + and New meal are under By meal. The colour key says
+  «Кольори».
+- A folded run reads «Додати між 09:00 і 14:00»; a tap opens the hours as before.
+- `.lit` marks one card (`litBlock`): last touched while the present stays in the same meal, else today's meal of now, else
+  the last with food; another day none. Never stored. Food from "Fill the rest of the day" does not move it.
+- `nowPos` / `nowPaint`: the line of now at its minute, stepped each minute in the drawing that is there.
+- Hold a meal's name, time or buttons (`mealDrag`) and it moves whole to the start of an hour, or joins the meal it is
+  dropped on; Undo in the toast. `hourBlocks` (domain/food.js) is the one answer to which foods stand at an hour.
+- Open: CLAUDE.md's Design line on area hues needs its exception for `.lit` (left to the coordinator). Not tried on a real
+  iPhone. Tests: food-block-move, food-diary-strip.
+
+## State (22 Dec 2026) — a drink of one's own, the caffeine card's strip, cola and energy rows
+- Ivan, 22 Dec: «еспресо з 200 грам апельсинового соку, це виходить Bumblebee… щоб тобі додавався і як останнє, що ти
+  пив в кофеїн»; «Тут в тебе три варіанти, і вони всі дуже обрізають текст. Я би краще зробив би один, може півтора
+  варіанти. І зробив би це слайдером всередині»; «Кола… zero чи regular… може Pepsi… через слеш… Energy drink… small, large».
+- One rule for what a dish carries: `partsNut` (domain/nutrients.js) — a part's own figure, else for caffeine the typical
+  one, else unknown. What is missing is listed in `nutGap` (dish and entry), so a sum is "at least", never a silent whole.
+  Dishes and entries from before are worked out on read (`dishNutOf`, `cafOfEntry`), nothing is written.
+- `openDrink()` = the dish builder with `RC.drink`: millilitres, drinks first in the picker, no cooked weight, glasses.
+  Entered from Own → Own drink and Add caffeine → My drinks. A drink is a `food.custom` record with `drink:1`.
+- `cafQuickList()`: up to 8, a new own drink first on its day, then by how often in 60 days, the last one always in.
+- Pepsi Max / Zero is 12 mg per 100 ml (was counted as cola, 10): it differs by country, S240. Regular Pepsi shares cola's row.
+- A drink adds nothing to the Water tracker: no food does, by the app's existing rule.
+- Tests: `caffeine-day` (each checked with its defect put back), `caffeine-card` (the strip on three widths, the whole
+  Bumblebee way by taps), `sync`, `state-persists`; lint screens `drink` (layout) and `own drink` (sweep).
+- Open: the makers' pages and USDA could not be opened from the session (search extracts only, S240–S241).
+
+## State (22 Dec 2026) — Check-in is where the person enters figures
+- Ivan, 22 Dec: «є чек-ін… що вона робить?… Чек-ін — це щось, куди ти вводиш
+  дані», and «час помірятись, час зважитись, час додати фото. Їжу туди додавати не дуже логічно». He said yes to the
+  pictures, and to the separate Measurements tile leaving the Today strip (the tape is inside Check-in).
+- Built: `viewCheckin` / `ckDoneView` (screen-checkin.js, route `checkin`), `domain/checkin.js` (weight due 4 days
+  after the last one, S212; a skip is a plain setting `ckSkipW/M/P`, so it is stamped and synced), `msDueAfter`,
+  `tapeDue`, `photoDue` in screen-body.js: tape and photos on their own dates. `msDue()` — the badge, the card «Час
+  замірів», the reminder — is still one round: either of the two answers it, or both put off. Flows are the old ones
+  (`addBW`, `msSheet`, `bpCam`). The card, the banner and the `measure` notification open the check-in.
+- `msStarted()` read weigh-ins by `d`, the state writes `date`: a person who only weighed in never got a round. Fixed.
+- Tests: `test/checkin-screen.test.js`; Health order test is nine tiles; the badge test's tap opens the check-in.
+- Second PR, «Аналіз тижня»: the old sheet is the screen `weekAn` (ui/screen-week-an.js, strings `week-an.js`), its
+  card `weekAnCard()` stands on top of Strategy in place of the check-in shortcut tile; Food's card says «Нові цілі
+  готові» only when accepting would change the targets (`weekAnReady`), else what it was measured from. With too little
+  data: `modelReadiness()` as two bars, the earliest day, «Записати вагу» (the check-in) and «Додати їжу».
+  `checkInAccept` / `skipCheckIn` / `rcCkWait` keep their domain calls; they go Back instead of closing a sheet. Every
+  text that meant the analysis says so (food, coach, weekly, body strings). Tests: `test/week-analysis.test.js`.
+- Open: the row «Аналіз тижня» at the foot of Food › Diary › Analytics, once the slider of that block is on main
+  (`uiRow` → `weekAnOpen()`). `foodState().lastCheckIn` / `checkins` keep their names: they are the stored analysis dates.
+
+## State (22 Dec 2026) — Add food: basic foods as sliders, drawn groups, the person's own order
+- Ivan, 22 Dec: «ці базові продукти… мають бути слайдером. От, і вони повинні бути розбитись за категоріями»; of the
+  pictures: «Великі картки ні, точно», «твоє часте… треба змінити неймінг», «затиснувши іконку, пересунути її вправо чи
+  вліво, щоб вона могла налаштувати сама собі послідовність», eggs: «може його закинути в якусь наявну категорію».
+- Built: `domain/food-basic.js` (groups, portions, order; `BASIC_GROUPS`, `basicOften`, `basicKeys`, `basicOrder`,
+  `BASIC_RUNS`) and `ui/basic-foods.js` (`bzBlock`): one slim row Frequent, a strip of drawn groups
+  (`data/basic-art.js`), in Drinks a line of runs (coffee, tea, juice, milk…), then two rows of foods. A tap takes a food with its
+  usual portion (last eaten amount, else the household unit); the bar at the bottom (`searchDef` hook `foot()`,
+  screen-search.js) sets amounts and adds all at once, one Undo. Frequent is what was eaten most in 60 days; it stands above
+  the groups whatever group is open, and is not drawn with no history. On a small phone the block moves up when the bar comes. Drinks read `CAF_DRINKS`, so caffeine is counted.
+- Order: `ST.settings.basicOrder` (SYNC_PICKS, [] = usual). The Health strip's hold and drag took a second strip:
+  `data-hthold`, `data-htile` on what moves, `data-htdrop` the function given the order (screen-health.js). The same
+  order by arrows, and the way back to the usual one, in `bzOrderSheet()` (the dots beside the title).
+- Gone with it: the text pills. Their `foodCat` replaced the whole result area, so typing after a pill found no local
+  food. Renames are in `test/ui-inventory.renames.json`.
+- Tests: `test/basic-foods.test.js`, rows in state-persists, sync-picks, layout-lint (`foodBasics`), sweep.
+- Ivan, 22 Dec, of the pictures: no outlines (white ones «виглядають кончено»), a group is several foods and not one,
+  drinks grouped, variant 1's layout with drawn groups. Potatoes stand in Vegetables, eggs in Dairy & eggs.
+- My dishes is one folded line (`dishBox()`, screen-food.js; Ivan, 22 Dec: «my dishes, це повинно бути прям по кліку лише»);
+  with none saved its tap opens a new dish. The hint line about making one is gone by his word.
+- The chosen group is outlined, 2 px in the text colour (Ivan, 22 Dec, of the shipped picture: «Давай білим обведенням
+  фрукти, бо не дуже зрозуміло, що обрано»), though the coloured outlines before it were refused.
+- New foods from USDA SR28: mandarin (medium 88 g), kefir (cup 243 g), herbal tea, sparkling water. The rows and the
+  portions were read from an SR28 copy and SR mirrors, not from the April 2018 file the fixture is cut from.
+- Open: the soft fill of the chosen group and of a picked food is in the food hue, which CLAUDE.md allows no surface;
+  Ivan approved the picture on 22 Dec («можна випускати»), and the line in CLAUDE.md is still to be written. Matcha has no USDA row, so none was added. Foods with no household
+  unit in USDA start at 100 g.
+
 ## State (21 Dec 2026) — Diary › By hour: the meals as one strip, the colour key first (Ivan's variant B)
 - Ivan, 21 Dec, his screenshot of the block under By hour / By meal circled: «він займає дуже багато місця… можна
   зробити слайдером… І оці штуки around training on the meal plan, before sleep теж треба якось взяти». It was
@@ -239,3 +329,13 @@ The history of this area before Claude Code is in `food-design-d.md`.
 - Food bar grams whole («Грами не влазять в поле»): see the PR titled "Food bar: the grams after the unit are drawn whole…" (14 Dec).
 - Water option A: the PR titled "Water: option A — one figure, one capsule…" (14 Dec).
 - Food bar option A + V1 grams + full composition open: PR #51 (14 Dec).
+
+## Food › Analytics opened (22 Dec)
+- Ivan: «оці плитки треба зробити слайдером, раз, а по-друге, щоб вони відкривалися по кліку на них.» The four tiles are
+  one strip (`#anstrip`, an `.hstrip`) and each opens `foodAn` {k: exp | trend | bal | goal} — `ui/screen-food-an.js`,
+  words in `strings/food-an.js`, test `food-analytics-open.test.js`.
+- `anRead(ck)` is the one reading for a tile and its screen; the period switch (`foodan.<k>` in `viewOf`) moves only the
+  chart. One weigh-in alone no longer draws a trend figure.
+- `render()` now keeps the sideways place of a level's strips while a screen lies over it (`STRIPX`, app.js).
+- Open, for Ivan: the two Habits tiles are not buttons. Weigh-in could open the Weight trend screen, Food logging a list
+  of the missed days with a way to fill each.
