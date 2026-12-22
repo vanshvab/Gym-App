@@ -179,9 +179,10 @@ const clone='window.__was=JSON.stringify(ST)', back='ST=JSON.parse(window.__was)
   await t('the card stands in Statistics for the first week of the month and is put away for good, on the other device too',async()=>{
     const due=async d=>{await pg.clock.setSystemTime(new Date(d+'T09:00:00Z'));return ev(()=>recapDue())};
     is([await due('2027-01-01'),await due('2027-01-07'),await due('2027-01-08')],[YM,YM,null]);await due('2027-01-02');
-    await ev(()=>{TAB='prog';NAV=[];viewSet('stats.scope','all');render()});ok(await pg.$('.rcopen'),'no card');
+    await ev(()=>{TAB='prog';NAV=[];viewSet('stats.scope','all');render()});const card='.rchide[aria-label="Hide the monthly recap"]';ok(await pg.$(card),'no card');   // the year's card stands beside it until 14 January
+    
     const other=await ev(()=>JSON.stringify(ST));
-    await pg.click('.rchide');ok(!await pg.$('.rcopen'),'the card is still there');
+    await pg.click(card);ok(!await pg.$(card),'the card is still there');
     is(await ev(()=>ST.recap['2026-12'].closed),true);
     for(const flip of[false,true])is(await ev(([o,flip])=>{const a=JSON.parse(JSON.stringify(ST)),b=JSON.parse(o);const m=flip?syncMerge(b,a,0):syncMerge(a,b,0);return(m&&m.recap||{})['2026-12'].closed},[other,flip]),true,'merged with a device that had not closed it');
     ok(await ev(()=>SYNC_DECISIONS.some(p=>p.join('.')==='recap.*')),'recap is not a decision the push guards');

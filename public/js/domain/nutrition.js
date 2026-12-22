@@ -768,7 +768,7 @@ function checkIn(){
   /* A contradiction that was held at the last check-in stays on the screen
      through the week that follows: that week is when the log gets checked. */
   else if(cor.why==='soon'&&plan&&plan.last==='held')flags.push({k:'warn',code:'underlogSeen',t:'Вага не сходиться із записаною їжею',
-    p:'Так було на останньому чек-іні, і план витрат лишився як був. До наступного перевір, чи все зʼїдене потрапляє в щоденник: олія, перекуси, вихідні.'});
+    p:nutT('food.heldSeen')});
   if(t.stop)flags.push(stopNote(t.stop));
   /* The target in force is held to the same floor, out loud: one typed in by
      hand, or one worked out before the body-fat estimate the floor now rests
@@ -1883,7 +1883,7 @@ function nutritionCoach(){
   nutritionStatus().forEach(x=>out.push(x));
 
   if(e&&g==='bulk'&&e.intake<=e.tdee+50)
-    out.push({k:'bad',t:'Маса без профіциту',s:'їси '+e.intake+' ккал · витрачаєш '+e.tdee+' ккал',
+    out.push({k:'bad',code:'bulkFlat',t:t('food.bulkFlatT'),s:'їси '+e.intake+' ккал · витрачаєш '+e.tdee+' ккал',
       p:'Їжі зараз вистачає лише на те, щоб тримати вагу. Для набору треба їсти трохи більше, ніж витрачаєш: без цього тренування дають менше росту, ніж могли б. Додай 200–300 ккал на день.'});
 
   if(e&&g==='cut'&&sets>0){

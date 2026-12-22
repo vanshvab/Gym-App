@@ -231,7 +231,7 @@ function syncMerge(a,b,d,inRec){
    here, once. */
 /* oddOk: "it is correct" about a kind of strange set, per movement (domain/validate.js). The list
    stays one JSON array with no comment inside it: test/thresholds.test.js reads it as JSON. */
-const SYNC_DECISIONS=[['food','phase'],['learn','dec','*'],['profile','lmSet','*'],['profile','swapRun','*'],['thr','*'],['exAliases','*'],['oddOk','*'],
+const SYNC_DECISIONS=[['food','phase'],['learn','dec','*'],['profile','lmSet','*'],['profile','swapRun','*'],['profile','gyms','*'],['profile','gymCur'],['thr','*'],['exAliases','*'],['oddOk','*'],
   ['profile','loc'],['profile','locShare'],['profile','locOffers'],['profile','locCoach'],['settings','feedVis'],['settings','planShare'],['settings','aiImport'],['settings','aiFeat','*'],['settings','research'],
   ['cycle','has'],['cycle','ask'],['recap','*']];   // where I am from, and its switches (domain/geo.js); who sees my workouts (ui/screen-crew.js); my weekly plan for friends (ui/screen-compete.js); a program read with AI (domain/imports.js); each AI feature on or off (data/ai-feat.js); taking part in the shared patterns (data/research.js);
      // has a cycle, asks the daily questions (core/private.js); a month's recap: its card put away, its tip taken or undone (domain/recap.js)
@@ -1042,6 +1042,8 @@ const SYNC_PICKS=[
   ['food','fillSkip'],      // foods put aside for a few days in Fill the rest of the day (domain/day-fill.js): {k, until}
   ['profile','gym','no'],   // the machines my gym does not have
   ['profile','gym','have'], // the stations my gym has (T44): the whole list is one answer, empty included
+  ['profile','gym','lack'], // the things marked missing in my first gym (domain/gyms.js): one answer, empty included
+  ['profile','gym','own'],  // the household things there are for it
   ['profile','sports'],     // what I do (first run, T37): in the order tapped, ['none'] is an answer too
   ['profile','week','free'],// the days I can train (first run): seven ticks, Monday first
   ['profile','focus'],      // the zones my program leans on (first run): [] is "no emphasis"
@@ -1050,6 +1052,7 @@ const SYNC_PICKS=[
   ['profile','limb'],       // a limb out of action
   ['profile','events'],     // what changed in my life (removed by index: splice)
   ['settings','todayOrder'],// the order of the Health day strip, set by holding and dragging a tile: one answer, in order
+  ['settings','basicOrder'],// the order of the basic foods' groups on Add food (domain/food-basic.js): one answer, [] is the usual order
   ['friends'],
 ];
 const syncPickKey=p=>'pick:'+p.join('.');

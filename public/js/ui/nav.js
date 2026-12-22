@@ -29,7 +29,7 @@
    current state and does nothing else. A sheet that leads to a screen should
    be here, or the screen's Back cannot return to it. */
 /* (Settings and its sections left this list on 20 Dec: they are screens, ui/screen-profile.js) */
-const SHEET_RETURN=['dataSheet','gymSheet',
+const SHEET_RETURN=['dataSheet','gymSheet','gyPickSheet',
   'planSheet','planFolderSheet','planMoveSheet','peSlot','exMenu','mealMenu','msSheet','actDetail','gxAskSheet',
   'pfWhenSheet',
   'caffeineInfo',    // the caffeine list: a drink's pencil opens its entry as a screen, whose Back comes back here

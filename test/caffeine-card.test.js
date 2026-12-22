@@ -176,6 +176,18 @@ const DAY='2026-12-20';
     await p.page.click(".cafrow .cafplus[onclick^='cafMoreAdd(null']");await p.page.waitForTimeout(150);is(await mg(),128,'from Add caffeine');
     await p.page.click(".cafrow .cafback[onclick^='cafMoreBack(null']");await p.page.waitForTimeout(150);is(await mg(),64,'and back');
   });
+  /* Ivan, 22 Dec: «Вони всі мають значок кави… Бо Battery Original вони показують як кава. А це енергетик» */
+  await t('Battery Original shown as coffee: the strip and the day\'s list draw each drink as what it is, the unknown as a bottle',async()=>{
+    await p.page.evaluate(()=>{ST.food.log=ST.food.log.filter(e=>!cafOfEntry(e));ST.food.custom=[];ST.food.recent=[];
+      const A=(name,g,caf,n)=>{for(let i=0;i<n;i++)ST.food.log.push({id:'ic'+name.replace(/\W/g,'')+i,date:addDays(today(),-i),t:500+n,name,g,qty:g,unit:'мл',per:{kcal:20,p:0,c:5,f:0},nut:{caffeine:caf},meal:'Прийом',code:null})};
+      A('Battery Original',330,32,6);A('Beverages, coffee, brewed, espresso, restaurant-prepared',30,212,5);A('Better Fresh',330,20,4);A('Beverages, carbonated, cola, regular',330,10,3);save()});
+    const seen=sel=>p.page.evaluate(sel=>{const by={};['cafBolt','cafCup','cafMug','glass','bottle','pill'].forEach(k=>{const d=document.createElement('div');d.innerHTML=icon(k,20);by[d.querySelector('svg').innerHTML]=k});
+      return [...document.querySelectorAll(sel)].slice(0,4).map(e=>by[e.querySelector('svg').innerHTML])},sel);
+    await card();is(await seen('#cafcard .cafqi'),['cafBolt','cafCup','bottle','glass'],'the strip');
+    await p.page.evaluate('caffeineInfo()');await p.page.waitForTimeout(250);
+    is(await seen('#scrim .cafpic'),['glass','bottle','cafCup','cafBolt'],'the day, in the order they were had');
+    await p.page.evaluate('closeSheet()');
+  });
   await t('nothing threw in the drinks',async()=>{if(!p.clean())throw new Error(p.errors.join(' ; '))});
   await p.close();
   console.log('\n'+pass+' passed, '+fail+' failed');

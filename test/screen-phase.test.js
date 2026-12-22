@@ -95,7 +95,7 @@ function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' 
     return v?v.innerText:'';
   });
   t('one tap on the card opens the rate chooser itself',function(){
-    ok(/Сушка|Маса|Підтримка/.test(tap),'tapping did not open the phase screen: '+tap.slice(0,60));
+    ok(/Сушка|Масонабір|Підтримка/.test(tap),'tapping did not open the phase screen: '+tap.slice(0,60));
   });
 
   const set=await p.evaluate(function(){

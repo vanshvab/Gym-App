@@ -59,6 +59,7 @@
 const fs=require('fs'),path=require('path');
 const {boot}=require('./probe.js');
 const DFILL=require('./day-fill-seed.js');
+const {AN_LINT}=require('./food-an-seed.js');
 const BASE=path.join(__dirname,'layout-lint.baseline.json');
 const REPORT=process.argv.includes('--report'), REBASE=process.argv.includes('--rebaseline'), PRUNE=process.argv.includes('--prune');
 
@@ -76,7 +77,7 @@ const LINT_CLOCK='2026-12-05T14:00:00+01:00';
    fit in a switch scrolls sideways. The exception is this component only; a switch drawn any other way is 'seg'. */
 /* .fs-cards, .fs-quiet: the first run's programs and its three quiet ways out (Ivan, 22 Dec: what runs into
    the edge is better made a slider). */
-const HSCROLL='.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow,.recslides,.k-segstrip,.exchips,.fs-cards,.fs-quiet';
+const HSCROLL='.gy-car,.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow,.recslides,.k-segstrip,.exchips,.rc-pick,.fs-cards,.fs-quiet,.actstrip';
 /* The layers a screen lives in: nothing inside them may be wider than they are. */
 const LAYERS='#view,main,.scrim,.sheet,.sfscroll,.srch,.srchbody,.chatv,.thread';
 const XCHECKS=['h-scroll','off-x','x-scroll','x-axis','x-wide'];
@@ -93,6 +94,14 @@ const RC_UNDO="if(window.__rcKeep){const k=JSON.parse(window.__rcKeep);ST.profil
 /* The check-in: a tape and photos of late November, Saturday the measuring day; CK_UNDO puts the fixture back. */
 const CK_SEED="if(!window.__ckKeep)window.__ckKeep=JSON.stringify({ms:ST.profile.ms||[],bp:ST.profile.bp||[],bw:ST.profile.bw||[],day:msSet().day});ST.settings.msDay=5;ST.profile.bw=[{date:'2026-12-01',kg:82.9}];";
 const CK_UNDO="if(window.__ckKeep){const k=JSON.parse(window.__ckKeep);ST.profile.ms=k.ms;ST.profile.bp=k.bp;ST.profile.bw=k.bw;ST.settings.msDay=k.day;ST.settings.ckSkipP='';window.__ckKeep=null}";
+/* The week's analysis with a measurement in it: the owner's real week of food (food-week-ivan.json) repeated over
+   four weeks and a weigh-in every other day, on a cut, the arithmetic open; WA_UNDO puts the fixture back. */
+const WA_FOOD=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','food-week-ivan.json'),'utf8'));
+const WA_SEED="if(!window.__waKeep)window.__waKeep=JSON.stringify(ST);(function(){const D="+JSON.stringify(Object.values(WA_FOOD.days))+";"+
+  "ST.profile.sex='m';ST.profile.height=181;ST.food.log=[];ST.profile.bw=[];ST.food.plan=null;ST.food.checkins=[];ST.food.lastCheckIn=null;"+
+  "for(let i=1;i<=30;i++){const x=D[i%D.length];ST.food.log.push({id:'wa'+i,date:addDays(today(),-i),t:720,name:'day',g:100,per:{kcal:x.kcal,p:x.p,c:x.c,f:x.f},meal:'M'});if(i%2===0)ST.profile.bw.push({date:addDays(today(),-i),kg:83+i*0.02})}"+
+  "ST.food.goals="+JSON.stringify(WA_FOOD.goals)+";ST.profile.goal='cut';startPhase({kind:'cut',preset:'rec',start:addDays(today(),-40)})})();";
+const WA_UNDO="if(window.__waKeep){ST=JSON.parse(window.__waKeep);syncBaseReset();window.__waKeep=null}";   // the whole state: a phase started is remembered as a decision too
 const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TAB='train';render();try{"+fn+"("+(args||'')+")}catch(e){}"}))
   .concat([{id:'sheet:recomp info',go:RC_SEED+"NAV=[{screen:'body'}];render();rcInfo()"},
     {id:'sheet:recomp period',go:RC_SEED+"NAV=[{screen:'body'}];render();rcPerSheet()"},
@@ -135,10 +144,10 @@ const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TA
 const SCREENS=[
   {id:'tab-train', go:"NAV=[];TAB='train'"},
   {id:'tab-food',  go:"NAV=[];TAB='food'"},
-  /* Diary › By hour with the meal windows on: the strip of meals with the colour key first (Ivan, 21 Dec, variant B).
-     On for this one drawing only (the wrapped render puts the switch back), and only the strip is measured: the
+  /* Diary › By hour with the meal windows on: the colour key beside the switch.
+     On for this one drawing only (the wrapped render puts the switch back), and only the key is measured: the
      rest of the food tab stays the 'tab-food' entry's */
-  {id:'food-windows', root:'.fmstrip', go:"NAV=[];TAB='food';ST.food.view='hours';(function(){var s=mwEdit(),o=s.on,r0=render;s.on=true;render=function(){render=r0;r0.apply(this,arguments);s.on=o}})()"},
+  {id:'food-windows', root:'.fdkey', go:"NAV=[];TAB='food';ST.food.view='hours';(function(){var s=mwEdit(),o=s.on,r0=render;s.on=true;render=function(){render=r0;r0.apply(this,arguments);s.on=o}})()"},
   /* the day's caffeine line under the water card (Ivan, 15 Dec): one espresso at 16:10 is in the state for this
      one drawing only — the wrapped render takes it out again once the screen is drawn — and only the line is
      measured, so the rest of the food tab stays the 'tab-food' entry's */
@@ -153,6 +162,8 @@ const SCREENS=[
   {id:'phase',     go:"NAV=[];phaseSheet()", input:'#ph_bf'},
   {id:'tab-prog',  go:"NAV=[];TAB='prog'"},
   {id:'tab-me',    go:"NAV=[];TAB='me'"},
+  ...require('./sweep.js').GY_SCREENS.map(([id,go])=>({id,go})),
+  {id:'gyms off',  go:require('./sweep.js').GY_OFF+"TAB='train';NAV=[{screen:'gyms'}]"},
   {id:'exList',    go:"NAV=[{screen:'exList'}]"},
   {id:'ex',        go:"NAV=[{screen:'ex',params:{id:'s_bench_press'}}]"},
   {id:'exTech',    go:"NAV=[{screen:'ex',params:{id:'s_bench_press'}}];render();exTabSet('tech')"},
@@ -166,7 +177,10 @@ const SCREENS=[
   /* a drink of one's own (Ivan, 22 Dec): the dish builder in millilitres, with two parts and what one glass has */
   {id:'drink',     go:"NAV=[];TAB='food';openDrink();RC.name='Bumblebee';RC.items=[rcItem(drinkFoods()[0],30),rcItem(FOOD_BASE.find(x=>x.base==='orange-j'),210)]", input:'#rc_n'},
   {id:'pick',      go:"NAV=[];pickExercise(function(){})", root:'.srch', input:'#sq'},
-  {id:'foodSearch',go:"NAV=[];addFoodSheet()", root:'.srch', input:'#sq'},
+  {id:'foodSearch',go:"BZSEL=[];NAV=[];addFoodSheet()", root:'.srch', input:'#sq'},
+  /* the same screen with basic foods picked: the tray under the list */
+  /* the pick moves the list up on an iPhone SE; surfaces are measured from the top, as on every other screen */
+  {id:'foodBasics',go:"BZSEL=[];NAV=[];addFoodSheet();bzOpen('drinks');bzTap('d:espresso');bzTap('b:egg-boil');$('#sres').scrollTop=0", root:'.srch', input:'#sq'},
   {id:'portion',   go:"NAV=[];openPortion({name:'Tine · Lettmelk 0,5% fett',src:'off',per:{kcal:37,p:3.6,f:0.5,c:4.7},nut:{}})"},   // the amount is on the app's own number pad: no system keyboard to raise
   /* A food with its full nutrient breakdown (a recorded, real Open Food Facts
      reply): the long rows of numbers are where the page used to slide sideways. */
@@ -201,7 +215,12 @@ const SCREENS=[
   /* Edit a finished workout (audit TRK-6): fields, set rows, the Save bar. */
   {id:'sessEdit',  go:"NAV=[{screen:'history'},{screen:'sessEdit',params:{id:ST.sessions[0].id}}]", input:'#se_w_0_0'},
   {id:'learn',     go:"NAV=[{screen:'learn'}]"},
-  {id:'strategy',  go:"NAV=[{screen:'strategy'}]"},
+  /* the week's analysis (Ivan, 22 Dec): too little data, the whole of it, and its card on Strategy */
+  {id:'weekAnFew', go:"TAB='food';NAV=[{screen:'strategy'},{screen:'weekAn'}]"},
+  {id:'weekAn',    go:WA_SEED+"TAB='food';NAV=[{screen:'strategy'},{screen:'weekAn',params:{why:true}}]"},
+  {id:'strategyWeek', root:'#st_week', go:WA_SEED+"NAV=[{screen:'strategy'}]"},
+  {id:'strategy',  go:WA_UNDO+"NAV=[{screen:'strategy'}]"},
+  ...AN_LINT,   // Food › Analytics: the strip, and what each tile opens (Ivan, 22 Dec; ui/screen-food-an.js)
   {id:'weekly',    go:"NAV=[{screen:'weekly'}]"},
   {id:'weeklyArchive',go:"NAV=[{screen:'weeklyArchive'}]"},
   /* the monthly recap (Ivan, 22 Dec): each screen of the story, its numbers, past months, the picture's editor */

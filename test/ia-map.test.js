@@ -45,11 +45,12 @@ const MODE_OF={'Зал':'gym','Вело':'bike','Біг':'run','Плавання
 const SCREEN_OF={
   'log mini':'log','log mini hint':'log','log mini next':'log','log mini fold':'log',
   'tab-train':'viewTrain','tab-food':'viewFood','tab-prog':'viewProg','tab-me':'viewMe','shell':'tabbar',
-  exEdit:'newExSheet',newEx:'newExSheet',pick:'search',foodSearch:'search','portion-full':'portion',
+  exEdit:'newExSheet',newEx:'newExSheet',pick:'search',foodSearch:'search',foodBasics:'search','portion-full':'portion',
   bpCmpSlide:'bpCmp',bfAiOff:'bfAi',bfAiOn:'bfAi',bfAiLimit:'bfAi',weeklyFocus:'weekly',weeklyApplied:'weekly',
   'recap gym':'recap','recap rec':'recap','recap mus':'recap','recap radar':'recap','recap radar detail':'recap','recap wt':'recap','recap sleep':'recap','recap end':'recap',
+  'recap ydays':'recap','recap yvol':'recap','recap ylift':'recap','recap yrec':'recap','recap ymus':'recap','recap yhour':'recap','recap ysport':'recap','recap ynum':'recap','recap yme':'recap','recap yend':'recap','recap yph':'recap','recapShare year':'recapShare',
   swapOver:'swap',statsDay:'stats',exTech:'ex',exHist:'ex',exNever:'ex','compete-share':'cpShare',
-  'sheet:activity':'actSheet','sheet:sign in':'authSheet','sheet:check-in':'checkInSheet','sheet:enter code':'codeSheet',
+  'sheet:activity':'actSheet','sheet:sign in':'authSheet','sheet:check-in':'weekAn','sheet:enter code':'codeSheet',
   'sheet:coverage':'coverageSheet','sheet:delete account':'erase','sheet:goals':'goalsSheet','sheet:import files':'importFilesSheet',
   drink:'recipe',   // a drink of one's own is the dish builder (22 Dec)
   'sheet:import':'importSheet','sheet:new food':'newFoodSheet','sheet:partial days':'partialDaysSheet','sheet:label camera':'scanSheet',
@@ -83,6 +84,8 @@ const SCREEN_OF={
   /* a screen in edit mode (ui/card-edit.js, Ivan 20 Dec): the same screen, its blocks with an eye; Health's gear
      and eyes live on Health (`body` is its route in ia.md § 8), Food's on the diary */
   'nd-health':'body','nd-health-edit':'body','body-recomp':'body','sheet:recomp info':'body','sheet:recomp tips':'body','sheet:recomp period':'rcPerSheet','nd-food-log':'viewFood','nd-food-edit':'viewFood',
+  /* Food › Analytics (Ivan, 22 Dec): the strip on the diary, and the screen its tiles open */
+  'food-an':'viewFood','foodan-exp':'foodAn','foodan-bal':'foodAn','foodan-none':'foodAn','foodan-trend':'foodAn','foodan-goal':'foodAn','sheet:food analytics':'foodAn',
   /* the caffeine card (Ivan, 20 Dec): the card on the diary, its list and its gear */
   'food-caffeine':'viewFood','sheet:caffeine':'caffeineInfo','sheet:caffeine card':'cafGear',
   /* the new design's tab pages (test/sweep.js ND_SCREENS): each mode of a tab is that tab's page (OPENED_FROM
@@ -98,7 +101,7 @@ const SCREEN_OF={
   'sheet:coach':'coachSheet','sheet:coach undermev':'coachSheet','sheet:coach why':'coachSheet',
   'sheet:cycle day log':'cycleLog','sheet:cycle marks':'cycleMarksSheet',swapList:'swap',
   /* Diary › By hour (Ivan, 21 Dec, variant B): the strip of meals with the colour key, and the key's sheet */
-  'food-windows':'viewFood','sheet:food colours':'mealKeySheet',
+  'food-windows':'viewFood','sheet:food colours':'mealKeySheet','sheet:basic foods order':'bzOrderSheet',
   /* the person's own Sport modes (Ivan, 21 Dec; ui/sport-modes.js): Sport in its edit mode and an added mode's page are
      Sport's own page; a mode in Analytics is Analytics'; Start / Stop, a past session and a mode's history are routes */
   'nd-sport-edit':'viewTrain','nd-sport-gym-edit':'viewTrain','nd-sport-padel':'viewTrain','nd-sport-meditate':'viewTrain',
@@ -116,6 +119,8 @@ const SCREEN_OF={
   planPrioOn:'planPrio',
   /* the check-in's end (Ivan, 22 Dec): the same route with done */
   checkinDone:'checkin',
+  /* the week's analysis with too little data in it, and its arithmetic open */
+  weekAnFew:'weekAn', strategyWeek:'strategy',
   /* the first run (Ivan, 22 Dec, A2; ui/screen-onboard-start.js): its steps are one view, the empty workout is the
      logger, and after the first saved workout two routes */
   'fr-start':'viewOnboard','fr-start-low':'viewOnboard','fr-start-home':'viewOnboard','fr-goal':'viewOnboard','fr-days':'viewOnboard',
@@ -159,7 +164,7 @@ function readIA(text){
 
 /* The search lives where it was opened from (ia.md § 8): the food search
    from the diary, the exercise picker from the gym. */
-const OPENED_FROM={foodSearch:{tab:'food',mode:'log'},'food-fill':{tab:'food',mode:'log'},'food-fill-wheel':{tab:'food',mode:'log'},'food-fill-pack':{tab:'food',mode:'log'},pick:{tab:'train',mode:'gym'},'search-exercises':{tab:'train',mode:'gym'},
+const OPENED_FROM={foodSearch:{tab:'food',mode:'log'},foodBasics:{tab:'food',mode:'log'},'food-fill':{tab:'food',mode:'log'},'food-fill-wheel':{tab:'food',mode:'log'},'food-fill-pack':{tab:'food',mode:'log'},pick:{tab:'train',mode:'gym'},'search-exercises':{tab:'train',mode:'gym'},
   'search-country':{tab:'me',mode:null},'search-city':{tab:'me',mode:null},   // the Location screen's searches (Інше → Налаштування → Профіль)
   /* a mode of a tab page in the new design: the page is the tab's, the mode the one it was drawn in */
   'nd-sport-gym':{tab:'train',mode:'gym'},'nd-sport-bike':{tab:'train',mode:'bike'},'nd-sport-run':{tab:'train',mode:'run'},

@@ -101,6 +101,7 @@ function addFood(o){
   /* From a dish or a drink of one's own: which nutrients some part gave no figure for (partsNut, domain/nutrients.js). */
   if(Array.isArray(o.nutGap))e.nutGap=o.nutGap;
   if(o.drink)e.drink=1;
+  if(o.dk)e.dk=o.dk;   // the kind of drink its packet's categories say (drinkOfTags, domain/food-kind.js)
   if(o.mid)e.mid=String(o.mid).slice(0,40);
   ST.food.log.push(e);
   /* The portion goes with it, so the + beside a recent food logs what was
@@ -269,7 +270,7 @@ function recipeFood(o){
    own foods: what it is and where it came from, never the log entry's date. */
 function foodCore(o){
   const c={name:o.name,per:o.per,code:o.code||null};
-  ['units','nut','src','q','base','en','fdc','brand','pack','liquid','parts','cook','chk','img','nutGap','drink'].forEach(function(k){if(o[k]!=null)c[k]=o[k]});
+  ['units','nut','src','q','base','en','fdc','brand','pack','liquid','parts','cook','chk','img','nutGap','drink','dk'].forEach(function(k){if(o[k]!=null)c[k]=o[k]});
   return typeof dishNutOf==='function'?dishNutOf(c):c;
 }
 /* The units a food can be weighed in. Grams always; then whatever the food
@@ -920,6 +921,30 @@ function dayMeals(d){
   });
   return none.length?[{id:'_none',t:null,name:null,none:true,items:none,tot:sumFood(none)}].concat(out):out;
 }
+/* The hours of a day as blocks: what stands at one hour of one meal. The one answer to "which foods are in this
+   block" for the hours' cards, their sums, a move and a copy; the meals and what is in them are dayMeals', so an
+   hour and a meal's card can never disagree. Two meals at one hour are two blocks. An entry with no clock that was
+   put in a meal stands with that meal; one in no meal stays under `none`. `head`: the block begins its meal (the
+   block before it is another meal's), so it carries the meal's name and sum. */
+function hourBlocks(d){
+  const by={}, all=[]; let none=[];
+  dayMeals(d).forEach(function(g){
+    if(g.none){none=g.items;return}
+    const timed=function(e){return typeof e.t==='number'&&isFinite(e.t)&&e.t>=0&&e.t<=1439};
+    const ts=g.items.filter(timed).map(function(e){return e.t}), base=ts.length?Math.min.apply(null,ts):g.t, here={};
+    g.items.map(function(e){return{e:e,t:timed(e)?e.t:base}}).sort(function(a,b){return a.t-b.t}).forEach(function(x){
+      const h=Math.floor(x.t/60);
+      if(!here[h]){here[h]={h:h,mid:g.id,t:x.t,items:[],meal:g};all.push(here[h])}
+      here[h].items.push(x.e);
+    });
+  });
+  let last=null;
+  all.sort(function(a,b){return a.h-b.h||a.t-b.t}).forEach(function(b){
+    b.head=b.mid!==last;last=b.mid;b.tot=sumFood(b.items);
+    (by[b.h]=by[b.h]||[]).push(b);
+  });
+  return{by:by,none:none};
+}
 /* Put an entry into a meal at a place (index among that meal's entries).
    Moving to another meal takes that meal's time, as Ivan asked; a move
    inside a meal keeps the time. Both are the person's decision: `at`. */
@@ -946,6 +971,34 @@ function retimeFood(id,t){
   e.t=clamp(Math.round(t),0,1439);e.mid=null;e.o=null;e.at=stampAt();
   save();
   return e;
+}
+/* A whole block of entries moved together (Ivan, 22 Dec: «весь блок теж затиснути і мати змогу перенести»).
+   ids in the order they are read; the earliest goes to o.t and the others keep their distance from it, the
+   whole block pulled back if its end would pass midnight. o.mid: the meal joined, or null to follow the time;
+   o.into: placed after what that meal already holds. The same entries, changed and stamped — never deleted and
+   added again, which a second phone would double. Returns what was, for restoreMoved. */
+function moveFoods(ids,o){
+  const es=ids.map(foodEntry).filter(Boolean); if(!es.length||!o||!isFinite(o.t))return null;
+  const timed=es.filter(function(e){return typeof e.t==='number'&&isFinite(e.t)}).map(function(e){return e.t});
+  const lo=timed.length?Math.min.apply(null,timed):0, hi=timed.length?Math.max.apply(null,timed):0;
+  const start=clamp(Math.round(o.t),0,1439-(hi-lo)), at=stampAt(), was=[];
+  const g=o.into&&o.mid?dayMeals(es[0].date).find(function(x){return x.id===o.mid}):null;
+  const note=function(e){was.push({id:e.id,t:e.t==null?null:e.t,mid:e.mid==null?null:e.mid,o:e.o==null?null:e.o})};
+  if(g)g.items.filter(function(e){return es.indexOf(e)<0}).concat(es).forEach(function(e,k){
+    const p=(k+1)*10;
+    if(es.indexOf(e)<0){if(e.o!==p||e.mid!==o.mid){note(e);e.o=p;e.mid=o.mid;e.at=at}}
+    else{note(e);e.o=p}
+  });
+  else es.forEach(function(e){note(e);e.o=null});
+  es.forEach(function(e){e.t=start+(typeof e.t==='number'&&isFinite(e.t)?e.t-lo:0);e.mid=o.mid||null;e.at=at});
+  save();
+  return was;
+}
+/* Undo of a block's move: each entry back at its own time, meal and place — a new decision, so it travels. */
+function restoreMoved(was){
+  const at=stampAt();
+  was.forEach(function(w){const e=foodEntry(w.id);if(e){e.t=w.t;e.mid=w.mid;e.o=w.o;e.at=at}});
+  save();
 }
 /* Rename a meal, add one of your own, or put one away. */
 function mealSet(id,patch){

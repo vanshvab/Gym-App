@@ -14,6 +14,7 @@
 function viewStrategy(){
   SXI=[];
   let h=uiTitle(esc(tr('Стратегія')),{sub:esc(tr('План, звідки він узявся і що модель уже вивчила'))});
+  h+=weekAnCard();   // the week's analysis first (Ivan, 22 Dec)
   h+=stratShortcuts();
   h+=stratProgram();
   h+=stratTargets();
@@ -116,7 +117,7 @@ function stratProgram(){
      можна зробити. Щойно вона є, «Нова програма» головною бути перестає:
      найпомітніша кнопка на екрані, яка пропонує створити те, що вже
      створено, читається як «нічого не збереглося», і людина починає
-     сумніватися, чи застосунок узагалі щось памʼятає. Тоді головне — чек-ін,
+     сумніватися, чи застосунок узагалі щось памʼятає. Тоді головне — аналіз тижня,
      а складання з нуля стає тим, чим воно є: рідкісною дією, яка стирає
      поточну програму. */
   /* curPhase() never comes back empty — it makes a default one when the goal
@@ -128,9 +129,9 @@ function stratProgram(){
     h+='<button class="btn block primary" style="margin-top:14px" onclick="wizStart()">Скласти програму</button>'+
        '<div class="row" style="margin-top:8px">'+
        '<button class="btn grow" onclick="phaseSheet()">Змінити ціль</button>'+
-       '<button class="btn grow" onclick="checkInSheet()">Чек-ін</button></div>';
+       '<button class="btn grow" onclick="weekAnOpen()">'+esc(nutT('wan.title'))+'</button></div>';
   }else{
-    h+='<button class="btn block primary" style="margin-top:14px" onclick="checkInSheet()">Чек-ін</button>'+
+    h+='<button class="btn block primary" style="margin-top:14px" onclick="weekAnOpen()">'+esc(nutT('wan.title'))+'</button>'+
        '<div class="row" style="margin-top:8px">'+
        '<button class="btn grow" onclick="phaseSheet()">Змінити ціль</button>'+
        '<button class="btn grow ghost" onclick="wizRestartAsk()">Почати заново</button></div>';
@@ -153,21 +154,13 @@ function wizRestartAsk(){
 
 /* ---------- shortcuts ----------
    The things done on this tab, one tap away at the top instead of at the
-   end of a long read: the weekly check-in, logging the cycle, changing the
+   end of a long read: logging the cycle, changing the
    goal, setting targets by hand. */
 function stratShortcuts(){
   /* Each tile draws its own state instead of carrying a generic glyph: the
-     week to the check-in as seven days, the cycle as a ring, the goal as
-     the rate it moves weight at, the targets as the day's macro split. */
+     cycle as a ring, the goal as the rate it moves weight at, the targets as
+     the day's macro split. */
   const tiles=[];
-  { // check-in: the seven days since the last one
-    const last=foodState().lastCheckIn, since=last?Math.min(7,dayGap(last,today())):7, due=checkInDue();
-    let d='';for(let i=0;i<7;i++)d+='<i class="'+(i<since?'f':'')+'"></i>';
-    tiles.push(['Чек-ін',due?(last?'Час для чек-іну':'Перший чек-ін'):tr('Через')+' '+(7-since)+' '+plural3(7-since,'день','дні','днів'),
-      /* The seven bars are the days since the last check-in; the count beside
-         them says so in figures (audit D8: the bars had no caption). */
-      '<span class="vis vweek'+(due?' due':'')+'" aria-hidden="true">'+d+'<b class="num">'+since+'/7</b></span>','checkInSheet()',due]);
-  }
   if(typeof hasCycle==='function'&&hasCycle()){ // cycle: the day over its phase line
     /* The cycle zone's badge and its one length (the forecast's, cycModel):
        the ring broke Ivan's no-circles rule (14 Dec) and its "~43" was a
@@ -214,7 +207,7 @@ function todaySheet(){
   const isT=t.kind==='train'||t.kind==='hard', d=Math.round(t.kcal-g.kcal);
   const why=t.kind==='flat'?'Однаково щодня.':(isT?'День тренування: вуглеводи перенесено сюди з днів відпочинку.':(t.kind==='deload'?'Делоад: трохи менше палива.':'День відпочинку: частина вуглеводів переїхала на тренувальні дні.'));
   const from=goalsEstimated()?nutT('food.srcEst')+' '+measureRuleText():
-    (src.kcal==='you'?nutT('food.srcYou'):'Виміряно на чек-іні з твоєї їжі й ваги.');
+    (src.kcal==='you'?nutT('food.srcYou'):nutT('food.srcMeas'));
   sheet('<h3>'+esc(tr('Сьогодні'))+'</h3>'+
     '<div class="tdhead"><div><b class="num">'+fmtNum(fnum(t.kcal))+'<small> '+esc(tr('ккал'))+'</small></b>'+
       (d&&t.kind!=='flat'?'<span>'+(d>0?'+':'−')+fmtNum(fnum(Math.abs(d)))+' '+esc(tr('до середнього'))+' '+fmtNum(fnum(g.kcal))+'</span>':'')+'</div>'+
@@ -249,7 +242,7 @@ function stratTargets(){
       cell(g.c,' '+tr('г'),'Вуглеводи','var(--mc)','c')+'</div>';
   if(!has)h+='<p class="tiny muted">'+esc(t('food.modelBelow'))+'</p>';
   else if(goalsEstimated())h+='<p class="tiny" style="margin:12px 0 0;color:var(--warn)">'+
-    esc(tr('Поки що це оцінка, а не вимір. Записуй їжу й зважуйся — на чек-іні числа стануть твоїми власними.'))+'</p>';
+    esc(t('food.estYet'))+'</p>';
   /* The gap between the plan and the week that actually happened. It is the
      only line here that pushes, and it stays quiet when there is nothing to
      push about. */
@@ -364,7 +357,7 @@ function stratDesign(){
     });
   }
   const i3=sx('Макроси',g.p?fmtNum(fnum(g.p))+' Б · '+fmtNum(fnum(g.f))+' Ж · '+fmtNum(fnum(g.c))+' В':'—',
-    mx?'':'Білок від безжирової маси, жири часткою калорій, решта — вуглеводи. Повний розрахунок із джерелами показує чек-ін.','',mx);
+    mx?'':t('food.macHow'),'',mx);
   const tile=function(i,lab,val,sub){return'<button class="sxtile" onclick="stratInfo('+i+')"><span>'+esc(tr(lab))+'</span><b class="num">'+val+'</b><em>'+esc(tr(sub))+'</em></button>'};
   h+='<div class="sxflow">'+
     tile(i1,'Витрати',tdee?fmtNum(fnum(tdee)):'—',meas?'ккал · вимір':(est?'ккал · оцінка':'ще не виміряно'))+
@@ -454,7 +447,7 @@ function stratInputs(){
 }
 
 /* ---------- what has actually changed ----------
-   Every check-in the engine has written, newest first, with what moved. A
+   Every weekly analysis the engine has written, newest first, with what moved. A
    plan that never changes is not learning; this is the record that it did. */
 function stratCheckins(){
   const hist=(foodState().checkins||[]).filter(function(x){return x.kcal>0});

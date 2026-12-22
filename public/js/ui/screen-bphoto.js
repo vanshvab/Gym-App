@@ -83,9 +83,9 @@ function bpManSide(outline){
 }
 function bpMan(p){
   if(p==='side')return bpManSide();
-  const id=mtSprite(), s=p==='back'?'b':'f';
-  return'<svg class="bpman" viewBox="'+bpManVb(s)+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+
+  const id=mtSprite(), s=p==='back'?'b':'f', now='<svg class="bpman" viewBox="'+bpManVb(s)+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+
     '<use href="#'+id+'-s'+s+'" fill="var(--bm-sil)"/><use href="#'+id+'-a'+s+'" fill="var(--bm-base)"/></svg>';
+  return bodyPlaceOn('camera')?bplOr('map',now,()=>bplFig(s,{}).replace('bplmap','bpman bplmap')):now;
 }
 const bpPoseTip=p=>p==='side'?t('body.camTipSide'):p==='back'?t('body.camTipBack'):t('body.camTipFront');
 /* The rules for photos that can be compared, each with its own icon. The first
@@ -212,7 +212,7 @@ function viewBpCam(params){
   const okCam=hasCam&&!BPCAM_NO, denied=hasCam&&BPCAM_NO;
   const done=(bpList().find(x=>x.date===day)||{poses:[]}).poses.length;
   const shoot=t('body.shoot');
-  const fig=typeof bodyFig!=='function'?'':pose==='side'?bpManSide(true):bodyFig(bodyData(),pose==='back'?'b':'f',null);
+  const fig=typeof bodyFig!=='function'?'':pose==='side'?bpManSide(true):bodyPlaceOn('camera')?bplOutline(pose==='back'?'b':'f'):bodyFig(bodyData(),pose==='back'?'b':'f',null);
   /* The frame: four corners that mark what must fit, over the head and feet lines. */
   const frame='<span class="bpframe"><svg viewBox="0 0 300 400" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">'+
     '<path d="M14 56V14h42M244 14h42v42M286 344v42h-42M56 386H14v-42"/></svg></span>';

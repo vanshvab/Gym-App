@@ -173,7 +173,7 @@ function viewMesoNew(){
          movement and the swap button keeps the numbers. */
       h+='<div class="exrow">'+
         '<div class="row" style="gap:10px;align-items:center">'+
-          uiExBtn({id:s.exId,size:30,cls:'sm',onclick:"go('ex',{id:'"+s.exId+"'})"})+
+          uiExBtn({id:s.exId,size:30,place:'plan',cls:'sm',onclick:"go('ex',{id:'"+s.exId+"'})"})+
           '<button class="iconbtn" title="Замінити" aria-label="Замінити" onclick="mbSwap('+di+','+si+')">'+icon('repeat',15)+'</button>'+
         '</div>'+
         '<div class="nums">'+
@@ -292,7 +292,7 @@ function mbSwap(di,si){
   pickExercise(function(id){
     const def=slot.repLow===old[0]&&slot.repHigh===old[1], rr=repRange(exById(id));
     if(slot.exId!==id&&slot.startW)slot.startW=0;   /* the old movement's starting weight */
-    slot.exId=id;
+    slot.exId=id;finisherSwapped(slot);
     if(def||slot.repLow==null){slot.repLow=rr[0];slot.repHigh=rr[1]}
     closeSheet();render();
   });
@@ -405,7 +405,7 @@ function viewMesoEdit(p){
     if(!d.slots.length)h+='<p class="tiny muted" style="margin:10px 0 0">Додай вправи тут — або почни цей день у залі й додавай їх по ходу: після тренування збережу їх як цей день.</p>';
     h+='<div class="peslots" data-sort="peSort" data-sortarg="'+di+'">';
     d.slots.forEach((s,si)=>{
-      h+='<div class="peslot" data-sortrow>'+uiExBtn({id:s.exId,size:34,cls:'peslotname',onclick:'peSlot('+di+','+si+')',
+      h+='<div class="peslot" data-sortrow>'+uiExBtn({id:s.exId,size:34,place:'plan',cls:'peslotname',onclick:'peSlot('+di+','+si+')',
         sub:'<span class="tiny dim num">'+slotAmount(s)+' · '+fmtDur(restFor(s))+(s.note?' · '+esc(tr('нотатка')):'')+'</span>'})+
         '<button class="iconbtn sm" aria-label="−" onclick="peSets('+di+','+si+',-1)">−</button>'+
         '<b class="num pesetn">'+plannedSets(m,di,si,w)+'</b>'+
@@ -529,7 +529,7 @@ function peSlot(di,si){
   window.__pe={di,si,open:null};
   const ex=exById(sl.exId), rest=restFor(sl), tk=exTrack(ex);
   sheet('<div class="pesh">'+
-      '<button class="peshpic" aria-label="'+esc(tr('Як виконувати'))+'" onclick="closeSheet();go(\'ex\',{id:\''+sl.exId+'\'})">'+exPic(ex,64)+'</button>'+
+      '<button class="peshpic" aria-label="'+esc(tr('Як виконувати'))+'" onclick="closeSheet();go(\'ex\',{id:\''+sl.exId+'\'})">'+exPic(ex,64,{place:'plan'})+'</button>'+
       '<div class="grow" style="min-width:0"><h3>'+esc(exTitle(sl.exId))+'</h3>'+
       '<button class="peshhow" onclick="closeSheet();go(\'ex\',{id:\''+sl.exId+'\'})"><span>Як виконувати</span>'+icon('fwd',12)+'</button></div></div>'+
     /* A warm-up is one block of minutes: no repetitions to set and nothing

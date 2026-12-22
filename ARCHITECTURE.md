@@ -66,6 +66,7 @@ public/
 | `core/dates.js` | Дати в локальному часі, `uid()` |
 | `core/lang.js` | Мова інтерфейсу і `t('ключ', {змінні})`: англійська — джерело, українська — переклад, множина через `Intl.PluralRules` |
 | `core/store.js` | `ST`, `load()` / `save()`, читачі зі значеннями за замовчуванням |
+| `core/gym-place.js` | Де мої зали: лише на телефоні, під окремим ключем, не в `ST` |
 | `core/private.js` | Цикл і самопочуття під окремим ключем (`SECURITY.md`) |
 | `core/drafts.js` | Чернетки форм (`ST.forms`): що введено й ще не збережено. Пишеться через `save()`, не синхронізується, зникає після збереження |
 | `core/view.js` | Вибір «на що дивлюсь»: вкладка, період, метрика (`viewOf` / `viewSet` → `ST.settings.view`). Один шар замість `let` у кожному екрані; синхронізується як налаштування (`['settings','view']` у `SYNC_FIELDS`) |
@@ -109,6 +110,8 @@ public/
 | `domain/plates.js` | Блини на кожен бік грифа з того, що є в залі |
 | `domain/warmup.js` | Розминочні сети перед першою важкою вправою на мʼяз |
 | `domain/stations.js` | Що стоїть у залі: 69 позицій, що потрібно кожній вправі (`stationNeed`), заміни (`STATION_ALT`), набори місць; читає `exBlocked` через `gym.have` |
+| `domain/gyms.js` | Мої зали: перелік речей (`GYM_CATS`), чого немає (`gymMissing`, `gymMark`), що це забороняє (`gymNeedMiss`), який зал зараз (`gymChoice`: вибір рукою, місце, звичка, останній) |
+| `domain/gym-spot.js` | Місце залу за геолокацією: чи певна вона, який привʼязаний зал поруч |
 | `domain/avoid.js` | Чого не програмувати (немає тренажера, болить) і чим замінити |
 | `domain/swap.js` | «Тренажер зайнятий»: кандидати на заміну за правилами |
 | `domain/validate.js` | Дивні дані в сеті: вердикт, ніколи не відмова |
@@ -134,6 +137,7 @@ public/
 | `domain/stats.js` | Підсумки періоду, тіло по днях, сети на мʼяз у часі |
 | `domain/month.js` | Календарний місяць як звіт: межі й кількість тижнів, підсумки у формі спільних плиток, день за днем, серія тижнів, вправи місяця, рекорди місяця |
 | `domain/recap.js` | Підсумок місяця як історія до шести екранів: що каже кожен екран (лише через спільні селектори), порада в план, картка нового місяця |
+| `domain/recap-year.js` | Підсумок року як історія до десяти екранів: дні, піднята вага, вправа року, рекорди, м’язи, звична година, інший спорт, цифри, особисте; рік із середини чесно рахується з першого місяця |
 | `domain/activities.js` | Біг, плавання, вело, хайк, сніг — силова лише один тип |
 | `domain/endur-stats.js` | Підсумки витривалості для нового дизайну: вид спорту активності, тижневі суми (кількість, час, км, набір) |
 | `domain/thresholds.js` | Пороги (потужність, темп, CSS, пульс) як рішення людини з `at` у `ST.thr`; опори пульсу, зони, пропозиції порогів (load-model.md 2.1, 2.6) |
@@ -156,6 +160,7 @@ public/
 | `domain/food.js` | Денні підсумки, щоденник, одиниці продукту, повнота дня |
 | `data/foods.js` | Base food rows: USDA SR Legacy per 100 g with fdcId, sugars, fibre, saturates, sodium, free-sugar flag (en, uk, no) |
 | `domain/food-base.js` | Builds FOOD_BASE from data/foods.js; baseAmount / baseTotals (recipe totals), baseRefresh (recents follow corrected rows) |
+| `domain/food-basic.js` | The basic foods of Add food: their groups and the order a person gave them, the usual portion, what is eaten most (`ui/basic-foods.js` draws them) |
 | `domain/food-sources.js` | Відповідь Open Food Facts чи USDA → продукт у формі застосунку |
 | `domain/food-kind.js` | Яку картинку отримує продукт — за назвою чотирма мовами |
 | `domain/food-label.js` | Етикетка, прочитана моделлю, перевірена перед тим, як їй повірити |
@@ -228,9 +233,11 @@ public/
 | `data/ex-images.js` | Фото вправ (free-exercise-db, закріплена версія) |
 | `data/body-things-art.js` | Які предмети картки «цікавий факт» мають свій малюнок у `public/img/things/` і його тип; пише `scripts/things-import.js`, руками не правити |
 | `data/eq-icons.js` | Ілюстрації обладнання |
+| `data/basic-art.js` | The pictures of the basic foods' groups (Add food), ours in the food pictures' style |
 | `data/food-icons.js` | Ілюстрації продуктів (68 Fluent Emoji, MIT, решта власні; джерело `design/food-icons/`) |
 | `data/body-plate.js` | Карта м'язів на фото манекена (`img/body/`): контури зон, його і її; малює `ui/body-plate.js` |
 | `data/body-male.js`, `data/body-female.js` | Векторні мапи м'язів із Figma |
+| `data/body-figure.js` | Де в картинках ліпленої фігури (`img/body/`) лежить кожен м'яз; малює `ui/body-figure.js` |
 
 ## ui/
 

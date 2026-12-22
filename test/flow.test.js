@@ -325,7 +325,7 @@ t('building your own asks four questions before the hardest screen in the app',(
   ok(a.has('Мезоцикл')&&a.has('Простий план'),'first: how the plan runs');
   /* the sheet is not in a.view, so each step is read by what it offers */
   a.js('mqGo(1)');a.type('mq_name','Руки');is(a.js('MQ.name'),'Руки','then its name');
-  a.js('mqGo(1)');ok(a.has('Маса')&&a.has('Сушка'),'then the phase it belongs to');
+  a.js('mqGo(1)');ok(a.has('Масонабір')&&a.has('Сушка'),'then the phase it belongs to');
   a.js('mqGo(1)');ok(a.has('3 дні')||a.has('3 дн'),'then how many days');
   a.js('mqApply()');
   is(a.top,'mesoNew','and only then the editor');

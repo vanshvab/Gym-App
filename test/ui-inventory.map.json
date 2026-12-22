@@ -1541,6 +1541,153 @@
   "block": "recipe",
   "view": "як є"
  },
+ "recap yph|button|Back, # Nov": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yph|button|Choose photos": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yph|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yph|button|Front, # Jan": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yph|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yph|button|Play": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yph|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yph|button|Side, # Aug": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recapPhotos|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Back, # Aug": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Back, # Jan": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Back, # May": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Back, # Nov": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Front, # Aug": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Front, # Jan": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Front, # May": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Front, # Nov": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Side, # Aug": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Side, # Jan": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Side, # May": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Side, # Nov": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
  "sheet:food own|button|Own drink": {
   "tab": "food",
   "mode": "log",
@@ -13329,6 +13476,426 @@
   "block": "recap",
   "view": "як є"
  },
+ "recap ydays|button|All": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ydays|button|Bike, # days": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ydays|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ydays|button|Gym, # days": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ydays|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ydays|button|Other, # day": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ydays|button|Play": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ydays|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ydays|button|Run, # days": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ydays|button|Share this screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ydays|button|Swim, # day": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yend|button|All screens as pictures": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yend|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yend|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yend|button|Photos of the year": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yend|button|Play": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yend|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yend|button|Share": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yhour|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yhour|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yhour|button|Play": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yhour|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yhour|button|Share this screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ylift|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ylift|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ylift|button|Play": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ylift|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ylift|button|Share this screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yme|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yme|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yme|button|Play": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yme|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ymus|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ymus|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ymus|button|Play": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ymus|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ymus|button|Share this screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ymus|tab|Body": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ymus|tab|Detailed": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ymus|tab|Groups": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ynum|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ynum|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ynum|button|Play": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ynum|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ynum|button|Share this screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yrec|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yrec|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yrec|button|Play": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yrec|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yrec|button|Share this screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ysport|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ysport|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ysport|button|Play": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ysport|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ysport|button|Share this screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yvol|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yvol|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yvol|button|Play": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yvol|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yvol|button|Share this screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
  "recapList|button|Back": {
   "tab": "prog",
   "mode": null,
@@ -13432,6 +13999,48 @@
   "mode": null,
   "screen": "recapNums",
   "block": "recapNums",
+  "view": "як є"
+ },
+ "recapShare year|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapShare",
+  "block": "recapShare",
+  "view": "як є"
+ },
+ "recapShare year|button|Post #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapShare",
+  "block": "recapShare",
+  "view": "як є"
+ },
+ "recapShare year|button|Save image": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapShare",
+  "block": "recapShare",
+  "view": "як є"
+ },
+ "recapShare year|button|Square #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapShare",
+  "block": "recapShare",
+  "view": "як є"
+ },
+ "recapShare year|button|Story #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapShare",
+  "block": "recapShare",
+  "view": "як є"
+ },
+ "recapShare year|switch|Sleep": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapShare",
+  "block": "recapShare",
   "view": "як є"
  },
  "recapShare|button|Back": {
@@ -14494,7 +15103,7 @@
  "sheet:check-in|button|Close": {
   "tab": "food",
   "mode": "log",
-  "screen": "checkInSheet",
+  "screen": "weekAn",
   "block": "check-in",
   "view": "як є"
  },
@@ -16389,6 +16998,13 @@
   "view": "як є"
  },
  "sheet:share workout|button|Close": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "share workout",
+  "view": "як є"
+ },
+ "sheet:share workout|button|Fun fact": {
   "tab": "train",
   "mode": "gym",
   "screen": "finish",
@@ -19811,6 +20427,279 @@
   "mode": null,
   "screen": "checkin",
   "block": "checkin",
+  "view": "як є"
+ },
+ "food-an|button|Energy balance": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-an|button|Expenditure": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-an|button|Progress to goal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-an|button|Weight trend": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "foodan-bal|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-bal|button|Expenditure": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-bal|button|How it is calculated: Energy balance": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-bal|button|Targets and strategy": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-bal|tab|# days": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-exp|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-exp|button|Week analysis": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-exp|button|How it is calculated: Expenditure": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-exp|button|Targets and strategy": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-exp|tab|# days": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-goal|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-goal|button|How it is calculated: Progress to goal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-goal|button|Log weight": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-goal|button|Phase and rate": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-goal|button|Weight trend": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-goal|tab|# weeks": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-none|button|Add food": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-none|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-none|button|How it is calculated: Expenditure": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-none|button|Targets and strategy": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-trend|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-trend|button|Body": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-trend|button|How it is calculated: Weight trend": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-trend|button|Log weight": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-trend|tab|# days": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-trend|tab|# year": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "sheet:food analytics|button|Close": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "food analytics",
+  "view": "як є"
+ },
+ "strategyWeek|button|#": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "strategy",
+  "block": "strategy",
+  "view": "як є"
+ },
+ "weekAnFew|button|Add food": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "weekAn",
+  "block": "weekAn",
+  "view": "як є"
+ },
+ "weekAnFew|button|Back": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "weekAn",
+  "block": "weekAn",
+  "view": "як є"
+ },
+ "weekAnFew|button|Log weight": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "weekAn",
+  "block": "weekAn",
+  "view": "як є"
+ },
+ "weekAn|button|Accept targets": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "weekAn",
+  "block": "weekAn",
+  "view": "як є"
+ },
+ "weekAn|button|Back": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "weekAn",
+  "block": "weekAn",
+  "view": "як є"
+ },
+ "weekAn|button|Hide the arithmetic": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "weekAn",
+  "block": "weekAn",
+  "view": "як є"
+ },
+ "weekAn|button|Keep as is": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "weekAn",
+  "block": "weekAn",
   "view": "як є"
  }
 }

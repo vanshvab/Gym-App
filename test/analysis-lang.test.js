@@ -48,7 +48,7 @@ function report(name,bad){
   const src=fs.readFileSync(path.join(__dirname,'..','public','js','domain','coach.js'),'utf8');
   const a=src.indexOf('function coach(){'), body=src.slice(a).replace(/\/\*[\s\S]*?\*\//g,'');
   const bad=[];
-  for(const m of body.matchAll(/'([^'\n]*[\u0400-\u04FF][^'\n]*)'/g))if(m[1]!=='Маса без профіциту')bad.push(m[1].slice(0,70));
+  for(const m of body.matchAll(/'([^'\n]*[\u0400-\u04FF][^'\n]*)'/g))bad.push(m[1].slice(0,70));
   report('coach() words every note through keys — no Ukrainian literal in the engine',bad);
 })();
 

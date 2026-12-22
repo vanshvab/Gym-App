@@ -15,8 +15,20 @@ const PK_SEED=ago=>"(()=>{const m=ST.mesos.find(x=>x.active)||ST.mesos[0];m.acti
 const PK_DONE=PK_SEED(25)+"(()=>{ST.draft=null;const m=ST.mesos.find(x=>x.active);const d=peakTestDraft(m,m.peak,today());"+
   "[1,2,3].forEach(k=>peakAttemptSet(d,'s_bench_press',k,'easy'));d.fin={date:addDays(today(),-730)};commitSession(d,{})})();";
 const PK_HARD=PK_SEED(25)+"ST.draft=null;peakBegin();ST.draft.pk={f_s_bench_press:'hard',p_s_bench_press:'no'};";
+/* My gyms (ui/screen-gyms.js): three, the first one named and with things missing; GY_OFF puts the one gym back. */
+const GY_SEED="(()=>{if(!ST.profile.gyms){const e=(a,b)=>LANGUAGE()==='en'?a:b;gymSet('main',{name:e('Gym by work','Зал біля роботи'),desc:e('Almost empty after eight','Після 20:00 майже порожньо')});"+
+  "gymSet(gymAdd(e('Home','Дім'),''),{pic:'home'});gymSet(gymAdd(e('Hotel','Готель'),''),{pic:'hotel'});gymMark('main',GYM_CATS[1].items.concat('hack'),true)}GYM_HERE='main'})();";
+const GY_OFF="delete ST.profile.gyms;delete ST.profile.gymCur;ST.profile.gym={eq:{},no:[],asked:false};GYM_HERE='';";
+const GY_SHEET='(()=>{'+GY_SEED+'gyPickSheet();'+"})";
+const GY_SCREENS=[['gyms',"NAV=[{screen:'gyms',params:{}}]"],['gym settings',"NAV=[{screen:'gymSet',params:{id:'main'}}]"],
+  ['gym name',"NAV=[{screen:'gymName',params:{id:'main'}}]"],['gym new',"NAV=[{screen:'gymName',params:{id:''}}]"],['gym photo',"NAV=[{screen:'gymPic',params:{id:'main'}}]"],
+  ['gym missing',"NAV=[{screen:'gymMiss',params:{id:'main'}}]"],['gym category',"NAV=[{screen:'gymCat',params:{id:'main',cat:'bars'}}]"],
+  ['gym grips',"NAV=[{screen:'gymCat',params:{id:'main',cat:'grips'}}]"],['gym household',"NAV=[{screen:'gymCat',params:{id:'main',cat:'home'}}]"]]
+  .map(x=>[x[0],GY_SEED+x[1]]);
 /* Every screen the app can draw, reached the way the app reaches it. */
 const SCREENS=[
+  ...GY_SCREENS,
+  ['training one gym', GY_OFF+"TAB='train';NAV=[]"],
   ['training',   "TAB='train';NAV=[]"],
   ['food',       "TAB='food';NAV=[]"],
   ['crew',       "TAB='crew';NAV=[]"],
@@ -48,6 +60,9 @@ const SCREENS=[
   ['access: one AI feature', "NAV=[{screen:'settings',params:{}},{screen:'access',params:{}},{screen:'accDet',params:{k:'explain'}}]"],
   /* the water settings and the day's entries, behind the water card's gear (a screen since 14 Dec: it takes typing) */
   ['water',      "TAB='food';setWaterOn(true);if(!waterEntries(today()).length){waterAdd(250);waterAdd(500)}NAV=[{screen:'water',params:{}}]"],
+  /* Food › Analytics, a tile opened (Ivan, 22 Dec) */
+  ['weight trend', "TAB='food';NAV=[{screen:'foodAn',params:{k:'trend'}}]"],
+  ['progress to goal', "TAB='food';NAV=[{screen:'foodAn',params:{k:'goal'}}]"],
   /* every caffeine source, behind the caffeine card's + (Ivan, 20 Dec): a screen, it takes an amount in mg */
   ['caffeine sources', "TAB='food';NAV=[{screen:'cafmore',params:{}}]"],
   /* a drink of one's own (Ivan, 22 Dec) */
@@ -117,9 +132,12 @@ const SCREENS=[
    became a screen of its own (the portion, the phase, a new exercise) left
    this list for LANG_SCREENS. */
 const SHEETS=[
+  /* the order of the basic foods' groups (ui/basic-foods.js), one moved, so the way back to the usual order is there */
+  ['basic foods order', "basicOrderSet(['veg'].concat(basicOrder().filter(k=>k!=='veg')));bzOrderSheet"],
   ['activity',       'actSheet'],
+  /* the profile photo: your own picture or one of the ready avatars (ui/screen-profile.js) */
+  ['profile photo',  'avaTap'],
   ['sign in',        'authSheet'],
-  ['check-in',       'checkInSheet'],
   ['enter code',     'codeSheet'],
   ['coverage',       'coverageSheet'],
   ['food colours',   'mealKeySheet'],   // Diary › By hour: the colour key's sheet (Ivan, 21 Dec, variant B)
@@ -138,11 +156,14 @@ const SHEETS=[
   ['undo import',    'undoImportSheet'],
   ['discard draft',  'mbDiscardSheet'],
   ['gym and body',   'gymSheet'],
+  ['gym choice',     GY_SHEET],
   ['workout open',   'planDraftFirst'],
   ['cycle day log',  'cycleLog'],
   ['cycle marks',    'cycleMarksSheet'],
   /* the day's caffeine (i), with one espresso at 16:10 logged for the drawing only: the entry leaves the
      state right after the sheet is drawn, so the screens after it see the fixture as it was */
+  /* Food › Analytics: how a figure is worked out, its (i) */
+  ['food analytics', 'anHow', "'exp'"],
   /* the caffeine card's gear: show or hide it, and where bedtime comes from (Ivan, 20 Dec) */
   ['caffeine card',  'cafGear'],
   ['caffeine',       'caffeineInfo', "(function(){var e={id:'caf-lint',date:today(),t:970,name:LANGUAGE()==='en'?'Espresso':'Еспресо',g:30,per:{kcal:1,p:0.1,c:0,f:0}};ST.food.log.push(e);setTimeout(function(){ST.food.log=ST.food.log.filter(function(x){return x!==e})},0);return today()})()"]
@@ -156,6 +177,7 @@ const SHEETS=[
    hyphens and two-digit years on exactly these: the logger, the portion, the
    phase, the strategy, the activity heat map. */
 const LANG_SCREENS=[
+  ['week analysis', "TAB='food';NAV=[{screen:'strategy'},{screen:'weekAn'}]"],   // the old check-in sheet (Ivan, 22 Dec)
   ['logger',        "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))"],
   ['portion: base food', "NAV=[];openPortion(FOOD_BASE[20])"],
   ['portion: own food',  "NAV=[];openPortion({name:'Fjordland · Proteinbowl',per:{kcal:153,p:10,c:17,f:4.4},units:[{n:'порція',g:400}],nut:{fiber:2.8,sugars:5.1,sat:0.7,sodium:308}})"],
@@ -231,7 +253,9 @@ const UK_ALLOWED=new Set([
   'JM','TRX','EZ-',
   /* The L- of an amino acid (L-цитрулін, L-теанін, ацетил-L-карнітин) is the chemical
      stereodescriptor, written in Latin in every language, like EZ- of the EZ bar. */
-  'L-'
+  'L-',
+  /* V-подібна: the bar is named after the shape of the Latin letter. */
+  'V-'
 ]);
 
 /* Latin words on screen that are data or quotation, not interface text. */
@@ -367,4 +391,4 @@ const FR_SCREENS=[
   ['fr-done-auth',FR_APP("[{screen:'fsauth',params:{id:ST.sessions[ST.sessions.length-1].id}}]")],
 ];
 LANG_SCREENS.push(...FR_SCREENS);
-module.exports={FR_SCREENS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};
+module.exports={GY_SCREENS,GY_OFF,FR_SCREENS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};

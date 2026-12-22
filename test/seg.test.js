@@ -27,6 +27,8 @@
      9. a tap on a mode slides the page as a tab change does (ui/transition.js), the header with the switch
         stays; with reduce-motion the page only fades.
 
+    10. the sports' switch shows three sports whole and never more than four, at every place it can be slid to (22 Dec).
+
      node test/seg.test.js                                                                                 */
 const {boot}=require('./probe.js');
 const {LINT,CREW_SCREENS,CREW_OFF}=require('./layout-lint.test.js');
@@ -118,6 +120,30 @@ const draw=(pg,tab)=>pg.evaluate(function(tab){
         });
       }
     }
+    /* Ivan, 22 Dec, of the sports' switch: «робив би, щоб було 3 чи 4 видно, не більше. На один екран. Зараз їх забагато
+       там». In view = any of an item's icon or name inside the strip. Counted at every place the strip can be slid to. */
+    for(const [dev,w,h] of DEVICES)await t(lang+' · '+dev+': three sports stand whole, never more than four in view, however far the strip is slid; the rest are a slide away',async()=>{
+      await pg.setViewportSize({width:w,height:h});
+      const r=await pg.evaluate(async function(){
+        const out=[], see=function(s){const r=s.getBoundingClientRect();let whole=0,any=0;s.querySelectorAll('.k-segrow>button').forEach(function(b){
+          const l=b.firstElementChild.getBoundingClientRect().left,q=b.lastElementChild.getBoundingClientRect().right;
+          if(l>=r.left-.5&&q<=r.right+.5)whole++;if(q>r.left+1&&l<r.right-1)any++});return[whole,any]};
+        for(const m of [null,'bike,run,swim','swim,bike,run,walk,yoga','bike,run,swim,hike,snow,meditate,padel,tabletennis,other']){
+          if(m)ST.settings.sportModes=m;else delete ST.settings.sportModes;
+          viewSet('sport.scope','gym');NAV=[];TAB='train';render();
+          const s=document.querySelector('.appbar .k-segstrip'), want=sportScopes(), b=[...s.querySelectorAll('.k-segrow>button')], o={m:m||'default',n:b.length,order:b.map(x=>x.dataset.v).join()===want.join(),
+            start:see(s),min:9,max:0,tap:Math.min(...b.map(x=>Math.min(x.offsetWidth,x.offsetHeight))),font:parseFloat(getComputedStyle(b[0]).fontSize)};
+          s.style.scrollSnapType='none';
+          for(let x=0;;x+=4){s.scrollLeft=x;const c=see(s)[1];o.min=Math.min(o.min,c);o.max=Math.max(o.max,c);if(x>=s.scrollWidth-s.clientWidth)break}
+          s.style.scrollSnapType='';
+          b[b.length-1].click();await new Promise(q=>setTimeout(q,600));
+          const s2=document.querySelector('.appbar .k-segstrip'), r=s2.getBoundingClientRect(), on=s2.querySelector('[aria-selected="true"]').getBoundingClientRect();
+          o.last=on.left>=r.left-.5&&on.right<=r.right+.5&&viewOf('sport.scope',null)===want[want.length-1];o.page=document.documentElement.scrollWidth-innerWidth;out.push(o);
+        }
+        delete ST.settings.sportModes;viewSet('sport.scope','gym');NAV=[];render();return out});
+      r.forEach(function(o){const j=JSON.stringify(o);ok(o.n>=4,'ASSUMPTION BROKEN: '+j);ok(o.max<=4,'more than four in view: '+j);ok(o.min>=3&&o.start[0]===3,'fewer than three: '+j);
+        ok(o.order,'not every sport, or not in the order kept: '+j);ok(o.tap>=44&&o.font>=15&&o.last&&o.page<=0,j)});
+    });
     /* Every pinned switch, on the two widths of his phones, with his kind of modes, at both ends of the strip. */
     for(const w of [393,402])await t(lang+' · '+w+': every pinned switch has one gap between all its neighbours, long names included',async()=>{
       await pg.setViewportSize({width:w,height:874});
@@ -184,7 +210,7 @@ const draw=(pg,tab)=>pg.evaluate(function(tab){
     /* 8. The live mode stands out in its own hue (variant B), in every palette and theme. */
     const HUE={gym:'--acc-train',bike:'--mode-bike',run:'--mode-run',swim:'--mode-swim',other:'--mode-other',log:'--mode-food',strategy:'--mode-food',recipes:'--mode-food',all:'--acc-stats'};
     for(const pal of ['slate','sport','classic'])for(const th of ['dark','light']){
-      await t(lang+' · '+pal+' · '+th+': the live mode is tinted in its own hue with a ring; the name 4.5:1 on it, every icon 3:1 on the page',async()=>{
+      await t(lang+' · '+pal+' · '+th+': the live mode is tinted in its own hue, ringed on Food only; the name 4.5:1 on it, every icon 3:1 on the page',async()=>{
         await pg.emulateMedia({colorScheme:th});
         const rows=await pg.evaluate(function(a){ST.settings.theme=a.th;applyTheme();document.documentElement.setAttribute('data-pal',a.pal);
           const out=[];
@@ -204,7 +230,9 @@ const draw=(pg,tab)=>pg.evaluate(function(tab){
           /* Other is neutral grey by Ivan's palette of 22 Dec; its ring and icon still say it is on. */
           const bg=rgb(r.bg), chroma=Math.max(...bg)-Math.min(...bg);
           if(r.v!=='other')ok(chroma>=8,r.v+': the live pill is grey ('+r.bg+') — it does not say which mode is on');
-          ok(r.ring.indexOf(r.hue)>=0,r.v+': no ring of the mode\'s hue '+r.hue+' (box-shadow '+r.ring+')');
+          /* the sports' switch lost its ring (Ivan, 22 Dec, of the picture with the mannequins); Food's keeps it */
+          if(['log','strategy','recipes'].indexOf(r.v)>=0)ok(r.ring.indexOf(r.hue)>=0,r.v+': no ring of the mode\'s hue '+r.hue+' (box-shadow '+r.ring+')');
+          else ok(r.ring==='none'||/^rgba\(0, 0, 0, 0\)/.test(r.ring),r.v+': the live sport is outlined (box-shadow '+r.ring+')');
           ok(r.icon===r.hue,r.v+': the live icon '+r.icon+' is not the mode\'s hue '+r.hue);
           const ic=contrast(rgb(r.icon),rgb(r.bg));
           ok(ic>=3,r.v+': the icon '+ic.toFixed(2)+':1 on its pill');

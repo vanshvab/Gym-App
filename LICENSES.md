@@ -117,6 +117,14 @@ and all. The figures here name every muscle the designer drew, they go into
 the HTML with the rest of the screen rather than hydrating a frame late, and
 nothing in them paints black and has to be repainted afterwards.
 
+The sculpted figure that stands over those maps (`public/img/body/*-1.webp`, `public/js/data/body-figure.js`) is ours too:
+his and hers, front and back. The figures and their clothes were made with Recraft on 22 Dec 2026 on a paid plan, whose
+terms give the images to the account's holder, commercial use included
+(https://www.recraft.ai/docs/plans-and-billing/commercial-rights-ownership-and-copyright), but not for training AI. The
+muscles, the violet and the red were then drawn over them by our own scripts. No photograph, real person, brand or
+third-party picture was used. Each file says inside (XMP, `DigitalSourceType` = `trainedAlgorithmicMedia`) that it is
+AI-generated.
+
 The photographic mannequin (`public/img/body/man.webp`, `woman.webp`, front and back of each) and the muscle contours
 over it (`public/js/data/body-plate.js`) are ours too. The two figures were generated with Recraft on 22 Dec 2026 on a
 paid plan that was active before the first of them was generated; Recraft's terms give a paid plan's images to its
@@ -218,12 +226,39 @@ License, Garmin International). The SDK itself is not part of this repository: i
 protocol in our own software but not redistributing the SDK, so it is fetched into a scratch folder only when the table
 is rebuilt. https://developer.garmin.com/fit/
 
+## Sport pictures (`public/img/sport`)
+
+One mannequin per sport, `<sport id>.webp` (160 × 160), vendored. All 26 are AI illustrations generated on 22 Dec 2026 with
+Recraft (model `nano_banana_3`) on Ivan's paid account, whose output belongs to the account holder; then cropped, evened to
+one ground, and the lit muscles set to the sport's hue; `light/<sport id>.webp`
+is the same figure cut out of it for the light theme. No real person, brand or text is in them. Each file says what it is
+in its XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`). `test/sport-pictures.test.js` holds the folder.
+
+The same illustrations cut out large, transparent, for the Activity card stand in `public/img/sport-big` (gym and run are two
+more of the same day and kind). Same note in the XMP; `test/activity-card.test.js` holds the folder.
+
 ## Cardio pictures in the exercise list (`public/img/eq/cardio`)
 
 One mannequin per machine or movement that names no muscle (192 × 192), vendored. All 13 are AI illustrations generated on
 22 Dec 2026 with Recraft (model `nano_banana_3`) on a paid account, whose output belongs to the account holder; then cropped,
-evened to one ground, and the lit muscles set to the app's violet. No real person, brand or text is in them. Each file says
+evened to one ground, and the lit muscles set to the app's violet. `<name>-l.webp` is the same picture with its ground cut
+away, for the light theme. No real person, brand or text is in them. Each file says
 what it is in its XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`). `test/exercise-icons.test.js` holds the folder.
+
+## Gym equipment pictures (`public/img/eq/gym`)
+
+One picture per station of `domain/stations.js` (69) six more (plate, no equipment, mat, chair, towel, backpack), and the attachments, small kit and household things of «My gyms» (`domain/gyms.js`), twice: `<id>.webp` for the dark theme and `<id>-l.webp` for the light
+one, 160 × 160, cut out, vendored. AI illustrations generated on 22 Dec 2026 with Recraft (model `nano_banana_3`) on a paid
+account, whose output belongs to the account holder; then cut out, toned to graphite and given one violet part. No brand
+is in them. Each file says what it is in its XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`).
+`test/station-pictures.test.js` holds the folder.
+
+## Pictures of gyms (`public/img/gyms`)
+
+The 17 places offered as a gym's photo in «My gyms» (`GYM_PICS`, `domain/gyms.js`), vendored. AI illustrations generated on
+22 Dec 2026 with Recraft (model `nano_banana_3`) on a paid account, whose output belongs to the account holder. No real gym,
+person or brand is in them. Each file says what it is in its XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`).
+`test/gyms-ui.test.js` holds the folder.
 
 ## Recipe pictures (`public/img/recipes`)
 
