@@ -245,7 +245,7 @@ function setFoodModeS(v){
 function setCCS(v){ST.settings.cycleCarbs=v==='on';save();setSheet();render()}
 function setWellS(v){setAskWellbeing(v==='1');setSheet();render()}
 function profileSheet(){setSheet()}
-function setGoalS(g){setGoal(g);setSheet()}
+function setGoalS(g){if(ageCutAsk(g,function(){setGoalS(g)}))return;setGoal(g);setSheet()}
 function setThemeS(t){setTheme(t);appSheet()}
 function setLangS(l){setLang(l);appSheet()}
 /* Notifications, laid out the way iOS lays out an app's own: one switch that
@@ -361,7 +361,7 @@ function settingsCard(){
     '<div class="setrow2"><span>Одиниці</span><div class="seg"><button aria-pressed="true">кг</button>'+
     '<button disabled style="opacity:.45">фунти — пізніше</button></div></div></div>';
 }
-function setGoal(g){switchGoal(g);render()}
+function setGoal(g){if(ageCutAsk(g,function(){setGoal(g)}))return;switchGoal(g);render()}
 function setWaterS(v){setWaterOn(v==='1');setSheet();render()}
 function setCycleS(v){setCycle(v==='1');setSheet();render()}
 function setTheme(t){ST.settings.theme=t;save();applyTheme();render()}
@@ -447,7 +447,7 @@ function bdayPick(v){
 }
 function bdaySave(){
   const v=window.__bd; window.__bd=null; if(!v)return;
-  ST.profile.born=+v.slice(0,4); ST.profile.bday=v; save();
+  ST.profile.born=+v.slice(0,4); ST.profile.bday=v; phaseAgeCheck(); save();
   if(typeof ageSync==='function')ageSync();          // the account's age record follows (data/age.js)
   toast(tr('Дату народження збережено'));idSheet();render();
 }
