@@ -1146,10 +1146,34 @@ function avaTap(){
   const has=!!ST.profile.avatar;
   sheet('<h3>'+esc(tr('Фото профілю'))+'</h3>'+
     '<button class="btn block primary avaown" onclick="avaPick()">'+icon('camera',22)+'<span>'+esc(t('profile.avaOwn'))+'</span></button>'+
+    avaMineRow()+
     '<div class="avaset" role="group" aria-label="'+esc(t('profile.avaSet'))+'">'+Object.keys(AVA_SET).map(function(k){
       return'<button aria-label="'+esc(t(AVA_SET[k]))+'" onclick="avaChoose(\''+k+'\')"><img src="/img/ava/'+k+'.jpg" alt="" width="256" height="256"></button>'}).join('')+'</div>'+
     '<button class="btn block" style="margin-top:12px" onclick="idSheet()">'+esc(tr('Скасувати'))+'</button>'+
     (has?'<button class="btn block ghost danger" style="margin-top:8px" onclick="avaDrop()">'+esc(tr('Прибрати поточне фото'))+'</button>':''));
+}
+/* The person's own photos in a row of their own: a tap puts one on, the bin under it deletes it. */
+function avaMineRow(){
+  const l=avaMine(); if(!l.length)return'';
+  return'<div class="cap avaminecap">'+esc(t('profile.avaMine'))+'</div><div class="hstrip avamine" role="group" aria-label="'+esc(t('profile.avaMine'))+'">'+l.map(function(x,i){
+    return'<div class="avam"><button class="avamp" aria-pressed="'+(x.src===ST.profile.avatar)+'" aria-label="'+esc(t('profile.avaMineN',{n:i+1}))+'" onclick="avaUse(\''+x.id+'\')"><img src="'+x.src+'" alt="" width="256" height="256"></button>'+
+      '<button class="iconbtn" aria-label="'+esc(t('profile.avaMineDel',{n:i+1}))+'" onclick="avaMineDrop(\''+x.id+'\')">'+icon('trash',18)+'</button></div>'}).join('')+'</div>';
+}
+function avaUse(id){
+  const x=avaMine().find(function(y){return y.id===id}); if(!x)return;
+  avaKeep(ST.profile.avatar);ST.profile.avatar=x.src;save();idSheet();renderBg();
+  if(typeof avaPush==='function')avaPush();
+}
+function avaMineDrop(id){
+  const x=avaMine().find(function(y){return y.id===id}); if(!x)return;
+  const on=x.src===ST.profile.avatar;
+  confirmSheet(t('profile.avaDelQ'),t(on?'profile.avaDelNow':'profile.avaDelTx'),t('profile.avaDelOk'),function(){
+    dropRec('ava',id);
+    ST.profile.avaMine=(Array.isArray(ST.profile.avaMine)?ST.profile.avaMine:[]).filter(function(y){return y.id!==id});
+    if(on)ST.profile.avatar=null;
+    save();renderBg();avaTap();
+    if(on&&typeof avaPush==='function')avaPush();
+  });
 }
 async function avaChoose(k){
   if(!AVA_SET[k])return;
@@ -1157,14 +1181,15 @@ async function avaChoose(k){
     const r=await fetch('/img/ava/'+k+'.jpg'); if(!r.ok)throw new Error('ava '+r.status);
     const b=await r.blob();
     const url=await new Promise(function(done,no){const f=new FileReader();f.onload=function(){done(f.result)};f.onerror=no;f.readAsDataURL(b)});
-    ST.profile.avatar=String(url).replace(/^data:[^;,]*/,'data:image/jpeg'); save(); idSheet(); renderBg();
+    avaKeep(ST.profile.avatar);ST.profile.avatar=String(url).replace(/^data:[^;,]*/,'data:image/jpeg'); save(); idSheet(); renderBg();
     if(typeof avaPush==='function')avaPush();
   }catch(e){toast(t('profile.avaFail'),{kind:'warn'})}
 }
 function avaDrop(){
-  confirmSheet(tr('Прибрати фото?'),tr('Замість нього знову будуть ініціали.'),tr('Прибрати'),function(){ST.profile.avatar=null;save();render();idSheet();if(typeof avaPush==='function')avaPush()});
+  confirmSheet(tr('Прибрати фото?'),avaIsReady(ST.profile.avatar)?tr('Замість нього знову будуть ініціали.'):t('profile.avaOffTx'),tr('Прибрати'),function(){avaKeep(ST.profile.avatar);ST.profile.avatar=null;save();render();idSheet();if(typeof avaPush==='function')avaPush()});
 }
 function avaPick(){
+  if(avaMine().length>=AVA_MINE_MAX){toast(t('profile.avaFull',{n:AVA_MINE_MAX}),{kind:'warn'});return}
   const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
   inp.onchange=function(){const f=inp.files&&inp.files[0];if(f)avaLoad(f)};
   inp.click();
@@ -1176,7 +1201,7 @@ function avaLoad(file){
     const m=Math.min(img.naturalWidth,img.naturalHeight);
     c.getContext('2d').drawImage(img,(img.naturalWidth-m)/2,(img.naturalHeight-m)/2,m,m,0,0,S,S);
     URL.revokeObjectURL(url);
-    ST.profile.avatar=c.toDataURL('image/jpeg',.85); save(); renderBg();     // read after an await: the typing on the screen stays
+    avaKeep(ST.profile.avatar);ST.profile.avatar=c.toDataURL('image/jpeg',.85);avaKeep(ST.profile.avatar);save(); renderBg();     // read after an await: the typing on the screen stays
     if(typeof avaPush==='function')avaPush();      // friends see it too (data/avatars.js)
     toast(tr('Фото оновлено'),{kind:'ok'});
   };
