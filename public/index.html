@@ -4327,13 +4327,15 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 .bzc .bzn{display:block;white-space:nowrap;font-size:13px}
 /* the tray under the list */
 .bztray{padding:10px 16px calc(10px + var(--safe-b));background:var(--tile);box-shadow:0 -1px 0 var(--line),0 -8px 24px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:8px}
-#sfoot .k-bar{display:block;margin:0;padding:0;border:0;background:none}
+/* the wrapper has no box: the kit's bar itself is the last row of the search, on the keyboard's edge */
+#sfoot{display:contents}
+#sfoot .k-bar{position:static;flex:none;display:block;margin:0;padding:0;border:0;background:none}
 .bztray.in{animation:fselin .2s ease-out}
 @media (prefers-reduced-motion:reduce){.bztray.in{animation:none}}
 /* While a search is typed the tray is one line, what is picked and Add: the results keep the room over the keyboard. */
 html.kb .srch:has(#sq:focus) .bztray>.bztr:first-child{display:none}
 body.search-open .kpad{z-index:61}
-html.pad #sfoot{margin-bottom:var(--padh,0px)}
+html.pad #sfoot .k-bar{margin-bottom:var(--padh,0px)}
 .bztr{display:flex;align-items:center;gap:10px;min-width:0}
 .bzto{display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:44px;text-align:left;color:var(--fg)}
 .bztx{min-width:0;flex:1}
