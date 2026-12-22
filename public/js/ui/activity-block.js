@@ -38,7 +38,7 @@ function activityBlock(){
     :r==='q'?acbHeat(W,D)+legend('<span class="scale">'+esc(t('train.acbLess'))+' <i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> '+esc(t('train.acbMore'))+'</span>'+(moved?other:''))
     :acbYear(W,D)+legend('<span>'+esc(t('train.acbPerMonth'))+'</span>');
   return'<div class="tile w2 acb"><div class="cap" style="margin-top:0">'+esc(t('train.actTitle'))+'</div>'+
-    '<div class="seg" style="margin-top:12px">'+ACT_RANGES.map(([k,l])=>'<button aria-pressed="'+(r===k)+'" onclick="setActRange(\''+k+'\')">'+esc(t(l))+'</button>').join('')+'</div>'+
+    uiSeg({id:'acb',items:ACT_RANGES.map(([k,l])=>[k,t(l)]),cur:r,act:'setActRange({v})',label:t('train.actTitle')})+
     '<div class="spread acbhead"><b>'+esc(title)+'</b>'+nav+'</div>'+
     '<div class="acbstats'+(r==='w'?'':' x4')+'">'+
       '<div><b class="num">'+lifted+'</b><span>'+wordSessions(lifted)+'</span></div>'+acbNum('train.acbDays',active)+
