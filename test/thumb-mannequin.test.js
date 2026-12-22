@@ -10,7 +10,9 @@
    movement's thumbnail is drawn is opened — the logger, the movement's menu,
    the order sheet, the swap screen, a plan's movement sheet, the exercise
    list — and every .exthumb on it must be the mannequin (or, for a movement
-   that names no muscle, its equipment drawing): no <img>, no photo box. Last,
+   that names no muscle, its equipment drawing): no <img>, no photo box. Our own
+   picture of the mannequin on a cardio machine (img/eq/cardio, Ivan, 22 Dec)
+   is the mannequin too and is not counted as a photo. Last,
    exPic itself, the one place a thumbnail is made, is asked for every
    movement the photo set covers, at every size the screens use (the weekly
    report and the kit's exercise button included).
@@ -25,7 +27,7 @@ const is=(got,want,what)=>{if(JSON.stringify(got)===JSON.stringify(want)){pass++
 
 /* What the thumbnails on the page are: how many, and the ones that are not the mannequin or the equipment drawing. */
 const READ="(function(sel){const b=[...document.querySelectorAll(sel+' .exthumb')];"+
-  "return{n:b.length,photo:b.filter(x=>x.querySelector('img')||x.classList.contains('ph')).length,"+
+  "return{n:b.length,photo:b.filter(x=>x.querySelector('img:not([src^=\"/img/eq/cardio/\"])')||(x.classList.contains('ph')&&!x.querySelector('img'))).length,"+
   "other:b.filter(x=>!x.querySelector('i.exart')).length}})";
 
 (async()=>{
@@ -62,7 +64,7 @@ const READ="(function(sel){const b=[...document.querySelectorAll(sel+' .exthumb'
 
     /* the one maker of thumbnails, for every photographed movement, at the sizes the screens ask for */
     const all=await a.value("(function(){const ids=Object.keys(EXIMG).filter(id=>exById(id));let bad=[];"+
-      "ids.forEach(id=>[32,34,36,40,44,48,64].forEach(s=>{const h=exPic(exById(id),s);if(/<img|\\bph\\b/.test(h))bad.push(id+'@'+s)}));return{n:ids.length,bad:bad.slice(0,5),nbad:bad.length}})()");
+      "ids.forEach(id=>[32,34,36,40,44,48,64].forEach(s=>{const h=exPic(exById(id),s);if(EX_FIG[id]?/<img src=\"(?!\\/img\\/eq\\/cardio\\/)/.test(h):/<img|\\bph\\b/.test(h))bad.push(id+'@'+s)}));return{n:ids.length,bad:bad.slice(0,5),nbad:bad.length}})()");
     must(all.n>=100,'premise: the photo set covers 100+ movements, got '+all.n);
     is({nbad:all.nbad,bad:all.bad},{nbad:0,bad:[]},lang+': exPic draws no photo for any of the '+all.n+' photographed movements');
 
