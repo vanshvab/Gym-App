@@ -160,6 +160,12 @@ const CONTROLS=[
    read:"({v:viewOf('admin.people',''),g:admFilter()})",
    also:x=>{is(x.v,'gm','the stored filter');is(x.g,'gm','the list came back on another filter')}},
 
+  {name:'the exercise card\'s metric and period: Volume by month, through their own segments (audit CMP-S2: a top-level let)',
+   /* the card's segments tapped the way a thumb does; read back through the card's own getters */
+   do:"NAV=[];go('ex',{id:'s_bench_press'});exTabSet('stats');document.querySelector('#seg-exmetric button[data-v=\"vol\"]').click();document.querySelector('#seg-exper button[data-v=\"month\"]').click()",
+   read:"({m:viewOf('ex.metric',''),p:viewOf('ex.period',''),gm:exMetric(),gp:exPer()})",
+   also:x=>is(x,{m:'vol',p:'month',gm:'vol',gp:'month'},'the card came back on another metric or period')},
+
   {name:'the muscle distribution period: week, block or year, through its own switch',
    /* The switch on the weekly report's zone bars (ui/charts.js), tapped the
       way its button does it; read back through the card's own getter. */
