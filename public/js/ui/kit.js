@@ -658,7 +658,7 @@ function uiField(o){
 function uiExBtn(o){
   const e=exById(o.id), name=exTitle(o.id);
   return'<button type="button" class="k-exbtn'+(o.cls?' '+o.cls:'')+'" aria-label="'+esc(tr(name))+'" onclick="'+uiAttr(o.onclick)+'">'+
-    exPic(e,o.size||34)+'<span class="k-ext"><span class="k-exn">'+esc(name)+'</span>'+(o.sub?'<span class="k-exs">'+o.sub+'</span>':'')+'</span></button>';
+    exPic(e,o.size||34,{place:o.place})+'<span class="k-ext"><span class="k-exn">'+esc(name)+'</span>'+(o.sub?'<span class="k-exs">'+o.sub+'</span>':'')+'</span></button>';
 }
 function uiBar(html){return'<div class="k-bar">'+html+'</div>'}
 

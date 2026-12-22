@@ -42,7 +42,8 @@ const WANT={s_treadmill:'treadmill',s_stationary_bike:'bike',s_assault_bike:'bik
   s_stretching:'stretching',s_mobility:'yoga',s_walk:'walk',s_running:'run',
   s_downward_dog:'yoga',s_high_knees:'run-sprint',s_high_knee_skips:'run-sprint',s_jumping_jack:'stretching-2',
   s_battle_ropes:'ripple'};   /* a block of minutes since the stand-ins audit: two ropes in waves */
-/* no honest Tabler glyph: a plank and a lying toe touch keep the bodyweight drawing, a body on the floor */
+/* no honest Tabler glyph and no muscle: the figure itself, unlit (Ivan, 22 Dec, on a row with no known muscle:
+   «Чому там немає іконки? Чому ти не намалював туди нічого?»); it was the bodyweight drawing until then */
 const FLOOR=['s_spiderman','s_toe_touch'];
 /* the thirteen Ivan was shown, by hand from that picture: which movement, which file */
 const DIR=path.join(__dirname,'..','public/img/eq/cardio');
@@ -95,10 +96,11 @@ const FIG={s_treadmill:'treadmill',s_stationary_bike:'bike',s_assault_bike:'airb
       const extra=await p.page.evaluate(function(a){return CAT.filter(function(e){return !musIconKey(e)}).map(function(e){return e.id}).filter(function(id){return !a[0][id]&&a[1].indexOf(id)<0})},[WANT,FLOOR]);
       if(extra.length)throw new Error('not checked by this test: '+extra.join(', '));
     });
-    await t('the plank spiderman and the lying toe touch keep the bodyweight drawing (no honest Tabler glyph)',async function(){
+    await t('the plank spiderman and the lying toe touch are the figure, unlit (no honest Tabler glyph)',async function(){
       const r=await p.page.evaluate(function(F){return F.map(function(id){const d=document.createElement('div');d.innerHTML=exPic(exById(id),48,{fig:1});
-        const u=d.querySelector('use');return u&&u.getAttribute('href')})},FLOOR);
-      if(r.some(function(h){return h!=='#eqs-bodyweight'}))throw new Error(JSON.stringify(r));
+        const f=d.querySelector('.exthumb.mt .mtfig,.exthumb.mt .bpl-t');
+        return!!f&&!d.querySelector('use[href^="#eqs-"]')&&!d.querySelector('[fill="var(--pick)"]')&&!/,/.test(f.style.backgroundImage||'')})},FLOOR);
+      if(r.some(function(h){return!h}))throw new Error(JSON.stringify(r));
     });
     await t('the icon sprite takes no line under the page (it lifted the SE bottom bar 22 px off its edge)',async function(){
       const r=await p.page.evaluate(function(){exIconUse('walk');const s=document.getElementById('exisprite'),b=s.getBoundingClientRect();

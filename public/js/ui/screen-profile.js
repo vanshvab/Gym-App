@@ -724,7 +724,7 @@ function gymSheet(){
      distinction the planner itself makes. */
   if(inj.length)
     h+='<div class="card" style="margin-bottom:10px"><div style="width:76%;margin:0 auto">'+
-      bodyMap(bodyForInjuries(),{sex:SEX()})+'</div>'+
+      bodyMap(bodyForInjuries(),{sex:SEX(),place:'injuries'})+'</div>'+
       '<div class="row" style="justify-content:center;gap:14px;margin-top:4px">'+
       '<span class="tiny dim"><i class="lgd hurt"></i> болить</span>'+
       '<span class="tiny dim"><i class="lgd near"></i> поруч</span></div></div>';
@@ -1065,7 +1065,7 @@ function seExBlock(en,ei){
   const head=tk==='dist'?[t('sedit.km'),t('sedit.min')]:tk==='time'?[t('sedit.sec')]:tk==='dur'?[t('sedit.min')]:
     [t('sedit.kg'),t('sedit.reps'),'RIR'];
   return'<section class="se-ex">'+
-    '<div class="se-exh">'+uiExBtn({id:en.exId,size:34,onclick:"openEx('"+esc(en.exId)+"')"})+
+    '<div class="se-exh">'+uiExBtn({id:en.exId,size:34,place:'workout',onclick:"openEx('"+esc(en.exId)+"')"})+
       '<button type="button" class="iconbtn" aria-label="'+esc(t('sedit.delEx',{name:name}))+'" onclick="seDelEx('+ei+')">'+icon('trash',18)+'</button></div>'+
     '<div class="se-row se-'+(head.length===2?'two':head.length===1?'one':'three')+' se-hd"><span>'+esc(t('sedit.set'))+'</span>'+
       head.map(function(h){return'<span>'+esc(h)+(h==='RIR'?abbrInfo('RIR'):'')+'</span>'}).join('')+'<span></span></div>'+

@@ -3058,6 +3058,10 @@ button.prev:active{background:var(--ctl)}
 .bmlg span{display:inline-flex;align-items:center;gap:6px}
 .bmlg i,.lgdot{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--bm-hi)}
 .bmlg i.s,.lgdot.s{background:color-mix(in srgb,var(--bm-hi) 30%,var(--bm-base))}
+:root{--bm-helper:#8F7FB5}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bm-helper:#B3A2DE}}
+:root[data-theme="light"]{--bm-helper:#B3A2DE}
+.bmlg i.s{background:var(--bm-helper)}
 .bmlg i.o{background:none;box-shadow:inset 0 0 0 2px var(--fg)}
 .vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 0;margin-top:6px}
 .vring{display:flex;flex-direction:column;align-items:center;padding:8px 2px 12px;text-align:center;min-width:0}
@@ -3308,6 +3312,19 @@ nav.tabbar.tsc-on button.tsc-held{transform:scale(1.06)}
    into the tile's edge. */
 .exthumb.mt svg.up{-webkit-mask-image:linear-gradient(#000 80%,transparent 98%);mask-image:linear-gradient(#000 80%,transparent 98%)}
 .exthumb.mt svg.lo{-webkit-mask-image:linear-gradient(to top,#000 84%,transparent 99%);mask-image:linear-gradient(to top,#000 84%,transparent 99%)}
+/* The sculpted figure (ui/body-figure.js). Its pictures are per figure and theme; a tile lays pieces of one of them. */
+.bpl{display:block;width:100%;height:100%;background-repeat:no-repeat}
+.bpl-t{--bpl:var(--bpl-tm)}.bpl-t.woman{--bpl:var(--bpl-tw)}.bpl-p{--bpl:var(--bpl-pm)}.bpl-p.woman{--bpl:var(--bpl-pw)}
+:root{--bpl-tm:url(/img/body/thumb-man-dark-1.webp);--bpl-tw:url(/img/body/thumb-woman-dark-1.webp);--bpl-pm:url(/img/body/part-man-dark-1.webp);--bpl-pw:url(/img/body/part-woman-dark-1.webp);}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bpl-tm:url(/img/body/thumb-man-light-1.webp);--bpl-tw:url(/img/body/thumb-woman-light-1.webp);--bpl-pm:url(/img/body/part-man-light-1.webp);--bpl-pw:url(/img/body/part-woman-light-1.webp);}}
+:root[data-theme="light"]{--bpl-tm:url(/img/body/thumb-man-light-1.webp);--bpl-tw:url(/img/body/thumb-woman-light-1.webp);--bpl-pm:url(/img/body/part-man-light-1.webp);--bpl-pw:url(/img/body/part-woman-light-1.webp);}
+.exthumb i.bpl-t{width:100%;height:100%;background-color:transparent}
+.bplwait{display:contents}
+.fltfig .bpl-p{width:auto;height:100%;aspect-ratio:1;border-radius:var(--r-sm)}
+.bplover{fill:none;stroke:var(--bad);stroke-width:5;stroke-opacity:.85;stroke-linejoin:round;pointer-events:none}
+.bplhit{fill:transparent}
+.bplsel{fill:none;stroke:var(--fg);stroke-width:8;stroke-linejoin:round}.bplsel.off{stroke-dasharray:14 11}
+.bpfig .bplout{fill:rgba(255,255,255,.14);stroke:rgba(255,255,255,.8);stroke-width:5;stroke-linejoin:round}
 /* A row of a list of movements (exRowHTML) is drawn only when it is near the
    screen: sixty masked mannequins styled, laid out and painted at once were the
    grey pause after a muscle group was chosen (Ivan, 15 Dec). The size it keeps
@@ -6119,6 +6136,8 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/card-edit.js"></script>
 <script src="js/data/eq-icons.js"></script>
 <script src="js/ui/muscle-icon.js"></script>
+<script src="js/data/body-figure.js"></script>
+<script src="js/ui/body-figure.js"></script>
 <script src="js/ui/swipe-row.js"></script>
 <script src="js/ui/drag-sort.js"></script>
 <script src="js/ui/wheel.js"></script>

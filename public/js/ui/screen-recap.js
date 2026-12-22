@@ -108,7 +108,7 @@ mus(R){
   if(look!=='body')return recapRadar(R,look);
   M.all.forEach(x=>{w[x.m]='sec'});M.ok.forEach(x=>{w[x.m]=1});
   return{area:'train',num:recapN(M.ok.length,0),unit:t('recap.ofN',{n:M.all.length}),h:recapLab('recap.mus',{n:M.ok.length}),p:'',a:t('recap.aMus'),kind:'body',top:recapLookSeg(look),
-    stage:'<div class="rc-plot">'+R.days.map((d,i)=>rcTile(rcGhost(i))).join('')+'<div class="rc-body rc-in">'+bodyFig(bodyData(),'f',w)+bodyFig(bodyData(),'b',w)+'</div></div>',
+    stage:'<div class="rc-plot">'+R.days.map((d,i)=>rcTile(rcGhost(i))).join('')+'<div class="rc-body rc-in">'+recapFig('f',w)+recapFig('b',w)+'</div></div>',
     bot:M.low.length?'<div class="rc-l">'+esc(t('recap.low'))+'</div>'+M.low.slice(0,3).map(recapMusRow).join(''):''};
 },
 wt(R){
@@ -181,8 +181,14 @@ function recapRadar(R,mode){
     bot:(was.length?rcKey([['on',nm[0]],['was',nm[1]]]):'')+'<div class="rc-l">'+esc(t('dist.perWeek'))+'</div><div class="rc-top3">'+
       top.map((a,i)=>'<div class="t'+(i+1)+'"><b>'+recapN(a.n)+'</b><span>'+esc(radarName(a.k,mode))+'</span></div>').join('')+'</div>'};
 }
+/* The sculpted figure: what grew in the target's violet, the rest in the assisting tone. */
+function recapFig(side,w){
+  const now=bodyFig(bodyData(),side,w), v={};
+  Object.keys(w).forEach(m=>{v[m]=w[m]==='sec'?.2:1});
+  return bodyPlaceOn('recap')?bplOr('map',now,()=>bplFig(side,v)):now;
+}
 function recapRecRow(x){
-  return'<div class="rc-row">'+exPic(exById(x.id),40,{fig:1})+'<div class="g">'+esc(exTitle(x.id))+'<small>'+esc(t(x.asst?'recap.jumpAsst':'recap.jump',{a:recapN(x.was,2),b:recapN(x.now,2),r:x.reps}))+'</small></div>'+
+  return'<div class="rc-row">'+exPic(exById(x.id),40,{fig:1,place:'recap'})+'<div class="g">'+esc(exTitle(x.id))+'<small>'+esc(t(x.asst?'recap.jumpAsst':'recap.jump',{a:recapN(x.was,2),b:recapN(x.now,2),r:x.reps}))+'</small></div>'+
     '<div class="v">'+esc(t(x.asst?'recap.gainAsst':'recap.gain',{n:recapN(x.gain,2)}))+'</div></div>';
 }
 function recapMusRow(x){
@@ -347,7 +353,7 @@ function viewRecapNums(p){
     recapSports(R.acts).forEach(x=>g.push(row(t(RECAP_SPN[x.k]),recapN(x.n,0))));
     out.push(uiList(g,t('recap.sGym')));
   }
-  if(R.rec)out.push(uiList(R.rec.rows.map(x=>uiRow({raw:true,pic:exPic(exById(x.id),40,{fig:1}),label:esc(exTitle(x.id)),
+  if(R.rec)out.push(uiList(R.rec.rows.map(x=>uiRow({raw:true,pic:exPic(exById(x.id),40,{fig:1,place:'recap'}),label:esc(exTitle(x.id)),
     sub:esc(t(x.asst?'recap.jumpAsst':'recap.jump',{a:recapN(x.was,2),b:recapN(x.now,2),r:x.reps})),
     end:'<span class="k-value">'+esc(t(x.asst?'recap.gainAsst':'recap.gain',{n:recapN(x.gain,2)}))+'</span>',onclick:"openEx('"+safeId(x.id)+"')",chev:true})),t('recap.sRec')));
   if(R.mus)out.push(uiList([row(t('recap.nGrow'),t('recap.nOf',{a:R.mus.ok.length,b:R.mus.all.length}))].concat(

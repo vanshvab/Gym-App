@@ -259,7 +259,7 @@ function exHistHTML(id){
    movement also uses a little under half. One drawing for both tabs; `small`
    is the Statistics tab's compact form. */
 function exMusHTML(ex,small){
-  return'<div class="card exbody'+(small?' exbody-sm':'')+'">'+bodyMap(bodyForEx(ex),{sex:SEX&&SEX()})+
+  return'<div class="card exbody'+(small?' exbody-sm':'')+'">'+bodyMap(bodyForEx(ex),{sex:SEX&&SEX(),place:'card'})+
     '<div class="exmus"><div><span class="tiny dim"><i class="lgdot p"></i>'+esc(tr('Цільові'))+'</span><b class="sm">'+esc(musLine(ex))+'</b></div>'+
     (ex.sec&&ex.sec.length?'<div><span class="tiny dim"><i class="lgdot s"></i>'+esc(tr('Допоміжні'))+'</span><b class="sm">'+esc(ex.sec.map(mn).join(', '))+'</b></div>':'')+
     '</div></div>';
@@ -503,7 +503,8 @@ function fltCount(v){
 const fltCur=()=>FLTOPEN.kind==='m'?FLTOPEN.m:FLTOPEN.eq;
 /* The picture of a tile: the body with these muscles lit, or the equipment
    drawn in the same three tones. */
-const fltPic=(kind,keys,art,near)=>kind==='m'?(near?musFigureNear(keys):musFigure(keys)):eqArt(art);
+/* The close-up of a muscle tile is a group's by its key, one muscle's as '=biceps' (data/body-figure.js). */
+const fltPic=(kind,keys,art,near,one)=>kind==='m'?(near?musFigureNear:musFigure)(keys,(one?'=':'')+art):eqArt(art);
 function fltTileHTML(fn,v,label,pic){
   return'<button type="button" class="flttile" data-v="'+esc(v)+'" onclick="'+fn+'(this.dataset.v)">'+
     '<span class="fltfig">'+pic+'</span><span class="fltok" aria-hidden="true">'+icon('check',11,0,1)+'</span>'+
@@ -516,7 +517,7 @@ function fltPartsHTML(g){
       esc(t(kind==='m'?'exflt.muscles':'exflt.equipment'))+'">'+icon('back',22)+'</button><h3>'+esc(tr(g.n))+'</h3></div>'+
     '<div class="fltgrid '+(kind==='m'?'c4 fm':'c3')+' fltparts">'+
       fltTileHTML('fltPick',g.k,t('exflt.all'),fltPic(kind,g.mus||[],g.k,1))+
-      fltParts(kind,g).map(k=>fltTileHTML('fltPick','='+k,kind==='m'?fltMusName(k):eqLabel(k),fltPic(kind,[k],k,1))).join('')+
+      fltParts(kind,g).map(k=>fltTileHTML('fltPick','='+k,kind==='m'?fltMusName(k):eqLabel(k),fltPic(kind,[k],k,1,1))).join('')+
     '</div>';
 }
 function fltSheet(){
@@ -618,7 +619,7 @@ function exRowHTML(e,act){
      not drawn yet has no innerText, so its plain text (textContent) is what a
      reader of the row gets: the line break keeps the name on a line of its
      own there instead of glued to the muscles; on screen it is collapsed. */
-  return uiRow({cls:'exrow',pic:exPic(e,48,{fig:1}),raw:true,label:esc(exShown(e)),
+  return uiRow({cls:'exrow',pic:exPic(e,48,{fig:1,place:'catalogue'}),raw:true,label:esc(exShown(e)),
     sub:'\n'+esc(tr(musLine(e)))+' · '+esc(tr(eqLabel(e.eq)))+(e.custom?' · '+esc(tr('своя')):''),chev:true,onclick:act});
 }
 /* The rows of a list of movements. With nothing typed they read alphabetically
