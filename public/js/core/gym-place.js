@@ -18,7 +18,15 @@ function gymSpotWrite(all){
     return true;
   }catch(e){return false}
 }
-const gymSpots=()=>gymSpotRead()[POWN]||{};
+const gymSpots=()=>{const m=gymSpotRead()[POWN]||{}, o={};Object.keys(m).forEach(k=>{if(k[0]!=='@')o[k]=m[k]});return o};
+/* The place in the person's own words (an address, a district), beside the spot and under the same promise: '@<gym>'. */
+const gymAddr=id=>{const v=(gymSpotRead()[POWN]||{})['@'+id];return typeof v==='string'?v:''};
+function gymAddrSet(id,text){
+  const all=gymSpotRead(), mine=Object.assign({},all[POWN]||{});
+  if(text)mine['@'+id]=text;else delete mine['@'+id];
+  all[POWN]=mine;
+  return gymSpotWrite(all);
+}
 /* spot null: the gym is no longer tied to a place. Returns whether it was kept. */
 function gymSpotSet(id,spot){
   const all=gymSpotRead(), mine=Object.assign({},all[POWN]||{});

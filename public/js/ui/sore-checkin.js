@@ -1,38 +1,14 @@
 /* OVERHUMAN — soreness on the home screen (domain/soreness.js)
 
-   One line in the day card, never a barrier: it shows only when the
-   recommended day holds a muscle still inside its recovery window, and
-   starting without answering changes nothing. "All good" is one tap. "Still
-   sore" opens a short choice in the same popup — the muscles trained in the
-   last 3 days, each "a bit" or "strongly", and "Another muscle" for the rest.
+   The day card says how the muscles of the day are, never as a barrier: starting without answering changes nothing.
+   A tap on that line opens this short check (Ivan, 22 Dec: «Коли ти натискаєш, ти можеш оцінити, болить чи не
+   болить»): the day's muscles first, each a scale from no to strongly, "All good" in one tap, "Another muscle" for the rest.
    Pain in a joint is not soreness and has its own quiet way in. */
 
 let SOREDRAFT=null;   /* {muscle: 'bit'|'strong'} while the popup is open (stored as 1 / 2) */
+let SOREDAY=[];       /* the muscles of the recommended day: asked first */
 let SOREALL=false;    /* "Another muscle" opened: every muscle is offered */
 
-function soreBlock(m,w,rec){
-  const ask=rec>=0?soreAskFor(m,rec):[], recent=soreRecent();
-  const said=recent.concat(soreStrongNow()).filter((k,i,a)=>a.indexOf(k)===i).map(k=>[k,soreNow(k)]).filter(x=>x[1]);
-  const r=weekRecDay(m,w);
-  let h='';
-  /* Why this day and not the next in order — one line. */
-  /* When cardio alone moved it, the line above Start says so with its figures (ready-hint.js). */
-  const legs=typeof legsWhy==='function'?legsWhy(m,w):null;
-  if(r.passed>=0&&r.because.length&&!(legs&&legs.only))h+='<p class="tiny dim" id="recwhy">'+esc(t(r.sore?'sore.becauseSore':'sore.because',
-    {mus:r.because.map(mn).join(', '),day:dayBare(m.days[r.day].name)}))+'</p>';
-  if(said.length){
-    const sore=said.filter(x=>x[1].level>0);
-    h+='<div id="sorechk">'+uiRow({label:sore.length?t('sore.saidSore'):t('sore.saidOk'),
-      sub:sore.map(x=>mn(x[0])+' — '+(x[1].level===2?t('sore.strong'):t('sore.bit'))).join(', '),
-      value:t('sore.change'),onclick:'soreSheet(1)'})+'</div>';
-  }else if(ask.length){
-    h+='<div class="sorechk" id="sorechk"><span class="sm">'+esc(t('sore.ask'))+'</span>'+
-      '<div class="row">'+uiBtn(t('sore.ok'),'soreOk()','',' id="sore_ok"')+uiBtn(t('sore.still'),'soreSheet(1)','',' id="sore_no"')+'</div></div>';
-  }
-  const all=openDaysAllSore(m,w);
-  if(all.length)h+='<p class="tiny warnline" id="soreadvice">'+esc(t('sore.allSore',{list:all.map(mn).join(', ')}))+'</p>';
-  return h;
-}
 /* The plan day the home screen asks for: the recommended one. */
 function soreDay(){
   const m=ST.mesos.find(x=>x.active); if(!m)return null;
@@ -40,29 +16,36 @@ function soreDay(){
   return d>=0?{m,w,d}:null;
 }
 /* "All good": every muscle of the recommended day fresh (soreCheck ok). */
-function soreOk(){const D=soreDay();if(D)soreAllGood(D.m,D.w,D.d);render()}
+function soreOk(){const D=soreDay();if(D)soreAllGood(D.m,D.w,D.d);SOREDRAFT=null;closeSheet();render()}
 
 function soreSheet(fresh){
   if(fresh||!SOREDRAFT){
     SOREDRAFT={};SOREALL=false;
     soreRecent().concat(soreStrongNow()).forEach(k=>{const s=soreNow(k);if(s&&s.level>0)SOREDRAFT[k]=s.level===2?'strong':'bit'});
+    const D=soreDay();SOREDAY=D?dayMuscles(D.m,D.d):[];
   }
-  const list=SOREALL?[].concat.apply([],MUS_GROUPS.map(G=>G.mus)):soreRecent().concat(Object.keys(SOREDRAFT)).filter((k,i,a)=>a.indexOf(k)===i);
-  const row=k=>'<div class="sorepick" data-m="'+k+'"><span class="sm">'+esc(mn(k))+'</span>'+
-    uiChips([[k+':bit',t('sore.bit')],[k+':strong',t('sore.strong')]],SOREDRAFT[k]?k+':'+SOREDRAFT[k]:null,'sorePick')+'</div>';
-  sheet('<h3>'+esc(t('sore.whereTitle'))+'</h3><p class="tiny dim">'+esc(t('sore.whereHint'))+'</p>'+
-    '<div class="k-stack" id="sorelist" style="margin-top:12px">'+list.map(row).join('')+'</div>'+
-    '<div class="k-stack" style="margin-top:14px">'+
-      (SOREALL?'':uiBtn(t('sore.other'),'soreAll()','ghost',' id="sore_other"'))+
-      uiBtn(t('sore.done'),'soreDone()','primary',' id="sore_done"')+
-      uiBtn(t('sore.pain'),'painSheet()','ghost',' id="sore_pain"')+'</div>');
+  const list=SOREALL?[].concat.apply([],MUS_GROUPS.map(G=>G.mus)):SOREDAY.concat(Object.keys(SOREDRAFT),soreRecent()).filter((k,i,a)=>a.indexOf(k)===i);
+  sheet('<h3>'+esc(t('sore.whereTitle'))+'</h3><p class="sm dim sorehint">'+esc(t('sore.whereHint'))+'</p>'+
+    '<div class="sorelist" id="sorelist">'+list.map(soreRow).join('')+'</div>'+
+    '<div class="soremore">'+(SOREALL?'':'<button type="button" id="sore_other" onclick="soreAll()">'+icon('plus',18)+'<span>'+esc(t('sore.other'))+'</span></button>')+
+      '<button type="button" id="sore_pain" onclick="painSheet()">'+uiInfoGlyph()+'<span>'+esc(t('sore.pain'))+'</span>'+icon('fwd',14)+'</button></div>'+
+    '<div class="soreact">'+uiBtn(t('sore.ok'),'soreOk()','',' id="sore_ok"')+uiBtn(t('sore.done'),'soreDone()','primary',' id="sore_done"')+'</div>');
+}
+/* One muscle: where it is, its name, the answer in words, and the same scale as in the workout and after it (kit uiStep;
+   Ivan, 22 Dec: «має бути оцей слайдер, там, де ти тянеш повзунок»). */
+const SORE_HOW=['no','bit','strong'], SORE_HOW_T=()=>[t('sore.no'),t('sore.bit'),t('sore.strong')];
+function soreRow(k){
+  const c=Math.max(0,SORE_HOW.indexOf(SOREDRAFT[k])), w=SORE_HOW_T();
+  return'<div class="fbk-q sorerow" data-m="'+k+'">'+exPic({pri:[k],sec:[]},44,{fig:1,place:'feedback'})+
+    '<div class="fbk-ql"><b>'+esc(mn(k))+'</b><span class="fbk-ans" data-tone="'+uiStepTone('hurt',c)+'">'+esc(w[c])+'</span></div>'+
+    uiStep({steps:w,ramp:'hurt',cur:c,fn:'sorePick',arg:k,id:'sorehow-'+k,label:mn(k)+' · '+t('sore.rowAsk'),none:t('sore.none')})+'</div>';
 }
 function soreAll(){SOREALL=true;soreSheet()}
-/* a bit <-> strongly; the same chip again clears the muscle */
-function sorePick(v){
-  const p=String(v).split(':'), k=p[0], how=p[1];
-  if(SOREDRAFT[k]===how)delete SOREDRAFT[k]; else SOREDRAFT[k]=how;
-  soreSheet();
+/* The scale moved: only the draft and the scale itself change, the sheet stays as it is under the finger. */
+function sorePick(i,el,k){
+  if(!SOREDRAFT)return;
+  if(+i)SOREDRAFT[k]=SORE_HOW[+i];else delete SOREDRAFT[k];
+  el.setAttribute('data-cur',i);el.setAttribute('aria-valuenow',i);el.setAttribute('aria-valuetext',SORE_HOW_T()[+i]);
 }
 /* One answer for the recommended day: the muscles marked, and every muscle
    that was sore earlier today and is unmarked now taken off. */
