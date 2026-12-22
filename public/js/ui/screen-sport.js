@@ -131,9 +131,9 @@ function viewAnalytics(){
   const sc=scopeOf('stats.scope',statsScopes(),endurAny(acts())?'all':'gym');
   const bar=uiScope({key:'stats.scope',items:scopeItems(statsScopes()),cur:sc,label:t('nd.scStats')});
   let h='';
-  if(sc==='gym')h=sportIn(sc,viewProg());
+  if(sc==='gym')h=viewProg();
   /* Overall is overall (Ivan, 11 Dec): the gym's volume block on top, the same function as in Gym */
-  else if(sc==='all')h=uiBlocks([sportIn('gym',progVolBlock()),weeklyOpenRow(),actWeekCard(),triCard(),
+  else if(sc==='all')h=uiBlocks([progVolBlock(),weeklyOpenRow(),actWeekCard(),triCard(),
     uiList([uiRow({pic:uiPic('heart'),raw:true,label:esc(t('nd.acts')),sub:esc(t('nd.actsSub')),onclick:"go('acts')",chev:true})])]);
   else h=sportIn(sc,uiBlocks(ENDUR_SPORTS.indexOf(sc)>=0?statsSport(sc):smoStats(sc)));
   return bar+h;

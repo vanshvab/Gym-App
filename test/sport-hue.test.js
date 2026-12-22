@@ -53,13 +53,6 @@ const ok=(c,m)=>{if(!c)throw new Error(m)};
         ok(new Set(d.ic).size===1&&rgb(d.ic[0]).some((v,i)=>Math.abs(v-hex(TILE[th])[i])>8),'the icon tiles have no tint: '+d.ic);
       });
     }
-    await t(th+': gym — the volume chart of Statistics is the gym\'s violet, on Gym and on Overall',async()=>{
-      for(const v of ['gym','all']){
-        await at('prog','stats.scope',v);
-        const c=await pg.evaluate(()=>{const e=document.querySelector('#view .ml-box');const i=document.createElement('i');i.style.color='var(--hi)';e.appendChild(i);const r=getComputedStyle(i).color;i.remove();return r});
-        ok(near(c,H.gym),v+': the volume block draws in '+c);
-      }
-    });
     await t(th+': Other and an unknown sport — neutral grey, the figures plain',async()=>{
       const s=await at('prog','stats.scope','other');
       ok(s.bars.length===12&&near(s.bars[11],H.other),'Other\'s bar is '+s.bars[11]);
@@ -81,12 +74,6 @@ const ok=(c,m)=>{if(!c)throw new Error(m)};
     await t(th+': an activity from the watch gets its family — a hike brown, a ski day ice',async()=>{
       const r=await pg.evaluate(()=>['hike','snowboard'].map(k=>sportFamily(sportOfAct(ST.activities.find(a=>a.type===k)))));
       ok(r.join()==='foot,snow',r.join());
-    });
-    await t(th+': several sports together — each icon in its own colour beside its name, the numbers plain',async()=>{
-      await at('prog','stats.scope','all');
-      const r=await pg.evaluate(()=>[...document.querySelectorAll('#view .triic')].map(e=>({k:e.dataset.sport,c:getComputedStyle(e).color,name:e.parentNode.querySelector('.dim').textContent,num:getComputedStyle(e.parentNode.querySelector('b.num')).color})));
-      ok(r.map(x=>x.k).join()==='swim,bike,run','the disciplines: '+JSON.stringify(r));
-      r.forEach(x=>{ok(near(x.c,H[x.k]),x.k+' icon is '+x.c);ok(x.name.trim(),x.k+' has no name');ok(near(x.num,th==='dark'?'#F5F5F7':'#0B0B0D'),x.k+' number is '+x.num)});
     });
     await t(th+': one activity opened — its first figure is its sport\'s',async()=>{
       for(const sp of ['bike','run','swim']){

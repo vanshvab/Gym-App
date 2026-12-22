@@ -128,7 +128,7 @@ function triCard(){
   const num=k=>k==='swim'?fmtNum(Math.round(by[k].dist*1000)):fmtNum(Math.round(by[k].dist*10)/10||0);
   let h='<div class="sectitle">'+esc(t('acts.triTitle'))+'</div><div class="card">'+
     '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">'+
-    TRI.map(k=>'<div><span class="triic"'+sportAttr(k)+' aria-hidden="true">'+icon(k,20)+'</span><div class="tiny dim">'+esc(name(k))+'</div>'+
+    TRI.map(k=>'<div><div class="tiny dim">'+esc(name(k))+'</div>'+
       '<b class="num" style="font-family:var(--font-display);font-size:22px">'+esc(num(k))+'</b>'+
       '<span class="tiny dim"> '+esc(t(k==='swim'?'nd.m':'nd.km'))+'</span>'+
       '<div class="tiny dim num">'+esc(t('acts.times',{n:by[k].n}))+'</div></div>').join('')+'</div>';
