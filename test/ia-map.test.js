@@ -102,6 +102,7 @@ const SCREEN_OF={
   'nd-sport-edit':'viewTrain','nd-sport-gym-edit':'viewTrain','nd-sport-padel':'viewTrain','nd-sport-meditate':'viewTrain',
   'nd-sport-snow':'viewTrain','nd-stats-padel':'viewProg','nd-srun':'srun','nd-srun-done':'srun',
   'nd-breath':'breath','nd-breath-run':'srun','nd-sport-yoga':'viewTrain',   // breathing with a rhythm (ui/breath.js)
+  'nd-runbar-fold':'viewFood','nd-runbar-two':'viewFood','nd-runbar':'viewFood',   // the bar back to a running session, over Food
   'nd-slog':'slog',
   'nd-smhist':'smhist','nd-smode-search':'search',
   /* Fill the rest of the day (Ivan, 21 Dec, v3; ui/day-fill.js): the card, its wheel and Finish the pack, a row's sheet, How I pick */

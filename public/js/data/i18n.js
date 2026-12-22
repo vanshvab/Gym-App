@@ -703,7 +703,6 @@ Object.assign(DICT,{
 Object.assign(DICT,{
   "Усі сети відмічено": "All sets ticked",
   "Вправ ще немає": "No exercises yet",
-  "Повернутись до тренування": "Back to the workout",
   "Відхилити тренування": "Discard workout",
   "Відхилити тренування?": "Discard the workout?",
   "Згорнути тренування": "Minimise the workout",

@@ -240,7 +240,7 @@ const SCREENS=[
   {id:'search-country', go:"NAV=[{screen:'search',params:{id:'locCountry'}}]"}
 ].concat(
   /* the new design (beta): its tabs, modes and screens, last — they leave the setting on (test/sweep.js) */
-  require('./sweep.js').ND_SCREENS.map(([id,go])=>({id,go})));
+  require('./sweep.js').ND_SCREENS.map(([id,go,root])=>({id,go,root})));
 /* The Feed signed in (Ivan, 15 Dec «Ці ок»): post cards with long names, a long title, records and the
    programme; the Find athletes strip; the Find athletes screen; the one-time «Хто бачить твої тренування».
    Signed in only for the drawing: the session is dropped on the next tick, so no screen drawn after these
