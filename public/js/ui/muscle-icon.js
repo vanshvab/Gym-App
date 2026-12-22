@@ -120,7 +120,7 @@ const EX_ART={
 };
 /* The cardio machines and the other work that names no muscle: the mannequin doing it, its working muscles violet
    (Ivan, 22 Dec: «велотренажер і багато інших приколясів не намальовані, їх треба намалювати», then of these pictures
-   «давай поки що запустимо то, що є»). Files: public/img/eq/cardio/<name>.webp, 192 px, which the service worker keeps
+   «давай поки що запустимо то, що є»). Files: public/img/eq/cardio/<name>.webp and <name>-l.webp for the light theme, 192 px, which the service worker keeps
    with the equipment. The glyph of EX_ART lies under each: it shows while the picture loads and stays if it never comes. */
 const EX_FIG={
   s_treadmill:'treadmill', s_stationary_bike:'bike', s_assault_bike:'airbike', s_elliptical:'elliptical',
@@ -151,9 +151,15 @@ function exPic(e,size,o){
   const ik=k?'':exArtKey(e);
   const fig=k?'<i class="exart mtfig">'+musThumb(e)+'</i>':'<i class="exart">'+(ik?exIconUse(ik):eqUse(e&&e.eq&&EQ_ART[e.eq]?e.eq:'other'))+'</i>';
   const box=(cls,inner)=>'<span class="exthumb '+cls+'" role="img" aria-label="'+esc(label)+'" style="width:'+s+'px;height:'+s+'px">'+inner+'</span>';
-  const fk=k?'':exFigKey(e), had=EX_FIG_IN[fk];
-  if(fk)return box('ph'+(had?' in':''),fig+'<img src="/img/eq/cardio/'+fk+'.webp" alt="" width="'+s+'" height="'+s+'"'+(had?' decoding="sync"':' loading="lazy" decoding="async"')+
-    ' onload="exFigIn(this,\''+fk+'\')" onerror="this.parentNode.classList.remove(\'in\');this.remove()">');
+  /* Two pictures in one tile, the page's theme shows one (.pic-dk / .pic-lt, index.html): the dark one as drawn, the
+     light one cut out on the light grey tile (Ivan, 22 Dec: «фон… за цим манекеном має бути світлішим»). */
+  const fk=k?'':exFigKey(e);
+  if(fk){
+    const pic=(cls,f)=>{const had=EX_FIG_IN[f];
+      return'<img class="'+cls+'" src="/img/eq/cardio/'+f+'.webp" alt="" width="'+s+'" height="'+s+'"'+(had?' decoding="sync"':' loading="lazy" decoding="async"')+
+        ' onload="exFigIn(this,\''+f+'\')" onerror="this.parentNode.classList.remove(\'in\');this.remove()">'};
+    return box('ph fg'+(EX_FIG_IN[fk]||EX_FIG_IN[fk+'-l']?' in':''),fig+pic('pic-dk',fk)+pic('pic-lt',fk+'-l'));
+  }
   /* A list of movements (o.fig) reads by muscle, so it shows the mannequin.
      With EX_THUMB_PHOTO on (off since 15 Dec), elsewhere — the logger, a swap,
      a session — the photo of a real person when there is one and it has loaded; the mannequin while it loads, for
