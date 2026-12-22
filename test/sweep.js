@@ -135,6 +135,8 @@ const SHEETS=[
   /* the order of the basic foods' groups (ui/basic-foods.js), one moved, so the way back to the usual order is there */
   ['basic foods order', "basicOrderSet(['veg'].concat(basicOrder().filter(k=>k!=='veg')));bzOrderSheet"],
   ['activity',       'actSheet'],
+  /* the profile photo: your own picture or one of the ready avatars (ui/screen-profile.js) */
+  ['profile photo',  'avaTap'],
   ['sign in',        'authSheet'],
   ['enter code',     'codeSheet'],
   ['coverage',       'coverageSheet'],

@@ -2041,7 +2041,12 @@ body.search-open nav.tabbar{display:none}
 button.meava{padding:0;border:0;cursor:pointer}
 .avaedit{display:flex;flex-direction:column;align-items:center;gap:10px;margin:2px 0 18px}
 .avaedit .meava{width:88px;height:88px;font-size:30px}
-.avalink{color:var(--hi);min-height:36px;font-weight:600;font-size:var(--fs-md)}
+.avaset{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--sp-2);margin-top:var(--sp-4)}
+.avaset button{padding:0;border:0;background:none;border-radius:var(--ava-r);cursor:pointer}
+.avaset button:active{opacity:.7}
+.avaset img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:var(--ava-r)}
+.avaown{display:flex;align-items:center;justify-content:center;gap:var(--sp-2)}
+.avalink{display:inline-flex;align-items:center;gap:var(--sp-2);padding:0 var(--sp-4);border-radius:var(--r-sm);background:var(--ctl);color:var(--fg);min-height:var(--tap);font-weight:600;font-size:var(--fs-md)}
 .meava{width:72px;height:72px;border-radius:var(--ava-r);flex:0 0 auto;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);
   font-family:var(--font-brand);font-size:26px;font-weight:800;letter-spacing:-.02em}
 .mehead .grow{min-width:0}
