@@ -28,7 +28,7 @@ function soreSheet(fresh){
   sheet('<h3>'+esc(t('sore.whereTitle'))+'</h3><p class="sm dim sorehint">'+esc(t('sore.whereHint'))+'</p>'+
     '<div class="sorelist" id="sorelist">'+list.map(soreRow).join('')+'</div>'+
     '<div class="soremore">'+(SOREALL?'':'<button type="button" id="sore_other" onclick="soreAll()">'+icon('plus',18)+'<span>'+esc(t('sore.other'))+'</span></button>')+
-      '<button type="button" id="sore_pain" onclick="painSheet()">'+icon('info',18)+'<span>'+esc(t('sore.pain'))+'</span>'+icon('fwd',14)+'</button></div>'+
+      '<button type="button" id="sore_pain" onclick="painSheet()">'+uiInfoGlyph()+'<span>'+esc(t('sore.pain'))+'</span>'+icon('fwd',14)+'</button></div>'+
     '<div class="soreact">'+uiBtn(t('sore.ok'),'soreOk()','',' id="sore_ok"')+uiBtn(t('sore.done'),'soreDone()','primary',' id="sore_done"')+'</div>');
 }
 /* One muscle: where it is, its name, the answer in words, and the same scale as in the workout and after it (kit uiStep;

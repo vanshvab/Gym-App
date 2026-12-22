@@ -17,7 +17,8 @@ function dyLook(m,i){
    one of the letters, not a guess, in whatever font the phone has at hand (Ivan, 22 Dec: «ламається upper, переноситься R»). */
 let DY_CTX=null;
 function dyWide(s,fs,w){
-  if(!DY_CTX)DY_CTX=document.createElement('canvas').getContext('2d');
+  if(!DY_CTX){const c=document.createElement('canvas');DY_CTX=c.getContext&&c.getContext('2d')}
+  if(!DY_CTX)return s.length*fs*.6;   // nowhere to measure letters: an average one
   DY_CTX.font=(w||800)+' '+fs+'px '+getComputedStyle(document.body).fontFamily;
   return DY_CTX.measureText(s).width;
 }
@@ -61,7 +62,7 @@ function dyCondRow(m,w,i){
   /* Why this day and not the next in order. When cardio alone moved it, the line about the legs says so (ready-hint.js). */
   const r=weekRecDay(m,w), all=openDaysAllSore(m,w), legs=typeof legsWhy==='function'?legsWhy(m,w):null;
   const c=dyCond(m,i,r.passed>=0&&!(legs&&legs.only)?r.because:[],r.sore);
-  let h='<button type="button" class="dy-c '+c.k+'" id="sorechk" onclick="soreSheet(1)">'+icon(c.k==='ok'?'check':'info',20)+
+  let h='<button type="button" class="dy-c '+c.k+'" id="sorechk" onclick="soreSheet(1)">'+icon(c.k==='ok'?'check':'warn',20)+
     '<span><b>'+esc(c.title)+'</b><small'+(c.why?' id="recwhy"':'')+'>'+esc(c.sub)+'</small></span>'+icon('fwd',14)+'</button>';
   if(all.length)h+='<p class="tiny warnline" id="soreadvice">'+esc(t('sore.allSore',{list:all.map(mn).join(', ')}))+'</p>';
   return h;
@@ -83,7 +84,7 @@ function gymDayCard(m,w,i){
     '<div class="dy-act one">'+start(t('train.emptyStart'))+'<button class="btn" onclick="go(\'mesoEdit\',{id:\''+m.id+'\'})">'+esc(t('train.emptyFill'))+'</button></div></div>';
   /* A slot in a block carries no set count: this week's number comes from its ramp (plannedSets). */
   const sets=d.slots.reduce((a,x,si)=>a+(plannedSets(m,i,si,w)||0),0), L=dyLook(m,i), more=openDays(m,w).length>1;
-  return'<div class="hero dc dy'+(L.low?' low':'')+'" data-next="'+i+','+w+'"><div class="dy-pic" aria-hidden="true">'+bplBody(L.side,L.w)+'</div><div class="dy-in">'+
+  return'<div class="hero dc dy'+(L.low?' low':'')+'" data-next="'+i+','+w+'"><div class="dy-pic" aria-hidden="true">'+bplBody(L.side,L.w,undefined,undefined,'lite')+'</div><div class="dy-in">'+
     dyDay(P.day)+dyName(name,L.low)+gyDayPin()+dayFigures(m,i,w,ex,sets)+'</div>'+dyCondRow(m,w,i)+
     /* The legs after cardio and today's budget (🧠 ui/ready-hint.js). */
     (typeof brainDayRows==='function'?brainDayRows(m,w,i):'')+

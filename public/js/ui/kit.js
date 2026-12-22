@@ -750,8 +750,8 @@ function padReveal(el){
   const pb=vh-(p?p.offsetHeight:0)-(bar&&bar.offsetHeight?bar.offsetHeight:0);
   const gap=8;
   let d=0;
-  if(r.top<hb+gap)d=r.top-hb-gap;
-  else if(r.bottom>pb-gap)d=Math.min(r.bottom-pb+gap,r.top-hb-gap);
+  if(r.top<hb)d=r.top-hb-gap;
+  else if(r.bottom>pb)d=Math.min(r.bottom-pb+gap,r.top-hb-gap);
   if(Math.abs(d)<1)return;
   const calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   window.scrollTo({top:Math.max(0,window.scrollY+d),behavior:calm?'auto':'smooth'});

@@ -233,8 +233,10 @@ function render(){
   /* A tab's switch is drawn at the top of the page and moved to the app bar after (segDock): the page loses its height, and
      Safari answered by scrolling it back by as much — 52 px on every tap (Ivan's recording, 22 Dec: «стрибає»). The browser
      holds still while the page is replaced, and the place is put back below. */
-  document.documentElement.style.overflowAnchor='none';
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{document.documentElement.style.overflowAnchor=''}));
+  if(same&&now==null&&typeof requestAnimationFrame==='function'){
+    document.documentElement.style.overflowAnchor='none';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{document.documentElement.style.overflowAnchor=''}));
+  }
   /* The same holds sideways: a swiped slider (the food dashboard, the volume
      chart, the history strip) stays on the card it was on when something
      inside it is tapped. Kept by id, for a redraw of the same screen only. */
