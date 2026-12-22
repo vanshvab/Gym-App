@@ -2105,7 +2105,7 @@ function activityCard(){
       '<span class="nm"><b>'+esc(actName(k))+'</b><small>'+esc(m?trdHM(m):t('train.actNoTime'))+'</small></span>'+
       '<b class="num">'+fmtNum(N.n[k]||0)+'</b><i class="ln'+(k===lead?' s':'')+'" style="--w:'+((N.n[k]||0)/top*100).toFixed(1)+'%"></i></button>'};
   return'<div class="tile w2 act" role="region" aria-label="'+esc(t('train.actTitle'))+'" style="--sc:'+sportHue(lead)+'">'+
-    '<div class="seg">'+[['m','train.actM'],['y','train.actY']].map(([k,l])=>'<button type="button" aria-pressed="'+(r===k)+'" onclick="setActSum(\''+k+'\')">'+esc(t(l))+'</button>').join('')+'</div>'+
+    uiSeg({id:'actsum',items:[['m',t('train.actM')],['y',t('train.actY')]],cur:r,act:'setActSum({v})',label:t('train.actTitle')})+
     '<div class="acthero">'+
       '<div class="actfig'+(SPORT_TILED.indexOf(lead)<0?'':' tl')+'" aria-hidden="true">'+(big?'<img src="'+big+'" alt="" '+(ACT_SEEN[big]?'decoding="sync"':'loading="lazy" decoding="async"')+' onload="actFigSeen(this)" onerror="this.remove()">':
         '<div class="noimg">'+sportPic(lead)+'</div>')+'</div>'+

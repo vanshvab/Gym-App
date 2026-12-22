@@ -134,7 +134,7 @@ const STREAK=(offs,moveOffs)=>{
         ok(a.h-b.h>150&&b.gap<=16&&b.foot<=24&&a.gap<=16,JSON.stringify([a,b]));
       });
       await t('Statistics: another month draws the card alone and the page keeps its place',async()=>{
-        await show('m'); const r=await still('.tile.act',['.actnav button','.actnav button:last-child','.seg button:last-child','.seg button']);
+        await show('m'); const r=await still('.tile.act',['.actnav button','.actnav button:last-child','.k-seg button:last-of-type','.k-seg button']);
         ok(r.n===0&&r.moved===0&&r.same,JSON.stringify(r));
       });
       await t('a redraw of a tab keeps the page where it is, also when the browser scrolls it as the switch leaves the page',async()=>{
