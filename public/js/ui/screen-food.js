@@ -51,9 +51,9 @@ function viewFood(){
   h+=dfillCard(d);   // Fill the rest of the day, under the day's buttons (Ivan, 21 Dec, v3; ui/day-fill.js)
 
   if(checkInDue()&&ck)
-    h+='<button class="card" style="margin-top:12px;width:100%;text-align:left;border-color:var(--hi)" onclick="checkInSheet()">'+
-       '<div class="spread"><div><b class="sm">'+esc(t('food.checkinDue'))+'</b>'+
-       '<div class="tiny muted" style="margin-top:3px">'+esc(t('food.checkinDueSub',{n:ck.measured.days}))+'</div></div>'+
+    h+='<button class="card" style="margin-top:12px;width:100%;text-align:left;border-color:var(--hi)" onclick="weekAnOpen()">'+
+       '<div class="spread"><div><b class="sm">'+esc(t(weekAnReady(ck)?'wan.readyT':'food.checkinDue'))+'</b>'+
+       '<div class="tiny muted" style="margin-top:3px">'+esc(weekAnReady(ck)?t('wan.readySub',{o:fmtNum(fnum(ST.food.goals.kcal)),n:fmtNum(fnum(ck.kcal))}):t('food.checkinDueSub',{n:ck.measured.days}))+'</div></div>'+
        '<span class="pill acc">'+esc(t('food.open'))+'</span></div></button>';
 
   /* A phase with no rate chosen says the day's targets — the big numbers at
@@ -289,7 +289,7 @@ function phaseSave(){
   const res=startPhase({kind:PH.kind,preset:PH.preset,weeks,start});
   back();
   if(res.targets)toast(t('food.phSaved'));
-  else if(checkIn())checkInSheet();
+  else if(checkIn())weekAnOpen();
   else toast(t('food.phSavedLater'));
 }
 
@@ -1592,7 +1592,7 @@ function goalsSheet(){
     '<div class="row" style="margin-top:10px">'+fdPadBox('g_c',t('food.goalsC'),fnum(g.c),'uiDirty(this)')+fdPadBox('g_f',t('food.goalsF'),fnum(g.f),'uiDirty(this)')+'</div>'+
     '<button class="btn block primary k-idle" data-save style="margin-top:14px" onclick="saveGoals()">'+esc(t('food.goalsSave'))+'</button>'+
     (mine?'<button class="btn block sm" style="margin-top:8px" onclick="goalsAuto()">'+esc(t('food.goalsAuto'))+'</button>':'')+
-    '<button class="btn block ghost sm" style="margin-top:8px" onclick="checkInSheet()">'+esc(t('food.goalsModel'))+'</button>');
+    '<button class="btn block ghost sm" style="margin-top:8px" onclick="weekAnOpen()">'+esc(t('food.goalsModel'))+'</button>');
 }
 function saveGoals(){
   const v=function(id){return decNum($('#'+id).value)};

@@ -40,12 +40,9 @@ strings('checkin',{
   vNone:      ['Not added','Не записано'],
   vLater:     ['Not due','Ще не час'],
   /* one line after it: what the figures lead to */
-  resT:       ['Your week','Твій тиждень'],
-  newT:       ['New targets are ready','Нові цілі готові'],
   newS:       ['{n} kcal a day instead of {o}','{n} ккал на день замість {o}'],
   seeT:       ['This week’s numbers','Числа цього тижня'],
   seeS:       ['Measured expenditure and your targets','Виміряні витрати і твої цілі'],
-  fewT:       ['Collecting data','Збираю дані'],
   fewS:       ['Days with food {a} of {b} · weigh-ins {c} of {d}','Дні з їжею {a} з {b} · зважування {c} з {d}'],
   weekT:      ['The week in full','Увесь тиждень'],
   weekS:      ['Workouts, weight and what changed','Тренування, вага і що змінилось'],

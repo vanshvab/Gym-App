@@ -6,7 +6,8 @@
         with, hiding again when the value goes back.
    D5   The phase screen's title was a 15 px sheet heading; now the kit's title.
    D8   Strategy: "Зважувань у перший тиждень 4 / 2" read as more than the
-        whole; the check-in tile's seven bars had no figure; "+0.18%" had no
+        whole; the check-in tile's seven bars had no figure (the tile is the week-analysis
+        card since 22 Dec: its days are in test/week-analysis.test.js); "+0.18%" had no
         "per week". The weigh-in rows are now one row of the model card,
         counted up to what the engine needs (see test/model-feeds.test.js).
 
@@ -48,8 +49,7 @@ async function run(lang){
   await p.screen("TAB='food';NAV=[{screen:'phase',params:{}}]",'.k-title');
   o.phaseTitle=await p.textOf('.k-title');
   o.tiles=await p.page.evaluate(()=>{const d=document.createElement('div');d.innerHTML=stratShortcuts();
-    return {week:(d.querySelector('.vweek b')||{}).textContent,goal:d.querySelector('.vgoal').closest('button').textContent}});
-  o.since=await p.value("(function(){var l=foodState().lastCheckIn;return l?Math.min(7,dayGap(l,today())):7})()");
+    return {goal:d.querySelector('.vgoal').closest('button').textContent}});
   o.clean=p.clean(); o.errors=p.errors;
   await p.close();
   return o;
@@ -64,8 +64,8 @@ async function run(lang){
       is(r.w0,true,'drawn');is(r.w1,false,'changed');is(r.w2,true,'back');
     });
     t(r.lang+' V11: "targets by hand" shows Save only after a figure changes',function(){is(r.g0,true,'drawn');is(r.g1,false,'changed')});
-    t(r.lang+' D8: the check-in bars carry their figure, the goal rate says per week',function(){
-      is(r.tiles.week,r.since+'/7');ok(/(ваги на тиждень|of bodyweight a week)/.test(r.tiles.goal),r.tiles.goal);
+    t(r.lang+' D8: the goal rate says per week',function(){
+      ok(/(ваги на тиждень|of bodyweight a week)/.test(r.tiles.goal),r.tiles.goal);
     });
     t(r.lang+' no page errors',function(){ok(r.clean,r.errors.join(' | '))});
   });
