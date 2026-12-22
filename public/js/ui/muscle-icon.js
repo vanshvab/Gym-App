@@ -391,8 +391,9 @@ function eqArt(k){
 function stationPic(id){
   return'<span class="stpic">'+['','-l'].map(x=>'<img class="pic-'+(x?'lt':'dk')+'" src="/img/eq/gym/'+id+x+'.webp" alt="" width="44" height="44" loading="lazy" decoding="async" onerror="this.parentNode.remove()">').join('')+'</span>';
 }
-/* The equipment filter's tiles: the class or the group as one station that stands for it. A key with no true picture
-   (a loose plate, no equipment at all) keeps its drawing. */
+/* The equipment filter's tiles: the class or the group as one station that stands for it. A loose plate and a push-up for "no
+   equipment" are pictures of their own (Ivan, 22 Dec: «Підтверджую»); so are the mat, chair, towel and backpack of a home,
+   which no station names yet. */
 const EQ_STATION={all:'rack',free:'fixedbar',barbell:'barbell',dumbbell:'dumbbell',kettlebell:'kettlebell',
-  machine:'chestpress',cable:'cable',smith:'smith',band:'bands',other:'medball'};
+  machine:'chestpress',cable:'cable',smith:'smith',band:'bands',other:'medball',plate:'plate',own:'bodyweight',bodyweight:'bodyweight'};
 const eqFilterPic=k=>EQ_STATION[k]?stationPic(EQ_STATION[k]):eqArt(k);
