@@ -3943,6 +3943,69 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 .tlacts{display:flex;flex-wrap:wrap;gap:var(--sp-3)}
 .tlmore{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:4px 2px;font-size:12px;font-weight:600;color:var(--fg-2)}
 
+/* ---- the diary with presence (mockup, DIARY_V in ui/screen-food.js) ---- */
+.dv{--dv-s:var(--tile);--bg:var(--dv-s);background:var(--dv-s);border:1px solid var(--line-strong);border-radius:var(--r);
+  padding:20px var(--sp-4);margin:36px 0;min-width:0}
+.dv.hue{--dv-s:var(--tile-2)}
+.dvhead{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-3)}
+.dvhead .sectitle{margin:0;font-size:24px;display:flex;align-items:center;gap:var(--sp-2)}
+.dvhead .sectitle svg{color:var(--acc)}
+.dvhead>.num{font-size:var(--fs-sm);color:var(--fg-2);white-space:nowrap}
+.dvhead>.num b{font-size:20px;color:var(--fg)}
+.dvbar{height:8px;border-radius:4px;background:var(--ctl);margin-top:var(--sp-3);overflow:hidden}
+.dvbar i{display:block;height:100%;border-radius:4px;background:var(--acc)}
+.dv .fdview{margin-top:var(--sp-4)}
+.dv .seg button{min-height:48px;font-size:var(--fs-md)}
+.dv.hue .seg button[aria-pressed="true"]{background:color-mix(in srgb,var(--acc) var(--acc-pill),var(--dv-s));box-shadow:inset 0 0 0 1.5px var(--acc)}
+.dv .hstrip.fmstrip{margin:var(--sp-4) calc(-1*var(--sp-4)) 0;padding:0 var(--sp-4);scroll-padding:0 var(--sp-4)}
+.dv .fmtile,.dv .fmkey{height:64px}
+.dv .fmtile{min-width:112px}
+.dv .fmtile b{font-size:var(--fs-md)}
+.dv .fmtile>.num,.dv .fmt-t .num{font-size:13px;color:var(--fg-2)}
+.dv .fmtile.pic{flex-direction:row;align-items:center;justify-content:flex-start;gap:var(--sp-2);max-width:200px;height:68px;padding:0 10px 0 var(--sp-2)}
+.dv.hue .fmkey{width:44px;height:68px}
+.fmt-t{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.dvplus{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:10px;color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc)}
+.dv .fmt-t .num{display:flex;align-items:center;gap:3px}
+.fmt-t .num svg{color:var(--acc)}
+.dvslot b .num{display:block;margin-top:2px;font-size:13px;font-weight:500;color:var(--fg-2)}
+.dv .tl{margin-top:var(--sp-4)}
+.dv .tlr{grid-template-columns:45px 18px minmax(0,1fr)}
+.dv .tlt{font-size:13px;align-items:flex-start}
+.dv .tlr.k-off{opacity:1}
+.dv .tlrail::before{left:8px;background:var(--line-strong)}
+.dv .tlr.k-best .tlrail::before,.dv .tlr.k-good .tlrail::before,.dv .tlr.k-avoid .tlrail::before{left:7px}
+.dv .tlr.k-best .tlrail::before{background:var(--ok)}
+.dv .tlr.k-good .tlrail::before{background:color-mix(in srgb,var(--ok) 45%,transparent)}
+.dv .tlr.k-avoid .tlrail::before{background:var(--warn)}
+.dv .tlrail i{left:4px;top:50%;margin-top:-5px;width:10px;height:10px;border-radius:3px;background:var(--fg-3)}
+.dv .tlr.has .tlrail i{top:14px;margin-top:0}
+.dv .tlb{padding:5px 0 5px 8px}
+.dv .tlr:not(.has) .tlt{justify-content:center;padding-top:0}
+.dv .tlfold{height:56px;font-size:var(--fs-sm);color:var(--fg-2);padding:0 14px;border-radius:var(--r-sm)}
+.dv .tlempty{height:52px}
+.dv .tlempty svg{width:36px;height:36px;padding:9px;border-radius:10px}
+.dv .tlr.now .tlempty{height:60px;background-size:100% 2px}
+.dv .tlr.now .tlt span{font-size:14px}
+.dv .tlr.now .tlrail i{width:12px;height:12px;left:3px;margin-top:-6px;border-radius:4px;background:var(--hi)}
+.dv .tlr.now.has .tlrail i{margin-top:0}
+.dv .tlr.now .tlempty svg{width:40px;height:40px;padding:10px;box-shadow:inset 0 0 0 1.5px var(--hi)}
+.dv.hue .tlr.now .tlempty{background-size:100% 3px}
+.dv.hue .tlr.now .tlempty svg{width:44px;height:44px;padding:11px;border-radius:12px;background:color-mix(in srgb,var(--acc) var(--acc-pill),var(--dv-s));box-shadow:inset 0 0 0 2px var(--acc)}
+.dv .tlcard,.dv .fmeal{background:var(--ctl);border-color:transparent}
+.dv .tlmeal b{font-size:var(--fs-md)}
+.dv .tlitem .fpick{border-radius:7px}
+.dv .tlmore{min-height:44px;margin-top:0}
+.dv .pill{border-radius:var(--r-sm)}
+.dvslots{display:flex;flex-direction:column;gap:var(--sp-2);margin-top:var(--sp-3)}
+.dvslot{width:100%;height:68px;display:flex;align-items:center;gap:var(--sp-3);padding:0 var(--sp-3);border-radius:var(--r-sm);
+  background:var(--ctl);border:1.5px dashed var(--fg-3);color:var(--fg);text-align:left}
+.dvslot b{flex:1;min-width:0;font-size:var(--fs-md);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dvslot .dvplus{width:40px;height:40px;border-radius:11px}
+.dv .tlr.slot .tlt span{color:var(--fg);font-weight:600}
+.dvn3 .tlr.gap .tlb{padding-top:0;padding-bottom:0}
+.dvn3 .tlfold{height:44px;background:none}
+
 /* ---- when to eat ---- */
 .mscard{background:var(--tile);border:1px solid var(--line);border-radius:16px;padding:2px 14px}
 .mscard .setrow2,.msrow{display:flex;align-items:center;gap:12px;min-height:50px;border-bottom:1px solid var(--line)}

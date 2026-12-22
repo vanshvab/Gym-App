@@ -98,6 +98,7 @@ strings('food',{
   winPlan:        ['On the meal plan', 'За планом прийомів'],
   winBed:         ['Before sleep', 'Перед сном'],
   winKey:         ['What the colours mean', 'Що означають кольори'],
+  diaryOf:        ['of {goal} kcal', 'з {goal} ккал'],
   viewLabel:      ['Diary view', 'Вигляд щоденника'],
   viewHours:      ['By hour', 'По годинах'],
   viewMeals:      ['By meal', 'По прийомах'],
