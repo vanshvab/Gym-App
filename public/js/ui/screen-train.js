@@ -1447,8 +1447,8 @@ function rmEntry(ei){
 }
 function editNote(ei){
   const en=ST.draft.entries[ei];
-  sheet('<h3>'+esc(t('train.note'))+'</h3><textarea id="nt" rows="3" placeholder="'+esc(t('train.notePh'))+'" oninput="exNoteTyped(ST.draft,'+ei+',this.value);save()">'+esc(en.note)+'</textarea>'+
-    '<button class="btn block primary" style="margin-top:12px" onclick="saveNote('+ei+')">'+esc(t('train.noteSave'))+'</button>');
+  sheet('<h3>'+esc(t('exform.note'))+'</h3><textarea id="nt" rows="3" placeholder="'+esc(t('exform.notePh'))+'" oninput="exNoteTyped(ST.draft,'+ei+',this.value);save()">'+esc(en.note)+'</textarea>'+
+    '<button class="btn block primary" style="margin-top:12px" onclick="saveNote('+ei+')">'+esc(t('exform.noteSave'))+'</button>');
 }
 function saveNote(ei){exNoteTyped(ST.draft,ei,$('#nt').value);save();closeSheet();render()}
 function editRest(ei){

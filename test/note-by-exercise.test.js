@@ -104,6 +104,9 @@ const J=JSON.stringify;
 
   /* ---------- opened, not changed ---------- */
   await begin(5);
+  await a.value("(editNote("+await at(3)+"),1)");
+  is(await p.evaluate(()=>[document.querySelector('#scrim h3').textContent,document.querySelector('#nt').placeholder,document.querySelector('#scrim .btn.primary').textContent]),
+    ['Note','e.g. RPE ceiling 8, do not touch the PR','Save'],'the sheet reads as it did, its words on keys now');
   const before=await a.value("JSON.stringify(ST.profile.exNote)");
   await write(3,'',true);
   is(await a.value("JSON.stringify(ST.profile.exNote)"),before,'the sheet opened and closed with nothing typed decides nothing');
