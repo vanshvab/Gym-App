@@ -648,3 +648,75 @@ CREATE TABLE IF NOT EXISTS admin_daily (
 );
 
 CREATE TABLE IF NOT EXISTS schema_meta (k TEXT PRIMARY KEY, at INTEGER NOT NULL);
+
+-- OVERHUMAN Pro (worker/billing.js). One row per subscription, gift or friend
+-- month; an account's Pro is the best row that is in force. The free months of
+-- the first accounts and the 14 days of a new one are computed, never written.
+-- source: 'stripe' | 'grant' | 'friend'; ext_id: Stripe's sub_… or our own id.
+-- status: what Stripe last said, mapped (worker/billing.js billStatus); the
+-- moment-dependent part (is it still inside period_end or grace_end) is decided
+-- on reading. test = 1: a Stripe sandbox row, never Pro for a customer.
+-- terms / asked_at: the version of the terms the order was made under, and when
+-- the buyer asked for Pro to start at once.
+-- withdraw_at / kill: asked for and not finished yet are done by the cron.
+-- No card, no address, no e-mail. On erasure user_id becomes 'erased' and the
+-- note goes; the money rows are kept 5 years (retention.js, bookkeeping).
+CREATE TABLE IF NOT EXISTS billing_subs (
+  id          TEXT PRIMARY KEY,
+  user_id     TEXT,
+  source      TEXT NOT NULL,
+  ext_id      TEXT NOT NULL,
+  status      TEXT NOT NULL,
+  plan        TEXT,
+  renews      INTEGER NOT NULL DEFAULT 0,
+  started_at  INTEGER NOT NULL,
+  period_end  INTEGER,
+  grace_end   INTEGER,
+  ended_at    INTEGER,
+  price_minor INTEGER,
+  currency    TEXT,
+  test        INTEGER NOT NULL DEFAULT 0,
+  lang        TEXT,
+  terms       TEXT,
+  asked_at    INTEGER,
+  note        TEXT,
+  withdraw_at INTEGER,
+  refunded_at INTEGER,
+  kill        INTEGER NOT NULL DEFAULT 0,
+  read_at     INTEGER NOT NULL DEFAULT 0,
+  updated_at  INTEGER NOT NULL,
+  UNIQUE (source, ext_id)
+);
+CREATE INDEX IF NOT EXISTS idx_billing_subs_user ON billing_subs(user_id);
+CREATE INDEX IF NOT EXISTS idx_billing_subs_due ON billing_subs(source, period_end);
+
+-- Stripe's notifications already handled, so one delivered twice is done once.
+-- Only its number, kind and subscription; never the message itself.
+CREATE TABLE IF NOT EXISTS billing_events (
+  ext_id     TEXT PRIMARY KEY,
+  type       TEXT NOT NULL,
+  sub_ext    TEXT,
+  at         INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_billing_events_at ON billing_events(at);
+
+-- Every letter about a subscription, once each: kind 'start' | 'cancel' |
+-- 'withdraw' | 'first' | 'renew' | 'run', k which one of its kind. No address,
+-- no text; sub_id is billing_subs.id.
+CREATE TABLE IF NOT EXISTS billing_msgs (
+  sub_id     TEXT NOT NULL,
+  kind       TEXT NOT NULL,
+  k          TEXT NOT NULL,
+  lang       TEXT NOT NULL,
+  at         INTEGER NOT NULL,
+  PRIMARY KEY (sub_id, kind, k)
+);
+
+-- Which Stripe customer an account is, and the checkout page it opened last
+-- (a new one closes the old one, so nobody pays twice). Gone on erasure.
+CREATE TABLE IF NOT EXISTS billing_ids (
+  user_id     TEXT PRIMARY KEY,
+  customer    TEXT UNIQUE,
+  session_id  TEXT,
+  session_at  INTEGER
+);

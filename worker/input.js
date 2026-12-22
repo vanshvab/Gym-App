@@ -44,3 +44,12 @@ export async function readForm(req) {
   if (+(req.headers.get('content-length') || 0) > BODY_MAX) return null;
   try { return await req.formData(); } catch (e) { return null; }
 }
+
+/* The body exactly as it was sent, for a caller that signs its bytes (Stripe):
+   null when it is over `max`. Read by the handler of a route marked `raw`. */
+export async function readRaw(req, max) {
+  if (+(req.headers.get('content-length') || 0) > max) return null;
+  let text = '';
+  try { text = await req.text(); } catch (e) { return ''; }
+  return text.length > max ? null : text;
+}

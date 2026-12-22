@@ -12,7 +12,10 @@
        path:   'auth/request' | /^food\/usda\/(.+)$/,     // no /api/ prefix
        auth:   'public' | 'optional' | 'user' | 'owner',  // required, no default
        rate:   'auth' | 'hevy' | 'usda' | 'research',     // optional
-       handler: async ({ req, env, url, later, p, method, body, me, m }) => Response }
+       handler: async ({ req, env, url, later, p, method, body, me, m }) => Response,
+       raw: true }                                        // optional: the body is NOT read here;
+                                                          // the handler reads req itself (a signed
+                                                          // body must be checked byte for byte)
 
    and this file applies it in the order project rule 2 fixes, for every
    route the same way:
@@ -91,7 +94,7 @@ export async function dispatch(routes, req, env, url, ctx, hooks) {
 
   /* Always a plain object (worker/input.js): null, an array or broken JSON
      is an empty request, which each route refuses with 400 — never a 500. */
-  const body = method === 'POST' || method === 'DELETE' ? await hooks.readBody(req) : {};
+  const body = !found.raw && (method === 'POST' || method === 'DELETE') ? await hooks.readBody(req) : {};
   if (!body) return hooks.refuse('large');
 
   /* Pushes go out after the answer: a slow push service must not slow a send. */
