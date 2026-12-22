@@ -34,7 +34,7 @@ strings('start',{
   stepOf:     ['{n} of {m}','{n} із {m}'], skip:['Skip','Пропустити'], advised:['suggested','радимо'],
   qGoal:      ['What matters most now?','Що зараз головне?'],
   qGoalSub:   ['Sets how often to train, and your food goal.','Від цього — порада, скільки днів тренуватись, і ціль у харчуванні.'],
-  g_muscle:   ['Bulk','Масонабір'], g_lose:['Cut','Сушка'], g_recomp:['Recomposition\u00a0/ Maintenance','Рекомпозиція\u00a0/ Підтримка'], g_strong:['Get stronger','Більше сили'], g_health:['Health','Здоровʼя'],
+  g_strong:['Get stronger','Більше сили'], g_health:['Health','Здоровʼя'],
   q_muscle:   ['A bit more food','Трохи більше їжі'], q_lose:['A bit less food','Трохи менше їжі'], q_recomp:['Fat down, muscle up','Жир іде, мʼязи ростуть'], q_strong:['More weight on the bar','Більша вага на грифі'], q_health:['Strength, heart, sleep','Сила, серце, сон'],
   qDays:      ['How many days a week?','Скільки днів на тиждень?'], qDaysSub:['This shapes the plan the most.','Це найбільше міняє план.'],
   qPlace:     ['Where do you train?','Де тренуєшся?'], qPlaceSub:['Only exercises you can do there.','Лише вправи, які там можна зробити.'],

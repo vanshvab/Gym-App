@@ -129,7 +129,7 @@ strings('coach',{
      How far off the intake is was worked out for a flat trend, so these give
      the direction and no figure. */
   bulkdownT:   ["Weight is falling on a bulk",
-                "На масі вага падає"],
+                "На масонаборі вага падає"],
   bulkdownP:   ["The target pace for your gain is {plo}–{phi}% of bodyweight a week: {lo}–{hi} kg for you. Your trend is falling, so you eat less than you burn. Reaching the target pace takes a higher daily intake than now. The next check-in recalculates the targets from these days.",
                 "Цільовий темп набору — {plo}–{phi}% ваги на тиждень: для тебе {lo}–{hi} кг. Твій тренд падає, тож ти їси менше, ніж витрачаєш. Щоб вийти на цільовий темп, потрібно їсти більше, ніж зараз. Наступний чек-ін перерахує цілі з цих днів."],
   bulkdownWhy: ["Your weight is going down, so you eat less than you burn. Muscle is gained when intake is slightly above expenditure.",

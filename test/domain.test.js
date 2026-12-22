@@ -2342,7 +2342,7 @@ t('the coach judges the pace by the phase that was chosen, not by fixed bands',(
 t('the rules that tie food to training are still there',()=>{
   const {api:B}=boot(), has=x=>B.nutritionCoach().some(c=>c.t===x);
   weigh(B,()=>84);feed(B,2900);
-  ok(has('Маса без профіциту'),'eating at maintenance on a bulk');
+  ok(has('Масонабір без профіциту'),'eating at maintenance on a bulk');
   const p=B.proposeTargets();
   ok(['kcal','p','c','f','tdee','perWeek','w'].every(k=>typeof p[k]==='number'),'proposeTargets keeps its shape');
   is([p.tdee,p.kcal,p.perWeek,p.w],[2900,3060,0.15,84]);
@@ -2369,7 +2369,7 @@ t('every Ukrainian string of the nutrition engine has its English',()=>{
     is(all.filter(s=>CYR.test(tr(s))),[],f+' has strings with no English');
   });
   is(tr('Тиждень 3 з 16'),'Week 3 of 16');
-  is(tr('Маса · Рекомендований'),'Bulk · Recommended');
+  is(tr('Сушка · Рекомендований'),'Cut · Recommended');
   is(tr('0.12–0.23% ваги на тиждень'),'0.12–0.23% of bodyweight a week');
   is(tr('2.61 г/кг × 70 кг безжирової маси = 182 г'),'2.61 g/kg × 70 kg of fat-free mass = 182 g');
   /* 'Крок корекції' is a key now (food.ciStepT, test/nutrition-texts.test.js): its dictionary line is gone. */

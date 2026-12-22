@@ -5020,6 +5020,12 @@ button.k-tl:active{background:var(--tile-2)}
 .k-segstrip.moving .k-segrow>button[aria-selected="true"]{background:none}
 .k-segrow>button[aria-selected="true"] svg{fill:currentColor;fill-opacity:.28}
 .k-segrow .k-sic{display:inline-flex;flex:none}
+/* The goal picker of the phase: the third name is two words, on two lines, so all three stay in view at 320 px. */
+#seg-phkind .k-segrow{width:100%;grid-auto-columns:auto;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr) minmax(0,.8fr)}
+#seg-phkind .k-segrow>button{padding:0 var(--sp-1)}
+#seg-phkind .k-slb{white-space:normal;text-align:center;line-height:1.15}
+@media (max-width:340px){#seg-phkind .k-slb{font-size:var(--fs-xs)}}
+.phhd{flex-wrap:wrap;row-gap:var(--sp-1)}   /* a long name keeps its line, the badge goes under it */
 /* A screen's MODE switch (pinned, uiScope: Sport, Food, Analytics) is the tab bar's live tab, at the top (Ivan,
    21 Dec: «вони візуально непримітні. Їх треба якось виділити кольором… незрозуміло, що виділено»; of four
    variants «мені напевно подобається варіант B… найадекватніше і схожим на стиль»; «має бути подібна логіка, як і

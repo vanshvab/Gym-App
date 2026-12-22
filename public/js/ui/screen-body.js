@@ -157,7 +157,7 @@ function msSpark(s){
 function bodyTape(){
   const ms=msRows(), cur=ms[0];
   let h='<div class="sectitle">'+esc(tr('Заміри'))+'</div><div class="card">';
-  if(!cur)return h+'<p class="sm muted" style="margin:0 0 12px">'+esc(tr('Талія, груди, руки, стегна — те, чого ваги не бачать. На масі талія, що росте швидше за груди, каже, що темп завеликий.'))+'</p>'+
+  if(!cur)return h+'<p class="sm muted" style="margin:0 0 12px">'+esc(t('food.msFirst'))+'</p>'+
     '<button class="btn block primary" onclick="msSheet()">'+icon('ruler',18)+esc(tr('Перші заміри'))+'</button></div>';
   const prevAll=ms[1]?ms[1].date:null;
   h+='<div class="mshead">'+esc(t('body.msLatest',{date:fmtD(cur.date)}))+(prevAll?' · '+esc(t('body.msVs',{date:fmtD(prevAll)})):'')+'</div>';

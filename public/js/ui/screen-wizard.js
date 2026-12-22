@@ -142,7 +142,7 @@ function wizCalc(){
       '<select onchange="SW.meals=+this.value">'+
       [3,4,5,6].map(function(n){return'<option'+(+SW.meals===n?' selected':'')+'>'+n+'</option>'}).join('')+
       '</select></label></div>'+
-    '<p class="tiny muted" style="margin:10px 0 0">Відсоток жиру — твоя оцінка: з фото, дзеркала чи заміру. Застосунок його не вгадує. Від нього залежать нижня межа калорій і білок на сушці, а на масі — момент, коли час зупинитись.</p>';
+    '<p class="tiny muted" style="margin:10px 0 0">'+esc(t('food.phBfNote'))+'</p>';
 }
 /* Пауза перед результатом. Це не театр: startPhase, setBodyFat і retarget
    виконуються саме тут, а кадр дає шторці перемалюватись до того, як
