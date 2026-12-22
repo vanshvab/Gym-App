@@ -74,7 +74,9 @@ const LINT_CLOCK='2026-12-05T14:00:00+01:00';
    strip is added here on purpose, never to silence the check. */
 /* .k-segstrip: the segmented switch's own slider (uiSeg, kit.js) — Ivan's decision 11 Dec 21:16: what does not
    fit in a switch scrolls sideways. The exception is this component only; a switch drawn any other way is 'seg'. */
-const HSCROLL='.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow,.recslides,.k-segstrip,.exchips';
+/* .fs-cards, .fs-quiet: the first run's programs and its three quiet ways out (Ivan, 22 Dec: what runs into
+   the edge is better made a slider). */
+const HSCROLL='.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow,.recslides,.k-segstrip,.exchips,.fs-cards,.fs-quiet';
 /* The layers a screen lives in: nothing inside them may be wider than they are. */
 const LAYERS='#view,main,.scrim,.sheet,.sfscroll,.srch,.srchbody,.chatv,.thread';
 const XCHECKS=['h-scroll','off-x','x-scroll','x-axis','x-wide'];
@@ -255,6 +257,8 @@ const SCREENS=[
   {id:'search-city', go:"NAV=[{screen:'search',params:{id:'locCity',cc:'NO'}}]"},
   {id:'search-country', go:"NAV=[{screen:'search',params:{id:'locCountry'}}]"}
 ].concat(
+  /* the first run (test/sweep.js); its two screens that take typing are measured with the keyboard up too */
+  require('./sweep.js').FR_SCREENS.map(([id,go])=>Object.assign({id,go},{'fr-foodbody':{input:'#view input[inputmode]'},'fr-auth':{input:'#view input[type=email]'}}[id])),
   /* the new design (beta): its tabs, modes and screens, last — they leave the setting on (test/sweep.js) */
   require('./sweep.js').ND_SCREENS.map(([id,go,root])=>({id,go,root})));
 /* The Feed signed in (Ivan, 15 Dec «Ці ок»): post cards with long names, a long title, records and the

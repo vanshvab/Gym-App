@@ -231,6 +231,7 @@ public/
 | `data/eq-icons.js` | Ілюстрації обладнання |
 | `data/basic-art.js` | The pictures of the basic foods' groups (Add food), ours in the food pictures' style |
 | `data/food-icons.js` | Ілюстрації продуктів (68 Fluent Emoji, MIT, решта власні; джерело `design/food-icons/`) |
+| `data/body-plate.js` | Карта м'язів на фото манекена (`img/body/`): контури зон, його і її; малює `ui/body-plate.js` |
 | `data/body-male.js`, `data/body-female.js` | Векторні мапи м'язів із Figma |
 
 ## ui/
