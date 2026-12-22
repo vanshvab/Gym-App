@@ -610,6 +610,7 @@ function logBarHtml(d){
 function viewLog(){
   const d=ST.draft;
   if(!d)return'<div class="empty"><b>Активного тренування немає</b></div>';
+  if(typeof fsBlankOn==='function'&&fsBlankOn(d))return fsBlank();   // the first run's empty workout (ui/screen-onboard-start.js)
   const m=ST.mesos.find(x=>x.id===d.mesoId), odd={};
 
   /* Leaving this screen ends nothing: the workout carries on in the bar above
@@ -1963,11 +1964,12 @@ function finishSession(update){
   const rows=res.report.filter(r=>r.why!=='deload'&&r.why!=='first'&&r.why!=='last');
   const offers=jpOffers(sess);
   const say=!!m&&(rows.some(r=>!quiet[r.why])||offers.length>0);
+  const first=res.saved&&typeof fsFirstDone==='function'&&fsFirstDone(d.id);   // the first run ends on its own screen, not a toast
   if(!res.saved)toast('Не вдалось зберегти — пам’ять браузера заповнена');
   else if(m&&mesoFinished(m))toast('Блок завершено',{kind:'event',icon:'flame',sub:tr('Розвантаження позаду — час планувати наступний')});
   else if(d.peak==='test'){   /* the peak is over, the plan whole again (domain/plan-peak.js): its result screen */
     toast(t('peak.done'),{kind:'event'});NAV=[{screen:'peakDone',params:{id:d.id}}];render();window.scrollTo(0,0)}
-  else if(!say)toast(res.routine?'Тренування збережено, програму оновлено':'Тренування збережено');
+  else if(!say&&!first)toast(res.routine?'Тренування збережено, програму оновлено':'Тренування збережено');
   if(say){FBRES={mesoId:m.id,rows:rows,offers:offers.map(o=>Object.assign({pick:null,was:null,inj:null},o)),routine:!!res.routine};fbkResSheet()}
   cloudPush();
 }

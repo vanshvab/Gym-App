@@ -16,7 +16,7 @@
 
 Open:
 - The side pose in progress photos still shows the old drawing: there is no side figure (`bpMan`, `ui/screen-bphoto.js`).
-- The first run (#377) draws its own first version of the figures (`ui/body-plate.js`, `img/body/man.webp`,
+- The first run draws its own first version of the figures (`ui/body-plate.js`, `img/body/man.webp`,
   `woman.webp`, `fsFig` in `ui/screen-onboard-start.js`). One set for both: `fsFig` → `bplFig(side, w, sex)`, then delete
   those files. It changes a screen Ivan approved, so pictures first.
 - The year recap, once on main: `place:'recap'` in its rows and `recapFig` for its muscles; the shot it shares copies
