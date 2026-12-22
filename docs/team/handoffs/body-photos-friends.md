@@ -1,5 +1,27 @@
 # Body, photos, friends — handoff
 
+## State (22 Dec): the sculpted figure stands where the drawn mannequin stood
+
+- Ivan, 22 Dec, on the figures: «Нові фігури так, вони дуже подобаються»; on the filter close-ups: «саме то, що я
+  очікував»; on the week, the legs filter, Progress and Injuries: «Да, окей, дуже гарно… Погоджено, молодець».
+- `public/js/ui/body-figure.js` (what draws it), `public/js/data/body-figure.js` (where each piece lies, written with the
+  pictures), `public/img/body/{thumb,map,part,week,sore}-{man,woman}-{dark,light}-1.webp`. A changed picture takes a new
+  number in its name (`BPL_VER`): the service worker keeps `/img/body/` for good.
+- `BODY_PLACES` switches each place on its own; 0 puts the drawing back there. The drawing also stands until a file has
+  loaded and for good when it cannot (offline before the first load), so `ui/body.js` and `ui/muscle-icon.js` stay.
+- Rules from Ivan's words: clothes are never coloured (glutes are lit on the skin beside the brief); no flat paint, every
+  shade is the figure's own picture; helper-only is clearly weaker than own sets.
+- Tests: `test/body-figure.test.js` (every muscle on both figures, the shades measured on rendered pictures, the switch,
+  no file → the drawing).
+
+Open:
+- The side pose in progress photos still shows the old drawing: there is no side figure (`bpMan`, `ui/screen-bphoto.js`).
+- The first run draws its own first version of the figures (`ui/body-plate.js`, `img/body/man.webp`,
+  `woman.webp`, `fsFig` in `ui/screen-onboard-start.js`). One set for both: `fsFig` → `bplFig(side, w, sex)`, then delete
+  those files. It changes a screen Ivan approved, so pictures first.
+- The year recap, once on main: `place:'recap'` in its rows and `recapFig` for its muscles; the shot it shares copies
+  svg, so the pictures inside must be inlined as data.
+
 ## State (21 Dec): «Body composition» (Склад тіла), version 3
 
 - Ivan, 21 Dec: «мені візуально подобається варіант Б, смуги діапазонів… Що змінилося?… професійніше», then version 3

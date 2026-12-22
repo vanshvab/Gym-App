@@ -77,7 +77,7 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     eq((await dishes()).length,1,'after reload');
   });
   await t('the quick + on a dish never eaten logs one serving (250 g)',async()=>{
-    await ev(()=>{ST.food.log=[];save();addFoodSheet()});await settle();
+    await ev(()=>{ST.food.log=[];save();addFoodSheet();if(!dishOpened())dishFold()});await settle();
     await ev(()=>{const i=FPICK.findIndex(x=>isDish(x));quickFood(i)});await settle();
     eq(await ev(()=>ST.food.log.map(x=>x.g)),[250]);
   });

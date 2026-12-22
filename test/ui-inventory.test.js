@@ -49,7 +49,8 @@ const GROW=process.argv.includes('--grow'), REPORT=process.argv.includes('--repo
 const DATA_ROWS=[
   {sel:'.exrow',name:'rows: exercise'},                         // a movement of the catalogue (exList, search, pick, swap)
   {sel:'[onclick^="locPickCountry("]',name:'rows: country'},      // the country search of Location
-  {sel:'[onclick^="locPickCity("]',name:'rows: city'}             // the city search of Location (data/cities.json)
+  {sel:'[onclick^="locPickCity("]',name:'rows: city'},            // the city search of Location (data/cities.json)
+  {sel:'.bzt',name:'rows: basic food'}                          // a food of the catalogue (data/foods.js) on Add food
 ];
 
 /* Runs inside the page. Returns the keys of every visible control in a layer; a row of reference data

@@ -27,6 +27,8 @@
      9. a tap on a mode slides the page as a tab change does (ui/transition.js), the header with the switch
         stays; with reduce-motion the page only fades.
 
+    10. the sports' switch shows three sports whole and never more than four, at every place it can be slid to (22 Dec).
+
      node test/seg.test.js                                                                                 */
 const {boot}=require('./probe.js');
 const {LINT,CREW_SCREENS,CREW_OFF}=require('./layout-lint.test.js');
@@ -118,6 +120,30 @@ const draw=(pg,tab)=>pg.evaluate(function(tab){
         });
       }
     }
+    /* Ivan, 22 Dec, of the sports' switch: «робив би, щоб було 3 чи 4 видно, не більше. На один екран. Зараз їх забагато
+       там». In view = any of an item's icon or name inside the strip. Counted at every place the strip can be slid to. */
+    for(const [dev,w,h] of DEVICES)await t(lang+' · '+dev+': three sports stand whole, never more than four in view, however far the strip is slid; the rest are a slide away',async()=>{
+      await pg.setViewportSize({width:w,height:h});
+      const r=await pg.evaluate(async function(){
+        const out=[], see=function(s){const r=s.getBoundingClientRect();let whole=0,any=0;s.querySelectorAll('.k-segrow>button').forEach(function(b){
+          const l=b.firstElementChild.getBoundingClientRect().left,q=b.lastElementChild.getBoundingClientRect().right;
+          if(l>=r.left-.5&&q<=r.right+.5)whole++;if(q>r.left+1&&l<r.right-1)any++});return[whole,any]};
+        for(const m of [null,'bike,run,swim','swim,bike,run,walk,yoga','bike,run,swim,hike,snow,meditate,padel,tabletennis,other']){
+          if(m)ST.settings.sportModes=m;else delete ST.settings.sportModes;
+          viewSet('sport.scope','gym');NAV=[];TAB='train';render();
+          const s=document.querySelector('.appbar .k-segstrip'), want=sportScopes(), b=[...s.querySelectorAll('.k-segrow>button')], o={m:m||'default',n:b.length,order:b.map(x=>x.dataset.v).join()===want.join(),
+            start:see(s),min:9,max:0,tap:Math.min(...b.map(x=>Math.min(x.offsetWidth,x.offsetHeight))),font:parseFloat(getComputedStyle(b[0]).fontSize)};
+          s.style.scrollSnapType='none';
+          for(let x=0;;x+=4){s.scrollLeft=x;const c=see(s)[1];o.min=Math.min(o.min,c);o.max=Math.max(o.max,c);if(x>=s.scrollWidth-s.clientWidth)break}
+          s.style.scrollSnapType='';
+          b[b.length-1].click();await new Promise(q=>setTimeout(q,600));
+          const s2=document.querySelector('.appbar .k-segstrip'), r=s2.getBoundingClientRect(), on=s2.querySelector('[aria-selected="true"]').getBoundingClientRect();
+          o.last=on.left>=r.left-.5&&on.right<=r.right+.5&&viewOf('sport.scope',null)===want[want.length-1];o.page=document.documentElement.scrollWidth-innerWidth;out.push(o);
+        }
+        delete ST.settings.sportModes;viewSet('sport.scope','gym');NAV=[];render();return out});
+      r.forEach(function(o){const j=JSON.stringify(o);ok(o.n>=4,'ASSUMPTION BROKEN: '+j);ok(o.max<=4,'more than four in view: '+j);ok(o.min>=3&&o.start[0]===3,'fewer than three: '+j);
+        ok(o.order,'not every sport, or not in the order kept: '+j);ok(o.tap>=44&&o.font>=15&&o.last&&o.page<=0,j)});
+    });
     /* Every pinned switch, on the two widths of his phones, with his kind of modes, at both ends of the strip. */
     for(const w of [393,402])await t(lang+' · '+w+': every pinned switch has one gap between all its neighbours, long names included',async()=>{
       await pg.setViewportSize({width:w,height:874});

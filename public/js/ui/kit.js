@@ -377,19 +377,26 @@ function uiChips(items,cur,fn){
      o.label  what the group is called, for VoiceOver
      o.key    a view key ('sport.scope'): a tap goes through scopeSet → viewSet (kept, synced)
      o.act    or the code a tap runs, {v} standing for the value ("segPick('fu',{v})")
+     o.fit    three items stand whole and at most the edge of a fourth, larger (segFit; the sports' switch)
      o.id     the strip's id when there is no key (its sideways scroll is kept across redraws by id)
    layout-lint holds it: a switch (role=tablist or .seg with two buttons or more) not drawn here is red,
    and only this component's strip may scroll sideways among the switches. */
+/* A long name of two words or more stands on two lines, cut where the halves are most even ("Table / tennis"). */
+function segTwo(n){
+  const w=String(n).split(' ');let at=0,best=Infinity;
+  if(String(n).length>9)for(let i=1;i<w.length;i++){const l=Math.max(w.slice(0,i).join(' ').length,w.slice(i).join(' ').length);if(l<best){best=l;at=i}}
+  return at?'<span class="k-slb two">'+esc(w.slice(0,at).join(' '))+' <br>'+esc(w.slice(at).join(' '))+'</span>':'<span class="k-slb">'+esc(n)+'</span>';
+}
 function uiSeg(o){
   const items=o.items||[], ci=items.findIndex(function(it){return it[0]===o.cur});
   const sid='seg-'+String(o.id||o.key||'x').replace(/[^\w-]/g,'_');
   const tap=function(v){return o.act?String(o.act).replace(/\{v\}/g,"'"+v+"'"):"scopeSet('"+o.key+"','"+v+"','"+o.cur+"')"};
-  return'<div class="k-seg'+(o.pin?' k-segbar k-glass':'')+'"><div class="k-segstrip" id="'+sid+'">'+
+  return'<div class="k-seg'+(o.pin?' k-segbar k-glass':'')+'"><div class="k-segstrip'+(o.fit?' k-segfit':'')+'" id="'+sid+'">'+
     '<div class="k-segrow" role="tablist" aria-label="'+esc(o.label||'')+'" data-cur="'+uiAttr(o.cur==null?'':o.cur)+'">'+
     (ci>=0?'<span class="k-segpill" style="grid-column:'+(ci+1)+'" aria-hidden="true"></span>':'')+
     items.map(function(it,i){const on=i===ci;
       return'<button type="button" role="tab" data-i="'+i+'" data-v="'+uiAttr(it[0])+'" style="grid-column:'+(i+1)+'" aria-selected="'+on+'" onclick="'+uiAttr(tap(it[0]))+'">'+
-        (it[2]?'<span class="k-sic" aria-hidden="true">'+icon(it[2],18,0,on)+'</span>':'')+'<span class="k-slb">'+esc(it[1])+'</span></button>'}).join('')+
+        (it[2]?'<span class="k-sic" aria-hidden="true">'+icon(it[2],18,0,on)+'</span>':'')+(o.fit?segTwo(it[1]):'<span class="k-slb">'+esc(it[1])+'</span>')+'</button>'}).join('')+
     '</div></div></div>';
 }
 /* The step slider: one answer on a short ordered scale (Ivan, 15 Dec, the logger's soreness question: «просто його
@@ -520,6 +527,19 @@ function scopeSet(key,val,was){
 const PINX={};
 const pinWhere=()=>(typeof TAB!=='undefined'?TAB:'')+'/'+(typeof NAV!=='undefined'&&NAV.length?NAV[NAV.length-1].screen:'');
 function uiPin(html){return'<div class="k-pinrow">'+html+'</div>'}
+/* Three sports in view and at most a fourth, however far the strip is slid (Ivan, 22 Dec: «щоб було 3 чи 4 видно, не
+   більше. На один екран»). One padding for every item keeps the space between neighbours even; it is the smallest that
+   leaves no room for a fifth icon or name beside the three shortest neighbours (four gaps of two paddings). With three
+   items or fewer the switch is as it was. */
+function segFit(s){
+  if(!s||!s.classList.contains('k-segfit'))return;
+  const ink=Array.from(s.querySelectorAll('.k-segrow>button')).map(function(b){
+    return b.lastElementChild.getBoundingClientRect().right-b.firstElementChild.getBoundingClientRect().left});
+  if(ink.length<4||!s.clientWidth){s.style.removeProperty('--seg-pad');return}
+  let three=Infinity;for(let i=2;i<ink.length;i++)three=Math.min(three,ink[i-2]+ink[i-1]+ink[i]);
+  s.style.setProperty('--seg-pad',Math.max(10,Math.ceil((s.clientWidth-three)/8*2)/2)+'px');
+}
+if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('resize',function(){segFit(document.querySelector('#barSeg .k-segfit'))});
 function segDock(){
   const bar=document.querySelector('.appbar'), slot=document.getElementById('barSeg'), v=document.getElementById('view');
   if(!bar||!slot||!v)return;
@@ -533,7 +553,7 @@ function segDock(){
   if(pin){pin.parentNode.replaceChild(document.createComment('segdock'),pin);slot.appendChild(pin)}
   if(row){row.parentNode.replaceChild(document.createComment('pindock'),row);slot.appendChild(row)}
   bar.classList.remove('hide');bar.classList.toggle('hasseg',!!pin);bar.classList.toggle('haspin',!!row);bar.classList.toggle('segonly',hidden);
-  const s=pin&&pin.querySelector('.k-segstrip');if(s&&s.id===wid)s.scrollLeft=wx;
+  const s=pin&&pin.querySelector('.k-segstrip');segFit(s);if(s&&s.id===wid)s.scrollLeft=wx;
   if(row){const here=pinWhere();row.querySelectorAll('[id]').forEach(function(e){
     const k=PINX[e.id];
     if(k&&k.at===here){e.scrollLeft=k.x;e.dataset.kept='1'}else delete PINX[e.id];
@@ -658,7 +678,7 @@ function uiField(o){
 function uiExBtn(o){
   const e=exById(o.id), name=exTitle(o.id);
   return'<button type="button" class="k-exbtn'+(o.cls?' '+o.cls:'')+'" aria-label="'+esc(tr(name))+'" onclick="'+uiAttr(o.onclick)+'">'+
-    exPic(e,o.size||34)+'<span class="k-ext"><span class="k-exn">'+esc(name)+'</span>'+(o.sub?'<span class="k-exs">'+o.sub+'</span>':'')+'</span></button>';
+    exPic(e,o.size||34,{place:o.place})+'<span class="k-ext"><span class="k-exn">'+esc(name)+'</span>'+(o.sub?'<span class="k-exs">'+o.sub+'</span>':'')+'</span></button>';
 }
 function uiBar(html){return'<div class="k-bar">'+html+'</div>'}
 

@@ -112,6 +112,8 @@ onboard     public/js/ui/screen-onboard*.js
 onboard     public/js/ui/screen-wizard.js
 onboard     public/js/domain/onboard-flow.js
 foodui      public/js/ui/screen-food.js
+foodui      public/js/ui/basic-foods.js
+foodui      public/js/data/basic-art.js
 foodui      public/js/ui/screen-meals.js
 foodui      public/js/ui/screen-water.js
 foodui      public/js/domain/checkin.js
@@ -217,7 +219,9 @@ ai          public/js/data/ai-limit.js
 ai          public/js/ui/screen-claude.js
 ai          public/js/ui/screen-weekly.js
 ai          public/js/ui/screen-recap.js
+ai          public/js/ui/screen-recap-year.js
 ai          public/js/domain/recap.js
+ai          public/js/domain/recap-year.js
 ai          public/js/domain/coach.js
 ai          public/js/domain/weekly.js
 ai          worker/ai-coach.js
@@ -244,6 +248,8 @@ body        public/js/ui/share-card.js
 body        public/js/ui/share-art.js
 body        public/js/domain/share-things.js
 body        public/img/things/**
+body        public/img/body/**
+body        public/js/ui/body-figure.js
 body        scripts/things-import.js
 body        public/js/ui/camera.js
 body        worker/avatar.js

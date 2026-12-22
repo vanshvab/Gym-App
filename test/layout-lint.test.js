@@ -76,7 +76,7 @@ const LINT_CLOCK='2026-12-05T14:00:00+01:00';
    fit in a switch scrolls sideways. The exception is this component only; a switch drawn any other way is 'seg'. */
 /* .fs-cards, .fs-quiet: the first run's programs and its three quiet ways out (Ivan, 22 Dec: what runs into
    the edge is better made a slider). */
-const HSCROLL='.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow,.recslides,.k-segstrip,.exchips,.fs-cards,.fs-quiet';
+const HSCROLL='.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow,.recslides,.k-segstrip,.exchips,.rc-pick,.fs-cards,.fs-quiet';
 /* The layers a screen lives in: nothing inside them may be wider than they are. */
 const LAYERS='#view,main,.scrim,.sheet,.sfscroll,.srch,.srchbody,.chatv,.thread';
 const XCHECKS=['h-scroll','off-x','x-scroll','x-axis','x-wide'];
@@ -174,7 +174,10 @@ const SCREENS=[
   /* a drink of one's own (Ivan, 22 Dec): the dish builder in millilitres, with two parts and what one glass has */
   {id:'drink',     go:"NAV=[];TAB='food';openDrink();RC.name='Bumblebee';RC.items=[rcItem(drinkFoods()[0],30),rcItem(FOOD_BASE.find(x=>x.base==='orange-j'),210)]", input:'#rc_n'},
   {id:'pick',      go:"NAV=[];pickExercise(function(){})", root:'.srch', input:'#sq'},
-  {id:'foodSearch',go:"NAV=[];addFoodSheet()", root:'.srch', input:'#sq'},
+  {id:'foodSearch',go:"BZSEL=[];NAV=[];addFoodSheet()", root:'.srch', input:'#sq'},
+  /* the same screen with basic foods picked: the tray under the list */
+  /* the pick moves the list up on an iPhone SE; surfaces are measured from the top, as on every other screen */
+  {id:'foodBasics',go:"BZSEL=[];NAV=[];addFoodSheet();bzOpen('drinks');bzTap('d:espresso');bzTap('b:egg-boil');$('#sres').scrollTop=0", root:'.srch', input:'#sq'},
   {id:'portion',   go:"NAV=[];openPortion({name:'Tine · Lettmelk 0,5% fett',src:'off',per:{kcal:37,p:3.6,f:0.5,c:4.7},nut:{}})"},   // the amount is on the app's own number pad: no system keyboard to raise
   /* A food with its full nutrient breakdown (a recorded, real Open Food Facts
      reply): the long rows of numbers are where the page used to slide sideways. */

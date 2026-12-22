@@ -85,6 +85,7 @@ const FOOD_ROWS=[
   ['shrimp-c','meat',175180,'Shrimp, cooked','Креветки, варені','Reker, kokte','',[99,24,0.2,0.3],{sat:0.06,sodium:111},[],0,'Crustaceans, shrimp, cooked'],
   ['milk-32','dairy',171265,'Milk, whole','Молоко 3,2%','Helmelk','',[61,3.2,4.8,3.3],{sugars:5.05,fiber:0,sat:1.87,sodium:43},[{n:'мл',g:1.03},{n:'склянка',g:244}],0,'Milk, whole, 3.25% milkfat, with added vitamin D'],
   ['milk-1','dairy',170872,'Milk, 1% fat','Молоко 1%','Lettmelk','нежирне',[42,3.4,5,1],{sugars:5.2,fiber:0,sat:0.63,sodium:44},[{n:'мл',g:1.03},{n:'склянка',g:244}],0,'Milk, lowfat, fluid, 1% milkfat, with added vitamin A and vitamin D'],
+  ['kefir','dairy',170904,'Kefir, low-fat','Кефір 1%','Kefir','кисломолочний',[41,3.8,4.5,0.9],{sugars:4.61,fiber:0,sat:0.66,sodium:40},[{n:'мл',g:1.03},{n:'склянка',g:243}],0,'Kefir, lowfat, plain, LIFEWAY'],
   ['milk-0','dairy',171269,'Milk, skim','Молоко знежирене','Skummet melk','0%',[34,3.4,5,0.1],{sugars:5.09,fiber:0,sat:0.06,sodium:42},[{n:'мл',g:1.03},{n:'склянка',g:245}],0,'Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim)'],
   ['gy-0','dairy',170894,'Greek yogurt, nonfat','Грецький йогурт 0%','Gresk yoghurt 0%','',[59,10.2,3.6,0.4],{sugars:3.24,fiber:0,sat:0.12,sodium:36},[{n:'стакан',g:170}],0,'Yogurt, Greek, plain, nonfat (Includes foods for USDA\'s Food Distribution Program)'],
   ['gy-full','dairy',171304,'Greek yogurt, whole milk','Грецький йогурт класичний','Gresk yoghurt','',[97,9,4,5],{sugars:4,fiber:0,sat:2.4,sodium:35},[{n:'стакан',g:170}],0,'Yogurt, Greek, plain, whole milk'],
@@ -94,6 +95,7 @@ const FOOD_ROWS=[
   ['banana','veg',173944,'Banana','Банан','Banan','',[89,1.1,22.8,0.3],{sugars:12.23,fiber:2.6,sat:0.11,sodium:1},[{n:'шт (середній)',g:118}],0,'Bananas, raw'],
   ['apple','veg',171688,'Apple','Яблуко','Eple','',[52,0.3,13.8,0.2],{sugars:10.39,fiber:2.4,sat:0.03,sodium:1},[{n:'шт (середнє)',g:182}],0,'Apples, raw, with skin (Includes foods for USDA\'s Food Distribution Program)'],
   ['orange','veg',169097,'Orange','Апельсин','Appelsin','',[47,0.9,11.8,0.1],{sugars:9.35,fiber:2.4,sat:0.02,sodium:0},[{n:'шт',g:131}],0,'Oranges, raw, all commercial varieties'],
+  ['mandarin','veg',169105,'Mandarin','Мандарин','Mandarin','tangerine clementin клементин klementin',[53,0.8,13.3,0.3],{sugars:10.58,fiber:1.8,sat:0.04,sodium:2},[{n:'шт',g:88}],0,'Tangerines, (mandarin oranges), raw'],
   ['blueb','veg',171711,'Blueberries','Чорниці','Blåbær','лохина',[57,0.7,14.5,0.3],{sugars:9.96,fiber:2.4,sat:0.03,sodium:1},[{n:'склянка',g:148}],0,'Blueberries, raw'],
   ['strawb','veg',167762,'Strawberries','Полуниці','Jordbær','клубніка',[32,0.7,7.7,0.3],{sugars:4.89,fiber:2,sat:0.02,sodium:1},[{n:'склянка',g:152}],0,'Strawberries, raw'],
   ['avocado','veg',171705,'Avocado','Авокадо','Avokado','',[160,2,8.5,14.7],{sugars:0.66,fiber:6.7,sat:2.13,sodium:7},[{n:'шт',g:150}],0,'Avocados, raw, all commercial varieties'],
@@ -270,7 +272,9 @@ const FOOD_ROWS=[
   ['broth-chk','other',174536,'Chicken broth','Бульйон курячий','Kyllingbuljong','суп',[6,0.6,0.4,0.2],{sugars:0.43,fiber:0,sat:0.01,sodium:371},[{n:'мл',g:1.05},{n:'склянка',g:249}],0,'Soup, chicken broth, ready-to-serve'],
   ['cinnamon','other',171320,'Cinnamon, ground','Кориця мелена','Kanel','спеції',[247,4,80.6,1.2],{sugars:2.17,fiber:53.1,sat:0.35,sodium:10},[{n:'ч. л.',g:2.6}],0,'Spices, cinnamon, ground'],
   ['gelatin','other',169599,'Gelatin powder','Желатин','Gelatin','',[335,85.6,0,0.1],{sugars:0,fiber:0,sat:0.07,sodium:196},[],0,'Gelatins, dry powder, unsweetened'],
-  ['water','other',173647,'Water','Вода','Vann','sparkling mineral',[0,0,0,0],{sugars:0,fiber:0,sat:0,sodium:4},[{n:'мл',g:1},{n:'склянка',g:237}],0,'Beverages, water, tap, drinking']
+  ['water','other',173647,'Water','Вода','Vann','tap still mineral',[0,0,0,0],{sugars:0,fiber:0,sat:0,sodium:4},[{n:'мл',g:1},{n:'склянка',g:237}],0,'Beverages, water, tap, drinking'],
+  ['sparkling','other',174842,'Sparkling water','Вода газована','Kullsyrevann','mineral club soda seltzer farris мінеральна содова',[0,0,0,0],{sugars:0,fiber:0,sat:0,sodium:21},[{n:'мл',g:1},{n:'склянка',g:237}],0,'Beverages, carbonated, club soda'],
+  ['herbal-tea','other',173232,'Herbal tea','Травʼяний чай','Urtete','mint chamomile rooibos мʼята ромашка каркаде',[1,0,0.2,0],{sugars:0,fiber:0,sat:0,sodium:1},[{n:'мл',g:1},{n:'склянка',g:237}],0,'Beverages, tea, herb, other than chamomile, brewed']
 ];
 /* ---------- how people type a food: the search vocabulary ----------
    Read by foodMatches() and foodSuggest() in domain/food.js. Input only:
