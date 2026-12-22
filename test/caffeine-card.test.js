@@ -113,6 +113,20 @@ const DAY='2026-12-20';
   });
 
   await t('nothing threw',async()=>{if(!p.clean())throw new Error(p.errors.join(' ; '))});
+  /* A tester, 21 Dec: "here should be what you drink most often". By hand, in the 60 days before 20 Dec: black tea 4,
+     a Red Bull found by search 3 (250 g × 32 mg = 80), espresso 1, an old latte 9 times but 61+ days ago. */
+  await t('the three buttons are what is drunk most: black tea, the Red Bull from search, espresso',async()=>{
+    await p.page.evaluate(()=>{
+      const add=(name,g,n,back)=>{for(let i=0;i<n;i++)ST.food.log.push({id:'q'+name.slice(0,3).replace(/ /g,'')+i,date:addDays(today(),-back-i),t:600,name:name,g:g,per:{kcal:45,p:0,c:11,f:0},meal:'Прийом',code:null})};
+      ST.food.log=ST.food.log.filter(e=>!cafOfEntry(e));add('Black tea',237,4,1);add('Red Bull',250,3,2);add('Espresso',30,1,1);add('Latte',240,9,61);ST.settings.cafCard=true;save()});
+    await card();
+    const names=()=>p.page.$$eval('#cafcard .cafbtns .btn b',b=>b.map(x=>x.textContent));
+    is(await names(),['Black tea','Red Bull','Espresso']);
+    await p.page.click('#cafcard .cafbtns .btn:nth-child(2)');await p.page.waitForTimeout(80);
+    is(await mg(),80,'one tap logs the Red Bull again');
+    is(await p.page.evaluate("ST.food.log.filter(e=>e.date===today()&&e.name==='Red Bull').map(e=>[e.g,e.per.kcal])"),[[250,45]],'the same can');
+    is(await names(),['Black tea','Red Bull','Espresso'],'the buttons did not move under the finger');
+  });
   await p.close();
   console.log('\n'+pass+' passed, '+fail+' failed');
   process.exit(fail?1:0);

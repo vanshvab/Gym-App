@@ -113,7 +113,9 @@ function ownFrac(sessions){
   const f={};
   sessions.forEach(s=>s.entries.forEach(en=>{
     const ex=A.exById(en.exId); if(!ex||!A.exCountsVolume(ex))return;
-    const n=A.workSets(en).length;   // which sets are work sets is not under test here
+    /* which sets are work sets, and what an imported drop row or a mini-set adds (dropFold, setVolume, S153),
+       is not under test here: the split into direct and half of assisting is */
+    const n=A.sum(A.dropFold(A.workSets(en),s).map(A.setVolume));
     ex.pri.forEach(k=>f[k]=(f[k]||0)+n);
     ex.sec.forEach(k=>f[k]=(f[k]||0)+n/2);
   }));
