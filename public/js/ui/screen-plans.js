@@ -205,7 +205,7 @@ function planLookPickers(pre,color,ic,icons){
     'onclick="planLookPick(\''+pre+'_icon\',this)">'+icon(i||'meso',20)+'</button>').join('');
   return'<div class="k-stack"><div class="k-sec">'+esc(t('plans.lookColor'))+'</div><div class="plpicks" id="'+pre+'_colors">'+sw+'</div></div>'+
     '<div class="k-stack"><div class="k-sec">'+esc(t('plans.lookIcon'))+'</div><div class="plpicks pltile" id="'+pre+'_icons"'+(color?' data-c="'+color+'"':'')+'>'+ics+'</div></div>'+
-    '<input type="hidden" id="'+pre+'_color" value="'+esc(color)+'"><input type="hidden" id="'+pre+'_icon" value="'+esc(ic)+'">';
+    uiHidden(pre+'_color',color)+uiHidden(pre+'_icon',ic);
 }
 function planLookPick(inputId,btn){
   const inp=document.getElementById(inputId); if(!inp)return;
