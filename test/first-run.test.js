@@ -165,6 +165,17 @@ async function signIn(p,mail,known){
   const young=await c.evaluate(()=>({draft:!!ST.draft,kind:(curPhase()||{}).kind}));
   t('at 17, «Сушка» starts the workout and no deficit: his phase is maintenance',()=>is(young,{draft:true,kind:'maintain'}));
   await C.close();
+  /* Ivan, 22 Dec: «якщо я хочу ходити там 5 днів на тиждень, але займатися full body» — and a week short of minutes */
+  const G=await fresh('en'), g=G.page;
+  const full=await g.evaluate(()=>[4,5].map(n=>OB_RUN_MINS.map(m=>{const R=obRun('fb3',n,m);return R.split+'|'+[...new Set(R.days.map(d=>tr(dayBare(d.name)).replace(/ [A-E]$/,'')))].join()})).flat());
+  t('full body on 4 and 5 days is called full body, at every session length',()=>is([...new Set(full)],['|Full body']));
+  const pair=await g.evaluate(()=>{const R=obRun('ul4',4,75), i=R.days.findIndex(d=>d.slots.some(s=>s.ss));
+    if(i<0)return{none:true};
+    const m=startPlan({name:'x',days:obRunDays(R,false),run:'meso',weeks:R.weeks,startRIR:3,endRIR:0,kind:'library',tpl:'ul4'}).meso;
+    fsEnd();beginDay(m,i,1);render();
+    return{want:R.days[i].slots.filter(s=>s.ss).map(s=>s.exId),got:ST.draft.entries.filter(e=>e.ss).map(e=>e.exId),tags:document.querySelectorAll('.sstag').length}});
+  t('two movements paired to fit the minutes reach the workout as a superset, marked as one',()=>{is(pair.got,pair.want);is([pair.want.length,pair.tags],[2,2])});
+  await G.close();
   const E=await boot({lang:'uk',page:PHONE});
   const old=await E.page.evaluate(()=>({step:onboardStep(),fs:!!document.querySelector('.fs'),blank:(beginEmpty(),!!document.querySelector('.fs-blank')),first:onboard().first===true}));
   t('a person who already uses the app sees none of it',()=>is([old.fs,old.first,!old.step,old.blank],[false,false,true,false]));

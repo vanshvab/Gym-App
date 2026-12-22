@@ -1831,7 +1831,7 @@ function finishPrompt(){
   const why='<details class="why"><summary>'+esc(tr('Як це вплине на план'))+'</summary>'+
     '<p class="tiny muted" style="margin:4px 0 0">Записуються тільки відмічені сети. Невідмічені не потрапляють в історію і не вважаються провалом.</p>'+
     '<p class="tiny muted" style="margin:8px 0 0">Вага на наступний раз рахується з відмічених сетів.</p>'+
-    '<p class="tiny muted" style="margin:8px 0 0">Сети на наступний тиждень: для мʼязів, де є відмічені сети, рішення як звичайно — за крепатурою, пампом і повторами. Мʼязи без жодного відміченого сету лишаються без змін.</p>'+
+    '<p class="tiny muted" style="margin:8px 0 0">'+esc(t('fin.whySets'))+'</p>'+
     '<p class="tiny muted" style="margin:8px 0 0">День зараховується як зроблений цього тижня, а план не змінюється, якщо на фініші не обрати «оновити програму».</p></details>';
   sheet('<h3>Тренування не завершене</h3>'+
     '<p class="muted sm" style="margin-top:6px">'+(done?'Не відмічено сетів: <b>'+open+'</b>.':'Жодного сету ще не відмічено.')+'</p>'+
@@ -2264,12 +2264,13 @@ function platePick(v){plateToggle(+v);plateSheet(window.__plateEi,'gym')}
 const SORE_SHORT=()=>[t('sore.l0'),t('sore.l1'),t('sore.l2'),t('sore.l3')];
 function soreLogRow(k,d){
   const f=(d.fb&&d.fb[k])||{}, cur=f.sore==null?null:String(f.sore), L=SORE_SHORT();
-  /* One row: the muscle on the left, the answer as a step slider on the right
-     (Ivan, 15 Dec: «просто його треба зробити слайдером, щоб воно займало
-     трошки менше місця»). Unanswered stays unanswered until a stop is chosen. */
+  /* One row: the muscle on the left, the answer as a small step slider on the right
+     (Ivan, 15 Dec: «просто його треба зробити слайдером, щоб воно займало трошки менше місця»; 22 Dec, of the new
+     look: «не займати всю ширину… займати таку ж саму площу, як і той», «не має кидати сильної уваги на себе»).
+     Unanswered stays unanswered until a stop is chosen. */
   return'<div class="sorerow" data-sore="'+k+'"><div class="soremain"><div class="soremus"><b class="sm">'+esc(mn(k))+'</b>'+
     '<span class="tiny dim">'+esc(t('sore.rowAsk'))+(f.src==='home'?' · '+esc(t('sore.fromHome')):'')+'</span></div>'+
-    uiStep({steps:L,cur:cur==null?null:+cur,fn:'soreLogPick',arg:k,id:'sore-'+k,label:mn(k)+' · '+t('sore.rowAsk'),none:t('sore.none')})+'</div>'+
+    uiStep({steps:L,small:1,ramp:'sore',cur:cur==null?null:+cur,fn:'soreLogPick',arg:k,id:'sore-'+k,label:mn(k)+' · '+t('sore.rowAsk'),none:t('sore.none')})+'</div>'+
     (f.strong&&f.sore===3?'<p class="tiny warnline">'+esc(t('sore.dropSet'))+'</p>':'')+'</div>';
 }
 function soreLogPick(i,el,k){soreLogSet(k+':'+i)}
