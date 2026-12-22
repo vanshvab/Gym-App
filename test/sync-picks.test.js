@@ -69,6 +69,7 @@ const ARRAYS={
   'food.custom':   'gone:foodCustom',
   'supps.custom':  'gone:supp',
   'profile.bfAi':  'gone:bfai history',
+  'profile.avaMine':'gone:ava',
   'water.ent':     'gone:water history',
   'cycle.periods': 'gone:cyc history',
   'cycle.days':    'gone:cycday history',
