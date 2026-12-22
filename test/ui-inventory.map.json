@@ -1429,6 +1429,125 @@
   "block": "cafmore",
   "view": "як є"
  },
+ "cafmore|button|Add Cola / Pepsi, regular, # mg of caffeine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "cafmore",
+  "block": "cafmore",
+  "view": "як є"
+ },
+ "cafmore|button|Add Cola zero, no sugar, # mg of caffeine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "cafmore",
+  "block": "cafmore",
+  "view": "як є"
+ },
+ "cafmore|button|Add Energy drink zero, large # ml, # mg of caffe": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "cafmore",
+  "block": "cafmore",
+  "view": "як є"
+ },
+ "cafmore|button|Add Energy drink zero, small # ml, # mg of caffe": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "cafmore",
+  "block": "cafmore",
+  "view": "як є"
+ },
+ "cafmore|button|Add Energy drink, large # ml, # mg of caffeine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "cafmore",
+  "block": "cafmore",
+  "view": "як є"
+ },
+ "cafmore|button|Add Energy drink, small # ml, # mg of caffeine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "cafmore",
+  "block": "cafmore",
+  "view": "як є"
+ },
+ "cafmore|button|Add Pepsi Max / Zero, no sugar, # mg of caffeine": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "cafmore",
+  "block": "cafmore",
+  "view": "як є"
+ },
+ "cafmore|button|Make your own drink": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "cafmore",
+  "block": "cafmore",
+  "view": "як є"
+ },
+ "drink|button|Add what goes in": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "recipe",
+  "block": "recipe",
+  "view": "як є"
+ },
+ "drink|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "recipe",
+  "block": "recipe",
+  "view": "як є"
+ },
+ "drink|button|Delete": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "recipe",
+  "block": "recipe",
+  "view": "як є"
+ },
+ "drink|button|Take or choose a photo": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "recipe",
+  "block": "recipe",
+  "view": "як є"
+ },
+ "drink|textbox|#rc_n": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "recipe",
+  "block": "recipe",
+  "view": "як є"
+ },
+ "drink|textbox|#rc_s": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "recipe",
+  "block": "recipe",
+  "view": "як є"
+ },
+ "drink|textbox|Millilitres of Espresso": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "recipe",
+  "block": "recipe",
+  "view": "як є"
+ },
+ "drink|textbox|Millilitres of Orange juice": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "recipe",
+  "block": "recipe",
+  "view": "як є"
+ },
+ "sheet:food own|button|Own drink": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodOwnSheet",
+  "block": "food own",
+  "view": "як є"
+ },
  "chat-rxbar|button|Chat background": {
   "tab": "me",
   "mode": null,
