@@ -369,13 +369,14 @@ html.kb .appbar.log .grow,html.kb .appbar.log .restrow{opacity:0;pointer-events:
    47 px: 28 + 3 + 16), so nothing under the bar moves and nothing is covered. */
 .appbar .restrow{display:none}
 body.hasrest .appbar.log .grow{display:none}
-body.hasrest .appbar.log .restrow{display:flex;flex-basis:100%;min-width:0;height:47px;align-items:center;gap:var(--sp-2);
+/* padding-top 1: the row is 47 px and its keys 44, so centred they stood on half a pixel. Now 7 px to the line under them and 7 px on to Finish. */
+body.hasrest .appbar.log .restrow{display:flex;flex-basis:100%;min-width:0;height:47px;box-sizing:border-box;padding-top:1px;align-items:center;gap:var(--sp-2);
   position:relative;animation:restIn .22s ease-out both}
 @keyframes restIn{from{opacity:0}to{opacity:1}}
 .restrow .rwell{width:32px;height:32px;flex:none;border-radius:var(--r-sm);display:grid;place-items:center;background:color-mix(in srgb,var(--rest-hue) 18%,transparent);color:var(--rest-fg)}
-.restrow .rtext{flex:1;min-width:0;display:flex;flex-direction:row;align-items:baseline;gap:var(--sp-2)}
-.restrow .rtext span{font-size:var(--fs-sm);font-weight:500;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.restrow .rtext b{font-family:var(--font-brand);font-size:var(--fs-xl);font-weight:700;color:var(--rest-fg);line-height:28px;flex:none}
+.restrow .rtext{flex:1;min-width:0;display:flex;flex-direction:row;align-items:center;gap:var(--sp-2)}
+.restrow .rtext span{font-size:var(--fs-sm);font-weight:500;color:var(--fg-2);white-space:nowrap;overflow-x:clip;text-overflow:ellipsis}
+.restrow .rtext b{font-family:var(--font-brand);font-size:var(--fs-xl);font-weight:700;color:var(--rest-fg);flex:none;margin-top:0}
 /* Rectangles with the controls' corner, not circles (Ivan, 22 Dec: «вони круглі. Мені треба … прямокутне з заокругленими краями»). */
 .restrow .rkey{width:var(--tap);height:var(--tap);flex:none;border-radius:var(--r-sm);background:color-mix(in srgb,var(--rest-hue) 16%,transparent);color:var(--rest-fg);
   font-family:var(--font-display);font-weight:700;font-size:var(--fs-sm);display:grid;place-items:center}
@@ -2791,12 +2792,14 @@ label.field>span,div.field>span{display:block;font-size:var(--fs-sm);color:var(-
 .fbk-name{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .fbk-name b{font-size:17px;color:var(--fg)}
 .fbk-q{display:flex;flex-direction:column;gap:var(--sp-1);padding:var(--sp-3) 0 var(--sp-2);border-top:1px solid var(--line)}
-.fbk-ql{display:grid;grid-template-columns:1fr auto;column-gap:var(--sp-3);align-items:baseline}
-.fbk-ql b{font-size:15px;font-weight:600;color:var(--fg)}
-.fbk-ql small{grid-column:1;grid-row:2;font-size:13px;color:var(--fg-2)}
-.fbk-ans{grid-column:2;grid-row:1;font-size:15px;font-weight:600;color:var(--fg);text-align:right}
-.fbk-ans.none{font-weight:400;color:var(--fg-2)}
-.fbk-q .k-stepval{display:none}
+.fbk-ql{display:grid;grid-template-columns:1fr auto;column-gap:var(--sp-2);align-items:center}
+.fbk-ql b{font-size:15px;line-height:20px;font-weight:600;color:var(--fg)}
+.fbk-ql small{grid-column:1;grid-row:2;font-size:13px;line-height:16px;color:var(--fg-2)}
+/* the answer is the one large word of the row, in the colour the scale has reached */
+.fbk-ans{grid-column:2;grid-row:1;font-size:18px;line-height:22px;letter-spacing:-.01em;font-weight:600;color:var(--fg);text-align:right;transition:color .2s}
+.fbk-ql:has(small) .fbk-ans{grid-row:1/3}
+.fbk-ans[data-tone="mint"]{color:var(--step-mint)}.fbk-ans[data-tone="green"]{color:var(--step-green)}.fbk-ans[data-tone="amber"]{color:var(--step-amber)}.fbk-ans[data-tone="coral"]{color:var(--step-coral)}
+.fbk-ans.none{font-size:15px;letter-spacing:0;font-weight:400;color:var(--fg-2)}
 /* the joints after Save, and what changes next week (ui/screen-train.js jpSheet, fbkResSheet) */
 .jp-list{display:flex;flex-direction:column;gap:var(--sp-4)}
 .jp-group{display:flex;flex-direction:column;gap:var(--sp-3);padding-top:var(--sp-3);border-top:1px solid var(--line)}
@@ -3442,7 +3445,9 @@ html:has(#view>.rcs) nav.tabbar,html:has(#view>.rcs) .wkbar{display:none}
 .rc-seg i.on{background:var(--fg)}
 .rc-hd{display:flex;align-items:center;height:44px;margin-top:6px;font-size:var(--fs-md);font-weight:600}
 .rc-hd span{flex:1}
-.rc-x{position:relative;z-index:3;width:44px;height:44px;margin-right:-11px;display:grid;place-items:center;color:var(--fg-2)}
+.rc-x:last-child{margin-right:-11px}
+.rc-x[hidden]{display:none}
+.rc-x{position:relative;z-index:3;width:44px;height:44px;display:grid;place-items:center;color:var(--fg-2)}
 /* the halves that step back and on, under everything that is itself a button */
 .rc-tap{position:absolute;top:0;bottom:0;z-index:1;-webkit-tap-highlight-color:transparent}
 .rc-tap.l{left:0;width:34%}.rc-tap.r{right:0;width:66%}
@@ -3523,6 +3528,59 @@ html:has(#view>.rcs) nav.tabbar,html:has(#view>.rcs) .wkbar{display:none}
 .rc-fig{display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:var(--sp-5) var(--sp-4)}
 .rc-fig .rc-in b{display:block;font:800 34px/42px var(--font-brand);letter-spacing:-.03em}
 .rc-fig .rc-in span{font-size:var(--fs-sm);color:var(--fg-2)}
+/* the year (ui/screen-recap-year.js). While it plays, the bar of the screen on show fills; held, it waits. */
+.rc-seg i{position:relative;overflow:hidden}
+.rcs.playing .rc-seg i.cur{background:var(--line-strong)}
+.rcs.playing .rc-seg i.cur::after{content:"";position:absolute;inset:0;background:var(--fg);transform-origin:0 0;animation:rcfill 8s linear both}
+.rcs.held .rc-seg i.cur::after{animation-play-state:paused}
+@keyframes rcfill{from{transform:scaleX(0)}}
+.rc-mon{flex:none;display:grid;grid-template-columns:repeat(var(--n),1fr);margin-top:6px;font-size:var(--fs-sm);line-height:18px;color:var(--fg-3);text-align:center}
+.rc-mon .on{color:var(--fg);font-weight:700}
+.rc-stage.y-field .rc-t{border-radius:3.5px}.rc-stage.y-stack .rc-t{border-radius:4px}
+.rc-t.l1{background:color-mix(in srgb,var(--a) 38%,var(--tile-2))}.rc-t.l2{background:color-mix(in srgb,var(--a) 56%,var(--tile-2))}
+.rc-t.l3{background:color-mix(in srgb,var(--a) 76%,var(--tile-2))}.rc-t.l4{background:var(--a)}
+.rc-t.hue{background:var(--hue)}.rc-t.quiet{background:color-mix(in srgb,var(--fg-3) 26%,var(--tile-2))}
+.rc-t.dim2{background:color-mix(in srgb,var(--a) 42%,var(--tile-2))}
+.rc-stage.y-stack .rc-plot{margin-top:18px}.rc-stage.cols .rc-plot.wide{max-height:360px}
+/* the strip of sports slides under the finger, edge to edge; its gaps are its own, not the story's halves beneath */
+.rc-pick{position:relative;z-index:2;display:flex;gap:6px;margin:0 calc(var(--rx)*-1);padding:0 var(--rx);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:none}
+.rc-pick::-webkit-scrollbar{display:none}
+.rc-chip{flex:none;display:flex;align-items:center;gap:7px;height:44px;padding:0 13px;border-radius:12px;background:var(--tile);color:var(--fg);font-size:var(--fs-md);font-weight:600;white-space:nowrap}
+.rc-chip.on{background:var(--fg);color:var(--bg)}
+.rc-chip small{color:var(--fg-2);font-size:inherit;font-weight:500}.rc-chip.on small{color:inherit;opacity:.75}
+.rc-chip i{width:9px;height:9px;border-radius:3px}
+.rc-stage.y-list{justify-content:center}
+.rc-recs{display:flex;flex-direction:column;justify-content:space-evenly;flex:1;min-height:0;overflow:hidden}
+.rc-r2{display:flex;gap:var(--sp-3);align-items:center}.rc-r2 .g{flex:1;min-width:0}
+.rc-r2 .h{display:flex;align-items:baseline;gap:var(--sp-2);font-size:var(--fs-md);font-weight:600;line-height:19px}
+.rc-r2 .h span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rc-r2 .h b{white-space:nowrap}
+.rc-r2 .f{display:flex;justify-content:space-between;font-size:var(--fs-sm);line-height:17px;color:var(--fg-2);margin-top:3px}
+.rc-bar{display:flex;gap:2.6px;margin-top:5px}
+.rc-bar i{flex:1;height:12px;border-radius:4px;background:color-mix(in srgb,var(--a) 30%,var(--tile-2))}.rc-bar i.on{background:var(--a)}
+.rc-hours{flex:1;min-height:0;max-height:400px;display:grid;grid-template-columns:auto repeat(7,minmax(0,1fr));gap:6px}
+.rc-hours .rc-week{grid-column:2/-1;margin-bottom:0}
+.rc-part{align-self:center;margin-right:4px;font-size:var(--fs-sm);line-height:16px;color:var(--fg-2)}.rc-part b{display:block;font-weight:600}.rc-part small{display:block;font-size:11px;color:var(--fg-3)}
+.rc-stage.y-hours .rc-t{position:relative;align-content:center}.rc-stage.y-hours .rc-t b{font-size:19px;line-height:22px}
+.rc-stage.y-hours .rc-t small{font-size:11px;line-height:14px;font-weight:600;color:var(--bg)}
+.rc-sports{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;gap:var(--sp-3)}
+.rc-sp .h{display:flex;justify-content:space-between;font-size:17px;line-height:22px;font-weight:700}.rc-sp .h b{color:var(--hue)}
+.rc-sp .f{font-size:var(--fs-sm);line-height:18px;color:var(--fg-2)}
+.rc-flow{display:flex;flex-wrap:wrap;gap:3px;margin-top:var(--sp-2)}
+.rc-flow i{width:calc((100% - 48px)/17);aspect-ratio:1;border-radius:28%;background:var(--hue)}
+.rc-tiles{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:var(--sp-2)}
+.rc-tiles.lead>:first-child{grid-column:1/3}
+.rc-tiles div{border-radius:20px;padding:clamp(9px,1.7vh,14px) 16px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;background:color-mix(in srgb,var(--a) 34%,var(--tile-2))}
+.rc-tiles b{font:800 clamp(23px,3.6vh,30px)/1.15 var(--font-brand);letter-spacing:-.04em;white-space:nowrap}
+.rc-tiles span{font-size:var(--fs-md);line-height:19px;font-weight:500}
+.rc-tiles .b1{background:color-mix(in srgb,var(--a) 42%,var(--tile-2))}.rc-tiles .b3{background:color-mix(in srgb,var(--a) 22%,var(--tile-2))}
+.rc-tiles .b0:first-child{background:var(--a);color:var(--bg)}
+.rc-tiles.lead>:first-child b{font-size:clamp(34px,6vh,52px)}
+.rc-lock{text-wrap:balance;display:flex;gap:9px;margin-top:var(--sp-3)}.rc-lock svg{flex:none}
+.rc-poster{flex:1;min-height:0;display:grid;place-items:center;position:relative}
+.rc-poster img{max-width:100%;max-height:100%;min-height:0;border-radius:24px;box-shadow:0 0 0 1px var(--line)}
+.rc-poster.wait img{display:none}.rc-poster:not(.wait)>:not(img){display:none}
+.rc-host{left:0;top:0;right:auto;width:360px;height:640px;padding:62px 0 60px;--rx:28px;z-index:-1;pointer-events:none}
+.rc-host .rc-pick,.rc-host .rc-sw,.rc-host .rc-r2:nth-child(n+6){display:none}
 .k-sub.rc-note{margin:0 0 var(--sp-3)}
 /* words for a screen reader alone: unseen by its clip, not by cutting the line */
 .rcs .vh{height:auto}
@@ -3653,6 +3711,9 @@ html:has(#view>.rcs) nav.tabbar,html:has(#view>.rcs) .wkbar{display:none}
 
 .exthumb.ph img{object-fit:cover;position:relative;z-index:1}
 .exthumb.ph.in>i{display:none}
+/* a drawn cardio machine: the theme's picture of the two (.pic-dk / .pic-lt; the light one brings --pic-tile under it) */
+.exthumb.fg img.pic-dk{display:var(--pic-dk,block)}
+.exthumb.fg img.pic-lt{display:var(--pic-lt,none)}
 .exframe.fig{background:var(--ctl)}
 .exframe.fig img{inset:4%;width:92%;height:92%;object-fit:contain}
 .techsh .exframe{margin:2px 0 22px}
@@ -4889,6 +4950,12 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 .k-tgroup+*{margin-top:0!important}
 .k-body{display:flex;flex-direction:column;gap:var(--sp-6);flex:1 1 auto}
 .k-stack{display:flex;flex-direction:column;gap:var(--sp-3)}
+/* A label that stands in the middle by its INK. A line box is centred by the font's ascent and descent, rounded to whole
+   pixels: capitals and figures then stand up to 1.5 px high, and by how much depends on the font (Ivan, 22 Dec: «чому
+   -15, 15 не по центру»). Here the box is cut to the capitals' height, from the baseline up, so centring the box centres
+   what is seen, in Onest and in the system font that stands in for it. Safari 18.2+, Chrome 133+; before them the box
+   is one line high, which leaves Onest 0.02 em (0.3 px) off. */
+.k-ink{display:block;line-height:normal;text-box:trim-both cap alphabetic}
 /* What to do with the program (screen-finish.js finProgAnswers): each answer with its line close under it, the answers apart. */
 .finans{display:flex;flex-direction:column;gap:var(--sp-5)}
 .finans>.k-stack{gap:var(--sp-2)}
@@ -5470,14 +5537,32 @@ body:has(:where(#view) .obn){padding-bottom:0}
 /* The step slider (uiStep, kit.js): a track of stops, the answer as the thumb, its name under the track. */
 .k-step{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:2px;touch-action:pan-y;cursor:pointer;border-radius:var(--r-sm);-webkit-tap-highlight-color:transparent}
 .k-step:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
-.k-steptrack{display:grid;grid-template-columns:repeat(var(--n),1fr);grid-template-rows:var(--tap);align-items:center;justify-items:center}
-.k-steptrack>*{grid-row:1}
-.k-stepline{grid-column:1/-1;justify-self:stretch;height:2px;margin-inline:calc(50% / var(--n));background:var(--line-strong);border-radius:1px}
-.k-stepdot{width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid var(--line-strong);box-sizing:border-box}
-.k-stepdot.on{background:var(--fg);border-color:var(--fg)}
-.k-stepthumb{width:24px;height:24px;border-radius:50%;background:var(--fg);box-shadow:0 0 0 3px var(--bg)}
+/* A scale of fine marks that grows with the answer, lit up to it; an upright handle stands on the answer and the marks
+   beside it rise to meet it (Ivan, 22 Dec, variant 2: «Другий, звісно, він виглядає набагато прикольніше»). The ramps are
+   worked out in OKLCH and written as even steps, so green reaches coral through a clean amber, never through brown. */
+:root{--ramp-sore:linear-gradient(90deg,#E7F8F1,#DFF8ED,#D7F7E9,#CEF7E5,#C5F7E1,#BCF6DD,#B3F5D9,#AAF4D5,#A1F3D0,#97F1CB,#8BEEC4,#7FEABC,#73E6B3,#69E3AA,#62DFA1,#60DD99,#64DB92,#84DC86,#B9DC72,#E1D564,#F3BE50,#FBA247,#FF7D50,#FC675F,#FC665F);--ramp-pump:linear-gradient(90deg,#E7F8F1,#DCF7EC,#D0F7E6,#C3F6E1,#B7F6DB,#ABF4D5,#9FF3D0,#93F0C9,#86ECC0,#79E8B7,#6DE4AD,#64E0A3,#61DD9A,#64DB93,#70DB8C,#87DB83,#A2DC79,#BBDB70,#D1D969,#E0D564,#EACF5D,#F0C655,#F3BD4E,#F6B248,#F9A947);--ramp-load:linear-gradient(90deg,#E7F8F1,#DCF7EC,#D0F7E6,#C3F6E1,#B7F6DB,#ABF4D5,#9FF3D0,#93F0C9,#86ECC0,#79E8B7,#6DE4AD,#64E0A3,#60DD9A,#64DB93,#73DB8C,#91DC80,#B2DC74,#CFD96A,#E4D362,#F0C554,#F7B148,#FC9946,#FF7852,#FC675F,#FC665F);--step-mint:#9FF3D0;--step-green:#65DB92;--step-amber:#F9A947;--step-coral:#FF7A72;--step-tick:rgba(255,255,255,.19);--step-stop:rgba(255,255,255,.34)}
+:root[data-theme="light"]{--ramp-sore:linear-gradient(90deg,#AFE2CD,#A6DFC8,#9EDDC3,#95DBBF,#8CD9BA,#83D7B5,#7AD5B0,#71D2AB,#69CFA6,#60CBA0,#55C798,#4AC190,#3FBC88,#36B67F,#30B277,#30AF6F,#36AD6A,#60B460,#A4C04D,#D5BF3E,#E6A92A,#ED8C23,#ED602E,#E8403E,#E8403E);--ramp-pump:linear-gradient(90deg,#AFE2CD,#A3DFC6,#97DCC0,#8BD9B9,#7ED6B3,#72D3AC,#67CFA5,#5DCA9D,#51C495,#45BE8B,#3AB882,#32B379,#30AF71,#35AD6A,#46AE65,#63B35D,#85BA53,#A7BF4A,#C2C144,#D4BF3E,#DEB937,#E3B02F,#E7A727,#E99D21,#EB9423);--ramp-load:linear-gradient(90deg,#AFE2CD,#A3DFC6,#97DCC0,#8BD9B9,#7ED6B3,#72D3AC,#67CFA5,#5DCA9D,#51C495,#44BE8B,#39B882,#32B379,#30AF71,#35AD6A,#49AF64,#70B75B,#9BBF50,#C0C245,#D8BD3C,#E4AF2E,#EA9C23,#EE8323,#EC5A30,#E8403E,#E8403E);--step-mint:#1C7359;--step-green:#1B7340;--step-amber:#8A5300;--step-coral:#C1272D;--step-tick:rgba(20,20,28,.19);--step-stop:rgba(20,20,28,.36)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--ramp-sore:linear-gradient(90deg,#AFE2CD,#A6DFC8,#9EDDC3,#95DBBF,#8CD9BA,#83D7B5,#7AD5B0,#71D2AB,#69CFA6,#60CBA0,#55C798,#4AC190,#3FBC88,#36B67F,#30B277,#30AF6F,#36AD6A,#60B460,#A4C04D,#D5BF3E,#E6A92A,#ED8C23,#ED602E,#E8403E,#E8403E);--ramp-pump:linear-gradient(90deg,#AFE2CD,#A3DFC6,#97DCC0,#8BD9B9,#7ED6B3,#72D3AC,#67CFA5,#5DCA9D,#51C495,#45BE8B,#3AB882,#32B379,#30AF71,#35AD6A,#46AE65,#63B35D,#85BA53,#A7BF4A,#C2C144,#D4BF3E,#DEB937,#E3B02F,#E7A727,#E99D21,#EB9423);--ramp-load:linear-gradient(90deg,#AFE2CD,#A3DFC6,#97DCC0,#8BD9B9,#7ED6B3,#72D3AC,#67CFA5,#5DCA9D,#51C495,#44BE8B,#39B882,#32B379,#30AF71,#35AD6A,#49AF64,#70B75B,#9BBF50,#C0C245,#D8BD3C,#E4AF2E,#EA9C23,#EE8323,#EC5A30,#E8403E,#E8403E);--step-mint:#1C7359;--step-green:#1B7340;--step-amber:#8A5300;--step-coral:#C1272D;--step-tick:rgba(20,20,28,.19);--step-stop:rgba(20,20,28,.36)}}
+.k-step[data-ramp="sore"]{--ramp:var(--ramp-sore)}.k-step[data-ramp="pump"]{--ramp:var(--ramp-pump)}.k-step[data-ramp="load"]{--ramp:var(--ramp-load)}
+.k-steptrack{position:relative;height:var(--tap);display:flex;align-items:center;justify-content:space-between}
+.k-stepmark{flex:none;width:3px;height:38px;border-radius:2px;background:var(--step-tick);clip-path:inset(calc((1 - var(--v))*50%) 0 round 1.5px);transition:clip-path .42s cubic-bezier(.3,1.5,.5,1)}
+.k-stepdot{background:var(--step-stop)}
+.k-stepmark.on{background:var(--ramp,linear-gradient(var(--fg),var(--fg))) calc(var(--f)*100%) 0/4300% 100%}
+.k-stepthumb{position:absolute;left:calc(var(--p)*(100% - 5px));top:calc(50% - 20px);width:5px;height:40px;border-radius:3px;background:var(--fg);transition:left .42s cubic-bezier(.3,1.25,.5,1),scale .2s}
+.k-stepnew .k-stepthumb{animation:k-stepin .3s}
+.k-stepnone .k-stepthumb{display:none}
+.k-stepdrag .k-stepthumb{scale:1 1.1;transition-property:scale}
+.k-stepdrag .k-stepmark{transition-duration:.12s;transition-timing-function:ease-out}
+.k-stepstill *{transition:none!important;animation:none!important}
+/* the small size (o.small): the scale stands where the plain slider's line and knob did, its handle as tall as that knob */
+.k-stepsm .k-steptrack{margin-inline:calc(50%/var(--n) - 12px)}
+.k-stepsm .k-stepmark{width:2px;height:22px;border-radius:1px}
+.k-stepsm .k-stepmark.on{filter:saturate(.7);opacity:.85}
+.k-stepsm .k-stepthumb{left:calc(var(--p)*(100% - 4px));top:calc(50% - 12px);width:4px;height:24px;border-radius:2px}
 .k-stepval{text-align:center;font-size:var(--fs-xs);font-weight:600;color:var(--fg);overflow-wrap:anywhere}
 .k-stepnone .k-stepval{font-weight:400;color:var(--fg-2)}
+@keyframes k-stepin{from{scale:1 .5;opacity:0}}
+@media (prefers-reduced-motion:reduce){.k-step *{transition:none!important;animation:none!important}.k-stepdrag .k-stepthumb{scale:none}}
 /* A placeholder is a hint, never a value. It sits at the dim end of what
    still reads (AA 4.5:1 on the field, a11y-lint holds it), regular weight,
    so "400" written as an example never looks like 400 typed in. One rule for
@@ -5973,6 +6058,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/draft.js"></script>
 <script src="js/domain/recovery.js"></script>
 <script src="js/domain/recap.js"></script>
+<script src="js/domain/recap-year.js"></script>
 <script src="js/domain/deload.js"></script>
 <script src="js/domain/deload-signal.js"></script>
 <script src="js/domain/plan-peak.js"></script>
@@ -6088,6 +6174,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-swap.js"></script>
 <script src="js/ui/screen-weekly.js"></script>
 <script src="js/ui/screen-recap.js"></script>
+<script src="js/ui/screen-recap-year.js"></script>
 <script src="js/ui/screen-stats.js"></script>
 <script src="js/ui/screen-bphoto.js"></script>
 <script src="js/ui/screen-bfai.js"></script>

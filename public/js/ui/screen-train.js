@@ -605,7 +605,7 @@ function logBarHtml(d){
     '<div class="logstat"><b class="num" id="durv">'+fmtClock(dur)+'</b><span>'+esc(t('train.lbTime'))+'</span></div>'+
     '<div class="logstat"><b class="num">'+st.sets+'</b><span>'+esc(t('train.lbSets'))+'</span></div>'+
     '<div class="logstat"><b class="num">'+st.stim+'</b><span>'+esc(t('train.lbStim'))+'</span></div>'+
-    '<button class="btn primary sm" onclick="finishPrompt()">'+esc(t('train.lbFinish'))+'</button></div>';
+    '<button class="btn primary sm" onclick="finishPrompt()"><span class="k-ink">'+esc(t('train.lbFinish'))+'</span></button></div>';
 }
 function viewLog(){
   const d=ST.draft;
@@ -1591,9 +1591,9 @@ function drawRest(){
   let pill=el;
   if(!pill){pill=document.createElement('div');pill.className='restrow';pill.id='rest';pill.setAttribute('role','timer');
     pill.innerHTML='<span class="rwell">'+icon('timer',20,0,true)+'</span>'+
-      '<span class="rtext"><span>'+esc(tr('Відпочинок'))+'</span><b class="num" id="restv"></b></span>'+
-      '<button class="rkey" onclick="bumpRest(-15)" aria-label="−15">−15</button>'+
-      '<button class="rkey" onclick="bumpRest(15)" aria-label="+15">+15</button>'+
+      '<span class="rtext"><span class="k-ink">'+esc(tr('Відпочинок'))+'</span><b class="num k-ink" id="restv"></b></span>'+
+      '<button class="rkey" onclick="bumpRest(-15)" aria-label="−15"><span class="k-ink">−15</span></button>'+
+      '<button class="rkey" onclick="bumpRest(15)" aria-label="+15"><span class="k-ink">+15</span></button>'+
       '<button class="rkey skip" onclick="skipRest(1)" aria-label="'+esc(tr('Пропустити'))+'">'+icon('fwd',18)+'</button>'+
       '<i class="rbar"><i id="rarc"></i></i>';
     const bar=document.querySelector('.appbar'), row=document.getElementById('barRow');
@@ -1831,7 +1831,7 @@ function finishPrompt(){
   const why='<details class="why"><summary>'+esc(tr('Як це вплине на план'))+'</summary>'+
     '<p class="tiny muted" style="margin:4px 0 0">Записуються тільки відмічені сети. Невідмічені не потрапляють в історію і не вважаються провалом.</p>'+
     '<p class="tiny muted" style="margin:8px 0 0">Вага на наступний раз рахується з відмічених сетів.</p>'+
-    '<p class="tiny muted" style="margin:8px 0 0">Сети на наступний тиждень: для мʼязів, де є відмічені сети, рішення як звичайно — за крепатурою, пампом і повторами. Мʼязи без жодного відміченого сету лишаються без змін.</p>'+
+    '<p class="tiny muted" style="margin:8px 0 0">'+esc(t('fin.whySets'))+'</p>'+
     '<p class="tiny muted" style="margin:8px 0 0">День зараховується як зроблений цього тижня, а план не змінюється, якщо на фініші не обрати «оновити програму».</p></details>';
   sheet('<h3>Тренування не завершене</h3>'+
     '<p class="muted sm" style="margin-top:6px">'+(done?'Не відмічено сетів: <b>'+open+'</b>.':'Жодного сету ще не відмічено.')+'</p>'+
@@ -2111,7 +2111,7 @@ const actDaysTxt=(k,n)=>ACT_DAYS[k]?t(ACT_DAYS[k],{n:n}):t('train.actDaysOf',{n:
 function activityCard(){
   const r=actRange(), W=actWindow(r), D=actDays(), pick=actPick(D), N=actCount(W,D), n=N.n[pick]||0, lead=actLead(N,pick);
   const days=actDaysTxt(pick,n), num=fmtNum(n), when=actWhen(r,W), big=sportBigSrc(lead);
-  const st=weekStreak(), sk=t('train.actStreak',{n:st});
+  const st=weekStreak(), sk=t('train.streakLabel',{n:st});
   const ks=N.ks.slice(); if(pick!=='all'&&ks.indexOf(pick)<0)ks.push(pick);
   const cut=(s,x)=>s.replace(x,'').trim();
   /* the strip's pictures are on the screen already when a sport is tapped: drawn again at once, without a blink */
@@ -2311,12 +2311,13 @@ function platePick(v){plateToggle(+v);plateSheet(window.__plateEi,'gym')}
 const SORE_SHORT=()=>[t('sore.l0'),t('sore.l1'),t('sore.l2'),t('sore.l3')];
 function soreLogRow(k,d){
   const f=(d.fb&&d.fb[k])||{}, cur=f.sore==null?null:String(f.sore), L=SORE_SHORT();
-  /* One row: the muscle on the left, the answer as a step slider on the right
-     (Ivan, 15 Dec: «просто його треба зробити слайдером, щоб воно займало
-     трошки менше місця»). Unanswered stays unanswered until a stop is chosen. */
+  /* One row: the muscle on the left, the answer as a small step slider on the right
+     (Ivan, 15 Dec: «просто його треба зробити слайдером, щоб воно займало трошки менше місця»; 22 Dec, of the new
+     look: «не займати всю ширину… займати таку ж саму площу, як і той», «не має кидати сильної уваги на себе»).
+     Unanswered stays unanswered until a stop is chosen. */
   return'<div class="sorerow" data-sore="'+k+'"><div class="soremain"><div class="soremus"><b class="sm">'+esc(mn(k))+'</b>'+
     '<span class="tiny dim">'+esc(t('sore.rowAsk'))+(f.src==='home'?' · '+esc(t('sore.fromHome')):'')+'</span></div>'+
-    uiStep({steps:L,cur:cur==null?null:+cur,fn:'soreLogPick',arg:k,id:'sore-'+k,label:mn(k)+' · '+t('sore.rowAsk'),none:t('sore.none')})+'</div>'+
+    uiStep({steps:L,small:1,ramp:'sore',cur:cur==null?null:+cur,fn:'soreLogPick',arg:k,id:'sore-'+k,label:mn(k)+' · '+t('sore.rowAsk'),none:t('sore.none')})+'</div>'+
     (f.strong&&f.sore===3?'<p class="tiny warnline">'+esc(t('sore.dropSet'))+'</p>':'')+'</div>';
 }
 function soreLogPick(i,el,k){soreLogSet(k+':'+i)}

@@ -72,9 +72,9 @@ t('every combination of choices gives a draft that keeps every rule',()=>{
     });
     /* Time: over the minutes only when it says so. The minutes are worked out
        here from the rule written in claude/time-rule-t38.md — 8 minutes, 6 a
-       compound set, 3 an isolation set, a minute for each of two warm-up sets
+       compound set, 3 an isolation set, 2 a superset one, a minute for each of two warm-up sets
        before a muscle's first compound — not read off session-time.js. */
-    const dayMin=d=>{let m=8;const seen={};d.slots.forEach(sl=>{const e=ex(sl.exId);m+=sl.sets*(e.t==='compound'?6:3);
+    const dayMin=d=>{let m=8;const seen={};d.slots.forEach(sl=>{const e=ex(sl.exId);m+=sl.sets*(sl.ss?2:e.t==='compound'?6:3);
       if(e.t==='compound'&&!seen[e.pri[0]]){seen[e.pri[0]]=1;m+=2}});return m};
     if(r.days.some(d=>dayMin(d)>min+1e-9))ok(r.flags.some(f=>f.t==='Довше, ніж ти маєш, хвилин'),tag+' over time and silent');
     n++;
