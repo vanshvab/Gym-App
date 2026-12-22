@@ -85,8 +85,8 @@ const SCREENS=[
      questions. It needs a day open to draw anything, hence beginDay. */
   ['finish',     "beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));NAV=[{screen:'finish',params:{}}]"],
   /* Mini-sets under a ticked set (Ivan, 21 Dec): the chips, the enough line, the open chip's row; then the one-time hint. */
-  ['log: mini-sets', "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));const en=ST.draft.entries[0],s=en.sets.filter(function(x){return!x.warm}).pop();en.sets.forEach(function(x){x.w=x.w||40;x.reps=x.reps||8;x.done=true});s.w=90;s.reps=12;s.rir=1;ST.settings.miniHint=true;s.mk='myo';s.mini=[{w:90,reps:5},{w:90,reps:3}];MINI_ED={ei:0,si:en.sets.indexOf(s),mi:1};NAV=[{screen:'log',params:{}}]"],
-  ['log: mini-set hint', "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));const en=ST.draft.entries[0],s=en.sets.filter(function(x){return!x.warm}).pop();en.sets.forEach(function(x){x.w=x.w||40;x.reps=x.reps||8;x.done=true});s.w=90;s.reps=12;s.rir=1;ST.settings.miniHint=false;MINI_ED=null;NAV=[{screen:'log',params:{}}]"]
+  ['log: mini-sets', "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));const en=ST.draft.entries[0],s=en.sets.filter(function(x){return!x.warm}).pop();en.sets.forEach(function(x){x.w=x.w||40;x.reps=x.reps||8;x.done=true});s.w=90;s.reps=12;s.rir=0;s.fail=true;ST.settings.miniHint=true;s.mk='myo';s.mini=[{w:90,reps:5},{w:90,reps:3}];MINI_ED={ei:0,si:en.sets.indexOf(s),mi:1};NAV=[{screen:'log',params:{}}]"],
+  ['log: mini-set hint', "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));const en=ST.draft.entries[0],s=en.sets.filter(function(x){return!x.warm}).pop();en.sets.forEach(function(x){x.w=x.w||40;x.reps=x.reps||8;x.done=true});s.w=90;s.reps=12;s.rir=0;s.fail=true;ST.settings.miniHint=false;MINI_ED=null;NAV=[{screen:'log',params:{}}]"]
 ];
 /* Sheets are drawn over a screen and are easy to forget. */
 /* Sheets are drawn over a screen and are easy to forget. Each one added here
@@ -183,6 +183,7 @@ const LANG_SHEETS=[
      The fixture's block stands at its last week, so the switch sheet is the
      "finish the block" one; the stop one is drawn by test/plan-switch.test.js. */
   ['plan',          "planSheet(ST.mesos[0].id)"],
+  ['plan: approach', "planWaySheet(ST.mesos[0].id)"],
   ['plan: move',    "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}planMoveSheet(ST.mesos[0].id)"],
   ['plan: add',     "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}planAddSheet(planFolders()[0].id)"],
   ['plan: sort',    "planSortSheet()"],

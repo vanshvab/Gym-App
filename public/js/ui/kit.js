@@ -1034,11 +1034,20 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
    as any field in the same sheet or screen differs from the value it was
    drawn with (the browser keeps that as defaultValue), and hides again when
    every field is back where it was. */
+/* A hidden field has no defaultValue of its own: the browser keeps it equal to
+   the value, so a colour or an icon picked into one never counted as a change —
+   Save stayed away and the choice was lost with the screen (22 Dec, the colour
+   of a folder). One that holds an answer writes down what it was drawn with:
+   data-was. One without it (an id riding along) is never a change. */
+function uiFieldMoved(f){
+  if(f.type==='checkbox'||f.type==='radio')return f.checked!==f.defaultChecked;
+  if(f.type==='hidden')return f.hasAttribute('data-was')&&f.value!==f.getAttribute('data-was');
+  return f.value!==f.defaultValue;
+}
+function uiHidden(id,value){const v=esc(value==null?'':value);return'<input type="hidden" id="'+id+'" value="'+v+'" data-was="'+v+'">'}
 function uiDirty(el){
   const box=el&&el.closest?el.closest('#scrim,.k-screen,#view'):null; if(!box)return;
-  const changed=[].some.call(box.querySelectorAll('input,select,textarea'),function(f){
-    return f.type==='checkbox'||f.type==='radio'?f.checked!==f.defaultChecked:f.value!==f.defaultValue;
-  });
+  const changed=[].some.call(box.querySelectorAll('input,select,textarea'),uiFieldMoved);
   [].forEach.call(box.querySelectorAll('[data-save]'),function(b){b.classList.toggle('k-idle',!changed)});
 }
 function uiScreen(o){

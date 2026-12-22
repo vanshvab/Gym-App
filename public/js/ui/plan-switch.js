@@ -112,3 +112,72 @@ function planOffBegin(i){
   closeSheet();
   if(off)off.begin(i);
 }
+
+/* ---------- another way to train ----------
+   A tester, 21 Dec: «В програмі не можна скасувати мезоцикл і обрати інший підхід / систему тренувань». From the
+   programme's sheet and from its editor: go on with the same days without the block, a new mesocycle on them, or
+   another programme. The block that is on is marked unfinished by the switch and stays in the list, so it can be
+   continued from the same week (meso.js, activateMeso). */
+function planWaySheet(id){
+  const m=ST.mesos.find(x=>x.id===id); if(!m)return;
+  if(ST.draft){planDraftFirst();return}
+  const row=(act,ic,label,fn,sub)=>'<button data-act="'+act+'" onclick="'+fn+'"><span class="emic">'+icon(ic,18)+'</span><span class="grow">'+esc(label)+'<small>'+esc(sub)+'</small></span></button>';
+  sheet('<h3 style="overflow-wrap:anywhere">'+esc(m.plain?t('plans.wayTitlePlain'):t('plans.wayTitle'))+'</h3>'+
+    '<p class="muted sm" style="margin:-4px 0 12px">'+esc(m.plain?t('plans.wayLeadPlain'):t('plans.wayLead',{w:clamp(mesoWeek(m),1,totalWeeks(m)),of:m.weeks}))+'</p>'+
+    '<div class="menu emenu" id="planway">'+
+      (m.plain?'':row('plain','play',t('plans.wayPlain'),"planWayPlain('"+id+"')",t('plans.wayPlainSub')))+
+      row('meso','meso',m.plain?t('plans.wayMesoFirst'):t('plans.wayMeso'),"closeSheet();runFromPlan('"+id+"')",t('plans.wayMesoSub'))+
+      row('other','repeat',t('plans.wayOther'),"closeSheet();go('how')",t('plans.wayOtherSub'))+
+    '</div>');
+}
+function planWayPlain(id){
+  const m=ST.mesos.find(x=>x.id===id); if(!m||ST.draft){closeSheet();return}
+  const r=startPlan({name:m.name,days:planDaysNow(m),run:'plain',kind:m.kind,tpl:m.tpl,focus:m.focus});
+  if(!r.ok){closeSheet();return}
+  planMove(r.meso,planFolderOf(m));
+  const look=planLook(m); if(look.color||look.icon||look.note)planLookSet(r.meso,look);
+  closeSheet();planGoTrain();
+  toast(t('plans.wayDone'),{kind:'ok',sub:t('plans.wayDoneSub')});
+}
+
+/* ---------- a workout done without a plan, once more ---------- */
+function freeWorkoutName(s){return t('train.emptyTitle',{date:fmtD(s.date)})}
+function freeWorkoutsHtml(){
+  const all=freeWorkouts(); if(!all.length)return'';
+  const open=viewOf('freeAll',false), show=open?all:all.slice(0,3);
+  const rows=show.map(x=>uiRow({cls:'frrow',attr:'data-free="'+esc(x.s.id)+'"',pic:uiPic('barbell'),raw:true,label:esc(freeWorkoutName(x.s)),
+    sub:esc((x.n>1?t('plans.freeTimes',{n:x.n})+' · ':'')+x.ex.map(exTitle).join(', ')),chev:true,onclick:"freeSheet('"+x.s.id+"')"}));
+  if(all.length>3)rows.push(uiRow({attr:'id="frmore"',raw:true,label:esc(open?t('plans.freeLess'):t('plans.freeMore',{n:all.length})),onclick:"viewSet('freeAll',"+!open+");render()"}));
+  return'<div class="k-group" id="plfree"><div class="k-sec">'+esc(t('plans.freeTitle'))+'</div>'+uiList(rows)+'</div>';
+}
+function freeSheet(id){
+  const s=ST.sessions.find(x=>x.id===id); if(!s)return;
+  const day=freeWorkoutDay(s,'');
+  const row=(act,ic,label,fn,sub)=>'<button data-act="'+act+'" onclick="'+fn+'"><span class="emic">'+icon(ic,18)+'</span><span class="grow">'+esc(label)+(sub?'<small>'+esc(sub)+'</small>':'')+'</span></button>';
+  sheet('<h3>'+esc(freeWorkoutName(s))+'</h3><p class="tiny muted" id="frwhat" style="margin:-4px 0 12px">'+
+      day.slots.map(x=>esc(t('plans.freeEx',{name:exTitle(x.exId),n:x.sets}))).join('<br>')+'</p>'+
+    '<div class="menu emenu">'+
+      row('again','play',t('plans.freeAgain'),"freeAgain('"+id+"')",t('plans.freeAgainSub'))+
+      row('save','clipboardPlus',t('plans.freeSave'),"freeSave('"+id+"')",t('plans.freeSaveSub'))+
+      row('open','clock',t('plans.freeOpen'),"histOpen('"+id+"')")+
+    '</div>');
+}
+/* The same movements with as many sets as were done, at the load each one is at now; still a workout of no plan. */
+function freeAgain(id){
+  const s=ST.sessions.find(x=>x.id===id); if(!s)return;
+  if(ST.draft){planDraftFirst();return}
+  const day=freeWorkoutDay(s,''); closeSheet(); beginEmpty();
+  day.slots.forEach(sl=>{
+    const tk=exTrack(exById(sl.exId)), timed=!trackHasReps(tk), sg=timed?null:suggestLoad(sl.exId,null,0,{}), sets=[];
+    for(let i=0;i<sl.sets;i++)sets.push(newSetFor(tk,sg?sg.w:''));
+    ST.draft.entries.push({exId:sl.exId,src:null,sets:sets,note:sl.note,rest:sl.rest,hint:null,ss:null,
+      tgt:timed?{w:null,reps:null,rir:null,sec:trackSlot(tk).sec}:{w:null,reps:null,rir:null,lo:null,hi:null,free:true}});
+  });
+  save();render();
+}
+/* Made a programme: one day, and the usual question of how to run it, with "save for later" there. */
+function freeSave(id){
+  const s=ST.sessions.find(x=>x.id===id); if(!s)return;
+  const name=freeWorkoutName(s); closeSheet();
+  runOpen(planState({name:name,src:name,days:[freeWorkoutDay(s,t('plans.freeDay'))],kind:'custom',tpl:null,focus:null}));
+}
