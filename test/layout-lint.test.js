@@ -88,6 +88,9 @@ const {SHEETS:SWEEP_SHEETS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD}=require('./sweep.j
 const RC_SEED="if(!window.__rcKeep)window.__rcKeep=JSON.stringify({ms:ST.profile.ms||[],sex:ST.profile.sex,height:ST.profile.height,rem:ST.settings.msRemind});"+
   "ST.profile.sex='m';ST.profile.height=181;ST.profile.ms=[{date:addDays(today(),-14),neck:41,abdomen:86,waist:84},{date:addDays(today(),-50),neck:42,abdomen:87,waist:84}];ST.settings.msRemind=false;";
 const RC_UNDO="if(window.__rcKeep){const k=JSON.parse(window.__rcKeep);ST.profile.ms=k.ms;ST.profile.sex=k.sex;ST.profile.height=k.height;ST.settings.msRemind=k.rem;window.__rcKeep=null}";
+/* The check-in: a tape and photos of late November, Saturday the measuring day; CK_UNDO puts the fixture back. */
+const CK_SEED="if(!window.__ckKeep)window.__ckKeep=JSON.stringify({ms:ST.profile.ms||[],bp:ST.profile.bp||[],bw:ST.profile.bw||[],day:msSet().day});ST.settings.msDay=5;ST.profile.bw=[{date:'2026-12-01',kg:82.9}];";
+const CK_UNDO="if(window.__ckKeep){const k=JSON.parse(window.__ckKeep);ST.profile.ms=k.ms;ST.profile.bp=k.bp;ST.profile.bw=k.bw;ST.settings.msDay=k.day;ST.settings.ckSkipP='';window.__ckKeep=null}";
 const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TAB='train';render();try{"+fn+"("+(args||'')+")}catch(e){}"}))
   .concat([{id:'sheet:recomp info',go:RC_SEED+"NAV=[{screen:'body'}];render();rcInfo()"},
     {id:'sheet:recomp period',go:RC_SEED+"NAV=[{screen:'body'}];render();rcPerSheet()"},
@@ -178,7 +181,10 @@ const SCREENS=[
   {id:'accDet',    go:"NAV=[{screen:'settings'},{screen:'access'},{screen:'accDet',params:{k:'explain'}}]"},
   /* the water card's gear: its entries, the week, the goal and the two amounts (14 Dec) */
   {id:'water',     go:"TAB='food';setWaterOn(true);if(!waterEntries(today()).length){waterAdd(250);waterAdd(500)}NAV=[{screen:'water'}]", input:'#w_goal'},
-  {id:'bpCmp',     go:"ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];NAV=[{screen:'body'},{screen:'bpCmp'}]"},
+  /* the check-in (Ivan, 22 Dec): what is due, one done and one put off, and the end of it */
+  {id:'checkin',   go:CK_SEED+"ST.profile.ms=[{date:'2026-11-28',waist:85}];ST.profile.bp=[{date:'2026-11-28',poses:['front']}];NAV=[{screen:'checkin'}]", input:'#ck_w'},
+  {id:'checkinDone',go:CK_SEED+"ST.settings.ckSkipP=today();ST.profile.bw=[{date:today(),kg:82.3}];ST.profile.ms=[{date:today(),waist:85,neck:38}];NAV=[{screen:'checkin',params:{done:1}}]"},
+  {id:'bpCmp',     go:CK_UNDO+"ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];NAV=[{screen:'body'},{screen:'bpCmp'}]"},
   {id:'bpCmpSlide', go:"ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];ST.settings.bpMode='slide';NAV=[{screen:'body'},{screen:'bpCmp'}]"},
   {id:'bfAiOff',   go:"ST.profile.sex='m';ST.profile.born=1995;ST.settings.bfAiOn=false;NAV=[{screen:'body'},{screen:'bfAi'}]"},
   {id:'bfAiOn',    go:"ST.profile.sex='m';ST.profile.born=1995;ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];ST.profile.bfAi=[{id:'a1',date:'2026-11-29',pose:'front',prev:'2026-11-01',lo:13,hi:17,conf:'medium',comparable:true,trend:'leaner',notes:[],at:1},{id:'a2',date:'2026-11-01',pose:'front',prev:null,lo:15,hi:19,conf:'low',comparable:null,trend:null,notes:[],at:1}];ST.settings.bfAiOn=true;NAV=[{screen:'body'},{screen:'bfAi'}]"},

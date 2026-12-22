@@ -475,6 +475,13 @@ function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let x=Math.i
         ['Blackberries',{kcal:43,p:1.4,c:9.6,f:0.5}],['Tomato',{kcal:18,p:0.9,c:3.9,f:0.2}]].map(x=>dfillPlate(x[0],x[1],100).fruit).concat([dfillPlate('Курячий бургер, готовий',{kcal:440,p:25,c:31,f:24},220).ready,dfillPlate('Chicken breast',{kcal:165,p:31,c:0,f:3.6},200).ready]));
       eq(r,[true,true,false,false,true,false,true,false]);
     });
+    await t('a food with a picture of its own keeps its place: an orange is a fruit, a boiled egg and mozzarella are breakfast, an eggplant is not',async()=>{
+      const r=await q(()=>{const F={kcal:47,p:0.9,c:11.8,f:0.1},P={kcal:150,p:13,c:1,f:10};
+        return{fruit:['Orange','Апельсин','Grapefruit','Lime','Green grapes','Green apple','Pomelo','Apricot','Raisins','Dates, Medjool'].filter(n=>!dfillPlate(n,F,120).fruit),
+          morning:['Egg','Egg, hard-boiled','Яйце, смажене','Omelette','Egg white, raw','Quail egg','Mozzarella','Ricotta','Feta cheese','Parmesan','Brie','Brunost','Kefir'].filter(n=>!dfillPlate(n,P,100).morning),
+          not:['Eggplant','Chicken breast','Tomato'].filter(n=>dfillPlate(n,F,100).morning||dfillPlate(n,F,100).fruit)}});
+      eq(r,{fruit:[],morning:[],not:[]});
+    });
     await Q.close();
   }
 

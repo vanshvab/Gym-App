@@ -118,11 +118,12 @@ function dfillRole(per){
   return'carb';
 }
 
-/* What a food is on a plate, by its picture (domain/food-kind.js) and its numbers. */
-const DFILL_FRUIT=/^(plum|pomegranate|fig|persimmon|raspberry|currant|gooseberry|cranberry|banana|pineapple|red-apple|tangerine|lemon|grapes|strawberry|cherries|blueberries|pear|peach|watermelon|melon|mango|kiwi-fruit|dried-fruit)$/;
+/* What a food is on a plate, by its picture (domain/food-kind.js) and its numbers. A food given a picture of its own
+   there is added here too: when the orange stopped borrowing the mandarin's, it stopped being a fruit (22 Dec). */
+const DFILL_FRUIT=/^(plum|pomegranate|fig|persimmon|raspberry|currant|gooseberry|cranberry|banana|pineapple|red-apple|tangerine|lemon|grapes|strawberry|cherries|blueberries|pear|peach|watermelon|melon|mango|kiwi-fruit|dried-fruit|dates|raisins|green-apple|orange|lime|grapefruit|pomelo|grapes-green|blackberry|apricot)$/;
 const DFILL_READY=/^(hamburger|pizza|taco|burrito|sandwich|sushi|sushi-rolls|shawarma|kebab|stuffed-flatbread|dumpling|varenyky|pelmeni|holubtsi|deruny|nalysnyky|syrnyky|gratin|curry-rice|pot-of-food|borscht|steaming-bowl|salad-[a-z]+|pancakes|waffle|croissant|pie|doughnut|birthday-cake)$/;
 /* What is also eaten in the morning: a breakfast with foods of its own is lent only these. */
-const DFILL_MORNING=/^(egg|yogurt-cup|cottage-cheese|cheese-wedge|powder-tub|shaker|glass-of-milk|syrnyky)$/;
+const DFILL_MORNING=/^(egg|egg-boiled|egg-fried|egg-white|egg-yolk|egg-quail|omelette|mozzarella|ricotta|feta|parmesan|brie|brunost|cheese-slices|kefir|yogurt-cup|cottage-cheese|cheese-wedge|powder-tub|shaker|glass-of-milk|syrnyky)$/;
 /* A ready dish is asked of every rule, not of the picture alone: a chicken burger gets a chicken's picture. */
 function dfillReady(name){
   const s=foodKindText(name);
