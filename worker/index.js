@@ -1365,6 +1365,8 @@ function postRow(r, me, chat, whole) {
     stim: Number.isFinite(p.stim) ? p.stim : null,
     exercises: (whole ? ex : ex.slice(0, POST_EX_FEED)).map(x => postEx(x, whole)),
     ex_n: ex.length,
+    // The mannequin a friend's workout is drawn on: theirs, for a friend only. Older rows have none.
+    fig: (r.friend || r.user_id === me.id) && (p.fig === 'm' || p.fig === 'f') ? p.fig : null,
     // Lifts with a new record in the session (data/api.js toPayload); older rows have none.
     prs: Number.isFinite(p.prs) ? p.prs : null,
     chat: r.user_id === me.id ? null : r.friend ? 'friend' : (chat || null),

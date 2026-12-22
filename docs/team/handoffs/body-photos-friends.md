@@ -1,5 +1,15 @@
 # Body, photos, friends — handoff
 
+## State (23 Dec): Friends on More is a strip of cards
+
+- Ivan, 23 Dec, of three pictures: «Мені подобається варіант 1. Але його треба покращити… якщо там дівчина, повинен бути
+  жіночий силует… я повинен мати змогу відразу написати комусь звідси… Або перейти на профіль людини.»
+- `ui/more-friends.js`: one card per friend (`frOne`), latest workout first. Face → profile, workout and mannequin → the
+  post, «Message» → the chat. No workout in the feed: a narrow card. Requests stand above the strip.
+- The mannequin's sex travels as `payload.fig` with a shared workout (`toPayload`), and `GET feed` / `GET workout` give
+  it to a friend only. When it changes, the five newest shared workouts go once more (`cloudFig`). Until a friend's app
+  is updated their workout stands on the reader's own mannequin. In privacy.html.
+
 ## State (22 Dec): the "⋯" of a post
 
 - Ivan, 22 Dec: «Ти повинен заблокувати користувача, коли ти переходиш на нього, не з поста. Пост ти можеш або

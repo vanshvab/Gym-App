@@ -12,7 +12,7 @@
    does not share, so this file only narrows further: a face is an accepted
    friend's, a workout is a friend's (never one's own, nor of someone only
    followed). A load that fails says nothing: the card stays a door. */
-const FR_FRESH=60e3, FR_RETRY=5e3, FR_FACES=4;
+const FR_FRESH=60e3, FR_RETRY=5e3;
 let FRM={tok:null,at:0,busy:false};
 /* Asked when More is drawn, at most once a minute; sooner when the pulse counts a request the list lacks. */
 function frLoad(){
@@ -45,12 +45,6 @@ function frOk(){
   const at=function(f){return f.handle in o?o[f.handle]:1e6};
   return frList().filter(function(f){return f.status==='accepted'}).sort(function(a,b){return at(a)-at(b)});
 }
-/* The latest workout of someone who is a friend now. */
-function frWork(){
-  const ok={}; frOk().forEach(function(f){ok[f.handle]=f});
-  const w=(((CREWDATA.feed||{}).feed)||[]).find(function(x){return!x.mine&&x.friend!==false&&ok[x.handle]});
-  return w?{w:w,f:ok[w.handle]}:null;
-}
 /* The card already holds every waiting request, so «Needs you» need not repeat it. */
 function frShowsAsks(){return signedIn()&&frAsks().length>0&&frAsks().length>=pulseOf('friends')}
 
@@ -62,34 +56,59 @@ function frTop(){
   const bring=in_&&(!known||frOk().length)?uiRow({pic:uiPic('userPlus'),raw:true,label:esc(t('morefr.bring')),sub:esc(t('morefr.bringSub')),onclick:'clInviteSheet()',chev:true}):'';
   return uiBlocks([admin||bring?uiStack(uiList([admin,bring].filter(Boolean))):'',frCard(in_,known)]);
 }
+/* One card per friend, whoever trained last first (Ivan, 23 Dec, variant 1: «Мені подобається варіант 1»): the face
+   leads to the profile, the workout with the mannequin to the post, «Message» to the chat. A friend with no workout in
+   the feed gets a narrow card with the same two doors. */
+const FR_CARDS=8;
+function frStrip(ok){
+  const last={}; (((CREWDATA.feed||{}).feed)||[]).forEach(function(w){if(!w.mine&&w.friend!==false&&!(w.handle in last))last[w.handle]=w});
+  return'<div class="frstrip" id="frstrip">'+ok.slice(0,FR_CARDS).map(function(f){return frOne(f,last[f.handle])}).join('')+'</div>';
+}
+function frOne(f,w){
+  const who=clOpenBtn(f,avaFor(f.handle,clName(f),f.ava)+'<span class="frt"><b>'+usr(clName(f))+'</b>'+(w?'<span>'+esc(feedWhen(w))+'</span>':'')+'</span>','frwho');
+  const say='<button type="button" class="frsay" aria-label="'+esc(t('crewlook.messageTo',{name:clName(f)}))+'" onclick="clProfChat(\''+uiAttr(f.handle)+'\')">'+icon('comment',18)+'<span>'+esc(t('morefr.say'))+'</span></button>';
+  if(!w)return'<article class="frone slim">'+who+say+'</article>';
+  const title=frTitle(w), bits=[w.duration_min?feedDur(w.duration_min):'',w.sets?t('crew.nSets',{n:w.sets}):''].filter(Boolean);
+  return'<article class="frone">'+who+
+    '<button type="button" class="frwk" aria-label="'+esc(t('crew.post.open',{title:title}))+'" onclick="postOpen(\''+uiAttr(w.id)+'\')">'+
+      '<span class="frt"><b>'+usr(title)+'</b><span>'+esc(bits.join(' · '))+'</span></span>'+frFig(w)+'</button>'+say+'</article>';
+}
+/* The name of the workout. An unnamed one is stored as «Workout · 21 Dec» in its owner's language: here it is just
+   «Training» in the reader's, for the date stands beside the friend's name. */
+function frTitle(w){
+  const all=(w.title||'').split(' · '), own=Object.values(STR['train.emptyTitle']).map(function(x){return x.split(' · ')[0]});
+  return!w.title||(all.length===2&&own.indexOf(all[0])>=0&&/\d/.test(all[1]))?t('crew.workout'):w.title;
+}
+/* What the workout trained, on the friend's own mannequin; while the profile does not say whose, on the reader's. */
+function frFig(w){
+  const lit=bodyForSets((w.exercises||[]).map(function(x){return{exId:x.id}})), s=w.fig||'', data=bodyData(s), side=bodyBestSide(data,lit);
+  return'<span class="frfig" aria-hidden="true">'+bplOr(bplKind(lit),bplFig(side,lit,s,'still'),function(){return bplFig(side,lit,s)},s)+'</span>';
+}
 function frCard(in_,known){
-  const ok=in_?frOk():[], none=!in_||(known&&!ok.length), asks=in_?frAsks():[], wk=in_?frWork():null;
-  const more=ok.length-FR_FACES;
+  const ok=in_?frOk():[], none=!in_||(known&&!ok.length), asks=in_?frAsks():[];
   const sub=!in_?t('morefr.signIn'):none?t('morefr.none'):ok.length?'':t('morefr.what');
-  let h='<div class="frcard"><button type="button" class="frtap frhead" onclick="'+(in_?"go('crew')":'authSheet()')+'">'+
+  const head='<button type="button" class="frtap frhead" onclick="'+(in_?"go('crew')":'authSheet()')+'">'+
     '<span class="fric" aria-hidden="true">'+icon('crew',22)+'</span>'+
-    '<span class="frt"><b>'+esc(t('morefr.title'))+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'</span>'+
-    (ok.length?'<span class="frfaces" aria-hidden="true">'+ok.slice(0,FR_FACES).map(function(f){return avaFor(f.handle,clName(f),f.ava)}).join('')+
-      (more>0?'<span class="frmore num">+'+more+'</span>':'')+'</span>':'')+icon('fwd',14)+'</button>';
-  if(wk){
-    const w=wk.w, bits=[w.duration_min?feedDur(w.duration_min):'',w.sets?t('crew.nSets',{n:w.sets}):'',feedWhen(w)].filter(Boolean);
-    h+='<div class="frrow"><button type="button" class="frtap" onclick="postOpen(\''+uiAttr(w.id)+'\')">'+avaFor(w.handle,clName(wk.f),wk.f.ava)+
-      '<span class="frt"><b>'+usr(clName(wk.f)+(w.title?' · '+w.title:''))+'</b><span>'+esc(bits.join(' · '))+'</span></span>'+icon('fwd',14)+'</button></div>';
-  }
-  if(asks.length){
-    const a=asks[0], go="setCrew('friends');go('crew')", one=frShowsAsks()&&asks.length===1;
-    h+='<div class="frrow"><button type="button" class="frtap" onclick="'+go+'"'+(one?' data-need="friends"':'')+'>'+avaFor(a.handle,clName(a),0)+
-      '<span class="frt"><b>'+usr(clName(a))+'</b><span>'+esc(t('morefr.asks'))+'</span></span>'+(one?badge(1):'')+'</button>'+
-      uiBtn(t('morefr.accept'),"frAccept('"+uiAttr(a.handle)+"',this)",'primary sm',' aria-label="'+esc(t('morefr.acceptOne',{name:clName(a)}))+'"')+'</div>';
-    if(asks.length>1)h+='<div class="frrow"><button type="button" class="frtap" onclick="'+go+'"'+(frShowsAsks()?' data-need="friends"':'')+'>'+
-      '<span class="frt"><b>'+esc(t('morefr.allAsks'))+'</b></span>'+badge(asks.length)+icon('fwd',14)+'</button></div>';
-  }
+    '<span class="frt"><b>'+esc(t('morefr.title'))+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'</span>'+icon('fwd',14)+'</button>';
+  if(ok.length)return'<section class="frsec">'+head+(asks.length?'<div class="frcard">'+frAskRows(asks)+'</div>':'')+frStrip(ok)+'</section>';
+  let h='<div class="frcard">'+head+(asks.length?frAskRows(asks):'');
   if(none){
     h+='<ul class="frpts">'+[['train',t('morefr.get1')],['target',t('morefr.get2')],['comment',t('morefr.get3')]].map(function(p){
       return'<li><span class="fric" aria-hidden="true">'+icon(p[0],18)+'</span>'+esc(p[1])+'</li>'}).join('')+'</ul>';
     if(in_)h+=uiBtn(t('morefr.bring'),'clInviteSheet()','primary');
   }
   return h+'</div>';
+}
+/* The requests: the first one answered right here, the rest behind one row. */
+function frAskRows(asks){
+  let h='';
+  const a=asks[0], go="setCrew('friends');go('crew')", one=frShowsAsks()&&asks.length===1;
+  h+='<div class="frrow"><button type="button" class="frtap" onclick="'+go+'"'+(one?' data-need="friends"':'')+'>'+avaFor(a.handle,clName(a),0)+
+    '<span class="frt"><b>'+usr(clName(a))+'</b><span>'+esc(t('morefr.asks'))+'</span></span>'+(one?badge(1):'')+'</button>'+
+    uiBtn(t('morefr.accept'),"frAccept('"+uiAttr(a.handle)+"',this)",'primary sm',' aria-label="'+esc(t('morefr.acceptOne',{name:clName(a)}))+'"')+'</div>';
+  if(asks.length>1)h+='<div class="frrow"><button type="button" class="frtap" onclick="'+go+'"'+(frShowsAsks()?' data-need="friends"':'')+'>'+
+    '<span class="frt"><b>'+esc(t('morefr.allAsks'))+'</b></span>'+badge(asks.length)+icon('fwd',14)+'</button></div>';
+  return h;
 }
 /* Yes to a request, right on the card. The list is changed at once and then read again. */
 async function frAccept(h,el){
