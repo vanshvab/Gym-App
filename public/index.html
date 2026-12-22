@@ -3624,7 +3624,7 @@ nav.tabbar.tsc-on button.tsc-held{transform:scale(1.06)}
   max-width:700px;margin:0 auto;height:var(--wk-h);
   display:flex;align-items:stretch;gap:0;
   background:var(--tile-2);border:1px solid var(--line);border-radius:20px;
-  box-shadow:0 12px 36px rgba(0,0,0,.45);overflow:hidden}
+  box-shadow:0 12px 36px rgba(0,0,0,.45);overflow:hidden;touch-action:pan-y}
 .wkmain{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:0 6px 0 16px;text-align:left}
 .wkdot{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:var(--ok);
   box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 22%,transparent)}
@@ -3640,7 +3640,24 @@ nav.tabbar.tsc-on button.tsc-held{transform:scale(1.06)}
 .setrow .stb .num{font-size:var(--fs-sm);font-weight:700;font-variant-numeric:tabular-nums}
 .setrow .stb.paused .num{color:var(--fg-3)}
 .wkx{flex:0 0 auto;width:52px;display:grid;place-items:center;color:var(--bad);border-left:1px solid var(--line)}
+.wkbar button{touch-action:pan-y}
+.wkdot.calm{background:var(--fg-3);box-shadow:none}
+.wkalt{flex:0 0 auto;width:52px;display:grid;place-items:center;border-right:1px solid var(--line)}
+.wkalt+.wkmain{padding-left:12px}
+.wkfoldb{flex:0 0 auto;width:44px;display:grid;place-items:center;color:var(--fg-2)}
+/* Folded to the side (Ivan, 22 Dec): a tab on the right edge, the clock alone. */
+.wkbar.fold{left:auto;right:0;height:46px;margin:0;border-right:0;border-radius:14px 0 0 14px}
+.wktab{display:flex;align-items:center;gap:10px;min-width:44px;padding:0 calc(12px + env(safe-area-inset-right,0px)) 0 14px;border-radius:14px 0 0 14px}
+.wktab b{font-weight:600;font-size:15px;white-space:nowrap}
+.wktab .wkt{display:none}
+.wkbar.resting .wktab{color:var(--warn)}
+.wkbar.resting .wkdot,.wkbar.restend .wkdot{display:none}
+.wkbar.resting .wkt,.wkbar.restend .wkt{display:grid}
+.wkbar.restend{background:var(--fg);color:var(--bg)}
+.wkbar.wkmv{animation:wkIn .22s ease-out}
+@keyframes wkIn{from{transform:translateX(60%);opacity:.2}}
 body.haswk{padding-bottom:calc(var(--tab-h) + var(--wk-h) + 18px + env(safe-area-inset-bottom,0px))}
+body.haswk.wkfold{padding-bottom:calc(var(--tab-h) + 46px + 18px + env(safe-area-inset-bottom,0px))}
 /* Over the search (food, an exercise to add or swap in) and with the keyboard
    up it would lie on the results and over the keys (Ivan, 7 Dec): it steps aside. */
 body.search-open .wkbar,html.kb .wkbar{display:none}
