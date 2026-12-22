@@ -176,7 +176,9 @@ const rows = W => W.DB.db.prepare('SELECT * FROM admin_access ORDER BY at').all(
     await adminDaily(W5.env, now);
     is(W5.DB.db.prepare('SELECT day, accounts, active7, active30 FROM admin_daily').all().map(r => ({ ...r })),
       [{ day: day(now), accounts: 3, active7: 2, active30: 3 }], 'today\'s line');
-    await adminDaily(W5.env, now + 60e3);
+    /* A later run the same day replaces the line. The last instant of today (UTC, as the cron's day is),
+       not "a minute later": a run that started at 23:59:36 put that minute into tomorrow (CI, 21 Dec). */
+    await adminDaily(W5.env, Date.parse(day(now) + 'T23:59:59.999Z'));
     is(W5.DB.db.prepare('SELECT COUNT(*) AS n FROM admin_daily').get().n, 1, 'the day\'s last run stands, one line');
     /* Seven past days by hand: 1..7 d ago held 5,6,7,8,9,10,11 (7 d ago = 11). */
     for (let i = 1; i <= 7; i++) W5.DB.db.prepare('INSERT INTO admin_daily (day, accounts, active7, active30, at) VALUES (?, 3, ?, 3, ?)').run(day(now - i * DAY), 4 + i, now - i * DAY);
