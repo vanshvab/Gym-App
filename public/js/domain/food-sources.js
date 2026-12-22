@@ -90,6 +90,8 @@ function offFood(p){
   if(img)food.img=img;
   if(p.quantity)food.pack=String(p.quantity).slice(0,30);
   if(liq!==null)food.liquid=liq;
+  const dk=typeof drinkOfTags==='function'?drinkOfTags(p.categories_tags):null;
+  if(dk)food.dk=dk;
   return food;
 }
 /* A USDA answer row → a food. */
