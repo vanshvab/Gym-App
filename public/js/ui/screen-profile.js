@@ -408,9 +408,9 @@ function meIdentity(keep){
   h+=nameLocked()
     ?'<button class="idrow"'+why('Імʼя можна змінити раз на пів року')+'><span class="idk">Імʼя</span><span class="idv"><b>'+esc(p.name||'—')+'</b></span></button>'
     :'<label class="idrow"><span class="idk">Імʼя</span><span class="idv"><input type="text" id="p_n" value="'+esc(keep?keep.name:(p.name||''))+'" placeholder="'+esc(tr('Як тебе звати'))+'"></span></label>';
-  h+=acc&&acc.email
-    ?'<button class="idrow"'+why('Пошту привʼязано до акаунта, вона не змінюється')+'><span class="idk">'+esc(tr('Пошта'))+'</span><span class="idv"><b>'+esc(acc.email)+'</b></span></button>'
-    :'<div class="idrow"><span class="idk">'+esc(tr('Пошта'))+'</span><span class="idv"><button class="btn sm" onclick="closeSheet();authSheet()">'+esc(tr('Увійти поштою'))+'</button></span></div>';
+  /* The email of the account. A line only when it is known: "Sign in with email" stood here until the app asked for the
+     account before anything else (Ivan, 22 Dec; ui/screen-signin.js). */
+  if(acc&&acc.email)h+='<button class="idrow"'+why('Пошту привʼязано до акаунта, вона не змінюється')+'><span class="idk">'+esc(tr('Пошта'))+'</span><span class="idv"><b>'+esc(acc.email)+'</b></span></button>';
   h+=sx
     ?'<button class="idrow"'+why('Стать задається один раз: від неї залежать формули й норми')+'><span class="idk">'+esc(tr('Стать'))+'</span><span class="idv"><b>'+esc(tr(sx==='m'?'Чоловік':'Жінка'))+'</b></span></button>'
     :'<button type="button" class="idrow" id="p_sx" data-v="" onclick="sexAsk()"><span class="idk">'+esc(t('profile.sex'))+'</span>'+

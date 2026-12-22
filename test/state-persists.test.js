@@ -18,7 +18,7 @@
    The rule it defends, also in CLAUDE.md: a choice is stored as a VALUE,
    never as a missing field, and it carries `at` when two devices could
    disagree about it. */
-const {boot}=require('./probe.js');
+const {boot,SIGNBACK}=require('./probe.js');
 
 let pass=0,fail=0;
 function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
@@ -85,7 +85,7 @@ const CONTROLS=[
    read:"({k:ST.food.goals.kcal,s:dietStyle(),d:dayTargets(today()).kcal})",
    also:x=>{is(x.k,1500,'the stored target');is(x.s,'manual','the target is hers');is(x.d,1500,'the day shows it')}},
   {name:'who sees your workouts, Only people I approve chosen in Settings > Privacy (Ivan, 15 Dec: «Ці ок»)',
-   do:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};setSheet();document.querySelector('#p_vis').click();document.querySelectorAll('#scrim .visopt')[1].click();CL().token=null;CL().user=null;closeSheet()",
+   do:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};setSheet();document.querySelector('#p_vis').click();document.querySelectorAll('#scrim .visopt')[1].click();"+SIGNBACK+"closeSheet()",
    read:"({v:visOf(),at:ST.settings.feedVis.at>0})",
    also:x=>is(x,{v:'approve',at:true},'the getter did not read the stored choice')},
   {name:'one AI feature, Exercise swap, switched off on its own in Settings > Access and privacy > AI (Ivan, 20 Dec: «доступи до AI мають бути… категорії, підкатегорії»)',
@@ -170,7 +170,7 @@ const CONTROLS=[
    also:x=>{is(x.on,false,'the workout ticked off must be stored as false');is(x.sets,3);is(x.at,'number','the draft carries no `at`')}},
 
   {name:'reading programs with AI, switched off in Settings > Private after it was said yes to once («program import with AI could not be turned off»)',
-   do:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};piConsentYes();setSheet();document.querySelector('#view .setpage .swrow[onclick^=\"consentAiImportS\"]').click();CL().token=null;CL().user=null;closeSheet()",
+   do:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};piConsentYes();setSheet();document.querySelector('#view .setpage .swrow[onclick^=\"consentAiImportS\"]').click();"+SIGNBACK+"closeSheet()",
    read:"({v:ST.settings.aiImport.v,at:ST.settings.aiImport.at>0,ok:aiImportOk()})",
    also:x=>is(x,{v:false,at:true,ok:false},'the off is not stored as a dated false, or the getter ignores it')},
 
@@ -640,7 +640,7 @@ const CONTROLS=[
   {name:'the competition board: all friends opened under your card',
    do:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};CPPLANSENT=true;"+
       "COMPETE={data:{people:[{handle:'ivan',name:'Ivan',me:true,w:[],plan:{}}].concat(['Masha','Olena','Taras','Iryna'].map(function(n,i){return{handle:'f'+i,name:n,ava:null,me:false,w:[],plan:{}}}))},busy:false,err:false};"+
-      "viewSet('compete.seen',addDays(weekStart(today()),-7));NAV=[{screen:'crew',params:{}}];TAB='me';go('compete');document.querySelector('.cp-more').click();CL().token=null;CL().user=null",
+      "viewSet('compete.seen',addDays(weekStart(today()),-7));NAV=[{screen:'crew',params:{}}];TAB='me';go('compete');document.querySelector('.cp-more').click();"+SIGNBACK,
    read:"({v:viewOf('compete.all',''),g:cpAllOpen()})",
    also:x=>is(x,{v:'1',g:true},'the screen\'s getter did not read the stored choice')},
   /* Share your week, the card editor (ui/screen-compete.js, Ivan, 21 Dec: «Я б дав би людині можливість редагувати, поділитися»):
@@ -652,7 +652,7 @@ const CONTROLS=[
       "document.querySelector('.cps-st[data-st=C]').click();"+
       "document.querySelector('#view .k-chip[onclick*=square]').click();"+
       "document.querySelector('.cps-sw .swrow').click();"+
-      "CL().token=null;CL().user=null",
+      SIGNBACK,
    read:"({s:viewOf('share.cp.style',''),f:viewOf('share.cp.fmt',''),o:viewOf('share.cp.off',''),g:[cpsStyle(),cpsFmt(),cpsOff().join(',')]})",
    also:x=>{is([x.s,x.f],['C','square'],'the stored style and format');
      is(x.o.split(',').length,1,'exactly the one item tapped is off');

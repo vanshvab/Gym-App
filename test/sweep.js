@@ -137,7 +137,7 @@ const SHEETS=[
   ['activity',       'actSheet'],
   /* the profile photo: your own picture or one of the ready avatars (ui/screen-profile.js) */
   ['profile photo',  'avaTap'],
-  ['sign in',        'authSheet'],
+  ['data on this phone','signinData'],           // signing in is a screen of its own since 22 Dec: layout-lint's `signin` rows
   ['enter code',     'codeSheet'],
   ['coverage',       'coverageSheet'],
   ['food colours',   'mealKeySheet'],   // Diary › By hour: the colour key's sheet (Ivan, 21 Dec, variant B)
@@ -245,7 +245,9 @@ const LANG_SHEETS=[
    lifter uses for an exercise. Shared by the Ukrainian sweeps. */
 const UK_ALLOWED=new Set([
   'OVERHUMAN','OH','Hevy','Garmin','garmin','MacroFactor','Google','USDA','DRI','Strava','Zwift','Apple','iPhone',
-  'CSV','PDF','zip','https','com','HRV','Body','Battery',
+  'CSV','PDF','QR-','zip','https','com',
+  'Marta','marta','lifts',  // the name and handle of the seeded session (test/probe.js), on every screen that names the account
+  'HRV','Body','Battery',
   /* watches and platforms named on Connections, the watch file formats, and API (Sport modes, Ivan 21 Dec) */
   'Android','Whoop','Polar','Coros','Oura','FIT','GPX','TCX','API',
   'MEV','MAV','MRV','RIR','RPE','RP','DL','e1RM','kcal','kg','lb',

@@ -724,7 +724,7 @@ function invPending(){
   const p=ST.invite;
   return p&&typeof p==='object'&&p.v&&Date.now()-(+p.at||0)<INV_KEEP?p:null;
 }
-function invShown(){return!!invPending()}
+function invShown(){return!!invPending()}      // said yes to and still signed out: the sign-in screen (gateOn, ui/screen-signin.js)
 function invFromUrl(){
   /* The token kept by yesterday's version, moved once to where it lives now. */
   if(ST.settings&&ST.settings.invTok){if(!ST.invite)ST.invite={k:'inv',v:ST.settings.invTok,at:stampAt(),go:false};ST.settings.invTok='';save()}

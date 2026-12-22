@@ -218,19 +218,19 @@ function realState() {
   /* CI, 22 Dec (account-one-place, after #320): the session ended while the panel was open, the panel was
      drawn again signed out, and its "Sign in again" was a Sign out — for someone no longer signed in, and a
      second Sign out besides Profile's (Ivan, 21 Dec: «sign out … повинен бути лише в кабінеті в профайлі»). */
-  await t('signed out on the panel, "Sign in again" signs in, never out', async () => {
+  await t('the session ends on the panel: the sign-in screen, no panel and nothing that signs out', async () => {
     await open("NAV=[];go('admin')");
     await pg.evaluate(() => { CL().token = null; CL().user = null; });
     await open("render()");
     ok(!(await tiles()), 'tiles drawn signed out');
     ok(!(await pg.evaluate(() => document.querySelector('.k-screen button[onclick="signOutAsk()"]'))), 'a Sign out on the panel for someone signed out');
-    ok(await pg.evaluate(() => !!document.querySelector('.k-screen button[onclick="authSheet()"]')), 'no way to sign in from the panel');
+    ok(await pg.evaluate(() => !!document.querySelector('.signin #au_mail')), 'no way to sign in from the panel');
   });
 
   await t('a signed-out person never sees the Admin row, on More or in Settings › Profile', async () => {
     await pg.evaluate(() => { CL().token = null; CL().user = null; });
     await open("NAV=[];TAB='me'");
-    ok(await pg.evaluate(() => !!document.querySelector('.mehead')), 'More was not drawn');
+    ok(await pg.evaluate(() => !!document.querySelector('.signin')), 'the sign-in screen was not drawn');
     is(await adminRows(), 0, 'Admin on More signed out');
     await open("NAV=[];TAB='me';go('setId')");
     is(await adminRows(), 0, 'Admin in Settings › Profile signed out');

@@ -101,6 +101,7 @@ function wkbKinds(){
   return d&&r&&!r.t1&&r.t0>new Date(d.started).getTime()?k.reverse():k;
 }
 function workoutBarShown(){
+  if(typeof gateOn==='function'&&gateOn())return false;   // signed out: the sign-in screen is alone (ui/screen-signin.js)
   const kinds=wkbKinds(); if(!kinds.length)return false;
   const top=NAV.length?NAV[NAV.length-1].screen:null;
   if(top==='log'||top==='finish'||top==='srun')return false;

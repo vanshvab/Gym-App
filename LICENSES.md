@@ -260,6 +260,13 @@ The 17 places offered as a gym's photo in «My gyms» (`GYM_PICS`, `domain/gyms.
 person or brand is in them. Each file says what it is in its XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`).
 `test/gyms-ui.test.js` holds the folder.
 
+## Sign-in pictures (`public/img/signin`)
+
+The 15 animals of the sign-in screen (`SIGN_PICS`, `ui/screen-signin.js`), cut out, up to 1200 px on the long side, vendored.
+AI illustrations, chosen by Ivan on 22 Dec 2026; the generator and the plan they were made on are to be written here before
+this ships. No name, logo or text of a real company is in them. Each file says what it is in its XMP (`DigitalSourceType` =
+`trainedAlgorithmicMedia`). `test/signin-gate.test.js` holds the folder.
+
 ## Recipe pictures (`public/img/recipes`)
 
 One picture per recipe, in two sizes: `<recipe id>.webp` (1200 × 900, the recipe page) and `<recipe id>-s.webp`
