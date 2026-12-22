@@ -110,9 +110,10 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   });
   await t('time passes with the page open: at 17:45 the line stands at the edge of the folded 17:00 - 00:00, and nothing on the page moved',async()=>{
     const m=()=>ev(()=>[scrollY,document.documentElement.scrollHeight,...[...document.querySelectorAll('.tlr')].map(e=>{const r=e.getBoundingClientRect();return[r.top,r.height]})]);
-    const a=await m(), id=await ev(()=>{window.__tl=document.querySelector('.tl');return 1});
+    const a=await m(), id=await ev(()=>{window.__tl=document.querySelector('.tl');window.__nw=[...document.querySelectorAll('.nowt,.nowl')];return 1});
     await clock('17:45');await ev(()=>nowPaint());near(await now(),'17-23',45/420,'17:45');
     eq(await m(),a);eq(await ev(()=>window.__tl===document.querySelector('.tl')),true,'not redrawn');
+    eq(await ev(()=>[...document.querySelectorAll('.nowt,.nowl')].map((e,i)=>e===window.__nw[i])),[true,true],'the line is moved, not made anew: a minute that turned gave Food 2 new nodes (background-steady)');
   });
   await t('13:30 in the hour of lunch: half way down its row, beside the card and not over it; 13:02 keeps the time under the hour and its kcal',async()=>{
     await clock('13:30');await day(2);near(await now(),'13',.5,'13:30');
