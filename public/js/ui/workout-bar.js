@@ -109,10 +109,13 @@ function wkbRun(now){
     clock:over?fmtClock(br?Math.min(T,s):s):fmtClock(br?Math.ceil(T-s):s),note:br&&!over?t('wkb.left'):'',
     sub:over?t('wkb.toSave'):r.tp?t('breath.paused'):br?t(BR_WORD[brAt(br.sec,s).k])+' · '+t('breath.title'):t('smode.since',{t:smoHM(r.t0)})};
 }
+/* A name the app made (a catalogue movement, a day of a ready plan) is stored in Ukrainian and read through tr(),
+   as on every screen. One tr() would change only in part is the person's own wording: it stays as typed. */
+function wkbName(s){const x=tr(s);return/\p{Script=Cyrillic}/u.test(x)?s:x}
 function wkbGym(){
   const d=ST.draft, c=draftCursor(d);
-  return{title:tr(c?exTitle(c.exId):draftTitle(d)),
-    sub:(c?(c.si<0?t('wkb.allDone'):c.warm?t('wkb.warm'):t('wkb.setOf',{n:c.n,of:c.work})):t('wkb.none'))+' · '+draftTitle(d)};
+  return{title:wkbName(c?exTitle(c.exId):draftTitle(d)),
+    sub:(c?(c.si<0?t('wkb.allDone'):c.warm?t('wkb.warm'):t('wkb.setOf',{n:c.n,of:c.work})):t('wkb.none'))+' · '+wkbName(draftTitle(d))};
 }
 /* Back to the session's own screen: the one already open further down, or on top of where the person is. */
 function openRun(){

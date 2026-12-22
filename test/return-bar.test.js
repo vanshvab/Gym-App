@@ -76,6 +76,11 @@ const CLEAN="ST.draft=null;ST.settings.sportRun='';viewSet('bar.fold',0);";
     ok(b.name!=='Yoga','the older yoga took the bar');
     await p.tap('#wkbar .wkalt'); ok(await top()==='srun','the yoga did not open: '+await top());
   });
+  await t('in English the gym bar names a ready plan\'s day in English, and a day the person named as typed',async()=>{
+    const sub=async(name)=>{await draw(GYM+"ST.draft.title={n:1,name:'"+name+"',w:1};"+FOOD);return(await bar()).sub};
+    const a=await sub('Все тіло A'), b=await sub('Спина Тараса');
+    ok(/ · D1 · Full body A · W1$/i.test(a),'the ready day: '+a); ok(/ · D1 · Спина Тараса · W1$/.test(b),'the typed day: '+b);
+  });
   await t('discarding asks first, then the session and the bar are gone and Food stays',async()=>{
     await draw(YOGA+FOOD); await p.tap('#wkbar .wkx');
     ok(await E("!!smoRun()&&!!document.querySelector('#scrim')"),'it did not ask');
