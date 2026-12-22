@@ -254,3 +254,5 @@ Open:
 - Cross-zone: one route line in `app.js` (coordinator's leave); `.cp-acts` buttons wrap instead of squeezing.
 - Open: `test/strings.test.js` strips block comments by a regex that also matches `/*` inside a string (share-card's
   file input took `'image/'+'*'` for that) — the test's owner may want a real tokenizer.
+- 22 Dec, fun fact card: `img/things/eiffel.webp` is redrawn. The gorilla on the tower is now carved smooth like the
+  lion and the other animals (Ivan, of the second version: «мені подобається… ми її лишаємо»). Same file name, size and mass.
