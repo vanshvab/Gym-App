@@ -56,4 +56,5 @@ function smSub(w,a){
   return a==='e_biking'?'ebike':'outdoor';
 }
 /* A FIT file's numbers → the same answer. */
-const sportOfFit=(sport,sub)=>sportOf((SM_SPORT[sport]||('sport_'+sport))+(sub?'/'+(SM_SUB[sub]||('sub_'+sub)):''));
+const fitSportKey=(sport,sub)=>(sport==null?'generic':SM_SPORT[sport]||('sport_'+sport))+(sub?'/'+(SM_SUB[sub]||('sub_'+sub)):'');
+const sportOfFit=(sport,sub)=>sportOf(fitSportKey(sport,sub));

@@ -165,7 +165,12 @@ function garminApply(records){
     const via=r.source==='garmin_personal'?'garmin_personal':'garmin_starter', dev=r.device||null;
     if(r.kind==='activity'){
       const d=r.data||{}; if(!d.ext||gone[d.ext])return;
-      const was=acts().find(function(a){return a.ext===d.ext});
+      const was=acts().find(function(a){return actExts(a).indexOf(d.ext)>=0});
+      /* A workout that came as a file stays that file's record: Garmin's id is noted, so it is not
+         added again, and none of the API's data goes in — withdrawing consent has nothing to take out of it. */
+      if(was&&was.source==='file')return;
+      const tw=was?null:actTwin(acts().filter(function(a){return a.source==='file'}),d);
+      if(tw&&tw.how==='same'){tw.a.srcs=(tw.a.srcs||[]).concat({ext:d.ext,app:'Garmin'});return}
       if(was)Object.assign(was,d,{source:'garmin',via:via,dev:dev||was.dev||null});
       else acts().push(Object.assign({id:uid()},d,{source:'garmin',via:via,dev:dev}));
       return;
