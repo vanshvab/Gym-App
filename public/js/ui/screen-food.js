@@ -199,6 +199,7 @@ function phaseRead(){
 function phaseKind(k){
   /* Under 18 no calorie deficit (domain/age-policy.js): the cut is not chosen, and says why. */
   if(dietKind(k)==='cut'&&typeof ageMinorNow==='function'&&ageMinorNow()){toast(t('age.noDeficit'));return}
+  if(ageCutAsk(k,function(){phaseKind(k)}))return;   // no deficit before the age is known
   phaseRead();PH.kind=dietKind(k);
   const p=dietPreset(PH.kind);PH.preset=p.id;PH.weeks=p.weeks||'';
   if(PH.kind!==PH.was)PH.start=today();

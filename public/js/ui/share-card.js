@@ -71,6 +71,7 @@ function shareRound(c,x,y,w,h,r){
 function shareCanvas(spec){
   spec=spec||{};
   if(spec.kind==='compete')return shareCompeteCanvas(spec);   /* the week card, at the end */
+  if(spec.kind==='month')return shareMonthCanvas(spec);       /* the month's recap, at the end */
   if(spec.kind)return shareWorkoutCanvas(spec);   /* the workout card, below */
   const col=shareColors();
   const cv=document.createElement('canvas');
@@ -178,7 +179,7 @@ function shareRadar(c,col,axes,y){
    paints, and a card drawn a moment too early comes out in Times. */
 async function shareBlob(spec){
   try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
-  if(spec&&spec.kind==='compete')await shareCpIcon();
+  if(spec&&(spec.kind==='compete'||spec.kind==='month'))await shareCpIcon();
   const cv=shareCanvas(spec);
   return await new Promise(function(res){cv.toBlob(res,'image/png')});
 }
@@ -980,4 +981,42 @@ function shareCpPoster(L,c,W,H,fmt,b,icon){
     const l2=c.measureText(t('compete.sh.myWeek')).actualBoundingBoxLeft;
     c.fillStyle=k.fg;shareCpT(L,c,t('compete.sh.myWeek'),M+l2,y-shareCpCap(c),W-2*M);
   }
+}
+
+/* ============================================================
+   THE MONTH CARD (Ivan, 22 Dec, the monthly recap): the calendar of the month as the story's first screen draws it,
+   the number of workouts, and up to four figures under it. The caller (recapShareSpec, ui/screen-recap.js) hands over
+   only what may be in the picture: weight, sleep and food are not in the spec until the person turns them on.
+     spec {kind:'month', fmt, head, num, lab, first, days:[0 none | 1 other sport | 2 gym], items:[[value, name]]} */
+const SHARE_MO={story:{num:92,cell:30,gap:6,item:24,top:44},post:{num:62,cell:17,gap:5,item:20,top:18},square:{num:50,cell:13,gap:4,item:17,top:12}};
+function shareMonthCanvas(spec){
+  const fmt=SHARE_FMT[spec.fmt]?spec.fmt:'post', W=SHARE_FMT[fmt][0], H=SHARE_FMT[fmt][1], P=SHARE_MO[fmt], M=SHARE_CP_M;
+  const cv=document.createElement('canvas');cv.width=W*SHARE_SCALE;cv.height=H*SHARE_SCALE;
+  const c=cv.getContext('2d');c.scale(SHARE_SCALE,SHARE_SCALE);c.textBaseline='alphabetic';
+  const col=shareColors(), hue=shareToken('--acc-train','#A78BFA'), off=shareToken('--tile-2','#1E1E23');
+  const L={left:M-12,right:W-M+1,top:M,bottom:H-M+1,over:[],cut:[],boxes:[]};
+  c.fillStyle=col.bg;c.fillRect(0,0,W,H);
+  let y=shareCpHead(L,c,W,24,col.fg,true,spec.head,col.fg2,SHARE_CP_ICON)+P.top;
+  L.blk='num';c.fillStyle=col.fg;c.font=shareUB(P.num);shareTrack(c,-P.num*.04);
+  y=shareCpN(L,c,spec.num,M-3,y,W-2*M,'left').y;shareTrack(c,0);
+  L.blk='lab';c.font=shareFont(fmt==='story'?20:15,600);
+  y=shareCpT(L,c,spec.lab,M,y+(fmt==='story'?16:11),W-2*M).y+shareCpDesc(c);
+  /* the calendar: seven columns the width of the card */
+  L.blk='cal';y+=fmt==='story'?26:13;
+  const cw=(W-2*M+P.gap)/7, rows=Math.ceil((spec.first+spec.days.length)/7);
+  spec.days.forEach((d,i)=>{const p=i+spec.first, x=M+(p%7)*cw, yy=y+Math.floor(p/7)*(P.cell+P.gap);
+    shareRound(c,x,yy,cw-P.gap,P.cell,Math.min(8,P.cell*.3));c.fillStyle=d?hue:off;
+    if(d===1){c.fillStyle=off;c.fill();c.globalAlpha=.3;c.fillStyle=hue}
+    c.fill();c.globalAlpha=1});
+  y+=rows*(P.cell+P.gap)-P.gap;shareCpBox(L,M,y-rows*(P.cell+P.gap)+P.gap,W-M,y);
+  /* the figures, side by side, over the address */
+  const n=spec.items.length, foot=shareCpFoot(L,c,W,H,col.fg2), iw=(W-2*M)/Math.max(n,1);
+  L.blk='items';
+  spec.items.forEach((it,i)=>{const x=M+i*iw, small=10.5;
+    c.font=shareFont(small,500);const lh=small*1.25, lines=shareWrap(c,it[1],iw-8,3);
+    const top=foot-(fmt==='story'?44:fmt==='post'?16:12)-3*lh;
+    c.fillStyle=col.fg2;lines.forEach((s,k)=>shareText(L,c,s,x,top+(k+1)*lh,iw-6));
+    c.fillStyle=col.fg;c.font=shareUB(P.item,'700');shareNum(L,c,it[0],x,top-3,iw-10)});
+  cv.shareOverflow=L.over;cv.shareCut=L.cut;cv.shareBoxes=L.boxes;cv.shareW=W;cv.shareH=H;
+  return cv;
 }

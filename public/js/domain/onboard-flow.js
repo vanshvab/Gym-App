@@ -167,12 +167,12 @@ function obAge(bday,today){
 function obPlan(a,today){
   const cfg=obWeekOf(a), anyPlan=cfg.n.strength+cfg.n.run+cfg.n.bike+cfg.n.swim>0, wk=anyPlan?weekBuild(cfg):null;
   const sdays=wk?wk.days.filter(L=>L.some(s=>s.sport==='strength')).length:0;
-  const yrs=obAge(a.bday,today), minor=yrs!=null&&yrs<18;
+  const yrs=obAge(a.bday,today), minor=yrs!=null&&yrs<18, adult=yrs!=null&&!minor;
   /* Age closes one thing only: a calorie deficit before 18. A minor who asks for a cut is given a recomposition
      instead — maintenance calories, protein held high, strength training — and every other goal is theirs as it is
      anyone's (Ivan, 10 Dec: fewer limits by age, and recomposition always on offer). */
   const swapped=minor&&a.goal==='lose';
-  const phase=a.goal==='muscle'?'bulk':a.goal==='lose'&&!minor?'cut':'maintain';
+  const phase=a.goal==='muscle'?'bulk':a.goal==='lose'&&adult?'cut':'maintain';
   const need=[];if(!a.weight)need.push('weight');if(!a.height)need.push('height');if(!a.bday)need.push('bday');if(a.sex==null)need.push('sex');
   const E=obEndur(a), lead=a.goal==='perform'&&E.length?E[0]:(sdays?'gym':(E[0]||'other'));
   const prog=obProgram(a,sdays); if(prog&&swapped)prog.hold=false;      // a recomposition grows its volume

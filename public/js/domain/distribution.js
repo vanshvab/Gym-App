@@ -70,9 +70,14 @@ function distSets(sessions,weeks){
     if(v.dir[k]>0)dir[k]=r(v.dir[k]);
     if(v.ind[k]>0)ind[k]=r(v.ind[k]);
   });
+  /* The sets done, each as 1, where easy ones counted for less (S230): the
+     rows then say so. */
+  const raw=volumeOf(sessions||[],true).dir, all={};
+  Object.keys(dir).forEach(function(k){if(raw[k]>v.dir[k])all[k]=r(raw[k])});
+  const easy=Object.keys(all).length?{all:all}:{};
   /* Whether the period held a squat, a leg press or a deadlift: the glutes'
      MEV depends on it (mevFor, training.js). */
-  return{dir:dir,ind:ind,hip:hipDriveIn(sessions||[])};
+  return Object.assign({dir:dir,ind:ind,hip:hipDriveIn(sessions||[])},easy);
 }
 
 /* The axes. 'group' is the seven that fit across a phone; 'muscle' is every
@@ -93,13 +98,13 @@ function distAxes(mode,dir){
 }
 
 /* One period's shape: an entry per axis, ready to draw and to list. */
-function distShape(dir,ind,mode,hip){
+function distShape(dir,ind,mode,hip,all){
   dir=dir||{};ind=ind||{};
   return distAxes(mode,dir).map(function(a){
     const parts=a.mus.map(function(k){
       const L=lm(k), n=dir[k]||0;
-      return{k:k,n:n,ind:ind[k]||0,mev:L.mev,mav:L.mav,mrv:L.mrv,hip:hip,
-        pos:distPos(n,L),state:volZone(k,n,ind[k]||0,hip)};
+      return Object.assign({k:k,n:n,ind:ind[k]||0,mev:L.mev,mav:L.mav,mrv:L.mrv,hip:hip,
+        pos:distPos(n,L),state:volZone(k,n,ind[k]||0,hip)},all&&all[k]>n?{all:all[k]}:{});
     }).filter(function(x){return x.pos!=null});
     if(!parts.length)return null;
     const pos=parts.reduce(function(s,x){return s+x.pos},0)/parts.length;
