@@ -416,11 +416,11 @@ a session; an interval, lap or step in Stage 2. It carries an optional grade (Q6
 - Push text never carries the content: "New note from your coach", nothing about health.
 - Talking back: the existing chat (Q7, answered «так»).
 
-### 2.6 Who decides: the athlete, the coach, the app, a paid plan (Ivan, 22 Dec) — proposal
+### 2.6 Who decides: the athlete, the coach, the app, a paid plan (Ivan, 22 Dec) — order approved
 
 «воно не має конфліктувати з апкою і всім що там є. Як працює коди є преміум і поради апки ? хто є приорітетом?»
 
-**Order.** 1. The athlete: nothing is changed without their yes, and pain, injury, illness and the age and energy floors come
+**Order** (approved by Ivan, 22 Dec: «ок», «так»). 1. The athlete: nothing is changed without their yes, and pain, injury, illness and the age and energy floors come
 before any plan. 2. The coach who leads that sport: the accepted plan stays as written. 3. The app: it counts, warns and
 suggests; where no coach leads, it runs the plan exactly as today. A paid plan or a code opens features and is **never** a step
 in this order. Without a coach nothing in the app changes.
@@ -640,15 +640,17 @@ the sidebar's tabs change with the mode. The current mode is always visible ther
 columns ≥ 1280. The athlete gains only the coaching screens of build PR 6 (my coaches, consent, log), which use the
 same breakpoints. No three-pane workspace for the athlete.
 
-### 5.2 Mockups v2 (22 Dec) — proposal, waiting for Ivan's yes
+### 5.2 Mockups v2 (22 Dec)
 
-Ivan, 22 Dec, of the first mockups and the review of them: «покращуй, виправляй». Not yet approved for code.
+Ivan, 22 Dec, of the first mockups and the review of them: «покращуй, виправляй». Of v4: «наче все ок, мені
+подобається», on the condition that nothing conflicts with the app; that is 2.6, whose order he then approved.
 
 - **Plan beside fact.** Every reviewed exercise shows what was prescribed (sets × rep window, RIR) and marks the set that
   differed, in words. Needed first: `commitSession` (`domain/meso.js`) runs `delete d.plan` when a workout is saved and
   keeps only the sets marked done, so the number of planned sets is lost. Finished sessions must keep a small
   prescription per exercise (planned sets, rep window, RIR), sync it and export it. Sessions saved before that show the
-  fact alone, never a guessed plan. Goes in before PR 3; owner 🏋, the sync part 🛡.
+  fact alone, never a guessed plan. Goes in before PR 3; owner 🏋, the sync part 🛡. **Built first** (`sess.rx`,
+  `test/session-keeps-plan.test.js`).
 - **The athlete's page** carries three charts: a main lift over 8 weeks, sets per muscle done of planned, workouts done
   of planned over 6 weeks. The first two need `progress`, the plan ones `training`.
 - **Review is the whole workout on one screen**: a note on any exercise, one grade and note for all of it, one Send.
