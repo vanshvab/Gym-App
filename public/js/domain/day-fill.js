@@ -155,7 +155,7 @@ function dfillWinSet(v){
 function dfillScan(d){
   const by={}, days={};
   (ST.food.log||[]).forEach(function(e){
-    if(!e||e.date>d||!(+e.g>0)||!e.per||!macroKnown(e.per.kcal))return;
+    if(!e||foodNameless(e)||e.date>d||!(+e.g>0)||!e.per||!macroKnown(e.per.kcal))return;
     days[e.date]=1;
     (by[foodKey(e)]=by[foodKey(e)]||[]).push(e);
   });
