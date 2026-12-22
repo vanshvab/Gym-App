@@ -180,3 +180,55 @@ function obPlan(a,today){
     food:{phase,recomp:a.goal==='recomp'||swapped,swapped:swapped,targets:need.length?null:'ready',need,minor},
     health:{who:a.goal==='health'},mobility:prog?obMobilityOf(a.mobility,prog.per):null,lead:lead};
 }
+
+/* ============================================================ the first run's programs (Ivan, 22 Dec, A2)
+   What the first screen shows and starts: a library program laid over the days the person has (programDays), kept to
+   what their place holds (fixPlan) and to their minutes (programFit). Nothing here is a second engine. */
+const OB_RUN={gym:['fb3','ul4','bro5','ppl6'],home:['db4','bw3'],yard:['yard3','yard4']};
+const OB_RUN_DAYS=[2,6], OB_RUN_MINS=[45,60,75,90], OB_RUN_MIN=75;   // @source S215
+/* which weekdays, counted from today: today is day 1 */
+const OB_RUN_WD={2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,4,5],6:[0,1,2,3,4,5]};   // @source S215
+const obRunPer=n=>Math.max(OB_RUN_DAYS[0],Math.min(OB_RUN_DAYS[1],Math.round(+n)||OB_RUN_DAYS[0]));
+function obRun(id,per,min){
+  per=obRunPer(per);
+  const f=programFit(fixPlan(programDays(id,null,per)).days,min);
+  return{id,per,min,days:f.days.map((d,i)=>({name:d.name,slots:d.slots,min:f.minutes[i],sets:sum(d.slots.map(s=>+s.sets||0))})),
+    weeks:rampForecast(f.days).weeks,low:obRunLow(f.days),split:obRunSplit(id,per,f.days)};
+}
+/* the weekdays (0 = Monday) of a week that starts today */
+const obRunWeek=(per,now)=>OB_RUN_WD[per].map(x=>(x+now)%7);
+/* Muscles this week leaves under maintenance (S21), an assisting muscle counted a half (S20). */
+function obRunLow(days){
+  const u=[], z=a=>[...new Set((a||[]).map(musZone))];
+  days.forEach(d=>d.slots.forEach(x=>{const e=exById(x.exId);if(!e)return;const q=z(e.pri);
+    u.push({sets:+x.sets,pri:q,sec:z(e.sec).filter(k=>q.indexOf(k)<0),vol:exCountsVolume(e)})}));
+  const F=fracWeek(u);
+  return Object.keys(MUS).filter(k=>!MUS[k].opt&&(F[k]||0)<lm(k).mv);
+}
+/* The smallest step out of a week that leaves a muscle behind: up to two more days, or a longer session — never both —
+   that leaves the fewest muscles under maintenance, and of those the least time a week. run(id,per,min) is obRun, or
+   the screen's kept copy of it. */
+function obRunBetter(id,per,min,run){
+  run=run||obRun; const low=run(id,per,min).low.length; let best=null;
+  if(!low)return null;
+  const see=(n,m)=>{const c={n,m,low:run(id,n,m).low.length,cost:n*m};
+    if(c.low<low&&(!best||c.low<best.low||(c.low===best.low&&c.cost<best.cost)))best=c};
+  for(let n=per+1;n<=Math.min(OB_RUN_DAYS[1],per+2);n++)see(n,min);
+  OB_RUN_MINS.filter(m=>m>min).forEach(m=>see(per,m));
+  return best&&{n:best.n,m:best.m};
+}
+/* What the week really is once a program is laid over another number of days (splitFor, rebuild.js): '' when it is what
+   its name says, else 3 (the whole body each time), 4 (upper / lower), 5 or 6 (push / pull / legs), read off the days. */
+function obRunSplit(id,per,days){
+  const P=progById(id); if(!P||per===P.per)return'';
+  const whole=days.every(d=>{const r={};d.slots.forEach(s=>((exById(s.exId)||{}).pri||[]).forEach(k=>{r[REGION[musZone(k)]]=1}));return r.push&&r.pull&&r.legs});
+  if(whole)return /^(fb3|bw3|yard3)$/.test(id)?'':'3';
+  const own={ul4:4,db4:4,ppl6:6}[id];
+  return per<=3||own===per?'':String(per);
+}
+/* Myo-reps switched on for a whole program: only one-joint movements written for 8 reps or more, never a squat, a press,
+   a row or a deadlift; the last set only (domain/session.js, scope 'last'). */
+const OB_MYO_LOW=8;   // @source S214
+const obMyoSlot=s=>{const e=exById(s.exId);return!!(e&&e.t==='isolation'&&s.repLow>=OB_MYO_LOW)};
+/* The days startPlan gets, the mini-sets written into the slots that take them. */
+const obRunDays=(R,myo)=>R.days.map(d=>({name:d.name,slots:d.slots.map(s=>Object.assign({},s,myo&&obMyoSlot(s)?{tech:{kind:'myo',scope:'last'}}:null))}));
