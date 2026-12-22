@@ -143,13 +143,19 @@ function exArtKey(e){
    together, so it is a let. */
 let EX_THUMB_PHOTO=false;
 function exPic(e,size,o){
+  /* A movement known only by its name (a friend's post, an old import) is looked up by it before anything is drawn. */
+  if(e&&!e.id&&e.name&&!musIconKey(e))e=exByNameFig(e);
   const s=size||30, k=musIconKey(e), label=k&&typeof mn==='function'?mn(k):'';
   /* What stands for the movement when there is no photo: its muscle on the
      mannequin, framed close; the equipment only for a movement that names no
      muscle. Ivan, on the list: every row showed the same small dumbbell and
      told him nothing. */
   const ik=k?'':exArtKey(e);
-  const fig=k?'<i class="exart mtfig">'+musThumb(e)+'</i>':'<i class="exart">'+(ik?exIconUse(ik):eqUse(e&&e.eq&&EQ_ART[e.eq]?e.eq:'other'))+'</i>';
+  const plate=bodyPlaceOn(o&&o.place);
+  const fig=k?(plate?bplOr('thumb','<i class="exart mtfig">'+musThumb(e)+'</i>',()=>bplThumb(e)):'<i class="exart mtfig">'+musThumb(e)+'</i>'):
+    /* No muscle and no picture of its own: the body, unlit — never the "other equipment" ball (Ivan, 22 Dec:
+       «Там якийсь глобус стоїть. Чому там немає іконки?»). */
+    !ik&&plate&&exNoFig(e)?bplOr('thumb','<i class="exart mtfig">'+musThumb(null)+'</i>',()=>bplThumb(null)):'<i class="exart">'+(ik?exIconUse(ik):eqUse(e&&e.eq&&EQ_ART[e.eq]?e.eq:'other'))+'</i>';
   const box=(cls,inner)=>'<span class="exthumb '+cls+'" role="img" aria-label="'+esc(label)+'" style="width:'+s+'px;height:'+s+'px">'+inner+'</span>';
   /* Two pictures in one tile, the page's theme shows one (.pic-dk / .pic-lt, index.html): the dark one as drawn, the
      light one cut out on the light grey tile (Ivan, 22 Dec: «фон… за цим манекеном має бути світлішим»). */
@@ -171,7 +177,24 @@ function exPic(e,size,o){
      (Ivan, 7 Dec, the logger: "everything mixed"). The photo is also lifted
      above it while it loads. A photo that never comes leaves the mannequin. */
   if(ph)return box('ph'+(k?' mt':''),fig+'<img src="'+EXIMG_BASE+ph+'/1.jpg" alt="" loading="lazy" decoding="async" onload="this.parentNode.classList.add(\'in\')" onerror="this.remove()">');
-  return box(k?'mt':'eq',fig);
+  return box(k||(plate&&!ik&&exNoFig(e))?'mt':'eq',fig);
+}
+/* A movement that names no muscle and has no picture of its own (a glyph in EX_ART, a figure of its own). */
+const exNoFig=e=>!exArtKey(e);
+/* The muscles of a movement we hold only by name, from the matcher every import uses (data/ex-match.js). An exact
+   match gives its own; from the merely similar ones, only what all of the three nearest agree on — a guess is drawn
+   when it cannot be the wrong muscle, otherwise the body stays unlit. Each name is looked up once. */
+const EX_NAMEFIG={};
+function exByNameFig(e){
+  const n=String(e.name);
+  if(!hasOwn(EX_NAMEFIG,n)){
+    let r=null; const m=typeof matchExercise==='function'?matchExercise(n):null;
+    if(m&&m.ex)r=m.ex;
+    else if(m&&m.cands.length>1){const c=m.cands.slice(0,3), k=musIconKey(c[0]); if(k&&c.every(x=>musIconKey(x)===k))r={pri:[k],sec:[]}}
+    EX_NAMEFIG[n]=r;
+  }
+  const r=EX_NAMEFIG[n];
+  return r?{name:n,id:r.id,pri:r.pri||[],sec:r.sec||[]}:e;
 }
 /* ---------- the mannequin in a row ----------
    Sixty to five hundred rows each drawing the body map (hundreds of paths)
@@ -224,7 +247,7 @@ function mtFrame(k){
   return MT_FRAME[key]={side:side,low:low,vb:Math.round(cx-d/2)+' '+Math.round(cy-d/2)+' '+Math.round(d)+' '+Math.round(d)};
 }
 function musThumb(e){
-  const id=mtSprite(), k=musIconKey(e), f=mtFrame(k), side=f.side;
+  const id=mtSprite(), k=e?musIconKey(e):'', f=mtFrame(k||'chest'), side=f.side; e=e||{};
   const u=(g,paint)=>'<use href="#'+id+'-'+g+'" fill="'+paint+'"/>';
   const has=g=>!domReady()||!!document.getElementById(id+'-'+g);
   let h=u('s'+side,'var(--bm-sil)')+u('a'+side,'var(--bm-base)');
@@ -256,7 +279,8 @@ function miSide(fig,w){
   });
   return b>f?'b':'f';
 }
-function musFigure(keys){
+function musFigure(keys,part){
+  if(part&&bodyPlaceOn('filter'))return bplOr('part',musFigure(keys),()=>bplPart(part));
   const fig=bodyData(), id=(fig===BODY_FEMALE?'f':'m')+':'+keys.join(',');
   if(MI_FIGS[id])return MI_FIGS[id];
   const w={}; keys.forEach(k=>{w[k]=1});
@@ -267,7 +291,8 @@ function musFigure(keys){
    the triceps. A square around what is lit, half as wide again, never closer
    than a third of the body's height, so the arm or the leg it belongs to is
    still in the picture. */
-function musFigureNear(keys){
+function musFigureNear(keys,part){
+  if(part&&bodyPlaceOn('filter'))return bplOr('part',musFigureNear(keys),()=>bplPart(part));
   const fig=bodyData(), id=(fig===BODY_FEMALE?'f':'m')+':near:'+keys.join(',');
   if(MI_FIGS[id])return MI_FIGS[id];
   const w={}; keys.forEach(k=>{w[k]=1});

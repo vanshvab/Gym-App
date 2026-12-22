@@ -3071,6 +3071,10 @@ button.prev:active{background:var(--ctl)}
 .bmlg span{display:inline-flex;align-items:center;gap:6px}
 .bmlg i,.lgdot{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--bm-hi)}
 .bmlg i.s,.lgdot.s{background:color-mix(in srgb,var(--bm-hi) 30%,var(--bm-base))}
+:root{--bm-helper:#8F7FB5}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bm-helper:#B3A2DE}}
+:root[data-theme="light"]{--bm-helper:#B3A2DE}
+.bmlg i.s{background:var(--bm-helper)}
 .bmlg i.o{background:none;box-shadow:inset 0 0 0 2px var(--fg)}
 .vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 0;margin-top:6px}
 .vring{display:flex;flex-direction:column;align-items:center;padding:8px 2px 12px;text-align:center;min-width:0}
@@ -3321,6 +3325,19 @@ nav.tabbar.tsc-on button.tsc-held{transform:scale(1.06)}
    into the tile's edge. */
 .exthumb.mt svg.up{-webkit-mask-image:linear-gradient(#000 80%,transparent 98%);mask-image:linear-gradient(#000 80%,transparent 98%)}
 .exthumb.mt svg.lo{-webkit-mask-image:linear-gradient(to top,#000 84%,transparent 99%);mask-image:linear-gradient(to top,#000 84%,transparent 99%)}
+/* The sculpted figure (ui/body-figure.js). Its pictures are per figure and theme; a tile lays pieces of one of them. */
+.bpl{display:block;width:100%;height:100%;background-repeat:no-repeat}
+.bpl-t{--bpl:var(--bpl-tm)}.bpl-t.woman{--bpl:var(--bpl-tw)}.bpl-p{--bpl:var(--bpl-pm)}.bpl-p.woman{--bpl:var(--bpl-pw)}
+:root{--bpl-tm:url(/img/body/thumb-man-dark-1.webp);--bpl-tw:url(/img/body/thumb-woman-dark-1.webp);--bpl-pm:url(/img/body/part-man-dark-1.webp);--bpl-pw:url(/img/body/part-woman-dark-1.webp);}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bpl-tm:url(/img/body/thumb-man-light-1.webp);--bpl-tw:url(/img/body/thumb-woman-light-1.webp);--bpl-pm:url(/img/body/part-man-light-1.webp);--bpl-pw:url(/img/body/part-woman-light-1.webp);}}
+:root[data-theme="light"]{--bpl-tm:url(/img/body/thumb-man-light-1.webp);--bpl-tw:url(/img/body/thumb-woman-light-1.webp);--bpl-pm:url(/img/body/part-man-light-1.webp);--bpl-pw:url(/img/body/part-woman-light-1.webp);}
+.exthumb i.bpl-t{width:100%;height:100%;background-color:transparent}
+.bplwait{display:contents}
+.fltfig .bpl-p{width:auto;height:100%;aspect-ratio:1;border-radius:var(--r-sm)}
+.bplover{fill:none;stroke:var(--bad);stroke-width:5;stroke-opacity:.85;stroke-linejoin:round;pointer-events:none}
+.bplhit{fill:transparent}
+.bplsel{fill:none;stroke:var(--fg);stroke-width:8;stroke-linejoin:round}.bplsel.off{stroke-dasharray:14 11}
+.bpfig .bplout{fill:rgba(255,255,255,.14);stroke:rgba(255,255,255,.8);stroke-width:5;stroke-linejoin:round}
 /* A row of a list of movements (exRowHTML) is drawn only when it is near the
    screen: sixty masked mannequins styled, laid out and painted at once were the
    grey pause after a muscle group was chosen (Ivan, 15 Dec). The size it keeps
@@ -3674,9 +3691,13 @@ html:has(#view>.rcs) nav.tabbar,html:has(#view>.rcs) .wkbar{display:none}
 .rechow li{margin:0 0 10px;font-size:15px;line-height:1.45}
 .recfx{margin:4px 16px 16px;padding:12px 14px;border-radius:12px;background:var(--ctl)}
 .recfx p{margin:6px 0 0;font-size:var(--fs-sm);line-height:1.5;color:var(--fg-2)}
-.actgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 10px}
+/* Three even columns; one whose value is longer grows to it, so "27 min 18 s" is never cut to "27 min 1…". */
+.actgrid{display:grid;grid-template-columns:repeat(3,minmax(min-content,1fr));gap:16px 10px}
 .actgrid>div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .actgrid b{font-family:var(--font-display);font-size:20px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* One activity's figures: 17 px on an SE, 20 on a Pro Max, so three long ones ("24,57 км", "1 год 21 хв", "18,3 км/год")
+   stand in one row uncut. */
+.sportin>.actgrid b{font-size:clamp(17px,4.6vw,20px)}
 .actgrid b i{font-style:normal;font-size:var(--fs-xs);color:var(--fg-3);font-weight:600;margin-left:3px;font-family:var(--font-ui)}
 .actmo{margin:18px 4px 8px;font-size:var(--fs-sm);font-weight:600;color:var(--fg-3);text-transform:capitalize}
 .actlist{padding:4px 0}
@@ -3887,13 +3908,20 @@ html:has(.appbar.hasseg.haspin){--wktop:calc(var(--abh) + var(--sbar) + var(--pr
 .atl .wktab{flex-direction:row-reverse;padding:0 14px 0 calc(12px + env(safe-area-inset-left,0px));border-radius:0 14px 14px 0}
 .wktab b{font-weight:600;font-size:15px;white-space:nowrap}
 .wktab .wkt{display:none}
-.wkbar.resting .wktab{color:var(--warn)}
-.wkbar.resting .wkdot,.wkbar.restend .wkdot{display:none}
-.wkbar.resting .wkt,.wkbar.restend .wkt{display:grid}
+.wkbar.resting .wktab,.wkgh.resting{color:var(--warn)}
+.wkbar.resting .wkdot,.wkbar.restend .wkdot,.wkgh.resting .wkdot,.wkgh.restend .wkdot{display:none}
+.wkbar.resting .wkt,.wkbar.restend .wkt,.wkgh.resting .wkt,.wkgh.restend .wkt{display:grid}
 .wkbar.restend{background:var(--fg);color:var(--bg)}
-.wkbar.wkmv{animation:wkIn .22s ease-out}
-@keyframes wkIn{from{transform:translateX(var(--wkfrom,60%));opacity:.2}}
-.wkbar.atl{--wkfrom:-60%}
+/* On its way between the bar and the tab (workout-bar.js wkbMorph). .wkskin: while it folds, the bar itself behind the
+   tab's content; .wkgh: while it opens, the tab's content on the end of the bar that was showing. */
+.wkbar{transform-origin:0 0}
+.wkbar.atl{transform-origin:100% 0}
+.wkbar.byhand :focus-visible{outline:none}
+.wkbar.skinned{background:none;border-color:transparent;box-shadow:none;overflow:visible}
+.wkbar.wkskin{position:absolute;z-index:-1;top:-1px;bottom:auto;left:-1px;right:auto;margin:0}
+.wkbar.atl>.wkskin{left:auto;right:-1px;transform-origin:100% 0}
+.wkbar>.wkgh{position:absolute;top:0;bottom:0;left:0;transform-origin:0 50%;pointer-events:none}
+.wkbar.atl>.wkgh{left:auto;right:0;transform-origin:100% 50%}
 body.haswk{padding-bottom:calc(var(--tab-h) + var(--wk-h) + 18px + env(safe-area-inset-bottom,0px))}
 body.haswk.wkfold{padding-bottom:calc(var(--tab-h) + 46px + 18px + env(safe-area-inset-bottom,0px))}
 /* Over the search (food, an exercise to add or swap in) and with the keyboard
@@ -5181,6 +5209,9 @@ button.k-tl:active{background:var(--tile-2)}
    stretched into every track equally. The pill lies over its cell, so its width while it slides sizes no track. */
 .k-segbar .k-segrow{grid-auto-columns:auto;justify-content:stretch;gap:0}
 .k-segbar .k-segrow>button{min-width:var(--tap);padding:0 calc(var(--sp-5)/2)}
+.k-segbar .k-segfit .k-segrow>button{padding:0 var(--seg-pad,10px);font-size:var(--fs-md)}
+.k-segbar .k-segfit .k-slb.two{font-size:var(--fs-sm);line-height:1.15;text-align:left}
+.k-segbar .k-segfit .k-sic svg{width:20px;height:20px}
 .k-segbar .k-segpill{position:absolute;top:0;bottom:0;left:0;width:100%}
 :is([data-sport="gym"],.k-segbar .k-segrow[data-cur="gym"],.k-segbar button[data-v="gym"]){--sport:var(--mode-gym);--mh:var(--sport)}
 :is([data-sport="bike"],.k-segbar .k-segrow[data-cur="bike"],.k-segbar button[data-v="bike"]){--sport:var(--mode-bike);--mh:var(--sport)}
@@ -5201,6 +5232,11 @@ button.k-tl:active{background:var(--tile-2)}
 :root:not([data-pal="classic"]) .sportin:not([data-sport="other"]) :is(.k-tvalue,.smoclock,.actgrid>:first-child b){color:var(--sport)}
 :root:not([data-pal="classic"]) .actic[data-sport]:not([data-sport="other"]){background:var(--sport-soft)}
 :root:not([data-pal="classic"]) .k-ic[data-sport]:not([data-sport="other"]){background:var(--sport-soft);color:var(--sport)}
+/* The three disciplines' icons on the triathlon card, and the gym's twelve weeks (Time, Volume, Sets) in Statistics in
+   the gym's violet (Ivan's yes to the picture, 22 Dec). The same chart with weight in it is not the gym's alone: no hue. */
+.triic{display:grid;place-items:center;width:36px;height:36px;margin-bottom:var(--sp-2);border-radius:var(--r-sm);background:var(--ctl);color:var(--fg)}
+:root:not([data-pal="classic"]) .triic{background:var(--sport-soft);color:var(--sport)}
+:root:not([data-pal="classic"]) .mechart[data-nw="1"]{--hi:var(--mode-gym)}
 /* A picture tile in two themes, one rule for every set (sports here, cardio and equipment in .exthumb). Dark keeps the
    picture with its own dark ground; light shows a cut-out in its dark graphite on a light grey tile (Ivan, 22 Dec: «перше
    для світлого фона… а то, що зараз для чорного фону»). Both <img> stand in the tile, .pic-dk and .pic-lt; the theme shows
@@ -5874,6 +5910,7 @@ button[aria-busy="true"]:disabled{opacity:1}
   .appbar h1.mark+.sub{margin-top:0;font-size:var(--fs-lg);line-height:28px;font-weight:600;color:var(--fg)}
 
   /* What floated over the tab bar now floats over the content's middle. */
+  body.wkgo nav.tabbar{z-index:33}   /* the bar goes into the edge behind the sidebar */
   .wkbar{--wkbase:16px;left:calc(var(--side-w) + 16px);right:16px;bottom:16px}
   body.haswk{padding-bottom:calc(var(--wk-h) + 32px)}
   .island,.resttimer{left:calc(50% + var(--side-w) / 2)}
@@ -6124,6 +6161,8 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/card-edit.js"></script>
 <script src="js/data/eq-icons.js"></script>
 <script src="js/ui/muscle-icon.js"></script>
+<script src="js/data/body-figure.js"></script>
+<script src="js/ui/body-figure.js"></script>
 <script src="js/ui/swipe-row.js"></script>
 <script src="js/ui/drag-sort.js"></script>
 <script src="js/ui/wheel.js"></script>

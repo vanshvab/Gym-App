@@ -63,6 +63,22 @@ const BODY_MAP='#8B5CF6';
         await pg.evaluate(()=>{const s=document.querySelector('#scrim');if(s&&s.classList.contains('on')&&typeof closeSheet==='function')closeSheet();openLog()});
         await P.settled();
         eq(await pg.evaluate(()=>document.documentElement.getAttribute('data-area')),'train','data-area');
+        /* the figure's pictures have light and shade, so its violet is read off the painted pixels: every coloured one
+           of the bench press's tile has the hue of #8B5CF6, 258° (worked out by hand: max b 246, min g 92,
+           60·(4+(139−92)/154)), give or take 8°, and there is a chest's worth of them */
+        /* the question a workout opens with lies over the page and blurs it */
+        await pg.waitForTimeout(600);await pg.evaluate(()=>{if(document.querySelector('#scrim'))closeSheet()});await P.settled();
+        must(await pg.evaluate(()=>!document.querySelector('#scrim')),'nothing lies over the logger');
+        await pg.waitForSelector('#view .exthumb .bpl-t');
+        const png=(await pg.locator('#view .exthumb .bpl-t').first().screenshot()).toString('base64');
+        const px=await pg.evaluate(async b=>{const i=new Image();i.src='data:image/png;base64,'+b;await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;
+          const g=c.getContext('2d');g.drawImage(i,0,0);const d=g.getImageData(0,0,i.width,i.height).data,o=[];for(let k=0;k<d.length;k+=4)o.push([d[k],d[k+1],d[k+2]]);return o},png);
+        const hue=([r,g,b])=>{const M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m;return 60*(M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4)};
+        const lit=px.filter(q=>Math.max(...q)-Math.min(...q)>50), off=lit.filter(q=>Math.abs(hue(q)-258)>8);
+        must(lit.length>px.length*0.08,'a figure with its target muscle lit is on the logger ('+lit.length+' of '+px.length+' pixels)');
+        if(off.length>lit.length*0.02)throw new Error(off.length+' of '+lit.length+' lit pixels are not the body map\'s violet, e.g. rgb '+off[0]);
+        /* the drawing that stands until the pictures load */
+        await pg.evaluate(()=>{BODY_PLACES.workout=0;render()});
         const f=await pg.evaluate(()=>{const g=document.querySelector('#view use[fill="var(--pick)"], #view g[fill="var(--bm-hi)"]');return g&&getComputedStyle(g).fill});
         must(f,'a mannequin with its target muscle lit is on the logger');
         eq(f,rgb(BODY_MAP),'the target muscle')});

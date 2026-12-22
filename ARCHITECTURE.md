@@ -232,6 +232,7 @@ public/
 | `data/food-icons.js` | Ілюстрації продуктів (68 Fluent Emoji, MIT, решта власні; джерело `design/food-icons/`) |
 | `data/body-plate.js` | Карта м'язів на фото манекена (`img/body/`): контури зон, його і її; малює `ui/body-plate.js` |
 | `data/body-male.js`, `data/body-female.js` | Векторні мапи м'язів із Figma |
+| `data/body-figure.js` | Де в картинках ліпленої фігури (`img/body/`) лежить кожен м'яз; малює `ui/body-figure.js` |
 
 ## ui/
 

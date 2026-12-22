@@ -727,7 +727,7 @@ function caffeineCard(){
     const g=x?x.g:q.e?q.e.g:lastPortion(own), c1=x||own?null:cafOfEntry(q.e), mg=x?cafDrinkMg(x):own?cafDishMg(own,g):c1?Math.round(c1.mg):0;
     const run=x?"cafQuick('"+q.id+"',"+dq+')':q.e?"cafQuick(null,"+dq+",'"+cafSid(q.e.id)+"')":"cafQuick(null,"+dq+",null,'"+cafSid(own.id)+"')";
     return'<button type="button" class="cafq" aria-label="'+esc(t('food.cafAddA',{name:name,mg:mg}))+'" onclick="'+run+'"'+(ahead?' disabled':'')+'>'+
-      '<span class="cafqi">'+icon(x?CAF_ICON[q.id]:own?'glass':c1&&c1.k==='energy'?'cafBolt':'cafCup',20)+'</span>'+
+      '<span class="cafqi">'+icon(drinkIcon(x?{name:cafDrinkName(x)}:own||q.e),20)+'</span>'+
       '<span class="cafqt"><b>'+(x?esc(name):cafNm(name))+'</b><small class="num">'+esc(t('food.cafPortion',{ml:fmtNum(Math.round(cafMl(x||own||q.e,g))),mg:mg}))+'</small></span>'+
       '<span class="cafqp">'+icon('plus',18)+'</span></button>'};
   return(ced?cedDimCard:(k,h)=>h)('caf','<div class="card cafcard" id="cafcard">'+
@@ -750,8 +750,11 @@ function caffeineCard(){
 function cafMl(x,g){const u=((x&&x.units)||[]).find(function(v){return v&&v.n==='мл'&&+v.g>0});return u?g/u.g:g}   // cyr-ok the stored name of the millilitre unit (data)
 const CAF_Q_KEY={espresso:'food.cafQ_espresso',coffee:'food.cafQ_coffee',energy:'food.cafQ_energy',energy0:'food.cafQ_energy0',energy02:'food.cafQ_energy0'};
 const CAF_G_KEY={coffee:'food.cafG_coffee',tea:'food.cafG_tea',soda:'food.cafG_soda'};
-const CAF_ICON={espresso:'cafCup',espresso2:'cafCup',coffee:'cafMug',americano:'cafMug',cappuccino:'cafCup',latte:'cafMug',latte2:'cafMug',
-  tea:'cafMug',green:'cafMug',cola:'glass',cola0:'glass',pepsi0:'glass',energy:'cafBolt',energy2:'cafBolt',energy0:'cafBolt',energy02:'cafBolt'};
+/* The line icon of a drink with caffeine, one for every place the card draws one: its kind comes from the record
+   and the name (drinkKind, domain/food-kind.js). What is not known is a plain bottle, never a coffee. */
+const DRINK_ICON={espresso:'cafCup',cappuccino:'cafCup',coffee:'cafMug',tea:'cafMug',matcha:'cafMug',cocoa:'cafMug',
+  energy:'cafBolt',cola:'glass',own:'glass',preworkout:'pill',food:'food',other:'bottle'};
+const drinkIcon=x=>DRINK_ICON[drinkKind(x)];
 /* The day from 06:00 to half an hour past bedtime. Doses close in time are
    one bar, as tall as their milligrams together against one 200 mg dose
    (S115) and never taller than the strip, so a day of 25 espressos draws a
@@ -784,7 +787,7 @@ function cafQuick(id,d,again,own){
 }
 function cafAddedToast(e,from,d){
   const c=cafOfEntry(e), mg=c?Math.round(c.mg):0;
-  toast(t('food.cafAdded',{name:e.name,mg:mg}),{kind:'ok',icon:'cafCup',sub:t('food.cafAddedSub',{a:from,b:caffeineDay(d).mg,lim:CAF_EFSA.day}),
+  toast(t('food.cafAdded',{name:e.name,mg:mg}),{kind:'ok',icon:drinkIcon(e),sub:t('food.cafAddedSub',{a:from,b:caffeineDay(d).mg,lim:CAF_EFSA.day}),
     action:{label:t('food.cafUndo'),fn:function(){undoAddFood(e);render()}}});
 }
 /* Where a typical figure came from, one key per kind. */
@@ -807,7 +810,7 @@ function caffeineInfo(d){
     const ref=x.src==='supp'?"'"+cafSid(x.sid)+"'":"'"+cafSid(x.id)+"'";
     const end='<span class="cafed"><button type="button" aria-label="'+esc(t('food.cafEditA',{name:name}))+'" onclick="cafEdit('+(x.src==='supp'?1:0)+','+ref+')">'+icon('edit',18)+'</button>'+
       '<button type="button" class="del" aria-label="'+esc(t('food.cafRmA',{name:name}))+'" onclick="cafRmAsk('+(x.src==='supp'?1:0)+','+ref+','+dq+')">'+icon('trash',18)+'</button></span>';
-    return uiRow({label:esc(name),raw:true,pic:'<span class="cafpic">'+icon(x.src==='supp'?'pill':'cafCup',20)+'</span>',
+    return uiRow({label:esc(name),raw:true,pic:'<span class="cafpic">'+icon(x.src==='supp'?'pill':DRINK_ICON[x.kind],20)+'</span>',
       sub:esc((x.t!=null?cafHM(x.t)+' · ':'')+sub),value:mg(x.mg),end:end});
   });
   const big=c.items.filter(function(x){return x.mg>CAF_EFSA.dose});
@@ -873,7 +876,7 @@ function viewCafMore(){
     /* A row: the name adds (as before), the Water card's back arrow takes the newest of today's (variant W,
        Ivan, 20 Dec: «по моментах повернути назад… Одобряю»), and the + adds (the same button as the name,
        for the thumb, with the same name). */
-    return uiList(list.map(function(o){return row(CAF_ICON[o.x.id],cafDrinkName(o.x),o.x.g,cafDrinkMg(o.x),(day[o.x.id]||[]).length,"'"+o.x.id+"'")}),t(CAF_G_KEY[g]));
+    return uiList(list.map(function(o){return row(drinkIcon({name:cafDrinkName(o.x)}),cafDrinkName(o.x),o.x.g,cafDrinkMg(o.x),(day[o.x.id]||[]).length,"'"+o.x.id+"'")}),t(CAF_G_KEY[g]));
   };
   const row=function(ic,name,ml,mg,n,q){
       const sub=t('food.cafPortion',{ml:ml,mg:mg})+(n?' · '+t('food.cafToday',{n:n}):'');
@@ -886,7 +889,7 @@ function viewCafMore(){
       '</div>'};
   /* One's own drinks first, the most used first, and the way to make one (Ivan, 22 Dec). */
   const mine=cafMine().map(function(o,i){return{o:o,i:i,k:foodKey(o.dish)}}).sort(function(a,b){return(use[b.k]||0)-(use[a.k]||0)||a.i-b.i})
-    .map(function(m){return row('glass',m.o.dish.name,fmtNum(Math.round(cafMl(m.o.dish,m.o.g))),m.o.mg,(day[m.k]||[]).length,"null,'"+cafSid(m.o.dish.id)+"'")});
+    .map(function(m){return row(drinkIcon(m.o.dish),m.o.dish.name,fmtNum(Math.round(cafMl(m.o.dish,m.o.g))),m.o.mg,(day[m.k]||[]).length,"null,'"+cafSid(m.o.dish.id)+"'")});
   mine.push(uiRow({raw:true,pic:'<span class="cafpic">'+icon('plus',20)+'</span>',label:esc(t('food.ownDrinkMake')),sub:esc(t('food.ownDrinkSub')),onclick:'openDrink()',chev:1}));
   const sup=cafSuppMine().map(function(s){const def=suppDef(s.id), name=def.custom?def.n:tr(def.n);
     return uiRow({raw:true,pic:'<span class="cafpic">'+icon('pill',20)+'</span>',label:esc(name),

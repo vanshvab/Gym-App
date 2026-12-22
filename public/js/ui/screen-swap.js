@@ -22,7 +22,7 @@ function viewSwap(p){
   if(SWAP_UI.step==='why')return swapWhyView(en);
   const list=swapRows();
   /* RIR is explained by a row of its own: an (i) inside a line is a 17 px tap. */
-  const from=uiList([uiRow({pic:exPic(exById(en.exId),36),label:esc(exTitle(en.exId)),sub:esc(t('swap.keeps')),raw:true,cls:'wk-wrap'}),
+  const from=uiList([uiRow({pic:exPic(exById(en.exId),36,{place:'swap'}),label:esc(exTitle(en.exId)),sub:esc(t('swap.keeps')),raw:true,cls:'wk-wrap'}),
     uiRow({label:esc(t('swap.whatRir')),raw:true,chev:true,onclick:'abbrSheet(ABBR_KEY.RIR)'})]);
   const near=!list.length&&SWAP_UI.near.length?swapNearHTML():'';
   const body=list.length
@@ -41,7 +41,7 @@ function swapWhyView(en){
   const rows=swapReasons(en.exId).map(k=>
     uiRow({label:esc(t(WORDS[k][0])),sub:esc(t(WORDS[k][1])),raw:true,chev:true,cls:'wk-wrap',onclick:"swapWhy('"+k+"')"}));
   return uiScreen({title:t('swap.title'),body:
-    uiList([uiRow({pic:exPic(exById(en.exId),36),label:esc(exTitle(en.exId)),raw:true,cls:'wk-wrap'})])+
+    uiList([uiRow({pic:exPic(exById(en.exId),36,{place:'swap'}),label:esc(exTitle(en.exId)),raw:true,cls:'wk-wrap'})])+
     '<p class="k-sub">'+esc(t('swap.why'))+'</p>'+uiList(rows)});
 }
 function swapWhy(k){
@@ -67,7 +67,7 @@ function swapNearHTML(){
     SWAP_UI.near.map(n=>{
       const e=exById(n.id); if(!e)return'';
       const line=n.changes.map(c=>t(c==='helpers'?'swap.chHelpers':'swap.chType')).join(' · ');
-      return uiRow({pic:exPic(e,40),label:esc(exShown(e)),sub:esc(line),raw:true,chev:true,cls:'wk-wrap',onclick:"swapTake('"+esc(n.id)+"')"});
+      return uiRow({pic:exPic(e,40,{place:'swap'}),label:esc(exShown(e)),sub:esc(line),raw:true,chev:true,cls:'wk-wrap',onclick:"swapTake('"+esc(n.id)+"')"});
     })));
 }
 /* The rows the screen shows: the AI's pick when there is one, the rules'
@@ -82,7 +82,7 @@ function swapListHTML(list){
   return uiList(list.map(c=>{
     const e=exById(c.id); if(!e)return'';
     const line=c.ai!=null?c.ai:swapWhyKeys(c.why).map(k=>t(k)).join(' · ');
-    return uiRow({pic:exPic(e,40),label:esc(exShown(e)),sub:esc(line),raw:true,chev:true,cls:'wk-wrap',onclick:"swapTake('"+esc(c.id)+"')"});
+    return uiRow({pic:exPic(e,40,{place:'swap'}),label:esc(exShown(e)),sub:esc(line),raw:true,chev:true,cls:'wk-wrap',onclick:"swapTake('"+esc(c.id)+"')"});
   }),t('swap.same'));
 }
 /* While the AI is still ordering the list, the line says so with the kit's

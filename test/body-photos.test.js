@@ -167,14 +167,14 @@ const REFUSED=`navigator.mediaDevices.getUserMedia=function(){return Promise.rej
 
     /* How to take photos that can be compared: the rules in the photo menu (open the first time, a line after),
        a pose icon on an empty tile, and no Change button on the Measurements card. */
+    await P.waitForFunction("bplReady('map')");
     const tips=await P.evaluate(function(){
       ST.settings.bpRulesSeen=false;ST.profile.bp=[];ST.profile.ms=[{date:'2026-12-05',waist:82,neck:38}];save();NAV=[{screen:'body',params:{}}];render();
       const card=document.querySelector('.bhead')&&document.querySelector('.bhead').parentElement.innerText;
       const change=!!document.querySelector('.bhead button');
       msSheet();
       const tiles=[].map.call(document.querySelectorAll('.bpslot'),b=>({pose:b.dataset.pose,svgs:b.querySelectorAll('svg').length,path:(b.querySelector('svg')||{innerHTML:''}).innerHTML,
-        man:!!b.querySelector('svg.bpman'),uses:[].map.call(b.querySelectorAll('use'),u=>(u.getAttribute('href')||'').replace(/^#mtsprite-[mf]-/,'')),
-        drawn:[].map.call(b.querySelectorAll('use'),u=>{const g=document.querySelector(u.getAttribute('href'));return g?g.querySelectorAll('path').length:0})}));
+        man:!!b.querySelector('svg.bpman'),body:[].map.call(b.querySelectorAll('.bplmap rect'),v=>v.dataset.k)}));
       bpSlotTap('front');
       const first={open:document.querySelector('.bprulebox').open,rules:document.querySelectorAll('.bprule').length,icons:document.querySelectorAll('.bprule svg').length};
       bpRulesDone();const seen=ST.settings.bpRulesSeen;
@@ -192,8 +192,8 @@ const REFUSED=`navigator.mediaDevices.getUserMedia=function(){return Promise.rej
        silhouette and the muscles, nothing lit — and the side its profile in the same greys. */
     t(lang+': no mannequin on the empty photo tiles — each tile shows the mannequin of its pose',function(){
       is(tips.tiles.map(x=>[x.pose,x.man]),[['front',true],['side',true],['back',true]]);
-      is(tips.tiles[0].uses,['sf','af']); is(tips.tiles[2].uses,['sb','ab']);
-      ok(tips.tiles[0].drawn.every(n=>n>0)&&tips.tiles[2].drawn.every(n=>n>0),'the sprite the tiles point at is not on the page: '+JSON.stringify(tips.tiles.map(x=>x.drawn)));
+      /* since 22 Dec the sculpted figure (Ivan: «Нові фігури так, вони дуже подобаються»): its own front, its own back, nothing lit */
+      is(tips.tiles[0].body,['front base']); is(tips.tiles[2].body,['back base']);
       is(tips.first,{open:true,rules:6,icons:6}); is(tips.seen,true); is(tips.later,{open:false,rules:6});
     });
 
