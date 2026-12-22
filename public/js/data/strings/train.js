@@ -152,6 +152,20 @@ strings('fin',{
   backToTick: ['Back to tick them', 'Повернутися й відмітити'],
   howWent:    ['How it went', 'Як зайшло'],
   save:       ['Save workout', 'Зберегти тренування'],
+  /* the day was changed in the gym: the question, in the card and in the sheet the pinned Save opens */
+  progChanged:   ['The program was changed during the workout', 'Програму змінено під час тренування'],
+  progQ:         ['What should happen to the program?', 'Що робити з програмою далі?'],
+  progHint:      ['The workout is saved either way, unchanged. Load is not part of this: the next target is worked out from the logged sets by itself.',
+                  'Тренування збережеться в обох випадках без змін. Вага сюди не входить: наступна ціль рахується із записаних сетів сама.'],
+  progKeep:      ['Save, leave the program alone', 'Зберегти, програму не чіпати'],
+  progKeepSub:   ['Next time this day will be as the plan has it.', 'Наступного разу цей день буде таким, як у плані.'],
+  progUpdate:    ['Save and update the program', 'Зберегти й оновити програму'],
+  progUpdSub:    ['These changes will be in this day from this week on.', 'Ці зміни будуть у цьому дні з цього тижня й далі.'],
+  progUpdDeload: ['These changes become part of this day of the program.', 'Ці зміни стануть частиною цього дня програми.'],
+  dayEmpty:      ['This day is empty in the plan', 'У плані цей день порожній'],
+  dayFill:       ['Save as this day of the plan', 'Зберегти як цей день програми'],
+  dayFillSub:    ['Next time this day will be exactly this.', 'Наступного разу цей день буде саме таким.'],
+  dayLeave:      ['Save, leave the day empty', 'Зберегти, день лишити порожнім'],
 });
 
 /* "How was your day": four 1–5 questions after a workout and in the Strategy sheet (ui/screen-finish.js wellBlock).

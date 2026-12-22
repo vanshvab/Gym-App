@@ -29,7 +29,7 @@
 
      node test/seg.test.js                                                                                 */
 const {boot}=require('./probe.js');
-const {LINT,CREW_SCREENS}=require('./layout-lint.test.js');
+const {LINT,CREW_SCREENS,CREW_OFF}=require('./layout-lint.test.js');
 const CREW=CREW_SCREENS.find(s=>s.id==='crew-feed').go+';render()';
 let pass=0,fail=0;
 async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
@@ -130,6 +130,7 @@ const draw=(pg,tab)=>pg.evaluate(function(tab){
       }
       await pg.evaluate(CREW);
       const c=await pg.evaluate(()=>{const s=document.querySelector('.appbar .k-segstrip');return s&&GAPS(s)});
+      await pg.evaluate(CREW_OFF);
       await pg.evaluate(function(){delete ST.settings.sportModes;NAV=[];save()});
       ok(c&&c.length===3,'ASSUMPTION BROKEN: Friends is not showing its switch');see('Friends',c);
       ok(!bad.length,bad.join(' | '));

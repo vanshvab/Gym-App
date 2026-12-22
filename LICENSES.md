@@ -214,6 +214,13 @@ one ground, and the lit muscles set to the sport's hue; `light/<sport id>.webp`
 is the same figure cut out of it for the light theme. No real person, brand or text is in them. Each file says what it is
 in its XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`). `test/sport-pictures.test.js` holds the folder.
 
+## Cardio pictures in the exercise list (`public/img/eq/cardio`)
+
+One mannequin per machine or movement that names no muscle (192 × 192), vendored. All 13 are AI illustrations generated on
+22 Dec 2026 with Recraft (model `nano_banana_3`) on a paid account, whose output belongs to the account holder; then cropped,
+evened to one ground, and the lit muscles set to the app's violet. No real person, brand or text is in them. Each file says
+what it is in its XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`). `test/exercise-icons.test.js` holds the folder.
+
 ## Recipe pictures (`public/img/recipes`)
 
 One picture per recipe, in two sizes: `<recipe id>.webp` (1200 × 900, the recipe page) and `<recipe id>-s.webp`
