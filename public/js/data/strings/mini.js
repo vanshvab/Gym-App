@@ -32,7 +32,6 @@ strings('mini',{
   addN:     ['Mini-set', 'Міні-сет'],
   rest:     ['Rest', 'Пауза'],
   sum:      {en:{one:'{n} rep',other:'{n} reps'}, uk:{one:'{n} повтор',few:'{n} повтори',many:'{n} повторів',other:'{n} повтору'}},
-  repsN:    {en:{one:'rep',other:'reps'}, uk:{one:'повтор',few:'повтори',many:'повторів',other:'повтору'}},
   less:     ['Mini-set {n}: one rep less', 'Міні-сет {n}: на повтор менше'],
   more:     ['Mini-set {n}: one rep more', 'Міні-сет {n}: на повтор більше'],
   okA:      ['Mini-set {n} done', 'Міні-сет {n} виконано'],

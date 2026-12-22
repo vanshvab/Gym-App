@@ -1012,7 +1012,7 @@ function myoHtml(ei,si,lastWork){
       '<input '+PK(1)+' class="f" id="mr'+id+'" aria-label="'+esc(t('mini.rA',{n}))+'" value="'+r+'" oninput="miniVal('+at+','+mi+',\'reps\',this.value)">'+
       myoStep('myoBump('+at+','+mi+',1)',n,0)+
       '<button type="button" class="my-ok" data-padkeep onclick="miniEdit('+at+','+mi+')" aria-label="'+esc(t('mini.okA',{n}))+'">'+icon('check',18)+'</button></div>';
-    else h+='<div class="my-r" data-done><button type="button" class="my-v" onclick="miniEdit('+at+','+mi+')" aria-label="'+esc(t('mini.chipA',{n,v:r||'–'}))+'">'+icon('check',16)+'<b class="num">'+(r||'–')+'</b><span>'+esc(t('mini.repsN',{n:+m.reps||0}))+'</span></button>'+
+    else h+='<div class="my-r" data-done><button type="button" class="my-v" onclick="miniEdit('+at+','+mi+')" aria-label="'+esc(t('mini.chipA',{n,v:r||'–'}))+'">'+icon('check',16)+'<span>'+(r?esc(t('mini.sum',{n:r})).replace(String(r),'<b class="num">$&</b>'):'<b>–</b>')+'</span></button>'+
       '<button type="button" class="iconbtn plain" onclick="miniRm('+at+','+mi+')" aria-label="'+esc(t('mini.rm',{n}))+'">'+icon('trash',18)+'</button></div>';
   });
   if(myoWaits(s,last)){
@@ -1164,14 +1164,14 @@ function setType(ei,si,k){
   const s=ST.draft.entries[ei].sets[si], was={warm:s.warm,drop:!!s.drop,fail:s.fail,rir:s.rir,mk:s.mk||null,mini:s.mini||null,my:s.my||null};
   if(k==='myo'){
     s.warm=false;s.drop=false;
-    if(s.mk!=='myo'){s.mk='myo';s.mini=[];s.my=null}
+    if(s.mk!=='myo'){s.mk='myo';s.mini=null;s.my=null}
     if(s.done&&myoLast(ei,si)&&!myoEnough(s))myoPause(ei,si);
   }else{
     s.warm=k==='warm'; s.drop=k==='drop';
     if(k==='fail'){s.fail=true;s.rir=0}
     else if(s.fail||s.rir===0){s.fail=false;s.rir=''}
     if(s.mk==='myo'){
-      s.mk=null;s.mini=[];s.my=null;
+      s.mk=null;s.mini=null;s.my=null;
       if(ST.draft.rest&&ST.draft.rest.mini===ei+'_'+si)skipRest();
     }
   }
