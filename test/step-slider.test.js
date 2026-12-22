@@ -23,16 +23,20 @@ const DAY="NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);m.weeks=Math.
     const k=await pg.evaluate(()=>document.querySelector('.sorerow').dataset.sore), S='#step-sore-'+k;
     const st=()=>pg.evaluate(([k,s])=>{const e=document.querySelector(s), r=(ST.soreLog||[]).slice(-1)[0];
       return{fb:ST.draft.fb[k]&&ST.draft.fb[k].sore!=null?ST.draft.fb[k].sore:null,now:e.getAttribute('aria-valuenow'),text:e.getAttribute('aria-valuetext'),
-        word:e.closest('.fbk-q').querySelector('.fbk-ans').textContent,knob:getComputedStyle(e.querySelector('.k-stepthumb')).display!=='none',lit:e.querySelectorAll('.k-stepmark.on').length,n:(ST.soreLog||[]).length,h:window.__h}},[k,S]);
+        word:e.querySelector('.k-stepval').textContent,knob:getComputedStyle(e.querySelector('.k-stepthumb')).display!=='none',lit:e.querySelectorAll('.k-stepmark.on').length,n:(ST.soreLog||[]).length,h:window.__h}},[k,S]);
     const n0=(await st()).n;
 
     await t('untouched: "Без відповіді", no handle, nothing lit, nothing stored',async()=>{
       const r=await st();
       same([r.fb,r.now,r.text,r.word,r.knob,r.lit],[null,null,'Без відповіді','Без відповіді',false,0],'the row');
     });
-    await t('the scale is a 44 px touch target the row wide',async()=>{
-      const b=await box(S), w=await pg.evaluate(()=>document.querySelector('.sorerow').clientWidth);
-      ok(b.h>=44&&Math.abs(b.w-w)<1,'scale '+b.w+' × '+b.h+' in a row of '+w);
+    /* 22 Dec, of a first version the row wide: «займає дуже багато місця… Раніше вона займала справа дуже мало місця»,
+       «займати таку ж саму площу, як і той». The slider before it, measured on main: 193.3 of 354 px in a row of
+       86.5 px, on a 390 px screen; here the row is 339 px. */
+    await t('the row is no bigger than it was: a slider on the right, a little over half the width, 87 px high, 44 px to touch',async()=>{
+      const r=await pg.evaluate(()=>{const e=document.querySelector('.sorerow'),q=x=>x.getBoundingClientRect(),s=q(e.querySelector('.k-step')),m=q(e.querySelector('.soremus')),R=q(e);
+        return{h:R.height,share:s.width/R.width,right:R.right-s.right,after:s.left-m.right,touch:q(e.querySelector('.k-steptrack')).height}});
+      ok(r.h<=87&&r.share<=.56&&Math.abs(r.right)<1&&r.after>0&&r.touch>=44,JSON.stringify(r));
     });
     await t('scrolling the page with the finger on the scale scrolls it and answers nothing',async()=>{
       const b=await box(S), y0=await pg.evaluate(()=>{window.scrollTo(0,120);return window.scrollY});
@@ -54,8 +58,8 @@ const DAY="NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);m.weeks=Math.
         const r=await st(), lv=await pg.evaluate(k=>[soreNow(k).level,(ST.soreLog.slice(-1)[0].sore||{})[k]||0],k);
         same([r.fb,r.now,r.text,r.word,r.knob,r.h-h],[i,String(i),WORDS[i],WORDS[i],true,1],'tap at '+f);
         same(lv,i===3?[1,1]:[0,0],"the day's answer after "+WORDS[i]);
-        /* 43 marks, the points on marks 0, 14, 28, 42: lit up to and with the answer */
-        ok(r.lit===i*14+1,WORDS[i]+' lights '+r.lit);
+        /* 25 marks, the points on marks 0, 8, 16, 24: lit up to and with the answer */
+        ok(r.lit===i*8+1,WORDS[i]+' lights '+r.lit);
       }
     });
     await t('a second tap on the same answer keeps it and stores nothing new',async()=>{
@@ -81,7 +85,7 @@ const DAY="NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);m.weeks=Math.
     await t('with reduce motion the handle is on its point at once',async()=>{
       await pg.emulateMedia({reducedMotion:'reduce'});
       const b=await box(S);await pg.touchscreen.tap(b.x+2,b.y);
-      const r=await pg.evaluate(s=>{const e=document.querySelector(s);return[e.querySelector('.k-stepthumb').getBoundingClientRect().left-e.getBoundingClientRect().left,getComputedStyle(e.querySelector('.k-stepmark')).transitionDuration,getComputedStyle(e.querySelector('.k-stepthumb')).animationName]},S);
+      const r=await pg.evaluate(s=>{const e=document.querySelector(s);return[e.querySelector('.k-stepthumb').getBoundingClientRect().left-e.querySelector('.k-steptrack').getBoundingClientRect().left,getComputedStyle(e.querySelector('.k-stepmark')).transitionDuration,getComputedStyle(e.querySelector('.k-stepthumb')).animationName]},S);
       ok(Math.abs(r[0])<1&&/^0s/.test(r[1])&&r[2]==='none',JSON.stringify(r));
       await pg.emulateMedia({reducedMotion:null});
     });

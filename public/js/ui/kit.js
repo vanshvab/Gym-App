@@ -399,44 +399,48 @@ function uiSeg(o){
    lit — so the first stop is never mistaken for an answer nobody gave. Tap anywhere (it takes the nearest stop), drag
    (the handle follows the finger and lands on the nearest stop when it lifts), or use the arrow keys / Home / End;
    VoiceOver reads it as a slider with the step's name. A finger that scrolls the page past it changes nothing on it.
-   The name of the answer is shown by the row it stands in (fbkQ, .fbk-ans), and follows the finger.
+   The name of the answer is shown by the row it stands in (fbkQ, .fbk-ans) or, small, under the scale; it follows the finger.
      o.steps  the names of the stops, translated (t())
      o.cur    the stop answered (0..n-1), or null
      o.fn     the name of the global function a choice calls: fn(index, element, o.arg)
      o.arg    passed through to fn (the muscle, say)
      o.ramp   the colours it fills with: 'sore' | 'pump' | 'load' (--ramp-* in index.html); without one, plain
+     o.small  the quiet size for a row that holds other things too (the workout's soreness): fewer and lower marks in
+              soft colour, and the answer's name small and plain under them, in the slider itself (.k-stepval)
      o.label  what is asked, for VoiceOver;  o.none  the name shown while unanswered
    Nothing is written while drawing; fn decides what a choice stores. The whole scale is the tap target (44 px). */
 const STEP_TONE={sore:['','mint','green','coral'],pump:['','green','amber'],load:['','green','coral']};
 function uiStepTone(ramp,i){return i!=null&&i>=0&&STEP_TONE[ramp]&&STEP_TONE[ramp][i]||''}
-/* 43 marks, so that with three stops and with four each one stands on a mark. */
-const STEP_MARKS=43;
-/* How tall mark i is, 0..1, with the handle at p (0..1; below 0, none). */
-function uiStepTall(i,p){
-  const base=.2+.42*i/(STEP_MARKS-1), d=i-p*(STEP_MARKS-1);
+/* 43 marks, or 25 in the small size: with three stops and with four each one stands on a mark. */
+const STEP_MARKS=43, STEP_MARKS_S=25;
+/* How tall mark i of m is, 0..1, with the handle at p (0..1; below 0, none). */
+function uiStepTall(i,p,m){
+  const base=.2+.42*i/(m-1), d=(i-p*(m-1))*(m<STEP_MARKS?1.5:1);
   return(p<0?base:base+(1-base)*Math.exp(-d*d/3.4)).toFixed(3);
 }
-function uiStepLit(i,p){return p>=0&&i<=p*(STEP_MARKS-1)+.01}
+function uiStepLit(i,p,m){return p>=0&&i<=p*(m-1)+.01}
 function uiStep(o){
   const n=o.steps.length, c=o.cur==null?-1:o.cur, p=c<0?-1:c/(n-1), sid='step-'+String(o.id||o.arg||'x').replace(/[^\w-]/g,'_');
-  let marks='';
-  for(let i=0;i<STEP_MARKS;i++)marks+='<span class="k-stepmark'+(i%((STEP_MARKS-1)/(n-1))===0?' k-stepdot':'')+(uiStepLit(i,p)?' on':'')+
-    '" style="--f:'+(i/(STEP_MARKS-1)).toFixed(4)+';--v:'+uiStepTall(i,p)+'"></span>';
-  return'<div class="k-step'+(c<0?' k-stepnone':'')+'" id="'+sid+'" role="slider" tabindex="0" aria-label="'+esc(o.label||'')+'" aria-valuemin="0" aria-valuemax="'+(n-1)+'"'+
+  const m=o.small?STEP_MARKS_S:STEP_MARKS; let marks='';
+  for(let i=0;i<m;i++)marks+='<span class="k-stepmark'+(i%((m-1)/(n-1))===0?' k-stepdot':'')+(uiStepLit(i,p,m)?' on':'')+
+    '" style="--f:'+(i/(m-1)).toFixed(4)+';--v:'+uiStepTall(i,p,m)+'"></span>';
+  return'<div class="k-step'+(o.small?' k-stepsm':'')+(c<0?' k-stepnone':'')+'" id="'+sid+'" role="slider" tabindex="0" aria-label="'+esc(o.label||'')+'" aria-valuemin="0" aria-valuemax="'+(n-1)+'"'+
     (c>=0?' aria-valuenow="'+c+'"':'')+' aria-valuetext="'+esc(c>=0?o.steps[c]:o.none||'')+'" data-cur="'+c+'" data-fn="'+uiAttr(o.fn)+'" data-arg="'+uiAttr(o.arg==null?'':o.arg)+'"'+
     ' data-steps="'+uiAttr(JSON.stringify(o.steps))+'" data-none="'+uiAttr(o.none||'')+'"'+(o.ramp?' data-ramp="'+uiAttr(o.ramp)+'"':'')+' style="--n:'+n+';--p:'+Math.max(0,p)+'" onpointerdown="uiStepDown(event,this)" onkeydown="uiStepKey(event,this)">'+
-    '<div class="k-steptrack" aria-hidden="true">'+marks+'<span class="k-stepthumb"></span></div></div>';
+    '<div class="k-steptrack" aria-hidden="true">'+marks+'<span class="k-stepthumb"></span></div>'+(o.small?'<div class="k-stepval" aria-hidden="true">'+esc(c>=0?o.steps[c]:o.none||'')+'</div>':'')+'</div>';
 }
 /* Move the scale to p (0..1; below 0, not answered) and nothing else. */
 function uiStepTo(el,p){
   el.classList.toggle('k-stepnone',p<0); el.style.setProperty('--p',String(Math.max(0,p)));
-  el.querySelectorAll('.k-stepmark').forEach(function(m,i){m.style.setProperty('--v',uiStepTall(i,p));m.classList.toggle('on',uiStepLit(i,p))});
+  el.querySelectorAll('.k-stepmark').forEach(function(m,i,all){m.style.setProperty('--v',uiStepTall(i,p,all.length));m.classList.toggle('on',uiStepLit(i,p,all.length))});
 }
 /* Show stop i (-1: not answered) without storing anything, the handle at p while the finger moves it. */
 function uiStepShow(el,i,p){
-  const steps=JSON.parse(el.getAttribute('data-steps')||'[]'), q=el.closest('.fbk-q'), a=q&&q.querySelector('.fbk-ans');
+  const steps=JSON.parse(el.getAttribute('data-steps')||'[]'), word=i<0?el.getAttribute('data-none')||'':steps[i]||'',
+    q=el.closest('.fbk-q'), a=q&&q.querySelector('.fbk-ans'), v=el.querySelector('.k-stepval');
   uiStepTo(el,p==null?(i<0?-1:i/(steps.length-1)):p);
-  if(a){a.textContent=i<0?el.getAttribute('data-none')||'':steps[i]||'';a.classList.toggle('none',i<0);a.setAttribute('data-tone',uiStepTone(el.getAttribute('data-ramp'),i))}
+  if(v)v.textContent=word;
+  if(a){a.textContent=word;a.classList.toggle('none',i<0);a.setAttribute('data-tone',uiStepTone(el.getAttribute('data-ramp'),i))}
 }
 function uiStepPick(el,i){
   const fn=window[el.getAttribute('data-fn')], id=el.id, n=+el.style.getPropertyValue('--n')||1;

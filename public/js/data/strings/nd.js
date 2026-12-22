@@ -52,7 +52,7 @@ strings('nd',{
   htTapeDue:  ['Tape · due','Сантиметр · пора'],
   htCycDay:   ['Day {n}','День {n}'],
   htCycFirst: ['Log day one','Познач початок'],
-  htSore:     ['Sore','Болить'],
+  htSore:     ['Sore','Кріпатура'],
   htSoreMark: ['Mark muscles','Познач мʼязи'],
   htSoreN:    {en:{one:'{n} muscle',other:'{n} muscles'},uk:{one:'{n} мʼяз',few:'{n} мʼязи',many:'{n} мʼязів',other:'{n} мʼяза'}},
   htPain:     ['Pain','Травма'],
