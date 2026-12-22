@@ -174,7 +174,7 @@ const REFUSED=`navigator.mediaDevices.getUserMedia=function(){return Promise.rej
       const change=!!document.querySelector('.bhead button');
       msSheet();
       const tiles=[].map.call(document.querySelectorAll('.bpslot'),b=>({pose:b.dataset.pose,svgs:b.querySelectorAll('svg').length,path:(b.querySelector('svg')||{innerHTML:''}).innerHTML,
-        man:!!b.querySelector('svg.bpman'),body:[].map.call(b.querySelectorAll('.bplmap pattern'),v=>v.dataset.k),img:b.querySelectorAll('.bplmap image').length}));
+        man:!!b.querySelector('svg.bpman'),body:[].map.call(b.querySelectorAll('.bplmap rect'),v=>v.dataset.k)}));
       bpSlotTap('front');
       const first={open:document.querySelector('.bprulebox').open,rules:document.querySelectorAll('.bprule').length,icons:document.querySelectorAll('.bprule svg').length};
       bpRulesDone();const seen=ST.settings.bpRulesSeen;
@@ -193,7 +193,7 @@ const REFUSED=`navigator.mediaDevices.getUserMedia=function(){return Promise.rej
     t(lang+': no mannequin on the empty photo tiles — each tile shows the mannequin of its pose',function(){
       is(tips.tiles.map(x=>[x.pose,x.man]),[['front',true],['side',true],['back',true]]);
       /* since 22 Dec the sculpted figure (Ivan: «Нові фігури так, вони дуже подобаються»): its own front, its own back, nothing lit */
-      is(tips.tiles[0].body,['front base']); is(tips.tiles[2].body,['back base']); is(tips.tiles.map(x=>x.img),[1,0,1]);
+      is(tips.tiles[0].body,['front base']); is(tips.tiles[2].body,['back base']);
       is(tips.first,{open:true,rules:6,icons:6}); is(tips.seen,true); is(tips.later,{open:false,rules:6});
     });
 

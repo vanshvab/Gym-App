@@ -19,7 +19,7 @@ const bodyPlaceOn=p=>!!BODY_PLACES[p&&hasOwn(BODY_PLACES,p)?p:'other'];
 
 /* ---------- the files ---------- */
 const BPL_VER=1, BPL_FILE={};      /* 'map-man-dark' → 1 loading, 2 here, 3 failed */
-let BPL_WAIT=[], BPL_N=0;   /* BPL_N numbers a drawing's pieces; 'bm' + n is read as the same drawing (VIEW_VOLATILE, app.js) */
+let BPL_WAIT={}, BPL_N=0;   /* what waits for its file, by 'bm' + n: the number of a drawing, not a difference in it (VIEW_VOLATILE, app.js) */
 /* `s` 'm' or 'f' asks for that figure (the first run shows both); without it, the profile's. */
 const bplSex=s=>bodyData(s)===BODY_FEMALE?'woman':'man';
 function bplTheme(){
@@ -49,16 +49,16 @@ function bplReady(kind,s){
 function bplOr(kind,now,then,s){
   if(bplReady(kind,s))return then();
   if(!domReady())return now;
-  const k=BPL_WAIT.push({kind:kind,then:then,s:s})-1;
+  const k='bm'+(++BPL_N); BPL_WAIT[k]={kind:kind,then:then,s:s};
   return'<span class="bplwait" data-bpl="'+k+'">'+now+'</span>';
 }
 function bplArrived(){
   let left=0;
   document.querySelectorAll('[data-bpl]').forEach(function(el){
-    const w=BPL_WAIT[+el.dataset.bpl]; if(!w)return;
+    const w=BPL_WAIT[el.dataset.bpl]; if(!w)return;
     if(bplReady(w.kind,w.s))el.outerHTML=w.then(); else left++;
   });
-  if(!left)BPL_WAIT=[];
+  if(!left)BPL_WAIT={};
 }
 
 /* ---------- a tile: the figure framed on what a movement trains ---------- */
@@ -95,14 +95,26 @@ function bplKind(w){
   const k=[]; Object.keys(w||{}).forEach(function(g){const l=bplLay(w[g]); if(l&&bodyState(w[g])&&k.indexOf(l[0])<0)k.push(l[0])});
   return k.join('+')||'map';
 }
+const bplBox=r=>'x="'+r[2]+'" y="'+r[3]+'" width="'+r[4]+'" height="'+r[5]+'"';
+/* A piece is a box on the body filled with its part of the sheet, so the box ends where the piece does. The fills
+   stand once on the page, outside every screen: the copy of a page that slides away loses its ids (ntQuiet,
+   ui/transition.js), and a figure that kept its own fills went blank in it. Returns the fill's id. */
+function bplPiece(file,sex,k){
+  const n=file+'-'+sex+'-'+bplTheme(), id='bpl-'+n+'-'+k.replace(' ','-');
+  if(!document.getElementById(id)){
+    let sp=document.getElementById('bplsprite');
+    if(!sp){sp=document.createElement('div'); sp.innerHTML='<svg id="bplsprite" class="spritebox" width="0" height="0" aria-hidden="true" focusable="false"></svg>';
+      sp=sp.firstChild; document.body.appendChild(sp)}
+    const r=BPL_MAP[sex].p[k];
+    sp.insertAdjacentHTML('beforeend','<pattern id="'+id+'" patternUnits="userSpaceOnUse" '+bplBox(r)+' viewBox="'+[r[0],r[1],r[4]*BPL_MAP.z,r[5]*BPL_MAP.z].join(' ')+'" preserveAspectRatio="none">'+
+      '<image href="'+bplUrl(n)+'" width="'+BPL_MAP.w+'" height="'+BPL_MAP[sex].h+'"/></pattern>');
+  }
+  return id;
+}
 function bplFig(side,w,s){
   const sex=bplSex(s), F=BPL_MAP[sex], P=BPL_PATH[sex+(side==='b'?'-back':'-front')], sd=side==='b'?'back ':'front ', kind=bplKind(w).split('+')[0];
-  /* A piece is a box on the body filled with its part of the sheet, so the box ends where the piece does. */
-  const n='bpl-bm'+(++BPL_N)+'-'; let i=0;
   const piece=function(file,k,o){const r=F.p[sd+k]; if(!r)return'';
-    const id=n+(++i), box='x="'+r[2]+'" y="'+r[3]+'" width="'+r[4]+'" height="'+r[5]+'"';
-    return'<pattern id="'+id+'" data-k="'+sd+k+'" patternUnits="userSpaceOnUse" '+box+' viewBox="'+[r[0],r[1],r[4]*BPL_MAP.z,r[5]*BPL_MAP.z].join(' ')+'" preserveAspectRatio="none">'+
-      '<image href="'+bplUrl(file+'-'+sex+'-'+bplTheme())+'" width="'+BPL_MAP.w+'" height="'+F.h+'"/></pattern><rect '+box+' fill="url(#'+id+')"'+(o<1?' opacity="'+o+'"':'')+'/>'};
+    return'<rect data-k="'+sd+k+'" '+bplBox(r)+' fill="url(#'+bplPiece(file,sex,sd+k)+')"'+(o<1?' opacity="'+o+'"':'')+'/>'};
   const shape=(g,attr)=>P[g]?'<path transform="scale(.5)" d="'+P[g]+'" '+attr+'/>':'';
   /* One picture per drawn shape: where two muscles share it, the stronger one. */
   const best={};
