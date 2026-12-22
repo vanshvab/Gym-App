@@ -84,7 +84,23 @@ const D3MUS="(function(){const m=ST.mesos.find(x=>x.active),o={};m.days[2].slots
     await a.page.clock.setFixedTime(new Date(Date.now()+8*864e5));
     await a.screen("TAB='train';NAV=[]",'#overduecard');
     is(await a.value("({w:mesoWeek(ST.mesos.find(m=>m.active)),t:document.querySelector('#overduecard b').textContent})"),
-      {w:1,t:'Тиждень триває 8 днів · лишаються 2 дні'},'eight days on: the card says so, and the week is still week 1');
+      {w:1,t:'Тиждень 1 триває 8 днів · не зроблено 2 тренування'},'eight days on: the card says so, and the week is still week 1');
+    /* A tester, 21 Dec: "it is not clear how a week ends, the card comes again and again". Ended now, week 2 starts now:
+       not late today, nor six days on; late again on the seventh. The way back is a card today, a plain button after. */
+    const at=async days=>{await a.page.clock.setFixedTime(new Date(T0+days*864e5));await a.screen("TAB='train';NAV=[]",'.hero');
+      return a.value("['#overduecard','#reopencard','#reopenweek'].map(s=>!!document.querySelector(s))")};
+    const T0=await a.value('Date.now()');
+    await a.page.click('#overduecard .btn:not(.primary)');await a.page.waitForTimeout(150);
+    await a.page.click('#endweekok');await a.page.waitForTimeout(150);
+    is(await at(0),[false,true,false],'week 1 ended by hand: week 2 is not late the same minute, and the week can be taken back');
+    is(await at(6),[false,false,true],'six days on: no card at all, the way back is a button under the days');
+    is(await at(8),[true,false,true],'eight days on with nothing done: the card asks about week 2');
+    await a.page.click('#reopenweek');await a.page.waitForTimeout(150);
+    is(await a.value("mesoWeek(ST.mesos.find(m=>m.active))"),1,'and the button takes week 1 back');
+    /* A tester, 21 Dec: "adding a day to the plan is very hidden, it has to be on the main screen". */
+    const n=await a.value("ST.mesos.find(m=>m.active).days.length");
+    await a.page.click('#addday');await a.page.waitForTimeout(400);
+    is(await a.value("[ST.mesos.find(m=>m.active).days.length,NAV.some(x=>x.screen==='mesoEdit'),NAV[NAV.length-1].screen]"),[n+1,true,'search'],'Add a day under the days makes one and asks for its first exercise');
     await a.close();
   }
   console.log('\n'+pass+' passed, '+fail+' failed');

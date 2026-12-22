@@ -5027,6 +5027,12 @@ button[aria-busy="true"]:disabled{opacity:1}
 .plfolder{gap:var(--sp-1)}
 .plfempty{margin:0;padding:var(--sp-2) 0}
 #plansentry{margin-bottom:var(--sp-3)}
+/* The way to every program is the page's first thing to find (22 Dec, «зробити візуально помітнішим»):
+   a taller row, a larger name, the folder in the area's hue. */
+.plentry.k-row{min-height:76px}
+.plentry .k-ic{width:48px;height:48px;border-radius:var(--r-md,14px);color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.plentry .k-ic svg{width:26px;height:26px}
+.plentry .k-label{font-size:18px;font-weight:700}
 .plfempty{display:flex;flex-direction:column;gap:var(--sp-2)}
 .plfempty p{margin:0}
 .pladd .k-label{color:var(--fg-2);font-weight:500}
