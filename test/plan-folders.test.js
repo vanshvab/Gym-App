@@ -139,8 +139,8 @@ async function twoDevices(A,base,a,b,read){
 
     /* 4. Move, from the programme's own sheet. */
     await tap('.plrow[data-plan="'+UL+'"]');
-    is(await a.value("[...document.querySelectorAll('#scrim [data-act]')].map(b=>b.dataset.act)"),['repeat','edit','sliders','copy','folder','archive','delete'],
-      lang+': a programme\'s sheet: start over, edit, name and look, duplicate, move, archive, delete');
+    is(await a.value("[...document.querySelectorAll('#scrim [data-act]')].map(b=>b.dataset.act)"),['repeat','meso','edit','sliders','copy','folder','archive','delete'],
+      lang+': a programme\'s sheet: start over, change the approach (the block that is on), edit, name and look, duplicate, move, archive, delete');
     await tap('#scrim [data-act="folder"]');
     is(await a.value("[...document.querySelectorAll('#planmove [data-to]')].map(b=>b.dataset.to)"),[F,'','new'],lang+': Move offers the folder, no folder, and a new one');
     await tap('#planmove [data-to="'+F+'"]',260);
