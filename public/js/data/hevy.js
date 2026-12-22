@@ -637,6 +637,7 @@ function undoImport(id){
   /* what other files hold of this one's — records it lost to them — went
      with it, and must not come back when they are undone in their turn */
   ST.imports.forEach(o=>{if(o.was)['bw','ms','food','daily'].forEach(k=>{o.was[k]=(o.was[k]||[]).filter(r=>r.imp!==id)})});
+  recentImported(ST.food);
   judgeFoodDays();
   save();
   return out;

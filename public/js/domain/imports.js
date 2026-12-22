@@ -483,7 +483,7 @@ function readDays(tbl,map,app){
         const nut={};
         iNut.forEach(([k,i])=>{const v=parseNum(r[i]);if(v!=null&&v>=0)nut[k]=round3(grams>0&&map.basis!=='100g'?v/grams*100:v)});
         const x={date:date,t:t,
-          name:String((iN>=0?r[iN]:'')||'').trim().slice(0,120)||('Запис із '+app),
+          name:String((iN>=0?r[iN]:'')||'').trim().slice(0,120)||foodNoName(app),
           g:g,per:{kcal:round3(per.kcal),p:round3(per.p),c:round3(per.c),f:round3(per.f)},
           meal:iM>=0?String(r[iM]||'').trim().slice(0,40):''};
         if(Object.keys(nut).length)x.nut=nut;
