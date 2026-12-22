@@ -347,6 +347,26 @@ or drop a day, change sets, change block length. Stage 2 adds `kind:'cal'` (add,
   (`stale`) and proposes again against the current plan. No three-way merge of training plans.
 - A proposal nobody answered expires as `withdrawn` when the link ends or the coach withdraws it.
 
+### 2.3a A suggestion is never lost (Ivan, 22 Dec)
+
+«якщо тренер пропонує зміни до програм, то ти завжди повинен мати змогу їх знайти. десь в чаті, навіть якщо відхилить
+випадково.» This rule wins over anything above that lets an offer disappear.
+
+- Every offer, program or change, is a **card in the chat** with the coach, at the time it was sent, with its state:
+  waiting, added / applied, declined, out of date, withdrawn. The same cards are listed under "Suggestions" in the chat
+  header and in My coach. The card is a reference to the `coach_offers` row, never a copy of its text in a message.
+- **Declining is not final.** Decline shows a toast with Undo, and later the card opens with "Apply now" (a program:
+  "Add"). `decide` therefore accepts `declined` → `accepted`, for the athlete only. The answer in
+  `ST.coaching.dec[offerId]` is written again with a new `at`, so the newer decision wins on every device. An accepted
+  offer cannot become declined: the program is edited or deleted as any other.
+- `base` is checked again at that moment. If the program has changed since, the card says so and offers to ask the
+  coach for a new one; it is never applied over a different plan.
+- An offer the coach withdrew stays readable but cannot be applied. No route deletes an offer; only account erase does.
+- After the link ends the athlete still reads the chat and the list. A program can still be added from its card; offers
+  that were open become `withdrawn` (1.2).
+- Tests: decline, real reload, find it in the chat, apply; the same from a second device that held the old "no";
+  declined with a changed program is not applied; the coach cannot reopen or decide an offer; the list after the link ends.
+
 ### 2.4 Where each record syncs
 
 | Record | Where | Existing rule it joins |
