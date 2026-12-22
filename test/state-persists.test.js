@@ -35,6 +35,10 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))
 /* Order matters in one place only: what the profile says feeds the targets,
    so it is answered before the targets are read. Everything else is
    independent. */
+/* Ivan's real snow days (the de-identified Garmin export the domain tests read): two seasons, so the
+   season switch on Ski & snowboard has somewhere to go. */
+const SNOW=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'))
+  .acts.filter(a=>a.type==='snowboard'||a.type==='ski');
 const CONTROLS=[
   {name:'the food reading mode, Professional chosen on its segment in Settings',
    do:"setSheet();[...document.querySelectorAll('#p_fmode .seg button')][0].click()",
@@ -354,10 +358,22 @@ const CONTROLS=[
   {name:'the rest after a warm-up set, picked on its wheel in the rest sheet',
    do:"if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}NAV=[{screen:'log',params:{}}];render();const i=Math.max(0,ST.draft.entries.findIndex(e=>e.sets.some(s=>s.warm)));editRest(i);setRest(i,wheelVal('w_rest'),45)",
    read:"(ST.draft.entries.find(e=>e.wrest>0)||{}).wrest"},
+  /* How it went (Ivan, 21 Dec, variant B): a stop on a muscle card's slider, as the slider calls it, and the
+     joints answer after Save, as its switch calls it — both on the open workout until it is stored. */
+  {name:'how it went: the pump and load sliders of a muscle, and a joint that hurt',
+   do:"if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}NAV=[{screen:'finish',params:{}}];render();fbkPick(2,null,'chest:load');fbkPick(0,null,'chest:pump');jpSet(ST.draft.entries[0].exId,1);closeSheet()",
+   read:"({l:ST.draft.fb.chest.load,p:ST.draft.fb.chest.pump,j:ST.draft.jp[ST.draft.entries[0].exId]})",
+   also:x=>is(JSON.stringify(x),JSON.stringify({l:2,p:0,j:1}),'too much, weak, a bit')},
+
+  /* Ivan, 21 Dec, after the built picture: Skip on how it went, and the joint named under "It hurt". */
+  {name:'how it went skipped, and the joint named under "It hurt"',
+   do:"if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}NAV=[{screen:'finish',params:{}}];render();fbkSkip(true);const id=ST.draft.entries[1].exId;jpSet(id,2);document.body.insertAdjacentHTML('beforeend','<div data-ex=\"'+id+'\"><i id=\"jpx\"></i></div>');jpJoint('knee',document.getElementById('jpx'));closeSheet()",
+   read:"({s:ST.draft.fin.fbSkip,j:ST.draft.jpj[ST.draft.entries[1].exId]})",
+   also:x=>is(JSON.stringify(x),JSON.stringify({s:true,j:'knee'}),'skipped, knee')},
 
   /* Mini-sets (Ivan, 21 Dec): «+ mini-set» and its reps typed as the logger types them, and the hint put away. */
   {name:'a mini-set under a ticked set, its reps, and the one-time hint put away',
-   do:"if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}NAV=[{screen:'log',params:{}}];const ei=1,en=ST.draft.entries[ei],si=en.sets.length-1,s=en.sets[si];s.w=90;s.reps=12;s.rir=1;s.done=true;save();render();miniHintDone();miniPlus(ei,si);miniVal(ei,si,0,'reps','4')",
+   do:"if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}NAV=[{screen:'log',params:{}}];const ei=1,en=ST.draft.entries[ei],si=en.sets.length-1,s=en.sets[si];s.w=90;s.reps=12;s.rir=1;s.done=true;save();render();miniHintDone();setType(ei,si,'myo');myoOk(ei,si)",
    read:"({h:ST.settings.miniHint,m:ST.draft.entries[1].sets.filter(function(x){return x.mini}).map(function(x){return x.mini})})",
    also:x=>is(JSON.stringify(x),JSON.stringify({h:true,m:[[{w:90,reps:4}]]}),'hint away, one mini-set of 4 at 90')},
 
@@ -586,6 +602,19 @@ const CONTROLS=[
       "NAV=[];go('body');render();document.querySelector('#rccard .rcper').click();[...document.querySelectorAll('#scrim .rcopt')][3].click()",
    read:"({v:ST.settings.view['recomp.per'],r:rcPer()})",
    also:x=>is(x,{v:12,r:12},'the getter did not read the stored period')},
+  /* near the end (they add Snow and change the modes), season first: it adds Snow, which the modes row then reads as it stands */
+  {name:'Ski & snowboard on the season before, tapped on its ‹',
+   do:"const was=viewOf('sport.scope','');ST.activities=(ST.activities||[]).concat("+JSON.stringify(SNOW)+");save();smoAdd('snow');NAV=[];TAB='train';viewSet('sport.scope','snow');render();"+
+      "document.querySelector('#smo_season .smo-snav').click();viewSet('sport.scope',was);NAV=[];TAB='train';render()",
+   read:"({v:viewOf('sport.season',''),g:smoSeasonCur(smoActs('snow')),n:smoSeasonsOf(smoActs('snow')).map(s=>s.id)})",
+   also:x=>{is(x.g,x.n[1],'the screen shows the season before the newest');is(x.v,x.g,'the getter did not read the stored season')}},
+  {name:'Sport modes: Swim hidden with its eye and moved to the top, Meditation added from the picker — all inside «Редагувати екран» (Ivan, 21 Dec)',
+   do:"const was=viewOf('sport.scope',''),ed=viewOf('cards.edit','');NAV=[];TAB='train';viewSet('sport.scope','gym');viewSet('cards.edit','');render();document.querySelector('.ced-foot button').click();"+
+      "document.querySelector('#smo_list [data-k=swim] .ced-b').click();"+
+      "smoMoved(null,[...document.querySelectorAll('#smo_list [data-sortrow]')].findIndex(r=>r.dataset.k==='swim'),0);"+
+      "document.querySelector('#smo_add').click();smoPick('meditate');NAV=[];TAB='train';render();document.querySelector('.ced-done .k-btn').click();if(viewOf('cards.edit','')!=='')throw new Error('Done did not leave edit mode');viewSet('sport.scope',was);viewSet('cards.edit',ed)",
+   read:"({v:ST.settings.sportModes,l:smoList().map(m=>(m.on?'':'-')+m.k),s:smoShown()})",
+   also:x=>{is(x.l[0],'-swim','Swim, hidden, is first');ok(x.s[0]==='gym'&&x.s.indexOf('swim')<0&&x.s.indexOf('meditate')>0,'the switch: '+x.s.join())}},
   /* "How was your day" on the finish screen (ui/screen-finish.js wellBlock): an answer is kept the moment it is
      tapped — there is no confirm button to lose it behind (Ivan, 21 Dec). */
   {name:'energy, tapped on the finish screen\'s "How was your day"',

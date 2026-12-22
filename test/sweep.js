@@ -8,6 +8,11 @@
    the test day); the 1RM is set, the plan's own data has too few sessions to qualify. */
 const PK_SEED=ago=>"(()=>{const m=ST.mesos.find(x=>x.active)||ST.mesos[0];m.active=true;const s=addDays(today(),-"+ago+");"+
   "m.peak={lifts:['s_bench_press'],weeks:4,start:s,test:addDays(s,25),base:{s_bench_press:120},put:{s_bench_press:peakSlot(m,'s_bench_press',[])},at:1}})();";
+/* The test done, three attempts made, for the result screen; and the test under way after a hard last warm-up.
+   The test is filed two years back so the screens drawn after it (this week, today's food) do not change. */
+const PK_DONE=PK_SEED(25)+"(()=>{ST.draft=null;const m=ST.mesos.find(x=>x.active);const d=peakTestDraft(m,m.peak,today());"+
+  "[1,2,3].forEach(k=>peakAttemptSet(d,'s_bench_press',k,'easy'));d.fin={date:addDays(today(),-730)};commitSession(d,{})})();";
+const PK_HARD=PK_SEED(25)+"ST.draft=null;peakBegin();ST.draft.pk={f_s_bench_press:'hard',p_s_bench_press:'no'};";
 /* Every screen the app can draw, reached the way the app reaches it. */
 const SCREENS=[
   ['training',   "TAB='train';NAV=[]"],
@@ -74,12 +79,20 @@ const SCREENS=[
   ['peak: your week',    PK_SEED(10)+"NAV=[{screen:'peakWeek',params:{}}]"],
   ['peak: test day',     PK_SEED(25)+"ST.draft=null;NAV=[{screen:'peakTest',params:{}}]"],
   ['peak: test running', PK_SEED(25)+"ST.draft=null;peakBegin();NAV=[{screen:'peakTest',params:{}}]"],
+  ['peak: hard warm-up', PK_HARD+"NAV=[{screen:'peakTest',params:{}}]"],
+  ['peak: result',       PK_DONE+"NAV=[{screen:'peakDone',params:{}}]"],
   /* The end of a session: the note, the duration and the four daily
      questions. It needs a day open to draw anything, hence beginDay. */
   ['finish',     "beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));NAV=[{screen:'finish',params:{}}]"],
+  /* How it went, per muscle (Ivan, 21 Dec, variant B): every set done, in a week with a next one to plan,
+     one muscle answered (its soreness from the workout) and the others not yet. */
+  ['finish: how it went', "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);m.weeks=Math.max(m.weeks,mesoWeek(m)+1);beginDay(m,0,mesoWeek(m));ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=s.w||40;s.reps=s.reps||8;s.rir=2;s.done=true})});const k=feedbackMuscles(draftDone());ST.draft.fb={};ST.draft.fb[k[0]]={pump:0,sore:1,src:'logger',load:1};NAV=[{screen:'finish',params:{}}]"],
+  ['finish: how it went, skipped', "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);m.weeks=Math.max(m.weeks,mesoWeek(m)+1);beginDay(m,0,mesoWeek(m));ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=s.w||40;s.reps=s.reps||8;s.rir=2;s.done=true})});const k=feedbackMuscles(draftDone());ST.draft.fb={};ST.draft.fb[k[0]]={pump:0,sore:1,src:'logger',load:1};(ST.draft.fin=ST.draft.fin||{}).fbSkip=true;NAV=[{screen:'finish',params:{}}]"],
   /* Mini-sets under a ticked set (Ivan, 21 Dec): the chips, the enough line, the open chip's row; then the one-time hint. */
-  ['log: mini-sets', "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));const en=ST.draft.entries[0],s=en.sets.filter(function(x){return!x.warm}).pop();en.sets.forEach(function(x){x.w=x.w||40;x.reps=x.reps||8;x.done=true});s.w=90;s.reps=12;s.rir=1;ST.settings.miniHint=true;s.mk='myo';s.mini=[{w:90,reps:5},{w:90,reps:3}];MINI_ED={ei:0,si:en.sets.indexOf(s),mi:1};NAV=[{screen:'log',params:{}}]"],
-  ['log: mini-set hint', "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));const en=ST.draft.entries[0],s=en.sets.filter(function(x){return!x.warm}).pop();en.sets.forEach(function(x){x.w=x.w||40;x.reps=x.reps||8;x.done=true});s.w=90;s.reps=12;s.rir=1;ST.settings.miniHint=false;MINI_ED=null;NAV=[{screen:'log',params:{}}]"]
+  ['log: mini-sets', "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));const en=ST.draft.entries[0],s=en.sets.filter(function(x){return!x.warm}).pop();en.sets.forEach(function(x){x.w=x.w||40;x.reps=x.reps||8;x.done=true});s.w=90;s.reps=12;s.rir=0;s.fail=true;ST.settings.miniHint=true;s.mk='myo';s.mini=[{w:90,reps:5},{w:90,reps:3}];s.my={open:true};MINI_ED={ei:0,si:en.sets.indexOf(s),mi:1};NAV=[{screen:'log',params:{}}]"],
+  ['log: mini-set next', "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));const en=ST.draft.entries[0],s=en.sets.filter(function(x){return!x.warm}).pop();en.sets.forEach(function(x){x.w=x.w||40;x.reps=x.reps||8;x.done=true});s.w=90;s.reps=12;s.rir=1;ST.settings.miniHint=true;MINI_ED=null;s.mk='myo';s.mini=[{w:90,reps:5},{w:90,reps:4}];NAV=[{screen:'log',params:{}}]"],
+  ['log: mini-sets folded', "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));const en=ST.draft.entries[0],s=en.sets.filter(function(x){return!x.warm}).pop();en.sets.forEach(function(x){x.w=x.w||40;x.reps=x.reps||8;x.done=true});s.w=90;s.reps=12;s.rir=1;ST.settings.miniHint=true;MINI_ED=null;s.mk='myo';s.mini=[{w:90,reps:5},{w:90,reps:3}];NAV=[{screen:'log',params:{}}]"],
+  ['log: mini-set hint', "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));const en=ST.draft.entries[0],s=en.sets.filter(function(x){return!x.warm}).pop();en.sets.forEach(function(x){x.w=x.w||40;x.reps=x.reps||8;x.done=true});s.w=90;s.reps=12;s.rir=0;s.fail=true;ST.settings.miniHint=false;en.mini='myo';MINI_ED=null;NAV=[{screen:'log',params:{}}]"]
 ];
 /* Sheets are drawn over a screen and are easy to forget. */
 /* Sheets are drawn over a screen and are easy to forget. Each one added here
@@ -176,6 +189,7 @@ const LANG_SHEETS=[
      The fixture's block stands at its last week, so the switch sheet is the
      "finish the block" one; the stop one is drawn by test/plan-switch.test.js. */
   ['plan',          "planSheet(ST.mesos[0].id)"],
+  ['plan: approach', "planWaySheet(ST.mesos[0].id)"],
   ['plan: move',    "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}planMoveSheet(ST.mesos[0].id)"],
   ['plan: add',     "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}planAddSheet(planFolders()[0].id)"],
   ['plan: sort',    "planSortSheet()"],
@@ -194,6 +208,9 @@ const LANG_SHEETS=[
   ['first sweet is junk',   "TAB='food';NAV=[];ST.food.log=[];junkSheet(junkFirstTip({kind:'sweet',kcal:520,protein:150,meals:4}))"],
   ['superset', "ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));ssSheet(0)"],
   ['odd set',  "ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));ST.draft.entries[0].sets[0].w=900;oddSheet(0,0)"],
+  /* after Save on the finish screen: a joint that hurt, then what changes next week with a stand-in offer */
+  ['joints',    "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);m.weeks=Math.max(m.weeks,mesoWeek(m)+1);beginDay(m,0,mesoWeek(m));ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=s.w||40;s.reps=s.reps||8;s.rir=2;s.done=true})});const k=feedbackMuscles(draftDone());ST.draft.fb={};ST.draft.fb[k[0]]={pump:0,sore:1,src:'logger',load:1};NAV=[{screen:'finish',params:{}}];render();ST.draft.jp={};ST.draft.jp[ST.draft.entries[0].exId]=2;ST.draft.jpj={};ST.draft.jpj[ST.draft.entries[0].exId]='elbow';jpSheet(false)"],
+  ['next week', "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);m.weeks=Math.max(m.weeks,mesoWeek(m)+1);beginDay(m,0,mesoWeek(m));ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=s.w||40;s.reps=s.reps||8;s.rir=2;s.done=true})});const k=feedbackMuscles(draftDone());ST.draft.fb={};ST.draft.fb[k[0]]={pump:0,sore:1,src:'logger',load:1};NAV=[];render();FBRES={mesoId:m.id,routine:false,rows:feedbackMuscles(draftDone()).map(function(x,i){return{k:x,sore:i?null:1,pump:i?null:0,load:i?2:1,perf:1,d:i?0:1,why:i?'heavy':'add'}}),offers:[{exId:ST.draft.entries[0].exId,lvl:1,n:2,to:swapCandidates(ST.draft.entries[0].exId,{max:1})[0].id,why:swapCandidates(ST.draft.entries[0].exId,{max:1})[0].why,pick:null,was:null,inj:null}]};fbkResSheet()"],
 ];
 
 /* Latin words that are the same in every language: brands, units, the names a
@@ -201,6 +218,8 @@ const LANG_SHEETS=[
 const UK_ALLOWED=new Set([
   'OVERHUMAN','OH','Hevy','Garmin','garmin','MacroFactor','Google','USDA','DRI','Strava','Zwift','Apple','iPhone',
   'CSV','PDF','zip','https','com','HRV','Body','Battery',
+  /* watches and platforms named on Connections, the watch file formats, and API (Sport modes, Ivan 21 Dec) */
+  'Android','Whoop','Polar','Coros','Oura','FIT','GPX','TCX','API',
   'MEV','MAV','MRV','RIR','RPE','RP','DL','e1RM','kcal','kg','lb',
   'AI','Claude','Anthropic','DEXA',
   'JM','TRX','EZ-',
@@ -241,6 +260,9 @@ const CYCLE_ON="if(window.__sex0===undefined)window.__sex0=ST.profile.sex;ST.pro
   JSON.stringify(CYCLE_STARTS)+".forEach(function(d){addPeriod(d)});PRIV.ends['2026-11-22']='2026-11-26';psave();";
 /* every block shown again and edit mode ended, as Done and the eyes would leave it */
 const CED_OFF="ST.settings.cards={};ST.settings.cafCard=true;"+ndMode('cards.edit','');
+/* Ivan's real snow days (the de-identified Garmin export, test/fixtures/real), as a JS literal for the page. */
+const SNOW=JSON.stringify(JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'))
+  .acts.filter(a=>a.type==='snowboard'||a.type==='ski'));
 const ND_SCREENS=[
   ['nd-health',        nd("NAV=[];TAB='health'")],
   ['nd-sport-gym',     nd(ndMode('sport.scope','gym')+"NAV=[];TAB='train'")],
@@ -267,6 +289,24 @@ const ND_SCREENS=[
      tile hidden and dimmed in place, Done as the bottom bar. The cycle entry after them puts it all back. */
   ['nd-health-edit',   nd("ST.settings.cards={fat:false,tpain:false};"+ndMode('cards.edit','health')+"NAV=[];TAB='health'")],
   ['nd-food-edit',     nd("ST.settings.cafCard=false;"+ndMode('cards.edit','food')+ndMode('food.scope','log')+"NAV=[];TAB='food'")],
+  /* The person's own Sport modes (ui/sport-modes.js, Ivan 21 Dec): Sport in edit mode with the modes editor (Swim
+     hidden), a mode with nothing yet (Padel), Meditation with two sessions, Ski & snowboard on Ivan's real snow days
+     with its seasons, a mode in Analytics, Start / Stop running and stopped, a past session by hand, a mode's whole
+     history. Every value is set, never added to, so a second pass draws the same; the last puts it all back. */
+  ['nd-sport-edit',    nd("ST.settings.sportModes='bike,run,-swim,other,padel,meditate,snow';"+ndMode('cards.edit','sport')+ndMode('sport.scope','bike')+"NAV=[];TAB='train'")],
+  ['nd-sport-gym-edit',nd(ndMode('sport.scope','gym')+"NAV=[];TAB='train'")],
+  ['nd-sport-padel',   nd(ndMode('cards.edit','')+ndMode('sport.scope','padel')+"NAV=[];TAB='train'")],
+  ['nd-sport-meditate',nd("ST.mind=[{id:'sw-m1',date:'2026-12-05',t:'07:40',dur:12,src:'timer',note:'Box breathing'},{id:'sw-m2',date:'2026-12-03',dur:20,src:'manual'}];"+
+                          ndMode('sport.scope','meditate')+"NAV=[];TAB='train'")],
+  ['nd-sport-snow',    nd("window.__acts0=window.__acts0||ST.activities;ST.activities=window.__acts0.concat("+SNOW+");"+ndMode('sport.scope','snow')+"NAV=[];TAB='train'")],
+  ['nd-stats-padel',   nd(ndMode('stats.scope','padel')+"NAV=[];TAB='prog'")],
+  ['nd-srun',          nd("ST.settings.sportRun='meditate@'+(Date.now()-683000);NAV=[{screen:'srun'}]")],
+  ['nd-srun-done',     nd("ST.settings.sportRun='padel@'+(Date.now()-3600000)+'@'+Date.now();NAV=[{screen:'srun'}]")],
+  ['nd-slog',          nd("ST.settings.sportRun='';NAV=[{screen:'slog',params:{k:'padel'}}]")],
+  ['nd-smhist',        nd("NAV=[{screen:'smhist',params:{k:'snow'}}]")],
+  ['nd-smode-search',  nd("NAV=[{screen:'search',params:{id:'smode'}}]")],
+  ['nd-sport-reset',   nd("if(window.__acts0)ST.activities=window.__acts0;window.__acts0=null;ST.mind=[];ST.settings.sportModes='';"+
+                          ndMode('sport.scope','gym')+ndMode('stats.scope','all')+ndMode('sport.season','')+"NAV=[];TAB='train'")],
   /* The cycle (🌸). The 13 most recent period starts of the real Period Calendar
      export (test/fixtures/real/period-calendar-deidentified.pc), every gap kept and
      the whole run moved 211 days later so the last start falls just before the
@@ -280,4 +320,4 @@ const ND_SCREENS=[
 ];
 /* The language sweeps draw them too (after everything else in their list). */
 LANG_SCREENS.push(...ND_SCREENS);
-module.exports={PK_SEED,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};
+module.exports={PK_SEED,PK_DONE,PK_HARD,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};
