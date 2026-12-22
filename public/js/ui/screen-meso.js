@@ -467,6 +467,7 @@ function peDayMenu(di){
     '<div class="menu" style="margin-top:6px">'+
     '<button onclick="closeSheet();peRenameDay('+di+')"><span>Перейменувати</span><i>›</i></button>'+
     (n>1?'<button id="pedayorder" onclick="peDayOrderSheet()"><span>'+esc(t('train.dayOrder'))+'</span><i>›</i></button>':'')+
+    (d.slots.length&&n<PLAN_DAY_MAX?'<button id="pedaycopy" onclick="peCopyDay('+di+')"><span>'+esc(t('train.dayCopy'))+'</span><i>›</i></button>':'')+
     (di>0?'<button onclick="planMoveDay(peM(),'+di+','+(di-1)+');closeSheet();peRedraw()"><span>Перемістити вище</span><i>↑</i></button>':'')+
     (di<n-1?'<button onclick="planMoveDay(peM(),'+di+','+(di+1)+');closeSheet();peRedraw()"><span>Перемістити нижче</span><i>↓</i></button>':'')+
     '</div>'+
@@ -483,6 +484,12 @@ function peDayOrderSheet(){
     '</div><button class="btn block primary" style="margin-top:14px" onclick="closeSheet()">'+esc(tr('Готово'))+'</button>');
 }
 function peDayOrderMove(_,from,to){planMoveDay(peM(),from,to);peRedraw();peDayOrderSheet()}
+function peCopyDay(di){
+  const m=peM(), d=m&&m.days[di]; if(!d)return;
+  const at=planCopyDay(m,di,t('train.planCopyName',{name:dayBare(d.name)}).slice(0,40)); if(at<0)return;
+  closeSheet();render();toast(t('train.dayCopied'),{kind:'ok'});
+  const el=$('#peday'+at); if(el&&el.scrollIntoView)el.scrollIntoView({block:'center'});
+}
 function peDropDay(di){
   const m=peM(), d=m&&m.days[di]; if(!d)return;
   confirmSheet('Видалити «'+dayBare(d.name)+'»?','Його тренування лишаться в історії. День і його вправи зникнуть із плану.','Видалити',function(){
@@ -524,6 +531,18 @@ function slotAmount(sl){
   if(!trackHasReps(tk))return fmtLen(slotSec(sl));
   return sl.repLow+'–'+sl.repHigh+' '+tr('повт.');
 }
+/* "90 kg × 10, 9, 9": sets on the same weight name it once. */
+function peSetsText(exId,sets){
+  if(!trackHasReps(exTrack(exById(exId))))return sets.map(s=>fmtLen(s.sec||0)).join(', ');
+  const out=[];
+  sets.forEach(s=>{const w=+s.w>0?kgStr(wShow(s.w,exId)):'', g=out[out.length-1];
+    if(g&&g.w===w)g.r.push(s.reps);else out.push({w:w,r:[s.reps]})});
+  return out.map(g=>g.w?t('train.peKg',{w:g.w,r:g.r.join(', ')}):g.r.join(', ')).join(' · ');
+}
+function peLastLine(m,di,si){
+  const x=planLast(m,di,si);
+  return x?'<p class="sm muted num pelast">'+esc(t('train.peLast',{date:fmtD(x.date),v:peSetsText(m.days[di].slots[si].exId,x.sets)}))+'</p>':'';
+}
 function peSlot(di,si){
   const m=peM(), sl=m&&m.days[di]&&m.days[di].slots[si]; if(!sl)return;
   window.__pe={di,si,open:null};
@@ -535,7 +554,7 @@ function peSlot(di,si){
     /* A warm-up is one block of minutes: no repetitions to set and nothing
        to recover from, so neither row is drawn. Showing "Reps 1-1" and
        "Rest 2:30" beside a warm-up is what started this. */
-    '<div class="pegroup">'+
+    peLastLine(m,di,si)+'<div class="pegroup">'+
       (trackHasReps(tk)?
         '<button class="perow" id="pe_r_reps" onclick="peOpen(\'reps\')"><span class="grow">Повторення</span><b class="num" id="pe_rv">'+sl.repLow+'–'+sl.repHigh+'</b>'+icon('fwd',14)+'</button>':
         '<button class="perow" id="pe_r_reps" onclick="peOpen(\'reps\')"><span class="grow">'+(tk==='time'?'Час утримання':'Тривалість')+'</span><b class="num" id="pe_rv">'+slotAmount(sl)+'</b>'+icon('fwd',14)+'</button>')+
@@ -589,7 +608,13 @@ function peSwap(){
 function peDropSlot(){
   const p=window.__pe, m=peM(), sl=m.days[p.di].slots[p.si];
   confirmSheet('Прибрати «'+exTitle(sl.exId)+'»?','Записані тренування з нею лишаться в історії.','Прибрати',function(){
-    planDropSlot(peM(),p.di,p.si);peRedraw();
+    const id=m.id, di=p.di, was=planSlotsCopy(m,di);
+    planDropSlot(peM(),di,p.si);peRedraw();
+    const left=JSON.stringify(m.days[di].slots);
+    /* Only while the day is as the removal left it: a later change is never undone with it. */
+    toast(t('train.peGone',{name:exTitle(sl.exId)}),{kind:'info',action:{label:t('swap.undo'),fn:function(){
+      const x=ST.mesos.find(q=>q.id===id);
+      if(x&&x.days[di]&&JSON.stringify(x.days[di].slots)===left){planSlotsBack(x,di,was);peRedraw()}}}});
   });
 }
 function delMeso(id){

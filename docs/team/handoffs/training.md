@@ -97,6 +97,12 @@ Older detail (T44, T43, T56, T-GX 2): the project doc `claude/handoff/training.m
     - `historyStrip` pictures (block-moved) recaptured with Ivan's yes (22 Dec): the taller card starts the strip at another fraction of a pixel, and the pictures still showed 20 sets where the markup says 18 since #307. The cards did not change.
     - Gone from the look, kept as numbers: the heat map's shades (sets a day) are in the tap on a day and in the sheet behind the large number.
 
+17. **Plan editor, three additions (23 Dec), Ivan's yes** («давай, але не псуй дизайн, то критично, впроваджуй всі 3 пункти»). Test `test/plan-three.test.js`.
+    - An exercise's sheet says what was done last time on that day (`planLast`, the workout's own `lastPerf`); the list of exercises does not change. A movement never done says nothing.
+    - «Copy day» in the day's «…» menu (`planCopyDay`): a new last day, no sets in the weeks already behind; not offered at `PLAN_DAY_MAX`.
+    - An exercise taken out can be taken back from the toast, only while the day is as the removal left it.
+    - Decided against for the ordinary user's editor: supersets, sections, tempo and a spare exercise there. Supersets and swaps are made in the workout and kept in the plan; the note carries tempo.
+
 ## Open picks for Ivan (pictures)
 Program note, before / after, plan sheet, iPhone 13, en and uk, dark and light (`docs/team/handoffs/img/`):
 - before: `notes-before-sheet-{en,uk}-{dark,light}.png` — the warm-up is one line;
