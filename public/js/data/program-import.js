@@ -611,6 +611,13 @@ function draftShape(dr){
   return PROGF.summary(PROGF.fromDays(((dr&&dr.days)||[]).map(d=>Object.assign({},d,{items:d.items.map(it=>Object.assign({},it,{sets:it.setsKnown?it.sets:null}))}))));
 }
 const draftWeeks=dr=>(dr.days||[]).some(d=>d.week!=null);
+/* The author's technique of a row, read by its mechanism as everywhere (PROGF.tech). Myo-reps written on a multi-joint
+   lift are not run by the app (S214, finisherFits): the words go into the slot's note and the check screen says so. */
+function draftTech(it){
+  const T=it.technique&&PROGF.tech(it.technique);
+  return T&&T.v?{kind:T.v.kind,scope:T.v.scope,fits:finisherFits(T.v.kind,it.exId)}:null;
+}
+const draftTechHeld=dr=>[...new Set([].concat(...(dr.days||[]).map(d=>d.items.filter(it=>it.on&&it.exId&&it.how!=='similar'&&(draftTech(it)||{fits:true}).fits===false).map(it=>it.exId))))];
 /* One slot of the plan from a draft row. */
 function draftSlot(it){
   const ex=exById(it.exId), tk=ex?exTrack(ex):'wr';
@@ -623,6 +630,9 @@ function draftSlot(it){
   const s={exId:it.exId,sets:clamp(it.sets,1,10),repLow:clamp(it.repLow,1,50),repHigh:clamp(Math.max(it.repHigh,it.repLow),1,60)};
   if(it.rest)s.rest=it.rest;
   if(it.note)s.note=String(it.note).slice(0,200);
+  const T=draftTech(it);
+  if(T&&T.fits)s.tech={kind:T.kind,scope:T.scope};
+  else if(T)s.note=[it.technique,it.note].filter(Boolean).join('. ').slice(0,200);
   /* a superset as the plan keeps it (meso.js, slot.ss); a group needs two */
   if(it.superset)s.ss='g'+it.superset;
   /* Hevy's weight becomes the starting weight (Ivan, 21 Dec: «записуємо як
