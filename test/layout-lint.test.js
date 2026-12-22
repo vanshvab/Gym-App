@@ -293,7 +293,7 @@ const ADM_SCREENS=[
   {id:'adm-garmin',   go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'garmin'}}]"},
   {id:'adm-sync',     go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'sync'}}]"},
   {id:'adm-push',     go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'push'}}]"},
-  {id:'adm-row',      go:ADM_SIGN+"NAV=[{screen:'settings'},{screen:'setId'}]"},
+  {id:'adm-row',      go:ADM_SIGN+"NAV=[];TAB='me'"},
   /* a session past 12 hours: the code to his own address, and the screen it is typed on (Ivan, 21 Dec) */
   {id:'adm-stale',    go:ADM_SIGN+"ADMC.overview={at:Date.now()+36e5,err:'stale'};NAV=[{screen:'admin'}]"},
   {id:'adm-code',     go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminCode'}]", input:'#adm_code'},
