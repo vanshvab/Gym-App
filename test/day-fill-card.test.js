@@ -53,7 +53,7 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     ok(f.txt.replace(/ /g,'').includes(L[0]+'ккал·Б'+L[1]),'what is left on the line: '+f.txt);
     await tap('#dfcard .dfxhead');eq(await ev(()=>document.querySelector('#dfcard .dfxhead').getAttribute('aria-expanded')),'true');
     const r=await rowOf(YOG);ok(r,'no yogurt row');ok(/^250\s/.test(r.g),r.g);
-    const order=await ev(()=>{const c=document.getElementById('dfcard'),w=document.querySelector('.fways'),s=[...document.querySelectorAll('#sres .sublabel,#sres .sectitle,#sres h3')].find(x=>x.textContent===t('food.myDishes'));
+    const order=await ev(()=>{const c=document.getElementById('dfcard'),w=document.querySelector('.fways'),s=document.querySelector('#sres .dishx');
       const after=(a,b)=>!!(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING);return[after(w,c),!!s&&after(c,s)]});
     eq(order,[true,true],'under the ways in, above My dishes');
   });
