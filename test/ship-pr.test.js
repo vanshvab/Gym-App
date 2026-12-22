@@ -30,8 +30,17 @@ execFileSync('git',['init','-q','--bare','-b','main',origin]);
 const seed=path.join(dir,'seed');
 execFileSync('git',['init','-q','-b','main',seed]);
 fs.mkdirSync(path.join(seed,'scripts'));fs.mkdirSync(path.join(seed,'public'));fs.mkdirSync(path.join(seed,'test'));
-for(const f of ['ship-pr.sh','merge-lists.js'])fs.copyFileSync(path.join(ROOT,'scripts',f),path.join(seed,'scripts',f));
+for(const f of ['ship-pr.sh','merge-lists.js','preflight.js','run-tests.js','test-impact.js'])fs.copyFileSync(path.join(ROOT,'scripts',f),path.join(seed,'scripts',f));
 fs.writeFileSync(path.join(seed,'public','app.js'),'var a=1;\n');
+/* The pre-flight's list, with one guard shaped like test/globals.test.js: no top-level
+   name declared twice in public/domain — two PRs each green alone can be red together. */
+fs.mkdirSync(path.join(seed,'public','domain'));fs.writeFileSync(path.join(seed,'public','domain','base.js'),'var base=1;\n');
+fs.writeFileSync(path.join(seed,'scripts','preflight-tests.txt'),'# the seed\'s pre-flight\ntest/domain-globals.test.js\n');
+fs.writeFileSync(path.join(seed,'test','domain-globals.test.js'),`const fs=require('fs'),seen={};let bad=0;
+for(const f of fs.readdirSync('public/domain'))for(const m of fs.readFileSync('public/domain/'+f,'utf8').matchAll(/^var (\\w+)/gm)){
+  if(seen[m[1]]){console.log('FAIL '+m[1]+' declared in '+seen[m[1]]+' and '+f);bad=1}seen[m[1]]=f}
+console.log((1-bad)+' passed, '+bad+' failed');process.exit(bad)
+`);
 git(seed,'add','-A');git(seed,'commit','-q','-m','root');git(seed,'push','-q',URL,'main');
 
 /* The stand-in for gh: REST only, GitHub's answers, every call logged. */
@@ -66,6 +75,21 @@ if(route==='repos/vanshvab/gym-app/pulls/7'){
     created_at:'2026-12-14T13:00:00Z',html_url:'https://github.com/vanshvab/gym-app/pull/7',head:{sha:'0'.repeat(40)}}));process.exit(0)}
   console.log(JSON.stringify({number:7,state:'closed',merged:true,mergeable_state:'unknown',auto_merge:null,
     html_url:'https://github.com/vanshvab/gym-app/pull/7',head:{sha:'0'.repeat(40)}}));process.exit(0)}
+/* main's own CI, the shapes GitHub sent for run 50772114722 (21 Dec, red in test 2/10) */
+if(/actions\\/workflows\\/ci\\.yml\\/runs/.test(route)){
+  const red=process.env.GH_MAIN==='red';
+  console.log(JSON.stringify({total_count:3,workflow_runs:[
+    {id:3,event:'push',status:'completed',conclusion:'cancelled',created_at:'2026-12-21T12:22:52Z',html_url:'https://github.com/vanshvab/Gym-App/actions/runs/3'},
+    {id:2,event:'pull_request',status:'completed',conclusion:'failure',created_at:'2026-12-21T11:00:00Z',html_url:'https://github.com/vanshvab/Gym-App/actions/runs/2'},
+    {id:50772114722,event:'push',status:'completed',conclusion:red?'failure':'success',created_at:'2026-12-21T09:39:47Z',html_url:'https://github.com/vanshvab/Gym-App/actions/runs/50772114722'}]}));
+  process.exit(0)}
+if(/actions\\/runs\\/50772114722\\/jobs/.test(route)){   /* --jq .jobs[] over every page */
+  [{id:156683973869,name:'test 2/10',conclusion:'failure'},{id:156683973870,name:'test 3/10',conclusion:'success'},{id:156717342396,name:'ci',conclusion:'failure'}]
+    .forEach(j=>console.log(JSON.stringify(j)));process.exit(0)}
+if(/check-runs\\/\\d+\\/annotations$/.test(route)){
+  const ann={'156683973869':[{annotation_level:'warning',title:'',message:'Node.js 20 is deprecated.'},{annotation_level:'failure',title:'',message:'Process completed with exit code 1.'},
+    {annotation_level:'failure',title:'Test failed',message:'test/goal-minor-plan-mark.test.js'}]}[route.match(/check-runs\\/(\\d+)/)[1]]||[];
+  console.log(JSON.stringify(ann));process.exit(0)}
 if(/check-runs/.test(route)){
   if(process.env.GH_CHECKS==='page2fail'){   /* 101 check runs: the failure is on GitHub's second page */
     const okRun=i=>({id:i,name:'check '+i,status:'completed',conclusion:'success',html_url:'u'+i});
@@ -222,6 +246,45 @@ t('merged, but the checkout cannot follow main: said, exit 5, nothing lost',()=>
   ok(r.code===5,'exit '+r.code+'\n'+r.out);
   ok(/could not move to the new main/.test(r.out)&&!/^merged: [0-9a-f]{7} /m.test(r.out),r.out);
   ok(/my unfinished edit/.test(fs.readFileSync(path.join(H,'public','app.js'),'utf8')),'the local edit is kept');
+});
+
+/* The pre-flight (Ivan, 21 Dec: «все постійно падає, і воно знову запускає ті перевірки довгі»). */
+t('pre-flight red: it stops before the push, prints the failing lines, no branch, no PR',()=>{
+  const B=fresh();fs.writeFileSync(path.join(B,'public','domain','twin.js'),'var base=2;\n');
+  const r=ship(B,['--no-wait','Twin base','public']);
+  ok(r.code===1&&/pre-flight is red/.test(r.out)&&/nothing was pushed/.test(r.out),'exit '+r.code+'\n'+r.out);
+  ok(/FAILED test\/domain-globals\.test\.js/.test(r.out)&&/base declared in/.test(r.out),'the failing lines are printed\n'+r.out);
+  ok(!branches().some(b=>/twin-base/.test(b)),'no branch pushed');
+  ok(!gh().some(c=>c.some(x=>/\/pulls$/.test(x))),'no PR asked for');
+});
+t('pre-flight green: said, and the ship goes on',()=>{
+  const B=fresh();fs.writeFileSync(path.join(B,'public','domain','fine.js'),'var fine=1;\n');
+  const r=ship(B,['--no-wait','Fine','public']);
+  ok(r.code===3&&/pre-flight: 1 test files, 1 passed, 0 failed/.test(r.out),'exit '+r.code+'\n'+r.out);
+});
+t('pre-flight runs on the work MERGED with the newest main, not on the branch alone',()=>{
+  const B=fresh();fs.writeFileSync(path.join(B,'public','domain','mine.js'),'var mine=1;\n');
+  const r1=ship(B,['--no-wait','Mine','public']);
+  ok(r1.code===3,'first ship: exit '+r1.code+'\n'+r1.out);
+  ok(/^pr\//.test(git(B,'branch','--show-current')),'left on its pr/ branch');
+  const O=fresh();fs.writeFileSync(path.join(O,'public','domain','theirs.js'),'var dup=1;\n');   // green on main alone
+  git(O,'add','-A');git(O,'commit','-q','-m','theirs');git(O,'push','-q','origin','main');
+  fs.writeFileSync(path.join(B,'public','domain','mine2.js'),'var dup=2;\n');                    // green on the branch alone
+  const r2=ship(B,['--no-wait','Mine again','public']);
+  ok(r2.code===1&&/pre-flight is red/.test(r2.out)&&/dup declared in/.test(r2.out),'exit '+r2.code+'\n'+r2.out);
+  ok(!remoteHas(git(B,'branch','--show-current'),'public/domain/mine2.js'),'the fix commit was not pushed');
+});
+t('main red on its latest full run: a warning naming the failing test, and the ship goes on',()=>{
+  const R=fresh();fs.writeFileSync(path.join(R,'public','r.js'),'var r=1;\n');
+  const r=ship(R,['--no-wait','Add r','public'],{GH_MAIN:'red'});
+  ok(r.code===3,'the ship was not stopped: exit '+r.code+'\n'+r.out);
+  ok(/WARNING: main itself is RED/.test(r.out)&&/actions\/runs\/50772114722/.test(r.out),r.out);
+  ok(/^\s+test\/goal-minor-plan-mark\.test\.js$/m.test(r.out)&&!/Process completed/.test(r.out),'the failing test, and only it\n'+r.out);
+});
+t('main green (a newer cancelled run and a red PR run do not count): no warning',()=>{
+  const G=fresh();fs.writeFileSync(path.join(G,'public','g.js'),'var g=1;\n');
+  const r=ship(G,['--no-wait','Add g','public']);
+  ok(r.code===3&&!/WARNING/.test(r.out),'exit '+r.code+'\n'+r.out);
 });
 
 fs.rmSync(dir,{recursive:true,force:true});
