@@ -132,7 +132,7 @@ function emptyDay(id,i,w){
   const m=ST.mesos.find(x=>x.id===id), d=m&&m.days[i]; if(!d)return;
   sheet('<h3>'+esc(dayBare(d.name))+'</h3>'+
     '<p class="muted sm" style="margin-top:6px">У плані цей день ще порожній.</p>'+
-    '<button class="btn block primary" style="margin-top:14px" onclick="closeSheet();startDay(\''+id+'\','+i+','+w+')">Почати й додавати по ходу</button>'+
+    '<button class="btn block primary wkstart" style="margin-top:14px" onclick="closeSheet();startDay(\''+id+'\','+i+','+w+')">Почати й додавати по ходу</button>'+
     '<p class="tiny muted center" style="margin:6px 0 0">Після тренування вправи збережуться як цей день.</p>'+
     '<button class="btn block" style="margin-top:12px" onclick="closeSheet();go(\'mesoEdit\',{id:\''+id+'\'})">Заповнити зараз</button>');
 }
@@ -180,7 +180,7 @@ function overdueCard(m,w){
   const d=weekOverdue(m,w); if(!d)return'';
   const open=openDays(m,w).length, rec=weekRecDay(m,w).day;
   return'<div class="card" id="overduecard" style="margin-bottom:14px"><b class="sm">'+esc(t('train.weekRuns',{w:w,n:d}))+' · '+esc(t('train.daysLeft',{n:open}))+'</b>'+
-    '<div class="row" style="margin-top:12px"><button class="btn sm primary grow" onclick="startDay(\''+m.id+'\','+rec+','+w+')">'+esc(t('train.doRest'))+'</button>'+
+    '<div class="row" style="margin-top:12px"><button class="btn sm primary grow wkstart" onclick="startDay(\''+m.id+'\','+rec+','+w+')">'+esc(t('train.doRest'))+'</button>'+
     '<button class="btn sm grow" onclick="endWeekSheet(\''+m.id+'\')">'+esc(t('train.endWeek'))+'</button></div></div>';
 }
 
@@ -318,7 +318,7 @@ function trainBento(m,w){
       '<div class="tiny dim">D'+(nextIdx+1)+' · тиждень '+w+(dlNow(m,w)?' · розвантаження':'')+' · '+abbr('RIR','RIR '+rirLabel(m,w))+'</div>'+
       '<h3 style="margin:4px 0 0;font-size:28px">'+esc(next.name)+'</h3>'+
       '<div class="tiny muted" style="margin-top:5px">У плані цей день ще порожній. Почни й додавай вправи по ходу — після тренування вони стануть цим днем.</div>'+
-      '<button class="btn block primary" style="margin-top:14px" onclick="startDay(\''+m.id+'\','+nextIdx+','+w+')">Почати й додавати по ходу</button>'+
+      '<button class="btn block primary wkstart" style="margin-top:14px" onclick="startDay(\''+m.id+'\','+nextIdx+','+w+')">Почати й додавати по ходу</button>'+
       '<button class="btn block" style="margin-top:8px" onclick="go(\'mesoEdit\',{id:\''+m.id+'\'})">Заповнити зараз</button>'+
       '</div>';
     else h+='<div class="hero">'+
@@ -329,7 +329,7 @@ function trainBento(m,w){
       wadvRow(m,nextIdx)+
       /* The legs after cardio and today's budget (🧠 ui/ready-hint.js). */
       (typeof brainDayRows==='function'?brainDayRows(m,w,nextIdx):'')+
-      '<button class="btn block primary" style="margin-top:14px" onclick="startDay(\''+m.id+'\','+nextIdx+','+w+')">Почати</button>'+
+      '<button class="btn block primary wkstart" style="margin-top:14px" onclick="startDay(\''+m.id+'\','+nextIdx+','+w+')">Почати</button>'+
       (openDays(m,w).length>1?'<button class="btn block ghost" id="otherday" style="margin-top:8px" onclick="otherDaySheet(\''+m.id+'\')">'+esc(t('train.otherDay'))+'</button>':'')+
       soreBlock(m,w,nextIdx)+
       '</div>';

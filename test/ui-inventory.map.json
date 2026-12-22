@@ -3630,50 +3630,50 @@
  "food-fill-pack|button|Add all to diary": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill-pack|button|Bread, whole-wheat: replace or remove": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill-pack|button|Change amount, # g": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill-pack|button|Finish the pack: # g": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill-pack|button|Greek yogurt, nonfat: replace or remove": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill-pack|button|Ground beef #% lean, cooked: replace or remove": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill-pack|button|How I pick": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill-pack|tab|Friday # December": {
@@ -3861,50 +3861,50 @@
  "food-fill-wheel|button|Add all to diary": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill-wheel|button|Bread, whole-wheat: replace or remove": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill-wheel|button|Change amount, # g": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill-wheel|button|Done": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill-wheel|button|Greek yogurt, nonfat: replace or remove": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill-wheel|button|Ground beef #% lean, cooked: replace or remove": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill-wheel|button|How I pick": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill-wheel|tab|Friday # December": {
@@ -4092,43 +4092,43 @@
  "food-fill|button|Add all to diary": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill|button|Bread, whole-wheat: replace or remove": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill|button|Change amount, # g": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill|button|Greek yogurt, nonfat: replace or remove": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill|button|Ground beef #% lean, cooked: replace or remove": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill|button|How I pick": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill|tab|Friday # December": {
@@ -4311,6 +4311,251 @@
   "mode": "log",
   "screen": "viewFood",
   "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Diary": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Friday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Friday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Friday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Monday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Monday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Monday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Recipes": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Saturday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Saturday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Saturday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Strategy": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Sunday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Sunday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Thursday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Thursday # December, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Thursday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Thursday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Today, # December, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Tomorrow, # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Tuesday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Tuesday # December, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Tuesday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Tuesday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Wednesday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Wednesday # December, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Wednesday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Wednesday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Yesterday, # December, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|button|Fill the rest of the day": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "food-fill-pack|button|Hide this card": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "food-fill-wheel|button|Fill the rest of the day": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "food-fill-wheel|button|Hide this card": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "food-fill|button|Fill the rest of the day": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "food-fill|button|Hide this card": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-windows|button|Breakfast": {

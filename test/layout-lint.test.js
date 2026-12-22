@@ -142,6 +142,7 @@ const SCREENS=[
   /* Fill the rest of the day (Ivan, 21 Dec, v3; ui/day-fill.js): three weeks of the base foods are in the state for
      one drawing only (test/day-fill-seed.js), and only the card is measured — the card, its wheel open, Finish the pack */
   {id:'food-fill', root:'#dfcard', go:DFILL.dfillOnce()},
+  {id:'food-diary-full', root:'#daystrip', go:DFILL.dfillDiary()},
   {id:'food-fill-wheel', root:'#dfcard', go:DFILL.dfillOnce("dfillWheel(dfillPlan(today()).rows[0].k)")},
   {id:'food-fill-pack', root:'#dfcard', go:DFILL.dfillOnce('',DFILL.DFILL_PACK)},
   /* Food → Strategy → Phase: the When card (13 Dec, Ivan's screenshot: half columns, the wheel squeezed). */
