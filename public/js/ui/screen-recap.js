@@ -183,9 +183,9 @@ function recapRadar(R,mode){
 }
 /* The sculpted figure: what grew in the target's violet, the rest in the assisting tone. */
 function recapFig(side,w){
-  const now=bodyFig(bodyData(),side,w), v={};
-  Object.keys(w).forEach(m=>{v[m]=w[m]==='sec'?.2:1});
-  return bodyPlaceOn('recap')?bplOr('map',now,()=>bplFig(side,v)):now;
+  const v={};
+  Object.keys(w).forEach(m=>{const x=w[m]; v[m]=x==='sec'?.2:1});
+  return bplBody(side,v);
 }
 function recapRecRow(x){
   return'<div class="rc-row">'+exPic(exById(x.id),40,{fig:1,place:'recap'})+'<div class="g">'+esc(exTitle(x.id))+'<small>'+esc(t(x.asst?'recap.jumpAsst':'recap.jump',{a:recapN(x.was,2),b:recapN(x.now,2),r:x.reps}))+'</small></div>'+

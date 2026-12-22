@@ -98,7 +98,7 @@ const FIG={s_treadmill:'treadmill',s_stationary_bike:'bike',s_assault_bike:'airb
     });
     await t('the plank spiderman and the lying toe touch are the figure, unlit (no honest Tabler glyph)',async function(){
       const r=await p.page.evaluate(function(F){return F.map(function(id){const d=document.createElement('div');d.innerHTML=exPic(exById(id),48,{fig:1});
-        const f=d.querySelector('.exthumb.mt .mtfig,.exthumb.mt .bpl-t');
+        const f=d.querySelector('.exthumb.mt .bpl-t');
         return!!f&&!d.querySelector('use[href^="#eqs-"]')&&!d.querySelector('[fill="var(--pick)"]')&&!/,/.test(f.style.backgroundImage||'')})},FLOOR);
       if(r.some(function(h){return!h}))throw new Error(JSON.stringify(r));
     });

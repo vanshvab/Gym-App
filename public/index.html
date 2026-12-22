@@ -827,12 +827,11 @@ button.bpslot{font:inherit;padding:0}
 .bpslot svg{color:var(--fg-3)}
 /* The mannequin of a pose (bpMan, screen-bphoto.js), Ivan 15 Dec: the exercise thumbnails' two greys, mixed from the
    surface it stands on, nothing lit. Its height says how big; the width follows the figure. */
-.bpman{display:block;flex:0 0 auto;width:auto;--bm-sil:color-mix(in srgb,var(--fg) 14%,var(--tile-2));--bm-base:color-mix(in srgb,var(--fg) 38%,var(--tile-2))}
+.bpman{display:block;flex:0 0 auto;width:auto}
 .bpslot .bpman{height:66%}
-.bpposetip .bpman{height:44px;--bm-sil:color-mix(in srgb,var(--fg) 14%,var(--bg));--bm-base:color-mix(in srgb,var(--fg) 38%,var(--bg))}
+.bpposetip .bpman{height:44px}
 .bpframe{display:grid;pointer-events:none;color:rgba(255,255,255,.7)}
 .bpframe svg{width:100%;height:100%}
-.bpsil svg{height:100%;width:auto;color:rgba(255,255,255,.4)}
 .bpposetip{display:flex;gap:var(--sp-3);align-items:center;color:var(--fg-2)}
 .bpposetip svg{flex:0 0 auto}
 .bprulebox{background:var(--tile);border-radius:var(--r-sm);padding:0 var(--sp-4)}
@@ -883,7 +882,7 @@ button.bpslot{font:inherit;padding:0}
 .bpcam.mirror video,.bpcam.mirror .bpghost{transform:scaleX(-1)}
 .bpghost{width:100%;height:100%;object-fit:cover;opacity:.35;pointer-events:none}
 .bpfig{display:flex;align-items:center;justify-content:center;pointer-events:none;padding:6% 0}
-.bpfig svg{height:100%;width:auto;--bm-sil:rgba(255,255,255,.22);--bm-base:transparent;--bm-hi:transparent}
+.bpfig svg{height:100%;width:auto}
 /* Where the head and the feet go, and the middle: the same three lines each time. */
 .bpguide{pointer-events:none;background:
   linear-gradient(to bottom,transparent calc(6% - 1px),rgba(255,255,255,.45) calc(6% - 1px),rgba(255,255,255,.45) 6%,transparent 6%),
@@ -3332,14 +3331,6 @@ nav.tabbar.tsc-on button.tsc-held{transform:scale(1.06)}
 .exthumb i.exart{display:grid;place-items:center;width:92%;height:92%;background:none;-webkit-mask:none;mask:none}
 .exthumb i.exart svg{display:block;width:100%;height:auto}
 #eqsprite,.spritebox{display:block;width:0;height:0;overflow:hidden}
-/* The mannequin in a row (exPic → musThumb): the figure fills the tile. */
-.exthumb.mt{--mt-sec:color-mix(in srgb,var(--pick) 38%,var(--bm-base))}
-.exthumb i.mtfig{width:100%;height:100%}
-.exthumb.mt svg{display:block;width:100%;height:100%}
-/* A half of the body ends where it is cut: it fades there instead of running
-   into the tile's edge. */
-.exthumb.mt svg.up{-webkit-mask-image:linear-gradient(#000 80%,transparent 98%);mask-image:linear-gradient(#000 80%,transparent 98%)}
-.exthumb.mt svg.lo{-webkit-mask-image:linear-gradient(to top,#000 84%,transparent 99%);mask-image:linear-gradient(to top,#000 84%,transparent 99%)}
 /* The sculpted figure (ui/body-figure.js). Its pictures are per figure and theme; a tile lays pieces of one of them. */
 .bpl{display:block;width:100%;height:100%;background-repeat:no-repeat}
 .bpl-t{--bpl:var(--bpl-tm)}.bpl-t.woman{--bpl:var(--bpl-tw)}.bpl-p{--bpl:var(--bpl-pm)}.bpl-p.woman{--bpl:var(--bpl-pw)}
@@ -3347,11 +3338,12 @@ nav.tabbar.tsc-on button.tsc-held{transform:scale(1.06)}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bpl-tm:url(/img/body/thumb-man-light-2.webp);--bpl-tw:url(/img/body/thumb-woman-light-2.webp);--bpl-pm:url(/img/body/part-man-light-2.webp);--bpl-pw:url(/img/body/part-woman-light-2.webp);}}
 :root[data-theme="light"]{--bpl-tm:url(/img/body/thumb-man-light-2.webp);--bpl-tw:url(/img/body/thumb-woman-light-2.webp);--bpl-pm:url(/img/body/part-man-light-2.webp);--bpl-pw:url(/img/body/part-woman-light-2.webp);}
 .exthumb i.bpl-t{width:100%;height:100%;background-color:transparent}
-.bplwait{display:contents}
-/* the figure while its pictures load: its silhouette in its place */
 .bplsil{fill:color-mix(in srgb,var(--fg) 13%,transparent)}
+/* waiting for its picture: the kit's shimmer in a tile, a breath in a silhouette; still once there is none to be had */
+i.bplstill,.exthumb i.bplstill{border-radius:var(--r-sm);background:linear-gradient(90deg,transparent 0%,color-mix(in srgb,var(--fg) 9%,transparent) 50%,transparent 100%) 0/200% 100%;animation:k-shim 1.3s ease-in-out infinite}
 svg.bplstill .bplsil{animation:k-breathe 1.8s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){svg.bplstill .bplsil{animation:none}}
+i.bplstill.off,.exthumb i.bplstill.off,.bplstill.off .bplsil{animation:none}i.bplstill.off,.exthumb i.bplstill.off{background:color-mix(in srgb,var(--fg) 5%,transparent)}
+@media (prefers-reduced-motion:reduce){i.bplstill,.exthumb i.bplstill,svg.bplstill .bplsil{animation:none}i.bplstill,.exthumb i.bplstill{background:color-mix(in srgb,var(--fg) 5%,transparent)}}
 .fltfig .bpl-p{width:auto;height:100%;aspect-ratio:1;border-radius:var(--r-sm)}
 .bplover{fill:none;stroke:var(--bad);stroke-width:5;stroke-opacity:.85;stroke-linejoin:round;pointer-events:none}
 .bplhit{fill:transparent}
@@ -5444,7 +5436,7 @@ body:has(:where(#view) .fs-done) #tabbar,body:has(:where(#view) .fs-in) #tabbar{
 .fs-sub{margin:-4px 0 0;color:var(--fg-2);font-size:15px;line-height:1.4}
 .k-btn.fs-go{background:var(--h);color:var(--ink);min-height:56px;border-radius:16px;font-size:17px;font-weight:700;width:100%}
 .fs-go svg{fill:currentColor}
-.fs-fig{display:block}.fs-fig image{filter:brightness(1.35) contrast(1.02)}
+.fs-fig{display:block}
 .fs-wt{display:flex;flex-direction:column;gap:3px;min-width:0}
 .fs-wt b{font-size:16px;line-height:1.2;font-weight:700}
 .fs-wt small,.fs-rt small{font-size:13px;line-height:1.3;color:var(--fg-2)}
@@ -6264,8 +6256,6 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/body-male.js"></script>
 <script src="js/data/body-female.js"></script>
 <script src="js/ui/charts.js"></script>
-<script src="js/data/body-plate.js"></script>
-<script src="js/ui/body-plate.js"></script>
 <script src="js/ui/body.js"></script>
 <script src="js/ui/icons.js"></script>
 <script src="js/ui/card-edit.js"></script>

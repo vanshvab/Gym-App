@@ -9,19 +9,13 @@
    (exPic(e, size, {fig:1}), CLAUDE.md "Design"). Ivan, 21 Dec, among what he
    asked to be sure of: the muscle highlighting.
 
-   What runs is the app's own drawing code, not a copy of it: ui/muscle-icon.js
-   (exPic → musThumb, mtSprite, mtFrame), ui/body.js and domain/body-map.js
-   over the real catalogue and both body maps, in a VM with the smallest DOM
-   those functions use (an element store that keeps the ids the sprite puts on
-   the page, so `has()` in musThumb answers as in the browser). For every
-   movement that names a muscle, on the male and the female figure, it reads
-   which groups the thumbnail paints in the target colour (--pick) and the
-   assisting one (--mt-sec), and compares them with the entry's pri and sec.
-
-   The sculpted figure (ui/body-figure.js) stands in for that drawing once its
-   pictures have loaded; there are none in a VM, so what is read here is the
-   drawing under it. Both take the side and the muscles from the same mtFrame
-   and pri / sec, and test/body-figure.test.js checks the figure itself.
+   What runs is the app's own drawing code, not a copy of it: bplThumb
+   (ui/body-figure.js) over the real catalogue, in a VM. For every movement
+   that names a muscle, on the male and the female figure, it reads which
+   pieces of the picture the tile lays over the body (BPL_TILE,
+   data/body-figure.js): '-m' the target, '-s' the assisting one, and compares
+   them with the entry's pri and sec. test/body-figure.test.js checks the
+   pictures themselves.
 
    Reported, per figure:
      pri-unlit   a target muscle the thumbnail does not light (it is on the
@@ -40,54 +34,50 @@ const ROOT=path.join(__dirname,'..','..');
 const C=require('./jobs/catalogue.js');
 
 const UI_FILES=['domain/body-map.js','data/body-male.js','data/body-female.js','ui/body.js','data/body-figure.js','ui/body-figure.js','ui/muscle-icon.js'];
-/* The smallest DOM mtSprite / musThumb read: body.appendChild, getElementById,
-   querySelector, createElement('div') with an innerHTML that registers ids. */
-function fakeDom(){
-  const ids=new Set();
-  const el=()=>{const e={_html:'',firstChild:null,remove(){},set innerHTML(h){this._html=h;for(const m of h.matchAll(/\sid="([^"]+)"/g))ids.add(m[1]);this.firstChild={remove(){}}},get innerHTML(){return this._html}};return e};
-  return {ids,document:{body:{appendChild(){}},getElementById:id=>ids.has(id)?{}:null,querySelector:()=>null,createElement:()=>el()}};
-}
 function boot(root,sex){
-  const dom=fakeDom();
   const mem={};
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,Set,Map,parseFloat,parseInt,isNaN,RegExp,Intl,
     localStorage:{getItem:k=>(k in mem?mem[k]:null),setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]}},
     navigator:{languages:['en-US']},sheet(){},$:()=>null,tr:s=>s,esc:s=>String(s),closeSheet(){},render(){},api:async()=>null,signedIn:()=>false,toast(){},
-    document:dom.document,mn:k=>k,t:k=>k,exIconUse:()=>'',EX_ICON:{}};
+    mn:k=>k,t:k=>k,exIconUse:()=>'',EX_ICON:{}};
   vm.createContext(ctx);
   const files=C.FILES.concat(UI_FILES);
   const src=files.map(f=>fs.readFileSync(path.join(root||ROOT,'public/js',f),'utf8')).join('\n;\n');
   /* the figure: SEX() (core/store.js) reads the profile, so the profile is set after the files load */
-  vm.runInContext(src+'\n;ST.profile=ST.profile||{};ST.profile.sex='+JSON.stringify(sex)+';globalThis.__o={CAT,MUS,exPic,musIconKey,mtFrame,bodyData,bodySide,bodyGroups,BODY_LAYERS,EX_MERGED};',ctx);
+  vm.runInContext(src+'\n;ST.profile=ST.profile||{};ST.profile.sex='+JSON.stringify(sex)+';globalThis.__o={CAT,MUS,musIconKey,bplThumb,bplSex,BPL_TILE,BPL_MAP,BODY_LAYERS,EX_MERGED};',ctx);
   return ctx.__o;
 }
-/* Which groups one thumbnail paints, by colour. */
-function litOf(html,spriteId){
-  const pri=new Set(),sec=new Set(),re=new RegExp('<use href="#'+spriteId+'-([a-z]+)-([fb])" fill="var\\(--(pick|mt-sec)\\)"','g');
-  for(const m of html.matchAll(re))(m[3]==='pick'?pri:sec).add(m[1]);
+/* Which groups one tile lights: each background layer is a cell of the picture, and the cell has a name. */
+function litOf(html,T){
+  const pri=new Set(),sec=new Set(),names={}; Object.keys(T.i).forEach(k=>{names[T.i[k]]=k});
+  /background-position:([^;]+)/.exec(html)[1].split(',').forEach(function(p){
+    const [x,y]=p.split(' ').map(parseFloat), n=names[Math.round(y/100*(T.rows-1))*T.cols+Math.round(x/100*(T.cols-1))], m=/ (\w+)-([ms])$/.exec(n);
+    if(m)(m[2]==='m'?pri:sec).add(m[1]);
+  });
   return {pri,sec};
 }
-/* The groups with a layer on each side of a figure. */
-function groupsBySide(o,fig){
-  const out={f:new Set(),b:new Set()};
-  for(const side of ['f','b'])for(const id of Object.keys(fig[side]||{})){if(o.bodySide(fig,fig[side][id])!==side)continue;o.bodyGroups(id).forEach(g=>out[side].add(g))}
+/* The groups with a piece on each side of a figure. */
+function groupsBySide(o,sex){
+  const out={front:new Set(),back:new Set()};
+  Object.keys(o.BPL_MAP[sex].p).forEach(k=>{const m=/^(front|back) (\w+)-m$/.exec(k); if(m)out[m[1]].add(m[2])});
   return out;
 }
+const BACK_FRAMES=['bup','barm','bleg','calf'];
 function check(root){
   const res={figures:{}};
   for(const sex of ['m','f']){
-    const o=boot(root,sex), fig=o.bodyData(), spriteId='mtsprite-'+sex, sides=groupsBySide(o,fig);
-    if(fig!==o.bodyData(sex))throw new Error('ASSUMPTION BROKEN: the '+sex+' figure is not the one drawn');
-    const rows=[], noLayer=Object.keys(o.MUS).filter(k=>!sides.f.has(k)&&!sides.b.has(k));
+    const o=boot(root,sex), name=sex==='m'?'man':'woman', sides=groupsBySide(o,name);
+    if(o.bplSex()!==name)throw new Error('ASSUMPTION BROKEN: the '+sex+' figure is not the one drawn');
+    const rows=[], noLayer=Object.keys(o.MUS).filter(k=>!sides.front.has(k)&&!sides.back.has(k));
     const shapeShared={};
     for(const [g,ls] of Object.entries(o.BODY_LAYERS))for(const [g2,ls2] of Object.entries(o.BODY_LAYERS))if(g!==g2&&ls.some(l=>ls2.includes(l)))(shapeShared[g]=shapeShared[g]||new Set()).add(g2);
     const cat=o.CAT.filter(e=>e.pri&&e.pri.length);
     for(const e of cat){
-      const html=o.exPic(e,48,{fig:1}), lit=litOf(html,spriteId), side=o.mtFrame(o.musIconKey(e)).side;
+      const lit=litOf(o.bplThumb(e),o.BPL_TILE), side=BACK_FRAMES.includes(o.BPL_TILE.f[o.musIconKey(e)])?'back':'front', other=side==='front'?'back':'front';
       const priUnlit=e.pri.filter(k=>!lit.pri.has(k)), secUnlit=e.sec.filter(k=>!e.pri.includes(k)&&!lit.sec.has(k));
       const extra=[...lit.pri].filter(k=>!e.pri.includes(k)).concat([...lit.sec].filter(k=>!e.sec.includes(k)));
-      const why=k=>sides[side].has(k)?'?':(sides[side==='f'?'b':'f'].has(k)?'on the '+(side==='f'?'back':'front'):'no layer');
-      if(priUnlit.length||secUnlit.length||extra.length)rows.push({id:e.id,name:e.name,side:side==='f'?'front':'back',pri:e.pri,sec:e.sec,
+      const why=k=>sides[side].has(k)?'outside the tile':(sides[other].has(k)?'on the '+other:'no layer');
+      if(priUnlit.length||secUnlit.length||extra.length)rows.push({id:e.id,name:e.name,side:side,pri:e.pri,sec:e.sec,
         priUnlit:priUnlit.map(k=>k+' ('+why(k)+')'),secUnlit:secUnlit.map(k=>k+' ('+why(k)+')'),extra});
     }
     res.figures[sex]={movements:cat.length,rows,noLayer,shapeShared:Object.fromEntries(Object.entries(shapeShared).map(([k,v])=>[k,[...v]]))};
@@ -113,4 +103,4 @@ if(require.main===module){
   else if(i>=0)fs.writeFileSync(a[i+1],markdown(r)+'\n');
   else console.log(markdown(r));
 }
-module.exports={check,markdown,litOf,fakeDom};
+module.exports={check,markdown,litOf};

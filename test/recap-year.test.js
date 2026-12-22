@@ -154,10 +154,10 @@ const ALL=['ydays','yvol','ylift','yrec','ymus','yhour','ysport','ynum','yme','y
       const b=await shades('ymus',60,215,240,225), r=await shades('yrec',28,280,44,300);
       ok(b[0]>600&&b[1]>500,'the picture of the muscles, '+who+': '+b);ok(r[0]>250&&r[1]>30,'the picture of the records, '+who+': '+r);
     }
-    const old=await ev(()=>{BODY_PLACES.recap=0;return 1})&&await shades('ymus',60,215,240,225);await ev(()=>{BODY_PLACES.recap=1;ST.profile.sex='m';ST.settings.theme='dark';applyTheme()});
-    ok(old[0]<500,'the measure tells the old drawing apart: '+old);
+    const old=await ev(()=>{window.__rdy=bplReady;bplReady=()=>false;return 1})&&await shades('ymus',60,215,240,225);await ev(()=>{bplReady=window.__rdy;ST.profile.sex='m';ST.settings.theme='dark';applyTheme()});
+    ok(old[0]<500,'the measure tells the waiting silhouette from the figure: '+old);
     /* made ahead while the file was still on its way: not kept once it has come */
-    is(await ev(()=>{const f=Object.assign({},BPL_FILE);Object.keys(BPL_FILE).forEach(k=>{BPL_FILE[k]=1});const N={R:recapYear('2026'),html:[]},i=N.R.screens.indexOf('ymus');viewSet('recap.look','body');const a=recapHtml(N,i).indexOf('bplmap');Object.assign(BPL_FILE,f);return[a<0,recapHtml(N,i).indexOf('bplmap')>0]}),[true,true],'the drawing stayed after the figure had come');
+    is(await ev(()=>{const f=Object.assign({},BPL_FILE);Object.keys(BPL_FILE).forEach(k=>{BPL_FILE[k]=1});const N={R:recapYear('2026'),html:[]},i=N.R.screens.indexOf('ymus');viewSet('recap.look','body');const a=recapHtml(N,i);Object.assign(BPL_FILE,f);const b=recapHtml(N,i);return[a.indexOf('bplstill')>0&&a.indexOf('data-k')<0,b.indexOf('data-k')>0&&b.indexOf('bplstill')<0]}),[true,true],'the silhouette stayed after the figure had come');
   });
 
   await t('the days light up for one sport in its own menu colour, the choice stays, and the days of two sports are told',async()=>{

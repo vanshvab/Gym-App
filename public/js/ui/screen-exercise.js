@@ -504,7 +504,7 @@ const fltCur=()=>FLTOPEN.kind==='m'?FLTOPEN.m:FLTOPEN.eq;
 /* The picture of a tile: the body with these muscles lit, or the equipment
    drawn in the same three tones. */
 /* The close-up of a muscle tile is a group's by its key, one muscle's as '=biceps' (data/body-figure.js). */
-const fltPic=(kind,keys,art,near,one)=>kind==='m'?(near?musFigureNear:musFigure)(keys,(one?'=':'')+art):eqFilterPic(art);
+const fltPic=(kind,art,one)=>kind==='m'?musFigure((one?'=':'')+art):eqFilterPic(art);
 function fltTileHTML(fn,v,label,pic){
   return'<button type="button" class="flttile" data-v="'+esc(v)+'" onclick="'+fn+'(this.dataset.v)">'+
     '<span class="fltfig">'+pic+'</span><span class="fltok" aria-hidden="true">'+icon('check',11,0,1)+'</span>'+
@@ -516,8 +516,8 @@ function fltPartsHTML(g){
   return'<div class="flthead"><button type="button" class="iconbtn plain" onclick="fltBack()" aria-label="'+
       esc(t(kind==='m'?'exflt.muscles':'exflt.equipment'))+'">'+icon('back',22)+'</button><h3>'+esc(tr(g.n))+'</h3></div>'+
     '<div class="fltgrid '+(kind==='m'?'c4 fm':'c3')+' fltparts">'+
-      fltTileHTML('fltPick',g.k,t('exflt.all'),fltPic(kind,g.mus||[],g.k,1))+
-      fltParts(kind,g).map(k=>fltTileHTML('fltPick','='+k,kind==='m'?fltMusName(k):eqLabel(k),fltPic(kind,[k],k,1,1))).join('')+
+      fltTileHTML('fltPick',g.k,t('exflt.all'),fltPic(kind,g.k))+
+      fltParts(kind,g).map(k=>fltTileHTML('fltPick','='+k,kind==='m'?fltMusName(k):eqLabel(k),fltPic(kind,k,1))).join('')+
     '</div>';
 }
 function fltSheet(){
@@ -525,8 +525,8 @@ function fltSheet(){
   const kind=o.kind, g=o.g?fltGroups(kind).filter(x=>x.k===o.g)[0]:null;
   const groups='<h3>'+esc(t(kind==='m'?'exflt.muscles':'exflt.equipment'))+'</h3>'+
     '<div class="fltgrid '+(kind==='m'?'c4 fm':'c3')+'">'+
-      fltTileHTML('fltTile','',t('exflt.all'),fltPic(kind,Object.keys(MUS),'all')).replace('class="flttile"','class="flttile all"')+
-      fltGroups(kind).map(x=>fltTileHTML('fltTile',x.k,tr(x.n),fltPic(kind,x.mus||[],x.k))).join('')+
+      fltTileHTML('fltTile','',t('exflt.all'),fltPic(kind,'all')).replace('class="flttile"','class="flttile all"')+
+      fltGroups(kind).map(x=>fltTileHTML('fltTile',x.k,tr(x.n),fltPic(kind,x.k))).join('')+
     '</div>';
   o.base=null;
   sheet('<div class="fltsheet" data-level="'+(g?1:0)+'">'+

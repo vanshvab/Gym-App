@@ -24,8 +24,8 @@ later. Then the workout opens. The account is offered after the first saved work
 - No deficit under 18, no phase without an age (`obPlan`); sync only after the consent.
 
 ## Borrowed
-`data/body-plate.js`, `ui/body-plate.js`, `img/body/*` belong to the body zone. `BODY_PLATE_ON` is off, so only the
-first run draws them; the rest of the app is unchanged.
+The figures of the first run are the body zone's (`bplBody`, `ui/body-figure.js`; `fsFig` asks for them), one set with the
+rest of the app since 22 Dec.
 
 ## Technique of an imported program (own PR)
 `draftSlot` (`data/program-import.js`) carries the author's technique into the plan (`slot.tech`). Myo-reps written on a

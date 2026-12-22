@@ -76,12 +76,7 @@ const BODY_MAP='#8B5CF6';
         const hue=([r,g,b])=>{const M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m;return 60*(M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4)};
         const lit=px.filter(q=>Math.max(...q)-Math.min(...q)>50), off=lit.filter(q=>Math.abs(hue(q)-258)>8);
         must(lit.length>px.length*0.08,'a figure with its target muscle lit is on the logger ('+lit.length+' of '+px.length+' pixels)');
-        if(off.length>lit.length*0.02)throw new Error(off.length+' of '+lit.length+' lit pixels are not the body map\'s violet, e.g. rgb '+off[0]);
-        /* the drawing that stands until the pictures load */
-        await pg.evaluate(()=>{BODY_PLACES.workout=0;render()});
-        const f=await pg.evaluate(()=>{const g=document.querySelector('#view use[fill="var(--pick)"], #view g[fill="var(--bm-hi)"]');return g&&getComputedStyle(g).fill});
-        must(f,'a mannequin with its target muscle lit is on the logger');
-        eq(f,rgb(BODY_MAP),'the target muscle')});
+        if(off.length>lit.length*0.02)throw new Error(off.length+' of '+lit.length+' lit pixels are not the body map\'s violet, e.g. rgb '+off[0]);});
       must(P.clean(),'page errors: '+P.errors.join(' | '));
     }finally{await P.close()}
   }
