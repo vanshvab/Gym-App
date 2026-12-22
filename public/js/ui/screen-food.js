@@ -1129,16 +1129,20 @@ const nowMark=pc=>'<div class="nowt num" style="--at:'+pc+'%" aria-hidden="true"
 /* Each minute, and on coming back to the app: the line steps on in the drawing that is there. */
 function nowPaint(){
   const tl=document.querySelector('.tl[data-day]'); if(!tl)return;
-  tl.querySelectorAll('.nowt,.nowl').forEach(function(e){e.remove()});
+  const old=[...tl.querySelectorAll('.nowt,.nowl')], off=function(){old.forEach(function(e){e.remove()})};
   tl.querySelectorAll('.tlr.now').forEach(function(e){e.classList.remove('now')});
-  if(tl.dataset.day!==today())return;
+  if(tl.dataset.day!==today()){off();return}
   const h=Math.floor(minsNow()/60);
   let rows=[...tl.querySelectorAll('.tlr[data-h="'+h+'"]')], at=null;
   if(rows.length)at=nowPos(h,1,rows.length);
   else{rows=[...tl.querySelectorAll('.tlr.gap')].filter(function(g){return+g.dataset.a<=h&&h<=+g.dataset.b});
-    if(!rows.length)return;
+    if(!rows.length){off();return}
     at=nowPos(+rows[0].dataset.a,+rows[0].dataset.b-rows[0].dataset.a+1,1)}
-  rows[at.k].classList.add('now');rows[at.k].insertAdjacentHTML('beforeend',nowMark(at.pc));
+  const r=rows[at.k];r.classList.add('now');
+  if(old.length!==2){off();r.insertAdjacentHTML('beforeend',nowMark(at.pc));return}
+  /* the same two marks step on: nothing on the page is made anew each minute */
+  old.forEach(function(e){e.style.setProperty('--at',at.pc+'%');if(e.parentNode!==r)r.appendChild(e)});
+  old[0].textContent=hmOf(minsNow());
 }
 if(typeof document!=='undefined'){
   const tick=function(){nowPaint();setTimeout(tick,60000-Date.now()%60000+50)};
