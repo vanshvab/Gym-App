@@ -189,7 +189,7 @@ strings('supp',{
   'pick.add':['Add','Додати'], 'pick.remove':['Remove','Прибрати'], 'pick.own':['My own','Своє'], 'pick.delete':['Delete','Видалити'],
   'pick.remind':['Reminders','Нагадування'],
   'pick.remindNote':['“Before training” and “before bed” times follow these hours. On your phone — when notifications are on.','Час «до тренування» і «перед сном» рахується від цих годин. На телефон — коли ввімкнені сповіщення.'],
-  'drop.title':['Delete «{name}»?','Видалити «{name}»?'],
+  'drop.title':['Delete “{name}”?','Видалити «{name}»?'],
   'drop.body':['Past marks will also leave the patterns.','Позначки за минулі дні теж зникнуть із закономірностей.'],
   'fact.dose':['Dose','Доза'], 'fact.ideal':['Ideal time','Ідеальний час'], 'fact.effect':['Effect','Ефект'],
   'fact.acute':['same day','того ж дня'], 'fact.chronic':['over weeks','за тижні'], 'about.back':['Back','Назад'],
@@ -201,8 +201,7 @@ strings('supp',{
   'pat.lead':['Your own days with and without it. A correlation, not proof: many things change at once. Sleep needs the “How was the day” answers after workouts.','Порівняння твоїх же днів із добавкою і без неї. Це кореляція, а не доказ: багато що міняється водночас. Для сну потрібні відповіді «Як день» після тренувань.'],
   'pat.count':['Taken {yes} · skipped {no} in 90 days','Прийнято {yes} · пропущено {no} за 90 днів'],
   'pat.none':['No marks yet.','Ще нема позначок.'],
-  /* the double full stop is what the screen has shown until now, kept so the move changes no text; reported to fix */
-  'pat.weeksWait':['Works over weeks: I\'ll compare the 4 weeks before you started with the time since, once there are 3 weeks of marks..','Діє тижнями: порівняю 4 тижні до початку з часом відтоді, коли набереться 3 тижні позначок..'],
+  'pat.weeksWait':['Works over weeks: I\'ll compare the 4 weeks before you started with the time since, once there are 3 weeks of marks.','Діє тижнями: порівняю 4 тижні до початку з часом відтоді, коли набереться 3 тижні позначок.'],
   'pat.few':['Too few days to compare.','Замало днів для порівняння.'],
   'pat.fewN':['Too few days to compare ({w} / {o}; need at least {min}).','Замало днів для порівняння ({w} / {o}; треба від {min}).'],
   'pat.since':['Since','Відтоді'], 'pat.with':['With it','З ним'], 'pat.before':['Before','До того'], 'pat.without':['Without it','Без нього'],
