@@ -3,6 +3,15 @@
 strings('profile',{
   /* the ready avatars: what VoiceOver says for each, and when one could not be loaded */
   avaOwn: ['Upload your photo', 'Завантажити своє фото'],
+  avaMine: ['Your photos', 'Твої фото'],
+  avaMineN: ['Your photo {n}', 'Твоє фото {n}'],
+  avaMineDel: ['Delete photo {n}', 'Видалити фото {n}'],
+  avaDelQ: ['Delete this photo?', 'Видалити це фото?'],
+  avaDelTx: ['It will be gone from your photos on all your devices.', 'Воно зникне з твоїх фото на всіх твоїх пристроях.'],
+  avaDelNow: ['It is your profile photo now. It will be gone from your profile and from your photos on all your devices.', 'Зараз це фото твого профілю. Воно зникне з профілю й з твоїх фото на всіх твоїх пристроях.'],
+  avaDelOk: ['Delete', 'Видалити'],
+  avaOffTx: ['Your initials will be there instead. The photo stays among your photos.', 'Замість нього будуть ініціали. Саме фото лишиться серед твоїх.'],
+  avaFull: ['You can keep up to {n} photos. Delete one to add another.', 'Можна зберігати до {n} фото. Видали одне, щоб додати інше.'],
   avaSet: ['Ready avatars', 'Готові аватарки'],
   avaFail: ['The avatar did not load. Check your connection.', 'Аватарка не завантажилась. Перевір інтернет.'],
   'ava.lion': ['Lion with a mouthguard', 'Лев у капі'],
