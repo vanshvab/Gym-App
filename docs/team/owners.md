@@ -202,6 +202,9 @@ endurance   public/js/domain/ble*.js
 endurance   public/js/domain/endur-stats.js
 endurance   public/js/domain/cardio-rest.js
 endurance   public/js/domain/sport-map.js
+endurance   public/js/domain/summits.js
+endurance   public/js/domain/routes.js
+endurance   public/js/ui/route-map.js
 endurance   public/js/domain/activities.js
 
 brains      public/js/domain/learn*.js

@@ -1,3 +1,16 @@
+# Endurance — handoff (22 Dec 2026, run, hikes and routes)
+
+Plan: `docs/team/specs/run-hike-routes.md`. In code, on no screen: `domain/summits.js` (mountains from a track),
+`domain/routes.js` (one route record, GPX), `ui/route-map.js` (drawn map and height profile), `data/summits-no.json`
+(GeoNames, CC BY 4.0, rebuilt by `docs/redesign/summits-data.py`). Tests: `summits.test.js`, `routes.test.js`.
+
+Next, in order: Ivan's answer on the four pictures; privacy text and consent; `lat`/`lon` in the readers of PR 415;
+then "My peaks" with storage (record kinds in the spec, section 4). Before a source is used, open its licence page:
+Kartverket, OSM and Garmin pages were closed to the machine this was written on.
+Not done: a GPX file opened on a real watch; hills and cliffs in the mountain list.
+
+---
+
 # Endurance — handoff (15 Dec 2026, wave 2 / health)
 
 Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 Dec: «Перевір всі правила

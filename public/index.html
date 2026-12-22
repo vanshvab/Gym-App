@@ -5455,6 +5455,29 @@ html:has(.appbar.hasseg){scroll-padding-top:calc(var(--abh) + var(--sbar))}
 html:has(.appbar.haspin){scroll-padding-top:calc(var(--abh) + var(--sp-2) + var(--prow))}
 html:has(.appbar.hasseg.haspin){scroll-padding-top:calc(var(--abh) + var(--sbar) + var(--prow))}
 html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--sbar))}
+/* a route on a map and its heights (ui/route-map.js): grey ground, water in its own hue, the route in the sport's */
+.rm{margin:0;position:relative;overflow:hidden;border-radius:var(--r);background:var(--tile)}
+.rm>svg,.rm-h{display:block;width:100%;height:auto}
+.rm-field{fill:color-mix(in srgb,var(--fg) 4%,transparent)}
+.rm-wood{fill:color-mix(in srgb,var(--fg) 7%,transparent)}
+.rm-water{fill:color-mix(in srgb,var(--water) 24%,var(--tile))}
+.rm :is(.rm-road,.rm-path,.rm-river,.rm-case,.rm-line,.rm-scale),.rm-h .rm-line{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.rm-river{stroke:color-mix(in srgb,var(--water) 40%,var(--tile));stroke-width:2}
+.rm-road{stroke:color-mix(in srgb,var(--fg) 16%,var(--tile));stroke-width:3}
+.rm-path{stroke:color-mix(in srgb,var(--fg) 26%,var(--tile));stroke-width:1.5;stroke-dasharray:1 4}
+.rm-case{stroke:var(--tile);stroke-width:9}
+.rm-line{stroke:var(--sport,var(--acc));stroke-width:5}.rm-line.thin{stroke-width:2.5}
+.rm-fill{fill:color-mix(in srgb,var(--sport,var(--acc)) 16%,transparent)}
+.rm-end{fill:var(--fg);stroke:var(--tile);stroke-width:3}
+.rm-top{fill:var(--fg)}
+.rm text,.rm-h text{font-family:var(--font-ui)}
+.rm :is(.rm-name,.rm-sc){paint-order:stroke;stroke:var(--tile);stroke-width:4px;stroke-linejoin:round}
+.rm-name{font-size:14px;font-weight:600;text-anchor:middle;fill:var(--fg)}
+.rm-sub{font-size:12px;font-weight:500;fill:var(--fg-2)}
+.rm-place{font-size:12px;text-anchor:middle;fill:var(--fg-2)}
+.rm-sc{font-size:12px;fill:var(--fg-2)}.rm-sc.end{text-anchor:end}
+.rm-scale{stroke:var(--fg-2);stroke-width:2}
+.rm-by{position:absolute;right:0;bottom:0;padding:2px var(--sp-2);border-radius:var(--r-sm) 0 0 0;font-size:11px;line-height:16px;color:var(--fg-2);background:var(--tile)}
 /* the new design's own pieces (ui/screen-health.js, ui/screen-sport.js) */
 .endname{margin:var(--sp-1) 0 0;font-size:var(--fs-xl);line-height:1.15}
 .hero .endname + .tiny{margin-top:var(--sp-1)}
@@ -6292,6 +6315,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/rcv.js"></script>
 <script src="js/data/strings/ready.js"></script>
 <script src="js/data/strings/recap.js"></script>
+<script src="js/data/strings/route.js"></script>
 <script src="js/data/strings/sedit.js"></script>
 <script src="js/data/strings/share.js"></script>
 <script src="js/data/strings/smode.js"></script>
@@ -6367,6 +6391,8 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/day.js"></script>
 <script src="js/data/tz-country.js"></script>
 <script src="js/domain/geo.js"></script>
+<script src="js/domain/summits.js"></script>
+<script src="js/domain/routes.js"></script>
 <script src="js/domain/activities.js"></script>
 <script src="js/domain/endur-stats.js"></script>
 <script src="js/domain/sport-modes.js"></script>
@@ -6458,6 +6484,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/body-male.js"></script>
 <script src="js/data/body-female.js"></script>
 <script src="js/ui/charts.js"></script>
+<script src="js/ui/route-map.js"></script>
 <script src="js/data/body-plate.js"></script>
 <script src="js/ui/body-plate.js"></script>
 <script src="js/ui/body.js"></script>
