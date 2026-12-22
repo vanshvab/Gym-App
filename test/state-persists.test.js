@@ -40,6 +40,17 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))
 const SNOW=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'))
   .acts.filter(a=>a.type==='snowboard'||a.type==='ski');
 const CONTROLS=[
+  /* Food › Analytics, a tile opened (ui/screen-food-an.js, Ivan 22 Dec): how far back each chart looks, tapped on its switch.
+     First, because the check-in row below empties the weigh-ins for every row after it, and without them there is no
+     chart and so no switch to press. */
+  {name:'Food: the weight trend set to 90 days, and the pace to 4 weeks',
+   do:"TAB='food';NAV=[];render();go('foodAn',{k:'trend'});document.querySelectorAll('#seg-foodan [role=tab]')[1].click();NAV=[];go('foodAn',{k:'goal'});document.querySelectorAll('#seg-foodan [role=tab]')[0].click()",
+   read:"({t:viewOf('foodan.trend',''),g:viewOf('foodan.goal',''),r:[anPer('trend'),anPer('goal')]})",
+   also:x=>is(x,{t:'90',g:'4',r:[90,4]},'the periods were not kept')},
+  {name:'Food: expenditure and the energy balance set to 14 and 90 days',
+   do:"anPerSet('exp','14');anPerSet('bal','90')",
+   read:"[anPer('exp'),anPer('bal')]",
+   also:x=>is(x,[14,90],'the periods were not kept')},
   {name:'the weight, put off in the check-in (Ivan, 22 Dec: every item can be skipped)',
    do:"ST.profile.bw=[];go('checkin');document.querySelector('[data-ck=\"weight\"] .k-btn.ghost').click()",
    read:"({v:ST.settings.ckSkipW,due:ckItems()[0].due,skipped:ckItems()[0].skipped})",
@@ -434,15 +445,6 @@ const CONTROLS=[
    do:"dashWkMode('left')",
    read:"WGMODE()",
    also:v=>{if(v!=='left')throw new Error('what is left is not what came back: '+v)}},
-  /* Food › Analytics, a tile opened (ui/screen-food-an.js, Ivan 22 Dec): how far back each chart looks, tapped on its switch */
-  {name:'Food: the weight trend set to 90 days, and the pace to 4 weeks',
-   do:"TAB='food';NAV=[];render();go('foodAn',{k:'trend'});document.querySelectorAll('#seg-foodan [role=tab]')[1].click();NAV=[];go('foodAn',{k:'goal'});document.querySelectorAll('#seg-foodan [role=tab]')[0].click()",
-   read:"({t:viewOf('foodan.trend',''),g:viewOf('foodan.goal',''),r:[anPer('trend'),anPer('goal')]})",
-   also:x=>is(x,{t:'90',g:'4',r:[90,4]},'the periods were not kept')},
-  {name:'Food: expenditure and the energy balance set to 14 and 90 days',
-   do:"anPerSet('exp','14');anPerSet('bal','90')",
-   read:"[anPer('exp'),anPer('bal')]",
-   also:x=>is(x,[14,90],'the periods were not kept')},
   {name:'Food: the week report Day by day opened',
    do:"TAB='food';NAV=[];FDAY=null;render();const d=document.querySelector('#fd_week details.wrdet');if(d){d.open=true;wrDetToggle(d)}else wrDetToggle({open:true})",
    read:"viewOf('food.wrDet','0')",
