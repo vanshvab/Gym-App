@@ -47,8 +47,8 @@ const FED="ST.food.log=[];for(var i=1;i<=40;i++){var d=addDays(today(),-i);ST.fo
     /* the toast after accepting a check-in under hand-set targets */
     setManualTargets({kcal:2500,p:180,c:300,f:60});
     let said=null; const keep=toast; toast=function(m){said=m};
-    checkInSheet(); o.had=!!CK; o.kcalOffered=CK&&CK.kcal;
-    checkInAccept(); toast=keep;
+    NAV=[]; weekAnOpen(); o.had=!!CK; o.kcalOffered=CK&&CK.kcal;
+    checkInAccept(); toast=keep; o.left=NAV.length;
     o.said=said; o.goal=ST.food.goals.kcal;
     o.want=t('food.ciKeptMine'); o.wrong=t('food.ciUpdated');
     return o;

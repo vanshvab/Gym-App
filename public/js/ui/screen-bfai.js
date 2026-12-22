@@ -464,6 +464,6 @@ function rcCheckBlock(c){
 function rcCkKeep(){skipCheckIn()}
 function rcCkWait(){
   const d=addDays(today(),DIET.LOOP.minDays);
-  declineCheckIn(CK); CK=null; closeSheet();
-  toast(t('body.rcWaitToast',{date:fmtD(d)})); render();
+  declineCheckIn(CK); weekAnLeave();
+  toast(t('body.rcWaitToast',{date:fmtD(d)}));
 }

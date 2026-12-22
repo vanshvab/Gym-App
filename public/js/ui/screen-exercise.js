@@ -504,7 +504,7 @@ const fltCur=()=>FLTOPEN.kind==='m'?FLTOPEN.m:FLTOPEN.eq;
 /* The picture of a tile: the body with these muscles lit, or the equipment
    drawn in the same three tones. */
 /* The close-up of a muscle tile is a group's by its key, one muscle's as '=biceps' (data/body-figure.js). */
-const fltPic=(kind,keys,art,near,one)=>kind==='m'?(near?musFigureNear:musFigure)(keys,(one?'=':'')+art):eqArt(art);
+const fltPic=(kind,keys,art,near,one)=>kind==='m'?(near?musFigureNear:musFigure)(keys,(one?'=':'')+art):eqFilterPic(art);
 function fltTileHTML(fn,v,label,pic){
   return'<button type="button" class="flttile" data-v="'+esc(v)+'" onclick="'+fn+'(this.dataset.v)">'+
     '<span class="fltfig">'+pic+'</span><span class="fltok" aria-hidden="true">'+icon('check',11,0,1)+'</span>'+

@@ -78,11 +78,13 @@ const countOf=(p,ctx)=>p.value(ctx==='ex'
           const w=im.width*100/z[0],h=im.height*100/z[1],c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
           g.drawImage(im,(im.width-w)*q[0]/100,(im.height-h)*q[1]/100,w,h,0,0,w,h);
           const d=g.getImageData(0,0,w,h).data;let n=0;for(let k=0;k<d.length;k+=4)if(d[k+3]>200&&d[k+2]-d[k+1]>35)n++;return n/(d.length/4)>0.04}});
-      await t(tag+'every tile has a picture, and the equipment is drawn in the body map\'s three tones',async()=>{
+      await t(tag+'every tile has a picture: a drawing in the body map\'s three tones, or the thing itself (stationPic, Ivan, 22 Dec: «Да, публікуємо всі»)',async()=>{
         for(const kind of ['m','eq']){
           for(const v of ['',...(kind==='m'?GROUPS_M:GROUPS_EQ)]){
             await P.page.evaluate(a=>{fltOpen(a.c,a.k);fltBack();if(a.v)fltTile(a.v);if(!document.querySelector('#scrim'))fltOpen(a.c,a.k)},{c:ctx,k:kind,v});
             const bad=await P.page.evaluate(()=>[...document.querySelectorAll('#scrim .flttile')].filter(b=>{
+              const img=[...b.querySelectorAll('.fltfig .stpic img')].map(m=>m.getAttribute('src'));
+              if(img.length)return!/^\/img\/eq\/gym\/([a-z]+)\.webp \/img\/eq\/gym\/\1-l\.webp$/.test(img.join(' '));
               const pic=b.querySelector('.fltfig .bpl-p');if(pic)return!window.__lit(pic);
               const svg=b.querySelector('.fltfig svg');if(!svg)return true;
               const fills=[...svg.querySelectorAll('[fill],[stroke]')].map(e=>(e.getAttribute('fill')||'')+(e.getAttribute('stroke')||''));

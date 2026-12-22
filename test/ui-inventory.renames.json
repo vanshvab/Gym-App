@@ -1,4 +1,6 @@
 [
+  {"from": "nd-food-strategy|button|#/#", "to": "strategyWeek|button|#", "allowed": "дозвіл Івана, 2026-12-22", "why": "the check-in shortcut tile (n/7 days) became the card «Week analysis» at the top of Strategy, with the days left in words; Ivan said yes to the picture where the card replaces it: «Це статистика, це має бути частина стратегії»"},
+  {"from": "strategy|button|#/#", "to": "strategyWeek|button|#", "allowed": "дозвіл Івана, 2026-12-22", "why": "the check-in shortcut tile (n/7 days) became the card «Week analysis» at the top of Strategy, with the days left in words; Ivan said yes to the picture where the card replaces it: «Це статистика, це має бути частина стратегії»"},
  {"from":"foodSearch|button|Eggs","to":"foodSearch|button|Dairy & eggs","allowed":"дозвіл Івана, 2026-12-22",
   "why":"eggs are no group of their own: Ivan, 22 Dec: «яйця може не треба додавати, може його закинути в якусь наявну категорію… там тільки яйця»; every egg food stands first in Dairy & eggs"},
  {"from":"foodSearch|button|Dairy","to":"foodSearch|button|Dairy & eggs","allowed":"дозвіл Івана, 2026-12-22",
