@@ -3354,6 +3354,125 @@
   "block": "ex",
   "view": "як є"
  },
+ "finish fb skipped|button|Answer": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|button|Skip": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|slider|Back: Load": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|slider|Back: Pump": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|slider|Back: Soreness": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|slider|Biceps: Load": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|slider|Biceps: Pump": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|slider|Biceps: Soreness": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|slider|Chest: Load": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|slider|Chest: Pump": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|slider|Chest: Soreness": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|slider|Front delts: Load": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|slider|Front delts: Pump": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|slider|Front delts: Soreness": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|slider|Triceps: Load": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|slider|Triceps: Pump": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|slider|Triceps: Soreness": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
  "food-caffeine|button|Add Coffee, # mg of caffeine": {
   "tab": "food",
   "mode": "log",
@@ -12664,6 +12783,90 @@
   "block": "import",
   "view": "як є"
  },
+ "sheet:joints|button|Close": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "jpSheet",
+  "block": "joints",
+  "view": "новий"
+ },
+ "sheet:joints|button|Done": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "jpSheet",
+  "block": "joints",
+  "view": "новий"
+ },
+ "sheet:joints|button|Elbow": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "jpSheet",
+  "block": "joints",
+  "view": "новий"
+ },
+ "sheet:joints|button|Hip": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "jpSheet",
+  "block": "joints",
+  "view": "новий"
+ },
+ "sheet:joints|button|Knee": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "jpSheet",
+  "block": "joints",
+  "view": "новий"
+ },
+ "sheet:joints|button|Lower back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "jpSheet",
+  "block": "joints",
+  "view": "новий"
+ },
+ "sheet:joints|button|Shoulder": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "jpSheet",
+  "block": "joints",
+  "view": "новий"
+ },
+ "sheet:joints|button|Skip": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "jpSheet",
+  "block": "joints",
+  "view": "новий"
+ },
+ "sheet:joints|button|Wrist": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "jpSheet",
+  "block": "joints",
+  "view": "новий"
+ },
+ "sheet:joints|tab|A bit": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "jpSheet",
+  "block": "joints",
+  "view": "новий"
+ },
+ "sheet:joints|tab|It hurt": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "jpSheet",
+  "block": "joints",
+  "view": "новий"
+ },
+ "sheet:joints|tab|No": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "jpSheet",
+  "block": "joints",
+  "view": "новий"
+ },
  "sheet:label camera|button|Capture label": {
   "tab": "food",
   "mode": "log",
@@ -12810,6 +13013,34 @@
   "screen": "newFoodSheet",
   "block": "new food",
   "view": "як є"
+ },
+ "sheet:next week|button|Close": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "fbkResSheet",
+  "block": "next week",
+  "view": "новий"
+ },
+ "sheet:next week|button|Done": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "fbkResSheet",
+  "block": "next week",
+  "view": "новий"
+ },
+ "sheet:next week|tab|Keep": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "fbkResSheet",
+  "block": "next week",
+  "view": "новий"
+ },
+ "sheet:next week|tab|Replace": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "fbkResSheet",
+  "block": "next week",
+  "view": "новий"
  },
  "sheet:partial days|button|Close": {
   "tab": "me",
