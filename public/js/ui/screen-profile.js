@@ -499,7 +499,7 @@ function viewSetId(keep){
   const nm=ST.profile.name||'', ini=nm.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'O';
   setTimeout(idWire,0);
   return uiScreen({title:t('profile.id'),body:'<div class="setpage">'+
-    '<div class="avaedit">'+avaHtml('meava',ini)+'<button class="avalink" onclick="avaTap()">'+esc(tr(ST.profile.avatar?'Змінити фото':'Додати фото'))+'</button></div>'+
+    '<div class="avaedit">'+avaHtml('meava',ini)+'<button class="avalink" onclick="avaTap()">'+icon('camera',18)+esc(tr(ST.profile.avatar?'Змінити фото':'Додати фото'))+'</button></div>'+
     /* where the photo stands with friends: checking, waiting for review, not shown (data/avatars.js) */
     '<div id="avamod" aria-live="polite">'+(typeof avaModLine==='function'?avaModLine():'')+'</div>'+
     meIdentity(keep)+
@@ -1126,12 +1126,40 @@ function avaHtml(cls,ini,edit){
   if(!edit)return '<span class="'+c+'">'+inner+'</span>';
   return '<button class="'+c+'" aria-label="'+esc(tr('Фото профілю'))+'" onclick="event.stopPropagation();avaTap()">'+inner+'</button>';
 }
+/* The sheet behind the photo: your own picture first, then the animals drawn for the app
+   (Ivan, 22 Dec: «оце прям прикольно»). A chosen animal becomes the profile photo itself, so the
+   sync, the backup and friends treat it as any other. */
+const AVA_SET={
+  mouse:'profile.ava.mouse',lion:'profile.ava.lion',panda:'profile.ava.panda',raccoon:'profile.ava.raccoon',giraffe:'profile.ava.giraffe',
+  hippo:'profile.ava.hippo',bear:'profile.ava.bear',croc:'profile.ava.croc',cat:'profile.ava.cat',goose:'profile.ava.goose',
+  sloth:'profile.ava.sloth',frog:'profile.ava.frog',octopus:'profile.ava.octopus',owl:'profile.ava.owl',llama:'profile.ava.llama',
+  koala:'profile.ava.koala',eagle:'profile.ava.eagle',hedgehog:'profile.ava.hedgehog',meerkat:'profile.ava.meerkat',
+  donkey:'profile.ava.donkey',wolf:'profile.ava.wolf',kangaroo:'profile.ava.kangaroo',elephant:'profile.ava.elephant',goat:'profile.ava.goat',
+  rhino:'profile.ava.rhino',cow:'profile.ava.cow',camel:'profile.ava.camel',trex:'profile.ava.trex',fox:'profile.ava.fox',
+  horse:'profile.ava.horse',snake:'profile.ava.snake',swan:'profile.ava.swan',walrus:'profile.ava.walrus',gorilla:'profile.ava.gorilla',
+  moose:'profile.ava.moose',shark:'profile.ava.shark',beaver:'profile.ava.beaver',penguin:'profile.ava.penguin',rabbit:'profile.ava.rabbit',
+  squirrel:'profile.ava.squirrel',husky:'profile.ava.husky',ostrich:'profile.ava.ostrich',pelican:'profile.ava.pelican',hamster:'profile.ava.hamster',
+  tortoise:'profile.ava.tortoise',mole:'profile.ava.mole',polarbear:'profile.ava.polarbear',crab:'profile.ava.crab',orca:'profile.ava.orca',
+  whale:'profile.ava.whale',ram:'profile.ava.ram',labrador:'profile.ava.labrador',snail:'profile.ava.snail',gull:'profile.ava.gull',
+  ant:'profile.ava.ant',zebra:'profile.ava.zebra'};
 function avaTap(){
-  if(!ST.profile.avatar)return avaPick();
-  sheet('<h3>'+esc(tr('Фото профілю'))+'</h3><div class="menu">'+
-    '<button onclick="avaPick()"><span>'+esc(tr('Нове фото профілю'))+'</span></button>'+
-    '<button onclick="avaDrop()"><span style="color:var(--bad)">'+esc(tr('Прибрати поточне фото'))+'</span></button></div>'+
-    '<button class="btn block" style="margin-top:12px" onclick="idSheet()">'+esc(tr('Скасувати'))+'</button>');
+  const has=!!ST.profile.avatar;
+  sheet('<h3>'+esc(tr('Фото профілю'))+'</h3>'+
+    '<button class="btn block primary avaown" onclick="avaPick()">'+icon('camera',22)+'<span>'+esc(t('profile.avaOwn'))+'</span></button>'+
+    '<div class="avaset" role="group" aria-label="'+esc(t('profile.avaSet'))+'">'+Object.keys(AVA_SET).map(function(k){
+      return'<button aria-label="'+esc(t(AVA_SET[k]))+'" onclick="avaChoose(\''+k+'\')"><img src="/img/ava/'+k+'.jpg" alt="" width="256" height="256"></button>'}).join('')+'</div>'+
+    '<button class="btn block" style="margin-top:12px" onclick="idSheet()">'+esc(tr('Скасувати'))+'</button>'+
+    (has?'<button class="btn block ghost danger" style="margin-top:8px" onclick="avaDrop()">'+esc(tr('Прибрати поточне фото'))+'</button>':''));
+}
+async function avaChoose(k){
+  if(!AVA_SET[k])return;
+  try{
+    const r=await fetch('/img/ava/'+k+'.jpg'); if(!r.ok)throw new Error('ava '+r.status);
+    const b=await r.blob();
+    const url=await new Promise(function(done,no){const f=new FileReader();f.onload=function(){done(f.result)};f.onerror=no;f.readAsDataURL(b)});
+    ST.profile.avatar=String(url).replace(/^data:[^;,]*/,'data:image/jpeg'); save(); idSheet(); renderBg();
+    if(typeof avaPush==='function')avaPush();
+  }catch(e){toast(t('profile.avaFail'),{kind:'warn'})}
 }
 function avaDrop(){
   confirmSheet(tr('Прибрати фото?'),tr('Замість нього знову будуть ініціали.'),tr('Прибрати'),function(){ST.profile.avatar=null;save();render();idSheet();if(typeof avaPush==='function')avaPush()});
