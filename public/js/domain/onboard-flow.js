@@ -119,7 +119,7 @@ function obMobilityOf(v,per){const L=obMobList(v);if(!L.length||!(per>0))return 
 let OB_FITS=null; const obUseFits=fn=>{OB_FITS=fn};
 function obFocusList(v,per){
   const raw=Array.isArray(v)?v:(v?[v]:[]), list=raw.filter((k,i)=>OB_FOCUS.indexOf(k)>=0&&raw.indexOf(k)===i).slice(0,OB_FOCUS_MAX);
-  if(list.length===2&&OB_FITS&&!OB_FITS(list,per))return list.slice(0,1);
+  while(list.length&&OB_FITS&&!OB_FITS(list,per))list.pop();
   return list;
 }
 /* What tapping zone `k` does to the list: off if it was on; on if there is room and the pair fits; otherwise nothing,
@@ -128,7 +128,7 @@ function obFocusTap(v,k,per){
   const list=obFocusList(v,per), i=list.indexOf(k);
   if(i>=0)return{list:list.filter(x=>x!==k),why:null};
   if(list.length>=OB_FOCUS_MAX)return{list,why:'max'};
-  if(list.length===1&&OB_FITS&&!OB_FITS([list[0],k],per))return{list,why:'fit'};
+  if(OB_FITS&&!OB_FITS(list.concat([k]),per))return{list,why:'fit'};
   return{list:list.concat([k]),why:null};
 }
 function obProgram(a,days){

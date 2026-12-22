@@ -269,7 +269,7 @@ function radarRows(a,mode){
   if(open)h+='<div class="rdrdet">'+a.parts.map(function(x){
     return'<p class="rdrmus"><b>'+esc(mnIn(x.k))+'</b> <span class="num">'+esc(t('dist.ofRange',{v:x.n,lo:x.mev,hi:x.mrv}))+'</span>'+
       (x.ind>0?' <span class="k-sub">'+esc(t('dist.indirect',{v:x.ind}))+'</span>':'')+
-      '<span class="rdradv">'+esc(tr(vcAdvice(x.k,x.n,x.ind,x.hip)))+'</span></p>';
+      '<span class="rdradv">'+esc(tr(vcAdvice(x.k,x.n,x.ind,x.hip,ST.mesos.find(function(o){return o.active}))))+'</span></p>';
   }).join('')+'</div>';
   return h;
 }

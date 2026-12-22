@@ -100,16 +100,15 @@ function obnSkipAll(){const o=onboard();o.skipAll=true;o.done=true;save();render
      · the week: the weekdays that hold a session become the training days of My day (dayEdit, stamped);
      · the program: obProgram's id, focus and days a week, adapted to the place (fixPlan, avoid.js) and fitted to the
        minutes the card's "per session" was counted from (pr.mins, programFit) — the library's own start (progSeed) — and run as a block (startPlan, the run
-       screen's "Мезоцикл"). programs.js writes one focus zone, so the first zone chosen leads;
+       screen's "Мезоцикл"). Every zone on the card is in the plan (obnBuild), or the card did not take it;
      · the diet phase: the one on the food card (startPhase), journalled as onboarding's (phaseNote). A goal that
        was skipped decided nothing, so no phase is started for it. */
 function obnStart(){
   const a=obnA(), pl=obPlan(a,obnToday()), pr=pl.program;
   if(pl.week)dayEdit().train.days=pl.week.days.map((L,d)=>L.length?d:-1).filter(d=>d>=0);
   if(pr){
-    const f=pr.focus[0]||null, src=progSource(pr.id,f,pr.per);
-    const fit=programFit(fixPlan(programDays(pr.id,f,pr.per)).days,pr.mins||0);
-    startPlan({name:programName(pr.id,f),days:fit.days,kind:'library',tpl:pr.id,focus:src.focus});
+    const b=obnBuild(pr.id,pr.focus,pr.per,pr.mins);
+    startPlan(Object.assign({name:b.name,days:b.days,kind:'library',tpl:pr.id,focus:b.focus},b.prio?{prio:Object.assign({},b.prio,{at:stampAt()})}:{}));
   }
   if(a.goal){const r=startPhase({kind:pl.food.phase,start:obnToday()});phaseNote('onboard',r.phase,{note:'goal '+a.goal})}
   onboard().done=true;onboard().at='done';save();NAV=[];render();window.scrollTo(0,0);
@@ -329,10 +328,31 @@ function obnBody(){
 }
 
 /* ---------- the plan ---------- */
+/* The plan that would start with these zones, and whether they fit it (domain/plan-prio.js prioProgram). The same
+   build answers the chips, the title and Start, so none of them can say something the others do not. */
+let OBN_BUILT={};
+function obnBuild(id,zones,per,mins){
+  const key=JSON.stringify([id,zones,per,mins||0,Object.assign({},ST.profile,{focus:0}),ST.injuries||0,ST.learn&&ST.learn.dec||0,(ST.sessions||[]).length]);
+  if(!OBN_BUILT[key]){if(Object.keys(OBN_BUILT).length>80)OBN_BUILT={};OBN_BUILT[key]=prioProgram(id,zones,per,mins||0)}
+  return OBN_BUILT[key];
+}
+/* The program this person is on with no zone picked: what a zone is laid over. */
+const obnBare=per=>obProgram(Object.assign({},obnA(),{focus:[]}),per);
+function obnFits(zones,per){
+  const p=obnBare(per);
+  return !p||!p.focusable||!zones.length?{ok:true,why:''}:obnBuild(p.id,zones,p.per,p.mins);
+}
+obUseFits((zones,per)=>obnFits(zones,per).ok);
+/* Why a zone was not taken, in the person's own days and minutes. */
+function obnFitText(zones,per){
+  const p=obnBare(per), r=obnFits(zones,per), one=zones.length<2;
+  return r.why==='mins'?t(one?'obn.focusMinsOne':'obn.focusMins',{n:p.per,m:p.mins}):t(one?'obn.focusFitOne':'obn.focusFit');
+}
 function obnFocusTap(k){
   const pl=obPlan(obnA(),obnToday()), per=pl.program?pl.program.per:3;
   if(!k){ST.profile.focus=[];OBN_FWHY=null;save();render();return}
-  const r=obFocusTap(obnA().focus,k,per);OBN_FWHY=r.why;ST.profile.focus=r.list;save();render();
+  const r=obFocusTap(obnA().focus,k,per);
+  OBN_FWHY=r.why==='fit'?{fit:obnFitText(r.list.concat([k]),per)}:r.why;ST.profile.focus=r.list;save();render();
 }
 let OBN_FWHY=null;                   // why the last tap on a zone did nothing: shown once, under the chips
 function obnMobTap(k){ST.profile.mobility=obMobTap(obnA().mobility,k||'');save();render()}
@@ -390,12 +410,14 @@ function obnPlan(){
       kv.map(x=>uiRow({raw:true,label:esc(t(x[0])),value:x[1]})).join('');
     if(pr.why==='nothing')h+='<p class="obn-pad obn-note">'+esc(t('obn.nothingBack'))+'</p>';
     if(pr.focusable){
-      const L=pr.focus, off=k=>L.indexOf(k)<0&&(L.length>=OB_FOCUS_MAX||(L.length===1&&!!obFocusTap(L,k,pr.per).why));
+      const L=pr.focus, off=k=>L.indexOf(k)<0&&(L.length>=OB_FOCUS_MAX||!!obFocusTap(L,k,pr.per).why);
+      /* zones picked before, that the days or minutes chosen since cannot hold */
+      const lost=(Array.isArray(a.focus)?a.focus:[]).filter(z=>OB_FOCUS.indexOf(z)>=0&&L.indexOf(z)<0), say=OBN_FWHY?(OBN_FWHY.fit||t('obn.focusMax')):lost.length?obnFitText(L.concat([lost[0]]),pr.per):'';
       h+='<div class="obn-pad k-stack"><div class="obn-sechead"><span class="k-sec">'+esc(t('obn.focus'))+obnInfo(t('obn.focus'),'focus')+'</span><span class="k-value">'+esc(t('obn.focusHint'))+'</span></div>'+
         '<div class="k-chips" role="group" aria-label="'+esc(t('obn.focus'))+'">'+
         '<button type="button" class="k-chip'+(L.length?'':' on')+'" aria-pressed="'+!L.length+'" onclick="obnFocusTap(\'\')">'+esc(t('obn.focusNone'))+'</button>'+
         OB_FOCUS.map(z=>'<button type="button" class="k-chip'+(L.indexOf(z)>=0?' on':'')+(off(z)?' obn-dim':'')+'" aria-pressed="'+(L.indexOf(z)>=0)+'" onclick="obnFocusTap(\''+z+'\')">'+esc(obnT('obn.fz_'+z))+'</button>').join('')+'</div>'+
-        (OBN_FWHY?'<p class="obn-note" role="status">'+esc(t(OBN_FWHY==='max'?'obn.focusMax':'obn.focusFit'))+'</p>':'')+'</div>';
+        (say?'<p class="obn-note" role="status">'+esc(say)+'</p>':'')+'</div>';
     }
     const mob=obMobList(a.mobility);
     h+='<div class="obn-pad k-stack"><div class="obn-sechead"><span class="k-sec">'+esc(t('obn.mob'))+obnInfo(t('obn.mob'),'mob')+'</span>'+

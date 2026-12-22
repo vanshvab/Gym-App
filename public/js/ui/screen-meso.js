@@ -125,7 +125,7 @@ function mbDerivedHtml(){
   const fc=rampForecast(MB.days);
   return'<div class="sectitle">Обʼєм 1-го тижня проти орієнтирів</div><div class="card">'+
     '<p class="tiny muted" style="margin:0 0 4px">Старт має лежати в зоні росту, між MEV і MAV.</p>'+
-    volChart(Object.fromEntries(fc.rows.map(r=>[r.k,r.start])),{},fc.rows.map(r=>r.k))+'</div>';
+    volChart(Object.fromEntries(fc.rows.map(r=>[r.k,r.start])),{},fc.rows.map(r=>r.k),{m:MB})+'</div>';
 }
 function mbDerived(){
   const d=$('#mb_derived');
@@ -415,7 +415,7 @@ function viewMesoEdit(p){
   });
   h+=(m.days.length<PLAN_DAY_MAX?'<button class="btn block primary" style="margin-top:16px" onclick="peAddDay()">+ '+esc(tr('Додати день'))+'</button>':'');
   const pv=plannedWeeklyVol(m,w),pi=plannedIndirect(m,w),ks=Object.keys(MUS).filter(k=>pv[k]);
-  h+='<div class="sectitle">Запланований обʼєм · '+(isDeload(m,w)?'розвантаження':'тиждень '+w)+'</div><div class="card">'+volChart(pv,pi,ks)+'</div>';
+  h+='<div class="sectitle">Запланований обʼєм · '+(isDeload(m,w)?'розвантаження':'тиждень '+w)+'</div><div class="card">'+volChart(pv,pi,ks,{m})+'</div>';
 
   if(!isDeload(m,w)&&!mesoFinished(m)){
     const fc=mesoForecast(m);
