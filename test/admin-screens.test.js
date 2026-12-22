@@ -19,6 +19,7 @@
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
 const { boot: probe } = require('./probe.js');
 const { boot: worker, ROOT } = require('./worker-harness.js');
+const crypto = require('crypto');
 
 let pass = 0, fail = 0;
 async function t(n, f) { try { await f(); console.log('PASS ' + n); pass++; } catch (e) { console.log('FAIL ' + n + ': ' + (e && e.message)); fail++; } }
@@ -40,7 +41,14 @@ function realState() {
 }
 
 (async () => {
-  const W = await worker();
+  /* Letters leave through the harness's network: the sign-in code is read off the subject, as Ivan reads it
+     off the notification (worker/index.js sendLetter → Resend). Nothing else is reachable. */
+  const letters = [];
+  const W = await worker({ env: { RESEND_API_KEY: 're_test', MAIL_FROM: 'OVERHUMAN <no-reply@overhuman.app>' }, net: async (url, init) => {
+    if (String(url) !== 'https://api.resend.com/emails') throw new Error('network unavailable in tests');
+    letters.push(JSON.parse(init.body));
+    return new Response(JSON.stringify({ id: 'm' + letters.length }), { status: 200, headers: { 'content-type': 'application/json' } });
+  } });
   const owner = W.owner('ivan', 'Ivan');
   W.DB.db.prepare('UPDATE sessions SET created_at = ? WHERE user_id = ?').run(Date.now(), owner.id);
   const pia = W.user('pia', 'Pia');
@@ -51,17 +59,17 @@ function realState() {
   W.DB.db.prepare('INSERT INTO user_state_parts (user_id, part, data) VALUES (?, 0, ?)').run(pia.id, gz);
   const sessions = Object.keys(st.sessions).length;
 
-  const P = await probe({ lang: 'uk', seed: 'none' });
-  if (!P) { console.log('SKIP: playwright is not installed here'); process.exit(1); }
-  const pg = P.page;
-  /* Every /api/ request of the page is answered by the real Worker. */
-  await pg.route('**/api/**', async route => {
+  /* Every /api/ request of the page is answered by the real Worker, wired before the page opens (test/probe.js o.wire). */
+  const wire = page => page.route('**/api/**', async route => {
     const rq = route.request(), u = new URL(rq.url());
     const init = { method: rq.method(), headers: Object.fromEntries(Object.entries(rq.headers()).filter(([k]) => /^(authorization|content-type)$/i.test(k))) };
     if (!/^(GET|HEAD)$/.test(init.method)) init.body = rq.postData() || undefined;
     const res = await W.fetchRaw(new Request('https://overhuman.app' + u.pathname + u.search, init));
     await route.fulfill({ status: res.status, headers: Object.fromEntries(res.headers.entries()), body: Buffer.from(await res.arrayBuffer()) });
   });
+  const P = await probe({ lang: 'uk', seed: 'none', wire });
+  if (!P) { console.log('SKIP: playwright is not installed here'); process.exit(1); }
+  const pg = P.page;
   const signIn = who => pg.evaluate(w => { CL().token = w.token; CL().user = { id: w.id, handle: w.handle }; }, who);
   const open = async (js) => { await pg.evaluate(new Function(js)); await pg.waitForTimeout(600); await pg.evaluate(() => render()); await pg.waitForTimeout(150); };
   const adminRowThere = () => pg.evaluate(() => !!document.querySelector('.k-row[onclick="go(\'admin\')"]'));
@@ -131,12 +139,66 @@ function realState() {
     ok(!(await pg.evaluate(() => JSON.stringify(Object.assign({}, localStorage)))).includes('лист 21.12'), 'the note after a reload');
   });
 
-  await t('a session older than 12 hours shows "sign in again"', async () => {
+  const old = () => W.DB.db.prepare('UPDATE sessions SET created_at = ? WHERE user_id = ?').run(Date.now() - 13 * 36e5, owner.id);
+  const tiles = () => pg.evaluate(() => !!document.querySelector('.k-screen .k-tgrid'));
+  const asksCode = () => pg.evaluate(() => !!document.querySelector('.k-screen button[onclick="admCodeSend(this)"]'));
+
+  await t('a session older than 12 hours asks for a code, not a sign-out', async () => {
     await signIn(owner);
-    W.DB.db.prepare('UPDATE sessions SET created_at = ? WHERE user_id = ?').run(Date.now() - 13 * 36e5, owner.id);
+    old();
     await open("NAV=[];go('admin')");
-    ok(await pg.evaluate(() => !!document.querySelector('.k-screen button[onclick="signOutAsk()"]')), 'no "sign in again"');
-    W.DB.db.prepare('UPDATE sessions SET created_at = ? WHERE user_id = ?').run(Date.now(), owner.id);
+    ok(await asksCode(), 'no "Send code" on a stale session');
+    ok(!(await tiles()), 'tiles drawn on a stale session');
+    ok(!(await pg.evaluate(() => document.querySelector('.k-screen button[onclick="signOutAsk()"]'))), 'the owner is sent to a sign-out');
+  });
+
+  /* What Ivan saw, 21 Dec: «пише sign in again… sign out… sign in again. Це та сама інформація». The 404
+     of the old session was cached on the page, and so was "asked already": a new sign-in on the same page
+     still drew "sign in again". Put the cache back (no admAccount) and this fails. */
+  await t('after signing in again the admin panel opens instead of asking to sign in again', async () => {
+    old();
+    await open("NAV=[];go('admin')");
+    ok(await asksCode(), 'the stale state was not drawn first');
+    /* signed in again on the same page: a new session of the same account, made now */
+    const token = crypto.randomBytes(32).toString('hex');
+    W.DB.db.prepare('INSERT INTO sessions (token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)')
+      .run(crypto.createHash('sha256').update(token).digest('hex'), owner.id, Date.now(), Date.now() + 1e10);
+    await signIn({ token, id: owner.id, handle: owner.handle });
+    await open("NAV=[];go('admin')");
+    ok(await tiles(), 'the panel still asks to sign in again after a new sign-in');
+    ok(await pg.evaluate(() => ADM_OWNER && ADM_OWNER.until > Date.now()), 'the owner flag of the old session was kept');
+  });
+
+  await t('the code to his own address opens the panel in one step, on the same account, and ends the old session', async () => {
+    await signIn(owner);
+    old();
+    await open("NAV=[];go('admin')");
+    const before = await pg.evaluate(() => ({ tok: CL().token, id: CL().user.id }));
+    await pg.evaluate(() => document.querySelector('.k-screen button[onclick="admCodeSend(this)"]').click());
+    await pg.waitForFunction(() => NAV[NAV.length - 1].screen === 'adminCode', null, { timeout: 5000 });
+    is(letters.length && letters[letters.length - 1].to, [owner.handle + '@example.no'], 'the letter went to');
+    const code = String(letters[letters.length - 1].subject).match(/\d{6}/)[0];
+    await pg.fill('#adm_code', code);
+    await pg.evaluate(() => document.querySelector('.k-bar button').click());
+    await pg.waitForFunction(() => NAV[NAV.length - 1].screen === 'admin', null, { timeout: 5000 });
+    await pg.waitForTimeout(600); await pg.evaluate(() => render()); await pg.waitForTimeout(150);
+    ok(await tiles(), 'the panel did not open after the code');
+    const after = await pg.evaluate(() => ({ tok: CL().token, id: CL().user.id }));
+    is(after.id, before.id, 'the account');
+    ok(after.tok !== before.tok, 'the session was not replaced');
+    await W.settle();
+    const me = await W.fetchRaw(new Request('https://overhuman.app/api/me', { headers: { authorization: 'Bearer ' + before.tok } }));
+    is(me.status, 401, 'the old session still works');
+    /* and the row says how long it opens for */
+    await open("NAV=[];TAB='me'");
+    ok(await pg.evaluate(() => /11|12/.test(document.querySelector('.k-row[onclick="go(\'admin\')"] .k-sub').textContent)), 'no hours on the row');
+  });
+
+  await t('the owner sees Admin at the top of More, and the row in Settings › Profile stays', async () => {
+    await open("NAV=[];TAB='me'");
+    ok(await adminRowThere(), 'no Admin row on More');
+    await open("NAV=[];TAB='more';go('setId')");
+    ok(await adminRowThere(), 'no Admin row in Settings › Profile');
   });
 
   await P.close();

@@ -26,6 +26,24 @@ function tabNeeds(tab){
   }
   return L;
 }
+/* Signed out, the More tab and the Profile row in Settings carry a red dot that leads to Sign in
+   (Ivan, 21 Dec: «підсвічувати червоним, що не введено в аккаунт… червоним маячком»). A state, so
+   `bad`; read from signedIn() alone and drawn on the tab already there, never written anywhere. */
+function signDotHtml(){return'<span class="tdot" role="img" aria-label="'+esc(t('account.in.dot'))+'"></span>'}
+function signDot(){
+  const bar=typeof document!=='undefined'&&document.getElementById('tabbar'), b=bar&&bar.querySelector('button[data-tab="me"]');
+  if(!b)return;
+  const on=typeof signedIn==='function'&&!signedIn(), d=b.querySelector('.tdot');
+  if(on&&!d)b.insertAdjacentHTML('beforeend',signDotHtml());
+  else if(!on&&d)d.remove();
+  else if(d&&d.getAttribute('aria-label')!==t('account.in.dot'))d.setAttribute('aria-label',t('account.in.dot'));
+}
+/* The Sign in block, signed out only: one clear button straight to the email code (ui/account.js authSheet).
+   The old ways in (Settings › Profile › Sign in with email, the Friends tile) stay. */
+function signInTop(){
+  if(typeof signedIn!=='function'||signedIn())return'';
+  return uiBlocks([uiStack('<p class="sm muted">'+esc(t('account.in.lead'))+'</p>',uiBtn(t('account.in.go'),'authSheet()','primary'))]);
+}
 function tabNeedN(tab){return tabNeeds(tab).reduce(function(s,x){return s+x.n},0)}
 const TABNEED_TABS=['health','train','food','prog','me'];
 function tabNeedAll(){return TABNEED_TABS.reduce(function(s,k){return s+tabNeedN(k)},0)}
@@ -33,7 +51,7 @@ function tabNeedAll(){return TABNEED_TABS.reduce(function(s,k){return s+tabNeedN
    the tab bar always, the screen only where a badge is on it and nothing is
    being typed. */
 function pulsePaint(changed){
-  try{renderTabs()}catch(e){}
+  try{renderTabs();signDot()}catch(e){}
   const a=document.activeElement, typing=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
   const top=NAV.length?NAV[NAV.length-1].screen:null;
   if(changed&&!typing&&!$('#scrim .sheetc')&&!CHAT&&((TAB==='me'&&!top)||top==='crew')){
