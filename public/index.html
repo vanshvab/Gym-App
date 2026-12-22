@@ -3874,13 +3874,20 @@ html:has(.appbar.hasseg.haspin){--wktop:calc(var(--abh) + var(--sbar) + var(--pr
 .atl .wktab{flex-direction:row-reverse;padding:0 14px 0 calc(12px + env(safe-area-inset-left,0px));border-radius:0 14px 14px 0}
 .wktab b{font-weight:600;font-size:15px;white-space:nowrap}
 .wktab .wkt{display:none}
-.wkbar.resting .wktab{color:var(--warn)}
-.wkbar.resting .wkdot,.wkbar.restend .wkdot{display:none}
-.wkbar.resting .wkt,.wkbar.restend .wkt{display:grid}
+.wkbar.resting .wktab,.wkgh.resting{color:var(--warn)}
+.wkbar.resting .wkdot,.wkbar.restend .wkdot,.wkgh.resting .wkdot,.wkgh.restend .wkdot{display:none}
+.wkbar.resting .wkt,.wkbar.restend .wkt,.wkgh.resting .wkt,.wkgh.restend .wkt{display:grid}
 .wkbar.restend{background:var(--fg);color:var(--bg)}
-.wkbar.wkmv{animation:wkIn .22s ease-out}
-@keyframes wkIn{from{transform:translateX(var(--wkfrom,60%));opacity:.2}}
-.wkbar.atl{--wkfrom:-60%}
+/* On its way between the bar and the tab (workout-bar.js wkbMorph). .wkskin: while it folds, the bar itself behind the
+   tab's content; .wkgh: while it opens, the tab's content on the end of the bar that was showing. */
+.wkbar{transform-origin:0 0}
+.wkbar.atl{transform-origin:100% 0}
+.wkbar.byhand :focus-visible{outline:none}
+.wkbar.skinned{background:none;border-color:transparent;box-shadow:none;overflow:visible}
+.wkbar.wkskin{position:absolute;z-index:-1;top:-1px;bottom:auto;left:-1px;right:auto;margin:0}
+.wkbar.atl>.wkskin{left:auto;right:-1px;transform-origin:100% 0}
+.wkbar>.wkgh{position:absolute;top:0;bottom:0;left:0;transform-origin:0 50%;pointer-events:none}
+.wkbar.atl>.wkgh{left:auto;right:0;transform-origin:100% 50%}
 body.haswk{padding-bottom:calc(var(--tab-h) + var(--wk-h) + 18px + env(safe-area-inset-bottom,0px))}
 body.haswk.wkfold{padding-bottom:calc(var(--tab-h) + 46px + 18px + env(safe-area-inset-bottom,0px))}
 /* Over the search (food, an exercise to add or swap in) and with the keyboard
@@ -5861,6 +5868,7 @@ button[aria-busy="true"]:disabled{opacity:1}
   .appbar h1.mark+.sub{margin-top:0;font-size:var(--fs-lg);line-height:28px;font-weight:600;color:var(--fg)}
 
   /* What floated over the tab bar now floats over the content's middle. */
+  body.wkgo nav.tabbar{z-index:33}   /* the bar goes into the edge behind the sidebar */
   .wkbar{--wkbase:16px;left:calc(var(--side-w) + 16px);right:16px;bottom:16px}
   body.haswk{padding-bottom:calc(var(--wk-h) + 32px)}
   .island,.resttimer{left:calc(50% + var(--side-w) / 2)}
