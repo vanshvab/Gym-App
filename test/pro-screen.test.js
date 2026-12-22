@@ -24,6 +24,12 @@ const DATES={en:{d14:'5 January 2027',next:'22 January 2027',year:'22 December 2
 const PRICE={en:{month:'49 kr',year:'349 kr',per:'29.08 kr',order:'Order and pay',wd:'Withdraw from contract',wdOk:'Confirm withdrawal',free:/\bfree\b/i},
   uk:{month:'49 кр',year:'349 кр',per:'29,08 кр',order:'Замовити з обовʼязком оплати',wd:'Відмовитися від договору',wdOk:'Підтвердити відмову від договору',free:/безкоштовн/i}};
 (async()=>{
+  await t('the pictures: both themes of each, light enough, marked as made by AI, and in LICENSES.md',async()=>{
+    const fs=require('fs'),D=__dirname+'/../public/img/pro/',F=fs.readdirSync(D).sort(),N=['fail','have','mine','pair','rack','steps'];
+    eq(F,[...N.flatMap(n=>[n+'-dark.webp',n+'-light.webp']),'plate.webp'].sort());
+    const L=fs.readFileSync(__dirname+'/../LICENSES.md','utf8').split('`public/img/pro`')[1]||'';
+    for(const f of F){const b=fs.readFileSync(D+f);ok(b.length<=70*1024,f+': '+b.length);ok(b.includes('trainedAlgorithmicMedia'),f+': no AI mark');ok(L.includes('`'+f.replace(/(-dark|-light)?\.webp/,'')+'`'),f+': no licence row')}
+    ok(/startsWith\('\/img\/pro\/'\)/.test(fs.readFileSync(__dirname+'/../public/sw.js','utf8')),'the worker does not keep them')});
   for(const lang of ['en','uk']){
     let P;
     try{P=await boot({lang,seed:'lifter',clockRun:NOW,state:SIGNIN,page:{viewport:{width:320,height:640},hasTouch:true,isMobile:true,serviceWorkers:'block',timezoneId:'Europe/Oslo'}})}
@@ -76,17 +82,17 @@ const PRICE={en:{month:'49 kr',year:'349 kr',per:'29.08 kr',order:'Order and pay
       eq(await text('#pro_go'),K.order,'the button');
       ok((await text('.pro-price[data-plan=year]')).includes(K.per),'the year does not say what a month of it costs');
       eq(await ev(()=>[...document.querySelectorAll('.pro-links a')].map(a=>a.getAttribute('href'))),['/terms.html','/privacy.html'])});
-    await t(lang+': on an iPhone SE all of it is on one screen with the button, over the tab bar',async()=>{
+    await t(lang+': on an iPhone SE all of it is on one screen with the button, and no tab bar lies on it',async()=>{
       await pg.setViewportSize({width:375,height:667});
       try{for(const plan of ['month','year']){
         await ev(p=>{viewSet('pro.plan',p);render()},plan);
-        const h=await ev(()=>{const a=document.querySelector('#pro_buy').getBoundingClientRect(),b=document.querySelector('#pro_go').getBoundingClientRect(),n=document.querySelector('nav.tabbar').getBoundingClientRect();return[Math.round(b.bottom-a.top),Math.round(n.top)]});
+        const h=await ev(()=>{const a=document.querySelector('#pro_buy').getBoundingClientRect(),b=document.querySelector('#pro_go').getBoundingClientRect(),n={top:document.querySelector('nav.tabbar').getClientRects().length?0:innerHeight};return[Math.round(b.bottom-a.top),Math.round(n.top)]});
         ok(h[0]<=h[1],plan+': '+h[0]+' px of '+h[1])}}
       finally{await pg.setViewportSize({width:320,height:640});await ev(()=>{viewSet('pro.plan','month');render()})}});
     await t(lang+': the year is picked: its sum, its next payment',async()=>{
       await pg.click('.pro-price[data-plan=year]');const f=await facts();
       ok(f.every(x=>x.endsWith(K.year))&&f[1].includes(D.year),JSON.stringify(f));
-      eq(await ev(()=>[...document.querySelectorAll('.pro-price')].map(b=>b.getAttribute('aria-checked'))),['false','true'])});
+      eq(await ev(()=>['month','year'].map(k=>document.querySelector('.pro-price[data-plan='+k+']').getAttribute('aria-checked'))),['false','true'])});
     await t(lang+': the box is not ticked for the person; ordering without it asks for it and calls nothing',async()=>{
       eq(await ev(()=>[document.querySelector('#pro_ok').checked,document.querySelector('#pro_go').getAttribute('aria-disabled')]),[false,'true']);
       await pg.evaluate(()=>document.querySelector('#pro_go').click());ok(await text('#pro_need'),'nothing is said');
@@ -167,9 +173,17 @@ const PRICE={en:{month:'49 kr',year:'349 kr',per:'29.08 kr',order:'Order and pay
       await pg.waitForFunction(()=>/The server said no/.test(document.querySelector('.pro-top').innerText),null,{timeout:20000});await noBuy();
       FAIL='';ME=A.paid;await pg.click('.pro-top button');await wait('#pro_now[data-state=paid]')});
     await t(lang+': the figure fills its place on the first draw too, when its picture arrives after the screen (it stood small in the middle)',async()=>{
-      await open(A.free,'free');const how=()=>ev(()=>{const s=document.querySelector('.pro-hero svg');return[s.classList.contains('bplstill'),s.getAttribute('preserveAspectRatio')]});
-      eq(await ev(()=>{for(const k in BPL_FILE)delete BPL_FILE[k];render();const s=document.querySelector('.pro-hero svg');return[s.classList.contains('bplstill'),s.getAttribute('preserveAspectRatio')]}),[true,'xMidYMin slice'],'the silhouette');
-      await pg.waitForFunction(()=>!document.querySelector('.pro-hero svg').classList.contains('bplstill'),null,{timeout:20000});eq(await how(),[false,'xMidYMin slice'],'the figure')});
+      await open(A.free,'free');const how=()=>ev(()=>{const s=document.querySelector('.pro-chest svg');return[s.classList.contains('bplstill'),s.getAttribute('preserveAspectRatio')]});
+      eq(await ev(()=>{for(const k in BPL_FILE)delete BPL_FILE[k];render();const s=document.querySelector('.pro-chest svg');return[s.classList.contains('bplstill'),s.getAttribute('preserveAspectRatio')]}),[true,'xMidYMin slice'],'the silhouette');
+      await pg.waitForFunction(()=>!document.querySelector('.pro-chest svg').classList.contains('bplstill'),null,{timeout:20000});eq(await how(),[false,'xMidYMin slice'],'the figure')});
+    await t(lang+': each state leads with a picture of its own, drawn from the files of the theme on screen, and never cut at the sides',async()=>{
+      const seen={};
+      for(const [k,want] of [['early','have'],['paid','mine'],['failing','fail']]){
+        await open(A[k],A[k].status==='grace'?'failing':k);await pg.waitForFunction(()=>[...document.querySelectorAll('.pro-hero img')].some(i=>i.getClientRects().length&&i.naturalWidth>400),null,{timeout:20000});
+        const r=await ev(()=>{const h=document.querySelector('.pro-hero');return[h.dataset.pic,[...h.querySelectorAll('img')].filter(i=>i.getClientRects().length).map(i=>i.getAttribute('src'))]});
+        eq(r[0],want,k);eq(r[1].length,1,k+': pictures shown');ok(r[1][0].startsWith('/img/pro/'+want+'-'),r[1][0]);seen[r[1][0]]=1}
+      eq(Object.keys(seen).length,3);
+      await open(A.free,'free');for(const [w,p] of [['stats','steps']]){await ev(w=>{NAV=[];proOpen(w)},w);eq(await ev(()=>document.querySelector('.pro-hero').dataset.pic),p,w)}});
     await t(lang+': the Plan row on More says where the plan stands and opens the screen; Back returns to More',async()=>{
       ME=A.trial;await ev(()=>{PRO={tok:null};NAV=[];TAB='me';render()});
       await pg.waitForFunction(d=>{const e=document.querySelector('#p_plan');return e&&e.innerText.includes(d)},D.d14,{timeout:20000});

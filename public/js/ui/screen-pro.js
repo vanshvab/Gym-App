@@ -25,6 +25,25 @@ const proPlan=()=>{const m=proState();return viewOf('pro.plan','month')==='year'
 const proMonthPrice=m=>m&&m.prices&&m.prices.month>0?proMoney(m.prices.month,m.prices.currency):'';
 const proNow=()=>proView(proState(),ageMinorNow(),ageClassNow()==='adult');
 
+/* ---------- the pictures ---------- */
+/* The violet plate is the sign of Pro: one large picture leads each state, and no two states share one. Each stands on
+   nothing and comes twice, for the dark theme and the light; the theme fetches only its own (index.html --pic-dk). */
+const PRO_PLATE='<img class="pro-plate" src="/img/pro/plate.webp" alt="" width="30" height="30" loading="lazy" decoding="async">';
+function proImg(name){
+  const one=(cls,th)=>'<img class="'+cls+'" src="/img/pro/'+name+'-'+th+'.webp" alt="" loading="lazy" decoding="async">';
+  return one('pic-dk','dark')+one('pic-lt','light');
+}
+function proHero(v){
+  const why=proWhyNow(), k=why==='programs'?'rack':why==='stats'?'steps':PROUI.back==='done'?'mine':PROUI.back?'have':
+    v&&v.k==='failing'?'fail':v&&(v.k==='paid'||v.k==='ending')?'mine':'have';
+  return'<div class="pro-hero" data-pic="'+k+'" aria-hidden="true">'+proImg(k)+'</div>';
+}
+/* One sentence, said large up to its first comma and quietly after it: "Free until 5 January, | then 49 kr a month". */
+function proSplit(x,cut){
+  const i=x.indexOf(cut); if(i<0)return esc(x);
+  return'<b>'+esc(x.slice(0,i))+'</b> <small>'+esc(x.slice(i+1).trim())+'</small>';
+}
+
 /* ---------- the row on More ---------- */
 function proRowSub(){
   if(!signedIn())return t('pro.rowSign');
@@ -39,7 +58,7 @@ function proRowSub(){
 }
 function proMoreRow(){
   if(signedIn()&&!proState()&&!proError())proAsk();
-  return uiBlocks([uiStack(uiList([uiRow({pic:uiPic('star'),raw:true,label:esc(t('pro.row')),sub:esc(proRowSub()),onclick:'proOpen()',chev:true,attr:'id="p_plan"'})]))]);
+  return uiBlocks([uiStack(uiList([uiRow({pic:PRO_PLATE,raw:true,label:esc(t('pro.row')),sub:esc(proRowSub()),onclick:'proOpen()',chev:true,attr:'id="p_plan"'})]))]);
 }
 /* Asked in the background; drawn again only when the answer changed something. */
 function proAsk(){
@@ -53,12 +72,14 @@ function proDoor(){
   if(SHEET)closeSheet();
   proOpen('programs');return true;
 }
-/* What was tapped and why it led here, in one calm block; gone as soon as it no longer holds. */
+/* What was tapped and why it led here; gone as soon as it no longer holds. */
+const proWhyNow=()=>PROUI.back?'':PROUI.why==='programs'&&!planRoom()?'programs':PROUI.why==='stats'&&statsSince()?'stats':'';
 function proWhyBlock(){
-  const n=PROUI.why==='programs'?planOwnCount():0;
-  if(PROUI.why==='programs'&&!planRoom())return'<div class="pro-back" id="pro_why" data-why="programs"><b>'+esc(t('pro.whyProg',{n:proLimit('programmes')}))+'</b>'+proP('pro.whyProgSub',{n:n})+'</div>';
-  if(PROUI.why==='stats'&&statsSince())return'<div class="pro-back" id="pro_why" data-why="stats"><b>'+esc(t('pro.whyStats',{n:proLimit('statsMonths')}))+'</b>'+proP('pro.whyStatsSub')+'</div>';
-  return'';
+  const w=proWhyNow(); if(!w)return'';
+  const n=planOwnCount(), k=proLimit('programmes');
+  return'<div class="pro-why" id="pro_why" data-why="'+w+'">'+(w==='programs'?
+    '<p class="pro-num">'+esc(t('pro.whyCount',{n:Math.max(n,k),k:k}))+'</p>'+proP('pro.whyProgSub',{n:n}):
+    '<p class="pro-now"><b>'+esc(t('pro.whyStats',{n:proLimit('statsMonths')}))+'</b></p>'+proP('pro.whyStatsSub'))+'</div>';
 }
 function proStatsMark(){
   if(!statsSince())return'';
@@ -82,39 +103,37 @@ function proFrom(k){
   NAV[NAV.length-1].from=js;
 }
 
-/* ---------- the pictures of what Pro adds ---------- */
-/* Each one is the thing itself drawn small, with example numbers: the figure, the label and its form, the week. */
-function proTile(pic,title,text){return'<div class="pro-tile"><div class="pro-pic" aria-hidden="true">'+pic+'</div><b>'+esc(title)+'</b><span>'+esc(text)+'</span></div>'}
+/* ---------- what Pro adds ---------- */
+/* One strip to swipe: a large picture of the thing on the tile's own surface, its name and one line. */
+function proTile(id,pic,title,text){return'<div class="pro-tile" data-tile="'+id+'"><div class="pro-pic" aria-hidden="true">'+pic+'</div><b>'+esc(title)+'</b><span>'+esc(text)+'</span></div>'}
+const proPair=(a,b)=>'<img class="'+a+'" src="'+b+'" alt="" loading="lazy" decoding="async">';
+const proGym=id=>'<span>'+proPair('pic-dk','/img/eq/gym/'+id+'.webp')+proPair('pic-lt','/img/eq/gym/'+id+'-l.webp')+'</span>';
+/* The label of a packet of oats, with the catalogue's own numbers. */
 function proLabelPic(){
   const o=(FOOD_BASE.find(x=>x.base==='oats-r')||{}).per; if(!o)return'';
   const g=v=>t('pro.gram',{n:Math.round(v)}), rows=[['pro.labelK',t('pro.kcal',{n:Math.round(o.kcal)})],['pro.labelP',g(o.p)],['pro.labelC',g(o.c)],['pro.labelF',g(o.f)]];
   return'<div class="pro-label"><i>'+esc(t('pro.labelX'))+'</i>'+rows.map(r=>'<p><span>'+esc(t(r[0]))+'</span><b>'+esc(r[1])+'</b></p>').join('')+'</div>';
 }
-const PRO_WEEK=[62,0,78,0,54,96,0];          // an example week: minutes trained, Monday first
-function proWeekPic(){
-  return'<div class="pro-week"><div class="pro-bars">'+PRO_WEEK.map(m=>'<i'+(m?'':' class="no"')+' style="height:'+(m||6)+'%"></i>').join('')+'</div><p>'+esc(t('pro.weekX'))+'</p></div>';
-}
-const PRO_YEAR=[38,46,44,55,52,63,30,58,70,68,82,90];   // an example year, month by month
-function proYearPic(){
-  return'<div class="pro-week"><div class="pro-bars">'+PRO_YEAR.map((h,i)=>'<i'+(i>8?'':' class="old"')+' style="height:'+h+'%"></i>').join('')+'</div><p>'+esc(t('pro.histX'))+'</p></div>';
-}
-function proProgPic(){
-  return'<div class="pro-progs">'+[['=fdelt','pro.progA'],['back','pro.progB'],['legs','pro.progC']].map(x=>'<span>'+bplPart(x[0])+'<b>'+esc(t(x[1]))+'</b></span>').join('')+'</div>';
+const PRO_YEAR=[38,46,44,55,52,63,30,58,70,68,82,96];   // an example year, month by month; the free plan sees the last three
+const proYearPic=()=>'<div class="pro-bars">'+PRO_YEAR.map((h,i)=>'<i'+(i>8?' class="now"':'')+' style="height:'+h+'%"></i>').join('')+'</div>';
+/* The figure with its muscles lit, large: cropped to the part the tile is about. */
+function proFig(lit,cls){
+  const crop=h=>h.replace('xMidYMid meet','xMidYMin slice'), fig=how=>crop(bplFig('f',lit,null,how));
+  return'<div class="'+cls+'">'+bplOr(bplLite('f','lite'),fig('still'),()=>fig('lite'))+'</div>';
 }
 function proTiles(){
-  const th=(id,cls)=>'<span'+cls+'>'+exPic(exById(id),64,{place:'other'})+'<b>'+esc(exTitle(id))+'</b></span>';
-  const out=[
-    proTile('<div class="pro-why"><span class="pro-part">'+bplPart('chest')+'</span><p>'+esc(t('pro.whyX'))+'</p></div>',t('pro.whyT'),t('pro.whyD')),
-    proTile(proLabelPic(),t('pro.labelT'),t('pro.labelD')),
-    proTile('<div class="pro-swap">'+th('s_bench_press',' class="was"')+th('s_dumbbell_bench_press','')+'<p>'+esc(t('pro.swapX'))+'</p></div>',t('pro.swapT'),t('pro.swapD')),
-    proTile(proWeekPic(),t('pro.weekT'),t('pro.weekD')),
-    proTile(proYearPic(),t('pro.histT'),t('pro.histD')),
-    proTile(proProgPic(),t('pro.progT'),t('pro.progD'))];
+  const T=(id,pic,a,b)=>proTile(id,pic,t(a),t(b)), out=[
+    T('explain',proFig({chest:1},'pro-chest'),'pro.whyT','pro.whyD'),
+    T('label',proLabelPic(),'pro.labelT','pro.labelD'),
+    T('swap','<div class="pro-swap">'+proGym('benchpress')+proGym('dumbbell')+'</div>','pro.swapT','pro.swapD'),
+    T('weekly','<div class="pro-man"><img src="/img/sport-big/gym.webp" alt="" loading="lazy" decoding="async"></div>','pro.weekT','pro.weekD'),
+    T('stats',proYearPic(),'pro.histT','pro.histD'),
+    T('programs','<div class="pro-parts">'+['chest','back','core'].map(k=>'<span>'+bplPart(k)+'</span>').join('')+'</div>','pro.progT','pro.progD')];
   /* the photo estimate is closed under 18 (domain/age-policy.js), so it is not offered to someone known to be */
-  if(!ageMinorNow())out.push(proTile('<div class="pro-fat">'+bplBody('f',{},null,'','small')+bplBody('b',{},null,'','small')+'<b>13–17%</b></div>',t('pro.fatT'),t('pro.fatD')));
-  return'<div class="k-stack"><h3 class="pro-h">'+esc(t('pro.gets'))+'</h3><div class="hstrip pro-strip" id="pro_strip" tabindex="0" role="group" aria-label="'+esc(t('pro.gets'))+'">'+out.join('')+'</div>'+
-    '<p class="sm muted">'+esc(t('pro.also'))+' '+esc(t('pro.api'))+'</p></div>';
+  if(!ageMinorNow())out.push(T('bodyfat','<div class="pro-fat">'+bplBody('f',{},null,'','small')+bplBody('b',{},null,'','small')+'</div>','pro.fatT','pro.fatD'));
+  return'<section class="pro-gets"><h3 class="pro-h">'+esc(t('pro.gets'))+'</h3><div class="hstrip pro-strip" id="pro_strip" tabindex="0" role="group" aria-label="'+esc(t('pro.gets'))+'">'+out.join('')+'</div></section>';
 }
+const proMore=()=>'<p class="pro-foot">'+esc(t('pro.also'))+' '+esc(t('pro.api'))+'</p>';
 
 /* The server's refusals are codes; each has its own sentence here, anything else is said as it came. */
 const PRO_ERR={off:'pro.errOff',retry:'pro.errRetry',plan:'pro.errRetry',now:'pro.okNeed',age:'pro.age',already:'pro.errAlready',none:'pro.errNone',late:'pro.errLate'};
@@ -123,23 +142,30 @@ const proErr=e=>{const c=/^billing\.([a-z]+)$/.exec(e&&(e.code||e.message)||''),
 /* ---------- where the person stands ---------- */
 const proP=(k,p,cls)=>'<p class="'+(cls||'pro-sub')+'">'+esc(t(k,p))+'</p>';
 function proStand(v,m){
-  const d=v.until?{date:proDay(v.until)}:{}, h=(k,p)=>'<p class="pro-now" id="pro_now" data-state="'+v.k+'">'+esc(t(k,p))+'</p>';
+  const d=v.until?{date:proDay(v.until)}:{}, say=x=>'<p class="pro-now" id="pro_now" data-state="'+v.k+'">'+x+'</p>', h=(k,p)=>say('<b>'+esc(t(k,p))+'</b>');
+  const two=(k,p)=>say(proSplit(t(k,p),','));
   const aiOff=m.pro&&v.k!=='off'&&aiAllOff()?proP('pro.aiOff'):'';
+  const go=v.buy?uiBtn(t('pro.goBuy'),'proToBuy()','primary',' id="pro_togo"'):'';
   if(v.k==='off')return h('pro.off')+proP('pro.offSub');
   /* "free" never stands without the price that follows; where no price may be shown, only the day is said */
   const price=ageMinorNow()?'':proMonthPrice(m);
-  if((v.k==='open'||v.k==='early'||v.k==='trial')&&!price)return(v.until?h('pro.ending',d):h('pro.off'))+proP('pro.after')+aiOff;
-  if(v.k==='open')return h('pro.open',{price:price})+proP('pro.openSub')+aiOff;
-  if(v.k==='free')return h('pro.free')+proP('pro.freeSub');
-  if(v.k==='early')return h('pro.early',{date:d.date,price:price})+proP('pro.earlySub')+proP('pro.after')+aiOff;
-  if(v.k==='trial')return h('pro.trial',{date:d.date,price:price})+proP('pro.after')+aiOff;
+  if((v.k==='open'||v.k==='early'||v.k==='trial')&&!price)return(v.until?h('pro.ending',d):h('pro.off'))+aiOff;
+  if(v.k==='open')return two('pro.open',{price:price})+aiOff;
+  if(v.k==='free')return h('pro.free')+proP('pro.freeSub')+go;
+  if(v.k==='early'||v.k==='trial')return two(v.k==='early'?'pro.early':'pro.trial',{date:d.date,price:price})+aiOff+go;
   if(v.k==='gift')return h(v.until?'pro.gift':'pro.giftGood',d)+proP('pro.giftSub')+aiOff;
   if(v.k==='ending')return h('pro.ending',d)+proP('pro.endingSub')+aiOff;
-  if(v.k==='failing')return'<div class="pro-fail" role="status">'+h('pro.fail')+proP('pro.failSub')+(m.pro&&v.until?proP('pro.failTo',d):'')+
+  if(v.k==='failing')return'<div class="pro-fail" role="status">'+h('pro.fail')+(m.pro&&v.until?proP('pro.failTo',d):'')+proP('pro.failSub')+
     (m.manage?uiBtn(t('pro.failBtn'),'proPortal(this)','primary'):'')+'</div>'+aiOff;
   const pr=m.prices, sum=pr&&v.plan&&pr[v.plan]>0?proP(v.plan==='year'?'pro.paidYear':'pro.paidMonth',{price:proMoney(pr[v.plan],pr.currency)}):'';
   return h('pro.paid',d)+sum+aiOff;
 }
+/* What happens when the free time ends, after the examples: a thank-you, and that nothing is charged by itself. */
+function proAfterwards(v){
+  if(v.k!=='open'&&v.k!=='early'&&v.k!=='trial')return'';
+  return'<div class="pro-foot">'+(v.k==='early'?proP('pro.earlySub'):'')+(v.k==='open'?proP('pro.openSub'):proP('pro.after'))+'</div>';
+}
+function proToBuy(){const e=document.getElementById('pro_buy');if(e)e.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}
 function proAge(v){
   if(v.why!=='age')return'';
   const born=ageClassNow()==='unknown';
@@ -154,17 +180,21 @@ function proBuyBlock(v,m){
   const pr=m.prices, cur=pr.currency, plan=proPlan(), sum=proMoney(pr[plan],cur);
   const card=(k,sub)=>'<button type="button" role="radio" class="pro-price" data-plan="'+k+'" aria-checked="'+(plan===k)+'" onclick="proPick(\''+k+'\',this)">'+
     '<span>'+esc(t(k==='year'?'pro.year':'pro.month'))+'</span><b>'+esc(proMoney(pr[k],cur))+'</b><small>'+esc(sub)+'</small></button>';
-  const line=(l,val)=>'<div><dt>'+esc(l)+'</dt><dd>'+esc(val)+'</dd></div>', say=ks=>'<p>'+ks.map(k=>esc(t(k,PRO_SELLER))).join(' ')+'</p>';
-  const price=pr.year>0?'<div class="pro-prices" role="radiogroup" aria-label="'+esc(t('pro.pick'))+'">'+card('month',t('pro.monthSub'))+
-      card('year',t('pro.yearSub',{price:proMoney(pr.year/12,cur)}))+'</div>':
+  const line=(l,val)=>'<div><dt>'+esc(l)+'</dt><dd>'+esc(val)+'</dd></div>';
+  /* one condition of the order: its picture, its first words, the rest of it under them */
+  const law=(ic,ks)=>{const x=ks.map(k=>t(k,PRO_SELLER)).join(' '), i=x.indexOf('\n');
+    return'<p>'+icon(ic,20)+'<span><b>'+esc(x.slice(0,i).replace(/[:,]$/,''))+'</b> <small>'+esc(x.slice(i+1))+'</small></span></p>'};
+  const price=pr.year>0?'<div class="pro-prices" role="radiogroup" aria-label="'+esc(t('pro.pick'))+'">'+card('year',t('pro.yearSub',{price:proMoney(pr.year/12,cur)}))+
+      card('month',t('pro.monthSub'))+'</div>':
     '<div class="pro-one"><b>'+esc(sum)+'</b><span>'+esc(t('pro.monthSub'))+'</span></div>';
-  return'<section class="pro-buy" id="pro_buy"><h3 class="pro-h">'+esc(t(plan==='year'?'pro.nameYear':'pro.nameMonth'))+'</h3>'+price+
+  return'<section class="pro-buy" id="pro_buy"><div class="pro-pairpic" aria-hidden="true">'+proImg('pair')+'</div>'+price+
+    '<h3 class="pro-h">'+esc(t(plan==='year'?'pro.nameYear':'pro.nameMonth'))+'</h3>'+
     '<dl class="pro-facts">'+line(t('pro.today'),sum)+line(t('pro.next',{date:proDay(proAfter(plan,Date.now()))}),sum)+'</dl>'+
-    '<div class="pro-law">'+say(plan==='year'?['pro.renewYear','pro.mailYear']:['pro.renewMonth','pro.noTerm'])+say(['pro.howCancel'])+say(['pro.days14'])+say(['pro.seller','pro.stripe'])+'</div>'+
+    '<div class="pro-law pro-terms">'+law('repeat',plan==='year'?['pro.renewYear','pro.mailYear']:['pro.renewMonth','pro.noTerm'])+law('close',['pro.howCancel'])+law('undo',['pro.days14'])+law('lock',['pro.seller','pro.stripe'])+'</div>'+
     '<label class="pro-ok"><input type="checkbox" id="pro_ok"'+(PROUI.ok?' checked':'')+' onchange="proTick(this.checked)"><span>'+esc(t('pro.ok'))+'</span></label>'+
     '<p class="pro-need" id="pro_need" role="alert">'+(PROUI.need?esc(t('pro.okNeed')):'')+'</p>'+
     uiBtn(t('pro.buy'),'proBuy(this)','primary',' id="pro_go" aria-disabled="'+!PROUI.ok+'"')+
-    '<div class="pro-law">'+say(['pro.over18'])+(m.pro&&v.until?'<p>'+esc(t('pro.noNeed',{date:proDay(v.until)}))+'</p>':'')+'</div>'+
+    '<div class="pro-law"><p>'+esc(t('pro.over18'))+'</p>'+(m.pro&&v.until?'<p>'+esc(t('pro.noNeed',{date:proDay(v.until)}))+'</p>':'')+'</div>'+
     '<p class="pro-links"><a href="/terms.html" target="_blank" rel="noopener">'+esc(t('pro.terms'))+'</a><a href="/privacy.html" target="_blank" rel="noopener">'+esc(t('pro.privacy'))+'</a></p></section>';
 }
 function proPick(k,el){viewSet('pro.plan',k==='year'?'year':'month');haptic('tap');uiKeep(el,render)}
@@ -201,12 +231,12 @@ function proManage(v,m){
 }
 /* A yes and a way out of the same size; no reason asked, no offer made. */
 function proSure(q,body,yes,fn){
-  sheet('<h3>'+esc(q)+'</h3>'+body+uiStack(uiBtn(yes,fn,'danger',' id="pro_yes"'),uiBtn(t('pro.keep'),'closeSheet()')));
+  sheet('<div class="pro-ask"><img src="/img/pro/plate.webp" alt="" width="96" height="96"><h3>'+esc(q)+'</h3>'+body+'</div>'+uiStack(uiBtn(yes,fn,'danger',' id="pro_yes"'),uiBtn(t('pro.keep'),'closeSheet()')));
 }
-const proSay=(ks,p)=>'<p class="muted sm">'+ks.map(k=>esc(t(k,p))).join(' ')+'</p>';
+const proSay=(ks,p,cls)=>'<p class="'+(cls||'pro-sub')+'">'+ks.map(k=>esc(t(k,p))).join(' ')+'</p>';
 function proCancelAsk(){
   const m=proState();if(!m)return;
-  proSure(t('pro.cancelQ'),proSay(['pro.cancelTo','pro.cancelNo'],{date:proDay(m.until)})+proSay(['pro.cancelKeep']),t('pro.cancel'),'proCancel(this)');
+  proSure(t('pro.cancelQ'),proSay(['pro.cancelTo','pro.cancelNo'],{date:proDay(m.until)},'pro-main')+proSay(['pro.cancelKeep']),t('pro.cancel'),'proCancel(this)');
 }
 /* Withdrawing: the server first says which agreement it would be (nothing changes), the person sees who, what and where
    the confirmation goes, and the button carries its label alone. PROWD: that answer; its id is what is confirmed. */
@@ -260,30 +290,23 @@ async function proCheck(){
 }
 function proBackBlock(){
   if(PROUI.back==='checking')return'<div class="pro-back" id="pro_back" data-back="checking">'+uiWait(t('pro.checking'),{start:true})+'</div>';
-  if(PROUI.back==='done')return'<div class="pro-back" id="pro_back" data-back="done" role="status"><b>'+esc(t('pro.thanks'))+'</b></div>';
-  if(PROUI.back==='left')return'<div class="pro-back" id="pro_back" data-back="left" role="status"><b>'+esc(t('pro.wdDone',{date:proDay(PROUI.at),time:new Date(PROUI.at).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})}))+'</b>'+proP('pro.wdDoneSub')+'</div>';
-  if(PROUI.back==='none')return'<div class="pro-back" id="pro_back" data-back="none" role="status"><b>'+esc(t('pro.notYet'))+'</b>'+proP('pro.notYetSub')+uiBtn(t('pro.again'),'proCheck()')+'</div>';
+  if(PROUI.back==='done')return'<div class="pro-back" id="pro_back" data-back="done" role="status"><p class="pro-now"><b>'+esc(t('pro.thanks'))+'</b></p></div>';
+  if(PROUI.back==='left')return'<div class="pro-back" id="pro_back" data-back="left" role="status"><p class="pro-now"><b>'+esc(t('pro.wdDone',{date:proDay(PROUI.at),time:new Date(PROUI.at).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})}))+'</b></p>'+proP('pro.wdDoneSub')+'</div>';
+  if(PROUI.back==='none')return'<div class="pro-back" id="pro_back" data-back="none" role="status"><p class="pro-now"><b>'+esc(t('pro.notYet'))+'</b></p>'+proP('pro.notYetSub')+uiBtn(t('pro.again'),'proCheck()')+'</div>';
   return'';
 }
 
 /* ---------- the screen ---------- */
-/* The figure with its muscles lit, from the crown to the waist; the words stand under it, never on it. */
-const PRO_LIT={chest:1,fdelt:1,sdelt:1,biceps:1,forearm:1,abs:1,obliques:1,neck:1};
-/* The same crop for the silhouette and for the figure that takes its place when its sheet has loaded. */
-function proFigure(){
-  const crop=h=>h.replace('xMidYMid meet','xMidYMin slice'), fig=how=>crop(bplFig('f',PRO_LIT,null,how));
-  return bplOr(bplLite('f','lite'),fig('still'),()=>fig('lite'));
-}
 function viewPro(){
-  const m=proState(), v=proNow();
+  const m=proState(), v=proNow(), why=proWhyNow(), own=v&&(v.k==='paid'||v.k==='ending')&&!why;
   let mid;
-  if(!signedIn())mid='<p class="pro-now" id="pro_now" data-state="signedout">'+esc(t('pro.signT'))+'</p>'+proP('pro.freeSub')+uiBtn(t('morefr.signIn'),'authSheet()','primary');
+  if(!signedIn())mid='<p class="pro-now" id="pro_now" data-state="signedout"><b>'+esc(t('pro.signT'))+'</b></p>'+proP('pro.freeSub')+uiBtn(t('morefr.signIn'),'authSheet()','primary');
   else if(!m&&proError())mid='<p class="pro-sub" role="status">'+esc(proError())+'</p>'+uiBtn(t('food.retry'),'proRetry(this)');
   else if(!m)mid=uiWait(t('pro.load'),{start:true});
-  else mid=proStand(v,m);
-  const body='<div class="pro-hero">'+proFigure()+'</div>'+
-    '<div class="pro-top"><h2 class="k-title" translate="no">'+PRO_NAME+'</h2>'+proBackBlock()+proWhyBlock()+mid+'</div>'+
-    (m&&v?proManage(v,m):'')+proTiles()+(m&&v?proBuyBlock(v,m)+proAge(v):'');
+  else mid=why?(v.buy?uiBtn(t('pro.goBuy'),'proToBuy()','primary',' id="pro_togo"'):''):proStand(v,m);
+  const body=proHero(v)+
+    '<div class="pro-top"><h2 class="pro-name'+(own?' big':'')+'" translate="no">'+(own?'Pro':PRO_NAME)+'</h2>'+proBackBlock()+proWhyBlock()+mid+'</div>'+
+    (m&&v?proManage(v,m):'')+proTiles()+(m&&v?proAfterwards(v)+proBuyBlock(v,m)+proAge(v):'')+proMore();
   return'<div class="pro">'+uiScreen({body:body})+'</div>';
 }
 function proRetry(btn){uiBusy(btn,()=>proLoad()).then(render)}
