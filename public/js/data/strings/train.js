@@ -80,6 +80,15 @@ strings('train',{
 
   /* a week of a plan (domain/week-flow.js) */
   otherDay:         ['Another day', 'Інший день'],
+  dayN:             ['Day {n}', 'День {n}'],
+  startDay:         ['Start', 'Почати'],
+  rest:             ['Rest day', 'Відпочинок'],
+  restDone:         ['Workout done', 'Тренування зроблено'],
+  restNext1:        ['Tomorrow', 'Завтра'],
+  restNextN:        {en:{one:'In {n} day',other:'In {n} days'},uk:{one:'Через {n} день',few:'Через {n} дні',many:'Через {n} днів',other:'Через {n} дня'}},
+  emptyHint:        ['This day is still empty. Start and add exercises as you go: after the workout they become this day.', 'У плані цей день ще порожній. Почни й додавай вправи по ходу — після тренування вони стануть цим днем.'],
+  emptyStart:       ['Start and add as you go', 'Почати й додавати по ходу'],
+  emptyFill:        ['Fill in now', 'Заповнити зараз'],
   pickPlan:         ['Choose a programme', 'Обрати програму'],
   logTitle:         ['D{n} · {name} · W{w}', 'Д{n} · {name} · Т{w}'],
   logTitleDl:       ['D{n} · {name} · Deload', 'Д{n} · {name} · Розвантаження'],
@@ -457,16 +466,19 @@ strings('plates',{
 
 /* soreness before training a muscle, RP's scale (domain/soreness.js) */
 strings('sore',{
-  ask:        ['Still sore anywhere?', 'Ще щось болить?'],
   ok:         ['All good', 'Все ок'],
-  still:      ['Still sore', 'Ще болить'],
-  saidOk:     ['Muscles today: all good', 'Мʼязи сьогодні: все ок'],
-  saidSore:   ['Still sore today', 'Сьогодні ще болить'],
-  change:     ['Change', 'Змінити'],
+  no:         ['no', 'ні'],
+  isOk:       ['Muscles have recovered', 'Мʼязи відновились'],
+  canGo:      ['Ready to start', 'Можна починати'],
+  isHard:     ['{mus}: still sore', '{mus}: ще болить'],
+  isBit:      ['{mus}: a bit sore', '{mus}: трохи болить'],
+  isWait:     ['Still recovering: {mus}', 'Ще відновлюються: {mus}'],
+  restReady:  ['The other muscles are ready', 'Решта мʼязів готова'],
+  rate:       ['Sore or not? Tap to rate', 'Болить чи ні? Оціни'],
   bit:        ['a bit', 'трохи'],
   strong:     ['strongly', 'сильно'],
   whereTitle: ['What is still sore?', 'Що ще болить?'],
-  whereHint:  ['Muscles trained in the last 3 days. "Strongly" also changes which day is recommended.', 'Мʼязи, що тренувались за 3 дні. «Сильно» ще й змінює рекомендований день.'],
+  whereHint:  ['“Strongly” also changes which day is recommended.', '«Сильно» ще й змінює рекомендований день.'],
   other:      ['Another muscle', 'Інший мʼяз'],
   done:       ['Done', 'Готово'],
   pain:       ['Pain in a joint, or sharp pain', 'Біль у суглобі чи гострий біль'],
@@ -478,8 +490,7 @@ strings('sore',{
   fromHome:   ['from the home screen', 'з головної'],
   none:       ['Not answered', 'Без відповіді'],
   dropSet:    ['Strongly sore: you may drop one set of it today — your call.', 'Сильно болить: сьогодні можна прибрати 1 сет — на твій розсуд.'],
-  because:    ['{mus} still recovering — {day} recommended', '{mus} ще відновлюються — раджу {day}'],
-  becauseSore:['{mus} still sore — {day} recommended', '{mus} ще болять — раджу {day}'],
+  soToday:    ['So today is {day}', 'Тому сьогодні {day}'],
   allSore:    ['Every day left this week loads what is strongly sore: {list}. A rest day is the better call today, or the least affected day — your choice.', 'Усі дні, що лишились цього тижня, вантажать те, що сильно болить: {list}. Сьогодні краще день відпочинку або найменш зачеплений день — вибір за тобою.'],
 });
 

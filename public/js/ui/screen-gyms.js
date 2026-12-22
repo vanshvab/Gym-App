@@ -3,13 +3,13 @@
    Ivan, 22 Dec: «Ти обираєш, що там НЕМА, це легше», «Це окей, все, одобрюю»; no gym types; no full-screen photo page
    («не повинно бути, щоб повністю дуже широко відкривалася карточка залу»); and never a question before a workout («Це не
    повинен запитуватися кожен раз»): the gym stands on the day card already, a tap changes it. Built from the kit; the
-   places are public/img/gyms, the things public/img/eq/gym (stationPic, ui/muscle-icon.js).
+   pictures are public/img/places, the things public/img/eq/gym (stationPic, ui/muscle-icon.js).
 
      gyPickSheet  «Де тренуєшся?», the short choice
      gyms      the cards, swiped sideways
      gymSet    one gym's settings: name, photo, equipment, place, delete
      gymName   its name and description; with no id, a new gym
-     gymPic    its photo: the person's own, then ours
+     gymPic    its picture: the person's own photo, then our scenes
      gymMiss   what is missing: the categories
      gymCat    one category of it, thing by thing
 
@@ -23,10 +23,10 @@ function gyItem(i){
   return s?(LANGUAGE()==='en'?s.en:s.uk):gyT('gyms.item.'+i);
 }
 const gyPhotoId=id=>'gym-'+id;
-/* The photo of a gym. An own one lives on the phone it was taken on: anywhere else it hides itself (hydratePhotos) and
-   the picture under it shows. */
-function gyImg(g){
-  return'<img src="/img/gyms/'+g.pic+'.webp" alt="" draggable="false" decoding="async">'+(g.own?'<img data-photo="'+esc(gyPhotoId(g.id))+'" alt="" draggable="false">':'');
+/* The picture of a gym: a scene cut out on nothing, and over it the person's own photo. An own one lives on the phone it was
+   taken on: anywhere else it hides itself (hydratePhotos) and the scene shows. `big` is for the stage. */
+function gyImg(g,big){
+  return'<img class="gy-sc" src="/img/places/'+g.pic+(big?'':'-s')+'.webp" alt="" draggable="false" decoding="async">'+(g.own?'<img data-photo="'+esc(gyPhotoId(g.id))+'" alt="" draggable="false">':'');
 }
 const gyTop=()=>NAV.length?NAV[NAV.length-1]:null;
 const gyLive=id=>gymIds().indexOf(id)>=0;
@@ -37,14 +37,11 @@ const GY_WHY={hand:'gyms.whyHand',here:'gyms.here',habit:'gyms.whyHabit'};
 /* ---------- 0. the day card's row, and the short choice ---------- */
 /* The filled pin on the card of the gym the phone is in, and by its name on the day card. */
 const GY_PIN='<svg class="gy-pin" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a7.5 7.5 0 0 0-7.5 7.5C4.5 15 12 22 12 22s7.5-7 7.5-12.5A7.5 7.5 0 0 0 12 2zm0 4.7a2.8 2.8 0 1 1 0 5.6 2.8 2.8 0 0 1 0-5.6z"/></svg>';
-/* The top of the day card (Ivan, 22 Dec: «Да, перший виглядає окей»): the day over the gym's photo, which fades into the
-   card, and the gym's name by its pin. All of it is one button that opens the choice; `html` is the day's own lines, and an
+/* The top of the day card (Ivan, 22 Dec: «Да, перший виглядає окей»): the day beside the gym's picture, and the gym's name by its pin. All of it is one button that opens the choice; `html` is the day's own lines, and an
    (i) in them keeps its own tap. */
-function gyDayTop(html){
+function gyDayPin(){
   const c=gymChoice(), g=gymFace(c.id), why=GY_WHY[c.why]?t(GY_WHY[c.why]):'';
-  return'<div class="gy-start"><div class="gy-ph" aria-hidden="true">'+gyImg(g)+'</div>'+
-    '<button type="button" class="gy-hit" aria-label="'+uiAttr(t(why?'gyms.startWhy':'gyms.start',{name:gyName(g),why:why}))+'" onclick="gyPickSheet()"></button>'+
-    html+'<div class="gy-at" aria-hidden="true">'+GY_PIN+'<b>'+esc(gyName(g))+'</b></div></div>';
+  return'<button type="button" class="gy-at gy-hit" aria-label="'+uiAttr(t(why?'gyms.startWhy':'gyms.start',{name:gyName(g),why:why}))+'" onclick="gyPickSheet()">'+GY_PIN+'<b>'+esc(gyName(g))+'</b>'+icon('fwd',14)+'</button>';
 }
 function gyPickSheet(){
   const c=gymChoice();
@@ -54,7 +51,8 @@ function gyPickSheet(){
       end:on?'<i class="gy-tick" aria-hidden="true">'+icon('check',18)+'</i>':'',onclick:gyJs('gyPickIt',id)});
   });
   sheet('<h3>'+esc(t('gyms.where'))+'</h3><div class="gy gy-opts">'+rows.join('')+'</div>'+
-    '<button type="button" class="btn block" onclick="closeSheet();go(\'gyms\')">'+esc(t('gyms.title'))+'</button>');
+    '<button type="button" class="btn block" id="gy_edit" onclick="'+uiAttr("closeSheet();go('gymSet',{id:'"+c.id+"'})")+'">'+icon('edit',18)+' '+esc(t('gyms.editOf',{name:gyName(gymFace(c.id))}))+'</button>'+
+    '<button type="button" class="btn block ghost" onclick="closeSheet();go(\'gyms\')">'+esc(t('gyms.title'))+'</button>');
   hydratePhotos();
 }
 function gyPickIt(id){haptic('tap');gymPick(id);closeSheet();render()}
@@ -64,36 +62,42 @@ function gyAt(ids){                  // which card is in the middle: kept with t
   const p=(gyTop()||{}).params||{}, i=ids.indexOf(p.at||gymNow());
   return p.at==='+'?ids.length:Math.max(0,i);
 }
+/* What stands under the stage: the name of the gym in the middle, where it is, its two doors. */
+function gyNow(g){
+  if(!g)return'<h2>'+esc(t('gyms.add'))+'</h2>';
+  const here=g.id===GYM_HERE, at=gymAddr(g.id), door=(ic,label,to,aria)=>'<button type="button" class="gy-door"'+(aria?' aria-label="'+uiAttr(aria)+'"':'')+' onclick="'+uiAttr("go('"+to+"',{id:'"+g.id+"'})")+'">'+icon(ic,22)+'<span>'+esc(label)+'</span></button>';
+  return'<h2>'+esc(gyName(g))+'</h2>'+(here||at?'<p class="gy-spot'+(here?' on':'')+'">'+GY_PIN+'<span>'+esc(here?t('gyms.here'):at)+'</span></p>':'')+
+    (g.desc?'<p class="gy-ds">'+esc(g.desc)+'</p>':'')+
+    '<div class="gy-doors">'+door('gym',t('gyms.rEq'),'gymMiss')+door('sliders',t('gyms.tune'),'gymSet',t('gyms.setOf',{name:gyName(g)}))+'</div>';
+}
 function viewGyms(){
   const ids=gymIds(), G=ids.map(gymFace), at=gyAt(ids);
-  const cards=G.map(g=>'<div class="gy-card"><div class="gy-in">'+gyImg(g)+
-      (g.id===GYM_HERE?'<span class="gy-here"><i>'+GY_PIN+'</i>'+esc(t('gyms.here'))+'</span>':'')+
-      '<button type="button" class="gy-gear" aria-label="'+uiAttr(t('gyms.setOf',{name:gyName(g)}))+'" onclick="'+uiAttr("go('gymSet',{id:'"+g.id+"'})")+'">'+icon('sliders',22)+'</button>'+
-      '<span class="gy-cap"><b>'+esc(gyName(g))+'</b>'+(g.desc?'<small>'+esc(g.desc)+'</small>':'')+'</span></div></div>').join('')+
-    '<div class="gy-card"><button type="button" class="gy-in gy-add" onclick="gyNew()"><i>'+icon('plus',26)+'</i><b>'+esc(t('gyms.add'))+'</b></button></div>';
-  return gyWrap('gy-list','<div class="gy-amb" aria-hidden="true">'+gyImg(G[Math.min(at,G.length-1)])+'</div>'+
+  const cards=G.map(g=>'<div class="gy-card" aria-hidden="true"><div class="gy-in">'+gyImg(g,true)+'</div></div>').join('')+
+    '<div class="gy-card"><button type="button" class="gy-in gy-add" aria-label="'+uiAttr(t('gyms.add'))+'" onclick="gyNew()"><i>'+icon('plus',34)+'</i></button></div>';
+  return gyWrap('gy-list','<div class="gy-amb" aria-hidden="true"></div>'+
     uiScreen({title:t('gyms.title'),
       right:'<button type="button" class="iconbtn" aria-label="'+uiAttr(t('gyms.add'))+'" onclick="gyNew()">'+icon('plus',22)+'</button>',
       body:'<div class="gy-car" id="gycar" onscroll="gyMove()">'+cards+'</div>'+
-        '<div class="gy-dots" id="gydots" aria-hidden="true">'+ids.concat('+').map((x,i)=>'<b'+(i===at?' class="on"':'')+'></b>').join('')+'</div>',
+        '<div class="gy-dots" id="gydots" aria-hidden="true">'+ids.concat('+').map((x,i)=>'<b'+(i===at?' class="on"':'')+'></b>').join('')+'</div>'+
+        '<div class="gy-now" id="gynow" aria-live="polite">'+gyNow(G[at])+'</div>',
       bar:uiBtn(at<G.length?t('gyms.train'):t('gyms.add'),'gyTrain()','primary gy-go',' id="gygo"')}));
 }
-/* The swipe: the middle card is full size, the others step back and their photo lags behind (none of it with reduced
-   motion). The dashes and the button follow. */
+/* The swipe: the gym in the middle stands full size, the others wait behind it, smaller and dim (only dim with reduced
+   motion). The name, the dashes and the button follow. */
 function gyMove(){
   const c=document.getElementById('gycar'), e=gyTop(); if(!c||!c.children.length||!e||e.screen!=='gyms')return;
   const w=c.firstElementChild.offsetWidth||1, x=c.scrollLeft/w, calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  if(!calm)[].forEach.call(c.children,function(k,i){
-    const d=Math.max(-1.4,Math.min(1.4,i-x)), n=k.firstElementChild;
-    n.style.transform='scale('+(1-Math.abs(d)*.09)+')';
-    [].forEach.call(n.querySelectorAll('img'),function(m){m.style.transform='translateX('+(-d*11)+'%)'});
+  [].forEach.call(c.children,function(k,i){
+    const d=Math.max(-1,Math.min(1,i-x)), n=k.firstElementChild;
+    n.style.opacity=1-Math.abs(d)*.66;
+    if(!calm)n.style.transform='translateX('+(d*7)+'%) scale('+(1-Math.abs(d)*.42)+')';
   });
   const ids=gymIds(), at=Math.max(0,Math.min(ids.length,Math.round(x))), id=ids[at]||'+';
   if(e.params.at===id)return;
   e.params.at=id;
   [].forEach.call(document.querySelectorAll('#gydots b'),function(b,i){b.classList.toggle('on',i===at)});
   const go=document.getElementById('gygo'); if(go)go.textContent=t(id==='+'?'gyms.add':'gyms.train');
-  const amb=document.querySelector('.gy-amb'); if(amb&&id!=='+'){amb.innerHTML=gyImg(gymFace(id));hydratePhotos()}
+  const now=document.getElementById('gynow'); if(now)now.innerHTML=gyNow(id==='+'?null:gymFace(id));
 }
 function gyNew(){go('gymName',{id:''})}
 function gyTrain(){
@@ -104,7 +108,7 @@ function gyTrain(){
 }
 
 /* ---------- 2. one gym's settings ---------- */
-function gyWho(g){return'<div class="gy-who"><span class="gy-sq">'+gyImg(g)+'</span><div><b>'+esc(gyName(g))+'</b><small>'+esc(g.desc||t('gyms.noDesc'))+'</small></div></div>'}
+function gyWho(g){return'<div class="gy-who"><button type="button" class="gy-pic1" aria-label="'+uiAttr(t('gyms.picCh'))+'" onclick="'+uiAttr("go('gymPic',{id:'"+g.id+"'})")+'">'+gyImg(g,true)+'</button><b>'+esc(gyName(g))+'</b><small>'+esc([gymAddr(g.id),g.desc].filter(Boolean).join(' · ')||t('gyms.noDesc'))+'</small></div>'}
 function viewGymSet(p){
   const id=p&&p.id; if(!gyLive(id))return viewGyms();
   const g=gymFace(id), n=gymMissing(gymState(id)).length;
@@ -129,26 +133,28 @@ async function gyLink(v){
 function gyDel(id){
   confirmSheet(t('gyms.delQ',{name:gyName(gymFace(id))}),t('gyms.delB'),t('gyms.delOk'),function(){
     if(!gymDrop(id))return;
-    gymSpotSet(id,null);photoDel(gyPhotoId(id));if(GYM_HERE===id)GYM_HERE='';
+    gymSpotSet(id,null);gymAddrSet(id,'');photoDel(gyPhotoId(id));if(GYM_HERE===id)GYM_HERE='';
     back();const e=gyTop();if(e&&e.screen==='gyms'){e.params.at='';render()}
   });
 }
 
 /* ---------- 3. name and description, typed on a screen ---------- */
-const GY_NAME_MAX=40, GY_DESC_MAX=120;
+const GY_NAME_MAX=40, GY_ADDR_MAX=80, GY_DESC_MAX=120;
 function viewGymName(p){
   const id=p&&p.id||'', g=id&&gyLive(id)?gymFace(id):{name:'',desc:''};
   return gyWrap('gy-name',uiScreen({title:t(id?'gyms.rName':'gyms.new'),body:'<div class="k-stack" id="gyform">'+
       '<label class="k-field"><span class="k-flabel">'+esc(t('gyms.name'))+'</span><input type="text" id="gy_n" maxlength="'+GY_NAME_MAX+'" autocomplete="off" placeholder="'+uiAttr(t('gyms.namePh'))+'" value="'+esc(g.name)+'" oninput="uiDirty(this)"></label>'+
+      '<div class="k-field"><label class="k-flabel" for="gy_a">'+esc(t('gyms.addr'))+'</label><input type="text" id="gy_a" maxlength="'+GY_ADDR_MAX+'" autocomplete="off" placeholder="'+uiAttr(t('gyms.addrPh'))+'" value="'+esc(id?gymAddr(id):'')+'" oninput="uiDirty(this)"><p class="gy-nt">'+esc(t('gyms.addrSub'))+'</p></div>'+
       '<label class="k-field"><span class="k-flabel">'+esc(t('gyms.desc'))+'</span><textarea id="gy_d" rows="3" maxlength="'+GY_DESC_MAX+'" placeholder="'+uiAttr(t('gyms.descPh'))+'" oninput="uiDirty(this)">'+esc(g.desc)+'</textarea></label></div>',
     bar:uiBtn(t('gyms.save'),'gyNameSave()','primary gy-go k-idle',' data-save')}));
 }
 function gyNameSave(){
-  const e=gyTop(), id=e&&e.params.id||'', n=document.getElementById('gy_n'), name=(n?n.value:'').trim(), desc=((document.getElementById('gy_d')||{}).value||'').trim();
+  const e=gyTop(), id=e&&e.params.id||'', n=document.getElementById('gy_n'), name=(n?n.value:'').trim(), val=i=>((document.getElementById(i)||{}).value||'').trim(), desc=val('gy_d'), addr=val('gy_a');
+  const keep=k=>{if(!gymAddrSet(k,addr)&&addr)toast(t('gyms.linkFail'),{kind:'warn'})};
   if(!name){if(n)n.focus();return}
   uiFormDone('gymname:'+id);
-  if(id){gymSet(id,{name:name,desc:desc});back();return}
-  const made=gymAdd(name,desc);
+  if(id){gymSet(id,{name:name,desc:desc});keep(id);back();return}
+  const made=gymAdd(name,desc);keep(made);
   NAV.pop();const u=gyTop();if(u&&u.screen==='gyms')u.params.at=made;
   go('gymSet',{id:made});
 }
@@ -162,7 +168,7 @@ function viewGymPic(p){
     '<button type="button" class="gy-gear" aria-label="'+uiAttr(t('gyms.ownDel'))+'" onclick="'+gyJs('gyOwnDel',id)+'">'+icon('trash',20)+'</button></div>':'';
   return gyWrap('gy-pic',uiScreen({title:t('gyms.pic'),body:'<div class="gy-pgrid">'+
     '<button type="button" class="gy-pt gy-own" onclick="'+gyJs('gyOwn',id)+'">'+icon('camera',22)+'<span>'+esc(t(g.has?'gyms.ownNew':'gyms.ownPick'))+'</span></button>'+own+
-    GYM_PICS.map(k=>'<button type="button" class="gy-pt'+(on(k)?' on':'')+'" aria-pressed="'+on(k)+'" aria-label="'+uiAttr(gyT('gyms.pic.'+k))+'" onclick="'+gyJs('gyPic',id,k)+'"><img src="/img/gyms/'+k+'.webp" alt="" loading="lazy" decoding="async"></button>').join('')+'</div>'}));
+    GYM_PICS.map(k=>'<button type="button" class="gy-pt gy-ours'+(on(k)?' on':'')+'" aria-pressed="'+on(k)+'" aria-label="'+uiAttr(gyT('gyms.pic.'+k))+'" onclick="'+gyJs('gyPic',id,k)+'"><img class="gy-sc" src="/img/places/'+k+'-s.webp" alt="" loading="lazy" decoding="async"><b>'+esc(gyT('gyms.pic.'+k))+'</b></button>').join('')+'</div>'}));
 }
 function gyPic(id,k){gymSet(id,{pic:k});haptic('tap');back()}
 /* Drawn again through a canvas (photoShrink), so where and with what it was taken stays behind; kept in the phone's own
@@ -254,5 +260,5 @@ function gymsAfterRender(now){
     if(c&&c.firstElementChild){c.scrollLeft=gyAt(gymIds())*c.firstElementChild.offsetWidth;gyMove()}
   }
   if(now==='gymName')uiFormDraft('gymname:'+(gyTop().params.id||''),'#gyform');
-  if(!now&&document.querySelector('.gy-start'))gyLook();
+  if(!now&&document.querySelector('.gy-hit'))gyLook();
 }

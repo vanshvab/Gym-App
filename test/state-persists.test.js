@@ -204,7 +204,7 @@ const CONTROLS=[
 
   {name:'the Activity card: a year, and the gym chosen in its strip (D1, 22 Dec)',
    /* tapped on the card itself; read back through the card's own getters */
-   do:"NAV=[];TAB='train';render();document.querySelectorAll('.actper>button')[3].click();[].find.call(document.querySelectorAll('.actstrip button'),b=>/setActSport\\('gym'/.test(b.getAttribute('onclick'))).click()",
+   do:"NAV=[];viewSet('stats.scope','gym');TAB='prog';render();document.querySelectorAll('.actper>button')[3].click();[].find.call(document.querySelectorAll('.actstrip button'),b=>/setActSport\\('gym'/.test(b.getAttribute('onclick'))).click()",
    read:"({r:viewOf('act.range',''),k:viewOf('act.sport',''),gr:actRange(),gk:actPick()})",
    also:x=>is(x,{r:'y',k:'gym',gr:'y',gk:'gym'},'the card came back on another period or sport')},
 

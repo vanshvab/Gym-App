@@ -21,8 +21,8 @@ const DAILY=`(function(){ST.daily=ST.daily||{};const hv=[52,58,55,61,49,56,60,54
 for(let i=1;i<=30;i++){const d=addDays(today(),-i);ST.daily[d]={hrv:hv[i-1],rhr:[48,51,50,53,49,52,50,47,51,50][i%10],sleep:{total:445+((i*37)%60)-30}}}
 ST.daily[today()]={hrv:41,rhr:51,sleep:{total:350}};})();`;
 const RUN=`ST.activities=(ST.activities||[]).concat([{id:'a_run1',type:'run',date:addDays(today(),-1),t:'18:40',dur:78,dist:14,rpe:7,source:'manual'}]);`;
-const D1=`(function(){const m=ST.mesos.find(x=>x.active);beginDay(m,0,4);ST.draft.started=new Date(today()+'T06:30:00').getTime();
-ST.draft.entries.forEach(en=>en.sets.forEach(s=>{s.w=s.w||40;s.reps=10;s.rir=2;s.done=true}));commitSession(ST.draft,{now:new Date(today()+'T07:30:00').getTime()});ST.draft=null;NAV=[];})();`;
+const D1=`(function(){const m=ST.mesos.find(x=>x.active);beginDay(m,0,4);ST.draft.date=addDays(today(),-2);ST.draft.started=new Date(addDays(today(),-2)+'T06:30:00').getTime();
+ST.draft.entries.forEach(en=>en.sets.forEach(s=>{s.w=s.w||40;s.reps=10;s.rir=2;s.done=true}));commitSession(ST.draft,{now:new Date(addDays(today(),-2)+'T07:30:00').getTime()});ST.draft=null;NAV=[];})();`;
 
 (async()=>{
   for(const lang of ['uk','en']){

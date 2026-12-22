@@ -85,7 +85,7 @@ function viewTrainBody(m){
 
   /* A peak that is on stands above the days it changes (ui/plan-peak-screen.js). */
   if(peakOn(m))h+='<div id="peakrow">'+uiList([peakRow(m)])+'</div>';
-  h+='<div class="sectitle">Дні</div><div class="stack">';
+  h+='<div class="sectitle">'+esc(t('day.trainDays'))+'</div><div class="stack even">';
   let doneN=0;
   const recIdx=(!fin&&w===cur)?weekRecDay(m,w).day:-1;
   m.days.forEach((d,i)=>{
@@ -99,9 +99,9 @@ function viewTrainBody(m){
   });
   h+='</div>';
   /* A day more, where the days are (22 Dec): it was only behind Manage › Plan and volume. */
-  if(!fin&&m.days.length<PLAN_DAY_MAX)h+='<button class="btn block" id="addday" style="margin-top:10px" onclick="trainAddDay(\''+m.id+'\')">'+icon('plus',18)+' '+esc(t('train.addDay'))+'</button>';
+  if(!fin&&m.days.length<PLAN_DAY_MAX)h+='<button class="btn block" id="addday" style="margin-top:var(--sp-3)" onclick="trainAddDay(\''+m.id+'\')">'+icon('plus',18)+' '+esc(t('train.addDay'))+'</button>';
   if(!fin&&w===cur&&doneN<m.days.length&&(doneN>0||weekOverdue(m,w)))
-    h+='<button class="btn sm ghost block" id="endweek" style="margin-top:10px" onclick="endWeekSheet(\''+m.id+'\')">'+esc(t('train.endWeek'))+'</button>';
+    h+='<button class="btn sm ghost block" id="endweek" style="margin-top:var(--sp-3)" onclick="endWeekSheet(\''+m.id+'\')">'+esc(t('train.endWeek'))+'</button>';
   /* From the day after, the way back to the ended week waits here, not as a card over the page. */
   if(back&&!backNow)h+='<button class="btn sm ghost block" id="reopenweek" style="margin-top:10px" onclick="reopenWeekDo(\''+m.id+'\')">'+esc(t('train.reopenWeekN',{w:back}))+'</button>';
 
@@ -142,7 +142,8 @@ function emptyDay(id,i,w){
 function otherDaySheet(id){
   const m=ST.mesos.find(x=>x.id===id); if(!m)return;
   const w=mesoWeek(m), rec=weekRecDay(m,w).day, recent=muscleTiredness();
-  sheet('<h3>'+esc(t('train.otherDayTitle'))+'</h3><div class="menu emenu">'+
+  const done=m.days.length-openDays(m,w).length;
+  sheet('<h3>'+esc(t('train.otherDayTitle'))+'</h3><p class="tiny dim" id="weekdone">'+esc(t('train.weekDone',{n:done,m:m.days.length}))+'</p><div class="menu emenu">'+
     openDays(m,w).map(i=>{
       const d=m.days[i], tired=dayMuscles(m,i).filter(k=>recent[k]);
       return'<button data-day="'+i+'" onclick="closeSheet();startDay(\''+id+'\','+i+','+w+')"><span class="emic"><b>D'+(i+1)+'</b></span><span class="grow">'+esc(dayBare(d.name))+
@@ -171,7 +172,7 @@ function reopenWeekDo(id){reopenWeek(ST.mesos.find(x=>x.id===id));VW=null;render
 /* A week ended by hand today: it can still be taken back. */
 function reopenCard(m){
   const w=canReopenWeek(m); if(!w)return'';
-  return'<div class="card" id="reopencard" style="margin-bottom:14px"><b class="sm">'+esc(t('train.weekEndedCard',{w:w,n:(m.skip[w].days||[]).length}))+'</b>'+
+  return'<div class="card" id="reopencard" style="margin-bottom:var(--sp-3)"><b class="sm">'+esc(t('train.weekEndedCard',{w:w,n:(m.skip[w].days||[]).length}))+'</b>'+
     '<p class="tiny muted" style="margin:7px 0 0">'+esc(t('train.reopenUntil'))+'</p>'+
     '<button class="btn sm block" style="margin-top:12px" onclick="reopenWeekDo(\''+m.id+'\')">'+esc(t('train.reopenWeek'))+'</button></div>';
 }
@@ -179,7 +180,7 @@ function reopenCard(m){
 function overdueCard(m,w){
   const d=weekOverdue(m,w); if(!d)return'';
   const open=openDays(m,w).length, rec=weekRecDay(m,w).day;
-  return'<div class="card" id="overduecard" style="margin-bottom:14px"><b class="sm">'+esc(t('train.weekRuns',{w:w,n:d}))+' · '+esc(t('train.daysLeft',{n:open}))+'</b>'+
+  return'<div class="card" id="overduecard" style="margin-bottom:var(--sp-3)"><b class="sm">'+esc(t('train.weekRuns',{w:w,n:d}))+' · '+esc(t('train.daysLeft',{n:open}))+'</b>'+
     '<div class="row" style="margin-top:12px"><button class="btn sm primary grow wkstart" onclick="startDay(\''+m.id+'\','+rec+','+w+')">'+esc(t('train.doRest'))+'</button>'+
     '<button class="btn sm grow" onclick="endWeekSheet(\''+m.id+'\')">'+esc(t('train.endWeek'))+'</button></div></div>';
 }
@@ -300,46 +301,15 @@ function dayFigures(m,di,w,ex,sets){
 function trainBento(m,w){
   const planned=m?m.days.length:0;
   const fin=!!m&&mesoFinished(m);
-  const inWeek=m?m.days.filter((d,i)=>dayDone(m,w,i)).length:0;
   /* Any open day of the week may be next; the one recommended is the one
      whose muscles have had the most rest (domain/week-flow.js). */
   const nextIdx=(m&&!fin)?weekRecDay(m,w).day:-1;
   const next=nextIdx>=0?m.days[nextIdx]:null;
-  const pct=planned?Math.round(inWeek/planned*100):0;
 
-  /* The next session, as the thing the screen is for rather than as one tile
-     among six. It used to be a square in a grid: tappable, but nothing about
-     it said "this is what you came here to do", and the name wrapped to two
-     lines inside a 150px box next to a progress ring nobody could read. A
-     person opening this app in a gym wants one button. */
+  /* The next session is the thing the screen is for: one block, one button (ui/day-card.js). */
   let h='';
   if(next){
-    /* A slot in a block does not carry a set count: the number for this week
-       comes from its ramp (plannedSets), and reading slot.sets gave zero on
-       every screen it was shown. */
-    const ex=(next.slots||[]).length;
-    const sets=(next.slots||[]).reduce((a,x,si)=>a+(plannedSets(m,nextIdx,si,w)||0),0);
-    /* A day added to the plan and not written yet. It is trained the same
-       way — start it, add movements as they are done, and the finish screen
-       writes them into this day — or filled in first. */
-    const top=gyDayTop('<div class="tiny dim">D'+(nextIdx+1)+' · тиждень '+w+(dlNow(m,w)?' · розвантаження':'')+' · '+abbr('RIR','RIR '+rirLabel(m,w))+'</div>'+
-        '<h3 class="dc-name">'+esc(next.name)+'</h3>');
-    if(!ex)h+='<div class="hero dc">'+top+
-      '<div class="tiny muted" style="margin-top:5px">У плані цей день ще порожній. Почни й додавай вправи по ходу — після тренування вони стануть цим днем.</div>'+
-      '<button class="btn block primary wkstart" style="margin-top:14px" onclick="startDay(\''+m.id+'\','+nextIdx+','+w+')">Почати й додавати по ходу</button>'+
-      '<button class="btn block" style="margin-top:8px" onclick="go(\'mesoEdit\',{id:\''+m.id+'\'})">Заповнити зараз</button>'+
-      '</div>';
-    else h+='<div class="hero dc">'+
-      top+
-      dayFigures(m,nextIdx,w,ex,sets)+
-      '<div class="dc-week"><span aria-hidden="true">'+m.days.map((d,i)=>'<s'+(i<inWeek?' class="y"':'')+'></s>').join('')+'</span>'+esc(t('train.weekDone',{n:inWeek,m:planned}))+'</div>'+
-      (wadvInside(next)?'':wadvRow(m,nextIdx))+
-      /* The legs after cardio and today's budget (🧠 ui/ready-hint.js). */
-      (typeof brainDayRows==='function'?brainDayRows(m,w,nextIdx):'')+
-      '<button class="btn block primary wkstart" style="margin-top:14px" onclick="startDay(\''+m.id+'\','+nextIdx+','+w+')">Почати</button>'+
-      (openDays(m,w).length>1?'<button class="btn block ghost dc-other" id="otherday" onclick="otherDaySheet(\''+m.id+'\')">'+esc(t('train.otherDay'))+'</button>':'')+
-      soreBlock(m,w,nextIdx)+
-      '</div>';
+    h+=gymDayCard(m,w,nextIdx);
   }else{
     h+='<div class="hero">'+
       '<h3 style="margin:0;font-size:22px">'+(fin?'Блок завершено':'Тиждень закрито')+'</h3>'+
@@ -355,7 +325,7 @@ function trainBento(m,w){
    rather than look empty. */
 function trainTiles(){
   const wk=weekStart(today()), st=stimIn(wk,addDays(wk,7)), bw=ST.profile.bw[0], wp=weightPace();
-  let h='<div class="bento">';
+  let h='<div class="bento even">';
   /* The pace is weightPace(), the line every screen shows; its text never
      carries a signed zero. With too few weigh-ins for a pace it says nothing. */
   h+=tile({cap:'Вага тіла',sub:wp?weightPaceText(wp):(bw?'':'запиши в профілі'),
@@ -365,7 +335,6 @@ function trainTiles(){
      blank and the screen read as a layout that had failed. */
   h+=tile({cap:'Стим. повтори',capInfo:'STIM',sub:'цього тижня'+(st.unrated?' · без RIR: '+st.unrated+' сетів':''),cls:'tall',
     value:st.stim,unit:'повт.',onclick:'stimSheet()'});
-  h+=activityCard();
   h+='</div>';
   return h;
 }
@@ -631,6 +600,7 @@ function viewLog(){
   if(dh&&dh.hold)h+='<div class="logsub logdiet"><button class="link tiny" onclick="dietHoldSheet()">'+esc(t('train.dietHold'))+'</button></div>';
   /* After a short night the lifter's own history proves costly: an offer, never a change (ui/night-offer.js). */
   h+=nightOfferHTML(d,m);
+  h+=wadvRow(d,m);
 
   /* First session ever: say what RIR is before asking for it. */
   if(!ST.sessions.length)h+='<p class="tiny muted" style="margin:0 2px 14px">RIR — скільки повторів лишилось у запасі. '+
@@ -2051,16 +2021,25 @@ let ACTOFF=0;
 const ACT_RANGES=[['w','train.actW'],['m','train.actM'],['q','train.actQ'],['y','train.actY']];
 /* The period used to be ST.settings.actRange: still read, so nobody's choice is lost. */
 function actRange(){const v=viewOf('act.range',(ST.settings&&ST.settings.actRange)||'m');return ACT_RANGES.some(x=>x[0]===v)?v:'m'}
-function setActRange(r){ACTOFF=0;viewSet('act.range',r);render()}
-function actShift(n){ACTOFF=Math.min(0,ACTOFF+n);render()}
+function setActRange(r){ACTOFF=0;viewSet('act.range',r);actDraw()}
+function actShift(n){ACTOFF=Math.min(0,ACTOFF+n);actDraw()}
+/* Only the card is drawn again, not the page: another month never moves what is around it (Ivan, 22 Dec: «Жахливо лагає,
+   стрибає»). The button just used keeps the focus. */
+function actDraw(){
+  const c=document.querySelector('#view .tile.act'); if(!c){render();return}
+  const bs=[...c.querySelectorAll('button')], at=bs.indexOf(document.activeElement), st=c.querySelector('.actstrip'), x=st?st.scrollLeft:0;
+  const n=document.createElement('div'); n.innerHTML=tr(activityCard()); const e=n.firstElementChild; c.replaceWith(e);
+  const s2=e.querySelector('.actstrip'); if(s2)s2.scrollLeft=x;
+  const b=at>=0&&e.querySelectorAll('button')[at]; if(b)b.focus({preventScroll:true});
+}
 /* One sport, or 'all'. A sport with no record any more shows everything. */
 function actPick(D){const v=viewOf('act.sport','all');return v==='all'||Object.values((D||actDays()).by).some(x=>x[v])?v:'all'}
 /* The figure changes in one step: the new picture is decoded before the card is drawn again, and never waited for long. */
 function setActSport(k){
   viewSet('act.sport',k); haptic('tap'); ACT_SEEN.strip=1;
   const D=actDays(), src=sportBigSrc(actLead(actCount(actWindow(actRange()),D),actPick(D)));
-  if(!src||ACT_SEEN[src]){render();return}
-  Promise.race([actLoad(src),new Promise(r=>setTimeout(r,400))]).then(()=>render());
+  if(!src||ACT_SEEN[src]){actDraw();return}
+  Promise.race([actLoad(src),new Promise(r=>setTimeout(r,400))]).then(()=>actDraw());
 }
 const ACT_SEEN={};
 function actLoad(src){const i=new Image();i.src=src;return i.decode().then(()=>{ACT_SEEN[src]=i},()=>{})}
@@ -2157,7 +2136,7 @@ function actDetails(){
 const WD7=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'];
 /* One thin column: the sport shown (a) at the foot, the rest (b) above it. */
 function actBar(a,b,mx,txt){
-  const h=v=>'height:'+(v/mx*164).toFixed(1)+'px';
+  const h=v=>'height:'+(v/mx*182).toFixed(1)+'px';
   return'<span class="bar">'+(txt?'<b class="num">'+txt+'</b>':'')+(b>0?'<i style="'+h(b)+'"></i>':'')+(a>0?'<i class="s" style="'+h(a)+'"></i>':'')+(txt?'':'<i class="z"></i>')+'</span>';
 }
 /* A column a day, in minutes. A day with no recorded time is the shortest column and a dash; with some of it missing the
@@ -2166,7 +2145,7 @@ function actWeekBars(W,D,pick,lead){
   const now=today(), ds=[0,1,2,3,4,5,6].map(i=>addDays(W.from,i));
   const sum=(d,f)=>actKinds(D.by[d],pick).filter(f).reduce((a,k)=>a+D.by[d][k].m,0), mx=Math.max(60,...ds.map(d=>sum(d,()=>true)));
   return'<div class="actcols" role="group" aria-label="'+esc(t('train.mapName'))+'" onclick="actTap(event)">'+ds.map((d,i)=>{
-    const ks=actKinds(D.by[d],pick), a=sum(d,k=>k===lead), b=sum(d,k=>k!==lead), u=ks.some(k=>D.by[d][k].u), least=mx*4/164;
+    const ks=actKinds(D.by[d],pick), a=sum(d,k=>k===lead), b=sum(d,k=>k!==lead), u=ks.some(k=>D.by[d][k].u), least=mx*4/182;
     const txt=!ks.length?'':a+b?fmtNum(Math.round(a+b))+(u?'+':''):'—';
     return'<div data-d="'+d+'" class="'+(ks.length?'on':'')+(d===now?' today':'')+'"'+(ks.length?' role="img" aria-label="'+esc(fmtD(d)+': '+ks.map(k=>actName(k)+' '+actMinsTxt(D.by[d][k])).join(', '))+'"':'')+'>'+
       actBar(a||(ks.indexOf(lead)>=0?least:0),b||(ks.some(k=>k!==lead)?least:0),mx,txt)+
@@ -2212,7 +2191,7 @@ function actYear(W,D,pick,lead){
 function actOpen(r,k){
   const now=today(); viewSet('act.range',r);
   ACTOFF=Math.min(0,r==='w'?Math.round((new Date(k+'T12:00:00')-new Date(weekStart(now)+'T12:00:00'))/6048e5):(+k.slice(0,4)-+now.slice(0,4))*12+(+k.slice(5)-+now.slice(5,7)));
-  render();
+  actDraw();
 }
 /* A tap on a day says what was there, with its sets and times; a day with a workout offers to open it. */
 function actTap(e){
@@ -2412,18 +2391,16 @@ function wadvLine(l){
 function wadvHtml(adv){
   return'<div class="k-stack wadv">'+adv.lines.map(l=>'<p class="sm" style="margin:0">'+esc(wadvLine(l))+'</p>').join('')+'</div>';
 }
-/* The day card: one row that says how long and what, the advice a tap away. */
-function wadvRow(m,dayIdx){
-  const day=m&&m.days&&m.days[dayIdx], adv=day?warmupAdvice(day):null;
-  if(!adv||!adv.lines.length)return'';
+/* The warm-up is read inside the workout and never on the day card (Ivan, 22 Dec: «розминка переноситься всередині
+   тренування, не треба вона тут»). A workout of the plan that opens with no warm-up of its own (the blocks refused or not
+   asked about yet) has this row at its top: how long and what, the advice a tap away. It goes with the first set done. */
+function wadvRow(d,m){
+  if(!m||wcHas(d).warm||d.entries.some(en=>en.wc==='warm'||en.sets.some(s=>s.done)))return'';
+  const adv=warmupAdvice(d); if(!adv.lines.length)return'';
   const R={legs:'wadv.rLegs',hinge:'wadv.rHinge',push:'wadv.rPush',pull:'wadv.rPull'};
-  return'<div id="wadvrow" style="margin-top:12px">'+uiList([uiRow({pic:uiPic('flame'),label:t('wadv.sum',{min:adv.min}),
-    sub:adv.regions.map(r=>t(R[r])).join(' · '),rawSub:true,chev:true,onclick:"wadvSheet('"+safeId(m.id)+"',"+dayIdx+")"})])+'</div>';
+  return'<div id="wadvrow" class="wadvrow">'+uiList([uiRow({pic:uiPic('flame'),label:t('wadv.sum',{min:adv.min}),
+    sub:adv.regions.map(r=>t(R[r])).join(' · '),rawSub:true,chev:true,onclick:'wadvSheet()'})])+'</div>';
 }
-/* Will the workout of this day open with a warm-up, its plan's own or the block the app adds? Then the advice is read
-   there and not before the start (Ivan, 22 Dec: «розминка переноситься всередині тренування, не треба вона тут»). With
-   the blocks refused or not asked about yet the row stays on the day card: nowhere else would say it. */
-function wadvInside(day){return wcChoice()===true||wcHas(day).warm}
 /* The warm-up inside the workout: his short line (21 Dec: «маленька рекомендація для 5 хвилин»), and a tap on it opens
    the day's whole advice. A plan's own warm-up may be a treadmill first: it is the first movement then. */
 function wadvLineHtml(d,ei){
