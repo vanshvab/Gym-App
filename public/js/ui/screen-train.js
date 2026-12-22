@@ -2262,12 +2262,10 @@ function platePick(v){plateToggle(+v);plateSheet(window.__plateEi,'gym')}
 const SORE_SHORT=()=>[t('sore.l0'),t('sore.l1'),t('sore.l2'),t('sore.l3')];
 function soreLogRow(k,d){
   const f=(d.fb&&d.fb[k])||{}, cur=f.sore==null?null:String(f.sore), L=SORE_SHORT();
-  /* One row: the muscle on the left, the answer as a step slider on the right
-     (Ivan, 15 Dec: «просто його треба зробити слайдером, щоб воно займало
-     трошки менше місця»). Unanswered stays unanswered until a stop is chosen. */
-  return'<div class="sorerow" data-sore="'+k+'"><div class="soremain"><div class="soremus"><b class="sm">'+esc(mn(k))+'</b>'+
-    '<span class="tiny dim">'+esc(t('sore.rowAsk'))+(f.src==='home'?' · '+esc(t('sore.fromHome')):'')+'</span></div>'+
-    uiStep({steps:L,cur:cur==null?null:+cur,fn:'soreLogPick',arg:k,id:'sore-'+k,label:mn(k)+' · '+t('sore.rowAsk'),none:t('sore.none')})+'</div>'+
+  /* The muscle and the answer's word over a step slider the row wide (Ivan, 15 and 22 Dec).
+     Unanswered stays unanswered until a stop is chosen. */
+  return'<div class="sorerow" data-sore="'+k+'">'+
+    fbkQ(k,'sore',mn(k),t('sore.rowAsk')+(f.src==='home'?' · '+t('sore.fromHome'):''),L,cur,{fn:'soreLogPick',arg:k,id:'sore-'+k,label:mn(k)+' · '+t('sore.rowAsk')})+
     (f.strong&&f.sore===3?'<p class="tiny warnline">'+esc(t('sore.dropSet'))+'</p>':'')+'</div>';
 }
 function soreLogPick(i,el,k){soreLogSet(k+':'+i)}

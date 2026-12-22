@@ -188,12 +188,14 @@ function fbkCard(k,p,f){
     (sore?fbkQ(k,'sore',t('fbk.sore'),from,SORE_SHORT(),f.sore):'')+
     fbkQ(k,'load',t('fbk.load'),'',FBK_LOAD.map(x=>t(x)),f.load)+'</div>';
 }
-function fbkQ(k,q,label,sub,steps,cur){
+/* One question: what is asked on the left, the answer's word on the right, the kit's slider under them. The workout's
+   soreness row (soreLogRow) is the same block with its own writer, o. */
+function fbkQ(k,q,label,sub,steps,cur,o){
   const c=cur==null?null:+cur;
   return'<div class="fbk-q"><div class="fbk-ql"><b>'+esc(label)+'</b>'+
-    '<span class="fbk-ans'+(c==null?' none':'')+'">'+esc(c==null?t('sore.none'):steps[c])+'</span>'+
+    '<span class="fbk-ans'+(c==null?' none':'')+'" data-tone="'+uiStepTone(q,c)+'">'+esc(c==null?t('sore.none'):steps[c])+'</span>'+
     (sub?'<small>'+esc(sub)+'</small>':'')+'</div>'+
-    uiStep({steps:steps,cur:c,fn:'fbkPick',arg:k+':'+q,id:'fbk-'+k+'-'+q,label:t('fbk.ask',{mus:mn(k),q:label}),none:t('sore.none')})+'</div>';
+    uiStep(Object.assign({steps:steps,ramp:q,cur:c,none:t('sore.none')},o||{fn:'fbkPick',arg:k+':'+q,id:'fbk-'+k+'-'+q,label:t('fbk.ask',{mus:mn(k),q:label})}))+'</div>';
 }
 /* A stop chosen: pump and load are the session's own answers; soreness goes
    through the same writer as the workout's row, into the day's soreness
