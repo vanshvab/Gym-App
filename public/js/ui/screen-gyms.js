@@ -108,9 +108,9 @@ function gyWho(g){return'<div class="gy-who"><span class="gy-sq">'+gyImg(g)+'</s
 function viewGymSet(p){
   const id=p&&p.id; if(!gyLive(id))return viewGyms();
   const g=gymFace(id), n=gymMissing(gymState(id)).length;
-  const row=(ic,label,scr,value)=>uiRow({pic:icon(ic,22),raw:true,label:esc(label),value:value||'',onclick:"go('"+scr+"',{id:'"+id+"'})",chev:true});
+  const row=(ic,label,to,value)=>uiRow({pic:icon(ic,22),raw:true,label:esc(label),value:value||'',onclick:to+",{id:'"+id+"'})",chev:true});
   return gyWrap('gy-set',uiScreen({title:t('gyms.set'),body:gyWho(g)+
-    uiList([row('edit',t('gyms.rName'),'gymName'),row('camera',t('gyms.rPic'),'gymPic'),row('gym',t('gyms.rEq'),'gymMiss',n?t('gyms.missN',{n:n}):t('gyms.all'))])+
+    uiList([row('edit',t('gyms.rName'),"go('gymName'"),row('camera',t('gyms.rPic'),"go('gymPic'"),row('gym',t('gyms.rEq'),"go('gymMiss'",n?t('gyms.missN',{n:n}):t('gyms.all'))])+
     '<div class="k-stack"><div class="k-list gy-link" id="gylink">'+switchRow(t('gyms.link'),!!gymSpots()[id],'gyLink',{icon:'pin'})+'</div><p class="gy-nt">'+esc(t('gyms.linkSub'))+'</p></div>'+
     (gymIds().length>1?uiList([uiRow({pic:icon('trash',22),raw:true,label:esc(t('gyms.del')),cls:'gy-del',onclick:gyJs('gyDel',id)})]):'')}));
 }
