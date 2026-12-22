@@ -153,8 +153,11 @@ async function dropCycleStmts(env, userId) {
     env.DB.prepare('DELETE FROM user_state_rev WHERE user_id = ?1 AND rev < ?2').bind(userId, rev),
   ];
 }
-const dropCopyStmts = (env, userId) => ['user_state_parts', 'user_state_rev', 'user_state']
-  .map(x => env.DB.prepare(`DELETE FROM ${x} WHERE user_id = ?1`).bind(userId));
+const dropCopyStmts = (env, userId) => [
+  env.DB.prepare('DELETE FROM user_state_parts WHERE user_id = ?1').bind(userId),
+  env.DB.prepare('DELETE FROM user_state_rev WHERE user_id = ?1').bind(userId),
+  env.DB.prepare('DELETE FROM user_state WHERE user_id = ?1').bind(userId),
+];
 /* After a state was stored: an answer changed while it was being written applies to it too. */
 export async function consentSettle(env, userId, had) {
   if (!(await consentGranted(env, userId, 'sync'))) { await env.DB.batch(dropCopyStmts(env, userId)); return; }
