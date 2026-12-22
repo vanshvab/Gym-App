@@ -45,6 +45,8 @@ const ARRAYS={
   'food.fillSkip': 'pick',
   'profile.gym.no':'pick',
   'profile.gym.have':'pick',
+  'profile.gym.lack':'pick',
+  'profile.gym.own':'pick',
   'profile.sports':'pick',
   'profile.week.free':'pick',
   'profile.focus':'pick',

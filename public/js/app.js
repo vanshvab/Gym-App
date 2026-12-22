@@ -130,6 +130,13 @@ function viewFor(cur,ob){
     if(cur.screen==='accDet')return viewAccDet(cur.params);
     if(cur.screen==='connect')return viewConnect();
     if(cur.screen==='dataio')return viewDataIo();
+    /* my gyms (ui/screen-gyms.js) */
+    if(cur.screen==='gyms')return viewGyms();
+    if(cur.screen==='gymSet')return viewGymSet(cur.params);
+    if(cur.screen==='gymName')return viewGymName(cur.params);
+    if(cur.screen==='gymPic')return viewGymPic(cur.params);
+    if(cur.screen==='gymMiss')return viewGymMiss(cur.params);
+    if(cur.screen==='gymCat')return viewGymCat(cur.params);
     if(cur.screen==='tabsc')return viewTabsc();                // Settings → Tab shortcuts (ui/tabs.js)
     /* A screen name nothing answers to. It used to return an empty string,
        which drew a blank page: no title, no message, no back — only the tab
@@ -262,6 +269,7 @@ function render(){
   try{postAfterRender()}catch(e){}   // the post screen's comment field keeps what is typed (ui/screen-crew.js)
   try{chatFit()}catch(e){}
   try{plansAfterRender(now)}catch(e){}  // the folder name form keeps what is typed (ui/screen-plans.js)
+  try{gymsAfterRender(now)}catch(e){}   // my gyms: the cards' place, the name form (ui/screen-gyms.js)
   try{bpCamSync(now)}catch(e){}       // the camera runs only on its own screen
   camGuard();                         // and any camera whose element is gone is off (ui/camera.js)
   try{kitFit()}catch(e){}

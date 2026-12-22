@@ -15,8 +15,20 @@ const PK_SEED=ago=>"(()=>{const m=ST.mesos.find(x=>x.active)||ST.mesos[0];m.acti
 const PK_DONE=PK_SEED(25)+"(()=>{ST.draft=null;const m=ST.mesos.find(x=>x.active);const d=peakTestDraft(m,m.peak,today());"+
   "[1,2,3].forEach(k=>peakAttemptSet(d,'s_bench_press',k,'easy'));d.fin={date:addDays(today(),-730)};commitSession(d,{})})();";
 const PK_HARD=PK_SEED(25)+"ST.draft=null;peakBegin();ST.draft.pk={f_s_bench_press:'hard',p_s_bench_press:'no'};";
+/* My gyms (ui/screen-gyms.js): three, the first one named and with things missing; GY_OFF puts the one gym back. */
+const GY_SEED="(()=>{if(!ST.profile.gyms){const e=(a,b)=>LANGUAGE()==='en'?a:b;gymSet('main',{name:e('Gym by work','Зал біля роботи'),desc:e('Almost empty after eight','Після 20:00 майже порожньо')});"+
+  "gymSet(gymAdd(e('Home','Дім'),''),{pic:'home'});gymSet(gymAdd(e('Hotel','Готель'),''),{pic:'hotel'});gymMark('main',GYM_CATS[1].items.concat('hack'),true)}GYM_HERE='main'})();";
+const GY_OFF="delete ST.profile.gyms;delete ST.profile.gymCur;ST.profile.gym={eq:{},no:[],asked:false};GYM_HERE='';";
+const GY_SHEET='(()=>{'+GY_SEED+'gyPickSheet();'+"})";
+const GY_SCREENS=[['gyms',"NAV=[{screen:'gyms',params:{}}]"],['gym settings',"NAV=[{screen:'gymSet',params:{id:'main'}}]"],
+  ['gym name',"NAV=[{screen:'gymName',params:{id:'main'}}]"],['gym new',"NAV=[{screen:'gymName',params:{id:''}}]"],['gym photo',"NAV=[{screen:'gymPic',params:{id:'main'}}]"],
+  ['gym missing',"NAV=[{screen:'gymMiss',params:{id:'main'}}]"],['gym category',"NAV=[{screen:'gymCat',params:{id:'main',cat:'bars'}}]"],
+  ['gym grips',"NAV=[{screen:'gymCat',params:{id:'main',cat:'grips'}}]"],['gym household',"NAV=[{screen:'gymCat',params:{id:'main',cat:'home'}}]"]]
+  .map(x=>[x[0],GY_SEED+x[1]]);
 /* Every screen the app can draw, reached the way the app reaches it. */
 const SCREENS=[
+  ...GY_SCREENS,
+  ['training one gym', GY_OFF+"TAB='train';NAV=[]"],
   ['training',   "TAB='train';NAV=[]"],
   ['food',       "TAB='food';NAV=[]"],
   ['crew',       "TAB='crew';NAV=[]"],
@@ -142,6 +154,7 @@ const SHEETS=[
   ['undo import',    'undoImportSheet'],
   ['discard draft',  'mbDiscardSheet'],
   ['gym and body',   'gymSheet'],
+  ['gym choice',     GY_SHEET],
   ['workout open',   'planDraftFirst'],
   ['cycle day log',  'cycleLog'],
   ['cycle marks',    'cycleMarksSheet'],
@@ -238,7 +251,9 @@ const UK_ALLOWED=new Set([
   'JM','TRX','EZ-',
   /* The L- of an amino acid (L-цитрулін, L-теанін, ацетил-L-карнітин) is the chemical
      stereodescriptor, written in Latin in every language, like EZ- of the EZ bar. */
-  'L-'
+  'L-',
+  /* V-подібна: the bar is named after the shape of the Latin letter. */
+  'V-'
 ]);
 
 /* Latin words on screen that are data or quotation, not interface text. */
@@ -374,4 +389,4 @@ const FR_SCREENS=[
   ['fr-done-auth',FR_APP("[{screen:'fsauth',params:{id:ST.sessions[ST.sessions.length-1].id}}]")],
 ];
 LANG_SCREENS.push(...FR_SCREENS);
-module.exports={FR_SCREENS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};
+module.exports={GY_SCREENS,GY_OFF,FR_SCREENS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};

@@ -14,7 +14,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js',
-  'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/stations.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/session-time.js'];
+  'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/stations.js','domain/gyms.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/session-time.js'];
 const ctx={console,Math,Date,JSON,Object,Array,String,Number,Set,Map,RegExp,parseFloat,parseInt,isNaN,render(){},toast(){},sheet(){},closeSheet(){},$:()=>null,tr:s=>s,esc:String,t:k=>k,
   localStorage:{getItem:()=>null,setItem(){},removeItem(){}},LOC:()=>'uk-UA'};
 vm.createContext(ctx);

@@ -131,6 +131,10 @@ training    public/js/domain/swap.js
 training    public/js/domain/warmup.js
 training    public/js/domain/week-*.js
 training    public/js/domain/stations.js
+training    public/js/domain/gyms.js
+training    public/js/domain/gym-spot.js
+training    public/js/core/gym-place.js
+training    public/js/ui/screen-gyms.js
 training    public/js/domain/draft.js
 training    public/js/domain/deload*.js
 training    public/js/domain/stimulus.js
