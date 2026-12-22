@@ -4078,12 +4078,13 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 .dday .mtile .mtrack{height:8px;margin-top:6px}
 .dday .mt-l{font-size:var(--fs-xs)}
 /* ---- add food: tiles, saved row, food rows ---- */
-/* The food search's other ways in, one row under the field and a step
-   quieter than it: Label · Enter code · Own (Ivan's variant C, 20 Dec). */
-/* Equal thirds where they fit; on a narrow phone a longer label takes the
-   room it needs from the others rather than being cut. */
-.fways{display:flex;gap:8px}
-.fways button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 8px;
+/* The food search's other ways in, right under the field and a step
+   quieter than it: Barcode · Label · Enter code · Own (Ivan's variant C, 20 Dec;
+   the barcode beside the label, 22 Dec). */
+/* Four names do not fit across a phone in Ukrainian: two by two there, one row where there is room. */
+.fways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:600px){.fways{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.fways button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 8px;
   border-radius:12px;background:var(--ctl);color:var(--fg);font-size:14px;font-weight:500;white-space:nowrap}
 .fways button svg{color:var(--fg-2);flex:0 0 auto}
 .fways button:active{transform:scale(.97);background:var(--ctl-press)}
