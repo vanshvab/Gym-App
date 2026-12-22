@@ -81,6 +81,8 @@ const SCREEN_OF={
   /* a screen in edit mode (ui/card-edit.js, Ivan 20 Dec): the same screen, its blocks with an eye; Health's gear
      and eyes live on Health (`body` is its route in ia.md § 8), Food's on the diary */
   'nd-health':'body','nd-health-edit':'body','body-recomp':'body','sheet:recomp info':'body','sheet:recomp tips':'body','sheet:recomp period':'rcPerSheet','nd-food-log':'viewFood','nd-food-edit':'viewFood',
+  /* Food › Analytics (Ivan, 22 Dec): the strip on the diary, and the screen its tiles open */
+  'food-an':'viewFood','foodan-exp':'foodAn','foodan-bal':'foodAn','foodan-none':'foodAn','foodan-trend':'foodAn','foodan-goal':'foodAn','sheet:food analytics':'foodAn',
   /* the caffeine card (Ivan, 20 Dec): the card on the diary, its list and its gear */
   'food-caffeine':'viewFood','sheet:caffeine':'caffeineInfo','sheet:caffeine card':'cafGear',
   /* the new design's tab pages (test/sweep.js ND_SCREENS): each mode of a tab is that tab's page (OPENED_FROM

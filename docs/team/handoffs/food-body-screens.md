@@ -2,6 +2,16 @@
 
 The history of this area before Claude Code is in `food-design-d.md`.
 
+## Food › Analytics opened (22 Dec)
+- Ivan: «оці плитки треба зробити слайдером, раз, а по-друге, щоб вони відкривалися по кліку на них.» The four tiles are
+  one strip (`#anstrip`, an `.hstrip`) and each opens `foodAn` {k: exp | trend | bal | goal} — `ui/screen-food-an.js`,
+  words in `strings/food-an.js`, test `food-analytics-open.test.js`.
+- `anRead(ck)` is the one reading for a tile and its screen; the period switch (`foodan.<k>` in `viewOf`) moves only the
+  chart. One weigh-in alone no longer draws a trend figure.
+- `render()` now keeps the sideways place of a level's strips while a screen lies over it (`STRIPX`, app.js).
+- Open, for Ivan: the two Habits tiles are not buttons. Weigh-in could open the Weight trend screen, Food logging a list
+  of the missed days with a way to fill each.
+
 ## State (21 Dec 2026) — Diary › By hour: the meals as one strip, the colour key first (Ivan's variant B)
 - Ivan, 21 Dec, his screenshot of the block under By hour / By meal circled: «він займає дуже багато місця… можна
   зробити слайдером… І оці штуки around training on the meal plan, before sleep теж треба якось взяти». It was

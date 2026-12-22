@@ -59,6 +59,7 @@
 const fs=require('fs'),path=require('path');
 const {boot}=require('./probe.js');
 const DFILL=require('./day-fill-seed.js');
+const {AN_LINT}=require('./food-an-seed.js');
 const BASE=path.join(__dirname,'layout-lint.baseline.json');
 const REPORT=process.argv.includes('--report'), REBASE=process.argv.includes('--rebaseline'), PRUNE=process.argv.includes('--prune');
 
@@ -189,6 +190,7 @@ const SCREENS=[
   {id:'sessEdit',  go:"NAV=[{screen:'history'},{screen:'sessEdit',params:{id:ST.sessions[0].id}}]", input:'#se_w_0_0'},
   {id:'learn',     go:"NAV=[{screen:'learn'}]"},
   {id:'strategy',  go:"NAV=[{screen:'strategy'}]"},
+  ...AN_LINT,   // Food › Analytics: the strip, and what each tile opens (Ivan, 22 Dec; ui/screen-food-an.js)
   {id:'weekly',    go:"NAV=[{screen:'weekly'}]"},
   {id:'weeklyArchive',go:"NAV=[{screen:'weeklyArchive'}]"},
   {id:'mesoEdit',  go:"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}]"},

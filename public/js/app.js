@@ -45,6 +45,7 @@ function viewFor(cur,ob){
     if(cur.screen==='planPick')return viewPlanPick(cur.params);
     if(cur.screen==='planLook')return viewPlanLook(cur.params);
     if(cur.screen==='strategy')return viewStrategy();
+    if(cur.screen==='foodAn')return viewFoodAn(cur.params);   // a tile of Food › Analytics opened (ui/screen-food-an.js)
     if(cur.screen==='suppOwn')return viewSuppOwn(cur.params);
     if(cur.screen==='progImport')return viewProgImport();
     if(cur.screen==='history')return viewHistory();
@@ -131,6 +132,7 @@ function viewFor(cur,ob){
   /* A tab's own page: the registry (ui/tabs.js). An unknown TAB is More. */
   return (tabOf(TAB)||tabOf('me')).root();
 }
+let STRIPX=[];            // the sideways place of each level's strips, by id, while another screen lies over it
 let NAVDEPTH=0, BGOWED=false, BGT=0, BGNOW=false, DRAWDAY='';
 function render(){
   BGOWED=false;          // any redraw pays one owed from the background (renderBg, below)
@@ -140,6 +142,10 @@ function render(){
   if(typeof swrClose==='function')swrClose();
   const cur=NAV.length?NAV[NAV.length-1]:null;
   const was=SCREEN, now=cur?cur.screen:null;
+  /* A screen opened over this one and closed again comes back to the same strips, as it does to the same scroll (Ivan,
+     22 Dec, the Analytics tiles of Food): kept per level of the stack, read before the transition takes the page away. */
+  if(TAB===SCREENTAB&&NAV.length>NAVDEPTH){
+    const x={};V().querySelectorAll('[id]').forEach(e=>{if(e.scrollLeft>0)x[e.id]=e.scrollLeft});STRIPX[NAVDEPTH]={tab:TAB,screen:was,x:x}}
   /* Arriving somewhere new slides from where the person went (ui/transition.js):
      the visible part of the page being left, and its header, are kept live to
      slide away. First, before anything here retitles the header. A redraw of
@@ -212,6 +218,7 @@ function render(){
      inside it is tapped. Kept by id, for a redraw of the same screen only. */
   const keepX={};
   if(now===was&&TAB===SCREENTAB)V().querySelectorAll('[id]').forEach(e=>{if(e.scrollLeft>0)keepX[e.id]=e.scrollLeft});
+  else if(TAB===SCREENTAB&&NAV.length<NAVDEPTH){const k=STRIPX[NAV.length];if(k&&k.tab===TAB&&k.screen===now)Object.assign(keepX,k.x)}   // back: the strips as they were left
   /* The search's results scroll in a box of their own: a redraw of the same
      search keeps it (ui/screen-search.js, Ivan 14 Dec). */
   const keepS=(now===was&&now==='search'&&NAV.length===NAVDEPTH&&typeof searchKeep==='function')?searchKeep():null;
