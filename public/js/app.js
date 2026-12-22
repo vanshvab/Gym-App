@@ -102,6 +102,7 @@ function viewFor(cur,ob){
     if(cur.screen==='endurHist')return viewEndurHist(cur.params);
     /* the person's own Sport modes (ui/sport-modes.js): Start / Stop, a past session, a mode's history */
     if(cur.screen==='srun')return viewSrun();
+    if(cur.screen==='breath')return viewBreath();
     if(cur.screen==='slog')return viewSlog(cur.params);
     if(cur.screen==='smhist')return viewSmHist(cur.params);
     /* More · Data in the new design: connections, and import & export (ui/screen-connect.js) */
