@@ -255,6 +255,7 @@ body        public/js/domain/compete.js
 body        worker/compete.js
 body        public/js/ui/share-card.js
 body        public/js/ui/share-art.js
+body        public/js/ui/share-words.js
 body        public/js/domain/share-things.js
 body        public/img/things/**
 ai          public/img/places/**

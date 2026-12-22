@@ -57,10 +57,11 @@ const recapYKind=a=>{const s=actSport(a.type);return s==='other'?smoNamed(a)||'o
 function recapYDays(r){
   const on={}, at=d=>on[d]||(on[d]={gym:0,kinds:{},min:0});
   statsSessions(r.from,r.to).forEach(s=>{if(sessionCounted(s)){const x=at(s.date);x.gym++;x.min+=+s.durationMin>0?+s.durationMin:0}});
+  const w=recapWatch(r.from,r.to);Object.keys(w).forEach(d=>{const x=at(d);x.gym++;x.min+=w[d]});   // the gym only a watch recorded
   recapActs(r.from,r.to).forEach(a=>{const x=at(a.date),k=recapYKind(a);x.kinds[k]=(x.kinds[k]||0)+1;x.min+=+a.dur>0?+a.dur:0});
   const ks=Object.keys(on);
   if(!ks.length)return null;
-  return{n:ks.length,on,mixed:ks.filter(d=>(on[d].gym?1:0)+Object.keys(on[d].kinds).length>1).length,prev:recapYPrev(r,p=>recapYDays(p).n)};
+  return{n:ks.length,on,mixed:ks.filter(d=>(on[d].gym?1:0)+Object.keys(on[d].kinds).length>1).length,prev:recapYPrev(r,p=>(recapYDays(p)||{n:0}).n)};
 }
 function recapYLifted(r){
   const kg=r.months.map(ym=>{const m=monthRange(ym);return statsTotals(m.from,m.to<r.to?m.to:r.to).volume}), all=statsTotals(r.from,r.to).volume;
@@ -142,6 +143,11 @@ function recapYSport(r){
   rows.sort((a,b)=>b[unit]-a[unit]||b.n-a.n);
   return{rows,km,min,n:sum(rows.map(x=>x.n)),unit,far:far.max>0?far:null};
 }
+/* What the year was mostly made of, for its row in the list: the sport done most often, the gym among them. */
+function recapYMain(R){
+  const c=(R.num?[{k:'gym',n:R.num.workouts,min:R.num.min}]:[]).concat((R.sport?R.sport.rows:[]).filter(x=>x.k!=='other'));
+  return c.sort((a,b)=>b.n-a.n||b.min-a.min)[0]||null;
+}
 /* The longest run of trained weeks inside the year; the week still going cannot have been missed. */
 function recapYRun(r){
   let run=0,best=0;
@@ -153,7 +159,7 @@ function recapYRun(r){
   return best;
 }
 function recapYNumbers(r,rec){
-  const T=statsTotals(r.from,r.to);if(!T.workouts)return null;
+  const T=recapGym(r.from,r.to);if(!T.workouts)return null;
   let reps=0;statsSessions(r.from,r.to).forEach(s=>(s.entries||[]).forEach(en=>workSets(en).forEach(x=>{reps+=+x.reps||0})));
   return{workouts:T.workouts,min:T.minutes,sets:T.sets,reps,kg:T.volume,rec:rec?rec.n:0,run:recapYRun(r)};
 }

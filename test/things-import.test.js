@@ -57,7 +57,7 @@ t('a picture with a background, not square, too small, or of no object is refuse
   ok(/REFUSED.*not transparent/.test(line('cow.png')),line('cow.png'));
   ok(/REFUSED.*not square: 512 × 400/.test(line('bus.png')),line('bus.png'));
   ok(/REFUSED.*256 px, at least 512/.test(line('horse.png')),line('horse.png'));
-  ok(/REFUSED.*"dragon" is not an object/.test(line('dragon.png')),line('dragon.png'));
+  ok(/REFUSED.*"dragon" is not a scene/.test(line('dragon.png')),line('dragon.png'));
   ok(run.code===1,'a refused file must end in exit 1, got '+run.code);
 });
 t('the list the card reads names exactly the pictures that went in, each file there',function(){
@@ -70,8 +70,8 @@ t('the list the card reads names exactly the pictures that went in, each file th
 });
 t('what is still missing is said, by name',function(){
   const last=lines.filter(Boolean).pop();
-  ok(/^2 of 41 objects have a picture\. Still missing: barbell, plate, labrador/.test(last),last);
-  ok(last.indexOf('elephant')<0,'elephant reported missing');
+  ok(/^2 of 88 scenes have a picture\. Still missing: hen, rabbit, pelican, plate, labrador/.test(last),last);
+  ok(!/ elephant,/.test(last),'elephant reported missing');
 });
 t('with ImageMagick the picture is cut to the object, 800 px at most, under 60 kB; without it the PNG is kept as it came',function(){
   let magick=true;try{cp.execFileSync('convert',['-version'],{stdio:'ignore'})}catch(e){magick=false}

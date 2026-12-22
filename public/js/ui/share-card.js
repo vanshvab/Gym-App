@@ -277,7 +277,13 @@ const SHARE_THING_KEY={
   b747:'share.thing.b747',liberty:'share.thing.liberty',a380:'share.thing.a380',
   iss:'share.thing.iss',mriya:'share.thing.mriya',shuttle:'share.thing.shuttle',
   saturnv:'share.thing.saturnv',eiffel:'share.thing.eiffel',pisa:'share.thing.pisa',
-  titanic:'share.thing.titanic',carrier:'share.thing.carrier'
+  titanic:'share.thing.titanic',carrier:'share.thing.carrier',
+  egg:'share.thing.egg',carrot:'share.thing.carrot',pouch:'share.thing.pouch',
+  fridge:'share.thing.fridge',washer:'share.thing.washer',motorbike:'share.thing.motorbike',
+  caravan:'share.thing.caravan',van:'share.thing.van',yacht:'share.thing.yacht',
+  anchor:'share.thing.anchor',tractor:'share.thing.tractor',foodtruck:'share.thing.foodtruck',
+  groomer:'share.thing.groomer',roller:'share.thing.roller',tram:'share.thing.tram',
+  firetruck:'share.thing.firetruck',londoneye:'share.thing.londoneye',pyramid:'share.thing.pyramid'
 };
 const SHARE_WHAT_KEY={
   barbell:'share.what.barbell',plate:'share.what.plate',labrador:'share.what.labrador',
@@ -293,7 +299,13 @@ const SHARE_WHAT_KEY={
   b747:'share.what.b747',liberty:'share.what.liberty',a380:'share.what.a380',
   iss:'share.what.iss',mriya:'share.what.mriya',shuttle:'share.what.shuttle',
   saturnv:'share.what.saturnv',eiffel:'share.what.eiffel',pisa:'share.what.pisa',
-  titanic:'share.what.titanic',carrier:'share.what.carrier'
+  titanic:'share.what.titanic',carrier:'share.what.carrier',
+  egg:'share.what.egg',carrot:'share.what.carrot',pouch:'share.what.pouch',
+  fridge:'share.what.fridge',washer:'share.what.washer',motorbike:'share.what.motorbike',
+  caravan:'share.what.caravan',van:'share.what.van',yacht:'share.what.yacht',
+  anchor:'share.what.anchor',tractor:'share.what.tractor',foodtruck:'share.what.foodtruck',
+  groomer:'share.what.groomer',roller:'share.what.roller',tram:'share.what.tram',
+  firetruck:'share.what.firetruck',londoneye:'share.what.londoneye',pyramid:'share.what.pyramid'
 };
 
 function shareText(L,c,s,x,y,max,align){
@@ -496,8 +508,9 @@ function shareThingName(id,n){
   const s=t(SHARE_THING_KEY[id],{n:n}), k=fmtNum(n);
   return s.indexOf(k)===0?s.slice(k.length).trim():s;
 }
-/* Ivan, 22 Dec, of the layouts: the number on top and one whole object under it, as large as the room allows. */
-const SHARE_FACT_PX={story:[80,72,64,56,50],post:[80,72,64,56,50],square:[56,50,44]};
+/* Ivan, 22 Dec: the words on top and one whole scene under them, as large as the room allows; the count is only in the
+   words. The line and what one of the thing weighs are ui/share-words.js. */
+const SHARE_FACT_PX={story:[31,28,25,22],post:[29,26,23,20],square:[23,21,19,17,16]};
 function shareCardFact(L,c,col,spec,W,H){
   const d=spec.data, f=spec.fact, p=f.day, fmt=spec.fmt, sq=fmt==='square', max=L.right-L.left;
   const big=px=>{c.font=SHARE_BRAND.replace('{px}',px).replace('700','800')};
@@ -516,7 +529,7 @@ function shareCardFact(L,c,col,spec,W,H){
   if(fmt==='story'){
     const rows=[];
     if(d.perMin)rows.push([fmtNum(d.perMin),t('share.perMin'),t('share.perMinSub',{kg:shareKgText(d.vol),min:d.min})]);
-    if(f.year)rows.push([(f.year.exact?'':'≈ ')+fmtNum(f.year.shown),shareThingName(f.year.id,f.year.shown),t('share.year')+' · '+shareKgText(f.yearKg)+' '+t('share.kg'),spec.artYear]);
+    if(f.year)rows.push([(f.year.exact?'':'≈ ')+fmtNum(f.year.n),shareThingName(f.year.id,f.year.n),t('share.year')+' · '+shareKgText(f.yearKg)+' '+t('share.kg'),spec.artYear]);
     rows.reverse().forEach(function(r){
       const h=50;b-=h;
       c.fillStyle=col.tile;shareRound(c,L.left,b,max,h-8,14);c.fill();
@@ -529,27 +542,28 @@ function shareCardFact(L,c,col,spec,W,H){
     b-=8;
   }
   c.fillStyle=col.fg3;c.font=shareFont(10.5,500);
-  const calc=t('share.calc',{total:shareKgText(p.total),kg:shareKgText(p.kg),what:t(SHARE_WHAT_KEY[p.id])});
+  const calc=t('share.calc',{total:shareKgText(p.total),kg:p.each<100?fmtNum(p.each,{maximumFractionDigits:3}):shareKgText(p.each),what:t(SHARE_WHAT_KEY[p.id])});
   const lines=shareWrap(c,calc,max,2);
   for(let i=lines.length-1;i>=0;i--){shareText(L,c,lines[i],L.left,b,max);b-=15}
-  const num=(p.exact?'':'≈ ')+fmtNum(p.shown), name=shareThingName(p.id,p.shown), floor=b-6;
-  /* a long name is set smaller rather than cut */
-  let nf=sq?17:21;c.font=shareFont(nf,700);
-  while(nf>13&&c.measureText(name).width>max)c.font=shareFont(--nf,700);
-  const nameW=c.measureText(name).width, img=spec.art;
-  /* The number steps down only where that lets the object grow by more than the number loses. */
+  const line=shareTold(p), floor=b-6, img=spec.art, lead2=sq?18:20;
+  c.font=shareFont(sq?13:14,500);
+  const under=shareWrap(c,shareWeighs(p),max,2), underW=under.map(x=>c.measureText(x).width);
+  /* The line steps down only where that lets the picture grow by more than the words lose; never past four rows. */
   let best=null;
-  SHARE_FACT_PX[fmt].forEach(function(px){
-    big(px);const nw=c.measureText(num).width, ny=y+px*1.02, qy=ny+(sq?25:32);
-    if(nw>max)return;
+  SHARE_FACT_PX[fmt].forEach(function(px,i,all){
+    c.font=shareFont(px,700);
+    const rows=shareWrapEven(c,line,max), h=Math.round(px*1.2), y1=y+px+(sq?10:14), qy=y1+h*(rows.length-1)+(sq?22:26);
+    if(rows.length>4&&i<all.length-1)return;
     const at=img&&shareArtFit((img.naturalWidth||img.width)/(img.naturalHeight||img.height),shareArtLeft(img),
-      {x:L.left,y:L.top+16,w:max,h:floor-L.top-16},words.concat([{y0:ny-px*.78,y1:ny+px*.2,r:L.left+nw},{y0:qy-18,y1:qy+7,r:L.left+nameW}]));
-    const score=at?at.h*Math.pow(px/80,.38):0;
-    if(!best||score>best.score)best={score:score,px:px,ny:ny,qy:qy,at:at};
+      {x:L.left,y:L.top+16,w:max,h:floor-L.top-16},words.concat(rows.map((r,k)=>({y0:y1+k*h-px*.78,y1:y1+k*h+px*.24,r:L.left+c.measureText(r).width})),
+        underW.map((w,k)=>({y0:qy+k*lead2-12,y1:qy+k*lead2+5,r:L.left+w}))));
+    const score=at?Math.sqrt(at.w*at.h)*Math.pow(px/31,.38):0;
+    if(!best||score>best.score)best={score,px,rows,h,y:y1,qy,at};
   });
-  if(!best)best={px:SHARE_FACT_PX[fmt].slice(-1)[0],ny:y+50,qy:y+82,at:null};
-  c.fillStyle=col.fg;big(best.px);shareNum(L,c,num,L.left,best.ny,max);
-  c.font=shareFont(nf,700);shareText(L,c,name,L.left,best.qy,max);
+  c.fillStyle=col.fg;c.font=shareFont(best.px,700);
+  best.rows.forEach((r,k)=>shareText(L,c,r,L.left,best.y+k*best.h,max));
+  c.fillStyle=col.fg2;c.font=shareFont(sq?13:14,500);
+  under.forEach((r,k)=>shareText(L,c,r,L.left,best.qy+k*lead2,max));
   if(!img)L.over.push('art-missing');
   else if(!best.at)L.over.push('art-no-room');
   else sharePaintArt(c,img,best.at);
@@ -570,6 +584,12 @@ function shareWrap(c,s,max,n){
   if(cur)out.push(cur);
   if(out.length>n){const keep=out.slice(0,n);keep[n-1]=shareClip(c,out.slice(n-1).join(' '),max);return keep}
   return out;
+}
+/* A headline in rows of about one length: the narrowest width that takes no more rows. */
+function shareWrapEven(c,s,max){
+  const n=shareWrap(c,s,max,99).length;let w=max;
+  while(w>max*.5&&shareWrap(c,s,w-8,99).length===n&&shareWrap(c,s,w-8,99).every(r=>c.measureText(r).width<=w-8))w-=8;
+  return shareWrap(c,s,w,99);
 }
 function shareWorkoutCanvas(spec){
   const fmt=SHARE_FMT[spec.fmt]?spec.fmt:'story', W=SHARE_FMT[fmt][0], H=SHARE_FMT[fmt][1];
@@ -637,7 +657,7 @@ async function shareFinImg(spec){
    cannot be read (it is in the app, so only a broken file), the photo card is drawn. */
 async function shareFinLoad(spec){
   if(spec.kind==='fact'){
-    const yr=spec.fact.year, got=await Promise.all([shareArtLoad(spec.fact.day.id),yr&&spec.fmt==='story'?shareArtLoad(yr.id):null]);
+    const yr=spec.fact.year, got=await Promise.all([shareArtLoad(spec.fact.day.scene),yr&&spec.fmt==='story'?shareArtLoad(yr.scene):null]);
     spec.art=got[0];spec.artYear=got[1];if(!spec.art)spec.kind='photo';
   }
   spec.img=await shareFinImg(spec);

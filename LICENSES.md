@@ -260,6 +260,14 @@ The 17 places offered as a gym's photo in «My gyms» (`GYM_PICS`, `domain/gyms.
 person or brand is in them. Each file says what it is in its XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`).
 `test/gyms-ui.test.js` holds the folder.
 
+## Things lifted (`public/img/things`)
+
+The scenes the lifted weight is told with, on the workout card and in the recap (`SHARE_SCENES`, `domain/share-things.js`): 86,
+cut out, 800 px at most, vendored, loaded when one is shown. AI illustrations made for us on 22 Dec 2026, the 48 added last with
+Recraft (model `nano_banana_3`) on a paid account, whose output belongs to the account holder; then cut out, toned to one
+grey and one violet. No maker's logo and no real person is in them. Those 48 say what they are in their XMP
+(`DigitalSourceType` = `trainedAlgorithmicMedia`). `test/share-things.test.js` holds the folder.
+
 ## Recipe pictures (`public/img/recipes`)
 
 One picture per recipe, in two sizes: `<recipe id>.webp` (1200 × 900, the recipe page) and `<recipe id>-s.webp`

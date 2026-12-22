@@ -155,7 +155,7 @@ end(R){
 /* The figures of the closing screen when there is no tip: what the month holds, never a weight. */
 function recapFigs(R){
   const out=[], S=R.sum.cur;
-  if(R.gym&&R.gym.n){out.push([recapN(S.workouts,0),recapLab('recap.gym',{n:S.workouts})]);out.push([recapN(S.sets,0),t('recap.nSets')])}
+  if(R.gym&&R.gym.n){out.push([recapN(S.workouts,0),recapLab('recap.gym',{n:S.workouts})]);if(S.sets)out.push([recapN(S.sets,0),t('recap.nSets')])}
   if(R.acts.length)out.push([recapN(R.acts.length,0),recapLab('recap.shSport',{n:R.acts.length})]);
   if(R.rec)out.push([recapN(R.rec.n,0),recapLab('recap.rec',{n:R.rec.n})]);
   if(R.food)out.push([recapN(R.food.kcal,0),t('recap.kcalDay')]);
@@ -207,7 +207,7 @@ function recapOpen(ym){RECAP_YSTAY='';viewSet('recap.at',ym+':');go('recap',{ym}
 function recapInner(R,i){
   const n=R.screens.length, S=RECAP_SCREENS[R.screens[i]](R);
   return'<div class="rc-in rc-text" aria-live="polite"><p class="vh">'+esc(t('recap.step',{n:i+1,of:n}))+'</p>'+
-      (S.bare?'<h2 class="vh">'+esc(S.h)+'</h2>':'<b class="rc-num'+(S.mid?' mid':'')+(S.word?' word':'')+'">'+esc(S.num)+(S.unit?'<small>'+esc(S.unit)+'</small>':'')+'</b><h2'+(S.hue?' style="color:'+S.hue+'"':'')+'>'+esc(S.h)+'</h2>'+(S.p?'<p>'+esc(S.p)+'</p>':''))+'</div>'+(S.top?'<div class="rc-sw">'+S.top+'</div>':'')+
+      (S.bare?'<h2 class="vh">'+esc(S.h)+'</h2>':S.line?'<h2 class="line">'+esc(S.h)+'</h2><p>'+esc(S.p)+'</p>':'<b class="rc-num'+(S.mid?' mid':'')+(S.word?' word':'')+'">'+esc(S.num)+(S.unit?'<small>'+esc(S.unit)+'</small>':'')+'</b><h2'+(S.hue?' style="color:'+S.hue+'"':'')+'>'+esc(S.h)+'</h2>'+(S.p?'<p>'+esc(S.p)+'</p>':''))+'</div>'+(S.top?'<div class="rc-sw">'+S.top+'</div>':'')+
     '<div class="rc-stage '+S.kind+'"'+(S.a?' role="img" aria-label="'+uiAttr(esc(S.a))+'"':'')+'>'+S.stage+'</div>'+
     '<div class="rc-in rc-bot">'+(S.bot||'')+'</div>';
 }
@@ -332,7 +332,7 @@ function viewRecapList(){
   const ys=Object.keys(by).sort().reverse();
   const Y=recapYears();
   return uiScreen({title:t('recap.all'),body:ys.length||Y.length?uiStack.apply(null,(Y.length?[recapYRows(Y)]:[]).concat(ys.map(y=>uiList(by[y].map(ym=>{
-      const r=monthRange(ym), n=statsTotals(r.from,r.to).workouts, a=recapActs(r.from,r.to);
+      const r=monthRange(ym), n=recapGym(r.from,r.to).workouts, a=recapActs(r.from,r.to);
       return uiRow({raw:true,label:esc(recapGoing(ym)?recapTitle(ym):recapName(ym)),sub:esc(recapGoing(ym)?t('recap.nowSub',{d:recapDay(ymNext(ym),1)}):a.length?recapSportsText(a):''),end:n?'<span class="k-value">'+esc(t('recap.rowGym',{n}))+'</span>':'',onclick:"recapOpen('"+ym+"')",chev:true})}),y))))
     :'<p class="k-sub">'+esc(t('recap.none'))+'</p>'});
 }
@@ -348,8 +348,8 @@ function viewRecapNums(p){
     const g=[];
     if(R.gym.n){g.push(row(t('recap.nGym'),recapN(S.workouts,0),P&&bef(recapN(P.workouts,0))));
       if(S.minutes)g.push(row(t('recap.nTime'),hm(S.minutes),P&&P.minutes?bef(hm(P.minutes)):''));
-      g.push(row(t('recap.nSets'),recapN(S.sets,0),P&&bef(recapN(P.sets,0))));
-      if(S.volume)g.push(row(t('recap.nVol'),t('recap.kgV',{v:recapN(S.volume,0)}),P&&bef(t('recap.kgV',{v:recapN(P.volume,0)}))));
+      if(S.sets)g.push(row(t('recap.nSets'),recapN(S.sets,0),P&&P.sets?bef(recapN(P.sets,0)):''));
+      if(S.volume)g.push(row(t('recap.nVol'),t('recap.kgV',{v:recapN(S.volume,0)}),P&&P.volume?bef(t('recap.kgV',{v:recapN(P.volume,0)})):''));
       const w=monthStreak(ym);if(w>1)g.push(row(t('recap.nStreak'),recapN(w,0)))}
     recapSports(R.acts).forEach(x=>g.push(row(t(RECAP_SPN[x.k]),recapN(x.n,0))));
     out.push(uiList(g,t('recap.sGym')));
@@ -389,7 +389,7 @@ function recapShareSpec(R,on,fmt){
   const S=R.sum.cur, n=R.gym?R.gym.n:0, d={}, items=[];
   R.acts.forEach(a=>{d[a.date]=1});
   if(R.rec)items.push([recapN(R.rec.n,0),recapLab('recap.shRec',{n:R.rec.n})]);
-  if(n)items.push([recapN(S.sets,0),recapLab('recap.shSets',{n:S.sets})]);
+  if(S.sets)items.push([recapN(S.sets,0),recapLab('recap.shSets',{n:S.sets})]);
   if(n&&S.volume>=1000)items.push([recapN(S.volume/1000,S.volume<10000?1:0),t('recap.shVol')]);
   if(R.mus&&R.mus.ok.length)items.push([recapN(R.mus.ok.length,0),recapLab('recap.shMus',{n:R.mus.ok.length})]);
   if(n&&R.acts.length)items.push([recapN(R.acts.length,0),recapLab('recap.shSport',{n:R.acts.length})]);

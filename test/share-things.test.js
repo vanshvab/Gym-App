@@ -1,24 +1,21 @@
-/* OVERHUMAN — the fun-fact card says true arithmetic, has an object for every
-   size of workout, and every object is drawn, worded and sourced.
+/* OVERHUMAN — a lifted total is told as one thing: true arithmetic, one scene, a line for every size of total.
 
    Ivan, 15 Dec: «вони не повинні бути оскаржені… доволі правдивими»;
    «під кожну вагу, чи діапазон ваги, повинна бути своя заготовка».
+   Ivan, 22 Dec: «не малювати 5 ведмедів… намалювати лише одного… по одному, але якісно і з цікавинкою»;
+   «приблизно 3 касатки»; «Вони всі мають бути додані».
 
    Real data: the owner's Hevy export (test/fixtures/real), imported through
    the real adapter. The expected numbers are worked out here by hand from the
-   published masses (docs/science/sources.md S77–S110, S260–S267), never read off the code.
+   published masses (docs/science/sources.md S77–S110, S260–S267, S288–S305), never read off the code.
 
-     1. hand-worked counts: 12,450 kg is 2.075 elephants, said "≈ 2"; 41,000 kg
-        is exactly one 737, said "1" with no "≈"; the halves below ten;
-     2. coverage: every total from 100 kg to 50,000 t, on a log scale, has at
-        least three objects that fit 1–20 times;
-     3. the same workout tells the same fact; two workouts in a row of the real
-        history do not tell the same object when another fits;
-     4. an object is offered only when its picture is in the app
-        (data/body-things-art.js, public/img/things/), and the list and the
-        folder agree; every object has both languages and a source row;
-     5. the record card's numbers are the real sets: the heaviest set of the
-        workout against the heaviest before it.
+     1. the choice by hand: exactly one first, two or three next, then a part, then a handful, and a rough one said so;
+     2. the walk: every total from 20 kg to 2,000,000 t has a line, true to its own number;
+     3. every scene is told, the odd ones more often than the plain;
+     4. the same workout tells the same; two in a row never tell the same object;
+     5. a scene is told only when its picture is in the app, and the list and the folder agree;
+     6. the lines: both languages, every scene its own, no construction worn out;
+     7. the record card's numbers are the real sets.
 
      node test/share-things.test.js                                          */
 const fs=require('fs'),path=require('path'),vm=require('vm');
@@ -28,14 +25,16 @@ const FILES=['core/dates.js','core/store.js','core/drafts.js','core/private.js',
   'domain/stimulus.js','domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js',
   'domain/training.js','domain/food.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','domain/fuel.js','domain/energy.js',
   'domain/endur-stats.js','domain/import-formats.js','domain/imports.js','data/import.js','data/hevy.js',
-  'data/body-things-art.js','domain/share-things.js','data/strings/share.js','data/strings/lift.js'];
+  'data/body-things-art.js','domain/share-things.js','data/strings/share.js','data/strings/things.js','data/strings/recap.js','data/strings/lift.js'];
 function boot(){
   const mem={};
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,Set,Map,RegExp,Intl,isNaN,isFinite,Error,parseFloat,parseInt,
     render:()=>{},openLog:()=>{},toast:()=>{},
     localStorage:{getItem:k=>(k in mem?mem[k]:null),setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]}}};
   vm.createContext(ctx);
-  const src=FILES.map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
+  const card=fs.readFileSync(path.join(ROOT,'ui','share-card.js'),'utf8'), nf="\nif(typeof fmtNum==='undefined')globalThis.fmtNum=(x,o)=>new Intl.NumberFormat('en-GB',o).format(x);\n";
+  /* the words: ui/share-words.js, and the two tables of nouns it reads (ui/share-card.js) */
+  const src=FILES.map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+nf+card.slice(card.indexOf('const SHARE_THING_KEY={'),card.indexOf('function shareText('))+fs.readFileSync(path.join(ROOT,'ui','share-words.js'),'utf8');
   const names=[...src.matchAll(/^(?:const|let|function|async function)\s+([A-Za-z_$][\w$]*)/gm)].map(m=>m[1]);
   vm.runInContext(src+'\n;globalThis.__api={'+[...new Set(names)].map(n=>n+':typeof '+n+"!=='undefined'?"+n+':undefined').join(',')+
     ',get ST(){return ST},get STR(){return STR},get THINGS_ART(){return THINGS_ART}};',ctx);
@@ -56,62 +55,98 @@ ok(SS.length>=20,'the fixture carried only '+SS.length+' sessions');
    given a picture; the tests of what is OFFERED set the list they mean. */
 const SHIPPED=Object.assign({},A.THINGS_ART);
 function artOnly(ids){Object.keys(A.THINGS_ART).forEach(k=>delete A.THINGS_ART[k]);ids.forEach(id=>{A.THINGS_ART[id]='png'})}
-const ALL=A.SHARE_THINGS.map(x=>x.id);
+const SCENES={};A.SHARE_THINGS.forEach(x=>{SCENES[x.id]=A.SHARE_SCENES[x.id]||[x.id]});
+const ALL=[].concat(...Object.values(SCENES));
 artOnly(ALL);
 
 /* The published masses, typed again here from the register (kg). */
-const MASS={barbell:20,plate:25,labrador:33,gorilla:180,grizzly:187,lion:190,moose:480,
-  piano:483,camel:500,polarbear:500,cow:680,helicopter:683,cessna:762,curiosity:899,
-  libertybell:940,horse:950,giraffe:1192,hippo:1546,car:1540,shark:2000,rhino:2300,
-  elephant:6000,trex:8200,orca:10000,hubble:12200,bus:14000,humpback:36000,b737:41000,
-  locomotive:85000,bluewhale:150000,b747:223850,liberty:254000,a380:277000,iss:420000,mriya:640000,
-  shuttle:2041166,saturnv:2800000,eiffel:10100000,pisa:14500000,titanic:53150000,carrier:101605000};
+const MASS={egg:.0567,carrot:10.17,pouch:10.9,plate:25,labrador:33,fridge:69,washer:74,barbell:120,gorilla:180,grizzly:187,
+  lion:190,motorbike:201,moose:480,piano:483,camel:500,polarbear:500,cow:680,helicopter:683,cessna:762,curiosity:899,
+  libertybell:940,horse:950,giraffe:1192,caravan:1429,car:1540,hippo:1546,shark:2000,van:2155,rhino:2300,yacht:3515,
+  anchor:4000,tractor:4057,foodtruck:5670,elephant:6000,groomer:6030,trex:8200,orca:10000,roller:11555,hubble:12200,
+  bus:14000,tram:17000,firetruck:29257,humpback:36000,b737:41000,locomotive:85000,bluewhale:150000,b747:223850,
+  liberty:254000,a380:277000,iss:420000,mriya:640000,shuttle:2041166,londoneye:2100000,saturnv:2800000,eiffel:10100000,
+  pisa:14500000,titanic:53150000,carrier:101605000,pyramid:6e9};
+/* Everything a total can be told as: the picks of 60 seeds. */
+const told=(kg,avoid)=>{const o={};for(let i=0;i<60;i++){const p=A.thingPick(kg,'s'+i,avoid);if(p)o[p.id+' '+p.how+' '+(p.part||p.n)]=p}return Object.keys(o).sort()};
 
 t('the masses are the published ones, one for one',function(){
-  is(A.SHARE_THINGS.map(x=>[x.id,x.kg]),Object.keys(MASS).map(k=>[k,MASS[k]]));
+  const got={};A.SHARE_THINGS.forEach(x=>{got[x.id]=x.kg});
+  is(Object.keys(got).sort(),Object.keys(MASS).sort());
+  Object.keys(MASS).forEach(k=>is(got[k],MASS[k],k));
   /* 100,000 long tons × 1016.047 kg = 101,604,700 kg; 52,310 long tons = 53,149,400 kg */
   ok(Math.abs(MASS.carrier-100000*1016.0469)<1000,'the carrier is 100,000 long tons');
-  /* 4,500,000 lb × 0.45359237 kg/lb = 2,041,166 kg */
-  ok(Math.abs(MASS.shuttle-4500000*0.45359237)<1,'the shuttle is 4.5 million lb');
+  /* pounds × 0.45359237 */
+  [['shuttle',4500000],['caravan',3150],['yacht',7750],['tractor',8945],['foodtruck',12500],['firetruck',64500]].forEach(x=>
+    ok(Math.abs(MASS[x[0]]-x[1]*0.45359237)<1,x[0]+' is '+x[1]+' lb'));
+  ok(Math.abs(MASS.pouch-24*0.45359237)<.05,'the pouch is 24 lb');
+  ok(Math.abs(MASS.egg-24*.0283495/12)<1e-4,'a large egg is a twelfth of 24 oz');
+  is(MASS.barbell,20+4*25,'the bar with the four discs of its picture');
   ok(Math.abs(MASS.titanic-52310*1016.0469)<1000,'the Titanic is 52,310 long tons');
 });
 
-t('12,450 kg is 2.075 African elephants, said "≈ 2"',function(){
-  const e=A.shareFits(12450).find(x=>x.id==='elephant');
-  ok(e,'the elephant does not fit 12,450 kg');
-  ok(Math.abs(e.n-12450/6000)<1e-12&&Math.abs(e.n-2.075)<1e-12,'n='+e.n);
-  is(A.shareCount(e.n),{v:2,exact:false});
+t('one object is told whenever one fits: 85 t is the locomotive and nothing else',function(){
+  /* within 5 % of 85 t: only the locomotive; 6 × the bus and 7 × the Hubble would fit too and are not told */
+  is(told(85000),['locomotive one 1']);
+  /* 2,300 is the rhino; the van, 2,155, is 6.3 % away */
+  is(told(2300),['rhino one 1']);
 });
-t('below ten the count is in halves, from ten up in whole numbers',function(){
-  /* 12,450 / 2,300 = 5.413 → 5.5; 12,450 / 1,750 = 7.114 → 7; 12,450 / 762 = 16.34 → 16 */
-  is(A.shareCount(12450/2300),{v:5.5,exact:false});
-  is(A.shareCount(12450/1750),{v:7,exact:false});
-  is(A.shareCount(12450/762),{v:16,exact:false});
-  is(A.shareCount(41000/41000),{v:1,exact:true});
-  is(A.shareCount(3),{v:3,exact:true});
+t('two or three come next: 30 t is three orcas, and no part of a bigger thing',function(){
+  /* 30,000: a fire engine is 29,257, 2.5 % away — so that one comes first */
+  is(told(30000),['firetruck one 1']);
+  /* without it: 3 × 10,000; 2 × 14,000 is 6.7 % away; 5 % is 1,500: 2 × 17,000, 3 × 8,200 are not in it */
+  is(told(30000,['firetruck']),['orca many 3']);
 });
-t('nothing is said of a total smaller than the lightest object, or larger than twenty of the heaviest',function(){
-  is(A.shareFits(19).length,0);
-  is(A.shareFits(0).length,0);
-  is(A.sharePick(19,'x',null),null);
-  is(A.shareFits(20*101605000+1).length,0);
+t('a part of something bigger before a handful: 75 t is half a blue whale, never seven orcas',function(){
+  /* 75,000: one — none (85,000 is 13 % away); 2–3: 2 × 36,000 = 72,000, 4 %. */
+  is(told(75000),['humpback many 2']);
+  /* without the whale: 150,000 / 2 = 75,000; 277,000 / 4 = 69,250 is 7.7 % away; 223,850 / 3 = 74,617 has no picture
+     in the app but has one here, 0.5 %; 420,000 / 5 is not a part we say */
+  is(told(75000,['humpback']),['b747 part third','bluewhale part half']);
+  is(told(75000,['humpback','b747','bluewhale']).every(x=>/many/.test(x)),true,'then a handful');
 });
-t('every count fits 1 to 20 times: an object 21 times over is not offered',function(){
-  /* 21 × 1,750 kg = 36,750 kg: the car no longer fits, the elephant (6.1) does */
-  const f=A.shareFits(36750).map(x=>x.id);
-  ok(f.indexOf('car')<0,'21 cars offered');
-  ok(f.indexOf('elephant')>=0,'6 elephants not offered');
+t('what is more than five per cent away is marked as rough, and never more than an eighth away',function(){
+  let rough=0;
+  for(let kg=20;kg<=2e9;kg*=1.013){const p=A.thingPick(kg,'r'+Math.round(kg)), off=Math.abs(p.n*MASS[p.id]-kg)/kg;
+    is(p.rough,off>.05,Math.round(kg)+' as '+p.id);ok(off<=.125,Math.round(kg)+' as '+p.n+' '+p.id+': '+off);if(p.rough){rough++;ok(/rough/.test(A.shareWeighs(p)),'not said')}}
+  ok(rough>0&&rough<60,rough+' rough ones');
 });
-
-t('coverage, once every picture is in: every total from 100 kg to 50,000 t has at least three objects that fit',function(){
-  const thin=[];
-  for(let e=2;e<=7.7;e+=0.01){            // 10^2 kg … 10^7.7 kg ≈ 50,100 t
-    const kg=Math.pow(10,e), n=A.shareFits(kg).length;
-    if(n<3)thin.push(Math.round(kg)+' kg: '+n);
-  }
-  const top=A.shareFits(5e7).length;
-  ok(top>=3,'50,000 t has '+top);
-  is(thin,[],'totals with fewer than three objects');
+t('nothing is said of nothing, or of a total under the lightest object',function(){
+  is([A.thingPick(0,'x'),A.thingPick(-5,'x'),A.thingPick(null,'x'),A.thingPick(NaN,'x')],[null,null,null,null]);
+  is(told(7,['egg']),[]);     // the lightest is the carrot, 10.17 kg: 45 % away
+});
+t('from 20 kg to 2,000,000 t every total has a line, with only the pictures in the app, even past the objects already told',function(){
+  artOnly(Object.keys(SHIPPED));
+  try{
+    const bad=[];let n=0;
+    for(let kg=20;kg<=2e9;kg*=1.01){
+      const no=[];
+      for(let k=0;k<4;k++){
+        const p=A.thingPick(kg,'w'+n+k,no);n++;
+        /* past 5,000 t, more than a lifetime of lifting, two told before are enough */
+        if(!p){if(k<(kg<5e6?3:2))bad.push(Math.round(kg)+': nothing after '+no.join());break}
+        const l=A.shareTold(p), w=A.shareWeighs(p);
+        if(!SHIPPED[p.scene]||SCENES[p.id].indexOf(p.scene)<0)bad.push(Math.round(kg)+': the scene '+p.scene);
+        if(/[{}]|things\.|undefined|NaN/.test(l+w)||l.length<15)bad.push(Math.round(kg)+': '+l+' / '+w);
+        if(p.how==='many'&&l.indexOf(A.fmtNum?A.fmtNum(p.n):String(p.n))<0&&l.replace(/\D/g,'').indexOf(String(p.n))<0)bad.push(l+' without '+p.n);
+        if(p.n!==Math.round(p.n)&&p.how!=='part')bad.push('a cut object: '+p.n+' '+p.id);
+        if(p.id!=='egg'&&p.n>(MASS[p.id]>5e7&&MASS[p.id]<1e9?20:12))bad.push('a crowd: '+p.n+' '+p.id);
+        no.push(p.id);
+      }
+    }
+    is(bad.slice(0,8),[]);ok(n>6000,'walked '+n);
+  }finally{artOnly(ALL)}
+});
+t('every scene in the app is told by some total, and the odd scene of a cow more often than the plain one',function(){
+  artOnly(Object.keys(SHIPPED));
+  try{
+    const seen={};
+    for(let kg=20;kg<=7e9;kg*=1.004)for(let i=0;i<4;i++){const p=A.thingPick(kg,'v'+i+Math.round(kg));if(p)seen[p.scene]=1}
+    is(Object.keys(SHIPPED).filter(s=>!seen[s]),[],'never told');
+    const n={cow:0,cowmoon:0};for(let i=0;i<800;i++)n[A.thingPick(680,'c'+i,['helicopter']).scene]++;
+    /* three to one: 600 of 800, within 60 */
+    ok(Math.abs(n.cowmoon-600)<60,JSON.stringify(n));
+  }finally{artOnly(ALL)}
 });
 
 t('the same workout tells the same fact',function(){
@@ -119,39 +154,34 @@ t('the same workout tells the same fact',function(){
   is(A.shareFact(s),A.shareFact(s));
   is(A.shareFact(JSON.parse(JSON.stringify(s))).day,A.shareFact(s).day);
 });
-t('two workouts in a row of the real history never tell the same object when another fits',function(){
+t('two workouts in a row of the real history never tell the same object',function(){
   let pairs=0;
   for(let i=1;i<SS.length;i++){
     const a=A.shareFact(SS[i-1]), b=A.shareFact(SS[i]);
     if(!a||!b)continue;
-    const before=A.sharePick(A.sessionStats(SS[i-1]).vol,SS[i-1].id,null);
-    if(A.shareFits(A.sessionStats(SS[i]).vol).length>1){
-      ok(b.day.id!==before.id,SS[i].date+' repeats '+before.id);pairs++;
-    }
+    const before=A.thingPick(A.sessionStats(SS[i-1]).vol,SS[i-1].id);
+    ok(b.day.id!==before.id,SS[i].date+' repeats '+before.id);pairs++;
   }
   ok(pairs>=10,'only '+pairs+' pairs checked');
 });
-t('the fact is the session tonnage divided by the mass, and the year adds this year only',function(){
+t('the fact is the session tonnage, its count true to it, and the year adds this year only',function(){
   const s=SS[SS.length-1], f=A.shareFact(s);
   let vol=0;(s.entries||[]).forEach(en=>(en.sets||[]).forEach(x=>{if(x.done&&!x.warm&&!x.odd&&x.reps>0)vol+=(x.w||0)*x.reps}));
   is(f.day.total,Math.round(A.sessionStats(s).vol));
-  ok(Math.abs(f.day.n-A.sessionStats(s).vol/MASS[f.day.id])<1e-9,'n is not total ÷ mass');
+  ok(Math.abs(f.day.n*MASS[f.day.id]-A.sessionStats(s).vol)<=(f.day.rough?.125:.05)*A.sessionStats(s).vol,'n is not total ÷ mass');
+  ok(!f.year||f.year.how!=='part','the year row holds a count, not a part');
   const y=s.date.slice(0,4);
   const year=SS.filter(x=>x.date.slice(0,4)===y&&x.date<=s.date).reduce((m,x)=>m+A.sessionStats(x).vol,0);
   is(f.yearKg,Math.round(year));
 });
 
 t('an object without its picture is never offered (Ivan will upload them; until then a gap, never a broken card)',function(){
-  artOnly(['elephant']);
+  artOnly(['elephantrun']);
   try{
-    /* 12,450 kg: elephant 2.075 fits; rhino, car, hippo would too, but have no picture */
-    const f=A.shareFits(12450).map(x=>x.id);
-    is(f,['elephant']);
-    is(A.sharePick(12450,'s1',null).id,'elephant');
-    is(A.shareFits(150).length,0);
-    is(A.sharePick(150,'s1',null),null);
-    /* the catalogue still knows them all: what the card can say once the pictures are in */
-    ok(A.shareFits(12450,true).length>=4,'the catalogue lost objects');
+    /* 12,450 kg is 2.075 elephants, 3.7 % from two; the plain elephant and the leg press have no picture */
+    const p=A.thingPick(12450,'s1');
+    is([p.id,p.scene,p.how,p.n],['elephant','elephantrun','many',2]);
+    is(A.thingPick(150,'s1'),null);
     artOnly([]);
     const facts=SS.slice(-30).map(x=>A.shareFact(x));
     ok(facts.every(x=>x===null),'with no picture a fact was still told');
@@ -160,7 +190,7 @@ t('an object without its picture is never offered (Ivan will upload them; until 
 t('with the pictures in the app now, every fact of the real history names an object that has one',function(){
   artOnly(Object.keys(SHIPPED));
   try{
-    const bad=SS.map(x=>A.shareFact(x)).filter(f=>f&&(!SHIPPED[f.day.id]||(f.year&&!SHIPPED[f.year.id])));
+    const bad=SS.map(x=>A.shareFact(x)).filter(f=>f&&(!SHIPPED[f.day.scene]||(f.year&&!SHIPPED[f.year.scene])));
     is(bad.length,0,'facts naming an object without a picture');
   }finally{artOnly(ALL)}
 });
@@ -169,7 +199,27 @@ t('the list of pictures and the folder agree: every listed picture is there, eve
   const files=fs.existsSync(dir)?fs.readdirSync(dir).filter(f=>!f.startsWith('.')):[];
   const listed=Object.keys(SHIPPED).map(id=>id+'.'+SHIPPED[id]).sort();
   is(files.sort(),listed,'public/img/things against data/body-things-art.js');
-  Object.keys(SHIPPED).forEach(id=>ok(ALL.indexOf(id)>=0,id+' is not an object of the card'));
+  Object.keys(SHIPPED).forEach(id=>ok(ALL.indexOf(id)>=0,id+' is not a scene of the card'));
+  is(new Set(ALL).size,ALL.length,'one scene of two objects');
+  /* 38 that were there and 48 more; b747 and mriya stay out (Ivan, 22 Dec: «просто видали») */
+  is([Object.keys(SHIPPED).length,ALL.filter(x=>!SHIPPED[x]).sort()],[86,['b747','mriya']]);
+});
+t('every scene has its own line in both languages, none told twice, no construction worn out',function(){
+  const bad=[], by={en:{},uk:{}}, open={};
+  Object.keys(SHIPPED).forEach(id=>{
+    const big=MASS[Object.keys(SCENES).find(k=>SCENES[k].indexOf(id)>=0)]>=36000;
+    ['one','many','part'].forEach(k=>{
+      const e=A.STR['things.'+k+'.'+id];
+      if(!e){if((k==='one'&&id!=='hen')||k==='many'||(k==='part'&&big))bad.push(id+': no '+k);return}
+      ['en','uk'].forEach(l=>{const s=e[l];
+        if(by[l][s])bad.push(id+' says what '+by[l][s]+' says: '+s);by[l][s]=id;
+        if(/[—–]/.test(s))bad.push(id+': a dash');
+        if(s.length>(k==='one'?72:70))bad.push(id+' '+l+' '+k+' is long, '+s.length+': '+s);
+        if(k==='one'){const w=l+' '+s.toLowerCase().split(/[\s,.]+/).slice(0,2).join(' ');open[w]=(open[w]||0)+1}});
+    });
+  });
+  Object.keys(open).forEach(w=>{if(open[w]>3)bad.push(open[w]+' lines open with "'+w+'"')});
+  is(bad,[]);
 });
 
 t('every object has both languages and a source row',function(){
@@ -189,7 +239,8 @@ t('every object has both languages and a source row',function(){
         if(!(e.uk.one&&e.uk.few&&e.uk.many&&e.uk.other))miss.push(x.id+': Ukrainian noun lacks a form');
       }
     });
-    const c='THING_'+x.id.toUpperCase(), tag=(new RegExp('const '+c+'=\\d+;\\s*// @source (S\\d+)').exec(dom)||[])[1];
+    const w=A.STR['things.w.'+x.id];if(!w||!w.en||!w.uk)miss.push(x.id+': no line for what one weighs');
+    const c='THING_'+x.id.toUpperCase(), tag=(new RegExp('const '+c+'=[\\d.e]+;\\s*// @source (S\\d+)').exec(dom)||[])[1];
     if(!tag)miss.push(x.id+': no tagged constant');
     else if(!new RegExp('\\| '+tag+' \\| `'+c+'`').test(reg))miss.push(x.id+': no row '+tag+' naming '+c);
   });

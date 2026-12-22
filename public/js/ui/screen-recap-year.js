@@ -272,8 +272,16 @@ function recapYCard(){
     '<span class="grow"><b>'+esc(t('recap.yCard',{y}))+'</b><small>'+esc(t('recap.yCardSub'))+'</small></span></button>'+
     '<button type="button" class="rchide" aria-label="'+uiAttr(esc(t('recap.yCardClose')))+'" onclick="recapHide(\''+y+'\')">'+icon('close',18)+'</button></div>';
 }
+/* Two years with nearly as many days look like one: the row says from which month a year was recorded, when not from
+   January, and what it was mostly made of. */
+const RECAP_YMAIN={gym:'recap.gym',run:'recap.run',swim:'recap.swim',bike:'recap.bike'};
+function recapYRowSub(R){
+  const m=recapYMain(R), s=!m?'':(RECAP_YMAIN[m.k]?t(RECAP_YMAIN[m.k],{n:m.n}):t('recap.yRowSport',{s:recapYKName(m.k),n:t('recap.times',{n:m.n})})).replace(' ','\u00a0');
+  if(!R.range.part)return s;
+  const from=t(RECAP_SINCE[R.range.since-1]);return s?t('recap.yRowBoth',{m:from,s}):t('recap.yRowFrom',{m:from});
+}
 function recapYRows(Y){
-  return uiList(Y.map(y=>{const R=recapYear(y);return uiRow({raw:true,label:esc(recapTitle(y)),sub:R.now?esc(t('recap.nowSub',{d:recapYDate(y+'-'+RECAP_Y_OPEN)})):'',end:R.days?'<span class="k-value">'+esc(t('recap.yDaysRow',{n:R.days.n}))+'</span>':'',onclick:"recapOpen('"+y+"')",chev:true})}),t('recap.yYears'));
+  return uiList(Y.map(y=>{const R=recapYear(y);return uiRow({raw:true,label:esc(recapTitle(y)),sub:[R.now?t('recap.nowSub',{d:recapYDate(y+'-'+RECAP_Y_OPEN)}):'',recapYRowSub(R)].filter(Boolean).map(esc).join('<br>'),end:R.days?'<span class="k-value">'+esc(t('recap.yDaysRow',{n:R.days.n}))+'</span>':'',onclick:"recapOpen('"+y+"')",chev:true})}),t('recap.yYears'));
 }
 
 /* ---------- a screen as a picture ----------

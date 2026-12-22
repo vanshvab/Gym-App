@@ -242,21 +242,26 @@ const ALL=['ydays','yvol','things','ylift','yrec','ymus','yhour','ysport','far',
     await ev(()=>{delete ST.recap;save()});
   });
 
-  await t('the lifted weight as things: the totals by hand, a count that is true, the picture with exactly that many, no object twice',async()=>{
+  await t('the lifted weight as things: the totals by hand, a count that is true and only in the words, one picture whatever the count, no object twice',async()=>{
     const L=await ev(()=>recapThings({id:'2026',from:'2026-01-01',to:'2026-12-31'}));
     is(L.map(x=>[x.k,x.kg]),[['day',2600],['month',5200],['year',58275],['ever',59775]]);
     is(new Set(L.map(x=>x.id)).size,L.length,'an object twice');
     const mass=await ev(()=>SHARE_THINGS.reduce((o,x)=>(o[x.id]=x.kg,o),{}));
-    for(const x of L){ok(Math.abs(x.n*mass[x.id]-x.kg)<=.05*x.kg,JSON.stringify(x));ok(x.n>=1&&x.n<=12&&x.n%1===0,'count '+x.n);
+    for(const x of L){ok(Math.abs(x.n*mass[x.id]-x.kg)<=(x.rough?.125:.05)*x.kg,JSON.stringify(x));
       await show('things');await pg.click('.rc-chip[data-k="'+x.k+'"]');
-      is(await ev(()=>[document.querySelectorAll('.rc-things img').length,document.querySelector('.rc-things img').src.includes('/things/')]),[x.n,true],x.k);
-      const s=(await text()).replace(/\u00a0/g,' ');ok(s.includes('≈ '+x.n)||s.includes(' '+x.n+' '),s)}
+      /* Ivan, 22 Dec: «не малювати 5 ведмедів… намалювати лише одного»: one, and most of the stage is its own */
+      const g=await ev(async()=>{const im=document.querySelectorAll('.rc-stage img'),i=im[0];await i.decode();const b=i.getBoundingClientRect(),k=Math.min(b.width/i.naturalWidth,b.height/i.naturalHeight);
+        return{n:im.length,src:new URL(i.src).pathname,big:Math.max(k*i.naturalWidth/innerWidth,k*i.naturalHeight/innerHeight),h:document.querySelector('.rc-text h2').textContent,p:document.querySelector('.rc-text p:not(.vh)').textContent}});
+      is([g.n,g.src],[1,'/img/things/'+x.scene+'.webp'],x.k);ok(g.big>.33,x.k+' '+x.scene+' is small: '+g.big);
+      is([g.h,g.p.endsWith(await ev(p=>shareWeighs(p),x))],[await ev(p=>shareTold(p),x),true],g.p);
+      if(x.how==='many')ok(g.h.replace(/\D/g,'').includes(String(x.n)),'the count is not in the words: '+g.h);
+      ok(g.p.replace(/\u00a0/g,' ').includes(await ev(kg=>recapKg(kg).replace(/\u00a0/g,' '),x.kg)),'the real number is not under it: '+g.p)}
     is(await ev(()=>{ST=JSON.parse(JSON.stringify(ST));return recapThings({id:'2026',from:'2026-01-01',to:'2026-12-31'})}),L,'the same period told something else');
     await ev(()=>viewSet('recap.things',''));
   });
   await t('from a small workout to several years: every amount has a true count of something, and years and months in a row differ',async()=>{
-    const r=await ev(()=>{const bad=[];for(let kg=40;kg<4e8;kg=Math.round(kg*1.07)){const p=recapThingPick(kg,'x'+kg,[]);if(!p)bad.push(kg);else if(Math.abs(p.n*p.each-kg)>.25*kg||p.n>12||p.n*2%1)bad.push([kg,p])}
-      const ids=['2026-09','2026-10','2026-11','2026-12'].map(m=>recapThingMain(m).id);return[bad,ids,recapThingPick(0,'x',[])]});
+    const r=await ev(()=>{const bad=[];for(let kg=20;kg<2e9;kg=Math.ceil(kg*1.07)){const p=thingPick(kg,'x'+kg,[]);if(!p)bad.push(kg);else if(Math.abs(p.n*p.each-kg)>.125*kg||p.how!=='part'&&p.n%1)bad.push([kg,p])}
+      const ids=['2026-09','2026-10','2026-11','2026-12'].map(m=>recapThingMain(m).id);return[bad,ids,thingPick(0,'x',[])]});
     is(r[0],[]);is(r[2],null);r[1].forEach((x,i)=>ok(!i||x!==r[1][i-1],r[1].join()));
   });
   await t('how far: each fact is true to its own number, and nothing is said when nothing is near',async()=>{
@@ -293,6 +298,16 @@ const ALL=['ydays','yvol','things','ylift','yrec','ymus','yhour','ysport','far',
     await with_("ST.sessions=[];ST.profile.bw=[];ST.daily={};ST.food.log=[]",async()=>{is((await Y()).screens,['ydays','ysport','far','sp-run','sp-bike','sp-swim','sp-yoga','yend']);
       is(await ev(()=>recapYears()),['2026'],'2025 has one month');
       for(const k of ['ydays','ysport','far','sp-run']){await show(k);is(await ev(()=>{const b=document.querySelector('.rc-shot'),r=b.getBoundingClientRect();return!b.hidden&&r.width>=44&&r.right<=innerWidth}),true,k+' has no Share')}});
+  });
+  /* 2025: 3 rides from May; 2026: 24 logged workouts, 2 only on the watch (7 and 8 Jan, 30 min), 1 on both (19 Jan).
+     26 workouts, 24 × 60 + 60 = 1500 min, 28 + 2 = 30 days. */
+  await t('the gym of the watch counts in the year, and the list says from which month a year is and what it was mostly made of',async()=>{
+    await with_("ST.sessions=ST.sessions.filter(s=>s.date>='2026');ST.activities=ST.activities.filter(a=>a.date>='2026').concat(['2026-01-07','2026-01-08','2026-01-19'].map((d,i)=>({id:'w'+i,date:d,type:'strength',dur:30})),['2025-05-03','2025-06-01','2025-07-01'].map((d,i)=>({id:'b'+i,date:d,type:'bike',dist:20,dur:60})),{id:'z',date:'2026-07-04',type:'run',multi:'garmin:1'})",async()=>{
+      const r=await Y();is([r.num.workouts,r.num.min,r.num.sets,r.num.kg,r.days.n,r.days.on['2026-01-07'].gym,r.days.on['2026-01-19'].gym],[26,1500,168,58275,30,1,1]);
+      is(r.sport.rows.find(x=>x.k==='run').n,3,'an empty piece of a triathlon is not a run');
+      const list=async()=>{await ev(()=>{NAV=[{screen:'recapList'}];render()});return(await ev(()=>document.querySelector('#view').innerText)).replace(/\s+/g,' ')};
+      const l=await list();ok(l.includes('2026 26 gym workouts 30 days'),l);ok(l.includes('2025 From May: 3 rides 3 days'),l);
+    });
   });
   await t('on 22 December the year is there as the year so far, held against last year up to the same day; on the 28th it is the full one',async()=>{
     await pg.clock.setSystemTime(new Date('2026-12-22T19:00:00Z'));

@@ -4,7 +4,7 @@
    records, muscles, weight and food, sleep, one tip. This file holds the figures, ui/screen-recap.js draws them.
 
    Every figure is read through the selector its own screen uses, so the two cannot disagree:
-     workouts, sets, kg, time   monthSummary (statsTotals)      Statistics
+     workouts, sets, kg, time   monthSummary (statsTotals)      Statistics; plus the gym days only a watch recorded
      records                    trdRecords / liftBests          Progress › Trend, the exercise card
      muscles                    weeklyVolume over distSets' weekly figure, MEV…MRV   the weekly report, the distribution
      weight                     weeklyWeight (trendSeries)      Health, the weekly report
@@ -42,7 +42,32 @@ const recapDone=ym=>ymOk(ym)&&monthRange(ym).to<today();
 const recapGoing=ym=>ymOk(ym)&&ym===ymOf(today());
 /* The month as far as it has gone: all of it, or up to today. */
 function recapRange(ym){const r=monthRange(ym);return recapGoing(ym)?Object.assign({},r,{to:today(),days:+today().slice(8,10)}):r}
-const recapActs=(from,to)=>actsIn(from,addDays(to,1)).filter(a=>a.type!=='strength');
+/* A piece of a multi-sport recording with neither time nor distance (a watch pressed twice at the change) is nothing
+   anyone did. An entry a person typed in without them stays: it is no piece. */
+const recapReal=a=>!a.multi||+a.dur>0||+a.dist>0;
+const recapActs=(from,to)=>actsIn(from,addDays(to,1)).filter(a=>a.type!=='strength'&&recapReal(a));
+/* The gym a watch alone knows about: {day: minutes}, for the days with no counted workout in the log. The same day in
+   both is one workout and the log's (the rule of actsIn), and several recordings of one day are one workout too. */
+function recapWatch(from,to){
+  return stMemo('recapWatch',[from,to],()=>{
+    const own={}, out={};statsSessions(from,to).forEach(s=>{if(sessionCounted(s))own[s.date]=1});
+    acts().forEach(a=>{if(a&&a.type==='strength'&&a.date>=from&&a.date<=to&&!own[a.date]&&recapReal(a))out[a.date]=(out[a.date]||0)+(+a.dur>0?+a.dur:0)});
+    return out;
+  });
+}
+/* statsTotals with the watch's own gym days in the workouts and the minutes, `watch` of them. A watch knows no weight
+   and no sets, so nothing else moves. */
+function recapGym(from,to){
+  const T=statsTotals(from,to), w=recapWatch(from,to), ds=Object.keys(w);
+  return Object.assign({},T,{workouts:T.workouts+ds.length,minutes:T.minutes+Math.round(sum(ds.map(d=>w[d]))),watch:ds.length});
+}
+/* The month's summary counted that way; the month before is there when it was recorded whole, by the log or the watch. */
+function recapSum(ym){
+  const s=monthSummary(ym), p=monthRange(ym).prev, prev=recapGym(p.from,p.to);
+  return Object.assign({},s,{cur:recapGym(s.from,s.to),prev:prev.sessions||prev.watch?prev:null});
+}
+const recapGymWhole=r=>recapPrevWhole(r)||recapGym(r.prev.from,r.prev.to).workouts>0&&
+  acts().some(a=>a&&a.type==='strength'&&a.date<=r.prev.from);
 
 /* Did the log cover the whole month before? Held against a month that was only partly recorded, "more than in
    November" would be about when the app was installed, not about the training. */
@@ -159,11 +184,11 @@ function recapTipUndo(ym){
 
 function recapMonth(ym){
   const now=recapGoing(ym);if(!now&&!recapDone(ym))return null;
-  const r=recapRange(ym), sum=monthSummary(ym), n=sum.cur.workouts, acts=recapActs(r.from,r.to), whole=!now&&recapPrevWhole(r), F={id:ym,from:r.from,to:r.to}, mv=recapMoves(F);
-  const out={ym,now,range:r,things:recapThings(F),far:mv.far,sports:mv.sports,sum,acts,days:monthDays(ym),screens:[],
-    gym:n||acts.length?{n,prev:n&&whole&&sum.prev?sum.prev.workouts:null}:null,
-    rec:n?recapRecords(r,whole):null,mus:n?recapMuscles(r):null,wt:recapWeight(r),food:recapFood(r),sleep:recapSleep(r)};
-  out.tip=recapTip(r,out.mus,n);
+  const r=recapRange(ym), sum=recapSum(ym), n=sum.cur.workouts, log=n-sum.cur.watch, watch=recapWatch(r.from,r.to), acts=recapActs(r.from,r.to), whole=!now&&recapPrevWhole(r), F={id:ym,from:r.from,to:r.to}, mv=recapMoves(F);
+  const out={ym,now,range:r,things:recapThings(F),far:mv.far,sports:mv.sports,sum,acts,days:monthDays(ym).map(d=>d.date in watch?Object.assign({},d,{trained:true}):d),screens:[],
+    gym:n||acts.length?{n,prev:n&&!now&&sum.prev&&recapGymWhole(r)?sum.prev.workouts:null}:null,
+    rec:log?recapRecords(r,whole):null,mus:log?recapMuscles(r):null,wt:recapWeight(r),food:recapFood(r),sleep:recapSleep(r)};
+  out.tip=recapTip(r,out.mus,log);
   if(out.gym)out.screens.push('gym');
   if(out.rec)out.screens.push('rec');
   if(out.things)out.screens.push('things');
@@ -178,7 +203,7 @@ function recapMonth(ym){
 function recapHas(ym){
   if(!recapDone(ym)&&!recapGoing(ym))return false;
   const r=recapRange(ym);
-  return statsTotals(r.from,r.to).workouts>0||recapActs(r.from,r.to).length>0||!!weeklyFood(r.from,r.to)||!!recapSleep(r)||!!recapWeight(r);
+  return recapGym(r.from,r.to).workouts>0||recapActs(r.from,r.to).length>0||!!weeklyFood(r.from,r.to)||!!recapSleep(r)||!!recapWeight(r);
 }
 function recapMonths(){
   return stMemo('recapMonths',[today()],()=>{

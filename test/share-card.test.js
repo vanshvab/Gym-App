@@ -86,7 +86,7 @@ const OPEN="NAV=[];beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));"+
       const photo=document.createElement('canvas');photo.width=600;photo.height=800;
       const pc=photo.getContext('2d');pc.fillStyle='#777';pc.fillRect(0,0,600,800);
       const out=[], fact=shareFact(s), SIZE={story:[360,640],post:[360,450],square:[360,360]};
-      const art=await shareArtLoad(fact.day.id);
+      const art=await shareArtLoad(fact.day.scene);
       for(const kind of['photo','best','fact'])for(const fmt of['story','post','square'])for(const img of(kind==='photo'?[null,photo]:[null])){
         const cv=shareWorkoutCanvas({kind,fmt,data:w,fact,img,art,title:w.title});
         const c=cv.getContext('2d'), px=c.getImageData(3,3,1,1).data;
@@ -110,17 +110,21 @@ const OPEN="NAV=[];beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));"+
       ok(!bad.length,bad.join('; '));
     });
 
-    await t(tag+': every object in every form of its count fits the fact card in every format',async()=>{
+    await t(tag+': every scene in every form of its line fits the fact card in every format',async()=>{
       const bad=await P.page.evaluate(async on=>{
         eval(on);
         const s=ST.sessions[0], w=shareWorkout(s,60), out=[], art=await shareArtLoad('elephant');
-        SHARE_THINGS.forEach(x=>[1,1.5,3,7,18].forEach(n=>['story','post','square'].forEach(fmt=>{
-          const day={id:x.id,kg:x.kg,fam:x.fam,n,shown:n,exact:true,total:Math.round(x.kg*n)};
-          const fact={day,year:Object.assign({},day,{shown:18}),yearKg:day.total*12,lead:2};
+        /* every scene as one, as three, as a dozen, as each part, and marked rough, the longest a line can get */
+        SHARE_THINGS.forEach(x=>(SHARE_SCENES[x.id]||[x.id]).filter(s=>SHARE_MANY_KEY[s]).forEach(scene=>{
+          const say=[];if(SHARE_ONE_KEY[scene])say.push(['one',1]);say.push(['many',3],['many',x.id==='egg'?2110:12]);
+          if(SHARE_PART_LINE[scene])say.push(['part',.75,'threequarters'],['part',2/3,'twothirds']);
+          say.forEach(([how,n,part])=>['story','post','square'].forEach(fmt=>{
+          const day={id:x.id,scene,each:x.kg,how,n,part:part||null,rough:true,exact:false,total:Math.round(x.kg*n)};
+          const fact={day,year:Object.assign({},day,{how:'many',n:18}),yearKg:day.total*12,lead:2};
           const cv=shareWorkoutCanvas({kind:'fact',fmt,data:Object.assign({},w,{vol:day.total}),fact,art});
-          const o=(cv.shareOverflow||[]).concat((cv.shareCut||[]).filter(x=>/\d[\s,.]?…$/.test(x)));
-          if(o.length)out.push(x.id+' ×'+n+' '+fmt+': '+JSON.stringify(o));
-        })));
+          const o=(cv.shareOverflow||[]).concat((cv.shareCut||[]).filter(c=>/\d[\s,.]?…$/.test(c)||shareTold(day).indexOf(c.replace('…',''))>=0));
+          if(o.length)out.push(scene+' '+how+' ×'+n+' '+fmt+': '+JSON.stringify(o));
+        }))}));
         return out;
       },ART_ON);
       await P.page.evaluate(ART_OFF);
@@ -150,7 +154,7 @@ const OPEN="NAV=[];beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));"+
       await P.page.waitForFunction(()=>{const i=document.querySelector('#scrim .sharefinimg');return i&&i.complete&&i.naturalWidth>0},null,{timeout:8000});
       const r=await P.page.evaluate(()=>{const s=shareFinSpec();
         const on=[...document.querySelectorAll('#scrim .k-chip.on')].map(b=>b.getAttribute('onclick')||'');
-        return{kind:s.kind,id:s.fact.day.id,chip:on.some(c=>c.indexOf("shareFinKind('fact'")===0)}});
+        return{kind:s.kind,id:s.fact.day.scene,chip:on.some(c=>c.indexOf("shareFinKind('fact'")===0)}});
       ok(r.kind==='fact'&&r.chip,'the sheet is not on Fun fact: '+JSON.stringify(r));
       /* The picture on the card is the file at the app's own path (the stand-in is 128 px). The
          browser may answer a picture it already holds from memory, so the file is checked, not the request. */
@@ -164,31 +168,32 @@ const OPEN="NAV=[];beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));"+
 
     if(lang==='en'&&theme==='dark'){
       /* Ivan, 22 Dec: «не обрізай їх наполовину… не роби 2,5 слона буквально… одного слона намалюй, але там 2,5
-         написано». Every object with its own picture, from the canvas calls. */
-      await t('two and a half elephants are one whole elephant under the number, and the same for every object',async()=>{
+         написано»; then «намалювати лише одного… по одному»: whole counts, one picture. Every scene, from the canvas calls. */
+      await t('three elephants are one whole picture under the words, and the same for every scene',async()=>{
         const bad=await P.page.evaluate(async([real])=>{
           const was=Object.assign({},THINGS_ART);Object.keys(THINGS_ART).forEach(k=>delete THINGS_ART[k]);Object.assign(THINGS_ART,real);
           Object.keys(SHARE_ART_IMG).forEach(k=>delete SHARE_ART_IMG[k]);
           const w=shareWorkout(ST.sessions[0],60), out=[], proto=CanvasRenderingContext2D.prototype, draw=proto.drawImage, fill=proto.fillText;
-          for(const x of SHARE_THINGS){
-            const art=await shareArtLoad(x.id);
-            /* Ivan, 22 Dec, of these three pictures: «це не подоб, просто видали». They stay out until he takes new ones. */
-            if(['b747','saturnv','mriya'].indexOf(x.id)>=0){if(art||shareHasArt(x.id))out.push(x.id+': the picture Ivan removed is back');continue}
-            if(!art){out.push(x.id+': no picture');continue}
+          /* Ivan, 22 Dec, of these three pictures: «це не подоб, просто видали». They stay out until he takes new ones. */
+          for(const id of['b747','saturnv','mriya'])if(await shareArtLoad(id)||shareHasArt(id))out.push(id+': the picture Ivan removed is back');
+          for(const [x,scene] of [].concat(...SHARE_THINGS.map(x=>(SHARE_SCENES[x.id]||[x.id]).map(s=>[x,s])))){
+            if(scene==='b747'||scene==='mriya')continue;
+            const art=await shareArtLoad(scene);
+            if(!art){out.push(scene+': no picture');continue}
             shareArtLeft(art);
             for(const fmt of['story','post','square']){
-              const calls=[], texts=[], day={id:x.id,kg:x.kg,fam:x.fam,n:2.5,shown:2.5,exact:false,total:x.kg*2.5};
+              const calls=[], texts=[], day={id:x.id,scene,each:x.kg,how:'many',n:3,part:null,rough:false,exact:true,total:x.kg*3};
               proto.drawImage=function(im){if(im===art)calls.push([].slice.call(arguments,1));return draw.apply(this,arguments)};
               proto.fillText=function(s,tx,ty){const m=this.measureText(s);if(this.textAlign!=='right'&&this.textAlign!=='center'&&this.textAlign!=='end')texts.push({s,x0:tx-m.actualBoundingBoxLeft,x1:tx+m.actualBoundingBoxRight,y0:ty-m.actualBoundingBoxAscent,y1:ty+m.actualBoundingBoxDescent});return fill.apply(this,arguments)};
               try{shareWorkoutCanvas({kind:'fact',fmt,data:Object.assign({},w,{vol:day.total}),fact:{day,year:null,yearKg:0,lead:2},art})}
               finally{proto.drawImage=draw;proto.fillText=fill}
-              const at=x.id+' '+fmt+': ';
+              const at=scene+' '+fmt+': ';
               if(calls.length!==1||calls[0].length!==4){out.push(at+calls.length+' drawings');continue}
               const [px,py,pw,ph]=calls[0], S=SHARE_FMT[fmt];
               if(Math.abs(pw/ph-art.naturalWidth/art.naturalHeight)>.01)out.push(at+'out of shape');
               if(px<0||py<0||px+pw>S[0]||py+ph>S[1])out.push(at+'cut by the edge');
               if(Math.max(pw,ph)<120)out.push(at+'small, '+Math.round(pw)+'×'+Math.round(ph));
-              if(!texts.some(q=>/2[.,]5/.test(q.s)))out.push(at+'the number is not there');
+              if(!texts.some(q=>/(^|\D)3\s/.test(q.s)))out.push(at+'the count is not in the words');
               const cv=document.createElement('canvas');cv.width=S[0];cv.height=S[1];const c=cv.getContext('2d');c.drawImage(art,px,py,pw,ph);
               texts.forEach(q=>{const x0=Math.max(0,Math.floor(q.x0)),y0=Math.max(0,Math.floor(q.y0)),dw=Math.ceil(q.x1)-x0,dh=Math.ceil(q.y1)-y0;if(dw<1||dh<1)return;
                 const d=c.getImageData(x0,y0,dw,dh).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>60)n++;if(n)out.push(at+'stands on "'+q.s+'"')});
@@ -231,10 +236,10 @@ const OPEN="NAV=[];beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));"+
       await t('the year row shows its own object, small, beside its words',async()=>{
         await P.page.evaluate(ART_ON);
         const r=await P.page.evaluate(async()=>{
-          const day={id:'elephant',kg:6000,fam:'animal',n:2,shown:2,exact:true,total:12000}, a=await shareArtLoad('elephant'), y=await shareArtLoad('a380');
+          const day={id:'elephant',scene:'elephant',each:6000,how:'many',n:2,part:null,rough:false,exact:true,total:12000}, a=await shareArtLoad('elephant'), y=await shareArtLoad('a380');
           const proto=CanvasRenderingContext2D.prototype, draw=proto.drawImage, calls=[];
           proto.drawImage=function(im){if(im===y)calls.push([].slice.call(arguments,1));return draw.apply(this,arguments)};
-          const one=(exact,fmt)=>shareWorkoutCanvas({kind:'fact',fmt,data:shareWorkout(ST.sessions[0],60),art:a,artYear:y,fact:{day,yearKg:640000,lead:0,year:{id:'a380',kg:277000,fam:'machine',n:2.31,shown:2.5,exact,total:640000}}});
+          const one=(exact,fmt)=>shareWorkoutCanvas({kind:'fact',fmt,data:shareWorkout(ST.sessions[0],60),art:a,artYear:y,fact:{day,yearKg:640000,lead:0,year:{id:'a380',scene:'a380',each:277000,how:'many',n:2,part:null,rough:true,exact,total:640000}}});
           try{one(false,'story');const n=calls.length;one(false,'square');return{n,after:calls.length,at:calls[0]}}finally{proto.drawImage=draw}
         });
         await P.page.evaluate(ART_OFF);

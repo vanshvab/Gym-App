@@ -5,20 +5,19 @@
    за місяць, за рік, за кілька років», «від Норвегії до Італії, там і назад… по екватору… справжні
    числа», «рекап про байк повинно бути окремо, про run, про swim… про всі активності».
 
-   Lifted: the objects of domain/share-things.js that have a picture. A count here is whole, so that the picture can
-   hold exactly that many (halves only when nothing whole is close), and it is within RECAP_TH_OFF of the truth. The
-   pick is worked out from the period's own name, so a period always tells the same; the object of the period before and
-   the ones already told in this recap are passed over. Nothing is stored.
+   Lifted: one comparison for a total (thingPick, domain/share-things.js, the same as on the workout card), worked out
+   from the period's own name, so a period always tells the same; the object of the period before and the ones already
+   told in this recap are passed over. Nothing is stored.
    Distance: true lengths, each with its source, said as «about as far as» and never as a place anyone went to.
    Sports: recapActs, by the sport the Sport menu files it under (recapYKind). A figure nobody recorded is not a zero,
    it is left out.
 
-     recapThings(R)   [{k:'day'|'week'|'month'|'year'|'ever', kg, at, id, n, exact}] , main: the period itself
+     recapThings(R)   [{k:'day'|'week'|'month'|'year'|'ever', kg, at, id, scene, how, n, part, …}]
      recapMoves(R)    far: [{k:'sum'|'up'|'ever', v, f:{id, d, g, n, how}}]
                       and sports: [{k, n, km, min, up, far, long, pace, fact}], most time first
    R is {id:'2026' | '2026-12', from, to}. Layer rule: files under domain/ never touch the DOM. */
 
-/* At most twelve in the picture, six when there is a choice; within five per cent of the truth. @source S285 */
+/* A distance is said up to twelve times over, six when there is a choice, within five per cent of the truth. @source S285 */
 const RECAP_TH_MANY=12, RECAP_TH_FEW=6, RECAP_TH_OFF=.05;
 
 /* Kilograms by day, the sum statsTotals makes (domain/stats.js), over the whole log once. */
@@ -33,23 +32,6 @@ function recapKgDays(){
 }
 function recapKgIn(from,to){const by=recapKgDays();let v=0;Object.keys(by).forEach(d=>{if(d>=from&&d<=to)v+=by[d]});return Math.round(v)}
 
-/* The counts one total can be said in, the best kind first; null when nothing is near (under a barbell). */
-function recapThingFits(kg){
-  const all=SHARE_THINGS.filter(x=>shareHasArt(x.id)), of=(step,max)=>all.map(x=>{const n=Math.round(kg/x.kg/step)*step;
-    return n>=1&&n<=max&&Math.abs(n*x.kg-kg)<=RECAP_TH_OFF*kg?{id:x.id,kg:x.kg,n,exact:n*x.kg===kg}:null}).filter(Boolean);
-  const few=of(1,RECAP_TH_FEW), many=of(1,RECAP_TH_MANY).filter(x=>x.n>RECAP_TH_FEW), half=of(.5,RECAP_TH_FEW).filter(x=>x.n%1);
-  const near=all.map(x=>{const n=Math.max(1,Math.round(kg/x.kg*2)/2);return{id:x.id,kg:x.kg,n,exact:false,off:Math.abs(n*x.kg-kg)/kg}})
-    .filter(x=>x.n<=RECAP_TH_MANY&&x.off<=.25).sort((a,b)=>a.off-b.off).slice(0,3);
-  return[few,many,half,near];
-}
-function recapThingPick(kg,seed,avoid){
-  if(!(kg>0))return null;
-  for(const l of recapThingFits(kg)){
-    const f=l.filter(x=>avoid.indexOf(x.id)<0);
-    if(f.length){const x=f[shareHash(seed)%f.length];return{id:x.id,each:x.kg,n:x.n,exact:x.exact}}
-  }
-  return null;
-}
 const recapPrevId=id=>recapYOk(id)?String(+id-1):ymPrev(id);
 const recapSpanOf=id=>recapYOk(id)?{from:id+'-01-01',to:id+'-12-31'}:monthRange(id);
 /* The period's own object. It steps past the one the period before told, which steps past the one before it. */
@@ -57,7 +39,7 @@ function recapThingMain(id){
   return stMemo('recapThingMain',[id],()=>{
     const first=Object.keys(recapKgDays()).sort()[0], s=recapSpanOf(id);if(!first||s.to<first)return null;
     const was=recapThingMain(recapPrevId(id));
-    return recapThingPick(recapKgIn(s.from,s.to),'thing:'+id,was?[was.id]:[]);
+    return thingPick(recapKgIn(s.from,s.to),'thing:'+id,was?[was.id]:[]);
   });
 }
 function recapThings(R){
@@ -65,7 +47,7 @@ function recapThings(R){
   if(!ds.length||!top)return null;
   const best=key=>{const o={};ds.forEach(d=>{const k=key(d);o[k]=(o[k]||0)+by[d]});const k=Object.keys(o).sort((a,b)=>o[b]-o[a]||(a<b?-1:1))[0];return{at:k,kg:Math.round(o[k])}};
   const out=[Object.assign({k:yr?'year':'month',kg,at:R.id},top)], used=[top.id];
-  const add=(k,x)=>{const p=recapThingPick(x.kg,k+':'+R.id,used);if(p){used.push(p.id);out.push(Object.assign({k,kg:x.kg,at:x.at},p))}};
+  const add=(k,x)=>{const p=thingPick(x.kg,k+':'+R.id,used);if(p){used.push(p.id);out.push(Object.assign({k,kg:x.kg,at:x.at},p))}};
   /* a part no heavier than a smaller one, or as heavy as the whole period, says the same thing twice: left out */
   const d=best(x=>x), w=best(weekStart), m=yr?best(ymOf):null;
   if(m&&m.kg<kg&&m.kg>w.kg)add('month',m);

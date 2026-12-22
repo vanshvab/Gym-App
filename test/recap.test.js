@@ -235,6 +235,34 @@ const clone='window.__was=JSON.stringify(ST)', back='ST=JSON.parse(window.__was)
     await ev(()=>{NAV=[];go('recapNums',{ym:'2026-12'})});const s=(await ev(()=>document.querySelector('#view').innerText)).replace(/\s+/g,' ');
     ['4','November: 2','44','2,100','160 g','6:53','80 kg','79 kg','1 of 2','62.5 kg'].forEach(w=>ok(s.includes(w),'no '+w+' in '+s));
   });
+  /* By hand. The watch adds strength on 8 Dec (logged that day: the same workout), twice on 10 Dec (45 and 10 min, one
+     visit) and on 17 Dec (50 min); 4 + 2 = 6 workouts, 4 × 60 + 45 + 10 + 50 = 345 min; November 2 + 1 = 3. It knows no
+     weight and no sets: 4 × 11 = 44 sets and 18 676 kg stay. On 20 Dec a triathlon left a piece with nothing in it. */
+  const W="const w=(id,date,dur,x)=>Object.assign({id,date,type:'strength',dur},x);ST.activities.push(w('w1','2026-12-08',55),w('w2','2026-12-10',45),w('w3','2026-12-10',10),w('w4','2026-12-17',50),w('w5','2026-11-05',40),w('p1','2026-12-20',0,{type:'run',multi:'garmin:1'}),w('p2','2026-12-20',0,{multi:'garmin:1'}))";
+  await t('a gym workout only the watch recorded is a gym workout, once a day, with no weight made up for it',async()=>{
+    await with_(W,async()=>{
+      const r=await R(), S=r.sum.cur;
+      is([r.gym.n,r.gym.prev,S.workouts,S.minutes,S.sets,S.volume],[6,3,6,345,44,18676]);
+      is(r.days.filter(d=>d.trained).map(d=>d.n),[1,8,10,15,17,22],'the days of the calendar');
+      is([r.rec.n,r.mus.all.map(x=>[x.m,x.v]),r.things.map(x=>x.kg)],[2,[['chest',7.2],['biceps',2.7]],[5480,18676]],'records, muscles, weight');
+      ok((await show('gym')).includes('3 more than in November'),await text());
+      await ev(()=>{NAV=[{screen:'recapList'}];render()});const l=(await ev(()=>document.querySelector('#view').innerText)).replace(/\s+/g,' ');
+      ok(/December 2 runs(,| and) 1 swim 6 workouts/.test(l),l);
+    });
+    await with_("ST.sessions[2].frag={ok:false};"+W,async()=>is((await R()).gym.n,6,'a day whose logged workout does not count has the watch\'s'));
+  });
+  await t('a year of the watch alone has its gym, and no line about sets, records or weight it cannot know',async()=>{
+    await with_("ST.sessions=[];ST.activities=[];"+W,async()=>{
+      const r=await R();is([r.gym.n,r.gym.prev,r.sum.cur.minutes,r.rec,r.mus,r.things,r.tip],[3,null,160,null,null,null,null]);
+      ok((await show('gym')).includes('3 gym workouts'),await text());
+      await ev(()=>{NAV=[{screen:'recapNums',params:{ym:'2026-12'}}];render()});const l=(await ev(()=>document.querySelector('#view').innerText)).replace(/\s+/g,' ');
+      ok(l.includes('2 h 40 min')&&!/Sets/.test(l),l);
+    });
+  });
+  await t('a piece of a triathlon with no time and no distance is not a run; a run typed in without them is',async()=>{
+    await with_(W,async()=>{const r=await R();is([r.acts.length,r.sports.map(x=>[x.k,x.n])],[3,[['run',2],['swim',1]]])});
+    await with_("ST.activities.push({id:'h',date:'2026-12-20',type:'run'},{id:'q',date:'2026-12-21',type:'run',dur:3,multi:'garmin:1'})",async()=>is((await R()).sports[0].n,4));
+  });
   await t('no page errors',async()=>is(P.errors,[]));
   await P.close();
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);

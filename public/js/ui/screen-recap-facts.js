@@ -3,24 +3,13 @@
    Ivan, 22 Dec: «скільки слонів, скільки верблюдів, скільки авіаносців… покажи мені їх всі», «рекап про байк повинно
    бути окремо, про run, про swim… і вони повинні бути релевантними». What they say is domain/recap-facts.js.
 
-     things   one count of one object, drawn exactly that many times; the strip under it goes from the day to all time
+     things   one scene, a line about it and what one weighs (ui/share-words.js); the strip under it goes from the day to all time
      far      a true distance and the place at its end; a part of a way has a thin line under it
      sp-…     a sport: its figure, its own number, what else it recorded; the sport in its menu colour
    A strip here is the days' strip (recapYDaySet): a tap changes the words and the picture, never the page. */
 
-/* Width over height of the pictures that are far from square: how many stand in a row depends on it. */
-const RECAP_TH_A={eiffel:.58,giraffe:.52,gorilla:.6,liberty:.36,libertybell:.74,pisa:.62,shuttle:.39,a380:1.72,b737:1.61,bluewhale:2.07,bus:1.52,car:1.8,carrier:1.56,cessna:2.38,curiosity:1.23,helicopter:1.24,humpback:1.34,iss:1.33,locomotive:1.5,orca:1.5,rhino:1.42,shark:1.79,trex:1.49};
-/* The columns that let n pictures stand largest in a stage a little higher than wide. */
-function recapThCols(n,a){
-  let best=1,size=0;
-  for(let c=1;c<=n;c++){const w=Math.min(1/c,1.05/Math.ceil(n/c)*a);if(w>size+1e-6){size=w;best=c}}
-  return best;
-}
-/* Exactly n of the object's picture. */
-function recapThStage(id,n){
-  const c=recapThCols(n,RECAP_TH_A[id]||1);
-  return'<div class="rc-things" style="--c:'+c+';--r:'+Math.ceil(n/c)+'">'+('<img src="/'+shareArtUrl(id)+'" alt="" decoding="async">').repeat(n)+'</div>';
-}
+/* One scene, whole and large: how many there are is in the words (Ivan, 22 Dec: «намалювати лише одного»). */
+const recapThStage=scene=>'<div class="rc-place"><img src="/'+shareArtUrl(scene)+'" alt="" decoding="async"></div>';
 const recapKg=kg=>kg<1000?t('recap.kgV',{v:recapN(kg,0)}):t('recap.tV',{v:recapYT(kg)});
 const recapSince=d=>t(RECAP_SINCE[+d.slice(5,7)-1])+' '+d.slice(0,4);
 const recapWhen=R=>R.year?R.ym:recapIn(R.ym);
@@ -73,14 +62,14 @@ function recapFarStage(f){
 /* ---------- the pages ---------- */
 Object.assign(RECAP_SCREENS,{
 things(R){
-  const L=R.things, x=recapPicked('things',L,R.year?'year':'month'), whole=x.n%1===0, n=whole?x.n:1, v=recapKg(x.kg);
+  const L=R.things, x=recapPicked('things',L,R.year?'year':'month'), v=recapKg(x.kg);
   const p={day:()=>t('recap.thDay',{d:recapYDate(x.at),v}),week:()=>t('recap.thWeek',{d:recapYDate(x.at<R.range.from?R.range.from:x.at),v}),
     month:()=>R.year?t('recap.thBest',{at:recapYAt(x.at),v}):t(R.now?'recap.thMonthNow':'recap.thMonth',{m:recapIn(R.ym),v}),
     year:()=>t(R.now?'recap.thYearNow':'recap.thYear',{y:R.ym,v}),ever:()=>t('recap.thEver',{d:recapSince(x.at),v})}[x.k]();
   const name={day:()=>t('recap.thsDay'),week:()=>t('recap.thsWeek'),month:()=>R.year?t('recap.thsMonth'):recapName(R.ym),year:()=>R.ym,ever:()=>t('recap.thsEver')};
-  return{area:'train',num:(x.exact?'':'≈ ')+recapN(x.n),h:shareThingName(x.id,x.n),p,a:t(SHARE_THING_KEY[x.id],{n:x.n}),kind:'things',
-    stage:recapThStage(x.id,n),
-    bot:'<div class="rc-l rc-say">'+esc(t('recap.thEach',{kg:t('recap.kgV',{v:recapN(x.each,0)}),what:t(SHARE_WHAT_KEY[x.id])}))+'</div>'+recapStrip('things',x.k,L.map(z=>[z.k,name[z.k]()]),t('recap.thPick'))};
+  return{area:'train',line:true,h:shareTold(x),p:shareHold(p)+' '+shareWeighs(x),a:shareCountOf(x),kind:'things',
+    stage:recapThStage(x.scene),
+    bot:'<div class="rc-l rc-say">'+esc(shareHold(t('recap.thEach',{kg:t('recap.kgV',{v:recapN(x.each,x.each<20?2:0)}),what:t(SHARE_WHAT_KEY[x.id])})))+'</div>'+recapStrip('things',x.k,L.map(z=>[z.k,name[z.k]()]),t('recap.thPick'))};
 },
 far(R){
   const L=R.far, x=recapPicked('far',L,'sum'), f=x.f, up=x.k==='up';
