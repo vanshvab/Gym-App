@@ -159,6 +159,28 @@ async function twoDevices(A,base,a,b,read){
     await tap('#pf_save',300);
     is(await a.value("(function(){const f=planFolderById('"+F+"');return[f.name,f.color,f.icon,document.querySelector('.plfolder[data-folder=\""+F+"\"] .plftog .pltile').dataset.c]})()"),
       ['Cut spring','green','flame','green'],lang+': the folder is renamed (spare spaces gone) and green, its flame kept');
+    /* A tester, 21 Dec: "the folder does not remember the change of colour and look". The name was left alone, and
+       then Save never came up: only the picked swatch may bring it up, and picking the old one back hides it. */
+    const idle=()=>a.value("document.querySelector('#pf_save').classList.contains('k-idle')");
+    const look=()=>a.value("(()=>{const f=planFolders().find(f=>f.name==='Cut spring');return[f.color,f.icon]})()");
+    const fid=await a.value("planFolders().find(f=>f.name==='Cut spring').id");
+    const editFolder=async()=>{await p.evaluate(id=>go('planFolder',{id:id}),fid);await p.waitForTimeout(250)};
+    await editFolder();
+    await tap('#pf_colors [data-v="teal"]',80);
+    is(await idle(),false,lang+': a colour alone brings Save up');
+    await tap('#pf_colors [data-v="green"]',80);
+    is(await idle(),true,lang+': the old colour picked back hides it again');
+    await tap('#pf_colors [data-v="teal"]',80);await tap('#pf_save',300);
+    is(await look(),['teal','flame'],lang+': a colour alone is saved');
+    is(await a.value("document.querySelector('.plfolder[data-folder=\"'+planFolders().find(f=>f.name==='Cut spring').id+'\"] .plftog .pltile').getAttribute('data-c')"),'teal',lang+': and the list of programs wears it');
+    await editFolder();
+    await tap('#pf_icons [data-v="star"]',80);await tap('#pf_save',300);
+    is(await look(),['teal','star'],lang+': an icon alone is saved');
+    await editFolder();
+    await tap('#pf_colors [data-v="green"]',80);await tap('#pf_icons [data-v="flame"]',400);
+    await a.value("uiFormKeep()");
+    is(await a.value("(formDraftOf('pf:"+fid+"')||{f:{}}).f.pf_color||''"),'green',lang+': a colour picked and not saved is kept as a draft');
+    await tap('#pf_save',300);
     await tap('.plrow[data-plan="'+UL+'"]');await tap('#scrim [data-act="sliders"]',280);
     await p.fill('#pl_name','UL heavy');await p.fill('#pl_note','Four days');
     await tap('#pl_colors [data-v="pink"]',80);await tap('#pl_icons [data-v="star"]',80);await tap('#pl_save',300);

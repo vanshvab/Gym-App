@@ -76,10 +76,12 @@ strings('train',{
                      uk:{one:'Тиждень {w} завершено · пропущено {n} день', few:'Тиждень {w} завершено · пропущено {n} дні', many:'Тиждень {w} завершено · пропущено {n} днів', other:'Тиждень {w} завершено · пропущено {n} дня'}},
   reopenWeek:       ['Take the week back', 'Повернути тиждень'],
   reopenUntil:      ['Possible until the first set of the new week.', 'Можна, доки в новому тижні немає жодного сету.'],
-  weekRuns:         {en:{one:'This week has run {n} day', other:'This week has run {n} days'},
-                     uk:{one:'Тиждень триває {n} день', few:'Тиждень триває {n} дні', many:'Тиждень триває {n} днів', other:'Тиждень триває {n} дня'}},
-  daysLeft:         {en:{one:'{n} day left', other:'{n} days left'},
-                     uk:{one:'лишається {n} день', few:'лишаються {n} дні', many:'лишається {n} днів', other:'лишається {n} дня'}},
+  weekRuns:         {en:{one:'Week {w} has run {n} day', other:'Week {w} has run {n} days'},
+                     uk:{one:'Тиждень {w} триває {n} день', few:'Тиждень {w} триває {n} дні', many:'Тиждень {w} триває {n} днів', other:'Тиждень {w} триває {n} дня'}},
+  daysLeft:         {en:{one:'{n} workout not done', other:'{n} workouts not done'},
+                     uk:{one:'не зроблено {n} тренування', few:'не зроблено {n} тренування', many:'не зроблено {n} тренувань', other:'не зроблено {n} тренування'}},
+  reopenWeekN:      ['Take week {w} back', 'Повернути тиждень {w}'],
+  addDay:           ['Add a day', 'Додати день'],
   doRest:           ['Do the days left', 'Зробити дні, що лишились'],
 
   /* the lifter's plans (ui/plan-sheet.js) */

@@ -60,7 +60,8 @@ function viewTrainBody(m){
       sub:t('train.historySub',{n:ST.sessions.length,date:fmtDate(ST.sessions.reduce((a,x)=>x.date>a?x.date:a,''))}),chev:true,onclick:"go('history')"})])+'</div>'+trainTiles():'');
 
   const cur=mesoWeek(m), w=viewWeek(m), dl=isDeload(m,w), fin=mesoFinished(m);
-  let h=plansEntry()+reopenCard(m)+(fin?'':overdueCard(m,w))+trainSignals(m)+trainBento(m,w);
+  const back=canReopenWeek(m), backNow=!!back&&iso(new Date(m.skip[back].at||0))===today();
+  let h=plansEntry()+(backNow?reopenCard(m):'')+(fin?'':overdueCard(m,w))+trainSignals(m)+trainBento(m,w);
   h+='<div class="sechead"><div class="sectitle">Тижні</div>'+infoBtn('RIR')+'</div>';
   h+='<div class="weeks">';
   /* A block shows all of its weeks: that is its shape. A plan run without a
@@ -97,8 +98,12 @@ function viewTrainBody(m){
       (done?'<span class="pill ok">Готово</span>':i===recIdx?'<span class="pill">'+esc(t('train.nextDay'))+'</span>':'<span class="dim">›</span>')+'</button>';
   });
   h+='</div>';
+  /* A day more, where the days are (22 Dec): it was only behind Manage › Plan and volume. */
+  if(!fin&&m.days.length<PLAN_DAY_MAX)h+='<button class="btn block" id="addday" style="margin-top:10px" onclick="trainAddDay(\''+m.id+'\')">'+icon('plus',18)+' '+esc(t('train.addDay'))+'</button>';
   if(!fin&&w===cur&&doneN<m.days.length&&(doneN>0||weekOverdue(m,w)))
     h+='<button class="btn sm ghost block" id="endweek" style="margin-top:10px" onclick="endWeekSheet(\''+m.id+'\')">'+esc(t('train.endWeek'))+'</button>';
+  /* From the day after, the way back to the ended week waits here, not as a card over the page. */
+  if(back&&!backNow)h+='<button class="btn sm ghost block" id="reopenweek" style="margin-top:10px" onclick="reopenWeekDo(\''+m.id+'\')">'+esc(t('train.reopenWeekN',{w:back}))+'</button>';
 
   /* The rest of the training section as one grouped list, each row with what
      is behind it: an icon, the name and a line from the data. */
@@ -108,6 +113,8 @@ function viewTrainBody(m){
   h+=garminSendBlock(m,w);           // a block of its own: ui/garmin-send.js
   return h;
 }
+/* The plan's own editor adds the day and asks for its first exercise. */
+function trainAddDay(id){go('mesoEdit',{id:id});peAddDay()}
 function trainManage(m,w){
   const sets=m.days.reduce((a,d,i)=>a+d.slots.reduce((b,_,si)=>b+plannedSets(m,i,si,w),0),0);
   const own=(ST.customEx||[]).length;
@@ -160,18 +167,19 @@ function endWeekDo(id){
   endWeek(m,w);closeSheet();VW=null;render();
   toast(t('train.weekEnded',{w:w}),{kind:'info',action:{label:t('train.reopenWeek'),fn:function(){reopenWeek(m);render()}}});
 }
-/* Shown while a week ended by hand can still be taken back. */
+function reopenWeekDo(id){reopenWeek(ST.mesos.find(x=>x.id===id));VW=null;render()}
+/* A week ended by hand today: it can still be taken back. */
 function reopenCard(m){
   const w=canReopenWeek(m); if(!w)return'';
   return'<div class="card" id="reopencard" style="margin-bottom:14px"><b class="sm">'+esc(t('train.weekEndedCard',{w:w,n:(m.skip[w].days||[]).length}))+'</b>'+
     '<p class="tiny muted" style="margin:7px 0 0">'+esc(t('train.reopenUntil'))+'</p>'+
-    '<button class="btn sm block" style="margin-top:12px" onclick="reopenWeek(ST.mesos.find(x=>x.id===\''+m.id+'\'));render()">'+esc(t('train.reopenWeek'))+'</button></div>';
+    '<button class="btn sm block" style="margin-top:12px" onclick="reopenWeekDo(\''+m.id+'\')">'+esc(t('train.reopenWeek'))+'</button></div>';
 }
 /* Seven days into a week with days still open: ask, close nothing. */
 function overdueCard(m,w){
   const d=weekOverdue(m,w); if(!d)return'';
   const open=openDays(m,w).length, rec=weekRecDay(m,w).day;
-  return'<div class="card" id="overduecard" style="margin-bottom:14px"><b class="sm">'+esc(t('train.weekRuns',{n:d}))+' · '+esc(t('train.daysLeft',{n:open}))+'</b>'+
+  return'<div class="card" id="overduecard" style="margin-bottom:14px"><b class="sm">'+esc(t('train.weekRuns',{w:w,n:d}))+' · '+esc(t('train.daysLeft',{n:open}))+'</b>'+
     '<div class="row" style="margin-top:12px"><button class="btn sm primary grow" onclick="startDay(\''+m.id+'\','+rec+','+w+')">'+esc(t('train.doRest'))+'</button>'+
     '<button class="btn sm grow" onclick="endWeekSheet(\''+m.id+'\')">'+esc(t('train.endWeek'))+'</button></div></div>';
 }
