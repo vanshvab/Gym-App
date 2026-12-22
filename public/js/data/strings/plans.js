@@ -93,7 +93,7 @@ strings('plans',{
   folderNewTitle:    ['New folder', 'Нова папка'],
   folderEditTitle:   ['Edit folder', 'Змінити папку'],
   name:              ['Name', 'Назва'],
-  folderPlace:       ['Cut, Bulk, Home gym…', 'Сушка, Маса, Домашній зал…'],
+  folderPlace:       ['Cut, Bulk, Home gym…', 'Сушка, Масонабір, Домашній зал…'],
   lookColor:         ['Color', 'Колір'],
   lookIcon:          ['Icon', 'Іконка'],
   folderCreate:      ['Create folder', 'Створити папку'],

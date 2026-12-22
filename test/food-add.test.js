@@ -33,18 +33,18 @@ t('every rule points at a picture that exists',()=>{
   if(!X.FOOD_ICONS['fork-and-knife'])throw new Error('no fallback');
 });
 t('names in four languages get the right picture',()=>{
-  const want={'Appelsin Juice By Sunniva':'juice-bottle','Coop Kjøttdeig Av Svin 9%':'cut-of-meat','Gresk Yoghurt':'yogurt-cup',
-    'Fresh Jumbo Cage Eggs':'egg','Яйце, варене':'egg','КРУПА МАННА':'semolina','Seifilet':'white-fish','Mozzarella By Eldorado':'cheese-wedge',
-    'Espresso':'espresso','Chicken Breast Grilled':'poultry-leg','Вода':'bottle-water','Сир твердий':'cheese-wedge','Banan':'banana','xyz':'fork-and-knife'};
+  const want={'Appelsin Juice By Sunniva':'juice-bottle','Coop Kjøttdeig Av Svin 9%':'mince','Gresk Yoghurt':'yogurt-cup',
+    'Fresh Jumbo Cage Eggs':'egg','Яйце, варене':'egg-boiled','КРУПА МАННА':'semolina','Seifilet':'white-fish','Mozzarella By Eldorado':'mozzarella',
+    'Espresso':'espresso','Chicken Breast Grilled':'chicken-grilled','Вода':'bottle-water','Сир твердий':'cheese-wedge','Banan':'banana','xyz':'fork-and-knife'};
   Object.keys(want).forEach(n=>eq(X.foodKind(n),want[n],n));
 });
 /* Each of these was drawn wrong on Ivan's phone: a brand word found inside
    another word ("cola" in chocolate, "brus" in bruschetta), the water in
    "tuna in water", the strawberry in strawberry jam, the shake in a gummy. */
 t('brand words are whole words, and a packet beats what is in it',()=>{
-  const want={'Dark chocolate 70–85%':'chocolate-bar','Italiamo · Bruschetta Brotaufstrich Paprika':'bell-pepper',
+  const want={'Dark chocolate 70–85%':'chocolate-dark','Italiamo · Bruschetta Brotaufstrich Paprika':'bell-pepper',
     'Tuna, canned in water':'can-tuna','Syltetøy jordbær':'jar-jam','Nøttesmør':'jar-pb','Haribo · Milkshakes':'candy',
-    'Coca-Cola Zero':'bottle-cola','Fanta Orange':'bottle-orange','Red Bull':'can-energy','Cappuccino':'latte',
+    'Coca-Cola Zero':'bottle-cola','Fanta Orange':'bottle-orange','Red Bull':'can-energy','Cappuccino':'cappuccino',
     'Tine Lettmelk':'milk-carton','Whey 100':'powder-tub','Heinz Ketchup':'ketchup','Olive oil':'oil-bottle'};
   Object.keys(want).forEach(n=>eq(X.foodKind(n),want[n],n));
 });

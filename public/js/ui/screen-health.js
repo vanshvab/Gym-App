@@ -26,7 +26,7 @@ function viewHealth(){
    the icon alone at the top in its area's hue, the action word, one short line under it, and the
    ok tick in the corner once it is done. The whole tile is one button and runs its action - every
    one a function the app already has. Nothing vanishes once it is done (Ivan, 11 Dec): workout,
-   food, weight and check-in are the four places the strip always had; measurements, the cycle,
+   food, weight and check-in are the four places the strip always had; the cycle,
    soreness, pain, how you slept and photos are the quick ways in that are otherwise a few taps deep.
    The order belongs to the person (Ivan, 20 Dec: «можливість налаштовувати порядок блоків,
    індивідуально під себе… затримати іконку і перетягнути її на то поле, яке тобі потрібно»):
@@ -35,7 +35,7 @@ function viewHealth(){
    due shows a small dot instead of moving. Every figure is read from the same functions the other
    tabs use. */
 /* Tile ids are the tile's own, never a tab's (test/tabs-registry: only ui/tabs.js lists tab ids). */
-const HT_ORDER=['workout','meals','weight','checkin','measure','cycle','sore','pain','sleep','photos'];
+const HT_ORDER=['workout','meals','weight','checkin','cycle','sore','pain','sleep','photos'];
 function healthCells(){
   const cells=[], T=today();
   /* the workout: running, next to start, done, or a rest day */
@@ -63,11 +63,9 @@ function healthCells(){
   cells.push({k:'weight',pic:'weight',lb:t('nd.weightT'),done:logged,onclick:'healthToWeight()',
     sub:logged?(b1&&b1.kg!=null?t('nd.htSince',{d:wd(b0.kg-b1.kg),date:fmtDate(b1.date)}):t('nd.htKgToday',{w:kg(b0.kg)})):
       b0&&b0.kg!=null?t('nd.htKgOn',{w:kg(b0.kg),d:fmtDate(b0.date)}):t('nd.weightNone')});
-  /* the weekly check-in, once it is due or has been done */
-  const due=checkInDue(), last=foodState().lastCheckIn;
-  if(due||last)cells.push({k:'checkin',pic:'checkin',lb:t('nd.checkin'),sub:t(due?'nd.htWeeklyDue':'nd.htWeekDone'),done:!due,due:!!due,onclick:'checkInSheet()'});
-  /* measurements, only on the day they are due */
-  if(typeof msIsDue==='function'&&msIsDue())cells.push({k:'measure',pic:'ruler',lb:t('nd.htMeasure'),sub:t('nd.htTapeDue'),due:true,onclick:'msSheet()'});
+  /* the check-in: what is due in it by name (weight, tape, photos), or when the next one is. The tape's own tile
+     went into it (Ivan, 22 Dec: measurements live inside Check-in); an order saved with it keeps every other place. */
+  cells.push(Object.assign({k:'checkin',pic:'checkin',lb:t('nd.checkin'),onclick:"go('checkin')"},ckTile()));
   /* the cycle, only for someone who said she has one */
   if(typeof hasCycle==='function'&&hasCycle()){
     const s=typeof cyState==='function'?cyState():{kind:'none'};
@@ -131,10 +129,13 @@ function htDrop(ids){
 const HT_HOLD=450, HT_SLOP=10, HT_EDGE=44, HT_STEP=8;
 let HT=null;
 const htCalm=()=>!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-function htTiles(st){return Array.prototype.slice.call(st.querySelectorAll('.ht-tile'))}
+/* Another strip takes the same hold and drag: data-hthold on it, data-htile on what moves, data-htdrop the function
+   that is given the new order (the basic foods' groups, ui/basic-foods.js). */
+const HT_TILE='.ht-tile,[data-htile]';
+function htTiles(st){return Array.prototype.slice.call(st.querySelectorAll(HT_TILE))}
 function htDown(e){
   if(HT||(e.button!=null&&e.button>0))return;
-  const tile=e.target&&e.target.closest&&e.target.closest('.ht-tile'), st=tile&&tile.parentNode;
+  const tile=e.target&&e.target.closest&&e.target.closest(HT_TILE), st=tile&&tile.parentNode;
   if(!st||!st.hasAttribute('data-hthold'))return;
   const p={tile:tile,st:st,id:e.pointerId,x:e.clientX,y:e.clientY,live:false};
   p.timer=setTimeout(function(){if(HT===p)htLift()},HT_HOLD);
@@ -184,7 +185,8 @@ function htEnd(commit){
   /* The click that ends a hold is not a tap on the tile. */
   const eat=e=>{e.stopPropagation();e.preventDefault()};
   document.addEventListener('click',eat,true); setTimeout(()=>document.removeEventListener('click',eat,true),400);
-  if(commit&&d.to!==d.from){const ids=d.ids.slice(), k=ids.splice(d.from,1)[0]; ids.splice(d.to,0,k); htDrop(ids)}
+  if(commit&&d.to!==d.from){const ids=d.ids.slice(), k=ids.splice(d.from,1)[0]; ids.splice(d.to,0,k);
+    const fn=window[d.st.getAttribute('data-htdrop')]; (typeof fn==='function'?fn:htDrop)(ids)}
 }
 if(typeof document!=='undefined'&&document.addEventListener){
   document.addEventListener('pointerdown',htDown,{passive:true});
@@ -193,7 +195,7 @@ if(typeof document!=='undefined'&&document.addEventListener){
   document.addEventListener('pointercancel',e=>{if(HT&&e.pointerId===HT.id)htEnd(false)});
   /* While a tile is lifted the strip and the page stay still under the finger. */
   document.addEventListener('touchmove',e=>{if(HT&&HT.live&&e.cancelable)e.preventDefault()},{passive:false});
-  document.addEventListener('contextmenu',e=>{if(HT&&e.target&&e.target.closest&&e.target.closest('.ht-tile'))e.preventDefault()});
+  document.addEventListener('contextmenu',e=>{if(HT&&e.target&&e.target.closest&&e.target.closest(HT_TILE))e.preventDefault()});
 }
 /* The day the training screen marks as next, in the week on screen there, if
    it is this week and not done yet. */

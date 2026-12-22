@@ -205,7 +205,12 @@ t('the Geolocation API: one getCurrentPosition, in ui/screen-location.js, and no
   is(get,['ui/screen-location.js:1']);
   /* and the one call is reached only from the button's handler */
   const ui=fs.readFileSync(path.join(ROOT,'public','js','ui','screen-location.js'),'utf8');
-  is((ui.match(/locPosition\(\)/g)||[]).length,2,'locPosition is defined once and called once (locGpsWork)');
+  /* since 22 Dec also where a gym is linked to a place, and where the start of a workout looks which linked gym is near
+     (Ivan: «прив'язувати локацію до залів… автоматично вибирається першим оцей зал»): these three and no other */
+  is((ui.match(/locPosition\(\)/g)||[]).length,1,'called once in ui/screen-location.js (locGpsWork)');
+  is((ui.match(/function locPosition\(exact\)/g)||[]).length,1,'defined once');
+  const calls={};files.forEach(f=>{const s=fs.readFileSync(f,'utf8').replace(/function locPosition\(/g,'');const n=(s.match(/locPosition\(/g)||[]).length;if(n)calls[path.basename(f)]=n});
+  is(calls,{'screen-gyms.js':2,'screen-location.js':1},'who asks where the phone is');
   ok(!/locGps\(|locPosition\(/.test(ui.slice(ui.indexOf('async function locOnOpen'))),'the check on app open reaches the Geolocation API');
 });
 

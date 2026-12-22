@@ -193,6 +193,14 @@ const MYO_PART=3, MYO_MIN=2, MYO_MAX=5;   // @source S154
 const MINI_TECH={myo:'myo',restpause:'myo',drop:'drop',dropmech:'drop'};
 /* The kind a plan slot asks for, or null when it names none of these. */
 function miniKindOf(sl){const k=sl&&sl.tech&&sl.tech.kind;return MINI_TECH[k]||null}
+/* The finisher the app offers for slot sl of plan m in week w: none in the light week, planned or started early on the
+   deload signal (both are isDeload), and none in a muscle's recovery session (rec: half the sets on purpose), whichever way the finisher came: the first run, an imported programme. The one
+   place anything reads it from; a mini-set added by hand is the person's own (Ivan, 22 Dec).   @source S214 */
+function slotFinisher(m,w,sl,rec){return rec||m&&isDeload(m,w)?null:miniKindOf(sl)}
+/* Myo-reps are not carried by a swap onto a multi-joint lift: the plan, or the workout, asked for them on another movement. */
+const finisherFits=(kind,exId)=>MINI_TECH[kind]!=='myo'||(exById(exId)||{}).t==='isolation';
+/* The slot after a swap. Written as null, never deleted: a missing field cannot travel to the other device. */
+function finisherSwapped(sl){if(sl&&sl.tech&&!finisherFits(sl.tech.kind,sl.exId))sl.tech=null}
 /* The kind of a set's mini-sets: the one it already has, else the movement's. */
 function miniKind(en,s){return(s&&MINI_REST[s.mk]!=null?s.mk:null)||(en&&MINI_REST[en.mini]!=null?en.mini:'myo')}
 /* The reps a myo mini-set aims for: 12 -> 4, 15 -> 5, 6 -> 2. */
@@ -348,7 +356,7 @@ function applyRoutineChanges(m,d){
         ws:Array.from({length:m.weeks},(_,j)=>j+1>=w?n:0),dl:deload?n:Math.max(1,Math.round(n/2))};
     } else {
       if(sl.exId!==en.exId&&sl.startW)sl.startW=0;   /* the old movement's starting weight */
-      sl.exId=en.exId;
+      if(sl.exId!==en.exId){sl.exId=en.exId;finisherSwapped(sl)}
       if(!p.rec&&liveSets(en)>0&&n!==p.sets){
         if(deload){if(sl.dl!==undefined)sl.dl=n;else sl.ws[sl.ws.length-1]=n}
         else for(let j=w;j<=m.weeks&&j<=sl.ws.length;j++)sl.ws[j-1]=n;

@@ -19,16 +19,17 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
 /* The tab the bar marks as the one on screen, read off the drawn bar. */
 const shown=pg=>pg.evaluate(()=>{const b=document.querySelector('#tabbar > button[aria-current="page"]');return b?b.getAttribute('data-tab'):null});
 
-/* A fresh install with the first run at its plan step: the account, "about
-   you" and import steps answered, as their own buttons answer them. */
+/* A fresh install with the first run at its plan step: "I have a program" on the first screen (Ivan's A2, 22 Dec),
+   opened by its own button. The three steps that used to stand before it are gone. */
 async function atPlanStep(classic){
   const F=await boot({lang:'en',seed:'none',onboarded:false,page:VIEW});
   if(!F)return null;
   const pg=F.page;
-  await pg.evaluate(c=>{const o=onboard();o.auth=o.you=o.imp=true;if(c)ST.settings.newDesign=false;save();NAV=[];render()},!!classic);
+  await pg.evaluate(c=>{if(c)ST.settings.newDesign=false;save();NAV=[];render()},!!classic);
+  await pg.evaluate(()=>document.querySelector('.fs-quiet button[onclick*="own"]').click());
   await pg.waitForTimeout(300);
-  const s=await pg.evaluate(()=>({step:onboardStep(),obNew:typeof obnOn==='function'&&obnOn()}));
-  must(s.step==='train','the first run is not at its plan step (step '+s.step+')');
+  const s=await pg.evaluate(()=>({step:onboardStep()&&onboard().at,obNew:typeof obnOn==='function'&&obnOn()}));
+  must(s.step==='own','the first run is not at its plan step (step '+s.step+')');
   must(!s.obNew,'the new first run is showing, not the one with the plan step');
   return F;
 }

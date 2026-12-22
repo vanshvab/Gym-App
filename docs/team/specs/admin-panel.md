@@ -36,7 +36,7 @@ Ivan's words: «мені в профілі треба окрема адмін п
 6. Every read of a person's data writes a row to `admin_access` **before** the data is returned. No log row, no data.
 7. Nothing from the panel is ever sent to an AI provider, as text or otherwise.
 8. Small groups are hidden: a city (or any slice the panel counts) with fewer than **N = 5** people shows as "Other".
-9. It lives in **Profile › Admin**, drawn only when `/api/me` says `owner:true`. Phone first; a wide desktop layout later.
+9. It lives at the top of **More**, one row and only there (Ivan, 22 Dec), drawn only when `/api/me` says `owner:true`. Phone first; a wide desktop layout later.
 10. Built in small PRs, the gate and the log first, each with tests that a non-owner sees nothing.
 
 ---

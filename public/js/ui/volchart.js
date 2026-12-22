@@ -34,11 +34,15 @@ const VC_COL={none:'var(--fg-3)',low:'var(--fg-3)',slow:'var(--fg-2)',below:'var
 const VC_KEY={low:'dist.st.low',slow:'dist.st.slow'};
 const VC_WORD={none:'Немає сетів',below:'Нижче MEV',prod:'Зона росту',over:'Верхній край',above:'Понад MRV'};
 
+/* `all`: the sets done (or planned), each as 1. When easy ones took a set or
+   more off the count, the advice is to make them harder, not to add (S230). */
+const VC_EASY_MIN=1;
 /* m: the plan the numbers belong to; a muscle it holds on purpose is told so, not to add sets. */
-function vcAdvice(k,n,ind,hip,m){
+function vcAdvice(k,n,ind,hip,m,all){
   const hs=m?holdSets(m,k):null;
   if(hs!=null&&n>0&&n>=hs&&n<=lm(k).mav)return t('prio.advHeld');
   const L=lm(k),st=ind==null?volStatus(k,n):volZone(k,n,ind,hip),f=x=>Math.round(x*10)/10;
+  if(all-n>=VC_EASY_MIN&&(st==='low'||st==='slow'||st==='below'||st==='prod'))return t('vol.advEasy',{all:fmtNum(f(all)),n:fmtNum(f(n))});
   if(st==='none')return t('vol.advNone',{n:mevFor(k,hip)||FRAC_MIN});
   /* no direct set: assisting work alone is too little, whatever it adds up to */
   if(st==='low'&&!(n>0))return t('vol.advNone',{n:mevFor(k,hip)});
@@ -54,7 +58,7 @@ function vcAdvice(k,n,ind,hip,m){
 function volChart(data,ind,keys,opts){
   opts=opts||{};
   keys=keys.filter(k=>MUS[k]&&lm(k));
-  VCH={data,ind,keys,hip:opts.hip,m:opts.m||null};
+  VCH={data,ind,keys,hip:opts.hip,m:opts.m||null,all:opts.all||null};
   if(!VUSER||keys.indexOf(VSEL)<0){
     /* Open on the muscle that most needs a look: over MRV first, then the
        furthest under MEV — an untouched muscle counts as furthest. A week with
@@ -122,7 +126,7 @@ function vcDetail(k){
       /* All three close together: the middle one drops to a second line. */
       const both=a1&&a2;
       return'<div class="vcticks'+(both?' two':'')+'">'+t(L.mev,'MEV',a1?'tl':'')+t(L.mav,'MAV',both?'lo':(a2?'tl':(a1?'tr':'')))+t(L.mrv,'MRV','r'+(a2?' tr':''))+'</div>'})()+
-    '<div class="vcfoot"><p class="vcadv">'+esc(vcAdvice(k,n,i,VCH.hip,VCH.m))+'</p>'+
+    '<div class="vcfoot"><p class="vcadv">'+esc(vcAdvice(k,n,i,VCH.hip,VCH.m,VCH.all?VCH.all[k]:undefined))+'</p>'+
       '<button class="iconbtn plain" aria-label="'+esc(tr('Змінити межі'))+'" onclick="vcLmSheet(\''+k+'\')">'+icon('sliders',18)+'</button></div>';
 }
 /* MEV / MAV / MRV for one muscle on three wheels. The three must rise, so

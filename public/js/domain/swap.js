@@ -259,7 +259,7 @@ function swapGone(m,from,to){
   const was=[];
   if(m&&m.days&&to&&exById(to))m.days.forEach((d,di)=>(d.slots||[]).forEach((sl,si)=>{
     if(sl.exId!==from)return;
-    was.push({di:di,si:si,exId:sl.exId,repLow:sl.repLow,repHigh:sl.repHigh,startW:sl.startW||0});
+    was.push({di:di,si:si,exId:sl.exId,repLow:sl.repLow,repHigh:sl.repHigh,startW:sl.startW||0,tech:sl.tech});
     planSwapSlot(m,di,si,to);
   }));
   save();
@@ -273,6 +273,7 @@ function swapGoneUndo(m,rec){
     const sl=m&&m.days&&m.days[w.di]&&m.days[w.di].slots[w.si]; if(!sl)return;
     sl.exId=w.exId;sl.repLow=w.repLow;sl.repHigh=w.repHigh;
     if(w.startW>0)sl.startW=w.startW;     /* the swap wrote 0 (planSwapSlot) */
+    if(w.tech)sl.tech=w.tech;             /* and null (finisherSwapped) */
   });
   save();
 }
@@ -359,6 +360,10 @@ function draftSwap(d,ei,id,how){
   if(how==='wrong')en.was=en.was&&en.was!==id?en.was:null;
   else{const orig=en.was||en.exId; en.was=orig===id?null:orig}
   en.exId=id; en.hint=sg?sg.why:null; en.tgt=tgt;
+  /* the plan's finisher: back with the plan's own movement, gone on a multi-joint one (session.js) */
+  const sl=en.src!=null&&m&&m.days&&m.days[d.dayIdx]&&m.days[d.dayIdx].slots[en.src];
+  if(sl&&sl.exId===id){const k=slotFinisher(m,d.week,sl,en.rec);if(k||en.mini)en.mini=k}
+  else if(en.mini&&!finisherFits(en.mini,id))en.mini=null;
   en.sets=en.sets.map(s=>s.done?s:corrected(s));
   return ei;
 }
@@ -430,7 +435,7 @@ function jpSwapPlan(m,from,to){
   const was=[];
   if(m&&m.days&&exById(to))m.days.forEach((d,di)=>(d.slots||[]).forEach((sl,si)=>{
     if(sl.exId!==from)return;
-    was.push({di:di,si:si,exId:sl.exId,repLow:sl.repLow,repHigh:sl.repHigh});
+    was.push({di:di,si:si,exId:sl.exId,repLow:sl.repLow,repHigh:sl.repHigh,tech:sl.tech});
     planSwapSlot(m,di,si,to);
   }));
   return was;
@@ -439,6 +444,7 @@ function jpSwapUndo(m,was){
   (was||[]).forEach(w=>{
     const sl=m&&m.days&&m.days[w.di]&&m.days[w.di].slots[w.si]; if(!sl)return;
     sl.exId=w.exId;sl.repLow=w.repLow;sl.repHigh=w.repHigh;
+    if(w.tech)sl.tech=w.tech;
   });
   save();
 }

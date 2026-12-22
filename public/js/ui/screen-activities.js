@@ -46,7 +46,7 @@ function viewActs(){
 }
 function actRowHtml(a){
   const T=ACT[a.type]||ACT.other, main=a.dist?t('acts.km',{v:fmtNum(fnum(Math.round(a.dist*10)/10,1))}):actTime(a.dur);
-  return'<button class="actrow" onclick="actDetail(\''+safeId(a.id)+'\')"><span class="actic">'+esc(actEmoji(a))+'</span>'+
+  return'<button class="actrow" onclick="actDetail(\''+safeId(a.id)+'\')"><span class="actic"'+sportAttr(sportOfAct(a))+'>'+esc(actEmoji(a))+actImg(a)+'</span>'+
     '<span class="grow"><b>'+esc(a.type==='other'&&a.name?a.name:tr(T.n))+'</b><small>'+fmtD(a.date)+(a.dist?' · '+actTime(a.dur):'')+(a.source&&a.source!=='manual'?' · '+esc(a.source==='garmin'?garminSrc(a.dev):a.source==='strava'?'Strava':a.source):'')+'</small></span>'+
     '<span class="num actmain">'+esc(main)+'</span></button>';
 }
@@ -80,9 +80,9 @@ function actDetail(id){
   /* Garmin's own training load, named as Garmin's: the app's Load is another
      model (load-model.md 2.1, L12) and is never shown under Garmin's number. */
   if(a.load)g+='<div><span class="tiny dim">'+esc(t('garmin.loadCell'))+uiInfo({label:t('acts.loadInfoT'),onclick:'actLoadInfo()'})+'</span><b class="num">'+esc(String(a.load))+'</b></div>';
-  sheet('<div class="emhead"><span class="actic big">'+esc(actEmoji(a))+'</span><div><h3>'+esc(a.type==='other'&&a.name?a.name:tr(T.n))+'</h3>'+
+  sheet('<div class="emhead"><span class="actic big"'+sportAttr(sportOfAct(a))+'>'+esc(actEmoji(a))+actImg(a)+'</span><div><h3>'+esc(a.type==='other'&&a.name?a.name:tr(T.n))+'</h3>'+
       '<span class="tiny dim">'+fmtD(a.date)+(a.t?' · '+esc(a.t):'')+(a.source==='garmin'?' · '+esc(garminSrc(a.dev)):a.source==='strava'?' · Strava':'')+'</span></div></div>'+
-    '<div class="actgrid">'+g+'</div>'+
+    sportIn(sportOfAct(a),'<div class="actgrid">'+g+'</div>')+
     (a.ex&&a.ex.length?actExHtml(a):'')+
     (a.note?'<p class="sm muted" style="margin:14px 0 0">'+esc(a.note)+'</p>':'')+
     '<button class="btn block ghost danger" style="margin-top:18px" onclick="actDelAsk(\''+id+'\')">'+icon('trash',16)+' '+esc(tr('Видалити активність'))+'</button>');
@@ -128,7 +128,7 @@ function triCard(){
   const num=k=>k==='swim'?fmtNum(Math.round(by[k].dist*1000)):fmtNum(Math.round(by[k].dist*10)/10||0);
   let h='<div class="sectitle">'+esc(t('acts.triTitle'))+'</div><div class="card">'+
     '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">'+
-    TRI.map(k=>'<div><div class="tiny dim">'+esc(name(k))+'</div>'+
+    TRI.map(k=>'<div><span class="triic"'+sportAttr(k)+' aria-hidden="true">'+icon(k,20)+'</span><div class="tiny dim">'+esc(name(k))+'</div>'+
       '<b class="num" style="font-family:var(--font-display);font-size:22px">'+esc(num(k))+'</b>'+
       '<span class="tiny dim"> '+esc(t(k==='swim'?'nd.m':'nd.km'))+'</span>'+
       '<div class="tiny dim num">'+esc(t('acts.times',{n:by[k].n}))+'</div></div>').join('')+'</div>';

@@ -35,14 +35,14 @@ function viewMe(){
     '<div><b class="num">'+streak+'</b><span>'+esc(tr('тижнів поспіль'))+'</span></div>'+
     '<div><b class="num">'+(bw?fmtNum(bw.kg)+'<small>'+esc(tr('кг'))+'</small>':'—')+'</b><span>'+esc(tr('вага'))+'</span></div></div>';
   /* the twelve-week chart is in Analytics, the history strip in Sport, Body in Health (R1, R2) */
-  /* signed out: Sign in, first thing under the name; the owner: Admin, where he sees it at once */
-  h+=signInTop()+(typeof adminTop==='function'?adminTop():'');
+  /* signed out: Sign in, first thing under the name; then Admin (the owner), Bring a friend and Friends (ui/more-friends.js) */
+  h+=signInTop()+frTop();
   h+=meNeeds();
   const inj=injuries().length, lp=learnProposals().length;
   /* Each thing in one place only. History is the strip below, weight is in
      the chart above, settings are the gear in the header. */
   const T=[
-    ['crew','Друзі',acc?(PULSE.unread?'Нових повідомлень: '+PULSE.unread:PULSE.requests?'Запитів у друзі: '+PULSE.requests:PULSE.invites?'Запрошень: '+PULSE.invites:'Стрічка й повідомлення'):'Увійти поштою',acc?"go('crew')":'authSheet()',acc?PULSE.requests+PULSE.unread+PULSE.invites:0],
+    /* Friends is the card above the tiles (Ivan, 22 Dec, variant 2; ui/more-friends.js) */
     /* The screen that holds sleep, HRV, resting heart rate, Body Battery,
        readiness and everything that is not a lifting session. It existed,
        it was routed, and nothing in the app led to it: Ivan imported a
@@ -56,12 +56,13 @@ function viewMe(){
     ['trendUp','Мої межі',lp?t('learn.props',{n:lp}):t('learn.tile'),"go('learn')",lp]
     /* import and data is the row «Імпорт і експорт» of More · Data below (Ivan, 11 Dec; ia.md 7 №3) */
   ].filter(Boolean);
-  h+='<div class="metiles">'+T.map(([ic,t,sub,fn,n])=>'<button class="metile" onclick="'+fn+'">'+
+  h+='<div class="metiles'+(T.length===3?' three':'')+'">'+T.map(([ic,t,sub,fn,n])=>'<button class="metile" onclick="'+fn+'">'+
     '<span class="metic">'+(ic.charAt(0)==='<'?ic:icon(ic,20))+'</span>'+badge(n||0)+'<b>'+esc(tr(t))+'</b><span>'+esc(tr(sub))+'</span></button>').join('')+'</div>';
   h+=ndDataGroup();          // Connections + Import and export, one group (ui/screen-connect.js)
   return h;
 }
-/* More · «Needs you»: what the More tab's badge is made of, one row each, so the number on the tab
+/* A friend request the Friends card already shows with its Accept is not repeated here (frShowsAsks).
+   More · «Needs you»: what the More tab's badge is made of, one row each, so the number on the tab
    has a place on the screen that says what it is (Ivan, 20 Dec, variant A). The rows are the More
    tab's list from tabNeeds (ui/pulse-ui.js), the same list its badge adds up; nothing waiting, no
    section. The measurement check-in is Health's (its card there), never More's (Ivan, 20 Dec:
@@ -69,7 +70,7 @@ function viewMe(){
 const ME_NEED={friends:['userPlus','profile.req','profile.reqN',"setCrew('friends');go('crew')"],chats:['comment','profile.msg','profile.msgN',"setCrew('chats');go('crew')"],
   invites:['calendar','profile.inv','profile.invN',"setCrew('invites');go('crew')"],learn:['trendUp','profile.learn','learn.props',"go('learn')"]};
 function meNeeds(){
-  const rows=tabNeeds('me').filter(function(x){return ME_NEED[x.k]}).map(function(x){
+  const rows=tabNeeds('me').filter(function(x){return ME_NEED[x.k]&&!(x.k==='friends'&&frShowsAsks())}).map(function(x){
     const d=ME_NEED[x.k];
     return uiRow({pic:uiPic(d[0]),raw:true,label:esc(t(d[1])),onclick:d[3],cls:'k-wrapv',
       attr:'data-need="'+x.k+'" aria-label="'+esc(t(d[2],{n:x.n}))+'"',end:badge(x.n),chev:true});
@@ -245,7 +246,7 @@ function setFoodModeS(v){
 function setCCS(v){ST.settings.cycleCarbs=v==='on';save();setSheet();render()}
 function setWellS(v){setAskWellbeing(v==='1');setSheet();render()}
 function profileSheet(){setSheet()}
-function setGoalS(g){setGoal(g);setSheet()}
+function setGoalS(g){if(ageCutAsk(g,function(){setGoalS(g)}))return;setGoal(g);setSheet()}
 function setThemeS(t){setTheme(t);appSheet()}
 function setLangS(l){setLang(l);appSheet()}
 /* Notifications, laid out the way iOS lays out an app's own: one switch that
@@ -361,7 +362,7 @@ function settingsCard(){
     '<div class="setrow2"><span>Одиниці</span><div class="seg"><button aria-pressed="true">кг</button>'+
     '<button disabled style="opacity:.45">фунти — пізніше</button></div></div></div>';
 }
-function setGoal(g){switchGoal(g);render()}
+function setGoal(g){if(ageCutAsk(g,function(){setGoal(g)}))return;switchGoal(g);render()}
 function setWaterS(v){setWaterOn(v==='1');setSheet();render()}
 function setCycleS(v){setCycle(v==='1');setSheet();render()}
 function setTheme(t){ST.settings.theme=t;save();applyTheme();render()}
@@ -447,7 +448,7 @@ function bdayPick(v){
 }
 function bdaySave(){
   const v=window.__bd; window.__bd=null; if(!v)return;
-  ST.profile.born=+v.slice(0,4); ST.profile.bday=v; save();
+  ST.profile.born=+v.slice(0,4); ST.profile.bday=v; phaseAgeCheck(); save();
   if(typeof ageSync==='function')ageSync();          // the account's age record follows (data/age.js)
   toast(tr('Дату народження збережено'));idSheet();render();
 }
@@ -498,13 +499,11 @@ function viewSetId(keep){
   const nm=ST.profile.name||'', ini=nm.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'O';
   setTimeout(idWire,0);
   return uiScreen({title:t('profile.id'),body:'<div class="setpage">'+
-    '<div class="avaedit">'+avaHtml('meava',ini)+'<button class="avalink" onclick="avaTap()">'+esc(tr(ST.profile.avatar?'Змінити фото':'Додати фото'))+'</button></div>'+
+    '<div class="avaedit">'+avaHtml('meava',ini)+'<button class="avalink" onclick="avaTap()">'+icon('camera',18)+esc(tr(ST.profile.avatar?'Змінити фото':'Додати фото'))+'</button></div>'+
     /* where the photo stands with friends: checking, waiting for review, not shown (data/avatars.js) */
     '<div id="avamod" aria-live="polite">'+(typeof avaModLine==='function'?avaModLine():'')+'</div>'+
     meIdentity(keep)+
     '<button class="btn block primary holds" id="p_save" style="margin-top:12px" hidden onclick="saveProfile()">'+esc(tr('Зберегти зміни'))+'</button>'+
-    /* The owner's admin panel: drawn only after the server said this account is the owner (ui/screen-admin.js). */
-    (typeof adminRow==='function'?adminRow():'')+
     (signedIn()?'<button class="btn block ghost danger" style="margin-top:12px" onclick="signOutAsk()">'+esc(tr('Вийти з акаунта'))+'</button>'+
       /* Deleting the account sits right under signing out, the one place for both (Ivan, 21 Dec), where
          App Store review and a person both look for it: Settings → Profile (ui/screen-erase.js). */
@@ -671,10 +670,12 @@ function gymSheet(){
       (on?icon('check',14):'')+'<span>'+esc(tr(label))+'</span></button>';
   };
   let h='<h3>Зал і стан</h3>'+
+    '<div class="gy gy-in-sheet">'+uiList([uiRow({pic:'<span class="gy-sq">'+gyImg(gymFace(gymNow()))+'</span>',raw:true,label:esc(t('gyms.title')),sub:esc(t('gyms.sheetSub')),chev:true,
+      onclick:"closeSheet();go('gyms')"})])+'</div>'+
     '<p class="muted sm" style="margin:6px 0 14px">Познач, чого в залі немає — програми підлаштуються самі, ручних замін не треба.</p>'+
     '<div class="sectitle" style="margin:0 0 8px">Обладнання</div><div class="row wrap">'+
     EQ_CLASSES.map(function(k){
-      return gymPill(hasEq(k[0]),k[1],'gymEq(\''+k[0]+'\')');
+      return gymPill(gymClassOn(k[0]),k[1],'gymEq(\''+k[0]+'\')');
     }).join('')+'</div>';
 
   /* Machines get rows, not pills. Their names are sentences — "Підйом на
@@ -725,7 +726,7 @@ function gymSheet(){
      distinction the planner itself makes. */
   if(inj.length)
     h+='<div class="card" style="margin-bottom:10px"><div style="width:76%;margin:0 auto">'+
-      bodyMap(bodyForInjuries(),{sex:SEX()})+'</div>'+
+      bodyMap(bodyForInjuries(),{sex:SEX(),place:'injuries'})+'</div>'+
       '<div class="row" style="justify-content:center;gap:14px;margin-top:4px">'+
       '<span class="tiny dim"><i class="lgd hurt"></i> болить</span>'+
       '<span class="tiny dim"><i class="lgd near"></i> поруч</span></div></div>';
@@ -781,7 +782,14 @@ const PROG_MACHINES=['s_leg_press','s_lat_pulldown','s_seated_leg_curl','s_leg_e
   's_chest_supported_row','s_pec_deck','s_machine_chest_press','s_machine_shoulder_press',
   's_hack_squat','s_seated_calf_raise','s_seated_machine_row','s_assisted_pull_up'];
 
-function gymEq(k){const g=gymEdit();g.eq[k]=g.eq[k]===false?true:false;save();gymSheet()}
+/* A class is on when it is not switched off and the gym has something of it left (domain/gyms.js marks things one by
+   one). Switched on after everything of it was marked missing, it all comes back. */
+function gymClassOn(k){return hasEq(k)&&!(GYM_CLASS[k]&&(m=>GYM_CLASS[k].every(i=>m.indexOf(i)>=0))(gymMissing(gymState())))}
+function gymEq(k){
+  const on=gymClassOn(k), g=gymEdit();
+  if(!on&&hasEq(k))gymMark('',GYM_CLASS[k],false);else{g.eq[k]=!on;save()}
+  gymSheet();
+}
 function gymNo(id){
   const g=gymEdit(), i=g.no.indexOf(id);
   if(i>=0)g.no.splice(i,1); else g.no.push(id);
@@ -1066,7 +1074,7 @@ function seExBlock(en,ei){
   const head=tk==='dist'?[t('sedit.km'),t('sedit.min')]:tk==='time'?[t('sedit.sec')]:tk==='dur'?[t('sedit.min')]:
     [t('sedit.kg'),t('sedit.reps'),'RIR'];
   return'<section class="se-ex">'+
-    '<div class="se-exh">'+uiExBtn({id:en.exId,size:34,onclick:"openEx('"+esc(en.exId)+"')"})+
+    '<div class="se-exh">'+uiExBtn({id:en.exId,size:34,place:'workout',onclick:"openEx('"+esc(en.exId)+"')"})+
       '<button type="button" class="iconbtn" aria-label="'+esc(t('sedit.delEx',{name:name}))+'" onclick="seDelEx('+ei+')">'+icon('trash',18)+'</button></div>'+
     '<div class="se-row se-'+(head.length===2?'two':head.length===1?'one':'three')+' se-hd"><span>'+esc(t('sedit.set'))+'</span>'+
       head.map(function(h){return'<span>'+esc(h)+(h==='RIR'?abbrInfo('RIR'):'')+'</span>'}).join('')+'<span></span></div>'+
@@ -1118,12 +1126,40 @@ function avaHtml(cls,ini,edit){
   if(!edit)return '<span class="'+c+'">'+inner+'</span>';
   return '<button class="'+c+'" aria-label="'+esc(tr('Фото профілю'))+'" onclick="event.stopPropagation();avaTap()">'+inner+'</button>';
 }
+/* The sheet behind the photo: your own picture first, then the animals drawn for the app
+   (Ivan, 22 Dec: «оце прям прикольно»). A chosen animal becomes the profile photo itself, so the
+   sync, the backup and friends treat it as any other. */
+const AVA_SET={
+  mouse:'profile.ava.mouse',lion:'profile.ava.lion',panda:'profile.ava.panda',raccoon:'profile.ava.raccoon',giraffe:'profile.ava.giraffe',
+  hippo:'profile.ava.hippo',bear:'profile.ava.bear',croc:'profile.ava.croc',cat:'profile.ava.cat',goose:'profile.ava.goose',
+  sloth:'profile.ava.sloth',frog:'profile.ava.frog',octopus:'profile.ava.octopus',owl:'profile.ava.owl',llama:'profile.ava.llama',
+  koala:'profile.ava.koala',eagle:'profile.ava.eagle',hedgehog:'profile.ava.hedgehog',meerkat:'profile.ava.meerkat',
+  donkey:'profile.ava.donkey',wolf:'profile.ava.wolf',kangaroo:'profile.ava.kangaroo',elephant:'profile.ava.elephant',goat:'profile.ava.goat',
+  rhino:'profile.ava.rhino',cow:'profile.ava.cow',camel:'profile.ava.camel',trex:'profile.ava.trex',fox:'profile.ava.fox',
+  horse:'profile.ava.horse',snake:'profile.ava.snake',swan:'profile.ava.swan',walrus:'profile.ava.walrus',gorilla:'profile.ava.gorilla',
+  moose:'profile.ava.moose',shark:'profile.ava.shark',beaver:'profile.ava.beaver',penguin:'profile.ava.penguin',rabbit:'profile.ava.rabbit',
+  squirrel:'profile.ava.squirrel',husky:'profile.ava.husky',ostrich:'profile.ava.ostrich',pelican:'profile.ava.pelican',hamster:'profile.ava.hamster',
+  tortoise:'profile.ava.tortoise',mole:'profile.ava.mole',polarbear:'profile.ava.polarbear',crab:'profile.ava.crab',orca:'profile.ava.orca',
+  whale:'profile.ava.whale',ram:'profile.ava.ram',labrador:'profile.ava.labrador',snail:'profile.ava.snail',gull:'profile.ava.gull',
+  ant:'profile.ava.ant',zebra:'profile.ava.zebra'};
 function avaTap(){
-  if(!ST.profile.avatar)return avaPick();
-  sheet('<h3>'+esc(tr('Фото профілю'))+'</h3><div class="menu">'+
-    '<button onclick="avaPick()"><span>'+esc(tr('Нове фото профілю'))+'</span></button>'+
-    '<button onclick="avaDrop()"><span style="color:var(--bad)">'+esc(tr('Прибрати поточне фото'))+'</span></button></div>'+
-    '<button class="btn block" style="margin-top:12px" onclick="idSheet()">'+esc(tr('Скасувати'))+'</button>');
+  const has=!!ST.profile.avatar;
+  sheet('<h3>'+esc(tr('Фото профілю'))+'</h3>'+
+    '<button class="btn block primary avaown" onclick="avaPick()">'+icon('camera',22)+'<span>'+esc(t('profile.avaOwn'))+'</span></button>'+
+    '<div class="avaset" role="group" aria-label="'+esc(t('profile.avaSet'))+'">'+Object.keys(AVA_SET).map(function(k){
+      return'<button aria-label="'+esc(t(AVA_SET[k]))+'" onclick="avaChoose(\''+k+'\')"><img src="/img/ava/'+k+'.jpg" alt="" width="256" height="256"></button>'}).join('')+'</div>'+
+    '<button class="btn block" style="margin-top:12px" onclick="idSheet()">'+esc(tr('Скасувати'))+'</button>'+
+    (has?'<button class="btn block ghost danger" style="margin-top:8px" onclick="avaDrop()">'+esc(tr('Прибрати поточне фото'))+'</button>':''));
+}
+async function avaChoose(k){
+  if(!AVA_SET[k])return;
+  try{
+    const r=await fetch('/img/ava/'+k+'.jpg'); if(!r.ok)throw new Error('ava '+r.status);
+    const b=await r.blob();
+    const url=await new Promise(function(done,no){const f=new FileReader();f.onload=function(){done(f.result)};f.onerror=no;f.readAsDataURL(b)});
+    ST.profile.avatar=String(url).replace(/^data:[^;,]*/,'data:image/jpeg'); save(); idSheet(); renderBg();
+    if(typeof avaPush==='function')avaPush();
+  }catch(e){toast(t('profile.avaFail'),{kind:'warn'})}
 }
 function avaDrop(){
   confirmSheet(tr('Прибрати фото?'),tr('Замість нього знову будуть ініціали.'),tr('Прибрати'),function(){ST.profile.avatar=null;save();render();idSheet();if(typeof avaPush==='function')avaPush()});

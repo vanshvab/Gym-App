@@ -104,9 +104,64 @@ function fracWeek(units){
   const o={};Object.keys(dir).concat(Object.keys(ind)).forEach(k=>o[k]=volFrac(dir[k],ind[k]));
   return o;
 }
+/* The same for a week of days. */
+function weekFrac(days){
+  const z=a=>[...new Set((a||[]).map(musZone))], u=[];
+  days.forEach(d=>d.slots.forEach(x=>{const e=exById(x.exId);if(!e)return;const q=z(e.pri);
+    u.push({sets:+x.sets,pri:q,sec:z(e.sec).filter(k=>q.indexOf(k)<0),vol:exCountsVolume(e)})}));
+  return fracWeek(u);
+}
 const directOf=days=>{const o={};days.forEach(d=>d.slots.forEach(s=>{const ex=exById(s.exId);if(ex)ex.pri.forEach(k=>{k=musZone(k);o[k]=(o[k]||0)+(s.sets||0)})}));return o};
 
-function rebuildDays(days,want){
+/* ---------- full body on four and five days ----------
+   A person who picks full body on five days asked for full body, not for upper / lower / push / pull / legs (Ivan,
+   22 Dec: «хочу ходити 5 днів на тиждень, але займатися full body»), and heavy work on a muscle must not land on two
+   days in a row. The week alternates two emphases, A B A B A:
+
+     A  the heavy (multi-joint) work of the push muscles and the quads
+     B  the heavy work of the back, the hamstrings and the glutes
+
+   so whichever weekdays they are, the day between two heavy ones gives the muscle one-joint work, a light set or rest
+   (S162: a muscle recovers for about 48 h). A muscle with three multi-joint movements a week has its lightest one done
+   light, 12 to 15 reps, on the other side, so the legs and the back are trained on
+   every kind of day. One-joint work goes first to a day that has nothing for its part of the body (push, pull, legs).
+   The same movements and the same weekly sets as written: nothing is invented and nothing is lost. @source S216 */
+const FULL_SIDE={chest:'A',fdelt:'A',sdelt:'A',triceps:'A',quads:'A',back:'B',rdelt:'B',biceps:'B',traps:'B',hams:'B',glutes:'B'};
+const FULL_MIN=4, FULL_MAX=5, FULL_HEAVY_N=3, FULL_LIGHT=[12,15];   // @source S216
+function fullBodyDays(days,n){
+  const src=(days||[]).filter(d=>d.slots&&d.slots.length), side=d=>d%2?'B':'A', U=[];
+  src.forEach((d,di)=>d.slots.forEach((s,si)=>{const ex=exById(s.exId);if(!ex||!(s.sets>0))return;
+    U.push({s,di,si,sets:s.sets,ks:[...new Set((ex.pri||[]).map(musZone))],comp:ex.t==='compound'})}));
+  Object.keys(FULL_SIDE).forEach(k=>{
+    const L=U.filter(u=>u.comp&&u.ks[0]===k); if(L.length<FULL_HEAVY_N)return;
+    const calm=u=>/^(machine|cable)$/.test(exById(u.s.exId).eq)?0:1;      // the light one on a machine: no barbell squat for 15
+    const u=L.sort((a,b)=>(calm(a)-calm(b))||(b.s.repLow-a.s.repLow)||(a.sets-b.sets)||(b.di-a.di))[0];
+    u.light=true; u.s=Object.assign({},u.s,{repLow:Math.max(u.s.repLow,FULL_LIGHT[0]),repHigh:Math.max(u.s.repHigh,FULL_LIGHT[1])});
+  });
+  const heavy=u=>u.comp&&!u.light, home=u=>FULL_SIDE[u.ks[0]]||'A';
+  const out=Array.from({length:n},()=>[]), all=out.map((_,i)=>i), tot=d=>sum(out[d].map(u=>u.sets));
+  const mins=d=>dayMinutes({slots:out[d].map(u=>Object.assign({},u.s,{sets:u.sets}))},1);
+  const has=(k,d)=>sum(out[d].filter(u=>u.ks.indexOf(k)>=0).map(u=>u.sets)), heavyOn=(k,d)=>out[d].some(u=>heavy(u)&&u.ks.indexOf(k)>=0);
+  const lacks=(u,d)=>{const r=REGION[u.ks[0]];return!!r&&!out[d].some(x=>x.ks.some(k=>REGION[k]===r))};
+  const fits=(u,d)=>tot(d)+u.sets<=SESSION_SETS&&u.ks.every(k=>has(k,d)+u.sets<=MUSCLE_DAY_MAX)&&!out[d].some(x=>x.s.exId===u.s.exId);
+  const put=(u,pool,cost)=>{const c=pool.filter(d=>fits(u,d)).sort((a,b)=>(cost(a)-cost(b))||(mins(a)-mins(b))||(a-b));
+    if(!c.length)return false;out[c[0]].push(u);return true};
+  if(!U.filter(heavy).every(u=>put(u,all.filter(d=>side(d)===home(u)),d=>sum(u.ks.map(k=>has(k,d))))))return null;
+  if(!U.filter(u=>u.light).every(u=>put(u,all.filter(d=>side(d)!==home(u)),d=>sum(u.ks.map(k=>has(k,d))))))return null;
+  if(!U.filter(u=>!u.comp).sort((a,b)=>(b.sets-a.sets)).every(u=>put(u,all,d=>(lacks(u,d)?-100:0)+sum(u.ks.map(k=>has(k,d)*10+(heavyOn(k,d)?5:0)))+mins(d)/20)))return null;
+  /* a muscle trained on one day only is split over two */
+  Object.keys(MUS).forEach(k=>{
+    const on=all.filter(d=>has(k,d)>0); if(on.length!==1||has(k,on[0])<4)return;
+    const u=out[on[0]].filter(x=>x.ks[0]===k).sort((a,b)=>b.sets-a.sets)[0]; if(!u||u.sets<4)return;
+    const half=Object.assign({},u,{sets:Math.floor(u.sets/2)});
+    if(put(half,all.filter(d=>d!==on[0]&&(!heavy(u)||side(d)===side(on[0]))),d=>0))u.sets-=half.sets;
+  });
+  const rank=u=>u.ks[0]==='neck'?3:heavy(u)?0:u.light?1:2;
+  return out.map((L,d)=>({name:SPLIT_NAME.f+' '+String.fromCharCode(65+d),
+    slots:L.sort((a,b)=>(rank(a)-rank(b))||(a.si-b.si)||(a.di-b.di)).map(u=>{const s=Object.assign({},u.s,{sets:u.sets});delete s.ss;return s})}));
+}
+
+function rebuildDays(days,want,full){
   const src=(days||[]).filter(d=>d.slots&&d.slots.length), n0=src.length;
   const n=clamp(Math.round(want)||n0||REBUILD_MIN,REBUILD_MIN,REBUILD_MAX);
   const before=directOf(src), f0=programFrequency(src);
@@ -115,6 +170,12 @@ function rebuildDays(days,want){
     trimmed:[],below:[],dropped:[],moved:[],sets:[sum(per0),sum(per0)],perDay:per0};
   Object.keys(f0).forEach(k=>blank.freq[k]=[f0[k],f0[k]]);
   if(!n0||n===n0)return blank;
+  if(full&&n>=FULL_MIN&&n<=FULL_MAX){
+    const L=fullBodyDays(src,n);
+    if(L){const f1=programFrequency(L), after=directOf(L), freq={}, per=L.map(d=>sum(d.slots.map(s=>s.sets)));
+      Object.keys(f0).forEach(k=>freq[k]=[f0[k],f1[k]||0]);
+      return Object.assign(blank,{n,same:false,whole:true,days:L,after,freq,sets:[sum(per0),sum(per)],perDay:per})}
+  }
 
   /* The week as movements. A movement belongs to its first target muscle;
      because its sets are only ever moved between days, every other muscle it

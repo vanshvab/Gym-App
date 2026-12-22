@@ -11,7 +11,7 @@
 - A session past 12 h: the owner gets "Send code" to his own address (`/api/me` email) → `adminCode` screen → the code
   (`auth/verify`) swaps this session for a fresh one of the SAME account (another account's token is logged out unused),
   and the old session is logged out. No sign-out, no sync leave. A non-owner keeps the old answer.
-- The Admin row is also at the top of More (`adminTop`), with "open for N more h"; the Settings › Profile row stays.
+- The Admin row is at the top of More and only there (Ivan, 22 Dec), with "open for N more h" (`adminItem`, drawn by `frTop`).
 - Signed out: `signInTop()` (`ui/pulse-ui.js`) — one primary Sign in at the top of More and Settings → `authSheet()`;
   a red `--bad` dot (`.tdot`, "Not signed in") on the More tab (`signDot()` after `renderTabs()`) and the Profile row.
 - Tests: `test/admin-screens.test.js` (the regression «after signing in again the admin panel opens…», the code flow
@@ -302,4 +302,10 @@ say the bar is on every screen (`docs/redesign/decisions.md`, Q5). It was never 
   tab shows the rest, else a set timer, else the clock; a finished rest says «Rest is over» there for 5 s (`WKB_SAY`), the sound
   and haptic are `restCue`'s as before. `body.wkfold` keeps 46 px of room instead of 58.
 - Open: mid-scroll the tab, like the bar, floats over the page; only the end of each page is kept clear of it.
+- The tab is carried by the finger (Ivan, 22 Dec: «По правій стороні або по лівій стороні тягати вверх-вниз»): it lands on the
+  nearer side edge at the height it was let go. `viewOf('bar.at')` = `l|r@share`, 0 over the tab bar, 1 under the app bar; the CSS
+  (`.wkbar.fold`, `--wkup`, `--wktop`) turns the share into a place, so there is no JS on rotation. A quick flick inward (< 300 ms)
+  opens it; the open bar thrown at an edge folds to that edge. Tab and bar are one object (`wkbMorph`): the tab is the bar pushed
+  off the edge at 46/58, transform and opacity only, 380 ms on one spring curve (`wkbCurve`), interruptible (`test/bar-motion.test.js`). The open bar itself does not move up or down: it is as wide as the
+  page and a vertical drag on it is the page's scroll. Not checked on a real iPhone: the system's swipe back from the left edge.
 - Tests: `test/return-bar.test.js`; the fold's row in `test/state-persists.test.js`; `nd-runbar*` in `test/sweep.js`.

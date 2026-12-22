@@ -35,7 +35,7 @@
    not reach is not in the list until someone puts that state in. */
 const fs=require('fs'),path=require('path'),cp=require('child_process');
 const {boot}=require('./probe.js');
-const {SCREENS,SHEETS,LINT_CLOCK}=require('./layout-lint.test.js');
+const {SCREENS,SHEETS,CREW_SCREENS,CREW_SHEETS,CREW_OFF,LINT_CLOCK}=require('./layout-lint.test.js');
 const BASE=path.join(__dirname,'ui-inventory.baseline.json');
 /* A control renamed with Ivan's yes: {from, to, allowed:"дозвіл Івана, <date>"}.
    The old key may then be absent, as long as the new one is in the app.
@@ -49,7 +49,8 @@ const GROW=process.argv.includes('--grow'), REPORT=process.argv.includes('--repo
 const DATA_ROWS=[
   {sel:'.exrow',name:'rows: exercise'},                         // a movement of the catalogue (exList, search, pick, swap)
   {sel:'[onclick^="locPickCountry("]',name:'rows: country'},      // the country search of Location
-  {sel:'[onclick^="locPickCity("]',name:'rows: city'}             // the city search of Location (data/cities.json)
+  {sel:'[onclick^="locPickCity("]',name:'rows: city'},            // the city search of Location (data/cities.json)
+  {sel:'.bzt',name:'rows: basic food'}                          // a food of the catalogue (data/foods.js) on Add food
 ];
 
 /* Runs inside the page. Returns the keys of every visible control in a layer; a row of reference data
@@ -99,6 +100,36 @@ function INV(o){
   return Object.keys(out);
 }
 
+/* Draws one entry of the lint's lists the way the walk does. The session a crew or admin entry signs in with ends
+   here, before the next entry, never while its own screen is still to be read (layout-lint, CREW_OFF). */
+function drawEntry(pg,S,cam){
+  return pg.evaluate(function(a){
+    eval(a.off);
+    if(typeof closeSearch==='function'&&typeof SEARCH_ID!=='undefined'&&SEARCH_ID)try{closeSearch()}catch(e){}
+    if(SHEET)closeSheet(); document.documentElement.classList.remove('kb');
+    ST.settings.lang='en'; ST.settings.newDesign=false; eval(a.cam); eval(a.go); if(!a.sheet)render();
+  },{go:S.go,sheet:S.id.startsWith('sheet:'),off:CREW_OFF,cam:cam||''});
+}
+/* The account's row on Admin › Sync, read after an answer the previous screen asked for has come in late.
+   Returns whether such an answer did arrive while the screen stood, and the screen's keys. */
+async function lateAnswer(){
+  const P=await boot({lang:'en',seed:'lifter',clock:LINT_CLOCK,page:{viewport:{width:390,height:664},deviceScaleFactor:1,isMobile:true,hasTouch:true,timezoneId:'Europe/Oslo'}});
+  if(!P)return null;
+  const pg=P.page; await pg.addScriptTag({content:'window.__INV='+INV.toString()});
+  const held=[];let hold=true;
+  await pg.route('**/api/admin/**',function(r){if(hold)held.push(r);else r.continue()});
+  const S=CREW_SCREENS.find(function(s){return s.id==='adm-sync'});
+  await drawEntry(pg,{id:'admin signed out',go:"NAV=[{screen:'admin'}]"});      // what closing a left-over search draws
+  await pg.waitForFunction(function(){return ADMC.overview&&ADMC.overview.busy});
+  await drawEntry(pg,S);
+  await pg.evaluate(function(){window.__bg=0;const f=window.renderBg;window.renderBg=function(){window.__bg++;return f.apply(this,arguments)}});
+  hold=false;const n=held.length;await Promise.all(held.map(function(r){return r.continue()}));
+  await pg.waitForFunction(function(n){return window.__bg>=n},n);
+  const keys=await pg.evaluate(function(){return window.__INV({root:document.getElementById('view'),screen:'adm-sync'})});
+  await P.close();
+  return {n,keys};
+}
+
 async function collect(){
   const P=await boot({lang:'en',seed:'lifter',clock:LINT_CLOCK,page:{viewport:{width:390,height:664},deviceScaleFactor:1,isMobile:true,hasTouch:true,timezoneId:'Europe/Oslo'}});
   if(!P)return null;
@@ -129,15 +160,10 @@ async function collect(){
   /* A screen whose list arrives after a fetch is read once the fetch has ended, not whenever it happens to: the
      city search drew its cities only when an earlier screen had already loaded data/cities.json. */
   const SETTLE={'search-city':'locLoad()'};
-  const {CREW_SCREENS,CREW_SHEETS}=require('./layout-lint.test.js');   // the Feed signed in, Find athletes, the visibility sheet
   for(const S of SCREENS.concat(SHEETS,[ALLPAGES,SIGNED,SIGNED_ID,SIGNED_NOTIF],CREW_SCREENS,CREW_SHEETS)){
     const sheet=S.id.startsWith('sheet:');
     try{
-      await pg.evaluate(function(a){
-        if(typeof closeSearch==='function'&&typeof SEARCH_ID!=='undefined'&&SEARCH_ID)try{closeSearch()}catch(e){}
-        if(SHEET)closeSheet(); document.documentElement.classList.remove('kb');
-        ST.settings.lang='en'; ST.settings.newDesign=false; eval(a.cam); eval(a.go); if(!a.sheet)render();
-      },{go:S.go,sheet,cam:CAMERA_SCREENS.indexOf(S.id)>=0?CAMERA_ON:CAMERA_OFF});
+      await drawEntry(pg,S,CAMERA_SCREENS.indexOf(S.id)>=0?CAMERA_ON:CAMERA_OFF);
       if(sheet&&!(await pg.$('#scrim .sheet')))continue;      // cannot open on the fixture
       if(SETTLE[S.id])await pg.evaluate('Promise.resolve('+SETTLE[S.id]+').then(function(){})');
       await pg.waitForTimeout(sheet?140:260);
@@ -215,6 +241,12 @@ async function main(){
     if(r.fresh.length)throw new Error('a data row was offered for the baseline: '+r.fresh);
     if(judge(base,['ex|list|rows: exercise'],null,[],[]).gone.join()!=='ex|button|Ab Wheel')throw new Error('a committed row key found nowhere was not caught');
     if(judge(base,[],null,[],['ex|button|Ab Wheel']).gone.join()!=='ex|list|rows: exercise')throw new Error('a list whose rows are all gone was not caught');
+  });
+  await t("Admin › Sync keeps the account's row when an answer to the screen before it arrives late",async function(){
+    const L=await lateAnswer();
+    if(!L)return;                                            // no browser: the walk below says SKIP
+    if(!L.n)throw new Error('ASSUMPTION BROKEN: nothing was asked before the screen, so no answer was late');
+    if(L.keys.indexOf('adm-sync|button|#u#')<0)throw new Error('the row is gone, the screen shows: '+(L.keys.join(', ')||'no control'));
   });
   const R=await collect();
   if(!R){console.log('SKIP no browser');console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0)}

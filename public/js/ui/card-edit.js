@@ -33,7 +33,7 @@ ICON.eyeOff='<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0
 const CARD_NAMES={ms:'cards.ms',fat:'cards.fat',bp:'cards.bp',rec:'cards.rec',
   water:'cards.water',caf:'cards.caf',supp:'cards.supp',fill:'cards.fill'};
 /* the Today strip: tile id (screen-health.js HT_ORDER) -> its key; tiles not listed are core */
-const CARD_TILES={measure:'tmeasure',sore:'tsore',pain:'tpain',sleep:'tsleep',photos:'tphotos'};
+const CARD_TILES={sore:'tsore',pain:'tpain',sleep:'tsleep',photos:'tphotos'};
 
 function cardOn(k){
   if(k==='water')return typeof waterOn==='function'?!!waterOn():true;

@@ -1,8 +1,12 @@
-/* OVERHUMAN — the Food card "Fill the rest of the day", end to end (ui/day-fill.js)
+/* OVERHUMAN — "Fill the rest of the day", end to end (ui/day-fill.js)
 
    Ivan, 21 Dec 2026, of picture v3: «Погоджую, подобається». Through the
-   running app with taps and a real reload, iPhone 13, Monday 21 Dec 15:30,
-   three weeks of catalogue foods in the diary (test/day-fill-seed.js):
+   running app with taps and a real reload, iPhone 13, Monday 21 Dec 16:10,
+   three weeks of catalogue foods in the diary (test/day-fill-seed.js). Since
+   22 Dec it stands inside Add food, folded (his pick: «Давай бі»):
+     · one line between Favourites and My dishes, not on the Food tab; a tap
+       unfolds it, and it is still unfolded after a reload; nothing in the
+       morning, from five hours before the last meal;
      · the grams are a button: the wheel opens in place, turning it says what
        else moves before Done, Done keeps the amount and marks the row that
        moved ("was … g"), and the amount is still there after a reload;
@@ -24,28 +28,34 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
 
 (async()=>{
   let P;
-  try{P=await boot({lang:'uk',seed:'lifter',clock:'2026-12-21T15:30:00',
+  try{P=await boot({lang:'uk',seed:'lifter',clock:'2026-12-21T16:10:00',
     state:"ST.food.log=[];"+DFILL_SEED+";setManualTargets("+JSON.stringify(GOALS)+");save();",
     page:{viewport:{width:390,height:844},hasTouch:true,isMobile:true}})}
   catch(e){console.log('boot failed: '+e.message);P=null}
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
   const pg=P.page, ev=(f,a)=>pg.evaluate(f,a), settle=(ms)=>pg.waitForTimeout(ms||300);
-  const open=async()=>{await ev(()=>{if(SHEET)closeSheet();NAV=[];FDAY=null;setTab('food');render()});await settle()};
+  const tap=async sel=>{const h=await pg.$(sel);if(!h)throw new Error('nothing to tap: '+sel);await h.tap();await settle()};
+  const open=async()=>{await ev(()=>{if(SHEET)closeSheet();NAV=[];FDAY=null;setTab('food');render()});await settle();await tap('button[onclick="addAt(null)"]')};
   const YOG=await ev(()=>baseById('gy-0').name);
   /* the row of a food, found by its name */
   const rowOf=name=>ev(n=>{const r=[...document.querySelectorAll('#dfcard .dfr')].find(x=>x.querySelector('.dfnm').textContent===n);
     return r?{g:r.querySelector('.dfg').textContent,sub:r.querySelector('.dfsb').textContent,chg:r.classList.contains('dfchg')}:null},name);
-  const tap=async sel=>{const h=await pg.$(sel);if(!h)throw new Error('nothing to tap: '+sel);await h.tap();await settle()};
   const tapRow=async(name,part)=>{const ok2=await ev(([n,p])=>{const r=[...document.querySelectorAll('#dfcard .dfr')].find(x=>x.querySelector('.dfnm').textContent===n);
     if(!r)return false;r.querySelector(p).setAttribute('data-tap','1');return true},[name,part]);if(!ok2)throw new Error('no row '+name);
     await tap('[data-tap="1"]');await ev(()=>{const x=document.querySelector('[data-tap]');if(x)x.removeAttribute('data-tap')})};
   await open();
 
-  await t('the card is on Food under the day\'s buttons, with the yogurt at 250 g',async()=>{
+  await t('the card is in Add food above My dishes, folded to one line; a tap opens it, with the yogurt at 250 g',async()=>{
     ok(await pg.$('#dfcard'),'no card');
+    const L=await ev(()=>{const p=dfillPlan(today());return[Math.round(p.L.kcal),Math.round(p.L.p)]});
+    const f=await ev(()=>{const c=document.getElementById('dfcard'),b=c.querySelector('.dfxhead');return{open:b.getAttribute('aria-expanded'),rows:c.querySelectorAll('.dfr').length,h:c.getBoundingClientRect().height,txt:b.textContent.replace(/\s/g,' ')}});
+    eq([f.open,f.rows],['false',0],'folded');ok(f.h<60,'the folded line is '+f.h+' px');
+    ok(f.txt.replace(/ /g,'').includes(L[0]+'ккал·Б'+L[1]),'what is left on the line: '+f.txt);
+    await tap('#dfcard .dfxhead');eq(await ev(()=>document.querySelector('#dfcard .dfxhead').getAttribute('aria-expanded')),'true');
     const r=await rowOf(YOG);ok(r,'no yogurt row');ok(/^250\s/.test(r.g),r.g);
-    const order=await ev(()=>{const b=document.querySelector('.qabtn').closest('.row'),c=document.getElementById('dfcard');return!!(b.compareDocumentPosition(c)&Node.DOCUMENT_POSITION_FOLLOWING)});
-    ok(order,'the card is not under the buttons');
+    const order=await ev(()=>{const c=document.getElementById('dfcard'),w=document.querySelector('.fways'),s=document.querySelector('#sres .dishx');
+      const after=(a,b)=>!!(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING);return[after(w,c),!!s&&after(c,s)]});
+    eq(order,[true,true],'under the ways in, above My dishes');
   });
 
   let liveTo=null;
@@ -131,7 +141,7 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   });
 
   await t('Finish the pack sets the row to what is left in it, and the row says it',async()=>{
-    await ev(new Function("var add=ST.food.log.filter(function(e){return /^dfl-/.test(e.id)});Object.keys(ST.settings.view||{}).filter(function(k){return /^fill\\./.test(k)}).forEach(function(k){viewSet(k,'')});"+DFILL_PACK+";save();render()"));
+    await ev(new Function("var add=ST.food.log.filter(function(e){return /^dfl-/.test(e.id)});Object.keys(ST.settings.view||{}).filter(function(k){return /^fill\\.(?!open)/.test(k)}).forEach(function(k){viewSet(k,'')});"+DFILL_PACK+";save();render()"));
     await settle();
     ok(await pg.$('#dfcard .dfpack'),'no pack line');
     const want=await ev(()=>{const p=dfillPlan(today());return dfillPack(p,p.rows.find(r=>/^c:/.test(r.k)).k).left});
@@ -156,7 +166,7 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   /* v4 (Ivan, 21 Dec: «і favorites, і продукти, які я використовую… дуже часто»; «ця штука повинна бути
      опційною… їй треба показати, де її потім знову включити»). */
   await t('a favourite in the set carries a star and says so to VoiceOver',async()=>{
-    await ev(()=>{Object.keys(ST.settings.view||{}).filter(k=>/^fill\./.test(k)).forEach(k=>viewSet(k,''));
+    await ev(()=>{Object.keys(ST.settings.view||{}).filter(k=>/^fill\.(?!open)/.test(k)).forEach(k=>viewSet(k,''));
       const y=ST.food.log.find(e=>/йогурт/i.test(e.name));ST.food.fav=[{name:y.name,per:y.per,g:250}];save();DFILL_MEMO=null;render()});
     await settle();
     const r=await ev(n=>{const row=[...document.querySelectorAll('#dfcard .dfr')].find(x=>x.querySelector('.dfnm').textContent===n);
@@ -214,7 +224,24 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     await tap('.ced-b[data-card="fill"]');
     eq(await ev(()=>ST.settings.cards.fill),true,'the eye did not turn it back on');
     await ev(()=>cedDone());await settle();
-    ok(await pg.$('#dfcard'),'the card did not come back');
+    ok(!(await pg.$('#dfcard')),'the card is on the Food tab');
+    await tap('button[onclick="addAt(null)"]');
+    ok(await pg.$('#dfcard .dfr'),'the card did not come back in Add food, unfolded as it was left');
+  });
+
+  /* Ivan, 22 Dec: «я проснувся о 8 ранку, він вже пропонує завершити решту дня, це якось дивно». The last meal of this
+     day is at 21:00 or as My day says: five hours before it by hand. */
+  await t('in the morning there is no card; it comes five hours before the day\'s last meal',async()=>{
+    const last=await ev(()=>Math.max(...foodMeals(today()).map(m=>m.t)));
+    const at=m=>ev(m=>{const P=Date.prototype,h=P.getHours,n=P.getMinutes;P.getHours=()=>Math.floor(m/60);P.getMinutes=()=>m%60;try{render();return!!document.getElementById('dfcard')}finally{P.getHours=h;P.getMinutes=n}},m);
+    eq([await at(480),await at(last-301),await at(last-300)],[false,false,true]);
+    await ev(()=>render());
+  });
+
+  await t('Hide this card at the foot of the block does the same as the one in the (i)',async()=>{
+    await tap('#dfcard .dfhide');
+    ok(!(await pg.$('#dfcard')),'still there');eq(await ev(()=>ST.settings.cards.fill),false);
+    await ev(()=>{cardSet('fill',true);render()});ok(await pg.$('#dfcard'),'not back');
   });
 
   await t('the page drew no errors',async()=>{ok(P.clean(),P.errors.join(' ; '))});

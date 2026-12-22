@@ -97,17 +97,24 @@ const limbsOut=()=>{const p=ST.profile;if(!p.limb)p.limb=[];return p.limb};
 const GYM_DEFAULTS={eq:{},no:[],asked:false};
 /* `have` is the answer to "what stands in your gym", a list of station ids (domain/stations.js). null means it was
    never asked, which blocks nothing; [] is an answer too — "nothing" — and blocks everything that needs a station. */
-function gymState(){
-  const g=ST.profile&&ST.profile.gym;
-  if(!g)return{eq:{},no:[],asked:false,have:null};
-  return{eq:g.eq||{},no:g.no||[],asked:!!g.asked,have:Array.isArray(g.have)?g.have:null};
+/* One gym's equipment, the current one unless another is named. 'main' lives here, in ST.profile.gym, as it always did;
+   every other gym in ST.profile.gyms (domain/gyms.js). `lack`: the things marked missing, null before anyone marked one. */
+const gymRaw=id=>id==='main'?ST.profile&&ST.profile.gym:((ST.profile&&ST.profile.gyms)||{})[id];
+const gymIdOf=id=>id||(typeof gymNow==='function'?gymNow():'main');
+function gymState(id){
+  const g=gymRaw(gymIdOf(id));
+  if(!g)return{eq:{},no:[],asked:false,have:null,lack:null,own:[]};
+  return{eq:g.eq||{},no:g.no||[],asked:!!g.asked,have:Array.isArray(g.have)?g.have:null,
+    lack:Array.isArray(g.lack)?g.lack:null,own:Array.isArray(g.own)?g.own:[],bar:g.bar,plates:g.plates};
 }
-function gymEdit(){
-  const p=ST.profile;
-  if(!p.gym)p.gym={eq:{},no:[],asked:false};
-  if(!p.gym.eq)p.gym.eq={};
-  if(!p.gym.no)p.gym.no=[];
-  return p.gym;
+function gymEdit(id){
+  const p=ST.profile, k=gymIdOf(id), other=k!=='main'&&p.gyms&&p.gyms[k];
+  if(!other&&!p.gym)p.gym={eq:{},no:[],asked:false};
+  const g=other||p.gym;
+  if(!g.eq)g.eq={};
+  if(!g.no)g.no=[];
+  if(other)g.at=stampAt();               // one decision, merged whole
+  return g;
 }
 /* Reading what hurts does not record that nothing does. Same reason as the
    gym record above: opening the profile wrote an empty list into the state
@@ -167,8 +174,8 @@ function exBlocked(exId){
   if(!hasEq(e.eq))return{why:'eq',eq:e.eq};
   /* The stations the gym has (T44): a movement is out when it needs one that is not there. `station` is the first
      missing one, so the screen can say which. */
-  if(g.have){
-    const miss=stationsMissing(e,g.have);
+  if(g.have||g.lack){
+    const miss=gymNeedMiss(e,g);
     if(miss.length)return{why:'station',station:miss[0],stations:miss};
   }
   const all=(e.pri||[]).concat(e.sec||[]);

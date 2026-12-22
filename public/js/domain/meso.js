@@ -1162,18 +1162,21 @@ function endAccumulation(m){
    `zone`, kept inside the 4-6 weeks RP runs — shorter leaves no room for the
    RIR ramp, and past six it is systemic fatigue, not local volume, that ends
    the block. This is a forecast under a stated assumption, not a measurement;
-   during the block, measured performance overrides it (mesoSignals).         */
+   during the block, measured performance overrides it (mesoSignals).
+   The weeks are worked out from the sets done (`sets`): that is what is added
+   and what has to be recovered from. `start` and `st` are the same week as the
+   landmarks read it, an easy set counting for less (slotWorth, S230).      */
 function rampForecast(days){
-  const start={}, rate={};
+  const start={}, rate={}, hard={};
   days.forEach(d=>{
     const seen={};
     d.slots.forEach(s=>{const ex=exById(s.exId);if(!ex)return;
-      ex.pri.forEach(k=>{start[k]=(start[k]||0)+(s.sets||0);seen[k]=1})});
+      ex.pri.forEach(k=>{start[k]=(start[k]||0)+(s.sets||0);hard[k]=volR((hard[k]||0)+(s.sets||0)*slotWorth(s));seen[k]=1})});
     Object.keys(seen).forEach(k=>rate[k]=(rate[k]||0)+1);
   });
   const rows=Object.keys(start).filter(k=>MUS[k]&&start[k]>0).map(k=>{
     const L=lm(k), wk=to=>start[k]>=to?1:1+Math.ceil((to-start[k])/rate[k]);
-    return{k,start:start[k],rate:rate[k],zone:wk(L.mav),mrv:wk(L.mrv),st:volStatus(k,start[k])};
+    return{k,start:hard[k],sets:start[k],rate:rate[k],zone:wk(L.mav),mrv:wk(L.mrv),st:volStatus(k,hard[k])};
   });
   const z=rows.map(r=>r.zone).sort((a,b)=>a-b);
   const raw=z.length?z[Math.floor((z.length-1)/2)]:MESO_MIN;
@@ -1214,7 +1217,7 @@ function mesoForecast(m){
 function weekOneDays(m){
   const from=m.prio&&m.prio.w>1?m.prio.w-1:0;
   return m.days.map(d=>({name:d.name,slots:d.slots.map(sl=>({exId:sl.exId,sets:sl.ws.slice(from).find(n=>n>0)||sl.ws[from]||sl.ws[0],
-    repLow:sl.repLow,repHigh:sl.repHigh,note:sl.note,rest:sl.rest,ss:sl.ss,...(sl.pa?{pa:1}:{})}))}));
+    repLow:sl.repLow,repHigh:sl.repHigh,note:sl.note,rest:sl.rest,ss:sl.ss,tech:sl.tech,...(sl.pa?{pa:1}:{})}))}));
 }
 /* The same days again as a fresh block. */
 function repeatMeso(m){

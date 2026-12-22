@@ -6,7 +6,7 @@
 
    Real data: the owner's Hevy export (test/fixtures/real), imported through
    the real adapter. The expected numbers are worked out here by hand from the
-   published masses (docs/science/sources.md S77–S108), never read off the code.
+   published masses (docs/science/sources.md S77–S110, S260–S267), never read off the code.
 
      1. hand-worked counts: 12,450 kg is 2.075 elephants, said "≈ 2"; 41,000 kg
         is exactly one 737, said "1" with no "≈"; the halves below ten;
@@ -60,10 +60,12 @@ const ALL=A.SHARE_THINGS.map(x=>x.id);
 artOnly(ALL);
 
 /* The published masses, typed again here from the register (kg). */
-const MASS={barbell:20,plate:25,labrador:32,grizzly:187,piano:480,polarbear:500,cow:680,helicopter:683,cessna:762,
-  curiosity:899,libertybell:940,horse:950,hippo:1546,car:1750,rhino:2300,elephant:6000,hubble:12200,bus:14000,
-  humpback:40000,b737:41000,locomotive:85000,bluewhale:146000,b747:223850,liberty:254000,a380:277000,iss:420000,
-  mriya:640000,shuttle:2041166,saturnv:2800000,eiffel:10100000,pisa:14500000,titanic:53150000,carrier:101605000};
+const MASS={barbell:20,plate:25,labrador:33,gorilla:180,grizzly:187,lion:190,moose:480,
+  piano:483,camel:500,polarbear:500,cow:680,helicopter:683,cessna:762,curiosity:899,
+  libertybell:940,horse:950,giraffe:1192,hippo:1546,car:1540,shark:2000,rhino:2300,
+  elephant:6000,trex:8200,orca:10000,hubble:12200,bus:14000,humpback:36000,b737:41000,
+  locomotive:85000,bluewhale:150000,b747:223850,liberty:254000,a380:277000,iss:420000,mriya:640000,
+  shuttle:2041166,saturnv:2800000,eiffel:10100000,pisa:14500000,titanic:53150000,carrier:101605000};
 
 t('the masses are the published ones, one for one',function(){
   is(A.SHARE_THINGS.map(x=>[x.id,x.kg]),Object.keys(MASS).map(k=>[k,MASS[k]]));

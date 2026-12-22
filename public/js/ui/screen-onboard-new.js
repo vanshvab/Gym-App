@@ -25,7 +25,7 @@
 
 /* The keys this file builds from an id ('obn.sp_'+id), written out once so the
    string test can see each one used (test/strings.test.js). obnT() reads them. */
-const OBN_DYN=['obn.d0','obn.d1','obn.d2','obn.d3','obn.d4','obn.d5','obn.d6','obn.df0','obn.df1','obn.df2','obn.df3','obn.df4','obn.df5','obn.df6','obn.ev_10k','obn.ev_5k','obn.ev_703','obn.ev_fondo','obn.ev_full','obn.ev_half','obn.ev_im','obn.ev_oly','obn.ev_ow','obn.ev_pool','obn.ev_race','obn.ev_sprint','obn.ev_trail','obn.ev_tt','obn.fz_arms','obn.fz_back','obn.fz_chest','obn.fz_delts','obn.fz_glutes','obn.fz_legs','obn.fz_necktraps','obn.gHow','obn.gPlan','obn.gWhat','obn.g_health','obn.g_healthHow','obn.g_healthPlan','obn.g_healthSub','obn.g_healthWhat','obn.g_keep','obn.g_keepHow','obn.g_keepPlan','obn.g_keepSub','obn.g_keepWhat','obn.g_lose','obn.g_loseHow','obn.g_losePlan','obn.g_loseSub','obn.g_loseWhat','obn.g_muscle','obn.g_muscleHow','obn.g_musclePlan','obn.g_muscleSub','obn.g_muscleWhat','obn.g_perform','obn.g_performHow','obn.g_performPlan','obn.g_performSub','obn.g_performWhat','obn.g_recomp','obn.g_recompHow','obn.g_recompPlan','obn.g_recompSub','obn.g_recompWhat','obn.g_strong','obn.g_strongHow','obn.g_strongPlan','obn.g_strongSub','obn.g_strongWhat','obn.grp_body','obn.grp_health','obn.grp_perform','obn.k_easy','obn.k_full','obn.k_hard','obn.k_legs','obn.k_long','obn.k_lower','obn.k_pull','obn.k_push','obn.k_upper','obn.lvE_adv','obn.lvE_mid','obn.lvE_new','obn.lvS_adv','obn.lvS_mid','obn.lvS_new','obn.lv_adv','obn.lv_mid','obn.lv_new','obn.mz_ankles','obn.mz_hams','obn.mz_hips','obn.mz_shoulders','obn.mz_tspine','obn.nd_bday','obn.nd_height','obn.nd_sex','obn.nd_weight','obn.ph_bulk','obn.ph_cut','obn.ph_maintain','obn.pr_bw3','obn.pr_db4','obn.pr_fb3','obn.pr_ppl6','obn.pr_ul4','obn.pr_yard3','obn.pr_yard4','obn.r20','obn.r30','obn.r45','obn.r60','obn.r90','obn.sn_bike','obn.sn_run','obn.sn_strength','obn.sn_swim','obn.sp_bike','obn.sp_bikeSub','obn.sp_none','obn.sp_noneSub','obn.sp_other','obn.sp_otherSub','obn.sp_run','obn.sp_runSub','obn.sp_strength','obn.sp_strengthSub','obn.sp_swim','obn.sp_swimSub','obn.sx_f','obn.sx_fSub','obn.sx_m','obn.sx_mSub','obn.sx_x','obn.sx_xSub','obn.wk_bike','obn.wk_run','obn.wk_strength','obn.wk_swim'];
+const OBN_DYN=['obn.d0','obn.d1','obn.d2','obn.d3','obn.d4','obn.d5','obn.d6','obn.df0','obn.df1','obn.df2','obn.df3','obn.df4','obn.df5','obn.df6','obn.ev_10k','obn.ev_5k','obn.ev_703','obn.ev_fondo','obn.ev_full','obn.ev_half','obn.ev_im','obn.ev_oly','obn.ev_ow','obn.ev_pool','obn.ev_race','obn.ev_sprint','obn.ev_trail','obn.ev_tt','obn.fz_arms','obn.fz_back','obn.fz_chest','obn.fz_delts','obn.fz_glutes','obn.fz_legs','obn.fz_necktraps','obn.gHow','obn.gPlan','obn.gWhat','obn.g_health','obn.g_healthHow','obn.g_healthPlan','obn.g_healthSub','obn.g_healthWhat','obn.g_keep','obn.g_keepHow','obn.g_keepPlan','obn.g_keepSub','obn.g_keepWhat','obn.g_lose','obn.g_loseHow','obn.g_losePlan','obn.g_loseSub','obn.g_loseWhat','obn.g_muscle','obn.g_muscleHow','obn.g_musclePlan','obn.g_muscleSub','obn.g_muscleWhat','obn.g_perform','obn.g_performHow','obn.g_performPlan','obn.g_performSub','obn.g_performWhat','obn.g_recomp','obn.g_recompHow','obn.g_recompPlan','obn.g_recompSub','obn.g_recompWhat','obn.g_strong','obn.g_strongHow','obn.g_strongPlan','obn.g_strongSub','obn.g_strongWhat','obn.grp_body','obn.grp_health','obn.grp_perform','obn.k_easy','obn.k_full','obn.k_hard','obn.k_legs','obn.k_long','obn.k_lower','obn.k_pull','obn.k_push','obn.k_upper','obn.lvE_adv','obn.lvE_mid','obn.lvE_new','obn.lvS_adv','obn.lvS_mid','obn.lvS_new','obn.lv_adv','obn.lv_mid','obn.lv_new','obn.mz_ankles','obn.mz_hams','obn.mz_hips','obn.mz_shoulders','obn.mz_tspine','obn.nd_bday','obn.nd_height','obn.nd_sex','obn.nd_weight','obn.pr_bw3','obn.pr_db4','obn.pr_fb3','obn.pr_ppl6','obn.pr_ul4','obn.pr_yard3','obn.pr_yard4','obn.r20','obn.r30','obn.r45','obn.r60','obn.r90','obn.sn_bike','obn.sn_run','obn.sn_strength','obn.sn_swim','obn.sp_bike','obn.sp_bikeSub','obn.sp_none','obn.sp_noneSub','obn.sp_other','obn.sp_otherSub','obn.sp_run','obn.sp_runSub','obn.sp_strength','obn.sp_strengthSub','obn.sp_swim','obn.sp_swimSub','obn.sx_f','obn.sx_fSub','obn.sx_m','obn.sx_mSub','obn.sx_x','obn.sx_xSub','obn.wk_bike','obn.wk_run','obn.wk_strength','obn.wk_swim'];
 function obnT(k,p){return t(k,p)}
 
 function obnOn(){return!!(ST.settings&&ST.settings.obNew===true)}
@@ -121,6 +121,7 @@ const OBN_X='<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke=
    o.on chosen · o.sq a square (pick several) · o.x the mark is a cross (struck out) */
 function obnPick(o){
   return'<button type="button" class="k-row obn-pick'+(o.x?' obn-x':'')+'" aria-pressed="'+!!o.on+'" onclick="'+uiAttr(o.onclick)+'">'+
+    (o.pic||'')+
     '<span class="k-main"><span class="k-label">'+esc(o.label)+'</span>'+(o.sub?'<span class="k-sub">'+esc(o.sub)+'</span>':'')+'</span>'+
     (o.end||'')+'<span class="obn-ck'+(o.sq?' sq':'')+'">'+(o.x?OBN_X:OBN_CK)+'</span></button>';
 }
@@ -243,9 +244,9 @@ function obnEvent(){
 
 /* ---------- where strength is done, and what is (not) there ---------- */
 function obnHave(a){return Array.isArray(a.have)?a.have:STATION_PRESET[a.place||'big']}
-function obnPlaceSet(v){const g=obnProf('gym');g.place=v;g.have=STATION_PRESET[v].slice();save();render()}
+function obnPlaceSet(v){const g=obnProf('gym');g.place=v;g.have=STATION_PRESET[v].slice();gymFromHave(g);save();render()}
 function obnSt(id){const g=obnProf('gym'),h=(Array.isArray(g.have)?g.have:STATION_PRESET[g.place||'big']).slice(),i=h.indexOf(id);
-  if(i>=0)h.splice(i,1);else h.push(id);g.have=h;save();render()}
+  if(i>=0)h.splice(i,1);else h.push(id);g.have=h;gymFromHave(g);save();render()}
 let OBN_CAN=null;                    // available exercises, counted once per list of stations (the catalogue does not change)
 function obnCan(have){
   const k=have.slice().sort().join(',');
@@ -264,7 +265,7 @@ function obnPlace(){
       const n=mode==='gone'?it.filter(s=>hv.indexOf(s.id)<0).length:it.filter(s=>hv.indexOf(s.id)>=0).length;
       return obnFold({id:mode+'-'+g[0],label:en?g[2]:g[1],value:mode==='gone'?(n?t('obn.pGone',{n:n}):t('obn.pAll')):(n?t('obn.pHasN',{n:n}):t('obn.pNone')),warn:mode==='gone'&&n>0,
         html:it.map(s=>{const off=hv.indexOf(s.id)<0;
-          return obnPick({label:s.name,sub:s.hint,sq:true,x:mode==='gone',on:mode==='gone'?off:!off,onclick:"obnSt('"+s.id+"')"})}).join('')});
+          return obnPick({pic:stationPic(s.id),label:s.name,sub:s.hint,sq:true,x:mode==='gone',on:mode==='gone'?off:!off,onclick:"obnSt('"+s.id+"')"})}).join('')});
     }).join('')};
     const count='<span class="k-value">'+esc(t('obn.pCount',{n:obnCan(hv),m:CAT.length}))+'</span>';
     if(gym){
@@ -306,25 +307,27 @@ function obnWeek(){
 function obnSex(v){ST.profile.sex=v==='f'||v==='m'?v:'';onboard().sexAns=true;save();render()}
 function obnBday(v){if(!v)return;
   /* A date under 16 closes the app, so it is read back first (ui/screen-age.js). */
-  const keep=d=>{ST.profile.born=+d.slice(0,4);ST.profile.bday=d;save();if(typeof ageSync==='function')ageSync();render()};
+  const keep=d=>{ST.profile.born=+d.slice(0,4);ST.profile.bday=d;phaseAgeCheck();save();if(typeof ageSync==='function')ageSync();render()};
   if(typeof ageBdayCheck==='function')ageBdayCheck(v,keep);else keep(v)}
 function obnBodyDraft(){if(obnAt()==='body'&&document.getElementById('obn_h'))uiFormDraft('onboard:body','.obn')}
-function obnBodyDone(){
+function obnBodyDone(then){
   const val=id=>String((document.getElementById(id)||{}).value||'').replace(',','.');
   const h=Math.round(+val('obn_h')), kg=+val('obn_w');
   if(h>=120&&h<=230)ST.profile.height=h;
   if(kg>=30&&kg<=300)addBW(Math.round(kg*10)/10);
-  save();uiFormDone('onboard:body');obnGo('plan');
+  save();uiFormDone('onboard:body');if(then)then();else obnGo('plan');
 }
-function obnBody(){
+/* frame: the first run's food step draws the same questions in its own frame, and does not ask again the sex its
+   first screen has (ui/screen-onboard-start.js). */
+function obnBody(frame){
   const a=obnA(), sx=ST.onboard&&ST.onboard.sexAns?(ST.profile.sex||'x'):null;
   const sexRows=['f','m','x'].map(v=>obnPick({label:obnT('obn.sx_'+v),sub:obnT('obn.sx_'+v+'Sub'),on:sx===v,onclick:"obnSex('"+v+"')"}));
   const lab=(k,key)=>'<span class="obn-fl"><span>'+esc(t(k))+'</span>'+obnInfo(t(k),key)+'</span>';
   const fld=(id,k,key,val,mode)=>'<label class="k-row obn-num">'+lab(k,key)+'<input id="'+id+'" type="text" inputmode="'+mode+'" autocomplete="off" aria-label="'+esc(t(k))+'" placeholder="—" value="'+esc(val==null?'':String(val))+'"></label>';
-  const body='<div class="k-stack"><div class="obn-sechead"><span class="k-sec">'+esc(t('obn.bRef'))+obnInfo(t('obn.bRef'),'sex')+'</span></div>'+uiList(sexRows)+'</div>'+
+  const body=(frame&&SEX()?'':'<div class="k-stack"><div class="obn-sechead"><span class="k-sec">'+esc(t('obn.bRef'))+obnInfo(t('obn.bRef'),'sex')+'</span></div>'+uiList(sexRows)+'</div>')+
     uiList(['<div class="k-row obn-num">'+lab('obn.bBday','bday')+dtField('obn_bd',{kind:'date',value:a.bday||'',max:obnToday(),onpick:'obnBday',empty:'—'})+'</div>',
             fld('obn_h','obn.bHeight','height',a.height,'numeric'),fld('obn_w','obn.bWeight','weight',a.weight,'decimal')]);
-  return obnFrame({title:'obn.bTitle',sub:'obn.bSub',body:body,nextLabel:'obn.showPlan',nextJs:'obnBodyDone()'});
+  return(frame||obnFrame)({title:'obn.bTitle',sub:'obn.bSub',body:body,nextLabel:'obn.showPlan',nextJs:'obnBodyDone()'});
 }
 
 /* ---------- the plan ---------- */
@@ -343,16 +346,28 @@ function obnFits(zones,per){
   return !p||!p.focusable||!zones.length?{ok:true,why:''}:obnBuild(p.id,zones,p.per,p.mins);
 }
 obUseFits((zones,per)=>obnFits(zones,per).ok);
-/* Why a zone was not taken, in the person's own days and minutes. */
-function obnFitText(zones,per){
-  const p=obnBare(per), r=obnFits(zones,per), one=zones.length<2;
-  return r.why==='mins'?t(one?'obn.focusMinsOne':'obn.focusMins',{n:p.per,m:p.mins}):t(one?'obn.focusFitOne':'obn.focusFit');
+/* The shortest longer session the week screen offers that holds these zones, with the plan worked out again for it; 0 when none does. */
+function obnFitsAt(zones){
+  const a=obnA(), c=obWeekOf(a), now=+c.mins.strength||0;
+  return OBN_RANGES.filter(r=>r>now).find(r=>{
+    const p=obPlan(Object.assign({},a,{focus:[],mins:Object.assign({},c.mins,{strength:r})}),obnToday()).program;
+    return p&&p.focusable&&obnBuild(p.id,zones,p.per,p.mins).ok})||0;
 }
+/* Why these zones were not taken, in the person's own days and minutes, and what does fit, each as a tap. */
+function obnNoFit(zones,per){
+  const p=obnBare(per), one=zones.length<2, at=obnFitsAt(zones), top=OBN_RANGES[OBN_RANGES.indexOf(at)+1];
+  if(!at)return'<p class="obn-note" role="status">'+esc(t(one?'obn.focusFitOne':'obn.focusFit'))+'</p>';
+  return'<p class="obn-note" role="status">'+esc(t(one?'obn.focusMinsOne':'obn.focusMins',{n:p.per,m:p.mins}))+'</p>'+
+    uiBtn(top?t(one?'obn.focusUpToOne':'obn.focusUpTo',{n:top}):t(one?'obn.focusOverOne':'obn.focusOver',{n:at}),"obnFitLonger("+at+",'"+zones.join()+"')")+
+    (one?'':uiBtn(t('obn.focusKeep'),"obnFitKeep('"+zones[0]+"')"));
+}
+function obnFitLonger(r,zones){ST.profile.focus=zones.split(',');OBN_FWHY=null;obnMins('strength',r)}
+function obnFitKeep(z){ST.profile.focus=[z];OBN_FWHY=null;save();render()}
 function obnFocusTap(k){
   const pl=obPlan(obnA(),obnToday()), per=pl.program?pl.program.per:3;
   if(!k){ST.profile.focus=[];OBN_FWHY=null;save();render();return}
   const r=obFocusTap(obnA().focus,k,per);
-  OBN_FWHY=r.why==='fit'?{fit:obnFitText(r.list.concat([k]),per)}:r.why;ST.profile.focus=r.list;save();render();
+  OBN_FWHY=r.why==='fit'?{fit:r.list.concat([k])}:r.why;ST.profile.focus=r.list;save();render();
 }
 let OBN_FWHY=null;                   // why the last tap on a zone did nothing: shown once, under the chips
 function obnMobTap(k){ST.profile.mobility=obMobTap(obnA().mobility,k||'');save();render()}
@@ -412,12 +427,12 @@ function obnPlan(){
     if(pr.focusable){
       const L=pr.focus, off=k=>L.indexOf(k)<0&&(L.length>=OB_FOCUS_MAX||!!obFocusTap(L,k,pr.per).why);
       /* zones picked before, that the days or minutes chosen since cannot hold */
-      const lost=(Array.isArray(a.focus)?a.focus:[]).filter(z=>OB_FOCUS.indexOf(z)>=0&&L.indexOf(z)<0), say=OBN_FWHY?(OBN_FWHY.fit||t('obn.focusMax')):lost.length?obnFitText(L.concat([lost[0]]),pr.per):'';
+      const lost=(Array.isArray(a.focus)?a.focus:[]).filter(z=>OB_FOCUS.indexOf(z)>=0&&L.indexOf(z)<0), no=OBN_FWHY&&OBN_FWHY.fit||(!OBN_FWHY&&lost.length?L.concat([lost[0]]):null);
       h+='<div class="obn-pad k-stack"><div class="obn-sechead"><span class="k-sec">'+esc(t('obn.focus'))+obnInfo(t('obn.focus'),'focus')+'</span><span class="k-value">'+esc(t('obn.focusHint'))+'</span></div>'+
         '<div class="k-chips" role="group" aria-label="'+esc(t('obn.focus'))+'">'+
         '<button type="button" class="k-chip'+(L.length?'':' on')+'" aria-pressed="'+!L.length+'" onclick="obnFocusTap(\'\')">'+esc(t('obn.focusNone'))+'</button>'+
         OB_FOCUS.map(z=>'<button type="button" class="k-chip'+(L.indexOf(z)>=0?' on':'')+(off(z)?' obn-dim':'')+'" aria-pressed="'+(L.indexOf(z)>=0)+'" onclick="obnFocusTap(\''+z+'\')">'+esc(obnT('obn.fz_'+z))+'</button>').join('')+'</div>'+
-        (say?'<p class="obn-note" role="status">'+esc(say)+'</p>':'')+'</div>';
+        (OBN_FWHY==='max'?'<p class="obn-note" role="status">'+esc(t('obn.focusMax'))+'</p>':no&&!obnFits(no,pr.per).ok?obnNoFit(no,pr.per):'')+'</div>';
     }
     const mob=obMobList(a.mobility);
     h+='<div class="obn-pad k-stack"><div class="obn-sechead"><span class="k-sec">'+esc(t('obn.mob'))+obnInfo(t('obn.mob'),'mob')+'</span>'+
@@ -431,7 +446,7 @@ function obnPlan(){
     parts.push(obnCard(obnT('obn.pr_'+pr.id)+(pr.focus.length?' · '+pr.focus.map(z=>obnT('obn.fz_'+z)).join(' + '):''),t('obn.plDays',{n:pr.per}),h));
   }
   const f=pl.food, need=f.need.map(k=>obnT('obn.nd_'+k)).join(', ');
-  parts.push(obnCard(t('obn.food'),t(f.recomp?'obn.ph_recomp':'obn.ph_'+f.phase),
+  parts.push(obnCard(t('obn.food'),DIET_KIND_N[f.phase],
     '<div class="obn-pad k-stack">'+(f.swapped?'<p>'+esc(t('obn.foodMinor'))+'</p>':f.recomp?'<p>'+esc(t('obn.foodRecomp'))+'</p>':'')+
     '<p>'+esc(f.targets?t('obn.foodReady'):t('obn.foodNeed',{what:need}))+'</p></div>'+
     (f.targets?'':uiRow({raw:true,label:esc(t('obn.foodAdd',{what:need})),onclick:"obnGo('body')",chev:true}))));
