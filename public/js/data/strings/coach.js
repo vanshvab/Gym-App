@@ -70,6 +70,7 @@ strings('coach',{
   slowmevT:    ['Slow growth', 'Повільний ріст'],
   slowmevS:    ['{groups} · under MEV, {min}+ counting assisting sets', '{groups} · менше за MEV, з допоміжними {min}+'],
   slowmevP:    ['These muscles get fewer direct sets than MEV, but counting half of each set where they assist, they reach {min} or more a week: enough to hold them or grow slowly. For full growth, add direct sets up to MEV.', 'Ці мʼязи отримують менше прямих сетів, ніж MEV, але з половиною кожного сету, де вони допомагають, мають {min} і більше на тиждень: цього досить, щоб утримати їх або повільно рости. Для повного росту додай прямих сетів до MEV.'],
+  easySets:    ['Some of these sets were easy for you and count for less: make them harder before adding more.', 'Частина цих сетів була для тебе легкою і рахується менше: спершу зроби їх важчими, а тоді додавай нові.'],
   /* the coach: a held muscle under its maintenance */
   underholdT: ['Less than maintenance', 'Менше, ніж треба для підтримки'],
   underholdP: ['These muscles are on maintenance while your priority muscles grow, but this week they get too few sets even to keep their shape. Add the missing sets.', 'Ці м’язи тримають форму, поки ростуть пріоритетні, але цього тижня їм замало сетів навіть для підтримки. Додай ті, яких бракує.'],

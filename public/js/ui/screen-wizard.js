@@ -56,7 +56,10 @@ function wizReady(s){
   if(s.k==='preset')return!!SW.preset;
   return true;
 }
-function wizPick(k,v){SW[k]=v;if(k==='kind')SW.preset='';wizDraw();setTimeout(function(){wizGo(1)},160)}
+function wizPick(k,v){
+  /* A deficit waits for the date of birth (ui/screen-age.js); the wizard then goes on where it was. */
+  if(k==='kind'&&ageCutAsk(v,function(){wizPick(k,v)}))return;
+  SW[k]=v;if(k==='kind')SW.preset='';wizDraw();setTimeout(function(){wizGo(1)},160)}
 
 function wizDraw(){
   const st=wizSteps(), s=st[SW.i], pct=Math.round(SW.i/(st.length-1)*100);

@@ -61,19 +61,17 @@ function admLeft(){
   const u=ADM_OWNER&&ADM_OWNER.until;
   return u&&u>Date.now()?Math.floor((u-Date.now())/36e5):-1;
 }
-/* The Admin row: nothing at all for anyone but the owner. Its second line says
+/* The Admin row, drawn at the top of More by frTop (ui/more-friends.js) — «дуже заховане» (Ivan, 21 Dec) — and only
+   there: «щоб в якомусь одному місці воно було» (22 Dec). Nothing at all for anyone but the owner. Its second line says
    whether this sign-in still opens the panel, and for how long. */
-function adminRow(){
+function adminItem(){
   admAccount();
   if(ADM_OWNER===null)setTimeout(admProbe,0);
   if(!ADM_OWNER)return'';
   const h=admLeft();
-  return uiList([uiRow({label:t('admin.row'),rawSub:1,sub:t('admin.rowSub')+' · '+(h<0?t('admin.rowShut'):h<1?t('admin.rowSoon'):t('admin.rowOpen',{h:h})),
-    pic:uiPic('lock'),chev:1,onclick:"go('admin')"})]);
+  return uiRow({label:t('admin.row'),rawSub:1,sub:t('admin.rowSub')+' · '+(h<0?t('admin.rowShut'):h<1?t('admin.rowSoon'):t('admin.rowOpen',{h:h})),
+    pic:uiPic('lock'),chev:1,onclick:"go('admin')"});
 }
-/* At the top of More, where the owner sees it at once (Ivan, 21 Dec: «дуже заховане»), and only there
-   (Ivan, 22 Dec: «з профайлу тоді його треба прибрати, щоб в якомусь одному місці воно було»). */
-function adminTop(){const r=adminRow();return r?uiBlocks([uiStack(r)]):''}
 
 /* One route's answer, fetched when missing or older than a minute. A refusal or
    a failure is not an answer: it is asked again after a few seconds, not a minute. */
