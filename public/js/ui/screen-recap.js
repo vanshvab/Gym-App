@@ -405,7 +405,7 @@ function viewRecapShare(p){
   const body=uiStack('<div class="cps-prev '+fmt+(RECAP_PREV?'':' wait')+'"><img id="rcimg" alt="'+uiAttr(t('share.alt'))+'"'+(RECAP_PREV?' src="'+RECAP_PREV+'"':'')+'>'+uiWaitIn(t('share.drawing'))+'</div>',
     '<div class="k-group"><div class="k-sec">'+esc(t('share.format'))+'</div>'+uiChips(Object.keys(SHARE_FMT).map(k=>[k,t(SHARE_FMT_KEY[k])]),fmt,'recapSetFmt')+'</div>',
     has.length?'<div class="k-group"><div class="k-sec">'+esc(t('recap.shAdd'))+'</div><div class="cps-sw">'+has.map(k=>switchRow(t(RECAP_PRIV_L[k]),on.indexOf(k)>=0,RECAP_PRIV_T[k])).join('')+'</div></div>':'',
-    has.length?'<p class="k-sub sharenote">'+esc(t('recap.shPriv'))+'</p>':'');
+    has.length?'<p class="k-sub sharenote rc-note">'+esc(t('recap.shPriv'))+'</p>':'');
   return uiScreen({title:t('recap.shTitle'),compact:true,body,bar:uiBtn(t(navigator.share&&typeof File==='function'?'share.send':'share.save'),"recapShGo(this,'"+ym+"')",'primary grow cps-go')});
 }
 async function recapShGo(btn,ym){
