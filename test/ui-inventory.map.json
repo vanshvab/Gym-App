@@ -16480,5 +16480,96 @@
   "screen": "viewMe",
   "block": "viewMe",
   "view": "як є"
+ },
+ "log mini fold|button|Myo-reps": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini next|button|Mini-set # done": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini next|button|Mini-set #: #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini next|button|Mini-set #: one rep less": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini next|button|Mini-set #: one rep more": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini next|button|Myo-reps": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini next|button|Remove mini-set #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini next|textbox|Mini-set # reps": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini|button|Add a mini-set": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini|button|Mini-set # done": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini|button|Mini-set #: one rep less": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini|button|Mini-set #: one rep more": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini|button|Myo-reps": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
  }
 }
