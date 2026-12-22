@@ -1162,18 +1162,21 @@ function endAccumulation(m){
    `zone`, kept inside the 4-6 weeks RP runs — shorter leaves no room for the
    RIR ramp, and past six it is systemic fatigue, not local volume, that ends
    the block. This is a forecast under a stated assumption, not a measurement;
-   during the block, measured performance overrides it (mesoSignals).         */
+   during the block, measured performance overrides it (mesoSignals).
+   The weeks are worked out from the sets done (`sets`): that is what is added
+   and what has to be recovered from. `start` and `st` are the same week as the
+   landmarks read it, an easy set counting for less (slotWorth, S230).      */
 function rampForecast(days){
-  const start={}, rate={};
+  const start={}, rate={}, hard={};
   days.forEach(d=>{
     const seen={};
     d.slots.forEach(s=>{const ex=exById(s.exId);if(!ex)return;
-      ex.pri.forEach(k=>{start[k]=(start[k]||0)+(s.sets||0);seen[k]=1})});
+      ex.pri.forEach(k=>{start[k]=(start[k]||0)+(s.sets||0);hard[k]=volR((hard[k]||0)+(s.sets||0)*slotWorth(s));seen[k]=1})});
     Object.keys(seen).forEach(k=>rate[k]=(rate[k]||0)+1);
   });
   const rows=Object.keys(start).filter(k=>MUS[k]&&start[k]>0).map(k=>{
     const L=lm(k), wk=to=>start[k]>=to?1:1+Math.ceil((to-start[k])/rate[k]);
-    return{k,start:start[k],rate:rate[k],zone:wk(L.mav),mrv:wk(L.mrv),st:volStatus(k,start[k])};
+    return{k,start:hard[k],sets:start[k],rate:rate[k],zone:wk(L.mav),mrv:wk(L.mrv),st:volStatus(k,hard[k])};
   });
   const z=rows.map(r=>r.zone).sort((a,b)=>a-b);
   const raw=z.length?z[Math.floor((z.length-1)/2)]:MESO_MIN;
