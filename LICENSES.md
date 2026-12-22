@@ -234,6 +234,9 @@ one ground, and the lit muscles set to the sport's hue; `light/<sport id>.webp`
 is the same figure cut out of it for the light theme. No real person, brand or text is in them. Each file says what it is
 in its XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`). `test/sport-pictures.test.js` holds the folder.
 
+The same illustrations cut out large, transparent, for the Activity card stand in `public/img/sport-big` (gym and run are two
+more of the same day and kind). Same note in the XMP; `test/activity-card.test.js` holds the folder.
+
 ## Cardio pictures in the exercise list (`public/img/eq/cardio`)
 
 One mannequin per machine or movement that names no muscle (192 × 192), vendored. All 13 are AI illustrations generated on

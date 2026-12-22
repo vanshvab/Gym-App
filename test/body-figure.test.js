@@ -62,8 +62,8 @@ const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
     }
 
     /* the bands of the week: one muscle at a time painted in each band, the mean colour of its middle */
-    await a.value("(function(){const d=document.createElement('div');d.id='bandbox';d.style.cssText='position:fixed;left:0;top:0;width:390px;height:844px;z-index:9999;background:var(--tile)';document.body.appendChild(d);bplReady('map+week+sore');return 1})()");
-    await p.waitForFunction("bplReady('map+week+sore')");
+    await a.value("(function(){const d=document.createElement('div');d.id='bandbox';d.style.cssText='position:fixed;left:0;top:0;width:390px;height:844px;z-index:9999;background:var(--tile)';document.body.appendChild(d);bplReady('map+sore');return 1})()");
+    await p.waitForFunction("bplReady('map+sore')");
     const mean=async(w,side,box)=>{
       await p.evaluate(([w,side])=>{document.getElementById('bandbox').innerHTML='<div style="height:844px">'+bplFig(side,w).replace('<svg ','<svg style="width:390px;height:844px" ')+'</div>'},[w,side]);
       await p.waitForTimeout(250);
@@ -85,6 +85,24 @@ const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
     ok(d[2]>=6.9&&d[3]>=6.9,tag+': the bands of own sets are at least 3 steps apart');
     ok(C.every((c,i)=>!i||c>C[i-1]),tag+': more volume is always more violet ('+C.map(c=>c.toFixed(0)).join(' < ')+')');
     ok(rough.slice(1).every(r=>r>=rough[0]*.6),tag+': the week is not painted flat, the muscle\'s light and fibres stay in every shade ('+rough.map(r=>r.toFixed(1)).join(', ')+')');
+    /* Ivan, 22 Dec: «світло на м'язах… не природнє, не є таким, як всюди в інших місцях апки» — the middle of a lit chest
+       ran to white. The violet of the exercise mannequins he approved, measured in CIELAB on ropes, skierg, treadmill,
+       stairs and bike (both themes), lightness by percentile: 5th 27–42, 50th 48–58, 95th 70–77, 99th 74–81.
+       So: nothing lighter than 78, the brightest twentieth as violet as the middle, and real shadow under it. */
+    const lit=await p.evaluate(async names=>{const out={};
+      for(const [file,n] of names){const M=BPL_LITE[file]||BPL_MAP,sx=n.split('-')[0],im=new Image();im.src=bplUrl(file+'-'+n);await im.decode();
+        const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);
+        const f=t=>t>216/24389?Math.cbrt(t):(24389/27*t+16)/116, u=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};
+        Object.keys(M[sx].p).filter(k=>/-m$/.test(k)).forEach(k=>{const r=M[sx].p[k],w=Math.floor(r[4]*M.z),h=Math.floor(r[5]*M.z),d=g.getImageData(r[0],r[1],w,h).data,q=[];
+          for(let i=0;i<d.length;i+=4)if(d[i+3]>250){const R=u(d[i]),G=u(d[i+1]),B=u(d[i+2]),X=f((.4124*R+.3576*G+.1805*B)/.95047),Y=f(.2126*R+.7152*G+.0722*B),Z=f((.0193*R+.1192*G+.9505*B)/1.08883);q.push([116*Y-16,Math.hypot(500*(X-Y),200*(Y-Z))])}
+          if(q.length<400)return; q.sort((a,b)=>a[0]-b[0]); const md=(a,b)=>{const t=q.slice(Math.floor(a*q.length),Math.ceil(b*q.length)).map(x=>x[1]).sort((a,b)=>a-b);return t[t.length>>1]};
+          out[file+' '+k]={dark:q[Math.floor(q.length*.05)][0],mid:q[q.length>>1][0],hi:q[Math.floor(q.length*.95)][0],top:q[Math.floor(q.length*.999)][0],keep:md(.95,1)/md(.4,.6)}})}
+      return out},['map','front','back'].map(f=>[f,(sex==='m'?'man-':'woman-')+theme]));
+    const ks=Object.keys(lit), wrong=ks.filter(k=>lit[k].top>78||lit[k].keep<.85||lit[k].dark>lit[k].mid-5);
+    ok(ks.length>40&&!wrong.length,tag+': a fully lit muscle is violet to its brightest pixel, with shadow under it ('+ks.length+' pieces, lightest '+Math.max(...ks.map(k=>lit[k].top)).toFixed(0)+
+      ')'+(wrong.length?' — '+wrong.slice(0,4).map(k=>k+' '+JSON.stringify(lit[k],(a,v)=>typeof v==='number'?+v.toFixed(2):v)).join('; '):''));
+    const big=['map chest','map back','front chest','map quads'].map(k=>lit[ks.find(x=>x.startsWith(k.split(' ')[0]+' ')&&x.endsWith(' '+k.split(' ')[1]+'-m'))]);
+    ok(big.every(x=>x.dark<=42&&x.mid>=48&&x.mid<=59&&x.hi<=77),tag+': chest, back and thigh have the shadow, middle and highlight of the approved mannequins ('+big.map(x=>[x.dark,x.mid,x.hi].map(Math.round).join('/')).join(', ')+')');
     /* what hurts is red, its neighbour the same red and weaker */
     const sore=await mean({quads:'hurt'},'f',quad), near=await mean({quads:'near'},'f',quad);
     ok(sore[0]-sore[1]>60&&Math.abs(sore[1]-sore[2])<25&&near[0]-near[1]>20&&near[0]-near[1]<(sore[0]-sore[1])*.7&&sore[3]>=rough[0]*.6,
@@ -110,6 +128,18 @@ const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
   await p.evaluate(()=>bplReady('map','f'));await p.waitForFunction("bplReady('map','f')&&bplReady('map','m')");
   const two=await p.evaluate(()=>[bplFig('f',{},'f'),bplFig('f',{},'m'),bplFig('f',{})].map(h=>/map-(woman|man)-/.exec(h)[1]));
   ok(two.join()==='woman,man,man','both figures can be asked for on one phone, and without asking it is the profile\'s own');
+  /* the light sheets, for a screen that opens first: a silhouette at once, then the figure in the same box, his and hers
+     together under 250 KB, and none of the full map asked for */
+  const L=await boot({lang:'en',seed:'lifter',page:DARK,wire:async q=>{await q.route('**/img/body/**',async r=>{await new Promise(d=>setTimeout(d,900));r.continue()})}}), files=[];
+  L.page.on('request',r=>{if(/img\/body/.test(r.url()))files.push(r.url().split('/').pop())});
+  const first=await L.page.evaluate(()=>{const d=document.createElement('div');d.id='lite';d.innerHTML=['f','m'].map(x=>'<div style="width:200px;height:400px">'+bplBody('f',{chest:1,biceps:.1},x,'fig','lite')+'</div>').join('');document.body.appendChild(d);
+    return[...d.querySelectorAll('svg')].map(e=>({c:e.getAttribute('class'),b:(r=>[r.width,r.height].join())(e.getBoundingClientRect())}))});
+  await L.page.waitForFunction("!document.querySelector('#lite .bplstill')");
+  const then=await L.page.evaluate(()=>[...document.querySelectorAll('#lite svg')].map(e=>({c:e.getAttribute('class'),b:(r=>[r.width,r.height].join())(e.getBoundingClientRect()),n:e.querySelectorAll('rect').length})));
+  const kb=['man','woman'].reduce((n,x)=>n+require('fs').statSync(require('path').join(__dirname,'../public/img/body/front-'+x+'-dark-2.webp')).size,0)/1024;
+  ok(first.every(x=>/bplstill/.test(x.c)&&/ fig/.test(x.c))&&then.every((x,i)=>/bplin/.test(x.c)&&/ fig/.test(x.c)&&x.b===first[i].b&&x.n===3)&&kb<250&&files.filter(f=>/^map-/.test(f)).length===0,
+    'a light sheet: the silhouette first, then the figure in the same box, both figures in '+kb.toFixed(0)+' KB without the full map ('+files.join(', ')+')');
+  await L.close();
   /* glutes are read beside the brief, and the abductors are their own place on the hip */
   const seat=await p.evaluate(async()=>{const im=new Image();im.src=bplUrl('part-man-dark');await im.decode();
     const cell=k=>{const i=BPL_PART.i[k],w=im.width/BPL_PART.cols,h=im.height/BPL_PART.rows,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');

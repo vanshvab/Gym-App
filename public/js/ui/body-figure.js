@@ -4,7 +4,9 @@
    two strengths of violet — the target and what assists. The app only lays those pictures over each other, so no
    muscle is painted by hand here. Files per figure and theme (public/img/body):
      map-    both bodies and every muscle, cropped: the body map
-     week-   the same sheet in the violet of the volume bands;  sore-  the same sheet in red, for what hurts
+     sore-   the same sheet in red, for what hurts
+     front-, back-   one side from the crown to below the hips, sharper and light: for a screen that opens first
+     small-  both whole bodies, small and light
      thumb-  the same muscles framed for a 34-64 px tile, one background layer each: six hundred rows share one file
      part-   one ready tile per muscle group and per muscle, close up: the filter
    Where each piece lies is in data/body-figure.js, written with the pictures.
@@ -18,7 +20,7 @@ const BODY_PLACES={catalogue:1,workout:1,card:1,summary:1,feedback:1,session:1,w
 const bodyPlaceOn=p=>!!BODY_PLACES[p&&hasOwn(BODY_PLACES,p)?p:'other'];
 
 /* ---------- the files ---------- */
-const BPL_VER=1, BPL_FILE={};      /* 'map-man-dark' → 1 loading, 2 here, 3 failed */
+const BPL_VER=2, BPL_FILE={};      /* 'map-man-dark' → 1 loading, 2 here, 3 failed */
 let BPL_WAIT={}, BPL_N=0;   /* what waits for its file, by 'bm' + n: the number of a drawing, not a difference in it (VIEW_VOLATILE, app.js) */
 /* `s` 'm' or 'f' asks for that figure (the first run shows both); without it, the profile's. */
 const bplSex=s=>bodyData(s)===BODY_FEMALE?'woman':'man';
@@ -42,7 +44,7 @@ function bplReady(kind,s){
   if(!domReady()||typeof Image!=='function')return false;
   if(kind.indexOf('+')>0)return kind.split('+').map(k=>bplReady(k,s)).every(Boolean);
   const sex=bplSex(s), th=bplTheme(), n=kind+'-'+sex+'-'+th;
-  if(BPL_FILE[n]===2){bplLoad(kind+'-'+sex+'-'+(th==='dark'?'light':'dark'));return true}
+  if(BPL_FILE[n]===2){if(!BPL_LITE[kind])bplLoad(kind+'-'+sex+'-'+(th==='dark'?'light':'dark'));return true}
   bplLoad(n); return false;
 }
 /* `now` stands until `kind` has loaded; then `then()` takes its place, in the same box. */
@@ -56,7 +58,8 @@ function bplArrived(){
   let left=0;
   document.querySelectorAll('[data-bpl]').forEach(function(el){
     const w=BPL_WAIT[el.dataset.bpl]; if(!w)return;
-    if(bplReady(w.kind,w.s))el.outerHTML=w.then(); else left++;
+    if(!bplReady(w.kind,w.s)){left++;return}
+    el.outerHTML=w.then().replace('class="bplmap','class="bplmap bplin');   /* bplin: it came after its place was drawn */
   });
   if(!left)BPL_WAIT={};
 }
@@ -82,12 +85,12 @@ function bplPart(key){
 }
 
 /* ---------- the body map ---------- */
-/* The same weights as bodyFig, and only ever the figure's own pictures laid over each other: its light, fibres and
-   shadows stay in every shade (Ivan, 22 Dec, of flat paint: «Жахлива замальовка»). A strength (what a movement or a
-   session trains) is the target's picture or the assisting one. A volume band is one deeper violet at a share of its
-   strength, and a muscle that only helped is the assisting picture. What hurts is the same relief in the app's red.
-   test/body-figure.test.js measures how far neighbouring bands stand apart. */
-const BPL_BAND={sec:['week','-s',.72],low:['week','-m',.62],mev:['week','-m',.82],mav:['week','-m',1],over:['week','-m',1],
+/* The weights of the body map, and only ever the figure's own pictures laid over each other: its light, fibres and
+   shadows stay in every shade (Ivan, 22 Dec, of flat paint: «Жахлива замальовка»; of light that went white: «світло на
+   м'язах… не природнє»). A lit muscle is the graphite's own light in violet, never lighter than violet, and strength is
+   told by how much violet: a volume band is a share of the target's picture, a muscle that only helped is the assisting
+   one. What hurts is the same relief in the app's red. test/body-figure.test.js measures all of it. */
+const BPL_BAND={sec:['map','-s',.72],low:['map','-m',.62],mev:['map','-m',.82],mav:['map','-m',1],over:['map','-m',1],
   hurt:['sore','-m',1],near:['sore','-m',.42]};
 const bplLay=v=>typeof v==='number'?['map',v<0.3?'-s':'-m',1]:BPL_BAND[v];
 /* The files a set of weights needs, joined for bplOr. */
@@ -105,14 +108,16 @@ function bplPiece(file,sex,k){
     let sp=document.getElementById('bplsprite');
     if(!sp){sp=document.createElement('div'); sp.innerHTML='<svg id="bplsprite" class="spritebox" width="0" height="0" aria-hidden="true" focusable="false"></svg>';
       sp=sp.firstChild; document.body.appendChild(sp)}
-    const r=BPL_MAP[sex].p[k];
-    sp.insertAdjacentHTML('beforeend','<pattern id="'+id+'" patternUnits="userSpaceOnUse" '+bplBox(r)+' viewBox="'+[r[0],r[1],r[4]*BPL_MAP.z,r[5]*BPL_MAP.z].join(' ')+'" preserveAspectRatio="none">'+
-      '<image href="'+bplUrl(n)+'" width="'+BPL_MAP.w+'" height="'+BPL_MAP[sex].h+'"/></pattern>');
+    const M=BPL_LITE[file]||BPL_MAP, r=M[sex].p[k];
+    sp.insertAdjacentHTML('beforeend','<pattern id="'+id+'" patternUnits="userSpaceOnUse" '+bplBox(r)+' viewBox="'+[r[0],r[1],r[4]*M.z,r[5]*M.z].join(' ')+'" preserveAspectRatio="none">'+
+      '<image href="'+bplUrl(n)+'" width="'+(M[sex].w||M.w)+'" height="'+M[sex].h+'"/></pattern>');
   }
   return id;
 }
-function bplFig(side,w,s){
-  const sex=bplSex(s), F=BPL_MAP[sex], P=BPL_PATH[sex+(side==='b'?'-back':'-front')], sd=side==='b'?'back ':'front ', kind=bplKind(w).split('+')[0];
+/* how: 'still' — the silhouette that stands while the pictures load, with the same taps; 'lite' or 'small' — from the
+   light sheets (bplBody). */
+function bplFig(side,w,s,how){
+  const still=how==='still', lite=bplLite(side,how), sex=bplSex(s), F=(BPL_LITE[lite]||BPL_MAP)[sex], P=BPL_PATH[sex+(side==='b'?'-back':'-front')], sd=side==='b'?'back ':'front ', kind=bplKind(w).split('+')[0];
   const piece=function(file,k,o){const r=F.p[sd+k]; if(!r)return'';
     return'<rect data-k="'+sd+k+'" '+bplBox(r)+' fill="url(#'+bplPiece(file,sex,sd+k)+')"'+(o<1?' opacity="'+o+'"':'')+'/>'};
   const shape=(g,attr)=>P[g]?'<path transform="scale(.5)" d="'+P[g]+'" '+attr+'/>':'';
@@ -122,15 +127,25 @@ function bplFig(side,w,s){
     const st=P[g]&&bodyState(w[g]), k=g==='sdelt'?(side==='b'?'rdelt':'fdelt'):g==='neckflex'?'neck':g;
     if(st&&(!best[k]||+st.o>+best[k].st.o))best[k]={g:g,v:w[g],st:st};
   });
-  let h=piece(kind,'base',1), top='';
-  Object.keys(best).map(k=>best[k]).sort((a,b)=>a.st.o-b.st.o).forEach(function(r){
-    const l=bplLay(r.v); h+=piece(l[0],r.g+l[1],l[2]);
+  let h=still?shape('body','class="bplsil"'):piece(lite||kind,'base',1), top='';
+  if(!still)Object.keys(best).map(k=>best[k]).sort((a,b)=>a.st.o-b.st.o).forEach(function(r){
+    const l=bplLay(r.v);
+    /* the assisting shade is the target's at half strength, so a light sheet does without its pictures */
+    h+=lite?piece(lite,r.g+'-m',l[2]*(l[1]==='-s'?.5:1)):piece(l[0],r.g+l[1],l[2]);
     if(r.st.over)top+=shape(r.g,'class="bplover"');
   });
   h+=top;
   if(BODYPICK)Object.keys(P).forEach(g=>{if(MUS[g]&&!(BODY_SHARED[g]))h+=shape(g,'class="bplhit" data-g="'+g+'"')});
   if(SELG)h+=shape(SELG,'class="bplsel'+(w&&w[SELG]?'':' off')+'"');
-  return'<svg class="bplmap" viewBox="322 44 380 944" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+h+'</svg>';
+  return'<svg class="bplmap'+(still?' bplstill':'')+'" viewBox="322 44 380 944" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+h+'</svg>';
+}
+const bplLite=(side,how)=>how==='lite'?(side==='b'?'back':'front'):how==='small'?'small':'';
+/* The figure, or its silhouette of the same size until its pictures are here. cls: one more class, for where it stands.
+   how: 'lite' — one side down to below the hips from a sheet of about 100 KB, for a figure shown large;
+   'small' — both whole bodies from one such sheet. Violet only: volume bands and pain need the full sheets. */
+function bplBody(side,w,s,cls,how){
+  const c=h=>cls?h.replace('class="bplmap','class="bplmap '+cls):h;
+  return bplOr(bplLite(side,how)||bplKind(w),c(bplFig(side,w,s,'still')),()=>c(bplFig(side,w,s,how)),s);
 }
 /* The outline a person stands into for a progress photo: the figure's own silhouette and nothing in it. */
 function bplOutline(side){

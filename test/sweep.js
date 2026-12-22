@@ -48,6 +48,9 @@ const SCREENS=[
   ['access: one AI feature', "NAV=[{screen:'settings',params:{}},{screen:'access',params:{}},{screen:'accDet',params:{k:'explain'}}]"],
   /* the water settings and the day's entries, behind the water card's gear (a screen since 14 Dec: it takes typing) */
   ['water',      "TAB='food';setWaterOn(true);if(!waterEntries(today()).length){waterAdd(250);waterAdd(500)}NAV=[{screen:'water',params:{}}]"],
+  /* Food › Analytics, a tile opened (Ivan, 22 Dec) */
+  ['weight trend', "TAB='food';NAV=[{screen:'foodAn',params:{k:'trend'}}]"],
+  ['progress to goal', "TAB='food';NAV=[{screen:'foodAn',params:{k:'goal'}}]"],
   /* every caffeine source, behind the caffeine card's + (Ivan, 20 Dec): a screen, it takes an amount in mg */
   ['caffeine sources', "TAB='food';NAV=[{screen:'cafmore',params:{}}]"],
   /* a drink of one's own (Ivan, 22 Dec) */
@@ -144,6 +147,8 @@ const SHEETS=[
   ['cycle marks',    'cycleMarksSheet'],
   /* the day's caffeine (i), with one espresso at 16:10 logged for the drawing only: the entry leaves the
      state right after the sheet is drawn, so the screens after it see the fixture as it was */
+  /* Food › Analytics: how a figure is worked out, its (i) */
+  ['food analytics', 'anHow', "'exp'"],
   /* the caffeine card's gear: show or hide it, and where bedtime comes from (Ivan, 20 Dec) */
   ['caffeine card',  'cafGear'],
   ['caffeine',       'caffeineInfo', "(function(){var e={id:'caf-lint',date:today(),t:970,name:LANGUAGE()==='en'?'Espresso':'Еспресо',g:30,per:{kcal:1,p:0.1,c:0,f:0}};ST.food.log.push(e);setTimeout(function(){ST.food.log=ST.food.log.filter(function(x){return x!==e})},0);return today()})()"]

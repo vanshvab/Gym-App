@@ -16850,6 +16850,13 @@
   "block": "share workout",
   "view": "як є"
  },
+ "sheet:share workout|button|Fun fact": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "share workout",
+  "view": "як є"
+ },
  "sheet:share workout|button|Photo": {
   "tab": "train",
   "mode": "gym",
@@ -20266,6 +20273,223 @@
   "mode": null,
   "screen": "checkin",
   "block": "checkin",
+  "view": "як є"
+ },
+ "food-an|button|Energy balance": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-an|button|Expenditure": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-an|button|Progress to goal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-an|button|Weight trend": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "foodan-bal|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-bal|button|Expenditure": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-bal|button|How it is calculated: Energy balance": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-bal|button|Targets and strategy": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-bal|tab|# days": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-exp|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-exp|button|Week analysis": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-exp|button|How it is calculated: Expenditure": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-exp|button|Targets and strategy": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-exp|tab|# days": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-goal|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-goal|button|How it is calculated: Progress to goal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-goal|button|Log weight": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-goal|button|Phase and rate": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-goal|button|Weight trend": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-goal|tab|# weeks": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-none|button|Add food": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-none|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-none|button|How it is calculated: Expenditure": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-none|button|Targets and strategy": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-trend|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-trend|button|Body": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-trend|button|How it is calculated: Weight trend": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-trend|button|Log weight": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-trend|tab|# days": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-trend|tab|# year": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "sheet:food analytics|button|Close": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "food analytics",
   "view": "як є"
  },
  "strategyWeek|button|#": {

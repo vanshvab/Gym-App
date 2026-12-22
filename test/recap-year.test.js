@@ -148,7 +148,7 @@ const ALL=['ydays','yvol','ylift','yrec','ymus','yhour','ysport','ynum','yme','y
     for(const sex of ['m','f'])for(const theme of ['dark','light']){
       await ev(a=>{ST.profile.sex=a[0];ST.settings.theme=a[1];applyTheme()},[sex,theme]);const who=(sex==='m'?'man':'woman')+'-'+theme;
       await show('ymus');await pg.waitForFunction(()=>!document.querySelector('.rc-body [data-bpl]'));
-      is(await ev(()=>[...document.querySelectorAll('.rc-body svg')].map(e=>e.getAttribute('class')+' '+(e.querySelector('rect').getAttribute('fill').match(/(wo)?man-(dark|light)/)||[])[0])),['bplmap '+who,'bplmap '+who],who);
+      is(await ev(()=>[...document.querySelectorAll('.rc-body .bplmap')].map(e=>'bplmap '+(e.innerHTML.match(/(wo)?man-(dark|light)/)||[])[0])),['bplmap '+who,'bplmap '+who],who);
       await show('yrec');await pg.waitForFunction(()=>!document.querySelector('.rc-recs [data-bpl]'));
       is(await ev(()=>[document.querySelectorAll('.rc-r2 .exthumb').length>0,[...document.querySelectorAll('.rc-r2 .exthumb')].every(e=>e.querySelector('.bpl-t')&&!e.querySelector('svg'))]),[true,true],who+' records');
       const b=await shades('ymus',60,215,240,225), r=await shades('yrec',28,280,44,300);
