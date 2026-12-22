@@ -104,12 +104,13 @@ t('fewer than 5 covered activities: the person\'s maximum stands, as before',()=
   const a=A.ST.activities.find(x=>x.date===first&&Array.isArray(x.zones)&&x.hr>0);
   near(A.loadOfAct(a).load,zoneLoad(a,190),'',1e-9);
 });
-t('a session recorded by this app over Bluetooth keeps the app\'s maximum and never shifts the base',()=>{
+for(const [src,what] of [['ble','recorded by this app over Bluetooth'],['file','read from a workout file']])
+t('a session '+what+' keeps the app\'s maximum and never shifts the base',()=>{
   const before=A.loadZoneBase(FIX.to);
-  const ble={id:'b1',type:'bike',date:FIX.to,t:'07:00',dur:60,hr:150,zones:[0,0,3600,0,0],source:'ble',ext:'ble:1'};
-  for(let i=0;i<40;i++)A.ST.activities.push(Object.assign({},ble,{id:'b'+i,ext:'ble:'+i,hr:110}));
+  const ble={id:'b1',type:'bike',date:FIX.to,t:'07:00',dur:60,hr:150,zones:[0,0,3600,0,0],source:src,ext:src+':1'};
+  for(let i=0;i<40;i++)A.ST.activities.push(Object.assign({},ble,{id:'b'+i,ext:src+':'+i,hr:110}));
   A.ST=Object.assign({},A.ST);
-  near(A.loadZoneBase(FIX.to),before,'base moved by Bluetooth records',1e-9);
+  near(A.loadZoneBase(FIX.to),before,'base moved by '+src+' records',1e-9);
   const P=A.hrOn(FIX.to,'bike');
   near(A.loadOfAct(Object.assign({},ble)).load,A.loadZones(ble.zones,60,P),'',1e-9);
   load();
