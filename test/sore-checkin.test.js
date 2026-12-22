@@ -35,7 +35,7 @@ const is=(got,want,what)=>{if(JSON.stringify(got)===JSON.stringify(want)){pass++
 
 const TRAIN=d=>"(function(){const m=ST.mesos.find(x=>x.active);beginDay(m,"+d+",1);"+
   "ST.draft.entries.forEach(en=>en.sets.forEach(s=>{s.w=s.w||40;s.reps=10;s.rir=2;s.done=true}));commitSession(ST.draft,{now:Date.now()});ST.draft=null;save();return 1})()";
-const heroDay="(function(){const b=document.querySelector('.hero .btn.primary');return +(/startDay\\('[^']+',(\\d+)/.exec(b.getAttribute('onclick'))[1])})()";
+const heroDay="+document.querySelector('.hero').dataset.next.split(',')[0]";
 const at=(p,iso)=>p.clock.setFixedTime(new Date(iso));
 
 (async()=>{
@@ -47,7 +47,8 @@ const at=(p,iso)=>p.clock.setFixedTime(new Date(iso));
     must(await a.value("muscleRestH('chest')")===48,'a fresh state should give chest the 48 h fallback window');
     await a.value(TRAIN(0));
     await at(p,'2026-12-07T20:00:00');
-    await a.screen("TAB='train';NAV=[]",'#sorechk');
+    await a.screen("TAB='train';NAV=[]",'.hero.rest');
+    await a.value("(soreSheet(1),1)");
     is(await a.value("muscleTiredness().chest"),'hours',lang+': 12 h after, with no answer, chest is not recovered');
     await p.click('#sore_ok');await p.waitForTimeout(150);
     is(await a.value("({t:muscleTiredness().chest,lvl:soreNow('chest').level})"),{t:'min',lvl:0},lang+': "all good" makes chest fresh and still leaves it unrecovered at 12 h');
@@ -72,19 +73,24 @@ const at=(p,iso)=>p.clock.setFixedTime(new Date(iso));
     await at(p,'2026-12-08T08:00:00');
     await a.screen("TAB='train';NAV=[]",'#recwhy');
     is(await a.value(heroDay),1,lang+': 34 h after Push B, Pull A is recommended');
-    is(await a.value("document.querySelector('#recwhy').textContent.indexOf(tr(mn('chest')))>=0"),true,lang+': and the card says why — chest is still recovering');
-    is(await a.value("!!document.querySelector('#sorechk')"),false,lang+': Pull A has no muscle in its window, so soreness is not asked');
-    /* Asked when the recommended day holds a muscle in its window: answered
-       through the popup here, as the card's "Change" opens it. */
-    await a.value("(soreSheet(1),1)");
-    await p.click('#sorelist .k-chip[onclick*="chest:strong"]');await p.waitForTimeout(100);
+    is(await a.value("document.querySelector('#sorechk').textContent.indexOf(tr(mn('chest')))>=0"),true,lang+': and the card says why — chest is still recovering');
+    /* The line about the muscles opens the short check: the day's muscles first, every one answered "no" until it is touched. */
+    await p.click('#sorechk');await a.settled();   /* the sheet has stopped moving: a finger is aimed at where the scale stands */
+    is(await a.value("(function(){const D=dayMuscles(ST.mesos.find(x=>x.active),1),r=[...document.querySelectorAll('#sorelist .sorerow')].map(x=>x.dataset.m);return[r.slice(0,D.length).join()===D.join(),r.indexOf('chest')>=0]})()"),[true,true],lang+': a tap on it asks about the muscles of the day, and about chest trained yesterday');
+    /* The answer is the workout's own scale (Ivan, 22 Dec: «має бути оцей слайдер, цей повзунок»): "no" at the left end; a
+       finger drags it to the right end, "strongly". Nothing is stored before Done. */
+    {const at=()=>a.value("(function(){const r=document.querySelector('#sorelist [data-m=\"chest\"]'),s=r.querySelector('[role=slider]'),b=r.querySelector('.k-steptrack').getBoundingClientRect();return{x:b.left,y:b.top+b.height/2,w:b.width,now:s.getAttribute('aria-valuenow'),max:s.getAttribute('aria-valuemax'),word:r.querySelector('.fbk-ans').textContent,ovals:document.querySelectorAll('#scrim .k-chip').length}})()");
+    const n=await a.value('ST.soreLog.length'); let b=await at();
+    is([b.now,b.max,b.word,b.ovals],['0','2',lang==='uk'?'ні':'no',0],lang+': each muscle has the scale at "no", and no chips');
+    await p.mouse.move(b.x+3,b.y);await p.mouse.down();await p.mouse.move(b.x+b.w*.5,b.y,{steps:4});await p.mouse.move(b.x+b.w-2,b.y,{steps:4});await p.mouse.up();await a.settled();
+    b=await at(); is([b.now,b.word,await a.value('ST.soreLog.length')-n],['2',lang==='uk'?'сильно':'strongly',0],lang+': dragged to the end it says "strongly", stored only by Done');}
     await p.click('#sore_done');await p.waitForTimeout(150);
     is(await a.value("(function(){const r=ST.soreLog[ST.soreLog.length-1];return [soreNow('chest').level,r.ok,r.sore,r.day]})()"),[2,false,{chest:2},1],lang+': "strongly" is stored as 2 on the recommended day\'s answer (soreCheck)');
     await at(p,'2026-12-08T23:00:00');
     await a.screen("TAB='train';NAV=[]",'#recwhy');
     is(await a.value("["+heroDay+",muscleTiredness().chest]"),[1,'strong'],lang+': 49 h after, past the window, strongly sore chest still steers to Pull A');
-    is(await a.value("document.querySelector('#recwhy').textContent"),
-      lang==='uk'?'Груди ще болять — раджу Тягни A':'Chest still sore — Pull A recommended',lang+': and says it in one line');
+    is(await a.value("[...document.querySelectorAll('#sorechk b,#sorechk small')].map(x=>x.textContent)"),
+      lang==='uk'?['Груди: ще болить','Тому сьогодні Тягни A']:['Chest: still sore','So today is Pull A'],lang+': and says why');
 
     /* D. The workout's row starts from the home answer and can be changed. */
     await a.value("(beginDay(ST.mesos.find(x=>x.active),0,1),openLog(),1)");
@@ -106,6 +112,7 @@ const at=(p,iso)=>p.clock.setFixedTime(new Date(iso));
   {
     const a=await boot({lang:'uk',seed:'none',clock:'2026-12-07T08:00:00',state:"activateMeso(programMeso('fb3',null,3));"});
     await a.value(TRAIN(0));
+    await at(a.page,'2026-12-09T08:00:00');
     await a.value("(soreAnswer(ST.mesos.find(x=>x.active),1,1,{chest:2}),1)");
     await a.screen("TAB='train';NAV=[]",'#soreadvice');
     is(await a.value("!!document.querySelector('.hero .btn.primary')"),true,'every open day loads strongly sore chest: the advice shows, and Start is still there');

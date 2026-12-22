@@ -411,12 +411,12 @@ function uiSeg(o){
      o.cur    the stop answered (0..n-1), or null
      o.fn     the name of the global function a choice calls: fn(index, element, o.arg)
      o.arg    passed through to fn (the muscle, say)
-     o.ramp   the colours it fills with: 'sore' | 'pump' | 'load' (--ramp-* in index.html); without one, plain
+     o.ramp   the colours it fills with: 'sore' | 'pump' | 'load' | 'hurt' (--ramp-* in index.html); without one, plain
      o.small  the quiet size for a row that holds other things too (the workout's soreness): fewer and lower marks in
               soft colour, and the answer's name small and plain under them, in the slider itself (.k-stepval)
      o.label  what is asked, for VoiceOver;  o.none  the name shown while unanswered
    Nothing is written while drawing; fn decides what a choice stores. The whole scale is the tap target (44 px). */
-const STEP_TONE={sore:['','mint','green','coral'],pump:['','green','amber'],load:['','green','coral']};
+const STEP_TONE={sore:['','mint','green','coral'],pump:['','green','amber'],load:['','green','coral'],hurt:['','amber','coral']};
 function uiStepTone(ramp,i){return i!=null&&i>=0&&STEP_TONE[ramp]&&STEP_TONE[ramp][i]||''}
 /* 43 marks, or 25 in the small size: with three stops and with four each one stands on a mark. */
 const STEP_MARKS=43, STEP_MARKS_S=25;
@@ -750,8 +750,8 @@ function padReveal(el){
   const pb=vh-(p?p.offsetHeight:0)-(bar&&bar.offsetHeight?bar.offsetHeight:0);
   const gap=8;
   let d=0;
-  if(r.top<hb+gap)d=r.top-hb-gap;
-  else if(r.bottom>pb-gap)d=Math.min(r.bottom-pb+gap,r.top-hb-gap);
+  if(r.top<hb)d=r.top-hb-gap;
+  else if(r.bottom>pb)d=Math.min(r.bottom-pb+gap,r.top-hb-gap);
   if(Math.abs(d)<1)return;
   const calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   window.scrollTo({top:Math.max(0,window.scrollY+d),behavior:calm?'auto':'smooth'});
