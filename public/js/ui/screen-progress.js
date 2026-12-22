@@ -38,7 +38,7 @@ function progVolHTML(){
    By month are the period (12 wk is the old ten weeks, 1 yr the old months), and the paragraph about
    stimulating reps sits behind the STIM (i), with the RIR it is missing said on the week itself.
    The numbers are the app's own selectors (weekSessions, countSets, stimIn, sessionStats, volumeOf); records
-   are liftNewBests, read in one pass (trdRecords) — test/trend.test.js holds the pass equal to it. */
+   are liftNewBests, read in one pass (trdRecords, domain/records.js) — test/trend.test.js holds the pass equal to it. */
 const TRD_PER={'4w':{n:4,by:'w'},'12w':{n:12,by:'w'},'6m':{n:26,by:'w'},'1y':{n:12,by:'m'}};
 const TRD_MET=['sets','stim','vol','n','dur'];
 /* The period: its own key, starting from the old By week / By month choice so nobody's pick is lost. */
@@ -47,54 +47,6 @@ const TRDMET=()=>{const v=viewOf('prog.metric','sets');return TRD_MET.indexOf(v)
 /* the old name, still what the weekly / monthly question reads */
 const PRANGE=()=>TRD_PER[TRDPER()].by==='m'?'m':'w';
 
-/* Every record a session set, for all sessions at once: what liftNewBests says one call at a time (a heavier
-   top set than everything before it; a heavier weight for a rep count already done), in one pass per movement.
-   «Before» a session is every other session up to its day, the same day's included, as liftBests reads it.
-   Calling liftNewBests for each session of half a year took a third of a second on a slowed phone. */
-function trdRecords(since){
-  /* only the movements trained on or after `since` can carry a record the period shows; the rest are skipped */
-  const want=since?{}:null;
-  if(want)(ST.sessions||[]).forEach(s=>{if(s&&s.date>=since)(s.entries||[]).forEach(en=>{if(en&&en.exId)want[en.exId]=1})});
-  const by={};
-  (ST.sessions||[]).forEach(s=>{if(!s||!s.date)return;(s.entries||[]).forEach(en=>{if(!en||!en.exId||(want&&!want[en.exId]))return;
-    const sets=(en.sets||[]).filter(x=>isWork(x)&&x.reps>0&&x.w>=0);
-    (by[en.exId]=by[en.exId]||[]).push({s,sets})})});
-  const out={};                                       // session id → [{exId,n}]
-  Object.keys(by).forEach(exId=>{
-    const rows=by[exId], up=!exAsst(exId), gt=(a,b)=>up?a>b:a<b;   /* assisted: less help is better, as liftNewBests (audit T1) */
-    /* per day: the sets of each session, so a session can be left out of its own «before» */
-    const days={};rows.forEach(r=>{(days[r.s.date]=days[r.s.date]||[]).push(r)});
-    const order=Object.keys(days).sort();
-    let topW=null;const exact={};                    // everything on days before this one
-    const add=(acc,x)=>{const w=x.w||0;if(acc.top==null||gt(w,acc.top))acc.top=w;if(acc.ex[x.reps]==null||gt(w,acc.ex[x.reps]))acc.ex[x.reps]=w};
-    order.forEach(d=>{
-      const list=days[d];
-      /* one session per (session, movement): a movement logged twice in a session is one call of liftNewBests */
-      const seen=new Map();list.forEach(r=>{const k=r.s.id||r.s;if(!seen.has(k))seen.set(k,{s:r.s,sets:[]});seen.get(k).sets.push(...r.sets)});
-      const sess=[...seen.values()];
-      sess.forEach(me=>{
-        /* «before»: the days before, plus the other sessions of this day (no copy when there are none) */
-        let bex=exact,btop=topW;
-        if(sess.length>1){const acc={top:topW,ex:Object.assign({},exact)};sess.forEach(o=>{if(o!==me)o.sets.forEach(x=>add(acc,x))});bex=acc.ex;btop=acc.top}
-        if(btop==null){return}                       // a first time is not a record
-        let n=0,myTop=null;me.sets.forEach(x=>{const w=x.w||0;if(myTop==null||gt(w,myTop))myTop=w});
-        if(myTop!=null&&gt(myTop,btop))n=1;
-        /* for each rep count done before or in this session: the heaviest for that many reps or more, before
-           against with this session — one walk down the rep counts, both sides at once. A count done only
-           now is held against the best for more reps before (audit TRK-10, as liftNewBests) */
-        const ms=me.sets.map(x=>[+x.reps,x.w||0]).sort((x,y)=>y[0]-x[0]),
-          ks=[...new Set(Object.keys(bex).map(Number).concat(ms.map(m=>m[0])))].sort((x,y)=>y-x);
-        let bm=null,mb=null,mi=0;
-        ks.forEach(k=>{if(bex[k]!=null&&(bm==null||gt(bex[k],bm)))bm=bex[k];
-          while(mi<ms.length&&ms[mi][0]>=k){if(mb==null||gt(ms[mi][1],mb))mb=ms[mi][1];mi++}
-          if(bm!=null&&mb!=null&&gt(mb,bm))n++});
-        if(n){const id=me.s.id;(out[id]=out[id]||[]).push({exId,n})}
-      });
-      sess.forEach(o=>o.sets.forEach(x=>{const w=x.w||0;if(topW==null||gt(w,topW))topW=w;if(exact[x.reps]==null||gt(w,exact[x.reps]))exact[x.reps]=w}));
-    });
-  });
-  return out;
-}
 /* One column: a week (by 'w') or a calendar month (by 'm'), a..b exclusive. */
 function trdRow(a,b,cur,mon,rec){
   const ss=ST.sessions.filter(s=>s.date>=a&&s.date<b), x=stimIn(a,b);
@@ -419,6 +371,7 @@ function viewProg(){
   const c=coach();
   /* The week in review: one row, a screen of its own behind it. */
   h+=weeklyOpenRow();
+  h+=recapEntry();
   h+=statsOpenRow();
   h+='<div class="sectitle">Аналіз</div>'+
      coachNotes(c,{empty:'<div class="card"><p class="muted sm" style="margin:0">Поки нема що сказати: мало даних.</p></div>'});

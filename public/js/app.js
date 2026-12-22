@@ -54,6 +54,11 @@ function viewFor(cur,ob){
     if(cur.screen==='cycle')return viewCycle(cur.params);       // the whole cycle (ui/screen-cycle.js)
     if(cur.screen==='weeklyArchive')return viewWeeklyArchive();
     if(cur.screen==='stats')return viewStats(cur.params);
+    /* the monthly recap (ui/screen-recap.js) */
+    if(cur.screen==='recap')return viewRecap(cur.params);
+    if(cur.screen==='recapList')return viewRecapList();
+    if(cur.screen==='recapNums')return viewRecapNums(cur.params);
+    if(cur.screen==='recapShare')return viewRecapShare(cur.params);
     if(cur.screen==='mesoDraft')return viewDraft();
     if(cur.screen==='planPrio')return viewPlanPrio(cur.params);   // priority muscles of a plan (ui/plan-prio-screen.js)
     if(cur.screen==='body')return viewBody();

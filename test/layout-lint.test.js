@@ -191,6 +191,8 @@ const SCREENS=[
   {id:'strategy',  go:"NAV=[{screen:'strategy'}]"},
   {id:'weekly',    go:"NAV=[{screen:'weekly'}]"},
   {id:'weeklyArchive',go:"NAV=[{screen:'weeklyArchive'}]"},
+  /* the monthly recap (Ivan, 22 Dec): each screen of the story, its numbers, past months, the picture's editor */
+  ...require('./recap-seed.js').SCREENS,
   {id:'mesoEdit',  go:"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}]"},
   {id:'mesoNew',   go:"NAV=[];openBuilder()"},
   {id:'lib',       go:"NAV=[{screen:'lib'}]"},

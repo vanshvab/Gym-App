@@ -3366,6 +3366,107 @@ nav.tabbar.tsc-on button.tsc-held{transform:scale(1.06)}
 .wkopen{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;text-align:left;margin-bottom:6px}
 .wkopen b{display:block}
 .wkopen small{display:block;color:var(--fg-3);font-size:var(--fs-sm)}
+.rcopen{padding:0!important;gap:0}
+.rcgo{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:64px;padding:var(--sp-3) 0 var(--sp-3) var(--sp-5);text-align:left}
+.rchide{flex:none;width:48px;height:64px;display:grid;place-items:center;color:var(--fg-2)}
+/* ---------- the monthly recap (ui/screen-recap.js) ----------
+   Ivan, 22 Dec: «Дуже красиво». A layer of its own over the page, like the search: a head, the words, the stage that
+   takes what is left, the foot. The tiles of the stage are placed in per cent, so one layout serves every phone. */
+.rcs{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);z-index:60;background:var(--bg);color:var(--fg);overflow:hidden;
+  display:flex;flex-direction:column;touch-action:none;user-select:none;-webkit-user-select:none;--a:var(--acc-train);
+  --rx:max(20px,env(safe-area-inset-left,0px));padding:max(14px,var(--topfree)) 0 max(20px,calc(env(safe-area-inset-bottom,0px) + 6px))}
+.rcs[data-a="food"]{--a:var(--acc-food)}.rcs[data-a="health"]{--a:var(--acc-health)}
+html:has(#view>.rcs),html:has(#view>.rcs) body{overflow:hidden}
+html:has(#view>.rcs) nav.tabbar,html:has(#view>.rcs) .wkbar{display:none}
+.rc-top{flex:none;padding:0 var(--rx)}
+.rc-seg{display:flex;gap:4px}
+.rc-seg i{flex:1;height:3px;border-radius:2px;background:var(--line-strong);transition:background-color .25s}
+.rc-seg i.on{background:var(--fg)}
+.rc-hd{display:flex;align-items:center;height:44px;margin-top:6px;font-size:var(--fs-md);font-weight:600}
+.rc-hd span{flex:1}
+.rc-x{position:relative;z-index:3;width:44px;height:44px;margin-right:-11px;display:grid;place-items:center;color:var(--fg-2)}
+/* the halves that step back and on, under everything that is itself a button */
+.rc-tap{position:absolute;top:0;bottom:0;z-index:1;-webkit-tap-highlight-color:transparent}
+.rc-tap.l{left:0;width:34%}.rc-tap.r{right:0;width:66%}
+.rc-tap:focus-visible{outline-offset:-4px}
+.rc-main{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 var(--rx)}
+.rc-main button{position:relative;z-index:2}
+.rc-text{flex:none;padding-top:clamp(0px,2vh,18px)}
+.rc-num{display:block;font:800 clamp(62px,10.9vh,92px)/1 var(--font-brand);letter-spacing:-.04em;margin-left:-3px;white-space:nowrap;font-variant-numeric:lining-nums}
+.rc-num.mid{font-size:clamp(52px,8.6vh,72px);line-height:1.18}
+.rc-num.word{font-size:clamp(34px,5.6vh,46px);line-height:1.5}
+.rc-num small{font-size:.42em;letter-spacing:-.02em;margin-left:8px;line-height:0}
+.rc-text h2{font:600 22px/28px var(--font-ui);letter-spacing:-.01em;margin:clamp(4px,1.1vh,10px) 0 0;text-wrap:balance}
+.rc-text p:not(.vh){font-size:var(--fs-md);line-height:21px;color:var(--fg-2);margin:6px 0 0}
+.rc-stage{flex:1;min-height:0;display:flex;flex-direction:column;padding:clamp(14px,3vh,28px) 0 clamp(12px,2.4vh,22px)}
+.rc-stage.cal,.rc-stage.cols,.rc-stage.line,.rc-stage.next{justify-content:flex-end}
+.rc-plot{position:relative;flex:1;min-height:0}
+.rc-stage.cal .rc-plot{max-height:430px}.rc-stage.cols .rc-plot{max-height:330px;margin-top:22px}.rc-stage.line .rc-plot{max-height:270px;margin:26px 0}
+.rc-stage.next .rc-plot{max-height:216px}.rc-stage.body{padding-bottom:var(--sp-2)}
+.rc-week{display:grid;grid-template-columns:repeat(7,1fr);column-gap:6px;margin-bottom:var(--sp-2);font-size:var(--fs-sm);line-height:18px;color:var(--fg-3);text-align:center;text-transform:lowercase}
+.rc-t{position:absolute;display:grid;place-items:center;border-radius:11px;background:var(--tile-2);transform-origin:0 0;font-style:normal}
+.rc-stage.cols .rc-t{border-radius:3px}.rc-stage.next .rc-t{border-radius:8px}.rc-t.sm{border-radius:3px}
+.rc-t.on{background:var(--a)}
+.rc-t.mix{background:color-mix(in srgb,var(--a) 30%,var(--tile-2))}
+.rc-t.dim{background:color-mix(in srgb,var(--a) 26%,var(--tile-2))}
+.rc-t.part{background:color-mix(in srgb,var(--a) 62%,var(--tile-2))}
+.rc-t.warn{background:var(--warn)}
+.rc-t.open{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.rc-t.ghost{opacity:0;border-radius:4px;background:var(--a)}
+.rc-t b{font-size:16px;font-weight:600;color:var(--fg-3)}
+.rc-t.on b{color:var(--bg)}.rc-t.mix b{color:var(--fg)}
+.rc-t u{position:absolute;left:calc(50% - 9px);bottom:6px;width:18px;height:4px;border-radius:2px;background:var(--bg)}
+.rc-t.open u{left:calc(50% - 12px);bottom:calc(50% - 3px);width:24px;height:6px;border-radius:3px;background:var(--a)}
+.rc-lab{position:absolute;transform:translateX(-50%);font-size:var(--fs-sm);line-height:16px;font-weight:700}
+.rc-axis{flex:none;position:relative;height:18px;margin-top:6px;font-size:var(--fs-sm);line-height:18px;color:var(--fg-3)}
+.rc-axis span{position:absolute;white-space:nowrap}.rc-axis .s{left:0}.rc-axis .m{transform:translateX(-50%)}.rc-axis .e{right:0}
+.rc-line{position:absolute;left:0;right:0;height:0;border-top:2px dashed var(--bg)}
+.rc-dot{position:absolute;width:4px;height:4px;margin:-2px;border-radius:1.2px;background:var(--fg-3);opacity:.55}
+.rc-end{position:absolute;font-size:var(--fs-md);font-weight:600;line-height:20px;white-space:nowrap}
+.rc-end.s{left:0}.rc-end.e{right:0}.rc-end.over{transform:translateY(-34px)}.rc-end.under{transform:translateY(14px)}
+.rc-body{position:absolute;inset:0;display:flex;justify-content:center;gap:6px}
+.rc-body svg{height:100%;width:auto;max-width:49%;display:block}
+.rc-bot{flex:none}
+.rc-sw{flex:none;position:relative;z-index:2;margin-top:clamp(8px,1.6vh,16px)}.rc-sw .k-seg{width:100%}
+.rc-stage.radar{padding:var(--sp-2) 0}
+.rc-radar{position:absolute;inset:0;display:grid;place-items:center;background:none;border:0;padding:0;box-shadow:none}
+.rc-radar .rdr{width:100%;height:100%;max-height:340px;display:block}
+.rc-key i.was{background:var(--fg-3)}.rc-key+.rc-l{margin-top:10px}
+.rc-top3{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-2);margin-top:var(--sp-2)}
+.rc-top3>div{border-radius:16px;padding:11px 12px;background:color-mix(in srgb,var(--a) 22%,var(--tile-2));min-width:0}
+.rc-top3 .t1{background:color-mix(in srgb,var(--a) 36%,var(--tile-2))}.rc-top3 .t2{background:color-mix(in srgb,var(--a) 29%,var(--tile-2))}
+.rc-top3 b{display:block;font:800 22px/26px var(--font-brand);letter-spacing:-.03em}
+.rc-top3 span{display:block;font-size:var(--fs-sm);line-height:16px;margin-top:3px}
+.rc-l{font-size:var(--fs-sm);line-height:18px;color:var(--fg-2)}
+.rc-l.strong{font-size:var(--fs-md);font-weight:600;color:var(--fg);margin-bottom:var(--sp-3)}
+.rc-two+.rc-l{margin-top:10px}
+.rc-key{display:flex;gap:18px;font-size:var(--fs-sm);color:var(--fg-2)}
+.rc-key span{display:flex;gap:7px;align-items:center}
+.rc-key i{width:14px;height:14px;border-radius:4px;background:var(--a)}
+.rc-key i.mix{background:color-mix(in srgb,var(--a) 30%,var(--tile-2))}.rc-key i.warn{background:var(--warn)}
+.rc-key.big{font-size:var(--fs-md);color:var(--fg)}
+.rc-row{display:flex;align-items:center;gap:10px;min-height:52px;border-top:1px solid var(--line)}
+.rc-row:first-child,.rc-l+.rc-row{border-top:0}
+.rc-row .g{flex:1;min-width:0;font-size:var(--fs-md);font-weight:500;line-height:19px;letter-spacing:-.01em}
+.rc-row .g small{display:block;color:var(--fg-2);font-size:var(--fs-sm);font-weight:400}
+.rc-row .v{flex:none;font-size:var(--fs-md);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.rc-row .v span{color:var(--fg-2);font-weight:500}
+.rc-row.mus{min-height:48px}.rc-row.mus .g{flex:0 0 112px}.rc-row.mus .k{flex:1;min-width:0}.rc-row.mus .v{min-width:58px}
+.rc-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rc-two>div{background:var(--tile);border-radius:18px;padding:13px 15px}
+.rc-two span{display:block;font-size:var(--fs-sm);color:var(--fg-2)}
+.rc-two b{display:block;font-size:24px;line-height:30px;font-weight:700;margin-top:3px}
+.rc-two em{font-style:normal;font-size:var(--fs-sm);color:var(--fg-2)}
+.rc-bot>.k-btn{width:100%;margin-bottom:10px}
+.rc-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rc-acts .k-btn{padding:0 var(--sp-3)}
+.rc-done{display:flex;align-items:center;justify-content:space-between;min-height:var(--tap);margin-bottom:10px;font-size:var(--fs-md);font-weight:600}
+.rc-done span{display:flex;align-items:center;gap:8px}
+.rc-fig{display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:var(--sp-5) var(--sp-4)}
+.rc-fig .rc-in b{display:block;font:800 34px/42px var(--font-brand);letter-spacing:-.03em}
+.rc-fig .rc-in span{font-size:var(--fs-sm);color:var(--fg-2)}
+/* an iPhone SE: the same screens with less air */
+@media (max-height:700px){.rc-row{min-height:46px}.rc-row.mus{min-height:38px}.rc-t b{font-size:14px}.rc-two>div{padding:10px 14px}.rc-stage.cols .rc-plot{margin-top:18px}}
 .dflag{padding:10px 0}
 .dflag+.dflag{border-top:1px solid var(--line)}
 .dflag small{display:block;color:var(--fg-3);font-size:var(--fs-sm);margin-top:2px}
@@ -5402,6 +5503,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/prog.js"></script>
 <script src="js/data/strings/rcv.js"></script>
 <script src="js/data/strings/ready.js"></script>
+<script src="js/data/strings/recap.js"></script>
 <script src="js/data/strings/sedit.js"></script>
 <script src="js/data/strings/share.js"></script>
 <script src="js/data/strings/smode.js"></script>
@@ -5500,6 +5602,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/month.js"></script>
 <script src="js/domain/draft.js"></script>
 <script src="js/domain/recovery.js"></script>
+<script src="js/domain/recap.js"></script>
 <script src="js/domain/deload.js"></script>
 <script src="js/domain/deload-signal.js"></script>
 <script src="js/domain/plan-peak.js"></script>
@@ -5610,6 +5713,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-progress.js"></script>
 <script src="js/ui/screen-swap.js"></script>
 <script src="js/ui/screen-weekly.js"></script>
+<script src="js/ui/screen-recap.js"></script>
 <script src="js/ui/screen-stats.js"></script>
 <script src="js/ui/screen-bphoto.js"></script>
 <script src="js/ui/screen-bfai.js"></script>
