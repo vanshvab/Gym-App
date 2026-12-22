@@ -87,14 +87,18 @@ Ivan, 21 Dec, on the three brain ideas (spec `docs/redesign/brain-ideas-2026-12-
 
 ### Open
 
-- **A's screens** wait for nutrition's Suggested changes card (not on main on 21 Dec): the 'strength' kind in
-  `suggList` and the one pointer line on Sport. `cutStrength()` returns `{lifts, down, up, main, pace, preset,
-  next, quiet, start, days}`; `next` is the slower preset (fast → rec → slow) or null when quiet (deload, or
-  2 of the last 3 session nights flagged by `nightOf`).
+- **A on Food** — wired into Suggested changes (kind 'strength'): `cutSlowOffer` / `cutSlowApply` /
+  `cutSlowNotNow` in `domain/learn-cut.js`, the card `cutSlowCard` + (i) `cutSlowInfo` in `ui/screen-learn.js`
+  (suggOne hands the kind over; 3 hook lines in nutrition.js's suggList/suggApply/suggNotNow). Apply = `rampStart`
+  + `startPhase` (same cut, slower preset) + `phaseNote('cutSlowApply…')`; `food.suggNoStr` = 'day' (Not now, a
+  week) or 'day|preset' (applied, quiet PACE_DAYS = 21). The diet-break rung stays nutrition's break card.
+  Visual not yet approved by Ivan: screenshots in the PR report. Still open: planReview's strain reading
+  cutStrength, and the one pointer line on Sport.
 - The night fold of В is tested with `nightOffer` stubbed, not with a real 8-session proof.
 - Б's variants 3–4 (the 8-week conclusion card) are not built.
 
 ### Commits
 
 - PR #293 — Б and В (Sport day card, Start question, budget sheet), merged as c26bcf811.
-- This PR — A's domain (`learn-cut.js`, S146) and this file.
+- A's domain (`learn-cut.js`, S146), merged as 6c27a1894 (#294).
+- A on Food's Suggested changes — this PR (`test/cut-strength-sugg.test.js`).
