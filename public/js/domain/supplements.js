@@ -31,7 +31,7 @@ const SUPPS=[
    why:'supp.cat.cafWhy',   // says why 200 mg beside the studies' 3–6 mg/kg (audit N13)
    tip:'За 45 хвилин до тренування. Не пізніше ніж за 8 годин до сну — інакше платиш сном.'},
   {id:'citrulline',g:'train', n:'Цитрулін малат',     dose:'6–8 г',      at:'pre',  pre:60, days:'train', effect:'acute', on:'train',
-   why:'Невеликий, але повторюваний ефект: на 1–2 повтори більше в підходах до відмови й менше крепатури.',
+   why:'supp.cat.citrWhy',
    tip:'За годину до тренування, лише в дні тренувань.'},
   {id:'betaalanine',g:'train',n:'Бета-аланін',        dose:'3,2–6,4 г',  at:'meal', days:'all',   effect:'chronic', on:'train',
    why:'Накопичується тижнями й допомагає в підходах на 1–4 хвилини — висока кількість повторів, короткий відпочинок. Поколювання шкіри — нормально.',
@@ -40,7 +40,7 @@ const SUPPS=[
    why:'Узимку на півночі майже в усіх нестача. Нестача — це слабкість, гірший імунітет і настрій; добавка прибирає саме нестачу, понад норму не дає нічого.',
    tip:'Зранку з їжею, де є жир. Ідеально — перевірити рівень у крові.'},
   {id:'omega3',    g:'health',n:'Омега-3',            dose:'1–3 г EPA+DHA', at:'meal', days:'all', effect:'chronic', on:'recovery',
-   why:'Серце, суглоби, трохи менше крепатури. Рахується EPA+DHA, а не «риб’ячий жир» на етикетці.',
+   why:'supp.cat.omegaWhy',
    tip:'З їжею — менше відрижки й краще засвоюється.'},
   {id:'magnesium', g:'sleep', n:'Магній (гліцинат)',  dose:'supp.cat.mgDose', at:'bed',  days:'all',   effect:'acute', on:'sleep',
    why:'Нестача часта в тих, хто багато потіє. У декого помітно покращує сон.',
@@ -628,7 +628,7 @@ const SUPP_METRICS=[
   {k:'sleep',   n:'Сон',          unit:'з 5', fn:d=>{const v=sleepAfter(d);return v==null?null:v+1}, better:1},
   {k:'energy',  n:'Енергія',      unit:'з 5', fn:d=>{const v=energyOn(d);return v==null?null:v+1},   better:1},
   {k:'train',   n:'Тренування',   unit:'%',   fn:progressOn, better:1},
-  {k:'recovery',n:'Крепатура',    unit:'з 3', fn:soreOn,     better:-1}
+  {k:'recovery',n:'supp.cat.sore', unit:'з 3', fn:soreOn,     better:-1}
 ];
 function suppPattern(id,days){
   const d=suppDef(id); if(!d)return null;
@@ -655,7 +655,7 @@ function suppPattern(id,days){
     const a=avgOf(A,m.fn), b=avgOf(B,m.fn);
     const enough=a.n>=SUPP_MIN&&b.n>=SUPP_MIN&&(d.effect==='acute'||A.length>=21);
     const diff=a.m!=null&&b.m!=null?a.m-b.m:null;
-    res.metrics.push({k:m.k,name:m.n,unit:m.unit,with:a,without:b,enough,diff,
+    res.metrics.push({k:m.k,name:suppTx(m.n),unit:m.unit,with:a,without:b,enough,diff,
       good:diff==null||Math.abs(diff)<0.05?null:(diff*m.better>0),main:m.k===d.on||(d.on==='recovery'&&m.k==='recovery')});
   });
   /* Weight: only over weeks, and only for the long-acting — a single day

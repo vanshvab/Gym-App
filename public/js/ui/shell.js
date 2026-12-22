@@ -105,9 +105,10 @@ function toastFit(el){
   const bars=document.querySelectorAll('.k-bar,#wkbar,#fselbar');
   /* The screen's bottom, not the window's: iOS can hand a short window back for a moment (kit.js vvFloor). */
   const floor=typeof vvFloor==='function'?vvFloor():window.innerHeight;
-  let top=floor;
+  let top=floor; el.style.bottom='';
   bars.forEach(function(b){
     const r=b.getBoundingClientRect();
+    if(b.id==='wkbar'&&r.bottom<=el.offsetTop)return;   // the folded tab, moved up its edge: nothing to stand on
     if(r.height>0&&r.top<floor&&r.bottom>0)top=Math.min(top,r.top);
   });
   el.style.bottom=top<floor?(window.innerHeight-top+12)+'px':'';

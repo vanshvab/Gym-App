@@ -134,6 +134,26 @@ const at=(p,iso)=>p.clock.setFixedTime(new Date(iso));
     await a.close();
   }
 
+  /* Where the row stands (Ivan, 22 Dec: «перед кожною вправою, там, де застосовується якийсь новий м'яз… Ти не повинен
+     робити його в один блок»). Push A of the push/pull/legs plan, a second week: dumbbell bench (chest), dumbbell press
+     (front delt), cable fly (chest again), lateral raise (side delt), triceps extension. By hand: a row before the
+     first, second, fourth and fifth movement, and none before the fly, whose muscle was asked for the bench. */
+  {
+    const a=await boot({lang:'uk',seed:'none',clock:'2026-12-07T18:00:00',state:"activateMeso(programMeso('ppl6',null,6));"});
+    const p=a.page;
+    await a.value(TRAIN(0));
+    await at(p,'2026-12-14T18:00:00');
+    await a.value("(beginDay(ST.mesos.find(x=>x.active),0,2),openLog(),1)");await p.waitForTimeout(150);
+    must(JSON.stringify(await a.value("ST.draft.entries.map(e=>e.exId)"))===JSON.stringify(['s_dumbbell_bench_press','s_seated_dumbbell_press','s_cable_fly','s_cable_lateral_raise','s_overhead_cable_extension']),'Push A holds other movements now: work the order out again by hand');
+    const order="[...document.querySelectorAll('.sorerow,.exhead')].map(e=>e.classList.contains('sorerow')?'? '+e.getAttribute('data-sore'):ST.draft.entries[+e.getAttribute('data-ei')].exId)";
+    const want=['? chest','s_dumbbell_bench_press','? fdelt','s_seated_dumbbell_press','s_cable_fly','? sdelt','s_cable_lateral_raise','? triceps','s_overhead_cable_extension'];
+    is(await a.value(order),want,'each muscle is asked once, right before the first movement that trains it, not all together at the top');
+    await a.value("(soreLogSet('chest:3'),soreLogSet('sdelt:1'),1)");
+    is(await a.value(order),want,'and the rows stay where they are once answered');
+    is(await a.value("[...document.querySelectorAll('.sorerow')].every(r=>r.nextElementSibling&&r.nextElementSibling.matches('section.exblock'))"),true,'every row stands directly above its movement');
+    await a.close();
+  }
+
   /* Pain is not soreness: the squat holds last time's weight and says why. */
   {
     const a=await boot({lang:'uk',seed:'lifter'});

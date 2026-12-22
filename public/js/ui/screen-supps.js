@@ -663,7 +663,7 @@ function suppPatterns(){
     researchPool(x.id).then(function(r){
       const el=$('#pool_'+x.id.replace(/[^a-z0-9_]/gi,'')); if(!el)return;
       if(!r||!r.enough){el.innerHTML=tr('<span>'+esc(tr('Інші користувачі: поки замало людей з цією позначкою (треба від 30).'))+'</span>');return}
-      const nm={sleep:'Сон',energy:'Енергія',train:'Тренування',recovery:'Крепатура',weight:'Вага'};
+      const nm={sleep:'Сон',energy:'Енергія',train:'Тренування',recovery:t('supp.cat.sore'),weight:'Вага'};
       let g='<span>'+esc(tr('У людей, що позначали це'))+' · '+r.people+'</span><div class="spgrid"><span></span><span>'+esc(tr('З ним'))+'</span><span>'+esc(tr('Без нього'))+'</span><span>n</span>';
       Object.keys(r.metrics).forEach(function(k){const m=r.metrics[k];
         g+='<b>'+esc(tr(nm[k]||k))+'</b><span class="num">'+fmtFix(m.w,k==='weight'?2:1)+'</span><span class="num">'+fmtFix(m.o,k==='weight'?2:1)+'</span><span class="num">'+m.n+'</span>'});
