@@ -15,6 +15,12 @@ strings('prio',{
   totalNow:  {en:{one:'{n} day a week. Sets in all: {a}.', other:'{n} days a week. Sets in all: {a}.'},
               uk:{one:'{n} день на тиждень. Сетів разом: {a}.', few:'{n} дні на тиждень. Сетів разом: {a}.',
                   many:'{n} днів на тиждень. Сетів разом: {a}.', other:'{n} дня на тиждень. Сетів разом: {a}.'}},
+  /* a day of the plan takes more minutes (domain/session-time.js) */
+  longer:    ['Some workouts get longer, by up to about {n} min.', 'Деякі тренування стануть довшими, щонайбільше приблизно на {n} хв.'],
+  /* the volume advice of a held muscle: the charts, the zones, the radar */
+  advHeld:   ['Holding while your priority muscles grow. No need to add sets.', 'Тримає форму, поки ростуть пріоритетні м’язи. Додавати сети не треба.'],
+  /* the weekly report: next week's sets for a held muscle under its maintenance */
+  weekHold:  ['Sets a week · this week {v}, maintenance {n}', 'Сетів на тиждень · цього тижня {v}, підтримка {n}'],
   /* why a muscle cannot join the ones already ticked */
   whyMax:    ['Three is the most. Untick one to pick another.', 'Не більше трьох. Зніми одну позначку, щоб обрати інший.'],
   whyDays:   {en:{one:'Does not fit {n} day a week', other:'Does not fit {n} days a week'},

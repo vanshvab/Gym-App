@@ -118,6 +118,19 @@ const EX_ART={
      they keep the bodyweight drawing, a body on the floor. */
   s_downward_dog:'yoga', s_high_knees:'run-sprint', s_high_knee_skips:'run-sprint', s_jumping_jack:'stretching-2'
 };
+/* The cardio machines and the other work that names no muscle: the mannequin doing it, its working muscles violet
+   (Ivan, 22 Dec: «велотренажер і багато інших приколясів не намальовані, їх треба намалювати», then of these pictures
+   «давай поки що запустимо то, що є»). Files: public/img/eq/cardio/<name>.webp and <name>-l.webp for the light theme, 192 px, which the service worker keeps
+   with the equipment. The glyph of EX_ART lies under each: it shows while the picture loads and stays if it never comes. */
+const EX_FIG={
+  s_treadmill:'treadmill', s_stationary_bike:'bike', s_assault_bike:'airbike', s_elliptical:'elliptical',
+  s_rowing_machine:'row', s_stair_climber:'stairs', s_ski_erg:'skierg', s_jump_rope:'jumprope', s_battle_ropes:'ropes',
+  s_swimming:'swim', s_mobility:'yoga', s_walk:'walk', s_running:'run'
+};
+/* Pictures that have loaded once: a redraw puts them straight in, with no frame of the glyph between. */
+const EX_FIG_IN={};
+function exFigIn(img,k){EX_FIG_IN[k]=1;img.parentNode.classList.add('in')}
+function exFigKey(e){return e&&Object.prototype.hasOwnProperty.call(EX_FIG,e.id)?EX_FIG[e.id]:''}
 function exArtKey(e){
   const k=e&&EX_ART[e.id];
   return k&&typeof EX_ICON!=='undefined'&&EX_ICON[k]?k:'';
@@ -130,14 +143,29 @@ function exArtKey(e){
    together, so it is a let. */
 let EX_THUMB_PHOTO=false;
 function exPic(e,size,o){
+  /* A movement known only by its name (a friend's post, an old import) is looked up by it before anything is drawn. */
+  if(e&&!e.id&&e.name&&!musIconKey(e))e=exByNameFig(e);
   const s=size||30, k=musIconKey(e), label=k&&typeof mn==='function'?mn(k):'';
   /* What stands for the movement when there is no photo: its muscle on the
      mannequin, framed close; the equipment only for a movement that names no
      muscle. Ivan, on the list: every row showed the same small dumbbell and
      told him nothing. */
   const ik=k?'':exArtKey(e);
-  const fig=k?'<i class="exart mtfig">'+musThumb(e)+'</i>':'<i class="exart">'+(ik?exIconUse(ik):eqUse(e&&e.eq&&EQ_ART[e.eq]?e.eq:'other'))+'</i>';
+  const plate=bodyPlaceOn(o&&o.place);
+  const fig=k?(plate?bplOr('thumb','<i class="exart mtfig">'+musThumb(e)+'</i>',()=>bplThumb(e)):'<i class="exart mtfig">'+musThumb(e)+'</i>'):
+    /* No muscle and no picture of its own: the body, unlit — never the "other equipment" ball (Ivan, 22 Dec:
+       «Там якийсь глобус стоїть. Чому там немає іконки?»). */
+    !ik&&plate&&exNoFig(e)?bplOr('thumb','<i class="exart mtfig">'+musThumb(null)+'</i>',()=>bplThumb(null)):'<i class="exart">'+(ik?exIconUse(ik):eqUse(e&&e.eq&&EQ_ART[e.eq]?e.eq:'other'))+'</i>';
   const box=(cls,inner)=>'<span class="exthumb '+cls+'" role="img" aria-label="'+esc(label)+'" style="width:'+s+'px;height:'+s+'px">'+inner+'</span>';
+  /* Two pictures in one tile, the page's theme shows one (.pic-dk / .pic-lt, index.html): the dark one as drawn, the
+     light one cut out on the light grey tile (Ivan, 22 Dec: «фон… за цим манекеном має бути світлішим»). */
+  const fk=k?'':exFigKey(e);
+  if(fk){
+    const pic=(cls,f)=>{const had=EX_FIG_IN[f];
+      return'<img class="'+cls+'" src="/img/eq/cardio/'+f+'.webp" alt="" width="'+s+'" height="'+s+'"'+(had?' decoding="sync"':' loading="lazy" decoding="async"')+
+        ' onload="exFigIn(this,\''+f+'\')" onerror="this.parentNode.classList.remove(\'in\');this.remove()">'};
+    return box('ph fg'+(EX_FIG_IN[fk]||EX_FIG_IN[fk+'-l']?' in':''),fig+pic('pic-dk',fk)+pic('pic-lt',fk+'-l'));
+  }
   /* A list of movements (o.fig) reads by muscle, so it shows the mannequin.
      With EX_THUMB_PHOTO on (off since 15 Dec), elsewhere — the logger, a swap,
      a session — the photo of a real person when there is one and it has loaded; the mannequin while it loads, for
@@ -149,7 +177,24 @@ function exPic(e,size,o){
      (Ivan, 7 Dec, the logger: "everything mixed"). The photo is also lifted
      above it while it loads. A photo that never comes leaves the mannequin. */
   if(ph)return box('ph'+(k?' mt':''),fig+'<img src="'+EXIMG_BASE+ph+'/1.jpg" alt="" loading="lazy" decoding="async" onload="this.parentNode.classList.add(\'in\')" onerror="this.remove()">');
-  return box(k?'mt':'eq',fig);
+  return box(k||(plate&&!ik&&exNoFig(e))?'mt':'eq',fig);
+}
+/* A movement that names no muscle and has no picture of its own (a glyph in EX_ART, a figure of its own). */
+const exNoFig=e=>!exArtKey(e);
+/* The muscles of a movement we hold only by name, from the matcher every import uses (data/ex-match.js). An exact
+   match gives its own; from the merely similar ones, only what all of the three nearest agree on — a guess is drawn
+   when it cannot be the wrong muscle, otherwise the body stays unlit. Each name is looked up once. */
+const EX_NAMEFIG={};
+function exByNameFig(e){
+  const n=String(e.name);
+  if(!hasOwn(EX_NAMEFIG,n)){
+    let r=null; const m=typeof matchExercise==='function'?matchExercise(n):null;
+    if(m&&m.ex)r=m.ex;
+    else if(m&&m.cands.length>1){const c=m.cands.slice(0,3), k=musIconKey(c[0]); if(k&&c.every(x=>musIconKey(x)===k))r={pri:[k],sec:[]}}
+    EX_NAMEFIG[n]=r;
+  }
+  const r=EX_NAMEFIG[n];
+  return r?{name:n,id:r.id,pri:r.pri||[],sec:r.sec||[]}:e;
 }
 /* ---------- the mannequin in a row ----------
    Sixty to five hundred rows each drawing the body map (hundreds of paths)
@@ -202,7 +247,7 @@ function mtFrame(k){
   return MT_FRAME[key]={side:side,low:low,vb:Math.round(cx-d/2)+' '+Math.round(cy-d/2)+' '+Math.round(d)+' '+Math.round(d)};
 }
 function musThumb(e){
-  const id=mtSprite(), k=musIconKey(e), f=mtFrame(k), side=f.side;
+  const id=mtSprite(), k=e?musIconKey(e):'', f=mtFrame(k||'chest'), side=f.side; e=e||{};
   const u=(g,paint)=>'<use href="#'+id+'-'+g+'" fill="'+paint+'"/>';
   const has=g=>!domReady()||!!document.getElementById(id+'-'+g);
   let h=u('s'+side,'var(--bm-sil)')+u('a'+side,'var(--bm-base)');
@@ -223,9 +268,7 @@ function musThumb(e){
 const MI_FIGS={};
 /* Which side shows more of these muscles. Counted through bodyGroups(), which
    knows that one drawn layer can serve two groups (the rear deltoid shape is
-   rdelt and sdelt, the glute shape glutes and abduct); bodyBestSide() looks a
-   layer up as if it served one, so a rear delt or a glute alone opened on the
-   front with nothing lit. */
+   rdelt and sdelt, the glute shape glutes and abduct). */
 function miSide(fig,w){
   let f=0,b=0;
   ['f','b'].forEach(function(side){
@@ -236,7 +279,8 @@ function miSide(fig,w){
   });
   return b>f?'b':'f';
 }
-function musFigure(keys){
+function musFigure(keys,part){
+  if(part&&bodyPlaceOn('filter'))return bplOr('part',musFigure(keys),()=>bplPart(part));
   const fig=bodyData(), id=(fig===BODY_FEMALE?'f':'m')+':'+keys.join(',');
   if(MI_FIGS[id])return MI_FIGS[id];
   const w={}; keys.forEach(k=>{w[k]=1});
@@ -247,7 +291,8 @@ function musFigure(keys){
    the triceps. A square around what is lit, half as wide again, never closer
    than a third of the body's height, so the arm or the leg it belongs to is
    still in the picture. */
-function musFigureNear(keys){
+function musFigureNear(keys,part){
+  if(part&&bodyPlaceOn('filter'))return bplOr('part',musFigureNear(keys),()=>bplPart(part));
   const fig=bodyData(), id=(fig===BODY_FEMALE?'f':'m')+':near:'+keys.join(',');
   if(MI_FIGS[id])return MI_FIGS[id];
   const w={}; keys.forEach(k=>{w[k]=1});
@@ -369,3 +414,17 @@ function eqUse(k){
 function eqArt(k){
   return '<svg viewBox="0 0 88 64" aria-hidden="true">'+(EQ_ART[k]||EQ_ART.other)+'</svg>';
 }
+
+/* A station (domain/stations.js) as a picture: a thing of the gym in satin graphite with one violet part (Ivan, 22 Dec,
+   of all 69: «Да, публікуємо всі»). Two files, one per theme (.pic-dk / .pic-lt, index.html): public/img/eq/gym/<id>.webp
+   and <id>-l.webp, 160 px, cut out, kept by the service worker with the rest of /img/eq/. The name stands beside it, so
+   it says nothing to a screen reader; one that does not arrive takes its tile away. */
+function stationPic(id){
+  return'<span class="stpic">'+['','-l'].map(x=>'<img class="pic-'+(x?'lt':'dk')+'" src="/img/eq/gym/'+id+x+'.webp" alt="" width="44" height="44" loading="lazy" decoding="async" onerror="this.parentNode.remove()">').join('')+'</span>';
+}
+/* The equipment filter's tiles: the class or the group as one station that stands for it. A loose plate and a push-up for "no
+   equipment" are pictures of their own (Ivan, 22 Dec: «Підтверджую»); so are the mat, chair, towel and backpack of a home,
+   which no station names yet. */
+const EQ_STATION={all:'rack',free:'fixedbar',barbell:'barbell',dumbbell:'dumbbell',kettlebell:'kettlebell',
+  machine:'chestpress',cable:'cable',smith:'smith',band:'bands',other:'medball',plate:'plate',own:'bodyweight',bodyweight:'bodyweight'};
+const eqFilterPic=k=>EQ_STATION[k]?stationPic(EQ_STATION[k]):eqArt(k);

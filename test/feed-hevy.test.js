@@ -51,7 +51,7 @@ function cards(){
       head:!!c.querySelector('.fhead .fava')&&!!c.querySelector('.fhead .fname')&&!!c.querySelector('.fhead .fwhen'),
       menu:!!c.querySelector('.fhead [aria-label]'),
       cols:[...c.querySelectorAll('.fcol')].map(x=>{const s=x.children[0],b=x.children[1];return{over:box(s).b<=box(b).t+0.5,label:s.textContent}}),
-      rows:[...c.querySelectorAll('.fexr')].map(x=>({fig:!!x.querySelector('.exthumb .mtfig'),text:x.textContent.trim()})),
+      rows:[...c.querySelectorAll('.fexr')].map(x=>({fig:!!x.querySelector('.exthumb .mtfig,.exthumb .bpl-t'),text:x.textContent.trim()})),
       more:(c.querySelector('.fmore')||{}).textContent||'',
       count:(c.querySelector('.fcount')||{}).textContent||'',
       acts:[...c.querySelectorAll('.ffoot .fact')].map(b=>b.getAttribute('aria-label')),

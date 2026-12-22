@@ -1,5 +1,26 @@
 # Sport screens — handoff
 
+## State (22 Dec): every sport has its colour and its mannequin
+
+- Colours (PR #360): `--mode-*` tokens, read only through `ui/sport-hue.js` (`sportFamily`, `sportAttr`, `sportIn`,
+  `sportPic`). Classic keeps its look. `sportIn()` is one box: never wrap a whole tab in it, the wide-screen columns
+  (`deskCols`) and the page transition need a tab's own blocks. That broke Statistics on 1440 px once.
+- Pictures: 26 mannequins, `public/img/sport/<id>.webp` for dark and `light/<id>.webp`, transparent, for light. Ivan:
+  «давай поки що запустимо то, що є», then «перше для світлого фона… а то, що зараз для чорного фону». Not taken: a
+  lighter figure on dark, and tile grounds 2 (mid-grey) and 3 (tinted).
+- The light tile is one rule for every picture set: `.pic-dk`, `.pic-lt`, `--pic-tile` in `index.html`. The figures'
+  contrast against it is 3.4:1 or more (`test/sport-pictures.test.js`).
+- A snowboard day keeps its emoji: there is no snowboarder.
+- Sport's switch shows three sports whole and at most the edge of a fourth (Ivan: «щоб було 3 чи 4 видно, не більше»):
+  `uiSeg({fit:true})`, `segFit()` in kit.js finds one padding for all, so the gaps stay even; long names stand on two
+  lines. Statistics' switch is not changed: his words were about Sport, ask before moving it there.
+- The triathlon card has the three sports' icons and the gym's twelve weeks (Time, Volume, Sets) are violet: Ivan's yes
+  of 22 Dec to the picture, its own PR. The other gym charts of Statistics keep the area's blue; he has not been asked.
+- One activity's figures are never cut (`test/activity-sheet-fits.test.js`).
+
+Open:
+- The rule "every sport has one colour" is not in `CLAUDE.md`; it waits for Ivan's own word.
+
 ## State (15 Dec): Trend is T1
 
 Ivan picked T1 on 15 Dec («Т1. Але це всі тренди? Ми мали більше данних. Більше візуалу. Хіба ні?») after two rounds

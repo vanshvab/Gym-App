@@ -56,7 +56,10 @@ function wizReady(s){
   if(s.k==='preset')return!!SW.preset;
   return true;
 }
-function wizPick(k,v){SW[k]=v;if(k==='kind')SW.preset='';wizDraw();setTimeout(function(){wizGo(1)},160)}
+function wizPick(k,v){
+  /* A deficit waits for the date of birth (ui/screen-age.js); the wizard then goes on where it was. */
+  if(k==='kind'&&ageCutAsk(v,function(){wizPick(k,v)}))return;
+  SW[k]=v;if(k==='kind')SW.preset='';wizDraw();setTimeout(function(){wizGo(1)},160)}
 
 function wizDraw(){
   const st=wizSteps(), s=st[SW.i], pct=Math.round(SW.i/(st.length-1)*100);
@@ -139,7 +142,7 @@ function wizCalc(){
       '<select onchange="SW.meals=+this.value">'+
       [3,4,5,6].map(function(n){return'<option'+(+SW.meals===n?' selected':'')+'>'+n+'</option>'}).join('')+
       '</select></label></div>'+
-    '<p class="tiny muted" style="margin:10px 0 0">Відсоток жиру — твоя оцінка: з фото, дзеркала чи заміру. Застосунок його не вгадує. Від нього залежать нижня межа калорій і білок на сушці, а на масі — момент, коли час зупинитись.</p>';
+    '<p class="tiny muted" style="margin:10px 0 0">'+esc(t('food.phBfNote'))+'</p>';
 }
 /* Пауза перед результатом. Це не театр: startPhase, setBodyFat і retarget
    виконуються саме тут, а кадр дає шторці перемалюватись до того, як

@@ -150,7 +150,7 @@ strings('admin',{
   lMeasure:   ['Measurements', 'Заміри'],
   lActs:      ['Activities', 'Активності'],
   lWater:     ['Water days', 'Дні з водою'],
-  lSore:      ['Soreness answers', 'Відповіді про біль'],
+  lSore:      ['Soreness answers', 'Відповіді про кріпатуру'],
   span:       ['{a} – {b}', '{a} – {b}'],
   dLatest:    ['Latest workouts', 'Останні тренування'],
   sets:       {en:{one:'{n} set',other:'{n} sets'},uk:{one:'{n} підхід',few:'{n} підходи',many:'{n} підходів',other:'{n} підходу'}},

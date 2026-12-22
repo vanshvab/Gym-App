@@ -178,6 +178,11 @@ function statsSeriesNote(s){
   const done=s.buckets.filter(b=>!b.partial).slice(-4);
   if(done.length<4||done.some(b=>b.val[k]==null))return null;
   const mean=Math.round(sum(done.map(b=>b.val[k]))/4*10)/10;
+  const h=holdSets(ST.mesos.find(x=>x.active),k);   // held while the priority muscles grow: not "add sets"
+  if(h!=null&&mean>=h&&mean<L.mev)return{k:'prio.advHeld',p:{}};
+  /* under MEV because the sets were easy (S230): harder ones, not more, as the volume card says */
+  const all=mean<L.mev?Math.round(sum(done.map(b=>volumeOf(statsSessions(b.from,b.to),true).dir[k]||0))/4*10)/10:0;
+  if(all-mean>=1)return{k:'stats.noteEasy',p:{v:mean,all:all,mev:L.mev}};
   const key=mean<L.mev?'stats.noteUnder':(mean>L.mrv?'stats.noteOver':'stats.noteIn');
   return{k:key,p:{v:mean,mev:L.mev,mrv:L.mrv}};
 }

@@ -88,6 +88,7 @@ function weeklyFacts(from){
   f.food=weeklyFood(from,to);
   f.foodLog=weeklyFoodLog(from,to);
   f.volume=weeklyVolume(sess,m);
+  f.easy=weeklyEasy(sess,f.volume);
   /* The same sets as f.volume, kept as a weekly figure per muscle with the
      indirect half-sets beside them, for the distribution radar (ui/radar.js
      and domain/distribution.js). One week, so `weeks` is 1. */
@@ -178,9 +179,20 @@ function weeklyVolume(sess,m){
   Object.keys(MUS).forEach(k=>{
     const L=lm(k); if(!L||L.opt||!(L.mev>0))return;
     const n=v[k]||0; if(!n&&!(plan[k]>0))return;
-    out.push({m:k,v:n,mev:L.mev,mrv:L.mrv});
+    /* hold: a muscle held while the priority muscles grow (meso.js holdSets) and its
+       maintenance sets; the field is there only then. */
+    const h=holdSets(m,k);
+    out.push(Object.assign({m:k,v:n,mev:L.mev,mrv:L.mrv},h==null?{}:{hold:h}));
   });
   return out;
+}
+/* The fewest sets the muscle is asked for: its MEV, or its maintenance while it is held. */
+const weeklyNeed=x=>x.hold==null?x.mev:x.hold;
+/* The muscles under MEV (a held one: under its maintenance) because their sets were easy: a set or more was taken
+   off the count (S230). What they lack is harder sets, not more of the same. */
+function weeklyEasy(sess,volume){
+  const all=volumeOf(sess,true).dir;
+  return volume.filter(x=>x.v<weeklyNeed(x)&&(all[x.m]||0)-x.v>=1).map(x=>x.m);
 }
 /* A lift's verdict is liftTrend's. A row without one (an older stored
    report) has only its two numbers: the step alone, no agreement check. */
@@ -269,9 +281,11 @@ function weeklyDecisions(f){
      because the plan is thin: adding sets would answer the wrong question
      (audit U10: "+2 sets" for 8 muscles after a week with nothing logged). */
   if(w&&f.volume&&f.sessions&&f.sessions.done>0){
+    /* Easy sets first get harder (weeklyEasy): no sets are proposed there. */
+    const easy=f.easy||[];
     const before=plannedDirect(m,w);
     [['setsDown',f.volume.filter(x=>x.v>x.mrv),x=>x.v-x.mrv],
-     ['setsUp',f.volume.filter(x=>x.v<x.mev),x=>Math.min(x.mev-x.v,2)]].forEach(([kind,list,gap])=>{
+     ['setsUp',f.volume.filter(x=>x.v<weeklyNeed(x)&&easy.indexOf(x.m)<0),x=>Math.min(weeklyNeed(x)-x.v,2)]].forEach(([kind,list,gap])=>{
       const want=list.filter(x=>weeklySlotsOf(m,x.m).length).sort((a,b)=>gap(b)-gap(a)||a.m.localeCompare(b.m))
         .map(x=>({m:x.m,n:Math.max(1,gap(x))}));
       if(!want.length)return;
@@ -343,7 +357,7 @@ function weeklySummary(f,decs){
   const ms=l=>l.map(x=>x.m), exs=l=>l.map(x=>x.ex);
   const inR=f.volume.filter(x=>x.v>=x.mev&&x.v<=x.mrv);
   if(inR.length)good.push({k:'weekly.inRange',p:{n:inR.length},mus:ms(inR)});
-  const over=f.volume.filter(x=>x.v>x.mrv), under=f.volume.filter(x=>x.v<x.mev);
+  const over=f.volume.filter(x=>x.v>x.mrv), under=f.volume.filter(x=>x.v<weeklyNeed(x));
   if(over.length)bad.push({k:'weekly.overMrv',p:{n:over.length},mus:ms(over)});
   if(under.length)bad.push({k:'weekly.underMev',p:{n:under.length},mus:ms(under)});
   const up=f.lifts.filter(x=>weeklyLiftState(x)==='up'), down=f.lifts.filter(x=>weeklyLiftState(x)==='down');
@@ -356,7 +370,9 @@ function weeklySummary(f,decs){
 
   /* What a decision below already does in one tap is not repeated here. */
   if(over.length&&!has('setsDown'))focus.push({k:'weekly.focusOver',mus:ms(over)});
-  if(under.length&&!has('setsUp'))focus.push({k:'weekly.focusUnder',mus:ms(under)});
+  const easy=(f.easy||[]).filter(k=>under.some(x=>x.m===k)), few=under.filter(x=>easy.indexOf(x.m)<0);
+  if(easy.length)focus.push({k:'weekly.focusHarder',mus:easy});
+  if(few.length&&!has('setsUp'))focus.push({k:'weekly.focusUnder',mus:ms(few)});
   if(S.plan&&S.done<S.plan)focus.push({k:'weekly.focusPlan',p:{n:S.plan}});
   if(lowS)focus.push({k:'weekly.focusSleep'});
   if(lowP)focus.push({k:'weekly.focusProtein',p:{goal:f.food.goalP}});

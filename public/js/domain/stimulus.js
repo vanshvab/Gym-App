@@ -106,8 +106,118 @@ function stimOfSet(s){
 const MINI_SET=0.5, MINI_CAP=1;   // @source S153
 const miniDone=s=>(s&&Array.isArray(s.mini)?s.mini:[]).filter(m=>m&&+m.reps>0);
 function miniVol(s){return isWork(s)?Math.min(MINI_CAP,miniDone(s).length*MINI_SET):0}
-/* What one logged set adds to a count of sets: 1 and its mini-sets. */
-const setVolume=s=>isWork(s)?1+miniVol(s):0;
+/* ---------- how much of a set counts ----------
+   Ivan, 22 Dec: a home plan of push-ups read as better for growth than a gym
+   plan, because every set counted 1 however easy it was for the person. Growth
+   falls as sets stop further from failure (Robinson 2024), and RP writes its
+   landmarks for sets of 0-4 reps in reserve. So a set counts by how hard it was for this person:
+
+     1            under EFF_EASY reps in reserve as logged, or not known;
+     EFF_LOGGED   logged as "5 — easy, five or more left", the end of the scale;
+     1 … EFF_MIN  bodyweight with nothing added and no reserve logged, once the
+                  person's own best says the set was easy: worked out below.
+
+   Never nothing: easy sets still do a little, and a muscle with thirteen easy
+   sets must not read "no sets".
+
+   NOT KNOWN COUNTS IN FULL, and that is most sets without a reserve. The
+   weight on a bar was chosen for the reps, and working the reserve out from the
+   person's best is no good there: checked against sets with a logged reserve,
+   it calls most hard sets easy — the third set is tired, another gym's stack is
+   heavier. Bodyweight is the one load nobody chose, so only there is it worked
+   out, and only when it is easy past that error (EFF_SLACK).
+
+     best 38 push-ups, a set of 15: 23 left, 14 past the error  ->  0.1
+     best 30, a set of 12:          18 left, 9 past it          ->  0.5
+     best 20, a set of 12:           8 left, inside it          ->  1     */
+const EFF_EASY=5, EFF_LOGGED=0.5, EFF_FULL=4, EFF_STEP=0.1, EFF_MIN=0.1;   // @source S230
+const EFF_SLACK=9, EFF_DAYS=84;   // @source S231
+/* The loaded lift that says how many reps of a bodyweight movement a person has
+   when they have not shown it there: the same movement pattern, both arms or
+   legs. `bw` is the share of the lifter the reference lifts beside the bar (a
+   squat), where its log holds the bar alone. No entry, no guess. */
+const EFF_LIFT={bench:[{id:'s_bench_press'}],close:[{id:'s_close_grip_bench_press'}],row:[{id:'s_barbell_row'}],
+  pull:[{id:'s_weighted_pull_up'},{id:'s_weighted_chin_up'},{id:'s_pull_up'},{id:'s_chin_up'}],
+  dip:[{id:'s_weighted_dip'},{id:'s_dip'}],squat:[{id:'s_back_squat',bw:0.88}]};   // @source S231
+const EFF_REF={s_push_up:EFF_LIFT.bench,s_wide_push_up:EFF_LIFT.bench,s_deficit_push_up:EFF_LIFT.bench,s_ring_push_up:EFF_LIFT.bench,
+  s_incline_push_up:EFF_LIFT.bench,s_decline_push_up:EFF_LIFT.bench,s_knee_push_up:EFF_LIFT.bench,s_hand_release_push_up:EFF_LIFT.bench,
+  s_staggered_hands_push_up:EFF_LIFT.bench,s_diamond_push_up:EFF_LIFT.close,
+  s_inverted_row:EFF_LIFT.row,s_feet_elevated_inverted_row:EFF_LIFT.row,
+  s_pull_up:EFF_LIFT.pull,s_chin_up:EFF_LIFT.pull,s_wide_grip_pull_up:EFF_LIFT.pull,s_neutral_grip_pull_up:EFF_LIFT.pull,
+  s_dip:EFF_LIFT.dip,s_bench_dip:EFF_LIFT.dip,s_bodyweight_squat:EFF_LIFT.squat,s_heels_elevated_squat:EFF_LIFT.squat};
+/* A movement whose load is the lifter: the only kind the reserve is worked out for. */
+const effBw=exId=>!!exId&&exBwf(exId)>0&&!exAsst(exId);
+/* Every work set of a movement with reps, read once per state. */
+function effRows(exId){
+  return stMemo('effRows',[exId],function(){
+    const out=[];
+    ST.sessions.forEach(s=>(s.entries||[]).forEach(en=>{
+      if(!en||en.exId!==exId)return;
+      workSets(en).forEach(x=>{if(x.reps>0)out.push({date:s.date,w:+x.w||0,L:loadOf(x,exId,s.date),reps:+x.reps,r:setRIR(x)})});
+    }));
+    return out;
+  });
+}
+const effIn=(exId,date)=>{const from=addDays(date,-EFF_DAYS);return effRows(exId).filter(x=>x.date>=from&&x.date<=date)};
+/* The most reps of a bodyweight movement the person has, on `date`: from what
+   they did of it in the last EFF_DAYS days, and, unless one of those sets has a
+   reserve logged (then they said it themselves), from the reference lift.
+   null when nothing says. Kilograms are turned into reps only for the movements
+   of EFF_REF, where the lifter is most of the load: 10 kg on a crunch, a quarter
+   of the body, would read as dozens of reps. */
+function effMaxReps(exId,date){
+  return stMemo('effMax',[exId,date],function(){
+    const body=bwPart(exId,date), at=L=>body>0?EPLEY_REPS*(L/body-1):null;
+    let own=null, said=null;
+    effIn(exId,date).forEach(x=>{
+      const known=x.r!=null&&x.r<EFF_EASY, n=x.w>0?(EFF_REF[exId]?at(e1rm(x.L,x.reps,x.r)):null):x.reps+(x.r||0);
+      if(n==null)return;
+      if(own==null||n>own)own=n;
+      if(known&&(said==null||n>said))said=n;
+    });
+    if(said!=null)return said;
+    (EFF_REF[exId]||[]).forEach(ref=>{
+      if(ref.id===exId)return;
+      effIn(ref.id,date).forEach(x=>{
+        if(x.reps+(x.r||0)>EST_MAX_REPS)return;
+        const n=at(e1rm(x.L+(ref.bw?ref.bw*bwOn(date):0),x.reps,x.r));
+        if(n!=null&&n>0&&(own==null||n>own))own=n;
+      });
+    });
+    return own;
+  });
+}
+/* 1 … EFF_MIN for `reps` of a bodyweight movement with nothing added, or null when nothing says. */
+function effWorked(exId,reps,date){
+  if(!effBw(exId)||!(reps>0))return null;
+  const max=effMaxReps(exId,date); if(max==null)return null;
+  const left=max-reps-EFF_SLACK;
+  return Math.round(clamp(1-(left-EFF_FULL)*EFF_STEP,EFF_MIN,1)*10)/10;
+}
+/* How much one logged set of exId on `date` counts, 0 when it is no work set.
+   A set finished with mini-sets went to failure to earn them: 1. */
+function setWorth(s,exId,date){
+  if(!isWork(s))return 0;
+  const r=setRIR(s);
+  if(miniDone(s).length||(r!=null&&r<EFF_EASY))return 1;
+  const e=+s.w>0?null:effWorked(exId,s.reps,date);
+  return r==null?(e==null?1:e):Math.min(EFF_LOGGED,e==null?1:e);
+}
+/* How much one planned set counts, by the same rule: the top of its reps
+   against what the person can do today. A movement they add weight to counts 1,
+   as every loaded one does — the plan picks the load for the reps. */
+function planWorth(exId,repHigh,startW){
+  if(!effBw(exId)||startW>0||!(repHigh>0))return 1;
+  const day=today();
+  if(effIn(exId,day).some(x=>x.w>0))return 1;
+  const e=effWorked(exId,repHigh,day);
+  return e==null?1:e;
+}
+const slotWorth=sl=>planWorth(sl.exId,sl.repHigh,sl.startW);
+/* Sums of tenths and halves, without the float's tail (0.1 + 0.2). */
+const volR=n=>Math.round(n*100)/100;
+/* What one logged set adds to a count of sets: how much it counts, and its mini-sets. */
+const setVolume=(s,exId,date)=>isWork(s)?setWorth(s,exId,date)+miniVol(s):0;
 function miniStim(s){
   if(!isWork(s))return 0;
   const r=setRIR(s), top=STIM_REPS-(r==null?0:Math.round(r));

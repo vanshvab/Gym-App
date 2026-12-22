@@ -86,7 +86,7 @@ strings('ready',{
   whenYest:   ['yesterday','учора'],
   budLegsOn:  ['Legs: the {act} {when} is counted apart; the leg movements get their own offer at the start.','Ноги: {act} {when} — окремо, для ніг буде своя пропозиція на старті.'],
   budLegsOff: ['Legs: the {act} {when} is counted apart and does not touch {day}.','Ноги: {act} {when} — окремо, на {day} не впливає.'],
-  budSore:    ['Soreness: {list} — shown, not counted.','Болючість: {list} — не змінює.'],
+  budSore:    ['Soreness: {list} — shown, not counted.','Кріпатура: {list} — не змінює.'],
   budNight:   ['After nights like this your best sets ran {pct} % lower ({n} sessions): this is counted in the step above.','Після таких ночей твої найкращі підходи були на {pct} % слабші ({n} тренувань) — це вже враховано вище.'],
   budHow:     ['How it counts: each signal against your own 30 days. 0 signals — 100 %. 1 — sets as planned, 1 more rep in reserve. 2 — about 85 %. 3 or more — about 70 %. Fewer than 2 signals with your own usual (14+ nights) — nothing is shown.',
                'Як рахую: кожен сигнал порівнюю з твоїми 30 днями. 0 сигналів — 100 %. 1 — підходи ті самі, запас +1 повтор. 2 — близько 85 %. 3 і більше — близько 70 %. Менше 2 сигналів із твоєю нормою (14+ ночей) — нічого не показую.'],

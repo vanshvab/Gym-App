@@ -45,6 +45,8 @@ const ARRAYS={
   'food.fillSkip': 'pick',
   'profile.gym.no':'pick',
   'profile.gym.have':'pick',
+  'profile.gym.lack':'pick',
+  'profile.gym.own':'pick',
   'profile.sports':'pick',
   'profile.week.free':'pick',
   'profile.focus':'pick',
@@ -53,6 +55,7 @@ const ARRAYS={
   'profile.limb':  'pick',
   'profile.events':'pick',
   'settings.todayOrder':'pick',
+  'settings.basicOrder':'pick',
   'friends':       'pick',
   /* records of something that happened */
   'sessions':      'gone:sess history',
