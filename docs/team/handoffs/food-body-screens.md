@@ -2,6 +2,16 @@
 
 The history of this area before Claude Code is in `food-design-d.md`.
 
+## State (22 Dec 2026) — each drink drawn as what it is
+- Ivan, 22 Dec: «Battery Original вони показують як кава. А це енергетик… Якщо це щось інше, це повинно бути значок інше».
+  The card took the icon from where the caffeine figure came from; a drink with its own figure had no kind and got the cup.
+- One answer: `foodPicKind(x)` / `drinkKind(x)` (domain/food-kind.js) — the record's `dk` (from the packet's categories,
+  `drinkOfTags`), then the name, then the caffeine for a brand that is also a word ("Hell"). `foodPic` (diary, search,
+  favourites) and `drinkIcon` (the caffeine card, its lists, the toast) read it. Unknown = a bottle, never a coffee.
+- Nothing new drawn. Old entries have no `dk`: they go by name, nothing is written.
+- Test: `test/drink-icons.test.js` (over 100 names), and the strip and the list in `caffeine-card`.
+- Open: tea and a latte or black coffee share the mug, as the card's list has had it since 20 Dec.
+
 ## State (22 Dec 2026) — the diary: one lit meal, the line of now, a whole meal moves (PR 366)
 - Released on Ivan's yes of 22 Dec, passed on by the coordinator (pictures diary7, dark and light). Three redesigns
   before it were refused: «Ти не повинен був змінювати дизайн щоденника і логіку додавання». The hours, cards, ticks and
@@ -47,6 +57,34 @@ The history of this area before Claude Code is in `food-design-d.md`.
 - Tests: `test/checkin-screen.test.js`; Health order test is nine tiles; the badge test's tap opens the check-in.
 - Next: the old check-in sheet moves whole to Food › Strategy as «Аналіз тижня» (second PR); the row at the foot of
   Food's Analytics waits for the slider of that block.
+
+## State (22 Dec 2026) — Add food: basic foods as sliders, drawn groups, the person's own order
+- Ivan, 22 Dec: «ці базові продукти… мають бути слайдером. От, і вони повинні бути розбитись за категоріями»; of the
+  pictures: «Великі картки ні, точно», «твоє часте… треба змінити неймінг», «затиснувши іконку, пересунути її вправо чи
+  вліво, щоб вона могла налаштувати сама собі послідовність», eggs: «може його закинути в якусь наявну категорію».
+- Built: `domain/food-basic.js` (groups, portions, order; `BASIC_GROUPS`, `basicOften`, `basicKeys`, `basicOrder`,
+  `BASIC_RUNS`) and `ui/basic-foods.js` (`bzBlock`): one slim row Frequent, a strip of drawn groups
+  (`data/basic-art.js`), in Drinks a line of runs (coffee, tea, juice, milk…), then two rows of foods. A tap takes a food with its
+  usual portion (last eaten amount, else the household unit); the bar at the bottom (`searchDef` hook `foot()`,
+  screen-search.js) sets amounts and adds all at once, one Undo. Frequent is what was eaten most in 60 days; it stands above
+  the groups whatever group is open, and is not drawn with no history. On a small phone the block moves up when the bar comes. Drinks read `CAF_DRINKS`, so caffeine is counted.
+- Order: `ST.settings.basicOrder` (SYNC_PICKS, [] = usual). The Health strip's hold and drag took a second strip:
+  `data-hthold`, `data-htile` on what moves, `data-htdrop` the function given the order (screen-health.js). The same
+  order by arrows, and the way back to the usual one, in `bzOrderSheet()` (the dots beside the title).
+- Gone with it: the text pills. Their `foodCat` replaced the whole result area, so typing after a pill found no local
+  food. Renames are in `test/ui-inventory.renames.json`.
+- Tests: `test/basic-foods.test.js`, rows in state-persists, sync-picks, layout-lint (`foodBasics`), sweep.
+- Ivan, 22 Dec, of the pictures: no outlines (white ones «виглядають кончено»), a group is several foods and not one,
+  drinks grouped, variant 1's layout with drawn groups. Potatoes stand in Vegetables, eggs in Dairy & eggs.
+- My dishes is one folded line (`dishBox()`, screen-food.js; Ivan, 22 Dec: «my dishes, це повинно бути прям по кліку лише»);
+  with none saved its tap opens a new dish. The hint line about making one is gone by his word.
+- The chosen group is outlined, 2 px in the text colour (Ivan, 22 Dec, of the shipped picture: «Давай білим обведенням
+  фрукти, бо не дуже зрозуміло, що обрано»), though the coloured outlines before it were refused.
+- New foods from USDA SR28: mandarin (medium 88 g), kefir (cup 243 g), herbal tea, sparkling water. The rows and the
+  portions were read from an SR28 copy and SR mirrors, not from the April 2018 file the fixture is cut from.
+- Open: the soft fill of the chosen group and of a picked food is in the food hue, which CLAUDE.md allows no surface;
+  Ivan approved the picture on 22 Dec («можна випускати»), and the line in CLAUDE.md is still to be written. Matcha has no USDA row, so none was added. Foods with no household
+  unit in USDA start at 100 g.
 
 ## State (21 Dec 2026) — Diary › By hour: the meals as one strip, the colour key first (Ivan's variant B)
 - Ivan, 21 Dec, his screenshot of the block under By hour / By meal circled: «він займає дуже багато місця… можна

@@ -30,7 +30,7 @@ const recapName=ym=>t(RECAP_M[recapMi(ym)-1]);
 /* inside a sentence: English keeps its capital, Ukrainian does not */
 const recapLow=ym=>LANGUAGE()==='uk'?recapName(ym).toLowerCase():recapName(ym);
 const recapIn=ym=>t(RECAP_IN[recapMi(ym)-1]);
-const recapTitle=ym=>t('recap.title',{m:recapName(ym),y:recapY(ym)});
+const recapTitle=ym=>recapYOk(ym)?t('recap.yTitle',{y:ym}):t('recap.title',{m:recapName(ym),y:recapY(ym)});
 const recapN=(x,d)=>fmtNum(x,{maximumFractionDigits:d==null?1:d});
 const recapSigned=x=>(x>0?'+':x<0?'−':'')+recapN(Math.abs(x),1);
 const recapHm=m=>Math.floor(m/60)+':'+recapP2(m%60);
@@ -108,7 +108,7 @@ mus(R){
   if(look!=='body')return recapRadar(R,look);
   M.all.forEach(x=>{w[x.m]='sec'});M.ok.forEach(x=>{w[x.m]=1});
   return{area:'train',num:recapN(M.ok.length,0),unit:t('recap.ofN',{n:M.all.length}),h:recapLab('recap.mus',{n:M.ok.length}),p:'',a:t('recap.aMus'),kind:'body',top:recapLookSeg(look),
-    stage:'<div class="rc-plot">'+R.days.map((d,i)=>rcTile(rcGhost(i))).join('')+'<div class="rc-body rc-in">'+bodyFig(bodyData(),'f',w)+bodyFig(bodyData(),'b',w)+'</div></div>',
+    stage:'<div class="rc-plot">'+R.days.map((d,i)=>rcTile(rcGhost(i))).join('')+'<div class="rc-body rc-in">'+recapFig('f',w)+recapFig('b',w)+'</div></div>',
     bot:M.low.length?'<div class="rc-l">'+esc(t('recap.low'))+'</div>'+M.low.slice(0,3).map(recapMusRow).join(''):''};
 },
 wt(R){
@@ -174,15 +174,21 @@ function recapLookSet(v){
   const b=main.querySelector('.k-seg [aria-selected="true"]');if(b)b.focus({preventScroll:true});
 }
 function recapRadar(R,mode){
-  const D=R.mus.dist, cur=distShape(D.dir,D.ind,mode,D.hip), was=R.mus.before&&Object.keys(R.mus.before).length?distShape(R.mus.before,null,mode):[];
-  const top=cur.filter(a=>a.n>0).sort((a,b)=>b.n-a.n).slice(0,3), nm=[recapName(R.ym),recapName(ymPrev(R.ym))];
-  return{area:'train',num:top.length?radarName(top[0].k,mode):'',word:true,h:t('recap.focus',{m:recapIn(R.ym)}),p:'',a:'',kind:'radar',top:recapLookSeg(mode),
-    stage:'<div class="rc-plot">'+R.days.map((d,i)=>rcTile(rcGhost(i))).join('')+'<div class="rc-radar rdrcard rc-in">'+radarSvg(cur,was,mode,nm)+'</div></div>',
+  const yr=!!R.year, D=R.mus.dist, cur=distShape(D.dir,D.ind,mode,D.hip), was=R.mus.before&&Object.keys(R.mus.before).length?distShape(R.mus.before,null,mode):[];
+  const top=cur.filter(a=>a.n>0).sort((a,b)=>b.n-a.n).slice(0,3), nm=yr?[R.ym,String(+R.ym-1)]:[recapName(R.ym),recapName(ymPrev(R.ym))];
+  return{area:'train',num:top.length?radarName(top[0].k,mode):'',word:true,h:t('recap.focus',{m:yr?R.ym:recapIn(R.ym)}),p:'',a:'',kind:'radar',top:recapLookSeg(mode),
+    stage:'<div class="rc-plot">'+(yr?'':R.days.map((d,i)=>rcTile(rcGhost(i))).join(''))+'<div class="rc-radar rdrcard rc-in">'+radarSvg(cur,was,mode,nm)+'</div></div>',
     bot:(was.length?rcKey([['on',nm[0]],['was',nm[1]]]):'')+'<div class="rc-l">'+esc(t('dist.perWeek'))+'</div><div class="rc-top3">'+
       top.map((a,i)=>'<div class="t'+(i+1)+'"><b>'+recapN(a.n)+'</b><span>'+esc(radarName(a.k,mode))+'</span></div>').join('')+'</div>'};
 }
+/* The sculpted figure: what grew in the target's violet, the rest in the assisting tone. */
+function recapFig(side,w){
+  const now=bodyFig(bodyData(),side,w), v={};
+  Object.keys(w).forEach(m=>{v[m]=w[m]==='sec'?.2:1});
+  return bodyPlaceOn('recap')?bplOr('map',now,()=>bplFig(side,v)):now;
+}
 function recapRecRow(x){
-  return'<div class="rc-row">'+exPic(exById(x.id),40,{fig:1})+'<div class="g">'+esc(exTitle(x.id))+'<small>'+esc(t(x.asst?'recap.jumpAsst':'recap.jump',{a:recapN(x.was,2),b:recapN(x.now,2),r:x.reps}))+'</small></div>'+
+  return'<div class="rc-row">'+exPic(exById(x.id),40,{fig:1,place:'recap'})+'<div class="g">'+esc(exTitle(x.id))+'<small>'+esc(t(x.asst?'recap.jumpAsst':'recap.jump',{a:recapN(x.was,2),b:recapN(x.now,2),r:x.reps}))+'</small></div>'+
     '<div class="v">'+esc(t(x.asst?'recap.gainAsst':'recap.gain',{n:recapN(x.gain,2)}))+'</div></div>';
 }
 function recapMusRow(x){
@@ -197,24 +203,26 @@ function recapAt(R){
   return i<0?0:i;
 }
 /* Opened from its card or a row it starts at the first screen; coming back to it, it is where it was left. */
-function recapOpen(ym){viewSet('recap.at',ym+':');go('recap',{ym})}
+function recapOpen(ym){RECAP_YSTAY='';viewSet('recap.at',ym+':');go('recap',{ym})}
 function recapInner(R,i){
   const n=R.screens.length, S=RECAP_SCREENS[R.screens[i]](R);
   return'<div class="rc-in rc-text" aria-live="polite"><p class="vh">'+esc(t('recap.step',{n:i+1,of:n}))+'</p>'+
-      '<b class="rc-num'+(S.mid?' mid':'')+(S.word?' word':'')+'">'+esc(S.num)+(S.unit?'<small>'+esc(S.unit)+'</small>':'')+'</b><h2>'+esc(S.h)+'</h2>'+(S.p?'<p>'+esc(S.p)+'</p>':'')+'</div>'+(S.top?'<div class="rc-sw">'+S.top+'</div>':'')+
+      (S.bare?'<h2 class="vh">'+esc(S.h)+'</h2>':'<b class="rc-num'+(S.mid?' mid':'')+(S.word?' word':'')+'">'+esc(S.num)+(S.unit?'<small>'+esc(S.unit)+'</small>':'')+'</b><h2>'+esc(S.h)+'</h2>'+(S.p?'<p>'+esc(S.p)+'</p>':''))+'</div>'+(S.top?'<div class="rc-sw">'+S.top+'</div>':'')+
     '<div class="rc-stage '+S.kind+'"'+(S.a?' role="img" aria-label="'+uiAttr(esc(S.a))+'"':'')+'>'+S.stage+'</div>'+
     '<div class="rc-in rc-bot">'+(S.bot||'')+'</div>';
 }
-const recapArea=(R,i)=>({wt:'food',sleep:'health'})[R.screens[i]]||'train';
-const recapSegs=(R,i)=>R.screens.map((x,k)=>'<i class="'+(k<=i?'on':'')+'"></i>').join('');
+const recapArea=(R,i)=>({wt:'food',sleep:'health',yme:'food'})[R.screens[i]]||'train';
+const recapSegs=(R,i)=>R.screens.map((x,k)=>'<i class="'+(k<=i?'on':'')+(k===i?' cur':'')+'"></i>').join('');
+/* A story is a month ('2026-12') or a year ('2026', ui/screen-recap-year.js); the shell is one. */
+const recapOf=id=>recapYOk(id)?recapYear(id):recapMonth(id);
 function viewRecap(p){
-  const ym=ymOk(p&&p.ym)?p.ym:ymPrev(ymOf(today())), R=recapMonth(ym);
+  const ym=p&&(ymOk(p.ym)||recapYOk(p.ym))?p.ym:ymPrev(ymOf(today())), R=recapOf(ym);
   if(!R||!R.screens.length){RECAP_NOW=null;return uiScreen({title:recapTitle(ym),body:'<p class="k-sub">'+esc(t('recap.empty'))+'</p>'})}
-  const i=recapAt(R);RECAP_NOW={ym,R,i,html:[]};recapAhead(RECAP_NOW);
+  const i=recapAt(R);RECAP_NOW={ym,R,i,html:[]};recapAhead(RECAP_NOW);if(R.year)recapYStarted();
   return'<div class="rcs" data-a="'+recapArea(R,i)+'" role="group" aria-label="'+uiAttr(esc(recapTitle(ym)))+'">'+
     '<button type="button" class="rc-tap l" aria-label="'+uiAttr(esc(t('recap.back')))+'" onclick="recapStep(-1)"'+(i?'':' disabled')+'></button>'+
     '<button type="button" class="rc-tap r" aria-label="'+uiAttr(esc(t('recap.next')))+'" onclick="recapStep(1)"'+(i<R.screens.length-1?'':' disabled')+'></button>'+
-    '<div class="rc-top"><div class="rc-seg" aria-hidden="true">'+recapSegs(R,i)+'</div><div class="rc-hd"><span>'+esc(recapTitle(ym))+'</span>'+
+    '<div class="rc-top"><div class="rc-seg" aria-hidden="true">'+recapSegs(R,i)+'</div><div class="rc-hd"><span>'+esc(recapTitle(ym))+'</span>'+(R.year?recapYTools(R,i):'')+
       '<button type="button" class="rc-x" data-back="1" aria-label="'+uiAttr(esc(t('recap.close')))+'" onclick="navBack()">'+icon('close',22)+'</button></div></div>'+
     '<div class="rc-main">'+recapInner(R,i)+'</div></div>';
 }
@@ -236,7 +244,7 @@ if(typeof document!=='undefined'&&document.addEventListener){
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')put()});
   if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('pagehide',put);
 }
-const RECAP_MS=520, RECAP_EASE='cubic-bezier(.3,.75,.25,1)';
+const RECAP_TILES=60, RECAP_MS=520, RECAP_EASE='cubic-bezier(.3,.75,.25,1)';
 const recapBox=e=>{const r=e.getBoundingClientRect();return{x:r.left,y:r.top,w:r.width,h:r.height,o:e.classList.contains(RC_GHOST)?0:1}};
 /* Every screen's markup is made ahead, one at a time while nothing moves, so a tap only puts it in. */
 function recapHtml(N,i){return N.html[i]||(N.html[i]=tr(recapInner(N.R,i)))}
@@ -252,6 +260,7 @@ function recapShow(root,i,d){
   main.innerHTML=recapHtml(N,i);
   root.setAttribute('data-a',recapArea(N.R,i));
   root.querySelector('.rc-seg').innerHTML=recapSegs(N.R,i);
+  if(N.R.year)recapYMoved(root,N.R,i);
   root.querySelector('.rc-tap.l').disabled=i===0;
   root.querySelector('.rc-tap.r').disabled=i===N.R.screens.length-1;
   try{hydratePhotos()}catch(e){}
@@ -259,6 +268,8 @@ function recapShow(root,i,d){
 }
 function recapMorph(main,was,d){
   const el=[].slice.call(main.querySelectorAll('.rc-t'));
+  /* a year's 365 tiles come in as one picture: each on its own would hold a slow phone */
+  if(el.length>RECAP_TILES||was.length>RECAP_TILES){main.querySelectorAll('.rc-plot').forEach(e=>e.animate([{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:RECAP_MS,easing:RECAP_EASE}));el.length=0}
   /* every place is read before anything is set in motion: one layout, not one per tile */
   const now=el.map(recapBox);
   el.forEach((e,i)=>{
@@ -278,7 +289,8 @@ const RECAP_PULL=90, RECAP_SIDE=50;       // px of travel for a close, for a ste
 function recapSwiped(){return Date.now()-RECAP_SWT<350}
 function recapGestures(){
   const of=e=>e.target&&e.target.closest&&e.target.closest('.rcs');
-  document.addEventListener('touchstart',e=>{const r=of(e);RECAP_SW=r&&e.touches.length===1&&!$('#scrim')?{r,x:e.touches[0].clientX,y:e.touches[0].clientY,dx:0,dy:0}:null},{passive:true});
+  document.addEventListener('touchstart',e=>{const r=of(e);RECAP_SW=r&&e.touches.length===1&&!$('#scrim')&&!e.target.closest('.rc-pick')?   // a finger on the strip of sports slides the strip
+      {r,x:e.touches[0].clientX,y:e.touches[0].clientY,dx:0,dy:0}:null},{passive:true});
   document.addEventListener('touchmove',e=>{const s=RECAP_SW;if(!s)return;
     s.dx=e.touches[0].clientX-s.x;s.dy=e.touches[0].clientY-s.y;
     if(!ntCalm())s.r.style.transform=s.dy>10&&s.dy>Math.abs(s.dx)?'translateY('+Math.round(s.dy-10)+'px)':''},{passive:true});
@@ -306,7 +318,7 @@ function recapUndoTap(ym){
 /* ---------- Statistics: the card and the row ---------- */
 function recapEntry(){
   const ym=recapDue(), any=recapMonths().length>0;
-  return(ym?'<div class="card wkopen rcrow rcopen"><button type="button" class="rcgo" onclick="recapOpen(\''+ym+'\')">'+icon('calendar',20)+
+  return recapYCard()+(ym?'<div class="card wkopen rcrow rcopen"><button type="button" class="rcgo" onclick="recapOpen(\''+ym+'\')">'+icon('calendar',20)+
       '<span class="grow"><b>'+esc(t('recap.card',{m:recapLow(ym)}))+'</b><small>'+esc(t('recap.cardSub'))+'</small></span></button>'+
       '<button type="button" class="rchide" aria-label="'+uiAttr(esc(t('recap.cardClose')))+'" onclick="recapHide(\''+ym+'\')">'+icon('close',18)+'</button></div>':'')+
     (any?'<button type="button" class="card wkopen rcrow" onclick="go(\'recapList\')">'+icon('calendar',20)+'<span class="grow"><b>'+esc(t('recap.all'))+'</b><small>'+esc(t('recap.allSub'))+'</small></span>'+icon('fwd',16)+'</button>':'');
@@ -317,9 +329,10 @@ function recapHide(ym){recapClose(ym);render()}
 function viewRecapList(){
   const by={};recapMonths().forEach(ym=>{(by[recapY(ym)]=by[recapY(ym)]||[]).push(ym)});
   const ys=Object.keys(by).sort().reverse();
-  return uiScreen({title:t('recap.all'),body:ys.length?uiStack.apply(null,ys.map(y=>uiList(by[y].map(ym=>{
+  const Y=recapYears();
+  return uiScreen({title:t('recap.all'),body:ys.length||Y.length?uiStack.apply(null,(Y.length?[recapYRows(Y)]:[]).concat(ys.map(y=>uiList(by[y].map(ym=>{
       const r=monthRange(ym), n=statsTotals(r.from,r.to).workouts, a=recapActs(r.from,r.to);
-      return uiRow({raw:true,label:esc(recapName(ym)),sub:a.length?esc(recapSportsText(a)):'',end:n?'<span class="k-value">'+esc(t('recap.rowGym',{n}))+'</span>':'',onclick:"recapOpen('"+ym+"')",chev:true})}),y)))
+      return uiRow({raw:true,label:esc(recapName(ym)),sub:a.length?esc(recapSportsText(a)):'',end:n?'<span class="k-value">'+esc(t('recap.rowGym',{n}))+'</span>':'',onclick:"recapOpen('"+ym+"')",chev:true})}),y))))
     :'<p class="k-sub">'+esc(t('recap.none'))+'</p>'});
 }
 
@@ -340,7 +353,7 @@ function viewRecapNums(p){
     recapSports(R.acts).forEach(x=>g.push(row(t(RECAP_SPN[x.k]),recapN(x.n,0))));
     out.push(uiList(g,t('recap.sGym')));
   }
-  if(R.rec)out.push(uiList(R.rec.rows.map(x=>uiRow({raw:true,pic:exPic(exById(x.id),40,{fig:1}),label:esc(exTitle(x.id)),
+  if(R.rec)out.push(uiList(R.rec.rows.map(x=>uiRow({raw:true,pic:exPic(exById(x.id),40,{fig:1,place:'recap'}),label:esc(exTitle(x.id)),
     sub:esc(t(x.asst?'recap.jumpAsst':'recap.jump',{a:recapN(x.was,2),b:recapN(x.now,2),r:x.reps})),
     end:'<span class="k-value">'+esc(t(x.asst?'recap.gainAsst':'recap.gain',{n:recapN(x.gain,2)}))+'</span>',onclick:"openEx('"+safeId(x.id)+"')",chev:true})),t('recap.sRec')));
   if(R.mus)out.push(uiList([row(t('recap.nGrow'),t('recap.nOf',{a:R.mus.ok.length,b:R.mus.all.length}))].concat(
@@ -363,7 +376,7 @@ const RECAP_PRIV_L={wt:'recap.shWeight',sleep:'recap.shSleep',food:'recap.shFood
 const RECAP_PRIV_T={wt:'recapTogWt',sleep:'recapTogSleep',food:'recapTogFood'};
 function recapShare(ym){go('recapShare',{ym})}
 function recapShOn(ym){const s=String(viewOf('share.mo.on','')).split(':');return s[0]===ym?String(s[1]||'').split(',').filter(k=>RECAP_PRIV.indexOf(k)>=0):[]}
-function recapShYm(){const p=NAV.length?NAV[NAV.length-1].params||{}:{};return ymOk(p.ym)?p.ym:ymPrev(ymOf(today()))}
+function recapShYm(){const p=NAV.length?NAV[NAV.length-1].params||{}:{};return ymOk(p.ym)||recapYOk(p.ym)?p.ym:ymPrev(ymOf(today()))}
 function recapTog(k,on){const ym=recapShYm(), a=recapShOn(ym).filter(x=>x!==k);if(on==='1')a.push(k);viewSet('share.mo.on',ym+':'+a.join(','));render()}
 function recapTogWt(v){recapTog('wt',v)}
 function recapTogSleep(v){recapTog('sleep',v)}
@@ -397,18 +410,21 @@ function recapShDraw(spec){
     if(was)setTimeout(()=>{try{URL.revokeObjectURL(was)}catch(e){}},500);
   },0);
 }
+/* What the picture may carry of the person's own: the month keeps each beside its screen, the year on one. */
+const recapOwn=R=>R.year?R.me||{}:R;
+const recapSpecOf=(R,on,fmt)=>R.year?recapYPoster(R,on,fmt):recapShareSpec(R,on,fmt);
 function viewRecapShare(p){
-  const ym=ymOk(p&&p.ym)?p.ym:ymPrev(ymOf(today())), R=recapMonth(ym);
-  if(!R||!R.screens.length||!R.gym&&!R.wt&&!R.food&&!R.sleep)return uiScreen({title:t('recap.shTitle'),compact:true,body:'<p class="k-sub">'+esc(t('recap.empty'))+'</p>'});
-  const on=recapShOn(ym), fmt=recapShFmt(), has=RECAP_PRIV.filter(k=>R[k]);
-  recapShDraw(recapShareSpec(R,on,fmt));
+  const ym=p&&(ymOk(p.ym)||recapYOk(p.ym))?p.ym:ymPrev(ymOf(today())), R=recapOf(ym), title=t(recapYOk(ym)?'recap.shYear':'recap.shTitle');
+  if(!R||!R.screens.length||(R.year?!R.days:!R.gym&&!R.wt&&!R.food&&!R.sleep))return uiScreen({title,compact:true,body:'<p class="k-sub">'+esc(t('recap.empty'))+'</p>'});
+  const on=recapShOn(ym), fmt=recapShFmt(), has=RECAP_PRIV.filter(k=>recapOwn(R)[k]);
+  recapShDraw(recapSpecOf(R,on,fmt));
   const body=uiStack('<div class="cps-prev '+fmt+(RECAP_PREV?'':' wait')+'"><img id="rcimg" alt="'+uiAttr(t('share.alt'))+'"'+(RECAP_PREV?' src="'+RECAP_PREV+'"':'')+'>'+uiWaitIn(t('share.drawing'))+'</div>',
     '<div class="k-group"><div class="k-sec">'+esc(t('share.format'))+'</div>'+uiChips(Object.keys(SHARE_FMT).map(k=>[k,t(SHARE_FMT_KEY[k])]),fmt,'recapSetFmt')+'</div>',
     has.length?'<div class="k-group"><div class="k-sec">'+esc(t('recap.shAdd'))+'</div><div class="cps-sw">'+has.map(k=>switchRow(t(RECAP_PRIV_L[k]),on.indexOf(k)>=0,RECAP_PRIV_T[k])).join('')+'</div></div>':'',
     has.length?'<p class="k-sub sharenote rc-note">'+esc(t('recap.shPriv'))+'</p>':'');
-  return uiScreen({title:t('recap.shTitle'),compact:true,body,bar:uiBtn(t(navigator.share&&typeof File==='function'?'share.send':'share.save'),"recapShGo(this,'"+ym+"')",'primary grow cps-go')});
+  return uiScreen({title,compact:true,body,bar:uiBtn(t(navigator.share&&typeof File==='function'?'share.send':'share.save'),"recapShGo(this,'"+ym+"')",'primary grow cps-go')});
 }
 async function recapShGo(btn,ym){
-  const R=recapMonth(ym);if(!R)return;
-  await uiBusy(btn,async()=>{if(await shareSend(recapShareSpec(R,recapShOn(ym),recapShFmt()))==='saved')toast(t('share.saved'),{kind:'ok'})});
+  const R=recapOf(ym);if(!R)return;
+  await uiBusy(btn,async()=>{if(await shareSend(recapSpecOf(R,recapShOn(ym),recapShFmt()))==='saved')toast(t('share.saved'),{kind:'ok'})});
 }

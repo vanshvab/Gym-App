@@ -161,11 +161,23 @@ t('units: names the dictionary already translates, grams from the row’s own US
       const d=cup?(+cup[2]/(cup[1]==='cup'?236.588:236.588)):oz?+oz[2]/29.574:lt?+lt[2]/1000:null;
       if(d!=null&&Math.abs(d-u.g)>0.011)bad.push(x.base+' ml '+u.g+' vs '+d.toFixed(3));
     }else if(x.base>''&&SR[x.fdc].portions.length&&FOOD_NEW.has(x.base)){
-      /* a unit is one of the row's portions, whole (whey: "0.33 cup" is the 32 g scoop) or per one of it ("3 cloves" 9 g → 3 g) */
-      if(!SR[x.fdc].portions.some(q=>Math.abs(+q[2]-u.g)<0.06||Math.abs(+q[2]/+q[0]-u.g)<0.06))bad.push(x.base+' '+u.n+' '+u.g+' is no USDA portion');
+      /* a unit is one of the row's portions, whole (whey: "0.33 cup" is the 32 g scoop) or per one of it ("3 cloves" 9 g → 3 g);
+         a US cup is 8 fl oz, for the drinks USDA weighs by the ounce alone (8 × 29.6 g = 237 g, as its own water row says) */
+      if(!SR[x.fdc].portions.some(q=>Math.abs(+q[2]-u.g)<0.06||Math.abs(+q[2]/+q[0]-u.g)<0.06||
+        (u.n==='склянка'&&q[1]==='fl oz'&&Math.round(8*q[2]/q[0])===u.g)))bad.push(x.base+' '+u.n+' '+u.g+' is no USDA portion');
     }
   }));
   eq(bad,[]);
+});
+
+t('mandarin, kefir, herbal tea and sparkling water: found by the words people type, in both languages, each a portion of its own',()=>{
+  const f=q=>X.foodMatches(q,B).map(x=>x.base), has=(q,id)=>f(q).indexOf(id)>=0;
+  eq([['mandarin','mandarin'],['tangerine','mandarin'],['мандарин','mandarin'],['клементин','mandarin'],['clementine','mandarin'],['kefir','kefir'],['кефір','kefir'],
+    ['herbal tea','herbal-tea'],['травʼяний чай','herbal-tea'],['ромашка','herbal-tea'],['sparkling','sparkling'],['газована','sparkling']].filter(q=>!has(q[0],q[1])),[]);
+  eq(['mandarin','kefir','herbal-tea','sparkling'].map(id=>by(id).units.filter(u=>u.n!=='мл').map(u=>[u.n,u.g])),
+    [[['шт',88]],[['склянка',243]],[['склянка',237]],[['склянка',237]]]);
+  /* one medium mandarin by hand: 53 × 0.88 = 46.6 kcal, 13.3 × 0.88 = 11.7 g carbohydrate */
+  const m=X.baseTotals([{base:'mandarin',g:88}]);near(m.kcal,46.64,1e-6);near(m.c,11.704,1e-6);
 });
 
 /* ---------- 4. search ---------- */

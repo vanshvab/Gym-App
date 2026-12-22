@@ -83,8 +83,8 @@ const MACRO=/(Білок|Білки|Жири|Вуглеводи|protein|\bfat\b|
 const COLOR=/#[0-9A-Fa-f]{6}\b|#[0-9A-Fa-f]{3}\b|rgba?\(|var\(--(?!macro-|mp\b|mf\b|mc\b)(ok|warn|bad|cool|signal|violet|pink|accent)\b/;
 /* Lines that still paint a macro their own way. 🎨D's Weekly-nutrition / Diary work takes them out; the list only shrinks. */
 const MACRO_OK=new Set(JSON.parse(fs.readFileSync(path.join(__dirname,'macro-colors.baseline.json'),'utf8')));
-/* the app's own code: not vendored libraries, not the food icon drawings (their own fills) */
-function files(d){return fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?(e.name==='vendor'?[]:files(path.join(d,e.name))):/\.js$/.test(e.name)&&e.name!=='food-icons.js'?[path.join(d,e.name)]:[])}
+/* the app's own code: not vendored libraries, not the food drawings (their own fills) */
+function files(d){return fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?(e.name==='vendor'?[]:files(path.join(d,e.name))):/\.js$/.test(e.name)&&!/^(food-icons|basic-art)\.js$/.test(e.name)?[path.join(d,e.name)]:[])}
 const found=[];
 files(path.join(ROOT,'js')).forEach(f=>fs.readFileSync(f,'utf8').split('\n').forEach(l=>{
   if(MACRO.test(l)&&COLOR.test(l))found.push(path.relative(ROOT,f)+': '+l.trim().slice(0,120));

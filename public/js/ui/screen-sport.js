@@ -29,7 +29,7 @@ function scopeOf(key,list,def){const v=viewOf(key,def);return list.indexOf(v)>=0
 /* ---------- Sport ---------- */
 function viewSport(){
   const sc=scopeOf('sport.scope',sportScopes(),'gym');
-  const bar=uiScope({key:'sport.scope',items:scopeItems(sportScopes()),cur:sc,label:t('nd.scSport')});
+  const bar=uiScope({key:'sport.scope',items:scopeItems(sportScopes()),cur:sc,label:t('nd.scSport'),fit:true});
   /* in edit mode the modes editor sits under the switch and Done is the bottom bar (ui/sport-modes.js) */
   const ed=smoEditBlock();
   return bar+(sc==='gym'?(ed?'<div class="smo-gym-ed">'+ed+'</div>':'')+viewTrain()+smoFoot():sportIn(sc,uiBlocks([ed].concat(ENDUR_SPORTS.indexOf(sc)>=0?viewEndur(sc).concat(smoFoot()):smoPage(sc)))))+cedBar('sport');
