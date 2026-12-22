@@ -207,3 +207,37 @@ function blockSetWeeks(m,n){
   m.weeks=n;
   return save();
 }
+
+/* ---------- workouts done without a plan ----------
+   An empty workout, once done, was a line in History and nothing else (a tester, 21 Dec: «Порожнє тренування не
+   зберігається в тренуваннях. Лише в історії»). It is a workout of the person's own, so it stands in "My programs"
+   to be done again or made a programme. Read off the history itself: every one done before this is there too, and
+   nothing is stored twice. The same movements done again are the same workout: its newest one stands for all.
+   Deleting it in History takes it from here as well.
+   -> [{s:<the newest session>, n:<times done>, ex:[ids]}], newest first */
+function freeWorkouts(){
+  const by={}, out=[];
+  (ST.sessions||[]).filter(s=>s&&!s.mesoId&&s.title&&s.title.empty)
+    .sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.started||0)-(a.started||0))
+    .forEach(s=>{
+      const ex=(s.entries||[]).filter(e=>exById(e.exId)&&(e.sets||[]).length).map(e=>e.exId); if(!ex.length)return;
+      const k=ex.slice().sort().join('|');
+      if(by[k]){by[k].n++;return}
+      out.push(by[k]={s:s,n:1,ex:ex});
+    });
+  return out;
+}
+/* Its movements as one day of a programme: the working sets that were done, the catalogue's repetition range. */
+function freeWorkoutDay(s,name){
+  return{name:name,slots:(s.entries||[]).filter(e=>exById(e.exId)&&(e.sets||[]).length).map(e=>{
+    const rr=repRange(exById(e.exId));
+    return{exId:e.exId,sets:clamp(workSets(e).length||1,1,SLOT_MAX),repLow:rr[0],repHigh:rr[1],note:e.note||'',rest:e.rest>0?e.rest:null};
+  })};
+}
+/* The days of a block as they stand in the week it is in, for going on without the block: a deload week's halved
+   sets are not where the person trains, so from it the last working week is taken. */
+function planDaysNow(m){
+  const w=clamp(mesoWeek(m),1,m.weeks);
+  return m.days.map((d,di)=>({name:d.name,slots:d.slots.map((sl,si)=>({exId:sl.exId,sets:plannedSets(m,di,si,w),
+    repLow:sl.repLow,repHigh:sl.repHigh,note:sl.note,rest:sl.rest,ss:sl.ss,startW:sl.startW,tech:sl.tech})).filter(s=>s.sets>0)}));
+}
