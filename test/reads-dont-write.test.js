@@ -21,7 +21,7 @@
    Boots through test/probe.js, which refuses to measure until the language,
    the screen and the seeded state are each verified. */
 const {boot}=require('./probe.js');
-const {PK_SEED,PK_DONE,PK_HARD}=require('./sweep.js');
+const {PRIO_SEED,PK_SEED,PK_DONE,PK_HARD}=require('./sweep.js');
 
 let pass=0,fail=0;
 function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
@@ -42,6 +42,7 @@ const SCREENS=[
   "NAV=[{screen:'loc',params:{cc:'SE'}}]", "NAV=[{screen:'search',params:{id:'locCountry'}}]", "NAV=[{screen:'search',params:{id:'locCity',cc:'NO'}}]",
   /* Peak for a record (ui/plan-peak-screen.js): choosing, the plan, the week, the test morning — a block seeded first */
   "NAV=[{screen:'peak',params:{}}]",
+  "NAV=[{screen:'planPrio',params:{id:ST.mesos.find(m=>m.active).id}}]", {set:PRIO_SEED,go:"NAV=[{screen:'planPrio',params:{id:ST.mesos.find(m=>m.active).id}}]"},
   {set:PK_SEED(10),go:"NAV=[{screen:'peakPlan',params:{}}]"}, {set:PK_SEED(10),go:"NAV=[{screen:'peakWeek',params:{}}]"},
   {set:PK_SEED(10),go:"NAV=[{screen:'peakDate',params:{}}]"},
   {set:PK_HARD,go:"NAV=[{screen:'peakTest',params:{}}]"}, {set:PK_DONE,go:"NAV=[{screen:'peakDone',params:{}}]"},

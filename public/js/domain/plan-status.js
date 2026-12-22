@@ -130,6 +130,8 @@ function normalizePlans(){
   /* A plan from before 15 Dec holds the rest setting copied into every slot:
      taken back once, so the plan follows Settings (session.js restOwnPlan). */
   ms.forEach(m=>{if(m&&typeof restOwnPlan==='function'&&restOwnPlan(m))moved=true});
+  /* Priority muscles chosen on one device, the days kept by another (plan-prio.js). */
+  ms.forEach(m=>{if(m&&typeof prioSettle==='function'&&prioSettle(m))moved=true});
   ms.forEach(m=>{
     const r=rec(m), want=on?m===on:(m.active&&!m.archived&&!(r&&r.s!=='on'));
     if(!!m.active!==!!want){m.active=!!want;moved=true}

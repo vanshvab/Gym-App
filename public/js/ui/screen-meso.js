@@ -49,6 +49,8 @@ function planState(from){
   /* The folder the plan lands in when it is started: one that exists (dir),
      or one by name, made if it is not there yet (dirName). */
   P.dir=from&&from.dir?from.dir:planDirNow();P.dirName=from&&from.dirName?from.dirName:'';
+  /* The priority muscles its days were built for (domain/plan-prio.js); a copy of its own. */
+  P.prio=from&&from.prio?JSON.parse(JSON.stringify(from.prio)):null;
   /* What had to change to fit this gym and this body (domain/avoid.js). */
   P.fixes=from&&from.fixes?from.fixes:null;
   /* The program's later blocks, each a plan of its own, filed beside this one
@@ -152,6 +154,8 @@ function viewMesoNew(){
      nothing at all. */
   h+='<div class="sectitle">Днів на тиждень</div>'+dayPills(MB.days.length,0,'mbDays')+
     (MB.rb?rebuildNote(MB.rb):'<p class="tiny muted" style="margin:10px 2px 0">'+(has?'Зміниш число — план перебудується під нього: тижневий обʼєм кожної групи лишиться, зміниться розклад по днях.':'Скільки днів на тиждень ти реально маєш?')+'</p>');
+
+  if(has)h+=prioRow(MB,'');
 
   h+='<div class="sectitle">Дні</div>';
   MB.days.forEach((d,di)=>{
@@ -258,6 +262,14 @@ function mbDays(n){
     r=rebuildDays(MB.base,n);
   }
   MB.days=copyDays(r.days);
+  /* Priority muscles hold on the new number of days, or say that they cannot (domain/plan-prio.js). */
+  const pv=prioOf(MB);
+  if(pv.length){
+    const q=planPrio(MB.days,pv,MB.prio);
+    if(q.ok){MB.days=q.days;r=Object.assign({},r,{same:true})}
+    else toast(t('prio.offT'),{sub:mnIn(q.off)+': '+prioWhyText(q.why,MB.days),kind:'info'});
+    MB.prio={v:q.ok?pv:[],at:stampAt(),was:q.was};
+  }
   /* The rebuild can only spread the work that exists: ask for four days with
      one exercise in the plan and it returns one day, correctly. But the lifter
      pressed four because they want four — so the missing days are added empty
@@ -381,6 +393,7 @@ function viewMesoEdit(p){
     '<button class="pehead" onclick="peRenamePlan()"><h2>'+esc(m.name)+'</h2>'+icon('edit',17)+'</button>'+
     '<p class="muted sm" style="margin:6px 0 0">'+(dl?'Розвантаження':'Тиждень '+w)+' · '+abbr('RIR','RIR '+rirLabel(m,w))+
     '. Зміни зберігаються одразу; тиждень, RIR та історія лишаються. Утримуй вправу й тягни, щоб змінити порядок.</p>';
+  if(m.days.some(d=>d.slots.length))h+=prioRow(m,m.id);
   m.days.forEach((d,di)=>{
     const sets=d.slots.reduce((a,_,si)=>a+plannedSets(m,di,si,w),0);
     h+='<div class="card peday" id="peday'+di+'">'+
