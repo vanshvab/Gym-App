@@ -269,7 +269,18 @@ function normalizeDraft(d){
    bar today carries forward by itself whichever answer is given.            */
 const liveSets=en=>((en&&en.sets)||[]).filter(s=>!s.warm).length;
 function planSnapshot(entries){
-  return entries.map(en=>({exId:en.exId,sets:liveSets(en),rest:en.rest,note:en.note||'',ss:en.ss||null,rec:!!en.rec}));
+  return entries.map(en=>{const g=en.tgt||{}, v=x=>x==null?null:x;
+    return{exId:en.exId,sets:liveSets(en),rest:en.rest,note:en.note||'',ss:en.ss||null,rec:!!en.rec,
+      lo:v(g.lo),hi:v(g.hi),rir:v(g.rir),sec:v(g.sec)}});
+}
+/* What the finished workout keeps of it (`rx`, docs/team/specs/coach-accounts.md
+   5.2): the whole planned list, skipped movements included, so "planned 4, did
+   3" can be read later. An entry's own `rx` is its row in this list; a movement
+   added in the gym has none. A draft begun before these fields existed keeps
+   null for them, and a session without `rx` is one whose plan is not known. */
+function planKept(plan){
+  const v=x=>x==null?null:x;
+  return plan.map(p=>({exId:p.exId,sets:p.sets,lo:v(p.lo),hi:v(p.hi),rir:v(p.rir),sec:v(p.sec),rec:!!p.rec}));
 }
 /* Superset grouping as a pattern: 0 for a movement on its own, otherwise the
    order in which its group first appears. Group ids differ between the plan
