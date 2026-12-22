@@ -24,7 +24,7 @@ const NOW='2026-12-22T12:00:00+01:00', A=proAnswers(NOW);
   const pg=P.page, ev=(f,a)=>pg.evaluate(f,a);
   let ME=A.free;
   await pg.route('**/api/billing/me',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(ME)}));
-  const as=async me=>{ME=me;await ev(js=>{(0,eval)(js)},"if(SHEET)closeSheet();ST.draft=null;NAV=[];TAB='train';"+(me?proSet(me):"PRO={tok:null}")+"render()")};
+  const as=async me=>{ME=me;await ev(js=>{(0,eval)(js)},"if(SHEET)closeSheet();ST.draft=null;NAV=[];TAB='train';"+(me?proSet(me):"PRO={tok:null};")+"render()")};
   /* n unfinished programs, copied from the person's own one */
   const own=n=>ev(n=>{const m=ST.mesos.find(x=>x.active)||ST.mesos[0];ST.mesos=[m];while(ST.mesos.length<n){const c=newMeso({name:'P'+ST.mesos.length,days:weekOneDays(m),plain:true});c.active=false;ST.mesos.push(c)}save();return planOwnCount()},n);
   const at=()=>ev(()=>({scr:NAV.length?NAV[NAV.length-1].screen:null,why:PROUI.why,n:ST.mesos.length}));
@@ -92,6 +92,34 @@ const NOW='2026-12-22T12:00:00+01:00', A=proAnswers(NOW);
   await t('the recaps and the stored history are word for word the same with the limit and without',async()=>{
     const all=()=>ev(()=>JSON.stringify([recapMonths(),recapMonths().map(m=>recapMonth(m)),ST.sessions]));
     await as(A.paid);const a=await all();await as(A.free);const b=await all();ok(a.length>1000,'nothing to compare');ok(a===b,'they differ')});
+  /* ---------- connected services ---------- */
+  await pg.route('**/api/claude/**',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({url:'https://overhuman.app/mcp',services:HELD,grants:HELD.map((n,i)=>({id:'g'+i,name:n,since:1797937200000,used:null}))})}));
+  let HELD=[];
+  /* Connect tapped on the Claude screen: what opened, or the Pro screen */
+  const conn=async held=>{HELD=held;return ev(async()=>{CSTAT=null;await claudeLoad();NAV=[];go('claude');const o=window.open;let u=null;window.open=x=>{u=x;return null};claudeConnect();window.open=o;return u?'opened':NAV[NAV.length-1].screen+':'+PROUI.why})};
+  await t('connected services: 2 are free, a further one leads to the Pro screen that says 2 of 2, and one already connected is not a further one',async()=>{
+    await as(A.free);
+    eq(await conn([]),'opened');eq(await conn(['one app']),'opened');eq(await conn(['claude','one app']),'opened','Claude again');
+    eq(await conn(['one app','two app']),'pro:integrations');const s=await ev(()=>document.querySelector('#pro_why').innerText);ok(/^2 of 2/.test(s)&&/Garmin is always free/.test(s),s);
+    await pg.click('#view .k-back');eq(await ev(()=>NAV[NAV.length-1].screen),'claude');
+    await as(A.paid);eq(await conn(['a','b','c']),'opened');await as(A.off);eq(await conn(['a','b','c']),'opened','before the launch')});
+  await t('three connected when Pro ends: all three stay on the list, each with Disconnect, and Garmin opens as ever',async()=>{
+    await as(A.free);eq(await conn(['a','b','c']),'pro:integrations');await pg.click('#view .k-back');
+    eq(await ev(()=>document.querySelectorAll('#c_list button').length),3);
+    await ev(()=>{NAV=[];connectOpen()});await ev(()=>garminOpen());eq((await at()).scr,'garmin')});
+
+  /* Ivan, 22 Dec: «Та взагалі не будемо експорт закривати даних» */
+  await t('no plan, state or limit closes the export: every state of the plan, over every limit, gives the whole copy',async()=>{
+    await as(A.free);await own(9);HELD=['a','b','c'];let first=null;
+    for(const k of [...Object.keys(A),'unknown']){
+      await as(k==='unknown'?null:A[k]);
+      const got=await ev(async()=>{NAV=[];go('dataio');const row=document.querySelector('#view [onclick="exportData()"]');if(!row)return'no row';
+        let blob=null,name='';const mk=URL.createObjectURL,cl=HTMLAnchorElement.prototype.click;URL.createObjectURL=b=>{blob=b;return'blob:x'};HTMLAnchorElement.prototype.click=function(){name=this.download};
+        try{row.click()}finally{URL.createObjectURL=mk;HTMLAnchorElement.prototype.click=cl}
+        if(!blob)return'nothing saved';const o=JSON.parse(await blob.text());return[name,NAV[NAV.length-1].screen,o.mesos.length,o.sessions.length,JSON.stringify(o.sessions)===JSON.stringify(ST.sessions),'cloud'in o]});
+      if(!first)first=got;
+      eq(got,first,k)}
+    eq([first[0],first[1],first[2],first[4],first[5]],['overhuman-2026-12-22.json','dataio',9,true,false]);ok(first[3]>5,'no workouts in it: '+first[3])});
   await t('no errors in the page',async()=>eq(P.errors.filter(e=>!/Failed to load resource/.test(e)),[]));
   await P.close();
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);

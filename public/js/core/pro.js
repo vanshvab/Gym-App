@@ -12,12 +12,14 @@
      proHas(f)     for display only: whether feature f ('ai', 'api') is open.
                    Not known yet, not launched or not enforced = open: nothing
                    is ever marked as closed on a guess
-     proLimit(k)   the free plan's number for k ('programmes', 'statsMonths'), or null: no limit
+     proLimit(k)   the free plan's number for k ('programmes', 'statsMonths', 'integrations'), or null: no limit
+     proFree()     the free plan's own map (worker/billing.js proFeatures(false)), whoever is asking, or null: not here yet
      proMarked(f)  whether an AI place carries the PRO tag: the rule is enforced,
                    there is no Pro, and the person has not switched that AI off
      proView(...)  which of the screen's states an answer is; pure, no globals
 
    Layer rule: core/ never touches the DOM and calls no screen. */
+let PROFREE=null;   // the last {free} the server gave; no account's, so it outlives a sign-out
 let PRO={tok:null,me:null,err:'',busy:null,at:0};
 const proTok=()=>typeof signedIn==='function'&&signedIn()?String(CL().token):null;
 /* Another account, or none: what is held is not about it. */
@@ -30,13 +32,13 @@ function proState(){return proHere().me}
 function proError(){return proHere().err}
 function proLoad(){
   const mine=proHere();
-  if(!mine.tok)return Promise.resolve(false);
+  if(!mine.tok)return PROFREE?Promise.resolve(false):api('billing/plan').then(function(r){PROFREE=r&&r.free||null;return!!PROFREE}).catch(function(){return false});
   if(mine.busy)return mine.busy;
   const was=JSON.stringify([mine.me,mine.err]);
   mine.at=Date.now();
   return mine.busy=api('billing/me').then(function(r){
     if(!r||typeof r.launched!=='boolean')throw new Error(t('net.unreachable'));   // an answer that is not the plan
-    mine.me=r;mine.err='';
+    mine.me=r;mine.err='';if(r.free)PROFREE=r.free;
   }).catch(function(e){mine.err=e&&e.message||t('net.unreachable')}).then(function(){
     mine.busy=null;
     return PRO===mine&&JSON.stringify([mine.me,mine.err])!==was;
@@ -47,6 +49,7 @@ function proHas(f){
   if(!m||!m.launched||!m.enforced||m.pro)return true;
   return!!(m.features&&m.features[f]);
 }
+function proFree(){const m=proState();return m&&m.free||PROFREE}
 /* Null whenever nothing is enforced, the person has Pro, or the answer is not here: a limit is never a guess. */
 function proLimit(k){
   const m=proState(), n=m&&m.enforced&&!m.pro&&m.features?m.features[k]:null;

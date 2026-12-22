@@ -10,7 +10,7 @@
 const PRO_NAME='OVERHUMAN Pro', PRO_SELLER={name:'Shvab Systems',org:'931 868 535',mail:'hello@overhuman.app'};
 /* ok: the request to start at once, ticked by the person each time — never remembered, never ticked for them.
    back: '' | 'checking' | 'done' | 'none', the return from the payment page; 'left' after a withdrawal, `at` its moment. */
-let PROUI={ok:false,need:false,back:'',run:0,why:''};   // why: 'programs' | 'stats', what was tapped to come here
+let PROUI={ok:false,need:false,back:'',run:0,why:''};   // why: 'programs' | 'stats' | 'integrations', what was tapped to come here
 const PRO_CHECK_MS=2500, PRO_CHECKS=8;       // the payment page's news reaches the server in seconds; asked for 20 s, then by hand
 
 const proDay=d=>{const x=new Date(d);return fmtDate(/^\d{4}-\d{2}-\d{2}$/.test(String(d))?String(d):x,{day:'numeric',month:'long',year:'numeric'}).replace(/\s*р\.$/,'')};   // cyr-ok the "р." Intl puts after a Ukrainian year
@@ -34,7 +34,7 @@ function proImg(name){
   return one('pic-dk','dark')+one('pic-lt','light');
 }
 function proHero(v){
-  const why=proWhyNow(), k=why==='programs'?'rack':why==='stats'?'steps':PROUI.back==='done'?'mine':PROUI.back?'have':
+  const why=proWhyNow(), k=why==='programs'?'rack':why==='stats'?'steps':why==='integrations'?'pair':PROUI.back==='done'?'mine':PROUI.back?'have':
     v&&v.k==='failing'?'fail':v&&(v.k==='paid'||v.k==='ending')?'mine':'have';
   return'<div class="pro-hero" data-pic="'+k+'" aria-hidden="true">'+proImg(k)+'</div>';
 }
@@ -62,7 +62,6 @@ function proMoreRow(){
 }
 /* Asked in the background; drawn again only when the answer changed something. */
 function proAsk(){
-  if(!signedIn())return;
   setTimeout(function(){proLoad().then(function(ch){if(ch)renderBg()})},0);
 }
 function proOpen(why){PROUI={ok:false,need:false,back:'',run:PROUI.run+1,why:typeof why==='string'?why:''};go('pro');proAsk()}
@@ -72,13 +71,21 @@ function proDoor(){
   if(SHEET)closeSheet();
   proOpen('programs');return true;
 }
+/* The free plan in short sentences: what is free without a number, then each number it has. */
+function proFreeSay(){
+  const f=proFree()||{}, n=k=>typeof f[k]==='number'?{n:f[k]}:null, out=[t('pro.freeSub')];
+  if(n('programmes'))out.push(t('pro.freeProg',n('programmes')));
+  if(n('statsMonths'))out.push(t('pro.freeStats',n('statsMonths')));
+  if(n('integrations'))out.push(t('pro.freeConn',n('integrations')),t('pro.freeGarmin'));
+  return'<p class="pro-sub">'+esc(out.join(' '))+'</p>';
+}
 /* What was tapped and why it led here; gone as soon as it no longer holds. */
-const proWhyNow=()=>PROUI.back?'':PROUI.why==='programs'&&!planRoom()?'programs':PROUI.why==='stats'&&statsSince()?'stats':'';
+const proWhyNow=()=>PROUI.back?'':PROUI.why==='programs'&&!planRoom()?'programs':PROUI.why==='stats'&&statsSince()?'stats':PROUI.why==='integrations'&&!connRoom()?'integrations':'';
 function proWhyBlock(){
   const w=proWhyNow(); if(!w)return'';
-  const n=planOwnCount(), k=proLimit('programmes');
-  return'<div class="pro-why" id="pro_why" data-why="'+w+'">'+(w==='programs'?
-    '<p class="pro-num">'+esc(t('pro.whyCount',{n:Math.max(n,k),k:k}))+'</p>'+proP('pro.whyProgSub',{n:n}):
+  const big=(n,k,sub)=>'<p class="pro-num">'+esc(t('pro.whyCount',{n:Math.max(n,k),k:k}))+'</p>'+proP(sub,{n:n});
+  return'<div class="pro-why" id="pro_why" data-why="'+w+'">'+(w==='programs'?big(planOwnCount(),proLimit('programmes'),'pro.whyProgSub'):
+    w==='integrations'?big(connHeld().length,proLimit('integrations'),'pro.whyConnSub')+proP('pro.freeGarmin'):
     '<p class="pro-now"><b>'+esc(t('pro.whyStats',{n:proLimit('statsMonths')}))+'</b></p>'+proP('pro.whyStatsSub'))+'</div>';
 }
 function proStatsMark(){
@@ -122,18 +129,19 @@ function proFig(lit,cls){
   return'<div class="'+cls+'">'+bplOr(bplLite('f','lite'),fig('still'),()=>fig('lite'))+'</div>';
 }
 function proTiles(){
-  const T=(id,pic,a,b)=>proTile(id,pic,t(a),t(b)), out=[
+  const f=proFree()||{}, T=(id,pic,a,b,p)=>proTile(id,pic,t(a),t(b,p)), out=[
     T('explain',proFig({chest:1},'pro-chest'),'pro.whyT','pro.whyD'),
     T('label',proLabelPic(),'pro.labelT','pro.labelD'),
     T('swap','<div class="pro-swap">'+proGym('benchpress')+proGym('dumbbell')+'</div>','pro.swapT','pro.swapD'),
     T('weekly','<div class="pro-man"><img src="/img/sport-big/gym.webp" alt="" loading="lazy" decoding="async"></div>','pro.weekT','pro.weekD'),
     T('stats',proYearPic(),'pro.histT','pro.histD'),
     T('programs','<div class="pro-parts">'+['chest','back','core'].map(k=>'<span>'+bplPart(k)+'</span>').join('')+'</div>','pro.progT','pro.progD')];
+  if(f.integrations)out.push(T('integrations','<div class="pro-bar"><img src="/img/things/barbell.webp" alt="" loading="lazy" decoding="async"></div>','pro.connT','pro.connD',{n:f.integrations}));
   /* the photo estimate is closed under 18 (domain/age-policy.js), so it is not offered to someone known to be */
   if(!ageMinorNow())out.push(T('bodyfat','<div class="pro-fat">'+bplBody('f',{},null,'','small')+bplBody('b',{},null,'','small')+'</div>','pro.fatT','pro.fatD'));
   return'<section class="pro-gets"><h3 class="pro-h">'+esc(t('pro.gets'))+'</h3><div class="hstrip pro-strip" id="pro_strip" tabindex="0" role="group" aria-label="'+esc(t('pro.gets'))+'">'+out.join('')+'</div></section>';
 }
-const proMore=()=>'<p class="pro-foot">'+esc(t('pro.also'))+' '+esc(t('pro.api'))+'</p>';
+const proMore=()=>'<p class="pro-foot">'+esc(t('pro.also'))+'</p>';
 
 /* The server's refusals are codes; each has its own sentence here, anything else is said as it came. */
 const PRO_ERR={off:'pro.errOff',retry:'pro.errRetry',plan:'pro.errRetry',now:'pro.okNeed',age:'pro.age',already:'pro.errAlready',none:'pro.errNone',late:'pro.errLate'};
@@ -151,7 +159,7 @@ function proStand(v,m){
   const price=ageMinorNow()?'':proMonthPrice(m);
   if((v.k==='open'||v.k==='early'||v.k==='trial')&&!price)return(v.until?h('pro.ending',d):h('pro.off'))+aiOff;
   if(v.k==='open')return two('pro.open',{price:price})+aiOff;
-  if(v.k==='free')return h('pro.free')+proP('pro.freeSub')+go;
+  if(v.k==='free')return h('pro.free')+proFreeSay()+go;
   if(v.k==='early'||v.k==='trial')return two(v.k==='early'?'pro.early':'pro.trial',{date:d.date,price:price})+aiOff+go;
   if(v.k==='gift')return h(v.until?'pro.gift':'pro.giftGood',d)+proP('pro.giftSub')+aiOff;
   if(v.k==='ending')return h('pro.ending',d)+proP('pro.endingSub')+aiOff;
@@ -300,7 +308,7 @@ function proBackBlock(){
 function viewPro(){
   const m=proState(), v=proNow(), why=proWhyNow(), own=v&&(v.k==='paid'||v.k==='ending')&&!why;
   let mid;
-  if(!signedIn())mid='<p class="pro-now" id="pro_now" data-state="signedout"><b>'+esc(t('pro.signT'))+'</b></p>'+proP('pro.freeSub')+uiBtn(t('morefr.signIn'),'authSheet()','primary');
+  if(!signedIn())mid='<p class="pro-now" id="pro_now" data-state="signedout"><b>'+esc(t('pro.signT'))+'</b></p>'+proFreeSay()+uiBtn(t('morefr.signIn'),'authSheet()','primary');
   else if(!m&&proError())mid='<p class="pro-sub" role="status">'+esc(proError())+'</p>'+uiBtn(t('food.retry'),'proRetry(this)');
   else if(!m)mid=uiWait(t('pro.load'),{start:true});
   else mid=why?(v.buy?uiBtn(t('pro.goBuy'),'proToBuy()','primary',' id="pro_togo"'):''):proStand(v,m);

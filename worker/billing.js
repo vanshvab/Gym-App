@@ -89,9 +89,13 @@ const API_VERSION = '2026-12-16.endive';
    programmes  how many programs of one's own the free plan adds up to (5), null = no limit. Over it nothing is
                locked or removed: only one more asks for Pro (domain/plan-list.js planRoom)
    statsMonths how far back the free plan's statistics look (3), null = all. The view only: recaps, export and
-               import always hold everything (domain/stats.js) */
+               import always hold everything (domain/stats.js)
+   integrations how many other services the free plan holds connected at once (2), null = no limit (Ivan, 22 Dec:
+               «обмежувати кількість інтеграцій не для про тарифу»). Garmin and the phone's health store never count
+               and are never refused («Garmin, Apple Health, окей, без обмежень взагалі»), nor do files, sensors or the
+               sign-in. What is connected stays connected and working: only one more asks for Pro (integrationsFull) */
 export const proFeatures = pro => ({ ai: !!pro, api: !!pro, coach: !!pro, coachSeats: pro ? 1 : 0, cycling: true,
-  programmes: pro ? null : 5, statsMonths: pro ? null : 3 });
+  programmes: pro ? null : 5, statsMonths: pro ? null : 3, integrations: pro ? null : 2 });
 /* Kinds of AI call no plan ever closes: reading an imported file (Ivan, 21 Dec:
    «не повинно лімітуватися Pro чи звичайною версією») and photo moderation. */
 const PLAN_FREE = ['import', 'photo_mod'];
@@ -237,6 +241,15 @@ export async function planRefuses(env, me, kind) {
   if (!me || !me.id) return false;
   return !(await entitlement(env, me.id)).features.ai;
 }
+
+/* One more service, with `held` connected already: true when the free plan has no room for it. */
+export async function integrationsFull(env, userId, held) {
+  if (!enforced(env)) return false;
+  const n = (await entitlement(env, userId)).features.integrations;
+  return n != null && held >= n;
+}
+/* What the free plan holds, for the Pro screen: the same map, for anyone, signed in or not. */
+export const freePlan = async () => proFeatures(false);
 
 /* ---------- Stripe over fetch ---------- */
 /* Stripe's form encoding: {a:{b:1}, c:[{d:2}]} → a[b]=1&c[0][d]=2 */
@@ -420,7 +433,7 @@ export async function billingMe(env, me, dep) {
   if (canBuy) canBuy = (await dep.ageOf(env, me.id)).cls === 'adult';
   const w = env.STRIPE_SECRET_KEY ? withdrawable(rows, t) : null;
   return Object.assign({ launched: launched(env, t), canBuy, enforced: enforced(env, t) }, e,
-    { prices: { month: BILL.prices.month, year: yearly(env) ? BILL.prices.year : null, currency: BILL.prices.currency },
+    { free: await freePlan(env), prices: { month: BILL.prices.month, year: yearly(env) ? BILL.prices.year : null, currency: BILL.prices.currency },
       manage: ids.customer && env.STRIPE_SECRET_KEY && rows.some(r => r.source === 'stripe') ? 'stripe' : null,
       /* the first moment billing/withdraw is no longer taken, or null: when to draw it */
       withdrawUntil: w ? withdrawEnd(w.started_at) : null });

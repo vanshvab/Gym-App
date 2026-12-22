@@ -35,7 +35,7 @@ import { schemaReady } from './schema.js';
 import { dispatch, checkRoutes } from './router.js';
 import { foodFixSubmit, foodFixGet, foodFixRollback, foodFixSweep } from './food-fix.js';
 import { retentionSweep } from './retention.js';
-import { billingRoute, stripeWebhook, billingCron, planRefuses, proGrantRoute } from './billing.js';
+import { billingRoute, stripeWebhook, billingCron, planRefuses, proGrantRoute, integrationsFull, freePlan } from './billing.js';
 import { adminGate, adminMe, adminRoute, adminAccessFor, adminDaily } from './admin.js';
 
 const CODE_TTL = 10 * 60 * 1000;          // a login code lives 10 minutes
@@ -1530,7 +1530,7 @@ const ROUTES = checkRoutes([
   /* Connecting one's own Claude account stays 18+: claude.ai itself is (worker/age.js). */
   { method: 'POST', path: 'claude/decide', auth: 'user', handler: async ({ env, body, me }) => {
     if (body && body.allow === true && /^(minor|under)$/.test((await accountAge(env, me.id, stateProfile)).cls)) return json({ error: 'claude.age' }, 403);
-    return mcpDecide(env, me, body); } },
+    return mcpDecide(env, me, body, n => integrationsFull(env, me.id, n)); } },
   { method: 'GET', path: 'claude/grants', auth: 'user', handler: async ({ env, me }) => mcpGrants(env, me) },
   { method: 'POST', path: 'claude/revoke', auth: 'user', handler: async ({ env, body, me }) => mcpGrantRevoke(env, me, body) },
   { method: 'POST', path: 'integrations/garmin/personal/pull', auth: 'user', handler: async ({ env, body, me }) => garminPersonalPull(env, me, body) },
@@ -2228,6 +2228,8 @@ const ROUTES = checkRoutes([
      no session: its body is signed, and `raw` leaves it unread so the signature
      is checked over the bytes that arrived. */
   { method: 'POST', path: 'billing/webhook/stripe', auth: 'public', rate: 'stripe', handler: async ({ req, env }) => stripeWebhook(env, req, BILL_DEP), raw: true },
+  /* what the free plan holds, the same for everyone: the Pro screen of someone not signed in */
+  { method: 'GET', path: 'billing/plan', auth: 'public', handler: async ({ env }) => json({ free: await freePlan(env) }) },
   { method: 'GET', path: 'billing/me', auth: 'user', handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },
   { method: 'POST', path: 'billing/checkout', auth: 'user', rate: 'billing', handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },
   { method: 'POST', path: 'billing/portal', auth: 'user', rate: 'billing', handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },

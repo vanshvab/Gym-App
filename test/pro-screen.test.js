@@ -42,6 +42,7 @@ const PRICE={en:{month:'49 kr',year:'349 kr',per:'29.08 kr',order:'Order and pay
       calls.push(q.method()+' '+p+' '+(q.postData()||''));
       const J=(o,s)=>route.fulfill({status:s||200,contentType:'application/json',body:JSON.stringify(o)});
       if(FAIL===p)return J({error:'The server said no'},503);
+      if(p==='plan')return J({free:A.free.features});
       if(p==='me')return J(ME);
       if(p==='withdraw'&&!(q.postDataJSON()||{}).confirm)return J({confirm:'w1',name:'Anna',contract:'OVERHUMAN Pro',plan:'month',ordered:new Date(NOW).getTime(),to:'anna@example.com',amount:4900,currency:'NOK',until:ME.withdrawUntil});
       if(after[p])ME=after[p];

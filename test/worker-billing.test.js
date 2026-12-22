@@ -94,7 +94,7 @@ async function stand(env, o) {
     const e = await ent(W, a, Z('2027-04-14T23:59:59Z'));
     is([e.pro, e.source, e.status, e.until], [true, 'early', 'early', Z('2027-04-15T00:00:00Z')]);
     const x = await ent(W, a, Z('2027-04-15T00:00:00Z'));
-    is([x.pro, x.source, x.status, x.features], [false, null, 'expired', { ai: false, api: false, coach: false, coachSeats: 0, cycling: true, programmes: 5, statsMonths: 3 }]);
+    is([x.pro, x.source, x.status, x.features], [false, null, 'expired', { ai: false, api: false, coach: false, coachSeats: 0, cycling: true, programmes: 5, statsMonths: 3, integrations: 2 }]);
     is(B.addMonths(Z('2026-11-30T00:00:00Z'), 3), Z('2027-02-28T00:00:00Z'), 'a launch on the 30th of November');
   });
   await t('accounts made at the launch or later have 14 days from their creation, to the second', async () => {
@@ -107,7 +107,7 @@ async function stand(env, o) {
     for (const v of ['', 'soon', '2027-13-45', '2099-01-01']) {
       const W = await stand(Object.assign({}, LIVE, { PRO_LAUNCH: v })), a = W.user('anna'), m = await W.me(a);
       is([m.launched, m.pro, m.enforced, m.canBuy, m.source], [false, true, false, false, null], v);
-      is(m.features, { ai: true, api: true, coach: true, coachSeats: 1, cycling: true, programmes: null, statsMonths: null }, 'nothing is limited before the launch, ' + v);
+      is(m.features, { ai: true, api: true, coach: true, coachSeats: 1, cycling: true, programmes: null, statsMonths: null, integrations: null }, 'nothing is limited before the launch, ' + v);
       is((await W.call('POST', 'billing/checkout', { plan: 'month', now: true }, a)).data.error, 'billing.off', v);
     }
   });
@@ -452,6 +452,64 @@ async function stand(env, o) {
       is((await W.me(b)).source, 'paid');
     }
   });
+  /* ---------- connected services (Ivan, 22 Dec: «обмежувати кількість інтеграцій не для про тарифу») ---------- */
+  const CB = 'https://claude.ai/api/mcp/auth_callback', crypto = require('crypto');
+  /* One service connected the way Claude does it: registers, asks, the person allows, the code is traded. */
+  const service = async (W, name) => (await (await W.fetchRaw(new Request('https://overhuman.app/oauth/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ client_name: name, redirect_uris: [CB] }) }))).json()).client_id;
+  const ask = async (W, client) => {
+    const v = crypto.randomBytes(32).toString('base64url'), c = crypto.createHash('sha256').update(v).digest('base64url');
+    const a = await W.fetchRaw(new Request('https://overhuman.app/oauth/authorize?' + new URLSearchParams({ response_type: 'code', client_id: client, redirect_uri: CB, code_challenge: c, code_challenge_method: 'S256' }), { redirect: 'manual' }));
+    return { v, client, id: /claude=(\w+)/.exec(a.headers.get('location'))[1] };
+  };
+  const token = async (W, o) => { const r = await W.fetchRaw(new Request('https://overhuman.app/oauth/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(o).toString() })); return Object.assign({ status: r.status }, await r.json()) };
+  const allow = (W, who, q) => W.call('POST', 'claude/decide', { id: q.id, allow: true }, who);
+  const trade = (W, q, d) => token(W, { grant_type: 'authorization_code', code: new URL(d.data.redirect).searchParams.get('code'), code_verifier: q.v, client_id: q.client, redirect_uri: CB });
+  const connect = async (W, who, name) => { const q = await ask(W, await service(W, name)), d = await allow(W, who, q); return d.status === 200 ? Object.assign(await trade(W, q, d), { client: q.client }) : d };
+  const held = async (W, who) => (await W.call('GET', 'claude/grants', undefined, who)).data;
+  const free = async env => { const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE, env)), a = W.user('anna'); W.born(a, Date.now() - 100 * DAY); return { W, a } };
+  const gift = (W, who) => W.DB.db.prepare("INSERT INTO billing_subs (id,user_id,source,ext_id,status,started_at,updated_at) VALUES ('g1',?,'grant','g1','active',1,1)").run(who.id);
+
+  await t('the free plan holds 2 services connected; the third is refused, its request stays good, and with Pro it goes through', async () => {
+    const { W, a } = await free(); is((await W.me(a)).pro, false);
+    is([(await connect(W, a, 'Claude')).status, (await connect(W, a, 'Claude Code')).status], [200, 200]);
+    const q = await ask(W, await service(W, 'Another app')), no = await allow(W, a, q);
+    is([no.status, no.data.error], [402, 'claude.plan']); is((await held(W, a)).grants.length, 2);
+    gift(W, a); const d = await allow(W, a, q); is(d.status, 200); is((await trade(W, q, d)).status, 200);
+    is((await held(W, a)).services.sort(), ['another app', 'claude', 'claude code']);
+  });
+  await t('three services connected when Pro ends: all three go on working, a further one is refused, disconnecting is free and makes room', async () => {
+    const { W, a } = await free(); gift(W, a); const T = [];
+    for (const n of ['Claude', 'Claude Code', 'Another app']) T.push(await connect(W, a, n));
+    W.DB.db.prepare("UPDATE billing_subs SET ended_at = 2, status = 'expired'").run(); is((await W.me(a)).pro, false);
+    for (const x of T) {
+      const r = await token(W, { grant_type: 'refresh_token', refresh_token: x.refresh_token, client_id: x.client }); is(r.status, 200, 'refresh');
+      const m = await W.fetchRaw(new Request('https://overhuman.app/mcp', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + r.access_token }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) })); is(m.status, 200, 'the data is read');
+    }
+    is((await connect(W, a, 'A fourth')).status, 402);
+    is((await connect(W, a, 'Claude')).status, 200, 'connecting again what is connected');
+    for (const n of ['Another app', 'Claude Code']) is((await W.call('POST', 'claude/revoke', { id: (await held(W, a)).grants.find(g => g.name === n).id }, a)).status, 200);
+    is((await connect(W, a, 'A fourth')).status, 200, 'room again');
+  });
+  await t('two yeses at the same moment do not both pass the last free place', async () => {
+    const { W, a } = await free(); await connect(W, a, 'Claude');
+    const x = await ask(W, await service(W, 'B')), y = await ask(W, await service(W, 'C'));
+    is([(await allow(W, a, x)).status, (await allow(W, a, y)).status], [200, 402], 'the first code is not traded yet');
+  });
+  await t('services are not counted before the launch, nor while Pro cannot be bought', async () => {
+    for (const env of [{ PRO_LAUNCH: '' }, { PRO_LAUNCH: '2099-01-01' }, { STRIPE_SECRET_KEY: '' }]) {
+      const { W, a } = await free(env); for (const n of ['A', 'B', 'C', 'D']) is((await connect(W, a, n)).status, 200, JSON.stringify(env) + n) }
+  });
+  await t('Garmin and the synced copy ask nothing about the plan: with 2 services connected the answers are those of Pro', async () => {
+    const all = async pro => { const { W, a } = await free(); if (pro) gift(W, a); await connect(W, a, 'Claude'); await connect(W, a, 'Claude Code'); const out = [];
+      for (const [m, p, b] of [['GET', 'integrations/garmin/status'], ['POST', 'integrations/garmin/connect', {}], ['POST', 'integrations/garmin/waitlist', {}], ['GET', 'integrations/garmin/data'], ['POST', 'state', { base: 0, enc: 'json', data: '{"v":2}' }], ['GET', 'state']]) out.push([p, (await W.call(m, p, b, a)).status]);
+      return out };
+    const f = await all(false); is(f, await all(true)); ok(!f.some(x => x[1] === 402 || x[1] === 404), JSON.stringify(f));
+  });
+  await t('what the free plan holds is told to anyone, signed in or not', async () => {
+    const { W, a } = await free(), want = { ai: false, api: false, coach: false, coachSeats: 0, cycling: true, programmes: 5, statsMonths: 3, integrations: 2 };
+    is((await W.call('GET', 'billing/plan', undefined, null)).data.free, want); gift(W, a); is((await W.me(a)).free, want);
+  });
+
   await t('a lost notification is found by the cron within a day', async () => {
     const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna'), s = await W.buy(a);
     Object.assign(s, { status: 'canceled', ended_at: Math.floor(Date.now() / 1000) });
