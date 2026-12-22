@@ -376,6 +376,7 @@ function viewProg(){
   h+=weeklyOpenRow();
   h+=recapEntry();
   h+=statsOpenRow();
+  h+=activityCard();   // from Sport (Ivan, 22 Dec: «…у статистиці. Але не тут»)
   h+='<div class="sectitle">Аналіз</div>'+
      coachNotes(c,{empty:'<div class="card"><p class="muted sm" style="margin:0">Поки нема що сказати: мало даних.</p></div>'});
 

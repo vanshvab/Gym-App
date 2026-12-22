@@ -17,7 +17,7 @@ const PK_DONE=PK_SEED(25)+"(()=>{ST.draft=null;const m=ST.mesos.find(x=>x.active
 const PK_HARD=PK_SEED(25)+"ST.draft=null;peakBegin();ST.draft.pk={f_s_bench_press:'hard',p_s_bench_press:'no'};";
 /* My gyms (ui/screen-gyms.js): three, the first one named and with things missing; GY_OFF puts the one gym back. */
 const GY_SEED="(()=>{if(!ST.profile.gyms){const e=(a,b)=>LANGUAGE()==='en'?a:b;gymSet('main',{name:e('Gym by work','Зал біля роботи'),desc:e('Almost empty after eight','Після 20:00 майже порожньо')});"+
-  "gymSet(gymAdd(e('Home','Дім'),''),{pic:'home'});gymSet(gymAdd(e('Hotel','Готель'),''),{pic:'hotel'});gymMark('main',GYM_CATS[1].items.concat('hack'),true)}GYM_HERE='main'})();";
+  "gymSet(gymAdd(e('Home','Дім'),''),{pic:'armchair'});gymSet(gymAdd(e('Hotel','Готель'),''),{pic:'hotelgym'});gymMark('main',GYM_CATS[1].items.concat('hack'),true)}GYM_HERE='main'})();";
 const GY_OFF="delete ST.profile.gyms;delete ST.profile.gymCur;ST.profile.gym={eq:{},no:[],asked:false};GYM_HERE='';";
 const GY_SHEET='(()=>{'+GY_SEED+'gyPickSheet();'+"})";
 const GY_SCREENS=[['gyms',"NAV=[{screen:'gyms',params:{}}]"],['gym settings',"NAV=[{screen:'gymSet',params:{id:'main'}}]"],

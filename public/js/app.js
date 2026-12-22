@@ -88,7 +88,7 @@ function viewFor(cur,ob){
     if(cur.screen==='chat'&&CHAT)return viewChat();
     if(cur.screen==='friend')return viewFriend(cur.params);   // a friend's profile (ui/crew-look.js)
     if(cur.screen==='crew'){if(CHAT){CHAT=null;if(crewTab()==='chats')crewQuiet('chats')}}
-    if(cur.screen==='crew')return uiBack()+uiTitle(esc(tr('Друзі')),{right:typeof crewHeadRight==='function'?crewHeadRight():''})+viewCrew();
+    if(cur.screen==='crew')return uiBack()+'<div class="crewhd">'+uiTitle(esc(tr('Друзі')),{right:typeof crewHeadRight==='function'?crewHeadRight():''})+'</div>'+viewCrew();
     if(cur.screen==='athletes')return viewAthletes();
     if(cur.screen==='compete')return viewCompete();            // friend competitions (ui/screen-compete.js)
     if(cur.screen==='vs')return viewVs(cur.params);            // the 1-on-1 Compare (ui/screen-compete.js)
@@ -229,7 +229,15 @@ function render(){
      the plan builder redraws, and losing your place halfway down a long plan
      reads as the page scrolling by itself. Only a redraw of the SAME screen
      keeps the position; going somewhere new is handled below. */
-  const keepY=(now===was&&now!=null)?window.scrollY:null;
+  const same=now===was&&TAB===SCREENTAB&&NAV.length===NAVDEPTH;
+  const keepY=(now===was&&now!=null)||same?window.scrollY:null;
+  /* A tab's switch is drawn at the top of the page and moved to the app bar after (segDock): the page loses its height, and
+     Safari answered by scrolling it back by as much — 52 px on every tap (Ivan's recording, 22 Dec: «стрибає»). The browser
+     holds still while the page is replaced, and the place is put back below. */
+  if(same&&now==null&&typeof requestAnimationFrame==='function'){
+    document.documentElement.style.overflowAnchor='none';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{document.documentElement.style.overflowAnchor=''}));
+  }
   /* The same holds sideways: a swiped slider (the food dashboard, the volume
      chart, the history strip) stays on the card it was on when something
      inside it is tapped. Kept by id, for a redraw of the same screen only. */

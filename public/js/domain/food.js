@@ -270,7 +270,7 @@ function recipeFood(o){
    own foods: what it is and where it came from, never the log entry's date. */
 function foodCore(o){
   const c={name:o.name,per:o.per,code:o.code||null};
-  ['units','nut','src','q','base','en','fdc','brand','pack','liquid','parts','cook','chk','img','nutGap','drink','dk'].forEach(function(k){if(o[k]!=null)c[k]=o[k]});
+  ['units','nut','src','q','base','en','fdc','mvt','brand','pack','liquid','parts','cook','chk','img','nutGap','drink','dk'].forEach(function(k){if(o[k]!=null)c[k]=o[k]});
   return typeof dishNutOf==='function'?dishNutOf(c):c;
 }
 /* The units a food can be weighed in. Grams always; then whatever the food
@@ -466,7 +466,7 @@ function foodVocab(){
   const V=FOOD_SEARCH;
   FSV={fold:V.fold,vowels:V.vowels,translit:V.translit,back:V.back,syn:[],apart:[]};
   const groups=function(l){return(l||[]).map(function(g){return g.split(' ').map(foodFold).filter(Boolean)})};
-  FSV.syn=groups(V.syn);FSV.apart=groups(V.apart);
+  FSV.syn=groups(V.syn);FSV.apart=groups(V.apart);FSV.own=(V.own||[]).map(foodFold);
   return FSV;
 }
 /* The spelling two words are compared in: foldText, apostrophes gone ("кешʼю"
@@ -504,7 +504,10 @@ function wordForms(w,plain){
     if(n>=5)add(x.slice(0,-1),wt);
     if(n===4&&V.vowels.indexOf(x[3])>=0)add(x.slice(0,-1),wt);
   };
-  add(w,1);stems(w,.9);
+  add(w,1);
+  const own=(V.own||[]).find(function(r){return w.indexOf(r)===0});
+  if(own){add(own,.9);return out}
+  stems(w,.9);
   if(!plain&&/^[a-z]{3,}$/.test(w)){const c=foodFold(foodTranslit(w,V.translit));if(c&&c!==w){add(c,.8);stems(c,.8)}}
   /* Synonyms of the word and of each form found so far. */
   out.slice().forEach(function(f){
