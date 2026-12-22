@@ -5121,14 +5121,32 @@ button.k-tl:active{background:var(--tile-2)}
 :root:not([data-pal="classic"]) .sportin:not([data-sport="other"]) :is(.k-tvalue,.smoclock,.actgrid>:first-child b){color:var(--sport)}
 :root:not([data-pal="classic"]) .actic[data-sport]:not([data-sport="other"]){background:var(--sport-soft)}
 :root:not([data-pal="classic"]) .k-ic[data-sport]:not([data-sport="other"]){background:var(--sport-soft);color:var(--sport)}
+/* A picture tile in two themes, one rule for every set (sports here, cardio and equipment in .exthumb). Dark keeps the
+   picture with its own dark ground; light shows a cut-out in its dark graphite on a light grey tile (Ivan, 22 Dec: «перше
+   для світлого фона… а то, що зараз для чорного фону»). Both <img> stand in the tile, .pic-dk and .pic-lt; the theme shows
+   one, by CSS alone, and a lazy picture that is not shown is not fetched. The tile's ground is --pic-tile. */
+:root{--pic-tile:transparent; --pic-dk:block; --pic-lt:none}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--pic-tile:#D2D2D9; --pic-dk:none; --pic-lt:block}}
+:root[data-theme="light"]{--pic-tile:#D2D2D9; --pic-dk:none; --pic-lt:block}
+.pic-dk{display:var(--pic-dk)}
+.pic-lt{display:var(--pic-lt);background:var(--pic-tile)}
+/* The mannequin doing the sport (sportImg) covers the tile's icon or emoji, which stays under it for a picture that is
+   missing or still loading. No outline (Ivan, 22 Dec). Classic keeps its icons. */
+:root[data-pal="classic"] .sp-img{display:none}
+:root:not([data-pal="classic"]) :is(.k-ic,.actic):has(>.sp-img){position:relative;width:44px;height:44px;border-radius:11px;overflow:hidden}
+:root:not([data-pal="classic"]) .actic.big:has(>.sp-img){width:56px;height:56px;border-radius:13px}
+:root:not([data-pal="classic"]) .sp-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 :is([data-sport="other"],.k-segbar .k-segrow[data-cur="other"],.k-segbar button[data-v="other"]){--sport:var(--mode-other);--mh:var(--sport)}
 .k-segbar :is(.k-segrow:is([data-cur="log"],[data-cur="strategy"],[data-cur="recipes"]),button:is([data-v="log"],[data-v="strategy"],[data-v="recipes"])){--mh:var(--mode-food)}
 .k-segbar :is(.k-segrow[data-cur="all"],button[data-v="all"]){--mh:var(--acc-stats)}
 :root:not([data-pal="classic"]) .k-segbar .k-segrow>button{color:var(--fg-2)}
 :root:not([data-pal="classic"]) .k-segbar .k-segrow>button .k-sic{color:var(--mh)}
 :root:not([data-pal="classic"]) .k-segbar .k-segrow>button[aria-selected="true"],
-:root:not([data-pal="classic"]) .k-segbar .k-segpill{color:var(--fg);background:color-mix(in srgb,var(--mh) var(--acc-pill),var(--tile));
-  box-shadow:inset 0 0 0 1.5px var(--mh)}
+:root:not([data-pal="classic"]) .k-segbar .k-segpill{color:var(--fg);background:color-mix(in srgb,var(--mh) var(--seg-mix,var(--acc-pill)),var(--tile));
+  box-shadow:inset 0 0 0 1.5px var(--seg-ring,var(--mh))}
+/* The sports' switch (Sport, Analytics): the live one is a soft fill in its hue, without the ring (Ivan, 22 Dec, of
+   the picture with the mannequins). Food's switch keeps its ring. */
+.k-segbar .k-segstrip:not(:has(button[data-v="log"])){--seg-mix:26%;--seg-ring:transparent}
 :root:not([data-pal="classic"]) .k-segbar .k-segrow>button[aria-selected="true"] svg{fill-opacity:.35}
 :root:not([data-pal="classic"]) .k-segbar .k-segstrip.moving .k-segrow>button[aria-selected="true"]{background:none;box-shadow:none}
 /* Pinned = a row OF the app bar, never a sticky layer of its own (P0, Ivan 12 Dec 00:10: «why does it SHAKE when
