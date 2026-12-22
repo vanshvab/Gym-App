@@ -439,7 +439,7 @@ function beginDay(m,dayIdx,week,off){
     const rir=rec||dl||timed?null:Math.max(targetRIR(m,week,sl.exId),back?2:0);
     const sets=[];
     for(let i=0;i<n;i++)sets.push(newSetFor(tk,sg?sg.w:''));
-    const mk=miniKindOf(sl);
+    const mk=slotFinisher(m,week,sl);
     return{exId:sl.exId,src:si,sets,note:sl.note||'',rest:sl.rest>0?sl.rest:null,hint:sg?sg.why:null,ss:groups[si],rec,...(mk?{mini:mk}:{}),
       tgt:{w:sg?sg.w:null,reps:sg?sg.reps:null,rir,lo:timed?null:(sl.repLow||null),hi:timed?null:(sl.repHigh||null),sec:timed?(sl.sec||ts.sec):null}};
   });

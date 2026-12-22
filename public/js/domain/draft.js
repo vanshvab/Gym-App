@@ -105,7 +105,7 @@ function draftCheck(daysIn,inp,o){
       if(exBlocked(s.exId)){
         const alt=subFor(s.exId,d.slots.map(x=>x.exId));
         if(!alt){dropped++;return false}
-        s.exId=alt;swapped++;
+        s.exId=alt;finisherSwapped(s);swapped++;
         if(s.startW)s.startW=0;           /* the starting weight was the old movement's */
       }
       if(seen[s.exId]){dup++;return false}
