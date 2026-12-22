@@ -931,6 +931,7 @@ function doneSet(ei,si,opt){
   } else s.done=false;
   /* opt.bg: ticked by the set timer reaching 0, not by a tap. */
   save();if(opt&&opt.bg)renderBg();else render();
+  if(s.done&&s.mk==='myo'&&!(opt&&opt.bg))myoPad(ei,si);
 }
 /* ---------- mini-sets ----------
    A short finisher hangs from the set it finishes, quieter than the set
@@ -996,7 +997,7 @@ function myoWaits(s,last){return!!((s.my&&s.my.add)||(last&&!myoEnough(s)))}
 function myoNext(s){return s.my&&s.my.n>0?s.my.n:myoTarget(s)}
 function myoOpen(s,last){return s.my&&typeof s.my.open==='boolean'?s.my.open:myoWaits(s,last)}
 function myoStep(run,n,down){
-  return'<button type="button" class="my-k" onclick="'+run+'" aria-label="'+esc(t(down?'mini.less':'mini.more',{n:n}))+'">'+icon(down?'minus':'plus',18)+'</button>';
+  return'<button type="button" class="my-k" data-padkeep onclick="'+run+'" aria-label="'+esc(t(down?'mini.less':'mini.more',{n:n}))+'">'+icon(down?'minus':'plus',18)+'</button>';
 }
 function myoHtml(ei,si,lastWork){
   const d=ST.draft, en=d.entries[ei], s=en.sets[si], list=Array.isArray(s.mini)?s.mini:[], at=ei+','+si, key=ei+'_'+si;
@@ -1034,6 +1035,12 @@ function myoHtml(ei,si,lastWork){
   }else h+='<div class="my-r">'+add+'</div>';
   return h+'</div></div>';
 }
+/* The number pad on the mini-set waiting, its reps ready to be typed over (Ivan, 22 Dec: «Було б зручніше з
+   клавіатурою»). It comes with the first one and stays from tick to tick; put away by hand, it stays away. */
+function myoPad(ei,si){
+  const f=document.getElementById('mn_'+ei+'_'+si);
+  if(f&&typeof padOpen==='function')padOpen(f);
+}
 /* The myo pause, shown in the row of the mini-set it leads to. */
 function myoPause(ei,si){
   const d=ST.draft, s=myoSet(ei,si); if(!s)return;
@@ -1069,13 +1076,13 @@ function myoType(ei,si,v){
    block folds and the full rest starts; otherwise the next pause runs. */
 function myoOk(ei,si){
   const s=myoSet(ei,si); if(!s)return;
-  const n=myoNext(s), extra=!!(s.my&&s.my.add);
+  const n=myoNext(s), extra=!!(s.my&&s.my.add), pad=!!PADEL&&PADEL.id==='mn_'+ei+'_'+si;
   miniAdd(ST.draft.entries[ei],s).reps=n;
   const my=myoMem(s);my.n=null;my.add=false;MINI_ED=null;
   if(ST.settings.miniHint!==true)ST.settings.miniHint=true;
   if(myoEnough(s)||extra&&!myoLast(ei,si)){my.open=null;my.due=true;save();if(myoLast(ei,si))myoRestNow(ei,si)}
   else myoPause(ei,si);
-  haptic('tap');save();render();drawRest();restSync();
+  haptic('tap');save();render();drawRest();restSync();if(pad)myoPad(ei,si);
 }
 function miniHintDone(){ST.settings.miniHint=true;save();render()}
 /* One tap: the mini-set is there, its pause runs (myo-reps) and the pad is
@@ -1086,7 +1093,7 @@ function miniPlus(ei,si){
     /* the block opens with the mini-set to do; nothing is written until its tick */
     s.mk='myo';const my=myoMem(s);my.open=true;my.add=true;my.n=null;MINI_ED=null;
     if(ST.settings.miniHint!==true)ST.settings.miniHint=true;
-    myoPause(ei,si);save();render();drawRest();restSync();return;
+    myoPause(ei,si);save();render();drawRest();restSync();myoPad(ei,si);return;
   }
   miniAdd(en,s);
   if(ST.settings.miniHint!==true)ST.settings.miniHint=true;
@@ -1186,6 +1193,7 @@ function setType(ei,si,k){
   MINI_ED=null;
   typeRefill(ST.draft.entries[ei],si);
   save();closeSheet();render();drawRest();restSync();
+  if(k==='myo'&&s.done)myoPad(ei,si);
   /* mini-sets that went with the old type come back with Undo */
   if(was.mini&&was.mini.length&&!(s.mini&&s.mini.length)){const id=ST.draft.id;
     toast(t('mini.cleared'),{kind:'info',icon:'trash',action:{label:t('train.undo'),fn:function(){

@@ -80,6 +80,16 @@ const START="NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,
     const k=[before,await N('.my-ok'),await REST()];
     t(lang+': chosen before the set, the block comes with its tick and the 15 s pause',()=>is(k,[0,1,{total:15,mini:'0_0'}]));
 
+    /* Ivan, 22 Dec, on his phone: «Було б зручніше з клавіатурою» — the pad is there with the mini-set, a key
+       replaces the target, the tick keeps the pad for the next one, and − / + do not put it away */
+    const PAD=()=>p.value("PADEL&&PADEL.id"), key=k=>p.tap('#kpad [data-k="'+k+'"]');
+    const pd=[await PAD()];
+    await key('1');await key('2');await p.tap('.my-ok');pd.push((await S())[0].mini.map(x=>x[1]),await PAD());
+    await key('9');await p.tap('.my-r[data-live] .my-k');pd.push(await p.page.inputValue('#mn_0_0'),await PAD());
+    await p.page.evaluate(()=>padClose());await p.tap('.my-ok');pd.push((await S())[0].mini.map(x=>x[1]),await PAD());
+    t(lang+': the number pad is open on the mini-set, 12 typed over the target, 9 − 1 = 8 on the next; hidden by hand it stays hidden',()=>
+      is(pd,['mn_0_0',[12],'mn_0_0','8','mn_0_0',[12,8],null]));
+
     /* what the programme asks for is offered as before; a drop set keeps its chips */
     await p.screen(START.replace('delete en.mini',"en.mini='myo'"),'.my-add');
     const pl=[await N('.ms-tip'),await N('.my-r[data-live]'),(await REST())];
