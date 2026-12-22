@@ -97,6 +97,11 @@ const SCREEN_OF={
   'sheet:cycle day log':'cycleLog','sheet:cycle marks':'cycleMarksSheet',swapList:'swap',
   /* Diary › By hour (Ivan, 21 Dec, variant B): the strip of meals with the colour key, and the key's sheet */
   'food-windows':'viewFood','sheet:food colours':'mealKeySheet',
+  /* the person's own Sport modes (Ivan, 21 Dec; ui/sport-modes.js): Sport in its edit mode and an added mode's page are
+     Sport's own page; a mode in Analytics is Analytics'; Start / Stop, a past session and a mode's history are routes */
+  'nd-sport-edit':'viewTrain','nd-sport-gym-edit':'viewTrain','nd-sport-padel':'viewTrain','nd-sport-meditate':'viewTrain',
+  'nd-sport-snow':'viewTrain','nd-stats-padel':'viewProg','nd-srun':'srun','nd-srun-done':'srun','nd-slog':'slog',
+  'nd-smhist':'smhist','nd-smode-search':'search',
   /* Fill the rest of the day (Ivan, 21 Dec, v3; ui/day-fill.js): the card, its wheel and Finish the pack, a row's sheet, How I pick */
   'food-fill':'viewFood','food-fill-wheel':'viewFood','food-fill-pack':'viewFood','sheet:fill row':'dfillRowSheet','sheet:fill info':'dfillInfo',
   /* Peak for a record (Ivan, 21 Dec): the test day under way is the test day's route */
@@ -146,7 +151,8 @@ const OPENED_FROM={foodSearch:{tab:'food',mode:'log'},pick:{tab:'train',mode:'gy
   'nd-sport-swim':{tab:'train',mode:'swim'},'nd-sport-other':{tab:'train',mode:'other'},
   'nd-food-strategy':{tab:'food',mode:'strategy'},'nd-food-recipes':{tab:'food',mode:'recipes'},
   'nd-stats-all':{tab:'prog',mode:'all'},'nd-stats-gym':{tab:'prog',mode:'gym'},'nd-stats-bike':{tab:'prog',mode:'bike'},
-  'nd-stats-swim':{tab:'prog',mode:'swim'},'nd-stats-other':{tab:'prog',mode:'other'}};
+  'nd-stats-swim':{tab:'prog',mode:'swim'},'nd-stats-other':{tab:'prog',mode:'other'},
+  'nd-smode-search':{tab:'train',mode:null}};   // the sports picker opens from Sport's edit mode
 function rowFor(key,place){
   const scr=key.split('|')[0], name=SCREEN_OF[scr]||scr;
   const at=OPENED_FROM[scr]||ROOTS[name]||place[name];
