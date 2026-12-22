@@ -190,7 +190,9 @@ t('across many cases a week never moves the weight more than -10 % or +5 %', ()=
   const A=boot(); A.ST=A.blank(); const b=ex(A,'Bench Press');
   let seed=7; const rnd=()=>(seed=(seed*1103515245+12345)%2147483648)/2147483648;
   let n=0;
-  for(let i=0;i<1500;i++){
+  /* 2500 draws: since #322 a week past the top of the rep range is a 'top' step (RP: back into the range,
+     past the 5 % cap) and is skipped here, about a third of the draws; the threshold below stays. */
+  for(let i=0;i<2500;i++){
     const L0=Math.round((20+rnd()*180)*4)/4, reps=1+Math.floor(rnd()*20), rir=Math.floor(rnd()*5);
     const lo=[3,5,6,8,10,12,15][Math.floor(rnd()*7)], hi=lo+[2,3,4,5,8][Math.floor(rnd()*5)];
     A.ST.sessions=[sess('c','2026-11-02',null,null,null,b.id,[{w:L0,reps,rir}])];
