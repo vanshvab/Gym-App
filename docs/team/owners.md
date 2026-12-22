@@ -264,6 +264,7 @@ body        worker/safety.js
 body        worker/invite.js
 body        worker/moderation.js
 body        public/js/domain/photo-nsfw.js
+body        public/js/nsfw-worker.js
 
 cycle       public/js/domain/cycle.js
 cycle       public/js/data/cycle-*.js

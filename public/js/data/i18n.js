@@ -2075,7 +2075,6 @@ Object.assign(DICT,{
   "Обрати інше фото": "Choose another photo",
   "Прибрати фото?": "Remove photo?",
   "Замість нього знову будуть ініціали.": "Your initials will show instead.",
-  "Фото оновлено": "Photo updated",
   "Це фото не відкрилось. Спробуй інше": "That photo didn't open. Try another one",
   "Нове фото профілю": "New profile photo",
   "Прибрати поточне фото": "Remove current photo",

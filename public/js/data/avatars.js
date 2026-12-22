@@ -87,7 +87,11 @@ async function avaPush(){
        refused again. Offline or a limit: try later. */
     if(e&&e.code==='photo.blocked'){done('blocked');phcRefusal()}
     else if(e&&e.status===400){done('');toast(t('body.avaRefused'),{kind:'warn'})}
-  }finally{AVABUSY=false;AVACHECK=false;avaModDraw()}
+  }finally{
+    AVABUSY=false;AVACHECK=false;avaModDraw();
+    /* another photo was chosen while this one was on its way */
+    if((ST.profile.avatar||'')!==a)avaPush();
+  }
 }
 /* A held photo: has the review happened? */
 async function avaModAsk(){
@@ -107,9 +111,18 @@ function avaModLine(){
   if(m==='blocked')return'<div class="spread avamodtx"><span class="tiny muted grow">'+esc(t('body.mod.blocked'))+'</span>'+uiBtn(t('body.mod.whyBtn'),'phcRefusal()','sm')+'</div>';
   return'';
 }
+/* The same under a photo just uploaded, where the end of the check is said too (screen-profile.js avaSent). */
+function avaStep(){
+  const say=function(ic,cls,text){return'<div class="avanow '+cls+'">'+(ic?icon(ic,18):'')+'<span>'+esc(text)+'</span></div>'};
+  if(AVACHECK)return uiWait(t('profile.avaChecking'),{start:1});
+  const line=avaModLine(); if(line)return line;
+  if(typeof signedIn!=='function'||!signedIn())return say('check','ok',t('profile.avaDone'));
+  return(ST.settings.avaSent||'')===avaHash(ST.profile.avatar)?say('check','ok',t('profile.avaShared')):say('','',t('profile.avaLater'));
+}
 function avaModDraw(){
   if(typeof document==='undefined')return;
   const el=document.getElementById('avamod'); if(el)el.innerHTML=avaModLine();
+  const s=document.getElementById('avastep'); if(s)s.innerHTML=avaStep();
 }
 
 /* A friend's photo as an avatar span: the outline on their gradient now, the picture once it
