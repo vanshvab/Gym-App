@@ -1387,15 +1387,8 @@ button.bpslot{font:inherit;padding:0}
 .hrow.w-good::before{background:color-mix(in srgb,var(--ok) 45%,transparent)}
 .hrow.w-avoid::before{background:var(--warn)}
 .hrow.w-off{opacity:.42}
-/* Diary › By hour: the meals as one strip of tiles, the colour key first (Ivan, 21 Dec, variant B) */
-.hstrip.fmstrip{gap:var(--sp-2);margin-top:var(--sp-3);padding-top:0;padding-bottom:0;scroll-snap-type:x proximity;overflow-y:hidden}
-.fmtile,.fmkey{flex:0 0 auto;height:52px;border-radius:var(--r-sm);background:var(--ctl);color:var(--fg);scroll-snap-align:start}
-.fmtile{min-width:104px;max-width:168px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 var(--sp-3);text-align:left}
-.fmtile b{display:flex;align-items:center;gap:var(--sp-1);max-width:100%;font-size:var(--fs-sm);font-weight:600}
-.fmtile b>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fmtile b>svg{flex:none}
-.fmtile>.num{font-size:var(--fs-xs);color:var(--fg-2)}
-.fmkey{width:52px;display:grid;place-items:center}
+/* Diary › By hour: the key of the rail's colours, beside the switch */
+.fmkey{flex:none;height:52px;padding:0 var(--sp-3);border-radius:var(--r-sm);background:var(--ctl);color:var(--fg);display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-sm);font-weight:600;white-space:nowrap}
 .fmbars{display:flex;flex-direction:column;gap:var(--sp-1)}
 .fmbars i{display:block;width:16px;height:3px;border-radius:2px}
 .fmbar{display:block;width:4px;height:28px;border-radius:2px}
@@ -4015,19 +4008,32 @@ textarea{resize:vertical;min-height:76px}
 .tlr.k-good .tlrail::before{background:color-mix(in srgb,var(--ok) 45%,transparent);width:4px;left:5px}
 .tlr.k-avoid .tlrail::before{background:var(--warn);width:4px;left:5px}
 .tlr.k-off{opacity:.45}
-.tlr.now .tlt span{color:var(--hi);font-weight:700}
-.tlr.now .tlrail i{background:var(--hi);box-shadow:0 0 0 3px var(--bg),0 0 0 6px color-mix(in srgb,var(--hi) 25%,transparent)}
+/* the present: one blue mark, the line with its time; the hour it is in keeps the plain look */
+.tlr.now{position:relative} .tlr.now.k-off{opacity:1}
+.tlr.now:not(.has) .tlt span{visibility:hidden} .tlr.now:not(.has) .tlrail i{display:none}
+.nowt,.nowl{position:absolute;pointer-events:none}
+.nowt{left:0;width:44px;text-align:right;font-size:12px;line-height:14px;font-weight:700;color:var(--hi);top:clamp(0px,var(--at) - 7px,100% - 14px)}
+/* beside food the hour and its kcal stand at the top of the column: the time waits under them */
+.tlr.has .nowt{top:clamp(54px,var(--at) - 7px,100% - 14px)}
+.nowl{left:51px;width:17px;top:calc(var(--at) - .75px);height:1.5px;background:var(--hi)}
+.nowl::before{content:"";position:absolute;left:0;top:-3.25px;width:8px;height:8px;border-radius:3px;background:var(--hi)}
+.tlr[data-h]:not(.has) .nowl{width:auto;right:36px}
 .tlb{min-width:0;padding:3px 0 3px 6px}
 .tlempty{width:100%;height:var(--tap);display:flex;align-items:center;justify-content:flex-end;padding-right:6px;border-radius:10px;color:transparent;
   background:linear-gradient(var(--line),var(--line)) left 50%/100% 1px no-repeat}
 .tlempty svg{width:24px;height:24px;padding:5px;border-radius:50%;background:var(--bg);color:var(--fg-3);box-sizing:border-box;box-shadow:inset 0 0 0 1px var(--line)}
 .tlempty:active svg{background:var(--ctl);color:var(--fg)}
-.tlr.now .tlempty{background:linear-gradient(var(--hi),var(--hi)) left 50%/100% 1.5px no-repeat}
+.tlr.now .tlempty{background:none}
 .tlr.now .tlempty svg{color:var(--hi);box-shadow:inset 0 0 0 1px var(--hi)}
 .tlfold{width:100%;height:var(--tap);display:flex;align-items:center;justify-content:space-between;padding:0 10px;border-radius:10px;
   background:var(--ctl);color:var(--fg-3);font-size:12px}
 .tlfold:active{background:var(--ctl-press)}
 .tlr.gap .tlt span{visibility:hidden}
+/* a folded run says what a tap is for (Ivan, 22 Dec: «Чи можу я додати щось поміж цих годин?»); the night is quieter */
+.tlfold{gap:var(--sp-2);font-size:var(--fs-sm);font-weight:600;color:var(--fg)}
+.tlfold span{flex:1;min-width:0;text-align:left} .tlfold svg{flex:none;color:var(--fg-2)}
+.tlr.gap.k-off{opacity:1}
+.tlr.gap.night .tlfold{background:color-mix(in srgb,var(--ctl) 50%,transparent);color:var(--fg-2);font-weight:500}
 .tlcard{background:var(--tile);border:1px solid var(--line);border-radius:16px;padding:4px 12px 6px;margin:2px 0 4px;overflow:hidden}
 .tlitem{position:relative;touch-action:pan-y}
 .tlitem{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
@@ -4079,7 +4085,31 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 .tlitem.flash{animation:fflash 1.6s ease-out}
 @keyframes fflash{0%,30%{background:color-mix(in srgb,var(--bm-hi) 22%,transparent)}100%{background:transparent}}
 @media (prefers-reduced-motion:reduce){.tlitem.flash{animation:none;outline:2px solid var(--bm-hi);outline-offset:-2px;border-radius:12px}}
-.fdview{margin-top:var(--sp-3)}
+/* The diary's head and switch (Ivan, 22 Dec: «Цей блок губиться», the switch «дуже маленький, його дуже легко згубити») */
+.dvhead{margin-top:44px}
+.dvhead .sectitle{margin:0;font-size:26px}
+.dvhead>.num{font-size:var(--fs-lg);font-weight:600;color:var(--fg)}
+.fdview,.fdrow{margin-top:var(--sp-4);margin-bottom:22px}
+.fdrow{display:flex;gap:var(--sp-2)} .fdrow .fdview{flex:1;width:auto;min-width:0;margin:0}
+.fdview button{min-height:46px;font-size:var(--fs-md)}
+.fdview button[aria-pressed="true"]{background:var(--acc);color:var(--bg);box-shadow:none}
+/* The card being worked with carries the food hue, strongest at its top (Ivan, 22 Dec: «подобається градієнт… повинна
+   бути та група, з якою ти працюєш зараз»); any other is the plain card. --lit is registered, so the colour fades. The
+   small grey words on a lit card take the second text colour: the third is 3.5 : 1 there. */
+@property --lit{syntax:'<percentage>';inherits:false;initial-value:0%}
+.tlcard,.fmeal{--lit:0%;background:linear-gradient(180deg,color-mix(in srgb,var(--acc) var(--lit),var(--tile)),var(--tile) 70%) border-box;transition:--lit .45s ease}
+.fmeal{transition:--lit .45s ease,box-shadow .12s}
+.tlr.lit .tlcard,.fmeal.lit{--lit:26%}
+:is(.tlr.lit .tlcard,.fmeal.lit) .dim{color:var(--fg-2)}
+@media (prefers-reduced-motion:reduce){.tlcard,.fmeal{transition:none}}
+/* a whole meal held and moved: its line, time and buttons are the handle, a tag rides over the finger */
+.tl .tlmeal,.tl .tlr.has .tlt,.tlacts,.fmhead{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
+.blkoff{opacity:.35}
+.blktag{position:fixed;left:0;top:0;z-index:60;display:flex;align-items:center;gap:var(--sp-2);max-width:260px;padding:var(--sp-3) var(--sp-4);
+  border-radius:var(--r-sm);background:var(--seg-on);color:var(--fg);box-shadow:0 12px 32px rgba(0,0,0,.45);pointer-events:none}
+.blktag span{min-width:0}
+.blktag b,.blktag small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.blktag b{font-size:var(--fs-md)} .blktag small{font-size:13px;color:var(--fg-2)}
 .tlmeal{display:flex;justify-content:space-between;gap:var(--sp-2);font-size:var(--fs-sm);color:var(--fg-2);margin:0 var(--sp-1) var(--sp-1)}
 .tlmeal b{color:var(--fg);font-weight:600}
 .tl .tlitem{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
