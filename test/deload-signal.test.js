@@ -270,7 +270,7 @@ t('"Not now" is a decision with at: silent until one more movement is held lower
 t('the "Not now" travels: decisions on every sync path, the newer one wins a merge',()=>{
   const src=fs.readFileSync(path.join(ROOT,'data','sync.js'),'utf8');
   const line=re=>{const m=src.match(re);if(!m)throw new Error('sync.js changed: '+re);return m[0]};
-  const body=line(/^const syncRec=.*$/m)+'\n'+line(/^const syncAt=.*$/m)+'\n'+line(/^const syncPath=.*$/m)+'\n'+
+  const body=line(/^const syncRec=.*$/m)+'\n'+line(/^const syncAt=.*$/m)+'\n'+line(/^const syncPath=.*$/m)+'\n'+line(/^const syncCycHere=.*$/m)+'\n'+
     src.slice(src.indexOf('const SYNC_DECISIONS='),src.indexOf('/* ---------- what was deleted'));
   const S2=new Function('CL',body+';return{syncKeepDecisions}')(()=>({rev:1}));
   const mine={learn:{on:true,dec:{'deload:b:3':{choice:'reject',down:3,at:500}}}};

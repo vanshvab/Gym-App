@@ -4791,8 +4791,8 @@ button.k-tl:active{background:var(--tile-2)}
 .sheet .sheetc{display:flex;flex-direction:column;gap:var(--sp-4)}
 .sheet .sheetc>*{margin-block:0!important}   /* the body's gap is the only space between blocks: an id rule cannot add to it */
 /* ---- the segmented switch (uiSeg, ui/kit.js): one component, one size, for every switch in the app ----
-   Items: one height (--tap) and one width each — the widest of the switch, never under --seg-min; a long name in a
-   pinned switch of four or more keeps its own width instead of stretching the rest (uiSeg) — so nothing
+   Items: one height (--tap) and, in a plain switch, one width — the widest, never under --seg-min; in a pinned one
+   its own content and one padding, so the gap between neighbours is the same everywhere. Nothing
    is squeezed; what does not fit scrolls sideways in the strip (snapping, a fade on the side that has more).
    The live item is the tab bar's pill: --fg with --bg on it, its curve parallel to the bar's (radius − inset).
    Pinned (a screen's mode switch): sticky under the header on the kit's glass, the tab bar's own surface. */
@@ -4841,6 +4841,12 @@ button.k-tl:active{background:var(--tile-2)}
 :root[data-theme="light"]{--mode-bike:#2A7F36; --mode-run:#C4163F; --mode-swim:#1D5FCC; --mode-other:#9E2896; --mode-food:#156E94}
 :root[data-pal="sport"]{--mode-food:var(--acc-food)}
 .k-segbar{--mh:var(--acc)}
+/* Even gaps (Ivan, 22 Dec: «відстань… дуже різні всюди, вони не однорідні»): equal-width items put a short name far
+   from its neighbour and a long one close. auto tracks are each their content; spare width, when all fit, is
+   stretched into every track equally. The pill lies over its cell, so its width while it slides sizes no track. */
+.k-segbar .k-segrow{grid-auto-columns:auto;justify-content:stretch;gap:0}
+.k-segbar .k-segrow>button{min-width:var(--tap);padding:0 calc(var(--sp-5)/2)}
+.k-segbar .k-segpill{position:absolute;top:0;bottom:0;left:0;width:100%}
 .k-segbar :is(.k-segrow[data-cur="gym"],button[data-v="gym"]){--mh:var(--acc-train)}
 .k-segbar :is(.k-segrow[data-cur="bike"],button[data-v="bike"]){--mh:var(--mode-bike)}
 .k-segbar :is(.k-segrow[data-cur="run"],button[data-v="run"]){--mh:var(--mode-run)}
