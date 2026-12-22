@@ -239,7 +239,12 @@ const CONTROLS=[
   {name:'a dish saved from two foods, 750 g cooked in 3 servings',
    do:"const r=FOOD_BASE.find(x=>x.base==='rice-w-r'),c=FOOD_BASE.find(x=>x.base==='chk-raw');NAV=[];openRecipe();"+
       "RC.items=[{name:r.en,g:150,per:r.per},{name:c.en,g:300,per:c.per}];RC.name='Rice bowl';RC.w='750';RC.s='3';render();rcSave()",
-   read:"JSON.stringify(dishList().map(d=>[d.name,d.cook.w,d.cook.s,typeof d.id]))"},
+   read:"JSON.stringify(dishList().filter(d=>!d.drink).map(d=>[d.name,d.cook.w,d.cook.s,typeof d.id]))"},
+
+  {name:'a drink of one\'s own: an espresso and 200 g of orange juice, with its caffeine',
+   do:"const e=FOOD_BASE.find(x=>x.base==='orange-j');NAV=[];openDrink();RC.items=[{name:'Espresso',g:30,per:{kcal:9,p:0.1,c:1.7,f:0.2}},rcItem(e,200)];RC.name='Bumblebee';render();rcSave()",
+   read:"JSON.stringify(dishList().filter(d=>d.name==='Bumblebee').map(d=>[d.drink,d.nut.caffeine,d.units.map(u=>u.g)]))",
+   also:x=>is(x,'[[1,27.65,[230,1.043]]]','the drink')},
 
   {name:'a food logged at the time picked on its page (08:15)',
    do:"NAV=[];openPortion(FOOD_BASE.find(x=>x.base==='chk-raw'));pfWhenSheet();pfWhenTime();document.querySelector('#pfw_h').scrollTop=8*WH_ROW;document.querySelector('#pfw_m').scrollTop=15*WH_ROW;pfWhenTimeDone();savePortion()",

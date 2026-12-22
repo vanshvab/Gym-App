@@ -25,7 +25,7 @@ const DAY='2026-12-20';
   const mg=()=>p.page.evaluate('caffeineDay(today()).mg');
   const coffees=()=>p.page.evaluate("ST.food.log.filter(function(e){return e.date===today()&&caffeineDay(today()).items.some(function(x){return x.id===e.id})}).map(function(e){return{g:e.g,t:e.t}})");
   const gone=()=>p.page.evaluate("Object.keys(goneAll()).filter(function(k){return k.indexOf('food:')===0}).length");
-  const coffeeBtn="#cafcard .cafbtns .btn[onclick^=\"cafQuick('coffee'\"]";
+  const coffeeBtn="#cafcard .cafbtns .cafq[onclick^=\"cafQuick('coffee'\"]";
   await card();
   must((await mg())===0,'the day starts with no caffeine');
 
@@ -115,18 +115,68 @@ const DAY='2026-12-20';
   await t('nothing threw',async()=>{if(!p.clean())throw new Error(p.errors.join(' ; '))});
   /* A tester, 21 Dec: "here should be what you drink most often". By hand, in the 60 days before 20 Dec: black tea 4,
      a Red Bull found by search 3 (250 g × 32 mg = 80), espresso 1, an old latte 9 times but 61+ days ago. */
-  await t('the three buttons are what is drunk most: black tea, the Red Bull from search, espresso',async()=>{
+  await t('the quick drinks are what is drunk most: black tea, the Red Bull from search, espresso, then the usual ones',async()=>{
     await p.page.evaluate(()=>{
       const add=(name,g,n,back)=>{for(let i=0;i<n;i++)ST.food.log.push({id:'q'+name.slice(0,3).replace(/ /g,'')+i,date:addDays(today(),-back-i),t:600,name:name,g:g,per:{kcal:45,p:0,c:11,f:0},meal:'Прийом',code:null})};
       ST.food.log=ST.food.log.filter(e=>!cafOfEntry(e));add('Black tea',237,4,1);add('Red Bull',250,3,2);add('Espresso',30,1,1);add('Latte',240,9,61);ST.settings.cafCard=true;save()});
     await card();
-    const names=()=>p.page.$$eval('#cafcard .cafbtns .btn b',b=>b.map(x=>x.textContent));
-    is(await names(),['Black tea','Red Bull','Espresso']);
-    await p.page.click('#cafcard .cafbtns .btn:nth-child(2)');await p.page.waitForTimeout(80);
+    const names=()=>p.page.$$eval('#cafcard .cafbtns .cafq b',b=>b.map(x=>x.textContent));
+    is(await names(),['Black tea','Red Bull','Espresso','Coffee','Energy']);
+    await p.page.click('#cafcard .cafbtns .cafq:nth-child(2)');await p.page.waitForTimeout(80);
     is(await mg(),80,'one tap logs the Red Bull again');
     is(await p.page.evaluate("ST.food.log.filter(e=>e.date===today()&&e.name==='Red Bull').map(e=>[e.g,e.per.kcal])"),[[250,45]],'the same can');
-    is(await names(),['Black tea','Red Bull','Espresso'],'the buttons did not move under the finger');
+    is(await names(),['Black tea','Red Bull','Espresso','Coffee','Energy'],'the buttons did not move under the finger');
   });
+  /* Ivan, 22 Dec: «Тут в тебе три варіанти, і вони всі дуже обрізають текст. Я би краще зробив би один, може півтора
+     варіанти. І зробив би це слайдером». Three phones, both languages, a long name among them: the whole name is on
+     the card (nothing cut in the one it opens on), the amount and the mg with it, and the next card shows its edge. */
+  await t('the quick drinks cut their names: one card whole and the next one\'s edge, SE to Pro Max, both languages',async()=>{
+    for(const lang of ['en','uk'])for(const w of [375,390,430]){
+      await p.page.setViewportSize({width:w,height:760});
+      await p.page.evaluate(l=>{ST.settings.lang=l;ST.food.log=ST.food.log.filter(e=>!cafOfEntry(e));cafDrinkAdd('energy02',addDays(today(),-1));cafDrinkAdd('energy02',addDays(today(),-2));cafDrinkAdd('pepsi0',addDays(today(),-1));save()},lang);
+      await card();
+      const r=await p.page.evaluate(()=>{const s=document.querySelector('#cafcard .cafbtns'),v=s.getBoundingClientRect(),c=[...s.children];
+        const box=c.map(e=>e.getBoundingClientRect()), cut=c.filter(e=>{const b=e.querySelector('b'),m=e.querySelector('small');return b.scrollHeight>b.clientHeight+1||m.scrollWidth>m.clientWidth+1}).map(e=>e.textContent);
+        return{whole:box[0].right<=v.right,edge:v.right-box[1].left,w1:box[1].width,cut:cut,txt:c[0].textContent,page:document.documentElement.scrollWidth<=innerWidth}});
+      if(!r.whole||!(r.edge>=r.w1*.2&&r.edge<=r.w1*.7))throw new Error(lang+' '+w+': not one and a half cards '+JSON.stringify(r));
+      is(r.cut,[],lang+' '+w+': cut names');is(r.page,true,'the page scrolls sideways');
+      if(!/500 (ml|мл) · 160 (mg|мг)/.test(r.txt))throw new Error('the first card does not say its amount and mg: '+r.txt);
+    }
+    await p.page.evaluate(()=>{ST.settings.lang='en';save()});await p.page.setViewportSize({width:390,height:844});
+  });
+  /* Ivan, 22 Dec: «own dish… еспресо з 200 грам апельсинового соку… Bumblebee… щоб тобі додавався і як останнє, що ти
+     пив в кофеїн». The whole way with taps: Add caffeine → make your own drink → two parts → Save → Add. */
+  await t('Bumblebee made from an espresso and orange juice is in the caffeine card, its strip and Add caffeine, after a reload too',async()=>{
+    await p.page.evaluate(()=>{ST.food.log=ST.food.log.filter(e=>!cafOfEntry(e));ST.food.custom=[];ST.food.recent=[];ST.food.fav=[];save()});
+    await p.screen("TAB='food';NAV=[];FDAY=null;cafMoreOpen()",'.cafmore');
+    await p.page.click('.cafmore [onclick="openDrink()"]');await p.page.waitForTimeout(200);
+    is(await p.page.$('#rc_w'),null,'nothing to cook in a drink');
+    await p.page.fill('#rc_n','Bumblebee');
+    for(const q of ['','orange juice']){
+      await p.page.click('#view button[onclick="rcAdd()"]');await p.page.waitForTimeout(250);
+      if(q){await p.page.fill('#sq',q);await p.page.waitForTimeout(250)}
+      await p.page.click('#slocal .flist .addic');await p.page.waitForTimeout(250);
+    }
+    is(await p.page.$$eval('.rcing input',a=>a.map(i=>i.value)),['30','200'],'millilitres of each');
+    const sum=await p.page.$eval('#rc_sum',e=>e.textContent);
+    /* espresso 2.7 + juice 200 ml × 1.05 × 45/100 = 94.5 → 97 kcal; 230 ml; 63.6 → 64 mg */
+    if(!/230 ml · 97 kcal/.test(sum)||!/Caffeine: 64 mg/.test(sum))throw new Error('the sum says: '+sum);
+    await p.page.click('#view [data-save]');await p.page.waitForTimeout(300);
+    is(await p.page.evaluate("NAV[NAV.length-1].screen"),'portion');
+    await p.page.evaluate('savePortion()');await p.page.waitForTimeout(200);
+    is(await mg(),64,'the day');
+    await p.page.reload({waitUntil:'load'});await p.page.waitForTimeout(700);
+    await card();
+    is(await mg(),64,'after a reload');
+    is(await p.page.$eval('#cafcard .cafbtns .cafq',e=>e.querySelector('b').textContent+' '+e.querySelector('small').textContent),'Bumblebee 230 ml · 64 mg','first in the strip');
+    await p.page.click('#cafcard .cafbtns .cafq');await p.page.waitForTimeout(150);
+    is(await mg(),128,'one tap adds another'); 
+    await p.page.click('#island .iact');await p.page.waitForTimeout(150);is(await mg(),64,'Undo');
+    await p.screen("TAB='food';NAV=[];FDAY=null;cafMoreOpen()",'.cafmore');
+    await p.page.click(".cafrow .cafplus[onclick^='cafMoreAdd(null']");await p.page.waitForTimeout(150);is(await mg(),128,'from Add caffeine');
+    await p.page.click(".cafrow .cafback[onclick^='cafMoreBack(null']");await p.page.waitForTimeout(150);is(await mg(),64,'and back');
+  });
+  await t('nothing threw in the drinks',async()=>{if(!p.clean())throw new Error(p.errors.join(' ; '))});
   await p.close();
   console.log('\n'+pass+' passed, '+fail+' failed');
   process.exit(fail?1:0);

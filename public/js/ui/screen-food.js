@@ -698,7 +698,7 @@ function entryRow(i){
   return'<div class="tlitem'+(on?' sel':'')+'" data-id="'+esc(id)+'" data-del="'+dk+'">'+
     '<button type="button" class="tlopen" aria-pressed="'+on+'" aria-label="'+esc(t('food.entryPick',{name:i.name}))+'" onclick="if(!FDRAGGED)fSelToggle(\''+id+'\')">'+
     '<span class="fpick" aria-hidden="true">'+(on?icon('check',14,0,true):'')+'</span>'+
-    foodIcon(i.name,32)+'<span class="grow"><span class="nm">'+usr(i.name)+'</span>'+
+    foodPic(i,32)+'<span class="grow"><span class="nm">'+usr(i.name)+'</span>'+
     '<span class="tiny dim num tlmeta">'+entryMeta(i)+'</span></span></button></div>';
 }
 /* One hour on the day's timeline. The time is plain text in a column of its
@@ -772,7 +772,7 @@ function fActDish(){
   const items=fSelEntries(); FSEL={};
   if(!items.length)return render();
   RC={key:null,id:null,name:'',w:'',s:'1',dirty:true,
-    items:items.map(function(e){return{name:e.name,g:e.g,per:{kcal:e.per.kcal,p:e.per.p,c:e.per.c,f:e.per.f}}})};
+    items:items.map(function(e){return rcItem(e,e.g)})};
   rcGo();
   uiFormDraft(rcDraftId(),'#rc_form');
 }
@@ -1574,14 +1574,15 @@ function manualFloorCard(){
    Tapping the food itself opens its page: amount in any of its units, what
    it does to today's targets, and everything known about it. */
 let FCAT=null;
-function foodIcon(name,size){
-  const s=size||40, b=(typeof FOOD_ICONS!=='undefined'&&FOOD_ICONS[foodKind(name)])||'';
+function foodIcon(name,size,kind){
+  const s=size||40, b=(typeof FOOD_ICONS!=='undefined'&&FOOD_ICONS[kind||foodKind(name)])||'';
   return'<span class="ficon" style="width:'+s+'px;height:'+s+'px" aria-hidden="true">'+
     (b?'<svg viewBox="0 0 32 32" width="'+s+'" height="'+s+'">'+b+'</svg>':icon('food',Math.round(s*.6)))+'</span>';
 }
 /* The picture is chosen from the English name when there is one: base and
    USDA foods have it, and it is the name the rules are surest about. */
-const foodPic=(x,s)=>foodIcon((x&&(x.en||x.name))||'',s);
+/* A drink of one's own whose name says nothing of what it is ("Bumblebee") is a cup with a straw. */
+const foodPic=(x,s)=>{const n=(x&&(x.en||x.name))||'';return foodIcon(n,s,x&&x.drink&&foodKind(n)==='fork-and-knife'?'cup-with-straw':null)};
 /* The packet's own photo where Open Food Facts has one: the icon until it has
    loaded and where it fails (CLAUDE.md: a photo or the drawing, never both).
    The address was checked where the food was read (offImage), and the CSP
@@ -1657,9 +1658,10 @@ searchDef('food',{
     FPICK=[];
     if(!String(q||'').trim())return foodHome();
     const mine=foodMatches(q,favList().concat(ST.food.recent||[],ST.food.custom||[]));
-    const base=foodMatches(q,FOOD_BASE);
+    const wet=rcDrinking()?foodMatches(q,drinkFoods()):[], wk={};wet.forEach(function(x){wk[foodKey(x)]=1});
+    const base=foodMatches(q,FOOD_BASE).filter(function(x){return!wk[foodKey(x)]});
     FSUG=null;
-    if(!mine.length&&!base.length&&String(q).trim().length>=3){
+    if(!mine.length&&!base.length&&!wet.length&&String(q).trim().length>=3){
       /* Nothing matches as typed: what it most likely meant, instead of an
          empty page (domain/food.js foodSuggest). */
       const s=foodSuggest(q,favList().concat(ST.food.recent||[],ST.food.custom||[],FOOD_BASE));
@@ -1668,7 +1670,8 @@ searchDef('food',{
           (s.fix?'<button type="button" class="k-chip fsugq" onclick="foodSugQ()">'+icon('search',14)+'<span>'+esc(s.fix)+'</span></button>':'')+
           foodRows(s.foods,false);}
     }
-    return(mine.length?'<div class="sublabel">'+esc(t('food.secYours'))+'</div>'+foodRows(mine.slice(0,8),true):'')+
+    return(wet.length?'<div class="sublabel">'+esc(t('food.secDrinks'))+'</div>'+foodRows(wet.slice(0,12),true):'')+
+      (mine.length?'<div class="sublabel">'+esc(t('food.secYours'))+'</div>'+foodRows(mine.slice(0,8),true):'')+
       (base.length?'<div class="sublabel">'+esc(t('food.secBasic'))+'</div>'+foodRows(base.slice(0,12),false):'');
   },
   live:function(q,show){
@@ -1693,7 +1696,19 @@ function addFoodSheet(){FCAT=null;FRECO=null;openSearch('food')}
 function foodOwnSheet(){
   sheet('<h3>'+esc(t('food.ownTitle'))+'</h3>'+uiList([
     uiRow({pic:uiPic('food'),label:esc(t('food.ownFood')),sub:esc(t('food.ownFoodSub')),raw:true,chev:true,onclick:'newFoodSheet()'}),
-    uiRow({pic:uiPic('recipes'),label:esc(t('food.ownDish')),sub:esc(t('food.ownDishSub')),raw:true,chev:true,onclick:'openRecipe()'})]));
+    uiRow({pic:uiPic('recipes'),label:esc(t('food.ownDish')),sub:esc(t('food.ownDishSub')),raw:true,chev:true,onclick:'openRecipe()'}),
+    uiRow({pic:uiPic('glass'),label:esc(t('food.ownDrink')),sub:esc(t('food.ownDrinkSub')),raw:true,chev:true,onclick:'openDrink()'})]));
+}
+/* What a drink is mixed from, first in the search while one is being made: the coffees, teas and sodas of the
+   caffeine list, each its own portion, then the base list's juices, milks and water, a 200 ml glass of each. */
+const DRINK_BASE=['orange-j','apple-j','lemon-j','milk-32','milk-2','milk-1','milk-0','almondmilk','soymilk','water','cream-h'];
+const DRINK_ML=200;
+const rcDrinking=()=>RC.drink&&rcPicking();
+function drinkFoods(){
+  return CAF_DRINKS.map(function(d){
+    const b=d.base?baseById(d.base):null;
+    return b?Object.assign({},b,{g:d.g}):{name:cafDrinkName(d),per:d.per,liquid:true,g:d.g};
+  }).concat(DRINK_BASE.map(function(k){const b=baseById(k);return b?Object.assign({},b,{g:Math.round(DRINK_ML*foodUnits(b)[0].g)}):null}).filter(Boolean));
 }
 /* The recents in the order they had when the search opened. Logging a food
    puts it first in ST.food.recent (domain addFood), and drawn in that order
@@ -1715,7 +1730,7 @@ function recentShown(){
 /* What the sheet shows before anything is typed. */
 function foodHome(){
   const fav=favList(), rec=recentShown(), own=ST.food.custom||[];
-  let h='';
+  let h=rcDrinking()?'<div class="sublabel">'+esc(t('food.secDrinks'))+'</div>'+foodRows(drinkFoods(),true):'';
   if(fav.length){
     h+='<div class="sublabel">'+esc(t('food.favourites'))+'</div><div class="favrow">'+fav.slice(0,30).map(function(x){
       const i=fpick(x);
@@ -1849,7 +1864,7 @@ const SRC_N={off:'Open Food Facts',usda:'USDA FoodData Central',base:'Базов
    a sticky footer that on an iPhone floated mid-screen on a grey slab. */
 let PFST=null;
 function openPortion(f){
-  f=fixApply(f);
+  f=dishNutOf(fixApply(f));   // a dish saved before its parts' nutrients were kept
   PF=f;
   /* What others agreed on for this product, if it is not known yet: the page
      is drawn again when it arrives, the way any answer from the network is. */
@@ -1884,6 +1899,7 @@ function pfStart(f){
   /* Never eaten before: a food counted in pieces or servings opens on one of
      them ("1 шт (велике)"), the way it is thought of; the rest on grams. */
   if(u<0&&!(+f.g>0))u=units.findIndex(function(x){return/^(шт|порція)/.test(x.n)});
+  if(u<0&&!(+f.g>0)&&f.drink)u=units.findIndex(function(x){return x.n===DRINK_GLASS});
   if(u<0&&!(+f.g>0))u=units.findIndex(function(x){return x.n==='уся страва'});
   if(u<0)u=0;
   PFU=units;
@@ -1980,7 +1996,7 @@ function viewPortion(){
       (units.length>1?'<button type="button" class="pfusfx" id="pf_ub" aria-haspopup="dialog" aria-label="'+esc(t('food.unitOf',{unit:tr(unitShown(units[u].n))}))+'" onclick="pfUnitSheet()">'+
         '<span id="pf_ul">'+esc(pfUnitShort(units[u].n))+'</span><span class="pfg num" id="pf_geq">'+esc(pfGeq(g))+'</span>'+icon('down',16)+'</button>'
        :'<span class="fdunit" id="pf_ul">'+esc(unitShown(units[u].n))+'</span>')+'</label>'+
-    uiBtn(picking?t('food.rcAddTo'):t('food.addMore'),'savePortion()','primary',' id="pf_add"')+'</div></div>';
+    uiBtn(picking?t(RC.drink?'food.rcAddToDrink':'food.rcAddTo'):t('food.addMore'),'savePortion()','primary',' id="pf_add"')+'</div></div>';
   return uiScreen({body:body,bar:bar,right:right});
 }
 /* The unit at the end of the amount: its name, without a weight it carries in
@@ -2008,7 +2024,7 @@ function pfUnitPick(i){
   const q=$('#pf_q'); if(q&&typeof padOpen==='function')padOpen(q);
 }
 function pfSource(f){
-  return f.src==='recipe'?t('food.rcSrc'):tr(SRC_N[f.src]||(f.code?'Open Food Facts':'Свій продукт'));
+  return f.src==='recipe'?t(f.drink?'food.rcSrcDrink':'food.rcSrc'):tr(SRC_N[f.src]||(f.code?'Open Food Facts':'Свій продукт'));
 }
 /* ---------- when it was eaten (Ivan, 14 Dec: "по кліку на той час повинна
    бути вибірка. Чи на зараз, чи на якийсь інший час, чи у сніданок, вечерю,
@@ -2095,7 +2111,7 @@ function pfFullComp(){
    simply changed; a dish is changed, duplicated or deleted. */
 function pfMenuItems(){
   const f=PF; if(!f)return[];
-  if(f.src==='recipe')return[[t('food.dishEdit'),'pfEditDish()'],[t('food.dishDup'),'pfDupDish()'],[t('food.dishDelete'),'pfDelDish()',1]];
+  if(f.src==='recipe')return[[t(f.drink?'food.drinkEdit':'food.dishEdit'),'pfEditDish()'],[t('food.dishDup'),'pfDupDish()'],[t(f.drink?'food.drinkDelete':'food.dishDelete'),'pfDelDish()',1]];
   if(f.src==='custom'||f.src==='label')return[[t('food.foodChange'),'pfFix()']];
   if(f.code)return[[t('food.wrongNumbers'),'pfFix()'],[t('food.otherProduct'),'pfOther()']];
   return[];
@@ -2113,7 +2129,7 @@ function pfDupDish(){
 function pfDelDish(){
   if(!PF)return;
   const id=PF.id, name=PF.name, ph=PF.ph;
-  confirmSheet(t('food.dishDelete'),t('food.dishDelBody',{name:name}),'Видалити',function(){
+  confirmSheet(t(PF.drink?'food.drinkDelete':'food.dishDelete'),t('food.dishDelBody',{name:name}),'Видалити',function(){
     if(delDish(id)){if(ph)photoDel('dish:'+id);PF=null;PFST=null;back();toast(t('food.dishDeleted'),{kind:'info',icon:'trash'})}
   });
 }
@@ -2123,7 +2139,7 @@ function dishFromHour(d,hour){
   const items=dayFood(d).filter(function(e){return Math.floor((e.t||0)/60)===hour});
   if(!items.length)return;
   RC={key:null,id:null,name:'',w:'',s:'1',dirty:true,
-    items:items.map(function(e){return{name:e.name,g:e.g,per:{kcal:e.per.kcal,p:e.per.p,c:e.per.c,f:e.per.f}}})};
+    items:items.map(function(e){return rcItem(e,e.g)})};
   if(SHEET)closeSheet();
   rcGo();
   uiFormDraft(rcDraftId(),'#rc_form');
@@ -2134,7 +2150,7 @@ function dishFromMeal(d,mid){
   const g=dayMeals(d).find(function(x){return x.id===mid});
   if(!g||!g.items.length)return;
   RC={key:null,id:null,name:g.name||'',w:'',s:'1',dirty:true,
-    items:g.items.map(function(e){return{name:e.name,g:e.g,per:{kcal:e.per.kcal,p:e.per.p,c:e.per.c,f:e.per.f}}})};
+    items:g.items.map(function(e){return rcItem(e,e.g)})};
   if(SHEET)closeSheet();
   rcGo();
   uiFormDraft(rcDraftId(),'#rc_form');
@@ -2217,21 +2233,22 @@ function pfMore(g){
   /* the three macro groups in the macro colours (decision M1); vitamins, minerals and the rest keep theirs */
   const GC={carb:'var(--macro-carbs)',fat:'var(--macro-fat)',amino:'var(--macro-protein)'};
   GC.vit='var(--violet,#a78bfa)';GC.min='var(--pink,#f472b6)';GC.other='var(--hi)';
-  let h='';
+  let h='', some=false;
   NUT_GROUPS.forEach(function(gr){
     const rows=NUTRIENTS.filter(function(d){return d.grp===gr[0]&&n[d.k]!=null});
     if(!rows.length)return;
     h+='<div class="sectitle" style="margin-top:22px">'+esc(gr[1])+'</div>';
     rows.forEach(function(d){
       const v=n[d.k]*k, ref=nutRef(d,ctx), pct=ref?v/ref:null;
-      const dp=v<10?1:0;
+      const dp=v<10?1:0, part=(PF.nutGap||[]).indexOf(d.k)>=0; if(part)some=true;
       h+='<div class="nutrow"><div class="spread"><span>'+esc(nutName(d))+'</span>'+
-        '<span class="num tiny">'+fmtNum(fnum(v,dp))+(ref?' / '+fmtNum(fnum(ref,ref<10?1:0)):'')+' '+esc(tr(d.u==='mcg'?'мкг':d.u==='mg'?'мг':'г'))+'</span>'+
+        '<span class="num tiny">'+(part?'≥ ':'')+fmtNum(fnum(v,dp))+(ref?' / '+fmtNum(fnum(ref,ref<10?1:0)):'')+' '+esc(tr(d.u==='mcg'?'мкг':d.u==='mg'?'мг':'г'))+'</span>'+
         '<span class="num tiny dim nutpct">'+(pct==null?esc(tr('без норми')):Math.round(pct*100)+'%')+'</span></div>'+
         (ref?'<span class="nutbar"><i style="width:'+Math.min(100,pct*100)+'%;background:'+GC[gr[0]]+'"></i></span>':'')+'</div>';
     });
   });
-  return h;
+  /* a sum some part of the dish gave no figure for is the least there is, and says so */
+  return(some?'<p class="tiny muted" id="pf_part" style="margin-top:16px">'+esc(t('food.nutPart'))+'</p>':'')+h;
 }
 /* Ivan, 14 Dec: "Має бути відкритим по дефолту завжди" — the full composition
    opens with the food every time. Folding it lasts for this visit only (PFST
@@ -2353,7 +2370,7 @@ function viewFoodEdit(p){
   const qty=e.unit&&+e.qty>0?e.qty:e.g/units[ui].g;
   const dk=delKey('','',function(){const back=rmFood(safeId(e.id));goBackFromEntry();return back},t('food.entryRemoved'));
   const body=uiStack(
-    '<div class="phead">'+foodIcon(e.name,52)+'<div class="grow"><h3 style="margin:0">'+usr(e.name)+'</h3></div></div>',
+    '<div class="phead">'+foodPic(e,52)+'<div class="grow"><h3 style="margin:0">'+usr(e.name)+'</h3></div></div>',
     fdPadField('fe_q',t('food.entryAmount'),fnum(qty,2),'feCalc();uiDirty(this)'),
     '<input type="hidden" id="fe_u" value="'+ui+'">'+
     (units.length>1?unitChips(units,ui,'fePickUnit'):''),
@@ -2441,7 +2458,7 @@ function viewFoodFix(p){
   const what=miss.map(function(x){return{kcal:t('food.kcal'),p:t('food.mPl'),f:t('food.mFl'),c:t('food.mCl')}[x[0]]}).join(', ');
   const box=function(k,id,label){return fdPadBox(id,label,v(k),'uiDirty(this)',mk(k))};
   const body=uiStack(
-    '<div class="phead">'+foodIcon(e.name,52)+'<div class="grow"><h3 style="margin:0">'+usr(e.name)+'</h3></div></div>',
+    '<div class="phead">'+foodPic(e,52)+'<div class="grow"><h3 style="margin:0">'+usr(e.name)+'</h3></div></div>',
     '<p class="tiny muted" id="fc_note">'+esc(t('food.fixNote'))+'</p>',
     miss.length?'<p class="sm" id="fc_miss">'+esc(t('food.fixMissing',{what:what}))+'</p>':'',
     '<div class="row">'+box('kcal','fc_k',t('food.lblKcal'))+box('p','fc_p',t('food.goalsP'))+'</div>',
@@ -2499,7 +2516,7 @@ function rcRestore(){
     /* a photo picked and not yet saved lived in this page's memory only */
     RC={key:typeof r.key==='string'?r.key:null,id:typeof r.id==='string'?r.id:null,name:r.name,
       w:r.w==null?'':String(r.w),s:r.s==null?'1':String(r.s),
-      items:r.items.filter(function(x){return x&&typeof x.name==='string'&&+x.g>0&&x.per}),dirty:!!r.dirty,ph:r.ph?1:0};
+      items:r.items.filter(function(x){return x&&typeof x.name==='string'&&+x.g>0&&x.per}),dirty:!!r.dirty,ph:r.ph?1:0,drink:r.drink?1:0};
   }else{
     /* a record kept before the dish rode in the entry: a new dish, from its draft if there is one */
     const d=typeof formDraftOf==='function'?formDraftOf('rc'):null;
@@ -2513,7 +2530,7 @@ function rcRestore(){
   setTimeout(function(){if(document.getElementById('rc_form'))uiFormDraft(id,'#rc_form')},0);
   return true;
 }
-const rcDraftId=()=>'rc'+(RC.key?':'+RC.key:'');
+const rcDraftId=()=>'rc'+(RC.key?':'+RC.key:RC.drink?':drink':'');   // a new drink never fills in a new dish
 const rcPicking=()=>NAV.some(function(n){return n.screen==='recipe'});
 function rcFields(){return{rc_n:RC.name,rc_w:RC.w,rc_s:RC.s,rc_items:JSON.stringify(RC.items)}}
 /* The ingredient list rides in a hidden field of the form, so the page being
@@ -2528,30 +2545,35 @@ function rcRead(){
   const n=v('rc_n'),w=v('rc_w'),sv=v('rc_s');
   if(n!=null)RC.name=n; if(w!=null)RC.w=w; if(sv!=null)RC.s=sv;
 }
-function openRecipe(food){
-  const key=food&&food.parts?foodKey(food):null;
-  const d=typeof formDraftOf==='function'?formDraftOf('rc'+(key?':'+key:'')):null;
+/* A drink of one's own: the same builder, tuned for a glass (Ivan, 22 Dec: «створювати саме як напій»). */
+function openDrink(){openRecipe(null,1)}
+function openRecipe(food,drink){
+  const key=food&&food.parts?foodKey(food):null, dr=(food?food.drink:drink)?1:0;
+  const d=typeof formDraftOf==='function'?formDraftOf('rc'+(key?':'+key:dr?':drink':'')):null;
   if(d&&d.f){
     let items=[];try{items=JSON.parse(d.f.rc_items||'[]')}catch(e){}
-    RC={key:key,id:food&&food.id||null,name:d.f.rc_n||'',w:d.f.rc_w||'',s:d.f.rc_s||'1',items:Array.isArray(items)?items:[],dirty:true,ph:food&&food.ph?1:0};
+    RC={key:key,id:food&&food.id||null,name:d.f.rc_n||'',w:d.f.rc_w||'',s:d.f.rc_s||'1',items:Array.isArray(items)?items:[],dirty:true,ph:food&&food.ph?1:0,drink:dr};
   }else if(key){
     RC={key:key,id:food.id||null,name:food.name,w:food.cook&&food.cook.w?String(food.cook.w):'',s:String((food.cook&&food.cook.s)||1),
-      items:food.parts.map(function(x){return{name:x.name,g:x.g,per:x.per}}),dirty:false,ph:food.ph?1:0};
-  }else RC={key:null,id:null,name:'',w:'',s:'1',items:[],dirty:false};
+      items:food.parts.map(function(x){return Object.assign({},x)}),dirty:false,ph:food.ph?1:0,drink:food.drink?1:0};
+  }else RC={key:null,id:null,name:'',w:'',s:'1',items:[],dirty:false,drink:dr};
   if(SHEET)closeSheet();
   rcGo();
   uiFormDraft(rcDraftId(),'#rc_form');
 }
 function rcResult(){
-  return recipeFood({name:RC.name,items:RC.items,cookedG:decNum(RC.w),servings:decNum(RC.s)});
+  return recipeFood({name:RC.name,items:RC.items,cookedG:RC.drink?0:decNum(RC.w),servings:decNum(RC.s),drink:!!RC.drink});
 }
+/* In a drink a liquid part is measured in millilitres; what is kept is always its grams. */
+const rcMl=x=>RC.drink&&+x.ml>0?+x.ml:0;
 function rcList(){
-  if(!RC.items.length)return'<p class="tiny dim">'+esc(t('food.rcEmpty'))+'</p>';
+  if(!RC.items.length)return'<p class="tiny dim">'+esc(t(RC.drink?'food.rcEmptyDrink':'food.rcEmpty'))+'</p>';
   return RC.items.map(function(x,i){
+    const ml=rcMl(x), c=RC.drink?cafOfEntry(x):null;
     return'<div class="rcing"><span class="grow"><span class="nm">'+usr(x.name)+'</span>'+
-      '<span class="tiny dim num">'+esc(t('food.kcalN',{n:fnum(x.per.kcal*x.g/100)}))+'</span></span>'+
-      uiPadField({id:'rc_g'+i,value:fnum(x.g,1),label:t('food.rcGramsOf',{name:x.name}),max:8,oninput:'rcGrams('+i+',this)',attrs:' data-selall'})+
-      '<span class="tiny dim">'+esc(tr('г'))+'</span>'+
+      '<span class="tiny dim num">'+esc(t('food.kcalN',{n:fnum(x.per.kcal*x.g/100)}))+(c&&Math.round(c.mg)>0?' · '+esc(t('food.cafMg',{mg:Math.round(c.mg)})):'')+'</span></span>'+
+      uiPadField({id:'rc_g'+i,value:fnum(x.g/(ml||1),1),label:t(ml?'food.rcMlOf':'food.rcGramsOf',{name:x.name}),max:8,oninput:'rcGrams('+i+',this)',attrs:' data-selall'})+
+      '<span class="tiny dim">'+esc(ml?t('food.wrMl'):t('food.wrG'))+'</span>'+
       '<button type="button" class="iconbtn del" aria-label="'+esc(tr('Видалити'))+'" onclick="rcDrop('+i+')">'+icon('trash',18)+'</button></div>';
   }).join('');
 }
@@ -2560,10 +2582,21 @@ function rcSum(){
   if(!r)return'';
   const w=r.cook.w||r.parts.reduce(function(a,x){return a+x.g},0);
   const macro=function(l,v){return macroL(l)+' '+(macroKnown(v)?fmtNum(fnum(v,1)):'—')};
+  if(r.drink)return rcDrinkSum(r,w);
   return'<b class="num">'+esc(t('food.rcPer100',{kcal:fmtNum(fnum(r.per.kcal))}))+'</b>'+
     '<span class="tiny dim num">'+esc(macro('p',r.per.p))+'  '+esc(macro('f',r.per.f))+'  '+esc(macro('c',r.per.c))+'</span>'+
     '<span class="tiny dim num">'+esc(t('food.rcWhole',{g:fmtNum(fnum(w)),kcal:fmtNum(fnum(r.per.kcal*w/100))}))+'</span>'+
     (r.cook.s>1?'<span class="tiny dim num">'+esc(t('food.rcServing',{g:fmtNum(fnum(w/r.cook.s)),kcal:fmtNum(fnum(r.per.kcal*w/r.cook.s/100))}))+'</span>':'');
+}
+/* What the glass comes to: its millilitres and energy, its caffeine — with the parts nobody gives a figure for
+   named, never counted as none — and the macros of the glass. */
+function rcDrinkSum(r,w){
+  const g=w/r.cook.s, ml=g/r.units[1].g, c=cafOfEntry(Object.assign({},r,{g:g})), none=c?partsNoCaf(r.parts):[];
+  const macro=function(l,v){return macroL(l)+' '+macroTxt(v,g/100,1)};
+  return'<b class="num">'+esc(t('food.rcGlass',{ml:fmtNum(Math.round(ml)),kcal:fmtNum(fnum(r.per.kcal*g/100))}))+'</b>'+
+    (c&&Math.round(c.mg)>0?'<span class="rccaf num">'+icon('cafCup',16)+esc(t('food.rcCaf',{mg:Math.round(c.mg)}))+'</span>':'')+
+    (none.length?'<span class="tiny dim">'+esc(t('food.rcCafNone',{names:none.join(', ')}))+'</span>':'')+
+    '<span class="tiny dim num">'+esc(macro('p',r.per.p))+'  '+esc(macro('f',r.per.f))+'  '+esc(macro('c',r.per.c))+'</span>';
 }
 /* Redraw only what depends on the ingredients; the fields keep the cursor. */
 function rcDraw(){
@@ -2574,23 +2607,35 @@ function rcDraw(){
 }
 function rcEdited(){rcRead();rcKeep();rcDraw()}
 function rcGrams(i,el){
-  const g=decNum(el.value); if(!RC.items[i])return;
-  if(g>0&&g<=FOOD_MAX_G)RC.items[i].g=g;
+  if(!RC.items[i])return;
+  const g=decNum(el.value)*(rcMl(RC.items[i])||1);
+  if(g>0&&g<=FOOD_MAX_G)RC.items[i].g=Math.round(g*10)/10;
   rcKeep();
   const m=$('#rc_sum'); if(m)m.innerHTML=tr(rcSum());
   const b=document.querySelector('.k-bar [data-save]'); if(b)b.classList.toggle('k-idle',!(RC.dirty&&rcResult()));
 }
 function rcDrop(i){RC.items.splice(i,1);rcKeep();rcDraw()}
 function rcAdd(){rcRead();rcKeep();FCAT=null;FRECO=null;openSearch('food')}
+/* A food as a part of a dish: its numbers and everything else known about it, so the dish can carry them
+   (partsNut), and for a liquid what a millilitre weighs. */
+function rcItem(f,g){
+  f=dishNutOf(f);
+  const x={name:typeof baseName==='function'?baseName(f):f.name,g:Math.round(g*10)/10,per:{kcal:f.per.kcal,p:f.per.p,c:f.per.c,f:f.per.f}};
+  if(f.base)x.base=f.base;
+  if(f.nut&&Object.keys(f.nut).length)x.nut=Object.assign({},f.nut);
+  if(Array.isArray(f.nutGap)&&f.nutGap.length)x.nutGap=f.nutGap.slice();
+  if(isLiquidFood(f)||cafTypical(f))x.ml=((foodUnits(Object.assign({},f,{liquid:true}))[0]||{}).g)||1;
+  return x;
+}
 /* A food chosen while a recipe is open joins it, in the amount given. */
 function rcPut(f,g){
   if(!RCON)rcRestore();
-  RC.items.push({name:typeof baseName==='function'?baseName(f):f.name,g:Math.round(g*10)/10,per:{kcal:f.per.kcal,p:f.per.p,c:f.per.c,f:f.per.f}});
+  RC.items.push(rcItem(f,g));
   rcKeep();
   while(NAV.length&&/^(portion|search)$/.test(NAV[NAV.length-1].screen))NAV.pop();
   if(SHEET)closeSheet();
   render();
-  toast(t('food.rcAdded',{name:RC.items[RC.items.length-1].name}),{kind:'ok'});
+  toast(t(RC.drink?'food.rcAddedDrink':'food.rcAdded',{name:RC.items[RC.items.length-1].name}),{kind:'ok'});
 }
 /* The dish's photo: chosen from the camera or the gallery, shrunk, and kept on
    this phone only. It is stored when the dish is saved (the id is known then);
@@ -2630,16 +2675,17 @@ function viewRecipe(){
   if(!RCON)rcRestore();
   const r=rcResult();
   const body='<div id="rc_form">'+uiStack(
-    uiField({id:'rc_n',label:t('food.rcName'),value:RC.name,oninput:'rcEdited()'}),
+    uiField({id:'rc_n',label:t(RC.drink?'food.rcNameDrink':'food.rcName'),value:RC.name,oninput:'rcEdited()'}),
     '<div id="rc_ph">'+rcPhotoRow()+'</div><input type="file" id="rc_photo" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden onchange="rcPhotoFile(this)">',
     '<div id="rc_list" class="k-stack">'+rcList()+'</div>',
-    uiBtn(t('food.rcAddIng'),'rcAdd()',''),
-    fdPadField('rc_w',t('food.rcCooked'),RC.w,'rcEdited()'),
-    fdPadField('rc_s',t('food.rcServings'),RC.s,'rcEdited()'),
+    uiBtn(t(RC.drink?'food.rcAddDrink':'food.rcAddIng'),'rcAdd()',''),
+    /* nothing cooks away in a glass */
+    RC.drink?'':fdPadField('rc_w',t('food.rcCooked'),RC.w,'rcEdited()'),
+    fdPadField('rc_s',t(RC.drink?'food.rcGlasses':'food.rcServings'),RC.s,'rcEdited()'),
     '<div class="rcsum" id="rc_sum" role="status">'+rcSum()+'</div>')+
     '<input type="hidden" id="rc_items" value="'+esc(JSON.stringify(RC.items))+'"></div>';
-  const bar=uiBtn(t('food.rcSave'),'rcSave()','primary'+(RC.dirty&&r?'':' k-idle'),' data-save');
-  return uiScreen({title:RC.id||RC.key?t('food.rcTitle'):t('food.dishNew'),body:body,bar:bar});
+  const bar=uiBtn(t(RC.drink?'food.rcSaveDrink':'food.rcSave'),'rcSave()','primary'+(RC.dirty&&r?'':' k-idle'),' data-save');
+  return uiScreen({title:RC.drink?t(RC.id||RC.key?'food.rcTitleDrink':'food.drinkNew'):RC.id||RC.key?t('food.rcTitle'):t('food.dishNew'),body:body,bar:bar});
 }
 function rcSave(){
   rcRead();
@@ -2665,7 +2711,7 @@ function rcSave(){
     done(ph);
   }
 }
-if(typeof uiFormDef==='function')uiFormDef('rc',{title:'Страва',open:function(){openRecipe(null)}});
+if(typeof uiFormDef==='function')uiFormDef('rc',{title:'Страва',open:function(f,id){openRecipe(null,id==='rc:drink'?1:0)}});
 
 /* ---------- own food: new, copied, or read off a label ---------- */
 let NF=null;
