@@ -73,7 +73,7 @@ A number with no decision is not on the bike home. Work in kJ and cadence stay o
 
 Order in the mockup: today against the plan, next workout, Form and Fitness, the week, the four existing week tiles,
 profile, recent workouts, Log a workout, Manage. Everything in `viewEndur` (`ui/screen-sport.js:49`) stays, including the
-"against last week" line under Time, which the mockup leaves out. The one text that goes is the "coming" note
+"against last week" line under Time. The one text that goes is the "coming" note
 (`nd.soonSport`), piece by piece as each promise becomes real. The ride's details move from a sheet to a screen;
 all its cells stay. Both are changes to existing screens, so they are part of choice A.
 
