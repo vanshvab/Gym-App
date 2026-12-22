@@ -3,6 +3,7 @@ strings('sleepfix',{
   fix:      ['Correct this night','Виправити сон'],
   add:      ['Add sleep','Додати сон'],
   nightOf:  ['Night to {date}: {v}','Ніч на {date}: {v}'],
+  noneOn:   ['Night to {date}: nothing recorded','Ніч на {date}: даних немає'],
   none:     ['No sleep recorded for this night','Даних про сон за цю ніч немає'],
   title:    ['Sleep, night to {date}','Сон, ніч на {date}'],
   watch:    ['The watch recorded {v}. If that is wrong, set your own times.','Дані годинника: {v}. Якщо це не так, постав свій час.'],

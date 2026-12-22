@@ -5,7 +5,7 @@ function sleepFixRow(date){
   /* No date: the newest card. Last night first, and the newest day of the watch when that is another day. */
   const R=date?null:recoveryRead(), days=date?[date]:[today()].concat(R&&R.date!==today()?[R.date]:[]);
   return'<div class="k-stack slfix">'+uiList(days.map(d=>{const x=dayRead(d), v=x&&x.sleep&&x.sleep.total;
-    return uiRow({raw:true,label:esc(t(v>0?'sleepfix.fix':'sleepfix.add')),sub:esc(v>0?t('sleepfix.nightOf',{date:fmtD(d),v:rcvHM(v)}):t('sleepfix.none')),
+    return uiRow({raw:true,label:esc(t(v>0?'sleepfix.fix':'sleepfix.add')),sub:esc(v>0?t('sleepfix.nightOf',{date:fmtD(d),v:rcvHM(v)}):t('sleepfix.noneOn',{date:fmtD(d)})),
       onclick:"sleepFixSheet('"+d+"')",chev:true})}))+'</div>';
 }
 /* Only where the day's card has no Sleep row to tap: the night can be added there. A card that has one keeps the

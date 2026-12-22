@@ -56,7 +56,7 @@ let pass=0,fail=0;const ok=(n,c,m)=>{if(c){pass++;console.log('PASS '+n)}else{fa
   ok('the card keeps its look: no extra row where Sleep is there to tap',await p.locator('.recrow',{hasText:'Додати сон'}).count()===0,0);
   await p.evaluate(()=>[...document.querySelectorAll('.recrow')].find(x=>/recInfo\('sleep'/.test(x.getAttribute('onclick')||'')).click());await p.waitForTimeout(450);
   r=await p.evaluate(()=>[...document.querySelectorAll('#scrim .slfix .k-row')].map(x=>x.textContent));
-  ok('Sleep offers last night to add, and the watch\'s newest night to correct',r.length===2&&/Додати сон/.test(r[0])&&/Виправити сон/.test(r[1]),r);
+  ok('Sleep offers last night to add, and the watch\'s newest night to correct',r.length===2&&/Додати сон.*22 груд.*даних немає/.test(r[0])&&/Виправити сон/.test(r[1]),r);
   await p.locator('#scrim .slfix .k-row').first().click();await p.waitForTimeout(500);
   await turn('w_slA',30);await turn('w_slB',480);await p.waitForFunction(()=>wheelVal('w_slA')===30&&wheelVal('w_slB')===480,null,{timeout:5000});await p.locator('#slsave').click();await p.waitForTimeout(600);
   r=await p.evaluate(()=>[sleepState(today()).v,rcvAnchor()===today(),(document.querySelector('.recsrc')||{textContent:''}).textContent]);
