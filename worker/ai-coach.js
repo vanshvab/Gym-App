@@ -131,8 +131,8 @@ export function weeklyBody(b) {
   const fd = f.food;
   if (fd !== null && !(plainObj(fd) && onlyKeys(fd, ['days', 'kcal', 'p', 'goalKcal', 'goalP']) && num(fd.days, 7) &&
       num(fd.kcal, 20000) && num(fd.p, 1000) && numOrNull(fd.goalKcal, 20000) && numOrNull(fd.goalP, 1000))) return null;
-  if (!Array.isArray(f.volume) || f.volume.length > 30 || !f.volume.every(x => plainObj(x) && onlyKeys(x, ['m', 'v', 'mev', 'mrv']) &&
-      MUS_RE.test(String(x.m)) && num(x.v, 200) && num(x.mev, 100) && num(x.mrv, 100))) return null;
+  if (!Array.isArray(f.volume) || f.volume.length > 30 || !f.volume.every(x => plainObj(x) && onlyKeys(x, ['m', 'v', 'mev', 'mrv', 'hold']) &&
+      (x.hold === undefined || num(x.hold, 100)) && MUS_RE.test(String(x.m)) && num(x.v, 200) && num(x.mev, 100) && num(x.mrv, 100))) return null;
   if (!Array.isArray(f.lifts) || f.lifts.length > 8 || !f.lifts.every(x => plainObj(x) && onlyKeys(x, ['ex', 'prev', 'now', 'state']) &&
       EX_RE.test(String(x.ex)) && num(x.prev, 2000) && num(x.now, 2000) && (x.state === undefined || LIFT_STATES.has(x.state)))) return null;
   const r = f.recovery;
@@ -176,6 +176,7 @@ export function weeklyPrompt(d) {
     'food = mean kcal and protein g vs targets; volume = direct sets per muscle vs MEV (minimum) and MRV (maximum); ' +
     'lifts = per catalogue id, "now" is the best estimated 1RM kg of its last three sessions and "prev" the best of the three sessions before, and "state" is the app\'s verdict on it (up, flat or down: up or down only when the change is large enough and nearly every session agrees) — the lifter sees that verdict in the app, so call a lift up, holding or down exactly as its state says and never judge it from the two numbers; a lift with no state: do not say whether it went up, held or went down at all; recovery = sleep hours, HRV ms, resting heart rate vs usual; ' +
     'photos = how many body photos; decisions = what the app offers to change next week, shown to the lifter in the app\'s own words (setsUp/setsDown: per muscle m, n sets, weekly sets from "was" to "to", from week "from"; kcal: daily target from "was" to "to") — keep your lists consistent with them, do not repeat them. ' +
+    (d.facts.volume.some(x => x.hold !== undefined) ? 'A muscle with "hold" is held at maintenance on purpose while the lifter\'s chosen muscles grow, and "hold" is the weekly sets that takes: at or above it all is as planned, so never call it too little and never suggest more sets for it.\n' : '') +
     'A null field means no data: say nothing about it.\n' +
     JSON.stringify(d.facts) + '\n' +
     'Write in ' + lang + ': three short lists — "good" (what worked), "bad" (what did not), "focus" (one to three things for next week). ' +

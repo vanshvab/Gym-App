@@ -1019,9 +1019,9 @@ function applyFeedback(m,sess){
     row.why=c.why;
     if(!c.d)return;
     /* A plan with priority muscles (plan-prio.js) grows those and holds the rest: no
-       set is added to a held muscle. Taking sets away is as ever. */
-    const pv=prioGrow(m);
-    if(c.d>0&&pv.length&&pv.indexOf(musZone(k))<0){row.why='held';return}
+       set is added to a held muscle that has its maintenance sets. Taking sets away is as ever. */
+    const hs=c.d>0?holdSets(m,k):null;
+    if(hs!=null&&(plannedDirect(m,w+1)[k]||0)>=hs){row.why='held';return}
     /* The diet has a say in adding sets (dietTraining, via trainingLimits):
        on a hard cut — a deficit past 500 kcal, a rate past 0.75 %/week, or a
        target on the energy floor — no sets are added at all; on any cut the
@@ -1218,7 +1218,7 @@ function weekOneDays(m){
 }
 /* The same days again as a fresh block. */
 function repeatMeso(m){
-  const days=weekOneDays(m);
+  const days=prioFresh(weekOneDays(m),m.prio);
   const mt=/^(.*) · (\d+)$/.exec(m.name);
   const name=mt?mt[1]+' · '+(+mt[2]+1):m.name+' · 2';
   const next=newMeso({name,days,weeks:rampForecast(days).weeks,startRIR:m.startRIR,endRIR:m.endRIR,
@@ -1240,9 +1240,29 @@ function learnedStart(k){
    changeMuscleSets the feedback uses — so every ceiling it respects (a slot,
    a muscle per session, a session, the MRV) still holds. Returns the sets
    moved per muscle, {} when nothing was accepted. */
+/* A new block of a plan with priority muscles: a starting volume the lifter accepted after
+   the choice was made moves that muscle's sets as the choice itself would have
+   (plan-prio.js prioTarget, prioHold). Nothing learned since, or no choice: the same days. */
+function prioFresh(days,prio){
+  if(!prioGrow({prio}).length)return days;
+  const dec=(ST.learn&&ST.learn.dec)||{}, g=ST.profile.goal==='cut'?'cut':'gain';
+  const ks=Object.keys(MUS).filter(k=>{const d=dec['start:'+k+':'+g];return learnedStart(k)!=null&&d.at>prio.at});
+  if(!ks.length)return days;
+  const r=planPrio(days,prio.v,prio,{only:ks});
+  return r.ok?r.days:days;
+}
 /* The muscles this plan grows, when it has priority muscles (plan-prio.js); [] when none
    were chosen, and then nothing here is any different. */
 const prioGrow=m=>m&&m.prio&&Array.isArray(m.prio.v)?m.prio.v:[];
+/* The one question every module asks about it — the feedback, the weekly report and what
+   it hands the AI, the coach, the charts' advice, Analytics: is muscle k held in this plan,
+   and at how many direct sets a week? null when it is not held (no choice, or k is one of
+   the chosen). Held, it is its MV — or its MEV where that is lower — and under that a
+   muscle is short of maintenance itself, so more sets may be offered. */
+function holdSets(m,k){
+  const v=prioGrow(m), L=lm(k);
+  return !v.length||!L||L.prov||v.indexOf(musZone(k))>=0?null:Math.min(L.mv,L.mev);
+}
 function applyLearnedStarts(m){
   const out={};
   Object.keys(plannedDirect(m,1)).forEach(k=>{
@@ -1271,9 +1291,11 @@ function applyLearnedStarts(m){
    also what ends the first run. Returns {ok:false, why:'empty'} or
    {ok:true, meso, saved}; saying so is the caller's business.               */
 function startPlan(o){
-  const days=((o&&o.days)||[]).filter(d=>d&&d.slots&&d.slots.length);
+  let days=((o&&o.days)||[]).filter(d=>d&&d.slots&&d.slots.length);
   if(!days.length)return{ok:false,why:'empty'};
   const plain=o.run==='plain';
+  const written=days.some(d=>d.slots.some(s=>Array.isArray(s.wk)&&s.wk.length));
+  if(!plain&&!written)days=prioFresh(days,o.prio);
   const m=newMeso({name:String(o.name||'').trim(),days,plain,
     weeks:o.weeks||rampForecast(days).weeks,
     startRIR:plain?null:o.startRIR,endRIR:plain?null:o.endRIR,
@@ -1287,8 +1309,7 @@ function startPlan(o){
      over with its weeks written out (T50: a slot carries wk) starts as its
      author wrote it: a learned start moves a slot's sets in every week and
      would flatten the author's ramp. */
-  const written=days.some(d=>d.slots.some(s=>Array.isArray(s.wk)&&s.wk.length));
-  /* Nor one with priority muscles: its sets are the ones the lifter was shown. */
+  /* With priority muscles the learned start is already in the sets (prioFresh, above). */
   if(!plain&&!written&&!prioGrow(m).length)applyLearnedStarts(m);
   if(o.idle){m.active=false;m.run={s:'off',at:stampAt()};ST.mesos.push(m)}
   else activateMeso(m);

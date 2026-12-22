@@ -34,7 +34,10 @@ const VC_COL={none:'var(--fg-3)',low:'var(--fg-3)',slow:'var(--fg-2)',below:'var
 const VC_KEY={low:'dist.st.low',slow:'dist.st.slow'};
 const VC_WORD={none:'Немає сетів',below:'Нижче MEV',prod:'Зона росту',over:'Верхній край',above:'Понад MRV'};
 
-function vcAdvice(k,n,ind,hip){
+/* m: the plan the numbers belong to; a muscle it holds on purpose is told so, not to add sets. */
+function vcAdvice(k,n,ind,hip,m){
+  const hs=m?holdSets(m,k):null;
+  if(hs!=null&&n>0&&n>=hs&&n<=lm(k).mav)return t('prio.advHeld');
   const L=lm(k),st=ind==null?volStatus(k,n):volZone(k,n,ind,hip),f=x=>Math.round(x*10)/10;
   if(st==='none')return t('vol.advNone',{n:mevFor(k,hip)||FRAC_MIN});
   /* no direct set: assisting work alone is too little, whatever it adds up to */
@@ -51,7 +54,7 @@ function vcAdvice(k,n,ind,hip){
 function volChart(data,ind,keys,opts){
   opts=opts||{};
   keys=keys.filter(k=>MUS[k]&&lm(k));
-  VCH={data,ind,keys,hip:opts.hip};
+  VCH={data,ind,keys,hip:opts.hip,m:opts.m||null};
   if(!VUSER||keys.indexOf(VSEL)<0){
     /* Open on the muscle that most needs a look: over MRV first, then the
        furthest under MEV — an untouched muscle counts as furthest. A week with
@@ -60,7 +63,8 @@ function volChart(data,ind,keys,opts){
        everybody). */
     VUSER=false;
     const st=k=>volZone(k,data[k]||0,ind[k]||0,opts.hip), any=keys.some(k=>(data[k]||0)+(ind[k]||0)>0);
-    const under=keys.filter(k=>st(k)==='low'||st(k)==='slow'||st(k)==='none').sort((a,b)=>(data[a]||0)/lm(a).mev-(data[b]||0)/lm(b).mev);
+    const held=k=>{const h=opts.m?holdSets(opts.m,k):null;return h!=null&&(data[k]||0)>=h};
+    const under=keys.filter(k=>!held(k)).filter(k=>st(k)==='low'||st(k)==='slow'||st(k)==='none').sort((a,b)=>(data[a]||0)/lm(a).mev-(data[b]||0)/lm(b).mev);
     VSEL=any?(keys.filter(k=>st(k)==='above')[0]||under[0]||null):null;
   }
   const top=Math.max.apply(null,keys.map(k=>Math.max(lm(k).mrv,(data[k]||0)+(ind[k]||0)))) ;
@@ -118,7 +122,7 @@ function vcDetail(k){
       /* All three close together: the middle one drops to a second line. */
       const both=a1&&a2;
       return'<div class="vcticks'+(both?' two':'')+'">'+t(L.mev,'MEV',a1?'tl':'')+t(L.mav,'MAV',both?'lo':(a2?'tl':(a1?'tr':'')))+t(L.mrv,'MRV','r'+(a2?' tr':''))+'</div>'})()+
-    '<div class="vcfoot"><p class="vcadv">'+esc(vcAdvice(k,n,i,VCH.hip))+'</p>'+
+    '<div class="vcfoot"><p class="vcadv">'+esc(vcAdvice(k,n,i,VCH.hip,VCH.m))+'</p>'+
       '<button class="iconbtn plain" aria-label="'+esc(tr('Змінити межі'))+'" onclick="vcLmSheet(\''+k+'\')">'+icon('sliders',18)+'</button></div>';
 }
 /* MEV / MAV / MRV for one muscle on three wheels. The three must rise, so
