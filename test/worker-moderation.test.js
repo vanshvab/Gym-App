@@ -117,6 +117,14 @@ async function net(url,init){
     is([r.status,r.data.mod],[200,'ok']); is(SENT.length-n,1);
   });
 
+  await t('a ready picture of ours is shared at once, with no model asked and no key needed; one byte changed is checked again',async function(){
+    REPLY='down'; const rac=fs.readFileSync(path.join(__dirname,'..','public','img','ava','raccoon.jpg')), n=SENT.length;
+    const r=await W.call('POST','avatar',{data:b64(rac)},noai);
+    is([r.status,r.data.mod,SENT.length-n],[200,'ok',0]); is((await W.call('GET','avatar',undefined,noai)).data.status,'ok');
+    const near=Buffer.from(rac); near[near.length-3]^=1;
+    is((await W.call('POST','avatar',{data:b64(near)},noai)).status,202,'a changed picture went out unchecked');
+  });
+
   /* ---------- block ---------- */
   await t('block: 422 with the category and the appeal address; nothing published, no copy kept, the old photo stays',async function(){
     REPLY=V('block','nudity'); const bad=tagged(J256,'block');
