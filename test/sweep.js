@@ -342,4 +342,34 @@ const ND_SCREENS=[
 ];
 /* The language sweeps draw them too (after everything else in their list). */
 LANG_SCREENS.push(...ND_SCREENS);
-module.exports={PRIO_SEED,PK_SEED,PK_DONE,PK_HARD,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};
+/* The first run (ui/screen-onboard-start.js, Ivan's A2 of 22 Dec). The fixture's lifter has a plan and would never be
+   shown it, so each place is drawn as if onboardStep() said "start" (the last ones: the empty workout and the end of the
+   first workout, over a history with nothing in it). The state is a first run's for as long as the place is the one
+   open: every draw of it, a background redraw and the way back to it too, not only the first — else a redraw would show
+   the lifter's own app and read as a jump. Between draws, on a screen opened over it, and once another place is opened
+   (it brings its own NAV), everything is the lifter's again. A new workout opens at its top (LOGY, as beginEmpty does). */
+const FR_HOLD=(set,after)=>"(function(){var r0=render,own=NAV,n=NAV.length;render=function(){"+
+  "if(NAV!==own){render=r0;return r0.apply(this,arguments)}if(NAV.length!==n)return r0.apply(this,arguments);"+
+  "var o=onboardStep,st=ST,a=ST.onboard.at,f=ST.onboard.first,s=ST.sessions;"+set+
+  "try{r0.apply(this,arguments)}finally{onboardStep=o;st.onboard.at=a;st.onboard.first=f;st.sessions=s;"+(after||'')+"}}})()";
+const FR=(at,more,after)=>"NAV=[];ST.draft=null;"+FR_HOLD("onboardStep=function(){return 'start'};ST.onboard.at='"+at+"';"+(more||''),after);
+const FR_APP=(nav,more,after)=>"ST.draft=null;NAV="+nav+";"+FR_HOLD(more||'',after);
+const FR_SCREENS=[
+  ['fr-start',    FR('welcome',"viewSet('start.place','gym');viewSet('start.prog','fb3');viewSet('start.min',75);")],
+  ['fr-start-low',FR('welcome',"viewSet('start.place','gym');viewSet('start.prog','ppl6');viewSet('start.per_ppl6',4);viewSet('start.min',90);")],
+  ['fr-start-home',FR('welcome',"viewSet('start.place','home');","viewSet('start.place','gym');")],
+  ['fr-goal',     FR('goal')],
+  ['fr-days',     FR('days')],
+  ['fr-place',    FR('place')],
+  ['fr-own',      FR('own')],
+  ['fr-import',   FR('import')],
+  ['fr-auth',     FR('auth')],
+  ['fr-tune',     FR('tune')],
+  ['fr-food',     FR('food')],
+  ['fr-foodbody', FR('foodbody')],
+  ['fr-blank',    FR_APP("[{screen:'log'}];LOGY=0","ST.onboard.first=true;ST.sessions=[];ST.draft={id:'fr',date:today(),started:Date.now(),mesoId:null,week:0,dayIdx:0,fb:{},dayName:t('train.emptyTitle',{date:fmtD(today())}),title:{empty:true},entries:[],plan:planSnapshot([]),rest:null,restOwn:true,fin:{}};","ST.draft=null;")],
+  ['fr-done',     FR_APP("[{screen:'fsdone',params:{id:ST.sessions[ST.sessions.length-1].id}}]")],
+  ['fr-done-auth',FR_APP("[{screen:'fsauth',params:{id:ST.sessions[ST.sessions.length-1].id}}]")],
+];
+LANG_SCREENS.push(...FR_SCREENS);
+module.exports={FR_SCREENS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};

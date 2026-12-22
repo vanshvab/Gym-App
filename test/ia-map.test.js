@@ -117,7 +117,12 @@ const SCREEN_OF={
   /* Priority muscles (Ivan, 22 Dec, variant 1): the same screen with three muscles ticked */
   planPrioOn:'planPrio',
   /* the check-in's end (Ivan, 22 Dec): the same route with done */
-  checkinDone:'checkin'
+  checkinDone:'checkin',
+  /* the first run (Ivan, 22 Dec, A2; ui/screen-onboard-start.js): its steps are one view, the empty workout is the
+     logger, and after the first saved workout two routes */
+  'fr-start':'viewOnboard','fr-start-low':'viewOnboard','fr-start-home':'viewOnboard','fr-goal':'viewOnboard','fr-days':'viewOnboard',
+  'fr-place':'viewOnboard','fr-own':'viewOnboard','fr-import':'viewOnboard','fr-auth':'viewOnboard','fr-tune':'viewOnboard',
+  'fr-food':'viewOnboard','fr-foodbody':'viewOnboard','fr-blank':'log','fr-done':'fsdone','fr-done-auth':'fsauth'
 };
 /* Routes ia.md places in the section of a tab rather than in the table of § 8: the section that names the route
    (in backticks) gives its tab. Read from ia.md, so a route the section stops naming loses its place. */
