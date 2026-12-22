@@ -171,16 +171,27 @@ Open:
   preservation duty applies (and the police report itself) is Ivan's / legal's call.
 - The Claude verdict prompt has no recorded real reply yet: replace the stand-in envelope with the first real one.
 - Share workout (Ivan, 15 Dec: cards for a finished workout; «всі дизайни круті»; for D «слони прям цікаво… але треба
-  ще візуалізація»). Branch `claude/share-workout`, committed, not shipped.
+  ще візуалізація»). Shipped.
   - The finish screen has a Share workout row (`shareFinRow`, in `screen-finish.js`, training zone, one line) that
     opens a sheet: card Photo (A) / New best (C) / Fun fact (D), format 9:16 / 4:5 / 1:1, which photo. Choices are
     view keys `share.kind`, `share.fmt`, `share.photo`. The sheet opens at once; the picture goes in when drawn.
-  - D: `domain/share-things.js`, 33 objects with sourced masses (S77–S108, S110), counted 1–20 times
+  - D: `domain/share-things.js`, 41 objects with sourced masses (S77–S108, S110, S260–S267), counted 1–20 times
     (`SHARE_FIT_MAX`, S109); with every picture in, every total from 100 kg to 50,000 t has at least three.
-  - D's pictures are files (Ivan rejected the drawn ones, 15 Dec: «Всі ці жахливі. Я завантажу пізніше»):
-    `node scripts/things-import.js <folder>` checks and puts them in `public/img/things/` and writes
-    `data/body-things-art.js`. An object with no picture is never offered; with none, the Fun fact chip is not
-    shown. Today there are none.
+  - D's pictures (Ivan, 22 Dec: «в стилі сайту… в стилі манекенів», «більше фіолетового… якийсь прикол», «Додавай
+    вагу»): 41 of one set — satin graphite like the figures, one violet gym joke each, plates and kettlebells with
+    their weight, no maker's name. Made with Recraft (nano_banana_3), the lettering, the Eiffel scene and the toning by
+    our own scripts. Shipped 22 Dec on Ivan's word («дуже класно, дуже круто, дуже креативно. Мені дуже подобається»).
+    He asked for more («Зроби більше таких різних варіацій»): second pictures of the same objects are in work.
+    To replace one: a square transparent PNG ≥512 px named after its id in a folder, then
+    `node scripts/things-import.js <folder>` (cuts it to the object, 800 px at most, under 60 kB, writes
+    `data/body-things-art.js`). They are fetched when a card needs one, never by the service worker's install.
+  - One whole object, never a row and never a half (Ivan: «не обрізай їх наполовину»): the number says how many.
+    `shareArtFit` (ui/share-art.js) gives it the largest place its own outline allows, beside the words but not on
+    them. The story's year row carries its own object small.
+  - Asked and not decided: the object large on the recap's tonnes screens, and the giants (Eiffel, Pisa, Titanic,
+    carrier, no total reaches them) as a share of the way on Statistics. The recap files are the recap worker's.
+  - New on 22 Dec: giraffe, gorilla, lion, moose, camel, great white shark, T. rex, orca. Left out because no source
+    page could be opened: motorcycle, tractor, vending machine, bicycle.
   - The photo card with no photo shows the workout's big numbers (volume, time, sets) at the top.
   - Body weight is on no card, so there is no switch for it. The feed post is left out: the workout already
     posts itself (cloudPush), and photos cannot go to the feed yet.
@@ -189,11 +200,10 @@ Open:
 
 ## Open
 
-- Share: Ivan's 33 pictures (spec: names = SHARE_THINGS ids, transparent, square, ≥512 px) → run things-import.js,
-  then `node test/ui-inventory.test.js --grow` for the Fun fact chip and `node test/ia-map.test.js --write`.
-- Share: B (level and percentile) ships later; pictures only. Objects: 33 now; next pass toward 40–60.
-- Share: every mass (S77–S110) was found by web search; the source hosts (nasa.gov, nps.gov, sandiegozoo.org and
-  the rest) do not resolve from these sessions, so none was opened. Open them before the pictures go in.
+- Share: B (level and percentile) ships later; pictures only. Objects: 41 now; next pass toward 60.
+- Share: masses opened and read on 22 Dec: 28 of 41 (Labrador 33, piano 483, humpback 36 t, blue whale 150 t
+  corrected). Still from web search only: barbell, plate, cow, helicopter, horse, car (1,540 kg, the EU's average new
+  car), bus, locomotive, 747, Eiffel, Pisa, Titanic, carrier (403 or not on the network allowlist).
 - Share: the finish screen is not in the layout-lint sweep; added, it shows 22 earlier violations (soreness chips
   38 px, body-map switch, a bento caption) — training zone.
 
