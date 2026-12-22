@@ -40,12 +40,13 @@ const bpList=()=>ST.profile.bp||(ST.profile.bp=[]);
 function msStarted(){
   const days=[];
   (ST.sessions||[]).forEach(function(x){if(x&&x.date)days.push(x.date)});
-  ((ST.profile||{}).bw||[]).forEach(function(x){if(x&&x.d)days.push(x.d)});
+  ((ST.profile||{}).bw||[]).forEach(function(x){const d=x&&(x.date||x.d);if(d)days.push(d)});
   days.sort();
   return days[0]||null;
 }
-function msDue(){
-  const s=msSet(), last=[msLast(),(bpList()[0]||{}).date].filter(Boolean).sort().pop();
+/* The measuring day after `last`, the day the thing was last done (null: never). */
+function msDueAfter(last){
+  const s=msSet();
   const wd=x=>(new Date(x+'T00:00:00').getDay()+6)%7;
   /* Never measured: the clock starts at the first day of use, so the first
      reminder comes after a week of training rather than on the first
@@ -61,6 +62,18 @@ function msDue(){
      sent nothing.) */
   if(d<addDays(today(),-2)){d=today();while(wd(d)!==s.day)d=addDays(d,1)}
   return d;
+}
+const bpLast=()=>{const a=bpList().filter(r=>r&&r.date&&Array.isArray(r.poses)&&r.poses.length).map(r=>r.date).sort();return a.length?a[a.length-1]:null};
+/* The tape and the photos, each on its own clock (Ivan, 22 Dec: «separate dates»); a skip counts as that day
+   (domain/checkin.js). */
+const tapeDue=()=>msDueAfter(ckLater(msLast(),ckSkipped('tape')));
+const photoDue=()=>msDueAfter(ckLater(bpLast(),ckSkipped('photo')));
+/* The round as the reminder, the badge and the "Time to measure" card know it: either of the two done answers
+   it, as it always did, and so does putting off everything of it the person has on screen. */
+function msDue(){
+  const put=[['ms','tape'],['bp','photo']].filter(x=>typeof cardOn!=='function'||cardOn(x[0])).map(x=>ckSkipped(x[1]));
+  const skip=put.length&&put.every(Boolean)?put.sort()[0]:null;
+  return msDueAfter(ckLater(ckLater(msLast(),bpLast()),skip));
 }
 const msIsDue=()=>msDue()<=today();
 
@@ -84,7 +97,7 @@ function bodyDue(){
   const sub=last?t('body.dueLast',{date:fmtD(last),n:n}):t(s.every===2?'body.dueEvery2':'body.dueEvery1');
   return'<div class="card bdue"><span class="metic bdue-ic">'+icon('ruler',20)+'<i class="badge bdue-bang" role="img" aria-label="'+esc(t('body.dueBadge'))+'">!</i></span>'+
     '<div class="grow"><em class="bdue-day">'+esc(t('body.dueToday'))+'</em><b>'+esc(t('body.dueTitle'))+'</b><span>'+esc(sub)+'</span></div>'+
-    '<button class="btn sm primary" onclick="msSheet()">'+esc(t('body.dueStart'))+'</button></div>';
+    '<button class="btn sm primary" onclick="go(\'checkin\')">'+esc(t('body.dueStart'))+'</button></div>';
 }
 function bodyWeight(){
   const bw=ST.profile.bw||[], last=bw[0], wp=weightPace(), pts=bw.slice(0,60).reverse();
@@ -98,10 +111,11 @@ function bodyWeight(){
   else h+='<p class="tiny dim" style="margin:10px 0 0">'+esc(tr('Зважуйся зранку, після туалету, до їжі. Важить тренд, не окремий день.'))+'</p>';
   return h+'</div>';
 }
-function bodyBW(){
-  const v=decNum($('#bwin').value);
-  if(!(v>25&&v<350)){toast('Введи вагу');return}
-  addBW(Math.round(v*10)/10);toast(tr('Вагу записано'));render();
+/* id: the field it reads — the Weight card's, or the check-in's (ui/screen-checkin.js). Says whether it wrote. */
+function bodyBW(id){
+  const v=decNum($('#'+(id||'bwin')).value);
+  if(!(v>25&&v<350)){toast('Введи вагу');return false}
+  addBW(Math.round(v*10)/10);toast(tr('Вагу записано'));render();return true;
 }
 
 /* ---------- the tape (Measurements, design A — Ivan via the coordinator, 11 Dec) ----------
@@ -321,11 +335,12 @@ const bpId=(d,p)=>'bp-'+d+'-'+p;
    the timer) or the photo library, where several pictures can be picked at
    once. The choice appears inside this same sheet, so what was typed above
    stays where it is. */
-function bpSlots(d){
+/* tap: what a tile runs instead, given its pose (the check-in goes straight to the camera's screen). */
+function bpSlots(d,tap){
   const r=bpList().find(x=>x.date===d)||{poses:[]};
   return'<div class="bpslots">'+BP_POSES.map(function(p){
     const has=r.poses.indexOf(p)>=0;
-    return'<button type="button" class="bpslot'+(has?' has':'')+'" data-pose="'+p+'" aria-label="'+esc(bpPoseName(p))+'" onclick="bpSlotTap(\''+p+'\')">'+
+    return'<button type="button" class="bpslot'+(has?' has':'')+'" data-pose="'+p+'" aria-label="'+esc(bpPoseName(p))+'" onclick="'+(tap||'bpSlotTap')+'(\''+p+'\')">'+
       (has?'<img data-miss="'+esc(t('body.notHereShort'))+'" data-photo="'+bpId(d,p)+'" alt="">':bpMan(p))+
       '<span>'+esc(bpPoseName(p))+'</span></button>';
   }).join('')+'</div>';
@@ -489,6 +504,6 @@ function remindBanner(){
   if(!msIsDue()||!msSet().on)return;
   if(ST.settings.msNagged===today())return;
   ST.settings.msNagged=today();save();
-  setTimeout(function(){toast(tr('Час замірів'),{kind:'info',sub:tr('Сантиметр і три фото'),action:{label:tr('Почати'),fn:function(){TAB='me';NAV=[{screen:'body',params:{}}];render();msSheet()}}})},1200);
+  setTimeout(function(){toast(tr('Час замірів'),{kind:'info',sub:tr('Сантиметр і три фото'),action:{label:tr('Почати'),fn:function(){checkinOpen()}}})},1200);
 }
 document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){try{remindBanner();remindSync()}catch(e){}},0)});
