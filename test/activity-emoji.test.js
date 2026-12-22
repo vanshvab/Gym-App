@@ -65,7 +65,7 @@ const ACTS=G.acts.map((a,i)=>Object.assign({},a,{id:'g'+i,date:addD(a.date,210)}
 const surfIdx=ACTS.findIndex(a=>a.gtype==='surfing_v2');
 ACTS[surfIdx].name='Arona Surfing';
 /* the emoji in the row's own icon cell, read off the drawn HTML */
-const cell=h=>{const m=/<span class="actic[^>]*>([^<]*)<\/span>/.exec(h);return m?m[1]:null};
+const cell=h=>{const m=/<span class="actic[^>]*>([^<]*)</.exec(h);return m?m[1]:null};
 
 const X=boot();
 X.ST.activities=JSON.parse(JSON.stringify(ACTS));

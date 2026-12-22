@@ -124,6 +124,76 @@ const CLEAN="ST.draft=null;ST.settings.sportRun='';viewSet('bar.fold',0);";
     await pg.emulateMedia({reducedMotion:'reduce'}); const b=await anim();
     ok(a!=='none'&&b==='none',a+' / '+b);
   });
+
+  /* «я її не можу тягати, я не можу її переносити, вона просто згортається в сторону»; «По правій стороні або по
+     лівій стороні тягати вверх-вниз» (Ivan, 22 Dec). A real finger: touch events through the browser's own input
+     (CDP), so the scroll, the swipe between tabs and the click after a touch are the browser's too.
+     By hand, 390 x 664 with no insets: the app bar is 75 px and the tab 46, so the highest top is 75 + 8 = 83; where
+     the finger lets go is where the tab's top stays, to the pixel that a share kept to 1/1000 gives. */
+  const cdp=await pg.context().newCDPSession(pg);
+  const touch=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});
+  /* From the tab's middle by dx, dy; slow: held still before letting go, so it is a carry and not a throw. */
+  const drag=async(dx,dy,o)=>{o=o||{};const b=await bar(),x=(b.l+b.r)/2,y=(b.t+b.b)/2,N=o.fast?3:12;await touch('touchStart',x,y);
+    for(let i=1;i<=N;i++){await touch('touchMove',x+dx*i/N,y+dy*i/N);if(!o.fast)await wait(12)}
+    if(!o.fast)await wait(200); const held=await bar(); if(o.keep)return held;
+    await touch('touchEnd'); await wait(450); return held};
+  const near=(a,b,d)=>Math.abs(a-b)<=(d||1.5), TABBED="viewSet('bar.fold',1);viewSet('bar.at','');", scroll=()=>E('scrollY');
+  await t('«я її не можу тягати»: the folded tab goes up the right edge with the finger and stays where it is let go',async()=>{
+    await draw(YOGA+FOOD+TABBED); await E('window.scrollTo(0,120)'); await wait(200); const a=await bar(), y=await scroll();
+    ok(y===120,'the page is too short to prove that it stays: '+y);
+    const h=await drag(-6,-250), b=await bar();
+    ok(near(h.t,a.t-250)&&near(h.l,a.l-6),'it did not follow the finger: '+JSON.stringify([a.l,a.t,h.l,h.t]));
+    ok(b.fold&&near(b.r,390)&&near(b.t,a.t-250),'let go at '+(a.t-250)+', stands at '+JSON.stringify(b));
+    ok(await scroll()===y&&await top()==='food','the page moved: '+await scroll()+', '+await top());
+    await drag(0,90); ok(near((await bar()).t,a.t-160,2.5),'and down again: '+(await bar()).t);
+  });
+  await t('carried across it stands on the left edge, half way up, and is still there after a reload and on every tab',async()=>{
+    await draw(YOGA+FOOD+TABBED); const a=await bar(); await drag(-290,-220); const b=await bar();
+    ok(b.fold&&near(b.l,0)&&near(b.t,a.t-220),JSON.stringify(b)); ok(await top()==='food','the tabs were swiped: '+await top());
+    ok(await E("getComputedStyle(document.querySelector('#wkbar')).borderTopLeftRadius")==='0px','it is not mirrored');
+    await E('saveUI()'); await pg.reload({waitUntil:'load'}); await wait(700); const c=await bar();
+    ok(c&&c.fold&&near(c.l,0)&&near(c.t,b.t),'after the reload: '+JSON.stringify(c));
+    for(const tab of ['health','train','prog','me']){await E("setTab('"+tab+"')"); await wait(250); const d=await bar(); ok(near(d.l,0)&&near(d.t,b.t),tab+': '+JSON.stringify(d))}
+    await draw(GYM+FOOD+"viewSet('bar.fold',1);"); ok(near((await bar()).t,b.t)&&near((await bar()).l,0),'the gym has another place');
+  });
+  await t('a tap with the finger opens it where it stands, folding returns it there; a quick flick inward opens it',async()=>{
+    await draw(YOGA+FOOD+TABBED+"viewSet('bar.at','l@0.5');"); const a=await bar();
+    await touch('touchStart',a.l+30,a.t+20); await touch('touchEnd'); await wait(350);
+    ok(!(await bar()).fold&&await top()==='food','the tap did not open it, or opened more: '+await top());
+    await p.tap('#wkbar .wkfoldb'); await wait(350); let b=await bar(); ok(b.fold&&near(b.l,0)&&near(b.t,a.t),JSON.stringify(b));
+    await drag(50,4,{fast:1}); ok(!(await bar()).fold&&await top()==='food','the flick did not open it');
+  });
+  await t('the open bar thrown at the left edge folds there, thrown right it folds on the right',async()=>{
+    await draw(YOGA+FOOD); await flick(-120); let b=await bar(); ok(b.fold&&near(b.l,0),JSON.stringify(b));
+    await draw(YOGA+FOOD); await flick(120); b=await bar(); ok(b.fold&&near(b.r,390),JSON.stringify(b));
+  });
+  await t('it is never under the app bar, over the tab bar or off the screen, on a smaller screen and a turned one too',async()=>{
+    const inside=async w=>{const b=await bar(), g=await E("({bar:Math.max(0,...[...document.querySelectorAll('.appbar:not(.hide)')].map(e=>e.getBoundingClientRect().bottom)),tabs:document.querySelector('#tabbar').getBoundingClientRect().top,w:innerWidth})");
+      ok(b.t>=g.bar&&b.b<=g.tabs&&b.l>=-.5&&b.r<=g.w+.5,w+': '+JSON.stringify([b,g]))};
+    await draw(YOGA+FOOD+TABBED); await drag(-20,-640); await inside('to the top of Food, whose bar is the tallest');
+    await draw(YOGA+"NAV=[];TAB='me';"+TABBED); await drag(-20,-640); await inside('to the top'); ok(await E("viewOf('bar.at','')")==='r@1'&&near((await bar()).t,83),'not carried up: '+JSON.stringify(await bar()));
+    for(const [w,h] of [[320,568],[667,375],[390,664]]){await pg.setViewportSize({width:w,height:h}); await wait(300);
+      for(const tab of ['health','train','food','prog','me']){await E("setTab('"+tab+"')"); await wait(150); await inside(w+'x'+h+' '+tab)}}
+    await drag(0,640); await inside('to the bottom'); ok(await E("viewOf('bar.at','')")==='r@0','not back at the bottom: '+await E("viewOf('bar.at','')"));
+  });
+  await t('the keyboard comes and the tab steps aside; it goes and the tab is where it was',async()=>{
+    await draw(YOGA+FOOD+TABBED+"viewSet('bar.at','l@0.5');"); const a=await bar(); await p.keyboard(300);
+    ok((await bar()).h===0,'it stands over the keyboard'); await p.keyboard(0); const b=await bar(); ok(near(b.t,a.t)&&near(b.l,0),JSON.stringify([a,b]));
+  });
+  await t('the clock and a redraw in the middle of a drag do not take it off the finger',async()=>{
+    await draw(YOGA+FOOD+TABBED); const h=await drag(-150,-200,{keep:1}); await E('render()'); await wait(1200); const b=await bar();
+    ok(near(b.t,h.t)&&near(b.l,h.l,3),JSON.stringify([h,b])); await touch('touchEnd'); await wait(450); ok(near((await bar()).t,h.t),'let go: '+(await bar()).t);
+  });
+  await t('with reduce-motion it is in its place at once',async()=>{
+    await draw(YOGA+FOOD+TABBED); await pg.emulateMedia({reducedMotion:'reduce'}); await drag(-60,-150,{keep:1}); await touch('touchEnd'); const b=await bar();
+    await pg.emulateMedia({reducedMotion:'no-preference'}); ok(near(b.r,390),'still gliding: '+JSON.stringify(b));
+  });
+  await t('a message at the bottom stands over the tab where the tab is low, and does not climb after one moved up',async()=>{
+    const island=async at=>{await draw(YOGA+FOOD+TABBED+"viewSet('bar.at','"+at+"');"); await E("toast('Saved',{kind:'ok'})"); await p.settled();
+      const r=await E("(()=>{const r=document.querySelector('#island').getBoundingClientRect();return[r.top,r.bottom]})()"); await E("document.querySelector('#island').remove()"); return r};
+    await draw(FOOD); const low=await island('r@0'), lt=(await bar()).t, up=await island('r@0.7'), ut=(await bar()).b;
+    ok(low[1]<=lt,'it lies on the tab: '+low+' / '+lt); ok(up[0]>ut&&up[1]>low[1],'it climbed to '+up+' after the tab at '+ut);
+  });
   await t('nothing threw',async()=>ok(!p.errors.length,p.errors.join(' ; ')));
   console.log('\n'+pass+' passed, '+fail+' failed');
   await p.close(); process.exit(fail?1:0);
