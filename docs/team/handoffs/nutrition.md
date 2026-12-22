@@ -2,6 +2,13 @@
 
 Written 14 Dec, 19:30. A2 has stopped and the work moves to Claude Code. A fresh session for this zone starts here.
 
+## 22 Dec — Fill the rest of the day: imported totals are not foods; the next version waits for Ivan
+
+- **Shipped:** an imported entry that names no food (`foodNameless`, a day's total) is skipped by `dfillScan`: never
+  suggested, not counted as a logged day. The Barcode button beside Label in Add food (#344).
+- **Prepared, not shipped:** branch `claude/day-fill-meals` (local to the coordinator's machine): the plan made meal by
+  meal (S220–S222) and the block folded inside Add food from five hours before the last meal (S223). Ivan looks first.
+
 ## 21 Dec — Fill the rest of the day v4: favourites, an adaptive span, the card can be hidden
 
 - **Ivan, 21 Dec:** «більше треба, щоб туди йшло і favorites, і продукти, які я використовую, в принципі, дуже часто»;

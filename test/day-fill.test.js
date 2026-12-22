@@ -322,6 +322,19 @@ function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let x=Math.i
     ok(r,'turkey is not offered');eq([r.usual,r.days],[100,3]);eq(r.slot,r.snack,'the meal');
   });
 
+  await t('an imported day total with no food name is never suggested as a food to eat',async()=>{
+    /* What an app that exports only totals leaves in the diary: one nameless entry a day. It is history, not a food,
+       and its 40 days must not make a longer span or a count of logged days either. */
+    const r=await pool("function(){var w0=dfillWindow(today()),n0=dfillCands(today(),'d').length;"+
+      "var one=function(i,name){return{id:'nm-'+i,date:addDays(today(),-i),t:1260,name:name,g:100,per:{kcal:1900,p:150,c:180,f:60},nut:{},meal:'x',src:'import'}};"+
+      "var nm=foodNoName('MyFitnessPal');for(var i=1;i<=40;i++)ST.food.log.push(one(i,nm));DFILL_MEMO=null;"+
+      "var w=dfillWindow(today()),c=dfillCands(today(),'d'),p=dfillPlan(today());"+
+      "return{is:foodNameless(ST.food.log[ST.food.log.length-1]),cand:c.some(function(x){return x.per.kcal===1900}),same:c.length===n0,"+
+      "row:!!p&&p.rows.some(function(x){return x.per.kcal===1900}),w:[w0.total,w.total]}}");
+    ok(r.is,'ASSUMPTION BROKEN — the entry is not a nameless one');
+    eq([r.cand,r.same,r.row],[false,true,false],'the day total among the foods');eq(r.w[1],r.w[0],'logged days');
+  });
+
   await t('a span the person chose overrides Auto: 28 days, read from all 21 logged days',async()=>{
     const r=await pool("function(){dfillWinSet('28');var w=dfillWindow(today());return[w.win,w.auto,w.logged,ST.settings.fillWin]}");
     eq(r,[28,false,21,'28']);
