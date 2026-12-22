@@ -768,7 +768,7 @@ function checkIn(){
   /* A contradiction that was held at the last check-in stays on the screen
      through the week that follows: that week is when the log gets checked. */
   else if(cor.why==='soon'&&plan&&plan.last==='held')flags.push({k:'warn',code:'underlogSeen',t:'Вага не сходиться із записаною їжею',
-    p:'Так було на останньому чек-іні, і план витрат лишився як був. До наступного перевір, чи все зʼїдене потрапляє в щоденник: олія, перекуси, вихідні.'});
+    p:nutT('food.heldSeen')});
   if(t.stop)flags.push(stopNote(t.stop));
   /* The target in force is held to the same floor, out loud: one typed in by
      hand, or one worked out before the body-fat estimate the floor now rests
