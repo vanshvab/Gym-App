@@ -101,7 +101,10 @@ function admWait(route){
      «Я нажимаю sign in, воно пропонує sign out»). Anyone else keeps the plain answer. */
   if(c&&c.err==='stale'&&ADM_OWNER&&admMail())return uiStack('<p class="sm muted">'+esc(t('admin.staleCode',{email:admMail()}))+'</p>',
     uiBtn(t('admin.sendCode'),'admCodeSend(this)','primary'),'<p class="sm danger" id="adm_cerr" role="status" aria-live="polite"></p>');
-  if(c&&c.err==='stale')return uiStack('<p class="sm muted">'+esc(t('admin.stale'))+'</p>',uiBtn(t('admin.signAgain'),'signOutAsk()','ghost'));
+  /* Signed out while the panel was open (a session the server ended): "Sign in again" opens the sign-in,
+     never a Sign out for someone no longer signed in — that one lives on Profile alone. */
+  if(c&&c.err==='stale')return uiStack('<p class="sm muted">'+esc(t('admin.stale'))+'</p>',
+    uiBtn(t('admin.signAgain'),typeof signedIn==='function'&&signedIn()?'signOutAsk()':'authSheet()','ghost'));
   if(c&&c.err==='none')return'<p class="sm muted">'+esc(t('admin.err.admin.none'))+'</p>';
   if(c&&c.err)return uiStack('<p class="sm muted">'+esc(t('admin.failed'))+'</p>',uiBtn(t('admin.again'),"admRetry('"+route+"')",'ghost'));
   return uiWait(t('admin.loading'));
