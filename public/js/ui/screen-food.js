@@ -1220,9 +1220,8 @@ function dayItems(d){
   let h='<section class="dv"><div class="dvhead"><div class="sectitle">'+icon('diary',22)+esc(t('food.diary'))+'</div>'+
       '<span class="num"><b>'+esc(fmtNum(tot.kcal))+'</b> '+esc(goal>0?t('food.diaryOf',{goal:fmtNum(goal)}):t('food.kcal'))+'</span></div>'+
     (goal>0?'<div class="dvbar" aria-hidden="true"><i style="width:'+Math.min(100,tot.kcal/goal*100)+'%"></i></div>':'')+
-    '<div class="dvtools">'+(win?mealKeyBtn():'')+'<div class="seg fdview" role="group" aria-label="'+esc(t('food.viewLabel'))+'">'+
-      '<button type="button" aria-pressed="'+(view==='hours')+'" onclick="setFoodView(\'hours\')">'+esc(t('food.viewHours'))+'</button>'+
-      '<button type="button" aria-pressed="'+(view==='meals')+'" onclick="setFoodView(\'meals\')">'+esc(t('food.viewMeals'))+'</button></div></div>';
+    '<div class="dvtools">'+(win?mealKeyBtn():'')+'<div class="fdview">'+uiSeg({id:'fdview',label:t('food.viewLabel'),cur:view,act:'setFoodView({v})',
+      items:[['hours',t('food.viewHours')],['meals',t('food.viewMeals')]]})+'</div></div>';
   if(!win&&typeof mwState==='function'&&!mwState().set&&!mwState().later&&d===today())
     h+='<div class="mwhint">'+icon('clock',20)+'<div class="grow"><b>'+esc(t('food.mwHint'))+'</b>'+
       '<span class="tiny">'+esc(t('food.mwHintBody'))+'</span>'+

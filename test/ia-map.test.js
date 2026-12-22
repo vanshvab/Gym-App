@@ -55,7 +55,7 @@ const SCREEN_OF={
   'sheet:undo import':'undoImportSheet','sheet:discard draft':'mbDiscardSheet','sheet:gym and body':'gymSheet',
   'sheet:workout open':'plans','sheet:plan exercise':'mesoEdit','sheet:plan':'planSheet','sheet:plan move':'planMoveSheet',
   'sheet:plan switch':'planSwitchSheet','sheet:plan return':'planReturnSheet',
-  'sheet:food when':'pfWhenSheet','sheet:food when time':'pfWhenSheet','sheet:food own':'foodOwnSheet',
+  'sheet:food when':'pfWhenSheet','sheet:food when time':'pfWhenSheet','sheet:food block move':'blockMoveSheet','sheet:food own':'foodOwnSheet',
   /* Location in the profile (Ivan, 14 Dec): its screen, searches, its two questions, and Settings signed in */
   /* the owner's admin panel (ui/screen-admin.js), drawn by layout-lint's ADM_SCREENS */
   'adm-overview':'admin','adm-people':'adminPeople','adm-person':'adminPerson','adm-why':'adminWhy','adm-export':'adminWhy',

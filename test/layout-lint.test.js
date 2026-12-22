@@ -104,6 +104,8 @@ const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TA
     {id:'sheet:coach undermev',go:"NAV=[];TAB='prog';render();coachSheet(Math.max(0,COACHLIST.findIndex(function(x){return x.code==='undermev'})))"},
     /* the food page's When (Ivan, 14 Dec: «по кліку на той час повинна бути вибірка»), and its Another time on the wheels */
     {id:'sheet:food when',go:"NAV=[];openPortion({name:'Tine · Lettmelk 0,5% fett',src:'off',per:{kcal:37,p:3.6,f:0.5,c:4.7},nut:{}});render();pfWhenSheet()"},
+    /* Diary › a block's Move: one food at 08:05 is in the list only while the sheet is built */
+    {id:'sheet:food block move',go:"NAV=[];TAB='food';render();ST.food.log.push({id:'lintblk',date:foodDay(),t:485,name:'Egg, boiled',g:100,per:{kcal:155,p:12.6,c:1.1,f:10.6},mid:'b'});blockMoveSheet(8,'b');ST.food.log=ST.food.log.filter(function(e){return e.id!=='lintblk'})"},
     {id:'sheet:food when time',go:"NAV=[];openPortion({name:'Tine · Lettmelk 0,5% fett',src:'off',per:{kcal:37,p:3.6,f:0.5,c:4.7},nut:{}});render();pfWhenSheet();pfWhenTime()"},
     /* the food page's Unit (Ivan's option A, 14 Dec: the unit at the end of the amount; a tap lists every one):
        a drink (ml, g) and a shop product with a serving and a pack (OFF 4260686521343); and the (i) of Full composition */
