@@ -141,6 +141,19 @@ const ALL=['ydays','yvol','ylift','yrec','ymus','yhour','ysport','ynum','yme','y
     ok(n[0]>.02,'violet in the hours '+n[0]);ok(n[1]>30,'the lit muscle of the record: '+n[1]+' px');
   });
 
+  await t('a shared record has the new figure on every tile, with its file loaded already or still on its way',async()=>{
+    /* On main after the new figures the tiles were empty once their file had loaded: the canvas drew only svg. */
+    const shot=()=>ev(async()=>{const R=recapYear('2026'),cv=await recapYShot(R,R.screens.indexOf('yrec')),k=cv.width/360,x=cv.getContext('2d'),host=document.createElement('div');
+      host.className='rcs rc-host';host.innerHTML='<div class="rc-main">'+tr(recapInner(R,R.screens.indexOf('yrec')))+'</div>';document.body.appendChild(host);const o=host.getBoundingClientRect(),out=[];
+      host.querySelectorAll('.rc-r2 .exthumb').forEach(e=>{const b=e.getBoundingClientRect();if(!b.width)return;const d=x.getImageData((b.left-o.left)*k,(b.top-o.top)*k,b.width*k,b.height*k).data,c={};let lit=0;
+        for(let i=0;i<d.length;i+=4){c[d[i]>>3<<10|d[i+1]>>3<<5|d[i+2]>>3]=1;if(d[i+2]-d[i+1]>60&&d[i+2]>150)lit++}out.push([lit,Object.keys(c).length])});host.remove();return out});
+    /* lit: the muscle's violet. shades: the figure is a relief of hundreds, the old flat drawing has under 120. */
+    const good=(a,w)=>{ok(a.length>0,'no tiles');a.forEach((x,i)=>ok(x[0]>30&&x[1]>150,w+', tile '+i+': lit '+x[0]+' px, '+x[1]+' shades'))};
+    await ev(async()=>{for(let i=0;i<200&&!bplReady('thumb');i++)await new Promise(r=>setTimeout(r,50))});good(await shot(),'loaded');
+    await pg.route('**/img/body/thumb-*',async r=>{await new Promise(z=>setTimeout(z,700));r.continue()});await ev(()=>{Object.keys(BPL_FILE).forEach(k=>delete BPL_FILE[k])});
+    good(await shot(),'on its way');await pg.unroute('**/img/body/thumb-*');
+  });
+
   await t('the days light up for one sport in its own menu colour, the choice stays, and the days of two sports are told',async()=>{
     await show('ydays');
     /* gym 24, run 3, bike, swim and yoga 1 each: the counts by hand (the note at the top) */

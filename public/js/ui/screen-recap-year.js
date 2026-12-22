@@ -102,7 +102,7 @@ ylift(R){
 yrec(R){
   const X=R.rec, bar=x=>{const a=x.asst?1:Math.max(0,Math.min(1,x.was/x.now)), k=Math.round(a*20);let h='';for(let i=0;i<20;i++)h+='<i'+(i<k&&k<20||k===20&&i<19?'':' class="on"')+'></i>';return'<div class="rc-bar" aria-hidden="true">'+h+'</div>'};
   return{area:'train',num:recapN(X.n,0),h:recapLab('recap.yRec',{n:X.n})+' '+t('recap.yRecIn',{n:X.ex}),p:t('recap.yRecNote'),a:'',kind:'y-list',
-    stage:'<div class="rc-recs">'+X.rows.slice(0,6).map(x=>'<div class="rc-r2">'+exPic(exById(x.id),44,{fig:1})+'<div class="g"><div class="h"><span>'+esc(exTitle(x.id))+'</span><b>'+esc(t(x.asst?'recap.gainAsst':'recap.gain',{n:recapN(x.gain,2)}))+'</b></div>'+bar(x)+
+    stage:'<div class="rc-recs">'+X.rows.slice(0,6).map(x=>'<div class="rc-r2">'+exPic(exById(x.id),44,{fig:1,place:'recap'})+'<div class="g"><div class="h"><span>'+esc(exTitle(x.id))+'</span><b>'+esc(t(x.asst?'recap.gainAsst':'recap.gain',{n:recapN(x.gain,2)}))+'</b></div>'+bar(x)+
       '<div class="f"><span>'+esc(t('recap.kgV',{v:recapN(x.was,2)}))+'</span><span>'+esc(t('recap.kgV',{v:recapN(x.now,2)}))+' × '+x.reps+'</span></div></div></div>').join('')+'</div>',bot:''};
 },
 ymus(R){
@@ -228,6 +228,7 @@ async function recapYShot(R,i){
   host.className='rcs rc-host';host.setAttribute('data-a',recapArea(R,i));host.setAttribute('aria-hidden','true');host.inert=true;
   host.innerHTML='<div class="rc-main">'+tr(recapInner(R,i))+'</div>';document.body.appendChild(host);
   try{
+    await recapYFigsIn(host);
     const cv=document.createElement('canvas');cv.width=RECAP_SHOT_W*SHARE_SCALE;cv.height=RECAP_SHOT_H*SHARE_SCALE;
     const c=cv.getContext('2d');c.scale(SHARE_SCALE,SHARE_SCALE);
     const col=shareColors(), L={left:0,right:RECAP_SHOT_W+1,top:0,bottom:RECAP_SHOT_H+1,over:[],cut:[],boxes:[]};
@@ -239,7 +240,7 @@ async function recapYShot(R,i){
   }finally{host.remove()}
 }
 async function recapYPaint(c,host,L){
-  const o=host.getBoundingClientRect(), svgs=[];
+  const o=host.getBoundingClientRect(), svgs=[], figs=[];
   const walk=e=>{
     if(e.nodeType===3){recapYInk(c,e,o,L);return}
     if(e.nodeType!==1)return;
@@ -247,12 +248,29 @@ async function recapYPaint(c,host,L){
     const r=e.getBoundingClientRect(), x=r.left-o.left, y=r.top-o.top;
     c.globalAlpha=+s.opacity||1;
     if(e.localName==='svg'){svgs.push({e,x,y,w:r.width,h:r.height});return}
+    if(e.classList.contains('bpl')){figs.push({e,x,y,w:r.width,h:r.height,q:parseFloat(getComputedStyle(e.parentNode).borderTopLeftRadius)||0});return}
     if(s.backgroundColor!=='rgba(0, 0, 0, 0)'&&r.width&&r.height){c.fillStyle=s.backgroundColor;const q=s.borderTopLeftRadius, rad=parseFloat(q)||0;shareRound(c,x,y,r.width,r.height,Math.min(q.indexOf('%')>0?rad/100*r.width:rad,r.width/2,r.height/2));c.fill()}
     if(parseFloat(s.borderTopWidth)>0&&s.borderTopStyle==='solid'&&e.classList.contains('rc-row')){c.fillStyle=s.borderTopColor;c.fillRect(x,y,r.width,parseFloat(s.borderTopWidth))}
     e.childNodes.forEach(walk);c.globalAlpha=1;
   };
   host.childNodes.forEach(walk);
   for(const g of svgs){const im=await recapYSvg(g.e,g.w,g.h);if(im)c.drawImage(im,g.x,g.y,g.w,g.h)}
+  for(const g of figs)await recapYTile(c,g);
+}
+/* The figure's files are asked for when it is first drawn; a picture waits for them, as long as one is on its way. */
+async function recapYFigsIn(host){
+  for(let i=0;i<200&&host.querySelector('[data-bpl]')&&Object.keys(BPL_FILE).some(k=>BPL_FILE[k]===1);i++)await new Promise(r=>setTimeout(r,50));
+}
+const RECAP_YIMG={};
+function recapYImg(url){return RECAP_YIMG[url]||(RECAP_YIMG[url]=new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>{delete RECAP_YIMG[url];res(null)};im.src=url}))}
+/* An exercise's tile: background layers of one file, the first on top, each moved by its percentage (bplThumb). */
+async function recapYTile(c,g){
+  const s=getComputedStyle(g.e), u=(s.backgroundImage.match(/url\("?([^")]+)/)||[])[1], im=u&&await recapYImg(u), P=s.backgroundPosition.split(',').map(x=>x.trim().split(' ').map(parseFloat)), S=s.backgroundSize.split(',')[0].trim().split(' ').map(parseFloat);
+  if(!im)return;
+  const W=im.naturalWidth/(S[0]/100), H=im.naturalHeight/(S[1]/100);
+  c.save();shareRound(c,g.x,g.y,g.w,g.h,Math.min(g.q,g.w/2));c.clip();
+  P.reverse().forEach(p=>c.drawImage(im,(im.naturalWidth-W)*p[0]/100,(im.naturalHeight-H)*p[1]/100,W,H,g.x,g.y,g.w,g.h));
+  c.restore();
 }
 /* The words of one text node, line by line, each where the browser put it. */
 function recapYInk(c,node,o,L){
