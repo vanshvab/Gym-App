@@ -160,6 +160,12 @@ const CONTROLS=[
    read:"({v:viewOf('admin.people',''),g:admFilter()})",
    also:x=>{is(x.v,'gm','the stored filter');is(x.g,'gm','the list came back on another filter')}},
 
+  {name:'the exercise card\'s metric and period: Volume by month, through their own segments (audit CMP-S2: a top-level let)',
+   /* the card's segments tapped the way a thumb does; read back through the card's own getters */
+   do:"NAV=[];go('ex',{id:'s_bench_press'});exTabSet('stats');document.querySelector('#seg-exmetric button[data-v=\"vol\"]').click();document.querySelector('#seg-exper button[data-v=\"month\"]').click()",
+   read:"({m:viewOf('ex.metric',''),p:viewOf('ex.period',''),gm:exMetric(),gp:exPer()})",
+   also:x=>is(x,{m:'vol',p:'month',gm:'vol',gp:'month'},'the card came back on another metric or period')},
+
   {name:'the muscle distribution period: week, block or year, through its own switch',
    /* The switch on the weekly report's zone bars (ui/charts.js), tapped the
       way its button does it; read back through the card's own getter. */
@@ -532,6 +538,16 @@ const CONTROLS=[
    do:"ST.settings.newDesign=true;NAV=[];TAB='health';render();document.querySelector('.ced-foot .k-btn').click()",
    read:"(()=>{NAV=[];TAB='health';render();return {v:viewOf('cards.edit',''),g:cedOn('health'),eyes:document.querySelectorAll('.ced-b[data-card]').length>0}})()",
    also:x=>is(x,{v:'health',g:true,eyes:true},'edit mode was dropped by a reload')},
+  /* breathing with a rhythm (ui/breath.js): the rhythm, the minutes, the sound, and the sound silenced in a session */
+  {name:'the breathing rhythm, 4-7-8 tapped',
+   do:"ST.settings.sportRun='';NAV=[{screen:'breath'}];render();document.querySelectorAll('.k-chips')[0].children[2].click()",
+   read:"({v:viewOf('breath.pat',''),g:brPat()})",also:x=>is(x,{v:'478',g:'478'},'the rhythm was not kept')},
+  {name:'the breathing length, 10 minutes tapped',
+   do:"ST.settings.sportRun='';NAV=[{screen:'breath'}];render();document.querySelectorAll('.k-chips')[1].children[2].click()",
+   read:"({v:viewOf('breath.min',0),g:brMin()})",also:x=>is(x,{v:10,g:10},'the length was not kept')},
+  {name:'the breathing sound, the bowl tapped, then silenced in the session',
+   do:"ST.settings.sportRun='';NAV=[{screen:'breath'}];render();document.querySelectorAll('.k-chips')[2].children[1].click();brStart();document.querySelector('#br_snd').click();ST.settings.sportRun='';save();NAV=[];render()",
+   read:"({v:viewOf('breath.snd',''),m:viewOf('breath.mute',0),g:brSnd()})",also:x=>is(x,{v:'bowls',m:1,g:'off'},'the sound was not kept')},
   /* the crew (ui/crew-look.js): a chat's background */
   {name:'a chat background, Dusk picked in its sheet',
    do:"clBgSet('dusk');closeSheet()",
@@ -562,6 +578,17 @@ const CONTROLS=[
    also:x=>{is([x.s,x.f],['C','square'],'the stored style and format');
      is(x.o.split(',').length,1,'exactly the one item tapped is off');
      is(x.g,['C','square',x.o],'the editor\'s getters did not read the stored choices')}},
+  /* Priority muscles (Ivan, 22 Dec, variant 1), on the resting plan of the block-length row: the weekly report above edits the active one.
+     The plan changed and then every muscle unticked; and, last, a tick that is not applied yet. */
+  {name:'Priority muscles: the plan changed, then every muscle unticked — none is what stays',
+   do:"NAV=[];const m=ST.mesos.find(x=>x.name==='Block length probe');"+
+      "go('planPrio',{id:m.id});prioTap(m.id,'back');prioSave(m.id);go('planPrio',{id:m.id});prioTap(m.id,'back');prioSave(m.id)",
+   read:"(function(){const m=ST.mesos.find(x=>x.name==='Block length probe');return{v:m.prio&&m.prio.v,at:!!(m.prio&&m.prio.at>0)}})()",
+   also:x=>is(x,{v:[],at:true},'an empty list with its stamp')},
+  {name:'Priority muscles: chest ticked, the plan not changed yet',
+   do:"NAV=[];const m=ST.mesos.find(x=>x.name==='Block length probe');go('planPrio',{id:m.id});prioTap(m.id,'chest')",
+   read:"(function(){const m=ST.mesos.find(x=>x.name==='Block length probe');return{p:prioPicked(m,m.id),plan:prioOf(m)}})()",
+   also:x=>is(x,{p:['chest'],plan:[]},'the tick kept, the plan as it was')},
   /* Peak for a record (Ivan, 21 Dec): the lifts ticked, the weeks chosen, then started and postponed */
   {name:'Peak for a record: bench ticked and 3 weeks picked on its chip, before the start',
    do:"NAV=[];go('peak');peakPickToggle('s_bench_press');go('peakPlan');[...document.querySelectorAll('#pk-plan .k-chip')][0].click()",

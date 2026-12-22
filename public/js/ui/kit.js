@@ -364,7 +364,8 @@ function uiChips(items,cur,fn){
      pinned (o.pin)  a screen's MODE switch: sticky under the header on the tab bar's glass (.k-glass);
      plain           a VALUE picker inside a card, form or sheet (units, a period): the same strip on --ctl.
    Every item is an icon and a name. All items of a switch are one width — the widest of them, never under
-   --seg-min — and one height, --tap (a grid of equal fr columns sized to the widest). When they do not fit
+   --seg-min — and one height, --tap (a grid of equal fr columns sized to the widest); one long name among the
+   modes takes its own width instead of stretching the rest (segCols). When they do not fit
    the strip is a sideways slider (scroll-snap, an edge fade on the side that has more) and the live item
    scrolls itself into view. The live item is the tab bar's pill: the text colour with the page colour on
    it, a rounded rectangle whose curve runs parallel to the bar's (--seg-r − --seg-in), and it slides from
@@ -377,12 +378,22 @@ function uiChips(items,cur,fn){
      o.id     the strip's id when there is no key (its sideways scroll is kept across redraws by id)
    layout-lint holds it: a switch (role=tablist or .seg with two buttons or more) not drawn here is red,
    and only this component's strip may scroll sideways among the switches. */
+/* A pinned switch keeps its items one size, but one long name must not set the size of all: since the sport modes
+   (#286) «Ski & snowboard» made Gym and Bike as wide as itself, and only two sports fitted (Ivan, 22 Dec: «ти повинен
+   бачити кілька спортів, а не тільки 2, як це було раніше»). In a switch of four or more a name longer than
+   SEG_LONG letters (the longest of the first sports, «Плавання», has 8) takes its own width; the rest share one. */
+const SEG_LONG=8;
+function segCols(items){
+  const long=items.map(function(it){return String(it[1]).length>SEG_LONG});
+  if(items.length<4||long.indexOf(true)<0)return'';
+  return' style="grid-template-columns:'+long.map(function(l){return l?'max-content':'minmax(var(--seg-min),1fr)'}).join(' ')+'"';
+}
 function uiSeg(o){
   const items=o.items||[], ci=items.findIndex(function(it){return it[0]===o.cur});
   const sid='seg-'+String(o.id||o.key||'x').replace(/[^\w-]/g,'_');
   const tap=function(v){return o.act?String(o.act).replace(/\{v\}/g,"'"+v+"'"):"scopeSet('"+o.key+"','"+v+"','"+o.cur+"')"};
   return'<div class="k-seg'+(o.pin?' k-segbar k-glass':'')+'"><div class="k-segstrip" id="'+sid+'">'+
-    '<div class="k-segrow" role="tablist" aria-label="'+esc(o.label||'')+'" data-cur="'+uiAttr(o.cur==null?'':o.cur)+'">'+
+    '<div class="k-segrow" role="tablist" aria-label="'+esc(o.label||'')+'" data-cur="'+uiAttr(o.cur==null?'':o.cur)+'"'+(o.pin?segCols(items):'')+'>'+
     (ci>=0?'<span class="k-segpill" style="grid-column:'+(ci+1)+'" aria-hidden="true"></span>':'')+
     items.map(function(it,i){const on=i===ci;
       return'<button type="button" role="tab" data-i="'+i+'" data-v="'+uiAttr(it[0])+'" style="grid-column:'+(i+1)+'" aria-selected="'+on+'" onclick="'+uiAttr(tap(it[0]))+'">'+

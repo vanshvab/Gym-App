@@ -78,7 +78,7 @@ const ARRAYS={
   'food.meals':    'stamped',
   'stw':           'stamped',
   /* nothing to protect */
-  'food.recent':   'built: the last foods logged, read back off the log; no row is removed by hand',
+  'food.recent':   'built: the last foods logged, and the foods of imported diaries, read back off the log; no row is removed by hand',
   'extGone':       'built: ids of activities a watch export must not bring back, only ever added to',
   'phlog':         'built: the journal of what touched the diet phase, only ever added to',
   'synclog':       'built: the journal of what a sync put back, only ever added to',

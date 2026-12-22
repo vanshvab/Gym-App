@@ -132,7 +132,7 @@ function planWaySheet(id){
 }
 function planWayPlain(id){
   const m=ST.mesos.find(x=>x.id===id); if(!m||ST.draft){closeSheet();return}
-  const r=startPlan({name:m.name,days:planDaysNow(m),run:'plain',kind:m.kind,tpl:m.tpl,focus:m.focus});
+  const r=startPlan({name:m.name,days:planDaysNow(m),run:'plain',kind:m.kind,tpl:m.tpl,focus:m.focus,prio:m.prio});
   if(!r.ok){closeSheet();return}
   planMove(r.meso,planFolderOf(m));
   const look=planLook(m); if(look.color||look.icon||look.note)planLookSet(r.meso,look);

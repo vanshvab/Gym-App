@@ -383,7 +383,7 @@ function obnPlan(){
     const tiles='<div class="obn-3">'+uiTiles([{label:t('obn.stReps'),value:rng(st.reps)},{label:t('obn.stRir'),value:!strong&&pr.start==='mev'?'3':rng(st.rir)},
       {label:t('obn.stRestT'),value:restT}])+'</div>';
     const kv=(strong?(st.load?[['obn.kvLoad',t('obn.vLoad',{n:Math.round(st.load*100)})]]:[]).concat([['obn.kvProg',t('obn.vWeightFirst')],['obn.kvRest',t('obn.vAsMuscle')]])
-        :[['obn.kvStart',t(pr.start==='mev'?'obn.vMev':pr.start==='history'?'obn.vHist':'obn.vMid')],['obn.kvVolume',t(pr.hold?'obn.vHold':'obn.vGrow')]]
+        :[['obn.kvStart',t(pr.start==='mev'?'obn.vMev':pr.start==='history'?'obn.vProg':'obn.vMid')],['obn.kvVolume',t(pr.hold?'obn.vHold':'obn.vGrow')]]
           .concat(pr.cap?[['obn.kvPerSess',t('obn.vSets',{n:pr.cap})]]:[]))
       .concat([['obn.kvEx',t('obn.vOf',{n:obnCan(hv),m:CAT.length})]]);
     let h='<div class="obn-pad k-stack"><span class="k-sec">'+esc(t(strong?'obn.stStr':'obn.stHyp'))+(strong?' · '+esc(t('obn.stMain')):'')+'</span>'+tiles+'</div>'+

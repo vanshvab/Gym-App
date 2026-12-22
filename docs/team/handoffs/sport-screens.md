@@ -75,3 +75,11 @@ main on 14 Dec (palettes #53, radar #59, food #56/#62, water #57, plans #61) and
 - The «0 min this week» card is kept as it is until Ivan answers.
 - The rule for a lift done twice on the same day is in `trdRecords` and matches `liftNewBests`, but Ivan's export has
   no such day, so no real-data test reaches it.
+
+## 22 Dec 2026: breathing with a rhythm
+
+- Built from Ivan's choice of 21 Dec («Мені подобається, варіант 1. Світлослід»): `domain/breath.js`, `ui/breath.js`,
+  strings `breath`, route `breath`; the session itself runs on `srun`. Ways in: Meditation and Yoga.
+- The session is one value, `settings.sportRun` = `meditate@start@stop@box-5[@pausedAt]`; the record in `ST.mind` carries `pat`.
+- Sound is synthesised (air + singing bowl), started by the tap on Start. A locked iPhone stops it, so the screen is kept on.
+- Open: the timer with bells, body scan, before sleep, before / after (docs of 21 Dec); studies in S205 are not checked.

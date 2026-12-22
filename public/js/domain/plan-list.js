@@ -59,7 +59,7 @@ function planResume(m){
 function planDuplicate(m,name){
   if(!m)return null;
   const c=newMeso({name:name||m.name,days:weekOneDays(m),weeks:m.weeks,startRIR:m.startRIR,endRIR:m.endRIR,
-    kind:m.kind,tpl:m.tpl,focus:m.focus,plain:!!m.plain});
+    kind:m.kind,tpl:m.tpl,focus:m.focus,prio:m.prio,plain:!!m.plain});
   c.active=false;
   ST.mesos.push(c);save();
   return c;
@@ -130,6 +130,7 @@ function planRepeatWeek(m){
   m.rirs.splice(w-1,0,m.rirs[w-2]);
   m.rirs.length=m.weeks+1;
   Object.keys(m.mus||{}).forEach(k=>{const r=m.mus[k]&&m.mus[k].resume;if(r&&r.week>=w)r.week++});
+  if(m.prio&&m.prio.w>=w)m.prio.w++;                 // the week the priority muscles were given in moved too (plan-prio.js)
   /* The self-learning reads a block lengthened by a pause as such, not as a
      block that climbed a week longer (learn-obs.js, lrnPauseWeeks). */
   m.pauseWeeks=(Array.isArray(m.pauseWeeks)?m.pauseWeeks:[]).concat([w]);
@@ -239,5 +240,5 @@ function freeWorkoutDay(s,name){
 function planDaysNow(m){
   const w=clamp(mesoWeek(m),1,m.weeks);
   return m.days.map((d,di)=>({name:d.name,slots:d.slots.map((sl,si)=>({exId:sl.exId,sets:plannedSets(m,di,si,w),
-    repLow:sl.repLow,repHigh:sl.repHigh,note:sl.note,rest:sl.rest,ss:sl.ss,startW:sl.startW,tech:sl.tech})).filter(s=>s.sets>0)}));
+    repLow:sl.repLow,repHigh:sl.repHigh,note:sl.note,rest:sl.rest,ss:sl.ss,startW:sl.startW,tech:sl.tech,...(sl.pa?{pa:1}:{})})).filter(s=>s.sets>0)}));
 }

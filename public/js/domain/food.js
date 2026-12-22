@@ -103,8 +103,8 @@ function addFood(o){
   /* The portion goes with it, so the + beside a recent food logs what was
      eaten last time rather than an abstract 100 g. */
   const key=foodKey(o);
-  ST.food.recent=[Object.assign(foodCore(o),{g:o.g,qty:e.qty||null,unit:e.unit||null})]
-    .concat(ST.food.recent.filter(x=>foodKey(x)!==key)).slice(0,40);
+  if(!foodNameless(o))ST.food.recent=recentKeep([Object.assign(foodCore(o),{g:o.g,qty:e.qty||null,unit:e.unit||null})]
+    .concat(ST.food.recent.filter(x=>foodKey(x)!==key)));
   if(ST.food.fav)ST.food.fav.forEach(function(x){if(foodKey(x)===key){x.g=o.g;x.qty=e.qty||null;x.unit=e.unit||null}});
   save();
   return e;
@@ -365,6 +365,42 @@ function foodUnits(x){
   return out;
 }
 function foodKey(x){return x&&x.code?'c:'+x.code:x&&x.base?'b:'+x.base:'n:'+String(x&&x.name||'').trim().toLowerCase()}
+/* ---------- foods from an imported diary ----------
+   A row of an imported file that names no food — a day's total, a meal's sum —
+   is stored under this name, so its calories count for the day. It is not a
+   food: nobody eats 100 g of a day. Told apart by the name alone, so entries
+   imported before this rule are known too. */
+const foodNoName=app=>'Запис із '+app;   // cyr-ok the stored name of a nameless imported row, matched, never a new text
+const foodNameless=x=>!!x&&!x.code&&!x.base&&String(x.name||'').indexOf(foodNoName(''))===0;
+/* The recents hold the last 40 foods logged here, then the foods of the
+   imported diaries (`imp`), which are never the ones pushed out by a new one. */
+function recentKeep(list){return list.filter(x=>!x.imp).slice(0,40).concat(list.filter(x=>x.imp).slice(0,200))}
+/* The foods of the imported diaries, in the recents as the person's own: the
+   search and the list read them there. The ones eaten on the most days first,
+   each with its last amount; a food logged here is not repeated. Built from
+   the diary where state arrives (normalizeFood), after an import and after its
+   undo, never on a read — the same answer on every device. Returns whether
+   the list changed. */
+function recentImported(f){
+  if(!f||!Array.isArray(f.recent)||!Array.isArray(f.log))return false;
+  const own=f.recent.filter(x=>x&&!x.imp&&!foodNameless(x)), have={}, by={};
+  own.forEach(x=>{have[foodKey(x)]=1});
+  f.log.forEach(e=>{
+    if(!e||!e.per||!macroKnown(e.per.kcal)||!foodAmountOk(e.g)||!String(e.name||'').trim()||foodNameless(e))return;
+    const k=foodKey(e); if(have[k])return;
+    const o=by[k]||(by[k]={days:{},last:null,imp:false});
+    if(e.imp)o.imp=true;
+    o.days[e.date]=1;
+    if(!o.last||e.date>o.last.date||(e.date===o.last.date&&(e.t||0)>=(o.last.t||0)))o.last=e;
+  });
+  const add=Object.keys(by).filter(k=>by[k].imp).map(k=>({k,n:Object.keys(by[k].days).length,e:by[k].last}))
+    .sort((a,b)=>b.n-a.n||(a.e.date<b.e.date?1:a.e.date>b.e.date?-1:0)||(a.k<b.k?-1:1))
+    .map(x=>{const c={name:x.e.name,per:Object.assign({},x.e.per),code:x.e.code||null};if(x.e.nut)c.nut=Object.assign({},x.e.nut);
+      return Object.assign(c,{g:x.e.g,qty:x.e.qty||null,unit:x.e.unit||null,imp:true})});
+  const next=recentKeep(own.concat(add));
+  if(JSON.stringify(next)===JSON.stringify(f.recent))return false;
+  f.recent=next; return true;
+}
 function favList(){if(!Array.isArray(ST.food.fav))ST.food.fav=[];return ST.food.fav}
 function isFav(x){const k=foodKey(x);return favList().some(function(f){return foodKey(f)===k})}
 /* Returns whether the food is a favourite after the toggle. */

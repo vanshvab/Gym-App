@@ -312,6 +312,8 @@ function normalizeFood(){
   (Array.isArray(f.log)?f.log:[]).forEach(x=>{if(x&&typeof x.t==='string')x.t=clockMin(x.t)});
   /* Recents and favourites that are base foods follow the corrected rows (domain/food-base.js). */
   if(typeof baseRefresh==='function')baseRefresh(f);
+  /* The foods of an imported diary stand in the recents (domain/food.js), for diaries imported before 22 Dec too. */
+  recentImported(f);
   return f;
 }
 
