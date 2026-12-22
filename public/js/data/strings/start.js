@@ -27,7 +27,8 @@ strings('start',{
   goP:        ['Start: {p}','Почати: {p}'],
   eT:         ['Empty workout','Пусте тренування'], eS:['You add the exercises yourself','Вправи додаєш по ходу'],
   plan:       ['Build me a plan','Склади мені план'], own:['I have a program','Маю програму'], look:['Look around','Роздивитись застосунок'],
-  hist:       ['Workout history','Історія тренувань'], histS:['Files from Hevy, Strong, Garmin and others','Файли з Hevy, Strong, Garmin та інших'],
+  hist:       ['Workout history','Історія тренувань'], histS:['Files from {apps} and others','Файли з {apps} та інших'],
+  mailEx:     ['you@example.com','твоя пошта'],
   legal:      ['For people 16 and over','Для людей від 16 років'], terms:['Terms','Умови'], priv:['Privacy','Приватність'],
   /* a plan by three questions */
   stepOf:     ['{n} of {m}','{n} із {m}'], skip:['Skip','Пропустити'], advised:['suggested','радимо'],

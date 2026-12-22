@@ -24,10 +24,10 @@ function obAuth(own){
   return'<div class="empty" style="padding-bottom:18px">'+brandBlock()+'</div>'+
     (own?uiTitle(esc(t('start.authT')),{sub:esc(t('start.authS'))}):uiTitle(esc(tr('Спочатку — акаунт')),{sub:esc(tr('Пароля немає — на пошту прийде код. Потрібен лише для друзів і стрічки.'))}))+
     '<div class="card" style="margin-top:16px"><label class="field"><span>Пошта</span>'+
-    '<input type="email" id="au_mail" inputmode="email" autocomplete="email" value="'+esc(e)+'" placeholder="you@example.com" '+
+    '<input type="email" id="au_mail" inputmode="email" autocomplete="email" value="'+esc(e)+'" placeholder="'+esc(t('start.mailEx'))+'" '+
     'onkeydown="if(event.key===\'Enter\')authRequest()"></label>'+
     '<button class="btn block primary" id="au_go" style="margin-top:12px" onclick="authRequest()">Надіслати код</button>'+
-    '<div id="au_msg" class="tiny muted center" style="margin-top:10px"></div>'+
+    '<div id="au_msg" class="tiny muted center" style="margin-top:10px;min-height:2lh"></div>'+
     googleBtn()+'</div>'+
     (own?'':'<button class="btn block ghost" style="margin-top:12px" onclick="obSet(\'auth\')">Продовжити без акаунта</button>');
 }

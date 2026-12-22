@@ -5123,8 +5123,10 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 :root[data-theme="light"] .fs{--ink:#fff;--deep:oklch(from var(--h) .86 .07 h)}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .fs{--ink:#fff;--deep:oklch(from var(--h) .86 .07 h)}}
 .fs .h-train{--h:var(--acc-train)}.fs .h-food{--h:var(--acc-food)}.fs .h-health{--h:var(--acc-health)}.fs .h-stats{--h:var(--acc-stats)}
-body:has(.obn.fs) main{padding-bottom:calc(8px + var(--safe-b))}
-body:has(.fs-done) #tabbar,body:has(.fs-in) #tabbar{display:none}
+/* read off the live page (#view), never off the page that is still sliding out: with it the page come back to was
+   shorter for those frames and its scroll was put back short */
+body:has(:where(#view) .obn.fs) main{padding-bottom:calc(8px + var(--safe-b))}
+body:has(:where(#view) .fs-done) #tabbar,body:has(:where(#view) .fs-in) #tabbar{display:none}
 .fs-hit{position:absolute;inset:0;width:100%;border-radius:inherit;background:none}
 .fs-card .fs-cap,.fs-card .fs-body{pointer-events:none}.fs-card .fs-cap button{pointer-events:auto}
 .obn.fs{--fh:calc(100dvh - max(8px,var(--topfree)) - var(--safe-b) - 8px);min-height:var(--fh)}
@@ -5286,10 +5288,10 @@ body:has(.fs-done) #tabbar,body:has(.fs-in) #tabbar{display:none}
    obn-pick, obn-fold, obn-step and obn-days are proposed to the Design Director as kit primitives. */
 .obn .k-label,.obn .k-sub{white-space:normal;overflow-wrap:anywhere}
 /* the old first run's step counter in the app bar is not this flow's: the frame draws its own */
-body:has(.obn) .appbar{display:none}
-body:has(.obn) main{padding-top:max(8px,var(--topfree))}
-html:has(.obn){--nav-h:0px}
-body:has(.obn){padding-bottom:0}
+body:has(:where(#view) .obn) .appbar{display:none}
+body:has(:where(#view) .obn) main{padding-top:max(8px,var(--topfree))}
+html:has(:where(#view) .obn){--nav-h:0px}
+body:has(:where(#view) .obn){padding-bottom:0}
 .obn .k-body>.k-tgroup{margin-bottom:calc(var(--sp-4) - var(--sp-6))}
 .obn .k-bar{justify-content:flex-end}
 .obn .k-bar>.obn-cta{flex:0 0 auto;width:56px;height:56px;padding:0;border-radius:28px;overflow:hidden;white-space:nowrap}

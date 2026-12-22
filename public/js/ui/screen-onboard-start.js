@@ -128,7 +128,7 @@ function fsTo(k){
 
 /* ---------- "I have a program": the ways of the plan screen, and the history ---------- */
 function fsOwn(){
-  return viewHow(true)+uiList([uiRow({pic:uiPic('upload'),raw:true,label:esc(t('start.hist')),sub:esc(t('start.histS')),onclick:"obnGo('import')",chev:true})]);
+  return viewHow(true)+uiList([uiRow({pic:uiPic('upload'),raw:true,label:esc(t('start.hist')),sub:importQuote(t('start.histS'),{apps:'Hevy, Strong, Garmin'}),onclick:"obnGo('import')",chev:true})]);
 }
 
 /* ---------- "Build me a plan": three questions, then the same card, chosen ---------- */
