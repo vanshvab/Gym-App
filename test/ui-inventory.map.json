@@ -739,8 +739,8 @@
  "adm-row|button|Admin": {
   "tab": "me",
   "mode": null,
-  "screen": "setId",
-  "block": "setId",
+  "screen": "viewMe",
+  "block": "viewMe",
   "view": "як є"
  },
  "adm-row|button|Back": {
