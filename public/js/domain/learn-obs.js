@@ -277,7 +277,7 @@ function lrnBlockStart(m,k){
 function lrnStartNow(k,g){
   let best=null;
   (ST.mesos||[]).forEach(m=>{
-    if(!m||m.plain||lrnGroup(m.goal)!==g)return;
+    if(!m||m.plain||lrnGroup(m.goal)!==g||prioGrow(m).length)return;   // a priority block's week 1 is not an ordinary start (plan-prio.js moves it by what is learned here)
     const v=plannedDirect(m,1)[k]||0; if(!(v>0))return;
     if(!best||String(m.start||'')>=String(best.m.start||''))best={m,v};
   });

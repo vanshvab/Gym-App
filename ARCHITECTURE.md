@@ -119,6 +119,7 @@ public/
 | `domain/distribution.js` | Розподіл роботи як положення відносно MEV–MRV, а не лічба сетів |
 | `domain/body-map.js` | Яка частина малюнка тіла — який мʼяз і наскільки підсвічена |
 | `domain/muscle-rest.js` | Скільки годин мʼязу між сесіями; анкета болю, що цього вчить |
+| `domain/checkin.js` | Чек-ін: коли пора зважитись, пропуски ваги, замірів і фото |
 | `domain/soreness.js` | Питання про біль перед мʼязом і що воно змінює |
 | `domain/day-ready.js` | Підказка навантаження на сьогодні зі сну й HRV |
 | `domain/night.js` | Коротка ніч (сон + HRV/пульс спокою проти власних 30 ночей) і пропозиція легшого дня в логері — лише коли власна історія це доводить (S17) |
@@ -132,6 +133,8 @@ public/
 | `domain/compare.js` | Одне правило для кожного порівняння (Іван, 15.12): обраний період, середнє кількох завершених тижнів чи місяців, незавершений — лише з тими самими днями, тиша на малих даних, колір лише проти цілі (S23) |
 | `domain/stats.js` | Підсумки періоду, тіло по днях, сети на мʼяз у часі |
 | `domain/month.js` | Календарний місяць як звіт: межі й кількість тижнів, підсумки у формі спільних плиток, день за днем, серія тижнів, вправи місяця, рекорди місяця |
+| `domain/recap.js` | Підсумок місяця як історія до шести екранів: що каже кожен екран (лише через спільні селектори), порада в план, картка нового місяця |
+| `domain/recap-year.js` | Підсумок року як історія до десяти екранів: дні, піднята вага, вправа року, рекорди, м’язи, звична година, інший спорт, цифри, особисте; рік із середини чесно рахується з першого місяця |
 | `domain/activities.js` | Біг, плавання, вело, хайк, сніг — силова лише один тип |
 | `domain/endur-stats.js` | Підсумки витривалості для нового дизайну: вид спорту активності, тижневі суми (кількість, час, км, набір) |
 | `domain/thresholds.js` | Пороги (потужність, темп, CSS, пульс) як рішення людини з `at` у `ST.thr`; опори пульсу, зони, пропозиції порогів (load-model.md 2.1, 2.6) |
@@ -154,6 +157,7 @@ public/
 | `domain/food.js` | Денні підсумки, щоденник, одиниці продукту, повнота дня |
 | `data/foods.js` | Base food rows: USDA SR Legacy per 100 g with fdcId, sugars, fibre, saturates, sodium, free-sugar flag (en, uk, no) |
 | `domain/food-base.js` | Builds FOOD_BASE from data/foods.js; baseAmount / baseTotals (recipe totals), baseRefresh (recents follow corrected rows) |
+| `domain/food-basic.js` | The basic foods of Add food: their groups and the order a person gave them, the usual portion, what is eaten most (`ui/basic-foods.js` draws them) |
 | `domain/food-sources.js` | Відповідь Open Food Facts чи USDA → продукт у формі застосунку |
 | `domain/food-kind.js` | Яку картинку отримує продукт — за назвою чотирма мовами |
 | `domain/food-label.js` | Етикетка, прочитана моделлю, перевірена перед тим, як їй повірити |
@@ -226,8 +230,11 @@ public/
 | `data/ex-images.js` | Фото вправ (free-exercise-db, закріплена версія) |
 | `data/body-things-art.js` | Які предмети картки «цікавий факт» мають свій малюнок у `public/img/things/` і його тип; пише `scripts/things-import.js`, руками не правити |
 | `data/eq-icons.js` | Ілюстрації обладнання |
-| `data/food-icons.js` | Ілюстрації продуктів (Fluent Emoji, MIT) |
+| `data/basic-art.js` | The pictures of the basic foods' groups (Add food), ours in the food pictures' style |
+| `data/food-icons.js` | Ілюстрації продуктів (68 Fluent Emoji, MIT, решта власні; джерело `design/food-icons/`) |
+| `data/body-plate.js` | Карта м'язів на фото манекена (`img/body/`): контури зон, його і її; малює `ui/body-plate.js` |
 | `data/body-male.js`, `data/body-female.js` | Векторні мапи м'язів із Figma |
+| `data/body-figure.js` | Де в картинках ліпленої фігури (`img/body/`) лежить кожен м'яз; малює `ui/body-figure.js` |
 
 ## ui/
 

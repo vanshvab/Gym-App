@@ -1,105 +1,42 @@
 /* OVERHUMAN — screen: first run, and choosing what to train and how
-   Registration, then an offer to import, then two questions asked in order:
-   what is trained (a ready program or a plan of one's own), and how that plan
-   is run from week to week (a mesocycle, or without a block).
-   Theme, language, units, goal and integrations are not asked here; they live
-   in the profile.
+   The first run itself is ui/screen-onboard-start.js (22 Dec, Ivan's A2). Here is what it and the rest of the app
+   share: the sign-in form, the import offer, and the two questions asked wherever a plan is chosen: what is trained
+   (a ready program or a plan of one's own), and how it is run from week to week (a mesocycle, or without a block).
 */
 
 /* ============================================================
-   First run: account -> import -> what to train -> how to run it
+   Sign-in, import, what to train, how to run it
    ============================================================ */
-/* 'run' is never returned by onboardStep(): it is the screen the third step
-   leads to, listed so that the bar can count it — "крок 4 із 4" — instead of
-   calling two different questions one step. */
-const OBSTEPS=['auth','you','import','train','run'];
-function onboardStep(){
-  const o=onboard();
-  if(o.done)return null;
-  if(!signedIn()&&!o.auth)return'auth';
-  if(!o.you)return'you';
-  if(!o.imp)return'import';
-  return'train';
-}
-function obSet(k){onboard()[k]=true;save();NAV=[];render();window.scrollTo(0,0)}
-function viewOnboard(step){
-  if(typeof obnOn==='function'&&obnOn())return viewObNew();   // the new first run, behind its flag (ui/screen-onboard-new.js, T37)
-  if(step==='auth')return obAuth();
-  if(step==='you')return obYou();
-  if(step==='import')return obImport();
-  return obBack('imp')+viewHow(true);
-}
-function obBack(k){
-  return'<button class="backlink" onclick="onboard().'+k+'=false;save();render()">‹ Назад</button>';
+/* Whether the first run is on; where in it the person is, is onboard().at. */
+function onboardStep(){return onboard().done?null:'start'}
+/* "Next" and "later" of the history import, and "without an account". */
+function obSet(k){onboard()[k]=true;onboard().at='welcome';save();NAV=[];render();window.scrollTo(0,0)}
+function viewOnboard(){
+  if(typeof obnOn==='function'&&obnOn())return viewObNew();   // the concept behind its flag (ui/screen-onboard-new.js, T37)
+  return viewStart();                                        // ui/screen-onboard-start.js
 }
 
-/* Step 1 — registration. Asked first; the app still works without it, so a
-   phone with no signal or a letter that never arrives cannot lock anyone out. */
-function obAuth(){
+/* Registration. The app works without it, so a phone with no signal or a letter
+   that never arrives cannot lock anyone out.
+   own: the first run's own form (ui/screen-onboard-start.js), left with Back. */
+function obAuth(own){
   const e=CL().email||'';
   return'<div class="empty" style="padding-bottom:18px">'+brandBlock()+'</div>'+
-    uiTitle(esc(tr('Спочатку — акаунт')),{sub:esc(tr('Пароля немає — на пошту прийде код. Потрібен лише для друзів і стрічки.'))})+
+    (own?uiTitle(esc(t('start.authT')),{sub:esc(t('start.authS'))}):uiTitle(esc(tr('Спочатку — акаунт')),{sub:esc(tr('Пароля немає — на пошту прийде код. Потрібен лише для друзів і стрічки.'))}))+
     '<div class="card" style="margin-top:16px"><label class="field"><span>Пошта</span>'+
-    '<input type="email" id="au_mail" inputmode="email" autocomplete="email" value="'+esc(e)+'" placeholder="you@example.com" '+
+    '<input type="email" id="au_mail" inputmode="email" autocomplete="email" value="'+esc(e)+'" placeholder="'+esc(t('start.mailEx'))+'" '+
     'onkeydown="if(event.key===\'Enter\')authRequest()"></label>'+
     '<button class="btn block primary" id="au_go" style="margin-top:12px" onclick="authRequest()">Надіслати код</button>'+
-    '<div id="au_msg" class="tiny muted center" style="margin-top:10px"></div>'+
+    '<div id="au_msg" class="tiny muted center" style="margin-top:10px;min-height:2lh"></div>'+
     googleBtn()+'</div>'+
-    '<button class="btn block ghost" style="margin-top:12px" onclick="obSet(\'auth\')">Продовжити без акаунта</button>';
+    (own?'':'<button class="btn block ghost" style="margin-top:12px" onclick="obSet(\'auth\')">Продовжити без акаунта</button>');
 }
 
-/* Step 2 — who is using this.
-   "A woman or a man" is really three questions and they must not be merged.
-   This step asks the first, and only the first.
-
-   What it is for, said on the screen rather than hidden: the lower calorie
-   limit, the body-fat thresholds, the fibre minimum and the tape formula all
-   differ, and the app had one set of numbers — the men's for three of them
-   and, in the case of fibre, the women's applied silently to a man. There is
-   a third answer, and it is a real state: with no sex stated the app takes the
-   stricter calorie floor and shows no note that rests on a sex-dependent
-   threshold, and it says so in words rather than quietly guessing.
-
-   The year of birth is here too because it is the same kind of thing — a
-   parameter, kept in ST, not an intimate record. A year and not an age:
-   an age written down once starts lying on the next birthday.
-
-   The second question (is there a cycle) and the third (keep it in the app)
-   are NOT here. The second is already intimate data, it is only asked of
-   someone it can concern, and it belongs after this answer exists. */
-function obYou(){
-  const p=ST.profile, sx=SEX(), yr=p.born||'';
-  const opt=(v,label)=>'<button class="pill '+(sx===v?'acc':'')+'" style="padding:12px 18px" onclick="obSex(\''+v+'\')">'+label+'</button>';
-  return (signedIn()?'':obBack('auth'))+
-    /* The reasoning — that there is no evidence volume or frequency should
-       differ — belongs in this comment, not on the screen. */
-    uiTitle(esc(tr('Трохи про тебе')),{sub:esc(tr('Впливає лише на харчування. Програму тренувань не міняє.'))})+
-    '<div class="card">'+
-      '<div class="sectitle" style="margin:0 0 10px">Орієнтири для розрахунків</div>'+
-      '<div class="row wrap">'+opt('f','Жіночі')+opt('m','Чоловічі')+opt('','Не вказувати')+'</div>'+
-      '<p class="tiny muted" style="margin:10px 0 0">'+
-        (sx===''?'Без відповіді беру суворішу межу калорій і не показую зауважень, що залежать від статі.':
-         sx==='f'?'Калорії — від 35 ккал на кг безжирової маси. Жир 18 / 23 / 28 %, клітковина від 25 г.':
-                  'Калорії — від 30 ккал на кг безжирової маси. Жир 10 / 15 / 20 %, клітковина від 35 г.')+
-      '</p>'+
-    '</div>'+
-    '<div class="card" style="margin-top:12px">'+
-      '<label class="field"><span>Рік народження</span>'+
-      '<input type="number" inputmode="numeric" min="1920" max="2020" value="'+esc(yr)+'" placeholder="—" '+
-      'oninput="obBorn(this.value)"></label>'+
-      '<p class="tiny muted" style="margin:10px 0 0">Можна пропустити.</p>'+
-    '</div>'+
-    '<button class="btn block primary" style="margin-top:16px" onclick="obSet(\'you\')">Далі</button>';
-}
-function obSex(v){ST.profile.sex=(v==='m'||v==='f')?v:'';save();render()}
-function obBorn(v){const y=+v;ST.profile.born=(y>=1920&&y<=2020)?y:null;save()}
-
-/* Step 3 — progress made elsewhere. Only Hevy is real; Strava and Garmin are
+/* Progress made elsewhere. Only Hevy is real; Strava and Garmin are
    named as not built, never offered as if they worked. */
 function obImport(){
   const n=ST.sessions.filter(s=>s.imp||s.hevy).length;
-  let h=(signedIn()?'':obBack('auth'))+
-    uiTitle(esc(tr('Є прогрес в інших застосунках?')),{sub:esc(tr('Рекорди й підказки ваги працюватимуть з першого дня.'))});
+  let h=uiTitle(esc(tr('Є прогрес в інших застосунках?')),{sub:esc(tr('Рекорди й підказки ваги працюватимуть з першого дня.'))});
   /* With history already in, the step used to offer only "next" and "add
      another file". Both move forward. A file picked by mistake had no way
      back and no way past: the lifter was stuck with it. These three are the
@@ -538,7 +475,7 @@ function viewProgram(p){
     '<p class="tiny muted" style="margin:0 0 4px">'+
     (focus?'Обрана зона стартує між MEV і MAV, решта — на підтримці.':'Старт між MEV і MAV: є куди рости.')+
     (fc.rows.some(r=>MUS[r.k].prov)?' * Для шиї орієнтирів RP немає — це обережна стеля.':'')+'</p>'+
-    volChart(Object.fromEntries(fc.rows.map(r=>[r.k,r.start])),{},fc.rows.slice().sort((a,b)=>(F.indexOf(b.k)>=0)-(F.indexOf(a.k)>=0)).map(r=>r.k))+
+    volChart(Object.fromEntries(fc.rows.map(r=>[r.k,r.start])),{},fc.rows.slice().sort((a,b)=>(F.indexOf(b.k)>=0)-(F.indexOf(a.k)>=0)).map(r=>r.k),{all:Object.fromEntries(fc.rows.map(r=>[r.k,r.sets]))})+
     '<p class="tiny muted" style="margin:8px 0 0">Частота: '+fc.rows.map(r=>mn(r.k)+' '+fq[r.k]+'×').join(' · ')+'</p></div>';
 
   /* The program is the "what". Taking it leads to the "how": a mesocycle of

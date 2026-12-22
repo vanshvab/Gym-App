@@ -40,10 +40,35 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))
 const SNOW=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'))
   .acts.filter(a=>a.type==='snowboard'||a.type==='ski');
 const CONTROLS=[
+  {name:'the first run\'s place, program, days, minutes and its two ticks (22 Dec, Ivan\'s A2)',
+   do:"fsPlaceSet('home');fsStep('bw3',5);fsTime(45);fsFlip('meso');fsFlip('myo')",
+   read:"({p:fsPlace(),id:fsCur(),n:fsPer('bw3'),m:fsMin(),meso:fsMeso(),myo:fsMyo()})",
+   also:x=>is(x,{p:'home',id:'bw3',n:5,m:45,meso:false,myo:true},'the getters did not read the stored choices')},
+  {name:'the weight, put off in the check-in (Ivan, 22 Dec: every item can be skipped)',
+   do:"ST.profile.bw=[];go('checkin');document.querySelector('[data-ck=\"weight\"] .k-btn.ghost').click()",
+   read:"({v:ST.settings.ckSkipW,due:ckItems()[0].due,skipped:ckItems()[0].skipped})",
+   also:x=>is([x.due,x.skipped],[false,true],'the check-in does not read the stored skip')},
   {name:'the food reading mode, Professional chosen on its segment in Settings',
    do:"setSheet();[...document.querySelectorAll('#p_fmode .seg button')][0].click()",
    read:"({m:ST.settings.foodMode,at:ST.settings.foodModeAt>0,r:foodMode()})",
    also:x=>is(x.r,'pro','the getter did not read the stored mode')},
+  {name:'the order of the basic foods groups, Vegetables moved to the front (Ivan, 22 Dec: «налаштувати сама собі послідовність»)',
+   do:"NAV=[];setTab('food');render();addFoodSheet();const ids=[...document.querySelectorAll('.bzg[data-k]')].map(x=>x.dataset.k);ids.splice(ids.indexOf('veg'),1);ids.unshift('veg');bzMoved(ids);NAV=[];render()",
+   read:"({s:ST.settings.basicOrder&&ST.settings.basicOrder[0],g:basicOrder()[0]})",
+   also:x=>is(x,{s:'veg',g:'veg'},'the strip does not read the stored order')},
+  {name:'My dishes opened on Add food (Ivan, 22 Dec: «прям по кліку лише»)',
+   do:"const r=FOOD_BASE.find(x=>x.base==='rice-w-r');ST.food.custom=[Object.assign(recipeFood({name:'Bowl',items:[{name:r.en,g:100,per:r.per}],cookedG:0,servings:1}),{id:'dishx1',at:1})].concat(ST.food.custom||[]);save();"+
+      "NAV=[];setTab('food');render();addFoodSheet();document.querySelector('.dishx .dfxhead').click();NAV=[];render()",
+   read:"dishOpened()",
+   also:x=>is(x,true,'the getter did not read the stored choice')},
+  {name:'the run of drinks chosen on Add food (Ivan, 22 Dec: «напої треба якось його згрупувати»)',
+   do:"viewSet('food.basics','drinks');NAV=[];setTab('food');render();addFoodSheet();document.querySelector('#bzr [data-r=\"tea\"]').click();NAV=[];render()",
+   read:"basicRun()",
+   also:x=>is(x,'tea','the getter did not read the stored run')},
+  {name:'the group of basic foods chosen on Add food (Ivan, 22 Dec: «вони повинні розбитись за категоріями»)',
+   do:"NAV=[];setTab('food');render();addFoodSheet();document.querySelector('.bzg[data-g=\"dairy\"]').click();NAV=[];render()",
+   read:"basicGroup()",
+   also:x=>is(x,'dairy','the getter did not read the stored group')},
   {name:'a calorie target typed by hand in Food > Targets by hand (P0, 14 Dec: it did not stick)',
    do:"goalsSheet();document.querySelector('#g_k').value='1500';saveGoals()",
    read:"({k:ST.food.goals.kcal,s:dietStyle(),d:dayTargets(today()).kcal})",
@@ -166,6 +191,12 @@ const CONTROLS=[
    read:"({m:viewOf('ex.metric',''),p:viewOf('ex.period',''),gm:exMetric(),gp:exPer()})",
    also:x=>is(x,{m:'vol',p:'month',gm:'vol',gp:'month'},'the card came back on another metric or period')},
 
+  {name:'the Activity card: a year, and the gym chosen in its strip (D1, 22 Dec)',
+   /* tapped on the card itself; read back through the card's own getters */
+   do:"NAV=[];TAB='train';render();document.querySelectorAll('.actper>button')[3].click();[].find.call(document.querySelectorAll('.actstrip button'),b=>/setActSport\\('gym'/.test(b.getAttribute('onclick'))).click()",
+   read:"({r:viewOf('act.range',''),k:viewOf('act.sport',''),gr:actRange(),gk:actPick()})",
+   also:x=>is(x,{r:'y',k:'gym',gr:'y',gk:'gym'},'the card came back on another period or sport')},
+
   {name:'the muscle distribution period: week, block or year, through its own switch',
    /* The switch on the weekly report's zone bars (ui/charts.js), tapped the
       way its button does it; read back through the card's own getter. */
@@ -224,7 +255,12 @@ const CONTROLS=[
   {name:'a dish saved from two foods, 750 g cooked in 3 servings',
    do:"const r=FOOD_BASE.find(x=>x.base==='rice-w-r'),c=FOOD_BASE.find(x=>x.base==='chk-raw');NAV=[];openRecipe();"+
       "RC.items=[{name:r.en,g:150,per:r.per},{name:c.en,g:300,per:c.per}];RC.name='Rice bowl';RC.w='750';RC.s='3';render();rcSave()",
-   read:"JSON.stringify(dishList().map(d=>[d.name,d.cook.w,d.cook.s,typeof d.id]))"},
+   read:"JSON.stringify(dishList().filter(d=>!d.drink).map(d=>[d.name,d.cook.w,d.cook.s,typeof d.id]))"},
+
+  {name:'a drink of one\'s own: an espresso and 200 g of orange juice, with its caffeine',
+   do:"const e=FOOD_BASE.find(x=>x.base==='orange-j');NAV=[];openDrink();RC.items=[{name:'Espresso',g:30,per:{kcal:9,p:0.1,c:1.7,f:0.2}},rcItem(e,200)];RC.name='Bumblebee';render();rcSave()",
+   read:"JSON.stringify(dishList().filter(d=>d.name==='Bumblebee').map(d=>[d.drink,d.nut.caffeine,d.units.map(u=>u.g)]))",
+   also:x=>is(x,'[[1,27.65,[230,1.043]]]','the drink')},
 
   {name:'a food logged at the time picked on its page (08:15)',
    do:"NAV=[];openPortion(FOOD_BASE.find(x=>x.base==='chk-raw'));pfWhenSheet();pfWhenTime();document.querySelector('#pfw_h').scrollTop=8*WH_ROW;document.querySelector('#pfw_m').scrollTop=15*WH_ROW;pfWhenTimeDone();savePortion()",
@@ -348,6 +384,20 @@ const CONTROLS=[
    read:"(function(){const p=statsPref();return{per:p.per,step:p.step,mus:p.mus}})()",
    also:x=>{is(x.per,'y1');is(x.step,'m');ok(x.mus.indexOf('calves')>=0&&x.mus.indexOf('biceps')>=0,'the muscles did not stick')}},
 
+  {name:'the place in the monthly recap, the card put away, and what goes on its picture',
+   /* The story's own step, the card's cross, a switch of the picture. A session last month makes a finished month to tell. */
+   do:"if(!recapMonths().length)ST.sessions.push(Object.assign(JSON.parse(JSON.stringify(ST.sessions[0])),{id:'rcpst',date:ymPrev(ymOf(today()))+'-10',started:0}));const ym=recapMonths()[0];recapOpen(ym);recapStep(1);recapKeep();window.__rcs=RECAP_NOW.R.screens;recapClose(ym);NAV=[{screen:'recapShare',params:{ym:ym}}];recapTogSleep('1');recapLookSet('muscle')",
+   read:"(function(){const ym=recapMonths()[0];return{at:viewOf('recap.at',''),i:recapAt(recapMonth(ym)),closed:recapRec(ym).closed,on:recapShOn(ym),look:recapLook()}})()",
+   also:x=>{is(x.i,1,'the second screen');is(x.closed,true,'the card');is(x.on.join(),'sleep','the switch');is(x.look,'muscle','the look of the muscles')}},
+
+  {name:'the yearly recap: Pause, the sport its days light up, its card put away',
+   /* The story's own buttons. Two months of last year and a run make a year to tell; the run goes again, since
+      with one the Statistics rows below would open on Overall,
+      and the place in the month's story above is put back. */
+   do:"const y=String(+today().slice(0,4)-1);['02','03'].forEach(m=>ST.sessions.push({id:'rcy'+m,date:y+'-'+m+'-10',started:0,durationMin:50,dayName:'A',entries:[{exId:'s_bench_press',note:'',rest:120,ss:null,sets:[1,2,3].map(()=>({w:60,reps:8,rir:2,done:true,warm:false,fail:false}))}]}));ST.activities=(ST.activities||[]).concat({id:'rcyrun',type:'run',date:y+'-03-03',dur:30,dist:5});const at=viewOf('recap.at','');recapOpen(y);document.querySelector('.rc-play').click();document.querySelector('.rc-chip[data-k=gym]').click();ST.activities=ST.activities.filter(a=>a.id!=='rcyrun');viewSet('recap.at',at);recapHide(y)",
+   read:"(function(){const y=String(+today().slice(0,4)-1);return{play:viewOf('recap.play',''),plays:recapYPlays(),day:recapYDayPick(recapYear(y)),closed:recapRec(y).closed}})()",
+   also:x=>{is(x.play,'off');is(x.plays,false,'it plays again');is(x.day,'gym','the sport');is(x.closed,true,'the card')}},
+
   {name:'a decision of the weekly report applied, then undone',
    /* The report's own buttons: Apply on the first decision, then Undo. A
       six-week block, so next week is a hard one and there is a decision. */
@@ -434,6 +484,11 @@ const CONTROLS=[
    do:"dfillSetRow('n:greek yogurt',130,null,0);dfillSetSwap('n:rice','n:potato')",
    read:"({g:dfillFixed(today())['n:greek yogurt'],s:dfillSwapsOf(today())['n:rice']})",
    also:x=>is(x,{g:130,s:(function(s){let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)})('n:potato')},'the stored amount and replacement')},
+  /* folded until opened, inside Add food (Ivan, 22 Dec, variant B) */
+  {name:'Food: Fill the rest of the day unfolded in Add food',
+   do:"dfillFold()",
+   read:"({v:viewOf('fill.open','0'),o:dfillOpened()})",
+   also:x=>is(x,{v:'1',o:true},'the unfolded block came back folded')},
   /* v4 (Ivan, 21 Dec: «ця штука повинна бути опційною»): «Hide this card» in its (i) keeps off as a value */
   {name:'Food: Fill the rest of the day hidden with Hide this card',
    do:"dfillHide()",
@@ -548,6 +603,13 @@ const CONTROLS=[
   {name:'the breathing sound, the bowl tapped, then silenced in the session',
    do:"ST.settings.sportRun='';NAV=[{screen:'breath'}];render();document.querySelectorAll('.k-chips')[2].children[1].click();brStart();document.querySelector('#br_snd').click();ST.settings.sportRun='';save();NAV=[];render()",
    read:"({v:viewOf('breath.snd',''),m:viewOf('breath.mute',0),g:brSnd()})",also:x=>is(x,{v:'bowls',m:1,g:'off'},'the sound was not kept')},
+  /* the bar back to a running session (ui/workout-bar.js; Ivan, 22 Dec): folded to the side with its own key */
+  {name:'the bar of a running session, folded to the side',
+   do:"ST.settings.sportRun='yoga@'+(Date.now()-60000);NAV=[];TAB='food';render();document.querySelector('.wkfoldb').click();ST.settings.sportRun='';save();render()",
+   read:"({v:viewOf('bar.fold',0),g:wkbFolded()})",also:x=>is(x,{v:1,g:true},'the fold was not kept')},
+  {name:'the folded session tab, dragged to the left edge half way up (Ivan, 22 Dec)',
+   do:"wkbPlaceSet(true,.5);save()",
+   read:"({v:viewOf('bar.at',''),g:wkbPlace()})",also:x=>is(x,{v:'l@0.5',g:{left:true,up:.5}},'the place was not kept')},
   /* the crew (ui/crew-look.js): a chat's background */
   {name:'a chat background, Dusk picked in its sheet',
    do:"clBgSet('dusk');closeSheet()",

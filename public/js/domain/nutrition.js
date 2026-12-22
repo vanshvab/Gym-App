@@ -467,10 +467,26 @@ const cutWeeks=ph=>ph&&ph.kind==='cut'&&phaseDays(ph)!=null?Math.max(0,phaseDays
    first run already swaps a cut for a recomposition, domain/onboard-flow.js):
    a cut asked for by someone known to be 16 or 17 becomes maintenance, and the
    answer says so (`swapped`), wherever it was asked — the phase screen, the
-   wizard, a plan for a later day. */
+   wizard, a plan for a later day.
+   An unknown age is not 18 (ageAllowsNow): a NEW cut waits for the date of
+   birth, which the screens ask for first (ageCutAsk, ui/screen-age.js). A cut
+   that already runs goes on, and may be re-aimed, until the date is known. */
 function phaseKindFor(k){
   const kind=dietKind(k);
-  return kind==='cut'&&typeof ageMinorNow==='function'&&ageMinorNow()?'maintain':kind;
+  if(kind!=='cut'||typeof ageAllowsNow!=='function'||ageAllowsNow('deficit'))return kind;
+  const cur=ST.food&&ST.food.phase;
+  return !ageMinorNow()&&isRec(cur)&&cur.kind==='cut'?kind:'maintain';
+}
+/* A cut that began before the age was known, or a cut planned for later, ends
+   the moment the age says under 18: maintenance from today, targets follow.
+   Called where the date is set and where state arrives. True when it wrote;
+   the caller saves. */
+function phaseAgeCheck(){
+  if(typeof ageMinorNow!=='function'||!ageMinorNow())return false;
+  const ph=ST.food&&ST.food.phase; if(!isRec(ph))return false;
+  if(ph.kind==='cut'){startPhase({kind:'maintain'});return true}
+  if(isRec(ph.next)&&dietKind(ph.next.kind)==='cut'){ph.next=null;ph.at=stampAt();phaseNote('phaseAgeCheck: no cut under 18',ph);return true}
+  return false;
 }
 function startPhase(o){
   o=o||{};
@@ -522,7 +538,9 @@ function phaseStartRange(kind){
 }
 function planPhase(o){
   o=o||{};
-  const cur=curPhase(), asked=dietKind(o.kind||cur.kind), kind=phaseKindFor(asked), r=phaseStartRange(kind);
+  /* `resume`: the same cut after a diet break — it was running already. */
+  const cur=curPhase(), asked=dietKind(o.kind||cur.kind);
+  const kind=o.resume===true&&!(typeof ageMinorNow==='function'&&ageMinorNow())?asked:phaseKindFor(asked), r=phaseStartRange(kind);
   if(!isDay(o.start)||o.start<=today()||o.start>r.max)return null;
   const p=dietPreset(kind,kind===asked?o.preset:undefined), at=Date.now();
   cur.next={id:uid(),kind,preset:p.id,weeks:o.weeks>0?Math.round(o.weeks):null,start:o.start,at,bridge:!!o.bridge};
@@ -750,7 +768,7 @@ function checkIn(){
   /* A contradiction that was held at the last check-in stays on the screen
      through the week that follows: that week is when the log gets checked. */
   else if(cor.why==='soon'&&plan&&plan.last==='held')flags.push({k:'warn',code:'underlogSeen',t:'Вага не сходиться із записаною їжею',
-    p:'Так було на останньому чек-іні, і план витрат лишився як був. До наступного перевір, чи все зʼїдене потрапляє в щоденник: олія, перекуси, вихідні.'});
+    p:nutT('food.heldSeen')});
   if(t.stop)flags.push(stopNote(t.stop));
   /* The target in force is held to the same floor, out loud: one typed in by
      hand, or one worked out before the body-fat estimate the floor now rests
@@ -1290,7 +1308,7 @@ function dietBreak(weeks){
   const preset=curPhase().preset;
   rampStart();
   startPhase({kind:'maintain',weeks:+weeks,start:today()});
-  planPhase({kind:'cut',preset,start:addDays(today(),7*weeks),bridge:true});
+  planPhase({kind:'cut',preset,start:addDays(today(),7*weeks),bridge:true,resume:true});
   return curPhase();
 }
 /* The bridge in force: which week of how many, the next goal and its day. */

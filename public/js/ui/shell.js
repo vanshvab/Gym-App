@@ -19,7 +19,8 @@ function go(screen,params){NAV.push(navEntry(screen,params));render()}
    has never heard the term: what it is, with a number, why it matters, and
    what the app does with it. No term is explained with another term. */
 const ABBR={
-  MEV:['Мінімальний ефективний обʼєм','Найменше сетів на тиждень, від якого мʼяз росте. Для грудей, наприклад, це близько 6 сетів. Менше — форма тримається, але росту майже немає. Застосунок рахує твої сети за тиждень і показує, яким групам їх не вистачає.'],
+  /* by key, English first (data/strings/prog.js), as HRV below */
+  get MEV(){return[t('vol.mevName'),t('vol.mevText')]},
   MAV:['Максимальний адаптивний обʼєм','Кількість сетів, на якій ріст найкращий. Для грудей це приблизно від 6 до 16 сетів на тиждень: у цих межах кожен доданий сет ще дає помітну користь. План починає знизу і щотижня потроху додає.'],
   MRV:['Максимальний відновлюваний обʼєм','Стеля: стільки сетів на тиждень, скільки мʼяз ще встигає відновити. Більше — втома росте, а повтори падають. Коли двічі поспіль повторів виходить менше, ніж минулого тижня, застосунок вважає це твоєю стелею і зменшує сети без твоєї участі.'],
   RIR:['Повтори в запасі','Скільки повторів ще лишалось у запасі, коли сет закінчено. RIR 2 — можна було зробити ще два. RIR 0 — жодного, це відмова. На початку блоку план просить RIR 3 і щотижня зменшує його на один. За записаним RIR застосунок добирає вагу на наступний раз.'],
@@ -104,9 +105,10 @@ function toastFit(el){
   const bars=document.querySelectorAll('.k-bar,#wkbar,#fselbar');
   /* The screen's bottom, not the window's: iOS can hand a short window back for a moment (kit.js vvFloor). */
   const floor=typeof vvFloor==='function'?vvFloor():window.innerHeight;
-  let top=floor;
+  let top=floor; el.style.bottom='';
   bars.forEach(function(b){
     const r=b.getBoundingClientRect();
+    if(b.id==='wkbar'&&r.bottom<=el.offsetTop)return;   // the folded tab, moved up its edge: nothing to stand on
     if(r.height>0&&r.top<floor&&r.bottom>0)top=Math.min(top,r.top);
   });
   el.style.bottom=top<floor?(window.innerHeight-top+12)+'px':'';

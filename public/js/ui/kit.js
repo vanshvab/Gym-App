@@ -377,77 +377,116 @@ function uiChips(items,cur,fn){
      o.label  what the group is called, for VoiceOver
      o.key    a view key ('sport.scope'): a tap goes through scopeSet → viewSet (kept, synced)
      o.act    or the code a tap runs, {v} standing for the value ("segPick('fu',{v})")
+     o.fit    three items stand whole and at most the edge of a fourth, larger (segFit; the sports' switch)
      o.id     the strip's id when there is no key (its sideways scroll is kept across redraws by id)
    layout-lint holds it: a switch (role=tablist or .seg with two buttons or more) not drawn here is red,
    and only this component's strip may scroll sideways among the switches. */
+/* A long name of two words or more stands on two lines, cut where the halves are most even ("Table / tennis"). */
+function segTwo(n){
+  const w=String(n).split(' ');let at=0,best=Infinity;
+  if(String(n).length>9)for(let i=1;i<w.length;i++){const l=Math.max(w.slice(0,i).join(' ').length,w.slice(i).join(' ').length);if(l<best){best=l;at=i}}
+  return at?'<span class="k-slb two">'+esc(w.slice(0,at).join(' '))+' <br>'+esc(w.slice(at).join(' '))+'</span>':'<span class="k-slb">'+esc(n)+'</span>';
+}
 function uiSeg(o){
   const items=o.items||[], ci=items.findIndex(function(it){return it[0]===o.cur});
   const sid='seg-'+String(o.id||o.key||'x').replace(/[^\w-]/g,'_');
   const tap=function(v){return o.act?String(o.act).replace(/\{v\}/g,"'"+v+"'"):"scopeSet('"+o.key+"','"+v+"','"+o.cur+"')"};
-  return'<div class="k-seg'+(o.pin?' k-segbar k-glass':'')+'"><div class="k-segstrip" id="'+sid+'">'+
+  return'<div class="k-seg'+(o.pin?' k-segbar k-glass':'')+'"><div class="k-segstrip'+(o.fit?' k-segfit':'')+'" id="'+sid+'">'+
     '<div class="k-segrow" role="tablist" aria-label="'+esc(o.label||'')+'" data-cur="'+uiAttr(o.cur==null?'':o.cur)+'">'+
     (ci>=0?'<span class="k-segpill" style="grid-column:'+(ci+1)+'" aria-hidden="true"></span>':'')+
     items.map(function(it,i){const on=i===ci;
       return'<button type="button" role="tab" data-i="'+i+'" data-v="'+uiAttr(it[0])+'" style="grid-column:'+(i+1)+'" aria-selected="'+on+'" onclick="'+uiAttr(tap(it[0]))+'">'+
-        (it[2]?'<span class="k-sic" aria-hidden="true">'+icon(it[2],18,0,on)+'</span>':'')+'<span class="k-slb">'+esc(it[1])+'</span></button>'}).join('')+
+        (it[2]?'<span class="k-sic" aria-hidden="true">'+icon(it[2],18,0,on)+'</span>':'')+(o.fit?segTwo(it[1]):'<span class="k-slb">'+esc(it[1])+'</span>')+'</button>'}).join('')+
     '</div></div></div>';
 }
-/* The step slider: one answer on a short ordered scale, in one row (Ivan, 15 Dec, the logger's soreness
-   question: «воно окей, просто його треба зробити слайдером, щоб воно займало трошки менше місця»).
-   A track of n stops; the answer is the thumb, and its name stands under the track. "Not answered yet" is
-   its own state — no thumb, the stops hollow, o.none as the name — so the first stop is never mistaken for
-   an answer nobody gave. Tap a stop, drag along the track (it lands on the nearest stop when the finger
-   lifts), or use the arrow keys / Home / End; VoiceOver reads it as a slider with the step's name.
+/* The step slider: one answer on a short ordered scale (Ivan, 15 Dec, the logger's soreness question: «просто його
+   треба зробити слайдером»; its look, 22 Dec: «Другий, звісно, він виглядає набагато прикольніше. Він візуально
+   зрозуміло»). A scale of fine marks, taller towards the last answer; the answer is an upright handle, the marks up to
+   it take the ramp's colour and the ones beside it rise to it. "Not answered yet" is its own state — no handle, nothing
+   lit — so the first stop is never mistaken for an answer nobody gave. Tap anywhere (it takes the nearest stop), drag
+   (the handle follows the finger and lands on the nearest stop when it lifts), or use the arrow keys / Home / End;
+   VoiceOver reads it as a slider with the step's name. A finger that scrolls the page past it changes nothing on it.
+   The name of the answer is shown by the row it stands in (fbkQ, .fbk-ans) or, small, under the scale; it follows the finger.
      o.steps  the names of the stops, translated (t())
      o.cur    the stop answered (0..n-1), or null
      o.fn     the name of the global function a choice calls: fn(index, element, o.arg)
      o.arg    passed through to fn (the muscle, say)
+     o.ramp   the colours it fills with: 'sore' | 'pump' | 'load' (--ramp-* in index.html); without one, plain
+     o.small  the quiet size for a row that holds other things too (the workout's soreness): fewer and lower marks in
+              soft colour, and the answer's name small and plain under them, in the slider itself (.k-stepval)
      o.label  what is asked, for VoiceOver;  o.none  the name shown while unanswered
-   Nothing is written while drawing; fn decides what a choice stores. The whole row is the tap target (44 px). */
-function uiStep(o){
-  const n=o.steps.length, c=o.cur==null?-1:o.cur, sid='step-'+String(o.id||o.arg||'x').replace(/[^\w-]/g,'_');
-  return'<div class="k-step'+(c<0?' k-stepnone':'')+'" id="'+sid+'" role="slider" tabindex="0" aria-label="'+esc(o.label||'')+'" aria-valuemin="0" aria-valuemax="'+(n-1)+'"'+
-    (c>=0?' aria-valuenow="'+c+'"':'')+' aria-valuetext="'+esc(c>=0?o.steps[c]:o.none||'')+'" data-cur="'+c+'" data-fn="'+uiAttr(o.fn)+'" data-arg="'+uiAttr(o.arg==null?'':o.arg)+'"'+
-    ' data-steps="'+uiAttr(JSON.stringify(o.steps))+'" data-none="'+uiAttr(o.none||'')+'" style="--n:'+n+'" onpointerdown="uiStepDown(event,this)" onkeydown="uiStepKey(event,this)">'+
-    '<div class="k-steptrack" aria-hidden="true"><span class="k-stepline"></span>'+
-    o.steps.map(function(_,i){return'<span class="k-stepdot'+(i<=c?' on':'')+'" style="grid-column:'+(i+1)+'"></span>'}).join('')+
-    (c>=0?'<span class="k-stepthumb" style="grid-column:'+(c+1)+'"></span>':'')+'</div>'+
-    '<div class="k-stepval" aria-hidden="true">'+esc(c>=0?o.steps[c]:o.none||'')+'</div></div>';
+   Nothing is written while drawing; fn decides what a choice stores. The whole scale is the tap target (44 px). */
+const STEP_TONE={sore:['','mint','green','coral'],pump:['','green','amber'],load:['','green','coral']};
+function uiStepTone(ramp,i){return i!=null&&i>=0&&STEP_TONE[ramp]&&STEP_TONE[ramp][i]||''}
+/* 43 marks, or 25 in the small size: with three stops and with four each one stands on a mark. */
+const STEP_MARKS=43, STEP_MARKS_S=25;
+/* How tall mark i of m is, 0..1, with the handle at p (0..1; below 0, none). */
+function uiStepTall(i,p,m){
+  const base=.2+.42*i/(m-1), d=(i-p*(m-1))*(m<STEP_MARKS?1.5:1);
+  return(p<0?base:base+(1-base)*Math.exp(-d*d/3.4)).toFixed(3);
 }
-/* Show stop i on the slider without storing anything (while the finger moves). */
-function uiStepShow(el,i){
-  const steps=JSON.parse(el.getAttribute('data-steps')||'[]'), tr_=el.querySelector('.k-steptrack');
-  el.querySelectorAll('.k-stepdot').forEach(function(d,k){d.classList.toggle('on',k<=i)});
-  let th=tr_.querySelector('.k-stepthumb'); if(!th){th=document.createElement('span');th.className='k-stepthumb';tr_.appendChild(th)}
-  th.style.gridColumn=String(i+1); el.classList.remove('k-stepnone');
-  el.querySelector('.k-stepval').textContent=steps[i]||'';
+function uiStepLit(i,p,m){return p>=0&&i<=p*(m-1)+.01}
+function uiStep(o){
+  const n=o.steps.length, c=o.cur==null?-1:o.cur, p=c<0?-1:c/(n-1), sid='step-'+String(o.id||o.arg||'x').replace(/[^\w-]/g,'_');
+  const m=o.small?STEP_MARKS_S:STEP_MARKS; let marks='';
+  for(let i=0;i<m;i++)marks+='<span class="k-stepmark'+(i%((m-1)/(n-1))===0?' k-stepdot':'')+(uiStepLit(i,p,m)?' on':'')+
+    '" style="--f:'+(i/(m-1)).toFixed(4)+';--v:'+uiStepTall(i,p,m)+'"></span>';
+  return'<div class="k-step'+(o.small?' k-stepsm':'')+(c<0?' k-stepnone':'')+'" id="'+sid+'" role="slider" tabindex="0" aria-label="'+esc(o.label||'')+'" aria-valuemin="0" aria-valuemax="'+(n-1)+'"'+
+    (c>=0?' aria-valuenow="'+c+'"':'')+' aria-valuetext="'+esc(c>=0?o.steps[c]:o.none||'')+'" data-cur="'+c+'" data-fn="'+uiAttr(o.fn)+'" data-arg="'+uiAttr(o.arg==null?'':o.arg)+'"'+
+    ' data-steps="'+uiAttr(JSON.stringify(o.steps))+'" data-none="'+uiAttr(o.none||'')+'"'+(o.ramp?' data-ramp="'+uiAttr(o.ramp)+'"':'')+' style="--n:'+n+';--p:'+Math.max(0,p)+'" onpointerdown="uiStepDown(event,this)" onkeydown="uiStepKey(event,this)">'+
+    '<div class="k-steptrack" aria-hidden="true">'+marks+'<span class="k-stepthumb"></span></div>'+(o.small?'<div class="k-stepval" aria-hidden="true">'+esc(c>=0?o.steps[c]:o.none||'')+'</div>':'')+'</div>';
+}
+/* Move the scale to p (0..1; below 0, not answered) and nothing else. */
+function uiStepTo(el,p){
+  el.classList.toggle('k-stepnone',p<0); el.style.setProperty('--p',String(Math.max(0,p)));
+  el.querySelectorAll('.k-stepmark').forEach(function(m,i,all){m.style.setProperty('--v',uiStepTall(i,p,all.length));m.classList.toggle('on',uiStepLit(i,p,all.length))});
+}
+/* Show stop i (-1: not answered) without storing anything, the handle at p while the finger moves it. */
+function uiStepShow(el,i,p){
+  const steps=JSON.parse(el.getAttribute('data-steps')||'[]'), word=i<0?el.getAttribute('data-none')||'':steps[i]||'',
+    q=el.closest('.fbk-q'), a=q&&q.querySelector('.fbk-ans'), v=el.querySelector('.k-stepval');
+  uiStepTo(el,p==null?(i<0?-1:i/(steps.length-1)):p);
+  if(v)v.textContent=word;
+  if(a){a.textContent=word;a.classList.toggle('none',i<0);a.setAttribute('data-tone',uiStepTone(el.getAttribute('data-ramp'),i))}
 }
 function uiStepPick(el,i){
-  const fn=window[el.getAttribute('data-fn')], id=el.id;
+  const fn=window[el.getAttribute('data-fn')], id=el.id, n=+el.style.getPropertyValue('--n')||1;
+  const fresh=el.classList.contains('k-stepnone'), from=fresh?i/(n-1):+el.style.getPropertyValue('--p');
   if(typeof fn==='function')fn(i,el,el.getAttribute('data-arg'));
+  /* A choice redraws the page: the new handle starts where the old one stood and slides on to its stop. */
+  const again=document.getElementById(id);
+  if(again&&+again.getAttribute('data-cur')===i){
+    again.classList.add('k-stepstill');uiStepTo(again,from);again.getBoundingClientRect();
+    again.classList.remove('k-stepstill');again.classList.toggle('k-stepnew',fresh);uiStepShow(again,i);
+  }
   return id;
 }
-function uiStepAt(el,x){
-  const r=el.querySelector('.k-steptrack').getBoundingClientRect(), n=+el.style.getPropertyValue('--n')||1;
-  return Math.max(0,Math.min(n-1,Math.floor((x-r.left)/(r.width/n))));
+/* Where x is along the scale, 0..1: its first and last marks are its ends. */
+function uiStepFrac(el,x){
+  const r=el.querySelector('.k-steptrack').getBoundingClientRect();
+  return Math.max(0,Math.min(1,(x-r.left)/r.width));
 }
 function uiStepDown(e,el){
-  if(e.button>0)return;
-  let i=uiStepAt(el,e.clientX); uiStepShow(el,i);
+  if(e.button>0||e.isPrimary===false)return;
+  const n=+el.style.getPropertyValue('--n')||1, was=+el.getAttribute('data-cur'), at=function(ev){return Math.round(uiStepFrac(el,ev.clientX)*(n-1))};
+  let i=was, drag=false;
   try{el.setPointerCapture(e.pointerId)}catch(_){}
-  const move=function(ev){const j=uiStepAt(el,ev.clientX);if(j!==i){i=j;uiStepShow(el,i);haptic('tap')}};
+  const move=function(ev){
+    if(ev.pointerId!==e.pointerId)return;
+    if(!drag&&Math.abs(ev.clientX-e.clientX)<5)return;   /* a tap, or the start of a scroll: nothing moves yet */
+    drag=true; el.classList.add('k-stepdrag');
+    const j=at(ev); uiStepShow(el,j,uiStepFrac(el,ev.clientX));
+    if(j!==i){i=j;haptic('tap')}
+  };
   const end=function(ev){
+    if(ev.pointerId!==e.pointerId)return;
     el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',end);el.removeEventListener('pointercancel',end);
-    if(ev.type==='pointercancel'){const c=+el.getAttribute('data-cur');if(c>=0)uiStepShow(el,c);else uiRedrawStep(el);return}
-    uiStepPick(el,i);
+    el.classList.remove('k-stepdrag');
+    if(ev.type==='pointercancel'){if(drag)uiStepShow(el,was);return}
+    const j=at(ev); if(j!==i)haptic('tap');
+    uiStepPick(el,j);
   };
   el.addEventListener('pointermove',move);el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
-}
-/* A cancelled drag on an unanswered slider goes back to unanswered. */
-function uiRedrawStep(el){
-  el.classList.add('k-stepnone');el.querySelectorAll('.k-stepdot').forEach(function(d){d.classList.remove('on')});
-  const th=el.querySelector('.k-stepthumb');if(th)th.remove();
-  el.querySelector('.k-stepval').textContent=el.getAttribute('data-none')||'';
 }
 function uiStepKey(e,el){
   const n=+el.style.getPropertyValue('--n')||1, c=+el.getAttribute('data-cur'); let i=null;
@@ -488,6 +527,19 @@ function scopeSet(key,val,was){
 const PINX={};
 const pinWhere=()=>(typeof TAB!=='undefined'?TAB:'')+'/'+(typeof NAV!=='undefined'&&NAV.length?NAV[NAV.length-1].screen:'');
 function uiPin(html){return'<div class="k-pinrow">'+html+'</div>'}
+/* Three sports in view and at most a fourth, however far the strip is slid (Ivan, 22 Dec: «щоб було 3 чи 4 видно, не
+   більше. На один екран»). One padding for every item keeps the space between neighbours even; it is the smallest that
+   leaves no room for a fifth icon or name beside the three shortest neighbours (four gaps of two paddings). With three
+   items or fewer the switch is as it was. */
+function segFit(s){
+  if(!s||!s.classList.contains('k-segfit'))return;
+  const ink=Array.from(s.querySelectorAll('.k-segrow>button')).map(function(b){
+    return b.lastElementChild.getBoundingClientRect().right-b.firstElementChild.getBoundingClientRect().left});
+  if(ink.length<4||!s.clientWidth){s.style.removeProperty('--seg-pad');return}
+  let three=Infinity;for(let i=2;i<ink.length;i++)three=Math.min(three,ink[i-2]+ink[i-1]+ink[i]);
+  s.style.setProperty('--seg-pad',Math.max(10,Math.ceil((s.clientWidth-three)/8*2)/2)+'px');
+}
+if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('resize',function(){segFit(document.querySelector('#barSeg .k-segfit'))});
 function segDock(){
   const bar=document.querySelector('.appbar'), slot=document.getElementById('barSeg'), v=document.getElementById('view');
   if(!bar||!slot||!v)return;
@@ -501,7 +553,7 @@ function segDock(){
   if(pin){pin.parentNode.replaceChild(document.createComment('segdock'),pin);slot.appendChild(pin)}
   if(row){row.parentNode.replaceChild(document.createComment('pindock'),row);slot.appendChild(row)}
   bar.classList.remove('hide');bar.classList.toggle('hasseg',!!pin);bar.classList.toggle('haspin',!!row);bar.classList.toggle('segonly',hidden);
-  const s=pin&&pin.querySelector('.k-segstrip');if(s&&s.id===wid)s.scrollLeft=wx;
+  const s=pin&&pin.querySelector('.k-segstrip');segFit(s);if(s&&s.id===wid)s.scrollLeft=wx;
   if(row){const here=pinWhere();row.querySelectorAll('[id]').forEach(function(e){
     const k=PINX[e.id];
     if(k&&k.at===here){e.scrollLeft=k.x;e.dataset.kept='1'}else delete PINX[e.id];
@@ -626,7 +678,7 @@ function uiField(o){
 function uiExBtn(o){
   const e=exById(o.id), name=exTitle(o.id);
   return'<button type="button" class="k-exbtn'+(o.cls?' '+o.cls:'')+'" aria-label="'+esc(tr(name))+'" onclick="'+uiAttr(o.onclick)+'">'+
-    exPic(e,o.size||34)+'<span class="k-ext"><span class="k-exn">'+esc(name)+'</span>'+(o.sub?'<span class="k-exs">'+o.sub+'</span>':'')+'</span></button>';
+    exPic(e,o.size||34,{place:o.place})+'<span class="k-ext"><span class="k-exn">'+esc(name)+'</span>'+(o.sub?'<span class="k-exs">'+o.sub+'</span>':'')+'</span></button>';
 }
 function uiBar(html){return'<div class="k-bar">'+html+'</div>'}
 

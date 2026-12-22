@@ -134,7 +134,7 @@ function statsBodyHTML(){
       sub:STATS_UI.zero?esc(v.zero.map(k=>tr(mn(k))).join(', ')):'',cls:'wk-wrap'}));
   }
   return'<div class="k-sec">'+esc(t('stats.secBody'))+'</div>'+nav+chips+
-    '<div class="k-list st-body">'+bodyMap(v.tone,{sex:SEX()})+'</div>'+
+    '<div class="k-list st-body">'+bodyMap(v.tone,{sex:SEX(),place:'stats'})+'</div>'+
     uiList(rows)+statsTail(statsWeekNote(v),'body');
 }
 function statsWeek(dir,el){

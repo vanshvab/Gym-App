@@ -42,6 +42,8 @@
        tool      — optional {icon, label(), onclick}: a button in the field's
                    own right slot while the field is empty; the ✕ takes the
                    same slot once there is text, so the field keeps its width.
+       foot()    — optional: what stands under the list (a tray of what is
+                   picked); empty takes no room.
      })
    placeholder and title may also be functions, read when the screen is drawn
    (a t() key follows the language; a string fixed at load does not).
@@ -123,6 +125,7 @@ function viewSearch(p){
       '<div class="srchstat" id="sstat"></div>'+
       '<div id="slive"></div>'+
     '</div>'+
+    '<div id="sfoot">'+(d.foot?tr(d.foot()):'')+'</div>'+
     '</div>';
 }
 let SEARCH_ID=null, SEARCH_P={};

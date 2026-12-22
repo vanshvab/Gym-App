@@ -209,7 +209,7 @@ const radarWeekNames=now=>now?[t('dist.leg.thisWeek'),t('dist.leg.lastWeek')]:[t
    `names` the two periods as the legend says them. */
 function radarCard(o){
   const mode=radarMode();
-  const cur=distShape(o.dir,o.ind,mode,o.hip);
+  const cur=distShape(o.dir,o.ind,mode,o.hip,o.all);
   /* The period before is drawn only when there was training in it. An empty
      one draws a shape collapsed into the middle and a legend promising a
      comparison that is not on the chart. */
@@ -269,7 +269,7 @@ function radarRows(a,mode){
   if(open)h+='<div class="rdrdet">'+a.parts.map(function(x){
     return'<p class="rdrmus"><b>'+esc(mnIn(x.k))+'</b> <span class="num">'+esc(t('dist.ofRange',{v:x.n,lo:x.mev,hi:x.mrv}))+'</span>'+
       (x.ind>0?' <span class="k-sub">'+esc(t('dist.indirect',{v:x.ind}))+'</span>':'')+
-      '<span class="rdradv">'+esc(tr(vcAdvice(x.k,x.n,x.ind,x.hip)))+'</span></p>';
+      '<span class="rdradv">'+esc(tr(vcAdvice(x.k,x.n,x.ind,x.hip,ST.mesos.find(function(o){return o.active}),x.all)))+'</span></p>';
   }).join('')+'</div>';
   return h;
 }

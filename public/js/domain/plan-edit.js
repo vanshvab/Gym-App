@@ -127,7 +127,7 @@ function planSwapSlot(m,di,si,exId){
   /* the starting weight brought with the old movement is not this one's:
      written as a value, so the other device takes it too */
   if(sl.exId!==exId&&sl.startW)sl.startW=0;
-  sl.exId=exId;
+  if(sl.exId!==exId){sl.exId=exId;finisherSwapped(sl)}
   if(!mine){const rr=repRange(exById(exId));sl.repLow=rr[0];sl.repHigh=rr[1]}
   return save();
 }

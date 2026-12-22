@@ -35,6 +35,8 @@ function viewFor(cur,ob){
     if(cur.screen==='recipe')return viewRecipe();
     if(cur.screen==='mealedit')return viewMealEdit();
     if(cur.screen==='water')return viewWater();
+    if(cur.screen==='weekAn')return viewWeekAn(cur.params);   // the week's analysis, on Strategy (ui/screen-week-an.js)
+    if(cur.screen==='checkin')return viewCheckin(cur.params);   // weight, tape, photos (ui/screen-checkin.js)
     if(cur.screen==='cafmore')return viewCafMore();   // every caffeine source (ui/screen-supps.js, Ivan 20 Dec)
     if(cur.screen==='phase')return viewPhase();
     if(cur.screen==='acts')return viewActs();
@@ -54,6 +56,11 @@ function viewFor(cur,ob){
     if(cur.screen==='cycle')return viewCycle(cur.params);       // the whole cycle (ui/screen-cycle.js)
     if(cur.screen==='weeklyArchive')return viewWeeklyArchive();
     if(cur.screen==='stats')return viewStats(cur.params);
+    /* the monthly recap (ui/screen-recap.js) */
+    if(cur.screen==='recap')return viewRecap(cur.params);
+    if(cur.screen==='recapList')return viewRecapList();
+    if(cur.screen==='recapNums')return viewRecapNums(cur.params);
+    if(cur.screen==='recapShare')return viewRecapShare(cur.params);
     if(cur.screen==='mesoDraft')return viewDraft();
     if(cur.screen==='planPrio')return viewPlanPrio(cur.params);   // priority muscles of a plan (ui/plan-prio-screen.js)
     if(cur.screen==='body')return viewBody();
@@ -112,6 +119,9 @@ function viewFor(cur,ob){
     if(cur.screen==='setApp')return viewSetApp();
     if(cur.screen==='setNotif')return viewSetNotif();
     if(cur.screen==='setId')return viewSetId();
+    /* the first run's last screen and the sign-in it leads to (ui/screen-onboard-start.js) */
+    if(cur.screen==='fsdone')return viewFsDone(cur.params.id);
+    if(cur.screen==='fsauth')return viewFsAuth(cur.params.id);
     /* Settings › Access and privacy (ui/screen-access.js) */
     if(cur.screen==='access')return viewAccess();
     if(cur.screen==='accAi')return viewAccAi();
@@ -172,9 +182,7 @@ function render(){
   const inv=typeof invShown==='function'&&invShown();   // an invitation is up: no bar, no tabs (ui/crew-look.js)
   let title='OVERHUMAN',sub='—';
   /* "із", not "з": the bar sets its subtitle in capitals, where З reads as a 3. */
-  /* The third step is "what is trained" and every screen under it; "how it
-     is run" is the fourth, and has no step of its own in onboardStep(). */
-  if(ob)sub='Крок '+(OBSTEPS.indexOf(now==='run'?'run':ob)+1)+' із '+OBSTEPS.length;
+  if(ob)sub='—';                                // the first run has no bar: its screens carry their own
   /* A plan run without a block has no "out of": its weeks are not counted
      towards an end. */
   else if(m){const w=viewWeek(m);sub=m.name+' · '+(mesoFinished(m)?'Блок завершено':
@@ -187,8 +195,8 @@ function render(){
   /* The bar is the Training tab's own header, not chrome over every screen.
      Every other screen names itself in its first line, and a second, global
      title above it cost ~120px of a phone screen to repeat the block name.
-     The first run keeps only its step counter: the wordmark is on the page. */
-  const showBar=!inv&&!(typeof ageBlocked==='function'&&ageBlocked())&&(ob||(!cur&&TAB==='train')||(cur&&(cur.screen==='log'||cur.screen==='finish')));
+     The first run has none: the wordmark and the steps are on its pages. */
+  const showBar=!inv&&!(typeof ageBlocked==='function'&&ageBlocked())&&!ob&&((!cur&&TAB==='train')||(cur&&(cur.screen==='log'||cur.screen==='finish')));
   const bar=$('.appbar'), bt=$('#barTitle');
   if(bar&&bar.classList)bar.classList.toggle('hide',!showBar);
   /* The logger's totals ride in the app bar as its second row (logBarHtml). */
@@ -380,7 +388,7 @@ load();ploadPrivate();applyTheme();
    normalizeFood(). */
 try{normalizeFood()}catch(e){}
 /* A phase planned for a later day begins on its day (domain/nutrition.js phaseDue). */
-try{if(phaseDue())save()}catch(e){}
+try{const aged=phaseAgeCheck();if(phaseDue()||aged)save()}catch(e){}
 try{if(normalizeLandmarks())save()}catch(e){}
 try{if(normalizeLearn())save()}catch(e){}
 try{if(normalizeDeload())save()}catch(e){}
@@ -491,7 +499,7 @@ if('serviceWorker' in navigator){
    "Today, 15 December" with the 15th's totals while "+ Add food" logged to the 16th (audit TRK-7).
    Nobody tapped, so it is renderBg(): a field being typed in keeps its text. */
 function resumeDay(){
-  try{if(phaseDue()){save();renderBg();return}}catch(e){}
+  try{const aged=phaseAgeCheck();if(phaseDue()||aged){save();renderBg();return}}catch(e){}
   if(DRAWDAY&&today()!==DRAWDAY)renderBg();
 }
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('visibilitychange',function(){

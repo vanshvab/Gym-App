@@ -23,6 +23,14 @@ strings('vol',{
   advLow:   ['Too little to grow: {n} of {min} sets a week, counting half of each assisting set.','Замало для росту: {n} з {min} сетів на тиждень, якщо рахувати половину кожного допоміжного.'],
   advSlow:  {en:{one:'Slow growth or maintenance. {n} more direct set reaches MEV.',other:'Slow growth or maintenance. {n} more direct sets reach MEV.'},
              uk:{one:'Повільний ріст або підтримка. До MEV ще {n} прямий сет.',few:'Повільний ріст або підтримка. До MEV ще {n} прямі сети.',many:'Повільний ріст або підтримка. До MEV ще {n} прямих сетів.',other:'Повільний ріст або підтримка. До MEV ще {n} прямого сету.'}},
+  /* {all} sets done, {n} what they count as: easy ones count for less (S230) */
+  advEasy:  ['Sets: {all}, counted as {n} — some were easy for you. To grow, make them harder: slower reps, a harder version or added weight.','Сетів: {all}, зараховано {n} — частина була для тебе легкою. Щоб рости, зроби їх важчими: повільніше, складніший варіант або додаткова вага.'],
+  fcRow:    {en:{one:'{n} set, +{rate} a week',other:'{n} sets, +{rate} a week'},
+             uk:{one:'{n} сет, +{rate} на тиждень',few:'{n} сети, +{rate} на тиждень',many:'{n} сетів, +{rate} на тиждень',other:'{n} сета, +{rate} на тиждень'}},
+  countedAs:['counted as {n}','зараховано {n}'],
+  mevName:  ['Minimum effective volume','Мінімальний ефективний обʼєм'],
+  mevText:  ['The fewest sets a week that make a muscle grow. For chest, for example, that is about 6 sets. Below it you keep what you have, but there is almost no growth. The app counts your sets for the week and shows which muscles are short. An easy set counts for less, because the hard reps near your limit drive growth: 15 push-ups when you could do 33 count as half a set.',
+             'Найменше сетів на тиждень, від якого мʼяз росте. Для грудей, наприклад, це близько 6 сетів. Менше — форма тримається, але росту майже немає. Застосунок рахує твої сети за тиждень і показує, яким групам їх не вистачає. Легкий сет рахується менше, бо ростуть мʼязи від важких повторів, близьких до твоєї межі: 15 віджимань, коли можеш 33, — це пів сету.'],
   advOver:  ['Near the ceiling. Do not add: hold or cut back.','Біля стелі. Не додавай, тримай або знижуй.'],
   advAbove: ['Over MRV by {n} — cut back, recovery cannot keep up.','Понад MRV на {n} — зріж, відновлення не встигає.'],
 });

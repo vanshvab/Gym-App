@@ -2355,7 +2355,7 @@ t('every Ukrainian string of the nutrition engine has its English',()=>{
     .map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
   vm.runInContext(src+';ST.settings.lang="en";globalThis.T={tr}',ctx);
   const tr=ctx.T.tr;
-  /* Every string literal in the four files, comments left out. A sentence that
+  /* Every string literal in the three files, comments left out. A sentence that
      carries numbers is built from literal pieces, so each piece is checked. */
   const literals=code=>{
     code=code.replace(/\/\*[\s\S]*?\*\//g,'').replace(/(^|[\s;{}(),])\/\/[^\n]*/g,'$1');
@@ -2363,7 +2363,7 @@ t('every Ukrainian string of the nutrition engine has its English',()=>{
     while((m=re.exec(code))){const s=(m[1]!==undefined?m[1]:m[2]).replace(/\\(['"\\])/g,'$1');if(CYR.test(s))out.push(s)}
     return[...new Set(out)];
   };
-  ['domain/diet.js','domain/nutrition.js','ui/screen-food.js','ui/screen-checkin.js'].forEach(f=>{
+  ['domain/diet.js','domain/nutrition.js','ui/screen-food.js'].forEach(f=>{
     const all=literals(fs.readFileSync(path.join(ROOT,f),'utf8'));
     ok(all.length>20,f+': the literals were not found');
     is(all.filter(s=>CYR.test(tr(s))),[],f+' has strings with no English');

@@ -17,11 +17,11 @@
         switched on and off, four weeks — nothing past the margins, rank only for places 1–3;
      5. Share hands the system share sheet ONE PNG file; where the phone cannot
         share files the picture is saved instead; a cancelled share saves nothing;
-     6. the fun fact's pictures are files (public/img/things, Ivan's, to come):
+     6. the fun fact's pictures are files (public/img/things):
         with none in the app the sheet offers no Fun fact and nothing breaks;
         with them, the picture is fetched and decoded before the card is drawn.
         A small transparent PNG (test/fixtures/thing-test.png) stands in for
-        his pictures, served on the app's own path.
+        them, served on the app's own path.
 
      node test/share-card.test.js                                           */
 const {boot,must}=require('./probe.js');
@@ -47,6 +47,8 @@ const OPEN="NAV=[];beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));"+
     const asked=[];
     await P.page.route('**/img/things/**',r=>{asked.push(new URL(r.request().url()).pathname);
       r.fulfill({path:require('path').join(__dirname,'fixtures','thing-test.png'),contentType:'image/png'})});
+    /* the pictures the app ships, before the stand-ins */
+    const REAL=await P.page.evaluate(()=>Object.assign({},THINGS_ART));
     const ART_ON="SHARE_THINGS.forEach(function(x){THINGS_ART[x.id]='png'})";
     const ART_OFF="Object.keys(THINGS_ART).forEach(function(k){delete THINGS_ART[k]})";
 
@@ -161,6 +163,81 @@ const OPEN="NAV=[];beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));"+
     });
 
     if(lang==='en'&&theme==='dark'){
+      /* Ivan, 22 Dec: «не обрізай їх наполовину… не роби 2,5 слона буквально… одного слона намалюй, але там 2,5
+         написано». Every object with its own picture, from the canvas calls. */
+      await t('two and a half elephants are one whole elephant under the number, and the same for every object',async()=>{
+        const bad=await P.page.evaluate(async([real])=>{
+          const was=Object.assign({},THINGS_ART);Object.keys(THINGS_ART).forEach(k=>delete THINGS_ART[k]);Object.assign(THINGS_ART,real);
+          Object.keys(SHARE_ART_IMG).forEach(k=>delete SHARE_ART_IMG[k]);
+          const w=shareWorkout(ST.sessions[0],60), out=[], proto=CanvasRenderingContext2D.prototype, draw=proto.drawImage, fill=proto.fillText;
+          for(const x of SHARE_THINGS){
+            const art=await shareArtLoad(x.id);if(!art){out.push(x.id+': no picture');continue}
+            shareArtLeft(art);
+            for(const fmt of['story','post','square']){
+              const calls=[], texts=[], day={id:x.id,kg:x.kg,fam:x.fam,n:2.5,shown:2.5,exact:false,total:x.kg*2.5};
+              proto.drawImage=function(im){if(im===art)calls.push([].slice.call(arguments,1));return draw.apply(this,arguments)};
+              proto.fillText=function(s,tx,ty){const m=this.measureText(s);if(this.textAlign!=='right'&&this.textAlign!=='center'&&this.textAlign!=='end')texts.push({s,x0:tx-m.actualBoundingBoxLeft,x1:tx+m.actualBoundingBoxRight,y0:ty-m.actualBoundingBoxAscent,y1:ty+m.actualBoundingBoxDescent});return fill.apply(this,arguments)};
+              try{shareWorkoutCanvas({kind:'fact',fmt,data:Object.assign({},w,{vol:day.total}),fact:{day,year:null,yearKg:0,lead:2},art})}
+              finally{proto.drawImage=draw;proto.fillText=fill}
+              const at=x.id+' '+fmt+': ';
+              if(calls.length!==1||calls[0].length!==4){out.push(at+calls.length+' drawings');continue}
+              const [px,py,pw,ph]=calls[0], S=SHARE_FMT[fmt];
+              if(Math.abs(pw/ph-art.naturalWidth/art.naturalHeight)>.01)out.push(at+'out of shape');
+              if(px<0||py<0||px+pw>S[0]||py+ph>S[1])out.push(at+'cut by the edge');
+              if(Math.max(pw,ph)<120)out.push(at+'small, '+Math.round(pw)+'×'+Math.round(ph));
+              if(!texts.some(q=>/2[.,]5/.test(q.s)))out.push(at+'the number is not there');
+              const cv=document.createElement('canvas');cv.width=S[0];cv.height=S[1];const c=cv.getContext('2d');c.drawImage(art,px,py,pw,ph);
+              texts.forEach(q=>{const x0=Math.max(0,Math.floor(q.x0)),y0=Math.max(0,Math.floor(q.y0)),dw=Math.ceil(q.x1)-x0,dh=Math.ceil(q.y1)-y0;if(dw<1||dh<1)return;
+                const d=c.getImageData(x0,y0,dw,dh).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>60)n++;if(n)out.push(at+'stands on "'+q.s+'"')});
+            }
+          }
+          Object.keys(THINGS_ART).forEach(k=>delete THINGS_ART[k]);Object.assign(THINGS_ART,was);Object.keys(SHARE_ART_IMG).forEach(k=>delete SHARE_ART_IMG[k]);
+          return out;
+        },[REAL]);
+        ok(!bad.length,bad.length+': '+bad.slice(0,8).join('; '));
+      });
+      /* By hand, in a room of 308 × 200 pt at (28, 100), stepping down by 3 pt, 7 pt of the picture allowed past
+         each side: a solid 2:1 picture is at most 322 wide, so 161 high (200 − 13 × 3); its left edge 28 − 7 = 21,
+         its top 300 − 161 = 139. A line that ends at x = 128 and at y = 160 is in its way: under the line (167 and
+         lower) there are 133 pt, 131 on the step, and beside it (from 128 + 12) 336 + 7 − 140 = 203 pt of width,
+         101 high — so 131 high under it: 262 wide, 28 + (308 − 262) / 2 = 51 from the left. */
+      await t('the object is as large as the room lets it be and keeps clear of the words',async()=>{
+        const r=await P.page.evaluate(()=>{const L=[];for(let i=0;i<120;i++)L.push(0);const room={x:28,y:100,w:308,h:200};
+          return[shareArtFit(2,L,room,[]),shareArtFit(2,L,room,[{y0:140,y1:160,r:128}]),shareArtFit(2,L,room,[{y0:100,y1:290,r:336}])]});
+        const is=(g,w)=>g&&['x','y','w','h'].every((k,i)=>Math.abs(g[k]-w[i])<.01);
+        ok(is(r[0],[21,139,322,161]),'alone: '+JSON.stringify(r[0]));
+        ok(is(r[1],[51,169,262,131]),'under a line: '+JSON.stringify(r[1]));
+        ok(r[2]===null,'with no room: '+JSON.stringify(r[2]));
+      });
+      await t('Share tapped before the animal has arrived waits for it instead of sending the card without it',async()=>{
+        await P.page.evaluate(ART_ON);
+        await P.screen(OPEN,'#fin_place');
+        const r=await P.page.evaluate(async()=>{
+          viewSet('share.kind','fact');
+          const load=shareArtLoad, draw=shareWorkoutCanvas, drawn=[];
+          shareArtLoad=id=>new Promise(res=>setTimeout(()=>load(id).then(res),600));
+          shareWorkoutCanvas=function(spec){drawn.push([spec.kind,!!spec.art,!spec.fact.year||spec.fmt!=='story'||!!spec.artYear]);return draw(spec)};
+          Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});
+          let sent=0;Object.defineProperty(navigator,'share',{configurable:true,value:async()=>{sent++}});
+          try{const open=shareFinSheet();await shareGo();const n=drawn.length;await open;return{sent,n,drawn}}finally{shareArtLoad=load;shareWorkoutCanvas=draw}
+        });
+        await P.page.evaluate(a=>{viewSet('share.kind','photo');closeSheet();NAV=[];render();eval(a)},ART_OFF);
+        ok(r.sent===1&&r.n>=1,'nothing was sent: '+JSON.stringify(r));
+        ok(r.drawn.every(d=>d[0]==='fact'&&d[1]&&d[2]),'drawn without a picture: '+JSON.stringify(r.drawn));
+      });
+      await t('the year row shows its own object, small, beside its words',async()=>{
+        await P.page.evaluate(ART_ON);
+        const r=await P.page.evaluate(async()=>{
+          const day={id:'elephant',kg:6000,fam:'animal',n:2,shown:2,exact:true,total:12000}, a=await shareArtLoad('elephant'), y=await shareArtLoad('a380');
+          const proto=CanvasRenderingContext2D.prototype, draw=proto.drawImage, calls=[];
+          proto.drawImage=function(im){if(im===y)calls.push([].slice.call(arguments,1));return draw.apply(this,arguments)};
+          const one=(exact,fmt)=>shareWorkoutCanvas({kind:'fact',fmt,data:shareWorkout(ST.sessions[0],60),art:a,artYear:y,fact:{day,yearKg:640000,lead:0,year:{id:'a380',kg:277000,fam:'machine',n:2.31,shown:2.5,exact,total:640000}}});
+          try{one(false,'story');const n=calls.length;one(false,'square');return{n,after:calls.length,at:calls[0]}}finally{proto.drawImage=draw}
+        });
+        await P.page.evaluate(ART_OFF);
+        ok(r.n===1&&r.after===1,'drawn '+r.n+' times on the story, '+(r.after-r.n)+' on the square');
+        ok(r.at[3]<=42.01&&r.at[2]>=18&&r.at[0]+r.at[2]<=360-26-7,'the small picture is at '+JSON.stringify(r.at));
+      });
       await t('a photo added in the sheet becomes the workout photo and goes on the card',async()=>{
         await P.screen(OPEN,'#fin_place');
         must(!(await P.value('!!(ST.draft.fin&&ST.draft.fin.photo)')),'the seeded workout already has a photo, so adding one proves nothing');
