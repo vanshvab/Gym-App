@@ -2,6 +2,16 @@
 
 The history of this area before Claude Code is in `food-design-d.md`.
 
+## State (22 Dec 2026) — each drink drawn as what it is
+- Ivan, 22 Dec: «Battery Original вони показують як кава. А це енергетик… Якщо це щось інше, це повинно бути значок інше».
+  The card took the icon from where the caffeine figure came from; a drink with its own figure had no kind and got the cup.
+- One answer: `foodPicKind(x)` / `drinkKind(x)` (domain/food-kind.js) — the record's `dk` (from the packet's categories,
+  `drinkOfTags`), then the name, then the caffeine for a brand that is also a word ("Hell"). `foodPic` (diary, search,
+  favourites) and `drinkIcon` (the caffeine card, its lists, the toast) read it. Unknown = a bottle, never a coffee.
+- Nothing new drawn. Old entries have no `dk`: they go by name, nothing is written.
+- Test: `test/drink-icons.test.js` (over 100 names), and the strip and the list in `caffeine-card`.
+- Open: tea and a latte or black coffee share the mug, as the card's list has had it since 20 Dec.
+
 ## State (22 Dec 2026) — a drink of one's own, the caffeine card's strip, cola and energy rows
 - Ivan, 22 Dec: «еспресо з 200 грам апельсинового соку, це виходить Bumblebee… щоб тобі додавався і як останнє, що ти
   пив в кофеїн»; «Тут в тебе три варіанти, і вони всі дуже обрізають текст. Я би краще зробив би один, може півтора

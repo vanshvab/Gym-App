@@ -25,6 +25,14 @@ const FOOD_KIND_RULES=[
   ['oil-coconut',/coconut oil|kokosolje|кокосов\S* (олі|масл)|(^| )олі\S* кокос/],
   ['oil-sunflower',/(sunflower|corn|sesame|canola|rapeseed)( canola)? oil|solsikkeolje|rapsolje|maisolje|(соняшников|ріпаков|кукурудзян|кунжутн|рослинн)\S* олі|(^| )олі\S* (соняшник|ріпак|кукурудз|кунжут|рослин)|(подсолнечн|растительн)\S* масл/],
   ['jar-jam',/\bjam\b|syltetøy|marmelade|варення|варенье|джем|конфітюр/],
+  /* energy drinks before the coffees: a "Red Bull Latte Edition" or a Monster with coffee in it is still a can
+     of energy drink (Ivan, 22 Dec: «Battery Original вони показують як кава. А це енергетик»). A brand that is
+     also an ordinary word (Hell, Shark, Tiger) needs a drink's word beside it here; without one the record's own
+     caffeine decides, foodPicKind below. */
+  ['can-energy',/red ?bull|monster(?! ?(munch|cook|burger|pizza|mash|walk))|\bburn\b(?! (fat|off|calor))|(^| )nocco|rockstar(?! (burger|pizza))|pit ?bull|power ?king|(^|[^\d° ] )celsius|battery|(^| )(hell|shark|tiger|reign|ghost|bang|c4|revo|relentless|mixx|x-ray)( ·)? (energy|drink|zero|classic|strong|total)|(^| )prime( ·)? energy|^non[ -]?stop$|non[ -]?stop( ·)? (energy|drink|original|boost)|energy ?drink|energidrikk|energidryck|energiajuoma|energetyczn|(^| )energy( zero| sugar ?free| light| original| classic)?( \d.*)?$|енергетик|энергетик|енергетичн\S* нап|энергетическ\S* нап|ред ?бул|монстер|рокстар|п[іи]т ?бул|нон[ -]?стоп|нокко/],
+  /* a caffeine tablet or a pre-workout is a powder, though "кофеїн" begins like "кофе" */
+  ['powder-tub',/pre[ -]?workout|(^| )pwo( |$)|перед ?трен|предтрен|(^| )(caffeine|koffein)( (tablet|pill|capsule|powder|anhydrous|kapsler|pulver)\S*|( \d.*)?$)|koffein(tablett|pulver)|(^| )(кофеїн|кофеин)( |$)(?!.*(кава|чай|кола))/],
+  ['tea',/(yerba|club)[ -]?mate|(^| )мате( |$)|йерба/],
   /* coffee, cocoa, tea and matcha, by what they are — before "milk" and the
      plain coffee rule below take them */
   ['cocoa-powder',/(cocoa|какао|kakao)\S*[ -]*(powder|порош|pulver)/],
@@ -38,9 +46,9 @@ const FOOD_KIND_RULES=[
   ['cappuccino',/cappuccino|капуч+ино|cortado|кортадо|macchiato|мак+іато/],
   ['latte',/latte|cappuccino|flat ?white|macchiato|mocha|лате|капучино|(^| )раф( |$)/],
   ['americano-milk',/(americano|американо|кава|кофе|coffee|kaffe).*(з молоком|с молоком|with milk|med melk)|кава з молоком|kaffe med melk/],
-  ['americano',/americano|американо|filter ?coffee|filterkaffe|чорна кава|black coffee|(^| )кава( |$)|(^| )kaffe( |$)|(^| )coffee( |$)|(^| )кофе( |$)/],
+  ['americano',/americano|американо|filter ?coffee|filterkaffe|чорна кава|black coffee|(^| )кава( |$)|(^| )(kaffe|kaffee|kawa|café|káva)( |$)|(^| )coffee( |$)|(^| )кофе( |$)/],
   ['cocoa',/какао|cocoa|kakao|hot chocolate|гарячий шоколад|горячий шоколад|varm sjokolade/],
-  ['tea',/\btea\b|(^| )te( |$)|(^| )чай|(^| )чаю/],
+  ['tea',/\btea\b|(^| )(te|tee|thé|iste|herbata)( |$)|(^| )чай|(^| )чаю/],
   /* wraps, rolls, sweets */
   ['sushi-rolls',/(^| )рол(и|ів|л)?( |$)|maki|futomaki|uramaki|california roll|philadelphia roll|sushiroll|kimbap/],
   ['shawarma',/шаурм|шаверм|shawarma|gyros|гірос|durum|дюрюм/],
@@ -112,15 +120,14 @@ const FOOD_KIND_RULES=[
   /* drinks first: a juice, a shake or a coffee is named after what is in it.
      Brand words are matched as whole words — "cola" must not find
      chocolate, nor "brus" bruschetta. */
-  ['can-energy',/red ?bull|monster|\bburn\b|celsius|nocco|battery|energy ?drink|energidrikk|енергетик/],
   ['bottle-water',/\b(water|vann|farris|imsdal|bonaqua|evian|vichy)\b|(^| )вода( |$)|mineralvann|sparkling/],
-  ['bottle-cola',/\b(coca|cola|pepsi|colatonic)\b|coca-cola|(^| )кола( |$)/],
+  ['bottle-cola',/\b(coca|cola|pepsi|colatonic|coke)\b|coca-cola|dr\.? ?pepper|(^| )(кола|пепсі|пепси)( |$)/],
   ['bottle-orange',/\bfanta\b|\bsolo\b|appelsinbrus|orange soda|mirinda|фанта/],
   ['bottle-lime',/\bsprite\b|\b7 ?up\b|lemon ?lime|sitronbrus|mountain dew|спрайт/],
   ['can-soda',/\bbrus\b|\bsoda\b|\bsoft ?drink|lemonade|limonade|лимонад|газован/],
   ['espresso',/espresso|ristretto|еспресо|эспрессо/],
   ['latte',/latte|cappuccino|flat ?white|macchiato|mocha|лате|капучино/],
-  ['coffee-togo',/coffee|kaffe|americano|cold brew|iskaffe|кава|кофе/],
+  ['coffee-togo',/coffee|kaffe|americano|cold brew|iskaffe|кава|кофе(?![їи]н)/],
   ['teacup-without-handle',/\btea\b|\bte\b|чай|matcha/],
   ['juice-lemon',/(lemon|lime) ?juice|sitronsaft|sitronjuice|limesaft|(лимонн|лаймов)\S* (сік|сок)|(^| )(сік|сок) (лимон|лайм)/],
   ['juice-orange',/appelsinjuice|appelsinjus|orange ?juice|(сік|сок|juice|jus|nektar|nectar).*(апельсин|orange|appelsin|мандарин)|апельсинов\S* (сік|сок)/],
@@ -356,6 +363,8 @@ function foodKindText(s){
    coffee with milk keeps its own picture (that rule is not a medium). */
 const FOOD_KIND_MEDIUM={'bottle-water':1,'milk-carton':1,'milk-plant':1,'kefir':1,'cream-carton':1,'sour-cream':1,'oil-bottle':1,'oil-sunflower':1,'oil-avocado':1,'oil-coconut':1,
   'butter':1,'ketchup':1,'soy-sauce':1,'mayo':1,'mustard':1,'pesto':1,'vinegar':1};
+const FOOD_KIND_FLAVOURED=/\b(bar|bars|cakes?|cookies?|yogh?urt|skyr|ice ?cream|pudding|biscuits?|tiramisu)\b|proteinbar|kake|yoghurt|iskrem|kjeks|батончик|торт|тістеч|йогурт|морозив|мороже|печив|печень|пудинг|тірамісу|тирамису|^(dark |milk |mørk )?(chocolate|sjokolade)|^((чорн|темн|молочн)\S* )?шоколад/;
+const FOOD_KIND_COFFEE_WORD=/\S*(espresso|cappuccino|latte|macchiato|mocha|coffee|kaffe|еспресо|эспрессо|капучино|лате)\S*|(^| )(кав(а|и|і|у|ою|ов\S*)|коф(е|ейн\S*))(?= |$)/g;
 const FOOD_KIND_WITH=/ (with|in|on|med|i|på|на|у|в|з|із|зі|с|со) /;
 function foodKindOf(s){
   for(let i=0;i<FOOD_KIND_RULES.length;i++)if(FOOD_KIND_RULES[i][1].test(s))return i;
@@ -382,6 +391,11 @@ function foodKindRead(name){
   const i=foodKindOf(s);
   if(i<0)return'fork-and-knife';
   const k=FOOD_KIND_RULES[i][0];
+  /* coffee as a flavour: a bar, a cake or a yoghurt is what it is, not the coffee in it */
+  if(DRINK_KIND_COFFEE[DRINK_KIND_PIC[k]]&&FOOD_KIND_FLAVOURED.test(s)){
+    const r=foodKindOf(s.replace(FOOD_KIND_COFFEE_WORD,' ').replace(/\s+/g,' ').trim());
+    return r<0?'fork-and-knife':FOOD_KIND_RULES[r][0];
+  }
   if(!FOOD_KIND_MEDIUM[k])return k;
   /* The words before "with", or before the first comma ("Greek yogurt,
      whole milk"): if they name a food, and not the medium itself, that is
@@ -395,4 +409,56 @@ function foodKindRead(name){
     if(h>=0&&!FOOD_KIND_RULES[i][1].test(head))return FOOD_KIND_RULES[h][0];
   }
   return k;
+}
+
+/* ---------- what a drink is ----------
+   Ivan, 22 Dec, of the caffeine card: «якщо це кава, це повинен бути значок
+   кави. Якщо це енергетик, це повинен бути значок енергетика. Якщо це щось
+   інше, це повинно бути значок інше». The card asked where the caffeine figure
+   came from and drew a coffee for every drink that had its own. The kind is
+   asked of the drink instead, once, here; the picture in the diary, search and
+   favourites (foodPic) and the line icon on the caffeine card (drinkIcon,
+   ui/screen-supps.js) both come from this answer. In order:
+     1. what the record says: `dk`, from the packet's categories (drinkOfTags);
+     2. the name, by brand and by words (FOOD_KIND_RULES);
+     3. a brand that is also an ordinary word ("Hell"), when the packet says it
+        has caffeine.
+   What none of them knows is 'other', never coffee. Nothing is written. */
+const DRINK_KIND_PIC={'espresso':'espresso','espresso-double':'espresso','cappuccino':'cappuccino','flat-white':'coffee','latte':'coffee',
+  'americano':'coffee','americano-milk':'coffee','iced-coffee':'coffee','coffee-togo':'coffee',
+  'tea':'tea','teacup-without-handle':'tea','bubble-tea':'tea','matcha':'matcha','matcha-latte':'matcha','can-energy':'energy',
+  'bottle-cola':'cola','can-soda':'cola','bottle-orange':'cola','bottle-lime':'cola','cocoa':'cocoa','powder-tub':'preworkout'};
+const DRINK_KIND_COFFEE={espresso:1,cappuccino:1,coffee:1};
+/* the picture of a kind the record names and the name does not */
+const DRINK_KIND_DRAWN={coffee:'coffee-togo',tea:'tea',matcha:'matcha',energy:'can-energy',cola:'bottle-cola',cocoa:'cocoa'};
+const DRINK_KIND_TAG=[['energy',/^en:energy-drinks/],['matcha',/^en:matcha/],
+  ['coffee',/^en:(coffees|coffee-drinks|coffee-beverages|iced-coffees|coffee-milks|cold-brew[\w-]*|cappuccinos|lattes|espressos|instant-coffees|ground-coffees)$/],
+  ['tea',/^en:(teas|iced-teas|tea-based-beverages|green-teas|black-teas|mate|mates)$/],['cola',/^en:(colas|cola-drinks|diet-cola[\w-]*)$/],
+  ['cocoa',/^en:(hot-chocolates|chocolate-drinks|cocoa-drinks)$/]];
+/* Open Food Facts' categories -> a kind of drink, or null. Energy first: a can may be filed under coffees as well. */
+function drinkOfTags(tags){
+  const l=(Array.isArray(tags)?tags:[]).map(function(x){return String(x).toLowerCase()});
+  const r=DRINK_KIND_TAG.find(function(k){return l.some(function(x){return k[1].test(x)})});
+  return r?r[0]:null;
+}
+const DRINK_KIND_MAYBE=/(^| )(hell|shark|tiger|non[ -]?stop|bang|ghost|reign|prime|revo|relentless|x-ray|mixx|effect|c4)( |$)/;
+const drinkGroup=k=>DRINK_KIND_COFFEE[k]?'coffee':k;
+/* The picture of a food by its record: its categories, its name, its caffeine. */
+function foodPicKind(x){
+  const o=x&&typeof x==='object'?x:{name:x}, none='fork-and-knife';
+  let k=foodKind(o.en||o.name||''); if(k===none&&o.en&&o.name)k=foodKind(o.name);
+  if(o.dk&&DRINK_KIND_DRAWN[o.dk])return drinkGroup(DRINK_KIND_PIC[k])===o.dk?k:DRINK_KIND_DRAWN[o.dk];
+  if(k!==none)return k;
+  const caf=!!(o.nut&&+o.nut.caffeine>0);
+  if(caf&&!o.drink&&DRINK_KIND_MAYBE.test(foodKindText(o.name)))return'can-energy';
+  return o.drink||caf&&(o.unit==='мл'||typeof isLiquidFood==='function'&&isLiquidFood(o))?'cup-with-straw':none;   // cyr-ok the stored name of the millilitre unit (data)
+}
+/* -> 'espresso' | 'cappuccino' | 'coffee' | 'tea' | 'matcha' | 'energy' | 'cola' (any soft drink) | 'cocoa' | 'preworkout' | 'own' (mixed by the
+   person, its name says nothing) | 'food' (a chocolate, a bar) | 'other' */
+const DRINK_KIND_WET=/^(cup-with-straw|glass-of-milk|milk-|kefir|beverage-box|juice-|compote|shaker|bottle-water|potable-water|beer-mug|wine-glass|cocktail-glass|tumbler-glass|fork-and-knife)/;
+function drinkKind(x){
+  const k=foodPicKind(x), d=DRINK_KIND_PIC[k];
+  if(d)return d;
+  if(x&&x.drink)return'own';
+  return DRINK_KIND_WET.test(k)?'other':'food';
 }

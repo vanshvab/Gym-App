@@ -1649,8 +1649,9 @@ function foodIcon(name,size,kind){
 }
 /* The picture is chosen from the English name when there is one: base and
    USDA foods have it, and it is the name the rules are surest about. */
-/* A drink of one's own whose name says nothing of what it is ("Bumblebee") is a cup with a straw. */
-const foodPic=(x,s)=>{const n=(x&&(x.en||x.name))||'';return foodIcon(n,s,x&&x.drink&&foodKind(n)==='fork-and-knife'?'cup-with-straw':null)};
+/* What the record and the name say together (foodPicKind, domain/food-kind.js): the same answer the caffeine
+   card draws. A drink of one's own whose name says nothing ("Bumblebee") is a cup with a straw. */
+const foodPic=(x,s)=>foodIcon('',s,foodPicKind(x||{}));
 /* The packet's own photo where Open Food Facts has one: the icon until it has
    loaded and where it fails (CLAUDE.md: a photo or the drawing, never both).
    The address was checked where the food was read (offImage), and the CSP

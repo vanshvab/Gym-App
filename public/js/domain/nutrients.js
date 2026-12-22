@@ -331,7 +331,7 @@ function caffeineDay(d){
   log.forEach(function(e){
     const c=cafOfEntry(e); if(!c||!(c.mg>0))return;
     if(meals==null&&e.mid&&!(typeof e.t==='number'))meals=typeof foodMeals==='function'?foodMeals(d):[];
-    items.push({id:e.id,name:e.name,mg:Math.round(c.mg),t:cafWhen(e,meals),src:c.src,k:c.k,shots:c.shots||null});
+    items.push({id:e.id,name:e.name,mg:Math.round(c.mg),t:cafWhen(e,meals),src:c.src,k:c.k,shots:c.shots||null,kind:typeof drinkKind==='function'?drinkKind(e):'other'});
     if(c.part)items[items.length-1].part=true;
   });
   /* Pills and pre-workouts ticked in Supplements (Ivan, 20 Dec: «кофеїн таблетками… предтрен… повинен дружити з
@@ -585,7 +585,7 @@ function cafAgain(entryId,date){
   const own=e.code?null:dishList().find(function(x){return foodKey(x)===foodKey(e)});
   if(own&&dishDrink(own))return cafDishAdd(own.id,date,e);
   return addFood({date:date||today(),name:e.name,g:e.g,per:Object.assign({},e.per),nut:e.nut?Object.assign({},e.nut):null,
-    nutGap:e.nutGap,drink:e.drink,qty:e.qty,unit:e.unit,code:e.code,mid:e.mid})||null;
+    nutGap:e.nutGap,drink:e.drink,dk:e.dk,qty:e.qty,unit:e.unit,code:e.code,mid:e.mid})||null;
 }
 
 /* The day's entries of each drink, newest first: what the back arrow on More takes, one at a time, like the
