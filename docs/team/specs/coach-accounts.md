@@ -523,6 +523,26 @@ the sidebar's tabs change with the mode. The current mode is always visible ther
 columns ≥ 1280. The athlete gains only the coaching screens of build PR 6 (my coaches, consent, log), which use the
 same breakpoints. No three-pane workspace for the athlete.
 
+### 5.2 Mockups v2 (22 Dec) — proposal, waiting for Ivan's yes
+
+Ivan, 22 Dec, of the first mockups and the review of them: «покращуй, виправляй». Not yet approved for code.
+
+- **Plan beside fact.** Every reviewed exercise shows what was prescribed (sets × rep window, RIR) and marks the set that
+  differed, in words. Needed first: `commitSession` (`domain/meso.js`) runs `delete d.plan` when a workout is saved and
+  keeps only the sets marked done, so the number of planned sets is lost. Finished sessions must keep a small
+  prescription per exercise (planned sets, rep window, RIR), sync it and export it. Sessions saved before that show the
+  fact alone, never a guessed plan. Goes in before PR 3; owner 🏋, the sync part 🛡.
+- **The athlete's page** carries three charts: a main lift over 8 weeks, sets per muscle done of planned, workouts done
+  of planned over 6 weeks. The first two need `progress`, the plan ones `training`.
+- **Review is the whole workout on one screen**: a note on any exercise, one grade and note for all of it, one Send.
+- **Coach tabs** on the phone: Athletes, Programs, Chats, More. The sidebar has the same four.
+- **Desktop** adds the whole block, week by week, under the calendar.
+- **Where the athlete sees an offer**: a card at the top of Sport until answered, and a push with no health data in it.
+- **States drawn**: invitation pending, nothing shared yet, no free place, offer out of date, switch not sent offline,
+  end coaching.
+- **A missed workout is `bad`** everywhere; `warn` is for "look at this".
+- Recommended: build the compliance grid (5.1) only when a coach may have more than one athlete.
+
 ## 6. Data model
 
 ### 6.1 New D1 tables
