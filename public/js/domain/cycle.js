@@ -25,29 +25,44 @@
      A second first day less than 15 days after one is the same bleed: the
      cycle is counted from the first of them (audit C16).
      Every left-out gap keeps its reason, so the history can show it.
-   - Next period = last first day + the person's own length: a mean of the last
-     12 kept cycles, each weighted by recency (half-weight after 6 cycles), so
-     a change in the last months shows without one odd cycle swinging it.
-     Its range is an 80 % prediction interval from those same cycles: the
-     sample SD × t(0.90, n − 1) × √(1 + 1/n) (Student t — with few cycles the
-     spread itself is uncertain, so the range starts wide and narrows as cycles
-     accumulate: 28 and 31 days give ±8, not ±2; audit F9), never narrower than
-     ±2 days, never opening before day 15 and never past day 90 (a range has
-     to be one a period could fall in; audit C5).
+   - Next period = last first day + her usual length, and that length is
+     learned (docs/science/cycle-prediction.md; measured by test/cycle.bench.js):
+       · before any cycle of hers is known: 28 days and the whole normal span,
+         24–38 days (FIGO 2018, Munro et al., Int J Gynecol Obstet 143:393) —
+         the honest answer when nothing is known about this person;
+       · from her first cycle on: the mean of her last 12 kept cycles, each
+         weighted by recency (half-weight after 6 cycles), pulled toward the
+         usual woman's 29 days. The usual woman counts as at most ONE of
+         her cycles, shared out over the cycles she has, so the pull is
+         strong after one cycle, slight after three and gone after twelve:
+         a history that is truly long or short is believed;
+       · the range is an 80 % prediction interval (Student t). Its spread is
+         her own cycles' spread joined with what is typical for a woman
+         (worth two cycles), and what is typical can only widen it: 28 and 31
+         days give 4 days early to 5 late, not ±2 (audit F9), and cycles that
+         scatter keep their own, wider range. Laid out on a ratio scale,
+         because a cycle runs long far more often than short. Each side at
+         least 2 days, never opening before day 15 and never past day 90 (a
+         range has to be one a period could fall in; audit C5).
+     Nothing here leaves the phone and nothing is learned from other people's
+     records: "what is typical" is a handful of published figures (CYC_PRIOR).
      Phases and the fertile window from the calendar exist only when the
      cycles the forecast uses are steady: at least CYC.STEADY_MIN of them,
      shortest to longest no more than FLAG_SPREAD days apart (FIGO 2018) —
      the same cycles the forecast is made of, so a pause in logging cannot
      hide an irregular history (audit C1). A measured sign (LH, BBT) is drawn
      whatever the history.
-     Fewer than 2 kept cycles: 28 days, and the range is the whole normal span
-     24–38 days (FIGO 2018, Munro et al., Int J Gynecol Obstet 143:393) —
-     the honest answer when nothing is known about this person.
-   - Ovulation ≈ next first day − 12 (luteal phase 12.4 days on average, 95 %
-     of cycles 7–17: Bull et al. 2019, npj Digit Med 2:83, 612 613 cycles;
-     the older 14 ± 2 of Lenton 1984 came from a small LH-timed sample and put
-     ovulation about 1.5 days early; audit C12). Its range carries the
-     period's range and ±3.
+   - Ovulation = cycle day (usual length − luteal phase). The luteal phase is
+     the days after ovulation up to the day before the next first day: 12.4
+     on average, 95 % of cycles 7–17 (Bull et al. 2019, npj Digit Med 2:83,
+     612 613 cycles, where the follicular phase ENDS on the day of ovulation).
+     So in a 28-day cycle it is day 16, the day LH testing finds most often
+     too (Johnson 2018). Until 22 Dec this was "next first day − 12", which
+     is day 17: one day late against the paper's own definition, 1.3 days
+     late on the bench. Its range carries the period's range and ±3.
+     Her own luteal phase is learned where she has measured it: every past
+     cycle with a positive LH test or a temperature rise and a known next
+     first day gives one length, and the 12.4 counts as one such cycle.
      A positive LH test in this cycle moves it to the day after the test (the
      surge comes 24–36 h before ovulation). A temperature shift by the
      three-over-six rule (three readings above the highest of the six before,
@@ -79,21 +94,41 @@
 
    Layer rule: files under domain/ and core/ never touch the DOM.           */
 
-/* Student t, two-sided 80 % (the 0.90 quantile), df 1…20; past 20 the
-   normal 1.282. Published table values. */
+/* Student t, two-sided 80 % (the 0.90 quantile), df 1…20. Published table
+   values. The forecast uses df 2…13 (CYC_PRIOR.DF + up to CYC.RECENT − 1). */
 const CYC_T80=[0,3.078,1.886,1.638,1.533,1.476,1.440,1.415,1.397,1.383,1.372,1.363,1.356,1.350,1.345,1.341,1.337,1.333,1.330,1.328,1.325];  // @source S18
 const CYC={  // @source S18
   DEFAULT_LEN:28, POP_LO:24, POP_HI:38,          // FIGO 2018 normal frequency
-  LUTEAL:12, LUTEAL_RANGE:3,                     // @source S18 Bull 2019: mean 12.4, 95 % 7–17
+  LUTEAL:12, LUTEAL_RANGE:3,                     // @source S18 Bull 2019: mean 12.4 (CYC_PRIOR.LUTEAL, rounded for the text), 95 % 7–17
   FERTILE_BEFORE:5,                              // Wilcox 1995: 6-day window around a known ovulation
   RHYTHM_FIRST:18, RHYTHM_LAST:11,               // @source S18 WHO calendar rhythm: shortest − 18 … longest − 11
   MIN_GAP:15, MAX_GAP:90, MERGED:1.75,
-  RECENT:12, HALF_LIFE:6, Z80:1.28, MIN_HALF:2, STEADY_MIN:4,
+  RECENT:12, HALF_LIFE:6, MIN_HALF:2, STEADY_MIN:4,
   STALE:90,                                      // a first day older than this says nothing about today
   PERIOD_DEFAULT:5, PERIOD_MAX:15,
   FLAG_MIN_CYCLES:3, FLAG_SHORT:24, FLAG_LONG:38, FLAG_SPREAD:9, FLAG_BLEED:8,   // @source S18 FIGO 2018; 9 for every age (C18)
   FUTURE:3                                       // forecast cycles drawn ahead in the calendar
 };
+/* What is known about a woman before her own cycles say anything, and how
+   fast her own cycles take over (docs/science/cycle-prediction.md).
+   LEN       the usual length of an unknown woman: the mean of the large
+             published samples (28.7, 28.9, 29.3, 30.3 days);
+   BETWEEN   how far women's usual lengths lie apart (SD, days): what is left
+             of the spread of all cycles (5.2) once the spread inside one
+             woman (about 4.3) is taken out;
+   SD, DF    the spread of one woman's own cycles before hers are known,
+             worth DF cycles of evidence: set so that about 43 % of women
+             differ by more than 7 days over seven cycles, as measured twice
+             (Fehring 2006, Najmabadi 2020);
+   MAX       the usual woman never counts for more than this many of her own
+             cycles, and that is divided by how many cycles she has: the
+             published spread between women describes the middle, not the
+             women with truly long cycles;
+   LUTEAL    days from the day after ovulation to the day before the next
+             first day (Bull 2019); LUTEAL_N how many of her own measured
+             cycles that figure is worth; a measured length outside
+             LUTEAL_MIN…LUTEAL_MAX is a test read wrong, not a luteal phase. */
+const CYC_PRIOR={LEN:29, BETWEEN:2.9, SD:2.6, DF:2, MAX:1, LUTEAL:12.4, LUTEAL_N:1, LUTEAL_MIN:5, LUTEAL_MAX:18};  // @source S320
 
 /* ---------- dates as day numbers ---------- */
 function cycNum(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||''));
@@ -134,24 +169,51 @@ function cycMedian(a){const s=a.slice().sort(function(x,y){return x-y}),m=s.leng
   return s.length?(s.length%2?s[m]:(s[m-1]+s[m])/2):null}
 
 /* The person's model: length, spread, period length, last first day. */
-function cycModel(periods){
+function cycModel(periods,signals){
   const cycles=cycCycles(periods);
   const starts=(periods||[]).map(function(p){return cycNum(p&&p.start)}).filter(function(n){return n!=null});
   const plist=(periods||[]).filter(function(p){return cycNum(p&&p.start)!=null})
     .map(function(p){return{start:p.start,end:cycNum(p.end)!=null&&cycNum(p.end)>=cycNum(p.start)?p.end:null}})
     .sort(function(x,y){return x.start<y.start?-1:1});
-  if(!starts.length)return{cycles:cycles,periods:plist,last:null,personal:false,steady:false,irregular:false,spread:null,len:CYC.DEFAULT_LEN,sd:null,used:[],periodLen:CYC.PERIOD_DEFAULT,periodLens:[]};
+  if(!starts.length)return{cycles:cycles,periods:plist,last:null,personal:false,steady:false,irregular:false,spread:null,len:CYC.DEFAULT_LEN,sd:null,half:null,used:[],
+    luteal:CYC_PRIOR.LUTEAL,lutealN:0,ovs:{},periodLen:CYC.PERIOD_DEFAULT,periodLens:[]};
   const used=cycles.filter(function(c){return c.use}).slice(-CYC.RECENT).map(function(c){return c.n});
-  let len=CYC.DEFAULT_LEN, sd=null;
-  if(used.length>=2){
+  let len=CYC.DEFAULT_LEN, sd=null, half=null, early=null, late=null;
+  if(used.length>=1){
+    /* Her own cycles, the newest weighing most … */
     let sw=0,sx=0;
     const w=used.map(function(_,i){return Math.pow(0.5,(used.length-1-i)/CYC.HALF_LIFE)});
     used.forEach(function(x,i){sw+=w[i];sx+=w[i]*x});
-    len=sx/sw;
-    /* The spread is the sample SD (n − 1) of the same cycles: a weighted
-       population SD of two cycles of 28 and 31 was 1.5 and drew ±2 days. */
+    /* … their spread (the plain sum of squares around their own mean) joined
+       with what is typical for a woman, which counts as CYC_PRIOR.DF cycles: one
+       cycle says nothing about spread, two say little, twelve say nearly
+       everything. */
     const m=used.reduce(function(a,x){return a+x},0)/used.length;
-    sd=Math.sqrt(used.reduce(function(a,x){return a+(x-m)*(x-m)},0)/(used.length-1));
+    const ss=used.reduce(function(a,x){return a+(x-m)*(x-m)},0);
+    if(used.length>=2)sd=Math.sqrt(ss/(used.length-1));
+    const df=CYC_PRIOR.DF+used.length-1;
+    let s2=(CYC_PRIOR.DF*CYC_PRIOR.SD*CYC_PRIOR.SD+ss)/df;
+    /* What is typical only ever widens: it guards against two or three
+       cycles that happen to be alike. Cycles that scatter more than that
+       are taken at their word, or the range of the very people who need
+       an honest one would be drawn too narrow. */
+    if(sd!=null&&sd*sd>s2)s2=sd*sd;
+    /* … and her usual length pulled toward the usual woman's: k is how many
+       of her cycles the population figure is worth. Steady cycles make it
+       small at once; it is never more than CYC_PRIOR.MAX, and it is shared
+       out over the cycles she has, so it fades as they arrive: the
+       published spread between women describes the middle, and a woman
+       whose cycles truly run 40 days must not be forecast early for ever. */
+    const k=Math.min(CYC_PRIOR.MAX,s2/(CYC_PRIOR.BETWEEN*CYC_PRIOR.BETWEEN))/used.length;
+    len=(k*CYC_PRIOR.LEN+sx)/(k+sw);
+    /* The 80 % range for her next cycle: Student t with df degrees of freedom. */
+    half=CYC_T80[Math.min(df,CYC_T80.length-1)]*Math.sqrt(s2*(1+1/(k+sw)));
+    /* A cycle runs long far more often than it runs short (it is the part
+       before ovulation that stretches), so the range is laid out on a
+       ratio scale: as many per cent shorter as longer, which in days is a
+       little less on the early side and a little more on the late side.
+       With steady cycles the two differ by a day at most. */
+    early=len*(1-Math.exp(-half/len)); late=len*(Math.exp(half/len)-1);
   }
   /* Period length from logged ends only; a first day without an end says
      nothing about how long the bleed was. */
@@ -168,7 +230,16 @@ function cycModel(periods){
   /* Steady and irregular are read from the cycles the forecast uses, not
      from the last calendar year (audit C1). */
   const spread=used.length>=2?Math.max.apply(null,used)-Math.min.apply(null,used):null;
-  return{cycles:cycles,periods:plist,last:cycIso(last),personal:used.length>=2,
+  /* Her own luteal phase, from the cycles in which ovulation was measured (a
+     positive LH test, or a temperature rise) and the next first day is known:
+     the days between the two. The population's 12.4 counts as
+     CYC_PRIOR.LUTEAL_N such cycles. ovs: the measured ovulation day of each cycle, by its first day. */
+  const ovs=cycMeasured(cycles,signals), lut=[];
+  cycles.forEach(function(c){const o=ovs[c.from];if(!c.use||o==null)return;
+    const d=cycNum(c.to)-o-1;if(d>=CYC_PRIOR.LUTEAL_MIN&&d<=CYC_PRIOR.LUTEAL_MAX)lut.push(d)});
+  const lu=lut.slice(-CYC.RECENT);
+  const luteal=(CYC_PRIOR.LUTEAL_N*CYC_PRIOR.LUTEAL+lu.reduce(function(a,x){return a+x},0))/(CYC_PRIOR.LUTEAL_N+lu.length);
+  return{cycles:cycles,periods:plist,last:cycIso(last),personal:used.length>=2,half:half,early:early,late:late,luteal:luteal,lutealN:lu.length,ovs:ovs,
     steady:used.length>=CYC.STEADY_MIN&&spread<=CYC.FLAG_SPREAD,
     irregular:used.length>=CYC.FLAG_MIN_CYCLES&&spread>CYC.FLAG_SPREAD,spread:spread,
     len:len,sd:sd,used:used,periodLen:periodLen,periodLens:periodLens};
@@ -192,16 +263,31 @@ function cycBbtShift(temps,from){
   return null;
 }
 
-/* ---------- the forecast ---------- */
-/* Half-width of the 80 % prediction interval for the next cycle, from n
-   cycles with sample SD sd (audit F9). By hand: 28, 31 → 2.121 × 3.078 ×
-   √1.5 = 8.0; 29, 33, 30 → 2.082 × 1.886 × √(4/3) = 4.53. */
-function cycHalf(sd,n){
-  if(!(n>=2)||sd==null)return null;
-  const tq=n-1<CYC_T80.length?CYC_T80[n-1]:CYC.Z80;
-  return tq*sd*Math.sqrt(1+1/n);
+/* The measured ovulation day (a day number) of each finished cycle that has
+   one, by the cycle's first day: the day after the first positive LH test in
+   it, else the day before a three-over-six temperature rise in it. */
+function cycMeasured(cycles,signals){
+  const out={}, sig=signals||{};
+  const lh=(sig.lh||[]).map(cycNum).filter(function(n){return n!=null}).sort(function(a,b){return a-b});
+  const hasT=sig.temps&&Object.keys(sig.temps).length>0;
+  if(!lh.length&&!hasT)return out;
+  (cycles||[]).forEach(function(c){
+    if(c.same)return;
+    const a=cycNum(c.from), b=cycNum(c.to);
+    const pos=lh.filter(function(n){return n>=a&&n<b})[0];
+    if(pos!=null){if(pos+1<b)out[c.from]=pos+1;return}
+    if(hasT){const o=cycNum(cycBbtShift(sig.temps,c.from));if(o!=null&&o>a&&o<b-1)out[c.from]=o}
+  });
+  return out;
+}
+/* Where ovulation fell in a finished cycle: measured if it was, else her
+   luteal phase counted back from the first day that ended it. Day numbers. */
+function cycOvOf(model,c){
+  const o=model.ovs&&model.ovs[c.from];
+  return o!=null?o:cycNum(c.to)-Math.round(model.luteal!=null?model.luteal:CYC_PRIOR.LUTEAL)-1;
 }
 
+/* ---------- the forecast ---------- */
 /* signals: {lh:['YYYY-MM-DD' positive tests], temps:{date:°C}}.
    Returns null with no first day; {stale:true} when the last one is too old
    to say anything about today. */
@@ -209,9 +295,9 @@ function cycPredict(model,todayIso,signals){
   if(!model||!model.last)return null;
   const t=cycNum(todayIso), last=cycNum(model.last), day=t-last+1;
   if(day>CYC.STALE)return{stale:true,last:model.last,day:null};
-  const L=Math.round(model.len);
+  const L=Math.round(model.len), lut=model.luteal!=null?model.luteal:CYC_PRIOR.LUTEAL, LU=Math.round(lut);
   let next=last+L, lo, hi;
-  if(model.personal){const h=Math.max(CYC.MIN_HALF,Math.round(cycHalf(model.sd,model.used.length)));lo=next-h;hi=next+h}
+  if(model.half!=null){lo=next-Math.max(CYC.MIN_HALF,Math.round(model.early));hi=next+Math.max(CYC.MIN_HALF,Math.round(model.late))}
   else{lo=last+CYC.POP_LO;hi=last+CYC.POP_HI}
   /* A range a period could fall in: not before day 15, not past day 90. */
   lo=Math.max(lo,last+CYC.MIN_GAP); hi=Math.min(hi,last+CYC.MAX_GAP);
@@ -225,8 +311,12 @@ function cycPredict(model,todayIso,signals){
   if(source!=='calendar'){
     /* After ovulation the rest of the cycle is the luteal phase, which varies
        far less than the part before it. */
-    next=ov+CYC.LUTEAL;lo=next-CYC.LUTEAL_RANGE;hi=next+CYC.LUTEAL_RANGE;
-  }else{ov=next-CYC.LUTEAL;ovLo=lo-CYC.LUTEAL-CYC.LUTEAL_RANGE;ovHi=hi-CYC.LUTEAL+CYC.LUTEAL_RANGE}
+    next=ov+LU+1;lo=next-CYC.LUTEAL_RANGE;hi=next+CYC.LUTEAL_RANGE;
+  }else{
+    /* The follicular phase ends on the day of ovulation and the luteal phase
+       is the days after it up to the day before the next first day (Bull
+       2019), so ovulation is cycle day (length − luteal). */
+    ov=last+Math.round(model.len-lut)-1;ovLo=lo-LU-1-CYC.LUTEAL_RANGE;ovHi=hi-LU-1+CYC.LUTEAL_RANGE}
   /* A cycle so short that ovulation would fall inside the period: no
      ovulation estimate rather than a wrong one. */
   const ovOk=ov>last+1;
@@ -282,7 +372,8 @@ function cycPhase(model,f,t){
    ends where known); flowDays: dates with bleeding logged. Returns
    {'YYYY-MM-DD': {period:'logged'|'predicted', fertile:true, ovulation:true}}
    — only days that carry a mark. Past fertile windows are drawn from the
-   cycle that followed them (next first day − 14), future ones from the
+   cycle that followed them (measured where it was, else her luteal phase
+   counted back from the next first day), future ones from the
    forecast, up to CYC.FUTURE cycles ahead. */
 function cycCalendar(model,pred,fromIso,toIso,flowDays){
   const out={}, a=cycNum(fromIso), b=cycNum(toIso);
@@ -290,7 +381,7 @@ function cycCalendar(model,pred,fromIso,toIso,flowDays){
   (flowDays||[]).forEach(function(d){const n=cycNum(d);if(n!=null)put(n,'period','logged')});
   (model.cycles||[]).forEach(function(c){
     if(!c.use)return;
-    const ov=cycNum(c.to)-CYC.LUTEAL;
+    const ov=cycOvOf(model,c);
     if(ov<=cycNum(c.from)+1)return;
     for(let n=ov-CYC.FERTILE_BEFORE;n<=ov;n++)put(n,'fertile',true);
     put(ov,'ovulation',true);
@@ -313,7 +404,7 @@ function cycCalendar(model,pred,fromIso,toIso,flowDays){
     let s=cycNum(pred.next.date);
     for(let k=0;k<CYC.FUTURE;k++,s+=L){
       for(let n=s;n<s+pl;n++){const d=cycIso(n);if(!(out[d]&&out[d].period==='logged'))put(n,'period','predicted')}
-      if(k<CYC.FUTURE-1&&fr&&fr.how==='calendar'){for(let n=s+fa;n<=s+fb;n++)put(n,'fertile',true);if(ova!=null)put(s+L-CYC.LUTEAL,'ovulation',true)}
+      if(k<CYC.FUTURE-1&&fr&&fr.how==='calendar'){for(let n=s+fa;n<=s+fb;n++)put(n,'fertile',true);if(ova!=null)put(s+ova,'ovulation',true)}
     }
   }
   return out;
@@ -342,8 +433,8 @@ function cycFlags(model,todayIso){
    with its numbers — the same boundary loopWindow() keeps (nutrition.js). */
 
 /* Which phase a day was (or is expected to be) in.
-   Past cycles are read from the first day that ended them: ovulation =
-   next first day − 14, the period from its logged end (else the person's
+   Past cycles are read from the first day that ended them: ovulation as
+   cycOvOf() has it, the period from its logged end (else the person's
    usual period length). The current cycle and up to CYC.FUTURE ahead come
    from the forecast. 'expected' is a forecast period. A cycle left out of
    the model (a pause in logging, a pregnancy) has no phases: null. */
@@ -363,7 +454,7 @@ function cycPhaseOn(model,pred,dateIso){
     if(i<starts.length-1){
       const c=(model.cycles||[]).find(function(x){return x.from===ps[i].start&&!x.same});
       if(!c||!c.use)return null;
-      return inCycle(starts[i],lenOf(i),starts[i+1],starts[i+1]-CYC.LUTEAL);
+      return inCycle(starts[i],lenOf(i),starts[i+1],cycOvOf(model,c));
     }
     /* the running cycle and the ones after it */
     if(!pred||pred.stale)return null;
@@ -475,11 +566,11 @@ function cycWeekContext(model,pred,fromIso,toIso){
 function cycFromStore(todayIso){
   if(typeof hasCycle!=='function'||!hasCycle()||typeof PRIV==='undefined'||!(PRIV.periods||[]).length)return null;
   const ends=PRIV.ends||{}, real=PRIV.real||{}, preg=PRIV.preg||{}, days=PRIV.days||{};
-  const m=cycModel(PRIV.periods.map(function(s){return{start:s,end:ends[s]||null,real:real[s]===true,preg:preg[s]===true}}));
   const lh=[], temps={};
   Object.keys(days).forEach(function(d){const r=days[d]||{};
     if(r.lh==='pos')lh.push(d);
     if(r.temp>30&&r.temp<45)temps[d]=+r.temp});
+  const m=cycModel(PRIV.periods.map(function(s){return{start:s,end:ends[s]||null,real:real[s]===true,preg:preg[s]===true}}),{lh:lh,temps:temps});
   const p=cycPredict(m,todayIso,{lh:lh,temps:temps});
   return{m:m,p:p,water:cycWaterSpans(m,p)};
 }

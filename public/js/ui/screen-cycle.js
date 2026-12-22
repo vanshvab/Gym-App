@@ -399,7 +399,7 @@ function cyCellIn(d,fl,note,ov){
    made. Every number in it is read from CYC (domain/cycle.js), the one the
    forecast uses — test/cycle-no-circles.test.js ties the two. */
 function cycleMarksSheet(){
-  const s=cyState(), n=s.m&&s.m.personal?Math.round(s.m.len):CYC.DEFAULT_LEN;
+  const s=cyState(), n=s.m&&s.m.half!=null?Math.round(s.m.len):CYC.DEFAULT_LEN;
   const cell=function(cls,d,fl,note,ov){return'<span class="cyc '+cls+'" aria-hidden="true">'+cyCellIn(d,fl,note,ov)+'</span>'};
   const row=function(c,key){return'<div class="cymr">'+c+'<p>'+esc(t(key))+'</p></div>'};
   const rows=[row(cell('p',25,3),'cycle.mkPeriod'),row(cell('p st',25,2),'cycle.mkStart'),row(cell('e',20),'cycle.mkExpected'),
