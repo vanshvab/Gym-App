@@ -316,6 +316,8 @@ const SYNC_GONE=[
      written and nothing ever read it, because the kind had no row here — so
      a reading deleted on one device was joined back off the other. */
   ['bfai',       s=>s.profile&&s.profile.bfAi, x=>x.id, (s,v)=>{(s.profile=s.profile||{}).bfAi=v}],
+  /* An own profile photo: its id is the picture's fingerprint, so one deleted and uploaded again stands. */
+  ['ava',        s=>s.profile&&s.profile.avaMine, x=>x.id, (s,v)=>{(s.profile=s.profile||{}).avaMine=v}, x=>x.at],
   ['imp',        s=>s.imports,           x=>x.id,  (s,v)=>{s.imports=v}],
   /* One glass of water (domain/water.js): each tap is an entry, deleted from the water screen. */
   ['water',      s=>(s.water||{}).ent,   x=>x.id,  (s,v)=>{if(s.water)s.water.ent=v}],
