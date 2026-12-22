@@ -131,7 +131,7 @@ function fitRead(u8,opts){
 /* ---------- a whole activity: totals, laps and the trace ----------
    Field numbers from the FIT SDK profile, checked against a full decoder
    (fitparse) on the files in test/fixtures/rides. Raw numbers in the units of
-   domain/ride-file.js, which turns them into a record. */
+   domain/import-rides.js, which turns them into a record. @source S273 */
 const FIT_RIDE={
   0:{0:1,1:1},                                          // file_id: type, manufacturer
   12:{0:1,1:1},                                         // sport
@@ -140,10 +140,10 @@ const FIT_RIDE={
   19:{2:1,7:1,8:1,9:1,15:1,17:1,19:1,21:1},             // lap
   20:{2:1,3:1,4:1,5:1,7:1,78:1}                         // record
 };
-/* FIT manufacturer number -> the name people know; another maker: no name. */
+/* FIT manufacturer number -> the name people know; another maker: no name. @source S273 */
 const FIT_MAKER={1:'Garmin',23:'Suunto',32:'Wahoo',69:'Stages',70:'Sigma',89:'Tacx',107:'Magene',115:'iGPSPORT',123:'Polar',
   258:'Lezyne',260:'Zwift',265:'Strava',267:'Bryton',289:'Hammerhead',294:'COROS'};
-/* Below this a FIT time counts from when the device was switched on, not from a date. */
+/* Below this a FIT time counts from when the device was switched on, not from a date. @source S273 */
 const FIT_SYSTEM_TIME=0x10000000;
 /* -> null (not FIT) | {fmt, kind, dev, off, legs:[{key, start, timer, ...}], cut}
    off: the device's own offset from UTC in minutes, null when it does not say.

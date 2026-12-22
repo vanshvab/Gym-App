@@ -88,7 +88,7 @@ function trackStep(a,b){
   const h=Math.pow(Math.sin(la),2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.pow(Math.sin(lo),2);
   return 2*TRACK_EARTH*Math.asin(Math.min(1,Math.sqrt(h)));
 }
-/* The words apps put in <type>; a number is what Strava wrote for years. */
+/* The words apps put in <type>; a number is what Strava wrote for years. @source S274 */
 const TRACK_SPORT=[[/e-?bik|ebike/i,'e_biking'],[/virtual.?rid/i,'cycling/virtual_activity'],[/cycl|bik|ride|^1$/i,'cycling'],[/trail.?run/i,'running/trail'],
   [/run|jog|^9$/i,'running'],[/swim|^16$/i,'swimming'],[/hik|^4$/i,'hiking'],[/walk|^10$/i,'walking'],[/snowboard/i,'snowboarding'],[/ski/i,'cross_country_skiing']];
 function trackSport(word){const w=String(word||'').trim();if(!w)return'';const f=TRACK_SPORT.find(x=>x[0].test(w));return f?f[1]:''}

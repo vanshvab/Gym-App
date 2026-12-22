@@ -80,6 +80,8 @@ const ext='<?xml version="1.0"?><gpx creator="Garmin Connect" xmlns:ns3="x"><trk
 const gp=A.gpxActivity(ext).legs[0];
 is([gp.key,gp.recs.map(r=>[r.hr,r.cad,r.pw])],['cycling',[[140,80,200],[141,81,201],[142,82,202]]],'GPX extensions: pulse, cadence and power, whatever their prefix');
 
+is(['1','4','9','10','16','77',''].map(n=>A.gpxActivity(ext.replace('road_biking',n)).legs[0].key),['cycling','hiking','running','walking','swimming','',''],'GPX sports written as numbers, as Strava did; an unknown one is left to the person');
+
 /* ---------- damaged files ---------- */
 const cut=A.fitActivity(new Uint8Array(raw('garmin-edge810-power.fit.gz')).subarray(0,120000)), ca=A.rideParcel([{o:cut}],()=>MAX).acts[0];
 is([cut.cut,ca&&ca.type,ca&&ca.gtype,ca&&ca.date,ca&&ca.dur>40&&ca.dur<78.3,ca&&ca.pw>200],[true,'other',undefined,'2013-08-16',true,true],
