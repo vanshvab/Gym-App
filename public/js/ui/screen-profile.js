@@ -18,6 +18,9 @@ const MECH=()=>{const k=viewOf('me.chart','dur');return ME_CHARTS[k]?k:'dur'};
    or below change height and carried the control away from the finger (Ivan, 13 Dec, Analytics > Gym). */
 const mechS=(k,el)=>{viewSet('me.chart',k);const e=document.getElementById('mechart');
   uiKeep(el,()=>{if(e)e.outerHTML=tr(meChart({noWeight:e.getAttribute('data-nw')==='1'}));else render()})};
+/* The three doors under Friends as pictures (Ivan, 23 Dec: «іконки треба переробити… Зал і стан, дуже погана іконка»):
+   a dumbbell with a plaster, a drop, a weight stack with its pin. public/img/more, one file per theme. */
+const mePic=n=>'<img src="img/more/'+n+'-'+bplTheme()+'.webp" alt="" width="44" height="44">';
 function viewMe(){
   const p=ST.profile,bw=p.bw[0],acc=signedIn()?CL().user:null;
   const name=p.name||(acc&&(acc.name||acc.handle))||tr('Профіль');
@@ -50,10 +53,10 @@ function viewMe(){
        single number of it. A screen with no way in is a screen that is not
        there. */
     /* the list of all activities is Analytics · Overall → «Усі активності» (Ivan, 11 Dec; ia.md 7 №3) */
-    ['person','Зал і стан',inj?'Травм: '+inj:'Що обходити','gymSheet()'],
+    [mePic('gym'),'Зал і стан',inj?'Травм: '+inj:'Що обходити','gymSheet()'],
     /* the cycle, one tap to all of it (Ivan, 14 Dec: "Може є сенс додати в more?"); its own icon, the ring */
     (typeof cycleMoreTile==='function'?cycleMoreTile():null),
-    ['trendUp','Мої межі',lp?t('learn.props',{n:lp}):t('learn.tile'),"go('learn')",lp]
+    [mePic('limits'),'Мої межі',lp?t('learn.props',{n:lp}):t('learn.tile'),"go('learn')",lp]
     /* import and data is the row «Імпорт і експорт» of More · Data below (Ivan, 11 Dec; ia.md 7 №3) */
   ].filter(Boolean);
   h+='<div class="metiles'+(T.length===3?' three':'')+'">'+T.map(([ic,t,sub,fn,n])=>'<button class="metile" onclick="'+fn+'">'+
