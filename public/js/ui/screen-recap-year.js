@@ -21,7 +21,8 @@ const recapYAt=ym=>t(RECAP_AT[recapMi(ym)-1]);
 /* Held against the year before, when that year was recorded (domain/recap-year.js decides). */
 function recapYVs(n,prev,R,f){
   if(prev==null)return'';
-  const y=String(+R.ym-1);return n>prev?t('recap.yMore',{n:f(n-prev),y}):n<prev?t('recap.yLess',{n:f(prev),y}):t('recap.ySame',{y});
+  const y=String(+R.ym-1);if(R.now)return n>prev?t('recap.yMoreNow',{n:f(n-prev),y}):n<prev?t('recap.yLessNow',{n:f(prev),y}):t('recap.ySameNow',{y});
+  return n>prev?t('recap.yMore',{n:f(n-prev),y}):n<prev?t('recap.yLess',{n:f(prev),y}):t('recap.ySame',{y});
 }
 /* a sport's name and hue are its menu's (smoName, sportHue: ui/sport-hue.js holds the one palette) */
 const recapYKName=k=>smoName(k);
@@ -229,10 +230,11 @@ const recapYPlays=()=>viewOf('recap.play','on')!=='off'&&!ntCalm();
 let RECAP_YSTAY='';                       // the screen something was chosen on: it stands until the person moves on
 const recapYHere=()=>RECAP_NOW?RECAP_NOW.ym+':'+RECAP_NOW.R.screens[RECAP_NOW.i]:'', recapYGoes=()=>recapYPlays()&&(!RECAP_YSTAY||RECAP_YSTAY!==recapYHere());
 let RECAP_YT=0, RECAP_YHOLD=0, RECAP_YLEFT=RECAP_Y_MS, RECAP_YAT=0;
-const recapYCanShare=(R,i)=>['yme','yph','yend'].indexOf(R.screens[i])<0;
+/* Every page can be sent but the person's own (weight, sleep, food, photos); the last one has its own Share below. */
+const recapYCanShare=(R,i)=>['yme','yph','yend','wt','sleep','end'].indexOf(R.screens[i])<0;
 function recapYTools(R,i){
-  return'<button type="button" class="rc-x rc-shot" aria-label="'+uiAttr(esc(t('recap.yShot')))+'" onclick="recapYSend(this)"'+(recapYCanShare(R,i)?'':' hidden')+'>'+icon('share',21)+'</button>'+
-    '<button type="button" class="rc-x rc-edit" aria-label="'+uiAttr(esc(t('recap.yPhEdit')))+'" onclick="go(\'recapPhotos\',{ym:\''+R.ym+'\'})"'+(R.screens[i]==='yph'?'':' hidden')+'>'+icon('edit',21)+'</button>'+
+  const shot='<button type="button" class="rc-x rc-shot" aria-label="'+uiAttr(esc(t('recap.yShot')))+'" onclick="recapYSend(this)"'+(recapYCanShare(R,i)?'':' hidden')+'>'+icon('share',21)+'</button>';
+  return!R.year?shot:shot+'<button type="button" class="rc-x rc-edit" aria-label="'+uiAttr(esc(t('recap.yPhEdit')))+'" onclick="go(\'recapPhotos\',{ym:\''+R.ym+'\'})"'+(R.screens[i]==='yph'?'':' hidden')+'>'+icon('edit',21)+'</button>'+
     (ntCalm()?'':'<button type="button" class="rc-x rc-play" aria-label="'+uiAttr(esc(t(recapYGoes()?'recap.pause':'recap.play')))+'" onclick="recapYToggle()">'+icon(recapYGoes()?'pause':'play',21)+'</button>');
 }
 function recapYMark(){
@@ -250,7 +252,7 @@ function recapYClock(on){
 }
 /* called while the page is being drawn: the clock starts once the story is on it */
 function recapYStarted(){clearTimeout(RECAP_YT);setTimeout(()=>{recapYClock();recapYThumbs();recapYStripTo(document.querySelector('#view .rc-main'))},0)}
-function recapYMoved(root,R,i){const b=root.querySelector('.rc-shot');if(b)b.hidden=!recapYCanShare(R,i);const e=root.querySelector('.rc-edit');if(e)e.hidden=R.screens[i]!=='yph';RECAP_YSTAY='';recapYClock();recapYThumbs();recapYStripTo(root.querySelector('.rc-main'))}
+function recapYMoved(root,R,i){const b=root.querySelector('.rc-shot');if(b)b.hidden=!recapYCanShare(R,i);const e=root.querySelector('.rc-edit');if(e)e.hidden=R.screens[i]!=='yph';if(!R.year)return;RECAP_YSTAY='';recapYClock();recapYThumbs();recapYStripTo(root.querySelector('.rc-main'))}
 function recapYToggle(){const go=!recapYGoes();RECAP_YSTAY='';viewSet('recap.play',go?'on':'off');recapYClock()}
 const RECAP_Y_HOLD=250;                    // a finger down longer than this holds the story, a shorter one is a tap
 if(typeof document!=='undefined'&&document.addEventListener){
@@ -271,7 +273,7 @@ function recapYCard(){
     '<button type="button" class="rchide" aria-label="'+uiAttr(esc(t('recap.yCardClose')))+'" onclick="recapHide(\''+y+'\')">'+icon('close',18)+'</button></div>';
 }
 function recapYRows(Y){
-  return uiList(Y.map(y=>{const R=recapYear(y);return uiRow({raw:true,label:esc(recapTitle(y)),end:R.days?'<span class="k-value">'+esc(t('recap.yDaysRow',{n:R.days.n}))+'</span>':'',onclick:"recapOpen('"+y+"')",chev:true})}),t('recap.yYears'));
+  return uiList(Y.map(y=>{const R=recapYear(y);return uiRow({raw:true,label:esc(recapTitle(y)),sub:R.now?esc(t('recap.nowSub',{d:recapYDate(y+'-'+RECAP_Y_OPEN)})):'',end:R.days?'<span class="k-value">'+esc(t('recap.yDaysRow',{n:R.days.n}))+'</span>':'',onclick:"recapOpen('"+y+"')",chev:true})}),t('recap.yYears'));
 }
 
 /* ---------- a screen as a picture ----------
@@ -285,7 +287,7 @@ async function recapYShot(R,i){
   host.className='rcs rc-host';host.setAttribute('data-a',recapArea(R,i));host.setAttribute('aria-hidden','true');host.inert=true;
   host.innerHTML='<div class="rc-main">'+tr(recapInner(R,i))+'</div>';document.body.appendChild(host);
   try{
-    await recapYFigsIn(host);
+    await recapYFigsIn(host);await recapYImgsIn(host);
     const cv=document.createElement('canvas');cv.width=RECAP_SHOT_W*SHARE_SCALE;cv.height=RECAP_SHOT_H*SHARE_SCALE;
     const c=cv.getContext('2d');c.scale(SHARE_SCALE,SHARE_SCALE);
     const col=shareColors(), L={left:0,right:RECAP_SHOT_W+1,top:0,bottom:RECAP_SHOT_H+1,over:[],cut:[],boxes:[]};
@@ -304,6 +306,7 @@ async function recapYPaint(c,host,L){
     const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden'||+s.opacity===0||e.classList.contains('vh'))return;
     const r=e.getBoundingClientRect(), x=r.left-o.left, y=r.top-o.top;
     c.globalAlpha=+s.opacity||1;
+    if(e.localName==='img'){const W=e.naturalWidth,H=e.naturalHeight;if(W&&r.width){const px=parseFloat(s.paddingTop)||0, k=Math.min((r.width-2*px)/W,(r.height-2*px)/H);c.imageSmoothingQuality='high';c.drawImage(e,x+(r.width-W*k)/2,y+(r.height-H*k)/2,W*k,H*k)}c.globalAlpha=1;return}
     if(e.localName==='svg'){(e.classList.contains('bplmap')?figs:svgs).push({e,x,y,w:r.width,h:r.height});return}
     if(e.classList.contains('bpl')){figs.push({e,x,y,w:r.width,h:r.height,q:parseFloat(getComputedStyle(e.parentNode).borderTopLeftRadius)||0});return}
     if(s.backgroundColor!=='rgba(0, 0, 0, 0)'&&r.width&&r.height){c.fillStyle=s.backgroundColor;const q=s.borderTopLeftRadius, rad=parseFloat(q)||0;shareRound(c,x,y,r.width,r.height,Math.min(q.indexOf('%')>0?rad/100*r.width:rad,r.width/2,r.height/2));c.fill()}
@@ -318,6 +321,8 @@ async function recapYPaint(c,host,L){
 async function recapYFigsIn(host){
   for(let i=0;i<200&&host.querySelector('[data-bpl]')&&Object.keys(BPL_FILE).some(k=>BPL_FILE[k]===1);i++)await new Promise(r=>setTimeout(r,50));
 }
+/* … and for its pictures: an object, a sport's figure. */
+const recapYImgsIn=host=>Promise.all([].map.call(host.querySelectorAll('img'),im=>im.decode?im.decode().catch(()=>{}):0));
 const RECAP_YIMG={};
 function recapYImg(url){return RECAP_YIMG[url]||(RECAP_YIMG[url]=new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>{delete RECAP_YIMG[url];res(null)};im.src=url}))}
 /* The two bodies: every piece is a part of a sheet, laid straight on the canvas. A piece is a
@@ -372,13 +377,13 @@ async function recapYFiles(R,list){
 /* Handed to the phone's own sheet; where it takes no files they are downloaded. Returns what happened. */
 async function recapYGive(files,title){
   if(navigator.share&&navigator.canShare&&navigator.canShare({files})){
-    try{await navigator.share({files,title});return'shared'}catch(e){if(e&&e.name==='AbortError')return'cancelled'}
+    try{await navigator.share({files,title});return'shared'}catch(e){if(e&&e.name==='AbortError')return'cancelled';if(shareAgain({files,title},e))return'ready'}
   }
   files.forEach(f=>{const u=URL.createObjectURL(f), a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>{try{URL.revokeObjectURL(u)}catch(e){}},4000)});
   return'saved';
 }
 async function recapYSend(btn){
-  const N=RECAP_NOW;if(!N||!N.R.year||!recapYCanShare(N.R,N.i))return;
+  const N=RECAP_NOW;if(!N||!recapYCanShare(N.R,N.i))return;
   clearTimeout(RECAP_YT);RECAP_YT=0;RECAP_YHOLD=0;
   await uiBusy(btn,async()=>{if(await recapYGive(await recapYFiles(N.R,[N.i]),recapTitle(N.ym))==='saved')toast(t('share.saved'),{kind:'ok'})});
   recapYClock();
@@ -401,7 +406,7 @@ function recapYPoster(R,on,fmt){
   if(on.indexOf('sleep')>=0&&M.sleep)priv.push([recapHm(M.sleep.avg),t('recap.shSl')]);
   if(on.indexOf('food')>=0&&M.food)priv.push([recapN(M.food.kcal,0),t('recap.shKc')]);
   const days=R.range.months.map(ym=>{const r=monthRange(ym), a=[];for(let i=0;i<r.days;i++){const d=addDays(r.from,i);a.push(d>R.range.to?null:R.days&&R.days.on[d]?1:0)}return a});
-  return{kind:'year',fmt,title:'my-year-'+R.ym,num:R.ym,lab:R.days?t('recap.yDays',{n:R.days.n}):'',since:recapYSince(R),days,items:it.slice(0,Math.max(1,(fmt==='square'?3:5)-priv.length)).concat(priv),
+  return{kind:'year',fmt,title:'my-year-'+R.ym,num:R.ym,lab:!R.days?'':R.now&&!R.range.part?t('recap.yDaysNow',{n:R.days.n,d:recapYDate(R.range.to)}):t('recap.yDays',{n:R.days.n}),since:recapYSince(R),days,items:it.slice(0,Math.max(1,(fmt==='square'?3:5)-priv.length)).concat(priv),
     text:t('recap.shYText',{y:R.ym})+'\nhttps://'+SHARE_CP_LINK};
 }
 let RECAP_YPREV=null;                      // the poster last drawn: {y, url}

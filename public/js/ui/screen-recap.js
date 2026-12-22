@@ -30,7 +30,7 @@ const recapName=ym=>t(RECAP_M[recapMi(ym)-1]);
 /* inside a sentence: English keeps its capital, Ukrainian does not */
 const recapLow=ym=>LANGUAGE()==='uk'?recapName(ym).toLowerCase():recapName(ym);
 const recapIn=ym=>t(RECAP_IN[recapMi(ym)-1]);
-const recapTitle=ym=>recapYOk(ym)?t('recap.yTitle',{y:ym}):t('recap.title',{m:recapName(ym),y:recapY(ym)});
+const recapTitle=ym=>recapYOk(ym)?t(recapYGoing(ym)?'recap.yTitleNow':'recap.yTitle',{y:ym}):t(recapGoing(ym)?'recap.titleNow':'recap.title',{m:recapName(ym),y:recapY(ym)});
 const recapN=(x,d)=>fmtNum(x,{maximumFractionDigits:d==null?1:d});
 const recapSigned=x=>(x>0?'+':x<0?'−':'')+recapN(Math.abs(x),1);
 const recapHm=m=>Math.floor(m/60)+':'+recapP2(m%60);
@@ -74,8 +74,8 @@ function rcCols(list,fn){
     return rcTile({x:rcColX(i,n),y:'calc((100% - 8px)*'+(1-o.s).toFixed(4)+')',w:rcColW(n),h,c:o.c})}).join('');
 }
 function rcAxis(n){
-  const m=15;
-  return'<div class="rc-axis"><span class="s">1</span><span class="m" style="left:'+((m-.5)/n*100).toFixed(2)+'%">'+m+'</span><span class="e">'+n+'</span></div>';
+  const m=15;                               // a month a few days old has no middle to mark
+  return'<div class="rc-axis"><span class="s">1</span>'+(n<20?'':'<span class="m" style="left:'+((m-.5)/n*100).toFixed(2)+'%">'+m+'</span>')+'<span class="e">'+n+'</span></div>';
 }
 const rcKey=rows=>'<div class="rc-key">'+rows.map(r=>'<span><i class="'+r[0]+'"></i>'+esc(r[1])+'</span>').join('')+'</div>';
 /* The weekday heads, Monday first, short, in the language. */
@@ -97,7 +97,7 @@ gym(R){
 },
 rec(R){
   const x=R.rec, N=R.range.days, unit=Math.min(1,x.n*30/200)/x.n;
-  const at=R.days.map(d=>({c:x.dates.filter(z=>z<=d.date).length,on:x.dates.indexOf(d.date)>=0}));
+  const at=R.days.slice(0,N).map(d=>({c:x.dates.filter(z=>z<=d.date).length,on:x.dates.indexOf(d.date)>=0}));
   return{area:'train',num:recapN(x.n,0),h:recapLab('recap.rec',{n:x.n}),p:recapVs(x.n,x.prev,R.ym),a:t('recap.aRec',{n:x.n}),kind:'cols',
     stage:'<div class="rc-plot">'+rcCols(at,d=>({s:d.c*unit,c:d.on?'on':'dim'}))+
       at.map((d,i)=>d.on?'<span class="rc-lab" style="left:'+((i+.5)/N*100).toFixed(2)+'%;bottom:calc(8px + (100% - 8px)*'+(d.c*unit).toFixed(4)+' + 4px)">'+d.c+'</span>':'').join('')+'</div>'+rcAxis(N),
@@ -137,7 +137,7 @@ sleep(R){
   const s=R.sleep, N=R.range.days, by={};s.nights.forEach(x=>{by[x.date]=x.v});
   const top=Math.max.apply(null,s.nights.map(x=>x.v)), h=READ_SLEEP_SHORT/60;
   return{area:'health',num:recapHm(s.avg),mid:true,h:t('recap.sleep'),p:s.prev==null?'':t('recap.was',{v:recapHm(s.prev),m:recapIn(ymPrev(R.ym))}),a:t('recap.aSleep',{h}),kind:'cols',
-    stage:'<div class="rc-plot">'+rcCols(R.days.map(d=>by[d.date]),v=>v==null?null:{s:v/top,c:v<READ_SLEEP_SHORT?'warn':'part'})+
+    stage:'<div class="rc-plot">'+rcCols(R.days.slice(0,N).map(d=>by[d.date]),v=>v==null?null:{s:v/top,c:v<READ_SLEEP_SHORT?'warn':'part'})+
       (READ_SLEEP_SHORT<top?'<span class="rc-line" style="bottom:calc(8px + (100% - 8px)*'+(READ_SLEEP_SHORT/top).toFixed(4)+')"></span>':'')+'</div>'+rcAxis(N),
     bot:s.short?rcKey([['warn',t('recap.short',{n:s.short,h})]]).replace('rc-key','rc-key big'):''};
 },
@@ -207,7 +207,7 @@ function recapOpen(ym){RECAP_YSTAY='';viewSet('recap.at',ym+':');go('recap',{ym}
 function recapInner(R,i){
   const n=R.screens.length, S=RECAP_SCREENS[R.screens[i]](R);
   return'<div class="rc-in rc-text" aria-live="polite"><p class="vh">'+esc(t('recap.step',{n:i+1,of:n}))+'</p>'+
-      (S.bare?'<h2 class="vh">'+esc(S.h)+'</h2>':'<b class="rc-num'+(S.mid?' mid':'')+(S.word?' word':'')+'">'+esc(S.num)+(S.unit?'<small>'+esc(S.unit)+'</small>':'')+'</b><h2>'+esc(S.h)+'</h2>'+(S.p?'<p>'+esc(S.p)+'</p>':''))+'</div>'+(S.top?'<div class="rc-sw">'+S.top+'</div>':'')+
+      (S.bare?'<h2 class="vh">'+esc(S.h)+'</h2>':'<b class="rc-num'+(S.mid?' mid':'')+(S.word?' word':'')+'">'+esc(S.num)+(S.unit?'<small>'+esc(S.unit)+'</small>':'')+'</b><h2'+(S.hue?' style="color:'+S.hue+'"':'')+'>'+esc(S.h)+'</h2>'+(S.p?'<p>'+esc(S.p)+'</p>':''))+'</div>'+(S.top?'<div class="rc-sw">'+S.top+'</div>':'')+
     '<div class="rc-stage '+S.kind+'"'+(S.a?' role="img" aria-label="'+uiAttr(esc(S.a))+'"':'')+'>'+S.stage+'</div>'+
     '<div class="rc-in rc-bot">'+(S.bot||'')+'</div>';
 }
@@ -222,7 +222,7 @@ function viewRecap(p){
   return'<div class="rcs" data-a="'+recapArea(R,i)+'" role="group" aria-label="'+uiAttr(esc(recapTitle(ym)))+'">'+
     '<button type="button" class="rc-tap l" aria-label="'+uiAttr(esc(t('recap.back')))+'" onclick="recapStep(-1)"'+(i?'':' disabled')+'></button>'+
     '<button type="button" class="rc-tap r" aria-label="'+uiAttr(esc(t('recap.next')))+'" onclick="recapStep(1)"'+(i<R.screens.length-1?'':' disabled')+'></button>'+
-    '<div class="rc-top"><div class="rc-seg" aria-hidden="true">'+recapSegs(R,i)+'</div><div class="rc-hd"><span>'+esc(recapTitle(ym))+'</span>'+(R.year?recapYTools(R,i):'')+
+    '<div class="rc-top"><div class="rc-seg" aria-hidden="true">'+recapSegs(R,i)+'</div><div class="rc-hd"><span>'+esc(recapTitle(ym))+'</span>'+recapYTools(R,i)+
       '<button type="button" class="rc-x" data-back="1" aria-label="'+uiAttr(esc(t('recap.close')))+'" onclick="navBack()">'+icon('close',22)+'</button></div></div>'+
     '<div class="rc-main">'+recapInner(R,i)+'</div></div>';
 }
@@ -261,7 +261,7 @@ function recapShow(root,i,d){
   main.innerHTML=recapHtml(N,i);
   root.setAttribute('data-a',recapArea(N.R,i));
   root.querySelector('.rc-seg').innerHTML=recapSegs(N.R,i);
-  if(N.R.year)recapYMoved(root,N.R,i);
+  recapYMoved(root,N.R,i);
   root.querySelector('.rc-tap.l').disabled=i===0;
   root.querySelector('.rc-tap.r').disabled=i===N.R.screens.length-1;
   try{hydratePhotos()}catch(e){}
@@ -333,7 +333,7 @@ function viewRecapList(){
   const Y=recapYears();
   return uiScreen({title:t('recap.all'),body:ys.length||Y.length?uiStack.apply(null,(Y.length?[recapYRows(Y)]:[]).concat(ys.map(y=>uiList(by[y].map(ym=>{
       const r=monthRange(ym), n=statsTotals(r.from,r.to).workouts, a=recapActs(r.from,r.to);
-      return uiRow({raw:true,label:esc(recapName(ym)),sub:a.length?esc(recapSportsText(a)):'',end:n?'<span class="k-value">'+esc(t('recap.rowGym',{n}))+'</span>':'',onclick:"recapOpen('"+ym+"')",chev:true})}),y))))
+      return uiRow({raw:true,label:esc(recapGoing(ym)?recapTitle(ym):recapName(ym)),sub:esc(recapGoing(ym)?t('recap.nowSub',{d:recapDay(ymNext(ym),1)}):a.length?recapSportsText(a):''),end:n?'<span class="k-value">'+esc(t('recap.rowGym',{n}))+'</span>':'',onclick:"recapOpen('"+ym+"')",chev:true})}),y))))
     :'<p class="k-sub">'+esc(t('recap.none'))+'</p>'});
 }
 

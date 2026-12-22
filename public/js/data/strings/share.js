@@ -20,6 +20,7 @@ strings('share',{
   'kind.photo':['Photo','Фото'],
   'kind.best': ['Best','Рекорд'],
   'kind.fact': ['Fun fact','Цікавий факт'],
+  ready:      ['The picture is ready','Картинка готова'],
   format:     ['Format','Формат'],
   'fmt.story': ['Story 9:16','Сторіс 9:16'],
   'fmt.post':  ['Post 4:5','Допис 4:5'],

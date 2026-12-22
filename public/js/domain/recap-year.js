@@ -198,15 +198,18 @@ function recapYPick(y,ym,id){const c=recapYChosen(y);recapEdit(y,{ph:Object.assi
 function recapYear(y){
   if(!recapYOk(y)||y>today().slice(0,4))return null;
   return stMemo('recapYear',[y,today()],()=>{
-    const r=recapYRange(y), days=recapYDays(r), lifted=recapYLifted(r), rec=recapYRecords(r);
-    const out={ym:y,year:true,range:r,days,lifted,lift:recapYLift(r),rec,mus:recapYMuscles(r),hour:recapYHour(r),sport:recapYSport(r),num:recapYNumbers(r,rec),me:recapYPrivate(r),ph:recapYPicks(r),shots:recapYShots(r).length,screens:[]};
+    const r=recapYRange(y), F={id:y,from:r.from,to:r.to}, mv=recapMoves(F), days=recapYDays(r), lifted=recapYLifted(r), rec=recapYRecords(r);
+    const out={ym:y,year:true,now:recapYGoing(y),range:r,things:recapThings(F),far:mv.far,sports:mv.sports,days,lifted,lift:recapYLift(r),rec,mus:recapYMuscles(r),hour:recapYHour(r),sport:recapYSport(r),num:recapYNumbers(r,rec),me:recapYPrivate(r),ph:recapYPicks(r),shots:recapYShots(r).length,screens:[]};
     if(days)out.screens.push('ydays');
     if(lifted)out.screens.push('yvol');
+    if(out.things)out.screens.push('things');
     if(out.lift)out.screens.push('ylift');
     if(rec)out.screens.push('yrec');
     if(out.mus)out.screens.push('ymus');
     if(out.hour)out.screens.push('yhour');
     if(out.sport)out.screens.push('ysport');
+    if(out.far)out.screens.push('far');
+    out.sports.forEach(x=>out.screens.push('sp-'+x.k));
     if(out.num&&out.num.workouts>1)out.screens.push('ynum');
     if(out.me)out.screens.push('yme');
     if(out.ph.length)out.screens.push('yph');
@@ -222,13 +225,14 @@ function recapYHas(y){
     return Object.keys(on).length>=RECAP_Y_MONTHS&&!!recapYear(y).screens.length;
   });
 }
+/* The year still going, before its card may be up: told as «so far» (Ivan, 22 Dec: «Чому за 2025, чи я не бачу 2026»). */
+const recapYGoing=y=>y===today().slice(0,4)&&today().slice(5)<RECAP_Y_OPEN;
 /* Which year's card is up: this one from 28 December, the last one until 14 January. */
 function recapYearNow(){const d=today(), md=d.slice(5), y=+d.slice(0,4);return md>=RECAP_Y_OPEN?String(y):md<=RECAP_Y_SHUT?String(y-1):null}
 function recapYearDue(){const y=recapYearNow();return y&&!recapRec(y).closed&&recapYHas(y)?y:null}
-/* The finished years, and the one now ending once its card may be up. */
+/* Every year with a story, the one still going first: it is told up to today and grows with the days. */
 function recapYears(){
   const first=recapYFirst()||(((ST.food.log||[]).map(e=>e&&e.date).filter(Boolean).sort())[0]), out=[];if(!first)return out;
-  const cur=+today().slice(0,4), last=today().slice(5)>=RECAP_Y_OPEN?cur:cur-1;
-  for(let y=last;y>=+first.slice(0,4)&&y>=2000;y--)if(recapYHas(String(y)))out.push(String(y));
+  for(let y=+today().slice(0,4);y>=+first.slice(0,4)&&y>=2000;y--)if(recapYHas(String(y)))out.push(String(y));
   return out;
 }

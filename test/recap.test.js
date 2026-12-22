@@ -57,7 +57,9 @@ const clone='window.__was=JSON.stringify(ST)', back='ST=JSON.parse(window.__was)
 
   await t('every figure of the month is the one worked out by hand',async()=>{
     const r=await R();
-    is(r.screens,['gym','rec','mus','wt','sleep','end'],'the screens');
+    is(r.screens,['gym','rec','things','mus','sp-run','sp-swim','wt','sleep','end'],'the screens');
+    /* 8 × 62.5 × 10 + 3 × 20 × 8 = 5480 on the 22nd; 8 × 62.5 × 8 + 3 × 22 × 6 = 4396; 4480; 8 × 60 × 8 + 480 = 4320 */
+    is(r.things.map(x=>[x.k,x.kg]),[['day',5480],['month',18676]],'the lifted weight');
     is([r.gym.n,r.gym.prev,r.acts.length],[4,2,3],'workouts, November, other sport');
     is([r.rec.n,r.rec.prev],[2,0],'exercises with a record');
     is(r.rec.dates,['2026-12-08','2026-12-15'],'the days the records came');
@@ -111,14 +113,14 @@ const clone='window.__was=JSON.stringify(ST)', back='ST=JSON.parse(window.__was)
     await with_("delete ST.daily['2026-12-16']",async()=>ok(!(await R()).screens.includes('sleep'),'15 nights of 31 made a sleep screen'));
     await with_("ST.profile.bw=ST.profile.bw.filter(b=>b.date==='2026-12-03')",async()=>ok((await R()).wt===null,'one weigh-in made a weight line'));
     await with_("ST.sessions=ST.sessions.filter(s=>s.date<'2026-12-02')",async()=>ok((await R()).mus===null,'one trained week judged the muscles of a month'));
-    await with_("ST.daily={};ST.profile.bw=[];ST.food.log=[]",async()=>{is((await R()).screens,['gym','rec','mus','end']);await open();
-      is(await ev(()=>document.querySelectorAll('.rc-seg i').length),4,'segments')});
+    await with_("ST.daily={};ST.profile.bw=[];ST.food.log=[]",async()=>{is((await R()).screens,['gym','rec','things','mus','sp-run','sp-swim','end']);await open();
+      is(await ev(()=>document.querySelectorAll('.rc-seg i').length),7,'segments')});
   });
   const BARE="ST.sessions=[];ST.activities=[];ST.daily={};ST.profile.bw=[];ST.food.log=[];";
   await t('a month of food alone tells the food; a month of runs alone counts the runs; an empty month offers nothing',async()=>{
     await with_("ST.sessions=[];ST.activities=[];ST.daily={};ST.profile.bw=[]",async()=>{is((await R()).screens,['wt','end']);
       const s=await show('wt');ok(/2,100/.test(s)&&/calories a day/.test(s)&&!/kg/.test(s),s);ok(!/Add to plan|workout/.test(await show('end')),'a tip or workouts out of nothing')});
-    await with_(BARE+"ST.activities=[{id:'r',date:'2026-12-06',type:'run',dist:5,dur:30}]",async()=>{is((await R()).screens,['gym','end']);
+    await with_(BARE+"ST.activities=[{id:'r',date:'2026-12-06',type:'run',dist:5,dur:30}]",async()=>{is((await R()).screens,['gym','sp-run','end']);
       const s=await show('gym');ok(/^.*1 workout in the month 1.run\./.test(s.replace(/\u00a0/g,' ')),s);is(await ev(()=>document.querySelectorAll('.rc-t.on').length),1,'the run on the calendar')});
     await with_(BARE,async()=>{is([(await R()).screens,await ev(()=>recapDue()),await ev(()=>recapMonths())],[[],null,[]]);
       await ev(()=>{TAB='prog';NAV=[];render()});ok(!await pg.$('.rcopen'),'a card for an empty month');
@@ -134,7 +136,7 @@ const clone='window.__was=JSON.stringify(ST)', back='ST=JSON.parse(window.__was)
     const all=()=>ev(()=>{const r=recapMonth('2026-12');return JSON.stringify(r)+r.screens.map(k=>JSON.stringify(RECAP_SCREENS[k](r)).replace(/bm\d+|dzh\d+/g,'')).join('')+JSON.stringify(recapShareSpec(r,['wt','sleep','food'],'post'))});
     const a=await all();
     await with_("ST.cycle={has:{v:true,at:1},periods:[{id:'p1',from:'2026-12-03',to:'2026-12-07'}],days:[{id:'d1',date:'2026-12-04',flow:2}]}",async()=>is(await all()===a,true,'something moved with the cycle'));
-    const src=['domain/recap.js','ui/screen-recap.js'].map(f=>require('fs').readFileSync(require('path').join(__dirname,'..','public','js',f),'utf8')).join('').replace(/\/\*[\s\S]*?\*\//g,'');
+    const src=['domain/recap.js','ui/screen-recap.js','domain/recap-facts.js','ui/screen-recap-facts.js'].map(f=>require('fs').readFileSync(require('path').join(__dirname,'..','public','js',f),'utf8')).join('').replace(/\/\*[\s\S]*?\*\//g,'');
     ok(!/cycle/i.test(src),'the recap reads the cycle');
   });
 
@@ -176,6 +178,12 @@ const clone='window.__was=JSON.stringify(ST)', back='ST=JSON.parse(window.__was)
     is(await ev(()=>recapMonth('2026-11').tip),null,'November');
   });
 
+  await t('the month still going is told up to today, held against no other, and grows with the days',async()=>{
+    await pg.clock.setSystemTime(new Date('2026-12-09T19:00:00Z'));await with_("ST.sessions=ST.sessions.filter(s=>s.date<='2026-12-09')",async()=>{
+      is(await ev(()=>recapMonths()[0]),'2026-12');const r=await R();is([r.now,r.gym.n,r.gym.prev,r.mus,r.tip,r.range.to],[true,2,null,null,null,'2026-12-09']);
+      const s=await show('gym');ok(s.includes('December 2026 so far')&&!/November/.test(s),s);is(await ev(()=>recapDue()),null)});
+    await pg.clock.setSystemTime(new Date('2027-01-02T09:00:00Z'));
+  });
   await t('the card stands in Statistics for the first week of the month and is put away for good, on the other device too',async()=>{
     const due=async d=>{await pg.clock.setSystemTime(new Date(d+'T09:00:00Z'));return ev(()=>recapDue())};
     is([await due('2027-01-01'),await due('2027-01-07'),await due('2027-01-08')],[YM,YM,null]);await due('2027-01-02');
@@ -196,7 +204,7 @@ const clone='window.__was=JSON.stringify(ST)', back='ST=JSON.parse(window.__was)
     is(await at(),1);await pg.touchscreen.tap(330,500);is(await at(),2);await pg.touchscreen.tap(330,500);is(await at(),3);await pg.touchscreen.tap(40,500);is(await at(),2);
     await pg.waitForTimeout(800);is(await ev(()=>viewOf('recap.at','')),'2026-12:rec');
     await ev(()=>{render()});is(await at(),2,'after a redraw');
-    await ev(()=>recapStep(1));await ev(()=>window.dispatchEvent(new Event('pagehide')));is(await ev(()=>viewOf('recap.at','')),'2026-12:mus','a step just before the app is stopped');
+    await ev(()=>recapStep(1));await ev(()=>window.dispatchEvent(new Event('pagehide')));is(await ev(()=>viewOf('recap.at','')),'2026-12:things','a step just before the app is stopped');
     await open();is(await at(),1,'opened again from the card it starts over');
   });
   await t('X and a swipe down close the story where one was; a short pull does not; a sideways swipe steps',async()=>{
@@ -206,15 +214,16 @@ const clone='window.__was=JSON.stringify(ST)', back='ST=JSON.parse(window.__was)
     for(const how of['x','swipe']){
       await ev(()=>{TAB='prog';NAV=[];viewSet('stats.scope','all');render();window.scrollTo(0,500)});await pg.waitForTimeout(450);const y=await ev(()=>Math.round(scrollY));must(y>=400,'the page is too short');
       await ev(()=>recapOpen('2026-12'));await pg.waitForTimeout(450);
-      if(how==='x')await pg.click('.rc-x');else{await drag(0,50);ok(await pg.$('#view .rcs'),'closed by a short pull');await drag(-120,5);is(await ev(()=>RECAP_NOW.i),1,'sideways');await pg.waitForTimeout(400);await drag(4,200)}
+      if(how==='x')await pg.click('.rc-hd button:last-child');else{await drag(0,50);ok(await pg.$('#view .rcs'),'closed by a short pull');await drag(-120,5);is(await ev(()=>RECAP_NOW.i),1,'sideways');await pg.waitForTimeout(400);await drag(4,200)}
       await pg.waitForTimeout(450);ok(!await pg.$('#view .rcs'),how+' did not close');is(await ev(()=>TAB),'prog');ok(Math.abs(await ev(()=>scrollY)-y)<=4,how+': the page is at '+await ev(()=>scrollY)+', it was at '+y);
     }
   });
   await t('VoiceOver: every screen has its place, its picture in words and named buttons; the ends do not step past',async()=>{
-    for(const k of['gym','rec','mus','wt','sleep','end']){await show(k);
+    for(const k of['gym','rec','things','mus','sp-run','sp-swim','wt','sleep','end']){await show(k);
+      is(await ev(()=>document.querySelector('.rc-shot').hidden),['wt','sleep','end'].includes(k),k+': Share');
       const a=await ev(()=>({step:document.querySelector('.rc-text .vh').textContent,img:(document.querySelector('.rc-stage[role=img]')||{getAttribute:()=>null}).getAttribute('aria-label'),
         no:[...document.querySelectorAll('.rcs button')].filter(b=>!(b.getAttribute('aria-label')||b.innerText).trim()).length,l:document.querySelector('.rc-tap.l').disabled,r:document.querySelector('.rc-tap.r').disabled}));
-      ok(/^Screen \d of 6$/.test(a.step),a.step);ok(a.img||k==='end',k+' has no words for its picture');is(a.no,0,k+' buttons without a name');is([a.l,a.r],[k==='gym',k==='end'],k)}
+      ok(/^Screen \d of 9$/.test(a.step),a.step);ok(a.img||k==='end',k+' has no words for its picture');is(a.no,0,k+' buttons without a name');is([a.l,a.r],[k==='gym',k==='end'],k)}
   });
   await t('with reduce-motion the screens change and nothing moves; without it the same 31 tiles travel',async()=>{
     const run=async()=>{await open();await pg.waitForTimeout(500);return ev(()=>{recapStep(1);return[...document.querySelectorAll('.rcs .rc-t')].filter(e=>e.getAnimations().some(a=>a instanceof Animation&&!(a instanceof CSSTransition))).length})};

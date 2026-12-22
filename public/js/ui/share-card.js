@@ -196,6 +196,14 @@ function shareFree(){
   if(SHARE_URL){try{URL.revokeObjectURL(SHARE_URL)}catch(e){}SHARE_URL=null}
 }
 function shareClose(){shareFree();closeSheet()}
+/* A phone opens its share sheet only for a moment after a tap. When drawing the picture took longer, it refuses
+   (NotAllowedError) and nothing happened at all — Ivan, 22 Dec: «Я не можу поділитися». The picture is ready by then, so
+   one more tap sends it. True when that is what happened. */
+function shareAgain(o,e){
+  if(!e||e.name!=='NotAllowedError')return false;
+  toast(t('share.ready'),{kind:'info',icon:'share',action:{label:t('share.send'),fn:function(){navigator.share(o).catch(function(){})}}});
+  return true;
+}
 /* Send it. iOS shares the file itself; a browser without that saves it. */
 async function shareSend(spec){
   const blob=await shareBlob(spec), name=shareName(spec);
@@ -204,7 +212,7 @@ async function shareSend(spec){
     /* A card that carries words of its own (the week card: the result and the link) sends them with the picture. */
     const o={files:[file],title:spec.title||'OVERHUMAN'};if(spec.text)o.text=spec.text;
     try{await navigator.share(o);return'shared'}
-    catch(e){if(e&&e.name==='AbortError')return'cancelled'}
+    catch(e){if(e&&e.name==='AbortError')return'cancelled';if(shareAgain(o,e))return'ready'}
   }
   const url=URL.createObjectURL(blob), a=document.createElement('a');
   a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();

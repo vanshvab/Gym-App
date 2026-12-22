@@ -227,6 +227,8 @@ ai          public/js/ui/screen-recap.js
 ai          public/js/ui/screen-recap-year.js
 ai          public/js/domain/recap.js
 ai          public/js/domain/recap-year.js
+ai          public/js/domain/recap-facts.js
+ai          public/js/ui/screen-recap-facts.js
 ai          public/js/domain/coach.js
 ai          public/js/domain/weekly.js
 ai          worker/ai-coach.js
@@ -253,6 +255,7 @@ body        public/js/ui/share-card.js
 body        public/js/ui/share-art.js
 body        public/js/domain/share-things.js
 body        public/img/things/**
+ai          public/img/places/**
 body        public/img/body/**
 body        public/js/ui/body-figure.js
 body        scripts/things-import.js

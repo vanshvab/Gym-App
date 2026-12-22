@@ -19,15 +19,18 @@
 
    Layer rule: files under domain/ never touch the DOM. Nothing is written except in recapEdit and what calls it.
 
-     recapMonth(ym)     everything the story of a finished month says, `screens` naming the ones to draw
-     recapHas(ym)       is there anything to tell about it (a finished month with at least one screen)
-     recapMonths()      the finished months that have a story, newest first
+     recapMonth(ym)     everything the story of a month says, `screens` naming the ones to draw; the month still going
+                        is told up to today, `now` true, and is held against no other (Ivan, 22 Dec)
+     recapHas(ym)       is there anything to tell about it
+     recapMonths()      the months that have a story, newest first, the one still going included
      recapDue()         the month just ended while its card is up, or null
      recapClose(ym)     the card is put away; a value with its time, so it syncs
      recapTipApply(ym)  the tip into the plan, by the weekly report's own way in; recapTipUndo puts it back */
 
 /* The first days of a month in which the card for the month just ended is offered. @source S250 */
 const RECAP_CARD_DAYS=7;
+/* The month still going: its muscles are judged from this many days on. @source S287 */
+const RECAP_NOW_DAYS=14;
 
 function recapRec(ym){const r=ST.recap&&ST.recap[ym];return r&&typeof r==='object'?r:{}}
 function recapEdit(ym,ch){
@@ -36,6 +39,9 @@ function recapEdit(ym,ch){
   save();
 }
 const recapDone=ym=>ymOk(ym)&&monthRange(ym).to<today();
+const recapGoing=ym=>ymOk(ym)&&ym===ymOf(today());
+/* The month as far as it has gone: all of it, or up to today. */
+function recapRange(ym){const r=monthRange(ym);return recapGoing(ym)?Object.assign({},r,{to:today(),days:+today().slice(8,10)}):r}
 const recapActs=(from,to)=>actsIn(from,addDays(to,1)).filter(a=>a.type!=='strength');
 
 /* Did the log cover the whole month before? Held against a month that was only partly recorded, "more than in
@@ -80,10 +86,11 @@ function recapHeld(ss){
 }
 /* Sets a week per muscle against MEV and MRV, as the weekly report counts «in range». */
 function recapMuscles(r){
-  const ss=statsSessions(r.from,r.to), on={};
+  const ss=statsSessions(r.from,r.to), on={}, weeks=r.days/7;
+  if(recapGoing(r.ym)&&r.days<RECAP_NOW_DAYS)return null;
   ss.forEach(s=>{if(sessionCounted(s))on[weekStart(s.date)]=1});
-  if(Object.keys(on).length<monthWeeks(r.ym)*CMP_MEAN_COVER)return null;
-  const D=distSets(ss,monthWeeks(r.ym)), wk=D.dir, held=recapHeld(ss);
+  if(Object.keys(on).length<weeks*CMP_MEAN_COVER)return null;
+  const D=distSets(ss,weeks), wk=D.dir, held=recapHeld(ss);
   const all=weeklyVolume(ss,null).map(x=>Object.assign({},x,{v:wk[x.m]||0}));
   if(!all.length)return null;
   return{all,dist:D,before:recapPrevWhole(r)?distSets(statsSessions(r.prev.from,r.prev.to),monthWeeks(r.prev.ym)).dir:null,
@@ -151,23 +158,26 @@ function recapTipUndo(ym){
 }
 
 function recapMonth(ym){
-  if(!recapDone(ym))return null;
-  const r=monthRange(ym), sum=monthSummary(ym), n=sum.cur.workouts, acts=recapActs(r.from,r.to), whole=recapPrevWhole(r);
-  const out={ym,range:r,sum,acts,days:monthDays(ym),screens:[],
+  const now=recapGoing(ym);if(!now&&!recapDone(ym))return null;
+  const r=recapRange(ym), sum=monthSummary(ym), n=sum.cur.workouts, acts=recapActs(r.from,r.to), whole=!now&&recapPrevWhole(r), F={id:ym,from:r.from,to:r.to}, mv=recapMoves(F);
+  const out={ym,now,range:r,things:recapThings(F),far:mv.far,sports:mv.sports,sum,acts,days:monthDays(ym),screens:[],
     gym:n||acts.length?{n,prev:n&&whole&&sum.prev?sum.prev.workouts:null}:null,
     rec:n?recapRecords(r,whole):null,mus:n?recapMuscles(r):null,wt:recapWeight(r),food:recapFood(r),sleep:recapSleep(r)};
   out.tip=recapTip(r,out.mus,n);
   if(out.gym)out.screens.push('gym');
   if(out.rec)out.screens.push('rec');
+  if(out.things)out.screens.push('things');
   if(out.mus)out.screens.push('mus');
+  if(out.far)out.screens.push('far');
+  out.sports.forEach(x=>out.screens.push('sp-'+x.k));
   if(out.wt||out.food)out.screens.push('wt');
   if(out.sleep)out.screens.push('sleep');
   if(out.screens.length)out.screens.push('end');            // the tip, or without one the way to the numbers and the picture
   return out;
 }
 function recapHas(ym){
-  if(!recapDone(ym))return false;
-  const r=monthRange(ym);
+  if(!recapDone(ym)&&!recapGoing(ym))return false;
+  const r=recapRange(ym);
   return statsTotals(r.from,r.to).workouts>0||recapActs(r.from,r.to).length>0||!!weeklyFood(r.from,r.to)||!!recapSleep(r)||!!recapWeight(r);
 }
 function recapMonths(){
@@ -176,7 +186,7 @@ function recapMonths(){
     (ST.sessions||[]).forEach(s=>see(s&&s.date));acts().forEach(a=>see(a&&a.date));(ST.food.log||[]).forEach(e=>see(e&&e.date));
     (ST.profile.bw||[]).forEach(b=>see(b&&b.date));see(dailyDates()[0]);
     const out=[];if(!first)return out;
-    for(let ym=ymPrev(ymOf(today()));ym>=ymOf(first);ym=ymPrev(ym))if(recapHas(ym))out.push(ym);
+    for(let ym=ymOf(today());ym>=ymOf(first);ym=ymPrev(ym))if(recapHas(ym))out.push(ym);
     return out;
   });
 }

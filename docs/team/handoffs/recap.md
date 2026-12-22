@@ -28,3 +28,15 @@ Open
 - Never shared: `recapYCanShare` refuses it and the poster does not know it. Only for a person known to be 18 or older; an unknown age counts as not.
 
 - The label of the best month in `yvol` never breaks into two lines.
+
+## The year so far, things, distances, a page per sport (22 Dec)
+
+- The year and the month still going have their recap at once (`recapYGoing`, `recapGoing`): told up to today, named «so far», the year held against last year up to the same day, the month against nothing. The full year is ready on 28 December, a month on the 1st. The cards are as before.
+- Files: `domain/recap-facts.js` (what is said), `ui/screen-recap-facts.js` (its pages: `things`, `far`, `sp-<sport>`), pictures of places in `img/places/` (drawn for us, cut out, 800 px at most). Sources S280 to S287.
+- Things: a whole count of up to 12 within 5% of the truth, drawn that many times. The object is worked out from the period's name, is not the one of the period before, and is not repeated in one recap. Only objects with a picture: `b747`, `mriya` and `saturnv` have none.
+- Distances: one picture of the place at the end; how many times is in the words; a part of a way (Earth, Moon) has a thin line. Straight lines, and the page says so. It never says the person was there.
+- Share: every page of a month and a year but the private ones and the last, which has its own. When the phone refuses the share sheet because drawing took too long after the tap, the picture is kept and one more tap sends it (`shareAgain`). Not reproduced on a real iPhone.
+
+Open
+- A test on a real iPhone of Share from the installed app.
+- Gibraltar and the English Channel share one picture; Oslo is always the start, so it has none.

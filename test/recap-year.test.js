@@ -39,7 +39,11 @@ function rySeed(){
   ST.daily={};for(let i=0;i<40;i++)ST.daily[addDays('2026-11-01',i)]={sleep:{total:i<5?300:420}};
   delete ST.recap;ST.profile.born=1990;ST.cycle={has:{v:false}};
 }`;
-const ALL=['ydays','yvol','ylift','yrec','ymus','yhour','ysport','ynum','yme','yend'];
+/* The things: 58 275 kg in the year, December's 5 200, a week never more than its one workout, so the day alone:
+   30 × 40 + 400 + 1000 = 2 600; with 2025's 1 500 all time is 59 775. The sports, most time first: run 180 min, bike 100,
+   swim 40, yoga 30. 30 km is over one half marathon (21.1) and under half as much again; 1.5 km is 30 lengths of 50 m;
+   40 km by bike is near nothing in the list. All time 76.5 km, London to Brighton is 76. */
+const ALL=['ydays','yvol','things','ylift','yrec','ymus','yhour','ysport','far','sp-run','sp-bike','sp-swim','sp-yoga','ynum','yme','yend'];
 
 (async()=>{
   const P=await boot({lang:'en',seed:'lifter',clockRun:'2027-01-02T09:00:00Z',state:SEED+';window.ryS=ryS;rySeed()',
@@ -86,7 +90,7 @@ const ALL=['ydays','yvol','ylift','yrec','ymus','yhour','ysport','ynum','yme','y
   await t('what has too little behind it has no screen, and one month is not a year',async()=>{
     await with_("ST.sessions=[];ST.activities=[];ST.profile.bw=[];ST.daily={}",async()=>is([(await Y()).screens,await ev(()=>recapYHas('2026'))],[['yme','yend'],false]));
     await with_("ST.sessions=ST.sessions.filter(s=>s.date>='2026-12-01');ST.activities=[];ST.food.log=[]",async()=>is(await ev(()=>[recapYHas('2026'),recapYearDue(),recapYears()]),[false,null,[]]));
-    await with_("ST.activities=[]",async()=>ok(!(await Y()).screens.includes('ysport')));
+    await with_("ST.activities=[]",async()=>ok(!(await Y()).screens.some(k=>/^sp-|^far$|^ysport$/.test(k))));
     await with_("ST.sessions.forEach(s=>s.entries.forEach(e=>e.sets.forEach(x=>{x.w=20})))",async()=>{const s=(await Y()).screens;ok(!s.includes('yrec')&&!s.includes('ylift'),s.join())});
   });
   await t('the usual hour is told only from real starts: noon, midnight, a photo and another day’s clock are none',async()=>{
@@ -104,14 +108,14 @@ const ALL=['ydays','yvol','ylift','yrec','ymus','yhour','ysport','ynum','yme','y
     const all=()=>ev(()=>{const r=recapYear('2026');return JSON.stringify(r)+r.screens.filter(k=>k!=='yend').map(k=>JSON.stringify(RECAP_SCREENS[k](r)).replace(/bm\d+|dzh\d+/g,'')).join('')+JSON.stringify(recapYPoster(r,['wt','sleep','food'],'post'))});
     const a=await all();
     await with_("ST.cycle={has:{v:true,at:1},periods:[{id:'p1',from:'2026-12-03',to:'2026-12-07'}],days:[{id:'d1',date:'2026-12-04',flow:2}]}",async()=>is(await all()===a,true,'something moved'));
-    const src=['domain/recap-year.js','ui/screen-recap-year.js'].map(f=>require('fs').readFileSync(require('path').join(__dirname,'..','public','js',f),'utf8')).join('').replace(/\/\*[\s\S]*?\*\//g,'');
+    const src=['domain/recap-year.js','ui/screen-recap-year.js','domain/recap-facts.js','ui/screen-recap-facts.js'].map(f=>require('fs').readFileSync(require('path').join(__dirname,'..','public','js',f),'utf8')).join('').replace(/\/\*[\s\S]*?\*\//g,'');
     ok(!/cycle/i.test(src),'the year reads the cycle');
   });
 
   await t('the screen with weight, sleep and food has no Share and is in no set of pictures; every other one has it',async()=>{
     for(const k of ALL){await show(k);is(await ev(()=>!document.querySelector('.rc-shot').hidden),k!=='yme'&&k!=='yend',k)}
     await show('yme');
-    is(await ev(async()=>{let n=0;const was=recapYGive;recapYGive=async f=>{n+=f.length;return'cancelled'};try{await recapYSend(document.querySelector('.rc-shot'));const one=n;await recapYSaveAll(document.querySelector('.rc-shot'),'2026');return[one,n]}finally{recapYGive=was}}),[0,8]);
+    is(await ev(async()=>{let n=0;const was=recapYGive;recapYGive=async f=>{n+=f.length;return'cancelled'};try{await recapYSend(document.querySelector('.rc-shot'));const one=n;await recapYSaveAll(document.querySelector('.rc-shot'),'2026');return[one,n]}finally{recapYGive=was}}),[0,14]);
     ok(!await ev(()=>/6:45|2,100|weight over|sleep/.test(JSON.stringify(recapYPoster(recapYear('2026'),[],'post')))),'the poster gives them away');
     is(await ev(()=>{viewSet('share.mo.on','2026:sleep');return[recapShOn('2026'),recapShOn('2025')]}),[['sleep'],[]],'what is turned on is for this year alone');await ev(()=>viewSet('share.mo.on',''));
   });
@@ -232,11 +236,89 @@ const ALL=['ydays','yvol','ylift','yrec','ymus','yhour','ysport','ynum','yme','y
   await t('the card stands from 28 December to 14 January, and is put away for good',async()=>{
     const due=async d=>{await pg.clock.setSystemTime(new Date(d+'T09:00:00Z'));return ev(()=>recapYearDue())};
     is([await due('2026-12-27'),await due('2026-12-28'),await due('2026-12-31'),await due('2027-01-14'),await due('2027-01-15')],[null,'2026','2026','2026',null]);
-    await due('2026-12-27');is(await ev(()=>recapYears()),['2025'],'the year not over is in the list');
     await due('2027-01-02');is(await ev(()=>recapYears()),['2026','2025']);
     await ev(()=>{TAB='prog';NAV=[];viewSet('stats.scope','all');render()});const n=await ev(()=>document.querySelectorAll('.rcopen').length);
     await pg.click('.rchide[aria-label="Hide the yearly recap"]');is(await ev(()=>[document.querySelectorAll('.rcopen').length,ST.recap['2026'].closed,typeof ST.recap['2026'].at]),[n-1,true,'number']);
     await ev(()=>{delete ST.recap;save()});
+  });
+
+  await t('the lifted weight as things: the totals by hand, a count that is true, the picture with exactly that many, no object twice',async()=>{
+    const L=await ev(()=>recapThings({id:'2026',from:'2026-01-01',to:'2026-12-31'}));
+    is(L.map(x=>[x.k,x.kg]),[['day',2600],['month',5200],['year',58275],['ever',59775]]);
+    is(new Set(L.map(x=>x.id)).size,L.length,'an object twice');
+    const mass=await ev(()=>SHARE_THINGS.reduce((o,x)=>(o[x.id]=x.kg,o),{}));
+    for(const x of L){ok(Math.abs(x.n*mass[x.id]-x.kg)<=.05*x.kg,JSON.stringify(x));ok(x.n>=1&&x.n<=12&&x.n%1===0,'count '+x.n);
+      await show('things');await pg.click('.rc-chip[data-k="'+x.k+'"]');
+      is(await ev(()=>[document.querySelectorAll('.rc-things img').length,document.querySelector('.rc-things img').src.includes('/things/')]),[x.n,true],x.k);
+      const s=(await text()).replace(/\u00a0/g,' ');ok(s.includes('≈ '+x.n)||s.includes(' '+x.n+' '),s)}
+    is(await ev(()=>{ST=JSON.parse(JSON.stringify(ST));return recapThings({id:'2026',from:'2026-01-01',to:'2026-12-31'})}),L,'the same period told something else');
+    await ev(()=>viewSet('recap.things',''));
+  });
+  await t('from a small workout to several years: every amount has a true count of something, and years and months in a row differ',async()=>{
+    const r=await ev(()=>{const bad=[];for(let kg=40;kg<4e8;kg=Math.round(kg*1.07)){const p=recapThingPick(kg,'x'+kg,[]);if(!p)bad.push(kg);else if(Math.abs(p.n*p.each-kg)>.25*kg||p.n>12||p.n*2%1)bad.push([kg,p])}
+      const ids=['2026-09','2026-10','2026-11','2026-12'].map(m=>recapThingMain(m).id);return[bad,ids,recapThingPick(0,'x',[])]});
+    is(r[0],[]);is(r[2],null);r[1].forEach((x,i)=>ok(!i||x!==r[1][i-1],r[1].join()));
+  });
+  await t('how far: each fact is true to its own number, and nothing is said when nothing is near',async()=>{
+    const f=(k,v)=>ev(([k,v])=>{const f=farPick(k,v,'s',[]);return f&&[f.id,f.how,Math.round(f.n*1000)/1000]},[k,v]);
+    is([await f('ever',3844),await f('ever',38440),await f('ever',500000)],[['moon','pct',.01],['moon','pct',.1],['equator','times',12]]);
+    is([await f('swim',1.5),await f('swim',33.8),await f('sum',3),await f('sum',0)],[['pool','times',30],['channel','times',1],null,null]);
+    /* 8 015 km is a fifth of the equator and, within five per cent, New York to Los Angeles and back (7 872) */
+    is(await ev(()=>[...new Set(Array.from({length:40},(_,i)=>{const f=farPick('sum',8015,'s'+i,[]);return f.id+' '+Math.round(f.n*100)/100}))].sort()),['equator 0.2','newYorkLosAngeles 2']);
+    is(await f('up',8849*3),['everest','times',3]);
+    const bad=await ev(()=>{const o=[];['sum','ever','up','swim','run','hike','bike'].forEach(k=>{for(let v=k==='up'?100:.2;v<4e5;v*=1.05){const f=farPick(k,v,'z'+v,[]);if(!f)continue;const x=f.n*f.d/v;if(f.how==='times'?Math.abs(x-1)>.0501:f.how==='over'?x>1||x<.66:Math.abs(x-1)>1e-9||f.n>=1)o.push([k,v,f])}});return o.slice(0,3)});
+    is(bad,[]);
+  });
+  await t('every distance has the picture of its place, one of them, and a part of a way has a line as long as the part',async()=>{
+    const fs=require('fs'),path=require('path');
+    const r=await ev(()=>{const all=['sum','ever','up','swim','run'].reduce((a,k)=>a.concat(farList(k)),[]), o={};
+      all.forEach(x=>[1,3].forEach(n=>{const h=recapFarStage({id:x.id,d:x.d,g:x.g,n,how:'times'});o[x.id]=[(h.match(/<img /g)||[]).length,(h.match(/src="([^"]+)"/)||[])[1],/rc-way/.test(h)]}));
+      const p=['equator','moon'].map(id=>{const h=recapFarStage({id,d:1,g:'pct',n:.25,how:'pct'});return[h.match(/src="([^"]+)"/)[1],h.match(/width:([\d.]+)%/)[1]]});return[o,p]});
+    const used=new Set();Object.keys(r[0]).forEach(id=>{const x=r[0][id];is([x[0],x[2]],[1,false],id);ok(fs.existsSync(path.join(__dirname,'../public',x[1])),id+': '+x[1]);used.add(path.basename(x[1]))});
+    is(r[1],[['/img/places/earth.webp','25.0'],['/img/places/earthmoon.webp','25.0']]);used.add('earthmoon.webp');
+    is(fs.readdirSync(path.join(__dirname,'../public/img/places')).filter(f=>!used.has(f)),[],'a picture nothing shows');
+  });
+  await t('a page for each sport done, with its own numbers, and none for a sport not done',async()=>{
+    const say=async(k,w)=>{const s=(await show(k)).replace(/\u00a0/g,' ').replace(/(\d)(km|m|min|h)\b/g,'$1 $2');w.forEach(x=>ok(s.includes(x),k+' does not say "'+x+'": '+s));ok(!/\b0 (km|m|min|h)\b/.test(s)&&!/NaN|undefined|recap\./.test(s),s)};
+    await say('sp-run',['30 km','Run','Further than a half marathon','Times 3','Time 3 h','Longest 10 km','6:00 /km']);await say('sp-bike',['40 km','Bike','Times 1','1 h 40 min']);
+    await say('sp-swim',['1,500 m','Swim','About 30 lengths of a 50 m pool','40 min']);await say('sp-yoga',['30 min','Yoga','Times 1']);
+    await say('far',['77 km','About as far as from London to Brighton','since March 2025','76 km in a straight line'].map(x=>x==='77 km'?'76.5 km':x));
+    /* a hike's page is its climb; a watch that lost its place sets no pace; a slope's lift is no climb */
+    await with_("ST.activities.push({id:'h',date:'2026-09-05',type:'hike',dist:12,dur:300,elev:2469},{id:'r9',date:'2026-09-06',type:'run',dist:10,dur:20},{id:'sk',date:'2026-02-10',type:'snowboard',dist:40,dur:180,elev:5000})",async()=>{
+      await say('sp-hike',['2,469 m','Hiking','Climbed in all. About as high as Galdhøpiggen, the top of Norway.','12 km']);await say('sp-run',['6:00 /km']);
+      is((await Y()).far.map(x=>[x.k,Math.round(x.v)]).filter(x=>x[0]==='up'),[],'one sport that climbs, told on its own page');
+      is(await ev(()=>recapSportRows('2026-01-01','2026-12-31').find(x=>x.k==='snow').up),0)});
+  });
+  await t('years of imported activities alone have the days, the distance and a page for each sport',async()=>{
+    await with_("ST.sessions=[];ST.profile.bw=[];ST.daily={};ST.food.log=[]",async()=>{is((await Y()).screens,['ydays','ysport','far','sp-run','sp-bike','sp-swim','sp-yoga','yend']);
+      is(await ev(()=>recapYears()),['2026'],'2025 has one month');
+      for(const k of ['ydays','ysport','far','sp-run']){await show(k);is(await ev(()=>{const b=document.querySelector('.rc-shot'),r=b.getBoundingClientRect();return!b.hidden&&r.width>=44&&r.right<=innerWidth}),true,k+' has no Share')}});
+  });
+  await t('on 22 December the year is there as the year so far, held against last year up to the same day; on the 28th it is the full one',async()=>{
+    await pg.clock.setSystemTime(new Date('2026-12-22T19:00:00Z'));
+    await with_("ST.sessions=ST.sessions.concat(ryS('2025-12-27',50)).sort((a,b)=>a.date<b.date?1:-1);ST.activities=ST.activities.concat({id:'q',date:'2025-01-02',type:'run',dist:5,dur:30})",async()=>{
+      is(await ev(()=>[recapYears(),recapYearDue()]),[['2026','2025'],null]);
+      const s=await show('ydays');ok(s.includes('2026 so far')&&/more than by this day in 2025/.test(s),s);
+      is((await Y()).days.prev,3,'the day after the 22nd of 2025 was counted');
+      await ev(()=>{NAV=[{screen:'recapList'}];render()});const l=(await ev(()=>document.querySelector('#view').innerText)).replace(/\s+/g,' ');
+      ok(l.includes('2026 so far Full recap on 28 December')&&l.includes('December 2026 so far Full recap on 1 January'),l);
+    });
+    await pg.clock.setSystemTime(new Date('2026-12-28T09:00:00Z'));is(await ev(()=>recapTitle('2026')),'2026');await pg.clock.setSystemTime(new Date('2027-01-02T09:00:00Z'));
+  });
+  await t('Share on a page: the phone’s own sheet, a refused one asks for one more tap, no sheet at all saves the file',async()=>{
+    const run=async(how,k)=>{await show(k||'things');return ev(async how=>{const log=[],was=Object.getOwnPropertyDescriptor(navigator,'share'),wc=Object.getOwnPropertyDescriptor(navigator,'canShare'),ck=HTMLAnchorElement.prototype.click;let n=0;
+      const set=(k,v)=>Object.defineProperty(navigator,k,{value:v,configurable:true});
+      set('share',how==='none'?undefined:async o=>{log.push('share '+o.files.length+' '+o.files[0].type);if(how==='refuse'&&!n++)throw new DOMException('no','NotAllowedError')});set('canShare',how==='none'?undefined:()=>true);
+      HTMLAnchorElement.prototype.click=function(){this.download?log.push('file '+this.download):ck.call(this)};
+      try{await recapYSend(document.querySelector('.rc-shot'));const b=document.querySelector('#island .iact');if(how==='refuse'){log.push(b?'ready':'nothing');if(b)b.click();await new Promise(r=>setTimeout(r,50))}}
+      finally{HTMLAnchorElement.prototype.click=ck;was?Object.defineProperty(navigator,'share',was):delete navigator.share;wc?Object.defineProperty(navigator,'canShare',wc):delete navigator.canShare}
+      return log},how)};
+    is(await run('ok'),['share 1 image/png']);is(await run('refuse'),['share 1 image/png','ready','share 1 image/png']);
+    const f=await run('none');is(f.length,1);ok(/^file .*\.png$/.test(f[0]),f[0]);is(await run('ok','sp-run'),['share 1 image/png']);
+  });
+  await t('a shared page has its pictures in it: the objects and the sport’s figure',async()=>{
+    const dark=await ev(async()=>{const r=recapYear('2026'),out=[];for(const k of ['things','far','sp-run']){const cv=await recapYShot(r,r.screens.indexOf(k)),z=cv.width/360,d=cv.getContext('2d').getImageData(20*z,230*z,320*z,220*z).data,c={};for(let i=0;i<d.length;i+=16)c[d[i]>>3<<10|d[i+1]>>3<<5|d[i+2]>>3]=1;out.push(Object.keys(c).length)}return out});
+    dark.forEach(n=>ok(n>60,'shades in the picture: '+dark));
   });
 
   const at=()=>ev(()=>RECAP_NOW.i), touch=(n)=>ev(n=>{const r=document.querySelector('.rcs'),T=new Touch({identifier:1,target:r,clientX:200,clientY:400}),l=n==='touchstart'?[T]:[];r.dispatchEvent(new TouchEvent(n,{bubbles:true,cancelable:true,touches:l,changedTouches:l}))},n);
@@ -269,14 +351,14 @@ const ALL=['ydays','yvol','ylift','yrec','ymus','yhour','ysport','ynum','yme','y
     await slide('.rc-stage',-160);is(await at(),2,'the same slide outside the strip turns the page');
   });
   await t('it stops at the last screen',async()=>{
-    await ev(()=>{viewSet('recap.at','2026:yend');render()});await pg.clock.runFor(20000);is(await at(),9);
+    await ev(()=>{viewSet('recap.at','2026:yend');render()});await pg.clock.runFor(20000);is(await at(),15);
   });
   await t('with reduce-motion nothing plays and there is no Pause to press',async()=>{
     await pg.emulateMedia({reducedMotion:'reduce'});await start();await pg.clock.runFor(30000);is(await at(),0);ok(!await pg.$('.rc-play'));await pg.emulateMedia({reducedMotion:'no-preference'});
   });
   await t('VoiceOver: every screen has its heading, its place and named buttons',async()=>{
     for(const k of ALL){await show(k);const a=await ev(()=>({h:document.querySelector('.rc-main h2').textContent.trim(),step:document.querySelector('.rc-text .vh').textContent,no:[...document.querySelectorAll('.rcs button')].filter(b=>!(b.getAttribute('aria-label')||b.innerText).trim()).length}));
-      ok(a.h&&!/recap\./.test(a.h),k+': '+a.h);ok(/^Screen \d+ of 10$/.test(a.step),a.step);is(a.no,0,k)}
+      ok(a.h&&!/recap\./.test(a.h),k+': '+a.h);ok(/^Screen \d+ of 16$/.test(a.step),a.step);is(a.no,0,k)}
   });
   await t('no page errors',async()=>is(P.errors,[]));
   await P.close();
