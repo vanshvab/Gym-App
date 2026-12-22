@@ -40,6 +40,17 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))
 const SNOW=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'))
   .acts.filter(a=>a.type==='snowboard'||a.type==='ski');
 const CONTROLS=[
+  /* Food › Analytics, a tile opened (ui/screen-food-an.js, Ivan 22 Dec): how far back each chart looks, tapped on its switch.
+     First, because the check-in row below empties the weigh-ins for every row after it, and without them there is no
+     chart and so no switch to press. */
+  {name:'Food: the weight trend set to 90 days, and the pace to 4 weeks',
+   do:"TAB='food';NAV=[];render();go('foodAn',{k:'trend'});document.querySelectorAll('#seg-foodan [role=tab]')[1].click();NAV=[];go('foodAn',{k:'goal'});document.querySelectorAll('#seg-foodan [role=tab]')[0].click()",
+   read:"({t:viewOf('foodan.trend',''),g:viewOf('foodan.goal',''),r:[anPer('trend'),anPer('goal')]})",
+   also:x=>is(x,{t:'90',g:'4',r:[90,4]},'the periods were not kept')},
+  {name:'Food: expenditure and the energy balance set to 14 and 90 days',
+   do:"anPerSet('exp','14');anPerSet('bal','90')",
+   read:"[anPer('exp'),anPer('bal')]",
+   also:x=>is(x,[14,90],'the periods were not kept')},
   {name:'the first run\'s place, program, days, minutes and its two ticks (22 Dec, Ivan\'s A2)',
    do:"fsPlaceSet('home');fsStep('bw3',5);fsTime(45);fsFlip('meso');fsFlip('myo')",
    read:"({p:fsPlace(),id:fsCur(),n:fsPer('bw3'),m:fsMin(),meso:fsMeso(),myo:fsMyo()})",
@@ -397,6 +408,12 @@ const CONTROLS=[
    do:"const y=String(+today().slice(0,4)-1);['02','03'].forEach(m=>ST.sessions.push({id:'rcy'+m,date:y+'-'+m+'-10',started:0,durationMin:50,dayName:'A',entries:[{exId:'s_bench_press',note:'',rest:120,ss:null,sets:[1,2,3].map(()=>({w:60,reps:8,rir:2,done:true,warm:false,fail:false}))}]}));ST.activities=(ST.activities||[]).concat({id:'rcyrun',type:'run',date:y+'-03-03',dur:30,dist:5});const at=viewOf('recap.at','');recapOpen(y);document.querySelector('.rc-play').click();document.querySelector('.rc-chip[data-k=gym]').click();ST.activities=ST.activities.filter(a=>a.id!=='rcyrun');viewSet('recap.at',at);recapHide(y)",
    read:"(function(){const y=String(+today().slice(0,4)-1);return{play:viewOf('recap.play',''),plays:recapYPlays(),day:recapYDayPick(recapYear(y)),closed:recapRec(y).closed}})()",
    also:x=>{is(x.play,'off');is(x.plays,false,'it plays again');is(x.day,'gym','the sport');is(x.closed,true,'the card')}},
+
+  {name:'the photos of the year: chosen by a tap, and the month last looked at',
+   /* A day of the last year with two photos; the days and the place in the story are put back, the choice stays. */
+   do:"const y=String(+today().slice(0,4)-1),at=viewOf('recap.at',''),nav=NAV;window.rcpBorn=ST.profile.born;ST.profile.born=1990;ST.profile.bp=(ST.profile.bp||[]).concat({date:y+'-03-10',poses:['front','side']});NAV=[{screen:'recapPhotos',params:{ym:y}}];render();document.querySelector('.rc-pgrid [data-id=\"bp-'+y+'-03-10-side\"]').click();NAV=nav;viewSet('recap.ph',y+'-03');viewSet('recap.at',at);ST.profile.born=window.rcpBorn;ST.profile.bp=ST.profile.bp.filter(b=>b.date!==y+'-03-10');save()",
+   read:"(function(){const y=String(+today().slice(0,4)-1);return{ph:recapYChosen(y)[y+'-03'],at:viewOf('recap.ph','').slice(4)}})()",
+   also:x=>{ok(/^bp-\d{4}-03-10-side$/.test(x.ph),'the photo: '+x.ph);is(x.at,'-03','the month')}},
 
   {name:'a decision of the weekly report applied, then undone',
    /* The report's own buttons: Apply on the first decision, then Undo. A

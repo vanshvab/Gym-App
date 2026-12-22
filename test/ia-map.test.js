@@ -48,7 +48,7 @@ const SCREEN_OF={
   exEdit:'newExSheet',newEx:'newExSheet',pick:'search',foodSearch:'search',foodBasics:'search','portion-full':'portion',
   bpCmpSlide:'bpCmp',bfAiOff:'bfAi',bfAiOn:'bfAi',bfAiLimit:'bfAi',weeklyFocus:'weekly',weeklyApplied:'weekly',
   'recap gym':'recap','recap rec':'recap','recap mus':'recap','recap radar':'recap','recap radar detail':'recap','recap wt':'recap','recap sleep':'recap','recap end':'recap',
-  'recap ydays':'recap','recap yvol':'recap','recap ylift':'recap','recap yrec':'recap','recap ymus':'recap','recap yhour':'recap','recap ysport':'recap','recap ynum':'recap','recap yme':'recap','recap yend':'recap','recapShare year':'recapShare',
+  'recap ydays':'recap','recap yvol':'recap','recap ylift':'recap','recap yrec':'recap','recap ymus':'recap','recap yhour':'recap','recap ysport':'recap','recap ynum':'recap','recap yme':'recap','recap yend':'recap','recap yph':'recap','recapShare year':'recapShare',
   swapOver:'swap',statsDay:'stats',exTech:'ex',exHist:'ex',exNever:'ex','compete-share':'cpShare',
   'sheet:activity':'actSheet','sheet:sign in':'authSheet','sheet:check-in':'weekAn','sheet:enter code':'codeSheet',
   'sheet:coverage':'coverageSheet','sheet:delete account':'erase','sheet:goals':'goalsSheet','sheet:import files':'importFilesSheet',
@@ -84,6 +84,8 @@ const SCREEN_OF={
   /* a screen in edit mode (ui/card-edit.js, Ivan 20 Dec): the same screen, its blocks with an eye; Health's gear
      and eyes live on Health (`body` is its route in ia.md § 8), Food's on the diary */
   'nd-health':'body','nd-health-edit':'body','body-recomp':'body','sheet:recomp info':'body','sheet:recomp tips':'body','sheet:recomp period':'rcPerSheet','nd-food-log':'viewFood','nd-food-edit':'viewFood',
+  /* Food › Analytics (Ivan, 22 Dec): the strip on the diary, and the screen its tiles open */
+  'food-an':'viewFood','foodan-exp':'foodAn','foodan-bal':'foodAn','foodan-none':'foodAn','foodan-trend':'foodAn','foodan-goal':'foodAn','sheet:food analytics':'foodAn',
   /* the caffeine card (Ivan, 20 Dec): the card on the diary, its list and its gear */
   'food-caffeine':'viewFood','sheet:caffeine':'caffeineInfo','sheet:caffeine card':'cafGear',
   /* the new design's tab pages (test/sweep.js ND_SCREENS): each mode of a tab is that tab's page (OPENED_FROM

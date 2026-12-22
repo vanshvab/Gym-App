@@ -106,6 +106,11 @@ strings('train',{
   weekEndedCard:    {en:{one:'Week {w} ended · {n} day skipped', other:'Week {w} ended · {n} days skipped'},
                      uk:{one:'Тиждень {w} завершено · пропущено {n} день', few:'Тиждень {w} завершено · пропущено {n} дні', many:'Тиждень {w} завершено · пропущено {n} днів', other:'Тиждень {w} завершено · пропущено {n} дня'}},
   reopenWeek:       ['Take the week back', 'Повернути тиждень'],
+  /* the day card: three figures over their words, and the week's strip */
+  figEx:            {en:{one:'{n} exercise',other:'{n} exercises'},uk:{one:'{n} вправа',few:'{n} вправи',many:'{n} вправ',other:'{n} вправи'}},
+  figSets:          {en:{one:'{n} set',other:'{n} sets'},uk:{one:'{n} сет',few:'{n} сети',many:'{n} сетів',other:'{n} сета'}},
+  figMin:           {en:{one:'{n} minute',other:'{n} minutes'},uk:{one:'{n} хвилина',few:'{n} хвилини',many:'{n} хвилин',other:'{n} хвилини'}},
+  weekDone:         ['{n} of {m} this week', '{n} з {m} за тиждень'],
   reopenUntil:      ['Possible until the first set of the new week.', 'Можна, доки в новому тижні немає жодного сету.'],
   weekRuns:         {en:{one:'Week {w} has run {n} day', other:'Week {w} has run {n} days'},
                      uk:{one:'Тиждень {w} триває {n} день', few:'Тиждень {w} триває {n} дні', many:'Тиждень {w} триває {n} днів', other:'Тиждень {w} триває {n} дня'}},

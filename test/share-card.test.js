@@ -171,7 +171,10 @@ const OPEN="NAV=[];beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));"+
           Object.keys(SHARE_ART_IMG).forEach(k=>delete SHARE_ART_IMG[k]);
           const w=shareWorkout(ST.sessions[0],60), out=[], proto=CanvasRenderingContext2D.prototype, draw=proto.drawImage, fill=proto.fillText;
           for(const x of SHARE_THINGS){
-            const art=await shareArtLoad(x.id);if(!art){out.push(x.id+': no picture');continue}
+            const art=await shareArtLoad(x.id);
+            /* Ivan, 22 Dec, of these three pictures: «це не подоб, просто видали». They stay out until he takes new ones. */
+            if(['b747','saturnv','mriya'].indexOf(x.id)>=0){if(art||shareHasArt(x.id))out.push(x.id+': the picture Ivan removed is back');continue}
+            if(!art){out.push(x.id+': no picture');continue}
             shareArtLeft(art);
             for(const fmt of['story','post','square']){
               const calls=[], texts=[], day={id:x.id,kg:x.kg,fam:x.fam,n:2.5,shown:2.5,exact:false,total:x.kg*2.5};

@@ -59,6 +59,7 @@
 const fs=require('fs'),path=require('path');
 const {boot}=require('./probe.js');
 const DFILL=require('./day-fill-seed.js');
+const {AN_LINT}=require('./food-an-seed.js');
 const BASE=path.join(__dirname,'layout-lint.baseline.json');
 const REPORT=process.argv.includes('--report'), REBASE=process.argv.includes('--rebaseline'), PRUNE=process.argv.includes('--prune');
 
@@ -76,7 +77,7 @@ const LINT_CLOCK='2026-12-05T14:00:00+01:00';
    fit in a switch scrolls sideways. The exception is this component only; a switch drawn any other way is 'seg'. */
 /* .fs-cards, .fs-quiet: the first run's programs and its three quiet ways out (Ivan, 22 Dec: what runs into
    the edge is better made a slider). */
-const HSCROLL='.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow,.recslides,.k-segstrip,.exchips,.rc-pick,.fs-cards,.fs-quiet,.actstrip';
+const HSCROLL='.gy-car,.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow,.recslides,.k-segstrip,.exchips,.rc-pick,.fs-cards,.fs-quiet,.actstrip';
 /* The layers a screen lives in: nothing inside them may be wider than they are. */
 const LAYERS='#view,main,.scrim,.sheet,.sfscroll,.srch,.srchbody,.chatv,.thread';
 const XCHECKS=['h-scroll','off-x','x-scroll','x-axis','x-wide'];
@@ -161,6 +162,8 @@ const SCREENS=[
   {id:'phase',     go:"NAV=[];phaseSheet()", input:'#ph_bf'},
   {id:'tab-prog',  go:"NAV=[];TAB='prog'"},
   {id:'tab-me',    go:"NAV=[];TAB='me'"},
+  ...require('./sweep.js').GY_SCREENS.map(([id,go])=>({id,go})),
+  {id:'gyms off',  go:require('./sweep.js').GY_OFF+"TAB='train';NAV=[{screen:'gyms'}]"},
   {id:'exList',    go:"NAV=[{screen:'exList'}]"},
   {id:'ex',        go:"NAV=[{screen:'ex',params:{id:'s_bench_press'}}]"},
   {id:'exTech',    go:"NAV=[{screen:'ex',params:{id:'s_bench_press'}}];render();exTabSet('tech')"},
@@ -217,6 +220,7 @@ const SCREENS=[
   {id:'weekAn',    go:WA_SEED+"TAB='food';NAV=[{screen:'strategy'},{screen:'weekAn',params:{why:true}}]"},
   {id:'strategyWeek', root:'#st_week', go:WA_SEED+"NAV=[{screen:'strategy'}]"},
   {id:'strategy',  go:WA_UNDO+"NAV=[{screen:'strategy'}]"},
+  ...AN_LINT,   // Food › Analytics: the strip, and what each tile opens (Ivan, 22 Dec; ui/screen-food-an.js)
   {id:'weekly',    go:"NAV=[{screen:'weekly'}]"},
   {id:'weeklyArchive',go:"NAV=[{screen:'weeklyArchive'}]"},
   /* the monthly recap (Ivan, 22 Dec): each screen of the story, its numbers, past months, the picture's editor */

@@ -207,6 +207,8 @@ Open:
 ## Open
 
 - Share: B (level and percentile) ships later; pictures only. Objects: 41 now; next pass toward 60.
+- Share: the pictures of the Boeing 747, Saturn V and An-225 are out (Ivan, 22 Dec: «це не подоб, просто видали»). Their
+  masses and names stay in the list, so the card never offers them until a picture he accepts is added: 38 are offered.
 - Share: masses opened and read on 22 Dec: 28 of 41 (Labrador 33, piano 483, humpback 36 t, blue whale 150 t
   corrected). Still from web search only: barbell, plate, cow, helicopter, horse, car (1,540 kg, the EU's average new
   car), bus, locomotive, 747, Eiffel, Pisa, Titanic, carrier (403 or not on the network allowlist).

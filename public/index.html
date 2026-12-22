@@ -2291,6 +2291,42 @@ html[data-pal="classic"][data-theme="light"]{--cy-p:color-mix(in srgb,var(--fg) 
 .tndhit:focus-visible{fill:color-mix(in srgb,var(--fg) 8%,transparent)}
 @keyframes tndrise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @media (prefers-reduced-motion:reduce){.tndbar{animation:none}.tndrule,.tndbar{transition:none}}
+/* Food › Analytics (ui/screen-food-an.js; Ivan, 22 Dec: «оці плитки треба зробити слайдером, раз, а по-друге, щоб
+   вони відкривалися по кліку на них»): one strip, a tile about two thirds of the page wide so the next one peeks,
+   every tile as high as the tallest, its figure on the bottom line; then the screen a tile opens. */
+.hstrip.anstrip{gap:var(--sp-3);scroll-snap-type:x proximity;overflow-y:hidden;align-items:stretch}
+.antile{flex:0 0 68%;max-width:300px;min-width:0;scroll-snap-align:start;display:flex;flex-direction:column;align-items:stretch;
+  text-align:left;color:var(--fg);font:inherit;padding:var(--sp-4);background:var(--tile);border-radius:var(--r)}
+.anth{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);font-size:var(--fs-md);font-weight:600}
+.anth svg{color:var(--fg-3);flex:none}
+.ants{font-size:var(--fs-sm);color:var(--fg-3)}
+.antb{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:var(--sp-2);min-height:56px;padding:var(--sp-3) 0;font-size:var(--fs-sm);color:var(--fg-3)}
+.antb svg{display:block;width:100%;height:56px}
+.antv{display:flex;align-items:baseline;gap:var(--sp-1)}
+.antv b{font-family:var(--font-display);font-size:var(--fs-2xl);font-weight:700;line-height:1.1}
+.antv span{font-size:var(--fs-sm);color:var(--fg-3)}
+.antb .mtrack,.antrack{height:12px}
+.antrack{position:relative;border-radius:var(--meter-r);background:var(--meter-track)}
+.antrack i{position:absolute;left:25%;width:50%;top:0;bottom:0;border-radius:var(--meter-r);background:color-mix(in srgb,var(--fg) 26%,transparent)}
+.antrack em{position:absolute;top:50%;width:8px;height:22px;border-radius:4px;transform:translate(-50%,-50%)}
+.antrack.big{height:14px}
+.antrack.big em{height:26px}
+.anlab{display:grid;grid-template-columns:1fr 2fr 1fr;font-size:var(--fs-xs);color:var(--fg-3);text-align:center}
+.anlab>:first-child{text-align:left}.anlab>:last-child{text-align:right}
+.ancard{display:flex;flex-direction:column;gap:var(--sp-3);background:var(--tile);border-radius:var(--r);padding:var(--sp-5)}
+.ancard .antv b{font-size:40px}
+.ancard .antv span{font-size:var(--fs-md)}
+.ancard p{margin:0;font-size:var(--fs-md);line-height:1.45;color:var(--fg-2)}
+.ancard p.ankey{font-size:var(--fs-sm);color:var(--fg-3)}
+.ancard h3{margin:0;font-size:var(--fs-md);font-weight:600}
+.ancard svg.anch{display:block;width:100%;height:auto}
+.ancard .k-segrow{grid-auto-columns:minmax(0,1fr)}
+.anneed{display:flex;flex-direction:column;gap:var(--sp-2)}
+.anneed>span{display:flex;justify-content:space-between;font-size:var(--fs-sm);color:var(--fg-2)}
+.anneed .mtrack,.anneed .mfill{display:block}
+.anstack{display:flex;flex-direction:column;gap:var(--sp-3)}
+.anstack>p{margin:0;line-height:1.45}
+.ancard .eqrow .eq{font-size:var(--fs-lg);color:var(--fg-2)}
 /* the period: four equal segments that fit the narrowest card, so it never slides (Ivan: «не кругами») */
 .tndper .k-segrow{grid-auto-columns:minmax(0,1fr)}
 /* the five metrics under the chart (T1): a tap makes a row the chart's; the chosen one has the area's mark */
@@ -3516,7 +3552,7 @@ html:has(#view>.rcs) nav.tabbar,html:has(#view>.rcs) .wkbar{display:none}
 .rc-t.on b{color:var(--bg)}.rc-t.mix b{color:var(--fg)}
 .rc-t u{position:absolute;left:calc(50% - 9px);bottom:6px;width:18px;height:4px;border-radius:2px;background:var(--bg)}
 .rc-t.open u{left:calc(50% - 12px);bottom:calc(50% - 3px);width:24px;height:6px;border-radius:3px;background:var(--a)}
-.rc-lab{position:absolute;transform:translateX(-50%);font-size:var(--fs-sm);line-height:16px;font-weight:700}
+.rc-lab{position:absolute;white-space:nowrap;transform:translateX(-50%);font-size:var(--fs-sm);line-height:16px;font-weight:700}
 .rc-axis{flex:none;position:relative;height:18px;margin-top:6px;font-size:var(--fs-sm);line-height:18px;color:var(--fg-3)}
 .rc-axis span{position:absolute;white-space:nowrap}.rc-axis .s{left:0}.rc-axis .m{transform:translateX(-50%)}.rc-axis .e{right:0}
 .rc-line{position:absolute;left:0;right:0;height:0;border-top:2px dashed var(--bg)}
@@ -3621,6 +3657,21 @@ html:has(#view>.rcs) nav.tabbar,html:has(#view>.rcs) .wkbar{display:none}
 /* words for a screen reader alone: unseen by its clip, not by cutting the line */
 .rcs .vh{height:auto}
 /* an iPhone SE: the same screens with less air */
+/* the photos of the year: one large, the months under it, and the screen they are chosen on */
+.rc-stage.y-photo{padding-bottom:var(--sp-3)}
+.rc-big{position:relative;flex:1;min-height:0;border-radius:var(--r);overflow:hidden;background:var(--tile);display:grid;place-items:center}
+.rc-big img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rc-bigd{position:absolute;left:0;right:0;bottom:0;padding:56px var(--sp-4) var(--sp-4);color:#fff;background:linear-gradient(to top,rgba(0,0,0,.78),rgba(0,0,0,.6) 60%,transparent)}
+.rc-bigd b{display:block;font:800 44px/46px var(--font-brand)}.rc-bigd span{font:600 20px/26px var(--font-ui)}
+.rc-ph{flex:none;width:44px;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:0;background:none;color:var(--fg-3);text-align:center}
+.rc-ph img,.rc-ph i{display:block;width:44px;height:64px;border-radius:var(--r-sm);object-fit:cover;background:var(--tile);box-sizing:border-box}
+.rc-ph small{font-size:var(--fs-sm);line-height:18px}
+.rc-ph.on{color:var(--fg);font-weight:700}.rc-ph.on img{outline:2px solid var(--fg);outline-offset:-2px}
+.rc-pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-2)}
+.rc-pgrid button{position:relative;aspect-ratio:3/4;padding:0;border-radius:var(--r-sm);overflow:hidden;background:var(--tile);color:var(--bg)}
+.rc-pgrid img{width:100%;height:100%;object-fit:cover;display:block}
+.rc-pgrid span{position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:8px;display:none;place-items:center;background:var(--fg)}
+.rc-pgrid [aria-pressed="true"]{outline:3px solid var(--fg);outline-offset:-3px}.rc-pgrid [aria-pressed="true"] span{display:grid}
 @media (max-height:700px){.rc-row{min-height:46px}.rc-row:has(.exthumb){min-height:53px}.rc-row.mus{min-height:38px}.rc-t b{font-size:14px}.rc-two>div{padding:10px 14px}.rc-stage.cols .rc-plot{margin-top:18px}}
 .dflag{padding:10px 0}
 .dflag+.dflag{border-top:1px solid var(--line)}
@@ -5264,6 +5315,12 @@ button.k-tl:active{background:var(--tile-2)}
 .k-segstrip.moving .k-segrow>button[aria-selected="true"]{background:none}
 .k-segrow>button[aria-selected="true"] svg{fill:currentColor;fill-opacity:.28}
 .k-segrow .k-sic{display:inline-flex;flex:none}
+/* The goal picker of the phase: the third name is two words, on two lines, so all three stay in view at 320 px. */
+#seg-phkind .k-segrow{width:100%;grid-auto-columns:auto;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr) minmax(0,.8fr)}
+#seg-phkind .k-segrow>button{padding:0 var(--sp-1)}
+#seg-phkind .k-slb{white-space:normal;text-align:center;line-height:1.15}
+@media (max-width:340px){#seg-phkind .k-slb{font-size:var(--fs-xs)}}
+.phhd{flex-wrap:wrap;row-gap:var(--sp-1)}   /* a long name keeps its line, the badge goes under it */
 /* A screen's MODE switch (pinned, uiScope: Sport, Food, Analytics) is the tab bar's live tab, at the top (Ivan,
    21 Dec: «вони візуально непримітні. Їх треба якось виділити кольором… незрозуміло, що виділено»; of four
    variants «мені напевно подобається варіант B… найадекватніше і схожим на стиль»; «має бути подібна логіка, як і
@@ -5726,6 +5783,126 @@ input[data-sug]{color:var(--ph)!important;font-weight:400!important}
 .k-btn.primary{background:var(--fg);color:var(--bg)}
 .k-btn.ghost{background:none}
 .k-btn.danger{color:var(--bad)}
+/* ---------- My gyms (ui/screen-gyms.js; Ivan, 22 Dec: «Це окей, все, одобрюю») ----------
+   The area's hue is Sport's wherever the screen was opened from. The screens have a bar of their own and no tab bar. */
+.gy,.gy-start{--acc:var(--acc-train)}
+html:has(#view .gy){--nav-h:0px}
+html:has(#view .gy) nav.tabbar{display:none}
+.gy .k-list .k-pic{color:var(--acc)}
+.gy .k-label{font-size:var(--fs-lg)}
+.gy .k-bar>.gy-go{flex:1 1 auto;width:auto}
+.gy .k-headr .iconbtn{background:none;color:var(--fg)}
+.gy-go{min-height:54px;border-radius:16px;font-size:var(--fs-lg);font-weight:700}
+.k-btn.primary.gy-go{background:var(--acc-train);color:var(--accent-ink)}
+.gy-nt{margin:0;padding:0 var(--sp-1);font-size:var(--fs-sm);line-height:1.4;color:var(--fg-2)}
+/* a photo in a square: the person's own lies over ours and hides itself where the phone does not have it */
+.gy-sq{position:relative;flex:none;display:block;width:44px;height:44px;border-radius:var(--r-sm);overflow:hidden;background:var(--ctl)}
+.gy-sq img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gy-pin{display:block;width:22px;height:22px;fill:currentColor}
+.gy-here .gy-pin{width:18px;height:18px}
+.hero.dc{padding:0;overflow:hidden}
+.hero.dc>*{margin-left:20px!important;margin-right:20px!important}
+.hero.dc>:last-child{margin-bottom:20px}
+.hero.dc>.btn.block{width:calc(100% - 40px)}
+.hero.dc>.dc-other:last-child{margin-bottom:var(--sp-3)}
+.hero.dc>.gy-start{position:relative;isolation:isolate;margin:0!important;padding:20px;min-height:156px;display:flex;flex-direction:column;align-items:flex-start}
+.gy-ph{position:absolute;z-index:-1;right:0;top:0;width:72%;height:100%;overflow:hidden;pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent 3%,rgba(0,0,0,.35) 38%,#000 78%),linear-gradient(#000 60%,transparent);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent 3%,rgba(0,0,0,.35) 38%,#000 78%),linear-gradient(#000 60%,transparent);mask-composite:intersect}
+.gy-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 50%}
+.gy-hit{position:absolute;inset:0;width:100%;height:100%;background:none}
+.gy-start>:not(.gy-ph,.gy-hit){position:relative;max-width:72%;pointer-events:none;
+  filter:drop-shadow(0 0 2px var(--tile)) drop-shadow(0 0 5px var(--tile)) drop-shadow(0 0 8px var(--tile))}   /* over any photo; a text-shadow is cut by the clamp */
+.gy-start>.tiny{color:var(--fg-2)}
+.gy-start .abbr{pointer-events:auto}
+.dc-name{margin:var(--sp-1) 0 0;font-size:var(--fs-2xl);line-height:1.12;letter-spacing:-.4px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+.gy-at{display:flex;align-items:center;gap:7px;min-height:var(--tap);margin-top:var(--sp-1)}
+.gy-at .gy-pin{width:18px;height:18px;flex:none;color:var(--acc)}
+.gy-at b{min-width:0;font-size:var(--fs-md);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dc-fig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:var(--sp-2)}
+.dc-fig div{font-size:var(--fs-sm);line-height:1.4;color:var(--fg-2)}
+.dc-fig b{display:block;color:var(--fg);font-size:var(--fs-xl);font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.dc-week{display:flex;align-items:center;gap:var(--sp-3);margin-top:var(--sp-4);font-size:var(--fs-sm);color:var(--fg-2);white-space:nowrap}
+.dc-week span{flex:1;display:flex;gap:5px}
+.dc-week s{flex:1;height:6px;border-radius:3px;background:color-mix(in srgb,var(--fg-2) 28%,transparent)}
+.dc-week s.y{background:var(--acc-train)}
+.dc-other.btn.ghost{min-height:var(--tap);margin-top:var(--sp-1);box-shadow:none;color:var(--fg-2)}
+/* the short choice */
+.gy-opts{display:flex;flex-direction:column;gap:var(--sp-1);margin:var(--sp-3) 0}
+.gy-opt{border-radius:18px;border-bottom:0;padding:var(--sp-2)}
+.gy-opt.on{background:color-mix(in srgb,var(--acc) 20%,transparent)}
+.gy-opt .gy-sq{width:60px;height:60px;border-radius:16px}
+.gy-opt.on .k-sub{color:var(--fg-2)}
+.gy-tick{flex:none;width:32px;height:32px;border-radius:11px;display:grid;place-items:center;background:var(--acc);color:var(--accent-ink)}
+.gy-in-sheet{margin-top:var(--sp-3)}
+/* the cards */
+.gy-list{position:relative}
+.gy-list>.k-screen{position:relative}
+.gy-amb{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.gy-amb img{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(46px) saturate(1.25);opacity:.3}
+.gy-list .k-bar{background:none;border-top:0}
+.gy-car{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x pan-y;
+  margin:0 -18px;padding:0 11%;height:clamp(230px,calc(var(--vvh,100vh) - 290px),520px)}
+.gy-car::-webkit-scrollbar{display:none}
+.gy-card{flex:0 0 100%;min-width:0;scroll-snap-align:center;padding:var(--sp-1) 6px var(--sp-6)}
+.gy-in{position:relative;display:block;width:100%;height:100%;border-radius:30px;overflow:hidden;background:var(--tile);box-shadow:0 6px 16px rgba(0,0,0,.28);color:#fff}
+.gy-in>img{position:absolute;top:0;left:-18%;width:136%;height:100%;max-width:none;object-fit:cover;pointer-events:none}
+.gy-in:not(.gy-add){background:#17171B}   /* until the photo is there, and under its caption */
+.gy-in:not(.gy-add)::after{content:"";position:absolute;inset:34% 0 0;background:linear-gradient(transparent,rgba(5,5,8,.72) 52%,rgba(5,5,8,.94));pointer-events:none}
+.gy-gear,.gy-here{position:absolute;top:14px;z-index:1;height:50px;border-radius:16px;background:rgba(12,12,16,.62);color:#fff;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.gy-gear{right:14px;width:50px;display:grid;place-items:center}
+.gy-here{left:14px;display:flex;align-items:center;gap:var(--sp-2);padding:0 14px 0 6px;font-size:var(--fs-md);font-weight:600}
+.gy-here i{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(145deg,#B79DFF,#7748F0)}
+.gy-cap{position:absolute;left:20px;right:20px;bottom:20px;z-index:1;display:flex;flex-direction:column;gap:6px}
+.gy-cap b{font-size:var(--fs-2xl);font-weight:700;line-height:1.12;letter-spacing:-.4px;overflow-wrap:anywhere}
+.gy-cap small{font-size:var(--fs-md);line-height:1.35;color:#D9D9E0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.gy-add{display:grid;place-content:center;justify-items:center;gap:14px;color:var(--fg);font-size:var(--fs-lg)}
+.gy-add b{font-weight:600}
+.gy-add i{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:var(--acc);color:var(--accent-ink)}
+.gy-dots{display:flex;gap:6px;justify-content:center;align-items:center;height:4px}
+.gy-dots b{width:18px;height:4px;border-radius:2px;background:var(--fg-2);opacity:.35;transition:width .3s,opacity .3s}
+.gy-dots b.on{width:34px;background:var(--acc);opacity:1}
+/* settings */
+.gy-who{display:flex;align-items:center;gap:var(--sp-4)}
+.gy-who .gy-sq{width:92px;height:92px;border-radius:24px}
+.gy-who>div{flex:1;min-width:0}
+.gy-who b{display:block;font-size:var(--fs-xl);font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+.gy-who small{display:block;margin-top:5px;font-size:var(--fs-md);line-height:1.35;color:var(--fg-2);overflow-wrap:anywhere}
+.gy .k-row.gy-del,.gy .k-row.gy-del .k-pic{color:var(--bad)}
+.gy-link .swl{font-size:var(--fs-lg)}
+.gy-link .swsub{font-size:var(--fs-sm);color:var(--fg-2)}
+.gy-link .swrow>svg{color:var(--acc);width:22px;height:22px;margin:0 5px}
+.gy-link .swrow[aria-checked="true"] .sw{background:var(--acc)}
+.gy-pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3)}
+.gy-pt{position:relative;display:block;padding:0;width:100%;height:104px;border-radius:20px;overflow:hidden;background:var(--tile);color:var(--fg)}
+.gy-pt img{width:100%;height:100%;object-fit:cover;display:block}
+.gy-pt.on{box-shadow:0 0 0 3px var(--acc)}
+.gy-own{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-2);font-size:var(--fs-md);font-weight:600}
+.gy-own svg{color:var(--acc)}
+.gy-ownbox{position:relative}
+.gy-ownbox:has(img[hidden]){display:none}
+.gy-ownbox .gy-gear{top:6px;right:6px;width:44px;height:44px;border-radius:14px}
+/* what is missing */
+.gy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3)}
+.gy-tile,.gy-it{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:var(--sp-3) 10px 14px;border-radius:26px;background:var(--tile);color:var(--fg);text-align:center;font-size:var(--fs-md);line-height:1.2}
+.gy .stpic,.gy .stpic img{width:104px;height:104px;margin:0;background:none;object-fit:contain}
+.gy .gy-tile .stpic,.gy .gy-tile .stpic img{width:98px;height:98px}
+.gy-tile b{flex:1;font-weight:600;overflow-wrap:break-word;max-width:100%}
+.gy-tile.off .stpic{opacity:.3}
+.gy-tile.off b{color:var(--fg-2)}
+.gy-seg{display:flex;gap:3px;width:100%;margin-top:6px}
+.gy-seg s{flex:1;height:5px;border-radius:3px;background:var(--acc)}
+.gy-seg s.x{background:var(--fg-3);opacity:.45}
+.gy-it span:not(.stpic){font-weight:600;overflow-wrap:break-word;max-width:100%}
+.gy-it i{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:9px;display:none;place-items:center;background:var(--acc);color:var(--accent-ink)}
+.gy-it.no .stpic{opacity:.3}
+.gy-it.no:not(.h),.gy-it.h:not(.no){background:color-mix(in srgb,var(--acc) 22%,var(--tile))}
+.gy-it.no:not(.h) i,.gy-it.h:not(.no) i{display:grid}
+/* The warm-up's line inside the workout leads to the day's advice (ui/screen-train.js wadvLineHtml). */
+.extarget button.wadvline{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);width:100%;min-height:var(--tap);padding:0;background:none;color:var(--fg-2);font:inherit;text-align:left}
+.extarget button.wadvline span{margin:0}
+.extarget button.wadvline svg{flex:none;color:var(--fg-3)}
+
 /* The one BottomBar: on the bottom edge above the tab bar (or on the keyboard),
    full width, with the home-indicator inset inside it — never a floating slab. */
 .k-idle{visibility:hidden}
@@ -6080,7 +6257,9 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/exvid.js"></script>
 <script src="js/data/strings/fbk.js"></script>
 <script src="js/data/strings/food.js"></script>
+<script src="js/data/strings/food-an.js"></script>
 <script src="js/data/strings/garmin.js"></script>
+<script src="js/data/strings/gyms.js"></script>
 <script src="js/data/strings/imp.js"></script>
 <script src="js/data/strings/kit.js"></script>
 <script src="js/data/strings/learn.js"></script>
@@ -6114,6 +6293,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/week-an.js"></script>
 <script src="js/data/strings/weekly.js"></script>
 <script src="js/core/private.js"></script>
+<script src="js/core/gym-place.js"></script>
 <script src="js/domain/muscles.js"></script>
 <script src="js/domain/body-map.js"></script>
 <script src="js/domain/catalog.js"></script>
@@ -6189,6 +6369,8 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/garmin.js"></script>
 <script src="js/domain/garmin-link.js"></script>
 <script src="js/domain/stations.js"></script>
+<script src="js/domain/gyms.js"></script>
+<script src="js/domain/gym-spot.js"></script>
 <script src="js/domain/avoid.js"></script>
 <script src="js/domain/programs.js"></script>
 <script src="js/domain/week-build.js"></script>
@@ -6302,6 +6484,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/sore-checkin.js"></script>
 <script src="js/ui/basic-foods.js"></script>
 <script src="js/ui/screen-food.js"></script>
+<script src="js/ui/screen-food-an.js"></script>
 <script src="js/ui/day-fill.js"></script>
 <script src="js/ui/screen-checkin.js"></script>
 <script src="js/ui/screen-week-an.js"></script>
@@ -6331,6 +6514,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-bfai.js"></script>
 <script src="js/ui/screen-draft.js"></script>
 <script src="js/ui/screen-profile.js"></script>
+<script src="js/ui/screen-gyms.js"></script>
 <script src="js/ui/screen-garmin.js"></script>
 <script src="js/ui/garmin-send.js"></script>
 <script src="js/ui/garmin-ex.js"></script>

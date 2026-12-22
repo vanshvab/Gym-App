@@ -248,7 +248,7 @@ function phaseBody(){
     const badge=p.rec&&p.id!=='rec'?'<span class="pill ok" style="min-height:24px;padding:0 9px;font-size:11px">'+esc(t('food.phRec'))+'</span>':'';
     h+='<button class="choice" role="radio" aria-checked="'+on+'" onclick="phasePick(\''+p.id+'\')">'+
       '<span class="dot"></span><span class="grow">'+
-      '<span class="spread"><b>'+esc(p.n)+'</b>'+badge+'</span>'+
+      '<span class="spread phhd"><b>'+esc(p.n)+'</b>'+badge+'</span>'+
       (kg?'<span class="num" style="display:block;font-weight:600;margin-top:4px">'+kg+'</span>':'')+
       '<span class="tiny dim num" style="display:block;margin-top:2px">'+ratePct(PH.kind,p)+'</span>'+
       (on?'<span class="tiny muted" style="display:block;margin-top:8px">'+esc(p.cost)+'</span>':'')+
@@ -1510,75 +1510,7 @@ function wkReadout(d,tt,g,left){
    the open day. */
 function dashWkMode(v){viewSet('food.week',v==='left'?'left':'consumed');render()}
 
-/* ---------- insight cards ---------- */
-function insightCard(title,sub,body,value,unit){
-  /* No figure rather than a dash where the figure goes. A 21px em dash under
-     "Даних замало" looked like a number that had failed to render; the body
-     has already said there is nothing to show. */
-  const has=value!=null&&value!==''&&value!=='—';
-  return'<div class="card"><b class="sm">'+title+'</b><div class="tiny dim">'+sub+'</div>'+
-    '<div style="margin:10px 0 '+(has?'8px':'0')+'">'+body+'</div>'+
-    (has?'<div class="row" style="gap:5px;align-items:baseline"><b class="num" style="font-family:var(--font-display);font-size:22px">'+value+'</b>'+
-    '<span class="tiny dim">'+unit+'</span></div>':'')+'</div>';
-}
-function spark(vals,col){
-  if(vals.length<2)return'<div class="tiny dim">Даних замало</div>';
-  const mx=Math.max.apply(null,vals), mn=Math.min.apply(null,vals), r=(mx-mn)||1;
-  const W=120,H=30;
-  const pts=vals.map((v,i)=>(i*(W/(vals.length-1))).toFixed(1)+','+(H-((v-mn)/r)*H).toFixed(1)).join(' ');
-  return'<svg viewBox="0 0 '+W+' '+H+'" class="chart" style="height:30px" aria-hidden="true">'+
-    '<polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="1.6" stroke-linejoin="round"/></svg>';
-}
-function insights(ck){
-  const e=ck?ck.measured:expenditure(14), s=trendSeries(28), eb=e?{diff:Math.round(e.intake-e.tdee)}:null;
-  const tw=s.filter(x=>x.trend!=null).slice(-14).map(x=>x.trend);
-  let h='<div class="sectitle">'+esc(t('food.anTitle'))+'</div>'+
-    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">';
-
-  /* The measured figure with the width of its own doubt beside it; with no
-     measurement, what exactly is missing instead of a number. */
-  /* The window is the one the figure was measured over — e.days: 14, 21 or
-     28 — never a fixed "14 days" (audit N3); with no figure, the window the
-     model would use now. */
-  const se=ck&&ck.noise?fnum(ck.noise.tdeeSe):0, win=e?e.days:usableWindow();
-  h+=e ? insightCard(esc(t('food.expTitle')),esc(se?t('food.expDaysSe',{n:win,se:se}):t('food.expDays',{n:win})),
-        spark(measureNeeds(win).fed.slice().reverse(),'var(--hi)'),fnum(e.tdee),esc(t('food.kcalDay')))
-      : insightCard(esc(t('food.expTitle')),esc(t('food.expDays',{n:win})),'<div class="tiny dim">'+(measureNeedsText().map(esc).join(' ')||esc(measureRuleText()))+'</div>','—','');
-
-  h+=tw.length>1 ? insightCard(esc(t('food.trendTitle')),esc(t('food.trendSpan')),spark(tw,'var(--signal)'),fmtNum(fnum(tw[tw.length-1],1)),esc(t('food.kgU')))
-      : insightCard(esc(t('food.trendTitle')),esc(t('food.trendSpan')),'<div class="tiny dim">'+esc(t('food.needMoreW'))+'</div>','—','');
-
-  /* A surplus or a deficit is not good or bad without the phase's aim, so the
-     bar is neutral: ok/warn/bad judge only against a target (audit N14). */
-  h+=eb ? insightCard(esc(t('food.balTitle')),esc(t('food.expDays',{n:win})),
-        '<div class="mtrack"><div class="mfill" style="width:'+Math.min(100,Math.abs(eb.diff)/600*100)+'%;background:var(--cool)"></div></div>',
-        sgn(eb.diff),esc(t(eb.diff>0?'food.balSurplus':'food.balDeficit')))
-      : insightCard(esc(t('food.balTitle')),esc(t('food.expDays',{n:win})),'<div class="tiny dim">'+esc(t('food.fewData'))+'</div>','—','');
-
-  h+=goalProgressCard(ck);
-  return h+'</div>';
-}
-/* The realised rate against the band of the chosen preset: where it sits
-   between the edges, and the verdict in the colour the coach would use. */
-function goalProgressCard(ck){
-  /* The model's verdict when there is a check-in, else the same verdict on the
-     weight trend alone (paceNow, audit N9): weighing without logging food is
-     still a pace to judge, and the coach already judged it. */
-  const pc=(ck&&ck.pace)||(typeof paceNow==='function'?paceNow():null);
-  const T=esc(t('food.goalTitle')), S=esc(t('food.goalSub'));
-  if(!pc)return insightCard(T,S,'<div class="tiny dim">'+esc(t('food.fewData'))+'</div>','—','');
-  /* The track runs from slower to faster, whichever way the phase goes: on a
-     cut the slow edge of the band is the one nearer zero. */
-  const span=(pc.hi-pc.lo)||0.01, cut=pc.kind==='cut';
-  const pos=clamp((cut?pc.hi-pc.got:pc.got-pc.lo)/span,-0.5,1.5), left=clamp((pos+0.5)/2*100,0,100);
-  const good=pc.status==='on'||pc.status==='edge', col=pc.status==='early'?'var(--cool)':(good?'var(--ok)':'var(--warn)');
-  return insightCard(T,S,
-    '<div class="mtrack" style="position:relative;overflow:visible">'+
-      '<div style="position:absolute;left:25%;width:50%;top:0;bottom:0;border-radius:999px;background:var(--accent-dim)"></div>'+
-      '<div style="position:absolute;left:calc('+left.toFixed(1)+'% - 4px);top:-2px;width:8px;height:12px;border-radius:4px;background:'+col+'"></div></div>'+
-    '<div class="tiny dim num" style="margin-top:7px">'+esc(t('food.goalBand',{band:cut?sgn(pc.hi,2)+'…'+sgn(pc.lo,2):sgn(pc.lo,2)+'…'+sgn(pc.hi,2)}))+'</div>',
-    sgn(pc.got,2),esc(t('food.kgWeekU')));
-}
+/* The Analytics strip under the diary (insights) and what each tile opens: ui/screen-food-an.js. */
 
 /* ---------- habits ---------- */
 function habitGrid(days){

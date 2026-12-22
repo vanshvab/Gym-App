@@ -20,7 +20,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
 const SRC=fs.readFileSync(path.join(__dirname,'..','public','js','data','strings','onboard.js'),'utf8');
 const PROG={};SRC.replace(/pr_(\w+):\['([^']+)'/g,(_,id,en)=>{PROG[en]=id});
 const WD=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-const PHASE={'Muscle gain':'bulk','Cut':'cut','Maintenance':'maintain','Recomposition':'maintain'};
+const PHASE={'Bulk':'bulk','Cut':'cut','Recomposition\u00a0/ Maintenance':'maintain'};
 
 /* what the plan screen shows, read from its cards by structure, the words as drawn */
 const SHOWN=()=>{

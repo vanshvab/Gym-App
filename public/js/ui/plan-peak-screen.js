@@ -236,7 +236,7 @@ function peakAttTap(id,k,how){
 }
 function peakBegin(){
   const m=pkMeso(), p=peakOf(m); if(!p||ST.draft)return;
-  ST.draft=peakTestDraft(m,p,today());haptic('tap');save();render();
+  ST.draft=gymBegin(peakTestDraft(m,p,today()));haptic('tap');save();render();
 }
 function peakFinishTap(){const d=pkDraft();if(!d||!d.entries.some(e=>e.sets.some(s=>s.done)))return;go('finish')}
 const pkAttLabel=(a,bw)=>a.reps>1?t(bw?'peak.attRepsBw':'peak.attReps',{kg:pkKg(a.w),n:a.reps}):t(bw?'peak.attKgBw':'peak.attKg',{kg:pkKg(a.w)});
