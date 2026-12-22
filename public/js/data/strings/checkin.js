@@ -11,7 +11,7 @@ strings('checkin',{
   tWeight:    ['weight','вага'],
   tTape:      ['tape','заміри'],
   tPhoto:     ['pics','фото'],
-  tNext:      ['Next {d}','Наступний {d}'],
+  tNext:      ['Next {d}','Далі {d}'],
   kg:         ['{w} kg','{w} кг'],
   last:       ['Last on {d}','Востаннє {d}'],
   lastW:      ['Last: {w} kg, {d}','Востаннє {w} кг, {d}'],

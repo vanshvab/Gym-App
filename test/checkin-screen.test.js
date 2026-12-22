@@ -138,6 +138,19 @@ const DUE="ST.settings.msDay=5;ST.settings.msEvery=1;ST.profile.bw=[{date:'2026-
     await pg.evaluate(()=>navBack());
     is(await pg.evaluate(()=>[TAB,NAV.length]),['health',0]);
   });
+  await t('the card «Time to measure» leads to the check-in, Back returns to Health, and every other way in still opens the tape',async()=>{
+    await pg.evaluate(DUE+HOME);
+    await pg.click('.bdue button');
+    is(await pg.evaluate(()=>[TAB,NAV.map(x=>x.screen),!!SHEET]),['health',['checkin'],false]);
+    await pg.click('[data-ck="tape"] .k-btn.primary');
+    ok(await pg.isVisible('#scrim #ms_waist'),'the check-in did not open the tape');
+    await pg.evaluate(()=>{closeSheet();navBack()});
+    is(await pg.evaluate(()=>[TAB,NAV.length]),['health',0]);
+    await pg.evaluate("NAV=[{screen:'body'}];render()");
+    await pg.locator('#view button[onclick="msSheet()"]').last().click();
+    ok(await pg.isVisible('#scrim #ms_waist'),'New measurements on Body did not open the tape');
+    await pg.evaluate("closeSheet();NAV=[];render()");
+  });
   is(P.errors||[],[],'page errors');
   await P.close();
 

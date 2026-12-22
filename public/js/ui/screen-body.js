@@ -97,7 +97,7 @@ function bodyDue(){
   const sub=last?t('body.dueLast',{date:fmtD(last),n:n}):t(s.every===2?'body.dueEvery2':'body.dueEvery1');
   return'<div class="card bdue"><span class="metic bdue-ic">'+icon('ruler',20)+'<i class="badge bdue-bang" role="img" aria-label="'+esc(t('body.dueBadge'))+'">!</i></span>'+
     '<div class="grow"><em class="bdue-day">'+esc(t('body.dueToday'))+'</em><b>'+esc(t('body.dueTitle'))+'</b><span>'+esc(sub)+'</span></div>'+
-    '<button class="btn sm primary" onclick="go(\'checkin\')">'+esc(t('body.dueStart'))+'</button></div>';
+    '<button class="btn sm primary" onclick="msSheet()">'+esc(t('body.dueStart'))+'</button></div>';
 }
 function bodyWeight(){
   const bw=ST.profile.bw||[], last=bw[0], wp=weightPace(), pts=bw.slice(0,60).reverse();
@@ -271,7 +271,13 @@ function bfInfo(){
 /* One sheet for a whole check-in: the date, every site with the last value
    as its placeholder, and the three photos underneath. Only what is typed is
    written — a day where only the waist was measured keeps the rest blank. */
+/* The «Time to measure» card leads to the check-in, where the tape is one of three (Ivan, 22 Dec). The card's own
+   markup is held as it was photographed (test/block-moved.test.js), so the sheet it names decides: a tap that came
+   from the card opens the check-in, every other caller (Body, Strategy, the tab shortcut, the camera's Back, a draft
+   carried on, the check-in itself) gets the tape. */
+const msFromDue=()=>{const e=typeof window!=='undefined'&&window.event, el=e&&e.target;return !!(el&&el.closest&&el.closest('.bdue'))};
 function msSheet(date){
+  if(!date&&msFromDue()){go('checkin');return}
   const d=date||today(), ms=msRows(), saved=ms.find(r=>r.date===d)||{}, prev=ms.find(r=>r.date<d)||ms[0]||{};
   /* What was typed before the sheet showed a photo's menu comes back as it was. */
   const row=MSDRAFT&&MSDRAFT.date===d?Object.assign({},saved,MSDRAFT.vals):saved;
