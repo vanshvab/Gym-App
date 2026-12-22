@@ -67,6 +67,8 @@
      on the dark theme's #4FC08D white is 2.3:1, so it stays near-black there, 8.7:1 (Ivan, 20 Dec: «Галочки зробити білими
      для кращого контрасту»). */
   --ok-ink:#0A0A0B;
+  /* the myo-reps mark and block title: rose, as on the picture Ivan chose (22 Dec), who wanted no purple there. */
+  --myo:#EF6F90;
   /* water's own blue: the card's capsule (Ivan, 14 Dec: «зроби прогрес бар синім»). Against its track: dark
      4.4:1 (3.4 where the fill fades), light #1a6fd8 3.9:1 (3.0) — 3:1 is the floor for a graphic. */
   --water:#3590f0;
@@ -124,7 +126,7 @@
     --hi:#1F62D6;
     --isl-bg:rgba(255,255,255,.96); --isl-fg:#0B0B0D; --isl-sub:rgba(11,11,13,.6); --isl-well:rgba(11,11,13,.07); --isl-act:#FFFFFF; --isl-edge:rgba(0,0,0,.10); --isl-shadow:.22;
     --ctl:rgba(11,11,13,.06); --ctl-press:rgba(11,11,13,.11); --line-strong:rgba(11,11,13,.16); --seg-on:#FFFFFF;
-    --signal:#55555F; --ok:#276B48; --ok-ink:#FFFFFF; --warn:#7A5A1E; --bad:#8F2F2F; --cool:#4A4A55;
+    --signal:#55555F; --ok:#276B48; --ok-ink:#FFFFFF; --myo:#A32A50; --warn:#7A5A1E; --bad:#8F2F2F; --cool:#4A4A55;
     --heat-1:#9a73ff; --heat-2:#804ee8; --heat-3:#662bc7; --heat-4:#4d00a2;
     --zone-0:rgba(11,11,13,.05); --zone-1:rgba(31,98,214,.16); --zone-2:rgba(31,98,214,.30); --zone-3:rgba(163,58,58,.10);
     color-scheme:light;
@@ -138,7 +140,7 @@
   --hi:#1F62D6;
   --isl-bg:rgba(255,255,255,.96); --isl-fg:#0B0B0D; --isl-sub:rgba(11,11,13,.6); --isl-well:rgba(11,11,13,.07); --isl-act:#FFFFFF; --isl-edge:rgba(0,0,0,.10); --isl-shadow:.22;
   --ctl:rgba(11,11,13,.06); --ctl-press:rgba(11,11,13,.11); --line-strong:rgba(11,11,13,.16); --seg-on:#FFFFFF;
-  --signal:#55555F; --ok:#276B48; --ok-ink:#FFFFFF; --warn:#7A5A1E; --bad:#8F2F2F; --cool:#4A4A55;
+  --signal:#55555F; --ok:#276B48; --ok-ink:#FFFFFF; --myo:#A32A50; --warn:#7A5A1E; --bad:#8F2F2F; --cool:#4A4A55;
   --heat-1:#9a73ff; --heat-2:#804ee8; --heat-3:#662bc7; --heat-4:#4d00a2;
   --zone-0:rgba(11,11,13,.05); --zone-1:rgba(31,98,214,.16); --zone-2:rgba(31,98,214,.30); --zone-3:rgba(163,58,58,.10);
   color-scheme:light;
@@ -2735,7 +2737,7 @@ button.prev:active{background:var(--ctl)}
 .setrow .n[data-t="W"],.mk[data-t="W"]{color:var(--warn)}
 .setrow .n[data-t="F"],.mk[data-t="F"]{color:var(--bad)}
 .setrow .n[data-t="D"],.mk[data-t="D"]{color:var(--hi)}
-.setrow .n[data-t="M"],.mk[data-t="M"]{color:var(--hi)}
+.setrow .n[data-t="M"],.mk[data-t="M"]{color:var(--myo)}
 /* Mini-sets (myo-reps, a drop set) hang from their set on a thin guide line,
    quieter than the set: muted chips, a small caption (Ivan, 21 Dec). */
 .ms-wrap{display:flex;flex-direction:column;gap:var(--sp-2);margin:2px 0 var(--sp-3) 18px;padding-left:var(--sp-3);border-left:2px solid var(--line)}
@@ -2759,6 +2761,30 @@ button.prev:active{background:var(--ctl)}
 .ms-tip .t{display:flex;gap:var(--sp-2);align-items:flex-start;font-size:14px;line-height:1.4;color:var(--fg)}
 .ms-tip .t .k-ig{flex:none;color:var(--fg-2);margin-top:2px}
 .ms-tip .k-btn{align-self:flex-end}
+/* Myo-reps: one block under the main set that folds to a line (Ivan, 22 Dec). Type no larger than the set table's. */
+.my-wrap{display:flex;flex-direction:column;gap:var(--sp-2);margin:2px 0 var(--sp-2)}
+.my{background:color-mix(in srgb,var(--tile-2) 55%,transparent);border-radius:12px;overflow:hidden}
+.my-h{display:flex;align-items:center;gap:var(--sp-2);width:100%;min-height:44px;padding:0 14px;border:0;background:none;font:inherit;font-size:14px;color:var(--fg-2);text-align:left}
+.my-t{color:var(--myo);font-weight:600;flex:1;min-width:0}
+.my-sum{font-weight:600}
+.my-h[aria-expanded="true"] svg{transform:rotate(180deg)}
+.my-r{display:flex;align-items:center;border-top:1px solid var(--line)}
+.my-v{flex:1;min-width:0;min-height:44px;display:flex;align-items:center;gap:var(--sp-3);padding:0 0 0 14px;border:0;background:none;font:inherit;font-size:13px;color:var(--fg-2);text-align:left}
+.my-v b{font-size:16px;font-weight:600;color:var(--fg)}
+.my-v b+span{margin-left:-7px}
+.my-v svg{color:var(--ok);flex:none}
+.my-r[data-live]{gap:6px;padding:8px 6px 8px 14px;background:var(--tile-2)}
+.my-n{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--fg-2);line-height:1.25}
+.my-n>b{font-size:14px;font-weight:600;color:var(--fg)}
+.my-r[data-live] .sp{flex:1}
+.my-r[data-live] .u{font-size:13px;color:var(--fg-2)}
+.my-k{flex:none;width:44px;height:44px;border:0;border-radius:11px;background:var(--ctl);color:var(--fg);display:grid;place-items:center}
+.my-ok{flex:none;width:44px;height:44px;border:0;border-radius:11px;background:var(--fg);color:var(--bg);display:grid;place-items:center}
+.my-r[data-live] .f{flex:none;height:44px;width:40px;padding:0;border:0;border-radius:10px;background:transparent;text-align:center;font:inherit;font-weight:600;font-size:18px;color:var(--fg)}
+.my-r[data-live] .f.w{width:56px;font-size:16px;background:var(--ctl)}
+.my-r[data-live] .f.padon{box-shadow:inset 0 0 0 2px var(--fg)}
+.my-add{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--fg-2)}
+.my-r>.my-add{width:100%}
 .sethead{font-size:var(--fs-xs);color:var(--fg-3);padding:0 4px 4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 .sethead>span:nth-child(n+3){text-align:center}
 .sethead>span:last-child{display:flex;justify-content:flex-end;padding-right:9px}

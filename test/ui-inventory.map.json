@@ -4901,6 +4901,13 @@
   "block": "loc",
   "view": "як є"
  },
+ "log mini fold|button|Myo-reps": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
  "log mini hint|button|Add a mini-set": {
   "tab": "train",
   "mode": "gym",
@@ -4915,12 +4922,96 @@
   "block": "mini-sets",
   "view": "новий"
  },
+ "log mini next|button|Mini-set # done": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini next|button|Mini-set #: #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini next|button|Mini-set #: one rep less": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini next|button|Mini-set #: one rep more": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini next|button|Myo-reps": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini next|button|Remove mini-set #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini next|textbox|Mini-set # reps": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini|button|Add a mini-set": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini|button|Mini-set # done": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
  "log mini|button|Mini-set #: #": {
   "tab": "train",
   "mode": "gym",
   "screen": "log",
   "block": "mini-sets",
   "view": "новий"
+ },
+ "log mini|button|Mini-set #: one rep less": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini|button|Mini-set #: one rep more": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini|button|Myo-reps": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
  },
  "log mini|button|Remove mini-set #": {
   "tab": "train",
@@ -9218,6 +9309,237 @@
   "mode": null,
   "screen": "setNotif",
   "block": "setNotif",
+  "view": "як є"
+ },
+ "peakDate|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakDate",
+  "block": "peakDate",
+  "view": "як є"
+ },
+ "peakDate|radio|Friday # December": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakDate",
+  "block": "peakDate",
+  "view": "як є"
+ },
+ "peakDate|radio|Friday # January": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakDate",
+  "block": "peakDate",
+  "view": "як є"
+ },
+ "peakDate|radio|Monday # December": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakDate",
+  "block": "peakDate",
+  "view": "як є"
+ },
+ "peakDate|radio|Monday # January": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakDate",
+  "block": "peakDate",
+  "view": "як є"
+ },
+ "peakDate|radio|Wednesday # December": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakDate",
+  "block": "peakDate",
+  "view": "як є"
+ },
+ "peakDate|radio|Wednesday # January": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakDate",
+  "block": "peakDate",
+  "view": "як є"
+ },
+ "peakPlan|button|# rep": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakPlan",
+  "block": "peakPlan",
+  "view": "як є"
+ },
+ "peakPlan|button|# reps": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakPlan",
+  "block": "peakPlan",
+  "view": "як є"
+ },
+ "peakPlan|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakPlan",
+  "block": "peakPlan",
+  "view": "як є"
+ },
+ "peakPlan|button|Stop the peak": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakPlan",
+  "block": "peakPlan",
+  "view": "як є"
+ },
+ "peakPlan|button|Test day": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakPlan",
+  "block": "peakPlan",
+  "view": "як є"
+ },
+ "peakPlan|button|What is #RM": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakPlan",
+  "block": "peakPlan",
+  "view": "як є"
+ },
+ "peakPlan|button|What the bars show": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakPlan",
+  "block": "peakPlan",
+  "view": "як є"
+ },
+ "peakPlan|button|Your week": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakPlan",
+  "block": "peakPlan",
+  "view": "як є"
+ },
+ "peakTestOn|button|A little": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|button|A lot": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|button|As planned": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|button|Easy": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|button|Finish the test": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|button|Hard": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|button|No": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|button|What is #RM": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestOn|checkbox|# kg × #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTest|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTest|button|Start the test": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTest|button|What is #RM": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakWeek|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakWeek",
+  "block": "peakWeek",
+  "view": "як є"
+ },
+ "peakWeek|button|Peak for a record": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakWeek",
+  "block": "peakWeek",
+  "view": "як є"
+ },
+ "peak|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peak",
+  "block": "peak",
+  "view": "як є"
+ },
+ "peak|button|Next": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peak",
+  "block": "peak",
+  "view": "як є"
+ },
+ "peak|button|What is #RM": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peak",
+  "block": "peak",
   "view": "як є"
  },
  "phase|button|Back": {
@@ -15438,6 +15760,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "tab-train|button|Peak for a record": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "tab-train|button|Plan and volume": {
   "tab": "train",
   "mode": "gym",
@@ -16171,244 +16500,6 @@
   "mode": null,
   "screen": "weekly",
   "block": "weekly",
-  "view": "як є"
- },
- "peakDate|button|Back": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peakDate",
-  "block": "peakDate",
-  "view": "як є"
- },
- "peakDate|radio|Friday # December": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peakDate",
-  "block": "peakDate",
-  "view": "як є"
- },
- "peakDate|radio|Friday # January": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peakDate",
-  "block": "peakDate",
-  "view": "як є"
- },
- "peakDate|radio|Monday # December": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peakDate",
-  "block": "peakDate",
-  "view": "як є"
- },
- "peakDate|radio|Monday # January": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peakDate",
-  "block": "peakDate",
-  "view": "як є"
- },
- "peakDate|radio|Wednesday # December": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peakDate",
-  "block": "peakDate",
-  "view": "як є"
- },
- "peakDate|radio|Wednesday # January": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peakDate",
-  "block": "peakDate",
-  "view": "як є"
- },
- "peakPlan|button|# rep": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peakPlan",
-  "block": "peakPlan",
-  "view": "як є"
- },
- "peakPlan|button|# reps": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peakPlan",
-  "block": "peakPlan",
-  "view": "як є"
- },
- "peakPlan|button|Test day": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peakPlan",
-  "block": "peakPlan",
-  "view": "як є"
- },
- "peakPlan|button|Back": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peakPlan",
-  "block": "peakPlan",
-  "view": "як є"
- },
- "peakPlan|button|Stop the peak": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peakPlan",
-  "block": "peakPlan",
-  "view": "як є"
- },
- "peakPlan|button|What is #RM": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peakPlan",
-  "block": "peakPlan",
-  "view": "як є"
- },
- "peakPlan|button|What the bars show": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peakPlan",
-  "block": "peakPlan",
-  "view": "як є"
- },
- "peakPlan|button|Your week": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peakPlan",
-  "block": "peakPlan",
-  "view": "як є"
- },
- "peakTestOn|button|A little": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peakTest",
-  "block": "peakTest",
-  "view": "як є"
- },
- "peakTestOn|button|A lot": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peakTest",
-  "block": "peakTest",
-  "view": "як є"
- },
- "peakTestOn|button|As planned": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peakTest",
-  "block": "peakTest",
-  "view": "як є"
- },
- "peakTestOn|button|Back": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peakTest",
-  "block": "peakTest",
-  "view": "як є"
- },
- "peakTestOn|button|Easy": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peakTest",
-  "block": "peakTest",
-  "view": "як є"
- },
- "peakTestOn|button|Finish the test": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peakTest",
-  "block": "peakTest",
-  "view": "як є"
- },
- "peakTestOn|button|Hard": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peakTest",
-  "block": "peakTest",
-  "view": "як є"
- },
- "peakTestOn|button|No": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peakTest",
-  "block": "peakTest",
-  "view": "як є"
- },
- "peakTestOn|button|What is #RM": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peakTest",
-  "block": "peakTest",
-  "view": "як є"
- },
- "peakTestOn|checkbox|# kg × #": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peakTest",
-  "block": "peakTest",
-  "view": "як є"
- },
- "peakTest|button|Back": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peakTest",
-  "block": "peakTest",
-  "view": "як є"
- },
- "peakTest|button|Start the test": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peakTest",
-  "block": "peakTest",
-  "view": "як є"
- },
- "peakTest|button|What is #RM": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peakTest",
-  "block": "peakTest",
-  "view": "як є"
- },
- "peakWeek|button|Back": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peakWeek",
-  "block": "peakWeek",
-  "view": "як є"
- },
- "peakWeek|button|Peak for a record": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peakWeek",
-  "block": "peakWeek",
-  "view": "як є"
- },
- "peak|button|Back": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peak",
-  "block": "peak",
-  "view": "як є"
- },
- "peak|button|Next": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peak",
-  "block": "peak",
-  "view": "як є"
- },
- "peak|button|What is #RM": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "peak",
-  "block": "peak",
-  "view": "як є"
- },
- "tab-train|button|Peak for a record": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewTrain",
-  "block": "viewTrain",
   "view": "як є"
  }
 }

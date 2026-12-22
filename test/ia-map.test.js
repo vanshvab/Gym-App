@@ -43,7 +43,7 @@ const MODE_OF={'Зал':'gym','Вело':'bike','Біг':'run','Плавання
 /* The screen of the inventory (layout-lint's ids) -> the route or sheet of
    the code it draws. A tab's own page is its tab root; "shell" is the bar. */
 const SCREEN_OF={
-  'log mini':'log','log mini hint':'log',
+  'log mini':'log','log mini hint':'log','log mini next':'log','log mini fold':'log',
   'tab-train':'viewTrain','tab-food':'viewFood','tab-prog':'viewProg','tab-me':'viewMe','shell':'tabbar',
   exEdit:'newExSheet',newEx:'newExSheet',pick:'search',foodSearch:'search','portion-full':'portion',
   bpCmpSlide:'bpCmp',bfAiOff:'bfAi',bfAiOn:'bfAi',bfAiLimit:'bfAi',weeklyFocus:'weekly',weeklyApplied:'weekly',

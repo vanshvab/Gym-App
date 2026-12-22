@@ -27,5 +27,31 @@ strings('mini',{
   wA:       ['Mini-set {n} weight', 'Вага міні-сету {n}'],
   rA:       ['Mini-set {n} reps', 'Повтори міні-сету {n}'],
   rm:       ['Remove mini-set {n}', 'Прибрати міні-сет {n}'],
-  removed:  ['Mini-set removed', 'Міні-сет прибрано']
+  removed:  ['Mini-set removed', 'Міні-сет прибрано'],
+  /* the myo-reps block (myoHtml) */
+  addN:     ['Mini-set', 'Міні-сет'],
+  rest:     ['Rest', 'Пауза'],
+  sum:      {en:{one:'{n} rep',other:'{n} reps'}, uk:{one:'{n} повтор',few:'{n} повтори',many:'{n} повторів',other:'{n} повтору'}},
+  repsN:    {en:{one:'rep',other:'reps'}, uk:{one:'повтор',few:'повтори',many:'повторів',other:'повтору'}},
+  less:     ['Mini-set {n}: one rep less', 'Міні-сет {n}: на повтор менше'],
+  more:     ['Mini-set {n}: one rep more', 'Міні-сет {n}: на повтор більше'],
+  okA:      ['Mini-set {n} done', 'Міні-сет {n} виконано'],
+  cleared:  ['Mini-sets removed', 'Міні-сети прибрано']
+});
+/* The kind of a set: the sheet behind its number (setTypeSheet). */
+strings('settype',{
+  title:    ['Set type', 'Тип сета'],
+  warm:     ['Warm up', 'Розминковий'],
+  warmWhy:  ['Not counted in volume or stimulus', 'Не рахується в обʼєм і стимул'],
+  work:     ['Working', 'Робочий'],
+  workWhy:  ['A normal set, counted in full', 'Звичайний сет, рахується повністю'],
+  fail:     ['To failure', 'До відмови'],
+  failWhy:  ['0 reps in reserve', 'Запас 0 повторів'],
+  drop:     ['Drop set', 'Дроп-сет'],
+  dropWhy:  ['Straight after the previous one, lighter', 'Одразу після попереднього, менша вага'],
+  myoWhy:   ['{n} s rest, then short mini-sets', '{n} с паузи, далі короткі міні-сети'],
+  rm:       ['Remove this set', 'Прибрати сет'],
+  rmQ:      ['Remove the set?', 'Прибрати сет?'],
+  rmWhy:    ['The weight and reps entered will be lost.', 'Внесені вага й повтори зникнуть.'],
+  rmYes:    ['Remove', 'Прибрати']
 });

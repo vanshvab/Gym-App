@@ -697,7 +697,7 @@ function viewLog(){
          (Ivan, 15 Dec). The group gives Next its order; a ticked set is skipped. */
       const PK=st=>'autocomplete="off" data-pad="set" data-padgroup="log" data-step="'+st+'"'+(s.done?' data-padskip':'');
       h+='<div class="setwrap"><div class="setrow '+(s.done?'done':'')+'" data-padrow'+(dk?' data-del="'+dk+'"':'')+'>'+
-        '<button class="n" data-t="'+setMark(s,en,si)+'" onclick="setTypeSheet('+ei+','+si+')" aria-label="Тип сета">'+setMark(s,en,si)+'</button>'+
+        '<button class="n" data-t="'+setMark(s,en,si)+'" onclick="setTypeSheet('+ei+','+si+')" aria-label="'+esc(t('settype.title'))+'">'+setMark(s,en,si)+'</button>'+
         /* Last time's numbers, a tap puts them in the row ("as last time",
            once the ⇄ key on the keyboard's bar: Ivan, 15 Dec, «Кнопка зі
            стрілочками не зробила нічого» — on a set with no last time it had
@@ -912,7 +912,8 @@ function doneSet(ei,si,opt){
        gets the shorter one (warmup.js warmRest). Inside a superset the next
        movement follows at once; the rest starts after the last of the group. */
     const later=opt&&opt.pad&&en.sets.some((x,j)=>j>si&&x.done);
-    if(trackHasSets(tk)&&ssLast(ei)&&!later)startRest(s.warm?warmRest(en):restFor(en),ei);
+    if(s.mk==='myo'&&tk==='wr'&&!s.warm&&!later&&!myoEnough(s))myoPause(ei,si);
+    else if(trackHasSets(tk)&&ssLast(ei)&&!later)startRest(s.warm?warmRest(en):restFor(en),ei);
     /* the weight on the signed scale where the movement is on it: help minus, added weight plus (Ivan, 15 Dec) */
     const sgn=liftSigned(en.exId)&&+s.w?(exAsst(en.exId)?'\u2212':'+'):'';
     if(isPR(en.exId,s,ST.draft.id,ST.draft.date,ST.draft)){toast(t('lift.newBest'),{kind:'event',icon:'star',sub:tr(exTitle(en.exId))+' · '+sgn+kgStr(wShow(s.w,en.exId))+' '+t('lift.kgU')+' × '+s.reps});
@@ -933,14 +934,12 @@ function doneSet(ei,si,opt){
 let MINI_ED=null;   // the chip open for typing {ei,si,mi}: where the pad is, not a choice that is kept
 function miniHtml(ei,si,lastWork){
   const d=ST.draft, en=d.entries[ei], s=en.sets[si], list=Array.isArray(s.mini)?s.mini:[];
-  if(!isWork(s)||s.warm||(!list.length&&si!==lastWork))return'';
+  if(!isWork(s)||s.warm)return'';
+  if(miniKind(en,s)==='myo')return myoHtml(ei,si,lastWork);
+  if(!list.length&&si!==lastWork)return'';
   const k=miniKind(en,s), u=t('mini.kgU'), wv=x=>decBox(wShow(x,en.exId));
   const enough=myoEnough(s), tgt=myoTarget(s);
-  let h='<div class="ms-wrap" data-mini="'+ei+'_'+si+'">';
-  /* the one-time hint, until «Got it» or the first mini-set */
-  if(!list.length&&ST.settings.miniHint!==true)
-    h+='<div class="ms-tip"><span class="t">'+uiInfoGlyph()+'<span>'+esc(t('mini.hint',{n:MINI_REST.myo}))+'</span></span>'+
-       uiBtn(t('mini.gotIt'),'miniHintDone()','','id="ms_got"')+'</div>';
+  let h='<div class="ms-wrap" data-mini="'+ei+'_'+si+'">'+miniTip(list);
   if(list.length)h+='<span class="ms-cap"><b>'+esc(t(k==='drop'?'mini.drop':'mini.myo'))+'</b>'+
     (k==='drop'?' · '+esc(t('mini.noPause'))+' · '+esc(t('mini.dropPct',{n:Math.round(MINI_DROP*100)})):
       ' · '+esc(t('mini.kg',{w:wv(s.w)}))+' · '+esc(enough?t('mini.pause',{n:MINI_REST.myo}):t('mini.target',{n:tgt})))+'</span>';
@@ -966,11 +965,121 @@ function miniHtml(ei,si,lastWork){
       '<button type="button" class="iconbtn plain" onclick="miniRm('+ei+','+si+','+ed+')" aria-label="'+esc(t('mini.rm',{n:ed+1}))+'">'+icon('trash',18)+'</button></div>'}
   return h+'</div>';
 }
+/* The one-time hint where the programme asks for mini-sets, until «Got it» or the first one. */
+function miniTip(list){
+  if(list.length||ST.settings.miniHint===true)return'';
+  return'<div class="ms-tip"><span class="t">'+uiInfoGlyph()+'<span>'+esc(t('mini.hint',{n:MINI_REST.myo}))+'</span></span>'+
+    uiBtn(t('mini.gotIt'),'miniHintDone()','','id="ms_got"')+'</div>';
+}
+/* ---------- myo-reps ----------
+   Chosen from the set's own type (a tap on its number), never offered under a
+   plain set; one block under the main set that folds to «8 + 6 + 4» once the
+   lifter is done (Ivan, 22 Dec, of the picture: «Ось це воно, це виглядає
+   зручно»). The next mini-set stands with its target filled in, so a tick is
+   all it takes. Where the programme itself asks for them, the latest set done
+   offers one, as before. What the block remembers is on the set, s.my:
+   n — the reps of the mini-set not ticked yet, add — one more asked for after
+   the end, open — folded or not by hand, due — the full rest is still owed. */
+function myoSet(ei,si){const en=ST.draft&&ST.draft.entries[ei];return en&&en.sets[si]||null}
+function myoMem(s){return s.my&&typeof s.my==='object'?s.my:(s.my={})}
+function myoLast(ei,si){const en=ST.draft.entries[ei];return si===en.sets.reduce((a,x,i)=>isWork(x)?i:a,-1)}
+/* Is a mini-set waiting to be ticked under this set? */
+function myoWaits(s,last){return!!((s.my&&s.my.add)||(last&&!myoEnough(s)))}
+function myoNext(s){return s.my&&s.my.n>0?s.my.n:myoTarget(s)}
+function myoOpen(s,last){return s.my&&typeof s.my.open==='boolean'?s.my.open:myoWaits(s,last)}
+function myoStep(run,n,down){
+  return'<button type="button" class="my-k" onclick="'+run+'" aria-label="'+esc(t(down?'mini.less':'mini.more',{n:n}))+'">'+icon(down?'minus':'plus',18)+'</button>';
+}
+function myoHtml(ei,si,lastWork){
+  const d=ST.draft, en=d.entries[ei], s=en.sets[si], list=Array.isArray(s.mini)?s.mini:[], at=ei+','+si, key=ei+'_'+si;
+  const own=s.mk==='myo'||list.length>0;
+  if(!own&&!(en.mini==='myo'&&si===lastWork))return'';
+  const add='<button type="button" class="my-add" id="ms_add_'+key+'" onclick="miniPlus('+at+')" aria-label="'+esc(t('mini.addA'))+'">'+icon('plus',16)+esc(t('mini.addN'))+'</button>';
+  const wrap='<div class="my-wrap" data-mini="'+key+'">';
+  if(!own)return wrap+miniTip(list)+'<div class="my"><div class="my-h"><span class="my-t">'+esc(t('mini.myo'))+'</span>'+add+'</div></div></div>';
+  const last=si===lastWork, open=myoOpen(s,last), dn=miniDone(s);
+  const total=(+s.reps||0)+dn.reduce((a,m)=>a+(+m.reps),0);
+  let h=wrap+'<div class="my"><button type="button" class="my-h" aria-expanded="'+open+'" onclick="myoFold('+at+')"><span class="my-t">'+esc(t('mini.myo'))+'</span>'+
+    '<span class="my-sum num">'+esc(open||!dn.length?t('mini.sum',{n:total}):dn.map(m=>m.reps).join(' + '))+'</span>'+icon('down',16)+'</button>';
+  if(!open)return h+'</div></div>';
+  const ed=MINI_ED&&MINI_ED.ei===ei&&MINI_ED.si===si?MINI_ED.mi:-1;
+  const PK=st=>'type="text" inputmode="none" autocomplete="off" data-pad="set" data-padgroup="mini" data-step="'+st+'"';
+  list.forEach((m,mi)=>{
+    const n=mi+1, id='_'+key+'_'+mi, r=+m.reps>0?m.reps:'';
+    if(mi===ed)h+='<div class="my-r" data-live="ed" data-padrow>'+
+      '<input '+PK(2.5)+' class="f w" id="mw'+id+'" aria-label="'+esc(t('mini.wA',{n}))+'" value="'+(m.w===''||m.w==null?'':decBox(wShow(m.w,en.exId)))+'" oninput="miniVal('+at+','+mi+',\'w\',this.value)"><span class="u">'+esc(t('mini.kgU'))+'</span><span class="sp"></span>'+
+      myoStep('myoBump('+at+','+mi+',-1)',n,1)+
+      '<input '+PK(1)+' class="f" id="mr'+id+'" aria-label="'+esc(t('mini.rA',{n}))+'" value="'+r+'" oninput="miniVal('+at+','+mi+',\'reps\',this.value)">'+
+      myoStep('myoBump('+at+','+mi+',1)',n,0)+
+      '<button type="button" class="my-ok" data-padkeep onclick="miniEdit('+at+','+mi+')" aria-label="'+esc(t('mini.okA',{n}))+'">'+icon('check',18)+'</button></div>';
+    else h+='<div class="my-r" data-done><button type="button" class="my-v" onclick="miniEdit('+at+','+mi+')" aria-label="'+esc(t('mini.chipA',{n,v:r||'–'}))+'">'+icon('check',16)+'<b class="num">'+(r||'–')+'</b><span>'+esc(t('mini.repsN',{n:+m.reps||0}))+'</span></button>'+
+      '<button type="button" class="iconbtn plain" onclick="miniRm('+at+','+mi+')" aria-label="'+esc(t('mini.rm',{n}))+'">'+icon('trash',18)+'</button></div>';
+  });
+  if(myoWaits(s,last)){
+    const n=list.length+1, r=d.rest, left=r&&r.mini===key?restLeft(r,Date.now()):0;
+    h+='<div class="my-r" data-live="next" data-padrow><span class="my-n"><b>'+esc(t('mini.n',{n}))+'</b><span class="my-p">'+
+      (left?'<span id="mtmr" role="timer" aria-label="'+esc(t('mini.timer'))+'">'+esc(t('mini.rest'))+' <b class="num">'+fmtClock(left)+'</b></span>':esc(t('mini.target',{n:myoTarget(s)})))+'</span></span>'+
+      myoStep('myoBump('+at+',-1,-1)',n,1)+
+      '<input '+PK(1)+' class="f" id="mn_'+key+'" aria-label="'+esc(t('mini.rA',{n}))+'" value="'+myoNext(s)+'" oninput="myoType('+at+',this.value)">'+
+      myoStep('myoBump('+at+',-1,1)',n,0)+
+      '<button type="button" class="my-ok" data-padkeep onclick="myoOk('+at+')" aria-label="'+esc(t('mini.okA',{n}))+'">'+icon('check',18)+'</button></div>';
+  }else h+='<div class="my-r">'+add+'</div>';
+  return h+'</div></div>';
+}
+/* The myo pause, shown in the row of the mini-set it leads to. */
+function myoPause(ei,si){
+  const d=ST.draft, s=myoSet(ei,si); if(!s)return;
+  d.rest=restStart(MINI_REST.myo,Date.now(),ei);if(d.rest)d.rest.mini=ei+'_'+si;
+  myoMem(s).due=true;restAudio();
+}
+/* The mini-sets are over: the movement's own rest starts, once. */
+function myoRestNow(ei,si){
+  const s=myoSet(ei,si); if(!s||!s.my||!s.my.due)return;
+  s.my.due=false;
+  if(ssLast(ei))startRest(restFor(ST.draft.entries[ei]),ei);else skipRest();
+}
+function myoFold(ei,si){
+  const s=myoSet(ei,si); if(!s)return;
+  const last=myoLast(ei,si), open=myoOpen(s,last);
+  myoMem(s).open=!open;MINI_ED=null;
+  if(open){s.my.add=false;if(last)myoRestNow(ei,si)}
+  save();render();
+}
+/* − and +: on the mini-set waiting (mi −1) or on one already done. */
+function myoBump(ei,si,mi,by){
+  const s=myoSet(ei,si); if(!s)return;
+  const m=mi<0?null:s.mini&&s.mini[mi]; if(mi>=0&&!m)return;
+  const v=clamp((mi<0?myoNext(s):+m.reps||0)+by,1,99);
+  if(m)m.reps=v;else myoMem(s).n=v;
+  save();render();
+}
+function myoType(ei,si,v){
+  const s=myoSet(ei,si), n=decNum(v); if(!s)return;
+  myoMem(s).n=n>0?Math.round(n):null;save();
+}
+/* Ticked: kept with the reps shown. Short of the target is the last one — the
+   block folds and the full rest starts; otherwise the next pause runs. */
+function myoOk(ei,si){
+  const s=myoSet(ei,si); if(!s)return;
+  const n=myoNext(s), extra=!!(s.my&&s.my.add);
+  miniAdd(ST.draft.entries[ei],s).reps=n;
+  const my=myoMem(s);my.n=null;my.add=false;MINI_ED=null;
+  if(ST.settings.miniHint!==true)ST.settings.miniHint=true;
+  if(myoEnough(s)||extra&&!myoLast(ei,si)){my.open=null;my.due=true;save();if(myoLast(ei,si))myoRestNow(ei,si)}
+  else myoPause(ei,si);
+  haptic('tap');save();render();drawRest();restSync();
+}
 function miniHintDone(){ST.settings.miniHint=true;save();render()}
 /* One tap: the mini-set is there, its pause runs (myo-reps) and the pad is
    on its reps. The hint has done its job once a mini-set has been taken. */
 function miniPlus(ei,si){
   const d=ST.draft, en=d&&d.entries[ei], s=en&&en.sets[si]; if(!s)return;
+  if(miniKind(en,s)==='myo'){
+    /* the block opens with the mini-set to do; nothing is written until its tick */
+    s.mk='myo';const my=myoMem(s);my.open=true;my.add=true;my.n=null;MINI_ED=null;
+    if(ST.settings.miniHint!==true)ST.settings.miniHint=true;
+    myoPause(ei,si);save();render();drawRest();restSync();return;
+  }
   miniAdd(en,s);
   if(ST.settings.miniHint!==true)ST.settings.miniHint=true;
   MINI_ED={ei,si,mi:s.mini.length-1};
@@ -995,7 +1104,7 @@ function miniVal(ei,si,mi,k,v){
   /* the chip and the enough line follow without drawing the list again */
   const w=document.querySelector('[data-mini="'+ei+'_'+si+'"]');
   if(w){const tmp=document.createElement('div');tmp.innerHTML=miniHtml(ei,si,-1);const nw=tmp.firstChild;
-    if(nw){['.ms-cap','.ms-row','.ms-note'].forEach(q=>{const a=w.querySelector(q),b=nw.querySelector(q);
+    if(nw){['.ms-cap','.ms-row','.ms-note','.my-sum'].forEach(q=>{const a=w.querySelector(q),b=nw.querySelector(q);
       if(a&&b)a.replaceWith(b);else if(a)a.remove();else if(b){const ed=w.querySelector('.ms-ed');w.insertBefore(b,ed||null)}})}}
 }
 /* A mini-set in the live workout goes at once, with Undo — as a set does. */
@@ -1018,6 +1127,7 @@ function miniRm(ei,si,mi){
    engine would believe whichever it read last. */
 function setMark(s,en,si){
   if(s.warm)return'W';
+  if(s.mk==='myo')return'M';   /* chosen, or already taken */
   /* a set with mini-sets under it: M for myo-reps, D for a drop set */
   if(miniDone(s).length||Array.isArray(s.mini)&&s.mini.length)return s.mk==='drop'?'D':'M';
   if(s.fail||s.rir===0||s.rir==='0')return'F';
@@ -1028,33 +1138,51 @@ function setTypeSheet(ei,si){
   /* The same sheet Hevy uses, because it is the right one: one grouped list,
      the letter in its colour, the name, a line on what it does, a tick on the
      current type, and removing the set as the last row in red. */
-  const s=ST.draft.entries[ei].sets[si], en=ST.draft.entries[ei];
+  const s=ST.draft.entries[ei].sets[si], en=ST.draft.entries[ei], myo=!s.warm&&s.mk==='myo';
   const row=(mark,k,name,why,on)=>
     '<button class="typerow" onclick="setType('+ei+','+si+',\''+k+'\')">'+
       '<b class="mk" data-t="'+mark+'">'+mark+'</b>'+
-      '<span class="grow"><span class="nm">'+name+'</span><span class="tiny dim">'+why+'</span></span>'+
+      '<span class="grow"><span class="nm">'+esc(name)+'</span><span class="tiny dim">'+esc(why)+'</span></span>'+
       (on?'<span class="tick">'+icon('check',18)+'</span>':'')+'</button>';
   const n=String(si+1-en.sets.slice(0,si).filter(x=>x.warm).length);
-  sheet('<h3>Тип сета</h3><div class="menu">'+
-    row('W','warm','Розминковий','Не рахується в обʼєм і стимул',!!s.warm)+
-    row(s.warm?'1':n,'work','Робочий','Звичайний сет, рахується повністю',!s.warm&&!s.drop&&!(s.fail||s.rir===0))+
-    row('F','fail','До відмови','Запас 0 повторів',!!(s.fail||s.rir===0))+
-    row('D','drop','Дроп-сет','Одразу після попереднього, менша вага',!!s.drop)+
+  const fail=!myo&&!!(s.fail||s.rir===0);
+  sheet('<h3>'+esc(t('settype.title'))+'</h3><div class="menu">'+
+    row('W','warm',t('settype.warm'),t('settype.warmWhy'),!!s.warm)+
+    row(s.warm?'1':n,'work',t('settype.work'),t('settype.workWhy'),!s.warm&&!s.drop&&!myo&&!fail)+
+    row('F','fail',t('settype.fail'),t('settype.failWhy'),fail)+
+    row('D','drop',t('settype.drop'),t('settype.dropWhy'),!!s.drop&&!myo)+
+    (exTrack(exById(en.exId))==='wr'?row('M','myo',t('mini.myo'),t('settype.myoWhy',{n:MINI_REST.myo}),myo):'')+
     '<button class="typerow danger" onclick="askDropSet('+ei+','+si+')"><b class="mk">'+icon('close',18)+'</b>'+
-      '<span class="grow"><span class="nm">Прибрати сет</span></span></button></div>');
+      '<span class="grow"><span class="nm">'+esc(t('settype.rm'))+'</span></span></button></div>');
 }
 function askDropSet(ei,si){
   const x=ST.draft.entries[ei].sets[si];
-  if(x&&(x.done||x.w!==''||x.reps!==''))confirmSheet('Прибрати сет?','Внесені вага й повтори зникнуть.','Прибрати',()=>dropSetAt(ei,si));
+  if(x&&(x.done||x.w!==''||x.reps!==''))confirmSheet(t('settype.rmQ'),t('settype.rmWhy'),t('settype.rmYes'),()=>dropSetAt(ei,si));
   else dropSetAt(ei,si);
 }
 function setType(ei,si,k){
-  const s=ST.draft.entries[ei].sets[si];
-  s.warm=k==='warm'; s.drop=k==='drop';
-  if(k==='fail'){s.fail=true;s.rir=0}
-  else if(s.fail||s.rir===0){s.fail=false;s.rir=''}
+  const s=ST.draft.entries[ei].sets[si], was={warm:s.warm,drop:!!s.drop,fail:s.fail,rir:s.rir,mk:s.mk||null,mini:s.mini||null,my:s.my||null};
+  if(k==='myo'){
+    s.warm=false;s.drop=false;
+    if(s.mk!=='myo'){s.mk='myo';s.mini=[];s.my=null}
+    if(s.done&&myoLast(ei,si)&&!myoEnough(s))myoPause(ei,si);
+  }else{
+    s.warm=k==='warm'; s.drop=k==='drop';
+    if(k==='fail'){s.fail=true;s.rir=0}
+    else if(s.fail||s.rir===0){s.fail=false;s.rir=''}
+    if(s.mk==='myo'){
+      s.mk=null;s.mini=[];s.my=null;
+      if(ST.draft.rest&&ST.draft.rest.mini===ei+'_'+si)skipRest();
+    }
+  }
+  MINI_ED=null;
   typeRefill(ST.draft.entries[ei],si);
-  save();closeSheet();render();
+  save();closeSheet();render();drawRest();restSync();
+  /* mini-sets that went with the old type come back with Undo */
+  if(was.mini&&was.mini.length&&!(s.mini&&s.mini.length)){const id=ST.draft.id;
+    toast(t('mini.cleared'),{kind:'info',icon:'trash',action:{label:t('train.undo'),fn:function(){
+      if(!ST.draft||ST.draft.id!==id)return;
+      Object.assign(s,was);save();render()}}})}
 }
 /* A row whose kind changed takes the numbers of its new kind and place
    (setFillFor, domain/meso.js) — only in a box the lifter has not typed in:
@@ -1663,7 +1791,7 @@ const PUMP=['Слабкий','Добрий','Максимальний'];
 const PERF=[['Легше, ніж план','ok'],['За планом','ok'],['На межі','warn'],['Не вийшло','bad']];
 function draftDone(){
   const d=ST.draft;
-  return Object.assign({},d,{entries:d.entries.map(en=>Object.assign({},en,{sets:en.sets.filter(s=>s.done)})).filter(en=>en.sets.length)});
+  return Object.assign({},d,{entries:d.entries.map(en=>Object.assign({},en,{sets:en.sets.filter(s=>s.done).map(s=>s.my?Object.assign({},s,{my:null}):s)})).filter(en=>en.sets.length)});
 }
 function feedbackMuscles(sess){
   const ks=[];
