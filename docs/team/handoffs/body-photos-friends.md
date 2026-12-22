@@ -17,6 +17,11 @@
   file is here; the svg that then comes has the class `bplin`. The source plates are about one pixel to a unit.
 - Rules from Ivan's words: clothes are never coloured (glutes are lit on the skin beside the brief); no flat paint, every
   shade is the figure's own picture; helper-only is clearly weaker than own sets.
+- Never half a body (Ivan's iPhone, 22 Dec 17:23: everything above the knee missing, there after 5-10 s): a piece is an
+  `<image>` in an svg of its own, not a `<pattern>` fill, and the figure stands only when its sheets are decoded. The cut
+  was reproduced in WebKitGTK 2.52, not on iOS. The map's two sheets also come as `.avif` (`BPL_AVIF`, about 57 % of the
+  webp and nearer the drawing; the webp stands for Safari before 16). `bplKeep` fetches the person's sheets two seconds
+  after start and gives the line up to a waiting screen; `overhuman-pics` (sw.js) keeps them across deploys.
 - Tests: `test/body-figure.test.js` (every muscle on both figures, the shades measured on rendered pictures, the switch,
   no file → the drawing).
 
