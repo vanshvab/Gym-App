@@ -106,6 +106,7 @@ sport       public/js/ui/screen-activities.js
 sport       public/js/ui/volchart.js
 health      public/js/ui/screen-health.js
 health      public/js/ui/screen-connect.js
+health      public/js/ui/more-friends.js
 onboard     public/js/ui/screen-onboard*.js
 onboard     public/js/ui/screen-wizard.js
 onboard     public/js/domain/onboard-flow.js
