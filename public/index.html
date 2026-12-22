@@ -348,9 +348,11 @@ html{scroll-padding-top:var(--topfree)}
    row, its 12 px foot and the 1 px line), so nothing in it can change the
    bar's height either. The layout lint skips the app bar, so its taps are
    measured in test/logger-header-steady.test.js. */
-:root{--lbar:calc(var(--tap) + 13px)}
+:root{--lbar:calc(var(--tap) + 13px);--lgair:var(--sp-1)}
 .appbar .barrow{display:none}
-.appbar.log{flex-wrap:wrap;align-content:flex-start;row-gap:var(--sp-3);padding-bottom:0;height:calc(var(--abh) + var(--lbar))}
+/* --lgair: a little more air over the first row and between the two rows (Ivan, 22 Dec: the timer «трошки нижче»,
+   «може трошки більше відступів»); there with or without a rest running, so nothing moves when one starts. */
+.appbar.log{flex-wrap:wrap;align-content:flex-start;row-gap:calc(var(--sp-3) + var(--lgair));padding-top:calc(var(--abtop) + var(--lgair));padding-bottom:0;height:calc(var(--abh) + var(--lbar) + 2*var(--lgair))}
 .appbar.log .grow{flex-basis:100%}
 .appbar.log .barrow{display:block;flex-basis:100%;min-width:0}
 /* Typing a set: the header keeps only the totals row. The whole bar slides
@@ -359,7 +361,7 @@ html{scroll-padding-top:var(--topfree)}
    With the set pad (kit.js) the header stays whole: the rest row shows. */
 .appbar.log{transition:transform .26s cubic-bezier(.2,.8,.2,1)}
 .appbar.log .grow,.appbar.log .restrow{transition:opacity .2s ease-out}
-html.kb .appbar.log{transform:translateY(calc(var(--topfree) - var(--abh)))}
+html.kb .appbar.log{transform:translateY(calc(var(--topfree) - var(--abh) - 2*var(--lgair)))}
 html.kb .appbar.log .grow,html.kb .appbar.log .restrow{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.appbar.log,.appbar.log .grow,.appbar.log .restrow{transition:none}}
 /* The rest timer, while it runs, IS the first row of the logger's bar: it
@@ -370,14 +372,15 @@ body.hasrest .appbar.log .grow{display:none}
 body.hasrest .appbar.log .restrow{display:flex;flex-basis:100%;min-width:0;height:47px;align-items:center;gap:var(--sp-2);
   position:relative;animation:restIn .22s ease-out both}
 @keyframes restIn{from{opacity:0}to{opacity:1}}
-.restrow .rwell{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--rest-hue) 18%,transparent);color:var(--rest-fg)}
+.restrow .rwell{width:32px;height:32px;flex:none;border-radius:var(--r-sm);display:grid;place-items:center;background:color-mix(in srgb,var(--rest-hue) 18%,transparent);color:var(--rest-fg)}
 .restrow .rtext{flex:1;min-width:0;display:flex;flex-direction:row;align-items:baseline;gap:var(--sp-2)}
 .restrow .rtext span{font-size:var(--fs-sm);font-weight:500;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .restrow .rtext b{font-family:var(--font-brand);font-size:var(--fs-xl);font-weight:700;color:var(--rest-fg);line-height:28px;flex:none}
-.restrow .rkey{width:44px;height:44px;flex:none;border-radius:50%;background:color-mix(in srgb,var(--rest-hue) 16%,transparent);color:var(--rest-fg);
+/* Rectangles with the controls' corner, not circles (Ivan, 22 Dec: «вони круглі. Мені треба … прямокутне з заокругленими краями»). */
+.restrow .rkey{width:var(--tap);height:var(--tap);flex:none;border-radius:var(--r-sm);background:color-mix(in srgb,var(--rest-hue) 16%,transparent);color:var(--rest-fg);
   font-family:var(--font-display);font-weight:700;font-size:var(--fs-sm);display:grid;place-items:center}
 .restrow .rkey.skip{background:var(--ctl);color:var(--fg)}
-.restrow .rbar{position:absolute;left:0;right:0;bottom:-6px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--rest-hue) 20%,transparent);overflow:hidden}
+.restrow .rbar{position:absolute;left:0;right:0;bottom:-9px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--rest-hue) 20%,transparent);overflow:hidden}
 .restrow .rbar i{display:block;height:100%;width:100%;background:var(--rest-hue);border-radius:2px;transition:width 1s linear}
 /* --rest-fg is Training's hue (AREA HUES): the system orange sat next to --warn, so a running timer read as a warning. */
 /* The last five seconds: the time grows and beats once a second. */
@@ -2508,14 +2511,14 @@ details.why p span{display:block;color:var(--fg-3);font-size:var(--fs-xs);margin
 .island:has(.iact):not(:has(.itext b)) .ibody{-webkit-line-clamp:1;white-space:nowrap;display:block;text-overflow:ellipsis}
 .iact{flex:0 0 auto;align-self:center;min-height:var(--tap,44px);padding:0 16px;border-radius:var(--r-sm,12px);background:none;color:var(--isl-fg);font-weight:700;font-size:var(--fs-md)}
 .resttimer{gap:12px;overflow:hidden;padding:12px 12px 20px 12px;border-radius:28px}
-.resttimer .iwell{align-self:center;margin-top:0;border-radius:50%;width:44px;height:44px}
+.resttimer .iwell{align-self:center;margin-top:0;border-radius:var(--r-sm);width:44px;height:44px}
 .iwell.rw{background:color-mix(in srgb,var(--rest-hue) 20%,transparent);color:var(--rest-hue)}
 .rbar{position:absolute;left:28px;right:28px;bottom:8px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--rest-hue) 20%,transparent);overflow:hidden}
 .rbar i{display:block;height:100%;width:100%;background:var(--rest-hue);border-radius:2px;transition:width 1s linear}
 .rtext{flex:1;min-width:0;display:flex;flex-direction:column}
 .rtext span{font-size:var(--fs-xs);font-weight:500;color:var(--isl-sub);letter-spacing:.02em}
 .rtext b{font-family:var(--font-brand);font-size:var(--fs-2xl);font-weight:700;color:var(--rest-hue);line-height:1.1;margin-top:2px}
-.rkey{width:46px;height:46px;font-family:var(--font-display);flex:0 0 auto;border-radius:50%;background:color-mix(in srgb,var(--rest-hue) 18%,transparent);color:var(--rest-hue);font-weight:700;font-size:var(--fs-sm);display:grid;place-items:center}
+.rkey{width:46px;height:46px;font-family:var(--font-display);flex:0 0 auto;border-radius:var(--r-sm);background:color-mix(in srgb,var(--rest-hue) 18%,transparent);color:var(--rest-hue);font-weight:700;font-size:var(--fs-sm);display:grid;place-items:center}
 .rkey.skip{background:var(--isl-well);color:var(--isl-fg)}
 .srcgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
 .srcgrid button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:16px;border-radius:var(--r);background:var(--tile);text-align:left;min-height:132px}
@@ -3842,7 +3845,7 @@ body.search-open .wkbar,html.kb .wkbar{display:none}
 .logbar{display:flex;align-items:center;gap:var(--sp-2);height:var(--lbar);box-sizing:border-box;padding:0 0 12px;
   border-bottom:1px solid var(--line)}
 .logbar .btn{margin-left:auto;flex:0 0 auto;white-space:nowrap;min-height:var(--tap);padding:0 12px}
-.logbar .iconbtn{flex:none;width:var(--tap);height:var(--tap)}
+.logbar .iconbtn{flex:none;width:var(--tap);height:var(--tap);border-radius:var(--r-sm)}
 /* The totals bar is one line at every width and every reading: nothing in it
    wraps, and the clock keeps room for 1:00:00 (below), so the sets and
    stimulus beside it never step sideways (nor the bar grow a line on an SE). */
@@ -4821,6 +4824,11 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 .k-tgroup+*{margin-top:0!important}
 .k-body{display:flex;flex-direction:column;gap:var(--sp-6);flex:1 1 auto}
 .k-stack{display:flex;flex-direction:column;gap:var(--sp-3)}
+/* What to do with the program (screen-finish.js finProgAnswers): each answer with its line close under it, the answers apart. */
+.finans{display:flex;flex-direction:column;gap:var(--sp-5)}
+.finans>.k-stack{gap:var(--sp-2)}
+.finans p{margin:0}
+.card>.finans{padding-top:var(--sp-3)}
 /* uiBlocks: the one space between a tab's blocks; a block's own outer margins stop at its edge */
 .k-blocks{display:flex;flex-direction:column;gap:var(--sp-6)}
 .k-blk{min-width:0}
