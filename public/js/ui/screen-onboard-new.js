@@ -343,16 +343,28 @@ function obnFits(zones,per){
   return !p||!p.focusable||!zones.length?{ok:true,why:''}:obnBuild(p.id,zones,p.per,p.mins);
 }
 obUseFits((zones,per)=>obnFits(zones,per).ok);
-/* Why a zone was not taken, in the person's own days and minutes. */
-function obnFitText(zones,per){
-  const p=obnBare(per), r=obnFits(zones,per), one=zones.length<2;
-  return r.why==='mins'?t(one?'obn.focusMinsOne':'obn.focusMins',{n:p.per,m:p.mins}):t(one?'obn.focusFitOne':'obn.focusFit');
+/* The shortest longer session the week screen offers that holds these zones, with the plan worked out again for it; 0 when none does. */
+function obnFitsAt(zones){
+  const a=obnA(), c=obWeekOf(a), now=+c.mins.strength||0;
+  return OBN_RANGES.filter(r=>r>now).find(r=>{
+    const p=obPlan(Object.assign({},a,{focus:[],mins:Object.assign({},c.mins,{strength:r})}),obnToday()).program;
+    return p&&p.focusable&&obnBuild(p.id,zones,p.per,p.mins).ok})||0;
 }
+/* Why these zones were not taken, in the person's own days and minutes, and what does fit, each as a tap. */
+function obnNoFit(zones,per){
+  const p=obnBare(per), one=zones.length<2, at=obnFitsAt(zones), top=OBN_RANGES[OBN_RANGES.indexOf(at)+1];
+  if(!at)return'<p class="obn-note" role="status">'+esc(t(one?'obn.focusFitOne':'obn.focusFit'))+'</p>';
+  return'<p class="obn-note" role="status">'+esc(t(one?'obn.focusMinsOne':'obn.focusMins',{n:p.per,m:p.mins}))+'</p>'+
+    uiBtn(top?t(one?'obn.focusUpToOne':'obn.focusUpTo',{n:top}):t(one?'obn.focusOverOne':'obn.focusOver',{n:at}),"obnFitLonger("+at+",'"+zones.join()+"')")+
+    (one?'':uiBtn(t('obn.focusKeep'),"obnFitKeep('"+zones[0]+"')"));
+}
+function obnFitLonger(r,zones){ST.profile.focus=zones.split(',');OBN_FWHY=null;obnMins('strength',r)}
+function obnFitKeep(z){ST.profile.focus=[z];OBN_FWHY=null;save();render()}
 function obnFocusTap(k){
   const pl=obPlan(obnA(),obnToday()), per=pl.program?pl.program.per:3;
   if(!k){ST.profile.focus=[];OBN_FWHY=null;save();render();return}
   const r=obFocusTap(obnA().focus,k,per);
-  OBN_FWHY=r.why==='fit'?{fit:obnFitText(r.list.concat([k]),per)}:r.why;ST.profile.focus=r.list;save();render();
+  OBN_FWHY=r.why==='fit'?{fit:r.list.concat([k])}:r.why;ST.profile.focus=r.list;save();render();
 }
 let OBN_FWHY=null;                   // why the last tap on a zone did nothing: shown once, under the chips
 function obnMobTap(k){ST.profile.mobility=obMobTap(obnA().mobility,k||'');save();render()}
@@ -412,12 +424,12 @@ function obnPlan(){
     if(pr.focusable){
       const L=pr.focus, off=k=>L.indexOf(k)<0&&(L.length>=OB_FOCUS_MAX||!!obFocusTap(L,k,pr.per).why);
       /* zones picked before, that the days or minutes chosen since cannot hold */
-      const lost=(Array.isArray(a.focus)?a.focus:[]).filter(z=>OB_FOCUS.indexOf(z)>=0&&L.indexOf(z)<0), say=OBN_FWHY?(OBN_FWHY.fit||t('obn.focusMax')):lost.length?obnFitText(L.concat([lost[0]]),pr.per):'';
+      const lost=(Array.isArray(a.focus)?a.focus:[]).filter(z=>OB_FOCUS.indexOf(z)>=0&&L.indexOf(z)<0), no=OBN_FWHY&&OBN_FWHY.fit||(!OBN_FWHY&&lost.length?L.concat([lost[0]]):null);
       h+='<div class="obn-pad k-stack"><div class="obn-sechead"><span class="k-sec">'+esc(t('obn.focus'))+obnInfo(t('obn.focus'),'focus')+'</span><span class="k-value">'+esc(t('obn.focusHint'))+'</span></div>'+
         '<div class="k-chips" role="group" aria-label="'+esc(t('obn.focus'))+'">'+
         '<button type="button" class="k-chip'+(L.length?'':' on')+'" aria-pressed="'+!L.length+'" onclick="obnFocusTap(\'\')">'+esc(t('obn.focusNone'))+'</button>'+
         OB_FOCUS.map(z=>'<button type="button" class="k-chip'+(L.indexOf(z)>=0?' on':'')+(off(z)?' obn-dim':'')+'" aria-pressed="'+(L.indexOf(z)>=0)+'" onclick="obnFocusTap(\''+z+'\')">'+esc(obnT('obn.fz_'+z))+'</button>').join('')+'</div>'+
-        (say?'<p class="obn-note" role="status">'+esc(say)+'</p>':'')+'</div>';
+        (OBN_FWHY==='max'?'<p class="obn-note" role="status">'+esc(t('obn.focusMax'))+'</p>':no&&!obnFits(no,pr.per).ok?obnNoFit(no,pr.per):'')+'</div>';
     }
     const mob=obMobList(a.mobility);
     h+='<div class="obn-pad k-stack"><div class="obn-sechead"><span class="k-sec">'+esc(t('obn.mob'))+obnInfo(t('obn.mob'),'mob')+'</span>'+
