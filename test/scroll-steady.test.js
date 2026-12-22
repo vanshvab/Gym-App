@@ -19,14 +19,14 @@ const DEVICES=[['SE',375,667],['13',390,844],['Pro Max',430,932]];
 
 (async()=>{
   for(const [name,w,h] of DEVICES){
-    await t('Training scroll is steady on '+name,async()=>{
+    await t('Sport scroll is steady on '+name,async()=>{
       const P=await boot({lang:'en',seed:'lifter',page:{viewport:{width:w,height:h},isMobile:true,hasTouch:true,deviceScaleFactor:2}});
       try{
         const pg=P.page;
-        await P.screen("NAV=[];TAB='train'",'#view');
-        await pg.evaluate(()=>{ST.settings.actRange='q';save();render()});
+        await P.screen("NAV=[];TAB='train'",'.tile.acb');
+        await pg.evaluate(()=>{viewSet('act.range','q');render()});
         await pg.waitForTimeout(600);
-        await pg.evaluate(()=>{const a=document.querySelector('.tile.act');a.scrollIntoView({block:'start'});
+        await pg.evaluate(()=>{const a=document.querySelector('.tile.acb');a.scrollIntoView({block:'start'});
           window.__log=[];window.__muts=[];
           const rec=()=>{const r=a.getBoundingClientRect();
             window.__log.push({top:r.top+scrollY,h:r.height,sx:[].map.call(a.querySelectorAll('*'),e=>e.scrollLeft).reduce((x,y)=>x+y,0)})};

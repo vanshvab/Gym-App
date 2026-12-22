@@ -259,6 +259,7 @@ body        public/js/ui/share-words.js
 body        public/js/domain/share-things.js
 body        public/img/things/**
 ai          public/img/places/**
+design-lead public/img/far/**
 body        public/img/body/**
 body        public/js/ui/body-figure.js
 body        scripts/things-import.js

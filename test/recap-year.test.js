@@ -280,8 +280,8 @@ const ALL=['ydays','yvol','things','ylift','yrec','ymus','yhour','ysport','far',
       all.forEach(x=>[1,3].forEach(n=>{const h=recapFarStage({id:x.id,d:x.d,g:x.g,n,how:'times'});o[x.id]=[(h.match(/<img /g)||[]).length,(h.match(/src="([^"]+)"/)||[])[1],/rc-way/.test(h)]}));
       const p=['equator','moon'].map(id=>{const h=recapFarStage({id,d:1,g:'pct',n:.25,how:'pct'});return[h.match(/src="([^"]+)"/)[1],h.match(/width:([\d.]+)%/)[1]]});return[o,p]});
     const used=new Set();Object.keys(r[0]).forEach(id=>{const x=r[0][id];is([x[0],x[2]],[1,false],id);ok(fs.existsSync(path.join(__dirname,'../public',x[1])),id+': '+x[1]);used.add(path.basename(x[1]))});
-    is(r[1],[['/img/places/earth.webp','25.0'],['/img/places/earthmoon.webp','25.0']]);used.add('earthmoon.webp');
-    is(fs.readdirSync(path.join(__dirname,'../public/img/places')).filter(f=>!used.has(f)),[],'a picture nothing shows');
+    is(r[1],[['/img/far/earth.webp','25.0'],['/img/far/earthmoon.webp','25.0']]);used.add('earthmoon.webp');
+    is(fs.readdirSync(path.join(__dirname,'../public/img/far')).filter(f=>!used.has(f)),[],'a picture nothing shows');
   });
   await t('a page for each sport done, with its own numbers, and none for a sport not done',async()=>{
     const say=async(k,w)=>{const s=(await show(k)).replace(/\u00a0/g,' ').replace(/(\d)(km|m|min|h)\b/g,'$1 $2');w.forEach(x=>ok(s.includes(x),k+' does not say "'+x+'": '+s));ok(!/\b0 (km|m|min|h)\b/.test(s)&&!/NaN|undefined|recap\./.test(s),s)};

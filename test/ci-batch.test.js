@@ -102,7 +102,7 @@ t('pilot: catalogue = a fixed set covering Ivan\'s fixed points (squat, leg pres
 t('pilot: strings = the first 10 keys of train.js, both languages, in one request',()=>{
   const p=sel('strings','pilot'); is(p.length,1);
   is(p[0].keys.map(k=>k.key),['train.lbMin','train.lbTime','train.lbSets','train.lbStim','train.lbFinish','train.setRemoved',
-    'train.manage','train.streakLabel','train.actTitle','train.actW']);
+    'train.manage','train.acbDays','train.acbSoFar','train.acbPerWk']);
   is([p[0].keys[0].en,p[0].keys[0].uk],['Collapse workout','Згорнути тренування']);
 });
 t('pilot: sources = register rows S01 to S10; every other job 10 items too',()=>{

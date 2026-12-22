@@ -51,12 +51,12 @@ function recapFarLen(f){
 
 /* ---------- how far, in a picture ---------- */
 /* The place at the end of the way, one picture (22 Dec: rows of tiles said nothing): from
-   img/places/, or one of the things where it is that already. The start and how many times are in the words. */
+   img/far/, or one of the things where it is that already. The start and how many times are in the words. */
 const FAR_ART={londonBrighton:'pier',osloLillehammer:'lillehammer',osloBergen:'bergen',londonParis:'eiffel',kyivLviv:'lviv',osloCopenhagen:'copenhagen',parisBerlin:'berlin',osloLondon:'london',kyivBerlin:'berlin',osloKyiv:'kyiv',lindesnesNordkapp:'lighthouse',osloRome:'rome',londonIstanbul:'istanbul',osloAthens:'athens',newYorkLosAngeles:'la',osloNewYork:'liberty',londonTokyo:'tokyo',osloCapeTown:'capetown',londonSydney:'sydney',
   lap:'stadium',half:'marathon',marathon:'marathon',pool:'pool',gibraltar:'channel',channel:'channel',equator:'earth',moon:'moon',eiffel:'eiffel',hoverla:'hoverla',galdhopiggen:'galdhopiggen',everest:'everest'};
 function recapFarStage(f){
   const part=f.how==='pct', a=part&&f.id==='moon'?'earthmoon':FAR_ART[f.id];
-  return'<div class="rc-place"><img src="/'+(shareArtUrl(a)||'img/places/'+a+'.webp')+'" alt="" decoding="async"></div>'+(part?'<div class="rc-way"><i style="width:'+Math.max(1,f.n*100).toFixed(1)+'%"></i></div>':'');
+  return'<div class="rc-place"><img src="/'+(shareArtUrl(a)||'img/far/'+a+'.webp')+'" alt="" decoding="async"></div>'+(part?'<div class="rc-way"><i style="width:'+Math.max(1,f.n*100).toFixed(1)+'%"></i></div>':'');
 }
 
 /* ---------- the pages ---------- */

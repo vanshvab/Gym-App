@@ -20534,6 +20534,13 @@
   "block": "peak",
   "view": "як є"
  },
+ "post|button|Open Oleksandra Bondarenko-Hrytsenko’s profile": {
+  "tab": "me",
+  "mode": null,
+  "screen": "post",
+  "block": "post",
+  "view": "як є"
+ },
  "tab-train|button|Peak for a record": {
   "tab": "train",
   "mode": "gym",
@@ -20602,6 +20609,48 @@
   "mode": null,
   "screen": "settings",
   "block": "settings",
+  "view": "як є"
+ },
+ "sheet:followed menu|button|Block @oleksandra.bondarenko_lift": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "followed menu",
+  "view": "як є"
+ },
+ "sheet:followed menu|button|Cancel": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "followed menu",
+  "view": "як є"
+ },
+ "sheet:followed menu|button|Close": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "followed menu",
+  "view": "як є"
+ },
+ "sheet:followed menu|button|Mute their posts": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "followed menu",
+  "view": "як є"
+ },
+ "sheet:followed menu|button|Report @oleksandra.bondarenko_lift": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "followed menu",
+  "view": "як є"
+ },
+ "sheet:followed menu|button|Unfollow": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "followed menu",
   "view": "як є"
  },
  "tab-me|button|Sign in": {
@@ -20798,6 +20847,13 @@
   "mode": null,
   "screen": "checkin",
   "block": "checkin",
+  "view": "як є"
+ },
+ "crew-feed|button|Open Oleksandra Bondarenko-Hrytsenko’s profile": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "crew",
   "view": "як є"
  },
  "food-an|button|Energy balance": {
@@ -21010,11 +21066,277 @@
   "block": "foodAn",
   "view": "як є"
  },
+ "friend followed|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
+ "friend followed|button|Compare lifts": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
+ "friend followed|button|More": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
  "sheet:food analytics|button|Close": {
   "tab": "food",
   "mode": "log",
   "screen": "foodAn",
   "block": "food analytics",
+  "view": "як є"
+ },
+ "sheet:friend menu|button|Block @oleksandra.bondarenko_lift": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend menu",
+  "view": "як є"
+ },
+ "sheet:friend menu|button|Cancel": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend menu",
+  "view": "як є"
+ },
+ "sheet:friend menu|button|Close": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend menu",
+  "view": "як є"
+ },
+ "sheet:friend menu|button|Mute their posts": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend menu",
+  "view": "як є"
+ },
+ "sheet:friend menu|button|Remove from friends": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend menu",
+  "view": "як є"
+ },
+ "sheet:friend menu|button|Report @oleksandra.bondarenko_lift": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend menu",
+  "view": "як є"
+ },
+ "sheet:post menu|button|Cancel": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post menu",
+  "view": "як є"
+ },
+ "sheet:post menu|button|Close": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post menu",
+  "view": "як є"
+ },
+ "sheet:post menu|button|Compare lifts": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post menu",
+  "view": "як є"
+ },
+ "sheet:post menu|button|Mute their posts": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post menu",
+  "view": "як є"
+ },
+ "sheet:post menu|button|Not interested": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post menu",
+  "view": "як є"
+ },
+ "sheet:post menu|button|Open profile": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post menu",
+  "view": "як є"
+ },
+ "sheet:post menu|button|Report this workout": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post menu",
+  "view": "як є"
+ },
+ "sheet:post menu|button|Save as my program": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post menu",
+  "view": "як є"
+ },
+ "sheet:post menu|button|Why am I seeing this?": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post menu",
+  "view": "як є"
+ },
+ "sheet:post reasons|button|A risk to a minor": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post reasons",
+  "view": "як є"
+ },
+ "sheet:post reasons|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post reasons",
+  "view": "як є"
+ },
+ "sheet:post reasons|button|Bullying or unwanted contact": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post reasons",
+  "view": "як є"
+ },
+ "sheet:post reasons|button|Close": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post reasons",
+  "view": "як є"
+ },
+ "sheet:post reasons|button|False information": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post reasons",
+  "view": "як є"
+ },
+ "sheet:post reasons|button|I just don’t like it": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post reasons",
+  "view": "як є"
+ },
+ "sheet:post reasons|button|Intellectual property": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post reasons",
+  "view": "як є"
+ },
+ "sheet:post reasons|button|Nudity or sexual activity": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post reasons",
+  "view": "як є"
+ },
+ "sheet:post reasons|button|Scam, fraud or spam": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post reasons",
+  "view": "як є"
+ },
+ "sheet:post reasons|button|Selling or promoting restricted items": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post reasons",
+  "view": "як є"
+ },
+ "sheet:post reasons|button|Something else": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post reasons",
+  "view": "як є"
+ },
+ "sheet:post reasons|button|Suicide, self-injury or eating disorders": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post reasons",
+  "view": "як є"
+ },
+ "sheet:post reasons|button|Violence, hate or exploitation": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post reasons",
+  "view": "як є"
+ },
+ "sheet:post thanks|button|Close": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post thanks",
+  "view": "як є"
+ },
+ "sheet:post thanks|button|Done": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post thanks",
+  "view": "як є"
+ },
+ "sheet:post thanks|button|Open profile": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post thanks",
+  "view": "як є"
+ },
+ "sheet:post why|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post why",
+  "view": "як є"
+ },
+ "sheet:post why|button|Close": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post why",
+  "view": "як є"
+ },
+ "sheet:post why|button|Mute their posts": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post why",
+  "view": "як є"
+ },
+ "sheet:post why|button|Open profile": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post why",
   "view": "як є"
  },
  "strategyWeek|button|#": {
