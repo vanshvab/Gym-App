@@ -138,6 +138,7 @@ function fileMagic(b){
   /* a picture, a sound, a film: nothing a table import can take */
   if((b[0]===0xff&&b[1]===0xd8)||(b[0]===0x89&&b[1]===0x50&&b[2]===0x4e&&b[3]===0x47)||
      (b[4]===0x66&&b[5]===0x74&&b[6]===0x79&&b[7]===0x70)||(b[0]===0x47&&b[1]===0x49&&b[2]===0x46))return'media';
+  if(b[0]===0x1f&&b[1]===0x8b)return'gzip';
   return'text';
 }
 const XML_ENT={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' '};

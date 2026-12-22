@@ -1,0 +1,63 @@
+/* OVERHUMAN — the same workout from two sources is one workout
+   A ride recorded by a watch reaches the app from Garmin and again as a file
+   from the bike computer or from Zwift. Two records would count its Load, its
+   minutes and its calories twice (docs/redesign/architecture.md 6.5,
+   docs/team/specs/devices.md 4). So a record that arrives is first held
+   against those already here:
+
+     'same'   the same sport, begun within a few minutes and as long: one record.
+              What the one here lacks is filled in; what it has stays.
+     'maybe'  it could be: they overlap for half of the shorter one, or are
+              alike but whole hours apart (a file in another time zone), or the
+              one here was typed by hand. The person is asked, nothing is merged silently.
+     null     another workout.
+
+   A record remembers every source it came from: `ext` and `srcs` [{ext, app}],
+   so none of them brings it in again (actExts, domain/activities.js). Pure: records in, an answer out. */
+
+const ACTM_START=5;      /* @source S270 — minutes between the two starts */
+const ACTM_DUR=0.10;     /* @source S270 — share the lengths may differ by */
+const ACTM_ALIKE=0.01;   /* @source S270 — the same length and distance, whatever the clock says */
+const ACTM_GROUP={treadmill:'run',spin:'bike',walk:'foot',hike:'foot'};
+const actmGroup=a=>ACTM_GROUP[a.type]||a.type;
+const actmAt=a=>a&&a.date&&/^\d\d:\d\d/.test(a.t||'')?Date.parse(a.date+'T'+a.t.slice(0,5)+':00Z')/60000:null;   // minutes, on the wall clock
+/* The moment itself, where a file told it: two devices set to different zones
+   (Zwift writes none, a watch keeps the one it was in) agree on this and not on the clock. */
+const actmMoment=a=>{const m=/(?:^|,)file:(\d+)/.exec(actExts(a).join(','));return m?+m[1]/60:null};
+
+function actSame(a,b){
+  if(!a||!b||!(a.dur>0)||!(b.dur>0))return null;
+  const ga=actmGroup(a), gb=actmGroup(b);
+  if(ga!==gb&&ga!=='other'&&gb!=='other')return null;
+  const near=(x,y,k)=>Math.abs(x-y)<=k*Math.max(x,y), hand=a.source==='manual'||b.source==='manual';
+  const sa=actmAt(a), sb=actmAt(b), long=near(a.dur,b.dur,ACTM_DUR);
+  if(sa==null||sb==null)return ga===gb&&a.date===b.date&&long?'maybe':null;
+  const ma=actmMoment(a), mb=actmMoment(b), gaps=[sb-sa]; if(ma!=null&&mb!=null)gaps.push(mb-ma);      // minutes from a's start to b's
+  if(long&&gaps.some(g=>Math.abs(g)<=ACTM_START))return hand||ga!==gb?'maybe':'same';
+  if(gaps.some(g=>(Math.min(a.dur,g+b.dur)-Math.max(0,g))*2>=Math.min(a.dur,b.dur)))return'maybe';
+  /* the same ride written in another zone: alike to 1 %, the starts whole half-hours apart */
+  const d=Math.abs(sa-sb), r=d%30;
+  if(ga===gb&&d<=14*60+1&&(r<=1||r>=29)&&near(a.dur,b.dur,ACTM_ALIKE)&&a.dist>0&&b.dist>0&&near(a.dist,b.dist,ACTM_ALIKE))return'maybe';
+  return null;
+}
+/* The best match in a list: {a, how} or null. 'same' beats 'maybe'. */
+function actTwin(list,rec){
+  let hit=null;
+  for(const a of list||[]){
+    const how=actSame(a,rec);
+    if(how==='same')return{a:a,how:how};
+    if(how&&!hit)hit={a:a,how:how};
+  }
+  return hit;
+}
+/* What `from` has and `to` lacks. Zones are the exception: a watch's are
+   counted against the watch's own maximum and ours against the app's, and
+   train-load.js tells them apart by `source`, so they are not carried over. */
+const ACTM_OWN={id:1,ext:1,source:1,src:1,srcs:1,imp:1,dev:1,via:1,zones:1,date:1,t:1,type:1,gtype:1,ebike:1};
+function actFill(to,from){
+  const f={}, no=v=>v===undefined||v===null||v==='';
+  Object.keys(from).forEach(k=>{if(!ACTM_OWN[k]&&!no(from[k])&&no(to[k]))f[k]=from[k]});
+  return f;
+}
+/* The source as the person knows it: the maker the file names, else "File". */
+const actFileSrc=a=>a&&a.dev?String(a.dev):t('acts.srcFile');

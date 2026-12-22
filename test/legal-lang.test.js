@@ -22,7 +22,7 @@ const NAMES=new Set(['API','Anthropic','Apple','Central','Claude','Cloudflare','
   /* the operator's registered name and address (Brønnøysund register, 20 Dec 2026) */
   'Shvab','Systems','enkeltpersonforetak','Flatekvålsvegen','Skulestadmo',
   /* the city list behind Location, its address and its licence (CC BY 4.0) */
-  'GeoNames','geonames','org','CC','BY',
+  'GeoNames','geonames','org','CC','BY','Matvaretabellen','Mattilsynet',
   /* age 16+ (15 Dec 2026): the Norwegian eating-disorder service and its address, the Norwegian data act's own name */
   'ROS','ros','no','personopplysningsloven']);
 let pass=0,fail=0;
