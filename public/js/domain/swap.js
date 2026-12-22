@@ -362,7 +362,7 @@ function draftSwap(d,ei,id,how){
   en.exId=id; en.hint=sg?sg.why:null; en.tgt=tgt;
   /* the plan's finisher: back with the plan's own movement, gone on a multi-joint one (session.js) */
   const sl=en.src!=null&&m&&m.days&&m.days[d.dayIdx]&&m.days[d.dayIdx].slots[en.src];
-  if(sl&&sl.exId===id){const k=slotFinisher(m,d.week,sl);if(k||en.mini)en.mini=k}
+  if(sl&&sl.exId===id){const k=slotFinisher(m,d.week,sl,en.rec);if(k||en.mini)en.mini=k}
   else if(en.mini&&!finisherFits(en.mini,id))en.mini=null;
   en.sets=en.sets.map(s=>s.done?s:corrected(s));
   return ei;

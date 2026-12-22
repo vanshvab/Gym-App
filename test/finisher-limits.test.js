@@ -51,6 +51,15 @@ const tap=async(p,s)=>{await p.click(s);await p.waitForTimeout(250)};
   t('a deload taken early on the app\'s own signal: week 3 had the finisher; now it is the light week and has none',()=>{
     ok(early.before>0,'nothing before');is([early.took,early.weeks,early.after],[true,2,[]])});
 
+  const recov=await p.evaluate(()=>{const m=ST.mesos.find(x=>x.active),C='s_preacher_curl',i=m.days.findIndex(d=>d.slots.some(s=>s.exId===C&&s.tech));
+    const at=()=>{ST.draft=null;beginDay(m,i,2);const o=ST.draft.entries.filter(e=>e.src!=null).map(e=>[e.exId,e.sets.filter(s=>!s.warm).length,e.mini||null]);ST.draft=null;return o};
+    const was=at();m.mus=m.mus||{};m.mus.biceps={rec:'due',strikes:0};const now=at();delete m.mus.biceps;
+    const pick=(L,b)=>L.filter(x=>((exById(x[0])||{}).pri||[]).includes('biceps')===b);
+    return{was:pick(was,true).find(x=>x[0]===C),now:pick(now,true).find(x=>x[0]===C),rest:[pick(was,false),pick(now,false)]}});
+  t('a recovery session for the biceps: half the sets and no finisher on the curl, the other muscles keep theirs',()=>{
+    is([recov.was[2],recov.now[2]],['myo',null]);is(recov.now[1],Math.max(1,Math.ceil(recov.was[1]/2)));
+    is(recov.rest[1],recov.rest[0]);ok(recov.rest[0].some(x=>x[2]==='myo'),'no other finisher that day')});
+
   /* an imported programme: the author's word for the technique, through the reader that knows it */
   const imp=await p.evaluate(()=>{
     const go=word=>{const m=newMeso({name:'imp',weeks:4,days:[{name:'A',slots:[{exId:'s_dumbbell_curl',sets:3,repLow:10,repHigh:12,tech:PROGF.tech(word).v}]}]});

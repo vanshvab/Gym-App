@@ -43,7 +43,7 @@ One source, `food.kind_bulk / kind_cut / kind_maintain`; every screen reads them
 
 ## Limits of myo-reps (own PR)
 The app holds them (S214): `slotFinisher(m, week, slot)` in `domain/session.js` is the one place a finisher is read from,
-none in the light week; `finisherSwapped` drops myo-reps when a slot is swapped onto a multi-joint lift. By hand is free.
+none in the light week or a muscle's recovery session; `finisherSwapped` drops myo-reps when a slot is swapped onto a multi-joint lift. By hand is free.
 Tested in `test/finisher-limits.test.js`.
 
 ## Checking the first run

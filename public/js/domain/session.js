@@ -194,9 +194,9 @@ const MINI_TECH={myo:'myo',restpause:'myo',drop:'drop',dropmech:'drop'};
 /* The kind a plan slot asks for, or null when it names none of these. */
 function miniKindOf(sl){const k=sl&&sl.tech&&sl.tech.kind;return MINI_TECH[k]||null}
 /* The finisher the app offers for slot sl of plan m in week w: none in the light week, planned or started early on the
-   deload signal (both are isDeload), whichever way the finisher came: the first run, an imported programme. The one
+   deload signal (both are isDeload), and none in a muscle's recovery session (rec: half the sets on purpose), whichever way the finisher came: the first run, an imported programme. The one
    place anything reads it from; a mini-set added by hand is the person's own (Ivan, 22 Dec).   @source S214 */
-function slotFinisher(m,w,sl){return m&&isDeload(m,w)?null:miniKindOf(sl)}
+function slotFinisher(m,w,sl,rec){return rec||m&&isDeload(m,w)?null:miniKindOf(sl)}
 /* Myo-reps are not carried by a swap onto a multi-joint lift: the plan, or the workout, asked for them on another movement. */
 const finisherFits=(kind,exId)=>MINI_TECH[kind]!=='myo'||(exById(exId)||{}).t==='isolation';
 /* The slot after a swap. Written as null, never deleted: a missing field cannot travel to the other device. */
