@@ -2032,144 +2032,191 @@ function fbkInjUndo(o){
 }
 
 /* ---------- activity ----------
-   One card, the period chosen by the lifter rather than fixed at three months:
-   a week as bars (how hard each day was), a month as a calendar (which days),
-   three months as a heat map (the habit), a year as months (the trend). Each
-   view is the shape that answers its own question; one grid stretched over
-   all four answers none of them. Week and month page back with the arrows. */
+   D1, chosen by Ivan on 22 Dec: how many days had training (his word that day, not "movement": a workout, or any
+   activity logged or read from the watch, the rule of trainedDays in domain/training.js), large; the mannequin doing the sport shown; the
+   days; and the sports to choose from, each with its days. All of them together lead with the period's most frequent
+   sport in its colour and keep the rest grey: one colour at a time. A week is columns of minutes, a month the dates, three
+   months a column a week, a year (January to December) a column a month. The arrows page back in every period. Every other
+   number the card had is one tap away: on the large one (actDetails) or on a day (actTap). */
 let ACTOFF=0;
-/* One counted phrase drawn as a large number with its words beside it: the key
-   holds the whole phrase ('{n} active days'), so the words agree with the number
-   in both languages; the number it prints is taken out and set large. */
-function actNum(key,n){
-  const s=t(key,{n:n}), num=fmtNum(n), i=s.indexOf(num);
-  const words=i<0?s:(s.slice(0,i)+s.slice(i+num.length)).trim();
-  return'<div><b class="num">'+esc(num)+'</b><span>'+esc(words)+'</span></div>';
-}
 const ACT_RANGES=[['w','train.actW'],['m','train.actM'],['q','train.actQ'],['y','train.actY']];
-function actRange(){return (ST.settings&&ST.settings.actRange)||'m'}
-function setActRange(r){ST.settings.actRange=r;ACTOFF=0;save();render()}
+/* The period used to be ST.settings.actRange: still read, so nobody's choice is lost. */
+function actRange(){const v=viewOf('act.range',(ST.settings&&ST.settings.actRange)||'m');return ACT_RANGES.some(x=>x[0]===v)?v:'m'}
+function setActRange(r){ACTOFF=0;viewSet('act.range',r);render()}
 function actShift(n){ACTOFF=Math.min(0,ACTOFF+n);render()}
-function actDays(){
-  const sets={},move={};
-  ST.sessions.forEach(s=>{
-    let n=0;(s.entries||[]).forEach(e=>(e.sets||[]).forEach(x=>{if(x.done&&!x.warm)n++}));
-    sets[s.date]=(sets[s.date]||0)+Math.max(n,1);
-  });
-  if(typeof acts==='function')acts().forEach(a=>{move[a.date]=1});
-  return{sets,move};
+/* One sport, or 'all'. A sport with no record any more shows everything. */
+function actPick(D){const v=viewOf('act.sport','all');return v==='all'||Object.values((D||actDays()).by).some(x=>x[v])?v:'all'}
+/* The figure changes in one step: the new picture is decoded before the card is drawn again, and never waited for long. */
+function setActSport(k){
+  viewSet('act.sport',k); haptic('tap'); ACT_SEEN.strip=1;
+  const D=actDays(), src=sportBigSrc(actLead(actCount(actWindow(actRange()),D),actPick(D)));
+  if(!src||ACT_SEEN[src]){render();return}
+  Promise.race([actLoad(src),new Promise(r=>setTimeout(r,400))]).then(()=>render());
 }
+const ACT_SEEN={};
+function actLoad(src){const i=new Image();i.src=src;return i.decode().then(()=>{ACT_SEEN[src]=i},()=>{})}
+/* Once the card's own figure is on screen, the figures of the other sports in the strip are fetched quietly. */
+function actFigSeen(e){
+  const s=e.getAttribute('src'); if(!ACT_SEEN[s])actLoad(s);
+  document.querySelectorAll('#actstrip [data-big]').forEach(b=>{const x=b.getAttribute('data-big');if(!ACT_SEEN[x])actLoad(x)});
+}
+/* What each day held: working sets, and by[day][sport]={m,u}: its minutes, and u when some of it has no recorded
+   time. A time nobody recorded is never made up. Strength a watch recorded on the day of a logged workout is that
+   workout: not a second one, but its time is the workout's when the log has none. */
+function actDays(){
+  const sets={},log={},by={},now=today(),wt={};
+  const add=(d,k,m)=>{const x=by[d]||(by[d]={}),y=x[k]||(x[k]={m:0,u:false});if(m>0)y.m+=m;else y.u=true};
+  const list=(typeof acts==='function'?acts():[]).filter(a=>a.date<=now);
+  list.forEach(a=>{if(sportOfAct(a)==='gym')wt[a.date]=(wt[a.date]||0)+(+a.dur||0)});
+  ST.sessions.forEach(s=>{
+    sets[s.date]=(sets[s.date]||0)+(s.entries||[]).reduce((n,e)=>n+(e.sets||[]).filter(x=>x.done&&!x.warm).length,0);
+    if(!sessionCounted(s))return;                 // a fragment keeps its sets but is not a day trained (domain/training.js)
+    log[s.date]=(log[s.date]||0)+1; add(s.date,'gym',+s.durationMin||0);
+  });
+  Object.keys(log).forEach(d=>{const g=by[d].gym;if(!g.m&&wt[d]>0){g.m=wt[d];g.u=false}});
+  list.forEach(a=>{const k=sportOfAct(a);if(!(k==='gym'&&log[a.date]))add(a.date,k,+a.dur||0)});
+  return{sets,log,by};
+}
+/* The sports of a day; with one chosen, that one or nothing. */
+const actKinds=(x,pick)=>Object.keys(x||{}).filter(k=>pick==='all'||k===pick);
+const actName=k=>k==='other'?t('train.legendOther'):smoName(k);
 function actWindow(r){
   const t=today();
   if(r==='w'){const ws=addDays(weekStart(t),7*ACTOFF);return{from:ws,to:addDays(ws,6)}}
   if(r==='m'){const d=new Date(t+'T12:00:00');d.setDate(1);d.setMonth(d.getMonth()+ACTOFF);
     const f=iso(d);d.setMonth(d.getMonth()+1);d.setDate(0);return{from:f,to:iso(d)}}
-  if(r==='q')return{from:addDays(weekStart(t),-7*12),to:addDays(weekStart(t),6)};
-  const d=new Date(t+'T12:00:00');d.setDate(1);d.setMonth(d.getMonth()-11);return{from:iso(d),to:t};
+  if(r==='q'){const ws=addDays(weekStart(t),7*13*ACTOFF);return{from:addDays(ws,-7*12),to:addDays(ws,6)}}
+  const y=+t.slice(0,4)+ACTOFF;return{from:y+'-01-01',to:y+'-12-31'};
 }
+/* The words after the count: "in December", "14 – 20 December", "in 3 months", "in 2026". */
+const ACT_IN=['train.actIn1','train.actIn2','train.actIn3','train.actIn4','train.actIn5','train.actIn6','train.actIn7','train.actIn8','train.actIn9','train.actIn10','train.actIn11','train.actIn12'];
+function actWhen(r,W){
+  const y=W.from.slice(0,4), old=W.to.slice(0,4)!==today().slice(0,4);
+  if(r==='y')return t('train.actInY',{y:y});
+  if(r==='m')return t(ACT_IN[+W.from.slice(5,7)-1])+(old?' '+y:'');
+  if(r==='q'&&!ACTOFF)return t('train.actInQ');
+  const o={day:'numeric',month:W.from.slice(0,7)===W.to.slice(0,7)?'long':'short'};if(old)o.year='numeric';
+  return new Intl.DateTimeFormat(LOC(),o).formatRange(new Date(W.from+'T12:00:00'),new Date(W.to+'T12:00:00'));
+}
+/* How many days of the window each sport was done on, any of them ('all'), and the minutes that settle a tie. */
+function actCount(W,D){
+  const n={all:0},m={};
+  for(let d=W.from;d<=W.to;d=addDays(d,1)){const x=D.by[d],ks=actKinds(x,'all');if(ks.length)n.all++;ks.forEach(k=>{n[k]=(n[k]||0)+1;m[k]=(m[k]||0)+x[k].m})}
+  return{n:n,ks:Object.keys(m).sort((a,b)=>n[b]-n[a]||m[b]-m[a])};
+}
+/* The sport the card is about: the chosen one, or the period's most frequent. */
+const actLead=(N,pick)=>pick!=='all'?pick:N.ks[0]||'gym';
+const ACT_DAYS={all:'train.actDays',gym:'train.actDaysGym',run:'train.actDaysRun',bike:'train.actDaysBike',swim:'train.actDaysSwim'};
+const actDaysTxt=(k,n)=>ACT_DAYS[k]?t(ACT_DAYS[k],{n:n}):t('train.actDaysOf',{n:n,sport:actName(k)});
 function activityCard(){
-  const r=actRange(), W=actWindow(r), D=actDays(), now=today();
-  let lifted=0,active=0;
-  for(let d=W.from;d<=W.to&&d<=now;d=addDays(d,1)){if(D.sets[d])lifted++;if(D.sets[d]||D.move[d])active++}
-  const span=Math.max(1,(Math.min(+new Date(W.to),+new Date(now))-new Date(W.from))/864e5+1);
-  const avg=lifted/(span/7), open=r==='m'&&W.to>now;
-  const st=activityStats(1);
-  let title='';
-  if(r==='w')title=fmtD(W.from)+' – '+fmtD(W.to);
-  else if(r==='m')title=new Date(W.from+'T12:00:00').toLocaleDateString(LOC(),{month:'long',year:'numeric'});
-  else if(r==='q')title=t('train.actLast3');
-  else title=t('train.actLast12');
-  const nav=(r==='w'||r==='m')?'<div class="row" style="gap:6px">'+
-    '<button class="iconbtn sm" aria-label="'+esc(tr('Назад'))+'" onclick="actShift(-1)">'+icon('back',16)+'</button>'+
-    '<button class="iconbtn sm" aria-label="'+esc(tr('Далі'))+'" '+(ACTOFF>=0?'disabled':'')+' onclick="actShift(1)">'+icon('fwd',16)+'</button></div>':'';
-  let body='';
-  if(r==='w')body=actWeekBars(W,D);
-  else if(r==='m')body=actCalendar(W,D);
-  else if(r==='q')body=actHeat(W,D);
-  else body=actYear(W,D);
-  return'<div class="tile w2 act">'+
-    '<div class="spread" style="width:100%"><div class="cap" style="margin-top:0">'+esc(t('train.actTitle'))+'</div></div>'+
-    '<div class="seg" style="margin-top:12px">'+ACT_RANGES.map(([k,l])=>
-      '<button aria-pressed="'+(r===k)+'" onclick="setActRange(\''+k+'\')">'+esc(t(l))+'</button>').join('')+'</div>'+
-    '<div class="spread acthead"><b>'+esc(title)+'</b>'+nav+'</div>'+
-    '<div class="actstats'+(r==='w'?'':' x4')+'">'+
-      '<div><b class="num">'+lifted+'</b><span>'+wordSessions(lifted)+'</span></div>'+
-      actNum('train.actDays',active)+
-      (r==='w'?'':open?actNum('train.actSoFar',Math.round(span))
-        :'<div><b class="num">'+fmtNum(fnum(avg,1))+'</b><span>'+esc(t('train.actPerWk'))+'</span></div>')+
-      '<div><b class="num">'+st.streak+'</b><span>'+esc(t('train.streakLabel'))+uiInfo({label:t('train.streakTitle'),onclick:'actStreakInfo()'})+'</span></div>'+
-    '</div>'+body+'</div>';
+  const r=actRange(), W=actWindow(r), D=actDays(), pick=actPick(D), N=actCount(W,D), n=N.n[pick]||0, lead=actLead(N,pick);
+  const days=actDaysTxt(pick,n), num=fmtNum(n), when=actWhen(r,W), big=sportBigSrc(lead);
+  const st=weekStreak(), sk=t('train.actStreak',{n:st});
+  const ks=N.ks.slice(); if(pick!=='all'&&ks.indexOf(pick)<0)ks.push(pick);
+  const cut=(s,x)=>s.replace(x,'').trim();
+  /* the strip's pictures are on the screen already when a sport is tapped: drawn again at once, without a blink */
+  const pic=k=>ACT_SEEN.strip?sportPic(k).replace(/loading="lazy" decoding="async"/g,'decoding="sync"'):sportPic(k);
+  const tile=k=>'<button type="button" aria-pressed="'+(k===pick)+'"'+(k!=='all'&&sportBigSrc(k)?' data-big="'+sportBigSrc(k)+'"':'')+' onclick="setActSport(\''+k+'\')">'+
+    (k==='all'?'<span class="p all'+(ks.length<2?' o1':'')+'">'+ks.slice(0,4).map(pic).join('')+'</span>':'<span class="p">'+pic(k)+'</span>')+
+    '<b class="num">'+fmtNum(N.n[k]||0)+'</b><span class="nm">'+esc(k==='all'?t('train.actAll'):actName(k))+'</span><u></u></button>';
+  return'<div class="tile w2 act" role="region" aria-label="'+esc(t('train.actTitle'))+'" style="--sc:'+sportHue(lead)+'">'+
+    '<div class="actper">'+ACT_RANGES.map(([k,l])=>
+      '<button type="button" aria-pressed="'+(r===k)+'" onclick="setActRange(\''+k+'\')">'+esc(t(l))+'</button>').join('')+
+      '<div class="nav"><button type="button" aria-label="'+esc(t('train.actBack'))+'" onclick="actShift(-1)">'+icon('back',22)+'</button>'+
+      '<button type="button" aria-label="'+esc(t('train.actFwd'))+'"'+(ACTOFF>=0?' disabled':'')+' onclick="actShift(1)">'+icon('fwd',22)+'</button></div></div>'+
+    '<div class="acthero">'+
+      '<div class="actfig'+(SPORT_TILED.indexOf(lead)<0?'':' tl')+'" aria-hidden="true">'+(big?'<img src="'+big+'" alt="" '+(ACT_SEEN[big]?'decoding="sync"':'loading="lazy" decoding="async"')+' onload="actFigSeen(this)" onerror="this.remove()">':
+        '<div class="noimg">'+sportPic(lead)+'</div>')+'</div>'+
+      '<button type="button" class="actbig n'+Math.min(3,num.length)+(num.indexOf('1')<0?' w':'')+'" aria-label="'+esc(t('train.actMore',{days:days,when:when}))+'" onclick="actDetails()"><b class="num">'+esc(num)+'</b>'+
+        '<span><strong>'+esc(cut(days,num))+'</strong>'+esc(when)+'</span></button>'+
+      '<div class="actstk"><b class="num">'+fmtNum(st)+'</b><span>'+esc(cut(sk,fmtNum(st)))+uiInfo({label:t('train.streakTitle'),onclick:'actStreakInfo()'})+'</span></div></div>'+
+    ({w:actWeekBars,m:actCalendar,q:actWeeks,y:actYear})[r](W,D,pick,lead)+
+    (ks.length?'<div class="actstrip'+(ks.length===4?' five':'')+'" id="actstrip" role="group" aria-label="'+esc(t('train.actSports'))+'">'+['all'].concat(ks).map(tile).join('')+'</div>':'')+'</div>';
 }
-function actLevel(n,mx){if(!n)return 0;const k=n/Math.max(mx,1);return k>0.75?4:k>0.5?3:k>0.25?2:1}
+/* The numbers behind the large one, for the whole period and every sport. */
+function actDetails(){
+  const r=actRange(), W=actWindow(r), D=actDays(), now=today(), end=W.to<now?W.to:now;
+  let lifted=0,sets=0;
+  for(let d=W.from;d<=end;d=addDays(d,1)){lifted+=D.log[d]||(D.by[d]&&D.by[d].gym?1:0);sets+=D.sets[d]||0}
+  const span=Math.max(1,Math.round((new Date(end)-new Date(W.from))/864e5)+1), open=r==='m'&&W.to>now;
+  const row=(l,v)=>uiRow({raw:true,label:esc(t(l)),end:'<b class="num">'+esc(v)+'</b>'});
+  sheet('<h3>'+esc(t('train.actTitle')+' · '+actWhen(r,W))+'</h3>'+uiList([
+    row('train.actRowDays',fmtNum(actCount(W,D).n.all)),row('train.actRowLift',fmtNum(lifted)),
+    r==='w'?'':open?row('train.actRowSoFar',fmtNum(span)):row('train.actRowPerWk',fmtNum(fnum(lifted/(span/7),1))),
+    row('train.actRowSets',fmtNum(sets))]));
+}
 const WD7=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'];
-function actWeekBars(W,D){
-  const now=today(); let mx=0; const ds=[];
-  for(let i=0;i<7;i++){const d=addDays(W.from,i);ds.push(d);mx=Math.max(mx,D.sets[d]||0)}
-  mx=Math.max(mx,12);
-  return'<div class="actweek" role="group" aria-label="'+esc(t('train.mapName'))+'" onclick="actTap(event)">'+ds.map((d,i)=>{const n=D.sets[d]||0, fut=d>now;
-    const h=n?Math.max(10,n/mx*100):0;
-    return'<div data-d="'+d+'" class="'+(d===now?'today ':'')+(fut?'fut':'')+'"><em class="num">'+(n||'')+'</em>'+
-      '<span class="bar'+(D.move[d]&&!fut?' mv':'')+'"><i style="height:'+h.toFixed(0)+'%"></i></span>'+
-      '<small>'+tr(WD7[i])+'</small></div>'}).join('')+'</div>'+
-    '<div class="actlegend"><span>Робочі сети за день</span>'+(Object.keys(D.move).length?'<span><u class="mvk"></u>'+esc(t('train.legendOther'))+'</span>':'')+'</div>';
+/* One thin column: the sport shown (a) at the foot, the rest (b) above it. */
+function actBar(a,b,mx,txt){
+  const h=v=>'height:'+(v/mx*164).toFixed(1)+'px';
+  return'<span class="bar">'+(txt?'<b class="num">'+txt+'</b>':'')+(b>0?'<i style="'+h(b)+'"></i>':'')+(a>0?'<i class="s" style="'+h(a)+'"></i>':'')+(txt?'':'<i class="z"></i>')+'</span>';
 }
-function actCalendar(W,D){
-  const now=today(), lead=(new Date(W.from+'T12:00:00').getDay()+6)%7;
+/* A column a day, in minutes. A day with no recorded time is the shortest column and a dash; with some of it missing the
+   figure carries a plus. */
+function actWeekBars(W,D,pick,lead){
+  const now=today(), ds=[0,1,2,3,4,5,6].map(i=>addDays(W.from,i));
+  const sum=(d,f)=>actKinds(D.by[d],pick).filter(f).reduce((a,k)=>a+D.by[d][k].m,0), mx=Math.max(60,...ds.map(d=>sum(d,()=>true)));
+  return'<div class="actcols" role="group" aria-label="'+esc(t('train.mapName'))+'" onclick="actTap(event)">'+ds.map((d,i)=>{
+    const ks=actKinds(D.by[d],pick), a=sum(d,k=>k===lead), b=sum(d,k=>k!==lead), u=ks.some(k=>D.by[d][k].u), least=mx*4/164;
+    const txt=!ks.length?'':a+b?fmtNum(Math.round(a+b))+(u?'+':''):'—';
+    return'<div data-d="'+d+'" class="'+(ks.length?'on':'')+(d===now?' today':'')+'"'+(ks.length?' role="img" aria-label="'+esc(fmtD(d)+': '+ks.map(k=>actName(k)+' '+actMinsTxt(D.by[d][k])).join(', '))+'"':'')+'>'+
+      actBar(a||(ks.indexOf(lead)>=0?least:0),b||(ks.some(k=>k!==lead)?least:0),mx,txt)+
+      '<span class="d"><em>'+(+d.slice(8))+'</em></span><small>'+tr(WD7[i])+'</small></div>'}).join('')+'</div>';
+}
+const actMinsTxt=x=>x.m?t('train.actMin',{n:fmtNum(Math.round(x.m))+(x.u?'+':'')}):t('train.actNoTime');
+function actCalendar(W,D,pick,lead){
+  const now=today(), lead0=(new Date(W.from+'T12:00:00').getDay()+6)%7;
   let c=WD7.map(x=>'<span class="wd">'+tr(x)+'</span>').join('');
-  for(let i=0;i<lead;i++)c+='<span></span>';
+  for(let i=0;i<lead0;i++)c+='<span></span>';
   for(let d=W.from;d<=W.to;d=addDays(d,1)){
-    const cls=(D.sets[d]?'on':'')+(D.move[d]&&d<=now?' mv':'')+(d===now?' today':'')+(d>now?' fut':'');
-    c+='<span class="day '+cls+'" data-d="'+d+'">'+(+d.slice(8))+'</span>';
+    const ks=actKinds(D.by[d],pick), s=ks.indexOf(lead)>=0;
+    c+='<div class="day'+(ks.length?' on':'')+(d===now?' today':'')+(d>now?' fut':'')+'" data-d="'+d+'"'+(ks.length?' role="img" aria-label="'+esc(fmtD(d)+': '+ks.map(actName).join(', '))+'"':'')+'><em>'+(+d.slice(8))+'</em>'+
+      (ks.length?'<span class="m">'+(s?'<i class="s"></i>':'')+(ks.length>(s?1:0)?'<i></i>':'')+'</span>':'')+'</div>';
   }
-  return'<div class="actcal" role="group" aria-label="'+esc(t('train.mapName'))+'" onclick="actTap(event)">'+c+'</div>'+
-    '<div class="actlegend"><span><u class="onk"></u>Тренування</span><span><u class="mvk"></u>'+esc(t('train.legendOther'))+'</span></div>';
+  return'<div class="actcal" role="group" aria-label="'+esc(t('train.mapName'))+'" onclick="actTap(event)">'+c+'</div>';
 }
-/* One day is a cell: the level is how many sets, a dot is another kind of
-   movement on the same day, a ring is today, a faint dot is a day to come.
-   A month is named over its first column; no lines cut the grid. */
-function actHeat(W,D){
-  const now=today(); let mx=0; Object.keys(D.sets).forEach(d=>{if(d>=W.from)mx=Math.max(mx,D.sets[d])});
-  let cols='',labs='',seen=-1;
-  for(let ws=W.from;ws<=W.to;ws=addDays(ws,7)){
-    /* A month is named over the column of its first Monday, so two names
-       are always at least four columns apart and never collide. */
-    const mm=new Date(ws+'T12:00:00');
-    if(mm.getDate()<=7&&mm.getMonth()!==seen){seen=mm.getMonth();labs+='<span>'+mm.toLocaleDateString(LOC(),{month:'short'}).replace(/\.$/,'')+'</span>'}
-    else labs+='<span></span>';
-    let col='';
-    for(let i=0;i<7;i++){const d=addDays(ws,i);
-      col+='<i data-d="'+d+'" class="'+(d>now?'fut':(D.sets[d]?'l'+actLevel(D.sets[d],mx):''))+(D.move[d]&&d<=now?' mv':'')+(d===now?' today':'')+'"></i>'}
-    cols+='<div>'+col+'</div>';
+/* The days of a span: the sport shown, and those with only others. */
+function actSpan(from,to,D,pick,lead){
+  let a=0,b=0;for(let d=from;d<=to;d=addDays(d,1)){const ks=actKinds(D.by[d],pick);if(ks.indexOf(lead)>=0)a++;else if(ks.length)b++}
+  return{a:a,b:b,n:a+b};
+}
+/* Thirteen weeks, days a week; a month is named under its first Monday's week. A tap opens the week. */
+function actWeeks(W,D,pick,lead){
+  const now=weekStart(today()); let h='';
+  for(let i=0;i<13;i++){
+    const ws=addDays(W.from,7*i), x=actSpan(ws,addDays(ws,6),D,pick,lead), mon=new Date(ws+'T12:00:00');
+    h+='<button type="button" class="'+(ws===now?'now':'')+'" aria-label="'+esc(t('train.actWeekOf',{d:fmtD(ws),days:actDaysTxt(pick,x.n)}))+'" onclick="actOpen(\'w\',\''+ws+'\')">'+actBar(x.a,x.b,7,x.n||'')+
+      '<small>'+(+ws.slice(8)<=7?esc(mon.toLocaleDateString(LOC(),{month:'short'}).replace(/\.$/,'')):'&nbsp;')+'</small></button>';
   }
-  const side=WD7.map(x=>'<span>'+tr(x)+'</span>').join('');
-  return'<div class="actheat"><div class="side"><span></span>'+side+'</div><div class="main"><div class="mos">'+labs+'</div>'+
-    '<div class="cols" role="group" aria-label="'+esc(t('train.mapName'))+'" onclick="actTap(event)">'+cols+'</div></div></div>'+
-    '<div class="actlegend"><span class="scale">'+esc(t('train.legendLess'))+' <i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> '+esc(t('train.legendMore'))+'</span>'+
-    (Object.keys(D.move).length?'<span><u class="mvk"></u>'+esc(t('train.legendOther'))+'</span>':'')+'</div>';
+  return'<div class="actcols many wk13">'+h+'</div>';
 }
-/* A tap on a day says what was there; a day with a workout offers to open it. */
+/* A year, days a month. A tap opens the month. */
+function actYear(W,D,pick,lead){
+  const cur=today().slice(0,7), ms=[];
+  for(let i=1;i<=12;i++){const k=W.from.slice(0,4)+'-'+pad2(i);ms.push({k:k,x:actSpan(k+'-01',k+'-'+pad2(new Date(+k.slice(0,4),i,0).getDate()),D,pick,lead)})}
+  const mx=Math.max(8,...ms.map(m=>m.x.n));
+  return'<div class="actcols many">'+ms.map(m=>{const d=new Date(m.k+'-01T12:00:00');
+    return'<button type="button" class="'+(m.k===cur?'now':'')+'"'+(m.k>cur?' disabled':'')+' aria-label="'+esc(d.toLocaleDateString(LOC(),{month:'long'})+': '+actDaysTxt(pick,m.x.n))+'" onclick="actOpen(\'m\',\''+m.k+'\')">'+actBar(m.x.a,m.x.b,mx,m.x.n||'')+
+      '<small>'+esc(d.toLocaleDateString(LOC(),{month:'short'}).replace(/\.$/,'').slice(0,3))+'</small></button>'}).join('')+'</div>';
+}
+/* A week or a month opened from a longer period. */
+function actOpen(r,k){
+  const now=today(); viewSet('act.range',r);
+  ACTOFF=Math.min(0,r==='w'?Math.round((new Date(k+'T12:00:00')-new Date(weekStart(now)+'T12:00:00'))/6048e5):(+k.slice(0,4)-+now.slice(0,4))*12+(+k.slice(5)-+now.slice(5,7)));
+  render();
+}
+/* A tap on a day says what was there, with its sets and times; a day with a workout offers to open it. */
 function actTap(e){
   const c=e.target.closest&&e.target.closest('[data-d]'); if(!c)return;
-  const d=c.getAttribute('data-d'), now=today(), D=actDays();
-  const ses=ST.sessions.filter(x=>x.date===d), mv=(typeof acts==='function'?acts():[]).filter(x=>x.date===d);
-  const parts=[];
-  if(ses.length)parts.push(histName(ses[0])+' · '+t('train.mapSets',{n:D.sets[d]}));
-  mv.forEach(a=>parts.push(tr((ACT[a.type]||ACT.other).n)));
+  const d=c.getAttribute('data-d'), now=today(), D=actDays(), x=D.by[d]||{}, ses=ST.sessions.filter(s=>s.date===d);
+  const parts=actKinds(x,'all').sort((a,b)=>(b==='gym')-(a==='gym')).map(k=>k==='gym'&&D.log[d]?histName(ses[0])+' · '+t('train.mapSets',{n:D.sets[d]})+' · '+actMinsTxt(x[k]):actName(k)+' · '+actMinsTxt(x[k]));
+  if(ses.length&&!D.log[d])parts.unshift(histName(ses[0]));
   const sub=parts.length?parts.join(' · '):d>now?t('train.mapLater'):t('train.mapRest');
-  toast(fmtDate(d,{weekday:'short',day:'numeric',month:'short'}),{kind:'info',icon:ses.length?'barbell':mv.length?'heart':'info',sub:sub,
+  toast(fmtDate(d,{weekday:'short',day:'numeric',month:'short'}),{kind:'info',icon:ses.length?'barbell':parts.length?'heart':'info',sub:sub,
     action:ses.length?{label:t('train.mapOpen'),fn:()=>histOpen(ses[0].id)}:null});
 }
 function actStreakInfo(){
   sheet('<h3>'+esc(t('train.streakTitle'))+'</h3><p class="sm">'+esc(t('train.streakBody'))+'</p>');
-}
-function actYear(W,D){
-  const ms=[]; const d=new Date(W.from+'T12:00:00');
-  for(let i=0;i<12;i++){const k=iso(d).slice(0,7);ms.push({k,l:d.toLocaleDateString(LOC(),{month:'short'}).replace(/\.$/,'').slice(0,3),n:0});d.setMonth(d.getMonth()+1)}
-  Object.keys(D.sets).forEach(x=>{const m=ms.find(m=>m.k===x.slice(0,7));if(m)m.n++});
-  const mx=Math.max(8,...ms.map(m=>m.n)), cur=today().slice(0,7);
-  return'<div class="actweek year">'+ms.map(m=>'<div class="'+(m.k===cur?'today':'')+'"><em class="num">'+(m.n||'')+'</em>'+
-    '<span class="bar"><i style="height:'+(m.n?Math.max(8,m.n/mx*100):0).toFixed(0)+'%"></i></span><small>'+esc(m.l)+'</small></div>').join('')+'</div>'+
-    '<div class="actlegend"><span>Тренувань за місяць</span></div>';
 }
 
 /* Plates on each side for every working set of a barbell lift, and the gym's

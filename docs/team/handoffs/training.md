@@ -90,6 +90,12 @@ Older detail (T44, T43, T56, T-GX 2): the project doc `claude/handoff/training.m
 14. **historyStrip "seclink 44 px"** (from the train's combined run): the "All N" link growing from 38.5 to 44 px is a visual change still waiting for Ivan. On progression2 alone block-moved reported only the 20 -> 18 markup; whether a box change hides behind it (compare may stop at the markup) was not verified.
 15. **Order warnings left the logger with #243 — waits for Ivan.** `wadvHtml` also carried the day's order warnings (`wadv.coreFirst` core before squats, `wadv.preEx` pre-exhaustion, `wadv.gripFirst` grip before deadlifts — `warmupAdvice`, domain/warmup.js). Since #243 (`dfe404a49`) the live workout no longer shows them; they are only in the plan day card's sheet (`wadvSheet`). Ivan approved the one-line warm-up but was not told these warnings were in the same block: ask whether they should come back in the logger (e.g. as their own line on the affected exercise) or stay on the day card only.
 
+16. **Activity calendar D1 (22 Dec), shipped after Ivan's yes** («все виглядає дуже гарно», «запускай його, він окей»). `activityCard()` in `ui/screen-train.js`; test `test/activity-card.test.js`.
+    - What counts as a day trained: a workout that is not a fragment (`sessionCounted`), or any activity logged by hand or read from the watch, a recorded walk included; daily steps are not. No shortest length. Same rule as the week streak (`trainedDays`).
+    - Large figures: `public/img/sport-big`. Eleven sports stand in a tile because their picture is cut by its scene (`SPORT_TILED`); redrawing them needs Recraft credits. Female figures do not exist yet: 26 more pictures, then a pick by the person's sex.
+    - `historyStrip` pictures (block-moved) recaptured with Ivan's yes (22 Dec): the taller card starts the strip at another fraction of a pixel, and the pictures still showed 20 sets where the markup says 18 since #307. The cards did not change.
+    - Gone from the look, kept as numbers: the heat map's shades (sets a day) are in the tap on a day and in the sheet behind the large number.
+
 ## Open picks for Ivan (pictures)
 Program note, before / after, plan sheet, iPhone 13, en and uk, dark and light (`docs/team/handoffs/img/`):
 - before: `notes-before-sheet-{en,uk}-{dark,light}.png` — the warm-up is one line;

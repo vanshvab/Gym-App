@@ -174,6 +174,12 @@ const CONTROLS=[
    read:"({m:viewOf('ex.metric',''),p:viewOf('ex.period',''),gm:exMetric(),gp:exPer()})",
    also:x=>is(x,{m:'vol',p:'month',gm:'vol',gp:'month'},'the card came back on another metric or period')},
 
+  {name:'the Activity card: a year, and the gym chosen in its strip (D1, 22 Dec)',
+   /* tapped on the card itself; read back through the card's own getters */
+   do:"NAV=[];TAB='train';render();document.querySelectorAll('.actper>button')[3].click();[].find.call(document.querySelectorAll('.actstrip button'),b=>/setActSport\\('gym'/.test(b.getAttribute('onclick'))).click()",
+   read:"({r:viewOf('act.range',''),k:viewOf('act.sport',''),gr:actRange(),gk:actPick()})",
+   also:x=>is(x,{r:'y',k:'gym',gr:'y',gk:'gym'},'the card came back on another period or sport')},
+
   {name:'the muscle distribution period: week, block or year, through its own switch',
    /* The switch on the weekly report's zone bars (ui/charts.js), tapped the
       way its button does it; read back through the card's own getter. */
