@@ -101,8 +101,8 @@ What the person has decides what is drawn; nobody is asked to declare a level.
 | 8 | Bluetooth live: Android and computer, then iPhone | a screen for a live ride; the native app for iPhone |
 
 **Only Ivan can do** (an application is a contract in his name; keys go into the server by his own hand, never into a chat):
-first the registered business (ENK), which the Garmin application already waits for; then Garmin Training API, Wahoo and Suunto; Polar
-and Withings have the easiest entry, and whether they take a private person is to be checked; Zwift once the builder works (`queue.md`);
+the registered business is there (Ivan, 22 Dec; the privacy page names it), so nothing holds these back: Garmin (texts in
+`docs/garmin-application.md`), Wahoo, Suunto, Polar, Withings; Zwift once the builder works (`queue.md`);
 COROS, WHOOP, Oura and Google Health once there are users.
 Also useful: one ride file with power, from any device, and one from a watch that is not Garmin.
 
