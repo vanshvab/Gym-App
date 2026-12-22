@@ -40,6 +40,17 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))
 const SNOW=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'))
   .acts.filter(a=>a.type==='snowboard'||a.type==='ski');
 const CONTROLS=[
+  /* Food › Analytics, a tile opened (ui/screen-food-an.js, Ivan 22 Dec): how far back each chart looks, tapped on its switch.
+     First, because the check-in row below empties the weigh-ins for every row after it, and without them there is no
+     chart and so no switch to press. */
+  {name:'Food: the weight trend set to 90 days, and the pace to 4 weeks',
+   do:"TAB='food';NAV=[];render();go('foodAn',{k:'trend'});document.querySelectorAll('#seg-foodan [role=tab]')[1].click();NAV=[];go('foodAn',{k:'goal'});document.querySelectorAll('#seg-foodan [role=tab]')[0].click()",
+   read:"({t:viewOf('foodan.trend',''),g:viewOf('foodan.goal',''),r:[anPer('trend'),anPer('goal')]})",
+   also:x=>is(x,{t:'90',g:'4',r:[90,4]},'the periods were not kept')},
+  {name:'Food: expenditure and the energy balance set to 14 and 90 days',
+   do:"anPerSet('exp','14');anPerSet('bal','90')",
+   read:"[anPer('exp'),anPer('bal')]",
+   also:x=>is(x,[14,90],'the periods were not kept')},
   {name:'the first run\'s place, program, days, minutes and its two ticks (22 Dec, Ivan\'s A2)',
    do:"fsPlaceSet('home');fsStep('bw3',5);fsTime(45);fsFlip('meso');fsFlip('myo')",
    read:"({p:fsPlace(),id:fsCur(),n:fsPer('bw3'),m:fsMin(),meso:fsMeso(),myo:fsMyo()})",

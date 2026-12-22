@@ -2291,6 +2291,42 @@ html[data-pal="classic"][data-theme="light"]{--cy-p:color-mix(in srgb,var(--fg) 
 .tndhit:focus-visible{fill:color-mix(in srgb,var(--fg) 8%,transparent)}
 @keyframes tndrise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @media (prefers-reduced-motion:reduce){.tndbar{animation:none}.tndrule,.tndbar{transition:none}}
+/* Food › Analytics (ui/screen-food-an.js; Ivan, 22 Dec: «оці плитки треба зробити слайдером, раз, а по-друге, щоб
+   вони відкривалися по кліку на них»): one strip, a tile about two thirds of the page wide so the next one peeks,
+   every tile as high as the tallest, its figure on the bottom line; then the screen a tile opens. */
+.hstrip.anstrip{gap:var(--sp-3);scroll-snap-type:x proximity;overflow-y:hidden;align-items:stretch}
+.antile{flex:0 0 68%;max-width:300px;min-width:0;scroll-snap-align:start;display:flex;flex-direction:column;align-items:stretch;
+  text-align:left;color:var(--fg);font:inherit;padding:var(--sp-4);background:var(--tile);border-radius:var(--r)}
+.anth{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);font-size:var(--fs-md);font-weight:600}
+.anth svg{color:var(--fg-3);flex:none}
+.ants{font-size:var(--fs-sm);color:var(--fg-3)}
+.antb{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:var(--sp-2);min-height:56px;padding:var(--sp-3) 0;font-size:var(--fs-sm);color:var(--fg-3)}
+.antb svg{display:block;width:100%;height:56px}
+.antv{display:flex;align-items:baseline;gap:var(--sp-1)}
+.antv b{font-family:var(--font-display);font-size:var(--fs-2xl);font-weight:700;line-height:1.1}
+.antv span{font-size:var(--fs-sm);color:var(--fg-3)}
+.antb .mtrack,.antrack{height:12px}
+.antrack{position:relative;border-radius:var(--meter-r);background:var(--meter-track)}
+.antrack i{position:absolute;left:25%;width:50%;top:0;bottom:0;border-radius:var(--meter-r);background:color-mix(in srgb,var(--fg) 26%,transparent)}
+.antrack em{position:absolute;top:50%;width:8px;height:22px;border-radius:4px;transform:translate(-50%,-50%)}
+.antrack.big{height:14px}
+.antrack.big em{height:26px}
+.anlab{display:grid;grid-template-columns:1fr 2fr 1fr;font-size:var(--fs-xs);color:var(--fg-3);text-align:center}
+.anlab>:first-child{text-align:left}.anlab>:last-child{text-align:right}
+.ancard{display:flex;flex-direction:column;gap:var(--sp-3);background:var(--tile);border-radius:var(--r);padding:var(--sp-5)}
+.ancard .antv b{font-size:40px}
+.ancard .antv span{font-size:var(--fs-md)}
+.ancard p{margin:0;font-size:var(--fs-md);line-height:1.45;color:var(--fg-2)}
+.ancard p.ankey{font-size:var(--fs-sm);color:var(--fg-3)}
+.ancard h3{margin:0;font-size:var(--fs-md);font-weight:600}
+.ancard svg.anch{display:block;width:100%;height:auto}
+.ancard .k-segrow{grid-auto-columns:minmax(0,1fr)}
+.anneed{display:flex;flex-direction:column;gap:var(--sp-2)}
+.anneed>span{display:flex;justify-content:space-between;font-size:var(--fs-sm);color:var(--fg-2)}
+.anneed .mtrack,.anneed .mfill{display:block}
+.anstack{display:flex;flex-direction:column;gap:var(--sp-3)}
+.anstack>p{margin:0;line-height:1.45}
+.ancard .eqrow .eq{font-size:var(--fs-lg);color:var(--fg-2)}
 /* the period: four equal segments that fit the narrowest card, so it never slides (Ivan: «не кругами») */
 .tndper .k-segrow{grid-auto-columns:minmax(0,1fr)}
 /* the five metrics under the chart (T1): a tap makes a row the chart's; the chosen one has the area's mark */
@@ -6080,6 +6116,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/exvid.js"></script>
 <script src="js/data/strings/fbk.js"></script>
 <script src="js/data/strings/food.js"></script>
+<script src="js/data/strings/food-an.js"></script>
 <script src="js/data/strings/garmin.js"></script>
 <script src="js/data/strings/imp.js"></script>
 <script src="js/data/strings/kit.js"></script>
@@ -6302,6 +6339,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/sore-checkin.js"></script>
 <script src="js/ui/basic-foods.js"></script>
 <script src="js/ui/screen-food.js"></script>
+<script src="js/ui/screen-food-an.js"></script>
 <script src="js/ui/day-fill.js"></script>
 <script src="js/ui/screen-checkin.js"></script>
 <script src="js/ui/screen-week-an.js"></script>

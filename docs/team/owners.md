@@ -112,6 +112,7 @@ onboard     public/js/ui/screen-onboard*.js
 onboard     public/js/ui/screen-wizard.js
 onboard     public/js/domain/onboard-flow.js
 foodui      public/js/ui/screen-food.js
+foodui      public/js/ui/screen-food-an.js
 foodui      public/js/ui/basic-foods.js
 foodui      public/js/data/basic-art.js
 foodui      public/js/ui/screen-meals.js
