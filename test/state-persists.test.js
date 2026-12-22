@@ -367,6 +367,14 @@ const CONTROLS=[
    read:"(function(){const ym=recapMonths()[0];return{at:viewOf('recap.at',''),i:recapAt(recapMonth(ym)),closed:recapRec(ym).closed,on:recapShOn(ym),look:recapLook()}})()",
    also:x=>{is(x.i,1,'the second screen');is(x.closed,true,'the card');is(x.on.join(),'sleep','the switch');is(x.look,'muscle','the look of the muscles')}},
 
+  {name:'the yearly recap: Pause, the sport its days light up, its card put away',
+   /* The story's own buttons. Two months of last year and a run make a year to tell; the run goes again, since
+      with one the Statistics rows below would open on Overall,
+      and the place in the month's story above is put back. */
+   do:"const y=String(+today().slice(0,4)-1);['02','03'].forEach(m=>ST.sessions.push({id:'rcy'+m,date:y+'-'+m+'-10',started:0,durationMin:50,dayName:'A',entries:[{exId:'s_bench_press',note:'',rest:120,ss:null,sets:[1,2,3].map(()=>({w:60,reps:8,rir:2,done:true,warm:false,fail:false}))}]}));ST.activities=(ST.activities||[]).concat({id:'rcyrun',type:'run',date:y+'-03-03',dur:30,dist:5});const at=viewOf('recap.at','');recapOpen(y);document.querySelector('.rc-play').click();document.querySelector('.rc-chip[data-k=gym]').click();ST.activities=ST.activities.filter(a=>a.id!=='rcyrun');viewSet('recap.at',at);recapHide(y)",
+   read:"(function(){const y=String(+today().slice(0,4)-1);return{play:viewOf('recap.play',''),plays:recapYPlays(),day:recapYDayPick(recapYear(y)),closed:recapRec(y).closed}})()",
+   also:x=>{is(x.play,'off');is(x.plays,false,'it plays again');is(x.day,'gym','the sport');is(x.closed,true,'the card')}},
+
   {name:'a decision of the weekly report applied, then undone',
    /* The report's own buttons: Apply on the first decision, then Undo. A
       six-week block, so next week is a hard one and there is a decision. */
