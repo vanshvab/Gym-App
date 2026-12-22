@@ -118,7 +118,7 @@ const FIG={s_treadmill:'treadmill',s_stationary_bike:'bike',s_assault_bike:'airb
       const seen=function(){return[...d.querySelectorAll('img')].filter(function(m){return getComputedStyle(m).display!=='none'})};
       for(let i=0;i<150;i++){const m=seen()[0];if(!m||(m.complete&&m.naturalWidth&&d.querySelector('.in')))break;await new Promise(function(r){setTimeout(r,20)})}
       const m=seen()[0],g=d.querySelector('i.exart'),b=m&&m.getBoundingClientRect(),r={n:seen().length,src:m&&m.getAttribute('src'),w:m&&m.naturalWidth,box:b&&[b.width,b.height],
-        ground:getComputedStyle(d.firstChild).backgroundColor,glyph:!!g&&g.getBoundingClientRect().width>20,again:/class="exthumb ph fg in"/.test(exPic(exById(a[0]),48,{fig:1}))};
+        ground:m&&getComputedStyle(m).backgroundColor,glyph:!!g&&g.getBoundingClientRect().width>20,again:/class="exthumb ph fg in"/.test(exPic(exById(a[0]),48,{fig:1}))};
       d.remove();return r},[id,bad||''])};
     await t('a picture that does not arrive leaves the glyph, not an empty tile',async function(){
       const r=await tile('s_treadmill','/img/eq/cardio/no-such.webp');
