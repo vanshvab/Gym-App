@@ -590,7 +590,10 @@ function suggestLoad(exId,m,w,o){
   /* From a load off the plates (a history in pounds: 90 lb is 40.82) the step
      lands on the plates (42.5), not beside them (43.32). On the plates it is
      the same one step. */
-  const stepUpW=lw=>asst?Math.max(0,kg2(ceilLoad(lw,q)-loadStep(lw,q))):snapLoad(kg2(floorLoad(lw,q)+loadStep(lw,q)),exId,prof,q);
+  /* A logged pin near the step is taken only above where the lifter is: a pin at or under it would
+     make the week repeat the one before (Seated Cable Row: 73 -> 75 snapped back to 73). */
+  const upPin=(t,lw)=>{const s=snapLoad(t,exId,prof,q);return s>lw+1e-9?s:t};
+  const stepUpW=lw=>asst?Math.max(0,kg2(ceilLoad(lw,q)-loadStep(lw,q))):upPin(kg2(floorLoad(lw,q)+loadStep(lw,q)),lw);
 
   /* [GUIDE] recovery session: half the planned sets, half the reps, half the
      load. On a movement that carries the lifter, half the load is below what
