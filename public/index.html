@@ -1372,15 +1372,9 @@ button.bpslot{font:inherit;padding:0}
 .hrow.w-good::before{background:color-mix(in srgb,var(--ok) 45%,transparent)}
 .hrow.w-avoid::before{background:var(--warn)}
 .hrow.w-off{opacity:.42}
-/* Diary › By hour: the meals as one strip of tiles, the colour key first (Ivan, 21 Dec, variant B) */
-.hstrip.fmstrip{gap:var(--sp-2);margin-top:var(--sp-3);padding-top:0;padding-bottom:0;scroll-snap-type:x proximity;overflow-y:hidden}
-.fmtile,.fmkey{flex:0 0 auto;height:52px;border-radius:var(--r-sm);background:var(--ctl);color:var(--fg);scroll-snap-align:start}
-.fmtile{min-width:104px;max-width:168px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 var(--sp-3);text-align:left}
-.fmtile b{display:flex;align-items:center;gap:var(--sp-1);max-width:100%;font-size:var(--fs-sm);font-weight:600}
-.fmtile b>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fmtile b>svg{flex:none}
-.fmtile>.num{font-size:var(--fs-xs);color:var(--fg-2)}
-.fmkey{width:52px;display:grid;place-items:center}
+/* Diary › By hour: the key of the rail's colours, beside the switch */
+.fmkeyw{flex:none;display:flex}
+.fmkey{width:54px;height:54px;border-radius:var(--r-sm);background:var(--ctl);color:var(--fg);display:grid;place-items:center}
 .fmbars{display:flex;flex-direction:column;gap:var(--sp-1)}
 .fmbars i{display:block;width:16px;height:3px;border-radius:2px}
 .fmbar{display:block;width:4px;height:28px;border-radius:2px}
@@ -3943,10 +3937,9 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 .tlacts{display:flex;flex-wrap:wrap;gap:var(--sp-3)}
 .tlmore{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:4px 2px;font-size:12px;font-weight:600;color:var(--fg-2)}
 
-/* ---- the diary with presence (mockup, DIARY_V in ui/screen-food.js) ---- */
-.dv{--dv-s:var(--tile);--bg:var(--dv-s);background:var(--dv-s);border:1px solid var(--line-strong);border-radius:var(--r);
+/* ---- the diary's own surface (Ivan, 22 Dec: «Цей блок губиться»; variant 3) ---- */
+.dv{--dv-s:var(--tile-2);--bg:var(--dv-s);background:var(--dv-s);border:1px solid var(--line-strong);border-radius:var(--r);
   padding:20px var(--sp-4);margin:36px 0;min-width:0}
-.dv.hue{--dv-s:var(--tile-2)}
 .dvhead{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-3)}
 .dvhead .sectitle{margin:0;font-size:24px;display:flex;align-items:center;gap:var(--sp-2)}
 .dvhead .sectitle svg{color:var(--acc)}
@@ -3954,21 +3947,12 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 .dvhead>.num b{font-size:20px;color:var(--fg)}
 .dvbar{height:8px;border-radius:4px;background:var(--ctl);margin-top:var(--sp-3);overflow:hidden}
 .dvbar i{display:block;height:100%;border-radius:4px;background:var(--acc)}
-.dv .fdview{margin-top:var(--sp-4)}
+.dv .fdview{margin-top:0}
+.dvtools{display:flex;gap:var(--sp-2);margin-top:var(--sp-4)}
+.dvtools .seg{flex:1;min-width:0}
 .dv .seg button{min-height:48px;font-size:var(--fs-md)}
-.dv.hue .seg button[aria-pressed="true"]{background:color-mix(in srgb,var(--acc) var(--acc-pill),var(--dv-s));box-shadow:inset 0 0 0 1.5px var(--acc)}
-.dv .hstrip.fmstrip{margin:var(--sp-4) calc(-1*var(--sp-4)) 0;padding:0 var(--sp-4);scroll-padding:0 var(--sp-4)}
-.dv .fmtile,.dv .fmkey{height:64px}
-.dv .fmtile{min-width:112px}
-.dv .fmtile b{font-size:var(--fs-md)}
-.dv .fmtile>.num,.dv .fmt-t .num{font-size:13px;color:var(--fg-2)}
-.dv .fmtile.pic{flex-direction:row;align-items:center;justify-content:flex-start;gap:var(--sp-2);max-width:200px;height:68px;padding:0 10px 0 var(--sp-2)}
-.dv.hue .fmkey{width:44px;height:68px}
-.fmt-t{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.dv .seg button[aria-pressed="true"]{background:color-mix(in srgb,var(--acc) var(--acc-pill),var(--dv-s));box-shadow:inset 0 0 0 1.5px var(--acc)}
 .dvplus{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:10px;color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc)}
-.dv .fmt-t .num{display:flex;align-items:center;gap:3px}
-.fmt-t .num svg{color:var(--acc)}
-.dvslot b .num{display:block;margin-top:2px;font-size:13px;font-weight:500;color:var(--fg-2)}
 .dv .tl{margin-top:var(--sp-4)}
 .dv .tlr{grid-template-columns:45px 18px minmax(0,1fr)}
 .dv .tlt{font-size:13px;align-items:flex-start}
@@ -3979,19 +3963,16 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 .dv .tlr.k-good .tlrail::before{background:color-mix(in srgb,var(--ok) 45%,transparent)}
 .dv .tlr.k-avoid .tlrail::before{background:var(--warn)}
 .dv .tlrail i{left:4px;top:50%;margin-top:-5px;width:10px;height:10px;border-radius:3px;background:var(--fg-3)}
-.dv .tlr.has .tlrail i{top:14px;margin-top:0}
 .dv .tlb{padding:5px 0 5px 8px}
 .dv .tlr:not(.has) .tlt{justify-content:center;padding-top:0}
-.dv .tlfold{height:56px;font-size:var(--fs-sm);color:var(--fg-2);padding:0 14px;border-radius:var(--r-sm)}
+.dv .tlfold{height:44px;background:none;font-size:var(--fs-sm);color:var(--fg-2);padding:0 14px;border-radius:var(--r-sm)}
 .dv .tlempty{height:52px}
 .dv .tlempty svg{width:36px;height:36px;padding:9px;border-radius:10px}
-.dv .tlr.now .tlempty{height:60px;background-size:100% 2px}
+.dv .tlr.now .tlempty{height:60px;background-size:100% 3px}
 .dv .tlr.now .tlt span{font-size:14px}
 .dv .tlr.now .tlrail i{width:12px;height:12px;left:3px;margin-top:-6px;border-radius:4px;background:var(--hi)}
 .dv .tlr.now.has .tlrail i{margin-top:0}
-.dv .tlr.now .tlempty svg{width:40px;height:40px;padding:10px;box-shadow:inset 0 0 0 1.5px var(--hi)}
-.dv.hue .tlr.now .tlempty{background-size:100% 3px}
-.dv.hue .tlr.now .tlempty svg{width:44px;height:44px;padding:11px;border-radius:12px;background:color-mix(in srgb,var(--acc) var(--acc-pill),var(--dv-s));box-shadow:inset 0 0 0 2px var(--acc)}
+.dv .tlr.now .tlempty svg{width:44px;height:44px;padding:11px;border-radius:12px;background:color-mix(in srgb,var(--acc) var(--acc-pill),var(--dv-s));box-shadow:inset 0 0 0 2px var(--acc)}
 .dv .tlcard,.dv .fmeal{background:var(--ctl);border-color:transparent}
 .dv .tlmeal b{font-size:var(--fs-md)}
 .dv .tlitem .fpick{border-radius:7px}
@@ -4003,8 +3984,33 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 .dvslot b{flex:1;min-width:0;font-size:var(--fs-md);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dvslot .dvplus{width:40px;height:40px;border-radius:11px}
 .dv .tlr.slot .tlt span{color:var(--fg);font-weight:600}
-.dvn3 .tlr.gap .tlb{padding-top:0;padding-bottom:0}
-.dvn3 .tlfold{height:44px;background:none}
+.dv .tlr.gap .tlb{padding-top:0;padding-bottom:0}
+.dvslot>.num{font-size:var(--fs-sm);color:var(--fg-2)}
+.dv .drop .dvslot,.dv .dvslot.drop{border-style:solid;border-color:var(--hi);box-shadow:inset 0 0 0 1px var(--hi)}
+.dv .fmempty{margin-top:var(--sp-4)}
+.dv .tlmeal{align-items:center;margin:0 0 0 var(--sp-1);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
+.tlmt{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;column-gap:var(--sp-2)}
+.tlmt b{overflow:hidden;text-overflow:ellipsis}
+.tlmove{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:var(--r-sm);color:var(--fg-2);touch-action:pan-y}
+.tlmove:active{background:var(--ctl-press)}
+.dv .tlr.has .tlt,.dv .tlacts,.dv .fmhead{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
+.dv .tlr.has .tlt{padding-top:18px}
+.dv .tlr.has .tlrail i{top:21px;margin-top:0}
+.dv .blkoff{opacity:.35}
+.dv .tlr.drop .tlempty{background:none}
+.dv .tlacts{row-gap:0}
+.dv .tlcard{padding:4px 10px 0}
+.dv .tlopen{gap:var(--sp-2)}
+@media (max-width:380px){.dv{padding-left:var(--sp-3);padding-right:var(--sp-3)}.dv .tlcard{padding-left:var(--sp-2);padding-right:var(--sp-2)}}
+/* in light the raised surface is the white one */
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .dv{--dv-s:var(--tile)}}
+:root[data-theme="light"] .dv{--dv-s:var(--tile)}
+/* the tag of a lifted block, over everything and never under the finger */
+.blktag{position:fixed;left:0;top:0;z-index:60;display:flex;align-items:center;gap:var(--sp-2);max-width:260px;padding:var(--sp-3) var(--sp-4);
+  border-radius:var(--r-sm);background:var(--tile);color:var(--fg);box-shadow:inset 0 0 0 1.5px var(--hi),0 12px 32px rgba(0,0,0,.45);pointer-events:none}
+.blktag span{min-width:0}
+.blktag b,.blktag small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.blktag b{font-size:var(--fs-md)} .blktag small{font-size:13px;color:var(--fg-2)}
 
 /* ---- when to eat ---- */
 .mscard{background:var(--tile);border:1px solid var(--line);border-radius:16px;padding:2px 14px}

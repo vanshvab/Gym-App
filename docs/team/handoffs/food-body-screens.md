@@ -2,6 +2,24 @@
 
 The history of this area before Claude Code is in `food-design-d.md`.
 
+## State (22 Dec 2026) — the diary is a card of its own, each meal stands once on the hours, a whole block moves
+- Ivan, 22 Dec: «Цей блок губиться, треба покращити, може трошечки довший зробити»; of the three pictures: «третій мені
+  поки візуально найбільше подобається… Але навіщо тоді дублювати? Зверху breakfast, lunch? Я б не дублював… весь блок
+  теж затиснути і мати б змогу перенести.»
+- Built (screen-food.js, `.dv` in index.html): own surface and air, the day's bar, the switch in the food hue, an empty
+  meal as a slot at its own time (`mealSlot`, `slotBtn`), runs of any length fold, the now line at the minute (its + adds
+  now). The strip of 21 Dec is gone; what it did: add to a meal = the slot or "+ Add" of the block (`addToHour`), sums =
+  the block's line, own meals = slots too, New meal = under the hours, the colour key = beside the switch.
+  By meal: the row of pills became the same slots. An hour with an empty meal in it opens with the run beside it.
+- Moving a block: `mealDrag()` (one layer for a food and a block), `blockOf` / `blockAim` / `blockGo`, `moveFoods` /
+  `restoreMoved` (domain/food.js: same ids, new `at`, never delete + add). To an hour the foods keep their minutes; onto
+  a block they join its meal; to a meal, its time with the gaps kept. No drag: the grip (hours) or ⋯ › Move (cards).
+  Moved to an hour, a block keeps its meal, all of it: with `mid` cleared (as one food's move does) each food took the
+  meal nearest its new clock, and a breakfast of 08:20 and 08:50 came apart into Breakfast and Lunch while still listed
+  together. Beside another meal at the same hour it stays its own block. `hourBlocks` (domain/food.js, over `dayMeals`)
+  is the one answer to what is in a block: the card, the rail's sum, move, copy, add and dish all read it.
+- Tests: `test/food-block-move.test.js` (real touches, Undo, two phones through the Worker), `test/food-diary-strip.test.js`.
+
 ## State (21 Dec 2026) — Diary › By hour: the meals as one strip, the colour key first (Ivan's variant B)
 - Ivan, 21 Dec, his screenshot of the block under By hour / By meal circled: «він займає дуже багато місця… можна
   зробити слайдером… І оці штуки around training on the meal plan, before sleep теж треба якось взяти». It was

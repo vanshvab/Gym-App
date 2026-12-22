@@ -98,6 +98,9 @@ const prod=OFF['7622202249785'];
      touch layer. Expected, counted from the clock (19:30) and the food above
      (08:00 and 13:00): before the tap the empty day reads 00–07 folded, 08,
      09–12 folded, 13, 14–18 folded, 19 (now), 20–23 folded. */
+  /* One meal in the day here, and it has food: an empty meal stands on the hours at its own time and parts the
+     folds (food-diary-strip.test.js); what is counted below is the folds alone. */
+  await pg.evaluate(()=>{window.__df=dayFor;dayFor=function(){return Object.assign({},__df.apply(this,arguments),{meals:[480]})}});
   await show(`FOPEN={};window.OFF13=${JSON.stringify(prod)}`);
   await room();
   /* The swipes above leave the page coasting; a tap during that coast only
@@ -133,6 +136,7 @@ const prod=OFF['7622202249785'];
       if(!r)break; await pg.waitForTimeout(100); await pg.touchscreen.tap(r.x,r.y); await pg.waitForTimeout(250)}
     const after=await pg.evaluate(()=>({n:document.querySelectorAll('.tlfold').length,rows:document.querySelectorAll('.tl .tlr').length}));
     if(after.n||after.rows!==24)throw new Error(after.n+' folds, '+after.rows+' rows');
+    await pg.evaluate(()=>{dayFor=__df});
   });
   await room();
   await t('opened day: the + of an empty hour scrolls the page',()=>both('.tlempty'));

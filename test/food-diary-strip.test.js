@@ -1,17 +1,11 @@
-/* OVERHUMAN — Diary › By hour: the meals as one strip, the colour key first
+/* OVERHUMAN — Diary › By hour: each meal stands once, on the hours; the colour key beside the switch
 
-   Ivan, 21 Dec, his screenshot of Food › Diary › By hour with the block under
-   the By hour / By meal switch circled: «він займає дуже багато місця… можна
-   зробити слайдером… І оці штуки around training on the meal plan, before
-   sleep теж треба якось взяти». Three dots of legend over two lines, an
-   underlined "Set up", and five meal pills wrapping over three rows: 245 px
-   between the switch and the first hour on an iPhone 13 (measured on main,
-   e5f72d5f3). He picked variant B: «Ну, B, напевно.» — one strip of tiles,
-   each a meal's name over its time, the first a key of the three rail
-   colours that opens what they mean and Set up.
-
-   Nothing goes: every meal of the day, New meal, the three meanings and Set
-   up are each still one tap (or one swipe and a tap) away. */
+   Ivan, 21 Dec: the block under By hour / By meal «займає дуже багато місця» — it became one strip of meal tiles.
+   22 Dec: the diary «губиться», and of the variant with the empty meals on the hours: «третій мені поки візуально
+   найбільше подобається… Але навіщо тоді дублювати? Зверху breakfast, lunch? Я б не дублював.» So the strip went,
+   and everything it did stands on the hours: an empty meal at its own time adds to that meal, a filled one has its
+   sum and "+ Add" on its block, a meal of one's own and New meal are there, and the key of the colours is beside
+   the switch. */
 const {boot,must}=require('./probe.js');
 let pass=0,fail=0;
 async function t(name,fn){try{await fn();pass++;console.log('ok   '+name)}catch(e){fail++;console.log('FAIL '+name+'\n     '+String(e.message).split('\n')[0])}}
@@ -31,39 +25,40 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   must(await pg.$('.fdview'),'the diary switch is not drawn: the food tab is not on screen');
   must(await ev(()=>mwOn()),'the meal windows did not switch on, so the key is not being tested');
 
-  await t('Diary by-hour legend and meal chips took 245px: the block under the switch is now under 90 px',async()=>{
+  await t('the first hour starts under 90 px below the switch',async()=>{
     const h=await ev(()=>Math.round(document.querySelector('.tl').getBoundingClientRect().top-document.querySelector('.fdview').getBoundingClientRect().bottom));
     if(!(h<90))throw new Error('the block between By hour / By meal and the first hour is '+h+' px');
   });
-  await t('one strip: every meal of the day and New meal, in one row, the key first',async()=>{
-    const r=await ev(()=>{const s=document.querySelector('.fmstrip'),kids=[...s.children];
-      return{n:kids.length,meals:dayMeals(today()).length,first:kids[0].className,last:kids[kids.length-1].getAttribute('onclick'),
-        rows:new Set(kids.map(k=>Math.round(k.getBoundingClientRect().top))).size,wide:s.scrollWidth>s.clientWidth}});
-    eq(r.first,'fmkey','first');
-    eq(r.n,r.meals+2,'key + one tile per meal + New meal');
-    eq(r.last,'mealEdit(null)','the last tile makes a new meal');
-    eq(r.rows,1,'rows');
-    eq(r.wide,true,'the strip swipes sideways');
+  await t('every meal of the day is on the hours exactly once: the filled one as its block, the empty ones as slots at their time',async()=>{
+    const r=await ev(()=>{const g=dayMeals(today());
+      return{blocks:[...document.querySelectorAll('.tl .tlmeal b')].map(b=>b.textContent),full:g.filter(x=>x.items.length).map(mealName),
+        slots:[...document.querySelectorAll('.tl .tlr.slot')].map(b=>b.querySelector('.tlt').textContent.trim()+' '+b.querySelector('b').textContent),
+        empty:g.filter(x=>!x.items.length).map(x=>hmOf(x.t)+' '+mealName(x)),strip:document.querySelectorAll('.fmstrip,.fmtile').length}});
+    eq(r.full.length>0&&r.empty.length>0,true,'the day must have both');
+    eq(r.blocks,r.full,'blocks');eq(r.slots,r.empty,'slots');eq(r.strip,0,'no strip above');
   });
-  await t('each meal tile says its name over its time and adds to that meal',async()=>{
-    const r=await ev(()=>{const got=[];const was=addToMeal;window.addToMeal=function(id){got.push(id)};
-      const tiles=[...document.querySelectorAll('.fmstrip .fmtile')].slice(0,-1);
-      const out=tiles.map(b=>{const n=b.querySelector('b').textContent.trim(),tm=b.querySelector('.num').textContent.trim();b.click();return n+' '+tm});
-      window.addToMeal=was;
-      return{out,got,want:dayMeals(today()).map(g=>mealName(g)+' '+hmOf(g.t)),ids:dayMeals(today()).map(g=>g.id)}});
-    eq(r.out,r.want,'labels');eq(r.got,r.ids,'taps');
+  await t('a slot adds to its own meal, a passed one too, and a meal of one\'s own is there at its time',async()=>{
+    const r=await ev(()=>{mealSet(null,{name:'Shake',t:10*60+30});render();
+      const got=[];const was=addToMeal;window.addToMeal=function(id){got.push(id)};
+      const s=[...document.querySelectorAll('.tl .dvslot')];s.forEach(b=>b.click());window.addToMeal=was;
+      return{got,want:dayMeals(today()).filter(g=>!g.items.length).map(g=>g.id),names:s.map(b=>b.querySelector('b').textContent),
+        small:s.filter(b=>b.getBoundingClientRect().height<44).length}});
+    eq(r.got,r.want,'taps');eq(r.names.includes('Shake'),true,'my own meal, 10:30, passed at 13:10');eq(r.small,0,'under 44 px');
+    await ev(()=>{ST.food.meals=[];save();render()});
   });
-  await t('every tile is a full tap, 52 px high, and the last one can be swiped to and tapped',async()=>{
-    const hs=await ev(()=>[...document.querySelectorAll('.fmstrip>button')].map(b=>Math.round(b.getBoundingClientRect().height)));
-    hs.forEach(h=>{if(h<44)throw new Error('a tile '+h+' px high')});
-    await ev(()=>{const s=document.querySelector('.fmstrip');s.scrollIntoView({block:'center'});s.scrollLeft=s.scrollWidth});await settle();
-    const hit=await ev(()=>{const b=[...document.querySelectorAll('.fmstrip .fmtile')].pop(),r=b.getBoundingClientRect();
-      const e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return r.right<=innerWidth+1&&!!e&&b.contains(e)});
-    eq(hit,true,'New meal on screen and hit');
-    await ev(()=>{document.querySelector('.fmstrip').scrollLeft=0});
+  await t('New meal is under the hours, on screen and hit',async()=>{
+    await ev(()=>document.querySelector('.dv .fmempty button').scrollIntoView({block:'center'}));await settle();
+    const hit=await ev(()=>{const b=document.querySelector('.dv .fmempty button'),r=b.getBoundingClientRect(),e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+      return b.getAttribute('onclick')==='mealEdit(null)'&&!!e&&b.contains(e)});
+    eq(hit,true);
+  });
+  await t('the + on the line of now adds at the minute it shows, not at the start of the hour',async()=>{
+    const r=await ev(()=>{const b=document.querySelector('.tl .tlr.now .tlempty'),l=document.querySelector('.tl .tlr.now .tlt').textContent.trim();
+      const was=addAt;let h='x';window.addAt=v=>{h=v};b.click();window.addAt=was;return[l,b.getAttribute('aria-label'),h]});
+    eq(r,['13:10','Add food at 13:10',null]);
   });
   await t('the key opens what the three colours mean, each beside its rail colour, and Set up opens the meal hours',async()=>{
-    await P.tap('.fmstrip .fmkey');
+    await P.tap('.dvtools .fmkey');
     const r=await ev(()=>({rows:[...document.querySelectorAll('#scrim .k-row')].map(x=>x.textContent.trim()),
       bars:[...document.querySelectorAll('#scrim .fmbar')].map(b=>getComputedStyle(b).backgroundColor),
       rail:['best','good','avoid'].map(k=>{const e=document.createElement('div');e.className='tlr k-'+k;e.innerHTML='<div class="tlrail"></div>';
@@ -76,14 +71,15 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     must(await pg.$('#scrim .mscard'),'Set up did not open the meal hours sheet');
     await ev(()=>closeSheet());await settle();
   });
-  await t('with the windows off there is no key, and the meals are still one strip',async()=>{
+  await t('with the windows off there is no key, and the meals still stand on the hours',async()=>{
     await draw(false);await settle();
-    const r=await ev(()=>({key:!!document.querySelector('.fmkey'),tiles:document.querySelectorAll('.fmstrip .fmtile').length,meals:dayMeals(today()).length}));
-    eq(r.key,false,'key');eq(r.tiles,r.meals+1,'tiles');
+    eq(await ev(()=>[!!document.querySelector('.fmkey'),document.querySelectorAll('.tl .tlr.slot').length===dayMeals(today()).filter(g=>!g.items.length).length]),[false,true]);
   });
-  await t('By meal keeps its own row of empty meals as it was',async()=>{
+  await t('By meal: a filled meal is its card, an empty one a slot with its time, each once, then New meal',async()=>{
     await ev(()=>setFoodView('meals'));await settle();
-    eq(await ev(()=>[!!document.querySelector('.fmstrip'),document.querySelectorAll('.fmempty .pill').length>0]),[false,true]);
+    const r=await ev(()=>({cards:[...document.querySelectorAll('.fmeal')].map(c=>c.dataset.mid),slots:[...document.querySelectorAll('.dvslots .dvslot')].map(c=>c.dataset.mid+' '+c.querySelector('.num').textContent),
+      want:dayMeals(today()).filter(g=>g.items.length).map(g=>g.id),empty:dayMeals(today()).filter(g=>!g.items.length).map(g=>g.id+' '+hmOf(g.t)),nw:document.querySelectorAll('.dv .fmempty button').length}));
+    eq(r.cards,r.want);eq(r.slots,r.empty);eq(r.nw,1);
     await ev(()=>setFoodView('hours'));
   });
   if(!P.clean())console.log('page errors: '+P.errors.join(' | '));

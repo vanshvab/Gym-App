@@ -108,8 +108,9 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   });
   await t('empty hours fold even when every hour has a meal-window colour (Ivan\'s 13:00–22:00)',async()=>{
     await ev(()=>{setMwOn(true);FOPEN={};render()});await settle();
-    /* food at 16:00, clock 19:30: 00–15 fold, 16, 17–18 are two (stay), 19 now, 20–23 fold */
-    eq(await ev(()=>[...document.querySelectorAll('.tl .tlr')].map(e=>e.classList.contains('gap')?'F':e.dataset.h).join(' ')),'F 16 17 18 19 F');
+    /* food at 16:00, clock 19:30; S is a meal still empty, at its own hour (two before 16:00, one after 19:00).
+       Between them every run of empty hours folds, one or two hours long as well (Ivan's variant 3, 22 Dec) */
+    eq(await ev(()=>[...document.querySelectorAll('.tl .tlr')].map(e=>e.classList.contains('gap')?'F':e.classList.contains('slot')?'S':e.dataset.h).join(' ')),'F S F S F 16 F 19 F S F');
     await ev(()=>{setMwOn(false);render()});
   });
   console.log('\n'+pass+' passed, '+fail+' failed');

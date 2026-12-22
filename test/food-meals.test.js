@@ -49,8 +49,8 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     eq(c[0].mid,'b'); eq(c[0].items,['Philadelphia Light','Egg, boiled']);
     eq(c[0].tot.replace(/[^\d ]/g,'').trim().split(/\s+/)[0],'199','43.5 + 155 = 198.5 kcal');
   });
-  await t('the meals with nothing in them are one row of buttons, not cards',async()=>{
-    eq(await ev(()=>document.querySelectorAll('.fmempty .pill').length>=2),true);
+  await t('the meals with nothing in them are slots to add to, not cards',async()=>{
+    eq(await ev(()=>document.querySelectorAll('.dvslots .dvslot').length>=1&&!!document.querySelector('.fmempty .pill')),true);
     eq(await ev(()=>[...document.querySelectorAll('.fmeal')].every(c=>c.querySelector('.tlitem'))),true);
   });
 
