@@ -5112,6 +5112,9 @@ button.k-tl:active{background:var(--tile-2)}
    stretched into every track equally. The pill lies over its cell, so its width while it slides sizes no track. */
 .k-segbar .k-segrow{grid-auto-columns:auto;justify-content:stretch;gap:0}
 .k-segbar .k-segrow>button{min-width:var(--tap);padding:0 calc(var(--sp-5)/2)}
+.k-segbar .k-segfit .k-segrow>button{padding:0 var(--seg-pad,10px);font-size:var(--fs-md)}
+.k-segbar .k-segfit .k-slb.two{font-size:var(--fs-sm);line-height:1.15;text-align:left}
+.k-segbar .k-segfit .k-sic svg{width:20px;height:20px}
 .k-segbar .k-segpill{position:absolute;top:0;bottom:0;left:0;width:100%}
 :is([data-sport="gym"],.k-segbar .k-segrow[data-cur="gym"],.k-segbar button[data-v="gym"]){--sport:var(--mode-gym);--mh:var(--sport)}
 :is([data-sport="bike"],.k-segbar .k-segrow[data-cur="bike"],.k-segbar button[data-v="bike"]){--sport:var(--mode-bike);--mh:var(--sport)}
