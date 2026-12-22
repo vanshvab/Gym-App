@@ -4,7 +4,8 @@
    Ivan, 15 Dec: «Мають бути репорти на людей. Якщо вони щось продають чи
    спамлять, чи пропагандою займаються, ображають інших і так далі». The
    rules (worker/safety.js, public/js/domain/moderation.js; DSA Art. 16-17):
-     - ten reasons, the six old ones still valid, so a stored report still reads;
+     - the ten reasons for a person, a comment or a message and the ones for a post,
+       the six old ones still valid, so a stored report still reads;
      - what you report leaves YOUR screen at once;
      - 3 different people within 7 days send the owner an urgent letter (2 do
        not) and hide it from nobody who did not report (Ivan, 15 Dec: «Баню
@@ -20,7 +21,8 @@
 const H=require('./worker-harness.js');
 const DAY=24*3600*1000;
 const APPEAL='hello@overhuman.app';
-const ALL=['spam','abuse','sexual','hate','violence','other','selling','propaganda','impersonation','minor'];
+const ALL=['spam','abuse','sexual','hate','violence','other','selling','propaganda','impersonation','minor',
+  'bullying','selfharm','harm','restricted','fraud','falseinfo','ip'];   // the reasons for a post (Ivan, 22 Dec)
 
 let pass=0,fail=0;
 async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
