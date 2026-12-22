@@ -38,6 +38,7 @@ function viewPlans(){
   const ib=(id,ic,label,fn)=>'<button type="button" class="k-btn" id="'+id+'" aria-label="'+esc(label)+'" onclick="'+uiAttr(fn)+'">'+icon(ic,20)+'</button>';
   const parts=['<div class="k-group" id="plquick"><div class="k-sec">'+esc(t('plans.quickStart'))+'</div>'+
       uiList([uiRow({pic:uiPic('plus'),raw:true,attr:'id="plempty"',label:esc(t('plans.emptyStart')),sub:esc(t('plans.emptySub')),chev:true,onclick:'planEmptyStart()'})])+'</div>',
+    freeWorkoutsHtml(),
     '<div class="k-head plhead" id="plprogs"><div class="k-sec">'+esc(t('plans.programs'))+'</div><span class="k-headr">'+
       ib('plnew','clipboardPlus',t('plans.newProgram'),"go('how')")+ib('plnewfolder','folderPlus',t('plans.newFolder'),"go('planFolder')")+'</span></div>'];
   /* Every place a programme can be dropped is marked data-dropf (plan-drag.js):

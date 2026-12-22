@@ -422,6 +422,11 @@ function viewMesoEdit(p){
     '<b class="sm">Без блоку</b>'+
     '<p class="tiny muted" style="margin:7px 0 0">'+abbr('RIR','RIR '+rirFor(m,w))+' щотижня, розвантаження за розкладом немає. Сети підлаштовуються після кожного тренування.</p>'+
     '<button class="btn sm block ghost" style="margin-top:12px" onclick="runFromPlan(\''+m.id+'\')">Почати на цьому плані мезоцикл</button></div>';
+  /* A block has its way out here too (a tester, 21 Dec: «не можна скасувати мезоцикл»). */
+  else if(m.active)h+='<div class="sectitle">'+esc(t('plans.wayHow'))+'</div><div class="card" id="peway">'+
+    '<b class="sm">'+esc(t('plans.wayIsMeso'))+'</b>'+
+    '<p class="tiny muted" style="margin:7px 0 0">'+esc(t('plans.wayIsMesoSub',{w:clamp(mesoWeek(m),1,totalWeeks(m)),of:m.weeks}))+'</p>'+
+    '<button class="btn sm block ghost" style="margin-top:12px" onclick="planWaySheet(\''+m.id+'\')">'+esc(t('plans.wayActLong'))+'</button></div>';
   h+='<button class="btn block ghost danger" style="margin-top:10px" onclick="delMeso(\''+m.id+'\')">Видалити план</button>';
   return h;
 }
