@@ -117,8 +117,8 @@ and all. The figures here name every muscle the designer drew, they go into
 the HTML with the rest of the screen rather than hydrating a frame late, and
 nothing in them paints black and has to be repainted afterwards.
 
-The sculpted figure that stands over those maps (`public/img/body/*-1.webp`, `public/js/data/body-figure.js`) is ours too:
-his and hers, front and back. The figures and their clothes were made with Recraft on 22 Dec 2026 on a paid plan, whose
+The sculpted figure that stands over those maps (`public/img/body/*-2.webp`, `public/js/data/body-figure.js`) is ours too:
+his and hers, front, back and in profile. The figures and their clothes were made with Recraft on 22 Dec 2026 on a paid plan, whose
 terms give the images to the account's holder, commercial use included
 (https://www.recraft.ai/docs/plans-and-billing/commercial-rights-ownership-and-copyright), but not for training AI. The
 muscles, the violet and the red were then drawn over them by our own scripts. No photograph, real person, brand or

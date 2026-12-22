@@ -139,18 +139,18 @@ const REFUSED=`navigator.mediaDevices.getUserMedia=function(){return Promise.rej
       is(shot.live,0,'camera tracks still running after the screen closed');
     });
 
-    /* No earlier photo of a pose: every pose gets an outline to stand in (the body figure for front and back, a drawn one for side), the frame corners and the pose's tip. */
+    /* No earlier photo of a pose: every pose gets an outline to stand in (the figure's own silhouette, the side in profile), the frame corners and the pose's tip. */
     const fig=await P.evaluate(function(){
       ST.profile.bp=ST.profile.bp.filter(x=>x.date==='2026-12-06');save();
       const out={};
       ['front','side'].forEach(function(pose){NAV=[{screen:'body',params:{}},{screen:'bpCam',params:{pose:pose}}];render();
-        out[pose]={ghost:!!document.querySelector('.bpghost'),svg:!!document.querySelector('.bpfig svg'),lines:!!document.querySelector('.bpguide'),frame:!!document.querySelector('.bpframe svg'),tip:!!document.querySelector('.bpposetip svg.bpman')&&document.querySelector('.bpposetip span').textContent.length>20}});
+        out[pose]={ghost:!!document.querySelector('.bpghost'),svg:!!document.querySelector('.bpfig svg'),lines:!!document.querySelector('.bpguide'),out:(document.querySelector('.bpfig .bplout')||{getAttribute(){}}).getAttribute('d')===(pose==='side'?BPL_SIDE.man.d:BPL_PATH['man-front'].body),frame:!!document.querySelector('.bpframe svg'),tip:!!document.querySelector('.bpposetip svg.bpman')&&document.querySelector('.bpposetip span').textContent.length>20}});
       NAV=[];render();
       return out;
     });
     t(lang+': with nothing earlier to match, every pose shows an outline, the frame, its lines and how to stand',function(){
-      is(fig.front,{ghost:false,svg:true,lines:true,frame:true,tip:true});
-      is(fig.side,{ghost:false,svg:true,lines:true,frame:true,tip:true});
+      is(fig.front,{ghost:false,svg:true,lines:true,out:true,frame:true,tip:true});
+      is(fig.side,{ghost:false,svg:true,lines:true,out:true,frame:true,tip:true});
     });
 
     await P.evaluate(REFUSED);
@@ -167,14 +167,14 @@ const REFUSED=`navigator.mediaDevices.getUserMedia=function(){return Promise.rej
 
     /* How to take photos that can be compared: the rules in the photo menu (open the first time, a line after),
        a pose icon on an empty tile, and no Change button on the Measurements card. */
-    await P.waitForFunction("bplReady('map')");
+    await P.waitForFunction("bplReady('map+side')");
     const tips=await P.evaluate(function(){
       ST.settings.bpRulesSeen=false;ST.profile.bp=[];ST.profile.ms=[{date:'2026-12-05',waist:82,neck:38}];save();NAV=[{screen:'body',params:{}}];render();
       const card=document.querySelector('.bhead')&&document.querySelector('.bhead').parentElement.innerText;
       const change=!!document.querySelector('.bhead button');
       msSheet();
       const tiles=[].map.call(document.querySelectorAll('.bpslot'),b=>({pose:b.dataset.pose,svgs:b.querySelectorAll('svg:not([data-k])').length,path:(b.querySelector('svg')||{innerHTML:''}).innerHTML,
-        man:!!b.querySelector('svg.bpman'),body:[].map.call(b.querySelectorAll('.bplmap svg[data-k]'),v=>v.dataset.k)}));
+        man:!!b.querySelector('svg.bpman'),body:[].map.call(b.querySelectorAll('.bplmap svg[data-k],.bplmap>image'),v=>v.dataset.k||v.getAttribute('href'))}));
       bpSlotTap('front');
       const first={open:document.querySelector('.bprulebox').open,rules:document.querySelectorAll('.bprule').length,icons:document.querySelectorAll('.bprule svg').length};
       bpRulesDone();const seen=ST.settings.bpRulesSeen;
@@ -189,12 +189,34 @@ const REFUSED=`navigator.mediaDevices.getUserMedia=function(){return Promise.rej
     });
     /* Ivan, 15 Dec, of the measurements sheet: «Немає маникена тут. Я писав про це давно». An empty tile showed a
        stick figure; it shows the app's mannequin — the front and the back from the thumbnails' shared sprite, the
-       silhouette and the muscles, nothing lit — and the side its profile in the same greys. */
+       silhouette and the muscles, nothing lit — and the side its profile. */
     t(lang+': no mannequin on the empty photo tiles — each tile shows the mannequin of its pose',function(){
       is(tips.tiles.map(x=>[x.pose,x.man]),[['front',true],['side',true],['back',true]]);
       /* since 22 Dec the sculpted figure (Ivan: «Нові фігури так, вони дуже подобаються»): its own front, its own back, nothing lit */
       is(tips.tiles[0].body,['front base']); is(tips.tiles[2].body,['back base']);
+      /* and its own profile (Ivan, 22 Dec: «Крутий - Новий манекен збоку: для фото прогресу і підказки в камері») */
+      is(tips.tiles[1].body.map(x=>x.replace(/-(dark|light)-/,'-')),['/img/body/side-man-2.webp']);
       is(tips.first,{open:true,rules:6,icons:6}); is(tips.seen,true); is(tips.later,{open:false,rules:6});
+    });
+
+    /* hers too, facing right as his does (Ivan, 15 Dec: «it should face right»): the toes reach further from the
+       body's middle than the heel, on the outline and on the picture */
+    const side=await P.evaluate(async function(){
+      const out={};
+      for(const x of['f','m']){
+        BPCAM_NO=false;ST.profile.sex=x;save();NAV=[{screen:'body'},{screen:'bpCam',params:{pose:'side'}}];render();
+        const e=document.querySelector('.bpfig .bplout'), n=x==='f'?'woman':'man', b=e.getBBox(), at=[];
+        for(let i=0,L=e.getTotalLength();i<L;i+=4){const q=e.getPointAtLength(i);if(q.y>b.y+b.height*.93)at.push(q.x)}
+        const c=[];for(let i=0,L=e.getTotalLength();i<L;i+=4){const q=e.getPointAtLength(i);if(q.y>b.y+b.height*.80&&q.y<b.y+b.height*.86)c.push(q.x)}
+        const mid=(Math.min(...c)+Math.max(...c))/2;
+        const im=new Image();im.src=bplUrl('side-'+n+'-dark');await im.decode();
+        out[x]={own:e.getAttribute('d')===BPL_SIDE[n].d,right:Math.max(...at)-mid>1.8*(mid-Math.min(...at)),size:Math.abs(im.width/im.height-BPL_SIDE[n].b[2]/BPL_SIDE[n].b[3])<.01};
+      }
+      ST.profile.sex='m';save();NAV=[];render();
+      return out;
+    });
+    t(lang+': the side outline and picture are his and hers, facing right',function(){
+      const y={own:true,right:true,size:true}; is(side,{f:y,m:y});
     });
 
     t(lang+': no page errors',function(){is(p.errors,[])});
