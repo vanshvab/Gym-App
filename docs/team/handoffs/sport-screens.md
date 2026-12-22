@@ -1,5 +1,23 @@
 # Sport screens — handoff
 
+## State (22 Dec): every sport has its colour and its mannequin
+
+- Colours (PR #360): `--mode-*` tokens, read only through `ui/sport-hue.js` (`sportFamily`, `sportAttr`, `sportIn`,
+  `sportPic`). Classic keeps its look. `sportIn()` is one box: never wrap a whole tab in it, the wide-screen columns
+  (`deskCols`) and the page transition need a tab's own blocks. That broke Statistics on 1440 px once.
+- Pictures: 26 mannequins, `public/img/sport/<id>.webp` for dark and `light/<id>.webp`, transparent, for light. Ivan:
+  «давай поки що запустимо то, що є», then «перше для світлого фона… а то, що зараз для чорного фону». Not taken: a
+  lighter figure on dark, and tile grounds 2 (mid-grey) and 3 (tinted).
+- The light tile is one rule for every picture set: `.pic-dk`, `.pic-lt`, `--pic-tile` in `index.html`. The figures'
+  contrast against it is 3.4:1 or more (`test/sport-pictures.test.js`).
+- A snowboard day keeps its emoji: there is no snowboarder.
+
+Open:
+- Triathlon card with sport icons and the 12-week volume chart in violet: held back, the two blocks are as on main until
+  Ivan sees them (`sport-blocks.jpg`, coordinator). They need new `block-moved` references with his yes.
+- The rule "every sport has one colour" is not in `CLAUDE.md`; it waits for Ivan's own word.
+- iPhone SE, English, one activity's sheet: a long time is cut off in the Time cell ("27 min 1…"). Not checked on main.
+
 ## State (15 Dec): Trend is T1
 
 Ivan picked T1 on 15 Dec («Т1. Але це всі тренди? Ми мали більше данних. Більше візуалу. Хіба ні?») after two rounds

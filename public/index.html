@@ -369,13 +369,14 @@ html.kb .appbar.log .grow,html.kb .appbar.log .restrow{opacity:0;pointer-events:
    47 px: 28 + 3 + 16), so nothing under the bar moves and nothing is covered. */
 .appbar .restrow{display:none}
 body.hasrest .appbar.log .grow{display:none}
-body.hasrest .appbar.log .restrow{display:flex;flex-basis:100%;min-width:0;height:47px;align-items:center;gap:var(--sp-2);
+/* padding-top 1: the row is 47 px and its keys 44, so centred they stood on half a pixel. Now 7 px to the line under them and 7 px on to Finish. */
+body.hasrest .appbar.log .restrow{display:flex;flex-basis:100%;min-width:0;height:47px;box-sizing:border-box;padding-top:1px;align-items:center;gap:var(--sp-2);
   position:relative;animation:restIn .22s ease-out both}
 @keyframes restIn{from{opacity:0}to{opacity:1}}
 .restrow .rwell{width:32px;height:32px;flex:none;border-radius:var(--r-sm);display:grid;place-items:center;background:color-mix(in srgb,var(--rest-hue) 18%,transparent);color:var(--rest-fg)}
-.restrow .rtext{flex:1;min-width:0;display:flex;flex-direction:row;align-items:baseline;gap:var(--sp-2)}
-.restrow .rtext span{font-size:var(--fs-sm);font-weight:500;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.restrow .rtext b{font-family:var(--font-brand);font-size:var(--fs-xl);font-weight:700;color:var(--rest-fg);line-height:28px;flex:none}
+.restrow .rtext{flex:1;min-width:0;display:flex;flex-direction:row;align-items:center;gap:var(--sp-2)}
+.restrow .rtext span{font-size:var(--fs-sm);font-weight:500;color:var(--fg-2);white-space:nowrap;overflow-x:clip;text-overflow:ellipsis}
+.restrow .rtext b{font-family:var(--font-brand);font-size:var(--fs-xl);font-weight:700;color:var(--rest-fg);flex:none;margin-top:0}
 /* Rectangles with the controls' corner, not circles (Ivan, 22 Dec: «вони круглі. Мені треба … прямокутне з заокругленими краями»). */
 .restrow .rkey{width:var(--tap);height:var(--tap);flex:none;border-radius:var(--r-sm);background:color-mix(in srgb,var(--rest-hue) 16%,transparent);color:var(--rest-fg);
   font-family:var(--font-display);font-weight:700;font-size:var(--fs-sm);display:grid;place-items:center}
@@ -2814,12 +2815,14 @@ label.field>span,div.field>span{display:block;font-size:var(--fs-sm);color:var(-
 .fbk-name{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .fbk-name b{font-size:17px;color:var(--fg)}
 .fbk-q{display:flex;flex-direction:column;gap:var(--sp-1);padding:var(--sp-3) 0 var(--sp-2);border-top:1px solid var(--line)}
-.fbk-ql{display:grid;grid-template-columns:1fr auto;column-gap:var(--sp-3);align-items:baseline}
-.fbk-ql b{font-size:15px;font-weight:600;color:var(--fg)}
-.fbk-ql small{grid-column:1;grid-row:2;font-size:13px;color:var(--fg-2)}
-.fbk-ans{grid-column:2;grid-row:1;font-size:15px;font-weight:600;color:var(--fg);text-align:right}
-.fbk-ans.none{font-weight:400;color:var(--fg-2)}
-.fbk-q .k-stepval{display:none}
+.fbk-ql{display:grid;grid-template-columns:1fr auto;column-gap:var(--sp-2);align-items:center}
+.fbk-ql b{font-size:15px;line-height:20px;font-weight:600;color:var(--fg)}
+.fbk-ql small{grid-column:1;grid-row:2;font-size:13px;line-height:16px;color:var(--fg-2)}
+/* the answer is the one large word of the row, in the colour the scale has reached */
+.fbk-ans{grid-column:2;grid-row:1;font-size:18px;line-height:22px;letter-spacing:-.01em;font-weight:600;color:var(--fg);text-align:right;transition:color .2s}
+.fbk-ql:has(small) .fbk-ans{grid-row:1/3}
+.fbk-ans[data-tone="mint"]{color:var(--step-mint)}.fbk-ans[data-tone="green"]{color:var(--step-green)}.fbk-ans[data-tone="amber"]{color:var(--step-amber)}.fbk-ans[data-tone="coral"]{color:var(--step-coral)}
+.fbk-ans.none{font-size:15px;letter-spacing:0;font-weight:400;color:var(--fg-2)}
 /* the joints after Save, and what changes next week (ui/screen-train.js jpSheet, fbkResSheet) */
 .jp-list{display:flex;flex-direction:column;gap:var(--sp-4)}
 .jp-group{display:flex;flex-direction:column;gap:var(--sp-3);padding-top:var(--sp-3);border-top:1px solid var(--line)}
@@ -3830,9 +3833,23 @@ html:has(#view>.rcs) nav.tabbar,html:has(#view>.rcs) .wkbar{display:none}
 .wkalt{flex:0 0 auto;width:52px;display:grid;place-items:center;border-right:1px solid var(--line)}
 .wkalt+.wkmain{padding-left:12px}
 .wkfoldb{flex:0 0 auto;width:44px;display:grid;place-items:center;color:var(--fg-2)}
-/* Folded to the side (Ivan, 22 Dec): a tab on the right edge, the clock alone. */
-.wkbar.fold{left:auto;right:0;height:46px;margin:0;border-right:0;border-radius:14px 0 0 14px}
+/* Folded to the side (Ivan, 22 Dec): a tab on a side edge, the clock alone. --wkup is how far up the person put
+   it (workout-bar.js, 'bar.at'): 0 just over the tab bar, 1 just under the app bar. The way is the same on every
+   screen, so the tab does not wander between them; under a taller app bar it only stops lower (--wktop). */
+:root{--wktop:calc(var(--abh) + 8px)}
+html:has(.appbar.hasseg){--wktop:calc(var(--abh) + var(--sbar) + 8px)}
+html:has(.appbar.haspin){--wktop:calc(var(--abh) + var(--sp-2) + var(--prow) + 8px)}
+html:has(.appbar.hasseg.haspin){--wktop:calc(var(--abh) + var(--sbar) + var(--prow) + 8px)}
+.wkbar{--wkbase:calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + 8px)}
+.wkbar.fold{left:auto;right:0;height:46px;margin:0;border-right:0;border-radius:14px 0 0 14px;
+  bottom:calc(max(0px,min(var(--wkup,0)*(100% - var(--abh) - 54px - var(--wkbase)),100% - var(--wktop) - 46px - var(--wkbase))) + var(--wkbase) - var(--tblag,0px))}
+.wkbar.fold,.wkbar.fold button{touch-action:none}
+.wkbar.fold.atl{left:var(--side-w,0px);right:auto;border-right:1px solid var(--line);border-left:0;border-radius:0 14px 14px 0}
+.wkbar.fold.held{border-radius:14px;box-shadow:1px 0 0 var(--line),0 12px 36px rgba(0,0,0,.45)}
+.wkbar.fold.atl.held{box-shadow:-1px 0 0 var(--line),0 12px 36px rgba(0,0,0,.45)}
+.wkbar.atl .wkfoldb svg{transform:scaleX(-1)}
 .wktab{display:flex;align-items:center;gap:10px;min-width:44px;padding:0 calc(12px + env(safe-area-inset-right,0px)) 0 14px;border-radius:14px 0 0 14px}
+.atl .wktab{flex-direction:row-reverse;padding:0 14px 0 calc(12px + env(safe-area-inset-left,0px));border-radius:0 14px 14px 0}
 .wktab b{font-weight:600;font-size:15px;white-space:nowrap}
 .wktab .wkt{display:none}
 .wkbar.resting .wktab{color:var(--warn)}
@@ -3840,7 +3857,8 @@ html:has(#view>.rcs) nav.tabbar,html:has(#view>.rcs) .wkbar{display:none}
 .wkbar.resting .wkt,.wkbar.restend .wkt{display:grid}
 .wkbar.restend{background:var(--fg);color:var(--bg)}
 .wkbar.wkmv{animation:wkIn .22s ease-out}
-@keyframes wkIn{from{transform:translateX(60%);opacity:.2}}
+@keyframes wkIn{from{transform:translateX(var(--wkfrom,60%));opacity:.2}}
+.wkbar.atl{--wkfrom:-60%}
 body.haswk{padding-bottom:calc(var(--tab-h) + var(--wk-h) + 18px + env(safe-area-inset-bottom,0px))}
 body.haswk.wkfold{padding-bottom:calc(var(--tab-h) + 46px + 18px + env(safe-area-inset-bottom,0px))}
 /* Over the search (food, an exercise to add or swap in) and with the keyboard
@@ -4897,6 +4915,12 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 .k-tgroup+*{margin-top:0!important}
 .k-body{display:flex;flex-direction:column;gap:var(--sp-6);flex:1 1 auto}
 .k-stack{display:flex;flex-direction:column;gap:var(--sp-3)}
+/* A label that stands in the middle by its INK. A line box is centred by the font's ascent and descent, rounded to whole
+   pixels: capitals and figures then stand up to 1.5 px high, and by how much depends on the font (Ivan, 22 Dec: «чому
+   -15, 15 не по центру»). Here the box is cut to the capitals' height, from the baseline up, so centring the box centres
+   what is seen, in Onest and in the system font that stands in for it. Safari 18.2+, Chrome 133+; before them the box
+   is one line high, which leaves Onest 0.02 em (0.3 px) off. */
+.k-ink{display:block;line-height:normal;text-box:trim-both cap alphabetic}
 /* What to do with the program (screen-finish.js finProgAnswers): each answer with its line close under it, the answers apart. */
 .finans{display:flex;flex-direction:column;gap:var(--sp-5)}
 .finans>.k-stack{gap:var(--sp-2)}
@@ -5142,14 +5166,32 @@ button.k-tl:active{background:var(--tile-2)}
 :root:not([data-pal="classic"]) .sportin:not([data-sport="other"]) :is(.k-tvalue,.smoclock,.actgrid>:first-child b){color:var(--sport)}
 :root:not([data-pal="classic"]) .actic[data-sport]:not([data-sport="other"]){background:var(--sport-soft)}
 :root:not([data-pal="classic"]) .k-ic[data-sport]:not([data-sport="other"]){background:var(--sport-soft);color:var(--sport)}
+/* A picture tile in two themes, one rule for every set (sports here, cardio and equipment in .exthumb). Dark keeps the
+   picture with its own dark ground; light shows a cut-out in its dark graphite on a light grey tile (Ivan, 22 Dec: «перше
+   для світлого фона… а то, що зараз для чорного фону»). Both <img> stand in the tile, .pic-dk and .pic-lt; the theme shows
+   one, by CSS alone, and a lazy picture that is not shown is not fetched. The tile's ground is --pic-tile. */
+:root{--pic-tile:transparent; --pic-dk:block; --pic-lt:none}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--pic-tile:#D2D2D9; --pic-dk:none; --pic-lt:block}}
+:root[data-theme="light"]{--pic-tile:#D2D2D9; --pic-dk:none; --pic-lt:block}
+.pic-dk{display:var(--pic-dk)}
+.pic-lt{display:var(--pic-lt);background:var(--pic-tile)}
+/* The mannequin doing the sport (sportImg) covers the tile's icon or emoji, which stays under it for a picture that is
+   missing or still loading. No outline (Ivan, 22 Dec). Classic keeps its icons. */
+:root[data-pal="classic"] .sp-img{display:none}
+:root:not([data-pal="classic"]) :is(.k-ic,.actic):has(>.sp-img){position:relative;width:44px;height:44px;border-radius:11px;overflow:hidden}
+:root:not([data-pal="classic"]) .actic.big:has(>.sp-img){width:56px;height:56px;border-radius:13px}
+:root:not([data-pal="classic"]) .sp-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 :is([data-sport="other"],.k-segbar .k-segrow[data-cur="other"],.k-segbar button[data-v="other"]){--sport:var(--mode-other);--mh:var(--sport)}
 .k-segbar :is(.k-segrow:is([data-cur="log"],[data-cur="strategy"],[data-cur="recipes"]),button:is([data-v="log"],[data-v="strategy"],[data-v="recipes"])){--mh:var(--mode-food)}
 .k-segbar :is(.k-segrow[data-cur="all"],button[data-v="all"]){--mh:var(--acc-stats)}
 :root:not([data-pal="classic"]) .k-segbar .k-segrow>button{color:var(--fg-2)}
 :root:not([data-pal="classic"]) .k-segbar .k-segrow>button .k-sic{color:var(--mh)}
 :root:not([data-pal="classic"]) .k-segbar .k-segrow>button[aria-selected="true"],
-:root:not([data-pal="classic"]) .k-segbar .k-segpill{color:var(--fg);background:color-mix(in srgb,var(--mh) var(--acc-pill),var(--tile));
-  box-shadow:inset 0 0 0 1.5px var(--mh)}
+:root:not([data-pal="classic"]) .k-segbar .k-segpill{color:var(--fg);background:color-mix(in srgb,var(--mh) var(--seg-mix,var(--acc-pill)),var(--tile));
+  box-shadow:inset 0 0 0 1.5px var(--seg-ring,var(--mh))}
+/* The sports' switch (Sport, Analytics): the live one is a soft fill in its hue, without the ring (Ivan, 22 Dec, of
+   the picture with the mannequins). Food's switch keeps its ring. */
+.k-segbar .k-segstrip:not(:has(button[data-v="log"])){--seg-mix:26%;--seg-ring:transparent}
 :root:not([data-pal="classic"]) .k-segbar .k-segrow>button[aria-selected="true"] svg{fill-opacity:.35}
 :root:not([data-pal="classic"]) .k-segbar .k-segstrip.moving .k-segrow>button[aria-selected="true"]{background:none;box-shadow:none}
 /* Pinned = a row OF the app bar, never a sticky layer of its own (P0, Ivan 12 Dec 00:10: «why does it SHAKE when
@@ -5460,14 +5502,32 @@ body:has(:where(#view) .obn){padding-bottom:0}
 /* The step slider (uiStep, kit.js): a track of stops, the answer as the thumb, its name under the track. */
 .k-step{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:2px;touch-action:pan-y;cursor:pointer;border-radius:var(--r-sm);-webkit-tap-highlight-color:transparent}
 .k-step:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
-.k-steptrack{display:grid;grid-template-columns:repeat(var(--n),1fr);grid-template-rows:var(--tap);align-items:center;justify-items:center}
-.k-steptrack>*{grid-row:1}
-.k-stepline{grid-column:1/-1;justify-self:stretch;height:2px;margin-inline:calc(50% / var(--n));background:var(--line-strong);border-radius:1px}
-.k-stepdot{width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid var(--line-strong);box-sizing:border-box}
-.k-stepdot.on{background:var(--fg);border-color:var(--fg)}
-.k-stepthumb{width:24px;height:24px;border-radius:50%;background:var(--fg);box-shadow:0 0 0 3px var(--bg)}
+/* A scale of fine marks that grows with the answer, lit up to it; an upright handle stands on the answer and the marks
+   beside it rise to meet it (Ivan, 22 Dec, variant 2: «Другий, звісно, він виглядає набагато прикольніше»). The ramps are
+   worked out in OKLCH and written as even steps, so green reaches coral through a clean amber, never through brown. */
+:root{--ramp-sore:linear-gradient(90deg,#E7F8F1,#DFF8ED,#D7F7E9,#CEF7E5,#C5F7E1,#BCF6DD,#B3F5D9,#AAF4D5,#A1F3D0,#97F1CB,#8BEEC4,#7FEABC,#73E6B3,#69E3AA,#62DFA1,#60DD99,#64DB92,#84DC86,#B9DC72,#E1D564,#F3BE50,#FBA247,#FF7D50,#FC675F,#FC665F);--ramp-pump:linear-gradient(90deg,#E7F8F1,#DCF7EC,#D0F7E6,#C3F6E1,#B7F6DB,#ABF4D5,#9FF3D0,#93F0C9,#86ECC0,#79E8B7,#6DE4AD,#64E0A3,#61DD9A,#64DB93,#70DB8C,#87DB83,#A2DC79,#BBDB70,#D1D969,#E0D564,#EACF5D,#F0C655,#F3BD4E,#F6B248,#F9A947);--ramp-load:linear-gradient(90deg,#E7F8F1,#DCF7EC,#D0F7E6,#C3F6E1,#B7F6DB,#ABF4D5,#9FF3D0,#93F0C9,#86ECC0,#79E8B7,#6DE4AD,#64E0A3,#60DD9A,#64DB93,#73DB8C,#91DC80,#B2DC74,#CFD96A,#E4D362,#F0C554,#F7B148,#FC9946,#FF7852,#FC675F,#FC665F);--step-mint:#9FF3D0;--step-green:#65DB92;--step-amber:#F9A947;--step-coral:#FF7A72;--step-tick:rgba(255,255,255,.19);--step-stop:rgba(255,255,255,.34)}
+:root[data-theme="light"]{--ramp-sore:linear-gradient(90deg,#AFE2CD,#A6DFC8,#9EDDC3,#95DBBF,#8CD9BA,#83D7B5,#7AD5B0,#71D2AB,#69CFA6,#60CBA0,#55C798,#4AC190,#3FBC88,#36B67F,#30B277,#30AF6F,#36AD6A,#60B460,#A4C04D,#D5BF3E,#E6A92A,#ED8C23,#ED602E,#E8403E,#E8403E);--ramp-pump:linear-gradient(90deg,#AFE2CD,#A3DFC6,#97DCC0,#8BD9B9,#7ED6B3,#72D3AC,#67CFA5,#5DCA9D,#51C495,#45BE8B,#3AB882,#32B379,#30AF71,#35AD6A,#46AE65,#63B35D,#85BA53,#A7BF4A,#C2C144,#D4BF3E,#DEB937,#E3B02F,#E7A727,#E99D21,#EB9423);--ramp-load:linear-gradient(90deg,#AFE2CD,#A3DFC6,#97DCC0,#8BD9B9,#7ED6B3,#72D3AC,#67CFA5,#5DCA9D,#51C495,#44BE8B,#39B882,#32B379,#30AF71,#35AD6A,#49AF64,#70B75B,#9BBF50,#C0C245,#D8BD3C,#E4AF2E,#EA9C23,#EE8323,#EC5A30,#E8403E,#E8403E);--step-mint:#1C7359;--step-green:#1B7340;--step-amber:#8A5300;--step-coral:#C1272D;--step-tick:rgba(20,20,28,.19);--step-stop:rgba(20,20,28,.36)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--ramp-sore:linear-gradient(90deg,#AFE2CD,#A6DFC8,#9EDDC3,#95DBBF,#8CD9BA,#83D7B5,#7AD5B0,#71D2AB,#69CFA6,#60CBA0,#55C798,#4AC190,#3FBC88,#36B67F,#30B277,#30AF6F,#36AD6A,#60B460,#A4C04D,#D5BF3E,#E6A92A,#ED8C23,#ED602E,#E8403E,#E8403E);--ramp-pump:linear-gradient(90deg,#AFE2CD,#A3DFC6,#97DCC0,#8BD9B9,#7ED6B3,#72D3AC,#67CFA5,#5DCA9D,#51C495,#45BE8B,#3AB882,#32B379,#30AF71,#35AD6A,#46AE65,#63B35D,#85BA53,#A7BF4A,#C2C144,#D4BF3E,#DEB937,#E3B02F,#E7A727,#E99D21,#EB9423);--ramp-load:linear-gradient(90deg,#AFE2CD,#A3DFC6,#97DCC0,#8BD9B9,#7ED6B3,#72D3AC,#67CFA5,#5DCA9D,#51C495,#44BE8B,#39B882,#32B379,#30AF71,#35AD6A,#49AF64,#70B75B,#9BBF50,#C0C245,#D8BD3C,#E4AF2E,#EA9C23,#EE8323,#EC5A30,#E8403E,#E8403E);--step-mint:#1C7359;--step-green:#1B7340;--step-amber:#8A5300;--step-coral:#C1272D;--step-tick:rgba(20,20,28,.19);--step-stop:rgba(20,20,28,.36)}}
+.k-step[data-ramp="sore"]{--ramp:var(--ramp-sore)}.k-step[data-ramp="pump"]{--ramp:var(--ramp-pump)}.k-step[data-ramp="load"]{--ramp:var(--ramp-load)}
+.k-steptrack{position:relative;height:var(--tap);display:flex;align-items:center;justify-content:space-between}
+.k-stepmark{flex:none;width:3px;height:38px;border-radius:2px;background:var(--step-tick);clip-path:inset(calc((1 - var(--v))*50%) 0 round 1.5px);transition:clip-path .42s cubic-bezier(.3,1.5,.5,1)}
+.k-stepdot{background:var(--step-stop)}
+.k-stepmark.on{background:var(--ramp,linear-gradient(var(--fg),var(--fg))) calc(var(--f)*100%) 0/4300% 100%}
+.k-stepthumb{position:absolute;left:calc(var(--p)*(100% - 5px));top:calc(50% - 20px);width:5px;height:40px;border-radius:3px;background:var(--fg);transition:left .42s cubic-bezier(.3,1.25,.5,1),scale .2s}
+.k-stepnew .k-stepthumb{animation:k-stepin .3s}
+.k-stepnone .k-stepthumb{display:none}
+.k-stepdrag .k-stepthumb{scale:1 1.1;transition-property:scale}
+.k-stepdrag .k-stepmark{transition-duration:.12s;transition-timing-function:ease-out}
+.k-stepstill *{transition:none!important;animation:none!important}
+/* the small size (o.small): the scale stands where the plain slider's line and knob did, its handle as tall as that knob */
+.k-stepsm .k-steptrack{margin-inline:calc(50%/var(--n) - 12px)}
+.k-stepsm .k-stepmark{width:2px;height:22px;border-radius:1px}
+.k-stepsm .k-stepmark.on{filter:saturate(.7);opacity:.85}
+.k-stepsm .k-stepthumb{left:calc(var(--p)*(100% - 4px));top:calc(50% - 12px);width:4px;height:24px;border-radius:2px}
 .k-stepval{text-align:center;font-size:var(--fs-xs);font-weight:600;color:var(--fg);overflow-wrap:anywhere}
 .k-stepnone .k-stepval{font-weight:400;color:var(--fg-2)}
+@keyframes k-stepin{from{scale:1 .5;opacity:0}}
+@media (prefers-reduced-motion:reduce){.k-step *{transition:none!important;animation:none!important}.k-stepdrag .k-stepthumb{scale:none}}
 /* A placeholder is a hint, never a value. It sits at the dim end of what
    still reads (AA 4.5:1 on the field, a11y-lint holds it), regular weight,
    so "400" written as an example never looks like 400 typed in. One rule for
@@ -5779,7 +5839,7 @@ button[aria-busy="true"]:disabled{opacity:1}
   .appbar h1.mark+.sub{margin-top:0;font-size:var(--fs-lg);line-height:28px;font-weight:600;color:var(--fg)}
 
   /* What floated over the tab bar now floats over the content's middle. */
-  .wkbar{left:calc(var(--side-w) + 16px);right:16px;bottom:16px}
+  .wkbar{--wkbase:16px;left:calc(var(--side-w) + 16px);right:16px;bottom:16px}
   body.haswk{padding-bottom:calc(var(--wk-h) + 32px)}
   .island,.resttimer{left:calc(50% + var(--side-w) / 2)}
   .island{bottom:calc(var(--kbh,0px) + var(--sp-4) - var(--tblag,0px))}

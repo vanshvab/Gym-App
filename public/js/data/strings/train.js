@@ -147,6 +147,8 @@ strings('train',{
 
 /* the finish (ui/screen-finish.js) */
 strings('fin',{
+  whySets:    ['Next week\'s sets: muscles with ticked sets are decided as usual — by soreness, pump and reps. Muscles with no ticked set stay unchanged.',
+                 'Сети на наступний тиждень: для мʼязів, де є відмічені сети, рішення як звичайно — за кріпатурою, пампом і повторами. Мʼязи без жодного відміченого сету лишаються без змін.'],
   unticked:   {en:{one:'{n} set is not ticked and will not be saved.', other:'{n} sets are not ticked and will not be saved.'},
                uk:{one:'{n} сет не відмічено — він не збережеться.', few:'{n} сети не відмічено — вони не збережуться.', many:'{n} сетів не відмічено — вони не збережуться.', other:'{n} сету не відмічено — вони не збережуться.'}},
   backToTick: ['Back to tick them', 'Повернутися й відмітити'],
@@ -281,7 +283,7 @@ strings('wadv',{
   coreFirst:   ['{a} comes before {b}. A tired core holds a heavy weight less well: move {a} to the end.', '«{a}» стоїть перед «{b}». Втомлений кор гірше тримає важку вагу: перенеси «{a}» на кінець.'],
   preEx:       ['{a} comes before {b} and tires the same muscle, so {b} gets fewer reps. Unless that is the plan, do {b} first.', '«{a}» стоїть перед «{b}» і втомлює той самий мʼяз, тож у «{b}» буде менше повторів. Якщо це не задум — зроби «{b}» спершу.'],
   gripFirst:   ['{a} comes before {b}: a tired grip can give out before your back does. Move {a} to the end.', '«{a}» стоїть перед «{b}»: втомлений хват може здатися раніше за спину. Перенеси «{a}» на кінець.'],
-  cool:        ['Optional: about {min} easy minutes to wind down. It feels good, but it does not prevent soreness tomorrow.', 'За бажанням: близько {min} хвилин спокійного руху, щоб охолонути. Це приємно, але від крепатури завтра не рятує.'],
+  cool:        ['Optional: about {min} easy minutes to wind down. It feels good, but it does not prevent soreness tomorrow.', 'За бажанням: близько {min} хвилин спокійного руху, щоб охолонути. Це приємно, але від кріпатури завтра не рятує.'],
   rLegs:       ['legs', 'ноги'],
   rHinge:      ['lower back', 'поперек'],
   rPush:       ['shoulders', 'плечі'],
