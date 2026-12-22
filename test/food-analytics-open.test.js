@@ -70,6 +70,22 @@ const KINDS=['exp','trend','bal','goal'];
       go('foodAn',{k:'exp'});const a=read();document.querySelectorAll('#seg-foodan [role=tab]')[2].click();const b=read();document.querySelectorAll('#seg-foodan [role=tab]')[1].click();return[a,b]});
     is(r[0].n,28,'28 days');is(r[1].n,90,'90 days');is(r[0].v,r[1].v,'the figure moved');
   });
+  for(const [name,w,h] of [['SE',375,667],['13',390,844],['Pro Max',430,932]]){
+    await t('an opened tile scrolled down stays where it was after a redraw and after Back from a screen over it (iPhone '+name+')',async()=>{
+      await pg.setViewportSize({width:w,height:h});
+      const bad=[];
+      for(const k of KINDS){
+        await home();await ev(k=>go('foodAn',{k}),k);await settle();
+        await ev(()=>window.scrollTo(0,99999));await pg.waitForTimeout(120);
+        const y=await ev(()=>Math.round(scrollY));if(y<20){bad.push(k+': nothing to scroll ('+y+')');continue}
+        await ev(()=>renderBg());await settle();const r=await ev(()=>Math.round(scrollY));
+        await ev(()=>go('learn'));await settle();await ev(()=>navBack());await settle();const b=await ev(()=>Math.round(scrollY));
+        if(Math.abs(r-y)>1||Math.abs(b-y)>1)bad.push(k+': left at '+y+', redrawn '+r+', back '+b);
+      }
+      await pg.setViewportSize({width:390,height:844});
+      is(bad,[]);
+    });
+  }
   await t('(i) says how the figure is worked out',async()=>{
     await home();await ev(()=>go('foodAn',{k:'exp'}));await settle();
     await ev(()=>document.querySelector('#view .k-info').click());await settle();
