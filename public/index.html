@@ -369,13 +369,14 @@ html.kb .appbar.log .grow,html.kb .appbar.log .restrow{opacity:0;pointer-events:
    47 px: 28 + 3 + 16), so nothing under the bar moves and nothing is covered. */
 .appbar .restrow{display:none}
 body.hasrest .appbar.log .grow{display:none}
-body.hasrest .appbar.log .restrow{display:flex;flex-basis:100%;min-width:0;height:47px;align-items:center;gap:var(--sp-2);
+/* padding-top 1: the row is 47 px and its keys 44, so centred they stood on half a pixel. Now 7 px to the line under them and 7 px on to Finish. */
+body.hasrest .appbar.log .restrow{display:flex;flex-basis:100%;min-width:0;height:47px;box-sizing:border-box;padding-top:1px;align-items:center;gap:var(--sp-2);
   position:relative;animation:restIn .22s ease-out both}
 @keyframes restIn{from{opacity:0}to{opacity:1}}
 .restrow .rwell{width:32px;height:32px;flex:none;border-radius:var(--r-sm);display:grid;place-items:center;background:color-mix(in srgb,var(--rest-hue) 18%,transparent);color:var(--rest-fg)}
-.restrow .rtext{flex:1;min-width:0;display:flex;flex-direction:row;align-items:baseline;gap:var(--sp-2)}
-.restrow .rtext span{font-size:var(--fs-sm);font-weight:500;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.restrow .rtext b{font-family:var(--font-brand);font-size:var(--fs-xl);font-weight:700;color:var(--rest-fg);line-height:28px;flex:none}
+.restrow .rtext{flex:1;min-width:0;display:flex;flex-direction:row;align-items:center;gap:var(--sp-2)}
+.restrow .rtext span{font-size:var(--fs-sm);font-weight:500;color:var(--fg-2);white-space:nowrap;overflow-x:clip;text-overflow:ellipsis}
+.restrow .rtext b{font-family:var(--font-brand);font-size:var(--fs-xl);font-weight:700;color:var(--rest-fg);flex:none;margin-top:0}
 /* Rectangles with the controls' corner, not circles (Ivan, 22 Dec: «вони круглі. Мені треба … прямокутне з заокругленими краями»). */
 .restrow .rkey{width:var(--tap);height:var(--tap);flex:none;border-radius:var(--r-sm);background:color-mix(in srgb,var(--rest-hue) 16%,transparent);color:var(--rest-fg);
   font-family:var(--font-display);font-weight:700;font-size:var(--fs-sm);display:grid;place-items:center}
@@ -4831,6 +4832,12 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 .k-tgroup+*{margin-top:0!important}
 .k-body{display:flex;flex-direction:column;gap:var(--sp-6);flex:1 1 auto}
 .k-stack{display:flex;flex-direction:column;gap:var(--sp-3)}
+/* A label that stands in the middle by its INK. A line box is centred by the font's ascent and descent, rounded to whole
+   pixels: capitals and figures then stand up to 1.5 px high, and by how much depends on the font (Ivan, 22 Dec: «чому
+   -15, 15 не по центру»). Here the box is cut to the capitals' height, from the baseline up, so centring the box centres
+   what is seen, in Onest and in the system font that stands in for it. Safari 18.2+, Chrome 133+; before them the box
+   is one line high, which leaves Onest 0.02 em (0.3 px) off. */
+.k-ink{display:block;line-height:normal;text-box:trim-both cap alphabetic}
 /* What to do with the program (screen-finish.js finProgAnswers): each answer with its line close under it, the answers apart. */
 .finans{display:flex;flex-direction:column;gap:var(--sp-5)}
 .finans>.k-stack{gap:var(--sp-2)}

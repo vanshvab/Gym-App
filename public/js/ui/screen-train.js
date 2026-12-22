@@ -605,7 +605,7 @@ function logBarHtml(d){
     '<div class="logstat"><b class="num" id="durv">'+fmtClock(dur)+'</b><span>'+esc(t('train.lbTime'))+'</span></div>'+
     '<div class="logstat"><b class="num">'+st.sets+'</b><span>'+esc(t('train.lbSets'))+'</span></div>'+
     '<div class="logstat"><b class="num">'+st.stim+'</b><span>'+esc(t('train.lbStim'))+'</span></div>'+
-    '<button class="btn primary sm" onclick="finishPrompt()">'+esc(t('train.lbFinish'))+'</button></div>';
+    '<button class="btn primary sm" onclick="finishPrompt()"><span class="k-ink">'+esc(t('train.lbFinish'))+'</span></button></div>';
 }
 function viewLog(){
   const d=ST.draft;
@@ -1590,9 +1590,9 @@ function drawRest(){
   let pill=el;
   if(!pill){pill=document.createElement('div');pill.className='restrow';pill.id='rest';pill.setAttribute('role','timer');
     pill.innerHTML='<span class="rwell">'+icon('timer',20,0,true)+'</span>'+
-      '<span class="rtext"><span>'+esc(tr('Відпочинок'))+'</span><b class="num" id="restv"></b></span>'+
-      '<button class="rkey" onclick="bumpRest(-15)" aria-label="−15">−15</button>'+
-      '<button class="rkey" onclick="bumpRest(15)" aria-label="+15">+15</button>'+
+      '<span class="rtext"><span class="k-ink">'+esc(tr('Відпочинок'))+'</span><b class="num k-ink" id="restv"></b></span>'+
+      '<button class="rkey" onclick="bumpRest(-15)" aria-label="−15"><span class="k-ink">−15</span></button>'+
+      '<button class="rkey" onclick="bumpRest(15)" aria-label="+15"><span class="k-ink">+15</span></button>'+
       '<button class="rkey skip" onclick="skipRest(1)" aria-label="'+esc(tr('Пропустити'))+'">'+icon('fwd',18)+'</button>'+
       '<i class="rbar"><i id="rarc"></i></i>';
     const bar=document.querySelector('.appbar'), row=document.getElementById('barRow');
