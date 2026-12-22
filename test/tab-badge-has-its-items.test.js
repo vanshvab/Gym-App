@@ -110,7 +110,8 @@ const CASES=[
       if(c.ms)taps.ms=await p.page.evaluate(function(){
         TAB='health';NAV=[];CHAT=null;closeSheet&&closeSheet();render();
         const b=document.querySelector('.bdue button');if(!b)return false;b.click();
-        return !!document.querySelector('#scrim .sheetc #ms_d');
+        /* the check-in, with the tape in it (Ivan, 22 Dec) */
+        return !!document.querySelector('#view [data-ck="tape"]')&&NAV[NAV.length-1].screen==='checkin';
       });
       /* What Ivan saw, then the two ways it goes out. */
       let after=null;
