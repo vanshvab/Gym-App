@@ -6,6 +6,8 @@
    sweeps draw it. */
 /* A peak block for bench press on the active plan, started `ago` days back (25: today is
    the test day); the 1RM is set, the plan's own data has too few sessions to qualify. */
+/* Priority muscles (ui/plan-prio-screen.js): three ticked on the active plan, not applied yet. */
+const PRIO_SEED="(()=>{const m=ST.mesos.find(x=>x.active);viewSet('prio.for',m.id);viewSet('prio.pick','chest,back,triceps')})();";
 const PK_SEED=ago=>"(()=>{const m=ST.mesos.find(x=>x.active)||ST.mesos[0];m.active=true;const s=addDays(today(),-"+ago+");"+
   "m.peak={lifts:['s_bench_press'],weeks:4,start:s,test:addDays(s,25),base:{s_bench_press:120},put:{s_bench_press:peakSlot(m,'s_bench_press',[])},at:1}})();";
 /* The test done, three attempts made, for the result screen; and the test under way after a hard last warm-up.
@@ -165,6 +167,7 @@ const LANG_SCREENS=[
   ['learn',         "NAV=[{screen:'learn',params:{}}]"],
   ['day',           "NAV=[{screen:'day',params:{}}]"],
   ['plan',          "NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}]"],
+  ['priority muscles', PRIO_SEED+"NAV=[{screen:'planPrio',params:{id:ST.mesos.find(m=>m.active).id}}]"],
   ['swap',          "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));NAV=[{screen:'swap',params:{ei:0}}]"],
   ['new exercise',  "NAV=[];newExSheet({})"],
   /* The day's new screens: the exercise filters (a tile is a muscle or a piece
@@ -302,9 +305,14 @@ const ND_SCREENS=[
   ['nd-stats-padel',   nd(ndMode('stats.scope','padel')+"NAV=[];TAB='prog'")],
   ['nd-srun',          nd("ST.settings.sportRun='meditate@'+(Date.now()-683000);NAV=[{screen:'srun'}]")],
   ['nd-srun-done',     nd("ST.settings.sportRun='padel@'+(Date.now()-3600000)+'@'+Date.now();NAV=[{screen:'srun'}]")],
+  /* Breathing with a rhythm (ui/breath.js): the screen that starts it, a session paused five breaths in (it stands
+     still, so every pass measures the same picture), and Yoga with its way in. */
+  ['nd-breath',        nd("ST.settings.sportRun='';"+ndMode('breath.pat','box')+"NAV=[{screen:'breath'}]")],
+  ['nd-breath-run',    nd("ST.settings.sportRun='meditate@'+(Date.now()-86000)+'@0@box-5@'+Date.now();NAV=[{screen:'srun'}]")],
   ['nd-slog',          nd("ST.settings.sportRun='';NAV=[{screen:'slog',params:{k:'padel'}}]")],
   ['nd-smhist',        nd("NAV=[{screen:'smhist',params:{k:'snow'}}]")],
   ['nd-smode-search',  nd("NAV=[{screen:'search',params:{id:'smode'}}]")],
+  ['nd-sport-yoga',    nd("ST.settings.sportRun='';ST.settings.sportModes='bike,run,-swim,other,padel,meditate,snow,yoga';"+ndMode('sport.scope','yoga')+"NAV=[];TAB='train'")],
   ['nd-sport-reset',   nd("if(window.__acts0)ST.activities=window.__acts0;window.__acts0=null;ST.mind=[];ST.settings.sportModes='';"+
                           ndMode('sport.scope','gym')+ndMode('stats.scope','all')+ndMode('sport.season','')+"NAV=[];TAB='train'")],
   /* The cycle (🌸). The 13 most recent period starts of the real Period Calendar
@@ -320,4 +328,4 @@ const ND_SCREENS=[
 ];
 /* The language sweeps draw them too (after everything else in their list). */
 LANG_SCREENS.push(...ND_SCREENS);
-module.exports={PK_SEED,PK_DONE,PK_HARD,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};
+module.exports={PRIO_SEED,PK_SEED,PK_DONE,PK_HARD,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};

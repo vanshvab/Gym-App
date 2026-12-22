@@ -59,14 +59,19 @@ function draftRule(inp){
 }
 
 /* ---------- what an AI may choose from ---------- */
+function draftPoolOf(k){
+  const use=typeof exUsage==='function'?exUsage():{};
+  const c=CAT.filter(e=>e.pri&&e.pri[0]===k&&!exBlocked(e.id)&&!e.varOf&&exCountsVolume(e)&&exTrack(e)!=='time')
+    .sort((a,b)=>(use[b.id]||0)-(use[a.id]||0)||(a.t===b.t?0:a.t==='compound'?-1:1));
+  const pick=[], take=t=>{const x=c.find(e=>e.t===t&&pick.indexOf(e.id)<0);if(x)pick.push(x.id)};
+  take('compound');take('compound');take('isolation');take('isolation');
+  return pick;
+}
 function draftPool(inp){
-  const out={}, use=typeof exUsage==='function'?exUsage():{};
+  const out={};
   Object.keys(MUS).forEach(k=>{
     const L=lm(k); if(!L)return;
-    const c=CAT.filter(e=>e.pri&&e.pri[0]===k&&!exBlocked(e.id)&&!e.varOf&&exCountsVolume(e)&&exTrack(e)!=='time')
-      .sort((a,b)=>(use[b.id]||0)-(use[a.id]||0)||(a.t===b.t?0:a.t==='compound'?-1:1));
-    const pick=[], take=t=>{const x=c.find(e=>e.t===t&&pick.indexOf(e.id)<0);if(x)pick.push(x.id)};
-    take('compound');take('compound');take('isolation');take('isolation');
+    const pick=draftPoolOf(k);
     if(pick.length)out[k]={ex:pick,mev:L.mev,mrv:L.mrv,mav:L.mav,opt:!!L.opt};
   });
   return out;

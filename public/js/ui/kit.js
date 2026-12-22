@@ -363,7 +363,10 @@ function uiChips(items,cur,fn){
    Two forms, one look and one size:
      pinned (o.pin)  a screen's MODE switch: sticky under the header on the tab bar's glass (.k-glass);
      plain           a VALUE picker inside a card, form or sheet (units, a period): the same strip on --ctl.
-   Every item is an icon and a name. All items of a switch are one width — the widest of them, never under
+   Every item is an icon and a name. In a pinned switch each item is its own content and one padding, so the space
+   between one name and the next icon is the same everywhere (Ivan, 22 Dec: «відстань між велосипедом і плаванням чи
+   плаванням і хайком дуже різні… вони не однорідні»); when all fit, the spare width is shared equally.
+   The items of a plain switch are one width — the widest of them, never under
    --seg-min — and one height, --tap (a grid of equal fr columns sized to the widest). When they do not fit
    the strip is a sideways slider (scroll-snap, an edge fade on the side that has more) and the live item
    scrolls itself into view. The live item is the tab bar's pill: the text colour with the page colour on
@@ -539,7 +542,7 @@ function segSettle(root){
       if(from&&!calm&&pill&&pill.animate&&from.i>=0&&from.i!==i){
         const old=s.querySelector('.k-segrow>button[data-i="'+from.i+'"]');
         if(old){s.classList.add('moving');
-          const a=pill.animate([{transform:'translateX('+(old.offsetLeft-l)+'px)'},{transform:'none'}],PILL_SPRING);   // the tab bar's own spring (ui/tabs.js)
+          const a=pill.animate([{transform:'translateX('+(old.offsetLeft-l)+'px)',width:old.offsetWidth+'px'},{transform:'none',width:on.offsetWidth+'px'}],PILL_SPRING);   // the tab bar's own spring (ui/tabs.js)
           const done=function(){s.classList.remove('moving')};a.onfinish=done;a.oncancel=done}
       }
     }

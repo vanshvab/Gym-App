@@ -149,7 +149,7 @@ strings('obn',{
   stReps:     ['Reps','Повтори'], stRir:['In reserve','У запасі'], stRestT:['Rest, min','Відпочинок, хв'],
   kvStart:    ['Start','Старт'], kvVolume:['Volume','Обсяг'], kvPerSess:['Per session','За тренування'], kvEx:['Exercises available','Доступні вправи'],
   kvLoad:     ['Weight','Вага'], kvProg:['Progress','Прогрес'], kvRest:['Other exercises','Решта вправ'],
-  vMev:       ['The least volume that grows','Найменший обсяг для росту'], vMid:['Middle volume','Середній обсяг'], vHist:['From your history','З твоєї історії'],
+  vMev:       ['The least volume that grows','Найменший обсяг для росту'], vMid:['Middle volume','Середній обсяг'], vProg:['The sets the program is written with','Сети, як написано в програмі'],
   vGrow:      ['Grows weekly','Росте щотижня'], vHold:['Level','Рівний'],
   vSets:      ['≈ {n} sets','≈ {n} сетів'], vOf:['{n} of {m}','{n} із {m}'],
   vLoad:      ['from {n}% of max','від {n} % максимуму'], vWeightFirst:['Weight first','Спершу вага'], vAsMuscle:['As for muscle growth','Як для росту мʼязів'],

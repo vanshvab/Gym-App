@@ -89,7 +89,7 @@ twice or dropped. State of origin/main 0164c12d (15 Dec 2026).
 | CMP-C11 | body | P2~ | Tape tone on 0.1 cm | open (`screen-body.js` in baseline) |
 | CMP-C12 | statistics | P3~ | monthSummary part vs whole (latent) | open |
 | CMP-S1 | ai | P1~ | Coach today-target item Ukrainian in English (`nutrition.js:1376` DAYKIND) | open |
-| CMP-S2 | training | P3~ | Exercise metric/period in top-level `let` | open (`screen-exercise.js:13`) |
+| CMP-S2 | training | P3~ | Exercise metric/period in top-level `let` | fixed 22 Dec: viewOf/viewSet (`ex.metric`, `ex.period`), state-persists row |
 
 ## Audit 2: training logic (TL)
 

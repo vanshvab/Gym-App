@@ -78,7 +78,7 @@ const HSCROLL='.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exre
 /* The layers a screen lives in: nothing inside them may be wider than they are. */
 const LAYERS='#view,main,.scrim,.sheet,.sfscroll,.srch,.srchbody,.chatv,.thread';
 const XCHECKS=['h-scroll','off-x','x-scroll','x-axis','x-wide'];
-const {SHEETS:SWEEP_SHEETS,PK_SEED,PK_DONE,PK_HARD}=require('./sweep.js');
+const {SHEETS:SWEEP_SHEETS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD}=require('./sweep.js');
 /* Sheets: open over a plain screen. A sheet that cannot open on the fixture
    (it needs something the lifter has not got) is skipped, as in the sweeps. */
 /* «Body composition» needs two tape check-ins, a sex and a height, which the lifter fixture has not: RC_SEED
@@ -201,6 +201,8 @@ const SCREENS=[
   {id:'finish fb', root:'#fbk', go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);m.weeks=Math.max(m.weeks,mesoWeek(m)+1);beginDay(m,0,mesoWeek(m));ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=s.w||40;s.reps=s.reps||8;s.rir=2;s.done=true})});const k=feedbackMuscles(draftDone());ST.draft.fb={};ST.draft.fb[k[0]]={pump:0,sore:1,src:'logger',load:1};NAV=[{screen:'finish',params:{}}]"},
   {id:'finish fb skipped', root:'#fbk', go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);m.weeks=Math.max(m.weeks,mesoWeek(m)+1);beginDay(m,0,mesoWeek(m));ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=s.w||40;s.reps=s.reps||8;s.rir=2;s.done=true})});const k=feedbackMuscles(draftDone());ST.draft.fb={};ST.draft.fb[k[0]]={pump:0,sore:1,src:'logger',load:1};(ST.draft.fin=ST.draft.fin||{}).fbSkip=true;NAV=[{screen:'finish',params:{}}]"},
   /* Peak for a record (Ivan, 21 Dec), before 'log', which opens a day in place of the test's */
+  {id:'planPrio',  go:"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}},{screen:'planPrio',params:{id:ST.mesos.find(m=>m.active).id}}]"},
+  {id:'planPrioOn',go:PRIO_SEED+"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}},{screen:'planPrio',params:{id:ST.mesos.find(m=>m.active).id}}]"},
   {id:'peak',      go:"ST.draft=null;NAV=[{screen:'peak'}]"},
   {id:'peakPlan',  go:PK_SEED(10)+"NAV=[{screen:'peak'},{screen:'peakPlan'}]"},
   {id:'peakTestHard',go:PK_HARD+"NAV=[{screen:'peakWeek'},{screen:'peakTest'}]"},

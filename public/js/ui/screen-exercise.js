@@ -10,23 +10,26 @@
 /* ============================================================
    SCREEN: exercise card
    ============================================================ */
-let EXMETRIC='e1rm', EXPER='week';
 const EXM={e1rm:'exp.mE1rm',w:'exp.mW',bsv:'exp.mBsv',reps:'exp.mReps',vol:'exp.mVol',stim:'exp.mStim'};
 const EXKEY={e1rm:'e1rm',w:'top',bsv:'bsv',reps:'reps',vol:'vol',stim:'stim'};
 const EXPERS={session:'exp.pSession',week:'exp.pWeek',month:'exp.pMonth'};
 const EXMS={e1rm:'exp.tE1rm',w:'exp.tW',bsv:'exp.tBsv',reps:'exp.tReps',vol:'exp.tVol',stim:'exp.tStim'};
+/* The metric and the period chosen on the card are kept through viewOf / viewSet (core/view.js): iOS stops
+   the app in the background and a choice held in a top-level let came back as e1RM by week (audit CMP-S2). */
+const exMetric=()=>{const v=viewOf('ex.metric','e1rm');return EXM[v]?v:'e1rm'};
+const exPer=()=>{const v=viewOf('ex.period','week');return EXPERS[v]?v:'week'};
 const EXUNIT={e1rm:'exp.uKg',w:'exp.uKg',bsv:'exp.uKg',reps:'exp.uReps',vol:'exp.uKg',stim:'exp.uReps'};
 /* The estimated 1RM is drawn in the Records tile's terms (domain/training.js
    exE1): for a movement that carries the lifter's own weight, the weight added
    on top of it — and the label says so (audit T2). */
-const exMLabel=id=>EXMETRIC==='e1rm'&&id&&(liftSigned(id)||!exAsst(id)&&exBwf(id)>0)?t('exp.mE1rmBw'):t(EXM[EXMETRIC]);
+const exMLabel=id=>exMetric()==='e1rm'&&id&&(liftSigned(id)||!exAsst(id)&&exBwf(id)>0)?t('exp.mE1rmBw'):t(EXM[exMetric()]);
 /* On the signed scale (liftSigned, domain/records.js) the estimate and the weight
    are drawn as they read: the help minus, bodyweight 0, added weight plus, and a
    value at or below 0 is a point, not a gap. */
-const exSignK=id=>!!(id&&liftSigned(id)&&(EXMETRIC==='e1rm'||EXMETRIC==='w'));
+const exSignK=id=>!!(id&&liftSigned(id)&&(exMetric()==='e1rm'||exMetric()==='w'));
 let EXALL=false;
 /* A filter tap redraws in place: the page stays where the thumb is. */
-function exSet(k,v){if(k==='m')EXMETRIC=v;else if(k==='p')EXPER=v;else EXALL=!EXALL;const y=window.scrollY;render();window.scrollTo(0,y)}
+function exSet(k,v){if(k==='m')viewSet('ex.metric',v);else if(k==='p')viewSet('ex.period',v);else EXALL=!EXALL;const y=window.scrollY;render();window.scrollTo(0,y)}
 const eqLabel=eq=>LANGUAGE()==='en'?(EQ_EN[eq]||eq):(EQ_UK[eq]||eq);
 /* The name as it is read on screen. English mode sorts by the English name; the
    Ukrainian one is turned back into it by the translation layer when drawn. */
@@ -35,9 +38,9 @@ const musLine=(e)=>(e.pri&&e.pri.length?e.pri.map(mn).join(', '):'—');
 
 /* One row per session, week or month, in a single shape. */
 function exRows(id){
-  if(EXPER==='session')return exTrend(id,24).map(x=>({label:fmtD(x.date),y:x.date.slice(0,4),sets:x.sets,reps:x.repsTot,
+  if(exPer()==='session')return exTrend(id,24).map(x=>({label:fmtD(x.date),y:x.date.slice(0,4),sets:x.sets,reps:x.repsTot,
     top:x.w,lo:x.w,vol:x.vol,bsv:x.bsv,stim:x.stim,e1rm:x.e1c}));   /* the chart's one estimate (audit T2, T8) */
-  return exSeries(id,EXPER,12);
+  return exSeries(id,exPer(),12);
 }
 /* The heaviest weight on the signed scale: for an assisted movement the least
    help, as minus; otherwise the heaviest weight, as before. */
@@ -45,30 +48,30 @@ const exTopS=(r,id)=>exAsst(id)?-(r.lo!=null?r.lo:r.top):r.top;
 const exVal=(r,k,id)=>exSignK(id)&&k==='top'?exTopS(r,id):r[k];
 const exHas=(v,id)=>exSignK(id)?v!=null&&isFinite(v):v>0;
 function exChart(rows,id){
-  const k=EXKEY[EXMETRIC], lab=exMLabel(id), filled=rows.filter(r=>r.sets>0);
+  const k=EXKEY[exMetric()], lab=exMLabel(id), filled=rows.filter(r=>r.sets>0);
   if(!filled.length)return'<p class="muted sm center" style="padding:18px 0">'+esc(t('exp.empty'))+'</p>';
   if(exSignK(id))return liftSignChart(filled.filter(r=>exHas(exVal(r,k,id),id)).map(r=>({l:r.label,v:Math.round(exVal(r,k,id)*10)/10})),lab);
-  if(EXMETRIC==='e1rm'||EXMETRIC==='w'||EXPER==='session')
+  if(exMetric()==='e1rm'||exMetric()==='w'||exPer()==='session')
     return lineChart(filled.filter(r=>r[k]>0).map(r=>({l:r.label,v:Math.round(r[k]*10)/10})),{label:lab});
   return barChart(rows.map(r=>({l:String(r.label).split(' ')[0],v:r[k]})),{label:lab});
 }
 /* The figure in view, big, with how far it moved over the range shown. */
 function exProgress(rows,id){
-  const k=EXKEY[EXMETRIC], f=rows.filter(r=>r.sets>0&&exHas(exVal(r,k,id),id)).map(r=>Object.assign({},r,{[k]:exVal(r,k,id)})), lab=exMLabel(id);
-  const fmt=v=>EXMETRIC==='vol'||EXMETRIC==='bsv'?fmtNum(Math.round(v)):exSignK(id)?liftSgn(v,true):fmtNum(Math.round(v*10)/10);
-  const span={session:t('exp.spanS',{n:f.length}),week:t('exp.spanW'),month:t('exp.spanM')}[EXPER];
-  const ab=abbrInfo({e1rm:'E1RM',stim:'STIM'}[EXMETRIC]);
+  const k=EXKEY[exMetric()], f=rows.filter(r=>r.sets>0&&exHas(exVal(r,k,id),id)).map(r=>Object.assign({},r,{[k]:exVal(r,k,id)})), lab=exMLabel(id);
+  const fmt=v=>exMetric()==='vol'||exMetric()==='bsv'?fmtNum(Math.round(v)):exSignK(id)?liftSgn(v,true):fmtNum(Math.round(v*10)/10);
+  const span={session:t('exp.spanS',{n:f.length}),week:t('exp.spanW'),month:t('exp.spanM')}[exPer()];
+  const ab=abbrInfo({e1rm:'E1RM',stim:'STIM'}[exMetric()]);
   let hero='<div class="exhero"><div><b class="num">—</b></div><span class="tiny dim">'+esc(lab)+ab+'</span></div>';
   if(f.length){
     const last=f[f.length-1][k], first=f[0][k], dv=last-first, up=dv>0, same=Math.abs(dv)<0.05;
-    hero='<div class="exhero"><div class="exhv"><b class="num">'+fmt(last)+'</b><i>'+esc(t(EXUNIT[EXMETRIC]))+'</i>'+
+    hero='<div class="exhero"><div class="exhv"><b class="num">'+fmt(last)+'</b><i>'+esc(t(EXUNIT[exMetric()]))+'</i>'+
       (f.length>1?'<span class="exdelta'+(same?'':up?' up':' down')+'">'+(same?'=':(up?'▲ +':'▼ −')+fmt(Math.abs(dv)))+'</span>':'')+'</div>'+
       '<span class="tiny dim">'+esc(lab)+ab+' · '+esc(t('exp.latest'))+(f.length>1?' · '+esc(span):'')+'</span></div>';
   }
   return'<div class="card exprog">'+
-    uiSeg({id:'exmetric',label:t('exp.metricLabel'),cur:EXMETRIC,act:"exSet('m',{v})",items:Object.keys(EXMS).map(m=>[m,t(EXMS[m])])})+
+    uiSeg({id:'exmetric',label:t('exp.metricLabel'),cur:exMetric(),act:"exSet('m',{v})",items:Object.keys(EXMS).map(m=>[m,t(EXMS[m])])})+
     hero+'<div class="chartbox">'+exChart(rows,id)+'</div>'+
-    uiSeg({id:'exper',label:t('exp.periodLabel'),cur:EXPER,act:"exSet('p',{v})",items:Object.keys(EXPERS).map(p=>[p,t(EXPERS[p])])})+'</div>';
+    uiSeg({id:'exper',label:t('exp.periodLabel'),cur:exPer(),act:"exSet('p',{v})",items:Object.keys(EXPERS).map(p=>[p,t(EXPERS[p])])})+'</div>';
 }
 /* The same rows as numbers, newest first: five, the rest a tap away. */
 function exTable(rows,id){
@@ -76,10 +79,10 @@ function exTable(rows,id){
   const all=rows.filter(r=>r.sets>0).reverse().slice(0,24);
   if(!all.length)return'';
   const f=EXALL?all:all.slice(0,5);
-  const head={session:'exp.hSession',week:'exp.hWeek',month:'exp.hMonth'}[EXPER];
+  const head={session:'exp.hSession',week:'exp.hWeek',month:'exp.hMonth'}[exPer()];
   let h='<div class="card extab"><div class="extr exth"><span>'+esc(t(head))+'</span><span>'+esc(t('exp.hSets'))+'</span><span>'+esc(t('exp.hReps'))+'</span><span>'+esc(t('exp.hMax'))+'</span><span>'+esc(t('exp.hVol'))+'</span></div>';
   f.forEach(r=>{
-    h+='<div class="extr"><span>'+esc(r.label)+(EXPER==='session'?'':'<i> '+esc(String(r.y))+'</i>')+'</span>'+
+    h+='<div class="extr"><span>'+esc(r.label)+(exPer()==='session'?'':'<i> '+esc(String(r.y))+'</i>')+'</span>'+
       '<span class="num">'+r.sets+'</span><span class="num">'+r.reps+'</span>'+
       '<span class="num">'+(sg?liftSgn(exTopS(r,id),true):r.top?fmtNum(Math.round(r.top*10)/10):'—')+'</span>'+
       '<span class="num">'+(r.vol?fmtNum(Math.round(r.vol)):'—')+'</span></div>';

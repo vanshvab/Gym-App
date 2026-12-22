@@ -259,8 +259,9 @@ function importApply(pf,batch){
       ST.food.log=ST.food.log.filter(x=>{if(D[x.date]){dropRec('food',x.id);was.food.push(x);return false}return true});
     }
     /* the shape addFood() writes, plus where it came from. Not through
-       addFood itself: that also rewrites the list of recently eaten foods,
-       and a history from another app is not what was eaten recently. */
+       addFood itself: that puts a food first among the recently eaten, and a
+       history from another app is not what was eaten last. Its foods stand
+       after those (recentImported, once the files are in). */
     pf.acts.food.forEach(x=>{
       const id=uid();
       /* the clock as every entry carries it, minutes since midnight (audit N1);
@@ -279,7 +280,7 @@ function importRunOne(a,text,batch,choices){
   const parcel=a.read(parseTable(text));           // refuses here, before anything is written
   const plan=planImport(importView(),[{name:batch.name,app:a.app,kind:a.kind,parcel:parcel}],choices);
   const res=importApply(plan.files[0],batch);
-  judgeFoodDays(); save();
+  recentImported(ST.food); judgeFoodDays(); save();
   res.bad=parcel.bad||0; res.overlaps=plan.overlaps; res.plan=plan.files[0];
   return res;
 }
@@ -302,6 +303,7 @@ function importCommit(files,choices){
         results.push(res);
         if(f.learn)learnMapping(f.learn);
       });
+      recentImported(ST.food);
       judgeFoodDays();
     });
   }catch(e){

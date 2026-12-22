@@ -55,6 +55,7 @@ function viewFor(cur,ob){
     if(cur.screen==='weeklyArchive')return viewWeeklyArchive();
     if(cur.screen==='stats')return viewStats(cur.params);
     if(cur.screen==='mesoDraft')return viewDraft();
+    if(cur.screen==='planPrio')return viewPlanPrio(cur.params);   // priority muscles of a plan (ui/plan-prio-screen.js)
     if(cur.screen==='body')return viewBody();
     if(cur.screen==='garmin')return viewGarmin();
     if(cur.screen==='claude')return viewClaude(cur.params);
@@ -102,6 +103,7 @@ function viewFor(cur,ob){
     if(cur.screen==='endurHist')return viewEndurHist(cur.params);
     /* the person's own Sport modes (ui/sport-modes.js): Start / Stop, a past session, a mode's history */
     if(cur.screen==='srun')return viewSrun();
+    if(cur.screen==='breath')return viewBreath();
     if(cur.screen==='slog')return viewSlog(cur.params);
     if(cur.screen==='smhist')return viewSmHist(cur.params);
     /* More · Data in the new design: connections, and import & export (ui/screen-connect.js) */
