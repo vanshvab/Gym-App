@@ -197,6 +197,12 @@ const ALL=['ydays','yvol','ylift','yrec','ymus','yhour','ysport','ynum','yme','y
     const big=()=>pg.waitForFunction(()=>{const i=document.querySelector('.rc-big img');return i&&i.naturalWidth}).then(()=>ev(()=>{const i=document.querySelector('.rc-big img'),c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');x.drawImage(i,0,0,1,1);const d=x.getImageData(0,0,1,1).data;return[['red','green','blue'][[0,1,2].sort((a,b)=>d[b]-d[a])[0]],document.querySelector('.rc-bigd').textContent.trim(),document.querySelector('.rc-phs .on').dataset.k]}));
     await show('yph');is(await big(),['red','20January','2026-01']);
     ok(await ev(()=>document.querySelector('.rc-shot').hidden),'a Share button on the photos');
+    /* nothing to press lies on the photo; the pencil is a plain icon of the top row, there on this screen only */
+    await pg.setViewportSize({width:320,height:568});
+    is(await ev(()=>{const B=[...document.querySelectorAll('.rc-hd button')].filter(b=>!b.hidden).map(b=>b.getBoundingClientRect()),t=document.querySelector('.rc-hd span').getBoundingClientRect();
+      return[document.querySelectorAll('.rc-big button').length,B.length,B.every(b=>b.width>=44&&b.height>=44&&b.right<=innerWidth),B.every((b,i)=>!i||b.left>=B[i-1].right-.5),t.right<=B[0].left]}),[0,3,true,true,true]);
+    await pg.setViewportSize({width:390,height:844});
+    await ev(()=>recapStep(-1));is(await ev(()=>document.querySelector('.rc-edit').hidden),true,'the pencil off its screen');await ev(()=>{RECAP_SWT=0;recapStep(1)});is(await ev(()=>document.querySelector('.rc-edit').hidden),false);
     is(await ev(()=>{const R=recapYear('2026');return R.screens.filter((k,i)=>recapYCanShare(R,i)).indexOf('yph')}),-1,'sent with "all screens"');
     /* a tap on a month, then a swipe over the photo: the next chosen one, and past the last one the next screen */
     await pg.click('.rc-phs [data-k="2026-05"]');is(await big(),['green','9May','2026-05']);

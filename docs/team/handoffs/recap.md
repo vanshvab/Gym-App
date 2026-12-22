@@ -23,7 +23,7 @@ Open
 
 ## Photos of the year (22 Dec)
 
-- Screen `yph`, before the end, only when the person chose photos: `recapYPicks`. Chosen on `recapPhotos` (a button on the last screen, the pencil on the big photo): one a month, from progress photos and workout photos.
+- Screen `yph`, before the end, only when the person chose photos: `recapYPicks`. Chosen on `recapPhotos` (a button on the last screen, the pencil in the top row of `yph`): one a month, from progress photos and workout photos.
 - Kept as ids in `ST.recap[year].ph`; the pictures stay in the phone's store. On another phone the screen says the photo is not here.
 - Never shared: `recapYCanShare` refuses it and the poster does not know it. Only for a person known to be 18 or older; an unknown age counts as not.
 

@@ -170,8 +170,7 @@ yme(R){
 yph(R){
   const P=R.ph, x=recapYPhAt(R), D=recapYPhDay(x.date);
   return{area:'train',num:'',h:t('recap.yPhotos'),bare:true,p:'',a:'',kind:'y-photo',
-    stage:'<div class="rc-big"><img data-photo="'+esc(x.id)+'" data-miss="'+uiAttr(esc(t('body.notHere')))+'" alt="'+uiAttr(esc(recapYPhName(x)))+'"><div class="rc-bigd"><b>'+esc(D.d)+'</b><span>'+esc(D.m)+'</span></div>'+
-      '<button type="button" class="rc-bige" aria-label="'+uiAttr(esc(t('recap.yPhEdit')))+'" onclick="go(\'recapPhotos\',{ym:\''+R.ym+'\'})">'+icon('edit',20)+'</button></div>',
+    stage:'<div class="rc-big"><img data-photo="'+esc(x.id)+'" data-miss="'+uiAttr(esc(t('body.notHere')))+'" alt="'+uiAttr(esc(recapYPhName(x)))+'"><div class="rc-bigd"><b>'+esc(D.d)+'</b><span>'+esc(D.m)+'</span></div>'+'</div>',
     bot:'<div class="rc-pick rc-phs" role="group" aria-label="'+uiAttr(esc(t('recap.yPhMon')))+'">'+R.range.months.map((ym,i)=>{const s=P.find(p=>p.ym===ym), l='<small aria-hidden="true">'+esc(recapYLetters(R)[i])+'</small>';
         return s?'<button type="button" class="rc-ph'+(s===x?' on':'')+'" data-k="'+ym+'" aria-pressed="'+(s===x)+'" aria-label="'+uiAttr(esc(recapYPhName(s)))+'" onclick="recapYPhSet(\''+ym+'\')"><img data-th="'+esc(s.id)+'" alt="">'+l+'</button>':'<span class="rc-ph" aria-hidden="true"><i></i>'+l+'</span>'}).join('')+'</div>'+
       '<div class="rc-l rc-lock">'+icon('lock',18)+'<span>'+esc(t('recap.yPhLock'))+'</span></div>'};
@@ -232,6 +231,7 @@ let RECAP_YT=0, RECAP_YHOLD=0, RECAP_YLEFT=RECAP_Y_MS, RECAP_YAT=0;
 const recapYCanShare=(R,i)=>['yme','yph','yend'].indexOf(R.screens[i])<0;
 function recapYTools(R,i){
   return'<button type="button" class="rc-x rc-shot" aria-label="'+uiAttr(esc(t('recap.yShot')))+'" onclick="recapYSend(this)"'+(recapYCanShare(R,i)?'':' hidden')+'>'+icon('share',21)+'</button>'+
+    '<button type="button" class="rc-x rc-edit" aria-label="'+uiAttr(esc(t('recap.yPhEdit')))+'" onclick="go(\'recapPhotos\',{ym:\''+R.ym+'\'})"'+(R.screens[i]==='yph'?'':' hidden')+'>'+icon('edit',21)+'</button>'+
     (ntCalm()?'':'<button type="button" class="rc-x rc-play" aria-label="'+uiAttr(esc(t(recapYGoes()?'recap.pause':'recap.play')))+'" onclick="recapYToggle()">'+icon(recapYGoes()?'pause':'play',21)+'</button>');
 }
 function recapYMark(){
@@ -249,7 +249,7 @@ function recapYClock(on){
 }
 /* called while the page is being drawn: the clock starts once the story is on it */
 function recapYStarted(){clearTimeout(RECAP_YT);setTimeout(()=>{recapYClock();recapYThumbs();recapYStripTo(document.querySelector('#view .rc-main'))},0)}
-function recapYMoved(root,R,i){const b=root.querySelector('.rc-shot');if(b)b.hidden=!recapYCanShare(R,i);RECAP_YSTAY='';recapYClock();recapYThumbs();recapYStripTo(root.querySelector('.rc-main'))}
+function recapYMoved(root,R,i){const b=root.querySelector('.rc-shot');if(b)b.hidden=!recapYCanShare(R,i);const e=root.querySelector('.rc-edit');if(e)e.hidden=R.screens[i]!=='yph';RECAP_YSTAY='';recapYClock();recapYThumbs();recapYStripTo(root.querySelector('.rc-main'))}
 function recapYToggle(){const go=!recapYGoes();RECAP_YSTAY='';viewSet('recap.play',go?'on':'off');recapYClock()}
 const RECAP_Y_HOLD=250;                    // a finger down longer than this holds the story, a shorter one is a tap
 if(typeof document!=='undefined'&&document.addEventListener){
