@@ -348,9 +348,11 @@ html{scroll-padding-top:var(--topfree)}
    row, its 12 px foot and the 1 px line), so nothing in it can change the
    bar's height either. The layout lint skips the app bar, so its taps are
    measured in test/logger-header-steady.test.js. */
-:root{--lbar:calc(var(--tap) + 13px)}
+:root{--lbar:calc(var(--tap) + 13px);--lgair:var(--sp-1)}
 .appbar .barrow{display:none}
-.appbar.log{flex-wrap:wrap;align-content:flex-start;row-gap:var(--sp-3);padding-bottom:0;height:calc(var(--abh) + var(--lbar))}
+/* --lgair: a little more air over the first row and between the two rows (Ivan, 22 Dec: the timer «трошки нижче»,
+   «може трошки більше відступів»); there with or without a rest running, so nothing moves when one starts. */
+.appbar.log{flex-wrap:wrap;align-content:flex-start;row-gap:calc(var(--sp-3) + var(--lgair));padding-top:calc(var(--abtop) + var(--lgair));padding-bottom:0;height:calc(var(--abh) + var(--lbar) + 2*var(--lgair))}
 .appbar.log .grow{flex-basis:100%}
 .appbar.log .barrow{display:block;flex-basis:100%;min-width:0}
 /* Typing a set: the header keeps only the totals row. The whole bar slides
@@ -359,7 +361,7 @@ html{scroll-padding-top:var(--topfree)}
    With the set pad (kit.js) the header stays whole: the rest row shows. */
 .appbar.log{transition:transform .26s cubic-bezier(.2,.8,.2,1)}
 .appbar.log .grow,.appbar.log .restrow{transition:opacity .2s ease-out}
-html.kb .appbar.log{transform:translateY(calc(var(--topfree) - var(--abh)))}
+html.kb .appbar.log{transform:translateY(calc(var(--topfree) - var(--abh) - 2*var(--lgair)))}
 html.kb .appbar.log .grow,html.kb .appbar.log .restrow{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.appbar.log,.appbar.log .grow,.appbar.log .restrow{transition:none}}
 /* The rest timer, while it runs, IS the first row of the logger's bar: it
@@ -370,14 +372,15 @@ body.hasrest .appbar.log .grow{display:none}
 body.hasrest .appbar.log .restrow{display:flex;flex-basis:100%;min-width:0;height:47px;align-items:center;gap:var(--sp-2);
   position:relative;animation:restIn .22s ease-out both}
 @keyframes restIn{from{opacity:0}to{opacity:1}}
-.restrow .rwell{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--rest-hue) 18%,transparent);color:var(--rest-fg)}
+.restrow .rwell{width:32px;height:32px;flex:none;border-radius:var(--r-sm);display:grid;place-items:center;background:color-mix(in srgb,var(--rest-hue) 18%,transparent);color:var(--rest-fg)}
 .restrow .rtext{flex:1;min-width:0;display:flex;flex-direction:row;align-items:baseline;gap:var(--sp-2)}
 .restrow .rtext span{font-size:var(--fs-sm);font-weight:500;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .restrow .rtext b{font-family:var(--font-brand);font-size:var(--fs-xl);font-weight:700;color:var(--rest-fg);line-height:28px;flex:none}
-.restrow .rkey{width:44px;height:44px;flex:none;border-radius:50%;background:color-mix(in srgb,var(--rest-hue) 16%,transparent);color:var(--rest-fg);
+/* Rectangles with the controls' corner, not circles (Ivan, 22 Dec: «вони круглі. Мені треба … прямокутне з заокругленими краями»). */
+.restrow .rkey{width:var(--tap);height:var(--tap);flex:none;border-radius:var(--r-sm);background:color-mix(in srgb,var(--rest-hue) 16%,transparent);color:var(--rest-fg);
   font-family:var(--font-display);font-weight:700;font-size:var(--fs-sm);display:grid;place-items:center}
 .restrow .rkey.skip{background:var(--ctl);color:var(--fg)}
-.restrow .rbar{position:absolute;left:0;right:0;bottom:-6px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--rest-hue) 20%,transparent);overflow:hidden}
+.restrow .rbar{position:absolute;left:0;right:0;bottom:-9px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--rest-hue) 20%,transparent);overflow:hidden}
 .restrow .rbar i{display:block;height:100%;width:100%;background:var(--rest-hue);border-radius:2px;transition:width 1s linear}
 /* --rest-fg is Training's hue (AREA HUES): the system orange sat next to --warn, so a running timer read as a warning. */
 /* The last five seconds: the time grows and beats once a second. */
@@ -611,19 +614,25 @@ main{padding-block:8px 44px;
   padding:0;margin:0;border:0;background:none;color:var(--fg-2);font:inherit;font-size:var(--fs-sm);text-align:left}
 .cafmeta>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cafmr{flex:none;display:inline-flex;align-items:center;gap:2px;color:var(--fg);font-weight:600;white-space:nowrap}
-.cafbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2)}
-.cafbtns .btn{min-height:52px;padding:0 var(--sp-2)}
-.cafbtns .btn:disabled{opacity:.35}
-.cafbl{display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.15;min-width:0;max-width:100%}
-.cafbl b{font-size:var(--fs-sm);font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cafbl small{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-xs);color:var(--fg-2)}
-.cafbl small svg,.cafpic{color:var(--caffeine)}
+/* the quick drinks: one card and the next one's edge, so it reads as a strip (Ivan, 22 Dec: «один, може півтора») */
+.hstrip.cafbtns{gap:var(--sp-2);scroll-padding:0;margin:0 -20px 0 0;padding:0 20px 0 0;overflow-y:hidden}
+.cafq{flex:0 0 72%;scroll-snap-align:start;display:flex;align-items:center;gap:var(--sp-2);min-height:68px;padding:var(--sp-2);
+  border:0;border-radius:var(--r-sm);background:color-mix(in srgb,var(--caffeine) 10%,var(--ctl));color:inherit;font:inherit;text-align:left}
+.cafq:disabled{opacity:.35}
+.cafqi{flex:none;display:grid;place-items:center;color:var(--caffeine)}
+.cafqt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.2}
+.cafqt b{font-size:var(--fs-md);font-weight:600;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+.cafqt small{font-size:var(--fs-sm);color:var(--fg-2);white-space:nowrap}
+.cafqp{flex:none;display:grid;place-items:center;color:var(--fg-2)}
+.rccaf{display:inline-flex;align-items:center;gap:var(--sp-1);font-weight:600;color:var(--caffeine)}
+.cafpic{color:var(--caffeine)}
 .cafpic{display:grid;place-items:center}
 .cafed{flex:none;display:inline-flex;margin-left:var(--sp-1)}
 .cafed button{width:var(--tap);height:var(--tap);display:grid;place-items:center;padding:0;border:0;background:none;color:var(--fg-2)}
 .cafed button.del{color:var(--bad)}
 .cafplus{flex:none;display:grid;place-items:center;color:var(--fg-2)}
 .cafrow{gap:var(--sp-2)}
+.cafmore .cafrow .k-label{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
 .cafadd{flex:1;min-width:0;display:flex;align-items:center;gap:var(--sp-3);min-height:var(--tap);padding:0;background:none;border:0;color:inherit;font:inherit;text-align:left}
 .cafrow .cafplus{width:var(--tap);height:var(--tap);padding:0;background:none;border:0}
 .cafback{flex:none;width:40px;height:40px;min-height:40px;padding:0;display:grid;place-items:center}
@@ -2508,14 +2517,14 @@ details.why p span{display:block;color:var(--fg-3);font-size:var(--fs-xs);margin
 .island:has(.iact):not(:has(.itext b)) .ibody{-webkit-line-clamp:1;white-space:nowrap;display:block;text-overflow:ellipsis}
 .iact{flex:0 0 auto;align-self:center;min-height:var(--tap,44px);padding:0 16px;border-radius:var(--r-sm,12px);background:none;color:var(--isl-fg);font-weight:700;font-size:var(--fs-md)}
 .resttimer{gap:12px;overflow:hidden;padding:12px 12px 20px 12px;border-radius:28px}
-.resttimer .iwell{align-self:center;margin-top:0;border-radius:50%;width:44px;height:44px}
+.resttimer .iwell{align-self:center;margin-top:0;border-radius:var(--r-sm);width:44px;height:44px}
 .iwell.rw{background:color-mix(in srgb,var(--rest-hue) 20%,transparent);color:var(--rest-hue)}
 .rbar{position:absolute;left:28px;right:28px;bottom:8px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--rest-hue) 20%,transparent);overflow:hidden}
 .rbar i{display:block;height:100%;width:100%;background:var(--rest-hue);border-radius:2px;transition:width 1s linear}
 .rtext{flex:1;min-width:0;display:flex;flex-direction:column}
 .rtext span{font-size:var(--fs-xs);font-weight:500;color:var(--isl-sub);letter-spacing:.02em}
 .rtext b{font-family:var(--font-brand);font-size:var(--fs-2xl);font-weight:700;color:var(--rest-hue);line-height:1.1;margin-top:2px}
-.rkey{width:46px;height:46px;font-family:var(--font-display);flex:0 0 auto;border-radius:50%;background:color-mix(in srgb,var(--rest-hue) 18%,transparent);color:var(--rest-hue);font-weight:700;font-size:var(--fs-sm);display:grid;place-items:center}
+.rkey{width:46px;height:46px;font-family:var(--font-display);flex:0 0 auto;border-radius:var(--r-sm);background:color-mix(in srgb,var(--rest-hue) 18%,transparent);color:var(--rest-hue);font-weight:700;font-size:var(--fs-sm);display:grid;place-items:center}
 .rkey.skip{background:var(--isl-well);color:var(--isl-fg)}
 .srcgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
 .srcgrid button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:16px;border-radius:var(--r);background:var(--tile);text-align:left;min-height:132px}
@@ -3842,7 +3851,7 @@ body.search-open .wkbar,html.kb .wkbar{display:none}
 .logbar{display:flex;align-items:center;gap:var(--sp-2);height:var(--lbar);box-sizing:border-box;padding:0 0 12px;
   border-bottom:1px solid var(--line)}
 .logbar .btn{margin-left:auto;flex:0 0 auto;white-space:nowrap;min-height:var(--tap);padding:0 12px}
-.logbar .iconbtn{flex:none;width:var(--tap);height:var(--tap)}
+.logbar .iconbtn{flex:none;width:var(--tap);height:var(--tap);border-radius:var(--r-sm)}
 /* The totals bar is one line at every width and every reading: nothing in it
    wraps, and the clock keeps room for 1:00:00 (below), so the sets and
    stimulus beside it never step sideways (nor the bar grow a line on an SE). */
@@ -4041,6 +4050,7 @@ textarea{resize:vertical;min-height:76px}
 .rcing .grow{min-width:0;display:flex;flex-direction:column}
 .rcing .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .rcing input{width:84px;flex:none;text-align:right}
+.rcing>.iconbtn,#rc_ph .k-row>.iconbtn{width:var(--tap);height:var(--tap);flex:none}
 .rcsum{display:flex;flex-direction:column;gap:var(--sp-1)}
 /* The diary as meals (dayItems): a card per meal with food in it, the empty
    ones as one row of buttons. A held entry lifts and follows the finger; the
@@ -4821,6 +4831,11 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 .k-tgroup+*{margin-top:0!important}
 .k-body{display:flex;flex-direction:column;gap:var(--sp-6);flex:1 1 auto}
 .k-stack{display:flex;flex-direction:column;gap:var(--sp-3)}
+/* What to do with the program (screen-finish.js finProgAnswers): each answer with its line close under it, the answers apart. */
+.finans{display:flex;flex-direction:column;gap:var(--sp-5)}
+.finans>.k-stack{gap:var(--sp-2)}
+.finans p{margin:0}
+.card>.finans{padding-top:var(--sp-3)}
 /* uiBlocks: the one space between a tab's blocks; a block's own outer margins stop at its edge */
 .k-blocks{display:flex;flex-direction:column;gap:var(--sp-6)}
 .k-blk{min-width:0}
@@ -5015,16 +5030,25 @@ button.k-tl:active{background:var(--tile-2)}
    and sheets (the plain uiSeg) are not touched.
    Each sport has its own, brighter hue (Ivan, 21 Dec: «кольори саме функцій повинні бути яскравіші… байк… зелений,
    як в Garmin», then «Running Red, напевно. Swimming Blue, давай»). Two of them sit close to a judging colour for
-   colour-blind eyes, by Ivan's decision: Bike's green near --ok, Run's crimson near --bad (it leans to pink,
-   #FF4D79 against --bad #FF6B6B, so the two are not the same red). They mark a mode only, never a state. Gym is the
-   Sport area's purple (--acc-train) and Other a magenta; nothing orange (--warn). Food's modes wear one stronger
+   colour-blind eyes, by Ivan's decision: Bike's green near --ok, Run's crimson near --bad. Moved apart on 22 Dec, when
+   the hues went from the switch onto each sport's data: Bike fresher (away from --ok's blue-green), Run pinker. Distance
+   in OKLab ×100, normal / deuteranopia / protanopia: Bike–ok 12.5 / 12.1 / 12.4 dark (was 8 / 7 / 7), 10 / 8.6 / 8.8
+   light (7 / 7 / 7); Run–bad 8.9 / 6.1 / 9.7 dark (6 / 7 / 4), 12.3 / 8.7 / 5.3 light (11 / 4 / 9). Not far enough to
+   tell by colour alone, so a verdict always keeps its word or icon. They mark a sport, never a state. Gym is the
+   Sport area's purple (--acc-train) and Other a neutral grey. The other
+   sports wear their family's hue (Ivan, 22 Dec, of the picture: «Кольори, види спорту, окей, мені подобається, як ти
+   розділив це все… ти все гарно розділив по кольорах»): on foot and mountains brown, snow ice, on water teal, ball and
+   racket games yellow, body and calm rose, martial arts magenta. Against the verdicts, the same three eyes: yellow–warn
+   14 / 13 / 15 dark, 8 / 4 / 7 light; brown–warn 14 / 13 / 14 and 12 / 11 / 12; brown–bad 13 / 6 / 3 and 10 / 7 / 4;
+   teal–ok 8 / 8 / 7 and 6 / 6 / 5: close for some eyes, so a hue never stands without its name or icon. Food's modes wear one stronger
    Food hue, Analytics' Overall its area hue. Each hue holds 4.5:1 on the page and a card, and the name on its pill
    keeps 11:1 or more (dark) / 16:1 (light) — test/seg.test.js. */
-:root{--mode-bike:#5DD16A; --mode-run:#FF4D79; --mode-swim:#4D9DFF; --mode-other:#E072D6; --mode-food:#5CC8F2}
+:root{--mode-gym:var(--acc-train); --mode-bike:#6DDC49; --mode-run:#FC3977; --mode-swim:#4D9DFF; --mode-other:var(--fg-2);
+  --mode-foot:#BC8459; --mode-snow:#B9E7F3; --mode-water:#2CB3B3; --mode-ball:#EBE968; --mode-mind:#E6AFE0; --mode-martial:#D451DD; --mode-food:#5CC8F2}
 @media (prefers-color-scheme:light){
-  :root:not([data-theme="dark"]){--mode-bike:#2A7F36; --mode-run:#C4163F; --mode-swim:#1D5FCC; --mode-other:#9E2896; --mode-food:#156E94}
+  :root:not([data-theme="dark"]){--mode-bike:#1C7F02; --mode-run:#C7004F; --mode-swim:#1D5FCC; --mode-foot:#5F371B; --mode-snow:#295269; --mode-water:#067272; --mode-ball:#6D7201; --mode-mind:#925185; --mode-martial:#9C17A6; --mode-food:#156E94}
 }
-:root[data-theme="light"]{--mode-bike:#2A7F36; --mode-run:#C4163F; --mode-swim:#1D5FCC; --mode-other:#9E2896; --mode-food:#156E94}
+:root[data-theme="light"]{--mode-bike:#1C7F02; --mode-run:#C7004F; --mode-swim:#1D5FCC; --mode-foot:#5F371B; --mode-snow:#295269; --mode-water:#067272; --mode-ball:#6D7201; --mode-mind:#925185; --mode-martial:#9C17A6; --mode-food:#156E94}
 :root[data-pal="sport"]{--mode-food:var(--acc-food)}
 .k-segbar{--mh:var(--acc)}
 /* Even gaps (Ivan, 22 Dec: «відстань… дуже різні всюди, вони не однорідні»): equal-width items put a short name far
@@ -5033,11 +5057,26 @@ button.k-tl:active{background:var(--tile-2)}
 .k-segbar .k-segrow{grid-auto-columns:auto;justify-content:stretch;gap:0}
 .k-segbar .k-segrow>button{min-width:var(--tap);padding:0 calc(var(--sp-5)/2)}
 .k-segbar .k-segpill{position:absolute;top:0;bottom:0;left:0;width:100%}
-.k-segbar :is(.k-segrow[data-cur="gym"],button[data-v="gym"]){--mh:var(--acc-train)}
-.k-segbar :is(.k-segrow[data-cur="bike"],button[data-v="bike"]){--mh:var(--mode-bike)}
-.k-segbar :is(.k-segrow[data-cur="run"],button[data-v="run"]){--mh:var(--mode-run)}
-.k-segbar :is(.k-segrow[data-cur="swim"],button[data-v="swim"]){--mh:var(--mode-swim)}
-.k-segbar :is(.k-segrow[data-cur="other"],button[data-v="other"]){--mh:var(--mode-other)}
+:is([data-sport="gym"],.k-segbar .k-segrow[data-cur="gym"],.k-segbar button[data-v="gym"]){--sport:var(--mode-gym);--mh:var(--sport)}
+:is([data-sport="bike"],.k-segbar .k-segrow[data-cur="bike"],.k-segbar button[data-v="bike"]){--sport:var(--mode-bike);--mh:var(--sport)}
+:is([data-sport="run"],.k-segbar .k-segrow[data-cur="run"],.k-segbar button[data-v="run"]){--sport:var(--mode-run);--mh:var(--sport)}
+:is([data-sport="swim"],.k-segbar .k-segrow[data-cur="swim"],.k-segbar button[data-v="swim"]){--sport:var(--mode-swim);--mh:var(--sport)}
+:is([data-sport="foot"],.k-segbar .k-segrow:is([data-cur="hike"],[data-cur="walk"],[data-cur="climb"]),.k-segbar button:is([data-v="hike"],[data-v="walk"],[data-v="climb"])){--sport:var(--mode-foot);--mh:var(--sport)}
+:is([data-sport="snow"],.k-segbar .k-segrow:is([data-cur="snow"],[data-cur="xcski"]),.k-segbar button:is([data-v="snow"],[data-v="xcski"])){--sport:var(--mode-snow);--mh:var(--sport)}
+:is([data-sport="water"],.k-segbar .k-segrow:is([data-cur="kayak"],[data-cur="canoe"],[data-cur="sup"],[data-cur="row"]),.k-segbar button:is([data-v="kayak"],[data-v="canoe"],[data-v="sup"],[data-v="row"])){--sport:var(--mode-water);--mh:var(--sport)}
+:is([data-sport="ball"],.k-segbar .k-segrow:is([data-cur="padel"],[data-cur="tennis"],[data-cur="squash"],[data-cur="badminton"],[data-cur="tabletennis"],[data-cur="pickleball"],[data-cur="football"],[data-cur="basketball"],[data-cur="volleyball"]),.k-segbar button:is([data-v="padel"],[data-v="tennis"],[data-v="squash"],[data-v="badminton"],[data-v="tabletennis"],[data-v="pickleball"],[data-v="football"],[data-v="basketball"],[data-v="volleyball"])){--sport:var(--mode-ball);--mh:var(--sport)}
+:is([data-sport="mind"],.k-segbar .k-segrow:is([data-cur="yoga"],[data-cur="pilates"],[data-cur="meditate"]),.k-segbar button:is([data-v="yoga"],[data-v="pilates"],[data-v="meditate"])){--sport:var(--mode-mind);--mh:var(--sport)}
+:is([data-sport="martial"],.k-segbar .k-segrow:is([data-cur="martial"]),.k-segbar button:is([data-v="martial"])){--sport:var(--mode-martial);--mh:var(--sport)}
+/* One sport's own screens and data (ui/sport-hue.js, the one way in; the rows above are the one map). Classic keeps the
+   look it had. --sport-soft is the quiet step for a fill where several sports stand together. */
+[data-sport]{--sport-soft:color-mix(in srgb,var(--sport) 18%,var(--tile))}
+.sportin{display:contents}
+:root:not([data-pal="classic"]) .sportin{--hi:var(--sport);--acc:var(--sport);
+  --zone-1:color-mix(in srgb,var(--sport) 26%,transparent);--zone-2:color-mix(in srgb,var(--sport) 50%,transparent)}
+:root:not([data-pal="classic"]) .sportin:not([data-sport="other"]) :is(.k-tvalue,.smoclock,.actgrid>:first-child b){color:var(--sport)}
+:root:not([data-pal="classic"]) .actic[data-sport]:not([data-sport="other"]){background:var(--sport-soft)}
+:root:not([data-pal="classic"]) .k-ic[data-sport]:not([data-sport="other"]){background:var(--sport-soft);color:var(--sport)}
+:is([data-sport="other"],.k-segbar .k-segrow[data-cur="other"],.k-segbar button[data-v="other"]){--sport:var(--mode-other);--mh:var(--sport)}
 .k-segbar :is(.k-segrow:is([data-cur="log"],[data-cur="strategy"],[data-cur="recipes"]),button:is([data-v="log"],[data-v="strategy"],[data-v="recipes"])){--mh:var(--mode-food)}
 .k-segbar :is(.k-segrow[data-cur="all"],button[data-v="all"]){--mh:var(--acc-stats)}
 :root:not([data-pal="classic"]) .k-segbar .k-segrow>button{color:var(--fg-2)}
@@ -5118,14 +5157,180 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .ht-tile.ht-lift.calm{opacity:.55;box-shadow:none}
 @media (prefers-reduced-motion:reduce){.ht-drag .ht-tile:not(.ht-lift),.ht-tile.ht-lift{transition:none}}
 .hfold{margin-top:var(--sp-3)}
+/* ---------- the first run (ui/screen-onboard-start.js), Ivan's A2 of 22 Dec ---------- */
+.fs{--h:var(--acc-train);--ink:#0A0A0B;--deep:oklch(from var(--h) .44 .10 h);display:flex;flex-direction:column;gap:var(--sp-3)}
+:root[data-theme="light"] .fs{--ink:#fff;--deep:oklch(from var(--h) .86 .07 h)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .fs{--ink:#fff;--deep:oklch(from var(--h) .86 .07 h)}}
+.fs .h-train{--h:var(--acc-train)}.fs .h-food{--h:var(--acc-food)}.fs .h-health{--h:var(--acc-health)}.fs .h-stats{--h:var(--acc-stats)}
+/* read off the live page (#view), never off the page that is still sliding out: with it the page come back to was
+   shorter for those frames and its scroll was put back short */
+body:has(:where(#view) .obn.fs) main{padding-bottom:calc(8px + var(--safe-b))}
+body:has(:where(#view) .fs-done) #tabbar,body:has(:where(#view) .fs-in) #tabbar{display:none}
+.fs-hit{position:absolute;inset:0;width:100%;border-radius:inherit;background:none}
+.fs-card .fs-cap,.fs-card .fs-body{pointer-events:none}.fs-card .fs-cap button{pointer-events:auto}
+.obn.fs{--fh:calc(100dvh - max(8px,var(--topfree)) - var(--safe-b) - 8px);min-height:var(--fh)}
+.fs-h1{margin:0;font-size:28px;line-height:1.15;letter-spacing:-.02em;font-weight:700}
+.fs-big{margin:0;font-size:34px;line-height:1.08;letter-spacing:-.025em;font-weight:700;text-wrap:balance}
+.fs-sub{margin:-4px 0 0;color:var(--fg-2);font-size:15px;line-height:1.4}
+.k-btn.fs-go{background:var(--h);color:var(--ink);min-height:56px;border-radius:16px;font-size:17px;font-weight:700;width:100%}
+.fs-go svg{fill:currentColor}
+.fs-fig{display:block}.fs-fig image{filter:brightness(1.35) contrast(1.02)}
+.fs-wt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fs-wt b{font-size:16px;line-height:1.2;font-weight:700}
+.fs-wt small,.fs-rt small{font-size:13px;line-height:1.3;color:var(--fg-2)}
+.fs-wic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;color:var(--h);background:color-mix(in srgb,var(--h) 24%,transparent);flex:none}
+.fs-foot{margin-top:auto;display:flex;flex-direction:column;align-items:center}
+.fs-stick{position:sticky;bottom:0;padding:10px 0 var(--safe-b);background:linear-gradient(180deg,transparent,var(--bg) 22%);z-index:3}
+.fs-note{margin:8px 0 0;font-size:14px;line-height:1.35;color:var(--fg-2);text-align:center;text-wrap:balance}
+/* the first screen */
+.fs-home{gap:10px}
+.fs-top{display:flex;align-items:center;gap:10px;min-height:44px}
+.fs-top img{border-radius:9px;display:block}
+.fs-mark{font-family:var(--font-brand);font-weight:800;font-size:15px;letter-spacing:.06em;flex:1}
+.k-btn.fs-sign{padding:0 0 0 var(--sp-4);color:var(--fg-2);font-size:15px;flex:none}
+.fs-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fs-sex{display:flex;gap:4px;flex:none;padding:4px;border-radius:16px;background:var(--tile)}
+.fs-sex button{display:block;width:48px;height:48px;border-radius:12px;padding:3px 0 0;overflow:hidden;background:none}
+.fs-sex .fs-fig{height:104px;width:auto;margin:0 auto}
+.fs-sex button[aria-pressed="true"]{background:color-mix(in srgb,var(--h) 55%,var(--tile))}
+.fs-sex button[aria-pressed="false"] .fs-fig{opacity:.62}
+.fs-set{display:flex;gap:8px}
+.fs-place{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 14px;border-radius:14px;font:inherit;font-size:15px;font-weight:600;color:var(--fg);background:var(--tile);white-space:nowrap}
+.fs-time{flex:1;display:flex;align-items:center;border-radius:14px;background:var(--tile);min-width:0}
+.fs-time button{flex:1;min-width:44px;min-height:44px;border-radius:14px;font:inherit;font-size:15px;font-weight:600;color:var(--fg-2);background:none;font-variant-numeric:tabular-nums}
+.fs-time button[aria-pressed="true"]{background:color-mix(in srgb,var(--h) 40%,var(--tile));color:var(--fg)}
+.fs-time span{padding:0 12px 0 6px;font-size:13px;color:var(--fg-2)}
+.fs-cards,.fs-quiet{display:flex;overflow-x:auto;overflow-y:hidden;margin:0 -18px;padding:0 18px;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.fs-cards::-webkit-scrollbar,.fs-quiet::-webkit-scrollbar{display:none}
+.fs-cards{flex:1;gap:12px;scroll-snap-type:x mandatory;scroll-padding:0 18px;min-height:clamp(290px,calc(var(--fh) - 440px),480px)}
+.fs-card{position:relative;flex:0 0 calc(100% - 44px);scroll-snap-align:start;overflow:hidden;border-radius:28px;padding:16px 18px 18px;display:flex;flex-direction:column;justify-content:space-between;font:inherit;text-align:left;color:var(--fg);
+  background:radial-gradient(86% 60% at 66% 32%,color-mix(in srgb,var(--h) 62%,var(--tile)),transparent 100%),linear-gradient(180deg,color-mix(in srgb,var(--h) 26%,var(--tile)),color-mix(in srgb,var(--h) 8%,var(--tile)))}
+.fs-card.all{justify-content:flex-end;gap:6px;flex-basis:62%}.fs-card.all small{font-size:15px;color:var(--fg-2)}
+.fs-body{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.fs-body .fs-fig{position:absolute;right:-14px;top:14px;height:136%;width:auto}
+.fs-body::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 34%,color-mix(in srgb,var(--tile) 84%,transparent) 54%,var(--tile) 70%)}
+.fs-card:has(.fs-pair) .fs-body{top:44px}
+.fs-body .fs-pair .fs-fig{height:100%;top:20px;right:-30px}.fs-body .fs-pair .fs-fig:first-child{right:50px}
+.fs-days{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.fs-days small{font-size:14px;line-height:1.25;color:var(--fg);padding-left:2px}
+.fs-pm{display:flex;align-items:center;gap:8px}
+.fs-pm button{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;color:var(--fg);background:color-mix(in srgb,var(--fg) 18%,transparent)}
+.fs-pm button:disabled{opacity:.35}
+.fs-n{font-family:var(--font-brand);font-size:46px;line-height:1;font-weight:700;min-width:46px;text-align:center}
+.fs-cap{position:relative;display:flex;flex-direction:column;gap:3px;text-align:left}
+.fs-t{margin:0;font-size:30px;line-height:1.06;letter-spacing:-.02em;font-weight:700;color:var(--fg);text-wrap:balance}
+.fs-cap .fs-t{font-size:24px;max-width:56%}
+.fs-cap small{margin:0;font-size:15px;line-height:1.35;color:var(--fg)}
+.fs-spl{font-weight:600}
+.fs-say{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:14px;line-height:1.3;color:var(--fg)}
+.fs-say>span{flex:1;min-width:0}
+.fs-say button{flex:none;min-height:44px;padding:0 14px;border-radius:13px;font:inherit;font-size:14px;font-weight:700;color:var(--ink);background:var(--h)}
+.fs-week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:8px;width:100%}
+.fs-week i{font-style:normal;display:flex;flex-direction:column;align-items:center;gap:3px}
+.fs-week b{display:grid;place-items:center;width:100%;height:30px;border-radius:9px;font-size:14px;font-weight:700;background:color-mix(in srgb,var(--fg) 9%,transparent);color:var(--fg)}
+.fs-week i.on b{background:color-mix(in srgb,var(--h) 34%,var(--bg))}
+.fs-week i.now b{background:var(--h);color:var(--ink)}
+.fs-cap .fs-week small{font-size:12px;line-height:1.2;color:var(--fg-2)}
+.fs-empty{display:flex;align-items:center;gap:14px;min-height:62px;padding:8px 14px 8px 12px;border-radius:20px;font:inherit;text-align:left;color:var(--fg);background:var(--tile)}
+.fs-empty .fs-wt{flex:1}.fs-empty>svg{color:var(--fg-2);flex:none}
+.fs-ei{display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:color-mix(in srgb,var(--h) 24%,transparent);color:var(--h);flex:none}
+.fs-quiet{gap:8px;flex:none}
+.fs-quiet button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:13px;font:inherit;font-size:14px;font-weight:600;color:var(--fg-2);background:color-mix(in srgb,var(--fg) 6%,transparent);white-space:nowrap}
+.fs-legal{display:flex;align-items:center;justify-content:center;margin:-8px 0 -10px;font-size:12px;color:var(--fg-2)}
+.fs-legal a{color:var(--fg-2);text-decoration:underline;text-underline-offset:3px;min-height:44px;min-width:44px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center}
+/* a question, a step */
+.fs-qh{display:flex;align-items:center;gap:10px;min-height:44px}
+.fs-back{display:grid;place-items:center;width:44px;height:44px;margin-left:-10px;border-radius:12px;color:var(--fg);background:none}
+.fs-prog{flex:1;display:flex;gap:5px}
+.fs-prog i{flex:1;height:6px;border-radius:3px;background:var(--ctl)}.fs-prog i.on{background:var(--h)}
+.fs-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.fs-way{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;text-align:left;padding:14px;border-radius:20px;font:inherit;color:var(--fg);min-width:0;min-height:clamp(108px,calc((var(--fh) - 240px)/3),172px);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--h) 34%,var(--tile)),color-mix(in srgb,var(--h) 11%,var(--tile)))}
+.fs-way[aria-pressed="true"]{background:color-mix(in srgb,var(--h) 44%,var(--tile))}
+.fs-way .fs-wic{color:var(--fg);background:color-mix(in srgb,var(--fg) 14%,transparent)}
+.fs-way .fs-wt small{color:var(--fg)}
+.fs-list{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.fs-row{display:flex;align-items:center;gap:14px;min-height:clamp(64px,calc((var(--fh) - 232px)/5),96px);padding:8px 14px;border-radius:18px;text-align:left;font:inherit;color:var(--fg);background:var(--tile)}
+.fs-row.adv{background:linear-gradient(110deg,color-mix(in srgb,var(--h) 26%,var(--tile)),color-mix(in srgb,var(--h) 9%,var(--tile)))}
+.fs-row[aria-pressed="true"]{background:color-mix(in srgb,var(--h) 34%,var(--tile))}
+.fs-num{font-family:var(--font-brand);font-size:30px;font-weight:700;width:40px;text-align:center;color:var(--h)}
+.fs-row[aria-pressed="true"] .fs-num{color:var(--fg)}
+.fs-rt{display:flex;flex-direction:column;gap:7px;min-width:0;flex:1;font-size:16px;font-weight:600;line-height:1.2}
+.fs-rt small{font-weight:400;display:block}.fs-rt small::first-letter{text-transform:uppercase}
+.fs-rt>span:first-child{display:flex;align-items:center;gap:8px}
+.fs-rt em{font-style:normal;font-size:12px;font-weight:600;color:var(--fg);padding:3px 8px;border-radius:7px;background:color-mix(in srgb,var(--h) 16%,transparent)}
+.fs-dots{display:flex;gap:5px}.fs-dots i{flex:0 0 22px;height:10px;border-radius:4px;background:color-mix(in srgb,var(--fg) 13%,transparent)}.fs-dots i.on{background:var(--h)}
+/* how the plan is run */
+.fs-mini{position:relative;overflow:hidden;display:flex;align-items:flex-end;min-height:clamp(150px,calc(var(--fh) - 560px),250px);margin:-60px -18px 0;padding:60px 18px 14px;z-index:-1;background:radial-gradient(60% 80% at 74% 50%,color-mix(in srgb,var(--h) 48%,transparent),transparent)}
+.fs-mini>span{position:absolute;right:18px;top:52px;height:210%;display:flex}.fs-mini .fs-fig{height:100%;width:auto}.fs-mini .fs-pair{display:flex;height:100%}
+.fs-mini::after{content:"";position:absolute;inset:auto 0 0;height:44px;background:linear-gradient(180deg,transparent,var(--bg))}
+.fs-mini>div{position:relative;z-index:1;max-width:52%}.fs-mini p{margin:4px 0 0;font-size:15px;line-height:1.35;color:var(--fg-2)}
+.fs-mini+.fs-sub{margin:0}
+.fs-sw{--art:52px;position:relative;border-radius:22px;background:var(--tile)}
+.fs-sw>button:first-child{display:flex;flex-direction:column;gap:8px;width:100%;padding:16px;border-radius:22px;font:inherit;text-align:left;color:var(--fg);background:none}
+.fs-sw.on{background:linear-gradient(160deg,color-mix(in srgb,var(--h) 30%,var(--tile)),color-mix(in srgb,var(--h) 10%,var(--tile)))}
+.fs-sw small{font-size:15px;line-height:1.4;color:var(--fg-2)}
+.fs-st{display:flex;align-items:center;gap:10px}.fs-st b{font-size:19px;line-height:1.2}
+.fs-tk{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:color-mix(in srgb,var(--fg) 16%,transparent)}
+.fs-sw.on .fs-tk{background:var(--h);color:var(--ink)}
+.fs-sw>.k-info{position:absolute;right:4px;margin:0;top:calc(var(--art) + 16px)}
+.fs-bars,.fs-minis{display:flex;align-items:flex-end;gap:6px;height:var(--art)}
+.fs-bars i{flex:1;border-radius:7px;background:color-mix(in srgb,var(--fg) 18%,transparent)}
+.fs-sw.on .fs-bars i{background:var(--h)}.fs-sw.on .fs-bars i.lt{background:color-mix(in srgb,var(--h) 42%,var(--tile))}
+.fs-minis{align-items:center}.fs-minis i{height:26px;flex:1;border-radius:7px;background:color-mix(in srgb,var(--fg) 18%,transparent)}.fs-minis i:first-child{flex:5;height:40px}
+.fs-minis em{flex:none;font-style:normal;min-width:6px;font-size:12px;color:var(--fg-2)}
+.fs-sw.on .fs-minis i{background:var(--h)}
+.fs-q .fs-foot .k-btn{width:100%}
+.fs-gap{margin:0;font-size:14px;line-height:1.4;color:var(--fg)}.fs-gap:empty{display:none}
+.fs-grid .wide{grid-column:1/-1;min-height:0}
+/* the food goal: two tiles and a wide one */
+.fs-goals{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.32fr 1fr;gap:10px;flex:1;max-height:540px;margin-top:6px}
+.fs-goal{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;min-height:150px;padding:14px;border-radius:26px;font:inherit;text-align:left;color:var(--fg);background:linear-gradient(180deg,color-mix(in srgb,var(--h) 48%,var(--tile)),color-mix(in srgb,var(--h) 14%,var(--tile)))}
+.fs-goal[aria-pressed="true"]{background:linear-gradient(180deg,color-mix(in srgb,var(--h) 82%,var(--tile)),color-mix(in srgb,var(--h) 34%,var(--tile)))}
+.fs-gi{position:absolute;left:0;top:4px;width:100%;height:auto;-webkit-mask-image:linear-gradient(180deg,#000 70%,transparent 97%);mask-image:linear-gradient(180deg,#000 70%,transparent 97%)}
+.fs-goal .side{left:-27.2%;width:154.4%;max-width:none;-webkit-mask-image:linear-gradient(180deg,#000 88%,transparent 100%);mask-image:linear-gradient(180deg,#000 88%,transparent 100%)}   /* the squat: her bar runs out of the tile on both sides, so the picture is wider than it */
+@media (max-height:700px){.fs-goal .side{left:-21%;width:142%}}
+.fs-goal::after{content:"";position:absolute;inset:50% 0 0;background:linear-gradient(20deg,color-mix(in srgb,var(--h) 16%,var(--tile)) 34%,transparent 62%)}
+.fs-goal .fs-wt{position:relative;z-index:1}.fs-goal .fs-wt b{font-size:21px;line-height:1.1;letter-spacing:-.02em}.fs-goal .fs-wt small{font-size:14px;line-height:1.35;color:var(--fg)}
+.fs-goal:not(.g-recomp) .fs-wt small{min-height:2.7em}
+.fs-goal.g-recomp{grid-column:1/-1;justify-content:center}.fs-goal.g-recomp::after{display:none}
+.fs-goal.g-recomp .fs-wt{width:56%}.fs-goal.g-recomp .fs-wt b{font-size:24px;margin-bottom:6px}
+.fs-goal.g-recomp .fs-gi{left:auto;right:-14px;top:8px;width:54%;-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent 86%);mask-image:linear-gradient(180deg,#000 62%,transparent 86%)}
+/* older pieces standing in the first run: the kit's one gap under a title, 44 px to tap */
+.fs>.k-tgroup{margin-bottom:5px}.fs .btn.sm{min-height:var(--tap)}.fs .obn-sechead{margin-top:var(--sp-3)}
+.obn.fs-in{min-height:0}
+@media (max-width:380px){.fs-goal .fs-wt b{font-size:19px}.fs-goal.g-recomp .fs-wt b{font-size:21px}}
+@media (max-width:340px){.fs-goal:not(.g-recomp) .fs-gi{left:11%;width:78%}.fs-goal:not(.g-recomp) .side{left:-1%;width:102%}.fs-goal:not(.g-recomp) .fs-wt small{min-height:4.05em}.fs-goal.g-recomp .fs-wt b{font-size:18px}}
+/* an empty workout */
+.fs-blank{padding-top:14px}.fs-blank .fs-sub{margin:0;font-size:16px}
+.fs-qt{margin:14px 0 -2px;font-size:14px;font-weight:600;color:var(--fg-2)}
+.fs-picks{display:flex;flex-direction:column;border-radius:18px;background:var(--tile);overflow:hidden}
+.fs-picks button{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 16px 8px 10px;font:inherit;font-size:15px;line-height:1.25;font-weight:500;text-align:left;color:var(--fg);background:none}
+.fs-picks button>:first-child{flex:none}.fs-picks button>svg:last-child{margin-left:auto;color:var(--fg-2);flex:none}
+.fs-blank .k-btn.ghost{color:var(--fg-2)}
+/* the first workout saved */
+.fs-done{text-align:center}
+.fs-dfigs{display:flex;justify-content:center;gap:18px;margin:calc(-1*max(8px,var(--topfree))) -18px 0;padding:calc(20px + var(--topfree)) 0 0;background:radial-gradient(60% 46% at 50% 54%,color-mix(in srgb,var(--h) 55%,transparent),transparent)}
+.fs-dfigs .fs-fig{height:clamp(170px,calc(var(--fh) - 512px),310px);width:auto}.fs-dfigs .fs-pair{display:flex;gap:18px}
+.fs-stats{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.fs-stats div{display:flex;flex-direction:column;gap:3px;padding:14px 4px;border-radius:18px;background:var(--tile)}
+.fs-stats b{font-family:var(--font-brand);font-size:22px;font-weight:700;color:var(--h)}.fs-stats span{font-size:13px;color:var(--fg-2)}
+.fs-keep{display:flex;align-items:flex-start;gap:12px;margin-top:auto;text-align:left;padding:14px;border-radius:20px;background:linear-gradient(160deg,color-mix(in srgb,var(--h) 34%,var(--tile)),color-mix(in srgb,var(--h) 12%,var(--tile)))}
+.fs-keep>div{flex:1;min-width:0}.fs-keep b{font-size:17px;line-height:1.25}.fs-keep p{margin:4px 0 0;font-size:14px;line-height:1.4;color:var(--fg)}
+.fs-keep+.fs-foot{margin-top:0}.fs-acts{gap:8px}.fs-acts .k-btn{width:100%;min-height:52px;border-radius:16px}
+/* short phones (SE) */
+@media (max-height:700px){
+  .fs{gap:10px}.fs-h1{font-size:24px}.fs-n{font-size:38px}.fs-t{font-size:26px}.fs-cap .fs-t{font-size:21px}.fs-cap small{font-size:14px}.fs-week b{height:26px}
+  .fs-home .fs-cards{min-height:330px}.fs-mini{min-height:120px}.fs-sw{--art:36px}.fs-sw>button:first-child{padding:12px 14px}
+}
 /* The new first run (ui/screen-onboard-new.js, T37 concept, behind ST.settings.obNew). Kit tokens and gaps only.
    obn-pick, obn-fold, obn-step and obn-days are proposed to the Design Director as kit primitives. */
 .obn .k-label,.obn .k-sub{white-space:normal;overflow-wrap:anywhere}
 /* the old first run's step counter in the app bar is not this flow's: the frame draws its own */
-body:has(.obn) .appbar{display:none}
-body:has(.obn) main{padding-top:max(8px,var(--topfree))}
-html:has(.obn){--nav-h:0px}
-body:has(.obn){padding-bottom:0}
+body:has(:where(#view) .obn) .appbar{display:none}
+body:has(:where(#view) .obn) main{padding-top:max(8px,var(--topfree))}
+html:has(:where(#view) .obn){--nav-h:0px}
+body:has(:where(#view) .obn){padding-bottom:0}
 .obn .k-body>.k-tgroup{margin-bottom:calc(var(--sp-4) - var(--sp-6))}
 .obn .k-bar{justify-content:flex-end}
 .obn .k-bar>.obn-cta{flex:0 0 auto;width:56px;height:56px;padding:0;border-radius:28px;overflow:hidden;white-space:nowrap}
@@ -5594,6 +5799,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/sedit.js"></script>
 <script src="js/data/strings/share.js"></script>
 <script src="js/data/strings/smode.js"></script>
+<script src="js/data/strings/start.js"></script>
 <script src="js/data/strings/stats.js"></script>
 <script src="js/data/strings/supp.js"></script>
 <script src="js/data/strings/tabsc.js"></script>
@@ -5749,6 +5955,8 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/body-male.js"></script>
 <script src="js/data/body-female.js"></script>
 <script src="js/ui/charts.js"></script>
+<script src="js/data/body-plate.js"></script>
+<script src="js/ui/body-plate.js"></script>
 <script src="js/ui/body.js"></script>
 <script src="js/ui/icons.js"></script>
 <script src="js/ui/card-edit.js"></script>
@@ -5773,6 +5981,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-mbquick.js"></script>
 <script src="js/ui/screen-onboard.js"></script>
 <script src="js/ui/screen-onboard-new.js"></script>
+<script src="js/ui/screen-onboard-start.js"></script>
 <script src="js/ui/plan-sheet.js"></script>
 <script src="js/ui/plan-switch.js"></script>
 <script src="js/ui/plan-drag.js"></script>
@@ -5823,6 +6032,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-progimport.js"></script>
 <script src="js/ui/desktop.js"></script>
 <script src="js/ui/screen-health.js"></script>
+<script src="js/ui/sport-hue.js"></script>
 <script src="js/ui/screen-sport.js"></script>
 <script src="js/ui/sport-modes.js"></script>
 <script src="js/ui/breath.js"></script>

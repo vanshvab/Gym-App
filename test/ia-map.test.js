@@ -51,6 +51,7 @@ const SCREEN_OF={
   swapOver:'swap',statsDay:'stats',exTech:'ex',exHist:'ex',exNever:'ex','compete-share':'cpShare',
   'sheet:activity':'actSheet','sheet:sign in':'authSheet','sheet:check-in':'checkInSheet','sheet:enter code':'codeSheet',
   'sheet:coverage':'coverageSheet','sheet:delete account':'erase','sheet:goals':'goalsSheet','sheet:import files':'importFilesSheet',
+  drink:'recipe',   // a drink of one's own is the dish builder (22 Dec)
   'sheet:import':'importSheet','sheet:new food':'newFoodSheet','sheet:partial days':'partialDaysSheet','sheet:label camera':'scanSheet',
   'sheet:profile':'profileSheet','sheet:quick add':'quickAddSheet','sheet:scan':'scanSheet','sheet:stimulus':'stimSheet',
   'sheet:undo import':'undoImportSheet','sheet:discard draft':'mbDiscardSheet','sheet:gym and body':'gymSheet',
@@ -114,7 +115,12 @@ const SCREEN_OF={
   /* Priority muscles (Ivan, 22 Dec, variant 1): the same screen with three muscles ticked */
   planPrioOn:'planPrio',
   /* the check-in's end (Ivan, 22 Dec): the same route with done */
-  checkinDone:'checkin'
+  checkinDone:'checkin',
+  /* the first run (Ivan, 22 Dec, A2; ui/screen-onboard-start.js): its steps are one view, the empty workout is the
+     logger, and after the first saved workout two routes */
+  'fr-start':'viewOnboard','fr-start-low':'viewOnboard','fr-start-home':'viewOnboard','fr-goal':'viewOnboard','fr-days':'viewOnboard',
+  'fr-place':'viewOnboard','fr-own':'viewOnboard','fr-import':'viewOnboard','fr-auth':'viewOnboard','fr-tune':'viewOnboard',
+  'fr-food':'viewOnboard','fr-foodbody':'viewOnboard','fr-blank':'log','fr-done':'fsdone','fr-done-auth':'fsauth'
 };
 /* Routes ia.md places in the section of a tab rather than in the table of § 8: the section that names the route
    (in backticks) gives its tab. Read from ia.md, so a route the section stops naming loses its place. */

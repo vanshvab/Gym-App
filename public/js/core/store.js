@@ -211,9 +211,10 @@ function stMemoOf(name,rec,calc){
 }
 
 /* First run. Whoever already has a plan or a logged session is past it;
-   an import alone does not count, because it happens inside the flow. */
+   an import alone does not count, because it happens inside the flow.
+   first: the first workout logged here is still to come (ui/screen-onboard-start.js, fsFirst). */
 function onboard(){
-  if(!ST.onboard)ST.onboard={done:!!(ST.mesos.length||ST.sessions.some(s=>!s.hevy&&!s.imp)),auth:false,imp:false};
+  if(!ST.onboard){const done=!!(ST.mesos.length||ST.sessions.some(s=>!s.hevy&&!s.imp));ST.onboard={done:done,auth:false,imp:false,first:!done}}
   return ST.onboard;
 }
 
