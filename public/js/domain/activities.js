@@ -59,11 +59,14 @@ function addAct(a){
   acts().push(Object.assign({id:uid(),date:today(),source:'manual'},a));
   acts().sort((x,y)=>x.date<y.date?1:-1); save();
 }
+/* Every outside id a record is known by: its own and those of the sources joined to it (domain/act-merge.js). */
+const actExts=a=>[a&&a.ext].concat((a&&a.srcs||[]).map(x=>x&&x.ext)).filter(Boolean);
 /* An activity that came from a watch export is remembered as deleted, so the
    next, newer archive does not bring it back. */
 function rmAct(id){
   const a=acts().find(x=>x.id===id);
-  if(a&&a.ext){ST.extGone=ST.extGone||[];if(ST.extGone.indexOf(a.ext)<0)ST.extGone.push(a.ext)}
+  const exts=actExts(a);                 // every source it came from
+  if(exts.length){ST.extGone=ST.extGone||[];exts.forEach(x=>{if(ST.extGone.indexOf(x)<0)ST.extGone.push(x)})}
   /* And one typed by hand needs the ordinary tombstone: activities are a
      history (SYNC_HISTORY), so without it the next sync does not merely join
      the deleted one back — it puts it back on purpose. */

@@ -78,10 +78,11 @@ function loadZones(zonesSec,durMin,P,base){
    The median of those of the 24 months up to the date, from at least 5 such
    activities; fewer: null, and the person's maximum stands as before. An
    estimate, recomputed from history every time, never stored. Recorded by
-   this app over Bluetooth (source 'ble'): those zones are the app's own
-   maximum already (ble-session.js), so they never feed this and never use it. */
+   this app over Bluetooth (source 'ble') or read from a file's trace ('file'):
+   those zones are the app's own maximum already (ble-session.js,
+   import-rides.js), so they never feed this and never use it. */
 const LOAD_ZB={MIN:5,COVER:0.02,MIN_DUR:10,DAYS:730};
-const loadZbOwn=a=>!!a&&a.source!=='ble';
+const loadZbOwn=a=>!!a&&a.source!=='ble'&&a.source!=='file';
 function loadZoneBase(date){
   return stMemo('loadZoneBase',[date],function(){
     const all=stMemo('loadZoneBaseAll',[],function(){
