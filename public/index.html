@@ -1945,36 +1945,66 @@ body.search-open nav.tabbar{display:none}
 .addic,.favadd{transition:transform .1s}
 .iconbtn.sm{width:34px;height:34px}
 .iconbtn:disabled{opacity:.3}
-/* The Activity card, D1 (Ivan, 22 Dec: «я зробив би D1»; before it: «дуже багато кольорів… градієнтом… незрозумілі тіні»,
-   «чого ти використовуєш… іконки, якщо в нас гарні є»). One large number, one mannequin whole from head to soles, the days
-   as plain dates with a flat mark, and the sports under them to choose from. Black, white, greys and ONE colour at a time:
-   --sc, the hue of the sport shown (ui/sport-hue.js). No fills, no outlines, no gradients. It stands on the page itself. */
-.sorepick .k-chip{border-radius:var(--r-sm)}
-.tile.act{--mk:#C9C9D0;--off:#2C2C31;--act-t:#17171A;--act-t2:#1D1D21;--act-lift:1.35;background:none;padding:var(--sp-2) 0 0;gap:0;min-height:675px}   /* the same height for every period: what is under it never moves */
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .tile.act{--mk:#85858E;--off:#D3D3D9;--act-t:var(--pic-tile);--act-t2:var(--pic-tile);--act-lift:1}}
-:root[data-theme="light"] .tile.act{--mk:#85858E;--off:#D3D3D9;--act-t:var(--pic-tile);--act-t2:var(--pic-tile);--act-lift:1}
-.act>*{width:100%}
-.actper{display:flex;align-items:center;gap:clamp(8px,calc((100vw - 335px)*.3),20px)}
-.actper>button{flex:none;padding:0;height:44px;min-width:44px;font-size:16px;font-weight:600;color:var(--fg-3);white-space:nowrap;text-align:left}
-.actper>button[aria-pressed="true"]{color:var(--fg);font-weight:700}
-.actper .nav{margin-left:auto;display:flex;margin-right:-11px}
-.actper .nav button{width:44px;height:44px;display:grid;place-items:center;color:var(--fg)}
-.actper .nav button:disabled{opacity:.28}
-.acthero{position:relative;height:208px;container-type:inline-size}
-.actfig{position:absolute;right:0;top:0;width:min(50cqw,220px);height:208px;pointer-events:none}
-.actfig img{width:100%;height:100%;object-fit:contain;object-position:100% 100%;display:block}
-.actfig.tl{top:auto;bottom:0;width:min(48cqw,190px);height:auto;aspect-ratio:1;border-radius:28px;overflow:hidden;background:var(--act-t2)}
-.actfig .noimg{position:absolute;right:0;bottom:0;width:120px;height:120px}
-.actfig .noimg .k-ic{width:100%;height:100%;border-radius:24px} .actfig .noimg .k-ic>svg{width:56px;height:56px}
-.actbig{padding:0;position:absolute;z-index:1;left:0;top:2px;text-align:left;color:var(--fg)}
-.actbig b{display:block;font:800 min(24cqw,96px)/1 var(--font-brand);letter-spacing:-.045em;margin-left:-2px}
-.actbig span{display:block;max-width:52cqw;margin-top:6px;font-size:15px;line-height:19px;font-weight:500;color:var(--fg-2)}
-.actbig span strong{display:block;color:var(--fg);font-weight:700}
-.actstk{position:absolute;z-index:1;left:0;bottom:0;display:flex;align-items:baseline;gap:6px;font-size:15px;line-height:20px;font-weight:500;color:var(--fg-2)}
-.actstk b{display:block;font:800 20px/24px var(--font-brand);letter-spacing:-.03em;color:var(--fg)}
-.actstk span{white-space:nowrap}
-.actstk .k-info{margin:-11px -14px -11px -8px}
-.actcal{display:grid;grid-template-columns:repeat(7,1fr);margin-top:var(--sp-3);height:286px;align-content:start}
+/* Activity on Sport (ui/activity-block.js): four numbers and the days. The calendar is plain dates with a flat mark under a
+   day trained: --sc the gym, --mk another kind of movement. */
+/* its violet in every palette (Ivan, 22 Dec, of this calendar: «його теж зробити фіолетовим… а не синім») */
+.acb{align-items:stretch;--trday:var(--acc-train);--heat-1:#743ed8;--heat-2:#9364ff;--heat-3:#af98fd;--heat-4:#cfc5fe;--sc:var(--trday);--mk:#C9C9D0}
+.acbhead{margin:18px 0 12px}
+.acbhead b{font-size:var(--fs-md);font-weight:600}
+.acbhead b::first-letter{text-transform:uppercase}
+.acbstats{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--sp-3);margin-bottom:18px}
+.acbstats>div{flex:0 0 auto}
+.acbstats.x4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-4) var(--sp-3)}
+.acbstats.x4>div{min-width:0}
+.acbstats:not(.x4)>div>span{white-space:nowrap}
+.acbstats b{display:block;font-family:var(--font-brand);font-size:var(--fs-xl);font-weight:700;line-height:1.1}
+.acbstats>div>span{display:block;font-size:var(--fs-xs);color:var(--fg-3);margin-top:3px;line-height:1.25}
+.acbweek{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:150px}
+.acbweek.year{grid-template-columns:repeat(12,1fr);gap:5px}
+.acbweek>div{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.acbweek em{font-style:normal;font-size:var(--fs-xs);color:var(--fg-2);height:14px;line-height:14px}
+.acbweek .bar{flex:1;width:100%;max-width:30px;border-radius:8px;background:var(--zone-0);position:relative;display:flex;align-items:flex-end;overflow:hidden}
+.acbweek .bar i{display:block;width:100%;background:var(--trday);border-radius:8px}
+.acbweek .bar.mv{overflow:visible;outline:1.5px solid var(--fg-3);outline-offset:2px}
+.acbweek small{font-size:var(--fs-xs);color:var(--fg-3)}
+.acbweek .today small{color:var(--fg);font-weight:700}
+.acbweek .fut .bar{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.acbheat{display:flex;gap:6px}
+.acbheat .side{display:grid;grid-template-rows:14px repeat(7,1fr);gap:4px;font-size:var(--fs-xs);color:var(--fg-3)}
+.acbheat .side span{display:flex;align-items:center}
+.acbheat .main{flex:1;min-width:0}
+.acbheat .mos{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;height:14px;font-size:var(--fs-xs);color:var(--fg-3);margin-bottom:4px}
+.acbheat .mos span{white-space:nowrap;overflow:visible}
+.acbheat .cols{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
+.acbheat .cols>div{display:grid;grid-template-rows:repeat(7,1fr);gap:4px}
+.acbheat i,.acblegend .scale i{display:block;aspect-ratio:1;border-radius:4px;background:var(--zone-0)}
+/* Levels step evenly in lightness; the lightest keeps 3:1 against the card (WCAG 1.4.11). */
+.acbheat i.l1,.acblegend i.l1{background:var(--heat-1)}
+.acbheat i.l2,.acblegend i.l2{background:var(--heat-2)}
+.acbheat i.l3,.acblegend i.l3{background:var(--heat-3)}
+.acbheat i.l4,.acblegend i.l4{background:var(--heat-4)}
+.acbheat i{position:relative}
+.acbheat i.fut{background:radial-gradient(circle,color-mix(in srgb,var(--fg-3) 55%,transparent) 1.2px,transparent 1.7px)}
+/* Another activity is a ring, not a colour: a neutral ring on an empty day, a
+   ring cut out of the fill on a workout day. A shape reads on a 17 px cell and
+   in every kind of colour vision; today is a short bar under the cell, so the
+   two are never confused. */
+.acbheat i.mv{box-shadow:inset 0 0 0 1.5px var(--fg-3)}
+.acbheat i.mv:is(.l1,.l2,.l3,.l4){box-shadow:inset 0 0 0 2.5px var(--hc),inset 0 0 0 4px var(--tile)}
+.acbheat i.l1{--hc:var(--heat-1)} .acbheat i.l2{--hc:var(--heat-2)} .acbheat i.l3{--hc:var(--heat-3)} .acbheat i.l4{--hc:var(--heat-4)}
+.acbheat i.today::after{content:'';position:absolute;left:22%;right:22%;bottom:-3.5px;height:2px;border-radius:1px;background:var(--fg)}
+.acblegend{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:var(--sp-3);white-space:nowrap;margin-top:14px;font-size:var(--fs-xs);color:var(--fg-3)}
+.acblegend>span{display:inline-flex;align-items:center;gap:6px}
+.acblegend .scale i{width:14px;height:14px;aspect-ratio:auto;flex:none}
+.acblegend u{display:inline-block;width:14px;height:14px;border-radius:4px}
+.acblegend u.onk{background:var(--trday)} .acblegend u.mvk{background:var(--zone-0);box-shadow:inset 0 0 0 1.5px var(--fg-3)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .acb{--mk:#85858E;--heat-1:#9a73ff;--heat-2:#804ee8;--heat-3:#662bc7;--heat-4:#4d00a2}}
+:root[data-theme="light"] .acb{--mk:#85858E;--heat-1:#9a73ff;--heat-2:#804ee8;--heat-3:#662bc7;--heat-4:#4d00a2}
+.acbnav{display:flex;margin:-8px -10px -8px 0}
+.acbnav .iconbtn.sm{width:var(--tap);height:var(--tap);background:none}
+.acb:has(.actcal) .acblegend u{width:14px;height:4px;border-radius:2px;box-shadow:none}
+.acb:has(.actcal) .acblegend u.onk{background:var(--sc)} .acb:has(.actcal) .acblegend u.mvk{background:var(--mk)}
+.actcal{display:grid;grid-template-columns:repeat(7,1fr);align-content:start}
 .actcal .wd{font-size:12px;font-weight:600;color:var(--fg-3);text-align:center;height:22px}
 .actcal .day{height:44px;padding-top:7px;text-align:center;font-size:17px;line-height:20px;font-weight:500;color:var(--fg-3);font-variant-numeric:tabular-nums}
 .actcal .day.on{color:var(--fg);font-weight:700}
@@ -1983,40 +2013,39 @@ body.search-open nav.tabbar{display:none}
 .actcal em{font-style:normal}
 .actcal .m{display:flex;gap:3px;justify-content:center;margin-top:3px}
 .actcal .m i{width:14px;height:4px;border-radius:2px;background:var(--mk)} .actcal .m i+i,.actcal .m i:has(+i){width:9px}
-.act .m i.s,.act .bar i.s{background:var(--sc)}
-/* A week, thirteen weeks and a year: thin flat columns, the sport shown below, the others above it in grey. */
-.actcols{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin-top:var(--sp-3);height:286px;align-content:end}
-.actcols>*{display:block;min-width:0;padding:0;text-align:center;color:var(--fg)}
-.actcols .bar{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:214px}
-.actcols .bar b{font:800 16px/1 var(--font-brand);letter-spacing:-.04em;margin-bottom:5px}
-.actcols.many .bar b{font-size:13px}
-.actcols .bar i{width:10px;min-height:4px;border-radius:3px;background:var(--mk)}
-.actcols .bar i.z{height:4px;border-radius:2px;background:var(--off)}
-.actcols .d{display:block;padding-top:9px;font-size:17px;line-height:20px;font-weight:500;color:var(--fg-3)}
-.actcols .on .d,.actcols .today .d{color:var(--fg);font-weight:700}
-.actcols .today .d em{background:var(--fg);color:var(--bg);border-radius:7px;padding:2px 5px}
-.actcols em{font-style:normal}
-.actcols small{display:block;font-size:12px;line-height:18px;font-weight:600;color:var(--fg-3);white-space:nowrap}
-.actcols.many small{line-height:28px;text-transform:capitalize;font-size:clamp(11px,3.1vw,12px);letter-spacing:-.01em}
-.actcols .now small{color:var(--fg)}
-.actcols.wk13 small{width:0;overflow:visible}
-/* The sports: how many days each was; a tap shows only its days. Slides sideways when there are many (HSCROLL). */
-.actstrip{display:flex;gap:2px;margin-top:var(--sp-3);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none}
-.actstrip::-webkit-scrollbar{display:none}
-.actstrip>button{flex:none;width:70px;padding:0 0 4px;text-align:center;color:var(--fg-3)}
-.actstrip.five{justify-content:space-between;gap:0}
-.actstrip .p{display:block;position:relative;width:48px;height:48px;margin:0 auto;border-radius:14px;overflow:hidden;background:var(--act-t)}
-.actstrip .p .k-ic{position:absolute!important;inset:0;width:100%!important;height:100%!important;border-radius:0!important;background:var(--act-t2)!important}
-.actstrip .p .sp-img{filter:grayscale(1) brightness(var(--act-lift))}
-.actstrip [aria-pressed="true"] .p:not(.all) .sp-img{filter:brightness(var(--act-lift))}
-.actstrip .p.all{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:5px}
-.actstrip .p.all .k-ic{position:relative!important;aspect-ratio:1;border-radius:6px!important;height:auto!important}
-.actstrip .p.all.o1{grid-template-columns:1fr;padding:12px}
-.actstrip b{display:block;font:800 20px/1 var(--font-brand);letter-spacing:-.03em;margin-top:6px;color:var(--fg-2)}
-.actstrip .nm{display:block;font-size:12px;line-height:18px;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.actstrip u{display:block;width:22px;height:4px;border-radius:2px;margin:3px auto 0}
-.actstrip [aria-pressed="true"],.actstrip [aria-pressed="true"] b{color:var(--fg)}
-.actstrip [aria-pressed="true"] u{background:var(--sc)}
+.acb .m i.s{background:var(--sc)}
+/* The month and the year by sport, in Statistics (activityCard): one large number, one mannequin whole from head to soles, and
+   every sport with its days as a line. ONE colour at a time: --sc, the hue of the sport shown (ui/sport-hue.js). */
+.tile.act{--off:#2C2C31;--act-t:#26262B;--act-lift:1.35;gap:0;align-items:stretch}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .tile.act{--off:#DDDDE3;--act-t:var(--pic-tile);--act-lift:1}}
+:root[data-theme="light"] .tile.act{--off:#DDDDE3;--act-t:var(--pic-tile);--act-lift:1}
+.acthero{position:relative;height:248px;margin-top:var(--sp-3);container-type:inline-size}
+.actfig{position:absolute;right:0;bottom:0;width:min(54cqw,220px);height:200px;pointer-events:none}
+.actfig img{width:100%;height:100%;object-fit:contain;object-position:100% 100%;display:block}
+.actfig.tl{width:min(48cqw,176px);height:auto;aspect-ratio:1;border-radius:24px;overflow:hidden;background:var(--act-t)}
+.actfig .noimg{position:absolute;right:0;bottom:0;width:120px;height:120px}
+.actfig .noimg .k-ic{width:100%;height:100%;border-radius:24px} .actfig .noimg .k-ic>svg{width:56px;height:56px}
+.actnav{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;margin:0 -12px}
+.actnav b{font-size:var(--fs-md);font-weight:600} .actnav b::first-letter{text-transform:uppercase}
+.actnav button{width:var(--tap);height:var(--tap);display:grid;place-items:center;color:var(--fg)}
+.actnav button:disabled{opacity:.28}
+.actbig{position:absolute;z-index:1;left:0;bottom:34px;padding:0;text-align:left;color:var(--fg)}
+.actbig b{display:block;font:800 min(22cqw,80px)/1 var(--font-brand);letter-spacing:-.045em;margin-left:-2px}
+.actbig span{display:block;max-width:44cqw;margin-top:6px;font-size:15px;line-height:19px;font-weight:600}
+.acttime{position:absolute;z-index:1;left:0;bottom:8px;font-size:15px;line-height:20px;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.acsrows{display:flex;flex-direction:column;margin-top:var(--sp-3)}
+.acsrow{display:grid;grid-template-columns:48px minmax(0,1fr) auto;column-gap:var(--sp-3);row-gap:6px;align-items:center;padding:10px 0;text-align:left;color:var(--fg)}
+.acsrow .p{grid-row:1/3;position:relative;width:48px;height:48px;border-radius:14px;overflow:hidden;background:var(--act-t)}
+.acsrow .p .k-ic{position:absolute!important;inset:0;width:100%!important;height:100%!important;border-radius:0!important;background:var(--act-t)!important}
+.acsrow .p .sp-img{filter:grayscale(1) brightness(var(--act-lift))}
+.acsrow[aria-pressed="true"] .p .sp-img{filter:brightness(var(--act-lift))}
+.acsrow .nm{display:flex;align-items:baseline;gap:var(--sp-2);min-width:0}
+.acsrow .nm b{font-size:var(--fs-md);font-weight:600;min-width:0;overflow-wrap:break-word}
+.acsrow .nm small{font-size:var(--fs-sm);color:var(--fg-2);white-space:nowrap}
+.acsrow>b{font:800 20px/1 var(--font-brand);letter-spacing:-.03em}
+.acsrow .ln{grid-column:2/4;height:6px;border-radius:3px;background:var(--off);position:relative;overflow:hidden}
+.acsrow .ln::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--w);border-radius:3px;background:var(--fg-3)}
+.acsrow .ln.s::after{background:var(--sc)}
 .iconbtn.del{width:36px;height:36px;flex:0 0 auto;color:var(--fg-2)}
 .iconbtn.del:active{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
 .hist{margin-bottom:10px}
@@ -2834,6 +2863,7 @@ label.field>span,div.field>span{display:block;font-size:var(--fs-sm);color:var(-
 .hero .sorechk .row .k-btn{flex:1}
 .hero #sorechk .k-row{margin-top:var(--sp-2)}
 .sorepick{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);flex-wrap:wrap}
+.sorepick .k-chip{border-radius:var(--r-sm)}
 .sorerow{display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-3) 0}
 .soremain{display:flex;align-items:center;gap:var(--sp-3)}
 .soremus{flex:0 1 42%;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -6472,6 +6502,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/form-draft.js"></script>
 <script src="js/ui/workout-bar.js"></script>
 <script src="js/ui/screen-train.js"></script>
+<script src="js/ui/activity-block.js"></script>
 <script src="js/ui/screen-finish.js"></script>
 <script src="js/ui/screen-search.js"></script>
 <script src="js/ui/crew-look.js"></script>

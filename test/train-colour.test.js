@@ -5,7 +5,7 @@
 
    The claim, in the default palette, light and dark:
      - a trained day is its plain date in the text colour with a mark in the gym's hue: #A98BFF dark, #6A45D9 light, no fill;
-     - the date clears 4.5:1 and the mark 3:1 on the page they stand on (WCAG 2.x, worked out here from painted pixels);
+     - the date clears 4.5:1 and the mark 3:1 on the card they stand on (WCAG 2.x, worked out here from painted pixels);
      - a quiet day's date clears 4.5:1;
      - the Sport pill's name is the same violet; the year's columns too;
      - the body map keeps its violet (#8B5CF6) on the logger's exercise picture.
@@ -37,18 +37,18 @@ const BODY_MAP='#8B5CF6';
       must(await pg.evaluate(()=>!document.documentElement.getAttribute('data-pal')),'Slate, the default palette (no data-pal)');
       must(await P.value("TABS[0].id==='health'"),'the one design\'s bar');
       const gym=async()=>{await pg.evaluate(()=>viewSet('sport.scope','gym'));
-        await P.screen("viewSet('stats.scope','gym');TAB='prog';NAV=[];render();setActRange('m')",'.actcal .day.on[data-d="2026-12-07"]');await P.settled()};
+        await P.screen("TAB='train';NAV=[];render();setActRange('m')",'.actcal .day.on[data-d="2026-12-07"]');await P.settled()};
       const day=()=>pg.evaluate(()=>{const c=(s,k)=>getComputedStyle(document.querySelector(s))[k], on='.actcal .day.on[data-d="2026-12-07"]';
-        return{bg:c(on,'backgroundColor'),fg:c(on,'color'),mark:c(on+' .m i','backgroundColor'),card:c('.tile.act','backgroundColor'),
+        return{bg:c(on,'backgroundColor'),fg:c(on,'color'),mark:c(on+' .m i','backgroundColor'),card:c('.tile.acb','backgroundColor'),
           page:c('body','backgroundColor'),quiet:c('.actcal .day:not(.on):not(.fut)','color')}});
 
       await gym();
       await t(`${th}: a trained day is a plain date with the gym's violet mark ${GYM[th]}, no fill`,async()=>{
         const r=await day();
         eq(r.bg,'rgba(0, 0, 0, 0)','the day');eq(r.fg,rgb(INK[th]),'its date');eq(r.mark,rgb(GYM[th]),'its mark')});
-      await t(`${th}: dates clear 4.5:1 and the mark 3:1 on the page`,async()=>{
-        const r=await day();eq(r.card,'rgba(0, 0, 0, 0)','the block has no ground of its own');
-        const pgc=nums(r.page), d=ratio(nums(r.fg),pgc), q=ratio(nums(r.quiet),pgc), m=ratio(nums(r.mark),pgc);
+      await t(`${th}: dates clear 4.5:1 and the mark 3:1 on the card`,async()=>{
+        const r=await day();const pgc=nums(r.card);must(pgc.length===3||pgc[3]===1,'the card is opaque: '+r.card);
+        const d=ratio(nums(r.fg),pgc), q=ratio(nums(r.quiet),pgc), m=ratio(nums(r.mark),pgc);
         if(d<4.5||q<4.5||m<3)throw new Error([d,q,m].map(x=>x.toFixed(2)).join(', '))});
       await t(`${th}: the Sport pill's name is the same violet`,async()=>{
         await P.screen("TAB='train';NAV=[]",'.hero');await P.settled();
@@ -56,7 +56,7 @@ const BODY_MAP='#8B5CF6';
         await gym()});
       await t(`${th}: the year's columns are the same violet`,async()=>{
         await pg.evaluate(()=>setActRange('y'));await P.settled();
-        eq(await pg.evaluate(()=>getComputedStyle(document.querySelector('.actcols .bar i.s')).backgroundColor),rgb(GYM[th]),'a column');
+        eq(await pg.evaluate(()=>getComputedStyle(document.querySelector('.acbweek.year .today .bar i')).backgroundColor),rgb(GYM[th]),'a column');
         await pg.evaluate(()=>setActRange('m'))});
 
       await t(`${th}: the body map on the logger's exercise picture stays violet`,async()=>{
