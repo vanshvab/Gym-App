@@ -65,6 +65,22 @@ const is=(got,want,what)=>{if(JSON.stringify(got)===JSON.stringify(want)){pass++
       is([r.bad,r.low],[[],!!legs],W+' px, «'+name+'»: nothing written touches the figure');
     }
   }
+  /* Ivan, 22 Dec, on the English card: «ламається upper, переноситься R… локація переноситься»: every word stands whole. */
+  const broken=()=>ev(()=>{const bad=[];document.querySelectorAll('.dc-name,.gy-at b,.dc-fig div').forEach(el=>{
+    const box=el.getBoundingClientRect();
+    const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())for(const m of n.data.matchAll(/\S+/g)){const r=document.createRange();r.setStart(n,m.index);r.setEnd(n,m.index+m[0].length);
+      const q=r.getBoundingClientRect();if((q.top+q.bottom)/2>box.bottom||q.right>box.right+1)bad.push('cut: '+m[0]);
+      if(new Set([...r.getClientRects()].map(q=>Math.round(q.top))).size>1)bad.push('broken: '+m[0])}});return bad});
+  for(const lang of ['en','uk'])for(const W of [320,375,390,430]){
+    await p.setViewportSize({width:W,height:844});await P.settled();
+    for(const [name,legs,gym] of lang==='en'?[['Upper Heavy',0,'Gym near work'],['Lower Heavy',1,'Gym near work'],['Upper Light',0,'Home'],['Push',0,'Main gym']]:[['Lower Light',1,'Зал біля роботи'],['Верх важкий',0,'Зал біля роботи'],['Upper Heavy',0,'Дім']]){
+      await ev(([l,n,i,g])=>{ST.settings.lang=l;const m=ST.mesos.find(x=>x.active);window.weekRecDay=()=>({day:i,tired:[],passed:-1,because:[],sore:false});m.days[i].name=n;gymSet('main',{name:g});render()},[lang,name,legs,gym]);
+      const bad=await broken(), over=(await touch()).bad;
+      if(bad.length||over.length)is([bad,over],[[],[]],lang+' '+W+' px, «'+name+'», '+gym);
+    }
+    is(true,true,lang+' '+W+' px: every name, gym and figure on the card is whole and clear of the figure');
+  }
+  await ev(()=>{ST.settings.lang='uk';gymSet('main',{name:'Спортивний центр біля роботи'});render()});
   await p.setViewportSize({width:390,height:844});await P.settled();
 
   /* C. */
@@ -73,7 +89,7 @@ const is=(got,want,what)=>{if(JSON.stringify(got)===JSON.stringify(want)){pass++
   await ev(()=>{NAV=[];TAB='train';window.weekRecDay=()=>({day:0,tired:[],passed:-1,because:[],sore:false});render()});
   const line=()=>ev(()=>[...document.querySelectorAll('#sorechk b,#sorechk small')].map(x=>x.textContent));
   is(await line(),['Мʼязи відновились','Можна починати'],'nothing trained for days: ready');
-  await p.click('#sorechk');await wait(250);await p.click('#sorelist .k-chip[onclick*="triceps:strong"]');await wait(120);await p.click('#sore_done');await wait(300);
+  await p.click('#sorechk');await wait(250);{const b=await p.locator('#sorelist [data-m="triceps"] .k-steptrack').boundingBox();await p.mouse.click(b.x+b.width-3,b.y+b.height/2)}await wait(120);await p.click('#sore_done');await wait(300);
   is(await line(),['Трицепс: ще болить','Решта мʼязів готова'],'answered "strongly" in the check: the card says it');
   is(await ev(()=>dyLook(ST.mesos.find(x=>x.active),0).w.triceps),'hurt','and the muscle is red on the figure');
   await p.click('#sorechk');await wait(250);await p.click('#sore_ok');await wait(300);

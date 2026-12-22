@@ -41,7 +41,7 @@ const GY_PIN='<svg class="gy-pin" viewBox="0 0 24 24" aria-hidden="true"><path f
    (i) in them keeps its own tap. */
 function gyDayPin(){
   const c=gymChoice(), g=gymFace(c.id), why=GY_WHY[c.why]?t(GY_WHY[c.why]):'';
-  return'<button type="button" class="gy-at gy-hit" aria-label="'+uiAttr(t(why?'gyms.startWhy':'gyms.start',{name:gyName(g),why:why}))+'" onclick="gyPickSheet()">'+GY_PIN+'<b>'+esc(gyName(g))+'</b>'+icon('fwd',14)+'</button>';
+  return'<button type="button" class="gy-at gy-hit" aria-label="'+uiAttr(t(why?'gyms.startWhy':'gyms.start',{name:gyName(g),why:why}))+'" onclick="gyPickSheet()">'+GY_PIN+'<b style="font-size:'+dyGymFs(gyName(g))+'px">'+esc(gyName(g))+'</b>'+icon('fwd',14)+'</button>';
 }
 function gyPickSheet(){
   const c=gymChoice();
@@ -218,7 +218,17 @@ function viewGymCat(p){
     (c.subs?c.subs.map(s=>'<div class="k-group"><div class="k-sec">'+esc(gyT('gyms.sub.'+s.id))+'</div>'+grid(s.items)+'</div>').join(''):grid(c.items))+'</div>',
     bar:uiBtn(t('gyms.done'),'navBack()','primary gy-go')}));
 }
-function gyTick(id,i){const g=gymState(id);haptic('tap');gymMark(id,[i],gymHasItem(g,i));render()}
+function gyTick(id,i){const g=gymState(id);haptic('tap');gymMark(id,[i],gymHasItem(g,i));gyCatDraw()}
+/* A tap changes the marks and the count; the pictures stay the same elements, so nothing blinks and the page holds still
+   (Ivan's recording, 22 Dec: «Лагає, стрибає, дьоргається»). */
+function gyCatDraw(){
+  const now=document.querySelector('#view .gy-cat'); if(!now){render();return}
+  const box=document.createElement('div'); box.innerHTML=tr(viewGymCat((gyTop()||{}).params));
+  const a=[...now.querySelectorAll('.gy-it')], b=[...box.querySelectorAll('.gy-it')], la=now.querySelector('.gy-link'), lb=box.querySelector('.gy-link');
+  if(!la||!lb||a.length!==b.length){render();return}
+  a.forEach(function(e,i){e.className=b[i].className;e.setAttribute('aria-pressed',b[i].getAttribute('aria-pressed'))});
+  la.replaceWith(lb);
+}
 /* The whole category at once. Switched back on while the app is still open, it is as it was before, thing by thing. */
 const GY_WAS={};
 function gyCatSet(v){
@@ -231,7 +241,7 @@ function gyCatSet(v){
     const g=gymState(p.id);GY_WAS[k]=gyCount(g,gymMissing(g),c).gone;
     gymMark(p.id,c.items,true);
   }
-  render();
+  gyCatDraw();
 }
 
 /* ---------- where the phone is, for the day card ----------

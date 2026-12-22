@@ -13,15 +13,34 @@ function dyLook(m,i){
   const seen=side=>look.filter(k=>BPL_PATH[bplSex()+(side==='b'?'-back':'-front')][k]).length;
   return{w:w,side:seen('b')>seen('f')?'b':'f',low:ks.length>0&&ks.filter(k=>legs.indexOf(k)>=0).length*2>ks.length};
 }
-/* The name in two lines at most, each inside the column beside the figure: 34 px down to 16. */
+/* The name in two lines at most, each whole inside the column beside the figure: 34 px down to 16. The width is the real
+   one of the letters, not a guess, in whatever font the phone has at hand (Ivan, 22 Dec: «ламається upper, переноситься R»). */
+let DY_CTX=null;
+function dyWide(s,fs,w){
+  if(!DY_CTX)DY_CTX=document.createElement('canvas').getContext('2d');
+  DY_CTX.font=(w||800)+' '+fs+'px '+getComputedStyle(document.body).fontFamily;
+  return DY_CTX.measureText(s).width;
+}
+/* How many lines the words take at this size in a column this wide; 9 when one word alone does not fit. */
+function dyLines(name,fs,col,w){
+  let lines=1,line='';
+  return String(name).trim().split(/\s+/).every(function(s){
+    if(dyWide(s,fs,w)>col)return false;
+    if(line&&dyWide(line+' '+s,fs,w)>col){lines++;line=s}else line=line?line+' '+s:s;
+    return true})?lines:9;
+}
+const dyCol=k=>{const W=Math.min(window.innerWidth,430);return W-76-Math.min(206,W*.53)*k-4};
 function dyFit(name,low){
-  const W=Math.min(window.innerWidth,430), col=W-76-Math.min(206,W*.53)*(low?.92:.72), words=String(name).split(/\s+/);
-  for(let fs=34;fs>16;fs-=2){
-    let lines=1,x=0,ok=true;
-    words.forEach(function(s){const len=s.length*fs*.6;if(len>col)ok=false;if(x&&x+fs*.3+len>col){lines++;x=len}else x+=(x?fs*.3:0)+len});
-    if(ok&&lines<=2)return fs;
-  }
+  const col=dyCol(low?.92:.72);
+  for(let fs=34;fs>16;fs--)if(dyLines(name,fs,col)<=2)return fs;
   return 16;
+}
+/* The gym on one line, 15 px down to 12.5; a longer one on two, each word whole. The pin, the arrow and their gaps take 44 px. */
+function dyGymFs(name){
+  const col=dyCol(.84)-44;
+  for(let fs=15;fs>=12.5;fs-=.5)if(dyLines(name,fs,col,600)===1)return fs;
+  for(let fs=15;fs>11;fs-=.5)if(dyLines(name,fs,col,600)<=2)return fs;
+  return 11;
 }
 const dyName=(name,low)=>'<h3 class="dc-name" style="font-size:'+dyFit(name,low)+'px">'+esc(name)+'</h3>';
 const dyDay=n=>'<div class="dy-n">'+esc(t('train.dayN',{n:n}))+'</div>';

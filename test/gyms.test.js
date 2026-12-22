@@ -127,6 +127,11 @@ t('a choice by hand beats the place, for that workout only',()=>{
 t('a choice by hand of yesterday is no longer today\'s choice',()=>{const{h}=three();A.ST.profile.gymCur={id:h,by:'hand',at:Date.now()-86400000};is(A.gymChoice(),{id:h,why:'last'})});
 t('the gym changed in the middle of a workout is the workout\'s gym',()=>{const{w,h}=three();A.ST.draft={gym:w};A.gymPick(h);is([A.ST.draft.gym,A.gymChoice()],[h,{id:h,why:'draft'}])});
 t('the workout keeps to its own gym\'s equipment while the phone is elsewhere',()=>{const{w,h}=three();A.gymMark(w,['hack'],true);A.ST.draft={gym:w};A.here(h);ok(A.exBlocked(ex('Hack Squat').id))});
+t('the rotating and the thick handle are gone (Ivan, 22 Dec: «Оце треба видалити»); a gym that marked them keeps its other marks',()=>{
+  fresh();A.gymMark('main',['rack'],true);A.gymState('main').lack.push('steelhandle','thickhandle');
+  is(lacks(),['rack']);is(A.GYM_CATS.some(c=>c.items.some(i=>/steelhandle|thickhandle/.test(i))),false);
+  A.gymMark('main',['rack'],false);is(lacks(),[]);
+});
 t('a deleted gym is never chosen',()=>{const{h}=three();A.ST.sessions=[ses(h,7),ses(h,14)];A.gymPick(h);A.gymDrop(h);is(A.gymChoice().id,'main')});
 
 /* ---------- where it is: the phone only ---------- */
