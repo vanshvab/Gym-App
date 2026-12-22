@@ -3678,9 +3678,13 @@ html:has(#view>.rcs) nav.tabbar,html:has(#view>.rcs) .wkbar{display:none}
 .rechow li{margin:0 0 10px;font-size:15px;line-height:1.45}
 .recfx{margin:4px 16px 16px;padding:12px 14px;border-radius:12px;background:var(--ctl)}
 .recfx p{margin:6px 0 0;font-size:var(--fs-sm);line-height:1.5;color:var(--fg-2)}
-.actgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 10px}
+/* Three even columns; one whose value is longer grows to it, so "27 min 18 s" is never cut to "27 min 1…". */
+.actgrid{display:grid;grid-template-columns:repeat(3,minmax(min-content,1fr));gap:16px 10px}
 .actgrid>div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .actgrid b{font-family:var(--font-display);font-size:20px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* One activity's figures: 17 px on an SE, 20 on a Pro Max, so three long ones ("24,57 км", "1 год 21 хв", "18,3 км/год")
+   stand in one row uncut. */
+.sportin>.actgrid b{font-size:clamp(17px,4.6vw,20px)}
 .actgrid b i{font-style:normal;font-size:var(--fs-xs);color:var(--fg-3);font-weight:600;margin-left:3px;font-family:var(--font-ui)}
 .actmo{margin:18px 4px 8px;font-size:var(--fs-sm);font-weight:600;color:var(--fg-3);text-transform:capitalize}
 .actlist{padding:4px 0}
@@ -4402,7 +4406,6 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
   border-radius:12px;background:var(--ctl);color:var(--fg);font-size:14px;font-weight:500;white-space:nowrap}
 .fways button svg{color:var(--fg-2);flex:0 0 auto}
 .fways button:active{transform:scale(.97);background:var(--ctl-press)}
-.fnodish{color:var(--fg-2);font-size:13px;line-height:1.35;margin:0}
 .acts4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
 .acts4 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:78px;
   padding:10px 4px;border-radius:16px;background:var(--ctl);font-size:12px;font-weight:600;line-height:1.2;text-align:center}
@@ -4420,8 +4423,76 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 .favadd{position:absolute;top:44px;right:0;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
   background:var(--seg-on);color:var(--fg);box-shadow:0 0 0 3px var(--tile)}
 .favnm{margin-top:8px;font-size:12px;font-weight:500;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
-.fcats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.fcats .pill{min-height:32px}
+/* ---- basic foods as a slider (ui/basic-foods.js): the strips run to the screen's edges, so the next tile peeks.
+   Chosen is a soft fill of the area's hue with a bold name, picked the same fill with a tick (basic-v5). ---- */
+.hstrip.bzs{gap:10px;overflow-y:hidden;scroll-snap-type:x proximity;margin:0 -16px;padding:2px 16px;scroll-padding:0 16px}
+.hstrip.bzs.ht-drag{scroll-snap-type:none;padding-top:20px;padding-bottom:24px;margin-top:-18px;margin-bottom:-18px}
+.hstrip.bzs{scroll-margin:8px 0 12px}
+.hstrip.bzs>*{flex:0 0 auto;scroll-snap-align:start}
+.bzhd{display:flex;align-items:center;justify-content:space-between;margin:12px 0 0}
+.bzhd .sublabel{margin:0}
+.bzhd .iconbtn{width:44px;height:44px;margin:0 -10px 0 0;color:var(--fg-2)}
+.bzg.ht-lift{position:relative;z-index:2;opacity:1;filter:drop-shadow(0 6px 12px rgba(0,0,0,.35))}
+.bzg.ht-lift{background:var(--tile-2)}
+.bzg.ht-lift.calm{opacity:.55;filter:none}
+.ht-drag .bzg:not(.ht-lift){transition:transform .18s ease}
+@media (prefers-reduced-motion:reduce){.ht-drag .bzg:not(.ht-lift){transition:none}}
+.menu .bzrow .iconbtn{width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:50%;background:none;color:var(--fg);display:grid;place-items:center;flex:0 0 44px}
+.rorow.bzrow{min-height:50px;padding:2px 6px 2px 14px}
+.menu .bzrow .iconbtn:disabled{opacity:.3}
+.bzordb{margin-top:14px}
+.hstrip.bzq{gap:16px;margin-top:18px;align-items:center}
+.bzql{display:flex;align-items:center;height:44px;font-size:13px;font-weight:600;color:var(--fg-2)}
+#bzg.hstrip{margin-top:4px}
+.bzg{width:104px;height:96px;padding:7px 6px 8px;border-radius:18px;background:var(--ctl);display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--fg)}
+.bzart{display:block;flex:none}
+.bzgn{flex:1;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:500;line-height:1.15;text-align:center;color:var(--fg-2)}
+.bzg.on,.bzt.on{background:linear-gradient(160deg,color-mix(in srgb,var(--acc-food) 20%,var(--ctl)),color-mix(in srgb,var(--acc-food) 11%,var(--ctl)))}
+/* the chosen group is outlined, inside its own edge (Ivan, 22 Dec: «Давай білим обведенням фрукти, бо не дуже зрозуміло, що обрано») */
+.bzg.on{box-shadow:inset 0 0 0 2px var(--fg)}
+.bzg.on .bzgn{font-weight:700;color:var(--fg)}
+.hstrip.bzsw{gap:20px;margin-top:10px}
+.bzsw button{min-width:44px;height:44px;font-size:13.5px;font-weight:500;color:var(--fg-2);white-space:nowrap}
+.bzsw button.on{font-weight:700;color:var(--fg)}
+.hstrip.bz2{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,56px);grid-auto-columns:156px;margin-top:14px}
+.bzsw+.hstrip.bz2{margin-top:6px}
+.bzt{position:relative;padding:0 10px;border-radius:14px;background:var(--tile);display:flex;align-items:center;gap:10px;text-align:left;color:var(--fg)}
+.bzt:active,.bzg:active{transform:scale(.97)}
+.bztxt{min-width:0;display:flex;flex-direction:column;gap:1px}
+.bzn{font-size:12.5px;font-weight:500;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bza{font-size:11.5px;color:var(--fg-2);white-space:nowrap}
+.bzt.on .bza{color:var(--fg)}
+.bzck{display:none}
+.bzt.on .bzck{display:grid;place-items:center;position:absolute;right:6px;bottom:6px;width:17px;height:17px;border-radius:50%;background:var(--fg);color:var(--bg)}
+.bzt.bzc{height:44px;padding:0;border-radius:22px;gap:6px}
+.bzt.bzc:not(.on){background:none}
+.bzt.bzc.on{padding:0 10px}
+.bzt.bzc.on .bzck{position:static}
+.bzc .bzn{display:block;white-space:nowrap;font-size:13px}
+/* the tray under the list */
+.bztray{padding:10px 16px calc(10px + var(--safe-b));background:var(--tile);box-shadow:0 -1px 0 var(--line),0 -8px 24px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:8px}
+/* the wrapper has no box: the kit's bar itself is the last row of the search, on the keyboard's edge */
+#sfoot{display:contents}
+#sfoot .k-bar{position:static;flex:none;display:block;margin:0;padding:0;border:0;background:none}
+.bztray.in{animation:fselin .2s ease-out}
+@media (prefers-reduced-motion:reduce){.bztray.in{animation:none}}
+/* While a search is typed the tray is one line, what is picked and Add: the results keep the room over the keyboard. */
+html.kb .srch:has(#sq:focus) .bztray>.bztr:first-child{display:none}
+body.search-open .kpad{z-index:61}
+html.pad #sfoot .k-bar{margin-bottom:var(--padh,0px)}
+.bztr{display:flex;align-items:center;gap:10px;min-width:0}
+.bzto{display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:44px;text-align:left;color:var(--fg)}
+.bztx{min-width:0;flex:1}
+.bztn{display:block;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bztm{display:block;font-size:12px;color:var(--fg-2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bzst{display:flex;align-items:center;border-radius:14px;background:var(--ctl);flex:0 0 auto}
+.bzst button{width:44px;height:44px;display:grid;place-items:center;color:var(--fg)}
+.bzst input{width:48px;height:44px;padding:0!important;border:0;background:transparent;text-align:center;font-size:17px;font-weight:700;color:var(--fg)}
+.hstrip.bzth{gap:0;margin:0;padding:0;flex:1;min-width:0;overflow-y:hidden;scroll-snap-type:none}
+.bzth>button{flex:0 0 44px;height:44px;border-radius:12px;display:grid;place-items:center}
+.bzth>button.on{background:var(--ctl)}
+.bztr .iconbtn{flex:0 0 44px;height:44px;margin:0 -10px}
+.bztr .k-btn{flex:0 0 auto;min-height:44px;padding:0 14px;font-size:15px}
 .flist{border-radius:var(--r);background:var(--ctl);overflow:hidden}
 .flist .frow{display:flex;align-items:center;gap:8px;padding:0 14px 0 0;border-bottom:1px solid var(--line)}
 .flist .frow:last-child{border-bottom:0}
@@ -4577,6 +4648,11 @@ html:has(#view .k-bar.ced-done) nav.tabbar{display:none}
 .dfx{margin:var(--sp-3) 0 0;padding:0 var(--sp-4)}
 .dfx.open{padding-bottom:var(--sp-3)}
 .dfxhead{display:flex;align-items:center;gap:var(--sp-2);width:100%;min-height:48px;background:none;border:0;color:var(--fg);font:inherit;text-align:left;padding:8px 0}
+.dishx .dfxhead{min-height:44px;padding:4px 0}
+.dishx .dfxt b{font-size:14px;font-weight:500}
+.dishx .flist{margin:0 calc(-1*var(--sp-4));background:none;border-radius:0}
+.dishx.open{padding-bottom:0}
+.dishx .addic{background:var(--ctl)}
 .dfxhead>svg{color:var(--fg-3);flex:0 0 auto}
 .dfxt{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 var(--sp-2)}
 .dfxt b{font-size:15px;font-weight:600}
@@ -5192,6 +5268,9 @@ button.k-tl:active{background:var(--tile-2)}
    stretched into every track equally. The pill lies over its cell, so its width while it slides sizes no track. */
 .k-segbar .k-segrow{grid-auto-columns:auto;justify-content:stretch;gap:0}
 .k-segbar .k-segrow>button{min-width:var(--tap);padding:0 calc(var(--sp-5)/2)}
+.k-segbar .k-segfit .k-segrow>button{padding:0 var(--seg-pad,10px);font-size:var(--fs-md)}
+.k-segbar .k-segfit .k-slb.two{font-size:var(--fs-sm);line-height:1.15;text-align:left}
+.k-segbar .k-segfit .k-sic svg{width:20px;height:20px}
 .k-segbar .k-segpill{position:absolute;top:0;bottom:0;left:0;width:100%}
 :is([data-sport="gym"],.k-segbar .k-segrow[data-cur="gym"],.k-segbar button[data-v="gym"]){--sport:var(--mode-gym);--mh:var(--sport)}
 :is([data-sport="bike"],.k-segbar .k-segrow[data-cur="bike"],.k-segbar button[data-v="bike"]){--sport:var(--mode-bike);--mh:var(--sport)}
@@ -5212,6 +5291,11 @@ button.k-tl:active{background:var(--tile-2)}
 :root:not([data-pal="classic"]) .sportin:not([data-sport="other"]) :is(.k-tvalue,.smoclock,.actgrid>:first-child b){color:var(--sport)}
 :root:not([data-pal="classic"]) .actic[data-sport]:not([data-sport="other"]){background:var(--sport-soft)}
 :root:not([data-pal="classic"]) .k-ic[data-sport]:not([data-sport="other"]){background:var(--sport-soft);color:var(--sport)}
+/* The three disciplines' icons on the triathlon card, and the gym's twelve weeks (Time, Volume, Sets) in Statistics in
+   the gym's violet (Ivan's yes to the picture, 22 Dec). The same chart with weight in it is not the gym's alone: no hue. */
+.triic{display:grid;place-items:center;width:36px;height:36px;margin-bottom:var(--sp-2);border-radius:var(--r-sm);background:var(--ctl);color:var(--fg)}
+:root:not([data-pal="classic"]) .triic{background:var(--sport-soft);color:var(--sport)}
+:root:not([data-pal="classic"]) .mechart[data-nw="1"]{--hi:var(--mode-gym)}
 /* A picture tile in two themes, one rule for every set (sports here, cardio and equipment in .exthumb). Dark keeps the
    picture with its own dark ground; light shows a cut-out in its dark graphite on a light grey tile (Ivan, 22 Dec: «перше
    для світлого фона… а то, що зараз для чорного фону»). Both <img> stand in the tile, .pic-dk and .pic-lt; the theme shows
@@ -6033,8 +6117,10 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/food-base.js"></script>
 <script src="js/domain/food-label.js"></script>
 <script src="js/domain/nutrients.js"></script>
+<script src="js/domain/food-basic.js"></script>
 <script src="js/domain/food-sources.js"></script>
 <script src="js/data/food-icons.js"></script>
+<script src="js/data/basic-art.js"></script>
 <script src="js/domain/diet.js"></script>
 <script src="js/domain/nutrition.js"></script>
 <script src="js/domain/day-fill.js"></script>
@@ -6171,6 +6257,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/plan-prio-screen.js"></script>
 <script src="js/ui/screen-plans.js"></script>
 <script src="js/ui/sore-checkin.js"></script>
+<script src="js/ui/basic-foods.js"></script>
 <script src="js/ui/screen-food.js"></script>
 <script src="js/ui/day-fill.js"></script>
 <script src="js/ui/screen-checkin.js"></script>

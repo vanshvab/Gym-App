@@ -14,3 +14,9 @@ Decisions (Ivan, 22 Dec)
 
 Open
 - Photos of the year (variant B, a big photo over the strip of months): a PR of its own, only when the person picked the photos, private, not under 18.
+
+## The sculpted figure in the year (22 Dec)
+
+- `recapYFig` picks a strength per muscle and calls the shared `bplFig`; the records call `exPic(…, {place:'recap'})`. The look (light, violet) belongs to `ui/body-figure.js` alone: change it there and the screens follow.
+- The shared picture lays the same pieces on a canvas (`recapYMap`, `recapYTile`): a piece's sheet, box and opacity are read off the drawn figure. A new kind of effect there (a filter, a blend) must be added to those two.
+- `recapHtml` makes a screen again while it still holds `data-bpl`, so a drawing that stood in for the figure is not kept.

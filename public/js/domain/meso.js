@@ -1217,7 +1217,7 @@ function mesoForecast(m){
 function weekOneDays(m){
   const from=m.prio&&m.prio.w>1?m.prio.w-1:0;
   return m.days.map(d=>({name:d.name,slots:d.slots.map(sl=>({exId:sl.exId,sets:sl.ws.slice(from).find(n=>n>0)||sl.ws[from]||sl.ws[0],
-    repLow:sl.repLow,repHigh:sl.repHigh,note:sl.note,rest:sl.rest,ss:sl.ss,...(sl.pa?{pa:1}:{})}))}));
+    repLow:sl.repLow,repHigh:sl.repHigh,note:sl.note,rest:sl.rest,ss:sl.ss,tech:sl.tech,...(sl.pa?{pa:1}:{})}))}));
 }
 /* The same days again as a fresh block. */
 function repeatMeso(m){

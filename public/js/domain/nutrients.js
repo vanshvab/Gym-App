@@ -210,7 +210,7 @@ const CAF_TYPICAL=[
 ];
 /* Never a typical figure: decaf, herbal and fruit "teas", iced tea of
    unknown strength, and foods that are flavoured with coffee or cola. */
-const CAF_NOT=/decaf|koffeinfri|caffeine[- ]free|без кофеїну|без кофеина|herbal|\burte|rooibos|ройбуш|ромашк|чебрец|м.ят|mint|fruit tea|фруктов|каркаде|hibiscus|іван-чай|иван-чай|ice ?tea|iced tea|\biste\b|холодний чай|cake|kake|торт|тістеч|ice ?cream|iskrem|морозиво|морозива|мороже|yog|йогурт|candy|цукер|конфет|choc|шокол|sjokolade|biscuit|cookie|kjeks|печиво|печива|pudding|пудинг|протеїн|protein|marinade|соус|sauce|сироп|syrup|beans|зерн|ground|мелен/;
+const CAF_NOT=/decaf|koffeinfri|caffeine[- ]free|без кофеїну|без кофеина|herbal|трав.?ян|\burte|rooibos|ройбуш|ромашк|чебрец|м.ят|mint|fruit tea|фруктов|каркаде|hibiscus|іван-чай|иван-чай|ice ?tea|iced tea|\biste\b|холодний чай|cake|kake|торт|тістеч|ice ?cream|iskrem|морозиво|морозива|мороже|yog|йогурт|candy|цукер|конфет|choc|шокол|sjokolade|biscuit|cookie|kjeks|печиво|печива|pudding|пудинг|протеїн|protein|marinade|соус|sauce|сироп|syrup|beans|зерн|ground|мелен/;
 const cafText=s=>String(s==null?'':s).toLowerCase().replace(/[«»"“”„()\[\],.;:!?%/+*]+/g,' ').replace(/\s+/g,' ').trim();
 /* The base food an entry is, by its id when it carries one, else by its name
    in any of the base list's languages. */
@@ -331,7 +331,7 @@ function caffeineDay(d){
   log.forEach(function(e){
     const c=cafOfEntry(e); if(!c||!(c.mg>0))return;
     if(meals==null&&e.mid&&!(typeof e.t==='number'))meals=typeof foodMeals==='function'?foodMeals(d):[];
-    items.push({id:e.id,name:e.name,mg:Math.round(c.mg),t:cafWhen(e,meals),src:c.src,k:c.k,shots:c.shots||null});
+    items.push({id:e.id,name:e.name,mg:Math.round(c.mg),t:cafWhen(e,meals),src:c.src,k:c.k,shots:c.shots||null,kind:typeof drinkKind==='function'?drinkKind(e):'other'});
     if(c.part)items[items.length-1].part=true;
   });
   /* Pills and pre-workouts ticked in Supplements (Ivan, 20 Dec: «кофеїн таблетками… предтрен… повинен дружити з
@@ -585,7 +585,7 @@ function cafAgain(entryId,date){
   const own=e.code?null:dishList().find(function(x){return foodKey(x)===foodKey(e)});
   if(own&&dishDrink(own))return cafDishAdd(own.id,date,e);
   return addFood({date:date||today(),name:e.name,g:e.g,per:Object.assign({},e.per),nut:e.nut?Object.assign({},e.nut):null,
-    nutGap:e.nutGap,drink:e.drink,qty:e.qty,unit:e.unit,code:e.code,mid:e.mid})||null;
+    nutGap:e.nutGap,drink:e.drink,dk:e.dk,qty:e.qty,unit:e.unit,code:e.code,mid:e.mid})||null;
 }
 
 /* The day's entries of each drink, newest first: what the back arrow on More takes, one at a time, like the
