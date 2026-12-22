@@ -33,7 +33,8 @@ const SHOWN=()=>{
     prog:prog?head(prog).split(' · ').slice(0,head(prog).split(' · ').length):null,progTitle:prog?head(prog):null,
     days:prog?val(prog):null,perSess:perSess?+/≈\s*(\d+)/.exec(perSess)[1]:null,phase:food?val(food):null,
     run:document.body.innerText.indexOf('Mesocycle')>=0,
-    note:(document.querySelector('.obn-note[role=status]')||{}).textContent||''};
+    note:(document.querySelector('.obn-note[role=status]')||{}).textContent||'',
+    offers:[...document.querySelectorAll('[onclick^="obnFit"]')].map(b=>b.textContent),mins:((ST.profile.week||{}).mins||{}).strength,focus:ST.profile.focus};
 };
 const STATE=()=>({done:ST.onboard.done,obn:!!document.querySelector('.obn'),
   mesos:(ST.mesos||[]).map(m=>({tpl:m.tpl,active:m.active,run:m.run&&m.run.s,plain:!!m.plain,days:m.days.length,
@@ -61,7 +62,8 @@ async function walk(o){
   if(await at()==='place'){await tap(row("obnPlaceSet('big')"));await tap('.k-bar .k-btn.primary')}
   must(await at()==='week','the week is asked');
   if(o.sports.indexOf('strength')>=0){
-    await tap(row("obnN('strength',1)"));                                    // four strength days
+    for(let i=0;i<(o.less||0);i++)await tap(row("obnN('strength',-1)"));
+    if(!o.less)await tap(row("obnN('strength',1)"));                                    // four strength days
     await tap('[onclick^="(function(v){obnMins(\'strength\',v)})(\''+(o.mins||45)+'\'"]');  // 45–60 min unless asked
   }
   await tap(row('obnFree(6)'));                                              // Sunday is busy
@@ -73,13 +75,15 @@ async function walk(o){
   await tap('.k-bar .k-btn.primary');
   must(await at()==='plan','the plan is shown');
   for(const z of o.zones||[])await tap('[onclick="obnFocusTap(\''+z+'\')"]');
+  const before=await pg.evaluate(SHOWN);
+  if(o.act){await tap('[onclick^="'+o.act+'"]');await pg.reload({waitUntil:'load'});await pg.waitForTimeout(800);must(await at()==='plan','still on the plan after the reload')}
   const shown=await pg.evaluate(SHOWN);
   await tap('.k-bar .k-btn.primary');                                        // Start
   await pg.reload({waitUntil:'load'});await pg.waitForTimeout(800);
   const st=await pg.evaluate(STATE);
   const errors=p.errors.slice();
   await p.close();
-  return{shown,st,errors};
+  return{before,shown,st,errors};
 }
 
 (async()=>{
@@ -149,6 +153,27 @@ async function walk(o){
     if(!/don’t both fit into 5 workouts a week of about \d+ min/.test(E.shown.note))throw new Error('the reason: '+E.shown.note);
     is([/Chest/.test(E.shown.progTitle),/Arms/.test(E.shown.progTitle),E.st.mesos[0].prio,E.st.mesos[0].name],[true,false,['chest'],'Upper / lower · Chest']);
   });
-  t('no page error on these walks',()=>{const e=[].concat(C.errors,D.errors,E.errors);if(e.length)throw new Error(e.join(' | '))});
+  /* The refusal was a dead end: it said no and left the person to guess what would fit. Each offer is one tap, and what it
+     did is still there after a real reload. */
+  const pair={sports:['strength'],goal:'muscle',mins:45,zones:['chest','arms']};
+  const F=await walk(Object.assign({act:'obnFitLonger('},pair)), G=await walk(Object.assign({act:'obnFitKeep('},pair));
+  t('a refused pair said only no: it now offers the session length that holds it, and nothing changes before the tap',()=>{
+    is(F.before.offers,['Fits with sessions up to 90 min','Keep one zone']);
+    is([F.before.mins,F.before.focus],[45,['chest']],'before the tap:');
+  });
+  t('«Fits with sessions up to 90 min»: the length and both zones are kept over a reload, and the plan that starts grows both',()=>{
+    is([F.shown.mins,F.shown.focus,F.shown.note,F.shown.offers],[60,['chest','arms'],'',[]]);
+    is([/Chest/.test(F.shown.progTitle),/Arms/.test(F.shown.progTitle),F.st.mesos[0].name],[true,true,'Upper / lower · Chest + Arms']);
+    const b=by(F);if(!(b.chest>8&&b.biceps>10&&b.triceps>6))throw new Error('not over the ordinary week: '+JSON.stringify(b));
+  });
+  t('«Keep one zone»: the first zone and the length stay, the question is gone after a reload',()=>{
+    is([G.shown.mins,G.shown.focus,G.shown.note,G.shown.offers,G.st.mesos[0].name],[45,['chest'],'',[],'Upper / lower · Chest']);
+  });
+  const H=await walk(Object.assign({},pair,{less:2,zones:['arms','legs']}));
+  t('a pair that fits at no length is refused with that alone, no button',()=>{
+    is([H.before.days,H.before.offers],['2 days a week',[]]);
+    if(!/^These two don’t fit together on this many days/.test(H.before.note))throw new Error(H.before.note);
+  });
+  t('no page error on these walks',()=>{const e=[].concat(C.errors,D.errors,E.errors,F.errors,G.errors,H.errors);if(e.length)throw new Error(e.join(' | '))});
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.error(e);console.log('\n'+pass+' passed, '+(fail+1)+' failed');process.exit(1)});

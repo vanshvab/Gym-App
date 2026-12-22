@@ -613,6 +613,7 @@ function suggInfo(kind){
 function gkName(k){return k==='cut'?t('food.gk_cut'):k==='bulk'?t('food.gk_bulk'):t('food.gk_maintain')}
 let GOALCF=null;
 function goalConfirm(kind,then,preset){
+  if(ageCutAsk(kind,function(){goalConfirm(kind,then,preset)}))return;   // no deficit before the age is known
   const v=goalPreview(kind,preset);
   if(v.same){if(then)then();return}
   const br=bridgeOffer(v.from,v.to);
@@ -672,6 +673,7 @@ function goalDo(){
    confirmation (which calls it again), false when it may go on. */
 let GOALOK=null;
 function goalAsk(kind,then,preset){
+  if(ageCutAsk(kind,then))return true;
   const to=phaseKindFor(kind);
   if(to===curPhase().kind||GOALOK===to)return false;
   goalConfirm(kind,then,preset);
@@ -680,7 +682,7 @@ function goalAsk(kind,then,preset){
 /* The quick plan asks "what are we doing with weight?" — the answer is
    offered as a change of goal once the plan builder is open, not made. */
 function goalAskLater(kind){
-  if(phaseKindFor(kind)===curPhase().kind)return;
+  if(phaseKindFor(kind)===curPhase().kind&&(dietKind(kind)!=='cut'||curPhase().kind==='cut'||ageMinorNow()))return;
   setTimeout(function(){goalConfirm(kind)},0);
 }
 

@@ -223,9 +223,7 @@ function musThumb(e){
 const MI_FIGS={};
 /* Which side shows more of these muscles. Counted through bodyGroups(), which
    knows that one drawn layer can serve two groups (the rear deltoid shape is
-   rdelt and sdelt, the glute shape glutes and abduct); bodyBestSide() looks a
-   layer up as if it served one, so a rear delt or a glute alone opened on the
-   front with nothing lit. */
+   rdelt and sdelt, the glute shape glutes and abduct). */
 function miSide(fig,w){
   let f=0,b=0;
   ['f','b'].forEach(function(side){

@@ -2312,6 +2312,32 @@ html[data-pal="classic"][data-theme="light"]{--cy-p:color-mix(in srgb,var(--fg) 
 .metiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
 .metile{min-width:0}
 .metile:last-child:nth-child(odd){grid-column:1/-1;min-height:0}
+/* three tiles stand in one even row, never two and a wide one */
+.metiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.metiles.three .metile{grid-column:auto;min-height:108px;padding:var(--sp-3)}
+.metiles.three .metile b{overflow-wrap:break-word;max-width:100%}
+.metiles.three .metile>span:last-child{white-space:normal}
+/* Friends on More (ui/more-friends.js; Ivan, 22 Dec, variant 2). A card with a hue on its surface, like Water and Caffeine:
+   a quiet tint, the icons and the count in --friends. Pink, apart from ok / warn / bad for colour-blind eyes (the least
+   CIE76 ΔE to any of them under deutan, protan or tritan simulation: 21); on its own tint 7.7:1 dark, 4.9:1 light. */
+:root{--friends:#FF8AD0}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--friends:#C2188B}}
+:root[data-theme="light"]{--friends:#C2188B}
+.frcard{display:flex;flex-direction:column;gap:var(--sp-3);padding:var(--sp-4);border-radius:var(--r);
+  background:color-mix(in srgb,var(--friends) 6%,var(--tile))}
+.frtap{display:flex;align-items:center;gap:var(--sp-3);flex:1 1 auto;min-width:0;min-height:var(--tap);padding:0;text-align:left;color:var(--fg)}
+.frtap>svg{flex:none;color:var(--fg-3)}
+.fric{flex:none;display:grid;place-items:center;width:22px;color:var(--friends)}
+.frt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.frt b{font-size:var(--fs-md);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frhead .frt b{font-size:var(--fs-lg)}
+.frt span{font-size:var(--fs-sm);color:var(--fg-2)}
+.frfaces{display:flex;align-items:center;flex:none;padding-left:var(--sp-2)}
+.frfaces .fava{width:32px;height:32px;margin-left:calc(-1 * var(--sp-2));box-shadow:0 0 0 2px var(--tile)}
+.frmore{margin-left:var(--sp-2);font-size:var(--fs-sm);font-weight:600;color:var(--friends)}
+.frrow{display:flex;align-items:center;gap:var(--sp-3);padding-top:var(--sp-3);border-top:1px solid var(--line)}
+.frpts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--sp-3);font-size:var(--fs-md)}
+.frpts li{display:flex;align-items:center;gap:var(--sp-3)}
 .mehgear{flex:0 0 auto;margin-left:auto;width:var(--tap);height:var(--tap)}
 /* A count: a rounded rectangle, never a circle (Ivan, 20 Dec: «Червоненькі, їх зробити теж не кружками, а прямокутниками з
    округленими краями»). 5px is about 30% of its 16-18px height: one digit a small rounded square, more a rounded rectangle. */
@@ -4687,6 +4713,8 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 .metiles+.k-blocks{margin-top:var(--sp-6)}
 /* More · «Needs you» (new design) sits between the stats and the tiles, the tiles' own 18px under it */
 .mestats+.k-blocks{margin-top:var(--sp-5)}
+/* the blocks after it keep the block gap: a section title used to sit on the card above (Admin, then «Needs you») */
+.k-blocks+.k-blocks{margin-top:var(--sp-6)}
 /* its rows say all of what waits on the narrowest phone: label and line under it wrap, never an ellipsis (rule 12) */
 .mestats+.k-blocks .k-sub{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
 .k-sec{font-size:var(--fs-sm);font-weight:600;color:var(--fg-2);margin-bottom:calc(var(--sp-2) - var(--sp-3))}
@@ -4715,6 +4743,8 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 /* Priority muscles (ui/plan-prio-screen.js; Ivan, 22 Dec, variant 1): the row in the editor, the sets now → after. */
 .prio-in{margin-top:var(--sp-4)}
 .prio-n{flex:none;display:inline-flex;align-items:baseline;gap:var(--sp-2);color:var(--fg-3);font-variant-numeric:tabular-nums}
+/* an empty box has to be seen as one: the hairline all but vanished on the dark tile */
+.prio-r .chk[aria-checked="false"]{border-color:var(--fg-3)}
 .prio-n>i{font-style:normal}
 .prio-n>b{min-width:22px;text-align:right;font-weight:600;color:var(--fg-2)}
 .prio-n.on>b{color:var(--fg)}
@@ -5453,6 +5483,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/lift.js"></script>
 <script src="js/data/strings/location.js"></script>
 <script src="js/data/strings/mini.js"></script>
+<script src="js/data/strings/morefriends.js"></script>
 <script src="js/data/strings/mus.js"></script>
 <script src="js/data/strings/nd.js"></script>
 <script src="js/data/strings/net.js"></script>
@@ -5638,6 +5669,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-finish.js"></script>
 <script src="js/ui/screen-search.js"></script>
 <script src="js/ui/crew-look.js"></script>
+<script src="js/ui/more-friends.js"></script>
 <script src="js/ui/exercise-video.js"></script>
 <script src="js/ui/screen-exercise.js"></script>
 <script src="js/ui/screen-meso.js"></script>

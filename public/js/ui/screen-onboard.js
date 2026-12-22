@@ -92,7 +92,7 @@ function obYou(){
     '<button class="btn block primary" style="margin-top:16px" onclick="obSet(\'you\')">Далі</button>';
 }
 function obSex(v){ST.profile.sex=(v==='m'||v==='f')?v:'';save();render()}
-function obBorn(v){const y=+v;ST.profile.born=(y>=1920&&y<=2020)?y:null;save()}
+function obBorn(v){const y=+v;ST.profile.born=(y>=1920&&y<=2020)?y:null;phaseAgeCheck();save()}
 
 /* Step 3 — progress made elsewhere. Only Hevy is real; Strava and Garmin are
    named as not built, never offered as if they worked. */
