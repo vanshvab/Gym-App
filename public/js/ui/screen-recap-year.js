@@ -201,12 +201,13 @@ function recapYPhSwipe(y,d){
   const r=b.getBoundingClientRect(), P=N.R.ph, x=P[P.indexOf(recapYPhAt(N.R))+d];if(y<r.top||y>r.bottom||!x)return false;
   RECAP_YSTAY=recapYHere();recapYPhSet(x.ym);recapYClock(true);return true;
 }
-/* Small pictures are made small, one after another: forty camera frames at once would empty a phone's memory. */
+/* Small pictures are made small, one after another: forty camera frames at once would empty a phone's memory.
+   One that is not on this phone leaves its tile empty and in its place. */
 async function recapYThumbs(){
   for(const im of document.querySelectorAll('#view img[data-th]')){
     if(!im.isConnected||im.dataset.done)continue;im.dataset.done=1;
-    try{const b=await photoGet(im.dataset.th);if(!b){im.hidden=true;im.parentNode.classList.add('none');continue}
-      const u=URL.createObjectURL(await photoShrink(b,360));im.onload=()=>URL.revokeObjectURL(u);im.src=u}catch(e){im.hidden=true}
+    try{const b=await photoGet(im.dataset.th);if(!b)continue;
+      const u=URL.createObjectURL(await photoShrink(b,360));im.onload=()=>URL.revokeObjectURL(u);im.src=u}catch(e){}
   }
 }
 function viewRecapPhotos(p){
