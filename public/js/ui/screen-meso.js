@@ -279,6 +279,7 @@ function mbSwap(di,si){
   const old=repRange(exById(slot.exId));
   pickExercise(function(id){
     const def=slot.repLow===old[0]&&slot.repHigh===old[1], rr=repRange(exById(id));
+    if(slot.exId!==id&&slot.startW)slot.startW=0;   /* the old movement's starting weight */
     slot.exId=id;
     if(def||slot.repLow==null){slot.repLow=rr[0];slot.repHigh=rr[1]}
     closeSheet();render();
