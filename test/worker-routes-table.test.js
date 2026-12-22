@@ -83,6 +83,15 @@ function is(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Er
     is(H.log, ['body', 'refuse:large'], 'steps');
   });
 
+  await t('a raw route gets the request unread; every other keeps the parsed body', async () => {
+    const H = hooks({});
+    let got = null;
+    const T = [{ method: 'POST', path: 'x', auth: 'public', handler: async c => { got = c; return new Response('ok'); }, raw: true }];
+    is((await R.dispatch(T, ...req('POST', 'x'), H)).status, 200);
+    is(H.log, [], 'the body was read before the handler');
+    is(got.body, {}, 'the body is a plain object');
+  });
+
   await t('GET reads no body; optional passes null for a stranger; a pattern hands over its match', async () => {
     const H = hooks({ me: null });
     let got = null;
@@ -123,6 +132,9 @@ function is(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Er
          the name and nickname behind a live 128-bit token the inviter chose
          to send, rate-limited per network (worker/invite.js inviteWho). */
       'GET invite/who',
+      /* Stripe has no session; its body is signed, checked over the raw bytes in
+         constant time (worker/billing.js stripeSigned). */
+      'POST billing/webhook/stripe',
       'GET integrations/garmin/oauth/callback', 'POST /^integrations\\/garmin\\/webhooks\\/([A-Za-z0-9_-]{16,128})\\/([A-Za-z_]{2,40})$/',
     ].sort();
     is(TABLE.filter(r => r.auth === 'public').map(r => r.methods + ' ' + r.path).sort(), want, 'public');

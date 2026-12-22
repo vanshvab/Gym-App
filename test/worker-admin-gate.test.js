@@ -396,7 +396,7 @@ const rows = W => W.DB.db.prepare('SELECT * FROM admin_access ORDER BY at').all(
     W12.DB.db.prepare("UPDATE consents SET v = '2' WHERE kind = 'sync'").run();
     for (const r of ADMIN) {
       const pth = concrete(r).replace('u999', p.id).replace('/s1', '/h0');
-      const res = await W12.call(r.methods[0], pth, r.methods[0] === 'POST' ? { reason: 'legal', note: 'x' } : undefined, o);
+      const res = await W12.call(r.methods[0], pth, r.methods[0] === 'POST' ? { reason: 'legal', note: 'x', user_id: p.id, until: null } : undefined, o);
       ok(res.status === 200, r.methods[0] + ' ' + pth + ' → ' + res.status + ' ' + JSON.stringify(res.data).slice(0, 120));
     }
     is(calls, [], 'fetches during admin routes');

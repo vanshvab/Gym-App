@@ -1,0 +1,475 @@
+/* OVERHUMAN Pro, server side (worker/billing.js) — through the real Worker and
+   the real schema.sql (test/worker-harness.js), with a stand-in for Stripe that
+   answers in the documented shapes (test/stripe-stand.js).
+
+   Expected values are worked out by hand: calendar dates from a calendar, the
+   status table from the contract. The keys are made-up strings.
+     node test/worker-billing.test.js                                       */
+const fs = require('fs'), path = require('path');
+const { boot, ROOT } = require('./worker-harness.js');
+const { stripeStand } = require('./stripe-stand.js');
+const { PROGRAM } = require('./import-fixtures.js');
+let pass = 0, fail = 0;
+async function t(n, f) { try { await f(); console.log('PASS ' + n); pass++ } catch (e) { console.log('FAIL ' + n + ': ' + (e && e.message)); fail++ } }
+function ok(c, m) { if (!c) throw new Error(m || 'not true') }
+function is(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error((m ? m + ':' : '') + ' got ' + JSON.stringify(a) + ' want ' + JSON.stringify(b)) }
+
+const DAY = 864e5, Z = s => Date.parse(s), WH = 'whsec_madeup';
+const isoDay = ms => new Date(ms).toISOString().slice(0, 10);
+const LIVE = { STRIPE_SECRET_KEY: 'rk_live_madeup', STRIPE_WEBHOOK_SECRET: WH, STRIPE_PRICE_MONTH: 'price_month', STRIPE_PRICE_YEAR: 'price_year' };
+const LONG_AGO = isoDay(Date.now() - 200 * DAY);            // launched; the 3 free months are over
+
+/* Anthropic's envelope around an answer; `log.ai` counts the calls. */
+async function stand(env, o) {
+  const S = stripeStand(o), log = { mail: [], ai: 0, mailDown: false };
+  const net = async (url, init) => {
+    url = String(url);
+    if (url.startsWith('https://api.stripe.com/v1/')) return S.net(url, init);
+    if (url === 'https://api.resend.com/emails') { if (log.mailDown) return new Response('{"name":"application_error"}', { status: 500 }); log.mail.push(JSON.parse(init.body)); return new Response('{"id":"x"}', { status: 200 }) }
+    if (/api\.anthropic\.com/.test(url)) {
+      log.ai++;
+      return new Response(JSON.stringify({ id: 'msg_01', type: 'message', role: 'assistant', model: JSON.parse(init.body).model,
+        content: [{ type: 'text', text: /PROGRAM/.test(init.body) ? JSON.stringify(PROGRAM) : 'Keep going.' }], stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 300, output_tokens: 50 } }), { status: 200, headers: { 'content-type': 'application/json' } });
+    }
+    throw new Error('unexpected host ' + url);
+  };
+  const W = await boot({ net, env: Object.assign({ RESEND_API_KEY: 're-test', AI_IMPORT_KEY: 'sk-test', AI_IMPORT_MODEL: 'claude-haiku-5-5', AI_PROVIDERS: 'claude' }, env) });
+  const hook = (raw, sig) => W.call('POST', 'billing/webhook/stripe', raw, null, { 'stripe-signature': sig == null ? S.sign(WH, raw) : sig });
+  const send = (type, obj, over) => hook(S.event(type, obj, over));
+  const rows = (sql, ...a) => W.DB.db.prepare(sql).all(...a);
+  const cron = async () => { const ps = [], w = (await import(path.join(ROOT, 'worker/index.js'))).default; await w.scheduled({}, W.env, { waitUntil: p => ps.push(p) }); await Promise.all(ps) };
+  const born = (who, at) => W.DB.db.prepare('UPDATE users SET created_at = ? WHERE id = ?').run(at, who.id);
+  const me = async who => (await W.call('GET', 'billing/me', undefined, who)).data;
+  /* the whole purchase: our checkout, the hosted page, Stripe's notification */
+  const buy = async (who, body) => {
+    const r = await W.call('POST', 'billing/checkout', Object.assign({ plan: 'month', now: true, lang: 'en' }, body), who);
+    if (r.status !== 200) throw new Error('checkout ' + r.status + ' ' + JSON.stringify(r.data));
+    const sid = r.data.url.split('/').pop(), sub = S.pay(sid);
+    await send('checkout.session.completed', S.sessions[sid]);
+    return sub;
+  };
+  return Object.assign(W, { S, log, hook, send, rows, cron, born, me, buy });
+}
+
+(async () => {
+  const B = await import(path.join(ROOT, 'worker/billing.js'));
+  const ent = (W, who, at) => B.entitlement(W.env, who.id, at);
+
+  /* ---------- the map from Stripe's words to ours ---------- */
+  await t('every Stripe status has the word and the Pro the contract gives it', async () => {
+    const now = Z('2027-02-10T12:00:00Z');
+    /* [Stripe's fields, our status, Pro] — a period from 1 Feb to 1 Mar */
+    const table = [
+      [{ status: 'trialing', trial_end: Z('2027-03-01T00:00:00Z') / 1000 }, 'trial', true],
+      [{ status: 'active' }, 'active', true],
+      [{ status: 'active', cancel_at_period_end: true }, 'canceling', true],
+      [{ status: 'active', cancel_at: Z('2027-03-01T00:00:00Z') / 1000 }, 'canceling', true],
+      [{ status: 'past_due' }, 'grace', true],
+      [{ status: 'unpaid' }, 'on_hold', false],
+      [{ status: 'paused' }, 'paused', false],
+      [{ status: 'incomplete' }, 'incomplete', false],
+      [{ status: 'incomplete_expired' }, 'expired', false],
+      [{ status: 'canceled', ended_at: Z('2027-02-05T00:00:00Z') / 1000 }, 'expired', false],
+      [{ status: 'a_word_added_later' }, 'expired', false],
+    ];
+    for (const [f, status, pro] of table) {
+      const W = await stand(Object.assign({ PRO_LAUNCH: '2026-01-01' }, LIVE)), a = W.user('anna');
+      const sub = Object.assign(W.S.sub({ start: Z('2027-02-01T00:00:00Z'), end: Z('2027-03-01T00:00:00Z'), metadata: { oh_user: a.id } }), f);
+      is((await W.send('customer.subscription.updated', sub)).status, 200);
+      const e = await ent(W, a, now);
+      is([e.status, e.pro, e.source, e.features.ai], [status, pro, pro ? 'paid' : null, pro], JSON.stringify(f));
+    }
+  });
+  await t('a failed renewal keeps Pro for 14 days from the renewal, then it is on hold', async () => {
+    const W = await stand(Object.assign({ PRO_LAUNCH: '2026-01-01' }, LIVE)), a = W.user('anna');
+    const s = W.S.sub({ status: 'past_due', start: Z('2027-01-01T00:00:00Z'), pstart: Z('2027-02-01T00:00:00Z'), end: Z('2027-03-01T00:00:00Z'), metadata: { oh_user: a.id } });
+    await W.send('invoice.payment_failed', W.S.invoices[s.latest_invoice]);
+    is([(await ent(W, a, Z('2027-02-14T23:59:59Z'))).status, (await ent(W, a, Z('2027-02-14T23:59:59Z'))).pro], ['grace', true]);
+    is([(await ent(W, a, Z('2027-02-15T00:00:00Z'))).status, (await ent(W, a, Z('2027-02-15T00:00:00Z'))).pro], ['on_hold', false]);
+  });
+
+  /* ---------- free periods ---------- */
+  await t('accounts from before the launch have Pro for 3 calendar months from it, to the second', async () => {
+    const W = await stand({ PRO_LAUNCH: '2027-01-15' }), a = W.user('anna'); W.born(a, Z('2027-01-14T23:59:59Z'));
+    const e = await ent(W, a, Z('2027-04-14T23:59:59Z'));
+    is([e.pro, e.source, e.status, e.until], [true, 'early', 'early', Z('2027-04-15T00:00:00Z')]);
+    const x = await ent(W, a, Z('2027-04-15T00:00:00Z'));
+    is([x.pro, x.source, x.status, x.features], [false, null, 'expired', { ai: false, api: false, coachSeats: 1, cycling: true }]);
+    is(B.addMonths(Z('2026-11-30T00:00:00Z'), 3), Z('2027-02-28T00:00:00Z'), 'a launch on the 30th of November');
+  });
+  await t('accounts made at the launch or later have 14 days from their creation, to the second', async () => {
+    const W = await stand({ PRO_LAUNCH: '2027-01-15' }), a = W.user('anna'); W.born(a, Z('2027-01-15T00:00:00Z'));
+    const e = await ent(W, a, Z('2027-01-28T23:59:59Z'));
+    is([e.pro, e.source, e.until], [true, 'trial', Z('2027-01-29T00:00:00Z')]);
+    is((await ent(W, a, Z('2027-01-29T00:00:00Z'))).pro, false);
+  });
+  await t('not launched (empty, nonsense or a date ahead): everybody has everything', async () => {
+    for (const v of ['', 'soon', '2027-13-45', '2099-01-01']) {
+      const W = await stand(Object.assign({}, LIVE, { PRO_LAUNCH: v })), a = W.user('anna'), m = await W.me(a);
+      is([m.launched, m.pro, m.enforced, m.canBuy, m.features.ai, m.source], [false, true, false, false, true, null], v);
+      is((await W.call('POST', 'billing/checkout', { plan: 'month', now: true }, a)).data.error, 'billing.off', v);
+    }
+  });
+  await t('the best row wins: the latest end, and "for good" over any date', async () => {
+    const W = await stand({ PRO_LAUNCH: '2027-01-15' }), a = W.user('anna'), at = Z('2027-02-01T00:00:00Z');
+    const put = (src, id, end) => W.DB.db.prepare("INSERT INTO billing_subs (id,user_id,source,ext_id,status,started_at,period_end,updated_at) VALUES (?,?,?,?,'active',1,?,1)").run(id, a.id, src, id, end);
+    await ent(W, a, at);
+    put('friend', 'f1', Z('2027-03-01T00:00:00Z'));
+    is((await ent(W, a, at)).source, 'early', 'early lasts to 15 April, the friend month to 1 March');
+    put('friend', 'f2', Z('2027-05-01T00:00:00Z'));
+    is([(await ent(W, a, at)).source, (await ent(W, a, at)).until], ['friend', Z('2027-05-01T00:00:00Z')]);
+    put('grant', 'g1', null);
+    is([(await ent(W, a, at)).source, (await ent(W, a, at)).until], ['grant', null]);
+  });
+
+  /* ---------- the webhook ---------- */
+  await t('a notification with one byte changed, an old one, or another secret is 400 and leaves no row', async () => {
+    const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna');
+    const s = W.S.sub({ metadata: { oh_user: a.id } }), raw = W.S.event('customer.subscription.created', s), sig = W.S.sign(WH, raw);
+    const now = Math.floor(Date.now() / 1000);
+    is((await W.hook(raw.replace('"active"', '"activf"'), sig)).status, 400, 'one byte');
+    is((await W.hook(raw, W.S.sign(WH, raw, now - 301 - 5))).status, 400, 'older than five minutes');
+    is((await W.hook(raw, W.S.sign(WH, raw, now + 400))).status, 400, 'from the future');
+    is((await W.hook(raw, W.S.sign('whsec_other', raw))).status, 400, 'another secret');
+    is((await W.hook(raw, '')).status, 400, 'no signature');
+    is((await W.hook(raw, 'secret=x,destination=y')).status, 400, 'no v1');
+    is([W.rows('SELECT * FROM billing_subs').length, W.rows('SELECT * FROM billing_events').length, W.S.calls.length], [0, 0, 0]);
+    /* while a secret is being rolled there are two v1: either may match */
+    is((await W.hook(raw, 't=' + sig.match(/t=(\d+)/)[1] + ',v1=' + 'cd'.repeat(32) + ',' + sig.split(',')[1])).status, 200, 'two v1');
+    is(W.rows('SELECT status FROM billing_subs').map(r => r.status), ['active']);
+  });
+  await t('the same notification twice gives one row, one letter and one read of Stripe', async () => {
+    const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna');
+    const raw = W.S.event('customer.subscription.created', W.S.sub({ metadata: { oh_user: a.id } }));
+    await W.hook(raw); const n = W.S.calls.length;
+    is((await W.hook(raw)).status, 200);
+    is([W.rows('SELECT * FROM billing_subs').length, W.rows('SELECT * FROM billing_events').length, W.log.mail.length, W.S.calls.length], [1, 1, 1, n]);
+  });
+  await t('paid, then the news of the earlier failure arrives late: still active', async () => {
+    const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna');
+    const s = W.S.sub({ metadata: { oh_user: a.id } });
+    const failed = W.S.event('customer.subscription.updated', Object.assign({}, s, { status: 'past_due' }));
+    await W.send('invoice.paid', W.S.invoices[s.latest_invoice]);
+    is((await W.hook(failed)).status, 200);
+    is([(await W.me(a)).status, (await W.me(a)).pro], ['active', true]);
+  });
+  await t('of two reads of Stripe the later one stands, whichever is written last', async () => {
+    const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna');
+    const s = W.S.sub({ metadata: { oh_user: a.id } });
+    await W.send('customer.subscription.created', s);
+    W.DB.db.prepare('UPDATE billing_subs SET read_at = ?').run(Date.now() + 60e3);      // written by a later read
+    s.status = 'past_due';
+    await W.send('customer.subscription.updated', s);
+    is(W.rows('SELECT status FROM billing_subs')[0].status, 'active');
+  });
+  await t('Stripe not reachable: 503 and nothing noted, so it sends again; then it works', async () => {
+    const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna');
+    const raw = W.S.event('customer.subscription.created', W.S.sub({ metadata: { oh_user: a.id } }));
+    W.S.down = true;
+    is((await W.hook(raw)).status, 503); is(W.rows('SELECT * FROM billing_events').length, 0);
+    W.S.down = false;
+    is((await W.hook(raw)).status, 200); is((await W.me(a)).source, 'paid');
+  });
+  await t('a subscription no account fits gives nobody Pro and tells the owner', async () => {
+    const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna'), b = W.user('ben');
+    const s = W.S.sub({ metadata: { oh_user: 'nobody' } });
+    await W.send('customer.subscription.created', s);
+    is(W.rows('SELECT user_id FROM billing_subs'), [{ user_id: null }]);
+    ok(W.log.mail.some(m => /subscription without an account/.test(m.subject)), 'the owner was not told');
+    /* the customer is Anna's, the subscription says Ben: neither gets it */
+    await W.send('customer.subscription.created', W.S.sub({ metadata: { oh_user: a.id }, customer: 'cus_anna' }));
+    await W.send('customer.subscription.created', W.S.sub({ metadata: { oh_user: b.id }, customer: 'cus_anna' }));
+    is((await W.me(b)).pro, false);
+  });
+  await t('a sandbox notification does nothing on a live key', async () => {
+    const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna');
+    is((await W.send('customer.subscription.created', W.S.sub({ metadata: { oh_user: a.id } }), { livemode: false })).status, 200);
+    is([W.S.calls.length, W.rows('SELECT * FROM billing_subs').length], [0, 0]);
+  });
+  await t('a refund made in the Stripe Dashboard, then the end of the subscription: refunded', async () => {
+    const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna'), s = await W.buy(a);
+    await W.send('charge.refunded', { id: 'ch_1', object: 'charge', refunded: true, amount_refunded: 4900, payment_intent: W.S.pi(s) });
+    is((await W.me(a)).pro, true, 'money back alone is a gift, not an end');
+    Object.assign(s, { status: 'canceled', ended_at: Math.floor(Date.now() / 1000) });
+    await W.send('customer.subscription.deleted', s);
+    is([(await W.me(a)).status, (await W.me(a)).pro], ['refunded', false]);
+  });
+
+  /* ---------- buying ---------- */
+  await t('buying: the page Stripe is asked for, Pro after the notification, and the letter', async () => {
+    const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna');
+    is((await W.me(a)).canBuy, true);
+    const s = await W.buy(a, { lang: 'no' });
+    const q = Object.fromEntries(W.S.calls.find(c => c.path === 'checkout/sessions').q);
+    is([q.mode, q['managed_payments[enabled]'], q['line_items[0][price]'], q['line_items[0][quantity]'], q.locale, q.customer_email, q['consent_collection[terms_of_service]']],
+      ['subscription', 'true', 'price_month', '1', 'nb', 'anna@example.no', 'required']);
+    ok(/betalingsplikt: 49 kr per måned inkl\. mva\./.test(q['custom_text[terms_of_service_acceptance][message]']), 'the price is not beside the checkbox');
+    /* only an opaque id, the address, the language, the terms and the time leave us */
+    is(Object.keys(q).filter(k => /metadata/.test(k)).map(k => k.match(/\[(\w+)\]$/)[1]).sort(), ['asked_at', 'asked_at', 'lang', 'lang', 'oh_user', 'oh_user', 'terms', 'terms']);
+    const m = await W.me(a);
+    is([m.pro, m.source, m.status, m.plan, m.renews, m.canBuy, m.manage, m.enforced], [true, 'paid', 'active', 'month', true, false, 'stripe', true]);
+    is(m.prices, { month: 4900, year: null, currency: 'NOK' });
+    const l = W.log.mail[0];
+    is([l.to, l.subject, l.reply_to], [['anna@example.no'], 'Bekreftelse på OVERHUMAN Pro', 'hello@overhuman.app']);
+    ok(/49 kr per måned/.test(l.html) && /Angrerett/.test(l.html) && /931 868 535/.test(l.html) && /lang="no"/.test(l.html), 'the letter lacks the agreement');
+    ok(!/tlf\./.test(l.html), 'an empty phone shows');
+    is(W.rows('SELECT terms, lang FROM billing_subs'), [{ terms: B.BILL.terms, lang: 'no' }]);
+    is((await W.call('POST', 'billing/checkout', { plan: 'month', now: true }, a)).data.error, 'billing.already');
+  });
+  await t('the terms version kept with an order is the date on terms.html (change BILL.terms with the page)', () => {
+    const page = fs.readFileSync(path.join(ROOT, 'public/terms.html'), 'utf8').match(/updated (\d{1,2} \w+ \d{4})/)[1];
+    is(B.BILL.terms, isoDay(Date.parse(page + ' UTC')));
+  });
+  await t('the yearly plan is off until its own switch is on', async () => {
+    const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna');
+    is((await W.call('POST', 'billing/checkout', { plan: 'year', now: true }, a)).data.error, 'billing.plan');
+    W.env.PRO_YEARLY = '1';
+    is((await W.me(a)).prices.year, 34900);
+    await W.buy(a, { plan: 'year' });
+    is((await W.me(a)).plan, 'year');
+  });
+  await t('no purchase under 18, without a known age, or without the request to start now', async () => {
+    const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE));
+    const y = new Date().getUTCFullYear();
+    for (const [n, o] of [['kid', { born: y - 17 }], ['who', { age: false }], ['yes', { bday: isoDay(Date.now() - 17.9 * 365.25 * DAY) }]]) {
+      const u = W.user(n, n, o);
+      is((await W.me(u)).canBuy, false, n);
+      const r = await W.call('POST', 'billing/checkout', { plan: 'month', now: true }, u);
+      is([r.status, r.data.error], [403, 'billing.age'], n);
+    }
+    const a = W.user('anna');
+    for (const now of [undefined, false, 'true', 1]) is((await W.call('POST', 'billing/checkout', { plan: 'month', now }, a)).data.error, 'billing.now');
+    is((await W.call('POST', 'billing/checkout', { plan: 'week', now: true }, a)).data.error, 'billing.plan');
+    is(W.S.calls.length, 0, 'Stripe was asked');
+  });
+  await t('two taps give one page; a second plan closes the first page, so nobody pays twice', async () => {
+    const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO, PRO_YEARLY: '1' }, LIVE)), a = W.user('anna');
+    const go = plan => W.call('POST', 'billing/checkout', { plan, now: true }, a);
+    const [x, y] = await Promise.all([go('month'), go('month')]);
+    is(x.data.url, y.data.url, 'two pages');
+    await go('year');
+    is(Object.values(W.S.sessions).map(s => s.status), ['expired', 'open']);
+    /* paid, the notification lost: the next tap finds it instead of selling again */
+    W.S.pay(Object.keys(W.S.sessions)[1]);
+    is((await go('month')).data.error, 'billing.already');
+    is((await W.me(a)).source, 'paid');
+  });
+  await t('missing any secret or the price: a plain "not available", nothing granted, nobody refused', async () => {
+    for (const k of ['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET', 'STRIPE_PRICE_MONTH']) {
+      const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE, { [k]: '' })), a = W.user('anna'), m = await W.me(a);
+      is([m.launched, m.canBuy, m.enforced], [true, false, false], k);
+      const r = await W.call('POST', 'billing/checkout', { plan: 'month', now: true }, a);
+      is([r.status, r.data], [503, { error: 'billing.off' }], k);
+    }
+    const W = await stand({ PRO_LAUNCH: LONG_AGO, STRIPE_WEBHOOK_SECRET: '' }), a = W.user('anna');
+    is((await W.hook(W.S.event('customer.subscription.created', W.S.sub({ metadata: { oh_user: a.id } })), W.S.sign('x', 'y'))).status, 503);
+    for (const p of ['portal', 'cancel', 'withdraw']) is((await W.call('POST', 'billing/' + p, {}, a)).data.error, 'billing.off', p);
+    is(W.rows('SELECT * FROM billing_subs').length, 0);
+  });
+  await t('with a test key only the owner can buy, and a test card gives nobody else Pro', async () => {
+    const T = Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE, { STRIPE_SECRET_KEY: 'rk_test_madeup' });
+    const W = await stand(T, { live: false }), a = W.user('anna'), o = W.owner('ivan');
+    is([(await W.me(a)).canBuy, (await W.me(a)).enforced, (await W.me(o)).canBuy], [false, false, true]);
+    is((await W.call('POST', 'billing/checkout', { plan: 'month', now: true }, a)).data.error, 'billing.off');
+    await W.buy(o); is((await W.me(o)).source, 'paid');
+    await W.send('customer.subscription.created', W.S.sub({ metadata: { oh_user: a.id } }));
+    is((await W.me(a)).pro, false);
+  });
+  await t('what Stripe says about an error never reaches the person', async () => {
+    const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna');
+    W.S.answer = () => [402, { error: { code: 'card_declined', message: 'made-up words that must never be shown', type: 'card_error' } }];
+    const r = await W.call('POST', 'billing/checkout', { plan: 'month', now: true }, a);
+    is([r.status, r.data], [503, { error: 'billing.retry' }]);
+  });
+  await t('signed out, every route is 401', async () => {
+    const W = await stand(LIVE);
+    is((await W.call('GET', 'billing/me')).status, 401);
+    for (const p of ['checkout', 'portal', 'cancel', 'withdraw']) is((await W.call('POST', 'billing/' + p, {})).status, 401, p);
+  });
+
+  /* ---------- cancelling and withdrawing ---------- */
+  await t('cancelling keeps Pro to the end of the period, sends one letter, and the portal opens', async () => {
+    const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna'), s = await W.buy(a);
+    const r = await W.call('POST', 'billing/cancel', {}, a);
+    is([r.data.ok, r.data.status, r.data.pro, r.data.renews, r.data.until], [true, 'canceling', true, false, s.items.data[0].current_period_end * 1000]);
+    await W.call('POST', 'billing/cancel', {}, a); await W.send('customer.subscription.updated', s);
+    is(W.log.mail.map(m => m.subject), ['Your OVERHUMAN Pro confirmation', 'Your OVERHUMAN Pro is cancelled']);
+    is((await W.call('POST', 'billing/portal', {}, a)).data.url, 'https://billing.stripe.com/p/session/test_1');
+    is((await W.call('POST', 'billing/portal', {}, W.user('ben'))).data.error, 'billing.none');
+    is(W.S.refunds.length, 0);
+  });
+  await t('the last day to withdraw: 14 days, the day of the order not counted, a day off moves it', () => {
+    const w = B.withdrawEnd, iso = x => new Date(x).toISOString();
+    is(iso(w(Z('2027-01-04T12:00:00Z'))), '2027-01-18T23:00:00.000Z', 'Monday 4 Jan → through Monday 18 Jan');
+    is(iso(w(Z('2027-01-02T12:00:00Z'))), '2027-01-18T23:00:00.000Z', 'Saturday 2 Jan → Saturday 16 → Monday 18');
+    is(iso(w(Z('2027-01-04T23:30:00Z'))), '2027-01-19T23:00:00.000Z', 'already Tuesday in Oslo');
+    is(iso(w(Z('2027-03-12T12:00:00Z'))), '2027-03-30T22:00:00.000Z', 'Good Friday 26 March → Tuesday 30, summer time');
+    is(iso(w(Z('2027-05-03T12:00:00Z'))), '2027-05-18T22:00:00.000Z', '17 May → Tuesday 18');
+  });
+  await t('withdrawing: the first step changes nothing, the second ends it, returns everything and sends a dated receipt', async () => {
+    const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna', 'Anna'), s = await W.buy(a);
+    ok((await W.me(a)).withdrawUntil > Date.now(), 'the button has no date');
+    const one = (await W.call('POST', 'billing/withdraw', { lang: 'en' }, a)).data;
+    is([one.name, one.contract, one.to, one.amount, one.currency], ['Anna', 'OVERHUMAN Pro', 'anna@example.no', 4900, 'NOK']);
+    is([s.status, W.S.refunds.length, (await W.me(a)).pro], ['active', 0, true], 'the first step did something');
+    is((await W.call('POST', 'billing/withdraw', { confirm: 'another' }, a)).data.error, 'billing.none');
+    is((await W.call('POST', 'billing/withdraw', { confirm: one.confirm }, W.user('ben'))).data.error, 'billing.none', 'somebody else');
+    const two = (await W.call('POST', 'billing/withdraw', { confirm: one.confirm, lang: 'en' }, a)).data;
+    is([two.ok, two.refund, two.pro, two.status, two.withdrawUntil], [true, 'done', false, 'refunded', null]);
+    is([s.status, W.S.refunds.map(r => [r.payment_intent, r.amount])], ['canceled', [[W.S.pi(s), 4900]]]);
+    const l = W.log.mail[1], d = new Date(two.at);
+    const clock = d.toLocaleTimeString('en-GB', { timeZone: 'Europe/Oslo', hour: '2-digit', minute: '2-digit' }), day = d.toLocaleDateString('en-GB', { timeZone: 'Europe/Oslo', day: 'numeric', month: 'long', year: 'numeric' });
+    ok(l.subject === 'We have received your withdrawal' && l.html.includes(day + ' at ' + clock) && l.html.includes('49 kr'), 'the receipt: ' + l.subject);
+    /* asked again: the same answer, no second refund, no second letter */
+    is((await W.call('POST', 'billing/withdraw', { confirm: one.confirm }, a)).data.refund, 'done');
+    is([W.S.refunds.length, W.log.mail.length], [1, 2]);
+    is((await W.me(a)).canBuy, true, 'changing one\'s mind again');
+  });
+  await t('withdrawing on the last day works, the moment after it does not', async () => {
+    const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna'), s = await W.buy(a);
+    /* the oldest order whose last day is not over yet, and one minute older than that */
+    let at = Date.now(); while (B.withdrawEnd(at - 60e3) > Date.now()) at -= 60e3;
+    W.DB.db.prepare('UPDATE billing_subs SET started_at = ?').run(at - 60e3);
+    is([(await W.me(a)).withdrawUntil, (await W.call('POST', 'billing/withdraw', {}, a)).data.error], [null, 'billing.late']);
+    W.DB.db.prepare('UPDATE billing_subs SET started_at = ?').run(at + 60e3);
+    const one = (await W.call('POST', 'billing/withdraw', {}, a)).data;
+    is((await W.call('POST', 'billing/withdraw', { confirm: one.confirm }, a)).data.refund, 'done');
+    is(s.status, 'canceled');
+  });
+  await t('Stripe silent during a withdrawal: it counts at once, and the cron returns the money', async () => {
+    const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna'), s = await W.buy(a);
+    const one = (await W.call('POST', 'billing/withdraw', {}, a)).data;
+    W.S.down = true; W.log.mailDown = true;
+    const two = await W.call('POST', 'billing/withdraw', { confirm: one.confirm }, a);
+    is([two.status, two.data.refund, two.data.pro], [200, 'pending', false]);
+    W.S.down = false; W.log.mailDown = false;
+    await W.cron(); await W.cron();
+    is([s.status, W.S.refunds.length, W.log.mail.filter(m => /withdrawal/.test(m.subject)).length], ['canceled', 1, 1]);
+  });
+
+  /* ---------- the calendar ---------- */
+  const age = (W, months, extra) => { const x = new Date(); x.setUTCMonth(x.getUTCMonth() - months); return x.getTime() + (extra || 0) };
+  await t('twice a year a letter says it is still running and how to cancel, once each time', async () => {
+    const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna');
+    const dep = { ageOf: async () => ({ cls: 'adult' }), ownerAlert: async () => false, mail: async (e, to, l) => { W.log.mail.push(l); return true } };
+    const start = Z('2027-01-10T00:00:00Z');
+    const s = W.S.sub({ start, end: Z('2028-07-10T00:00:00Z'), metadata: { oh_user: a.id, lang: 'en' } });
+    await W.send('customer.subscription.created', s);
+    const at = async d => { W.log.mail.length = 0; await B.billingCron(W.env, dep, Z(d)); return W.log.mail.map(m => m.subject).filter(x => /still running/.test(x)).length };
+    /* 6 months is 10 July 2027; the letter goes 14 days before: 26 June */
+    is([await at('2027-06-25T23:59:00Z'), await at('2027-06-26T00:00:00Z'), await at('2027-06-27T00:00:00Z')], [0, 1, 0]);
+    /* 12 months is 10 January 2028: 27 December 2027 */
+    is([await at('2027-12-26T23:59:00Z'), await at('2027-12-27T00:00:00Z')], [0, 1]);
+    s.cancel_at_period_end = true;
+    is(await at('2028-06-28T00:00:00Z'), 0, 'a cancelled one is not "still running"');
+  });
+  await t('a yearly renewal is announced 15 days before, and a first payment 7 days before, once', async () => {
+    const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO, PRO_YEARLY: '1' }, LIVE)), a = W.user('anna'), b = W.user('ben');
+    const got = []; const dep = { ageOf: async () => ({ cls: 'adult' }), ownerAlert: async () => false, mail: async (e, to, l) => { got.push(to.split('@')[0] + ': ' + l.subject); return true } };
+    await B.billingTables(W.env);
+    W.S.sub({ id: 'sub_a', plan: 'year', start: Z('2027-01-10T00:00:00Z'), end: Z('2028-01-10T00:00:00Z'), metadata: { oh_user: a.id } });
+    W.S.sub({ id: 'sub_b', status: 'trialing', trial: Z('2027-12-31T00:00:00Z'), start: Z('2027-12-01T00:00:00Z'), end: Z('2027-12-31T00:00:00Z'), metadata: { oh_user: b.id } });
+    await W.send('customer.subscription.created', W.S.subs.sub_a); await W.send('customer.subscription.created', W.S.subs.sub_b);
+    const at = async d => { got.length = 0; await B.billingCron(W.env, dep, Z(d)); return got.filter(x => !/still running/.test(x)) };
+    is(await at('2027-12-25T23:59:00Z'), ['ben: OVERHUMAN Pro: your first payment is on 31 December 2027']);
+    is(await at('2027-12-26T00:00:00Z'), ['anna: OVERHUMAN Pro renews on 10 January 2028']);
+    is(await at('2027-12-28T00:00:00Z'), []);
+  });
+
+  /* ---------- the AI gate ---------- */
+  const JPG = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(__dirname, 'fixtures', 'avatar-256.jpg')).toString('base64');
+  const week = isoDay(Date.now() - ((new Date().getUTCDay() + 6) % 7) * DAY);
+  const AI = [
+    ['ai/explain', { brief: { code: 'x1', title: 'Volume', line: 'Within range' }, lang: 'en' }],
+    ['ai/swap', { from: 's_leg_press', lang: 'en', cands: [{ id: 's_hack_squat', why: ['same'] }, { id: 's_squat', why: ['part'] }] }],
+    ['ai/supp-lookup', { name: 'Ashwagandha' }],
+    ['ai/supp-label', { image: JPG }],
+    ['ai/weekly', { week, lang: 'en', facts: { week, sessions: { done: 3, plan: 4 }, weight: null, food: null, volume: [], lifts: [], recovery: null, photos: null, decisions: [] } }],
+    ['ai/draft', { lang: 'en', goal: null, days: 4, min: 60, level: null, prio: [], pool: { chest: { ex: ['bench'], mev: 6, mrv: 20, mav: 14, opt: false } } }],
+    ['ai/bodyfat-photo', { consent: true, sex: 'm', born: 1990, height: 181, pose: 'front', now: JPG.split(',')[1] }],
+    ['food/label', { image: JPG, step: 1 }],
+  ];
+  { const src = fs.readFileSync(path.join(ROOT, 'worker/ai-coach.js'), 'utf8'), d = AI.find(x => x[0] === 'ai/draft')[1];
+    d.goal = src.match(/DRAFT_GOALS = \['(\w+)'/)[1]; d.level = src.match(/DRAFT_LEVELS = \['(\w+)'/)[1]; }
+  await t('enforced and without Pro, every AI feature answers "plan", asks no model and writes no ledger row', async () => {
+    const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna');
+    for (const [p, b] of AI) {
+      const r = await W.call('POST', p, b, a);
+      is([p, r.status, r.data.off, r.data.reason], [p, 200, true, 'plan']);
+    }
+    is([W.log.ai, W.rows('SELECT * FROM ai_calls').length], [0, 0]);
+    /* every route that can reach a model is in the list above, or is the import */
+    const T = require('./worker-route-table.js').routeTable().map(r => String(r.path));
+    is(T.filter(p => /^(ai\/|food\/label)/.test(p)).sort(), AI.map(x => x[0]).concat('ai/weekly-prefs').sort(), 'the AI routes');
+  });
+  await t('the same calls reach a model when Pro is paid, not launched, or cannot be bought', async () => {
+    const run = async (W, a, why) => { for (const [p, b] of AI) { const n = W.log.ai, r = await W.call('POST', p, b, a); ok(r.data.reason !== 'plan' && W.log.ai > n, why + ' ' + p + ' ' + JSON.stringify(r.data)) } };
+    let W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna'); await W.buy(a); await run(W, a, 'paid');
+    W = await stand(Object.assign({}, LIVE, { PRO_LAUNCH: '' })); await run(W, W.user('anna'), 'not launched');
+    W = await stand({ PRO_LAUNCH: LONG_AGO }); await run(W, W.user('anna'), 'no secrets');
+  });
+  await t('importing a file stays open without Pro', async () => {
+    const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna');
+    is((await W.call('POST', 'import/structure', { kind: 'program', text: 'Day 1\nBench press 4x6\nRow 4x8' }, a)).data.ok, true);
+    const n = W.log.ai;
+    await W.call('POST', 'import/suggest', { columns: ['Date', 'Weight'], samples: [['2026-01-01', '80']] }, a);
+    is(W.log.ai, n + 1);
+    is([await B.planRefuses(W.env, a, 'photo_mod'), await B.planRefuses(W.env, a, 'explain')], [false, true], 'photo moderation');
+  });
+
+  /* ---------- the owner's gift, erasure, the sweep ---------- */
+  await t('the owner gives Pro and takes it back, each logged with its reason; for anyone else the path does not exist', async () => {
+    const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna'), o = W.owner('ivan');
+    W.DB.db.prepare('UPDATE sessions SET created_at = ?').run(Date.now());
+    const grant = (b, who) => W.call('POST', 'admin/pro/grant', b, who), nope = await W.call('POST', 'admin/nothing', {}, a);
+    for (const p of ['grant', 'revoke']) for (const who of [a, null]) { const r = await W.call('POST', 'admin/pro/' + p, { user_id: a.id, until: null, reason: 'x' }, who); is([r.status, r.data], [404, nope.data], p) }
+    is((await grant({ user_id: a.id, until: null, reason: ' ' }, o)).data.error, 'admin.note');
+    for (const until of [undefined, 'soon', Date.now() - 1, '2020-01-01']) is((await grant({ user_id: a.id, until, reason: 'x' }, o)).data.error, 'admin.until', String(until));
+    is((await grant({ user_id: 'nobody', until: null, reason: 'x' }, o)).status, 404);
+    is([W.rows('SELECT * FROM admin_access').length, (await W.me(a)).pro], [0, false], 'a refused gift left something');
+    is((await grant({ user_id: a.id, until: null, reason: 'found a bug' }, o)).data, { ok: true, until: null });
+    is([(await W.me(a)).source, (await W.me(a)).until, (await W.me(a)).canBuy], ['grant', null, true]);
+    is((await W.call('POST', 'admin/pro/revoke', { user_id: a.id, reason: 'by mistake' }, o)).data, { ok: true, revoked: 1 });
+    is((await W.me(a)).pro, false);
+    is(W.rows('SELECT route, target_id, scope, note FROM admin_access ORDER BY at, route').map(r => [r.route, r.target_id, r.scope, r.note]),
+      [['pro/grant', a.id, 'account', 'found a bug'], ['pro/revoke', a.id, 'account', 'by mistake']]);
+  });
+  await t('erasing an account ends the subscription in Stripe and keeps the money row without the person', async () => {
+    const { eraseUser } = await import(path.join(ROOT, 'worker/account.js'));
+    for (const down of [false, true]) {
+      const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna'), b = W.user('ben'), s = await W.buy(a), sb = await W.buy(b);
+      W.S.down = down;
+      await eraseUser(W.env, { id: a.id, email: 'anna@example.no' });
+      W.S.down = false;
+      if (down) { is(s.status, 'active'); await W.cron() }
+      is([s.status, sb.status], ['canceled', 'active'], 'down ' + down);
+      is(W.rows('SELECT user_id, price_minor, note FROM billing_subs WHERE ext_id = ?', s.id), [{ user_id: 'erased', price_minor: 4900, note: null }]);
+      is(W.rows('SELECT user_id FROM billing_ids').map(r => r.user_id), [b.id]);
+      /* Stripe's own news of the end arrives after: the row stays nobody's */
+      await W.send('customer.subscription.deleted', s);
+      is(W.rows('SELECT user_id, status FROM billing_subs WHERE ext_id = ?', s.id), [{ user_id: 'erased', status: 'expired' }]);
+      is((await W.me(b)).source, 'paid');
+    }
+  });
+  await t('a lost notification is found by the cron within a day', async () => {
+    const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna'), s = await W.buy(a);
+    Object.assign(s, { status: 'canceled', ended_at: Math.floor(Date.now() / 1000) });
+    await W.cron(); is((await W.me(a)).status, 'active', 'read minutes ago, not read again');
+    W.DB.db.prepare('UPDATE billing_subs SET read_at = ?').run(Date.now() - DAY - 1);
+    await W.cron(); is((await W.me(a)).status, 'expired');
+  });
+  await t('an ended subscription is kept 5 years after its year, with its letters; notifications 90 days', async () => {
+    const { retentionSweep } = await import(path.join(ROOT, 'worker/retention.js'));
+    const W = await stand(LIVE);
+    const put = (id, end) => { W.DB.db.prepare("INSERT INTO billing_subs (id,user_id,source,ext_id,status,started_at,ended_at,updated_at) VALUES (?,'erased','stripe',?,'expired',1,?,1)").run(id, id, end); W.DB.db.prepare("INSERT INTO billing_msgs VALUES (?,'start','1','en',1)").run(id) };
+    put('y26', Z('2026-12-31T23:59:59Z')); put('y27', Z('2027-01-01T00:00:00Z')); put('on', null);
+    await retentionSweep(W.env, Z('2031-12-31T12:00:00Z')); is(W.rows('SELECT id FROM billing_subs ORDER BY id').map(r => r.id), ['on', 'y26', 'y27']);
+    await retentionSweep(W.env, Z('2032-01-01T12:00:00Z')); is(W.rows('SELECT id FROM billing_subs ORDER BY id').map(r => r.id), ['on', 'y27']);
+    is(W.rows('SELECT sub_id FROM billing_msgs ORDER BY sub_id').map(r => r.sub_id), ['on', 'y27']);
+    const n = Date.now(); [[n - 91 * DAY, 'evt_a'], [n - 89 * DAY, 'evt_b']].forEach(([at, id]) => W.DB.db.prepare("INSERT INTO billing_events VALUES (?,'x',NULL,?)").run(id, at));
+    await retentionSweep(W.env, n); is(W.rows('SELECT ext_id FROM billing_events'), [{ ext_id: 'evt_b' }]);
+  });
+
+  console.log(`\n${pass} passed, ${fail} failed`);
+  process.exit(fail ? 1 : 0);
+})();

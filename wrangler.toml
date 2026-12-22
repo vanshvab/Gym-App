@@ -112,6 +112,19 @@ GARMIN_CAPTURE = "0"
 # "1" lets workouts go to the watch through the Training API - only after the request body
 # is written against the portal specification (docs/GARMIN.md). Both environments.
 GARMIN_TRAINING_ON = "0"
+# OVERHUMAN Pro (worker/billing.js). PRO_LAUNCH is the ISO date it starts
+# ("2027-01-15"); empty, nothing is sold and everybody has everything.
+# STRIPE_PRICE_MONTH / STRIPE_PRICE_YEAR are the price_… ids. PRO_YEARLY = "1"
+# offers the yearly plan too. SELLER_PHONE and SELLER_ADDRESS go into the letters.
+# The two secrets are never vars, in both accounts (add --env legacy):
+#   npx wrangler secret put STRIPE_SECRET_KEY
+#   npx wrangler secret put STRIPE_WEBHOOK_SECRET
+PRO_LAUNCH = ""
+PRO_YEARLY = "0"
+STRIPE_PRICE_MONTH = ""
+STRIPE_PRICE_YEAR = ""
+SELLER_PHONE = ""
+SELLER_ADDRESS = ""
 # The owner: the one account that acts on reports between people (worker/safety.js)
 # and opens the admin panel (worker/admin.js). Its users.id, as a SECRET, never a var,
 # in both accounts. Several accounts (a main and a backup) go comma-separated: "id1,id2".
@@ -225,6 +238,19 @@ GARMIN_CAPTURE = "0"
 # "1" lets workouts go to the watch through the Training API - only after the request body
 # is written against the portal specification (docs/GARMIN.md). Both environments.
 GARMIN_TRAINING_ON = "0"
+# OVERHUMAN Pro (worker/billing.js). PRO_LAUNCH is the ISO date it starts
+# ("2027-01-15"); empty, nothing is sold and everybody has everything.
+# STRIPE_PRICE_MONTH / STRIPE_PRICE_YEAR are the price_… ids. PRO_YEARLY = "1"
+# offers the yearly plan too. SELLER_PHONE and SELLER_ADDRESS go into the letters.
+# The two secrets are never vars, in both accounts (add --env legacy):
+#   npx wrangler secret put STRIPE_SECRET_KEY
+#   npx wrangler secret put STRIPE_WEBHOOK_SECRET
+PRO_LAUNCH = ""
+PRO_YEARLY = "0"
+STRIPE_PRICE_MONTH = ""
+STRIPE_PRICE_YEAR = ""
+SELLER_PHONE = ""
+SELLER_ADDRESS = ""
 # The owner: the one account that acts on reports between people (worker/safety.js)
 # and opens the admin panel (worker/admin.js). Its users.id, as a SECRET, never a var,
 # in both accounts. Several accounts (a main and a backup) go comma-separated: "id1,id2".

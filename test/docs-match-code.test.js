@@ -270,6 +270,8 @@ function claims(doc) {
     '*.openfoodfacts.org': 'Open Food Facts', 'images.openfoodfacts.org': 'Open Food Facts', 'cdn.jsdelivr.net': 'jsDelivr',
     /* the technique video, only after a tap on an exercise card (ui/exercise-video.js) */
     'www.youtube-nocookie.com': 'YouTube', 'i.ytimg.com': 'YouTube',
+    /* payments for Pro (worker/billing.js) */
+    'api.stripe.com': 'Stripe',
     'connect.garmin.com': 'Garmin', 'diauth.garmin.com': 'Garmin', 'apis.garmin.com': 'Garmin', 'personal.connectapi.garmin.com': 'Garmin',
   };
   const NOT_THIRD = {
