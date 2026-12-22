@@ -39,7 +39,7 @@ quote it anywhere. Points with no support even in an excerpt are listed under th
 | **Workout builder.** Steps, repeats, ramps; targets by threshold %, pulse, pace or effort; cadence ([H/235164967](https://help.trainingpeaks.com/hc/en-us/articles/235164967), [H/115003760832](https://help.trainingpeaks.com/hc/en-us/articles/115003760832)) | Domain only: `domain/workout-build.js:85` `stwTotals`, `:113` `stwCheck`, `:169` `stwSave`. Steps, repeats, ranges, power or pulse, cadence | No screen; no ramp step; no effort target | Builder screen; add both. **Better:** watts beside % at once, on the athlete's threshold of that day |
 | **Workout library** ([H/231470308](https://help.trainingpeaks.com/hc/en-us/articles/231470308)) | Domain only: five templates `domain/workout-build.js:148`, own list `ST.stw` | No screen | "My workouts" with our own templates; more are added only with a source |
 | **Plan to race day.** Annual plan by load, fitness projected to the event ([planning article](https://www.trainingpeaks.com/learn/articles/a-look-at-planning-by-tss-with-the-new-atp/), [H/224662768](https://help.trainingpeaks.com/hc/en-us/articles/224662768)) | Missing: no events, no `loadForecast` | All of it | Race date, projection from the rides actually planned, a taper offered as a proposal. No year-long periodisation in v1 |
-| **Devices and indoor platforms.** Garmin, Zwift, Wahoo and others; .ZWO, .FIT, .ERG, .MRC export ([H/115000325647](https://help.trainingpeaks.com/hc/en-us/articles/115000325647), [H/360020392591](https://help.trainingpeaks.com/hc/en-us/articles/360020392591)) | Partial. `domain/garmin-workout.js:122` `gwCardio` already turns bike steps into Garmin steps; the app sends strength only; the server answers `garmin.training_off` (`worker/garmin.js:589`) | Approval by Garmin; no file writer | Garmin Training API first; files as a fallback if choice B is yes; Zwift and Wahoo only after partner approval |
+| **Devices and indoor platforms.** Garmin, Zwift, Wahoo and others; .ZWO, .FIT, .ERG, .MRC export ([H/115000325647](https://help.trainingpeaks.com/hc/en-us/articles/115000325647), [H/360020392591](https://help.trainingpeaks.com/hc/en-us/articles/360020392591)) | Partial. `domain/garmin-workout.js:122` `gwCardio` already turns bike steps into Garmin steps; the app sends strength only; the server answers `garmin.training_off` (`worker/garmin.js:589`) | Approval by Garmin; no file writer | Garmin Training API first; files as a fallback (2.7); Zwift and Wahoo only after partner approval |
 | **Gear.** Distance per bike or shoes, web only ([H/231472468](https://help.trainingpeaks.com/hc/en-us/articles/231472468)) | Missing | All of it | Bike and parts with distance and "check at N km" set by the person. Last in the order: it changes no training decision |
 | **For a coach.** Library, assigning, compliance at a glance, comments ([H/231470308](https://help.trainingpeaks.com/hc/en-us/articles/231470308), [home view](https://www.trainingpeaks.com/blog/announcing-the-new-home-view-for-coaches/)) | Shape agreed, not built here (`coach-accounts.md` 6.5) | Needs `ST.cal` and the server | See 2.4. **Better:** a coach's workout and threshold are offers the athlete accepts |
 | **Sensors live.** Not claimed for TrainingPeaks | Domain only: `domain/ble.js`, `domain/ble-session.js` | No use of `navigator.bluetooth`; iPhone Safari does not offer it | Waits for the native wrapper; not in this plan |
@@ -114,6 +114,25 @@ and shows in the same card as the app's own. Lap numbers are stable, so a note c
 - No modelled power curve: how well such models hold at the ends is disputed
   ([Drake 2023](https://link.springer.com/article/10.1007/s00421-023-05274-5), read in excerpt only). We show what was measured.
 
+### 2.7 Workout files for other platforms (Ivan, 22 Dec: «давай додамо») — how
+
+- **One quiet row**, "Send to…", in the workout's menu. Never a card on the home. The person picks the platform, not the format;
+  the choice is remembered. Where an official connection works, it stands first and the file goes under "Other ways".
+- **First: .ZWO** (Zwift, MyWhoosh, ROUVY, Karoo). **Then .FIT** for a Garmin Edge by cable. **.ERG** only if someone asks:
+  it holds power alone and no names of steps.
+- **Phone first.** Zwift takes the file only through a computer; so on the phone the row opens the share sheet (Files, AirDrop,
+  mail) and says in one line what to do on the computer. On the desktop it downloads.
+- **% of threshold, not watts**, in .ZWO, so the file follows the threshold set in Zwift; the screen says to keep both the same.
+- A step by heart rate or effort has no equal in a power file. It is never turned into guessed watts: the row says which steps
+  do not fit, and offers .FIT for a watch.
+- The file is a copy: a workout changed later says "the file is from an older version", and offers it again. A done ride comes
+  back the usual way and is matched to the plan by day; the file makes no second entry.
+- **To check before writing the instruction:** the folder on Windows. Zwift's help names `Documents/Zwift/Workouts/<id>`, while
+  2026 [forum threads](https://forums.zwift.com/t/help-custom-workout-import/669686) say it moved to `%LocalAppData%\\Zwift`;
+  on Mac the [help page](https://support.zwift.com/en_us/custom-workouts-ryGOTVEPs) still names Documents. `architecture.md` 6.5a has the old path only.
+- Tests: T54 (every template reads back the same); a workout with a pulse step is refused with the reason; opening in the real
+  Zwift is a check by a person.
+
 ## 3. Sources, and what the person sees without them
 
 The owner's archive (`test/fixtures/real/garmin-ivan-anon.json`): 543 rides, all with heart rate, 541 with heart-rate
@@ -128,7 +147,7 @@ zones, **11 with power, all indoor**. Without a power meter is the main path, no
 | Power curve | files with power | row not shown; the source list says what a meter adds | files work | from the first ride with power, saying how many rides it holds |
 | Calendar | nothing | targets by pulse or effort | the person marks the workout done | works from day one |
 | Race projection | 42 days and a plan | the same | the same | the date and plan show, the projection does not |
-| Send to a device | Garmin approval | heart-rate targets | file, if choice B is yes | works |
+| Send to a device | Garmin approval | heart-rate targets | file, (2.7) | works |
 
 By hand the app has no effort field today (`ui/screen-activities.js:7`), although `loadOfAct` already accepts effort. PR 3 adds it.
 Whether the present Garmin connection can hand over original ride files was not checked; the archive import can.
@@ -150,7 +169,7 @@ One PR per line. New files get an `owners.md` row first; strings go through 🌐
 | 9 | Trace, intervals and best efforts on the ride screen | sport: `ui/screen-act.js` | pauses; missing power; no trace on this device |
 | 10 | Race and projection: `loadForecast`, taper offer | endurance: `train-load.js`, `events.js`; sport: `ui/screen-events.js` | empty plan gives plain decay; projection equals `loadState` once the days pass |
 | 11 | Power curve | sport: `ui/screen-records.js` | e-bike left out; period borders |
-| 12 | Garmin Training API for bike; .ZWO, .FIT, .ERG if B is yes | import: `garmin-workout.js`, `workout-file.js`; tech: `worker/garmin.js` | file of every template reads back; second send does not duplicate |
+| 12 | Garmin Training API for bike; .ZWO, .FIT, .ERG (2.7) | import: `garmin-workout.js`, `workout-file.js`; tech: `worker/garmin.js` | file of every template reads back; second send does not duplicate |
 | 13 | Gear | sport: `ui/screen-gear.js`; endurance: `gear.js` | distance is a selector over activities, never a stored sum |
 
 PRs 1–3 need no new data and give the profile its first real value. PR 8 needs real ride files with power, laps and
@@ -161,7 +180,7 @@ pauses as fixtures. PRs 1, 3 and 6 also need an independent look by 🔍 before 
 | | Choice | Recommendation |
 |---|---|---|
 | A | The look, the home order, and the ride details as a screen in place of a sheet | Yes, as in the mockups |
-| B | Workout files for Zwift and others. On 11 Dec: "Files for manual upload are not offered (Ivan: inconvenient)" (`queue.md`), while `architecture.md` 6.5а and T54 plan them | Yes, as a quiet fallback in the workout's menu, until official access exists |
+| B | Workout files for Zwift and others | **Yes** (Ivan, 22 Dec: «давай додамо»), replacing his no of 11 Dec (`queue.md`). How: 2.7 |
 | C | P1 and P2, two corrections of calculations | Yes to both. Without P1 a perfect hard workout reads "Over plan" |
 | D | The second-by-second trace: this phone only, or the account too | Phone only at first; summaries, laps and bests sync |
 | E | Is there, or will there be, a power meter or smart trainer? | If not, PR 11 moves to the end and heart rate leads the builder |
