@@ -40,6 +40,10 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))
 const SNOW=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'))
   .acts.filter(a=>a.type==='snowboard'||a.type==='ski');
 const CONTROLS=[
+  {name:'the weight, put off in the check-in (Ivan, 22 Dec: every item can be skipped)',
+   do:"ST.profile.bw=[];go('checkin');document.querySelector('[data-ck=\"weight\"] .k-btn.ghost').click()",
+   read:"({v:ST.settings.ckSkipW,due:ckItems()[0].due,skipped:ckItems()[0].skipped})",
+   also:x=>is([x.due,x.skipped],[false,true],'the check-in does not read the stored skip')},
   {name:'the food reading mode, Professional chosen on its segment in Settings',
    do:"setSheet();[...document.querySelectorAll('#p_fmode .seg button')][0].click()",
    read:"({m:ST.settings.foodMode,at:ST.settings.foodModeAt>0,r:foodMode()})",
