@@ -295,7 +295,7 @@ t('MacroFactor rows become per-100 g entries, and the day adds up to what the fi
   is(log.map(x=>x.meal),['Прийом 08:10','Прийом 08:10','Прийом 13:00','Прийом 21:40'],'meals from the clock: ');
   is(log.map(x=>x.t),[490,500,780,1300],'the clock as minutes since midnight, as every entry carries it (audit N1): ');
   ok(log.every(x=>x.src==='MacroFactor'&&x.imp===A.ST.imports[0].id),'every entry says which app and which import');
-  is(A.ST.food.recent.length,0,'a history from another app is not what was eaten recently');
+  is(A.ST.food.recent.every(x=>x.imp===true),true,'the foods of another app are marked, so they never push out what was eaten here: ');
 });
 
 t('values are read however the file wrote them',()=>{
