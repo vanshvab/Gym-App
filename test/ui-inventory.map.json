@@ -14949,7 +14949,7 @@
  "sheet:check-in|button|Close": {
   "tab": "food",
   "mode": "log",
-  "screen": "checkInSheet",
+  "screen": "weekAn",
   "block": "check-in",
   "view": "як є"
  },
@@ -20338,7 +20338,7 @@
   "block": "foodAn",
   "view": "як є"
  },
- "foodan-exp|button|Check-in": {
+ "foodan-exp|button|Week analysis": {
   "tab": "food",
   "mode": "log",
   "screen": "foodAn",
@@ -20483,6 +20483,62 @@
   "mode": "log",
   "screen": "foodAn",
   "block": "food analytics",
+  "view": "як є"
+ },
+ "strategyWeek|button|#": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "strategy",
+  "block": "strategy",
+  "view": "як є"
+ },
+ "weekAnFew|button|Add food": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "weekAn",
+  "block": "weekAn",
+  "view": "як є"
+ },
+ "weekAnFew|button|Back": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "weekAn",
+  "block": "weekAn",
+  "view": "як є"
+ },
+ "weekAnFew|button|Log weight": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "weekAn",
+  "block": "weekAn",
+  "view": "як є"
+ },
+ "weekAn|button|Accept targets": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "weekAn",
+  "block": "weekAn",
+  "view": "як є"
+ },
+ "weekAn|button|Back": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "weekAn",
+  "block": "weekAn",
+  "view": "як є"
+ },
+ "weekAn|button|Hide the arithmetic": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "weekAn",
+  "block": "weekAn",
+  "view": "як є"
+ },
+ "weekAn|button|Keep as is": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "weekAn",
+  "block": "weekAn",
   "view": "як є"
  }
 }

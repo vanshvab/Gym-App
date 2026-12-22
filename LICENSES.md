@@ -242,6 +242,14 @@ evened to one ground, and the lit muscles set to the app's violet. `<name>-l.web
 away, for the light theme. No real person, brand or text is in them. Each file says
 what it is in its XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`). `test/exercise-icons.test.js` holds the folder.
 
+## Gym equipment pictures (`public/img/eq/gym`)
+
+One picture per station of `domain/stations.js` (69) and six more (plate, no equipment, mat, chair, towel, backpack), twice: `<id>.webp` for the dark theme and `<id>-l.webp` for the light
+one, 160 × 160, cut out, vendored. AI illustrations generated on 22 Dec 2026 with Recraft (model `nano_banana_3`) on a paid
+account, whose output belongs to the account holder; then cut out, toned to graphite and given one violet part. No brand
+is in them. Each file says what it is in its XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`).
+`test/station-pictures.test.js` holds the folder.
+
 ## Recipe pictures (`public/img/recipes`)
 
 One picture per recipe, in two sizes: `<recipe id>.webp` (1200 × 900, the recipe page) and `<recipe id>-s.webp`

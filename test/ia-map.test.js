@@ -50,7 +50,7 @@ const SCREEN_OF={
   'recap gym':'recap','recap rec':'recap','recap mus':'recap','recap radar':'recap','recap radar detail':'recap','recap wt':'recap','recap sleep':'recap','recap end':'recap',
   'recap ydays':'recap','recap yvol':'recap','recap ylift':'recap','recap yrec':'recap','recap ymus':'recap','recap yhour':'recap','recap ysport':'recap','recap ynum':'recap','recap yme':'recap','recap yend':'recap','recapShare year':'recapShare',
   swapOver:'swap',statsDay:'stats',exTech:'ex',exHist:'ex',exNever:'ex','compete-share':'cpShare',
-  'sheet:activity':'actSheet','sheet:sign in':'authSheet','sheet:check-in':'checkInSheet','sheet:enter code':'codeSheet',
+  'sheet:activity':'actSheet','sheet:sign in':'authSheet','sheet:check-in':'weekAn','sheet:enter code':'codeSheet',
   'sheet:coverage':'coverageSheet','sheet:delete account':'erase','sheet:goals':'goalsSheet','sheet:import files':'importFilesSheet',
   drink:'recipe',   // a drink of one's own is the dish builder (22 Dec)
   'sheet:import':'importSheet','sheet:new food':'newFoodSheet','sheet:partial days':'partialDaysSheet','sheet:label camera':'scanSheet',
@@ -119,6 +119,8 @@ const SCREEN_OF={
   planPrioOn:'planPrio',
   /* the check-in's end (Ivan, 22 Dec): the same route with done */
   checkinDone:'checkin',
+  /* the week's analysis with too little data in it, and its arithmetic open */
+  weekAnFew:'weekAn', strategyWeek:'strategy',
   /* the first run (Ivan, 22 Dec, A2; ui/screen-onboard-start.js): its steps are one view, the empty workout is the
      logger, and after the first saved workout two routes */
   'fr-start':'viewOnboard','fr-start-low':'viewOnboard','fr-start-home':'viewOnboard','fr-goal':'viewOnboard','fr-days':'viewOnboard',

@@ -219,7 +219,7 @@ function anAdd(k,A){
 function anNext(k,A){
   const row=(l,s,js,pic)=>uiRow({pic:uiPic(pic),raw:true,label:esc(t(l)),sub:esc(t(s)),onclick:js,chev:true});
   const strat=row('foodan.toStrat','foodan.toStratS',"go('strategy')",'strategy');
-  if(k==='exp')return[A.e&&checkInDue()?row('foodan.toCheckin','foodan.toCheckinS','checkInSheet()','check'):'',strat].filter(Boolean);
+  if(k==='exp')return[A.e&&checkInDue()?row('wan.title','foodan.toWeekS','weekAnOpen()','check'):'',strat].filter(Boolean);
   if(k==='trend')return[row('foodan.toBody','foodan.toBodyS',"go('body')",'weight')];
   if(k==='bal')return[row('foodan.toExp','foodan.toExpS',"go('foodAn',{k:'exp'})",'flame'),strat];
   return[row('foodan.toTrend','foodan.toTrendS',"go('foodAn',{k:'trend'})",'trendUp'),row('foodan.toRate','foodan.toRateS','phaseSheet()','strategy')];

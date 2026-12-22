@@ -124,7 +124,6 @@ const SHEETS=[
   ['basic foods order', "basicOrderSet(['veg'].concat(basicOrder().filter(k=>k!=='veg')));bzOrderSheet"],
   ['activity',       'actSheet'],
   ['sign in',        'authSheet'],
-  ['check-in',       'checkInSheet'],
   ['enter code',     'codeSheet'],
   ['coverage',       'coverageSheet'],
   ['food colours',   'mealKeySheet'],   // Diary › By hour: the colour key's sheet (Ivan, 21 Dec, variant B)
@@ -163,6 +162,7 @@ const SHEETS=[
    hyphens and two-digit years on exactly these: the logger, the portion, the
    phase, the strategy, the activity heat map. */
 const LANG_SCREENS=[
+  ['week analysis', "TAB='food';NAV=[{screen:'strategy'},{screen:'weekAn'}]"],   // the old check-in sheet (Ivan, 22 Dec)
   ['logger',        "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))"],
   ['portion: base food', "NAV=[];openPortion(FOOD_BASE[20])"],
   ['portion: own food',  "NAV=[];openPortion({name:'Fjordland · Proteinbowl',per:{kcal:153,p:10,c:17,f:4.4},units:[{n:'порція',g:400}],nut:{fiber:2.8,sugars:5.1,sat:0.7,sodium:308}})"],

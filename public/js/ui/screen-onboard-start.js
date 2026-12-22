@@ -173,21 +173,28 @@ function fsAsked(at){
 
 /* ---------- step 1: how the plan is run ---------- */
 const fsMeso=()=>viewOf('start.meso','on')==='on', fsMyo=()=>viewOf('start.myo','off')==='on';
-function fsFlip(k){viewSet('start.'+k,(k==='meso'?fsMeso():fsMyo())?'off':'on');haptic('tap');render()}
+/* Three cards, two stored answers (Ivan, 22 Dec: a third one for nothing): the regular training is neither of the two,
+   so choosing it clears both, and with both cleared it is what stands chosen. */
+function fsFlip(k){
+  if(k==='reg'){viewSet('start.meso','off');viewSet('start.myo','off')}
+  else viewSet('start.'+k,(k==='meso'?fsMeso():fsMyo())?'off':'on');
+  haptic('tap');render();
+}
 function fsTune(){
   const P=fsRun(fsCur()), d=P.days[0], w=fsMus(d.slots), meso=fsMeso(), myo=fsMyo(), n=P.weeks;
-  const bars='<span class="fs-bars" aria-hidden="true">'+Array.from({length:n+1},(_,i)=>'<i style="height:'+(meso?(i<n?46+Math.round(54*i/(n-1||1)):34):62)+'%"'+(meso&&i===n?' class="lt"':'')+'></i>').join('')+'</span>';
-  const mini='<span class="fs-minis" aria-hidden="true"><i></i><em>'+(myo?esc(t('start.secs',{n:MINI_REST.myo})):'')+'</em><i></i><em></em><i></i><em></em><i></i></span>';
+  const bars=h=>'<span class="fs-bars" aria-hidden="true">'+Array.from({length:n+1},(_,i)=>'<i style="height:'+h(i)+'%"'+(h(i)===34?' class="lt"':'')+'></i>').join('')+'</span>';
+  const mini='<span class="fs-minis" aria-hidden="true"><i></i><em>'+esc(t('start.secs',{n:MINI_REST.myo}))+'</em><i></i><em></em><i></i><em></em><i></i></span>';
   const row=(k,on,title,sub,art)=>'<div class="fs-sw'+(on?' on':'')+'"><button type="button" role="switch" aria-checked="'+on+'" aria-label="'+esc(title)+'" onclick="fsFlip(\''+k+'\')">'+art+'<span class="fs-st"><span class="fs-tk">'+(on?icon('check',18):'')+'</span><b>'+esc(title)+'</b></span><small>'+esc(sub)+'</small></button>'+uiInfo({label:title,onclick:"fsInfo('"+k+"')"})+'</div>';
-  return'<div class="obn fs fs-q">'+fsBar('welcome',1,2)+
+  return'<div class="obn fs fs-q fs-tune">'+fsBar('welcome',1,2)+
     '<div class="fs-mini"><span aria-hidden="true">'+fsFig(w,fsSide(w))+'</span><div><h1 class="fs-h1">'+esc(obnT('start.n_'+P.id))+'</h1><p>'+esc(t('start.perWk',{n:P.per}))+'</p><p>'+esc(t('start.day1',{d:tr(dayBare(d.name))}))+'</p></div></div>'+
-    '<p class="fs-sub">'+esc(t('start.both'))+'</p>'+
-    row('meso',meso,t('start.meso'),meso?t('start.mesoOn',{n:n,m:n+1}):t('start.mesoOff'),bars)+
+    '<h2 class="fs-h2">'+esc(t('start.how'))+'</h2>'+
+    row('meso',meso,t('start.meso'),t('start.mesoOn',{n:n,m:n+1}),bars(i=>i<n?46+Math.round(54*i/(n-1||1)):34))+
     row('myo',myo,t('mini.myo'),t('start.myoS',{n:MINI_REST.myo}),mini)+
+    row('reg',!meso&&!myo,t('start.reg'),t('start.regS'),bars(()=>62))+
     '<div class="fs-foot fs-stick"><button type="button" class="k-btn fs-go" id="fsnext" onclick="obnGo(\'food\')">'+esc(t('start.go2'))+'</button><p class="fs-note">'+esc(t('start.chg'))+'</p></div></div>';
 }
 function fsInfo(k){const n=fsRun(fsCur()).weeks;
-  sheet('<h3>'+esc(k==='meso'?t('start.meso'):t('mini.myo'))+'</h3><p class="sm">'+esc(k==='meso'?t('start.mesoI',{n:n,m:n+1}):t('start.myoI',{s:MINI_REST.myo}))+'</p>')}
+  sheet('<h3>'+esc(k==='myo'?t('mini.myo'):t('start.'+k))+'</h3><p class="sm">'+esc(k==='meso'?t('start.mesoI',{n:n,m:n+1}):k==='myo'?t('start.myoI',{s:MINI_REST.myo}):t('start.regI'))+'</p>')}
 
 /* ---------- step 2: the food goal, or later ---------- */
 /* The goals and the phase each starts. Three tiles: one mannequin, his or hers, grown (his flexing, hers under a barbell, Ivan's word), leaner with a yellow

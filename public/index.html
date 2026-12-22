@@ -678,6 +678,21 @@ main{padding-block:8px 44px;
 .bhead b{display:block;font-family:var(--font-brand);font-size:30px;font-weight:800;line-height:1}
 .bhead b small{font-family:inherit;font-size:var(--fs-sm);font-weight:600;color:var(--fg-3)}
 .bhead span{display:block;margin-top:6px;font-size:var(--fs-xs);color:var(--fg-3)}
+/* the week's analysis (ui/screen-week-an.js) and its card on Strategy */
+.wan{display:flex;flex-direction:column;gap:var(--sp-3)}
+.wan>.card,.wan>p,.wan>.sectitle,.card.wan-card{margin:0}
+.wan>.sectitle{padding-top:var(--sp-3)}
+.wan .readout+.tiny{margin-top:var(--sp-2)}
+.wan-split .lrow{padding:var(--sp-2) 0}
+.wan-new{color:var(--hi);min-width:64px;text-align:right}
+.wan-d{min-width:42px;text-align:right}
+.wan-why{display:flex;flex-direction:column;gap:4px}
+.wan-h{font-size:var(--fs-lg)}
+.wan-bar{display:flex;flex-direction:column;gap:var(--sp-2)}
+.card.wan-in{display:flex;flex-direction:column;gap:var(--sp-3);width:100%;text-align:left}
+/* first on the page, under the title: the title holds the gap (.k-tgroup+*) */
+#st_week>.sectitle{margin-top:0}
+.wan-foot{padding-top:var(--sp-3);border-top:1px solid var(--line)}
 /* the check-in (ui/screen-checkin.js): one card per thing to enter */
 .card.ck{display:flex;flex-direction:column;gap:var(--sp-4);margin:0}
 .ck-h{display:flex;align-items:center;gap:var(--sp-3)}
@@ -5539,7 +5554,12 @@ body:has(:where(#view) .fs-done) #tabbar,body:has(:where(#view) .fs-in) #tabbar{
 .fs-mini>span{position:absolute;right:18px;top:52px;height:210%;display:flex}.fs-mini .fs-fig{height:100%;width:auto}.fs-mini .fs-pair{display:flex;height:100%}
 .fs-mini::after{content:"";position:absolute;inset:auto 0 0;height:44px;background:linear-gradient(180deg,transparent,var(--bg))}
 .fs-mini>div{position:relative;z-index:1;max-width:52%}.fs-mini p{margin:4px 0 0;font-size:15px;line-height:1.35;color:var(--fg-2)}
-.fs-mini+.fs-sub{margin:0}
+.fs-mini>span:has(.fs-pair){left:53%;right:-12px;height:auto}.fs-mini .fs-pair{width:100%;height:auto}
+.fs-mini .fs-pair .fs-fig{flex:none;width:62%;height:auto}.fs-mini .fs-pair .fs-fig+.fs-fig{margin-left:-24%}
+.fs-h2{margin:0;font-size:20px;font-weight:700;line-height:1.2}
+.fs-tune{gap:10px}.fs-tune .fs-mini{min-height:clamp(150px,calc(var(--fh) - 616px),250px)}
+.fs-tune .fs-sw{--art:44px;border-radius:20px}.fs-tune .fs-minis i{height:62%}.fs-tune .fs-minis i:first-child{height:90%}.fs-tune .fs-sw>button:first-child{gap:6px;padding:12px 14px;border-radius:20px}.fs-tune .fs-sw small{font-size:14px;line-height:1.35}
+.fs-tune .fs-sw>.k-info{top:calc(var(--art) + 10px)}
 .fs-sw{--art:52px;position:relative;border-radius:22px;background:var(--tile)}
 .fs-sw>button:first-child{display:flex;flex-direction:column;gap:8px;width:100%;padding:16px;border-radius:22px;font:inherit;text-align:left;color:var(--fg);background:none}
 .fs-sw.on{background:linear-gradient(160deg,color-mix(in srgb,var(--h) 30%,var(--tile)),color-mix(in srgb,var(--h) 10%,var(--tile)))}
@@ -5592,10 +5612,15 @@ body:has(:where(#view) .fs-done) #tabbar,body:has(:where(#view) .fs-in) #tabbar{
 .fs-keep{display:flex;align-items:flex-start;gap:12px;margin-top:auto;text-align:left;padding:14px;border-radius:20px;background:linear-gradient(160deg,color-mix(in srgb,var(--h) 34%,var(--tile)),color-mix(in srgb,var(--h) 12%,var(--tile)))}
 .fs-keep>div{flex:1;min-width:0}.fs-keep b{font-size:17px;line-height:1.25}.fs-keep p{margin:4px 0 0;font-size:14px;line-height:1.4;color:var(--fg)}
 .fs-keep+.fs-foot{margin-top:0}.fs-acts{gap:8px}.fs-acts .k-btn{width:100%;min-height:52px;border-radius:16px}
+/* a tall phone in the browser, where its bars take a sixth of the height: the three cards still end above the button */
+@media (max-height:800px){
+  .fs-tune .fs-h1{font-size:22px}.fs-tune .fs-mini{min-height:138px}.fs-tune .fs-sw{--art:30px}.fs-tune .fs-sw>button:first-child{gap:5px;padding:10px 14px}.fs-tune .fs-sw>.k-info{top:calc(var(--art) + 6px)}
+}
 /* short phones (SE) */
 @media (max-height:700px){
   .fs{gap:10px}.fs-h1{font-size:24px}.fs-n{font-size:38px}.fs-t{font-size:26px}.fs-cap .fs-t{font-size:21px}.fs-cap small{font-size:14px}.fs-week b{height:26px}
   .fs-home .fs-cards{min-height:330px}.fs-mini{min-height:120px}.fs-sw{--art:36px}.fs-sw>button:first-child{padding:12px 14px}
+  .fs-tune{gap:8px}.fs-tune .fs-mini{min-height:138px;padding-bottom:6px}.fs-tune .fs-sw{--art:22px}.fs-tune .fs-sw>button:first-child{gap:4px;padding:10px 14px}.fs-tune .fs-tk{width:24px;height:24px;border-radius:8px}.fs-tune .fs-sw>.k-info{top:calc(var(--art) + 4px)}.fs-tune .fs-st b{font-size:17px}.fs-tune .fs-h1{font-size:20px}
 }
 /* The new first run (ui/screen-onboard-new.js, T37 concept, behind ST.settings.obNew). Kit tokens and gaps only.
    obn-pick, obn-fold, obn-step and obn-days are proposed to the Design Director as kit primitives. */
@@ -5618,6 +5643,12 @@ body:has(:where(#view) .obn){padding-bottom:0}
 .obn-brand{display:flex}
 .obn-pick .obn-ck{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--fg-3);color:transparent}
 .obn-pick .obn-ck.sq{border-radius:6px}
+/* a station's picture before its name (stationPic, ui/muscle-icon.js) */
+.stpic{flex:none;display:block;width:44px;height:44px;border-radius:var(--r-sm);overflow:hidden;background:var(--tile-2)}
+.stpic img{width:100%;height:100%;object-fit:contain}
+.fltfig .stpic{width:64px;height:64px;border-radius:0}
+.fltfig .stpic,.fltfig .stpic img{background:none}
+@media (max-height:640px){.fltfig .stpic{width:48px;height:48px}}
 .obn-pick[aria-pressed="true"] .obn-ck{background:var(--fg);color:var(--bg);box-shadow:none}
 .obn-pick.obn-x[aria-pressed="true"] .obn-ck{background:var(--warn);color:var(--bg)}
 .obn-pick.obn-x[aria-pressed="true"] .k-label{text-decoration:line-through;color:var(--fg-3)}
@@ -6100,6 +6131,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/time.js"></script>
 <script src="js/data/strings/train.js"></script>
 <script src="js/data/strings/water.js"></script>
+<script src="js/data/strings/week-an.js"></script>
 <script src="js/data/strings/weekly.js"></script>
 <script src="js/core/private.js"></script>
 <script src="js/domain/muscles.js"></script>
@@ -6293,6 +6325,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-food-an.js"></script>
 <script src="js/ui/day-fill.js"></script>
 <script src="js/ui/screen-checkin.js"></script>
+<script src="js/ui/screen-week-an.js"></script>
 <script src="js/ui/screen-strategy.js"></script>
 <script src="js/ui/screen-water.js"></script>
 <script src="js/ui/screen-supps.js"></script>

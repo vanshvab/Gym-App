@@ -86,6 +86,21 @@ const KINDS=['exp','trend','bal','goal'];
       is(bad,[]);
     });
   }
+  await t('every "What next" row leads somewhere; a due week opens Week analysis from Expenditure (its old sheet left with PR 375 and the row did nothing)',async()=>{
+    const bad=[];
+    for(const k of KINDS){
+      await home();await ev(k=>{foodState().lastCheckIn=null;go('foodAn',{k})},k);await settle();
+      const n=await ev(()=>document.querySelectorAll('#view .k-list button.k-row').length);
+      for(let i=0;i<n;i++){
+        await home();await ev(k=>go('foodAn',{k}),k);await settle();
+        const l=await ev(i=>{const b=document.querySelectorAll('#view .k-list button.k-row')[i];b.click();return b.textContent},i);await settle();
+        const w=await ev(()=>({top:NAV.length?NAV[NAV.length-1].screen+(NAV[NAV.length-1].params.k||''):TAB,sheet:!!SHEET}));
+        if(w.top==='foodAn'+k&&!w.sheet)bad.push(k+': '+l);
+        if(k==='exp'&&i===0)is([/^Week analysis/.test(l),w.top],[true,'weekAn'],'the first row of Expenditure');
+      }
+    }
+    is(bad,[],'rows that open nothing');
+  });
   await t('(i) says how the figure is worked out',async()=>{
     await home();await ev(()=>go('foodAn',{k:'exp'}));await settle();
     await ev(()=>document.querySelector('#view .k-info').click());await settle();

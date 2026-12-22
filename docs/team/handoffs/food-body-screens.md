@@ -55,8 +55,14 @@ The history of this area before Claude Code is in `food-design-d.md`.
   (`addBW`, `msSheet`, `bpCam`). The card, the banner and the `measure` notification open the check-in.
 - `msStarted()` read weigh-ins by `d`, the state writes `date`: a person who only weighed in never got a round. Fixed.
 - Tests: `test/checkin-screen.test.js`; Health order test is nine tiles; the badge test's tap opens the check-in.
-- Next: the old check-in sheet moves whole to Food › Strategy as «Аналіз тижня» (second PR); the row at the foot of
-  Food's Analytics waits for the slider of that block.
+- Second PR, «Аналіз тижня»: the old sheet is the screen `weekAn` (ui/screen-week-an.js, strings `week-an.js`), its
+  card `weekAnCard()` stands on top of Strategy in place of the check-in shortcut tile; Food's card says «Нові цілі
+  готові» only when accepting would change the targets (`weekAnReady`), else what it was measured from. With too little
+  data: `modelReadiness()` as two bars, the earliest day, «Записати вагу» (the check-in) and «Додати їжу».
+  `checkInAccept` / `skipCheckIn` / `rcCkWait` keep their domain calls; they go Back instead of closing a sheet. Every
+  text that meant the analysis says so (food, coach, weekly, body strings). Tests: `test/week-analysis.test.js`.
+- Open: the row «Аналіз тижня» at the foot of Food › Diary › Analytics, once the slider of that block is on main
+  (`uiRow` → `weekAnOpen()`). `foodState().lastCheckIn` / `checkins` keep their names: they are the stored analysis dates.
 
 ## State (22 Dec 2026) — Add food: basic foods as sliders, drawn groups, the person's own order
 - Ivan, 22 Dec: «ці базові продукти… мають бути слайдером. От, і вони повинні бути розбитись за категоріями»; of the

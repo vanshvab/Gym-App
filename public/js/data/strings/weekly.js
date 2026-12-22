@@ -65,7 +65,7 @@ strings('weekly',{
   decItemUp:    ['Sets a week · this week {v}, MEV {mev}','Сетів на тиждень · цього тижня {v}, MEV {mev}'],
   decItemDown:  ['Sets a week · this week {v}, MRV {mrv}','Сетів на тиждень · цього тижня {v}, MRV {mrv}'],
   decKcal:      ['Calories {was} → {to} a day','Калорії {was} → {to} на день'],
-  decKcalWhy:   ['From the food engine’s weekly check-in','З тижневого чек-іну харчування'],
+  decKcalWhy:   ['From the week analysis in Food','З аналізу тижня в Їжі'],
   apply:        ['Apply','Застосувати'],
   applied:      ['Applied','Застосовано'],
   appliedToast: ['Done — the plan is updated','Готово — план оновлено'],

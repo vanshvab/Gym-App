@@ -247,7 +247,8 @@ if(typeof document!=='undefined'&&document.addEventListener){
 const RECAP_TILES=60, RECAP_MS=520, RECAP_EASE='cubic-bezier(.3,.75,.25,1)';
 const recapBox=e=>{const r=e.getBoundingClientRect();return{x:r.left,y:r.top,w:r.width,h:r.height,o:e.classList.contains(RC_GHOST)?0:1}};
 /* Every screen's markup is made ahead, one at a time while nothing moves, so a tap only puts it in. */
-function recapHtml(N,i){return N.html[i]||(N.html[i]=tr(recapInner(N.R,i)))}
+/* One made before the figure's file had come holds the drawing that stood in for it: it is made again. */
+function recapHtml(N,i){const h=N.html[i];return h&&h.indexOf('data-bpl')<0?h:(N.html[i]=tr(recapInner(N.R,i)))}
 function recapAhead(N){
   const i=N.R.screens.findIndex((x,k)=>!N.html[k]);
   if(i>=0&&N===RECAP_NOW)setTimeout(()=>{if(N===RECAP_NOW){recapHtml(N,i);recapAhead(N)}},60);
