@@ -1712,6 +1712,8 @@ searchDef('food',{
   tool:{icon:'scan',label:function(){return t('food.wayBarcode')},onclick:"scanSheet('barcode')"},
   head:function(){
     return'<div class="fways">'+
+      /* beside the label as well as in the field (Ivan, 22 Dec: «лишити сканер з пошуку і ще раз продублювати біля лейбл») */
+      '<button type="button" onclick="scanSheet(\'barcode\')">'+icon('scan',18)+'<span>'+esc(t('food.wayBarcode'))+'</span></button>'+
       '<button type="button" onclick="scanSheet(\'label\')">'+icon('label',18)+'<span>'+esc(t('food.wayLabel'))+'</span></button>'+
       '<button type="button" onclick="codeSheet()">'+icon('edit',18)+'<span>'+esc(t('food.wayCode'))+'</span></button>'+
       '<button type="button" onclick="foodOwnSheet()">'+icon('plus',18)+'<span>'+esc(t('food.wayOwn'))+'</span></button></div>';
