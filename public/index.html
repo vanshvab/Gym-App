@@ -369,13 +369,14 @@ html.kb .appbar.log .grow,html.kb .appbar.log .restrow{opacity:0;pointer-events:
    47 px: 28 + 3 + 16), so nothing under the bar moves and nothing is covered. */
 .appbar .restrow{display:none}
 body.hasrest .appbar.log .grow{display:none}
-body.hasrest .appbar.log .restrow{display:flex;flex-basis:100%;min-width:0;height:47px;align-items:center;gap:var(--sp-2);
+/* padding-top 1: the row is 47 px and its keys 44, so centred they stood on half a pixel. Now 7 px to the line under them and 7 px on to Finish. */
+body.hasrest .appbar.log .restrow{display:flex;flex-basis:100%;min-width:0;height:47px;box-sizing:border-box;padding-top:1px;align-items:center;gap:var(--sp-2);
   position:relative;animation:restIn .22s ease-out both}
 @keyframes restIn{from{opacity:0}to{opacity:1}}
 .restrow .rwell{width:32px;height:32px;flex:none;border-radius:var(--r-sm);display:grid;place-items:center;background:color-mix(in srgb,var(--rest-hue) 18%,transparent);color:var(--rest-fg)}
-.restrow .rtext{flex:1;min-width:0;display:flex;flex-direction:row;align-items:baseline;gap:var(--sp-2)}
-.restrow .rtext span{font-size:var(--fs-sm);font-weight:500;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.restrow .rtext b{font-family:var(--font-brand);font-size:var(--fs-xl);font-weight:700;color:var(--rest-fg);line-height:28px;flex:none}
+.restrow .rtext{flex:1;min-width:0;display:flex;flex-direction:row;align-items:center;gap:var(--sp-2)}
+.restrow .rtext span{font-size:var(--fs-sm);font-weight:500;color:var(--fg-2);white-space:nowrap;overflow-x:clip;text-overflow:ellipsis}
+.restrow .rtext b{font-family:var(--font-brand);font-size:var(--fs-xl);font-weight:700;color:var(--rest-fg);flex:none;margin-top:0}
 /* Rectangles with the controls' corner, not circles (Ivan, 22 Dec: «вони круглі. Мені треба … прямокутне з заокругленими краями»). */
 .restrow .rkey{width:var(--tap);height:var(--tap);flex:none;border-radius:var(--r-sm);background:color-mix(in srgb,var(--rest-hue) 16%,transparent);color:var(--rest-fg);
   font-family:var(--font-display);font-weight:700;font-size:var(--fs-sm);display:grid;place-items:center}
@@ -1396,15 +1397,8 @@ button.bpslot{font:inherit;padding:0}
 .hrow.w-good::before{background:color-mix(in srgb,var(--ok) 45%,transparent)}
 .hrow.w-avoid::before{background:var(--warn)}
 .hrow.w-off{opacity:.42}
-/* Diary › By hour: the meals as one strip of tiles, the colour key first (Ivan, 21 Dec, variant B) */
-.hstrip.fmstrip{gap:var(--sp-2);margin-top:var(--sp-3);padding-top:0;padding-bottom:0;scroll-snap-type:x proximity;overflow-y:hidden}
-.fmtile,.fmkey{flex:0 0 auto;height:52px;border-radius:var(--r-sm);background:var(--ctl);color:var(--fg);scroll-snap-align:start}
-.fmtile{min-width:104px;max-width:168px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 var(--sp-3);text-align:left}
-.fmtile b{display:flex;align-items:center;gap:var(--sp-1);max-width:100%;font-size:var(--fs-sm);font-weight:600}
-.fmtile b>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fmtile b>svg{flex:none}
-.fmtile>.num{font-size:var(--fs-xs);color:var(--fg-2)}
-.fmkey{width:52px;display:grid;place-items:center}
+/* Diary › By hour: the key of the rail's colours, beside the switch */
+.fmkey{flex:none;height:52px;padding:0 var(--sp-3);border-radius:var(--r-sm);background:var(--ctl);color:var(--fg);display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-sm);font-weight:600;white-space:nowrap}
 .fmbars{display:flex;flex-direction:column;gap:var(--sp-1)}
 .fmbars i{display:block;width:16px;height:3px;border-radius:2px}
 .fmbar{display:block;width:4px;height:28px;border-radius:2px}
@@ -3801,9 +3795,23 @@ html:has(#view>.rcs) nav.tabbar,html:has(#view>.rcs) .wkbar{display:none}
 .wkalt{flex:0 0 auto;width:52px;display:grid;place-items:center;border-right:1px solid var(--line)}
 .wkalt+.wkmain{padding-left:12px}
 .wkfoldb{flex:0 0 auto;width:44px;display:grid;place-items:center;color:var(--fg-2)}
-/* Folded to the side (Ivan, 22 Dec): a tab on the right edge, the clock alone. */
-.wkbar.fold{left:auto;right:0;height:46px;margin:0;border-right:0;border-radius:14px 0 0 14px}
+/* Folded to the side (Ivan, 22 Dec): a tab on a side edge, the clock alone. --wkup is how far up the person put
+   it (workout-bar.js, 'bar.at'): 0 just over the tab bar, 1 just under the app bar. The way is the same on every
+   screen, so the tab does not wander between them; under a taller app bar it only stops lower (--wktop). */
+:root{--wktop:calc(var(--abh) + 8px)}
+html:has(.appbar.hasseg){--wktop:calc(var(--abh) + var(--sbar) + 8px)}
+html:has(.appbar.haspin){--wktop:calc(var(--abh) + var(--sp-2) + var(--prow) + 8px)}
+html:has(.appbar.hasseg.haspin){--wktop:calc(var(--abh) + var(--sbar) + var(--prow) + 8px)}
+.wkbar{--wkbase:calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + 8px)}
+.wkbar.fold{left:auto;right:0;height:46px;margin:0;border-right:0;border-radius:14px 0 0 14px;
+  bottom:calc(max(0px,min(var(--wkup,0)*(100% - var(--abh) - 54px - var(--wkbase)),100% - var(--wktop) - 46px - var(--wkbase))) + var(--wkbase) - var(--tblag,0px))}
+.wkbar.fold,.wkbar.fold button{touch-action:none}
+.wkbar.fold.atl{left:var(--side-w,0px);right:auto;border-right:1px solid var(--line);border-left:0;border-radius:0 14px 14px 0}
+.wkbar.fold.held{border-radius:14px;box-shadow:1px 0 0 var(--line),0 12px 36px rgba(0,0,0,.45)}
+.wkbar.fold.atl.held{box-shadow:-1px 0 0 var(--line),0 12px 36px rgba(0,0,0,.45)}
+.wkbar.atl .wkfoldb svg{transform:scaleX(-1)}
 .wktab{display:flex;align-items:center;gap:10px;min-width:44px;padding:0 calc(12px + env(safe-area-inset-right,0px)) 0 14px;border-radius:14px 0 0 14px}
+.atl .wktab{flex-direction:row-reverse;padding:0 14px 0 calc(12px + env(safe-area-inset-left,0px));border-radius:0 14px 14px 0}
 .wktab b{font-weight:600;font-size:15px;white-space:nowrap}
 .wktab .wkt{display:none}
 .wkbar.resting .wktab{color:var(--warn)}
@@ -3811,7 +3819,8 @@ html:has(#view>.rcs) nav.tabbar,html:has(#view>.rcs) .wkbar{display:none}
 .wkbar.resting .wkt,.wkbar.restend .wkt{display:grid}
 .wkbar.restend{background:var(--fg);color:var(--bg)}
 .wkbar.wkmv{animation:wkIn .22s ease-out}
-@keyframes wkIn{from{transform:translateX(60%);opacity:.2}}
+@keyframes wkIn{from{transform:translateX(var(--wkfrom,60%));opacity:.2}}
+.wkbar.atl{--wkfrom:-60%}
 body.haswk{padding-bottom:calc(var(--tab-h) + var(--wk-h) + 18px + env(safe-area-inset-bottom,0px))}
 body.haswk.wkfold{padding-bottom:calc(var(--tab-h) + 46px + 18px + env(safe-area-inset-bottom,0px))}
 /* Over the search (food, an exercise to add or swap in) and with the keyboard
@@ -4024,19 +4033,32 @@ textarea{resize:vertical;min-height:76px}
 .tlr.k-good .tlrail::before{background:color-mix(in srgb,var(--ok) 45%,transparent);width:4px;left:5px}
 .tlr.k-avoid .tlrail::before{background:var(--warn);width:4px;left:5px}
 .tlr.k-off{opacity:.45}
-.tlr.now .tlt span{color:var(--hi);font-weight:700}
-.tlr.now .tlrail i{background:var(--hi);box-shadow:0 0 0 3px var(--bg),0 0 0 6px color-mix(in srgb,var(--hi) 25%,transparent)}
+/* the present: one blue mark, the line with its time; the hour it is in keeps the plain look */
+.tlr.now{position:relative} .tlr.now.k-off{opacity:1}
+.tlr.now:not(.has) .tlt span{visibility:hidden} .tlr.now:not(.has) .tlrail i{display:none}
+.nowt,.nowl{position:absolute;pointer-events:none}
+.nowt{left:0;width:44px;text-align:right;font-size:12px;line-height:14px;font-weight:700;color:var(--hi);top:clamp(0px,var(--at) - 7px,100% - 14px)}
+/* beside food the hour and its kcal stand at the top of the column: the time waits under them */
+.tlr.has .nowt{top:clamp(54px,var(--at) - 7px,100% - 14px)}
+.nowl{left:51px;width:17px;top:calc(var(--at) - .75px);height:1.5px;background:var(--hi)}
+.nowl::before{content:"";position:absolute;left:0;top:-3.25px;width:8px;height:8px;border-radius:3px;background:var(--hi)}
+.tlr[data-h]:not(.has) .nowl{width:auto;right:36px}
 .tlb{min-width:0;padding:3px 0 3px 6px}
 .tlempty{width:100%;height:var(--tap);display:flex;align-items:center;justify-content:flex-end;padding-right:6px;border-radius:10px;color:transparent;
   background:linear-gradient(var(--line),var(--line)) left 50%/100% 1px no-repeat}
 .tlempty svg{width:24px;height:24px;padding:5px;border-radius:50%;background:var(--bg);color:var(--fg-3);box-sizing:border-box;box-shadow:inset 0 0 0 1px var(--line)}
 .tlempty:active svg{background:var(--ctl);color:var(--fg)}
-.tlr.now .tlempty{background:linear-gradient(var(--hi),var(--hi)) left 50%/100% 1.5px no-repeat}
+.tlr.now .tlempty{background:none}
 .tlr.now .tlempty svg{color:var(--hi);box-shadow:inset 0 0 0 1px var(--hi)}
 .tlfold{width:100%;height:var(--tap);display:flex;align-items:center;justify-content:space-between;padding:0 10px;border-radius:10px;
   background:var(--ctl);color:var(--fg-3);font-size:12px}
 .tlfold:active{background:var(--ctl-press)}
 .tlr.gap .tlt span{visibility:hidden}
+/* a folded run says what a tap is for (Ivan, 22 Dec: «Чи можу я додати щось поміж цих годин?»); the night is quieter */
+.tlfold{gap:var(--sp-2);font-size:var(--fs-sm);font-weight:600;color:var(--fg)}
+.tlfold span{flex:1;min-width:0;text-align:left} .tlfold svg{flex:none;color:var(--fg-2)}
+.tlr.gap.k-off{opacity:1}
+.tlr.gap.night .tlfold{background:color-mix(in srgb,var(--ctl) 50%,transparent);color:var(--fg-2);font-weight:500}
 .tlcard{background:var(--tile);border:1px solid var(--line);border-radius:16px;padding:4px 12px 6px;margin:2px 0 4px;overflow:hidden}
 .tlitem{position:relative;touch-action:pan-y}
 .tlitem{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
@@ -4089,7 +4111,31 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 .tlitem.flash{animation:fflash 1.6s ease-out}
 @keyframes fflash{0%,30%{background:color-mix(in srgb,var(--bm-hi) 22%,transparent)}100%{background:transparent}}
 @media (prefers-reduced-motion:reduce){.tlitem.flash{animation:none;outline:2px solid var(--bm-hi);outline-offset:-2px;border-radius:12px}}
-.fdview{margin-top:var(--sp-3)}
+/* The diary's head and switch (Ivan, 22 Dec: «Цей блок губиться», the switch «дуже маленький, його дуже легко згубити») */
+.dvhead{margin-top:44px}
+.dvhead .sectitle{margin:0;font-size:26px}
+.dvhead>.num{font-size:var(--fs-lg);font-weight:600;color:var(--fg)}
+.fdview,.fdrow{margin-top:var(--sp-4);margin-bottom:22px}
+.fdrow{display:flex;gap:var(--sp-2)} .fdrow .fdview{flex:1;width:auto;min-width:0;margin:0}
+.fdview button{min-height:46px;font-size:var(--fs-md)}
+.fdview button[aria-pressed="true"]{background:var(--acc);color:var(--bg);box-shadow:none}
+/* The card being worked with carries the food hue, strongest at its top (Ivan, 22 Dec: «подобається градієнт… повинна
+   бути та група, з якою ти працюєш зараз»); any other is the plain card. --lit is registered, so the colour fades. The
+   small grey words on a lit card take the second text colour: the third is 3.5 : 1 there. */
+@property --lit{syntax:'<percentage>';inherits:false;initial-value:0%}
+.tlcard,.fmeal{--lit:0%;background:linear-gradient(180deg,color-mix(in srgb,var(--acc) var(--lit),var(--tile)),var(--tile) 70%) border-box;transition:--lit .45s ease}
+.fmeal{transition:--lit .45s ease,box-shadow .12s}
+.tlr.lit .tlcard,.fmeal.lit{--lit:26%}
+:is(.tlr.lit .tlcard,.fmeal.lit) .dim{color:var(--fg-2)}
+@media (prefers-reduced-motion:reduce){.tlcard,.fmeal{transition:none}}
+/* a whole meal held and moved: its line, time and buttons are the handle, a tag rides over the finger */
+.tl .tlmeal,.tl .tlr.has .tlt,.tlacts,.fmhead{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
+.blkoff{opacity:.35}
+.blktag{position:fixed;left:0;top:0;z-index:60;display:flex;align-items:center;gap:var(--sp-2);max-width:260px;padding:var(--sp-3) var(--sp-4);
+  border-radius:var(--r-sm);background:var(--seg-on);color:var(--fg);box-shadow:0 12px 32px rgba(0,0,0,.45);pointer-events:none}
+.blktag span{min-width:0}
+.blktag b,.blktag small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.blktag b{font-size:var(--fs-md)} .blktag small{font-size:13px;color:var(--fg-2)}
 .tlmeal{display:flex;justify-content:space-between;gap:var(--sp-2);font-size:var(--fs-sm);color:var(--fg-2);margin:0 var(--sp-1) var(--sp-1)}
 .tlmeal b{color:var(--fg);font-weight:600}
 .tl .tlitem{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -4831,6 +4877,12 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 .k-tgroup+*{margin-top:0!important}
 .k-body{display:flex;flex-direction:column;gap:var(--sp-6);flex:1 1 auto}
 .k-stack{display:flex;flex-direction:column;gap:var(--sp-3)}
+/* A label that stands in the middle by its INK. A line box is centred by the font's ascent and descent, rounded to whole
+   pixels: capitals and figures then stand up to 1.5 px high, and by how much depends on the font (Ivan, 22 Dec: «чому
+   -15, 15 не по центру»). Here the box is cut to the capitals' height, from the baseline up, so centring the box centres
+   what is seen, in Onest and in the system font that stands in for it. Safari 18.2+, Chrome 133+; before them the box
+   is one line high, which leaves Onest 0.02 em (0.3 px) off. */
+.k-ink{display:block;line-height:normal;text-box:trim-both cap alphabetic}
 /* What to do with the program (screen-finish.js finProgAnswers): each answer with its line close under it, the answers apart. */
 .finans{display:flex;flex-direction:column;gap:var(--sp-5)}
 .finans>.k-stack{gap:var(--sp-2)}
@@ -5082,14 +5134,32 @@ button.k-tl:active{background:var(--tile-2)}
 :root:not([data-pal="classic"]) .sportin:not([data-sport="other"]) :is(.k-tvalue,.smoclock,.actgrid>:first-child b){color:var(--sport)}
 :root:not([data-pal="classic"]) .actic[data-sport]:not([data-sport="other"]){background:var(--sport-soft)}
 :root:not([data-pal="classic"]) .k-ic[data-sport]:not([data-sport="other"]){background:var(--sport-soft);color:var(--sport)}
+/* A picture tile in two themes, one rule for every set (sports here, cardio and equipment in .exthumb). Dark keeps the
+   picture with its own dark ground; light shows a cut-out in its dark graphite on a light grey tile (Ivan, 22 Dec: «перше
+   для світлого фона… а то, що зараз для чорного фону»). Both <img> stand in the tile, .pic-dk and .pic-lt; the theme shows
+   one, by CSS alone, and a lazy picture that is not shown is not fetched. The tile's ground is --pic-tile. */
+:root{--pic-tile:transparent; --pic-dk:block; --pic-lt:none}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--pic-tile:#D2D2D9; --pic-dk:none; --pic-lt:block}}
+:root[data-theme="light"]{--pic-tile:#D2D2D9; --pic-dk:none; --pic-lt:block}
+.pic-dk{display:var(--pic-dk)}
+.pic-lt{display:var(--pic-lt);background:var(--pic-tile)}
+/* The mannequin doing the sport (sportImg) covers the tile's icon or emoji, which stays under it for a picture that is
+   missing or still loading. No outline (Ivan, 22 Dec). Classic keeps its icons. */
+:root[data-pal="classic"] .sp-img{display:none}
+:root:not([data-pal="classic"]) :is(.k-ic,.actic):has(>.sp-img){position:relative;width:44px;height:44px;border-radius:11px;overflow:hidden}
+:root:not([data-pal="classic"]) .actic.big:has(>.sp-img){width:56px;height:56px;border-radius:13px}
+:root:not([data-pal="classic"]) .sp-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 :is([data-sport="other"],.k-segbar .k-segrow[data-cur="other"],.k-segbar button[data-v="other"]){--sport:var(--mode-other);--mh:var(--sport)}
 .k-segbar :is(.k-segrow:is([data-cur="log"],[data-cur="strategy"],[data-cur="recipes"]),button:is([data-v="log"],[data-v="strategy"],[data-v="recipes"])){--mh:var(--mode-food)}
 .k-segbar :is(.k-segrow[data-cur="all"],button[data-v="all"]){--mh:var(--acc-stats)}
 :root:not([data-pal="classic"]) .k-segbar .k-segrow>button{color:var(--fg-2)}
 :root:not([data-pal="classic"]) .k-segbar .k-segrow>button .k-sic{color:var(--mh)}
 :root:not([data-pal="classic"]) .k-segbar .k-segrow>button[aria-selected="true"],
-:root:not([data-pal="classic"]) .k-segbar .k-segpill{color:var(--fg);background:color-mix(in srgb,var(--mh) var(--acc-pill),var(--tile));
-  box-shadow:inset 0 0 0 1.5px var(--mh)}
+:root:not([data-pal="classic"]) .k-segbar .k-segpill{color:var(--fg);background:color-mix(in srgb,var(--mh) var(--seg-mix,var(--acc-pill)),var(--tile));
+  box-shadow:inset 0 0 0 1.5px var(--seg-ring,var(--mh))}
+/* The sports' switch (Sport, Analytics): the live one is a soft fill in its hue, without the ring (Ivan, 22 Dec, of
+   the picture with the mannequins). Food's switch keeps its ring. */
+.k-segbar .k-segstrip:not(:has(button[data-v="log"])){--seg-mix:26%;--seg-ring:transparent}
 :root:not([data-pal="classic"]) .k-segbar .k-segrow>button[aria-selected="true"] svg{fill-opacity:.35}
 :root:not([data-pal="classic"]) .k-segbar .k-segstrip.moving .k-segrow>button[aria-selected="true"]{background:none;box-shadow:none}
 /* Pinned = a row OF the app bar, never a sticky layer of its own (P0, Ivan 12 Dec 00:10: «why does it SHAKE when
@@ -5719,7 +5789,7 @@ button[aria-busy="true"]:disabled{opacity:1}
   .appbar h1.mark+.sub{margin-top:0;font-size:var(--fs-lg);line-height:28px;font-weight:600;color:var(--fg)}
 
   /* What floated over the tab bar now floats over the content's middle. */
-  .wkbar{left:calc(var(--side-w) + 16px);right:16px;bottom:16px}
+  .wkbar{--wkbase:16px;left:calc(var(--side-w) + 16px);right:16px;bottom:16px}
   body.haswk{padding-bottom:calc(var(--wk-h) + 32px)}
   .island,.resttimer{left:calc(50% + var(--side-w) / 2)}
   .island{bottom:calc(var(--kbh,0px) + var(--sp-4) - var(--tblag,0px))}

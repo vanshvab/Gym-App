@@ -38,7 +38,12 @@ const SHOWN=()=>{
 };
 const STATE=()=>({done:ST.onboard.done,obn:!!document.querySelector('.obn'),
   mesos:(ST.mesos||[]).map(m=>({tpl:m.tpl,active:m.active,run:m.run&&m.run.s,plain:!!m.plain,days:m.days.length,
-    sets:m.days.map(d=>d.slots.reduce((a,s)=>a+s.ws[0],0)),name:tr(m.name),prio:m.prio?m.prio.v:null,
+    sets:m.days.map(d=>d.slots.reduce((a,s)=>a+s.ws[0],0)),
+    pair:m.days.map(d=>d.slots.some(s=>s.ss)),
+    /* a day's minutes by the rule of S74, written out here: 8, a set 6 multi-joint / 3 one-joint / 2 in a superset, 2 of warm-up
+       before a muscle's first multi-joint movement */
+    mins:m.days.map(d=>{const seen={};return d.slots.reduce((a,s)=>{const e=exById(s.exId),c=e.t==='compound';let w=0;
+      if(c&&!e.pri.some(k=>seen[k])){e.pri.forEach(k=>seen[k]=1);w=2}return a+w+s.ws[0]*(s.ss?2:c?6:3)},8)}),name:tr(m.name),prio:m.prio?m.prio.v:null,
     by:m.days.reduce((o,d)=>(d.slots.forEach(s=>exById(s.exId).pri.forEach(k=>o[k]=(o[k]||0)+s.ws[0])),o),{})})),
   train:ST.profile.day&&ST.profile.day.train?ST.profile.day.train.days:null,dayAt:!!(ST.profile.day&&ST.profile.day.at),
   phase:ST.food&&ST.food.phase?{id:ST.food.phase.id,kind:ST.food.phase.kind,start:ST.food.phase.start,fresh:ST.food.phase.fresh,at:ST.food.phase.at}:null,
@@ -105,7 +110,13 @@ async function walk(o){
   });
   t('the program is fitted to the minutes the card counted its sets from (≈ '+s.perSess+' sets a session)',()=>{
     if(s.perSess==null)throw new Error('no "per session" on the card');
-    st.mesos[0].sets.forEach((n,i)=>{if(Math.abs(n-s.perSess)>2)throw new Error('day '+(i+1)+' has '+n+' sets, the card says ≈ '+s.perSess)});
+    /* the card's figure is a mixed session of those minutes; a day with a superset can hold more sets in the same
+       time, never fewer; the week's average and the minutes of each day (45–60 answered: 52) are held too */
+    const x=st.mesos[0].sets, mean=x.reduce((a,n)=>a+n,0)/x.length;
+    if(Math.abs(mean-s.perSess)>2)throw new Error('days of '+x+' sets, the card says ≈ '+s.perSess);
+    x.forEach((n,i)=>{const over=n-s.perSess;
+      if(over<-2||(over>2&&!st.mesos[0].pair[i]))throw new Error('day '+(i+1)+(st.mesos[0].pair[i]?' (with a superset)':'')+' has '+n+' sets, the card says ≈ '+s.perSess)});
+    st.mesos[0].mins.forEach((n,i)=>{if(n>52)throw new Error('day '+(i+1)+' takes '+n+' min of 52')});
   });
   t('the week is kept: the weekdays of the calendar that hold a session are the training days of My day',()=>{
     is(st.train,wantDays,'training days (0 = Monday):');is(st.dayAt,true,'stamped as the person\'s decision:');

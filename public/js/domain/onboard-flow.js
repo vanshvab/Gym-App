@@ -193,16 +193,13 @@ function obRun(id,per,min){
   per=obRunPer(per);
   const f=programFit(fixPlan(programDays(id,null,per)).days,min);
   return{id,per,min,days:f.days.map((d,i)=>({name:d.name,slots:d.slots,min:f.minutes[i],sets:sum(d.slots.map(s=>+s.sets||0))})),
-    weeks:rampForecast(f.days).weeks,low:obRunLow(f.days),split:obRunSplit(id,per,f.days)};
+    weeks:rampForecast(f.days).weeks,low:obRunLow(f.days),split:obRunSplit(id,per)};
 }
 /* the weekdays (0 = Monday) of a week that starts today */
 const obRunWeek=(per,now)=>OB_RUN_WD[per].map(x=>(x+now)%7);
 /* Muscles this week leaves under maintenance (S21), an assisting muscle counted a half (S20). */
 function obRunLow(days){
-  const u=[], z=a=>[...new Set((a||[]).map(musZone))];
-  days.forEach(d=>d.slots.forEach(x=>{const e=exById(x.exId);if(!e)return;const q=z(e.pri);
-    u.push({sets:+x.sets,pri:q,sec:z(e.sec).filter(k=>q.indexOf(k)<0),vol:exCountsVolume(e)})}));
-  const F=fracWeek(u);
+  const F=weekFrac(days);
   return Object.keys(MUS).filter(k=>!MUS[k].opt&&(F[k]||0)<lm(k).mv);
 }
 /* The smallest step out of a week that leaves a muscle behind: up to two more days, or a longer session — never both —
@@ -219,9 +216,10 @@ function obRunBetter(id,per,min,run){
 }
 /* What the week really is once a program is laid over another number of days (splitFor, rebuild.js): '' when it is what
    its name says, else 3 (the whole body each time), 4 (upper / lower), 5 or 6 (push / pull / legs), read off the days. */
-function obRunSplit(id,per,days){
+function obRunSplit(id,per){
   const P=progById(id); if(!P||per===P.per)return'';
-  const whole=days.every(d=>{const r={};d.slots.forEach(s=>((exById(s.exId)||{}).pri||[]).forEach(k=>{r[REGION[musZone(k)]]=1}));return r.push&&r.pull&&r.legs});
+  /* the week as written: the minutes may cut a day's only leg movement, and full body is still full body */
+  const whole=programDays(id,null,per).every(d=>{const r={};d.slots.forEach(s=>((exById(s.exId)||{}).pri||[]).forEach(k=>{r[REGION[musZone(k)]]=1}));return r.push&&r.pull&&r.legs});
   if(whole)return /^(fb3|bw3|yard3)$/.test(id)?'':'3';
   const own={ul4:4,db4:4,ppl6:6}[id];
   return per<=3||own===per?'':String(per);
