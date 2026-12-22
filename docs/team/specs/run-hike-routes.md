@@ -95,7 +95,7 @@ track of a walk  ->  summitsOn(points, mountains)  ->  {sure, maybe}  ->  names 
   without its credit `by` is refused, so attribution cannot be forgotten on a screen or in a file.
 - **Mountains** (`domain/summits.js`), the honest rule: a visit is certain when the track itself has a top (20 m up and
   down) within 100 m of the mountain. Up to 300 m we ask "Was this …?". Passing by is not a visit. A track without heights
-  can only ask. Numbers: S280 in `docs/science/sources.md`; they are our own choice, tried on three open tracks.
+  can only ask. Numbers: S300 in `docs/science/sources.md`; they are our own choice, tried on three open tracks.
 - **Height shown**: the registered one, or the track's own marked "≈". GeoNames' terrain estimate is about 150 m too low at
   the median against registered heights in Norway, so it is never shown.
 - **Known gaps of the mountain list**: about 675 of 20,872 have a registered height; hills and cliffs (Preikestolen,

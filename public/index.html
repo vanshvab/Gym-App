@@ -5125,6 +5125,8 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
    away from it (Progress had 0 px, Activities 32). */
 .k-tgroup{display:flex;flex-direction:column;gap:var(--sp-1);margin:0 0 var(--sp-4)}
 .k-trow{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);min-width:0}
+/* Friends: the title stands at one height on all four tabs, with its button and without it */
+.crewhd .k-trow{min-height:var(--tap)}
 .k-trow .ptitle{margin:0;min-width:0}
 .k-trow>.iconbtn{width:var(--tap);height:var(--tap)}
 .k-tsub{margin:0;font-size:var(--fs-sm);line-height:1.4;color:var(--fg-3)}
@@ -6394,6 +6396,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/summits.js"></script>
 <script src="js/domain/routes.js"></script>
 <script src="js/domain/activities.js"></script>
+<script src="js/domain/act-merge.js"></script>
 <script src="js/domain/endur-stats.js"></script>
 <script src="js/domain/sport-modes.js"></script>
 <script src="js/domain/breath.js"></script>
@@ -6438,6 +6441,8 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/night.js"></script>
 <script src="js/domain/import-formats.js"></script>
 <script src="js/domain/imports.js"></script>
+<script src="js/domain/import-tracks.js"></script>
+<script src="js/domain/import-rides.js"></script>
 <script src="js/domain/ocr-columns.js"></script>
 <script src="js/domain/set-spec.js"></script>
 <script src="js/domain/program-format.js"></script>
@@ -6461,6 +6466,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/age.js"></script>
 <script src="js/data/zip.js"></script>
 <script src="js/data/import.js"></script>
+<script src="js/data/import-rides.js"></script>
 <script src="js/data/garmin.js"></script>
 <script src="js/data/import-ai.js"></script>
 <script src="js/data/ai-limit.js"></script>
@@ -6566,6 +6572,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-age.js"></script>
 <script src="js/ui/screen-body.js"></script>
 <script src="js/ui/screen-import.js"></script>
+<script src="js/ui/import-rides.js"></script>
 <script src="js/ui/screen-progimport.js"></script>
 <script src="js/ui/desktop.js"></script>
 <script src="js/ui/screen-health.js"></script>

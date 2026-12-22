@@ -8,7 +8,7 @@
 
    Nothing here is stored or sent. Pure: no DOM, no network. */
 
-const ROUTE_UP_M=5;   /* @source S281 — metres up before it counts as climb, not noise of the height */
+const ROUTE_UP_M=5;   /* @source S301 — metres up before it counts as climb, not noise of the height */
 
 /* `by` is the credit the source's licence asks for ("© OpenStreetMap contributors").
    A route from anybody but the person has no right to be shown without it, so

@@ -121,7 +121,7 @@ function feedCard(w){
   const counts=[w.likes?t('crew.nLikes',{n:w.likes}):'',w.comments?t('crew.nComments',{n:w.comments}):''].filter(Boolean).join(' · ');
   const menu=w.mine?'':safMenu({handle:w.handle,kind:'workout',id:w.id,friend:w.friend!==false},{cls:'fact fmenu'});
   return'<article class="card fcard" data-w="'+esc(w.id)+'">'+
-    '<div class="fhead">'+avaFor(w.handle,w.name,w.ava)+'<div class="grow"><b class="fname">'+usr(w.name)+'</b>'+
+    '<div class="fhead">'+avaFor(w.handle,w.name,w.ava)+'<div class="grow"><b class="fname">'+usr(clName(w))+'</b>'+
       '<span class="fwhen">'+esc(feedWhen(w))+'</span></div>'+menu+'</div>'+
     /* The body of the card is one button: it opens the post (Ivan, 15 Dec:
        «Екран 1, як у Hevy»). Spans only inside, so it stays valid in a button. */
@@ -182,7 +182,7 @@ function postExCard(x){
 function postComms(list){
   if(!list.length)return'<p class="muted sm">'+esc(t('crew.noComments'))+'</p>';
   return'<div class="pd-card pdcomms">'+list.map(function(m){
-    return'<div class="pd-com">'+avaFor(m.handle,m.name,0)+'<div class="grow"><div class="nm"><b>'+usr(m.name)+'</b><small>'+esc(commWhen(m.at))+'</small></div>'+
+    return'<div class="pd-com">'+avaFor(m.handle,m.name,0)+'<div class="grow"><div class="nm"><b>'+usr(clName(m))+'</b><small>'+esc(commWhen(m.at))+'</small></div>'+
       '<p>'+usr(m.body)+'</p></div>'+
       (m.mine?'<button class="fact" aria-label="'+esc(t('crew.delete'))+'" onclick="postDelComment(\''+m.id+'\')">'+icon('trash',17)+'</button>'
         :safMenu({handle:m.handle,kind:'comment',id:m.id},{cls:'fact',size:17}))+
@@ -197,7 +197,7 @@ function viewPost(){
   if(w===undefined)return uiScreen({title:t('crew.workout'),body:uiWait(t('crew.loading'))});
   if(w===null)return uiScreen({title:t('crew.workout'),body:'<div class="empty"><p class="sm">'+esc(POST.err&&POST.err.status===404?t('crew.post.gone'):t('crew.noNet'))+'</p></div>'});
   const stat=function(k,v){return'<span class="fcol"><span>'+esc(t(k))+'</span><b class="num">'+esc(v)+'</b></span>'};
-  const who='<div class="pd-who">'+avaFor(w.handle,w.name,w.ava)+'<div class="grow"><b class="fname">'+usr(w.name)+
+  const who='<div class="pd-who">'+avaFor(w.handle,w.name,w.ava)+'<div class="grow"><b class="fname">'+usr(clName(w))+
       (w.mine?'<span class="pd-you"> · '+esc(t('crew.you'))+'</span>':'')+'</b>'+
       '<span class="fwhen">'+esc(feedWhen(w))+'</span>'+
       (w.meso?'<span class="fwhen pd-meso">'+usr(w.meso)+(w.week?' · '+esc(t('crew.post.week',{n:+w.week})):'')+'</span>':'')+'</div></div>';

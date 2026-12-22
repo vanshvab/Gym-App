@@ -117,7 +117,7 @@ function smoEmpty(k){
     (src?'':'<div class="k-stack endact">'+uiBtn(t('smode.connect'),'connectOpen()','',' id="smo_conn"')+'</div>')+'</div>';
 }
 function smoActRow(a,k){
-  const src=a.source==='garmin'?garminSrc(a.dev):a.source==='manual'?t('smode.manual'):a.source||'';
+  const src=a.source==='garmin'?garminSrc(a.dev):a.source==='manual'?t('smode.manual'):a.source==='file'?actFileSrc(a):a.source||'';
   const bits=[fmtD(a.date)+(a.t?' '+a.t:''),actTime(a.dur)];
   if(src)bits.push(src); if(a.rpe&&a.source==='manual')bits.push(t('smode.rpeOf',{n:a.rpe}));
   const m=smoDef(k)||{};

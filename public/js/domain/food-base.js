@@ -1,5 +1,5 @@
 /* OVERHUMAN — the foods every lifter eats, ready without a database
-   The rows live in data/foods.js (USDA SR Legacy, one fdcId each). This file
+   The rows live in data/foods.js (USDA, one fdcId each; Matvaretabellen, one mvt id). This file
    turns them into FOOD_BASE, the shape every food in the app has, and holds
    the arithmetic on them: the nutrients of an amount, the totals of a list of
    ingredients (a recipe), and the refresh of foods kept in recents and
@@ -26,9 +26,12 @@ const BASE_NUT_KEYS=['sugars','added','fiber','sat','sodium'];
    test/food-rows-loaded.test.js holds every loader to the order. */
 if(typeof FOOD_ROWS==='undefined')throw new Error('data/foods.js must be loaded before domain/food-base.js');
 const FOOD_BASE=FOOD_ROWS.map(function(r){
-  return{cat:r[1],base:r[0],fdc:r[2],en:r[3],name:r[4],no:r[5],k:r[6],
+  const x={cat:r[1],base:r[0],en:r[3],name:r[4],no:r[5],k:r[6],
     per:{kcal:r[7][0],p:r[7][1],c:r[7][2],f:r[7][3]},nut:Object.assign({},r[8]),units:r[9],
-    freeSugar:r[10]===1,q:r[11],src:'base'};
+    freeSugar:r[10]===1,src:'base'};
+  /* Whose row it is: USDA's, which can be asked for the full profile, or Matvaretabellen's, which came with it. */
+  if(r[12])x.mvt=r[12];else{x.fdc=r[2];x.q=r[11]}
+  return x;
 });
 const FOOD_BASE_BY={};
 FOOD_BASE.forEach(function(x){FOOD_BASE_BY[x.base]=x});
@@ -67,7 +70,8 @@ function baseAmount(food,g){
   /* Free sugars (WHO 2015): all the sugars of a food that is itself a free
      sugar or made with added sugar, none of any other. For milk chocolate this
      also counts its milk sugar, a few grams in 50: the line errs high, never low. */
-  out.free=x.freeSugar?out.sugars:0;
+  /* Matvaretabellen measures added sugar on its own, so there it is the figure itself. */
+  out.free=x.freeSugar?out.sugars:x.mvt?out.added:0;
   return out;
 }
 /* A list of ingredients — [{base:'oats-r', g:40}, …] — summed, and divided by
@@ -101,11 +105,11 @@ function baseRefresh(food){
     (Array.isArray(food&&food[list])?food[list]:[]).forEach(function(x){
       const b=x&&x.base&&!x.code?baseById(x.base):null;
       if(!b)return;
-      const now={per:b.per,nut:b.nut,fdc:b.fdc,q:b.q};
+      const now=b.mvt?{per:b.per,nut:b.nut,mvt:b.mvt}:{per:b.per,nut:b.nut,fdc:b.fdc,q:b.q};
       Object.keys(now).forEach(function(k){
         /* A profile fetched from USDA for the same row is fuller than the
            row's few nutrients: it is kept. */
-        if(k==='nut'&&!baseNeedsProfile(x)&&x.fdc===b.fdc)return;
+        if(k==='nut'&&!b.mvt&&!baseNeedsProfile(x)&&x.fdc===b.fdc)return;
         if(JSON.stringify(x[k])!==JSON.stringify(now[k])){x[k]=JSON.parse(JSON.stringify(now[k]));changed++}
       });
     });

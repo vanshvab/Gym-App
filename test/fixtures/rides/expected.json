@@ -1,0 +1,460 @@
+{
+ "coros-pace2.fit.gz": {
+  "err": "Invalid field size 1 for type 'uint32' (expected a multiple of 4)"
+ },
+ "garmin-edge800-indoor.fit.gz": {
+  "sessions": [
+   {
+    "sport": "cycling",
+    "sub_sport": "generic",
+    "start_time": 1320238459.0,
+    "total_timer_time": 2261.85,
+    "total_distance": 0.0,
+    "avg_heart_rate": 148,
+    "max_heart_rate": 176,
+    "avg_power": 201,
+    "normalized_power": 228,
+    "avg_cadence": 82,
+    "total_ascent": 4,
+    "total_calories": 379
+   }
+  ],
+  "laps": 5,
+  "local": [
+   "None"
+  ],
+  "utc": [
+   "2011-11-02 13:32:51"
+  ],
+  "records": 2263,
+  "lap3": [
+   [
+    377.075,
+    0.0,
+    116,
+    150
+   ],
+   [
+    601.075,
+    0.0,
+    159,
+    258
+   ],
+   [
+    370.975,
+    0.0,
+    142,
+    152
+   ]
+  ],
+  "best": {
+   "5": 297.2,
+   "15": 282.6666666666667,
+   "30": 277.5,
+   "60": 274.3333333333333,
+   "120": 269.775,
+   "300": 265.3,
+   "600": 263.57,
+   "1200": 229.4725,
+   "1800": 216.71
+  },
+  "np": 228.3867884904056,
+  "pw": 201.42619261926194,
+  "hrSecs": 2263,
+  "hrMean": 147.76579761378702,
+  "z190": [
+   151,
+   551,
+   376,
+   877,
+   308
+  ]
+ },
+ "garmin-edge810-power.fit.gz": {
+  "sessions": [
+   {
+    "sport": "cycling",
+    "sub_sport": "generic",
+    "start_time": 1376676310.0,
+    "total_timer_time": 4700.05,
+    "total_distance": 41339.38,
+    "avg_heart_rate": 154,
+    "max_heart_rate": 176,
+    "avg_power": 276,
+    "normalized_power": 301,
+    "avg_cadence": 87,
+    "total_ascent": 514,
+    "total_calories": 1293
+   }
+  ],
+  "laps": 8,
+  "local": [
+   "None"
+  ],
+  "utc": [
+   "2013-08-16 19:43:30"
+  ],
+  "records": 4700,
+  "lap3": [
+   [
+    1207.35,
+    9220.46,
+    139,
+    252
+   ],
+   [
+    303.825,
+    3214.78,
+    149,
+    294
+   ],
+   [
+    266.2,
+    2334.08,
+    162,
+    327
+   ]
+  ],
+  "best": {
+   "5": 591.2,
+   "15": 548.0666666666667,
+   "30": 445.1333333333333,
+   "60": 416.56666666666666,
+   "120": 374.64166666666665,
+   "300": 340.5566666666667,
+   "600": 315.7316666666667,
+   "1200": 312.215,
+   "1800": 298.945,
+   "3600": 288.71194444444444
+  },
+  "np": 301.0681893309174,
+  "pw": 275.54437114279636,
+  "hrSecs": 4670,
+  "hrMean": 153.87858672376873,
+  "z190": [
+   161,
+   225,
+   1417,
+   2596,
+   271
+  ]
+ },
+ "garmin-fr70-run.fit.gz": {
+  "sessions": [
+   {
+    "sport": "running",
+    "start_time": 17217864,
+    "total_timer_time": 3772.75,
+    "total_distance": 10248.67,
+    "avg_heart_rate": 170,
+    "max_heart_rate": 190,
+    "avg_cadence": 88,
+    "total_calories": 708
+   }
+  ],
+  "laps": 11,
+  "local": [
+   "2012-02-13 12:21:03"
+  ],
+  "utc": [
+   "17221751"
+  ],
+  "records": 755,
+  "lap3": [
+   [
+    539.672,
+    1000.0,
+    149,
+    null
+   ],
+   [
+    669.367,
+    1000.0,
+    159,
+    null
+   ],
+   [
+    317.219,
+    1000.0,
+    179,
+    null
+   ]
+  ],
+  "hrSecs": 3765,
+  "hrMean": 170.60424966799468,
+  "z190": [
+   25,
+   115,
+   305,
+   990,
+   2330
+  ]
+ },
+ "garmin-pool.fit.gz": {
+  "sessions": [
+   {
+    "sport": "swimming",
+    "sub_sport": "lap_swimming",
+    "start_time": 1471093847.0,
+    "total_timer_time": 3485.293,
+    "total_distance": 1700.0,
+    "avg_heart_rate": 103,
+    "max_heart_rate": 133,
+    "avg_cadence": 23,
+    "total_calories": 138,
+    "pool_length": 25.0
+   }
+  ],
+  "laps": 38,
+  "local": [
+   "2016-08-13 08:09:13"
+  ],
+  "utc": [
+   "2016-08-13 14:09:13"
+  ],
+  "records": 3501,
+  "lap3": [
+   [
+    336.61,
+    300.0,
+    101,
+    null
+   ],
+   [
+    35.582,
+    0.0,
+    77,
+    null
+   ],
+   [
+    150.262,
+    100.0,
+    102,
+    null
+   ]
+  ]
+ },
+ "garmin-triathlon.fit.gz": {
+  "sessions": [
+   {
+    "sport": "generic",
+    "start_time": 1440835201.0,
+    "total_timer_time": 11738.24,
+    "total_distance": 25072.07,
+    "total_ascent": 122,
+    "total_calories": 1370
+   },
+   {
+    "sport": "transition",
+    "start_time": 1440844224.0,
+    "total_timer_time": 334.79,
+    "total_distance": 224.24,
+    "total_ascent": 30,
+    "total_calories": 29
+   },
+   {
+    "sport": "running",
+    "start_time": 1440844560.0,
+    "total_timer_time": 2294.84,
+    "total_distance": 2245.23,
+    "total_ascent": 732,
+    "total_calories": 539
+   },
+   {
+    "sport": "transition",
+    "start_time": 1440846856.0,
+    "total_timer_time": 4.3,
+    "total_distance": 3.63,
+    "total_ascent": 0,
+    "total_calories": 0
+   },
+   {
+    "sport": "running",
+    "start_time": 1440846861.0,
+    "total_timer_time": 6764.48,
+    "total_distance": 12740.37,
+    "total_ascent": 455,
+    "total_calories": 1390
+   },
+   {
+    "sport": "transition",
+    "start_time": 1440853627.0,
+    "total_timer_time": 269.81,
+    "total_distance": 617.55,
+    "total_ascent": 6,
+    "total_calories": 53
+   },
+   {
+    "sport": "cycling",
+    "start_time": 1440853897.0,
+    "total_timer_time": 3211.0,
+    "total_distance": 28928.27,
+    "total_ascent": 234,
+    "total_calories": 698
+   }
+  ],
+  "laps": 7,
+  "local": [
+   "2015-08-29 16:06:12"
+  ],
+  "utc": [
+   "2015-08-29 14:06:12"
+  ],
+  "records": 24239,
+  "lap3": [
+   [
+    11738.0,
+    25073.55,
+    null,
+    null
+   ],
+   [
+    334.0,
+    225.3,
+    null,
+    null
+   ],
+   [
+    2294.0,
+    2245.57,
+    null,
+    null
+   ]
+  ],
+  "hrSecs": 24583,
+  "hrMean": 146.3198145059594,
+  "z190": [
+   340,
+   5818,
+   6637,
+   11757,
+   31
+  ]
+ },
+ "wahoo-elemnt.fit.gz": {
+  "sessions": [
+   {
+    "sport": "cycling",
+    "start_time": 1550384804.0,
+    "total_timer_time": 13471.0,
+    "total_distance": 78940.55,
+    "avg_heart_rate": 124,
+    "max_heart_rate": 170,
+    "avg_power": 102,
+    "normalized_power": 157,
+    "avg_cadence": 131,
+    "total_ascent": 185,
+    "total_calories": 1724
+   }
+  ],
+  "laps": 1,
+  "local": [
+   "2019-02-17 20:59:59"
+  ],
+  "utc": [
+   "2019-02-17 12:59:59"
+  ],
+  "records": 13471,
+  "lap3": [
+   [
+    13471.0,
+    78940.55,
+    124,
+    102
+   ]
+  ],
+  "best": {
+   "5": 600.2,
+   "15": 562.7333333333333,
+   "30": 529.4333333333333,
+   "60": 376.8666666666667,
+   "120": 255.84166666666667,
+   "300": 179.08333333333334,
+   "600": 158.66333333333333,
+   "1200": 147.68083333333334,
+   "1800": 138.01166666666666,
+   "3600": 128.07416666666666
+  },
+  "np": 153.66992456241275,
+  "pw": 102.63632273545291,
+  "hrSecs": 13390,
+  "hrMean": 124.2578790141897,
+  "z190": [
+   3345,
+   5834,
+   3481,
+   730,
+   0
+  ]
+ },
+ "zwift.fit.gz": {
+  "sessions": [
+   {
+    "sport": "cycling",
+    "sub_sport": "virtual_activity",
+    "start_time": 1507161846.0,
+    "total_timer_time": 1808.0,
+    "total_distance": 13400.14,
+    "avg_heart_rate": 0,
+    "max_heart_rate": 0,
+    "avg_power": 123,
+    "avg_cadence": 84,
+    "total_ascent": 92,
+    "total_calories": 212
+   }
+  ],
+  "laps": 1,
+  "local": [
+   "1989-12-31 00:00:00"
+  ],
+  "utc": [
+   "2017-10-05 00:34:49"
+  ],
+  "records": 1808,
+  "lap3": [
+   [
+    1808.0,
+    13400.14,
+    0,
+    123
+   ]
+  ],
+  "best": {
+   "5": 416.2,
+   "15": 289.8666666666667,
+   "30": 218.66666666666666,
+   "60": 181.48333333333332,
+   "120": 159.58333333333334,
+   "300": 153.31666666666666,
+   "600": 141.38333333333333,
+   "1200": 134.44583333333333,
+   "1800": 123.23722222222223
+  },
+  "np": 131.32130521266484,
+  "pw": 122.85722191477588
+ },
+ "track.gpx.gz": {
+  "m": 4575.018952776171,
+  "secs": 4239.0,
+  "first": "2010-08-05 14:23:59",
+  "points": 296
+ },
+ "run.tcx.gz": {
+  "laps": 3,
+  "secs": 1992.78,
+  "m": 4689.24267578,
+  "kcal": 379.0,
+  "start": "2012-12-26T21:29:53Z",
+  "hrMax": 189,
+  "sport": "Running"
+ },
+ "other.tcx.gz": {
+  "laps": 2,
+  "secs": 1112.335,
+  "m": 1157.51,
+  "kcal": 92.0,
+  "start": "2022-07-16T16:08:25.000Z",
+  "hrMax": 108,
+  "sport": "Other"
+ }
+}
