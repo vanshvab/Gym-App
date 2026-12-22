@@ -550,6 +550,7 @@ strings('deload',{
 strings('acts',{
   none: ['No activities yet. Strength sessions live on the Training tab; here go runs, rides, swims, walks — logged by hand or brought in from Garmin.', 'Активностей ще немає. Силові — на вкладці «Тренування»; тут біг, вело, плавання, ходьба — записані вручну або з Garmin.'],
   add:  ['Log an activity', 'Записати активність'],
+  srcFile: ['File', 'Файл'],
   /* one activity, the week card, the triathlon card (audit F10, F15, F16, U17, U25) */
   dist:        ['Distance', 'Дистанція'],
   time:        ['Time', 'Час'],
