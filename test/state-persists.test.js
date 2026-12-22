@@ -348,6 +348,12 @@ const CONTROLS=[
    read:"(function(){const p=statsPref();return{per:p.per,step:p.step,mus:p.mus}})()",
    also:x=>{is(x.per,'y1');is(x.step,'m');ok(x.mus.indexOf('calves')>=0&&x.mus.indexOf('biceps')>=0,'the muscles did not stick')}},
 
+  {name:'the place in the monthly recap, the card put away, and what goes on its picture',
+   /* The story's own step, the card's cross, a switch of the picture. A session last month makes a finished month to tell. */
+   do:"if(!recapMonths().length)ST.sessions.push(Object.assign(JSON.parse(JSON.stringify(ST.sessions[0])),{id:'rcpst',date:ymPrev(ymOf(today()))+'-10',started:0}));const ym=recapMonths()[0];recapOpen(ym);recapStep(1);recapKeep();window.__rcs=RECAP_NOW.R.screens;recapClose(ym);NAV=[{screen:'recapShare',params:{ym:ym}}];recapTogSleep('1');recapLookSet('muscle')",
+   read:"(function(){const ym=recapMonths()[0];return{at:viewOf('recap.at',''),i:recapAt(recapMonth(ym)),closed:recapRec(ym).closed,on:recapShOn(ym),look:recapLook()}})()",
+   also:x=>{is(x.i,1,'the second screen');is(x.closed,true,'the card');is(x.on.join(),'sleep','the switch');is(x.look,'muscle','the look of the muscles')}},
+
   {name:'a decision of the weekly report applied, then undone',
    /* The report's own buttons: Apply on the first decision, then Undo. A
       six-week block, so next week is a hard one and there is a decision. */
@@ -443,6 +449,11 @@ const CONTROLS=[
    do:"dfillSetRow('n:greek yogurt',130,null,0);dfillSetSwap('n:rice','n:potato')",
    read:"({g:dfillFixed(today())['n:greek yogurt'],s:dfillSwapsOf(today())['n:rice']})",
    also:x=>is(x,{g:130,s:(function(s){let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)})('n:potato')},'the stored amount and replacement')},
+  /* folded until opened, inside Add food (Ivan, 22 Dec, variant B) */
+  {name:'Food: Fill the rest of the day unfolded in Add food',
+   do:"dfillFold()",
+   read:"({v:viewOf('fill.open','0'),o:dfillOpened()})",
+   also:x=>is(x,{v:'1',o:true},'the unfolded block came back folded')},
   /* v4 (Ivan, 21 Dec: «ця штука повинна бути опційною»): «Hide this card» in its (i) keeps off as a value */
   {name:'Food: Fill the rest of the day hidden with Hide this card',
    do:"dfillHide()",

@@ -47,6 +47,7 @@ const SCREEN_OF={
   'tab-train':'viewTrain','tab-food':'viewFood','tab-prog':'viewProg','tab-me':'viewMe','shell':'tabbar',
   exEdit:'newExSheet',newEx:'newExSheet',pick:'search',foodSearch:'search','portion-full':'portion',
   bpCmpSlide:'bpCmp',bfAiOff:'bfAi',bfAiOn:'bfAi',bfAiLimit:'bfAi',weeklyFocus:'weekly',weeklyApplied:'weekly',
+  'recap gym':'recap','recap rec':'recap','recap mus':'recap','recap radar':'recap','recap radar detail':'recap','recap wt':'recap','recap sleep':'recap','recap end':'recap',
   swapOver:'swap',statsDay:'stats',exTech:'ex',exHist:'ex',exNever:'ex','compete-share':'cpShare',
   'sheet:activity':'actSheet','sheet:sign in':'authSheet','sheet:check-in':'checkInSheet','sheet:enter code':'codeSheet',
   'sheet:coverage':'coverageSheet','sheet:delete account':'erase','sheet:goals':'goalsSheet','sheet:import files':'importFilesSheet',
@@ -60,7 +61,7 @@ const SCREEN_OF={
   /* the owner's admin panel (ui/screen-admin.js), drawn by layout-lint's ADM_SCREENS */
   'adm-overview':'admin','adm-people':'adminPeople','adm-person':'adminPerson','adm-why':'adminWhy','adm-export':'adminWhy',
   'adm-data':'adminData','adm-log':'adminLog','adm-places':'adminSec','adm-ai':'adminSec','adm-garmin':'adminSec','adm-sync':'adminSec',
-  'adm-push':'adminSec','adm-row':'viewMe','adm-stale':'admin','adm-code':'adminCode',
+  'adm-push':'adminSec','adm-row':'viewMe','more-friends':'viewMe','more-nofriends':'viewMe','adm-stale':'admin','adm-code':'adminCode',
   location:'loc','location-proposed':'loc','search-city':'search','search-country':'search',
   'sheet:location still here':'loc','sheet:location remove':'loc','sheet:settings signed in':'setSheet','sheet:profile signed in':'idSheet',
   /* Settings and its sections, screens since 20 Dec (Ivan: «Попереднє меню тоді не має напевно бути попапом») */
@@ -108,7 +109,8 @@ const SCREEN_OF={
   'nd-slog':'slog',
   'nd-smhist':'smhist','nd-smode-search':'search',
   /* Fill the rest of the day (Ivan, 21 Dec, v3; ui/day-fill.js): the card, its wheel and Finish the pack, a row's sheet, How I pick */
-  'food-fill':'viewFood','food-fill-wheel':'viewFood','food-fill-pack':'viewFood','sheet:fill row':'dfillRowSheet','sheet:fill info':'dfillInfo',
+  'food-diary-full':'viewFood','food-fill':'search','food-fill-wheel':'search','food-fill-pack':'search',   // inside Add food since 22 Dec
+  'sheet:fill row':'dfillRowSheet','sheet:fill info':'dfillInfo',
   /* Peak for a record (Ivan, 21 Dec): the test day under way is the test day's route */
   peakTestOn:'peakTest', peakTestHard:'peakTest',
   /* Priority muscles (Ivan, 22 Dec, variant 1): the same screen with three muscles ticked */
@@ -151,7 +153,7 @@ function readIA(text){
 
 /* The search lives where it was opened from (ia.md § 8): the food search
    from the diary, the exercise picker from the gym. */
-const OPENED_FROM={foodSearch:{tab:'food',mode:'log'},pick:{tab:'train',mode:'gym'},'search-exercises':{tab:'train',mode:'gym'},
+const OPENED_FROM={foodSearch:{tab:'food',mode:'log'},'food-fill':{tab:'food',mode:'log'},'food-fill-wheel':{tab:'food',mode:'log'},'food-fill-pack':{tab:'food',mode:'log'},pick:{tab:'train',mode:'gym'},'search-exercises':{tab:'train',mode:'gym'},
   'search-country':{tab:'me',mode:null},'search-city':{tab:'me',mode:null},   // the Location screen's searches (Інше → Налаштування → Профіль)
   /* a mode of a tab page in the new design: the page is the tab's, the mode the one it was drawn in */
   'nd-sport-gym':{tab:'train',mode:'gym'},'nd-sport-bike':{tab:'train',mode:'bike'},'nd-sport-run':{tab:'train',mode:'run'},

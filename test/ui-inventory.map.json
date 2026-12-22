@@ -3630,50 +3630,50 @@
  "food-fill-pack|button|Add all to diary": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill-pack|button|Bread, whole-wheat: replace or remove": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill-pack|button|Change amount, # g": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill-pack|button|Finish the pack: # g": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill-pack|button|Greek yogurt, nonfat: replace or remove": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill-pack|button|Ground beef #% lean, cooked: replace or remove": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill-pack|button|How I pick": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill-pack|tab|Friday # December": {
@@ -3861,50 +3861,50 @@
  "food-fill-wheel|button|Add all to diary": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill-wheel|button|Bread, whole-wheat: replace or remove": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill-wheel|button|Change amount, # g": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill-wheel|button|Done": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill-wheel|button|Greek yogurt, nonfat: replace or remove": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill-wheel|button|Ground beef #% lean, cooked: replace or remove": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill-wheel|button|How I pick": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill-wheel|tab|Friday # December": {
@@ -4092,43 +4092,43 @@
  "food-fill|button|Add all to diary": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill|button|Bread, whole-wheat: replace or remove": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill|button|Change amount, # g": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill|button|Greek yogurt, nonfat: replace or remove": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill|button|Ground beef #% lean, cooked: replace or remove": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill|button|How I pick": {
   "tab": "food",
   "mode": "log",
-  "screen": "viewFood",
-  "block": "viewFood",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-fill|tab|Friday # December": {
@@ -4311,6 +4311,251 @@
   "mode": "log",
   "screen": "viewFood",
   "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Diary": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Friday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Friday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Friday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Monday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Monday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Monday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Recipes": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Saturday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Saturday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Saturday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Strategy": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Sunday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Sunday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Thursday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Thursday # December, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Thursday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Thursday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Today, # December, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Tomorrow, # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Tuesday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Tuesday # December, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Tuesday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Tuesday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Wednesday # December": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Wednesday # December, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Wednesday # November": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Wednesday # November, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-diary-full|tab|Yesterday, # December, # kcal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-fill-pack|button|Fill the rest of the day": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "food-fill-pack|button|Hide this card": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "food-fill-wheel|button|Fill the rest of the day": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "food-fill-wheel|button|Hide this card": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "food-fill|button|Fill the rest of the day": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "food-fill|button|Hide this card": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "search",
+  "block": "search",
   "view": "як є"
  },
  "food-windows|button|Breakfast": {
@@ -5761,6 +6006,41 @@
   "screen": "mesoNew",
   "block": "mesoNew",
   "view": "як є"
+ },
+ "more-friends|button|Bring a friend": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "новий"
+ },
+ "more-friends|button|Friend requests": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "новий"
+ },
+ "more-friends|button|Friends": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "новий"
+ },
+ "more-nofriends|button|Bring a friend": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "новий"
+ },
+ "more-nofriends|button|Friends": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "новий"
  },
  "nd-connect|button|Back": {
   "tab": "me",
@@ -9122,6 +9402,20 @@
   "block": "viewProg",
   "view": "як є"
  },
+ "nd-stats-all|button|Hide the monthly recap": {
+  "tab": "prog",
+  "mode": "all",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "nd-stats-all|button|Monthly recaps": {
+  "tab": "prog",
+  "mode": "all",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
  "nd-stats-all|button|Next week": {
   "tab": "prog",
   "mode": "all",
@@ -9199,6 +9493,13 @@
   "block": "viewProg",
   "view": "як є"
  },
+ "nd-stats-all|button|Your November recap is ready": {
+  "tab": "prog",
+  "mode": "all",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
  "nd-stats-all|group|Muscle map: tap a muscle to open it": {
   "tab": "prog",
   "mode": "all",
@@ -9269,6 +9570,13 @@
   "block": "viewProg",
   "view": "як є"
  },
+ "nd-stats-bike|button|Hide the monthly recap": {
+  "tab": "prog",
+  "mode": "bike",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
  "nd-stats-bike|button|Log": {
   "tab": "prog",
   "mode": "bike",
@@ -9276,7 +9584,21 @@
   "block": "viewProg",
   "view": "як є"
  },
+ "nd-stats-bike|button|Monthly recaps": {
+  "tab": "prog",
+  "mode": "bike",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
  "nd-stats-bike|button|Weekly report": {
+  "tab": "prog",
+  "mode": "bike",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "nd-stats-bike|button|Your November recap is ready": {
   "tab": "prog",
   "mode": "bike",
   "screen": "viewProg",
@@ -9437,6 +9759,13 @@
   "block": "viewProg",
   "view": "як є"
  },
+ "nd-stats-gym|button|Hide the monthly recap": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
  "nd-stats-gym|button|Incline Dumbbell Press": {
   "tab": "prog",
   "mode": "gym",
@@ -9452,6 +9781,13 @@
   "view": "як є"
  },
  "nd-stats-gym|button|Lateral Raise": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "nd-stats-gym|button|Monthly recaps": {
   "tab": "prog",
   "mode": "gym",
   "screen": "viewProg",
@@ -9585,6 +9921,13 @@
   "view": "як є"
  },
  "nd-stats-gym|button|What is RIR": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "nd-stats-gym|button|Your November recap is ready": {
   "tab": "prog",
   "mode": "gym",
   "screen": "viewProg",
@@ -9738,6 +10081,13 @@
   "block": "viewProg",
   "view": "як є"
  },
+ "nd-stats-other|button|Hide the monthly recap": {
+  "tab": "prog",
+  "mode": "other",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
  "nd-stats-other|button|Log": {
   "tab": "prog",
   "mode": "other",
@@ -9745,7 +10095,21 @@
   "block": "viewProg",
   "view": "як є"
  },
+ "nd-stats-other|button|Monthly recaps": {
+  "tab": "prog",
+  "mode": "other",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
  "nd-stats-other|button|Weekly report": {
+  "tab": "prog",
+  "mode": "other",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "nd-stats-other|button|Your November recap is ready": {
   "tab": "prog",
   "mode": "other",
   "screen": "viewProg",
@@ -9850,6 +10214,13 @@
   "block": "viewProg",
   "view": "як є"
  },
+ "nd-stats-swim|button|Hide the monthly recap": {
+  "tab": "prog",
+  "mode": "swim",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
  "nd-stats-swim|button|Log": {
   "tab": "prog",
   "mode": "swim",
@@ -9857,7 +10228,21 @@
   "block": "viewProg",
   "view": "як є"
  },
+ "nd-stats-swim|button|Monthly recaps": {
+  "tab": "prog",
+  "mode": "swim",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
  "nd-stats-swim|button|Weekly report": {
+  "tab": "prog",
+  "mode": "swim",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "nd-stats-swim|button|Your November recap is ready": {
   "tab": "prog",
   "mode": "swim",
   "screen": "viewProg",
@@ -11731,6 +12116,412 @@
   "mode": null,
   "screen": "setId",
   "block": "setId",
+  "view": "як є"
+ },
+ "recap end|button|All numbers": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap end|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap end|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap end|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap end|button|Share": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap gym|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap gym|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap gym|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap mus|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap mus|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap mus|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap mus|tab|Body": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap mus|tab|Detailed": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap mus|tab|Groups": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap radar detail|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap radar detail|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap radar detail|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap radar detail|tab|Body": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap radar detail|tab|Detailed": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap radar detail|tab|Groups": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap radar|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap radar|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap radar|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap radar|tab|Body": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap radar|tab|Detailed": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap radar|tab|Groups": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap rec|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap rec|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap rec|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap sleep|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap sleep|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap sleep|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap wt|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap wt|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap wt|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recapList|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapList",
+  "block": "recapList",
+  "view": "як є"
+ },
+ "recapList|button|November": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapList",
+  "block": "recapList",
+  "view": "як є"
+ },
+ "recapNums|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapNums",
+  "block": "recapNums",
+  "view": "як є"
+ },
+ "recapNums|button|Back Squat": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapNums",
+  "block": "recapNums",
+  "view": "як є"
+ },
+ "recapNums|button|Barbell Curl": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapNums",
+  "block": "recapNums",
+  "view": "як є"
+ },
+ "recapNums|button|Barbell Row": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapNums",
+  "block": "recapNums",
+  "view": "як є"
+ },
+ "recapNums|button|Barbell Shrug": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapNums",
+  "block": "recapNums",
+  "view": "як є"
+ },
+ "recapNums|button|Bench Press": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapNums",
+  "block": "recapNums",
+  "view": "як є"
+ },
+ "recapNums|button|Incline Dumbbell Press": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapNums",
+  "block": "recapNums",
+  "view": "як є"
+ },
+ "recapNums|button|Lat Pulldown": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapNums",
+  "block": "recapNums",
+  "view": "як є"
+ },
+ "recapNums|button|Lateral Raise": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapNums",
+  "block": "recapNums",
+  "view": "як є"
+ },
+ "recapNums|button|Overhead Press": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapNums",
+  "block": "recapNums",
+  "view": "як є"
+ },
+ "recapNums|button|Romanian Deadlift": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapNums",
+  "block": "recapNums",
+  "view": "як є"
+ },
+ "recapNums|button|Standing Calf Raise": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapNums",
+  "block": "recapNums",
+  "view": "як є"
+ },
+ "recapNums|button|Triceps Pushdown": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapNums",
+  "block": "recapNums",
+  "view": "як є"
+ },
+ "recapShare|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapShare",
+  "block": "recapShare",
+  "view": "як є"
+ },
+ "recapShare|button|Post #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapShare",
+  "block": "recapShare",
+  "view": "як є"
+ },
+ "recapShare|button|Save image": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapShare",
+  "block": "recapShare",
+  "view": "як є"
+ },
+ "recapShare|button|Square #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapShare",
+  "block": "recapShare",
+  "view": "як є"
+ },
+ "recapShare|button|Story #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapShare",
+  "block": "recapShare",
+  "view": "як є"
+ },
+ "recapShare|switch|Food": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapShare",
+  "block": "recapShare",
+  "view": "як є"
+ },
+ "recapShare|switch|Sleep": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapShare",
+  "block": "recapShare",
+  "view": "як є"
+ },
+ "recapShare|switch|Weight": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapShare",
+  "block": "recapShare",
   "view": "як є"
  },
  "search-city|button|Back": {
@@ -16333,6 +17124,13 @@
   "block": "viewProg",
   "view": "як є"
  },
+ "tab-prog|button|Hide the monthly recap": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
  "tab-prog|button|Incline Dumbbell Press": {
   "tab": "prog",
   "mode": "gym",
@@ -16348,6 +17146,13 @@
   "view": "як є"
  },
  "tab-prog|button|Lateral Raise": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "tab-prog|button|Monthly recaps": {
   "tab": "prog",
   "mode": "gym",
   "screen": "viewProg",
@@ -16509,6 +17314,13 @@
   "view": "як є"
  },
  "tab-prog|button|What is Stim.": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "tab-prog|button|Your November recap is ready": {
   "tab": "prog",
   "mode": "gym",
   "screen": "viewProg",

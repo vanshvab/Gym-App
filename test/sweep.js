@@ -168,6 +168,7 @@ const LANG_SCREENS=[
   ['stats',         "NAV=[{screen:'stats',params:{}}];if(typeof STATS_UI!=='undefined'){STATS_UI.ws=null;STATS_UI.day=null;STATS_UI.zero=false}"],
   ['weekly',        "NAV=[{screen:'weekly',params:{}}]"],
   ['weekly archive',"NAV=[{screen:'weeklyArchive',params:{}}]"],
+  ...require('./recap-seed.js').SCREENS.map(s=>[s.id,s.go]),
   ['history',       "NAV=[{screen:'history',params:{}}]"],
   ['learn',         "NAV=[{screen:'learn',params:{}}]"],
   ['day',           "NAV=[{screen:'day',params:{}}]"],

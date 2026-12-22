@@ -12,17 +12,19 @@
           indirect sets as one half fits hypertrophy better than counting them
           as zero or as one, so they are shown — beside the direct count, never
           added into the landmark comparison, which would move RP's scale.
-   Warm-up sets count toward neither.                                         */
+   Warm-up sets count toward neither. A set counts by how hard it was for the
+   person (setWorth, stimulus.js; S230): 1 for a hard one, less for an easy one.
+   `raw` counts each set done as 1 — for saying "13 sets, counted as 4". */
 const IND_SET=0.5;   // @source S20 — what one set gives each assisting muscle
-function volumeOf(sessions){
+function volumeOf(sessions,raw){
   const dir={},ind={};
   sessions.forEach(s=>(s.entries||[]).forEach(en=>{
     const ex=exById(en.exId);if(!ex)return;
     if(!exCountsVolume(ex))return;   // cardio and warm-ups are not hypertrophy volume
     /* each set 1, and its mini-sets half a set each, at most 1 more (S153) */
-    const n=sum(dropFold(workSets(en),s).map(setVolume));if(!n)return;   /* an imported drop row is its set's mini-set */
-    ex.pri.forEach(k=>dir[k]=(dir[k]||0)+n);
-    (ex.sec||[]).forEach(k=>ind[k]=(ind[k]||0)+n*IND_SET);
+    const n=sum(dropFold(workSets(en),s).map(x=>raw?1+miniVol(x):setVolume(x,en.exId,s.date)));if(!n)return;   /* an imported drop row is its set's mini-set */
+    ex.pri.forEach(k=>dir[k]=volR((dir[k]||0)+n));
+    (ex.sec||[]).forEach(k=>ind[k]=volR((ind[k]||0)+n*IND_SET));
   }));
   return{dir,ind};
 }
@@ -101,13 +103,24 @@ function volZone(k,dir,ind,hip){
   if(d<mevFor(k,hip))return d>0?'slow':'low';
   return d<=L.mav?'prod':'over';
 }
-const plannedWeeklyVol=(m,w)=>plannedDirect(m,w);
+/* The plan's week in the unit the landmarks are read in: each set by how much it
+   counts (slotWorth), as volumeOf counts the ones done. plannedDirect
+   (meso.js) is the number of sets, which is what the engine moves. */
+function plannedWeeklyVol(m,w){
+  const out={};
+  m.days.forEach((d,di)=>d.slots.forEach((sl,si)=>{
+    const ex=exById(sl.exId);if(!ex||!exCountsVolume(ex))return;
+    const n=plannedSets(m,di,si,w)*slotWorth(sl);
+    ex.pri.forEach(k=>out[k]=volR((out[k]||0)+n));
+  }));
+  return out;
+}
 function plannedIndirect(m,w){
   const out={};
   m.days.forEach((d,di)=>d.slots.forEach((sl,si)=>{
     const ex=exById(sl.exId);if(!ex||!exCountsVolume(ex))return;
-    const n=plannedSets(m,di,si,w);
-    (ex.sec||[]).forEach(k=>out[k]=(out[k]||0)+n*IND_SET);
+    const n=plannedSets(m,di,si,w)*slotWorth(sl);
+    (ex.sec||[]).forEach(k=>out[k]=volR((out[k]||0)+n*IND_SET));
   }));
   return out;
 }

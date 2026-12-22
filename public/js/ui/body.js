@@ -134,16 +134,21 @@ let BODYN=0, SELG=null, BODYPICK=null;
    guess that the answer was behind the other tab. The side showing more of
    what is lit opens; a tie keeps the front. */
 function bodyBestSide(fig,w){
-  let f=0,b=0;
+  let f=0,b=0; const lit={};
   ['f','b'].forEach(function(side){
     Object.keys(fig[side]||{}).forEach(function(id){
-      const g=BODY_OF[bodyBase(id)]; if(!g)return;
-      const v=w[g]; if(!v)return;
-      const n=typeof v==='object'?1:Math.abs(+v||0);
+      /* One drawn shape can serve two groups (the rear deltoid is rdelt and
+         sdelt, the glute glutes and abduct): the strongest one counts. Read as
+         one name it matched nothing, and a glute or a rear delt alone opened
+         on a front with nothing lit. */
+      let n=0; bodyGroups(id).forEach(function(g){
+        const v=w[g]; if(!v)return; lit[side]=1; n=Math.max(n,Math.abs(+v||0))});
       if(side==='f')f+=n; else b+=n;
     });
   });
-  return b>f?'b':'f';
+  /* A named band or state ('mev', 'hurt') has no number to weigh: it moves the
+     map to the back only when the front shows nothing at all. */
+  return b>f||(!lit.f&&lit.b)?'b':'f';
 }
 function bodyMap(weights,o){
   o=o||{};

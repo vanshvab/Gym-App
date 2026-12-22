@@ -74,11 +74,13 @@ function realState() {
   const open = async (js) => { await pg.evaluate(new Function(js)); await pg.waitForTimeout(600); await pg.evaluate(() => render()); await pg.waitForTimeout(150); };
   const adminRowThere = () => pg.evaluate(() => !!document.querySelector('.k-row[onclick="go(\'admin\')"]'));
   const adminRows = () => pg.evaluate(() => document.querySelectorAll('[onclick="go(\'admin\')"]').length);
+  /* The server's answer to "is this the owner", however long it takes: More asks for friends and the feed beside it. */
+  const asked = async () => { await pg.waitForFunction(() => ADM_OWNER !== null, null, { timeout: 15000 }); await pg.evaluate(() => render()); };
   const wide = () => pg.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 0.5);
 
   await t('an ordinary account signed in never sees the Admin row', async () => {
     await signIn(plain);
-    await open("NAV=[];TAB='me'");
+    await open("NAV=[];TAB='me'"); await asked();
     ok(await pg.evaluate(() => ADM_OWNER === false), 'the server was not asked, or said owner');
     is(await adminRows(), 0, 'Admin on More for an ordinary account');
     await open("NAV=[];TAB='me';go('setId')");
@@ -94,7 +96,7 @@ function realState() {
 
   await t('the owner sees the row; every screen draws on the kit, nothing wider than the phone, no page error', async () => {
     await signIn(owner);
-    await open("NAV=[];TAB='me'");
+    await open("NAV=[];TAB='me'"); await asked();
     ok(await adminRowThere(), 'no Admin row for the owner');
     const screens = [
       ["go('admin')", '.k-tgrid'], ["go('adminPeople')", '.k-chips'], ["go('adminPerson',{id:'" + pia.id + "'})", '.k-tgrid'],
