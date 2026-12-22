@@ -163,6 +163,7 @@ const LANG_SCREENS=[
   ['stats',         "NAV=[{screen:'stats',params:{}}];if(typeof STATS_UI!=='undefined'){STATS_UI.ws=null;STATS_UI.day=null;STATS_UI.zero=false}"],
   ['weekly',        "NAV=[{screen:'weekly',params:{}}]"],
   ['weekly archive',"NAV=[{screen:'weeklyArchive',params:{}}]"],
+  ...require('./recap-seed.js').SCREENS.map(s=>[s.id,s.go]),
   ['history',       "NAV=[{screen:'history',params:{}}]"],
   ['learn',         "NAV=[{screen:'learn',params:{}}]"],
   ['day',           "NAV=[{screen:'day',params:{}}]"],
@@ -309,7 +310,13 @@ const ND_SCREENS=[
      still, so every pass measures the same picture), and Yoga with its way in. */
   ['nd-breath',        nd("ST.settings.sportRun='';"+ndMode('breath.pat','box')+"NAV=[{screen:'breath'}]")],
   ['nd-breath-run',    nd("ST.settings.sportRun='meditate@'+(Date.now()-86000)+'@0@box-5@'+Date.now();NAV=[{screen:'srun'}]")],
-  ['nd-slog',          nd("ST.settings.sportRun='';NAV=[{screen:'slog',params:{k:'padel'}}]")],
+  /* The bar back to a session that runs (ui/workout-bar.js; Ivan, 22 Dec), over Food: folded to the side, with a gym
+     workout running too, and alone. Paused, so it stands still; 'nd-slog' ends the session.
+     The third item is what is measured: the bar stands outside the page. */
+  ['nd-runbar-fold',   nd("window.__dr0=ST.draft;ST.draft=null;ST.settings.sportRun='meditate@'+(Date.now()-86000)+'@0@box-5@'+Date.now();viewSet('bar.fold',1);NAV=[];TAB='food'"),'#wkbar'],
+  ['nd-runbar-two',    nd("viewSet('bar.fold',0);{const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));ST.draft.started=Date.now()-1800000}NAV=[];TAB='food'"),'#wkbar'],
+  ['nd-runbar',        nd("ST.draft=null;viewSet('bar.fold',0);NAV=[];TAB='food';window.__dr1=1"),'#wkbar'],
+  ['nd-slog',          nd("if(window.__dr1){ST.draft=window.__dr0||null;window.__dr1=0}ST.settings.sportRun='';NAV=[{screen:'slog',params:{k:'padel'}}]")],
   ['nd-smhist',        nd("NAV=[{screen:'smhist',params:{k:'snow'}}]")],
   ['nd-smode-search',  nd("NAV=[{screen:'search',params:{id:'smode'}}]")],
   ['nd-sport-yoga',    nd("ST.settings.sportRun='';ST.settings.sportModes='bike,run,-swim,other,padel,meditate,snow,yoga';"+ndMode('sport.scope','yoga')+"NAV=[];TAB='train'")],

@@ -199,6 +199,7 @@ function phaseRead(){
 function phaseKind(k){
   /* Under 18 no calorie deficit (domain/age-policy.js): the cut is not chosen, and says why. */
   if(dietKind(k)==='cut'&&typeof ageMinorNow==='function'&&ageMinorNow()){toast(t('age.noDeficit'));return}
+  if(ageCutAsk(k,function(){phaseKind(k)}))return;   // no deficit before the age is known
   phaseRead();PH.kind=dietKind(k);
   const p=dietPreset(PH.kind);PH.preset=p.id;PH.weeks=p.weeks||'';
   if(PH.kind!==PH.was)PH.start=today();
@@ -1791,6 +1792,7 @@ function foodHome(){
         '<span class="favnm">'+fName(x)+'</span></div>';
     }).join('')+'</div>';
   }
+  h+=dfillBox();   // Fill the rest of the day, folded (ui/day-fill.js)
   /* My dishes right under the favourites: a dish is what a person eats again
      and again. The way to make one is Own → Own dish (Ivan, 20 Dec: the wide
      "Create a dish" row here was what he kept hitting instead of the field);

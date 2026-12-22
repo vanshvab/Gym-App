@@ -35,7 +35,7 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 
 const STATE=`(function(){
-  const P=ST.profile;P.sex='m';P.height=181;P.bw=[];
+  const P=ST.profile;P.sex='m';P.born=1990;P.height=181;P.bw=[];
   ${BW}.forEach(function(x){addBW(x[1],x[0])});
   startPhase({kind:'cut',preset:'rec',start:addDays(today(),-35)});
   setBodyFat(14);

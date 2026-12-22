@@ -32,12 +32,13 @@ const src=[
   rd('domain/muscles.js'),
   rd('domain/body-map.js'),
   rd('data/body-male.js'),
-  rd('data/body-female.js')
+  rd('data/body-female.js'),
+  rd('ui/body.js')
 ].join('\n;\n');
 const api=new Function('ST','return (function(){'+src+
   ';return{MUS:MUS,lm:lm,BODY_LAYERS:BODY_LAYERS,BODY_BANDS:BODY_BANDS,BODY_MALE:BODY_MALE,'+
   'BODY_FEMALE:BODY_FEMALE,bodyGroups:bodyGroups,bodyBase:bodyBase,bodyBand:bodyBand,'+
-  'bodyDrawn:bodyDrawn,bodyUnmapped:bodyUnmapped}})()')(ST);
+  'bodyDrawn:bodyDrawn,bodyUnmapped:bodyUnmapped,bodyBestSide:bodyBestSide}})()')(ST);
 
 let pass=0,fail=0;
 function t(name,fn){try{fn();pass++;console.log('PASS '+name)}
@@ -168,6 +169,20 @@ t('the lifter\'s own MRV moves the ceiling',function(){
   eq(api.bodyBand('chest',19).k,'over','an accepted MRV of 18 ignored');
   ST.learn={on:true,dec:{}};
   eq(api.bodyBand('chest',19).k,'mav');
+});
+
+/* ---------- which side opens ----------
+   On a narrow card one figure is shown. A hip thrust or a rear delt fly opened on a front with nothing lit on it: the
+   rear deltoid and the glute shapes each serve two groups, and the side was picked by reading the two as one name. */
+t('a glute or a rear delt alone opens on the back, not on an unlit front',function(){
+  Object.keys(FIGS).forEach(function(sex){
+    [['glutes','b'],['abduct','b'],['rdelt','b'],['back','b'],['fdelt','f'],['chest','f'],['sdelt','f']].forEach(function(x){
+      const w={}; w[x[0]]=1; eq(api.bodyBestSide(FIGS[sex],w),x[1],sex+' '+x[0]);
+    });
+    /* an injury and a week of volume say it in words, not in numbers */
+    eq(api.bodyBestSide(FIGS[sex],{erectors:'hurt'}),'b',sex+' a sore lower back');
+    eq(api.bodyBestSide(FIGS[sex],{chest:'mev',back:'mev'}),'f',sex+' a week with both sides');
+  });
 });
 
 console.log('\n'+pass+' passed, '+fail+' failed');

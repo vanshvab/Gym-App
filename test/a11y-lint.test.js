@@ -43,6 +43,7 @@ const SCREENS=SWEEP_SCREENS.map(([name,go])=>({id:name,go}))
     {id:'phase',    go:"NAV=[];phaseSheet()"},
     {id:'weekly',   go:"NAV=[{screen:'weekly'}]"},
     {id:'learn',    go:"NAV=[{screen:'learn'}]"},
+    ...require('./recap-seed.js').SCREENS,
     {id:'history',  go:"NAV=[{screen:'history'}]"},
     {id:'day',      go:"NAV=[{screen:'day'}]"},
     {id:'plan',     go:"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}]"},
@@ -52,7 +53,7 @@ const SCREENS=SWEEP_SCREENS.map(([name,go])=>({id:name,go}))
     {id:'food-fill',       root:'#dfcard', go:DFILL.dfillOnce()},
     {id:'food-fill-wheel', root:'#dfcard', go:DFILL.dfillOnce("dfillWheel(dfillPlan(today()).rows[0].k)")},
     {id:'food-fill-pack',  root:'#dfcard', go:DFILL.dfillOnce('',DFILL.DFILL_PACK)},
-  ]).concat(require('./sweep.js').ND_SCREENS.map(([id,go])=>({id,go})));   // the new design (beta)
+  ]).concat(require('./sweep.js').ND_SCREENS.map(([id,go,root])=>({id,go,root})));   // the new design (beta)
 const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,sheet:true,go:"NAV=[];TAB='train';render();try{"+fn+"("+(args||'')+")}catch(e){}"}))
   .concat([{id:'sheet:fill row',sheet:true,go:DFILL.dfillOnce("dfillRowSheet(dfillPlan(today()).rows[0].k)")+";render()"},
     {id:'sheet:fill info',sheet:true,go:DFILL.dfillOnce("dfillInfo()")+";render()"}]);

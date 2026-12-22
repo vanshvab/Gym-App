@@ -27,7 +27,7 @@ const ok=(c,what,detail)=>{if(c){pass++;console.log('PASS '+what)}else{fail++;co
     for(const [kind,preset] of [['bulk','rec'],['cut','fast']]){
       const tag=lang+' '+kind+': ';
       const a=await boot({lang,seed:'lifter',page:{isMobile:true,hasTouch:true},
-        state:"startPhase({kind:'"+kind+"',preset:'"+preset+"'});beginDay(ST.mesos.find(m=>m.active),0,4);"});
+        state:"ST.profile.born=1990;startPhase({kind:'"+kind+"',preset:'"+preset+"'});beginDay(ST.mesos.find(m=>m.active),0,4);"});
       if(!a){console.log('SKIP: playwright is not installed here');process.exit(1)}
       const p=a.page;
       const eng=await a.value("(function(){const L=trainingLimits();return{add:L.addSets,ph:ST.food.phase.kind,pct:Math.abs(ST.food.phase.pct),def:L.deficit,floor:L.atFloor}})()");

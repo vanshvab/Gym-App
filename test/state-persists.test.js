@@ -40,6 +40,10 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))
 const SNOW=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'))
   .acts.filter(a=>a.type==='snowboard'||a.type==='ski');
 const CONTROLS=[
+  {name:'the weight, put off in the check-in (Ivan, 22 Dec: every item can be skipped)',
+   do:"ST.profile.bw=[];go('checkin');document.querySelector('[data-ck=\"weight\"] .k-btn.ghost').click()",
+   read:"({v:ST.settings.ckSkipW,due:ckItems()[0].due,skipped:ckItems()[0].skipped})",
+   also:x=>is([x.due,x.skipped],[false,true],'the check-in does not read the stored skip')},
   {name:'the food reading mode, Professional chosen on its segment in Settings',
    do:"setSheet();[...document.querySelectorAll('#p_fmode .seg button')][0].click()",
    read:"({m:ST.settings.foodMode,at:ST.settings.foodModeAt>0,r:foodMode()})",
@@ -348,6 +352,12 @@ const CONTROLS=[
    read:"(function(){const p=statsPref();return{per:p.per,step:p.step,mus:p.mus}})()",
    also:x=>{is(x.per,'y1');is(x.step,'m');ok(x.mus.indexOf('calves')>=0&&x.mus.indexOf('biceps')>=0,'the muscles did not stick')}},
 
+  {name:'the place in the monthly recap, the card put away, and what goes on its picture',
+   /* The story's own step, the card's cross, a switch of the picture. A session last month makes a finished month to tell. */
+   do:"if(!recapMonths().length)ST.sessions.push(Object.assign(JSON.parse(JSON.stringify(ST.sessions[0])),{id:'rcpst',date:ymPrev(ymOf(today()))+'-10',started:0}));const ym=recapMonths()[0];recapOpen(ym);recapStep(1);recapKeep();window.__rcs=RECAP_NOW.R.screens;recapClose(ym);NAV=[{screen:'recapShare',params:{ym:ym}}];recapTogSleep('1');recapLookSet('muscle')",
+   read:"(function(){const ym=recapMonths()[0];return{at:viewOf('recap.at',''),i:recapAt(recapMonth(ym)),closed:recapRec(ym).closed,on:recapShOn(ym),look:recapLook()}})()",
+   also:x=>{is(x.i,1,'the second screen');is(x.closed,true,'the card');is(x.on.join(),'sleep','the switch');is(x.look,'muscle','the look of the muscles')}},
+
   {name:'a decision of the weekly report applied, then undone',
    /* The report's own buttons: Apply on the first decision, then Undo. A
       six-week block, so next week is a hard one and there is a decision. */
@@ -434,6 +444,11 @@ const CONTROLS=[
    do:"dfillSetRow('n:greek yogurt',130,null,0);dfillSetSwap('n:rice','n:potato')",
    read:"({g:dfillFixed(today())['n:greek yogurt'],s:dfillSwapsOf(today())['n:rice']})",
    also:x=>is(x,{g:130,s:(function(s){let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)})('n:potato')},'the stored amount and replacement')},
+  /* folded until opened, inside Add food (Ivan, 22 Dec, variant B) */
+  {name:'Food: Fill the rest of the day unfolded in Add food',
+   do:"dfillFold()",
+   read:"({v:viewOf('fill.open','0'),o:dfillOpened()})",
+   also:x=>is(x,{v:'1',o:true},'the unfolded block came back folded')},
   /* v4 (Ivan, 21 Dec: «ця штука повинна бути опційною»): «Hide this card» in its (i) keeps off as a value */
   {name:'Food: Fill the rest of the day hidden with Hide this card',
    do:"dfillHide()",
@@ -548,6 +563,10 @@ const CONTROLS=[
   {name:'the breathing sound, the bowl tapped, then silenced in the session',
    do:"ST.settings.sportRun='';NAV=[{screen:'breath'}];render();document.querySelectorAll('.k-chips')[2].children[1].click();brStart();document.querySelector('#br_snd').click();ST.settings.sportRun='';save();NAV=[];render()",
    read:"({v:viewOf('breath.snd',''),m:viewOf('breath.mute',0),g:brSnd()})",also:x=>is(x,{v:'bowls',m:1,g:'off'},'the sound was not kept')},
+  /* the bar back to a running session (ui/workout-bar.js; Ivan, 22 Dec): folded to the side with its own key */
+  {name:'the bar of a running session, folded to the side',
+   do:"ST.settings.sportRun='yoga@'+(Date.now()-60000);NAV=[];TAB='food';render();document.querySelector('.wkfoldb').click();ST.settings.sportRun='';save();render()",
+   read:"({v:viewOf('bar.fold',0),g:wkbFolded()})",also:x=>is(x,{v:1,g:true},'the fold was not kept')},
   /* the crew (ui/crew-look.js): a chat's background */
   {name:'a chat background, Dusk picked in its sheet',
    do:"clBgSet('dusk');closeSheet()",

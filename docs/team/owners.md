@@ -106,12 +106,14 @@ sport       public/js/ui/screen-activities.js
 sport       public/js/ui/volchart.js
 health      public/js/ui/screen-health.js
 health      public/js/ui/screen-connect.js
+health      public/js/ui/more-friends.js
 onboard     public/js/ui/screen-onboard*.js
 onboard     public/js/ui/screen-wizard.js
 onboard     public/js/domain/onboard-flow.js
 foodui      public/js/ui/screen-food.js
 foodui      public/js/ui/screen-meals.js
 foodui      public/js/ui/screen-water.js
+foodui      public/js/domain/checkin.js
 foodui      public/js/ui/screen-body.js
 foodui      public/js/ui/screen-bphoto.js
 
@@ -213,6 +215,8 @@ ai          public/js/data/ai-coach.js
 ai          public/js/data/ai-limit.js
 ai          public/js/ui/screen-claude.js
 ai          public/js/ui/screen-weekly.js
+ai          public/js/ui/screen-recap.js
+ai          public/js/domain/recap.js
 ai          public/js/domain/coach.js
 ai          public/js/domain/weekly.js
 ai          worker/ai-coach.js

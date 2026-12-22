@@ -11,7 +11,7 @@
 - A session past 12 h: the owner gets "Send code" to his own address (`/api/me` email) → `adminCode` screen → the code
   (`auth/verify`) swaps this session for a fresh one of the SAME account (another account's token is logged out unused),
   and the old session is logged out. No sign-out, no sync leave. A non-owner keeps the old answer.
-- The Admin row is also at the top of More (`adminTop`), with "open for N more h"; the Settings › Profile row stays.
+- The Admin row is at the top of More and only there (Ivan, 22 Dec), with "open for N more h" (`adminItem`, drawn by `frTop`).
 - Signed out: `signInTop()` (`ui/pulse-ui.js`) — one primary Sign in at the top of More and Settings → `authSheet()`;
   a red `--bad` dot (`.tdot`, "Not signed in") on the More tab (`signDot()` after `renderTabs()`) and the Profile row.
 - Tests: `test/admin-screens.test.js` (the regression «after signing in again the admin panel opens…», the code flow
@@ -287,3 +287,19 @@ coordinator: the eye, adding, hiding and reordering happen only inside «Ред�
 - A hand-logged `other` session (padel…) has no MET, so the day's training kcal are unknown that day (as before).
 - Apple Health Mindful minutes → `ST.mind`, and Garmin meditation/breathwork, are not imported yet.
 - FIT/GPX/TCX file import is a separate ticket.
+
+## The bar back to a running session, and its fold (22 Dec)
+
+Ivan, 22 Dec: «коли ти виходиш з йоги в інше меню… повинна бути така ж логіка, як і на тренуваннях залом. Що ти можеш по
+кліку повернутися»; «плашка повернення… мала б згортатися на сторону, де ця функція, чому вона не додана ще». Searched:
+git log (all branches), `docs/`, `claude/` — no earlier request, decision or build of the fold is recorded. The docs only
+say the bar is on every screen (`docs/redesign/decisions.md`, Q5). It was never written down, so it was never built.
+
+- One bar, `#wkbar` (`ui/workout-bar.js`): `wkbKinds()` says what runs — `gym` (`ST.draft`), `run` (`ST.settings.sportRun`:
+  yoga, breathing, any mode with Start / Stop). Both at once: the later start has the bar, its first key (`.wkalt`) opens the other.
+  A session stopped or run out and not saved yet keeps the bar and says so; the bar never ends or writes one (`wkbRun` only reads).
+- Folded: `viewOf('bar.fold')`, one choice for both kinds; key `.wkfoldb` or a sideways flick, a tap on `.wktab` opens it. The
+  tab shows the rest, else a set timer, else the clock; a finished rest says «Rest is over» there for 5 s (`WKB_SAY`), the sound
+  and haptic are `restCue`'s as before. `body.wkfold` keeps 46 px of room instead of 58.
+- Open: mid-scroll the tab, like the bar, floats over the page; only the end of each page is kept clear of it.
+- Tests: `test/return-bar.test.js`; the fold's row in `test/state-persists.test.js`; `nd-runbar*` in `test/sweep.js`.

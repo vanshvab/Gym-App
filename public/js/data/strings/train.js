@@ -134,7 +134,7 @@ strings('train',{
   musKeyBefore: ['earlier this week', 'раніше цього тижня'],
   musKeyDone:   ['done today', 'зроблено сьогодні'],
   musKeyPlan:   ['still planned', 'ще заплановано'],
-  musCount:     ['MEV and MRV count the sets of exercises a muscle is the target of. A muscle an exercise only helps gets half a set, shown on its own line.', 'MEV і MRV рахують сети вправ, для яких мʼяз — цільовий. Мʼяз, що лише допомагає, отримує пів сету — окремим рядком.'],
+  musCount:     ['MEV and MRV count the sets of exercises a muscle is the target of. A muscle an exercise only helps gets half a set, shown on its own line. An easy set counts for less.', 'MEV і MRV рахують сети вправ, для яких мʼяз — цільовий. Мʼяз, що лише допомагає, отримує пів сету — окремим рядком. Легкий сет рахується менше.'],
   musHelper:    ['Helper only today', 'Сьогодні лише допомагає'],
   musInd:       ['+{n} as a helper this week, not counted in MEV or MRV', '+{n} як допоміжний за тиждень, не входить у MEV і MRV'],
 
@@ -308,6 +308,19 @@ strings('wkb',{
   warm:    ['Warm-up', 'Розминка'],
   allDone: ['All sets ticked', 'Усі сети відмічено'],
   none:    ['No exercises yet', 'Вправ ще немає'],
+  rest:    ['Rest {t}', 'Відпочинок {t}'],
+  back:    ['Back to the workout', 'Повернутись до тренування'],
+  discard: ['Discard workout', 'Відхилити тренування'],
+  /* a session of any other mode, breathing included */
+  backRun:    ['Back to the session', 'Повернутись до сесії'],
+  discardRun: ['Discard session', 'Відхилити сесію'],
+  dropB:      ['Its time is not kept.', 'Її час не збережеться.'],
+  toSave:     ['Finished, not saved yet', 'Завершено, ще не збережено'],
+  left:       ['left', 'лишилося'],
+  /* folded to the side */
+  fold:     ['Fold to the side', 'Згорнути вбік'],
+  unfold:   ['Unfold the bar', 'Розгорнути плашку'],
+  restOver: ['Rest is over', 'Відпочинок завершено'],
 });
 
 /* a pair of dumbbells: the weight of one or of both (screen-train.js wSheet) */

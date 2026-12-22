@@ -35,14 +35,14 @@ function viewMe(){
     '<div><b class="num">'+streak+'</b><span>'+esc(tr('тижнів поспіль'))+'</span></div>'+
     '<div><b class="num">'+(bw?fmtNum(bw.kg)+'<small>'+esc(tr('кг'))+'</small>':'—')+'</b><span>'+esc(tr('вага'))+'</span></div></div>';
   /* the twelve-week chart is in Analytics, the history strip in Sport, Body in Health (R1, R2) */
-  /* signed out: Sign in, first thing under the name; the owner: Admin, where he sees it at once */
-  h+=signInTop()+(typeof adminTop==='function'?adminTop():'');
+  /* signed out: Sign in, first thing under the name; then Admin (the owner), Bring a friend and Friends (ui/more-friends.js) */
+  h+=signInTop()+frTop();
   h+=meNeeds();
   const inj=injuries().length, lp=learnProposals().length;
   /* Each thing in one place only. History is the strip below, weight is in
      the chart above, settings are the gear in the header. */
   const T=[
-    ['crew','Друзі',acc?(PULSE.unread?'Нових повідомлень: '+PULSE.unread:PULSE.requests?'Запитів у друзі: '+PULSE.requests:PULSE.invites?'Запрошень: '+PULSE.invites:'Стрічка й повідомлення'):'Увійти поштою',acc?"go('crew')":'authSheet()',acc?PULSE.requests+PULSE.unread+PULSE.invites:0],
+    /* Friends is the card above the tiles (Ivan, 22 Dec, variant 2; ui/more-friends.js) */
     /* The screen that holds sleep, HRV, resting heart rate, Body Battery,
        readiness and everything that is not a lifting session. It existed,
        it was routed, and nothing in the app led to it: Ivan imported a
@@ -56,12 +56,13 @@ function viewMe(){
     ['trendUp','Мої межі',lp?t('learn.props',{n:lp}):t('learn.tile'),"go('learn')",lp]
     /* import and data is the row «Імпорт і експорт» of More · Data below (Ivan, 11 Dec; ia.md 7 №3) */
   ].filter(Boolean);
-  h+='<div class="metiles">'+T.map(([ic,t,sub,fn,n])=>'<button class="metile" onclick="'+fn+'">'+
+  h+='<div class="metiles'+(T.length===3?' three':'')+'">'+T.map(([ic,t,sub,fn,n])=>'<button class="metile" onclick="'+fn+'">'+
     '<span class="metic">'+(ic.charAt(0)==='<'?ic:icon(ic,20))+'</span>'+badge(n||0)+'<b>'+esc(tr(t))+'</b><span>'+esc(tr(sub))+'</span></button>').join('')+'</div>';
   h+=ndDataGroup();          // Connections + Import and export, one group (ui/screen-connect.js)
   return h;
 }
-/* More · «Needs you»: what the More tab's badge is made of, one row each, so the number on the tab
+/* A friend request the Friends card already shows with its Accept is not repeated here (frShowsAsks).
+   More · «Needs you»: what the More tab's badge is made of, one row each, so the number on the tab
    has a place on the screen that says what it is (Ivan, 20 Dec, variant A). The rows are the More
    tab's list from tabNeeds (ui/pulse-ui.js), the same list its badge adds up; nothing waiting, no
    section. The measurement check-in is Health's (its card there), never More's (Ivan, 20 Dec:
@@ -69,7 +70,7 @@ function viewMe(){
 const ME_NEED={friends:['userPlus','profile.req','profile.reqN',"setCrew('friends');go('crew')"],chats:['comment','profile.msg','profile.msgN',"setCrew('chats');go('crew')"],
   invites:['calendar','profile.inv','profile.invN',"setCrew('invites');go('crew')"],learn:['trendUp','profile.learn','learn.props',"go('learn')"]};
 function meNeeds(){
-  const rows=tabNeeds('me').filter(function(x){return ME_NEED[x.k]}).map(function(x){
+  const rows=tabNeeds('me').filter(function(x){return ME_NEED[x.k]&&!(x.k==='friends'&&frShowsAsks())}).map(function(x){
     const d=ME_NEED[x.k];
     return uiRow({pic:uiPic(d[0]),raw:true,label:esc(t(d[1])),onclick:d[3],cls:'k-wrapv',
       attr:'data-need="'+x.k+'" aria-label="'+esc(t(d[2],{n:x.n}))+'"',end:badge(x.n),chev:true});
@@ -245,7 +246,7 @@ function setFoodModeS(v){
 function setCCS(v){ST.settings.cycleCarbs=v==='on';save();setSheet();render()}
 function setWellS(v){setAskWellbeing(v==='1');setSheet();render()}
 function profileSheet(){setSheet()}
-function setGoalS(g){setGoal(g);setSheet()}
+function setGoalS(g){if(ageCutAsk(g,function(){setGoalS(g)}))return;setGoal(g);setSheet()}
 function setThemeS(t){setTheme(t);appSheet()}
 function setLangS(l){setLang(l);appSheet()}
 /* Notifications, laid out the way iOS lays out an app's own: one switch that
@@ -361,7 +362,7 @@ function settingsCard(){
     '<div class="setrow2"><span>Одиниці</span><div class="seg"><button aria-pressed="true">кг</button>'+
     '<button disabled style="opacity:.45">фунти — пізніше</button></div></div></div>';
 }
-function setGoal(g){switchGoal(g);render()}
+function setGoal(g){if(ageCutAsk(g,function(){setGoal(g)}))return;switchGoal(g);render()}
 function setWaterS(v){setWaterOn(v==='1');setSheet();render()}
 function setCycleS(v){setCycle(v==='1');setSheet();render()}
 function setTheme(t){ST.settings.theme=t;save();applyTheme();render()}
@@ -447,7 +448,7 @@ function bdayPick(v){
 }
 function bdaySave(){
   const v=window.__bd; window.__bd=null; if(!v)return;
-  ST.profile.born=+v.slice(0,4); ST.profile.bday=v; save();
+  ST.profile.born=+v.slice(0,4); ST.profile.bday=v; phaseAgeCheck(); save();
   if(typeof ageSync==='function')ageSync();          // the account's age record follows (data/age.js)
   toast(tr('Дату народження збережено'));idSheet();render();
 }
@@ -503,8 +504,6 @@ function viewSetId(keep){
     '<div id="avamod" aria-live="polite">'+(typeof avaModLine==='function'?avaModLine():'')+'</div>'+
     meIdentity(keep)+
     '<button class="btn block primary holds" id="p_save" style="margin-top:12px" hidden onclick="saveProfile()">'+esc(tr('Зберегти зміни'))+'</button>'+
-    /* The owner's admin panel: drawn only after the server said this account is the owner (ui/screen-admin.js). */
-    (typeof adminRow==='function'?adminRow():'')+
     (signedIn()?'<button class="btn block ghost danger" style="margin-top:12px" onclick="signOutAsk()">'+esc(tr('Вийти з акаунта'))+'</button>'+
       /* Deleting the account sits right under signing out, the one place for both (Ivan, 21 Dec), where
          App Store review and a person both look for it: Settings → Profile (ui/screen-erase.js). */

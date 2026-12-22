@@ -92,7 +92,7 @@ function obYou(){
     '<button class="btn block primary" style="margin-top:16px" onclick="obSet(\'you\')">Далі</button>';
 }
 function obSex(v){ST.profile.sex=(v==='m'||v==='f')?v:'';save();render()}
-function obBorn(v){const y=+v;ST.profile.born=(y>=1920&&y<=2020)?y:null;save()}
+function obBorn(v){const y=+v;ST.profile.born=(y>=1920&&y<=2020)?y:null;phaseAgeCheck();save()}
 
 /* Step 3 — progress made elsewhere. Only Hevy is real; Strava and Garmin are
    named as not built, never offered as if they worked. */
@@ -538,7 +538,7 @@ function viewProgram(p){
     '<p class="tiny muted" style="margin:0 0 4px">'+
     (focus?'Обрана зона стартує між MEV і MAV, решта — на підтримці.':'Старт між MEV і MAV: є куди рости.')+
     (fc.rows.some(r=>MUS[r.k].prov)?' * Для шиї орієнтирів RP немає — це обережна стеля.':'')+'</p>'+
-    volChart(Object.fromEntries(fc.rows.map(r=>[r.k,r.start])),{},fc.rows.slice().sort((a,b)=>(F.indexOf(b.k)>=0)-(F.indexOf(a.k)>=0)).map(r=>r.k))+
+    volChart(Object.fromEntries(fc.rows.map(r=>[r.k,r.start])),{},fc.rows.slice().sort((a,b)=>(F.indexOf(b.k)>=0)-(F.indexOf(a.k)>=0)).map(r=>r.k),{all:Object.fromEntries(fc.rows.map(r=>[r.k,r.sets]))})+
     '<p class="tiny muted" style="margin:8px 0 0">Частота: '+fc.rows.map(r=>mn(r.k)+' '+fq[r.k]+'×').join(' · ')+'</p></div>';
 
   /* The program is the "what". Taking it leads to the "how": a mesocycle of
