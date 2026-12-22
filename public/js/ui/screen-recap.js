@@ -306,10 +306,10 @@ function recapUndoTap(ym){
 /* ---------- Statistics: the card and the row ---------- */
 function recapEntry(){
   const ym=recapDue(), any=recapMonths().length>0;
-  return(ym?'<div class="card wkopen rcopen"><button type="button" class="rcgo" onclick="recapOpen(\''+ym+'\')">'+icon('calendar',20)+
+  return(ym?'<div class="card wkopen rcrow rcopen"><button type="button" class="rcgo" onclick="recapOpen(\''+ym+'\')">'+icon('calendar',20)+
       '<span class="grow"><b>'+esc(t('recap.card',{m:recapLow(ym)}))+'</b><small>'+esc(t('recap.cardSub'))+'</small></span></button>'+
       '<button type="button" class="rchide" aria-label="'+uiAttr(esc(t('recap.cardClose')))+'" onclick="recapHide(\''+ym+'\')">'+icon('close',18)+'</button></div>':'')+
-    (any?'<button type="button" class="card wkopen" onclick="go(\'recapList\')">'+icon('calendar',20)+'<span class="grow"><b>'+esc(t('recap.all'))+'</b><small>'+esc(t('recap.allSub'))+'</small></span>'+icon('fwd',16)+'</button>':'');
+    (any?'<button type="button" class="card wkopen rcrow" onclick="go(\'recapList\')">'+icon('calendar',20)+'<span class="grow"><b>'+esc(t('recap.all'))+'</b><small>'+esc(t('recap.allSub'))+'</small></span>'+icon('fwd',16)+'</button>':'');
 }
 function recapHide(ym){recapClose(ym);render()}
 

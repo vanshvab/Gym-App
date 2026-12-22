@@ -3366,6 +3366,8 @@ nav.tabbar.tsc-on button.tsc-held{transform:scale(1.06)}
 .wkopen{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;text-align:left;margin-bottom:6px}
 .wkopen b{display:block}
 .wkopen small{display:block;color:var(--fg-3);font-size:var(--fs-sm)}
+/* whole pixels: a row half a pixel tall moves every card under it off the pixel grid, and its text and bars blur */
+.rcrow b{line-height:22px}.rcrow small{line-height:20px}
 .rcopen{padding:0!important;gap:0}
 .rcgo{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:64px;padding:var(--sp-3) 0 var(--sp-3) var(--sp-5);text-align:left}
 .rchide{flex:none;width:48px;height:64px;display:grid;place-items:center;color:var(--fg-2)}
