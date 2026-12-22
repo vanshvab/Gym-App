@@ -40,6 +40,10 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))
 const SNOW=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'))
   .acts.filter(a=>a.type==='snowboard'||a.type==='ski');
 const CONTROLS=[
+  {name:'the first run\'s place, program, days, minutes and its two ticks (22 Dec, Ivan\'s A2)',
+   do:"fsPlaceSet('home');fsStep('bw3',5);fsTime(45);fsFlip('meso');fsFlip('myo')",
+   read:"({p:fsPlace(),id:fsCur(),n:fsPer('bw3'),m:fsMin(),meso:fsMeso(),myo:fsMyo()})",
+   also:x=>is(x,{p:'home',id:'bw3',n:5,m:45,meso:false,myo:true},'the getters did not read the stored choices')},
   {name:'the weight, put off in the check-in (Ivan, 22 Dec: every item can be skipped)',
    do:"ST.profile.bw=[];go('checkin');document.querySelector('[data-ck=\"weight\"] .k-btn.ghost').click()",
    read:"({v:ST.settings.ckSkipW,due:ckItems()[0].due,skipped:ckItems()[0].skipped})",

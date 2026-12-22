@@ -117,6 +117,18 @@ and all. The figures here name every muscle the designer drew, they go into
 the HTML with the rest of the screen rather than hydrating a frame late, and
 nothing in them paints black and has to be repainted afterwards.
 
+The photographic mannequin (`public/img/body/man.webp`, `woman.webp`, front and back of each) and the muscle contours
+over it (`public/js/data/body-plate.js`) are ours too. The two figures were generated with Recraft on 22 Dec 2026 on a
+paid plan that was active before the first of them was generated; Recraft's terms give a paid plan's images to its
+user, commercial use included (https://www.recraft.ai/docs/plans-and-billing/commercial-rights-ownership-and-copyright); no photograph of a real
+person was used. They were cut out, resized and toned.
+
+## The food goal pictures (`public/img/goal`)
+
+Six pictures of the same two mannequins, `<goal>-m.webp` and `<goal>-f.webp` for bulk, cut and recomposition. Made
+with Recraft on 22 Dec 2026 on the same paid plan, from our own mannequin as the only reference; no real person, brand
+or third-party picture was used. Each file says inside (XMP) that it is AI-generated.
+
 ## Lucide
 
 The line icons in `public/js/ui/icons.js` are Lucide, inlined as SVG.
