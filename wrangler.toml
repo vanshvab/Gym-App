@@ -28,6 +28,13 @@ binding = "DB"
 database_name = "overhuman"
 database_id = "3062fcac-8301-4d62-8832-b83cd15e5d53"
 
+# The maps of Routes (worker/map.js): one R2 bucket with what scripts/maps/ makes. Off until the
+# bucket exists: a binding to a bucket that is not there stops the deploy. Steps, in this order:
+# docs/team/specs/run-hike-routes.md, "The bucket". The same block for the live site stands below.
+# [[r2_buckets]]
+# binding = "MAPS"
+# bucket_name = "overhuman-maps"
+
 [vars]
 # Not a secret: it travels in the authorization URL in every browser that
 # signs in. GOOGLE_CLIENT_SECRET is a secret and is set with
@@ -177,6 +184,10 @@ run_worker_first = ["/api/*", "/login", "/login/*", "/mcp", "/oauth/*", "/.well-
 binding = "DB"
 database_name = "overhuman"
 database_id = "b5d4c7bb-f0e7-4c1b-b614-1750d4afdd47"
+
+# [[env.legacy.r2_buckets]]
+# binding = "MAPS"
+# bucket_name = "overhuman-maps"
 
 # A named environment does NOT inherit the top-level [vars]: wrangler
 # replaces the block wholesale, so anything missing here is missing from the

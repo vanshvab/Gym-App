@@ -403,3 +403,27 @@ The test pictures `test/fixtures/fitness-shirtless-body-up.jpg` and
 `test/fixtures/fitness-lower-back-curl.jpg` are `exercises/Body-Up/0.jpg` and
 `exercises/Lower_Back_Curl/0.jpg` of free-exercise-db at the pinned commit
 above (public domain, the Unlicense).
+
+## MapLibre GL JS and PMTiles — the moving map
+
+`public/js/vendor/maplibre-6.23.1/` is the browser build of the npm package `maplibre-gl` 6.23.1 (`maplibre-gl.mjs`, its
+worker and its style sheet), unmodified. BSD-3-Clause; the full notice, with those of the code it includes, is
+`public/js/vendor/maplibre-6.23.1/LICENSE`. `public/js/vendor/pmtiles-4.5.0.js` is `dist/pmtiles.js` of `pmtiles` 4.5.0,
+BSD-3-Clause, Copyright 2021 Protomaps LLC. Both are fetched only when a map is first opened.
+
+## Map, terrain and routes (served from our bucket, made by `scripts/maps/`)
+
+Every map carries "© OpenStreetMap contributors, Overture, Kartverket"; a tap opens the full list (`ui/map-view.js`, `mapBy`).
+Licences read on 22 Dec 2026 unless said otherwise.
+
+| Data | Licence | Credit |
+|---|---|---|
+| Overture Maps, themes base, transportation, divisions | ODbL 1.0; land cover from ESA WorldCover CC BY 4.0 | © OpenStreetMap contributors, Overture Maps Foundation |
+| Overture Maps, theme places (names of huts) | CDLA-Permissive 2.0, Apache 2.0 or CC0, by the row's source; only rows' names and points are used | Overture Maps Foundation |
+| OpenStreetMap route relations | ODbL 1.0. The route files made from them (`routes/osm/`) are offered under the ODbL too and can be downloaded where the app reads them; Kartverket's stand in files of their own | © OpenStreetMap contributors |
+| Kartverket, Tur- og friluftsruter | CC BY 4.0 (catalogue entry d1422d17-6d95-4ef1-96ab-8af31744dd63 at kartkatalog.geonorge.no) | © Kartverket |
+| Terrain Tiles (Tilezen, AWS Open Data); in Norway from Kartverket's heights | sources and credits listed by the project (tilezen/joerd, `docs/attribution.md`) | © Kartverket; Mapzen Terrain Tiles |
+| Natural Earth 1:10m land, as the npm package `world-atlas` | public domain; the package ISC | – |
+| GeoNames, names and links to Wikipedia | CC BY 4.0 | GeoNames |
+
+`test/fixtures/maps/` is a small piece of the same files around Besseggen, under the same licences.

@@ -4,6 +4,7 @@
    inbox). Signing in needs the code posted from that page or typed into the
    app — an action no scanner takes. */
 
+import { mapFile } from './map.js';
 import { researchPut, researchDrop, researchGet } from './research.js';
 import { notify, saveSub, dropSub, vapidPublic, saveReminder, runReminders, saveSupps, runSupps, L, saveLang, setRest, clearRest, saveSettings, savePlan, runPlans, runInviteSoon } from './push.js';
 export { RestTimer } from './push.js';
@@ -1485,6 +1486,8 @@ const ROUTES = checkRoutes([
      agreed values are about products, not people, so reading them needs no
      account, as the USDA search does not; contributing needs one, and the
      owner alone rolls a value back by hand. --- */
+  /* public: the map's own files, open data and the same for everyone (worker/map.js) */
+  { method: 'GET', path: /^map\/((?:[a-z0-9][a-z0-9_-]{0,40}\/){0,2}-?[a-z0-9][a-z0-9_-]{0,60}\.(pmtiles|json))$/i, auth: 'public', handler: async ({ env, req, m }) => mapFile(env, req, m) },
   { method: 'GET', path: 'food/fix', auth: 'public', rate: 'usda', handler: async ({ env, url }) => foodFixGet(env, url) },
   { method: 'POST', path: 'food/fix', auth: 'user', handler: async ({ env, body, me }) => foodFixSubmit(env, me, body, FOODFIX_DEP) },
   { method: 'POST', path: 'food/fix/rollback', auth: 'user', handler: async ({ env, body, me }) => isOwner(env, me) ? foodFixRollback(env, body) : fail('foodfix.owner', 403) },

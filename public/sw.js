@@ -2,6 +2,10 @@
    Network-first for the page so a new deploy lands immediately;
    cache is the fallback when the gym has no signal. */
 const CACHE = 'overhuman-v492';
+/* The map's library (1.9 MB before compression, fetched the first time a map is opened) lives in a cache of its own that a
+   new version of the app does not empty: its files never change under one name (js/vendor/maplibre-<version>). A new
+   version of the library is a new name here too. */
+const MAPLIB = 'overhuman-maplib-6.23.1';
 const SHELL = [
   './',
   './index.html',
@@ -235,10 +239,11 @@ self.addEventListener('message', e => {
   if (e.data === 'version' && e.source) e.source.postMessage({ version: CACHE });
 });
 
+const isMapLib = p => p.startsWith('/js/vendor/maplibre-') || p.startsWith('/js/vendor/pmtiles-');
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== MAPLIB).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -263,6 +268,13 @@ self.addEventListener('fetch', e => {
   // Neither does anything that depends on who is signed in.
   if (url.pathname.startsWith('/api/') || url.pathname === '/login') return;
 
+  if (isMapLib(url.pathname)) {
+    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(MAPLIB).then(store => store.put(req, copy)).catch(() => {}); }
+      return res;
+    })));
+    return;
+  }
   /* Equipment icons, the sports' and the gyms' pictures and the body figures never change
      under the same name: cache first, so a list of thirty thumbnails costs
      nothing after the first look. */
