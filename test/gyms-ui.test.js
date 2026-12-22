@@ -114,6 +114,16 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       await p.click('.gy-link .swrow');await wait(150);is(await ev(()=>document.querySelectorAll('.gy-it.no').length),12);
       await p.click('.gy-link .swrow');await wait(150);is(await ev(()=>document.querySelectorAll('.gy-it.no').length),2);
     });
+    /* Ivan's recording, 22 Dec: «Лагає, стрибає, дьоргається. Не смуз» */
+    await t('a tap in the list keeps every picture and the place on the page; the tile under the finger does not shrink',async()=>{
+      await reset();await ev(()=>go('gymCat',{id:'main',cat:'legs'}));await wait(200);
+      is(await ev(()=>{scrollTo(0,260);const im=[...document.querySelectorAll('.gy-it img')],y=scrollY;
+        document.querySelectorAll('.gy-it')[5].click();const b=[...document.querySelectorAll('.gy-it img')];
+        return[y>200,scrollY===y,b.length===im.length&&b.every((x,i)=>x===im[i]),document.querySelectorAll('.gy-it.no').length,document.querySelectorAll('.gy-it')[5].getAttribute('aria-pressed')]}),[true,true,true,1,'true']);
+      const box=await ev(()=>{scrollTo(0,0);const r=document.querySelector('.gy-it').getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2,r.width]});
+      await p.mouse.move(box[0],box[1]);await p.mouse.down();await wait(200);
+      const w=await ev(()=>document.querySelector('.gy-it').getBoundingClientRect().width);await p.mouse.up();is(w,box[2]);
+    });
     await t('the marks and the class pills of «Зал і стан» agree',async()=>{
       await reset();await ev(()=>gymMark('main',GYM_CLASS.barbell,true));
       const pills=()=>ev(()=>{gymSheet();return[...document.querySelectorAll('#scrim .gp.off')].map(x=>x.textContent)});

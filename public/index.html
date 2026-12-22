@@ -1949,7 +1949,8 @@ body.search-open nav.tabbar{display:none}
    «чого ти використовуєш… іконки, якщо в нас гарні є»). One large number, one mannequin whole from head to soles, the days
    as plain dates with a flat mark, and the sports under them to choose from. Black, white, greys and ONE colour at a time:
    --sc, the hue of the sport shown (ui/sport-hue.js). No fills, no outlines, no gradients. It stands on the page itself. */
-.tile.act{--mk:#C9C9D0;--off:#2C2C31;--act-t:#17171A;--act-t2:#1D1D21;--act-lift:1.35;background:none;padding:var(--sp-2) 0 0;gap:0}
+.sorepick .k-chip{border-radius:var(--r-sm)}
+.tile.act{--mk:#C9C9D0;--off:#2C2C31;--act-t:#17171A;--act-t2:#1D1D21;--act-lift:1.35;background:none;padding:var(--sp-2) 0 0;gap:0;min-height:675px}   /* the same height for every period: what is under it never moves */
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .tile.act{--mk:#85858E;--off:#D3D3D9;--act-t:var(--pic-tile);--act-t2:var(--pic-tile);--act-lift:1}}
 :root[data-theme="light"] .tile.act{--mk:#85858E;--off:#D3D3D9;--act-t:var(--pic-tile);--act-t2:var(--pic-tile);--act-lift:1}
 .act>*{width:100%}
@@ -1959,35 +1960,34 @@ body.search-open nav.tabbar{display:none}
 .actper .nav{margin-left:auto;display:flex;margin-right:-11px}
 .actper .nav button{width:44px;height:44px;display:grid;place-items:center;color:var(--fg)}
 .actper .nav button:disabled{opacity:.28}
-.acthero{position:relative;height:372px;container-type:inline-size}
-.actfig{position:absolute;right:0;top:10px;width:min(60cqw,300px);height:350px;pointer-events:none}
+.acthero{position:relative;height:208px;container-type:inline-size}
+.actfig{position:absolute;right:0;top:0;width:min(50cqw,220px);height:208px;pointer-events:none}
 .actfig img{width:100%;height:100%;object-fit:contain;object-position:100% 100%;display:block}
-.actfig.tl{top:auto;bottom:12px;width:min(56cqw,200px);height:auto;aspect-ratio:1;border-radius:28px;overflow:hidden;background:var(--act-t2)}
+.actfig.tl{top:auto;bottom:0;width:min(48cqw,190px);height:auto;aspect-ratio:1;border-radius:28px;overflow:hidden;background:var(--act-t2)}
 .actfig .noimg{position:absolute;right:0;bottom:0;width:120px;height:120px}
 .actfig .noimg .k-ic{width:100%;height:100%;border-radius:24px} .actfig .noimg .k-ic>svg{width:56px;height:56px}
-.actbig{padding:0;position:absolute;z-index:1;left:0;top:14px;text-align:left;color:var(--fg)}
-.actbig b{display:block;font:800 min(35cqw,150px)/1 var(--font-brand);letter-spacing:-.045em;margin-left:-2px}
-.actbig.n2.w b{font-size:min(31cqw,132px)} .actbig.n1 b{font-size:min(39cqw,160px)} .actbig.n3 b{font-size:min(24cqw,110px)} .actbig.n3.w b{font-size:min(20.5cqw,92px)}
-.actbig span{display:block;max-width:44cqw;margin-top:8px;font-size:17px;line-height:23px;font-weight:500;color:var(--fg-2)}
+.actbig{padding:0;position:absolute;z-index:1;left:0;top:2px;text-align:left;color:var(--fg)}
+.actbig b{display:block;font:800 min(24cqw,96px)/1 var(--font-brand);letter-spacing:-.045em;margin-left:-2px}
+.actbig span{display:block;max-width:52cqw;margin-top:6px;font-size:15px;line-height:19px;font-weight:500;color:var(--fg-2)}
 .actbig span strong{display:block;color:var(--fg);font-weight:700}
-.actstk{position:absolute;z-index:1;left:0;bottom:4px;font-size:17px;line-height:23px;font-weight:500;color:var(--fg-2)}
-.actstk b{display:block;font:800 34px/38px var(--font-brand);letter-spacing:-.03em;color:var(--fg)}
+.actstk{position:absolute;z-index:1;left:0;bottom:0;display:flex;align-items:baseline;gap:6px;font-size:15px;line-height:20px;font-weight:500;color:var(--fg-2)}
+.actstk b{display:block;font:800 20px/24px var(--font-brand);letter-spacing:-.03em;color:var(--fg)}
 .actstk span{white-space:nowrap}
 .actstk .k-info{margin:-11px -14px -11px -8px}
-.actcal{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px;margin-top:var(--sp-3)}
-.actcal .wd{font-size:12px;font-weight:600;color:var(--fg-3);text-align:center;height:24px}
+.actcal{display:grid;grid-template-columns:repeat(7,1fr);margin-top:var(--sp-3);height:286px;align-content:start}
+.actcal .wd{font-size:12px;font-weight:600;color:var(--fg-3);text-align:center;height:22px}
 .actcal .day{height:44px;padding-top:7px;text-align:center;font-size:17px;line-height:20px;font-weight:500;color:var(--fg-3);font-variant-numeric:tabular-nums}
 .actcal .day.on{color:var(--fg);font-weight:700}
 .actcal .day.fut{color:var(--ph)}
 .actcal .day.today em{background:var(--fg);color:var(--bg);border-radius:7px;padding:2px 5px;font-weight:700}
 .actcal em{font-style:normal}
-.actcal .m{display:flex;gap:3px;justify-content:center;margin-top:5px}
+.actcal .m{display:flex;gap:3px;justify-content:center;margin-top:3px}
 .actcal .m i{width:14px;height:4px;border-radius:2px;background:var(--mk)} .actcal .m i+i,.actcal .m i:has(+i){width:9px}
 .act .m i.s,.act .bar i.s{background:var(--sc)}
 /* A week, thirteen weeks and a year: thin flat columns, the sport shown below, the others above it in grey. */
-.actcols{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin-top:var(--sp-3)}
+.actcols{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin-top:var(--sp-3);height:286px;align-content:end}
 .actcols>*{display:block;min-width:0;padding:0;text-align:center;color:var(--fg)}
-.actcols .bar{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:196px}
+.actcols .bar{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:214px}
 .actcols .bar b{font:800 16px/1 var(--font-brand);letter-spacing:-.04em;margin-bottom:5px}
 .actcols.many .bar b{font-size:13px}
 .actcols .bar i{width:10px;min-height:4px;border-radius:3px;background:var(--mk)}
@@ -2001,20 +2001,20 @@ body.search-open nav.tabbar{display:none}
 .actcols .now small{color:var(--fg)}
 .actcols.wk13 small{width:0;overflow:visible}
 /* The sports: how many days each was; a tap shows only its days. Slides sideways when there are many (HSCROLL). */
-.actstrip{display:flex;gap:8px;margin-top:22px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none}
+.actstrip{display:flex;gap:8px;margin-top:var(--sp-3);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none}
 .actstrip::-webkit-scrollbar{display:none}
-.actstrip>button{flex:none;width:64px;padding:0 0 4px;text-align:center;color:var(--fg-3)}
+.actstrip>button{flex:none;width:60px;padding:0 0 4px;text-align:center;color:var(--fg-3)}
 .actstrip.five{justify-content:space-between;gap:0}
-.actstrip .p{display:block;position:relative;height:64px;border-radius:16px;overflow:hidden;background:var(--act-t)}
+.actstrip .p{display:block;position:relative;width:48px;height:48px;margin:0 auto;border-radius:14px;overflow:hidden;background:var(--act-t)}
 .actstrip .p .k-ic{position:absolute!important;inset:0;width:100%!important;height:100%!important;border-radius:0!important;background:var(--act-t2)!important}
 .actstrip .p .sp-img{filter:grayscale(1) brightness(var(--act-lift))}
 .actstrip [aria-pressed="true"] .p:not(.all) .sp-img{filter:brightness(var(--act-lift))}
 .actstrip .p.all{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:5px}
 .actstrip .p.all .k-ic{position:relative!important;aspect-ratio:1;border-radius:6px!important;height:auto!important}
 .actstrip .p.all.o1{grid-template-columns:1fr;padding:12px}
-.actstrip b{display:block;font:800 20px/1 var(--font-brand);letter-spacing:-.03em;margin-top:9px;color:var(--fg-2)}
+.actstrip b{display:block;font:800 20px/1 var(--font-brand);letter-spacing:-.03em;margin-top:6px;color:var(--fg-2)}
 .actstrip .nm{display:block;font-size:13px;line-height:18px;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.actstrip u{display:block;width:22px;height:4px;border-radius:2px;margin:6px auto 0}
+.actstrip u{display:block;width:22px;height:4px;border-radius:2px;margin:3px auto 0}
 .actstrip [aria-pressed="true"],.actstrip [aria-pressed="true"] b{color:var(--fg)}
 .actstrip [aria-pressed="true"] u{background:var(--sc)}
 .iconbtn.del{width:36px;height:36px;flex:0 0 auto;color:var(--fg-2)}
@@ -5888,6 +5888,8 @@ html:has(#view .gy) nav.tabbar{display:none}
 .gy-ownbox:has(img[hidden]){display:none}
 .gy-ownbox .gy-gear{top:6px;right:6px;width:44px;height:44px;border-radius:14px}
 /* what is missing */
+/* A finger put down to scroll is not a tap: the tile under it stays still (Ivan's recording, 22 Dec: «дьоргається»). */
+.gy-tile:active,.gy-it:active{transform:none;opacity:1}
 .gy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3)}
 .gy-tile,.gy-it{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:var(--sp-3) 10px 14px;border-radius:26px;background:var(--tile);color:var(--fg);text-align:center;font-size:var(--fs-md);line-height:1.2}
 .gy .stpic,.gy .stpic img{width:104px;height:104px;margin:0;background:none;object-fit:contain}

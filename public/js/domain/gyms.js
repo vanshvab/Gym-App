@@ -27,7 +27,7 @@ const GYM_CATS=[
     ['row',['rowtriangle','rowmedium']],
     ['biceps',['shortbar','ezcable']],
     ['triceps',['triceprope','vbar','pressbar','tricepstrap']],
-    ['one',['singlehandle','handlepair','steelhandle','thickhandle','onerope','ballgrips']],
+    ['one',['singlehandle','handlepair','onerope','ballgrips']],
     ['core',['corebar','hipbelt','wristcuffs','anklestrap','footstrap']]]],
   ['hang',['pullbar','doorbar','dipbars','rings','trx','parallettes','push']],
   ['bands',['bands','minibands']],
@@ -43,7 +43,7 @@ const GYM_GEAR=[].concat.apply([],GYM_CATS.filter(c=>c.id!=='home').map(c=>c.ite
    not there has none of its parts, until they mark them one by one. */
 const GYM_PART={plate:'barbell',minibands:'bands',jumprope:'medball',battleropes:'medball',sliders:'ball',step:'box',wristroller:'grip',
   latwide:'cable',latstraight:'cable',latneutral:'cable',latmulti:'cable',rowtriangle:'cable',rowmedium:'cable',shortbar:'cable',ezcable:'cable',
-  triceprope:'cable',vbar:'cable',pressbar:'cable',tricepstrap:'cable',singlehandle:'cable',handlepair:'cable',steelhandle:'cable',thickhandle:'cable',
+  triceprope:'cable',vbar:'cable',pressbar:'cable',tricepstrap:'cable',singlehandle:'cable',handlepair:'cable',
   onerope:'cable',ballgrips:'cable',corebar:'cable',hipbelt:'cable',wristcuffs:'cable',anklestrap:'cable',footstrap:'cable'};
 /* Named anew (strings/gyms.js, gyms.item.*): the household things, the parts above, and stations whose own name says two
    things at once. The rest keep the station's name. */

@@ -34,7 +34,7 @@ const STREAK=(offs,moveOffs)=>{
 (async()=>{
   const P=await boot({lang:'en',seed:'lifter',page:{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2}});
   try{
-    await P.screen("NAV=[];TAB='train'",'#view');
+    await P.screen("viewSet('stats.scope','gym');NAV=[];TAB='prog'",'.tile.act');
     const run=(o,m)=>P.page.evaluate(`(${STREAK.toString()})(${JSON.stringify(o)},${JSON.stringify(m||[])})`);
     await t('this week empty, last two trained: streak 2',async()=>{const v=await run([1,2]);ok(v===2,'got '+v)});
     await t('trained this week, none last week: streak 1',async()=>{const v=await run([0]);ok(v===1,'got '+v)});
@@ -73,7 +73,7 @@ const STREAK=(offs,moveOffs)=>{
     };
     const Q=await boot({lang:'en',seed:'lifter',clock:'2026-12-22T15:00:00',page:{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2}});
     try{
-      const p=Q.page; await Q.screen("NAV=[];TAB='train'",'#view'); await p.evaluate(`(${FIX.toString()})()`);
+      const p=Q.page; await Q.screen("viewSet('stats.scope','gym');NAV=[];TAB='prog'",'.tile.act'); await p.evaluate(`(${FIX.toString()})()`);
       const show=(r,k,off)=>p.evaluate(([r,k,off])=>{viewSet('act.range',r);viewSet('act.sport',k||'all');ACTOFF=off||0;render()},[r,k,off]);
       const read=()=>p.evaluate(()=>{const c=document.querySelector('.tile.act'),x=s=>{const e=c.querySelector(s);return e&&e.textContent};
         return{n:x('.actbig b'),words:x('.actbig strong'),fig:(c.querySelector('.actfig img')||{getAttribute:()=>null}).getAttribute('src'),
@@ -102,6 +102,28 @@ const STREAK=(offs,moveOffs)=>{
         await p.evaluate(()=>document.querySelector('.actper .nav button').click()); r=await read();
         ok(r.n==='0'&&/2025/.test(await p.evaluate(()=>document.querySelector('.actbig').textContent)),'last year '+JSON.stringify(r));
       });
+      /* Ivan's recording, 22 Dec: «Жахливо лагає, стрибає, не влазить в один екран». Each arrow redrew the whole page, and Safari
+         scrolled it 52 px back when the switch left the page for the app bar. Safari's step is played here by hand. */
+      await t('another month draws the card alone: the page is not redrawn, its place and the card\'s height stay',async()=>{
+        await show('m'); await p.evaluate(()=>scrollTo(0,document.querySelector('.tile.act').getBoundingClientRect().top+scrollY-120));
+        const r=await p.evaluate(()=>{const c=()=>{const b=document.querySelector('.tile.act').getBoundingClientRect();return[Math.round(b.top),Math.round(b.height)]};
+          let n=0;const o=window.render;window.render=()=>{n++;o()};const was=c(),y=scrollY,all=[];
+          for(const b of ['.nav button','.nav button','button:nth-child(1)','button:nth-child(3)','button:nth-child(4)','button:nth-child(2)']){document.querySelector('.actper '+b).click();all.push(c())}
+          window.render=o;return{n,moved:scrollY-y,y,same:all.every(x=>x+''===was+'')&&all.length===6,all,was}});
+        ok(r.y>100&&r.n===0&&r.moved===0&&r.same,JSON.stringify(r));
+      });
+      await t('a redraw of a tab keeps the page where it is, also when the browser scrolls it as the switch leaves the page',async()=>{
+        const r=await p.evaluate(()=>{const o=window.segDock,y=scrollY;window.segDock=()=>{o();scrollBy(0,-52)};render();window.segDock=o;return[y,scrollY]});
+        ok(r[0]>100&&r[0]===r[1],r.join(' → '));
+      });
+      await t('the whole card fits between the bars of an iPhone 13, on Statistics and not on Sport',async()=>{
+        await show('m'); const r=await p.evaluate(()=>{const b=q=>document.querySelector(q).getBoundingClientRect();
+          return[b('.tile.act').height,b('nav.tabbar').top-b('.appbar').bottom]});
+        ok(r[0]<=r[1],'the card '+r[0]+', the room '+r[1]);
+        await p.evaluate(()=>{viewSet('stats.scope','all');render()}); ok(await p.evaluate(()=>!!document.querySelector('.tile.act')),'not in Overall');
+        await p.evaluate(()=>{TAB='train';render()}); ok(await p.evaluate(()=>!document.querySelector('.tile.act')),'still on Sport');
+        await p.evaluate(()=>{viewSet('stats.scope','gym');TAB='prog';render()});
+      });
       await t('a tap on a month of the year opens that month',async()=>{
         await show('y'); await p.evaluate(()=>document.querySelectorAll('.actcols button')[10].click());
         const r=await read(); ok(r.n==='1'&&r.marked==='30'&&/November/.test(await p.evaluate(()=>document.querySelector('.actbig').textContent)),JSON.stringify(r));
@@ -119,7 +141,7 @@ const STREAK=(offs,moveOffs)=>{
         await show('m'); await p.addStyleTag({content:'.actstrip{width:200px!important}'});
         const h=[];for(const k of ['all','run','swim'])h.push(await p.evaluate(async k=>{const s=document.getElementById('actstrip');s.scrollLeft=9999;const x=s.scrollLeft;if(!(x>50))return['the strip does not scroll'];setActSport(k);await new Promise(r=>setTimeout(r,600));
           return[document.querySelector('.tile.act').offsetHeight,document.querySelector('.acthero').offsetHeight,document.getElementById('actstrip').scrollLeft-x]},k));
-        ok(h.every(x=>x[0]===h[0][0]&&x[1]===372&&x[2]===0),JSON.stringify(h));
+        ok(h.every(x=>x[0]===h[0][0]&&x[1]===208&&x[2]===0),JSON.stringify(h));
       });
       await p.evaluate(()=>{ST.settings.theme='dark';applyTheme()});
       await t('one colour at a time, flat: no gradient, no outline, no shadow anywhere in the block',async()=>{

@@ -114,8 +114,6 @@ strings('gyms',{
   'item.tricepstrap': ['Strap','Стрічка'],
   'item.singlehandle': ['Single handle','Мʼяка ручка'],
   'item.handlepair': ['Pair of handles','Пара ручок'],
-  'item.steelhandle': ['Rotating handle','Поворотна ручка'],
-  'item.thickhandle': ['Thick handle','Товста ручка'],
   'item.onerope': ['One-hand rope','Канат на руку'],
   'item.ballgrips': ['Ball grips','Кулі для хвату'],
   'item.corebar': ['Rotation bar','Для поворотів'],

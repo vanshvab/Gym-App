@@ -37,7 +37,7 @@ const BODY_MAP='#8B5CF6';
       must(await pg.evaluate(()=>!document.documentElement.getAttribute('data-pal')),'Slate, the default palette (no data-pal)');
       must(await P.value("TABS[0].id==='health'"),'the one design\'s bar');
       const gym=async()=>{await pg.evaluate(()=>viewSet('sport.scope','gym'));
-        await P.screen("TAB='train';NAV=[];setActRange('m')",'.actcal .day.on[data-d="2026-12-07"]');await P.settled()};
+        await P.screen("viewSet('stats.scope','gym');TAB='prog';NAV=[];render();setActRange('m')",'.actcal .day.on[data-d="2026-12-07"]');await P.settled()};
       const day=()=>pg.evaluate(()=>{const c=(s,k)=>getComputedStyle(document.querySelector(s))[k], on='.actcal .day.on[data-d="2026-12-07"]';
         return{bg:c(on,'backgroundColor'),fg:c(on,'color'),mark:c(on+' .m i','backgroundColor'),card:c('.tile.act','backgroundColor'),
           page:c('body','backgroundColor'),quiet:c('.actcal .day:not(.on):not(.fut)','color')}});
@@ -51,7 +51,9 @@ const BODY_MAP='#8B5CF6';
         const pgc=nums(r.page), d=ratio(nums(r.fg),pgc), q=ratio(nums(r.quiet),pgc), m=ratio(nums(r.mark),pgc);
         if(d<4.5||q<4.5||m<3)throw new Error([d,q,m].map(x=>x.toFixed(2)).join(', '))});
       await t(`${th}: the Sport pill's name is the same violet`,async()=>{
-        eq(await pg.evaluate(()=>getComputedStyle(document.querySelector('#tabbar button[aria-current="page"] .tlbl')).color),rgb(GYM[th]),'pill name')});
+        await P.screen("TAB='train';NAV=[]",'.hero');await P.settled();
+        eq(await pg.evaluate(()=>getComputedStyle(document.querySelector('#tabbar button[aria-current="page"] .tlbl')).color),rgb(GYM[th]),'pill name');
+        await gym()});
       await t(`${th}: the year's columns are the same violet`,async()=>{
         await pg.evaluate(()=>setActRange('y'));await P.settled();
         eq(await pg.evaluate(()=>getComputedStyle(document.querySelector('.actcols .bar i.s')).backgroundColor),rgb(GYM[th]),'a column');

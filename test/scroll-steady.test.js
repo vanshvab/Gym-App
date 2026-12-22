@@ -19,11 +19,11 @@ const DEVICES=[['SE',375,667],['13',390,844],['Pro Max',430,932]];
 
 (async()=>{
   for(const [name,w,h] of DEVICES){
-    await t('Training scroll is steady on '+name,async()=>{
+    await t('Statistics scroll is steady on '+name,async()=>{
       const P=await boot({lang:'en',seed:'lifter',page:{viewport:{width:w,height:h},isMobile:true,hasTouch:true,deviceScaleFactor:2}});
       try{
         const pg=P.page;
-        await P.screen("NAV=[];TAB='train'",'#view');
+        await P.screen("viewSet('stats.scope','gym');NAV=[];TAB='prog'",'.tile.act');
         await pg.evaluate(()=>{ST.settings.actRange='q';save();render()});
         await pg.waitForTimeout(600);
         await pg.evaluate(()=>{const a=document.querySelector('.tile.act');a.scrollIntoView({block:'start'});
