@@ -4662,6 +4662,13 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 .st-foot{margin:0;padding:0 var(--sp-4);font-size:var(--fs-sm);line-height:1.35;color:var(--fg-2)}
 .k-value.st-ask{color:var(--warn)}
 .st-dim .k-label,.st-dim .k-value{color:var(--fg-3)}
+/* Priority muscles (ui/plan-prio-screen.js; Ivan, 22 Dec, variant 1): the row in the editor, the sets now → after. */
+.prio-in{margin-top:var(--sp-4)}
+.prio-n{flex:none;display:inline-flex;align-items:baseline;gap:var(--sp-2);color:var(--fg-3);font-variant-numeric:tabular-nums}
+.prio-n>i{font-style:normal}
+.prio-n>b{min-width:22px;text-align:right;font-weight:600;color:var(--fg-2)}
+.prio-n.on>b{color:var(--fg)}
+.k-sub.prio-p{font-size:var(--fs-sm);line-height:1.4;color:var(--fg-2)}
 /* Peak for a record (ui/plan-peak-screen.js; Ivan, 21 Dec: pictures 5-peaking-1/2, day headers 5-week-days «Стало»). */
 .pk-p{margin:0;line-height:1.4}
 .pk-chead{display:flex;align-items:center;gap:var(--sp-1)}
@@ -5370,6 +5377,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/onboard.js"></script>
 <script src="js/data/strings/peak.js"></script>
 <script src="js/data/strings/plans.js"></script>
+<script src="js/data/strings/prio.js"></script>
 <script src="js/data/strings/profile.js"></script>
 <script src="js/data/strings/prog.js"></script>
 <script src="js/data/strings/rcv.js"></script>
@@ -5475,6 +5483,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/deload.js"></script>
 <script src="js/domain/deload-signal.js"></script>
 <script src="js/domain/plan-peak.js"></script>
+<script src="js/domain/plan-prio.js"></script>
 <script src="js/domain/learn.js"></script>
 <script src="js/domain/learn-obs.js"></script>
 <script src="js/domain/learn-cut.js"></script>
@@ -5556,6 +5565,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/plan-switch.js"></script>
 <script src="js/ui/plan-drag.js"></script>
 <script src="js/ui/plan-peak-screen.js"></script>
+<script src="js/ui/plan-prio-screen.js"></script>
 <script src="js/ui/screen-plans.js"></script>
 <script src="js/ui/sore-checkin.js"></script>
 <script src="js/ui/screen-food.js"></script>

@@ -153,6 +153,7 @@ function newMeso(o){
         ws:wk?Array.from({length:weeks},(_,i)=>clamp(Math.round(wk[Math.min(i,wk.length-1)])||n,1,SLOT_MAX)):Array(weeks).fill(n),
         dl:wk&&s.dlw>0?clamp(Math.round(s.dlw),1,SLOT_MAX):Math.max(1,Math.floor(n/2))};   /* the deload is half the sets, never more: 3 sets were rounded up to 2 (audit T18) */
       if(s.ss)sl.ss=s.ss;
+      if(s.pa)sl.pa=1;                        /* added for a priority muscle (plan-prio.js) */
       /* a starting weight the person brought with the program (Hevy) */
       /* rounded to the plate step as it is stored: Hevy keeps kilograms to
          the gram, so a routine set up in pounds arrives as 61.235 (135 lb) */
@@ -163,6 +164,11 @@ function newMeso(o){
       return sl;
     })}))};
   if(plain)m.plain=true;
+  /* The priority muscles these days were built for (plan-prio.js): the same answer, on the new plan. */
+  if(o.prio&&Array.isArray(o.prio.v)&&o.prio.at>0){
+    m.prio={v:o.prio.v.slice(),at:o.prio.at,was:Object.assign({},o.prio.was),w:1};
+    m.days.forEach(d=>{d.pr=o.prio.at});
+  }
   return m;
 }
 /* ---------- which plan is on, and how the one before it was left ----------
@@ -1012,6 +1018,10 @@ function applyFeedback(m,sess){
     const c=setChange(row.sore,row.perf,row.pump,row.load);
     row.why=c.why;
     if(!c.d)return;
+    /* A plan with priority muscles (plan-prio.js) grows those and holds the rest: no
+       set is added to a held muscle. Taking sets away is as ever. */
+    const pv=prioGrow(m);
+    if(c.d>0&&pv.length&&pv.indexOf(musZone(k))<0){row.why='held';return}
     /* The diet has a say in adding sets (dietTraining, via trainingLimits):
        on a hard cut — a deficit past 500 kcal, a rate past 0.75 %/week, or a
        target on the energy floor — no sets are added at all; on any cut the
@@ -1198,10 +1208,13 @@ function mesoForecast(m){
 /* A running plan's days as a new block starts from them: back to week-1
    sets, as RP restarts near MEV after a deload.
    A movement added mid-block counts zero sets in the weeks before it came:
-   its first real count is where it starts next time. */
+   its first real count is where it starts next time.
+   A plan given priority muscles mid-block (plan-prio.js) starts from the week
+   they were given in: the weeks before it are another plan's sets. */
 function weekOneDays(m){
-  return m.days.map(d=>({name:d.name,slots:d.slots.map(sl=>({exId:sl.exId,sets:sl.ws.find(n=>n>0)||sl.ws[0],
-    repLow:sl.repLow,repHigh:sl.repHigh,note:sl.note,rest:sl.rest,ss:sl.ss}))}));
+  const from=m.prio&&m.prio.w>1?m.prio.w-1:0;
+  return m.days.map(d=>({name:d.name,slots:d.slots.map(sl=>({exId:sl.exId,sets:sl.ws.slice(from).find(n=>n>0)||sl.ws[from]||sl.ws[0],
+    repLow:sl.repLow,repHigh:sl.repHigh,note:sl.note,rest:sl.rest,ss:sl.ss,...(sl.pa?{pa:1}:{})}))}));
 }
 /* The same days again as a fresh block. */
 function repeatMeso(m){
@@ -1209,8 +1222,8 @@ function repeatMeso(m){
   const mt=/^(.*) · (\d+)$/.exec(m.name);
   const name=mt?mt[1]+' · '+(+mt[2]+1):m.name+' · 2';
   const next=newMeso({name,days,weeks:rampForecast(days).weeks,startRIR:m.startRIR,endRIR:m.endRIR,
-    kind:m.kind,tpl:m.tpl,focus:m.focus,plain:!!m.plain});
-  applyLearnedStarts(next);
+    kind:m.kind,tpl:m.tpl,focus:m.focus,prio:m.prio,plain:!!m.plain});
+  if(!prioGrow(next).length)applyLearnedStarts(next);
   return next;
 }
 /* The accepted starting volume for one muscle under the current goal group,
@@ -1227,6 +1240,9 @@ function learnedStart(k){
    changeMuscleSets the feedback uses — so every ceiling it respects (a slot,
    a muscle per session, a session, the MRV) still holds. Returns the sets
    moved per muscle, {} when nothing was accepted. */
+/* The muscles this plan grows, when it has priority muscles (plan-prio.js); [] when none
+   were chosen, and then nothing here is any different. */
+const prioGrow=m=>m&&m.prio&&Array.isArray(m.prio.v)?m.prio.v:[];
 function applyLearnedStarts(m){
   const out={};
   Object.keys(plannedDirect(m,1)).forEach(k=>{
@@ -1261,7 +1277,7 @@ function startPlan(o){
   const m=newMeso({name:String(o.name||'').trim(),days,plain,
     weeks:o.weeks||rampForecast(days).weeks,
     startRIR:plain?null:o.startRIR,endRIR:plain?null:o.endRIR,
-    kind:o.kind||(o.tpl?'library':'custom'),tpl:o.tpl,focus:o.focus});
+    kind:o.kind||(o.tpl?'library':'custom'),tpl:o.tpl,focus:o.focus,prio:o.prio});
   /* o.idle — saved for later: the plan is made and stands in the list, and
      whatever is on stays on. */
   /* A starting volume the lifter's own blocks showed and the lifter accepted
@@ -1272,7 +1288,8 @@ function startPlan(o){
      author wrote it: a learned start moves a slot's sets in every week and
      would flatten the author's ramp. */
   const written=days.some(d=>d.slots.some(s=>Array.isArray(s.wk)&&s.wk.length));
-  if(!plain&&!written)applyLearnedStarts(m);
+  /* Nor one with priority muscles: its sets are the ones the lifter was shown. */
+  if(!plain&&!written&&!prioGrow(m).length)applyLearnedStarts(m);
   if(o.idle){m.active=false;m.run={s:'off',at:stampAt()};ST.mesos.push(m)}
   else activateMeso(m);
   onboard().done=true;

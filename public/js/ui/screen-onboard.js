@@ -327,7 +327,7 @@ function runStart(){
 function runStartNow(later){
   const P=RUN; if(!P)return;
   const r=startPlan({name:String(P.name||'').trim()||P.src||'Мій план',days:P.days,run:P.run,idle:later===true,
-    weeks:planWeeks(P),startRIR:P.startRIR,endRIR:P.endRIR,kind:P.kind,tpl:P.tpl,focus:P.focus});
+    weeks:planWeeks(P),startRIR:P.startRIR,endRIR:P.endRIR,kind:P.kind,tpl:P.tpl,focus:P.focus,prio:P.prio});
   if(!r.ok){toast('Додай хоча б одну вправу');return}
   /* A day added to a plan that was already running replaces it rather than
      standing beside it: two plans with the same name, one of them a day
@@ -597,7 +597,7 @@ function editProgram(id){openBuilder(progSeed(id,'library'));window.scrollTo(0,0
    two ends of the RIR ramp are what the fields open on. */
 function runFromPlan(id){
   const m=ST.mesos.find(x=>x.id===id); if(!m)return;
-  const P=planState({name:repeatMeso(m).name,src:m.name,days:weekOneDays(m),kind:m.kind,tpl:m.tpl,focus:m.focus,dir:planFolderOf(m)});
+  const P=planState({name:repeatMeso(m).name,src:m.name,days:weekOneDays(m),kind:m.kind,tpl:m.tpl,focus:m.focus,prio:m.prio,dir:planFolderOf(m)});
   if(!m.plain){P.startRIR=m.startRIR;P.endRIR=m.endRIR}
   runOpen(P);
 }

@@ -55,6 +55,7 @@ function viewFor(cur,ob){
     if(cur.screen==='weeklyArchive')return viewWeeklyArchive();
     if(cur.screen==='stats')return viewStats(cur.params);
     if(cur.screen==='mesoDraft')return viewDraft();
+    if(cur.screen==='planPrio')return viewPlanPrio(cur.params);   // priority muscles of a plan (ui/plan-prio-screen.js)
     if(cur.screen==='body')return viewBody();
     if(cur.screen==='garmin')return viewGarmin();
     if(cur.screen==='claude')return viewClaude(cur.params);

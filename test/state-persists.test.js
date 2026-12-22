@@ -578,6 +578,17 @@ const CONTROLS=[
    also:x=>{is([x.s,x.f],['C','square'],'the stored style and format');
      is(x.o.split(',').length,1,'exactly the one item tapped is off');
      is(x.g,['C','square',x.o],'the editor\'s getters did not read the stored choices')}},
+  /* Priority muscles (Ivan, 22 Dec, variant 1), on the resting plan of the block-length row: the weekly report above edits the active one.
+     The plan changed and then every muscle unticked; and, last, a tick that is not applied yet. */
+  {name:'Priority muscles: the plan changed, then every muscle unticked — none is what stays',
+   do:"NAV=[];const m=ST.mesos.find(x=>x.name==='Block length probe');"+
+      "go('planPrio',{id:m.id});prioTap(m.id,'back');prioSave(m.id);go('planPrio',{id:m.id});prioTap(m.id,'back');prioSave(m.id)",
+   read:"(function(){const m=ST.mesos.find(x=>x.name==='Block length probe');return{v:m.prio&&m.prio.v,at:!!(m.prio&&m.prio.at>0)}})()",
+   also:x=>is(x,{v:[],at:true},'an empty list with its stamp')},
+  {name:'Priority muscles: chest ticked, the plan not changed yet',
+   do:"NAV=[];const m=ST.mesos.find(x=>x.name==='Block length probe');go('planPrio',{id:m.id});prioTap(m.id,'chest')",
+   read:"(function(){const m=ST.mesos.find(x=>x.name==='Block length probe');return{p:prioPicked(m,m.id),plan:prioOf(m)}})()",
+   also:x=>is(x,{p:['chest'],plan:[]},'the tick kept, the plan as it was')},
   /* Peak for a record (Ivan, 21 Dec): the lifts ticked, the weeks chosen, then started and postponed */
   {name:'Peak for a record: bench ticked and 3 weeks picked on its chip, before the start',
    do:"NAV=[];go('peak');peakPickToggle('s_bench_press');go('peakPlan');[...document.querySelectorAll('#pk-plan .k-chip')][0].click()",

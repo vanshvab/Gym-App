@@ -1855,7 +1855,7 @@ function finishTickFilled(){
 const FBWHY={add:'fbk.wAdd',enough:'fbk.wEnough',intime:'fbk.wIntime',sore:'fbk.wSore',sorehard:'fbk.wSorehard',hard:'fbk.wHard',
   nodata:'fbk.wNodata',drop:'fbk.wDrop',cap:'fbk.wCap',diethold:'fbk.wDiethold',dietcap:'fbk.wDietcap',last:'fbk.wLast',
   recovered:'fbk.wRecovered',heavy:'fbk.wHeavy',joint:'fbk.wJoint',
-  weekdone:'train.fbWeekDone',noslot:'train.fbNoSlot'};
+  weekdone:'train.fbWeekDone',noslot:'train.fbNoSlot',held:'prio.fbHeld'};
 /* The reason a row shows, in plain words with its numbers (Ivan, 21 Dec:
    "+1 set — pump low, no soreness"): the rule that decided it when it was a
    rule (a ceiling, the diet, the limit), then what was answered, then the
