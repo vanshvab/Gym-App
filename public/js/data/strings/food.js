@@ -1072,6 +1072,17 @@ strings('food',{
   fillWhyOne:   ['Only one meal is left today, and no set of your usual foods fits it.', 'Сьогодні попереду лише один прийом, і жоден набір твоїх звичних продуктів у нього не вміщується.'],
   fillWhySkip:  ['The foods you put aside were the ones the day needed.', 'Відкладені продукти були саме тими, яких бракує дню.'],
   fillWhyProtein:['Too few of your usual foods bring protein for what is left.', 'Замало твоїх звичних продуктів із білком на те, що лишилось.'],
+  /* what a partial day is missing, naming the meal (Ivan's screenshot, 22 Dec) */
+  /* folded inside Add food (Ivan, 22 Dec: «щоб воно було згорнуто по дефолту») */
+  fillLeft:     ['{kcal} kcal · P {p}', '{kcal} ккал · Б {p}'],
+  fillBarK:     ['Calories', 'Калорії'],
+  fillBarP:     ['Protein', 'Білок'],
+  fillBarLeft:  ['{n} kcal left', 'лишилось {n} ккал'],
+  fillBarLeftP: ['{n} g left', 'лишилось {n} г'],
+  fillLegAte:   ['eaten', 'зʼїдено'],
+  fillLegSet:   ['this set', 'цей набір'],
+  fillWhyMealP: ['{meal}: {has} of {of} g of protein. Too few of your usual foods bring more there.', '{meal}: {has} з {of} г білка. Замало твоїх звичних продуктів, щоб додати туди більше.'],
+  fillWhyMealK: ['{meal}: {has} of {of} kcal. Too few of your usual foods bring more there.', '{meal}: {has} з {of} ккал. Замало твоїх звичних продуктів, щоб додати туди більше.'],
   fillSkipped:  {en:{one:'{n} food put aside', other:'{n} foods put aside'},
                  uk:{one:'Відкладено {n} продукт', few:'Відкладено {n} продукти', many:'Відкладено {n} продуктів', other:'Відкладено {n} продукту'}},
   fillBringBack:['Bring back', 'Повернути'],
@@ -1090,6 +1101,7 @@ strings('food',{
   fillWinMineAll:['Your choice: all time — {logged} logged days, {foods} regular foods.', 'Твій вибір: увесь час — днів із записами {logged}, регулярних продуктів {foods}.'],
   fillInfo2:    ['A set is within target when its calories are within 10% of what is left and its protein is at least 90% of it. Today {left}\u00a0kcal and {lp}\u00a0g of protein are left: that is {lo} to {hi}\u00a0kcal and at least {pmin}\u00a0g of protein.', 'Набір у межах цілі, коли його калорії в межах 10% від того, що лишилось, а білок — щонайменше 90%. Сьогодні лишилось {left}\u00a0ккал і {lp}\u00a0г білка: це від {lo} до {hi}\u00a0ккал і щонайменше {pmin}\u00a0г білка.'],
   fillInfo5:    ['Only calories and protein decide. Carbs and fat follow from the foods: here fat comes to {f}\u00a0g with {lf}\u00a0g left, and the day is still within target. ≈ marks an amount up to 10% over.', 'Вирішують лише калорії й білок. Вуглеводи й жири виходять із самих продуктів: тут жирів {f}\u00a0г, а лишалось {lf}\u00a0г, і день усе одно в межах цілі. ≈ означає не більше ніж на 10% понад.'],
+  fillInfo6:    ['Each meal ahead gets its share of what is left, close to how you usually split the day, and never more than {over}% over it. Breakfast, lunch and dinner each carry a protein food: when one has none of its own, it borrows one from another meal. Fruit alone is never a meal, and fruit or a ready dish never goes above your usual portion.', 'Кожен прийом попереду дістає свою частку того, що лишилось, — близько до того, як ти зазвичай ділиш день, і не більше ніж на {over}% понад неї. У сніданку, обіді й вечері є продукт із білком: якщо свого немає, прийом позичає його в іншого. Самі фрукти — не прийом, а фрукти й готові страви не перевищують твоєї звичної порції.'],
   fillInfo3:    ['Change an amount and it stays as you set it. If the day then leaves the target, I move as few other foods as I can, by 10 g at a time and never past half or one and a half of their usual amount, protein first.', 'Зміниш кількість — вона так і лишиться. Якщо день після цього виходить за межі цілі, я зміню якомога менше інших продуктів, по 10 г і не далі ніж від половини до півтора звичних кількостей, спершу білок.'],
   fillInfo4:    ['Vitamins, minerals and how healthy a food is are not part of the choice. Nothing goes into your diary until you tap Add all.', 'Вітаміни, мінерали й те, наскільки продукт корисний, у вибір не входять. Нічого не потрапить у щоденник, поки ти не натиснеш «Додати все».'],
 });
