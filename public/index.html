@@ -3678,9 +3678,13 @@ html:has(#view>.rcs) nav.tabbar,html:has(#view>.rcs) .wkbar{display:none}
 .rechow li{margin:0 0 10px;font-size:15px;line-height:1.45}
 .recfx{margin:4px 16px 16px;padding:12px 14px;border-radius:12px;background:var(--ctl)}
 .recfx p{margin:6px 0 0;font-size:var(--fs-sm);line-height:1.5;color:var(--fg-2)}
-.actgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 10px}
+/* Three even columns; one whose value is longer grows to it, so "27 min 18 s" is never cut to "27 min 1…". */
+.actgrid{display:grid;grid-template-columns:repeat(3,minmax(min-content,1fr));gap:16px 10px}
 .actgrid>div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .actgrid b{font-family:var(--font-display);font-size:20px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* One activity's figures: 17 px on an SE, 20 on a Pro Max, so three long ones ("24,57 км", "1 год 21 хв", "18,3 км/год")
+   stand in one row uncut. */
+.sportin>.actgrid b{font-size:clamp(17px,4.6vw,20px)}
 .actgrid b i{font-style:normal;font-size:var(--fs-xs);color:var(--fg-3);font-weight:600;margin-left:3px;font-family:var(--font-ui)}
 .actmo{margin:18px 4px 8px;font-size:var(--fs-sm);font-weight:600;color:var(--fg-3);text-transform:capitalize}
 .actlist{padding:4px 0}
@@ -5192,6 +5196,9 @@ button.k-tl:active{background:var(--tile-2)}
    stretched into every track equally. The pill lies over its cell, so its width while it slides sizes no track. */
 .k-segbar .k-segrow{grid-auto-columns:auto;justify-content:stretch;gap:0}
 .k-segbar .k-segrow>button{min-width:var(--tap);padding:0 calc(var(--sp-5)/2)}
+.k-segbar .k-segfit .k-segrow>button{padding:0 var(--seg-pad,10px);font-size:var(--fs-md)}
+.k-segbar .k-segfit .k-slb.two{font-size:var(--fs-sm);line-height:1.15;text-align:left}
+.k-segbar .k-segfit .k-sic svg{width:20px;height:20px}
 .k-segbar .k-segpill{position:absolute;top:0;bottom:0;left:0;width:100%}
 :is([data-sport="gym"],.k-segbar .k-segrow[data-cur="gym"],.k-segbar button[data-v="gym"]){--sport:var(--mode-gym);--mh:var(--sport)}
 :is([data-sport="bike"],.k-segbar .k-segrow[data-cur="bike"],.k-segbar button[data-v="bike"]){--sport:var(--mode-bike);--mh:var(--sport)}
