@@ -161,6 +161,8 @@ const SCREENS=[
   {id:'suppOwn',   go:"NAV=[];suppOwn()", input:'#so_n'},
   /* the caffeine card's More (Ivan, 20 Dec): every source in short groups and an own amount in mg */
   {id:'cafmore',   go:"NAV=[{screen:'cafmore'}]", input:'#caf_mg'},
+  /* a drink of one's own (Ivan, 22 Dec): the dish builder in millilitres, with two parts and what one glass has */
+  {id:'drink',     go:"NAV=[];TAB='food';openDrink();RC.name='Bumblebee';RC.items=[rcItem(drinkFoods()[0],30),rcItem(FOOD_BASE.find(x=>x.base==='orange-j'),210)]", input:'#rc_n'},
   {id:'pick',      go:"NAV=[];pickExercise(function(){})", root:'.srch', input:'#sq'},
   {id:'foodSearch',go:"NAV=[];addFoodSheet()", root:'.srch', input:'#sq'},
   {id:'portion',   go:"NAV=[];openPortion({name:'Tine · Lettmelk 0,5% fett',src:'off',per:{kcal:37,p:3.6,f:0.5,c:4.7},nut:{}})"},   // the amount is on the app's own number pad: no system keyboard to raise
