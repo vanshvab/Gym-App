@@ -494,6 +494,34 @@ Prices, and what is paid, are Ivan's to decide later; nothing here fixes them.
 **Tests:** one per K1–K22 on combined data, K1–K6 first and red on today's code; a program without a coach gives the same sets
 as before; K5 with two devices in both orders.
 
+### 2.7 What people miss in other coach apps (research of 22 Dec) — proposal
+
+Ivan approved adding these to the plan (22 Dec: «тестуй, покращуй, запускай»); the look waits for his yes on the
+mockups of 23 Dec (`overhuman-reports/step5-2026-12-23/`, outside the repo). Nothing here is built.
+
+- **The builder is phone-first.** The one editor (`viewMesoEdit`) does everything on a phone; the desktop (5.1) adds
+  drag and shortcuts and nothing that a phone cannot do.
+- **Last result beside each movement**, in the row and in its sheet. Read from the athlete's own history, so for a coach
+  it needs `training`; without the grant the line is absent, never "—". A movement never done shows nothing.
+- **Supersets in the builder.** The slot already carries `ss` (`domain/meso.js`), import fills it, and the workout uses
+  it; only the control is missing. Rounds are the sets of its movements; when they differ, the header names no number.
+- **Sections** (`slot.sec` is taken by duration, so the field is `part`): a heading above a run of slots, with a name.
+  It changes no volume, order or time estimate. A section whose last slot is gone disappears.
+- **Tempo** (`slot.tempo = [down, pause, up]`, seconds): shown in the workout in words. It is the coach's instruction;
+  no advice, load or volume reads it, so it needs no science row until something does. `slot.tech` stays as it is.
+- **A spare movement** (`slot.alt`, one catalogue id): first in the existing swap list (`swapCandidates`), labelled as the
+  plan's own choice. It passes the same injury and equipment filters; one that fails them is not offered.
+- **Monthly summary** (`domain/coaching-month.js`, rules only, no AI): workouts and sets done of planned, missed ones by
+  name, main lifts from → to, muscles under their minimum. Each part exists only for its granted category and only
+  with enough data; a month with no plan shows the fact alone. The coach may send it to the chat with a note; the app
+  never sends it by itself. Planned sets come from `sess.rx`, so a month before it existed shows done sets only.
+- Every new slot field travels in the offer template (2.2), the change operations (2.3), the copy of a program, export,
+  and sync. Clearing one writes a value (`null`, `''`), never a missing key.
+- Tests: each field survives assign, copy, export and import, and a second device; a spare movement in a painful area is
+  not offered; the summary against a month counted by hand, and silent for a category that is off.
+- Build: the slot fields with PR 7 (the template must know them), last result and controls with PR 8, the summary after
+  PR 10.
+
 ## 3. Consent
 
 ### 3.1 One screen at linking (14 Dec)
