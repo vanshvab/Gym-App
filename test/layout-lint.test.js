@@ -74,7 +74,9 @@ const LINT_CLOCK='2026-12-05T14:00:00+01:00';
    strip is added here on purpose, never to silence the check. */
 /* .k-segstrip: the segmented switch's own slider (uiSeg, kit.js) — Ivan's decision 11 Dec 21:16: what does not
    fit in a switch scrolls sideways. The exception is this component only; a switch drawn any other way is 'seg'. */
-const HSCROLL='.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow,.recslides,.k-segstrip,.exchips';
+/* .fs-cards, .fs-quiet: the first run's programs and its three quiet ways out (Ivan, 22 Dec: what runs into
+   the edge is better made a slider). */
+const HSCROLL='.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow,.recslides,.k-segstrip,.exchips,.fs-cards,.fs-quiet';
 /* The layers a screen lives in: nothing inside them may be wider than they are. */
 const LAYERS='#view,main,.scrim,.sheet,.sfscroll,.srch,.srchbody,.chatv,.thread';
 const XCHECKS=['h-scroll','off-x','x-scroll','x-axis','x-wide'];
@@ -264,14 +266,19 @@ const SCREENS=[
   {id:'search-city', go:"NAV=[{screen:'search',params:{id:'locCity',cc:'NO'}}]"},
   {id:'search-country', go:"NAV=[{screen:'search',params:{id:'locCountry'}}]"}
 ].concat(
+  /* the first run (test/sweep.js); its two screens that take typing are measured with the keyboard up too */
+  require('./sweep.js').FR_SCREENS.map(([id,go])=>Object.assign({id,go},{'fr-foodbody':{input:'#view input[inputmode]'},'fr-auth':{input:'#view input[type=email]'}}[id])),
   /* the new design (beta): its tabs, modes and screens, last — they leave the setting on (test/sweep.js) */
   require('./sweep.js').ND_SCREENS.map(([id,go,root])=>({id,go,root})));
 /* The Feed signed in (Ivan, 15 Dec «Ці ок»): post cards with long names, a long title, records and the
    programme; the Find athletes strip; the Find athletes screen; the one-time «Хто бачить твої тренування».
-   Signed in only for the drawing: the session is dropped on the next tick, so no screen drawn after these
-   (another language, theme or iPhone) is drawn signed in. Nothing is fetched: the answers are in place. */
+   Signed in for as long as the screen stands: whoever walks these runs CREW_OFF before it draws the next one, so
+   no screen drawn after them (another language, theme or iPhone) is drawn signed in. It used to be dropped on the
+   next tick, while the screen was read 260 ms later: any answer that arrived in between redrew the owner's panel
+   signed out, and its rows were gone (`adm-sync|button|#u#`, 22 Dec). The answers a screen needs are in place. */
 const CREW_SIGN="CL().token='t';CL().user={handle:'ivan',name:'Ivan'};ST.settings.feedVis={v:'all',at:1};VISASKED=true;VISSENT=true;"+
-  "setTimeout(function(){CL().token=null;CL().user=null},0);";
+  "window.__crew=true;";
+const CREW_OFF="if(window.__crew){window.__crew=false;CL().token=null;CL().user=null}";
 const CREW_DATA="var __id=function(n){return(CAT.find(function(e){return e.name===n})||{}).id};FIND.busy=false;"+
   "FIND.data={know:[{handle:'taras.m',name:'Taras Melnyk',why:{k:'mutual',n:3},rel:'none'},{handle:'oleksandra.bondarenko_lift',name:'Oleksandra Bondarenko-Hrytsenko',why:{k:'via',name:'Masha Kovalenko-Sydorenko'},rel:'accepted'}],"+
   "active:[{handle:'dmytro',name:'Dmytro Savchenko',why:{k:'active',n:5},rel:'none'},{handle:'iryna.fit',name:'Iryna Shevchuk',why:{k:'active',n:4},rel:'pending'}],near:[]};"+
@@ -593,13 +600,14 @@ async function main(part){
       for(const kb of kbs){
         try{
           await pg.evaluate(function(a){
+            eval(a.off);
             if(typeof closeSearch==='function'&&typeof SEARCH_ID!=='undefined'&&SEARCH_ID)try{closeSearch()}catch(e){}
             if(SHEET)closeSheet(); document.documentElement.classList.remove('kb');
             ST.settings.lang=a.lang; ST.settings.newDesign=false;
             /* the new design's screens draw body maps too; their numbers must not shift the next pass's ids */
             window.__bodyn=a.nd?BODYN:null;
             eval(a.go); if(!a.sheet)render();
-          },{lang,go:S.go,sheet,nd:S.id.indexOf('nd-')===0});
+          },{lang,go:S.go,sheet,off:CREW_OFF,nd:S.id.indexOf('nd-')===0});
           if(sheet){
             if(!(await pg.$('#scrim .sheet')))continue;          // cannot open on the fixture
             /* A sheet that takes typing is also checked with the keyboard up. */
@@ -653,5 +661,5 @@ async function main(part){
   await P.close();
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 }
-module.exports={main,SCREENS,SHEETS,CREW_SCREENS,CREW_SHEETS,LINT_CLOCK,LINT};
+module.exports={main,SCREENS,SHEETS,CREW_SCREENS,CREW_SHEETS,CREW_OFF,LINT_CLOCK,LINT};
 if(require.main===module)main(process.argv.includes('--sheets')?'sheets':'screens');

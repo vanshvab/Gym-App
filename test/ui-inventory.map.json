@@ -4978,6 +4978,853 @@
   "block": "friend",
   "view": "новий"
  },
+ "fr-auth|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-auth|button|Send code": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-auth|button|Sign in with Google": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-auth|textbox|you@example.com": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-blank|button|Add exercise": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "fr-blank|button|Back Squat": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "fr-blank|button|Bench Press": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "fr-blank|button|Cancel workout": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "fr-blank|button|Lat Pulldown": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "fr-blank|button|Leg Press": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "fr-days|button|#": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-days|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-days|button|Skip": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-done-auth|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "fsauth",
+  "block": "fsauth",
+  "view": "як є"
+ },
+ "fr-done-auth|button|Send code": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "fsauth",
+  "block": "fsauth",
+  "view": "як є"
+ },
+ "fr-done-auth|button|Sign in with Google": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "fsauth",
+  "block": "fsauth",
+  "view": "як є"
+ },
+ "fr-done-auth|textbox|you@example.com": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "fsauth",
+  "block": "fsauth",
+  "view": "як є"
+ },
+ "fr-done|button|Not now": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "fsdone",
+  "block": "fsdone",
+  "view": "як є"
+ },
+ "fr-done|button|Save to an account": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "fsdone",
+  "block": "fsdone",
+  "view": "як є"
+ },
+ "fr-foodbody|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-foodbody|button|Count and start": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-foodbody|button|Fill in later": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-foodbody|button|Why this is asked: Date of birth": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-foodbody|button|Why this is asked: Height, cm": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-foodbody|button|Why this is asked: Weight, kg": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-foodbody|button|—": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-foodbody|textbox|Height, cm": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-foodbody|textbox|Weight, kg": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-food|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-food|button|Bulk": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-food|button|Cut": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-food|button|Later, train now": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-food|button|Recomposition / Maintenance": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-goal|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-goal|button|Bulk": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-goal|button|Cut": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-goal|button|Get stronger": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-goal|button|Health": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-goal|button|Recomposition / Maintenance": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-goal|button|Skip": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-import|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-import|button|No, starting from scratch": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-import|button|Yes, I have files": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-own|button|A ready-made program": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-own|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-own|button|Bring a program over": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-own|button|Continue": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-own|button|Delete the draft": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-own|button|Later — show me the app": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-own|button|Workout history": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-own|button|Your own plan": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-place|button|At home": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-place|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-place|button|Big gym": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-place|button|Garage rack": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-place|button|Outdoor bars": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-place|button|Skip": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-place|button|Small gym": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-home|button|# min": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-home|button|All programs": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-home|button|Bodyweight": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-home|button|Build me a plan": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-home|button|Dumbbells": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-home|button|Empty workout": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-home|button|I have a program": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-home|button|Look around": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-home|button|Man": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-home|button|One day less": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-home|button|One day more": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-home|button|Sign in": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-home|button|Start: Dumbbells": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-home|button|Where: Home. Change": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-home|button|Woman": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-home|link|Privacy": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-home|link|Terms": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-low|button|# days": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-low|button|# min": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-low|button|All programs": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-low|button|Build me a plan": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-low|button|Empty workout": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-low|button|Full body": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-low|button|I have a program": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-low|button|Look around": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-low|button|Man": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-low|button|Muscle split": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-low|button|One day less": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-low|button|One day more": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-low|button|Push / pull / legs": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-low|button|Sign in": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-low|button|Start: Push / pull / legs": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-low|button|Upper / lower": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-low|button|Where: Gym. Change": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-low|button|Woman": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-low|link|Privacy": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start-low|link|Terms": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start|button|# days": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start|button|# min": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start|button|All programs": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start|button|Build me a plan": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start|button|Empty workout": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start|button|Full body": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start|button|I have a program": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start|button|Look around": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start|button|Man": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start|button|Muscle split": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start|button|One day less": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start|button|One day more": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start|button|Push / pull / legs": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start|button|Sign in": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start|button|Start: Full body": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start|button|Upper / lower": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start|button|Where: Gym. Change": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start|button|Woman": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start|link|Privacy": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-start|link|Terms": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-tune|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-tune|button|Continue": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-tune|button|Mesocycle": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-tune|button|Myo-reps": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-tune|switch|Mesocycle": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-tune|switch|Myo-reps": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
  "history|button|#": {
   "tab": "train",
   "mode": "gym",
