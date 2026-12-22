@@ -25,9 +25,18 @@ const GY_SCREENS=[['gyms',"NAV=[{screen:'gyms',params:{}}]"],['gym settings',"NA
   ['gym missing',"NAV=[{screen:'gymMiss',params:{id:'main'}}]"],['gym category',"NAV=[{screen:'gymCat',params:{id:'main',cat:'bars'}}]"],
   ['gym grips',"NAV=[{screen:'gymCat',params:{id:'main',cat:'grips'}}]"],['gym household',"NAV=[{screen:'gymCat',params:{id:'main',cat:'home'}}]"]]
   .map(x=>[x[0],GY_SEED+x[1]]);
+/* Routes (ui/screen-routes.js), off in Sport until Ivan has seen it: a real route of the map file (test/fixtures/maps), put in
+   as if just fetched. There is no map server here, so the map says it is offline and draws the line alone. */
+const TR_ROW=Object.assign({by:'© OpenStreetMap contributors',c:'8_122'},JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures/maps/routes/osm/8_122.json'),'utf8')).rows[0]);
+const TR_SEED="(()=>{const r="+JSON.stringify(TR_ROW)+";RT_SEQ++;RT_ERR=false;RT_ROWS=[r];RT_AT={lat:61.494,lon:8.811,me:true};RT_CUR={id:r.id,row:r,r:routeUnpack(r,r.by),saved:null,ph:[]}})();TAB='sport';";
+const TR_SCREENS=[['routes',"NAV=[{screen:'routes',params:{}}]"],['route one',"NAV=[{screen:'trail',params:{id:'osm:1417687',c:'8_122'}}]"],
+  ['route follow',"NAV=[{screen:'trailGo',params:{id:'osm:1417687',c:'8_122'}}]"],['routes mine',"NAV=[{screen:'trailsMine',params:{}}]"],['map credits',"NAV=[{screen:'mapBy',params:{}}]"]]
+  .map(x=>[x[0],TR_SEED+x[1]]);
+const TR_SHEET=js=>'(()=>{'+TR_SEED+js+'})';
 /* Every screen the app can draw, reached the way the app reaches it. */
 const SCREENS=[
   ...GY_SCREENS,
+  ...TR_SCREENS,
   ['training one gym', GY_OFF+"TAB='train';NAV=[]"],
   ['training',   "TAB='train';NAV=[]"],
   ['food',       "TAB='food';NAV=[]"],
@@ -158,6 +167,9 @@ const SHEETS=[
   ['discard draft',  'mbDiscardSheet'],
   ['gym and body',   'gymSheet'],
   ['gym choice',     GY_SHEET],
+  ['routes filter',  TR_SHEET('rtFilters()')],
+  ['routes order',   TR_SHEET('rtOrder()')],
+  ['route worked out', TR_SHEET('rtHow()')],
   ['workout open',   'planDraftFirst'],
   ['cycle day log',  'cycleLog'],
   ['cycle marks',    'cycleMarksSheet'],
@@ -245,6 +257,8 @@ const LANG_SHEETS=[
 /* Latin words that are the same in every language: brands, units, the names a
    lifter uses for an exercise. Shared by the Ukrainian sweeps. */
 const UK_ALLOWED=new Set([
+  /* Routes: the places of the one real route in the fixture, the standard its time comes from, a satellite programme */
+  'Gjendesheim','Besseggen','Memurubu','Veslfjellet','DIN','Copernicus','Sentinel',
   'OVERHUMAN','OH','Hevy','Garmin','garmin','MacroFactor','Google','USDA','DRI','Strava','Zwift','Apple','iPhone',
   'CSV','PDF','zip','https','com','HRV','Body','Battery',
   /* watches and platforms named on Connections, the watch file formats, and API (Sport modes, Ivan 21 Dec) */
@@ -392,4 +406,4 @@ const FR_SCREENS=[
   ['fr-done-auth',FR_APP("[{screen:'fsauth',params:{id:ST.sessions[ST.sessions.length-1].id}}]")],
 ];
 LANG_SCREENS.push(...FR_SCREENS);
-module.exports={GY_SCREENS,GY_OFF,FR_SCREENS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};
+module.exports={TR_SCREENS,GY_SCREENS,GY_OFF,FR_SCREENS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};

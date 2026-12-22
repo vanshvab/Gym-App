@@ -163,6 +163,7 @@ const SCREENS=[
   {id:'tab-prog',  go:"NAV=[];TAB='prog'"},
   {id:'tab-me',    go:"NAV=[];TAB='me'"},
   ...require('./sweep.js').GY_SCREENS.map(([id,go])=>({id,go})),
+  ...require('./sweep.js').TR_SCREENS.map(([id,go])=>({id,go})),
   {id:'gyms off',  go:require('./sweep.js').GY_OFF+"TAB='train';NAV=[{screen:'gyms'}]"},
   {id:'exList',    go:"NAV=[{screen:'exList'}]"},
   {id:'ex',        go:"NAV=[{screen:'ex',params:{id:'s_bench_press'}}]"},

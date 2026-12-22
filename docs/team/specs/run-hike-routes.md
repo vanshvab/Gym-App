@@ -1,15 +1,16 @@
 # Run, hikes and routes: sources, architecture, stages
 
-22 Dec 2026, zone endurance. Status: research and plan; the first code (mountains, route record, drawn map) is in the
-repo but on no screen. Nothing visual ships before Ivan's yes.
+22 Dec 2026, zone endurance. Status: the real map, the routes near you, search, one route, following it and saving it for
+offline are built (section 10) behind `ROUTES_ON`, which stays off until Ivan has seen the pictures and the bucket exists.
 
 ## Коротко для Івана
 
 - **Вершини, на яких ти був:** вже вміємо впізнавати їх за треком і називати. Для Норвегії в застосунку 20 872 гори з
   назвами. Щоб заповнити твою історію, треба ще раз завантажити архів Garmin: треки ми досі не зберігали, бо обіцяли
   цього не робити. Спершу потрібні твоє «так» на екран і новий рядок у політиці приватності.
-- **Маршрути поруч:** чесно й безкоштовно можна показати офіційно позначені маршрути: Норвегія з Kartverket, решта світу,
-  зокрема Іспанія, з OpenStreetMap. Це «позначені», а не «популярні». Популярність з'явиться, коли наші люди самі
+- **Справжня карта вже є:** гори, вода, ліс, стежки, хатини й назви, темна й світла. Свої файли, без Google.
+- **Маршрути поруч:** офіційно позначені: Норвегія з Kartverket і OpenStreetMap, решта світу з OpenStreetMap. Окремо біг,
+  походи й вело. «Найвідоміші» означає: повз гору чи місце, про яке пише Вікіпедія, або національний маршрут. Популярність з'явиться, коли наші люди самі
   погодяться ділитися пробіжками.
 - **Strava як джерело не підходить:** її правила забороняють робити подібний застосунок на її даних. Сегменти й теплову
   карту не беремо. Усе корисне робимо на своїх даних.
@@ -38,7 +39,10 @@ because the page is closed to this machine: **it must be opened and confirmed be
 |---|---|---|---|
 | [GeoNames](https://www.geonames.org/) | names and places of mountains, world | CC BY 4.0: name the source | read; in use |
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) | marked routes (route relations: international, national, regional, local), peaks with heights, the base map | ODbL. Visible "© OpenStreetMap contributors" ([attribution](https://osmfoundation.org/wiki/Attribution)). A database derived from it and used publicly must be offered under ODbL ([FAQ](https://osmfoundation.org/wiki/Licence_and_Legal_FAQ)) | excerpt |
-| Kartverket, Tur- og friluftsruter | Norwegian foot, ski and cycle routes | the [product sheet](https://register.geonorge.no/data/documents/produktark_turrutebasen_v5_turrutebasen-2_.pdf) says no conditions; Kartverket's free products are otherwise CC BY 4.0. Credit "© Kartverket" in both cases | excerpt; the two differ, confirm in the catalogue |
+| Kartverket, Tur- og friluftsruter | Norwegian foot, ski and cycle routes | CC BY 4.0, credit "© Kartverket" | read in the catalogue's own record (kartkatalog.geonorge.no, d1422d17-6d95-4ef1-96ab-8af31744dd63), 22 Dec 2026; in use |
+| Overture Maps | the base map: land, water, land cover, roads, paths, places, already cut and joined | base, transportation and divisions ODbL; places CDLA-Permissive 2.0, Apache 2.0 or CC0; land cover from ESA WorldCover CC BY 4.0. It has **no hiking or cycling routes**: those are joined from OpenStreetMap by our script | read; in use |
+| Terrain Tiles (Tilezen, AWS Open Data) | heights for relief, contours and climb | credits by country; Norway © Kartverket | read; in use |
+| Natural Earth | the sea, seen from far | public domain | in use |
 | Kartverket, place names and elevation | names, heights | CC BY 4.0 | excerpt |
 | Nasjonal Turbase / UT.no | trip descriptions, cabins | current terms not found | **not used** until DNT confirms in writing |
 | [Strava](https://www.strava.com/legal/api) | – | a person's data may be shown only to that person; no app that competes with or replicates Strava; [policy](https://www.strava.com/legal/api_policy): no combining, no AI, no scraping, cache up to 7 days | read. **Not usable**: segments are Strava data; for the heatmap we found no licence to reuse it |
@@ -61,12 +65,13 @@ OSM rules that shape the build:
 | MapLibre GL | BSD-3 | the moving map, vendored, loaded only on the map screen |
 | PMTiles | BSD-3 | one map file on R2, read by parts, no tile server |
 
-Until the moving map, `ui/route-map.js` draws the route itself: no library and no request.
+`ui/route-map.js` draws the route itself where the map cannot open: no library and no request.
 
 ### What "popular" means here
 
-1. **Marked route**: on an official or OSM network. This is the word on the screen. Order: distance from you, then network
-   (national before local), never an invented score.
+1. **Marked route**, on an official or OSM network. The list opens on the best known: a route is known when it passes within
+   200 m a mountain, cliff, lake or waterfall that has a Wikipedia article (more languages, more known), or is national or
+   regional. Near you, ten kilometres weigh as much as one step of that (S315). The (i) by the list says so in words.
 2. **Popular with our people**: only from those who opted in, only above a minimum number of different people on a stretch,
    start and end cut off. The minimum is a decision for that stage and needs a privacy assessment first.
 3. We never write "popular" for the first kind.
@@ -95,7 +100,7 @@ track of a walk  ->  summitsOn(points, mountains)  ->  {sure, maybe}  ->  names 
   without its credit `by` is refused, so attribution cannot be forgotten on a screen or in a file.
 - **Mountains** (`domain/summits.js`), the honest rule: a visit is certain when the track itself has a top (20 m up and
   down) within 100 m of the mountain. Up to 300 m we ask "Was this …?". Passing by is not a visit. A track without heights
-  can only ask. Numbers: S300 in `docs/science/sources.md`; they are our own choice, tried on three open tracks.
+  can only ask. Numbers: S310 in `docs/science/sources.md`; they are our own choice, tried on three open tracks.
 - **Height shown**: the registered one, or the track's own marked "≈". GeoNames' terrain estimate is about 150 m too low at
   the median against registered heights in Norway, so it is never shown.
 - **Known gaps of the mountain list**: about 675 of 20,872 have a registered height; hills and cliffs (Preikestolen,
@@ -141,7 +146,7 @@ What others do not join: the gym. Heavy legs yesterday changes today's run, from
 | Item | Cost | Basis |
 |---|---|---|
 | GPX, mountains, drawn map | 0 | static files we already serve |
-| Norway map and routes | 0, if under 10 GB | [R2](https://developers.cloudflare.com/r2/pricing/): 10 GB and 10M reads free, no charge for traffic; the size is an estimate, not measured |
+| Norway map and routes, about 2.6 GB | 0, under 10 GB | [R2](https://developers.cloudflare.com/r2/pricing/): 10 GB and 10M reads free, no charge for traffic; the size is scaled up from the two areas built, Oslo and Jotunheimen |
 | World map, about 110 GB | about $1.5–1.9 | (110 − 10) GB at $0.015, $0.0185 from 2027; size from [Protomaps](https://docs.protomaps.com/deploy/cost) (excerpt) |
 | Reads over 10M | $0.36 per million | same page |
 | Routing server (stage 6) | not priced | only when that stage is chosen |
@@ -170,3 +175,64 @@ This is a reading by an engineer, not legal advice.
 3. Apply to Garmin (Training and Courses, with price), COROS, Suunto, Wahoo.
 4. Write to DNT if UT.no trips are wanted.
 5. Allow a storage bucket at stage 2 and the world map's cost at stage 3.
+
+## 10. The map as built
+
+```
+scripts/maps/overture_extract.py   one area out of Overture, by bbox, never a whole theme
+scripts/maps/build_map.py          -> <area>.pmtiles, <area>-dem.pmtiles   (zoom 6-14, heights to 12)
+scripts/maps/build_world.py        -> world.pmtiles, 2 MB                  (sea and towns, zoom 0-6, no borders on purpose)
+scripts/maps/osm_relations.py, kartverket_routes.py, build_routes.py -> routes/{osm,kv}/<square>.json, routes/names.json
+R2 bucket  ->  GET /api/map/<file> (worker/map.js)  ->  data/map-store.js  ->  ui/map-view.js, ui/screen-routes.js
+```
+
+- MapLibre is 1.5 MB (415 KB compressed), fetched on the first opened map and then kept by the service worker.
+- A square of 1° by 0.5° is the smallest place the server is ever asked about. The position is asked on the tap, stays in
+  memory and is never written down.
+- Climb: heights every 25 m along the line, counted from 10 m up. Length and climb against published figures:
+
+| Route | Ours | Published |
+|---|---|---|
+| Gjendesheim – Besseggen – Memurubu | 14.1 km, 1,041 m | about 14 km, 1,000 to 1,200 m (Visit Norway) |
+| Maridalsrunden | 19.5 km | 21 km (OSM tag) |
+| Losbyrunden store | 10.3 km | 9.8 km (OSM tag) |
+| Blekslirunden | 7.2 km | 7.5 km (OSM tag) |
+| Kultursti Hogstad | 4.9 km | 5.1 km (OSM tag) |
+| Trulsrunden | 4.4 km | 4.4 km (OSM tag) |
+
+  Climb has a published figure for Besseggen only; the other rows check the length. A route whose line has a real hole or
+  branches is left out rather than guessed.
+- One path that Kartverket keeps as several numbers is joined where the pieces touch; several routes left with one name carry
+  the nearest place in the title ("Kyststi Oslo, Bekkelaget"). A line within one metre of height for over 2 km lies on a
+  lake (a boat) and is left out. No rise of 10 m in a row reads "no climb", never "0 m".
+- Difficulty: the source's own grade, else an estimate and called one (S312). Time: DIN 33466 (S313), on foot only.
+- Kartverket's code for the importance of a route is read as 1-3 = national, regional, local; its code list was closed to
+  the build machine, so this reading is unconfirmed. It moves the order only.
+- Kept in the account: hearts, done marks and names of own files, with the square, no coordinates (`ST.trails`). Kept on the
+  phone only: own GPX lines, own photos, saved maps.
+- Following works while the screen is on. A web app stops when the phone locks, and the screen says so.
+
+### The bucket (owner's step, once; then after each rebuild only step 2)
+
+1. `npx wrangler r2 bucket create overhuman-maps` in the account that serves the site.
+2. Upload the output folder with its paths: `index.json`, `world.pmtiles`, `<area>*.pmtiles`, `routes/**`. Files over 300 MB
+   need `rclone` with an R2 key; wrangler refuses them. A changed `.pmtiles` gets a new name, because phones keep the old
+   one for a month; `index.json` names the current one and goes up last.
+3. Take the `#` off both `r2_buckets` blocks in `wrangler.toml`, deploy, open `/api/map/index.json`.
+4. After Ivan's yes: `ROUTES_ON=true` in `ui/screen-routes.js`, and the privacy text (position on a tap, kept routes) first.
+
+## 11. Specified, not built
+
+- **Weather.** MET Norway Locationforecast 2.0 (CC BY 4.0; api.met.no was closed to this machine, so its terms are to be
+  opened first). Through our Worker only: `GET /api/map-weather?lat=&lon=` of the route's start rounded to 2 decimals, never
+  the person's place; our own User-Agent as MET asks; answers kept for everyone until their `Expires`. On the route's page:
+  today and the next day in one line, wind and rain first for a mountain. No answer, no block.
+- **Reviews and other people's photos.** Tables `route_reviews(id, route, user_id, stars, text, at, state)` and
+  `route_photos(id, route, user_id, key, at, state)`; written only after a consent of its own, with place data stripped from
+  the picture, checked by `worker/moderation.js` before anybody sees it, reported and blocked through `worker/safety.js`,
+  deleted with the account. Nothing is shown until real people have written: no stars at zero.
+- **Inviting friends inside the app.** Today "Share" sends the text and the GPX through the phone. Later a planned hike in the
+  friends' plan (`compete`, consent `plan`): route id, name and day, never a start time next to a home.
+- **A route of a chosen length from home.** Needs a routing server (section 2, Valhalla). `routeCan('length')` is its switch.
+- **What a plan may hold back**: `routeCan('offline' | 'guide' | 'length')`, all open now. Everything else is free. It is asked
+  when something starts; a saved map and a route already being followed are never cut off.

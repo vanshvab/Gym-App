@@ -39,6 +39,11 @@
 @font-face{font-family:'Onest';font-style:normal;font-weight:600;font-display:optional;src:url('fonts/onest-cyrillic-600.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:'Onest';font-style:normal;font-weight:700;font-display:optional;src:url('fonts/onest-latin-700.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Onest';font-style:normal;font-weight:700;font-display:optional;src:url('fonts/onest-cyrillic-700.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+/* The map writes its names with the app's own font: MapLibre asks for a face by its full name (ui/map-style.js). Same files. */
+@font-face{font-family:'Onest Medium';font-style:normal;font-weight:400;font-display:optional;src:url('fonts/onest-latin-500.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Onest Medium';font-style:normal;font-weight:400;font-display:optional;src:url('fonts/onest-cyrillic-500.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Onest SemiBold';font-style:normal;font-weight:400;font-display:optional;src:url('fonts/onest-latin-600.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Onest SemiBold';font-style:normal;font-weight:400;font-display:optional;src:url('fonts/onest-cyrillic-600.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 /* Typefaces ship with the app: a phone in a basement has no network,
    and no request leaves for a third party. 167 KB for both families. */
 
@@ -5480,6 +5485,53 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .rm-sc{font-size:12px;fill:var(--fg-2)}.rm-sc.end{text-anchor:end}
 .rm-scale{stroke:var(--fg-2);stroke-width:2}
 .rm-by{position:absolute;right:0;bottom:0;padding:2px var(--sp-2);border-radius:var(--r-sm) 0 0 0;font-size:11px;line-height:16px;color:var(--fg-2);background:var(--tile)}
+/* Routes: the real map (ui/map-view.js) and its screens (ui/screen-routes.js). A hike is orange here, on the map and in its
+   figures (Ivan does not want brown): --route-line for the line, --route-ink for text, AA on the tile. */
+:root{--route-line:#FF8A33;--route-ink:#FF9A4D}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--route-line:#F26A0A;--route-ink:#B34700}}
+:root[data-theme="light"]{--route-line:#F26A0A;--route-ink:#B34700}
+[data-sport="foot"] .rt{--sport:var(--route-ink);--mh:var(--route-ink);--hi:var(--route-ink);--acc:var(--route-ink)}
+.rt .iconbtn{border-radius:var(--r-sm)}
+.rt .k-title{text-wrap:balance}
+.ohm{position:relative;overflow:hidden;border-radius:var(--r);background:var(--tile);touch-action:pan-y}
+.ohm-in,.ohm .ohm-el{position:absolute;inset:0}
+.rt-map{height:min(46vh,400px)}
+.rt-map.one{height:clamp(240px,calc(var(--vvh,100dvh) - 508px),440px)}
+.ohm-by{position:absolute;right:0;bottom:0;max-width:100%;min-height:0;padding:3px var(--sp-2);border-radius:var(--r-sm) 0 0 0;font-size:11px;line-height:16px;font-weight:500;color:var(--fg-2);background:var(--tile);z-index:2}
+.ohm-by::before{content:'';position:absolute;inset:-22px 0 0}
+.ohm-btn{position:absolute;top:var(--sp-3);display:inline-flex;align-items:center;justify-content:center;width:var(--tap);height:var(--tap);border-radius:var(--r-sm);background:var(--tile);color:var(--fg);z-index:2}
+.ohm-tr{right:var(--sp-3)}.ohm-tl{left:var(--sp-3)}
+.ohm-say{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-3);padding:var(--sp-5);text-align:center;background:var(--tile);z-index:1}
+.ohm-say p{margin:0;color:var(--fg-2)}.ohm-say .rm{width:100%}
+.ohm-mk.end{display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}
+.ohm-mk b{padding:3px 8px;border-radius:7px;background:#0B0B0D;color:#fff;font-size:13px;line-height:18px;font-weight:600}
+.ohm-mk.end i{width:12px;height:12px;border-radius:4px;background:#fff;border:3px solid #0B0B0D;box-sizing:border-box}
+:root[data-theme="dark"] .ohm-mk b{background:#fff;color:#0B0B0D}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ohm-mk b{background:#fff;color:#0B0B0D}}
+.ohm-mk.me{box-sizing:border-box;width:24px;height:24px;border-radius:7px;background:var(--hi-fixed,#8B5CF6);border:4px solid #fff;z-index:3}
+.rt-h{display:flex;align-items:center;gap:var(--sp-1)}
+.rt-h .endname{margin:0;min-width:0}.rt-f{margin-left:auto;flex:none}
+.rt-row .k-label{font-size:var(--fs-md);font-weight:600;white-space:normal;overflow:visible;text-overflow:clip;text-wrap:balance}
+.rt-one .k-body{gap:var(--sp-4)}
+.rt-one .k-tiles .k-tile{padding:10px 14px;gap:2px}
+.rt-one .k-tvalue{font-size:20px;line-height:1.25;overflow-wrap:break-word}
+.rt-how .k-btn{width:100%}
+.rt-fame{margin:0;font-size:var(--fs-md);font-weight:600}
+.rt-heart.on{color:var(--sport)}
+.rt-ph{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2)}
+.rt-pt{aspect-ratio:1;border-radius:var(--r-sm);overflow:hidden;background:var(--tile);color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-1);padding:0;font-size:var(--fs-sm)}
+.rt-pt img,.rt-big{display:block;width:100%;height:100%;object-fit:cover}.rt-big{height:auto;border-radius:var(--r)}
+.rt-full{position:fixed;inset:0;border-radius:0;z-index:30}
+.rt-full .ohm-btn{top:calc(env(safe-area-inset-top,0px) + var(--sp-3))}
+.rt-full .ohm-by{bottom:auto;top:calc(env(safe-area-inset-top,0px) + var(--sp-3) + var(--tap) + var(--sp-2));border-radius:var(--r-sm) 0 0 var(--r-sm)}
+.rt-panel{position:fixed;left:0;right:0;bottom:0;z-index:31;display:flex;flex-direction:column;gap:var(--sp-3);padding:var(--sp-5) var(--sp-4) calc(env(safe-area-inset-bottom,0px) + var(--sp-3));border-radius:var(--r) var(--r) 0 0;background:var(--bg)}
+.rt-panel p{margin:0;text-align:center}
+.rt-two{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3)}
+.rt-two b{display:block;font-size:var(--fs-2xl);line-height:1.1}.rt-two span{color:var(--fg-2)}
+.rt-say{font-size:var(--fs-lg);font-weight:600}
+.rt-off{display:flex;align-items:center;gap:var(--sp-3);color:var(--warn)}
+.rt-off span{color:var(--fg-2)}.rt-off b{display:block;font-size:var(--fs-xl);color:var(--fg)}
+html.rt-on :is(#tabbar,.appbar){display:none!important}
 /* the new design's own pieces (ui/screen-health.js, ui/screen-sport.js) */
 .endname{margin:var(--sp-1) 0 0;font-size:var(--fs-xl);line-height:1.15}
 .hero .endname + .tiny{margin-top:var(--sp-1)}
@@ -6302,6 +6354,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/learn.js"></script>
 <script src="js/data/strings/lift.js"></script>
 <script src="js/data/strings/location.js"></script>
+<script src="js/data/strings/map.js"></script>
 <script src="js/data/strings/mini.js"></script>
 <script src="js/data/strings/morefriends.js"></script>
 <script src="js/data/strings/mus.js"></script>
@@ -6326,6 +6379,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/supp.js"></script>
 <script src="js/data/strings/tabsc.js"></script>
 <script src="js/data/strings/time.js"></script>
+<script src="js/data/strings/trails.js"></script>
 <script src="js/data/strings/train.js"></script>
 <script src="js/data/strings/water.js"></script>
 <script src="js/data/strings/week-an.js"></script>
@@ -6473,6 +6527,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/ai-coach.js"></script>
 <script src="js/data/hevy.js"></script>
 <script src="js/data/photos.js"></script>
+<script src="js/data/map-store.js"></script>
 <script src="js/data/avatars.js"></script>
 <script src="js/data/body-photocheck.js"></script>
 <script src="js/data/ex-match.js"></script>
@@ -6491,6 +6546,8 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/body-female.js"></script>
 <script src="js/ui/charts.js"></script>
 <script src="js/ui/route-map.js"></script>
+<script src="js/ui/map-style.js"></script>
+<script src="js/ui/map-view.js"></script>
 <script src="js/data/body-plate.js"></script>
 <script src="js/ui/body-plate.js"></script>
 <script src="js/ui/body.js"></script>
@@ -6560,6 +6617,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-draft.js"></script>
 <script src="js/ui/screen-profile.js"></script>
 <script src="js/ui/screen-gyms.js"></script>
+<script src="js/ui/screen-routes.js"></script>
 <script src="js/ui/screen-garmin.js"></script>
 <script src="js/ui/garmin-send.js"></script>
 <script src="js/ui/garmin-ex.js"></script>

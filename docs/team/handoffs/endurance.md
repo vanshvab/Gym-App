@@ -1,3 +1,16 @@
+# Endurance — handoff (22 Dec 2026, the real map of Routes)
+
+Plan and state: `docs/team/specs/run-hike-routes.md`, sections 10 and 11. Built behind `ROUTES_ON=false`
+(`ui/screen-routes.js`): map and list by sport, near me, filters, search, a route's page, own GPX, photos of one's own,
+offline, following. Tests: `trails`, `map-file`, `trails-ui`.
+
+Decisions waiting for Ivan: the pictures; the bucket (section 10); the privacy text; whether hearts and done marks travel
+with the account; the hike's orange `--route-line`, used on route screens only (the sport's own hue elsewhere is unchanged).
+Next: the whole of Norway as map tiles (the scripts take any bbox), weather, then section 11.
+Unconfirmed: Kartverket's importance codes; walking a route with a real phone.
+
+---
+
 # Endurance — handoff (22 Dec 2026, run, hikes and routes)
 
 Plan: `docs/team/specs/run-hike-routes.md`. In code, on no screen: `domain/summits.js` (mountains from a track),

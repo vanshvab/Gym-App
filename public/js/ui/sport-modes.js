@@ -149,6 +149,7 @@ function smoPage(k){
   else parts.push(smoWeekTiles(list,k));
   if(k==='yoga')parts.push(breathEntry());
   parts.push(smoActions(k));
+  const routes=routesEntry(k); if(routes)parts.push(routes);      // real routes on a map (ui/screen-routes.js)
   if(k==='snow'&&list.length)parts.push(smoSeasonBlock(list));
   if(list.length)parts.push('<div class="sectitle">'+esc(t('nd.recent'))+'</div>'+uiStack(uiList(list.slice(0,5).map(a=>smoActRow(a,k))),
     list.length>5?'<button class="exmore" onclick="go(\'smhist\',{k:\''+k+'\'})">'+esc(t('nd.allHist',{n:list.length}))+'</button>':''));
