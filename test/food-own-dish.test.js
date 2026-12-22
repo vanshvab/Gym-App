@@ -34,6 +34,15 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   await P.tap('#view button[onclick^="addToMeal"]');
   if(!(await ev(()=>SEARCH_ID==='food'&&NAV[NAV.length-1].screen==='search')))throw new Error('ASSUMPTION BROKEN — the food search did not open');
 
+  /* Ivan, 22 Dec: «my dishes, це повинно бути прям по кліку лише… Навіщо мені оця штука, яка розказує, як мені його зробити» */
+  await t('with no dish saved My dishes is one line with no words about how, and a tap on it goes straight to making one',async()=>{
+    eq(await ev(()=>{const c=document.querySelector('.dishx');return[c.textContent.trim(),c.querySelectorAll('button').length,c.getBoundingClientRect().height<=48,c.querySelector('button').getBoundingClientRect().height>=44]}),['My dishes',1,true,true]);
+    await P.tap('.dishx .dfxhead');
+    eq(await ev(()=>[NAV[NAV.length-1].screen,RC.items.length]),['recipe',0],'the screen after the tap');
+    await P.tap('#view .backlink, #view .k-back');
+    eq(await ev(()=>SEARCH_ID==='food'&&NAV[NAV.length-1].screen),'search','Back returns to Add food');
+  });
+
   await t('an own dish can still be created through Own → Own dish',async()=>{
     await P.tap('.fways button[onclick="foodOwnSheet()"]');
     await P.tap('#scrim .k-row[onclick="openRecipe()"]');
@@ -57,9 +66,14 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     await P.tap('#view button[onclick^="addToMeal"]');
     /* the query typed for the ingredient is kept (it survives leaving the search); ✕ empties it */
     if(await ev(()=>!!document.querySelector('#sq').value))await P.tap('.srchclr');
+    eq(await ev(()=>[...document.querySelectorAll('#slocal .frow .nm')].map(x=>x.textContent).indexOf('Rice bowl')),-1,'the dishes are out only after a tap');
+    await P.tap('.dishx .dfxhead');
     const names=await ev(()=>[...document.querySelectorAll('#slocal .frow .nm')].map(x=>x.textContent));
     eq(names.indexOf('Rice bowl')>=0,true,'Rice bowl among '+JSON.stringify(names.slice(0,6)));
     eq(await ev(()=>!!document.querySelector('.fnodish')),false,'the empty line with a dish saved');
+    /* its row opens the dish, as before */
+    await P.tap('.dishx .fmain');
+    eq(await ev(()=>[NAV[NAV.length-1].screen,PF.name]),['portion','Rice bowl'],'the row of the dish');
   });
 
   if(P.errors.length){fail++;console.log('FAIL page errors: '+P.errors.join(' | '))}

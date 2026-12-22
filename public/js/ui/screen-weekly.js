@@ -161,7 +161,7 @@ function weeklyLiftsHTML(f){
   if(!f.lifts.length)return wkNone(title);
   return uiList(f.lifts.map(x=>{
     const s=weeklyLiftState(x), cls=s==='up'?'ok':(s==='down'?'bad':'');
-    return uiRow({pic:exPic(exById(x.ex),32),label:esc(exTitle(x.ex)),sub:'<span class="wk-'+cls+'">'+esc(t(WEEKLY_LIFT[s]))+'</span>',raw:true,
+    return uiRow({pic:exPic(exById(x.ex),32,{place:'report'}),label:esc(exTitle(x.ex)),sub:'<span class="wk-'+cls+'">'+esc(t(WEEKLY_LIFT[s]))+'</span>',raw:true,
       end:wkNum(t('weekly.e1rm',{a:x.prev,b:x.now}))});
   }).concat([uiRow({label:esc(t('weekly.liftsNote')),raw:true,cls:'wk-wrap wk-note'})]),title);
 }

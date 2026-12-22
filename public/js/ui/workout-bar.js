@@ -149,7 +149,9 @@ function renderWorkoutBar(){
   if(!show){if(el)el.remove();return}
   const kinds=wkbKinds(), gym=kinds[0]==='gym', o=gym?wkbGym():wkbRun(Date.now());
   if(!el){el=document.createElement('div');el.id='wkbar';el.className='wkbar';document.body.appendChild(el);wkbSwipe(el)}
-  if(el.held&&fold&&el.classList.contains('fold'))return tickWorkoutBar();   // under the finger: not redrawn
+  /* Under the finger or on its way it is not redrawn; what changed meanwhile is drawn when it has landed. */
+  if((el.held||el.going)&&fold===el.classList.contains('fold')){el.stale=true;return tickWorkoutBar()}
+  if(el.going)wkbStill(el);
   el.classList.toggle('fold',fold); wkbStand(el);
   const btn=(cls,fn,label,body)=>'<button type="button" class="'+cls+'" onclick="'+fn+'" aria-label="'+esc(label)+'">'+body+'</button>';
   const open=k=>k==='gym'?'openLog()':'openRun()', back=k=>t(k==='gym'?'wkb.back':'wkb.backRun');
@@ -165,14 +167,82 @@ function renderWorkoutBar(){
     btn('wkx',gym?'cancelDraft()':'cancelRun()',t(gym?'wkb.discard':'wkb.discardRun'),icon('trash',18));
   tickWorkoutBar();
 }
-/* Folding is the person's own tap or swipe; only then does anything slide (and not with reduce-motion).
-   side: the edge it was thrown at (-1 left, 1 right); with none it goes back to the edge it stood at. */
-function wkbFold(on,side){
+/* ---- one object, two shapes ----
+   Ivan, 22 Dec: «цікаво, як працює анімація, коли я його протягую наверх і відкриваю його зверху»; «зроби, щоб воно
+   було плавно, красиво». The tab is the bar pushed off the screen's edge, a little smaller, only its inner end
+   showing. Opening draws it out of the edge and down to its place in one motion; folding is the same way back.
+   Only transform and opacity move: the whole bar scales evenly (46/58, so no corner is stretched), the tab's own
+   content is scaled back to its size, and the two contents take turns. Whatever is on screen when a new tap or a
+   finger comes is where the next motion starts. With reduce-motion it is a short fade in the new place. */
+const WKB_MS=380;
+/* The one curve: how much of the way is left at each of 20 equal steps, a critically damped spring, so it never
+   goes past its place. v is the speed it is let go with, in ways per second; a tap starts it gently. */
+function wkbCurve(v){
+  const w=15, T=WKB_MS/1000, u=Math.max(.4*w,Math.min(w,v||0)), at=t=>(1+(w-u)*t)*Math.exp(-w*t), end=at(T), o=[];
+  for(let i=0;i<=20;i++)o.push(at(T*i/20)-end*i/20);
+  return o;
+}
+const wkbOp=e=>e?+getComputedStyle(e).opacity:0;
+/* A copy of what stood there, for the eye alone. */
+function wkbCopy(n,cls){
+  const c=n.cloneNode(true); c.className=cls; c.removeAttribute('id'); c.removeAttribute('style'); c.setAttribute('aria-hidden','true');
+  c.querySelectorAll('.wkskin,.wkgh').forEach(x=>x.remove());
+  c.querySelectorAll('*').forEach(x=>{x.removeAttribute('id');x.removeAttribute('onclick');x.removeAttribute('aria-label');if(x.tagName==='BUTTON')x.tabIndex=-1});
+  c.removeAttribute('onclick'); if(c.tagName==='BUTTON')c.tabIndex=-1;
+  return c;
+}
+/* How it looks this instant, still or on its way: the box, and how much of each content shows. */
+function wkbLook(el){
+  const sk=el.querySelector('.wkskin'), gh=el.querySelector('.wkgh'), fold=el.classList.contains('fold'), b=(sk||el).getBoundingClientRect();
+  const skin=fold?(sk||null):wkbCopy(el,'wkbar wkskin'), say=['resting','restend'].filter(k=>el.classList.contains(k)).join(' ');
+  if(!fold)skin.style.width=el.offsetWidth+'px';
+  return{l:b.left,r:b.right,t:b.top,h:b.height,fold:fold,
+    tab:fold?wkbOp(el.querySelector('.wktab')):wkbOp(gh),
+    bar:sk?wkbOp(sk.firstElementChild):fold?0:wkbOp(el.firstElementChild),
+    skin:skin, tabc:fold?wkbCopy(el.querySelector('.wktab'),'wktab wkgh '+say):(gh||null)};
+}
+/* Everything it was doing is dropped; the next thing decides where it is. */
+function wkbStill(el){
+  el.going=0; el.getAnimations({subtree:true}).forEach(a=>a.cancel());
+  el.querySelectorAll('.wkskin,.wkgh').forEach(x=>x.remove());
+  el.classList.remove('skinned','held'); document.body.classList.remove('wkgo');
+  el.style.translate=''; el.style.transition='';
+}
+let WKBGO=0;
+function wkbGo(el,anim){
+  const n=el.going=++WKBGO; document.body.classList.add('wkgo');
+  anim.onfinish=function(){if(el.going!==n)return; wkbStill(el); if(el.stale&&el.isConnected){el.stale=false;renderWorkoutBar()}};
+}
+function wkbMorph(el,was,v){
+  const fold=el.classList.contains('fold'), left=el.classList.contains('atl'), ms={duration:WKB_MS,fill:'both'}, b=el.getBoundingClientRect();
+  if(islandCalm())return wkbGo(el,el.animate([{opacity:0},{opacity:1}],{duration:150,fill:'both'}));
+  /* The two contents take turns: the old one is gone before the new one can be read over it. */
+  const out=(e,o)=>e&&e.animate([{opacity:o},{opacity:0,offset:.24},{opacity:0}],ms), come=(e,o)=>e&&e.animate([{opacity:o},{opacity:o,offset:.24},{opacity:1,offset:.65},{opacity:1}],ms);
+  const sk=was.skin, gh=was.tabc;
+  if(fold&&sk){el.appendChild(sk);el.classList.add('skinned')}
+  if(!fold&&gh){el.appendChild(gh)}
+  const H=fold?(sk?sk.offsetHeight:58):el.offsetHeight, s0=was.h/H, s1=fold?b.height/H:1;
+  const dx=left?was.r-b.right:was.l-b.left, dy=was.t-b.top, way=wkbCurve(v?v/Math.max(1,Math.abs(dx)):0);
+  const mv=k=>'translate('+dx*k+'px,'+dy*k+'px)', sc=k=>s1+(s0-s1)*k;
+  if(fold){
+    if(sk){sk.animate(way.map(k=>({transform:'scale('+sc(k)+')'})),ms);[...sk.children].forEach(c=>out(c,was.bar))}
+    come(el.querySelector('.wktab'),was.tab);
+    wkbGo(el,el.animate(way.map(k=>({transform:mv(k)})),ms));
+  }else{
+    [...el.children].forEach(c=>{if(c!==gh)come(c,was.bar)});
+    if(gh){out(gh,was.tab);gh.animate(way.map(k=>({transform:'scale('+1/sc(k)+')'})),ms)}
+    wkbGo(el,el.animate(way.map(k=>({transform:mv(k)+' scale('+sc(k)+')'})),ms));
+  }
+}
+/* Folding is the person's own tap or swipe; only then does anything move.
+   side: the edge it was thrown at (-1 left, 1 right); with none it goes back to the edge it stood at.
+   v: how fast it was let go, px a second. */
+function wkbFold(on,side,v){
+  const old=$('#wkbar'), was=old&&wkbLook(old); if(old)wkbStill(old);
   if(on&&side)wkbPlaceSet(side<0,wkbPlace().up);
   viewSet('bar.fold',on?1:0); haptic('tap'); renderWorkoutBar();
   const el=$('#wkbar'); if(!el)return;
-  el.style.transform=''; el.style.transition='';
-  el.classList.remove('wkmv'); void el.offsetWidth; el.classList.add('wkmv');
+  if(was&&was.fold!==!!on)wkbMorph(el,was,v);
   const b=el.querySelector(on?'.wktab':'.wkmain'); if(b)b.focus({preventScroll:true});
 }
 /* The room the tab has: the lowest and the highest top on this screen, and the whole way the share is taken of
@@ -186,15 +256,18 @@ function wkbRoom(el){
 /* The bar: a sideways throw folds it to that edge; a drag up or down on it is the page's own scroll
    (touch-action in the CSS).
    The tab: it is picked up and goes wherever the finger goes. Let go, it glides to the nearer side, a throw
-   counting for where it was heading, at the height it was let go. A short quick flick inward still opens it.
+   counting for where it was heading, at the height it was let go, with the speed the finger had. A short quick flick inward still opens it.
    Under 8 px of travel either one is a tap. */
 const WKB_FLICK=300;                     // ms: longer than this in the hand is carrying, not a flick
 function wkbSwipe(el){
   if(!el.addEventListener)return;
-  let x0=null,y0=0,dx=0,dy=0,t0=0,id=null,on=false,at=0,fold=false,from=null,room=null,trail=[];
+  let x0=null,y0=0,dx=0,dy=0,t0=0,id=null,on=false,at=0,fold=false,from=null,room=null,trail=[],off=[0,0];
   /* The left edge: the screen's, or the sidebar's on a wide window. */
   const wall=()=>{const s=document.querySelector('nav.tabbar'),r=s&&s.getBoundingClientRect();return r&&r.left<=0&&r.width<innerWidth/2?r.right:0};
+  /* A finger or a mouse needs no focus ring on what it has just pressed; a key brings it back. */
+  el.addEventListener('keydown',function(){el.classList.remove('byhand')});
   el.addEventListener('pointerdown',function(e){
+    el.classList.add('byhand');
     if(x0!=null||(e.pointerType==='mouse'&&e.button!==0))return;
     x0=e.clientX;y0=e.clientY;dx=dy=0;t0=e.timeStamp;id=e.pointerId;on=false;at=0;fold=wkbFolded();trail=[]});
   el.addEventListener('pointermove',function(e){
@@ -203,42 +276,46 @@ function wkbSwipe(el){
     if(!on){
       if(fold?Math.hypot(dx,dy)<8:Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy))return;
       on=true;try{el.setPointerCapture(id)}catch(_){}
-      el.classList.remove('wkmv');el.style.transition='none';el.style.transform='';
-      if(fold){el.held=true;room=wkbRoom(el);from=el.getBoundingClientRect();el.classList.add('held')}
+      el.style.transition='none';
+      /* Caught on its way, it is taken from where it is, not from where it was going. */
+      if(fold){
+        const v=el.getBoundingClientRect(); wkbStill(el); el.style.transition='none';
+        el.held=true;room=wkbRoom(el);from=el.getBoundingClientRect();off=[v.left-from.left,v.top-from.top];el.classList.add('held');
+      }
     }
-    if(!fold){el.style.transform='translateX('+dx+'px)';return}
     trail.push([e.timeStamp,e.clientX]);while(trail.length>2&&e.timeStamp-trail[0][0]>100)trail.shift();
-    const L=wall(), x=Math.max(L,Math.min(innerWidth-from.width,from.left+dx)), y=Math.max(room.high,Math.min(room.low,from.top+dy));
-    el.style.transform='translate('+(x-from.left)+'px,'+(y-from.top)+'px)';
+    if(!fold){el.style.translate=dx+'px';return}
+    const L=wall(), x=Math.max(L,Math.min(innerWidth-from.width,from.left+off[0]+dx)), y=Math.max(room.high,Math.min(room.low,from.top+off[1]+dy));
+    el.style.translate=(x-from.left)+'px '+(y-from.top)+'px';
   });
   const end=function(e){
     if(x0==null||e.pointerId!==id)return;
     x0=null; const up=e.type==='pointerup';
     /* Its touch is kept from the browser (below), so a finger's tap is answered here. */
     if(!on){if(fold&&up&&e.pointerType==='touch'){at=Date.now();wkbFold(0)}return}
-    on=false; at=Date.now(); el.held=false; el.classList.remove('held');
+    on=false; at=Date.now(); el.held=false;
+    const a=trail[0], z=trail[trail.length-1], v=up&&z[0]>a[0]&&e.timeStamp-z[0]<80?(z[1]-a[1])/(z[0]-a[0]):0;   // px a millisecond
     if(!fold){
-      if(up&&Math.abs(dx)>=48)return wkbFold(1,dx);
-      el.style.transition=islandCalm()?'none':'transform .2s ease-out'; el.style.transform='';return;
+      if(up&&Math.abs(dx)>=48)return wkbFold(1,dx,Math.max(0,dx<0?-v:v)*1000);
+      el.style.transition=islandCalm()?'none':'translate .2s ease-out'; el.style.translate='0px';return;
     }
     const was=el.getBoundingClientRect(), L=wall(), mid=(L+innerWidth)/2, c=was.left+was.width/2, left=wkbPlace().left;
-    if(up&&(left?dx:-dx)>=24&&Math.abs(dx)>Math.abs(dy)&&e.timeStamp-t0<WKB_FLICK&&(c<mid)===left)return wkbFold(0);
-    if(up){
-      const a=trail[0], z=trail[trail.length-1], v=z&&z[0]>a[0]&&e.timeStamp-z[0]<80?(z[1]-a[1])/(z[0]-a[0]):0;
-      wkbPlaceSet(c+v*120<mid,(room.low-was.top)/room.way); haptic('tap');
-    }
-    /* From where the finger left it to where it now stands. */
-    el.style.transform='';renderWorkoutBar();
-    if(islandCalm())return;
-    const to=el.getBoundingClientRect();
-    el.style.transform='translate('+(was.left-to.left)+'px,'+(was.top-to.top)+'px)';void el.offsetWidth;
-    el.style.transition='transform .32s cubic-bezier(.2,.9,.25,1)';el.style.transform='';
+    if(up&&(left?dx:-dx)>=24&&Math.abs(dx)>Math.abs(dy)&&e.timeStamp-t0<WKB_FLICK&&(c<mid)===left)return wkbFold(0,0,Math.abs(v)*1000);
+    if(up){wkbPlaceSet(c+v*120<mid,(room.low-was.top)/room.way);haptic('tap')}
+    /* From where the finger left it to where it now stands, each part of it from its own place. */
+    const parts=[...el.querySelectorAll('.wktab>*')].map(n=>[n,n.getBoundingClientRect().left-was.left]);
+    el.style.translate='';el.style.transition='';wkbStand(el);el.stale=true;
+    if(islandCalm()){el.classList.remove('held');renderWorkoutBar();return}
+    const to=el.getBoundingClientRect(), X=was.left-to.left, Y=was.top-to.top, way=wkbCurve((X>0?-v:v)*1000/Math.max(1,Math.abs(X))), ms={duration:WKB_MS,fill:'both'};
+    parts.forEach(p=>{const d=p[1]-(p[0].getBoundingClientRect().left-to.left);if(Math.abs(d)>1)p[0].animate(way.map(k=>({transform:'translateX('+d*k+'px)'})),ms)});
+    wkbGo(el,el.animate(way.map(k=>({transform:'translate('+X*k+'px,'+Y*k+'px)'})),ms));
   };
   el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end);
   /* The tab stands at the very edge, where iOS starts its own swipe back: the touch is the tab's alone. */
   el.addEventListener('touchstart',function(e){if(wkbFolded()&&e.cancelable)e.preventDefault()},{passive:false});
   /* The click that follows a flick belongs to the flick. */
-  el.addEventListener('click',function(e){if(at&&Date.now()-at<400){at=0;e.preventDefault();e.stopPropagation()}},true);
+  el.addEventListener('click',function(e){if(at&&Date.now()-at<400){at=0;e.preventDefault();e.stopPropagation()}
+    else if(e.target.closest('.wkskin'))wkbFold(0)},true);   // a mouse on the bar still folding: open it again
 }
 /* A rest that has just run out, for a folded bar: the sound and the haptic are the timer's own on every screen
    (screen-train.js restCue); the tab turns over and says it for a few seconds. */

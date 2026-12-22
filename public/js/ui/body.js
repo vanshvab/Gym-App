@@ -157,8 +157,13 @@ function bodyMap(weights,o){
   /* One group can be singled out — the muscle opened under the volume chart —
      and is outlined wherever it is drawn. */
   SELG=o.sel||null; BODYPICK=o.pick||null;
-  const f0=bodyFig(fig,'f',w), b0=bodyFig(fig,'b',w);
+  /* o.place: where the map stands (BODY_PLACES, ui/body-figure.js). There the sculpted figure takes the drawing's
+     place once its file has loaded, with the same muscle singled out and the same taps. */
+  const plate=function(s){return function(){SELG=o.sel||null; BODYPICK=o.pick||null; const h=bplFig(s,w); SELG=null; BODYPICK=null; return h}};
+  const draw=(s,now)=>bodyPlaceOn(o.place)&&fig===bodyData()?bplOr(bplKind(w),now,plate(s)):now;
+  const fv=bodyFig(fig,'f',w), bv=bodyFig(fig,'b',w);
   SELG=null; BODYPICK=null;
+  const f0=draw('f',fv), b0=draw('b',bv);
   /* With a pick handler every muscle is a button: a tap opens that group. */
   return'<div class="bm'+(o.cls?' '+o.cls:'')+(o.pick?' pick':'')+'" id="'+id+'" data-side="'+side+'"'+
     /* A picking map is a group VoiceOver can find and name (audit D14). */

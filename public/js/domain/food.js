@@ -101,6 +101,7 @@ function addFood(o){
   /* From a dish or a drink of one's own: which nutrients some part gave no figure for (partsNut, domain/nutrients.js). */
   if(Array.isArray(o.nutGap))e.nutGap=o.nutGap;
   if(o.drink)e.drink=1;
+  if(o.dk)e.dk=o.dk;   // the kind of drink its packet's categories say (drinkOfTags, domain/food-kind.js)
   if(o.mid)e.mid=String(o.mid).slice(0,40);
   ST.food.log.push(e);
   /* The portion goes with it, so the + beside a recent food logs what was
@@ -269,7 +270,7 @@ function recipeFood(o){
    own foods: what it is and where it came from, never the log entry's date. */
 function foodCore(o){
   const c={name:o.name,per:o.per,code:o.code||null};
-  ['units','nut','src','q','base','en','fdc','brand','pack','liquid','parts','cook','chk','img','nutGap','drink'].forEach(function(k){if(o[k]!=null)c[k]=o[k]});
+  ['units','nut','src','q','base','en','fdc','brand','pack','liquid','parts','cook','chk','img','nutGap','drink','dk'].forEach(function(k){if(o[k]!=null)c[k]=o[k]});
   return typeof dishNutOf==='function'?dishNutOf(c):c;
 }
 /* The units a food can be weighed in. Grams always; then whatever the food

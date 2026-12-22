@@ -72,6 +72,7 @@ function shareCanvas(spec){
   spec=spec||{};
   if(spec.kind==='compete')return shareCompeteCanvas(spec);   /* the week card, at the end */
   if(spec.kind==='month')return shareMonthCanvas(spec);       /* the month's recap, at the end */
+  if(spec.kind==='year')return shareYearCanvas(spec);         /* the year's poster, at the end */
   if(spec.kind)return shareWorkoutCanvas(spec);   /* the workout card, below */
   const col=shareColors();
   const cv=document.createElement('canvas');
@@ -179,7 +180,7 @@ function shareRadar(c,col,axes,y){
    paints, and a card drawn a moment too early comes out in Times. */
 async function shareBlob(spec){
   try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
-  if(spec&&(spec.kind==='compete'||spec.kind==='month'))await shareCpIcon();
+  if(spec&&(spec.kind==='compete'||spec.kind==='month'||spec.kind==='year'))await shareCpIcon();
   const cv=shareCanvas(spec);
   return await new Promise(function(res){cv.toBlob(res,'image/png')});
 }
@@ -1017,6 +1018,39 @@ function shareMonthCanvas(spec){
     const top=foot-(fmt==='story'?44:fmt==='post'?16:12)-3*lh;
     c.fillStyle=col.fg2;lines.forEach((s,k)=>shareText(L,c,s,x,top+(k+1)*lh,iw-6));
     c.fillStyle=col.fg;c.font=shareUB(P.item,'700');shareNum(L,c,it[0],x,top-3,iw-10)});
+  cv.shareOverflow=L.over;cv.shareCut=L.cut;cv.shareBoxes=L.boxes;cv.shareW=W;cv.shareH=H;
+  return cv;
+}
+
+/* ============================================================
+   THE YEAR'S POSTER (Ivan, 22 Dec, the yearly recap): the year large, every day of it as a tile in the column of its
+   month, and what the year held in lines under it. The caller (recapYPoster, ui/screen-recap-year.js) hands over only
+   what may be in it, as for the month.
+     spec {kind:'year', fmt, num, lab, since, days:[[1 trained | 0 not | null not yet]…], items:[[value, name]]} */
+const SHARE_YR={story:{num:92,line:30,val:17,top:34},post:{num:64,line:23,val:14.5,top:12},square:{num:46,line:21,val:13,top:6}};
+function shareYearCanvas(spec){
+  const fmt=SHARE_FMT[spec.fmt]?spec.fmt:'post', W=SHARE_FMT[fmt][0], H=SHARE_FMT[fmt][1], P=SHARE_YR[fmt], M=SHARE_CP_M;
+  const cv=document.createElement('canvas');cv.width=W*SHARE_SCALE;cv.height=H*SHARE_SCALE;
+  const c=cv.getContext('2d');c.scale(SHARE_SCALE,SHARE_SCALE);c.textBaseline='alphabetic';
+  const col=shareColors(), hue=shareToken('--acc-train','#A78BFA'), off=shareToken('--tile-2','#1E1E23');
+  const L={left:M-12,right:W-M+1,top:M,bottom:H-M+1,over:[],cut:[],boxes:[]};
+  c.fillStyle=col.bg;c.fillRect(0,0,W,H);
+  let y=shareCpHead(L,c,W,24,col.fg,'','',col.fg2,SHARE_CP_ICON)+P.top;
+  L.blk='num';c.fillStyle=col.fg;c.font=shareUB(P.num);shareTrack(c,-P.num*.04);
+  y=shareCpN(L,c,spec.num,M-3,y,W-2*M,'left').y;shareTrack(c,0);
+  L.blk='lab';c.font=shareFont(fmt==='story'?18:14,600);
+  y=shareCpT(L,c,[spec.lab,spec.since].filter(Boolean).join('. ').replace(/\.$/,''),M,y+(fmt==='story'?16:12),W-2*M).y+shareCpDesc(c)+(fmt==='story'?20:11);
+  /* the lines from the foot up, the days in what is left between */
+  const foot=shareCpFoot(L,c,W,H,col.fg2), y1=foot-(fmt==='story'?22:10)-spec.items.length*P.line;
+  L.blk='items';
+  spec.items.forEach((it,i)=>{const b=y1+(i+1)*P.line-P.line*.28;
+    if(i){c.fillStyle=col.line;c.fillRect(M,y1+i*P.line,W-2*M,.75)}
+    c.fillStyle=col.fg;c.font=shareUB(P.val,'700');const w=shareNum(L,c,it[0],W-M,b,(W-2*M)*.5,'right');
+    c.fillStyle=col.fg2;c.font=shareFont(fmt==='story'?14:12.5,500);shareText(L,c,it[1],M,b,W-2*M-(w)-10)});
+  L.blk='days';
+  const h=y1-y-(fmt==='story'?18:9), n=spec.days.length, g=fmt==='square'?1.4:2, cw=(W-2*M+3)/n, ch=(h+g)/31;
+  spec.days.forEach((m,i)=>m.forEach((d,k)=>{if(d==null)return;shareRound(c,M+i*cw,y+k*ch,cw-3,ch-g,Math.min(3,(ch-g)*.35));c.fillStyle=d?hue:off;c.fill()}));
+  shareCpBox(L,M,y,W-M,y+h);
   cv.shareOverflow=L.over;cv.shareCut=L.cut;cv.shareBoxes=L.boxes;cv.shareW=W;cv.shareH=H;
   return cv;
 }

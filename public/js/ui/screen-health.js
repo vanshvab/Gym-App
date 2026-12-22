@@ -129,10 +129,13 @@ function htDrop(ids){
 const HT_HOLD=450, HT_SLOP=10, HT_EDGE=44, HT_STEP=8;
 let HT=null;
 const htCalm=()=>!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-function htTiles(st){return Array.prototype.slice.call(st.querySelectorAll('.ht-tile'))}
+/* Another strip takes the same hold and drag: data-hthold on it, data-htile on what moves, data-htdrop the function
+   that is given the new order (the basic foods' groups, ui/basic-foods.js). */
+const HT_TILE='.ht-tile,[data-htile]';
+function htTiles(st){return Array.prototype.slice.call(st.querySelectorAll(HT_TILE))}
 function htDown(e){
   if(HT||(e.button!=null&&e.button>0))return;
-  const tile=e.target&&e.target.closest&&e.target.closest('.ht-tile'), st=tile&&tile.parentNode;
+  const tile=e.target&&e.target.closest&&e.target.closest(HT_TILE), st=tile&&tile.parentNode;
   if(!st||!st.hasAttribute('data-hthold'))return;
   const p={tile:tile,st:st,id:e.pointerId,x:e.clientX,y:e.clientY,live:false};
   p.timer=setTimeout(function(){if(HT===p)htLift()},HT_HOLD);
@@ -182,7 +185,8 @@ function htEnd(commit){
   /* The click that ends a hold is not a tap on the tile. */
   const eat=e=>{e.stopPropagation();e.preventDefault()};
   document.addEventListener('click',eat,true); setTimeout(()=>document.removeEventListener('click',eat,true),400);
-  if(commit&&d.to!==d.from){const ids=d.ids.slice(), k=ids.splice(d.from,1)[0]; ids.splice(d.to,0,k); htDrop(ids)}
+  if(commit&&d.to!==d.from){const ids=d.ids.slice(), k=ids.splice(d.from,1)[0]; ids.splice(d.to,0,k);
+    const fn=window[d.st.getAttribute('data-htdrop')]; (typeof fn==='function'?fn:htDrop)(ids)}
 }
 if(typeof document!=='undefined'&&document.addEventListener){
   document.addEventListener('pointerdown',htDown,{passive:true});
@@ -191,7 +195,7 @@ if(typeof document!=='undefined'&&document.addEventListener){
   document.addEventListener('pointercancel',e=>{if(HT&&e.pointerId===HT.id)htEnd(false)});
   /* While a tile is lifted the strip and the page stay still under the finger. */
   document.addEventListener('touchmove',e=>{if(HT&&HT.live&&e.cancelable)e.preventDefault()},{passive:false});
-  document.addEventListener('contextmenu',e=>{if(HT&&e.target&&e.target.closest&&e.target.closest('.ht-tile'))e.preventDefault()});
+  document.addEventListener('contextmenu',e=>{if(HT&&e.target&&e.target.closest&&e.target.closest(HT_TILE))e.preventDefault()});
 }
 /* The day the training screen marks as next, in the week on screen there, if
    it is this week and not done yet. */

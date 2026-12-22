@@ -439,7 +439,7 @@ function beginDay(m,dayIdx,week,off){
     const rir=rec||dl||timed?null:Math.max(targetRIR(m,week,sl.exId),back?2:0);
     const sets=[];
     for(let i=0;i<n;i++)sets.push(newSetFor(tk,sg?sg.w:''));
-    const mk=miniKindOf(sl);
+    const mk=slotFinisher(m,week,sl,rec);
     return{exId:sl.exId,src:si,sets,note:sl.note||'',rest:sl.rest>0?sl.rest:null,hint:sg?sg.why:null,ss:groups[si],rec,...(mk?{mini:mk}:{}),
       tgt:{w:sg?sg.w:null,reps:sg?sg.reps:null,rir,lo:timed?null:(sl.repLow||null),hi:timed?null:(sl.repHigh||null),sec:timed?(sl.sec||ts.sec):null}};
   });
@@ -640,7 +640,7 @@ function viewLog(){
     if(en.ss)h+='<div class="sstag"><b>'+ssLetter(en.ss)+'</b>Суперсет'+
       (ssLast(ei)?' · останній, далі відпочинок':' · далі одразу наступна')+'</div>';
     /* Picture and name are one target: either opens the exercise. */
-    h+='<div class="exhead" data-ei="'+ei+'">'+uiExBtn({id:en.exId,size:34,cls:'exname',onclick:"go('ex',{id:'"+en.exId+"'})"})+
+    h+='<div class="exhead" data-ei="'+ei+'">'+uiExBtn({id:en.exId,size:34,place:'workout',cls:'exname',onclick:"go('ex',{id:'"+en.exId+"'})"})+
        /* The machine is taken: one tap to the swap screen, not two. */
        '<button class="iconbtn plain" onclick="go(\'swap\',{ei:'+ei+'})" aria-label="'+esc(tr('Замінити вправу'))+'">'+icon('repeat',20)+'</button>'+
        '<button class="iconbtn plain" onclick="exMenu('+ei+')" aria-label="Дії з вправою">'+icon('more',22)+'</button></div>';
@@ -1378,7 +1378,7 @@ function exMenu(ei){
   const en=ST.draft.entries[ei]; if(!en)return;
   const row=(ic,t,fn,sub)=>'<button onclick="'+fn+'"><span class="emic">'+icon(ic,18)+'</span><span class="grow">'+esc(tr(t))+
     (sub?'<small>'+esc(tr(sub))+'</small>':'')+'</span></button>';
-  sheet('<div class="emhead">'+exPic(exById(en.exId),44)+'<h3>'+esc(exTitle(en.exId))+'</h3></div>'+
+  sheet('<div class="emhead">'+exPic(exById(en.exId),44,{place:'workout'})+'<h3>'+esc(exTitle(en.exId))+'</h3></div>'+
     '<div class="menu emenu">'+
       (ST.draft.entries.length>1?row('drag','Змінити порядок','reorderSheet()'):'')+
       row('repeat','Замінити вправу','closeSheet();go(\'swap\',{ei:'+ei+'})')+
@@ -1396,7 +1396,7 @@ function reorderSheet(){
   sheet('<h3>'+esc(tr('Порядок вправ'))+'</h3><p class="tiny dim" style="margin:-4px 0 12px">'+esc(tr('Утримуй і тягни'))+'</p>'+
     '<div class="menu roword" data-sort="reorderEntries" data-sortarg="0">'+
     a.map(en=>{const st=en.sets.filter(x=>x.done).length;
-      return '<div class="rorow" data-sortrow>'+exPic(exById(en.exId),36)+'<span class="grow"><b>'+esc(exTitle(en.exId))+'</b><small>'+st+' / '+en.sets.length+' '+esc(tr('сетів'))+'</small></span>'+
+      return '<div class="rorow" data-sortrow>'+exPic(exById(en.exId),36,{place:'order'})+'<span class="grow"><b>'+esc(exTitle(en.exId))+'</b><small>'+st+' / '+en.sets.length+' '+esc(tr('сетів'))+'</small></span>'+
         '<span class="rograb">'+icon('drag',18)+'</span></div>'}).join('')+'</div>'+
     '<button class="btn block primary" style="margin-top:14px" onclick="closeSheet()">'+esc(tr('Готово'))+'</button>');
 }
@@ -1526,7 +1526,7 @@ function showMuscles(){
   }).join('');
   sheet('<h3>'+esc(t('train.musTitle'))+'</h3>'+
     '<p class="smsum num">'+esc(t('train.musSum',{d:tot.done,n:tot.plan}))+'</p>'+
-    '<div class="smmap">'+bodyMap(bodyForSets(d.entries),{sex:SEX()})+'</div>'+
+    '<div class="smmap">'+bodyMap(bodyForSets(d.entries),{sex:SEX(),place:'session'})+'</div>'+
     '<ul class="smlist">'+list+'</ul>'+
     '<div class="smkey"><span><i class="smb"></i>'+esc(t('train.musKeyBefore'))+'</span>'+
       '<span><i class="smo"></i>'+esc(t('train.musKeyDone'))+'</span>'+
@@ -1831,7 +1831,7 @@ function finishPrompt(){
   const why='<details class="why"><summary>'+esc(tr('Як це вплине на план'))+'</summary>'+
     '<p class="tiny muted" style="margin:4px 0 0">Записуються тільки відмічені сети. Невідмічені не потрапляють в історію і не вважаються провалом.</p>'+
     '<p class="tiny muted" style="margin:8px 0 0">Вага на наступний раз рахується з відмічених сетів.</p>'+
-    '<p class="tiny muted" style="margin:8px 0 0">Сети на наступний тиждень: для мʼязів, де є відмічені сети, рішення як звичайно — за крепатурою, пампом і повторами. Мʼязи без жодного відміченого сету лишаються без змін.</p>'+
+    '<p class="tiny muted" style="margin:8px 0 0">'+esc(t('fin.whySets'))+'</p>'+
     '<p class="tiny muted" style="margin:8px 0 0">День зараховується як зроблений цього тижня, а план не змінюється, якщо на фініші не обрати «оновити програму».</p></details>';
   sheet('<h3>Тренування не завершене</h3>'+
     '<p class="muted sm" style="margin-top:6px">'+(done?'Не відмічено сетів: <b>'+open+'</b>.':'Жодного сету ще не відмічено.')+'</p>'+
@@ -1998,7 +1998,7 @@ function fbkResSheet(){
     const to=exById(o.to), lvl=o.lvl>=2?t('fbk.offHurt'):t('fbk.offBit',{n:o.n});
     h+='<div class="fbk-offer" data-ex="'+esc(o.exId)+'"><div class="fbk-oh"><span class="pill warn">'+esc(lvl)+'</span><b>'+esc(exTitle(o.exId))+'</b></div>'+
       '<p class="sm muted">'+esc(t('fbk.offText'))+'</p>'+
-      '<div class="fbk-to">'+exPic(to,40)+'<span class="fbk-rl"><b>'+esc(exShown(to))+'</b><small>'+esc(swapWhyKeys(o.why).map(k=>t(k)).join(' · '))+'</small></span></div>'+
+      '<div class="fbk-to">'+exPic(to,40,{place:'feedback'})+'<span class="fbk-rl"><b>'+esc(exShown(to))+'</b><small>'+esc(swapWhyKeys(o.why).map(k=>t(k)).join(' · '))+'</small></span></div>'+
       uiSeg({items:[['keep',t('fbk.keep')],['swap',t('fbk.swap')]],cur:o.pick,act:'fbkOffer('+i+',{v})',id:'fbko-'+i,label:t('fbk.choose',{ex:exTitle(o.exId)})})+
       (o.pick?'<p class="tiny dim">'+esc(o.pick==='swap'?t('fbk.swapped',{ex:exShown(to)}):t('fbk.kept'))+'</p>':'')+
       '<p class="tiny muted">'+esc(t('fbk.doctor'))+'</p></div>';
@@ -2264,12 +2264,13 @@ function platePick(v){plateToggle(+v);plateSheet(window.__plateEi,'gym')}
 const SORE_SHORT=()=>[t('sore.l0'),t('sore.l1'),t('sore.l2'),t('sore.l3')];
 function soreLogRow(k,d){
   const f=(d.fb&&d.fb[k])||{}, cur=f.sore==null?null:String(f.sore), L=SORE_SHORT();
-  /* One row: the muscle on the left, the answer as a step slider on the right
-     (Ivan, 15 Dec: «просто його треба зробити слайдером, щоб воно займало
-     трошки менше місця»). Unanswered stays unanswered until a stop is chosen. */
+  /* One row: the muscle on the left, the answer as a small step slider on the right
+     (Ivan, 15 Dec: «просто його треба зробити слайдером, щоб воно займало трошки менше місця»; 22 Dec, of the new
+     look: «не займати всю ширину… займати таку ж саму площу, як і той», «не має кидати сильної уваги на себе»).
+     Unanswered stays unanswered until a stop is chosen. */
   return'<div class="sorerow" data-sore="'+k+'"><div class="soremain"><div class="soremus"><b class="sm">'+esc(mn(k))+'</b>'+
     '<span class="tiny dim">'+esc(t('sore.rowAsk'))+(f.src==='home'?' · '+esc(t('sore.fromHome')):'')+'</span></div>'+
-    uiStep({steps:L,cur:cur==null?null:+cur,fn:'soreLogPick',arg:k,id:'sore-'+k,label:mn(k)+' · '+t('sore.rowAsk'),none:t('sore.none')})+'</div>'+
+    uiStep({steps:L,small:1,ramp:'sore',cur:cur==null?null:+cur,fn:'soreLogPick',arg:k,id:'sore-'+k,label:mn(k)+' · '+t('sore.rowAsk'),none:t('sore.none')})+'</div>'+
     (f.strong&&f.sore===3?'<p class="tiny warnline">'+esc(t('sore.dropSet'))+'</p>':'')+'</div>';
 }
 function soreLogPick(i,el,k){soreLogSet(k+':'+i)}
