@@ -412,3 +412,8 @@ The test pictures `test/fixtures/fitness-shirtless-body-up.jpg` and
 `test/fixtures/fitness-lower-back-curl.jpg` are `exercises/Body-Up/0.jpg` and
 `exercises/Lower_Back_Curl/0.jpg` of free-exercise-db at the pinned commit
 above (public domain, the Unlicense).
+
+## Pictures of places in the recap (`public/img/far`)
+
+The 26 places a distance or a climb is told with (`FAR_ART`, `ui/screen-recap-facts.js`) are ours: made for OVERHUMAN with
+Recraft in December 2026 on a paid plan, which gives the maker the rights to use the result commercially, then cut out.
