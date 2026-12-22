@@ -12363,6 +12363,419 @@
   "block": "recap",
   "view": "як є"
  },
+ "recap ydays|button|All": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ydays|button|Bike, # days": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ydays|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ydays|button|Gym, # days": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ydays|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ydays|button|Other, # day": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ydays|button|Play": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ydays|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ydays|button|Run, # days": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ydays|button|Share this screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ydays|button|Swim, # day": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yend|button|All screens as pictures": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yend|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yend|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yend|button|Play": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yend|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yend|button|Share": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yhour|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yhour|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yhour|button|Play": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yhour|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yhour|button|Share this screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ylift|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ylift|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ylift|button|Play": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ylift|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ylift|button|Share this screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yme|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yme|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yme|button|Play": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yme|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ymus|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ymus|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ymus|button|Play": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ymus|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ymus|button|Share this screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ymus|tab|Body": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ymus|tab|Detailed": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ymus|tab|Groups": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ynum|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ynum|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ynum|button|Play": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ynum|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ynum|button|Share this screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yrec|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yrec|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yrec|button|Play": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yrec|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yrec|button|Share this screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ysport|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ysport|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ysport|button|Play": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ysport|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap ysport|button|Share this screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yvol|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yvol|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yvol|button|Play": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yvol|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yvol|button|Share this screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
  "recapList|button|Back": {
   "tab": "prog",
   "mode": null,
@@ -12466,6 +12879,48 @@
   "mode": null,
   "screen": "recapNums",
   "block": "recapNums",
+  "view": "як є"
+ },
+ "recapShare year|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapShare",
+  "block": "recapShare",
+  "view": "як є"
+ },
+ "recapShare year|button|Post #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapShare",
+  "block": "recapShare",
+  "view": "як є"
+ },
+ "recapShare year|button|Save image": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapShare",
+  "block": "recapShare",
+  "view": "як є"
+ },
+ "recapShare year|button|Square #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapShare",
+  "block": "recapShare",
+  "view": "як є"
+ },
+ "recapShare year|button|Story #": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapShare",
+  "block": "recapShare",
+  "view": "як є"
+ },
+ "recapShare year|switch|Sleep": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapShare",
+  "block": "recapShare",
   "view": "як є"
  },
  "recapShare|button|Back": {

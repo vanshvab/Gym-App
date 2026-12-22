@@ -8,7 +8,7 @@ const FILL="if(!window.__rcp){window.__rcp=JSON.stringify({s:ST.sessions,d:ST.da
   "ST.profile.bw=ST.profile.bw.filter(b=>b.date.slice(0,7)!=='2026-11');for(let i=1;i<=30;i++){const d='2026-11-'+String(i).padStart(2,'0');ST.daily[d]=Object.assign({},ST.daily[d],{sleep:{total:i%9?430:330}});ST.profile.bw.push({date:d,kg:Math.round((84-i*.06)*10)/10})}"+
   "ST.profile.bw.sort((a,b)=>a.date<b.date?1:-1);for(let i=2;i<=12;i++)ST.food.log.push({id:'rcpf'+i,date:'2026-11-'+String(i).padStart(2,'0'),t:720,name:'x',g:100,per:{kcal:2300,p:150,c:250,f:70},nut:{},meal:'x'});"+
   "ST.activities=ST.activities.concat([{id:'rcpa',date:'2026-11-08',type:'run',dist:6,dur:35}]);save()}";
-const RCP_UNDO="if(window.__rcp){const o=JSON.parse(window.__rcp);ST.sessions=o.s;ST.daily=o.d;ST.profile.bw=o.b;ST.food.log=o.f;ST.activities=o.a;if(o.r)ST.recap=o.r;else delete ST.recap;delete window.__rcp;save()}";
+const RCP_UNDO="if(window.__rcp){const o=JSON.parse(window.__rcp);ST.sessions=o.s;ST.daily=o.d;ST.profile.bw=o.b;ST.food.log=o.f;ST.activities=o.a;if(o.r)ST.recap=o.r;else delete ST.recap;delete window.__rcp;delete window.__rcy;save()}";
 const at=k=>FILL+";viewSet('recap.look','body');viewSet('recap.at','2026-11:"+k+"');NAV=[{screen:'recapList'},{screen:'recap',params:{ym:'2026-11'}}]";
 const LOOK=(k,v)=>at(k)+";viewSet('recap.look','"+v+"')";
 const SCREENS=['gym','rec','mus','wt','sleep','end'].map(k=>({id:'recap '+k,root:'.rcs',go:at(k)})).concat([
@@ -16,4 +16,12 @@ const SCREENS=['gym','rec','mus','wt','sleep','end'].map(k=>({id:'recap '+k,root
   {id:'recapNums', go:FILL+";NAV=[{screen:'recap',params:{ym:'2026-11'}},{screen:'recapNums',params:{ym:'2026-11'}}]"},
   {id:'recapShare',go:FILL+";NAV=[{screen:'recap',params:{ym:'2026-11'}},{screen:'recapShare',params:{ym:'2026-11'}}]"},
   {id:'recapList', go:RCP_UNDO+";NAV=[{screen:'recapList'}]"}]);
+/* The year's screens over the same data: starts at a real hour and two sports are put in, and the story stands still. */
+const YFILL=FILL+";if(!window.__rcy){window.__rcy=1;const m=['01','02','03','04','05','06','07','08','09','10'],a=JSON.parse(JSON.stringify(ST.sessions.find(s=>s.id==='rcp0')));"+
+  "m.forEach((x,i)=>['04','12','20'].forEach(d=>ST.sessions.push(Object.assign(JSON.parse(JSON.stringify(a)),{id:'rcy'+x+d,date:'2026-'+x+'-'+d}))));"+
+  "ST.sessions.forEach(s=>{if(/^rcy/.test(s.id))s.entries.forEach(e=>e.sets.forEach(q=>{q.w=(q.w||20)*(.6+(+s.date.slice(5,7))*.03)}));if(/^rc/.test(s.id))s.started=new Date(s.date+'T18:10:00').getTime()});"+
+  "ST.sessions.sort((x,y)=>x.date<y.date?1:-1);ST.activities=ST.activities.concat([['bike','05-09',42,110],['bike','06-14',61,150],['swim','07-02',1.5,40],['run','07-20',8,48],['yoga','08-08',0,30]].map((x,i)=>({id:'rcya'+i,type:x[0],date:'2026-'+x[1],dist:x[2],dur:x[3]})));save()}";
+const yat=k=>YFILL+";viewSet('recap.play','off');viewSet('recap.look','body');viewSet('recap.day','all');viewSet('recap.at','2026:"+k+"');NAV=[{screen:'recapList'},{screen:'recap',params:{ym:'2026'}}]";
+SCREENS.splice(SCREENS.length-1,0,...['ydays','yvol','ylift','yrec','ymus','yhour','ysport','ynum','yme','yend'].map(k=>({id:'recap '+k,root:'.rcs',go:yat(k)})),
+  {id:'recapShare year',go:YFILL+";NAV=[{screen:'recap',params:{ym:'2026'}},{screen:'recapShare',params:{ym:'2026'}}]"});
 module.exports={SCREENS,FILL,RCP_UNDO};

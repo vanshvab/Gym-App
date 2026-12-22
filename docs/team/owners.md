@@ -217,7 +217,9 @@ ai          public/js/data/ai-limit.js
 ai          public/js/ui/screen-claude.js
 ai          public/js/ui/screen-weekly.js
 ai          public/js/ui/screen-recap.js
+ai          public/js/ui/screen-recap-year.js
 ai          public/js/domain/recap.js
+ai          public/js/domain/recap-year.js
 ai          public/js/domain/coach.js
 ai          public/js/domain/weekly.js
 ai          worker/ai-coach.js
