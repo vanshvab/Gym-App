@@ -273,6 +273,7 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
 3. Ship with `scripts/ship-pr.sh "English message" [paths…]` (since 14 Dec; ruleset `main-gate`: main takes only
    pull requests whose required status `ci` is green — a direct push, ship.sh's included, is refused with GH013).
    It cuts a branch from the newest main carrying your work, runs quick checks (markers, every changed .js parses),
+   then the pre-flight — the no-browser tests of `scripts/preflight-tests.txt` (~10 s) on your work merged with main; red there pushes nothing, it has no skip — and warns when main's own last full run is red,
    pushes, opens the PR and turns on auto-merge (squash); it merges by itself once `ci` is green. A PR runs the tests
    its change can reach (`scripts/ci-select.js` over the traces of the last green full run on main); core, sync, kit,
    strings, worker, index.html, sw.js, test helpers, CI and owners.md `shared` files mean the whole suite. Main runs
