@@ -46,10 +46,6 @@ strings('nd',{
      "vs" rather than "since" in English: "+0.3 kg since 18 Dec" is 6 px wider than the tile's line. */
   htSince:    ['{d} vs {date}','{d} з {date}'],
   htKgOn:     ['{w} kg · {d}','{w} кг · {d}'],
-  htWeeklyDue:['Weekly · due','Щотижня · пора'],
-  htWeekDone: ['Done this week','Є цього тижня'],
-  htMeasure:  ['Measure','Заміри'],
-  htTapeDue:  ['Tape · due','Сантиметр · пора'],
   htCycDay:   ['Day {n}','День {n}'],
   htCycFirst: ['Log day one','Познач початок'],
   htSore:     ['Sore','Болить'],
