@@ -192,6 +192,8 @@ const SCREENS=[
   {id:'strategy',  go:"NAV=[{screen:'strategy'}]"},
   {id:'weekly',    go:"NAV=[{screen:'weekly'}]"},
   {id:'weeklyArchive',go:"NAV=[{screen:'weeklyArchive'}]"},
+  /* the monthly recap (Ivan, 22 Dec): each screen of the story, its numbers, past months, the picture's editor */
+  ...require('./recap-seed.js').SCREENS,
   {id:'mesoEdit',  go:"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}]"},
   {id:'mesoNew',   go:"NAV=[];openBuilder()"},
   {id:'lib',       go:"NAV=[{screen:'lib'}]"},
@@ -372,7 +374,10 @@ function LINT(o){
     const r=e.getBoundingClientRect(), c=cs(e);
     if((r.right>W+1.5||r.left<-1.5)&&!clipX(e))out.push({c:'off-x',s:sel(e),d:Math.round(r.left)+'..'+Math.round(r.right)+' of '+W});
     const own=[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());
-    if(own&&c.overflowX==='visible'&&e.clientWidth>0&&e.scrollWidth>e.clientWidth+1&&c.textOverflow!=='ellipsis')
+    /* A drawing's name set in two lines (tspans, each at its own x) has no box: Chromium's scrollWidth is then both
+       lines laid end to end ("Біцепсстегна", 93 px, where the wider line is 47). off-x still judges where it stands. */
+    const lines=e.localName==='text'&&!!e.querySelector('tspan[x]');
+    if(own&&!lines&&c.overflowX==='visible'&&e.clientWidth>0&&e.scrollWidth>e.clientWidth+1&&c.textOverflow!=='ellipsis')
       out.push({c:'spill',s:sel(e),d:e.scrollWidth+'>'+e.clientWidth});
     if(e.matches('button,a[href],input:not([type=hidden]),select,textarea,[role=button],[onclick]')&&!e.disabled){
       const need=e.closest('.setrow,.sets')?39.5:43.5, m=Math.min(r.width,r.height);
