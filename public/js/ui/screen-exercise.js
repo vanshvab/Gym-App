@@ -503,7 +503,7 @@ function fltCount(v){
 const fltCur=()=>FLTOPEN.kind==='m'?FLTOPEN.m:FLTOPEN.eq;
 /* The picture of a tile: the body with these muscles lit, or the equipment
    drawn in the same three tones. */
-const fltPic=(kind,keys,art,near)=>kind==='m'?(near?musFigureNear(keys):musFigure(keys)):eqArt(art);
+const fltPic=(kind,keys,art,near)=>kind==='m'?(near?musFigureNear(keys):musFigure(keys)):eqFilterPic(art);
 function fltTileHTML(fn,v,label,pic){
   return'<button type="button" class="flttile" data-v="'+esc(v)+'" onclick="'+fn+'(this.dataset.v)">'+
     '<span class="fltfig">'+pic+'</span><span class="fltok" aria-hidden="true">'+icon('check',11,0,1)+'</span>'+

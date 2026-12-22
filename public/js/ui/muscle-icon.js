@@ -383,3 +383,16 @@ function eqUse(k){
 function eqArt(k){
   return '<svg viewBox="0 0 88 64" aria-hidden="true">'+(EQ_ART[k]||EQ_ART.other)+'</svg>';
 }
+
+/* A station (domain/stations.js) as a picture: a thing of the gym in satin graphite with one violet part (Ivan, 22 Dec,
+   of all 69: «Да, публікуємо всі»). Two files, one per theme (.pic-dk / .pic-lt, index.html): public/img/eq/gym/<id>.webp
+   and <id>-l.webp, 160 px, cut out, kept by the service worker with the rest of /img/eq/. The name stands beside it, so
+   it says nothing to a screen reader; one that does not arrive takes its tile away. */
+function stationPic(id){
+  return'<span class="stpic">'+['','-l'].map(x=>'<img class="pic-'+(x?'lt':'dk')+'" src="/img/eq/gym/'+id+x+'.webp" alt="" width="44" height="44" loading="lazy" decoding="async" onerror="this.parentNode.remove()">').join('')+'</span>';
+}
+/* The equipment filter's tiles: the class or the group as one station that stands for it. A key with no true picture
+   (a loose plate, no equipment at all) keeps its drawing. */
+const EQ_STATION={all:'rack',free:'fixedbar',barbell:'barbell',dumbbell:'dumbbell',kettlebell:'kettlebell',
+  machine:'chestpress',cable:'cable',smith:'smith',band:'bands',other:'medball'};
+const eqFilterPic=k=>EQ_STATION[k]?stationPic(EQ_STATION[k]):eqArt(k);

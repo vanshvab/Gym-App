@@ -69,11 +69,13 @@ const countOf=(p,ctx)=>p.value(ctx==='ex'
         }
         await reset(P);
       });
-      await t(tag+'every tile has a picture, and the equipment is drawn in the body map\'s three tones',async()=>{
+      await t(tag+'every tile has a picture: a drawing in the body map\'s three tones, or the thing itself (stationPic, Ivan, 22 Dec: «Да, публікуємо всі»)',async()=>{
         for(const kind of ['m','eq']){
           for(const v of ['',...(kind==='m'?GROUPS_M:GROUPS_EQ)]){
             await P.page.evaluate(a=>{fltOpen(a.c,a.k);fltBack();if(a.v)fltTile(a.v);if(!document.querySelector('#scrim'))fltOpen(a.c,a.k)},{c:ctx,k:kind,v});
             const bad=await P.page.evaluate(()=>[...document.querySelectorAll('#scrim .flttile')].filter(b=>{
+              const pic=[...b.querySelectorAll('.fltfig .stpic img')].map(m=>m.getAttribute('src'));
+              if(pic.length)return!/^\/img\/eq\/gym\/([a-z]+)\.webp \/img\/eq\/gym\/\1-l\.webp$/.test(pic.join(' '));
               const svg=b.querySelector('.fltfig svg');if(!svg)return true;
               const fills=[...svg.querySelectorAll('[fill],[stroke]')].map(e=>(e.getAttribute('fill')||'')+(e.getAttribute('stroke')||''));
               return !fills.some(f=>/--bm-hi/.test(f))||fills.some(f=>/#[0-9a-f]{3}/i.test(f));
