@@ -75,14 +75,14 @@ const at=(p,iso)=>p.clock.setFixedTime(new Date(iso));
     is(await a.value(heroDay),1,lang+': 34 h after Push B, Pull A is recommended');
     is(await a.value("document.querySelector('#sorechk').textContent.indexOf(tr(mn('chest')))>=0"),true,lang+': and the card says why — chest is still recovering');
     /* The line about the muscles opens the short check: the day's muscles first, every one answered "no" until it is touched. */
-    await p.click('#sorechk');await p.waitForTimeout(150);
+    await p.click('#sorechk');await a.settled();   /* the sheet has stopped moving: a finger is aimed at where the scale stands */
     is(await a.value("(function(){const D=dayMuscles(ST.mesos.find(x=>x.active),1),r=[...document.querySelectorAll('#sorelist .sorerow')].map(x=>x.dataset.m);return[r.slice(0,D.length).join()===D.join(),r.indexOf('chest')>=0]})()"),[true,true],lang+': a tap on it asks about the muscles of the day, and about chest trained yesterday');
     /* The answer is the workout's own scale (Ivan, 22 Dec: «має бути оцей слайдер, цей повзунок»): "no" at the left end; a
        finger drags it to the right end, "strongly". Nothing is stored before Done. */
     {const at=()=>a.value("(function(){const r=document.querySelector('#sorelist [data-m=\"chest\"]'),s=r.querySelector('[role=slider]'),b=r.querySelector('.k-steptrack').getBoundingClientRect();return{x:b.left,y:b.top+b.height/2,w:b.width,now:s.getAttribute('aria-valuenow'),max:s.getAttribute('aria-valuemax'),word:r.querySelector('.fbk-ans').textContent,ovals:document.querySelectorAll('#scrim .k-chip').length}})()");
     const n=await a.value('ST.soreLog.length'); let b=await at();
     is([b.now,b.max,b.word,b.ovals],['0','2',lang==='uk'?'ні':'no',0],lang+': each muscle has the scale at "no", and no chips');
-    await p.mouse.move(b.x+3,b.y);await p.mouse.down();await p.mouse.move(b.x+b.w*.5,b.y,{steps:4});await p.mouse.move(b.x+b.w-2,b.y,{steps:4});await p.mouse.up();await p.waitForTimeout(100);
+    await p.mouse.move(b.x+3,b.y);await p.mouse.down();await p.mouse.move(b.x+b.w*.5,b.y,{steps:4});await p.mouse.move(b.x+b.w-2,b.y,{steps:4});await p.mouse.up();await a.settled();
     b=await at(); is([b.now,b.word,await a.value('ST.soreLog.length')-n],['2',lang==='uk'?'сильно':'strongly',0],lang+': dragged to the end it says "strongly", stored only by Done');}
     await p.click('#sore_done');await p.waitForTimeout(150);
     is(await a.value("(function(){const r=ST.soreLog[ST.soreLog.length-1];return [soreNow('chest').level,r.ok,r.sore,r.day]})()"),[2,false,{chest:2},1],lang+': "strongly" is stored as 2 on the recommended day\'s answer (soreCheck)');

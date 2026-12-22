@@ -375,7 +375,7 @@ const CONTROLS=[
    read:"ST.mesos.filter(m=>m.name!=='Block length probe').map(m=>[m.archived||false,typeof m.ord])"},
 
   {name:'soreness today, from its own popup',
-   do:"soreSheet(1);sorePick('chest:strong');sorePick('back:bit');soreDone()",
+   do:"soreSheet(1);soreAll();[['chest',2],['back',1]].forEach(([k,i])=>uiStepPick(document.querySelector('#sorelist [data-m='+k+'] [role=slider]'),i));soreDone()",
    read:"[soreNow('chest')&&soreNow('chest').level,soreNow('back')&&soreNow('back').level]",
    also:x=>is(x,[2,1],'strongly is 2 and a bit is 1 on the day\'s answer (soreCheck)')},
 
