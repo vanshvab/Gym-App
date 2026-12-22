@@ -121,6 +121,8 @@ const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TA
        coach's verdicts of the sheets after it read differently (sheet:coach on the next iPhone) */
     {id:'sheet:joints',go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active),w0=m.weeks;m.weeks=Math.max(m.weeks,mesoWeek(m)+1);beginDay(m,0,mesoWeek(m));ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=s.w||40;s.reps=s.reps||8;s.rir=2;s.done=true})});const k=feedbackMuscles(draftDone());ST.draft.fb={};ST.draft.fb[k[0]]={pump:0,sore:1,src:'logger',load:1};NAV=[{screen:'finish',params:{}}];render();ST.draft.jp={};ST.draft.jp[ST.draft.entries[0].exId]=2;ST.draft.jpj={};ST.draft.jpj[ST.draft.entries[0].exId]='elbow';jpSheet(false);m.weeks=w0"},
     {id:'sheet:next week',go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active),w0=m.weeks;m.weeks=Math.max(m.weeks,mesoWeek(m)+1);beginDay(m,0,mesoWeek(m));ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=s.w||40;s.reps=s.reps||8;s.rir=2;s.done=true})});const k=feedbackMuscles(draftDone());ST.draft.fb={};ST.draft.fb[k[0]]={pump:0,sore:1,src:'logger',load:1};NAV=[];render();FBRES={mesoId:m.id,routine:false,rows:feedbackMuscles(draftDone()).map(function(x,i){return{k:x,sore:i?null:1,pump:i?null:0,load:i?2:1,perf:1,d:i?0:1,why:i?'heavy':'add'}}),offers:[{exId:ST.draft.entries[0].exId,lvl:1,n:2,to:swapCandidates(ST.draft.entries[0].exId,{max:1})[0].id,why:swapCandidates(ST.draft.entries[0].exId,{max:1})[0].why,pick:null,was:null,inj:null}]};fbkResSheet();m.weeks=w0"},
+    /* the pinned Save of a day changed in the gym (Ivan, 22 Dec): what to do with the program */
+    {id:'sheet:save changed day',go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=s.w||40;s.reps=s.reps||8;s.rir=2;s.done=true})});ST.draft.entries.pop();NAV=[{screen:'finish',params:{}}];render();document.getElementById('finsave').click()"},
     {id:'sheet:share workout',go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=s.w||40;s.reps=s.reps||8;s.rir=2;s.done=true})});NAV=[{screen:'finish',params:{}}];render();shareFinSheet()"},
     /* Fill the rest of the day: a row's sheet (Replace with, Remove for today) and How I pick */
     {id:'sheet:fill row',go:DFILL.dfillOnce("dfillRowSheet(dfillPlan(today()).rows[0].k)")+";render()"},
@@ -159,6 +161,8 @@ const SCREENS=[
   {id:'suppOwn',   go:"NAV=[];suppOwn()", input:'#so_n'},
   /* the caffeine card's More (Ivan, 20 Dec): every source in short groups and an own amount in mg */
   {id:'cafmore',   go:"NAV=[{screen:'cafmore'}]", input:'#caf_mg'},
+  /* a drink of one's own (Ivan, 22 Dec): the dish builder in millilitres, with two parts and what one glass has */
+  {id:'drink',     go:"NAV=[];TAB='food';openDrink();RC.name='Bumblebee';RC.items=[rcItem(drinkFoods()[0],30),rcItem(FOOD_BASE.find(x=>x.base==='orange-j'),210)]", input:'#rc_n'},
   {id:'pick',      go:"NAV=[];pickExercise(function(){})", root:'.srch', input:'#sq'},
   {id:'foodSearch',go:"NAV=[];addFoodSheet()", root:'.srch', input:'#sq'},
   {id:'portion',   go:"NAV=[];openPortion({name:'Tine · Lettmelk 0,5% fett',src:'off',per:{kcal:37,p:3.6,f:0.5,c:4.7},nut:{}})"},   // the amount is on the app's own number pad: no system keyboard to raise
@@ -252,10 +256,13 @@ const SCREENS=[
   require('./sweep.js').ND_SCREENS.map(([id,go,root])=>({id,go,root})));
 /* The Feed signed in (Ivan, 15 Dec «Ці ок»): post cards with long names, a long title, records and the
    programme; the Find athletes strip; the Find athletes screen; the one-time «Хто бачить твої тренування».
-   Signed in only for the drawing: the session is dropped on the next tick, so no screen drawn after these
-   (another language, theme or iPhone) is drawn signed in. Nothing is fetched: the answers are in place. */
+   Signed in for as long as the screen stands: whoever walks these runs CREW_OFF before it draws the next one, so
+   no screen drawn after them (another language, theme or iPhone) is drawn signed in. It used to be dropped on the
+   next tick, while the screen was read 260 ms later: any answer that arrived in between redrew the owner's panel
+   signed out, and its rows were gone (`adm-sync|button|#u#`, 22 Dec). The answers a screen needs are in place. */
 const CREW_SIGN="CL().token='t';CL().user={handle:'ivan',name:'Ivan'};ST.settings.feedVis={v:'all',at:1};VISASKED=true;VISSENT=true;"+
-  "setTimeout(function(){CL().token=null;CL().user=null},0);";
+  "window.__crew=true;";
+const CREW_OFF="if(window.__crew){window.__crew=false;CL().token=null;CL().user=null}";
 const CREW_DATA="var __id=function(n){return(CAT.find(function(e){return e.name===n})||{}).id};FIND.busy=false;"+
   "FIND.data={know:[{handle:'taras.m',name:'Taras Melnyk',why:{k:'mutual',n:3},rel:'none'},{handle:'oleksandra.bondarenko_lift',name:'Oleksandra Bondarenko-Hrytsenko',why:{k:'via',name:'Masha Kovalenko-Sydorenko'},rel:'accepted'}],"+
   "active:[{handle:'dmytro',name:'Dmytro Savchenko',why:{k:'active',n:5},rel:'none'},{handle:'iryna.fit',name:'Iryna Shevchuk',why:{k:'active',n:4},rel:'pending'}],near:[]};"+
@@ -577,13 +584,14 @@ async function main(part){
       for(const kb of kbs){
         try{
           await pg.evaluate(function(a){
+            eval(a.off);
             if(typeof closeSearch==='function'&&typeof SEARCH_ID!=='undefined'&&SEARCH_ID)try{closeSearch()}catch(e){}
             if(SHEET)closeSheet(); document.documentElement.classList.remove('kb');
             ST.settings.lang=a.lang; ST.settings.newDesign=false;
             /* the new design's screens draw body maps too; their numbers must not shift the next pass's ids */
             window.__bodyn=a.nd?BODYN:null;
             eval(a.go); if(!a.sheet)render();
-          },{lang,go:S.go,sheet,nd:S.id.indexOf('nd-')===0});
+          },{lang,go:S.go,sheet,off:CREW_OFF,nd:S.id.indexOf('nd-')===0});
           if(sheet){
             if(!(await pg.$('#scrim .sheet')))continue;          // cannot open on the fixture
             /* A sheet that takes typing is also checked with the keyboard up. */
@@ -637,5 +645,5 @@ async function main(part){
   await P.close();
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 }
-module.exports={main,SCREENS,SHEETS,CREW_SCREENS,CREW_SHEETS,LINT_CLOCK,LINT};
+module.exports={main,SCREENS,SHEETS,CREW_SCREENS,CREW_SHEETS,CREW_OFF,LINT_CLOCK,LINT};
 if(require.main===module)main(process.argv.includes('--sheets')?'sheets':'screens');

@@ -118,6 +118,19 @@ const EX_ART={
      they keep the bodyweight drawing, a body on the floor. */
   s_downward_dog:'yoga', s_high_knees:'run-sprint', s_high_knee_skips:'run-sprint', s_jumping_jack:'stretching-2'
 };
+/* The cardio machines and the other work that names no muscle: the mannequin doing it, its working muscles violet
+   (Ivan, 22 Dec: «велотренажер і багато інших приколясів не намальовані, їх треба намалювати», then of these pictures
+   «давай поки що запустимо то, що є»). Files: public/img/eq/cardio/<name>.webp, 192 px, which the service worker keeps
+   with the equipment. The glyph of EX_ART lies under each: it shows while the picture loads and stays if it never comes. */
+const EX_FIG={
+  s_treadmill:'treadmill', s_stationary_bike:'bike', s_assault_bike:'airbike', s_elliptical:'elliptical',
+  s_rowing_machine:'row', s_stair_climber:'stairs', s_ski_erg:'skierg', s_jump_rope:'jumprope', s_battle_ropes:'ropes',
+  s_swimming:'swim', s_mobility:'yoga', s_walk:'walk', s_running:'run'
+};
+/* Pictures that have loaded once: a redraw puts them straight in, with no frame of the glyph between. */
+const EX_FIG_IN={};
+function exFigIn(img,k){EX_FIG_IN[k]=1;img.parentNode.classList.add('in')}
+function exFigKey(e){return e&&Object.prototype.hasOwnProperty.call(EX_FIG,e.id)?EX_FIG[e.id]:''}
 function exArtKey(e){
   const k=e&&EX_ART[e.id];
   return k&&typeof EX_ICON!=='undefined'&&EX_ICON[k]?k:'';
@@ -144,6 +157,9 @@ function exPic(e,size,o){
        «Там якийсь глобус стоїть. Чому там немає іконки?»). */
     !ik&&plate&&exNoFig(e)?bplOr('thumb','<i class="exart mtfig">'+musThumb(null)+'</i>',()=>bplThumb(null)):'<i class="exart">'+(ik?exIconUse(ik):eqUse(e&&e.eq&&EQ_ART[e.eq]?e.eq:'other'))+'</i>';
   const box=(cls,inner)=>'<span class="exthumb '+cls+'" role="img" aria-label="'+esc(label)+'" style="width:'+s+'px;height:'+s+'px">'+inner+'</span>';
+  const fk=k?'':exFigKey(e), had=EX_FIG_IN[fk];
+  if(fk)return box('ph'+(had?' in':''),fig+'<img src="/img/eq/cardio/'+fk+'.webp" alt="" width="'+s+'" height="'+s+'"'+(had?' decoding="sync"':' loading="lazy" decoding="async"')+
+    ' onload="exFigIn(this,\''+fk+'\')" onerror="this.parentNode.classList.remove(\'in\');this.remove()">');
   /* A list of movements (o.fig) reads by muscle, so it shows the mannequin.
      With EX_THUMB_PHOTO on (off since 15 Dec), elsewhere — the logger, a swap,
      a session — the photo of a real person when there is one and it has loaded; the mannequin while it loads, for

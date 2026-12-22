@@ -9,11 +9,16 @@
    off the muscle count (downward dog, high knees, high knee skips, jumping jack, spiderman, toe touch) had fallen
    back to the push-up too; four get a glyph, the two done on the floor keep it.
 
+   Ivan, 22 Dec: «велотренажер і багато інших приколясів не намальовані, їх треба намалювати», then of the mannequin
+   pictures «давай поки що запустимо то, що є»: thirteen of them show the mannequin doing it (EX_FIG), over their glyph.
+   The glyph is still held here: it is what shows while the picture loads and when it never comes.
+
    The test reads the tile the exercise list draws (exPic(e,48,{fig:1})) and the logger's (exPic(e,40)) in the
    running app and follows its <use> to the symbol on the page.
 
      node test/exercise-icons.test.js
 */
+const fs=require('fs'), path=require('path');
 const {boot,must}=require('./probe.js');
 let pass=0,fail=0;
 async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+'\n    '+e.message)}}
@@ -40,8 +45,22 @@ const WANT={s_treadmill:'treadmill',s_stationary_bike:'bike',s_assault_bike:'bik
 /* no honest Tabler glyph and no muscle: the figure itself, unlit (Ivan, 22 Dec, on a row with no known muscle:
    «Чому там немає іконки? Чому ти не намалював туди нічого?»); it was the bodyweight drawing until then */
 const FLOOR=['s_spiderman','s_toe_touch'];
+/* the thirteen Ivan was shown, by hand from that picture: which movement, which file */
+const DIR=path.join(__dirname,'..','public/img/eq/cardio');
+const FIG={s_treadmill:'treadmill',s_stationary_bike:'bike',s_assault_bike:'airbike',s_elliptical:'elliptical',s_rowing_machine:'row',
+  s_stair_climber:'stairs',s_ski_erg:'skierg',s_jump_rope:'jumprope',s_battle_ropes:'ropes',s_swimming:'swim',s_mobility:'yoga',
+  s_walk:'walk',s_running:'run'};
 
 (async function(){
+  await t('the folder holds exactly those thirteen, each 192 x 192 WebP under 8 KB that says it is an AI illustration',async function(){
+    const have=fs.readdirSync(DIR).sort().join(' '), want=Object.values(FIG).map(function(k){return k+'.webp'}).sort().join(' ');
+    if(have!==want)throw new Error(have);
+    Object.values(FIG).forEach(function(k){const b=fs.readFileSync(path.join(DIR,k+'.webp'));
+      if(b.toString('latin1',0,4)!=='RIFF'||b.toString('latin1',8,16)!=='WEBPVP8X')throw new Error(k+' is no extended WebP');
+      if(1+b.readUIntLE(24,3)!==192||1+b.readUIntLE(27,3)!==192)throw new Error(k+' is not 192 x 192');
+      if(!b.includes('trainedAlgorithmicMedia'))throw new Error(k+' does not say it is an AI illustration');
+      if(b.length>=8192)throw new Error(k+' weighs '+b.length)});
+  });
   const p=await boot({lang:'uk',seed:'none'});
   if(!p){console.log('FAIL playwright is not installed\n0 passed, 1 failed');process.exit(1)}
   try{
@@ -92,7 +111,29 @@ const FLOOR=['s_spiderman','s_toe_touch'];
         return{mt:!!d.querySelector('.exthumb.mt'),icon:!!d.querySelector('use[href^="#exi-"]')}});
       if(!r.mt||r.icon)throw new Error(JSON.stringify(r));
     });
-    must(!p.errors.length,'page errors: '+p.errors.join(' | '));
+    const tile=function(id,src){return p.page.evaluate(async function(a){
+      const d=document.createElement('div');d.innerHTML=exPic(exById(a[0]),48,{fig:1});
+      const im=d.querySelector('img');if(im&&a[1])im.setAttribute('src',a[1]);
+      document.getElementById('view').prepend(d);d.scrollIntoView();
+      for(let i=0;i<150;i++){const m=d.querySelector('img');if(!m||(m.complete&&m.naturalWidth&&d.querySelector('.in')))break;await new Promise(function(r){setTimeout(r,20)})}
+      const m=d.querySelector('img'),g=d.querySelector('i.exart'),b=m&&m.getBoundingClientRect(),r={src:m&&m.getAttribute('src'),w:m&&m.naturalWidth,box:b&&[b.width,b.height],
+        glyph:!!g&&g.getBoundingClientRect().width>20,again:/class="exthumb ph in"/.test(exPic(exById(a[0]),48,{fig:1}))};
+      d.remove();return r},[id,src||''])};
+    await t('a picture that does not arrive leaves the glyph, not an empty tile',async function(){
+      const r=await tile('s_treadmill','/img/eq/cardio/no-such.webp');
+      if(r.src||!r.glyph||r.again)throw new Error(JSON.stringify(r));
+    });
+    for(const id of Object.keys(FIG))
+    await t(id+' shows the mannequin doing it, one picture filling the tile, and a redraw does not flash the glyph',async function(){
+      const r=await tile(id);
+      if(r.src!=='/img/eq/cardio/'+FIG[id]+'.webp'||r.w!==192||r.box.join()!=='48,48'||r.glyph||!r.again)throw new Error(JSON.stringify(r));
+    });
+    await t('only those thirteen have such a picture',async function(){
+      const r=await p.page.evaluate(function(){return CAT.filter(function(e){return /<img/.test(exPic(e,48,{fig:1}))}).map(function(e){return e.id}).sort().join(' ')});
+      if(r!==Object.keys(FIG).sort().join(' '))throw new Error(r);
+    });
+    const errs=p.errors.filter(function(e){return !/404|Failed to load resource/.test(e)});
+    must(!errs.length,'page errors: '+errs.join(' | '));
   }finally{await p.close()}
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })();

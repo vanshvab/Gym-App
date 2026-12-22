@@ -22,7 +22,7 @@
      node test/top-clear.test.js                                                                             */
 const {boot}=require('./probe.js');
 const path=require('path'),fs=require('fs');
-const {SCREENS,SHEETS,CREW_SCREENS,CREW_SHEETS,LINT_CLOCK}=require('./layout-lint.test.js');
+const {SCREENS,SHEETS,CREW_SCREENS,CREW_SHEETS,CREW_OFF,LINT_CLOCK}=require('./layout-lint.test.js');
 let pass=0,fail=0;
 async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
 function ok(c,m){if(!c)throw new Error(m)}
@@ -127,7 +127,7 @@ const phone=(w,h)=>({viewport:{width:w,height:h},deviceScaleFactor:1,isMobile:tr
   await inset(P,62);
   const bad=[];let n=0;
   for(const S of SCREENS.concat(CREW_SCREENS)){
-    await P.page.evaluate(function(go){if(typeof SEARCH_ID!=='undefined'&&SEARCH_ID)try{closeSearch()}catch(e){}if(SHEET)closeSheet();/* eslint-disable no-eval */eval(go);render()},S.go);
+    await P.page.evaluate(function([go,off]){eval(off);if(typeof SEARCH_ID!=='undefined'&&SEARCH_ID)try{closeSearch()}catch(e){}if(SHEET)closeSheet();/* eslint-disable no-eval */eval(go);render()},[S.go,CREW_OFF]);
     await P.page.waitForTimeout(60);n++;
     const b=await sweep(P,86);if(b.length)bad.push(S.id+' — '+b[0]);
   }
@@ -142,7 +142,7 @@ const phone=(w,h)=>({viewport:{width:w,height:h},deviceScaleFactor:1,isMobile:tr
   await t('every sheet: nothing of it above inset + 24',async()=>{
     const worse=[];let k=0;
     for(const S of SHEETS.concat(CREW_SHEETS)){
-      await P.page.evaluate(function(go){if(SHEET)closeSheet();eval(go)},S.go);
+      await P.page.evaluate(function([go,off]){eval(off);if(SHEET)closeSheet();eval(go)},[S.go,CREW_OFF]);
       await P.page.waitForTimeout(60);k++;
       const b=await P.page.evaluate(ABOVE,86);if(b.length)worse.push(S.id+' — '+b.slice(0,2).join(', '));
     }

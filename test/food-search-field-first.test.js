@@ -103,7 +103,7 @@ function ok(c,m){if(!c)throw new Error(m)}
       ok(await pg.$(own),'no Own button under the field');
       await P.tap(own);
       const rows=await ev(()=>[...document.querySelectorAll('#scrim .k-row')].map(r=>r.getAttribute('onclick')));
-      eq(rows,['newFoodSheet()','openRecipe()'],'the choice');
+      eq(rows,['newFoodSheet()','openRecipe()','openDrink()'],'the choice');
       eq(await ev(()=>document.querySelectorAll('#scrim input,#scrim textarea').length),0,'fields to type in on the choice');
       await ev(()=>closeSheet());
     });
