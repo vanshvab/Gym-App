@@ -57,6 +57,12 @@ Area: architecture, worker/API, sync, CI, `scripts/ship.sh` and the merge queue 
 - Open: never dispatched from a session (the proxy blocks Actions); the first pilot is Ivan's. A PR opened by GITHUB_TOKEN gets no `ci` run (GitHub does not trigger workflows from it): close and reopen it to run ci before merging, or leave it unmerged (the ledger branch holds the spend).
 
 ## Landed
+- **Cycle consent on every sync** (22 Dec): the server applies the account's current answer to each state it stores or
+  hands out (`worker/consent.js` `cycleCut`, `withoutCycle`, `consentSettle`; `readState` in `worker/index.js`), the reply
+  says `left:['cycle']`; `403 consent.cycle` is gone, so the rest of the state always syncs. The app reads the answers
+  again before it sends or takes a state (`consentFresh`, 10 s) and keeps the records on the phone. A new place in the
+  state that says something of the cycle goes into `cycleCut` and `syncSnapshot`. Shared patterns: each phone deletes
+  what it sent under its own id (`researchSettle`). Test: `test/cycle-consent-sync.test.js`.
 - **Merge queue**, `scripts/ship-queue.js`:
   - Commits: b2986e8 (the queue), 75d114f (a test that a ticket adds no longer counts as "main itself fails").
   - First come, first served. The state lives on the `ship-queue` branch, in `queue.json`.

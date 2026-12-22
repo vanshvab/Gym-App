@@ -6,7 +6,10 @@
    (not in the synced state), so the server cannot join it to an account, and
    the request goes without the sign-in token for the same reason.
 
-   Turning it off deletes everything sent under that id, and forgets the id. */
+   Turning it off deletes everything sent under that id, and forgets the id. Each phone has
+   an id of its own, so each phone does this for itself: the one it was turned off on at once,
+   any other once the answer has reached it (researchSettle), and one with no connection when
+   it has one. The id is forgotten only after the server has answered. */
 
 const RCID_KEY='oh_research_cid';
 /* The answer is a decision, {v:'yes'|'no', at} (SYNC_DECISIONS, data/sync.js): the later
@@ -41,17 +44,23 @@ function researchPayload(){
   });
   return items;
 }
+/* The answer is no and this phone still has an id: what was sent under it is deleted. */
+const researchOff=()=>{const r=researchRec();return r?r.v==='no':(ST.settings&&ST.settings.research)===false};
+async function researchSettle(){
+  if(!researchOff())return;
+  const c=researchCid(false); if(!c)return;
+  try{const r=await rFetch('DELETE','',{cid:c});if(!r||!r.ok)return}catch(e){return}
+  try{localStorage.removeItem(RCID_KEY)}catch(e){}
+}
 async function researchSend(force){
-  if(!researchOn())return;
+  if(!researchOn())return researchSettle();
   const last=ST.settings.researchSent;
   if(!force&&last&&dayGap(last,today())<7)return;
   try{await rFetch('POST','',{cid:researchCid(true),items:researchPayload()});ST.settings.researchSent=today();save()}catch(e){}
 }
 async function researchRevoke(){
-  const c=researchCid(false);
   ST.settings.research={v:'no',at:stampAt()};ST.settings.researchSent=null;save();
-  if(c){try{await rFetch('DELETE','',{cid:c})}catch(e){}}
-  try{localStorage.removeItem(RCID_KEY)}catch(e){}
+  await researchSettle();
 }
 const RPOOL={};
 async function researchPool(id){
