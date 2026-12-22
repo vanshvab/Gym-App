@@ -21,6 +21,9 @@ const ACTM_ALIKE=0.01;   /* @source S270 — the same length and distance, whate
 const ACTM_GROUP={treadmill:'run',spin:'bike',walk:'foot',hike:'foot'};
 const actmGroup=a=>ACTM_GROUP[a.type]||a.type;
 const actmAt=a=>a&&a.date&&/^\d\d:\d\d/.test(a.t||'')?Date.parse(a.date+'T'+a.t.slice(0,5)+':00Z')/60000:null;   // minutes, on the wall clock
+/* The moment itself, where a file told it: two devices set to different zones
+   (Zwift writes none, a watch keeps the one it was in) agree on this and not on the clock. */
+const actmMoment=a=>{const m=/(?:^|,)file:(\d+)/.exec(actExts(a).join(','));return m?+m[1]/60:null};
 
 function actSame(a,b){
   if(!a||!b||!(a.dur>0)||!(b.dur>0))return null;
@@ -29,9 +32,9 @@ function actSame(a,b){
   const near=(x,y,k)=>Math.abs(x-y)<=k*Math.max(x,y), hand=a.source==='manual'||b.source==='manual';
   const sa=actmAt(a), sb=actmAt(b), long=near(a.dur,b.dur,ACTM_DUR);
   if(sa==null||sb==null)return ga===gb&&a.date===b.date&&long?'maybe':null;
-  if(Math.abs(sa-sb)<=ACTM_START&&long)return hand||ga!==gb?'maybe':'same';
-  const over=Math.min(sa+a.dur,sb+b.dur)-Math.max(sa,sb);
-  if(over*2>=Math.min(a.dur,b.dur))return'maybe';
+  const ma=actmMoment(a), mb=actmMoment(b), gaps=[sb-sa]; if(ma!=null&&mb!=null)gaps.push(mb-ma);      // minutes from a's start to b's
+  if(long&&gaps.some(g=>Math.abs(g)<=ACTM_START))return hand||ga!==gb?'maybe':'same';
+  if(gaps.some(g=>(Math.min(a.dur,g+b.dur)-Math.max(0,g))*2>=Math.min(a.dur,b.dur)))return'maybe';
   /* the same ride written in another zone: alike to 1 %, the starts whole half-hours apart */
   const d=Math.abs(sa-sb), r=d%30;
   if(ga===gb&&d<=14*60+1&&(r<=1||r>=29)&&near(a.dur,b.dur,ACTM_ALIKE)&&a.dist>0&&b.dist>0&&near(a.dist,b.dist,ACTM_ALIKE))return'maybe';

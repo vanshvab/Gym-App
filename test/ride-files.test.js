@@ -83,6 +83,10 @@ is([gp.key,gp.recs.map(r=>[r.hr,r.cad,r.pw])],['cycling',[[140,80,200],[141,81,2
 is(['1','4','9','10','16','77',''].map(n=>A.gpxActivity(ext.replace('road_biking',n)).legs[0].key),['cycling','hiking','running','walking','swimming','',''],'GPX sports written as numbers, as Strava did; an unknown one is left to the person');
 
 /* ---------- damaged files ---------- */
+const lost=raw('garmin-edge810-power.fit.gz'), mark=Buffer.alloc(4); mark.writeUInt32LE(E['garmin-edge810-power.fit.gz'].sessions[0].start_time-631065600);
+lost.fill(0xff,lost.lastIndexOf(mark),lost.lastIndexOf(mark)+4);
+const lo=A.rideParcel([{o:A.fitActivity(new Uint8Array(lost))}],()=>MAX).acts[0]||{};
+is([lo.date,lo.t,lo.dur],[ed.date,ed.t,ed.dur],'totals with no start time: it is the first reading\'s, the ride is not lost');
 const cut=A.fitActivity(new Uint8Array(raw('garmin-edge810-power.fit.gz')).subarray(0,120000)), ca=A.rideParcel([{o:cut}],()=>MAX).acts[0];
 is([cut.cut,ca&&ca.type,ca&&ca.gtype,ca&&ca.date,ca&&ca.dur>40&&ca.dur<78.3,ca&&ca.pw>200],[true,'other',undefined,'2013-08-16',true,true],
   'a file cut short (the battery died) still gives the ride up to there, with its power; the sport stood at the end, so it is asked');
@@ -109,6 +113,9 @@ is([w({t:'10:06',dur:55}),w({t:'10:30',dur:30}),w({dur:100})],['maybe','maybe','
 is([w({t:'12:00'}),w({t:'12:30'}),w({t:'12:10'}),w({t:'12:00',dist:33})],['maybe','maybe',null,null],'whole hours apart: asked only when length and distance are alike');
 is([w({source:'manual'}),w({t:undefined,source:'manual'}),w({type:'other'})],['maybe','maybe','maybe'],'typed by hand, or no sport in the file: asked');
 is([w({type:'run'}),w({date:'2026-05-02'}),w({t:'11:00',dist:25})],[null,null,null],'another sport, another day, or one straight after the other: two workouts');
+/* Zwift writes no zone and the watch beside it kept London's: 21:52 and 20:52 are one moment (22 Jul 2021, 18:52:06 and 18:52:28 UTC). */
+const turbo=(t,sec,dur)=>({type:'spin',date:'2021-07-22',t:t,dur:dur,source:'file',ext:'file:'+sec});
+is([A.actSame(turbo('21:52',1626979926,53),turbo('20:52',1626979948,52.6)),A.actSame(turbo('21:52',1626979926,53),turbo('20:52',1626976348,52.6))],['same',null],'two devices on different clocks: the moment decides; an hour apart on both is two workouts');
 const M=Object.assign({id:'m1'},base,{source:'manual',note:'windy',dist:null}), MP={acts:[Object.assign({},base,{source:'file',ext:'file:1',pw:200,zones:[0,3600,0,0,0],note:'x'})]}, mp=say=>A.ridePlan({activities:[M]},MP,{maybe:say});
 is([mp().acts.length+mp().fill.length,mp('add').acts.length,mp('join').fill[0].f],[0,1,{dist:30,pw:200}],'unsure: left out until the person says; joining keeps their note, and brings no zones: Garmin\'s and ours count from different maximums');
 

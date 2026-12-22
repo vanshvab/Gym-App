@@ -183,6 +183,7 @@ function fitActivity(u8){
   if(!o.legs.length&&recs.length)o.legs.push({key:fitSportKey(s0[0],s0[1]),start:recs[0].t});
   o.legs.forEach((l,i)=>{
     const next=o.legs[i+1], mine=t=>o.legs.length===1||(t!=null&&(i===0||t>=l.start)&&(!next||t<next.start));
+    if(l.start==null&&o.legs.length===1){const r=recs.find(x=>x.t!=null);if(r)l.start=r.t}      // totals with no time: the trace knows it
     l.recs=recs.filter(r=>r.t!=null&&mine(r.t)); l.laps=laps.filter(x=>mine(x.at));
   });
   return o;
