@@ -269,6 +269,8 @@ const SYNC_GONE=[
      One from a watch keeps its own older list (ST.extGone), because the
      import reads that when deciding what to bring in again. */
   ['act',        s=>s.activities,        x=>x.id,  (s,v)=>{s.activities=v}],
+  /* A meditation session (domain/sport-modes.js, ST.mind): kept apart from activities so it carries no load. */
+  ['mind',       s=>s.mind,              x=>x.id,  (s,v)=>{s.mind=v}],
   /* The body-fat readings worked out from photos. dropRec('bfai') was being
      written and nothing ever read it, because the kind had no row here — so
      a reading deleted on one device was joined back off the other. */
@@ -375,7 +377,7 @@ function syncSweepUndone(out,local,server){
    the state arrives. Ivan's 7 December measurements were in the state the
    whole time; the card simply showed the first row of an unsorted list. */
 const SYNC_SORTED=[s=>s.sessions,s=>s.profile&&s.profile.ms,
-  s=>s.profile&&s.profile.bw,s=>s.profile&&s.profile.bp,s=>s.activities,
+  s=>s.profile&&s.profile.bw,s=>s.profile&&s.profile.bp,s=>s.activities,s=>s.mind,
   s=>s.cycle&&s.cycle.periods,s=>s.cycle&&s.cycle.days];
 const syncByDate=(x,y)=>x.date<y.date?1:x.date>y.date?-1:0;
 /* ---------- one activity from a watch, one record ----------
@@ -479,6 +481,7 @@ const SYNC_HISTORY=[
   ['food entries', s=>s.food&&s.food.log,        (s,v)=>{(s.food=s.food||{}).log=v},    'food'],
   ['activities',   s=>s.activities,              (s,v)=>{s.activities=v},               'act'],
   ['water entries',s=>s.water&&s.water.ent,      (s,v)=>{(s.water=s.water||{}).ent=v},  'water'],
+  ['meditation',   s=>s.mind,                    (s,v)=>{s.mind=v},                     'mind'],
   /* Ivan, 15 Dec: cycle data moves between devices and nothing is lost. */
   ['period first days', s=>s.cycle&&s.cycle.periods, (s,v)=>{(s.cycle=s.cycle||{}).periods=v},'cyc'],
   ['cycle days',        s=>s.cycle&&s.cycle.days,    (s,v)=>{(s.cycle=s.cycle||{}).days=v},   'cycday'],

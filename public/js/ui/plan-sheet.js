@@ -43,6 +43,7 @@ function planSheet(id){
     '<div class="menu emenu">'+
       (!m.active&&!m.archived&&st.s!=='done'?row('play',t('train.planContinue'),"planDo('resume','"+id+"')",where):'')+
       row('repeat',t('train.planRestart'),"planDo('restart','"+id+"')",t('train.planRestartSub'))+
+      (m.active?row('meso',t('plans.wayAct'),"planWaySheet('"+id+"')",m.plain?t('plans.wayActSubPlain'):t('plans.wayActSub')):'')+
       row('edit',t('train.planEdit'),"planDo('edit','"+id+"')",t('plans.editSub'))+
       row('sliders',t('plans.lookAct'),"closeSheet();go('planLook',{id:'"+id+"'})",t('plans.lookActSub'))+
       row('copy',t('train.planDuplicate'),"planDo('dup','"+id+"')")+

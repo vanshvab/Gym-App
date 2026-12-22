@@ -539,6 +539,7 @@ function suggOne(s){
       '<div class="row" style="margin-top:12px"><button class="btn grow sm" onclick="suggNotNow(\'break\');render()">'+esc(t('food.suggNo'))+'</button>'+
       '<button class="btn grow sm primary" onclick="breakConfirm()">'+esc(t('food.dbOk'))+'</button></div></div>';
   }
+  if(s.kind==='strength')return cutSlowCard(s);   // its card lives with its logic (ui/screen-learn.js)
   if(s.kind==='goal'){
     title=t('food.suggGoalT');
     why.push(t('food.suggGoalWhy',{w:fmtFix(s.w,1),gw:fmtFix(s.gw,1)}));

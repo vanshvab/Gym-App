@@ -35,6 +35,8 @@ function viewMe(){
     '<div><b class="num">'+streak+'</b><span>'+esc(tr('тижнів поспіль'))+'</span></div>'+
     '<div><b class="num">'+(bw?fmtNum(bw.kg)+'<small>'+esc(tr('кг'))+'</small>':'—')+'</b><span>'+esc(tr('вага'))+'</span></div></div>';
   /* the twelve-week chart is in Analytics, the history strip in Sport, Body in Health (R1, R2) */
+  /* signed out: Sign in, first thing under the name; the owner: Admin, where he sees it at once */
+  h+=signInTop()+(typeof adminTop==='function'?adminTop():'');
   h+=meNeeds();
   const inj=injuries().length, lp=learnProposals().length;
   /* Each thing in one place only. History is the strip below, weight is in
@@ -161,12 +163,14 @@ const setBody=g=>'<div class="setpage">'+stPage(g)+'</div>';
 function viewSettings(){
   const p=ST.profile, acc=signedIn()?CL():null, nm=p.name||'';
   const me=uiRow({cls:'st-me',raw:true,pic:avaHtml('idav',(nm||'?').trim().charAt(0).toUpperCase()),label:esc(nm||t('set.noName')),
-    sub:esc(acc&&acc.email?acc.email:t('set.notIn')),onclick:'idSheet()',chev:true,attr:'id="p_me"'});
+    sub:esc(acc&&acc.email?acc.email:t('set.notIn')),end:acc?'':signDotHtml(),onclick:'idSheet()',chev:true,attr:'id="p_me"'});
   const ps=typeof pushState==='function'?pushState():'none';
   const nv=t(ps==='on'?(notifPrefs().quiet.on?'set.nQuietOn':'set.on'):{denied:'set.nBlocked',home:'set.nHomeV',none:'set.nNoneV'}[ps]||'set.off');
   const conn=[stRow({ic:'share',label:t('set.conn'),onclick:'connectOpen()',attr:'id="p_conn"'})];
   const thN={'':'set.themeSys',dark:'set.themeDark',light:'set.themeLight'}[ST.settings.theme||''];
+  /* signed out: Sign in, first thing (main, #320) */
   return uiScreen({title:t('profile.settings'),body:setBody([
+    signInTop(),
     stGroup('',[me]),
     stGroup('',[
       stRow({ic:'barbell',hue:'train',label:t('set.train'),onclick:"go('setTrain')",attr:'id="p_train"'}),

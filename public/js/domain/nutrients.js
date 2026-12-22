@@ -387,7 +387,7 @@ const CAF_DRINKS=[
   {id:'energy',    grp:'soda',  g:250,per:{kcal:46,p:0,c:11,f:0}},
   {id:'energy2',   grp:'soda',  g:500,per:{kcal:46,p:0,c:11,f:0}}
 ];
-/* the card's three, in this order */
+/* the card's three until the diary knows better (cafQuickList) */
 const CAF_QUICK=['espresso','coffee','energy'];
 /* the name keys, each written out whole (test/strings.test.js) */
 const CAF_D_KEY={espresso:'food.cafD_espresso',espresso2:'food.cafD_espresso2',americano:'food.cafD_americano',cappuccino:'food.cafD_cappuccino',
@@ -426,6 +426,32 @@ function cafDrinkUse(){
   });
   return n;
 }
+/* The card's three buttons: what this person drinks most (22 Dec: «тут мають бути рекомендації того, що ти
+   найчастіше п'єш»). Every drink with caffeine logged in the 60 days before today, the list's own or one found
+   by search or barcode, the most often first, the later one first on a tie; the usual three fill what is left.
+   Today is left out, so a tap never moves the button under the finger.
+   -> [{id:<drink of the list>} | {id:null, e:<its latest entry, logged again as it was>}] */
+function cafQuickList(){
+  const from=addDays(today(),-60), to=today(), hay=cafDrinkHay(), by={};
+  (ST.food&&ST.food.log||[]).forEach(function(e){
+    if(!e||e.date<from||e.date>=to||!foodAmountOk(e.g))return;
+    const id=cafDrinkOf(e,hay); if(!id&&!cafTypical(e))return;
+    const k=id||'n:'+cafText(e.name), at=e.date+String(1e4+(+e.t||0)), g=by[k]||(by[k]={id:id,n:0,at:'',e:e});
+    g.n++; if(at>=g.at){g.at=at;g.e=e}
+  });
+  const top=Object.keys(by).map(function(k){return by[k]})
+    .sort(function(a,b){return b.n-a.n||(a.at<b.at?1:a.at>b.at?-1:0)}).slice(0,CAF_QUICK.length)
+    .map(function(g){return g.id?{id:g.id}:{id:null,e:g.e}});
+  CAF_QUICK.forEach(function(id){if(top.length<CAF_QUICK.length&&!top.some(function(x){return x.id===id}))top.push({id:id})});
+  return top;
+}
+/* A drink from the diary once more, at this minute: the same food, the same amount. */
+function cafAgain(entryId,date){
+  const e=(ST.food.log||[]).find(function(x){return x.id===entryId}); if(!e)return null;
+  return addFood({date:date||today(),name:e.name,g:e.g,per:Object.assign({},e.per),nut:e.nut?Object.assign({},e.nut):null,
+    qty:e.qty,unit:e.unit,code:e.code,mid:e.mid})||null;
+}
+
 /* The day's entries of each drink, newest first: what the back arrow on More takes, one at a time, like the
    Water card's (Ivan, 20 Dec: «така сама функція повинна бути як з водичкою»). -> {drinkId:[entry,...]} */
 function cafDrinkDay(d){
