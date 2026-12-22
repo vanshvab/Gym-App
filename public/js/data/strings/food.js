@@ -1027,6 +1027,8 @@ strings('food',{
   cafD_pepsi0:    ['Pepsi Max / Zero, no sugar', 'Пепсі без цукру'],
   cafD_energy:    ['Energy drink, small 250\u00a0ml', 'Енергетик малий, 250\u00a0мл'],
   cafD_energy2:   ['Energy drink, large 500\u00a0ml', 'Енергетик великий, 500\u00a0мл'],
+  /* on the card's strip, where the size stands under the name */
+  cafQ_energy0:   ['Energy drink zero', 'Енергетик без цукру'],
   cafD_energy0:   ['Energy drink zero, small 250\u00a0ml', 'Енергетик без цукру, малий, 250\u00a0мл'],
   cafD_energy02:  ['Energy drink zero, large 500\u00a0ml', 'Енергетик без цукру, великий, 500\u00a0мл'],
   /* the names these were logged under before 22 Dec, so an old entry is still known */

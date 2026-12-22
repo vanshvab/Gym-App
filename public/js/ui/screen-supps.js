@@ -748,7 +748,7 @@ function caffeineCard(){
 }
 /* The grams of a drink in millilitres, by its own millilitre when it has one. */
 function cafMl(x,g){const u=((x&&x.units)||[]).find(function(v){return v&&v.n==='мл'&&+v.g>0});return u?g/u.g:g}   // cyr-ok the stored name of the millilitre unit (data)
-const CAF_Q_KEY={espresso:'food.cafQ_espresso',coffee:'food.cafQ_coffee',energy:'food.cafQ_energy'};
+const CAF_Q_KEY={espresso:'food.cafQ_espresso',coffee:'food.cafQ_coffee',energy:'food.cafQ_energy',energy0:'food.cafQ_energy0',energy02:'food.cafQ_energy0'};
 const CAF_G_KEY={coffee:'food.cafG_coffee',tea:'food.cafG_tea',soda:'food.cafG_soda'};
 const CAF_ICON={espresso:'cafCup',espresso2:'cafCup',coffee:'cafMug',americano:'cafMug',cappuccino:'cafCup',latte:'cafMug',latte2:'cafMug',
   tea:'cafMug',green:'cafMug',cola:'glass',cola0:'glass',pepsi0:'glass',energy:'cafBolt',energy2:'cafBolt',energy0:'cafBolt',energy02:'cafBolt'};
