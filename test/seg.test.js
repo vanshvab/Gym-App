@@ -200,8 +200,9 @@ const draw=(pg,tab)=>pg.evaluate(function(tab){
           ok(c>=4.5,r.v+': the name '+c.toFixed(2)+':1 on its pill ('+r.fg+' on '+r.bg+')');
           ok(r.pill===r.bg,r.v+': the sliding pill '+r.pill+' is not the live item\'s '+r.bg);
           if(pal==='classic')continue;
+          /* Other is neutral grey by Ivan's palette of 22 Dec; its ring and icon still say it is on. */
           const bg=rgb(r.bg), chroma=Math.max(...bg)-Math.min(...bg);
-          ok(chroma>=8,r.v+': the live pill is grey ('+r.bg+') — it does not say which mode is on');
+          if(r.v!=='other')ok(chroma>=8,r.v+': the live pill is grey ('+r.bg+') — it does not say which mode is on');
           ok(r.ring.indexOf(r.hue)>=0,r.v+': no ring of the mode\'s hue '+r.hue+' (box-shadow '+r.ring+')');
           ok(r.icon===r.hue,r.v+': the live icon '+r.icon+' is not the mode\'s hue '+r.hue);
           const ic=contrast(rgb(r.icon),rgb(r.bg));

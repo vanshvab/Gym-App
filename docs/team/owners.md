@@ -104,6 +104,7 @@ design      public/js/ui/charts.js
 sport       public/js/ui/screen-sport.js
 sport       public/js/ui/screen-activities.js
 sport       public/js/ui/volchart.js
+sport       public/js/ui/sport-hue.js
 health      public/js/ui/screen-health.js
 health      public/js/ui/screen-connect.js
 onboard     public/js/ui/screen-onboard*.js

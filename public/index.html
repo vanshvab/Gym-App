@@ -4846,16 +4846,25 @@ button.k-tl:active{background:var(--tile-2)}
    and sheets (the plain uiSeg) are not touched.
    Each sport has its own, brighter hue (Ivan, 21 Dec: «кольори саме функцій повинні бути яскравіші… байк… зелений,
    як в Garmin», then «Running Red, напевно. Swimming Blue, давай»). Two of them sit close to a judging colour for
-   colour-blind eyes, by Ivan's decision: Bike's green near --ok, Run's crimson near --bad (it leans to pink,
-   #FF4D79 against --bad #FF6B6B, so the two are not the same red). They mark a mode only, never a state. Gym is the
-   Sport area's purple (--acc-train) and Other a magenta; nothing orange (--warn). Food's modes wear one stronger
+   colour-blind eyes, by Ivan's decision: Bike's green near --ok, Run's crimson near --bad. Moved apart on 22 Dec, when
+   the hues went from the switch onto each sport's data: Bike fresher (away from --ok's blue-green), Run pinker. Distance
+   in OKLab ×100, normal / deuteranopia / protanopia: Bike–ok 12.5 / 12.1 / 12.4 dark (was 8 / 7 / 7), 10 / 8.6 / 8.8
+   light (7 / 7 / 7); Run–bad 8.9 / 6.1 / 9.7 dark (6 / 7 / 4), 12.3 / 8.7 / 5.3 light (11 / 4 / 9). Not far enough to
+   tell by colour alone, so a verdict always keeps its word or icon. They mark a sport, never a state. Gym is the
+   Sport area's purple (--acc-train) and Other a neutral grey. The other
+   sports wear their family's hue (Ivan, 22 Dec, of the picture: «Кольори, види спорту, окей, мені подобається, як ти
+   розділив це все… ти все гарно розділив по кольорах»): on foot and mountains brown, snow ice, on water teal, ball and
+   racket games yellow, body and calm rose, martial arts magenta. Against the verdicts, the same three eyes: yellow–warn
+   14 / 13 / 15 dark, 8 / 4 / 7 light; brown–warn 14 / 13 / 14 and 12 / 11 / 12; brown–bad 13 / 6 / 3 and 10 / 7 / 4;
+   teal–ok 8 / 8 / 7 and 6 / 6 / 5: close for some eyes, so a hue never stands without its name or icon. Food's modes wear one stronger
    Food hue, Analytics' Overall its area hue. Each hue holds 4.5:1 on the page and a card, and the name on its pill
    keeps 11:1 or more (dark) / 16:1 (light) — test/seg.test.js. */
-:root{--mode-bike:#5DD16A; --mode-run:#FF4D79; --mode-swim:#4D9DFF; --mode-other:#E072D6; --mode-food:#5CC8F2}
+:root{--mode-gym:var(--acc-train); --mode-bike:#6DDC49; --mode-run:#FC3977; --mode-swim:#4D9DFF; --mode-other:var(--fg-2);
+  --mode-foot:#BC8459; --mode-snow:#B9E7F3; --mode-water:#2CB3B3; --mode-ball:#EBE968; --mode-mind:#E6AFE0; --mode-martial:#D451DD; --mode-food:#5CC8F2}
 @media (prefers-color-scheme:light){
-  :root:not([data-theme="dark"]){--mode-bike:#2A7F36; --mode-run:#C4163F; --mode-swim:#1D5FCC; --mode-other:#9E2896; --mode-food:#156E94}
+  :root:not([data-theme="dark"]){--mode-bike:#1C7F02; --mode-run:#C7004F; --mode-swim:#1D5FCC; --mode-foot:#5F371B; --mode-snow:#295269; --mode-water:#067272; --mode-ball:#6D7201; --mode-mind:#925185; --mode-martial:#9C17A6; --mode-food:#156E94}
 }
-:root[data-theme="light"]{--mode-bike:#2A7F36; --mode-run:#C4163F; --mode-swim:#1D5FCC; --mode-other:#9E2896; --mode-food:#156E94}
+:root[data-theme="light"]{--mode-bike:#1C7F02; --mode-run:#C7004F; --mode-swim:#1D5FCC; --mode-foot:#5F371B; --mode-snow:#295269; --mode-water:#067272; --mode-ball:#6D7201; --mode-mind:#925185; --mode-martial:#9C17A6; --mode-food:#156E94}
 :root[data-pal="sport"]{--mode-food:var(--acc-food)}
 .k-segbar{--mh:var(--acc)}
 /* Even gaps (Ivan, 22 Dec: «відстань… дуже різні всюди, вони не однорідні»): equal-width items put a short name far
@@ -4864,11 +4873,28 @@ button.k-tl:active{background:var(--tile-2)}
 .k-segbar .k-segrow{grid-auto-columns:auto;justify-content:stretch;gap:0}
 .k-segbar .k-segrow>button{min-width:var(--tap);padding:0 calc(var(--sp-5)/2)}
 .k-segbar .k-segpill{position:absolute;top:0;bottom:0;left:0;width:100%}
-.k-segbar :is(.k-segrow[data-cur="gym"],button[data-v="gym"]){--mh:var(--acc-train)}
-.k-segbar :is(.k-segrow[data-cur="bike"],button[data-v="bike"]){--mh:var(--mode-bike)}
-.k-segbar :is(.k-segrow[data-cur="run"],button[data-v="run"]){--mh:var(--mode-run)}
-.k-segbar :is(.k-segrow[data-cur="swim"],button[data-v="swim"]){--mh:var(--mode-swim)}
-.k-segbar :is(.k-segrow[data-cur="other"],button[data-v="other"]){--mh:var(--mode-other)}
+:is([data-sport="gym"],.k-segbar .k-segrow[data-cur="gym"],.k-segbar button[data-v="gym"]){--sport:var(--mode-gym);--mh:var(--sport)}
+:is([data-sport="bike"],.k-segbar .k-segrow[data-cur="bike"],.k-segbar button[data-v="bike"]){--sport:var(--mode-bike);--mh:var(--sport)}
+:is([data-sport="run"],.k-segbar .k-segrow[data-cur="run"],.k-segbar button[data-v="run"]){--sport:var(--mode-run);--mh:var(--sport)}
+:is([data-sport="swim"],.k-segbar .k-segrow[data-cur="swim"],.k-segbar button[data-v="swim"]){--sport:var(--mode-swim);--mh:var(--sport)}
+:is([data-sport="foot"],.k-segbar .k-segrow:is([data-cur="hike"],[data-cur="walk"],[data-cur="climb"]),.k-segbar button:is([data-v="hike"],[data-v="walk"],[data-v="climb"])){--sport:var(--mode-foot);--mh:var(--sport)}
+:is([data-sport="snow"],.k-segbar .k-segrow:is([data-cur="snow"],[data-cur="xcski"]),.k-segbar button:is([data-v="snow"],[data-v="xcski"])){--sport:var(--mode-snow);--mh:var(--sport)}
+:is([data-sport="water"],.k-segbar .k-segrow:is([data-cur="kayak"],[data-cur="canoe"],[data-cur="sup"],[data-cur="row"]),.k-segbar button:is([data-v="kayak"],[data-v="canoe"],[data-v="sup"],[data-v="row"])){--sport:var(--mode-water);--mh:var(--sport)}
+:is([data-sport="ball"],.k-segbar .k-segrow:is([data-cur="padel"],[data-cur="tennis"],[data-cur="squash"],[data-cur="badminton"],[data-cur="tabletennis"],[data-cur="pickleball"],[data-cur="football"],[data-cur="basketball"],[data-cur="volleyball"]),.k-segbar button:is([data-v="padel"],[data-v="tennis"],[data-v="squash"],[data-v="badminton"],[data-v="tabletennis"],[data-v="pickleball"],[data-v="football"],[data-v="basketball"],[data-v="volleyball"])){--sport:var(--mode-ball);--mh:var(--sport)}
+:is([data-sport="mind"],.k-segbar .k-segrow:is([data-cur="yoga"],[data-cur="pilates"],[data-cur="meditate"]),.k-segbar button:is([data-v="yoga"],[data-v="pilates"],[data-v="meditate"])){--sport:var(--mode-mind);--mh:var(--sport)}
+:is([data-sport="martial"],.k-segbar .k-segrow:is([data-cur="martial"]),.k-segbar button:is([data-v="martial"])){--sport:var(--mode-martial);--mh:var(--sport)}
+/* One sport's own screens and data (ui/sport-hue.js, the one way in; the rows above are the one map). Classic keeps the
+   look it had. --sport-soft is the quiet step for a fill where several sports stand together. */
+[data-sport]{--sport-soft:color-mix(in srgb,var(--sport) 18%,var(--tile))}
+.sportin{display:contents}
+:root:not([data-pal="classic"]) .sportin{--hi:var(--sport);--acc:var(--sport);
+  --zone-1:color-mix(in srgb,var(--sport) 26%,transparent);--zone-2:color-mix(in srgb,var(--sport) 50%,transparent)}
+:root:not([data-pal="classic"]) .sportin:not([data-sport="other"]) :is(.k-tvalue,.smoclock,.actgrid>:first-child b){color:var(--sport)}
+:root:not([data-pal="classic"]) .actic[data-sport]:not([data-sport="other"]){background:var(--sport-soft)}
+:root:not([data-pal="classic"]) .k-ic[data-sport]:not([data-sport="other"]){background:var(--sport-soft);color:var(--sport)}
+.triic{display:grid;place-items:center;width:36px;height:36px;margin-bottom:var(--sp-2);border-radius:var(--r-sm);background:var(--ctl);color:var(--fg)}
+:root:not([data-pal="classic"]) .triic{background:var(--sport-soft);color:var(--sport)}
+:is([data-sport="other"],.k-segbar .k-segrow[data-cur="other"],.k-segbar button[data-v="other"]){--sport:var(--mode-other);--mh:var(--sport)}
 .k-segbar :is(.k-segrow:is([data-cur="log"],[data-cur="strategy"],[data-cur="recipes"]),button:is([data-v="log"],[data-v="strategy"],[data-v="recipes"])){--mh:var(--mode-food)}
 .k-segbar :is(.k-segrow[data-cur="all"],button[data-v="all"]){--mh:var(--acc-stats)}
 :root:not([data-pal="classic"]) .k-segbar .k-segrow>button{color:var(--fg-2)}
@@ -5647,6 +5673,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-progimport.js"></script>
 <script src="js/ui/desktop.js"></script>
 <script src="js/ui/screen-health.js"></script>
+<script src="js/ui/sport-hue.js"></script>
 <script src="js/ui/screen-sport.js"></script>
 <script src="js/ui/sport-modes.js"></script>
 <script src="js/ui/breath.js"></script>

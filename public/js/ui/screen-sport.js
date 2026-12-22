@@ -32,7 +32,7 @@ function viewSport(){
   const bar=uiScope({key:'sport.scope',items:scopeItems(sportScopes()),cur:sc,label:t('nd.scSport')});
   /* in edit mode the modes editor sits under the switch and Done is the bottom bar (ui/sport-modes.js) */
   const ed=smoEditBlock();
-  return bar+(sc==='gym'?(ed?'<div class="smo-gym-ed">'+ed+'</div>':'')+viewTrain()+smoFoot():uiBlocks([ed].concat(ENDUR_SPORTS.indexOf(sc)>=0?viewEndur(sc).concat(smoFoot()):smoPage(sc))))+cedBar('sport');
+  return bar+(sc==='gym'?(ed?'<div class="smo-gym-ed">'+ed+'</div>':'')+viewTrain()+smoFoot():sportIn(sc,uiBlocks([ed].concat(ENDUR_SPORTS.indexOf(sc)>=0?viewEndur(sc).concat(smoFoot()):smoPage(sc)))))+cedBar('sport');
 }
 /* The line under the wordmark for a Sport mode other than Gym (the Gym's is its plan, in app.js):
    the mode's name and its week in one figure. null where the Gym's own line applies. */
@@ -101,7 +101,7 @@ function viewEndurHist(p){
     body+=actRowHtml(a);
   });
   if(body)h+=body+'</div>';
-  return uiScreen({title:t('nd.'+sc)+' · '+t('nd.history'),body:'<div>'+h+'</div>'});
+  return uiScreen({title:t('nd.'+sc)+' · '+t('nd.history'),body:sportIn(sc,'<div>'+h+'</div>')});
 }
 /* What is coming to a screen, said once, with no figure in it. */
 function ndSoon(text){
@@ -131,11 +131,11 @@ function viewAnalytics(){
   const sc=scopeOf('stats.scope',statsScopes(),endurAny(acts())?'all':'gym');
   const bar=uiScope({key:'stats.scope',items:scopeItems(statsScopes()),cur:sc,label:t('nd.scStats')});
   let h='';
-  if(sc==='gym')h=viewProg();
+  if(sc==='gym')h=sportIn(sc,viewProg());
   /* Overall is overall (Ivan, 11 Dec): the gym's volume block on top, the same function as in Gym */
-  else if(sc==='all')h=uiBlocks([progVolBlock(),weeklyOpenRow(),actWeekCard(),triCard(),
+  else if(sc==='all')h=uiBlocks([sportIn('gym',progVolBlock()),weeklyOpenRow(),actWeekCard(),triCard(),
     uiList([uiRow({pic:uiPic('heart'),raw:true,label:esc(t('nd.acts')),sub:esc(t('nd.actsSub')),onclick:"go('acts')",chev:true})])]);
-  else h=uiBlocks(ENDUR_SPORTS.indexOf(sc)>=0?statsSport(sc):smoStats(sc));
+  else h=sportIn(sc,uiBlocks(ENDUR_SPORTS.indexOf(sc)>=0?statsSport(sc):smoStats(sc)));
   return bar+h;
 }
 /* Time by week as columns: a scale on the left (0, half, top in hours), the hours written above each column, and a

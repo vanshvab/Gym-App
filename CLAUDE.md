@@ -71,6 +71,12 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
   подобається візуально, дуже гарно»); and the due «Time to measure» card on Health
   carries a faint `--acc-health` tint on its surface while measurements are due (Ivan, 20 Dec, of variant A2: «Окей, A2,
   тоді лишаємо A2»). No other surface takes a hue.
+- Every sport has one colour and all of its data wears it (Ivan, 22 Dec: «під кожен тип тренувань повинен бути свій
+  колір… велосипедні дані повинні бути зеленим… плавання синім… run, відповідно, червоним»): gym violet, cycling green,
+  running red, swimming blue; the rest by family («Кольори, види спорту, окей, мені подобається, як ти розділив це все»):
+  on foot and mountains brown, snow ice, water teal, ball and racket games yellow, body and calm rose, martial arts
+  magenta, an unknown sport neutral grey — the `--mode-*` tokens, read only through `ui/sport-hue.js`. Full strength on a sport's own
+  screens, soft beside other sports; always with its name or icon, and never as a verdict.
 - One control height: 40px rows in tables, 44px tap targets. One corner radius per control family.
 - Icon buttons carry no text label where the icon is clear. Delete is the trash icon and always asks to confirm —
   except a set in the live workout: it goes at once and the island offers Undo (`delKey(…, undoText)`).
