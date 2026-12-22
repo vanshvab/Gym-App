@@ -166,12 +166,13 @@ function locPickCountry(cc){
 }
 
 /* ---------- "Use my location": on a tap, once ---------- */
-/* The only call to the Geolocation API in the app. The position goes into the nearest-city lookup
-   and is dropped there: nothing but the city's name and country is kept or sent. */
-function locPosition(){
+/* The only call to the Geolocation API in the app. Here the position goes into the nearest-city lookup and is dropped:
+   nothing but the city's name and country is kept or sent. `exact` is for a gym's place (ui/screen-gyms.js), which stays
+   on the phone: a precise reading, with how sure the phone is of it in metres. */
+function locPosition(exact){
   return new Promise(function(ok,fail){
-    navigator.geolocation.getCurrentPosition(function(p){ok({lat:p.coords.latitude,lon:p.coords.longitude})},fail,
-      {enableHighAccuracy:false,maximumAge:600000,timeout:10000});
+    navigator.geolocation.getCurrentPosition(function(p){ok(exact?{lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy}:{lat:p.coords.latitude,lon:p.coords.longitude})},fail,
+      exact?{enableHighAccuracy:true,maximumAge:60000,timeout:15000}:{enableHighAccuracy:false,maximumAge:600000,timeout:10000});
   });
 }
 async function locGpsWork(){

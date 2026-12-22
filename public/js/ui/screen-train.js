@@ -289,6 +289,14 @@ const exWord=n=>plural3(n,'вправа','вправи','вправ');
 const setWord=n=>plural3(n,'сет','сети','сетів');
 const dlNow=(m,w)=>!!(m&&isDeload(m,w));
 
+/* The day in three figures. Its minutes are the model's (domain/session-time.js), on the person's own scale and to five
+   minutes, as the draft and the program screen say them; with nothing to count them from, there are two figures. */
+function dayFigures(m,di,w,ex,sets){
+  const day={slots:m.days[di].slots.map((x,si)=>Object.assign({},x,{sets:plannedSets(m,di,si,w)}))};
+  const min=sets>0?timeRange([day],timeScale(ST.sessions).scale):'';
+  return'<div class="dc-fig">'+[t('train.figEx',{n:ex}),t('train.figSets',{n:sets})].concat(min?[t('train.figMin',{n:min})]:[])
+    .map(x=>'<div>'+esc(x).replace(/\d+/,n=>'<b>'+n+'</b>')+'</div>').join('')+'</div>';
+}
 function trainBento(m,w){
   const planned=m?m.days.length:0;
   const fin=!!m&&mesoFinished(m);
@@ -314,23 +322,22 @@ function trainBento(m,w){
     /* A day added to the plan and not written yet. It is trained the same
        way — start it, add movements as they are done, and the finish screen
        writes them into this day — or filled in first. */
-    if(!ex)h+='<div class="hero">'+
-      '<div class="tiny dim">D'+(nextIdx+1)+' · тиждень '+w+(dlNow(m,w)?' · розвантаження':'')+' · '+abbr('RIR','RIR '+rirLabel(m,w))+'</div>'+
-      '<h3 style="margin:4px 0 0;font-size:28px">'+esc(next.name)+'</h3>'+
+    const top=gyDayTop('<div class="tiny dim">D'+(nextIdx+1)+' · тиждень '+w+(dlNow(m,w)?' · розвантаження':'')+' · '+abbr('RIR','RIR '+rirLabel(m,w))+'</div>'+
+        '<h3 class="dc-name">'+esc(next.name)+'</h3>');
+    if(!ex)h+='<div class="hero dc">'+top+
       '<div class="tiny muted" style="margin-top:5px">У плані цей день ще порожній. Почни й додавай вправи по ходу — після тренування вони стануть цим днем.</div>'+
       '<button class="btn block primary wkstart" style="margin-top:14px" onclick="startDay(\''+m.id+'\','+nextIdx+','+w+')">Почати й додавати по ходу</button>'+
       '<button class="btn block" style="margin-top:8px" onclick="go(\'mesoEdit\',{id:\''+m.id+'\'})">Заповнити зараз</button>'+
       '</div>';
-    else h+='<div class="hero">'+
-      '<div class="tiny dim">D'+(nextIdx+1)+' · тиждень '+w+(dlNow(m,w)?' · розвантаження':'')+' · '+abbr('RIR','RIR '+rirLabel(m,w))+'</div>'+
-      '<h3 style="margin:4px 0 0;font-size:28px">'+esc(next.name)+'</h3>'+
-      '<div class="tiny muted" style="margin-top:5px">'+ex+' '+exWord(ex)+' · '+sets+' '+setWord(sets)+
-        ' · у тижні зроблено '+inWeek+' з '+planned+'</div>'+
-      wadvRow(m,nextIdx)+
+    else h+='<div class="hero dc">'+
+      top+
+      dayFigures(m,nextIdx,w,ex,sets)+
+      '<div class="dc-week"><span aria-hidden="true">'+m.days.map((d,i)=>'<s'+(i<inWeek?' class="y"':'')+'></s>').join('')+'</span>'+esc(t('train.weekDone',{n:inWeek,m:planned}))+'</div>'+
+      (wadvInside(next)?'':wadvRow(m,nextIdx))+
       /* The legs after cardio and today's budget (🧠 ui/ready-hint.js). */
       (typeof brainDayRows==='function'?brainDayRows(m,w,nextIdx):'')+
       '<button class="btn block primary wkstart" style="margin-top:14px" onclick="startDay(\''+m.id+'\','+nextIdx+','+w+')">Почати</button>'+
-      (openDays(m,w).length>1?'<button class="btn block ghost" id="otherday" style="margin-top:8px" onclick="otherDaySheet(\''+m.id+'\')">'+esc(t('train.otherDay'))+'</button>':'')+
+      (openDays(m,w).length>1?'<button class="btn block ghost dc-other" id="otherday" onclick="otherDaySheet(\''+m.id+'\')">'+esc(t('train.otherDay'))+'</button>':'')+
       soreBlock(m,w,nextIdx)+
       '</div>';
   }else{
@@ -472,6 +479,7 @@ function beginDay(m,dayIdx,week,off){
   /* The warm-up and cool-down blocks, after the plan snapshot: they are not
      the plan's, and the snapshot's rows are matched by slot index. */
   wcApply(ST.draft);
+  gymBegin(ST.draft);
   VW=null;LOGY=0;save();openLog();
 }
 
@@ -499,6 +507,7 @@ function beginEmpty(){
   ST.draft={id:uid(),date:date,started:Date.now(),mesoId:null,week:0,dayIdx:0,fb:{},
     dayName:t('train.emptyTitle',{date:fmtD(date)}),title:{empty:true},
     entries:[],plan:planSnapshot([]),rest:null,restOwn:true,fin:{}};
+  gymBegin(ST.draft);
   VW=null;LOGY=0;save();openLog();
 }
 
@@ -659,7 +668,7 @@ function viewLog(){
     /* The warm-up block: one grey line under its target instead of the
        five paragraphs of advice (Ivan, 21 Dec: «Ну, от, маленька
        рекомендація для 5 хвилин» — the picture he approved). */
-    const wl=(en.wc==='warm'||en.exId===WC_WARM_ID)?'<span class="wadvline">'+esc(t('wadv.line'))+'</span>':'';
+    const wl=wadvLineHtml(d,ei);
     if(tl||en.hint||wk||wl)h+='<div class="extarget">'+(tl?'<b class="num">'+tl+'</b>':'')+(en.hint?'<span>'+esc(en.hint)+'</span>':'')+wl+wk+'</div>';
     h+=wcLogHtml(d,ei);
 
@@ -2364,9 +2373,21 @@ function wadvRow(m,dayIdx){
   return'<div id="wadvrow" style="margin-top:12px">'+uiList([uiRow({pic:uiPic('flame'),label:t('wadv.sum',{min:adv.min}),
     sub:adv.regions.map(r=>t(R[r])).join(' · '),rawSub:true,chev:true,onclick:"wadvSheet('"+safeId(m.id)+"',"+dayIdx+")"})])+'</div>';
 }
+/* Will the workout of this day open with a warm-up, its plan's own or the block the app adds? Then the advice is read
+   there and not before the start (Ivan, 22 Dec: «розминка переноситься всередині тренування, не треба вона тут»). With
+   the blocks refused or not asked about yet the row stays on the day card: nowhere else would say it. */
+function wadvInside(day){return wcChoice()===true||wcHas(day).warm}
+/* The warm-up inside the workout: his short line (21 Dec: «маленька рекомендація для 5 хвилин»), and a tap on it opens
+   the day's whole advice. A plan's own warm-up may be a treadmill first: it is the first movement then. */
+function wadvLineHtml(d,ei){
+  const en=d.entries[ei]; if(!en||!(en.wc==='warm'||en.exId===WC_WARM_ID||(ei===0&&wcHas(d).warm)))return'';
+  return warmupAdvice(d).lines.length?'<button type="button" class="wadvline" onclick="wadvSheet()"><span>'+esc(t('wadv.line'))+'</span>'+icon('fwd',14)+'</button>':
+    '<span class="wadvline">'+esc(t('wadv.line'))+'</span>';
+}
+/* The advice of a plan's day; with nothing named, of the workout that is running. */
 function wadvSheet(mid,dayIdx){
-  const m=ST.mesos.find(x=>x.id===mid), day=m&&m.days[dayIdx]; if(!day)return;
-  sheet('<h3>'+esc(t('wadv.title'))+' · '+esc(dayBare(day.name))+'</h3>'+wadvHtml(warmupAdvice(day)));
+  const m=ST.mesos.find(x=>x.id===mid), day=mid?m&&m.days[dayIdx]:ST.draft; if(!day)return;
+  sheet('<h3>'+esc(t('wadv.title'))+' · '+esc(dayBare(day.name||''))+'</h3>'+wadvHtml(warmupAdvice(day)));
 }
 /* The blocks, added to a new workout when the answer is yes and the plan
    has none of its own. A block carries `wc`, so the finish never offers to

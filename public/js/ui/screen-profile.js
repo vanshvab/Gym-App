@@ -670,10 +670,12 @@ function gymSheet(){
       (on?icon('check',14):'')+'<span>'+esc(tr(label))+'</span></button>';
   };
   let h='<h3>Зал і стан</h3>'+
+    '<div class="gy gy-in-sheet">'+uiList([uiRow({pic:'<span class="gy-sq">'+gyImg(gymFace(gymNow()))+'</span>',raw:true,label:esc(t('gyms.title')),sub:esc(t('gyms.sheetSub')),chev:true,
+      onclick:"closeSheet();go('gyms')"})])+'</div>'+
     '<p class="muted sm" style="margin:6px 0 14px">Познач, чого в залі немає — програми підлаштуються самі, ручних замін не треба.</p>'+
     '<div class="sectitle" style="margin:0 0 8px">Обладнання</div><div class="row wrap">'+
     EQ_CLASSES.map(function(k){
-      return gymPill(hasEq(k[0]),k[1],'gymEq(\''+k[0]+'\')');
+      return gymPill(gymClassOn(k[0]),k[1],'gymEq(\''+k[0]+'\')');
     }).join('')+'</div>';
 
   /* Machines get rows, not pills. Their names are sentences — "Підйом на
@@ -780,7 +782,14 @@ const PROG_MACHINES=['s_leg_press','s_lat_pulldown','s_seated_leg_curl','s_leg_e
   's_chest_supported_row','s_pec_deck','s_machine_chest_press','s_machine_shoulder_press',
   's_hack_squat','s_seated_calf_raise','s_seated_machine_row','s_assisted_pull_up'];
 
-function gymEq(k){const g=gymEdit();g.eq[k]=g.eq[k]===false?true:false;save();gymSheet()}
+/* A class is on when it is not switched off and the gym has something of it left (domain/gyms.js marks things one by
+   one). Switched on after everything of it was marked missing, it all comes back. */
+function gymClassOn(k){return hasEq(k)&&!(GYM_CLASS[k]&&(m=>GYM_CLASS[k].every(i=>m.indexOf(i)>=0))(gymMissing(gymState())))}
+function gymEq(k){
+  const on=gymClassOn(k), g=gymEdit();
+  if(!on&&hasEq(k))gymMark('',GYM_CLASS[k],false);else{g.eq[k]=!on;save()}
+  gymSheet();
+}
 function gymNo(id){
   const g=gymEdit(), i=g.no.indexOf(id);
   if(i>=0)g.no.splice(i,1); else g.no.push(id);

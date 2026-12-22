@@ -19,8 +19,8 @@ const DIR=path.join(__dirname,'../public/img/eq/gym');
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
   const p=P.page;
   try{
-    const ids=(await p.evaluate(()=>STATIONS.map(s=>s.id))).concat(['plate','bodyweight','mat','chair','towel','backpack']);
-    await t('the folder holds a dark and a light picture of every station and of the six things beside them, and nothing else; each is 160 x 160, see-through, under 16 KB, and says it is AI-made',()=>{
+    const ids=(await p.evaluate(()=>GYM_GEAR.concat(GYM_HOME))).concat(['bodyweight']);
+    await t('the folder holds a dark and a light picture of every thing a gym or a home can have and of the push-up, and nothing else; each is 160 x 160, see-through, under 16 KB, and says it is AI-made',()=>{
       eq(fs.readdirSync(DIR).sort(),[].concat.apply([],ids.map(k=>[k+'.webp',k+'-l.webp'])).sort());
       fs.readdirSync(DIR).forEach(f=>{const b=fs.readFileSync(path.join(DIR,f));
         if(b.toString('latin1',8,16)!=='WEBPVP8X')throw new Error(f+' is not an extended WebP');

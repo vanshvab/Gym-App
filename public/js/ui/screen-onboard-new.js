@@ -244,9 +244,9 @@ function obnEvent(){
 
 /* ---------- where strength is done, and what is (not) there ---------- */
 function obnHave(a){return Array.isArray(a.have)?a.have:STATION_PRESET[a.place||'big']}
-function obnPlaceSet(v){const g=obnProf('gym');g.place=v;g.have=STATION_PRESET[v].slice();save();render()}
+function obnPlaceSet(v){const g=obnProf('gym');g.place=v;g.have=STATION_PRESET[v].slice();gymFromHave(g);save();render()}
 function obnSt(id){const g=obnProf('gym'),h=(Array.isArray(g.have)?g.have:STATION_PRESET[g.place||'big']).slice(),i=h.indexOf(id);
-  if(i>=0)h.splice(i,1);else h.push(id);g.have=h;save();render()}
+  if(i>=0)h.splice(i,1);else h.push(id);g.have=h;gymFromHave(g);save();render()}
 let OBN_CAN=null;                    // available exercises, counted once per list of stations (the catalogue does not change)
 function obnCan(have){
   const k=have.slice().sort().join(',');

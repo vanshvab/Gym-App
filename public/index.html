@@ -5694,6 +5694,126 @@ input[data-sug]{color:var(--ph)!important;font-weight:400!important}
 .k-btn.primary{background:var(--fg);color:var(--bg)}
 .k-btn.ghost{background:none}
 .k-btn.danger{color:var(--bad)}
+/* ---------- My gyms (ui/screen-gyms.js; Ivan, 22 Dec: «Це окей, все, одобрюю») ----------
+   The area's hue is Sport's wherever the screen was opened from. The screens have a bar of their own and no tab bar. */
+.gy,.gy-start{--acc:var(--acc-train)}
+html:has(#view .gy){--nav-h:0px}
+html:has(#view .gy) nav.tabbar{display:none}
+.gy .k-list .k-pic{color:var(--acc)}
+.gy .k-label{font-size:var(--fs-lg)}
+.gy .k-bar>.gy-go{flex:1 1 auto;width:auto}
+.gy .k-headr .iconbtn{background:none;color:var(--fg)}
+.gy-go{min-height:54px;border-radius:16px;font-size:var(--fs-lg);font-weight:700}
+.k-btn.primary.gy-go{background:var(--acc-train);color:var(--accent-ink)}
+.gy-nt{margin:0;padding:0 var(--sp-1);font-size:var(--fs-sm);line-height:1.4;color:var(--fg-2)}
+/* a photo in a square: the person's own lies over ours and hides itself where the phone does not have it */
+.gy-sq{position:relative;flex:none;display:block;width:44px;height:44px;border-radius:var(--r-sm);overflow:hidden;background:var(--ctl)}
+.gy-sq img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gy-pin{display:block;width:22px;height:22px;fill:currentColor}
+.gy-here .gy-pin{width:18px;height:18px}
+.hero.dc{padding:0;overflow:hidden}
+.hero.dc>*{margin-left:20px!important;margin-right:20px!important}
+.hero.dc>:last-child{margin-bottom:20px}
+.hero.dc>.btn.block{width:calc(100% - 40px)}
+.hero.dc>.dc-other:last-child{margin-bottom:var(--sp-3)}
+.hero.dc>.gy-start{position:relative;isolation:isolate;margin:0!important;padding:20px;min-height:156px;display:flex;flex-direction:column;align-items:flex-start}
+.gy-ph{position:absolute;z-index:-1;right:0;top:0;width:72%;height:100%;overflow:hidden;pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent 3%,rgba(0,0,0,.35) 38%,#000 78%),linear-gradient(#000 60%,transparent);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent 3%,rgba(0,0,0,.35) 38%,#000 78%),linear-gradient(#000 60%,transparent);mask-composite:intersect}
+.gy-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 50%}
+.gy-hit{position:absolute;inset:0;width:100%;height:100%;background:none}
+.gy-start>:not(.gy-ph,.gy-hit){position:relative;max-width:72%;pointer-events:none;
+  filter:drop-shadow(0 0 2px var(--tile)) drop-shadow(0 0 5px var(--tile)) drop-shadow(0 0 8px var(--tile))}   /* over any photo; a text-shadow is cut by the clamp */
+.gy-start>.tiny{color:var(--fg-2)}
+.gy-start .abbr{pointer-events:auto}
+.dc-name{margin:var(--sp-1) 0 0;font-size:var(--fs-2xl);line-height:1.12;letter-spacing:-.4px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+.gy-at{display:flex;align-items:center;gap:7px;min-height:var(--tap);margin-top:var(--sp-1)}
+.gy-at .gy-pin{width:18px;height:18px;flex:none;color:var(--acc)}
+.gy-at b{min-width:0;font-size:var(--fs-md);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dc-fig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:var(--sp-2)}
+.dc-fig div{font-size:var(--fs-sm);line-height:1.4;color:var(--fg-2)}
+.dc-fig b{display:block;color:var(--fg);font-size:var(--fs-xl);font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.dc-week{display:flex;align-items:center;gap:var(--sp-3);margin-top:var(--sp-4);font-size:var(--fs-sm);color:var(--fg-2);white-space:nowrap}
+.dc-week span{flex:1;display:flex;gap:5px}
+.dc-week s{flex:1;height:6px;border-radius:3px;background:color-mix(in srgb,var(--fg-2) 28%,transparent)}
+.dc-week s.y{background:var(--acc-train)}
+.dc-other.btn.ghost{min-height:var(--tap);margin-top:var(--sp-1);box-shadow:none;color:var(--fg-2)}
+/* the short choice */
+.gy-opts{display:flex;flex-direction:column;gap:var(--sp-1);margin:var(--sp-3) 0}
+.gy-opt{border-radius:18px;border-bottom:0;padding:var(--sp-2)}
+.gy-opt.on{background:color-mix(in srgb,var(--acc) 20%,transparent)}
+.gy-opt .gy-sq{width:60px;height:60px;border-radius:16px}
+.gy-opt.on .k-sub{color:var(--fg-2)}
+.gy-tick{flex:none;width:32px;height:32px;border-radius:11px;display:grid;place-items:center;background:var(--acc);color:var(--accent-ink)}
+.gy-in-sheet{margin-top:var(--sp-3)}
+/* the cards */
+.gy-list{position:relative}
+.gy-list>.k-screen{position:relative}
+.gy-amb{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.gy-amb img{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(46px) saturate(1.25);opacity:.3}
+.gy-list .k-bar{background:none;border-top:0}
+.gy-car{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x pan-y;
+  margin:0 -18px;padding:0 11%;height:clamp(230px,calc(var(--vvh,100vh) - 290px),520px)}
+.gy-car::-webkit-scrollbar{display:none}
+.gy-card{flex:0 0 100%;min-width:0;scroll-snap-align:center;padding:var(--sp-1) 6px var(--sp-6)}
+.gy-in{position:relative;display:block;width:100%;height:100%;border-radius:30px;overflow:hidden;background:var(--tile);box-shadow:0 6px 16px rgba(0,0,0,.28);color:#fff}
+.gy-in>img{position:absolute;top:0;left:-18%;width:136%;height:100%;max-width:none;object-fit:cover;pointer-events:none}
+.gy-in:not(.gy-add){background:#17171B}   /* until the photo is there, and under its caption */
+.gy-in:not(.gy-add)::after{content:"";position:absolute;inset:34% 0 0;background:linear-gradient(transparent,rgba(5,5,8,.72) 52%,rgba(5,5,8,.94));pointer-events:none}
+.gy-gear,.gy-here{position:absolute;top:14px;z-index:1;height:50px;border-radius:16px;background:rgba(12,12,16,.62);color:#fff;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.gy-gear{right:14px;width:50px;display:grid;place-items:center}
+.gy-here{left:14px;display:flex;align-items:center;gap:var(--sp-2);padding:0 14px 0 6px;font-size:var(--fs-md);font-weight:600}
+.gy-here i{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(145deg,#B79DFF,#7748F0)}
+.gy-cap{position:absolute;left:20px;right:20px;bottom:20px;z-index:1;display:flex;flex-direction:column;gap:6px}
+.gy-cap b{font-size:var(--fs-2xl);font-weight:700;line-height:1.12;letter-spacing:-.4px;overflow-wrap:anywhere}
+.gy-cap small{font-size:var(--fs-md);line-height:1.35;color:#D9D9E0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.gy-add{display:grid;place-content:center;justify-items:center;gap:14px;color:var(--fg);font-size:var(--fs-lg)}
+.gy-add b{font-weight:600}
+.gy-add i{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:var(--acc);color:var(--accent-ink)}
+.gy-dots{display:flex;gap:6px;justify-content:center;align-items:center;height:4px}
+.gy-dots b{width:18px;height:4px;border-radius:2px;background:var(--fg-2);opacity:.35;transition:width .3s,opacity .3s}
+.gy-dots b.on{width:34px;background:var(--acc);opacity:1}
+/* settings */
+.gy-who{display:flex;align-items:center;gap:var(--sp-4)}
+.gy-who .gy-sq{width:92px;height:92px;border-radius:24px}
+.gy-who>div{flex:1;min-width:0}
+.gy-who b{display:block;font-size:var(--fs-xl);font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+.gy-who small{display:block;margin-top:5px;font-size:var(--fs-md);line-height:1.35;color:var(--fg-2);overflow-wrap:anywhere}
+.gy .k-row.gy-del,.gy .k-row.gy-del .k-pic{color:var(--bad)}
+.gy-link .swl{font-size:var(--fs-lg)}
+.gy-link .swsub{font-size:var(--fs-sm);color:var(--fg-2)}
+.gy-link .swrow>svg{color:var(--acc);width:22px;height:22px;margin:0 5px}
+.gy-link .swrow[aria-checked="true"] .sw{background:var(--acc)}
+.gy-pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3)}
+.gy-pt{position:relative;display:block;padding:0;width:100%;height:104px;border-radius:20px;overflow:hidden;background:var(--tile);color:var(--fg)}
+.gy-pt img{width:100%;height:100%;object-fit:cover;display:block}
+.gy-pt.on{box-shadow:0 0 0 3px var(--acc)}
+.gy-own{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-2);font-size:var(--fs-md);font-weight:600}
+.gy-own svg{color:var(--acc)}
+.gy-ownbox{position:relative}
+.gy-ownbox:has(img[hidden]){display:none}
+.gy-ownbox .gy-gear{top:6px;right:6px;width:44px;height:44px;border-radius:14px}
+/* what is missing */
+.gy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3)}
+.gy-tile,.gy-it{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:var(--sp-3) 10px 14px;border-radius:26px;background:var(--tile);color:var(--fg);text-align:center;font-size:var(--fs-md);line-height:1.2}
+.gy .stpic,.gy .stpic img{width:104px;height:104px;margin:0;background:none;object-fit:contain}
+.gy .gy-tile .stpic,.gy .gy-tile .stpic img{width:98px;height:98px}
+.gy-tile b{flex:1;font-weight:600;overflow-wrap:break-word;max-width:100%}
+.gy-tile.off .stpic{opacity:.3}
+.gy-tile.off b{color:var(--fg-2)}
+.gy-seg{display:flex;gap:3px;width:100%;margin-top:6px}
+.gy-seg s{flex:1;height:5px;border-radius:3px;background:var(--acc)}
+.gy-seg s.x{background:var(--fg-3);opacity:.45}
+.gy-it span:not(.stpic){font-weight:600;overflow-wrap:break-word;max-width:100%}
+.gy-it i{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:9px;display:none;place-items:center;background:var(--acc);color:var(--accent-ink)}
+.gy-it.no .stpic{opacity:.3}
+.gy-it.no:not(.h),.gy-it.h:not(.no){background:color-mix(in srgb,var(--acc) 22%,var(--tile))}
+.gy-it.no:not(.h) i,.gy-it.h:not(.no) i{display:grid}
+/* The warm-up's line inside the workout leads to the day's advice (ui/screen-train.js wadvLineHtml). */
+.extarget button.wadvline{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);width:100%;min-height:var(--tap);padding:0;background:none;color:var(--fg-2);font:inherit;text-align:left}
+.extarget button.wadvline span{margin:0}
+.extarget button.wadvline svg{flex:none;color:var(--fg-3)}
+
 /* The one BottomBar: on the bottom edge above the tab bar (or on the keyboard),
    full width, with the home-indicator inset inside it — never a floating slab. */
 .k-idle{visibility:hidden}
@@ -6049,6 +6169,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/fbk.js"></script>
 <script src="js/data/strings/food.js"></script>
 <script src="js/data/strings/garmin.js"></script>
+<script src="js/data/strings/gyms.js"></script>
 <script src="js/data/strings/imp.js"></script>
 <script src="js/data/strings/kit.js"></script>
 <script src="js/data/strings/learn.js"></script>
@@ -6081,6 +6202,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/water.js"></script>
 <script src="js/data/strings/weekly.js"></script>
 <script src="js/core/private.js"></script>
+<script src="js/core/gym-place.js"></script>
 <script src="js/domain/muscles.js"></script>
 <script src="js/domain/body-map.js"></script>
 <script src="js/domain/catalog.js"></script>
@@ -6156,6 +6278,8 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/garmin.js"></script>
 <script src="js/domain/garmin-link.js"></script>
 <script src="js/domain/stations.js"></script>
+<script src="js/domain/gyms.js"></script>
+<script src="js/domain/gym-spot.js"></script>
 <script src="js/domain/avoid.js"></script>
 <script src="js/domain/programs.js"></script>
 <script src="js/domain/week-build.js"></script>
@@ -6297,6 +6421,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-bfai.js"></script>
 <script src="js/ui/screen-draft.js"></script>
 <script src="js/ui/screen-profile.js"></script>
+<script src="js/ui/screen-gyms.js"></script>
 <script src="js/ui/screen-garmin.js"></script>
 <script src="js/ui/garmin-send.js"></script>
 <script src="js/ui/garmin-ex.js"></script>
