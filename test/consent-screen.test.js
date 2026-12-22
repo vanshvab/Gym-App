@@ -188,8 +188,8 @@ async function runNew(lang){
   await p.page.waitForTimeout(2500);
   o.askedAfterOff=await asked();
   o.cardAfterOff=await p.page.evaluate(()=>{if(SHEET)closeSheet();NAV=[];go('cycle');return !!document.querySelector('[data-cycle="ask"]')});
-  await p.sheet('setSheet()','#view .setpage .swrow[onclick^="consentCycleS"]');
-  o.rowAfterOff=await p.page.evaluate(()=>document.querySelector('#view .setpage .swrow[onclick^="consentCycleS"]').getAttribute('aria-checked'));
+  await p.sheet("go('access')",'#view .st-page .swrow[onclick^="consentCycleS"]');   // the same switch as above, Settings › Access and privacy (#280)
+  o.rowAfterOff=await p.page.evaluate(()=>document.querySelector('#view .st-page .swrow[onclick^="consentCycleS"]').getAttribute('aria-checked'));
   o.errors=p.errors.slice();
   await p.close();
   /* The other phone of the same account, with a cycle of its own on it: the withdrawal made on the first one is
