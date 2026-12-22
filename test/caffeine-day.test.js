@@ -86,9 +86,18 @@ t('a day with coffee, espresso, a cappuccino, a cola and a Red Bull comes to 335
 });
 t('typical values: a scanned drink with no caffeine figure still counts, from the table (cola 10 mg/100 ml × 330 ml = 33)',()=>{
   const A=boot(DAY+'T18:00:00');
-  A.addFood({date:DAY,t:600,name:'Pepsi Max 0,33l',g:330,per:{kcal:0.4,p:0,c:0,f:0},nut:{sugars:0}});
+  A.addFood({date:DAY,t:600,name:'Pepsi 0,33l',g:330,per:{kcal:43,p:0,c:11,f:0},nut:{sugars:11}});
   is(A.caffeineDay(DAY).mg,33);
   is(A.caffeineDay(DAY).items[0].k,'cola');
+});
+/* S240: the Norwegian bottler gives Pepsi Max 120 mg a litre, a fifth more than a cola: 330 ml × 12/100 = 39.6 → 40 */
+t('Pepsi Max was counted as a cola, 33 mg a can: it has 40',()=>{
+  const A=boot(DAY+'T18:00:00');
+  A.addFood({date:DAY,t:600,name:'Pepsi Max 0,33l',g:330,per:{kcal:0.4,p:0,c:0,f:0},nut:{sugars:0}});
+  is(A.caffeineDay(DAY).mg,40);
+  is(A.caffeineDay(DAY).items[0].k,'pepsi0');
+  A.addFood({date:DAY,t:610,name:'Пепсі Макс 0,33 л',g:330,per:{kcal:0.4,p:0,c:0,f:0}});A.addFood({date:DAY,t:620,name:'Пепсі 0,33 л',g:330,per:{kcal:43,p:0,c:11,f:0}});
+  is(A.caffeineDay(DAY).items.map(x=>[x.k,x.mg]),[['pepsi0',40],['pepsi0',40],['cola',33]],'spelt in Ukrainian');
 });
 t('the food\'s own caffeine wins over the table: a 500 ml can labelled 30 mg/100 ml is 150, not 32 × 5 = 160',()=>{
   const A=boot(DAY+'T18:00:00');
@@ -275,7 +284,9 @@ t('the (i) sheet lists each drink with its source and says the limits and the be
    brewed coffee 237 g × 40/100 = 94.8 → 95; americano 240 g, cappuccino 180 g and latte 240 g are one shot, 63;
    double latte 470 g is round(470/240) = 2 shots, 126; black tea 237 × 20/100 = 47.4 → 47; green 237 × 12/100 = 28.44 → 28;
    cola 330 × 10/100 = 33; energy drink 250 × 32/100 = 80; 500 → 160. */
-const DRINK_MG={espresso:64,espresso2:127,coffee:95,americano:63,cappuccino:63,latte:63,latte2:126,tea:47,green:28,cola:33,energy:80,energy2:160};
+const DRINK_MG={espresso:64,espresso2:127,coffee:95,americano:63,cappuccino:63,latte:63,latte2:126,tea:47,green:28,cola:33,energy:80,energy2:160,
+  /* 22 Dec: cola zero 330 × 10/100 = 33; Pepsi Max 330 × 12/100 = 39.6 → 40; an energy drink zero as the sugared one */
+  cola0:33,pepsi0:40,energy0:80,energy02:160};
 ['en','uk'].forEach(function(lang){
   t('every drink is counted as its button says ('+lang+')',()=>{
     const A=boot(DAY+'T07:00:00'); A.ST.settings.lang=lang;
@@ -377,6 +388,106 @@ t('5 energy drinks, 4 coffees and 25 espressos: 2 380 mg, every bar inside the s
   ok(hs.every(x=>x[0]>=0&&x[0]<=100),'no bar past the strip');
   A.caffeineInfo(DAY);
   is((A.__sheetOf().match(/class="cafed"/g)||[]).length,34,'the list holds every one');
+});
+
+/* ---------- a drink of one's own (Ivan, 22 Dec: «еспресо з 200 грам апельсинового соку, це виходить Bumblebee…
+   щоб тобі додавався і як останнє, що ти пив в кофеїн») ----------
+   By hand: espresso 30 g × 212/100 = 63.6 mg; orange juice none; over 230 g that is 27.65 mg per 100 g, and the
+   whole glass 63.6 → 64. Energy: espresso 9 × 0.3 + juice 45 × 2 = 92.7 kcal. */
+const esp={name:'Espresso',g:30,per:{kcal:9,p:0.1,c:1.7,f:0.2}};
+const juiceOf=(A,g)=>{const b=A.FOOD_BASE.find(x=>x.base==='orange-j');return{name:b.en,g:g,per:b.per}};
+const bumble=A=>A.recipeFood({name:'Bumblebee',items:[esp,juiceOf(A,200)],drink:true});
+t('Bumblebee counted as 0 mg: an espresso with 200 g of orange juice is the espresso\'s 64 mg, last drunk at its time',()=>{
+  const A=boot(DAY+'T15:30:00'), d=A.saveDish(bumble(A));
+  is(d.nut.caffeine,27.65,'per 100 g'); is(d.nutGap.indexOf('caffeine'),-1,'juice has none: nothing is missing');
+  const e=A.cafDishAdd(d.id,DAY);
+  is([e.g,e.qty,e.unit],[230,1,'склянка'],'one glass');
+  const c=A.caffeineDay(DAY);
+  is([c.mg,c.last,c.items[0].name,c.items[0].src],[64,'15:30','Bumblebee','parts']);
+  is(A.caffeineLate(DAY).late,true,'15:30 is under 8 h before 23:00: the sleep rule sees it');
+  is(Math.round(A.dayTotals(DAY).kcal),93,'its energy');
+  A.editFood(e.id,{g:115,date:DAY,t:930});
+  is(A.caffeineDay(DAY).mg,32,'half a glass, 31.8');
+});
+t('Bumblebee is the same drink out of a backup file: the whole state written out and read in again',()=>{
+  const A=boot(DAY+'T15:30:00'), d=A.saveDish(bumble(A)); A.cafDishAdd(d.id,DAY);
+  const file=JSON.stringify(A.ST), B=boot(DAY+'T15:30:00'); Object.assign(B.ST,JSON.parse(file));
+  is(B.caffeineDay(DAY).mg,64); is(B.cafMine().map(o=>[o.dish.name,o.g,o.mg]),[['Bumblebee',230,64]]);
+});
+t('a pitcher for two: one glass is half of it, 1 shot + 1 shot over two glasses = 64 mg each',()=>{
+  const A=boot(DAY+'T12:00:00');
+  const d=A.saveDish(A.recipeFood({name:'Pitcher',items:[Object.assign({},esp,{g:60}),juiceOf(A,400)],servings:2,drink:true}));
+  is(A.lastPortion(d),230); is(A.caffeineDay(DAY).mg,0); A.cafDishAdd(d.id,DAY); is(A.caffeineDay(DAY).mg,64);
+});
+t('a dish saved before 22 Dec, without its parts\' nutrients, and its old entry count too, and reading writes nothing',()=>{
+  const A=boot(DAY+'T12:00:00'), f=bumble(A);
+  const old={id:'old1',at:1,name:f.name,src:'recipe',code:null,per:f.per,units:[{n:'уся страва',g:230}],
+    parts:f.parts.map(p=>({name:p.name,g:p.g,per:p.per})),cook:{w:null,s:1}};
+  A.ST.food.custom=[old];
+  A.ST.food.log=[{id:'e1',date:DAY,t:600,name:'Bumblebee',g:230,per:Object.assign({},f.per),meal:'Прийом',code:null}];
+  const was=JSON.stringify(A.ST);
+  is(A.caffeineDay(DAY).mg,64,'the old entry');
+  is(A.cafMine().map(o=>[o.dish.id,o.g,o.mg]),[['old1',230,64]],'listed among My drinks');
+  is(A.dishNutOf(old).nut.sugars,7.3,'and the juice\'s sugars: 8.4 × 2 / 2.3');
+  is(JSON.stringify(A.ST)===was,true,'a read wrote the state');
+});
+t('a decaf latte of one\'s own is not a coffee, whatever it is called; its caffeine is said unknown, not 0',()=>{
+  const A=boot(DAY+'T12:00:00'), m=A.FOOD_BASE.find(x=>x.base==='milk-32');
+  const f=A.recipeFood({name:'My latte',items:[{name:'Decaf coffee',g:60,per:per0},{name:m.en,g:200,per:m.per}],drink:true});
+  A.saveDish(f);A.addFood(Object.assign(A.foodCore(f),{date:DAY,t:600,g:260}));
+  is(A.caffeineDay(DAY).mg,0,'a decaf was counted as a latte\'s shot');
+  is(f.nutGap.indexOf('caffeine')>=0,true,'said unknown');
+  const iced=A.recipeFood({name:'Iced coffee',items:[{name:'Decaf coffee',g:200,per:per0}],drink:true});
+  is(iced.nutGap.indexOf('caffeine')>=0,true,'a decaf alone'); A.addFood(Object.assign(A.foodCore(iced),{date:DAY,t:610,g:200}));
+  is(A.caffeineDay(DAY).mg,0,'a decaf alone was counted as a coffee');
+});
+t('a part nobody gives a figure for makes the caffeine "at least", never a silent whole',()=>{
+  const A=boot(DAY+'T12:00:00');
+  const f=A.recipeFood({name:'Mix',items:[esp,{name:'Guarana powder',g:5,per:{kcal:300,p:5,c:60,f:2}}],drink:true});
+  is(f.nutGap.indexOf('caffeine')>=0,true); is(A.partsNoCaf(f.parts),['Guarana powder']);
+  A.addFood(Object.assign(A.foodCore(f),{date:DAY,t:600,g:35}));
+  is([A.caffeineDay(DAY).mg,A.caffeineDay(DAY).items[0].part],[64,true]);
+});
+t('a dish of three litres cooked down carries its nutrients by the finished weight: rice\'s fibre 1.3 × 1.5 over 750 g',()=>{
+  const A=boot(DAY+'T12:00:00'), r=A.FOOD_BASE.find(x=>x.base==='rice-w-r');
+  is(A.recipeFood({name:'Rice',items:[{name:r.en,g:150,per:r.per,nut:r.nut}],cookedG:750}).nut.fiber,0.26);
+});
+t('the quick drinks: Bumblebee is first on the day it was made, by its count after that, and one tap adds it as it is now',()=>{
+  const A=boot(DAY+'T12:00:00'), d=A.saveDish(bumble(A));
+  is(A.cafQuickList().map(q=>q.id||q.dish.name),['espresso','coffee','energy','Bumblebee'],'made, not drunk yet');
+  const e=A.cafDishAdd(d.id,DAY);
+  is(A.cafQuickList().map(q=>q.id||q.dish.name),['Bumblebee','espresso','coffee','energy'],'drunk today for the first time');
+  e.date='2026-12-14'; for(let i=0;i<2;i++)A.addFood({date:'2026-12-1'+i,t:600,name:'Green tea',g:237,per:per0});
+  is(A.cafQuickList().map(q=>q.id||q.dish.name).slice(0,2),['green','Bumblebee'],'two teas before one Bumblebee');
+  A.saveDish(A.recipeFood({name:'Bumblebee',items:[Object.assign({},esp,{g:60}),juiceOf(A,170)],drink:true}),d.id);
+  is(A.caffeineDay(DAY).mg,0); A.cafAgain(e.id,DAY);
+  is(A.caffeineDay(DAY).mg,127,'a second shot since: 60 g × 2.12');
+});
+t('the quick drinks: a can that says its own caffeine is among them, a dark chocolate and a typed 200 mg are not',()=>{
+  const A=boot(DAY+'T12:00:00'), y='2026-12-14';
+  A.addFood({date:y,t:600,name:'Club-Mate drink',g:500,per:{kcal:20,p:0,c:5,f:0},nut:{caffeine:20}});
+  A.addFood({date:y,t:610,name:'Dark chocolate',g:20,per:{kcal:598,p:7.8,c:45.9,f:42.6},nut:{caffeine:80}});
+  A.cafOwnAdd(200,y);
+  is(A.cafQuickList().map(q=>q.id||q.e.name),['Club-Mate drink','espresso','coffee','energy']);
+});
+t('the quick drinks hold eight at most, and the one drunk last is always there',()=>{
+  const A=boot(DAY+'T12:00:00');
+  ['espresso','espresso2','coffee','americano','cappuccino','latte','tea','green'].forEach(id=>{A.cafDrinkAdd(id,'2026-12-10');A.cafDrinkAdd(id,'2026-12-11')});
+  A.cafDrinkAdd('cola0','2026-12-14');
+  const q=A.cafQuickList().map(x=>x.id);
+  is(q.length,8); is(q[7],'cola0');
+});
+t('a cola zero has no calories and the regular one 122 (330 × 37/100), the same caffeine; an energy drink says its size',()=>{
+  const A=boot(DAY+'T12:00:00');
+  is(A.cafDrinkAdd('cola0',DAY).per.kcal,0); is(A.dayTotals(DAY).kcal,0);
+  A.cafDrinkAdd('cola',DAY); is(Math.round(A.dayTotals(DAY).kcal),122);
+  is(A.caffeineDay(DAY).items.map(x=>x.mg),[33,33]);
+  ['en','uk'].forEach(l=>{A.ST.settings.lang=l;['energy','energy2','energy0','energy02'].forEach(id=>{
+    const d=A.cafDrink(id);ok(A.cafDrinkName(d).indexOf(String(d.g))>=0,id+' in '+l+': '+A.cafDrinkName(d))})});
+});
+t('entries logged as "Кола", "Енергетик", "Energy drink, large" before the rows were renamed are still those drinks',()=>{
+  const A=boot(DAY+'T12:00:00');
+  is(['Кола','Cola','Енергетик','Energy drink','Енергетик великий','Energy drink, large'].map(n=>A.cafDrinkOf({name:n})),['cola','cola','energy','energy','energy2','energy2']);
 });
 
 /* ---------- reads do not write ---------- */

@@ -614,19 +614,25 @@ main{padding-block:8px 44px;
   padding:0;margin:0;border:0;background:none;color:var(--fg-2);font:inherit;font-size:var(--fs-sm);text-align:left}
 .cafmeta>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cafmr{flex:none;display:inline-flex;align-items:center;gap:2px;color:var(--fg);font-weight:600;white-space:nowrap}
-.cafbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2)}
-.cafbtns .btn{min-height:52px;padding:0 var(--sp-2)}
-.cafbtns .btn:disabled{opacity:.35}
-.cafbl{display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.15;min-width:0;max-width:100%}
-.cafbl b{font-size:var(--fs-sm);font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cafbl small{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-xs);color:var(--fg-2)}
-.cafbl small svg,.cafpic{color:var(--caffeine)}
+/* the quick drinks: one card and the next one's edge, so it reads as a strip (Ivan, 22 Dec: «один, може півтора») */
+.hstrip.cafbtns{gap:var(--sp-2);scroll-padding:0;margin:0 -20px 0 0;padding:0 20px 0 0;overflow-y:hidden}
+.cafq{flex:0 0 72%;scroll-snap-align:start;display:flex;align-items:center;gap:var(--sp-2);min-height:68px;padding:var(--sp-2);
+  border:0;border-radius:var(--r-sm);background:color-mix(in srgb,var(--caffeine) 10%,var(--ctl));color:inherit;font:inherit;text-align:left}
+.cafq:disabled{opacity:.35}
+.cafqi{flex:none;display:grid;place-items:center;color:var(--caffeine)}
+.cafqt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.2}
+.cafqt b{font-size:var(--fs-md);font-weight:600;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+.cafqt small{font-size:var(--fs-sm);color:var(--fg-2);white-space:nowrap}
+.cafqp{flex:none;display:grid;place-items:center;color:var(--fg-2)}
+.rccaf{display:inline-flex;align-items:center;gap:var(--sp-1);font-weight:600;color:var(--caffeine)}
+.cafpic{color:var(--caffeine)}
 .cafpic{display:grid;place-items:center}
 .cafed{flex:none;display:inline-flex;margin-left:var(--sp-1)}
 .cafed button{width:var(--tap);height:var(--tap);display:grid;place-items:center;padding:0;border:0;background:none;color:var(--fg-2)}
 .cafed button.del{color:var(--bad)}
 .cafplus{flex:none;display:grid;place-items:center;color:var(--fg-2)}
 .cafrow{gap:var(--sp-2)}
+.cafmore .cafrow .k-label{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
 .cafadd{flex:1;min-width:0;display:flex;align-items:center;gap:var(--sp-3);min-height:var(--tap);padding:0;background:none;border:0;color:inherit;font:inherit;text-align:left}
 .cafrow .cafplus{width:var(--tap);height:var(--tap);padding:0;background:none;border:0}
 .cafback{flex:none;width:40px;height:40px;min-height:40px;padding:0;display:grid;place-items:center}
@@ -4044,6 +4050,7 @@ textarea{resize:vertical;min-height:76px}
 .rcing .grow{min-width:0;display:flex;flex-direction:column}
 .rcing .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .rcing input{width:84px;flex:none;text-align:right}
+.rcing>.iconbtn,#rc_ph .k-row>.iconbtn{width:var(--tap);height:var(--tap);flex:none}
 .rcsum{display:flex;flex-direction:column;gap:var(--sp-1)}
 /* The diary as meals (dayItems): a card per meal with food in it, the empty
    ones as one row of buttons. A held entry lifts and follows the finger; the

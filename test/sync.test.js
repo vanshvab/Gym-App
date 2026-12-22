@@ -704,6 +704,23 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
     is(C.ST.settings.warmCool,false,'the laptop kept its older yes over the newer no');
   });
 
+  /* Ivan, 22 Dec, a drink of one's own: its caffeine, what had no figure, and its parts in millilitres are fields of
+     the drink, so they arrive with it on the phone that had an older version, and with the glass in the diary. */
+  t('Bumblebee made stronger on one phone keeps its caffeine and its parts on the other, both having changed something',async()=>{
+    const W=await world(), A=W.dev();
+    const dish=(at,caf,g)=>({id:'d1',at,name:'Bumblebee',src:'recipe',drink:1,liquid:true,per:{kcal:40,p:0.6,c:9,f:0.2},
+      nut:{caffeine:caf},nutGap:['sodium'],units:[{n:'склянка',g:230}],parts:[{name:'Espresso',g,ml:1,per:{kcal:9,p:0.1,c:1.7,f:0.2}}],cook:{w:null,s:1}});
+    A.ST.food.custom=[dish(1000,27.65,30)]; A.save(); await A.syncNow(true);
+    const C=W.dev(); await C.syncNow(true);
+    A.ST.food.custom=[dish(2000,55.3,60)];
+    A.ST.food.log=[{id:'g1',at:2000,date:'2026-12-22',t:620,name:'Bumblebee',g:230,drink:1,per:{kcal:40,p:0.6,c:9,f:0.2},nut:{caffeine:55.3},nutGap:['sodium']}];
+    A.save(); await A.syncNow(true);
+    C.ST.profile.name='Ivan'; C.save(); await C.syncNow(false);
+    is(C.ST.food.custom,[dish(2000,55.3,60)],'the drink');
+    is(C.ST.food.log.map(e=>[e.drink,e.nut.caffeine,e.nutGap]),[[1,55.3,['sodium']]],'the glass');
+    is(C.ST.profile.name,'Ivan');
+  });
+
   /* Deleting something is a decision too, and it has to travel.
 
      Arrays are joined by id, so anything the other device still has comes

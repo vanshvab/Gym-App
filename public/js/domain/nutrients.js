@@ -170,6 +170,8 @@ const nutName=d=>(typeof LANGUAGE==='function'&&LANGUAGE()==='en')?d.en:d.uk;
      2. a typical figure for what it is (CAF_TYPICAL), by the base food it is
         or by its name — barcode data rarely carries caffeine;
      3. nothing: an entry that is neither is not counted.
+   A dish or a drink of one's own is what its parts are: 1 and 2 are asked of
+   each part (partsNut), not of the name it was given.
    Decaf, herbal tea and foods that are only flavoured with coffee are never
    given a typical figure.
 
@@ -184,6 +186,9 @@ const CAF_EFSA={day:400,dose:200,teenPerKg:3};
    difference in sleep the Patterns card needs before it says anything.
    @source S116 */
 const CAF_SLEEP_GAP=8*60, CAF_SLEEP_DIFF=20;
+/* Pepsi Max / Zero has more than the other colas, mg per 100 g.
+   @source S240 */
+const CAF_PEPSI0=12;
 /* Typical caffeine of what is drunk, when the food itself does not say.
    per100: mg per 100 g (≈ 100 ml); shot: mg per espresso shot, one shot to
    each `cup` grams of the drink (a 180 ml cappuccino or a 350 ml latte is one
@@ -193,7 +198,8 @@ const CAF_SLEEP_GAP=8*60, CAF_SLEEP_DIFF=20;
    @source S117 */
 const CAF_TYPICAL=[
   {k:'energy',  per100:32, rx:/red ?bull|monster energy|(^| )monster( |$)|\bburn\b|celsius|nocco|battery|energy ?drink|energidrikk|енергетик|энергетик/},
-  {k:'cola',    per100:10, rx:/\b(coca|cola|pepsi)\b|coca-cola|(^| )кола( |$)/},
+  {k:'pepsi0',  per100:CAF_PEPSI0, rx:/\bpepsi (maxx?|zero)\b|(^| )пепсі (без цукру|макс|зеро|max|zero)( |$)/},
+  {k:'cola',    per100:10, rx:/\b(coca|cola|pepsi)\b|coca-cola|(^| )(кола|пепсі)( |$)/},
   {k:'latte',   shot:63, cup:240, rx:/latte|cappuccino|flat ?white|macchiato|cortado|mocha|лате|латте|капучино|макіато|флет ?вайт|(^| )раф( |$)/},
   {k:'americano',shot:63, cup:240, rx:/americano|американо|lungo|лунго/},
   {k:'espresso',per100:212, rx:/espresso|ristretto|doppio|еспресо|эспрессо|ристрет/},
@@ -223,12 +229,85 @@ function cafTypical(e){
   if(!s||CAF_NOT.test(s))return null;
   return CAF_TYPICAL.find(function(x){return x.rx.test(s)})||null;
 }
+/* ---------- what a dish or a drink holds beyond the four ----------
+   One rule for everything made of parts (Ivan, 22 Dec: «еспресо з 200 грам
+   апельсинового соку… і як останнє, що ти
+   пив в кофеїн»): each part's own figure, else the base list's for the same
+   food, else — for caffeine — the typical figure of that part. The sum is over
+   the finished weight. A nutrient some part has no figure for is in `gap`: what
+   is known is the least there is, never the whole, and never a silent zero.
+   A decaf part is not coffee: the caffeine is then not guessed from the dish's
+   name either. -> {nut:{key: per 100 g of the dish}, gap:[key]} */
+const CAF_DECAF=/decaf|koffeinfri|caffeine[- ]free|без кофеїну|без кофеина/;
+/* Base-list drinks and what goes into one with no caffeine at all: a measured
+   none, so a coffee with milk is not "at least" its coffee (sources.md, S241). */
+const CAF_NONE_BASE=['water','milk-32','milk-2','milk-1','milk-0','almondmilk','soymilk','cream-h','orange-j','apple-j','lemon-j'];
+function partFigures(p,deep){
+  let gap=Array.isArray(p.nutGap)?p.nutGap:[];
+  const s=cafText(p.name), b=typeof FOOD_BASE!=='undefined'&&FOOD_BASE.find(function(x){
+    return p.base?x.base===p.base:x.per.kcal===(p.per||{}).kcal&&[x.name,x.en,x.no].some(function(n){return n&&cafText(n)===s})});
+  const nut=Object.assign({},b?b.nut:null,p.nut);
+  if(nut.caffeine==null&&b&&CAF_NONE_BASE.indexOf(b.base)>=0)nut.caffeine=0;
+  if(nut.caffeine==null){const c=cafOfEntry(p,deep+1);if(c){nut.caffeine=c.mg/p.g*100;if(c.part)gap=gap.concat('caffeine')}}
+  return{nut:nut,gap:gap};
+}
+function partsNut(parts,w,deep){
+  const list=(parts||[]).filter(function(p){return p&&+p.g>0}).map(function(p){return{p:p,f:partFigures(p,deep||0)}});
+  const nut={}, gap=[];
+  if(!(w>0))return{nut:nut,gap:gap};
+  NUTRIENTS.forEach(function(d){
+    const has=list.filter(function(x){const v=x.f.nut[d.k];return v!=null&&isFinite(+v)});
+    if(!has.length){
+      if(d.k==='caffeine'&&list.some(function(x){return CAF_DECAF.test(cafText(x.p.name))}))gap.push(d.k);
+      return;
+    }
+    nut[d.k]=nutR2(has.reduce(function(a,x){return a+ +x.f.nut[d.k]*x.p.g/100},0)/w*100);
+    if(has.length<list.length||has.some(function(x){return x.f.gap.indexOf(d.k)>=0}))gap.push(d.k);
+  });
+  return{nut:nut,gap:gap};
+}
+/* The parts of a dish that have no caffeine figure of any kind, by name. */
+const partsNoCaf=parts=>(parts||[]).filter(function(p){return p&&+p.g>0&&partFigures(p,0).nut.caffeine==null}).map(function(p){return p.name});
+const dishW=x=>(x.cook&&+x.cook.w)||(x.parts||[]).reduce(function(a,p){return a+(+p.g||0)},0);
+/* A dish saved before its parts' nutrients were kept, with them worked out
+   from the parts. A copy: a read writes nothing. */
+function dishNutOf(x){
+  if(!isDish(x)||Array.isArray(x.nutGap))return x;
+  const n=partsNut(x.parts,dishW(x));
+  return Object.assign({},x,{nut:n.nut,nutGap:n.gap});
+}
+/* The dish an entry was logged from: its name and its numbers both. An entry
+   logged before 22 Dec carries neither its parts nor their nutrients. */
+function dishOfEntry(e){
+  if(!e)return null;
+  if(isDish(e))return e;
+  if(e.code||!e.per||typeof ST==='undefined'||!ST.food)return null;
+  const k=foodKey(e);
+  return(ST.food.custom||[]).find(function(x){
+    return isDish(x)&&foodKey(x)===k&&['kcal','p','c','f'].every(function(m){return x.per[m]===e.per[m]})})||null;
+}
+/* Is a dish a drink? Said so when it was made, or most of its weight is. */
+function dishDrink(x){
+  if(!isDish(x))return false;
+  if(x.drink)return true;
+  let all=0,wet=0;
+  x.parts.forEach(function(p){const g=+p.g||0;all+=g;if(isLiquidFood(p)||cafTypical(p))wet+=g});
+  return wet*2>all;
+}
 /* Milligrams of caffeine in one entry and where the figure came from:
-   {mg, src:'own'|'typical', k} or null when nothing is known. */
-function cafOfEntry(e){
+   {mg, src:'own'|'parts'|'typical', k} or null when nothing is known; `part`
+   when some part of the dish has no figure. */
+function cafOfEntry(e,deep){
   const g=+(e&&e.g); if(!(g>0))return null;
-  const own=e.nut&&e.nut.caffeine;
-  if(own!=null&&own!==''&&isFinite(+own)&&+own>=0)return{mg:+own*g/100,src:'own',k:null};
+  const own=e.nut&&e.nut.caffeine, made=Array.isArray(e.nutGap), gap=made&&e.nutGap.indexOf('caffeine')>=0;
+  if(own!=null&&own!==''&&isFinite(+own)&&+own>=0)return Object.assign({mg:+own*g/100,src:made?'parts':'own',k:null},gap?{part:true}:null);
+  if(gap)return null;
+  const dish=!made&&!((deep||0)>2)?dishOfEntry(e):null;
+  if(dish){
+    const n=partsNut(dish.parts,dishW(dish),deep||0), part=n.gap.indexOf('caffeine')>=0;
+    if(n.nut.caffeine!=null)return Object.assign({mg:n.nut.caffeine*g/100,src:'parts',k:null},part?{part:true}:null);
+    if(part)return null;
+  }
   const r=cafTypical(e); if(!r)return null;
   const mg=r.shot?r.shot*Math.max(1,Math.round(g/r.cup)):r.per100*g/100;
   return{mg:mg,src:'typical',k:r.k,shots:r.shot?Math.max(1,Math.round(g/r.cup)):null};
@@ -253,6 +332,7 @@ function caffeineDay(d){
     const c=cafOfEntry(e); if(!c||!(c.mg>0))return;
     if(meals==null&&e.mid&&!(typeof e.t==='number'))meals=typeof foodMeals==='function'?foodMeals(d):[];
     items.push({id:e.id,name:e.name,mg:Math.round(c.mg),t:cafWhen(e,meals),src:c.src,k:c.k,shots:c.shots||null});
+    if(c.part)items[items.length-1].part=true;
   });
   /* Pills and pre-workouts ticked in Supplements (Ivan, 20 Dec: «кофеїн таблетками… предтрен… повинен дружити з
      карточкою кофеїну»): read from the supplement's own record, never copied into the food log, so one dose is
@@ -366,12 +446,17 @@ function suppIntakeDay(d){
   return out;
 }
 
+/* Energy of the sugar-free ones, kcal per 100 g.
+   @source S241 */
+const CAF_ZERO={cola:0,energy:2};
 /* ---------- caffeine added in one tap (Ivan, 20 Dec) ----------
    The drinks the card and its "More" screen log, each one portion. Each is
    logged as an ordinary food entry under its name, so its caffeine comes out
    of CAF_TYPICAL exactly as for a typed one — the figure on the button is the
    figure counted. per: kcal, protein, carbs, fat per 100 g. Milk drinks are
-   one espresso shot (30 g) with whole milk to the cup.
+   one espresso shot (30 g) with whole milk to the cup. Regular and sugar-free
+   are rows of their own, and an energy drink says its size (Ivan, 22 Dec:
+   «zero чи regular… energy drink regular, чи small, large»).
    @source S118 */
 const CAF_DRINKS=[
   {id:'espresso',  grp:'coffee',g:30, per:{kcal:9,p:0.1,c:1.7,f:0.2}},
@@ -384,14 +469,24 @@ const CAF_DRINKS=[
   {id:'tea',       grp:'tea',   g:237,per:{kcal:1,p:0,c:0.3,f:0}},
   {id:'green',     grp:'tea',   g:237,per:{kcal:1,p:0.2,c:0,f:0}},
   {id:'cola',      grp:'soda',  g:330,per:{kcal:37,p:0.1,c:9.6,f:0}},
+  {id:'cola0',     grp:'soda',  g:330,per:{kcal:CAF_ZERO.cola,p:0,c:0,f:0}},
+  {id:'pepsi0',    grp:'soda',  g:330,per:{kcal:CAF_ZERO.cola,p:0,c:0,f:0}},
   {id:'energy',    grp:'soda',  g:250,per:{kcal:46,p:0,c:11,f:0}},
-  {id:'energy2',   grp:'soda',  g:500,per:{kcal:46,p:0,c:11,f:0}}
+  {id:'energy2',   grp:'soda',  g:500,per:{kcal:46,p:0,c:11,f:0}},
+  {id:'energy0',   grp:'soda',  g:250,per:{kcal:CAF_ZERO.energy,p:0,c:0,f:0}},
+  {id:'energy02',  grp:'soda',  g:500,per:{kcal:CAF_ZERO.energy,p:0,c:0,f:0}}
 ];
 /* the card's three until the diary knows better (cafQuickList) */
 const CAF_QUICK=['espresso','coffee','energy'];
+/* the most drinks the card's strip holds
+   @source S242 */
+const CAF_QUICK_MAX=8;
 /* the name keys, each written out whole (test/strings.test.js) */
 const CAF_D_KEY={espresso:'food.cafD_espresso',espresso2:'food.cafD_espresso2',americano:'food.cafD_americano',cappuccino:'food.cafD_cappuccino',
-  latte:'food.cafD_latte',latte2:'food.cafD_latte2',tea:'food.cafD_tea',green:'food.cafD_green',cola:'food.cafD_cola',energy:'food.cafD_energy',energy2:'food.cafD_energy2'};
+  latte:'food.cafD_latte',latte2:'food.cafD_latte2',tea:'food.cafD_tea',green:'food.cafD_green',cola:'food.cafD_cola',energy:'food.cafD_energy',energy2:'food.cafD_energy2',
+  cola0:'food.cafD_cola0',pepsi0:'food.cafD_pepsi0',energy0:'food.cafD_energy0',energy02:'food.cafD_energy02'};
+/* the names a drink was logged under before 22 Dec: an entry keeps the name it was given */
+const CAF_WAS_KEY={cola:'food.cafWas_cola',energy:'food.cafWas_energy',energy2:'food.cafWas_energy2'};
 const cafDrink=id=>CAF_DRINKS.find(function(x){return x.id===id})||null;
 /* The name it is logged under, in the reader's language. */
 function cafDrinkName(d){
@@ -406,8 +501,8 @@ function cafDrinkMg(d){const c=cafOfEntry({name:cafDrinkName(d),g:d.g});return c
 function cafDrinkHay(){
   return CAF_DRINKS.map(function(d){
     const b=d.base&&typeof baseById==='function'?baseById(d.base):null;
-    const e=typeof STR!=='undefined'&&CAF_D_KEY[d.id]?STR[CAF_D_KEY[d.id]]:null;
-    return{id:d.id,hay:(b?[b.name,b.en,b.no]:e?[e.en,e.uk]:[]).filter(Boolean).map(cafText)};
+    const of=function(k){const e=typeof STR!=='undefined'&&k?STR[k]:null;return e?[e.en,e.uk]:[]};
+    return{id:d.id,hay:(b?[b.name,b.en,b.no]:of(CAF_D_KEY[d.id]).concat(of(CAF_WAS_KEY[d.id]))).filter(Boolean).map(cafText)};
   });
 }
 function cafDrinkOf(e,hay){
@@ -422,34 +517,75 @@ function cafDrinkUse(){
   (ST.food&&ST.food.log||[]).forEach(function(e){
     if(!e||e.date<from||e.date>=to)return;
     const id=cafDrinkOf(e,hay);
-    if(id)n[id]=(n[id]||0)+1;
+    const k=id||(e.code?null:foodKey(e));                     // one's own drink goes by its name
+    if(k)n[k]=(n[k]||0)+1;
   });
   return n;
 }
-/* The card's three buttons: what this person drinks most (22 Dec: «тут мають бути рекомендації того, що ти
-   найчастіше п'єш»). Every drink with caffeine logged in the 60 days before today, the list's own or one found
-   by search or barcode, the most often first, the later one first on a tie; the usual three fill what is left.
-   Today is left out, so a tap never moves the button under the finger.
-   -> [{id:<drink of the list>} | {id:null, e:<its latest entry, logged again as it was>}] */
+/* ---------- drinks of one's own (Ivan, 22 Dec) ----------
+   The dishes that are drinks and hold caffeine, each with one glass of it: the
+   Add caffeine list's first group and the card's strip read this. */
+const cafDishMg=(x,g)=>{const c=cafOfEntry(Object.assign({},x,{g:g}));return c?Math.round(c.mg):0};
+function cafMine(){
+  return dishList().filter(dishDrink).map(function(x){const g=lastPortion(x);return{dish:x,g:g,mg:cafDishMg(x,g)}})
+    .filter(function(o){return o.mg>0});
+}
+/* One's own drink logged: the dish as it is now, one glass or the amount of `was`. */
+function cafDishAdd(id,date,was){
+  const x=dishById(id); if(!isDish(x))return null;
+  const g=was?was.g:lastPortion(x), u=was?null:(x.units||[]).find(function(v){return +v.g===g});
+  return addFood(Object.assign(foodCore(x),{date:date||today(),g:g,qty:was?was.qty:u?1:null,unit:was?was.unit:u?u.n:null}))||null;
+}
+/* A food entry that is a drink with caffeine: on the list, known by what it is,
+   one's own drink, or a liquid that says its own caffeine (a scanned can).
+   Caffeine typed in as a number is an amount, not a drink. */
+function cafIsDrink(e,id){
+  if(id)return true;
+  const c=cafOfEntry(e); if(!c||!(Math.round(c.mg)>0))return false;
+  if(c.src==='typical')return true;
+  if(e.nut&&+e.nut.caffeine>=100000)return false;
+  return !!e.drink||dishDrink(dishOfEntry(e))||isLiquidFood(e)||e.unit==='мл'||!!cafTypical(e);   // cyr-ok the stored name of the millilitre unit (data)
+}
+/* The card's strip: what this person drinks (22 Dec: «тут мають бути рекомендації того, що ти найчастіше
+   п'єш»). Every drink with caffeine logged in the 60 days before today, the list's own, one's own or one found
+   by search or barcode, the most often first, the later one first on a tie; the one drunk last is always among
+   them. The usual three and one's own drinks not drunk yet fill what is left, up to CAF_QUICK_MAX.
+   Today's taps do not count, so a tap never moves the card under the finger — but a drink the diary did not
+   know before today stands first: it was just made (Ivan, 22 Dec: «і як останнє, що ти пив»).
+   -> [{id:<drink of the list>} | {id:null, e:<its latest entry>, dish:<one's own drink as it is now>}] */
 function cafQuickList(){
-  const from=addDays(today(),-60), to=today(), hay=cafDrinkHay(), by={};
+  const from=addDays(today(),-60), to=today(), hay=cafDrinkHay(), by={}, now={};
+  const mine={};cafMine().forEach(function(o){mine[foodKey(o.dish)]=o});
   (ST.food&&ST.food.log||[]).forEach(function(e){
-    if(!e||e.date<from||e.date>=to||!foodAmountOk(e.g))return;
-    const id=cafDrinkOf(e,hay); if(!id&&!cafTypical(e))return;
-    const k=id||'n:'+cafText(e.name), at=e.date+String(1e4+(+e.t||0)), g=by[k]||(by[k]={id:id,n:0,at:'',e:e});
+    if(!e||e.date<from||e.date>to||!foodAmountOk(e.g))return;
+    const id=cafDrinkOf(e,hay); if(!cafIsDrink(e,id))return;
+    const k=id||'n:'+cafText(e.name), at=e.date+String(1e4+(+e.t||0));
+    if(e.date===to){if(!id&&!now[k])now[k]={id:null,at:at,e:e};return}
+    const g=by[k]||(by[k]={id:id,n:0,at:'',e:e});
     g.n++; if(at>=g.at){g.at=at;g.e=e}
   });
-  const top=Object.keys(by).map(function(k){return by[k]})
-    .sort(function(a,b){return b.n-a.n||(a.at<b.at?1:a.at>b.at?-1:0)}).slice(0,CAF_QUICK.length)
-    .map(function(g){return g.id?{id:g.id}:{id:null,e:g.e}});
-  CAF_QUICK.forEach(function(id){if(top.length<CAF_QUICK.length&&!top.some(function(x){return x.id===id}))top.push({id:id})});
-  return top;
+  const newer=function(a,b){return a.at<b.at?1:a.at>b.at?-1:0};
+  const all=Object.keys(by).map(function(k){return by[k]}).sort(function(a,b){return b.n-a.n||newer(a,b)});
+  const fresh=Object.keys(now).filter(function(k){return!by[k]}).map(function(k){return now[k]}).sort(newer);
+  const top=fresh.concat(all).slice(0,CAF_QUICK_MAX), last=all.slice().sort(newer)[0];
+  if(last&&top.indexOf(last)<0)top[top.length-1]=last;
+  const out=top.map(function(g){
+    if(g.id)return{id:g.id};
+    const o=mine[foodKey(g.e)];
+    return o?{id:null,e:g.e,dish:o.dish}:{id:null,e:g.e}});
+  CAF_QUICK.forEach(function(id){if(out.length<CAF_QUICK_MAX&&!out.some(function(x){return x.id===id}))out.push({id:id})});
+  Object.keys(mine).forEach(function(k){
+    if(out.length<CAF_QUICK_MAX&&!out.some(function(x){return x.dish===mine[k].dish}))out.push({id:null,e:null,dish:mine[k].dish})});
+  return out;
 }
-/* A drink from the diary once more, at this minute: the same food, the same amount. */
+/* A drink from the diary once more, at this minute: the same food, the same amount; one's own drink as it is
+   made now. */
 function cafAgain(entryId,date){
   const e=(ST.food.log||[]).find(function(x){return x.id===entryId}); if(!e)return null;
+  const own=e.code?null:dishList().find(function(x){return foodKey(x)===foodKey(e)});
+  if(own&&dishDrink(own))return cafDishAdd(own.id,date,e);
   return addFood({date:date||today(),name:e.name,g:e.g,per:Object.assign({},e.per),nut:e.nut?Object.assign({},e.nut):null,
-    qty:e.qty,unit:e.unit,code:e.code,mid:e.mid})||null;
+    nutGap:e.nutGap,drink:e.drink,qty:e.qty,unit:e.unit,code:e.code,mid:e.mid})||null;
 }
 
 /* The day's entries of each drink, newest first: what the back arrow on More takes, one at a time, like the
@@ -458,7 +594,7 @@ function cafDrinkDay(d){
   const day=d||today(), hay=cafDrinkHay(), out={};
   (ST.food&&ST.food.log||[]).forEach(function(e,i){
     if(!e||e.date!==day)return;
-    const id=cafDrinkOf(e,hay);
+    const id=cafDrinkOf(e,hay)||(e.code?null:foodKey(e));     // one's own drink goes by its name
     if(id)(out[id]=out[id]||[]).push({e:e,i:i});
   });
   Object.keys(out).forEach(function(k){

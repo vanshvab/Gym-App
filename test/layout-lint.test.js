@@ -161,6 +161,8 @@ const SCREENS=[
   {id:'suppOwn',   go:"NAV=[];suppOwn()", input:'#so_n'},
   /* the caffeine card's More (Ivan, 20 Dec): every source in short groups and an own amount in mg */
   {id:'cafmore',   go:"NAV=[{screen:'cafmore'}]", input:'#caf_mg'},
+  /* a drink of one's own (Ivan, 22 Dec): the dish builder in millilitres, with two parts and what one glass has */
+  {id:'drink',     go:"NAV=[];TAB='food';openDrink();RC.name='Bumblebee';RC.items=[rcItem(drinkFoods()[0],30),rcItem(FOOD_BASE.find(x=>x.base==='orange-j'),210)]", input:'#rc_n'},
   {id:'pick',      go:"NAV=[];pickExercise(function(){})", root:'.srch', input:'#sq'},
   {id:'foodSearch',go:"BZSEL=[];NAV=[];addFoodSheet()", root:'.srch', input:'#sq'},
   /* the same screen with basic foods picked: the tray under the list */
@@ -257,10 +259,13 @@ const SCREENS=[
   require('./sweep.js').ND_SCREENS.map(([id,go,root])=>({id,go,root})));
 /* The Feed signed in (Ivan, 15 Dec «Ці ок»): post cards with long names, a long title, records and the
    programme; the Find athletes strip; the Find athletes screen; the one-time «Хто бачить твої тренування».
-   Signed in only for the drawing: the session is dropped on the next tick, so no screen drawn after these
-   (another language, theme or iPhone) is drawn signed in. Nothing is fetched: the answers are in place. */
+   Signed in for as long as the screen stands: whoever walks these runs CREW_OFF before it draws the next one, so
+   no screen drawn after them (another language, theme or iPhone) is drawn signed in. It used to be dropped on the
+   next tick, while the screen was read 260 ms later: any answer that arrived in between redrew the owner's panel
+   signed out, and its rows were gone (`adm-sync|button|#u#`, 22 Dec). The answers a screen needs are in place. */
 const CREW_SIGN="CL().token='t';CL().user={handle:'ivan',name:'Ivan'};ST.settings.feedVis={v:'all',at:1};VISASKED=true;VISSENT=true;"+
-  "setTimeout(function(){CL().token=null;CL().user=null},0);";
+  "window.__crew=true;";
+const CREW_OFF="if(window.__crew){window.__crew=false;CL().token=null;CL().user=null}";
 const CREW_DATA="var __id=function(n){return(CAT.find(function(e){return e.name===n})||{}).id};FIND.busy=false;"+
   "FIND.data={know:[{handle:'taras.m',name:'Taras Melnyk',why:{k:'mutual',n:3},rel:'none'},{handle:'oleksandra.bondarenko_lift',name:'Oleksandra Bondarenko-Hrytsenko',why:{k:'via',name:'Masha Kovalenko-Sydorenko'},rel:'accepted'}],"+
   "active:[{handle:'dmytro',name:'Dmytro Savchenko',why:{k:'active',n:5},rel:'none'},{handle:'iryna.fit',name:'Iryna Shevchuk',why:{k:'active',n:4},rel:'pending'}],near:[]};"+
@@ -582,13 +587,14 @@ async function main(part){
       for(const kb of kbs){
         try{
           await pg.evaluate(function(a){
+            eval(a.off);
             if(typeof closeSearch==='function'&&typeof SEARCH_ID!=='undefined'&&SEARCH_ID)try{closeSearch()}catch(e){}
             if(SHEET)closeSheet(); document.documentElement.classList.remove('kb');
             ST.settings.lang=a.lang; ST.settings.newDesign=false;
             /* the new design's screens draw body maps too; their numbers must not shift the next pass's ids */
             window.__bodyn=a.nd?BODYN:null;
             eval(a.go); if(!a.sheet)render();
-          },{lang,go:S.go,sheet,nd:S.id.indexOf('nd-')===0});
+          },{lang,go:S.go,sheet,off:CREW_OFF,nd:S.id.indexOf('nd-')===0});
           if(sheet){
             if(!(await pg.$('#scrim .sheet')))continue;          // cannot open on the fixture
             /* A sheet that takes typing is also checked with the keyboard up. */
@@ -642,5 +648,5 @@ async function main(part){
   await P.close();
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 }
-module.exports={main,SCREENS,SHEETS,CREW_SCREENS,CREW_SHEETS,LINT_CLOCK,LINT};
+module.exports={main,SCREENS,SHEETS,CREW_SCREENS,CREW_SHEETS,CREW_OFF,LINT_CLOCK,LINT};
 if(require.main===module)main(process.argv.includes('--sheets')?'sheets':'screens');
