@@ -2097,6 +2097,9 @@ function actDays(){
 /* The sports of a day; with one chosen, that one or nothing. */
 const actKinds=(x,pick)=>Object.keys(x||{}).filter(k=>pick==='all'||k===pick);
 const actName=k=>k==='other'?t('train.legendOther'):smoName(k);
+/* The name under a small picture: whole, never cut with dots (Ivan's screenshot, 22 Dec: «Ski & sn…»). */
+const ACT_SHORT={snow:'smode.s.snow',xcski:'smode.s.xcski',climb:'smode.s.climb',sup:'smode.s.sup',tabletennis:'smode.s.tabletennis',martial:'smode.s.martial',other:'smode.s.other'};
+const actShort=k=>ACT_SHORT[k]?t(ACT_SHORT[k]):actName(k);
 function actWindow(r){
   const t=today();
   if(r==='w'){const ws=addDays(weekStart(t),7*ACTOFF);return{from:ws,to:addDays(ws,6)}}
@@ -2135,7 +2138,7 @@ function activityCard(){
   const pic=k=>ACT_SEEN.strip?sportPic(k).replace(/loading="lazy" decoding="async"/g,'decoding="sync"'):sportPic(k);
   const tile=k=>'<button type="button" aria-pressed="'+(k===pick)+'"'+(k!=='all'&&sportBigSrc(k)?' data-big="'+sportBigSrc(k)+'"':'')+' onclick="setActSport(\''+k+'\')">'+
     (k==='all'?'<span class="p all'+(ks.length<2?' o1':'')+'">'+ks.slice(0,4).map(pic).join('')+'</span>':'<span class="p">'+pic(k)+'</span>')+
-    '<b class="num">'+fmtNum(N.n[k]||0)+'</b><span class="nm">'+esc(k==='all'?t('train.actAll'):actName(k))+'</span><u></u></button>';
+    '<b class="num">'+fmtNum(N.n[k]||0)+'</b><span class="nm">'+esc(k==='all'?t('train.actAll'):actShort(k))+'</span><u></u></button>';
   return'<div class="tile w2 act" role="region" aria-label="'+esc(t('train.actTitle'))+'" style="--sc:'+sportHue(lead)+'">'+
     '<div class="actper">'+ACT_RANGES.map(([k,l])=>
       '<button type="button" aria-pressed="'+(r===k)+'" onclick="setActRange(\''+k+'\')">'+esc(t(l))+'</button>').join('')+

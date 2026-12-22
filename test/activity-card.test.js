@@ -124,6 +124,13 @@ const STREAK=(offs,moveOffs)=>{
         await p.evaluate(()=>{TAB='train';render()}); ok(await p.evaluate(()=>!document.querySelector('.tile.act')),'still on Sport');
         await p.evaluate(()=>{viewSet('stats.scope','gym');TAB='prog';render()});
       });
+      /* Ivan's screenshot, 22 Dec: «Ще й іконки не однакового розміру», with «Ski & sn…» under one of them */
+      await t('every sport\'s name under its picture is whole, in both languages',async()=>{
+        await show('m'); const bad=await p.evaluate(()=>{const nm=document.querySelector('.actstrip .nm'),was=nm.textContent,l=ST.settings.lang,out=[];
+          for(const g of ['en','uk']){ST.settings.lang=g;for(const k of SPORT_IMG.concat('other')){nm.textContent=actShort(k);if(nm.scrollWidth>nm.clientWidth)out.push(g+' '+nm.textContent)}}
+          ST.settings.lang=l;nm.textContent=was;return out});
+        ok(!bad.length,'cut: '+bad.join(', '));
+      });
       await t('a tap on a month of the year opens that month',async()=>{
         await show('y'); await p.evaluate(()=>document.querySelectorAll('.actcols button')[10].click());
         const r=await read(); ok(r.n==='1'&&r.marked==='30'&&/November/.test(await p.evaluate(()=>document.querySelector('.actbig').textContent)),JSON.stringify(r));
