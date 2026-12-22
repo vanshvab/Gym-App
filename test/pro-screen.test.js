@@ -10,7 +10,7 @@
      node test/pro-screen.test.js
 */
 const {boot}=require('./probe.js');
-const {proAnswers}=require('./pro-seed.js');
+const {proAnswers,proSet}=require('./pro-seed.js');
 let pass=0,fail=0;
 async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
 function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' expected '+JSON.stringify(b)+', got '+JSON.stringify(a))}
@@ -37,10 +37,11 @@ const PRICE={en:{month:'49 kr',year:'349 kr',per:'29.08 kr',order:'Order and pay
       const J=(o,s)=>route.fulfill({status:s||200,contentType:'application/json',body:JSON.stringify(o)});
       if(FAIL===p)return J({error:'The server said no'},503);
       if(p==='me')return J(ME);
+      if(p==='withdraw'&&!(q.postDataJSON()||{}).confirm)return J({confirm:'w1',name:'Anna',contract:'OVERHUMAN Pro',plan:'month',ordered:new Date(NOW).getTime(),to:'anna@example.com',amount:4900,currency:'NOK',until:ME.withdrawUntil});
       if(after[p])ME=after[p];
       if(p==='checkout')return J({url:'https://pay.example.test/session'});
       if(p==='portal')return J({url:'https://pay.example.test/portal'});
-      return J({ok:true});
+      return J({ok:true,at:new Date(NOW).getTime(),refund:'pending'});
     });
     await pg.route('https://pay.example.test/**',r=>r.fulfill({status:200,contentType:'text/html',body:'<p id="pay">pay</p>'}));
     const wait=(s,ms)=>pg.waitForSelector(s,{timeout:ms||20000});
@@ -58,6 +59,9 @@ const PRICE={en:{month:'49 kr',year:'349 kr',per:'29.08 kr',order:'Order and pay
     await t(lang+': not launched: everything is open, no price, nothing to buy',async()=>{await open(A.off,'off');await noBuy();await noSum();ok(!(await has('#pro_age')),'the age is asked about')});
     await t(lang+': free until the day the server names, with the price that follows; nothing to order while payments are not connected',async()=>{
       await open(A.early,'early');await noBuy();const x=await text('#pro_now');ok(x.includes(D.early)&&x.includes(K.month),x)});
+    await t(lang+': no state of the screen shows the name of a text instead of the text',async()=>{
+      const bad=[];for(const k of Object.keys(A)){ME=A[k];await ev(js=>{(0,eval)(js);NAV=[];TAB='me';go('pro')},proSet(A[k]));const m=/\bpro\.[a-z]\w*/.exec(await ev(()=>document.querySelector('#view').textContent));if(m)bad.push(k+': '+m[0])}
+      eq(bad,[])});
     await t(lang+': the trial says until when it is free and what a month costs after, in one sentence',async()=>{
       await open(A.trial,'trial');const x=await text('#pro_now');ok(x.includes(D.d14)&&x.includes(K.month),x);ok(await has('#pro_go'),'no way to buy')});
     await t(lang+': "free" about Pro never stands without a price',async()=>{
@@ -90,7 +94,7 @@ const PRICE={en:{month:'49 kr',year:'349 kr',per:'29.08 kr',order:'Order and pay
       await pg.click('.pro-ok');eq(await text('#pro_need'),'','the hint stays after the tick');eq(await ev(()=>document.querySelector('#pro_go').getAttribute('aria-disabled')),'false')});
     await t(lang+': the order sends the plan and the request to start now, and opens the page the server named',async()=>{
       await pg.click('#pro_go');await wait('#pay');
-      eq(calls.filter(c=>/checkout/.test(c)),['POST checkout {"plan":"year","now":true}']);eq(pg.url(),'https://pay.example.test/session')});
+      eq(calls.filter(c=>/checkout/.test(c)),['POST checkout {"plan":"year","now":true,"lang":"'+lang+'"}']);eq(pg.url(),'https://pay.example.test/session')});
     const back=async(q,me)=>{ME=me;calls.length=0;await pg.goto(BASE+q);await pg.waitForFunction(()=>typeof proOpen==='function'&&!!document.querySelector('nav.tabbar'))};
     await t(lang+': back from the payment page before the payment reached the server: checking, never "paid"',async()=>{
       await back('?pro=done',A.free);await wait('#pro_back[data-back=checking]');
@@ -106,7 +110,7 @@ const PRICE={en:{month:'49 kr',year:'349 kr',per:'29.08 kr',order:'Order and pay
       eq(await ev(()=>[document.querySelectorAll('.pro-price').length,document.querySelectorAll('.pro-one').length]),[0,1]);
       ok(!/NaN|null|349/.test(await text('#pro_buy')),await text('#pro_buy'));ok((await facts())[1].includes(D.next),'the next payment');
       await pg.click('.pro-ok');await pg.click('#pro_go');await wait('#pay');
-      eq(calls.filter(c=>/checkout/.test(c)),['POST checkout {"plan":"month","now":true}']);await back('',A.free)});
+      eq(calls.filter(c=>/checkout/.test(c)),['POST checkout {"plan":"month","now":true,"lang":"'+lang+'"}']);await back('',A.free)});
     await t(lang+': paid monthly: the renewal day and the sum; no buying',async()=>{
       await open(A.paid,'paid');const x=await text('.pro-top');ok(x.includes(D.next)&&x.includes(K.month),x);
       ok(!(await has('#pro_buy')),'offers to buy again');ok(await has('#pro_portal')&&await has('#pro_cancel'),'no way to manage');ok(!(await has('#pro_wd')),'the withdrawal past its days')});
@@ -125,10 +129,14 @@ const PRICE={en:{month:'49 kr',year:'349 kr',per:'29.08 kr',order:'Order and pay
         ok(await has('#pro_now[data-state=paid]')&&await has('#pro_cancel'),'the screen says cancelled')}finally{FAIL=''}});
     await t(lang+': the withdrawal: its name and last day on the screen, who and what in the second step, received with day and time',async()=>{
       await open(A.fresh,'paid');after={withdraw:A.free};let x=await text('#pro_wd');ok(x.startsWith(K.wd)&&x.includes(D.d14),x);
-      await pg.click('#pro_wd');x=await text('#scrim .sheet');ok(x.includes('Anna')&&x.includes('OVERHUMAN Pro')&&x.includes('anna@example.com'),x);
-      eq(await text('#pro_yes'),K.wdOk,'the button');eq(posts(),[],'withdrawn before the yes');
-      await pg.click('#pro_yes');await wait('#pro_now[data-state=free]');eq(posts(),['withdraw']);
+      await pg.click('#pro_wd');await wait('#pro_yes');x=await text('#scrim .sheet');ok(x.includes('Anna')&&x.includes('OVERHUMAN Pro')&&x.includes('anna@example.com')&&x.includes(K.month),x);
+      eq(await ev(()=>PRO.me.pro),true,'the first step changed the plan');
+      eq(await text('#pro_yes'),K.wdOk,'the button');eq(calls.filter(c=>/confirm/.test(c)),[],'withdrawn before the yes');
+      await pg.click('#pro_yes');await wait('#pro_now[data-state=free]');eq(calls.filter(c=>/confirm/.test(c)).map(c=>JSON.parse(c.replace(/^POST withdraw /,'')).confirm),['w1']);
       ok(/\d{1,2}:\d{2}/.test(await text('#pro_back[data-back=left]')),'no time on the receipt')});
+    await t(lang+': a refusal of the server is a sentence, never its code',async()=>{
+      await open(A.paid,'paid');const m=await ev(()=>['off','retry','plan','now','age','already','none','late'].map(k=>proErr({code:'billing.'+k,message:'billing.'+k})));
+      eq(m.filter(x=>!x||/billing\.|pro\./.test(x)),[]);eq(await ev(()=>proErr({message:'Said as it came'})),'Said as it came')});
     await t(lang+': the withdrawal stands for its 14 days and not after, also when the server does not name the day, and after cancelling',async()=>{
       const at=(m,iso)=>ev(a=>{const w=proWithdrawUntil(a[0],new Date(a[1]).getTime());return!!w},[m,iso]);
       /* ordered on 22 December at noon: day 14 is 5 January, noon */

@@ -512,7 +512,7 @@ function timeFitNote(fit,min){
    and number of days included — goes to the run screen. No draft is made:
    nothing has been built yet, and a plan half built elsewhere stays as it is. */
 function startProgram(id){
-  if(!progById(id))return;
+  if(!progById(id)||proDoor())return;
   runOpen(planState(progSeed(id,'library')));
 }
 /* What the builder is handed when it starts from the library. `lib` marks the
@@ -528,7 +528,7 @@ function progSeed(id,kind){
   const r=fixPlan(programDays(id,f,progPer(P))), fit=programFit(r.days,viewOf('libMin',0));
   return{name:name,src:name,days:fit.days,kind:kind,tpl:id,focus:f,lib:true,fixes:r.notes};
 }
-function editProgram(id){openBuilder(progSeed(id,'library'));window.scrollTo(0,0)}
+function editProgram(id){if(proDoor())return;openBuilder(progSeed(id,'library'));window.scrollTo(0,0)}
 /* A plan the lifter already has, started again: its days at week-1 sets, and
    the same question of how to run it. If it was run as a mesocycle, its own
    two ends of the RIR ramp are what the fields open on. */

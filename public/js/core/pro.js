@@ -12,6 +12,7 @@
      proHas(f)     for display only: whether feature f ('ai', 'api') is open.
                    Not known yet, not launched or not enforced = open: nothing
                    is ever marked as closed on a guess
+     proLimit(k)   the free plan's number for k ('programmes', 'statsMonths'), or null: no limit
      proMarked(f)  whether an AI place carries the PRO tag: the rule is enforced,
                    there is no Pro, and the person has not switched that AI off
      proView(...)  which of the screen's states an answer is; pure, no globals
@@ -46,6 +47,11 @@ function proHas(f){
   if(!m||!m.launched||!m.enforced||m.pro)return true;
   return!!(m.features&&m.features[f]);
 }
+/* Null whenever nothing is enforced, the person has Pro, or the answer is not here: a limit is never a guess. */
+function proLimit(k){
+  const m=proState(), n=m&&m.enforced&&!m.pro&&m.features?m.features[k]:null;
+  return typeof n==='number'&&n>=0?n:null;
+}
 /* feat: the feature's name in data/ai-feat.js, so a feature turned off by hand is never advertised. */
 function proMarked(feat){
   const m=proState();
@@ -65,20 +71,20 @@ function proMarked(feat){
      free       no Pro
    buy   the price and the button are shown: the server allows it and the person is not known to be under 18
    why   when nobody can buy here although buying is open: 'age' */
-const PRO_FAILING=['grace','on_hold','past_due','unpaid'], PRO_ENDING=['canceling','canceled','cancelled'];
-function proView(m,minor){
+const PRO_FAILING=['grace','on_hold','paused'];
+function proView(m,minor,adult){
   if(!m)return null;
   const paid=m.source==='paid'||(!m.pro&&PRO_FAILING.indexOf(m.status)>=0);
   const k=!m.launched?'off':
     paid&&PRO_FAILING.indexOf(m.status)>=0?'failing':
-    m.pro&&paid?(PRO_ENDING.indexOf(m.status)>=0||m.renews===false||m.renews===0?'ending':'paid'):
+    m.pro&&paid?(m.status==='canceling'||!m.renews?'ending':'paid'):
     m.pro&&(m.source==='grant'||m.source==='friend')?'gift':
     m.pro&&m.source==='early'?'early':m.pro&&m.source==='trial'?'trial':
     m.enforced&&!m.pro?'free':'open';
   const own=k==='paid'||k==='ending'||k==='failing';
   const buy=!!(m.launched&&m.canBuy&&!own&&k!=='gift'&&!minor&&m.prices&&m.prices.month>0);
   return{k:k,until:m.until||null,plan:m.plan==='year'?'year':m.plan==='month'?'month':null,buy:buy,
-    why:!buy&&m.enforced&&(k==='free'||k==='early'||k==='trial')?'age':null};
+    why:!buy&&!adult&&m.enforced&&(k==='free'||k==='early'||k==='trial')?'age':null};
 }
 /* One month or one year after a day (step -1: before it), the way a subscription counts it: the 31st becomes the
    month's last day. */
@@ -90,13 +96,14 @@ function proAfter(plan,from,step){
   return d;
 }
 /* The last moment of the right to withdraw, or null when it is over. The server knows the day of the order and says it
-   (withdrawUntil, null = over). An answer without the field: 14 days from the start of the period being paid for, so the
-   way out is on the screen either way, and the server has the last word. */
+   (withdrawUntil: the first moment that is too late, so the last day is the one before it; null = over). An answer
+   without the field: 14 days from the start of the period being paid for, so the way out is on the screen either way,
+   and the server has the last word. */
 const PRO_BACK_DAYS=14;
 function proWithdrawUntil(m,now){
-  if(!m||m.source!=='paid')return null;
+  if(!m)return null;
   let w=m.withdrawUntil;
-  if(w===undefined&&m.until)w=proAfter(m.plan,m.until,-1).getTime()+PRO_BACK_DAYS*864e5;
+  if(w===undefined&&m.source==='paid'&&m.until)w=proAfter(m.plan,m.until,-1).getTime()+PRO_BACK_DAYS*864e5;
   const at=w?new Date(w).getTime():0;
   return at>now?new Date(at):null;
 }

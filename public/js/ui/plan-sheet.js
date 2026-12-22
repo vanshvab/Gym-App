@@ -67,6 +67,7 @@ function planDo(what,id){
   if(what==='restart'){closeSheet();runFromPlan(id);return}
   if(what==='edit'){closeSheet();go('mesoEdit',{id:id});return}
   if(what==='dup'){
+    if(proDoor())return;
     /* A copy stands beside the original: same folder, not on, no state. */
     const c=planDuplicate(m,t('train.planCopyName',{name:m.name}));
     if(c)planMove(c,planFolderOf(m));

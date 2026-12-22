@@ -101,7 +101,7 @@ async function draftMake(){
   const y=window.scrollY; render(); window.scrollTo(0,y);
 }
 function draftOpen(){
-  const s=draftState(), r=s.res; if(!r)return;
+  const s=draftState(), r=s.res; if(!r||proDoor())return;   // the draft itself stays where it is
   const p=draftPlan(r,s);
   openBuilder({name:t('draft.name')+(s.prio.length?' · '+tr(mn(s.prio[0])):'')+' · '+s.days+'×',days:p.days,kind:'custom',src:tr(p.src)});
   MB.weeks=p.weeks;MB.startRIR=p.startRIR;MB.endRIR=p.endRIR;mbKeep();

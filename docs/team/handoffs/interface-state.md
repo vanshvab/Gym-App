@@ -317,3 +317,11 @@ say the bar is on every screen (`docs/redesign/decisions.md`, Q5). It was never 
 - The PRO row stands only while the server says `enforced`, there is no Pro and AI is on; the app's own answer is never touched.
 - "Payment received" is said only after `billing/me` answers `source:'paid'`; the address `/?pro=done` only starts the asking.
 - Fields the screen reads beyond the first contract: `withdrawUntil` (the last moment to withdraw, null = over).
+- What the free plan holds (Ivan, 22 Dec) comes from one map, `proFeatures` in `worker/billing.js`: `coach`, `coachSeats`, `programmes` (5),
+  `statsMonths` (3). The page reads a number through `proLimit(k)`: null while nothing is enforced, with Pro, or not known.
+  Programs: `planRoom()` (`domain/plan-list.js`), asked by `proDoor()` where a new one is begun; finished and archived ones take no place,
+  a program from a file is never asked about, nothing is asked during a workout, whatever is over the limit stays and works.
+  Statistics: `statsSince()` / `statsOpen(days)` (`domain/stats.js`), asked by the Statistics screen, the trend, the zones by year and
+  the weeks stepped back; the stored choice of a period is kept; recaps, export and import never ask. `test/pro-limits.test.js`.
+- Coach accounts have no screen yet: `features.coach` waits for them. The athlete never pays.
+- Withdrawing is two calls: the first answers what it would be, the second carries `confirm`. Both send the language.

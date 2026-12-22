@@ -21128,5 +21128,61 @@
   "screen": "pro",
   "block": "pro withdraw",
   "view": "як є"
+ },
+ "pro-stats|button|Statistics older than # months": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "stats",
+  "block": "stats",
+  "view": "як є"
+ },
+ "pro-why|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-why|button|Order and pay": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-why|checkbox|#pro_ok": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-why|link|Privacy": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-why|link|Terms and withdrawal form": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-why|radio|Month": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-why|radio|Year": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
  }
 }

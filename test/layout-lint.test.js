@@ -364,6 +364,8 @@ const PRO_SCREENS=[
   {id:'pro-left',    go:PRO_SIGN('free')+"PROUI.back='left';PROUI.at=Date.now();"+PRO_AT},
   {id:'pro-age',     go:PRO_SIGN('minor')+"var __b=ST.profile.born;ST.profile.born=null;setTimeout(function(){ST.profile.born=__b},0);"+PRO_AT},
   {id:'pro-row',     go:PRO_SIGN('early')+"NAV=[];TAB='me'"},
+  {id:'pro-why', go:PRO_SIGN('free')+"PROUI.why='stats';"+PRO_AT},
+  {id:'pro-stats',   go:PRO_SIGN('free')+"NAV=[{screen:'stats'}]"},
   {id:'pro-weekly',  go:PRO_SIGN('free')+"NAV=[{screen:'weekly'}]"},
   {id:'pro-swap',    go:PRO_SIGN('free')+"NAV=[];ST.draft=null;var m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));NAV=[{screen:'swap',params:{ei:0}}];render();swapWhy('plain')"},
   {id:'pro-supp',    go:PRO_SIGN('free')+"NAV=[];suppOwn()"},
@@ -390,7 +392,7 @@ const CREW_SCREENS=[
   {id:'compete-share', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare={v:'yes',at:1};viewSet('compete.tab','plan');viewSet('compete.seen','open');viewSet('share.cp.off','');NAV=[{screen:'crew',params:{}},{screen:'compete'},{screen:'cpShare',params:{w:addDays(weekStart(today()),-7)}}]"}].concat(PRO_SCREENS,ADM_SCREENS);
 const CREW_SHEETS=[
   {id:'sheet:pro cancel', go:PRO_SIGN('fresh')+PRO_AT+"render();proCancelAsk()"},
-  {id:'sheet:pro withdraw', go:PRO_SIGN('fresh')+PRO_AT+"render();proWithdrawAsk()"},
+  {id:'sheet:pro withdraw', go:PRO_SIGN('fresh')+PRO_AT+"render();var __u=uiBusy;uiBusy=async function(){return{confirm:'w1',name:'Oleksandra Bondarenko-Hrytsenko',contract:'OVERHUMAN Pro',ordered:Date.now(),to:'oleksandra.bondarenko@example.com',amount:4900,currency:'NOK'}};proWithdrawAsk();uiBusy=__u"},
   {id:'sheet:pro why', go:PRO_SIGN('free')+"NAV=[];TAB='prog';render();var i=Math.max(0,COACHLIST.findIndex(function(x){return x.code==='undermev'}));coachSheet(i);coachWhy(i)"},
   {id:'sheet:pro label', go:PRO_SIGN('free')+"NAV=[];TAB='food';render();scanSheet('label')"},
   {id:'sheet:plan share', go:CREW_SIGN+"NAV=[];render();cpShareSheet()"},

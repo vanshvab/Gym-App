@@ -177,7 +177,7 @@ function freeAgain(id){
 }
 /* Made a programme: one day, and the usual question of how to run it, with "save for later" there. */
 function freeSave(id){
-  const s=ST.sessions.find(x=>x.id===id); if(!s)return;
+  const s=ST.sessions.find(x=>x.id===id); if(!s||proDoor())return;
   const name=freeWorkoutName(s); closeSheet();
   runOpen(planState({name:name,src:name,days:[freeWorkoutDay(s,t('plans.freeDay'))],kind:'custom',tpl:null,focus:null}));
 }

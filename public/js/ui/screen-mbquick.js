@@ -32,6 +32,7 @@ let MQ=null;
 function mbQuick(from){
   /* A ready-made program already answers all four — it has its days, its
      name and its shape — so it goes straight to the editor as before. */
+  if(proDoor())return;
   if(from)return openBuilder(from);
   MQ={i:0,run:'meso',name:'',goal:ST.profile.goal||'',per:3};
   mqDraw();

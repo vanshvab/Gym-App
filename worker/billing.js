@@ -84,8 +84,14 @@ const API = 'https://api.stripe.com/v1/';
 const API_VERSION = '2026-12-16.endive';
 
 /* What Pro opens. The coach and cycling work read this map; a change of what a
-   plan contains is a change here and nowhere else. */
-export const proFeatures = pro => ({ ai: !!pro, api: !!pro, coachSeats: 1, cycling: true });
+   plan contains is a change here and nowhere else.
+   coach       a coach account needs Pro; the athlete never pays (Ivan, 22 Dec: «тренери повинні бути всі на ПРО»)
+   programmes  how many programs of one's own the free plan adds up to (5), null = no limit. Over it nothing is
+               locked or removed: only one more asks for Pro (domain/plan-list.js planRoom)
+   statsMonths how far back the free plan's statistics look (3), null = all. The view only: recaps, export and
+               import always hold everything (domain/stats.js) */
+export const proFeatures = pro => ({ ai: !!pro, api: !!pro, coach: !!pro, coachSeats: pro ? 1 : 0, cycling: true,
+  programmes: pro ? null : 5, statsMonths: pro ? null : 3 });
 /* Kinds of AI call no plan ever closes: reading an imported file (Ivan, 21 Dec:
    «не повинно лімітуватися Pro чи звичайною версією») and photo moderation. */
 const PLAN_FREE = ['import', 'photo_mod'];

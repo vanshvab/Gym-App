@@ -94,7 +94,7 @@ async function stand(env, o) {
     const e = await ent(W, a, Z('2027-04-14T23:59:59Z'));
     is([e.pro, e.source, e.status, e.until], [true, 'early', 'early', Z('2027-04-15T00:00:00Z')]);
     const x = await ent(W, a, Z('2027-04-15T00:00:00Z'));
-    is([x.pro, x.source, x.status, x.features], [false, null, 'expired', { ai: false, api: false, coachSeats: 1, cycling: true }]);
+    is([x.pro, x.source, x.status, x.features], [false, null, 'expired', { ai: false, api: false, coach: false, coachSeats: 0, cycling: true, programmes: 5, statsMonths: 3 }]);
     is(B.addMonths(Z('2026-11-30T00:00:00Z'), 3), Z('2027-02-28T00:00:00Z'), 'a launch on the 30th of November');
   });
   await t('accounts made at the launch or later have 14 days from their creation, to the second', async () => {
@@ -106,7 +106,8 @@ async function stand(env, o) {
   await t('not launched (empty, nonsense or a date ahead): everybody has everything', async () => {
     for (const v of ['', 'soon', '2027-13-45', '2099-01-01']) {
       const W = await stand(Object.assign({}, LIVE, { PRO_LAUNCH: v })), a = W.user('anna'), m = await W.me(a);
-      is([m.launched, m.pro, m.enforced, m.canBuy, m.features.ai, m.source], [false, true, false, false, true, null], v);
+      is([m.launched, m.pro, m.enforced, m.canBuy, m.source], [false, true, false, false, null], v);
+      is(m.features, { ai: true, api: true, coach: true, coachSeats: 1, cycling: true, programmes: null, statsMonths: null }, 'nothing is limited before the launch, ' + v);
       is((await W.call('POST', 'billing/checkout', { plan: 'month', now: true }, a)).data.error, 'billing.off', v);
     }
   });

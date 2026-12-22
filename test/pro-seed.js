@@ -2,10 +2,11 @@
    (the contract of the Pro server, worker/billing.js; the prices are Ivan's, 49 and 349 kr).
    Shared by the lint walks and test/pro-screen.test.js. Dates stand around `now`. */
 const SHUT={launched:true,canBuy:true,enforced:true,pro:false,until:null,source:null,status:null,renews:false,plan:null,
-  features:{ai:false,api:false,coachSeats:1,cycling:true},prices:{month:4900,year:34900,currency:'NOK'},manage:null};
-const OPEN=Object.assign({},SHUT,{pro:true,features:{ai:true,api:true,coachSeats:1,cycling:true}});
+  features:{ai:false,api:false,coach:false,coachSeats:0,cycling:true,programmes:5,statsMonths:3},prices:{month:4900,year:34900,currency:'NOK'},manage:null};
+const OPEN=Object.assign({},SHUT,{pro:true,features:{ai:true,api:true,coach:true,coachSeats:1,cycling:true,programmes:null,statsMonths:null}});
 function proAnswers(now){
-  const d=n=>new Date(new Date(now).getTime()+n*864e5).toISOString();
+  const d=n=>new Date(new Date(now).getTime()+n*864e5).getTime();
+  const late=Date.parse(new Date(d(15)).toISOString().slice(0,10)+'T00:00:00+01:00');   // midnight in Oslo after the 14th day
   const paid=Object.assign({},OPEN,{source:'paid',canBuy:false,manage:'stripe',plan:'month',status:'active',renews:true,until:d(31),withdrawUntil:null});
   const contract=Object.assign({},paid);delete contract.withdrawUntil;
   return{
@@ -15,17 +16,17 @@ function proAnswers(now){
     free:SHUT,
     monthOnly:Object.assign({},SHUT,{prices:{month:4900,year:null,currency:'NOK'}}),
     paid:paid,
-    fresh:Object.assign({},paid,{withdrawUntil:d(14)}),
+    fresh:Object.assign({},paid,{withdrawUntil:late}),
     contract:contract,                                       // the answer without withdrawUntil, ordered today
     year:Object.assign({},paid,{plan:'year',until:d(365)}),
     ending:Object.assign({},paid,{status:'canceling',renews:false}),
     failing:Object.assign({},paid,{status:'grace',until:d(9)}),
-    hold:Object.assign({},SHUT,{source:'paid',status:'on_hold',canBuy:false,manage:'stripe',plan:'month',withdrawUntil:null}),
+    hold:Object.assign({},SHUT,{status:'on_hold',canBuy:false,manage:'stripe',plan:'month',withdrawUntil:null}),
     gift:Object.assign({},OPEN,{source:'grant',canBuy:false,until:d(30)}),
     good:Object.assign({},OPEN,{source:'friend',canBuy:false}),
     minor:Object.assign({},SHUT,{canBuy:false})
   };
 }
 /* The page's own memory of the answer, for a walk that has no server: code to eval after the account is set. */
-const proSet=m=>"PRO={tok:String(CL().token),me:"+JSON.stringify(m)+",err:'',busy:null,at:0};PROUI={ok:false,need:false,back:'',run:0};";
+const proSet=m=>"PRO={tok:String(CL().token),me:"+JSON.stringify(m)+",err:'',busy:null,at:0};PROUI={ok:false,need:false,back:'',run:0,why:''};";
 module.exports={proAnswers,proSet};
