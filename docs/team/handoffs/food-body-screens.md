@@ -18,6 +18,22 @@ The history of this area before Claude Code is in `food-design-d.md`.
 - Open: CLAUDE.md's Design line on area hues needs its exception for `.lit` (left to the coordinator). Not tried on a real
   iPhone. Tests: food-block-move, food-diary-strip.
 
+## State (22 Dec 2026) — a drink of one's own, the caffeine card's strip, cola and energy rows
+- Ivan, 22 Dec: «еспресо з 200 грам апельсинового соку, це виходить Bumblebee… щоб тобі додавався і як останнє, що ти
+  пив в кофеїн»; «Тут в тебе три варіанти, і вони всі дуже обрізають текст. Я би краще зробив би один, може півтора
+  варіанти. І зробив би це слайдером всередині»; «Кола… zero чи regular… може Pepsi… через слеш… Energy drink… small, large».
+- One rule for what a dish carries: `partsNut` (domain/nutrients.js) — a part's own figure, else for caffeine the typical
+  one, else unknown. What is missing is listed in `nutGap` (dish and entry), so a sum is "at least", never a silent whole.
+  Dishes and entries from before are worked out on read (`dishNutOf`, `cafOfEntry`), nothing is written.
+- `openDrink()` = the dish builder with `RC.drink`: millilitres, drinks first in the picker, no cooked weight, glasses.
+  Entered from Own → Own drink and Add caffeine → My drinks. A drink is a `food.custom` record with `drink:1`.
+- `cafQuickList()`: up to 8, a new own drink first on its day, then by how often in 60 days, the last one always in.
+- Pepsi Max / Zero is 12 mg per 100 ml (was counted as cola, 10): it differs by country, S240. Regular Pepsi shares cola's row.
+- A drink adds nothing to the Water tracker: no food does, by the app's existing rule.
+- Tests: `caffeine-day` (each checked with its defect put back), `caffeine-card` (the strip on three widths, the whole
+  Bumblebee way by taps), `sync`, `state-persists`; lint screens `drink` (layout) and `own drink` (sweep).
+- Open: the makers' pages and USDA could not be opened from the session (search extracts only, S240–S241).
+
 ## State (22 Dec 2026) — Check-in is where the person enters figures
 - Ivan, 22 Dec: «є чек-ін… що вона робить?… Чек-ін — це щось, куди ти вводиш
   дані», and «час помірятись, час зважитись, час додати фото. Їжу туди додавати не дуже логічно». He said yes to the

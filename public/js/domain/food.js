@@ -98,6 +98,9 @@ function addFood(o){
      grams everything is computed from. Grams stay the truth. */
   if(o.unit&&o.unit!=='г'&&+o.qty>0){e.qty=+o.qty;e.unit=String(o.unit).slice(0,30)}
   if(o.nut&&Object.keys(o.nut).length)e.nut=o.nut;
+  /* From a dish or a drink of one's own: which nutrients some part gave no figure for (partsNut, domain/nutrients.js). */
+  if(Array.isArray(o.nutGap))e.nutGap=o.nutGap;
+  if(o.drink)e.drink=1;
   if(o.mid)e.mid=String(o.mid).slice(0,40);
   ST.food.log.push(e);
   /* The portion goes with it, so the + beside a recent food logs what was
@@ -211,8 +214,15 @@ function delDish(id){
    macros PER 100 g OF THE FINISHED DISH, so logging 250 g of it is the same as
    logging any other food. A macro that one ingredient does not give stays
    unknown for the whole dish (null, shown as a dash), never counted as 0.
-   `parts` keeps what went in, so the recipe can be opened and changed. */
+   `parts` keeps what went in, so the recipe can be opened and changed.
+   Everything beyond the four (caffeine, fibre, vitamins) comes from the parts
+   by one rule, partsNut (domain/nutrients.js), per 100 g of the finished dish.
+   A drink of one's own (Ivan, 22 Dec: «еспресо з 200 грам апельсинового соку…
+   Bumblebee») is a dish with `drink`: nothing cooks away, it is measured in
+   millilitres and drunk by the glass. A part that is a liquid says what a
+   millilitre of it weighs (`ml`). */
 const RECIPE_MAX_G=20000;
+const DRINK_GLASS='склянка';   // cyr-ok the stored name of a glass, as the base list has it (data, shown through tr)
 function recipeFood(o){
   o=o||{};
   const name=String(o.name||'').trim().slice(0,80);
@@ -227,13 +237,28 @@ function recipeFood(o){
     per[k]=items.some(function(i){return !macroKnown(i.per[k])})?null
       :Math.round(items.reduce(function(a,i){return a+ +i.per[k]*i.g/100},0)/w*1000)/10;
   });
-  if(!(per.kcal>0))return null;
+  /* a drink can be energy-free: a cola zero over ice */
+  if(!(per.kcal>0)&&!(o.drink&&per.kcal===0))return null;
   const servings=clamp(Math.round(+o.servings)||1,1,50);
-  return{name:name,src:'recipe',code:null,per:per,
+  const parts=items.map(function(i){
+    const x={name:String(i.name||'').slice(0,80),g:Math.round(+i.g*10)/10,per:{kcal:i.per.kcal,p:i.per.p,c:i.per.c,f:i.per.f}};
+    if(i.nut&&Object.keys(i.nut).length)x.nut=Object.assign({},i.nut);
+    if(Array.isArray(i.nutGap)&&i.nutGap.length)x.nutGap=i.nutGap.slice();
+    if(+i.ml>0)x.ml=+i.ml;
+    if(i.base)x.base=i.base;
+    return x});
+  const n=typeof partsNut==='function'?partsNut(items,w):{nut:{},gap:[]};
+  if(o.drink){
+    const vol=parts.reduce(function(a,x){return a+x.g/(x.ml||1)},0);
+    return{name:name,src:'recipe',drink:1,liquid:true,code:null,per:per,nut:n.nut,nutGap:n.gap,
+      units:[{n:DRINK_GLASS,g:Math.round(w/servings*10)/10},{n:'мл',g:Math.round(w/vol*1000)/1000}],   // cyr-ok the stored name of the millilitre unit (data)
+      parts:parts,cook:{w:null,s:servings}};
+  }
+  return{name:name,src:'recipe',code:null,per:per,nut:n.nut,nutGap:n.gap,
     /* The whole dish is a unit of its own (eat it all, or a part in grams);
        a dish of several servings also has "порція". */
     units:[{n:'уся страва',g:Math.round(w*10)/10}].concat(servings>1?[{n:'порція',g:Math.round(w/servings*10)/10}]:[]),
-    parts:items.map(function(i){return{name:String(i.name||'').slice(0,80),g:Math.round(+i.g*10)/10,per:{kcal:i.per.kcal,p:i.per.p,c:i.per.c,f:i.per.f}}}),
+    parts:parts,
     cook:{w:cooked||null,s:servings}};
 }
 
@@ -244,8 +269,8 @@ function recipeFood(o){
    own foods: what it is and where it came from, never the log entry's date. */
 function foodCore(o){
   const c={name:o.name,per:o.per,code:o.code||null};
-  ['units','nut','src','q','base','en','fdc','brand','pack','liquid','parts','cook','chk','img'].forEach(function(k){if(o[k]!=null)c[k]=o[k]});
-  return c;
+  ['units','nut','src','q','base','en','fdc','brand','pack','liquid','parts','cook','chk','img','nutGap','drink'].forEach(function(k){if(o[k]!=null)c[k]=o[k]});
+  return typeof dishNutOf==='function'?dishNutOf(c):c;
 }
 /* The units a food can be weighed in. Grams always; then whatever the food
    brings — an egg, a portion, a packet, a ml — each with its weight. */
