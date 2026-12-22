@@ -5762,6 +5762,41 @@
   "block": "mesoNew",
   "view": "як є"
  },
+ "more-friends|button|Bring a friend": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "новий"
+ },
+ "more-friends|button|Friend requests": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "новий"
+ },
+ "more-friends|button|Friends": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "новий"
+ },
+ "more-nofriends|button|Bring a friend": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "новий"
+ },
+ "more-nofriends|button|Friends": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "новий"
+ },
  "nd-connect|button|Back": {
   "tab": "me",
   "mode": null,
