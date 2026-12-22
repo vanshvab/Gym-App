@@ -2,15 +2,21 @@
 
 The history of this area before Claude Code is in `food-design-d.md`.
 
-## Food › Analytics opened (22 Dec)
-- Ivan: «оці плитки треба зробити слайдером, раз, а по-друге, щоб вони відкривалися по кліку на них.» The four tiles are
-  one strip (`#anstrip`, an `.hstrip`) and each opens `foodAn` {k: exp | trend | bal | goal} — `ui/screen-food-an.js`,
-  words in `strings/food-an.js`, test `food-analytics-open.test.js`.
-- `anRead(ck)` is the one reading for a tile and its screen; the period switch (`foodan.<k>` in `viewOf`) moves only the
-  chart. One weigh-in alone no longer draws a trend figure.
-- `render()` now keeps the sideways place of a level's strips while a screen lies over it (`STRIPX`, app.js).
-- Open, for Ivan: the two Habits tiles are not buttons. Weigh-in could open the Weight trend screen, Food logging a list
-  of the missed days with a way to fill each.
+## State (22 Dec 2026) — the diary: one lit meal, the line of now, a whole meal moves (PR 366)
+- Released on Ivan's yes of 22 Dec, passed on by the coordinator (pictures diary7, dark and light). Three redesigns
+  before it were refused: «Ти не повинен був змінювати дизайн щоденника і логіку додавання». The hours, cards, ticks and
+  buttons stay as they were.
+- More space and a larger head; the switch larger, its choice a fill of the food hue. The strip of meals above the hours
+  (21 Dec, below) is gone («навіщо тоді дублювати?»): each meal's + and New meal are under By meal. The colour key says
+  «Кольори».
+- A folded run reads «Додати між 09:00 і 14:00»; a tap opens the hours as before.
+- `.lit` marks one card (`litBlock`): last touched while the present stays in the same meal, else today's meal of now, else
+  the last with food; another day none. Never stored. Food from "Fill the rest of the day" does not move it.
+- `nowPos` / `nowPaint`: the line of now at its minute, stepped each minute in the drawing that is there.
+- Hold a meal's name, time or buttons (`mealDrag`) and it moves whole to the start of an hour, or joins the meal it is
+  dropped on; Undo in the toast. `hourBlocks` (domain/food.js) is the one answer to which foods stand at an hour.
+- Open: CLAUDE.md's Design line on area hues needs its exception for `.lit` (left to the coordinator). Not tried on a real
+  iPhone. Tests: food-block-move, food-diary-strip.
 
 ## State (22 Dec 2026) — a drink of one's own, the caffeine card's strip, cola and energy rows
 - Ivan, 22 Dec: «еспресо з 200 грам апельсинового соку, це виходить Bumblebee… щоб тобі додавався і як останнє, що ти
@@ -279,3 +285,13 @@ The history of this area before Claude Code is in `food-design-d.md`.
 - Food bar grams whole («Грами не влазять в поле»): see the PR titled "Food bar: the grams after the unit are drawn whole…" (14 Dec).
 - Water option A: the PR titled "Water: option A — one figure, one capsule…" (14 Dec).
 - Food bar option A + V1 grams + full composition open: PR #51 (14 Dec).
+
+## Food › Analytics opened (22 Dec)
+- Ivan: «оці плитки треба зробити слайдером, раз, а по-друге, щоб вони відкривалися по кліку на них.» The four tiles are
+  one strip (`#anstrip`, an `.hstrip`) and each opens `foodAn` {k: exp | trend | bal | goal} — `ui/screen-food-an.js`,
+  words in `strings/food-an.js`, test `food-analytics-open.test.js`.
+- `anRead(ck)` is the one reading for a tile and its screen; the period switch (`foodan.<k>` in `viewOf`) moves only the
+  chart. One weigh-in alone no longer draws a trend figure.
+- `render()` now keeps the sideways place of a level's strips while a screen lies over it (`STRIPX`, app.js).
+- Open, for Ivan: the two Habits tiles are not buttons. Weigh-in could open the Weight trend screen, Food logging a list
+  of the missed days with a way to fill each.

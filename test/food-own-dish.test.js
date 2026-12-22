@@ -26,7 +26,7 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   catch(e){console.log('boot failed: '+e.message);P=null}
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 1 failed');process.exit(1)}
   const pg=P.page, ev=(f,a)=>pg.evaluate(f,a);
-  await ev(()=>{ST.food.custom=(ST.food.custom||[]).filter(x=>!isDish(x));ST.food.recent=[];ST.food.fav=[];save();NAV=[];setTab('food');render()});
+  await ev(()=>{ST.food.custom=(ST.food.custom||[]).filter(x=>!isDish(x));ST.food.recent=[];ST.food.fav=[];ST.food.view='meals'; /* the meals' own + is under By meal: the strip above the hours is gone (Ivan, 22 Dec) */save();NAV=[];setTab('food');render()});
   await P.settled();
   const rice=await ev(()=>{const x=FOOD_BASE.find(f=>f.en==='Rice, white, cooked');return x?{name:baseName(x),kcal:x.per.kcal}:null});
   if(!rice||rice.kcal!==130)throw new Error('ASSUMPTION BROKEN — the base list has no cooked white rice at 130 kcal: '+JSON.stringify(rice));
