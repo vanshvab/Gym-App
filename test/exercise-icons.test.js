@@ -51,14 +51,15 @@ const FIG={s_treadmill:'treadmill',s_stationary_bike:'bike',s_assault_bike:'airb
   s_walk:'walk',s_running:'run'};
 
 (async function(){
-  await t('the folder holds exactly those thirteen, each 192 x 192 WebP under 8 KB that says it is an AI illustration',async function(){
-    const have=fs.readdirSync(DIR).sort().join(' '), want=Object.values(FIG).map(function(k){return k+'.webp'}).sort().join(' ');
+  await t('the folder holds exactly those thirteen, a dark and a light one, each 192 x 192 WebP under 14 KB that says it is an AI illustration',async function(){
+    const have=fs.readdirSync(DIR).sort().join(' '), all=[].concat.apply([],Object.values(FIG).map(function(k){return[k,k+'-l']})), want=all.map(function(k){return k+'.webp'}).sort().join(' ');
     if(have!==want)throw new Error(have);
-    Object.values(FIG).forEach(function(k){const b=fs.readFileSync(path.join(DIR,k+'.webp'));
+    all.forEach(function(k){const b=fs.readFileSync(path.join(DIR,k+'.webp'));
       if(b.toString('latin1',0,4)!=='RIFF'||b.toString('latin1',8,16)!=='WEBPVP8X')throw new Error(k+' is no extended WebP');
       if(1+b.readUIntLE(24,3)!==192||1+b.readUIntLE(27,3)!==192)throw new Error(k+' is not 192 x 192');
+      if(/-l$/.test(k)&&!(b[20]&16))throw new Error(k+' is not see-through: the light tile would not show round it');
       if(!b.includes('trainedAlgorithmicMedia'))throw new Error(k+' does not say it is an AI illustration');
-      if(b.length>=8192)throw new Error(k+' weighs '+b.length)});
+      if(b.length>=14336)throw new Error(k+' weighs '+b.length)});
   });
   const p=await boot({lang:'uk',seed:'none'});
   if(!p){console.log('FAIL playwright is not installed\n0 passed, 1 failed');process.exit(1)}
@@ -109,23 +110,30 @@ const FIG={s_treadmill:'treadmill',s_stationary_bike:'bike',s_assault_bike:'airb
         return{mt:!!d.querySelector('.exthumb.mt'),icon:!!d.querySelector('use[href^="#exi-"]')}});
       if(!r.mt||r.icon)throw new Error(JSON.stringify(r));
     });
-    const tile=function(id,src){return p.page.evaluate(async function(a){
+    /* the picture the theme shows, of the two in the tile (.pic-dk, .pic-lt) */
+    const tile=function(id,bad){return p.page.evaluate(async function(a){
       const d=document.createElement('div');d.innerHTML=exPic(exById(a[0]),48,{fig:1});
-      const im=d.querySelector('img');if(im&&a[1])im.setAttribute('src',a[1]);
+      if(a[1])d.querySelectorAll('img').forEach(function(m){m.setAttribute('src',a[1])});
       document.getElementById('view').prepend(d);d.scrollIntoView();
-      for(let i=0;i<150;i++){const m=d.querySelector('img');if(!m||(m.complete&&m.naturalWidth&&d.querySelector('.in')))break;await new Promise(function(r){setTimeout(r,20)})}
-      const m=d.querySelector('img'),g=d.querySelector('i.exart'),b=m&&m.getBoundingClientRect(),r={src:m&&m.getAttribute('src'),w:m&&m.naturalWidth,box:b&&[b.width,b.height],
-        glyph:!!g&&g.getBoundingClientRect().width>20,again:/class="exthumb ph in"/.test(exPic(exById(a[0]),48,{fig:1}))};
-      d.remove();return r},[id,src||''])};
+      const seen=function(){return[...d.querySelectorAll('img')].filter(function(m){return getComputedStyle(m).display!=='none'})};
+      for(let i=0;i<150;i++){const m=seen()[0];if(!m||(m.complete&&m.naturalWidth&&d.querySelector('.in')))break;await new Promise(function(r){setTimeout(r,20)})}
+      const m=seen()[0],g=d.querySelector('i.exart'),b=m&&m.getBoundingClientRect(),r={n:seen().length,src:m&&m.getAttribute('src'),w:m&&m.naturalWidth,box:b&&[b.width,b.height],
+        ground:getComputedStyle(d.firstChild).backgroundColor,glyph:!!g&&g.getBoundingClientRect().width>20,again:/class="exthumb ph fg in"/.test(exPic(exById(a[0]),48,{fig:1}))};
+      d.remove();return r},[id,bad||''])};
     await t('a picture that does not arrive leaves the glyph, not an empty tile',async function(){
       const r=await tile('s_treadmill','/img/eq/cardio/no-such.webp');
       if(r.src||!r.glyph||r.again)throw new Error(JSON.stringify(r));
     });
-    for(const id of Object.keys(FIG))
-    await t(id+' shows the mannequin doing it, one picture filling the tile, and a redraw does not flash the glyph',async function(){
-      const r=await tile(id);
-      if(r.src!=='/img/eq/cardio/'+FIG[id]+'.webp'||r.w!==192||r.box.join()!=='48,48'||r.glyph||!r.again)throw new Error(JSON.stringify(r));
-    });
+    for(const th of ['dark','light']){
+      await p.page.evaluate(function(h){ST.settings.theme=h;applyTheme()},th);
+      for(const id of Object.keys(FIG))
+      await t(th+': '+id+' shows the mannequin doing it, one picture filling the tile, and a redraw does not flash the glyph',async function(){
+        const r=await tile(id);
+        if(r.n!==1||r.src!=='/img/eq/cardio/'+FIG[id]+(th==='light'?'-l':'')+'.webp'||r.w!==192||r.box.join()!=='48,48'||r.glyph||!r.again)throw new Error(JSON.stringify(r));
+        /* Ivan's light grey tile, #D2D2D9: on the dark cut the figure could not be seen on a white page */
+        if(th==='light'&&r.ground!=='rgb(210, 210, 217)')throw new Error('the tile is '+r.ground);
+      });
+    }
     await t('only those thirteen have such a picture',async function(){
       const r=await p.page.evaluate(function(){return CAT.filter(function(e){return /<img/.test(exPic(e,48,{fig:1}))}).map(function(e){return e.id}).sort().join(' ')});
       if(r!==Object.keys(FIG).sort().join(' '))throw new Error(r);
