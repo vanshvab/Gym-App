@@ -183,7 +183,7 @@ const draw=(pg,tab)=>pg.evaluate(function(tab){
     /* 8. The live mode stands out in its own hue (variant B), in every palette and theme. */
     const HUE={gym:'--acc-train',bike:'--mode-bike',run:'--mode-run',swim:'--mode-swim',other:'--mode-other',log:'--mode-food',strategy:'--mode-food',recipes:'--mode-food',all:'--acc-stats'};
     for(const pal of ['slate','sport','classic'])for(const th of ['dark','light']){
-      await t(lang+' · '+pal+' · '+th+': the live mode is tinted in its own hue with a ring; the name 4.5:1 on it, every icon 3:1 on the page',async()=>{
+      await t(lang+' · '+pal+' · '+th+': the live mode is tinted in its own hue, ringed on Food only; the name 4.5:1 on it, every icon 3:1 on the page',async()=>{
         await pg.emulateMedia({colorScheme:th});
         const rows=await pg.evaluate(function(a){ST.settings.theme=a.th;applyTheme();document.documentElement.setAttribute('data-pal',a.pal);
           const out=[];
@@ -203,7 +203,9 @@ const draw=(pg,tab)=>pg.evaluate(function(tab){
           /* Other is neutral grey by Ivan's palette of 22 Dec; its ring and icon still say it is on. */
           const bg=rgb(r.bg), chroma=Math.max(...bg)-Math.min(...bg);
           if(r.v!=='other')ok(chroma>=8,r.v+': the live pill is grey ('+r.bg+') — it does not say which mode is on');
-          ok(r.ring.indexOf(r.hue)>=0,r.v+': no ring of the mode\'s hue '+r.hue+' (box-shadow '+r.ring+')');
+          /* the sports' switch lost its ring (Ivan, 22 Dec, of the picture with the mannequins); Food's keeps it */
+          if(['log','strategy','recipes'].indexOf(r.v)>=0)ok(r.ring.indexOf(r.hue)>=0,r.v+': no ring of the mode\'s hue '+r.hue+' (box-shadow '+r.ring+')');
+          else ok(r.ring==='none'||/^rgba\(0, 0, 0, 0\)/.test(r.ring),r.v+': the live sport is outlined (box-shadow '+r.ring+')');
           ok(r.icon===r.hue,r.v+': the live icon '+r.icon+' is not the mode\'s hue '+r.hue);
           const ic=contrast(rgb(r.icon),rgb(r.bg));
           ok(ic>=3,r.v+': the icon '+ic.toFixed(2)+':1 on its pill');
