@@ -40,6 +40,23 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))
 const SNOW=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'))
   .acts.filter(a=>a.type==='snowboard'||a.type==='ski');
 const CONTROLS=[
+  {name:'the order of the basic foods groups, Vegetables moved to the front (Ivan, 22 Dec: «налаштувати сама собі послідовність»)',
+   do:"NAV=[];setTab('food');render();addFoodSheet();const ids=[...document.querySelectorAll('.bzg[data-k]')].map(x=>x.dataset.k);ids.splice(ids.indexOf('veg'),1);ids.unshift('veg');bzMoved(ids);NAV=[];render()",
+   read:"({s:ST.settings.basicOrder&&ST.settings.basicOrder[0],g:basicOrder()[0]})",
+   also:x=>is(x,{s:'veg',g:'veg'},'the strip does not read the stored order')},
+  {name:'My dishes opened on Add food (Ivan, 22 Dec: «прям по кліку лише»)',
+   do:"const r=FOOD_BASE.find(x=>x.base==='rice-w-r');ST.food.custom=[Object.assign(recipeFood({name:'Bowl',items:[{name:r.en,g:100,per:r.per}],cookedG:0,servings:1}),{id:'dishx1',at:1})].concat(ST.food.custom||[]);save();"+
+      "NAV=[];setTab('food');render();addFoodSheet();document.querySelector('.dishx .dfxhead').click();NAV=[];render()",
+   read:"dishOpened()",
+   also:x=>is(x,true,'the getter did not read the stored choice')},
+  {name:'the run of drinks chosen on Add food (Ivan, 22 Dec: «напої треба якось його згрупувати»)',
+   do:"viewSet('food.basics','drinks');NAV=[];setTab('food');render();addFoodSheet();document.querySelector('#bzr [data-r=\"tea\"]').click();NAV=[];render()",
+   read:"basicRun()",
+   also:x=>is(x,'tea','the getter did not read the stored run')},
+  {name:'the group of basic foods chosen on Add food (Ivan, 22 Dec: «вони повинні розбитись за категоріями»)',
+   do:"NAV=[];setTab('food');render();addFoodSheet();document.querySelector('.bzg[data-g=\"dairy\"]').click();NAV=[];render()",
+   read:"basicGroup()",
+   also:x=>is(x,'dairy','the getter did not read the stored group')},
   {name:'the weight, put off in the check-in (Ivan, 22 Dec: every item can be skipped)',
    do:"ST.profile.bw=[];go('checkin');document.querySelector('[data-ck=\"weight\"] .k-btn.ghost').click()",
    read:"({v:ST.settings.ckSkipW,due:ckItems()[0].due,skipped:ckItems()[0].skipped})",

@@ -53,6 +53,7 @@ const ARRAYS={
   'profile.limb':  'pick',
   'profile.events':'pick',
   'settings.todayOrder':'pick',
+  'settings.basicOrder':'pick',
   'friends':       'pick',
   /* records of something that happened */
   'sessions':      'gone:sess history',

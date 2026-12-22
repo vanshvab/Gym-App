@@ -48,11 +48,11 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
     const gap=await pg.evaluate(()=>{const b=document.querySelector('.fltbar'),l=document.querySelector('.k-list,.card');return l.getBoundingClientRect().top-b.getBoundingClientRect().bottom});
     ok(gap>=10,'list starts '+Math.round(gap)+'px under the filters');
   });
-  await t('food search: the category chips do not touch the list under them',async()=>{
+  await t('food search: the strip of groups does not touch the foods under it',async()=>{
     await pg.evaluate(()=>{NAV=[];render();addFoodSheet()});await pg.waitForTimeout(300);
-    await pg.evaluate(()=>foodCat(FOOD_CATS[3][0]));await pg.waitForTimeout(300);
-    const gap=await pg.evaluate(()=>{const c=document.querySelector('.fcats'),l=c&&c.nextElementSibling;return l?l.getBoundingClientRect().top-c.getBoundingClientRect().bottom:-1});
-    ok(gap>=10,'the list starts '+Math.round(gap)+'px under the chips');
+    await pg.evaluate(()=>bzOpen('meat'));await pg.waitForTimeout(300);
+    const gap=await pg.evaluate(()=>{const c=document.querySelector('#bzg'),l=c&&c.nextElementSibling;return l?l.getBoundingClientRect().top-c.getBoundingClientRect().bottom:-1});
+    ok(gap>=10,'the list starts '+Math.round(gap)+'px under the groups');
   });
   await t('a drink opens in millilitres, grams one tap away; a solid stays in grams',async()=>{
     const r=await pg.evaluate(()=>({milk:foodUnits({name:'Tine · Lettmelk 0,5% fett',per:{kcal:37,p:3.6,f:0.5,c:4.7}}).map(u=>u.n),

@@ -1641,7 +1641,6 @@ function manualFloorCard(){
    list — each with a + that logs the amount you had last time in one tap.
    Tapping the food itself opens its page: amount in any of its units, what
    it does to today's targets, and everything known about it. */
-let FCAT=null;
 function foodIcon(name,size){
   const s=size||40, b=(typeof FOOD_ICONS!=='undefined'&&FOOD_ICONS[foodKind(name)])||'';
   return'<span class="ficon" style="width:'+s+'px;height:'+s+'px" aria-hidden="true">'+
@@ -1739,6 +1738,8 @@ searchDef('food',{
     return(mine.length?'<div class="sublabel">'+esc(t('food.secYours'))+'</div>'+foodRows(mine.slice(0,8),true):'')+
       (base.length?'<div class="sublabel">'+esc(t('food.secBasic'))+'</div>'+foodRows(base.slice(0,12),false):'');
   },
+  /* the tray of picked basics (ui/basic-foods.js) */
+  foot:function(){return bzTray()},
   live:function(q,show){
     if(q.trim().length<3){show('',true);return}
     if(typeof navigator!=='undefined'&&navigator.onLine===false){show(t('food.searchOffline'),true);return}
@@ -1755,7 +1756,7 @@ searchDef('food',{
 let FSUG=null;
 /* The corrected query, put in the field as if typed. */
 function foodSugQ(){const i=$('#sq');if(!i||!FSUG||!FSUG.fix)return;i.value=FSUG.fix;searchTyped();searchGo()}
-function addFoodSheet(){FCAT=null;FRECO=null;openSearch('food')}
+function addFoodSheet(){FRECO=null;openSearch('food')}
 /* Own: a short choice, no typing — one product from its label, or a dish of
    several foods. Own dish is where "Create a dish" lives now. */
 function foodOwnSheet(){
@@ -1780,6 +1781,24 @@ function recentShown(){
   const out=FRECO.map(function(x){const k=foodKey(x);seen[k]=1;return by[k]||x});
   return out.concat(rec.filter(function(x){const k=foodKey(x);if(seen[k])return false;seen[k]=1;return true})).slice(0,Math.max(25,FRECO.length));
 }
+/* My dishes, folded to one line (Ivan, 22 Dec: «my dishes, це повинно бути прям
+   по кліку лише»): a tap opens the person's dishes in place; with none saved the
+   same tap goes to making one, with no words about how. Inside a dish being
+   built it is left out — the dish is already open. */
+const dishOpened=()=>viewOf('food.dishes','0')==='1';
+function dishFold(){
+  if(!dishList().length){openRecipe(null);return}
+  viewSet('food.dishes',dishOpened()?'0':'1');haptic('light');render();
+}
+function dishBox(){
+  if(rcPicking())return'';
+  const list=dishList(), open=!!list.length&&dishOpened();
+  return'<div class="card dfx dishx'+(open?' open':'')+'">'+
+    '<button type="button" class="dfxhead" onclick="dishFold()"'+(list.length?' aria-expanded="'+open+'"':' aria-label="'+esc(t('food.myDishesNew'))+'"')+'>'+
+      '<span class="dfxt"><b>'+esc(t('food.myDishes'))+'</b>'+(list.length?'<span class="dfxl">'+list.length+'</span>':'')+'</span>'+
+      icon(list.length?(open?'up':'down'):'plus',18)+'</button>'+
+    (open?foodRows(list.slice(0,25),true):'')+'</div>';
+}
 /* What the sheet shows before anything is typed. */
 function foodHome(){
   const fav=favList(), rec=recentShown(), own=ST.food.custom||[];
@@ -1793,27 +1812,14 @@ function foodHome(){
     }).join('')+'</div>';
   }
   h+=dfillBox();   // Fill the rest of the day, folded (ui/day-fill.js)
-  /* My dishes right under the favourites: a dish is what a person eats again
-     and again. The way to make one is Own → Own dish (Ivan, 20 Dec: the wide
-     "Create a dish" row here was what he kept hitting instead of the field);
-     with none yet, one line says where they come from. Inside a dish being
-     built the section is left out — the dish is already open. */
-  if(!rcPicking()){
-    const dishes=dishList();
-    h+='<div class="sublabel">'+esc(t('food.myDishes'))+'</div>'+
-      (dishes.length?foodRows(dishes.slice(0,25),true):'<p class="fnodish">'+esc(t('food.dishesNone'))+'</p>');
-  }
-  /* The generic foods by category: rice, eggs, chicken without typing. */
-  h+='<div class="sublabel">'+esc(t('food.secBasic'))+'</div><div class="fcats">'+FOOD_CATS.map(function(c){
-    return'<button class="pill'+(FCAT===c[0]?' acc':'')+'" onclick="foodCat(\''+c[0]+'\')">'+esc(c[1])+'</button>';
-  }).join('')+'</div>';
-  if(FCAT)h+=foodRows(FOOD_BASE.filter(function(x){return x.cat===FCAT}),false);
+  h+=dishBox();
+  /* The generic foods by group, as a slider of pictures (ui/basic-foods.js). */
+  h+=bzBlock();
   if(rec.length)h+='<div class="sublabel">'+esc(t('food.secRecent'))+'</div>'+foodRows(rec,true);
   const mine=own.filter(function(x){return!isDish(x)});
   if(mine.length)h+='<div class="sublabel">'+esc(t('food.secOwnFoods'))+'</div>'+foodRows(mine.slice(0,25),true);
   return h;
 }
-function foodCat(c){FCAT=FCAT===c?null:c;FPICK=[];const b=$('#sres');if(b)b.innerHTML=tr(foodHome())}
 /* One row per food: the picture, the name, the amount it would log, and a +.
    `last` says whether the amount is the one eaten last time, or the 100 g a
    food from a database is described in. */
@@ -2649,7 +2655,7 @@ function rcGrams(i,el){
   const b=document.querySelector('.k-bar [data-save]'); if(b)b.classList.toggle('k-idle',!(RC.dirty&&rcResult()));
 }
 function rcDrop(i){RC.items.splice(i,1);rcKeep();rcDraw()}
-function rcAdd(){rcRead();rcKeep();FCAT=null;FRECO=null;openSearch('food')}
+function rcAdd(){rcRead();rcKeep();FRECO=null;openSearch('food')}
 /* A food chosen while a recipe is open joins it, in the amount given. */
 function rcPut(f,g){
   if(!RCON)rcRestore();

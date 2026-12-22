@@ -160,7 +160,10 @@ const SCREENS=[
   /* the caffeine card's More (Ivan, 20 Dec): every source in short groups and an own amount in mg */
   {id:'cafmore',   go:"NAV=[{screen:'cafmore'}]", input:'#caf_mg'},
   {id:'pick',      go:"NAV=[];pickExercise(function(){})", root:'.srch', input:'#sq'},
-  {id:'foodSearch',go:"NAV=[];addFoodSheet()", root:'.srch', input:'#sq'},
+  {id:'foodSearch',go:"BZSEL=[];NAV=[];addFoodSheet()", root:'.srch', input:'#sq'},
+  /* the same screen with basic foods picked: the tray under the list */
+  /* the pick moves the list up on an iPhone SE; surfaces are measured from the top, as on every other screen */
+  {id:'foodBasics',go:"BZSEL=[];NAV=[];addFoodSheet();bzOpen('drinks');bzTap('d:espresso');bzTap('b:egg-boil');$('#sres').scrollTop=0", root:'.srch', input:'#sq'},
   {id:'portion',   go:"NAV=[];openPortion({name:'Tine · Lettmelk 0,5% fett',src:'off',per:{kcal:37,p:3.6,f:0.5,c:4.7},nut:{}})"},   // the amount is on the app's own number pad: no system keyboard to raise
   /* A food with its full nutrient breakdown (a recorded, real Open Food Facts
      reply): the long rows of numbers are where the page used to slide sideways. */

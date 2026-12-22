@@ -156,6 +156,7 @@ public/
 | `domain/food.js` | Денні підсумки, щоденник, одиниці продукту, повнота дня |
 | `data/foods.js` | Base food rows: USDA SR Legacy per 100 g with fdcId, sugars, fibre, saturates, sodium, free-sugar flag (en, uk, no) |
 | `domain/food-base.js` | Builds FOOD_BASE from data/foods.js; baseAmount / baseTotals (recipe totals), baseRefresh (recents follow corrected rows) |
+| `domain/food-basic.js` | The basic foods of Add food: their groups and the order a person gave them, the usual portion, what is eaten most (`ui/basic-foods.js` draws them) |
 | `domain/food-sources.js` | Відповідь Open Food Facts чи USDA → продукт у формі застосунку |
 | `domain/food-kind.js` | Яку картинку отримує продукт — за назвою чотирма мовами |
 | `domain/food-label.js` | Етикетка, прочитана моделлю, перевірена перед тим, як їй повірити |
@@ -228,6 +229,7 @@ public/
 | `data/ex-images.js` | Фото вправ (free-exercise-db, закріплена версія) |
 | `data/body-things-art.js` | Які предмети картки «цікавий факт» мають свій малюнок у `public/img/things/` і його тип; пише `scripts/things-import.js`, руками не правити |
 | `data/eq-icons.js` | Ілюстрації обладнання |
+| `data/basic-art.js` | The pictures of the basic foods' groups (Add food), ours in the food pictures' style |
 | `data/food-icons.js` | Ілюстрації продуктів (68 Fluent Emoji, MIT, решта власні; джерело `design/food-icons/`) |
 | `data/body-male.js`, `data/body-female.js` | Векторні мапи м'язів із Figma |
 
