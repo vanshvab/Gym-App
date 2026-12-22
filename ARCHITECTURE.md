@@ -226,7 +226,7 @@ public/
 | `data/ex-images.js` | Фото вправ (free-exercise-db, закріплена версія) |
 | `data/body-things-art.js` | Які предмети картки «цікавий факт» мають свій малюнок у `public/img/things/` і його тип; пише `scripts/things-import.js`, руками не правити |
 | `data/eq-icons.js` | Ілюстрації обладнання |
-| `data/food-icons.js` | Ілюстрації продуктів (Fluent Emoji, MIT) |
+| `data/food-icons.js` | Ілюстрації продуктів (68 Fluent Emoji, MIT, решта власні; джерело `design/food-icons/`) |
 | `data/body-male.js`, `data/body-female.js` | Векторні мапи м'язів із Figma |
 
 ## ui/
