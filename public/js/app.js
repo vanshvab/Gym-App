@@ -59,6 +59,7 @@ function viewFor(cur,ob){
     if(cur.screen==='recap')return viewRecap(cur.params);
     if(cur.screen==='recapList')return viewRecapList();
     if(cur.screen==='recapNums')return viewRecapNums(cur.params);
+    if(cur.screen==='recapPhotos')return viewRecapPhotos(cur.params);
     if(cur.screen==='recapShare')return viewRecapShare(cur.params);
     if(cur.screen==='mesoDraft')return viewDraft();
     if(cur.screen==='planPrio')return viewPlanPrio(cur.params);   // priority muscles of a plan (ui/plan-prio-screen.js)

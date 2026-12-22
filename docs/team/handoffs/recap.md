@@ -13,10 +13,18 @@ Decisions (Ivan, 22 Dec)
 - A year begun part-way says «Рахуємо з червня» and is compared with nothing.
 
 Open
-- Photos of the year (variant B, a big photo over the strip of months): a PR of its own, only when the person picked the photos, private, not under 18.
+- Photos of the year (variant B): done, see below.
 
 ## The sculpted figure in the year (22 Dec)
 
 - `recapYFig` picks a strength per muscle and calls the shared `bplFig`; the records call `exPic(…, {place:'recap'})`. The look (light, violet) belongs to `ui/body-figure.js` alone: change it there and the screens follow.
 - The shared picture lays the same pieces on a canvas (`recapYMap`, `recapYTile`): a piece's sheet, box and opacity are read off the drawn figure. A new kind of effect there (a filter, a blend) must be added to those two.
 - `recapHtml` makes a screen again while it still holds `data-bpl`, so a drawing that stood in for the figure is not kept.
+
+## Photos of the year (22 Dec)
+
+- Screen `yph`, before the end, only when the person chose photos: `recapYPicks`. Chosen on `recapPhotos` (a button on the last screen, the pencil on the big photo): one a month, from progress photos and workout photos.
+- Kept as ids in `ST.recap[year].ph`; the pictures stay in the phone's store. On another phone the screen says the photo is not here.
+- Never shared: `recapYCanShare` refuses it and the poster does not know it. Only for a person known to be 18 or older; an unknown age counts as not.
+
+- The label of the best month in `yvol` never breaks into two lines.

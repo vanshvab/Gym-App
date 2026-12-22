@@ -1541,6 +1541,153 @@
   "block": "recipe",
   "view": "як є"
  },
+ "recap yph|button|Back, # Nov": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yph|button|Choose photos": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yph|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yph|button|Front, # Jan": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yph|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yph|button|Play": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yph|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yph|button|Side, # Aug": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recapPhotos|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Back, # Aug": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Back, # Jan": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Back, # May": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Back, # Nov": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Front, # Aug": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Front, # Jan": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Front, # May": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Front, # Nov": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Side, # Aug": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Side, # Jan": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Side, # May": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Side, # Nov": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
  "sheet:food own|button|Own drink": {
   "tab": "food",
   "mode": "log",
@@ -13421,6 +13568,13 @@
   "view": "як є"
  },
  "recap yend|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yend|button|Photos of the year": {
   "tab": "prog",
   "mode": null,
   "screen": "recap",
