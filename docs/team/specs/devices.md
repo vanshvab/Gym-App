@@ -1,7 +1,10 @@
-# Devices and apps: what connects, how, and when (Ivan, 22 Dec) — proposal, no code yet
+# Devices and apps: what connects, how, and when (Ivan, 22 Dec) — the plan is approved
 
 «маємо бути готові до всього, і старого обладнання і нового. і професійних атлетів і аматорів. все має синхронізуватись з усім або з
 більшістю найпопулярніших програм та годинників з браслетами та hrm та іншими девайсами»
+
+Approved by Ivan, 22 Dec: «План пристроїв підходить?» — «так». Step 1, the files, is being built (branch `feat/ride-files`); each
+later step that changes a screen still shows its mockup first.
 
 Extends `docs/redesign/architecture.md` 6.5 and 6.5а (one shape of record, adapters write into it; duplicates merged). For the bike
 screens see `bike.md`. Terms of the services were read from search excerpts on 22 Dec 2026, except Strava, whose agreement and API
