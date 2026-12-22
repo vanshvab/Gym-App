@@ -133,7 +133,7 @@ function viewAnalytics(){
   let h='';
   if(sc==='gym')h=viewProg();
   /* Overall is overall (Ivan, 11 Dec): the gym's volume block on top, the same function as in Gym */
-  else if(sc==='all')h=uiBlocks([progVolBlock(),weeklyOpenRow(),actWeekCard(),triCard(),
+  else if(sc==='all')h=uiBlocks([progVolBlock(),weeklyOpenRow(),recapEntry(),actWeekCard(),triCard(),
     uiList([uiRow({pic:uiPic('heart'),raw:true,label:esc(t('nd.acts')),sub:esc(t('nd.actsSub')),onclick:"go('acts')",chev:true})])]);
   else h=sportIn(sc,uiBlocks(ENDUR_SPORTS.indexOf(sc)>=0?statsSport(sc):smoStats(sc)));
   return bar+h;
@@ -168,7 +168,7 @@ function sportWkPick(el){
 }
 /* One sport: the last four weeks, and its time by week over twelve. */
 function statsSport(sc){
-  const list=sportList(sc), T=today(), parts=[weeklyOpenRow()];
+  const list=sportList(sc), T=today(), parts=[weeklyOpenRow(),recapEntry()].filter(Boolean);
   if(!list.length)return parts.concat('<div class="card ndsoon"><p class="sm muted">'+esc(t('nd.empty'))+'</p><div class="k-stack endact">'+uiBtn(t('nd.logIt'),"actSheet('"+SPORT_FIRST[sc]+"')",'primary')+'</div></div>');
   /* The last 28 days, today included, under a title that says so (audit F14:
      "Last 4 weeks" were three weeks and the days of this one). */

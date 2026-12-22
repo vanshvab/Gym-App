@@ -50,21 +50,21 @@ function coachWeek(m){
   const w=mesoWeek(m), own=ST.sessions.filter(s=>s.mesoId===m.id&&s.week===w);
   const from=own.reduce((a,s)=>(!a||s.date<a)?s.date:a,null);
   const extra=from?ST.sessions.filter(s=>s.date>=from&&own.indexOf(s)<0&&!(s.mesoId===m.id)):[];
-  const vol=volumeOf(own.concat(extra)), left={}, ind=Object.assign({},vol.ind), days={};
+  const vol=volumeOf(own.concat(extra)), all=volumeOf(own.concat(extra),true).dir, left={}, ind=Object.assign({},vol.ind), days={};
   let daysDone=0;
   m.days.forEach((d,di)=>{
     const isDone=dayDone(m,w,di); if(isDone)daysDone++;
     d.slots.forEach((sl,si)=>{
       const ex=exById(sl.exId); if(!ex)return;
-      const n=plannedSets(m,di,si,w); if(!(n>0))return;
+      const sets=plannedSets(m,di,si,w), n=sets*slotWorth(sl); if(!(n>0))return;
       /* How many of the plan's days work the muscle directly — its frequency. */
       ex.pri.forEach(k=>{(days[k]=days[k]||{})[di]=1});
       if(isDone)return;
-      ex.pri.forEach(k=>left[k]=(left[k]||0)+n);
-      (ex.sec||[]).forEach(k=>ind[k]=(ind[k]||0)+n*IND_SET);
+      ex.pri.forEach(k=>{left[k]=volR((left[k]||0)+n);all[k]=volR((all[k]||0)+sets)});
+      (ex.sec||[]).forEach(k=>ind[k]=volR((ind[k]||0)+n*IND_SET));
     });
   });
-  return{w,done:vol.dir,left,ind,days,daysDone,dayCount:m.days.length};
+  return{w,done:vol.dir,left,all,ind,days,daysDone,dayCount:m.days.length};
 }
 /* How many days one pass through the plan really takes: the gaps between
    the first sessions of consecutive weeks, the last three of them. null
@@ -129,12 +129,16 @@ function coach(){
   /* Under MEV in direct sets: too little, or slow growth / maintenance from
      the assisting work (volZone, training.js; Ivan 14 Dec, the volume review). */
   const under=(k,n,ind,hip,L,item)=>{(volZone(k,n,ind,hip)==='slow'?slow:below).push(item)};
+  /* Easy sets took a set or more off the count (S230): more of the same is not
+     what the muscle lacks, so the note says so beside "add sets". */
+  const easy={}, easyIn=(k,all,n)=>{if((all||0)-n>=1)easy[k]=1}, easyP=l=>l.some(x=>easy[x.k])?' '+t('coach.easySets'):'';
   if(running){
     const hip=m.days.some(d=>d.slots.some(sl=>exHipDrive(exById(sl.exId))));
     Object.keys(MUS).forEach(k=>{
-      const L=lm(k), n=(W.done[k]||0)+(W.left[k]||0);
+      const L=lm(k), n=volR((W.done[k]||0)+(W.left[k]||0));
       if(n>L.mrv)above.push({k,l:mnIn(k),v:n,of:L.mrv});
       if(L.opt||!(L.mev>0))return;
+      easyIn(k,W.all[k],n);
       if(n<=0)none.push({k,l:mnIn(k),t:W.ind[k]>0?t('coach.indirect',{n:r1(W.ind[k])}):t('coach.noSet')});
       /* Held while the priority muscles grow (meso.js holdSets): under MEV on purpose, a
          note only under its maintenance. */
@@ -147,11 +151,12 @@ function coach(){
     /* No plan: nothing says what the rest of the week holds. Over the
        ceiling is true the moment it happens; under the minimum is only true
        of a week that is over, so that is last week's verdict. */
-    const v=weeklyVol(wk), pw=addDays(wk,-7), pv=weeklyVol(pw), pi=weeklyInd(pw), ph=hipDriveIn(weekSessions(pw));
+    const v=weeklyVol(wk), pw=addDays(wk,-7), pv=weeklyVol(pw), pi=weeklyInd(pw), ph=hipDriveIn(weekSessions(pw)), pa=volumeOf(weekSessions(pw),true).dir;
     const full=weekSessions(pw).filter(sessionCounted).length>=2;
     Object.keys(MUS).forEach(k=>{
       const L=lm(k);
       if((v[k]||0)>L.mrv)above.push({k,l:mnIn(k),v:v[k],of:L.mrv});
+      easyIn(k,pa[k],pv[k]||0);
       if(full&&!L.opt&&L.mev>0&&pv[k]>0&&pv[k]<L.mev)under(k,pv[k],pi[k]||0,ph,L,{k,l:mnIn(k),v:pv[k],of:L.mev});
     });
   }
@@ -187,15 +192,15 @@ function coach(){
     const worst=below[0], groups=t('coach.groups',{n:below.length});
     say({k:'warn',code:'undermev',t:t('coach.undermevT'),s:t(running?'coach.undermevSRun':'coach.undermevSWk',{groups}),items:below,unit:'MEV',
       p:t(running?(below.length===1?'coach.undermevPRunOne':'coach.undermevPRun'):(below.length===1?'coach.undermevPWkOne':'coach.undermevPWk'),
-        {muscle:worst.l,sets:t('coach.sets',{n:worst.of-worst.v})})});
+        {muscle:worst.l,sets:t('coach.sets',{n:volR(worst.of-worst.v)})})+easyP(below)});
   }
 
-  if(short.length)say({k:'warn',code:'underhold',t:t('coach.underholdT'),s:t('coach.undermevSRun',{groups:t('coach.groups',{n:short.length})}),items:short,p:t('coach.underholdP')});
+  if(short.length)say({k:'warn',code:'underhold',t:t('coach.underholdT'),s:t('coach.undermevSRun',{groups:t('coach.groups',{n:short.length})}),items:short,p:t('coach.underholdP')+easyP(short)});
 
   if(slow.length){
     slow.sort((a,b)=>(b.of-b.v)-(a.of-a.v));
     const groups=t('coach.groups',{n:slow.length});
-    say({k:'cool',code:'slowmev',t:t('coach.slowmevT'),s:t('coach.slowmevS',{groups,min:FRAC_MIN}),items:slow,unit:'MEV',p:t('coach.slowmevP',{min:FRAC_MIN})});
+    say({k:'cool',code:'slowmev',t:t('coach.slowmevT'),s:t('coach.slowmevS',{groups,min:FRAC_MIN}),items:slow,unit:'MEV',p:t('coach.slowmevP',{min:FRAC_MIN})+easyP(slow)});
   }
 
   // 5. the lifts of the plan: falling, or standing still

@@ -80,10 +80,12 @@ https://www.apache.org/licenses/LICENSE-2.0
 
 ## Fluent Emoji (Flat) — food pictures
 
-`public/js/data/food-icons.js` holds 108 of Microsoft's Fluent Emoji in the
-Flat style, taken from `@iconify-json/fluent-emoji-flat` 1.2.6 and unmodified
-apart from being cut down to the food set. Which food gets which picture is
-decided in `domain/food-kind.js`.
+`public/js/data/food-icons.js` holds 68 of Microsoft's Fluent Emoji in the
+Flat style, taken from `@iconify-json/fluent-emoji-flat` 1.2.6; the drawings
+are unmodified, a few of them scaled to the size of the set. Every other
+picture in the file is our own drawing in the same flat style, with its source
+in `design/food-icons/`. Which food gets which picture is decided in
+`domain/food-kind.js`.
 
 ```
 MIT License

@@ -124,6 +124,7 @@ const FAMILIES={
     vm.runInContext(fs.readFileSync(path.join(ROOT,'domain/muscles.js'),'utf8')+';globalThis.IDS=MUS_GROUPS.map(g=>g.k)',c);
     return c.IDS;},
 };
+FAMILIES['recap.on.']=FAMILIES['mus.name.'];   // the muscle after "sets for …" (ui/screen-recap.js)
 /* Key families keyed by a catalogue id that cover only SOME ids: a movement's own technique and corrected
    name (domain/exercise-text.js), written range by range as the catalogue audit goes. A key must name a
    movement that exists; a movement need not have one. */
