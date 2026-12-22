@@ -3354,6 +3354,125 @@
   "block": "ex",
   "view": "як є"
  },
+ "finish fb skipped|button|Answer": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|button|Skip": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|slider|Back: Load": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|slider|Back: Pump": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|slider|Back: Soreness": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|slider|Biceps: Load": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|slider|Biceps: Pump": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|slider|Biceps: Soreness": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|slider|Chest: Load": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|slider|Chest: Pump": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|slider|Chest: Soreness": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|slider|Front delts: Load": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|slider|Front delts: Pump": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|slider|Front delts: Soreness": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|slider|Triceps: Load": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|slider|Triceps: Pump": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
+ "finish fb|slider|Triceps: Soreness": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "how it went",
+  "view": "новий"
+ },
  "food-caffeine|button|Add Coffee, # mg of caffeine": {
   "tab": "food",
   "mode": "log",
@@ -13644,6 +13763,90 @@
   "block": "import",
   "view": "як є"
  },
+ "sheet:joints|button|Close": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "jpSheet",
+  "block": "joints",
+  "view": "новий"
+ },
+ "sheet:joints|button|Done": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "jpSheet",
+  "block": "joints",
+  "view": "новий"
+ },
+ "sheet:joints|button|Elbow": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "jpSheet",
+  "block": "joints",
+  "view": "новий"
+ },
+ "sheet:joints|button|Hip": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "jpSheet",
+  "block": "joints",
+  "view": "новий"
+ },
+ "sheet:joints|button|Knee": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "jpSheet",
+  "block": "joints",
+  "view": "новий"
+ },
+ "sheet:joints|button|Lower back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "jpSheet",
+  "block": "joints",
+  "view": "новий"
+ },
+ "sheet:joints|button|Shoulder": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "jpSheet",
+  "block": "joints",
+  "view": "новий"
+ },
+ "sheet:joints|button|Skip": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "jpSheet",
+  "block": "joints",
+  "view": "новий"
+ },
+ "sheet:joints|button|Wrist": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "jpSheet",
+  "block": "joints",
+  "view": "новий"
+ },
+ "sheet:joints|tab|A bit": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "jpSheet",
+  "block": "joints",
+  "view": "новий"
+ },
+ "sheet:joints|tab|It hurt": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "jpSheet",
+  "block": "joints",
+  "view": "новий"
+ },
+ "sheet:joints|tab|No": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "jpSheet",
+  "block": "joints",
+  "view": "новий"
+ },
  "sheet:label camera|button|Capture label": {
   "tab": "food",
   "mode": "log",
@@ -13790,6 +13993,34 @@
   "screen": "newFoodSheet",
   "block": "new food",
   "view": "як є"
+ },
+ "sheet:next week|button|Close": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "fbkResSheet",
+  "block": "next week",
+  "view": "новий"
+ },
+ "sheet:next week|button|Done": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "fbkResSheet",
+  "block": "next week",
+  "view": "новий"
+ },
+ "sheet:next week|tab|Keep": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "fbkResSheet",
+  "block": "next week",
+  "view": "новий"
+ },
+ "sheet:next week|tab|Replace": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "fbkResSheet",
+  "block": "next week",
+  "view": "новий"
  },
  "sheet:partial days|button|Close": {
   "tab": "me",
@@ -17223,6 +17454,104 @@
   "block": "peakPlan",
   "view": "як є"
  },
+ "peakDone|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakDone",
+  "block": "peakDone",
+  "view": "як є"
+ },
+ "peakDone|button|Back to the plan": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakDone",
+  "block": "peakDone",
+  "view": "як є"
+ },
+ "peakTestHard|button|A little": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestHard|button|A lot": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestHard|button|As planned": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestHard|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestHard|button|Easy": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestHard|button|Finish the test": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestHard|button|Hard": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestHard|button|Keep #, #, # kg": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestHard|button|Missed": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestHard|button|No": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestHard|button|What is #RM": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
+ "peakTestHard|checkbox|# kg × #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "peakTest",
+  "block": "peakTest",
+  "view": "як є"
+ },
  "peakPlan|button|Back": {
   "tab": "train",
   "mode": "gym",
@@ -17389,6 +17718,167 @@
   "mode": "gym",
   "screen": "viewTrain",
   "block": "viewTrain",
+  "view": "як є"
+ },
+ "adm-code|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminCode",
+  "block": "adminCode",
+  "view": "новий"
+ },
+ "adm-code|button|Confirm": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminCode",
+  "block": "adminCode",
+  "view": "новий"
+ },
+ "adm-code|button|Send a new code": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminCode",
+  "block": "adminCode",
+  "view": "новий"
+ },
+ "adm-code|textbox|#": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminCode",
+  "block": "adminCode",
+  "view": "новий"
+ },
+ "adm-stale|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "admin",
+  "block": "admin",
+  "view": "як є"
+ },
+ "adm-stale|button|Send code": {
+  "tab": "me",
+  "mode": null,
+  "screen": "admin",
+  "block": "admin",
+  "view": "як є"
+ },
+ "nd-cycle-more|button|Sign in": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "як є"
+ },
+ "nd-more|button|Sign in": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "як є"
+ },
+ "settings|button|Sign in": {
+  "tab": "me",
+  "mode": null,
+  "screen": "settings",
+  "block": "settings",
+  "view": "як є"
+ },
+ "tab-me|button|Sign in": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "як є"
+ },
+ "log mini fold|button|Myo-reps": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini next|button|Mini-set # done": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini next|button|Mini-set #: #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini next|button|Mini-set #: one rep less": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini next|button|Mini-set #: one rep more": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini next|button|Myo-reps": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini next|button|Remove mini-set #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini next|textbox|Mini-set # reps": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini|button|Add a mini-set": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini|button|Mini-set # done": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini|button|Mini-set #: one rep less": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini|button|Mini-set #: one rep more": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
+  "view": "як є"
+ },
+ "log mini|button|Myo-reps": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "log",
+  "block": "log",
   "view": "як є"
  }
 }

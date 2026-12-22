@@ -358,10 +358,22 @@ const CONTROLS=[
   {name:'the rest after a warm-up set, picked on its wheel in the rest sheet',
    do:"if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}NAV=[{screen:'log',params:{}}];render();const i=Math.max(0,ST.draft.entries.findIndex(e=>e.sets.some(s=>s.warm)));editRest(i);setRest(i,wheelVal('w_rest'),45)",
    read:"(ST.draft.entries.find(e=>e.wrest>0)||{}).wrest"},
+  /* How it went (Ivan, 21 Dec, variant B): a stop on a muscle card's slider, as the slider calls it, and the
+     joints answer after Save, as its switch calls it — both on the open workout until it is stored. */
+  {name:'how it went: the pump and load sliders of a muscle, and a joint that hurt',
+   do:"if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}NAV=[{screen:'finish',params:{}}];render();fbkPick(2,null,'chest:load');fbkPick(0,null,'chest:pump');jpSet(ST.draft.entries[0].exId,1);closeSheet()",
+   read:"({l:ST.draft.fb.chest.load,p:ST.draft.fb.chest.pump,j:ST.draft.jp[ST.draft.entries[0].exId]})",
+   also:x=>is(JSON.stringify(x),JSON.stringify({l:2,p:0,j:1}),'too much, weak, a bit')},
+
+  /* Ivan, 21 Dec, after the built picture: Skip on how it went, and the joint named under "It hurt". */
+  {name:'how it went skipped, and the joint named under "It hurt"',
+   do:"if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}NAV=[{screen:'finish',params:{}}];render();fbkSkip(true);const id=ST.draft.entries[1].exId;jpSet(id,2);document.body.insertAdjacentHTML('beforeend','<div data-ex=\"'+id+'\"><i id=\"jpx\"></i></div>');jpJoint('knee',document.getElementById('jpx'));closeSheet()",
+   read:"({s:ST.draft.fin.fbSkip,j:ST.draft.jpj[ST.draft.entries[1].exId]})",
+   also:x=>is(JSON.stringify(x),JSON.stringify({s:true,j:'knee'}),'skipped, knee')},
 
   /* Mini-sets (Ivan, 21 Dec): «+ mini-set» and its reps typed as the logger types them, and the hint put away. */
   {name:'a mini-set under a ticked set, its reps, and the one-time hint put away',
-   do:"if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}NAV=[{screen:'log',params:{}}];const ei=1,en=ST.draft.entries[ei],si=en.sets.length-1,s=en.sets[si];s.w=90;s.reps=12;s.rir=1;s.done=true;save();render();miniHintDone();miniPlus(ei,si);miniVal(ei,si,0,'reps','4')",
+   do:"if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}NAV=[{screen:'log',params:{}}];const ei=1,en=ST.draft.entries[ei],si=en.sets.length-1,s=en.sets[si];s.w=90;s.reps=12;s.rir=1;s.done=true;save();render();miniHintDone();setType(ei,si,'myo');myoOk(ei,si)",
    read:"({h:ST.settings.miniHint,m:ST.draft.entries[1].sets.filter(function(x){return x.mini}).map(function(x){return x.mini})})",
    also:x=>is(JSON.stringify(x),JSON.stringify({h:true,m:[[{w:90,reps:4}]]}),'hint away, one mini-set of 4 at 90')},
 

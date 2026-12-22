@@ -69,11 +69,11 @@ function uiFormFields(root){
   [].forEach.call(box.querySelectorAll('input[id],select[id],textarea[id]'),function(el){
     if(el.hasAttribute('data-nodraft')||el.type==='file'||el.type==='password')return;
     if(el.type==='checkbox'||el.type==='radio'){
-      if(el.checked!==el.defaultChecked)dirty=true;
+      if(uiFieldMoved(el))dirty=true;
       if(el.checked)f[el.id]=true;
       return;
     }
-    if(el.value!==el.defaultValue)dirty=true;
+    if(uiFieldMoved(el))dirty=true;
     if(el.value!=='')f[el.id]=el.value;
   });
   return{f:f,dirty:dirty};

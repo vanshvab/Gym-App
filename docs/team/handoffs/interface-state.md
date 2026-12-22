@@ -1,5 +1,23 @@
 # Interface and state — handoff
 
+## Admin panel flow and the way to sign in (21 Dec)
+
+- Ivan, 21 Dec: «дуже заховане… пише sign in again. Я нажимаю sign in, воно пропонує sign out… Це та сама
+  інформація, вона не працює»; then, signed out: «Ти повинен винести це іншою кнопкою, зробити це зрозуміліше і
+  доступніше», «підсвічувати червоним… червоним маячком».
+- `ui/screen-admin.js`: everything the panel knows (owner flag, hours, answers, health summary) is keyed by the session
+  token (`admAccount()`): a sign-in, sign-out, a 401 or a fresh code drops it all and asks again. A refusal or failure
+  is asked again after 5 s, not cached for a minute. The 12-hour rule (A8, `ADMIN.freshMs`) is untouched.
+- A session past 12 h: the owner gets "Send code" to his own address (`/api/me` email) → `adminCode` screen → the code
+  (`auth/verify`) swaps this session for a fresh one of the SAME account (another account's token is logged out unused),
+  and the old session is logged out. No sign-out, no sync leave. A non-owner keeps the old answer.
+- The Admin row is also at the top of More (`adminTop`), with "open for N more h"; the Settings › Profile row stays.
+- Signed out: `signInTop()` (`ui/pulse-ui.js`) — one primary Sign in at the top of More and Settings → `authSheet()`;
+  a red `--bad` dot (`.tdot`, "Not signed in") on the More tab (`signDot()` after `renderTabs()`) and the Profile row.
+- Tests: `test/admin-screens.test.js` (the regression «after signing in again the admin panel opens…», the code flow
+  against the real Worker with the letter read off the harness), `test/signin-visible.test.js`.
+- Open: the beta of `uiField` sets `autocomplete=off`, so iOS does not offer the code from Mail on `adminCode`.
+
 ## One design (15 Dec) — branch `claude/one-design`, committed, not shipped
 
 - Ivan, 15 Dec: «старого дизайну не повинно бути взагалі ні в кого»; «її взагалі не повинна бути. Тут повинен бути

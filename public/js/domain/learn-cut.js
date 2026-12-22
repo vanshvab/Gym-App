@@ -27,7 +27,7 @@
      fast → rec → slow → a diet break (nutrition's breakOffer).
 
    Returns null, or
-     {lifts:[{exId, ref, now, d, state}], down, up, main,
+     {lifts:[{exId, ref, now, d, state, from, last}], down, up, main,
       pace:{perWeek, aim, kg}, preset, next:{preset}|{break:true}|null, quiet:'deload'|'night'|null,
       start, days}
    A non-null result with `quiet` set says nothing to the person: it is there so
@@ -53,7 +53,7 @@ function cutStrength(asOf){
     const tr=liftTrend(id,day); if(!tr)return;
     const last=liftRows(id,day).slice(-LIFT_K);
     if(last.length<LIFT_K||last[0].date<ph.start)return;
-    lifts.push({exId:id,ref:tr.ref,now:tr.now,d:tr.d,state:tr.state});
+    lifts.push({exId:id,ref:tr.ref,now:tr.now,d:tr.d,state:tr.state,from:tr.from,last:tr.last});
   });
   const down=lifts.filter(x=>x.state==='down').length, up=lifts.filter(x=>x.state==='up').length, main=lifts.length;
   if(down<CUT_STR.MIN_DOWN||down<main*CUT_STR.SHARE||down<=up)return null;
@@ -76,4 +76,53 @@ function cutStrength(asOf){
   }
   if(out.quiet)out.next=null;
   return out;
+}
+
+/* ---------- the offer on Food's Suggested changes (kind 'strength') ----------
+   Ivan, 21 Dec: «Окей, тоді так і робимо» (variant 2: Food's Suggested
+   changes). What the card shows is only what cutStrength found, in figures:
+   the lifts that are down and by how much, the weeks their sessions span, how
+   fast the weight is falling against the pace's band, and — when the burn is
+   measured — how many kcal a day under it the person eats. Silent when
+   cutStrength is silent or quiet, and when the next step would be a diet
+   break: that offer is nutrition's own card (breakOffer), after 8 weeks.
+
+   After a step is taken the offer waits PACE_DAYS (21, S141): the pace it
+   reads is a 21-day slope, so before then it would still be measuring the old
+   rate and would ask for a second step on the first one's numbers.
+   Not now is quiet for a week, like every other suggestion (suggWeek).
+   food.suggNoStr: 'YYYY-MM-DD' (Not now) or 'YYYY-MM-DD|preset' (applied).   */
+function cutSlowOffer(asOf){
+  const day=asOf||today(), f=foodState(), a=String(f.suggNoStr||'').split('|');
+  if(a[1]&&isDay(a[0])&&dayGap(a[0],day)<PACE_DAYS)return null;
+  const c=cutStrength(day); if(!c||!c.next||!c.next.preset)return null;   // quiet sets next to null
+  const down=c.lifts.filter(x=>x.state==='down');
+  const from=down.reduce((m,x)=>x.from<m?x.from:m,day);
+  const weeks=Math.max(1,Math.round(dayGap(from,day)/7));
+  const cur=dietPreset('cut',c.preset), nx=dietPreset('cut',c.next.preset), kg=c.pace.kg;
+  const e=expenditure();
+  const burn=e&&e.tdee>0&&e.intake>0?{tdee:Math.round(e.tdee),intake:Math.round(e.intake),under:Math.round(e.tdee-e.intake)}:null;
+  const v=goalPreview('cut',nx.id);
+  return{kind:'strength',down:down.map(x=>({exId:x.exId,d:x.d,ref:x.ref,now:x.now})),main:c.main,weeks,
+    pace:{perWeek:c.pace.perWeek,pct:-c.pace.perWeek/kg*100,kg},
+    from:{id:cur.id,lo:cur.lo,hi:cur.hi},to:{id:nx.id,lo:nx.lo,hi:nx.hi},burn,
+    kcal:v.mine||!(v.kcalFrom>0)||!(v.kcalStep>0)||v.kcalStep===v.kcalFrom?null:{from:v.kcalFrom,to:v.kcalStep}};
+}
+/* Apply: one step down the ladder through the phase's own write path —
+   startPhase, the same cut at the slower rate (stamped, journalled, retargeted,
+   saved). Calories that the app works out step toward the new figure (the
+   ramp), never in one jump. The journal says why. */
+function cutSlowApply(){
+  const o=cutSlowOffer(); if(!o)return false;
+  rampStart();
+  const r=startPhase({kind:'cut',preset:o.to.id});
+  phaseNote('cutSlowApply: strength fell on the cut',r.phase,{note:o.down.length+' of '+o.main+' main lifts down, '+
+    o.pace.perWeek.toFixed(2)+' kg/wk, '+o.from.id+' -> '+o.to.id});
+  foodState().suggNoStr=today()+'|'+o.to.id;
+  return save();
+}
+function cutSlowNotNow(){
+  if(!cutSlowOffer())return false;
+  foodState().suggNoStr=today();
+  return save();
 }
