@@ -571,7 +571,13 @@ function wrDetToggle(el){const v=el&&el.open?'1':'0';if(viewOf('food.wrDet','0')
    everything logged before entries carried one) get a row of their own at the
    top rather than being dropped into an hour they were never in. */
 let FHOUR=null, FMEAL=null, FMEALT=null;
-function addAt(h){FHOUR=(h==null?null:+h);FMEAL=null;FMEALT=null;addFoodSheet()}
+/* An hour's food may belong to another meal than its clock says (a breakfast moved to 14:00): what is added to it
+   there goes into the same meal. */
+function addAt(h,mid){
+  FHOUR=(h==null?null:+h);FMEALT=null;
+  FMEAL=mid!=null&&mealOfEntry({t:h*60},foodMeals(foodDay()))!==mid?mid:null;
+  addFoodSheet();
+}
 /* "+ Add" on a meal: the food goes into that meal, at its time. */
 function addToMeal(mid){
   const g=dayMeals(foodDay()).find(function(x){return x.id===mid});
@@ -649,6 +655,7 @@ function logFood(o){
   const d=o.date||today(), was=dayFood(d).length;
   LASTADD=addFood(o);
   if(!LASTADD)return null;
+  litTouch(LASTADD.id);
   if(typeof junkFirst!=='function'||d!==today())return null;
   return junkFirst(o,{before:was,protein:mealGoal('p'),meals:mealsPerDay()});
 }
@@ -734,9 +741,9 @@ const fSelIds=()=>Object.keys(FSEL).filter(function(k){return FSEL[k]});
 const fSelEntries=()=>{const ids=fSelIds();return(ST.food.log||[]).filter(function(e){return ids.indexOf(safeId(e.id))>=0})};
 function fSelToggle(id){FSEL[id]=!FSEL[id];if(!FSEL[id])delete FSEL[id];render()}
 function fSelClear(){FSEL={};render()}
-function fSelHour(h){
+function fSelHour(h,mid){
   FSEL={};
-  dayFood(foodDay()).forEach(function(e){if(typeof e.t==='number'&&Math.floor(e.t/60)===h)FSEL[safeId(e.id)]=true});
+  const b=blockOf(h,mid); if(b)b.ids.forEach(function(id){FSEL[safeId(id)]=true});
   render();
   fCopySheet();
 }
@@ -824,6 +831,7 @@ function fPickDay(mode){
 function fCopyTo(date,tm,mid){
   const src=fSelEntries(); FSEL={};
   const made=src.map(function(e){return copyFood(e.id,{g:e.g,qty:e.qty,unit:e.unit,date:date,t:tm!=null?tm:e.t,mid:mid})}).filter(Boolean);
+  if(made.length)litTouch(made[0].id);
   render();
   if(made.length)toast(t('food.copiedN',{n:made.length,day:fDayLabel(date)}),{kind:'ok',action:{label:t('train.undo'),fn:function(){
     made.forEach(function(c){dropRec('food',c.id)});
@@ -836,6 +844,7 @@ function fMoveTo(date,tm,mid){
   const src=fSelEntries(); FSEL={};
   const was=src.map(function(e){return{e:e,date:e.date,t:e.t,mid:e.mid==null?null:e.mid}});
   src.forEach(function(e){editFood(e.id,{g:e.g,qty:e.qty,unit:e.unit,date:date,t:tm!=null?tm:e.t,mid:mid})});
+  if(src.length)litTouch(src[0].id);
   render();
   if(src.length)toast(t('food.movedN',{n:src.length}),{kind:'ok',action:{label:t('train.undo'),fn:function(){
     was.forEach(function(w){editFood(w.e.id,{g:w.e.g,qty:w.e.qty,unit:w.e.unit,date:w.date,t:w.t,mid:w.mid})});render()}}});
@@ -853,7 +862,7 @@ function mealName(g){
 }
 function mealCard(g){
   const d=foodDay();
-  return'<section class="fmeal" data-mid="'+esc(g.id)+'">'+
+  return'<section class="fmeal'+(!g.none&&litIs(g.id)?' lit':'')+'" data-mid="'+esc(g.id)+'">'+
     '<div class="fmhead"><button type="button" class="fmtitle" aria-label="'+esc(t('food.mealMenu',{meal:mealName(g)}))+'" onclick="mealMenu(\''+esc(g.id)+'\')">'+
       '<b>'+esc(mealName(g))+'</b>'+(g.none?'':'<span class="num dim">'+esc(hmOf(g.items[0].t!=null?g.items[0].t:g.t))+'</span>')+icon('more',16)+'</button>'+
       '<span class="fmtot num">'+esc(t('food.mealTot',{kcal:fmtNum(fnum(g.tot.kcal)),p:fmtNum(fnum(g.tot.p))}))+'</span></div>'+
@@ -926,27 +935,80 @@ if(typeof uiFormDef==='function')uiFormDef('me',{title:'Прийом',open:funct
    and the quarter of it the finger is at (08:00, 08:15, 08:30, 08:45); on
    the meal cards, into a meal at the place the line shows. */
 let FDRAG=null, FDRAGGED=false;
+/* A block as it is drawn: one meal's foods at an hour (hourBlocks), or a meal's card. */
+function blockOf(h,mid){
+  const d=foodDay();
+  if(h!=null){
+    const l=hourBlocks(d).by[h]||[], b=mid==null?l[0]:l.find(function(x){return x.mid===mid});
+    return b?{h:h,mid:b.mid,t:b.t,ids:b.items.map(function(e){return e.id}),items:b.items,name:blockName(b)}:null;
+  }
+  const g=dayMeals(d).find(function(x){return x.id===mid});
+  if(!g||g.none||!g.items.length)return null;
+  const ts=g.items.map(function(e){return e.t}).filter(function(x){return typeof x==='number'&&isFinite(x)});
+  return{h:null,mid:mid,t:ts.length?Math.min.apply(null,ts):g.t,ids:g.items.map(function(e){return e.id}),items:g.items,name:mealName(g)};
+}
+const blockName=b=>b.head?mealName(b.meal):t('food.blockN',{n:b.items.length});
+/* Where a block would go. To an hour: it begins at that hour, the time the row says, its foods keep the gaps
+   between them and their meal, whatever stands there. Onto another block: it joins that meal. To a meal: that meal's time, or after its last food. */
+function blockAim(b,to){
+  const d=foodDay();
+  if(to.h!=null){
+    if(b.h===to.h&&(to.mid==null||to.mid===b.mid))return null;
+    const m=to.mid!=null&&to.mid!==b.mid?foodMeals(d).find(function(x){return x.id===to.mid}):null;
+    return{t:to.h*60,mid:m?m.id:b.mid,name:m?mealName(m):''};
+  }
+  const g=dayMeals(d).find(function(x){return x.id===to.mid});
+  if(!g||g.none||(b.h==null&&b.mid===g.id))return null;
+  const rest=g.items.filter(function(e){return b.ids.indexOf(e.id)<0&&typeof e.t==='number'});
+  return{t:rest.length?Math.max.apply(null,rest.map(function(e){return e.t})):g.t,mid:g.id,into:true,name:mealName(g)};
+}
+function blockGo(b,a){
+  const was=moveFoods(b.ids,a); if(!was)return false;
+  litTouch(b.ids[0]);haptic('ok');render();
+  const time=hmOf(foodEntry(b.ids[0]).t);
+  toast(a.name?t('food.blockMovedM',{name:b.name,meal:a.name,time:time}):t('food.blockMovedT',{name:b.name,time:time}),
+    {kind:'ok',action:{label:t('train.undo'),fn:function(){restoreMoved(was);render()}}});
+  return true;
+}
 function mealDrag(){
   if(typeof document==='undefined'||mealDrag.on)return; mealDrag.on=true;
-  let hold=null, x0=0, y0=0, pid=null, cand=null;
+  let hold=null, x0=0, y0=0, pid=null, cand=null, raf=null, lx=0, ly=0, gapT=null, gapEl=null, opened=false;
   const clear=function(){
     document.querySelectorAll('.fmeal.drop,.tlr.drop,.tlitem.dropb').forEach(function(e){e.classList.remove('drop','dropb')});
     const l=document.querySelector('.fmlist.dropend');if(l)l.classList.remove('dropend');
   };
+  /* A folded run under the finger opens after a moment, so any hour in it can be dropped on. Only the drawing
+     opens: the redraw after the drop folds it again. */
+  const openGap=function(g){
+    if(!FDRAG||!g.isConnected)return;
+    const win=(typeof mwOn==='function'&&mwOn())?mealWindows({}):null;
+    let h='';for(let i=+g.dataset.a;i<=+g.dataset.b;i++)h+=hourRow(hourLabel(i),[],i,win?win[i]:null,null);
+    g.outerHTML=h; opened=true;
+    haptic('tap');aim();
+  };
+  const overGap=function(g){
+    if(g===gapEl)return;
+    clearTimeout(gapT);gapEl=g;
+    if(g)gapT=setTimeout(function(){gapEl=null;openGap(g)},450);
+  };
   const target=function(x,y){
     clear();
-    const el=document.elementFromPoint(x,y);
-    /* On the hours: the hour under the finger, and the quarter of it by how
-       far down that hour's row the finger is (a folded run: its first hour). */
-    const tr=el&&el.closest&&el.closest('.tl .tlr[data-h]');
+    const el=document.elementFromPoint(x,y), near=function(s){return el&&el.closest?el.closest(s):null};
+    if(FDRAG.blk)overGap(near('.tl .tlr.gap'));
+    /* On the hours: the hour under the finger, and for one food the quarter of it
+       by how far down that hour's row the finger is. */
+    const tr=near('.tl .tlr[data-h]');
     if(tr){
+      const hh=+tr.dataset.h;
+      if(FDRAG.blk){const m=tr.dataset.mid;if(hh===FDRAG.blk.h&&(!m||m===FDRAG.blk.mid))return null;tr.classList.add('drop');return m?{h:hh,mid:m}:{h:hh}}
       tr.classList.add('drop');
-      const r=tr.getBoundingClientRect(), hh=+tr.dataset.h;
-      const q=tr.dataset.h2!=null?0:Math.max(0,Math.min(3,Math.floor((y-r.top)/Math.max(1,r.height)*4)));
-      return{t:hh*60+q*15};
+      const r=tr.getBoundingClientRect();
+      return{t:hh*60+Math.max(0,Math.min(3,Math.floor((y-r.top)/Math.max(1,r.height)*4)))*15};
     }
-    const card=el&&el.closest&&el.closest('.fmeal');
+    const card=near('.fmeal');
     if(!card)return null;
+    if(FDRAG.blk){if(card.dataset.mid===FDRAG.blk.mid||card.dataset.mid==='_none')return null;
+      card.classList.add('drop');card.querySelector('.fmlist').classList.add('dropend');return{mid:card.dataset.mid}}
     card.classList.add('drop');
     const rows=[...card.querySelectorAll('.tlitem')].filter(function(r){return r!==FDRAG.el});
     let idx=rows.length;
@@ -954,23 +1016,50 @@ function mealDrag(){
     if(idx<rows.length)rows[idx].classList.add('dropb');else card.querySelector('.fmlist').classList.add('dropend');
     return{mid:card.dataset.mid,idx:idx};
   };
-  let raf=null, ly=0;
+  /* The food's own row, or the block's tag, under the finger. */
+  const follow=function(){
+    if(!FDRAG.blk){FDRAG.el.style.transform='translateY('+(ly-FDRAG.oy)+'px)';return}
+    const g=FDRAG.tag, w=g.offsetWidth, h=g.offsetHeight;
+    g.style.transform='translate('+Math.max(8,Math.min(innerWidth-w-8,lx-w/2))+'px,'+Math.max(8,ly-h-28)+'px)';
+  };
+  const aim=function(){
+    const tg=target(lx,ly), was=FDRAG.t, same=function(k){return(tg&&tg[k])===(was&&was[k])};
+    if(tg&&!(was&&same('mid')&&same('idx')&&same('t')&&same('h')))haptic('tap');
+    FDRAG.t=tg;
+    if(FDRAG.blk){
+      const a=FDRAG.aim=tg?blockAim(FDRAG.blk,tg):null;
+      FDRAG.tag.querySelector('small').textContent=!a?t('food.blockHint'):a.name?t('food.blockInto',{meal:a.name,time:hmOf(a.t)}):hmOf(a.t);
+      follow();
+    }
+  };
   const edge=function(){
     raf=null; if(!FDRAG)return;
-    const h=window.innerHeight, v=ly<90?-(90-ly)/6:ly>h-150?(ly-(h-150))/6:0;
-    if(v){window.scrollBy(0,v);FDRAG.oy-=v;raf=requestAnimationFrame(edge)}
+    const h=window.innerHeight, top=FDRAG.top, v=ly<top?-(top-ly)/6:ly>h-150?(ly-(h-150))/6:0;
+    if(v){window.scrollBy(0,v);FDRAG.oy-=v;if(FDRAG.blk)aim();raf=requestAnimationFrame(edge)}
   };
   document.addEventListener('pointerdown',function(e){
-    const row=e.target.closest&&e.target.closest('.fmeal .tlitem, .tl .tlitem');
-    if(!row||e.target.closest('.del')||!e.isPrimary)return;
-    x0=e.clientX;y0=e.clientY;pid=e.pointerId;cand=row;FDRAGGED=false;
+    if(FDRAG||!e.isPrimary||!e.target.closest||e.target.closest('.del'))return;
+    const row=e.target.closest('.fmeal .tlitem, .tl .tlitem'), blk=row?null:e.target.closest('.fmeal:not([data-mid="_none"]), .tl .tlr.has[data-h]');
+    if(!row&&!blk)return;
+    x0=lx=e.clientX;y0=ly=e.clientY;pid=e.pointerId;cand=row||blk;FDRAGGED=false;
     clearTimeout(hold);
     hold=setTimeout(function(){
       if(!cand)return;
+      const b=blk?blockOf(blk.dataset.h!=null?+blk.dataset.h:null,blk.dataset.mid):null;
+      if(blk&&!b)return;
       /* The swipe that deletes is waiting on the same finger: let it go. */
       try{document.dispatchEvent(new PointerEvent('pointercancel',{pointerId:pid,isPrimary:true,bubbles:true}))}catch(_){}
-      FDRAG={el:cand,id:cand.dataset.id,oy:y0,t:null};
-      cand.classList.add('dragging');
+      const pin=document.querySelector('.daystrip'), pb=pin?pin.getBoundingClientRect().bottom:0;
+      FDRAG={el:cand,id:cand.dataset.id,oy:y0,t:null,blk:b,top:b?Math.max(90,Math.min(pb+30,innerHeight/3)):90};
+      opened=false;
+      if(b){
+        /* The tap that ends a hold is not a tap on what was held. */
+        FDRAGGED=true;
+        cand.classList.add('blkoff');
+        const g=FDRAG.tag=document.createElement('div');g.className='blktag';
+        g.innerHTML=foodIcon(b.items[0].en||b.items[0].name,28)+'<span><b>'+esc(b.name)+'</b><small class="num">'+esc(t('food.blockHint'))+'</small></span>';
+        document.body.appendChild(g);follow();
+      }else cand.classList.add('dragging');
       haptic('tap');
     },420);
   },{capture:true});
@@ -978,23 +1067,36 @@ function mealDrag(){
     if(e.pointerId!==pid)return;
     if(!FDRAG){if(cand&&Math.hypot(e.clientX-x0,e.clientY-y0)>8){clearTimeout(hold);cand=null}return}
     FDRAGGED=true;
-    ly=e.clientY;
-    FDRAG.el.style.transform='translateY('+(e.clientY-FDRAG.oy)+'px)';
-    const tg=target(e.clientX,e.clientY);
-    if(tg&&(!FDRAG.t||tg.mid!==FDRAG.t.mid||tg.idx!==FDRAG.t.idx||tg.t!==FDRAG.t.t))haptic('tap');
-    FDRAG.t=tg;
+    lx=e.clientX;ly=e.clientY;
+    if(!FDRAG.blk)follow();
+    aim();
     if(!raf)raf=requestAnimationFrame(edge);
   },{capture:true});
-  document.addEventListener('touchmove',function(e){if(FDRAG)e.preventDefault()},{passive:false});
+  document.addEventListener('touchmove',function(e){if(FDRAG&&e.cancelable)e.preventDefault()},{passive:false});
+  document.addEventListener('contextmenu',function(e){if(FDRAG)e.preventDefault()});
+  document.addEventListener('click',function(e){
+    if(FDRAGGED&&e.isTrusted&&e.target.closest&&e.target.closest('.tl,.fmeals')){e.stopPropagation();e.preventDefault()}
+  },{capture:true});
   const end=function(e){
     if(e&&e.pointerId!==pid&&e.isTrusted)return;
     clearTimeout(hold);cand=null;
     if(!FDRAG)return;
     const d=FDRAG; FDRAG=null; clear();
-    d.el.classList.remove('dragging');d.el.style.transform='';
+    clearTimeout(gapT);gapEl=null;
+    d.el.classList.remove('dragging','blkoff');d.el.style.transform='';if(d.tag)d.tag.remove();
+    let id=null;
     if(e&&e.type==='pointerup'&&d.t){
-      const e0=(ST.food.log||[]).find(function(x){return safeId(x.id)===d.id});
-      if(e0&&(d.t.t!=null?retimeFood(e0.id,d.t.t):moveFood(e0.id,d.t.mid,d.t.idx))){haptic('ok');render()}
+      if(d.blk){if(d.aim&&blockGo(d.blk,d.aim))id=safeId(d.blk.ids[0])}
+      else{
+        const e0=(ST.food.log||[]).find(function(x){return safeId(x.id)===d.id});
+        if(e0&&(d.t.t!=null?retimeFood(e0.id,d.t.t):moveFood(e0.id,d.t.mid,d.t.idx))){litTouch(e0.id);haptic('ok');render();id=d.id}
+      }
+    }
+    /* Runs that opened under the finger fold again; what was dropped stays under it. */
+    if(opened){
+      if(!id){render();id=safeId(d.blk.ids[0])}
+      const r=document.querySelector('.tl .tlitem[data-id="'+id+'"]');
+      if(r)window.scrollBy(0,r.getBoundingClientRect().top-Math.max(d.top+60,Math.min(innerHeight-260,ly)));
     }
     setTimeout(function(){FDRAGGED=false},350);
   };
@@ -1003,20 +1105,11 @@ function mealDrag(){
 }
 mealDrag();
 
-/* The meals of the day as one strip of tiles that swipes sideways, each its
-   name over its time, then a new meal; with the meal windows on, the strip
-   opens with the colour key (Ivan, 21 Dec, of variant B: «Ну, B, напевно.»).
-   The three-line legend, Set up and two rows of pills took 245 px above the
-   day (Ivan: «весь блок займає… прям дуже багато місця»). */
-function mealStrip(groups,win){
-  const tile=function(on,name,time){return'<button type="button" class="fmtile" onclick="'+on+'"><b>'+icon('plus',14)+'<span>'+esc(name)+'</span></b>'+
-    (time?'<span class="num">'+esc(time)+'</span>':'')+'</button>'};
-  return'<div class="hstrip fmstrip">'+
-    (win?'<button type="button" class="fmkey" aria-label="'+esc(t('food.winKey'))+'" onclick="mealKeySheet()">'+
-      '<span class="fmbars" aria-hidden="true"><i class="w-best"></i><i class="w-good"></i><i class="w-avoid"></i></span></button>':'')+
-    groups.map(function(g){return tile('addToMeal(\''+esc(g.id)+'\')',mealName(g),hmOf(g.t))}).join('')+
-    tile('mealEdit(null)',t('food.mealNew'),'')+'</div>';
-}
+/* The key of the rail's colours, beside the switch while the meal windows are on. The strip of meals it used to open
+   is gone (Ivan, 22 Dec: «навіщо тоді дублювати? Зверху breakfast, lunch?»); New meal and the empty meals are under
+   By meal. */
+const mealKeyBtn=()=>'<button type="button" class="fmkey" aria-label="'+esc(t('food.winKey'))+'" onclick="mealKeySheet()">'+
+  '<span class="fmbars" aria-hidden="true"><i class="w-best"></i><i class="w-good"></i><i class="w-avoid"></i></span><span>'+esc(t('food.winColours'))+'</span></button>';
 /* What the colours on the hours mean — each beside the stretch of rail it
    paints — and the way to the hours that set them. Asleep is simply dimmed. */
 function mealKeySheet(){
@@ -1025,39 +1118,102 @@ function mealKeySheet(){
     uiList([row('best','food.winTraining'),row('good','food.winPlan'),row('avoid','food.winBed')]),
     uiBtn(t('food.setUp'),'mealSheet()')));
 }
+/* The present, as one thin line across the hours (Ivan, 22 Dec), at its minute: a row is its hour from top to bottom, a
+   folded run all its hours, two meals of one hour share it. Beside a card or a folded run the line stops at their
+   edge; on an empty hour it runs up to the plus. It is laid over the rows, so moving it moves nothing else. */
+function nowPos(from,hours,n){
+  const f=(minsNow()-from*60)/(hours*60)*n, k=clamp(Math.floor(f),0,n-1);
+  return{k:k,pc:Math.round(clamp(f-k,0,1)*1e4)/100};
+}
+const nowMark=pc=>'<div class="nowt num" style="--at:'+pc+'%" aria-hidden="true">'+esc(hmOf(minsNow()))+'</div><i class="nowl" style="--at:'+pc+'%"></i>';
+/* Each minute, and on coming back to the app: the line steps on in the drawing that is there. */
+function nowPaint(){
+  const tl=document.querySelector('.tl[data-day]'); if(!tl)return;
+  tl.querySelectorAll('.nowt,.nowl').forEach(function(e){e.remove()});
+  tl.querySelectorAll('.tlr.now').forEach(function(e){e.classList.remove('now')});
+  if(tl.dataset.day!==today())return;
+  const h=Math.floor(minsNow()/60);
+  let rows=[...tl.querySelectorAll('.tlr[data-h="'+h+'"]')], at=null;
+  if(rows.length)at=nowPos(h,1,rows.length);
+  else{rows=[...tl.querySelectorAll('.tlr.gap')].filter(function(g){return+g.dataset.a<=h&&h<=+g.dataset.b});
+    if(!rows.length)return;
+    at=nowPos(+rows[0].dataset.a,+rows[0].dataset.b-rows[0].dataset.a+1,1)}
+  rows[at.k].classList.add('now');rows[at.k].insertAdjacentHTML('beforeend',nowMark(at.pc));
+}
+if(typeof document!=='undefined'){
+  const tick=function(){nowPaint();setTimeout(tick,60000-Date.now()%60000+50)};
+  setTimeout(tick,60000-Date.now()%60000+50);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)nowPaint()});
+}
 /* One hour on the day's timeline. The time is plain text in a column of its
    own; the meal-window colour is a stretch of the rail beside it, so a run
    of "around training" hours reads as one band instead of a stack of bars;
    an empty hour is a hairline that logs food at that hour when tapped; an
    hour with food is a card with its own kcal total. */
-function hourRow(label,items,hour,win,now,meal){
+function hourRow(label,items,hour,win,now,meal,mid){
   const k=win?win.kind:'', kc=items.reduce(function(s,i){return s+i.per.kcal*i.g/100},0);
-  let h='<div class="tlr'+(items.length?' has':'')+(k?' k-'+k:'')+(now?' now':'')+'"'+(hour!=null?' data-h="'+hour+'"':'')+
+  const mark=now!=null?nowMark(now):'';
+  let h='<div class="tlr'+(items.length?' has':'')+(k?' k-'+k:'')+(now!=null?' now':'')+(items.length&&litIs(mid,hour)?' lit':'')+'"'+(hour!=null?' data-h="'+hour+'"':'')+(mid!=null?' data-mid="'+esc(mid)+'"':'')+
     (win&&win.why?' title="'+esc(tr(win.why))+'"':'')+'>'+
     '<div class="tlt"><span class="num">'+esc(label)+'</span>'+(items.length?'<b class="num">'+esc(fmtNum(fnum(kc)))+'<small> '+esc(t('food.kcal'))+'</small></b>':'')+'</div>'+
     '<div class="tlrail"><i></i></div><div class="tlb">';
   if(!items.length){
     h+=hour==null?'':'<button class="tlempty" type="button" aria-label="'+esc(t('food.addAt',{time:label}))+'" onclick="addAt('+hour+')">'+icon('plus',14)+'</button>';
-    return h+'</div></div>';
+    return h+'</div>'+mark+'</div>';
   }
   /* The meal this hour begins, named once over its first card: the hours of
      one meal read as a group. */
   h+=(meal?'<div class="tlmeal"><b>'+esc(meal.name)+'</b><span class="num">'+esc(meal.tot)+'</span></div>':'')+'<div class="tlcard">';
   items.forEach(function(i){h+=entryRow(i)});
 
-  if(hour!=null)h+='<div class="tlacts"><button class="tlmore" type="button" onclick="addAt('+hour+')">'+icon('plus',14)+' '+esc(t('food.addMore'))+'</button>'+
-    '<button class="tlmore" type="button" onclick="fSelHour('+hour+')">'+icon('copy',14)+' '+esc(t('food.pickHour'))+'</button>'+
-    (items.length>1?'<button class="tlmore" type="button" onclick="dishFromHour(\''+esc(foodDay())+'\','+hour+')">'+icon('food',14)+' '+esc(t('food.saveAsDish'))+'</button>':'')+'</div>';
-  return h+'</div></div></div>';
+  const at=hour==null?'':hour+(mid!=null?',\''+esc(mid)+'\'':'');
+  if(hour!=null)h+='<div class="tlacts"><button class="tlmore" type="button" onclick="addAt('+at+')">'+icon('plus',14)+' '+esc(t('food.addMore'))+'</button>'+
+    '<button class="tlmore" type="button" onclick="fSelHour('+at+')">'+icon('copy',14)+' '+esc(t('food.pickHour'))+'</button>'+
+    (items.length>1?'<button class="tlmore" type="button" onclick="dishFromHour(\''+esc(foodDay())+'\','+at+')">'+icon('food',14)+' '+esc(t('food.saveAsDish'))+'</button>':'')+'</div>';
+  return h+'</div></div>'+mark+'</div>';
 }
-/* A run of empty hours folded into one line ("01:00 – 06:00"), so the night
+/* The one card that carries the gradient: the meal being worked with (Ivan, 22 Dec: «виділена група, це повинна бути
+   та група, з якою ти працюєш зараз. Потім вона повинна далі ставати звичайною»). It is the one last touched — a food
+   added, edited, moved or tapped. With nothing touched it is, today, the meal the present time falls in, else the
+   day's last one with food; another day has none. A touch holds only while the present stays in the same meal, so the
+   breakfast ticked in the morning does not stay lit at lunch. What is lit is of this visit: never stored. */
+let FLIT=null, FLITON=null;
+const litNow=()=>mealOfEntry({t:minsNow()},foodMeals(today()));
+function litTouch(id){if(id)FLIT={id:safeId(id),now:today()+litNow()}}
+function litBlock(d,f){
+  const all=[];Object.keys(f.by).forEach(function(h){all.push.apply(all,f.by[h])});
+  const own=FLIT&&FLIT.now===today()+litNow()?all.find(function(b){return b.items.some(function(e){return safeId(e.id)===FLIT.id})}):null;
+  if(own||d!==today()||!all.length)return own||null;
+  const m=litNow(), here=all.filter(function(b){return b.mid===m});
+  return here.filter(function(b){return b.t<=minsNow()}).pop()||here[0]||all[all.length-1];
+}
+/* The light passes softly from one card to the next. A redraw makes new cards, so they are drawn as they were lit and
+   told what is lit now a frame later; the first drawing of a day starts right. Colour only: nothing moves. */
+function litPaint(){
+  const d=foodDay(), b=litBlock(d,hourBlocks(d));
+  FLITON=b?{d:d,h:b.h,mid:b.mid}:{d:d};
+  document.querySelectorAll('.tl .tlr.has[data-h]').forEach(function(e){e.classList.toggle('lit',!!b&&+e.dataset.h===b.h&&e.dataset.mid===b.mid)});
+  document.querySelectorAll('.fmeal').forEach(function(e){e.classList.toggle('lit',!!b&&e.dataset.mid===b.mid)});
+}
+const litIs=(mid,h)=>!!FLITON&&FLITON.mid!=null&&FLITON.mid===mid&&(h==null||FLITON.h===h);
+function litDraw(d,f){
+  const b=litBlock(d,f), was=FLITON;
+  if(!was||was.d!==d)FLITON=b?{d:d,h:b.h,mid:b.mid}:{d:d};
+  else if(!(b?was.h===b.h&&was.mid===b.mid:was.mid==null)&&typeof requestAnimationFrame==='function')requestAnimationFrame(function(){requestAnimationFrame(litPaint)});
+}
+if(typeof document!=='undefined')document.addEventListener('click',function(e){
+  const c=!FDRAGGED&&e.target.closest&&e.target.closest('.tl .tlr.has[data-h],.fmeal'); if(!c)return;
+  const r=e.target.closest('.tlitem')||c.querySelector('.tlitem');
+  if(r){litTouch(r.dataset.id);litPaint()}
+},{capture:true});
+/* A run of empty hours folded into one line ("Add between 01:00 and 06:00"), so the night
    and the long afternoon do not take a screen each. Tapped, it opens. */
 let FOPEN={};
 function hourGap(a,b,win){
   const k=win?win.kind:'';
-  return'<div class="tlr gap'+(k?' k-'+k:'')+'"><div class="tlt"><span class="num">'+esc(hourLabel(a))+'</span></div>'+
+  return'<div class="tlr gap'+(k?' k-'+k:'')+(a===0||k==='off'?' night':'')+'" data-a="'+a+'" data-b="'+b+'"><div class="tlt"><span class="num">'+esc(hourLabel(a))+'</span></div>'+
     '<div class="tlrail"><i></i></div><div class="tlb"><button class="tlfold" type="button" onclick="foldOpen('+a+','+b+')">'+
-    '<span class="num">'+esc(hourLabel(a))+' – '+esc(hourLabel(b+1>23?0:b+1))+'</span>'+icon('down',14)+'</button></div></div>';
+    icon('plus',14)+'<span class="num">'+esc(t('food.addBetween',{from:hourLabel(a),to:hourLabel(b+1>23?0:b+1)}))+'</span>'+icon('down',14)+'</button></div></div>';
 }
 /* A tap on a folded run opens every hour in it, so the whole stretch can be
    scrolled through and an hour in the middle tapped. Opening only the first
@@ -1077,16 +1233,18 @@ function hourLabel(i){
 const foodView=()=>ST.food.view==='meals'?'meals':'hours';
 function setFoodView(v){ST.food.view=v==='meals'?'meals':'hours';save();render()}
 function dayItems(d){
-  const tot=dayTotals(d), view=foodView();
-  let h='<div class="spread" style="margin-top:18px"><div class="sectitle" style="margin:0">'+esc(t('food.diary'))+'</div>'+
-    '<span class="tiny dim num">'+esc(t('food.kcalN',{n:tot.kcal}))+'</span></div>'+
-    '<div class="seg fdview" role="group" aria-label="'+esc(t('food.viewLabel'))+'">'+
+  const tot=dayTotals(d), view=foodView(), f=hourBlocks(d);
+  litDraw(d,f);
+  let h='<div class="spread dvhead"><div class="sectitle">'+esc(t('food.diary'))+'</div>'+
+    '<span class="num">'+esc(t('food.kcalN',{n:tot.kcal}))+'</span></div>';
+  const sw='<div class="seg fdview" role="group" aria-label="'+esc(t('food.viewLabel'))+'">'+
       '<button type="button" aria-pressed="'+(view==='hours')+'" onclick="setFoodView(\'hours\')">'+esc(t('food.viewHours'))+'</button>'+
       '<button type="button" aria-pressed="'+(view==='meals')+'" onclick="setFoodView(\'meals\')">'+esc(t('food.viewMeals'))+'</button></div>';
   /* The windows, when the person has asked for them (hours only: they are
      colours on the hours). Otherwise, until the person has told the app
      their hours (or said not now), the diary asks for them right above. */
   const win=view==='hours'&&(typeof mwOn==='function'&&mwOn())?mealWindows({}):null;
+  h+=win?'<div class="fdrow">'+sw+'<div class="fdkey">'+mealKeyBtn()+'</div></div>':sw;
   if(!win&&typeof mwState==='function'&&!mwState().set&&!mwState().later&&d===today())
     h+='<div class="mwhint">'+icon('clock',20)+'<div class="grow"><b>'+esc(t('food.mwHint'))+'</b>'+
       '<span class="tiny">'+esc(t('food.mwHintBody'))+'</span>'+
@@ -1099,26 +1257,13 @@ function dayItems(d){
     h+='<div class="fmeals" id="meals">'+full.map(mealCard).join('')+'</div>';
     h+=mealPills(empty);
   }else{
-    const f=hourFood(d);
-    /* Quick add by meal (Ivan, 10 Dec: the Breakfast / Lunch / Dinner / Snack buttons
-       come back): every meal of the day, at its time, and a new one — one
-       strip, with the colour key at its head when the windows are on. */
-    h+=mealStrip(dayMeals(d),win);
-    /* Each hour with food says which meal it begins, once: the first hour of
-       a meal carries its name, the next hours of the same meal do not. */
-    const meals=foodMeals(d);
-    let lastMeal=null;
-    /* The meal's sum sits on that line too (Ivan: "сума прийому — на рядку
-       години"): what all its hours come to. */
-    const groups=dayMeals(d);
-    const mealAt=function(items){
-      if(!items.length)return null;
-      const id=mealOfEntry(items[0],meals); if(id===lastMeal)return null;
-      lastMeal=id; const g=groups.find(function(x){return x.id===id});
-      return g?{name:mealName(g),tot:t('food.mealTot',{kcal:fmtNum(fnum(g.tot.kcal)),p:fmtNum(fnum(g.tot.p))})}:null;
-    };
-    h+='<div class="tl">';
-    if(f.none.length)h+=hourRow(t('food.noTime'),f.none,null,null,false);
+    /* Which foods stand where, and which row names its meal and its sum: hourBlocks, over the same meals By meal
+       shows, so a row and its meal can never disagree. Two meals at one hour are two rows. */
+    const rows=function(i,now){const l=f.by[i]||[{items:[]}], at=now?nowPos(i,1,l.length):null;return l.map(function(b,k){
+      return hourRow(hourLabel(i),b.items,i,win?win[i]:null,at&&at.k===k?at.pc:null,b.head?{name:mealName(b.meal),
+        tot:t('food.mealTot',{kcal:fmtNum(fnum(b.meal.tot.kcal)),p:fmtNum(fnum(b.meal.tot.p))})}:null,b.mid)}).join('')};
+    h+='<div class="tl" data-day="'+d+'">';
+    if(f.none.length)h+=hourRow(t('food.noTime'),f.none,null,null,null);
     /* Empty hours fold into runs of three or more — never over the current
        hour, and not once opened. */
     const nowH=d===today()?new Date().getHours():-1;
@@ -1130,7 +1275,7 @@ function dayItems(d){
       while(j+1<24&&!(f.by[j+1]||[]).length&&j+1!==nowH&&!FOPEN[j+1])j++;
         if(j-i>=2){h+=hourGap(i,j,win?win[i]:null);i=j+1;continue}
       }
-      h+=hourRow(hourLabel(i),f.by[i]||[],i,win?win[i]:null,i===nowH,mealAt(f.by[i]||[]));
+      h+=rows(i,i===nowH);
       i++;
     }
     h+='</div>';
@@ -2203,8 +2348,8 @@ function pfDelDish(){
 }
 /* "Save as a dish" under an hour of the diary: what was eaten then, with
    its weights, becomes a new dish to name. */
-function dishFromHour(d,hour){
-  const items=dayFood(d).filter(function(e){return Math.floor((e.t||0)/60)===hour});
+function dishFromHour(d,hour,mid){
+  const b=(hourBlocks(d).by[hour]||[]).find(function(x){return mid==null||x.mid===mid}), items=b?b.items:[];
   if(!items.length)return;
   RC={key:null,id:null,name:'',w:'',s:'1',dirty:true,
     items:items.map(function(e){return rcItem(e,e.g)})};
