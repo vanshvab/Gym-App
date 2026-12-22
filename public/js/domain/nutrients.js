@@ -210,7 +210,7 @@ const CAF_TYPICAL=[
 ];
 /* Never a typical figure: decaf, herbal and fruit "teas", iced tea of
    unknown strength, and foods that are flavoured with coffee or cola. */
-const CAF_NOT=/decaf|koffeinfri|caffeine[- ]free|без кофеїну|без кофеина|herbal|\burte|rooibos|ройбуш|ромашк|чебрец|м.ят|mint|fruit tea|фруктов|каркаде|hibiscus|іван-чай|иван-чай|ice ?tea|iced tea|\biste\b|холодний чай|cake|kake|торт|тістеч|ice ?cream|iskrem|морозиво|морозива|мороже|yog|йогурт|candy|цукер|конфет|choc|шокол|sjokolade|biscuit|cookie|kjeks|печиво|печива|pudding|пудинг|протеїн|protein|marinade|соус|sauce|сироп|syrup|beans|зерн|ground|мелен/;
+const CAF_NOT=/decaf|koffeinfri|caffeine[- ]free|без кофеїну|без кофеина|herbal|трав.?ян|\burte|rooibos|ройбуш|ромашк|чебрец|м.ят|mint|fruit tea|фруктов|каркаде|hibiscus|іван-чай|иван-чай|ice ?tea|iced tea|\biste\b|холодний чай|cake|kake|торт|тістеч|ice ?cream|iskrem|морозиво|морозива|мороже|yog|йогурт|candy|цукер|конфет|choc|шокол|sjokolade|biscuit|cookie|kjeks|печиво|печива|pudding|пудинг|протеїн|protein|marinade|соус|sauce|сироп|syrup|beans|зерн|ground|мелен/;
 const cafText=s=>String(s==null?'':s).toLowerCase().replace(/[«»"“”„()\[\],.;:!?%/+*]+/g,' ').replace(/\s+/g,' ').trim();
 /* The base food an entry is, by its id when it carries one, else by its name
    in any of the base list's languages. */

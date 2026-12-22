@@ -117,6 +117,8 @@ const SCREENS=[
    became a screen of its own (the portion, the phase, a new exercise) left
    this list for LANG_SCREENS. */
 const SHEETS=[
+  /* the order of the basic foods' groups (ui/basic-foods.js), one moved, so the way back to the usual order is there */
+  ['basic foods order', "basicOrderSet(['veg'].concat(basicOrder().filter(k=>k!=='veg')));bzOrderSheet"],
   ['activity',       'actSheet'],
   ['sign in',        'authSheet'],
   ['check-in',       'checkInSheet'],

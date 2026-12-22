@@ -225,3 +225,11 @@
 169146|Beets, cooked, boiled, drained|44,1.68,9.96,0.18,7.96,,2,0.028,77|2.78,8.37,3.84|0.5;cup slices;85~2;beets (2" dia, sphere);100
 172796|Rolls, hamburger or hotdog, plain|279,9.77,50.12,3.91,7.28,,1.8,0.842,494|4,8.8,4.1|1;roll 1 serving;44~1;oz;28.35
 169214|Corn, sweet, yellow, canned, whole kernel, drained solids|67,2.29,14.34,1.22,4.44,,2,0.245,205|2.44,8.37,3.57|1;cup;164~1;can (12 oz) yields;211~1;can (303 x 406);298
+# Four rows added 22 Dec 2026 from the release before it, SR28 (Sept 2015), of the same database: ABBREV.txt and FOOD_DES.txt
+# as carried by the npm package fda-nutrient-database (NDB 01289, 09218, 14381, 14121). fdc.nal.usda.gov was not reachable. Of the 190
+# rows above that SR28 also has, 173 are the same to the digit; these four are not compared with April 2018 yet. Their fdcIds
+# with the cup of kefir and the medium mandarin (2-1/2" across) come from public mirrors of FoodData Central.
+170904|Kefir, lowfat, plain, LIFEWAY|41,3.79,4.48,0.93,4.61,,0,0.658,40||1;cup;243
+169105|Tangerines, (mandarin oranges), raw|53,0.81,13.34,0.31,10.58,,1.8,0.039,2|3.36,8.37,3.6|1;cup, sections;195~1;medium (2-1/2" dia);88~1;small (2-1/4" dia);76
+173232|Beverages, tea, herb, other than chamomile, brewed|1,0,0.2,0,0,,0,0.002,1|2.44,8.37,3.57|1;fl oz;29.6
+174842|Beverages, carbonated, club soda|0,0,0,0,0,,0,0,21|3.36,8.37,3.87|1;fl oz;29.6

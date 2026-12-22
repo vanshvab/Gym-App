@@ -141,6 +141,25 @@ const ALL=['ydays','yvol','ylift','yrec','ymus','yhour','ysport','ynum','yme','y
     ok(n[0]>.02,'violet in the hours '+n[0]);ok(n[1]>30,'the lit muscle of the record: '+n[1]+' px');
   });
 
+  await t('the sculpted figure stands on the muscles and the records, his and hers, dark and light, and in the pictures sent; no old drawing',async()=>{
+    /* The old drawing is flat paint: a body in a handful of colours. The figure is a photo-like relief: thousands. */
+    const shades=(k,x,y,w,h)=>ev(async a=>{const [k,x,y,w,h]=a,R=recapYear('2026'),cv=await recapYShot(R,R.screens.indexOf(k)),z=cv.width/360,d=cv.getContext('2d').getImageData(x*z,y*z,w*z,h*z).data,c={};
+      let v=0;for(let i=0;i<d.length;i+=4){c[d[i]>>2<<12|d[i+1]>>2<<6|d[i+2]>>2]=1;if(d[i+2]-d[i+1]>60)v++}return[Object.keys(c).length,v]},[k,x,y,w,h]);
+    for(const sex of ['m','f'])for(const theme of ['dark','light']){
+      await ev(a=>{ST.profile.sex=a[0];ST.settings.theme=a[1];applyTheme()},[sex,theme]);const who=(sex==='m'?'man':'woman')+'-'+theme;
+      await show('ymus');await pg.waitForFunction(()=>!document.querySelector('.rc-body [data-bpl]'));
+      is(await ev(()=>[...document.querySelectorAll('.rc-body svg')].map(e=>e.getAttribute('class')+' '+(e.querySelector('rect').getAttribute('fill').match(/(wo)?man-(dark|light)/)||[])[0])),['bplmap '+who,'bplmap '+who],who);
+      await show('yrec');await pg.waitForFunction(()=>!document.querySelector('.rc-recs [data-bpl]'));
+      is(await ev(()=>[document.querySelectorAll('.rc-r2 .exthumb').length>0,[...document.querySelectorAll('.rc-r2 .exthumb')].every(e=>e.querySelector('.bpl-t')&&!e.querySelector('svg'))]),[true,true],who+' records');
+      const b=await shades('ymus',60,215,240,225), r=await shades('yrec',28,280,44,300);
+      ok(b[0]>600&&b[1]>500,'the picture of the muscles, '+who+': '+b);ok(r[0]>250&&r[1]>30,'the picture of the records, '+who+': '+r);
+    }
+    const old=await ev(()=>{BODY_PLACES.recap=0;return 1})&&await shades('ymus',60,215,240,225);await ev(()=>{BODY_PLACES.recap=1;ST.profile.sex='m';ST.settings.theme='dark';applyTheme()});
+    ok(old[0]<500,'the measure tells the old drawing apart: '+old);
+    /* made ahead while the file was still on its way: not kept once it has come */
+    is(await ev(()=>{const f=Object.assign({},BPL_FILE);Object.keys(BPL_FILE).forEach(k=>{BPL_FILE[k]=1});const N={R:recapYear('2026'),html:[]},i=N.R.screens.indexOf('ymus');viewSet('recap.look','body');const a=recapHtml(N,i).indexOf('bplmap');Object.assign(BPL_FILE,f);return[a<0,recapHtml(N,i).indexOf('bplmap')>0]}),[true,true],'the drawing stayed after the figure had come');
+  });
+
   await t('the days light up for one sport in its own menu colour, the choice stays, and the days of two sports are told',async()=>{
     await show('ydays');
     /* gym 24, run 3, bike, swim and yoga 1 each: the counts by hand (the note at the top) */
