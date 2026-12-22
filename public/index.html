@@ -158,7 +158,7 @@
    html[data-area] (ui/tabs.js, the tab's `area`), and is the only token a rule reads.
    Where it is used, and nowhere else: the live tab, the area's icons, its primary chart series and its key ring or
    progress (--hi inside the four areas), water (--wdf), the volume band (--zone-1/2) and the rest timer (--rest-fg).
-   Never on body text, a surface, the primary button or a state. More and Strategy have none. */
+   Never on body text, a surface, the primary button (but the one that starts a workout: .wkstart) or a state. More and Strategy have none. */
 :root,:root[data-pal="slate"]{--acc-health:#E46E8C; --acc-train:#A98BFF; --acc-food:#90C7DD; --acc-stats:#85A6D7; --acc-more:var(--fg);
   --acc-pill:20%}
 @media (prefers-color-scheme:light){
@@ -1309,6 +1309,10 @@ button.bpslot{font:inherit;padding:0}
 .btn svg{flex:0 0 auto}
 .btn.primary{background:var(--accent);color:var(--accent-ink);font-weight:700}
 .btn.primary:active{background:var(--accent);opacity:.85}
+/* The button that starts the workout, wherever it stands, is the one primary button with a hue (Ivan, 22 Dec: «кнопку
+   Start можна було б зробити там фіолетовою… бо вона біла, вона зливається»). Its text is --accent-ink, dark on the dark
+   theme's violet (7.46) and white on the light theme's (6.06); Sport 7.19 / 7.73. In Classic the hue is --fg: as before. */
+.btn.primary.wkstart,.btn.primary.wkstart:active{background:var(--acc-train);color:var(--accent-ink)}
 .btn.primary.block{min-height:54px;border-radius:16px;font-size:var(--fs-lg)}
 .btn.ghost{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line-strong)}
 .btn.danger{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
