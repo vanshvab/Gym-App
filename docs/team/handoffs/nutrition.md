@@ -2,12 +2,20 @@
 
 Written 14 Dec, 19:30. A2 has stopped and the work moves to Claude Code. A fresh session for this zone starts here.
 
-## 22 Dec — Fill the rest of the day: imported totals are not foods; the next version waits for Ivan
+## 22 Dec — Fill the rest of the day: planned by meals, inside Add food; imported totals are not foods
 
 - **Shipped:** an imported entry that names no food (`foodNameless`, a day's total) is skipped by `dfillScan`: never
   suggested, not counted as a logged day. The Barcode button beside Label in Add food (#344).
-- **Prepared, not shipped:** branch `claude/day-fill-meals` (local to the coordinator's machine): the plan made meal by
-  meal (S220–S222) and the block folded inside Add food from five hours before the last meal (S223). Ivan looks first.
+- **Fill the rest of the day by meals, inside Add food** (Ivan, 22 Dec, of the pictures: variant B, «Давай бі»):
+  - each meal ahead has its share of what is left and goes at most 30 % over it; lunch and dinner carry a protein food
+    (borrowed when they have none); fruit alone is never a main meal; fruit and ready dishes never exceed the usual
+    portion; a partial day names the meal that falls short (S220–S222). In a partial day the person's own amounts and
+    swaps count too: before, the wheel opened there and changed nothing;
+  - the block stands between Favourites and My dishes, folded (`fill.open`), from five hours before the day's last meal
+    (S223); hidden at its foot or in its (i), back in Food › Edit screen;
+  - old against new on 257 diaries: a fruit-only main meal 76 → 0, a portion of fruit or a ready dish over the usual one
+    141 → 0, whole plans 220 → 219, none 5 → 4; at 16:00 whole plans 61 → 114, none 93 → 33;
+  - open: the numbers are our own convention (level D); protein per meal in the literature is not checked.
 
 ## 21 Dec — Fill the rest of the day v4: favourites, an adaptive span, the card can be hidden
 

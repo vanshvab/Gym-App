@@ -106,7 +106,8 @@ const SCREEN_OF={
   'nd-slog':'slog',
   'nd-smhist':'smhist','nd-smode-search':'search',
   /* Fill the rest of the day (Ivan, 21 Dec, v3; ui/day-fill.js): the card, its wheel and Finish the pack, a row's sheet, How I pick */
-  'food-fill':'viewFood','food-fill-wheel':'viewFood','food-fill-pack':'viewFood','sheet:fill row':'dfillRowSheet','sheet:fill info':'dfillInfo',
+  'food-diary-full':'viewFood','food-fill':'search','food-fill-wheel':'search','food-fill-pack':'search',   // inside Add food since 22 Dec
+  'sheet:fill row':'dfillRowSheet','sheet:fill info':'dfillInfo',
   /* Peak for a record (Ivan, 21 Dec): the test day under way is the test day's route */
   peakTestOn:'peakTest', peakTestHard:'peakTest',
   /* Priority muscles (Ivan, 22 Dec, variant 1): the same screen with three muscles ticked */
@@ -149,7 +150,7 @@ function readIA(text){
 
 /* The search lives where it was opened from (ia.md § 8): the food search
    from the diary, the exercise picker from the gym. */
-const OPENED_FROM={foodSearch:{tab:'food',mode:'log'},pick:{tab:'train',mode:'gym'},'search-exercises':{tab:'train',mode:'gym'},
+const OPENED_FROM={foodSearch:{tab:'food',mode:'log'},'food-fill':{tab:'food',mode:'log'},'food-fill-wheel':{tab:'food',mode:'log'},'food-fill-pack':{tab:'food',mode:'log'},pick:{tab:'train',mode:'gym'},'search-exercises':{tab:'train',mode:'gym'},
   'search-country':{tab:'me',mode:null},'search-city':{tab:'me',mode:null},   // the Location screen's searches (Інше → Налаштування → Профіль)
   /* a mode of a tab page in the new design: the page is the tab's, the mode the one it was drawn in */
   'nd-sport-gym':{tab:'train',mode:'gym'},'nd-sport-bike':{tab:'train',mode:'bike'},'nd-sport-run':{tab:'train',mode:'run'},
