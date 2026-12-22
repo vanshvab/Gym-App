@@ -165,6 +165,7 @@ strings('food',{
   mealMenu:       ['{meal}: more', '{meal}: більше'],
   mealTot:        ['{kcal} kcal · P {p} g', '{kcal} ккал · Б {p} г'],
   entryMeal:      ['Meal', 'Прийом'],
+  srcMvt:         ['Basic food · Matvaretabellen 2026, Mattilsynet', 'Базовий продукт · Matvaretabellen 2026, Mattilsynet'],
   rcSrc:          ['My dish', 'Моя страва'],
   myDishes:       ['My dishes', 'Мої страви'],
   myDishesNew:    ['My dishes, make the first one', 'Мої страви, створити першу'],
