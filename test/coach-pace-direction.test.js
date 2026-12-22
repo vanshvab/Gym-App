@@ -87,7 +87,7 @@ t('a bulk with the weight falling 1.39 kg a week is not called "not rising", and
     is(r.notes.length,1,lang+' pace notes: '+r.notes.map(x=>x.code).join());
     const n=r.notes[0];
     is(n.code,'bulkdown',lang);
-    is(n.t,lang==='en'?'Weight is falling on a bulk':'На масі вага падає',lang+' title');
+    is(n.t,lang==='en'?'Weight is falling on a bulk':'На масонаборі вага падає',lang+' title');
     ok(n.s.indexOf(r.text)===0,lang+' line: '+n.s);
     ok(!/not rising|flat|не зростає|рівний|стоїть/i.test(n.t+' '+n.p),lang+' still says flat: '+n.t+' / '+n.p);
     ok(lang==='en'?/falling/.test(n.p):/падає/.test(n.p),lang+' sheet: '+n.p);

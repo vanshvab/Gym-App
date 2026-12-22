@@ -248,7 +248,7 @@ function phaseBody(){
     const badge=p.rec&&p.id!=='rec'?'<span class="pill ok" style="min-height:24px;padding:0 9px;font-size:11px">'+esc(t('food.phRec'))+'</span>':'';
     h+='<button class="choice" role="radio" aria-checked="'+on+'" onclick="phasePick(\''+p.id+'\')">'+
       '<span class="dot"></span><span class="grow">'+
-      '<span class="spread"><b>'+esc(p.n)+'</b>'+badge+'</span>'+
+      '<span class="spread phhd"><b>'+esc(p.n)+'</b>'+badge+'</span>'+
       (kg?'<span class="num" style="display:block;font-weight:600;margin-top:4px">'+kg+'</span>':'')+
       '<span class="tiny dim num" style="display:block;margin-top:2px">'+ratePct(PH.kind,p)+'</span>'+
       (on?'<span class="tiny muted" style="display:block;margin-top:8px">'+esc(p.cost)+'</span>':'')+

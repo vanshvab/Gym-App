@@ -15,7 +15,7 @@
    anyone who has a plan or a workout. onboard().at is the screen the person is on, so closing the app loses nothing;
    what is chosen on the first screen is a view choice (viewOf) until Start writes the plan. Texts: strings/start.js. */
 /* Keys built from an id (obnT): written out, so the strings test sees each one used. */
-const FS_DYN=['start.pl_gym','start.pl_home','start.pl_yard','start.pls_gym','start.pls_home','start.pls_yard','start.n_fb3','start.n_ul4','start.n_ppl6','start.n_bro5','start.n_db4','start.n_bw3','start.n_yard3','start.n_yard4','start.sp3','start.sp4','start.sp5','start.sp6','start.g_muscle','start.g_lose','start.g_recomp','start.g_strong','start.g_health','start.q_muscle','start.q_lose','start.q_recomp','start.q_strong','start.q_health','start.p_big','start.p_small','start.p_garage','start.p_home','start.p_street','start.gs_recomp','start.gs_muscle','start.gs_lose',];
+const FS_DYN=['start.pl_gym','start.pl_home','start.pl_yard','start.pls_gym','start.pls_home','start.pls_yard','start.n_fb3','start.n_ul4','start.n_ppl6','start.n_bro5','start.n_db4','start.n_bw3','start.n_yard3','start.n_yard4','start.sp3','start.sp4','start.sp5','start.sp6','start.g_strong','start.g_health','start.q_muscle','start.q_lose','start.q_recomp','start.q_strong','start.q_health','start.p_big','start.p_small','start.p_garage','start.p_home','start.p_street','start.gs_recomp','start.gs_muscle','start.gs_lose',];
 /* The words of a counted string, for a number that is drawn on its own, large. */
 const fsUnit=(k,n)=>t(k,{n}).replace(String(n),'').trim();
 const FS_ASKS=['goal','days','place'];
@@ -145,7 +145,7 @@ function fsAsk(at){
   const L=FS_ASKS, i=L.indexOf(at), a=fsA(); let title,sub,body;
   if(at==='goal'){
     title=t('start.qGoal');sub=t('start.qGoalSub');
-    body='<div class="fs-grid">'+FS_GOALS.map(g=>'<button type="button" class="fs-way '+g[2]+'" aria-pressed="'+(a.goal===g[0])+'" onclick="fsAns(\'goal\',\''+g[0]+'\')"><span class="fs-wic">'+icon(g[1],22)+'</span><span class="fs-wt"><b>'+esc(obnT('start.g_'+g[0]))+'</b><small>'+esc(obnT('start.q_'+g[0]))+'</small></span></button>').join('')+'</div>';
+    body='<div class="fs-grid">'+FS_GOALS.map(g=>'<button type="button" class="fs-way '+g[2]+'" aria-pressed="'+(a.goal===g[0])+'" onclick="fsAns(\'goal\',\''+g[0]+'\')"><span class="fs-wic">'+icon(g[1],22)+'</span><span class="fs-wt"><b>'+esc(fsGoalName(g[0]))+'</b><small>'+esc(obnT('start.q_'+g[0]))+'</small></span></button>').join('')+'</div>';
   }else if(at==='days'){
     const adv=fsAdv();title=t('start.qDays');sub=t('start.qDaysSub');
     body='<div class="fs-list">'+[2,3,4,5,6].map(n=>'<button type="button" class="fs-row'+(n===adv?' adv':'')+'" aria-pressed="'+!!(a.n&&a.n.strength===n)+'" onclick="fsAns(\'days\','+n+')"><b class="fs-num">'+n+'</b><span class="fs-rt"><span>'+esc(obnT('start.n_'+fsProgOf(n)))+(n===adv?'<em>'+esc(t('start.advised'))+'</em>':'')+'</span>'+
@@ -202,11 +202,13 @@ function fsInfo(k){const n=fsRun(fsCur()).weeks;
    img/goal/. Recomposition and maintenance are one goal here (Ivan, 22 Dec: «Рекомпозиція / Підтримка»): the same
    calories, and it picks the recomposition. The separate "keep" goal stays where it is asked today. No sex stated: his. */
 const FS_FOOD=[['muscle','bulk'],['lose','cut'],['recomp','maintain']];
+/* A goal that is a food phase carries the phase's own name (DIET_KIND_N), so Strategy says the same words. */
+const fsGoalName=g=>{const f=FS_FOOD.find(x=>x[0]===g);return f?DIET_KIND_N[f[1]]:obnT('start.g_'+g)};
 const fsGoalPic=g=>'<img class="fs-gi'+(g==='muscle'&&SEX()==='f'?' side':'')+'" src="img/goal/'+g+'-'+(SEX()==='f'?'f':'m')+'.webp" alt="" height="705">';
 function fsFood(){
   const a=ST.profile.aim;
   return'<div class="obn fs fs-q">'+fsBar('tune',2,2)+'<h1 class="fs-h1">'+esc(t('start.fT'))+'</h1><p class="fs-sub">'+esc(t('start.fS'))+'</p>'+
-    '<div class="fs-goals">'+FS_FOOD.map(g=>'<button type="button" class="fs-goal g-'+g[0]+'" aria-pressed="'+(a===g[0])+'" onclick="fsGoal(\''+g[0]+'\')">'+fsGoalPic(g[0])+'<span class="fs-wt"><b>'+esc(obnT('start.g_'+g[0]))+'</b><small>'+esc(obnT('start.gs_'+g[0]))+'</small></span></button>').join('')+'</div>'+
+    '<div class="fs-goals">'+FS_FOOD.map(g=>'<button type="button" class="fs-goal g-'+g[0]+'" aria-pressed="'+(a===g[0])+'" onclick="fsGoal(\''+g[0]+'\')">'+fsGoalPic(g[0])+'<span class="fs-wt"><b>'+esc(fsGoalName(g[0]))+'</b><small>'+esc(obnT('start.gs_'+g[0]))+'</small></span></button>').join('')+'</div>'+
     '<div class="fs-foot"><button type="button" class="k-btn ghost" id="fslater" onclick="fsBegin()">'+esc(t('start.fLater'))+'</button></div></div>';
 }
 function fsGoal(g){ST.profile.aim=g;save();obnGo('foodbody')}

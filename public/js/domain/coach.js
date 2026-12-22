@@ -257,7 +257,7 @@ function coach(){
       else if(!ok)say({k:'warn',code:'cutfast',t:t('coach.cutfastT'),s:line,p:t('coach.cutfastP',band)});
       else say({k:'ok',code:'cutok',t:t('coach.cutokT'),s:line,p:t('coach.cutokP',band)});
       }
-    } else if(!nc.some(x=>x.t==='Маса без профіциту')||bp.pct>=0.1){
+    } else if(!nc.some(x=>x.code==='bulkFlat')||bp.pct>=0.1){
       if(!ok&&pc.status!=='fast'&&dir<0)say({k:'warn',code:'bulkdown',t:t('coach.bulkdownT'),s:line,p:t('coach.bulkdownP',band)});
       /* Rising, but slower than the band: not "not rising", not flat. */
       else if(!ok&&pc.status!=='fast'&&dir>0)say({k:'warn',code:'bulkunder',t:t('coach.bulkunderT'),s:line,p:t('coach.bulkunderP',band)});
