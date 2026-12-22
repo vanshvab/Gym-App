@@ -17,8 +17,8 @@ Mockups: `overhuman-reports/bike-2026-12-22/index.html` (outside the repo).
 - **Де краще за TrainingPeaks:** зал і вело в одному календарі; поїздка впливає на пораду щодо ніг у залі; кожна порада
   показує, з яких чисел вона взялась; працює без датчика потужності й без годинника; поріг ніколи не змінюється без
   твого «так».
-- **Потрібні твої рішення** (розділ 5): вигляд екранів, файли для Zwift, два виправлення розрахунків, де зберігати
-  посекундний запис, чи є в тебе датчик потужності.
+- **Потрібні твої рішення** (розділ 5): вигляд екранів, два виправлення розрахунків, де зберігати посекундний запис.
+- Годинники, браслети, датчики й інші програми: окремий файл `devices.md`.
 - Від тебе також залежать заявки на офіційний доступ: Garmin Training API, Zwift, Wahoo.
 
 ## 1. TrainingPeaks against us
@@ -128,7 +128,7 @@ and shows in the same card as the app's own. Lap numbers are stable, so a note c
 - The file is a copy: a workout changed later says "the file is from an older version", and offers it again. A done ride comes
   back the usual way and is matched to the plan by day; the file makes no second entry.
 - **To check before writing the instruction:** the folder on Windows. Zwift's help names `Documents/Zwift/Workouts/<id>`, while
-  2026 [forum threads](https://forums.zwift.com/t/help-custom-workout-import/669686) say it moved to `%LocalAppData%\\Zwift`;
+  2026 [forum threads](https://forums.zwift.com/t/help-custom-workout-import/669686) say it moved to `%LocalAppData%\Zwift`;
   on Mac the [help page](https://support.zwift.com/en_us/custom-workouts-ryGOTVEPs) still names Documents. `architecture.md` 6.5a has the old path only.
 - Tests: T54 (every template reads back the same); a workout with a pulse step is refused with the reason; opening in the real
   Zwift is a check by a person.
@@ -167,8 +167,8 @@ One PR per line. New files get an `owners.md` row first; strings go through 🌐
 | 7 | Builder and "My workouts"; ramp step, effort target | endurance: `workout-build.js`; sport: `ui/screen-build.js` | draft survives reload; steps read back the same; Garmin steps for ramp and effort |
 | 8 | Ride files: .FIT, then .TCX and .GPX; laps, bests, histogram; trace in the device store; P3 | import: `fit.js`, `ride-file.js`, `data/garmin.js`; endurance: `endur-records.js` | real files only; bests by an independent slow search; duplicate of a Garmin ride; state size |
 | 9 | Trace, intervals and best efforts on the ride screen | sport: `ui/screen-act.js` | pauses; missing power; no trace on this device |
-| 10 | Race and projection: `loadForecast`, taper offer | endurance: `train-load.js`, `events.js`; sport: `ui/screen-events.js` | empty plan gives plain decay; projection equals `loadState` once the days pass |
-| 11 | Power curve | sport: `ui/screen-records.js` | e-bike left out; period borders |
+| 10 | Power curve | sport: `ui/screen-records.js` | e-bike left out; period borders |
+| 11 | Race and projection: `loadForecast`, taper offer | endurance: `train-load.js`, `events.js`; sport: `ui/screen-events.js` | empty plan gives plain decay; projection equals `loadState` once the days pass |
 | 12 | Garmin Training API for bike; .ZWO, .FIT, .ERG (2.7) | import: `garmin-workout.js`, `workout-file.js`; tech: `worker/garmin.js` | file of every template reads back; second send does not duplicate |
 | 13 | Gear | sport: `ui/screen-gear.js`; endurance: `gear.js` | distance is a selector over activities, never a stored sum |
 
@@ -183,7 +183,7 @@ pauses as fixtures. PRs 1, 3 and 6 also need an independent look by 🔍 before 
 | B | Workout files for Zwift and others | **Yes** (Ivan, 22 Dec: «давай додамо»), replacing his no of 11 Dec (`queue.md`). How: 2.7 |
 | C | P1 and P2, two corrections of calculations | Yes to both. Without P1 a perfect hard workout reads "Over plan" |
 | D | The second-by-second trace: this phone only, or the account too | Phone only at first; summaries, laps and bests sync |
-| E | Is there, or will there be, a power meter or smart trainer? | If not, PR 11 moves to the end and heart rate leads the builder |
+| E | Is there, or will there be, a power meter or smart trainer? | **Answered** (Ivan, 22 Dec): «професійні атлети мають все, деякі люди без. маємо бути готові до всього». Both are full paths: `devices.md` 3. The power curve follows ride files |
 
 **Only Ivan can do:** the applications to Garmin (Training API), Zwift and Wahoo. Garmin's
 [programme page](https://developer.garmin.com/gc-developer-program/enterprise/training-api/) confirms that it sends
