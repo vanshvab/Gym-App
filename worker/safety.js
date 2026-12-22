@@ -48,7 +48,18 @@
      - One reporter makes at most REPORTS_PER_DAY reports a day and at most
        REPORTS_PER_PERSON_DAY about one person.
 
+   NOT INTERESTED (Ivan, 22 Dec: «Пост ти можеш або приховати, або не показувати
+   і вибрати чому… not interested»). A post a person put away, or a person whose
+   posts they muted, is left out of THEIR feed on every device (feed_hides,
+   feedShownSql). It is not a report: nobody is told, the friendship or the
+   follow stays, and it is undone by the same person at any time.
+
    Routes (all need a session; the router has answered 401 already):
+     GET    /api/feed/hide                       → {posts:[{id,at}], muted:[{handle,at}]} what I put away
+     POST   /api/feed/hide {id}                  → {hidden:true}       a post I can see, not my own
+     DELETE /api/feed/hide {id}                  → {hidden:false}
+     POST   /api/feed/mute {handle}              → {muted:true}        someone whose posts I can see
+     DELETE /api/feed/mute {handle}              → {muted:false}
      GET    /api/blocks                          → {blocked:[{handle,name,at}]}
      POST   /api/blocks    {handle}              → {status:'blocked'}
      DELETE /api/blocks    {handle}              → {status:'none'}
@@ -104,6 +115,10 @@ export async function safetyTables(env) {
       id TEXT PRIMARY KEY, user_id TEXT NOT NULL, action TEXT NOT NULL, reason TEXT NOT NULL,
       kind TEXT, target_id TEXT, content TEXT, created_at INTEGER NOT NULL, until INTEGER, seen_at INTEGER)`),
     e.DB.prepare('CREATE INDEX IF NOT EXISTS idx_mod_actions_user ON mod_actions(user_id, created_at)'),
+    e.DB.prepare(`CREATE TABLE IF NOT EXISTS feed_hides (
+      user_id TEXT NOT NULL, kind TEXT NOT NULL, target_id TEXT NOT NULL, target_user_id TEXT NOT NULL, at INTEGER NOT NULL,
+      PRIMARY KEY (user_id, kind, target_id))`),
+    e.DB.prepare('CREATE INDEX IF NOT EXISTS idx_feed_hides_target ON feed_hides(target_user_id)'),
   ]));
 }
 
@@ -128,6 +143,18 @@ export async function blockBetween(env, a, b) {
 export const notHiddenSql = (kind, idCol, authorCol, p) =>
   `NOT EXISTS (SELECT 1 FROM reports rh WHERE rh.kind = '${kind}' AND rh.target_id = ${idCol} AND rh.reporter_id = ${p})` +
   ` AND (${authorCol} = ${p} OR NOT EXISTS (SELECT 1 FROM mod_holds mh WHERE mh.kind = '${kind}' AND mh.target_id = ${idCol}))`;
+
+/* SQL that is true when the post `idCol` by `authorCol` belongs in the feed of
+   the user bound as `p`: they did not say "not interested", nor mute its author. */
+export const feedShownSql = (idCol, authorCol, p) =>
+  `NOT EXISTS (SELECT 1 FROM feed_hides fh WHERE fh.user_id = ${p} AND ((fh.kind = 'workout' AND fh.target_id = ${idCol}) OR (fh.kind = 'user' AND fh.target_id = ${authorCol})))`;
+/* The nicknames of the people this user muted. */
+export async function mutedHandles(env, userId) {
+  const { results } = await env.DB.prepare(
+    "SELECT u.handle, h.at FROM feed_hides h JOIN users u ON u.id = h.target_id WHERE h.user_id = ?1 AND h.kind = 'user' ORDER BY h.at DESC LIMIT 500"
+  ).bind(userId).all();
+  return results || [];
+}
 
 /* A suspension in force or a ban, as SQL over mod_actions row `x`. */
 const inForce = `(x.action = 'ban' OR (x.action = 'suspend' AND x.until > CAST(strftime('%s','now') AS INTEGER) * 1000))`;
@@ -171,11 +198,13 @@ const clip = s => String(s == null ? '' : s).slice(0, CONTENT_MAX);
 /* The route, or null when the path is not this module's.
    dep.areFriends(env, a, b), dep.ownerAlert(env, key, subject, text). */
 export async function safetyRoute(env, me, p, method, body, dep) {
-  if (p !== 'blocks' && p !== 'reports' && p !== 'reports/resolve' && p !== 'mod/notice') return null;
+  if (p !== 'blocks' && p !== 'reports' && p !== 'reports/resolve' && p !== 'mod/notice' && p !== 'feed/hide' && p !== 'feed/mute') return null;
   await safetyTables(env);
   body = body || {};
   if (p === 'blocks') return blocksRoute(env, me, method, body);
   if (p === 'mod/notice') return noticeRoute(env, me, method, body);
+  if (p === 'feed/hide') return hideRoute(env, me, method, body, dep);
+  if (p === 'feed/mute') return muteRoute(env, me, method, body, dep);
   if (p === 'reports' && method === 'POST') return reportRoute(env, me, body, dep);
   if (!isOwner(env, me)) return fail('report.owner', 403);
   if (p === 'reports' && method === 'GET') return openReports(env);
@@ -206,6 +235,7 @@ async function blocksRoute(env, me, method, body) {
     env.DB.prepare('INSERT OR IGNORE INTO blocks (user_id, blocked_id, created_at) VALUES (?1, ?2, ?3)').bind(me.id, other.id, Date.now()),
     env.DB.prepare('DELETE FROM friends WHERE (user_id = ?1 AND friend_id = ?2) OR (user_id = ?2 AND friend_id = ?1)').bind(me.id, other.id),
     env.DB.prepare('DELETE FROM follows WHERE (follower_id = ?1 AND followee_id = ?2) OR (follower_id = ?2 AND followee_id = ?1)').bind(me.id, other.id),
+    env.DB.prepare("DELETE FROM feed_hides WHERE kind = 'user' AND ((user_id = ?1 AND target_id = ?2) OR (user_id = ?2 AND target_id = ?1))").bind(me.id, other.id),
     env.DB.prepare('DELETE FROM chat_perms WHERE (asker_id = ?1 AND owner_id = ?2) OR (asker_id = ?2 AND owner_id = ?1)').bind(me.id, other.id),
     env.DB.prepare(`DELETE FROM invite_guests WHERE
         (user_id = ?2 AND invite_id IN (SELECT id FROM invites WHERE host_id = ?1))
@@ -213,6 +243,41 @@ async function blocksRoute(env, me, method, body) {
   ]);
   return json({ status: 'blocked' });
 }
+
+/* ---------- not interested: my own feed, nobody else's ---------- */
+async function hideRoute(env, me, method, body, dep) {
+  if (method === 'GET') {
+    const { results } = await env.DB.prepare(
+      "SELECT target_id, at FROM feed_hides WHERE user_id = ?1 AND kind = 'workout' ORDER BY at DESC LIMIT 500").bind(me.id).all();
+    return json({ posts: (results || []).map(r => ({ id: r.target_id, at: r.at })), muted: await mutedHandles(env, me.id) });
+  }
+  const id = String(body.id == null ? '' : body.id).slice(0, 40);
+  if (method === 'DELETE') {
+    await env.DB.prepare("DELETE FROM feed_hides WHERE user_id = ?1 AND kind = 'workout' AND target_id = ?2").bind(me.id, id).run();
+    return json({ hidden: false });
+  }
+  /* Only what is mine to see: otherwise nobody by that id, the same as the post itself. */
+  const w = id ? await env.DB.prepare('SELECT user_id FROM workouts WHERE id = ?1').bind(id).first() : null;
+  if (!w || (w.user_id !== me.id && !(await seen(env, me.id, w.user_id, dep)))) return fail('feed.gone', 404);
+  if (w.user_id === me.id) return fail('feed.own');
+  await putAway(env, me.id, 'workout', id, w.user_id);
+  return json({ hidden: true });
+}
+async function muteRoute(env, me, method, body, dep) {
+  const h = handleOf(body.handle);
+  const other = h ? await env.DB.prepare('SELECT id FROM users WHERE handle = ?1').bind(h).first() : null;
+  if (method === 'DELETE') {
+    if (other) await env.DB.prepare("DELETE FROM feed_hides WHERE user_id = ?1 AND kind = 'user' AND target_id = ?2").bind(me.id, other.id).run();
+    return json({ muted: false });
+  }
+  if (other && other.id === me.id) return fail('feed.own');
+  if (!other || !(await seen(env, me.id, other.id, dep))) return fail('feed.gone', 404);
+  await putAway(env, me.id, 'user', other.id, other.id);
+  return json({ muted: true });
+}
+const putAway = (env, userId, kind, id, author) => env.DB.prepare(
+  'INSERT OR IGNORE INTO feed_hides (user_id, kind, target_id, target_user_id, at) VALUES (?1, ?2, ?3, ?4, ?5)'
+).bind(userId, kind, id, author, Date.now()).run();
 
 /* ---------- reporting ---------- */
 async function reportRoute(env, me, body, dep) {
@@ -245,7 +310,7 @@ async function reportRoute(env, me, body, dep) {
       `@${me.handle} reported a ${kind} by @${target.handle}.\nReason: ${reason}\n\n` +
       `What was reported:\n${clip(target.content)}\n\nReport ${rid}. ` +
       `Act on it in the app: Friends → Reports (remove, warn, suspend, ban or dismiss). ` +
-      (reason === 'minor' ? 'A child may be at risk: look now, and report to the police if a child is in danger.'
+      (reason === 'selfharm' ? 'Someone may be at risk: look now.' : reason === 'minor' ? 'A child may be at risk: look now, and report to the police if a child is in danger.'
         : urgent ? 'Look now: it is hidden from everyone but its author until you decide.' : 'Apple expects a response within 24 hours.'));
   }
   if (fresh && MOD.modHolds(reason)) await holdNow(env, kind, target, reason, t0);
@@ -396,6 +461,7 @@ async function resolveReport(env, me, body) {
         env.DB.prepare(`DELETE FROM likes WHERE workout_id = ?1 AND ${his}`).bind(r.target_id, u),
         env.DB.prepare(`DELETE FROM comments WHERE workout_id = ?1 AND ${his}`).bind(r.target_id, u),
         env.DB.prepare(`DELETE FROM workout_photos WHERE workout_id = ?1 AND ${his}`).bind(r.target_id, u),
+        env.DB.prepare(`DELETE FROM feed_hides WHERE kind = 'workout' AND target_id = ?1 AND ${his}`).bind(r.target_id, u),
         env.DB.prepare('DELETE FROM workouts WHERE id = ?1 AND user_id = ?2').bind(r.target_id, u));
     }
   }
