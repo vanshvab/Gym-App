@@ -14,11 +14,11 @@
 - Sport's switch shows three sports whole and at most the edge of a fourth (Ivan: «щоб було 3 чи 4 видно, не більше»):
   `uiSeg({fit:true})`, `segFit()` in kit.js finds one padding for all, so the gaps stay even; long names stand on two
   lines. Statistics' switch is not changed: his words were about Sport, ask before moving it there.
+- The triathlon card has the three sports' icons and the gym's twelve weeks (Time, Volume, Sets) are violet: Ivan's yes
+  of 22 Dec to the picture, its own PR. The other gym charts of Statistics keep the area's blue; he has not been asked.
 - One activity's figures are never cut (`test/activity-sheet-fits.test.js`).
 
 Open:
-- Triathlon card with sport icons and the 12-week volume chart in violet: held back, the two blocks are as on main until
-  Ivan sees them (`sport-blocks.jpg`, coordinator). They need new `block-moved` references with his yes.
 - The rule "every sport has one colour" is not in `CLAUDE.md`; it waits for Ivan's own word.
 
 ## State (15 Dec): Trend is T1
