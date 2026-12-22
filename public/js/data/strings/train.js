@@ -276,6 +276,8 @@ strings('exform',{
   secAdd:        ['Add assisting muscles', 'Додати допоміжні мʼязи'],
   secHint:       ['Up to four, optional.', 'До чотирьох, не обовʼязково.'],
   note:          ['Note', 'Нотатка'],
+  notePh:        ['e.g. RPE ceiling 8, do not touch the PR', 'Напр.: стеля RPE 8, не чіпати PR'],
+  noteSave:      ['Save', 'Зберегти'],
   notePlace:     ['Seat height, grip, cues', 'Висота сидіння, хват, підказки'],
   reset:         ['Back to the original', 'Повернути як було'],
   resetQ:        ['Back to the original?', 'Повернути як було?'],

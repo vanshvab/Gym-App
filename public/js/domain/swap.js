@@ -349,7 +349,7 @@ function draftSwap(d,ei,id,how){
     /* Sets already done stay where they were done. The rest go on. */
     if(!left.length)left.push(Object.assign({},en.sets[en.sets.length-1]));
     en.sets=done;
-    const nx={exId:id,src:null,was:en.exId,sets:left.map(fresh),note:'',rest:en.rest,
+    const nx={exId:id,src:null,was:en.exId,sets:left.map(fresh),...exNoteStart(id,''),rest:en.rest,
       hint:sg?sg.why:null,ss:en.ss||null,tgt:tgt};
     if(en.rec)nx.rec=en.rec;
     d.entries.splice(ei+1,0,nx);
@@ -359,6 +359,7 @@ function draftSwap(d,ei,id,how){
      Written as a value, never deleted: a missing field cannot travel. */
   if(how==='wrong')en.was=en.was&&en.was!==id?en.was:null;
   else{const orig=en.was||en.exId; en.was=orig===id?null:orig}
+  exNoteSwap(en,id,how==='wrong');
   en.exId=id; en.hint=sg?sg.why:null; en.tgt=tgt;
   /* the plan's finisher: back with the plan's own movement, gone on a multi-joint one (session.js) */
   const sl=en.src!=null&&m&&m.days&&m.days[d.dayIdx]&&m.days[d.dayIdx].slots[en.src];
