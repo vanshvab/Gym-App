@@ -59,6 +59,7 @@
 const fs=require('fs'),path=require('path');
 const {boot}=require('./probe.js');
 const DFILL=require('./day-fill-seed.js');
+const {AN_LINT}=require('./food-an-seed.js');
 const BASE=path.join(__dirname,'layout-lint.baseline.json');
 const REPORT=process.argv.includes('--report'), REBASE=process.argv.includes('--rebaseline'), PRUNE=process.argv.includes('--prune');
 
@@ -219,6 +220,7 @@ const SCREENS=[
   {id:'weekAn',    go:WA_SEED+"TAB='food';NAV=[{screen:'strategy'},{screen:'weekAn',params:{why:true}}]"},
   {id:'strategyWeek', root:'#st_week', go:WA_SEED+"NAV=[{screen:'strategy'}]"},
   {id:'strategy',  go:WA_UNDO+"NAV=[{screen:'strategy'}]"},
+  ...AN_LINT,   // Food › Analytics: the strip, and what each tile opens (Ivan, 22 Dec; ui/screen-food-an.js)
   {id:'weekly',    go:"NAV=[{screen:'weekly'}]"},
   {id:'weeklyArchive',go:"NAV=[{screen:'weeklyArchive'}]"},
   /* the monthly recap (Ivan, 22 Dec): each screen of the story, its numbers, past months, the picture's editor */

@@ -329,3 +329,13 @@ The history of this area before Claude Code is in `food-design-d.md`.
 - Food bar grams whole («Грами не влазять в поле»): see the PR titled "Food bar: the grams after the unit are drawn whole…" (14 Dec).
 - Water option A: the PR titled "Water: option A — one figure, one capsule…" (14 Dec).
 - Food bar option A + V1 grams + full composition open: PR #51 (14 Dec).
+
+## Food › Analytics opened (22 Dec)
+- Ivan: «оці плитки треба зробити слайдером, раз, а по-друге, щоб вони відкривалися по кліку на них.» The four tiles are
+  one strip (`#anstrip`, an `.hstrip`) and each opens `foodAn` {k: exp | trend | bal | goal} — `ui/screen-food-an.js`,
+  words in `strings/food-an.js`, test `food-analytics-open.test.js`.
+- `anRead(ck)` is the one reading for a tile and its screen; the period switch (`foodan.<k>` in `viewOf`) moves only the
+  chart. One weigh-in alone no longer draws a trend figure.
+- `render()` now keeps the sideways place of a level's strips while a screen lies over it (`STRIPX`, app.js).
+- Open, for Ivan: the two Habits tiles are not buttons. Weigh-in could open the Weight trend screen, Food logging a list
+  of the missed days with a way to fill each.
