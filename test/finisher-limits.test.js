@@ -31,7 +31,7 @@ const tap=async(p,s)=>{await p.click(s);await p.waitForTimeout(250)};
   });
   const r=await p.evaluate(()=>{const m=ST.mesos.find(x=>x.active),W=m.weeks;
     return{plain:!!m.plain,weeks:W,first:WEEK(m,1),last:WEEK(m,W),light:WEEK(m,W+1),drawn:[DRAWN(m,1),DRAWN(m,W+1)]}});
-  t('both switches on: the plan is a mesocycle, and its small movements carry myo-reps',()=>{is(sw,['true','true']);
+  t('both switches on: the plan is a mesocycle, and its small movements carry myo-reps',()=>{is(sw,['true','true','false']);
     is(r.plain,false);ok(r.weeks>=4&&r.weeks<=6,'weeks '+r.weeks);ok(r.first.off.length>0,'no finisher at all')});
   t('week 1 and the last working week offer the finisher on small movements and on nothing else',()=>{
     is(r.first.off,r.first.small);is(r.last.off,r.last.small)});
