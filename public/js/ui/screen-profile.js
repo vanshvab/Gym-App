@@ -35,6 +35,8 @@ function viewMe(){
     '<div><b class="num">'+streak+'</b><span>'+esc(tr('тижнів поспіль'))+'</span></div>'+
     '<div><b class="num">'+(bw?fmtNum(bw.kg)+'<small>'+esc(tr('кг'))+'</small>':'—')+'</b><span>'+esc(tr('вага'))+'</span></div></div>';
   /* the twelve-week chart is in Analytics, the history strip in Sport, Body in Health (R1, R2) */
+  /* signed out: Sign in, first thing under the name; the owner: Admin, where he sees it at once */
+  h+=signInTop()+(typeof adminTop==='function'?adminTop():'');
   h+=meNeeds();
   const inj=injuries().length, lp=learnProposals().length;
   /* Each thing in one place only. History is the strip below, weight is in
@@ -161,10 +163,11 @@ function viewSettings(){
   /* Who they are is one row that opens; nobody needs their own name and
      email laid out every time they come to change the rest time. */
   const p=ST.profile, acc=signedIn()?CL():null, nm=p.name||'';
+  h+=signInTop();
   h+=sec('Профіль')+'<button class="card idsum" onclick="idSheet()">'+
     avaHtml('idav',(nm||'?').trim().charAt(0).toUpperCase())+
     '<span class="grow" style="min-width:0"><b>'+esc(nm||tr('Без імені'))+'</b><small>'+esc(acc&&acc.email?acc.email:tr('Не увійдено'))+'</small></span>'+
-    icon('fwd',16)+'</button>';
+    (acc?'':signDotHtml())+icon('fwd',16)+'</button>';
   /* The routine every time in the app is read from (ui/screen-day.js). */
   h+=dayLinkRow();
   /* Who sees your workouts (ui/screen-crew.js), signed in only. */

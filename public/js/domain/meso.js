@@ -154,7 +154,10 @@ function newMeso(o){
         dl:wk&&s.dlw>0?clamp(Math.round(s.dlw),1,SLOT_MAX):Math.max(1,Math.floor(n/2))};   /* the deload is half the sets, never more: 3 sets were rounded up to 2 (audit T18) */
       if(s.ss)sl.ss=s.ss;
       /* a starting weight the person brought with the program (Hevy) */
-      if(s.startW>0)sl.startW=+s.startW;
+      /* rounded to the plate step as it is stored: Hevy keeps kilograms to
+         the gram, so a routine set up in pounds arrives as 61.235 (135 lb) */
+      const sw=s.startW>0?roundLoad(+s.startW):0;
+      if(sw>0)sl.startW=sw;
       /* the programme's finisher (myo-reps, a drop set): the logger's mini-sets take their type from it */
       if(s.tech&&s.tech.kind)sl.tech={kind:String(s.tech.kind),scope:s.tech.scope==='all'?'all':'last'};
       return sl;
@@ -281,10 +284,15 @@ const volOf=en=>sum(workSets(en).map(s=>setTon(en.exId,s)));   /* an assisted mo
    is logged here, this app's own history and progression decide, and the
    starting weight is never read again — a later import of the same routine
    cannot pull a lifter back to it. */
-function slotStartW(sl){
+/* On the plate step, whatever was stored before that rule (a plan brought
+   from Hevy in pounds kept 61.235), and halved in a recovery session like
+   every other load there (suggestLoad's 'rec'). */
+function slotStartW(sl,rec){
   if(!sl||!(sl.startW>0))return null;
   const done=ST.sessions.some(s=>(s.entries||[]).some(e=>e.exId===sl.exId&&workSets(e).length));
-  return done?null:sl.startW;
+  if(done)return null;
+  const w=roundLoad(rec?sl.startW/2:sl.startW);
+  return w>0?w:null;
 }
 /* The last real performance of a movement. A deload week and a recovery
    session are deliberately easy, so neither is something to progress from.
@@ -423,6 +431,21 @@ function snapLoad(w,exId,p,q){
    Below about 50 kg that happened on every single suggestion. So anywhere a
    cap has to hold, the rounding goes down and never up. */
 const floorLoad=(w,step)=>{const q=loadStep(w,step);return kg2(Math.floor(w/q+1e-9)*q)};
+/* And UP where the floor has to hold: ten per cent under 40 kg is 36, and the
+   nearest 2.5 is 35. */
+const ceilLoad=(w,step)=>{const q=loadStep(w,step);return kg2(Math.ceil(w/q-1e-9)*q)};
+/* The step a load can move in on a gym's equipment, in hundredths of a kg:
+   0.25 kg, the smallest change disc there is (IPF technical rules). A load off
+   it was converted from pounds (Hevy keeps 135 lb as 61.23), and the common
+   step of such loads is a few grams — which then rounded every suggestion to
+   the gram (68.18). The step is learnt only from loads on this grid. */
+// @source S175
+const KG_GRID=25;
+function gridStep(exId,beforeId){
+  const p=typeof exProfile==='function'?exProfile(exId,beforeId):null;
+  const ws=((p&&p.loads)||[]).filter(c=>c%KG_GRID===0);
+  return ws.length>=3?ws.reduce(gcdInt)/100:null;
+}
 /* ---------- how fast THIS lift is allowed to climb ----------
    The ceiling on a week's jump was five per cent for everyone and for every
    movement. A lifter who has added 2.5 kg to a bench every week for three
@@ -556,12 +579,18 @@ function suggestLoad(exId,m,w,o){
   /* The increment this movement has actually moved in, when the log shows one.
      o.step lets a caller pass it; otherwise it is read here. */
   const prof=typeof exProfile==='function'?exProfile(exId,o.beforeId):null;
-  const q=o.step!=null?o.step:planStep(exId,prof);
+  /* The plan's step (#322: the most common gap, never more than the equipment offers) read only
+     from loads on the plates' grid (#277: a history in pounds must not set a step of grams). */
+  const gridProf=prof?Object.assign({},prof,{loads:(prof.loads||[]).filter(c=>c%KG_GRID===0)}):null;
+  const q=o.step!=null?o.step:(gridProf&&gridProf.loads.length>=3?planStep(exId,gridProf):gridStep(exId,o.beforeId));
   const W=L=>snapLoad(roundLoad(extFor(L,exId,day),q),exId,prof,q);
   const Lof=lw=>loadOf({w:lw},exId,day);
   /* One step UP in load, as a number to log. On an assisted machine that is
      one step DOWN the stack: less help is more load. */
-  const stepUpW=lw=>asst?Math.max(0,kg2(lw-loadStep(lw,q))):snapLoad(stepUp(lw,q),exId,prof,q);
+  /* From a load off the plates (a history in pounds: 90 lb is 40.82) the step
+     lands on the plates (42.5), not beside them (43.32). On the plates it is
+     the same one step. */
+  const stepUpW=lw=>asst?Math.max(0,kg2(ceilLoad(lw,q)-loadStep(lw,q))):snapLoad(kg2(floorLoad(lw,q)+loadStep(lw,q)),exId,prof,q);
 
   /* [GUIDE] recovery session: half the planned sets, half the reps, half the
      load. On a movement that carries the lifter, half the load is below what
@@ -578,7 +607,10 @@ function suggestLoad(exId,m,w,o){
   if(m&&isDeload(m,w)){
     const f=firstWeekTop(m,exId), base=f?(f.L!=null?f.L:f.w):L0*0.9;
     const reps=Math.max(1,Math.round((f?f.reps:b.reps)/2));
-    const late=(o.dayIdx||0)>=Math.ceil(m.days.length/2);
+    /* The half of the week is the session's place in it, not the day's
+       number: days are trained in any order, and Day 4 done first is the
+       first session of the deload. */
+    const late=dlOrder(m,w,o)>=Math.ceil(m.days.length/2);
     return R(W(late?base/2:base),reps,null,late?'dl2':'dl1');
   }
 
@@ -640,6 +672,14 @@ function suggestLoad(exId,m,w,o){
     const alt=asst?kg2(Math.ceil(extFor(hi5,exId,day)/loadStep(nw,q)-1e-9)*loadStep(nw,q))
                   :(sn<=fl?sn:fl);
     if(Lof(alt)<=hi5+1e-9)nw=alt;
+  }
+  /* The same for the floor: ten per cent down is the most, and the nearest
+     plate can be under it (40 kg: 36, rounded to 35), so there the next
+     number up is taken. */
+  if(Lof(nw)<lo9-1e-9){
+    const alt=asst?floorLoad(extFor(lo9,exId,day),loadStep(nw,q))
+                  :ceilLoad(extFor(lo9,exId,day),q);
+    if(Lof(alt)>=lo9-1e-9&&Lof(alt)<=hi5+1e-9)nw=alt;
   }
   /* Up and down are decided in load, never in the logged number: on an
      assisted machine a smaller number on the stack is a heavier set. */
@@ -711,6 +751,19 @@ function perfBaseline(m,sess,exId){
   c.sort((a,b)=>(b.week-a.week)||(a.date<b.date?1:-1));
   return{sess:c[0],entry:exEntryOf(c[0],exId,e=>!e.rec&&workSets(e).length)};   /* every entry of it, in order (audit T10) */
 }
+/* A pair of sets the reps can compare. A hold or a block of time has seconds
+   and no reps (deload-signal.js reads its pairs through this). */
+const repsPair=(a,b)=>+a.reps>0&&+b.reps>0;
+/* How many distinct days of this block's week `w` were trained before the
+   one being planned (o.dayIdx), whatever their numbers. */
+function dlOrder(m,w,o){
+  const seen={};
+  ST.sessions.forEach(s=>{
+    if(!s||s.id===o.beforeId||s.mesoId!==m.id||s.week!==w||s.dayIdx==null||s.dayIdx===o.dayIdx)return;
+    seen[s.dayIdx]=1;
+  });
+  return Object.keys(seen).length;
+}
 /* The movement is scored on its best set each side, by estimated 1RM with
    the reserve folded in (topSet) — the set the next target is worked from.
    Pairing set i with set i read a pyramid, a back-off set or a drop as a
@@ -719,11 +772,17 @@ function perfBaseline(m,sess,exId){
    scored "could not match" (audit TL2). [GUIDE] "cannot tie previous
    reps" is about the work the movement can do, which the best set says.
    The score counts once per set both sessions have, so a movement of five
-   sets weighs in its muscle's verdict as five, as before. */
+   sets weighs in its muscle's verdict as five, as before.
+   Only sets with reps take part. A hold or a block of time has seconds and
+   no reps, and no 1RM can be worked out from it; read as reps it scored 0,
+   "easy", and could add sets to a muscle whose plank had just got shorter.
+   A side made only of holds gives no score. */
+const repSets=en=>({exId:en.exId,sets:((en&&en.sets)||[]).filter(x=>+x.reps>0)});
 function perfOfEntry(m,sess,en){
   const base=perfBaseline(m,sess,en.exId); if(!base)return null;
-  const n=Math.min(workSets(base.entry).length,workSets(en).length); if(!n)return null;
-  const a=topSet(base.entry,base.sess.date), b=topSet(en,sess.date); if(!a||!b)return null;
+  const ra=repSets(base.entry), rb=repSets(en);
+  const n=Math.min(workSets(ra).length,workSets(rb).length); if(!n)return null;
+  const a=topSet(ra,base.sess.date), b=topSet(rb,sess.date); if(!a||!b)return null;
   const t=targetRIR(m,sess.week,en.exId);
   const one=perfOfSet(a,b,t,{exId:en.exId,date:base.sess.date},{exId:en.exId,date:sess.date});
   return{scores:Array.from({length:n},()=>one),week:base.sess.week};

@@ -36,6 +36,12 @@ strings('account',{
                    'На цьому телефоні є зміни @{handle}, які ще не дійшли до того акаунта. Спершу увійди як @{handle}, щоб їх зберегти.'],
   'in.otherAnon': ['This phone holds changes for another account that haven\'t reached it. Sign in to that account first to save them.',
                    'На цьому телефоні є зміни іншого акаунта, які ще не дійшли до нього. Спершу увійди в той акаунт, щоб їх зберегти.'],
+  /* Signed out: the Sign in block at the top of More and of Settings, and the red dot on the More tab and the
+     Profile row (Ivan, 21 Dec: «винести це іншою кнопкою, зробити це зрозуміліше і доступніше», «червоним маячком») */
+  'in.go':        ['Sign in', 'Увійти'],
+  'in.lead':      ['Sign in with your email to keep your training in your account on every device and to see friends.',
+                   'Увійди поштою, щоб тренування зберігалися в акаунті на кожному пристрої і щоб бачити друзів.'],
+  'in.dot':       ['Not signed in', 'Не в акаунті'],
   /* The account card (ui/account.js accountCard), after "N not in the feed yet." */
   'card.kept':    ['The server gets a summary for friends; your records are kept in your account and come back when you sign in.',
                    'На сервер іде підсумок для друзів; твої записи зберігаються в акаунті й повертаються, коли ти входиш.'],
