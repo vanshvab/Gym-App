@@ -294,10 +294,23 @@ body.sheet-open .appbar{transform:scale(.94);filter:brightness(.7) blur(3px)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
 
+/* ---- the top of the page: one definition for everything that stands there ----
+   iOS 26 lays its own fade under the status bar, about 45 px deep (measured on a tester's iPhone, 21 Dec): what
+   stands in it looks blurred and switched off. The search was lowered first (#330); then Ivan, 22 Dec: «так і з всіма
+   меню треба це все опустити трошки нижче, тому що воно розмивається». --topfree is where the first readable or
+   tappable thing may start: 24 px under the safe area. With no status bar over the page (inset 0: a desktop, a
+   browser tab) it is 0, so every max(own space, --topfree) keeps its own space and nothing changes. Everything that
+   stands at the top reads this and never env() itself; test/top-clear.test.js holds it. */
+:root{--topfree:min(env(safe-area-inset-top,0px)*9,env(safe-area-inset-top,0px) + 24px)}
+/* A screen without the app bar has nothing solid over its top once it is scrolled: its lines ran under the clock and
+   the island. The same strip in the page's colour the pinned bar gives the others; 0 px high with no status bar. */
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--topfree);z-index:19;background:var(--bg)}
+html{scroll-padding-top:var(--topfree)}
+
 /* ---- app bar ---- */
 /* The status bar and the Dynamic Island sit over the page: the viewport is
    declared viewport-fit=cover, and nothing in the stylesheet ever read
-   env(safe-area-inset-top), so the title was drawn underneath them and the
+   the top safe-area inset, so the title was drawn underneath them and the
    top of the app was unreadable on the phone it is built for. The bar pays
    the inset out of its own top padding, so its background fills that strip
    and the title starts below it. */
@@ -305,9 +318,9 @@ body.sheet-open .appbar{transform:scale(.94);filter:brightness(.7) blur(3px)}
    totals) sits on its edge without anything measured in script: a measured
    height went stale whenever the font arrived or a long day name wrapped, and
    the next redraw then moved both bars. Title and day stay one line each. */
-:root{--abar:75px;--abh:calc(var(--abar) + env(safe-area-inset-top,0px))}
+:root{--abar:75px;--abtop:max(16px,var(--topfree));--abh:calc(var(--abar) - 16px + var(--abtop))}
 .appbar{position:sticky;top:0;z-index:20;background:var(--bg);height:var(--abh);overflow:hidden;
-  padding-block:calc(16px + env(safe-area-inset-top,0px)) 12px;
+  padding-block:var(--abtop) 12px;
   padding-left:max(18px,env(safe-area-inset-left,0px));
   padding-right:max(18px,env(safe-area-inset-right,0px));
   display:flex;align-items:center;gap:12px}
@@ -321,7 +334,7 @@ body.sheet-open .appbar{transform:scale(.94);filter:brightness(.7) blur(3px)}
 .appbar.hide{display:none}
 /* With the bar hidden the screen's own title is the large title, and it has
    to clear the status bar and the Dynamic Island itself. */
-.appbar.hide+main{padding-top:calc(14px + env(safe-area-inset-top,0px))}
+.appbar.hide+main{padding-top:max(14px,var(--topfree))}
 .ptitle{font-size:var(--fs-2xl);font-weight:800;letter-spacing:-.03em}
 /* The line under a page title: one gap, everywhere. */
 .appbar .sub{font-size:var(--fs-sm);color:var(--fg-2);margin-top:3px;font-weight:500;line-height:16px}
@@ -346,7 +359,7 @@ body.sheet-open .appbar{transform:scale(.94);filter:brightness(.7) blur(3px)}
    With the set pad (kit.js) the header stays whole: the rest row shows. */
 .appbar.log{transition:transform .26s cubic-bezier(.2,.8,.2,1)}
 .appbar.log .grow,.appbar.log .restrow{transition:opacity .2s ease-out}
-html.kb .appbar.log{transform:translateY(calc(-1 * var(--abar)))}
+html.kb .appbar.log{transform:translateY(calc(var(--topfree) - var(--abh)))}
 html.kb .appbar.log .grow,html.kb .appbar.log .restrow{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.appbar.log,.appbar.log .grow,.appbar.log .restrow{transition:none}}
 /* The rest timer, while it runs, IS the first row of the logger's bar: it
@@ -1385,7 +1398,7 @@ html.chat-open,html.chat-open body{overflow:hidden;overscroll-behavior:none}
 /* main is its own stacking layer, so the conversation cannot rise over the tab bar: the bar steps aside. */
 html.chat-open nav.tabbar,html.chat-open #wbar{display:none!important}
 .chatv{position:fixed;left:0;right:0;top:0;height:100dvh;z-index:35;background:var(--bg);display:flex;flex-direction:column;
-  padding:max(6px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+  padding:max(6px,var(--topfree)) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
 .chatv>*{width:100%;max-width:720px;margin-left:auto;margin-right:auto}
 .chathead{flex:none;display:flex;align-items:center;gap:6px;min-height:52px;border-bottom:1px solid var(--line)}
 .chatback{margin-left:-10px}
@@ -1840,10 +1853,7 @@ p.fa-note{margin:0;color:var(--fg-3);font-size:var(--fs-xs);text-align:center}
    contents, so no result, message or spinner can move the field. */
 .srch{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);z-index:60;
   display:flex;flex-direction:column;background:var(--bg)}
-/* iOS 26 lays its own fade under the status bar, about 45 px deep (measured on a tester's iPhone, 21 Dec):
-   the back arrow and the top of the field stood in it and looked switched off. With a status bar over the page
-   the head starts 24 px lower; without one (inset 0) nothing changes. */
-.srchead{flex:0 0 auto;padding:max(10px,min(env(safe-area-inset-top,0px)*9,env(safe-area-inset-top,0px) + 24px)) max(16px,env(safe-area-inset-left,0px)) 10px;
+.srchead{flex:0 0 auto;padding:max(10px,var(--topfree)) max(16px,env(safe-area-inset-left,0px)) 10px;
   border-bottom:1px solid var(--line);background:var(--bg)}
 .srchtop{display:flex;gap:8px;align-items:center}
 .srchback{flex:0 0 auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;
@@ -2412,7 +2422,7 @@ details.why p span{display:block;color:var(--fg-3);font-size:var(--fs-xs);margin
    its own at the bottom: a surface with a background and a shadow, above the
    tab bar, the bottom bar or the keyboard (toast() sets its bottom from what
    is actually there), one line for a short message, never over the header. */
-.resttimer{position:fixed;left:50%;z-index:60;top:calc(env(safe-area-inset-top,0px) + 8px);
+.resttimer{position:fixed;left:50%;z-index:60;top:max(8px,var(--topfree));
   transform:translateX(-50%);width:min(calc(100vw - 24px),400px);background:var(--isl-bg);color:var(--isl-fg);border-radius:24px;
   -webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);
   display:flex;align-items:center;gap:12px;padding:12px 14px 12px 12px;min-height:68px;
@@ -3201,7 +3211,7 @@ nav.tabbar.tsc-on button.tsc-held{transform:scale(1.06)}
      on #scrim, from visualViewport), so with the keyboard up the sheet's top,
      title and ✕ stay on screen and its content scrolls inside it. 88vh
      measured the whole window and the keyboard pushed the top off (K2). */
-  max-height:min(88dvh,calc(var(--vvh,100dvh) - max(16px,env(safe-area-inset-top,0px))));
+  max-height:min(88dvh,calc(var(--vvh,100dvh) - max(16px,var(--topfree))));
   padding-block:10px 22px;
   padding-left:max(18px,env(safe-area-inset-left,0px));
   padding-right:max(18px,env(safe-area-inset-right,0px));
@@ -3565,7 +3575,7 @@ nav.tabbar.tsc-on button.tsc-held{transform:scale(1.06)}
 .pestep b{min-width:52px;text-align:center;font-size:var(--fs-md)}
 .pestep .iconbtn{width:40px;height:40px;background:var(--tile);font-size:18px}
 /* Fixed-height sheet: head pinned, list scrolls (see sheetFix in shell.js). */
-.sheet.sfix{height:calc(var(--vvh,100dvh) - max(48px,env(safe-area-inset-top,0px) + 12px));max-height:none;
+.sheet.sfix{height:calc(var(--vvh,100dvh) - max(48px,var(--topfree)));max-height:none;
   overflow:hidden;display:flex;flex-direction:column;padding-bottom:0}
 .sheet.sfix .sheetc{flex:1;min-height:0;display:flex;flex-direction:column}
 .sheet.sfix .sfhead{flex:none;padding-bottom:6px;border-bottom:1px solid var(--line);margin:0 calc(-1 * max(18px,env(safe-area-inset-left,0px)));
@@ -4575,7 +4585,7 @@ html.pad body{padding-bottom:var(--padh,0px)}
 html.pad .scrim{padding-bottom:var(--padh,0px)}
 .scrim{transition:background .22s linear,padding-bottom .18s ease-out}   /* rises with the pad (kpadin, 180 ms), not ahead of it */
 @media (prefers-reduced-motion:reduce){.scrim{transition:none}}
-html.pad .sheet{max-height:min(88dvh,calc(var(--vvh,100dvh) - var(--padh,0px) - max(16px,env(safe-area-inset-top,0px))))}
+html.pad .sheet{max-height:min(88dvh,calc(var(--vvh,100dvh) - var(--padh,0px) - max(16px,var(--topfree))))}
 .kpad{position:fixed;left:0;right:0;bottom:0;z-index:41;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2);
   padding:var(--sp-2) var(--sp-2) calc(var(--sp-2) + env(safe-area-inset-bottom,0px));background:var(--bg);box-shadow:0 -1px 0 var(--line);
   max-width:var(--page-max,100%);margin-inline:auto;animation:kpadin .18s ease-out}
@@ -4773,7 +4783,8 @@ button.k-tl:active{background:var(--tile-2)}
 .sheet .sheetc{display:flex;flex-direction:column;gap:var(--sp-4)}
 .sheet .sheetc>*{margin-block:0!important}   /* the body's gap is the only space between blocks: an id rule cannot add to it */
 /* ---- the segmented switch (uiSeg, ui/kit.js): one component, one size, for every switch in the app ----
-   Items: one height (--tap) and one width each — the widest of the switch, never under --seg-min — so nothing
+   Items: one height (--tap) and one width each — the widest of the switch, never under --seg-min; a long name in a
+   pinned switch of four or more keeps its own width instead of stretching the rest (uiSeg) — so nothing
    is squeezed; what does not fit scrolls sideways in the strip (snapping, a fade on the side that has more).
    The live item is the tab bar's pill: --fg with --bg on it, its curve parallel to the bar's (radius − inset).
    Pinned (a screen's mode switch): sticky under the header on the kit's glass, the tab bar's own surface. */
@@ -4850,7 +4861,8 @@ button.k-tl:active{background:var(--tile-2)}
 .appbar.hasseg{flex-wrap:wrap;align-content:flex-start;row-gap:var(--sp-3);padding-bottom:0;height:calc(var(--abh) + var(--sbar))}
 .appbar.hasseg .grow{flex-basis:100%}
 .appbar.hasseg .segslot{display:block;flex-basis:100%;min-width:0;padding-bottom:var(--sp-2)}
-.appbar.hasseg.segonly{padding-top:calc(env(safe-area-inset-top,0px) + var(--sp-2));height:calc(env(safe-area-inset-top,0px) + var(--sp-2) + var(--sbar))}
+:root{--segtop:max(var(--sp-2),var(--topfree))}
+.appbar.hasseg.segonly{padding-top:var(--segtop);height:calc(var(--segtop) + var(--sbar))}
 .appbar.hasseg.segonly .grow{display:none}
 /* a section reached by scrolling into view stops below the bar, not under it */
 html:has(.appbar.hasseg){scroll-padding-top:calc(var(--abh) + var(--sbar))}
@@ -4862,10 +4874,10 @@ html:has(.appbar.hasseg){scroll-padding-top:calc(var(--abh) + var(--sbar))}
 .appbar.haspin .grow{flex-basis:100%}
 .appbar.haspin .segslot{display:block;flex-basis:100%;min-width:0;padding-bottom:var(--sp-2)}
 .appbar.hasseg.haspin{height:calc(var(--abh) + var(--sbar) + var(--prow))}
-.appbar.hasseg.haspin.segonly{height:calc(env(safe-area-inset-top,0px) + var(--sp-2) + var(--sbar) + var(--prow))}
+.appbar.hasseg.haspin.segonly{height:calc(var(--segtop) + var(--sbar) + var(--prow))}
 html:has(.appbar.haspin){scroll-padding-top:calc(var(--abh) + var(--sp-2) + var(--prow))}
 html:has(.appbar.hasseg.haspin){scroll-padding-top:calc(var(--abh) + var(--sbar) + var(--prow))}
-html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(env(safe-area-inset-top,0px) + var(--sp-2) + var(--sbar))}
+html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--sbar))}
 /* the new design's own pieces (ui/screen-health.js, ui/screen-sport.js) */
 .endname{margin:var(--sp-1) 0 0;font-size:var(--fs-xl);line-height:1.15}
 .hero .endname + .tiny{margin-top:var(--sp-1)}
@@ -4911,6 +4923,7 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(env(safe-area-inset-top
 .obn .k-label,.obn .k-sub{white-space:normal;overflow-wrap:anywhere}
 /* the old first run's step counter in the app bar is not this flow's: the frame draws its own */
 body:has(.obn) .appbar{display:none}
+body:has(.obn) main{padding-top:max(8px,var(--topfree))}
 html:has(.obn){--nav-h:0px}
 body:has(.obn){padding-bottom:0}
 .obn .k-body>.k-tgroup{margin-bottom:calc(var(--sp-4) - var(--sp-6))}
@@ -5268,7 +5281,7 @@ button[aria-busy="true"]:disabled{opacity:1}
   body:has(>nav.tabbar[style*="none"]){padding-left:0}
   nav.tabbar{top:0;bottom:0;right:auto;left:0;width:var(--side-w);height:auto;
     display:flex;flex-direction:column;gap:2px;
-    padding:max(20px,env(safe-area-inset-top,0px)) 12px 20px max(12px,env(safe-area-inset-left,0px));
+    padding:max(20px,var(--topfree)) 12px 20px max(12px,env(safe-area-inset-left,0px));
     border-top:0;border-right:1px solid var(--line);background:var(--bg);
     -webkit-backdrop-filter:none;backdrop-filter:none}
   /* The keyboard of a tablet does not take the sidebar away. */
