@@ -85,8 +85,8 @@ function frCard(in_,known){
       '<span class="frt"><b>'+esc(t('morefr.allAsks'))+'</b></span>'+badge(asks.length)+icon('fwd',14)+'</button></div>';
   }
   if(none){
-    h+='<ul class="frpts">'+[['train','get1'],['target','get2'],['comment','get3']].map(function(p){
-      return'<li><span class="fric" aria-hidden="true">'+icon(p[0],18)+'</span>'+esc(t('morefr.'+p[1]))+'</li>'}).join('')+'</ul>';
+    h+='<ul class="frpts">'+[['train',t('morefr.get1')],['target',t('morefr.get2')],['comment',t('morefr.get3')]].map(function(p){
+      return'<li><span class="fric" aria-hidden="true">'+icon(p[0],18)+'</span>'+esc(p[1])+'</li>'}).join('')+'</ul>';
     if(in_)h+=uiBtn(t('morefr.bring'),'clInviteSheet()','primary');
   }
   return h+'</div>';
