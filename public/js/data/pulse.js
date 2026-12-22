@@ -128,7 +128,7 @@ function trainPlanItems(){
     const n=q[k], dl=!!(n&&isDeload(m,n.w));
     const firstDl=dl&&!m.days.some((x,i)=>dayDone(m,n.w,i))&&!q.slice(0,k).some(o=>isDeload(m,o.w));
     return{date:d,time:hh,p:n?{day:m.days[n.i].name,week:m.plain?0:n.w,deload:dl,first:firstDl}:{}};
-  });
+  }).concat(typeof peakRemindItems==='function'?peakRemindItems():[]);   /* the day before a record test (domain/plan-peak.js) */
 }
 function waterPlanItems(){
   const t=today(), hit=waterOf(t)>=waterGoal()&&waterGoal()>0, out=[];
