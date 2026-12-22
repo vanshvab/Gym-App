@@ -157,6 +157,8 @@ training    public/js/ui/exercise-video.js
 import      public/js/domain/garmin*.js
 import      public/js/domain/fit.js
 import      public/js/domain/import*.js
+import      public/js/domain/export-tables.js
+import      public/js/ui/export-tables.js
 import      public/js/domain/program-text.js
 import      public/js/domain/program-format.js
 import      public/js/domain/ocr-columns.js
