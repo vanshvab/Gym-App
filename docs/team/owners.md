@@ -114,6 +114,7 @@ foodui      public/js/ui/screen-food.js
 foodui      public/js/ui/screen-food-an.js
 foodui      public/js/ui/screen-meals.js
 foodui      public/js/ui/screen-water.js
+foodui      public/js/domain/checkin.js
 foodui      public/js/ui/screen-body.js
 foodui      public/js/ui/screen-bphoto.js
 

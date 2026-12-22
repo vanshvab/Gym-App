@@ -18749,6 +18749,104 @@
   "block": "log",
   "view": "як є"
  },
+ "checkinDone|button|Back": {
+  "tab": "health",
+  "mode": null,
+  "screen": "checkin",
+  "block": "checkin",
+  "view": "як є"
+ },
+ "checkinDone|button|Close": {
+  "tab": "health",
+  "mode": null,
+  "screen": "checkin",
+  "block": "checkin",
+  "view": "як є"
+ },
+ "checkinDone|button|The week in full": {
+  "tab": "health",
+  "mode": null,
+  "screen": "checkin",
+  "block": "checkin",
+  "view": "як є"
+ },
+ "checkin|button|Back": {
+  "tab": "health",
+  "mode": null,
+  "screen": "checkin",
+  "block": "checkin",
+  "view": "як є"
+ },
+ "checkin|button|Camera": {
+  "tab": "health",
+  "mode": null,
+  "screen": "checkin",
+  "block": "checkin",
+  "view": "як є"
+ },
+ "checkin|button|Done": {
+  "tab": "health",
+  "mode": null,
+  "screen": "checkin",
+  "block": "checkin",
+  "view": "як є"
+ },
+ "checkin|button|Front": {
+  "tab": "health",
+  "mode": null,
+  "screen": "checkin",
+  "block": "checkin",
+  "view": "як є"
+ },
+ "checkin|button|Log": {
+  "tab": "health",
+  "mode": null,
+  "screen": "checkin",
+  "block": "checkin",
+  "view": "як є"
+ },
+ "checkin|button|Measure": {
+  "tab": "health",
+  "mode": null,
+  "screen": "checkin",
+  "block": "checkin",
+  "view": "як є"
+ },
+ "checkin|button|Side": {
+  "tab": "health",
+  "mode": null,
+  "screen": "checkin",
+  "block": "checkin",
+  "view": "як є"
+ },
+ "checkin|button|Skip: Body photos": {
+  "tab": "health",
+  "mode": null,
+  "screen": "checkin",
+  "block": "checkin",
+  "view": "як є"
+ },
+ "checkin|button|Skip: Measurements": {
+  "tab": "health",
+  "mode": null,
+  "screen": "checkin",
+  "block": "checkin",
+  "view": "як є"
+ },
+ "checkin|button|Skip: Weight": {
+  "tab": "health",
+  "mode": null,
+  "screen": "checkin",
+  "block": "checkin",
+  "view": "як є"
+ },
+ "checkin|textbox|Weight today, kg": {
+  "tab": "health",
+  "mode": null,
+  "screen": "checkin",
+  "block": "checkin",
+  "view": "як є"
+ },
  "food-an|button|Energy balance": {
   "tab": "food",
   "mode": "log",

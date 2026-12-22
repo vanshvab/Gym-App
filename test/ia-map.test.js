@@ -114,7 +114,9 @@ const SCREEN_OF={
   /* Peak for a record (Ivan, 21 Dec): the test day under way is the test day's route */
   peakTestOn:'peakTest', peakTestHard:'peakTest',
   /* Priority muscles (Ivan, 22 Dec, variant 1): the same screen with three muscles ticked */
-  planPrioOn:'planPrio'
+  planPrioOn:'planPrio',
+  /* the check-in's end (Ivan, 22 Dec): the same route with done */
+  checkinDone:'checkin'
 };
 /* Routes ia.md places in the section of a tab rather than in the table of § 8: the section that names the route
    (in backticks) gives its tab. Read from ia.md, so a route the section stops naming loses its place. */

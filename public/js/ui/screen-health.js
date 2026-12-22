@@ -26,7 +26,7 @@ function viewHealth(){
    the icon alone at the top in its area's hue, the action word, one short line under it, and the
    ok tick in the corner once it is done. The whole tile is one button and runs its action - every
    one a function the app already has. Nothing vanishes once it is done (Ivan, 11 Dec): workout,
-   food, weight and check-in are the four places the strip always had; measurements, the cycle,
+   food, weight and check-in are the four places the strip always had; the cycle,
    soreness, pain, how you slept and photos are the quick ways in that are otherwise a few taps deep.
    The order belongs to the person (Ivan, 20 Dec: «можливість налаштовувати порядок блоків,
    індивідуально під себе… затримати іконку і перетягнути її на то поле, яке тобі потрібно»):
@@ -35,7 +35,7 @@ function viewHealth(){
    due shows a small dot instead of moving. Every figure is read from the same functions the other
    tabs use. */
 /* Tile ids are the tile's own, never a tab's (test/tabs-registry: only ui/tabs.js lists tab ids). */
-const HT_ORDER=['workout','meals','weight','checkin','measure','cycle','sore','pain','sleep','photos'];
+const HT_ORDER=['workout','meals','weight','checkin','cycle','sore','pain','sleep','photos'];
 function healthCells(){
   const cells=[], T=today();
   /* the workout: running, next to start, done, or a rest day */
@@ -63,11 +63,9 @@ function healthCells(){
   cells.push({k:'weight',pic:'weight',lb:t('nd.weightT'),done:logged,onclick:'healthToWeight()',
     sub:logged?(b1&&b1.kg!=null?t('nd.htSince',{d:wd(b0.kg-b1.kg),date:fmtDate(b1.date)}):t('nd.htKgToday',{w:kg(b0.kg)})):
       b0&&b0.kg!=null?t('nd.htKgOn',{w:kg(b0.kg),d:fmtDate(b0.date)}):t('nd.weightNone')});
-  /* the weekly check-in, once it is due or has been done */
-  const due=checkInDue(), last=foodState().lastCheckIn;
-  if(due||last)cells.push({k:'checkin',pic:'checkin',lb:t('nd.checkin'),sub:t(due?'nd.htWeeklyDue':'nd.htWeekDone'),done:!due,due:!!due,onclick:'checkInSheet()'});
-  /* measurements, only on the day they are due */
-  if(typeof msIsDue==='function'&&msIsDue())cells.push({k:'measure',pic:'ruler',lb:t('nd.htMeasure'),sub:t('nd.htTapeDue'),due:true,onclick:'msSheet()'});
+  /* the check-in: what is due in it by name (weight, tape, photos), or when the next one is. The tape's own tile
+     went into it (Ivan, 22 Dec: measurements live inside Check-in); an order saved with it keeps every other place. */
+  cells.push(Object.assign({k:'checkin',pic:'checkin',lb:t('nd.checkin'),onclick:"go('checkin')"},ckTile()));
   /* the cycle, only for someone who said she has one */
   if(typeof hasCycle==='function'&&hasCycle()){
     const s=typeof cyState==='function'?cyState():{kind:'none'};
