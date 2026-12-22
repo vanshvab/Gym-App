@@ -718,9 +718,11 @@ function caffeineCard(){
     late?t('food.cafMetaLate',{t:c.last,h:Math.round(L.before/6)/10}):t('food.cafMetaOk',{t:c.last,cut:cut});
   /* the figure is one key: the number in it is drawn large, the rest stays as the language has it */
   const SEP='\u0001', fig=t('food.cafFig',{v:SEP,lim:lim}).split(SEP), line=t('food.cafFig',{v:c.mg,lim:lim});
-  const qb=function(id){const x=cafDrink(id), mg=cafDrinkMg(x);
-    return'<button class="btn" aria-label="'+esc(t('food.cafAddA',{name:t(CAF_Q_KEY[id]),mg:mg}))+'" onclick="cafQuick(\''+id+'\','+dq+')"'+(ahead?' disabled':'')+'>'+
-      '<span class="cafbl"><b>'+esc(t(CAF_Q_KEY[id]))+'</b><small>'+icon(CAF_ICON[id],16)+'<span class="num">'+esc(t('food.cafMg',{mg:mg}))+'</span></small></span></button>'};
+  const qb=function(q){
+    const x=q.id?cafDrink(q.id):null, name=x?(CAF_Q_KEY[q.id]?t(CAF_Q_KEY[q.id]):cafDrinkName(x)):q.e.name, c1=x?null:cafOfEntry(q.e);
+    const mg=x?cafDrinkMg(x):c1?Math.round(c1.mg):0, run=x?"cafQuick('"+q.id+"',"+dq+')':"cafQuick(null,"+dq+",'"+cafSid(q.e.id)+"')";
+    return'<button class="btn" aria-label="'+esc(t('food.cafAddA',{name:name,mg:mg}))+'" onclick="'+run+'"'+(ahead?' disabled':'')+'>'+
+      '<span class="cafbl"><b>'+esc(name)+'</b><small>'+icon(x?CAF_ICON[q.id]:c1&&c1.k==='energy'?'cafBolt':'cafCup',16)+'<span class="num">'+esc(t('food.cafMg',{mg:mg}))+'</span></small></span></button>'};
   return(ced?cedDimCard:(k,h)=>h)('caf','<div class="card cafcard" id="cafcard">'+
     '<div class="whead"><span class="cafic">'+icon('cafCup',20)+'</span><b class="wttl">'+esc(t('food.cafName'))+'</b>'+
       /* in edit mode the quick add steps aside: the head carries the card's gear and its eye */
@@ -735,7 +737,7 @@ function caffeineCard(){
     /* named for what it opens, so its name stays the same whatever the day says (the meta is read with the figure) */
     '<button type="button" class="cafmeta" aria-label="'+esc(t('food.cafTitle'))+'" onclick="caffeineInfo('+dq+')"><span aria-hidden="true">'+esc(meta)+'</span>'+
       '<span class="cafmr">'+(c.items.length?esc(t(c.items.some(function(x){return x.src==='supp'})?'food.cafSources':'food.cafDrinks',{n:c.items.length})):'')+icon('fwd',14)+'</span></button>'+
-    '<div class="cafbtns">'+CAF_QUICK.map(qb).join('')+'</div></div>','food');
+    '<div class="cafbtns">'+cafQuickList().map(qb).join('')+'</div></div>','food');
 }
 const CAF_Q_KEY={espresso:'food.cafQ_espresso',coffee:'food.cafQ_coffee',energy:'food.cafQ_energy'};
 const CAF_G_KEY={coffee:'food.cafG_coffee',tea:'food.cafG_tea',soda:'food.cafG_soda'};
@@ -764,9 +766,9 @@ function cafTimeline(c,d,bed){
 }
 /* One tap: the drink is logged at this minute on the open day, the island
    says what it added and offers to take exactly that entry back. */
-function cafQuick(id,d){
+function cafQuick(id,d,again){
   d=d||today(); if(d>today())return;
-  const from=caffeineDay(d).mg, e=cafDrinkAdd(id,d);
+  const from=caffeineDay(d).mg, e=id?cafDrinkAdd(id,d):cafAgain(again,d);
   if(!e){haptic('bad');return}
   haptic('tap');render();cafMoreRefill();
   cafAddedToast(e,from,d);

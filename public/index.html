@@ -1835,7 +1835,10 @@ p.fa-note{margin:0;color:var(--fg-3);font-size:var(--fs-xs);text-align:center}
    contents, so no result, message or spinner can move the field. */
 .srch{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);z-index:60;
   display:flex;flex-direction:column;background:var(--bg)}
-.srchead{flex:0 0 auto;padding:max(10px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-left,0px)) 10px;
+/* iOS 26 lays its own fade under the status bar, about 45 px deep (measured on a tester's iPhone, 21 Dec):
+   the back arrow and the top of the field stood in it and looked switched off. With a status bar over the page
+   the head starts 24 px lower; without one (inset 0) nothing changes. */
+.srchead{flex:0 0 auto;padding:max(10px,min(env(safe-area-inset-top,0px)*9,env(safe-area-inset-top,0px) + 24px)) max(16px,env(safe-area-inset-left,0px)) 10px;
   border-bottom:1px solid var(--line);background:var(--bg)}
 .srchtop{display:flex;gap:8px;align-items:center}
 .srchback{flex:0 0 auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;
