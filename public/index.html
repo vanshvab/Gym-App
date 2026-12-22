@@ -5850,7 +5850,9 @@ img.gy-sc{object-fit:contain!important}
 :root[data-theme="light"] img.gy-sc{filter:brightness(.86) saturate(1.12)}
 .gy-sc:has(+img[data-photo]:not([hidden])){visibility:hidden}
 .gy-pin{display:block;width:22px;height:22px;fill:currentColor}
-.hero.dy{--fw:min(206px,53vw);position:relative;isolation:isolate;overflow:hidden;min-height:476px;padding:24px 20px 20px;border-radius:28px;display:flex;flex-direction:column;background:radial-gradient(120% 74% at 86% 30%,color-mix(in srgb,var(--acc-train) 46%,var(--tile)),var(--tile) 78%)}
+.hero.dy{--fw:min(206px,53vw);position:relative;isolation:isolate;overflow:hidden;min-height:476px;padding:24px 20px 20px;border-radius:28px;display:flex;flex-direction:column;background:var(--tile)}
+/* the glow is a layer of its own, so the contrast check can read the words on the card */
+.hero.dy::before{content:'';position:absolute;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(120% 74% at 86% 30%,color-mix(in srgb,var(--acc-train) 46%,var(--tile)),var(--tile) 78%)}
 .hero.dy.empty{min-height:0}
 .dy-pic{position:absolute;z-index:-1;right:4px;top:32px;width:var(--fw);height:calc(var(--fw)*2.485);pointer-events:none;-webkit-mask-image:linear-gradient(#000 46%,transparent 66%);mask-image:linear-gradient(#000 46%,transparent 66%)}
 .dy-pic svg{display:block;width:100%;height:100%}
