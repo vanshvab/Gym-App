@@ -988,6 +988,7 @@ function coachNotes(list,o){
    exercise — which the dictionary must leave alone. */
 function coachSheet(i){
   const x=COACHLIST[i]; if(!x)return;
+  COACHI=i;
   let t=esc(tr(x.t)), u=x.s?esc(tr(x.s)):'', marked=false;
   if(abbrHas(t)){t=abbrMark(t);marked=true} else if(abbrHas(u)){u=abbrMark(u);marked=true}
   let h='<div class="anhead"><span class="ansym big '+esc(x.k||'')+'">'+coachSym(x.k)+'</span><div><h3>'+t+'</h3>'+(x.s?'<span class="tiny dim">'+u+'</span>':'')+'</div></div>';
@@ -1018,7 +1019,7 @@ function coachSheet(i){
    nothing. A reply that carries a number the rules did not count is thrown
    away by both sides and nothing is shown — the rule's own explanation is
    already on the screen above. */
-let COACHWHY={};
+let COACHWHY={}, COACHI=0;     // COACHI: the verdict whose sheet is open, for the way back from the Pro screen
 function coachWhy(i){
   const x=COACHLIST[i]; if(!x)return;
   const box=$('#anwhy'); if(!box)return;
@@ -1051,5 +1052,5 @@ function coachWhyRule(note,reason){
   const T=s=>esc(tr(s)), mark=h=>abbrHas(h)?abbrMark(h):h;
   const lim=reason&&typeof reason==='object'?esc(aiLimitText(reason))+' ':'';
   return'<div class="anwhy"><p>'+mark(T(r.why))+'</p><ul>'+r.do.map(d=>'<li>'+T(d)+'</li>').join('')+'</ul>'+
-    '<small>'+lim+T('Загальна порада для такого пункту.')+'</small></div>';
+    '<small>'+lim+T('Загальна порада для такого пункту.')+'</small></div>'+proMark('explain','why');
 }

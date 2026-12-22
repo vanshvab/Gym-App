@@ -62,7 +62,7 @@ function draftResultHTML(){
     r.flags&&r.flags.length?[uiRow({pic:uiInfoGlyph(),label:esc(t('draft.flags')),raw:true,chev:true,cls:'wk-wrap',
       end:'<span class="wk-num">'+fmtNum(r.flags.length)+'</span>',onclick:'draftFlags()'})]:[]));
   h+=uiBtn(t('draft.open'),'draftOpen()','primary')+
-    '<p class="k-sub wk-src" id="dsrc">'+(DRAFT_UI.busy?uiWaitIn(t('draft.srcBusy')):esc(draftSrcText(r)))+'</p>';
+    '<p class="k-sub wk-src" id="dsrc">'+(DRAFT_UI.busy?uiWaitIn(t('draft.srcBusy')):esc(draftSrcText(r)))+'</p>'+(r.src==='ai'?'':proMark('draft'));
   return h;
 }
 /* A limit is kept with the moment it was hit, so "try again at 14:30" stays

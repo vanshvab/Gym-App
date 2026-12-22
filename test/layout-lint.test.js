@@ -346,6 +346,28 @@ const ADM_SCREENS=[
   {id:'adm-stale',    go:ADM_SIGN+"ADMC.overview={at:Date.now()+36e5,err:'stale'};NAV=[{screen:'admin'}]"},
   {id:'adm-code',     go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminCode'}]", input:'#adm_code'},
 ];
+/* OVERHUMAN Pro (ui/screen-pro.js): the server's answer stood in, one entry per look of the screen; and the PRO row at
+   the places where AI adds to the app's own answer. */
+const {proAnswers,proSet}=require('./pro-seed.js'), PRO_NOW=proAnswers(LINT_CLOCK), PRO_SIGN=k=>CREW_SIGN+"ST.profile.born=1995;"+proSet(PRO_NOW[k]);
+const PRO_AT="NAV=[{screen:'pro',params:{}}];";
+const PRO_SCREENS=[
+  {id:'pro-free',    go:PRO_SIGN('free')+"viewSet('pro.plan','month');"+PRO_AT},
+  {id:'pro-need',    go:PRO_SIGN('trial')+"viewSet('pro.plan','year');PROUI.need=true;"+PRO_AT},
+  {id:'pro-month',   go:PRO_SIGN('monthOnly')+"PROUI.ok=true;"+PRO_AT},
+  {id:'pro-off',     go:PRO_SIGN('off')+PRO_AT},
+  {id:'pro-early',   go:PRO_SIGN('early')+PRO_AT},
+  {id:'pro-paid',    go:PRO_SIGN('fresh')+PRO_AT},
+  {id:'pro-ending',  go:PRO_SIGN('ending')+PRO_AT},
+  {id:'pro-failing', go:PRO_SIGN('failing')+PRO_AT},
+  {id:'pro-gift',    go:PRO_SIGN('gift')+PRO_AT},
+  {id:'pro-none',    go:PRO_SIGN('free')+"PROUI.back='none';"+PRO_AT},
+  {id:'pro-left',    go:PRO_SIGN('free')+"PROUI.back='left';PROUI.at=Date.now();"+PRO_AT},
+  {id:'pro-age',     go:PRO_SIGN('minor')+"var __b=ST.profile.born;ST.profile.born=null;setTimeout(function(){ST.profile.born=__b},0);"+PRO_AT},
+  {id:'pro-row',     go:PRO_SIGN('early')+"NAV=[];TAB='me'"},
+  {id:'pro-weekly',  go:PRO_SIGN('free')+"NAV=[{screen:'weekly'}]"},
+  {id:'pro-swap',    go:PRO_SIGN('free')+"NAV=[];ST.draft=null;var m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));NAV=[{screen:'swap',params:{ei:0}}];render();swapWhy('plain')"},
+  {id:'pro-supp',    go:PRO_SIGN('free')+"NAV=[];suppOwn()"},
+];
 const CREW_SCREENS=[
   /* Settings › Access and privacy signed in: the whole list, AI with the master on and off, the details with the most text */
   {id:'acc-list',    go:ACC_SIGN+"NAV=[{screen:'settings'},{screen:'access'}]"},
@@ -365,8 +387,12 @@ const CREW_SCREENS=[
   {id:'compete-result', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare={v:'yes',at:1};viewSet('compete.tab','plan');viewSet('compete.seen','open');NAV=[{screen:'crew',params:{}},{screen:'compete'}]"},
   {id:'vs', go:CREW_SIGN+COMPETE_DATA+"NAV=[{screen:'crew',params:{}},{screen:'vs',params:{handle:'masha'}}]"},
   /* Share your week (Ivan, 21 Dec): the card editor over the week result, every item on */
-  {id:'compete-share', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare={v:'yes',at:1};viewSet('compete.tab','plan');viewSet('compete.seen','open');viewSet('share.cp.off','');NAV=[{screen:'crew',params:{}},{screen:'compete'},{screen:'cpShare',params:{w:addDays(weekStart(today()),-7)}}]"}].concat(ADM_SCREENS);
+  {id:'compete-share', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare={v:'yes',at:1};viewSet('compete.tab','plan');viewSet('compete.seen','open');viewSet('share.cp.off','');NAV=[{screen:'crew',params:{}},{screen:'compete'},{screen:'cpShare',params:{w:addDays(weekStart(today()),-7)}}]"}].concat(PRO_SCREENS,ADM_SCREENS);
 const CREW_SHEETS=[
+  {id:'sheet:pro cancel', go:PRO_SIGN('fresh')+PRO_AT+"render();proCancelAsk()"},
+  {id:'sheet:pro withdraw', go:PRO_SIGN('fresh')+PRO_AT+"render();proWithdrawAsk()"},
+  {id:'sheet:pro why', go:PRO_SIGN('free')+"NAV=[];TAB='prog';render();var i=Math.max(0,COACHLIST.findIndex(function(x){return x.code==='undermev'}));coachSheet(i);coachWhy(i)"},
+  {id:'sheet:pro label', go:PRO_SIGN('free')+"NAV=[];TAB='food';render();scanSheet('label')"},
   {id:'sheet:plan share', go:CREW_SIGN+"NAV=[];render();cpShareSheet()"},
   {id:'sheet:vis first', go:CREW_SIGN.replace("ST.settings.feedVis={v:'all',at:1};","ST.settings.feedVis=null;")+"NAV=[];render();VISPICK='all';visSheet(true)"},
   /* under 18 (Ivan, 15 Dec, «Це ок»): the extra switch; the birth year goes back on the next tick */

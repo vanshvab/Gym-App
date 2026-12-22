@@ -308,6 +308,7 @@ function viewSuppOwn(p){
     soField('so_n',t('supp.own.name'),d?d.n:'',{max:40,place:t('supp.own.namePh'),sync:1,mark:'n'}),
     /* a kit row: its icon at the rows' leading inset, nothing of its own around it (Ivan, 20 Dec: «великий відступ … немає ніякої ні іконки») */
     '<div class="solookrow">'+uiList([uiRow({pic:uiPic('search'),label:t('supp.look.btn'),raw:true,onclick:'soLook(this)',cls:'solookbtn'})])+'</div><div id="so_look">'+soLookHtml(d?d.n:'',SO_INFO)+'</div>',
+    proMark('supp'),
     '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.form'))+soMark('form')+'</span>'+soChips('form',SUPP_FORMS.map(f=>[f,t(SO_K.form[f])]),form)+'</div>',
     '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.dose'))+soMark('dose')+'</span><div class="sorow">'+
       soField('so_amt',t('supp.own.amount'),d&&d.amount!=null?String(d.amount).replace('.',LANGUAGE()==='uk'?',':'.'):'',{mode:'decimal',cls:'grow',

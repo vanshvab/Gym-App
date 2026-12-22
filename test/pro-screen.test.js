@@ -1,0 +1,200 @@
+/* OVERHUMAN — the Pro screen, in the running app
+
+   The server's answers are stood in exactly as its contract writes them (test/pro-seed.js). Checked: what each
+   state of a plan says and which buttons it has; that no price is shown to order where nothing can be bought; that
+   everything the order holds stands above its button on an iPhone SE; the request to start at once is never ticked
+   for the person; "paid" is said only after the server says it; cancelling is two taps with no reason asked; the
+   withdrawal is on the screen for its 14 days and not after; "free" never stands without the price that follows; the
+   PRO row stands at the AI places only while the rule is enforced, and takes nothing away.
+
+     node test/pro-screen.test.js
+*/
+const {boot}=require('./probe.js');
+const {proAnswers}=require('./pro-seed.js');
+let pass=0,fail=0;
+async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
+function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' expected '+JSON.stringify(b)+', got '+JSON.stringify(a))}
+function ok(c,m){if(!c)throw new Error(m||'not true')}
+/* 22 December 2026, noon in Oslo. Worked out on a calendar: +14 days is 5 January 2027, +31 is 22 January,
+   +90 is 22 March, +365 is 22 December 2027, +9 is 31 December 2026, +30 is 21 January 2027. 349 / 12 = 29.083. */
+const NOW='2026-12-22T12:00:00+01:00', A=proAnswers(NOW);
+const SIGNIN="CL().token='tok';CL().user={handle:'anna',name:'Anna'};CL().email='anna@example.com';ST.profile.born=1995;";
+const DATES={en:{d14:'5 January 2027',next:'22 January 2027',year:'22 December 2027',early:'22 March 2027',fail:'31 December 2026',gift:'21 January 2027'},
+  uk:{d14:'5 січня 2027',next:'22 січня 2027',year:'22 грудня 2027',early:'22 березня 2027',fail:'31 грудня 2026',gift:'21 січня 2027'}};
+const PRICE={en:{month:'49 kr',year:'349 kr',per:'29.08 kr',order:'Order and pay',wd:'Withdraw from contract',wdOk:'Confirm withdrawal',free:/\bfree\b/i},
+  uk:{month:'49 кр',year:'349 кр',per:'29,08 кр',order:'Замовити з обовʼязком оплати',wd:'Відмовитися від договору',wdOk:'Підтвердити відмову від договору',free:/безкоштовн/i}};
+(async()=>{
+  for(const lang of ['en','uk']){
+    let P;
+    try{P=await boot({lang,seed:'lifter',clockRun:NOW,state:SIGNIN,page:{viewport:{width:320,height:640},hasTouch:true,isMobile:true,serviceWorkers:'block',timezoneId:'Europe/Oslo'}})}
+    catch(e){console.log('boot failed: '+e.message);P=null}
+    if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
+    const pg=P.page, ev=(f,a)=>pg.evaluate(f,a), D=DATES[lang], K=PRICE[lang], BASE=pg.url().split('?')[0];
+    let ME=A.free, FAIL='', after={}; const calls=[];
+    await pg.route('**/api/billing/**',async route=>{
+      const q=route.request(), p=new URL(q.url()).pathname.replace('/api/billing/','');
+      calls.push(q.method()+' '+p+' '+(q.postData()||''));
+      const J=(o,s)=>route.fulfill({status:s||200,contentType:'application/json',body:JSON.stringify(o)});
+      if(FAIL===p)return J({error:'The server said no'},503);
+      if(p==='me')return J(ME);
+      if(after[p])ME=after[p];
+      if(p==='checkout')return J({url:'https://pay.example.test/session'});
+      if(p==='portal')return J({url:'https://pay.example.test/portal'});
+      return J({ok:true});
+    });
+    await pg.route('https://pay.example.test/**',r=>r.fulfill({status:200,contentType:'text/html',body:'<p id="pay">pay</p>'}));
+    const wait=(s,ms)=>pg.waitForSelector(s,{timeout:ms||20000});
+    /* the screen opened by its own door, waited for by the state it shows */
+    const open=async(me,state,born)=>{ME=me;calls.length=0;
+      await ev(b=>{if(SHEET)closeSheet();ST.profile.born=b;PRO={tok:null};NAV=[];TAB='me';render();proOpen()},born===undefined?1995:born);
+      await wait('#pro_now[data-state="'+state+'"]')};
+    const text=s=>ev(s=>{const e=document.querySelector(s);return e?e.innerText.replace(/\s+/g,' ').trim():null},s||'#view');
+    const has=s=>ev(s=>!!document.querySelector(s),s);
+    const noBuy=async()=>ok(!(await has('#pro_go'))&&!(await has('.pro-price, .pro-one')),'a price to order');
+    const noSum=async()=>{const x=await text();ok(!/\d (kr|кр)/.test(x),'a price: '+x)};
+    const posts=()=>calls.filter(c=>/^POST/.test(c)).map(c=>c.split(' ')[1]);
+    const facts=()=>ev(()=>[...document.querySelectorAll('.pro-buy .pro-facts div')].map(x=>x.innerText.replace(/\s+/g,' ')));
+
+    await t(lang+': not launched: everything is open, no price, nothing to buy',async()=>{await open(A.off,'off');await noBuy();await noSum();ok(!(await has('#pro_age')),'the age is asked about')});
+    await t(lang+': free until the day the server names, with the price that follows; nothing to order while payments are not connected',async()=>{
+      await open(A.early,'early');await noBuy();const x=await text('#pro_now');ok(x.includes(D.early)&&x.includes(K.month),x)});
+    await t(lang+': the trial says until when it is free and what a month costs after, in one sentence',async()=>{
+      await open(A.trial,'trial');const x=await text('#pro_now');ok(x.includes(D.d14)&&x.includes(K.month),x);ok(await has('#pro_go'),'no way to buy')});
+    await t(lang+': "free" about Pro never stands without a price',async()=>{
+      const bad=await ev(re=>{const r=new RegExp(re,'i'),out=[];['open','early','trial','rowOpen','rowEnds','rowPaid','noNeed','buy','today','next','nameMonth','nameYear','markWhy','markWeek','markSwap','markDraft','markSupp','markFat'].forEach(k=>{
+        const s=t('pro.'+k,{price:'49 kr',date:'1.1',mail:'x'});if(r.test(s)&&!/49 kr/.test(s))out.push(k)});return out},K.free.source);eq(bad,[])});
+    await t(lang+': above the button: the plan, the price, first and next payment, renewal, cancelling, 14 days, the seller',async()=>{
+      await ev(()=>viewSet('pro.plan','month'));await open(A.free,'free');
+      const f=await facts();ok(f.length===2&&f.every(x=>x.endsWith(K.month))&&f[1].includes(D.next),JSON.stringify(f));
+      const above=await ev(()=>{const b=document.querySelector('#pro_go').getBoundingClientRect().top;
+        return [...document.querySelectorAll('#pro_buy h3,#pro_buy .pro-prices,#pro_buy .pro-facts,#pro_buy .pro-law p')].filter(e=>e.getBoundingClientRect().bottom<=b).map(e=>e.innerText).join(' ')});
+      for(const w of lang==='en'?['OVERHUMAN Pro, monthly','VAT','automatically','Cancel any time','14 days','931 868 535']:['OVERHUMAN Pro на місяць','ПДВ','автоматично','Скасувати можна будь-коли','14 днів','931 868 535'])ok(above.includes(w),'"'+w+'" is not above the button: '+above);
+      eq(await text('#pro_go'),K.order,'the button');
+      ok((await text('.pro-price[data-plan=year]')).includes(K.per),'the year does not say what a month of it costs');
+      eq(await ev(()=>[...document.querySelectorAll('.pro-links a')].map(a=>a.getAttribute('href'))),['/terms.html','/privacy.html'])});
+    await t(lang+': on an iPhone SE all of it is on one screen with the button, over the tab bar',async()=>{
+      await pg.setViewportSize({width:375,height:667});
+      try{for(const plan of ['month','year']){
+        await ev(p=>{viewSet('pro.plan',p);render()},plan);
+        const h=await ev(()=>{const a=document.querySelector('#pro_buy').getBoundingClientRect(),b=document.querySelector('#pro_go').getBoundingClientRect(),n=document.querySelector('nav.tabbar').getBoundingClientRect();return[Math.round(b.bottom-a.top),Math.round(n.top)]});
+        ok(h[0]<=h[1],plan+': '+h[0]+' px of '+h[1])}}
+      finally{await pg.setViewportSize({width:320,height:640});await ev(()=>{viewSet('pro.plan','month');render()})}});
+    await t(lang+': the year is picked: its sum, its next payment',async()=>{
+      await pg.click('.pro-price[data-plan=year]');const f=await facts();
+      ok(f.every(x=>x.endsWith(K.year))&&f[1].includes(D.year),JSON.stringify(f));
+      eq(await ev(()=>[...document.querySelectorAll('.pro-price')].map(b=>b.getAttribute('aria-checked'))),['false','true'])});
+    await t(lang+': the box is not ticked for the person; ordering without it asks for it and calls nothing',async()=>{
+      eq(await ev(()=>[document.querySelector('#pro_ok').checked,document.querySelector('#pro_go').getAttribute('aria-disabled')]),[false,'true']);
+      await pg.evaluate(()=>document.querySelector('#pro_go').click());ok(await text('#pro_need'),'nothing is said');
+      eq(posts(),[],'the server was asked');eq(pg.url().split('?')[0],BASE,'the page left');
+      await pg.click('.pro-ok');eq(await text('#pro_need'),'','the hint stays after the tick');eq(await ev(()=>document.querySelector('#pro_go').getAttribute('aria-disabled')),'false')});
+    await t(lang+': the order sends the plan and the request to start now, and opens the page the server named',async()=>{
+      await pg.click('#pro_go');await wait('#pay');
+      eq(calls.filter(c=>/checkout/.test(c)),['POST checkout {"plan":"year","now":true}']);eq(pg.url(),'https://pay.example.test/session')});
+    const back=async(q,me)=>{ME=me;calls.length=0;await pg.goto(BASE+q);await pg.waitForFunction(()=>typeof proOpen==='function'&&!!document.querySelector('nav.tabbar'))};
+    await t(lang+': back from the payment page before the payment reached the server: checking, never "paid"',async()=>{
+      await back('?pro=done',A.free);await wait('#pro_back[data-back=checking]');
+      eq(await ev(()=>location.search),'','the address keeps ?pro');ok(!(await has('#pro_back[data-back=done]')),'"received" on the address alone');
+      ME=A.fresh;await wait('#pro_back[data-back=done]');await wait('#pro_now[data-state=paid]')});
+    await t(lang+': the payment never came: said plainly, with a way to ask again',async()=>{
+      await back('?pro=done',A.free);await wait('#pro_back[data-back=none]',45000);
+      ME=A.paid;await pg.click('#pro_back button');await wait('#pro_back[data-back=done]')});
+    await t(lang+': left the payment page: the screen, with no word about a payment',async()=>{
+      await back('?pro=cancel',A.free);await wait('#pro_now[data-state=free]');ok(!(await has('#pro_back')),'a notice')});
+    await t(lang+': only the month is on sale: one price, no empty choice, and the order is a month whatever was picked before',async()=>{
+      await ev(()=>viewSet('pro.plan','year'));await open(A.monthOnly,'free');
+      eq(await ev(()=>[document.querySelectorAll('.pro-price').length,document.querySelectorAll('.pro-one').length]),[0,1]);
+      ok(!/NaN|null|349/.test(await text('#pro_buy')),await text('#pro_buy'));ok((await facts())[1].includes(D.next),'the next payment');
+      await pg.click('.pro-ok');await pg.click('#pro_go');await wait('#pay');
+      eq(calls.filter(c=>/checkout/.test(c)),['POST checkout {"plan":"month","now":true}']);await back('',A.free)});
+    await t(lang+': paid monthly: the renewal day and the sum; no buying',async()=>{
+      await open(A.paid,'paid');const x=await text('.pro-top');ok(x.includes(D.next)&&x.includes(K.month),x);
+      ok(!(await has('#pro_buy')),'offers to buy again');ok(await has('#pro_portal')&&await has('#pro_cancel'),'no way to manage');ok(!(await has('#pro_wd')),'the withdrawal past its days')});
+    await t(lang+': paid yearly: the year\'s day and sum',async()=>{
+      await open(A.year,'paid');const x=await text('.pro-top');ok(x.includes(D.year)&&x.includes(K.year),x)});
+    await t(lang+': cancelling is two taps, asks no reason, and the screen then says until when Pro works',async()=>{
+      await open(A.paid,'paid');after={cancel:A.ending};
+      await pg.click('#pro_cancel');ok((await text('#scrim .sheet')).includes(D.next),'the question does not say until when');
+      ok(!(await has('#scrim input,#scrim textarea,#scrim select')),'asks for something');eq(posts(),[],'cancelled before the yes');
+      await pg.click('#pro_yes');await wait('#pro_now[data-state=ending]');eq(posts(),['cancel']);
+      ok((await text('#pro_now')).includes(D.next),await text('#pro_now'));ok(!(await has('#pro_cancel')),'still offers to cancel');ok(!(await has('#scrim .sheet')),'the question stays')});
+    await t(lang+': the server refused to cancel: its words, and the plan as it was',async()=>{
+      await open(A.paid,'paid');after={};FAIL='cancel';
+      try{await pg.click('#pro_cancel');await pg.click('#pro_yes');
+        await pg.waitForFunction(()=>/The server said no/.test(document.body.innerText),null,{timeout:20000});
+        ok(await has('#pro_now[data-state=paid]')&&await has('#pro_cancel'),'the screen says cancelled')}finally{FAIL=''}});
+    await t(lang+': the withdrawal: its name and last day on the screen, who and what in the second step, received with day and time',async()=>{
+      await open(A.fresh,'paid');after={withdraw:A.free};let x=await text('#pro_wd');ok(x.startsWith(K.wd)&&x.includes(D.d14),x);
+      await pg.click('#pro_wd');x=await text('#scrim .sheet');ok(x.includes('Anna')&&x.includes('OVERHUMAN Pro')&&x.includes('anna@example.com'),x);
+      eq(await text('#pro_yes'),K.wdOk,'the button');eq(posts(),[],'withdrawn before the yes');
+      await pg.click('#pro_yes');await wait('#pro_now[data-state=free]');eq(posts(),['withdraw']);
+      ok(/\d{1,2}:\d{2}/.test(await text('#pro_back[data-back=left]')),'no time on the receipt')});
+    await t(lang+': the withdrawal stands for its 14 days and not after, also when the server does not name the day, and after cancelling',async()=>{
+      const at=(m,iso)=>ev(a=>{const w=proWithdrawUntil(a[0],new Date(a[1]).getTime());return!!w},[m,iso]);
+      /* ordered on 22 December at noon: day 14 is 5 January, noon */
+      eq([await at(A.contract,'2027-01-05T11:59:00+01:00'),await at(A.contract,'2027-01-05T12:01:00+01:00'),await at(A.fresh,'2027-01-05T11:59:00+01:00'),await at(A.paid,NOW)],[true,false,true,false]);
+      await open(Object.assign({},A.ending,{withdrawUntil:A.fresh.withdrawUntil}),'ending');ok(await has('#pro_wd'),'cancelling took the withdrawal away')});
+    await t(lang+': the payment is failing: one notice with a button to the card, Pro still works until the day',async()=>{
+      await open(A.failing,'failing');eq(await ev(()=>document.querySelectorAll('.pro-fail').length),1);
+      ok((await text('.pro-fail')).includes(D.fail),await text('.pro-fail'));
+      await pg.click('.pro-fail .k-btn');await wait('#pay');eq(pg.url(),'https://pay.example.test/portal');
+      await back('',A.hold);
+      await open(A.hold,'failing');ok(await has('.pro-fail .k-btn'),'on hold: no way to the card');ok(!/202\d/.test(await text('.pro-fail')),'promises a day')});
+    await t(lang+': a gift: until its day, or for good; nothing to pay or cancel',async()=>{
+      await open(A.gift,'gift');ok((await text('#pro_now')).includes(D.gift),await text('#pro_now'));await noBuy();ok(!(await has('#pro_cancel')),'offers to cancel a gift');
+      await open(A.good,'gift');ok(!/\d/.test(await text('#pro_now')),'a day on a gift for good: '+await text('#pro_now'));await noBuy()});
+    await t(lang+': under 18: no price and no button even if the server allowed it; body fat from photos is not offered',async()=>{
+      await open(A.free,'free');const all=await ev(()=>document.querySelectorAll('.pro-tile').length);
+      await open(A.minor,'free',2010);await noBuy();await noSum();ok(await has('#pro_age'),'nothing says why');ok(!(await has('#pro_age button')),'asks a birthday that is known');
+      eq(await ev(()=>document.querySelectorAll('.pro-tile').length),all-1);
+      await open(A.free,'free',2010);await noBuy();
+      await open(A.trial,'trial',2010);await noBuy();await noSum()});
+    await t(lang+': no date of birth: says so, with the way to add it',async()=>{
+      await open(A.minor,'free',null);await noBuy();await pg.click('#pro_age button');eq(await ev(()=>NAV[NAV.length-1].screen),'setId')});
+    await t(lang+': signed out: what Pro adds and a sign-in, no price',async()=>{
+      await ev(()=>{CL().token=null;CL().user=null;NAV=[];TAB='me';render();proOpen()});await wait('#pro_now[data-state=signedout]');await noBuy();ok(await has('.pro-tile'),'no examples');
+      await ev(s=>{(0,eval)(s)},SIGNIN)});
+    await t(lang+': the server cannot be reached: its reason and a retry that works',async()=>{
+      FAIL='me';await ev(()=>{PRO={tok:null};NAV=[];TAB='me';render();proOpen()});
+      await pg.waitForFunction(()=>/The server said no/.test(document.querySelector('.pro-top').innerText),null,{timeout:20000});await noBuy();
+      FAIL='';ME=A.paid;await pg.click('.pro-top button');await wait('#pro_now[data-state=paid]')});
+    await t(lang+': the figure fills its place on the first draw too, when its picture arrives after the screen (it stood small in the middle)',async()=>{
+      await open(A.free,'free');const how=()=>ev(()=>{const s=document.querySelector('.pro-hero svg');return[s.classList.contains('bplstill'),s.getAttribute('preserveAspectRatio')]});
+      eq(await ev(()=>{for(const k in BPL_FILE)delete BPL_FILE[k];render();const s=document.querySelector('.pro-hero svg');return[s.classList.contains('bplstill'),s.getAttribute('preserveAspectRatio')]}),[true,'xMidYMin slice'],'the silhouette');
+      await pg.waitForFunction(()=>!document.querySelector('.pro-hero svg').classList.contains('bplstill'),null,{timeout:20000});eq(await how(),[false,'xMidYMin slice'],'the figure')});
+    await t(lang+': the Plan row on More says where the plan stands and opens the screen; Back returns to More',async()=>{
+      ME=A.trial;await ev(()=>{PRO={tok:null};NAV=[];TAB='me';render()});
+      await pg.waitForFunction(d=>{const e=document.querySelector('#p_plan');return e&&e.innerText.includes(d)},D.d14,{timeout:20000});
+      await pg.click('#p_plan');await wait('#pro_now');await pg.click('#view .k-back');eq(await ev(()=>[TAB,NAV.length]),['me',0])});
+
+    /* the PRO row at the AI places */
+    /* AI is asked first: its waiting line turns until the answer, then the app's own answer stands */
+    const rest=()=>pg.waitForFunction(()=>!document.querySelector('#view .k-spin,#view .k-wait,#scrim .k-wait,#scrim .k-spin,#scrim .k-skel'),null,{timeout:20000});
+    const at=async(me,js)=>{ME=me;await ev(()=>{if(SHEET)closeSheet();PRO={tok:null};return proLoad()});await ev(js=>{(0,eval)('{'+js+'}')},js);await rest();return ev(()=>document.querySelectorAll('.pro-mark').length)};
+    const PLACES={weekly:"NAV=[{screen:'weekly'}];render()",swap:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));NAV=[{screen:'swap',params:{ei:0}}];render();swapWhy('plain')",
+      supp:"NAV=[];suppOwn();render()",label:"NAV=[];TAB='food';render();scanSheet('label')",
+      why:"NAV=[];TAB='prog';render();const i=Math.max(0,COACHLIST.findIndex(x=>x.code==='undermev'));coachSheet(i);coachWhy(i)"};
+    await t(lang+': the PRO row stands at each AI place, once, and the app\'s own answer stays word for word',async()=>{
+      const words=async()=>{return ev(()=>{const r=(document.querySelector('#scrim .sheet')||document.querySelector('#view')).cloneNode(true);const cam=r.querySelector('#scanmsg');if(cam)cam.remove();   // the camera's own line, which changes when a machine without one says so
+        r.querySelectorAll('.pro-mark').forEach(m=>(m.closest('.k-list')||m).remove());return r.textContent.replace(/\s+/g,' ')})};
+      for(const k in PLACES){
+        eq(await at(A.early,PLACES[k]),0,k+' while nothing is enforced');const was=await words();
+        eq(await at(A.free,PLACES[k]),1,k+' without Pro');const now=await words();if(now!==was){let i=0;while(now[i]===was[i])i++;throw new Error(k+': the rest of the screen changed: "'+was.slice(i-20,i+80)+'" -> "'+now.slice(i-20,i+80)+'"')}
+        eq(await at(A.paid,PLACES[k]),0,k+' with Pro')}});
+    await t(lang+': AI switched off by the person: no PRO row anywhere',async()=>{
+      for(const k in PLACES)eq(await at(A.free,"const c=CL();c.consent=Object.assign({},c.consent,{ai:{granted:false,at:1,v:'1'}});"+PLACES[k]),0,k);
+      await ev(()=>{delete CL().consent.ai})});
+    await t(lang+': the row opens the Pro screen; Back returns to the sheet it stood on',async()=>{
+      await at(A.free,PLACES.why);await pg.click('.pro-mark');await wait('#pro_now');ok(!(await has('#scrim .sheet')),'the sheet stays over the screen');
+      await pg.click('#view .k-back');await wait('#scrim .sheet');eq(await ev(()=>[TAB,NAV.length]),['prog',0])});
+    await t(lang+': the plan never goes into the synced state',async()=>{
+      const s=await ev(()=>JSON.stringify(ST));ok(!/"canBuy"|"enforced"|withdrawUntil/.test(s),'the plan is in ST')});
+    await t(lang+': at 320 px nothing is wider than the screen in any state',async()=>{
+      const states={off:'off',early:'early',trial:'trial',free:'free',fresh:'paid',ending:'ending',failing:'failing',gift:'gift'};
+      for(const k in states){await open(A[k],states[k]);ok(await ev(()=>document.documentElement.scrollWidth<=innerWidth+1),k+' is wider')}});
+    await t(lang+': no errors in the page',async()=>eq(P.errors.filter(e=>!/Failed to load resource/.test(e)),[]));
+    await P.close();
+  }
+  console.log('\n'+pass+' passed, '+fail+' failed');
+  process.exit(fail?1:0);
+})();

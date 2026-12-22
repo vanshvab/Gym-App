@@ -309,3 +309,11 @@ say the bar is on every screen (`docs/redesign/decisions.md`, Q5). It was never 
   off the edge at 46/58, transform and opacity only, 380 ms on one spring curve (`wkbCurve`), interruptible (`test/bar-motion.test.js`). The open bar itself does not move up or down: it is as wide as the
   page and a vertical drag on it is the page's scroll. Not checked on a real iPhone: the system's swipe back from the left edge.
 - Tests: `test/return-bar.test.js`; the fold's row in `test/state-persists.test.js`; `nd-runbar*` in `test/sweep.js`.
+
+## OVERHUMAN Pro, the client (22 Dec)
+- `core/pro.js` holds the last answer of `GET billing/me` in memory (never in ST), `proView()` turns it into the state of the screen;
+  `ui/screen-pro.js` is the route `pro`, the "Plan" row on More and `proMark(feat)`, the PRO row at the AI places; texts in
+  `data/strings/pro.js`, one sentence per key. `test/pro-seed.js` = the server's answers, one per state, shared by the lint walks.
+- The PRO row stands only while the server says `enforced`, there is no Pro and AI is on; the app's own answer is never touched.
+- "Payment received" is said only after `billing/me` answers `source:'paid'`; the address `/?pro=done` only starts the asking.
+- Fields the screen reads beyond the first contract: `withdrawUntil` (the last moment to withdraw, null = over).
