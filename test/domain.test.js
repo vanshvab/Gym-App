@@ -2333,7 +2333,7 @@ t('the coach judges the pace by the phase that was chosen, not by fixed bands',(
   weigh(B,ramp(0.012));feed(B,2700);                      // +0.08 kg a week
   B.startPhase({preset:'slow'});
   ok(titles().indexOf('Темп у межах цілі')>=0,titles().join(' | '));
-  ok(titles().indexOf('Вага стоїть на масі')<0,'the fixed band would have called a conservative bulk a stall');
+  ok(!titles().some(x=>/Вага стоїть на мас/.test(x)),'the fixed band would have called a conservative bulk a stall');
   B.startPhase({preset:'fast'});
   ok(titles().indexOf('Набираєш повільніше за ціль')>=0,'the same weight, a faster rate asked for');
   B.ST.food.log=[];

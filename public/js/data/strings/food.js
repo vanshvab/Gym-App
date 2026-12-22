@@ -722,7 +722,7 @@ strings('food',{
   suggGoalSrc:  ['Nothing changes until you confirm.', 'Нічого не зміниться, поки ти не підтвердиш.'],
   bulkFlatT:    ['A bulk with no surplus', 'Масонабір без профіциту'],
   bfStaleP:     ['The calorie floor and protein on a cut depend on it, and on a bulk so does the point to stop. Update it.', 'Від неї залежать межа калорій і білок на сушці, а на масонаборі — момент, коли час зупинитись. Онови її.'],
-  msFirst:      ['Waist, chest, arms, thighs: what the scale cannot see. On a bulk, a waist growing faster than the chest says the pace is too fast.', 'Талія, груди, руки, стегна — те, чого ваги не бачать. На масонаборі талія, що росте швидше за груди, каже, що темп завеликий.'],
+  msFirst:      ['Waist, chest, arms, thighs — what the scale can\'t see. On a bulk, a waist growing faster than the chest says the pace is too fast.', 'Талія, груди, руки, стегна — те, чого ваги не бачать. На масонаборі талія, що росте швидше за груди, каже, що темп завеликий.'],
   /* The three goals by name: the one place they are written (Ivan, 22 Dec: «Воно повинно збігатися з тими цілями,
      які в нас є в стратегії»). Every screen reads them through DIET_KIND_N, the first run included; gk_* are the same
      words inside a sentence. test/goal-names.test.js */
