@@ -43,9 +43,13 @@
            Art. 9), so they have this explicit consent of their own, asked
            separately from sync (Ivan, 20 Dec, with the coordinator: «Ну, це
            звучить розумно», on condition of a separate yes). Without it the
-           phone keeps them to itself and POST /api/state refuses a state that
-           carries any (403 consent.cycle). Withdrawing it takes them out of
-           the account's copy in the same batch.
+           phone keeps them to itself, and the server applies the current
+           answer to every sync: whatever a device sends, the cycle is taken
+           out before the state is stored (cycleCut), the rest of it is kept,
+           and the reply names what was left out ({left:['cycle']}). A copy is
+           handed out by the same rule (readState in worker/index.js).
+           Withdrawing it takes the cycle out of the account's copy in the
+           same batch.
 
    The record is the decision, when, and which version of the wording was
    shown (`v`), so a change in wording can ask again.
@@ -53,7 +57,7 @@
    Routes (session required):
      GET  /api/consents                          → {sync:{granted,at,v}|null, ai:…}
      POST /api/consents {kind, granted, v}       → {kind, granted, at, v}
-   Errors are codes: consent.kind, consent.granted, consent.sync and consent.cycle (state refused). */
+   Errors are codes: consent.kind, consent.granted, consent.sync (state refused), consent.state (a state that cannot be read). */
 import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
 
@@ -78,22 +82,56 @@ async function stateGzip64(text) {
   for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
   return btoa(bin);
 }
-const CYC_GONE = /^cyc(day)?:/;         // a tombstone naming a period or a logged day carries its date
-/* Does a state hold anything of the cycle: a period, a day, the stamped
-   answers "has a cycle" / "asks the daily questions", or a tombstone. */
-export function stateHasCycle(o) {
-  if (!o || typeof o !== 'object') return false;
-  const c = o.cycle;
-  if (c && typeof c === 'object' && ((Array.isArray(c.periods) && c.periods.length) || (Array.isArray(c.days) && c.days.length) || c.has || c.ask)) return true;
-  const g = o.gone;
-  return !!(g && typeof g === 'object' && Object.keys(g).some(k => CYC_GONE.test(k)));
+/* Where a state can hold the cycle — every place, listed once:
+     cycle     the records themselves and the two stamped answers (core/private.js);
+     gone      tombstones: 'cyc:<first day>' and 'cycday:<day>' carry the date in the key;
+     stamps    when a field, a list or a record was last changed ('cycle.…', 'pick:cycle.…', 'rec:cyc…');
+     synclog   the sync's journal: which list was put back or held, and which days (data/sync.js syncNote);
+     phlog     the phase's journal: free words beside a time — a line that names a cycle list goes;
+     food.checkins[].why 'water'  the check-in was held for the water of the days around a period
+               (domain/nutrition.js, cycIsWaterDay), so it dates one: the check-in stays, its reason goes;
+     food.plan.last 'water', food.plan.days  the same reason, and the days the plan was measured over,
+               which is the length of her cycle when it is not the common 28, 21 or 14 (loopWindow).
+   The marks on the charts and the forecast are computed on the phone each time and
+   stored nowhere. test/cycle-consent-sync.test.js holds the list
+   against SYNC_GONE, SYNC_HISTORY, SYNC_DECISIONS and SYNC_PICKS of data/sync.js. */
+const CYC_GONE = /^cyc(day)?:/;
+const CYC_STAMP = /^(pick:|rec:)?cyc(le|day)?[.:]/;
+const CYC_LINE = /period first days|cycle days|\bcyc(day|le)?[:.]/;
+const COMMON_WINDOW = [28, 21, 14];   // DIET.LOOP: window, a week at a time down to minWindow
+const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+/* An empty answer: null, '', [], {} and an object of nothing but those. The blank
+   state carries cycle:{has:null,ask:null,periods:[],days:[]}, which says nothing. */
+const saysNothing = v => v == null || v === '' || (typeof v === 'object' && Object.values(v).every(saysNothing));
+/* Takes the cycle out of a parsed state, in place; true when there was any. */
+export function cycleCut(o) {
+  if (!isObj(o)) return false;
+  let cut = false;
+  if ('cycle' in o && !saysNothing(o.cycle)) { delete o.cycle; cut = true; }
+  [['gone', CYC_GONE], ['stamps', CYC_STAMP]].forEach(([f, re]) => {
+    if (isObj(o[f])) Object.keys(o[f]).forEach(k => { if (re.test(k)) { delete o[f][k]; cut = true; } });
+  });
+  ['synclog', 'phlog'].forEach(f => {
+    if (!Array.isArray(o[f])) return;
+    const kept = o[f].filter(e => !CYC_LINE.test(JSON.stringify(e) || ''));
+    if (kept.length !== o[f].length) { o[f] = kept; cut = true; }
+  });
+  const f = isObj(o.food) ? o.food : {};
+  (Array.isArray(f.checkins) ? f.checkins : []).forEach(c => { if (isObj(c) && c.why === 'water') { delete c.why; cut = true; } });
+  if (isObj(f.plan)) {
+    if (f.plan.last === 'water') { f.plan.last = null; cut = true; }
+    if (f.plan.days != null && COMMON_WINDOW.indexOf(f.plan.days) < 0 && !(isObj(o.profile) && o.profile.sex === 'm')) { delete f.plan.days; cut = true; }
+  }
+  return cut;
 }
-/* The text is searched before it is parsed: a state without the words is
-   most of them, and parsing a whole copy on every push is not free. */
-export async function bodyHasCycle(body) {
-  const text = await stateText(body && body.enc, body && body.data);
-  if (text.indexOf('"cycle"') < 0 && !/"cyc(day)?:/.test(text)) return false;
-  try { return stateHasCycle(JSON.parse(text)); } catch { return false; }
+/* A stored or arriving state without the cycle: {cut, data}. `data` is the same
+   text when there was nothing to take out. null: the state cannot be read. */
+export async function withoutCycle(enc, data) {
+  let o;
+  try { o = JSON.parse(await stateText(enc, data)); } catch { return null; }
+  if (!cycleCut(o)) return { cut: false, data };
+  const text = JSON.stringify(o);
+  return { cut: true, data: enc === 'gzip64' ? await stateGzip64(text) : text };
 }
 /* The statements that write the account's copy again without the cycle, as
    a new revision claimed like any push (worker/index.js writeState), or none
@@ -102,13 +140,9 @@ async function dropCycleStmts(env, userId) {
   const meta = await env.DB.prepare('SELECT rev, enc FROM user_state WHERE user_id = ?1').bind(userId).first();
   if (!meta) return [];
   const rows = await env.DB.prepare('SELECT data FROM user_state_parts WHERE user_id = ?1 ORDER BY part').bind(userId).all();
-  let o;
-  try { o = JSON.parse(await stateText(meta.enc, (rows.results || []).map(r => r.data).join(''))); } catch { return []; }
-  if (!stateHasCycle(o) && !(o && o.cycle)) return [];
-  delete o.cycle;
-  if (o.gone && typeof o.gone === 'object') { const g = {}; for (const k in o.gone) if (!CYC_GONE.test(k)) g[k] = o.gone[k]; o.gone = g; }
-  const text = JSON.stringify(o), data = meta.enc === 'gzip64' ? await stateGzip64(text) : text;
-  const parts = [];
+  const w = await withoutCycle(meta.enc, (rows.results || []).map(r => r.data).join(''));
+  if (!w || !w.cut) return [];
+  const data = w.data, parts = [];
   for (let i = 0; i < data.length; i += STATE_PART) parts.push(data.slice(i, i + STATE_PART));
   const rev = meta.rev + 1, at = Date.now();
   return [
@@ -118,6 +152,18 @@ async function dropCycleStmts(env, userId) {
     env.DB.prepare('UPDATE user_state SET rev = ?2, parts = ?3, bytes = ?4, updated_at = ?5 WHERE user_id = ?1').bind(userId, rev, parts.length, data.length, at),
     env.DB.prepare('DELETE FROM user_state_rev WHERE user_id = ?1 AND rev < ?2').bind(userId, rev),
   ];
+}
+const dropCopyStmts = (env, userId) => ['user_state_parts', 'user_state_rev', 'user_state']
+  .map(x => env.DB.prepare(`DELETE FROM ${x} WHERE user_id = ?1`).bind(userId));
+/* After a state was stored: an answer changed while it was being written applies to it too. */
+export async function consentSettle(env, userId, had) {
+  if (!(await consentGranted(env, userId, 'sync'))) { await env.DB.batch(dropCopyStmts(env, userId)); return; }
+  if (!had.cycle || await consentGranted(env, userId, 'cycle')) return;
+  for (let tries = 0; tries < 3; tries++) {
+    const stmts = await dropCycleStmts(env, userId);
+    if (!stmts.length) return;
+    try { await env.DB.batch(stmts); return; } catch (e) { /* another device wrote in between: once more on its copy */ }
+  }
 }
 
 export async function consentTables(env) {
@@ -172,10 +218,7 @@ export async function consentRoute(env, me, p, method, body) {
   ).bind(me.id, kind, body.granted ? 1 : 0, at, v)];
   /* Withdrawing the sync consent takes the account's copy with it, at once:
      a consent withdrawn while the data stays would be a word, not a choice. */
-  if (kind === 'sync' && !body.granted) stmts.push(
-    env.DB.prepare('DELETE FROM user_state_parts WHERE user_id = ?1').bind(me.id),
-    env.DB.prepare('DELETE FROM user_state_rev WHERE user_id = ?1').bind(me.id),
-    env.DB.prepare('DELETE FROM user_state WHERE user_id = ?1').bind(me.id));
+  if (kind === 'sync' && !body.granted) stmts.push(...dropCopyStmts(env, me.id));
   /* The weekly plan friends saw goes with its consent (worker/compete.js). */
   if (kind === 'plan' && !body.granted) {
     await env.DB.prepare(`CREATE TABLE IF NOT EXISTS compete_plan (
