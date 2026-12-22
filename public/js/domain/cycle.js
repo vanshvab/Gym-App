@@ -64,6 +64,11 @@
      sign (LH, BBT) the window is the 5 days before ovulation and its day
      (Wilcox, Weinberg & Baird 1995, NEJM 333:1517). Never contraception: the
      screen says so next to the window wherever it is drawn.
+     Cycles that are the person's own but not steady get the most likely
+     ovulation and its six days as `approx`, marked "approximate" on the
+     screen with the range beside it (Ivan, 22 Dec: someone who brings her
+     history over expects the forecast to learn from it and to work as the
+     app she left). Until then nothing at all was drawn for them (C1).
    - Irregularity notes follow FIGO 2018, from at least 3 cycles of the last
      12 months: a usual (median) length under 24 or over 38 days, a spread
      shortest-to-longest over 9 days, bleeding over 8 days in two periods or
@@ -239,6 +244,12 @@ function cycPredict(model,todayIso,signals){
     }else{fa=ov-CYC.FERTILE_BEFORE;fb=ov}
     fa=Math.max(last+1,fa);
   }
+  /* A history that is not steady but is her own (two cycles or more): the most likely ovulation and the six days
+     around it, as the app she came from draws them. It is kept apart as `approx` — never in `fertile`, so nothing
+     that reads the window takes it for a steady one, and no phase is named from it. How far off it can be is the
+     forecast range itself, which the screen says beside it. Not past the range: there it says nothing. */
+  const approx=!steady&&model.personal&&ovOk&&t<=hi?{from:cycIso(Math.max(last+1,ov-CYC.FERTILE_BEFORE)),to:cycIso(ov),ovulation:cycIso(ov),
+    lo:cycIso(Math.max(last+1,ovLo)),hi:cycIso(ovHi)}:null;
   const late=t>hi?t-next:0;
   return{
     stale:false, last:model.last, day:day, len:L, personal:model.personal,
@@ -246,6 +257,7 @@ function cycPredict(model,todayIso,signals){
     next:{date:cycIso(next),lo:cycIso(lo),hi:cycIso(hi),inDays:next-t},
     ovulation:ovOk?{date:cycIso(ov),lo:cycIso(Math.max(last+1,ovLo)),hi:cycIso(ovHi),source:source}:null,
     fertile:fa!=null?{from:cycIso(fa),to:cycIso(fb),how:source}:null,
+    approx:approx,
     late:late,
     phase:cycPhase(model,{last:last,hi:hi,fa:fa,fb:fb,steady:steady},t)
   };

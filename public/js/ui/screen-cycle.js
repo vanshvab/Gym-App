@@ -92,7 +92,7 @@ function cyRecent(m){
 function cySegs(s){
   const L=s.len||28, pl=Math.min(L,Math.max(1,Math.round((s.m&&s.m.periodLen)||5)));
   const segs=[{c:'p',a:0,b:pl/L}];
-  const p=s.p, fer=p&&p.fertile&&!p.late?p.fertile:null;
+  const p=s.p, fer=p&&!p.late?p.fertile||p.approx||null:null;
   if(fer){
     const fa=Math.min(1,Math.max(pl,dayGap(s.start,fer.from))/L), fb=Math.max(fa,Math.min(L,dayGap(s.start,fer.to)+1)/L);
     if(fa>pl/L)segs.push({c:'f',a:pl/L,b:fa});
@@ -188,14 +188,17 @@ function cyMarkMap(s){
     fer=p.fertile;ov=p.ovulation?p.ovulation.date:null;
     for(let d=fer.from;d<=fer.to;d=addDays(d,1))if(!M[d])M[d]=d===ov?'o':'w';
   }
-  return{M:M,fer:fer,ov:ov,exp:p&&!p.late?p.next:null,steady:steady};
+  /* Not steady: the likely days, hatched. A day that is also in the expected range keeps its dashed edge. */
+  const ap=p&&!p.late&&!steady?p.approx:null;
+  if(ap)for(let d=ap.from;d<=ap.to;d=addDays(d,1))if(M[d]!=='p')M[d]=(M[d]==='e'?'e ':'')+(d===ap.ovulation?'wa oa':'wa');
+  return{M:M,fer:fer,ov:ov,ap:ap,exp:p&&!p.late?p.next:null,steady:steady};
 }
 
 /* The cycle as one flat line: the phases cySegs() gives, each a share of the
    forecast length, today a thin square tick. Irregular: the period, then the
    expected range dashed, on a line as long as the range's far end. */
 function cyLine(s){
-  const p=s.p, segs=cySegs(s), steady=segs.some(function(g){return g.c==='w'});
+  const p=s.p, segs=cySegs(s), ap=!!p.approx&&!p.late, steady=!ap&&segs.some(function(g){return g.c==='w'});
   const span=steady?s.len:Math.max(s.len,dayGap(s.start,p.next.hi)+1);
   const k=s.len/span, pc=function(v){return(v*100).toFixed(2)+'%'};
   let h='';
@@ -206,7 +209,8 @@ function cyLine(s){
   }
   const f=Math.max(0,Math.min(1,(s.day-0.5)/span));
   const NM={p:'cycle.lgPeriod',f:'cycle.lgFollicular',w:'cycle.lineFertile',l:'cycle.lgLuteal'};
-  const leg=steady?segs.map(function(g){return'<span><i class="cyph-'+g.c+'"></i>'+esc(t(NM[g.c]))+'</span>'}).join(''):
+  const leg=steady||ap?segs.map(function(g){return'<span><i class="cyph-'+g.c+'"></i>'+esc(t(ap&&g.c==='w'?'cycle.lineFertileA':NM[g.c]))+'</span>'}).join('')+
+      (ap?'<span><i class="cyph-e"></i>'+esc(t('cycle.lgExpected'))+'</span>':''):
     '<span><i class="cyph-p"></i>'+esc(t('cycle.lgPeriod'))+'</span>'+(p.late?'':'<span><i class="cyph-e"></i>'+esc(t('cycle.lgExpected'))+'</span>');
   return'<div class="cyphl" aria-hidden="true"><div class="cyphb">'+h+'</div><b class="cyphn" style="left:'+pc(f)+'"></b></div>'+
     '<div class="cyphc num">'+esc(t(s.day>Math.round(s.len)?'cycle.lineDayOver':'cycle.lineDay',{n:s.day,m:Math.round(s.len)}))+'</div><div class="cyphg" aria-hidden="true">'+leg+'</div>';
@@ -263,7 +267,7 @@ function cyHero(s){
     const a=Math.max(0,dayGap(T,p.next.lo)), b=Math.max(0,dayGap(T,p.next.hi)), c=Math.max(0,dayGap(T,p.next.date));
     if(s.irregular&&a!==b){big=a+'–'+b;line=t('cycle.heroToRange',{a:a,n:b})}else{big=String(c);line=t('cycle.heroToPeriod',{n:c})}
     sub=t('cycle.heroExpected',{range:cyRange(p.next.lo,p.next.hi)});
-    if(mk.steady)likely=t('cycle.heroLikely',{date:fmtDate(p.next.date,{day:'numeric',month:'short'})});
+    if(mk.steady||mk.ap)likely=t('cycle.heroLikely',{date:fmtDate(p.next.date,{day:'numeric',month:'short'})});
   }
   const bl=cySplit(line,big);
   let h='<div class="dashttl">'+esc(ttl)+'</div><div class="dhero"><div class="grow">'+
@@ -369,19 +373,19 @@ function cyMonths(s){
       const note=!!((r.sym&&r.sym.length)||r.feel||r.pain>0||r.energy!=null||r.sleep!=null);
       const st=!!starts[iso];
       const c='cyc'+(k?' '+k:'')+(st?' st':'')+(iso===T?' now':'')+(iso>T?' fut':'');
-      const lab=fmtDate(iso,{day:'numeric',month:'long'})+(st?', '+t('cycle.lgStart'):'')+(k==='p'?', '+t('cycle.lgPeriod'):'')+(k==='e'?', '+t('cycle.lgExpected'):'')+
+      const lab=fmtDate(iso,{day:'numeric',month:'long'})+(st?', '+t('cycle.lgStart'):'')+(k==='p'?', '+t('cycle.lgPeriod'):'')+(k.charAt(0)==='e'?', '+t('cycle.lgExpected'):'')+(k.indexOf('wa')>=0?', '+t(k.indexOf('oa')>=0?'cycle.lgOvulationA':'cycle.lgFertileA'):'')+
         (k==='w'||k==='o'?', '+t('cycle.lgFertile'):'')+(k==='o'?', '+t(s.p&&s.p.ovulation&&s.p.ovulation.source!=='calendar'?'cycle.lgSigned':'cycle.lgOvulation'):'')+(note?', '+t('cycle.lgNote'):'')+(iso===T?', '+t('cycle.lgToday'):'');
-      const inner=cyCellIn(d,fl,note,k==='o');
+      const inner=cyCellIn(d,fl,note,k==='o'||k.indexOf('oa')>=0);
       h+=iso<=T?'<button type="button" class="'+c+'" aria-label="'+esc(lab)+'" onclick="cycleLog(\''+iso+'\')">'+inner+'</button>'
                :'<span class="'+c+'" role="img" aria-label="'+esc(lab)+'">'+inner+'</span>';
     }
     h+='</div></div>';
     if(++m>12){m=1;y++}
   }
-  if(s.irregular&&!mk.fer&&(s.kind==='day'||s.kind==='period'))
-    h+='<button type="button" class="cyhid" onclick="cycleHiddenSheet()">'+cyInfoSvg(15)+'<span>'+esc(t('cycle.lgHidden'))+'</span></button>';
+  if((s.irregular||mk.ap)&&!mk.fer&&(s.kind==='day'||s.kind==='period'))
+    h+='<button type="button" class="cyhid" onclick="cycleHiddenSheet()">'+cyInfoSvg(15)+'<span>'+esc(t(mk.ap?'cycle.apNote':'cycle.lgHidden'))+'</span></button>';
   /* Under the marked days: an estimate, not contraception (audit C3; Apple Health does the same). */
-  if(mk.fer)h+='<p class="cync">'+esc(t('cycle.notContra'))+'</p>';
+  if(mk.fer||mk.ap)h+='<p class="cync">'+esc(t('cycle.notContra'))+'</p>';
   return'<div class="card cycal">'+h+'</div>';
 }
 /* A day's inside, the same on the calendar and in the (i) sheet. */
@@ -399,7 +403,7 @@ function cycleMarksSheet(){
   const cell=function(cls,d,fl,note,ov){return'<span class="cyc '+cls+'" aria-hidden="true">'+cyCellIn(d,fl,note,ov)+'</span>'};
   const row=function(c,key){return'<div class="cymr">'+c+'<p>'+esc(t(key))+'</p></div>'};
   const rows=[row(cell('p',25,3),'cycle.mkPeriod'),row(cell('p st',25,2),'cycle.mkStart'),row(cell('e',20),'cycle.mkExpected'),
-    row(cell('w',5),'cycle.mkFertile'),row(cell('o',8,0,0,1),'cycle.mkOvulation'),row(cell('',14,0,1),'cycle.mkNote'),row(cell('now',4),'cycle.mkToday')].join('');
+    row(cell('w',5),'cycle.mkFertile'),row(cell('o',8,0,0,1),'cycle.mkOvulation'),row(cell('wa',6),'cycle.mkApprox'),row(cell('',14,0,1),'cycle.mkNote'),row(cell('now',4),'cycle.mkToday')].join('');
   const how=[t('cycle.fcAverage',{n:n}),t('cycle.fcOvulation',{luteal:CYC.LUTEAL,first:CYC.RHYTHM_FIRST,last:CYC.RHYTHM_LAST,before:CYC.FERTILE_BEFORE}),
     t('cycle.fcPersonal',{recent:CYC.RECENT,def:CYC.DEFAULT_LEN}),t('cycle.fcFew',{n:CYC.STEADY_MIN}),t('cycle.fcHidden',{spread:CYC.FLAG_SPREAD})];
   sheet('<div class="cymk"><h3>'+esc(t('cycle.marksTitle'))+'</h3>'+
@@ -410,8 +414,9 @@ function cycleMarksSheet(){
 
 /* Why the phase, the fertile window and ovulation are not drawn. */
 function cycleHiddenSheet(){
-  const s=cyState(); const r=s.used||{};
-  sheet('<h3>'+esc(t('cycle.lgHidden'))+'</h3><div class="cytext"><p>'+esc(t('cycle.irregular',{lo:r.lo,n:r.hi}))+'</p></div>');
+  const s=cyState(), r=s.used||{}, a=s.p&&!s.p.late?s.p.approx:null, d=function(x){return fmtDate(x,{day:'numeric',month:'short'})};
+  sheet('<h3>'+esc(t(a?'cycle.apTitle':'cycle.lgHidden'))+'</h3><div class="cytext"><p>'+esc(a?t('cycle.apWhy',{lo:r.lo,n:r.hi}):t('cycle.irregular',{lo:r.lo,n:r.hi}))+'</p>'+
+    (a?'<p>'+esc(t('cycle.apRange',{date:d(a.ovulation),lo:d(a.lo),hi:d(a.hi).replace(/\.$/,'')}))+'</p><p>'+esc(t('cycle.apSign'))+'</p><p class="cymno">'+esc(t('cycle.fcNoContra'))+'</p>':'')+'</div>');
 }
 /* Worth mentioning to a doctor: cycFlags() in words, each with the numbers it
    rests on, and never a diagnosis. */

@@ -102,7 +102,7 @@ const seedSteady=`ST.profile.sex='f';ST.settings.newDesign=true;save();setCycle(
     ok(await pg.$('#scrim .cydays'),'no day log open');
     await pg.evaluate(()=>closeSheet());
   });
-  await test('cycles of 32 to 61 days: no phase and no fertile window, and the screen says why with the numbers',async()=>{
+  await test('cycles of 32 to 61 days: the likely fertile days are drawn hatched and called approximate, with the numbers why',async()=>{
     await pg.evaluate(()=>{NAV=[{screen:'cycle'}];render()});await pg.waitForTimeout(200);
     const hero=(await pr.textOf('.cyhero')).replace(/\u00a0/g,' ');
     has(hero,/day 16 of \d+/);
@@ -115,15 +115,21 @@ const seedSteady=`ST.profile.sex='f';ST.settings.newDesign=true;save();setCycle(
     has(hero,/14–38\s+days to your period/);          // 10 May to 24 May and to 17 Jun (±12, audit F9)
     has(hero,/expected 24 May\s?–\s?17 Jun/);
     has(hero,/Shortest–longest\s+32–61\s+days/);
-    hasnt(hero,/phase|Fertile/i);
-    ok(!(await pg.$('.cyc.w,.cyc.o')),'a fertile day is drawn on the grid');
+    has(hero,/most likely around 5 Jun/);
+    has(hero,/Fertile, approximate/);
+    hasnt(hero,/phase/i);
+    /* 22 Dec: 25 Apr + 41 = 5 Jun; ovulation 12 days before it = 24 May; the six days 19 to 24 May, never the full marks */
+    const ap=await pg.$$eval('.cyc.wa',a=>a.map(x=>+x.querySelector('b').textContent));
+    ok(JSON.stringify(ap)==='[19,20,21,22,23,24]','the hatched days: '+JSON.stringify(ap));
+    ok((await pg.$$('.cyc.oa.e')).length===1,'24 May is not both the likely ovulation and the start of the expected range');
+    ok(!(await pg.$('.cyc.w,.cyc.o')),'a fertile day is drawn as a steady one');
     await pg.click('.cycal [onclick="cycleHiddenSheet()"]');await pg.waitForTimeout(250);
-    has(await pr.textOf('#scrim .cytext'),/Your cycles vary 32–61 days/);
+    has(await pr.textOf('#scrim .cytext'),/Your cycles last 32–61 days[\s\S]*around 24 May/);
     await pg.evaluate(()=>closeSheet());
     /* the forecast itself holds no phase name and no window for an irregular history (audit C1): nothing to draw by mistake */
     const p=await pr.value("JSON.stringify([cycleNow().p.phase,cycleNow().p.fertile,cycleNow().p.irregular])");
     ok(p==='["cycle",null,true]','the forecast changed: '+p);
-    hasnt(await pr.value(`document.querySelector('.k-screen').innerText`),/contracep/i);
+    has(await pr.value(`document.querySelector('.k-screen').innerText`),/Not for contraception/);
   });
   await test('"Worth mentioning to a doctor" shows the numbers: shortest 32, longest 61, 29 days apart; usual 39 over 38',async()=>{
     await pg.click('[onclick="cycleDocSheet()"]');await pg.waitForTimeout(250);
