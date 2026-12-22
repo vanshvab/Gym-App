@@ -265,7 +265,7 @@ self.addEventListener('fetch', e => {
 
   /* Equipment icons never change under the same name: cache first, so a
      list of thirty thumbnails costs nothing after the first look. */
-  if (url.pathname.startsWith('/img/eq/')) {
+  if (url.pathname.startsWith('/img/eq/') || url.pathname.startsWith('/img/body/')) {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(store => store.put(req, copy)).catch(() => {}); }
       return res;

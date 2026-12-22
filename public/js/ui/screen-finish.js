@@ -53,7 +53,7 @@ function viewFinishBody(d,o){
      work was done; this says where it went. */
   const done=(sess&&sess.entries)||d.entries;
   h+='<div class="card" style="margin-top:14px"><div class="sectitle" style="margin:0 0 8px">Що зачепили</div>'+
-     '<div class="finbody">'+bodyMap(bodyForSets(done),{sex:SEX(),sw:'plain'})+'</div>'+
+     '<div class="finbody">'+bodyMap(bodyForSets(done),{sex:SEX(),sw:'plain',place:'summary'})+'</div>'+
      '<div class="bmlg"><span><i class="p"></i>'+esc(tr('Цільові'))+'</span><span><i class="s"></i>'+esc(tr('Допоміжні'))+'</span></div></div>';
 
   h+=finStrength(Object.assign({},sess||draftDone(),{date:f.date||d.date}));
@@ -181,7 +181,7 @@ function finStrength(sess){
 const FBK_PUMP=['fbk.pump0','fbk.pump1','fbk.pump2'], FBK_LOAD=['fbk.load0','fbk.load1','fbk.load2'];
 function fbkCard(k,p,f){
   const sore=soreAskedBefore(k), from=f.src==='logger'?t('fbk.soreLogged'):f.src==='home'?t('sore.fromHome'):t('fbk.soreSince');
-  return'<div class="fbk-card" data-fb="'+k+'"><div class="fbk-head">'+exPic({pri:[k],sec:[]},44,{fig:1})+
+  return'<div class="fbk-card" data-fb="'+k+'"><div class="fbk-head">'+exPic({pri:[k],sec:[]},44,{fig:1,place:'feedback'})+
     '<span class="fbk-name"><b>'+esc(mn(k))+'</b>'+
     (p?'<span class="pill '+PERF[p.score][1]+'">'+esc(t('fbk.reps',{v:t(PERF[p.score][0])}))+'</span>':'<span class="pill">'+esc(t('fbk.repsNone'))+'</span>')+'</span></div>'+
     fbkQ(k,'pump',t('fbk.pump'),'',FBK_PUMP.map(x=>t(x)),f.pump)+
