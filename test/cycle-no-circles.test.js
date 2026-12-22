@@ -124,13 +124,13 @@ function roundShapes(root){
 
   /* The sheet against the domain. Each number below is worked out by hand
      from the published rule it stands for (docs/science/sources.md, S18):
-     ovulation 12 days before the next period (Bull 2019), a fertile window
+     ovulation with 12 luteal days before the next period (Bull 2019), a fertile window
      from the shortest cycle − 18 to the longest − 11 (WHO calendar rhythm
      method), 5 days and the day itself after a test (Wilcox 1995), a
-     personal forecast from two kept cycles, at most the last 12, 28 days
-     before that, and an irregular history at a spread over 9 days. */
+     forecast that learns from the first kept cycle (S320), at most the last
+     12, 28 days before that, and an irregular history at a spread over 9 days. */
   const pr=await boot({lang:'en',seed:'lifter',clock:'2026-06-04T13:00:00',state:steady('dark')});
-  await test('the (i) sheet says the numbers the forecast uses: 12 days, 18 and 11, 5 days and the day itself, 3 first days, the last 12, 28 days, more than 9 days',async()=>{
+  await test('the (i) sheet says the numbers the forecast uses: 12 days, 18 and 11, 5 days and the day itself, the first full cycle, the last 12, 28 days, more than 9 days',async()=>{
     const c=await pr.value('JSON.stringify(CYC)');
     const C=JSON.parse(c);
     ok(C.LUTEAL===12&&C.RHYTHM_FIRST===18&&C.RHYTHM_LAST===11&&C.FERTILE_BEFORE===5&&C.RECENT===12&&C.DEFAULT_LEN===28&&C.FLAG_SPREAD===9,'CYC moved from the sources: '+c+' — rewrite the sheet\'s sentences with it');
@@ -139,28 +139,45 @@ function roundShapes(root){
     has(s,/about 12 days before the next period/);
     has(s,/from day 18 less than your shortest cycle to day 11 less than your longest/);
     has(s,/the 5 days before ovulation and the day itself/);
-    has(s,/two full cycles are logged \(three first days\)/);
-    has(s,/up to the last 12\. Until then it assumes 28 days/);
+    has(s,/From your first full cycle \(two first days\) the forecast learns from your own cycles, up to the last 12\./);
+    has(s,/Before the first one it assumes 28 days/);
     has(s,/differ by more than 9 days/);
     has(s,/average length of your recent cycles, 28 days/);   // 28 28 29 27 28, weighted toward the recent: 28
     has(s,/not contraception and not a diagnosis/);
     await pr.page.evaluate(()=>closeSheet());
   });
-  await test('what the sheet says is what cycModel and cycPredict do: personal from the third first day, ovulation 12 days before, the window shortest − 18 to longest − 11',async()=>{
+  await test('after one 34-day cycle the calendar counted 32 days while the (i) sheet said "the average length of your recent cycles, 28 days": the sheet says 32',async()=>{
+    /* one cycle of 34: k = 6.76/8.41 = 0.8038; (0.8038 × 29 + 34)/1.8038 = 31.77 → 32; 31 May + 32 = 2 Jul */
+    const keep=await pr.value('JSON.stringify(PRIV.periods)');
+    await pr.page.evaluate(()=>{PRIV.periods=['2026-04-27','2026-05-31'];psave()});
+    let s='',next='';
+    try{
+      next=await pr.value('cycleNow().p.next.date');
+      await pr.sheet('cycleMarksSheet()','#scrim .cymk');
+      s=(await pr.value(`document.querySelector('#scrim .cymhow').innerText`)).replace(/\s+/g,' ');
+    }finally{await pr.page.evaluate(k=>{closeSheet();PRIV.periods=JSON.parse(k);psave()},keep)}
+    ok(next==='2026-07-02','the next period after one 34-day cycle is not 2 Jul: '+next);
+    has(s,/average length of your recent cycles, 32 days/);
+    ok(!/recent cycles, 28 days/.test(s),'the sheet still says 28 days: '+s.slice(0,160));
+  });
+  await test('what the sheet says is what cycModel and cycPredict do: learning from the second first day, 12 luteal days after ovulation, the window shortest − 18 to longest − 11',async()=>{
     const r=await pr.value(`(function(){
       var two=cycModel(['2026-04-27','2026-05-25'].map(function(d){return{start:d}})),
           three=cycModel(['2026-03-31','2026-04-27','2026-05-25'].map(function(d){return{start:d}})),
           m=cycModel(PRIV.periods.map(function(d){return{start:d}})), p=cycPredict(m,'2026-06-04');
-      return JSON.stringify({two:two.personal,three:three.personal,next:p.next.date,ov:p.ovulation.date,fer:p.fertile,len:Math.round(m.len),used:m.used.length});
+      return JSON.stringify({one:cycModel([{start:'2026-05-25'}]).half,learns:two.half,two:two.personal,three:three.personal,twoLen:Math.round(two.len),next:p.next.date,ov:p.ovulation.date,fer:p.fertile,len:Math.round(m.len),used:m.used.length});
     })()`);
     const o=JSON.parse(r);
-    ok(o.two===false,'two first days (one cycle) already make a personal forecast: '+r);
+    ok(o.one===null,'one first day already has a range of its own: '+r);
+    /* one cycle of 28: k = 6.76/8.41 = 0.8038, (0.8038 × 29 + 28)/1.8038 = 28.45 → 28, with its own range */
+    ok(o.learns>0&&o.twoLen===28,'the forecast does not learn from the first full cycle: '+r);
+    ok(o.two===false,'two first days (one cycle) already draw the likely days: '+r);
     ok(o.three===true,'three first days (two cycles) do not make a personal forecast: '+r);
-    /* 25 May + 28 = 22 Jun ±2 (20–24 Jun: cycles of 26 and 30); 22 Jun − 12 = 10 Jun;
-       window: min(27, 26) − 18 = day 8 = 1 Jun … max(29, 30) − 11 = day 19 = 12 Jun */
+    /* 25 May + 28 = 22 Jun, 20–25 Jun (cycles of 26 and 31; worked by hand in test/cycle.test.js); ovulation 9 Jun,
+       the 12 luteal days 10–21 Jun; window: min(27, 26) − 18 = day 8 = 1 Jun … max(29, 31) − 11 = day 20 = 13 Jun */
     ok(o.len===28&&o.next==='2026-06-22','next period is not 22 Jun after a 28-day usual: '+r);
-    ok(o.ov==='2026-06-10','ovulation is not 12 days before 22 Jun: '+r);
-    ok(o.fer&&o.fer.from==='2026-06-01'&&o.fer.to==='2026-06-12','the fertile window is not 1–12 Jun: '+r);
+    ok(o.ov==='2026-06-09','there are not 12 luteal days between ovulation and 22 Jun: '+r);
+    ok(o.fer&&o.fer.from==='2026-06-01'&&o.fer.to==='2026-06-13','the fertile window is not 1–13 Jun: '+r);
   });
   await pr.close();
   console.log('\n'+pass+' passed, '+fail+' failed');

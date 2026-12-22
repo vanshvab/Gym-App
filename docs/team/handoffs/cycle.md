@@ -5,6 +5,26 @@ Zone: `public/js/ui/screen-cycle.js`, `public/js/domain/cycle.js`, `public/js/da
 Specs (project docs): `claude/tasks/cycle-tracking-spec.md`, `claude/tasks/female-physiology-spec.md`,
 `claude/tasks/doctor-report-spec.md`.
 
+## 22 Dec — the forecast learns (branch `pr/cycle-learn-1222`, not pushed; the coordinator ships)
+Ivan: «цикл повинен ще перевіритись… дуже потужний ресерч… навчився на даних… trustful і якісним».
+- `domain/cycle.js`: `CYC_PRIOR` (S320). Length = her recency-weighted mean pulled toward 29 d by
+  `k = min(1, variance/2.9²)/n`; range = 80 % Student-t on a ratio scale from a spread that starts typical (SD 2.6, 2 df)
+  and is never under her own; learning starts at the FIRST full cycle (`model.half != null`; `personal` still means two).
+  Ovulation = cycle day `len − luteal` (was a day late); after a measured sign the period is `luteal + 1` days on.
+  Her own luteal phase is learned from past cycles with a positive LH test or a BBT shift (`cycMeasured`, `cycOvOf`).
+- `test/cycle.bench.js` measures it (simulated people from published figures, labelled; the real fixture walked forward).
+  Write-up with the before/after table, sources and limits: `docs/science/cycle-prediction.md`.
+- `screen-cycle.js` line of `cycleMarksSheet`: the sheet's "average length" follows the forecast from the first cycle.
+  `strings/cycle.js` (shared file): `fcPersonal` reworded to say what the forecast now does.
+- RED ON PURPOSE until Ivan's yes: `test/block-moved.test.js` and `test/block-content.test.js` for `cycleCard`. Their
+  fixture is one logged cycle, and the card now reads "3 – 16 Dec" where it read "5 – 19 Dec" (same look, new dates).
+  With his yes: `node test/block-moved.test.js --recapture --only=cycleCard`, and the one date line in
+  `test/fixtures/blocks/cycleCard/content-en.json` and `content-uk.json` (block-content's `--recapture` takes every block).
+- Sources were read in search summaries only (PubMed, PMC, publishers blocked): open the papers before quoting them.
+- Open: the six "approximate" days for irregular cycles hold the true ovulation day in about half of simulated cycles
+  — widening them is a look change (picture first). Wrist temperature / HRV need a licensed data stream. Age and BMI
+  priors and cross-user learning were looked at and not built (reasons in the write-up).
+
 ## 21 Dec — PR #222 (the cycle's own consent) brought onto main
 Red since 20 Dec: `test/food-entry-edit.test.js` (an «Unsaved entry» sheet over Edit under CI load) — fixed on main by
 #238, not by this PR. Main merged in twice (no rebase): the consent kinds are now sync, ai, bodyai, plan, cycle plus

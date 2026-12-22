@@ -63,8 +63,8 @@ function seed(P,o){return `ST.profile.sex='f';ST.settings.newDesign=${o.nd!==fal
     await pr.screen("NAV=[{screen:'cycle'}]",'.cyhero');
     const s=(await pr.value('cycleTile().sub')).replace(/\u00a0/g,' ')+' '+await pr.value(`document.querySelector('.cyhero').parentNode.innerText.replace(/\u00a0/g,' ')`);
     hasnt(s,/Nothing is predicted|Нічого не прогнозується/);
-    has(s,/Next period in 14–38 days/);  // the tile's line: 24 May − 10 May = 14, 17 Jun − 10 May = 38 (±12, audit F9)
-    has(s,/expected 24 May\s?–\s?17 Jun/); // the screen
+    has(s,/Next period in 15–40 days/);  // the tile's line: 25 May − 10 May = 15, 19 Jun − 10 May = 40 (41 days, 11 early to 14 late: test/cycle-import.test.js)
+    has(s,/expected 25 May\s?–\s?19 Jun/); // the screen
     await pr.page.evaluate(()=>{NAV=[];render()});
   });
   await test('the period list writes last year\'s dates with the year, and a past period with no end shows its cycle — "end not marked" only where the end is missing on the open period',async()=>{
