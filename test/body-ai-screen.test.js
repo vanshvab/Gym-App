@@ -71,7 +71,7 @@ const W={uk:{
   for(const lang of ['uk','en']){
     const S=await H.boot({net,env:{AI_IMPORT_KEY:'sk-test',AI_STRONG_DAY:'3'}});
     const u=S.user('ivan');
-    const signin=`CL().token=${JSON.stringify(u.token)};CL().user={handle:'ivan',name:'Ivan'};`;
+    const signin=`CL().token=${JSON.stringify(u.token)};CL().user={id:${JSON.stringify(u.id)},handle:'ivan',name:'Ivan'};`;
     const p=await boot({lang,seed:'none',clock:'2026-12-06T10:00:00',state:signin+PROFILE});
     if(!p){console.log('SKIP: playwright is not installed here');process.exit(0)}
     await wire(p.page,S); await p.page.evaluate(SEED);
@@ -185,14 +185,22 @@ const W={uk:{
       ['offline',7,async()=>{await p.page.context().setOffline(true);await p.page.route('**/api/ai/bodyfat-photo',r=>r.abort('internetdisconnected'))},async()=>{await p.page.context().setOffline(false);await unarm()}],
       ['net',8,async()=>{await p.page.route('**/api/ai/bodyfat-photo',r=>r.abort('failed'))},unarm],
       ['slow',9,async()=>{await p.page.evaluate("API_TIMEOUT.slow=300");await p.page.route('**/api/ai/bodyfat-photo',async r=>{await new Promise(x=>setTimeout(x,1500));try{await r.abort()}catch(e){}})},async()=>{await p.page.evaluate("API_TIMEOUT.slow=90000");await unarm()}],
-      ['session',10,answer(401,{error:'auth.required'}),unarm],
       ['rate',11,answer(429,{error:'rate'}),unarm],
       ['big',12,answer(413,{error:'too_large'}),unarm],
       ['down',13,answer(500,{error:'boom'}),unarm],
     ];
     const got={};
-    for(const c of cases){got[c[0]]=await bad(c[1],c[2],c[3]); if(c[0]==='session')await p.page.evaluate(signin+"save()")}
-    t(lang+': offline, server unreachable, too slow, session ended, too many requests, photos too big and a server fault each get their own sentence and a Try again',function(){
+    for(const c of cases)got[c[0]]=await bad(c[1],c[2],c[3]);
+    /* The session ended: since 22 Dec that is the sign-in screen itself, and signed in again the person is back at the photos. */
+    await p.page.evaluate(RETAKE(10));await answer(401,{error:'auth.required'})();
+    await p.page.evaluate("BFAI=Object.assign({},BFAI0);render();bfaiRun()");await p.page.waitForSelector('.signin #au_mail',{timeout:12000});
+    const gone2=await p.page.evaluate(()=>[document.querySelector('.signin-lead').textContent,!!document.querySelector('.k-screen'),JSON.stringify(NAV)]);
+    await unarm();await p.page.evaluate(signin+"save();render()");
+    const again2=await p.page.evaluate(()=>[!!document.querySelector('.signin'),!!document.querySelector('.k-screen'),JSON.stringify(NAV)]);
+    t(lang+': the session ended while Claude was asked: the sign-in screen says whose, and signing in returns to the same place',function(){
+      ok(/@ivan/.test(gone2[0]),gone2[0]);is(gone2[1],false);is(again2,[false,true,gone2[2]]);
+    });
+    t(lang+': offline, server unreachable, too slow, too many requests, photos too big and a server fault each get their own sentence and a Try again',function(){
       for(const k of Object.keys(got)){
         ok(got[k].txt.indexOf(L.e[k])>=0,k+': '+got[k].txt); ok(got[k].retry,k+': no Try again');
         for(const o of Object.keys(got))if(o!==k)ok(got[k].txt.indexOf(L.e[o])<0,k+' says the words of '+o+': '+got[k].txt);

@@ -102,6 +102,7 @@ design      public/js/ui/drag-sort.js
 design      public/js/ui/charts.js
 
 sport       public/js/ui/screen-sport.js
+sport       public/js/ui/screen-cal.js
 sport       public/js/ui/screen-activities.js
 sport       public/js/ui/volchart.js
 sport       public/js/ui/sport-hue.js
@@ -205,6 +206,7 @@ endurance   public/js/domain/endur-records.js
 endurance   public/js/domain/workout-build.js
 endurance   public/js/domain/workout-file.js
 endurance   public/js/domain/ble*.js
+endurance   public/js/domain/calendar.js
 endurance   public/js/domain/endur-stats.js
 endurance   public/js/domain/cardio-rest.js
 endurance   public/js/domain/sport-map.js
@@ -268,6 +270,7 @@ body        worker/safety.js
 body        worker/invite.js
 body        worker/moderation.js
 body        public/js/domain/photo-nsfw.js
+body        public/js/nsfw-worker.js
 
 cycle       public/js/domain/cycle.js
 cycle       public/js/data/cycle-*.js

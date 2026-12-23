@@ -186,7 +186,8 @@ const sheetUp=P=>P.page.evaluate(()=>!!document.querySelector('#scrim .sheetc #l
     const P=await app({net:'NO'});
     await P.page.evaluate(()=>{CL().token=null;CL().user=null;save()});
     is(await P.value('locOnOpen()'),'');
-    await P.sheet('idSheet()','#view .k-screen .idlist');     // Profile is a screen since 20 Dec
+    await P.page.evaluate(()=>{render();idSheet()});
+    ok(await P.page.$('.signin'),'Profile is drawn without an account');   // signed out there is the sign-in screen only (22 Dec)
     ok(!(await P.page.$('#p_loc')),'the row is drawn without an account');
     await P.close();
   });
