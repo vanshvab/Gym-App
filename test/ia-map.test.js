@@ -51,7 +51,7 @@ const SCREEN_OF={
   'recap ydays':'recap','recap yvol':'recap','recap ylift':'recap','recap yrec':'recap','recap ymus':'recap','recap yhour':'recap','recap ysport':'recap','recap ynum':'recap','recap yme':'recap','recap yend':'recap','recap yph':'recap','recapShare year':'recapShare',
   swapOver:'swap',statsDay:'stats',exTech:'ex',exHist:'ex',exNever:'ex','compete-share':'cpShare',
   'sheet:activity':'actSheet','sheet:sign in':'authSheet','sheet:check-in':'weekAn','sheet:enter code':'codeSheet',
-  'sheet:coverage':'coverageSheet','sheet:delete account':'erase','sheet:goals':'goalsSheet','sheet:import files':'importFilesSheet',
+  'sheet:coverage':'coverageSheet','sheet:delete account':'eraseStart','sheet:goals':'goalsSheet','sheet:import files':'importFilesSheet',
   drink:'recipe',   // a drink of one's own is the dish builder (22 Dec)
   'sheet:import':'importSheet','sheet:new food':'newFoodSheet','sheet:partial days':'partialDaysSheet','sheet:label camera':'scanSheet',
   'sheet:profile':'profileSheet','sheet:quick add':'quickAddSheet','sheet:scan':'scanSheet','sheet:stimulus':'stimSheet',

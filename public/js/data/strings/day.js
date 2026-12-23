@@ -12,6 +12,7 @@ strings('day',{
   meals:        ['Meals', 'Прийоми їжі'],
   meal:         ['Meal {n}', 'Прийом {n}'],
   addMeal:      ['Add a meal', 'Додати прийом'],
+  renameMeal:   ['Rename {meal}', 'Перейменувати: {meal}'],
   removeMeal:   ['Remove meal {n}', 'Прибрати прийом {n}'],
   training:     ['Training', 'Тренування'],
   trainDays:    ['Days', 'Дні'],

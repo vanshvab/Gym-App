@@ -158,7 +158,8 @@ const near=(a,b)=>Math.abs(a-b)<=4;
         const bad=[];
         /* notifications allowed on this phone (pushState 'on'), so Notifications lists its quiet hours */
         const rows=[['#p_train','setTrain','#p_eff','setEff'],['#p_train','setTrain','#p_rest','setRest'],
-          ['#p_food','setFood','#p_fmode','setFoodMode'],['#p_notif','setNotif','#p_quiet','setQuiet'],['#p_day','day','#day_wd','dayDays']];
+          ['#p_food','setFood','#p_fmode','setFoodMode'],['#p_notif','setNotif','#p_quiet','setQuiet'],['#p_day','day','#day_wd','dayDays'],
+          ['#p_food','setFood','#p_meals','mealTimes']];
         for(const [r1,s1,r2,s2] of rows){
           await home(nd);
           await pg.evaluate(function(){CL().token='t';CL().user={handle:'ivan',name:'Ivan'};notifPrefs().quiet.on=true;window.navPS=window.navPS||pushState;pushState=function(){return'on'};setSheet()});await settle();

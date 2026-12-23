@@ -208,6 +208,7 @@ const SCREENS=[
   {id:'setHealth', go:"NAV=[{screen:'settings'},{screen:'setHealth'}]"},
   {id:'setQuiet',  go:"notifPrefs().quiet.on=true;NAV=[{screen:'settings'},{screen:'setNotif'},{screen:'setQuiet'}]"},
   {id:'dayDays',   go:"NAV=[{screen:'day'},{screen:'dayDays'}]"},
+  {id:'mealTimes', go:"NAV=[{screen:'settings'},{screen:'mealTimes'}]"},
   /* the water card's gear: its entries, the week, the goal and the two amounts (14 Dec) */
   {id:'water',     go:"TAB='food';setWaterOn(true);if(!waterEntries(today()).length){waterAdd(250);waterAdd(500)}NAV=[{screen:'water'}]", input:'#w_goal'},
   /* the check-in (Ivan, 22 Dec): what is due, one done and one put off, and the end of it */
@@ -219,6 +220,8 @@ const SCREENS=[
   {id:'bfAiOn',    go:"ST.profile.sex='m';ST.profile.born=1995;ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];ST.profile.bfAi=[{id:'a1',date:'2026-11-29',pose:'front',prev:'2026-11-01',lo:13,hi:17,conf:'medium',comparable:true,trend:'leaner',notes:[],at:1},{id:'a2',date:'2026-11-01',pose:'front',prev:null,lo:15,hi:19,conf:'low',comparable:null,trend:null,notes:[],at:1}];ST.settings.bfAiOn=true;NAV=[{screen:'body'},{screen:'bfAi'}]"},
   {id:'bfAiLimit',    go:"ST.profile.sex='m';ST.profile.born=1995;ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];ST.profile.bfAi=[{id:'a1',date:'2026-11-29',pose:'front',prev:'2026-11-01',lo:13,hi:17,conf:'medium',comparable:true,trend:'leaner',notes:[],at:1},{id:'a2',date:'2026-11-01',pose:'front',prev:null,lo:15,hi:19,conf:'low',comparable:null,trend:null,notes:[],at:1}];ST.settings.bfAiOn=true;BFAI=Object.assign({},BFAI0,{limit:{data:{limit:'strong',retry:3600000},until:Date.now()+3600000}});NAV=[{screen:'body'},{screen:'bfAi'}]"},
   {id:'bpCam',     go:"ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];NAV=[{screen:'body'},{screen:'bpCam'}]"},
+  {id:'eraseStay', go:"NAV=[{screen:'settings'},{screen:'setId'},{screen:'eraseStay'}]"},
+  {id:'eraseStart',go:"NAV=[{screen:'settings'},{screen:'setId'},{screen:'eraseStart'}]", input:'#er_phrase'},
   {id:'erase',     go:"NAV=[{screen:'erase',params:{to:''}}]", input:'#er_code'},
   {id:'history',   go:"NAV=[{screen:'history'}]"},
   /* Edit a finished workout (audit TRK-6): fields, set rows, the Save bar. */

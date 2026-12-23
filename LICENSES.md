@@ -414,6 +414,11 @@ The test pictures `test/fixtures/fitness-shirtless-body-up.jpg` and
 `exercises/Lower_Back_Curl/0.jpg` of free-exercise-db at the pinned commit
 above (public domain, the Unlicense).
 
+## The tortoise on the page before deleting an account (`public/img/more/tortoise.webp`)
+
+Ours: made for OVERHUMAN with Recraft (22 Dec 2026, a paid plan, which gives the maker the rights to use the result
+commercially).
+
 ## Bring a friend and the partner programme (`public/img/bring`, `public/img/partner`)
 
 Both are ours. The ten animals over the code (raccoons, penguins, cat, kangaroo, tortoise, hamster, bear, elephant, geese,

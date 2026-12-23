@@ -4528,7 +4528,7 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 .mtag::before{content:'';width:7px;height:7px;border-radius:3px;background:var(--mk)}
 .mtag.p{--mk:var(--macro-protein)}.mtag.c{--mk:var(--macro-carbs)}.mtag.f{--mk:var(--macro-fat)}
 .msadv{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;margin-bottom:8px;border-radius:14px;background:var(--tile);border:1px solid var(--line)}
-.msadv>svg{flex:0 0 auto;color:var(--fg-3);margin-top:1px}
+.msadv>svg,.msadv>.k-ig{flex:0 0 auto;color:var(--fg-3);margin-top:1px}
 .msadv b{display:block;font-size:var(--fs-sm)}
 .msadv .tiny{display:block;margin-top:4px;color:var(--fg-2);line-height:1.45}
 .msadv.warn{background:color-mix(in srgb,var(--warn) 10%,var(--tile));border-color:color-mix(in srgb,var(--warn) 30%,transparent)}
@@ -5411,6 +5411,23 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 .k-row.st-act{justify-content:center}
 .k-row.st-act .k-main{flex:0 1 auto;align-items:center}
 .k-row.st-bad .k-label{color:var(--bad)}
+/* Deleting the account (ui/screen-erase.js): a quiet line on Profile, then a page of its own. */
+.st-quiet{display:block;margin:0 auto;min-height:44px;padding:0 var(--sp-4);background:none;border:0;font:inherit;font-size:var(--fs-sm);color:var(--fg-2)}
+.er-lead{margin:0;color:var(--fg-2)}
+.er-stay{display:grid;justify-items:center;text-align:center;gap:var(--sp-2)}
+.er-stay img{height:190px;width:auto}
+.er-stay h2{margin:var(--sp-2) 0 0;font-size:34px;line-height:1.08;font-weight:700;letter-spacing:-.035em}
+.er-stay p{margin:0;color:var(--fg-2)}
+.er-nums{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--tile);border-radius:var(--r);padding:var(--sp-4) 0}
+.er-nums>div{display:grid;gap:2px;align-content:start;text-align:center;padding:0 var(--sp-2)}
+.er-nums>div+div{border-left:1px solid var(--line)}
+.er-nums b{font-size:28px;line-height:1.1;letter-spacing:-.03em}
+.er-nums span{font-size:var(--fs-xs,12px);color:var(--fg-2)}
+.er-ways{display:grid;gap:var(--sp-2)}
+.er-type{display:grid;gap:var(--sp-2)}
+.er-type p{margin:0}
+.er-say{color:var(--fg-2)}
+.er-phrase{font-size:var(--fs-lg);font-weight:700;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .k-row.st-step{gap:var(--sp-3)}
 .k-row.st-step .istep,.k-row.st-step .istep button{height:var(--tap)}
 .k-row.st-me{min-height:80px;gap:var(--sp-4)}
@@ -6644,6 +6661,12 @@ button[aria-busy="true"]:disabled{opacity:1}
 .sheet h3:has(+ .pswbody){margin-bottom:var(--sp-3)}
 /* My day (ui/screen-day.js): a meal row is its time and a trash icon; the weekday picker sits under its label. */
 .dayml .dtf{flex:1;min-width:0}
+.dayml{gap:0;align-items:flex-start}
+/* Its times stand in the row itself, no box inside the box (Ivan, 23 Dec: «Випускай Б»). */
+.daypg .dtbtn{background:none;border:0;border-radius:0;padding:0}
+.dayml .dtbtn .grow{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mtnone{color:var(--warn)}
+.msadv .btn{margin-top:var(--sp-2)}
 .daywd{flex-wrap:wrap}
 .daywd .k-chips{flex-basis:100%}
 .k-row>.dtf{flex:1;min-width:0}
@@ -6834,6 +6857,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/lift.js"></script>
 <script src="js/data/strings/location.js"></script>
 <script src="js/data/strings/look.js"></script>
+<script src="js/data/strings/mealtimes.js"></script>
 <script src="js/data/strings/mini.js"></script>
 <script src="js/data/strings/morefriends.js"></script>
 <script src="js/data/strings/mus.js"></script>

@@ -49,6 +49,7 @@ const SCREENS=[
      was printed bare there. */
   ['activities: swim and run', "ST.activities=[];addAct({type:'swim',dist:1.4,dur:42,date:addDays(today(),-3)});addAct({type:'run',dist:8.3,dur:47,date:addDays(today(),-1)});addAct({type:'bike',dist:23.7,dur:70,date:addDays(today(),-5)});NAV=[{screen:'acts',params:{}}]"],
   ['my day',     "ST.profile.day={wk:{wake:450,meals:[480,780,1110,1260],sleep:1380},we:{wake:540,meals:[600,840,1200],sleep:1440},train:{days:[0,2,4],at:1080},at:1};NAV=[{screen:'day',params:{}}]"],
+  ['when to eat', "mwEdit().on=true;NAV=[{screen:'mealTimes',params:{}}]"],
   ['body',       "NAV=[{screen:'body',params:{}}]"],
   /* Settings and its sections: screens since 20 Dec (they were the 'profile' sheet) */
   ['settings',   "NAV=[{screen:'settings',params:{}}]"],
@@ -163,7 +164,6 @@ const SHEETS=[
   ['enter code',     'codeSheet'],
   ['coverage',       'coverageSheet'],
   ['food colours',   'mealKeySheet'],   // Diary › By hour: the colour key's sheet (Ivan, 21 Dec, variant B)
-  ['delete account', 'eraseAsk'],
   ['goals',          'goalsSheet'],
   ['import',         'importSheet'],
   ['file from Hevy', 'lkSrc', "'hevy'"],
@@ -290,7 +290,9 @@ const UK_ALLOWED=new Set([
      stereodescriptor, written in Latin in every language, like EZ- of the EZ bar. */
   'L-',
   /* V-подібна: the bar is named after the shape of the Latin letter. */
-  'V-'
+  'V-',
+  /* The surname of the researcher whose study a meal tip names, «(Res та ін., 2012)»: a name is written as its owner writes it. */
+  'Res'
 ]);
 
 /* Latin words on screen that are data or quotation, not interface text. */
