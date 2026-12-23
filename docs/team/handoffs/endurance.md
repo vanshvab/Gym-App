@@ -4,6 +4,11 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 кілька разів. Чи всі данні рахуються вірно. Чи вся статистика правильна і зрозуміла», «Всі неточності чи
 помилки теж виправити по всіх аналізах», «Виправлення їжі в гармін теж виправляй».
 
+## 23 Dec: a workout as a file (`domain/workout-file.js`)
+- `wofZwo(w,{name,note})` → `{file,text}` or `{err,steps}`; `wofFit(w,date,{name})` → `{file,bytes}` or `{err,need}`. Pure, no screen yet.
+- The .FIT uses the same steps as the Garmin connection (`gwCardio`, `gwFitSteps`), watts of that day. The .ZWO is % of threshold, bike and power only.
+- Not checked: a .ZWO opened in the real Zwift, a .FIT on a real Edge. Both need a person.
+
 ## State
 - One reading rule for a night (audit F6): `hrvState` / `rhrState` / `sleepState` / `readPeriod` in
   `domain/activities.js` (S02, S40). The Health card, How to improve, Patterns, `dayReady` and `nightOf` read
@@ -29,8 +34,3 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 - F2 untouched (needs Ivan's raw rows).
 - Garmin bands (Body Battery, stress) are from Garmin's manual pages read through search; the pages could
   not be fetched here.
-
-## 23 Dec: a workout as a file (`domain/workout-file.js`)
-- `wofZwo(w,{name,note})` → `{file,text}` or `{err,steps}`; `wofFit(w,date,{name})` → `{file,bytes}` or `{err,need}`. Pure, no screen yet.
-- The .FIT uses the same steps as the Garmin connection (`gwCardio`, `gwFitSteps`), watts of that day. The .ZWO is % of threshold, bike and power only.
-- Not checked: a .ZWO opened in the real Zwift, a .FIT on a real Edge. Both need a person.
