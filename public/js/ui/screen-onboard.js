@@ -200,7 +200,7 @@ function runStart(){
 function runStartNow(later){
   const P=RUN; if(!P)return;
   const r=startPlan({name:String(P.name||'').trim()||P.src||'Мій план',days:P.myo===true?obRunDays({days:P.days},true):P.days,run:P.run,idle:later===true,
-    weeks:planWeeks(P),startRIR:P.startRIR,endRIR:P.endRIR,kind:P.kind,tpl:P.tpl,focus:P.focus,prio:P.prio});
+    weeks:planWeeks(P),startRIR:P.startRIR,endRIR:P.endRIR,kind:P.kind,tpl:P.tpl,focus:P.focus,prio:P.prio,orig:P.orig});
   if(!r.ok){toast('Додай хоча б одну вправу');return}
   /* A day added to a plan that was already running replaces it rather than
      standing beside it: two plans with the same name, one of them a day
@@ -218,7 +218,7 @@ function runStartNow(later){
   /* A program of several blocks: the later ones wait in the same folder, made
      now and switched off, each its own mesocycle (domain/program-format.js). */
   (P.queue||[]).forEach(function(q){
-    const n=startPlan({name:q.name,days:q.days,weeks:q.weeks,startRIR:q.startRIR,endRIR:q.endRIR,kind:'custom',idle:true});
+    const n=startPlan({name:q.name,days:q.days,weeks:q.weeks,startRIR:q.startRIR,endRIR:q.endRIR,kind:'custom',idle:true,orig:P.orig});
     if(n.ok&&planFolderOf(r.meso))planMove(n.meso,planFolderOf(r.meso));
   });
   /* A plan that came through the builder was its draft; it is a plan now. */
@@ -359,7 +359,7 @@ function editProgram(id){if(proDoor())return;openBuilder(progSeed(id,'library'))
    two ends of the RIR ramp are what the fields open on. */
 function runFromPlan(id){
   const m=ST.mesos.find(x=>x.id===id); if(!m)return;
-  const P=planState({name:repeatMeso(m).name,src:m.name,days:weekOneDays(m),kind:m.kind,tpl:m.tpl,focus:m.focus,prio:m.prio,dir:planFolderOf(m)});
+  const P=planState({name:repeatMeso(m).name,src:m.name,days:weekOneDays(m),kind:m.kind,tpl:m.tpl,focus:m.focus,prio:m.prio,dir:planFolderOf(m),orig:m.orig||''});
   if(!m.plain){P.startRIR=m.startRIR;P.endRIR=m.endRIR}
   runOpen(P);
 }

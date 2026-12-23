@@ -134,6 +134,10 @@ training    public/js/domain/training.js
 training    public/js/domain/meso.js
 training    public/js/domain/session*.js
 training    public/js/domain/plan-*.js
+training    public/js/domain/program-share.js
+training    public/js/data/program-take.js
+training    public/js/ui/program-send.js
+training    worker/shares.js
 training    public/js/domain/programs.js
 training    public/js/domain/swap.js
 training    public/js/domain/warmup.js

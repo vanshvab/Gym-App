@@ -842,6 +842,51 @@
   "s_reverse_lunge": {
    "photo": "Dumbbell_Rear_Lunge",
    "verdict": "ok"
+  },
+  "s_heels_elevated_barbell_squat": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_dumbbell_crossover_step_up": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_front_foot_elevated_barbell_split_squat": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_hammer_curl_to_press": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_hindu_push_up": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_double_crunch": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_hanging_single_leg_raise": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_ghd_sit_up": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_dumbbell_clean": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
   }
  },
  "previous": "🔎2, catalogue audit D–K, 2026-12-11 (verdicts kept where this check agrees)"

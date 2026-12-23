@@ -196,7 +196,8 @@ const handleOf = s => String(s == null ? '' : s).trim().replace(/^@/, '').toLowe
 const clip = s => String(s == null ? '' : s).slice(0, CONTENT_MAX);
 
 /* The route, or null when the path is not this module's.
-   dep.areFriends(env, a, b), dep.ownerAlert(env, key, subject, text). */
+   dep.areFriends(env, a, b), dep.ownerAlert(env, key, subject, text),
+   dep.programWords(env, messageId): the words of a program sent in a message. */
 export async function safetyRoute(env, me, p, method, body, dep) {
   if (p !== 'blocks' && p !== 'reports' && p !== 'reports/resolve' && p !== 'mod/notice' && p !== 'feed/hide' && p !== 'feed/mute') return null;
   await safetyTables(env);
@@ -382,7 +383,8 @@ async function reportTarget(env, me, kind, id, dep) {
       'SELECT m.id, m.from_id, m.to_id, m.body, u.handle FROM messages m JOIN users u ON u.id = m.from_id WHERE m.id = ?1'
     ).bind(id).first();
     if (!m || m.to_id !== me.id) return { error: m && m.from_id === me.id ? 'report.own' : 'report.gone', status: m && m.from_id === me.id ? 400 : 404 };
-    return { id: m.id, userId: m.from_id, handle: m.handle, content: m.body };
+    const prog = dep.programWords ? await dep.programWords(env, m.id) : '';         // a program sent in it: its words are the content too
+    return { id: m.id, userId: m.from_id, handle: m.handle, content: m.body + (prog ? '\n' + prog : '') };
   }
   if (kind === 'workout') {
     const w = await env.DB.prepare(
@@ -454,7 +456,8 @@ async function resolveReport(env, me, body) {
        the time the owner acts is left alone. */
     const u = r.target_user_id;
     if (r.kind === 'comment') stmts.push(env.DB.prepare('DELETE FROM comments WHERE id = ?1 AND user_id = ?2').bind(r.target_id, u));
-    if (r.kind === 'message') stmts.push(env.DB.prepare('DELETE FROM messages WHERE id = ?1 AND from_id = ?2').bind(r.target_id, u));
+    if (r.kind === 'message') stmts.push(env.DB.prepare('DELETE FROM program_shares WHERE message_id = ?1 AND user_id = ?2').bind(r.target_id, u),
+      env.DB.prepare('DELETE FROM messages WHERE id = ?1 AND from_id = ?2').bind(r.target_id, u));
     if (r.kind === 'workout') {
       const his = 'EXISTS (SELECT 1 FROM workouts WHERE id = ?1 AND user_id = ?2)';
       stmts.push(

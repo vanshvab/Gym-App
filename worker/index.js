@@ -22,6 +22,7 @@ import { consentRoute, consentGranted, consentNote, aiFeatOff, withoutCycle, con
 import { ageRoute, accountAge, MINOR_SYSTEM, minorScreen, minorSignal, minorLog } from './age.js';
 import { safetyRoute, safetyTables, notBlockedSql, blockBetween, isOwner, notHiddenSql, modRefusal, feedShownSql, mutedHandles } from './safety.js';
 import { photoRoute, photoResolve, heldCount, sexualText } from './moderation.js';
+import { shareRoute, shareOpen, sharesFor, shareReportText } from './shares.js';
 import { inviteRoute, inviteWho, socialWithin, PENDING_OUT_MAX } from './invite.js';
 import { socialRoute, socialTables, canSeeWorkouts, followRequests, followStateOf, canMessage, chatStateOf, chatRequests } from './social.js';
 import { reactRoute, reactionsFor } from './reactions.js';
@@ -275,6 +276,7 @@ const RATE = {
   stripe:   { max: 6000, win: 60 * 1000 },                // Stripe's notifications, all from its few addresses; signed
   claude:   { max: 3000, win: 60 * 1000 },
   admin:    { max: 120, win: 60 * 1000 },                // the owner's admin panel, counted after the owner gate (worker/admin.js)
+  share:    { max: 60, win: 15 * 60 * 1000 },             // a program behind a link, before an account (worker/shares.js)
   invite:   { max: 30, win: 15 * 60 * 1000 },             // who is behind an invite link, before an account (worker/invite.js)                // Claude's sign-in calls: every Claude user comes from Anthropic's few addresses
 };
 /* The network an address stands for. An IPv6 address is counted by its /64:
@@ -1387,7 +1389,9 @@ function postRow(r, me, chat, whole) {
 
 /* Who may see a workout: oneself, a friend, an accepted follower (worker/social.js). */
 const canSee = (env, a, b) => canSeeWorkouts(env, a, b, areFriends);
-const SAFETY_DEP = { areFriends, canSee, ownerAlert };
+/* a program sent is announced as the message it is (worker/shares.js) */
+const shareSent = (env, url, later, me) => ({ sent: (to, line) => later(notify(env, to, { kind: 'msg', title: me.name || me.handle, body: line.slice(0, 140), tag: 'dm-' + me.handle, url: '/?open=chat:' + me.handle }, url.origin)) });
+const SAFETY_DEP = { areFriends, canSee, ownerAlert, programWords: shareReportText };
 /* 18+ moderation of the photos others see (worker/moderation.js): the same ledger, ceilings and cache as every AI call. */
 const MOD_DEP = { aiTables, aiReserve, aiSettle, aiRelease, aiCost, ageOf: (env, id) => accountAge(env, id, stateProfile) };
 /* Pro (worker/billing.js): who is 18, and letters a person can answer. */
@@ -1568,6 +1572,11 @@ const ROUTES = checkRoutes([
   { method: ['POST', 'DELETE'], path: 'follow', auth: 'user', handler: async ({ env, url, p, method, body, me }) => socialRoute(env, me, p, method, body, url) },
   { method: 'POST', path: 'follow/respond', auth: 'user', handler: async ({ env, url, p, method, body, me }) => socialRoute(env, me, p, method, body, url) },
   { method: 'GET', path: 'discover', auth: 'user', handler: async ({ env, url, p, method, body, me }) => socialRoute(env, me, p, method, body, url) },
+  /* a program or a folder sent in a chat or behind a link (worker/shares.js, Ivan 23 Dec) */
+  { method: 'POST', path: 'share/send', auth: 'user', handler: async ({ env, url, later, p, method, body, me }) => shareRoute(env, me, p, method, body, url, shareSent(env, url, later, me)) },
+  { method: 'GET', path: 'share/get', auth: 'user', handler: async ({ env, url, later, p, method, body, me }) => shareRoute(env, me, p, method, body, url, shareSent(env, url, later, me)) },
+  { method: ['GET', 'POST', 'DELETE'], path: 'share/link', auth: 'user', handler: async ({ env, url, later, p, method, body, me }) => shareRoute(env, me, p, method, body, url, shareSent(env, url, later, me)) },
+  { method: 'GET', path: 'share/open', auth: 'public', rate: 'share', handler: async ({ env, url }) => shareOpen(env, url) },
   /* messages only after a follow and a yes (worker/social.js, Ivan 15 Dec) */
   { method: 'POST', path: 'chat/ask', auth: 'user', handler: async ({ env, url, p, method, body, me }) => socialRoute(env, me, p, method, body, url) },
   { method: 'POST', path: 'chat/respond', auth: 'user', handler: async ({ env, url, p, method, body, me }) => socialRoute(env, me, p, method, body, url) },
@@ -2147,12 +2156,12 @@ const ROUTES = checkRoutes([
     await env.DB.prepare('UPDATE messages SET read_at=?1 WHERE from_id=?2 AND to_id=?3 AND read_at IS NULL')
       .bind(now(), other.id, me.id).run();
     /* each message's reactions (worker/reactions.js), only where there are some */
-    const rx = await reactionsFor(env, (results || []).map(m => m.id), me, other);
+    const ids = (results || []).map(m => m.id), rx = await reactionsFor(env, ids, me, other), cards = await sharesFor(env, ids);
     return json({
       with: { handle: other.handle, name: other.name || other.handle },
       can_send: can, revoke: !!mine,
       messages: (results || []).reverse().map(m => Object.assign({ id: m.id, mine: m.from_id === me.id, body: m.body, at: m.created_at },
-        rx[m.id] ? { reactions: rx[m.id] } : {})),
+        rx[m.id] ? { reactions: rx[m.id] } : {}, cards[m.id] ? { share: cards[m.id] } : {})),
     });
   } },
 

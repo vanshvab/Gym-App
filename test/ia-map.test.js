@@ -108,6 +108,8 @@ const SCREEN_OF={
   'sheet:calendar: pause':'calPauseSheet','sheet:calendar: another day':'calDays','sheet:calendar: why likely':'calEstInfo',
   'nd-patterns':'recPat','nd-improve':'recHow',
   /* the chat with reactions, the exercise search, the coach's sheets, the cycle's sheets, the swap's list */
+  shared:'shared','shared-folder':'shared','shared-gone':'shared','chat-program':'chat',   // a program that was sent (ui/program-send.js)
+  'sheet:send program':'progSendSheet','sheet:send link':'progSendSheet','sheet:send links':'progSendSheet','sheet:send link off':'progSendSheet','sheet:send ask':'progSendSheet',
   'chat-rx':'chat','chat-rxbar':'chat','search-exercises':'search',
   'sheet:coach':'coachSheet','sheet:coach undermev':'coachSheet','sheet:coach why':'coachSheet',
   'sheet:cycle day log':'cycleLog','sheet:cycle marks':'cycleMarksSheet',swapList:'swap',

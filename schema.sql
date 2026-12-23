@@ -775,3 +775,19 @@ CREATE TABLE IF NOT EXISTS link_waiting (
   taken_at   INTEGER,
   PRIMARY KEY (user_id, service, ext_id)
 );
+
+-- A program or a folder sent in a chat (message_id) or behind a link (token);
+-- pack is a snapshot, read through public/js/domain/program-share.js (worker/shares.js).
+CREATE TABLE IF NOT EXISTS program_shares (
+  id         TEXT PRIMARY KEY,
+  user_id    TEXT NOT NULL,
+  message_id TEXT,
+  token      TEXT,
+  ref        TEXT,
+  meta       TEXT NOT NULL,
+  pack       TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_program_shares_msg ON program_shares(message_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_program_shares_token ON program_shares(token);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_program_shares_ref ON program_shares(user_id, ref);
