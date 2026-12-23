@@ -98,6 +98,7 @@ function viewFor(cur,ob){
     if(cur.screen==='bring')return viewBring();                // Bring a friend: the link and its QR code (ui/screen-bring.js)
     /* the partner programme, off until PARTNER_ON (ui/screen-partner.js) */
     if(cur.screen==='partner'&&PARTNER_ON)return viewPartner();
+    if(cur.screen==='partnerTip'&&PARTNER_ON)return viewPartnerTip(cur.params);
     if(cur.screen==='ambassador'&&PARTNER_ON)return viewAmbassador();
     if(cur.screen==='partnerHome'&&PARTNER_ON)return viewPartnerHome();
     if(cur.screen==='compete')return viewCompete();            // friend competitions (ui/screen-compete.js)

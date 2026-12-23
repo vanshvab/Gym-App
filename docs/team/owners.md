@@ -119,6 +119,7 @@ health      public/js/ui/more-friends.js
 health      public/js/ui/screen-bring.js
 health      public/js/ui/screen-partner.js
 health      public/js/data/partner-terms.js
+health      public/js/data/partner-tips.js
 onboard     public/js/ui/screen-onboard*.js
 onboard     public/js/ui/screen-wizard.js
 onboard     public/js/domain/onboard-flow.js

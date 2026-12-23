@@ -70,7 +70,7 @@ async function read(pg,png){
   await t('switched on: every partner page opens from More, holds its pictures and nothing runs past the edge',async function(){
     on=true; const P=await open(375,667), pg=P.page;
     await pg.evaluate(function(){NAV=[];TAB='me';render();document.querySelector('[onclick*="\'partner\'"]').click()});
-    for(const k of ['shop','gym','coach','creator','ambassador','partnerHome']){
+    for(const k of ['shop','gym','coach','food','blog','club','work','ambassador','partnerHome']){
       const r=await pg.evaluate(async function(k){
         if(k==='ambassador'||k==='partnerHome')go(k);else{viewSet('partner.kind',k);render()}
         const im=[...document.querySelectorAll('#view img')].filter(function(i){return getComputedStyle(i).display!=='none'});
@@ -79,10 +79,24 @@ async function read(pg,png){
         return{n:im.length,bad:bad,wide:document.documentElement.scrollWidth,text:document.querySelector('#view').innerText};
       },k);
       is([r.bad,r.wide],[[],375],k);
-      ok(r.n>=(k==='partnerHome'?0:5),k+' shows '+r.n+' pictures');
+      ok(r.n>=(k==='partnerHome'?0:6),k+' shows '+r.n+' pictures');
       ok(!/pyramid|multi-?level|recruit/i.test(r.text),k);
     }
+    /* an idea opens its own page with four steps, and Back returns to the same kind of partner */
+    const tip=await pg.evaluate(function(){NAV=[{screen:'partner'}];viewSet('partner.kind','gym');render();document.querySelector('.pt-strip .pt-tip').click();
+      return{steps:document.querySelectorAll('.pt-how li').length,title:document.querySelector('#view').innerText.includes(t('ptip.t.tv'))}});
+    is(tip,{steps:4,title:true});
+    await pg.waitForTimeout(400); await pg.click('.k-back, [data-back], button[aria-label="Back"]'); await pg.waitForTimeout(400);
+    is(await pg.evaluate(function(){return document.querySelector('#view [role=tab][aria-selected=true]').dataset.v}),'gym');
+    /* what the app cannot do yet is not offered, not even by an old address */
+    is(await pg.evaluate(function(){return[].concat(...Object.keys(PT_IDEAS).map(partnerIdeas)).filter(function(i){return PT_SOON.indexOf(i)>=0})}),[]);
+    ok(await pg.evaluate(function(){return !viewPartnerTip({id:'recipe'}).includes(t('ptip.t.recipe'))}),'a hidden idea opens');
     await P.close();
+  });
+  await t('every idea has its picture in both languages, under 60 KB',function(){
+    const ids=new Function(fs.readFileSync(path.join(__dirname,'../public/js/data/partner-tips.js'),'utf8')+';return [...new Set([].concat(...Object.values(PT_IDEAS)))].map(function(i){return PT_PIC[i]||i})')();
+    const bad=[]; ids.forEach(function(i){['uk','en'].forEach(function(l){const f=path.join(__dirname,'../public/img/partner/'+i+'-'+l+'.webp');if(!fs.existsSync(f)||fs.statSync(f).size>6e4)bad.push(i+'-'+l)})});
+    ok(ids.length>30); is(bad,[]);
   });
   await t('the share follows the people who ever started paying: 25, then 30, 35, 40, 45 at 10, 20, 50, 100',function(){
     const f=new Function(fs.readFileSync(path.join(__dirname,'../public/js/data/partner-terms.js'),'utf8')+';return partnerLevel')();

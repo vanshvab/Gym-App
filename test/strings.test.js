@@ -140,6 +140,8 @@ const catIds=()=>{const c={console,Math,Object,Array,String,Number};vm.createCon
 const PARTIAL={};
 ['exd.desc.','exd.safe.','exd.s1.','exd.s2.','exd.s3.','exd.s4.','exd.s5.','exd.s6.','exd.m1.','exd.m2.','exd.m3.','exd.m4.','exn.name.','exn.find.','exn.drop.']
   .forEach(p=>{PARTIAL[p]=catIds});
+['t.','l.','s1.','s2.','s3.','s4.'].forEach(p=>{FAMILIES['ptip.'+p]=()=>{const c={Object,Array};vm.createContext(c);
+  vm.runInContext(fs.readFileSync(path.join(ROOT,'data/partner-tips.js'),'utf8')+';globalThis.IDS=[...new Set([].concat(...Object.values(PT_IDEAS)))]',c);return c.IDS}});
 /* Every source file except the string tables and the engine itself. */
 function sources(){
   const out=[];
