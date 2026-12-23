@@ -86,7 +86,7 @@ function viewCalEdit(p){
   if(SB.old)out.push(uiList([uiRow({raw:true,cls:'zn-row',pic:uiPic('undo'),label:esc(t('build.old')),sub:esc(t('build.oldSub')),onclick:'sbOld()'})]));
   out.push(sbStats(date));
   out.push('<div class="k-group">'+sbList(SB.steps,'',date)+'<p class="tiny muted">'+esc(t('build.holdHint'))+'</p><div class="k-chips sb-add">'+[['build.addStep','sbAddStep()'],['build.addRep','sbAddRep()'],['build.addTpl','sbTplSheet()']].map(x=>'<button type="button" class="k-chip" onclick="'+x[1]+'">'+icon('plus',15)+' '+esc(t(x[0]))+'</button>').join('')+'</div></div>');
-  out.push('<div class="k-group"><div class="k-sec">'+esc(t('build.aim'))+'</div>'+uiChips(ms.map(k=>[k,t(SB_AIM[k])]),m,'sbAimSet')+'</div>');
+  out.push('<div class="k-group"><div class="k-sec">'+esc(t('build.aim'))+'</div>'+uiSeg({id:'sbaim',label:t('build.aim'),cur:m,act:'sbAimSet({v})',items:ms.map(k=>[k,t(SB_AIM[k])])})+'</div>');
   if(!(thr>0))out.push(uiList([uiRow({pic:uiPic(m==='hr'?'heart':SCOPE_ICON[SB.sport]),raw:true,cls:'zn-row',label:esc(t('build.noThr')),sub:esc(t(m==='hr'?'build.noThrH':m==='power'?'build.noThrW':'build.noThrP')),chev:true,onclick:"go('thrEdit',{kind:'"+m+"',sc:'"+SB.sport+"'})"})]));
   out.push(uiStack(uiField({id:'sb_n',label:t('build.name'),value:SB.name,place:sbAuto(SB.sport,SB.steps),aria:t('build.name'),oninput:'sbName(this)'})+'<input type="hidden" id="sb_w" value="'+esc(SB.was)+'" data-was="'+esc(SB.was)+'">',
     p.id?uiBtn(t('build.mineDel'),'sbMineDel()','ghost danger'):uiList([later?sbCk(SB.later,'build.later','build.laterSub',{n:later},'SB.later=!SB.later;sbSet()'):'',
@@ -132,8 +132,8 @@ function sbStep(sid){
   const zr=k=>{const g=k?sbTgt(m,k):null;return uiRow({raw:true,cls:'zn-row',pic:sbZc(k),label:k?k+' · '+esc(t(SB_ZN[k-1])):esc(t('build.free')),sub:k?esc(calAbs({tgt:g},SB.sport,date)):'',attr:'role="radio" aria-checked="'+(z===k)+'"',end:z===k?icon('check',18):'',onclick:'sbHard('+q+','+k+')'})};
   const bound=(k,l)=>step(t(l),t('build.pct',{v:s.tgt[k]}),[t('build.lower',{what:t(l)}),t('build.higher',{what:t(l)})],"sbEdge("+q+",'"+k+"',");
   sheet('<h3>'+esc(t(SB_K[s.k])+' · '+sbLen(s))+'</h3>'+sportIn(SB.sport,uiStack(
-    '<div class="k-group"><div class="k-sec">'+esc(t('build.kind'))+'</div><div class="k-chips">'+STW_KINDS.map(k=>'<button type="button" class="k-chip'+(s.k===k?' on':'')+'" aria-pressed="'+(s.k===k)+'" onclick="sbKind('+q+',\''+k+'\')">'+esc(t(SB_K[k]))+'</button>').join('')+'</div></div>',
-    '<div class="k-group"><div class="k-sec">'+esc(t('build.length'))+'</div>'+(SB.sport==='bike'?'':'<div class="k-chips">'+['time','dist'].map(k=>'<button type="button" class="k-chip'+(s.dur.t===k?' on':'')+'" aria-pressed="'+(s.dur.t===k)+'" onclick="sbBy('+q+',\''+k+'\')">'+esc(t(k==='time'?'build.byTime':'build.byDist'))+'</button>').join('')+'</div>')+
+    '<div class="k-group"><div class="k-sec">'+esc(t('build.kind'))+'</div>'+uiSeg({id:'sbkind',label:t('build.kind'),cur:s.k,act:'sbKind('+q+',{v})',items:STW_KINDS.map(k=>[k,t(SB_K[k])])})+'</div>',
+    '<div class="k-group"><div class="k-sec">'+esc(t('build.length'))+'</div>'+(SB.sport==='bike'?'':uiSeg({id:'sbby',label:t('build.length'),cur:s.dur.t,act:'sbBy('+q+',{v})',items:['time','dist'].map(k=>[k,t(k==='time'?'build.byTime':'build.byDist')])}))+
       '<div class="card">'+step(t(s.dur.t==='time'?'build.byTime':'build.byDist'),sbLen(s),[t('build.shorter'),t('build.longer')],'sbLong('+q+',')+'</div></div>',
     '<div class="k-group"><div class="k-sec">'+esc(t('build.hard'))+'</div><div role="radiogroup" aria-label="'+esc(t('build.hard'))+'">'+uiList([1,2,3,4,5,0].map(zr))+'</div></div>',
     s.tgt?'<div class="k-group"><div class="k-sec">'+esc(t('build.exact')+' · '+calAbs(s,SB.sport,date))+'</div><div class="card sb-edge">'+bound('lo','build.from')+bound('hi','build.to')+'</div></div>':'',
