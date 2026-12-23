@@ -460,10 +460,10 @@ function weekReportCard(){
   const head=function(pill){return'<div class="wrhead"><b class="sm">'+esc(t('food.wrTitle',{range:rng}))+'</b>'+(pill||'')+'</div>'};
   const counted=esc(t('food.wrCounted',{n:w.n}))+
     (w.excluded.length?' · '+esc(w.excluded.map(function(x){return t('food.wrLeft',{day:fdWeekday(x.d),why:t(x.why==='gaps'?'food.wrWhyGaps':'food.wrWhyPartial')})}).join(', ')):'');
-  if(w.n<2)return'<div class="card fdweek wrcard" id="fd_week" style="margin-top:12px">'+head('')+
+  if(w.n<2)return'<div class="card fdweek wrcard" id="fd_week" style="margin-top:var(--sp-8)">'+head('')+
     '<p class="wrfoot">'+counted+'</p><p class="tiny muted" style="margin:0">'+esc(t('food.wrFew'))+'</p></div>';
   const k=w.kcal, st=k.ok?'in':k.diff>0?'over':'under';
-  let h='<div class="card fdweek wrcard" id="fd_week" style="margin-top:12px">'+
+  let h='<div class="card fdweek wrcard" id="fd_week" style="margin-top:var(--sp-8)">'+
     head('<span class="wrpill '+st+'">'+esc(t(st==='in'?'food.wrIn':st==='over'?'food.wrOver':'food.wrUnder'))+'</span>')+
     '<div class="wrbig num">'+esc(fdSign(k.diff))+'<small> '+esc(t('food.wrKcal'))+'</small></div>'+
     '<div class="wrsub">'+esc(t('food.wrVerdictSub',{band:fdNum(k.band),n:w.inDay.length,of:of,pct:fmtNum((w.mode==='pro'?FOOD_PRO_EXACT:FOOD_BAND.kcal[0])*100)}))+'</div>'+
