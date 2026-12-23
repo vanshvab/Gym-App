@@ -139,8 +139,8 @@ async function twoDevices(A,base,a,b,read){
 
     /* 4. Move, from the programme's own sheet. */
     await tap('.plrow[data-plan="'+UL+'"]');
-    is(await a.value("[...document.querySelectorAll('#scrim [data-act]')].map(b=>b.dataset.act)"),['repeat','meso','edit','sliders','copy','folder','archive','delete'],
-      lang+': a programme\'s sheet: start over, change the approach (the block that is on), edit, name and look, duplicate, move, archive, delete');
+    is(await a.value("[...document.querySelectorAll('#scrim [data-act]')].map(b=>b.dataset.act)"),['repeat','meso','edit','sliders','send','copy','folder','archive','delete'],
+      lang+': a programme\'s sheet: start over, change the approach (the block that is on), edit, name and look, send (Ivan, 23 Dec), duplicate, move, archive, delete');
     await tap('#scrim [data-act="folder"]');
     is(await a.value("[...document.querySelectorAll('#planmove [data-to]')].map(b=>b.dataset.to)"),[F,'','new'],lang+': Move offers the folder, no folder, and a new one');
     await tap('#planmove [data-to="'+F+'"]',260);
@@ -152,7 +152,7 @@ async function twoDevices(A,base,a,b,read){
 
     /* 5. Name, colour, icon — the folder's, then a programme's. */
     await tap('.plfolder[data-folder="'+F+'"] .plfmore');
-    is(await a.value("[...document.querySelectorAll('#scrim [data-act]')].map(b=>b.dataset.act)"),['new','existing','edit','drag','delete'],lang+': a folder\'s menu: add new, add existing, edit, reorder, delete');
+    is(await a.value("[...document.querySelectorAll('#scrim [data-act]')].map(b=>b.dataset.act)"),['new','existing','send','edit','drag','delete'],lang+': a folder\'s menu: add new, add existing, send (Ivan, 23 Dec), edit, reorder, delete');
     await tap('#scrim [data-act="edit"]',280);
     is(await a.value("[document.querySelector('#pf_name').value,document.querySelector('#pf_save').classList.contains('k-idle')]"),['Cut 2027',true],lang+': Edit opens on the name it has, Save hidden until something changes');
     await p.fill('#pf_name','  Cut   spring  ');await tap('#pf_colors [data-v="green"]',80);

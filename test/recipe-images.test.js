@@ -9,17 +9,17 @@
    section and from the IPTC vocabulary.
 
    What is checked, on the real files of public/img/recipes:
-     1. every file has a row, and every row has both sizes;
-     2. the large one is 1200 x 900, the small one 480 x 360 (read from the
+     1. every file has a row, and every row has all three sizes;
+     2. they are 1200 x 900, 720 x 540 and 480 x 360 (read from the
         WebP header, not from the name);
      3. a photograph names its author and Unsplash inside the file, and its
         row gives the photo's page on unsplash.com;
      4. an AI illustration says so inside the file (IPTC DigitalSourceType
         trainedAlgorithmicMedia) and names its tool — and no photograph does,
         and no illustration carries a photographer's credit;
-     5. a picture stays small enough for a phone: 256 KB large, 64 KB small.
+     5. a picture stays small enough for a phone: 256 KB large, 96 KB middle, 64 KB small.
 
-   An "Own photo" row (Ivan's own picture of the cooked dish) needs both files
+   An "Own photo" row (Ivan's own picture of the cooked dish) needs all three files
    at the right size and nothing inside them. */
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
@@ -27,8 +27,8 @@ const DIR = path.join(ROOT, 'public/img/recipes');
 const LIC = fs.readFileSync(path.join(ROOT, 'LICENSES.md'), 'utf8');
 
 const KINDS = ['Unsplash photo', 'AI illustration', 'Own photo'];
-const SIZE = { '': [1200, 900], '-s': [480, 360] };
-const BUDGET = { '': 256 * 1024, '-s': 64 * 1024 };
+const SIZE = { '': [1200, 900], '-m': [720, 540], '-s': [480, 360] };
+const BUDGET = { '': 256 * 1024, '-m': 96 * 1024, '-s': 64 * 1024 };
 const AI_MARK = 'http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia';
 
 let pass = 0, fail = 0;
@@ -79,14 +79,14 @@ t('the table has rows, each id once, each of a known kind with its author or too
   }
 });
 
-t('every file in the folder has a row, and nothing but the two sizes of a row lives there', () => {
-  const stray = FILES.filter(f => { const m = /^([a-z0-9-]+?)(-s)?\.webp$/.exec(f); return !m || !BY[m[1]]; });
+t('every file in the folder has a row, and nothing but the three sizes of a row lives there', () => {
+  const stray = FILES.filter(f => { const m = /^([a-z0-9-]+?)(-[sm])?\.webp$/.exec(f); return !m || !BY[m[1]]; });
   ok(!stray.length, 'no row in LICENSES.md for: ' + stray.join(', '));
 });
 
-t('every row has both sizes, at 1200 x 900 and 480 x 360, within the phone budget', () => {
+t('every row has its three sizes, 1200 x 900, 720 x 540 and 480 x 360, within the phone budget', () => {
   const bad = [];
-  for (const r of ROWS) for (const suf of ['', '-s']) {
+  for (const r of ROWS) for (const suf of Object.keys(SIZE)) {
     const f = path.join(DIR, r.id + suf + '.webp');
     if (!fs.existsSync(f)) { bad.push(r.id + suf + '.webp is missing'); continue; }
     const i = webp(f);
@@ -100,7 +100,7 @@ t('a photograph carries its author and Unsplash inside the file, and its row giv
   const bad = [];
   for (const r of ROWS.filter(r => r.kind === 'Unsplash photo')) {
     if (!/^https:\/\/unsplash\.com\/photos\/[\w-]+$/.test(r.src)) bad.push(r.id + ': the source is not a photo page on unsplash.com');
-    for (const suf of ['', '-s']) {
+    for (const suf of Object.keys(SIZE)) {
       const f = path.join(DIR, r.id + suf + '.webp'); if (!fs.existsSync(f)) continue;
       const x = webp(f).xmp;
       if (!x.includes('Photo by ' + r.who + ' on Unsplash')) bad.push(r.id + suf + ': no "Photo by ' + r.who + ' on Unsplash" in the file');
@@ -113,7 +113,7 @@ t('a photograph carries its author and Unsplash inside the file, and its row giv
 
 t('an AI illustration says so inside the file and names its tool; it carries no photographer', () => {
   const bad = [];
-  for (const r of ROWS.filter(r => r.kind === 'AI illustration')) for (const suf of ['', '-s']) {
+  for (const r of ROWS.filter(r => r.kind === 'AI illustration')) for (const suf of Object.keys(SIZE)) {
     const f = path.join(DIR, r.id + suf + '.webp'); if (!fs.existsSync(f)) continue;
     const x = webp(f).xmp;
     if (!x.includes(AI_MARK)) bad.push(r.id + suf + ': no IPTC trainedAlgorithmicMedia mark in the file');
@@ -133,7 +133,7 @@ t('the readers themselves can fail: a wrong size, a missing mark and a stray fil
   // The same bytes with the XMP words broken must lose the mark.
   const cut = Buffer.from(big); const at = cut.indexOf('trainedAlgorithmicMedia');
   if (any.kind === 'AI illustration') { ok(at > 0, 'no mark to break'); cut.write('x', at); fs.writeFileSync(p, cut); ok(!webp(p).xmp.includes(AI_MARK), 'a broken mark still read as present'); }
-  ok(!/^([a-z0-9-]+?)(-s)?\.webp$/.test('Photo 1.JPG'), 'a stray name passed the pattern');
+  ok(!/^([a-z0-9-]+?)(-[sm])?\.webp$/.test('Photo 1.JPG'), 'a stray name passed the pattern');
   fs.rmSync(tmp, { recursive: true, force: true });
 });
 

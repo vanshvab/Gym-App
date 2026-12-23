@@ -27,7 +27,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   const flip=await pg.evaluate(()=>{const b=document.querySelector('.obn-cta').getBoundingClientRect();
     obnGo('sports',1);const c=document.querySelector('.obn-cta'), an=c.getAnimations();an.forEach(a=>{a.pause();a.currentTime=0});
     const r=c.getBoundingClientRect(), out={n:an.length,from:[Math.round(r.right),Math.round(r.width)],was:[Math.round(b.right),Math.round(b.width)]};
-    an.forEach(a=>a.finish());const e=c.getBoundingClientRect();out.end=Math.round(e.width);obnGo('welcome',-1);document.getAnimations().forEach(a=>a.finish());return out});
+    an.forEach(a=>a.finish());const e=c.getBoundingClientRect();out.end=Math.round(e.width);obnGo('welcome',-1);document.getAnimations().forEach(a=>{if(a.effect&&a.effect.getComputedTiming().endTime!==Infinity)a.finish()});return out});
   t('the main button travels: its first frame is the old button, its last the round one',()=>{
     if(flip.n<1)throw new Error('no animation on the button');
     is(flip.from,flip.was,'first frame [right edge, width]:');is(flip.end,56,'round at the end:');

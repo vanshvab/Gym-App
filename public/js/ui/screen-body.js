@@ -480,12 +480,11 @@ function bodyRemind(){
       '<button aria-pressed="'+(s.day===i)+'" onclick="msSetDay('+i+')">'+esc(new Date(2024,0,1+i).toLocaleDateString(LOC(),{weekday:'short'}).replace(/\.$/,''))+'</button>').join('')+'</div></div>'+
     pillRow('Як часто',[['1','Щотижня'],['2','Раз на 2 тижні']],String(s.every),'msSetEvery')+
     uiRow({cls:'remhour',label:esc(tr('Година')),raw:true,sub:esc(t('day.morning'))+' · '+esc(t('day.open')),value:String(s.hour).padStart(2,'0')+':00',chev:true,onclick:'dayOpen()'});
-  const tms=msTimes(s.hour);
-  h+='<div class="msnext">'+
-    (now?'<div class="msnhead">'+icon('calendar',18)+'<div class="grow"><b>'+esc(tr('Час замірів'))+'</b><span>'+esc(tr('Сантиметр і три фото — дві хвилини.'))+'</span></div>'+
-        '<button class="btn sm primary" onclick="msSheet()">'+esc(tr('Записати'))+'</button></div>'
-      :'<div class="msnhead">'+icon('calendar',18)+'<div class="grow"><span>'+esc(tr('Наступні заміри'))+'</span><b>'+esc(msDayLong(due))+'</b></div></div>')+
-    '<p>'+esc(tr(now&&due===today()?'Сьогодні нагадаю о':'Того дня нагадаю о'))+' '+esc(tms.join(', '))+'. '+esc(tr('Якщо не запишеш — ще по разу в наступні два дні. Щойно заміри записано — нагадування зупиняються.'))+
+  /* On a due day the red card at the top asks for the check-in and «New measurements» stands under the numbers: here
+     are settings only. On any other day the box says when the next is and when the reminders come. */
+  if(!now)h+='<div class="msnext">'+
+    '<div class="msnhead">'+icon('calendar',18)+'<div class="grow"><span>'+esc(t('body.msNext'))+'</span><b>'+esc(msDayLong(due))+'</b></div></div>'+
+    '<p>'+esc(tr('Того дня нагадаю о'))+' '+esc(msTimes(s.hour).join(', '))+'. '+esc(tr('Якщо не запишеш — ще по разу в наступні два дні. Щойно заміри записано — нагадування зупиняються.'))+
       (signedIn()&&typeof pushLive==='function'&&!pushLive()?' '+esc(tr('Щоб нагадування приходили на телефон, увімкни сповіщення в налаштуваннях.')):'')+'</p>'+
     '</div>';
   return h+'</div>';

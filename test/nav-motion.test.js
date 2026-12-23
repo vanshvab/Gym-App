@@ -182,7 +182,7 @@ const sx=tr=>{const m=/translate3d\((-?[\d.]+)%/.exec(tr||'');return m?+m[1]:0};
     const tops=[];
     for(const ms of [0,65,130,195,259]){tops.push(await pg.evaluate(ms=>{document.getAnimations().forEach(a=>{if(!a.effect.target.closest('#tabbar')){a.pause();a.currentTime=ms}});
       const r=document.getElementById('tabbar').getBoundingClientRect();return Math.round(r.top*10)/10+'/'+Math.round(r.height*10)/10},ms))}
-    await pg.evaluate(()=>document.getAnimations().forEach(x=>x.finish()));
+    await pg.evaluate(()=>document.getAnimations().forEach(x=>{if(x.effect&&x.effect.getComputedTiming().endTime!==Infinity)x.finish()}));
     ok(new Set(tops).size===1,'the bar: '+tops.join(' '));
   });
 

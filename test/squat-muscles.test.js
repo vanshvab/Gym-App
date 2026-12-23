@@ -60,9 +60,11 @@ t('4 sets of back squats: quads 4, glutes 2, adductors 2, hamstrings nothing',()
 });
 
 t('no squat in the catalogue counts toward hamstrings',()=>{
-  /* Every movement with "squat" in its id: 52 rows, six of which listed the hamstrings before. Lunges are a separate question and are not read here. */
+  /* Every movement with "squat" in its id: 52 rows, six of which listed the hamstrings before. Lunges are a separate question and are not read here.
+     57 since 22 Dec (T-GX 2): + Quarter Squat, Heels Elevated Barbell Squat, Overhead Dumbbell Squat, Front Foot Elevated
+     Barbell Split Squat, Overhead Dumbbell Split Squat. */
   const sq=A.CAT.filter(e=>/(^|_)squat(_|$)/.test(e.id));
-  is(sq.length,52,'ASSUMPTION BROKEN: the catalogue holds 52 rows named Squat (grep -c on catalog.js): ');
+  is(sq.length,57,'ASSUMPTION BROKEN: the catalogue holds 57 rows named Squat (grep -c on catalog.js): ');
   const bad=sq.filter(e=>e.pri.concat(e.sec||[]).indexOf('hams')>=0).map(e=>e.id);
   is(bad,[],'squats that still list the hamstrings: ');
 });

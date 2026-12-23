@@ -165,6 +165,7 @@ strings('food',{
   mealMenu:       ['{meal}: more', '{meal}: більше'],
   mealTot:        ['{kcal} kcal · P {p} g', '{kcal} ккал · Б {p} г'],
   entryMeal:      ['Meal', 'Прийом'],
+  srcMvt:         ['Basic food · Matvaretabellen 2026, Mattilsynet', 'Базовий продукт · Matvaretabellen 2026, Mattilsynet'],
   rcSrc:          ['My dish', 'Моя страва'],
   myDishes:       ['My dishes', 'Мої страви'],
   myDishesNew:    ['My dishes, make the first one', 'Мої страви, створити першу'],
@@ -969,6 +970,8 @@ strings('food',{
   pgTrainDays:  ['training days planned', 'тренувальні дні в плані'],   /* a caption under the number, not a phrase that agrees with it (U18: «2 тренувальних днів») */
   pgTrainDaysNone:['training days', 'тренувальні дні'],
   pgProtDaily:  ['g protein daily', 'г білка щодня'],
+  pgMake:       ['Build the program', 'Скласти програму'],
+  pgRestart:    ['Start over', 'Почати заново'],
   pgFlat:       ['The same every day: carb cycling is off or no training days are visible yet.', 'Однаково щодня: циклювання вуглеводів вимкнено або тренувальних днів ще не видно.'],
   pgCycle:      ['Carbs move from rest days to training days: protein and fat are the same each day, and the week adds up the same.',
                  'Вуглеводи переходять з днів відпочинку на тренувальні: білок і жири щодня ті самі, тиждень у сумі той самий.'],

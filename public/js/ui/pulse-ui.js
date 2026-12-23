@@ -144,13 +144,13 @@ function openFromUrl(){
    that place, and Back returns there (screen-crew.js openChat). */
 function openTarget(v,over){
   if(!v)return;
-  if(!signedIn()&&!/^(body|measure|supps|log|train|water|start|water-add|weekly)$/.test(v))return;
+  if(!signedIn()){OPENWANT=v;return}      // held until there is an account (ui/screen-signin.js)
   closeSheet&&$('#scrim .sheetc')&&closeSheet();
   if(v==='log'){if(ST.draft){CHAT=null;openLog()}return}
   if(v==='start'){CHAT=null;
     if(ST.draft){openLog();return}
     const m=ST.mesos.find(x=>x.active);
-    const w=m&&!mesoFinished(m)?mesoWeek(m):0, i=w?m.days.findIndex((d,k)=>!dayDone(m,w,k)):-1;
+    const w=m&&!mesoFinished(m)?mesoWeek(m):0, i=w?weekRecDay(m,w).day:-1;   // the day the Sport card and Health recommend, not merely the first undone one
     TAB='train';NAV=[];render();
     if(i>=0&&(m.days[i].slots||[]).length)startDay(m.id,i,w);
     return}
@@ -176,7 +176,7 @@ function openTarget(v,over){
   const k={friends:'friends',invites:'invites',chats:'chats',feed:'feed'}[v]||'chats';
   TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;setCrew(k);
 }
-function openFlush(){if(OPENWANT&&(signedIn()||/^(body|measure|supps|log|train|water|food|start|water-add)$/.test(OPENWANT))){const v=OPENWANT;OPENWANT=null;openTarget(v)}}
+function openFlush(){if(OPENWANT&&signedIn()){const v=OPENWANT;OPENWANT=null;openTarget(v)}}
 /* Asked from a tap, never on its own: a permission prompt nobody asked for is
    the one people deny, and a denial cannot be asked again. */
 async function pushOn(){

@@ -18,7 +18,9 @@ function blank(){return{
      default height is a number the app made up about a person and then used
      in a body-fat estimate; empty asks once and is honest meanwhile. */
   profile:{name:'',goal:'bulk',sex:'',born:null,height:null,bw:[],ms:[],lm:{}},
-  settings:{rest:150,theme:'',unit:'kg'},
+  /* Dark until the person says otherwise (Ivan, 23 Dec: «дефолтною завжди є темна тема»). '' is an answer, "as the
+     system", and whoever already has a state keeps the one in it. */
+  settings:{rest:150,theme:'dark',unit:'kg'},
   customEx:[], exNotes:{}, exAliases:{},
   mesos:[], sessions:[], draft:null,
   impDraft:null,                         // an import being checked, kept until it is built
@@ -61,6 +63,8 @@ function blank(){return{
   /* One object per date of what a watch measured: sleep, HRV, resting
      pulse, readiness, load — see domain/garmin.js for the fields. */
   daily:{},
+  /* Nights the person corrected or added, laid over the watch's (domain/activities.js dayRead). */
+  sleepFix:{},
   extGone:[],                            // ids of imported activities deleted by hand
   /* Everything the lifter has deleted, as {'<kind>:<id>': when}. A deletion
      cannot be stored as the absence of a row: states are merged by joining
@@ -77,6 +81,8 @@ function blank(){return{
   /* The cycle and the day's answers (core/private.js): two stamped answers and
      two lists of records, synced with the account like the weigh-ins. */
   cycle:{has:null,ask:null,periods:[],days:[]},
+  /* What is planned on the calendar, one stamped decision per entry — see domain/calendar.js. */
+  cal:{},
   friends:[],
   onboard:null
 }}

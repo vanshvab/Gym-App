@@ -66,14 +66,9 @@ const PHONES=[['SE',375,667],['13',390,844]];
 
 async function run(lang,phone){
   const L=lang+' '+phone[0]+': ';
-  let P;
-  try{P=await boot({lang,seed:'lifter',page:{viewport:{width:phone[1],height:phone[2]},isMobile:true,hasTouch:true}})}
-  catch(e){console.log('boot failed: '+e.message);P=null}
-  if(!P){t(L+'a browser to run in',false,'no browser');return}
-  try{
-    const pg=P.page;
-    /* The stand-in server: /api/state as worker/state.js answers it (revision, 409 with the account's copy). */
-    let acct={rev:0,enc:null,data:null,updated_at:''}, gets=0, inflight=0;
+  /* The stand-in server: /api/state as worker/state.js answers it (revision, 409 with the account's copy). */
+  let acct={rev:0,enc:null,data:null,updated_at:''}, gets=0, inflight=0;
+  const wire=async pg=>{
     await pg.route('**/api/**',async route=>{
       inflight++;
       try{
@@ -87,6 +82,13 @@ async function run(lang,phone){
         return await J({});
       }finally{inflight--}
     });
+  };
+  let P;
+  try{P=await boot({lang,seed:'lifter',page:{viewport:{width:phone[1],height:phone[2]},isMobile:true,hasTouch:true},wire})}
+  catch(e){console.log('boot failed: '+e.message);P=null}
+  if(!P){t(L+'a browser to run in',false,'no browser');return}
+  try{
+    const pg=P.page;
     const got=await pg.evaluate(async function(a){
       ST.sessions=[];ST.profile.bw=[];ST.profile.ms=[];ST.profile.bp=[];hevyImport(a.wk);measureImport(a.ms);
       ST.activities=a.acts;ST.daily=a.days;ST.settings.newDesign=true;

@@ -24,8 +24,8 @@ later. Then the workout opens. The account is offered after the first saved work
 - No deficit under 18, no phase without an age (`obPlan`); sync only after the consent.
 
 ## Borrowed
-`data/body-plate.js`, `ui/body-plate.js`, `img/body/*` belong to the body zone. `BODY_PLATE_ON` is off, so only the
-first run draws them; the rest of the app is unchanged.
+The figures are the body zone's: `fsFig` draws them with `bplBody` (`ui/body-figure.js`), 'lite' on the first screen and
+the plan step, 'small' on "First workout done". One set with the rest of the app: the older drawing and its files are gone.
 
 ## Technique of an imported program (own PR)
 `draftSlot` (`data/program-import.js`) carries the author's technique into the plan (`slot.tech`). Myo-reps written on a
@@ -51,8 +51,8 @@ Ivan, 22 Dec, wanted the choice of three: «Як тренуємось?» with me
 (`start.meso`, `start.myo`); the regular training is neither of them (`fsFlip` in `ui/screen-onboard-start.js`), so one of
 the three always stands chosen. Without a mesocycle the sets still move with recovery, so its text does not say "same sets".
 With no sex chosen the two mannequins stand right of the program's name.
-The figure moves onto the shared `bplBody` ('lite', 'small') in the body-figure owner's sweep, which also takes out the
-filter this screen had (`.fs-fig image`), and deletes `ui/body-plate.js` and `data/body-plate.js`.
+The figure is the shared `bplBody` since 23 Dec, without the filter this screen had. While the pictures load a silhouette
+stands in the same place (the `.fs-pair` rules); `test/first-run.test.js` holds both.
 
 ## Limits of myo-reps (own PR)
 The app holds them (S214): `slotFinisher(m, week, slot)` in `domain/session.js` is the one place a finisher is read from,
@@ -71,7 +71,22 @@ reads the page with `:has()` must name the live page (`:where(#view)`): the page
 - Push/pull/legs on 4 days as a rolling order: worse than upper / lower at 45, 60 and 90 minutes; left out (22 Dec).
 
 ## Open
-- When that sweep is on main: look at the first screen, the plan step and "First workout done" (SE, 13, Pro Max, in Safari's
-  height too, dark and light, with no sex chosen).
+- Delete the older mannequin's four files (body zone; see "Borrowed").
 - No recorded program file with a technique exists here; `test/import-technique.test.js` uses a page written for it.
 - Proposal to write: a mixed program (some days split, some full body). No build.
+
+## Plan screens in the first run's look, 23 Dec (local, not pushed: waits for Ivan's yes)
+Ivan: «Так є ж оновлений онбординг», «Тобто нічого зайвого бути не має. Дублікатів також».
+- Branch `pr/first-run-old-two-1223`, the short path: "I have a program" opens the import, "All programs" the library, the
+  goal is asked once. Test: `test/first-run.test.js`.
+- Branch `pr/first-run-newlook-1223`, on top of it: import, history, all programs, a program, own plan and "How do you
+  train?" in `ui/screen-plan-look.js` + `data/strings/look.js`. Test: `test/plan-look.test.js`.
+- One of each: "Build me a plan" (`planAsk`, then `mesoDraft` as its last step) replaced the separate form; `histImport` is
+  a screen instead of a screen and a sheet; `lkRun` asks how every plan is run, with the first run's own cards (`fsWays`).
+- Outside the first run "Build me a plan" does not ask the place: it opens the profile's equipment instead of writing over it.
+- Open: `test/ui-inventory.test.js` is red on purpose. Its gone controls are renames or parts of the replaced screens, and
+  only Ivan's typed yes puts them in `ui-inventory.renames.json`.
+- "From scratch" opens the editor itself (`mbQuick`), three empty days as the four-question sheet gave. The one question only
+  the sheet asked, the eating goal, is a row of an own plan's editor (`mbGoalSheet`, confirmed by `goalConfirm`). A plan
+  half built is not written over by that tap. The same answers give the same plan: `test/plan-look.test.js`.
+- An earlier local commit had stripped `white-space:nowrap` from 84 lines of `index.html`; put back in the merge with main.

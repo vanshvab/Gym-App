@@ -107,7 +107,9 @@ function clOpenBtn(p,inner,cls){
   return'<button type="button" class="'+cls+'" aria-label="'+esc(t('crewlook.prof.open',{name:clName(p)}))+'" '+
     'onclick="clProfOpen(\''+esc(p.handle)+'\')">'+inner+'</button>';
 }
-function clProfOpen(h){if(SHEET)closeSheet();go('friend',{handle:String(h)})}
+/* o: what the post it was opened from says of a person who is not a friend — {name, follow, chat}. */
+function clProfOpen(h,o){if(SHEET)closeSheet();go('friend',Object.assign({handle:String(h)},o&&o.follow?{name:String(o.name||h),follow:true,chat:String(o.chat||'')}:{}))}
+const CL_REL={};                         // nickname → my follow, changed on a profile this visit
 
 /* ---------- a friend's profile ----------
    A screen of its own (Back returns where it was opened: the chat, the
@@ -128,11 +130,11 @@ function clFeedList(){
   }
   return d===undefined?null:((d||{}).feed||[]);
 }
-function clProfWho(h){
+function clProfWho(h,name){
   const f=clFriendsList().find(function(x){return x.handle===h});
   if(f)return f;
   const w=CHAT&&CHAT.handle===h&&CHAT.data&&CHAT.data.with;
-  return w?{handle:w.handle,name:w.name}:{handle:h,name:h};
+  return w?{handle:w.handle,name:w.name}:{handle:h,name:name||h};
 }
 function clWorkRow(w){
   const bits=[fmtD(w.date),t('crew.min',{n:w.duration_min||0}),t('crewlook.prof.sets',{n:w.sets||0})];
@@ -140,7 +142,10 @@ function clWorkRow(w){
   return uiRow({label:w.title?usr(w.title):esc(t('crew.workout')),raw:true,sub:esc(bits.join(' · ')),pic:uiPic('train')});
 }
 function viewFriend(p){
-  const h=String((p||{}).handle||''), f=clProfWho(h);
+  const h=String((p||{}).handle||''), f=clProfWho(h,(p||{}).name);
+  /* Someone I follow and am not friends with (opened from their post): their workouts, Compare, and a message only as
+     far as they allowed it (worker/social.js); a joint session is between friends. */
+  const only=!!(p||{}).follow&&f.status!=='accepted', rel=only?(CL_REL[h]||'accepted'):'';
   const since=f.since?t('crewlook.prof.since',{date:new Date(f.since).toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'numeric'})}):'';
   const on=clOnline(h);
   const status=(on||since)?'<span class="cl-pstat">'+(on?'<span class="cl-pdot" aria-hidden="true"></span>'+esc(t('crewlook.online')):'')+
@@ -148,13 +153,28 @@ function viewFriend(p){
   const hero='<div class="cl-phero">'+avaFor(h,clName(f),f.ava!=null?f.ava:clAvaV(h),'cl-ava cl-pava')+
     '<b class="cl-pname">'+usr(clName(f))+'</b><span class="cl-h">@'+usr(h)+'</span>'+status+'</div>';
   const feed=clFeedList(), mine=feed?feed.filter(function(w){return w.handle===h}):null;
-  const works=mine===null?uiSkel(2):mine.length?uiList(mine.slice(0,10).map(clWorkRow)):'<p class="cl-quiet">'+esc(t('crewlook.prof.noWorkouts'))+'</p>';
-  const body=uiStack(hero,uiBtn(t('crewlook.message'),"clProfChat('"+esc(h)+"')",'primary'),
+  const works=typeof safMuted==='function'&&safMuted(h)?uiStack('<p class="cl-quiet cl-muted">'+esc(t('crewlook.prof.muted'))+'</p>',uiBtn(t('crewlook.prof.unmute'),"SAF={handle:'"+esc(h)+"',kind:'user'};safMute(false,this)")):
+    mine===null?uiSkel(2):mine.length?uiList(mine.slice(0,10).map(clWorkRow)):'<p class="cl-quiet">'+esc(t('crewlook.prof.noWorkouts'))+'</p>';
+  const body=uiStack(hero,only?clFollowActs(h,rel,mine&&mine[0]?mine[0].chat:p.chat):uiBtn(t('crewlook.message'),"clProfChat('"+esc(h)+"')",'primary'),
     '<div class="k-group"><div class="k-sec">'+esc(t('crewlook.prof.workouts'))+'</div>'+works+'</div>',
-    uiList([uiRow({label:esc(t('crewlook.prof.call')),raw:true,pic:uiPic('calendar'),onclick:"newInvite('"+esc(h)+"')",chev:true}),
+    only&&rel!=='accepted'?'':uiList((only?[]:[uiRow({label:esc(t('crewlook.prof.call')),raw:true,pic:uiPic('calendar'),onclick:"newInvite('"+esc(h)+"')",chev:true})]).concat([
       /* the 1-on-1 Compare (ui/screen-compete.js; Ivan, 20 Dec: variant A) */
-      uiRow({label:esc(t('compete.vs.open')),raw:true,pic:uiPic('barbell'),onclick:"cpVsOpen('"+esc(h)+"')",chev:true,cls:'cp-vsentry'})],t('crewlook.prof.together')));
-  return'<div class="cl-root cl-clean cl-prof">'+uiScreen({right:clMore(f,f.status==='accepted'),body:body})+'</div>';
+      uiRow({label:esc(t('compete.vs.open')),raw:true,pic:uiPic('barbell'),onclick:"cpVsOpen('"+esc(h)+"')",chev:true,cls:'cp-vsentry'})]),t('crewlook.prof.together')));
+  return'<div class="cl-root cl-clean cl-prof">'+uiScreen({right:only?safMenu({handle:h,name:clName(f),kind:'user',follow:rel!=='none'},{cls:'cl-more'}):clMore(f,f.status==='accepted'),body:body})+'</div>';
+}
+/* Under the name of someone I follow: write (they said yes), ask to write, or follow again after unfollowing here. */
+function clFollowActs(h,rel,chat){
+  if(rel==='none')return uiBtn(t('crew.find.follow'),"clFollow('"+esc(h)+"',this)",'primary');
+  if(rel==='pending'||chat==='pending')return'<p class="cl-quiet">'+esc(t('crew.chat.sent'))+'</p>';
+  if(chat==='ok'||chat==='friend')return uiBtn(t('crewlook.message'),"clProfChat('"+esc(h)+"')",'primary');
+  if(chat==='ask')return uiBtn(t('crew.chat.ask'),"chatAsk('"+esc(h)+"',this)",'primary');
+  return'';
+}
+async function clFollow(h,el){
+  try{
+    const r=await uiBusy(el,function(){return api('follow',{method:'POST',body:{handle:h}})});
+    CL_REL[h]=r.status; await safFeedAgain();
+  }catch(e){toast(e.status===429?t('crew.find.many'):t('crew.err.other'),{kind:'warn'})}
 }
 /* Message: back to the thread when the profile was opened from it, otherwise the thread opens over the profile. */
 function clProfChat(h){
@@ -320,8 +340,8 @@ function clThread(){
     const pos=first&&last?'solo':first?'top':last?'end':'mid';
     const st=i===lastMine?clStatus(m):null;
     const rx=clRxOf(m);
-    h+='<div class="clb '+side+' '+pos+(last?' tail':'')+(m.pending?' pend':'')+(rx.length?' rx':'')+'" data-mid="'+esc(String(m.id))+'">'+
-      clQuote(m)+'<span class="cl-txt">'+usr(m.body)+'</span>'+clRxBadge(m,rx)+'</div>';
+    h+='<div class="clb '+side+' '+pos+(m.share?' shr':'')+(last?' tail':'')+(m.pending?' pend':'')+(rx.length?' rx':'')+'" data-mid="'+esc(String(m.id))+'">'+
+      clQuote(m)+(m.share?shareCard(m):'<span class="cl-txt">'+usr(m.body)+'</span>')+clRxBadge(m,rx)+'</div>';
     if(last){
       if(m.pending)h+='<div class="cl-meta">'+uiWaitIn(t('crewlook.sending'))+'</div>';
       else h+='<div class="cl-meta">'+esc(clTime(m.at))+(st?' · '+esc(st.text):'')+'</div>';
@@ -595,7 +615,7 @@ searchDef('crewAdd',{
   get placeholder(){return t('crewlook.nickPh')},
   label:function(){return t('crewlook.nickPh')},
   head:function(){
-    return uiList([uiRow({label:esc(t('crewlook.invite')),raw:true,sub:esc(t('crewlook.inviteSub')),pic:uiPic('share'),onclick:'clInviteSheet()',chev:true,cls:'cl-invrow'})]);
+    return uiList([uiRow({label:esc(t('crewlook.invite')),raw:true,sub:esc(t('crewlook.inviteSub')),pic:uiPic('share'),onclick:'bringOpen()',chev:true,cls:'cl-invrow'})]);
   },
   body:function(q){
     const h=String(q||'').trim().replace(/^@/,'').toLowerCase();
@@ -641,72 +661,32 @@ searchDef('athletes',{
   }
 });
 
-/* ---------- the invite link: share, copy, QR, a new link ---------- */
-let CLINV=null;                          // {token} while the sheet is open
-let CLINVTOK=null;                       // the live invite token, fetched ahead for "Share your link" (screen-crew.js)
+/* ---------- the invite link; its page with the QR code is ui/screen-bring.js ---------- */
+/* The person's own link stays on this phone (Ivan, 23 Dec), so the code opens without a connection. It is kept beside the
+   session, never synced, and under whose it is: another account signed into here never shows it, and a reply that
+   lands after the account changed is dropped. The server is still asked on every opening: the link may have been
+   replaced from another device. */
 let CLINVWANT=false;
-/* Asked once per visit, when a screen with "Share your link" is drawn. */
-function clInvPrefetch(){
-  if(CLINVTOK||CLINVWANT||!signedIn())return;
-  CLINVWANT=true;
-  api('invite/link').then(function(r){CLINVTOK=r.token},function(){}).then(function(){CLINVWANT=false});
+function clInvWho(){const u=CL().user||{};return String(u.id!=null?u.id:u.handle||'')}
+function clInvKept(){const k=CL().inv;return k&&k.tok&&k.who&&k.who===clInvWho()?k.tok:null}
+function clInvKeep(tok,who){
+  if(!tok||!who||who!==clInvWho())return;
+  const k=CL().inv; if(!(k&&k.tok===tok&&k.who===who)){CL().inv={who:who,tok:tok};save()}
 }
 async function clInvToken(){
-  if(CLINVTOK)return CLINVTOK;
-  try{CLINVTOK=(await api('invite/link')).token}catch(e){CLINVTOK=null}
-  return CLINVTOK;
+  const who=clInvWho();
+  try{clInvKeep((await api('invite/link')).token,who)}catch(e){}
+  return who===clInvWho()?clInvKept():null;
 }
-const CL_QR='js/vendor/qrcode-generator-2.0.4.js';
+/* Fetched when a screen with "Share your link" is drawn, so the tap itself has it. */
+function clInvPrefetch(){
+  if(clInvKept()||CLINVWANT||!signedIn())return;
+  CLINVWANT=true;
+  clInvToken().then(function(){CLINVWANT=false});
+}
 const clInvUrl=function(tok){return location.origin+'/?inv='+tok};
-async function clInviteSheet(){
-  CLINV={token:null};
-  sheet('<div class="cl-invsheet">'+uiStack('<h3>'+esc(t('crewlook.invite'))+'</h3>',uiWait(t('crewlook.loading')))+'</div>');
-  try{CLINV.token=CLINVTOK=(await api('invite/link')).token}catch(e){toast(t('crew.err.other'),{kind:'warn'});closeSheet();return}
-  clInviteDraw();
-}
-function clQrSvg(text){
-  if(typeof qrcode!=='function')return'';
-  const q=qrcode(0,'M'); q.addData(text); q.make();
-  const n=q.getModuleCount(), m=2; let d='';
-  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+='M'+(c+m)+' '+(r+m)+'h1v1h-1z';
-  return'<svg class="cl-qr" viewBox="0 0 '+(n+2*m)+' '+(n+2*m)+'" role="img" aria-label="'+esc(t('crewlook.qr'))+'" shape-rendering="crispEdges">'+
-    '<rect width="100%" height="100%" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>';
-}
-async function clInviteDraw(){
-  if(!CLINV||!CLINV.token||!document.querySelector('#scrim .cl-invsheet'))return;
-  try{await loadScript(CL_QR,'qrcode')}catch(e){}
-  if(!CLINV||!document.querySelector('#scrim .cl-invsheet'))return;
-  const url=clInvUrl(CLINV.token);
-  sheet('<div class="cl-invsheet">'+uiStack('<h3>'+esc(t('crewlook.invite'))+'</h3>',
-    '<p class="sm muted">'+esc(t('crewlook.inviteHow'))+'</p>',
-    clQrSvg(url),
-    '<p class="cl-link">'+esc(url)+'</p>',
-    '<div class="cl-invacts">'+uiBtn(t('crewlook.shareBtn'),'clInviteShare(this)','primary')+uiBtn(t('crewlook.copy'),'clInviteCopy()')+'</div>',
-    uiBtn(t('crewlook.newLink'),'clInviteRevokeAsk()','ghost sm'))+'</div>');
-}
-async function clInviteShare(el){
-  const url=clInvUrl(CLINV.token), me=(CL().user||{}).handle||'';
-  const data={title:'OVERHUMAN',text:t('crew.inviteText',{h:me}),url:url};
-  try{if(navigator.share&&(!navigator.canShare||navigator.canShare(data))){await navigator.share(data);return}}
-  catch(e){if(e&&e.name==='AbortError')return}
-  clInviteCopy();
-}
-async function clInviteCopy(){
-  try{await navigator.clipboard.writeText(clInvUrl(CLINV.token));toast(t('crew.linkCopied'),{kind:'ok'})}
-  catch(e){toast(t('crewlook.copyNo'),{kind:'warn'})}
-}
-/* A new link is the next step in the same sheet (no popup over a popup). */
-function clInviteRevokeAsk(){
-  sheet('<div class="cl-invsheet">'+uiStack('<h3>'+esc(t('crewlook.newLinkQ'))+'</h3>','<p class="sm">'+esc(t('crewlook.newLinkWhat'))+'</p>',
-    uiBtn(t('crewlook.newLink'),'clInviteRevoke(this)','danger'),uiBtn(t('crew.back'),'clInviteDraw()'))+'</div>');
-}
-async function clInviteRevoke(el){
-  try{const r=await uiBusy(el,function(){return api('invite/link',{method:'POST',body:{revoke:true}})});CLINV.token=CLINVTOK=r.token;toast(t('crewlook.newLinkDone'),{kind:'ok'})}
-  catch(e){toast(t('crew.err.other'),{kind:'warn'})}
-  clInviteDraw();
-}
 
-/* ---------- a link that invites: ?add=<nickname> or ?inv=<token> ----------
+/* ---------- a link that invites: ?add=<nickname> or ?inv=<token>, or shows a program: ?prog=<token> ----------
    Ivan, 14 Dec: he opened his own ?add= link in Telegram, which has a browser
    of its own and no account in it, and the app showed the first run and forgot
    the invite — it lived in a variable, and the sign-in round trip reloads.
@@ -724,18 +704,19 @@ function invPending(){
   const p=ST.invite;
   return p&&typeof p==='object'&&p.v&&Date.now()-(+p.at||0)<INV_KEEP?p:null;
 }
-function invShown(){return!!invPending()}
+function invShown(){return!!invPending()}      // said yes to and still signed out: the sign-in screen (gateOn, ui/screen-signin.js)
 function invFromUrl(){
   /* The token kept by yesterday's version, moved once to where it lives now. */
   if(ST.settings&&ST.settings.invTok){if(!ST.invite)ST.invite={k:'inv',v:ST.settings.invTok,at:stampAt(),go:false};ST.settings.invTok='';save()}
-  const q=new URLSearchParams(location.search||''), add=q.get('add'), inv=q.get('inv');
-  if(add==null&&inv==null)return;
-  q.delete('add');q.delete('inv');
+  const q=new URLSearchParams(location.search||''), add=q.get('add'), inv=q.get('inv'), prog=q.get('prog');
+  if(add==null&&inv==null&&prog==null)return;
+  q.delete('add');q.delete('inv');q.delete('prog');
   const rest=q.toString();
   history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')+location.hash);
-  if(inv!=null){
-    if(!/^[0-9a-f]{32}$/.test(inv)){toast(t('crewlook.invBroken'),{kind:'warn'});return}
-    ST.invite={k:'inv',v:inv,at:stampAt(),go:false};
+  if(inv!=null||prog!=null){
+    const v=prog!=null?prog:inv;
+    if(!/^[0-9a-f]{32}$/.test(v)){toast(t(prog!=null?'progshare.gone':'crewlook.invBroken'),{kind:'warn'});return}
+    ST.invite={k:prog!=null?'prog':'inv',v:v,at:stampAt(),go:false};
   }else{
     const h=String(add).trim().replace(/^@/,'').toLowerCase();
     if(!INV_HANDLE.test(h)){toast(t('crewlook.invBroken'),{kind:'warn'});return}
@@ -744,7 +725,7 @@ function invFromUrl(){
   INVWHO=null;save();
 }
 /* The link again, for "open it in Safari". */
-function invUrl(p){return location.origin+'/?'+(p.k==='inv'?'inv=':'add=')+encodeURIComponent(p.v)}
+function invUrl(p){return location.origin+'/?'+(p.k==='add'?'add=':p.k+'=')+encodeURIComponent(p.v)}
 /* Telegram, Instagram, Facebook and friends open links in a browser of their
    own, with storage of their own: the account from Safari is not there. */
 function invInApp(){
@@ -778,7 +759,9 @@ function invWho(p){
   return INVWHO;
 }
 function viewInvite(){
-  const p=invPending(), w=invWho(p), me=signedIn();
+  const p=invPending();
+  if(p.k==='prog')return viewShareLand(p);         // ui/program-send.js
+  const w=invWho(p), me=signedIn();
   const mine=me&&w.who&&String(w.who.handle).toLowerCase()===String(CL().user.handle||'').toLowerCase();
   if(w.gone||mine)return'<div class="cl-root cl-clean cl-land">'+uiStack(brandBlock(),
     '<h2 class="k-title">'+esc(t(mine?'crewlook.landOwn':'crewlook.landGone'))+'</h2>',
@@ -808,6 +791,7 @@ function inviteFlush(){
   const p=invPending();
   if(!p){if(ST.invite){ST.invite=null;save()}return}
   if(!signedIn())return;
+  if(p.k==='prog'){if(p.go){p.go=false;save()}return}   // a program is only shown; adding it is a tap of its own
   if(p.go)invSend(null);
 }
 async function invSend(el){

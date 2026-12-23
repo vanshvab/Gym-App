@@ -31,7 +31,7 @@ function viewSwap(p){
   const plain=SWAP_UI.why==='plain'?uiList([uiRow({label:esc(t('swap.plainNote')),raw:true,cls:'wk-wrap'})]):'';
   return uiScreen({title:t('swap.title'),body:from+plain+body+
     uiList([uiRow({pic:icon('search',20),label:esc(t('swap.find')),raw:true,chev:true,onclick:'swapSearch()'})])+
-    (list.length?'<p class="k-sub wk-src" id="swsrc">'+swapSrcHtml()+'</p>':'')});
+    (list.length?'<p class="k-sub wk-src" id="swsrc">'+swapSrcHtml()+'</p>'+proMark('swap'):'')});
 }
 /* The first step: why. One list of rows, no popup: what the swap changes
    depends on the answer (domain/swap.js, swapReasons). */

@@ -1,8 +1,6 @@
 /* OVERHUMAN — strings: bringing a program or workouts in (ui/screen-progimport.js).
    English first, Ukrainian beside it (core/lang.js). */
 strings('imp',{
-  heroTitle:    ['Photo, file or text', 'Фото, файл чи текст'],
-  pasteLabel:   ['Text or Hevy API key', 'Текст чи ключ API Hevy'],
   hevyRoutes:   ['From Hevy: paste your API key here, or add its CSV export under history below.',
                  'З Hevy: сюди можна вставити ключ API або додати його експорт CSV в історії нижче.'],
   hevyLinkNo:   ['Hevy links aren\'t opened', 'Посилання Hevy не відкриваються'],
@@ -145,6 +143,7 @@ strings('imp',{
   startHint:    ['Starting weight from the imported program', 'Стартова вага з перенесеної програми'],
   hevyLeft:     ['Not everything came across: Hevy has more routines than one import can read.',
                  'Перенесено не все: у Hevy більше програм, ніж може прочитати один імпорт.'],
+  ownSummary:   ['This is the summary of your workouts. To bring them back, choose the sets file.','Це підсумок тренувань. Щоб повернути їх сюди, обери файл із підходами.'],
   noWeightCol:  ['The file names a weight column, "{col}", that is not in it. Nothing was imported, so no set is stored as 0 kg.',
                  'Файл називає стовпець ваги «{col}», якого в ньому немає. Нічого не імпортовано, тож жоден сет не записано як 0 кг.'],
   wkUpdated:    {en:{one:'{n} workout in the file differs from the copy here, so it was updated from the file. Undo puts it back as it was.',other:'{n} workouts in the file differ from the copies here, so they were updated from the file. Undo puts them back as they were.'},
@@ -218,6 +217,8 @@ strings('imp',{
   ridesNo_other:['Not a finished workout (a course, a plan, settings): {n}. Left out.','Не завершене тренування (маршрут, план, налаштування): {n}. Не беру.'],
   ridesNo_skip: ['Transitions, sleep and the like: {n}. Left out.','Переходи між видами спорту, сон тощо: {n}. Не беру.'],
   ridesNo_short:['Under a minute: {n}. Left out.','Коротші за хвилину: {n}. Не беру.'],
+  ridesCut:     ['Damaged files that end early: {n}. I take the workout up to that point.','Пошкоджені файли, що обриваються: {n}. Беру тренування до місця обриву.'],
+  gCut:         ['Damaged strength files that end early: {n}. I take the sets that survived.','Пошкоджені файли силових, що обриваються: {n}. Беру підходи, які вціліли.'],
   ridesNo_unread:['Damaged files that could not be read: {n}.','Пошкоджені файли, які не вдалося прочитати: {n}.'],
   /* {apps}: the apps and formats, quoted by their own names */
   docSupported: ['Read without AI: the exports of {apps}, and any table — you say which column is which.',

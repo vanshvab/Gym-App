@@ -22,8 +22,11 @@ function consentAsk(next0){
   const next=ageAsk?'age':c.sync===null?'sync':(c.ai===null?'ai':(typeof privAskDue==='function'&&privAskDue()?'cycle':null));
   if(!next){CONSENTQ=null;if(next0&&SHEET)closeSheet();return}
   /* Another sheet is open (a link opened at sign-in, a friend request): the
-     question waits for it rather than replacing it. */
-  if(SHEET&&!CONSENTQ&&!next0){if(CONSENTTRY++<20)setTimeout(consentAsk,1500);return}
+     question waits for it rather than replacing it. Ours is known by what is on screen: a
+     question of ours that was pulled away left CONSENTQ behind, and the next ask then took
+     somebody else's sheet for its own. */
+  const mine=CONSENTQ&&/data-consent=/.test(String(SHEET||''));
+  if(SHEET&&!mine&&!next0){if(CONSENTTRY++<20)setTimeout(consentAsk,1500);return}
   CONSENTQ=next;
   sheet(next==='age'?ageQHtml():consentHtml(next));
 }

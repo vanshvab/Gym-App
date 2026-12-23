@@ -21,7 +21,7 @@
      node test/sheet-pull-closes.test.js       part 1: (1), and every other sheet of (2)
      node test/sheet-pull-closes-2.test.js     part 2: the rest of (2) — split for the runner's 240 s
 */
-const {boot,must}=require('./probe.js');
+const {boot,must,SIGNBACK}=require('./probe.js');
 const L=require('./layout-lint.test.js');
 let pass=0,fail=0;
 async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
@@ -35,17 +35,16 @@ const FRIENDS=[
   {id:'friends: blocked people',    go:SIGN+"NAV=[{screen:'crew',params:{}}];render();safBlockedSheet()"},
   {id:'friends: my reports',        go:SIGN+"NAV=[{screen:'crew',params:{}}];render();safReports()"},
   {id:'friends: background',        go:SIGN+"NAV=[{screen:'crew',params:{}}];render();clBgSheet()"},
-  {id:'friends: invite',            go:SIGN+"NAV=[{screen:'crew',params:{}}];render();clInviteSheet()"},
+  {id:'friends: new invite link',   go:SIGN+"NAV=[{screen:'crew',params:{}},{screen:'bring'}];render();clInviteRevokeAsk()"},
   {id:'friends: who sees, from Settings', go:SIGN+"NAV=[{screen:'settings',params:{}}];render();visSheet(false)"},
   {id:'friends: weekly plan, from Settings', go:SIGN+"NAV=[{screen:'settings',params:{}}];render();cpShareSheet()"}];
 
 function run(part){(async()=>{
-  const P=await boot({lang:'en',seed:'lifter',clock:L.LINT_CLOCK,
+  /* Signed in with no server behind it: every call fails as it does offline. Nothing in a pull needs one. */
+  const P=await boot({lang:'en',seed:'lifter',clock:L.LINT_CLOCK,wire:q=>q.route('**/api/**',r=>r.abort()),
     page:{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2}});
   if(!P){console.log('0 passed, 1 failed (no browser)');process.exit(1)}
   const pg=P.page;
-  /* Signed in with no server behind it: every call fails as it does offline. Nothing in a pull needs one. */
-  await pg.route('**/api/**',r=>r.abort());
   /* The blur behind a sheet costs this headless browser about a second a frame, drawn in software; the gesture is
      the same without it (dragToClose, ui/shell.js, never reads it), so the run is four minutes shorter. */
   await pg.addStyleTag({content:'.scrim{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}'+
@@ -94,16 +93,17 @@ function run(part){(async()=>{
   try{
     if(part===1)await t('pulling down the settings sheet on the Competition screen did not close it',async()=>{
       for(const from of [['its title','#scrim h3'],['its switch','#scrim .swrow'],['its grab bar','#scrim .grabwrap']]){
-        await pg.evaluate(s=>{if(SHEET)closeSheet();(0,eval)(s);NAV=[];TAB='me';render();setSheet()},SIGN);
+        await pg.evaluate(s=>{if(SHEET)closeSheet();(0,eval)(s);NAV=[];TAB='me';render();setSheet();go('access')},SIGN);
         await pageAtRest();
-        /* Settings the way More opens it (a screen since #224; it was a sheet before) */
-        const row=await pg.evaluate(()=>{const e=document.getElementById('p_plan');if(!e)return null;
+        /* Settings the way More opens it (a screen since #224), and in it Access and privacy, where the row lives
+           since Settings took the iPhone's shape (21 Dec: the Privacy panel moved there; #279 gave it its id) */
+        const row=await pg.evaluate(()=>{const e=document.getElementById('acc_plan');if(!e)return null;
           e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}});
-        must(row,'Settings draws no «Weekly plan for friends» row (#p_plan): not signed in?');
+        must(row,'Settings › Access draws no «Weekly plan for friends» row (#acc_plan): not signed in?');
         await pg.waitForTimeout(150);
         const y0=await pg.evaluate(()=>Math.round(window.scrollY));
         /* the finger comes down on the row itself, not on whatever has moved under the point measured */
-        const under=await pg.evaluate(p=>{const e=document.elementFromPoint(p.x,p.y), r=document.getElementById('p_plan');
+        const under=await pg.evaluate(p=>{const e=document.elementFromPoint(p.x,p.y), r=document.getElementById('acc_plan');
           return r&&e&&r.contains(e)?null:(e?e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+' '+String(e.className||''):'nothing')},row);
         must(!under,'the tap at '+JSON.stringify(row)+' would land on '+under+', not on the Weekly plan row: the page moved after it was measured');
         await tap(row.x,row.y);
@@ -112,7 +112,7 @@ function run(part){(async()=>{
         try{await sheetAtRest()}
         catch(e){
           const seen=await pg.evaluate(function(pt){
-            const s=document.querySelector('#scrim .sheet'), at=document.elementFromPoint(pt.x,pt.y), r0=document.getElementById('p_plan');
+            const s=document.querySelector('#scrim .sheet'), at=document.elementFromPoint(pt.x,pt.y), r0=document.getElementById('acc_plan');
             const name=el=>el?el.tagName.toLowerCase()+(el.id?'#'+el.id:'')+(typeof el.className==='string'&&el.className?'.'+el.className.trim().split(/\s+/).join('.'):'')+
               ' «'+(el.textContent||'').trim().replace(/\s+/g,' ').slice(0,40)+'»':'nothing';
             const r=r0&&r0.getBoundingClientRect();
@@ -130,15 +130,15 @@ function run(part){(async()=>{
         await pull(p.x,p.y);
         const a=await settled();
         ok(!a.sheet&&!a.scrim,'pulled down from '+from[0]+', a sheet is still open ('+(a.back?'its link: '+a.back+', ':'')+'top '+a.top+'px)');
-        ok(a.nav.join('/')==='settings','pulled down from '+from[0]+', the screen is '+JSON.stringify(a.nav)+', not Settings');
-        ok(Math.abs(a.y-y0)<=1,'pulled down from '+from[0]+', Settings moved from '+y0+' to '+a.y+' px');
+        ok(a.nav.join('/')==='settings/access','pulled down from '+from[0]+', the screen is '+JSON.stringify(a.nav)+', not Settings › Access');
+        ok(Math.abs(a.y-y0)<=1,'pulled down from '+from[0]+', Settings › Access moved from '+y0+' to '+a.y+' px');
       }
     });
 
     await t('every sheet pulled down from its body closes onto the place it was opened over (part '+part+' of 2)',async()=>{
       const bad=[];let n=0;
       for(const s of L.SHEETS.concat(L.CREW_SHEETS,FRIENDS).filter((x,i)=>i%2===part-1)){
-        await pg.evaluate(()=>{if(SHEET)closeSheet();CL().token=null;CL().user=null});
+        await pg.evaluate('if(SHEET)closeSheet();'+SIGNBACK);
         try{await pg.evaluate(g=>{(0,eval)(g)},s.go)}catch(e){continue}
         /* a sheet that cannot open on the fixture (it needs what the lifter has not got) is skipped, as in the lint */
         if(!await pg.evaluate(()=>!!document.querySelector('#scrim .sheet')))continue;
@@ -169,7 +169,7 @@ function run(part){(async()=>{
           else if(Math.abs(a.y-b.y0)>1)bad.push(s.id+': the page under it moved from '+b.y0+' to '+a.y+' px');
         }
       }
-      await pg.evaluate(()=>{if(SHEET)closeSheet();CL().token=null;CL().user=null});
+      await pg.evaluate('if(SHEET)closeSheet();'+SIGNBACK);
       must(n>=20,'only '+n+' sheets opened: the lists or the fixture changed');
       ok(!bad.length,bad.length+' of '+n+' sheets:\n  '+bad.join('\n  '));
       console.log('  '+n+' sheets pulled down');

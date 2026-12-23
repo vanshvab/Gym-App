@@ -143,7 +143,7 @@ function kbReveal(){
   if(typeof document==='undefined'||!document.documentElement.classList.contains('kb'))return;
   const f=document.activeElement;
   if(!f||!f.getBoundingClientRect||f===document.body||f.closest('#scrim'))return;
-  const scr=f.closest('#view .k-screen.has-bar'), bar=scr&&scr.querySelector('.k-bar');
+  const scr=f.closest('#view .k-screen.has-bar, #view .obn.fs'), bar=scr&&scr.querySelector('.k-bar');
   if(!bar||bar.contains(f)||!bar.offsetHeight)return;   // an empty bar is not drawn and covers nothing
   const d=f.getBoundingClientRect().bottom-(bar.getBoundingClientRect().top-KB_CLEAR);
   if(d>0.5)window.scrollBy(0,d);
@@ -241,7 +241,8 @@ function kitFit(){
     if(again&&again.hasAttribute('data-pad')){PADEL=again;again.classList.add('padon')}else padClose();
   }
   const ks=document.querySelectorAll('.k-screen.has-bar');
-  document.body.classList.toggle('k-hasbar',ks.length>0);
+  /* The first run's pages carry the same bar without the kit's screen around it. */
+  document.body.classList.toggle('k-hasbar',ks.length>0||!!document.querySelector('#view .fs-foot.k-bar'));
   if(!ks.length)return;
   const bar=document.getElementById('tabbar'), bs=bar&&getComputedStyle(bar);
   const nav=bs&&bs.display!=='none'&&bs.visibility!=='hidden'&&!document.documentElement.classList.contains('kb')?bar.offsetHeight:0;
@@ -342,6 +343,14 @@ function uiRow(o){
     (o.value!=null&&o.value!==''?'<span class="k-value">'+esc(tr(String(o.value)))+'</span>':'')+
     (o.end||'')+(o.chev?icon('fwd',14):'')+'</'+end+'>';
 }
+/* The small "Pro" label, the one mark of Pro: beside a name, at an AI place, in the name of the plan. Tapped, it always
+   opens the Pro screen (Ivan, 23 Dec: «по кліку на будь-яке Pro, саме на цю маленьку іконочку, … відкриватися сторінку
+   Pro»). A button of its own, 44 px to the finger; {in:true} is the same shape without one, inside a row that is
+   itself the button to the Pro screen, or on that screen. */
+function uiPro(o){
+  const s='<span class="k-pro'+(o&&o.big?' big':'')+'">Pro</span>';
+  return o&&o.in?s:'<button type="button" class="k-probtn" aria-label="'+esc(t('pro.tagOpen'))+'" onclick="event.stopPropagation();proTap()">'+s+'</button>';
+}
 /* An icon in a tile, the leading picture of a row (uiRow {pic}). */
 function uiPic(name){return'<span class="k-ic" aria-hidden="true">'+icon(name,20)+'</span>'}
 /* A titled list is one group with its own gap, heading to card --sp-2: the heading used to lean on the gap of
@@ -411,12 +420,12 @@ function uiSeg(o){
      o.cur    the stop answered (0..n-1), or null
      o.fn     the name of the global function a choice calls: fn(index, element, o.arg)
      o.arg    passed through to fn (the muscle, say)
-     o.ramp   the colours it fills with: 'sore' | 'pump' | 'load' (--ramp-* in index.html); without one, plain
+     o.ramp   the colours it fills with: 'sore' | 'pump' | 'load' | 'hurt' (--ramp-* in index.html); without one, plain
      o.small  the quiet size for a row that holds other things too (the workout's soreness): fewer and lower marks in
               soft colour, and the answer's name small and plain under them, in the slider itself (.k-stepval)
      o.label  what is asked, for VoiceOver;  o.none  the name shown while unanswered
    Nothing is written while drawing; fn decides what a choice stores. The whole scale is the tap target (44 px). */
-const STEP_TONE={sore:['','mint','green','coral'],pump:['','green','amber'],load:['','green','coral']};
+const STEP_TONE={sore:['','mint','green','coral'],pump:['','green','amber'],load:['','green','coral'],hurt:['','amber','coral']};
 function uiStepTone(ramp,i){return i!=null&&i>=0&&STEP_TONE[ramp]&&STEP_TONE[ramp][i]||''}
 /* 43 marks, or 25 in the small size: with three stops and with four each one stands on a mark. */
 const STEP_MARKS=43, STEP_MARKS_S=25;
@@ -469,10 +478,11 @@ function uiStepFrac(el,x){
 function uiStepDown(e,el){
   if(e.button>0||e.isPrimary===false)return;
   const n=+el.style.getPropertyValue('--n')||1, was=+el.getAttribute('data-cur'), at=function(ev){return Math.round(uiStepFrac(el,ev.clientX)*(n-1))};
-  let i=was, drag=false;
+  let i=was, drag=false, pulled=false;
   try{el.setPointerCapture(e.pointerId)}catch(_){}
   const move=function(ev){
     if(ev.pointerId!==e.pointerId)return;
+    if(!drag&&el.closest('.sheet.pulling')){pulled=true;return}   /* the finger pulls the sheet down: the answer stays */
     if(!drag&&Math.abs(ev.clientX-e.clientX)<5)return;   /* a tap, or the start of a scroll: nothing moves yet */
     drag=true; el.classList.add('k-stepdrag');
     const j=at(ev); uiStepShow(el,j,uiStepFrac(el,ev.clientX));
@@ -482,7 +492,7 @@ function uiStepDown(e,el){
     if(ev.pointerId!==e.pointerId)return;
     el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',end);el.removeEventListener('pointercancel',end);
     el.classList.remove('k-stepdrag');
-    if(ev.type==='pointercancel'){if(drag)uiStepShow(el,was);return}
+    if(ev.type==='pointercancel'||pulled){if(drag)uiStepShow(el,was);return}
     const j=at(ev); if(j!==i)haptic('tap');
     uiStepPick(el,j);
   };
@@ -512,8 +522,9 @@ function scopeSet(key,val,was){
   const e=typeof window!=='undefined'?window.event:null, b=e&&e.target&&e.target.closest&&e.target.closest('.k-segrow>button');
   const on=b&&b.parentNode.querySelector('button[aria-selected="true"]');
   if(on&&typeof ntScope==='function')ntScope(+b.getAttribute('data-i')>+on.getAttribute('data-i')?1:-1);
+  const left=typeof tabPageLeave==='function'?tabPageLeave(key,val):null;   // the switch of a tab's page opened from elsewhere (ui/tabs.js)
   viewSet(key,val);render();
-  window.scrollTo(0,SCOPEY[key+':'+val]||0);
+  if(!(left&&left.same))window.scrollTo(0,SCOPEY[key+':'+val]||0);
 }
 /* A tab's pinned switch lives IN the app bar, as its second row (index.html, .appbar.seg): one sticky layer, so
    nothing can drift between header and switch and nothing shows through between them (P0, 12 Dec). render()
@@ -669,9 +680,10 @@ function uiTile(o){
     '<span class="k-tlv"'+(none||err?'':' data-value="'+esc(val)+'"')+'>'+(err?icon('warn',20):none?'<b>—</b>':'<b>'+esc(val)+'</b>'+(o.unit?'<small>'+esc(o.unit)+'</small>':''))+'</span>'+
     (sub?'<span class="k-tls">'+esc(sub)+'</span>':'')+(none||err?'':uiTileViz(o.viz))+'</button>';
 }
+/* o.aria: the full name, where the visible label is only a part of it ("Minutes" of 400 m). */
 function uiField(o){
   return'<label class="k-field">'+(o.label?'<span class="k-flabel">'+esc(tr(o.label))+'</span>':'')+
-    '<input type="'+(o.type||'text')+'"'+(o.mode?' inputmode="'+o.mode+'"':'')+' id="'+o.id+'" autocomplete="off"'+
+    '<input type="'+(o.type||'text')+'"'+(o.aria?' aria-label="'+esc(o.aria)+'"':'')+(o.mode?' inputmode="'+o.mode+'"':'')+' id="'+o.id+'" autocomplete="off"'+
     (o.place?' placeholder="'+esc(tr(o.place))+'"':'')+(o.oninput?' oninput="'+uiAttr(o.oninput)+'"':'')+
     ' value="'+esc(o.value==null?'':String(o.value))+'"></label>';
 }
@@ -750,8 +762,8 @@ function padReveal(el){
   const pb=vh-(p?p.offsetHeight:0)-(bar&&bar.offsetHeight?bar.offsetHeight:0);
   const gap=8;
   let d=0;
-  if(r.top<hb+gap)d=r.top-hb-gap;
-  else if(r.bottom>pb-gap)d=Math.min(r.bottom-pb+gap,r.top-hb-gap);
+  if(r.top<hb)d=r.top-hb-gap;
+  else if(r.bottom>pb)d=Math.min(r.bottom-pb+gap,r.top-hb-gap);
   if(Math.abs(d)<1)return;
   const calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   window.scrollTo({top:Math.max(0,window.scrollY+d),behavior:calm?'auto':'smooth'});

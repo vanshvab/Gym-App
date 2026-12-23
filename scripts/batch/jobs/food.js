@@ -8,7 +8,7 @@
 
    Energy. Atwater's general factors: 4 kcal/g protein, 4 carbohydrate, 9 fat
    (7 alcohol; no row carries alcohol). USDA's carbohydrate is "by difference"
-   and includes fibre, which yields about 2 kcal/g, and SR Legacy computes
+   and includes fibre (Matvaretabellen's, `mvt`, is without it), which yields about 2 kcal/g, and SR Legacy computes
    kcal with specific factors per food, so a gap is expected. A row is flagged
    when its kcal differs from 4·P + 4·(C − fibre) + 2·fibre + 9·F by more than
    max(10 %, 15 kcal): 10 % covers the spread between the specific and the
@@ -26,10 +26,10 @@ const ROOT=path.join(__dirname,'..','..','..');
 function loadFoods(root){
   const ctx={};vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(root||ROOT,'public/js/data/foods.js'),'utf8')+';globalThis.__o={FOOD_ROWS};',ctx);
-  return ctx.__o.FOOD_ROWS.map(r=>({id:r[0],cat:r[1],fdc:r[2],en:r[3],uk:r[4],per:{kcal:r[7][0],p:r[7][1],c:r[7][2],f:r[7][3]},nut:r[8]||{},units:r[9]||[],usda:r[11]||''}));
+  return ctx.__o.FOOD_ROWS.map(r=>({id:r[0],cat:r[1],fdc:r[2],en:r[3],uk:r[4],per:{kcal:r[7][0],p:r[7][1],c:r[7][2],f:r[7][3]},nut:r[8]||{},units:r[9]||[],usda:r[11]||'',mvt:r[12]||''}));
 }
 const atwater=x=>4*x.per.p+4*x.per.c+9*x.per.f;
-const atwaterFibre=x=>{const fb=x.nut.fiber||0;return 4*x.per.p+4*Math.max(0,x.per.c-fb)+2*fb+9*x.per.f};
+const atwaterFibre=x=>{const fb=x.nut.fiber||0;return 4*x.per.p+4*(x.mvt?x.per.c:Math.max(0,x.per.c-fb))+2*fb+9*x.per.f};
 const TOL=k=>Math.max(0.1*k,15);
 const norm=s=>String(s||'').toLowerCase().replace(/[ʼ'’]/g,'').replace(/[^a-zа-яіїєґ0-9]+/g,' ').split(' ').filter(Boolean).sort().join(' ');
 
@@ -43,7 +43,7 @@ function scriptChecks(rows){
     if([x.per.kcal,x.per.p,x.per.c,x.per.f].some(v=>v<0))why.push('a negative value');
     if(sum>100)why.push('protein + carbs + fat = '+sum.toFixed(1)+' g in 100 g');
     if(x.per.kcal>900)why.push(x.per.kcal+' kcal per 100 g (pure fat is about 900)');
-    if((x.nut.fiber||0)>x.per.c+0.05)why.push('fibre '+x.nut.fiber+' g above carbohydrate '+x.per.c+' g');
+    if(!x.mvt&&(x.nut.fiber||0)>x.per.c+0.05)why.push('fibre '+x.nut.fiber+' g above carbohydrate '+x.per.c+' g');
     if((x.nut.sugars||0)>x.per.c+0.05)why.push('sugars '+x.nut.sugars+' g above carbohydrate '+x.per.c+' g');
     if((x.nut.sat||0)>x.per.f+0.05)why.push('saturated fat '+x.nut.sat+' g above fat '+x.per.f+' g');
     for(const u of x.units)if(!(u.g>0))why.push('unit "'+u.n+'" weighs '+u.g+' g');
@@ -51,7 +51,7 @@ function scriptChecks(rows){
   }
   for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++){
     const a=rows[i],b=rows[j];
-    if(norm(a.en)===norm(b.en)||norm(a.uk)===norm(b.uk)||a.fdc===b.fdc)dupes.push({a:a.id,b:b.id,why:a.fdc===b.fdc?'same USDA fdcId '+a.fdc:'same name once normalised'});
+    if(norm(a.en)===norm(b.en)||norm(a.uk)===norm(b.uk)||(a.fdc&&a.fdc===b.fdc))dupes.push({a:a.id,b:b.id,why:a.fdc&&a.fdc===b.fdc?'same USDA fdcId '+a.fdc:'same name once normalised'});
   }
   return {energy,impossible,dupes};
 }

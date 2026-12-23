@@ -59,7 +59,7 @@ function rcvFirstDay(){
 /* One metric of one day as a plain number, or null. Sleep is minutes asleep,
    Body Battery is the value on waking. */
 function rcvVal(date,k){
-  const d=(ST.daily||{})[date]; if(!d)return null;
+  const d=dayRead(date); if(!d)return null;
   const v=k==='sleep'?(d.sleep&&d.sleep.total):(k==='bb'?(d.bb&&d.bb.wake):d[k]);
   if(v==null||!isFinite(v))return null;
   if((k==='sleep'||k==='steps'||k==='hrv'||k==='rhr')&&!(v>0))return null;
@@ -196,7 +196,7 @@ function rcvThirds(pairs){
 /* When the night began, in minutes of the local clock, with the hours after
    midnight counted on past 24:00 so that 23:30 and 00:30 are an hour apart. */
 function rcvBed(date){
-  const d=(ST.daily||{})[date], s=d&&d.sleep&&d.sleep.s; if(!s)return null;
+  const d=dayRead(date), s=d&&d.sleep&&d.sleep.s; if(!s)return null;
   const t=new Date(s*1000), m=t.getHours()*60+t.getMinutes();
   return m<12*60?m+1440:m;
 }

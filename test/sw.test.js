@@ -201,6 +201,49 @@ T2.push(['a stamped script already in the cache is served from it without the ne
   const r=await serve(SW,KIT,{cache:{[KIT]:'cached'},net:()=>{throw new Error('network asked')}});
   is2(await r.res.text(),'cached');is2(r.calls,0,'network calls');
 }]);
+/* 22 Dec: the figures are pictures now, three megabytes of them, and a deploy a day dropped every one: a gym with no
+   signal opened on empty tiles. They stand in a store a new version does not empty. */
+T2.push(['the body figures stay on the phone when a new version takes over',async()=>{
+  const FIG='https://overhuman.app/img/body/map-man-dark-2.avif', EQ='https://overhuman.app/img/eq/cable-1.webp';
+  const stores={}, handlers={}, name=(/const CACHE = '([^']+)'/.exec(SW)||[])[1];
+  const self={addEventListener:(k,f)=>handlers[k]=f,location:{origin:'https://overhuman.app',href:'https://overhuman.app/'},skipWaiting:()=>Promise.resolve(),clients:{claim:()=>Promise.resolve()}};
+  const caches={match:async r=>{const u=r.url||r;for(const k in stores)if(stores[k][u])return new Response(stores[k][u]);return undefined},
+    open:async k=>({put:async(r,res)=>{(stores[k]=stores[k]||{})[r.url||r]=await res.text()}}),keys:async()=>Object.keys(stores),delete:async k=>delete stores[k]};
+  let net=0;
+  const run=async sw=>{new Function('self','caches','fetch','Request','Response',sw)(self,caches,async()=>{net++;return new Response('picture',{status:200})},Request,Response)};
+  const get=async u=>{let p;handlers.fetch({request:new Request(u),respondWith:x=>p=x,waitUntil(){}});const r=await p;await new Promise(r=>setTimeout(r,5));return r.text()};
+  await run(SW); await get(FIG); await get(EQ);
+  ok(stores[name]&&stores[name][EQ],'premise: an ordinary picture is kept with the version');
+  is2(net,2,'both came over the network');
+  const NEXT=SW.replace("'"+name+"'","'overhuman-v9999'"); await run(NEXT);
+  let done; handlers.activate({waitUntil:p=>done=p}); await done;
+  ok(!stores[name],'premise: the version before is dropped');
+  is2(await get(FIG),'picture'); is2(net,2,'the figure is there without the network');
+}]);
+/* 23 Dec, before the domain moved to another Cloudflare account: a page load the server failed was answered with its
+   error page, which was also kept in place of the app — so the next start with no signal opened the error too. */
+async function pageLoad(status,cached){
+  const handlers={}, put=[];
+  const self={addEventListener:(k,f)=>handlers[k]=f,location:{origin:'https://overhuman.app',href:'https://overhuman.app/'},skipWaiting:()=>Promise.resolve(),clients:{claim:()=>Promise.resolve()}};
+  const caches={match:async r=>{const u=typeof r==='string'?r:r.url;return cached&&u==='./index.html'?new Response('the app'):undefined},
+    open:async()=>({put:async(r,res)=>{put.push(await res.text())}})};
+  new Function('self','caches','fetch','Request','Response',SW)(self,caches,async()=>new Response('from the server',{status}),Request,Response);
+  let p;handlers.fetch({request:{method:'GET',mode:'navigate',url:'https://overhuman.app/'},respondWith:x=>p=x});
+  const res=await p; await new Promise(r=>setTimeout(r,5));
+  return {text:await res.text(),status:res.status,put};
+}
+T2.push(['the site is down with an error page: the app on this phone opens, and the error is not kept',async()=>{
+  for(const status of [500,503,522,530]){
+    const r=await pageLoad(status,true);
+    is2(r.text,'the app','a '+status+':'); is2(r.put.length,0,'kept after a '+status+':');
+  }
+  const none=await pageLoad(503,false);
+  is2(none.status,503,'nothing on the phone: the server’s own answer');
+  const missing=await pageLoad(404,true);
+  is2(missing.status,404,'a page that does not exist says so'); is2(missing.put.length,0,'a 404 kept:');
+  const well=await pageLoad(200,true);
+  is2(well.text,'from the server'); is2(well.put.length,1,'a good page is kept for offline:');
+}]);
 function is2(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 
 (async()=>{

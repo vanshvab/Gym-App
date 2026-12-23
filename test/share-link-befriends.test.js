@@ -50,7 +50,7 @@ async function wire(page,W){
     await wire(A.page,W);
     await A.page.evaluate(()=>{window.__shared=null;navigator.share=d=>{window.__shared=d;return Promise.resolve()};navigator.canShare=()=>true});
     await A.screen("TAB='me';NAV=[{screen:'crew',params:{}}];CREWDATA={};CREWBUSY={};crewSet('friends')",'.crewseg');
-    await A.page.waitForFunction(()=>CLINVTOK,null,{timeout:20000}).catch(()=>{});
+    await A.page.waitForFunction(()=>clInvKept(),null,{timeout:20000}).catch(()=>{});
     await A.page.evaluate(()=>shareInvite());
     await A.page.waitForFunction(()=>window.__shared,null,{timeout:20000});
     const shared=await A.value('window.__shared');
@@ -61,12 +61,12 @@ async function wire(page,W){
     await A.close();
 
     /* B: opens it signed out, signs up — friends at once, nothing to accept. */
-    const B=await boot({lang,seed:'none',onboarded:false});await wire(B.page,W);
+    const B=await boot({lang,seed:'none',onboarded:false,session:false});await wire(B.page,W);
     await B.page.goto(B.page.url().replace(/\/[^/]*$/,'')+'/index.html?'+shared.url.split('?')[1],{waitUntil:'load'});await B.page.waitForTimeout(700);
-    await B.page.click('.cl-land .k-btn.primary');await B.page.waitForSelector('#scrim #au_mail');
+    await B.page.click('.cl-land .k-btn.primary');await B.page.waitForSelector('#au_mail');
     const email='friend.'+lang+'@example.no';
-    await B.page.fill('#scrim #au_mail',email);await B.page.click('#scrim #au_go');await B.page.waitForSelector('#scrim #au_code',{timeout:20000});
-    await B.page.fill('#scrim #au_code',lastCode());
+    ok(!(await B.page.$('#scrim #au_mail')),'a popup');await B.page.fill('#au_mail',email);await B.page.click('#au_go');await B.page.waitForSelector('#au_code',{timeout:20000});
+    await B.page.fill('#au_code',lastCode());
     await B.page.waitForFunction(()=>signedIn()&&!ST.invite,null,{timeout:20000});
     await B.page.waitForTimeout(300);
     const b=W.DB.db.prepare('SELECT id FROM users WHERE email=?').get(email);

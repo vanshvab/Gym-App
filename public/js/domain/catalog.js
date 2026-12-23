@@ -892,6 +892,65 @@ const CAT=[
  X('Running',[],[],'bodyweight','other',{track:'dist'}),
  X('Swimming',[],[],'other','other',{track:'dist'}),
  X('Jump Rope',[],[],'other','other',{track:'dur'}),
+ /* ---------- T-GX 2: more of the Garmin exercise list (11 Dec, ported onto this catalogue 22 Dec) ----------
+    Each was checked against the whole catalogue first (one movement = one entry, Ivan, 13 Dec): a Garmin name that
+    is one of our movements under other words — a grip, a handle, a tempo, an arm position — is mapped in
+    scripts/garmin-exercises.js instead (BYNAME / ALSO). Muscles, the RIR floor and the side follow each movement's
+    nearest base lift in this file. The text is keyed (data/strings/exd-names.js). */
+ X('Quarter Squat',['quads'],['glutes'],'barbell','compound',{rirMin:1}),
+ X('Heels Elevated Barbell Squat',['quads'],['glutes','adduct'],'barbell','compound',{rirMin:1}),
+ X('Overhead Dumbbell Squat',['quads'],['glutes','traps','abs'],'dumbbell','compound'),
+ X('Dumbbell Crossover Step Up',['quads'],['glutes','abduct'],'dumbbell','compound'),
+ X('Front Foot Elevated Barbell Split Squat',['quads'],['glutes'],'barbell','compound',{rirMin:1}),
+ X('Overhead Dumbbell Split Squat',['quads'],['glutes','fdelt'],'dumbbell','compound'),
+ X('Sliding Lateral Lunge',['quads'],['glutes','adduct'],'bodyweight','compound'),
+ X('Overhead Dumbbell Reverse Lunge',['quads'],['glutes','fdelt'],'dumbbell','compound'),
+ X('Offset Dumbbell Lunge',['quads'],['glutes','obliques'],'dumbbell','compound'),
+ X('Single Leg Deadlift to Row',['hams'],['glutes','erectors','back'],'dumbbell','compound',{rirMin:1}),
+ X('Single Arm Dumbbell Deadlift',['hams'],['glutes','erectors','quads','obliques'],'dumbbell','compound'),
+ X('Stiff Leg Deadlift to Row',['back'],['hams','erectors','biceps','rdelt','traps'],'barbell','compound',{rirMin:1}),
+ X('Single Leg Foot Elevated Glute Bridge',['glutes'],['hams'],'bodyweight','compound'),
+ X('Stability Ball Glute Bridge',['glutes'],['hams'],'bodyweight','compound'),
+ X('Band Glute Bridge',['glutes'],['hams','abduct'],'band','compound'),
+ X('Single Leg Donkey Calf Raise',['calves'],[],'bodyweight','isolation'),
+ X('Single Leg Dumbbell Calf Raise',['calves'],[],'dumbbell','isolation'),
+ X('Single Leg Bent Knee Calf Raise',['calves'],[],'bodyweight','isolation'),
+ X('Band Calf Raise',['calves'],[],'band','isolation'),
+ X('Single Leg Dumbbell Row',['back'],['rdelt','biceps','traps'],'dumbbell','compound'),
+ X('Single Arm Inverted Row',['back'],['biceps','rdelt','traps','obliques'],'bodyweight','compound'),
+ X('Weighted Inverted Row',['back'],['biceps','rdelt','traps'],'bodyweight','compound'),
+ X('Suspension Face Pull',['rdelt'],['traps','cuff'],'other','compound'),
+ X('Hammer Curl to Press',['biceps'],['forearm','fdelt','triceps'],'dumbbell','compound'),
+ X('Close Grip EZ Bar Curl',['biceps'],['forearm'],'barbell','isolation'),
+ X('Wide Grip EZ Bar Curl',['biceps'],['forearm'],'barbell','isolation'),
+ X('Reverse EZ Bar Curl',['forearm'],['biceps'],'barbell','isolation'),
+ X('Side Lying Internal Rotation',['cuff'],[],'dumbbell','isolation'),
+ X('Band Internal Rotation',['cuff'],[],'band','isolation'),
+ X('Single Arm Dumbbell Floor Press',['chest'],['triceps','fdelt','obliques'],'dumbbell','compound'),
+ X('Stability Ball Dumbbell Press',['chest'],['triceps','fdelt','abs'],'dumbbell','compound'),
+ X('Stability Ball Dumbbell Fly',['chest'],['fdelt'],'dumbbell','isolation'),
+ X('Suspension Chest Press',['chest'],['triceps','fdelt','abs'],'other','compound'),
+ X('Spiderman Push Up',['chest'],['triceps','fdelt','obliques'],'bodyweight','compound'),
+ X('Hindu Push Up',['chest'],['triceps','fdelt'],'bodyweight','compound'),
+ X('Push Up Plus',['chest'],['triceps','fdelt'],'bodyweight','compound'),
+ X('Behind the Back Smith Machine Shrug',['traps'],['forearm'],'smith','isolation'),
+ X('Band Upright Row',['sdelt'],['traps','biceps'],'band','compound'),
+ X('Band Triceps Kickback',['triceps'],[],'band','isolation'),
+ X('Double Crunch',['abs'],[],'bodyweight','isolation'),
+ X('McGill Curl Up',['abs'],[],'bodyweight','isolation'),
+ X('Weighted Hanging Leg Raise',['abs'],[],'bodyweight','isolation'),
+ X('Hanging Single Leg Raise',['abs'],[],'bodyweight','isolation'),
+ X('Plank with Arm Raise',['abs'],['obliques'],'bodyweight','isolation'),
+ X('GHD Sit Up',['abs'],[],'bodyweight','isolation'),
+ X('Bent Knee V Up',['abs'],[],'bodyweight','isolation'),
+ X('Overhead Carry',['abs'],['fdelt','traps'],'dumbbell','compound'),
+ X('Waiter Carry',['abs'],['fdelt','obliques','traps'],'dumbbell','compound'),
+ X('Barbell Lateral Step Up',['quads'],['glutes','abduct'],'barbell','compound',{rirMin:1}),
+ X('Dumbbell Clean',['glutes'],['hams','traps','erectors'],'dumbbell','compound'),
+ X('Stability Ball Back Extension',['erectors'],['glutes','hams'],'bodyweight','compound'),
+ X('Band Leg Curl',['hams'],[],'band','isolation'),
+ X('Band Leg Extension',['quads'],[],'band','isolation'),
+ X('Suspension Leg Curl',['hams'],['glutes'],'other','isolation'),
 ];
 
 /* The tags, in one place each. LEN1 lists a class's members (the classes are
@@ -1000,18 +1059,22 @@ const SIDE={
     's_dumbbell_kickback','s_dumbbell_pronation_and_supination','s_dumbbell_radial_deviation','s_external_rotation','s_internal_rotation',
     's_kroc_row','s_leaning_lateral_raise','s_lying_lateral_raise','s_meadows_row','s_prone_external_rotation','s_side_lying_external_rotation',
     's_bayesian_curl','s_cross_body_lat_pull_around','s_cross_body_cable_y_raise','s_suitcase_carry','s_kettlebell_snatch','s_dumbbell_snatch',
-    's_kettlebell_windmill','s_turkish_get_up','s_bottoms_up_kettlebell_press','s_archer_push_up','s_kettlebell_press'],
+    's_kettlebell_windmill','s_turkish_get_up','s_bottoms_up_kettlebell_press','s_archer_push_up','s_kettlebell_press',
+    /* T-GX 2 (22 Dec): one bell or one band in one hand; the single leg row is one dumbbell, whatever the legs do */
+    's_side_lying_internal_rotation','s_band_internal_rotation','s_band_triceps_kickback','s_waiter_carry','s_single_leg_dumbbell_row'],
   leg:['s_cable_hip_abduction','s_cable_hip_adduction','s_standing_cable_glute_kickback','s_cable_glute_kickback','s_machine_glute_kickback',
     's_standing_leg_curl','s_cable_leg_curl','s_banded_clamshell','s_banded_hip_adduction','s_banded_terminal_knee_extension','s_fire_hydrant',
     's_side_lying_hip_abduction','s_donkey_kick','s_glute_kickback_on_floor','s_pistol_squat','s_assisted_pistol_squat','s_shrimp_squat',
-    's_copenhagen_hip_adduction','s_side_plank','s_side_plank_with_leg_lift','s_weighted_side_plank'],
+    's_copenhagen_hip_adduction','s_side_plank','s_side_plank_with_leg_lift','s_weighted_side_plank','s_band_leg_extension'],
   stance:['s_b_stance_romanian_deadlift','s_b_stance_hip_thrust',
     's_bulgarian_split_squat','s_barbell_bulgarian_split_squat','s_dumbbell_split_squat','s_barbell_split_squat',
     's_front_foot_elevated_split_squat','s_smith_machine_split_squat','s_bodyweight_split_squat',
     's_dumbbell_lunge','s_walking_lunge','s_reverse_lunge','s_barbell_lunge','s_barbell_walking_lunge',
     's_barbell_reverse_lunge','s_smith_machine_lunge','s_bodyweight_lunge','s_curtsy_lunge','s_lateral_lunge',
     's_barbell_side_lunge','s_deficit_reverse_lunge','s_sliding_reverse_lunge','s_overhead_dumbbell_lunge',
-    's_barbell_step_up','s_dumbbell_step_up','s_dumbbell_lateral_step_up']
+    's_barbell_step_up','s_dumbbell_step_up','s_dumbbell_lateral_step_up',
+    's_dumbbell_crossover_step_up','s_barbell_lateral_step_up','s_front_foot_elevated_barbell_split_squat',
+    's_overhead_dumbbell_split_squat','s_sliding_lateral_lunge','s_overhead_dumbbell_reverse_lunge','s_offset_dumbbell_lunge']
 };
 Object.keys(SIDE).forEach(s=>SIDE[s].forEach(id=>{const e=CAT.find(x=>x.id===id); if(e)e.side=s}));
 
@@ -1118,7 +1181,17 @@ const BWF={
   s_side_plank_with_leg_lift:0.6,s_reverse_plank:0.6,
   /* the hips and the posterior chain, ~ as their two-legged or kneeling kin */
   s_glute_kickback_on_floor:0.16,s_marching_glute_bridge:0.5,s_single_leg_back_extension:0.45,
-  s_copenhagen_hip_adduction:0.5,s_l_sit_hold:0.32
+  s_copenhagen_hip_adduction:0.5,s_l_sit_hold:0.32,
+  /* T-GX 2 (22 Dec): each takes its family's share above, `~`, level D — the lunge and the calf raise as the
+     bodyweight ones, the bridges as the glute bridge, the rows under a bar as the inverted row, the push-ups as
+     Ebben's standard one, the trunk work as the crunch, the V up and the sit-up; one leg raised is one leg's
+     segments in Winter's table, 0.10 + 0.0465 + 0.0145 = 0.16 */
+  s_sliding_lateral_lunge:0.88,s_single_leg_donkey_calf_raise:0.95,s_single_leg_bent_knee_calf_raise:0.95,
+  s_single_leg_foot_elevated_glute_bridge:0.5,s_stability_ball_glute_bridge:0.5,s_stability_ball_back_extension:0.45,
+  s_single_arm_inverted_row:0.65,s_weighted_inverted_row:0.65,
+  s_spiderman_push_up:0.69,s_hindu_push_up:0.69,s_push_up_plus:0.69,
+  s_double_crunch:0.32,s_mcgill_curl_up:0.25,s_weighted_hanging_leg_raise:0.32,s_hanging_single_leg_raise:0.16,
+  s_plank_with_arm_raise:0.6,s_ghd_sit_up:0.35,s_bent_knee_v_up:0.5
 };
 /* A weighted hyperextension lifts the same trunk as the bodyweight one, plus
    the plate it logs; without a share its unweighted sets read as zero load and

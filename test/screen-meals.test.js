@@ -2,7 +2,7 @@
 
    This test exists because of two bugs that only a rendered screen shows.
 
-   Ivan opened the sheet and asked where "сплю о 12 дня" came from. It came
+   Ivan opened it (a sheet then) and asked where "сплю о 12 дня" came from. It came
    from a stray tap on the phone's time wheel, and the engine had taken the
    hour without a murmur: it planned his day around a bedtime that sat
    between two of his own meals. Nothing in the unit tests could see it,
@@ -47,7 +47,7 @@ const SETUP=function(sleepMin){
     "ST.profile=ST.profile||{};ST.profile.day={wk:{wake:480,meals:[510,915,1320],sleep:"+sleepMin+"},we:null,train:{days:[0,1,2,3,4,5,6],at:1050},at:Date.now()};"+
     "ST.food.goals={p:220,c:400,f:80,kcal:3200};"+
     "ST.profile=ST.profile||{};ST.profile.bw=[{d:today(),kg:82}];"+
-    "save();mealSheet();";
+    "save();NAV=[];mealTimesOpen();";
 };
 
 (async function(){
@@ -65,12 +65,13 @@ const SETUP=function(sleepMin){
   const p=await b.newPage({viewport:{width:390,height:844}});
   const errs=[]; p.on('pageerror',function(e){errs.push(String(e))});
   await p.goto('http://localhost:'+port+'/index.html',{waitUntil:'load'});
+  await p.evaluate(require('./probe.js').SIGNBACK+'save();render()');       // signed in: without an account there is only the sign-in screen (test/signin-gate.test.js)
   await p.waitForTimeout(800);
 
   const read=async function(sleepMin){
     return await p.evaluate(function(js){
       /* eslint-disable no-eval */ eval(js);
-      const sh=document.querySelector('#scrim .sheetc');
+      const sh=document.querySelector('.k-screen');
       const txt=sh?sh.innerText:'';
       /* The rail is the timeline only — the advice below it also says the
          word "Сон", and counting that as a drawn bedtime is how a broken

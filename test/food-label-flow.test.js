@@ -38,20 +38,22 @@ const right=JSON.stringify({basis:'g',per100:{kj:607,kcal:144,fat:4.0,sat:1.0,ca
 const portionTaken=JSON.stringify(Object.assign(JSON.parse(right),{per100:JSON.parse(right).portion.values}));
 
 (async()=>{
+  let plan={}, asked=[];
+  const wire=async pg=>{
+    await pg.route('**/api/food/label',async route=>{
+      const b=JSON.parse(route.request().postData()||'{}'); asked.push(b.step); if(process.env.TRACE)console.log('  route step',b.step,Date.now()%100000,'plan',typeof plan[b.step]==='string'?plan[b.step].slice(0,12):JSON.stringify(plan[b.step]));
+      ok(/^data:image\/jpeg;base64,/.test(b.image),'the photo goes as a JPEG data URL');
+      const p=plan[b.step];
+      if(p==='hang')return;                                  // never answers
+      if(p&&p.off)return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(p)});
+      route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({text:p,provider:'claude',model:'claude-haiku-5-5'})});
+    });
+  };
   let P;
   try{P=await boot({lang:'en',seed:'lifter',page:{viewport:{width:390,height:844}},
-    state:"CL().token='test-token';CL().user={id:'u1',handle:'ivan',name:'Ivan'};"})}catch(e){console.log('boot failed: '+e.message);P=null}
+    state:"CL().token='test-token';CL().user={id:'u1',handle:'ivan',name:'Ivan'};",wire})}catch(e){console.log('boot failed: '+e.message);P=null}
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
   const pg=P.page, v=e=>P.value(e);
-  let plan={}, asked=[];
-  await pg.route('**/api/food/label',async route=>{
-    const b=JSON.parse(route.request().postData()||'{}'); asked.push(b.step); if(process.env.TRACE)console.log('  route step',b.step,Date.now()%100000,'plan',typeof plan[b.step]==='string'?plan[b.step].slice(0,12):JSON.stringify(plan[b.step]));
-    ok(/^data:image\/jpeg;base64,/.test(b.image),'the photo goes as a JPEG data URL');
-    const p=plan[b.step];
-    if(p==='hang')return;                                  // never answers
-    if(p&&p.off)return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(p)});
-    route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({text:p,provider:'claude',model:'claude-haiku-5-5'})});
-  });
   function ok(c,m){if(!c)throw new Error(m||'not true')}
   /* The photo is handed to the page as bytes: a page the service worker
      controls does not let a test route its own fetches. */

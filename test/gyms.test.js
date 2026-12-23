@@ -127,7 +127,30 @@ t('a choice by hand beats the place, for that workout only',()=>{
 t('a choice by hand of yesterday is no longer today\'s choice',()=>{const{h}=three();A.ST.profile.gymCur={id:h,by:'hand',at:Date.now()-86400000};is(A.gymChoice(),{id:h,why:'last'})});
 t('the gym changed in the middle of a workout is the workout\'s gym',()=>{const{w,h}=three();A.ST.draft={gym:w};A.gymPick(h);is([A.ST.draft.gym,A.gymChoice()],[h,{id:h,why:'draft'}])});
 t('the workout keeps to its own gym\'s equipment while the phone is elsewhere',()=>{const{w,h}=three();A.gymMark(w,['hack'],true);A.ST.draft={gym:w};A.here(h);ok(A.exBlocked(ex('Hack Squat').id))});
+t('the rotating and the thick handle are gone (Ivan, 22 Dec: «Оце треба видалити»); a gym that marked them keeps its other marks',()=>{
+  fresh();A.gymMark('main',['rack'],true);A.gymState('main').lack.push('steelhandle','thickhandle');
+  is(lacks(),['rack']);is(A.GYM_CATS.some(c=>c.items.some(i=>/steelhandle|thickhandle/.test(i))),false);
+  A.gymMark('main',['rack'],false);is(lacks(),[]);
+});
 t('a deleted gym is never chosen',()=>{const{h}=three();A.ST.sessions=[ses(h,7),ses(h,14)];A.gymPick(h);A.gymDrop(h);is(A.gymChoice().id,'main')});
+
+/* ---------- the 53 cable handles ---------- */
+t('the cable handles are the 53 approved, each with its two pictures',()=>{
+  const g=A.GYM_CATS.find(c=>c.id==='grips');
+  is(g.subs.map(s=>s.items.length),[15,11,7,7,6,7]);
+  is(g.items.filter(i=>['','-l'].some(x=>!fs.existsSync(path.join(ROOT,'..','img','eq','gym',i+x+'.webp')))),[]);
+});
+t('handles marked missing before the list grew stay missing, the neck harness too, and the new ones are there',()=>{
+  const was=['latwide','latneutral','rowtriangle','neckharness','anklestrap'];
+  fresh({lack:was.slice()});
+  is(lacks().slice().sort(),was.slice().sort());
+  ok(A.gymHasItem(A.gymState('main'),'magunder')&&A.gymHasItem(A.gymState('main'),'crunchharness'));
+});
+t('a gym whose cable machine was marked missing in the first run has none of the new handles, but keeps a neck harness',()=>{
+  fresh({have:A.STATION_ALL.filter(i=>i!=='cable')});
+  const g=A.gymState('main');
+  is(['latwide','latfour','magunder','pulleygrips','footstrap','neckharness'].map(i=>A.gymHasItem(g,i)),[false,false,false,false,false,true]);
+});
 
 /* ---------- where it is: the phone only ---------- */
 t('a place is kept apart from the state, removed in one go, and is not another owner\'s',()=>{

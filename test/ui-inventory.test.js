@@ -50,6 +50,7 @@ const DATA_ROWS=[
   {sel:'.exrow',name:'rows: exercise'},                         // a movement of the catalogue (exList, search, pick, swap)
   {sel:'[onclick^="locPickCountry("]',name:'rows: country'},      // the country search of Location
   {sel:'[onclick^="locPickCity("]',name:'rows: city'},            // the city search of Location (data/cities.json)
+  {sel:'.rcp-card',name:'rows: recipe'},                        // a dish of the recipe catalogue (data/recipes.js)
   {sel:'.bzt',name:'rows: basic food'}                          // a food of the catalogue (data/foods.js) on Add food
 ];
 
@@ -113,11 +114,10 @@ function drawEntry(pg,S,cam){
 /* The account's row on Admin › Sync, read after an answer the previous screen asked for has come in late.
    Returns whether such an answer did arrive while the screen stood, and the screen's keys. */
 async function lateAnswer(){
-  const P=await boot({lang:'en',seed:'lifter',clock:LINT_CLOCK,page:{viewport:{width:390,height:664},deviceScaleFactor:1,isMobile:true,hasTouch:true,timezoneId:'Europe/Oslo'}});
+  const held=[];let hold=true;
+  const P=await boot({wire:pg=>pg.route('**/api/admin/**',function(r){if(hold)held.push(r);else r.continue()}),lang:'en',seed:'lifter',clock:LINT_CLOCK,page:{viewport:{width:390,height:664},deviceScaleFactor:1,isMobile:true,hasTouch:true,timezoneId:'Europe/Oslo'}});
   if(!P)return null;
   const pg=P.page; await pg.addScriptTag({content:'window.__INV='+INV.toString()});
-  const held=[];let hold=true;
-  await pg.route('**/api/admin/**',function(r){if(hold)held.push(r);else r.continue()});
   const S=CREW_SCREENS.find(function(s){return s.id==='adm-sync'});
   await drawEntry(pg,{id:'admin signed out',go:"NAV=[{screen:'admin'}]"});      // what closing a left-over search draws
   await pg.waitForFunction(function(){return ADMC.overview&&ADMC.overview.busy});

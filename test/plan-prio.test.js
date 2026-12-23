@@ -29,7 +29,7 @@ function ok(c,m){if(!c)throw new Error(m)}
       const x=n.textContent.replace(/[^\d→]/g,'').split('→').map(Number);
       o[r.querySelector('.k-label').textContent.trim()]=[r.getAttribute('aria-pressed')==='true',x[0],x[x.length-1],r.getAttribute('aria-disabled')==='true']});return o};
     window.TAP=n=>{const r=[...document.querySelectorAll('#view .k-row')].find(x=>x.querySelector('.prio-n')&&x.querySelector('.k-label').textContent.trim()===n);r.click()};
-    window.ROWV=()=>document.querySelector('.prio-in .k-value').textContent.trim();
+    window.ROWV=()=>document.querySelector('.prio-in .k-value,.lk-row[onclick*="planPrio"] small').textContent.trim();
     window.UNDO=()=>[...document.querySelectorAll('button')].find(b=>/^Undo$/.test(b.textContent.trim())).click();
   });
   const reboot=async()=>{const s=await ev(()=>[CNT,CNTM,ROWS,TAP,ROWV,UNDO].map(String));
@@ -39,12 +39,12 @@ function ok(c,m){if(!c)throw new Error(m)}
   const ARMS={chest:14,triceps:10,biceps:12,back:6,sdelt:6,quads:6,hams:4,calves:4};
   try{
     /* ---------- a plan being built ---------- */
-    await P.screen("ST.draft=null;NAV=[];openBuilder(progSeed('fb3','library'))",'.prio-in');
+    await P.screen("ST.draft=null;NAV=[];openBuilder(progSeed('fb3','library'))",'.lk-row[onclick*="planPrio"]');
     must(JSON.stringify(srt(await ev(()=>CNT(MB.days))))===JSON.stringify(srt(FB)),'the full-body week is the published one');
     const before=await ev(()=>JSON.stringify(MB.days));
     await t('the row in the editor says None and opens a screen with today\'s sets and no button',async()=>{
       is(await ev(()=>ROWV()),'None');
-      await P.page.click('.prio-in .k-row');await P.page.waitForTimeout(300);
+      await P.page.click('.lk-row[onclick*="planPrio"]');await P.page.waitForTimeout(300);
       is(await ev(()=>NAV.map(x=>x.screen)),['mesoNew','planPrio']);
       const r=await ev(()=>ROWS());
       is([r.Chest,r.Back,r.Quads],[[false,8,8,false],[false,10,10,false],[false,9,9,false]]);

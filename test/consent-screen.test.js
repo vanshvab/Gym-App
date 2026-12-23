@@ -38,9 +38,9 @@ const SIGNIN=u=>`CL().token=${JSON.stringify(u.token)};CL().user={handle:${JSON.
 async function run(lang){
   const W=await H.boot();
   const a=W.user('anna','Anna',{consent:false});
-  const p=await boot({lang,seed:'lifter',state:SIGNIN(a)});
+  const calls=[];
+  const p=await boot({wire:pg=>wire(pg,W,calls),lang,seed:'lifter',state:SIGNIN(a)});
   if(!p)return null;
-  const calls=[]; await wire(p.page,W,calls);
   const o={};
   const q=sql=>W.DB.db.prepare(sql).get();
   const asked=()=>p.page.evaluate(()=>{const s=document.querySelector('#scrim .cnsheet');return s?{kind:s.getAttribute('data-consent'),text:s.innerText}:null});
@@ -64,18 +64,24 @@ async function run(lang){
   await p.page.reload({waitUntil:'load'});await p.page.waitForTimeout(1500);
   o.askedAgain=await asked();
 
-  /* Settings → Private: the copy on (Settings is a screen since 20 Dec) */
-  await p.sheet('setSheet()','#view .setpage');
-  o.rows=await p.page.evaluate(()=>[...document.querySelectorAll('#view .swrow')].filter(r=>/consent(Sync|Ai)S/.test(r.getAttribute('onclick')||'')).map(r=>r.getAttribute('aria-checked')));
-  await p.page.evaluate(()=>[...document.querySelectorAll('#view .swrow')].find(r=>/consentSyncS/.test(r.getAttribute('onclick')||'')).click());
+  /* Settings → Access and privacy: the copy on. The two switches of the root's old Privacy panel live there since
+     Settings took the iPhone's shape (21 Dec): the copy on its own screen, AI as the master of AI features. */
+  const SYNC="setSheet();go('access');go('accDet',{k:'sync'})", AIALL="setSheet();go('access');go('accAi')";
+  const sw=fn=>p.page.evaluate(f=>{const r=[...document.querySelectorAll('#view .swrow')].find(r=>(r.getAttribute('onclick')||'').indexOf(f+'(')===0);return r?r.getAttribute('aria-checked'):'none'},fn);
+  await p.sheet(SYNC,'#view .swrow[onclick^="accSyncS"]');
+  const syncRow=await sw('accSyncS');
+  await p.sheet(AIALL,'#view .swrow[onclick^="accAiAllS"]');
+  o.rows=[syncRow,await sw('accAiAllS')];
+  await p.sheet(SYNC,'#view .swrow[onclick^="accSyncS"]');
+  await p.page.click('#view .swrow[onclick^="accSyncS"]');
   await p.page.waitForFunction(()=>CL().consent&&CL().consent.sync&&CL().consent.sync.granted,null,{timeout:8000});
   await p.page.waitForTimeout(1200);
   o.pushedWith=calls.filter(c=>c==='POST /api/state').length;
   o.copyWith=q('SELECT COUNT(*) n FROM user_state_parts').n;
 
   /* and off: asked first, then the copy is gone and the phone keeps its data */
-  await p.sheet('setSheet()','#view .setpage');
-  await p.page.evaluate(()=>[...document.querySelectorAll('#view .swrow')].find(r=>/consentSyncS/.test(r.getAttribute('onclick')||'')).click());
+  await p.sheet(SYNC,'#view .swrow[onclick^="accSyncS"]');
+  await p.page.click('#view .swrow[onclick^="accSyncS"]');
   await p.page.waitForSelector('#scrim .btn.danger',{timeout:4000});
   o.confirm=await p.page.evaluate(()=>document.querySelector('#scrim .sheetc').innerText);
   await p.page.click('#scrim .btn.danger');
@@ -95,9 +101,9 @@ async function run(lang){
 async function runCycle(lang){
   const W=await H.boot();
   const a=W.user('vera','Vera');                          // both consents given, wording 1
-  const p=await boot({lang,seed:'lifter',state:SIGNIN(a)+"ST.profile.sex='f';save();"});
+  const calls=[];
+  const p=await boot({wire:pg=>wire(pg,W,calls),lang,seed:'lifter',state:SIGNIN(a)+"ST.profile.sex='f';save();"});
   if(!p)return null;
-  const calls=[]; await wire(p.page,W,calls);
   const o={};
   const asked=()=>p.page.evaluate(()=>{const s=document.querySelector('#scrim .cnsheet');return s?{kind:s.getAttribute('data-consent'),text:s.innerText}:null});
   const stored=()=>{const r=W.DB.db.prepare('SELECT enc FROM user_state WHERE user_id=?').get(a.id);if(!r)return'';
@@ -140,9 +146,9 @@ async function runCycle(lang){
 async function runNew(lang){
   const W=await H.boot();
   const a=W.user('nina','Nina',{consent:false});
-  const p=await boot({lang,seed:'lifter',state:SIGNIN(a)+"ST.profile.sex='f';ST.profile.name='Nina';save();setCycle(true);addPeriod('2016-11-01');addPeriod('2016-12-24');setPrivDay('2016-12-24',{flow:2});"});
+  const calls=[];
+  const p=await boot({wire:pg=>wire(pg,W,calls),lang,seed:'lifter',state:SIGNIN(a)+"ST.profile.sex='f';ST.profile.name='Nina';save();setCycle(true);addPeriod('2016-11-01');addPeriod('2016-12-24');setPrivDay('2016-12-24',{flow:2});"});
   if(!p)return null;
-  const calls=[]; await wire(p.page,W,calls);
   const o={kinds:[]};
   const asked=()=>p.page.evaluate(()=>{const s=document.querySelector('#scrim .cnsheet');return s?{kind:s.getAttribute('data-consent'),text:s.innerText}:null});
   const stored=()=>{const r=W.DB.db.prepare('SELECT enc FROM user_state WHERE user_id=?').get(a.id);if(!r)return'';
@@ -164,9 +170,9 @@ async function runNew(lang){
   o.afterYes=stored();
   o.footerAfter=await p.page.evaluate(()=>cyPrivText());
   /* Settings → Private: the cycle's own switch, on; off asks first */
-  await p.sheet('setSheet()','#view .setpage .swrow[onclick^="consentCycleS"]');   // Settings is a screen since 20 Dec (#224)
-  o.row=await p.page.evaluate(()=>{const r=document.querySelector('#view .setpage .swrow[onclick^="consentCycleS"]');return r?r.getAttribute('aria-checked'):null});
-  await p.page.click('#view .setpage .swrow[onclick^="consentCycleS"]');
+  await p.sheet("go('access')",'#view .st-page .swrow[onclick^="consentCycleS"]');   // Settings › Access and privacy › Data since 21 Dec (#280)
+  o.row=await p.page.evaluate(()=>{const r=document.querySelector('#view .st-page .swrow[onclick^="consentCycleS"]');return r?r.getAttribute('aria-checked'):null});
+  await p.page.click('#view .st-page .swrow[onclick^="consentCycleS"]');
   await p.page.waitForSelector('#scrim .btn.danger',{timeout:4000});
   o.confirm=await p.page.evaluate(()=>document.querySelector('#scrim .sheetc').innerText);
   await p.page.click('#scrim .btn.danger');
@@ -182,15 +188,14 @@ async function runNew(lang){
   await p.page.waitForTimeout(2500);
   o.askedAfterOff=await asked();
   o.cardAfterOff=await p.page.evaluate(()=>{if(SHEET)closeSheet();NAV=[];go('cycle');return !!document.querySelector('[data-cycle="ask"]')});
-  await p.sheet('setSheet()','#view .setpage .swrow[onclick^="consentCycleS"]');
-  o.rowAfterOff=await p.page.evaluate(()=>document.querySelector('#view .setpage .swrow[onclick^="consentCycleS"]').getAttribute('aria-checked'));
+  await p.sheet("go('access')",'#view .st-page .swrow[onclick^="consentCycleS"]');   // the same switch as above, Settings › Access and privacy (#280)
+  o.rowAfterOff=await p.page.evaluate(()=>document.querySelector('#view .st-page .swrow[onclick^="consentCycleS"]').getAttribute('aria-checked'));
   o.errors=p.errors.slice();
   await p.close();
   /* The other phone of the same account, with a cycle of its own on it: the withdrawal made on the first one is
      the account's answer, so it is not asked either. */
-  const p2=await boot({lang,seed:'lifter',state:SIGNIN(a)+"ST.profile.sex='f';save();setCycle(true);addPeriod('2016-10-04');"});
+  const p2=await boot({wire:pg=>wire(pg,W,[]),lang,seed:'lifter',state:SIGNIN(a)+"ST.profile.sex='f';save();setCycle(true);addPeriod('2016-10-04');"});
   if(p2){
-    await wire(p2.page,W,[]);
     await p2.page.reload({waitUntil:'load'});
     await p2.page.waitForFunction(()=>CL().consent&&CL().consent.cycle&&CL().consent.cycle.granted===false,null,{timeout:8000});
     await p2.page.waitForTimeout(2500);
@@ -209,9 +214,9 @@ async function runNew(lang){
 async function runCard(lang){
   const W=await H.boot();
   const a=W.user('olia','Olia');
-  const p=await boot({lang,seed:'lifter',state:SIGNIN(a)+"ST.profile.sex='f';ST.profile.name='Olia';save();"});
+  const calls=[];
+  const p=await boot({wire:pg=>wire(pg,W,calls),lang,seed:'lifter',state:SIGNIN(a)+"ST.profile.sex='f';ST.profile.name='Olia';save();"});
   if(!p)return null;
-  const calls=[]; await wire(p.page,W,calls);
   const o={};
   const stored=()=>{const r=W.DB.db.prepare('SELECT enc FROM user_state WHERE user_id=?').get(a.id);if(!r)return'';
     const d=W.DB.db.prepare('SELECT data FROM user_state_parts WHERE user_id=? ORDER BY part').all(a.id).map(x=>x.data).join('');

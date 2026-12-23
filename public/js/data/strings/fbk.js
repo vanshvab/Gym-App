@@ -84,6 +84,7 @@ strings('fbk',{
   wCap:       ['at the ceiling: {m} sets for a muscle or {d} in all in one session', 'уперлось у стелю: {m} сетів на мʼяз або {d} усього за сесію'],
   wDiethold:  ['a hard deficit — sets are not added, volume is held', 'сильний дефіцит — сети не додаю, тримаю обʼєм'],
   wDietcap:   ['on a cut the volume does not climb past MAV', 'на сушці обʼєм не росте вище MAV'],
+  wBack:      ['fewer reps are the break, not too much volume. Nothing changes', 'менше повторів через перерву, а не через зайвий обсяг. Нічого не змінюю'],
   wLast:      ['last accumulation week — a deload follows', 'останній тиждень накопичення — далі розвантаження'],
   wRecovered: ['next: sets halfway between the start and the limit, RIR 2', 'далі — сетів посередині між стартом і межею, RIR 2'],
   wHeavy:     ['load too much — no set is added', 'навантаження — забагато, сет не додаю'],
