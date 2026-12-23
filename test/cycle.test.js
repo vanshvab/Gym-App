@@ -322,5 +322,23 @@ t('a second "Started" on 24 Mar 2016 during the 22 Mar bleed moved every day num
   is(A.cycPredict(m,'2016-04-01').day,11);
 });
 
+/* 22 Dec, a tester: «У людей може бути не стабільний цикл… він очікує що програма навчиться по них і буде працювати
+   як попередня». Of the generated histories: the likely days exist exactly for the person's own cycles that are not
+   steady and not past the range, ovulation 12 days before the next period and the five days before it. */
+t('irregular cycles get their likely fertile days, apart from the steady window, on 3000 generated histories',()=>{
+  const r=rng(20261222); let n=0;
+  for(let k=0;k<3000;k++){
+    const h=history(r), m=A.cycModel(h.starts.map(s=>({start:s}))), p=A.cycPredict(m,h.today), w=reference(h.starts,h.today);
+    if(w.stale)continue;
+    const want=w.ov&&!w.from&&m.used.length>=2&&h.today<=w.hi;
+    is(!!p.approx,!!want,'case '+k+' has likely days ');
+    if(!want)continue; n++;
+    const f=plus(w.ov,-5);
+    is([p.approx.from,p.approx.to,p.approx.ovulation,p.fertile],[between(m.last,f)>=1?f:plus(m.last,1),w.ov,w.ov,null],'case '+k+' ');
+    ok(p.approx.lo<=p.approx.ovulation&&p.approx.ovulation<=p.approx.hi,'likely ovulation outside its range '+k);
+  }
+  ok(n>300,'the generator covered too little: '+n);
+});
+
 console.log(pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);

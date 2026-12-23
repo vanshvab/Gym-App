@@ -5,17 +5,9 @@
 */
 
 /* ---------- sign in ---------- */
-function authSheet(){
-  const e=CL().email||'';
-  sheet('<h3>Вхід</h3>'+
-    '<p class="muted sm">Пароля немає. Надішлемо на пошту код із шести цифр. '+
-    'Увійди тією самою поштою на кожному пристрої — тренування, програма й профіль будуть усюди однакові.</p>'+
-    '<label class="field" style="margin-top:14px"><span>Пошта</span>'+
-    '<input type="email" id="au_mail" inputmode="email" autocomplete="email" value="'+esc(e)+'" placeholder="you@example.com"></label>'+
-    '<button class="btn block primary" id="au_go" style="margin-top:12px" onclick="authRequest()">Надіслати код</button>'+
-    '<div id="au_msg" class="tiny muted center" style="margin-top:10px"></div>'+
-    googleBtn());
-}
+/* Every "Sign in" button in the app. It was a popup with the email in it; now it is the one screen that stands
+   before everything while there is no session (ui/screen-signin.js; Ivan, 22 Dec). */
+function authSheet(){if(typeof closeSheet==='function'&&SHEET)closeSheet();render()}
 /* Google sits under the code, not above it: the code works for everyone,
    needs no account anywhere else, and is the way back in when a provider is
    having a bad day. */
@@ -43,11 +35,12 @@ async function authLanding(){
   const rest=q.toString();
   history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')+location.hash);
   if(err){toast(err);return false}
+  SIGN_LAND=true;render();                    // "Signing in…" in place of the form (ui/screen-signin.js)
   try{
     const r=await api('auth/exchange',{method:'POST',body:{code}});
-    authLanded(r);
+    SIGN_LAND=false;authLanded(r);
     return true;
-  }catch(e){toast(tr(e.message)||'Не вдалось завершити вхід');return false}
+  }catch(e){SIGN_LAND=false;render();toast(tr(e.message)||'Не вдалось завершити вхід');return false}
 }
 /* What happens once a session exists, whichever door it came through. */
 function authLanded(r){
@@ -58,6 +51,7 @@ function authLanded(r){
   const no=typeof syncArrive==='function'?syncArrive(r.user):'';
   if(no){authRefuse(r,no);return}
   authKeep(r);
+  signinSent(false);
   if(typeof closeSheet==='function')closeSheet();
   toast('Вітаю, '+(r.user.name||r.user.handle));
   /* A link opened while signed out (a friend request, an invitation) waited
@@ -73,45 +67,33 @@ function authLanded(r){
 function authRefuse(r,why){
   if(typeof closeSheet==='function')closeSheet();
   const h=CL().ownerName;
-  toast(h?t('account.in.other',{handle:h}):t('account.in.otherAnon'),{kind:'warn'});   // why: 'other', the one refusal
+  const say=h?t('account.in.other',{handle:h}):t('account.in.otherAnon');   // why: 'other', the one refusal
+  toast(say,{kind:'warn'});
+  signinSent(false);SIGN_MSG=say;             // and it stays on the form after the toast has gone
   api('auth/logout',{method:'POST',body:{},headers:{authorization:'Bearer '+r.token}}).catch(function(){});
   render();
 }
-/* The sign-in form exists twice: inline on the first-run screen and in a
-   sheet. The one in the open sheet is the one being typed into. */
-const au=id=>document.querySelector('#scrim #'+id)||$('#'+id);
 async function authRequest(){
-  const email=(au('au_mail').value||'').trim().toLowerCase();
-  if(!email){toast('Введи пошту');return}
+  const email=($('#au_mail').value||'').trim().toLowerCase();
+  if(!email){toast(t('signin.noMail'));return}
   CL().email=email;save();
   /* The button says it is working (kit uiBusy); the line under it is for
      what came back. */
-  au('au_msg').textContent='';
+  $('#au_msg').textContent='';
   try{
-    await uiBusy(au('au_go'),()=>api('auth/request',{method:'POST',body:{email,lang:LANGUAGE()}}));
-    sheet('<h3>Код надіслано</h3>'+
-      '<p class="muted sm">Лист пішов на <b>'+esc(email)+'</b>. Код — у темі листа й у ньому самому. Введи його тут.</p>'+
-      '<label class="field" style="margin-top:14px"><span>Код доступу</span>'+
-      /* type=text, not number: a number input refuses iOS one-time-code autofill
-         and eats a leading zero. maxlength and the oninput filter keep it to six
-         digits, and a full code submits itself — one less tap at the gym. */
-      '<input type="text" id="au_code" inputmode="numeric" pattern="[0-9]*" maxlength="6" '+
-      'autocomplete="one-time-code" placeholder="000000" '+
-      'oninput="this.value=this.value.replace(/\\D/g,\'\');if(this.value.length===6)authVerify()" '+
-      'style="font-size:26px;text-align:center;letter-spacing:.3em;font-variant-numeric:tabular-nums"></label>'+
-      '<button class="btn block primary" id="au_vgo" style="margin-top:12px" onclick="authVerify()">Увійти</button>'+
-      '<div id="au_msg" class="tiny muted center" style="margin-top:10px"></div>'+
-      '<button class="btn block ghost sm" style="margin-top:10px" onclick="authSheet()">Інша адреса</button>');
-  }catch(err){const el=au('au_msg');if(el)el.textContent=tr(err.message)}
+    await uiBusy($('#au_go'),()=>api('auth/request',{method:'POST',body:{email,lang:LANGUAGE()}}));
+    if(typeof uiFormDone==='function')uiFormDone('signin');
+    signinSent(true);render();                // the code step of the same screen
+  }catch(err){const el=$('#au_msg');if(el)el.textContent=tr(err.message)}
 }
 async function authVerify(){
-  const code=(au('au_code').value||'').trim();
-  if(code.length<6){toast('Код із шести цифр');return}
-  au('au_msg').textContent='';
+  const code=($('#au_code').value||'').trim();
+  if(code.length<6){toast(t('signin.noCode'));return}
+  $('#au_msg').textContent='';
   try{
-    const r=await uiBusy(au('au_vgo'),()=>api('auth/verify',{method:'POST',body:{email:CL().email,code}}));
+    const r=await uiBusy($('#au_vgo'),()=>api('auth/verify',{method:'POST',body:{email:CL().email,code}}));
     authLanded(r);
-  }catch(err){const el=au('au_msg');if(el)el.textContent=tr(err.message)}
+  }catch(err){const el=$('#au_msg');if(el)el.textContent=tr(err.message)}
 }
 /* o.erased: the account was just deleted (ui/screen-erase.js); there is nothing to send
    to and its data stays on the phone. Otherwise the account's data leaves the phone,
@@ -127,7 +109,9 @@ async function signOut(o){
   if(typeof pushOff==='function'&&ST.settings.push)await pushOff(true);
   try{api('auth/logout',{method:'POST',body:{}})}catch(e){}
   PULSE={requests:0,unread:0,invites:0,last:null};appBadge();
-  authForget(!!o.erased);render();
+  const pic=CL().pic;authForget(!!o.erased);
+  /* The sign-in screen is what is left: the next person starts at the first tab, not where this one was. */
+  NAV=[];TAB=TABS[0].id;signinOpen(pic);render();
   return true;
 }
 

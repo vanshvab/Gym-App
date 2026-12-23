@@ -20,22 +20,39 @@ const SIGNED="ST.profile.name='Alex Berg';ST.cloud={token:'t',user:{id:'u1',hand
    (every other /api call gets a 503, as a Worker that is down: nothing signs out, nothing syncs).
    `calls` counts the guesses asked for; navigator.geolocation is spied on before any script runs. */
 async function app(o){
-  const P=await boot(Object.assign({lang:o.lang||'en',seed:'lifter',clock:NOW,state:SIGNED+(o.state||'')},
+  const box={net:o.net||'',calls:0,open:false};
+  /* Before the page is opened (o.wire, test/probe.js): a route set after boot() came too late on a loaded runner — the app's
+     check, 1.5 s after the load, had asked nobody and was not made again. */
+  const wire=async function(page){
+    await page.route('**/api/**',function(r){
+      if(box.open&&/\/api\/location\/guess/.test(r.request().url())){box.calls++;return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({country:box.net})})}
+      return r.fulfill({status:503,contentType:'application/json',body:'{"error":"down"}'});
+    });
+    await page.addInitScript(function(){
+      window.__geo=0;
+      if(navigator.geolocation){const g=navigator.geolocation.getCurrentPosition.bind(navigator.geolocation);
+        navigator.geolocation.getCurrentPosition=function(){window.__geo++;return g.apply(null,arguments)}}
+      /* The app's own timer for the check (app.js), seen firing: see checked() below. */
+      const st=window.setTimeout;
+      window.setTimeout=function(f){const a=[].slice.call(arguments);
+        if(f&&f.name==='locOpenCheck')a[0]=function(){f();window.__locOpened=true};
+        return st.apply(window,a)};
+    });
+  };
+  const P=await boot(Object.assign({lang:o.lang||'en',seed:'lifter',clock:NOW,state:SIGNED+(o.state||''),wire},
     {page:Object.assign({viewport:{width:390,height:844},hasTouch:true,isMobile:true,timezoneId:o.tz||'Europe/Oslo'},o.page||{})}));
   if(!P)return null;
-  const box={net:o.net||'',calls:0};
-  await P.page.route('**/api/**',function(r){
-    if(/\/api\/location\/guess/.test(r.request().url())){box.calls++;return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({country:box.net})})}
-    return r.fulfill({status:503,contentType:'application/json',body:'{"error":"down"}'});
-  });
-  await P.page.evaluate(function(){
-    window.__geo=0;
-    if(navigator.geolocation){const g=navigator.geolocation.getCurrentPosition.bind(navigator.geolocation);
-      navigator.geolocation.getCurrentPosition=function(){window.__geo++;return g.apply(null,arguments)}}
-  });
+  /* A test about the check opens the app anew, with the state already in it. The server answers only once the first page
+     is gone, or that page's own check could be the one that is answered. */
+  if(o.net)await P.page.reload({waitUntil:'commit'});
+  box.open=true;
+  await P.page.waitForLoadState('load');
   P.box=box;
   return P;
 }
+/* The check made when the app opens has run to its end, however slow the machine: a condition, not a number of
+   seconds. One that never comes is a failure here. */
+const checked=P=>P.page.waitForFunction(()=>window.__locOpened===true&&!LOC_OPENING,null,{timeout:30000});
 const sheetUp=P=>P.page.evaluate(()=>!!document.querySelector('#scrim .sheetc #locask'));
 
 (async function(){
@@ -95,7 +112,7 @@ const sheetUp=P=>P.page.evaluate(()=>!!document.querySelector('#scrim .sheetc #l
   /* ---------- the check on app open ---------- */
   await t('29 days after the last check, opening the app asks the server nothing',async()=>{
     const P=await app({net:'SE',state:"ST.profile.loc={country:'NO',city:'Oslo',cityUk:'',cityId:3143244,source:'list',confirmed:1,at:"+(T0-90*D)+",checkedAt:"+(T0-29*D)+"};"});
-    await P.page.waitForTimeout(2000);                          // the boot's own check has run
+    await checked(P);                          // the boot's own check has run
     is(await P.value('locOnOpen()'),'','the check ran');
     is(P.box.calls,0,'the network country was asked for');
     await P.close();
@@ -103,7 +120,7 @@ const sheetUp=P=>P.page.evaluate(()=>!!document.querySelector('#scrim .sheetc #l
 
   await t('asked about Sweden every morning while on a VPN: a Swedish connection with a Norwegian phone asks nothing, and not again that day',async()=>{
     const P=await app({net:'SE',tz:'Europe/Oslo',state:"ST.profile.loc={country:'NO',city:'Oslo',cityUk:'',cityId:3143244,source:'list',confirmed:1,at:"+(T0-90*D)+",checkedAt:"+(T0-31*D)+"};"});
-    await P.page.waitForTimeout(2000);
+    await checked(P);
     is(await P.value("ST.profile.loc.checkedAt"),T0,'one of the two signals still says Norway: checked, quietly');
     ok(!(await sheetUp(P)),'the question was put');
     /* And with the phone's clock also set to Sweden by hand while the connection says Germany: the two disagree. */
@@ -121,13 +138,13 @@ const sheetUp=P=>P.page.evaluate(()=>!!document.querySelector('#scrim .sheetc #l
 
   await t('both the connection and the time zone say Sweden: "Still in Oslo?" once, and not again after the answer',async()=>{
     const P=await app({lang:'uk',net:'SE',tz:'Europe/Stockholm',state:"ST.profile.loc={country:'NO',city:'Oslo',cityUk:'Осло',cityId:3143244,source:'list',confirmed:1,at:"+(T0-90*D)+",checkedAt:"+(T0-31*D)+"};"});
-    await P.page.waitForTimeout(2000);
+    await checked(P);
     ok(await sheetUp(P),'the question did not come');
     ok(await P.says('#locask','Досі тут: Осло?','Still in Oslo?'),'the question is not about Oslo');
     is(await P.value("[ST.profile.loc.country,ST.profile.loc.checkedAt]"),['NO',T0],'the place changed without the person, or the check was not written');
     await P.tap('#loc_yes');
     is(await P.value("[ST.profile.loc.confirmed,ST.profile.loc.at]"),[1,T0],'"Yes, still here" is a decision');
-    await P.page.reload({waitUntil:'load'}); await P.page.waitForTimeout(2200);
+    await P.page.reload({waitUntil:'load'}); await checked(P);
     ok(!(await sheetUp(P)),'asked again after the reload');
     is(await P.value('window.__geo||0'),0,'the Geolocation API was called by a check');
     await P.close();
@@ -135,7 +152,7 @@ const sheetUp=P=>P.page.evaluate(()=>!!document.querySelector('#scrim .sheetc #l
 
   await t('the question never opens over another sheet: it waits for the next open',async()=>{
     const P=await app({net:'SE',tz:'Europe/Stockholm',state:"ST.profile.loc={country:'NO',city:'Oslo',cityUk:'',cityId:3143244,source:'list',confirmed:1,at:"+(T0-90*D)+",checkedAt:"+(T0-31*D)+"};"});
-    await P.page.waitForTimeout(2000);                          // the boot's own check asks; that sheet is put away
+    await checked(P);                          // the boot's own check asks; that sheet is put away
     await P.page.evaluate(()=>closeSheet()); await P.page.waitForTimeout(400);
     await P.page.evaluate(t0=>{ST.profile.loc.checkedAt=t0-31*864e5;save()},T0);
     await P.sheet('gymSheet()');            // a sheet (Profile, the one this opened, is a screen since 20 Dec)
@@ -146,7 +163,7 @@ const sheetUp=P=>P.page.evaluate(()=>!!document.querySelector('#scrim .sheetc #l
 
   await t('"Update…" opens Location with Sweden proposed and writes nothing until the person picks',async()=>{
     const P=await app({net:'SE',tz:'Europe/Stockholm',state:"ST.profile.loc={country:'NO',city:'Oslo',cityUk:'',cityId:3143244,source:'list',confirmed:1,at:"+(T0-90*D)+",checkedAt:"+(T0-31*D)+"};"});
-    await P.page.waitForTimeout(2000);
+    await checked(P);
     ok(await sheetUp(P),'the question did not come');
     await P.tap('#loc_upd');
     must(await P.page.$('#loc_prop'),'the proposal is not on the Location screen');
@@ -158,7 +175,7 @@ const sheetUp=P=>P.page.evaluate(()=>!!document.querySelector('#scrim .sheetc #l
 
   await t('nothing set and both signals say Norway: the country is guessed once, shown as a guess, never a city',async()=>{
     const P=await app({net:'NO',tz:'Europe/Oslo'});
-    await P.page.waitForTimeout(2000);
+    await checked(P);
     is(await P.value('[ST.profile.loc.country,ST.profile.loc.city,ST.profile.loc.source,ST.profile.loc.at]'),['NO','','net',0]);
     await P.sheet('idSheet()','#p_loc');
     is((await P.textOf('#p_loc')).replace(/\s+/g,' ').trim(),'Location Norway · guessed');
@@ -169,7 +186,8 @@ const sheetUp=P=>P.page.evaluate(()=>!!document.querySelector('#scrim .sheetc #l
     const P=await app({net:'NO'});
     await P.page.evaluate(()=>{CL().token=null;CL().user=null;save()});
     is(await P.value('locOnOpen()'),'');
-    await P.sheet('idSheet()','#view .k-screen .idlist');     // Profile is a screen since 20 Dec
+    await P.page.evaluate(()=>{render();idSheet()});
+    ok(await P.page.$('.signin'),'Profile is drawn without an account');   // signed out there is the sign-in screen only (22 Dec)
     ok(!(await P.page.$('#p_loc')),'the row is drawn without an account');
     await P.close();
   });

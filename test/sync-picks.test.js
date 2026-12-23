@@ -45,6 +45,8 @@ const ARRAYS={
   'food.fillSkip': 'pick',
   'profile.gym.no':'pick',
   'profile.gym.have':'pick',
+  'profile.gym.lack':'pick',
+  'profile.gym.own':'pick',
   'profile.sports':'pick',
   'profile.week.free':'pick',
   'profile.focus':'pick',
@@ -53,6 +55,7 @@ const ARRAYS={
   'profile.limb':  'pick',
   'profile.events':'pick',
   'settings.todayOrder':'pick',
+  'settings.basicOrder':'pick',
   'friends':       'pick',
   /* records of something that happened */
   'sessions':      'gone:sess history',
@@ -66,6 +69,7 @@ const ARRAYS={
   'food.custom':   'gone:foodCustom',
   'supps.custom':  'gone:supp',
   'profile.bfAi':  'gone:bfai history',
+  'profile.avaMine':'gone:ava',
   'water.ent':     'gone:water history',
   'cycle.periods': 'gone:cyc history',
   'cycle.days':    'gone:cycday history',
@@ -78,7 +82,7 @@ const ARRAYS={
   'food.meals':    'stamped',
   'stw':           'stamped',
   /* nothing to protect */
-  'food.recent':   'built: the last foods logged, read back off the log; no row is removed by hand',
+  'food.recent':   'built: the last foods logged, and the foods of imported diaries, read back off the log; no row is removed by hand',
   'extGone':       'built: ids of activities a watch export must not bring back, only ever added to',
   'phlog':         'built: the journal of what touched the diet phase, only ever added to',
   'synclog':       'built: the journal of what a sync put back, only ever added to',

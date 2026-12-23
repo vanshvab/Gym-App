@@ -90,6 +90,22 @@ function weekRecDay(m,w,now){
   return{day:best,tired:bestT,passed:best===first?-1:first,because,sore:because.some(k=>rec[k]==='strong')};
 }
 
+/* ---------- rest days ----------
+   Every day of the seven that is not a workout is a rest day (Ivan, 22 Dec). Where the workouts stand in the week, by
+   how many there are: spread as evenly as the count allows. */
+const PLAN_REST={1:[1],2:[1,4],3:[1,3,5],4:[1,2,4,5],5:[1,2,4,5,6],6:[1,2,3,4,5,6],7:[1,2,3,4,5,6,7]};  // @source S268
+/* What today is in the plan: {day, rest, done, left}. It counts from the last workout, not from the calendar, so a week
+   that began late or lost a day never drifts: `left` days until the next workout, `done` = trained today. */
+function planToday(m,w,now){
+  const at=PLAN_REST[Math.min(7,Math.max(1,m.days.length))], k=m.days.length-openDays(m,w).length, day=at[Math.min(k,at.length-1)];
+  const last=(ST.sessions||[]).reduce((a,s)=>s.mesoId===m.id&&s.date>a?s.date:a,'');
+  const work={day:day,rest:false,done:false,left:0};
+  if(!last)return work;
+  const d=now==null?today():iso(new Date(now)), gone=dayGap(last,d), prev=k?at[k-1]:at[at.length-1], gap=k?day-prev:7-prev+at[0];
+  if(gone<0||gone>=gap)return work;
+  return{day:prev+gone,rest:true,done:gone===0,left:gap-gone};
+}
+
 /* ---------- ending a week by hand ----------
    The second of the two ways a week ends. What was skipped is said first, and
    stays on the plan afterwards (m.skip[w]) so nothing reads a skipped session

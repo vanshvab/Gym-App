@@ -153,6 +153,7 @@ function newMeso(o){
         ws:wk?Array.from({length:weeks},(_,i)=>clamp(Math.round(wk[Math.min(i,wk.length-1)])||n,1,SLOT_MAX)):Array(weeks).fill(n),
         dl:wk&&s.dlw>0?clamp(Math.round(s.dlw),1,SLOT_MAX):Math.max(1,Math.floor(n/2))};   /* the deload is half the sets, never more: 3 sets were rounded up to 2 (audit T18) */
       if(s.ss)sl.ss=s.ss;
+      if(s.pa)sl.pa=1;                        /* added for a priority muscle (plan-prio.js) */
       /* a starting weight the person brought with the program (Hevy) */
       /* rounded to the plate step as it is stored: Hevy keeps kilograms to
          the gram, so a routine set up in pounds arrives as 61.235 (135 lb) */
@@ -163,6 +164,11 @@ function newMeso(o){
       return sl;
     })}))};
   if(plain)m.plain=true;
+  /* The priority muscles these days were built for (plan-prio.js): the same answer, on the new plan. */
+  if(o.prio&&Array.isArray(o.prio.v)&&o.prio.at>0){
+    m.prio={v:o.prio.v.slice(),at:o.prio.at,was:Object.assign({},o.prio.was),w:1};
+    m.days.forEach(d=>{d.pr=o.prio.at});
+  }
   return m;
 }
 /* ---------- which plan is on, and how the one before it was left ----------
@@ -1012,6 +1018,10 @@ function applyFeedback(m,sess){
     const c=setChange(row.sore,row.perf,row.pump,row.load);
     row.why=c.why;
     if(!c.d)return;
+    /* A plan with priority muscles (plan-prio.js) grows those and holds the rest: no
+       set is added to a held muscle that has its maintenance sets. Taking sets away is as ever. */
+    const hs=c.d>0?holdSets(m,k):null;
+    if(hs!=null&&(plannedDirect(m,w+1)[k]||0)>=hs){row.why='held';return}
     /* The diet has a say in adding sets (dietTraining, via trainingLimits):
        on a hard cut — a deficit past 500 kcal, a rate past 0.75 %/week, or a
        target on the energy floor — no sets are added at all; on any cut the
@@ -1056,7 +1066,8 @@ function applyFeedback(m,sess){
    o.now            the moment of saving, for the duration.
    What was typed at the finish (d.fin: date, duration, note, place, photo)
    is folded into the session; what only the running workout needed — the
-   plan snapshot, the rest timer — is dropped. A set still carrying a flag
+   rest timer, the notes and rests of the plan snapshot — is dropped; what the
+   plan asked for stays as `rx`. A set still carrying a flag
    nobody answered keeps it (`odd`), so it is not later read as normal.      */
 function commitSession(d,o){
   o=o||{};
@@ -1077,7 +1088,12 @@ function commitSession(d,o){
   const odd=draftOdd(d,true);
   d.entries.forEach(en=>en.sets.forEach(s=>{delete s.odd}));
   odd.forEach(x=>{d.entries[x.ei].sets[x.si].odd=x.v.flags.map(fl=>fl.code)});
-  d.entries.forEach(en=>{en.sets=en.sets.filter(s=>s.done);en.sets.forEach(s=>{delete s.ok});delete en.src});
+  /* The plan as it stood at the start stays with the session (session.js planKept). */
+  if(d.plan&&d.plan.length){
+    d.rx=planKept(d.plan);
+    d.entries.forEach(en=>{if(en.src!=null&&d.rx[en.src])en.rx=en.src});
+  }
+  d.entries.forEach(en=>{en.sets=en.sets.filter(s=>s.done);en.sets.forEach(s=>{delete s.ok});delete en.src;delete en.pn;delete en.nb;delete en.nw});
   d.entries=d.entries.filter(en=>en.sets.length);
   d.durationMin=sessionMinutes(d,now);
   if(f.date&&/^\d{4}-\d{2}-\d{2}$/.test(f.date))d.date=f.date;
@@ -1152,18 +1168,21 @@ function endAccumulation(m){
    `zone`, kept inside the 4-6 weeks RP runs — shorter leaves no room for the
    RIR ramp, and past six it is systemic fatigue, not local volume, that ends
    the block. This is a forecast under a stated assumption, not a measurement;
-   during the block, measured performance overrides it (mesoSignals).         */
+   during the block, measured performance overrides it (mesoSignals).
+   The weeks are worked out from the sets done (`sets`): that is what is added
+   and what has to be recovered from. `start` and `st` are the same week as the
+   landmarks read it, an easy set counting for less (slotWorth, S230).      */
 function rampForecast(days){
-  const start={}, rate={};
+  const start={}, rate={}, hard={};
   days.forEach(d=>{
     const seen={};
     d.slots.forEach(s=>{const ex=exById(s.exId);if(!ex)return;
-      ex.pri.forEach(k=>{start[k]=(start[k]||0)+(s.sets||0);seen[k]=1})});
+      ex.pri.forEach(k=>{start[k]=(start[k]||0)+(s.sets||0);hard[k]=volR((hard[k]||0)+(s.sets||0)*slotWorth(s));seen[k]=1})});
     Object.keys(seen).forEach(k=>rate[k]=(rate[k]||0)+1);
   });
   const rows=Object.keys(start).filter(k=>MUS[k]&&start[k]>0).map(k=>{
     const L=lm(k), wk=to=>start[k]>=to?1:1+Math.ceil((to-start[k])/rate[k]);
-    return{k,start:start[k],rate:rate[k],zone:wk(L.mav),mrv:wk(L.mrv),st:volStatus(k,start[k])};
+    return{k,start:hard[k],sets:start[k],rate:rate[k],zone:wk(L.mav),mrv:wk(L.mrv),st:volStatus(k,hard[k])};
   });
   const z=rows.map(r=>r.zone).sort((a,b)=>a-b);
   const raw=z.length?z[Math.floor((z.length-1)/2)]:MESO_MIN;
@@ -1198,19 +1217,22 @@ function mesoForecast(m){
 /* A running plan's days as a new block starts from them: back to week-1
    sets, as RP restarts near MEV after a deload.
    A movement added mid-block counts zero sets in the weeks before it came:
-   its first real count is where it starts next time. */
+   its first real count is where it starts next time.
+   A plan given priority muscles mid-block (plan-prio.js) starts from the week
+   they were given in: the weeks before it are another plan's sets. */
 function weekOneDays(m){
-  return m.days.map(d=>({name:d.name,slots:d.slots.map(sl=>({exId:sl.exId,sets:sl.ws.find(n=>n>0)||sl.ws[0],
-    repLow:sl.repLow,repHigh:sl.repHigh,note:sl.note,rest:sl.rest,ss:sl.ss}))}));
+  const from=m.prio&&m.prio.w>1?m.prio.w-1:0;
+  return m.days.map(d=>({name:d.name,slots:d.slots.map(sl=>({exId:sl.exId,sets:sl.ws.slice(from).find(n=>n>0)||sl.ws[from]||sl.ws[0],
+    repLow:sl.repLow,repHigh:sl.repHigh,note:sl.note,rest:sl.rest,ss:sl.ss,tech:sl.tech,...(sl.pa?{pa:1}:{})}))}));
 }
 /* The same days again as a fresh block. */
 function repeatMeso(m){
-  const days=weekOneDays(m);
+  const days=prioFresh(weekOneDays(m),m.prio);
   const mt=/^(.*) · (\d+)$/.exec(m.name);
   const name=mt?mt[1]+' · '+(+mt[2]+1):m.name+' · 2';
   const next=newMeso({name,days,weeks:rampForecast(days).weeks,startRIR:m.startRIR,endRIR:m.endRIR,
-    kind:m.kind,tpl:m.tpl,focus:m.focus,plain:!!m.plain});
-  applyLearnedStarts(next);
+    kind:m.kind,tpl:m.tpl,focus:m.focus,prio:m.prio,plain:!!m.plain});
+  if(!prioGrow(next).length)applyLearnedStarts(next);
   return next;
 }
 /* The accepted starting volume for one muscle under the current goal group,
@@ -1227,6 +1249,29 @@ function learnedStart(k){
    changeMuscleSets the feedback uses — so every ceiling it respects (a slot,
    a muscle per session, a session, the MRV) still holds. Returns the sets
    moved per muscle, {} when nothing was accepted. */
+/* A new block of a plan with priority muscles: a starting volume the lifter accepted after
+   the choice was made moves that muscle's sets as the choice itself would have
+   (plan-prio.js prioTarget, prioHold). Nothing learned since, or no choice: the same days. */
+function prioFresh(days,prio){
+  if(!prioGrow({prio}).length)return days;
+  const dec=(ST.learn&&ST.learn.dec)||{}, g=ST.profile.goal==='cut'?'cut':'gain';
+  const ks=Object.keys(MUS).filter(k=>{const d=dec['start:'+k+':'+g];return learnedStart(k)!=null&&d.at>prio.at});
+  if(!ks.length)return days;
+  const r=planPrio(days,prio.v,prio,{only:ks});
+  return r.ok?r.days:days;
+}
+/* The muscles this plan grows, when it has priority muscles (plan-prio.js); [] when none
+   were chosen, and then nothing here is any different. */
+const prioGrow=m=>m&&m.prio&&Array.isArray(m.prio.v)?m.prio.v:[];
+/* The one question every module asks about it — the feedback, the weekly report and what
+   it hands the AI, the coach, the charts' advice, Analytics: is muscle k held in this plan,
+   and at how many direct sets a week? null when it is not held (no choice, or k is one of
+   the chosen). Held, it is its MV — or its MEV where that is lower — and under that a
+   muscle is short of maintenance itself, so more sets may be offered. */
+function holdSets(m,k){
+  const v=prioGrow(m), L=lm(k);
+  return !v.length||!L||L.prov||v.indexOf(musZone(k))>=0?null:Math.min(L.mv,L.mev);
+}
 function applyLearnedStarts(m){
   const out={};
   Object.keys(plannedDirect(m,1)).forEach(k=>{
@@ -1255,13 +1300,15 @@ function applyLearnedStarts(m){
    also what ends the first run. Returns {ok:false, why:'empty'} or
    {ok:true, meso, saved}; saying so is the caller's business.               */
 function startPlan(o){
-  const days=((o&&o.days)||[]).filter(d=>d&&d.slots&&d.slots.length);
+  let days=((o&&o.days)||[]).filter(d=>d&&d.slots&&d.slots.length);
   if(!days.length)return{ok:false,why:'empty'};
   const plain=o.run==='plain';
+  const written=days.some(d=>d.slots.some(s=>Array.isArray(s.wk)&&s.wk.length));
+  if(!plain&&!written)days=prioFresh(days,o.prio);
   const m=newMeso({name:String(o.name||'').trim(),days,plain,
     weeks:o.weeks||rampForecast(days).weeks,
     startRIR:plain?null:o.startRIR,endRIR:plain?null:o.endRIR,
-    kind:o.kind||(o.tpl?'library':'custom'),tpl:o.tpl,focus:o.focus});
+    kind:o.kind||(o.tpl?'library':'custom'),tpl:o.tpl,focus:o.focus,prio:o.prio});
   /* o.idle — saved for later: the plan is made and stands in the list, and
      whatever is on stays on. */
   /* A starting volume the lifter's own blocks showed and the lifter accepted
@@ -1271,8 +1318,8 @@ function startPlan(o){
      over with its weeks written out (T50: a slot carries wk) starts as its
      author wrote it: a learned start moves a slot's sets in every week and
      would flatten the author's ramp. */
-  const written=days.some(d=>d.slots.some(s=>Array.isArray(s.wk)&&s.wk.length));
-  if(!plain&&!written)applyLearnedStarts(m);
+  /* With priority muscles the learned start is already in the sets (prioFresh, above). */
+  if(!plain&&!written&&!prioGrow(m).length)applyLearnedStarts(m);
   if(o.idle){m.active=false;m.run={s:'off',at:stampAt()};ST.mesos.push(m)}
   else activateMeso(m);
   onboard().done=true;

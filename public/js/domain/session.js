@@ -193,6 +193,14 @@ const MYO_PART=3, MYO_MIN=2, MYO_MAX=5;   // @source S154
 const MINI_TECH={myo:'myo',restpause:'myo',drop:'drop',dropmech:'drop'};
 /* The kind a plan slot asks for, or null when it names none of these. */
 function miniKindOf(sl){const k=sl&&sl.tech&&sl.tech.kind;return MINI_TECH[k]||null}
+/* The finisher the app offers for slot sl of plan m in week w: none in the light week, planned or started early on the
+   deload signal (both are isDeload), and none in a muscle's recovery session (rec: half the sets on purpose), whichever way the finisher came: the first run, an imported programme. The one
+   place anything reads it from; a mini-set added by hand is the person's own (Ivan, 22 Dec).   @source S214 */
+function slotFinisher(m,w,sl,rec){return rec||m&&isDeload(m,w)?null:miniKindOf(sl)}
+/* Myo-reps are not carried by a swap onto a multi-joint lift: the plan, or the workout, asked for them on another movement. */
+const finisherFits=(kind,exId)=>MINI_TECH[kind]!=='myo'||(exById(exId)||{}).t==='isolation';
+/* The slot after a swap. Written as null, never deleted: a missing field cannot travel to the other device. */
+function finisherSwapped(sl){if(sl&&sl.tech&&!finisherFits(sl.tech.kind,sl.exId))sl.tech=null}
 /* The kind of a set's mini-sets: the one it already has, else the movement's. */
 function miniKind(en,s){return(s&&MINI_REST[s.mk]!=null?s.mk:null)||(en&&MINI_REST[en.mini]!=null?en.mini:'myo')}
 /* The reps a myo mini-set aims for: 12 -> 4, 15 -> 5, 6 -> 2. */
@@ -249,6 +257,89 @@ function normalizeDraft(d){
   return d;
 }
 
+/* ---------- a note belongs to the movement ----------
+   "Seat 4, wider grip" typed in the gym was gone the next week unless the plan
+   was updated at the finish, and never reached another program (Ivan approved
+   the fix 22 Dec: «тестуй, покращуй, запускай»).
+
+   profile.exNote[exId] = {v, old, at}: `v` is the person's own note, '' once
+   they cleared it (a value, so the clearing travels); `old` holds the texts `v`
+   took the place of — its earlier wordings, and a program's note the person
+   rewrote — so a plan still carrying one of them does not bring it back. Written
+   only when a person types; stamped, so of two devices the later one stands.
+
+   A program's or a coach's own note is never lost: the person's goes on the
+   line under it. While a workout runs its entry keeps three fields, taken off
+   when it is saved: `pn` the plan's note as the plan has it, `nb` the note the
+   workout opened with, `nw` the record from before this workout's typing.  */
+const EXNOTE_OLD=8;   // @source S275
+function exNoteBase(exId){
+  const r=ST.profile&&ST.profile.exNote&&ST.profile.exNote[exId];
+  return{v:r&&typeof r.v==='string'?r.v:'',old:r&&Array.isArray(r.old)?r.old.slice():[]};
+}
+/* The plan's note without the person's part: -> {root, own: whether it had one}. */
+function exNoteSplit(note,base){
+  const n=note||'', mine=[base.v].concat(base.old).filter(x=>x);
+  if(mine.indexOf(n)>=0)return{root:'',own:true};
+  const m=mine.find(x=>n.endsWith('\n'+x));
+  return m?{root:n.slice(0,-m.length-1),own:true}:{root:n,own:false};
+}
+/* What the workout shows for this movement, given the plan's note. */
+function exNoteFor(exId,planNote){
+  const b=exNoteBase(exId), root=exNoteSplit(planNote,b).root;
+  return root&&b.v&&root.indexOf(b.v)<0?root+'\n'+b.v:root||b.v;
+}
+/* The note fields of a new entry of the running workout. */
+function exNoteStart(exId,planNote){
+  const n=exNoteFor(exId,planNote);
+  return{note:n,pn:planNote||'',nb:n};
+}
+function exNotePut(exId,v,old){
+  const p=ST.profile; if(!p.exNote)p.exNote={};
+  p.exNote[exId]={v:v,old:old.filter((x,i)=>x&&x!==v&&old.indexOf(x)===i).slice(-EXNOTE_OLD),at:stampAt()};
+}
+/* Typed in the workout. Worked out from `nw` every time, so the half-typed
+   words on the way there are not remembered as earlier wordings. */
+function exNoteTyped(d,ei,text){
+  const en=d&&d.entries&&d.entries[ei]; if(!en)return;
+  const t=String(text||'');
+  if(!en.nw&&t===(en.note||''))return;                       // opened and closed: nothing was decided
+  if(!en.nw)en.nw=exNoteBase(en.exId);
+  if(typeof en.pn!=='string')en.pn=((d.plan&&d.plan[en.src])||{}).note||'';   // begun before notes were kept
+  en.note=t;
+  if(t===en.nb){exNotePut(en.exId,en.nw.v,en.nw.old);return}
+  const root=exNoteSplit(en.pn,en.nw).root, was=en.nw.old.concat([en.nw.v]);
+  if(root&&t===root)exNotePut(en.exId,'',was.filter(x=>x!==root));
+  else if(root&&t.startsWith(root+'\n'))exNotePut(en.exId,t.slice(root.length+1),was.filter(x=>x!==root));
+  else exNotePut(en.exId,t,was.concat([root]));
+}
+/* The entry becomes another movement: its note is that movement's. Typed under
+   a movement logged by mistake, the words were meant for the right one: they
+   move with the sets, and the mistaken one gets back what it had. Called before
+   en.exId changes. */
+function exNoteSwap(en,to,wrong){
+  if(typeof en.nb!=='string'||(!en.nw&&en.note!==en.nb))return;
+  /* The person's own words about the old movement, once written into the plan, are not the new one's. */
+  const root=exNoteSplit(en.pn,exNoteBase(en.exId)).root;
+  if(wrong&&en.nw){
+    const typed=en.note, from=en.nw;
+    exNotePut(en.exId,from.v,from.old);
+    Object.assign(en,exNoteStart(to,root),{nw:null});
+    exNoteTyped({entries:[Object.assign(en,{exId:to})]},0,typed);
+    return;
+  }
+  Object.assign(en,exNoteStart(to,root),{nw:null});
+}
+/* The same words edited in the plan. `base` and `was` are the record and the
+   plan's note when the field was opened. A plan's note that never held the
+   person's own is the plan's alone and changes nothing here. */
+function exNotePlanTyped(exId,base,was,text){
+  const s=exNoteSplit(was,base); if(!s.own)return;
+  const t=String(text||''), old=base.old.concat([base.v]);
+  const v=!s.root?t:t.startsWith(s.root+'\n')?t.slice(s.root.length+1):base.v&&t.endsWith('\n'+base.v)?base.v:'';
+  exNotePut(exId,v,old.filter(x=>x!==t));
+}
+
 /* ---------- what the plan handed out, and what was done with it ----------
    When a day starts, the plan's side of it is copied into the draft: one row
    per slot. Every entry remembers the slot it came from (`src`); an exercise
@@ -261,7 +352,18 @@ function normalizeDraft(d){
    bar today carries forward by itself whichever answer is given.            */
 const liveSets=en=>((en&&en.sets)||[]).filter(s=>!s.warm).length;
 function planSnapshot(entries){
-  return entries.map(en=>({exId:en.exId,sets:liveSets(en),rest:en.rest,note:en.note||'',ss:en.ss||null,rec:!!en.rec}));
+  return entries.map(en=>{const g=en.tgt||{}, v=x=>x==null?null:x;
+    return{exId:en.exId,sets:liveSets(en),rest:en.rest,note:en.note||'',ss:en.ss||null,rec:!!en.rec,
+      lo:v(g.lo),hi:v(g.hi),rir:v(g.rir),sec:v(g.sec)}});
+}
+/* What the finished workout keeps of it (`rx`, docs/team/specs/coach-accounts.md
+   5.2): the whole planned list, skipped movements included, so "planned 4, did
+   3" can be read later. An entry's own `rx` is its row in this list; a movement
+   added in the gym has none. A draft begun before these fields existed keeps
+   null for them, and a session without `rx` is one whose plan is not known. */
+function planKept(plan){
+  const v=x=>x==null?null:x;
+  return plan.map(p=>({exId:p.exId,sets:p.sets,lo:v(p.lo),hi:v(p.hi),rir:v(p.rir),sec:v(p.sec),rec:!!p.rec}));
 }
 /* Superset grouping as a pattern: 0 for a movement on its own, otherwise the
    order in which its group first appears. Group ids differ between the plan
@@ -271,6 +373,7 @@ function ssPattern(keys){
   const seen=[];
   return keys.map(k=>{if(!k||n[k]<2)return 0;if(seen.indexOf(k)<0)seen.push(k);return seen.indexOf(k)+1});
 }
+const noteOpened=(en,p)=>typeof en.nb==='string'?en.nb:(p&&p.note)||'';
 /* One row per difference:
      add · remove · swap · sets · rest · note · order · ss                    */
 function routineChanges(d){
@@ -291,7 +394,9 @@ function routineChanges(d){
     /* Compared as the timer would run them: a movement left on the Settings
        rest has nothing to write back, whatever that rest is today. */
     if(restFor(en)!==restFor(p))out.push({t:'rest',exId:en.exId,src:en.src,from:restFor(p),to:restFor(en)});
-    if((en.note||'')!==(p.note||''))out.push({t:'note',exId:en.exId,src:en.src,from:p.note||'',to:en.note||''});
+    /* Against the note the entry opened with: a swap brings the new movement's own, and nobody changed anything. */
+    const n0=noteOpened(en,p);
+    if((en.note||'')!==n0)out.push({t:'note',exId:en.exId,src:en.src,from:n0,to:en.note||''});
   });
   plan.forEach((p,i)=>{if(!used[i])out.push({t:'remove',exId:p.exId,src:i})});
   const kept=d.entries.filter(en=>en.src!=null&&plan[en.src]).map(en=>en.src);
@@ -348,13 +453,15 @@ function applyRoutineChanges(m,d){
         ws:Array.from({length:m.weeks},(_,j)=>j+1>=w?n:0),dl:deload?n:Math.max(1,Math.round(n/2))};
     } else {
       if(sl.exId!==en.exId&&sl.startW)sl.startW=0;   /* the old movement's starting weight */
-      sl.exId=en.exId;
+      if(sl.exId!==en.exId){sl.exId=en.exId;finisherSwapped(sl)}
       if(!p.rec&&liveSets(en)>0&&n!==p.sets){
         if(deload){if(sl.dl!==undefined)sl.dl=n;else sl.ws[sl.ws.length-1]=n}
         else for(let j=w;j<=m.weeks&&j<=sl.ws.length;j++)sl.ws[j-1]=n;
       }
     }
-    sl.rest=en.rest;sl.note=en.note||'';
+    sl.rest=en.rest;
+    /* A note nobody touched stays as the plan has it: the person's own line is kept with the movement (exNoteFor). */
+    if((en.note||'')!==noteOpened(en,p))sl.note=en.note||'';
     if(pat[i])sl.ss='g'+pat[i];else delete sl.ss;
     return sl;
   });

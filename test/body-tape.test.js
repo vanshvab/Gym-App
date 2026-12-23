@@ -60,7 +60,7 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
         await pg.evaluate(()=>closeSheet());
       });
       await t('en: inside the phase the abdomen going down on a cut is good; on a bulk it is not judged',async()=>{
-        await pg.evaluate("startPhase({kind:'cut',start:'2026-10-30',weeks:8});render()");
+        await pg.evaluate("ST.profile.born=1990;startPhase({kind:'cut',start:'2026-10-30',weeks:8});render()");
         const cut=await pg.evaluate("[msTone('abdomen',{v:86},{d:'2026-11-01',v:87}),msTone('waist',{v:84},{d:'2026-11-01',v:84}),msTone('hips',{v:99},{d:'2026-11-01',v:102}),msTone('waist',{v:85},{d:'2026-11-01',v:84})]");
         eq(cut,['good','','','bad']);
         await pg.evaluate("startPhase({kind:'bulk',start:'2026-10-30',weeks:8});render()");

@@ -71,7 +71,12 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
   подобається візуально, дуже гарно»); and the due «Time to measure» card on Health
   carries a faint `--acc-health` tint on its surface while measurements are due (Ivan, 20 Dec, of variant A2: «Окей, A2,
   тоді лишаємо A2»). No other surface takes a hue.
+- The button that starts the workout (`.wkstart`) is filled with `--acc-train`, the only primary button with a hue (Ivan, 22 Dec:
+  «кнопку Start можна було б зробити фіолетовою … бо вона біла, вона зливається»).
 - One control height: 40px rows in tables, 44px tap targets. One corner radius per control family.
+- No ovals and no circles (Ivan, 23 Dec: «ми не використовуємо овали та кола, лише прямокутиники з заокругленими кутами»): buttons, chips,
+  badges, bars, dots, switches and pictures are rectangles with rounded corners, a corner under 45 % of the short side. Only the
+  spinner and drawings inside an svg (rings, charts, icons) are round. `test/no-ovals.test.js` measures every screen and sheet.
 - Icon buttons carry no text label where the icon is clear. Delete is the trash icon and always asks to confirm —
   except a set in the live workout: it goes at once and the island offers Undo (`delKey(…, undoText)`).
 - Swipe actions are icon-only and the same height as the row's controls.

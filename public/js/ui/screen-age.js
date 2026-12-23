@@ -57,3 +57,37 @@ function ageBdayCheck(v,keep){
     uiStack(uiBtn(t('age.bday.yes'),'ageBdayKeep()','primary'),uiBtn(t('age.bday.no'),'closeSheet()','')));
 }
 function ageBdayKeep(){const x=window.__agebd;window.__agebd=null;closeSheet();if(x)x.keep(x.v)}
+
+/* A cut is asked for and the date of birth is not known: the date first, then
+   `then`. True when the caller has to wait. A person under 18 is told what the
+   app does instead (domain/nutrition.js phaseKindFor). The date is read back
+   before it is kept, as everywhere: it is changed later only on request. */
+let AGECUT=null;
+function ageCutAsk(kind,then){
+  if(dietKind(kind)!=='cut'||phaseKindFor('cut')==='cut'||ageMinorNow())return false;
+  AGECUT={then:then,v:null};
+  ageCutDraw();
+  return true;
+}
+function ageCutDraw(){
+  sheet('<h3 id="agecut">'+esc(t('age.cut.title'))+'</h3><p class="sm">'+esc(t('age.cut.body'))+'</p>'+
+    uiStack(dtField('agecut_bd',{kind:'date',min:'1920-01-01',max:today(),start:addDays(today(),-365*25),
+      label:t('age.cut.date'),empty:'—',icon:'calendar',onpick:ageCutPick}),
+    uiBtn(t('age.cut.later'),'closeSheet()','')));
+}
+function ageCutPick(v){
+  if(!AGECUT||!/^\d{4}-\d\d-\d\d$/.test(v||''))return;
+  const a=ageAt(v); if(a<10||a>100){toast(t('age.cut.check'),{kind:'warn'});return}
+  AGECUT.v=v;
+  sheet('<h3>'+esc(t('age.bday.title'))+'</h3><div class="bdconf"><b>'+esc(bdayLong(v))+'</b></div>'+
+    '<p class="sm">'+esc(t(a<AGE_MIN?'age.bday.body':'age.cut.read',{n:a}))+'</p>'+
+    uiStack(uiBtn(t('age.bday.yes'),'ageCutKeep()','primary'),uiBtn(t('age.bday.no'),'ageCutDraw()','')));
+}
+function ageCutKeep(){
+  const x=AGECUT; AGECUT=null; if(!x||!x.v)return closeSheet();
+  ST.profile.born=+x.v.slice(0,4); ST.profile.bday=x.v; phaseAgeCheck(); save();
+  if(typeof ageSync==='function')ageSync();
+  closeSheet();
+  if(ageAllowsNow('deficit')){x.then();return}
+  render(); if(!ageBlocked())toast(t('age.noDeficit'));
+}

@@ -33,12 +33,11 @@ async function wire(page,W){
   const SIGN="CL().token="+JSON.stringify(me.token)+";CL().user={handle:'masha',name:'Masha'};";
   const dir=process.env.SHOTS;if(dir)fs.mkdirSync(dir,{recursive:true});
   for(const dev of [['se',375,667],['13',390,844],['max',430,932]])for(const lang of ['en','uk'])for(const theme of ['dark','light']){
-    const A=await boot({lang,seed:'none',state:SIGN+"ST.settings.theme='"+theme+"';"+
+    const A=await boot({wire:pg=>wire(pg,W),lang,seed:'none',state:SIGN+"ST.settings.theme='"+theme+"';"+
       /* the one design's Clean rows (.cl-person, ui/crew-look.js): the classic .crewrow list went with the classic
          design (Ivan, 15 Dec: «старого дизайну не повинно бути взагалі ні в кого») and the rule moved with the rows */
       "",page:{viewport:{width:dev[1],height:dev[2]}}});
     if(!A){console.log('SKIP: playwright is not installed here');process.exit(0)}
-    await wire(A.page,W);
     await A.screen("TAB='crew';crewSet('friends');CREWDATA={};NAV=[]",'.crewseg');
     await A.page.waitForSelector('.cl-person',{timeout:8000});await A.page.waitForTimeout(500);
     await t(dev[0]+' '+lang+' '+theme+': text stays left of the actions, actions keep their size, nothing past the edge',async function(){

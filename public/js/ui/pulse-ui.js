@@ -144,7 +144,7 @@ function openFromUrl(){
    that place, and Back returns there (screen-crew.js openChat). */
 function openTarget(v,over){
   if(!v)return;
-  if(!signedIn()&&!/^(body|measure|supps|log|train|water|start|water-add|weekly)$/.test(v))return;
+  if(!signedIn()){OPENWANT=v;return}      // held until there is an account (ui/screen-signin.js)
   closeSheet&&$('#scrim .sheetc')&&closeSheet();
   if(v==='log'){if(ST.draft){CHAT=null;openLog()}return}
   if(v==='start'){CHAT=null;
@@ -169,13 +169,14 @@ function openTarget(v,over){
   if(v==='water'){TAB='food';CHAT=null;NAV=[];render();setTimeout(function(){const e=$('.wrow');if(e)e.scrollIntoView({block:'center'})},100);return}
   if(v==='supps'){TAB='food';CHAT=null;NAV=[];render();setTimeout(function(){const e=$('.spcard');if(e)e.scrollIntoView({block:'center'})},100);return}
   if(v==='garmin'){TAB='me';CHAT=null;if(typeof garminOpen==='function'){NAV=[];garminOpen()}return}
-  if(v==='body'||v==='measure'){TAB='me';CHAT=null;NAV=[{screen:'body',params:{}}];render();if(v==='measure'&&typeof msSheet==='function')msSheet();return}
+  if(v==='measure'){checkinOpen();return}   // time to measure: the check-in, where the tape and the photos are entered
+  if(v==='body'){TAB='me';CHAT=null;NAV=[{screen:'body',params:{}}];render();return}
   const c=/^chat:([a-z0-9_.-]{2,32})$/i.exec(v);
   if(c){openChat(c[1].toLowerCase(),!!over);return}
   const k={friends:'friends',invites:'invites',chats:'chats',feed:'feed'}[v]||'chats';
   TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;setCrew(k);
 }
-function openFlush(){if(OPENWANT&&(signedIn()||/^(body|measure|supps|log|train|water|food|start|water-add)$/.test(OPENWANT))){const v=OPENWANT;OPENWANT=null;openTarget(v)}}
+function openFlush(){if(OPENWANT&&signedIn()){const v=OPENWANT;OPENWANT=null;openTarget(v)}}
 /* Asked from a tap, never on its own: a permission prompt nobody asked for is
    the one people deny, and a denial cannot be asked again. */
 async function pushOn(){

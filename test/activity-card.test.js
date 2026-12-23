@@ -10,8 +10,9 @@
      c. nothing last week, a workout the week before, none this week -> 0
      d. another activity in a week counts like a workout -> 2
    And a tap on a day with a workout says the date and what was there, and
-   its Open button opens that workout. Month names (Ivan saw "Sept Oct"
-   crowded at the left) stand over each month's first Monday, 4+ columns apart.
+   its Open button opens that workout. Then the two cards of 22 Dec (Ivan: «Ти повинен повернути той блок, який був до
+   цього»; the mannequins «як місячна зводка чи річна зводка»): what each period counts on Sport, and in Statistics what the
+   month and the year show and what a tap on a sport does, on days written out by hand.
 
      node test/activity-card.test.js
 */
@@ -34,52 +35,144 @@ const STREAK=(offs,moveOffs)=>{
 (async()=>{
   const P=await boot({lang:'en',seed:'lifter',page:{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2}});
   try{
-    await P.screen("NAV=[];TAB='train'",'#view');
+    await P.screen("NAV=[];TAB='train'",'.tile.acb');
     const run=(o,m)=>P.page.evaluate(`(${STREAK.toString()})(${JSON.stringify(o)},${JSON.stringify(m||[])})`);
     await t('this week empty, last two trained: streak 2',async()=>{const v=await run([1,2]);ok(v===2,'got '+v)});
     await t('trained this week, none last week: streak 1',async()=>{const v=await run([0]);ok(v===1,'got '+v)});
     await t('nothing last week breaks the run: streak 0',async()=>{const v=await run([2]);ok(v===0,'got '+v)});
     await t('another activity counts like a workout: streak 2',async()=>{const v=await run([1],[2]);ok(v===2,'got '+v)});
+    const pg=P.page;
     await t('a tap on a day with a workout names it and opens it',async()=>{
-      const pg=P.page;
-      const d=await pg.evaluate(()=>{ST.settings.actRange='q';save();render();return ST.sessions[0].date});
-      await pg.waitForTimeout(500);
-      await pg.evaluate(()=>document.querySelector('.tile.act').scrollIntoView({block:'start'}));
-      const box=await pg.evaluate(d=>{const r=document.querySelector('.actheat i[data-d="'+d+'"]').getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]},d);
+      const d=await pg.evaluate(()=>ST.sessions[0].date); await pg.evaluate(()=>{viewSet('act.range','m')});
+      await pg.evaluate(d=>{ACBOFF=(+d.slice(0,4)-+today().slice(0,4))*12+(+d.slice(5,7)-+today().slice(5,7));render()},d);
+      await pg.waitForTimeout(400);
+      await pg.evaluate(d=>document.querySelector('.acb [data-d="'+d+'"]').scrollIntoView({block:'center'}),d);
+      const box=await pg.evaluate(d=>{const r=document.querySelector('.acb [data-d="'+d+'"]').getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2,r.width,r.height]},d);
+      ok(box[2]>=40&&box[3]>=44,'the day is '+box[2]+' x '+box[3]);
       await pg.mouse.click(box[0],box[1]);await pg.waitForTimeout(400);
       const txt=await pg.evaluate(()=>{const i=document.getElementById('island');return i?i.innerText:''});
       ok(/\d/.test(txt)&&/set/.test(txt),'no hint: '+JSON.stringify(txt));
       await pg.click('#island .iact');await pg.waitForTimeout(400);
       ok(await pg.evaluate(()=>!!document.querySelector('.hsheet')),'the workout did not open');
+      await pg.evaluate(()=>closeSheet());
     });
-    await t('month names stand over the first Monday of each month and never crowd',async()=>{
-      const r=await P.page.evaluate(()=>{ST.settings.actRange='q';save();render();
-        const labs=[...document.querySelectorAll('.actheat .mos span')], cols=[...document.querySelectorAll('.actheat .cols>div')];
-        return labs.map((l,i)=>l.textContent?{i,d:cols[i].querySelector('i').getAttribute('data-d')}:null).filter(Boolean)});
-      ok(r.length>=2,'fewer than two month names: '+JSON.stringify(r));
-      r.forEach(x=>ok(+x.d.slice(8)<=7&&new Date(x.d+'T12:00:00').getDay()===1,'a name over '+x.d+', not a first Monday'));
-      for(let k=1;k<r.length;k++)ok(r[k].i-r[k-1].i>=4,'two names '+(r[k].i-r[k-1].i)+' columns apart');
-    });
-    await t('workouts are the Training slate, another activity is a ring, today is a bar under the cell',async()=>{
-      /* Ivan, 7 Dec: steps of one colour for workouts, other activities shown another
-         way than a blue dot. The colour was violet until Ivan, 14 Dec: «Жахливий колір. Давай інший», «B» — in the
-         default palette (Slate) it is a calm slate now (test/train-colour.test.js holds the exact values).
-         Checked by colour and shape, not by class names. */
-      const r=await P.page.evaluate(()=>{
-        const d=ST.sessions[0].date; ST.activities=[{id:'r1',type:'run',date:d,dur:30},{id:'r2',type:'run',date:addDays(d,-1),dur:30}];
-        ST.settings.actRange='q';save();render();
-        const cell=x=>document.querySelector('.actheat i[data-d="'+x+'"]');
-        const rgb=c=>c.match(/\d+(\.\d+)?/g).slice(0,3).map(Number);
-        const both=cell(d), only=cell(addDays(d,-1)), t=document.querySelector('.actheat i.today');
-        return {fill:rgb(getComputedStyle(both).backgroundColor),both:getComputedStyle(both).boxShadow,only:getComputedStyle(only).boxShadow,
-          onlyBg:getComputedStyle(only).backgroundImage,today:t&&getComputedStyle(t,'::after').height,todayShadow:t&&getComputedStyle(t).boxShadow,
-          todayOutline:t&&getComputedStyle(t).outlineStyle}});
-      const [R,G,B]=r.fill; ok(B>G&&G>R,'a workout day is not the slate: rgb '+r.fill);
-      ok(/inset/.test(r.only),'an activity-only day has no ring: '+r.only);
-      ok(/inset.*inset/.test(r.both),'a day with both has no ring cut out of the fill: '+r.both);
-      ok(r.onlyBg==='none','an activity is still drawn as a dot: '+r.onlyBg);
-      ok(r.today==='2px'&&r.todayOutline==='none','today is not a bar under the cell: '+JSON.stringify(r));
-    });
+
+    /* Tuesday 22 December 2026 (the page's own clock is pinned below). By hand:
+         Dec 1  gym 60            Dec 2  run 30           Dec 5  gym 50 + run 25
+         Dec 15 gym, a log with no time, and the watch's strength record of 45 the same day: one workout, 45 minutes
+         Dec 16 swim, no time     Dec 19 bike 90 + run 20       Nov 30 gym 40
+       and Dec 9 a fragment of a workout (one set logged, then nothing), which is no training day
+       December: 6 days trained; gym 3 (1, 5, 15), run 3 (2, 5, 19), swim 1, bike 1. Gym and run tie on days and the gym
+       has more minutes (155 to 75), so the gym leads. The last 13 weeks add Nov 30: 7 days. 2026: 7. */
+    const FIX=()=>{
+      const b=ST.sessions[0], s=(d,m)=>Object.assign(JSON.parse(JSON.stringify(b)),{id:'s'+d,date:d,durationMin:m});
+      ST.sessions=[s('2026-12-01',60),s('2026-12-05',50),s('2026-12-15',0),s('2026-11-30',40),
+        Object.assign(s('2026-12-09',5),{frag:{n:1}})];
+      const a=(d,type,dur)=>({id:type+d,type:type,date:d,dur:dur});
+      ST.activities=[a('2026-12-02','run',30),a('2026-12-05','run',25),a('2026-12-15','strength',45),a('2026-12-16','swim',0),
+        a('2026-12-19','bike',90),a('2026-12-19','run',20)];
+    };
+    const Q=await boot({lang:'en',seed:'lifter',clock:'2026-12-22T15:00:00',page:{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2}});
+    try{
+      const p=Q.page; await Q.screen("NAV=[];TAB='train'",'.tile.acb'); await p.evaluate(`(${FIX.toString()})()`);
+      const blk=(r,off)=>p.evaluate(([r,off])=>{viewSet('act.range',r);ACBOFF=off||0;render();const c=document.querySelector('.tile.acb');
+        return{top:[...c.querySelectorAll('.acbstats>div')].map(d=>d.querySelector('b').textContent+' '+d.querySelector('span').textContent.trim()).join(', '),
+          on:[...c.querySelectorAll('.actcal .on')].map(d=>+d.getAttribute('data-d').slice(8)).join(' '),
+          gym:[...c.querySelectorAll('.actcal .m i.s')].map(d=>+d.closest('[data-d]').getAttribute('data-d').slice(8)).join(' '),
+          mixed:[...c.querySelectorAll('.actcal .m')].filter(m=>m.children.length===2).map(m=>+m.closest('[data-d]').getAttribute('data-d').slice(8)).join(' '),
+          cells:c.querySelectorAll('.acbheat .cols i').length,months:[...c.querySelectorAll('.acbweek.year em')].map(e=>e.textContent||'.').join(' ')}},[r,off]);
+      /* the streak: weeks of 21 Dec (nothing yet), 14, 7 (only the fragment), so 1 */
+      await t('Sport, a month: workouts, active days, days gone and the streak, with every date marked by what it was',async()=>{
+        const r=await blk('m');
+        ok(/^3 workouts, 6 active days, 22 days of the month so far, 1 week streak/.test(r.top),r.top);
+        ok(r.on==='1 2 5 15 16 19'&&r.gym==='1 5 15'&&r.mixed==='5',JSON.stringify(r));
+        const n=await blk('m',-1); ok(/^1 workout, 1 active day, 0\.2 workouts a week/.test(n.top)&&n.on==='30','November '+JSON.stringify(n));
+      });
+      await t('Sport, three months are 13 weeks of days, a year its months',async()=>{
+        const q=await blk('q'); ok(q.cells===91&&/^4 workouts, 7 active days/.test(q.top),JSON.stringify(q));
+        const y=await blk('y'); ok(y.months==='. . . . . . . . . . 1 3',JSON.stringify(y));
+      });
+      /* Ivan's recording, 22 Dec: «Жахливо лагає, стрибає, не влазить в один екран». Each arrow redrew the whole page, and Safari
+         scrolled it 52 px back when the switch left the page for the app bar. Safari's step is played here by hand. */
+      const still=(sel,buttons)=>p.evaluate(([sel,buttons])=>{scrollTo(0,document.querySelector(sel).getBoundingClientRect().top+scrollY-120);
+        const c=()=>Math.round(document.querySelector(sel).getBoundingClientRect().top);let n=0;const o=window.render;window.render=()=>{n++;o()};
+        const was=c(),y=scrollY,all=[];for(const b of buttons){document.querySelector(sel+' '+b).click();all.push(c())}
+        window.render=o;return{n,moved:scrollY-y,y,same:all.every(x=>x===was)&&all.length===buttons.length,all,was}},[sel,buttons]);
+      await t('Sport: another month draws the card alone, the page and its place stay, and the month fits between the bars',async()=>{
+        await blk('m'); const r=await still('.tile.acb',['.acbnav button','.acbnav button','.acbnav button:last-child']);
+        ok(r.y>100&&r.n===0&&r.moved===0&&r.same,JSON.stringify(r));
+        const h=await p.evaluate(()=>{const b=q=>document.querySelector(q).getBoundingClientRect();return[b('.tile.acb').height,b('nav.tabbar').top-b('.appbar').bottom]});
+        ok(h[0]<=h[1],'the card '+h[0]+', the room '+h[1]);
+      });
+
+      await Q.screen("viewSet('stats.scope','all');NAV=[];TAB='prog'",'.tile.act');
+      const show=(r,k,off)=>p.evaluate(([r,k,off])=>{viewSet('act.sum',r);viewSet('act.sport',k||'all');ACTOFF=off||0;render()},[r,k,off]);
+      const read=()=>p.evaluate(()=>{const c=document.querySelector('.tile.act'),x=s=>{const e=c.querySelector(s);return e&&e.textContent};
+        return{n:x('.actbig b'),words:x('.actbig span'),time:x('.acttime'),title:x('.actnav b'),fig:(c.querySelector('.actfig img')||{getAttribute:()=>null}).getAttribute('src'),
+          rows:[...c.querySelectorAll('.acsrow')].map(b=>b.querySelector('.nm b').textContent+' '+b.querySelector('b.num').textContent+' '+b.querySelector('small').textContent+' '+b.querySelector('.ln').style.getPropertyValue('--w')+(b.getAttribute('aria-pressed')==='true'?'*':'')).join(', ')}});
+      /* December's minutes: gym 60+50+45=155, run 30+25+20=75, bike 90, swim none: 320 = 5 h 20 min */
+      await t('Statistics, a month: days trained once each, their time, every sport with its days as a line, the most frequent shown',async()=>{
+        await show('m'); const r=await read();
+        ok(r.n==='6'&&r.words==='days trained'&&r.time==='5 h 20 min'&&r.title==='December 2026',JSON.stringify(r));
+        ok(/^Gym 3 2 h 35 min 100\.0%, Run(ning)? 3 1 h 15 min 100\.0%, (Bike|Cycling) 1 1 h 30 min 33\.3%, Swim(ming)? 1 time not recorded 33\.3%$/.test(r.rows),r.rows);
+        ok(r.fig==='/img/sport-big/gym.webp',r.fig);
+      });
+      await t('a tap on running: its days, its time, its mannequin; a second tap shows all of them again',async()=>{
+        const tap=async()=>{await p.evaluate(()=>[...document.querySelectorAll('.acsrow')].find(b=>/Run/.test(b.textContent)).click());await p.waitForTimeout(600);return read()};
+        let r=await tap(); ok(r.n==='3'&&r.words==='running days'&&r.time==='1 h 15 min'&&r.fig==='/img/sport-big/run.webp'&&/Run\w* 3 [^,]*\*/.test(r.rows),JSON.stringify(r));
+        r=await tap(); ok(r.n==='6'&&!/\*/.test(r.rows),JSON.stringify(r));
+      });
+      await t('a year is January to December, last year behind the arrow',async()=>{
+        await show('y'); let r=await read(); ok(r.n==='7'&&r.title==='2026'&&/^Gym 4 /.test(r.rows),JSON.stringify(r));
+        await p.evaluate(()=>document.querySelector('.actnav button').click()); r=await read(); ok(r.n==='0'&&r.title==='2025'&&r.rows==='',JSON.stringify(r));
+      });
+      /* Ivan, 22 Dec: «якщо статистики мало… дуже великий зазор з'являється» */
+      await t('little history is a short card, never an empty chart: a month with one sport is one line under the figure',async()=>{
+        const h=async()=>p.evaluate(()=>{const c=document.querySelector('.tile.act').getBoundingClientRect(),k=[...document.querySelectorAll('.tile.act>*')].map(e=>e.getBoundingClientRect());
+          let gap=0;for(let i=1;i<k.length;i++)gap=Math.max(gap,k[i].top-k[i-1].bottom);return{h:c.height,gap:gap,foot:c.bottom-k[k.length-1].bottom}});
+        await show('m'); const a=await h(); await show('m',null,-1); const b=await h();
+        ok(a.h-b.h>150&&b.gap<=16&&b.foot<=24&&a.gap<=16,JSON.stringify([a,b]));
+      });
+      await t('Statistics: another month draws the card alone and the page keeps its place',async()=>{
+        await show('m'); const r=await still('.tile.act',['.actnav button','.actnav button:last-child','.k-seg button:last-of-type','.k-seg button']);
+        ok(r.n===0&&r.moved===0&&r.same,JSON.stringify(r));
+      });
+      await t('a redraw of a tab keeps the page where it is, also when the browser scrolls it as the switch leaves the page',async()=>{
+        const r=await p.evaluate(()=>{scrollTo(0,300);const o=window.segDock,y=scrollY;window.segDock=()=>{o();scrollBy(0,-52)};render();window.segDock=o;return[y,scrollY]});
+        ok(r[0]>100&&r[0]===r[1],r.join(' → '));
+      });
+      await t('the summary of every sport is in Statistics · Overall alone: not in Gym, not on Sport',async()=>{
+        await p.evaluate(()=>{viewSet('stats.scope','all');render()}); ok(await p.evaluate(()=>!!document.querySelector('.tile.act')),'not in Overall');
+        await p.evaluate(()=>{viewSet('stats.scope','gym');render()}); ok(await p.evaluate(()=>!document.querySelector('.tile.act')&&!!document.querySelector('.wkopen')),'still in Gym');
+        await p.evaluate(()=>{TAB='train';render()}); ok(await p.evaluate(()=>!document.querySelector('.tile.act')&&!!document.querySelector('.tile.acb')),'still on Sport');
+        await p.evaluate(()=>{viewSet('stats.scope','all');TAB='prog';render()});
+      });
+      await t('workouts, workouts a week, sets and the days of the month gone are one tap behind the number',async()=>{
+        await show('m'); await p.evaluate(()=>document.querySelector('.actbig').click());
+        const txt=await p.evaluate(()=>document.querySelector('#scrim .sheetc').innerText.replace(/\s+/g,' '));
+        ok(/Days trained 6/.test(txt)&&/Workouts 3/.test(txt)&&/so far 22/.test(txt)&&/Working sets \d/.test(txt),txt);
+        await p.evaluate(()=>closeSheet()); await show('m',null,-1); await p.evaluate(()=>actDetails());
+        /* November: one workout in 30 days, 1/(30/7) = 0.23 a week, 0.2 */
+        const nov=await p.evaluate(()=>document.querySelector('#scrim .sheetc').innerText.replace(/\s+/g,' '));
+        ok(/Workouts a week 0\.2/.test(nov),nov); await p.evaluate(()=>closeSheet());
+      });
+      await p.evaluate(()=>{ST.settings.theme='dark';applyTheme()});
+      await t('one colour at a time: the line of the sport shown has its hue, the others are grey',async()=>{
+        for(const k of ['all','run']){await show('m',k);
+          const col=await p.evaluate(()=>[...document.querySelectorAll('.acsrow .ln')].map(e=>getComputedStyle(e,'::after').backgroundColor));
+          const hue=k==='all'?'rgb(169, 139, 255)':'rgb(252, 57, 119)', at=k==='all'?0:1;
+          ok(col[at]===hue&&new Set(col.filter((c,i)=>i!==at)).size===1&&col.filter(c=>c===hue).length===1,k+' colours '+col)}
+      });
+      await t('every sport has its large picture: transparent WebP, marked as an illustration, one under 80 KB, all under 850 KB',async()=>{
+        const fs=require('fs'),D=__dirname+'/../public/img/sport-big/',want=await p.evaluate(()=>SPORT_IMG.map(k=>k+'.webp').sort().join(' '));
+        ok(fs.readdirSync(D).sort().join(' ')===want,'the folder is not the 26 sports'); let sum=0;
+        for(const f of want.split(' ')){const b=fs.readFileSync(D+f);sum+=b.length;
+          ok(b.toString('latin1',8,16)==='WEBPVP8X'&&(b[20]&16),f+' is not transparent');ok(b.includes('trainedAlgorithmicMedia'),f+' is not marked');ok(b.length<80*1024,f+' '+b.length)}
+        ok(sum<850*1024,'together '+sum);
+        ok(/\/img\/sport-big\//.test(fs.readFileSync(__dirname+'/../public/sw.js','utf8')),'the service worker does not keep them');
+      });
+      ok(Q.clean(),'page errors: '+Q.errors.join(' | '));
+    }finally{await Q.close()}
   }finally{await P.close()}
   console.log(pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })();

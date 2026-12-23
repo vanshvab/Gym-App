@@ -173,14 +173,15 @@ function smoSeasons(list,south,loadOf){
 }
 
 /* ---------- Meditation: ST.mind ----------
-   A record of something that happened: {id, date, t, dur (minutes), note?, src:'manual'|'timer'}.
+   A record of something that happened: {id, date, t, dur (minutes), note?, src:'manual'|'timer',
+   pat? — the rhythm it was breathed to (BREATHS, domain/breath.js)}.
    Removed only by a tombstone (dropRec('mind', id)). The read never creates the list. */
 const mindList=st=>{st=st||ST;return Array.isArray(st&&st.mind)?st.mind.filter(Boolean):[]};
 function mindSorted(st){return mindList(st).slice().sort(function(x,y){return(x.date+(x.t||''))<(y.date+(y.t||''))?1:-1})}
 function mindAdd(r){
   if(!Array.isArray(ST.mind))ST.mind=[];
   const o={id:uid(),date:r.date||today(),dur:Math.max(0,Math.round(+r.dur||0)),src:r.src||'manual'};
-  if(r.t)o.t=r.t; if(r.note)o.note=String(r.note).slice(0,500);
+  if(r.t)o.t=r.t; if(r.note)o.note=String(r.note).slice(0,500); if(r.pat)o.pat=String(r.pat);
   ST.mind.push(o); save(); return o;
 }
 function mindRm(id){
@@ -195,10 +196,12 @@ function mindRm(id){
 function smoRun(st){
   st=st||ST;const v=String((st&&st.settings&&st.settings.sportRun)||'');
   const p=v.split('@'); if(p.length<2||!smoDef(p[0])||!(+p[1]>0))return null;
-  return{k:p[0],t0:+p[1],t1:+p[2]>0?+p[2]:0};
+  const o={k:p[0],t0:+p[1],t1:+p[2]>0?+p[2]:0}, br=p[3]&&typeof brPlan==='function'?brPlan(p[3]):null;
+  if(br){o.br=br;if(!o.t1&&+p[4]>0)o.tp=+p[4]}      // breathing with a rhythm (domain/breath.js)
+  return o;
 }
 function smoStart(k,now){ST.settings.sportRun=k+'@'+(now||Date.now());return save()}
-function smoStop(now){const r=smoRun();if(!r||r.t1)return false;ST.settings.sportRun=r.k+'@'+r.t0+'@'+(now||Date.now());return save()}
+function smoStop(now){const r=smoRun();if(!r||r.t1)return false;ST.settings.sportRun=r.k+'@'+r.t0+'@'+(now||Date.now())+(r.br?'@'+r.br.k+'-'+r.br.min:'');return save()}
 function smoRunClear(){ST.settings.sportRun='';return save()}
 /* A watch activity that overlaps [t0, t1] by at least half of the shorter of the two: the
    session is then that activity, and nothing new is stored. Activities carry their local

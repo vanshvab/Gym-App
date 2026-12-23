@@ -23,7 +23,7 @@ const ROOT=path.join(__dirname,'..'), JS=path.join(ROOT,'public','js'), REAL=pat
 const IDX=fs.readFileSync(path.join(ROOT,'public','index.html'),'utf8');
 const ALL=[...IDX.matchAll(/<script[^>]*src="js\/([^"]*)"/g)].map(m=>m[1]);
 /* every core, domain and data file in the page's order, then the screen that draws the rows */
-const FILES=ALL.filter(f=>!/^ui\//.test(f)&&f!=='app.js').concat(['ui/screen-activities.js','ui/screen-garmin.js']);
+const FILES=ALL.filter(f=>!/^ui\//.test(f)&&f!=='app.js').concat(['ui/sport-hue.js','ui/screen-activities.js','ui/screen-act.js','ui/screen-garmin.js']);
 /* and the (i) of the kit that the Load cell uses (ui/kit.js uiInfoGlyph, uiInfo), cut out of the kit as written
    there: the kit itself needs a page */
 const KIT=fs.readFileSync(path.join(JS,'ui','kit.js'),'utf8');
@@ -44,6 +44,7 @@ function boot(){
     localStorage:{getItem:k=>(k in mem?mem[k]:null),setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]}},
     document:{addEventListener(){},visibilityState:'visible',querySelector:()=>null,documentElement:{setAttribute(){},removeAttribute(){}}},
     window:{addEventListener(){}},location:{hash:'',pathname:'/',search:''},history:{replaceState(){}},
+    SHEET:null,go(s,p){sheetHtml=ctx.__x.viewAct(p)},calDate:d=>d,uiScreen:o=>'<h1>'+o.title+'</h1>'+o.body,uiBlocks:l=>l.join(''),uiList:l=>l.join(''),uiRow:o=>o.label,uiPic:()=>'',THR_MAIN:{},CAL_ZOP:[1,1,1,1,1],uiInfo:()=>'',
     render(){},renderBg(){},toast(){},tr:s=>s,$:()=>null,sheet(h){sheetHtml=h},closeSheet(){},
     /* two helpers of ui/screen-food.js the rows use, as written there; that screen itself needs a page */
     fnum:(n,d)=>{n=+n;if(!isFinite(n))n=0;const k=Math.pow(10,d||0);return Math.round(n*k)/k},
@@ -65,7 +66,7 @@ const ACTS=G.acts.map((a,i)=>Object.assign({},a,{id:'g'+i,date:addD(a.date,210)}
 const surfIdx=ACTS.findIndex(a=>a.gtype==='surfing_v2');
 ACTS[surfIdx].name='Arona Surfing';
 /* the emoji in the row's own icon cell, read off the drawn HTML */
-const cell=h=>{const m=/<span class="actic[^"]*">([^<]*)<\/span>/.exec(h);return m?m[1]:null};
+const cell=h=>{const m=/<span class="actic[^>]*>([^<]*)</.exec(h);return m?m[1]:null};
 
 const X=boot();
 X.ST.activities=JSON.parse(JSON.stringify(ACTS));
@@ -79,9 +80,9 @@ t('surfing shows its emoji, not a dot: Sport › Other › Recent workouts, the 
   is(cell(h),SURF,'icon cell');
   ok(h.indexOf('Arona Surfing')>=0,'the row still carries its own name');
 });
-t('surfing shows its emoji, not a dot: the sheet the row opens',()=>{
+t('surfing shows its emoji, not a dot: the screen the row opens',()=>{
   sheetHtml=''; X.actDetail(X.ST.activities[surfIdx].id);
-  is(cell(sheetHtml),SURF,'sheet icon');
+  is(cell(sheetHtml),SURF,'screen icon');
 });
 t('drawing the stored surf session writes nothing: it stays other with its word, the state unchanged',()=>{
   const before=JSON.stringify(X.ST);

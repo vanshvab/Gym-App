@@ -46,6 +46,7 @@ function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' 
   const p=await b.newPage({viewport:{width:390,height:900}});
   const errs=[]; p.on('pageerror',function(e){errs.push(String(e))});
   await p.goto('http://localhost:'+srv.address().port+'/index.html',{waitUntil:'load'});
+  await p.evaluate(require('./probe.js').SIGNBACK+'save();render()');       // signed in: without an account there is only the sign-in screen (test/signin-gate.test.js)
   await p.waitForTimeout(800);
   await p.addScriptTag({path:path.join(__dirname,'fixture-lifter.js')});
 

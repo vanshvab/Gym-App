@@ -17,7 +17,7 @@
      node test/day-fill.test.js                                              */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const {boot}=require('./probe.js');
-const {DFILL_SEED,GOALS,MENU,TIMES}=require('./day-fill-seed.js');
+const {DFILL_SEED,GOALS,MENU,TIMES,DAY22,DAY22_MENU,DAY22_SEED}=require('./day-fill-seed.js');
 
 /* The catalogue, read independently of the app. */
 const box={};vm.createContext(box);
@@ -80,6 +80,11 @@ function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let x=Math.i
     ok(r.bs&&r.bs.indexOf('s1')>=0,'the snack at 16:40 was dropped at 17:09');
     const p=await plan();
     ok(p.rows.every(x=>x.slot==='s1'||x.slot==='d'),'food went into a meal already logged: '+p.rows.map(x=>x.slot));
+  });
+
+  await t('at 08:11 nobody is told to finish the day: it is offered from five hours before the last meal (dinner 21:00 → 16:00)',async()=>{
+    const r=await ev(()=>{const last=foodMeals(today()).slice(-1)[0].t;return[last].concat([491,959,960,1300].map(m=>dfillLate(today(),m)))});
+    eq(r,[1260,false,false,true,true]);
   });
 
   await t('the same diary gives the same set every time',async()=>{
@@ -322,6 +327,19 @@ function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let x=Math.i
     ok(r,'turkey is not offered');eq([r.usual,r.days],[100,3]);eq(r.slot,r.snack,'the meal');
   });
 
+  await t('an imported day total with no food name is never suggested as a food to eat',async()=>{
+    /* What an app that exports only totals leaves in the diary: one nameless entry a day. It is history, not a food,
+       and its 40 days must not make a longer span or a count of logged days either. */
+    const r=await pool("function(){var w0=dfillWindow(today()),n0=dfillCands(today(),'d').length;"+
+      "var one=function(i,name){return{id:'nm-'+i,date:addDays(today(),-i),t:1260,name:name,g:100,per:{kcal:1900,p:150,c:180,f:60},nut:{},meal:'x',src:'import'}};"+
+      "var nm=foodNoName('MyFitnessPal');for(var i=1;i<=40;i++)ST.food.log.push(one(i,nm));DFILL_MEMO=null;"+
+      "var w=dfillWindow(today()),c=dfillCands(today(),'d'),p=dfillPlan(today());"+
+      "return{is:foodNameless(ST.food.log[ST.food.log.length-1]),cand:c.some(function(x){return x.per.kcal===1900}),same:c.length===n0,"+
+      "row:!!p&&p.rows.some(function(x){return x.per.kcal===1900}),w:[w0.total,w.total]}}");
+    ok(r.is,'ASSUMPTION BROKEN — the entry is not a nameless one');
+    eq([r.cand,r.same,r.row],[false,true,false],'the day total among the foods');eq(r.w[1],r.w[0],'logged days');
+  });
+
   await t('a span the person chose overrides Auto: 28 days, read from all 21 logged days',async()=>{
     const r=await pool("function(){dfillWinSet('28');var w=dfillWindow(today());return[w.win,w.auto,w.logged,ST.settings.fillWin]}");
     eq(r,[28,false,21,'28']);
@@ -372,6 +390,150 @@ function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let x=Math.i
     ok(!bad.length,bad.slice(0,5).join(' ; '));
     ok(shown>=40,'only '+shown+' of 200 diaries gave a set, so the property is barely tested');
     console.log('     ('+shown+' of 200 diaries gave a set)');
+  });
+
+  /* The meals (Ivan's screenshot, 22 Dec 08:11, nothing eaten: 1724 of 2305 kcal at lunch, 1465 of them one burger
+     at 1½ of a portion, and a dinner of persimmon, mandarin and banana). The rule, written out again here from
+     S220 and apart from the code: a meal's weight is the median of what it came to on the days it was logged in the
+     span, a main meal's kept within ±25 % of the average main meal's; its limit is 1.3 × its share of what is left,
+     250 kcal at least. */
+  const med=a=>{const s=a.slice().sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2};
+  const isMain=id=>['b','l','d'].includes(id);
+  function sharesOf(ids,usual){
+    const m=ids.filter(isMain).map(i=>usual[i]).filter(x=>x>0), mean=m.length?m.reduce((a,b)=>a+b)/m.length:Math.max(...ids.map(i=>usual[i]||0));
+    const w={};ids.forEach(i=>{const u=usual[i];w[i]=u==null?(isMain(i)?mean:0.4*mean):u===0?0:isMain(i)?Math.min(1.25*mean,Math.max(0.75*mean,u)):u});
+    const sum=ids.reduce((s,i)=>s+w[i],0), out={};ids.forEach(i=>{out[i]=w[i]/sum});return out;
+  }
+  const limits=(ids,usual,Lk)=>{const h=sharesOf(ids,usual),out={};ids.forEach(i=>{out[i]=Math.max(250,1.3*h[i]*Lk)});return out};
+  {
+    const Q=await boot({lang:'en',seed:'lifter',clock:'2026-12-22T08:11:00',state:DAY22_SEED});
+    const q=(f,a)=>Q.page.evaluate(f,a), F={};Object.entries(DAY22).forEach(([k,f])=>{F[f[0]]={k,kcal:f[2],p:f[3]}});
+    const usualG={};DAY22_MENU.forEach(m=>m.slice(1).forEach(([k,g])=>{usualG[k]=g}));
+    const plan22=await q(()=>{DFILL_MEMO=null;const p=dfillPlan(today());return JSON.parse(JSON.stringify(p))});
+    const FRUIT=['persimmon','mandarin','banana'], PROT=['beef','tuna','burger'];
+    const meal=id=>{const r=plan22.rows.filter(x=>x.slot===id).map(x=>Object.assign({g:x.g},F[x.name]));
+      return{ks:r.map(x=>x.k),kcal:r.reduce((s,x)=>s+x.kcal*x.g/100,0),p:r.reduce((s,x)=>s+x.p*x.g/100,0)}};
+    const M={b:meal('b'),l:meal('l'),d:meal('d')};
+    await t('a morning with nothing eaten: lunch is not three quarters of the day, every meal stays within its limit',async()=>{
+      /* by hand, the last 7 days: breakfast 187.5 + 200 + 21.6 = 409.1; dinner 162 + 43.2 + 106.8 = 312;
+         lunch 1402, 434 or 1228 → median 1228. Average 649.7, so 487.3 / 812.1 / 487.3 → 27.3 / 45.5 / 27.3 % of
+         2310 → limits 819, 1365, 819. */
+      const lim=limits(['b','l','d'],{b:409.1,l:1228,d:312},2310);
+      eq(['b','l','d'].map(i=>Math.round(lim[i])),[819,1365,819],'the limits by hand');
+      Object.keys(M).forEach(i=>ok(M[i].kcal<=lim[i]+1,i+': '+Math.round(M[i].kcal)+' kcal, the limit is '+Math.round(lim[i])));
+      ok(M.l.kcal<=0.5*2310,'lunch is '+Math.round(M.l.kcal)+' of 2310 kcal');
+    });
+    await t('a morning with nothing eaten: dinner is not fruit alone, and every main meal has a protein food',async()=>{
+      ['b','l','d'].forEach(i=>{ok(M[i].ks.some(k=>!FRUIT.includes(k)),i+' is '+(M[i].ks.join(', ')||'empty'));
+        ok(M[i].ks.some(k=>PROT.includes(k)),i+' has no protein food: '+M[i].ks);
+        ok(M[i].p>=0.5*217/3,i+' has '+Math.round(M[i].p)+' g of protein, under half of an even third')});
+    });
+    await t('a morning with nothing eaten: the ready burger and the fruit are never above their usual portion, no food twice',async()=>{
+      plan22.rows.forEach(r=>{const k=F[r.name].k;if(k==='burger'||FRUIT.includes(k))ok(r.g<=usualG[k],r.name+' '+r.g+' g of a usual '+usualG[k])});
+      eq(new Set(plan22.rows.map(r=>r.k)).size,plan22.rows.length,'foods');
+    });
+    await t('a partial day says which meal is short and by how much, in one line',async()=>{
+      eq(plan22.state,'off');
+      const T=M.b.p+M.l.p+M.d.p;ok(T<0.9*217,'the foods do reach the protein ('+T+'), so nothing is short');
+      /* 217 g over three main meals is 72 each; the one furthest under it is named */
+      const low=['b','l','d'].sort((a,b)=>M[a].p-M[b].p)[0], name={b:'Breakfast',l:'Lunch',d:'Dinner'}[low];
+      const txt=await q(()=>{return dfillWhy(dfillPlan(today()))});
+      eq(txt,name+': '+Math.round(M[low].p)+' of 72 g of protein. Too few of your usual foods bring more there.');
+    });
+    await t('in a partial day the amount set on the wheel is kept, a food can be replaced, and the short meal is counted again',async()=>{
+      const r=await q(()=>{const p=dfillPlan(today()),b=p.rows.find(x=>/Rice/.test(x.name)),u=p.rows.find(x=>/burger/.test(x.name));
+        const pv=dfillPreview(b.k,100);dfillSetGrams(b.k,100);dfillSetGrams(u.k,110);const z=dfillPlan(today());
+        const out={st:p.state,g:z.rows.find(x=>x.k===b.k).g,mine:!!z.mine[b.k],pv:!!pv&&Math.round(pv.d.kcal),from:b.g,gap:[z.gap.slot,Math.round(z.gap.has)],bg:z.rows.find(x=>x.k===u.k).g};
+        Object.keys(ST.settings.view).filter(k=>/^fill\./.test(k)).forEach(k=>viewSet(k,''));return out});
+      eq([r.st,r.g,r.mine,r.bg],['off',100,true,110]);eq(r.pv,Math.round(-1.3*(r.from-100)),'the live line');
+      eq(r.gap,['l',Math.round(110*0.25)],'half the burger: lunch has 28 g');
+    });
+    await t('every meal wants the same few protein foods: a plan is still made, no main meal empty, no food in two meals',async()=>{
+      /* whey only at breakfast, cod, chicken and fries only at lunch, evenings of fruit. The best sets of each meal all
+         took the same foods, every combination clashed, and the card showed nothing on such a morning (22 Dec). */
+      const LOG=[[10,500,"whey",20],[10,810,"chk-cook",140],[10,810,"cod-c",140],[10,810,"pasta-c",240],[10,990,"almond",30],[9,500,"whey",20],[9,810,"chk-cook",140],[9,810,"cod-c",140],[9,810,"fries-oven",230],[9,990,"almond",30],[9,1200,"pear",220],[9,1200,"banana",80],[8,500,"whey",20],[8,500,"cheddar",30],[8,810,"cod-c",140],[8,810,"pasta-c",240],[8,810,"cucumber",140],[8,990,"apple",220],[8,1200,"banana",80],[7,500,"whey",20],[7,500,"cheddar",30],[7,810,"chk-cook",140],[7,810,"cod-c",140],[7,810,"cucumber",140],[7,990,"apple",220],[7,990,"almond",30],[7,1200,"banana",80],[6,500,"whey",20],[6,500,"cheddar",30],[6,810,"cod-c",140],[6,810,"fries-oven",230],[6,810,"pasta-c",240],[6,990,"almond",30],[6,1200,"banana",80],[5,810,"chk-cook",140],[5,810,"cod-c",140],[5,810,"pasta-c",240],[5,810,"cucumber",140],[5,990,"apple",220],[5,990,"almond",30],[5,1200,"pear",220],[5,1200,"banana",80],[4,500,"cheddar",30],[4,810,"chk-cook",140],[4,810,"cod-c",140],[4,810,"cucumber",140],[4,990,"apple",220],[4,1200,"banana",80],[3,500,"whey",20],[3,500,"cheddar",30],[3,810,"chk-cook",140],[3,810,"cod-c",140],[3,810,"fries-oven",230],[3,990,"apple",220],[3,1200,"pear",220],[2,500,"cheddar",30],[2,810,"chk-cook",140],[2,810,"fries-oven",230],[2,990,"apple",220],[2,990,"almond",30],[2,1200,"banana",80],[1,810,"chk-cook",140],[1,810,"cod-c",140],[1,990,"apple",220],[1,990,"almond",30],[1,1200,"pear",220],[1,1200,"banana",80]];
+      const r=await q(async log=>{const f0=dayFor,l0=ST.food.log,g0=ST.food.goals,v0=ST.food.fav;
+        dayFor=function(){return Object.assign({},f0.apply(this,arguments),{meals:[500,810,990,1200]})};
+        try{ST.food.fav=[];ST.food.goals={kcal:1913,p:114,c:230,f:65};
+          ST.food.log=log.map((e,i)=>{const b=baseById(e[2]);return{id:'cl'+i,date:addDays(today(),-e[0]),t:e[1],name:b.en,g:e[3],per:b.per,nut:{},meal:'x'}});
+          DFILL_MEMO=null;const p=dfillPlan(today(),{now:430});return p&&{state:p.state,rows:p.rows.map(x=>({slot:x.slot,name:x.name,g:x.g,g2:x.g2,pair:x.pair&&{name:x.pair.name}}))}}
+        finally{dayFor=f0;ST.food.log=l0;ST.food.goals=g0;ST.food.fav=v0;DFILL_MEMO=null}},LOG);
+      ok(r&&r.rows.length,'no plan');
+      for(const m of ['b','l','d'])ok(r.rows.some(x=>x.slot===m),'nothing for '+m+': '+JSON.stringify(r.rows));
+      const names=r.rows.map(x=>x.name).concat(r.rows.filter(x=>x.pair).map(x=>x.pair.name));eq(new Set(names).size,names.length,'a food in two meals');
+      const T=sumRows(r.rows);
+      if(r.state==='ok')ok(Math.abs(T.kcal/1913-1)<=0.1+1e-6&&T.p>=0.9*114-1e-6,'within target: '+JSON.stringify(T));
+    });
+    await t('an oats breakfast with no protein food is not lent chicken; a dinner of fruit is',async()=>{
+      const r=await q(()=>{const E=(n,per)=>({name:n,per:per}),c=(k,n,slot,usual,per)=>({k,name:n,per,slot,usual,days:5,fav:false,lastD:'2026-12-20',role:dfillRole(per),pair:null,is:dfillPlate(n,per,usual)});
+        const cs=[c('o','Oatmeal','b',300,{kcal:71,p:2.5,c:12,f:1.5}),c('c','Chicken breast','l',200,{kcal:165,p:31,c:0,f:3.6}),c('y','Greek yogurt','s1',250,{kcal:59,p:10.2,c:3.6,f:0.4}),c('b','Banana','d',120,{kcal:89,p:1.1,c:22.8,f:0.3})];
+        const of=id=>dfillOffer(cs,id,{}).lent.map(x=>x.k);return{b:of('b'),d:of('d'),noY:dfillOffer(cs,'b',{y:1}).lent.length}});
+      eq(r,{b:['y'],d:['c'],noY:0});
+    });
+    await t('fruit is told from what is only named after one, and a ready dish from its parts',async()=>{
+      const r=await q(()=>[['Banana',{kcal:89,p:1.1,c:22.8,f:0.3}],['Хурма',{kcal:81,p:0.6,c:18.6,f:0.2}],['Protein bar banana',{kcal:350,p:33,c:35,f:9}],['Apple pie',{kcal:265,p:2.4,c:37,f:12.5}],
+        ['Blackberries',{kcal:43,p:1.4,c:9.6,f:0.5}],['Tomato',{kcal:18,p:0.9,c:3.9,f:0.2}]].map(x=>dfillPlate(x[0],x[1],100).fruit).concat([dfillPlate('Курячий бургер, готовий',{kcal:440,p:25,c:31,f:24},220).ready,dfillPlate('Chicken breast',{kcal:165,p:31,c:0,f:3.6},200).ready]));
+      eq(r,[true,true,false,false,true,false,true,false]);
+    });
+    await t('a food with a picture of its own keeps its place: an orange is a fruit, a boiled egg and mozzarella are breakfast, an eggplant is not',async()=>{
+      const r=await q(()=>{const F={kcal:47,p:0.9,c:11.8,f:0.1},P={kcal:150,p:13,c:1,f:10};
+        return{fruit:['Orange','Апельсин','Grapefruit','Lime','Green grapes','Green apple','Pomelo','Apricot','Raisins','Dates, Medjool'].filter(n=>!dfillPlate(n,F,120).fruit),
+          morning:['Egg','Egg, hard-boiled','Яйце, смажене','Omelette','Egg white, raw','Quail egg','Mozzarella','Ricotta','Feta cheese','Parmesan','Brie','Brunost','Kefir'].filter(n=>!dfillPlate(n,P,100).morning),
+          not:['Eggplant','Chicken breast','Tomato'].filter(n=>dfillPlate(n,F,100).morning||dfillPlate(n,F,100).fruit)}});
+      eq(r,{fruit:[],morning:[],not:[]});
+    });
+    await Q.close();
+  }
+
+  await t('property, 300 random mornings of catalogue foods: no meal over its limit, no main meal of fruit alone or without protein where a food for it exists, the total in the band or named as short',async()=>{
+    /* Three main meals and two snacks ahead (07:00). Every food is logged daily for 8 days, so its meal, its amount
+       and its regularity are given, and the usual size of a meal is the sum of its foods. */
+    const FR=/^(Banana|Apple|Orange|Blueberries|Strawberries|Raspberries|Mango|Pineapple|Kiwi|Pear|Grapes)$/;
+    const pool={prot:[],side:[],fruit:[]};
+    Object.values(ROW).forEach(r=>{const e=4*r.per.p+4*r.per.c+9*r.per.f;if(!(e>0)||/raw|dry|juice|flour/i.test(r.en))return;
+      if(FR.test(r.en))pool.fruit.push(r);else if(4*r.per.p/e>=0.4&&r.per.kcal>60&&r.per.kcal<250)pool.prot.push(r);else if(r.per.kcal<270&&r.per.kcal>40&&4*r.per.c/e>0.6)pool.side.push(r)});
+    ok(pool.prot.length>8&&pool.side.length>8&&pool.fruit.length>8,'the pools: '+[pool.prot.length,pool.side.length,pool.fruit.length]);
+    const R=rng(20261222), pick=a=>a[Math.floor(R()*a.length)], T5={b:480,l:780,s1:960,s2:1140,d:1260};let full=0,part=0;const bad=[];
+    const ids=await ev(()=>foodMeals(today()).map(m=>[m.id,m.t]));
+    const at=Object.fromEntries(ids), order=ids.map(x=>x[0]);
+    ok(['b','l','d'].every(i=>at[i]!=null),'the day has no three main meals: '+JSON.stringify(ids));
+    for(let n=0;n<300;n++){
+      const foods=[], put=(r,slot,g)=>{if(!foods.some(f=>f.r===r))foods.push({r,slot,g:10*Math.round(g/10)})};
+      order.forEach(slot=>{
+        if(!isMain(slot)){if(R()<0.7)put(pick(pool.fruit),slot,80+R()*120);return}
+        const kind=R();   // a quarter of the main meals are fruit alone, a quarter have no protein
+        if(kind<0.25){put(pick(pool.fruit),slot,100+R()*150);put(pick(pool.fruit),slot,100+R()*150);return}
+        if(kind>0.5)put(pick(pool.prot),slot,120+R()*150);if(kind>0.75)put(pick(pool.prot),slot,120+R()*150);
+        put(pick(pool.side),slot,120+R()*200);put(pick(pool.side),slot,120+R()*200);
+      });
+      if(foods.length<6)continue;
+      const log=[];let k=0;for(let d=8;d>=1;d--)foods.forEach(f=>log.push({id:'m'+(k++),back:d,t:at[f.slot],mid:f.slot,name:f.r.uk,g:f.g,per:f.r.per}));
+      const goals={kcal:1600+Math.round(R()*1400),p:90+Math.round(R()*110),c:200,f:60};
+      const r=await ev(a=>{ST.food.log=a.log.map(e=>Object.assign({},e,{date:addDays(today(),-e.back)}));ST.food.fav=[];ST.food.fillSkip=[];ST.food.goals=a.goals;DFILL_MEMO=null;
+        const p=dfillPlan(today(),{now:420});return p&&{s:p.state,gap:p.gap,rows:p.rows.map(x=>({name:x.name,g:x.g,g2:x.g2,slot:x.slot,usual:x.usual,pair:x.pair&&{name:x.pair.name}})),Lk:p.L.kcal,Lp:p.L.p}},{log,goals});
+      if(!r)continue;
+      r.s==='ok'?full++:part++;
+      const usual={};order.forEach(s=>{const v=foods.filter(f=>f.slot===s).reduce((a,f)=>a+f.r.per.kcal*f.g/100,0);usual[s]=v||0});
+      const lim=limits(order,usual,r.Lk), sh=sharesOf(order,usual), mm=order.filter(s=>isMain(s)&&sh[s]>0), evenP=mm.reduce((a,s)=>a+sh[s],0)/mm.length*r.Lp, tag='day '+n+' ('+r.s+') ';
+      const isProt=f=>{const p=f.r.per;return 4*p.p/(4*p.p+4*p.c+9*p.f)>=0.2&&p.p*f.g/100>=15};
+      order.forEach(s=>{
+        const rows=r.rows.filter(x=>x.slot===s), kc=sumRows(rows).kcal;
+        if(kc>lim[s]+0.5)bad.push(tag+s+': '+Math.round(kc)+' over '+Math.round(lim[s]));
+        if(!isMain(s)||!rows.length)return;
+        if(rows.every(x=>FR.test(BYNAME[x.name].en)))bad.push(tag+s+' is fruit alone: '+rows.map(x=>x.name));
+        if(r.s==='ok'&&s!=='b'&&!rows.some(x=>isProt(foods.find(f=>f.r.uk===x.name)))&&sumRows(rows).p<0.9*evenP)bad.push(tag+s+' has no protein food');
+      });
+      r.rows.forEach(x=>{if(FR.test(BYNAME[x.name].en)&&x.g>x.usual)bad.push(tag+x.name+' '+x.g+' g of a usual '+x.usual)});
+      if(new Set(r.rows.map(x=>x.name)).size!==r.rows.length)bad.push(tag+'a food twice');
+      const T=sumRows(r.rows);
+      if(r.s==='ok'&&!(Math.abs(T.kcal-r.Lk)<=0.1*r.Lk+1e-9&&T.p>=0.9*r.Lp-1e-9))bad.push(tag+'outside the band');
+      if(T.kcal>1.1*r.Lk+1e-9)bad.push(tag+'over +10 %');
+      if(r.s==='ok'&&order.filter(isMain).some(s=>usual[s]>0&&!r.rows.some(x=>x.slot===s)))bad.push(tag+'said whole with a main meal empty');
+      if(r.s==='off'&&r.rows.length&&!(r.gap&&r.gap.has<r.gap.of))bad.push(tag+'short, and no meal named');
+    }
+    ok(!bad.length,bad.length+': '+bad.slice(0,5).join(' ; '));
+    ok(full>=40&&part>=20,'whole '+full+', partial '+part+': the property is barely tested');
+    console.log('     ('+full+' whole days, '+part+' partial)');
   });
 
   await t('the page drew no errors',async()=>{ok(P.clean(),P.errors.join(' ; '))});

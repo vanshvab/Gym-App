@@ -13,10 +13,13 @@
      · a real tap on the food tab's add button opens the search with the caret
        in the field (the keyboard comes up with it on a phone);
      · the field is 52 px tall and nothing under it is anywhere near its size:
-       the ways in are one row of 44 px buttons, each under half its area;
+       the ways in are 44 px buttons, two by two, each under half its area;
      · nothing on the search screen opens a dish — that is Own → Own dish;
      · the barcode sits in the field's own slot while it is empty, the ✕
        takes the slot once there is text, and the field keeps its width;
+     · the barcode also stands right beside the label and opens the same scanner
+       (Ivan, 22 Dec: «штрих-код також треба додати біля лейбл. Лишити сканер з
+       пошуку і ще раз продублювати його біля лейбл»), no name cut off;
      · dragging the list lowers the keyboard;
      · Own is a short choice of two: own food, own dish.
 
@@ -35,7 +38,7 @@ function ok(c,m){if(!c)throw new Error(m)}
     catch(e){console.log('boot failed: '+e.message);P=null}
     if(!P){console.log('SKIP no browser');console.log('\n0 passed, 1 failed');process.exit(1)}
     const pg=P.page, ev=(f,a)=>pg.evaluate(f,a);
-    await ev(()=>{NAV=[];setTab('food');render()});
+    await ev(()=>{ST.food.view='meals'; /* a meal's own + is under By meal: the strip above the hours is gone (Ivan, 22 Dec) */NAV=[];setTab('food');render()});
     await P.settled();
     const add='#view button[onclick^="addToMeal"]';
     if(!(await pg.$(add)))throw new Error('ASSUMPTION BROKEN — the food tab has no add button '+add);
@@ -56,7 +59,7 @@ function ok(c,m){if(!c)throw new Error(m)}
           dish:[...document.querySelectorAll('#srch [onclick]')].filter(e=>/openRecipe/.test(e.getAttribute('onclick'))).length};
       });
       ok(m.fh>=52,'the field is '+m.fh+' px tall, under 52');
-      eq(m.others.length,3,'the ways in under the field (Label, Enter code, Own)');
+      eq(m.others.length,4,'the ways in under the field (Barcode, Label, Enter code, Own)');
       m.others.forEach(o=>{ok(o.h<=48,'a way in is '+o.h+' px tall');ok(o.a*2<m.fa,'a way in of '+o.a+' px² is not under half the field ('+m.fa+')')});
       eq(m.dish,0,'controls on the search that open a dish');
     });
@@ -74,6 +77,20 @@ function ok(c,m){if(!c)throw new Error(m)}
       await ev(()=>searchClear());
     });
 
+    await t(lang+': the barcode is right beside the label, whole, and opens the same scanner as the one in the field',async()=>{
+      const m=await ev(()=>{const b=[...document.querySelectorAll('.fways button')], r=x=>x.getBoundingClientRect();
+        return{go:b.map(x=>x.getAttribute('onclick')),name:b[0].textContent.trim(),field:document.querySelector('.srchtool').getAttribute('onclick'),
+          row:Math.round(r(b[0]).top)===Math.round(r(b[1]).top)&&r(b[0]).right<=r(b[1]).left,
+          cut:b.filter(x=>x.scrollWidth>x.clientWidth||r(x).left<0||r(x).right>innerWidth).map(x=>x.textContent.trim())}});
+      eq(m.go.slice(0,2),["scanSheet('barcode')","scanSheet('label')"],'the first two ways in');
+      eq(m.name,lang==='en'?'Barcode':'Штрихкод','its name');
+      ok(m.row,'the barcode and the label are not side by side');eq(m.cut,[],'names cut off or past the edge');
+      const open=async sel=>{await P.tap(sel);const x=await ev(()=>{const s=document.getElementById('scrim'),on=s&&s.querySelector('[aria-selected="true"],[aria-pressed="true"]');
+        return{sheet:!!SHEET,on:on&&on.textContent.trim()}});await ev(()=>closeSheet());await P.settled();return x};
+      const beside=await open('.fways button:first-child'), field=await open('.srchtool');
+      ok(beside.sheet,'no scanner opened');eq(beside,field,'the scanner opened from beside the label and from the field');
+    });
+
     await t(lang+': dragging the list lowers the keyboard',async()=>{
       await ev(()=>document.querySelector('#sq').focus());
       eq(await ev(()=>document.activeElement.id),'sq','before the drag the field has the focus');
@@ -86,7 +103,7 @@ function ok(c,m){if(!c)throw new Error(m)}
       ok(await pg.$(own),'no Own button under the field');
       await P.tap(own);
       const rows=await ev(()=>[...document.querySelectorAll('#scrim .k-row')].map(r=>r.getAttribute('onclick')));
-      eq(rows,['newFoodSheet()','openRecipe()'],'the choice');
+      eq(rows,['newFoodSheet()','openRecipe()','openDrink()'],'the choice');
       eq(await ev(()=>document.querySelectorAll('#scrim input,#scrim textarea').length),0,'fields to type in on the choice');
       await ev(()=>closeSheet());
     });

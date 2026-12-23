@@ -9,6 +9,16 @@
                     lists them. The six from before (spam, abuse, sexual, hate,
                     violence, other) keep their values, so a stored report
                     still reads.
+                    Since 22 Dec it also holds the reasons for a post, as Ivan
+                    listed them; both sheets draw from the two lists below.
+   MOD_LIST         the reasons for a person, a comment or a message
+   MOD_LIST_POST    the reasons for a post (Ivan, 22 Dec: «bullying or unwanted
+                    contact; suicide, self-injury or eating disorders; violence,
+                    hate, exploitation; selling or promoting restricted items;
+                    nudity or sexual activity; scam, fraud or spam; false
+                    information; intellectual property»), with a minor's safety
+                    and "something else" kept after them. His first one, «I just
+                    don't like it», is no report: it hides the post.
    MOD_URGENT       a reason that alerts the owner at once, on the first report
    MOD_HOLD_REASONS a reason that hides the thing from everyone but its author
                     on the first report, until the owner decides
@@ -27,8 +37,10 @@
    decision is about is told what was decided, why, on which rule, and how to
    appeal). */
 
-const MOD_REASONS=['spam','selling','abuse','hate','propaganda','sexual','violence','impersonation','minor','other'];
-const MOD_URGENT=['minor','sexual'];
+const MOD_LIST=['spam','selling','abuse','hate','propaganda','sexual','violence','impersonation','minor','other'];
+const MOD_LIST_POST=['bullying','selfharm','harm','restricted','sexual','fraud','falseinfo','ip','minor','other'];
+const MOD_REASONS=MOD_LIST.concat(MOD_LIST_POST.filter(function(k){return MOD_LIST.indexOf(k)<0}));
+const MOD_URGENT=['minor','sexual','selfharm'];
 const MOD_HOLD_REASONS=['minor','sexual'];
 const MOD_ACTIONS=['remove','dismiss','warn','suspend','ban'];
 const MOD_HOLD_REPORTERS=3;   // @source S112 — different people, within MOD_HOLD_DAYS
@@ -49,4 +61,4 @@ function modMany(list,now){
 function modHolds(reason){return MOD_HOLD_REASONS.indexOf(reason)>=0}
 
 if(typeof module!=='undefined'&&module.exports)
-  module.exports={MOD_REASONS,MOD_URGENT,MOD_ACTIONS,MOD_HOLD_REPORTERS,MOD_HOLD_DAYS,MOD_SUSPEND_DAYS,MOD_APPEAL,MOD_HOLD_REASONS,modMany,modHolds};
+  module.exports={MOD_REASONS,MOD_LIST,MOD_LIST_POST,MOD_URGENT,MOD_ACTIONS,MOD_HOLD_REPORTERS,MOD_HOLD_DAYS,MOD_SUSPEND_DAYS,MOD_APPEAL,MOD_HOLD_REASONS,modMany,modHolds};

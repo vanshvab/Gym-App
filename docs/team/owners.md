@@ -102,16 +102,30 @@ design      public/js/ui/drag-sort.js
 design      public/js/ui/charts.js
 
 sport       public/js/ui/screen-sport.js
+sport       public/js/ui/screen-cal.js
+sport       public/js/ui/screen-form.js
+sport       public/js/ui/screen-zones.js
+sport       public/js/ui/screen-curve.js
+sport       public/js/ui/screen-act.js
+sport       public/js/ui/screen-build.js
+sport       public/js/ui/workout-send.js
 sport       public/js/ui/screen-activities.js
 sport       public/js/ui/volchart.js
+sport       public/js/ui/sport-hue.js
 health      public/js/ui/screen-health.js
 health      public/js/ui/screen-connect.js
+health      public/js/ui/sleep-fix.js
+health      public/js/ui/more-friends.js
 onboard     public/js/ui/screen-onboard*.js
 onboard     public/js/ui/screen-wizard.js
 onboard     public/js/domain/onboard-flow.js
 foodui      public/js/ui/screen-food.js
+foodui      public/js/ui/screen-food-an.js
+foodui      public/js/ui/basic-foods.js
+foodui      public/js/data/basic-art.js
 foodui      public/js/ui/screen-meals.js
 foodui      public/js/ui/screen-water.js
+foodui      public/js/domain/checkin.js
 foodui      public/js/ui/screen-body.js
 foodui      public/js/ui/screen-bphoto.js
 
@@ -125,6 +139,10 @@ training    public/js/domain/swap.js
 training    public/js/domain/warmup.js
 training    public/js/domain/week-*.js
 training    public/js/domain/stations.js
+training    public/js/domain/gyms.js
+training    public/js/domain/gym-spot.js
+training    public/js/core/gym-place.js
+training    public/js/ui/screen-gyms.js
 training    public/js/domain/draft.js
 training    public/js/domain/deload*.js
 training    public/js/domain/stimulus.js
@@ -147,6 +165,8 @@ training    public/js/ui/exercise-video.js
 import      public/js/domain/garmin*.js
 import      public/js/domain/fit.js
 import      public/js/domain/import*.js
+import      public/js/domain/export-tables.js
+import      public/js/ui/export-tables.js
 import      public/js/domain/program-text.js
 import      public/js/domain/program-format.js
 import      public/js/domain/ocr-columns.js
@@ -160,10 +180,13 @@ import      public/js/data/new-exercise.js
 import      public/js/data/zip.js
 import      public/js/ui/screen-garmin.js
 import      public/js/ui/screen-import.js
+import      public/js/ui/import-rides.js
+import      public/js/domain/act-merge.js
 import      public/js/ui/screen-progimport.js
 import      public/js/ui/garmin-*.js
 import      public/js/scan-worker.js
 import      worker/garmin.js
+import      worker/links.js
 import      worker/import-ai.js
 
 nutrition   public/js/domain/nutrition.js
@@ -187,8 +210,11 @@ food        public/js/data/food-icons.js
 
 endurance   public/js/domain/train-load.js
 endurance   public/js/domain/thresholds.js
+endurance   public/js/domain/endur-records.js
 endurance   public/js/domain/workout-build.js
+endurance   public/js/domain/workout-file.js
 endurance   public/js/domain/ble*.js
+endurance   public/js/domain/calendar.js
 endurance   public/js/domain/endur-stats.js
 endurance   public/js/domain/cardio-rest.js
 endurance   public/js/domain/sport-map.js
@@ -213,6 +239,10 @@ ai          public/js/data/ai-coach.js
 ai          public/js/data/ai-limit.js
 ai          public/js/ui/screen-claude.js
 ai          public/js/ui/screen-weekly.js
+ai          public/js/ui/screen-recap.js
+ai          public/js/ui/screen-recap-year.js
+ai          public/js/domain/recap.js
+ai          public/js/domain/recap-year.js
 ai          public/js/domain/coach.js
 ai          public/js/domain/weekly.js
 ai          worker/ai-coach.js
@@ -229,6 +259,7 @@ body        public/js/data/avatars.js
 body        public/js/data/body-*.js
 body        public/js/ui/screen-bfai.js
 body        public/js/ui/screen-checkin.js
+body        public/js/ui/screen-week-an.js
 body        public/js/ui/screen-crew.js
 body        public/js/ui/crew-look.js
 body        public/js/ui/screen-compete.js
@@ -238,6 +269,8 @@ body        public/js/ui/share-card.js
 body        public/js/ui/share-art.js
 body        public/js/domain/share-things.js
 body        public/img/things/**
+body        public/img/body/**
+body        public/js/ui/body-figure.js
 body        scripts/things-import.js
 body        public/js/ui/camera.js
 body        worker/avatar.js
@@ -245,6 +278,7 @@ body        worker/safety.js
 body        worker/invite.js
 body        worker/moderation.js
 body        public/js/domain/photo-nsfw.js
+body        public/js/nsfw-worker.js
 
 cycle       public/js/domain/cycle.js
 cycle       public/js/data/cycle-*.js

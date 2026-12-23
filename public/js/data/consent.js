@@ -26,16 +26,34 @@ async function consentLoad(){
   /* The account's age is read at the same moment (data/age.js): it is asked
      before the consents, and it decides what the app opens. */
   if(typeof ageLoad==='function')await ageLoad();
+  await consentRead();
+}
+let CONSENTREAD=0;                       // when the answers were last read (ms)
+/* The answers again before the sync sends or takes anything (data/sync.js), at most every
+   few seconds: one given or withdrawn on another device holds here from that moment. */
+const CONSENT_FRESH_MS=10000;
+async function consentFresh(now){
+  if(!now&&Date.now()-CONSENTREAD<CONSENT_FRESH_MS)return true;
+  return consentRead();
+}
+/* True when the account answered. */
+async function consentRead(){
+  if(!signedIn())return false;
   try{
     const r=await api('consents');
     if(r&&Object.prototype.hasOwnProperty.call(r,'sync')&&Object.prototype.hasOwnProperty.call(r,'ai')){
+      CONSENTREAD=Date.now();
+      /* The copy was turned off on another device: this one starts from revision 0 if it is given again. */
+      if(consentOk('sync')&&!(r.sync&&r.sync.granted)){CL().rev=0;CL().hash=null}
       CL().consent={sync:r.sync,ai:r.ai,bodyai:r.bodyai||null,cycle:r.cycle===undefined?null:r.cycle};save();
       /* The photo estimate's own switch, answered on this phone while the
          account could not be reached: the later answer goes to the account. */
       if(typeof bfaiConsentSettle==='function')bfaiConsentSettle();
       if(typeof privSettle==='function')privSettle();   // the copy and the cycle's own answer decide where the cycle is kept
+      return true;
     }
   }catch(e){/* offline: the copy this device already has stands */}
+  return false;
 }
 /* Give or withdraw one consent. Withdrawing `sync` deletes the account's copy
    on the server; this device then starts from revision 0 if it is given again.

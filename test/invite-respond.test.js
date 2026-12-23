@@ -48,9 +48,9 @@ const statusOf=(W,who)=>(W.DB.db.prepare("SELECT g.status FROM invite_guests g J
   ok(made.status===200,'the invitation was made: '+made.status+' '+JSON.stringify(made.data));
 
   const lang=process.env.LANG_T||'uk';
-  const B=await boot({lang,seed:'none',state:SIGNIN(wife),page:{hasTouch:true,isMobile:true}});
+  const bc=[], refuse={};
+  const B=await boot({wire:pg=>wire(pg,W,bc,refuse),lang,seed:'none',state:SIGNIN(wife),page:{hasTouch:true,isMobile:true}});
   if(!B){console.log('SKIP: playwright is not installed here');process.exit(0)}
-  const bc=[], refuse={}; await wire(B.page,W,bc,refuse);
   const cdp=await B.page.context().newCDPSession(B.page);
   const touch=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});
   /* As a person does it: the finger scrolls the list to the card, lifts, and
@@ -74,8 +74,8 @@ const statusOf=(W,who)=>(W.DB.db.prepare("SELECT g.status FROM invite_guests g J
     ok(pillGoing,'the card still waits');
   });
 
-  const A=await boot({lang,seed:'none',state:SIGNIN(ivan)});
-  const ac=[]; await wire(A.page,W,ac);
+  const ac=[];
+  const A=await boot({wire:pg=>wire(pg,W,ac),lang,seed:'none',state:SIGNIN(ivan)});
   await A.screen(CARDS,'.crewseg');
   await A.page.waitForFunction(()=>/Olena/.test((document.querySelector('#app')||document.body).textContent),null,{timeout:8000}).catch(()=>{});
   const hostSees=await A.value("document.body.textContent");

@@ -27,7 +27,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   const flip=await pg.evaluate(()=>{const b=document.querySelector('.obn-cta').getBoundingClientRect();
     obnGo('sports',1);const c=document.querySelector('.obn-cta'), an=c.getAnimations();an.forEach(a=>{a.pause();a.currentTime=0});
     const r=c.getBoundingClientRect(), out={n:an.length,from:[Math.round(r.right),Math.round(r.width)],was:[Math.round(b.right),Math.round(b.width)]};
-    an.forEach(a=>a.finish());const e=c.getBoundingClientRect();out.end=Math.round(e.width);obnGo('welcome',-1);document.getAnimations().forEach(a=>a.finish());return out});
+    an.forEach(a=>a.finish());const e=c.getBoundingClientRect();out.end=Math.round(e.width);obnGo('welcome',-1);document.getAnimations().forEach(a=>{if(a.effect&&a.effect.getComputedTiming().endTime!==Infinity)a.finish()});return out});
   t('the main button travels: its first frame is the old button, its last the round one',()=>{
     if(flip.n<1)throw new Error('no animation on the button');
     is(flip.from,flip.was,'first frame [right edge, width]:');is(flip.end,56,'round at the end:');
@@ -81,10 +81,10 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   t('no page error on the way',()=>{if(p.errors.length)throw new Error(p.errors.join(' | '))});
   await p.close();
 
-  /* The flag off — the default — leaves the first run exactly as it was. */
+  /* The flag off — the default — draws the first screen of programs. */
   const q=await boot({lang:'en',onboarded:false,state:"ST.onboard={done:false,auth:false,imp:false};"});
-  const old=await q.page.evaluate(()=>({newOne:!!document.querySelector('.obn'),flag:ST.settings.obNew}));
-  t('with the flag off the old first run is drawn',()=>{is(old.newOne,false);is(old.flag===true,false)});
+  const old=await q.page.evaluate(()=>({newOne:typeof obnOn==='function'&&obnOn()||!document.querySelector('.fs-home'),flag:ST.settings.obNew}));
+  t('with the flag off the first run is the program cards (22 Dec), not this one',()=>{is(old.newOne,false);is(old.flag===true,false)});
   await q.close();
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.error(e);console.log('\n'+pass+' passed, '+(fail+1)+' failed');process.exit(1)});

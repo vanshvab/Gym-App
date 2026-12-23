@@ -24,7 +24,7 @@
      learning MEV/MRV, rest      lrnHits (learn-obs.js)
      the heat map / body map     bodyForWeek, bodyForSets, bodyForEx (ui/body.js),
                                  and the drawn layers of each muscle (body-map.js)
-     the mannequin               musIconKey, musThumb (ui/muscle-icon.js)
+     the mannequin               musIconKey (ui/muscle-icon.js), bplThumb (ui/body-figure.js)
      plan and block builders     plannedDirect, plannedIndirect (meso.js),
                                  dayMuscles (week-flow.js), draftDirect
                                  (draft.js), timeDirect (session-time.js),
@@ -52,7 +52,7 @@ const ROOT=path.join(__dirname,'..'), JS=path.join(ROOT,'public','js');
 const IDX=fs.readFileSync(path.join(ROOT,'public','index.html'),'utf8');
 const ALL=[...IDX.matchAll(/<script[^>]*src="js\/([^"]*)"/g)].map(m=>m[1]);
 /* the whole domain and data layer, and the two drawing files whose muscle logic is pure */
-const FILES=ALL.filter(f=>(!/^ui\//.test(f)&&f!=='app.js')||f==='ui/body.js'||f==='ui/muscle-icon.js');
+const FILES=ALL.filter(f=>(!/^ui\//.test(f)&&f!=='app.js')||f==='ui/body.js'||f==='ui/muscle-icon.js'||f==='ui/body-figure.js');
 function boot(){
   const SRC=FILES.map(f=>fs.readFileSync(path.join(JS,f),'utf8')).join('\n;\n');
   const NAMES=[...new Set([...SRC.matchAll(/^(?:const|let|(?:async\s+)?function)\s+([A-Za-z_$][\w$]*)/gm)].map(m=>m[1]))];
@@ -135,13 +135,16 @@ path_('heat map session (bodyForSets)',e=>{const s=logOne(e),w=A.bodyForSets(s.e
   (e.sec||[]).forEach(k=>want[k]=0.1);e.pri.forEach(k=>want[k]=1);return J(sorted(w))===J(sorted(want))?'':J(sorted(w))});
 path_('body map of a movement (bodyForEx)',e=>{const w=A.bodyForEx(A.exById(e.id)),want={};
   (e.sec||[]).forEach(k=>want[k]=0.1);e.pri.forEach(k=>want[k]=1);return J(sorted(w))===J(sorted(want))?'':J(sorted(w))});
-path_('mannequin (musIconKey, musThumb)',e=>{const x=A.exById(e.id),k=A.musIconKey(x),h=A.musThumb(x);
-  const lit=[...h.matchAll(/-([a-z]+)-[fb]" fill="var\(--pick\)"/g)].map(m=>m[1]).sort();
-  const pale=[...h.matchAll(/-([a-z]+)-[fb]" fill="var\(--mt-sec\)"/g)].map(m=>m[1]).sort();
+/* The tile's layers by name: '-m' the target, '-s' assisting. A muscle with no piece in the tile's framing is on the
+   side of the body not drawn, or outside it. */
+path_('mannequin (musIconKey, bplThumb)',e=>{const x=A.exById(e.id),k=A.musIconKey(x),T=A.BPL_TILE,fr=T.f[k];
+  const names={};Object.keys(T.i).forEach(n=>{names[T.i[n]]=n});
+  const got=/background-position:([^;]+)/.exec(A.bplThumb(x))[1].split(',').map(q=>{const [a,b]=q.split(' ').map(parseFloat);return names[Math.round(b/100*(T.rows-1))*T.cols+Math.round(a/100*(T.cols-1))]}).sort();
+  const want=[fr+' base'].concat(e.pri.map(m=>fr+' '+m+'-m'),(e.sec||[]).filter(m=>e.pri.indexOf(m)<0).map(m=>fr+' '+m+'-s')).filter(n=>T.i[n]!==undefined).sort();
   const bad=[];
   if(e.pri.indexOf(k)<0)bad.push('frames '+k);
-  if(J(lit)!==J(e.pri.slice().sort()))bad.push('violet '+J(lit));
-  if(J(pale)!==J((e.sec||[]).slice().sort()))bad.push('pale '+J(pale));
+  if(T.i[fr+' '+k+'-m']===undefined)bad.push('its target has no piece');
+  if(J(got)!==J(want))bad.push('lit '+J(got)+' want '+J(want));
   return bad.join(', ')});
 path_('block plan (plannedDirect, plannedIndirect)',e=>{A.ST.sessions=[];const m=meso(e),w=truth(e);
   const d=sorted(A.plannedDirect(m,1)),i=sorted(A.plannedIndirect(m,1));return J(d)===J(w.dir)&&J(i)===J(w.ind)?'':'dir '+J(d)+' ind '+J(i)});

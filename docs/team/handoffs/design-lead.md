@@ -1,6 +1,17 @@
 # 🎨 Design Lead — kit and layout (14 Dec 2026, night)
 
 
+## Bottom bars under real safe areas (23 Dec 2026, bug)
+After #421 (workout bar half off the screen) every reachable screen with a `.k-bar`, and the food pick bar, was driven
+with an iPhone's insets (59 / 34), a real touch, `renderBg()` in the middle of the drag, and the keyboard for its fields.
+- None trembles or covers the last row: at most 0.5 px off its place in any frame.
+- An empty strip of 34 px under the button on every bar over the tab bar: the inset was in `--nav-h` and again in the
+  bar's padding. `index.html` `.k-bar`: `max(0px, --safe-b - --nav-h)`.
+- `app.js` render(): the tab bar is hidden before `kitFit` measures the page, not after; the new first run (`obNew`, off)
+  had its button 78 px too high until the next redraw.
+- `test/bottom-bar-inset.test.js` (9 of 18 red with both taken out).
+- Open: Chromium only, no real iPhone; the new-exercise and plan-priority bars were not on screen in the sweep.
+
 ## ui-inventory guards every control again (21 Dec 2026)
 The baseline had fallen ~1,500 keys behind: a control not in it is never checked (CLAUDE.md «Nothing goes»).
 - #265 (merge 402595cd0). `test/ui-inventory.test.js`: `DATA_ROWS` — a row of reference data is keyed as its list, not
@@ -187,3 +198,15 @@ Muscle volume now has three looks the person picks between: Columns (volchart, u
 - Ship it with `scripts/ship-pr.sh` after the coordinator's review.
 - Next: the Radar look redesign (Ivan: «Радар жахливий»), pictures first, no ship.
 - Not checked: a real account on a phone.
+
+## 22 Dec: the top of the page, one definition (branch `claude/top-menus-clear`)
+- `--topfree` in `index.html` (24 px under the safe area, 0 with no status bar) is the only place that reads `env(safe-area-inset-top)`. The app bar, the pinned switch, screens without a bar, the search, the chat, the rest timer, sheets, the first run and the sidebar all read it as `max(own space, --topfree)`. A new thing at the top does the same.
+- A screen without the app bar gets a solid strip of `--topfree` (`body::before`), so scrolled lines no longer run under the clock.
+- The Sport switch showed two sports because "Ski & snowboard" (#286) stretched every item to its width. In a pinned switch each item is now its own content and one padding, so the gap between neighbours is the same everywhere (Ivan, 22 Dec: «вони не однорідні»). Spare width is shared equally when all fit. `test/seg.test.js` measures the gaps (Friends included); it no longer asks for one width.
+- `test/top-clear.test.js` sets the safe area through the browser (62 / 59 / 47 px) and sweeps every lint screen and sheet. It is red with the old files.
+- Open: not seen on a real iPhone 18 Pro. The depth of the iOS fade is the one measured for the search on 21 Dec.
+
+## 23 Dec: no ovals and no circles
+- Every `999px` and `50%` radius in `public/index.html` is a rounded corner now, by the size of the thing: up to 6 px 2, to 15 px 3, to 26 px 7,
+  to 36 px 10, 44 px `--r-sm`, above it 16 or `--r`. `--meter-r` is 3 px. Sizes, colours and places are untouched.
+- `test/no-ovals.test.js` sweeps 293 screens and sheets by computed style. Left round: `.k-spin`, svg drawings.

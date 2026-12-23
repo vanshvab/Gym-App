@@ -25,7 +25,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/exercise-videos.js','domain/load.js','domain/stimulus.js',
   'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
-  'domain/activities.js','domain/stations.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/session-time.js','domain/coach.js','domain/explain.js','domain/swap.js','domain/weekly.js','domain/compare.js','domain/stats.js','domain/draft.js','domain/recovery.js',
+  'domain/activities.js','domain/stations.js','domain/gyms.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/session-time.js','domain/coach.js','domain/explain.js','domain/swap.js','domain/weekly.js','domain/compare.js','domain/stats.js','domain/draft.js','domain/recovery.js',
   'data/strings/coach.js','data/strings/cmp.js','data/strings/mus.js','data/strings/food.js'];
 function boot(lang){
   const mem={};
@@ -87,7 +87,7 @@ t('a bulk with the weight falling 1.39 kg a week is not called "not rising", and
     is(r.notes.length,1,lang+' pace notes: '+r.notes.map(x=>x.code).join());
     const n=r.notes[0];
     is(n.code,'bulkdown',lang);
-    is(n.t,lang==='en'?'Weight is falling on a bulk':'На масі вага падає',lang+' title');
+    is(n.t,lang==='en'?'Weight is falling on a bulk':'На масонаборі вага падає',lang+' title');
     ok(n.s.indexOf(r.text)===0,lang+' line: '+n.s);
     ok(!/not rising|flat|не зростає|рівний|стоїть/i.test(n.t+' '+n.p),lang+' still says flat: '+n.t+' / '+n.p);
     ok(lang==='en'?/falling/.test(n.p):/падає/.test(n.p),lang+' sheet: '+n.p);

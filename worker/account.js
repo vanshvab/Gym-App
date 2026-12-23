@@ -30,6 +30,7 @@ import { sha256Hex, sameHex, sixDigits } from './lib/crypto.js';
 import { json } from './lib/http.js';
 import { once } from './lib/db.js';
 import { garminForget } from './garmin.js';
+import { linksForget } from './links.js';
 import { foodFixForget } from './food-fix.js';
 
 export const ERASE_TTL = 10 * 60 * 1000;      // a code works for 10 minutes
@@ -55,6 +56,7 @@ export const ERASE = [
   ['ai_minor_log',     'DELETE FROM ai_minor_log WHERE user_id = ?1'],
   ['blocks',           'DELETE FROM blocks WHERE user_id = ?1 OR blocked_id = ?1'],
   ['reports',          'DELETE FROM reports WHERE reporter_id = ?1 OR target_user_id = ?1'],
+  ['feed_hides',       'DELETE FROM feed_hides WHERE user_id = ?1 OR target_user_id = ?1'],
   ['mod_holds',        'DELETE FROM mod_holds WHERE target_user_id = ?1'],
   ['mod_actions',      'DELETE FROM mod_actions WHERE user_id = ?1'],
   ['invite_reminded',  'DELETE FROM invite_reminded WHERE invite_id IN (SELECT id FROM invites WHERE host_id = ?1)'],
@@ -96,6 +98,9 @@ export const ERASE = [
   ['garmin_purges',    'DELETE FROM garmin_purges WHERE user_id = ?1'],
   ['garmin_capture',   'DELETE FROM garmin_capture WHERE user_id = ?1'],
   ['garmin_connections','DELETE FROM garmin_connections WHERE user_id = ?1'],
+  ['link_waiting',     'DELETE FROM link_waiting WHERE user_id = ?1'],
+  ['link_flow',        'DELETE FROM link_flow WHERE user_id = ?1'],
+  ['link_accounts',    'DELETE FROM link_accounts WHERE user_id = ?1'],
   ['mcp_tokens',       'DELETE FROM mcp_tokens WHERE user_id = ?1'],
   ['mcp_grants',       'DELETE FROM mcp_grants WHERE user_id = ?1'],
   ['mcp_requests',     'DELETE FROM mcp_requests WHERE user_id = ?1'],
@@ -114,7 +119,7 @@ export const NOT_PERSONAL = {
   food_fix_shared:  'a product\'s agreed numbers per 100 g, how many agreed and the day; nothing about who (worker/food-fix.js)',
   food_fix_pending: 'a product\'s numbers waiting for agreement under an HMAC of account and product; no user id. An erased account\'s rows are found by recomputing that HMAC (foodFixForget, below) and go in the same batch',
   admin_daily: 'one line a day of totals for the owner\'s panel: accounts and how many were seen in 7 and 30 days; no user id',
-  research:   'anonymous pooled patterns under a code made on the phone; the server cannot link it to an account (withdrawn from the phone)',
+  research:   'anonymous pooled patterns under a code made on the phone; the server cannot link it to an account (withdrawn from the phone, which also does it when the account is deleted there: ui/screen-erase.js)',
 };
 
 export async function accountTables(env) {
@@ -181,6 +186,7 @@ export async function eraseUser(env, me) {
   /* Garmin is told the consent is withdrawn before its tokens are erased
      (its terms require it), and the freed slot goes to the waitlist. */
   await garminForget(env, me);
+  await linksForget(env, me);
   /* Many tables are made on first use (push, avatars, the weekly report…), so
      a database where nobody ever used a feature does not have its table — and
      one statement on a missing table would fail the whole batch, refusing

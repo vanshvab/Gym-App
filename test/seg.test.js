@@ -7,8 +7,10 @@
 
    Checked in the running app (test/probe.js) on the three switches of the beta (Sport, Food, Analytics), on
    iPhone SE / 13 / Pro Max, in English and Ukrainian:
-     1. every item is one size: the same width and height (±1 px), at least 44 px high and --seg-min wide,
-        each with its icon, and no name cut;
+     1. every item is one height, at least 44 × 44 px, each with its icon, and no name cut; and the space from the
+        end of one name to the next icon is the same between every two neighbours (±1 px), the sports with long
+        names included. Until 22 Dec this asked for one WIDTH, which is what made the gaps differ; Ivan: «відстань
+        між велосипедом і плаванням чи плаванням і хайком дуже різні… вони не однорідні»;
      2. pinned: the switch is a row of the sticky app bar (one layer, test/sticky-steady.test.js) and does not move when
         the page scrolls;
      3. a slider when the items do not fit: the strip scrolls, the page does not; after a tap on the LAST
@@ -25,9 +27,12 @@
      9. a tap on a mode slides the page as a tab change does (ui/transition.js), the header with the switch
         stays; with reduce-motion the page only fades.
 
+    10. the sports' switch shows three sports whole and never more than four, at every place it can be slid to (22 Dec).
+
      node test/seg.test.js                                                                                 */
 const {boot}=require('./probe.js');
-const {LINT}=require('./layout-lint.test.js');
+const {LINT,CREW_SCREENS,CREW_OFF}=require('./layout-lint.test.js');
+const CREW=CREW_SCREENS.find(s=>s.id==='crew-feed').go+';render()';
 let pass=0,fail=0;
 async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
 function ok(c,m){if(!c)throw new Error(m)}
@@ -41,6 +46,14 @@ const rgb=s=>{const n=(s.match(/[\d.]+/g)||[]).slice(0,3).map(Number);return /^c
 const DEVICES=[['SE',375,667],['13',390,844],['Pro Max',430,932]];
 const SWITCHES=[['train','sport.scope'],['food','food.scope'],['prog','stats.scope']];
 
+/* The space a person sees between neighbours: from the last ink box of one item (its name) to the first of the
+   next (its icon, or its name where the switch has no icons). */
+const GAPS=function(strip){
+  const b=[...strip.querySelectorAll('.k-segrow>button')].map(function(e){const g=document.createRange();g.selectNodeContents(e.querySelector('.k-slb'));
+    const l=g.getBoundingClientRect(), i=e.querySelector('.k-sic svg');return[i?i.getBoundingClientRect().left:l.left,l.right]});
+  return b.slice(1).map((x,i)=>x[0]-b[i][1]);
+};
+
 /* draws a tab of the beta and returns the geometry of its switch */
 const draw=(pg,tab)=>pg.evaluate(function(tab){
   ST.settings.newDesign=true;NAV=[];TAB=tab;render();window.scrollTo(0,0);
@@ -49,7 +62,7 @@ const draw=(pg,tab)=>pg.evaluate(function(tab){
   return{n:b.length,w:b.map(x=>x.getBoundingClientRect().width),h:b.map(x=>x.getBoundingClientRect().height),
     icons:b.filter(x=>x.querySelector('.k-sic svg')).length,
     cut:b.filter(x=>{const l=x.querySelector('.k-slb');return!l||l.scrollWidth>l.clientWidth+0.5||x.scrollWidth>x.clientWidth+0.5}).map(x=>x.textContent),
-    min:parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--seg-min')),
+    gaps:GAPS(s),
     fits:s.scrollWidth<=s.clientWidth+0.5}
 },tab);
 
@@ -57,18 +70,18 @@ const draw=(pg,tab)=>pg.evaluate(function(tab){
   for(const lang of ['en','uk']){
     const P=await boot({lang,seed:'lifter',page:{viewport:{width:375,height:667},deviceScaleFactor:1,isMobile:true,hasTouch:true}});
     if(!P){console.log('SKIP no browser');process.exit(1)}
-    const pg=P.page;
+    const pg=P.page;await pg.addScriptTag({content:'window.GAPS='+GAPS.toString()});
     for(const [dev,w,h] of DEVICES){
       await pg.setViewportSize({width:w,height:h});
       for(const [tab,key] of SWITCHES){
         const at=lang+' · '+dev+' · '+key;
         const g=await draw(pg,tab);
-        await t(at+': one size — every item the same width and height, ≥ 44 high, ≥ --seg-min wide, an icon each, no name cut',async()=>{
+        await t(at+': even — one gap between every two neighbours, one height, ≥ 44 × 44, an icon each, no name cut',async()=>{
           ok(g,'ASSUMPTION BROKEN: no pinned switch on the tab');
           ok(g.n>=3,g.n+' items');
-          ok(Math.max(...g.w)-Math.min(...g.w)<=1,'widths '+g.w.map(Math.round));
+          ok(g.gaps.length===g.n-1&&Math.max(...g.gaps)-Math.min(...g.gaps)<=1,'gaps '+g.gaps.map(x=>x.toFixed(1)));
           ok(Math.max(...g.h)-Math.min(...g.h)<=1&&Math.min(...g.h)>=44,'heights '+g.h.map(Math.round));
-          ok(g.min>=44&&Math.min(...g.w)>=g.min-0.5,'narrower than --seg-min '+g.min+': '+Math.min(...g.w));
+          ok(Math.min(...g.w)>=44,'narrower than 44: '+Math.min(...g.w));
           ok(g.icons===g.n,g.icons+' of '+g.n+' items with an icon');
           ok(!g.cut.length,'cut: '+g.cut.join(', '));
         });
@@ -107,6 +120,47 @@ const draw=(pg,tab)=>pg.evaluate(function(tab){
         });
       }
     }
+    /* Ivan, 22 Dec, of the sports' switch: «робив би, щоб було 3 чи 4 видно, не більше. На один екран. Зараз їх забагато
+       там». In view = any of an item's icon or name inside the strip. Counted at every place the strip can be slid to. */
+    for(const [dev,w,h] of DEVICES)await t(lang+' · '+dev+': three sports stand whole, never more than four in view, however far the strip is slid; the rest are a slide away',async()=>{
+      await pg.setViewportSize({width:w,height:h});
+      const r=await pg.evaluate(async function(){
+        const out=[], see=function(s){const r=s.getBoundingClientRect();let whole=0,any=0;s.querySelectorAll('.k-segrow>button').forEach(function(b){
+          const l=b.firstElementChild.getBoundingClientRect().left,q=b.lastElementChild.getBoundingClientRect().right;
+          if(l>=r.left-.5&&q<=r.right+.5)whole++;if(q>r.left+1&&l<r.right-1)any++});return[whole,any]};
+        for(const m of [null,'bike,run,swim','swim,bike,run,walk,yoga','bike,run,swim,hike,snow,meditate,padel,tabletennis,other']){
+          if(m)ST.settings.sportModes=m;else delete ST.settings.sportModes;
+          viewSet('sport.scope','gym');NAV=[];TAB='train';render();
+          const s=document.querySelector('.appbar .k-segstrip'), want=sportScopes(), b=[...s.querySelectorAll('.k-segrow>button')], o={m:m||'default',n:b.length,order:b.map(x=>x.dataset.v).join()===want.join(),
+            start:see(s),min:9,max:0,tap:Math.min(...b.map(x=>Math.min(x.offsetWidth,x.offsetHeight))),font:parseFloat(getComputedStyle(b[0]).fontSize)};
+          s.style.scrollSnapType='none';
+          for(let x=0;;x+=4){s.scrollLeft=x;const c=see(s)[1];o.min=Math.min(o.min,c);o.max=Math.max(o.max,c);if(x>=s.scrollWidth-s.clientWidth)break}
+          s.style.scrollSnapType='';
+          b[b.length-1].click();await new Promise(q=>setTimeout(q,600));
+          const s2=document.querySelector('.appbar .k-segstrip'), r=s2.getBoundingClientRect(), on=s2.querySelector('[aria-selected="true"]').getBoundingClientRect();
+          o.last=on.left>=r.left-.5&&on.right<=r.right+.5&&viewOf('sport.scope',null)===want[want.length-1];o.page=document.documentElement.scrollWidth-innerWidth;out.push(o);
+        }
+        delete ST.settings.sportModes;viewSet('sport.scope','gym');NAV=[];render();return out});
+      r.forEach(function(o){const j=JSON.stringify(o);ok(o.n>=4,'ASSUMPTION BROKEN: '+j);ok(o.max<=4,'more than four in view: '+j);ok(o.min>=3&&o.start[0]===3,'fewer than three: '+j);
+        ok(o.order,'not every sport, or not in the order kept: '+j);ok(o.tap>=44&&o.font>=15&&o.last&&o.page<=0,j)});
+    });
+    /* Every pinned switch, on the two widths of his phones, with his kind of modes, at both ends of the strip. */
+    for(const w of [393,402])await t(lang+' · '+w+': every pinned switch has one gap between all its neighbours, long names included',async()=>{
+      await pg.setViewportSize({width:w,height:874});
+      await pg.evaluate(function(){ST.settings.sportModes='bike,run,swim,hike,snow,meditate,padel,tabletennis,other';save()});
+      const bad=[], see=(at,g)=>{if(Math.max(...g)-Math.min(...g)>1||Math.min(...g)<12)bad.push(at+': '+g.map(x=>x.toFixed(1)).join(' '))};
+      for(const [tab,key] of SWITCHES)for(const end of [false,true]){
+        await draw(pg,tab);
+        const g=await pg.evaluate(function(end){const s=document.querySelector('.appbar .k-segstrip');s.scrollLeft=end?s.scrollWidth:0;return GAPS(s)},end);
+        ok(g.length>=2,'ASSUMPTION BROKEN: no neighbours in '+key);see(key+(end?' at the end':''),g);
+      }
+      await pg.evaluate(CREW);
+      const c=await pg.evaluate(()=>{const s=document.querySelector('.appbar .k-segstrip');return s&&GAPS(s)});
+      await pg.evaluate(CREW_OFF);
+      await pg.evaluate(function(){delete ST.settings.sportModes;NAV=[];save()});
+      ok(c&&c.length===3,'ASSUMPTION BROKEN: Friends is not showing its switch');see('Friends',c);
+      ok(!bad.length,bad.join(' | '));
+    });
     /* Motion: the pill slides from the old item; with reduce-motion nothing runs. */
     await pg.setViewportSize({width:390,height:844});
     for(const calm of [false,true]){
@@ -118,6 +172,12 @@ const draw=(pg,tab)=>pg.evaluate(function(tab){
           const p=document.querySelector('.appbar .k-segpill'),s=document.querySelector('.appbar .k-segstrip');
           return p.getAnimations().length+(s.getAnimations?s.getAnimations().length:0)});
         ok(calm?n===0:n>0,n+' animations');
+        /* the pill changes its width on the way: it leaves with the old item's size */
+        if(!calm){const p=await pg.evaluate(function(){viewSet('stats.scope','all');NAV=[];TAB='prog';render();
+          document.querySelectorAll('.appbar .k-segrow>button')[2].click();
+          const s=document.querySelector('.appbar .k-segstrip'),p=s.querySelector('.k-segpill'),a=p.getAnimations()[0],b=s.querySelectorAll('.k-segrow>button');
+          a.pause();a.currentTime=0;const r=p.getBoundingClientRect(),f=b[0].getBoundingClientRect();a.finish();return[r.left-f.left,r.width-f.width]});
+          ok(Math.abs(p[0])<=1&&Math.abs(p[1])<=1,'the pill starts '+p[0].toFixed(1)+' px off the old item and '+p[1].toFixed(1)+' px off its width')}
       });
     }
     await pg.emulateMedia({reducedMotion:'no-preference'});
@@ -150,7 +210,7 @@ const draw=(pg,tab)=>pg.evaluate(function(tab){
     /* 8. The live mode stands out in its own hue (variant B), in every palette and theme. */
     const HUE={gym:'--acc-train',bike:'--mode-bike',run:'--mode-run',swim:'--mode-swim',other:'--mode-other',log:'--mode-food',strategy:'--mode-food',recipes:'--mode-food',all:'--acc-stats'};
     for(const pal of ['slate','sport','classic'])for(const th of ['dark','light']){
-      await t(lang+' · '+pal+' · '+th+': the live mode is tinted in its own hue with a ring; the name 4.5:1 on it, every icon 3:1 on the page',async()=>{
+      await t(lang+' · '+pal+' · '+th+': the live mode is tinted in its own hue, ringed on Food only; the name 4.5:1 on it, every icon 3:1 on the page',async()=>{
         await pg.emulateMedia({colorScheme:th});
         const rows=await pg.evaluate(function(a){ST.settings.theme=a.th;applyTheme();document.documentElement.setAttribute('data-pal',a.pal);
           const out=[];
@@ -167,9 +227,12 @@ const draw=(pg,tab)=>pg.evaluate(function(tab){
           ok(c>=4.5,r.v+': the name '+c.toFixed(2)+':1 on its pill ('+r.fg+' on '+r.bg+')');
           ok(r.pill===r.bg,r.v+': the sliding pill '+r.pill+' is not the live item\'s '+r.bg);
           if(pal==='classic')continue;
+          /* Other is neutral grey by Ivan's palette of 22 Dec; its ring and icon still say it is on. */
           const bg=rgb(r.bg), chroma=Math.max(...bg)-Math.min(...bg);
-          ok(chroma>=8,r.v+': the live pill is grey ('+r.bg+') — it does not say which mode is on');
-          ok(r.ring.indexOf(r.hue)>=0,r.v+': no ring of the mode\'s hue '+r.hue+' (box-shadow '+r.ring+')');
+          if(r.v!=='other')ok(chroma>=8,r.v+': the live pill is grey ('+r.bg+') — it does not say which mode is on');
+          /* the sports' switch lost its ring (Ivan, 22 Dec, of the picture with the mannequins); Food's keeps it */
+          if(['log','strategy','recipes'].indexOf(r.v)>=0)ok(r.ring.indexOf(r.hue)>=0,r.v+': no ring of the mode\'s hue '+r.hue+' (box-shadow '+r.ring+')');
+          else ok(r.ring==='none'||/^rgba\(0, 0, 0, 0\)/.test(r.ring),r.v+': the live sport is outlined (box-shadow '+r.ring+')');
           ok(r.icon===r.hue,r.v+': the live icon '+r.icon+' is not the mode\'s hue '+r.hue);
           const ic=contrast(rgb(r.icon),rgb(r.bg));
           ok(ic>=3,r.v+': the icon '+ic.toFixed(2)+':1 on its pill');

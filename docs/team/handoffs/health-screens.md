@@ -1,5 +1,17 @@
 # Health and More screens — handoff
 
+## State (22 Dec): Friends and «Bring a friend» on More
+
+Ivan chose variant 2 of the Friends pictures. `ui/more-friends.js` (`frTop()`, called by `viewMe()`):
+- one list on top: Admin (owner only, `adminItem`), «Bring a friend» → `clInviteSheet()` (signed in); then the Friends
+  card: up to four faces, the latest friend's workout (`postOpen`), the first request with Accept (`frAccept`), «Friend
+  requests» with the count when there are more. No friends: three reasons and the invitation on the card itself.
+- Data: GET friends and GET feed, the routes Friends already reads, kept in `CREWDATA`, at most once a minute; a failure
+  is silent and «Needs you» then keeps the requests row (`frShowsAsks`). `CREWDATA` is dropped when the account changes.
+- `--friends` is pink; three tiles stand in one row (`.metiles.three`).
+- Open, only on Ivan's word: the partner programme row. No reward is promised anywhere until then.
+- Tests: `test/more-friends.test.js`; lint screens `more-friends`, `more-nofriends`.
+
 ## State (20 Dec): the Today strip is variant C, ordered by the person
 
 Ivan chose variant C of the second round of Today mockups («мені подобається варіант C, він дуже прикольний») and asked

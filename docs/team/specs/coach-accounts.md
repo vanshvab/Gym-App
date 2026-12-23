@@ -7,7 +7,7 @@ Author: 🛡 Tech Lead (Fable). Visual concept and legal texts are later steps (
 Amended 14 Dec with Ivan's answers: «Для тренера треба можливість додати біо. Та один лінк. До прикладу на соц мережі.»;
 on the coach as a separate (usually paid) account type, as in TrainingPeaks Coach and Hevy Coach: «Тоді так і робимо.
 Покі 1 людина безкоштовно. Потім придумаємо ціни та систему.»; on location: «Треба про це одразу питати»; on switching:
-«Треба свічитись між ними десь в іншому чи профілі»; on photos (Q3): «Фото, так, але користувач обирає сам»; then the answers to Q4–Q15 in section 7 (Q6 still open).
+«Треба свічитись між ними десь в іншому чи профілі»; on photos (Q3): «Фото, так, але користувач обирає сам»; then the answers to Q4–Q15 in section 7 (Q6 on 23 Dec).
 
 ## Коротко для Івана (українською)
 
@@ -310,6 +310,25 @@ by itself; sharing a day shares the photos it holds at that moment.
 bucket lives in, and that `SECURITY.md` «Фото» must be rewritten from "never on the server" to "only what you share
 with a coach"). The privacy policy gains the same sentence (legal text 3).
 
+### 1.9 Sports a coach leads (Ivan, 22 Dec) — proposal
+
+«тренер має обирати спеціалізацію де він тренує, чи плавання, чи зал, чи вело» · «або кілька, треба все професійно і за наукою.
+зроби зручно»
+
+- `coach_profiles.sports`: one or several of `gym` `bike` `run` `swim` (the app's own sport modes). At least one is needed
+  before a coach can invite. It is the coach's own description; the app does not check qualifications and says so.
+- **One leading coach per sport.** When linking, the athlete picks what this coach leads (`coach_links.lead`, a subset of the
+  coach's sports; nothing ticked beforehand). A sport another coach leads says so and offers "Change"; the change ends the
+  old lead only after the athlete confirms. A coach can send offers only for a sport they lead; the server refuses the rest
+  (`403 coach.sport`). A coach who leads nothing can still read what is granted, and write.
+- Leading opens no data: consent (section 3) stays separate, and is the next screen.
+- **Least data.** For `training`, a coach sees the sports they lead in full and any other sport as day, duration and load
+  only, which is what planning around tired legs needs. The consent text says exactly this.
+- Dropping a sport from the profile while leading an athlete in it is refused with the reason, as with the role (1.1a).
+- The home, library, builder and signals follow the chosen sports. With one sport no sport switch is drawn.
+- Swimming and running ship when their plan body has a validator (6.5). Until then the choice can be made, and offers in that
+  sport say "not yet available". Bike needs `ST.cal` (`bike.md`, PR 4).
+
 ## 2. Programs
 
 ### 2.1 Create or view
@@ -343,9 +362,29 @@ or drop a day, change sets, change block length. Stage 2 adds `kind:'cal'` (add,
 
 - The athlete sees it as "was → will be" per line, with the coach's reason, and chooses **Apply** or **Keep mine**.
 - Apply runs the existing `plan*` functions on the athlete's device through `save()`. Nothing takes effect before that.
-- If the program changed since `base`, the proposal is shown as out of date and is not applied; the coach is told
+- (`base` is narrowed by 2.6, K4.) If the program changed since `base`, the proposal is shown as out of date and is not applied; the coach is told
   (`stale`) and proposes again against the current plan. No three-way merge of training plans.
 - A proposal nobody answered expires as `withdrawn` when the link ends or the coach withdraws it.
+
+### 2.3a A suggestion is never lost (Ivan, 22 Dec)
+
+«якщо тренер пропонує зміни до програм, то ти завжди повинен мати змогу їх знайти. десь в чаті, навіть якщо відхилить
+випадково.» This rule wins over anything above that lets an offer disappear.
+
+- Every offer, program or change, is a **card in the chat** with the coach, at the time it was sent, with its state:
+  waiting, added / applied, declined, out of date, withdrawn. The same cards are listed under "Suggestions" in the chat
+  header and in My coach. The card is a reference to the `coach_offers` row, never a copy of its text in a message.
+- **Declining is not final.** Decline shows a toast with Undo, and later the card opens with "Apply now" (a program:
+  "Add"). `decide` therefore accepts `declined` → `accepted`, for the athlete only. The answer in
+  `ST.coaching.dec[offerId]` is written again with a new `at`, so the newer decision wins on every device. An accepted
+  offer cannot become declined: the program is edited or deleted as any other.
+- `base` is checked again at that moment. If the program has changed since, the card says so and offers to ask the
+  coach for a new one; it is never applied over a different plan.
+- An offer the coach withdrew stays readable but cannot be applied. No route deletes an offer; only account erase does.
+- After the link ends the athlete still reads the chat and the list. A program can still be added from its card; offers
+  that were open become `withdrawn` (1.2).
+- Tests: decline, real reload, find it in the chat, apply; the same from a second device that held the old "no";
+  declined with a changed program is not applied; the coach cannot reopen or decide an offer; the list after the link ends.
 
 ### 2.4 Where each record syncs
 
@@ -376,6 +415,104 @@ a session; an interval, lap or step in Stage 2. It carries an optional grade (Q6
 - Shown to the athlete on the session and the set it belongs to, and in one list "From your coach".
 - Push text never carries the content: "New note from your coach", nothing about health.
 - Talking back: the existing chat (Q7, answered «так»).
+
+### 2.6 Who decides: the athlete, the coach, the app, a paid plan (Ivan, 22 Dec) — order approved
+
+«воно не має конфліктувати з апкою і всім що там є. Як працює коди є преміум і поради апки ? хто є приорітетом?»
+
+**Order** (approved by Ivan, 22 Dec: «ок», «так»). 1. The athlete: nothing is changed without their yes, and pain, injury, illness and the age and energy floors come
+before any plan. 2. The coach who leads that sport: the accepted plan stays as written. 3. The app: it counts, warns and
+suggests; where no coach leads, it runs the plan exactly as today. A paid plan or a code opens features and is **never** a step
+in this order. Without a coach nothing in the app changes.
+
+**What this rests on.** The order itself is a product decision; no study ranks a coach above an app. Around it (abstracts read,
+not full texts; each needs a row in `sources.md` before a number is taken from it):
+[Fisher 2022](https://doaj.org/article/c04b9c0b940e4c7e8ea9674d75e929db), supervision helped strength moderately and body
+composition hardly at all; [Hickmott 2022](https://pubmed.ncbi.nlm.nih.gov/35038063/), adjusting load by RIR gives strength
+similar to other prescriptions, and [Zhang 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC7994759/) found it better than fixed
+loads, so weights stay adjusted by the app inside the coach's rep window and RIR;
+[Schumann 2022](https://pubmed.ncbi.nlm.nih.gov/34757594/), endurance and strength work together did not cost size or maximal
+strength, only explosive strength, more so in one session, so two sports are a scheduling warning, never a block;
+[IOC 2016](https://pubmed.ncbi.nlm.nih.gov/27535989/), poor load management is a major risk factor for injury, so the app adds
+up all sports whoever leads them.
+
+**`m.lead` on an accepted program:** `{k:'coach', id, auto:'coach'|'app', cap, at}`.
+`auto:'coach'` (default): no automatic change of sets. `auto:'app'`: today's progression, inside the coach's weekly cap per
+muscle (never above the athlete's own ceiling). The coach picks; the athlete sees which, and can take the lead back at any time.
+
+**Run on the real code** (`9d43dfd3`, test data, 22 Dec: a 3-day program, 64 sets a week). "Today" is what would happen if an
+accepted program were an ordinary one, as 2.2 had it.
+
+| # | Case | Today | Rule |
+|---|---|---|---|
+| K1 | Good recovery, coach wrote 64 sets every week | the app makes it 64 → 72 → 80 → 88 | `auto:'coach'`: stays 64; the advice goes to both |
+| K2 | Coach wrote each week himself (64, 64, 88, 88, 112) | overwritten: 64, 72, 91, 91, 104 | as K1 |
+| K3 | Reps fall twice in a row | the app cuts week 4 from 64 to 48 and halves the next session | asks the athlete "Lighter today?"; that day only; the coach sees it and why |
+| K4 | Coach sends a change after one normal week | the program differs from `base` though the athlete touched nothing: **every** change would be "out of date" | `base` covers only the slots the change touches, and only edits by people count |
+| K5 | Change applied on the phone, a workout saved later on another device | the whole program is taken from the later device: **the coach's change is lost** | applied changes are kept on the program by offer id and applied again on arrival, once each |
+| K6 | Coach writes 16 weeks or 10 sets | silently cut to 12 and 8 | builder and server refuse with the reason; never cut silently |
+| K7 | Priority muscles on the coach's program | 64 → 52 sets | allowed: the athlete's act; says first that it changes the coach's plan; the coach sees it |
+| K8 | Peak for a record | that day 30 → 16 sets, program intact | as K7 |
+| K9 | Early deload, undo | shortens the block; undo works | the app suggests; the athlete decides; the coach sees it |
+| K10 | Injured area or missing equipment | movements removed or replaced when a program is built | shown before accepting: what and why; safety wins; the coach is told only "not available", and the injury only under `recovery` |
+| K11 | Poor night | hint: one rep fewer, one more in reserve | stays: today only, the plan is untouched |
+| K12 | Accepting while another block runs | the old one is left unfinished, the app asks first | stays, with the existing sheet |
+
+Cases below were worked through on the code and the rules, not run:
+
+| # | Case | Rule |
+|---|---|---|
+| K13 | A change accepted during a workout | applies from the next one; the open workout keeps its plan |
+| K14 | "Update the plan" after a workout | the athlete's act: allowed; the coach sees the difference |
+| K15 | Two coaches, one sport | not possible: one leads (1.9) |
+| K16 | Heavy legs beside a long ride, two coaches | the app compares both and offers a day; neither coach sees the other's plan |
+| K17 | Coach and app both suggest a threshold | the coach's card is shown, the app's stays under it as a fact; one yes, newest `at` wins |
+| K18 | App advice about sets, weekly report, AI chat | says "ask Marta" or "your plan has…", never tells to change a coach-led plan; the AI gets only "led by a coach", no name or note |
+| K19 | Hard diet, coach adds sets | shown before accepting: "you are in a large deficit"; not blocked. Calorie targets stay the athlete's and the app's |
+| K20 | Coaching ends | the program stays as it is; the athlete is asked once: keep it as written, or let the app run it |
+| K21 | Coach silent, app sees a problem | the athlete gets the advice at once and never has to wait for the coach |
+| K22 | Program already sent to a watch, then changed | the app says the watch has the old one and offers to send again |
+| K23 | Friends, a block, an account erased | unchanged: 1.1, 6.3 |
+| K24 | The athlete is 16–17 | can have a coach (after the lawyer); cannot be one, buy, or share photos with one |
+
+**Codes and a paid plan.** Neither exists in the code today: there is only the invitation link between friends, and a planned
+ledger of free days (`handoffs/design-f.md`, 4b). When they are built:
+
+| # | Rule |
+|---|---|
+| P1 | One server function answers what is open and until when (`entitlement(env, userId)`), from a payment, a code, a referral or the owner. The client never decides. `coachAthleteLimit` (1.5) reads it. |
+| P2 | Several sources: the later end wins; days from codes add up after a paid period, and are never lost. A code is used once per account. |
+| P3 | An invitation (friend or coach) and a code are different things: different links and fields, and one does not replace the other while waiting. Today `ST.invite` holds one waiting invitation: it needs one per kind. |
+| P4 | No code or payment opens an athlete's data, skips consent or age, or makes a suggestion apply. |
+| P5 | A coach pays for places; the athlete never pays to have a coach see their data, to see suggestions, to decline or to leave. |
+| P6 | When a coach's plan ends: links and programs stay, no new athlete or offer above the free limit. When the athlete's ends: accepted programs, history and export stay. |
+| P7 | Pain, overload and energy warnings, consent, the log and export are never paid. |
+| P8 | Paid features are 18+ (`AGE_ADULT_ONLY` has `paid`). |
+
+Prices, and what is paid, are Ivan's to decide later; nothing here fixes them.
+
+**Tests:** one per K1–K22 on combined data, K1–K6 first and red on today's code; a program without a coach gives the same sets
+as before; K5 with two devices in both orders.
+
+### 2.7 What people miss in other coach apps (research of 22 Dec) — proposal
+
+Ivan approved adding these to the plan (22 Dec: «тестуй, покращуй, запускай»). On 23 Dec he turned down the redrawn editor
+of `overhuman-reports/step5-2026-12-23/` («дивні кнопки юзаєш для конструктора… не зовсім як для звичайного користувача»):
+**the editor that is there stays as it looks**, for the lifter and for a coach on a phone.
+
+- **Built now for everyone** («давай, але не псуй дизайн, то критично, впроваджуй всі 3 пункти»), three additions inside
+  the existing editor: the last result in an exercise's sheet (not in the row), «Copy day» in the day's menu, and Undo after
+  an exercise is taken out. For a coach the last result needs the athlete's `training` grant; without it the line is absent.
+- **Not in the editor: supersets, sections, tempo, a spare exercise.** A superset is made in the workout and kept in the
+  program; a busy machine is answered by the swap list in the workout; tempo goes in the exercise's note. Whether a coach
+  needs any of them on the desktop (5.1) is asked again with PR 8, with a mockup in the existing design.
+- **Monthly summary** (`domain/coaching-month.js`, rules only, no AI): workouts and sets done of planned, missed ones by
+  name, main lifts from → to, muscles under their minimum. Each part exists only for its granted category and only
+  with enough data; a month with no plan shows the fact alone. The coach may send it to the chat with a note; the app
+  never sends it by itself. Planned sets come from `sess.rx`, so a month before it existed shows done sets only.
+- Tests: the summary against a month counted by hand, and silent for a category that is off; the last result absent without
+  the grant.
+- Build: the summary after PR 10.
 
 ## 3. Consent
 
@@ -523,6 +660,28 @@ the sidebar's tabs change with the mode. The current mode is always visible ther
 columns ≥ 1280. The athlete gains only the coaching screens of build PR 6 (my coaches, consent, log), which use the
 same breakpoints. No three-pane workspace for the athlete.
 
+### 5.2 Mockups v2 (22 Dec)
+
+Ivan, 22 Dec, of the first mockups and the review of them: «покращуй, виправляй». Of v4: «наче все ок, мені
+подобається», on the condition that nothing conflicts with the app; that is 2.6, whose order he then approved.
+
+- **Plan beside fact.** Every reviewed exercise shows what was prescribed (sets × rep window, RIR) and marks the set that
+  differed, in words. Needed first: `commitSession` (`domain/meso.js`) runs `delete d.plan` when a workout is saved and
+  keeps only the sets marked done, so the number of planned sets is lost. Finished sessions must keep a small
+  prescription per exercise (planned sets, rep window, RIR), sync it and export it. Sessions saved before that show the
+  fact alone, never a guessed plan. Goes in before PR 3; owner 🏋, the sync part 🛡. **Built first** (`sess.rx`,
+  `test/session-keeps-plan.test.js`).
+- **The athlete's page** carries three charts: a main lift over 8 weeks, sets per muscle done of planned, workouts done
+  of planned over 6 weeks. The first two need `progress`, the plan ones `training`.
+- **Review is the whole workout on one screen**: a note on any exercise, one grade and note for all of it, one Send.
+- **Coach tabs** on the phone: Athletes, Programs, Chats, More. The sidebar has the same four.
+- **Desktop** adds the whole block, week by week, under the calendar.
+- **Where the athlete sees an offer**: a card at the top of Sport until answered, and a push with no health data in it.
+- **States drawn**: invitation pending, nothing shared yet, no free place, offer out of date, switch not sent offline,
+  end coaching.
+- **A missed workout is `bad`** everywhere; `warn` is for "look at this".
+- Recommended: build the compliance grid (5.1) only when a coach may have more than one athlete.
+
 ## 6. Data model
 
 ### 6.1 New D1 tables
@@ -533,9 +692,9 @@ All `CREATE TABLE IF NOT EXISTS`, in `schema.sql` **and** created on first use b
 
 | Table | Columns | Notes |
 |---|---|---|
-| `coach_links` | `id` PK, `coach_id`, `athlete_id`, `status`, `invited_by`, `created_at`, `accepted_at`, `ended_at`, `ended_by` | Unique live pair: partial unique index on (`coach_id`,`athlete_id`) where `status <> 'ended'`. Indexes by coach and by athlete. |
+| `coach_links` | `id` PK, `coach_id`, `athlete_id`, `status`, `lead`, `invited_by`, `created_at`, `accepted_at`, `ended_at`, `ended_by` | Unique live pair: partial unique index on (`coach_id`,`athlete_id`) where `status <> 'ended'`. Indexes by coach and by athlete. |
 | `coach_invites` | `token` PK, `user_id`, `as_role` (`coach`\|`athlete`), `req_cats`, `created_at`, `expires_at`, `revoked_at`, `used_at` | Coach token reusable until revoked; athlete token single use, 7 days. `req_cats`: the categories the coach requests (3.1), a list, grants nothing. |
-| `coach_profiles` | `user_id` PK, `role_on`, `role_at`, `bio`, `link`, `edited_at` | The coach role (1.1a) and the profile (1.1b). `bio` ≤ 300 code points, plain text; `link` `https:` only or `''`. Cleared by moderation with `''`, never deleted. Erased with the account. |
+| `coach_profiles` | `user_id` PK, `role_on`, `role_at`, `sports`, `bio`, `link`, `edited_at` | The coach role (1.1a) and the profile (1.1b). `bio` ≤ 300 code points, plain text; `link` `https:` only or `''`. Cleared by moderation with `''`, never deleted. Erased with the account. |
 | `coach_grants` | `link_id`, `cat`, `granted`, `at`, `v`, PK (`link_id`,`cat`) | The current answer. Read on every coach request. `cat` includes `city` (1.6). |
 | `coach_grant_log` | `id` PK, `link_id`, `athlete_id`, `coach_id`, `cat`, `granted`, `at`, `v`, `lang`, `adult` | Append-only proof of consent and withdrawal. |
 | `coach_consent_texts` | `v`, `lang`, `cat`, `body`, `hash`, `created_at`, PK (`v`,`lang`,`cat`) | Every wording ever shown. `NOT_PERSONAL`. |
@@ -663,7 +822,7 @@ attach to an interval through `sub`. Nothing in Stage 1 has to be reshaped for i
 ## 7. Risks and open questions for Ivan
 
 Each is a short choice. **Bold** is my recommendation; without an answer the recommendation is what gets built.
-Ivan answered on 14 Dec; his words are in each row. Open: **Q6**. Q1 has no answer, so its recommendation is built.
+Ivan answered on 14 Dec; his words are in each row. Q1 has no answer, so its recommendation is built.
 
 | # | Question | Options | Why the recommendation |
 |---|---|---|---|
@@ -672,7 +831,7 @@ Ivan answered on 14 Dec; his words are in each row. Open: **Q6**. Q1 has no answ
 | Q3 | Can a coach see the athlete's photos | **Answered 14 Dec:** yes, but only the photos the athlete chooses (Ivan: «Фото, так, але користувач обирає сам») | Built as 1.8: off by default, shared one by one or a day at a time, unshared at once, its own Art. 9 consent, server copy only while shared, encrypted, never to AI. |
 | Q4 | Minors | **Answered** (15 Dec, correcting the first reading of «Неповнолітні ок.»): «тренер може тренувати і … 16-річних … зробити відповідно до європейської політики» — **16+**, the GDPR Art. 8 default (1.4); under 16 refused | Legal check before launch (1.4). |
 | Q5 | Several coaches per athlete | **Answered:** «Чому ні?» — **yes, up to 3, each with own grants** | A strength coach plus a dietitian is the common case. |
-| Q6 | The grade | **Open** — Ivan: «Оцінка? Що? Що це?»; being explained to him. Recommendation unchanged: **A: three levels in words (on plan · needs work · off plan)** · B: 1–5 · C: comment only | Three levels fit the app's only judging colours (`ok` / `warn` / `bad`); a 5-point scale invites false precision. |
+| Q6 | The grade | **Answered** (Ivan, 23 Dec, of the recommendation: «Роби так як було б правильніше і професійніше»): **A: three levels in words (on plan · needs work · off plan)** · B: 1–5 · C: comment only | Three levels fit the app's only judging colours (`ok` / `warn` / `bad`); a 5-point scale invites false precision. |
 | Q7 | Talking back | **Answered:** «так» — **the existing chat opens between a linked coach and athlete** | One small server rule instead of a second chat. |
 | Q8 | Supplements and medicines | **Answered:** «За бажанням.» — **a separate optional category `supps`**: off by default, its own Art. 9 consent row, never bundled with `nutrition` | Medicines can reveal diagnoses, so they get their own tick. |
 | Q9 | After the link ends | **Answered:** «Так» — **the athlete keeps accepted programs and received notes; the coach loses all access at once, own notes included** | A note is about the athlete's data. |

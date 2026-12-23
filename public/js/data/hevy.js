@@ -499,6 +499,8 @@ function relinkImported(){
 }
 function hevyDate(s){
   s=String(s||'').trim();
+  const m=/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})(?::(\d{2}))?$/.exec(s);   // ours; older Safari does not read it itself
+  if(m)return new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6]||0);
   let d=new Date(s);
   if(isNaN(d)){                                  // "1 Dec 2026, 18:30"
     d=new Date(s.replace(',',''));
@@ -637,6 +639,7 @@ function undoImport(id){
   /* what other files hold of this one's — records it lost to them — went
      with it, and must not come back when they are undone in their turn */
   ST.imports.forEach(o=>{if(o.was)['bw','ms','food','daily'].forEach(k=>{o.was[k]=(o.was[k]||[]).filter(r=>r.imp!==id)})});
+  recentImported(ST.food);
   judgeFoodDays();
   save();
   return out;
@@ -688,7 +691,8 @@ function workoutsRun(text,batch,a){
   const iTitle=col('title'), iStart=col('date'), iEnd=col('end'),
         iEx=col('ex'), iSS=col('ss'), iNote=col('note'),
         iType=col('type'), iW=col('w'), iR=col('reps'), iRpe=col('rpe'),
-        iKm=col('km'), iSec=col('sec');
+        iKm=col('km'), iSec=col('sec'),
+        iSid=col('sid'), iExid=col('exid'), iEn=col('en'), iV=col('v'), iMini=col('mini'), iDesc=col('desc');   // a file of ours
   if(iStart<0||iEx<0)throw new Error('це не схоже на експорт '+app);
   /* A weight column the mapping names and the file does not have: every set
      would go in as 0 kg, and a second import could not mend it, because the
@@ -700,7 +704,8 @@ function workoutsRun(text,batch,a){
   const made=[], byStart={}; made.app=app;
   for(let i=0;i<rows.length;i++){
     const r=rows[i]; if(!r[iStart]||!r[iEx])continue;
-    (byStart[r[iStart]]=byStart[r[iStart]]||[]).push(r);
+    const g=(iSid>=0&&r[iSid])?r[iSid]:r[iStart];
+    (byStart[g]=byStart[g]||[]).push(r);
   }
   /* What is here already, by the app's own key for a workout — and, for one
      whose start was moved in the other app afterwards, by its title near
@@ -715,9 +720,12 @@ function workoutsRun(text,batch,a){
   let added=0, skipped=0, updated=0; const frag=[], odd=[];
   batch.was.sess=batch.was.sess||[];
 
-  Object.keys(byStart).forEach(start=>{
-    const key=workoutKey(app,start);
-    const rs=byStart[start], day=parseDay(start,map.order);
+  const hereId={}; if(iSid>=0)ST.sessions.forEach(s=>{hereId[s.id]=1;if(s.oid)hereId[s.oid]=1});
+  Object.keys(byStart).forEach(grp=>{
+    const rs=byStart[grp], start=rs[0][iStart], sid0=iSid>=0?String(rs[0][iSid]||''):'';
+    /* The workout this row came from is still here: nothing to write. */
+    if(sid0&&hereId[sid0]){skipped++;return}
+    const key=workoutKey(app,start), day=parseDay(start,map.order);
     if(!day)return;
     let d=hevyDate(start);
     if(!d||iso(d)!==day)d=new Date(day+'T00:00:00');   // a date the engine reads another way: the day stands
@@ -744,7 +752,7 @@ function workoutsRun(text,batch,a){
       /* Cardio Hevy names by the machine or the sport is an activity, not a
          movement with no muscle to ask about (audit H5) — one per kind in
          the workout, its minutes and distance added up. */
-      const ck=hevyCardio(name);
+      const ck=iSid>=0?null:hevyCardio(name);
       if(ck){
         const c=cardio[name]||(cardio[name]={type:ck,name:String(name).trim().slice(0,60),sec:0,km:0});
         c.sec+=sec; c.km+=km; return;
@@ -752,16 +760,18 @@ function workoutsRun(text,batch,a){
       /* Each run of rows of one movement is one entry, in the file's order. The
          same movement again after another one is a second entry with its own
          superset and note (audit H8), not folded into the first. */
-      if(name!==last){
-        last=name;
-        const res=resolveExercise(name,made);
+      const run=iEn>=0?r[iEn]+'|'+name:name;
+      if(run!==last){
+        last=run;
+        const own=iExid>=0&&r[iExid]?exById(r[iExid]):null;
+        const res=own?{exId:own.id,v:iV>=0?extVarRead(r[iV]):null}:resolveExercise(name,made);
         en={exId:res.exId,v:res.v||null,sets:[],
           note:(iNote>=0?r[iNote]:'')||'',rest:ST.settings.rest,fb:null,
           ss:(iSS>=0&&r[iSS])?('hv'+r[iSS]):null};
         entries.push(en);
       }
       if(!reps&&!w&&!km&&!sec)return;
-      const rpe=iRpe>=0?parseFloat(r[iRpe]):NaN;
+      const rp=iRpe>=0?parseNum(r[iRpe]):null, rpe=rp==null?NaN:rp;   // "8,5" is eight and a half
       /* A hand-typed row gets questioned; this one used to be swallowed
          whole. The same coarse limits are asked here, and what fails them
          is kept and MARKED rather than dropped: the file is the person's
@@ -780,6 +790,7 @@ function workoutsRun(text,batch,a){
         fail:type.indexOf('fail')>=0};
       if(type.indexOf('drop')>=0)st.drop=true;
       if(km)st.km=km; if(sec)st.sec=sec;
+      if(iMini>=0&&r[iMini]){const ms=String(r[iMini]).split('+').map(parseNum).filter(v=>v>0);if(ms.length)st.mini=ms.map(v=>({w:w,reps:Math.round(v)}))}
       if(bad){st.odd=bad;mine.push({ex:sx?sx.name:name,w:w,reps:reps,why:bad,set:st})}
       en.sets.push(st);
     });
@@ -824,6 +835,10 @@ function workoutsRun(text,batch,a){
       durationMin:end?Math.max(0,Math.round((end-d)/60000)):0,
       entries:clean,src:app,imp:batch.id};
     if(app==='Hevy')sess.hevy=start; else sess.ext=key;
+    /* The id it had where the file was written. Its own id is new: undoing this import
+       writes a tombstone, which must not reach the original on another device. */
+    if(sid0)sess.oid=sid0.slice(0,40);
+    if(iDesc>=0&&rs[0][iDesc])sess.note=String(rs[0][iDesc]);
     /* A session of one or two working sets is more likely the start of a
        session than a session (FRAG_SETS, domain/training.js). Judged, kept,
        left out of the counts of training days — and shown, so the lifter can

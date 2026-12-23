@@ -71,12 +71,12 @@ const sets=s=>s.entries.flatMap(e=>e.sets.filter(x=>x.done!==false).map(x=>[e.ex
 (async()=>{
   /* The warm-up / cool-down question (ui/screen-train.js wcAsk) is asked once, at a first start; this
      lifter answered it long ago, so the logger is not under its sheet. */
-  const A=await boot({lang:'en',seed:'lifter',page:PAGE,state:WC_ANSWERED});
+  const A=await boot({lang:'en',seed:'lifter',page:PAGE,state:WC_ANSWERED,wire});
   if(!A){console.log('SKIP no browser');console.log('\n0 passed, 1 failed');process.exit(1)}
   let B=null;
   try{
     const pa=A.page;
-    await wire(pa);await signIn(pa);await sync(pa,false);
+    await signIn(pa);await sync(pa,false);
     must(acct.rev>0,'device A never seeded the account, so nothing here tests the sync');
     /* Device A is installed: the page is controlled by the service worker, so it can open with no network. */
     await pa.evaluate(()=>Promise.race([navigator.serviceWorker?navigator.serviceWorker.ready:null,new Promise(r=>setTimeout(r,60000))]));   // never an endless wait (CI, 14 Dec)
@@ -148,8 +148,8 @@ const sets=s=>s.entries.flatMap(e=>e.sets.filter(x=>x.done!==false).map(x=>[e.ex
     });
 
     /* 3. device B, online, logs a workout of its own: the account moves on */
-    B=await boot({lang:'en',seed:'lifter',page:PAGE,state:WC_ANSWERED});
-    const pb=B.page;await wire(pb);await signIn(pb);
+    B=await boot({lang:'en',seed:'lifter',page:PAGE,state:WC_ANSWERED,wire});
+    const pb=B.page;await signIn(pb);
     await sync(pb,true);
     const bSess=await pb.evaluate(()=>{const m=ST.mesos.find(x=>x.id===ST.activeMeso)||ST.mesos[0];
       let w=1,d=0;outer:for(w=1;w<=(m.weeks||6);w++)for(d=0;d<m.days.length;d++)if(!dayDone(m,w,d))break outer;

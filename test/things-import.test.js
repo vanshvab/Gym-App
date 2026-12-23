@@ -1,6 +1,6 @@
 /* OVERHUMAN — scripts/things-import.js lets in only a picture the card can use.
 
-   Ivan will upload 33 generated pictures for the fun-fact card (15 Dec: «Ми
+   The 41 generated pictures go in here for the fun-fact card (15 Dec: «Ми
    потім згенеруємо фото… Я завантажу пізніше»). Each must be named after an
    object of the card, square, at least 512 px and see-through around the
    object; anything else is refused with the reason, and the list the card
@@ -37,7 +37,7 @@ const IN=path.join(tmp,'in'),OUT=path.join(tmp,'out'),LIST=path.join(tmp,'list.j
 fs.mkdirSync(IN);
 fs.copyFileSync(path.join(__dirname,'..','public','js','data','body-things-art.js'),LIST);
 fs.writeFileSync(path.join(IN,'elephant.png'),png(512,512,disc(512)));
-fs.writeFileSync(path.join(IN,'b737.png'),png(600,600,disc(600)));
+fs.writeFileSync(path.join(IN,'b737.png'),png(1200,1200,disc(1200)));
 fs.writeFileSync(path.join(IN,'cow.png'),png(512,512,()=>[250,250,250,255]));          // a white square behind the cow
 fs.writeFileSync(path.join(IN,'bus.png'),png(512,400,disc(400)));                      // not square
 fs.writeFileSync(path.join(IN,'horse.png'),png(256,256,disc(256)));                    // too small
@@ -70,16 +70,20 @@ t('the list the card reads names exactly the pictures that went in, each file th
 });
 t('what is still missing is said, by name',function(){
   const last=lines.filter(Boolean).pop();
-  ok(/^2 of 33 objects have a picture\. Still missing: barbell, plate, labrador/.test(last),last);
+  ok(/^2 of 41 objects have a picture\. Still missing: barbell, plate, labrador/.test(last),last);
   ok(last.indexOf('elephant')<0,'elephant reported missing');
 });
-t('with ImageMagick the picture is made 256 px; without it the PNG is kept as it came',function(){
+t('with ImageMagick the picture is cut to the object, 800 px at most, under 60 kB; without it the PNG is kept as it came',function(){
   let magick=true;try{cp.execFileSync('convert',['-version'],{stdio:'ignore'})}catch(e){magick=false}
   const art=Function('return '+/const THINGS_ART=(\{[\s\S]*?\});/.exec(fs.readFileSync(LIST,'utf8'))[1])();
   if(magick){
     ok(art.elephant==='webp','converted to '+art.elephant);
     const wh=cp.execFileSync('identify',['-format','%w %h',path.join(OUT,'elephant.webp')],{encoding:'utf8'}).trim();
-    ok(wh==='256 256','the WebP is '+wh);
+    /* the disc of 0.4 × 512 px: |x − 256| < 204.8, so x runs 52…460 — 409 px, the empty border gone */
+    ok(wh==='409 409','the WebP is '+wh);
+    const w7=cp.execFileSync('identify',['-format','%w %h',path.join(OUT,'b737.webp')],{encoding:'utf8'}).trim();
+    ok(w7==='800 800','a 960 px disc comes out '+w7+', want 800 at most');
+    ok(fs.statSync(path.join(OUT,'b737.webp')).size<=60000,'over 60 kB');
   }else{
     ok(art.elephant==='png','kept as '+art.elephant);
     ok(fs.readFileSync(path.join(OUT,'elephant.png')).equals(fs.readFileSync(path.join(IN,'elephant.png'))),'the PNG was changed');

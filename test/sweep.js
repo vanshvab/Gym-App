@@ -6,6 +6,8 @@
    sweeps draw it. */
 /* A peak block for bench press on the active plan, started `ago` days back (25: today is
    the test day); the 1RM is set, the plan's own data has too few sessions to qualify. */
+/* Priority muscles (ui/plan-prio-screen.js): three ticked on the active plan, not applied yet. */
+const PRIO_SEED="(()=>{const m=ST.mesos.find(x=>x.active);viewSet('prio.for',m.id);viewSet('prio.pick','chest,back,triceps')})();";
 const PK_SEED=ago=>"(()=>{const m=ST.mesos.find(x=>x.active)||ST.mesos[0];m.active=true;const s=addDays(today(),-"+ago+");"+
   "m.peak={lifts:['s_bench_press'],weeks:4,start:s,test:addDays(s,25),base:{s_bench_press:120},put:{s_bench_press:peakSlot(m,'s_bench_press',[])},at:1}})();";
 /* The test done, three attempts made, for the result screen; and the test under way after a hard last warm-up.
@@ -13,8 +15,20 @@ const PK_SEED=ago=>"(()=>{const m=ST.mesos.find(x=>x.active)||ST.mesos[0];m.acti
 const PK_DONE=PK_SEED(25)+"(()=>{ST.draft=null;const m=ST.mesos.find(x=>x.active);const d=peakTestDraft(m,m.peak,today());"+
   "[1,2,3].forEach(k=>peakAttemptSet(d,'s_bench_press',k,'easy'));d.fin={date:addDays(today(),-730)};commitSession(d,{})})();";
 const PK_HARD=PK_SEED(25)+"ST.draft=null;peakBegin();ST.draft.pk={f_s_bench_press:'hard',p_s_bench_press:'no'};";
+/* My gyms (ui/screen-gyms.js): three, the first one named and with things missing; GY_OFF puts the one gym back. */
+const GY_SEED="(()=>{if(!ST.profile.gyms){const e=(a,b)=>LANGUAGE()==='en'?a:b;gymSet('main',{name:e('Gym by work','Зал біля роботи'),desc:e('Almost empty after eight','Після 20:00 майже порожньо')});"+
+  "gymSet(gymAdd(e('Home','Дім'),''),{pic:'armchair'});gymSet(gymAdd(e('Hotel','Готель'),''),{pic:'hotelgym'});gymMark('main',GYM_CATS[1].items.concat('hack'),true)}GYM_HERE='main'})();";
+const GY_OFF="delete ST.profile.gyms;delete ST.profile.gymCur;ST.profile.gym={eq:{},no:[],asked:false};GYM_HERE='';";
+const GY_SHEET='(()=>{'+GY_SEED+'gyPickSheet();'+"})";
+const GY_SCREENS=[['gyms',"NAV=[{screen:'gyms',params:{}}]"],['gym settings',"NAV=[{screen:'gymSet',params:{id:'main'}}]"],
+  ['gym name',"NAV=[{screen:'gymName',params:{id:'main'}}]"],['gym new',"NAV=[{screen:'gymName',params:{id:''}}]"],['gym photo',"NAV=[{screen:'gymPic',params:{id:'main'}}]"],
+  ['gym missing',"NAV=[{screen:'gymMiss',params:{id:'main'}}]"],['gym category',"NAV=[{screen:'gymCat',params:{id:'main',cat:'bars'}}]"],
+  ['gym grips',"NAV=[{screen:'gymCat',params:{id:'main',cat:'grips'}}]"],['gym household',"NAV=[{screen:'gymCat',params:{id:'main',cat:'home'}}]"]]
+  .map(x=>[x[0],GY_SEED+x[1]]);
 /* Every screen the app can draw, reached the way the app reaches it. */
 const SCREENS=[
+  ...GY_SCREENS,
+  ['training one gym', GY_OFF+"TAB='train';NAV=[]"],
   ['training',   "TAB='train';NAV=[]"],
   ['food',       "TAB='food';NAV=[]"],
   ['crew',       "TAB='crew';NAV=[]"],
@@ -46,8 +60,13 @@ const SCREENS=[
   ['access: one AI feature', "NAV=[{screen:'settings',params:{}},{screen:'access',params:{}},{screen:'accDet',params:{k:'explain'}}]"],
   /* the water settings and the day's entries, behind the water card's gear (a screen since 14 Dec: it takes typing) */
   ['water',      "TAB='food';setWaterOn(true);if(!waterEntries(today()).length){waterAdd(250);waterAdd(500)}NAV=[{screen:'water',params:{}}]"],
+  /* Food › Analytics, a tile opened (Ivan, 22 Dec) */
+  ['weight trend', "TAB='food';NAV=[{screen:'foodAn',params:{k:'trend'}}]"],
+  ['progress to goal', "TAB='food';NAV=[{screen:'foodAn',params:{k:'goal'}}]"],
   /* every caffeine source, behind the caffeine card's + (Ivan, 20 Dec): a screen, it takes an amount in mg */
   ['caffeine sources', "TAB='food';NAV=[{screen:'cafmore',params:{}}]"],
+  /* a drink of one's own (Ivan, 22 Dec) */
+  ['own drink', "NAV=[];TAB='food';openDrink();RC.name='Bumblebee';RC.items=[rcItem(drinkFoods()[0],30),rcItem(FOOD_BASE.find(x=>x.base==='orange-j'),210)]"],
   ['photo compare', "ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];NAV=[{screen:'bpCmp',params:{}}]"],
   ['photo AI consent', "ST.profile.sex='m';ST.profile.born=1995;ST.settings.bfAiOn=false;NAV=[{screen:'bfAi',params:{}}]"],
   ['photo AI on',    "ST.profile.sex='m';ST.profile.born=1995;ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];ST.profile.bfAi=[{id:'a1',date:'2026-11-29',pose:'front',prev:'2026-11-01',lo:13,hi:17,conf:'medium',comparable:true,trend:'leaner',notes:[],at:1},{id:'a2',date:'2026-11-01',pose:'front',prev:null,lo:15,hi:19,conf:'low',comparable:null,trend:null,notes:[],at:1}];ST.settings.bfAiOn=true;NAV=[{screen:'bfAi',params:{}}]"],
@@ -112,10 +131,34 @@ const SCREENS=[
    language sweeps open those with their state (LANG_SHEETS below). What
    became a screen of its own (the portion, the phase, a new exercise) left
    this list for LANG_SCREENS. */
+/* A week of the training calendar (ui/screen-cal.js): every kind of entry on its own day, set and never added to, so a
+   second pass draws the same. */
+const CAL_SEED="ST.cal={};(function(){const T=today(),put=(id,n,x)=>{ST.cal[id]=Object.assign({id:id,at:1,off:false,date:addDays(T,n),t:null,sport:'bike',sub:'',src:'free',kind:'easy',dur:60,dist:null,zone:null,name:'',stw:'',steps:null,meso:null,note:'',ser:'',skip:false,fact:null,by:null},x)},"+
+  "w=(k,s)=>({src:'stw',kind:'',dur:null,stw:'tpl:'+k,sport:s,steps:stwFromTpl(k,s).steps});put('c1',0,w('vo2','bike'));put('c2',1,w('threshold','run'));put('c3',2,{sport:'swim',kind:'long',dur:90});put('c4',2,{skip:true});put('c5',-1,w('endurance','bike'));put('c6',5,{kind:'race',dur:120})})();";
+const BUILD_SEED="ST.cal={};NAV=[{screen:'calEdit',params:{sport:'bike'}}];render();";
 const SHEETS=[
+  ['calendar: pause',        CAL_SEED+'calPauseSheet', "3,'shift'"],
+  ['calendar: another day',  CAL_SEED+'calDays', "'c2'"],
+  ['zones: what a threshold is', 'thrInfo'],
+  ['curve: what the power curve is', 'curveInfo'],
+  ['workout: what weighted power is', 'actNpInfo'],
+  ['workout: what SWOLF is', 'actSwInfo'],
+  ['form: how to read',      'formInfo', "'bike'"],
+  ['builder: a step',       BUILD_SEED+'sbStep', "safeId(SB.steps[1].id)"],
+  ['builder: a repeat',     BUILD_SEED+"sbSet(stwFromTpl('vo2','bike').steps);sbRepSheet", "safeId(SB.steps[1].id)"],
+  ['builder: a template',   BUILD_SEED+'sbTplSheet'],
+  ['send a workout: where',  CAL_SEED+'wsSheet', "'c1'"],
+  ['send a workout: Zwift',  CAL_SEED+'wsPlace', "'c1','zwift'"],
+  ['calendar: why likely',   'ST.cal={};calEstInfo'],
+  /* the order of the basic foods' groups (ui/basic-foods.js), one moved, so the way back to the usual order is there */
+  ['basic foods order', "basicOrderSet(['veg'].concat(basicOrder().filter(k=>k!=='veg')));bzOrderSheet"],
   ['activity',       'actSheet'],
-  ['sign in',        'authSheet'],
-  ['check-in',       'checkInSheet'],
+  /* the profile photo: your own picture or one of the ready avatars (ui/screen-profile.js) */
+  ['profile photo',  'avaTap'],
+  ['profile photo: own photos', "['ant','bear','camel','cat','cow'].forEach((k,i)=>{ST.profile.avaMine=(ST.profile.avaMine||[]).filter(x=>x.id!=='sw'+i).concat({id:'sw'+i,at:i+1,src:'/img/ava/'+k+'.jpg'})});avaTap"],
+  ['data on this phone','signinData'],           // signing in is a screen of its own since 22 Dec: layout-lint's `signin` rows
+  ['profile photo: an animal large', 'avaView', "'raccoon'"],
+  ['profile photo: own photo large', "ST.profile.avaMine=[{id:'sw0',at:1,src:'/img/ava/ant.jpg'}];avaView", "'my:sw0'"],
   ['enter code',     'codeSheet'],
   ['coverage',       'coverageSheet'],
   ['food colours',   'mealKeySheet'],   // Diary › By hour: the colour key's sheet (Ivan, 21 Dec, variant B)
@@ -134,11 +177,14 @@ const SHEETS=[
   ['undo import',    'undoImportSheet'],
   ['discard draft',  'mbDiscardSheet'],
   ['gym and body',   'gymSheet'],
+  ['gym choice',     GY_SHEET],
   ['workout open',   'planDraftFirst'],
   ['cycle day log',  'cycleLog'],
   ['cycle marks',    'cycleMarksSheet'],
   /* the day's caffeine (i), with one espresso at 16:10 logged for the drawing only: the entry leaves the
      state right after the sheet is drawn, so the screens after it see the fixture as it was */
+  /* Food › Analytics: how a figure is worked out, its (i) */
+  ['food analytics', 'anHow', "'exp'"],
   /* the caffeine card's gear: show or hide it, and where bedtime comes from (Ivan, 20 Dec) */
   ['caffeine card',  'cafGear'],
   ['caffeine',       'caffeineInfo', "(function(){var e={id:'caf-lint',date:today(),t:970,name:LANGUAGE()==='en'?'Espresso':'Еспресо',g:30,per:{kcal:1,p:0.1,c:0,f:0}};ST.food.log.push(e);setTimeout(function(){ST.food.log=ST.food.log.filter(function(x){return x!==e})},0);return today()})()"]
@@ -152,6 +198,7 @@ const SHEETS=[
    hyphens and two-digit years on exactly these: the logger, the portion, the
    phase, the strategy, the activity heat map. */
 const LANG_SCREENS=[
+  ['week analysis', "TAB='food';NAV=[{screen:'strategy'},{screen:'weekAn'}]"],   // the old check-in sheet (Ivan, 22 Dec)
   ['logger',        "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))"],
   ['portion: base food', "NAV=[];openPortion(FOOD_BASE[20])"],
   ['portion: own food',  "NAV=[];openPortion({name:'Fjordland · Proteinbowl',per:{kcal:153,p:10,c:17,f:4.4},units:[{n:'порція',g:400}],nut:{fiber:2.8,sugars:5.1,sat:0.7,sodium:308}})"],
@@ -161,10 +208,12 @@ const LANG_SCREENS=[
   ['stats',         "NAV=[{screen:'stats',params:{}}];if(typeof STATS_UI!=='undefined'){STATS_UI.ws=null;STATS_UI.day=null;STATS_UI.zero=false}"],
   ['weekly',        "NAV=[{screen:'weekly',params:{}}]"],
   ['weekly archive',"NAV=[{screen:'weeklyArchive',params:{}}]"],
+  ...require('./recap-seed.js').SCREENS.map(s=>[s.id,s.go]),
   ['history',       "NAV=[{screen:'history',params:{}}]"],
   ['learn',         "NAV=[{screen:'learn',params:{}}]"],
   ['day',           "NAV=[{screen:'day',params:{}}]"],
   ['plan',          "NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}]"],
+  ['priority muscles', PRIO_SEED+"NAV=[{screen:'planPrio',params:{id:ST.mesos.find(m=>m.active).id}}]"],
   ['swap',          "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));NAV=[{screen:'swap',params:{ei:0}}]"],
   ['new exercise',  "NAV=[];newExSheet({})"],
   /* The day's new screens: the exercise filters (a tile is a muscle or a piece
@@ -217,15 +266,21 @@ const LANG_SHEETS=[
    lifter uses for an exercise. Shared by the Ukrainian sweeps. */
 const UK_ALLOWED=new Set([
   'OVERHUMAN','OH','Hevy','Garmin','garmin','MacroFactor','Google','USDA','DRI','Strava','Zwift','Apple','iPhone',
-  'CSV','PDF','zip','https','com','HRV','Body','Battery',
+  'CSV','PDF','QR-','zip','https','com',
+  'Marta','marta','lifts',  // the name and handle of the seeded session (test/probe.js), on every screen that names the account
+  'HRV','Body','Battery',
+  'ROUVY','Hammerhead','Karoo','MyWhoosh','Mac','Windows',  // where a planned workout is sent, and the computers its folder is on
+  'SWOLF',                  // seconds and strokes of a pool length: the same abbreviation in every language, explained behind its (i)
   /* watches and platforms named on Connections, the watch file formats, and API (Sport modes, Ivan 21 Dec) */
   'Android','Whoop','Polar','Coros','Oura','FIT','GPX','TCX','API',
   'MEV','MAV','MRV','RIR','RPE','RP','DL','e1RM','kcal','kg','lb',
   'AI','Claude','Anthropic','DEXA',
-  'JM','TRX','EZ-',
+  'JM','TRX','EZ-','EZ',
   /* The L- of an amino acid (L-цитрулін, L-теанін, ацетил-L-карнітин) is the chemical
      stereodescriptor, written in Latin in every language, like EZ- of the EZ bar. */
-  'L-'
+  'L-',
+  /* V-подібна: the bar is named after the shape of the Latin letter. */
+  'V-'
 ]);
 
 /* Latin words on screen that are data or quotation, not interface text. */
@@ -280,6 +335,33 @@ const ND_SCREENS=[
   ['nd-stats-other',   nd(ndMode('stats.scope','other')+"NAV=[];TAB='prog'")],
   ['nd-more',          nd("NAV=[];TAB='me'")],
   ['nd-history-bike',  nd("NAV=[{screen:'endurHist',params:{sc:'bike'}}]")],
+  /* the training calendar (ui/screen-cal.js): all sports, one sport, a workout, a gym day, adding; the last one empties it */
+  ['nd-cal',           nd(CAL_SEED+ndMode('cal.scope','all')+"NAV=[{screen:'cal',params:{}}]")],
+  ['nd-cal-bike',      nd(CAL_SEED+ndMode('cal.scope','bike')+"NAV=[{screen:'cal',params:{ws:addDays(weekStart(today()),7)}}]")],
+  ['nd-cal-item',      nd(CAL_SEED+"NAV=[{screen:'cal',params:{}},{screen:'calItem',params:{id:'c1'}}]")],
+  ['nd-cal-gymday',    nd("ST.cal={};NAV=[{screen:'cal',params:{}},{screen:'calItem',params:(x=>({m:safeId(x.meso.id),w:x.meso.w,d:x.meso.d}))(calGymAhead(addDays(today(),60))[0])}]")],
+  ['nd-cal-add',       nd("ST.cal={};NAV=[{screen:'cal',params:{}},{screen:'calAdd',params:{sport:'bike'}}]")],
+  ['nd-cal-add-gym',   nd("ST.cal={};NAV=[{screen:'cal',params:{}},{screen:'calAdd',params:{sport:'gym'}}]")],
+  ['nd-cal-edit',      nd("ST.cal={};NAV=[{screen:'cal',params:{}},{screen:'calEdit',params:{sport:'bike'}}]")],
+  ['nd-cal-edit-plan', nd(CAL_SEED+"NAV=[{screen:'cal',params:{}},{screen:'calItem',params:{id:'c1'}},{screen:'calEdit',params:{cal:'c1'}}]")],
+  ['nd-cal-empty',     nd("ST.cal={};"+ndMode('cal.scope','swim')+"NAV=[{screen:'cal',params:{}}]")],
+  /* Form and Fitness (ui/screen-form.js): a plan with a race ahead, and a history too short; the sport's page with a plan for today */
+  ['nd-form',          nd(CAL_SEED+"if(window.__thr0===undefined)window.__thr0=ST.thr||{};ST.thr={p:{id:'p',kind:'power',sport:'bike',v:250,from:'2020-01-01',at:1,src:'typed',off:false}};ST.activities=ST.activities.filter(a=>!/^fmx/.test(a.id)).concat(Array.from({length:30},(_,k)=>({id:'fmx'+k,type:'bike',date:addDays(today(),-2*k-1),dur:60,np:190,dist:28,source:'garmin'})));NAV=[{screen:'form',params:{sc:'bike'}}]")],
+  ['nd-form-home',     nd(CAL_SEED+"ST.cal.c5.date=today();"+ndMode('sport.scope','bike')+"NAV=[];TAB='train'")],
+  /* thresholds and zones (ui/screen-zones.js): a value with a history and a proposal, typing it in, the tests */
+  ['nd-zones',         nd("ST.thr={p:{id:'p',kind:'power',sport:'bike',v:250,from:'2020-01-01',at:1,src:'typed',off:false}};ST.thr.o={id:'o',kind:'power',sport:'bike',v:230,from:'2024-01-01',at:2,src:'test',off:false};ST.activities.push({id:'fmxp',type:'bike',date:addDays(today(),-2),dur:42,pw:290,np:292,hr:160,dist:22,source:'garmin'});NAV=[{screen:'zones',params:{sc:'bike'}}]")],
+  /* one workout (ui/screen-act.js): a ride with everything a file and a watch give, a swim, one no longer there */
+  ['nd-act',           nd(CAL_SEED+"ST.activities=ST.activities.filter(a=>a.id!=='acx').concat({id:'acx',type:'bike',date:today(),t:'06:20',dur:70,pw:191,np:211,hr:144,hrMax:171,cad:89,dist:36.6,elev:256,kcal:700,load:120,source:'garmin',dev:'Edge 540',zones:[600,1500,1200,600,100],best:{5:700,60:420,300:300,1200:250},laps:[{s:900,pw:149,hr:122},{s:1200,pw:244,hr:161},{s:600,pw:127,hr:128},{s:1500,pw:131,hr:122}],note:'Wet road'});NAV=[{screen:'act',params:{id:'acx'}}]")],
+  ['nd-act-swim',      nd("ST.activities=ST.activities.filter(a=>a.id!=='acs').concat({id:'acs',type:'swim',date:addDays(today(),-1),dur:58.1,hr:103,hrMax:133,dist:1.7,kcal:138,swolf:44,pool:25,source:'garmin'});NAV=[{screen:'act',params:{id:'acs'}}]")],
+  ['nd-curve',         nd("ST.activities=ST.activities.filter(a=>!/^cv/.test(a.id)).concat([['cv1',-200,934,466,310,262],['cv2',-20,890,452,321,274]].map(x=>({id:x[0],type:'bike',date:addDays(today(),x[1]),dur:70,pw:200,dist:35,source:'garmin',best:{5:x[2],60:x[3],300:x[4],1200:x[5],3600:236}})));NAV=[{screen:'curve',params:{}}]")],
+  ['nd-curve-empty',   nd("ST.activities=ST.activities.filter(a=>!/^(cv|ac[xs]$)/.test(a.id));NAV=[{screen:'curve',params:{}}]")],
+  ['nd-zones-swim',    nd("NAV=[{screen:'zones',params:{sc:'swim'}}]")],
+  ['nd-thr-edit',      nd("NAV=[{screen:'zones',params:{sc:'bike'}},{screen:'thrEdit',params:{kind:'power',sc:'bike'}}]")],
+  ['nd-thr-pace',      nd("NAV=[{screen:'zones',params:{sc:'run'}},{screen:'thrEdit',params:{kind:'pace',sc:'run'}}]")],
+  ['nd-thr-test',      nd("NAV=[{screen:'zones',params:{sc:'bike'}},{screen:'thrTest',params:{kind:'power',sc:'bike'}}]")],
+  ['nd-thr-swim',      nd("NAV=[{screen:'zones',params:{sc:'swim'}},{screen:'thrTest',params:{kind:'css',sc:'swim'}}]")],
+  ['nd-form-short',    nd("ST.cal={};ST.activities=ST.activities.filter(a=>!/^fmx/.test(a.id)).concat({id:'fmx0',type:'swim',date:addDays(today(),-3),dur:40,dist:1.5,source:'manual'});NAV=[{screen:'form',params:{sc:'swim'}}]")],
+  ['nd-form-all',      nd("ST.cal={};ST.thr=window.__thr0||{};ST.activities=ST.activities.filter(a=>!/^fmx/.test(a.id));NAV=[{screen:'form',params:{sc:'all'}}]")],
   ['nd-patterns',      nd("NAV=[{screen:'recPat',params:{}}]")],
   ['nd-improve',       nd("NAV=[{screen:'recHow',params:{}}]")],
   ['nd-connect',       nd("NAV=[{screen:'connect'}]")],
@@ -302,9 +384,20 @@ const ND_SCREENS=[
   ['nd-stats-padel',   nd(ndMode('stats.scope','padel')+"NAV=[];TAB='prog'")],
   ['nd-srun',          nd("ST.settings.sportRun='meditate@'+(Date.now()-683000);NAV=[{screen:'srun'}]")],
   ['nd-srun-done',     nd("ST.settings.sportRun='padel@'+(Date.now()-3600000)+'@'+Date.now();NAV=[{screen:'srun'}]")],
-  ['nd-slog',          nd("ST.settings.sportRun='';NAV=[{screen:'slog',params:{k:'padel'}}]")],
+  /* Breathing with a rhythm (ui/breath.js): the screen that starts it, a session paused five breaths in (it stands
+     still, so every pass measures the same picture), and Yoga with its way in. */
+  ['nd-breath',        nd("ST.settings.sportRun='';"+ndMode('breath.pat','box')+"NAV=[{screen:'breath'}]")],
+  ['nd-breath-run',    nd("ST.settings.sportRun='meditate@'+(Date.now()-86000)+'@0@box-5@'+Date.now();NAV=[{screen:'srun'}]")],
+  /* The bar back to a session that runs (ui/workout-bar.js; Ivan, 22 Dec), over Food: folded to the side, with a gym
+     workout running too, and alone. Paused, so it stands still; 'nd-slog' ends the session.
+     The third item is what is measured: the bar stands outside the page. */
+  ['nd-runbar-fold',   nd("window.__dr0=ST.draft;ST.draft=null;ST.settings.sportRun='meditate@'+(Date.now()-86000)+'@0@box-5@'+Date.now();viewSet('bar.fold',1);NAV=[];TAB='food'"),'#wkbar'],
+  ['nd-runbar-two',    nd("viewSet('bar.fold',0);{const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));ST.draft.started=Date.now()-1800000}NAV=[];TAB='food'"),'#wkbar'],
+  ['nd-runbar',        nd("ST.draft=null;viewSet('bar.fold',0);NAV=[];TAB='food';window.__dr1=1"),'#wkbar'],
+  ['nd-slog',          nd("if(window.__dr1){ST.draft=window.__dr0||null;window.__dr1=0}ST.settings.sportRun='';NAV=[{screen:'slog',params:{k:'padel'}}]")],
   ['nd-smhist',        nd("NAV=[{screen:'smhist',params:{k:'snow'}}]")],
   ['nd-smode-search',  nd("NAV=[{screen:'search',params:{id:'smode'}}]")],
+  ['nd-sport-yoga',    nd("ST.settings.sportRun='';ST.settings.sportModes='bike,run,-swim,other,padel,meditate,snow,yoga';"+ndMode('sport.scope','yoga')+"NAV=[];TAB='train'")],
   ['nd-sport-reset',   nd("if(window.__acts0)ST.activities=window.__acts0;window.__acts0=null;ST.mind=[];ST.settings.sportModes='';"+
                           ndMode('sport.scope','gym')+ndMode('stats.scope','all')+ndMode('sport.season','')+"NAV=[];TAB='train'")],
   /* The cycle (🌸). The 13 most recent period starts of the real Period Calendar
@@ -320,4 +413,34 @@ const ND_SCREENS=[
 ];
 /* The language sweeps draw them too (after everything else in their list). */
 LANG_SCREENS.push(...ND_SCREENS);
-module.exports={PK_SEED,PK_DONE,PK_HARD,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};
+/* The first run (ui/screen-onboard-start.js, Ivan's A2 of 22 Dec). The fixture's lifter has a plan and would never be
+   shown it, so each place is drawn as if onboardStep() said "start" (the last ones: the empty workout and the end of the
+   first workout, over a history with nothing in it). The state is a first run's for as long as the place is the one
+   open: every draw of it, a background redraw and the way back to it too, not only the first — else a redraw would show
+   the lifter's own app and read as a jump. Between draws, on a screen opened over it, and once another place is opened
+   (it brings its own NAV), everything is the lifter's again. A new workout opens at its top (LOGY, as beginEmpty does). */
+const FR_HOLD=(set,after)=>"(function(){var r0=render,own=NAV,n=NAV.length;render=function(){"+
+  "if(NAV!==own){render=r0;return r0.apply(this,arguments)}if(NAV.length!==n)return r0.apply(this,arguments);"+
+  "var o=onboardStep,st=ST,a=ST.onboard.at,f=ST.onboard.first,s=ST.sessions;"+set+
+  "try{r0.apply(this,arguments)}finally{onboardStep=o;st.onboard.at=a;st.onboard.first=f;st.sessions=s;"+(after||'')+"}}})()";
+const FR=(at,more,after)=>"NAV=[];ST.draft=null;"+FR_HOLD("onboardStep=function(){return 'start'};ST.onboard.at='"+at+"';"+(more||''),after);
+const FR_APP=(nav,more,after)=>"ST.draft=null;NAV="+nav+";"+FR_HOLD(more||'',after);
+const FR_SCREENS=[
+  ['fr-start',    FR('welcome',"viewSet('start.place','gym');viewSet('start.prog','fb3');viewSet('start.min',75);")],
+  ['fr-start-low',FR('welcome',"viewSet('start.place','gym');viewSet('start.prog','ppl6');viewSet('start.per_ppl6',4);viewSet('start.min',90);")],
+  ['fr-start-home',FR('welcome',"viewSet('start.place','home');","viewSet('start.place','gym');")],
+  ['fr-goal',     FR('goal')],
+  ['fr-days',     FR('days')],
+  ['fr-place',    FR('place')],
+  ['fr-own',      FR('own')],
+  ['fr-import',   FR('import')],
+  ['fr-auth',     FR('auth')],
+  ['fr-tune',     FR('tune')],
+  ['fr-food',     FR('food')],
+  ['fr-foodbody', FR('foodbody')],
+  ['fr-blank',    FR_APP("[{screen:'log'}];LOGY=0","ST.onboard.first=true;ST.sessions=[];ST.draft={id:'fr',date:today(),started:Date.now(),mesoId:null,week:0,dayIdx:0,fb:{},dayName:t('train.emptyTitle',{date:fmtD(today())}),title:{empty:true},entries:[],plan:planSnapshot([]),rest:null,restOwn:true,fin:{}};","ST.draft=null;")],
+  ['fr-done',     FR_APP("[{screen:'fsdone',params:{id:ST.sessions[ST.sessions.length-1].id}}]")],
+  ['fr-done-auth',FR_APP("[{screen:'fsauth',params:{id:ST.sessions[ST.sessions.length-1].id}}]")],
+];
+LANG_SCREENS.push(...FR_SCREENS);
+module.exports={GY_SCREENS,GY_OFF,FR_SCREENS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};

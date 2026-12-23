@@ -142,9 +142,9 @@ const asked=a=>a.value("!!document.querySelector('#scrim #wcq')");
   must(await a.value("wcChoice()")===null,'the seeded state should not have answered the question yet');
   must(await a.value("(function(){const m=ST.mesos.find(x=>x.active);const h=wcHas(m.days[0]);return !h.warm||!h.cool})()"),'the fixture\'s day 1 should lack a warm-up or a cool-down');
 
-  /* The day card says how long and what, before the start. */
-  await a.screen("ST.draft=null;TAB='train';NAV=[];render()",'#wadvrow');
-  is(await a.value("!!document.querySelector('#wadvrow .k-row')"),true,'the day card carries the warm-up row');
+  /* Ivan, 22 Dec: «розминка переноситься всередині тренування, не треба вона тут». */
+  await a.screen("ST.draft=null;TAB='train';NAV=[];render()",'.hero.dc');
+  is(await a.value("!!document.querySelector('#wadvrow')"),false,'the day card says nothing of the warm-up');
 
   /* Asked at the start; "No". */
   await a.value(START); await p.waitForTimeout(200);
@@ -179,13 +179,13 @@ const asked=a=>a.value("!!document.querySelector('#scrim #wcq')");
      paragraphs of advice instead of one line under the target. «Краще взагалі
      вже без опису, ніж так. Ну, от, маленька рекомендація для 5 хвилин.» The
      warm-up block carries one grey line in its target box and no paragraph;
-     the day's full advice is still on the plan's day card. */
+     the day's full advice is a tap away. */
   await a.screen("NAV=[{screen:'log',params:{}}];TAB='train';render()",'section.exblock');
   is(await a.value("(function(){const sec=[].find.call(document.querySelectorAll('section.exblock'),s=>s.querySelector('[data-wcskip]')&&s.querySelector('.extarget .wadvline'))||document.querySelector('section.exblock');"+
     "const tg=sec.querySelector('.extarget');return{paras:sec.querySelectorAll('.wadv p').length,lines:tg?tg.querySelectorAll('.wadvline').length:0,text:tg&&tg.querySelector('.wadvline')?tg.querySelector('.wadvline').textContent:null}})()"),
     {paras:0,lines:1,text:'Легке кардіо й рухи в суглобах, які сьогодні працюють'},
     'the warm-up in the workout showed five paragraphs of advice instead of one line under the target');
-  is(await a.value("(function(){const m=ST.mesos.find(x=>x.active);wadvSheet(m.id,0);const n=document.querySelectorAll('#scrim .wadv p').length;closeSheet();return n>=3})()"),true,'the plan\'s day card still opens the full warm-up advice');
+  is(await a.value("(function(){const m=ST.mesos.find(x=>x.active);wadvSheet(m.id,0);const n=document.querySelectorAll('#scrim .wadv p').length;closeSheet();return n>=3})()"),true,'the full warm-up advice of a plan\'s day still opens');
   await a.value("(function(){ST.draft.entries.forEach(en=>en.sets.forEach(s=>{if(exTrack(exById(en.exId))==='dur'){s.sec=300}else{s.w=s.w||40;s.reps=s.reps||8;s.rir=s.warm?'':2}s.done=true}));save();return 1})()");
   is(await a.value("routineChanges(ST.draft).filter(c=>c.exId==='s_warm_up'||c.exId==='s_cool_down').length"),0,'the blocks are never offered to the plan');
   const planned=await a.value("ST.draft.entries.filter(en=>!en.wc).map(en=>en.sets.filter(s=>!s.warm).length)");

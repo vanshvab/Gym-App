@@ -29,9 +29,9 @@
    current state and does nothing else. A sheet that leads to a screen should
    be here, or the screen's Back cannot return to it. */
 /* (Settings and its sections left this list on 20 Dec: they are screens, ui/screen-profile.js) */
-const SHEET_RETURN=['dataSheet','gymSheet',
-  'planSheet','planFolderSheet','planMoveSheet','peSlot','exMenu','mealMenu','msSheet','actDetail','gxAskSheet',
-  'pfWhenSheet',
+const SHEET_RETURN=['avaTap','dataSheet','gymSheet','gyPickSheet',
+  'planSheet','planFolderSheet','planMoveSheet','peSlot','exMenu','mealMenu','msSheet','actDetail','actAllSheet','gxAskSheet',
+  'pfWhenSheet','wsPlace',    // wsPlace: a workout file that needs a threshold; its screen comes back here
   'caffeineInfo',    // the caffeine list: a drink's pencil opens its entry as a screen, whose Back comes back here
   'histOpen'];      // a finished workout: its Edit is a screen, whose Back comes back here   // the food page's When: its New meal is a screen, whose Back comes back here
 

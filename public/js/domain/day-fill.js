@@ -17,6 +17,13 @@
                   taken when calories are within ±10 % of what is left and
                   protein is at least 90 % of it. At most 2000 sets of foods
                   are tried, always in the same order (S177).
+     the meals    each meal ahead has its share of the calories and protein
+                  left, from the person's own split, and no meal goes 30 %
+                  over it; every main meal carries a protein food, lent by
+                  another main meal when it has none; fruit alone is never a
+                  main meal; fruit and a ready dish are never put above their
+                  usual portion (S220–S222; 22 Dec: a day whose lunch was 75 %
+                  of its calories and whose dinner was fruit).
      a change     the row the person set stays as they set it; if the total
                   leaves the band, the fewest other rows move in 10 g steps
                   within ½–1½ of their usual portion, protein first (S177).
@@ -57,6 +64,16 @@ const DFILL_PER_SLOT=3;         // @source S177 — foods in one meal, at most
 const DFILL_STEP_G=10;          // @source S177 — portions and moves are in 10 g
 const DFILL_PACK_LEFT=0.25;     // @source S178 — what would be left: at most a quarter of the pack
 const DFILL_PACK_PORTION=0.5;   // @source S178 — and at most half the usual portion
+const DFILL_MEAL_OVER=0.3;      // @source S220 — a meal may go this far over its share of what is left
+const DFILL_MEAL_EVEN=0.25;     // @source S220 — a main meal's weight stays this close to the average main meal's
+const DFILL_MEAL_SNACK=0.4;     // @source S220 — a snack with no usual size yet counts as this much of a main meal
+const DFILL_BEFORE=300;         // @source S223 — offered from this many minutes before the day's last meal
+const DFILL_PF_G=15;            // @source S221 — a protein food: its usual portion brings this much protein
+const DFILL_PF_SHARE=0.2;       // @source S221 — and this share of its calories is protein
+const DFILL_P_BASE=0.3;         // @source S221 — with little protein left, a surplus is weighed against this share of the calories left
+const DFILL_LEND=3;             // @source S221 — foods lent to a meal that has none of that kind, at most
+const DFILL_FRUIT_P=0.15;       // @source S222 — a food named after a fruit is one only under this share of protein
+const DFILL_FRUIT_F=0.3;        // @source S222 — and this share of fat (an apple pie, a banana protein bar are not)
 
 /* ---------- small arithmetic ---------- */
 const dfillR=g=>Math.max(DFILL_STEP_G,Math.round(g/DFILL_STEP_G)*DFILL_STEP_G);
@@ -81,8 +98,12 @@ function dfillInBand(t,L){
 /* How far a set is from what is left: a protein shortfall counts twice, then
    calories, then a quarter each for carbohydrate and fat; a small cost per
    food so the simpler of two equal sets wins. */
+/* A surplus of protein is weighed against 30 % of the calories left when less
+   protein than that is left: with the protein nearly eaten, a normal dinner is
+   not a mistake (22 Dec: 5 g left made the plan half a tomato and yogurt). */
+const dfillPBase=L=>Math.max(L.p,DFILL_P_BASE*L.kcal/4,1);
 function dfillPen(t,L,n){
-  const lp=Math.max(L.p,1), dp=(t.p<L.p?2:1)*Math.abs(t.p-L.p)/lp;
+  const lp=t.p<L.p?Math.max(L.p,1):dfillPBase(L), dp=(t.p<L.p?2:1)*Math.abs(t.p-L.p)/lp;
   return dp+Math.abs(t.kcal-L.kcal)/Math.max(L.kcal,1)+
     0.25*(Math.abs(t.c-L.c)/Math.max(Math.abs(L.c),1)+Math.abs(t.f-L.f)/Math.max(Math.abs(L.f),1))+0.01*(n||0);
 }
@@ -96,6 +117,24 @@ function dfillRole(per){
   if(macroOr0(per.kcal)<DFILL_ROLE_VEG&&c>=p&&c>=f)return'veg';
   return'carb';
 }
+
+/* What a food is on a plate, by its picture (domain/food-kind.js) and its numbers. A food given a picture of its own
+   there is added here too: when the orange stopped borrowing the mandarin's, it stopped being a fruit (22 Dec). */
+const DFILL_FRUIT=/^(plum|pomegranate|fig|persimmon|raspberry|currant|gooseberry|cranberry|banana|pineapple|red-apple|tangerine|lemon|grapes|strawberry|cherries|blueberries|pear|peach|watermelon|melon|mango|kiwi-fruit|dried-fruit|dates|raisins|green-apple|orange|lime|grapefruit|pomelo|grapes-green|blackberry|apricot)$/;
+const DFILL_READY=/^(hamburger|pizza|taco|burrito|sandwich|sushi|sushi-rolls|shawarma|kebab|stuffed-flatbread|dumpling|varenyky|pelmeni|holubtsi|deruny|nalysnyky|syrnyky|gratin|curry-rice|pot-of-food|borscht|steaming-bowl|salad-[a-z]+|pancakes|waffle|croissant|pie|doughnut|birthday-cake)$/;
+/* What is also eaten in the morning: a breakfast with foods of its own is lent only these. */
+const DFILL_MORNING=/^(egg|egg-boiled|egg-fried|egg-white|egg-yolk|egg-quail|omelette|mozzarella|ricotta|feta|parmesan|brie|brunost|cheese-slices|kefir|yogurt-cup|cottage-cheese|cheese-wedge|powder-tub|shaker|glass-of-milk|syrnyky)$/;
+/* A ready dish is asked of every rule, not of the picture alone: a chicken burger gets a chicken's picture. */
+function dfillReady(name){
+  const s=foodKindText(name);
+  return FOOD_KIND_RULES.some(function(r){return DFILL_READY.test(r[0])&&r[1].test(s)});
+}
+function dfillPlate(name,per,usual){
+  const kind=foodKind(name), p=4*macroOr0(per&&per.p), f=9*macroOr0(per&&per.f), e=p+4*macroOr0(per&&per.c)+f;
+  return{fruit:DFILL_FRUIT.test(kind)&&e>0&&p/e<DFILL_FRUIT_P&&f/e<DFILL_FRUIT_F,ready:dfillReady(name),morning:DFILL_MORNING.test(kind),
+    prot:e>0&&p/e>=DFILL_PF_SHARE&&macroOr0(per.p)*usual/100>=DFILL_PF_G};
+}
+const dfillMain=id=>id==='b'||id==='l'||id==='d';
 
 /* ---------- what is left today ---------- */
 function dfillRemain(d){
@@ -112,6 +151,13 @@ function dfillSlots(d,now){
     out.push({id:g.id,t:g.t,name:g.name||null});
   });
   return out;
+}
+
+/* Late enough to speak of the rest of the day: from five hours before its last meal, by the person's own
+   meal times (My day), so a morning is never told to finish it. */
+function dfillLate(d,now){
+  const m=foodMeals(d).filter(function(x){return typeof x.t==='number'});
+  return m.length>0&&now>=Math.max.apply(null,m.map(function(x){return x.t}))-DFILL_BEFORE;
 }
 
 /* ---------- "Remove for today" ----------
@@ -155,7 +201,7 @@ function dfillWinSet(v){
 function dfillScan(d){
   const by={}, days={};
   (ST.food.log||[]).forEach(function(e){
-    if(!e||e.date>d||!(+e.g>0)||!e.per||!macroKnown(e.per.kcal))return;
+    if(!e||foodNameless(e)||e.date>d||!(+e.g>0)||!e.per||!macroKnown(e.per.kcal))return;
     days[e.date]=1;
     (by[foodKey(e)]=by[foodKey(e)]||[]).push(e);
   });
@@ -234,7 +280,80 @@ function dfillCands(d,first){
     const ad=Object.keys(a.meals).length;
     if(best&&bn>=DFILL_PAIR_DAYS&&bn>=DFILL_PAIR_SHARE*ad)a.pair=best;
   });
+  out.forEach(function(c){c.is=dfillPlate(c.name,c.per,c.usual)});
   return out;
+}
+
+/* ---------- the share of each meal ----------
+   Which part of what is left each meal ahead should bring: by what the meal
+   usually comes to in the span (the median of the days it was logged), a main
+   meal kept within 25 % of the average main meal so that a week of huge
+   lunches does not plan another. A meal with no usual size yet counts as an
+   average main meal (a snack as 0.4 of one); a meal the person does not eat
+   — a week logged, it on fewer than 30 % of the days, no food of its own —
+   has no share. Returns {id: share}, summing to 1 over the meals planned. */
+function dfillShares(d,slots,cands){
+  const sc=dfillScan(d), W=dfillWindow(d,sc), by={}, msOf={}, w={};
+  Object.keys(sc.by).forEach(function(k){sc.by[k].forEach(function(e){
+    if(e.date<W.from||e.date===d)return;
+    const m=mealOfEntry(e,msOf[e.date]||(msOf[e.date]=foodMeals(e.date)));if(!m)return;
+    const x=by[m]=by[m]||{};x[e.date]=(x[e.date]||0)+macroOr0(e.per.kcal)*e.g/100;
+  })});
+  slots.forEach(function(s){
+    const v=Object.values(by[s.id]||{});
+    if(v.length>=dfillRegN(W.logged)-1e-9)w[s.id]=dfillMedian(v);
+    else if(W.logged>=DFILL_WIN_LOGGED&&!cands.some(function(c){return c.slot===s.id}))w[s.id]=0;
+    else w[s.id]=null;
+  });
+  const known=function(main){return slots.filter(function(s){return w[s.id]>0&&(!main||dfillMain(s.id))}).map(function(s){return w[s.id]})};
+  const mains=known(true), all=known(false);
+  const mean=mains.length?mains.reduce(function(a,b){return a+b},0)/mains.length:all.length?Math.max.apply(null,all):1;
+  let sum=0;
+  slots.forEach(function(s){
+    if(w[s.id]==null)w[s.id]=dfillMain(s.id)?mean:mean*DFILL_MEAL_SNACK;
+    else if(w[s.id]>0&&dfillMain(s.id))w[s.id]=Math.min(mean*(1+DFILL_MEAL_EVEN),Math.max(mean*(1-DFILL_MEAL_EVEN),w[s.id]));
+    sum+=w[s.id];
+  });
+  const out={};
+  slots.forEach(function(s){out[s.id]=sum>0?w[s.id]/sum:1/slots.length});
+  return out;
+}
+/* The protein goes evenly between the main meals ahead, whatever their size;
+   a snack brings its share. */
+function dfillPShares(share){
+  const m=Object.keys(share).filter(function(id){return dfillMain(id)&&share[id]>0}), out=Object.assign({},share);
+  const sum=m.reduce(function(a,id){return a+share[id]},0);
+  m.forEach(function(id){out[id]=sum/m.length});
+  return out;
+}
+/* The most a meal may come to: its share and 30 % on top, but a meal as small
+   as the card's own 250 kcal is never too big. */
+function dfillLimits(share,L){
+  const out={};
+  Object.keys(share).forEach(function(id){out[id]=Math.max(DFILL_MIN_KCAL,(1+DFILL_MEAL_OVER)*share[id]*L.kcal)});
+  return out;
+}
+
+/* ---------- which foods a meal is offered ----------
+   Its own (the meal they are eaten in most), then what other main meals lend
+   it: a protein food when it has none, and, between lunch and dinner, a side
+   when it has none. A breakfast with foods of its own is lent only what is
+   eaten in the morning (eggs, dairy, protein powder). */
+function dfillOffer(cands,id,skip){
+  const own=cands.filter(function(c){return c.slot===id&&!skip[c.k]}).sort(dfillRank)
+    /* a fat that is always cooked into a vegetable is not offered on its own */
+    .filter(function(c){return!(c.role==='fat'&&cands.some(function(a){return a.pair&&a.pair.k===c.k}))});
+  let lent=[];
+  if(dfillMain(id)){
+    const big=x=>x==='l'||x==='d', meal=own.some(function(c){return!c.is.fruit});
+    const side=c=>(c.role==='carb'||c.role==='veg')&&!c.is.fruit&&!c.is.ready&&!c.is.prot;
+    const from=function(ok){return cands.filter(function(c){return c.slot!==id&&!skip[c.k]&&ok(c)})
+      .sort(function(a,b){return(big(b.slot)?1:0)-(big(a.slot)?1:0)||dfillRank(a,b)}).slice(0,DFILL_LEND)};
+    if(!own.some(function(c){return c.is.prot}))
+      lent=from(function(c){return c.is.prot&&(id==='b'&&meal?c.is.morning:dfillMain(c.slot))});
+    if(big(id)&&!own.some(side))lent=lent.concat(from(function(c){return side(c)&&big(c.slot)}));
+  }
+  return{own:own,lent:lent};
 }
 
 /* ---------- the search ---------- */
@@ -252,53 +371,57 @@ function dfillSubsets(list,max){
 /* Rows of a set: one food (and its fat) at a share of its usual portion. */
 function dfillRow(c,slot,m){
   return{k:c.k,name:c.name,per:c.per,code:c.code,nut:c.nut,usual:c.usual,role:c.role,slot:slot,fav:!!c.fav,
-    g:dfillR(c.usual*m),pair:c.pair?{k:c.pair.k,name:c.pair.name,per:c.pair.per,code:c.pair.code,nut:c.pair.nut,usual:c.pair.usual}:null,
+    g:dfillR(c.usual*m),whole:!!(c.is&&(c.is.fruit||c.is.ready)),prot:!!(c.is&&c.is.prot),pair:c.pair?{k:c.pair.k,name:c.pair.name,per:c.pair.per,code:c.pair.code,nut:c.pair.nut,usual:c.pair.usual}:null,
     g2:c.pair?c.pair.usual:0};
 }
-/* The portions of one set of foods: start at the usual one, then twice over
-   each food try ½, 1 and 1½ and keep what comes closest. Sums of numbers
-   while it looks; rows only for the answer. */
+/* The portions a food may take: fruit and a ready dish never above the usual one. */
+const dfillStepsOf=c=>c.is&&(c.is.fruit||c.is.ready)?DFILL_STEPS.filter(function(m){return m<=1}):DFILL_STEPS;
 function dfillUnit(c,m){
   const g=dfillR(c.usual*m), a=dfillOf(c.per,g);
   if(c.pair){const b=dfillOf(c.pair.per,c.pair.usual);a.kcal+=b.kcal;a.p+=b.p;a.c+=b.c;a.f+=b.f}
   return a;
 }
-function dfillFit(items,L){
-  const n=items.length, opt=items.map(function(x){return DFILL_STEPS.map(function(m){return dfillUnit(x.c,m)})});
-  const one=DFILL_STEPS.indexOf(1), at=items.map(function(){return one});
-  const sum=function(){const t={kcal:0,p:0,c:0,f:0};
-    for(let i=0;i<n;i++){const u=opt[i][at[i]];t.kcal+=u.kcal;t.p+=u.p;t.c+=u.c;t.f+=u.f}return t};
-  let tot=sum(), pen=dfillPen(tot,L,n);
+/* The portions of one set of foods: start at the usual one, then twice over
+   each food try its other steps and keep what comes closest. How close: the
+   day (dfillPen), and for each meal how far it is from its share of the
+   calories and of the protein, each counted half. A meal over its limit costs
+   more than anything else, so it is left only when no portion helps.
+   Sums of numbers while it looks; rows only for the answer.
+   G: {L, ids, share, pshare, lim} — the meals this set is judged on. */
+function dfillFit(items,G){
+  const S=G.ids.length, L=G.L, lk=Math.max(L.kcal,1), lp=dfillPBase(L), at=[];
+  const si=items.map(function(x){return G.ids.indexOf(x.slot)});
+  const opt=items.map(function(x,i){const st=dfillStepsOf(x.c);at[i]=st.indexOf(1);return x.c.u||st.map(function(m){return dfillUnit(x.c,m)})});
+  const mk=new Array(S).fill(0), mp=new Array(S).fill(0), tot={kcal:0,p:0,c:0,f:0};
+  const add=function(i,j,q){const u=opt[i][j];mk[si[i]]+=q*u.kcal;mp[si[i]]+=q*u.p;tot.kcal+=q*u.kcal;tot.p+=q*u.p;tot.c+=q*u.c;tot.f+=q*u.f};
+  items.forEach(function(x,i){add(i,at[i],1)});
+  const isOver=s=>mk[s]>G.lim[G.ids[s]]+1e-6;
+  const cost=function(){
+    let x=dfillPen(tot,L,items.length);
+    /* outside the band costs on top, so a set that can be within the target is not left just outside it */
+    if(S>1)x+=3*(Math.max(0,Math.abs(tot.kcal-L.kcal)/lk-DFILL_KCAL_TOL)+(L.p>0?Math.max(0,DFILL_P_MIN-tot.p/L.p):0));
+    for(let s=0;s<S;s++){
+      const id=G.ids[s];
+      if(S>1)x+=0.5*(Math.abs(mk[s]-G.share[id]*L.kcal)/lk+Math.abs(mp[s]-G.pshare[id]*L.p)/lp);
+      if(isOver(s))x+=10*(1+(mk[s]-G.lim[G.ids[s]])/lk);
+    }
+    return x;
+  };
+  let pen=cost();
   for(let pass=0;pass<2;pass++){
     let moved=false;
-    for(let i=0;i<n;i++)for(let j=0;j<DFILL_STEPS.length;j++){
+    for(let i=0;i<items.length;i++)for(let j=0;j<opt[i].length;j++){
       if(j===at[i])continue;
-      const was=at[i]; at[i]=j;
-      const t=sum(), p=dfillPen(t,L,n);
-      if(p<pen-1e-12){pen=p;tot=t;moved=true}else at[i]=was;
+      const was=at[i];add(i,was,-1);add(i,j,1);
+      const p=cost();
+      if(p<pen-1e-12){pen=p;at[i]=j;moved=true}else{add(i,j,-1);add(i,was,1)}
     }
     if(!moved)break;
   }
-  return{rows:null,items:items,at:at.slice(),pen:pen,tot:tot};
+  const meals={};G.ids.forEach(function(id,s){meals[id]={kcal:mk[s],p:mp[s]}});
+  return{rows:null,items:items,at:at,pen:pen,tot:tot,meals:meals,over:G.ids.some(function(id,s){return isOver(s)})};
 }
-const dfillFitRows=fit=>fit.items.map(function(x,i){return dfillRow(x.c,x.slot,DFILL_STEPS[fit.at[i]])});
-/* Every set of foods, fewest first: each meal ahead gets 1..3 of its own
-   candidates. Generated lazily, in the same order every time. */
-function* dfillCombos(per){
-  const S=per.length;
-  for(let size=S;size<=S*DFILL_PER_SLOT;size++){
-    const pick=[];
-    yield* (function* rec(i,left){
-      if(i===S){if(left===0)yield pick.slice();return}
-      const rest=S-i-1;
-      for(const sub of per[i]){
-        const n=sub.length;
-        if(n>left-rest||left-n>rest*DFILL_PER_SLOT)continue;
-        pick.push(sub);yield* rec(i+1,left-n);pick.pop();
-      }
-    })(0,size);
-  }
-}
+const dfillFitRows=fit=>fit.items.map(function(x,i){return dfillRow(x.c,x.slot,dfillStepsOf(x.c)[fit.at[i]])});
 /* The order foods are tried in a meal: favourite first, then the days logged, then the most recent. */
 function dfillRank(a,b){
   return (b.fav?1:0)-(a.fav?1:0)||b.days-a.days||(a.lastD<b.lastD?1:a.lastD>b.lastD?-1:0)||(a.k<b.k?-1:a.k>b.k?1:0);
@@ -306,39 +429,97 @@ function dfillRank(a,b){
 /* The search is the one costly step and a draw asks for it on every render:
    the last answer is kept against everything it was computed from. */
 let DFILL_MEMO=null;
-function dfillSearch(cands,slots,L,skip){
-  const key=JSON.stringify([slots.map(function(s){return s.id+'@'+s.t}),[L.kcal,L.p,L.c,L.f],Object.keys(skip).sort(),
+function dfillSearch(cands,slots,L,skip,share){
+  const key=JSON.stringify([share,slots.map(function(s){return s.id+'@'+s.t}),[L.kcal,L.p,L.c,L.f],Object.keys(skip).sort(),
     cands.map(function(c){return[c.k,c.usual,c.slot,c.days,c.fav,c.lastD,c.role,c.per.kcal,c.per.p,c.per.c,c.per.f,c.pair&&c.pair.k]})]);
   if(DFILL_MEMO&&DFILL_MEMO.key===key)return DFILL_MEMO.val;
-  const val=dfillSearchRun(cands,slots,L,skip);
+  const val=dfillSearchRun(cands,slots,L,skip,share);
   DFILL_MEMO={key:key,val:val};
   return val;
 }
-function dfillSearchRun(cands,slots,L,skip){
-  const per=[], used=[];
-  slots.forEach(function(s){
-    const list=cands.filter(function(c){return c.slot===s.id&&!skip[c.k]})
-      .sort(dfillRank)
-      /* a fat that is always cooked into a vegetable is not offered on its own */
-      .filter(function(c){return!(c.role==='fat'&&cands.some(function(a){return a.pair&&a.pair.k===c.k}))})
-      .slice(0,DFILL_SLOT_MAX)
-      .map(function(c){return skip[c.pair&&c.pair.k]?Object.assign({},c,{pair:null}):c});
-    if(list.length){per.push(dfillSubsets(list,DFILL_PER_SLOT));used.push(s)}
+/* Meal by meal first, then the day. For each meal its sets of 1–3 foods are
+   fitted to its own share and the best few kept — the best set of every protein
+   food first, so that one food wanted by two meals leaves both a second choice;
+   how few is what keeps the day under DFILL_MAX_TRIES. Then every day made of
+   those sets is fitted whole. A food is in the day once.
+   best: in the band, no meal over its limit, no lunch or dinner without
+   protein (a breakfast without it only when nothing better is found).
+   part: the closest day when there is none, never with a meal over its limit. */
+function dfillSearchRun(cands,slots,L,skip,share){
+  const lim=dfillLimits(share,L), pshare=dfillPShares(share), planned=slots.filter(function(s){return share[s.id]>0}), used=[], per=[], needs=[];
+  planned.forEach(function(s){
+    const of=dfillOffer(cands,s.id,skip), own=of.own.slice(0,DFILL_SLOT_MAX), main=dfillMain(s.id), h=share[s.id];
+    if(!own.some(function(c){return c.is.prot})){const p=of.own.find(function(c){return c.is.prot});if(p)own[own.length-1]=p}
+    const list=own.concat(of.lent).map(function(c){const x=Object.assign({},c,skip[c.pair&&c.pair.k]?{pair:null}:null);
+      x.u=dfillStepsOf(x).map(function(m){return dfillUnit(x,m)});return x});   // what each portion comes to, worked out once
+    const G={L:{kcal:h*L.kcal,p:pshare[s.id]*L.p,c:h*L.c,f:h*L.f},ids:[s.id],lim:lim};   // one meal: only its own day
+    if(main)needs.push(s.id);
+    const fits=dfillSubsets(list,DFILL_PER_SLOT)
+      .filter(function(sub){return!main||sub.some(function(c){return!c.is.fruit})})
+      .map(function(sub,i){return{sub:sub,i:i,prot:sub.filter(function(c){return c.is.prot}).map(function(c){return c.k}).join('|'),
+        fit:dfillFit(sub.map(function(c){return{c:c,slot:s.id}}),G)}})
+      .filter(function(x){return!x.fit.over})
+      .sort(function(a,b){return a.fit.pen-b.fit.pen||a.i-b.i});
+    if(!fits.length)return;
+    const seen={}, first=[], rest=[];
+    fits.forEach(function(x){if(seen[x.prot])rest.push(x);else{seen[x.prot]=1;first.push(x)}});
+    used.push(s);per.push(first.concat(rest).map(function(x){return x.sub}));
   });
-  if(!per.length)return{best:null,part:null,tries:0,slots:[]};
+  if(!per.length)return{best:null,part:null,tries:0,slots:[],share:share,lim:lim,needs:needs};
+  const keep=Math.max(1,Math.floor(Math.pow(DFILL_MAX_TRIES,1/per.length)+1e-9));
+  const G={L:L,ids:used.map(function(s){return s.id}),share:share,pshare:pshare,lim:lim};
+  /* a main meal with a share and nothing to put in it: the day cannot be whole */
+  const bare=planned.some(function(s){return dfillMain(s.id)&&used.indexOf(s)<0});
   let best=null, part=null, tries=0;
-  for(const combo of dfillCombos(per)){
-    if(tries>=DFILL_MAX_TRIES)break;
-    tries++;
-    const items=[];
-    combo.forEach(function(sub,i){sub.forEach(function(c){items.push({c:c,slot:used[i].id})})});
-    const fit=dfillFit(items,L);
-    if(dfillInBand(fit.tot,L)){if(!best||fit.pen<best.pen-1e-12)best=fit}
-    else if(fit.tot.kcal<=(1+DFILL_KCAL_TOL)*L.kcal&&(!part||fit.tot.p>part.tot.p+1e-9))part=fit;
-  }
+  (function rec(i,items,has){
+    if(i===per.length){
+      tries++;
+      const fit=dfillFit(items,G);
+      if(fit.over)return;
+      const lack=needs.filter(function(id){return dfillLacks(fit,id,pshare[id]*L.p)}).length;
+      fit.pen+=lack;
+      const short=needs.some(function(id){return !(fit.meals[id]&&fit.meals[id].kcal>0)||(id!=='b'&&dfillLacks(fit,id,pshare[id]*L.p))});   // a breakfast may go without
+      if(!short&&!bare&&dfillInBand(fit.tot,L)){if(!best||fit.pen<best.pen-1e-12)best=fit}
+      /* a partial day is offered from half the protein left: a set that reaches it goes before one that is only closer */
+      else if(fit.tot.kcal<=(1+DFILL_KCAL_TOL)*L.kcal){
+        fit.half=fit.tot.p>=DFILL_PART_P*L.p;
+        if(!part||(fit.half&&!part.half)||(fit.half===part.half&&fit.pen<part.pen-1e-12))part=fit;
+      }
+      return;
+    }
+    /* the first `keep` sets that use nothing an earlier meal took; with none, the meal stays empty and the day is a partial one */
+    let n=0;
+    for(const sub of per[i]){
+      if(n>=keep)break;
+      if(sub.some(function(c){return has[c.k]}))continue;
+      n++;
+      const h=Object.assign({},has);sub.forEach(function(c){h[c.k]=1});
+      rec(i+1,items.concat(sub.map(function(c){return{c:c,slot:used[i].id}})),h);
+    }
+    if(!n)rec(i+1,items,has);
+  })(0,[],{});
   if(best)best.rows=dfillFitRows(best);
   if(part)part.rows=dfillFitRows(part);
-  return{best:best,part:part,tries:tries,slots:used};
+  return{best:best,part:part,tries:tries,slots:used,share:share,lim:lim,needs:needs};
+}
+/* A main meal without protein: no protein food in it, and what the rest brings is under 90 % of its part. */
+const dfillLacks=(fit,id,of)=>!fit.items.some(function(x){return x.slot===id&&x.c.is.prot})&&fit.meals[id]&&fit.meals[id].p<DFILL_P_MIN*of;
+/* What a partial day is missing, and where: the meal furthest under its share
+   of the protein (of the calories, when the protein is there), a meal left
+   empty or a main meal with no protein food first. {slot, by:'p'|'kcal', has, of}. */
+function dfillGap(rows,s,slots,L){
+  const m={}, tot=dfillTot(rows), ps=dfillPShares(s.share);
+  rows.forEach(function(r){const x=dfillRowTot(r), y=m[r.slot]=m[r.slot]||{kcal:0,p:0,prot:false};y.kcal+=x.kcal;y.p+=x.p;y.prot=y.prot||!!r.prot});
+  const lacks=function(id){return id!=='b'&&s.needs.indexOf(id)>=0&&m[id]&&!m[id].prot&&m[id].p<DFILL_P_MIN*ps[id]*L.p};
+  const by=tot.p<DFILL_P_MIN*L.p||s.needs.some(lacks)?'p':'kcal';
+  let best=null;
+  slots.forEach(function(x){
+    if(!(s.share[x.id]>0))return;
+    const of=(by==='p'?ps:s.share)[x.id]*L[by], has=m[x.id]?m[x.id][by]:0;
+    const v=(of-has)+(!m[x.id]&&dfillMain(x.id)?2:lacks(x.id)?1:0)*L[by];
+    if(!best||v>best.v+1e-9)best={slot:x.id,by:by,has:has,of:of,v:v};
+  });
+  return best;
 }
 
 /* ---------- a row the person changed ----------
@@ -348,11 +529,11 @@ function dfillSearchRun(cands,slots,L,skip){
    fat row, the same meal first — to the amount closest to what is left.
    Returns the rows, what moved ({k: grams before}) and whether it fits. */
 function dfillOpts(r){
-  const lo=dfillR(r.usual*DFILL_STEPS[0]), hi=dfillR(r.usual*DFILL_STEPS[DFILL_STEPS.length-1]), out=[];
+  const lo=dfillR(r.usual*DFILL_STEPS[0]), hi=dfillR(r.usual*(r.whole?1:DFILL_STEPS[DFILL_STEPS.length-1])), out=[];
   for(let g=lo;g<=hi;g+=DFILL_STEP_G)if(g!==r.g)out.push(g);
   return out;
 }
-function dfillAdjust(rows,fixed,L,near){
+function dfillAdjust(rows,fixed,L,near,lim){
   rows=rows.map(function(r){return Object.assign({},r)});
   const t0=dfillTot(rows);
   if(dfillInBand(t0,L))return{rows:rows,moved:{},ok:true};
@@ -363,9 +544,16 @@ function dfillAdjust(rows,fixed,L,near){
   const same=function(i){return near?rows[i].slot===near:true};
   const groups=[free.filter(function(i){return want(i)&&same(i)}),free.filter(function(i){return want(i)&&!same(i)}),
     free.filter(function(i){return!want(i)&&same(i)}),free.filter(function(i){return!want(i)&&!same(i)})];
-  const tryRow=function(i,base){
+  /* No row moves up in a meal that this would take over its limit (`lim`). */
+  const inMeal={};rows.forEach(function(r){inMeal[r.slot]=(inMeal[r.slot]||0)+dfillRowTot(r).kcal});
+  const over=function(i,g,extra){
+    if(!lim||!(lim[rows[i].slot]>0)||g<=rows[i].g)return false;
+    return inMeal[rows[i].slot]+(extra||0)+macroOr0(rows[i].per.kcal)*(g-rows[i].g)/100>lim[rows[i].slot]+1e-6;
+  };
+  const tryRow=function(i,base,extra){
     let best=null;
     dfillOpts(rows[i]).forEach(function(g){
+      if(over(i,g,extra))return;
       const d=dfillOf(rows[i].per,g), o=dfillOf(rows[i].per,rows[i].g);
       const t={kcal:base.kcal-o.kcal+d.kcal,p:base.p-o.p+d.p,c:base.c-o.c+d.c,f:base.f-o.f+d.f};
       if(!dfillInBand(t,L))return;
@@ -387,8 +575,8 @@ function dfillAdjust(rows,fixed,L,near){
     dfillOpts(rows[i]).concat([rows[i].g]).forEach(function(gi){
       const di=dfillOf(rows[i].per,gi);
       const base={kcal:t0.kcal-oi.kcal+di.kcal,p:t0.p-oi.p+di.p,c:t0.c-oi.c+di.c,f:t0.f-oi.f+di.f};
-      if(gi===rows[i].g)return;
-      const bj=tryRow(j,base);
+      if(gi===rows[i].g||over(i,gi))return;
+      const bj=tryRow(j,base,rows[i].slot===rows[j].slot?di.kcal-oi.kcal:0);
       if(bj&&(!best||bj.m<best.m-1e-9))best={i:i,gi:gi,j:j,gj:bj.g,m:bj.m};
     });
   }
@@ -450,20 +638,22 @@ function dfillPlan(d,o){
   if(cands.length<DFILL_MIN_FOODS)return null;
   const skips=dfillSkips(d), skip={};
   skips.forEach(function(x){skip[x.k]=1});
-  const s=dfillSearch(cands,slots,L,skip);
+  const s=dfillSearch(cands,slots,L,skip,dfillShares(d,slots,cands));
   if(!s.slots.length)return null;
+  let base=s.best?s.best.rows:null, why=null;
   if(!s.best){
-    const why=skips.length?'skip':s.slots.length===1?'one':'protein';
-    const part=s.part&&L.p>0&&s.part.tot.p>=DFILL_PART_P*L.p?s.part.rows:null;
-    if(!part&&!skips.length)return null;
-    return{state:'off',why:why,rows:part||[],L:L,tot:dfillTot(part||[]),ok:false,skips:skips.length,slots:s.slots,moved:{},mine:{}};
+    why=skips.length?'skip':s.slots.length===1?'one':'protein';
+    base=s.part&&L.p>0&&s.part.tot.p>=DFILL_PART_P*L.p?s.part.rows:null;
+    if(!base&&!skips.length)return null;
+    if(!base)base=[];
   }
-  /* What the person changed: a food replaced, then their grams. */
-  let rows=s.best.rows.map(function(r){return Object.assign({},r)});
+  /* What the person changed: a food replaced, then their grams — in a partial set as well. */
+  let rows=base.map(function(r){return Object.assign({},r)});
   const sw=dfillSwapsOf(d), fixed=Object.assign(dfillFixed(d),o.over||{}), mine={};
   rows=rows.map(function(r){
     const h=sw[r.k]; if(!h)return r;
-    const c=cands.find(function(x){return dfillHash(x.k)===h&&x.slot===r.slot&&!skip[x.k]&&!rows.some(function(y){return y.k===x.k})});
+    const of=dfillOffer(cands,r.slot,skip);
+    const c=of.own.concat(of.lent).find(function(x){return dfillHash(x.k)===h&&!rows.some(function(y){return y.k===x.k})});
     if(!c)return r;
     const n=dfillRow(c,r.slot,1);n.was=r.name;n.wasK=r.k;mine[n.k]=1;return n;
   });
@@ -474,32 +664,36 @@ function dfillPlan(d,o){
   let moved={}, ok=dfillInBand(dfillTot(rows),L);
   if(!ok&&Object.keys(mine).length){
     const mk=o.moving||dfillLast(d), mr=mk?rows.find(function(r){return r.k===mk||dfillHash(r.k)===mk}):null;
-    const a=dfillAdjust(rows,mine,L,mr?mr.slot:null);
+    const a=dfillAdjust(rows,mine,L,mr?mr.slot:null,s.lim);
     rows=a.rows;moved=a.moved;ok=a.ok;
   }
-  return{state:'ok',rows:rows,L:L,tot:dfillTot(rows),ok:ok,skips:skips.length,slots:s.slots,moved:moved,mine:mine,tries:s.tries};
+  /* A partial set the person's own change brought within the target is a whole one. */
+  if(why&&!(ok&&Object.keys(mine).length))
+    return{state:'off',why:why,rows:rows,gap:rows.length?dfillGap(rows,s,slots,L):null,share:s.share,lim:s.lim,L:L,tot:dfillTot(rows),ok:false,skips:skips.length,slots:s.slots,moved:moved,mine:mine};
+  return{state:'ok',rows:rows,share:s.share,lim:s.lim,L:L,tot:dfillTot(rows),ok:ok,skips:skips.length,slots:s.slots,moved:moved,mine:mine,tries:s.tries};
 }
 /* The same plan with one row at other grams, for the live line under the
    wheel: what it changes and what else would move. Writes nothing; the plan
    drawn after Done is the same computation with the grams stored. */
 function dfillPreview(k,g,g2){
-  const plan=dfillPlan(today()); if(!plan||plan.state!=='ok')return null;
+  const plan=dfillPlan(today()); if(!plan||!plan.rows.length)return null;
   const r=plan.rows.find(function(x){return x.k===k}); if(!r)return null;
   const over={};over[k]=g; if(r.pair&&g2!=null)over[r.pair.k]=g2;
-  const p=dfillPlan(today(),{over:over,moving:k}); if(!p||p.state!=='ok')return null;
+  const p=dfillPlan(today(),{over:over,moving:k}); if(!p)return null;
   const r2=p.rows.find(function(x){return x.k===k}), a=dfillRowTot(r), b=dfillRowTot(r2);
   return{plan:p,from:r.g,from2:r.g2,d:{kcal:b.kcal-a.kcal,p:b.p-a.p},before:plan};
 }
 
 /* ---------- "Replace with" ----------
-   Up to 3 foods of the same role eaten in the same meal, not in the set and
+   Up to 3 foods of the same role that the meal is offered, not in the set and
    not put aside, best for the whole set first (at their usual portion). */
 function dfillSwaps(plan,k){
   const r=plan.rows.find(function(x){return x.k===k}); if(!r)return[];
   const skip={};dfillSkips().forEach(function(x){skip[x.k]=1});
   const ahead=dfillSlots(today(),minsNow());
-  return dfillCands(today(),ahead[0]&&ahead[0].id).filter(function(c){
-    return c.slot===r.slot&&c.role===r.role&&c.k!==k&&!skip[c.k]&&!plan.rows.some(function(y){return y.k===c.k})})
+  const of=dfillOffer(dfillCands(today(),ahead[0]&&ahead[0].id),r.slot,skip);
+  return of.own.concat(of.lent).filter(function(c){
+    return c.role===r.role&&c.k!==k&&!plan.rows.some(function(y){return y.k===c.k})})
     .map(function(c){
       const n=dfillRow(c,r.slot,1), rows=plan.rows.map(function(y){return y.k===k?n:y});
       return{c:c,row:n,pen:dfillPen(dfillTot(rows),plan.L,rows.length)};

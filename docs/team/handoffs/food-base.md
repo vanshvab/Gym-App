@@ -1,5 +1,21 @@
 # 🍽 Food base — handoff
 
+## 87 Ukrainian and Norwegian foods in the basic list (22 Dec 2026) — Ivan: «тестуй, покращуй, запускай», «щоб не перероблювати»
+- 34 rows from USDA SR Legacy (salo, kielbasa, varenyky, deruny, sauerkraut, pearl barley…), 1 from USDA FNDDS (cabbage rolls), 52 from Matvaretabellen 2026 (brunost, knekkebrød, lefse, makrell i tomat, fiskekaker, fårikål…). Fixtures: `usda-sr-legacy.txt`, `usda-fndds.txt`, `matvaretabellen.json`, each with its SHA-256.
+- A Matvaretabellen row has its id in the last column (`mvt` on the food) and its whole nutrient profile, so its page asks nobody. CC BY 4.0: the source line on the food's page, Privacy and Terms name Matvaretabellen 2026, Mattilsynet. Never drop these.
+- That table counts carbohydrate without fibre, USDA with it: they are not compared row to row, and the energy check has a formula for each.
+- NOT added, no source has them as they are eaten: borscht (FNDDS's is a 20 kcal vegetable soup), syrnyky, ryazhanka, kvas, holodets, halva, 9 % kyslomolochnyi syr, plain skyr, raspeball, bacalao the dish. Own recipe or barcode for now; do not give them another food's numbers.
+- Search: `FOOD_SEARCH.own` — a word that begins like another word and is its own food («вареники» no longer lists everything «варене»).
+- Tests: `test/food-base.test.js` (every value against its table, 50 queries in three languages), `food-suggest`, `food-icons`, `food-kind`.
+
+## Food pictures redrawn (22 Dec 2026) — approved by Ivan («ну, окей, насправді мені подобається»)
+- Ivan, 22 Dec: «просто його треба трошки покращити: якість, і щоб вони відрізнялися візуально, бо лимон і лайм, там різниці майже немає… Яблуко від помідора майже не відрізняється… Молоко від йогурта».
+- 161 own drawings in the style the set had (61 redrawn, 100 new) in `design/food-icons/`; `node design/food-icons/build.js` writes them into `public/js/data/food-icons.js` (never by hand; a second run changes nothing). 296 ids, all 196 old ones kept; 68 are still Fluent Emoji (MIT).
+- `domain/food-kind.js`: a food that borrowed a neighbour's picture has its own (lime, orange, grapefruit, pomelo, kefir, cappuccino, mozzarella, chicken breast, each nut…); eggplant is no longer an egg, sugar a sweet, broth a leg. Answers are kept in a Map, as the same names are asked on every draw.
+- Weight: 270 → 427 KB raw, 71 → 97 KB gzipped. Parse about 1.5 → 3.5 ms; drawing all 215 basic foods at once about 1.5–2 times the old time (desktop Chrome, a loaded machine; not measured on a phone).
+- Test: `test/food-icons.test.js` (pairs differ in grey too, size, well-formed, no id lost).
+- Weaker ones, if they are ever touched again: feta, sugar and garlic are pale on a white card; flat white / cappuccino, dry pasta, chia, dark chocolate on dark.
+
 ## Search follow-ups: the shop asked what was meant, no wild "did you mean", cheese and milk order, the oatmeal's bowl (21 Dec 2026)
 - Shop search (Open Food Facts): `foodShopQuery(q, list)` in `domain/food.js` gives the query the phone's own search understood — the "did you mean" correction ("chiken" → chicken, "uhtxrf" → гречка, "jdtc" → овес), Ukrainian typed in Latin as the Cyrillic word ("grechka" → гречка, "kuryache file" → куряче філе, "yaytse" → яйце), an English typo kept English ("brocoli" → broccoli); a brand or a food the phone does not know goes as typed ("tine lettmelk", "granola"). `ui/screen-food.js` (foodui zone) calls it in one place, the `live` hook, with the same list "did you mean" reads. USDA is asked with the same corrected query when it is in Latin.
 - "Did you mean" bar raised (S160, `SUG_ONE/SUG_TWO/SUG_READ/SUG_BEGIN`): 1 edit up to 7 letters (was 5), 2 up to 11 (was 8); read on the other keyboard or in the other alphabet a word under 6 letters must match exactly; a mistyped beginning counts from 5 letters, and may be up to the cap longer than typed ("kyling" → kyllingbryst). A reading in the other alphabet costs one more than a typo in the alphabet typed ("брокколі" → «броколі», not "brokkoli"). Nothing now offered for granola, курага, fiskekaker, кутя, борщ, сало, sushi, skyr, ramen (all were offered another food on main). New synonym group «цвітн цветн cauliflower blomkål» (the Russian «цветная капуста» was found only by the 2-edit allowance).

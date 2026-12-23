@@ -57,8 +57,9 @@
    screen. `--prune` takes fixed ones out of the list. `--rebaseline` rewrites
    it whole (only when Ivan agrees). */
 const fs=require('fs'),path=require('path');
-const {boot}=require('./probe.js');
+const {boot,SIGNBACK}=require('./probe.js');
 const DFILL=require('./day-fill-seed.js');
+const {AN_LINT}=require('./food-an-seed.js');
 const BASE=path.join(__dirname,'layout-lint.baseline.json');
 const REPORT=process.argv.includes('--report'), REBASE=process.argv.includes('--rebaseline'), PRUNE=process.argv.includes('--prune');
 
@@ -74,11 +75,13 @@ const LINT_CLOCK='2026-12-05T14:00:00+01:00';
    strip is added here on purpose, never to silence the check. */
 /* .k-segstrip: the segmented switch's own slider (uiSeg, kit.js) — Ivan's decision 11 Dec 21:16: what does not
    fit in a switch scrolls sideways. The exception is this component only; a switch drawn any other way is 'seg'. */
-const HSCROLL='.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow,.recslides,.k-segstrip,.exchips';
+/* .fs-cards, .fs-quiet: the first run's programs and its three quiet ways out (Ivan, 22 Dec: what runs into
+   the edge is better made a slider). */
+const HSCROLL='.gy-car,.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow,.recslides,.k-segstrip,.exchips,.rc-pick,.fs-cards,.fs-quiet,.frstrip';
 /* The layers a screen lives in: nothing inside them may be wider than they are. */
 const LAYERS='#view,main,.scrim,.sheet,.sfscroll,.srch,.srchbody,.chatv,.thread';
 const XCHECKS=['h-scroll','off-x','x-scroll','x-axis','x-wide'];
-const {SHEETS:SWEEP_SHEETS,PK_SEED,PK_DONE,PK_HARD}=require('./sweep.js');
+const {SHEETS:SWEEP_SHEETS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD}=require('./sweep.js');
 /* Sheets: open over a plain screen. A sheet that cannot open on the fixture
    (it needs something the lifter has not got) is skipped, as in the sweeps. */
 /* «Body composition» needs two tape check-ins, a sex and a height, which the lifter fixture has not: RC_SEED
@@ -88,6 +91,17 @@ const {SHEETS:SWEEP_SHEETS,PK_SEED,PK_DONE,PK_HARD}=require('./sweep.js');
 const RC_SEED="if(!window.__rcKeep)window.__rcKeep=JSON.stringify({ms:ST.profile.ms||[],sex:ST.profile.sex,height:ST.profile.height,rem:ST.settings.msRemind});"+
   "ST.profile.sex='m';ST.profile.height=181;ST.profile.ms=[{date:addDays(today(),-14),neck:41,abdomen:86,waist:84},{date:addDays(today(),-50),neck:42,abdomen:87,waist:84}];ST.settings.msRemind=false;";
 const RC_UNDO="if(window.__rcKeep){const k=JSON.parse(window.__rcKeep);ST.profile.ms=k.ms;ST.profile.sex=k.sex;ST.profile.height=k.height;ST.settings.msRemind=k.rem;window.__rcKeep=null}";
+/* The check-in: a tape and photos of late November, Saturday the measuring day; CK_UNDO puts the fixture back. */
+const CK_SEED="if(!window.__ckKeep)window.__ckKeep=JSON.stringify({ms:ST.profile.ms||[],bp:ST.profile.bp||[],bw:ST.profile.bw||[],day:msSet().day});ST.settings.msDay=5;ST.profile.bw=[{date:'2026-12-01',kg:82.9}];";
+const CK_UNDO="if(window.__ckKeep){const k=JSON.parse(window.__ckKeep);ST.profile.ms=k.ms;ST.profile.bp=k.bp;ST.profile.bw=k.bw;ST.settings.msDay=k.day;ST.settings.ckSkipP='';window.__ckKeep=null}";
+/* The week's analysis with a measurement in it: the owner's real week of food (food-week-ivan.json) repeated over
+   four weeks and a weigh-in every other day, on a cut, the arithmetic open; WA_UNDO puts the fixture back. */
+const WA_FOOD=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','food-week-ivan.json'),'utf8'));
+const WA_SEED="if(!window.__waKeep)window.__waKeep=JSON.stringify(ST);(function(){const D="+JSON.stringify(Object.values(WA_FOOD.days))+";"+
+  "ST.profile.sex='m';ST.profile.height=181;ST.food.log=[];ST.profile.bw=[];ST.food.plan=null;ST.food.checkins=[];ST.food.lastCheckIn=null;"+
+  "for(let i=1;i<=30;i++){const x=D[i%D.length];ST.food.log.push({id:'wa'+i,date:addDays(today(),-i),t:720,name:'day',g:100,per:{kcal:x.kcal,p:x.p,c:x.c,f:x.f},meal:'M'});if(i%2===0)ST.profile.bw.push({date:addDays(today(),-i),kg:83+i*0.02})}"+
+  "ST.food.goals="+JSON.stringify(WA_FOOD.goals)+";ST.profile.goal='cut';startPhase({kind:'cut',preset:'rec',start:addDays(today(),-40)})})();";
+const WA_UNDO="if(window.__waKeep){ST=JSON.parse(window.__waKeep);syncBaseReset();window.__waKeep=null}";   // the whole state: a phase started is remembered as a decision too
 const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TAB='train';render();try{"+fn+"("+(args||'')+")}catch(e){}"}))
   .concat([{id:'sheet:recomp info',go:RC_SEED+"NAV=[{screen:'body'}];render();rcInfo()"},
     {id:'sheet:recomp period',go:RC_SEED+"NAV=[{screen:'body'}];render();rcPerSheet()"},
@@ -118,6 +132,8 @@ const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TA
        coach's verdicts of the sheets after it read differently (sheet:coach on the next iPhone) */
     {id:'sheet:joints',go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active),w0=m.weeks;m.weeks=Math.max(m.weeks,mesoWeek(m)+1);beginDay(m,0,mesoWeek(m));ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=s.w||40;s.reps=s.reps||8;s.rir=2;s.done=true})});const k=feedbackMuscles(draftDone());ST.draft.fb={};ST.draft.fb[k[0]]={pump:0,sore:1,src:'logger',load:1};NAV=[{screen:'finish',params:{}}];render();ST.draft.jp={};ST.draft.jp[ST.draft.entries[0].exId]=2;ST.draft.jpj={};ST.draft.jpj[ST.draft.entries[0].exId]='elbow';jpSheet(false);m.weeks=w0"},
     {id:'sheet:next week',go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active),w0=m.weeks;m.weeks=Math.max(m.weeks,mesoWeek(m)+1);beginDay(m,0,mesoWeek(m));ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=s.w||40;s.reps=s.reps||8;s.rir=2;s.done=true})});const k=feedbackMuscles(draftDone());ST.draft.fb={};ST.draft.fb[k[0]]={pump:0,sore:1,src:'logger',load:1};NAV=[];render();FBRES={mesoId:m.id,routine:false,rows:feedbackMuscles(draftDone()).map(function(x,i){return{k:x,sore:i?null:1,pump:i?null:0,load:i?2:1,perf:1,d:i?0:1,why:i?'heavy':'add'}}),offers:[{exId:ST.draft.entries[0].exId,lvl:1,n:2,to:swapCandidates(ST.draft.entries[0].exId,{max:1})[0].id,why:swapCandidates(ST.draft.entries[0].exId,{max:1})[0].why,pick:null,was:null,inj:null}]};fbkResSheet();m.weeks=w0"},
+    /* the pinned Save of a day changed in the gym (Ivan, 22 Dec): what to do with the program */
+    {id:'sheet:save changed day',go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=s.w||40;s.reps=s.reps||8;s.rir=2;s.done=true})});ST.draft.entries.pop();NAV=[{screen:'finish',params:{}}];render();document.getElementById('finsave').click()"},
     {id:'sheet:share workout',go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=s.w||40;s.reps=s.reps||8;s.rir=2;s.done=true})});NAV=[{screen:'finish',params:{}}];render();shareFinSheet()"},
     /* Fill the rest of the day: a row's sheet (Replace with, Remove for today) and How I pick */
     {id:'sheet:fill row',go:DFILL.dfillOnce("dfillRowSheet(dfillPlan(today()).rows[0].k)")+";render()"},
@@ -128,10 +144,10 @@ const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TA
 const SCREENS=[
   {id:'tab-train', go:"NAV=[];TAB='train'"},
   {id:'tab-food',  go:"NAV=[];TAB='food'"},
-  /* Diary › By hour with the meal windows on: the strip of meals with the colour key first (Ivan, 21 Dec, variant B).
-     On for this one drawing only (the wrapped render puts the switch back), and only the strip is measured: the
+  /* Diary › By hour with the meal windows on: the colour key beside the switch.
+     On for this one drawing only (the wrapped render puts the switch back), and only the key is measured: the
      rest of the food tab stays the 'tab-food' entry's */
-  {id:'food-windows', root:'.fmstrip', go:"NAV=[];TAB='food';ST.food.view='hours';(function(){var s=mwEdit(),o=s.on,r0=render;s.on=true;render=function(){render=r0;r0.apply(this,arguments);s.on=o}})()"},
+  {id:'food-windows', root:'.fdkey', go:"NAV=[];TAB='food';ST.food.view='hours';(function(){var s=mwEdit(),o=s.on,r0=render;s.on=true;render=function(){render=r0;r0.apply(this,arguments);s.on=o}})()"},
   /* the day's caffeine line under the water card (Ivan, 15 Dec): one espresso at 16:10 is in the state for this
      one drawing only — the wrapped render takes it out again once the screen is drawn — and only the line is
      measured, so the rest of the food tab stays the 'tab-food' entry's */
@@ -139,12 +155,15 @@ const SCREENS=[
   /* Fill the rest of the day (Ivan, 21 Dec, v3; ui/day-fill.js): three weeks of the base foods are in the state for
      one drawing only (test/day-fill-seed.js), and only the card is measured — the card, its wheel open, Finish the pack */
   {id:'food-fill', root:'#dfcard', go:DFILL.dfillOnce()},
+  {id:'food-diary-full', root:'#daystrip', go:DFILL.dfillDiary()},
   {id:'food-fill-wheel', root:'#dfcard', go:DFILL.dfillOnce("dfillWheel(dfillPlan(today()).rows[0].k)")},
   {id:'food-fill-pack', root:'#dfcard', go:DFILL.dfillOnce('',DFILL.DFILL_PACK)},
   /* Food → Strategy → Phase: the When card (13 Dec, Ivan's screenshot: half columns, the wheel squeezed). */
   {id:'phase',     go:"NAV=[];phaseSheet()", input:'#ph_bf'},
   {id:'tab-prog',  go:"NAV=[];TAB='prog'"},
   {id:'tab-me',    go:"NAV=[];TAB='me'"},
+  ...require('./sweep.js').GY_SCREENS.map(([id,go])=>({id,go})),
+  {id:'gyms off',  go:require('./sweep.js').GY_OFF+"TAB='train';NAV=[{screen:'gyms'}]"},
   {id:'exList',    go:"NAV=[{screen:'exList'}]"},
   {id:'ex',        go:"NAV=[{screen:'ex',params:{id:'s_bench_press'}}]"},
   {id:'exTech',    go:"NAV=[{screen:'ex',params:{id:'s_bench_press'}}];render();exTabSet('tech')"},
@@ -155,8 +174,13 @@ const SCREENS=[
   {id:'suppOwn',   go:"NAV=[];suppOwn()", input:'#so_n'},
   /* the caffeine card's More (Ivan, 20 Dec): every source in short groups and an own amount in mg */
   {id:'cafmore',   go:"NAV=[{screen:'cafmore'}]", input:'#caf_mg'},
+  /* a drink of one's own (Ivan, 22 Dec): the dish builder in millilitres, with two parts and what one glass has */
+  {id:'drink',     go:"NAV=[];TAB='food';openDrink();RC.name='Bumblebee';RC.items=[rcItem(drinkFoods()[0],30),rcItem(FOOD_BASE.find(x=>x.base==='orange-j'),210)]", input:'#rc_n'},
   {id:'pick',      go:"NAV=[];pickExercise(function(){})", root:'.srch', input:'#sq'},
-  {id:'foodSearch',go:"NAV=[];addFoodSheet()", root:'.srch', input:'#sq'},
+  {id:'foodSearch',go:"BZSEL=[];NAV=[];addFoodSheet()", root:'.srch', input:'#sq'},
+  /* the same screen with basic foods picked: the tray under the list */
+  /* the pick moves the list up on an iPhone SE; surfaces are measured from the top, as on every other screen */
+  {id:'foodBasics',go:"BZSEL=[];NAV=[];addFoodSheet();bzOpen('drinks');bzTap('d:espresso');bzTap('b:egg-boil');$('#sres').scrollTop=0", root:'.srch', input:'#sq'},
   {id:'portion',   go:"NAV=[];openPortion({name:'Tine · Lettmelk 0,5% fett',src:'off',per:{kcal:37,p:3.6,f:0.5,c:4.7},nut:{}})"},   // the amount is on the app's own number pad: no system keyboard to raise
   /* A food with its full nutrient breakdown (a recorded, real Open Food Facts
      reply): the long rows of numbers are where the page used to slide sideways. */
@@ -186,7 +210,10 @@ const SCREENS=[
   {id:'dayDays',   go:"NAV=[{screen:'day'},{screen:'dayDays'}]"},
   /* the water card's gear: its entries, the week, the goal and the two amounts (14 Dec) */
   {id:'water',     go:"TAB='food';setWaterOn(true);if(!waterEntries(today()).length){waterAdd(250);waterAdd(500)}NAV=[{screen:'water'}]", input:'#w_goal'},
-  {id:'bpCmp',     go:"ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];NAV=[{screen:'body'},{screen:'bpCmp'}]"},
+  /* the check-in (Ivan, 22 Dec): what is due, one done and one put off, and the end of it */
+  {id:'checkin',   go:CK_SEED+"ST.profile.ms=[{date:'2026-11-28',waist:85}];ST.profile.bp=[{date:'2026-11-28',poses:['front']}];NAV=[{screen:'checkin'}]", input:'#ck_w'},
+  {id:'checkinDone',go:CK_SEED+"ST.settings.ckSkipP=today();ST.profile.bw=[{date:today(),kg:82.3}];ST.profile.ms=[{date:today(),waist:85,neck:38}];NAV=[{screen:'checkin',params:{done:1}}]"},
+  {id:'bpCmp',     go:CK_UNDO+"ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];NAV=[{screen:'body'},{screen:'bpCmp'}]"},
   {id:'bpCmpSlide', go:"ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];ST.settings.bpMode='slide';NAV=[{screen:'body'},{screen:'bpCmp'}]"},
   {id:'bfAiOff',   go:"ST.profile.sex='m';ST.profile.born=1995;ST.settings.bfAiOn=false;NAV=[{screen:'body'},{screen:'bfAi'}]"},
   {id:'bfAiOn',    go:"ST.profile.sex='m';ST.profile.born=1995;ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];ST.profile.bfAi=[{id:'a1',date:'2026-11-29',pose:'front',prev:'2026-11-01',lo:13,hi:17,conf:'medium',comparable:true,trend:'leaner',notes:[],at:1},{id:'a2',date:'2026-11-01',pose:'front',prev:null,lo:15,hi:19,conf:'low',comparable:null,trend:null,notes:[],at:1}];ST.settings.bfAiOn=true;NAV=[{screen:'body'},{screen:'bfAi'}]"},
@@ -197,9 +224,16 @@ const SCREENS=[
   /* Edit a finished workout (audit TRK-6): fields, set rows, the Save bar. */
   {id:'sessEdit',  go:"NAV=[{screen:'history'},{screen:'sessEdit',params:{id:ST.sessions[0].id}}]", input:'#se_w_0_0'},
   {id:'learn',     go:"NAV=[{screen:'learn'}]"},
-  {id:'strategy',  go:"NAV=[{screen:'strategy'}]"},
+  /* the week's analysis (Ivan, 22 Dec): too little data, the whole of it, and its card on Strategy */
+  {id:'weekAnFew', go:"TAB='food';NAV=[{screen:'strategy'},{screen:'weekAn'}]"},
+  {id:'weekAn',    go:WA_SEED+"TAB='food';NAV=[{screen:'strategy'},{screen:'weekAn',params:{why:true}}]"},
+  {id:'strategyWeek', root:'#st_week', go:WA_SEED+"NAV=[{screen:'strategy'}]"},
+  {id:'strategy',  go:WA_UNDO+"NAV=[{screen:'strategy'}]"},
+  ...AN_LINT,   // Food › Analytics: the strip, and what each tile opens (Ivan, 22 Dec; ui/screen-food-an.js)
   {id:'weekly',    go:"NAV=[{screen:'weekly'}]"},
   {id:'weeklyArchive',go:"NAV=[{screen:'weeklyArchive'}]"},
+  /* the monthly recap (Ivan, 22 Dec): each screen of the story, its numbers, past months, the picture's editor */
+  ...require('./recap-seed.js').SCREENS,
   {id:'mesoEdit',  go:"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}]"},
   {id:'mesoNew',   go:"NAV=[];openBuilder()"},
   {id:'lib',       go:"NAV=[{screen:'lib'}]"},
@@ -210,6 +244,8 @@ const SCREENS=[
   {id:'finish fb', root:'#fbk', go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);m.weeks=Math.max(m.weeks,mesoWeek(m)+1);beginDay(m,0,mesoWeek(m));ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=s.w||40;s.reps=s.reps||8;s.rir=2;s.done=true})});const k=feedbackMuscles(draftDone());ST.draft.fb={};ST.draft.fb[k[0]]={pump:0,sore:1,src:'logger',load:1};NAV=[{screen:'finish',params:{}}]"},
   {id:'finish fb skipped', root:'#fbk', go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);m.weeks=Math.max(m.weeks,mesoWeek(m)+1);beginDay(m,0,mesoWeek(m));ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=s.w||40;s.reps=s.reps||8;s.rir=2;s.done=true})});const k=feedbackMuscles(draftDone());ST.draft.fb={};ST.draft.fb[k[0]]={pump:0,sore:1,src:'logger',load:1};(ST.draft.fin=ST.draft.fin||{}).fbSkip=true;NAV=[{screen:'finish',params:{}}]"},
   /* Peak for a record (Ivan, 21 Dec), before 'log', which opens a day in place of the test's */
+  {id:'planPrio',  go:"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}},{screen:'planPrio',params:{id:ST.mesos.find(m=>m.active).id}}]"},
+  {id:'planPrioOn',go:PRIO_SEED+"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}},{screen:'planPrio',params:{id:ST.mesos.find(m=>m.active).id}}]"},
   {id:'peak',      go:"ST.draft=null;NAV=[{screen:'peak'}]"},
   {id:'peakPlan',  go:PK_SEED(10)+"NAV=[{screen:'peak'},{screen:'peakPlan'}]"},
   {id:'peakTestHard',go:PK_HARD+"NAV=[{screen:'peakWeek'},{screen:'peakTest'}]"},
@@ -246,14 +282,19 @@ const SCREENS=[
   {id:'search-city', go:"NAV=[{screen:'search',params:{id:'locCity',cc:'NO'}}]"},
   {id:'search-country', go:"NAV=[{screen:'search',params:{id:'locCountry'}}]"}
 ].concat(
+  /* the first run (test/sweep.js); its two screens that take typing are measured with the keyboard up too */
+  require('./sweep.js').FR_SCREENS.map(([id,go])=>Object.assign({id,go},{'fr-foodbody':{input:'#view input[inputmode]'},'fr-auth':{input:'#view input[type=email]'}}[id])),
   /* the new design (beta): its tabs, modes and screens, last — they leave the setting on (test/sweep.js) */
-  require('./sweep.js').ND_SCREENS.map(([id,go])=>({id,go})));
+  require('./sweep.js').ND_SCREENS.map(([id,go,root])=>({id,go,root})));
 /* The Feed signed in (Ivan, 15 Dec «Ці ок»): post cards with long names, a long title, records and the
    programme; the Find athletes strip; the Find athletes screen; the one-time «Хто бачить твої тренування».
-   Signed in only for the drawing: the session is dropped on the next tick, so no screen drawn after these
-   (another language, theme or iPhone) is drawn signed in. Nothing is fetched: the answers are in place. */
+   Signed in for as long as the screen stands: whoever walks these runs CREW_OFF before it draws the next one, so
+   no screen drawn after them (another language, theme or iPhone) is drawn signed in. It used to be dropped on the
+   next tick, while the screen was read 260 ms later: any answer that arrived in between redrew the owner's panel
+   signed out, and its rows were gone (`adm-sync|button|#u#`, 22 Dec). The answers a screen needs are in place. */
 const CREW_SIGN="CL().token='t';CL().user={handle:'ivan',name:'Ivan'};ST.settings.feedVis={v:'all',at:1};VISASKED=true;VISSENT=true;"+
-  "setTimeout(function(){CL().token=null;CL().user=null},0);";
+  "window.__crew=true;";
+const CREW_OFF="if(window.__crew){window.__crew=false;"+SIGNBACK+"}";   // back to the seeded account: nobody signed out sees any of these screens (22 Dec)
 const CREW_DATA="var __id=function(n){return(CAT.find(function(e){return e.name===n})||{}).id};FIND.busy=false;"+
   "FIND.data={know:[{handle:'taras.m',name:'Taras Melnyk',why:{k:'mutual',n:3},rel:'none'},{handle:'oleksandra.bondarenko_lift',name:'Oleksandra Bondarenko-Hrytsenko',why:{k:'via',name:'Masha Kovalenko-Sydorenko'},rel:'accepted'}],"+
   "active:[{handle:'dmytro',name:'Dmytro Savchenko',why:{k:'active',n:5},rel:'none'},{handle:'iryna.fit',name:'Iryna Shevchuk',why:{k:'active',n:4},rel:'pending'}],near:[]};"+
@@ -262,12 +303,20 @@ const CREW_DATA="var __id=function(n){return(CAT.find(function(e){return e.name=
   "exercises:[{id:__id('Bench Press'),name:'Bench Press',sets:4},{id:__id('Romanian Deadlift'),name:'Romanian Deadlift',sets:3},{name:'Single Arm Dumbbell Row With A Very Long Name',sets:2}]},"+
   "{id:'w2',handle:'ivan',name:'Ivan',mine:true,date:addDays(today(),-1),at:Date.now()-26*3600e3,title:'Push day',duration_min:58,sets:16,volume_kg:6150,stim:null,likes:0,comments:0,ex_n:1,exercises:[{name:'Pull Up',sets:4}]}]}};"+
   "CREWBUSY={};crewSet('feed');CHAT=null;";
+/* More with friends (ui/more-friends.js; Ivan, 22 Dec): long names, a long title, two requests waiting; and with none */
+const MOREFR="FRM={tok:'t',at:Date.now(),busy:false};";
+const MOREFR_DATA=MOREFR+"PULSE={requests:2,unread:0,invites:0,last:null};CREWDATA={friends:{friends:["+
+  "{handle:'oleksandra.bondarenko_lift',name:'Oleksandra Bondarenko-Hrytsenko',status:'accepted'},{handle:'masha',name:'Masha Kovalenko-Sydorenko',status:'accepted'},{handle:'dmytro',name:'Dmytro',status:'accepted'},"+
+  "{handle:'iryna.fit',name:'Iryna',status:'accepted'},{handle:'taras.m',name:'Taras',status:'accepted'},{handle:'lev',name:'Lev',status:'accepted'},"+
+  "{handle:'konstantyn',name:'Kostiantyn Dobrovolskyi-Zahorodnii',status:'pending',incoming:true},{handle:'olha',name:'Olha',status:'pending',incoming:true}]},"+
+  "feed:{feed:[{id:'w1',handle:'oleksandra.bondarenko_lift',name:'Oleksandra Bondarenko-Hrytsenko',friend:true,date:addDays(today(),-1),at:Date.now()-26*3600e3,title:'D3 · Upper Light · W1 · Shoulders and arms finisher',duration_min:104,sets:26}]}};";
 const POST_DATA="POST={id:'w1',comms:[{id:'c1',handle:'masha.kovalenko_sydorenko',name:'Masha Kovalenko-Sydorenko',body:'Plus ten on pull-ups for eight reps, a very long sentence to wrap across lines.',at:Date.now()-3600e3},{id:'c2',handle:'ivan',name:'Ivan',body:'104',at:Date.now()-60e3,mine:true}],"+
   "data:{id:'w1',handle:'oleksandra.bondarenko_lift',name:'Oleksandra Bondarenko-Hrytsenko',friend:false,chat:'pending',date:today(),at:Date.now()-2*3600e3,"+
   "title:'D3 · Upper Light · W1 · Shoulders and arms finisher',meso:'Hybrid Upper/Lower Split · 2',week:1,duration_min:104,sets:26,volume_kg:7104,stim:67,prs:2,likes:3,liked:true,comments:2,ex_n:2,"+
   "likers:[{handle:'masha',name:'Masha Kovalenko-Sydorenko'},{handle:'andriy',name:'Andriy'},{handle:'olena',name:'Olena'}],"+
   "exercises:[{id:__id('Bench Press'),name:'Bench Press',sets:4,rows:[{w:14,r:12,k:'w',pr:0},{w:28.5,r:10,k:'',pr:1},{w:28,r:9,k:'',pr:0},{w:20,r:8,k:'d',pr:0},{w:28,r:7,k:'f',pr:0}]},"+
   "{id:__id('Pull Up'),name:'Pull Up',sets:3,bw:1,rows:[{w:10,r:8,k:'',pr:0},{w:0,r:7,k:'',pr:0},{w:10,r:6,k:'f',pr:0}]},{name:'Single Arm Dumbbell Row With A Very Long Name',sets:2}]}};";
+const POST_SAF="SAF={handle:'oleksandra.bondarenko_lift',name:'Oleksandra Bondarenko-Hrytsenko',kind:'workout',id:'w1'};";
 /* Friend competitions (Ivan, 20 Dec): long names, ties, a friend with no number, a friend with a shared plan and
    one measured against the usual week; Compare with a long name and a lift only one side has. Answers in place. */
 const COMPETE_DATA="(function(){var T=today(),ws=weekStart(T),B='s_bench_press',S='s_back_squat',R='s_barbell_row';"+
@@ -300,12 +349,22 @@ const ADM_SCREENS=[
   {id:'adm-garmin',   go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'garmin'}}]"},
   {id:'adm-sync',     go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'sync'}}]"},
   {id:'adm-push',     go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'push'}}]"},
-  {id:'adm-row',      go:ADM_SIGN+"NAV=[{screen:'settings'},{screen:'setId'}]"},
+  {id:'more-friends', go:CREW_SIGN+MOREFR_DATA+"NAV=[];TAB='me'"},
+  {id:'more-nofriends',go:CREW_SIGN+MOREFR+"PULSE={requests:0,unread:0,invites:0,last:null};CREWDATA={friends:{friends:[]},feed:{feed:[]}};NAV=[];TAB='me'"},
+  {id:'adm-row',      go:ADM_SIGN+"NAV=[];TAB='me'"},
   /* a session past 12 hours: the code to his own address, and the screen it is typed on (Ivan, 21 Dec) */
   {id:'adm-stale',    go:ADM_SIGN+"ADMC.overview={at:Date.now()+36e5,err:'stale'};NAV=[{screen:'admin'}]"},
   {id:'adm-code',     go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminCode'}]", input:'#adm_code'},
 ];
+/* The sign-in screen (Ivan, 22 Dec): signed out for as long as it stands, CREW_OFF signs the lifter back in. The email step with
+   the tallest and the widest picture, the code step, and an error on each. */
+const SIGN_OUT=(pic,code,msg)=>"window.__crew=true;CL().token=null;CL().user=null;CL().email="+JSON.stringify(code?'marta.kovalenko@example.com':'')+";CL().codeAt="+(code?'Date.now()':'0')+
+  ";SIGN_PIC="+JSON.stringify(pic)+";SIGN_MSG="+(msg||"''")+";NAV=[]";
 const CREW_SCREENS=[
+  {id:'signin', go:SIGN_OUT('rheli')},
+  {id:'signin-wide', go:SIGN_OUT('huskies',false,"t('signin.noMail')")},
+  {id:'signin-code', go:SIGN_OUT('crab',true)},
+  {id:'signin-code-error', go:SIGN_OUT('elephant2',true,"t('signin.noCode')")},
   /* Settings › Access and privacy signed in: the whole list, AI with the master on and off, the details with the most text */
   {id:'acc-list',    go:ACC_SIGN+"NAV=[{screen:'settings'},{screen:'access'}]"},
   {id:'acc-ai',      go:ACC_SIGN+"NAV=[{screen:'settings'},{screen:'access'},{screen:'accAi'}]"},
@@ -318,6 +377,8 @@ const CREW_SCREENS=[
   {id:'crew-feed', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}]", root:'.feed'},
   {id:'athletes',  go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}},{screen:'athletes'}]"},
   /* the post screen (Ivan, 15 Dec: «Екран 1, як у Hevy»): long names, every set kind, a record, a weighted body-weight lift, comments */
+  /* the profile of someone followed, opened from their post (Ivan, 22 Dec) */
+  {id:'friend followed', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}},{screen:'friend',params:{handle:'oleksandra.bondarenko_lift',name:'Oleksandra Bondarenko-Hrytsenko',follow:true,chat:'ask'}}]"},
   {id:'post', go:CREW_SIGN+CREW_DATA+POST_DATA+"NAV=[{screen:'crew',params:{}},{screen:'post',params:{id:'w1'}}]"},
   /* friend competitions (ui/screen-compete.js): the plan board with the consent card, the whole list open, growth, Compare */
   {id:'compete', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare=null;viewSet('compete.tab','plan');viewSet('compete.all','0');viewSet('compete.seen',addDays(weekStart(today()),-7));NAV=[{screen:'crew',params:{}},{screen:'compete'}]"},
@@ -328,6 +389,15 @@ const CREW_SCREENS=[
   /* Share your week (Ivan, 21 Dec): the card editor over the week result, every item on */
   {id:'compete-share', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare={v:'yes',at:1};viewSet('compete.tab','plan');viewSet('compete.seen','open');viewSet('share.cp.off','');NAV=[{screen:'crew',params:{}},{screen:'compete'},{screen:'cpShare',params:{w:addDays(weekStart(today()),-7)}}]"}].concat(ADM_SCREENS);
 const CREW_SHEETS=[
+  /* the "⋯" of a post (Ivan, 22 Dec: no block on a post) and its steps; then the "⋯" of a friend's profile and of someone
+     only followed, where Block, Unfriend and Unfollow are */
+  {id:'sheet:post menu', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}];render();"+POST_SAF+"safDraw()"},
+  {id:'sheet:post why', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}];render();"+POST_SAF+"safWhySeen()"},
+  {id:'sheet:post reasons', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}];render();"+POST_SAF+"safReasons()"},
+  {id:'sheet:post thanks', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}];render();"+POST_SAF+"safPostThanks('selfharm')"},
+  {id:'sheet:friend menu', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}];render();safMore({handle:'oleksandra.bondarenko_lift',name:'Oleksandra',kind:'user',friend:true})"},
+  {id:'sheet:friend card menu', go:CREW_SIGN+MOREFR_DATA+"NAV=[];TAB='me';render();frMore('oleksandra.bondarenko_lift')"},
+  {id:'sheet:followed menu', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}];render();safMore({handle:'oleksandra.bondarenko_lift',name:'Oleksandra',kind:'user',follow:true})"},
   {id:'sheet:plan share', go:CREW_SIGN+"NAV=[];render();cpShareSheet()"},
   {id:'sheet:vis first', go:CREW_SIGN.replace("ST.settings.feedVis={v:'all',at:1};","ST.settings.feedVis=null;")+"NAV=[];render();VISPICK='all';visSheet(true)"},
   /* under 18 (Ivan, 15 Dec, «Це ок»): the extra switch; the birth year goes back on the next tick */
@@ -371,7 +441,10 @@ function LINT(o){
     const r=e.getBoundingClientRect(), c=cs(e);
     if((r.right>W+1.5||r.left<-1.5)&&!clipX(e))out.push({c:'off-x',s:sel(e),d:Math.round(r.left)+'..'+Math.round(r.right)+' of '+W});
     const own=[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());
-    if(own&&c.overflowX==='visible'&&e.clientWidth>0&&e.scrollWidth>e.clientWidth+1&&c.textOverflow!=='ellipsis')
+    /* A drawing's name set in two lines (tspans, each at its own x) has no box: Chromium's scrollWidth is then both
+       lines laid end to end ("Біцепсстегна", 93 px, where the wider line is 47). off-x still judges where it stands. */
+    const lines=e.localName==='text'&&!!e.querySelector('tspan[x]');
+    if(own&&!lines&&c.overflowX==='visible'&&e.clientWidth>0&&e.scrollWidth>e.clientWidth+1&&c.textOverflow!=='ellipsis')
       out.push({c:'spill',s:sel(e),d:e.scrollWidth+'>'+e.clientWidth});
     if(e.matches('button,a[href],input:not([type=hidden]),select,textarea,[role=button],[onclick]')&&!e.disabled){
       const need=e.closest('.setrow,.sets')?39.5:43.5, m=Math.min(r.width,r.height);
@@ -500,11 +573,14 @@ function LINT(o){
     if(hit)out.push({c:'info-over-text',s:sel(g.parentElement),d:JSON.stringify(hit)});
   });
   /* The end of the page must clear the tab bar. */
+  /* What stands inside a drawing that clips is measured by the drawing: Chrome gives a nested <svg> the box of all it
+     holds, cut away or not, so a figure ending at 244 counted as reaching 678 (22 Dec). */
+  const clipped=e=>{for(let s=e.ownerSVGElement;s;s=s.ownerSVGElement)if(!s.ownerSVGElement)return cs(s).overflow!=='visible';return false};
   const tb=document.getElementById('tabbar');
   if(!o.root&&tb&&vis(tb)){
     window.scrollTo(0,document.documentElement.scrollHeight);
     const top=tb.getBoundingClientRect().top;
-    let low=null;[...root.querySelectorAll('*')].filter(e=>vis(e)&&cs(e).position!=='fixed'&&!e.closest('.k-bar')).forEach(e=>{const b=e.getBoundingClientRect().bottom;if(!low||b>low.b)low={b,e}});
+    let low=null;[...root.querySelectorAll('*')].filter(e=>vis(e)&&cs(e).position!=='fixed'&&!e.closest('.k-bar')&&!clipped(e)).forEach(e=>{const b=e.getBoundingClientRect().bottom;if(!low||b>low.b)low={b,e}});
     if(low&&low.b>top+1)out.push({c:'under-nav',s:sel(low.e),d:Math.round(low.b)+'>'+Math.round(top)});
     window.scrollTo(0,0);
   }
@@ -565,13 +641,14 @@ async function main(part){
       for(const kb of kbs){
         try{
           await pg.evaluate(function(a){
+            eval(a.off);
             if(typeof closeSearch==='function'&&typeof SEARCH_ID!=='undefined'&&SEARCH_ID)try{closeSearch()}catch(e){}
             if(SHEET)closeSheet(); document.documentElement.classList.remove('kb');
             ST.settings.lang=a.lang; ST.settings.newDesign=false;
             /* the new design's screens draw body maps too; their numbers must not shift the next pass's ids */
             window.__bodyn=a.nd?BODYN:null;
             eval(a.go); if(!a.sheet)render();
-          },{lang,go:S.go,sheet,nd:S.id.indexOf('nd-')===0});
+          },{lang,go:S.go,sheet,off:CREW_OFF,nd:S.id.indexOf('nd-')===0});
           if(sheet){
             if(!(await pg.$('#scrim .sheet')))continue;          // cannot open on the fixture
             /* A sheet that takes typing is also checked with the keyboard up. */
@@ -621,9 +698,26 @@ async function main(part){
   await t('every screen in the lint opened without breaking',async()=>{
     const b=keys.filter(k=>k.split('|')[1]==='broken');if(b.length)throw new Error(b.join('; '));
   });
+  /* The body figure at the end of a page: with the page's own room it stands clear of the tab bar though the pictures
+     cut inside it reach under it; without that room it ends under the bar and is caught. */
+  if(part!=='sheets')await t('a body figure that does end under the tab bar is still caught, one that ends above it is not',async()=>{
+    await pg.setViewportSize({width:375,height:667});
+    const at=low=>pg.evaluate(async a=>{
+      NAV=[{screen:'ex',params:{id:'s_bench_press'}}];render();exTabSet('tech');
+      const v=document.getElementById('view'), f=document.querySelector('.bmfig'), sp=document.createElement('div');
+      for(let i=0;i<100&&f.querySelector('.bplstill');i++)await new Promise(r=>setTimeout(r,100));
+      sp.style.height='800px';v.innerHTML='';v.append(sp,f);if(a.low)document.body.style.paddingBottom=document.querySelector('main').style.paddingBottom='0px';
+      window.scrollTo(0,1e6);const top=document.getElementById('tabbar').getBoundingClientRect().top, end=e=>e.getBoundingClientRect().bottom;
+      const out={ends:end(f)>top+1,cut:Math.max(...[...f.querySelectorAll('svg svg')].map(end))>top+1};
+      out.said=(0,eval)('('+a.fn+')')({hscroll:'x-none',layers:'x-none',only:['under-nav']}).map(x=>x.s);
+      document.body.style.paddingBottom=document.querySelector('main').style.paddingBottom='';return out},{low,fn:LINT.toString()});
+    const fine=await at(false), low=await at(true), all=JSON.stringify({fine,low});
+    if(fine.ends||!fine.cut||!low.ends)throw new Error('ASSUMPTION BROKEN: '+all);
+    if(fine.said.length||low.said.length!==1||!/bmfig|bplmap/.test(low.said[0]))throw new Error(all);
+  });
   if(P.errors.length){console.log('FAIL page errors: '+P.errors.slice(0,3).join(' | '));fail++}
   await P.close();
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 }
-module.exports={main,SCREENS,SHEETS,CREW_SCREENS,CREW_SHEETS,LINT_CLOCK,LINT};
+module.exports={main,SCREENS,SHEETS,CREW_SCREENS,CREW_SHEETS,CREW_OFF,LINT_CLOCK,LINT};
 if(require.main===module)main(process.argv.includes('--sheets')?'sheets':'screens');

@@ -1,5 +1,29 @@
 # Interface and state — handoff
 
+## Nothing opens without an account (22 Dec) — branch `pr/sign-in-first-1222`, committed, not shipped
+
+- Ivan, 22 Dec: «щоб ти завжди мав бути залогінений». `ui/screen-signin.js` is the one screen of a phone with no session:
+  picture, headline, email → code on the same screen, Google. `gated()` (`app.js`) decides it in `viewFor()`; `sheet()` opens
+  nothing over it, the tab bar and the workout bar are off. Only the ABSENCE of a session gates: no connection, a failing
+  server and a Wi-Fi portal's 401 page leave a signed-in person in the app.
+- Order: an invitation not answered yet → under 16 → sign-in → first run → the app. A yes to the invitation leads here, Back
+  returns to it. Signed in, the first run follows; the age, copy and AI questions come over it as after any sign-in.
+- A session the server ended keeps the state, the place and the open workout; signing in returns there. Records made without
+  an account go into the account signed into; `syncArrive` still refuses another account's data.
+- The pictures: `SIGN_PICS`, one row each (id = the file in `public/img/signin/`, headline key, `wide`, `only` a language).
+  Add a row, a string and a webp up to about 150 KB; nothing else. `signinOpen()` picks one that is not the last, at an
+  opening, a sign-out or a refused session, never while drawing. The last one and the time the code was sent live in `ST.cloud`,
+  not in `viewSet`: settings belong to the account, and writing them signed out would make its copy look unsent.
+- `data/api.js`: only a JSON 401 from our own session check ends the session. A Hevy key Hevy refuses and a wrong admin code
+  used to sign the person out.
+- Tests: `test/signin-gate.test.js`; `test/probe.js` boots signed in, `session:false` is a phone with no session, `SIGNBACK`
+  puts the seeded session back. The lints walk `signin`, `signin-wide`, `signin-code`, `signin-code-error`.
+- Left in the code with nobody to see it: the first run's `auth` step, `fsauth` / `#fskeep`, `signInTop()`, the red dot,
+  the signed-out friends card. Removing them is a ticket of its own.
+- Open: an iOS build that offers Google sign-in must also offer an equivalent login (App Store Review Guideline 4.8): one that
+  takes only name and email, lets the person hide the email and does not track for ads. Sign in with Apple is the known
+  answer; not built. Whether our email code alone passes is to be checked before submitting.
+
 ## Admin panel flow and the way to sign in (21 Dec)
 
 - Ivan, 21 Dec: «дуже заховане… пише sign in again. Я нажимаю sign in, воно пропонує sign out… Це та сама
@@ -11,7 +35,7 @@
 - A session past 12 h: the owner gets "Send code" to his own address (`/api/me` email) → `adminCode` screen → the code
   (`auth/verify`) swaps this session for a fresh one of the SAME account (another account's token is logged out unused),
   and the old session is logged out. No sign-out, no sync leave. A non-owner keeps the old answer.
-- The Admin row is also at the top of More (`adminTop`), with "open for N more h"; the Settings › Profile row stays.
+- The Admin row is at the top of More and only there (Ivan, 22 Dec), with "open for N more h" (`adminItem`, drawn by `frTop`).
 - Signed out: `signInTop()` (`ui/pulse-ui.js`) — one primary Sign in at the top of More and Settings → `authSheet()`;
   a red `--bad` dot (`.tdot`, "Not signed in") on the More tab (`signDot()` after `renderTabs()`) and the Profile row.
 - Tests: `test/admin-screens.test.js` (the regression «after signing in again the admin panel opens…», the code flow
@@ -315,3 +339,25 @@ Updated 21 Dec 2026 (session of the iOS Settings ticket).
   plain text.
 - "Export & backup" from the B mock is not on the root, because of Ivan's 11 Dec rule that Settings keeps no
   second copy of More › Data (`test/new-design.test.js`). It is still a question for Ivan.
+
+## The bar back to a running session, and its fold (22 Dec)
+
+Ivan, 22 Dec: «коли ти виходиш з йоги в інше меню… повинна бути така ж логіка, як і на тренуваннях залом. Що ти можеш по
+кліку повернутися»; «плашка повернення… мала б згортатися на сторону, де ця функція, чому вона не додана ще». Searched:
+git log (all branches), `docs/`, `claude/` — no earlier request, decision or build of the fold is recorded. The docs only
+say the bar is on every screen (`docs/redesign/decisions.md`, Q5). It was never written down, so it was never built.
+
+- One bar, `#wkbar` (`ui/workout-bar.js`): `wkbKinds()` says what runs — `gym` (`ST.draft`), `run` (`ST.settings.sportRun`:
+  yoga, breathing, any mode with Start / Stop). Both at once: the later start has the bar, its first key (`.wkalt`) opens the other.
+  A session stopped or run out and not saved yet keeps the bar and says so; the bar never ends or writes one (`wkbRun` only reads).
+- Folded: `viewOf('bar.fold')`, one choice for both kinds; key `.wkfoldb` or a sideways flick, a tap on `.wktab` opens it. The
+  tab shows the rest, else a set timer, else the clock; a finished rest says «Rest is over» there for 5 s (`WKB_SAY`), the sound
+  and haptic are `restCue`'s as before. `body.wkfold` keeps 46 px of room instead of 58.
+- Open: mid-scroll the tab, like the bar, floats over the page; only the end of each page is kept clear of it.
+- The tab is carried by the finger (Ivan, 22 Dec: «По правій стороні або по лівій стороні тягати вверх-вниз»): it lands on the
+  nearer side edge at the height it was let go. `viewOf('bar.at')` = `l|r@share`, 0 over the tab bar, 1 under the app bar; the CSS
+  (`.wkbar.fold`, `--wkup`, `--wktop`) turns the share into a place, so there is no JS on rotation. A quick flick inward (< 300 ms)
+  opens it; the open bar thrown at an edge folds to that edge. Tab and bar are one object (`wkbMorph`): the tab is the bar pushed
+  off the edge at 46/58, transform and opacity only, 380 ms on one spring curve (`wkbCurve`), interruptible (`test/bar-motion.test.js`). The open bar itself does not move up or down: it is as wide as the
+  page and a vertical drag on it is the page's scroll. Not checked on a real iPhone: the system's swipe back from the left edge.
+- Tests: `test/return-bar.test.js`; the fold's row in `test/state-persists.test.js`; `nd-runbar*` in `test/sweep.js`.

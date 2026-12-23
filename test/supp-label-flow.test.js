@@ -50,8 +50,9 @@ const POS=()=>{const r=s=>{const e=document.querySelector(s);if(!e)return null;c
       await fc.setFiles(PHOTO);
       await p.page.waitForSelector('.soform .soscan.busy',{timeout:4000});
       busy=await p.page.evaluate(POS);
-      for(let i=0;i<40&&!release;i++)await p.page.waitForTimeout(50);
-      release();
+      /* the photo is made smaller first; on a busy runner that alone took over two seconds (CI red on #428, 23 Dec) */
+      for(let i=0;i<300&&!release;i++)await p.page.waitForTimeout(50);
+      must(release,'the photo was never sent');release();
       await p.page.waitForSelector('.soform .soscan.read',{timeout:6000});await p.page.waitForTimeout(200);
       after=await p.page.evaluate(POS);
       is(asked,1,'one request');
@@ -128,7 +129,9 @@ const POS=()=>{const r=s=>{const e=document.querySelector(s);if(!e)return null;c
     is([r.h,r.n,r.retry],[h0,'',true]);ok(/AI features are off/.test(r.say),r.say);
     await p.close();
   });
+  /* the session ends while the form is open: what the form itself says, before the sign-in screen takes its place */
   await t('signed out: nothing is sent, the box says to sign in',async()=>{
+    await q.page.evaluate(()=>{CL().token=null;CL().user=null});
     let sent=0;await q.page.route('**/api/ai/supp-label',r=>{sent++;r.abort()});
     const [fc]=await Promise.all([q.page.waitForEvent('filechooser'),q.page.click('.soform button.soscan')]);
     await fc.setFiles(PHOTO);await q.page.waitForSelector('.soform .soscan.fail',{timeout:5000});

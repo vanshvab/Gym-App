@@ -4,8 +4,8 @@
    Expected, from the agreed behaviour (not read off the code):
      - an account starts with no answer: {sync:null, ai:null, bodyai:null, plan:null, cycle:null};
      - the cycle has its own consent (GDPR Art. 9; Ivan and the coordinator, 20 Dec): without it the copy
-       takes no state that carries a period, a logged day, the cycle's answers or a tombstone naming one —
-       JSON or gzip alike (403 consent.cycle) — and withdrawing it takes the cycle out of the stored copy
+       is stored without a period, a logged day, the cycle's answers or a tombstone naming one, the rest of
+       the state kept — JSON or gzip alike ({left:['cycle']}) — and withdrawing it takes the cycle out of the stored copy
        as a new revision, leaving everything else as it was;
      - without `sync` the server stores no copy (403 consent.sync); with it,
        it does; withdrawing it deletes the copy in the same step;
@@ -58,21 +58,28 @@ t('the cycle stays out of the copy without its own consent; with it, it is kept;
     const W=await boot(), a=W.user('anna','Anna',{consent:false});
     const body=(o,base)=>({base:base||0,enc,data:enc==='json'?JSON.stringify(o):gz(JSON.stringify(o))});
     await W.call('POST','consents',{kind:'sync',granted:true,v:'2'},a);
-    for(const [what,o] of [['a period',CYC],['only the stamped answer',{cycle:{has:{has:true,at:1},ask:null,periods:[],days:[]}}],['only a tombstone',{gone:{'cycday:2026-11-21':1}}]]){
-      const r=await W.call('POST','state',body(o),a);
-      is([r.status,r.data.error],[403,'consent.cycle'],enc+', '+what+': taken without the cycle consent');
+    const EMPTY={has:null,ask:null,periods:[],days:[]}, S=CYC.sessions;
+    let rev=0;
+    for(const [what,o,want] of [['a period',CYC,{sessions:S,gone:{'ses:x':1}}],
+      ['only the stamped answer',{sessions:S,cycle:Object.assign({},EMPTY,{has:{has:true,at:1}})},{sessions:S}],
+      ['only a tombstone',{sessions:S,gone:{'cycday:2026-11-21':1}},{sessions:S,gone:{}}]]){
+      const r=await W.call('POST','state',body(o,rev),a);
+      is([r.status,r.data.rev,r.data.left],[200,++rev,['cycle']],enc+', '+what);
+      is(stored(W,a).o,want,enc+', '+what+': the copy');
     }
-    is(W.DB.db.prepare('SELECT COUNT(*) n FROM user_state WHERE user_id=?').get(a.id).n,0,enc+': a copy was stored anyway');
-    is((await W.call('POST','state',body({sessions:[{id:'s1',date:'2026-12-08'}],cycle:{has:null,ask:null,periods:[],days:[]}}),a)).status,200,enc+': an empty cycle is nothing of it');
-    is((await W.call('POST','state',body(CYC,1),a)).status,403);
+    const plain=await W.call('POST','state',body({sessions:S,cycle:EMPTY},rev++),a);
+    is([plain.status,plain.data.left],[200,undefined],enc+': an empty cycle is nothing of it');
+    is((await W.call('POST','state',{base:rev,enc,data:'{"sessions":['},a)).data.error,'consent.state',enc+': a state nobody can read');
     await W.call('POST','consents',{kind:'cycle',granted:true,v:'1'},a);
-    is((await W.call('POST','state',body(CYC,1),a)).status,200,enc+': refused with the cycle consent');
-    is(stored(W,a).o.cycle.periods.length,1);
+    const on=await W.call('POST','state',body(CYC,rev++),a);
+    is([on.status,on.data.left],[200,undefined],enc+': with the cycle consent');
+    is(stored(W,a).o,CYC,enc+': the copy with the consent');
     const off=await W.call('POST','consents',{kind:'cycle',granted:false,v:'1'},a);
     is([off.status,off.data.granted],[200,false]);
     const s=stored(W,a);
-    is([s.rev,s.o.cycle,s.o.sessions,s.o.gone],[3,undefined,CYC.sessions,{'ses:x':1}],enc+': the copy after the withdrawal');
-    is((await W.call('POST','state',body(CYC,3),a)).status,403,enc+': a withdrawn consent still lets the cycle in');
+    is([s.rev,s.o.cycle,s.o.sessions,s.o.gone],[++rev,undefined,CYC.sessions,{'ses:x':1}],enc+': the copy after the withdrawal');
+    is((await W.call('POST','state',body(CYC,rev),a)).data.left,['cycle'],enc+': sent again after the withdrawal');
+    is(stored(W,a).o,{sessions:S,gone:{'ses:x':1}},enc+': the copy after it was sent again');
     const c=(await W.call('GET','consents',undefined,a)).data;
     is([c.sync.granted,c.cycle.granted],[true,false]);
   }

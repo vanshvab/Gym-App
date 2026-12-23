@@ -39,7 +39,7 @@ function viewDraft(){
   const s=draftState();
   const body=
     '<p class="k-sub wk-src">'+esc(t('draft.intro'))+'</p>'+
-    '<div class="k-sec">'+esc(t('draft.goal'))+'</div>'+uiChips([['bulk',t('draft.bulk')],['cut',t('draft.cut')],['maintain',t('draft.maintain')]],s.goal,'draftGoal')+
+    '<div class="k-sec">'+esc(t('draft.goal'))+'</div>'+uiChips(['bulk','cut','maintain'].map(k=>[k,DIET_KIND_N[k]]),s.goal,'draftGoal')+
     '<div class="k-sec">'+esc(t('draft.days'))+'</div>'+uiChips(DRAFT_DAYS.map(n=>[String(n),fmtNum(n)]),String(s.days),'draftDays')+
     '<div class="k-sec">'+esc(t('draft.min'))+'</div>'+uiChips(DRAFT_MIN.map(n=>[String(n),fmtNum(n)]),String(s.min),'draftMin')+
     '<div class="k-sec">'+esc(t('draft.level'))+'</div>'+uiChips([['new',t('draft.lvNew')],['mid',t('draft.lvMid')],['adv',t('draft.lvAdv')]],s.level,'draftLevel')+

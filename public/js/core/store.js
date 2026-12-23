@@ -61,6 +61,8 @@ function blank(){return{
   /* One object per date of what a watch measured: sleep, HRV, resting
      pulse, readiness, load — see domain/garmin.js for the fields. */
   daily:{},
+  /* Nights the person corrected or added, laid over the watch's (domain/activities.js dayRead). */
+  sleepFix:{},
   extGone:[],                            // ids of imported activities deleted by hand
   /* Everything the lifter has deleted, as {'<kind>:<id>': when}. A deletion
      cannot be stored as the absence of a row: states are merged by joining
@@ -77,6 +79,8 @@ function blank(){return{
   /* The cycle and the day's answers (core/private.js): two stamped answers and
      two lists of records, synced with the account like the weigh-ins. */
   cycle:{has:null,ask:null,periods:[],days:[]},
+  /* What is planned on the calendar, one stamped decision per entry — see domain/calendar.js. */
+  cal:{},
   friends:[],
   onboard:null
 }}
@@ -211,9 +215,10 @@ function stMemoOf(name,rec,calc){
 }
 
 /* First run. Whoever already has a plan or a logged session is past it;
-   an import alone does not count, because it happens inside the flow. */
+   an import alone does not count, because it happens inside the flow.
+   first: the first workout logged here is still to come (ui/screen-onboard-start.js, fsFirst). */
 function onboard(){
-  if(!ST.onboard)ST.onboard={done:!!(ST.mesos.length||ST.sessions.some(s=>!s.hevy&&!s.imp)),auth:false,imp:false};
+  if(!ST.onboard){const done=!!(ST.mesos.length||ST.sessions.some(s=>!s.hevy&&!s.imp));ST.onboard={done:done,auth:false,imp:false,first:!done}}
   return ST.onboard;
 }
 
@@ -256,6 +261,8 @@ const GONE_KINDS={food:1,foodCustom:1,ex:1,sess:1,supp:1,meso:1,bfai:1,
      the worst of the three — activities are in SYNC_HISTORY, so a deleted
      one was not merely joined back but deliberately put back. */
   act:1,imp:1,impmap:1,
+  /* an own profile photo (data/avatars.js avaMine) */
+  ava:1,
   /* a meditation session (domain/sport-modes.js): a record of something that happened, removed by hand */
   mind:1,
   /* one glass of water logged (domain/water.js, ST.water.ent): a record, deleted from the water screen */

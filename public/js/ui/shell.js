@@ -19,7 +19,8 @@ function go(screen,params){NAV.push(navEntry(screen,params));render()}
    has never heard the term: what it is, with a number, why it matters, and
    what the app does with it. No term is explained with another term. */
 const ABBR={
-  MEV:['Мінімальний ефективний обʼєм','Найменше сетів на тиждень, від якого мʼяз росте. Для грудей, наприклад, це близько 6 сетів. Менше — форма тримається, але росту майже немає. Застосунок рахує твої сети за тиждень і показує, яким групам їх не вистачає.'],
+  /* by key, English first (data/strings/prog.js), as HRV below */
+  get MEV(){return[t('vol.mevName'),t('vol.mevText')]},
   MAV:['Максимальний адаптивний обʼєм','Кількість сетів, на якій ріст найкращий. Для грудей це приблизно від 6 до 16 сетів на тиждень: у цих межах кожен доданий сет ще дає помітну користь. План починає знизу і щотижня потроху додає.'],
   MRV:['Максимальний відновлюваний обʼєм','Стеля: стільки сетів на тиждень, скільки мʼяз ще встигає відновити. Більше — втома росте, а повтори падають. Коли двічі поспіль повторів виходить менше, ніж минулого тижня, застосунок вважає це твоєю стелею і зменшує сети без твоєї участі.'],
   RIR:['Повтори в запасі','Скільки повторів ще лишалось у запасі, коли сет закінчено. RIR 2 — можна було зробити ще два. RIR 0 — жодного, це відмова. На початку блоку план просить RIR 3 і щотижня зменшує його на один. За записаним RIR застосунок добирає вагу на наступний раз.'],
@@ -104,9 +105,10 @@ function toastFit(el){
   const bars=document.querySelectorAll('.k-bar,#wkbar,#fselbar');
   /* The screen's bottom, not the window's: iOS can hand a short window back for a moment (kit.js vvFloor). */
   const floor=typeof vvFloor==='function'?vvFloor():window.innerHeight;
-  let top=floor;
+  let top=floor; el.style.bottom='';
   bars.forEach(function(b){
     const r=b.getBoundingClientRect();
+    if(b.id==='wkbar'&&r.bottom<=el.offsetTop)return;   // the folded tab, moved up its edge: nothing to stand on
     if(r.height>0&&r.top<floor&&r.bottom>0)top=Math.min(top,r.top);
   });
   el.style.bottom=top<floor?(window.innerHeight-top+12)+'px':'';
@@ -280,6 +282,7 @@ function stCheck(label,on,onclick,o){
 }
 function stAct(label,onclick,bad){return uiRow({raw:true,label:esc(label),cls:'st-act'+(bad?' st-bad':''),onclick:onclick})}
 function sheet(html){
+  if(typeof signinHolds==='function'&&signinHolds())return;   // nothing opens over the sign-in screen (ui/screen-signin.js)
   const c=SHEET&&$('#scrim .sheetc');
   const to=navSheetShown(html,c&&c.parentNode?c.parentNode.scrollTop:null);   // ui/nav.js: the scroll this sheet comes back to
   SHEET=html;
@@ -541,6 +544,11 @@ function sheetState(on){
   on=!!on;
   const h=document.documentElement, b=document.body;
   if(on&&!SHEETLOCK)SHEETY=(typeof window!=='undefined'&&window.scrollY)||0;
+  /* The page behind steps back around the middle of what is on the SCREEN. CSS shrinks an element around its own
+     middle, and on a long page that is thousands of px below: the Feed fell out of sight when its "…" opened and
+     climbed back when it closed (Ivan's recording, 22 Dec). */
+  if(on&&!SHEETLOCK&&typeof document.querySelector==='function'){const m=document.querySelector('main');
+    if(m&&m.style&&m.getBoundingClientRect)m.style.transformOrigin='50% '+Math.round(window.innerHeight/2-m.getBoundingClientRect().top)+'px'}
   [h,b].forEach(function(e){if(e&&e.classList&&e.classList.toggle)e.classList.toggle('sheet-open',on)});
   if(!on&&SHEETLOCK&&typeof window!=='undefined'&&typeof window.scrollTo==='function'&&
      Math.abs((window.scrollY||0)-SHEETY)>1)window.scrollTo(0,SHEETY);
@@ -610,7 +618,8 @@ function renderSheet(){
 function dragToClose(scrim){
   const sh=scrim.querySelector('.sheet'), bar=scrim.querySelector('.grabwrap');
   if(!sh)return;
-  let y0=null,t0=0,dy=0,fromBar=false,scr=sh;
+  let y0=null,x0=0,t0=0,dy=0,fromBar=false,scr=sh,pulling=false;
+  const drop=()=>{y0=null;pulling=false;sh.classList.remove('dragging','pulling')};
 
   const start=(e,viaBar)=>{
     if(e.touches&&e.touches.length>1)return;             // a pinch is not a drag
@@ -621,16 +630,27 @@ function dragToClose(scrim){
     const sc=(e.target&&e.target.closest&&e.target.closest('.sfscroll'))||sh;
     if(!viaBar&&sc.scrollTop>0)return;                   // mid-scroll: let it scroll
     scr=sc;
-    fromBar=viaBar; y0=(e.touches?e.touches[0]:e).clientY; t0=Date.now(); dy=0;
+    const p=e.touches?e.touches[0]:e;
+    fromBar=viaBar; pulling=viaBar; y0=p.clientY; x0=p.clientX; t0=Date.now(); dy=0;
     sh.classList.add('dragging');
   };
   const move=e=>{
     if(y0==null)return;
-    const y=(e.touches?e.touches[0]:e).clientY;
+    const p=e.touches?e.touches[0]:e, y=p.clientY;
+    /* The first few pixels say what the finger is doing. Sideways it is on a slider or a strip and the sheet stays
+       where it is until the finger lifts, however far it drifts down: the soreness slider took the whole sheet with
+       it (Ivan, 23 Dec: «Ці стрибки теж виправити треба»). */
+    if(!pulling){
+      const dx=Math.abs(p.clientX-x0), down=y-y0;
+      if(down>dx&&e.cancelable)e.preventDefault();
+      if(Math.max(dx,Math.abs(down))<6)return;
+      if(dx>=Math.abs(down)){drop();return}
+      pulling=true; if(down>0){y0=y;sh.classList.add('pulling')}
+    }
     dy=y-y0;
     if(dy<=0){                                           // pulled back up past the start
       dy=0;sh.style.transform='';scrim.style.background='';
-      if(!fromBar&&scr.scrollTop>0){y0=null;sh.classList.remove('dragging')}
+      if(!fromBar&&scr.scrollTop>0)drop()
       return;
     }
     if(e.cancelable)e.preventDefault();
@@ -643,7 +663,7 @@ function dragToClose(scrim){
   const end=()=>{
     if(y0==null)return;
     const far=dy>(sh.offsetHeight||600)*0.25, fast=dy>40&&dy/Math.max(1,Date.now()-t0)>0.5;
-    y0=null; sh.classList.remove('dragging');
+    drop();
     if(far||fast){
       sh.style.transform='translateY(100%)';scrim.style.background='rgba(0,0,0,0)';
       SCRIMCLOSING=scrimNow()+600;          // the slide-out is on purpose: the guard leaves it alone this long
@@ -792,7 +812,8 @@ function restLabel(sec){
    the CSP (worker/headers.js) does not allow, so it would have silently done
    nothing. A wheel now carries a real function. */
 const WHEEL_ON={};
-function wheelHTML(id,values,cur,label,onpick){
+/* `fmt`: what a value reads as; a length of rest when left out. */
+function wheelHTML(id,values,cur,label,onpick,fmt){
   if(typeof onpick==='function')WHEEL_ON[id]=onpick;else delete WHEEL_ON[id];
   const near=values.reduce((a,b)=>Math.abs(b-cur)<Math.abs(a-cur)?b:a,values[0]);
   return'<div class="wheelbox"><div class="wheel" id="'+id+'" data-val="'+near+'"'+
@@ -800,7 +821,7 @@ function wheelHTML(id,values,cur,label,onpick){
     ' onscroll="wheelScrolled(\''+id+'\')">'+
     '<div class="wpad"></div>'+
     values.map(v=>'<button role="option" data-v="'+v+'" aria-selected="'+(v===near)+'"'+
-      ' onclick="wheelGo(\''+id+'\','+v+')">'+esc(restLabel(v))+'</button>').join('')+
+      ' onclick="wheelGo(\''+id+'\','+v+')">'+esc((fmt||restLabel)(v))+'</button>').join('')+
     '<div class="wpad"></div></div></div>';
 }
 /* Put the current value under the band once the sheet is in the document.
