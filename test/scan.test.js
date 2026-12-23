@@ -144,7 +144,7 @@ function serve(){
     const pg=await ctx.newPage(); const e2=[]; pg.on('pageerror',e=>e2.push(String(e).slice(0,160)));
     await pg.route('https://world.openfoodfacts.org/**',r=>r.fulfill({status:200,contentType:'application/json',
       body:JSON.stringify({code:'7027110111870',status:1,product:OFF['7027110111870']})}));
-    await pg.goto(base+'/',{waitUntil:'networkidle'});
+    await pg.goto(base+'/',{waitUntil:'load'});  // not networkidle: on a busy machine the network is quiet before the last script has run
     await pg.evaluate(require('./probe.js').SIGNBACK+'save();render()');       // signed in: without an account there is only the sign-in screen (test/signin-gate.test.js) await pg.waitForTimeout(600);
     const res=await pg.evaluate(()=>new Promise(done=>{
       try{ST.onboarded=true}catch(e){}

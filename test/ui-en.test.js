@@ -45,7 +45,7 @@ const CYR=/[Ѐ-ӿ]/;
   const p=await b.newPage({viewport:{width:390,height:844}});
   const crashes=[];
   p.on('pageerror',e=>crashes.push(String(e).slice(0,120)));
-  await p.goto('http://localhost:'+port+'/',{waitUntil:'networkidle'});
+  await p.goto('http://localhost:'+port+'/',{waitUntil:'load'});  // not networkidle: on a busy machine the network is quiet before the last script has run
   await p.evaluate(SIGNBACK+'save();render()');       // signed in: without an account there is only the sign-in screen (test/signin-gate.test.js)
   await p.waitForTimeout(900);
   /* The demo data is test scaffolding and is no longer part of the app: a
