@@ -15,6 +15,7 @@
 
      node test/flow.test.js
 */
+const {SIGNBACK}=require('./probe.js');
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const PUB=path.join(__dirname,'..','public');
 const SCRIPTS=[...fs.readFileSync(path.join(PUB,'index.html'),'utf8').matchAll(/<script src="([^"]+)"><\/script>/g)].map(m=>m[1]);
@@ -46,6 +47,7 @@ function app(mem){
   vm.createContext(ctx);
   SCRIPTS.forEach(f=>vm.runInContext(fs.readFileSync(path.join(PUB,f),'utf8'),ctx,{filename:f}));
   const js=code=>vm.runInContext(code,ctx);
+  js(SIGNBACK+'save();render()');       // signed in: without an account there is only the sign-in screen (test/signin-gate.test.js)
   const text=h=>h.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
   const screen=()=>els.view.innerHTML+(els.scrim?els.scrim.innerHTML:'');
   const buttons=()=>[...screen().matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].map(m=>({
@@ -403,7 +405,7 @@ t('a plan run without a block, trained from the tab: the next week is there, and
   ok(a.has('Готово'),'the joints question after Save');
   a.tap('Готово');
   /* The very first workout ends on its own screen (ui/screen-onboard-start.js, fsdone); the app is a tap behind it. */
-  is(a.top,'fsdone');a.tap('Не зараз');
+  is(a.top,'fsdone');a.js(/id="fsnot" onclick="([^"]*)"/.exec(a.html)[1]);      // «Готово» of the screen; the joints question on it has one too
   const m=plan(a);
   is([m.weeks,a.js('mesoWeek(ST.mesos.find(m=>m.active))'),a.st.sessions.length],[2,2,1]);
   ok(/Тиждень 2 · RIR 2$/.test(a.sub),a.sub);

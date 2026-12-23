@@ -411,9 +411,9 @@ function meIdentity(keep){
   h+=nameLocked()
     ?'<button class="idrow"'+why('Імʼя можна змінити раз на пів року')+'><span class="idk">Імʼя</span><span class="idv"><b>'+esc(p.name||'—')+'</b></span></button>'
     :'<label class="idrow"><span class="idk">Імʼя</span><span class="idv"><input type="text" id="p_n" value="'+esc(keep?keep.name:(p.name||''))+'" placeholder="'+esc(tr('Як тебе звати'))+'"></span></label>';
-  h+=acc&&acc.email
-    ?'<button class="idrow"'+why('Пошту привʼязано до акаунта, вона не змінюється')+'><span class="idk">'+esc(tr('Пошта'))+'</span><span class="idv"><b>'+esc(acc.email)+'</b></span></button>'
-    :'<div class="idrow"><span class="idk">'+esc(tr('Пошта'))+'</span><span class="idv"><button class="btn sm" onclick="closeSheet();authSheet()">'+esc(tr('Увійти поштою'))+'</button></span></div>';
+  /* The email of the account. A line only when it is known: "Sign in with email" stood here until the app asked for the
+     account before anything else (Ivan, 22 Dec; ui/screen-signin.js). */
+  if(acc&&acc.email)h+='<button class="idrow"'+why('Пошту привʼязано до акаунта, вона не змінюється')+'><span class="idk">'+esc(tr('Пошта'))+'</span><span class="idv"><b>'+esc(acc.email)+'</b></span></button>';
   h+=sx
     ?'<button class="idrow"'+why('Стать задається один раз: від неї залежать формули й норми')+'><span class="idk">'+esc(tr('Стать'))+'</span><span class="idv"><b>'+esc(tr(sx==='m'?'Чоловік':'Жінка'))+'</b></span></button>'
     :'<button type="button" class="idrow" id="p_sx" data-v="" onclick="sexAsk()"><span class="idk">'+esc(t('profile.sex'))+'</span>'+
@@ -1156,6 +1156,16 @@ function avaTap(){
     '<button class="btn block" style="margin-top:12px" onclick="idSheet()">'+esc(tr('Скасувати'))+'</button>'+
     (has?'<button class="btn block ghost danger" style="margin-top:8px" onclick="avaDrop()">'+esc(tr('Прибрати поточне фото'))+'</button>':''));
 }
+/* A photo just uploaded, and what is happening to it: being checked, seen by friends, waiting, not shown. Ivan, 22 Dec:
+   «Зависло і не було перевірки»: the sheet had stood as it was and only said «updated», before the check had begun. */
+function avaSentSheet(){
+  sheet('<h3>'+esc(t('profile.avaTitle'))+'</h3>'+
+    '<div class="avabig"><img src="'+ST.profile.avatar+'" alt="'+esc(t('profile.avaMineOne'))+'" width="720" height="720"></div>'+
+    '<div id="avastep" class="avastep" aria-live="polite">'+avaStep()+'</div>'+
+    '<button class="btn block primary" onclick="idSheet()">'+esc(t('profile.avaOk'))+'</button>');
+  const h=avaHash(ST.profile.avatar), im=document.querySelector('#scrim .avabig img');
+  if(im)photoGet('avabig-'+h).then(function(u){if(u&&im.isConnected)im.src=u}).catch(function(){});
+}
 /* The person's own photos in a row of their own. */
 function avaMineRow(){
   const l=avaMine(); if(!l.length)return'';
@@ -1239,7 +1249,7 @@ function avaLoad(file){
     URL.revokeObjectURL(url);
     avaKeep(ST.profile.avatar);ST.profile.avatar=c.toDataURL('image/jpeg',.85);avaKeep(ST.profile.avatar);photoPut('avabig-'+avaHash(ST.profile.avatar),big.toDataURL('image/jpeg',.86)).catch(function(){});save(); renderBg();     // read after an await: the typing on the screen stays
     if(typeof avaPush==='function')avaPush();      // friends see it too (data/avatars.js)
-    toast(tr('Фото оновлено'),{kind:'ok'});
+    avaSentSheet();
   };
   img.onerror=function(){URL.revokeObjectURL(url);toast(tr('Це фото не відкрилось. Спробуй інше'),{kind:'warn'})};
   img.src=url;

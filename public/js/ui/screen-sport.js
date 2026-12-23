@@ -63,7 +63,7 @@ function viewEndur(sc){
   }
   parts.push(sportLogRow(sc));
   /* All activities together live in Analytics · Overall (Ivan, 11 Dec): each mode has its own recent and history. */
-  parts.push('<div class="sectitle">'+esc(t('nd.manage'))+'</div>'+uiList([
+  parts.push('<div class="sectitle">'+esc(t('nd.manage'))+'</div>'+uiList([calRow(sc),
     uiRow({pic:uiPic('download'),raw:true,label:'<span translate="no">'+esc(GARMIN_NAME)+'</span>',sub:esc(typeof garminRowSub==='function'?garminRowSub():''),onclick:"go('garmin')",chev:true})]));
   if(sc!=='other')parts.push(ndSoon(t('nd.soonSport')));
   return parts;
