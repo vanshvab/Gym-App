@@ -12,6 +12,7 @@ let PIMP=null;   // {progs:[...], draft, busy, msg}
    Hevy's web pages is scraping, so Hevy comes in only by its official routes,
    the API key in this field or its CSV export through the history import. Hevy is one app among many. */
 function viewProgImport(){
+  if(LK)return lkImport();
   const first=!!onboardStep();
   const chip=(ic,t)=>'<span>'+icon(ic,14)+t+'</span>';
   const hero=PIMP&&PIMP.read?piReadHtml():

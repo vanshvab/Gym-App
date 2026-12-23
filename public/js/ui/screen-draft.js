@@ -36,6 +36,7 @@ function draftLevel(v){draftSet('level',v)}
 function draftPrio(v){draftSet('prio',v)}
 /* The questions are chips, as every "days a week" in the app is (audit D2). */
 function viewDraft(){
+  if(LK)return lkExact();
   const s=draftState();
   const body=
     '<p class="k-sub wk-src">'+esc(t('draft.intro'))+'</p>'+

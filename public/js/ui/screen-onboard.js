@@ -352,6 +352,7 @@ function libCard(p){
     '</div><span class="dim">›</span></div></button>';
 }
 function viewLib(){
+  if(LK)return lkLib();
   const n=LIBDAYS, S=PROGRAMS.find(x=>x.spec);
   /* Split by equipment, not by split: what separates these from the rest is
      the gym, and a lifter without one should not have to read nine cards to
@@ -421,6 +422,7 @@ function libBack(){
 let PFOCUS='necktraps';
 function viewProgram(p){
   const P=progById(p.id); if(!P)return viewLib();
+  if(LK)return lkProgram(p);
   const focus=P.spec?PFOCUS:null, per=progPer(P), plan=programPlan(P.id,focus,per);
   /* The minutes the lifter has for a session (T38): the week is fitted to them
      here, so every number below — sets, frequency, volume against MEV — is the

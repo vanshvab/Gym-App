@@ -134,6 +134,7 @@ function mbDerived(){
   mbKeep();
 }
 function viewMesoNew(){
+  if(LK)return lkEditor();
   if(!MB&&!mbResume())newBuilder();
   const has=MB.days.some(d=>d.slots.length);
   mbKeep();

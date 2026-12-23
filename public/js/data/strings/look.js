@@ -1,0 +1,28 @@
+/* OVERHUMAN — strings: the plan screens in the first run's look (ui/screen-plan-look.js). English first, Ukrainian beside it. */
+strings('look',{
+  imT:   ['Bring your program','Перенести програму'], imS:['You check what was read before it is saved.','Прочитане перевіриш перед збереженням.'],
+  imH:   ['Photo, file or text','Фото, файл чи текст'], imP:['Days, exercises, sets and reps','Дні, вправи, сети й повтори'],
+  pick:  ['Choose files','Обрати файли'], paste:['Text or a Hevy API key','Текст чи ключ API Hevy'], pasteGo:['Paste','Вставити'],
+  imF:   ['Screenshot, PDF, Excel, CSV','Скриншот, PDF, Excel, CSV'],
+  bak:   ['Restore a backup','Відновити резервну копію'], bakS:['A file saved from this app','Файл, збережений із застосунку'],
+  hiT:   ['Workout history','Історія тренувань'], hiS:['Records and weights to use from day one.','Рекорди й підказки ваги з першого дня.'],
+  hiH:   ['Your files','Твої файли'], hiP:['Workouts, weight, measurements, food','Тренування, вага, заміри, їжа'],
+  hiW:   ['Where is the file?','Де взяти файл?'],
+  a_hevy:['Settings, Export Data','Settings, Export Data'], a_garmin:['Zip archive from garmin.com','Архів zip із garmin.com'], a_mf:['More, Data Management','More, Data Management'],
+  a_oth: ['Another app or watch','Інший застосунок'], a_othS:['CSV, Excel, FIT, TCX, GPX, PDF','CSV, Excel, FIT, TCX, GPX, PDF'],
+  hiN:   {en:{one:'workout brought over',other:'workouts brought over'},uk:{one:'тренування перенесено',few:'тренування перенесено',many:'тренувань перенесено',other:'тренування перенесено'}},
+  hiGo:  ['Continue','Далі'], hiMore:['Add another file','Додати ще файл'], hiMoreS:['Several apps can be joined','Кілька застосунків разом'],
+  hiRe:  ['Choose a different file','Обрати інший файл'], hiReS:['Instead of this one','Замість цього'], hiUn:['Undo this import','Скасувати цей імпорт'], hiUnS:['Only what this file added','Лише те, що додав цей файл'],
+  liT:   ['All programs','Усі програми'], meT:['Build me a plan','Склади мені план'], meS:['For your goal, days and gym','Під ціль, дні й зал'],
+  liDays:['Days a week','Днів на тиждень'], any:['Any','Усі'],
+  liGym: ['In the gym','У залі'], liHome:['At home and outdoors','Вдома й на майданчику'], liFoc:['One area first','Фокус на одній зоні'],
+  fqAll: ['Each muscle {n}× a week','Кожна група {n}× на тиждень'], fqRest:['Other muscles {n}× a week','Решта груп {n}× на тиждень'],
+  foc:   ['{n}× a week','{n}× на тиждень'], min:['{n} min','{n} хв'], noLim:['No limit','Без ліміту'],
+  prGo:  ['Choose this program','Обрати цю програму'], prEd:['Change exercises','Змінити вправи'],
+  dayS:  ['{s} · {m} min','{s} · {m} хв'], why:['Why this split','Чому такий поділ'], vol:['Volume by muscle','Обʼєм по мʼязах'], volS:['Week 1 against the targets','Тиждень 1 проти орієнтирів'],
+  name:  ['Plan name','Назва плану'], my:['My plan','Мій план'], add:['Exercise','Вправа'], addDay:['Day','День'], next:['Continue','Далі'],
+  prio:  ['Muscles to bring up','Що підтягнути'],
+  exT:   ['A little more exact','Ще точніше'], exS:['Skip it and the plan is ready anyway.','Можна пропустити, план уже готовий.'],
+  exMin: ['Minutes per workout','Хвилин на тренування'], exLv:['Experience','Досвід'], exPr:['Bring up, two at most','Підтягнути, не більше двох'],
+  exGo:  ['Build the plan','Скласти план']
+});

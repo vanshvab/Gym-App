@@ -53,7 +53,7 @@ function viewStart(){
   /* signed in from here, or an account that arrived: back to the first screen, not to the form */
   if(at==='auth'&&signedIn())at='welcome';
   if(at==='auth')return fsWrap(uiBack("obnGo('welcome',-1)")+obAuth(true));
-  if(at==='import')return fsWrap(uiBack('fsHistBack()')+obImport());
+  if(at==='import')return lkHist();
   if(at==='tune')return fsTune();
   if(at==='food')return fsFood();
   if(at==='foodbody')return fsFoodBody();
