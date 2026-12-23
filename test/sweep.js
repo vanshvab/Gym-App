@@ -165,8 +165,10 @@ const SHEETS=[
   ['food colours',   'mealKeySheet'],   // Diary › By hour: the colour key's sheet (Ivan, 21 Dec, variant B)
   ['delete account', 'eraseAsk'],
   ['goals',          'goalsSheet'],
-  ['import files',   'importFilesSheet'],
   ['import',         'importSheet'],
+  ['file from Hevy', 'lkSrc', "'hevy'"],
+  ['file from Garmin','lkSrc', "'garmin'"],
+  ['file from another app','lkSrc', "'oth'"],
   ['new food',       'newFoodSheet'],
   /* the food search's Own: own food or own dish (Ivan's variant C, 20 Dec) */
   ['food own',       'foodOwnSheet'],
@@ -177,6 +179,8 @@ const SHEETS=[
   ['stimulus',       'stimSheet'],
   ['undo import',    'undoImportSheet'],
   ['discard draft',  'mbDiscardSheet'],
+  ['eating goal',    'mbGoalSheet'],
+  ['plan half built',"(()=>{const k=ST.planDraft;ST.planDraft={mb:{name:'',days:[{slots:[{}]}]}};mbQuick();ST.planDraft=k})"],
   ['gym and body',   'gymSheet'],
   ['gym choice',     GY_SHEET],
   ['workout open',   'planDraftFirst'],
@@ -228,6 +232,9 @@ const LANG_SCREENS=[
   ['exercises: nothing found', "window.__exq='zzqqxx';NAV=[{screen:'exList',params:{}}]"],
   ['exercises: filtered',      "window.__exq='';window.__exm='chest';window.__exeq='barbell';NAV=[{screen:'exList',params:{}}]"],
   ['food: diary with entries', "TAB='food';NAV=[];ST.food.log=[];[[LANGUAGE()==='en'?'Kefir':'Кефір',250,{kcal:40,p:3.4,c:4.7,f:1}],[LANGUAGE()==='en'?'Oats':'Вівсянка',80,{kcal:370,p:13,c:60,f:7}],[LANGUAGE()==='en'?'Cola':'Кола',330,{kcal:42,p:0,c:10.6,f:0}]].forEach(function(r,i){addFood({name:r[0],g:r[1],per:r[2],meal:['Сніданок','Обід','Вечеря'][i],t:480+i*240})})"],
+  ['plan: goal',    "NAV=[{screen:'planAsk',params:{at:'goal'}}]"],
+  ['plan: days',    "NAV=[{screen:'planAsk',params:{at:'days'}}]"],
+  ['history files', "NAV=[{screen:'histImport',params:{}}]"],
   ['block draft',   "NAV=[{screen:'mesoDraft',params:{}}];render();if(typeof draftMake==='function')draftMake()"],
 ];
 
@@ -266,7 +273,7 @@ const LANG_SHEETS=[
 /* Latin words that are the same in every language: brands, units, the names a
    lifter uses for an exercise. Shared by the Ukrainian sweeps. */
 const UK_ALLOWED=new Set([
-  'OVERHUMAN','OH','Hevy','Garmin','garmin','MacroFactor','Google','USDA','DRI','Strava','Zwift','Apple','iPhone',
+  'OVERHUMAN','OH','Hevy','Strong','Fitbod','Excel','Sheets','Garmin','garmin','MacroFactor','Google','USDA','DRI','Strava','Zwift','Apple','iPhone',
   'CSV','PDF','QR-','zip','https','com',
   'Marta','marta','lifts',  // the name and handle of the seeded session (test/probe.js), on every screen that names the account
   'HRV','Body','Battery',
@@ -296,6 +303,8 @@ const UK_KNOWN={
   langPicker:['Language','English'],
   /* Hevy's own menu, quoted so the person can find the export there. */
   hevyMenu:['Profile','Settings','Export','Data'],
+  /* MacroFactor's own menu, quoted for the same reason (the history screen, 23 Dec). */
+  mfMenu:['More','Management'],
   /* Titles and journals of the papers the phase sheet cites — a citation is
      quoted in its own language. */
   citations:['Bulk','Bulking','Eur','Fast','Gain','Garthe','Helms','How','Like','Med','Nippard','Nuckols','Open',
@@ -433,7 +442,8 @@ const FR_SCREENS=[
   ['fr-goal',     FR('goal')],
   ['fr-days',     FR('days')],
   ['fr-place',    FR('place')],
-  ['fr-own',      FR('own')],
+  ['fr-exact',    FR('exact')],
+  ['fr-own',      FR_APP("[{screen:'progImport',params:{}}]","onboardStep=function(){return 'start'};")],
   ['fr-import',   FR('import')],
   ['fr-auth',     FR('auth')],
   ['fr-tune',     FR('tune')],

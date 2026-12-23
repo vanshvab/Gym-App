@@ -55,7 +55,7 @@ const ids=()=>[...document.querySelectorAll('#sugg [id], #suggnext')].map(e=>e.i
   const q=await boot({lang:'en',seed:'lifter',state:STATE,page:{viewport:{width:390,height:844},isMobile:true,hasTouch:true}});
   const errs2=[]; q.page.on('pageerror',e=>errs2.push(String(e)));
   const kind0=await q.value("curPhase().kind");
-  await q.page.evaluate(()=>{MQ={i:0,run:'meso',name:'Push pull',goal:'bulk',per:3};mqApply()});
+  await q.page.evaluate(()=>{mbQuick();mbGoalSheet();document.querySelector('#scrim .choice').click()});
   await q.page.waitForTimeout(400);
   const asked=await q.page.evaluate(()=>({kind:curPhase().kind,goal:ST.profile.goal,sheet:!!document.getElementById('goalcf'),
     opts:[...document.querySelectorAll('#scrim [role=radio]')].length}));
@@ -69,7 +69,7 @@ const ids=()=>[...document.querySelectorAll('#sugg [id], #suggnext')].map(e=>e.i
 
   t('a tap on a suggestion turned a cut into a bulk',()=>{
     is(kind0,'cut','the seed is on a cut');
-    is([asked.kind,asked.goal],['cut','cut'],'the quick plan\'s answer changed nothing by itself');
+    is([asked.kind,asked.goal],['cut','cut'],'the own plan\'s answer changed nothing by itself');
     ok(asked.sheet,'the change is named in a confirmation');
     is(asked.opts,3,'2 weeks, 4 weeks, no break');
   });

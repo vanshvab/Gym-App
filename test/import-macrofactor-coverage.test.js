@@ -25,7 +25,7 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 1 failed');process.exit(1)}
   const pg=P.page;
   await t('MacroFactor import missing from What came from where',async()=>{
-    await P.sheet('importFilesSheet()','#imp_f');
+    await P.page.evaluate(()=>{IMP=null;NAV=[];render();importFilesSheet()});await P.page.waitForSelector('#view #imp_f',{state:'attached'});   // a screen of its own since 23 Dec
     await pg.setInputFiles('#imp_f',BOOK);
     /* the preview is drawn once the files are read: its Import button calls importGo() */
     await pg.waitForSelector('#scrim button[onclick="importGo()"]',{timeout:20000});
