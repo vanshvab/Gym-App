@@ -144,6 +144,7 @@ strings('trails',{
   far:     ['The route starts {n} km from you','Маршрут починається за {n} км від тебе'],
   arrived: ['You are at the end','Кінець маршруту'],
   screen:  ['Works only while the screen is on','Працює, лише поки екран увімкнений'],
+  gpsEats: ['GPS uses a lot of battery','GPS швидко розряджає телефон'],
   battery: ['Start with a full battery and take a power bank.','Вирушай із повним зарядом і візьми павербанк.'],
   stopQ:   ['Finish following the route?','Завершити рух за маршрутом?'],
   stopT:   ['The map will stop showing how much is left and warning you off the trail.','Карта перестане показувати, скільки лишилось, і попереджати, що ти не на стежці.'],

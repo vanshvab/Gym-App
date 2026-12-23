@@ -240,6 +240,7 @@ endurance   public/js/ui/map-*.js
 endurance   public/js/ui/screen-routes.js
 endurance   public/js/ui/screen-explored.js
 endurance   public/js/data/map-store.js
+endurance   public/js/data/place-source.js
 endurance   public/js/data/strings/map.js
 endurance   public/js/data/strings/trails.js
 endurance   public/js/data/strings/explored.js

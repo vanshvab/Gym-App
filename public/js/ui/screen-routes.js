@@ -219,8 +219,8 @@ function viewTrail(p){
         own?act('trash',t('trails.del'),'','rtOwnDel()'):''].filter(Boolean))+
       (own?'':'<p class="tiny dim">'+esc(t('trails.source'))+': <span translate="no">'+esc(o.op?t('trails.bySrc',{by:o.by,op:o.op}):o.by||'')+'</span></p>')})+'</div>');
 }
-/* What following needs of the phone, said before "Start" and again on the way. */
-const rtCare=short=>'<p class="rt-care">'+icon('phoneUp',22)+'<span><b>'+esc(t('trails.screen'))+'</b>'+(short?'':esc(t('trails.battery')))+'</span></p>';
+/* What following needs of the phone, said before "Start" and, on the web, again on the way: only there the screen must stay on. */
+const rtCare=short=>short&&appNative()?'':'<p class="rt-care">'+icon('phoneUp',22)+'<span><b>'+esc(t(appNative()?'trails.gpsEats':'trails.screen'))+'</b>'+(short?'':esc(t('trails.battery')))+'</span></p>';
 /* Asked once, here: a route already being followed is never cut off (routeCan, domain/routes.js). */
 function rtGo(id,c){if(routeCan('guide'))go('trailGo',{id:id,c:c})}
 function rtHow(){
@@ -368,24 +368,23 @@ function rtBeat(){
   rtPut();
 }
 function rtAsk(){
-  const G=RT_GO; if(G.w!=null)navigator.geolocation.clearWatch(G.w); G.asked=Date.now();
-  G.w=navigator.geolocation.watchPosition(p=>{const c=p.coords;rtMoved({lat:c.latitude,lon:c.longitude,acc:c.accuracy,head:c.heading,speed:c.speed,at:p.timestamp})},
-    e=>{if(RT_GO===G&&(!G.at||(e&&e.code===1))){G.fail=true;rtMark(false);rtPut()}},{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+  const G=RT_GO; if(G.w)G.w(); G.asked=Date.now();
+  G.w=PLACE_SRC.watch(p=>{if(RT_GO===G)rtMoved(p)},denied=>{if(RT_GO===G&&(!G.at||denied)){G.fail=true;rtMark(false);rtPut()}});
 }
-/* The screen is kept on; the phone lets go of that whenever the app is left, so it is asked again on the way back. */
+/* On the web the screen is kept on; the phone lets go of that whenever the app is left, so it is asked again on the way back. */
 function rtAwake(){
-  if(!RT_GO||!navigator.wakeLock||document.visibilityState!=='visible')return;
+  if(!RT_GO||appNative()||!navigator.wakeLock||document.visibilityState!=='visible')return;
   navigator.wakeLock.request('screen').then(l=>{if(RT_GO)RT_GO.lock=l;else l.release()},()=>{});
 }
 document.addEventListener('visibilitychange',function(){rtAwake();if(document.visibilityState==='visible')rtBeat()});
 function rtWatch(on){
   if(on&&!RT_GO){
     RT_GO={at:null,st:null};
-    if(!navigator.geolocation){RT_GO.fail=true;return}
+    if(!PLACE_SRC.can()){RT_GO.fail=true;return}
     rtAsk(); RT_GO.beat=setInterval(rtBeat,5000);
     rtAwake();
   }
-  if(!on&&RT_GO){clearInterval(RT_GO.beat);if(RT_GO.w!=null)navigator.geolocation.clearWatch(RT_GO.w);if(RT_GO.lock)RT_GO.lock.release().catch(()=>{});RT_GO=null}
+  if(!on&&RT_GO){clearInterval(RT_GO.beat);if(RT_GO.w)RT_GO.w();if(RT_GO.lock)RT_GO.lock.release().catch(()=>{});RT_GO=null}
 }
 /* After every draw (app.js). */
 function routesAfterRender(now){

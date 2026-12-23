@@ -67,7 +67,7 @@ function mapFull(dark){
   s.sources.rt={type:'geojson',data:mapLines(),tolerance:0}; s.sources.acc={type:'geojson',data:mapAcc()};      // tolerance 0: every point of the trail, at every zoom
   const line=(id,f,c,w,o)=>({id:id,type:'line',source:'rt',filter:f,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':c,'line-width':w,'line-opacity':o||1}});
   s.layers.splice(at<0?s.layers.length:at,0,
-    line('rtE',['!',on],edge,mapW(8,4,15,8),fade(.8,0)),line('rt',['!',on],hue,mapW(8,2.6,15,5.5),fade(1,.38)),
+    line('rtE',['!',on],edge,mapW(8,4,15,8),fade(.8,0)),line('rt',['!',on],hue,mapW(8,2.6,15,5.5),fade(1,.2)),
     line('rtWent',['all',on,wen],hue,mapW(8,4,15,7),.42),
     line('rtOnE',['all',on,['!',wen]],edge,mapW(8,6,15,10)),line('rtOn',['all',on,['!',wen]],hue,mapW(8,4,15,7)),
     {id:'acc',type:'fill',source:'acc',paint:{'fill-color':dark?'#FFFFFF':'#1A1A1D','fill-opacity':.14}},{id:'accE',type:'line',source:'acc',paint:{'line-color':edge,'line-width':1.5,'line-opacity':.6}});

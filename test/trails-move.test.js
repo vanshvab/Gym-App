@@ -53,12 +53,23 @@ const ID='osm:1417687', D=1/111195;
 
   /* ---- on the way: the phone's callback, and a clock, in the test's hands */
   await ev(()=>{const G={n:0};window.__geo=G;const real=Date.now.bind(Date);G.skew=0;Date.now=()=>real()+G.skew;
-    navigator.geolocation.watchPosition=(f,e)=>{G.f=f;G.e=e;return ++G.n};navigator.geolocation.clearWatch=()=>{G.cleared=(G.cleared||0)+1};
-    G.give=(lat,lon,acc,o)=>G.f({coords:Object.assign({latitude:lat,longitude:lon,accuracy:acc,heading:null,speed:null},o),timestamp:Date.now()})});
+    G.web=PLACE_SRC;PLACE_SRC={can:()=>true,watch:(f,e)=>{G.f=f;G.e=e;G.n++;return()=>{G.cleared=(G.cleared||0)+1}}};
+    G.give=(lat,lon,acc,o)=>G.f(Object.assign({lat:lat,lon:lon,acc:acc,head:null,speed:null,at:Date.now()},o))});
   await ev(id=>{RT_CUR=null;NAV=[];go('routes');go('trail',{id:id,c:'8_122'})},ID); await see('.rt-one .k-tile');
   await t('before Start: it works only with the screen on, and what to do about the battery',async()=>{
     const r=await ev(()=>{const c=document.querySelector('.rt-care'),b=[...document.querySelectorAll('.k-btn')].find(x=>/^Start$/.test(x.innerText.trim()));return{t:c.innerText,above:c.getBoundingClientRect().bottom<=b.getBoundingClientRect().top}});
     ok(/screen is on/.test(r.t)&&/full battery/.test(r.t)&&r.above,JSON.stringify(r));
+  });
+  await t('in the store app the note about the screen is not there, before Start or on the way; the battery advice stays',async()=>{
+    const r=await ev(()=>{const at=()=>[document.querySelector('.rt-one .rt-care').innerText,rtPanel()],web=[appNative(),...at()];window.Capacitor={isNativePlatform:()=>false};web.push(appNative());
+      window.Capacitor={isNativePlatform:()=>true};render();const own=[appNative(),...at()];delete window.Capacitor;render();return{web,own}});
+    is([r.web[0],r.web[3],r.own[0]],[false,false,true],'a shell that says it is the web is the web'); ok(/screen is on/.test(r.web[1])&&/screen is on/.test(r.web[2]),'web '+r.web);
+    ok(!/screen/i.test(r.own[1])&&/battery/.test(r.own[1])&&/power bank/.test(r.own[1])&&!/screen is on|rt-care/.test(r.own[2])&&/Finish/.test(r.own[2]),'store app '+r.own);
+  });
+  await t('the browser gives its positions in the plain form the screen reads, says when it is refused, and can be stopped',async()=>{
+    is(await ev(()=>{const g=navigator.geolocation,out=[];let cb,no,off;g.watchPosition=(a,b)=>{cb=a;no=b;return 7};g.clearWatch=id=>{off=id};
+      const stop=__geo.web.watch(p=>out.push(p),d=>out.push(d)); cb({coords:{latitude:61.5,longitude:8.8,accuracy:9,heading:null,speed:1.2},timestamp:123}); no({code:1});no({code:3});stop();
+      delete g.watchPosition;delete g.clearWatch;return[out,off]}),[[{lat:61.5,lon:8.8,acc:9,head:null,speed:1.2,at:123},true,false],7]);
   });
   await ev(()=>rtGo(RT_CUR.id,'8_122')); await see('#rtpanel');
   const Q=await ev(()=>RT_CUR.r.pts.map(x=>[x.lat,x.lon])), give=(la,lo,acc,o)=>ev(a=>__geo.give(...a),[la,lo,acc,o||{}]), say=async()=>(await txt('#rtpanel'))[0], mark=()=>ev(()=>{const e=MAPV&&MAPV.me&&MAPV.me.getElement();return e?[e.classList.contains('old'),e.classList.contains('dir'),e.style.getPropertyValue('--dir')]:null});
@@ -69,8 +80,8 @@ const ID='osm:1417687', D=1/111195;
     is(await ev(()=>mapLines().features.map(f=>f.properties.w)),[1,0]);
   });
   await t('the arrow is there while the person walks, and not while they stand',async()=>{
-    await give(Q[504][0],Q[504][1],6,{heading:271,speed:1.1}); let m=await mark(); if(m)is(m,[false,true,'271deg']); is(await ev(()=>RT_GO.at.dir),271);
-    await give(Q[504][0],Q[504][1],6,{heading:271,speed:0}); m=await mark(); if(m)is(m.slice(0,2),[false,false]); is(await ev(()=>RT_GO.at.dir),null);
+    await give(Q[504][0],Q[504][1],6,{head:271,speed:1.1}); let m=await mark(); if(m)is(m,[false,true,'271deg']); is(await ev(()=>RT_GO.at.dir),271);
+    await give(Q[504][0],Q[504][1],6,{head:271,speed:0}); m=await mark(); if(m)is(m.slice(0,2),[false,false]); is(await ev(()=>RT_GO.at.dir),null);
   });
   const [la,lo]=Q[504];
   await t('an unsure position says so and raises no alarm; off the trail does, with the distance; the two are never one',async()=>{
@@ -84,12 +95,13 @@ const ID='osm:1417687', D=1/111195;
     const n=await ev(()=>__geo.n); await ev(()=>{__geo.skew+=30000;rtBeat()}); ok(/to go/.test(await say()),'30 s is still now'); ok(await ev(()=>__geo.n)>n,'the phone was not asked again');
     await ev(()=>{__geo.skew+=20000;rtBeat()}); const s=await say(); ok(/No GPS signal/.test(s)&&/not now/.test(s)&&!/to go/.test(s)&&!/off the route/.test(s),s); const m=await mark(); if(m)is(m.slice(0,2),[true,false]);
     /* a cached reading from before is no news */
-    await ev(a=>__geo.f({coords:{latitude:a[0],longitude:a[1],accuracy:5,heading:90,speed:1},timestamp:Date.now()-50000+1000}),[la,lo]); ok(/No GPS signal/.test(await say()),'an old reading taken for a new one');
+    await ev(a=>__geo.f({lat:a[0],lon:a[1],acc:5,head:90,speed:1,at:Date.now()-50000+1000}),[la,lo]); ok(/No GPS signal/.test(await say()),'an old reading taken for a new one');
     await give(la,lo,7); ok(/to go/.test(await say())); const k=await mark(); if(k)is(k[0],false);
   });
   await t('Finish asks first: a mistaken tap goes on, the second yes ends it and lets the position go',async()=>{
     const fin=()=>ev(()=>[...document.querySelectorAll('#rtpanel button')].find(b=>/Finish/.test(b.innerText)).click());
     await fin(); await see('.sheet'); is(await ev(()=>[!!RT_GO,NAV[NAV.length-1].screen]),[true,'trailGo']);
+    await p.waitForFunction(()=>{const s=document.querySelector('.sheet'),b=s&&[...s.querySelectorAll('button')].find(x=>/Finish/.test(x.innerText));return b&&b.getBoundingClientRect().bottom<=innerHeight&&s.getAnimations().every(a=>a.playState==='finished')});      // the sheet has come up
     const top=await ev(()=>{const b=[...document.querySelectorAll('.sheet button')].find(x=>/Finish/.test(x.innerText)).getBoundingClientRect(),m=document.querySelector('.rt-full').getBoundingClientRect();return[!!document.elementFromPoint(b.left+b.width/2,b.top+b.height/2).closest('.sheet'),Math.round(m.height)>=innerHeight]});
     is(top,[true,true],'the question is under the panel, or the map behind it has shrunk');
     await ev(()=>closeSheet()); is(await ev(()=>!!RT_GO),true);
