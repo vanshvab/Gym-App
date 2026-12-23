@@ -299,7 +299,7 @@ function recapGestures(){
     const down=s.dy>RECAP_PULL&&s.dy>Math.abs(s.dx)*1.2;
     if(!down)s.r.style.transform='';
     if(down){RECAP_SWT=Date.now();navBack()}
-    else if(Math.abs(s.dx)>RECAP_SIDE&&Math.abs(s.dx)>Math.abs(s.dy)*1.5){recapStep(s.dx<0?1:-1);RECAP_SWT=Date.now()}};
+    else if(Math.abs(s.dx)>RECAP_SIDE&&Math.abs(s.dx)>Math.abs(s.dy)*1.5){const d=s.dx<0?1:-1;if(!recapYPhSwipe(s.y,d))recapStep(d);RECAP_SWT=Date.now()}};
   document.addEventListener('touchend',end,{passive:true});
   document.addEventListener('touchcancel',()=>{if(RECAP_SW){RECAP_SW.r.style.transform='';RECAP_SW=null}},{passive:true});
   document.addEventListener('keydown',e=>{if(!document.querySelector('#view .rcs')||$('#scrim'))return;

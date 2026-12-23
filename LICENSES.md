@@ -241,11 +241,19 @@ what it is in its XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`). `test/e
 
 ## Gym equipment pictures (`public/img/eq/gym`)
 
-One picture per station of `domain/stations.js` (69) and six more (plate, no equipment, mat, chair, towel, backpack), twice: `<id>.webp` for the dark theme and `<id>-l.webp` for the light
+One picture per station of `domain/stations.js` (69) six more (plate, no equipment, mat, chair, towel, backpack), and the attachments, small kit and household things of «My gyms» (`domain/gyms.js`), twice: `<id>.webp` for the dark theme and `<id>-l.webp` for the light
 one, 160 × 160, cut out, vendored. AI illustrations generated on 22 Dec 2026 with Recraft (model `nano_banana_3`) on a paid
 account, whose output belongs to the account holder; then cut out, toned to graphite and given one violet part. No brand
 is in them. Each file says what it is in its XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`).
 `test/station-pictures.test.js` holds the folder.
+
+## Pictures of gyms (`public/img/places`)
+
+The 21 scenes offered as a gym's picture in «My gyms» (`GYM_PICS`, `domain/gyms.js`), vendored, each cut out on nothing in two
+sizes: `<id>.webp` (900 × 900, the stage) and `<id>-s.webp` (480 × 480, a tile). AI illustrations generated on 22 Dec 2026 with
+Recraft (model `nano_banana_3`, some sharpened with its crisp upscale) on a paid account, whose output belongs to the account
+holder; then cut out and toned to graphite and violet. No real gym, person or brand is in them. Each file says what it is in its
+XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`). `test/gyms-ui.test.js` holds the folder.
 
 ## Recipe pictures (`public/img/recipes`)
 

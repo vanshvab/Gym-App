@@ -160,6 +160,61 @@ const ALL=['ydays','yvol','ylift','yrec','ymus','yhour','ysport','ynum','yme','y
     is(await ev(()=>{const f=Object.assign({},BPL_FILE);Object.keys(BPL_FILE).forEach(k=>{BPL_FILE[k]=1});const N={R:recapYear('2026'),html:[]},i=N.R.screens.indexOf('ymus');viewSet('recap.look','body');const a=recapHtml(N,i);Object.assign(BPL_FILE,f);const b=recapHtml(N,i);return[a.indexOf('bplstill')>0&&a.indexOf('data-k')<0,b.indexOf('data-k')>0&&b.indexOf('bplstill')<0]}),[true,true],'the silhouette stayed after the figure had come');
   });
 
+  await t('a shared record has the new figure on every tile, with its file loaded already or still on its way',async()=>{
+    /* On main after the new figures the tiles were empty once their file had loaded: the canvas drew only svg. */
+    const shot=()=>ev(async()=>{const R=recapYear('2026'),cv=await recapYShot(R,R.screens.indexOf('yrec')),k=cv.width/360,x=cv.getContext('2d'),host=document.createElement('div');
+      host.className='rcs rc-host';host.innerHTML='<div class="rc-main">'+tr(recapInner(R,R.screens.indexOf('yrec')))+'</div>';document.body.appendChild(host);const o=host.getBoundingClientRect(),out=[];
+      host.querySelectorAll('.rc-r2 .exthumb').forEach(e=>{const b=e.getBoundingClientRect();if(!b.width)return;const d=x.getImageData((b.left-o.left)*k,(b.top-o.top)*k,b.width*k,b.height*k).data,c={};let lit=0;
+        for(let i=0;i<d.length;i+=4){c[d[i]>>3<<10|d[i+1]>>3<<5|d[i+2]>>3]=1;if(d[i+2]-d[i+1]>60&&d[i+2]>150)lit++}out.push([lit,Object.keys(c).length])});host.remove();return out});
+    /* lit: the muscle's violet. shades: the figure is a relief of hundreds, the old flat drawing has under 120. */
+    const good=(a,w)=>{ok(a.length>0,'no tiles');a.forEach((x,i)=>ok(x[0]>30&&x[1]>150,w+', tile '+i+': lit '+x[0]+' px, '+x[1]+' shades'))};
+    await ev(async()=>{for(let i=0;i<200&&!bplReady('thumb');i++)await new Promise(r=>setTimeout(r,50))});good(await shot(),'loaded');
+    await pg.route('**/img/body/thumb-*',async r=>{await new Promise(z=>setTimeout(z,700));r.continue()});await ev(()=>{Object.keys(BPL_FILE).forEach(k=>delete BPL_FILE[k])});
+    good(await shot(),'on its way');await pg.unroute('**/img/body/thumb-*');
+  });
+
+  await t('the best month’s tonnes stand on one line, in the last column too, and inside the screen',async()=>{
+    await pg.setViewportSize({width:375,height:667});await show('yvol');
+    for(const lang of ['en','uk']){const r=await ev(l=>{setLang(l);const R=Object.assign({},recapYear('2026')), n=R.lifted.kg.length;R.lifted=Object.assign({},R.lifted,{kg:R.lifted.kg.map((v,i)=>i===n-1?160400:90000),best:R.range.months[n-1]});
+      document.querySelector('#view .rc-main').innerHTML=tr(recapInner(R,R.screens.indexOf('yvol')));const e=document.querySelector('.rc-lab'),b=e.getBoundingClientRect();return[e.textContent,b.height,b.right<=innerWidth]},lang);
+      ok(/160/.test(r[0])&&r[1]<=16.5&&r[2],lang+': '+r)}
+    await ev(()=>setLang('en'));await pg.setViewportSize({width:390,height:844});
+  });
+
+  await t('the photos of the year: only the ones chosen, big first, a month at a time, and in no picture sent',async()=>{
+    const had=await ev(()=>{const s=JSON.stringify({r:ST.recap||{},b:ST.profile.bp||[],n:ST.profile.born||0});window.ryScr=()=>recapYear('2026').screens.indexOf('yph')>=0;return s});
+    /* real files in the phone's own store: one colour each, so what is on screen says which photo it is */
+    await ev(async()=>{ST.recap={};ST.profile.bp=[];ST.profile.born=1990;const P=[['2026-01-20','front','#d02020'],['2026-01-20','back','#808080'],['2026-05-09','side','#20a020'],['2026-08-20','front','#2020d0']];
+      for(const [d,p,c] of P){const v=document.createElement('canvas');v.width=300;v.height=400;const x=v.getContext('2d');x.fillStyle=c;x.fillRect(0,0,300,400);await bpStore(d,p,await new Promise(r=>v.toBlob(r,'image/png')))}});
+    is(await ev(()=>[ryScr(),recapYear('2026').shots]),[false,4],'photos exist, none chosen: no screen');
+    is(await ev(()=>recapYShots(recapYRange('2026')).map(s=>s.id)),await ev(()=>[bpId('2026-01-20','front'),bpId('2026-01-20','back'),bpId('2026-05-09','side'),bpId('2026-08-20','front')]),'the ids are the photo store’s');
+    /* chosen by a tap on their own screen; a second one of the month takes the first one's place */
+    await ev(()=>{TAB='prog';NAV=[{screen:'recap',params:{ym:'2026'}}];go('recapPhotos',{ym:'2026'})});
+    is(await ev(()=>document.querySelectorAll('.rc-pgrid [aria-pressed="true"]').length),0,'nothing is chosen by itself');
+    for(const id of ['bp-2026-01-20-back','bp-2026-01-20-front','bp-2026-05-09-side','bp-2026-08-20-front'])await pg.click('.rc-pgrid [data-id="'+id+'"]');
+    is(await ev(()=>[...document.querySelectorAll('.rc-pgrid [aria-pressed="true"]')].map(b=>b.dataset.id)),['bp-2026-01-20-front','bp-2026-05-09-side','bp-2026-08-20-front']);
+    is(await ev(()=>recapYear('2026').ph.map(x=>x.date)),['2026-01-20','2026-05-09','2026-08-20']);
+    const big=()=>pg.waitForFunction(()=>{const i=document.querySelector('.rc-big img');return i&&i.naturalWidth}).then(()=>ev(()=>{const i=document.querySelector('.rc-big img'),c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');x.drawImage(i,0,0,1,1);const d=x.getImageData(0,0,1,1).data;return[['red','green','blue'][[0,1,2].sort((a,b)=>d[b]-d[a])[0]],document.querySelector('.rc-bigd').textContent.trim(),document.querySelector('.rc-phs .on').dataset.k]}));
+    await show('yph');is(await big(),['red','20January','2026-01']);
+    ok(await ev(()=>document.querySelector('.rc-shot').hidden),'a Share button on the photos');
+    /* nothing to press lies on the photo; the pencil is a plain icon of the top row, there on this screen only */
+    await pg.setViewportSize({width:320,height:568});
+    is(await ev(()=>{const B=[...document.querySelectorAll('.rc-hd button')].filter(b=>!b.hidden).map(b=>b.getBoundingClientRect()),t=document.querySelector('.rc-hd span').getBoundingClientRect();
+      return[document.querySelectorAll('.rc-big button').length,B.length,B.every(b=>b.width>=44&&b.height>=44&&b.right<=innerWidth),B.every((b,i)=>!i||b.left>=B[i-1].right-.5),t.right<=B[0].left]}),[0,3,true,true,true]);
+    await pg.setViewportSize({width:390,height:844});
+    await ev(()=>recapStep(-1));is(await ev(()=>document.querySelector('.rc-edit').hidden),true,'the pencil off its screen');await ev(()=>{RECAP_SWT=0;recapStep(1)});is(await ev(()=>document.querySelector('.rc-edit').hidden),false);
+    is(await ev(()=>{const R=recapYear('2026');return R.screens.filter((k,i)=>recapYCanShare(R,i)).indexOf('yph')}),-1,'sent with "all screens"');
+    /* a tap on a month, then a swipe over the photo: the next chosen one, and past the last one the next screen */
+    await pg.click('.rc-phs [data-k="2026-05"]');is(await big(),['green','9May','2026-05']);
+    const swipe=dx=>ev(dx=>{RECAP_SWT=0;const b=document.querySelector('.rc-big').getBoundingClientRect(),y=b.top+b.height/2,x=b.left+b.width/2,e=document.elementFromPoint(x,y),T=(k,X)=>e.dispatchEvent(new TouchEvent(k,{bubbles:true,touches:k==='touchend'?[]:[new Touch({identifier:1,target:e,clientX:X,clientY:y})],changedTouches:[]}));T('touchstart',x);T('touchmove',x+dx);T('touchend',x+dx)},dx);
+    await swipe(-120);is(await big(),['blue','20August','2026-08']);is(await ev(()=>recapYHere()),'2026:yph','the swipe left the photos');
+    await swipe(120);is((await big())[2],'2026-05');await swipe(-120);await swipe(-120);is(await ev(()=>recapYHere()),'2026:yend','past the last photo');
+    /* taken off, deleted, another age: gone */
+    is(await ev(()=>{recapYPick('2026','2026-01','bp-2026-01-20-front');const a=recapYear('2026').ph.map(x=>x.ym);bpDel('2026-05-09','side');const b=recapYear('2026').ph.map(x=>x.ym);const o=[];[0,2010].forEach(y=>{ST.profile.born=y;save();const R=recapYear('2026');o.push(ryScr(),R.shots)});return[a,b,o]}),[['2026-05','2026-08'],['2026-08'],[false,0,false,0]]);
+    await ev(()=>{NAV=[{screen:'recapPhotos',params:{ym:'2026'}}];render()});is(await ev(()=>document.querySelectorAll('.rc-pgrid').length),0,'a minor was offered photos');
+    await ev(h=>{h=JSON.parse(h);ST.recap=h.r;ST.profile.bp=h.b;ST.profile.born=h.n;save();RECAP_SWT=0},had);   // a later test sets the clock back, before this swipe
+  });
+
   await t('the days light up for one sport in its own menu colour, the choice stays, and the days of two sports are told',async()=>{
     await show('ydays');
     /* gym 24, run 3, bike, swim and yoga 1 each: the counts by hand (the note at the top) */

@@ -248,8 +248,21 @@ async function main(){
           if(!fs.existsSync(fj)||!fs.existsSync(fp)){missing.push(r.id+' '+combo);continue}
           const ref=JSON.parse(fs.readFileSync(fj,'utf8'));
           const diff=compare(ref,got);
-          const px=await pg.evaluate(function(o){return window.__DIFF(o)},
-            {a:'data:image/png;base64,'+fs.readFileSync(fp).toString('base64'),b:'data:image/png;base64,'+png.toString('base64'),d:PX_DELTA});
+          const judge=function(b){return pg.evaluate(function(o){return window.__DIFF(o)},
+            {a:'data:image/png;base64,'+fs.readFileSync(fp).toString('base64'),b:'data:image/png;base64,'+b.toString('base64'),d:PX_DELTA})};
+          let px=await judge(png);
+          /* Where the page puts the block, to a fraction of a pixel, is not its look: at 2101.25 px its letters round up,
+             at 1973.63 px down, all by one pixel (22 Dec: the card above History became taller). So a picture that differs
+             is taken again with the page moved by an eighth of a pixel at a time. A change inside the
+             block differs in every one. */
+          for(const q of [1,2,3,4,5,6,7].map(function(n){return n/8})){
+            if(px.size||px.bad/px.total<=PX_SHARE)break;
+            const c=await pg.evaluate(function(a){const v=document.getElementById('view');v.style.marginTop=a.q+'px';
+              const g=window.__READ(a.r);return g&&g.clip},{q,r:{fn:r.fn||null,sel:r.sel||null,args:r.args||null}});
+            const p2=c&&await judge(await pg.screenshot({clip:c,fullPage:true}));
+            await pg.evaluate(function(){document.getElementById('view').style.marginTop=''});
+            if(p2&&!p2.size)px=p2.bad<px.bad?p2:px;
+          }
           if(px.size)diff.push('picture '+px.size);
           else if(px.bad/px.total>PX_SHARE)diff.push('picture: '+px.bad+' of '+px.total+' pixels differ');
           if(diff.length)(problems[r.id]=problems[r.id]||[]).push(combo+': '+diff.join('; '));

@@ -133,7 +133,7 @@ function viewAnalytics(){
   let h='';
   if(sc==='gym')h=viewProg();
   /* Overall is overall (Ivan, 11 Dec): the gym's volume block on top, the same function as in Gym */
-  else if(sc==='all')h=uiBlocks([progVolBlock(),weeklyOpenRow(),recapEntry(),actWeekCard(),triCard(),
+  else if(sc==='all')h=uiBlocks([progVolBlock(),weeklyOpenRow(),recapEntry(),activityCard(),actWeekCard(),triCard(),
     uiList([uiRow({pic:uiPic('heart'),raw:true,label:esc(t('nd.acts')),sub:esc(t('nd.actsSub')),onclick:"go('acts')",chev:true})])]);
   else h=sportIn(sc,uiBlocks(ENDUR_SPORTS.indexOf(sc)>=0?statsSport(sc):smoStats(sc)));
   return bar+h;

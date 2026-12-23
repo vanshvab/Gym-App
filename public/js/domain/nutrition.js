@@ -1883,7 +1883,7 @@ function nutritionCoach(){
   nutritionStatus().forEach(x=>out.push(x));
 
   if(e&&g==='bulk'&&e.intake<=e.tdee+50)
-    out.push({k:'bad',t:'Маса без профіциту',s:'їси '+e.intake+' ккал · витрачаєш '+e.tdee+' ккал',
+    out.push({k:'bad',code:'bulkFlat',t:t('food.bulkFlatT'),s:'їси '+e.intake+' ккал · витрачаєш '+e.tdee+' ккал',
       p:'Їжі зараз вистачає лише на те, щоб тримати вагу. Для набору треба їсти трохи більше, ніж витрачаєш: без цього тренування дають менше росту, ніж могли б. Додай 200–300 ккал на день.'});
 
   if(e&&g==='cut'&&sets>0){

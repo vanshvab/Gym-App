@@ -51,8 +51,8 @@ Ivan, 22 Dec, wanted the choice of three: «Як тренуємось?» with me
 (`start.meso`, `start.myo`); the regular training is neither of them (`fsFlip` in `ui/screen-onboard-start.js`), so one of
 the three always stands chosen. Without a mesocycle the sets still move with recovery, so its text does not say "same sets".
 With no sex chosen the two mannequins stand right of the program's name.
-Still to come: the figure itself. This step brightens its lit muscles with a filter of its own (`.fs-fig image`), and
-Ivan rejects that light; it moves onto the shared `bplFig` once that one's light is approved.
+The figure moves onto the shared `bplBody` ('lite', 'small') in the body-figure owner's sweep, which also takes out the
+filter this screen had (`.fs-fig image`), and deletes `ui/body-plate.js` and `data/body-plate.js`.
 
 ## Limits of myo-reps (own PR)
 The app holds them (S214): `slotFinisher(m, week, slot)` in `domain/session.js` is the one place a finisher is read from,
@@ -63,10 +63,15 @@ Tested in `test/finisher-limits.test.js`.
 The fr- places in `test/sweep.js` hold a first run's state for every draw of the place, a redraw and Back too. CSS that
 reads the page with `:has()` must name the live page (`:where(#view)`): the page sliding out is still in the document.
 
+## Merged 22 Dec
+#387 training days `7f99587d3`; #394 limits of myo-reps `925cbbd4d`; #400 three cards `eae53e357`; #401 imported technique
+`d30d3fdc9`; #377 the first run `b54016c6c`; #386 goal names (this file came with it).
+
 ## Closed
 - Push/pull/legs on 4 days as a rolling order: worse than upper / lower at 45, 60 and 90 minutes; left out (22 Dec).
 
 ## Open
-- An imported program's technique (myo-reps, a drop set) is read by `PROGF.tech` but `draftSlot` (`data/program-import.js`)
-  does not put it in the slot, so the logger offers no finisher for it.
+- When that sweep is on main: look at the first screen, the plan step and "First workout done" (SE, 13, Pro Max, in Safari's
+  height too, dark and light, with no sex chosen).
+- No recorded program file with a technique exists here; `test/import-technique.test.js` uses a page written for it.
 - Proposal to write: a mixed program (some days split, some full body). No build.
