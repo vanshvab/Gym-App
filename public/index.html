@@ -2093,6 +2093,8 @@ button.meava{padding:0;border:0;cursor:pointer}
 .avabig{margin:var(--sp-2) 0 var(--sp-3)}
 .avabig img{display:block;width:100%;max-width:min(100%,48vh);height:auto;aspect-ratio:1;margin:0 auto;border-radius:28px}
 .avaname{text-align:center;font-weight:700;font-size:var(--fs-lg);margin-bottom:var(--sp-4)}
+#avastep.avastep{display:grid;align-content:center;justify-items:center;min-height:72px;text-align:center}
+.avanow.ok svg{color:var(--ok);flex:none}
 .avanow{display:flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:var(--tap);color:var(--fg-2);font-weight:600}
 .avadel{margin-top:var(--sp-2)}
 .avadelrow{margin-top:var(--sp-4)}
@@ -5529,6 +5531,32 @@ html:has(.appbar.hasseg){scroll-padding-top:calc(var(--abh) + var(--sbar))}
 html:has(.appbar.haspin){scroll-padding-top:calc(var(--abh) + var(--sp-2) + var(--prow))}
 html:has(.appbar.hasseg.haspin){scroll-padding-top:calc(var(--abh) + var(--sbar) + var(--prow))}
 html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--sbar))}
+/* the training calendar (ui/screen-cal.js) */
+.cal-week,.cal-its,.cal-tpls{display:flex;flex-direction:column;gap:var(--sp-2)}
+.cal-nav{margin:0}.cal-nav .iconbtn{width:var(--tap);height:var(--tap)}
+.cal-day{display:flex;align-items:center;gap:var(--sp-2);background:var(--tile);border-radius:var(--r);padding:var(--sp-2) var(--sp-3)}
+.cal-day.now{box-shadow:inset 0 0 0 1.5px var(--fg)}.cal-day.rest{padding-block:4px}
+.cal-dd{flex:none;width:34px;text-align:center}.cal-dd small{display:block;font-size:12px;color:var(--fg-2)}.cal-dd b{font-size:18px;font-variant-numeric:tabular-nums}
+.cal-its{flex:1;min-width:0}.cal-rest{flex:1;font-size:14px;color:var(--fg-2)}
+.cal-it,.cal-tpl{display:flex;flex-direction:column;justify-content:center;gap:5px;width:100%;min-height:var(--tap);padding:4px 0;border:0;background:none;color:inherit;font:inherit;text-align:left}
+.cal-tpl{padding:var(--sp-3) var(--sp-4);border-radius:var(--r-sm);background:var(--tile)}
+.cal-it small,.cal-tpl small{font-size:12px;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.cal-t{display:flex;align-items:center;gap:var(--sp-2);min-width:0}.cal-t b{flex:1;min-width:0;font-size:var(--fs-md);line-height:1.25;overflow-wrap:anywhere}
+.cal-ic{flex:none;display:grid;color:var(--sport,var(--acc))}
+.cal-plus{flex:none;display:grid;place-items:center;width:var(--tap);height:var(--tap);margin-right:-8px;padding:0;border:0;border-radius:var(--r-sm);background:none;color:var(--fg-2)}
+.cal-st{flex:none;display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:7px;background:var(--ctl);color:var(--fg-2);font-size:12px;font-weight:600;white-space:nowrap}
+.cal-st.ok{color:var(--ok)}.cal-st.warn{color:var(--warn)}.cal-st.bad{color:var(--bad)}
+.cal-g{display:block;width:100%}
+.cal-sum,.cal-head,.cal-simple{display:flex;flex-direction:column;gap:var(--sp-3)}.cal-sum p,.cal-head p{margin:0}
+.cal-two{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4)}.cal-m{min-width:0}.cal-m>span:first-child{font-size:12px;color:var(--fg-2)}
+.cal-m b{display:flex;align-items:baseline;gap:6px;font-size:var(--fs-lg);font-variant-numeric:tabular-nums}.cal-m b i{font-style:normal;font-size:13px;font-weight:500;color:var(--fg-2)}
+.cal-tr{display:block;height:var(--meter-h);margin-top:6px;border-radius:2px;background:var(--meter-track);overflow:hidden}.cal-tr i{display:block;height:100%;background:var(--sport,var(--acc))}
+.cal-four{display:flex;justify-content:space-between;gap:var(--sp-2)}.cal-four b{display:block;font-size:18px;font-variant-numeric:tabular-nums}.cal-four small{font-size:12px;color:var(--fg-2)}
+.cal-why{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:var(--tap);padding:0;border:0;background:none;color:var(--fg-2);font:inherit;font-size:13px}
+.cal-zc{display:block;width:10px;height:32px;border-radius:3px;background:var(--sport,var(--acc))}.cal-ind{padding-left:34px}
+.cal-rep{display:flex;align-items:center;gap:var(--sp-2);min-height:36px;padding:0 var(--sp-4);background:var(--tile-2);color:var(--fg-2);font-size:13px;font-weight:600}
+.cal-durr{display:flex;align-items:center;gap:var(--sp-3)}.cal-durr>span:first-child{flex:1}.card .cal-durr .istep,.card .cal-durr .istep button{height:var(--tap)}
+.cal-wrap .k-label,.cal-wrap .k-sub{white-space:normal;overflow:visible}
 /* the new design's own pieces (ui/screen-health.js, ui/screen-sport.js) */
 .endname{margin:var(--sp-1) 0 0;font-size:var(--fs-xl);line-height:1.15}
 .hero .endname + .tiny{margin-top:var(--sp-1)}
@@ -5648,6 +5676,31 @@ body:has(:where(#view) .fs-done) #tabbar,body:has(:where(#view) .fs-in) #tabbar{
 .fs-ei{display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:color-mix(in srgb,var(--h) 24%,transparent);color:var(--h);flex:none}
 .fs-quiet{gap:8px;flex:none}
 .fs-quiet button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:13px;font:inherit;font-size:14px;font-weight:600;color:var(--fg-2);background:color-mix(in srgb,var(--fg) 6%,transparent);white-space:nowrap}
+/* The sign-in screen (ui/screen-signin.js; Ivan, 22 Dec, pictures login8 / logmore): one layer the size of what can be seen,
+   the picture takes what the form leaves, so with the keyboard up it is the picture that gives way. */
+.signin{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);z-index:59;display:flex;flex-direction:column;gap:var(--sp-3);
+  overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+  padding:max(var(--sp-5),var(--topfree)) max(24px,calc(50% - 220px)) max(var(--sp-3),var(--safe-b));background:radial-gradient(90% 46% at 50% 27%,#3a3a42,#0b0b0d 100%)}
+.signin>*{flex:none}
+.signin>.signin-pic{flex:1 1 0;min-height:0;margin:0 -10px;display:flex}
+.signin>.signin-pic.wide{margin:0 -24px}
+.signin-pic img{width:100%;height:100%;min-height:0;object-fit:contain;object-position:50% 58%}
+.signin h1{font-family:var(--font-brand);font-weight:700;font-size:25px;line-height:1.22;letter-spacing:-.01em;margin:0;text-wrap:balance;overflow-wrap:break-word}
+.signin p{margin:0}
+.signin>#au_msg{color:var(--bad)}
+.signin-lead{color:var(--fg-2);font-size:15px;line-height:1.4;overflow-wrap:break-word}
+.signin-lead:empty,.signin #au_msg:empty{display:none}
+.signin .k-field input{height:54px;border:0;border-radius:16px;background:var(--ctl);padding:0 18px;font-size:17px;color:var(--fg)}
+.signin #au_code{font-size:26px;text-align:center;letter-spacing:.3em;font-variant-numeric:tabular-nums}
+.signin .k-btn{min-height:54px;border-radius:16px;font-size:17px;width:100%}
+.signin .fs-legal{margin:0;flex-wrap:wrap}
+.signin .fs-legal+.fs-legal{margin-top:calc(-1*var(--sp-3))}
+.signin-data{min-height:44px;padding:0 6px;border:0;background:none;font:inherit;color:var(--fg-2);text-decoration:underline;text-underline-offset:3px}
+html.kb .signin .fs-legal{display:none}
+@media (max-height:700px){html.kb .signin>.signin-pic{display:none}}   /* an iPhone SE: what is left of it would be a stamp */
+:root[data-theme=light] .signin{background:radial-gradient(90% 46% at 50% 27%,#fff,#e4e4ea 100%)}
+@media (prefers-color-scheme:light){:root:not([data-theme]) .signin{background:radial-gradient(90% 46% at 50% 27%,#fff,#e4e4ea 100%)}}
+html:has(:where(#view) .signin),html:has(:where(#view) .signin) body{overflow:hidden}
 .fs-legal{display:flex;align-items:center;justify-content:center;margin:-8px 0 -10px;font-size:12px;color:var(--fg-2)}
 .fs-legal a{color:var(--fg-2);text-decoration:underline;text-underline-offset:3px;min-height:44px;min-width:44px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center}
 /* a question, a step */
@@ -6355,6 +6408,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/avoid.js"></script>
 <script src="js/data/strings/body.js"></script>
 <script src="js/data/strings/breath.js"></script>
+<script src="js/data/strings/cal.js"></script>
 <script src="js/data/strings/cards.js"></script>
 <script src="js/data/strings/checkin.js"></script>
 <script src="js/data/strings/claude.js"></script>
@@ -6397,6 +6451,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/recap.js"></script>
 <script src="js/data/strings/sedit.js"></script>
 <script src="js/data/strings/share.js"></script>
+<script src="js/data/strings/signin.js"></script>
 <script src="js/data/strings/smode.js"></script>
 <script src="js/data/strings/start.js"></script>
 <script src="js/data/strings/stats.js"></script>
@@ -6480,6 +6535,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/endur-records.js"></script>
 <script src="js/domain/cardio-rest.js"></script>
 <script src="js/domain/workout-build.js"></script>
+<script src="js/domain/calendar.js"></script>
 <script src="js/domain/workout-file.js"></script>
 <script src="js/domain/ble.js"></script>
 <script src="js/domain/ble-session.js"></script>
@@ -6648,6 +6704,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-consent.js"></script>
 <script src="js/ui/screen-access.js"></script>
 <script src="js/ui/screen-age.js"></script>
+<script src="js/ui/screen-signin.js"></script>
 <script src="js/ui/screen-body.js"></script>
 <script src="js/ui/screen-import.js"></script>
 <script src="js/ui/import-rides.js"></script>
@@ -6656,6 +6713,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-health.js"></script>
 <script src="js/ui/sport-hue.js"></script>
 <script src="js/ui/screen-sport.js"></script>
+<script src="js/ui/screen-cal.js"></script>
 <script src="js/ui/sport-modes.js"></script>
 <script src="js/ui/breath.js"></script>
 <script src="js/app.js"></script>

@@ -77,6 +77,8 @@ function blank(){return{
   /* The cycle and the day's answers (core/private.js): two stamped answers and
      two lists of records, synced with the account like the weigh-ins. */
   cycle:{has:null,ask:null,periods:[],days:[]},
+  /* What is planned on the calendar, one stamped decision per entry — see domain/calendar.js. */
+  cal:{},
   friends:[],
   onboard:null
 }}

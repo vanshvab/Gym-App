@@ -38,6 +38,7 @@ const ok=(c,what)=>is(!!c,true,what);
   const p=await ctx.newPage();
   const errs=[];p.on('pageerror',e=>errs.push(String(e).slice(0,140)));
   await p.goto('http://localhost:'+port+'/',{waitUntil:'networkidle'});
+  await p.evaluate(require('./probe.js').SIGNBACK+'save();render()');       // signed in: without an account there is only the sign-in screen (test/signin-gate.test.js)
   await p.waitForTimeout(600);
 
   /* A day with one logged food: the row carries a delete button, which is

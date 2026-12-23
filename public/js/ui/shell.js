@@ -265,6 +265,7 @@ function stGroup(title,rows,foot,cls){
 }
 function stPage(groups){return'<div class="st-page">'+groups.join('')+'</div>'}
 function sheet(html){
+  if(typeof signinHolds==='function'&&signinHolds())return;   // nothing opens over the sign-in screen (ui/screen-signin.js)
   const c=SHEET&&$('#scrim .sheetc');
   const to=navSheetShown(html,c&&c.parentNode?c.parentNode.scrollTop:null);   // ui/nav.js: the scroll this sheet comes back to
   SHEET=html;

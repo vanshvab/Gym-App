@@ -117,6 +117,30 @@ const posts=c=>c.filter(x=>x==='POST /api/avatar').length;
     is([r.verdict,said,errs],['ok',[],[]]);
   });
 
+  await t('«Зависло і не було перевірки»: after a photo is picked the screen stays alive, says it is checking, and then that friends see it',async function(){
+    /* A clock on the page itself: the longest time it could not run anything while the model was built and used. A
+       fresh page, so the model is loaded here and not before. */
+    const F=await boot({lang:'en',seed:'none',state:SIGNIN(ivan)});
+    const fc=[]; await wire(F.page,W,fc); REPLY='allow';
+    let open; HOLD=new Promise(r=>{open=r});
+    const step=()=>F.page.evaluate(()=>document.querySelector('#avastep').innerText.trim());
+    await F.page.evaluate("avaTap()"); await F.page.waitForTimeout(600);
+    await F.page.evaluate(()=>{window.GAP=0;let l=performance.now();window.GT=setInterval(()=>{const n=performance.now();GAP=Math.max(GAP,n-l);l=n},5)});
+    await pick(F,FX('avatar-1024.jpg'));
+    await F.page.waitForSelector('#avastep .k-wait',{timeout:10000});
+    ok(/Checking the photo/.test(await step()),await step());
+    for(let i=0;i<300&&!posts(fc);i++)await F.page.waitForTimeout(100);
+    const gap=await F.page.evaluate(()=>{clearInterval(GT);return GAP});
+    is(posts(fc),1,'never reached the server');
+    ok(await F.page.evaluate(()=>typeof tf==='undefined'),'the model was built on the page itself');
+    console.log('     the page stood still for at most '+Math.round(gap)+' ms');
+    open(); HOLD=null;
+    await F.page.waitForFunction(()=>/Friends see it now/.test(document.querySelector('#avastep').innerText),null,{timeout:20000});
+    is(F.errors,[]);
+    await F.close();
+    W.DB.db.prepare("DELETE FROM avatars").run();
+  });
+
   await t('while the server checks, the profile says so; then the photo is shared and the line goes',async function(){
     let open; HOLD=new Promise(r=>{open=r}); REPLY='allow';
     await A.page.evaluate('idSheet()');

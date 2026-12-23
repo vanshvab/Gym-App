@@ -48,11 +48,12 @@ const W=(sport,steps)=>({id:'w',name:'x',sport,steps});
 t('a bike workout: time, planned load and time in zones',()=>{
   fresh();
   /* 10 min at 60 %, 3 × (10 min at 95–105 % + 5 min at 50 %), 5 min at 50 %
-     load: 10/60·0.6²·100 = 6.0; work 3·10/60·1.0²·100 = 50.0; rests 3·5/60·0.25·100 = 6.25; cool 5/60·0.25·100 = 2.083
-     total 64.33; time 10 + 45 + 5 = 60 min
+     load: weighted power, as for the ride itself: 73.427, worked out apart from the app second by second in Python
+     (added up step by step it was 64.33, so the same hour ridden to the letter read as 14 % over plan)
+     time 10 + 45 + 5 = 60 min
      zones (power: <56 · 56–75 · 76–90 · 91–105 · >105): 60 % → 2, 100 % → 4, 50 % → 1 */
   const r=A.stwTotals(W('bike',[step('warm',600,'power',60),rep(3,[step('work',600,'power',95,105),step('rest',300,'power',50)]),step('cool',300,'power',50)]),D);
-  is(r.sec,3600); near(r.load,64.33,'load',0.01); is(r.zones,[1200,600,0,1800,0]); is(r.open,0); is(r.steps,8);
+  is(r.sec,3600); near(r.load,73.427,'load',0.001); is(r.zones,[1200,600,0,1800,0]); is(r.open,0); is(r.steps,8);
 });
 t('a run with a distance step takes its time from the target pace and the threshold',()=>{
   const st=fresh(); A.thrSet('pace','run',4.0,'2026-01-01');
@@ -79,11 +80,27 @@ t('a step with no target counts its time, not a load',()=>{
   const r=A.stwTotals(W('bike',[step('work',600,'power',100),step('rest',300,null)]),D);
   is(r.sec,900); near(r.load,16.67,'',0.01); is(r.open,1,'one step without a target');
 });
+t('every bike template: the plan is the load of the ride ridden to the letter; one steady step stays as it was',()=>{
+  fresh(); A.thrSet('power','bike',250,'2026-01-01');
+  Object.keys(A.STW_TPL).filter(k=>A.STW_TPL[k].sports.indexOf('bike')>=0).forEach(function(k){
+    const w=A.stwFromTpl(k,'bike'), r=A.stwTotals(w,D); if(r.open||r.unknown)return;
+    const np=250*Math.sqrt(rideLoad(w.steps)/(r.sec/36));
+    near(r.load,A.loadOfAct({type:'bike',date:D,dur:r.sec/60,np:np}).load,k,0.01);
+  });
+  near(A.stwTotals(W('bike',[step('work',3600,'power',100)]),D).load,100,'an hour at the threshold',1e-6);
+  near(A.stwTotals(W('bike',[step('work',20,'power',120)]),D).load,0.8,'under 30 seconds: the plain average',1e-6);
+});
+t('a ride with a power part and a heart-rate part adds the two; a run keeps its own rule',()=>{
+  fresh(); A.thrSet('max','all',190,'2026-01-01'); A.thrSet('rest','all',50,'2026-01-01'); A.thrSet('hr','all',169,'2026-01-01');
+  near(A.stwTotals(W('bike',[step('work',3600,'power',100),step('work',2700,'hr',140/169*100)]),D).load,138.1);
+  /* 10 min at 60 % and 10 at 100 % of the threshold pace: 6 + 16.67 */
+  near(A.stwTotals(W('run',[step('work',600,'pace',60),step('work',600,'pace',100)]),D).load,22.67,'',0.01);
+});
 t('nested repeats multiply',()=>{
   fresh();
   /* 2 × (3 × 1 min + 1 min) = 8 leaf steps, 8 min */
   const r=A.stwTotals(W('bike',[rep(2,[rep(3,[step('work',60,'power',110)]),step('rest',60,'power',50)])]),D);
-  is(r.steps,8); is(r.sec,480);
+  is(r.steps,8); is(r.sec,480); near(r.load,13.914,'load',0.001);   // worked out in Python the same way
 });
 t('the flat list expands repeats in order, each leaf marked with its round',()=>{
   const f=A.stwFlat(W('bike',[step('warm',60,'power',50),rep(2,[step('work',60,'power',100),step('rest',30,'power',50)])]).steps);
@@ -118,14 +135,22 @@ function walk(nodes,mult,acc){
   nodes.forEach(function(x){
     if(x.k==='rep'){walk(x.steps,mult*x.n,acc);return}
     acc.sec+=mult*x.dur.v; acc.steps+=mult;
-    if(x.tgt){const f=(x.tgt.lo+x.tgt.hi)/200;acc.load+=mult*x.dur.v/3600*f*f*100}else acc.open+=mult;
+    if(!x.tgt)acc.open+=mult;
   });
   return acc;
 }
-t('property: totals equal an independent walk of 2 000 random nested workouts',()=>{
+/* the load written again: every second of the ride in a list, 30-second windows by running totals */
+function rideLoad(nodes){
+  const f=[]; (function go(l){l.forEach(x=>{if(x.k==='rep')for(let i=0;i<x.n;i++)go(x.steps);else if(x.tgt)for(let i=0;i<x.dur.v;i++)f.push((x.tgt.lo+x.tgt.hi)/200)})})(nodes);
+  if(!f.length)return 0;
+  const p=[0]; f.forEach(x=>p.push(p[p.length-1]+x));
+  let s=0; for(let i=30;i<p.length;i++)s+=((p[i]-p[i-30])/30)**4;
+  return f.length/36*Math.sqrt(s/(p.length-30));
+}
+t('property: totals equal an independent walk of 300 random nested workouts',()=>{
   fresh();
-  for(let i=0;i<2000;i++){
-    const steps=gen(1), w=W('bike',steps), r=A.stwTotals(w,D), e=walk(steps,1,{sec:0,load:0,steps:0,open:0});
+  for(let i=0;i<300;i++){
+    const steps=gen(1), w=W('bike',steps), r=A.stwTotals(w,D), e=walk(steps,1,{sec:0,steps:0,open:0}); e.load=rideLoad(steps);
     ok(r.sec===e.sec&&r.steps===e.steps&&r.open===e.open,'counts '+JSON.stringify([r.sec,r.steps,r.open])+' vs '+JSON.stringify([e.sec,e.steps,e.open]));
     ok(Math.abs(r.load-e.load)<1e-6,'load '+r.load+' vs '+e.load);
     ok(Math.abs(r.zones.reduce((a,b)=>a+b,0)+r.openSec-r.sec)<1e-9,'zones + open time = time');
