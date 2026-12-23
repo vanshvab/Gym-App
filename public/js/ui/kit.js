@@ -522,8 +522,9 @@ function scopeSet(key,val,was){
   const e=typeof window!=='undefined'?window.event:null, b=e&&e.target&&e.target.closest&&e.target.closest('.k-segrow>button');
   const on=b&&b.parentNode.querySelector('button[aria-selected="true"]');
   if(on&&typeof ntScope==='function')ntScope(+b.getAttribute('data-i')>+on.getAttribute('data-i')?1:-1);
+  const left=typeof tabPageLeave==='function'?tabPageLeave(key,val):null;   // the switch of a tab's page opened from elsewhere (ui/tabs.js)
   viewSet(key,val);render();
-  window.scrollTo(0,SCOPEY[key+':'+val]||0);
+  if(!(left&&left.same))window.scrollTo(0,SCOPEY[key+':'+val]||0);
 }
 /* A tab's pinned switch lives IN the app bar, as its second row (index.html, .appbar.seg): one sticky layer, so
    nothing can drift between header and switch and nothing shows through between them (P0, 12 Dec). render()

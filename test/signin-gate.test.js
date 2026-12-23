@@ -114,6 +114,18 @@ const typeCode=async(p,mail)=>{await p.fill('#au_mail',mail);await p.click('#au_
     ok(await inApp(),'signed out');
   });
 
+  /* CI, 23 Dec (test/more-friends): on a slow connection the answer to the last session came after the next sign-in and threw the person out of it. */
+  await t('a late no to the last session does not sign out the one signed into since',async()=>{
+    const before=answer;let late;const asked=new Promise(r=>{answer=x=>/\/api\/friends$/.test(x.request().url())?(late=x,r()):x.fulfill({status:503,contentType:'application/json',body:'{"error":"x"}'})});
+    const was=await b.evaluate(()=>{window.__late=api('friends').catch(e=>e.status);return CL().token});await asked;
+    ok(late.request().headers().authorization==='Bearer '+was,'asked with the last session');
+    await b.evaluate(()=>{CL().token='signed-in-since';save()});
+    await late.fulfill({status:401,contentType:'application/json',body:'{"error":"auth"}'});
+    is(await b.evaluate(()=>window.__late),401);await b.waitForTimeout(150);
+    is(await b.evaluate(()=>CL().token),'signed-in-since');ok(await inApp(),'the sign-in screen');
+    await b.evaluate(x=>{CL().token=x;save()},was);answer=before;
+  });
+
   /* ---------- 4. the session ended on the server, in the middle of a workout ---------- */
   await t('a session the server ended: the sign-in screen at once, and the workout and the records untouched',async()=>{
     await b.evaluate(()=>{NAV=[];beginDay(ST.mesos.find(x=>x.active),0,1);ST.draft.entries[0].sets[0].w=72.5;save()});

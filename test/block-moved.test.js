@@ -54,17 +54,15 @@ const PX_DELTA=40, PX_SHARE=0.002;
    html[data-area] follows TAB (tabsArea, ui/tabs.js) and sets --hi, the hue of
    a block's line, so a block drawn after More's took More's hue and the same
    block drawn first took the boot tab's (Body weight on iPhone SE, 14 Dec).
-   Body is reached from More (screen-body.js), Activities from Training's row
-   (screen-train.js), the Strategy screen from Food's phase card (screen-food.js). */
+   Body is reached from More (screen-body.js), the Strategy screen from Food's phase card (screen-food.js). */
 const AT={
   body:"TAB='me';NAV=[{screen:'body'}]",
-  acts:"TAB='train';NAV=[{screen:'acts'}]",
   strategy:"TAB='food';NAV=[{screen:'strategy'}]",
   me:"NAV=[];TAB='me'",
   /* the one design's tabs (15 Dec): Health, Sport in its Gym mode, Analytics */
   health:"NAV=[];TAB='health'",
   sport:"NAV=[];TAB='train';viewSet('sport.scope','gym')",
-  prog:"NAV=[];TAB='prog';viewSet('stats.scope','gym')",
+  all:"NAV=[];TAB='prog';viewSet('stats.scope','all')",
 };
 /* id      the block
    fn      the function that draws it (or sel: a selector, for a block with no function of its own)
@@ -78,17 +76,17 @@ const MOVED=[
   {id:'bodyPhotos',      fn:'bodyPhotos',      from:AT.body,     to:null},
   {id:'bodyRemind',      fn:'bodyRemind',      from:AT.body,     to:null},
   {id:'bdue',            sel:'.bdue',          from:AT.body,     to:null},
-  {id:'recoverySection', fn:'recoverySection', from:AT.acts,     to:null},
+  /* 23 Dec: Activities no longer repeats these three (Ivan: «Дублікатів також»); each is photographed on the one
+     screen that draws it — Recovery on Health, this week and triathlon on Analytics · Overall. */
+  {id:'recoverySection', fn:'recoverySection', from:AT.health,   to:null},
   /* 15 Dec: the classic design is gone (Ivan: «старого дизайну не повинно бути взагалі ні в кого»), and with it
-     the old places of these three. Each lives where the one design has drawn it for everyone since 14 Dec —
-     the cycle row in Health, the history strip in Sport (ia.md 3.1), the twelve-week chart in Analytics
-     without its Weight mode (R3, Ivan 10 Dec) — and was photographed again THERE, so a later change of its
-     look is caught as before. */
-  {id:'cycleCard',       fn:'cycleCard',       from:AT.health,   to:null},
+     the old place of this one. It lives where the one design has drawn it for everyone since 14 Dec, in Sport
+     (ia.md 3.1), and was photographed again THERE, so a later change of its look is caught as before. (Two more were
+     here until 23 Dec and went as repeats: the twelve-week chart, a second Trend — test/dup-gym-weeks.test.js — and
+     the cycle row, a second Cycle tile — test/dup-cycle-row.test.js.) */
   {id:'historyStrip',    fn:'historyStrip',    from:AT.sport,    to:null},
-  {id:'meChart',         fn:'meChart',         from:AT.prog,     to:null, args:[{noWeight:true}]},
-  {id:'actWeekCard',     fn:'actWeekCard',     from:AT.acts,     to:null},
-  {id:'triCard',         fn:'triCard',         from:AT.acts,     to:null},
+  {id:'actWeekCard',     fn:'actWeekCard',     from:AT.all,      to:null},
+  {id:'triCard',         fn:'triCard',         from:AT.all,      to:null},
 ];
 
 /* The state every block is drawn on. Runs in the page after the lifter is seeded. */

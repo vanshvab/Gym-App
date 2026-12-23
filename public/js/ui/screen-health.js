@@ -4,7 +4,7 @@
    day strip. Top to bottom: what today asks for (the strip), "time to measure"
    when it is, Recovery (the day's card; Patterns and How to improve as two rows
    that open them whole), then the body — weight, measurements, body fat,
-   photos — the cycle, and the reminders. Every block is the same function the
+   photos — and the reminders. The cycle is a tile of the strip and nothing else. Every block is the same function the
    old screens draw, in the same wrapper (.bodyscr), so it looks the same; uiBlocks owns the space
    between them
    (test/new-design.test.js compares each with its old place).
@@ -16,8 +16,8 @@ function viewHealth(){
   /* the optional blocks go through cardBlock (ui/card-edit.js): hidden ones are not drawn, and «Edit screen» at the
      page's end puts the screen in edit mode (Ivan chose the page's end on 21 Dec; see ui/card-edit.js) */
   const cb=(k,html,o)=>cardBlock(k,html,Object.assign({tab:'health'},o));
-  return uiTitle(esc(t('nd.tabHealth')))+uiBlocks([healthToday(),(typeof cycleRow==='function'?cycleRow():''),bs(cb('ms',bodyDue(),{dep:1})),
-    cb('rec',recoverySection(true)),cb('rec',healthFolds(),{dep:1}),
+  return uiTitle(esc(t('nd.tabHealth')))+uiBlocks([healthToday(),bs(cb('ms',bodyDue(),{dep:1})),
+    cb('rec',recoverySection()),cb('rec',healthFolds(),{dep:1}),
     bs(bodyWeight(),'hweight'),bs(cb('ms',bodyTape(),{set:'cedMsSet()'})),bs(cb('fat',bodyFat())),bs(cb('fat',bodyRecomp(),{dep:1})),bs(cb('bp',bodyPhotos())),bs(cb('ms',bodyRemind(),{dep:1}),'hremind'),cedFoot('health')])+cedBar('health');
 }
 
@@ -66,7 +66,8 @@ function healthCells(){
   /* the check-in: what is due in it by name (weight, tape, photos), or when the next one is. The tape's own tile
      went into it (Ivan, 22 Dec: measurements live inside Check-in); an order saved with it keeps every other place. */
   cells.push(Object.assign({k:'checkin',pic:'checkin',lb:t('nd.checkin'),onclick:"go('checkin')"},ckTile()));
-  /* the cycle, only for someone who said she has one */
+  /* the cycle, only for someone who said she has one: Health's one way into it (Ivan, 23 Dec: «Лише в слайдері»),
+     so it is not among the tiles «Edit screen» can hide (CARD_TILES, ui/card-edit.js) */
   if(typeof hasCycle==='function'&&hasCycle()){
     const s=typeof cyState==='function'?cyState():{kind:'none'};
     cells.push({k:'cycle',pic:'drop',lb:t('cycle.title'),onclick:"go('cycle')",
