@@ -340,8 +340,8 @@ function clThread(){
     const pos=first&&last?'solo':first?'top':last?'end':'mid';
     const st=i===lastMine?clStatus(m):null;
     const rx=clRxOf(m);
-    h+='<div class="clb '+side+' '+pos+(last?' tail':'')+(m.pending?' pend':'')+(rx.length?' rx':'')+'" data-mid="'+esc(String(m.id))+'">'+
-      clQuote(m)+'<span class="cl-txt">'+usr(m.body)+'</span>'+clRxBadge(m,rx)+'</div>';
+    h+='<div class="clb '+side+' '+pos+(m.share?' shr':'')+(last?' tail':'')+(m.pending?' pend':'')+(rx.length?' rx':'')+'" data-mid="'+esc(String(m.id))+'">'+
+      clQuote(m)+(m.share?shareCard(m):'<span class="cl-txt">'+usr(m.body)+'</span>')+clRxBadge(m,rx)+'</div>';
     if(last){
       if(m.pending)h+='<div class="cl-meta">'+uiWaitIn(t('crewlook.sending'))+'</div>';
       else h+='<div class="cl-meta">'+esc(clTime(m.at))+(st?' · '+esc(st.text):'')+'</div>';
@@ -726,7 +726,7 @@ async function clInviteRevoke(el){
   clInviteDraw();
 }
 
-/* ---------- a link that invites: ?add=<nickname> or ?inv=<token> ----------
+/* ---------- a link that invites: ?add=<nickname> or ?inv=<token>, or shows a program: ?prog=<token> ----------
    Ivan, 14 Dec: he opened his own ?add= link in Telegram, which has a browser
    of its own and no account in it, and the app showed the first run and forgot
    the invite — it lived in a variable, and the sign-in round trip reloads.
@@ -748,14 +748,15 @@ function invShown(){return!!invPending()}      // said yes to and still signed o
 function invFromUrl(){
   /* The token kept by yesterday's version, moved once to where it lives now. */
   if(ST.settings&&ST.settings.invTok){if(!ST.invite)ST.invite={k:'inv',v:ST.settings.invTok,at:stampAt(),go:false};ST.settings.invTok='';save()}
-  const q=new URLSearchParams(location.search||''), add=q.get('add'), inv=q.get('inv');
-  if(add==null&&inv==null)return;
-  q.delete('add');q.delete('inv');
+  const q=new URLSearchParams(location.search||''), add=q.get('add'), inv=q.get('inv'), prog=q.get('prog');
+  if(add==null&&inv==null&&prog==null)return;
+  q.delete('add');q.delete('inv');q.delete('prog');
   const rest=q.toString();
   history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')+location.hash);
-  if(inv!=null){
-    if(!/^[0-9a-f]{32}$/.test(inv)){toast(t('crewlook.invBroken'),{kind:'warn'});return}
-    ST.invite={k:'inv',v:inv,at:stampAt(),go:false};
+  if(inv!=null||prog!=null){
+    const v=prog!=null?prog:inv;
+    if(!/^[0-9a-f]{32}$/.test(v)){toast(t(prog!=null?'progshare.gone':'crewlook.invBroken'),{kind:'warn'});return}
+    ST.invite={k:prog!=null?'prog':'inv',v:v,at:stampAt(),go:false};
   }else{
     const h=String(add).trim().replace(/^@/,'').toLowerCase();
     if(!INV_HANDLE.test(h)){toast(t('crewlook.invBroken'),{kind:'warn'});return}
@@ -764,7 +765,7 @@ function invFromUrl(){
   INVWHO=null;save();
 }
 /* The link again, for "open it in Safari". */
-function invUrl(p){return location.origin+'/?'+(p.k==='inv'?'inv=':'add=')+encodeURIComponent(p.v)}
+function invUrl(p){return location.origin+'/?'+(p.k==='add'?'add=':p.k+'=')+encodeURIComponent(p.v)}
 /* Telegram, Instagram, Facebook and friends open links in a browser of their
    own, with storage of their own: the account from Safari is not there. */
 function invInApp(){
@@ -798,7 +799,9 @@ function invWho(p){
   return INVWHO;
 }
 function viewInvite(){
-  const p=invPending(), w=invWho(p), me=signedIn();
+  const p=invPending();
+  if(p.k==='prog')return viewShareLand(p);         // ui/program-send.js
+  const w=invWho(p), me=signedIn();
   const mine=me&&w.who&&String(w.who.handle).toLowerCase()===String(CL().user.handle||'').toLowerCase();
   if(w.gone||mine)return'<div class="cl-root cl-clean cl-land">'+uiStack(brandBlock(),
     '<h2 class="k-title">'+esc(t(mine?'crewlook.landOwn':'crewlook.landGone'))+'</h2>',
@@ -828,6 +831,7 @@ function inviteFlush(){
   const p=invPending();
   if(!p){if(ST.invite){ST.invite=null;save()}return}
   if(!signedIn())return;
+  if(p.k==='prog'){if(p.go){p.go=false;save()}return}   // a program is only shown; adding it is a tap of its own
   if(p.go)invSend(null);
 }
 async function invSend(el){

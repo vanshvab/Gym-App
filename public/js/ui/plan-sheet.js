@@ -46,6 +46,7 @@ function planSheet(id){
       (m.active?row('meso',t('plans.wayAct'),"planWaySheet('"+id+"')",m.plain?t('plans.wayActSubPlain'):t('plans.wayActSub')):'')+
       row('edit',t('train.planEdit'),"planDo('edit','"+id+"')",t('plans.editSub'))+
       row('sliders',t('plans.lookAct'),"closeSheet();go('planLook',{id:'"+id+"'})",t('plans.lookActSub'))+
+      row('send',t('progshare.send'),"progSendSheet('plan','"+id+"')",t('progshare.sendSub'))+
       row('copy',t('train.planDuplicate'),"planDo('dup','"+id+"')")+
       (!m.archived?row('folder',t('plans.move'),"planMoveSheet('"+id+"')",fid?planFolderById(fid).name:t('plans.noFolder')):'')+
       (!m.active&&!m.archived&&peers>1&&planSort()==='manual'?row('drag',t('train.planOrder'),"planOrderSheet('"+fid+"')"):'')+

@@ -51,12 +51,16 @@ const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
   const P = await probe({ lang: 'en', seed: 'lifter', wire });
   if (!P) { console.log('SKIP: playwright is not installed here'); process.exit(1); }
   const pg = P.page;
+  /* The card is read once its own load has been answered and drawn, not a set time after it was asked: on a busy machine
+     700 ms was too soon and the card was not on the page yet (CI, 23 Dec). A load that never ends fails here. */
+  const answered = async () => { await pg.waitForFunction(() => !FRM.busy, null, { timeout: 20000 });
+    await pg.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); };
   /* A fresh look at More for this account, as after opening the app. */
   const more = async who => {
     await pg.evaluate(w => { closeSheet && closeSheet(); if (w) { CL().token = w.token; CL().user = { id: w.id, handle: w.handle, name: w.name }; } else { CL().token = null; CL().user = null; }
       FRM.at = 0; NAV = []; CHAT = null; TAB = 'me'; render(); }, who);
     if (who) await pg.evaluate(() => pulse());
-    await pg.waitForTimeout(700);
+    await pg.waitForTimeout(700); await answered();
   };
   const card = () => pg.evaluate(() => { const c = document.querySelector('.frsec') || document.querySelector('.frcard'); return { text: c.innerText.replace(/\s+/g, ' '), faces: c.querySelectorAll('.frone .frwho .fava').length,
     bring: document.querySelectorAll('[onclick="clInviteSheet()"]').length, need: [...document.querySelectorAll('[data-need="friends"]')].map(e => !!e.closest('.frcard')),
@@ -156,7 +160,7 @@ const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
     let go; hold = new Promise(r => { go = r; });
     await pg.evaluate(() => { CREWDATA = {}; FRM.at = 0; NAV = []; TAB = 'me'; render(); bwSheet(); });
     await pg.click('#bwin'); await pg.keyboard.type('83.4');
-    go(); hold = null; await pg.waitForTimeout(700);
+    go(); hold = null; await pg.waitForTimeout(700); await answered();
     is(await pg.evaluate(() => [document.activeElement.id, document.querySelector('#bwin').value, !!CREWDATA.friends]), ['bwin', '83.4', true]);
     await pg.evaluate(() => closeSheet());
   });

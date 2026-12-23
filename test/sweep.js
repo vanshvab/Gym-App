@@ -275,6 +275,8 @@ const UK_ALLOWED=new Set([
   'OVERHUMAN','OH','Hevy','Strong','Fitbod','Excel','Sheets','Garmin','garmin','MacroFactor','Google','USDA','DRI','Strava','Zwift','Apple','iPhone',
   'CSV','PDF','QR-','zip','https','com',
   'Marta','marta','lifts',  // the name and handle of the seeded session (test/probe.js), on every screen that names the account
+  'http','localhost','prog',   // the address of a program's link on the test server
+  'Olena','olena','Taras','taras',   // the friends a program is sent to (SHR_SCREENS)
   'HRV','Body','Battery',
   'ROUVY','Hammerhead','Karoo','MyWhoosh','Mac','Windows',  // where a planned workout is sent, and the computers its folder is on
   'SWOLF',                  // seconds and strokes of a pool length: the same abbreviation in every language, explained behind its (i)
@@ -434,6 +436,23 @@ const FR_HOLD=(set,after)=>"(function(){var r0=render,own=NAV,n=NAV.length;rende
   "try{r0.apply(this,arguments)}finally{onboardStep=o;st.onboard.at=a;st.onboard.first=f;st.sessions=s;"+(after||'')+"}}})()";
 const FR=(at,more,after)=>"NAV=[];ST.draft=null;"+FR_HOLD("onboardStep=function(){return 'start'};ST.onboard.at='"+at+"';"+(more||''),after);
 const FR_APP=(nav,more,after)=>"ST.draft=null;NAV="+nav+";"+FR_HOLD(more||'',after);
+/* Sending a program (ui/program-send.js): what came, a folder and a program, the card in a thread, the page behind a
+   link, and the sheet that asks who to. The network is not asked: what it would answer is put where it lands. */
+const SHR_D="(function(){const m=ST.mesos[0],p={v:1,folder:null,programs:[Object.assign({},sharePackOf('plan',m.id).programs[0],{note:'3 × 5'})]};"+
+  "SHARED.s1={id:'s1',from:{handle:'olena',name:'Olena'},pack:p};SHARED.s2={id:'s2',from:{handle:'olena',name:'Olena'},pack:{v:1,folder:{name:'2027',color:'blue',icon:'flame'},programs:[p.programs[0],Object.assign({},p.programs[0],{name:'2028'})]}}})();";
+const SHR_CARD="[{id:'a',mine:false,body:'x',at:n-90000,share:Object.assign({id:'s1'},shareMeta(SHARED.s1.pack))},{id:'b',mine:true,body:'y',at:n-60000,share:Object.assign({id:'s2'},shareMeta(SHARED.s2.pack))}]";
+const SHR_SCREENS=[
+  ['shared',       SHR_D+"NAV=[{screen:'shared',params:{id:'s1'}}]"],
+  ['shared folder',SHR_D+"NAV=[{screen:'shared',params:{id:'s2'}}]"],
+  ['shared gone',  "SHARED.s0={gone:true};NAV=[{screen:'shared',params:{id:'s0'}}]"],
+  ['chat program', SHR_D+"{const n=Date.now();CHAT={id:'x',handle:'olena',data:{with:{name:'Olena',handle:'olena'},messages:"+SHR_CARD+"}}};NAV=[{screen:'crew'},{screen:'chat'}]"],
+];
+/* `step` leads the sheet to the one of its states wanted. */
+const SHR_SHEET=step=>"(function(){const L=psLoad;psLoad=function(){};progSendSheet('plan',ST.mesos[0].id);psLoad=L;PSEND.who=[{handle:'olena',name:'Olena'},{handle:'taras_k',name:'Taras'}];"+
+  "PSEND.links=[{id:'k1',token:'0'.repeat(32),meta:shareMeta(sharePackOf('plan',ST.mesos[0].id))}];PSEND.sent={taras_k:1};"+step+"})";
+const SHR_SHEETS=[['send program',SHR_SHEET('psDraw()')],['send link',SHR_SHEET("psLink('k1')")],['send links',SHR_SHEET('psLinks()')],
+  ['send link off',SHR_SHEET("psOffAsk('k1')")],['send ask',SHR_SHEET("PSEND.mine=false;ST.mesos[0].orig='file';psAsk(0);ST.mesos[0].orig='own'")]];
+SCREENS.push(...SHR_SCREENS);SHEETS.push(...SHR_SHEETS);
 const FR_SCREENS=[
   ['fr-start',    FR('welcome',"viewSet('start.place','gym');viewSet('start.prog','fb3');viewSet('start.min',75);")],
   ['fr-start-low',FR('welcome',"viewSet('start.place','gym');viewSet('start.prog','ppl6');viewSet('start.per_ppl6',4);viewSet('start.min',90);")],
@@ -453,4 +472,4 @@ const FR_SCREENS=[
   ['fr-done-auth',FR_APP("[{screen:'fsauth',params:{id:ST.sessions[ST.sessions.length-1].id}}]")],
 ];
 LANG_SCREENS.push(...FR_SCREENS);
-module.exports={GY_SCREENS,GY_OFF,FR_SCREENS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};
+module.exports={SHR_SCREENS,GY_SCREENS,GY_OFF,FR_SCREENS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};
