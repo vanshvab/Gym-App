@@ -8436,6 +8436,76 @@
   "block": "viewFood",
   "view": "новий"
  },
+ "nd-recipe-own|button|Add to diary": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-own|button|Back": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-own|button|Favourite": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-own|button|One portion less": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "nd-recipe-own|button|One portion more": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "як є"
+ },
+ "sheet:recipe swap|button|Back to the recipe’s own product": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "recipe swap",
+  "view": "як є"
+ },
+ "sheet:recipe swap|button|Close": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "recipe swap",
+  "view": "як є"
+ },
+ "sheet:recipe swap|button|Find by name": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "recipe swap",
+  "view": "як є"
+ },
+ "sheet:recipe swap|button|Scan the barcode": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "recipe swap",
+  "view": "як є"
+ },
+ "sheet:recipe swap|button|Take a photo of the label": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "recipe swap",
+  "view": "як є"
+ },
  "nd-recipe-two|button|Add to diary": {
   "tab": "food",
   "mode": "recipes",

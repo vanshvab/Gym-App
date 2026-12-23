@@ -6,7 +6,8 @@ State
 - Ivan approved the look (23 Dec, variant 2 of the numbers block) and its release once an independent review has no remarks. The review's eight remarks are fixed.
 - A dish handed to the diary carries `rcp` (the recipe's id): the portion page says from it that the grams are the weight before cooking. Its ⋯ offers only "Change the dish", which makes it one's own and has the field for the cooked weight.
 - Pictures: 480, 720 and 1200 wide. A card takes one of the first two, a recipe's page may take the third.
-- Tests: `test/recipe-rules.test.js`, `test/recipes-screen.test.js`.
+- A product of one's own in place of an ingredient: a tap on an ingredient opens `rcpSwapSheet`; scan, label and search are the existing flows, whose choice comes back through `rcpPicking` / `rcpPicked` in `openPortion`, `quickFood` and `bzTap`. Kept in `ST.food.rswap {"recipe/food": {at, f}}`, `f: null` = the recipe's own again; a decision (`SYNC_DECISIONS`). `recipeNow(r)` is the recipe with those products in it; the catalogue and its cards never change. An unknown macro stays unknown, and a label or level that needs it is not shown. All sugar of a packaged product counts as free sugar, which errs high.
+- Tests: `test/recipe-rules.test.js`, `test/recipes-screen.test.js`, `test/recipe-swap.test.js`.
 
 Choices made while building, for Ivan to see
 - The person's own dishes stand under the catalogue, unchanged.
