@@ -1541,6 +1541,153 @@
   "block": "recipe",
   "view": "як є"
  },
+ "recap yph|button|Back, # Nov": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yph|button|Choose photos": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yph|button|Close": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yph|button|Front, # Jan": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yph|button|Next screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yph|button|Play": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yph|button|Previous screen": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recap yph|button|Side, # Aug": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
+ "recapPhotos|button|Back": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Back, # Aug": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Back, # Jan": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Back, # May": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Back, # Nov": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Front, # Aug": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Front, # Jan": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Front, # May": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Front, # Nov": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Side, # Aug": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Side, # Jan": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Side, # May": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
+ "recapPhotos|button|Side, # Nov": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recapPhotos",
+  "block": "recapPhotos",
+  "view": "як є"
+ },
  "sheet:food own|button|Own drink": {
   "tab": "food",
   "mode": "log",
@@ -13427,6 +13574,13 @@
   "block": "recap",
   "view": "як є"
  },
+ "recap yend|button|Photos of the year": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "recap",
+  "block": "recap",
+  "view": "як є"
+ },
  "recap yend|button|Play": {
   "tab": "prog",
   "mode": null,
@@ -20009,6 +20163,13 @@
   "block": "peak",
   "view": "як є"
  },
+ "post|button|Open Oleksandra Bondarenko-Hrytsenko’s profile": {
+  "tab": "me",
+  "mode": null,
+  "screen": "post",
+  "block": "post",
+  "view": "як є"
+ },
  "tab-train|button|Peak for a record": {
   "tab": "train",
   "mode": "gym",
@@ -20077,6 +20238,48 @@
   "mode": null,
   "screen": "settings",
   "block": "settings",
+  "view": "як є"
+ },
+ "sheet:followed menu|button|Block @oleksandra.bondarenko_lift": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "followed menu",
+  "view": "як є"
+ },
+ "sheet:followed menu|button|Cancel": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "followed menu",
+  "view": "як є"
+ },
+ "sheet:followed menu|button|Close": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "followed menu",
+  "view": "як є"
+ },
+ "sheet:followed menu|button|Mute their posts": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "followed menu",
+  "view": "як є"
+ },
+ "sheet:followed menu|button|Report @oleksandra.bondarenko_lift": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "followed menu",
+  "view": "як є"
+ },
+ "sheet:followed menu|button|Unfollow": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "followed menu",
   "view": "як є"
  },
  "tab-me|button|Sign in": {
@@ -20273,6 +20476,496 @@
   "mode": null,
   "screen": "checkin",
   "block": "checkin",
+  "view": "як є"
+ },
+ "crew-feed|button|Open Oleksandra Bondarenko-Hrytsenko’s profile": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "crew",
+  "view": "як є"
+ },
+ "food-an|button|Energy balance": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-an|button|Expenditure": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-an|button|Progress to goal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "food-an|button|Weight trend": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "foodan-bal|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-bal|button|Expenditure": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-bal|button|How it is calculated: Energy balance": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-bal|button|Targets and strategy": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-bal|tab|# days": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-exp|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-exp|button|Week analysis": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-exp|button|How it is calculated: Expenditure": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-exp|button|Targets and strategy": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-exp|tab|# days": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-goal|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-goal|button|How it is calculated: Progress to goal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-goal|button|Log weight": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-goal|button|Phase and rate": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-goal|button|Weight trend": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-goal|tab|# weeks": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-none|button|Add food": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-none|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-none|button|How it is calculated: Expenditure": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-none|button|Targets and strategy": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-trend|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-trend|button|Body": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-trend|button|How it is calculated: Weight trend": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-trend|button|Log weight": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-trend|tab|# days": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "foodan-trend|tab|# year": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "foodAn",
+  "view": "як є"
+ },
+ "friend followed|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
+ "friend followed|button|Compare lifts": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
+ "friend followed|button|More": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend",
+  "view": "як є"
+ },
+ "sheet:food analytics|button|Close": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "foodAn",
+  "block": "food analytics",
+  "view": "як є"
+ },
+ "sheet:friend menu|button|Block @oleksandra.bondarenko_lift": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend menu",
+  "view": "як є"
+ },
+ "sheet:friend menu|button|Cancel": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend menu",
+  "view": "як є"
+ },
+ "sheet:friend menu|button|Close": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend menu",
+  "view": "як є"
+ },
+ "sheet:friend menu|button|Mute their posts": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend menu",
+  "view": "як є"
+ },
+ "sheet:friend menu|button|Remove from friends": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend menu",
+  "view": "як є"
+ },
+ "sheet:friend menu|button|Report @oleksandra.bondarenko_lift": {
+  "tab": "me",
+  "mode": null,
+  "screen": "friend",
+  "block": "friend menu",
+  "view": "як є"
+ },
+ "sheet:post menu|button|Cancel": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post menu",
+  "view": "як є"
+ },
+ "sheet:post menu|button|Close": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post menu",
+  "view": "як є"
+ },
+ "sheet:post menu|button|Compare lifts": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post menu",
+  "view": "як є"
+ },
+ "sheet:post menu|button|Mute their posts": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post menu",
+  "view": "як є"
+ },
+ "sheet:post menu|button|Not interested": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post menu",
+  "view": "як є"
+ },
+ "sheet:post menu|button|Open profile": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post menu",
+  "view": "як є"
+ },
+ "sheet:post menu|button|Report this workout": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post menu",
+  "view": "як є"
+ },
+ "sheet:post menu|button|Save as my program": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post menu",
+  "view": "як є"
+ },
+ "sheet:post menu|button|Why am I seeing this?": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post menu",
+  "view": "як є"
+ },
+ "sheet:post reasons|button|A risk to a minor": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post reasons",
+  "view": "як є"
+ },
+ "sheet:post reasons|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post reasons",
+  "view": "як є"
+ },
+ "sheet:post reasons|button|Bullying or unwanted contact": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post reasons",
+  "view": "як є"
+ },
+ "sheet:post reasons|button|Close": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post reasons",
+  "view": "як є"
+ },
+ "sheet:post reasons|button|False information": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post reasons",
+  "view": "як є"
+ },
+ "sheet:post reasons|button|I just don’t like it": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post reasons",
+  "view": "як є"
+ },
+ "sheet:post reasons|button|Intellectual property": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post reasons",
+  "view": "як є"
+ },
+ "sheet:post reasons|button|Nudity or sexual activity": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post reasons",
+  "view": "як є"
+ },
+ "sheet:post reasons|button|Scam, fraud or spam": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post reasons",
+  "view": "як є"
+ },
+ "sheet:post reasons|button|Selling or promoting restricted items": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post reasons",
+  "view": "як є"
+ },
+ "sheet:post reasons|button|Something else": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post reasons",
+  "view": "як є"
+ },
+ "sheet:post reasons|button|Suicide, self-injury or eating disorders": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post reasons",
+  "view": "як є"
+ },
+ "sheet:post reasons|button|Violence, hate or exploitation": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post reasons",
+  "view": "як є"
+ },
+ "sheet:post thanks|button|Close": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post thanks",
+  "view": "як є"
+ },
+ "sheet:post thanks|button|Done": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post thanks",
+  "view": "як є"
+ },
+ "sheet:post thanks|button|Open profile": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post thanks",
+  "view": "як є"
+ },
+ "sheet:post why|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post why",
+  "view": "як є"
+ },
+ "sheet:post why|button|Close": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post why",
+  "view": "як є"
+ },
+ "sheet:post why|button|Mute their posts": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post why",
+  "view": "як є"
+ },
+ "sheet:post why|button|Open profile": {
+  "tab": "me",
+  "mode": null,
+  "screen": "crew",
+  "block": "post why",
   "view": "як є"
  },
  "strategyWeek|button|#": {

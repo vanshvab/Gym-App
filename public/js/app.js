@@ -47,6 +47,7 @@ function viewFor(cur,ob){
     if(cur.screen==='planPick')return viewPlanPick(cur.params);
     if(cur.screen==='planLook')return viewPlanLook(cur.params);
     if(cur.screen==='strategy')return viewStrategy();
+    if(cur.screen==='foodAn')return viewFoodAn(cur.params);   // a tile of Food › Analytics opened (ui/screen-food-an.js)
     if(cur.screen==='suppOwn')return viewSuppOwn(cur.params);
     if(cur.screen==='progImport')return viewProgImport();
     if(cur.screen==='history')return viewHistory();
@@ -60,6 +61,7 @@ function viewFor(cur,ob){
     if(cur.screen==='recap')return viewRecap(cur.params);
     if(cur.screen==='recapList')return viewRecapList();
     if(cur.screen==='recapNums')return viewRecapNums(cur.params);
+    if(cur.screen==='recapPhotos')return viewRecapPhotos(cur.params);
     if(cur.screen==='recapShare')return viewRecapShare(cur.params);
     if(cur.screen==='mesoDraft')return viewDraft();
     if(cur.screen==='planPrio')return viewPlanPrio(cur.params);   // priority muscles of a plan (ui/plan-prio-screen.js)
@@ -85,7 +87,7 @@ function viewFor(cur,ob){
     if(cur.screen==='chat'&&CHAT)return viewChat();
     if(cur.screen==='friend')return viewFriend(cur.params);   // a friend's profile (ui/crew-look.js)
     if(cur.screen==='crew'){if(CHAT){CHAT=null;if(crewTab()==='chats')crewQuiet('chats')}}
-    if(cur.screen==='crew')return uiBack()+uiTitle(esc(tr('Друзі')),{right:typeof crewHeadRight==='function'?crewHeadRight():''})+viewCrew();
+    if(cur.screen==='crew')return uiBack()+'<div class="crewhd">'+uiTitle(esc(tr('Друзі')),{right:typeof crewHeadRight==='function'?crewHeadRight():''})+'</div>'+viewCrew();
     if(cur.screen==='athletes')return viewAthletes();
     if(cur.screen==='compete')return viewCompete();            // friend competitions (ui/screen-compete.js)
     if(cur.screen==='vs')return viewVs(cur.params);            // the 1-on-1 Compare (ui/screen-compete.js)
@@ -128,6 +130,13 @@ function viewFor(cur,ob){
     if(cur.screen==='accDet')return viewAccDet(cur.params);
     if(cur.screen==='connect')return viewConnect();
     if(cur.screen==='dataio')return viewDataIo();
+    /* my gyms (ui/screen-gyms.js) */
+    if(cur.screen==='gyms')return viewGyms();
+    if(cur.screen==='gymSet')return viewGymSet(cur.params);
+    if(cur.screen==='gymName')return viewGymName(cur.params);
+    if(cur.screen==='gymPic')return viewGymPic(cur.params);
+    if(cur.screen==='gymMiss')return viewGymMiss(cur.params);
+    if(cur.screen==='gymCat')return viewGymCat(cur.params);
     if(cur.screen==='tabsc')return viewTabsc();                // Settings → Tab shortcuts (ui/tabs.js)
     /* A screen name nothing answers to. It used to return an empty string,
        which drew a blank page: no title, no message, no back — only the tab
@@ -141,6 +150,7 @@ function viewFor(cur,ob){
   /* A tab's own page: the registry (ui/tabs.js). An unknown TAB is More. */
   return (tabOf(TAB)||tabOf('me')).root();
 }
+let STRIPX=[];            // the sideways place of each level's strips, by id, while another screen lies over it
 let NAVDEPTH=0, BGOWED=false, BGT=0, BGNOW=false, DRAWDAY='';
 function render(){
   BGOWED=false;          // any redraw pays one owed from the background (renderBg, below)
@@ -150,6 +160,10 @@ function render(){
   if(typeof swrClose==='function')swrClose();
   const cur=NAV.length?NAV[NAV.length-1]:null;
   const was=SCREEN, now=cur?cur.screen:null;
+  /* A screen opened over this one and closed again comes back to the same strips, as it does to the same scroll (Ivan,
+     22 Dec, the Analytics tiles of Food): kept per level of the stack, read before the transition takes the page away. */
+  if(TAB===SCREENTAB&&NAV.length>NAVDEPTH){
+    const x={};V().querySelectorAll('[id]').forEach(e=>{if(e.scrollLeft>0)x[e.id]=e.scrollLeft});STRIPX[NAVDEPTH]={tab:TAB,screen:was,x:x}}
   /* Arriving somewhere new slides from where the person went (ui/transition.js):
      the visible part of the page being left, and its header, are kept live to
      slide away. First, before anything here retitles the header. A redraw of
@@ -214,12 +228,21 @@ function render(){
      the plan builder redraws, and losing your place halfway down a long plan
      reads as the page scrolling by itself. Only a redraw of the SAME screen
      keeps the position; going somewhere new is handled below. */
-  const keepY=(now===was&&now!=null)?window.scrollY:null;
+  const same=now===was&&TAB===SCREENTAB&&NAV.length===NAVDEPTH;
+  const keepY=(now===was&&now!=null)||same?window.scrollY:null;
+  /* A tab's switch is drawn at the top of the page and moved to the app bar after (segDock): the page loses its height, and
+     Safari answered by scrolling it back by as much — 52 px on every tap (Ivan's recording, 22 Dec: «стрибає»). The browser
+     holds still while the page is replaced, and the place is put back below. */
+  if(same&&now==null&&typeof requestAnimationFrame==='function'){
+    document.documentElement.style.overflowAnchor='none';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{document.documentElement.style.overflowAnchor=''}));
+  }
   /* The same holds sideways: a swiped slider (the food dashboard, the volume
      chart, the history strip) stays on the card it was on when something
      inside it is tapped. Kept by id, for a redraw of the same screen only. */
   const keepX={};
   if(now===was&&TAB===SCREENTAB)V().querySelectorAll('[id]').forEach(e=>{if(e.scrollLeft>0)keepX[e.id]=e.scrollLeft});
+  else if(TAB===SCREENTAB&&NAV.length<NAVDEPTH){const k=STRIPX[NAV.length];if(k&&k.tab===TAB&&k.screen===now)Object.assign(keepX,k.x)}   // back: the strips as they were left
   /* The search's results scroll in a box of their own: a redraw of the same
      search keeps it (ui/screen-search.js, Ivan 14 Dec). */
   const keepS=(now===was&&now==='search'&&NAV.length===NAVDEPTH&&typeof searchKeep==='function')?searchKeep():null;
@@ -254,6 +277,7 @@ function render(){
   try{postAfterRender()}catch(e){}   // the post screen's comment field keeps what is typed (ui/screen-crew.js)
   try{chatFit()}catch(e){}
   try{plansAfterRender(now)}catch(e){}  // the folder name form keeps what is typed (ui/screen-plans.js)
+  try{gymsAfterRender(now)}catch(e){}   // my gyms: the cards' place, the name form (ui/screen-gyms.js)
   try{bpCamSync(now)}catch(e){}       // the camera runs only on its own screen
   camGuard();                         // and any camera whose element is gone is off (ui/camera.js)
   try{kitFit()}catch(e){}

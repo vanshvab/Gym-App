@@ -107,3 +107,9 @@ Question: is this the look you want, and should notes also be longer than 160 ch
 - After a restart on New exercise the caller's callback (the picker's `pickTake`, Garmin's `gxPick`) is gone: Save makes the movement and returns to the screen under the form, without handing it on. The picker itself (`window.__pick`) does not survive a restart either.
 - Never use `scripts/ship.sh` (refused on main); `ship-pr.sh` only. A branch/PR that must wait for a yes is pushed by hand and opened with `gh api` WITHOUT auto-merge.
 - Boot probes through `test/probe.js`; shots by `/tmp`-style scripts with `boot({lang,seed:'lifter',theme})`.
+
+## 22 Dec — a note per exercise (#418) and the rest signal
+- Ivan, 22 Dec: «тестуй, покращуй, запускай», the mockups «все так».
+- #418: a note written on an exercise in the gym is kept with the exercise (`profile.exNote`, `domain/session.js` exNote*), in every program.
+- Rest sheet: the row «Signal on a locked screen» says whether the end of the rest will be heard and what is missing (`restSignal`, `restSignalFix` in `ui/screen-train.js`). A rest started offline reaches the server when the phone is back online. Test: `test/rest-signal.test.js`.
+- `test/rest-row-centred.test.js` is 3 red on macOS on main too (−0.75 px, font rendering); CI is what decides.

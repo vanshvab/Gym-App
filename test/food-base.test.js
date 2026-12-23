@@ -1,4 +1,4 @@
-/* OVERHUMAN — the base foods against USDA
+/* OVERHUMAN — the base foods against USDA and Matvaretabellen
 
    Source of truth: test/fixtures/real/usda-sr-legacy.txt, the USDA SR Legacy
    rows recorded from the official download (its header gives the file and its
@@ -38,6 +38,21 @@ fs.readFileSync(path.join(__dirname,'fixtures','real','usda-sr-legacy.txt'),'utf
     k:c[3]?c[3].split(',').map(Number):null,portions:c[4]?c[4].split('~').map(x=>x.split(';')):[]};
 });
 
+/* USDA FNDDS, recorded the same way. */
+fs.readFileSync(path.join(__dirname,'fixtures','real','usda-fndds.txt'),'utf8').split('\n').filter(l=>l&&l[0]!=='#').forEach(l=>{
+  const c=l.split('|'), v=c[2].split(',').map(x=>x===''?null:+x);
+  if(SR[c[0]])throw new Error('fdcId '+c[0]+' in both files');
+  SR[c[0]]={d:c[1],kcal:v[0],p:v[1],c:v[2],f:v[3],sugars:v[4],added:v[5],fiber:v[6],sat:v[7],sodium:v[8],k:null,portions:c[4].split('~').map(x=>x.split(';'))};
+});
+/* ---------- Matvaretabellen, as downloaded ---------- */
+const MV={};
+JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','matvaretabellen.json'),'utf8')).foods.forEach(x=>{
+  const n={};x.constituents.forEach(k=>{n[k.nutrientId]=k});
+  MV[x.foodId]={name:x.foodName,n:n,portions:x.portions,kcal:x.calories.quantity,p:n.Protein.quantity,c:n.Karbo.quantity,f:n.Fett.quantity,
+    sugars:n['Mono+Di']?n['Mono+Di'].quantity:null,fiber:n.Fiber?n.Fiber.quantity:null,sodium:n.Na?n.Na.quantity:null};
+});
+const srcOf=x=>x.mvt?MV[x.mvt]:SR[x.fdc];
+
 /* ---------- the app, in plain Node ---------- */
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js',
   'domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js','domain/meso.js','domain/plan-edit.js',
@@ -59,7 +74,8 @@ function boot(){
   return ctx.__api;
 }
 const X=boot();
-const B=X.FOOD_BASE, by=id=>B.find(x=>x.base===id);
+/* B: the USDA rows, held to USDA below; N: the Matvaretabellen rows, held to their own table. */
+const ALL=X.FOOD_BASE, B=ALL.filter(x=>!x.mvt), N=ALL.filter(x=>x.mvt), by=id=>ALL.find(x=>x.base===id);
 /* The 69 foods the base had before 11 Dec keep the units they had; the rows added since
    take their household units from their own USDA portions, and that is checked. */
 const FOOD_OLD=new Set('rice-w-c rice-w-r rice-b-c buck-c buck-r oats-r oats-c pasta-c pasta-r quinoa-c bulgur-c cous-c millet-c bread-ww bread-w ricecake pot-boil pot-bake spot-bake egg-raw egg-boil egg-fry egg-scr egg-white chk-raw chk-cook chk-thigh turkey-c beef90-r beef90-c pork-tend salmon-r salmon-c cod-r cod-c tuna-can shrimp-c milk-32 milk-1 milk-0 gy-0 gy-full cottage cheddar mozz banana apple orange blueb strawb avocado broc spinach tomato cucumber carrot lentil-c chick-c bean-c tofu pb almond walnut olive-oil butter honey sugar darkchoc coffee'.split(' '));
@@ -69,7 +85,7 @@ const r1=v=>Math.round(v*10)/10, r2=v=>Math.round(v*100)/100;
 /* ---------- 1. every row is its USDA row ---------- */
 t('the base is bigger than the 69 foods it started with, and every id is unique',()=>{
   if(B.length<200)throw new Error('only '+B.length+' foods');
-  eq(new Set(B.map(x=>x.base)).size,B.length);
+  eq(new Set(ALL.map(x=>x.base)).size,ALL.length);
 });
 t('every row names a recorded USDA row, with its description word for word',()=>{
   eq(B.filter(x=>!SR[x.fdc]||SR[x.fdc].d!==x.q).map(x=>x.base),[]);
@@ -103,6 +119,55 @@ t('rows that were wrong before the check (11 Dec) now say what USDA says',()=>{
     {kcal:598,p:22.2,c:22.3,f:51.4},{kcal:179,p:24.8,c:0,f:8.2},{kcal:230,p:28.5,c:0,f:12}]);
   /* Cooked oatmeal pointed at the dry oats row, and rolled oats at "Oats": both now name the row whose numbers they carry. */
   eq([by('oats-r').fdc,by('oats-c').fdc,by('tofu').fdc,by('tuna-can').fdc],[173904,173905,172475,171986]);
+});
+
+/* ---------- 1b. every Norwegian row is its Matvaretabellen row ---------- */
+/* Our key ← their nutrient and the unit it must be in: written from their nutrient list, not from the code. */
+const FROM={sugars:['Mono+Di','g'],added:['Sukker','g'],fiber:['Fiber','g'],sat:['Mettet','g'],sodium:['Na','mg'],starch:['Stivel','g'],mono:['Enumet','g'],poly:['Flerum','g'],
+  trans:['Trans','g'],o3:['Omega-3','g'],ala:['C18:3n-3AlfaLinolensyre','g'],epa:['C20:5n-3Eikosapentaensyre','g'],dha:['C22:6n-3Dokosaheksaensyre','g'],o6:['Omega-6','g'],chol:['Kolest','mg'],
+  b1:['Vit B1','mg'],b2:['Vit B2','mg'],b3:['Niacin','mg'],b6:['Vit B6','mg'],b12:['Vit B12','µg'],folate:['Folat','µg'],vita:['Vit A','RAE'],vitc:['Vit C','mg'],vitd:['Vit D','µg'],vite:['Vit E','mg-ATE'],
+  calcium:['Ca','mg'],copper:['Cu','mg'],iron:['Fe','mg'],magnesium:['Mg','mg'],phosphorus:['P','mg'],potassium:['K','mg'],selenium:['Se','µg'],zinc:['Zn','mg'],alcohol:['Alko','g'],water:['Vann','g']};
+t('Matvaretabellen rows: kcal exact, macros to one decimal, every nutrient to two in the unit the app shows, none missing and none made up',()=>{
+  const bad=[], UN={mcg:['µg','RAE'],mg:['mg','mg-ATE'],g:['g']}, unit={};X.NUTRIENTS.forEach(d=>{unit[d.k]=d.u});
+  N.forEach(x=>{const s=MV[x.mvt]; if(!s){bad.push(x.base+' not recorded');return}
+    if(x.fdc||x.q)bad.push(x.base+' names a USDA food too');
+    if(x.per.kcal!==s.kcal)bad.push(x.base+' kcal');
+    ['p','c','f'].forEach(k=>{if(Math.abs(x.per[k]-r1(s[k]))>1e-9)bad.push(x.base+' '+k)});
+    Object.keys(x.nut).forEach(k=>{if(!FROM[k])bad.push(x.base+' stray '+k)});
+    Object.keys(FROM).forEach(k=>{const r=s.n[FROM[k][0]], want=r?r2(r.quantity):undefined;
+      if(x.nut[k]!==want)bad.push(x.base+' '+k+' '+x.nut[k]+'≠'+want);
+      if(r&&(r.unit!==FROM[k][1]||UN[unit[k]].indexOf(r.unit)<0))bad.push(x.base+' '+k+' in '+r.unit+', the app shows '+unit[k])});
+  });
+  eq(bad,[]); if(N.length<50)throw new Error('only '+N.length);
+});
+t('Matvaretabellen: energy 4 P + 4 C + 9 F + 2 fibre within 5 % (3 kcal below 60), its carbohydrate being without fibre; nothing past 100 g',()=>{
+  eq(N.filter(x=>{const s=MV[x.mvt], e=4*s.p+4*s.c+9*s.f+2*(s.fiber||0);return Math.abs(e-s.kcal)>Math.max(3,s.kcal*0.05)}).map(x=>x.base),[]);
+  eq(N.filter(x=>x.per.p+x.per.c+x.per.f+(x.nut.fiber||0)>100.5||x.nut.sat>x.per.f+0.05||x.nut.sugars>x.per.c+0.05||x.nut.added>x.nut.sugars+0.05).map(x=>x.base),[]);
+});
+t('Matvaretabellen: a unit is one of the food’s own portions',()=>{
+  const OK={'шт':/^stk/,'скибка':/^skive$/,'порція':/^(porsjon|pr brødskive|beger)$/,'ст. л.':/^spiseskje$/,'склянка':/^glass$/};
+  eq(N.filter(x=>x.units.some(u=>!MV[x.mvt].portions.some(p=>OK[u.n]&&OK[u.n].test(p.portionName)&&p.quantity===u.g))).map(x=>x.base),[]);
+});
+t('Matvaretabellen: the free sugar of a dish is the added sugar the table measured: 100 g of cinnamon bun 13.8 g, brown cheese none',()=>{
+  near(X.baseTotals([{base:'cinbun',g:100}]).free,13.8,1e-9);near(X.baseTotals([{base:'brunost',g:100}]).free,0,1e-9);
+});
+t('a Norwegian food says whose numbers they are, never asks USDA, and keeps its source in recents',()=>{
+  eq([X.baseNeedsProfile(by('brunost')),X.foodCore(by('brunost')).mvt,X.foodCore(by('brunost')).fdc],[false,'01.186',undefined]);
+  const old=Object.assign(JSON.parse(JSON.stringify(by('brunost'))),{per:{kcal:1,p:1,c:1,f:1},nut:{sugars:1},g:16}), f={recent:[old],fav:[]};
+  if(!X.baseRefresh(f))throw new Error('a corrected row does not reach recents');
+  eq([f.recent[0].per.kcal,f.recent[0].nut.calcium,f.recent[0].g,X.baseRefresh(f)],[410,518,16,0]);
+});
+t('Ukrainian and Norwegian foods are found the way people type them; what no source has is not offered under its name',()=>{
+  const f=q=>X.foodMatches(q,ALL).slice(0,3).map(x=>x.base);
+  eq([['сало','salo'],['вареники','varenyky'],['голубці','holubtsi'],['деруни','deruny'],['млинці','crepes'],['блины','crepes'],['квашена капуста','sauerkraut'],['солоний огірок','pickle'],
+    ['ковбаса','kielbasa'],['колбаса','kielbasa'],['кровянка','bloodsaus'],['зельц','headcheese'],['сметана','sourcream'],['згущенка','condmilk'],['перловка','barley-c'],['манка','semolina'],
+    ['хрін','horseradish'],['хрен','horseradish'],['котлети','meatcake'],['сосиски','frankfurter'],['пюре','mash'],['вишня','cherry-sour'],['смородина','blackcur'],['кріп','dill'],['укроп','dill'],
+    ['brunost','brunost'],['брюност','brunost'],['brown cheese','brunost'],['knekkebrød','knekkebrod'],['knekkebrod','knekkebrod'],['lefse','lefse'],['lompe','lompe'],['makrell i tomat','mackerel-tom'],
+    ['fiskekaker','fishcake'],['fårikål','farikal'],['farikal','farikal'],['lapskaus','lapskaus'],['kjøttkaker','meatcake'],['leverpostei','liverpate'],['røkelaks','salmon-sm'],['gulost','gulost'],
+    ['jarlsberg','jarlsberg'],['pannekaker','crepes'],['vafler','waffle'],['risgrøt','ricepudding'],['skyr','skyr-fl'],['kulturmelk','cultmilk'],['tyttebær','lingon'],['kaviar','codroe'],['sursild','herring-pk'],
+    ['оселедець','herring-r'],['pinnekjøtt','pinnekjott'],['ribbe','belly-r']].filter(q=>f(q[0]).indexOf(q[1])<0).map(q=>q[0]+' → '+f(q[0])),[]);
+  eq(X.foodMatches('вареники',ALL).map(x=>x.base),['varenyky']);   // not every «варений» food after it
+  eq(['борщ','сирники','ряжанка'].filter(q=>X.foodMatches(q,ALL).length),[]);
 });
 
 /* ---------- 2. the numbers hold together ---------- */
@@ -142,12 +207,13 @@ t('no value is negative or past 100 g in 100 g; sodium under 40 g',()=>{
 
 /* ---------- 3. flags, categories, units ---------- */
 t('free sugars: flagged on sugar, honey, syrup, jam, juice, chocolate and ketchup, and on nothing else',()=>{
-  const want=B.filter(x=>/^(Sugars,|Honey|Syrups|Jams|Orange juice|Apple juice|Chocolate|Candies|Catsup)/.test(SR[x.fdc].d)).map(x=>x.base).sort();
+  const want=B.filter(x=>/^(Sugars,|Honey|Syrups|Jams|Orange juice|Apple juice|Chocolate|Candies|Catsup|Milk, canned, condensed, sweetened)/.test(SR[x.fdc].d)).map(x=>x.base).sort();
   eq(B.filter(x=>x.freeSugar).map(x=>x.base).sort(),want);
-  eq(want.length,9);
+  eq(want.length,10);   // condensed milk with sugar joined on 22 Dec
+  eq(N.filter(x=>x.freeSugar).map(x=>x.base),[]);
 });
 t('every food has a category that has a name in both languages; the chips are the eight there were',()=>{
-  eq(B.filter(x=>!X.FOOD_CAT_NAMES[x.cat]||!X.FOOD_CAT_NAMES[x.cat].en||!X.FOOD_CAT_NAMES[x.cat].uk).map(x=>x.base),[]);
+  eq(ALL.filter(x=>!X.FOOD_CAT_NAMES[x.cat]||!X.FOOD_CAT_NAMES[x.cat].en||!X.FOOD_CAT_NAMES[x.cat].uk).map(x=>x.base),[]);
   eq(X.FOOD_CATS.map(c=>c[0]),['grain','potato','egg','meat','dairy','veg','legume','fat']);
 });
 t('units: names the dictionary already translates, grams from the row’s own USDA portion',()=>{
@@ -171,7 +237,7 @@ t('units: names the dictionary already translates, grams from the row’s own US
 });
 
 t('mandarin, kefir, herbal tea and sparkling water: found by the words people type, in both languages, each a portion of its own',()=>{
-  const f=q=>X.foodMatches(q,B).map(x=>x.base), has=(q,id)=>f(q).indexOf(id)>=0;
+  const f=q=>X.foodMatches(q,ALL).map(x=>x.base), has=(q,id)=>f(q).indexOf(id)>=0;
   eq([['mandarin','mandarin'],['tangerine','mandarin'],['мандарин','mandarin'],['клементин','mandarin'],['clementine','mandarin'],['kefir','kefir'],['кефір','kefir'],
     ['herbal tea','herbal-tea'],['травʼяний чай','herbal-tea'],['ромашка','herbal-tea'],['sparkling','sparkling'],['газована','sparkling']].filter(q=>!has(q[0],q[1])),[]);
   eq(['mandarin','kefir','herbal-tea','sparkling'].map(id=>by(id).units.filter(u=>u.n!=='мл').map(u=>[u.n,u.g])),
@@ -183,16 +249,16 @@ t('mandarin, kefir, herbal tea and sparkling water: found by the words people ty
 /* ---------- 4. search ---------- */
 t('every food is found by its whole English name and its whole Ukrainian name',()=>{
   const bad=[];
-  B.forEach(x=>{
-    if(!X.foodMatches(x.en,B).some(y=>y.base===x.base))bad.push('en '+x.en);
-    if(!X.foodMatches(x.name,B).some(y=>y.base===x.base))bad.push('uk '+x.name);
+  ALL.forEach(x=>{
+    if(!X.foodMatches(x.en,ALL).some(y=>y.base===x.base))bad.push('en '+x.en);
+    if(!X.foodMatches(x.name,ALL).some(y=>y.base===x.base))bad.push('uk '+x.name);
   });
   eq(bad,[]);
 });
 t('the words people type: onion / цибуля, whey / протеїн, zucchini / кабачок, cocoa powder / какао',()=>{
-  const f=q=>X.foodMatches(q,B).map(x=>x.base);
+  const f=q=>X.foodMatches(q,ALL).map(x=>x.base);
   eq([f('onion'),f('цибуля'),f('whey'),f('протеїн'),f('zucchini'),f('кабачок'),f('cocoa powder'),f('какао')],
-    [['onion'],['onion'],['whey'],['whey'],['zucchini'],['zucchini'],['cocoa'],['cocoa']]);
+    [['onion','onion-spring'],['onion','onion-spring'],['whey'],['whey'],['zucchini'],['zucchini'],['cocoa'],['cocoa']]);
 });
 
 /* ---------- 5. what the recipes need ---------- */
@@ -246,23 +312,23 @@ t('unknown stays unknown: dry buckwheat has no sugars in USDA, so a dish with it
   const m=X.baseTotals([{base:'chk-raw',g:150},{base:'no-such-food',g:10}]);
   eq([m.kcal,m.p,m.missing],[null,null,['no-such-food']]);
 });
-t('2 000 random recipes: every total equals the sum worked straight from the USDA rows (to the rounding of a row) and scales with servings',()=>{
+t('2 000 random recipes: every total equals the sum worked straight from the recorded rows (to the rounding of a row) and scales with servings',()=>{
   let seed=7;const rnd=()=>(seed=(seed*1103515245+12345)%2147483648)/2147483648;
   const keys={kcal:'kcal',p:'p',c:'c',f:'f'};
   for(let i=0;i<2000;i++){
     const n=1+Math.floor(rnd()*8), items=[];
-    for(let j=0;j<n;j++)items.push({base:B[Math.floor(rnd()*B.length)].base,g:Math.round(rnd()*4000)/10});
+    for(let j=0;j<n;j++)items.push({base:ALL[Math.floor(rnd()*ALL.length)].base,g:Math.round(rnd()*4000)/10});
     const sv=1+Math.floor(rnd()*4), s=X.baseTotals(items,sv);
     let gsum=0;
     Object.keys(keys).forEach(k=>{
       let want=0,tol=1e-9;
-      items.forEach(it=>{const r=SR[by(it.base).fdc];want+=r[k]*it.g/100;tol+=(k==='kcal'?0:0.05)*it.g/100});
+      items.forEach(it=>{const r=srcOf(by(it.base));want+=r[k]*it.g/100;tol+=(k==='kcal'?0:0.05)*it.g/100});
       near(s[k],want/sv,tol/sv+1e-9,'recipe '+i+' '+k);
     });
     ['fiber','sodium'].forEach(k=>{
-      const anyNull=items.some(it=>SR[by(it.base).fdc][k]==null);
+      const anyNull=items.some(it=>srcOf(by(it.base))[k]==null);
       if(anyNull){eq(s[k],null,'recipe '+i+' '+k);return}
-      let want=0,tol=1e-9;items.forEach(it=>{want+=SR[by(it.base).fdc][k]*it.g/100;tol+=0.005*it.g/100});
+      let want=0,tol=1e-9;items.forEach(it=>{want+=srcOf(by(it.base))[k]*it.g/100;tol+=0.005*it.g/100});
       near(s[k],want/sv,tol/sv+1e-9,'recipe '+i+' '+k);
     });
     items.forEach(it=>{gsum+=it.g});near(s.g,gsum/sv,1e-6);

@@ -75,12 +75,13 @@ function garminWrite(pf,batch){
     /* what an activity already here lacks, from the archive; written down so
        undo takes exactly that back off (audit G2) */
     if((pf.fill||[]).length){
-      const by={}; pf.fill.forEach(f=>by[f.ext]=f.f);
+      const by={}, twin={}; pf.fill.forEach(f=>{by[f.ext]=f.f;if(f.src)twin[f.ext]=f.src});
       batch.filled=batch.filled||[];
       acts().forEach(x=>{const f=x&&x.ext&&by[x.ext]; if(!f)return;
         const keys=Object.keys(f).filter(k=>x[k]===undefined||x[k]===null||x[k]==='');
         keys.forEach(k=>{x[k]=f[k]});
-        if(keys.length)batch.filled.push({id:x.id,keys:keys});
+        const src=twin[x.ext]; if(src&&actExts(x).indexOf(src)<0)x.srcs=(x.srcs||[]).concat({ext:src,app:'Garmin'});
+        if(keys.length||src)batch.filled.push(src?{id:x.id,keys:keys,src:src}:{id:x.id,keys:keys});
       });
     }
     acts().sort((x,y)=>(x.date+(x.t||''))<(y.date+(y.t||''))?1:-1);
@@ -177,6 +178,7 @@ function garminUndo(b,out){
   (b.filled||[]).forEach(f=>{
     const x=(ST.activities||[]).find(a=>a.id===f.id); if(!x)return;
     f.keys.forEach(k=>{x[k]=null});
+    if(f.src)x.srcs=(x.srcs||[]).filter(s=>s&&s.ext!==f.src);
   });
   ((b.was||{}).daily||[]).forEach(o=>{
     if(daily[o.date])return;

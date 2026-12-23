@@ -38,7 +38,7 @@ const FILES=['core/dates.js','core/store.js','core/private.js','core/drafts.js',
  'domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
  'domain/activities.js','domain/programs.js','domain/rebuild.js','domain/session-time.js','domain/coach.js','domain/swap.js','domain/weekly.js','domain/stats.js','domain/draft.js',
  'domain/import-formats.js','domain/imports.js','data/strings/ai.js','data/ai-limit.js','data/import.js','data/import-ai.js','data/hevy.js','data/strings/food.js',
- 'domain/garmin.js','data/garmin.js','data/api.js','data/sync.js'];
+ 'domain/act-merge.js','domain/garmin.js','data/garmin.js','data/api.js','data/sync.js'];
 function device(worker,env,token){
   const mem={};
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,parseFloat,parseInt,isNaN,RegExp,Promise,Intl,

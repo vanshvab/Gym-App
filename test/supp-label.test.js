@@ -22,7 +22,7 @@ const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','co
   'domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/exercise-videos.js','domain/load.js','domain/stimulus.js',
   'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js',
   'domain/food.js','data/foods.js','domain/food-label.js','domain/food-base.js','domain/nutrients.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','domain/fuel.js',
-  'domain/energy.js','domain/endur-stats.js','domain/activities.js','domain/stations.js','domain/avoid.js','domain/programs.js','domain/rebuild.js',
+  'domain/energy.js','domain/endur-stats.js','domain/activities.js','domain/stations.js','domain/gyms.js','domain/avoid.js','domain/programs.js','domain/rebuild.js',
   'domain/session-time.js','domain/coach.js','domain/swap.js','domain/weekly.js','domain/compare.js','domain/stats.js','domain/draft.js','domain/day.js',
   'domain/supplements.js','domain/supp-safety.js','domain/recovery.js',
   'data/strings/coach.js','data/strings/cmp.js','data/strings/mus.js','data/strings/food.js','data/strings/supp.js',

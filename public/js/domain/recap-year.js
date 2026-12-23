@@ -176,11 +176,30 @@ function recapYPrivate(r){
   return out.wt||out.sleep||out.food?out:null;
 }
 
+/* ---------- the photos of the year ----------
+   Ivan, 22 Dec, variant B: one photo a month, and only the ones the person chose. The choice is the ids, kept in the
+   year's record ({'2026-08': 'bp-2026-08-20-front'}, '' = taken off); the pictures stay on the phone (data/photos.js).
+   Closed to anyone not known to be 18. A photo deleted since is no longer listed, so it is gone from here too. */
+function recapYShots(r){
+  if(ageClassNow()!=='adult')return[];
+  const out=[], own=d=>typeof d==='string'&&d>=r.from&&d<=r.to;
+  (ST.profile.bp||[]).forEach(b=>{if(b&&own(b.date))(b.poses||[]).forEach(p=>out.push({ym:ymOf(b.date),date:b.date,pose:p,id:'bp-'+b.date+'-'+p}))});   // bpId, ui/screen-body.js
+  ST.sessions.forEach(s=>{if(s&&s.photo&&own(s.date))out.push({ym:ymOf(s.date),date:s.date,pose:null,id:String(s.photo)})});
+  return out.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+}
+const recapYChosen=y=>{const c=recapRec(y).ph;return c&&typeof c==='object'?c:{}};
+function recapYPicks(r){
+  const c=recapYChosen(r.from.slice(0,4)), S=recapYShots(r);
+  return r.months.map(ym=>c[ym]&&S.find(s=>s.ym===ym&&s.id===c[ym])).filter(Boolean);
+}
+/* One a month: another of the same month takes its place, the same one again takes it off. */
+function recapYPick(y,ym,id){const c=recapYChosen(y);recapEdit(y,{ph:Object.assign({},c,{[ym]:c[ym]===id?'':id})})}
+
 function recapYear(y){
   if(!recapYOk(y)||y>today().slice(0,4))return null;
   return stMemo('recapYear',[y,today()],()=>{
     const r=recapYRange(y), days=recapYDays(r), lifted=recapYLifted(r), rec=recapYRecords(r);
-    const out={ym:y,year:true,range:r,days,lifted,lift:recapYLift(r),rec,mus:recapYMuscles(r),hour:recapYHour(r),sport:recapYSport(r),num:recapYNumbers(r,rec),me:recapYPrivate(r),screens:[]};
+    const out={ym:y,year:true,range:r,days,lifted,lift:recapYLift(r),rec,mus:recapYMuscles(r),hour:recapYHour(r),sport:recapYSport(r),num:recapYNumbers(r,rec),me:recapYPrivate(r),ph:recapYPicks(r),shots:recapYShots(r).length,screens:[]};
     if(days)out.screens.push('ydays');
     if(lifted)out.screens.push('yvol');
     if(out.lift)out.screens.push('ylift');
@@ -190,6 +209,7 @@ function recapYear(y){
     if(out.sport)out.screens.push('ysport');
     if(out.num&&out.num.workouts>1)out.screens.push('ynum');
     if(out.me)out.screens.push('yme');
+    if(out.ph.length)out.screens.push('yph');
     if(out.screens.length)out.screens.push('yend');
     return out;
   });

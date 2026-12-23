@@ -9,7 +9,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/exercise-videos.js','domain/load.js','domain/stimulus.js',
   'domain/cycle.js','domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
-  'domain/activities.js','domain/stations.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/session-time.js','domain/coach.js','domain/swap.js','domain/weekly.js','domain/compare.js','domain/stats.js','domain/draft.js','domain/recovery.js',
+  'domain/activities.js','domain/stations.js','domain/gyms.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/session-time.js','domain/coach.js','domain/swap.js','domain/weekly.js','domain/compare.js','domain/stats.js','domain/draft.js','domain/recovery.js',
   /* the words of the notes (core/lang.js reads the device below: Ukrainian, as these tests were written) */
   'data/strings/coach.js','data/strings/cmp.js','data/strings/mus.js','data/strings/food.js','data/strings/rcv.js'];
 
@@ -2333,7 +2333,7 @@ t('the coach judges the pace by the phase that was chosen, not by fixed bands',(
   weigh(B,ramp(0.012));feed(B,2700);                      // +0.08 kg a week
   B.startPhase({preset:'slow'});
   ok(titles().indexOf('Темп у межах цілі')>=0,titles().join(' | '));
-  ok(titles().indexOf('Вага стоїть на масі')<0,'the fixed band would have called a conservative bulk a stall');
+  ok(!titles().some(x=>/Вага стоїть на мас/.test(x)),'the fixed band would have called a conservative bulk a stall');
   B.startPhase({preset:'fast'});
   ok(titles().indexOf('Набираєш повільніше за ціль')>=0,'the same weight, a faster rate asked for');
   B.ST.food.log=[];
@@ -2342,7 +2342,7 @@ t('the coach judges the pace by the phase that was chosen, not by fixed bands',(
 t('the rules that tie food to training are still there',()=>{
   const {api:B}=boot(), has=x=>B.nutritionCoach().some(c=>c.t===x);
   weigh(B,()=>84);feed(B,2900);
-  ok(has('Маса без профіциту'),'eating at maintenance on a bulk');
+  ok(has('Масонабір без профіциту'),'eating at maintenance on a bulk');
   const p=B.proposeTargets();
   ok(['kcal','p','c','f','tdee','perWeek','w'].every(k=>typeof p[k]==='number'),'proposeTargets keeps its shape');
   is([p.tdee,p.kcal,p.perWeek,p.w],[2900,3060,0.15,84]);
@@ -2369,7 +2369,7 @@ t('every Ukrainian string of the nutrition engine has its English',()=>{
     is(all.filter(s=>CYR.test(tr(s))),[],f+' has strings with no English');
   });
   is(tr('Тиждень 3 з 16'),'Week 3 of 16');
-  is(tr('Маса · Рекомендований'),'Bulk · Recommended');
+  is(tr('Сушка · Рекомендований'),'Cut · Recommended');
   is(tr('0.12–0.23% ваги на тиждень'),'0.12–0.23% of bodyweight a week');
   is(tr('2.61 г/кг × 70 кг безжирової маси = 182 г'),'2.61 g/kg × 70 kg of fat-free mass = 182 g');
   /* 'Крок корекції' is a key now (food.ciStepT, test/nutrition-texts.test.js): its dictionary line is gone. */
