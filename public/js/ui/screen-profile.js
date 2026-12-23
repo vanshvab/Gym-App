@@ -30,7 +30,7 @@ function viewMe(){
      (weekStreak, domain/training.js). */
   const streak=weekStreak();
   let h='<div class="mehead" role="button" onclick="setSheet()">'+avaHtml('meava',ini)+''+
-    '<div class="grow"><b>'+esc(name)+'</b><span>'+
+    '<div class="grow"><div class="menm"><b>'+esc(name)+'</b>'+(proOwn()?uiPro():'')+'</div><span>'+
       (acc?'@'+esc(acc.handle)+(first?' · ':''):'')+(first?esc(t('profile.since',{date:fmtDate(first,{day:'numeric',month:'long',year:'numeric'}).replace(/\s*р\.$/,'')})):'')+'</span></div>'+
     '<button class="iconbtn mehgear" aria-label="'+esc(tr('Налаштування'))+'" onclick="event.stopPropagation();setSheet()">'+icon('settings',22)+'</button></div>';
   h+='<div class="mestats">'+
@@ -61,6 +61,7 @@ function viewMe(){
   ].filter(Boolean);
   h+='<div class="metiles'+(T.length===3?' three':'')+'">'+T.map(([ic,t,sub,fn,n])=>'<button class="metile" onclick="'+fn+'">'+
     '<span class="metic">'+(ic.charAt(0)==='<'?ic:icon(ic,20))+'</span>'+badge(n||0)+'<b>'+esc(tr(t))+'</b><span>'+esc(tr(sub))+'</span></button>').join('')+'</div>';
+  h+=proMoreRow();           // Plan: OVERHUMAN Pro (ui/screen-pro.js)
   h+=ndDataGroup();          // Connections + Import and export, one group (ui/screen-connect.js)
   return h;
 }

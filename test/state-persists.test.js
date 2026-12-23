@@ -436,6 +436,12 @@ const CONTROLS=[
    read:"(function(){const y=String(+today().slice(0,4)-1);return{play:viewOf('recap.play',''),plays:recapYPlays(),day:recapYDayPick(recapYear(y)),closed:recapRec(y).closed}})()",
    also:x=>{is(x.play,'off');is(x.plays,false,'it plays again');is(x.day,'gym','the sport');is(x.closed,true,'the card')}},
 
+  {name:'the price picked on the Pro screen: the year, not the month',
+   /* The screen's own tile, with the server's answer stood in; the account is put back. */
+   do:"const tok=CL().token,usr=CL().user;CL().token='t';CL().user={handle:'a'};"+require('./pro-seed.js').proSet(require('./pro-seed.js').proAnswers(Date.now()).free)+"const b=ST.profile.born;ST.profile.born=1995;TAB='me';NAV=[{screen:'proorder',params:{}}];render();document.querySelector('.pro-price[data-plan=year]').click();ST.profile.born=b;CL().token=tok;CL().user=usr;NAV=[];render()",
+   read:"proPlan()",
+   also:x=>is(x,'year','the screen offers the month again')},
+
   {name:'the photos of the year: chosen by a tap, and the month last looked at',
    /* A day of the last year with two photos; the days and the place in the story are put back, the choice stays. */
    do:"const y=String(+today().slice(0,4)-1),at=viewOf('recap.at',''),nav=NAV;window.rcpBorn=ST.profile.born;ST.profile.born=1990;ST.profile.bp=(ST.profile.bp||[]).concat({date:y+'-03-10',poses:['front','side']});NAV=[{screen:'recapPhotos',params:{ym:y}}];render();document.querySelector('.rc-pgrid [data-id=\"bp-'+y+'-03-10-side\"]').click();NAV=nav;viewSet('recap.ph',y+'-03');viewSet('recap.at',at);ST.profile.born=window.rcpBorn;ST.profile.bp=ST.profile.bp.filter(b=>b.date!==y+'-03-10');save()",

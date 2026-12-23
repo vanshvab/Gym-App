@@ -28,6 +28,7 @@ const GY_SCREENS=[['gyms',"NAV=[{screen:'gyms',params:{}}]"],['gym settings',"NA
 /* Every screen the app can draw, reached the way the app reaches it. */
 const SCREENS=[
   ...GY_SCREENS,
+  ['pro',           "NAV=[{screen:'pro',params:{}}]"],      // OVERHUMAN Pro, signed out (ui/screen-pro.js)
   ['training one gym', GY_OFF+"TAB='train';NAV=[]"],
   ['training',   "TAB='train';NAV=[]"],
   ['food',       "TAB='food';NAV=[]"],

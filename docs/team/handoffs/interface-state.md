@@ -361,3 +361,51 @@ say the bar is on every screen (`docs/redesign/decisions.md`, Q5). It was never 
   off the edge at 46/58, transform and opacity only, 380 ms on one spring curve (`wkbCurve`), interruptible (`test/bar-motion.test.js`). The open bar itself does not move up or down: it is as wide as the
   page and a vertical drag on it is the page's scroll. Not checked on a real iPhone: the system's swipe back from the left edge.
 - Tests: `test/return-bar.test.js`; the fold's row in `test/state-persists.test.js`; `nd-runbar*` in `test/sweep.js`.
+
+## OVERHUMAN Pro, the client (22 Dec)
+- `core/pro.js` holds the last answer of `GET billing/me` in memory (never in ST), `proView()` turns it into the state of the screen;
+  `ui/screen-pro.js` is the route `pro`, the "Plan" row on More and `proMark(feat)`, the PRO row at the AI places; texts in
+  `data/strings/pro.js`, one sentence per key. `test/pro-seed.js` = the server's answers, one per state, shared by the lint walks.
+- The Pro row stands only while the server says `enforced`, there is no Pro and AI is on; the app's own answer is never touched.
+- "Payment received" is said only after `billing/me` answers `source:'paid'`; the address `/?pro=done` only starts the asking.
+- Fields the screen reads beyond the first contract: `withdrawUntil` (the last moment to withdraw, null = over).
+- What the free plan holds (Ivan, 22 Dec) comes from one map, `proFeatures` in `worker/billing.js`: `coach`, `coachSeats`, `programmes` (5),
+  `statsMonths` (3). The page reads a number through `proLimit(k)`: null while nothing is enforced, with Pro, or not known.
+  Programs: `planRoom()` (`domain/plan-list.js`), asked by `proDoor()` where a new one is begun; finished and archived ones take no place,
+  a program from a file is never asked about, nothing is asked during a workout, whatever is over the limit stays and works.
+  Statistics: `statsSince()` / `statsOpen(days)` (`domain/stats.js`), asked by the Statistics screen, the trend, the zones by year and
+  the weeks stepped back; the stored choice of a period is kept; recaps, export and import never ask. `test/pro-limits.test.js`.
+- Coach accounts have no screen yet: `features.coach` waits for them. The athlete never pays.
+- Withdrawing is two calls: the first answers what it would be, the second carries `confirm`. Both send the language.
+- The look (Ivan, 22 Dec: «треба всюди покращити візуал, бо поки погано»): the violet weight plate is the sign of Pro. One large
+  picture for each state (`proHero`, `data-pic`: have, mine, fail, rack, steps, pair), pictures in `public/img/pro/`, rows in LICENSES.md.
+  The tiles of `proTiles()` are a sideways strip, listed in `HSCROLL`.
+- Connections (22 Dec: «обмежувати кількість інтеграцій не для про тарифу»): free holds 2 connected services at once, counted by the name
+  of the service (`mcpServices`, `worker/mcp.js`); a third gets 402 `claude.plan` and the request is not spent. Garmin never counts.
+  What is connected stays. The export has no gate in any state (`test/pro-limits.test.js`).
+- The owner's list (22 Dec: «Я буду бачити весь список, що входить в Pro… я виключу звідти»): `PRO_ITEMS` in `worker/billing.js` is the one map.
+  Admin › What Pro contains (`adminPro`) switches an item; tables `pro_switch` and its journal `pro_switch_log`; a missing row means Pro.
+  Off = free for everybody: the AI gate, the limits, `billing/me` and the tiles (`proAdds(k)`, `core/pro.js`) read the same answer.
+  A new Pro feature is a line in `PRO_ITEMS`, its words `admin.it*` and, if it has one, its tile. Never list what is not built.
+- The split without payments (Ivan, 23 Dec: «Уже розподілення повинно бути»): `PRO_SPLIT` in `wrangler.toml`: `"1"` keeps the free plan's
+  limits from `PRO_LAUNCH` on while nothing can be bought; shipped `"0"`: limits start with the shop, nobody loses the AI with no way to buy. `billing/me` says `shop:false`, `proView()` says `soon`: no price, no button,
+  no question about age. `PRO_LAUNCH` must be the day it goes live: accounts made before it have 3 months, later ones 14 days.
+  The first 30 accounts are the testers (Ivan, 23 Dec): a year free, the owner's not counted; `BILL.testerSeats` / `testerMonths`, source `tester`,
+  own place in `billing/me` as `seat:{n,of}`. Shown on More as a card (`proTesterCard()`), only while that year runs.
+  The owner has Pro for good. Prices: `BILL.prices`, 89 kr a month, 649 kr a year.
+  `PRO_LATER` names items that are not finished: free for everybody, in no list and in no tile.
+- The small label is `uiPro()` (`ui/kit.js`), the one mark of Pro: a button of 44 px that always opens the Pro page (`proTap()`);
+  `{in:true}` is the same shape inside a row that is itself the button. It stands beside the own name on Profile while there is Pro.
+  Beside other people's names it is not built: the server does not say it per row.
+- The page asks for the plan whenever it is drawn without an answer (`proNeed()`): after a sign-in onto it nothing else asked.
+- Ivan's picks (23 Dec): the payment that failed (`proFail`: days left, what happened, what to do) and the payment that arrived (`proPaid`:
+  the finish line, a tick, the slip; the reaction plays once, `PROUI.glad`). The order (`viewProOrder`, screen `proorder`) = variant 2
+  with what the year saves, counted from the two prices (`proSaving`); it opens only while `canBuy`.
+  The stay-with-Pro screen waits for his next round. The receipt is said to come by email (the seller's own docs), never to which address.
+- `public/privacy.html` names Stripe and says that nothing can be bought yet: change that sentence the day the shop opens.
+- Before the shop opens (listed 23 Dec, none of it built):
+  - the deletion screen names a running subscription and its refund rule; an account with a paid subscription is asked about it, not deleted silently;
+  - terms, version 2, with the withdrawal form;
+  - the privacy page: how long payment rows are kept;
+  - `PRO_YEARLY`, the seller's address and phone (`SELLER_ADDRESS`, `SELLER_PHONE`).
+- Open: `/terms.html` needs the withdrawal form. Norwegian texts are not built. Not tried with the real Stripe or on a real iPhone.

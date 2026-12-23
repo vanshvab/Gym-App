@@ -76,6 +76,8 @@ function viewFor(cur,ob){
     if(cur.screen==='body')return viewBody();
     if(cur.screen==='garmin')return viewGarmin();
     if(cur.screen==='claude')return viewClaude(cur.params);
+    if(cur.screen==='proorder')return viewProOrder();
+    if(cur.screen==='pro')return viewPro();                    // OVERHUMAN Pro and the person's plan (ui/screen-pro.js)
     if(cur.screen==='day')return viewDay();
     if(cur.screen==='mealTimes')return viewMealTimes();     // When to eat (ui/screen-meals.js)
     if(cur.screen==='dayDays')return viewDayDays();         // My day › Days (ui/screen-day.js)
@@ -94,6 +96,7 @@ function viewFor(cur,ob){
     if(cur.screen==='adminWhy')return viewAdminWhy(cur.params);
     if(cur.screen==='adminData')return viewAdminData(cur.params);
     if(cur.screen==='adminLog')return viewAdminLog(cur.params);
+    if(cur.screen==='adminPro')return viewAdminPro();
     if(cur.screen==='adminSec')return viewAdminSec(cur.params);
     if(cur.screen==='adminCode')return viewAdminCode();     // a fresh session for the panel, by a code
     if(cur.screen==='chat'&&CHAT)return viewChat();

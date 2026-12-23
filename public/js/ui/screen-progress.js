@@ -42,7 +42,9 @@ function progVolHTML(){
 const TRD_PER={'4w':{n:4,by:'w'},'12w':{n:12,by:'w'},'6m':{n:26,by:'w'},'1y':{n:12,by:'m'}};
 const TRD_MET=['sets','stim','vol','n','dur'];
 /* The period: its own key, starting from the old By week / By month choice so nobody's pick is lost. */
-const TRDPER=()=>{const v=viewOf('prog.period',viewOf('prog.range','w')==='m'?'1y':'12w');return TRD_PER[v]?v:'12w'};
+const TRDPER=()=>{const v=viewOf('prog.period',viewOf('prog.range','w')==='m'?'1y':'12w');return TRD_PER[v]&&trdOpen(v)?v:'12w'};
+/* 6 months and a year look further back than the free plan's statistics (domain/stats.js statsOpen) */
+const trdOpen=v=>v!=='6m'&&v!=='1y'||statsOpen(TRD_DAYS[v]);
 const TRDMET=()=>{const v=viewOf('prog.metric','sets');return TRD_MET.indexOf(v)>=0?v:'sets'};
 /* the old name, still what the weekly / monthly question reads */
 const PRANGE=()=>TRD_PER[TRDPER()].by==='m'?'m':'w';
@@ -279,6 +281,7 @@ function trdRedraw(){const p=progTrendParts();if(!uiRedraw('progtrend',p.trend))
 /* A switch redraws only its own two blocks, and the switch stays under the finger. The old values ('w', 'm') still work. */
 function progRange(r,el){
   const v=r==='w'?'12w':r==='m'?'1y':r;
+  if(TRD_PER[v]&&!trdOpen(v)){proOpen('stats');return}
   viewSet('prog.period',TRD_PER[v]?v:'12w');
   uiKeep(el,trdRedraw);
 }

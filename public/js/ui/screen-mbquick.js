@@ -7,6 +7,7 @@
    three empty days, a mesocycle, the goal as it stands. */
 const MB_DAYS=3;   // days a week an own plan starts with, as the sheet had it
 function mbQuick(from){
+  if(proDoor())return;
   if(from)return openBuilder(from);
   /* a plan half built is not written over by one tap */
   const d=(ST.planDraft||{}).mb;

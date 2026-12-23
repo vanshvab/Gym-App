@@ -46,7 +46,7 @@ function draftResultHTML(noBtn){
     r.flags&&r.flags.length?[uiRow({pic:uiInfoGlyph(),label:esc(t('draft.flags')),raw:true,chev:true,cls:'wk-wrap',
       end:'<span class="wk-num">'+fmtNum(r.flags.length)+'</span>',onclick:'draftFlags()'})]:[]));
   h+=(noBtn?'':uiBtn(t('draft.open'),'draftOpen()','primary'))+
-    '<p class="k-sub wk-src" id="dsrc">'+(DRAFT_UI.busy?uiWaitIn(t('draft.srcBusy')):esc(draftSrcText(r)))+'</p>';
+    '<p class="k-sub wk-src" id="dsrc">'+(DRAFT_UI.busy?uiWaitIn(t('draft.srcBusy')):esc(draftSrcText(r)))+'</p>'+(r.src==='ai'?'':proMark('draft'));
   return h;
 }
 /* A limit is kept with the moment it was hit, so "try again at 14:30" stays
@@ -85,7 +85,7 @@ async function draftMake(){
   const y=window.scrollY; render(); window.scrollTo(0,y);
 }
 function draftOpen(){
-  const s=draftState(), r=s.res; if(!r)return;
+  const s=draftState(), r=s.res; if(!r||proDoor())return;   // the draft itself stays where it is
   const p=draftPlan(r,s);
   openBuilder({name:t('draft.name')+(s.prio.length?' · '+tr(mn(s.prio[0])):'')+' · '+s.days+'×',days:p.days,kind:'custom',src:tr(p.src)});
   MB.weeks=p.weeks;MB.startRIR=p.startRIR;MB.endRIR=p.endRIR;mbKeep();

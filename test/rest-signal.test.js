@@ -32,8 +32,12 @@ let pass=0,fail=0;const ok=(n,c,m)=>{if(c){pass++;console.log('PASS '+n)}else{fa
   await p.evaluate(()=>closeSheet());sent.length=0;
   await p.evaluate(()=>startRest(120,0));await p.waitForTimeout(300);
   ok('offline nothing got through',!sent.some(x=>/push\/rest/.test(x)),sent);
-  down=false;await p.context().setOffline(false);await p.waitForTimeout(600);
-  ok('back online the running rest reaches the server by itself',sent.filter(x=>x==='POST /api/push/rest').length===1,sent);
+  down=false;await p.context().setOffline(false);
+  /* the app asks again every second while the rest runs, so the call is waited for, then given time to come twice */
+  const got=()=>sent.filter(x=>x==='POST /api/push/rest').length;
+  for(let i=0;i<50&&!got();i++)await p.waitForTimeout(100);
+  await p.waitForTimeout(1200);
+  ok('back online the running rest reaches the server by itself, once',got()===1,sent);
   /* a wheel already turned is kept when the tap leads to another sheet */
   await p.evaluate(()=>{skipRest();ST.cloud=__acc});await open();
   await p.evaluate(()=>{const w=$('#w_rest');w.dataset.val='240';w.scrollTop=[...w.querySelectorAll('button')].find(b=>b.dataset.v==='240').offsetTop-w.offsetTop-70});await p.waitForTimeout(400);

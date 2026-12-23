@@ -2992,10 +2992,13 @@ function scanSheet(mode,opt){
        error in #scanmsg cannot overwrite. */
     (LABEL_CODE?'<p class="sm" id="scancode" style="margin:10px 0 0">'+esc(t('food.missToLabel',{code:LABEL_CODE}))+'</p>':'')+
     '<p class="tiny muted" id="scanmsg" style="margin-top:10px">'+esc(scanHint())+'</p>'+
+    '<div id="scanpro">'+scanPro()+'</div>'+
     (LABEL_CODE?'<button class="btn block ghost sm" id="cm_hand" style="margin-top:6px" onclick="stopScan();newFoodSheet({code:LABEL_CODE})">'+esc(t('food.labelByHand'))+'</button>'
       :'<button class="btn block ghost sm" style="margin-top:6px" onclick="stopScan();codeSheet()">Ввести код вручну</button>'));
   startScan();
 }
+/* On Label, when reading it is what Pro would add (ui/screen-pro.js); nothing otherwise. */
+function scanPro(){return SCANMODE==='label'?proMark('label','label'):''}
 function scanHint(){
   return tr(SCANMODE==='label'?'Наведи на таблицю поживної цінності так, щоб вона вся була в рамці, і натисни кнопку.'
     :'Наведи камеру на штрихкод.');
@@ -3010,6 +3013,7 @@ function scanMode(m){
   if(b)b.setAttribute('aria-selected',String(SCANMODE==='barcode'));
   if(l)l.setAttribute('aria-selected',String(SCANMODE==='label'));
   const msg=$('#scanmsg'); if(msg)msg.textContent=scanHint();
+  const pro=$('#scanpro'); if(pro)pro.innerHTML=scanPro();
 }
 function scanTorch(){
   const tk=SCAN&&SCAN.stream&&SCAN.stream.getVideoTracks()[0];
@@ -3072,7 +3076,7 @@ function labelWait(step){
 }
 /* Why the label could not be read, and the two ways on. */
 const LABEL_FAIL={offline:'food.labelFail_offline',signin:'food.labelFail_signin',limit:'food.labelFail_limit',
-  unread:'food.labelFail_unread',photo:'food.labelFail_photo',unset:'food.labelFail_unset',models:'food.labelFail_models'};
+  unread:'food.labelFail_unread',photo:'food.labelFail_photo',plan:'pro.labelNo',unset:'food.labelFail_unset',models:'food.labelFail_models'};
 const LABEL_MODEL={claude:'Claude'};
 const LABEL_WHY={unset:'food.labelWhy_unset',refused:'food.labelWhy_refused',down:'food.labelWhy_down',slow:'food.labelWhy_slow',
   net:'food.labelWhy_net',shape:'food.labelWhy_shape',limit:'food.labelWhy_limit'};
@@ -3104,8 +3108,9 @@ function labelFail(why,tries){
   sheet('<div id="label_fail"><h3>'+esc(t('food.labelFailTitle'))+'</h3>'+
     '<p class="muted sm">'+esc(say)+'</p>'+
     (detail?'<p class="tiny muted" id="label_why" style="margin:8px 0 0">'+esc(detail)+'</p>':'')+
-    (LABEL_PHOTO?'<button class="btn block primary" style="margin-top:12px" onclick="readLabel(LABEL_PHOTO)">'+esc(t('food.retry'))+'</button>':'')+
-    '<button class="btn block" style="margin-top:8px" onclick="newFoodSheet({src:\'label\',code:LABEL_CODE})">'+esc(t('food.labelByHand'))+'</button></div>');
+    (LABEL_PHOTO&&why!=='plan'?'<button class="btn block primary" style="margin-top:12px" onclick="readLabel(LABEL_PHOTO)">'+esc(t('food.retry'))+'</button>':'')+
+    '<button class="btn block" style="margin-top:8px" onclick="newFoodSheet({src:\'label\',code:LABEL_CODE})">'+esc(t('food.labelByHand'))+'</button>'+
+    (why==='plan'?proMark('label','label'):'')+'</div>');
 }
 /* One step: the answer checked, or {off} / {error}. */
 async function labelAsk(img,step){
@@ -3130,6 +3135,7 @@ async function readLabel(blob){
   const run=++LABEL_RUN, live=function(){return run===LABEL_RUN&&!!$('#label_wait')};
   if(typeof navigator!=='undefined'&&navigator.onLine===false){labelFail('offline');return}
   if(!(typeof signedIn==='function'&&signedIn())){labelFail('signin');return}
+  if(proMarked('label')){labelFail('plan');return}   // the server would refuse it: the photo does not leave the phone for a no
   labelWait(1);
   let img; try{img=await labelJpeg(blob)}catch(e){labelFail('photo');return}
   if(!live())return;                             // closed while the photo was being prepared
@@ -3142,6 +3148,7 @@ async function readLabel(blob){
     const a=await labelAsk(img,step);
     if(!live())return;                           // closed while waiting: nothing opens behind the person's back
     const model='claude';
+    if(a.off==='plan'){labelFail('plan');return}
     if(a.off||a.error){tries.push({model:model,what:a.off||a.error,status:a.status||0,why:a.why||''});if(a.off==='limit'){LABEL_LIMIT=a.limit;break}continue}
     if(a.read&&a.read.ok){best=a.read;break}
     /* Not good enough to stop on: kept if it is the best seen, and the next

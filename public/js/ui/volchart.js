@@ -192,6 +192,8 @@ function vcReveal(){
 /* ‹ › on the volume card: that card is redrawn in place, the arrow stays
    under the finger. */
 function vcWeek(d,el){
+  const since=d>0?statsSince():null;
+  if(since&&addDays(weekStart(today()),-7*(VWK+d)+6)<since){proOpen('stats');return}   // older than the free plan's statistics
   VWK=Math.max(0,VWK+d);
   const s0=$('#vcscroll'), x=s0?s0.scrollLeft:0;      // the strip stays where the finger left it
   uiKeep(el,()=>(typeof progVolHTML==='function'&&uiRedraw('progvol',progVolHTML()))||render());
