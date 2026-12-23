@@ -7,18 +7,19 @@
    The noise is worked out per pixel and tied to the ground, so nothing repeats and there are no tiles to have an edge. */
 
 /* tone: shade, body, the side to the light. rim: how much only the edges are lit. drop: how strong the shadow on the ground is
-   and how far it falls, points. core/ring: metres of open ground beside a track, and of thinning beyond (soft: how gradual); min: both at least, in points. */
+   and how far it falls, points. core/ring: metres of open ground beside a track, and of thinning beyond (soft: how gradual); min: both at least, in points. most: how much of the ground they cover at their thickest, so the streets not seen yet show through. */
 const FOGS={
-  1:{tone:[[15,15,20],[52,52,63],[122,120,142]],rim:0,soft:.9,drop:[0,0],core:26,ring:270,min:[4,46]},
+  1:{tone:[[15,15,20],[52,52,63],[122,120,142]],rim:0,most:.7,soft:.9,drop:[0,0],core:26,ring:270,min:[4,46]},
   2:{tone:[[20,20,27],[80,80,96],[196,195,216]],rim:0,drop:[.62,24],core:34,ring:105,min:[6,22]},
   3:{tone:[[8,8,10],[15,15,20],[150,146,176]],rim:1,drop:[.5,12],core:30,ring:115,min:[5,24]},
-  4:{tone:[[244,244,246],[244,244,246],[244,244,246]],flat:1,rim:0,drop:[0,0],core:30,ring:115,min:[5,18]}      // no clouds: the page itself
+  4:{tone:[[244,244,246],[244,244,246],[244,244,246]],flat:1,rim:0,drop:[0,0],core:30,ring:115,min:[5,18]},      // no clouds: the page itself
+  5:{tone:[[250,249,246],[250,249,246],[250,249,246]],flat:1,most:.5,rim:0,drop:[0,0],core:30,ring:115,min:[5,18]}      // the light page: a veil
 };
 const FOG_FPS=15, FOG_PART=1600, FOG_DRIFT=.010, FOG_ROOM=.35;      // pictures a second; ms to part; cells a second; how much beyond the map the mask reaches
 let FOG=null;                 // {rev, v, lat, open, lines, on, gl}
 const FOG_VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 const FOG_FS=`precision highp float;
-uniform vec2 size,org0,org1,off;uniform float cell0,cell1,mixz,time,part,rim,flatly,px,soft;uniform vec2 drop;uniform vec3 lo,mid,hi;
+uniform vec2 size,org0,org1,off;uniform float cell0,cell1,mixz,time,part,rim,flatly,px,soft,most;uniform vec2 drop;uniform vec3 lo,mid,hi;
 uniform sampler2D now,was;uniform vec4 mNow,mWas;
 float P;
 vec2 grad(vec2 i){i=mod(i,P);vec3 q=fract(vec3(i.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);float n=6.2831853*fract((q.x+q.y)*q.z);return vec2(cos(n),sin(n));}
@@ -29,12 +30,12 @@ float heap(vec2 p){float s=0.,a=.5;P=1024.;for(int i=0;i<6;i++){float n=noise(p)
 float cloud(vec2 p){P=1024.;vec2 w=vec2(noise(p*1.+3.7),noise(p*1.+vec2(8.2,1.3)));return heap(p+w*.22+time*vec2(1.,.35));}
 float field(vec2 s){float a=cloud(org0+s/cell0);return mixz<=.001?a:mix(a,cloud(org1+s/cell1),mixz);}
 float open1(sampler2D t,vec4 m,vec2 s){vec2 u=s*m.zw+m.xy;return u.x<0.||u.y<0.||u.x>1.||u.y>1.?0.:texture2D(t,u).r;}
-float shut(vec2 s){P=1024.;vec2 q=org0+s/cell0*3.;s+=vec2(noise(q),noise(q+vec2(31.7,12.9)))*30.;return 1.-mix(open1(was,mWas,s),open1(now,mNow,s),part);}
+float shut(vec2 s){P=1024.;vec2 q=org0+s/cell0*3.;s+=vec2(noise(q),noise(q+vec2(31.7,12.9)))*(flatly>.5?6.:30.);return 1.-mix(open1(was,mWas,s),open1(now,mNow,s),part);}
 float cover(float c,float n){return smoothstep(.02,.5+soft,c*(1.75+soft)-(1.-n)*1.25);}
 void main(){
   vec2 s=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y)/px;
   float c=shut(s);
-  if(flatly>.5){float a=smoothstep(.4,.54,c);gl_FragColor=vec4(mid*a,a);return;}
+  if(flatly>.5){float a=smoothstep(.4,.54,c)*most;gl_FragColor=vec4(mid*a,a);return;}
   float n=field(s),a=cover(c,n);
   vec2 L=vec2(-.62,-.78);
   float n1=field(s+L*5.),n2=field(s+L*16.);
@@ -46,7 +47,7 @@ void main(){
   /* and its shadow on the ground, away from the light */
   float sh=0.;if(drop.x>0.){for(int i=0;i<3;i++){vec2 d=s+L*drop.y*(.5+.5*float(i));sh+=smoothstep(.1,1.,cover(shut(d),field(d)));}sh*=drop.x/3.*(1.-a);}
   float al=a+sh*(1.-a);
-  gl_FragColor=vec4(col*a,al);
+  gl_FragColor=vec4(col*a,al)*most;
 }`;
 function fogGl(el){
   const cv=document.createElement('canvas'); cv.className='ohm-fog'; el.appendChild(cv);
@@ -106,7 +107,7 @@ function fogDraw(fresh){
   gl.viewport(0,0,W,H); gl.uniform2f(g.u('size'),W,H); gl.uniform1f(g.u('px'),px);
   gl.uniform1f(g.u('cell0'),cell(base)); gl.uniform1f(g.u('cell1'),cell(base+1)); gl.uniform2fv(g.u('org0'),org(base)); gl.uniform2fv(g.u('org1'),org(base+1));
   const e=Math.max(0,Math.min(1,(V.z-base-.55)/.45)); gl.uniform1f(g.u('mixz'),e*e*(3-2*e)); gl.uniform1f(g.u('time'),T%1024); gl.uniform1f(g.u('part'),part*part*(3-2*part));
-  gl.uniform1f(g.u('rim'),f.rim); gl.uniform1f(g.u('soft'),f.soft||0); gl.uniform1f(g.u('flatly'),f.flat||0); gl.uniform2f(g.u('drop'),f.drop[0],f.drop[1]); rgb('lo',f.tone[0]);rgb('mid',f.tone[1]);rgb('hi',f.tone[2]);
+  gl.uniform1f(g.u('rim'),f.rim); gl.uniform1f(g.u('soft'),f.soft||0); gl.uniform1f(g.u('most'),f.most||1); gl.uniform1f(g.u('flatly'),f.flat||0); gl.uniform2f(g.u('drop'),f.drop[0],f.drop[1]); rgb('lo',f.tone[0]);rgb('mid',f.tone[1]);rgb('hi',f.tone[2]);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,g.now.t);gl.uniform1i(g.u('now'),0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,g.was.t);gl.uniform1i(g.u('was'),1);gl.activeTexture(gl.TEXTURE0);
   box('mNow',g.now);box('mWas',g.was);
   gl.drawArrays(gl.TRIANGLES,0,3);
@@ -116,7 +117,8 @@ const fogStill=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function fogRun(){
   clearTimeout(fogRun.t); const v=MAPV; if(!v||!v.fog||!MAPWANT||!MAPWANT.fog)return;
   const r=v.el.isConnected&&v.el.getBoundingClientRect(), seen=!document.hidden&&r&&r.bottom>0&&r.top<innerHeight;
-  if(seen&&!fogStill()&&!FOGS[FOG.v].flat){if(!v.map.isMoving())fogDraw()}
+  if(seen&&!fogStill()&&(!FOGS[FOG.v].flat||performance.now()-v.fog.from<FOG_PART+200)){      // a veil does not drift, it only parts
+    if(!v.map.isMoving())fogDraw()}
   fogRun.t=setTimeout(()=>requestAnimationFrame(fogRun),seen?1000/FOG_FPS:700);
 }
 /* Over this map, or off it when the screen that opens next has none. */

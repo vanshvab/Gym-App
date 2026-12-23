@@ -83,14 +83,16 @@ function mapStyle(dark,tiles,words){
    left out, so none is cut in half (mapNamesIn, ui/map-view.js). [left and right, above, below] in pixels. */
 const MAP_NAMES={waterT:[62,24,24],fallT:[56,18,18],minorT:[56,18,18],peak:[66,12,54],hutT:[66,14,48],placeT:[64,24,24],townT:[60,14,14]};
 
-/* My map: the opened ground under the clouds, in graphite in both themes, one colour for where the person went. No building
+/* My map: the opened ground under the clouds, in graphite in dark and as light as Routes in light (Ivan, 23 Dec), one colour for where the person went. No building
    outlines in our data, so the shape of a town is its blocks: the ground lifted, its streets cut out of it. Zoomed out the
-   cuts close and the town is one shape. look, the same number as in FOGS (ui/map-fog.js): 1 the lantern, 2 relief, 3 blocks, 4 on paper, no clouds. */
+   cuts close and the town is one shape. look, the same number as in FOGS (ui/map-fog.js): 1 the lantern, 2 relief, 3 blocks, 4 on paper, no clouds;
+   5 the light page: the ground of Routes, a thin veil in place of the clouds. */
 const MINE_INK={
-  1:{land:'#2A2A31',dark:'#212127',water:'#08080B',street:'#45454F',glow:'#7C52F0',name:'#FFFFFF',halo:'#101014',up:.42,shade:'#060609',lit:'#8A8A99',cont:'rgba(255,255,255,.07)',trail:'#8D8D99'},
+  1:{land:'#2A2A31',dark:'#212127',water:'#08080B',street:'#74747F',glow:'#7C52F0',name:'#FFFFFF',halo:'#101014',up:.42,shade:'#060609',lit:'#8A8A99',cont:'rgba(255,255,255,.07)',trail:'#8D8D99',todo:'#A4A4B2'},
   2:{land:'#34343C',dark:'#2A2A31',water:'#0A0B11',street:'#50505B',glow:'#7C52F0',name:'#FFFFFF',halo:'#121217',up:.85,shade:'#030305',lit:'#B4B4C4',cont:'rgba(255,255,255,.04)',trail:'#9C9CA8'},
   3:{land:'#4A4A55',dark:'#1E1E24',water:'#050507',street:'#0A0A0D',glow:'#8A62F5',name:'#FFFFFF',halo:'#0A0A0D',up:.5,shade:'#050507',lit:'#9A9AAA',cont:'rgba(255,255,255,.06)',trail:'#8D8D99',cut:1},
-  4:{land:'#1B1B21',dark:'#A9A9B6',water:'#D3D4DE',street:'#F4F4F6',glow:'#7C52F0',name:'#0B0B0D',halo:'#F4F4F6',up:.3,shade:'#000000',lit:'#6A6A78',cont:'rgba(255,255,255,.1)',trail:'#DADAE2',cut:1}
+  4:{land:'#1B1B21',dark:'#A9A9B6',water:'#D3D4DE',street:'#F4F4F6',glow:'#7C52F0',name:'#0B0B0D',halo:'#F4F4F6',up:.3,shade:'#000000',lit:'#6A6A78',cont:'rgba(255,255,255,.1)',trail:'#DADAE2',cut:1},
+  5:{land:'#F4F2EC',dark:'#DCE8D6',water:'#B9D6EE',street:'#A9A59B',glow:'#6A3BE0',name:'#0B0B0D',halo:'#FBFAF7',up:.3,shade:'#8A8578',lit:'#FFFFFF',cont:'rgba(90,86,76,.22)',trail:'#6E6A60',todo:'#8C877B'}
 };
 function mapMine(look,hills,tiles){
   const C=MINE_INK[look], is=(k,v)=>['==',['get',k],v], cut=C.cut&&!hills, z=(...a)=>['interpolate',['linear'],['zoom'],...a];
@@ -102,11 +104,11 @@ function mapMine(look,hills,tiles){
   const e=look===4||cut?'#FFFFFF':C.name;
   return{version:8,sources:{
     ln:{type:'geojson',data:{type:'FeatureCollection',features:[]}},
-    lit:{type:'geojson',data:mapLit(),tolerance:.8},
+    lit:{type:'geojson',data:mapLit(),tolerance:.8},todo:{type:'geojson',data:mapLit('todo'),tolerance:.8},
     base:{type:'vector',tiles:[tiles.base],minzoom:6,maxzoom:14},
     dem:{type:'raster-dem',tiles:[tiles.dem],tileSize:256,minzoom:6,maxzoom:12,encoding:'terrarium'}},
   layers:[
-    {id:'land',type:'background',paint:{'background-color':hills&&look!==4?MINE_INK[2].land:C.land}},
+    {id:'land',type:'background',paint:{'background-color':hills&&look<4?MINE_INK[2].land:C.land}},
     /* the land cover takes a garden suburb for a wood, so in a town with blocks only the parks are darker */
     ...(cut?[]:[fill('cover','cover',C.dark,['in',['get','c'],['literal',hills?['forest']:['forest','grass','shrub','moss','crop','wetland']]])]),
     fill('green','green',C.dark),
@@ -120,8 +122,10 @@ function mapMine(look,hills,tiles){
     road('big','big',cut?mapW(9,.5,13,2.4,14.5,8,17,28):mapW(9,.6,14,2.8,17,13)),
     line('track','road',is('c','track'),C.trail,mapW(12,.5,16,1.6),{'line-opacity':hills?.4:0}),
     line('path','road',is('c','path'),C.trail,mapW(9,.6,14,1.2,17,2.4),{'line-dasharray':[2,2],'line-opacity':hills?.7:z(13.5,0,14.5,.35)}),
-    lit('lit1',1,h?mapW(8,1.6,12,2.2,16,5):mapW(10,.5,12,1,14.5,2.6,17,7),h?.75:z(10.5,.3,12.5,.6,14,.8)),
-    lit('lit2',2,h?mapW(8,2.2,12,3,16,6):mapW(10,.9,12,1.8,14.5,4,17,10),h?.9:z(10.5,.75,13,.95)),
+    /* what the share is counted of and is not passed yet: seen through the clouds, so it is clear how much is left */
+    {id:'todo',type:'line',source:'todo',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':C.todo||C.trail,'line-width':h?mapW(8,1,12,1.6,16,3.4):mapW(10,.45,12,.9,14.5,2,17,6),'line-opacity':h?.95:z(10,.75,13,.95)}},
+    lit('lit1',1,h?mapW(8,2,12,2.8,16,5.5):mapW(10,.5,12,1,14.5,2.6,17,7),h?1:z(10.5,.3,12.5,.6,14,.8)),
+    lit('lit2',2,h?mapW(8,2.6,12,3.6,16,6.5):mapW(10,.9,12,1.8,14.5,4,17,10),h?1:z(10.5,.75,13,.95)),
     lit('lit3',3,h?mapW(8,3,12,4,16,8):mapW(10,1.9,12,3,14.5,6,17,14),1),
     {id:'alongT',type:'symbol',source:'ln',layout:{'text-field':['get','n'],'text-font':['case',is('k','p'),['literal',bold],['literal',['Onest Medium','sans-serif']]],'text-size':['case',is('k','p'),14,12],'text-rotate':['get','a'],'text-rotation-alignment':'map','text-max-width':8,'text-padding':4,'symbol-sort-key':['case',is('k','p'),0,1]},
       paint:{'text-color':e,'text-halo-color':cut?'#0B0B0D':C.halo,'text-halo-width':1.8}}

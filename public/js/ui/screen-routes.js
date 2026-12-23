@@ -11,7 +11,7 @@ const RT_KM={run:[[0,5],[5,10],[10,1e9]],hike:[[0,5],[5,10],[10,20],[20,1e9]],bi
 const RT_UP=[[0,100],[100,500],[500,1000],[1000,1e9]];
 const RT_PAGE=20;
 /* Where the list looks. Never stored and never sent: after a restart the list opens on the best known again. */
-let RT_AT=null, RT_ROWS=null, RT_ERR=false, RT_SEQ=0, RT_N=RT_PAGE, RT_GO=null;
+let RT_AT=null, RT_ROWS=null, RT_ERR=false, RT_SEQ=0, RT_N=RT_PAGE, RT_GO=null, RT_SEL=null;
 const RT_ONE={};
 
 const rtKind=()=>{const v=viewOf('routes.kind','hike');return RT_KINDS.indexOf(v)>=0?v:'hike'};
@@ -61,8 +61,30 @@ function rtLine(o,d){
   const m=rtKind()==='run'?null:routeTime(o);      // a walker's time says nothing about a run
   return[t('trails.km',{n:rtKm(o.km)}),o.up?t('trails.up',{n:fmtNum(o.up)}):o.up===0?t('trails.flat'):'',m?rtTime(m):'',d!=null&&d>=1?t('trails.away',{n:fmtNum(Math.round(d))}):''].filter(Boolean).slice(0,3).join(' · ');
 }
+/* … and that it is more than a day's walk, so nobody takes it for one. */
+const rtDays=o=>routeDays(o)?'<span class="rt-days">'+icon('calendar',14)+esc(t('trails.days'))+'</span>':'';
+const rtSub=(o,d)=>'<span>'+esc(rtLine(o,d))+'</span>'+rtDays(o);
 function rtRow(o,d){
-  return uiRow({raw:true,cls:'rt-row',label:'<span translate="no">'+esc(rtTitle(o))+'</span>',sub:esc(rtLine(o,d)),onclick:"rtShow('"+rtId(o.id)+"','"+rtId(o.c||'')+"')",chev:true});
+  return uiRow({raw:true,cls:'rt-row',label:'<span translate="no">'+esc(rtTitle(o))+'</span>',sub:rtSub(o,d),onclick:"rtShow('"+rtId(o.id)+"','"+rtId(o.c||'')+"')",chev:true});
+}
+/* A row of the list beside the map: a tap shows which line it is, the arrow (or a second tap) opens its page. */
+function rtPickRow(o,d){
+  const id=rtId(o.id), on=RT_SEL===o.id;
+  return'<div class="k-row rt-row rt-two-way'+(on?' on':'')+'"><button type="button" class="rt-sel"'+(on?' aria-current="true"':'')+' onclick="rtSel(\''+id+'\',\''+rtId(o.c||'')+'\')"><span class="k-label" translate="no">'+esc(rtTitle(o))+'</span><span class="k-sub">'+rtSub(o,d)+'</span></button>'+
+    '<button type="button" class="iconbtn" aria-label="'+uiAttr(t('trails.open',{name:rtTitle(o)}))+'" onclick="rtShow(\''+id+'\',\''+rtId(o.c||'')+'\')">'+icon('fwd',18)+'</button></div>';
+}
+function rtSel(id,c){
+  if(RT_SEL===id){rtShow(id,c);return}
+  RT_SEL=id; haptic('tap'); render();
+  const r=RT_ONE[id], m=document.querySelector('.rt-map'); if(r)mapReach(r);
+  if(m&&m.getBoundingClientRect().bottom<m.offsetHeight*.6+60)m.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
+/* Lines under a tap on the map, the nearest first: the next of them after the one shown, so two that share a path both can be had. */
+function rtTap(ids){const i=ids.indexOf(RT_SEL);RT_SEL=ids.length?ids[(i+1)%ids.length]:null;if(RT_SEL)haptic('tap');render()}
+/* Under the map, always as tall: the name of the line shown, or how to find one. */
+function rtNamed(list){
+  const x=list.find(q=>q.o.id===RT_SEL);
+  return'<div class="rt-named" role="status">'+(x?rtPickRow(x.o,x.d):'<p>'+icon('hike',20)+'<span>'+esc(t('trails.tapHint'))+'</span></p>')+'</div>';
 }
 function rtShow(id,c){go('trail',{id:id,c:c})}
 /* What of it the map shows round a place: no more than 14 km each way, or a long route would push everything far off. */
@@ -74,26 +96,27 @@ function rtView(b){
 function viewRoutes(){
   const k=rtKind(), f=rtFilter();
   if(!RT_ROWS&&!RT_ERR&&!viewRoutes.asked){viewRoutes.asked=true;rtLoad().then(()=>{viewRoutes.asked=false})}
-  const list=rtList(), show=list.slice(0,RT_N), filtered=!!(f.km||f.up);
+  const list=rtList(), show=list.slice(0,RT_N), nf=(f.km?1:0)+(f.up?1:0), filtered=nf>0;
+  if(RT_SEL&&!show.some(x=>x.o.id===RT_SEL))RT_SEL=null;
   /* the map shows what the list shows; a place is looked at from its nearest ten */
   const lines=show.map(x=>({id:x.o.id,pts:RT_ONE[x.o.id]||(RT_ONE[x.o.id]=routeUnpack(x.o,'',true))})), look=RT_AT?show.map((x,i)=>[x.d,lines[i]]).sort((a,b)=>a[0]-b[0]).slice(0,6).map(x=>x[1]):lines.slice(0,12);
   mapWant({key:'near/'+k+'/'+(RT_AT?RT_AT.lat+','+RT_AT.lon:'')+'/'+[f.km,f.up].join('/')+'/'+look.length,sport:rtSport(k),routes:lines,me:!!(RT_AT&&RT_AT.me),
     box:look.length?rtView(mapBoxOf([].concat(...look.map(r=>r.pts)).concat(RT_AT?[RT_AT]:[]))):null,at:RT_AT?{lat:RT_AT.lat,lon:RT_AT.lon,z:11}:{lat:61.5,lon:10,z:6},
-    tap:id=>{const x=list.find(q=>q.o.id===id);if(x)rtShow(id,x.o.c||'')}});
+    on:RT_SEL,quiet:!!RT_SEL,tap:rtTap});
   const over='<button type="button" class="ohm-btn ohm-tr" aria-label="'+uiAttr(t('trails.near'))+'" onclick="rtNear(this)">'+icon('locate',20)+'</button>';
   const head=RT_AT?(RT_AT.me?t('trails.roundMe'):t('trails.round',{place:RT_AT.n})):t('trails.best');
   let body='';
   if(RT_ERR)body='<p class="muted">'+esc(t(RT_ERR==='none'?'trails.notYet':'trails.noNet'))+'</p>'+uiBtn(t('trails.again'),'rtAgain()','');
   else if(!RT_ROWS)body=uiWait(t('trails.wait'));
   else if(!list.length)body='<p class="muted">'+esc(t(filtered?'trails.none':'trails.noneAt'))+'</p>'+(filtered?uiBtn(t('trails.clear'),'rtClear()',''):'');
-  else body=uiList(show.map(x=>rtRow(x.o,x.d)))+(list.length>show.length?uiBtn(t('trails.more'),'RT_N+=RT_PAGE;render()',''):'');
+  else body=uiList(show.map(x=>rtPickRow(x.o,x.d)))+(list.length>show.length?uiBtn(t('trails.more'),'RT_N+=RT_PAGE;render()',''):'');
   const kept=['fav','done','own'].reduce((n,w)=>n+trailList(w).length,0);
   return sportIn(rtSport(k),'<div class="rt">'+uiScreen({title:t('trails.title'),compact:true,
     right:'<button type="button" class="iconbtn" aria-label="'+uiAttr(t('trails.search'))+'" onclick="openSearch(\'trail\')">'+icon('search',22)+'</button>',
     body:uiSeg({key:'routes.kind',items:RT_KINDS.map(x=>[x,t(RT_KIND_W[x]),smoIc(x==='hike'?'hike':x)]),cur:k,label:t('trails.kinds'),act:'rtKindSet({v})'})+
-      mapSlot({cls:'rt-map',label:t('trails.mapAll',{n:show.length}),over:over})+
+      mapSlot({cls:'rt-map',label:t('trails.mapAll',{n:show.length}),over:over})+(show.length?rtNamed(show):'')+
       '<div class="k-stack"><div class="rt-h"><h3 class="endname">'+esc(head)+'</h3>'+uiInfo({label:t('trails.order'),onclick:'rtOrder()'})+
-        '<button type="button" class="k-chip rt-f'+(filtered?' on':'')+'" aria-pressed="'+filtered+'" onclick="rtFilters()">'+esc(t('trails.filter'))+'</button></div>'+body+'</div>'+
+        '<button type="button" class="k-chip rt-f'+(filtered?' on':'')+'" aria-pressed="'+filtered+'"'+(nf?' aria-label="'+uiAttr(t('trails.filterOn',{n:nf}))+'"':'')+' onclick="rtFilters()">'+icon('sliders',18)+esc(t('trails.filter'))+(nf?'<b class="rt-fn">'+nf+'</b>':'')+'</button></div>'+body+'</div>'+
       uiList([kept?uiRow({pic:uiPic('heart'),raw:true,label:esc(t('trails.mine')),onclick:"go('trailsMine')",chev:true}):'',
         uiRow({pic:uiPic('folderPlus'),raw:true,label:esc(t('trails.add')),sub:esc(t('trails.addS')),onclick:'rtAdd()'}),exploredEntry()].filter(Boolean))})+'</div>');
 }
@@ -116,7 +139,7 @@ async function rtNear(btn){
   try{p=await uiBusy(btn,()=>locPosition())}catch(e){toast(t('trails.noGps'),{kind:'warn'});return}
   rtSet({lat:p.lat,lon:p.lon,me:true});
 }
-function rtSet(at){RT_AT=at;RT_ROWS=null;RT_ERR=false;RT_N=RT_PAGE;viewRoutes.asked=false;render()}
+function rtSet(at){RT_SEL=null;RT_AT=at;RT_ROWS=null;RT_ERR=false;RT_N=RT_PAGE;viewRoutes.asked=false;render()}
 
 /* A route in the search: its own line, small, from the names file ("xxyy…", scripts/maps/build_routes.py), else its sport's icon. */
 function rtShape(o){
@@ -140,7 +163,7 @@ searchDef('trail',{
     const w=o=>((' '+o.key.replace(/[^\p{L}\p{N}]+/gu,' ')).indexOf(' '+s)>=0?3:0)+routeKnown(o)+(o.k===rtKind()?1:0);
     const hit=routeSame((mapNames.r||[]).filter(o=>o.key.indexOf(s)>=0).sort((a,b)=>w(b)-w(a))).slice(0,20), town=LOC_CITIES?locPlaces(LOC_CITIES,q,rtFrom(),'NO',3):[];
     const places=town.map(c=>uiRow({pic:uiPic('pin'),raw:true,label:'<span translate="no">'+esc(locRowName(c))+'</span>',sub:esc(locCountryName(c[4])),onclick:'rtTown('+(+c[0])+')',chev:true}));
-    const rows=hit.map(o=>uiRow({raw:true,cls:'rt-row',pic:rtShape(o),label:'<span translate="no">'+esc(rtTitle(o))+'</span>',sub:esc(rtLine(o)),onclick:"rtShow('"+rtId(o.id)+"','"+rtId(o.c)+"')",chev:true}));
+    const rows=hit.map(o=>uiRow({raw:true,cls:'rt-row',pic:rtShape(o),label:'<span translate="no">'+esc(rtTitle(o))+'</span>',sub:rtSub(o),onclick:"rtShow('"+rtId(o.id)+"','"+rtId(o.c)+"')",chev:true}));
     if(!rows.length&&!places.length)return'<p class="muted">'+esc(t(RT_ERR&&RT_ERR!=='none'?'trails.noNet':'trails.noFind'))+'</p>';
     const R=rows.length?uiList(rows,t('trails.routes')):'', L=places.length?uiList(places,t('trails.places')):'';
     return town.length&&[town[0][1],locRowName(town[0])].some(n=>searchFold(n)===s)?uiStack(L,R):uiStack(R,L);      // the name of a town: the town first
@@ -184,7 +207,7 @@ function viewTrail(p){
   const L=C.saved, act=(ic,l,s,js,chev)=>uiRow({pic:uiPic(ic),raw:true,label:esc(l),sub:s?esc(s):'',onclick:js,chev:chev});
   return sportIn(k,'<div class="rt rt-one">'+uiScreen({title:rtTitle(o),right:heart,
     body:mapSlot({cls:'rt-map one',label:t('trails.mapOne',{name:o.n})})+
-      uiTiles(tiles)+uiBtn(t('trails.go'),"rtGo('"+rtId(id)+"','"+rtId(p.c||'')+"')",'primary')+
+      uiTiles(tiles)+(routeDays(o)?'<p class="rt-long">'+icon('calendar',20)+'<span><b>'+esc(t('trails.days'))+'</b>'+esc(t('trails.daysT',{t:rtTime(time)}))+'</span></p>':'')+rtCare()+uiBtn(t('trails.go'),"rtGo('"+rtId(id)+"','"+rtId(p.c||'')+"')",'primary')+
       '<div class="k-stack">'+(time||g?'<div class="rt-how">'+uiBtn(t('trails.how'),'rtHow()','ghost')+'</div>':'')+'</div>'+
       (r.up!=null?'<div class="card">'+routeHeights({route:r})+'</div>':'')+
       (o.f?'<p class="rt-fame">'+esc(t('trails.passes',{place:o.f[0]}))+'</p>':'')+
@@ -196,6 +219,8 @@ function viewTrail(p){
         own?act('trash',t('trails.del'),'','rtOwnDel()'):''].filter(Boolean))+
       (own?'':'<p class="tiny dim">'+esc(t('trails.source'))+': <span translate="no">'+esc(o.op?t('trails.bySrc',{by:o.by,op:o.op}):o.by||'')+'</span></p>')})+'</div>');
 }
+/* What following needs of the phone, said before "Start" and again on the way. */
+const rtCare=short=>'<p class="rt-care">'+icon('phoneUp',22)+'<span><b>'+esc(t('trails.screen'))+'</b>'+(short?'':esc(t('trails.battery')))+'</span></p>';
 /* Asked once, here: a route already being followed is never cut off (routeCan, domain/routes.js). */
 function rtGo(id,c){if(routeCan('guide'))go('trailGo',{id:id,c:c})}
 function rtHow(){
@@ -287,54 +312,86 @@ function viewTrailGo(p){
   if(!RT_CUR||RT_CUR.id!==id){RT_CUR={id:id,wait:true};rtFetch(id,p.c)}
   const C=RT_CUR, r=C.r, o=C.row;
   if(!r)return uiScreen({title:t('trails.title'),compact:true,body:C.wait?uiWait(t('trails.wait')):'<p class="muted">'+esc(t('trails.gone'))+'</p>'});
-  mapWant({key:'go/'+id,sport:rtSport(o.k),routes:[{id:id,pts:r.pts}],on:id,ends:true,me:true,box:mapBoxOf(r.pts),pad:{top:90,bottom:230,left:36,right:36},drag:()=>{if(RT_GO)RT_GO.free=true}});
+  mapWant({key:'go/'+id,sport:rtSport(o.k),routes:[{id:id,pts:r.pts}],on:id,ends:true,me:true,went:RT_GO&&RT_GO.st?RT_GO.st.went:[],box:mapBoxOf(r.pts),pad:{top:90,bottom:330,left:36,right:36},drag:()=>{if(RT_GO)RT_GO.free=true}});
   return sportIn(rtSport(o.k),'<div class="rt rt-go">'+mapSlot({cls:'rt-full',label:t('trails.mapOne',{name:o.n}),
-      over:'<button type="button" class="ohm-btn ohm-tl" aria-label="'+uiAttr(t('trails.back'))+'" onclick="back()">'+icon('back',22)+'</button>'+
+      over:'<button type="button" class="ohm-btn ohm-tl" aria-label="'+uiAttr(t('trails.back'))+'" onclick="rtStop()">'+icon('back',22)+'</button>'+
         '<button type="button" class="ohm-btn ohm-tr" aria-label="'+uiAttr(t('trails.centre'))+'" onclick="rtCentre()">'+icon('locate',20)+'</button>'})+
     '<div class="rt-panel" id="rtpanel" role="status">'+rtPanel()+'</div></div>');
 }
+/* A mistaken tap must not end it half way up a mountain. */
+function rtStop(){confirmSheet(t('trails.stopQ'),t('trails.stopT'),t('trails.stop'),function(){back()})}
+const rtMeters=m=>fmtNum(m<100?Math.round(m):Math.round(m/10)*10);
+/* One thing at a time, the one that matters most: no position, an old one, an unsure one, off the route, else how much is left. */
 function rtPanel(){
   const G=RT_GO, o=RT_CUR&&RT_CUR.row; if(!o)return'';
+  const S=G&&G.st, say=(cls,ic,h,p)=>'<div class="rt-off '+cls+'">'+icon(ic,26)+'<span><b>'+esc(h)+'</b>'+p.filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join('')+'</span></div>';
+  const was=S&&S.lost?t('trails.wasOff',{n:rtMeters(S.off)}):'';
   let top;
-  if(!G||!G.at)top='<div class="rt-say">'+(G&&G.fail?esc(t('trails.noPos')):uiWaitIn(t('trails.gps')))+'</div>';
-  else if(G.st&&G.st.off>2000)top='<div class="rt-say">'+esc(t('trails.far',{n:fmtNum(Math.round(G.start))}))+'</div>';
-  else if(G.st&&G.st.lost)top='<div class="rt-off">'+icon('warn',22)+'<span><b>'+esc(t('trails.off'))+'</b>'+esc(t('trails.offM',{n:fmtNum(Math.round(G.st.off/10)*10)}))+'</span></div>';
+  if(G&&G.fail)top=say('gps','locate',t('trails.lostH'),[t('trails.noPos')]);
+  else if(!G||!G.at)top='<div class="rt-say">'+uiWaitIn(t('trails.gps'))+'</div>';
+  else if(G.gone)top=say('gps','locate',t('trails.lostH'),[t('trails.lostT',{t:new Date(G.at.at).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})}),was,t('trails.signs')]);
+  else if(S&&S.weak)top=say('gps','locate',t('trails.weakH',{n:rtMeters(G.at.acc)}),[t('trails.weakT'),was]);
+  else if(S&&S.off>2000)top='<div class="rt-say">'+esc(t('trails.far',{n:fmtNum(Math.round(G.start))}))+'</div>';
+  else if(S&&S.lost)top=say('out','warn',t('trails.offH',{n:rtMeters(S.off)}),[t('trails.off')]);
   else{
-    const k=o.km/Math.max(.001,G.st.all), left=Math.max(0,o.km-G.st.km*k);
-    top=left<.05?'<div class="rt-say">'+esc(t('trails.arrived'))+'</div>':'<div class="rt-two"><div><b>'+esc(t('trails.km',{n:rtKm(left)}))+'</b><span>'+esc(t('trails.left'))+'</span></div><div><b>'+esc(t('trails.km',{n:rtKm(G.st.km*k)}))+'</b><span>'+esc(t('trails.walked'))+'</span></div></div>';
+    const L=routeLeft(o,S.km/Math.max(.001,S.all)), k=o.km/Math.max(.001,S.all), went=S.went.reduce((n,w)=>n+w[1]-w[0],0)*k;
+    const cell=(v,w)=>'<div><b>'+esc(v)+'</b><span>'+esc(t(w))+'</span></div>';
+    top=L.km<.05?'<div class="rt-say">'+esc(t('trails.arrived'))+'</div>':'<div class="rt-two">'+cell(t('trails.km',{n:rtKm(L.km)}),'trails.left')+
+      (L.min!=null?cell('≈ '+rtTime(L.min),'trails.eta'):'')+(L.up!=null?cell(t('trails.m',{n:fmtNum(L.up)}),'trails.upLeft'):'')+cell(t('trails.km',{n:rtKm(went)}),'trails.walked')+'</div>';
   }
-  return top+uiBtn(t('trails.stop'),'back()','')+'<p class="tiny dim">'+esc(t('trails.screen'))+'</p>';
+  return top+rtCare(true)+uiBtn(t('trails.stop'),'rtStop()','');
 }
+function rtPut(){const e=document.getElementById('rtpanel');if(e){const h=rtPanel();if(rtPut.h!==h||!e.firstChild){rtPut.h=h;e.innerHTML=h}}}
 function rtCentre(){if(RT_GO&&RT_GO.at){RT_GO.free=false;mapMe(RT_GO.at,true)}}
 function rtMoved(p){
   const G=RT_GO, C=RT_CUR; if(!G||!C||!C.r)return;
-  const was=!!(G.st&&G.st.lost), pts=C.r.pts;
-  G.at=p; G.fail=false; G.st=routeWay(pts,p,G.st); G.start=locKm(p.lat,p.lon,pts[0].lat,pts[0].lon);
-  if(G.st.lost&&!was&&G.st.off<=2000)haptic('warn');
-  mapMe(p,!G.free&&G.st.off<=2000);
-  const e=document.getElementById('rtpanel'); if(e)e.innerHTML=rtPanel();
+  const now=Date.now(), was=!!(G.st&&G.st.lost), pts=C.r.pts;
+  p=Object.assign({},p,{at:p.at>now-864e5&&p.at<=now?p.at:now});      // a clock that cannot be right: the moment it came
+  if(G.at&&p.at<G.at.at)return;
+  G.at=p; G.fail=false; G.gone=!routeFresh(p,now);
+  if(!G.gone){
+    G.fixes=(G.fixes||[]).filter(f=>p.at-f.at<=ROUTE_MOVE.ms).concat([p]); p.dir=routeHead(G.fixes);
+    G.st=routeWay(pts,p,G.st); G.start=locKm(p.lat,p.lon,pts[0].lat,pts[0].lon);
+    if(G.st.lost&&!was&&G.st.off<=2000)haptic('warn');
+    mapWent(G.st.went);
+  }
+  rtMark(!G.gone&&!G.free&&!G.st.weak&&G.st.off<=2000); rtPut();
+}
+/* The mark: an old position loses its arrow and its colour. */
+function rtMark(follow){const G=RT_GO;if(G&&G.at){G.at.old=!!(G.gone||G.fail);if(G.at.old)G.at.dir=null;mapMe(G.at,follow)}}
+/* Every few seconds: silence is not "still here". The phone is asked anew first, and what it gave last is called old in time. */
+function rtBeat(){
+  const G=RT_GO; if(!G||!G.at)return;
+  const now=Date.now(), gone=!routeFresh(G.at,now);
+  if(now-G.at.at>ROUTE_FIX_MS/2&&now-(G.asked||0)>ROUTE_FIX_MS/2&&!G.fail)rtAsk();
+  if(gone!==!!G.gone){G.gone=gone;if(gone)haptic('warn');rtMark(false)}
+  rtPut();
+}
+function rtAsk(){
+  const G=RT_GO; if(G.w!=null)navigator.geolocation.clearWatch(G.w); G.asked=Date.now();
+  G.w=navigator.geolocation.watchPosition(p=>{const c=p.coords;rtMoved({lat:c.latitude,lon:c.longitude,acc:c.accuracy,head:c.heading,speed:c.speed,at:p.timestamp})},
+    e=>{if(RT_GO===G&&(!G.at||(e&&e.code===1))){G.fail=true;rtMark(false);rtPut()}},{enableHighAccuracy:true,maximumAge:0,timeout:30000});
 }
 /* The screen is kept on; the phone lets go of that whenever the app is left, so it is asked again on the way back. */
 function rtAwake(){
   if(!RT_GO||!navigator.wakeLock||document.visibilityState!=='visible')return;
   navigator.wakeLock.request('screen').then(l=>{if(RT_GO)RT_GO.lock=l;else l.release()},()=>{});
 }
-document.addEventListener('visibilitychange',rtAwake);
+document.addEventListener('visibilitychange',function(){rtAwake();if(document.visibilityState==='visible')rtBeat()});
 function rtWatch(on){
   if(on&&!RT_GO){
     RT_GO={at:null,st:null};
     if(!navigator.geolocation){RT_GO.fail=true;return}
-    RT_GO.w=navigator.geolocation.watchPosition(p=>rtMoved({lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy}),
-      ()=>{if(RT_GO&&!RT_GO.at){RT_GO.fail=true;const e=document.getElementById('rtpanel');if(e)e.innerHTML=rtPanel()}},{enableHighAccuracy:true,maximumAge:5000,timeout:30000});
+    rtAsk(); RT_GO.beat=setInterval(rtBeat,5000);
     rtAwake();
   }
-  if(!on&&RT_GO){if(RT_GO.w!=null)navigator.geolocation.clearWatch(RT_GO.w);if(RT_GO.lock)RT_GO.lock.release().catch(()=>{});RT_GO=null}
+  if(!on&&RT_GO){clearInterval(RT_GO.beat);if(RT_GO.w!=null)navigator.geolocation.clearWatch(RT_GO.w);if(RT_GO.lock)RT_GO.lock.release().catch(()=>{});RT_GO=null}
 }
 /* After every draw (app.js). */
 function routesAfterRender(now){
   rtWatch(now==='trailGo');
   document.documentElement.classList.toggle('rt-on',now==='trailGo'||now==='exploredMap');
   mapAfterRender();
-  if(now==='trailGo'&&RT_GO&&RT_GO.at)mapMe(RT_GO.at,!RT_GO.free&&!!RT_GO.st&&RT_GO.st.off<=2000);
+  if(now==='trailGo'&&RT_GO&&RT_GO.at)rtMark(!RT_GO.free&&!RT_GO.gone&&!!RT_GO.st&&!RT_GO.st.weak&&RT_GO.st.off<=2000);
   if(now==='routes'&&RT_AT&&RT_AT.me)mapMe(RT_AT);
 }

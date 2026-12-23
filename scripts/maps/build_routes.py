@@ -167,9 +167,9 @@ def shape(c, n=24):
 
 
 def pack(c):
-    """the line within 6 m, as whole steps of 0.00001°: [lat, lon, dlat, dlon, …]"""
-    f = math.cos(math.radians(c[0][1])); l = shapely.LineString([(x * f, y) for x, y in c]).simplify(6 / 111200, preserve_topology=False)
-    q = [(round(y * 1e5), round(x / f * 1e5)) for x, y in l.coords]; out = list(q[0])
+    """every point of the source line, as whole steps of 0.00001° (0.6 m at most): [lat, lon, dlat, dlon, …].
+    Not thinned: a person follows this line in the mountains, and is told how far from it they are."""
+    q = [(round(y * 1e5), round(x * 1e5)) for x, y in c]; out = list(q[0])
     for a, b in zip(q, q[1:]):
         if a != b: out += [b[0] - a[0], b[1] - a[1]]
     return out

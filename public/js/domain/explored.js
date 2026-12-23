@@ -145,6 +145,8 @@ function exploreLines(P,passed){
   });
   return out;
 }
+/* What is still to be passed: every other piece, as the same lines. */
+function exploreRest(P,passed){const m=new Map();for(let i=0;i<P.seg.length;i++)if(!passed.has(i))m.set(i,0);return exploreLines(P,m)}
 /* The ground the tracks opened, for the fog: every stretch once, however often it was run. A step is left out when both its
    ends fall in squares of 15 m that an earlier step joined. → [Float64Array x, y, x, y … in the map's own 0…1 square] */
 function exploreOpen(tracks){

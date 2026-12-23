@@ -5706,7 +5706,7 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .rm-by{position:absolute;right:0;bottom:0;padding:2px var(--sp-2);border-radius:var(--r-sm) 0 0 0;font-size:11px;line-height:16px;color:var(--fg-2);background:var(--tile)}
 /* Routes: the real map (ui/map-view.js) and its screens (ui/screen-routes.js). A hike is orange here, on the map and in its
    figures (Ivan does not want brown): --route-line for the line, --route-ink for text, AA on the tile. */
-:root{--route-line:#FF8A33;--route-ink:#FF9A4D}
+:root{--route-line:#FF8A33;--route-ink:#FF9A4D;--rt-soft:color-mix(in srgb,var(--fg) 84%,var(--bg))}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--route-line:#F26A0A;--route-ink:#B34700}}
 :root[data-theme="light"]{--route-line:#F26A0A;--route-ink:#B34700}
 [data-sport="foot"] .rt{--sport:var(--route-ink);--mh:var(--route-ink);--hi:var(--route-ink);--acc:var(--route-ink)}
@@ -5715,9 +5715,9 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .ohm{position:relative;overflow:hidden;border-radius:var(--r);background:var(--tile);touch-action:pan-y}
 .ohm-in,.ohm .ohm-el{position:absolute;inset:0}
 .rt-map{height:min(46vh,400px)}
-.rt-map.one{height:clamp(240px,calc(var(--vvh,100dvh) - 508px),440px)}
+.rt-map.one{height:clamp(200px,calc(var(--vvh,100dvh) - 592px),440px)}
 .ohm-by{position:absolute;right:0;bottom:0;max-width:100%;min-height:var(--tap);padding:0;display:flex;align-items:flex-end;background:none;z-index:2}
-.ohm-by>span{padding:3px var(--sp-2);border-radius:var(--r-sm) 0 0 0;font-size:11px;line-height:16px;font-weight:500;color:var(--fg-2);background:var(--tile)}
+.ohm-by>span{padding:3px var(--sp-2);border-radius:var(--r-sm) 0 0 0;font-size:12px;line-height:16px;font-weight:500;color:var(--rt-soft);background:var(--tile)}
 .ohm-btn{position:absolute;top:var(--sp-3);display:inline-flex;align-items:center;justify-content:center;width:var(--tap);height:var(--tap);border-radius:var(--r-sm);background:var(--tile);color:var(--fg);z-index:2}
 .ohm-tr{right:var(--sp-3)}.ohm-tl{left:var(--sp-3)}
 .ohm-say{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-3);padding:var(--sp-5);text-align:center;background:var(--tile);z-index:1}
@@ -5728,9 +5728,31 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .ohm-mk.end i{display:block;width:12px;height:12px;border-radius:4px;background:#fff;border:3px solid #0B0B0D;box-sizing:border-box}
 :root[data-theme="dark"] .ohm-mk b{background:#fff;color:#0B0B0D}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ohm-mk b{background:#fff;color:#0B0B0D}}
-.ohm-mk.me{box-sizing:border-box;width:24px;height:24px;border-radius:7px;background:var(--hi-fixed,#8B5CF6);border:4px solid #fff;z-index:3}
+.ohm-mk.me{width:24px;height:24px;z-index:3}
+.ohm-mk.me u{position:absolute;inset:0;box-sizing:border-box;border-radius:7px;background:var(--hi-fixed,#8B5CF6);border:4px solid #fff}
+/* the arrow: which way the person goes, outside the mark; none when that is not known */
+.ohm-mk.me i{display:none;position:absolute;inset:-22px;transform:rotate(var(--dir,0deg))}
+.ohm-mk.me.dir i{display:block}
+.ohm-mk.me i::before,.ohm-mk.me i::after{content:"";position:absolute;left:50%;top:0;transform:translateX(-50%);border:14px solid transparent;border-top:0;border-bottom:19px solid #fff}
+.ohm-mk.me i::after{top:5px;border-width:9px;border-top:0;border-bottom:12px solid var(--hi-fixed,#8B5CF6)}
+/* where the person was, not is: hollow and grey */
+.ohm-mk.me.old u{background:none;border:3px dashed #fff;box-shadow:0 0 0 2px #0B0B0D,inset 0 0 0 2px #0B0B0D}
 .rt-h{display:flex;align-items:center;gap:var(--sp-1)}
-.rt-h .endname{margin:0;min-width:0}.rt-f{margin-left:auto;flex:none}
+.rt-h .endname{margin:0;min-width:0}.rt-f{margin-left:auto;flex:none;gap:var(--sp-2);padding-inline:var(--sp-3)}
+.rt-fn{min-width:20px;height:20px;padding:0 6px;border-radius:7px;background:var(--bg);color:var(--fg);font-size:13px;line-height:20px;font-weight:700;text-align:center}
+.rt :is(.tiny.dim,.k-sub){color:var(--rt-soft);font-size:var(--fs-sm)}
+.rt-row .k-sub{display:flex;flex-wrap:wrap;align-items:center;gap:2px var(--sp-2);white-space:normal;overflow:visible}
+.rt-days{display:inline-flex;align-items:center;gap:4px;font-weight:700;color:var(--fg);white-space:nowrap}
+/* a row with two ways: the row shows its line on the map, the arrow opens its page */
+.rt-two-way{padding:0;gap:0;align-items:stretch}
+.rt-two-way .rt-sel{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:var(--row-h);padding:var(--sp-2) 0 var(--sp-2) var(--sp-4);background:none;color:inherit;text-align:left}
+.rt-two-way .iconbtn{flex:none;align-self:center;width:52px;height:var(--tap);background:none;color:var(--rt-soft)}
+.rt-two-way.on{box-shadow:inset 4px 0 0 var(--route-line)}
+.rt-named{background:var(--tile);border-radius:var(--r);overflow:hidden;min-height:64px;display:flex;align-items:stretch}
+.rt-named .k-row{border:0}.rt-named p{display:flex;align-items:center;gap:var(--sp-3);margin:0;padding:0 var(--sp-4);color:var(--rt-soft)}
+.rt-named svg{flex:none}
+.rt-care,.rt-long{display:flex;align-items:flex-start;gap:var(--sp-3);margin:0;padding:var(--sp-3) var(--sp-4);border-radius:var(--r);background:var(--tile);color:var(--rt-soft);font-size:var(--fs-md);line-height:1.35;text-align:left}
+:is(.rt-care,.rt-long) svg{flex:none;color:var(--fg)}:is(.rt-care,.rt-long) b{display:block;color:var(--fg);font-weight:700}
 .rt-row .k-label{font-size:var(--fs-md);font-weight:600;white-space:normal;overflow:visible;text-overflow:clip;text-wrap:balance}
 .rt-shape path{fill:none;stroke:currentColor;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
 :root .k-ic.rt-shape.hike[data-sport]{color:var(--route-line)}
@@ -5746,20 +5768,25 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .rt-full{position:fixed;inset:0;border-radius:0;z-index:30}
 .rt-full .ohm-btn{top:calc(env(safe-area-inset-top,0px) + var(--sp-3))}
 .rt-full .ohm-by{bottom:auto;top:calc(env(safe-area-inset-top,0px) + var(--sp-3) + var(--tap) + var(--sp-2));align-items:flex-start}
-.rt-full .ohm-by>span{border-radius:var(--r-sm) 0 0 var(--r-sm)}
+.rt-full .ohm-by{right:var(--sp-3)}.rt-full .ohm-by>span{border-radius:var(--r-sm)}
 .rt-panel{position:fixed;left:0;right:0;bottom:0;z-index:31;display:flex;flex-direction:column;gap:var(--sp-3);padding:var(--sp-5) var(--sp-4) calc(env(safe-area-inset-bottom,0px) + var(--sp-3));border-radius:var(--r) var(--r) 0 0;background:var(--bg)}
-.rt-panel p{margin:0;text-align:center}
-.rt-two{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3)}
-.rt-two b{display:block;font-size:var(--fs-2xl);line-height:1.1}.rt-two span{color:var(--fg-2)}
+.rt-panel p{margin:0;text-align:center}.rt-panel .rt-care{padding:var(--sp-2) var(--sp-3);text-align:left;align-items:center}
+.rt-two{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3) var(--sp-4)}
+.rt-two b{display:block;font-size:var(--fs-2xl);line-height:1.1;white-space:nowrap}.rt-two span{color:var(--rt-soft)}
 .rt-say{font-size:var(--fs-lg);font-weight:600}
-.rt-off{display:flex;align-items:center;gap:var(--sp-3);color:var(--warn)}
-.rt-off span{color:var(--fg-2)}.rt-off b{display:block;font-size:var(--fs-xl);color:var(--fg)}
+.rt-off{display:flex;align-items:flex-start;gap:var(--sp-3);padding:var(--sp-3) var(--sp-4);border-radius:var(--r);background:var(--tile-2);color:var(--fg)}
+.rt-off svg{flex:none;margin-top:2px}.rt-off span span{display:block;font-size:var(--fs-md);line-height:1.35}.rt-off b{display:block;font-size:var(--fs-xl);line-height:1.25}
+.rt-off.out{background:#FFB020;color:#0B0B0D}.rt-off.out b{font-size:var(--fs-2xl)}
+.rt-off.gps{box-shadow:inset 0 0 0 2px var(--fg)}
 /* My map (ui/screen-explored.js): the map from edge to edge, one big figure, a thin bar per district */
 /* as tall as leaves the figure, the sports and the next heading above the tab bar */
 .ex-map{height:clamp(240px,calc(100vh - 480px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),460px);margin-inline:calc(50% - 50vw);border-radius:0;background:var(--exg)}
 .ex{--exg:#08080A}.ex .ohm-by>span{background:none;color:#C9C9D2;text-shadow:0 0 3px #000,0 0 3px #000}.ex .ohm-btn{background:#1D1D21;color:#fff}
 .ex .rt-full .ohm-by>span{background:#141417}
-.ex-paper{--exg:var(--bg)}.ex-paper .ohm-by>span{color:#4A4A52;text-shadow:none}.ex-paper .rt-full .ohm-by>span{background:var(--tile)}.ex-paper .ohm-btn{background:var(--tile);color:var(--fg)}
+.ex-paper{--exg:var(--tile)}.ex-paper .ohm-by>span{background:var(--tile);color:var(--rt-soft);text-shadow:none}
+/* light: a card like the map of Routes, not a strip across the page */
+.ex-paper .ex-map{margin-inline:0;border-radius:var(--r)}
+.ex-paper .ohm-top{color:#0B0B0D;text-shadow:0 0 3px #FBFAF7,0 0 3px #FBFAF7,0 0 5px #FBFAF7}.ex-paper .ohm-top i{border-bottom-color:#0B0B0D}.ex-paper .rt-full .ohm-by>span{background:var(--tile)}.ex-paper .ohm-btn{background:var(--tile);color:var(--fg)}
 /* dark: the map begins at the top of the screen, under the title, and runs out into the page with no frame */
 .ex-in .ex-map{--exup:calc(150px + env(safe-area-inset-top));height:clamp(390px,calc(100vh - 330px - env(safe-area-inset-bottom)),640px);margin-top:calc(-1*var(--exup))}
 .ex-off .ex-map{height:clamp(200px,calc(100vh - 550px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),460px)}   /* the button and the note under it stand whole over the tab bar */
@@ -5783,6 +5810,8 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .ohm-fog{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .ex-panel .ex-big{justify-content:center}
 html.rt-on :is(#tabbar,.appbar){display:none!important}
+/* a sheet over the full map: the page is not shrunk, or the map, fixed to the screen, would shrink to nothing with it */
+html.rt-on body.sheet-open main{transform:none;filter:none;border-radius:0;overflow:visible}
 /* the training calendar (ui/screen-cal.js) */
 .cal-week,.cal-its,.cal-tpls{display:flex;flex-direction:column;gap:var(--sp-2)}
 .cal-nav{margin:0}.cal-nav .iconbtn{width:var(--tap);height:var(--tap)}

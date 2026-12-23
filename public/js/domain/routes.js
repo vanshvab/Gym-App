@@ -22,11 +22,12 @@ const routeAlt=p=>p.alt!=null&&isFinite(p.alt);
 /* Length in km; climb and descent counted from ROUTE_UP_M on; null where the points carry no heights. */
 function routeSums(pts){
   let km=0; for(let i=1;i<pts.length;i++)km+=locKm(pts[i-1].lat,pts[i-1].lon,pts[i].lat,pts[i].lon);
-  const a=pts.filter(routeAlt).map(p=>+p.alt), climb=s=>{let base=null,sum=0;
-    a.forEach(v=>{v*=s;if(base==null||v<base)base=v;else if(v-base>=ROUTE_UP_M){sum+=v-base;base=v}});return Math.round(sum)};
-  return{km:km,up:a.length?climb(1):null,down:a.length?climb(-1):null,
+  const a=pts.filter(routeAlt).map(p=>+p.alt);
+  return{km:km,up:a.length?Math.round(routeClimb(a,1)):null,down:a.length?Math.round(routeClimb(a,-1)):null,
     top:a.length?Math.round(a.reduce((x,y)=>x>y?x:y)):null,low:a.length?Math.round(a.reduce((x,y)=>x<y?x:y)):null};
 }
+/* Metres up (s: 1) or down (s: -1) along a row of heights. */
+function routeClimb(a,s){let base=null,sum=0;a.forEach(v=>{v*=s;if(base==null||v<base)base=v;else if(v-base>=ROUTE_UP_M){sum+=v-base;base=v}});return sum}
 /* n heights at even distances along the route, [{km, alt}], for its profile. */
 function routeProfile(pts,n){
   const p=pts.filter(routeAlt); if(p.length<2||!(n>=2))return[];
@@ -55,7 +56,8 @@ function routeGpx(r){
    p:[lat, lon, dlat, dlon…] in steps of 0.00001°, lvl: 3 national, 2 regional, 1 local, 0 unsaid,
    g:{no|sac|mtb: the source's own grade}, f:[a known place it passes, in how many languages it is written],
    easy: the share of it on roads and wide ways, loop}. The length and the climb are the source line's own,
-   measured every 25 m; the line here is thinned to 6 m, so they are taken, not counted again. */
+   measured every 25 m; the line here has every point of the source,
+   to 0.6 m, and heights only at even distances, so they are taken, not counted again. */
 function routeUnpack(o,by,bare){
   const a=o&&o.p||[]; if(a.length<4)return null;
   const pts=[]; let y=0,x=0;
@@ -101,6 +103,9 @@ function routeTime(o){
   const a=o.km/ROUTE_DIN.kmh, b=o.up/ROUTE_DIN.up+(o.down||0)/ROUTE_DIN.down;
   return Math.round(60*(Math.max(a,b)+Math.min(a,b)/2));
 }
+/* Longer than a day: more than ROUTE_DAY hours of walking without stops. Only for a walk, whose time has a rule. */
+const ROUTE_DAY=10;   /* @source S337 */
+const routeDays=o=>{const m=routeTime(o);return m!=null&&m>ROUTE_DAY*60};
 /* Which switch a route stands under. Marked running routes are few, so Run also shows the marked walks a run suits:
    mostly on roads and wide ways, not steep, not longer than a long run. */
 const ROUTE_RUN={easy:.7,km:25,climb:20};   /* @source S314 — share on wide ways, km, metres of climb a km */
@@ -170,13 +175,64 @@ function routeAt(pts,p,from){
   }
   return best&&{off:best.off,km:best.km,all:run};
 }
-/* Off the route: further from the line than ROUTE_OFF.m and than the phone's own doubt, on ROUTE_OFF.n readings in a
-   row, so one wild reading under trees says nothing. st is what the last call returned. */
+/* Off the route: further from the line than ROUTE_OFF.m and than twice the phone's own doubt, on ROUTE_OFF.n readings in a
+   row, so one wild reading under trees says nothing. A reading the phone doubts by more than ROUTE_OFF.m cannot tell on from
+   off: it says `weak` and moves nothing else, neither towards the alarm nor out of it. st is what the last call returned.
+   went: the pieces of the line the person was seen to pass, [[from km, to km]]; a way round off the route is not one. */
 const ROUTE_OFF={m:50,n:3};   /* @source S316 */
 function routeWay(pts,p,st){
-  const at=routeAt(pts,p,st&&st.km); if(!at)return st||null;
-  const far=at.off>Math.max(ROUTE_OFF.m,2*(p.acc||0)), n=far?((st&&st.n)||0)+1:0;
-  return{km:far&&st?st.km:at.km,all:at.all,off:at.off,n:n,lost:n>=ROUTE_OFF.n||!!(st&&st.lost&&far)};
+  if((p.acc||0)>ROUTE_OFF.m)return Object.assign({km:null,all:null,off:null,n:0,lost:false,went:[],on:false},st||{},{weak:true});
+  const at=routeAt(pts,p,st?st.km:null); if(!at)return st||null;
+  const far=at.off>Math.max(ROUTE_OFF.m,2*(p.acc||0)), n=far?((st&&st.n)||0)+1:0, went=(st&&st.went)||[];
+  return{km:far&&st&&st.km!=null?st.km:at.km,all:at.all,off:at.off,n:n,lost:n>=ROUTE_OFF.n||!!(st&&st.lost&&far),weak:false,on:!far,
+    went:far?went:routeWent(went,st&&st.on?st.km:at.km,at.km)};
+}
+function routeWent(all,a,b){
+  const out=[]; all.concat([[Math.min(a,b),Math.max(a,b)]]).map(x=>x.slice()).sort((x,y)=>x[0]-y[0])
+    .forEach(x=>{const l=out[out.length-1];if(l&&x[0]<=l[1])l[1]=Math.max(l[1],x[1]);else out.push(x)});
+  return out;
+}
+/* The line in pieces, passed and not: [{went, pts}] */
+function routeCut(pts,went){
+  const out=[], w=(went||[]).filter(x=>x[1]>x[0]); let run=0,k=0,cur={went:!!(w[0]&&w[0][0]<=0),pts:[pts[0]]};
+  const marks=[].concat(...w).filter(x=>x>0);
+  for(let i=1;i<pts.length;i++){
+    const a=pts[i-1],b=pts[i],len=locKm(a.lat,a.lon,b.lat,b.lon);
+    while(k<marks.length&&marks[k]<run+len){
+      const f=len?(marks[k]-run)/len:0,m={lat:a.lat+(b.lat-a.lat)*f,lon:a.lon+(b.lon-a.lon)*f};
+      cur.pts.push(m); out.push(cur); cur={went:!cur.went,pts:[m]}; k++;
+    }
+    cur.pts.push(b); run+=len;
+  }
+  out.push(cur); return out;
+}
+/* What is left from a share of the way on: {km, up, down, min}. The climb is the row's own, shared out by its profile, whose
+   few heights would count less of it; the time by the same rule as the whole route's, so none for a ride. */
+function routeLeft(o,share){
+  const s=Math.max(0,Math.min(1,share)), km=o.km*(1-s), h=o.h||[], n=h.length-1;
+  if(o.up==null||n<1)return{km:km,up:null,down:null,min:null};
+  const x=s*n, i=Math.min(n-1,Math.floor(x)), rest=[h[i]+(h[i+1]-h[i])*(x-i)].concat(h.slice(i+1));
+  const part=(all,d)=>{const w=routeClimb(h,d);return w?Math.round((all||0)*Math.min(1,routeClimb(rest,d)/w)):0}, up=part(o.up,1), down=part(o.down,-1);
+  return{km:km,up:up,down:down,min:routeTime({k:o.k,km:km,up:up,down:down})};
+}
+/* A position is where the person is only while it is young: at a walker's 4 km an hour, ROUTE_OFF.m are gone in 45 s. */
+const ROUTE_FIX_MS=45000;   /* @source S338 */
+const routeFresh=(p,now)=>!!p&&now-p.at<ROUTE_FIX_MS;
+/* Which way the person goes, degrees from north, or null: standing, unsure or unknown is never guessed. The phone's own
+   heading when it moves; else the line from an earlier position, once it is further away than both could be wrong.
+   fixes: [{lat, lon, acc, at, head, speed}], the newest last. */
+const ROUTE_MOVE={speed:.5,m:10,ms:30000};   /* @source S339 */
+function routeHead(fixes){
+  const p=fixes[fixes.length-1]; if(!p||(p.acc||0)>ROUTE_OFF.m)return null;
+  const v=p.speed!=null&&p.speed>=0?p.speed:null;
+  if(v!=null&&v<ROUTE_MOVE.speed)return null;
+  if(v!=null&&p.head!=null&&p.head>=0&&p.head<=360)return p.head%360;
+  for(let i=fixes.length-2;i>=0;i--){
+    const a=fixes[i]; if(p.at-a.at>ROUTE_MOVE.ms)return null;
+    const y=(p.lat-a.lat)*111195, x=(p.lon-a.lon)*111195*Math.cos(p.lat*Math.PI/180);
+    if((a.acc||0)<=ROUTE_OFF.m&&Math.hypot(x,y)>=Math.max(ROUTE_MOVE.m,(p.acc||0)+(a.acc||0)))return(Math.atan2(x,y)*180/Math.PI+360)%360;
+  }
+  return null;
 }
 
 /* A route out of a .GPX file: its track, or its <rte>. → [{name, pts}] */

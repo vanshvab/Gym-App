@@ -106,7 +106,7 @@ const ID='osm:1417687', NAME='Gjendesheim\u00a0– Besseggen\u00a0– Memurubu';
     await p.context().setGeolocation({latitude:at.lat,longitude:at.lon,accuracy:6}); await ev(()=>rtGo(RT_CUR.id,'8_122')); await see('#rtpanel .rt-two',15000);
     const say=await txt('#rtpanel'); ok(/to go/.test(say[0])&&/while the screen is on/.test(say[0]),say[0]);
     await ev(a=>{for(let i=0;i<2;i++)rtMoved({lat:a.lat+.0015,lon:a.lon,acc:6})},at); is((await txt('.rt-off')).length,0,'too early');
-    await ev(a=>rtMoved({lat:a.lat+.0015,lon:a.lon,acc:6}),at); ok(/Off the route/.test((await txt('.rt-off'))[0]),'not said');
+    await ev(a=>rtMoved({lat:a.lat+.0015,lon:a.lon,acc:6}),at); ok(/1[67]0 m to the trail[^]*off the route/.test((await txt('.rt-off'))[0]),(await txt('.rt-off'))[0]);
     await ev(a=>rtMoved({lat:a.lat,lon:a.lon,acc:6}),at); is((await txt('.rt-off')).length,0);
     await ev(()=>navBack()); is(await ev(()=>RT_GO),null,'the position is still being read');
   });

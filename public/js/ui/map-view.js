@@ -13,8 +13,11 @@
        routes [{id, pts}] lines;  on: the id drawn strong, the rest quiet
        ends   true: small marks at the start and the end of the strong one
        sport  its colour (ui/sport-hue.js)
-       tap    function(id) a line was tapped;  still: true, the map does not take the finger
-     mapMe({lat, lon}, follow)     where the person is; drawn on the phone, sent nowhere
+       quiet  true: beside the strong one the others fade
+       went   [[from km, to km]] of the strong one already passed, drawn paler
+       tap    function(ids) the lines under a tap, the nearest first, none on bare ground;  still: true, the map does not take the finger
+     mapMe({lat, lon, acc, dir, old}, follow)   where the person is: acc metres of doubt, dir degrees they go to, old: not now.
+                                   Drawn on the phone, sent nowhere
 
    Without WebGL 2, or with no network and nothing kept, the place says so (or draws the line alone, ui/route-map.js). */
 const MAP_JS='/js/vendor/maplibre-6.23.1/maplibre-gl.js', MAP_WORKER='/js/vendor/maplibre-6.23.1/maplibre-gl-worker.js',
@@ -60,17 +63,19 @@ function mapFull(dark){
   const at0={base:'ohm://base/{z}/{x}/{y}',dem:'ohm://dem/{z}/{x}/{y}',world:'ohm://world/{z}/{x}/{y}'}, fog=MAPWANT&&MAPWANT.fog;
   if(fog){fogSet(fog);return mapMine(fog.v,fog.open>1,at0)}
   const s=mapStyle(dark,at0,{m:t('map.m')});
-  const edge=dark?'#FFFFFF':'#1A1A1D', hue=mapHue((MAPWANT&&MAPWANT.sport)||'hike'), on=['==',['get','on'],1], at=s.layers.findIndex(l=>l.type==='symbol');
-  s.sources.rt={type:'geojson',data:mapLines(),promoteId:'id'};
+  const edge=dark?'#FFFFFF':'#1A1A1D', hue=mapHue((MAPWANT&&MAPWANT.sport)||'hike'), on=['==',['get','on'],1], wen=['==',['get','w'],1], fade=(v,q)=>['case',['==',['get','q'],1],q,v], at=s.layers.findIndex(l=>l.type==='symbol');
+  s.sources.rt={type:'geojson',data:mapLines(),tolerance:0}; s.sources.acc={type:'geojson',data:mapAcc()};      // tolerance 0: every point of the trail, at every zoom
   const line=(id,f,c,w,o)=>({id:id,type:'line',source:'rt',filter:f,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':c,'line-width':w,'line-opacity':o||1}});
   s.layers.splice(at<0?s.layers.length:at,0,
-    line('rtE',['!',on],edge,mapW(8,4,15,8),.8),line('rt',['!',on],hue,mapW(8,2.6,15,5.5)),
-    line('rtOnE',on,edge,mapW(8,6,15,10)),line('rtOn',on,hue,mapW(8,4,15,7)));
+    line('rtE',['!',on],edge,mapW(8,4,15,8),fade(.8,0)),line('rt',['!',on],hue,mapW(8,2.6,15,5.5),fade(1,.38)),
+    line('rtWent',['all',on,wen],hue,mapW(8,4,15,7),.42),
+    line('rtOnE',['all',on,['!',wen]],edge,mapW(8,6,15,10)),line('rtOn',['all',on,['!',wen]],hue,mapW(8,4,15,7)),
+    {id:'acc',type:'fill',source:'acc',paint:{'fill-color':dark?'#FFFFFF':'#1A1A1D','fill-opacity':.14}},{id:'accE',type:'line',source:'acc',paint:{'line-color':edge,'line-width':1.5,'line-opacity':.6}});
   return s;
 }
 /* My map (mapMine, ui/map-style.js): what the person passed, by how often, and the summits. w.fog: the clouds (ui/map-fog.js);
-   w.lit [{s: 1…3, c}]; w.tops [{n, h, lat, lon, on}] */
-const mapLit=()=>({type:'FeatureCollection',features:((MAPWANT&&MAPWANT.lit)||[]).map(l=>({type:'Feature',properties:{s:l.s},geometry:{type:'LineString',coordinates:l.c}}))});
+   w.lit [{s: 1…3, c}]; w.todo the same, not passed yet; w.tops [{n, h, lat, lon, on}] */
+const mapLit=k=>({type:'FeatureCollection',features:((MAPWANT&&MAPWANT[k||'lit'])||[]).map(l=>({type:'Feature',properties:{s:l.s},geometry:{type:'LineString',coordinates:l.c}}))});
 /* The summits reached stand over the clouds, which would cut their names; the higher first, none over another or over an edge. */
 function mapTops(){
   const v=MAPV,w=MAPWANT; if(!v)return; const key=w&&w.fog?w.fog.key:'';
@@ -90,7 +95,23 @@ function mapTops(){
 }
 function mapLines(){
   const w=MAPWANT||{};
-  return{type:'FeatureCollection',features:(w.routes||[]).map(r=>({type:'Feature',properties:{id:r.id,on:r.id===w.on?1:0},geometry:{type:'LineString',coordinates:r.pts.map(p=>[p.lon,p.lat])}}))};
+  return{type:'FeatureCollection',features:[].concat(...(w.routes||[]).map(function(r){
+    const on=r.id===w.on;
+    return(on&&w.went&&w.went.length?routeCut(r.pts,w.went):[{pts:r.pts}]).map(c=>({type:'Feature',properties:{id:r.id,on:on?1:0,q:w.quiet&&!on?1:0,w:c.went?1:0},geometry:{type:'LineString',coordinates:c.pts.map(p=>[p.lon,p.lat])}}));
+  }))};
+}
+/* More of the strong line is passed: only the line is drawn again. */
+function mapWent(went){if(!MAPWANT)return;MAPWANT.went=went;const s=MAPV&&MAPV.map.style&&MAPV.map.getSource('rt');if(s)s.setData(mapLines())}
+/* The ground the position may be on: a ring as wide as the phone's own doubt. */
+function mapAcc(){
+  const p=MAPWANT&&MAPWANT.me&&MAPME, r=p&&!p.old&&p.acc>0?p.acc/111195:0, c=r&&Math.cos(p.lat*Math.PI/180);
+  return{type:'FeatureCollection',features:r?[{type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[Array.from({length:49},(x,i)=>[p.lon+Math.sin(i%48*Math.PI/24)*r/c,p.lat+Math.cos(i%48*Math.PI/24)*r])]}}]:[]};
+}
+/* One line brought into view, when half of it or more is not. */
+function mapReach(pts){
+  const v=MAPV; if(!v||!v.map.style)return; const b=v.map.getBounds();
+  if(pts.filter(p=>b.contains([p.lon,p.lat])).length*2>pts.length)return;
+  const x=mapBoxOf(pts); v.map.fitBounds([[x[0],x[1]],[x[2],x[3]]],{padding:44,maxZoom:15,duration:matchMedia('(prefers-reduced-motion:reduce)').matches?0:500});
 }
 const mapBoxOf=pts=>pts.reduce((b,p)=>[Math.min(b[0],p.lon),Math.min(b[1],p.lat),Math.max(b[2],p.lon),Math.max(b[3],p.lat)],[180,90,-180,-90]);
 function mapLook(anim){
@@ -101,7 +122,7 @@ function mapLook(anim){
 }
 /* How much of the map's top lies under the title of its screen (My map in dark begins at the top of the page). */
 function mapUnder(el){const s=el.closest('[data-ohm]'),m=s?parseFloat(getComputedStyle(s).marginTop):0;return m<0?-m:0}
-function mapMark(cls,word){const e=document.createElement('div');e.className='ohm-mk '+cls;if(word)e.innerHTML='<b>'+esc(word)+'</b><i></i>';return e}
+function mapMark(cls,word){const e=document.createElement('div');e.className='ohm-mk '+cls;if(word)e.innerHTML='<b>'+esc(word)+'</b><i></i>';if(cls==='me')e.innerHTML='<u></u><i></i>';return e}
 function mapEnds(){
   const v=MAPV,w=MAPWANT; if(!v||!v.G)return;
   v.ends.forEach(m=>m.remove()); v.ends=[];
@@ -131,9 +152,11 @@ function mapEndsPut(){
 }
 function mapMe(p,follow){
   MAPME=p; const v=MAPV; if(!v||!v.map)return;
+  const ring=v.map.style&&v.map.getSource('acc'); if(ring)ring.setData(mapAcc());
   if(!p){if(v.me){v.me.remove();v.me=null}return}
   if(!v.me)v.me=new v.G.Marker({element:mapMark('me')}).setLngLat([p.lon,p.lat]).addTo(v.map);
   v.me.setLngLat([p.lon,p.lat]);
+  const e=v.me.getElement(), dir=p.dir!=null&&!p.old; e.classList.toggle('old',!!p.old); e.classList.toggle('dir',dir); if(dir)e.style.setProperty('--dir',Math.round(p.dir)+'deg');
   if(follow)v.map.easeTo({center:[p.lon,p.lat],zoom:Math.max(v.map.getZoom(),follow===true?14:follow),duration:600});
 }
 function mapSay(slot,html){const o=slot.querySelector('.ohm-say');if(o)o.remove();if(html)slot.insertAdjacentHTML('beforeend','<div class="ohm-say">'+html+'</div>')}
@@ -224,8 +247,8 @@ async function mapShow(slot){
   MAPV={G:G,map:map,el:el,dark:dark,ends:[],own:{},me:null,key:null,sport:mapFace()};
   map.on('click',function(e){
     const w=MAPWANT; if(!w||!w.tap||!map.getLayer('rt'))return;
-    const f=map.queryRenderedFeatures([[e.point.x-14,e.point.y-14],[e.point.x+14,e.point.y+14]],{layers:['rt','rtOn']})[0];
-    if(f)w.tap(f.properties.id);
+    const f=map.queryRenderedFeatures([[e.point.x-14,e.point.y-14],[e.point.x+14,e.point.y+14]],{layers:['rt','rtOn']}).map(x=>x.properties.id), at={lat:e.lngLat.lat,lon:e.lngLat.lng};
+    w.tap((w.routes||[]).filter(r=>f.indexOf(r.id)>=0).map(r=>[routeAt(r.pts,at).off,r.id]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]));
   });
   map.on('dragstart',function(){if(MAPWANT&&MAPWANT.drag)MAPWANT.drag()});
   const rest=()=>{if(MAPV){MAPV.dirty=true;mapNamesIn();mapTops();mapEndsPut();if(MAPWANT&&MAPWANT.fog)exRest(MAPV.map)}}; map.on('moveend',rest); map.on('resize',rest); map.on('idle',mapLineNames); map.on('idle',mapEndsPut);
@@ -247,7 +270,7 @@ function mapUpdate(){
     const s=v.map.getSource('rt');if(s)s.setData(mapLines());
     if(w.fog&&v.map.getSource('lit')){
       const was=FOG&&FOG.rev; fogSet(w.fog);
-      if(FOG.rev!==was){v.map.getSource('lit').setData(mapLit())}
+      if(FOG.rev!==was){v.map.getSource('lit').setData(mapLit());v.map.getSource('todo').setData(mapLit('todo'))}
     }
   }
   if(v.key!==w.key){v.key=w.key;mapLook(false)}

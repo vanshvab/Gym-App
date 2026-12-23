@@ -228,6 +228,20 @@ R2 bucket  ->  GET /api/map/<file> (worker/map.js)  ->  data/map-store.js  ->  u
 3. Open `/api/map/index.json`.
 4. After Ivan's yes: `ROUTES_ON=true` in `ui/screen-routes.js`, and the privacy text (position on a tap, kept routes) first.
 
+### Ivan's corrections of 23 December
+
+- **The line is the source's own.** `pack()` thinned it to 6 m: 13 points a kilometre, up to 6.45 m from the trail. Now every
+  point is kept: 68 a kilometre (OpenStreetMap), 110 (Kartverket), at most 0.62 m of rounding. The routes of the two areas
+  went from 0.63 to 2.0 MB (215 to 582 KB packed). The map draws it with no thinning of its own (`tolerance:0`), and the
+  distance from the trail is measured to the same points. Our base map's own paths are within about 1 m at their last zoom.
+- **Which line is which**: a tap on a line or a row lights that route and fades the others; its name stands under the map.
+  The arrow, or a second tap, opens the page. Lines that share a path come up in turn.
+- **On the way** one message at a time: no signal, an unsure position, off the trail, else what is left. A reading the phone
+  doubts by more than 50 m neither raises nor ends the alarm; one older than 45 s is shown hollow, with its hour. When the
+  phone is silent for half of that it is asked again. The passed part is what was seen passed, not all that lies behind.
+- **My map** is light on the light page, with a thin veil and no clouds; in both themes the streets and trails that the share
+  is counted of and are not passed yet are drawn.
+
 ## 11. My map: the fog (23 Dec), built and switched off
 
 Ivan, 23 Dec: the map is under fog, and the streets, towns and mountains come out of it where one has run, ridden or walked,

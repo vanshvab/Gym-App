@@ -19,7 +19,7 @@ function phone(){
   vm.createContext(ctx);
   vm.runInContext(['core/dates.js','core/store.js','core/private.js','data/api.js','data/sync.js','data/tz-country.js','domain/geo.js','domain/imports.js','domain/import-tracks.js','domain/routes.js']
     .map(f=>fs.readFileSync(path.join(ROOT,'public/js',f),'utf8')).join('\n;\n')+
-    '\n;globalThis.X={get ST(){return ST},set ST(v){ST=v},routeUnpack,routePack,routeOf,routeGrade,routeTime,routeIs,routeKnown,routeNear,routeTwins,routeSame,routeCells,routeWay,gpxRoutes,routeGpx,trailSet,trailOf,trailList,routeCan,syncMerge,syncKeepDecisions,CL}',ctx);
+    '\n;globalThis.X={get ST(){return ST},set ST(v){ST=v},routeUnpack,routePack,routeOf,routeGrade,routeTime,routeIs,routeKnown,routeNear,routeTwins,routeSame,routeCells,routeWay,routeAt,routeDays,routeLeft,routeHead,routeFresh,routeCut,gpxRoutes,routeGpx,trailSet,trailOf,trailList,routeCan,syncMerge,syncKeepDecisions,CL}',ctx);
   return ctx.X;
 }
 const X=phone(), ROW=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/maps/routes/osm/8_122.json'),'utf8')).rows[0];
@@ -74,6 +74,47 @@ t('off the route after three readings in a row, back on with one',()=>{
   s=X.routeWay(pts,on,s); is([s.lost,s.n],[false,0]);
   let v=null; for(let i=0;i<5;i++)v=X.routeWay(pts,{...off,acc:60},v); is(v.lost,false,'a phone unsure by 60 m says nothing at 90 m');
 });
+t('the line keeps every point of the source: no straight pieces that the trail does not have',()=>{
+  /* read from Overture's own file, before our packing: 1,106 points on 14.12 km, the longest straight piece 153 m. One of the
+     points, which a line thinned to 6 m passed at 6.1 m, is on ours */
+  const pts=X.routeUnpack(ROW,'x').pts; let long=0; for(let i=1;i<pts.length;i++)long=Math.max(long,Math.hypot((pts[i].lat-pts[i-1].lat)*111195,(pts[i].lon-pts[i-1].lon)*111195*Math.cos(61.5*Math.PI/180)));
+  near(pts.length,1106,12); near(long,153,2); near(X.routeAt(pts,{lat:61.5072457,lon:8.8052094},null).off,0,.7);
+});
+t('more than ten hours on foot is several days; ten is not, and a ride has no such time',()=>{
+  /* 60.67 km: 15.2 h, and 2 955 m up take 9.9 h more by themselves. 40 km flat: 10 h; 41 km: 10.25 h */
+  is([X.routeDays({k:'hike',km:60.67,up:2955,down:2890}),X.routeDays(ROW),X.routeDays({k:'hike',km:40,up:0,down:0}),X.routeDays({k:'hike',km:41,up:0,down:0}),X.routeDays({k:'bike',km:120,up:900,down:900})],[true,false,false,true,false]);
+});
+t('what is left: the way, the climb still ahead and not the one behind, and the time for just that',()=>{
+  const o={k:'hike',km:2,up:100,down:100,h:[0,50,100,50,0]};
+  let l=X.routeLeft(o,.5); is([l.km,l.up,l.down],[1,0,100]); near(l.min,21,1,'1 km .25 h, 100 m down .2 h: .25 + .1');
+  l=X.routeLeft(o,.25); is([l.km,l.up,l.down],[1.5,50,100]); near(l.min,33.5,1,'.375 h + half of (50/300 + 100/500) h');
+  is(X.routeLeft({...o,up:120},.25).up,60,'shared out of the row\'s own climb'); is([X.routeLeft(o,0).up,X.routeLeft(o,1).km,X.routeLeft(o,1).up],[100,0,0]);
+  is(X.routeLeft({...o,k:'bike'},.5).min,null,'the rule is for walking'); is(X.routeLeft({k:'hike',km:4,up:null,h:[]},.5),{km:2,up:null,down:null,min:null});
+});
+/* a straight trail, 2 km due north; metres along it and beside it, in degrees by hand: 111 195 m a degree */
+const DEG=1/111195, LON=DEG/Math.cos(60*Math.PI/180), PATH=[0,500,1000,1500,2000].map(m=>({lat:60+m*DEG,lon:10})), FIX=(along,off,acc)=>({lat:60+along*DEG,lon:10+off*LON,acc:acc});
+t('a walk: on the trail, off it, a bad signal, back. The alarm comes only from positions that can tell',()=>{
+  let s=null; const go=(...f)=>{s=X.routeWay(PATH,FIX(...f),s);return[s.lost,s.weak]};
+  is(go(0,2,6),[false,false]); is(go(300,-8,8),[false,false]); near(s.km,.3,.005);
+  is(go(400,130,120),[false,true],'130 m aside, but the phone may be wrong by 120'); is(go(400,300,200),[false,true]); is(go(400,300,200),[false,true]); is(go(400,300,200),[false,true],'however often'); near(s.km,.3,.005,'and moves nothing');
+  is(go(420,70,40),[false,false],'70 m with ±40 m: may still be the trail');
+  is(go(500,60,8),[false,false]); is(go(500,80,8),[false,false],'two readings'); is(go(510,95,8),[true,false],'the third'); near(s.off,95,1);
+  is(go(520,30,90),[true,true],'a bad reading does not call the alarm off either'); near(s.off,95,1,'the last sure distance stays');
+  is(go(900,3,7),[false,false],'back'); near(s.km,.9,.005); go(1000,0,7);
+  /* 0–420 m seen on the trail, then a way round, then 900–1000 m */
+  is(s.went.map(w=>w.map(x=>Math.round(x*100))),[[0,42],[90,100]]);
+});
+t('the passed part is cut out of the line where the person was, and nothing of the line is lost',()=>{
+  const c=X.routeCut(PATH,[[.25,.75],[1.9,2.5]]), len=p=>Math.round((p[p.length-1].lat-p[0].lat)/DEG);
+  is(c.map(x=>[x.went,len(x.pts)]),[[false,250],[true,500],[false,1150],[true,100]]); is(X.routeCut(PATH,[]).length,1); is(X.routeCut(PATH,[[0,1]]).map(x=>x.went),[true,false]);
+});
+t('the arrow: where the phone says, else where the steps lead; none when standing, unsure or not known',()=>{
+  const f=(s,north,east,o)=>Object.assign({at:s*1000,lat:60+north*DEG,lon:10+east*LON,acc:5},o);
+  is(X.routeHead([f(0,0,0,{speed:1.2,head:215})]),215); is(X.routeHead([f(0,0,0,{speed:.1,head:215})]),null,'standing'); is(X.routeHead([f(0,0,0)]),null,'one position has no way');
+  near(X.routeHead([f(0,0,0),f(15,20,0)]),0,.5); near(X.routeHead([f(0,0,0),f(15,0,20)]),90,.5); near(X.routeHead([f(0,0,0),f(15,-15,-15,{speed:-1,head:-1})]),225,.5,'an iPhone that does not know says -1');
+  is(X.routeHead([f(0,0,0),f(15,6,0)]),null,'6 m is less than both can be wrong'); is(X.routeHead([f(0,0,0,{acc:20}),f(15,30,0,{acc:20})]),null); is(X.routeHead([f(0,0,0),f(60,40,0)]),null,'a minute ago is another walk'); is(X.routeHead([f(0,0,0),f(15,90,0,{acc:80,speed:2,head:10})]),null);
+});
+t('a position 45 seconds old is not where the person is: at 4 km an hour that is 50 m',()=>is([X.routeFresh({at:1000},45000),X.routeFresh({at:1000},46000),X.routeFresh(null,0)],[true,false,false]));
 t('a GPX file: a track, a planned route, and what the app itself writes',()=>{
   is(X.gpxRoutes('<gpx><rte><name>Plan</name><rtept lat="60" lon="10"/><rtept lat="60.01" lon="10"><ele>12</ele></rtept></rte></gpx>'),[{name:'Plan',pts:[{lat:60,lon:10,alt:null},{lat:60.01,lon:10,alt:12}]}]);
   const r=X.routeUnpack(ROW,'© OpenStreetMap contributors'), g=X.gpxRoutes(X.routeGpx(r))[0];
