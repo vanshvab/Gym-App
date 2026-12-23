@@ -73,7 +73,7 @@ function viewMealTimes(){
     (adv.length?'<div><div class="sectitle">'+esc(t('mt.know'))+'</div>'+
       adv.map(function(a){
         const w=a.k==='warn';
-        return'<div class="msadv'+(w?' warn':'')+'">'+icon(w?'warn':'info',18)+'<div class="grow"><b>'+esc(tr(a.t))+'</b>'+
+        return'<div class="msadv'+(w?' warn':'')+'">'+(w?icon('warn',18):uiInfoGlyph())+'<div class="grow"><b>'+esc(tr(a.t))+'</b>'+
           '<span class="tiny">'+esc(tr(a.d))+'</span>'+
           /* The likely fix, one tap away, when the engine can name it. */
           (a.fix!=null&&a.f?'<button class="btn sm primary" onclick="mealFix(\''+a.f+'\','+a.fix+')">'+
