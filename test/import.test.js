@@ -222,7 +222,9 @@ t('every adapter keeps the interface the router relies on',()=>{
   });
   /* the three sampled CSV exports, and MacroFactor's workbook (its two tables, test/fixtures/macrofactor) */
   is(A.importAdapters().filter(a=>a.level==='verified').map(a=>a.id).sort(),
-    ['hevy-measures','hevy-workouts','macrofactor-body','macrofactor-daily','macrofactor-food'],'exactly the formats held in hand are verified: ');
+    ['hevy-measures','hevy-workouts','macrofactor-body','macrofactor-daily','macrofactor-food',
+     /* this app's own tables, written and read back whole by test/export-tables.test.js */
+     'own-body','own-food','own-sets'],'exactly the formats held in hand are verified: ');
   /* a format a table row cannot describe is still one small module */
   const mine=A.registerImporter({id:'x',app:'X',kind:'body',sniff:h=>h[0]==='xdate'?1:null,
     read:()=>({bw:[{date:'2025-01-05',kg:80}],ms:[],food:[],from:'2025-01-05',to:'2025-01-05',days:1,n:{bw:1,ms:0,food:0,items:0}})});
