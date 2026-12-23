@@ -90,7 +90,9 @@ const NUM='82,4', TEXT='Oats 2';
     }
     throw new Error('the stand-in server never went quiet');
   };
-  await pg.evaluate(()=>syncNow(true));await idle();
+  /* a sync the page started itself may still be turning when this one is asked for, and it is then skipped: ask until
+     the account has the state (CI red on #428, 23 Dec) */
+  for(let i=0;i<20&&!(acct.rev>0);i++){await pg.evaluate(()=>syncNow(true));await idle();if(!(acct.rev>0))await pg.waitForTimeout(250)}
   ok(acct.rev>0,'the device never seeded the account — nothing here would test the sync');
 
   /* The background, all of it: another device saves (the account moves on),

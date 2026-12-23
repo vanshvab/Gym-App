@@ -50,8 +50,9 @@ const POS=()=>{const r=s=>{const e=document.querySelector(s);if(!e)return null;c
       await fc.setFiles(PHOTO);
       await p.page.waitForSelector('.soform .soscan.busy',{timeout:4000});
       busy=await p.page.evaluate(POS);
-      for(let i=0;i<40&&!release;i++)await p.page.waitForTimeout(50);
-      release();
+      /* the photo is made smaller first; on a busy runner that alone took over two seconds (CI red on #428, 23 Dec) */
+      for(let i=0;i<300&&!release;i++)await p.page.waitForTimeout(50);
+      must(release,'the photo was never sent');release();
       await p.page.waitForSelector('.soform .soscan.read',{timeout:6000});await p.page.waitForTimeout(200);
       after=await p.page.evaluate(POS);
       is(asked,1,'one request');
