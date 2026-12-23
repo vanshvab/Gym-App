@@ -646,7 +646,7 @@ function inviteLink(handle){
 }
 async function shareInvite(){
   const h=(CL().user||{}).handle; if(!h)return;
-  const tok=await clInvToken();
+  const tok=clInvKept()||await clInvToken();
   if(!tok){toast(t('crew.noNet'),{kind:'warn'});return}
   const url=clInvUrl(tok);
   const data={title:'OVERHUMAN',text:t('crew.inviteText',{h:h}),url:url};

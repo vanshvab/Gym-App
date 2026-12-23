@@ -99,6 +99,14 @@ function viewFor(cur,ob){
     if(cur.screen==='crew'){if(CHAT){CHAT=null;if(crewTab()==='chats')crewQuiet('chats')}}
     if(cur.screen==='crew')return uiBack()+'<div class="crewhd">'+uiTitle(esc(tr('Друзі')),{right:typeof crewHeadRight==='function'?crewHeadRight():''})+'</div>'+viewCrew();
     if(cur.screen==='athletes')return viewAthletes();
+    if(cur.screen==='bring')return viewBring();                // Bring a friend: the link and its QR code (ui/screen-bring.js)
+    /* the partner programme, off until PARTNER_ON (ui/screen-partner.js) */
+    if(cur.screen==='partner'&&PARTNER_ON)return viewPartner();
+    if(cur.screen==='partnerTip'&&PARTNER_ON)return viewPartnerTip(cur.params);
+    if(cur.screen==='ambassador'&&PARTNER_ON)return viewAmbassador();
+    if(cur.screen==='partnerHome'&&PARTNER_ON)return viewPartnerHome();
+    if(cur.screen==='partnerMats'&&PARTNER_ON)return viewPartnerMats();
+    if(cur.screen==='partnerMat'&&PARTNER_ON)return viewPartnerMat(cur.params);
     if(cur.screen==='compete')return viewCompete();            // friend competitions (ui/screen-compete.js)
     if(cur.screen==='vs')return viewVs(cur.params);            // the 1-on-1 Compare (ui/screen-compete.js)
     if(cur.screen==='cpShare')return viewCpShare();            // Share your week, the card editor (ui/screen-compete.js)
