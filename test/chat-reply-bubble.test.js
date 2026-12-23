@@ -89,9 +89,8 @@ const SHORT={en:'And can I start an empty workout',uk:'А я можу почат
      ['d3',dm,ivan,SHORT[lang],now-19*60000]]
       .forEach(r=>W.DB.db.prepare('INSERT INTO messages (id,from_id,to_id,body,created_at) VALUES (?,?,?,?,?)').run(r[0],r[1].id,r[2].id,r[3],r[4]));
     const SIGN=`CL().token=${JSON.stringify(ivan.token)};CL().user={handle:'ivan',name:'Ivan'};ST.settings.theme=${JSON.stringify(theme)};`;
-    const P=await boot({lang,seed:'none',state:SIGN});
+    const P=await boot({wire:pg=>wire(pg,W),lang,seed:'none',state:SIGN});
     if(!P){console.log('SKIP: playwright is not installed here');process.exit(0)}
-    await wire(P.page,W);
     await P.page.evaluate(()=>applyTheme());
     const at=`${lang} ${theme}`;
     for(const [dn,w,h] of [['SE',375,667],['13',390,844]]){

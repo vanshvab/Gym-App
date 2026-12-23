@@ -350,6 +350,18 @@ function dep(reply){
     aiAsk:async(env,me,kind,prompt)=>{calls.push({kind,prompt});return reply}};
 }
 const goodReply={text:JSON.stringify({good:['Тиждень зроблено.'],bad:[],focus:['Додай сет біцепсу.']})};
+t('recovery goes to the AI from the person\'s own files; with a day from Garmin\'s API in the week or the 30 days before it, it does not, and the report keeps it',async()=>{
+  const from=best.from, was=A.ST.daily;
+  try{
+    /* 7 h every night of the week and of the 30 before it: now 7, usual 7. */
+    const nights=()=>{const d={};for(let i=-30;i<7;i++)d[plus(from,i)]={sleep:{total:420}};return d};
+    const sent=o=>{A.ST.daily=Object.assign(nights(),o);const f=A.weeklyFacts(from);is(f.recovery&&f.recovery.sleep,{now:7,norm:7},'the report');return A.weeklyRequest(f,[],'en').facts.recovery};
+    const day=via=>({sleep:{total:420},via});
+    is((sent({})||{}).sleep,{now:7,norm:7},'files only');
+    for(const via of ['garmin_starter','garmin_personal'])for(const n of [0,6,-1,-30])is(sent({[plus(from,n)]:day(via)}),null,via+' day '+n);
+    is((sent({[plus(from,-31)]:day('garmin_personal')})||{}).sleep,{now:7,norm:7},'a day nothing here is counted from');
+  }finally{A.ST.daily=was}
+});
 t('one generation a week; a refused reply is not kept; no key and a bad body cost nothing',async()=>{
   let env={DB:makeDB()}, Dp=dep(goodReply);
   const a=await W.weeklyRoute(env,{id:'u1'},good(),Dp), b=await W.weeklyRoute(env,{id:'u1'},good(),Dp);
