@@ -15,7 +15,7 @@ async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){conso
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 
 /* As it stood on 23 Dec. Never add a name here: wire the test with boot({wire}). */
-const LEFT=['age-16-screen','audit-body','avatar-friends','body-ai-screen','feed-hevy','first-run',
+const LEFT=['age-16-screen','audit-body','avatar-friends','body-ai-screen','first-run',
   'invite-landing','pdf-long-import','photo-check','share-link-befriends','supp-label-flow',
   'sync-account-switch','typing-survives'];
 

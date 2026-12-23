@@ -38,7 +38,7 @@ function must(cond,msg){ if(!cond)throw new Assumption(msg) }
 
 /* Tests that still set their first route after boot(). It may only get shorter
    (test/probe-wire.test.js): a new test wires with o.wire. */
-const LATE_ROUTES=['age-16-screen','audit-body','avatar-friends','body-ai-screen','feed-hevy','first-run',
+const LATE_ROUTES=['age-16-screen','audit-body','avatar-friends','body-ai-screen','first-run',
   'invite-landing','pdf-long-import','photo-check','share-link-befriends','supp-label-flow',
   'sync-account-switch','typing-survives'];
 boot.LATE_ROUTES=LATE_ROUTES;
