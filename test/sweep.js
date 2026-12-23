@@ -162,7 +162,6 @@ const SHEETS=[
   ['enter code',     'codeSheet'],
   ['coverage',       'coverageSheet'],
   ['food colours',   'mealKeySheet'],   // Diary › By hour: the colour key's sheet (Ivan, 21 Dec, variant B)
-  ['delete account', 'eraseAsk'],
   ['goals',          'goalsSheet'],
   ['import',         'importSheet'],
   ['file from Hevy', 'lkSrc', "'hevy'"],

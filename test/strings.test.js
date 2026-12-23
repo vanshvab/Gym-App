@@ -130,6 +130,8 @@ const FAMILIES={
     const c={console,Math,Object,Array,String,Number,Set};vm.createContext(c);
     vm.runInContext(['domain/stations.js','domain/gyms.js'].map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+';globalThis.IDS='+js,c);
     return c.IDS;}});
+FAMILIES['account.stay.']=()=>['title','lead','workouts','sets','days','or','quiet','quietSub','out','outSub','keep','go'];   // the page before deleting (ui/screen-erase.js)
+FAMILIES['account.gone.']=()=>['data','dataSub','people','peopleSub','me','meSub'];
 FAMILIES['recap.on.']=FAMILIES['mus.name.'];   // the muscle after "sets for …" (ui/screen-recap.js)
 /* Key families keyed by a catalogue id that cover only SOME ids: a movement's own technique and corrected
    name (domain/exercise-text.js), written range by range as the catalogue audit goes. A key must name a
