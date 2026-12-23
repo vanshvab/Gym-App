@@ -34,7 +34,7 @@ strings('look',{
   scr:   ['Build from scratch','Зібрати з нуля'], scrS:['An empty plan, you add everything','Порожній план, усе додаєш самостійно'],
   minT:  ['How minutes are counted','Як рахуються хвилини'], src:['Based on: {n}','Основа: {n}'], sec:['seconds','секунди'], mins:['minutes','хвилини'],
   minH:  ['Minutes per workout','Хвилин на тренування'],
-  repR:  {en:{one:'{a}–{n} reps',other:'{a}–{n} reps'},uk:{one:'{a}–{n} повтор',few:'{a}–{n} повтори',many:'{a}–{n} повторів',other:'{a}–{n} повтору'}},
+  repU:  {en:{one:'rep',other:'reps'},uk:{one:'повтор',few:'повтори',many:'повторів',other:'повтору'}}, reps:['Reps','Повтори'],
   sets:  ['Sets','Сети'], lo:['Reps from','Повтори від'], hi:['Reps to','Повтори до'], swap:['Replace','Замінити'], del:['Delete the draft','Видалити чернетку'],
   dDay:  ['Delete the day?','Видалити день?'], dDayS:['Its exercises go with it.','Разом із ним підуть його вправи.'], dEx:['Delete the exercise?','Видалити вправу?'], dExS:['You can add it again.','Її можна буде додати знову.'],
   foc:   ['{n}× a week','{n}× на тиждень'],
