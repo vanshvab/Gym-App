@@ -194,23 +194,25 @@ const CAF_PEPSI0=12;
    each `cup` grams of the drink (a 180 ml cappuccino or a 350 ml latte is one
    shot, a 470 ml one is two). base: the base foods (data/foods.js) it is.
    First match wins: milk drinks before plain espresso, instant before brewed,
-   green tea before tea.
+   green tea before tea. The drinks of the longer list (data/foods-more.js)
+   whose table gives no caffeine are named by id: «Енергетичний напій» and
+   "Energy drink" are one food, whatever the language reads.
    @source S117 */
 const CAF_TYPICAL=[
-  {k:'energy',  per100:32, rx:/red ?bull|monster energy|(^| )monster( |$)|\bburn\b|celsius|nocco|battery|energy ?drink|energidrikk|енергетик|энергетик/},
+  {k:'energy',  per100:32, base:['n13.064','n13.065'], rx:/red ?bull|monster energy|(^| )monster( |$)|\bburn\b|celsius|nocco|battery|energy ?drink|energidrikk|енергетик|энергетик/},
   {k:'pepsi0',  per100:CAF_PEPSI0, rx:/\bpepsi (maxx?|zero)\b|(^| )пепсі (без цукру|макс|зеро|max|zero)( |$)/},
   {k:'cola',    per100:10, rx:/\b(coca|cola|pepsi)\b|coca-cola|(^| )(кола|пепсі)( |$)/},
-  {k:'latte',   shot:63, cup:240, rx:/latte|cappuccino|flat ?white|macchiato|cortado|mocha|лате|латте|капучино|макіато|флет ?вайт|(^| )раф( |$)/},
+  {k:'latte',   shot:63, cup:240, base:['n13.080','n13.081','n13.144'], rx:/latte|cappuccino|flat ?white|macchiato|cortado|mocha|лате|латте|капучино|макіато|флет ?вайт|(^| )раф( |$)/},
   {k:'americano',shot:63, cup:240, rx:/americano|американо|lungo|лунго/},
   {k:'espresso',per100:212, rx:/espresso|ristretto|doppio|еспресо|эспрессо|ристрет/},
   {k:'instant', per100:26, rx:/(instant|розчинн|растворим|pulverkaffe|nescaf).*(coffee|кава|кофе|kaffe)|(coffee|кава|кофе|kaffe).*(instant|розчинн|растворим)|pulverkaffe|nescaf/},
-  {k:'filter',  per100:40, base:['coffee'], rx:/coffee|kaffe|(^| )кава( |$)|(^| )кофе( |$)|кава чорна|фільтр-кава|cold brew/},
-  {k:'green',   per100:12, rx:/green tea|grønn te|зелений чай|зеленый чай|sencha|сенча/},
+  {k:'filter',  per100:40, base:['coffee','n13.079'], rx:/coffee|kaffe|(^| )кава( |$)|(^| )кофе( |$)|кава чорна|фільтр-кава|cold brew/},
+  {k:'green',   per100:12, base:['n13.042'], rx:/green tea|grønn te|зелений чай|зеленый чай|sencha|сенча/},
   {k:'black',   per100:20, rx:/\btea\b|(^| )te( |$)|(^| )чай|(^| )чаю/}
 ];
 /* Never a typical figure: decaf, herbal and fruit "teas", iced tea of
    unknown strength, and foods that are flavoured with coffee or cola. */
-const CAF_NOT=/decaf|koffeinfri|caffeine[- ]free|без кофеїну|без кофеина|herbal|трав.?ян|\burte|rooibos|ройбуш|ромашк|чебрец|м.ят|mint|fruit tea|фруктов|каркаде|hibiscus|іван-чай|иван-чай|ice ?tea|iced tea|\biste\b|холодний чай|cake|kake|торт|тістеч|ice ?cream|iskrem|морозиво|морозива|мороже|yog|йогурт|candy|цукер|конфет|choc|шокол|sjokolade|biscuit|cookie|kjeks|печиво|печива|pudding|пудинг|протеїн|protein|marinade|соус|sauce|сироп|syrup|beans|зерн|ground|мелен/;
+const CAF_NOT=/decaf|koffeinfri|caffeine[- ]free|без кофеїну|без кофеина|herbal|трав.?ян|\burte|rooibos|ройбуш|ромашк|чебрец|м.ят|mint|fruit tea|фруктов|каркаде|hibiscus|іван-чай|иван-чай|ice ?tea|iced tea|\biste\b|холодний чай|cake|kake|торт|тістеч|ice ?cream|iskrem|морозиво|морозива|мороже|yog|йогурт|candy|цукер|конфет|choc|шокол|sjokolade|biscuit|cookie|kjeks|печиво|печива|pudding|пудинг|протеїн|protein|marinade|соус|sauce|сироп|syrup|beans|зерн|ground|мелен|whitener|вершки для кави/;
 const cafText=s=>String(s==null?'':s).toLowerCase().replace(/[«»"“”„()\[\],.;:!?%/+*]+/g,' ').replace(/\s+/g,' ').trim();
 /* The base food an entry is, by its id when it carries one, else by its name
    in any of the base list's languages. */
