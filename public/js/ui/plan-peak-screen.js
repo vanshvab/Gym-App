@@ -127,8 +127,8 @@ function pkWhyCard(g,cands,some){
   });
   if(!some){
     const few=cands.filter(c=>c.why==='few').sort((a,b)=>b.n-a.n)[0], none=cands.some(c=>c.why==='none');
-    if(few||none)add('info',t('peak.fewT'),t('peak.fewB',{need:LIFT_MIN})+(few?' '+t('peak.fewNear',{name:pkName(few.id),n:few.need-few.n}):''));
-    if(cands.some(c=>c.why==='noest'))add('info',t('peak.noEstT'),t('peak.noEstB'));
+    if(few||none)add('train',t('peak.fewT'),t('peak.fewB',{need:LIFT_MIN})+(few?' '+t('peak.fewNear',{name:pkName(few.id),n:few.need-few.n}):''));
+    if(cands.some(c=>c.why==='noest'))add('train',t('peak.noEstT'),t('peak.noEstB'));
   }
   const note=g.block?(g.cutEnd&&g.cutEnd>today()?t('peak.gateEnd',{date:pkDay(g.cutEnd)}):t('peak.gateAfter')):'';
   return'<div class="pk-card pk-gate"><h3>'+esc(t(g.block?'peak.notNow':'peak.early'))+'</h3>'+out.join('')+(note?'<p class="sm muted pk-p">'+esc(note)+'</p>':'')+'</div>';
