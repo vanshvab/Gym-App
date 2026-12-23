@@ -153,20 +153,25 @@ const HAND_ADDED=115+98+81+68+66+54+53+44+44+43+41+35+28+28+27+20+18+15+12+12+12
 /* 15 Dec, the table checked name by name: of Ivan's watch names, one more is a movement of ours for certain,
    barbell hip thrust on floor (1 row, 1 set of 20 × 60 kg), the barbell glute bridge. */
 const HAND_ADDED_1215=1;
-t('the recognised share of Ivan\'s real watch sets goes from 809 of 2604 (31 %) to 1748 (67 %)',()=>{
+/* 22 Dec, T-GX 2: two more of Ivan's watch names are movements added for Garmin's list, counted off the fixture:
+   close grip EZ bar biceps curl (2 rows, 4 + 4 sets) and behind-the-back Smith machine shrug (3 rows, 5 + 5 + 5). */
+const HAND_ADDED_1222=4+4+5+5+5;
+t('the recognised share of Ivan\'s real watch sets goes from 809 of 2604 (31 %) to 1771 (68 %)',()=>{
   is(HAND_ADDED,938,'the hand sum: ');
   const A=boot(); let all=0,known=0;
   ROWS.forEach(e=>{all+=e.sets||0;if(A.gxResolve(e).status==='exact')known+=e.sets||0});
   is(all,2604,'sets in the fixture: ');
-  is(known,809+HAND_ADDED+HAND_ADDED_1215,'sets recognised: ');
-  is(Math.round(known/all*100),67,'per cent: ');
+  is(HAND_ADDED_1222,23,'the hand sum of 22 Dec: ');
+  is(known,809+HAND_ADDED+HAND_ADDED_1215+HAND_ADDED_1222,'sets recognised: ');
+  is(Math.round(known/all*100),68,'per cent: ');
 });
 
 /* ---------- every movement, sent to the watch and read back ---------- */
 
 /* Garmin Connect names a set by the profile's own words in capitals ("TRICEPS_EXTENSION", "BODY_WEIGHT_DIP",
-   "90_DEGREE_CABLE_EXTERNAL_ROTATION"); the FIT step carries the numbers. */
-const snake=k=>k.replace(/([a-z0-9])([A-Z])/g,'$1_$2').replace(/([a-zA-Z])([0-9])/g,'$1_$2').toUpperCase();
+   "90_DEGREE_CABLE_EXTERNAL_ROTATION"); the FIT step carries the numbers.
+   A one-letter word stays a word of its own: bentKneeVUp is "BENT_KNEE_V_UP". */
+const snake=k=>k.replace(/([a-z0-9])([A-Z])/g,'$1_$2').replace(/([A-Z])([A-Z][a-z])/g,'$1_$2').replace(/([a-zA-Z])([0-9])/g,'$1_$2').toUpperCase();
 /* The step as the watch would hand it back: one exercise of a strength activity, through the app's own reader. */
 function readBack(A,cat,name){
   const r=A.garminActivity({activityId:1,activityType:'strength_training',startTimeLocal:Date.UTC(2026,11,15,18),

@@ -1716,10 +1716,7 @@ p.fa-note{margin:0;color:var(--fg-3);font-size:var(--fs-xs);text-align:center}
 .cl-land{padding-top:var(--sp-6);text-align:center}
 .cl-land .brandmark,.cl-landface{align-self:center}
 .cl-land .fava.cl-ava.lg{width:88px;height:88px;font-size:var(--fs-xl)}
-.cl-qr{display:block;width:200px;height:200px;align-self:center;border-radius:var(--r-sm)}
 .cl-link{margin:0;font-size:var(--fs-xs);color:var(--fg-2);word-break:break-all;text-align:center}
-.cl-invacts{display:flex;gap:var(--sp-2)}
-.cl-invacts .k-btn{flex:1 1 0;min-width:0}
 /* The online mark: one rule for every face (Ivan, 20 Dec: «Воно має бути всюди виглядати адекватно»). A rounded square
    in the bottom-right corner, a quarter of the face (10–16 px), always above the face and fully opaque. Its ring is a
    notch cut out of the face (a mask), so it shows whatever surface is behind — page, card or sheet, dark or light —
@@ -1787,6 +1784,13 @@ p.fa-note{margin:0;color:var(--fg-3);font-size:var(--fs-xs);text-align:center}
 .clb{position:relative;display:flex;flex-direction:column;gap:var(--sp-1);max-width:100%;padding:8px 13px;border-radius:var(--r-sm);
   font-size:15px;line-height:1.35;white-space:pre-wrap;word-break:break-word;touch-action:pan-y;transition:transform .18s}
 .clb.sw{transition:none}
+/* a program or a folder sent in the thread (ui/program-send.js shareCard): the list row stands for the bubble */
+#thread .clb.shr{padding:0;background:none;box-shadow:none;color:var(--fg);width:290px;white-space:normal}
+#thread .clb.shr::before,#thread .clb.shr::after{display:none}
+.cl-bubs:has(.shr){max-width:84%}
+.sharecard{display:grid;gap:var(--sp-2)}
+.sharebtns{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:var(--sp-2)}
+.sharebtns .k-btn{padding-inline:var(--sp-2);white-space:nowrap}
 /* reactions (ui/crew-look.js): the badge on the corner, the bar over a held message, who reacted */
 .clb{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .clb.rx{margin-top:22px}
@@ -2457,6 +2461,85 @@ html[data-pal="classic"][data-theme="light"]{--cy-p:color-mix(in srgb,var(--fg) 
 .metiles.three .metile{grid-column:auto;min-height:108px;padding:var(--sp-3)}
 .metiles.three .metile b{overflow-wrap:break-word;max-width:100%}
 .metiles.three .metile>span:last-child{white-space:normal}
+/* Bring a friend (ui/screen-bring.js; Ivan, 23 Dec: «Версія, де разом»): one violet poster in both themes. */
+.br-card{display:flex;flex-direction:column;border-radius:var(--r);overflow:hidden;color:#fff;background:radial-gradient(120% 80% at 50% 22%,#6f4fe0 0,#4a2fb4 52%,#1f144e 100%)}
+.br-head{display:grid;place-items:center;min-height:72px;margin:var(--sp-4) var(--sp-4) 0;text-wrap:balance;text-align:center;color:#fff;font-size:32px;line-height:1.1;font-weight:700;letter-spacing:-.035em}
+.br-pic{display:block;height:160px;width:auto;max-width:calc(100% - 2*var(--sp-4));margin:var(--sp-3) auto;object-fit:contain;filter:brightness(1.12) contrast(1.06) drop-shadow(0 12px 14px rgba(10,6,28,.5))}
+.br-qrbox{position:relative;margin:0 var(--sp-4);display:grid;place-items:center;background:#fff;border-radius:var(--r-sm);padding:var(--sp-2);min-height:248px;color:#111;--fg:#111;--fg-2:#55555c;--bg:#fff}
+.br-qr{display:block;width:232px;height:232px}
+.br-say{display:grid;gap:2px;padding:var(--sp-4);text-align:center}
+.br-say b{font-size:var(--fs-xl);line-height:1.2;letter-spacing:-.02em;text-wrap:balance}
+.br-say span{font-size:var(--fs-md);color:#DED3FF}
+.br-acts{display:flex;gap:var(--sp-2)}
+.br-acts .k-btn:first-child{flex:1 1 0}
+.br-acts .br-copy{width:52px;padding:0;flex:none}
+/* A short phone (iPhone SE): the code and Share stand above the tab bar without a scroll. */
+@media (max-height:700px){.br-head{margin-top:var(--sp-2);min-height:48px;font-size:22px}.br-pic{height:92px;margin:var(--sp-2) auto}.br-qrbox{min-height:180px;padding:var(--sp-1)}.br-qr{width:172px;height:172px}.br-say{padding:var(--sp-3) var(--sp-4)}.br-say b{font-size:var(--fs-lg)}.br-say span{font-size:var(--fs-sm)}}
+/* The partner programme (ui/screen-partner.js), off until PARTNER_ON. */
+a.k-btn{text-decoration:none}
+.pt-lead{display:grid;gap:var(--sp-1)}
+.pt-lead b{font-size:76px;line-height:1;font-weight:700;letter-spacing:-.05em}
+.pt-lead span{font-size:var(--fs-lg);line-height:1.3;max-width:20em}
+.pt-lead span+span{color:var(--fg-2);font-size:var(--fs-md)}
+.pt-h{font-size:var(--fs-xl);line-height:1.2;letter-spacing:-.02em;margin:0}
+.pt-tip{padding:0;border:0;color:var(--fg);font:inherit;text-align:left;display:flex;flex-direction:column;border-radius:var(--r-sm);overflow:hidden;background:var(--tile);min-width:0}
+.pt-tip img{display:block;width:100%;height:auto;aspect-ratio:780/558;object-fit:cover;background:var(--tile-2)}
+.pt-tx{display:grid;gap:2px;padding:var(--sp-3)}
+.pt-tx b{font-size:var(--fs-md);line-height:1.25;font-weight:600}
+.pt-tx span{font-size:var(--fs-sm);line-height:1.35;color:var(--fg-2)}
+.pt-wide{position:relative;display:grid;grid-template-columns:42% 1fr 32px;align-items:center;width:100%;padding:0;border:0;border-radius:var(--r-sm);overflow:hidden;background:var(--tile);color:var(--fg);font:inherit;text-align:left;text-decoration:none}
+.pt-wide img{display:block;width:100%;height:100%;min-height:112px;object-fit:cover}
+.pt-hero{display:block;width:100%;height:auto;aspect-ratio:780/558;object-fit:cover;border-radius:var(--r)}
+.pt-pic{display:block;width:100%;height:auto;border-radius:var(--r);background:none}
+.pt-strip{display:flex;gap:var(--sp-3);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 calc(var(--sp-4)*-1);padding:0 var(--sp-4);scroll-padding:0 var(--sp-4);overscroll-behavior-x:contain}
+.pt-strip::-webkit-scrollbar{display:none}
+.pt-strip .pt-tip{flex:0 0 min(78%,300px);scroll-snap-align:start}
+.pt-say{margin:0;font-size:var(--fs-lg);line-height:1.4}
+.pt-how{display:grid;gap:var(--sp-5);list-style:none;margin:0;padding:0}
+.pt-how li{display:grid;grid-template-columns:40px 1fr;align-items:baseline;font-size:var(--fs-lg);line-height:1.35}
+.pt-how b{font-size:var(--fs-3xl);line-height:1;letter-spacing:-.04em}
+.pt-mats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-5) var(--sp-3)}
+.pt-mat{display:grid;gap:2px;padding:0;border:0;background:none;color:var(--fg);font:inherit;text-align:left;min-width:0}
+.pt-mat.big{grid-column:1/-1}
+.pt-mat>b{font-size:var(--fs-md);line-height:1.25;font-weight:600;margin-top:var(--sp-2)}
+.pt-mat>span+b+span{font-size:var(--fs-sm);color:var(--fg-2)}
+.pt-desk{display:grid;place-items:center;height:168px;padding:var(--sp-3);border-radius:var(--r);background:var(--tile)}
+.pt-mat.big .pt-desk{height:auto;padding:0;overflow:hidden}
+.pt-desk img{display:block;max-width:100%;max-height:144px;width:auto;height:auto;border-radius:6px}
+.pt-mat.big img{max-height:none;width:100%;border-radius:0}
+.pt-size{margin:0;font-size:var(--fs-lg);color:var(--fg-2)}
+.pt-designs{display:grid;gap:var(--sp-5)}
+.pt-designs.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-5) var(--sp-3)}
+.pt-des{display:grid;gap:var(--sp-2);margin:0;min-width:0}
+.pt-des img{display:block;width:100%;height:auto;border-radius:var(--r-sm)}
+.pt-designs.two .pt-des:first-child{grid-column:1/-1;width:72%;justify-self:center}
+.pt-note{margin:0;font-size:var(--fs-sm);color:var(--fg-2);text-align:center}
+.pt-money{display:grid;gap:var(--sp-3);padding:var(--sp-5);border-radius:var(--r);background:var(--tile)}
+.pt-money>span{color:var(--fg-2);font-size:var(--fs-md)}
+.pt-sum{display:flex;align-items:baseline;gap:var(--sp-2);flex-wrap:wrap}
+.pt-sum b{font-size:64px;line-height:1;letter-spacing:-.045em;font-weight:700;font-variant-numeric:tabular-nums}
+.pt-sum span{font-size:var(--fs-lg);color:var(--fg-2)}
+.pt-bar{height:10px;border-radius:5px;background:var(--ctl);overflow:hidden}
+.pt-bar i{display:block;height:100%;border-radius:5px;background:var(--fg)}
+.pt-two{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3)}
+.pt-two div{display:grid;gap:2px}
+.pt-two b{font-size:var(--fs-lg);font-variant-numeric:tabular-nums}
+.pt-two span{font-size:var(--fs-sm);color:var(--fg-2)}
+.pt-lv{display:grid;gap:var(--sp-5);padding:var(--sp-5);border-radius:var(--r);background:var(--tile)}
+.pt-lvtop{display:grid;gap:2px}
+.pt-lvtop b{font-size:56px;line-height:1;letter-spacing:-.045em}
+.pt-lvtop span{font-size:var(--fs-md);color:var(--fg-2)}
+.pt-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;align-items:end;list-style:none;margin:0;padding:0}
+.pt-steps li{display:grid;gap:var(--sp-2);text-align:center;font-size:var(--fs-sm);color:var(--fg-2)}
+.pt-steps i{display:grid;align-items:start;padding-top:var(--sp-2);height:calc(44px + var(--n)*26px);border-radius:var(--r-sm);background:var(--ctl);color:var(--fg-2);font-style:normal;font-weight:600;font-size:var(--fs-md)}
+.pt-steps .on i{background:color-mix(in srgb,var(--fg) 26%,var(--tile));color:var(--fg)}
+.pt-steps .now i{background:var(--acc-train);color:var(--accent-ink)}
+.pt-steps .now{color:var(--fg)}
+.pt-fun{display:grid;gap:var(--sp-4);padding:var(--sp-5);border-radius:var(--r);background:var(--tile)}
+.pt-fun div{display:grid;grid-template-columns:1fr auto;gap:var(--sp-2);font-size:var(--fs-md)}
+.pt-fun b{font-size:var(--fs-lg);font-variant-numeric:tabular-nums}
+.pt-fun .pt-bar{grid-column:1/-1}
+.pt-fun .last .pt-bar i{background:var(--acc-train)}
 /* Friends on More (ui/more-friends.js; Ivan, 22 Dec, variant 2). A card with a hue on its surface, like Water and Caffeine:
    a quiet tint, the icons and the count in --friends. Pink, apart from ok / warn / bad for colour-blind eyes (the least
    CIE76 ΔE to any of them under deutan, protan or tritan simulation: 21); on its own tint 7.7:1 dark, 4.9:1 light. */
@@ -6552,6 +6635,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/avoid.js"></script>
 <script src="js/data/strings/body.js"></script>
 <script src="js/data/strings/breath.js"></script>
+<script src="js/data/strings/bring.js"></script>
 <script src="js/data/strings/build.js"></script>
 <script src="js/data/strings/cal.js"></script>
 <script src="js/data/strings/cards.js"></script>
@@ -6590,11 +6674,14 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/net.js"></script>
 <script src="js/data/strings/night.js"></script>
 <script src="js/data/strings/onboard.js"></script>
+<script src="js/data/strings/partner.js"></script>
+<script src="js/data/strings/partnertips.js"></script>
 <script src="js/data/strings/peak.js"></script>
 <script src="js/data/strings/plans.js"></script>
 <script src="js/data/strings/prio.js"></script>
 <script src="js/data/strings/profile.js"></script>
 <script src="js/data/strings/prog.js"></script>
+<script src="js/data/strings/progshare.js"></script>
 <script src="js/data/strings/rcv.js"></script>
 <script src="js/data/strings/ready.js"></script>
 <script src="js/data/strings/recap.js"></script>
@@ -6634,6 +6721,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/meso.js"></script>
 <script src="js/domain/plan-list.js"></script>
 <script src="js/domain/plan-folders.js"></script>
+<script src="js/domain/program-share.js"></script>
 <script src="js/domain/week-flow.js"></script>
 <script src="js/domain/plan-status.js"></script>
 <script src="js/domain/ex-progress.js"></script>
@@ -6764,6 +6852,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/body-photocheck.js"></script>
 <script src="js/data/ex-match.js"></script>
 <script src="js/data/new-exercise.js"></script>
+<script src="js/data/program-take.js"></script>
 <script src="js/data/garmin-link.js"></script>
 <script src="js/data/workout-import.js"></script>
 <script src="js/data/program-import.js"></script>
@@ -6798,6 +6887,10 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-finish.js"></script>
 <script src="js/ui/screen-search.js"></script>
 <script src="js/ui/crew-look.js"></script>
+<script src="js/data/partner-terms.js"></script>
+<script src="js/data/partner-tips.js"></script>
+<script src="js/ui/screen-bring.js"></script>
+<script src="js/ui/screen-partner.js"></script>
 <script src="js/ui/more-friends.js"></script>
 <script src="js/ui/exercise-video.js"></script>
 <script src="js/ui/screen-exercise.js"></script>
@@ -6808,6 +6901,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-onboard-start.js"></script>
 <script src="js/ui/screen-plan-look.js"></script>
 <script src="js/ui/plan-sheet.js"></script>
+<script src="js/ui/program-send.js"></script>
 <script src="js/ui/plan-switch.js"></script>
 <script src="js/ui/plan-drag.js"></script>
 <script src="js/ui/plan-peak-screen.js"></script>

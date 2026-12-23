@@ -22872,6 +22872,202 @@
   "block": "cal",
   "view": "як є"
  },
+ "chat-program|button|Add": {
+  "tab": "me",
+  "mode": null,
+  "screen": "chat",
+  "block": "chat",
+  "view": "як є"
+ },
+ "chat-program|button|Chat background": {
+  "tab": "me",
+  "mode": null,
+  "screen": "chat",
+  "block": "chat",
+  "view": "як є"
+ },
+ "chat-program|button|Chats": {
+  "tab": "me",
+  "mode": null,
+  "screen": "chat",
+  "block": "chat",
+  "view": "як є"
+ },
+ "chat-program|button|More": {
+  "tab": "me",
+  "mode": null,
+  "screen": "chat",
+  "block": "chat",
+  "view": "як є"
+ },
+ "chat-program|button|Send": {
+  "tab": "me",
+  "mode": null,
+  "screen": "chat",
+  "block": "chat",
+  "view": "як є"
+ },
+ "chat-program|button|View": {
+  "tab": "me",
+  "mode": null,
+  "screen": "chat",
+  "block": "chat",
+  "view": "як є"
+ },
+ "chat-program|textbox|Message": {
+  "tab": "me",
+  "mode": null,
+  "screen": "chat",
+  "block": "chat",
+  "view": "як є"
+ },
+ "shared-folder|button|Add the whole folder": {
+  "tab": "me",
+  "mode": null,
+  "screen": "shared",
+  "block": "shared",
+  "view": "як є"
+ },
+ "shared-folder|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "shared",
+  "block": "shared",
+  "view": "як є"
+ },
+ "shared-gone|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "shared",
+  "block": "shared",
+  "view": "як є"
+ },
+ "shared|button|Add": {
+  "tab": "me",
+  "mode": null,
+  "screen": "shared",
+  "block": "shared",
+  "view": "як є"
+ },
+ "shared|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "shared",
+  "block": "shared",
+  "view": "як є"
+ },
+ "sheet:plan|button|Send": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "planSheet",
+  "block": "plan",
+  "view": "як є"
+ },
+ "sheet:send ask|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "progSendSheet",
+  "block": "send ask",
+  "view": "як є"
+ },
+ "sheet:send ask|button|Close": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "progSendSheet",
+  "block": "send ask",
+  "view": "як є"
+ },
+ "sheet:send ask|button|Yes, send it": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "progSendSheet",
+  "block": "send ask",
+  "view": "як є"
+ },
+ "sheet:send link off|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "progSendSheet",
+  "block": "send link off",
+  "view": "як є"
+ },
+ "sheet:send link off|button|Close": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "progSendSheet",
+  "block": "send link off",
+  "view": "як є"
+ },
+ "sheet:send link off|button|Turn the link off": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "progSendSheet",
+  "block": "send link off",
+  "view": "як є"
+ },
+ "sheet:send links|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "progSendSheet",
+  "block": "send links",
+  "view": "як є"
+ },
+ "sheet:send links|button|Close": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "progSendSheet",
+  "block": "send links",
+  "view": "як є"
+ },
+ "sheet:send link|button|Close": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "progSendSheet",
+  "block": "send link",
+  "view": "як є"
+ },
+ "sheet:send link|button|Copy": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "progSendSheet",
+  "block": "send link",
+  "view": "як є"
+ },
+ "sheet:send link|button|Share": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "progSendSheet",
+  "block": "send link",
+  "view": "як є"
+ },
+ "sheet:send link|button|Turn the link off": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "progSendSheet",
+  "block": "send link",
+  "view": "як є"
+ },
+ "sheet:send program|button|Close": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "progSendSheet",
+  "block": "send program",
+  "view": "як є"
+ },
+ "sheet:send program|button|Create a link": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "progSendSheet",
+  "block": "send program",
+  "view": "як є"
+ },
+ "sheet:send program|button|My links": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "progSendSheet",
+  "block": "send program",
+  "view": "як є"
+ },
  "day|button|Breakfast": {
   "tab": "me",
   "mode": null,

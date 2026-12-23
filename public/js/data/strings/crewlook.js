@@ -8,7 +8,6 @@ strings('crewlook',{
   looking:     ['Looking…', 'Шукаю…'],
   nobody:      ['Nobody has the nickname @{h}.', 'Нікнейма @{h} немає.'],
   inviteSub:   ['Your personal link: share it, copy it or show the QR code', 'Твій особистий лінк: поділись, скопіюй або покажи QR-код'],
-  inviteHow:   ['Whoever opens your link and signs in is asked once, and then you are friends.', 'Хто відкриє твій лінк і ввійде, отримає одне запитання — і ви друзі.'],
   qr:          ['QR code of your invite link', 'QR-код твого лінка-запрошення'],
   shareBtn:    ['Share', 'Поділитися'],
   copy:        ['Copy link', 'Скопіювати лінк'],
