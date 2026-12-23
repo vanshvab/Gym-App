@@ -55,13 +55,17 @@ const is=(got,want,what)=>{if(JSON.stringify(got)===JSON.stringify(want)){pass++
       const box=el.getBoundingClientRect();
       [...r.getClientRects()].forEach(q=>{if(q.top>=box.bottom-1)return;const R=Math.min(q.right,box.right);for(let y=q.top+4;y<q.bottom-4;y+=3)for(let x=q.left;x<R;x+=3){
         const u=new DOMPoint(x,y).matrixTransform(M);if(c.isPointInPath(path,u.x*2,u.y*2)){bad.push(el.className||el.tagName);return}}})});
-    return{bad:[...new Set(bad)],low}});
+    /* where the drawn body ends, in the figure's own units: the soles are at 918 and lower, the hips at about 600 */
+    const b=svg.querySelector('svg[data-k$=" base"]'), end=b?+b.getAttribute('y')+ +b.getAttribute('height'):0;
+    return{bad:[...new Set(bad)],low,end}});
   for(const [W,H] of [[320,568],[375,667],[430,932]]){
     await p.setViewportSize({width:W,height:H});await P.settled();
     for(const [name,legs] of [['Upper Heavy',0],['Верх тіла з акцентом на плечі',0],['Гіпертрофія',0],['Lower Heavy',1],['Ноги та сідниці важко',1]]){
       await ev(([n,legs])=>{const m=ST.mesos.find(x=>x.active);window.__k=window.__k||m.days.map(d=>d.name);
         const i=legs?1:0;window.weekRecDay=()=>({day:i,tired:[],passed:-1,because:[],sore:false});m.days[i].name=n;gymSet('main',{name:'Спортивний центр біля роботи'});render()},[name,legs]);
       await wait(120);const r=await touch();
+      /* Ivan, 23 Dec, «Ноги 2» on his iPhone: «Обрізало ноги і купа вільного місця» */
+      if(legs)is(r.end>=918,true,W+' px, «'+name+'»: the legs are drawn to the soles, not cut under the hips (the body ends at '+r.end+')');
       is([r.bad,r.low],[[],!!legs],W+' px, «'+name+'»: nothing written touches the figure');
     }
   }
