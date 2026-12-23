@@ -469,10 +469,11 @@ function uiStepFrac(el,x){
 function uiStepDown(e,el){
   if(e.button>0||e.isPrimary===false)return;
   const n=+el.style.getPropertyValue('--n')||1, was=+el.getAttribute('data-cur'), at=function(ev){return Math.round(uiStepFrac(el,ev.clientX)*(n-1))};
-  let i=was, drag=false;
+  let i=was, drag=false, pulled=false;
   try{el.setPointerCapture(e.pointerId)}catch(_){}
   const move=function(ev){
     if(ev.pointerId!==e.pointerId)return;
+    if(!drag&&el.closest('.sheet.pulling')){pulled=true;return}   /* the finger pulls the sheet down: the answer stays */
     if(!drag&&Math.abs(ev.clientX-e.clientX)<5)return;   /* a tap, or the start of a scroll: nothing moves yet */
     drag=true; el.classList.add('k-stepdrag');
     const j=at(ev); uiStepShow(el,j,uiStepFrac(el,ev.clientX));
@@ -482,7 +483,7 @@ function uiStepDown(e,el){
     if(ev.pointerId!==e.pointerId)return;
     el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',end);el.removeEventListener('pointercancel',end);
     el.classList.remove('k-stepdrag');
-    if(ev.type==='pointercancel'){if(drag)uiStepShow(el,was);return}
+    if(ev.type==='pointercancel'||pulled){if(drag)uiStepShow(el,was);return}
     const j=at(ev); if(j!==i)haptic('tap');
     uiStepPick(el,j);
   };
