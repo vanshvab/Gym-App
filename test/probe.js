@@ -95,9 +95,10 @@ async function boot(o){
   const {headersFor}=require('./asset-headers.js');
   /* One addition, for the tests themselves: they open screens by evaluating
      strings in the page (eval(a.go)). The app may not — test/no-eval.test.js
-     holds the app's own code to that — so the policy is otherwise the real one. */
+     holds the app's own code to that — so the policy is otherwise the real one.
+     o.strictCsp serves the policy exactly as a phone gets it. */
   const secFor=function(u){const h=headersFor(u);
-    if(h['content-security-policy'])h['content-security-policy']=h['content-security-policy'].replace("script-src 'self'","script-src 'self' 'unsafe-eval'");
+    if(!o.strictCsp&&h['content-security-policy'])h['content-security-policy']=h['content-security-policy'].replace("script-src 'self'","script-src 'self' 'unsafe-eval'");
     return h};
   const srv=http.createServer(function(q,r){
     let f=path.join(ROOT,q.url.split('?')[0]);
