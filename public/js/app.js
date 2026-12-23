@@ -196,6 +196,7 @@ let NAVDEPTH=0, BGOWED=false, BGT=0, BGNOW=false, DRAWDAY='';
 function render(){
   BGOWED=false;          // any redraw pays one owed from the background (renderBg, below)
   DRAWDAY=today();       // the day this drawing is of: a resume on another day redraws (below)
+  applyTheme();          // the theme may have arrived with the account's state (data/sync.js draws, never paints)
   /* A row left hanging open would survive a redraw with no way to close it:
      the element it was is gone. See ui/swipe-row.js. */
   if(typeof swrClose==='function')swrClose();
@@ -442,10 +443,15 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
   clearTimeout(BGT);
   BGT=setTimeout(function(){if(BGOWED&&!renderBgTyping())renderBg()},400);
 });
+const THEME_BAR={dark:'#090909',light:'#F2F2F4'};
 function applyTheme(){
-  const t=ST.settings.theme;
-  if(t)document.documentElement.setAttribute('data-theme',t);
-  else document.documentElement.removeAttribute('data-theme');
+  const t=ST.settings.theme||'', h=document.documentElement;
+  if((h.getAttribute('data-theme')||'')!==t){if(t)h.setAttribute('data-theme',t);else h.removeAttribute('data-theme')}
+  /* The browser's own bar around the page follows the theme chosen here, not only the phone's. */
+  document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){
+    const own=/light/.test(m.media)?'light':'dark', c=THEME_BAR[t||own];
+    if(m.content!==c)m.content=c;
+  });
 }
 window.addEventListener('beforeunload',()=>{camClose();if(SCAN)stopScan()});
 
