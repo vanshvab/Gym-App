@@ -397,7 +397,7 @@ const PRO_SCREENS=[
   {id:'pro-age',     go:PRO_SIGN('minor')+"ST.profile.born=null;"+PRO_AT},
   {id:'pro-row',     go:PRO_SIGN('early')+"NAV=[];TAB='me'"},
   {id:'pro-why', go:PRO_SIGN('free')+"PROUI.why='stats';"+PRO_AT},
-  {id:'pro-conn', go:PRO_SIGN('free')+"CSTAT={url:'https://overhuman.app/mcp',services:['a','b'],grants:[]};PROUI.why='integrations';"+PRO_AT},
+  {id:'pro-conn', go:PRO_SIGN('free')+"CSTAT={url:'https://overhuman.app/mcp',services:['a','b'],grants:[]};CONNS=['a','b'];PROUI.why='integrations';"+PRO_AT},
   {id:'pro-prog', go:PRO_SIGN('free')+"window.__room=window.__room||planRoom;planRoom=function(){return false};setTimeout(function(){planRoom=window.__room},0);PROUI.why='programs';"+PRO_AT},
   {id:'pro-stats',   go:PRO_SIGN('free')+"NAV=[{screen:'stats'}]"},
   {id:'pro-weekly',  go:PRO_SIGN('free')+"NAV=[{screen:'weekly'}]"},

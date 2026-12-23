@@ -541,7 +541,8 @@ function importGo(){
       '<button class="btn block primary" style="margin-top:14px" onclick="closeSheet();render()">Добре</button>');
     IMP=null;return;
   }
-  IMP=null; IMPDONE=res;
+  const done=IMP.done; IMP=null; IMPDONE=res;
+  if(done)done();                                  // files that came from a connected service (ui/screen-links.js)
   importDoneSheet();
   render();
 }

@@ -227,10 +227,10 @@ export async function mcpRevoke(env, form) {
 }
 
 /* ---------- the app's list of connections ---------- */
-export async function mcpGrants(env, me) {
+export async function mcpGrants(env, me, services) {
   await mcpTables(env);
   const { results } = await env.DB.prepare('SELECT id, client_name, created_at, last_used_at FROM mcp_grants WHERE user_id = ?1 AND revoked_at IS NULL ORDER BY created_at DESC LIMIT 50').bind(me.id).all();
-  return json({ url: mcpUrl(env), services: await mcpServices(env, me.id), grants: (results || []).map(g => ({ id: g.id, name: g.client_name || null, since: g.created_at, used: g.last_used_at || null })) });
+  return json({ url: mcpUrl(env), services: services || await mcpServices(env, me.id), grants: (results || []).map(g => ({ id: g.id, name: g.client_name || null, since: g.created_at, used: g.last_used_at || null })) });
 }
 export async function mcpGrantRevoke(env, me, body) {
   await mcpTables(env);
