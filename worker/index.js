@@ -2296,9 +2296,16 @@ const ADMIN_DEP = { readState: async (e, id) => { await stateTables(e); return r
 const ROUTER_HOOKS = { currentUser, ownerGate: adminGate, rateAllowed, readBody, readRaw, refuse };
 const api = (req, env, url, ctx) => dispatch(ROUTES, req, env, url, ctx, ROUTER_HOOKS);
 
+/* The pause while the database moves to another Cloudflare account (SETUP.md, section 6). MOVE_PAUSE is a SECRET, so that
+   a deploy does not take it off: "1" and no request and no cron run touches D1 or sends a reminder; every path that is
+   the Worker's own answers an empty 503, which the app shows as its "server" message, keeping what it has on the phone. */
+const moving = env => env.MOVE_PAUSE === '1';
+const OWN_PATH = /^\/(api|login|mcp|oauth|\.well-known)(\/|$)/;
+
 export default {
   /* Hourly (wrangler.toml [triggers]): the measurement reminders. */
   async scheduled(event, env, ctx) {
+    if (moving(env)) return;
     const origin = env.APP_ORIGIN || 'https://overhuman.app';
     await schemaReady(env);   // the tables of this version first (worker/schema.js)
     /* The sweep rides along here: spent sign-in rows are useless within a
@@ -2330,7 +2337,11 @@ export default {
      headers (worker/headers.js). Before the first one an isolate serves, the
      database is brought up to schema.sql (worker/schema.js): one row read
      after that. */
-  async fetch(req, env, ctx) { await schemaReady(env); return secure(await serveRequest(req, env, ctx)); },
+  async fetch(req, env, ctx) {
+    if (moving(env)) return secure(OWN_PATH.test(new URL(req.url).pathname)
+      ? new Response(null, { status: 503, headers: { 'retry-after': '300', 'cache-control': 'no-store' } }) : await env.ASSETS.fetch(req));
+    await schemaReady(env); return secure(await serveRequest(req, env, ctx));
+  },
 };
 
 async function serveRequest(req, env, ctx) {
