@@ -100,7 +100,7 @@ function fsLow(P){
 function fsWeek(P){
   const now=fsNow(), wd=obRunWeek(P.per,now);
   return'<span class="fs-week">'+[0,1,2,3,4,5,6].map(i=>{const d=(now+i)%7, n=wd.indexOf(d);
-    return'<i class="'+(n===0?'on now':n>0?'on':'')+'"><b>'+(n>=0?n+1:'')+'</b><small>'+esc(obnT('obn.d'+d))+'</small></i>'}).join('')+'</span>';
+    return'<i class="'+(n>=0?'on':'')+'"><b>'+(n>=0?n+1:'')+'</b><small>'+esc(obnT('obn.d'+d))+'</small></i>'}).join('')+'</span>';
 }
 function fsSex(x){ST.profile.sex=SEX()===x?'':x;onboard().sexAns=true;haptic('tap');save();render()}   // the profile's own two fields, as obnSex writes them; the chosen one tapped again is "not stated"
 function fsStep(id,n){viewSet('start.prog',id);viewSet('start.per_'+id,obRunPer(n));haptic('tap');render()}

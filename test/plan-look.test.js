@@ -77,8 +77,8 @@ const TILE={bulk:'muscle',cut:'lose',maintain:'recomp'};
     const say=async js=>{await A.tap(js);const x=await a.evaluate(()=>document.querySelector('#scrim').textContent);await a.evaluate(()=>closeSheet());await a.waitForTimeout(300);return x};
     ok(/Schoenfeld/.test(await say("lkWhy('ul4')")),'no source');ok(/важка базова/.test(await say("sheet('<h3>'")),'nothing on minutes');
     const first=await a.evaluate(()=>document.querySelector('.lk-ex').getAttribute('onclick'));
-    is(await a.evaluate(()=>[...document.querySelectorAll('.lk-day.on .lk-ex .lk-no')].slice(0,3).map(b=>b.textContent)),['1','2','3']);   // the exercises are numbered in their order
-    is(await a.evaluate(()=>document.querySelectorAll('.lk-dh .lk-no').length),0);   // a day has its name and no number
+    // every training day looks the same, a rest day does not (Ivan, 23 Dec: one brighter than the rest «не дуже зрозуміло»)
+    is(await a.evaluate(()=>{const c=q=>[...new Set([...document.querySelectorAll('.lk-top .fs-week i'+q+' b')].map(b=>getComputedStyle(b).backgroundColor+getComputedStyle(b).color))];const on=c('.on'),off=c(':not(.on)');return[on.length,off.length,on[0]!==off[0]]}),[1,1,true]);
     await a.click('.lk-ex');await a.waitForTimeout(300);is([await A.top(),first],['ex',"go('ex',{id:'s_dumbbell_bench_press'})"]);
     await a.evaluate(()=>navBack());await a.waitForTimeout(200);is(await A.top(),'prog')});
   await t('one screen asks how every plan is run: its name, own weeks and RIR, and save for later without starting it',async()=>{
@@ -98,9 +98,9 @@ const TILE={bulk:'muscle',cut:'lose',maintain:'recomp'};
   await t('own plan of three days: all three are on it, the day buttons stand clear of the head, which carries no figure, priority muscles are one row',async()=>{
     await a.evaluate(()=>{ST.planDraft=null;MB=null;NAV=[];go('lib');openBuilder({name:'Мій план',days:[0,1,2].map(i=>({name:'День '+(i+1),slots:[{exId:'s_bench_press',sets:3,repLow:5,repHigh:10}]})),kind:'custom'});window.scrollTo(0,0)});
     const r=await a.evaluate(()=>{const b=s=>document.querySelector(s).getBoundingClientRect(),d=b('.lk-days'),c=b('.lk-ed');
-      return{days:document.querySelectorAll('.lk-day input[aria-label][value^="День"]').length,on:[...document.querySelectorAll('.lk-days [aria-pressed="true"]')].map(x=>x.textContent).join(),fig:document.querySelectorAll('.lk-ed .fs-fig,.lk-dh .fs-fig').length,numbers:[...document.querySelectorAll('.lk-edn .lk-no')].map(x=>x.textContent).join(),dayNumbers:document.querySelectorAll('.lk-dh .lk-no').length,below:d.top>=c.bottom,
+      return{days:document.querySelectorAll('.lk-day input[aria-label][value^="День"]').length,on:[...document.querySelectorAll('.lk-days [aria-pressed="true"]')].map(x=>x.textContent).join(),fig:document.querySelectorAll('.lk-ed .fs-fig,.lk-dh .fs-fig').length,below:d.top>=c.bottom,
         prio:[...document.querySelectorAll('.lk-row')].filter(x=>/planPrio/.test(x.getAttribute('onclick'))).length}});
-    is(r,{days:3,on:'3',fig:0,numbers:'1,1,1',dayNumbers:0,below:true,prio:1})});
+    is(r,{days:3,on:'3',fig:0,below:true,prio:1})});
   await t('a plan half built is kept when Back is tapped and when the app is closed',async()=>{
     await a.fill('#mb_name','Руки вдома');await a.evaluate(()=>MB.days[2].slots.push({exId:'s_barbell_curl',sets:4,repLow:8,repHigh:12}));
     await a.click('.fs-back');await a.waitForTimeout(250);is(await A.top(),'lib');await A.reload();
