@@ -1149,32 +1149,61 @@ function avaTap(){
     '<button class="btn block primary avaown" onclick="avaPick()">'+icon('camera',22)+'<span>'+esc(t('profile.avaOwn'))+'</span></button>'+
     avaMineRow()+
     '<div class="avaset" role="group" aria-label="'+esc(t('profile.avaSet'))+'">'+Object.keys(AVA_SET).map(function(k){
-      return'<button aria-label="'+esc(t(AVA_SET[k]))+'" onclick="avaChoose(\''+k+'\')"><img src="/img/ava/'+k+'.jpg" alt="" width="256" height="256"></button>'}).join('')+'</div>'+
+      return'<button aria-label="'+esc(t(AVA_SET[k]))+'" onclick="avaView(\''+k+'\',this)"><img src="/img/ava/'+k+'.jpg" alt="" width="256" height="256"></button>'}).join('')+'</div>'+
     '<button class="btn block" style="margin-top:12px" onclick="idSheet()">'+esc(tr('Скасувати'))+'</button>'+
     (has?'<button class="btn block ghost danger" style="margin-top:8px" onclick="avaDrop()">'+esc(tr('Прибрати поточне фото'))+'</button>':''));
 }
-/* The person's own photos in a row of their own: a tap puts one on, the bin under it deletes it. */
+/* The person's own photos in a row of their own. */
 function avaMineRow(){
   const l=avaMine(); if(!l.length)return'';
   return'<div class="cap avaminecap">'+esc(t('profile.avaMine'))+'</div><div class="hstrip avamine" role="group" aria-label="'+esc(t('profile.avaMine'))+'">'+l.map(function(x,i){
-    return'<div class="avam"><button class="avamp" aria-pressed="'+(x.src===ST.profile.avatar)+'" aria-label="'+esc(t('profile.avaMineN',{n:i+1}))+'" onclick="avaUse(\''+x.id+'\')"><img src="'+x.src+'" alt="" width="256" height="256"></button>'+
-      '<button class="iconbtn" aria-label="'+esc(t('profile.avaMineDel',{n:i+1}))+'" onclick="avaMineDrop(\''+x.id+'\')">'+icon('trash',18)+'</button></div>'}).join('')+'</div>';
+    return'<button class="avamp" aria-pressed="'+(x.src===ST.profile.avatar)+'" aria-label="'+esc(t('profile.avaMineN',{n:i+1}))+'" onclick="avaView(\'my:'+x.id+'\',this)"><img src="'+x.src+'" alt="" width="256" height="256"></button>'}).join('')+'</div>';
+}
+const avaMineOf=function(v){return String(v).indexOf('my:')===0?avaMine().find(function(y){return'my:'+y.id===v}):null};
+/* One picture large, in the same sheet (Ivan, 22 Dec: «вона масштабується… і там з'являється 2 варіанти: додати як
+   фото профілю або видалити. Тваринки не видаляються»). v: a ready picture's key, or 'my:' and an own photo's id. */
+function avaView(v,from){
+  const x=avaMineOf(v), ready=!x&&AVA_SET[v]; if(!x&&!ready){avaTap();return}
+  const src=x?x.src:'/img/ava/'+v+'.jpg', name=ready?t(ready):t('profile.avaMineOne');
+  const on=x?x.src===ST.profile.avatar:!!ST.profile.avatar&&avaHash(ST.profile.avatar)===AVA_READY[v];
+  const r=from&&from.getBoundingClientRect?from.getBoundingClientRect():null;
+  sheet('<button class="backlink" onclick="avaTap()">‹ '+esc(t('profile.avaTitle'))+'</button>'+
+    '<div class="avabig"><img src="'+src+'" alt="'+esc(name)+'" width="720" height="720"></div>'+
+    '<div class="avaname">'+esc(name)+'</div>'+
+    (on?'<div class="avanow">'+icon('check',18)+esc(t('profile.avaNow'))+'</div>':
+      '<button class="btn block primary" onclick="'+(x?'avaUse(\''+x.id+'\')':'avaChoose(\''+v+'\')')+'">'+esc(t('profile.avaMake'))+'</button>')+
+    (x?'<button class="btn block danger avadel" onclick="avaDelAsk(\''+x.id+'\')">'+esc(t('profile.avaDelOk'))+'</button>':''));
+  const im=document.querySelector('#scrim .avabig img'); if(!im)return;
+  /* it grows out of the tile that was tapped */
+  if(r&&im.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const b=im.getBoundingClientRect(), k=b.width?r.width/b.width:.4, o=b.width?Math.max(0,Math.min(100,(r.left+r.width/2-b.left)/b.width*100)):50;
+    im.style.transformOrigin=o.toFixed(0)+'% 30%';
+    im.animate([{transform:'scale('+k.toFixed(2)+')',opacity:.5},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
+  }
+  /* the small picture stands there until the large one is here */
+  const put=function(u){if(!u)return;const n=new Image();n.onload=function(){if(im.isConnected)im.src=u};n.src=u};
+  if(x)photoGet('avabig-'+x.id).then(put);else put('/img/ava-big/'+v+'.webp');
 }
 function avaUse(id){
-  const x=avaMine().find(function(y){return y.id===id}); if(!x)return;
+  const x=avaMineOf('my:'+id); if(!x)return;
   avaKeep(ST.profile.avatar);ST.profile.avatar=x.src;save();idSheet();renderBg();
   if(typeof avaPush==='function')avaPush();
 }
+function avaDelAsk(id){
+  const x=avaMineOf('my:'+id); if(!x)return;
+  sheet('<h3>'+esc(t('profile.avaDelQ'))+'</h3><p class="muted sm">'+esc(t(x.src===ST.profile.avatar?'profile.avaDelNow':'profile.avaDelTx'))+'</p>'+
+    '<div class="row avadelrow"><button class="btn grow" onclick="avaView(\'my:'+id+'\')">'+esc(t('profile.avaDelNo'))+'</button>'+
+    '<button class="btn danger grow" onclick="avaMineDrop(\''+id+'\')">'+esc(t('profile.avaDelOk'))+'</button></div>');
+}
 function avaMineDrop(id){
-  const x=avaMine().find(function(y){return y.id===id}); if(!x)return;
+  const x=avaMineOf('my:'+id); if(!x)return;
   const on=x.src===ST.profile.avatar;
-  confirmSheet(t('profile.avaDelQ'),t(on?'profile.avaDelNow':'profile.avaDelTx'),t('profile.avaDelOk'),function(){
-    dropRec('ava',id);
-    ST.profile.avaMine=(Array.isArray(ST.profile.avaMine)?ST.profile.avaMine:[]).filter(function(y){return y.id!==id});
-    if(on)ST.profile.avatar=null;
-    save();renderBg();avaTap();
-    if(on&&typeof avaPush==='function')avaPush();
-  });
+  dropRec('ava',id);
+  ST.profile.avaMine=(Array.isArray(ST.profile.avaMine)?ST.profile.avaMine:[]).filter(function(y){return y.id!==id});
+  if(on)ST.profile.avatar=null;
+  photoDel('avabig-'+id);
+  save();renderBg();avaTap();
+  if(on&&typeof avaPush==='function')avaPush();
 }
 async function avaChoose(k){
   if(!AVA_SET[k])return;
@@ -1201,8 +1230,11 @@ function avaLoad(file){
     const S=256, c=document.createElement('canvas'); c.width=c.height=S;
     const m=Math.min(img.naturalWidth,img.naturalHeight);
     c.getContext('2d').drawImage(img,(img.naturalWidth-m)/2,(img.naturalHeight-m)/2,m,m,0,0,S,S);
+    /* a larger copy for looking at it, on this phone only */
+    const L=Math.min(m,1024), big=document.createElement('canvas'); big.width=big.height=L;
+    big.getContext('2d').drawImage(img,(img.naturalWidth-m)/2,(img.naturalHeight-m)/2,m,m,0,0,L,L);
     URL.revokeObjectURL(url);
-    avaKeep(ST.profile.avatar);ST.profile.avatar=c.toDataURL('image/jpeg',.85);avaKeep(ST.profile.avatar);save(); renderBg();     // read after an await: the typing on the screen stays
+    avaKeep(ST.profile.avatar);ST.profile.avatar=c.toDataURL('image/jpeg',.85);avaKeep(ST.profile.avatar);photoPut('avabig-'+avaHash(ST.profile.avatar),big.toDataURL('image/jpeg',.86)).catch(function(){});save(); renderBg();     // read after an await: the typing on the screen stays
     if(typeof avaPush==='function')avaPush();      // friends see it too (data/avatars.js)
     toast(tr('Фото оновлено'),{kind:'ok'});
   };
