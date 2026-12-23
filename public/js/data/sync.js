@@ -989,6 +989,8 @@ const SYNC_FIELDS=['settings','water','profile',['food','goals'],'food','learn',
   ['settings','ibeep'],
   /* The blocks a person hid (ui/card-edit.js): each key one answer, off (false) included. */
   ['settings','cards'],
+  /* The hearts on the catalogue's recipes (domain/recipe-rules.js): each one answer, off (0) included. */
+  ['food','rfav'],
   /* The folders of the programmes: four flat maps, every value one answer of
      its own (domain/plan-folders.js). */
   ['plans','fname'],['plans','ford'],['plans','fshut'],['plans','in'],

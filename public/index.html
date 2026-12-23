@@ -854,7 +854,7 @@ button.bpslot{font:inherit;padding:0}
 .bprules{display:flex;flex-direction:column;gap:var(--sp-3);padding-bottom:var(--sp-4)}
 .bprule{display:flex;gap:var(--sp-3);align-items:center;font-size:var(--fs-sm);color:var(--fg-2)}
 .bprule svg{flex:0 0 auto;color:var(--fg)}
-.k-bar .k-btn:disabled:not([aria-busy="true"]){opacity:.4}
+:is(.k-bar,.rcp-shl) .k-btn:disabled:not([aria-busy="true"]){opacity:.4}
 .bfaidel,.bfaimore{width:var(--tap);height:var(--tap)}
 .bfaires{display:flex;flex-direction:column;gap:var(--sp-2)}
 .bfaires p{margin:0}
@@ -5725,6 +5725,73 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .cv-ch .cv-big{font-size:14px}.cv-t{width:100%;border-collapse:collapse;font-size:clamp(12px,3.7vw,14px);font-variant-numeric:tabular-nums}.cv-t th{font-size:12px;font-weight:500;color:var(--fg-2)}
 .cv-t th,.cv-t td{padding:10px 0 10px 4px;text-align:right;white-space:nowrap}.cv-t th{white-space:normal}.cv-t th:first-child,.cv-t td:first-child{text-align:left;padding-left:0}.cv-t tbody tr{background:linear-gradient(var(--line),var(--line)) 0 0/100% 1px no-repeat}
 .zn-offer{margin-bottom:var(--sp-2)}.zn-hist .iconbtn{width:44px;height:44px}.zn-row .k-sub,.zn-row .k-label{white-space:normal;overflow:visible;text-overflow:clip}.zn-row .k-value,.zn-row .k-val{white-space:nowrap;font-variant-numeric:tabular-nums}
+/* Food › Recipes (ui/screen-recipes.js): the pictures lead, the words stand under them on the card's own tile. */
+.rcp-fs{display:flex;gap:var(--sp-2)}
+.rcp-f{flex:1 1 0;min-width:0;min-height:var(--tap);display:flex;align-items:center;justify-content:space-between;gap:var(--sp-1);padding:0 10px 0 var(--sp-3);
+  border-radius:var(--r-sm);background:var(--tile);color:var(--fg);font-size:var(--fs-sm);font-weight:600;text-align:left;line-height:1.2}
+#rcp_fl{flex-grow:1.15}
+.rcp-f>span{min-width:0;overflow-wrap:anywhere}
+.rcp-f>svg{flex:none;color:var(--fg-3)}
+.rcp-f.rcp-fh{flex:0 0 var(--tap);justify-content:center;padding:0}
+.rcp-f.on,.rcp-f.on>svg{color:var(--acc)}
+.rcp-sh1{display:flex;align-items:baseline;gap:var(--sp-2);margin-bottom:var(--sp-3)}
+.rcp-sh1 .sectitle{margin:0}
+.rcp-n{color:var(--fg-3);font-size:var(--fs-md);font-weight:600}
+.hstrip.rcp-strip{gap:var(--sp-3);overflow-y:hidden;scroll-snap-type:x proximity;padding-block:0}
+.rcp-strip>.rcp-card{flex:0 0 66%;max-width:280px;scroll-snap-align:start}
+.rcp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:var(--sp-3)}
+.rcp-card{display:flex;flex-direction:column;min-width:0;padding:0;border-radius:var(--r);overflow:hidden;background:var(--tile);color:var(--fg);text-align:left}
+.rcp-img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:var(--tile-2)}
+.rcp-ct{flex:1;display:flex;flex-direction:column;gap:var(--sp-1);width:100%;padding:var(--sp-3) var(--sp-4) var(--sp-4)}
+.rcp-nm{font-size:var(--fs-md);font-weight:600;line-height:1.25;overflow-wrap:break-word;margin-bottom:auto}
+.rcp-pr{margin-top:var(--sp-1);font-size:var(--fs-lg);font-weight:700}
+.rcp-kt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px var(--sp-2);font-size:var(--fs-sm);color:var(--fg-2)}
+.rcp-ai{color:var(--fg-3)}
+.rcp-none{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-3)}
+.rcp-none p,.rcp-p{margin:0}
+.rcp-hero{display:flex;flex-direction:column;gap:var(--sp-2)}
+.rcp-hero .rcp-img{border-radius:var(--r)}
+.rcp-cr{margin:0;font-size:var(--fs-xs);color:var(--fg-3)}
+.rcp-top{display:flex;flex-direction:column;gap:var(--sp-2);margin-top:calc(-1*var(--sp-2))}
+.rcp-sub{margin:0;font-size:var(--fs-md);line-height:1.4;color:var(--fg-2)}
+.rcp-meta{display:flex;align-items:center;gap:6px;margin:var(--sp-1) 0 0;font-size:var(--fs-sm);font-weight:600;color:var(--fg)}
+.rcp-meta>svg{flex:none;color:var(--acc)}
+.rcp-card2{display:flex;flex-direction:column;gap:var(--sp-4);padding:var(--sp-4);border-radius:var(--r);background:var(--tile)}
+.rcp-por{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);min-height:var(--tap)}
+.rcp-por>span:first-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rcp-por b{font-size:var(--fs-lg);font-weight:600}
+.rcp-por small{font-size:var(--fs-sm);color:var(--fg-2)}
+.rcp-por .istep{height:var(--tap);border-radius:var(--r-sm)}
+.rcp-por .istep button{height:var(--tap)}
+.rcp-por .istep button:disabled{opacity:.3}
+.rcp-kcal{display:flex;align-items:baseline;gap:var(--sp-2);margin:0;color:var(--fg-2);font-size:var(--fs-lg)}
+.rcp-kcal b{font-size:44px;line-height:1;font-weight:700;letter-spacing:-.04em;color:var(--fg)}
+.rcp-bar{display:flex;gap:var(--sp-1);height:12px}
+.rcp-bar i{flex:1 1 0;min-width:4px;border-radius:4px;background:var(--mk)}
+.rcp-figs{display:flex}
+.rcp-fig{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0}
+.rcp-fig+.rcp-fig{padding-left:var(--sp-3);border-left:1px solid var(--line)}
+.rcp-fig b{font-size:var(--fs-xl);font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.rcp-fig span{font-size:var(--fs-sm);color:var(--fg-2);white-space:nowrap}
+.rcp-fig i{display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:3px;background:var(--mk)}
+/* The card and the ingredients stand clear of the near-black page, with dividers one can see. */
+.rcp-card2,.rcp-block{--tile:#26262C;--line:rgba(255,255,255,.16)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) :is(.rcp-card2,.rcp-block){--tile:#FFFFFF;--line:rgba(11,11,13,.13)}}
+:root[data-theme="light"] :is(.rcp-card2,.rcp-block){--tile:#FFFFFF;--line:rgba(11,11,13,.13)}
+.rcp-tags{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);min-height:var(--tap);padding:var(--sp-3) 0 0;border-top:1px solid var(--line);
+  color:var(--fg-2);font-size:var(--fs-sm);line-height:1.4;text-align:left}
+.rcp-block>.sectitle{margin-top:0}
+.rcp-ing .k-label,.rcp-wrap .k-label,.rcp-wrap .k-sub{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
+.rcp-g{flex:none;font-size:var(--fs-md);font-weight:600}
+.rcp-taste{margin:var(--sp-3) 0 0;font-size:var(--fs-sm);line-height:1.4;color:var(--fg-2)}
+.rcp-steps{list-style:none;counter-reset:rcp;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--sp-5)}
+.rcp-steps li{counter-increment:rcp;display:grid;grid-template-columns:28px minmax(0,1fr);font-size:var(--fs-md);line-height:1.5}
+.rcp-steps li::before{content:counter(rcp);font-size:var(--fs-xl);font-weight:700;line-height:1.05;color:var(--acc)}
+.rcp-heart[aria-pressed="true"]{color:var(--acc)!important}
+.k-bar>.k-btn.rcp-add{flex:1 1 auto}
+.rcp-shl .k-row{padding-inline:0}
+.rcp-h4{margin:var(--sp-2) 0 0;font-size:var(--fs-md);font-weight:600}
+.rcp-ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:var(--sp-2);font-size:var(--fs-sm);line-height:1.4;color:var(--fg-2)}
 /* the new design's own pieces (ui/screen-health.js, ui/screen-sport.js) */
 .endname{margin:var(--sp-1) 0 0;font-size:var(--fs-xl);line-height:1.15}
 .hero .endname + .tiny{margin-top:var(--sp-1)}
@@ -6702,6 +6769,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/rcv.js"></script>
 <script src="js/data/strings/ready.js"></script>
 <script src="js/data/strings/recap.js"></script>
+<script src="js/data/strings/recipes.js"></script>
 <script src="js/data/strings/sedit.js"></script>
 <script src="js/data/strings/set.js"></script>
 <script src="js/data/strings/share.js"></script>
@@ -6769,6 +6837,8 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/food-label.js"></script>
 <script src="js/domain/nutrients.js"></script>
 <script src="js/domain/food-basic.js"></script>
+<script src="js/data/recipes.js"></script>
+<script src="js/domain/recipe-rules.js"></script>
 <script src="js/domain/food-sources.js"></script>
 <script src="js/data/food-icons.js"></script>
 <script src="js/data/basic-art.js"></script>
@@ -6979,6 +7049,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-health.js"></script>
 <script src="js/ui/sport-hue.js"></script>
 <script src="js/ui/screen-sport.js"></script>
+<script src="js/ui/screen-recipes.js"></script>
 <script src="js/ui/screen-cal.js"></script>
 <script src="js/ui/screen-form.js"></script>
 <script src="js/ui/screen-zones.js"></script>

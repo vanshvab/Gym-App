@@ -286,9 +286,19 @@ function sheet(html){
   const c=SHEET&&$('#scrim .sheetc');
   const to=navSheetShown(html,c&&c.parentNode?c.parentNode.scrollTop:null);   // ui/nav.js: the scroll this sheet comes back to
   SHEET=html;
-  if(c&&c.parentNode){const sh=c.parentNode,y=sh.scrollTop,top0=sheetSizeFrom(sh);sheetFix(sh);sheetAtRest(sh.parentNode);c.innerHTML=tr(html);sheetPadAside(sh.parentNode);sh.scrollTop=to!=null?to:y;sheetSizeGlide(sh,top0);camGuard();return}
+  if(c&&c.parentNode){const sh=c.parentNode,y=sh.scrollTop,top0=sheetSizeFrom(sh),had=sheetFocusKey(c);sheetFix(sh);sheetAtRest(sh.parentNode);c.innerHTML=tr(html);sheetFocusBack(c,had);sheetPadAside(sh.parentNode);sh.scrollTop=to!=null?to:y;sheetSizeGlide(sh,top0);camGuard();return}
   renderSheet();
   if(to!=null){const sh=$('#scrim .sheet');if(sh)sh.scrollTop=to}
+}
+/* A button of the sheet that had the focus has it again once the sheet is drawn anew: a choice made with a reader or
+   a keyboard does not throw the person back to the top of the page. */
+function sheetFocusKey(c){
+  const a=document.activeElement;
+  return a&&a.tagName==='BUTTON'&&c.contains(a)?a.getAttribute('onclick'):null;
+}
+function sheetFocusBack(c,js){
+  const b=js&&Array.prototype.find.call(c.querySelectorAll('button[onclick]'),function(x){return x.getAttribute('onclick')===js});
+  if(b)b.focus({preventScroll:true});
 }
 /* An open sheet whose content changes height — a section stepping back to the
    sheet it belongs to, a row that opens — glides to its new size instead of
