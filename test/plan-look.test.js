@@ -93,12 +93,12 @@ const TILE={bulk:'muscle',cut:'lose',maintain:'recomp'};
         return{tpl:m.tpl,same:S.map(k).join('|')===W.map(k).join('|'),myo:T.length,wrong:T.filter(s=>exById(s.exId).t!=='isolation'||s.repLow<8).length}},was)};
     is(await run(false),{tpl:'ul4',same:true,myo:0,wrong:0});const y=await run(true);ok(y.myo>0,'no myo-reps at all');is([y.same,y.wrong],[true,0])});
 
-  await t('own plan of three days: all three are on it, the day buttons stand clear of the figure, priority muscles are one row',async()=>{
+  await t('own plan of three days: all three are on it, the day buttons stand clear of the head, which carries no figure, priority muscles are one row',async()=>{
     await a.evaluate(()=>{ST.planDraft=null;MB=null;NAV=[];go('lib');openBuilder({name:'Мій план',days:[0,1,2].map(i=>({name:'День '+(i+1),slots:[{exId:'s_bench_press',sets:3,repLow:5,repHigh:10}]})),kind:'custom'});window.scrollTo(0,0)});
-    const r=await a.evaluate(()=>{const b=s=>document.querySelector(s).getBoundingClientRect(),f=b('.lk-ed .lk-fig'),d=b('.lk-days'),c=b('.lk-ed');
-      return{days:document.querySelectorAll('.lk-day input[aria-label][value^="День"]').length,on:[...document.querySelectorAll('.lk-days [aria-pressed="true"]')].map(x=>x.textContent).join(),over:d.top<Math.min(f.bottom,c.bottom)&&d.left<f.right,below:d.top>=c.bottom,
+    const r=await a.evaluate(()=>{const b=s=>document.querySelector(s).getBoundingClientRect(),d=b('.lk-days'),c=b('.lk-ed');
+      return{days:document.querySelectorAll('.lk-day input[aria-label][value^="День"]').length,on:[...document.querySelectorAll('.lk-days [aria-pressed="true"]')].map(x=>x.textContent).join(),fig:document.querySelectorAll('.lk-ed .fs-fig,.lk-dh .fs-fig').length,numbers:[...document.querySelectorAll('.lk-no')].map(x=>x.textContent).join(),below:d.top>=c.bottom,
         prio:[...document.querySelectorAll('.lk-row')].filter(x=>/planPrio/.test(x.getAttribute('onclick'))).length}});
-    is(r,{days:3,on:'3',over:false,below:true,prio:1})});
+    is(r,{days:3,on:'3',fig:0,numbers:'1,2,3',below:true,prio:1})});
   await t('a plan half built is kept when Back is tapped and when the app is closed',async()=>{
     await a.fill('#mb_name','Руки вдома');await a.evaluate(()=>MB.days[2].slots.push({exId:'s_barbell_curl',sets:4,repLow:8,repHigh:12}));
     await a.click('.fs-back');await a.waitForTimeout(250);is(await A.top(),'lib');await A.reload();

@@ -166,7 +166,7 @@ function fsAsk(at){
     body=fsDayRows(adv,a.n&&a.n.strength,n=>obnT('start.n_'+fsProgOf(n)),n=>"fsAns('days',"+n+')');
   }else{
     title=t('start.qPlace');sub=t('start.qPlaceSub');
-    body='<div class="fs-list">'+FS_PLACES.map(p=>'<button type="button" class="fs-row" aria-pressed="'+(a.place===p[0])+'" onclick="fsAns(\'place\',\''+p[0]+'\')"><span class="fs-wic">'+(ICON[p[1]]?icon(p[1],22):exIconUse(p[1]))+'</span><span class="fs-rt"><span>'+esc(obnT('start.p_'+p[0]))+'</span><small>'+esc(STATION_PLACE.find(x=>x[0]===p[0])[LANGUAGE()==='en'?4:2])+'</small></span></button>').join('')+'</div>';
+    body='<div class="fs-list">'+FS_PLACES.map(p=>'<button type="button" class="fs-row" aria-pressed="'+(a.place===p[0])+'" onclick="fsAns(\'place\',\''+p[0]+'\')"><span class="fs-wic ic-gym">'+(ICON[p[1]]?icon(p[1],22):exIconUse(p[1]))+'</span><span class="fs-rt"><span>'+esc(obnT('start.p_'+p[0]))+'</span><small>'+esc(STATION_PLACE.find(x=>x[0]===p[0])[LANGUAGE()==='en'?4:2])+'</small></span></button>').join('')+'</div>';
   }
   return'<div class="obn fs fs-q">'+fsBar(at)+'<h1 class="fs-h1">'+esc(title)+'</h1><p class="fs-sub">'+esc(sub)+'</p>'+body+
     '<div class="fs-foot"><button type="button" class="k-btn ghost" onclick="fsAsked(\''+at+'\',true)">'+esc(t('start.skip'))+'</button></div></div>';

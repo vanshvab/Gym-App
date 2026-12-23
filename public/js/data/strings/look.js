@@ -1,9 +1,9 @@
 /* OVERHUMAN — strings: the plan screens in the first run's look (ui/screen-plan-look.js). English first, Ukrainian beside it. */
 strings('look',{
   imT:   ['Bring your program','Перенести програму'], imS:['You check what was read before it is saved.','Прочитане перевіриш перед збереженням.'],
-  imH:   ['Photo, file or text','Фото, файл чи текст'], imP:['Days, exercises, sets and reps','Дні, вправи, сети й повтори'],
+  imH:   ['Photo, file or text','Фото, файл чи текст'], imP:['Reads days, exercises, sets and reps','Розпізнаю дні, вправи, сети й повтори'],
   pick:  ['Choose files','Обрати файли'], paste:['Text or a Hevy API key','Текст чи ключ API Hevy'], pasteGo:['Paste','Вставити'],
-  imF:   ['Screenshot, PDF, Excel, CSV','Скриншот, PDF, Excel, CSV'],
+  imShot:['Screenshot','Скриншот'],
   goT:   ['Eating goal','Ціль харчування'], goNo:['Not chosen yet','Ще не обрано'], goQ:['What are we doing with the weight?','Що робимо з вагою?'],
   go_bulk:['Eat above expenditure, grow','Їсти понад витрати, рости'], go_cut:['Eat below expenditure, lose fat','Їсти менше за витрати, худнути'], go_maintain:['Hold the weight where it is','Тримати вагу на місці'],
   goS:   ['The daily targets follow this goal. The calories themselves are set in Strategy.','Цілі на день рахуються під цю ціль. Самі калорії задаються у «Стратегії».'],
@@ -11,7 +11,7 @@ strings('look',{
   unfin: ['Unfinished · {d} · {e}','Незавершений · {d} · {e}'],
   bak:   ['Restore a backup','Відновити резервну копію'], bakS:['A file saved from this app','Файл, збережений із застосунку'],
   hiT:   ['Workout history','Історія тренувань'], hiS:['Records and weights to use from day one.','Рекорди й підказки ваги з першого дня.'],
-  hiH:   ['Your files','Твої файли'], hiP:['Workouts, weight, measurements, food','Тренування, вага, заміри, їжа'],
+  hiH:   ['Your files','Твої файли'], hiK1:['Workouts','Тренування'], hiK2:['Weight','Вага'], hiK3:['Measurements','Заміри'], hiK4:['Food','Їжа'],
   hiW:   ['Where is the file?','Де взяти файл?'],
   a_hevy:['In Settings, Export Data','У Settings, Export Data'], a_garmin:['Zip archive from garmin.com','Архів zip із garmin.com'], a_mf:['In More, Data Management','У More, Data Management'],
   a_oth: ['Another app','Інший застосунок'], a_othS:['Strava, a watch, a spreadsheet','Strava, годинник, таблиця'],
