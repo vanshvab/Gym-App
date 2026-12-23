@@ -90,9 +90,9 @@ const SEED="ST.food.goals="+JSON.stringify(W.goals)+";ST.food.log=[];"+
     /* Ivan, 23 Dec, a screenshot of the diary: the hours' rail ended 12 px over this card. A section's gap is 32 px (--sp-8). */
     for(const view of ['hours','meals'])await t(lang+': the diary ('+view+') does not stand glued to the week card',async()=>{
       await P.screen("TAB='food';NAV=[];FDAY=null;ST.food.view='"+view+"'",'#fd_week .wrbig');
-      const gap=await pg.evaluate(()=>{const a=document.querySelector(ST.food.view==='meals'?'#meals':'.tl'), box=a.parentElement;
-        const last=Math.max(...[...box.children].map(e=>e.getBoundingClientRect().bottom));
-        return Math.round(document.querySelector('#fd_week').getBoundingClientRect().top-last)});
+      const gap=await pg.evaluate(()=>{const w=document.querySelector('#fd_week'), a=w.previousElementSibling, d=document.querySelector(ST.food.view==='meals'?'#meals':'.tl');
+        if(!d||!(d===a||d.contains(a)||a.contains(d)||(d.compareDocumentPosition(a)&4)))return'the diary is not over the card';
+        return Math.round(w.getBoundingClientRect().top-a.getBoundingClientRect().bottom)});
       eq(gap,32,'px over the week card');
     });
     await t(lang+': no page errors',async()=>{eq(P.errors,[])});

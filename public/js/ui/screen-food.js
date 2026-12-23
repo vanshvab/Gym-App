@@ -460,10 +460,10 @@ function weekReportCard(){
   const head=function(pill){return'<div class="wrhead"><b class="sm">'+esc(t('food.wrTitle',{range:rng}))+'</b>'+(pill||'')+'</div>'};
   const counted=esc(t('food.wrCounted',{n:w.n}))+
     (w.excluded.length?' · '+esc(w.excluded.map(function(x){return t('food.wrLeft',{day:fdWeekday(x.d),why:t(x.why==='gaps'?'food.wrWhyGaps':'food.wrWhyPartial')})}).join(', ')):'');
-  if(w.n<2)return'<div class="card fdweek wrcard" id="fd_week" style="margin-top:12px">'+head('')+
+  if(w.n<2)return'<div class="card fdweek wrcard" id="fd_week" style="margin-top:var(--sp-8)">'+head('')+
     '<p class="wrfoot">'+counted+'</p><p class="tiny muted" style="margin:0">'+esc(t('food.wrFew'))+'</p></div>';
   const k=w.kcal, st=k.ok?'in':k.diff>0?'over':'under';
-  let h='<div class="card fdweek wrcard" id="fd_week" style="margin-top:12px">'+
+  let h='<div class="card fdweek wrcard" id="fd_week" style="margin-top:var(--sp-8)">'+
     head('<span class="wrpill '+st+'">'+esc(t(st==='in'?'food.wrIn':st==='over'?'food.wrOver':'food.wrUnder'))+'</span>')+
     '<div class="wrbig num">'+esc(fdSign(k.diff))+'<small> '+esc(t('food.wrKcal'))+'</small></div>'+
     '<div class="wrsub">'+esc(t('food.wrVerdictSub',{band:fdNum(k.band),n:w.inDay.length,of:of,pct:fmtNum((w.mode==='pro'?FOOD_PRO_EXACT:FOOD_BAND.kcal[0])*100)}))+'</div>'+
@@ -1239,7 +1239,7 @@ function setFoodView(v){ST.food.view=v==='meals'?'meals':'hours';save();render()
 function dayItems(d){
   const tot=dayTotals(d), view=foodView(), f=hourBlocks(d);
   litDraw(d,f);
-  let h='<div class="fddiary"><div class="spread dvhead"><div class="sectitle">'+esc(t('food.diary'))+'</div>'+
+  let h='<div class="spread dvhead"><div class="sectitle">'+esc(t('food.diary'))+'</div>'+
     '<span class="num">'+esc(t('food.kcalN',{n:tot.kcal}))+'</span></div>';
   const sw='<div class="seg fdview" role="group" aria-label="'+esc(t('food.viewLabel'))+'">'+
       '<button type="button" aria-pressed="'+(view==='hours')+'" onclick="setFoodView(\'hours\')">'+esc(t('food.viewHours'))+'</button>'+
@@ -1292,7 +1292,7 @@ function dayItems(d){
     esc(t('food.gaps',{list:gaps.map(function(g){
       return t('food.gap',{from:hourLabel(Math.floor(g.from/60)),to:hourLabel(Math.floor(g.to/60)),n:fnum(g.hours,1)});
     }).join(', ')}))+'</p>';
-  return h+'</div>';
+  return h;
 }
 
 /* ---------- the dashboard ----------
