@@ -57,15 +57,17 @@ const CASES=[
 
   /* Through the running app: what is typed in the field, what Open Food Facts is asked. */
   const {boot}=require('./probe.js');
-  let P;
-  try{P=await boot({lang:'en',seed:'lifter'})}catch(e){console.log('boot failed: '+e.message);P=null}
-  if(!P){fail++;console.log('FAIL the app did not boot');console.log('\n'+pass+' passed, '+fail+' failed');process.exitCode=1;return}
-  const pg=P.page;
   const asked=[];
   const hits=Object.values(OFF).slice(0,5);
-  await pg.route(/openfoodfacts\.org/,r=>{const u=r.request().url();asked.push(u);
-    r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(/search\.openfoodfacts/.test(u)?{hits,count:hits.length,page:1}:{products:hits,count:hits.length})})});
-  await pg.route(/food\/usda/,r=>r.fulfill({status:200,contentType:'application/json',body:'{"foods":[]}'}));
+  const wire=async pg=>{
+    await pg.route(/openfoodfacts\.org/,r=>{const u=r.request().url();asked.push(u);
+      r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(/search\.openfoodfacts/.test(u)?{hits,count:hits.length,page:1}:{products:hits,count:hits.length})})});
+    await pg.route(/food\/usda/,r=>r.fulfill({status:200,contentType:'application/json',body:'{"foods":[]}'}));
+  };
+  let P;
+  try{P=await boot({lang:'en',seed:'lifter',wire})}catch(e){console.log('boot failed: '+e.message);P=null}
+  if(!P){fail++;console.log('FAIL the app did not boot');console.log('\n'+pass+' passed, '+fail+' failed');process.exitCode=1;return}
+  const pg=P.page;
   async function shopAsked(q){
     await pg.evaluate(()=>{NAV=[];setTab('food');openSearch('food')});await pg.waitForTimeout(200);
     asked.length=0;

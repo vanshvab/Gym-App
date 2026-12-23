@@ -51,9 +51,8 @@ async function run(lang){
   await W.call('POST','comments',{workout_id:'wb',body:'billig proteinpulver'},bjorn);
   await W.call('POST','messages',{to:'anna',body:'kjøp proteinet mitt'},bjorn);
 
-  const A=await boot({lang,seed:'none',state:SIGNIN(anna)});
+  const A=await boot({wire:pg=>wire(pg,W),lang,seed:'none',state:SIGNIN(anna)});
   if(!A)return null;
-  await wire(A.page,W);
   const o={};
   const reportOffered=async()=>{
     const s=await A.page.waitForSelector('#scrim .safreport',{timeout:5000}).then(()=>true).catch(()=>false);
@@ -107,8 +106,7 @@ async function run(lang){
   await A.close();
 
   /* the owner: warn, suspend, ban besides remove and dismiss; suspends Bjorn */
-  const B=await boot({lang,seed:'none',state:SIGNIN(owner)});
-  await wire(B.page,W);
+  const B=await boot({wire:pg=>wire(pg,W),lang,seed:'none',state:SIGNIN(owner)});
   await B.screen("TAB='me';NAV=[{screen:'crew',params:{}}];CREWDATA={};CREWBUSY={};crewSet('friends')",'.crewseg');
   await B.page.waitForSelector('.safreports',{timeout:8000});
   await B.page.click('.safreports');
@@ -125,8 +123,7 @@ async function run(lang){
   await B.close();
 
   /* Bjorn opens the crew: the decision, with its reasons */
-  const C=await boot({lang,seed:'none',state:SIGNIN(bjorn)});
-  await wire(C.page,W);
+  const C=await boot({wire:pg=>wire(pg,W),lang,seed:'none',state:SIGNIN(bjorn)});
   await C.screen("TAB='me';NAV=[{screen:'crew',params:{}}];CREWDATA={};CREWBUSY={};crewSet('chats')",'.crewseg');
   o.noticeShown=await C.page.waitForSelector('#scrim .safnotice',{timeout:8000}).then(()=>true).catch(()=>false);
   o.notice=o.noticeShown?await C.page.evaluate(()=>document.querySelector('#scrim .sheetc').innerText):'';
@@ -153,9 +150,8 @@ async function slideIn(lang){
   await W.call('POST','friends/request',{handle:'bjorn'},anna);
   await W.call('POST','friends/respond',{handle:'anna',accept:true},bjorn);
   await W.call('POST','messages',{to:'anna',body:'kjøp proteinet mitt'},bjorn);
-  const A=await boot({lang,seed:'none',state:SIGNIN(anna)});
+  const A=await boot({wire:pg=>wire(pg,W),lang,seed:'none',state:SIGNIN(anna)});
   if(!A)return null;
-  await wire(A.page,W);
   const o={};
   await A.page.evaluate("openChat('bjorn')");
   await A.page.waitForFunction(()=>CHAT&&CHAT.data&&CHAT.data.messages,null,{timeout:8000});

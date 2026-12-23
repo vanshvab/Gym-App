@@ -95,10 +95,9 @@ for(const lang of ['en','uk']){
   const L=lang+': ';
   const W=await H.boot({net,env:KEYS});
   const u=W.user('ivan','Ivan');
-  const p=await boot({lang,seed:'lifter',state:SIGNIN(u)});
+  const p=await boot({wire:pg=>wire(pg,W),lang,seed:'lifter',state:SIGNIN(u)});
   if(!p){console.log('SKIP: playwright is not installed here');process.exit(1)}
   try{
-    await wire(p.page,W);
     CALLS=[]; DOWN=false;
     const a=await put(p,guide(21));
     t(L+'64 pages of tables: read with no call to the model, nothing refused as too long',()=>{ok(!a.bad,'failed: '+a.bad);is(CALLS.length,0)});
