@@ -1,23 +1,31 @@
 /* OVERHUMAN — Bring a friend: the personal link as a code to scan, Share and a small Copy.
 
-   Ivan, 22 Dec: of three pictures variant Б, «двоє» — two people over the code; one button, «Поділитися», and a
-   small one to copy. Was a sheet; it is a page of its own now, so Back returns where it was opened.
+   Ivan, 23 Dec: raccoons carrying a fridge under «Разом легше», the code, and what a friend brings; one button,
+   «Поділитися», and a small one to copy. Was a sheet; it is a page of its own now, so Back returns where it was opened.
    The code is drawn here, on the phone, by the vendored qrcode-generator (MIT): the link leaves the device only
    when the person sends it. What is promised for it stands behind INVITE_REWARD (data/partner-terms.js), off:
    there is no Pro to give yet. Nothing is said of who came through the link either, for the server does not
    answer that; whoever says yes is among Friends. */
 const BR_QR='js/vendor/qrcode-generator-2.0.4.js';
+/* Ten posters: each opening of the page shows the next one, so a friend shown the code twice sees another animal. */
+const BR_POSTERS=[['raccoons',748,560],['penguins',760,390],['cat',568,560],['kangaroo',470,560],['tortoise',638,560],['hamster',472,560],['bear',254,560],['elephant',448,560],['geese',760,450],['octopus',457,560]];
 let CLINV=null;                          // {token, fail, plain} while the page is open
-function bringOpen(){CLINV=null;go('bring')}
+function brPoster(){return BR_POSTERS[viewOf('bringpic',0)%BR_POSTERS.length]}
+function bringOpen(){CLINV=null;viewSet('bringpic',(viewOf('bringpic',-1)+1)%BR_POSTERS.length);go('bring')}
 function brLoad(){
   if(CLINV)return;
   const mine=CLINV={token:null,fail:false,plain:false};
   setTimeout(async function(){
-    const tok=await clInvToken();
     try{await loadScript(BR_QR,'qrcode')}catch(e){}
-    if(CLINV!==mine)return;
-    mine.token=tok; mine.fail=!tok;
-    const top=NAV[NAV.length-1]; if(top&&top.screen==='bring')renderBg();
+    const put=function(tok,done){
+      if(CLINV!==mine||(tok===mine.token&&!done))return;
+      mine.token=tok; mine.fail=done&&!tok;
+      const top=NAV[NAV.length-1]; if(top&&top.screen==='bring')renderBg();
+    };
+    const kept=clInvKept();              // the code this phone holds is shown at once; the server's word follows
+    if(kept)put(kept,false);
+    const tok=await clInvToken();
+    if(tok!==mine.token||!tok)put(tok,true);
   },0);
 }
 function brAgain(){CLINV=null;render()}
@@ -26,10 +34,10 @@ function viewBring(){
   const tok=CLINV.token, url=tok?clInvUrl(tok):'', qr=tok?brQrSvg(url):'';
   const box=CLINV.fail?'<div class="empty"><b>'+esc(t('bring.fail'))+'</b><p class="sm">'+esc(t('bring.offline'))+'</p>'+uiBtn(t('bring.again'),'brAgain()')+'</div>':
     !tok?uiWait(t('crewlook.loading')):qr||'<p class="cl-link">'+esc(url)+'</p>';
-  const duo=['dark','light'].map(function(th){return'<img class="'+(th==='dark'?'pic-dk':'pic-lt')+'" src="img/bring/duo-'+th+'.webp" alt="" loading="lazy">'}).join('');
+  const pic=brPoster();
   const say=INVITE_REWARD?['bring.reward','bring.rewardSub']:['bring.scan','bring.scanSub'];
   return'<div class="cl-root">'+uiScreen({title:t('bring.title'),body:uiStack(
-    '<div class="br-card"><div class="br-duo" aria-hidden="true">'+duo+'</div><div class="br-qrbox">'+box+'</div>'+
+    '<div class="br-card"><h3 class="br-head">'+esc(t('bring.h.'+pic[0]))+'</h3><img class="br-pic" src="img/bring/'+pic[0]+'.webp" width="'+pic[1]+'" height="'+pic[2]+'" alt=""><div class="br-qrbox">'+box+'</div>'+
       '<div class="br-say"><b>'+esc(t(say[0]))+'</b><span>'+esc(t(say[1]))+'</span></div></div>',
     tok?'<div class="br-acts">'+uiBtn(t('crewlook.shareBtn'),'clInviteShare()','primary')+
       '<button type="button" class="k-btn br-copy" aria-label="'+esc(t('crewlook.copy'))+'" onclick="clInviteCopy()">'+icon('copy',20)+'</button></div>':'',
@@ -77,7 +85,7 @@ function clInviteRevokeAsk(){
 async function clInviteRevoke(el){
   try{
     const r=await uiBusy(el,function(){return api('invite/link',{method:'POST',body:{revoke:true}})});
-    CLINVTOK=r.token; if(CLINV)CLINV.token=r.token;
+    clInvKeep(r.token); if(CLINV)CLINV.token=r.token;
     toast(t('crewlook.newLinkDone'),{kind:'ok'});
   }catch(e){toast(t('crew.err.other'),{kind:'warn'})}
   closeSheet(); renderBg();

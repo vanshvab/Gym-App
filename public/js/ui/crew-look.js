@@ -668,12 +668,20 @@ let CLINVWANT=false;
 function clInvPrefetch(){
   if(CLINVTOK||CLINVWANT||!signedIn())return;
   CLINVWANT=true;
-  api('invite/link').then(function(r){CLINVTOK=r.token},function(){}).then(function(){CLINVWANT=false});
+  api('invite/link').then(function(r){clInvKeep(r.token)},function(){}).then(function(){CLINVWANT=false});
 }
 async function clInvToken(){
   if(CLINVTOK)return CLINVTOK;
-  try{CLINVTOK=(await api('invite/link')).token}catch(e){CLINVTOK=null}
+  try{clInvKeep((await api('invite/link')).token)}catch(e){return clInvKept()}
   return CLINVTOK;
+}
+/* The person's own link stays on this phone (Ivan, 23 Dec), so the code opens without a connection. It is kept beside the
+   session, never synced, and under whose it is: another account signed into here never shows it. */
+function clInvWho(){const u=CL().user||{};return String(u.id!=null?u.id:u.handle||'')}
+function clInvKept(){const k=CL().inv;return k&&k.tok&&k.who&&k.who===clInvWho()?k.tok:null}
+function clInvKeep(tok){
+  CLINVTOK=tok; const who=clInvWho(), k=CL().inv;
+  if(tok&&who&&!(k&&k.tok===tok&&k.who===who)){CL().inv={who:who,tok:tok};save()}
 }
 const clInvUrl=function(tok){return location.origin+'/?inv='+tok};
 

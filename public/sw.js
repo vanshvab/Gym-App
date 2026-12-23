@@ -174,7 +174,7 @@ const SHELL = [
 /* Loaded by code rather than by a <script> tag, so not in index.html's
    list: the barcode reader's worker and its engine. Scanning a barcode needs
    no network (the lookup asks this phone first), so they are kept offline. */
-const LAZY = ['./js/scan-worker.js', './js/vendor/zxing-wasm-3.1.8/zxing-reader.js', './js/vendor/zxing-wasm-3.1.8/zxing_reader.wasm'];
+const LAZY = ['./js/vendor/qrcode-generator-2.0.4.js', './js/scan-worker.js', './js/vendor/zxing-wasm-3.1.8/zxing-reader.js', './js/vendor/zxing-wasm-3.1.8/zxing_reader.wasm'];
 const STATIC = SHELL.filter(u => !u.startsWith('./js/')).concat(LAZY);
 const scriptsOf = html => (String(html).match(/<script src="[^"]+"/g) || [])
   .map(m => /"([^"]+)"/.exec(m)[1]).filter(u => !/^(?:[a-z]+:)?\/\//i.test(u)).map(u => './' + u.replace(/^\.?\//, ''));

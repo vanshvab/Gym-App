@@ -61,11 +61,36 @@ async function read(pg,png){
   }
   await t('no server: the page says so, and trying again brings the code',async function(){
     down=true; const P=await open(390,844), pg=P.page;
-    await pg.evaluate(function(){CLINVTOK=null;bringOpen()});
+    await pg.evaluate(function(){CLINVTOK=null;CL().inv=null;bringOpen()});
     await pg.waitForSelector('[onclick="brAgain()"]',{timeout:8000});
     is(await pg.evaluate(function(){return document.querySelectorAll('.br-qr,.br-acts').length}),0);
     down=false; await pg.click('[onclick="brAgain()"]'); await pg.waitForSelector('.br-qr',{timeout:8000});
     await P.close();
+  });
+  await t('no connection: the code I once got opens from the phone after a reload, and never under another account',async function(){
+    down=false; const P=await open(390,844), pg=P.page;
+    await pg.evaluate(function(){bringOpen()}); await pg.waitForSelector('.br-qr',{timeout:8000});
+    down=true; await pg.reload(); await pg.waitForFunction(function(){return typeof bringOpen==='function'&&!!ST.cloud});
+    await pg.evaluate(function(){NAV=[];TAB='me';bringOpen()}); await pg.waitForSelector('.br-qr',{timeout:8000}); await pg.waitForTimeout(500);
+    is(await read(pg,await pg.screenshot()),new URL(pg.url()).origin+'/?inv='+TOK);
+    await pg.evaluate(function(){CLINVTOK=null;CL().user={handle:'other',name:'Other'};NAV=[];bringOpen()});
+    await pg.waitForSelector('[onclick="brAgain()"]',{timeout:8000});
+    is(await pg.evaluate(function(){return document.querySelectorAll('.br-qr').length}),0);
+    down=false; await P.close();
+  });
+  await t('ten openings show ten pictures, each with its headline, and the code stands still',async function(){
+    for(const [w,h] of [[375,667],[390,844]]){
+      const P=await open(w,h), pg=P.page, seen=[];
+      for(let i=0;i<11;i++){
+        await pg.evaluate(function(){NAV=[];TAB='me';bringOpen()}); await pg.waitForSelector('.br-qr',{timeout:8000});
+        seen.push(await pg.evaluate(async function(){const im=document.querySelector('.br-pic');await im.decode();
+          const q=document.querySelector('.br-qr').getBoundingClientRect(), hd=document.querySelector('.br-head');
+          return{src:im.getAttribute('src'),head:hd.textContent,top:Math.round(q.top+scrollY),over:hd.scrollWidth>hd.clientWidth}}));
+      }
+      is(new Set(seen.slice(0,10).map(function(s){return s.src})).size,10); is(new Set(seen.slice(0,10).map(function(s){return s.head})).size,10);
+      is(seen[10].src,seen[0].src); is(new Set(seen.map(function(s){return s.top})).size,1,'the code moves'); ok(!seen.some(function(s){return s.over}));
+      await P.close();
+    }
   });
   await t('switched on: every partner page opens from More, holds its pictures and nothing runs past the edge',async function(){
     on=true; const P=await open(375,667), pg=P.page;
