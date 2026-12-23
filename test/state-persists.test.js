@@ -212,7 +212,7 @@ const CONTROLS=[
    read:"({r:viewOf('act.range',''),gr:actRange()})",
    also:x=>is(x,{r:'y',gr:'y'},'the card came back on another period')},
   {name:'the summary by sport in Statistics: a year, and the gym chosen',
-   do:"viewSet('stats.scope','gym');NAV=[];TAB='prog';render();document.querySelectorAll('.act .k-seg button')[1].click();[].find.call(document.querySelectorAll('.acsrow'),b=>/setActSport\\('gym'/.test(b.getAttribute('onclick'))).click()",
+   do:"viewSet('stats.scope','all');NAV=[];TAB='prog';render();document.querySelectorAll('.act .k-seg button')[1].click();[].find.call(document.querySelectorAll('.acsrow'),b=>/setActSport\\('gym'/.test(b.getAttribute('onclick'))).click();viewSet('stats.scope','gym')",
    read:"({r:viewOf('act.sum',''),k:viewOf('act.sport',''),gr:actSumRange(),gk:actPick()})",
    also:x=>is(x,{r:'y',k:'gym',gr:'y',gk:'gym'},'the card came back on another period or sport')},
 
