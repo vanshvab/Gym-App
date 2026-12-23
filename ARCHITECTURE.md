@@ -299,6 +299,7 @@ public/
 | `worker/push.js` | Web Push (VAPID), нагадування, таймер відпочинку (Durable Object `RestTimer`) |
 | `worker/mcp.js` | Конектор Claude: MCP-сервер `/mcp` (лише читання знімка стану), власний OAuth (метадані RFC 9728/8414, реєстрація клієнта RFC 7591, PKCE S256, ротація refresh-токенів), згода в застосунку через `/?claude=` — див. `docs/CLAUDE-CONNECTOR.md` |
 | `worker/garmin.js` | Garmin Connect: Starter Access (OAuth2 PKCE, зашифровані токени, стеля активних підключень, черга, вебхуки, нормалізація, cron) і Personal API лише для власника — див. `docs/GARMIN.md` |
+| `worker/links.js` | Wahoo, Polar, Hammerhead: OAuth2, зашифровані токени, підписані вебхуки, черга ідентифікаторів тренувань; файл .FIT проходить крізь сервер і не зберігається. Вимкнено, доки немає ключів — див. `docs/links.md` |
 | `worker/research.js` | Анонімні зведення без сесії, показ лише від K учасників |
 | `worker/lib/crypto.js` | SHA-256, випадкові значення, шестизначні коди, порівняння за сталий час, base64url — одна копія для всіх модулів |
 | `worker/lib/http.js` | Відповіді JSON (`no-store` на кожній) і відмова кодом `fail('area.reason')` |

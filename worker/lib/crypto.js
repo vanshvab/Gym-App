@@ -16,6 +16,12 @@ export async function sha256Hex(s) { return hex(await sha256Raw(s)); }
 /* SHA-256 of raw bytes (a photo), as lowercase hex. */
 export async function sha256BytesHex(b) { return hex(new Uint8Array(await crypto.subtle.digest('SHA-256', b))); }
 
+/* HMAC-SHA256 of a text under a secret, as bytes (a webhook's signature). */
+export async function hmacSha256(secret, text) {
+  const k = await crypto.subtle.importKey('raw', enc.encode(String(secret)), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode(String(text))));
+}
+
 /* `bytes` random bytes as hex (2 characters a byte). */
 export function randomHex(bytes) { const a = new Uint8Array(bytes); crypto.getRandomValues(a); return hex(a); }
 
