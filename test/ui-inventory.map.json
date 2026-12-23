@@ -8408,6 +8408,370 @@
   "block": "viewFood",
   "view": "як є"
  },
+ "nd-food-recipes|button|Level and content: All levels": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "новий"
+ },
+ "nd-food-recipes|button|Meal: All meals": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "новий"
+ },
+ "nd-food-recipes|button|Only my favourites": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "новий"
+ },
+ "nd-food-recipes|list|rows: recipe": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "новий"
+ },
+ "nd-recipe-two|button|Add to diary": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "новий"
+ },
+ "nd-recipe-two|button|Back": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "новий"
+ },
+ "nd-recipe-two|button|Favourite": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "новий"
+ },
+ "nd-recipe-two|button|High protein · High fibre": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "новий"
+ },
+ "nd-recipe-two|button|One portion less": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "новий"
+ },
+ "nd-recipe-two|button|One portion more": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "новий"
+ },
+ "nd-recipes-meal|button|Level and content: Balanced": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "новий"
+ },
+ "nd-recipes-meal|button|Meal: Dinner": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "новий"
+ },
+ "nd-recipes-meal|button|New recipe": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "новий"
+ },
+ "nd-recipes-meal|button|Only my favourites": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "новий"
+ },
+ "nd-recipes-meal|list|rows: recipe": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "новий"
+ },
+ "nd-recipes-meal|tab|Diary": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "новий"
+ },
+ "nd-recipes-meal|tab|Recipes": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "новий"
+ },
+ "nd-recipes-meal|tab|Strategy": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "новий"
+ },
+ "nd-recipes-none|button|Level and content: All levels": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "новий"
+ },
+ "nd-recipes-none|button|Meal: All meals": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "новий"
+ },
+ "nd-recipes-none|button|New recipe": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "новий"
+ },
+ "nd-recipes-none|button|Only my favourites": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "новий"
+ },
+ "nd-recipes-none|button|Show all recipes": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "новий"
+ },
+ "nd-recipes-none|tab|Diary": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "новий"
+ },
+ "nd-recipes-none|tab|Recipes": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "новий"
+ },
+ "nd-recipes-none|tab|Strategy": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "новий"
+ },
+ "nd-recipe|button|Add to diary": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "новий"
+ },
+ "nd-recipe|button|Back": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "новий"
+ },
+ "nd-recipe|button|Favourite": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "новий"
+ },
+ "nd-recipe|button|High protein · No added sugar": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "новий"
+ },
+ "nd-recipe|button|One portion less": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "новий"
+ },
+ "nd-recipe|button|One portion more": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "rcp",
+  "view": "новий"
+ },
+ "sheet:recipe labels|button|Close": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "rcp",
+  "block": "recipe labels",
+  "view": "новий"
+ },
+ "sheet:recipe level|button|All levels": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "recipe level",
+  "view": "новий"
+ },
+ "sheet:recipe level|button|Balanced": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "recipe level",
+  "view": "новий"
+ },
+ "sheet:recipe level|button|Close": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "recipe level",
+  "view": "новий"
+ },
+ "sheet:recipe level|button|Flexible": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "recipe level",
+  "view": "новий"
+ },
+ "sheet:recipe level|button|High fibre": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "recipe level",
+  "view": "новий"
+ },
+ "sheet:recipe level|button|High protein": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "recipe level",
+  "view": "новий"
+ },
+ "sheet:recipe level|button|Low carb": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "recipe level",
+  "view": "новий"
+ },
+ "sheet:recipe level|button|Low fat": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "recipe level",
+  "view": "новий"
+ },
+ "sheet:recipe level|button|No added sugar": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "recipe level",
+  "view": "новий"
+ },
+ "sheet:recipe level|button|Show # recipes": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "recipe level",
+  "view": "новий"
+ },
+ "sheet:recipe level|button|Strict": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "recipe level",
+  "view": "новий"
+ },
+ "sheet:recipe meal|button|Afternoon snack": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "recipe meal",
+  "view": "новий"
+ },
+ "sheet:recipe meal|button|All meals": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "recipe meal",
+  "view": "новий"
+ },
+ "sheet:recipe meal|button|Breakfast": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "recipe meal",
+  "view": "новий"
+ },
+ "sheet:recipe meal|button|Close": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "recipe meal",
+  "view": "новий"
+ },
+ "sheet:recipe meal|button|Dinner": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "recipe meal",
+  "view": "новий"
+ },
+ "sheet:recipe meal|button|Lunch": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "recipe meal",
+  "view": "новий"
+ },
+ "sheet:recipe meal|button|Morning snack": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "recipe meal",
+  "view": "новий"
+ },
+ "sheet:recipe meal|button|Sweets": {
+  "tab": "food",
+  "mode": "recipes",
+  "screen": "viewFood",
+  "block": "recipe meal",
+  "view": "новий"
+ },
  "nd-food-strategy|button|#/#": {
   "tab": "food",
   "mode": "strategy",
