@@ -26,7 +26,13 @@ run_worker_first = ["/api/*", "/login", "/login/*", "/mcp", "/oauth/*", "/.well-
 [[d1_databases]]
 binding = "DB"
 database_name = "overhuman"
-database_id = "3062fcac-8301-4d62-8832-b83cd15e5d53"
+database_id = "58a4bc1c-8fc5-4733-b943-773e3ad718f8"
+
+# The maps of Routes: one R2 bucket with what scripts/maps/ makes, open data, the same for everyone. ONLY here, not under
+# [env.legacy]: that account has no R2, and a binding to a bucket that is not there stops its deploy (the live site's).
+[[r2_buckets]]
+binding = "MAPS"
+bucket_name = "overhuman-maps"
 
 # The maps of Routes: one R2 bucket with what scripts/maps/ makes, open data, the same for everyone. ONLY here, not under
 # [env.legacy]: that account has no R2, and a binding to a bucket that is not there stops its deploy (the live site's).
