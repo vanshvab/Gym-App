@@ -105,6 +105,8 @@ sport       public/js/ui/screen-sport.js
 sport       public/js/ui/screen-cal.js
 sport       public/js/ui/screen-form.js
 sport       public/js/ui/screen-zones.js
+sport       public/js/ui/screen-curve.js
+sport       public/js/ui/screen-act.js
 sport       public/js/ui/screen-activities.js
 sport       public/js/ui/volchart.js
 sport       public/js/ui/sport-hue.js

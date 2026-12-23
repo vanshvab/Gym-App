@@ -21,11 +21,11 @@ const ok=(c,m)=>{if(!c)throw new Error(m)};
       await P.page.setViewportSize({width:w,height:h});
       await t(lang+' · '+dev+': "27 min 18 s" is read whole, and so is every other figure of every activity',async()=>{
         const r=await P.page.evaluate(()=>{const o={n:0,figures:0,sec:0,cut:[],wide:[]};
-          for(const a of acts()){actDetail(safeId(a.id));const g=document.querySelector('#scrim .actgrid');o.n++;
+          for(const a of acts()){NAV=[];actDetail(safeId(a.id));const g=document.querySelector('#view .actgrid');o.n++;
             if(g.scrollWidth>g.clientWidth)o.wide.push(g.textContent);
             g.querySelectorAll('b').forEach(b=>{o.figures++;if(/\d+ (min|хв) \d+ (s|с)$/.test(b.textContent))o.sec++;
               if(b.scrollWidth>b.clientWidth)o.cut.push(b.textContent)})}
-          closeSheet();return o});
+          NAV=[];render();return o});
         ok(r.n===ACTS.length&&r.figures>r.n*3&&r.sec>100,'ASSUMPTION BROKEN: '+[r.n,r.figures,r.sec]);
         ok(!r.cut.length,r.cut.length+' cut: '+[...new Set(r.cut)].slice(0,6).join(' | '));
         ok(!r.wide.length,r.wide.length+' rows wider than the sheet: '+r.wide[0]);

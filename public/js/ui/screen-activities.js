@@ -63,26 +63,14 @@ function actAllSheet(){
   });
   sheet(h+body+'</div>');
 }
-/* One activity in full, and deleting it. */
+/* One activity in full, and deleting it: a screen (ui/screen-act.js), a sheet for a strength record of a watch. */
 function actDetail(id){
   const a=acts().find(x=>safeId(x.id)===id); if(!a)return;
-  const T=ACT[a.type]||ACT.other, p=paceOf(a);
-  const cell=(l,v)=>'<div><span class="tiny dim">'+esc(l)+'</span><b class="num">'+esc(String(v))+'</b></div>';
-  let g='';
-  if(a.dist)g+=cell(t('acts.dist'),a.type==='swim'?t('acts.m',{v:fmtNum(Math.round(a.dist*1000))}):t('acts.km',{v:fmtNum(fnum(Math.round(a.dist*100)/100,2))}));
-  g+=cell(t('acts.time'),actTime(a.dur,1));
-  /* A pace is time per distance; km/h is a speed and says so (audit F16). */
-  if(p)g+=cell(t(paceKind(a)==='speed'?'acts.speed':'acts.pace'),p);
-  if(a.hr)g+=cell(t('acts.hrAvg'),t('acts.bpm',{v:a.hr}));
-  if(a.elev)g+=cell(t('acts.elev'),t('acts.m',{v:a.elev}));
-  if(a.kcal)g+=cell(t('acts.kcal'),a.kcal);
-  if(!a.kcal&&a.akcal)g+=cell(t('acts.akcal'),a.akcal);
-  /* Garmin's own training load, named as Garmin's: the app's Load is another
-     model (load-model.md 2.1, L12) and is never shown under Garmin's number. */
-  if(a.load)g+='<div><span class="tiny dim">'+esc(t('garmin.loadCell'))+uiInfo({label:t('acts.loadInfoT'),onclick:'actLoadInfo()'})+'</span><b class="num">'+esc(String(a.load))+'</b></div>';
+  if(a.type!=='strength'){if(SHEET)closeSheet();go('act',{id:id});return}
+  const T=ACT[a.type]||ACT.other;
   sheet('<div class="emhead"><span class="actic big"'+sportAttr(sportOfAct(a))+'>'+esc(actEmoji(a))+actImg(a)+'</span><div><h3>'+esc(a.type==='other'&&a.name?a.name:tr(T.n))+'</h3>'+
       '<span class="tiny dim">'+fmtD(a.date)+(a.t?' · '+esc(a.t):'')+(a.source==='garmin'?' · '+esc(garminSrc(a.dev)):a.source==='strava'?' · Strava':a.source==='file'?' · '+esc(actFileSrc(a)):'')+'</span></div></div>'+
-    sportIn(sportOfAct(a),'<div class="actgrid">'+g+'</div>')+
+    sportIn(sportOfAct(a),'<div class="actgrid">'+actCells(a)+'</div>')+
     (a.ex&&a.ex.length?actExHtml(a):'')+
     (a.note?'<p class="sm muted" style="margin:14px 0 0">'+esc(a.note)+'</p>':'')+
     '<button class="btn block ghost danger" style="margin-top:18px" onclick="actDelAsk(\''+id+'\')">'+icon('trash',16)+' '+esc(tr('Видалити активність'))+'</button>');
@@ -91,7 +79,7 @@ function actDetail(id){
 function actLoadInfo(){sheet('<h3>'+esc(t('acts.loadInfoT'))+'</h3><p class="anp" style="margin-top:4px">'+esc(t('acts.loadInfo'))+'</p>')}
 function actDelAsk(id){
   const a=acts().find(x=>safeId(x.id)===id); if(!a)return;
-  confirmSheet(tr('Видалити активність?'),tr('Запис зникне з історії.'),tr('Видалити'),function(){rmAct(a.id);closeSheet();render()});
+  confirmSheet(tr('Видалити активність?'),tr('Запис зникне з історії.'),tr('Видалити'),function(){rmAct(a.id);closeSheet();const c=NAV[NAV.length-1];if(c&&c.screen==='act')navBack();else render()});
 }
 /* The week outside the gym, next to the gym. A week with nothing in it is
    one line, not a row of zeros (U25); steps are the last seven finished
