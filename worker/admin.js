@@ -31,7 +31,8 @@
    Data from Garmin is never part of it. No route here reads a photo, an avatar
    or a message (A4): a route that does not exist cannot leak, and the Art. 15
    export withholds them by name. No route here calls an AI provider (A5).
-   Nothing here writes anything but the log (A6, read-only); the log itself is
+   Nothing here writes anything but the log (A6, read-only; giving someone Pro is
+   worker/billing.js proGrantRoute, behind this gate and in this log); the log itself is
    append-only: a repeat raises n, the 12-month sweep deletes, erasure removes
    the person and the note, nothing else touches a row.
 
@@ -596,7 +597,8 @@ async function exportOf(env, u) {
     /* the log goes in below, as the person's own view of it (no actor) */
     if (!have.has(tb) || tb === 'admin_access') continue;
     const q = exportSelect(sql);
-    if (!q) continue;
+    /* billing_closed is written at the deletion itself: about an account that still stands there is nothing in it */
+    if (!q) { tables[tb] = []; continue; }
     const st = env.DB.prepare(q);
     const rows = ((await (/\?2/.test(q) ? st.bind(u.id, u.email || '') : st.bind(u.id)).all()).results) || [];
     tables[tb] = rows.map(r => {

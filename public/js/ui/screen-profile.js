@@ -10,14 +10,6 @@
    tiles that open in a sheet — the shape MacroFactor's More tab and Hevy's
    profile both settled on. The old page stacked every card of settings,
    integrations, weight and data one under another, a scroll of forms. */
-/* Which figure the chart on "More" shows. A choice, so it is kept rather
-   than lost on the next reload (core/view.js). */
-const ME_CHARTS={dur:1,vol:1,sets:1,bw:1};
-const MECH=()=>{const k=viewOf('me.chart','dur');return ME_CHARTS[k]?k:'dur'};
-/* One card, redrawn alone, with the tapped switch kept where the finger is: a full render() let the page above
-   or below change height and carried the control away from the finger (Ivan, 13 Dec, Analytics > Gym). */
-const mechS=(k,el)=>{viewSet('me.chart',k);const e=document.getElementById('mechart');
-  uiKeep(el,()=>{if(e)e.outerHTML=tr(meChart({noWeight:e.getAttribute('data-nw')==='1'}));else render()})};
 /* The three doors under Friends as pictures (Ivan, 23 Dec: «іконки треба переробити… Зал і стан, дуже погана іконка»):
    a dumbbell with a plaster, a drop, a weight stack with its pin. public/img/more, one file per theme. */
 const mePic=n=>'<img src="img/more/'+n+'-'+bplTheme()+'.webp" alt="" width="44" height="44">';
@@ -30,7 +22,7 @@ function viewMe(){
      (weekStreak, domain/training.js). */
   const streak=weekStreak();
   let h='<div class="mehead" role="button" onclick="setSheet()">'+avaHtml('meava',ini)+''+
-    '<div class="grow"><b>'+esc(name)+'</b><span>'+
+    '<div class="grow"><div class="menm"><b>'+esc(name)+'</b>'+(proOwn()?uiPro():'')+'</div><span>'+
       (acc?'@'+esc(acc.handle)+(first?' · ':''):'')+(first?esc(t('profile.since',{date:fmtDate(first,{day:'numeric',month:'long',year:'numeric'}).replace(/\s*р\.$/,'')})):'')+'</span></div>'+
     '<button class="iconbtn mehgear" aria-label="'+esc(tr('Налаштування'))+'" onclick="event.stopPropagation();setSheet()">'+icon('settings',22)+'</button></div>';
   h+='<div class="mestats">'+
@@ -61,6 +53,7 @@ function viewMe(){
   ].filter(Boolean);
   h+='<div class="metiles'+(T.length===3?' three':'')+'">'+T.map(([ic,t,sub,fn,n])=>'<button class="metile" onclick="'+fn+'">'+
     '<span class="metic">'+(ic.charAt(0)==='<'?ic:icon(ic,20))+'</span>'+badge(n||0)+'<b>'+esc(tr(t))+'</b><span>'+esc(tr(sub))+'</span></button>').join('')+'</div>';
+  h+=proMoreRow();           // Plan: OVERHUMAN Pro (ui/screen-pro.js)
   h+=ndDataGroup();          // Connections + Import and export, one group (ui/screen-connect.js)
   return h;
 }
@@ -81,37 +74,6 @@ function meNeeds(){
   return rows.length?uiBlocks([uiStack(uiList(rows,t('profile.needs')))]):'';
 }
 
-/* The chart Hevy keeps at the top of a profile: twelve weeks, one figure at
-   a time, picked under it. Bodyweight is one of the figures, with its own
-   button to log today's weight, so it has no second home. */
-/* noWeight: the new design's Analytics draws it without the Weight mode (R3) — weight lives in Health. */
-function meChart(o){
-  const noW=!!(o&&o.noWeight), mech=noW&&MECH()==='bw'?'dur':MECH();
-  const W=12,w0=weekStart(today()),wk=[];
-  for(let i=W-1;i>=0;i--){const a=addDays(w0,-7*i),ss=ST.sessions.filter(x=>x.date>=a&&x.date<addDays(a,7));
-    wk.push({a,dur:ss.reduce((t,x)=>t+(x.durationMin||0),0),vol:ss.reduce((t,x)=>t+sessionStats(x).vol,0),sets:ss.reduce((t,x)=>t+sessionStats(x).sets,0)})}
-  const cur=wk[wk.length-1];
-  const head={dur:cur.dur>=60?(Math.round(cur.dur/6)/10).toLocaleString(LOC())+' '+tr('год'):cur.dur+' '+tr('хв'),
-    vol:histVol(cur.vol),sets:cur.sets+' '+plural3(cur.sets,'сет','сети','сетів')}[mech];
-  let h='<div class="card mechart" id="mechart" data-nw="'+(noW?1:0)+'"><div class="mech">';
-  let body='';
-  if(mech==='bw'){
-    const bwp=ST.profile.bw.slice(0,40).reverse(),wp=weightPace(),last=ST.profile.bw[0];
-    h+='<div><b class="num">'+(last?fmtNum(last.kg)+' '+tr('кг'):'—')+'</b>'+
-      (wp?'<span>'+esc(tr(weightPaceText(wp)))+'</span>':'<span>'+esc(tr('вага тіла'))+'</span>')+'</div>'+
-      '<button class="btn sm primary" onclick="bwSheet()">'+icon('plus',14)+' '+esc(tr('Вага'))+'</button>';
-    body=bwp.length>1?lineChart(bwp.map(b=>({l:fmtD(b.date),v:b.kg})),{label:'Вага тіла'}):'<p class="muted sm center" style="padding:28px 0">'+esc(tr('Запиши вагу хоча б двічі'))+'</p>';
-  }else{
-    h+='<div><b class="num">'+esc(head)+'</b><span>'+esc(tr('цього тижня'))+'</span></div><span class="tiny dim">'+esc(tr('12 тижнів'))+'</span>';
-    const k=mech, f=v=>k==='vol'?(v>=1000?Math.round(v/100)/10:v):v;
-    body=barChart(wk.map((x,i)=>({l:fmtD(x.a),v:f(k==='dur'?Math.round(x.dur/6)/10:x[k]),c:i===wk.length-1?'var(--hi)':'color-mix(in srgb,var(--hi) 55%,transparent)'})),
-      {h:170,values:false,label:tr('За тижнями')});
-  }
-  h+='</div><div class="mebody">'+body+'</div>'+
-    '<div class="seg mech-seg">'+[['dur','Тривалість'],['vol','Обʼєм'],['sets','Сети'],['bw','Вага']].filter(x=>!(noW&&x[0]==='bw')).map(([k,t])=>
-      '<button aria-pressed="'+(mech===k)+'" data-k="mech-'+k+'" onclick="mechS(\''+k+'\',this)">'+esc(tr(t))+'</button>').join('')+'</div></div>';
-  return h;
-}
 function bwSheet(){
   const p=ST.profile,bw=p.bw[0],bwp=p.bw.slice(0,30).reverse(),wp=weightPace();
   sheet('<h3>Вага тіла</h3>'+

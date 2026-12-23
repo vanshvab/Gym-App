@@ -55,7 +55,7 @@ function frTop(){
   const admin=typeof adminItem==='function'?adminItem():'', known=!!CREWDATA.friends, in_=signedIn();
   const bring=in_&&(!known||frOk().length)?uiRow({pic:uiPic('userPlus'),raw:true,label:esc(t('morefr.bring')),sub:esc(t('morefr.bringSub')),onclick:'bringOpen()',chev:true}):'';
   const partner=PARTNER_ON&&in_?partnerItem():'';
-  return uiBlocks([admin||bring||partner?uiStack(uiList([admin,bring,partner].filter(Boolean))):'',frCard(in_,known)]);
+  return uiBlocks([admin||bring||partner?uiStack(uiList([admin,bring,partner].filter(Boolean))):'',proTesterCard(),frCard(in_,known)]);
 }
 /* One card per friend, whoever trained last first (Ivan, 23 Dec, variant 1: «Мені подобається варіант 1»): the face
    leads to the profile, the workout with the mannequin to the post, «Message» to the chat, the heart likes the workout

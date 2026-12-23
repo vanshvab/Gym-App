@@ -37,6 +37,7 @@ import { schemaReady } from './schema.js';
 import { dispatch, checkRoutes } from './router.js';
 import { foodFixSubmit, foodFixGet, foodFixRollback, foodFixSweep } from './food-fix.js';
 import { retentionSweep } from './retention.js';
+import { billingRoute, stripeWebhook, billingCron, planRefuses, proGrantRoute, integrationsFull, freePlan, proItemsRoute } from './billing.js';
 import { adminGate, adminMe, adminRoute, adminAccessFor, adminDaily } from './admin.js';
 
 const CODE_TTL = 10 * 60 * 1000;          // a login code lives 10 minutes
@@ -114,9 +115,10 @@ const ERASE_MAIL = {
     foot: 'The code works for 10 minutes. Did not ask for this? Do nothing: without the code the account stays.',
     subj: c => `${c} — confirm deleting your OVERHUMAN account` },
 };
-function letter({ lang, heading, lead, block, more, button, foot }) {
+/* rows: [[label, text], …], a list of labelled lines (worker/billing-mail.js) */
+function letter({ lang, heading, lead, block, more, rows, button, foot }) {
   const t = MAIL[lang] || MAIL.uk;
-  return `<!doctype html><html lang="${lang === 'en' ? 'en' : 'uk'}"><head><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"></head>
+  return `<!doctype html><html lang="${lang === 'en' || lang === 'no' ? lang : 'uk'}"><head><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"></head>
 <body style="margin:0;background:#F2F3F5;padding:32px 12px;font-family:-apple-system,Segoe UI,Arial,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
 <table role="presentation" width="100%" style="max-width:460px;background:#FFFFFF;border-radius:18px" cellpadding="0" cellspacing="0"><tr><td style="padding:28px 26px 30px">
@@ -127,6 +129,7 @@ ${lead ? `<tr><td style="color:#4A5260;font-size:15px;line-height:1.55;padding-t
 ${block ? `<tr><td style="padding-top:16px"><div style="display:inline-block;background:#F2F3F5;border:1px solid #E1E4E9;border-radius:12px;
 padding:16px 26px;color:#0B0D12;font-size:36px;font-weight:800;letter-spacing:.22em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace">${esc(block)}</div></td></tr>` : ''}
 ${more ? `<tr><td style="color:#4A5260;font-size:15px;line-height:1.55;padding-top:24px">${esc(more)}</td></tr>` : ''}
+${(rows || []).map(([k, v]) => `<tr><td style="color:#4A5260;font-size:15px;line-height:1.55;padding-top:14px"><b style="color:#0B0D12">${esc(k)}</b><br>${esc(v)}</td></tr>`).join('')}
 ${button ? `<tr><td style="padding-top:14px"><a href="${button.href}" style="display:inline-block;background:#0B0D12;color:#FFFFFF;text-decoration:none;
 padding:14px 24px;border-radius:12px;font-weight:600;font-size:15px">${esc(button.label)}</a></td></tr>` : ''}
 ${foot ? `<tr><td style="color:#7A828F;font-size:13px;line-height:1.55;padding-top:24px">${esc(foot)}</td></tr>` : ''}
@@ -145,7 +148,7 @@ async function sendEraseEmail(env, email, code, lang) {
   return sendLetter(env, email, t.subj(code), letter({ lang, heading: t.h, lead: t.lead, block: code, foot: t.foot }));
 }
 
-async function sendLetter(env, email, subject, html) {
+async function sendLetter(env, email, subject, html, replyTo) {
   const key = env.RESEND_API_KEY;
   const from = env.MAIL_FROM || 'OVERHUMAN <onboarding@resend.dev>';
   /* Returns whether the letter actually left. The caller must not tell
@@ -169,7 +172,7 @@ async function sendLetter(env, email, subject, html) {
        under the old, expired ones. The code in the subject also lets it be
        read off the notification. The header is the one Gmail honours for
        "do not thread this". */
-    body: JSON.stringify({ from, to: [email], subject, html,
+    body: JSON.stringify({ from, to: [email], subject, html, reply_to: replyTo,
       headers: { 'X-Entity-Ref-ID': randomHex(12) } }),
   }); } catch (e) { console.log('resend unreachable', e && e.name); return false; }
   /* The status and Resend's error name (a fixed code), never its message:
@@ -269,6 +272,8 @@ const RATE = {
   research: { max: 10, win: 7 * 24 * 3600 * 1000 },       // a phone sends at most once a week
   links:    { max: 3000, win: 60 * 1000 },                // notices from Wahoo, Polar and Hammerhead, all users behind few addresses
   garmin:   { max: 6000, win: 60 * 1000 },                // Garmin's push servers, all users behind few addresses
+  billing:  { max: 60, win: 15 * 60 * 1000 },             // Pro: checkout, portal, cancel, withdraw (worker/billing.js)
+  stripe:   { max: 6000, win: 60 * 1000 },                // Stripe's notifications, all from its few addresses; signed
   claude:   { max: 3000, win: 60 * 1000 },
   admin:    { max: 120, win: 60 * 1000 },                // the owner's admin panel, counted after the owner gate (worker/admin.js)
   share:    { max: 60, win: 15 * 60 * 1000 },             // a program behind a link, before an account (worker/shares.js)
@@ -570,6 +575,9 @@ async function aiGuardRoom(env, me, own) {
    them as one request (Ivan, 12 Dec); every other ceiling counts each call. */
 function aiJob(kind, job) { return typeof job === 'string' && /^[A-Za-z0-9-]{8,40}$/.test(job) ? kind + ':' + job : null; }
 async function aiReserve(env, me, kind, estUsd, model, job) {
+  /* Pro, asked once more where the money is spent, before any row: a new
+     feature that reaches a model cannot forget it (worker/billing.js). */
+  if (await planRefuses(env, me, kind)) return { no: 'plan' };
   const id = uid(), usd = estUsd || 0, tier = aiTier(model);
   /* which side of the breaker this call is on, decided now and kept on the row */
   const fresh = (await aiNewAccount(env, me)) ? 1 : 0;
@@ -713,6 +721,8 @@ async function aiAsk(env, me, kind, prompt, opt) {
      cache with adults, and the reply is screened before anyone sees it. */
   const minor = await aiMinor(env, me);
   if (minor === 'under') return { off: true, reason: 'age' };
+  /* Pro (worker/billing.js): only once it is launched and can be bought. */
+  if (await planRefuses(env, me, kind)) return { off: true, reason: 'plan' };
   const L = aiLimits(env);
   /* opt.plan: a route that has its own fixed models (the import reader)
      names them; everything else follows AI_PROVIDERS and each provider's
@@ -899,6 +909,7 @@ async function aiAskImage(env, me, kind, name, prompt, dataUrl, opt) {
      the call, nothing is shared through the cache, and the reply is screened. */
   const minor = await aiMinor(env, me);
   if (minor === 'under') return { off: true, reason: 'age', provider: name };
+  if (await planRefuses(env, me, kind)) return { off: true, reason: 'plan', provider: name };
   const L = aiLimits(env);
   if (!aiProviders(env).includes(name)) return { off: true, reason: 'unset', provider: name };
   await aiTables(env);
@@ -1383,6 +1394,9 @@ const shareSent = (env, url, later, me) => ({ sent: (to, line) => later(notify(e
 const SAFETY_DEP = { areFriends, canSee, ownerAlert, programWords: shareReportText };
 /* 18+ moderation of the photos others see (worker/moderation.js): the same ledger, ceilings and cache as every AI call. */
 const MOD_DEP = { aiTables, aiReserve, aiSettle, aiRelease, aiCost, ageOf: (env, id) => accountAge(env, id, stateProfile) };
+/* Pro (worker/billing.js): who is 18, and letters a person can answer. */
+const BILL_DEP = { ageOf: (env, id) => accountAge(env, id, stateProfile), ownerAlert,
+  mail: (env, to, l) => sendLetter(env, to, l.subject, letter(l), 'hello@overhuman.app') };
 /* Invite links and the exact-nickname lookup (worker/invite.js, 🎨F; for 🛡 review). */
 const INVITE_DEP = { areFriends, followState: followStateOf, chatState: chatStateOf, notifyFriend: async (env, uid, me, origin) => {
   try { await notify(env, uid, { kind: 'friend', title: me.name || me.handle, body: L('Тепер ви друзі', 'You are now friends'), tag: 'fr-' + me.handle, url: '/?open=friends' }, origin); } catch (e) {}
@@ -1532,7 +1546,7 @@ const ROUTES = checkRoutes([
   /* Connecting one's own Claude account stays 18+: claude.ai itself is (worker/age.js). */
   { method: 'POST', path: 'claude/decide', auth: 'user', handler: async ({ env, body, me }) => {
     if (body && body.allow === true && /^(minor|under)$/.test((await accountAge(env, me.id, stateProfile)).cls)) return json({ error: 'claude.age' }, 403);
-    return mcpDecide(env, me, body); } },
+    return mcpDecide(env, me, body, n => integrationsFull(env, me.id, n)); } },
   { method: 'GET', path: 'claude/grants', auth: 'user', handler: async ({ env, me }) => mcpGrants(env, me) },
   { method: 'POST', path: 'claude/revoke', auth: 'user', handler: async ({ env, body, me }) => mcpGrantRevoke(env, me, body) },
   { method: 'POST', path: 'integrations/garmin/personal/pull', auth: 'user', handler: async ({ env, body, me }) => garminPersonalPull(env, me, body) },
@@ -2238,6 +2252,21 @@ const ROUTES = checkRoutes([
     if (!r || !r.meta || !r.meta.changes) return bad('Запрошення не знайдено', 404);
     return json({ ok: true });
   } },
+  /* OVERHUMAN Pro (worker/billing.js). The webhook is public because Stripe has
+     no session: its body is signed, and `raw` leaves it unread so the signature
+     is checked over the bytes that arrived. */
+  { method: 'POST', path: 'billing/webhook/stripe', auth: 'public', rate: 'stripe', raw: true, handler: async ({ req, env, body }) => stripeWebhook(env, body, req.headers, BILL_DEP) },
+  /* what the free plan holds, the same for everyone: the Pro screen of someone not signed in */
+  { method: 'GET', path: 'billing/plan', auth: 'public', handler: async ({ env }) => json({ free: await freePlan(env) }) },
+  { method: 'GET', path: 'billing/me', auth: 'user', handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },
+  { method: 'POST', path: 'billing/checkout', auth: 'user', rate: 'billing', handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },
+  { method: 'POST', path: 'billing/portal', auth: 'user', rate: 'billing', handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },
+  { method: 'POST', path: 'billing/cancel', auth: 'user', rate: 'billing', handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },
+  { method: 'POST', path: 'billing/withdraw', auth: 'user', rate: 'billing', handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },
+  { method: 'POST', path: 'admin/pro/grant', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => proGrantRoute({ env, p, body, me }) },
+  { method: 'GET', path: 'admin/pro/items', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => proItemsRoute({ env, p, body, me }) },
+  { method: 'POST', path: 'admin/pro/switch', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => proItemsRoute({ env, p, body, me }) },
+  { method: 'POST', path: 'admin/pro/revoke', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => proGrantRoute({ env, p, body, me }) },
   /* The owner's admin panel (worker/admin.js, docs/team/specs/admin-panel.md). Read only; every
      answer is logged in admin_access before it is sent. Anyone else gets the unknown-path 404. */
   { method: 'GET', path: 'admin/overview', auth: 'owner', rate: 'admin', handler: async ({ env, url, p, body, me, m }) => adminRoute({ env, url, p, body, me, m }, ADMIN_DEP) },
@@ -2292,6 +2321,8 @@ export default {
       retentionSweep(env, now(), { cacheDays: aiLimits(env).imgDays }).catch(e => console.log('retention', e && e.message)),
       /* the owner panel's daily totals, for its trend (worker/admin.js) */
       adminDaily(env, now()).catch(e => console.log('admindaily', e && e.message)),
+      /* Pro: refunds and erasures Stripe has not finished, lost notifications, letters (worker/billing.js) */
+      billingCron(env, BILL_DEP).catch(e => console.log('billing', e && e.message)),
       env.DB.prepare('DELETE FROM rate_hits WHERE until < ?1').bind(now()).run().catch(() => {})
     ]));
   },

@@ -198,8 +198,10 @@ let DZ_OPEN=null;                        // the row opened, in memory like RADAR
 let DZ_SEEN='';                          // what was drawn last: the bars fill only when it changes
 let DZ_N=0;                              // ids for the hatch pattern of each track
 
-const dzPer=()=>{const v=viewOf('dist.period','week');return DZ_PER.indexOf(v)>=0?v:'week'};
-function dzSetPer(v){if(DZ_PER.indexOf(v)<0||v===dzPer())return;viewSet('dist.period',v);DZ_OPEN=null;render()}
+const dzPer=()=>{const v=viewOf('dist.period','week');return DZ_PER.indexOf(v)<0?'week':v==='year'&&!statsOpen(365)?'block':v};   // a year: domain/stats.js statsOpen
+function dzSetPer(v){if(DZ_PER.indexOf(v)<0||v===dzPer())return;
+  if(v==='year'&&!statsOpen(365)){proOpen('stats');return}
+  viewSet('dist.period',v);DZ_OPEN=null;render()}
 function dzTap(k){DZ_OPEN=DZ_OPEN===k?null:k;render()}
 
 /* Where a position (0 … DIST_MAX) lands on the track, 0 … 1. */

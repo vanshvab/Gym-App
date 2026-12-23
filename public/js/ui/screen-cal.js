@@ -78,24 +78,27 @@ function calSum(ws,sc){
 }
 /* The sports as on Sport: its pinned glass switch with each sport's own colour (Ivan, 23 Dec: «У нас інший слайдер зверху. Кожна активність має свої кольори»). */
 function viewCal(p){
-  p=p||{}; const list=CAL_SCOPES(), sc=scopeOf('cal.scope',list,'all'), ws=calDay(p.ws)?weekStart(p.ws):weekStart(today()), end=addDays(ws,6), by={};
-  const items=calItems(ws,end,sc); items.forEach(i=>{(by[i.date]=by[i.date]||[]).push(i)});
-  const nav='<div class="vcweek cal-nav"><button type="button" class="iconbtn" aria-label="'+esc(t('cal.prev'))+'" onclick="calWeek(\''+addDays(ws,-7)+'\')">'+icon('back',16)+'</button>'+
-    '<b>'+esc(calDate(ws)+' – '+calDate(end))+'</b><button type="button" class="iconbtn" aria-label="'+esc(t('cal.next'))+'" onclick="calWeek(\''+addDays(ws,7)+'\')">'+icon('fwd',16)+'</button></div>';
+  p=p||{}; const list=CAL_SCOPES(), sc=scopeOf('cal.scope',list,'all'), now=today(), v=p.mv?'m':calView(), at=calAt(p), ws=calDay(p.ws)?weekStart(p.ws):weekStart(at);
   const bar=uiScope({key:'cal.scope',label:t('nd.scSport'),cur:sc,fit:true,items:scopeItems(list).map(it=>it[0]==='all'?[it[0],t('cal.all'),it[2]]:it)});
-  const ahead=calList().some(x=>x.date>=today()&&!x.skip&&x.src!=='meso');
-  const body=nav+(ws!==weekStart(today())?uiBtn(t('cal.thisWeek'),"calWeek('')",'ghost'):'')+
-    '<div class="cal-week">'+[0,1,2,3,4,5,6].map(k=>{const d=addDays(ws,k);return calDayHtml(d,by[d]||[],sc==='all')}).join('')+'</div>'+
-    (items.some(i=>i.st==='forecast')?'<button type="button" class="cal-why" onclick="calEstInfo()">'+uiInfoGlyph()+'<span>'+esc(t('cal.estInfoT'))+'</span></button>':'')+
-    (items.length||calList().length?'':'<div class="card cal-head"><p class="sm muted">'+esc(t('cal.emptyB'))+'</p>'+uiBtn(t('cal.add'),"go('calAdd',{date:'"+(ws>today()?ws:today())+"'})",'primary')+'</div>')+
-    calSum(ws,sc)+(ahead?uiList([uiRow({pic:uiPic('pause'),raw:true,label:esc(t('cal.pause')),sub:esc(t('cal.pauseSub')),chev:true,onclick:'calPauseSheet(3,"shift")'})]):'');
+  const ahead=calList().some(x=>x.date>=now&&!x.skip&&x.src!=='meso'), from=v==='w'?ws:at, addTo=from>now?from:now;
+  const o=v==='w'?calWeekView(ws,sc):v==='m'?calMonthView(at,sc,p):calDayView(at,sc,p);
+  const body=uiSeg({id:'calview',label:t('cal.viewL'),cur:v,act:'calViewTo({v})',fit:true,items:[['d',t('cal.vDay')],['w',t('cal.vWeek')],['m',t('cal.vMonth')]]})+o.html+
+    (o.likely?'<button type="button" class="cal-why" onclick="calEstInfo()">'+uiInfoGlyph()+'<span>'+esc(t('cal.estInfoT'))+'</span></button>':'')+
+    (o.any||calList().length?'':'<div class="card cal-head"><p class="sm muted">'+esc(t('cal.emptyB'))+'</p>'+uiBtn(t('cal.add'),"go('calAdd',{date:'"+addTo+"'})",'primary')+'</div>')+
+    (v==='w'?calSum(ws,sc):'')+(ahead&&!p.mv?uiList([uiRow({pic:uiPic('pause'),raw:true,label:esc(t('cal.pause')),sub:esc(t('cal.pauseSub')),chev:true,onclick:'calPauseSheet(3,"shift")'})]):'');
   const inner='<div class="k-stack cal">'+body+'</div>';
-  return bar+uiScreen({title:t('cal.title'),right:'<button type="button" class="iconbtn" aria-label="'+esc(t('cal.add'))+'" onclick="go(\'calAdd\',{date:\''+(ws>today()?ws:today())+'\'})">'+icon('plus',20)+'</button>',
+  return bar+uiScreen({title:t('cal.title'),right:'<button type="button" class="iconbtn" aria-label="'+esc(t('cal.add'))+'" onclick="go(\'calAdd\',{date:\''+addTo+'\'})">'+icon('plus',20)+'</button>',
     body:sc==='all'?inner:sportIn(sc,inner)});
+}
+function calWeekView(ws,sc){
+  const end=addDays(ws,6), items=calItems(ws,end,sc), by=calByDay(items);
+  return{any:items.length>0,likely:items.some(i=>i.st==='forecast'),
+    html:calNavBar(esc(calDate(ws)+' – '+calDate(end)),'cal.prev','cal.next')+(ws!==weekStart(today())?uiBtn(t('cal.thisWeek'),"calWeek('')",'ghost'):'')+
+      '<div class="cal-week">'+[0,1,2,3,4,5,6].map(k=>{const d=addDays(ws,k);return calDayHtml(d,by[d]||[],sc==='all')}).join('')+'</div>'};
 }
 /* The week on screen is a place, not a choice: it lives with the screen (NAV) and today's week is back next time. */
 const calNav=()=>{const n=NAV[NAV.length-1];if(!n.params)n.params={};return n.params};
-function calWeek(ws){calNav().ws=ws;render()}
+function calWeek(ws){Object.assign(calNav(),{ws:ws,at:'',op:''});render()}
 function calEstInfo(){sheet('<h3>'+esc(t('cal.estInfoT'))+'</h3><p class="anp">'+esc(t('cal.estInfo'))+'</p>')}
 /* The way in, from Gym, Bike, Run, Swim and Other (a mode a person added has no calendar of its own): the next thing planned, or what the calendar is. */
 function calRow(sc){
@@ -164,12 +167,18 @@ function calDel(id,ser){confirmSheet(t(ser?'cal.delSerQ':'cal.delQ'),t('cal.delB
 
 /* ---------- choosing a day: for a move, for a gym day, for a new workout ---------- */
 let CALDAYS=null;
+/* What is being moved, when it is a day of a program. */
+function calKeyGym(key){const x=key&&typeof key==='string'?calGet(key):null;return key&&key.m?key:x&&x.src==='meso'?{m:x.meso.id,w:x.meso.w,d:x.meso.d}:null}
+/* A program's weeks go forward only: a day of the next week is not offered before the last one of the week before it. */
+function calMoveFrom(gym,span){
+  const now=today(); if(!gym)return now;
+  const last=calItems(now,addDays(now,span),'gym').filter(i=>i.plan&&i.plan.meso&&i.plan.meso.id===gym.m&&i.plan.meso.w===gym.w-1&&i.st!=='skipped').map(i=>i.date).pop();
+  return last?addDays(last,1):now;
+}
 function calDays(key,n){
   n=n||14; CALDAYS=key;
-  const x=key&&typeof key==='string'?calGet(key):null, gym=key&&key.m?key:x&&x.src==='meso'?{m:x.meso.id,w:x.meso.w,d:x.meso.d}:null;
-  /* A program's weeks go forward only: a day of the next week is not offered before the last one of the week before it. */
-  let from=today();
-  if(gym){const last=calItems(from,addDays(from,n+60),'gym').filter(i=>i.plan&&i.plan.meso&&i.plan.meso.id===gym.m&&i.plan.meso.w===gym.w-1&&i.st!=='skipped').map(i=>i.date).pop();if(last)from=addDays(last,1)}
+  const x=key&&typeof key==='string'?calGet(key):null, gym=calKeyGym(key);
+  let from=calMoveFrom(gym,n+60);
   const cur=x?x.date:key&&key.m?'':calAddNow().date;
   if(cur>addDays(from,n-1))from=addDays(cur,-6);
   const by={};calItems(from,addDays(from,n-1),'all').forEach(i=>{(by[i.date]=by[i.date]||[]).push(i)});
@@ -180,7 +189,7 @@ function calDays(key,n){
 function calDayPick(d){
   const key=CALDAYS;closeSheet();
   if(!key){calNav().date=d;render();return}
-  if(key.m){const r=calPut({date:d,meso:{id:key.m,w:key.w,d:key.d}});if(r)NAV[NAV.length-1].params={id:r.id};render();
+  if(key.m){const r=calPut({date:d,meso:{id:key.m,w:key.w,d:key.d}});if(r&&NAV[NAV.length-1].screen==='calItem')NAV[NAV.length-1].params={id:r.id};render();
     toast(t('cal.moved',{date:calDate(d,1)}),{kind:'ok',action:{label:t('cal.undo'),fn(){if(r)calOff(r.id);NAV[NAV.length-1].screen==='calItem'&&(NAV[NAV.length-1].params={m:safeId(key.m),w:key.w,d:key.d});render()}}});return}
   const x=calGet(key), was=x&&x.date; if(!x||was===d)return;
   calSet(key,{date:d});render();
@@ -231,7 +240,7 @@ function calAdded(list){
   const ids=list.map(x=>x.id);
   /* a workout of another sport than the one the calendar shows would be added and not seen */
   const at=scopeOf('cal.scope',CAL_SCOPES(),'all');if(at!=='all'&&at!==list[0].sport)viewSet('cal.scope','all');
-  back();const top=NAV[NAV.length-1];if(top&&top.screen==='cal'){top.params=Object.assign({},top.params,{ws:weekStart(list[0].date)});render()}
+  back();const top=NAV[NAV.length-1];if(top&&top.screen==='cal'){top.params=Object.assign({},top.params,{ws:weekStart(list[0].date),at:list[0].date,op:''});render()}
   toast(list.length>1?t('cal.addedN',{n:list.length}):t('cal.added',{date:calDate(list[0].date,1)}),{kind:'ok',action:{label:t('cal.undo'),fn(){ids.forEach(calOff);render()}}});
 }
 function calPutW(w){const a=calAddNow();calAdded(a.rep>1?calSeries({date:a.date},a.rep,w):[calPut({date:a.date},w)].filter(Boolean))}

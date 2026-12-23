@@ -2164,12 +2164,8 @@ button.meava{padding:0;border:0;cursor:pointer}
   --cy-mark:var(--cy-period);--cy-ink:var(--cy-period-ink)}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--cy-period:var(--acc-health,#9D3D8E);--cy-period-ink:#FFFFFF;--cy-fertile:#2A5FB8;--cy-phase:#6E6E7A}}
 :root[data-theme="light"]{--cy-period:var(--acc-health,#9D3D8E);--cy-period-ink:#FFFFFF;--cy-fertile:#2A5FB8;--cy-phase:#6E6E7A}
-.cyhrow .k-label{font-weight:600}
-.cyhrow .k-sub,.cywrap .k-sub,.cywrap .k-label{white-space:normal;overflow:visible;text-overflow:clip}
-.cyin .k-main{animation:cy-fade .6s ease-out both}
-@keyframes cy-fade{from{opacity:0}}
-@media (prefers-reduced-motion:reduce){.cyin .k-main{animation:none}}
-/* the day badge in the Health / Strategy row and the More tile: the day over a short phase line, a square tick for today */
+.cywrap .k-sub,.cywrap .k-label{white-space:normal;overflow:visible;text-overflow:clip}
+/* the day badge on Strategy's tile: the day over a short phase line, a square tick for today */
 .cyb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .cyb>b.num{display:block;margin:0;font-size:var(--fs-md);font-weight:700;line-height:1}
 .cybl{position:relative;display:block;width:24px;height:8px}
@@ -2305,8 +2301,6 @@ html[data-pal="classic"][data-theme="light"]{--cy-p:color-mix(in srgb,var(--fg) 
 .sttc b{display:block;font-family:var(--font-brand);font-size:var(--fs-lg);font-weight:700;line-height:1.1;white-space:nowrap}
 .sttc small{font-family:var(--font-ui);font-size:var(--fs-xs);font-weight:500;color:var(--fg-3)}
 .sttc span{display:block;margin-top:3px;font-size:var(--fs-xs);color:var(--fg-3)}
-.mechart{margin-top:18px;padding:18px 16px 14px}
-.mech{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
 /* Progress by exercise: the summary is four equal cells, the toggle sits under the rows */
 #progex .pexsum{margin-top:var(--sp-3)}
 #progex .pxphead{margin-top:var(--sp-3)}
@@ -2443,12 +2437,6 @@ html[data-pal="classic"][data-theme="light"]{--cy-p:color-mix(in srgb,var(--fg) 
 .pxpsp .stepb.up{stroke:var(--ok)} .pxpsp .stepb.down{stroke:var(--warn)}
 .pxpends{grid-column:1/-1;justify-self:end;text-align:right;font-variant-numeric:tabular-nums}
 .pxpnote{margin:var(--sp-2) 0 0}
-.mech b{display:block;font-family:var(--font-brand);font-size:var(--fs-xl);font-weight:700;line-height:1.1}
-.mech span{display:block;font-size:var(--fs-xs);color:var(--fg-3);margin-top:4px}
-.mech .btn svg{vertical-align:-2px;margin-right:2px}
-.mebody{min-height:150px}
-.mech-seg{margin-top:12px;width:100%}
-.mech-seg button{flex:1}
 .mebanner{display:flex;align-items:center;gap:12px;width:100%;margin-top:16px;padding:14px 16px;border-radius:var(--r);background:var(--tile);text-align:left}
 .mebanner b{display:block;font-size:var(--fs-md);font-weight:600}
 .mebanner .grow>span{display:block;font-size:var(--fs-sm);color:var(--fg-3);margin-top:2px}
@@ -5616,11 +5604,9 @@ button.k-tl:active{background:var(--tile-2)}
 :root:not([data-pal="classic"]) .sportin:not([data-sport="other"]) :is(.k-tvalue,.smoclock,.actgrid>:first-child b){color:var(--sport)}
 :root:not([data-pal="classic"]) .actic[data-sport]:not([data-sport="other"]){background:var(--sport-soft)}
 :root:not([data-pal="classic"]) .k-ic[data-sport]:not([data-sport="other"]){background:var(--sport-soft);color:var(--sport)}
-/* The three disciplines' icons on the triathlon card, and the gym's twelve weeks (Time, Volume, Sets) in Statistics in
-   the gym's violet (Ivan's yes to the picture, 22 Dec). The same chart with weight in it is not the gym's alone: no hue. */
+/* The three disciplines' icons on the triathlon card (Ivan's yes to the picture, 22 Dec). */
 .triic{display:grid;place-items:center;width:36px;height:36px;margin-bottom:var(--sp-2);border-radius:var(--r-sm);background:var(--ctl);color:var(--fg)}
 :root:not([data-pal="classic"]) .triic{background:var(--sport-soft);color:var(--sport)}
-:root:not([data-pal="classic"]) .mechart[data-nw="1"]{--hi:var(--mode-gym)}
 /* A picture tile in two themes, one rule for every set (sports here, cardio and equipment in .exthumb). Dark keeps the
    picture with its own dark ground; light shows a cut-out in its dark graphite on a light grey tile (Ivan, 22 Dec: «перше
    для світлого фона… а то, що зараз для чорного фону»). Both <img> stand in the tile, .pic-dk and .pic-lt; the theme shows
@@ -5706,6 +5692,19 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .cal-rep{display:flex;align-items:center;gap:var(--sp-2);min-height:36px;padding:0 var(--sp-4);background:var(--tile-2);color:var(--fg-2);font-size:13px;font-weight:600}
 .cal-durr{display:flex;align-items:center;gap:var(--sp-3)}.cal-durr>span:first-child{flex:1}.card .cal-durr .istep,.card .cal-durr .istep button{height:var(--tap)}
 .cal-wrap .k-label,.cal-wrap .k-sub{white-space:normal;overflow:visible}
+.cal-nav>b{flex:1;min-width:0;padding:0 var(--sp-2);text-align:center}.cal-nav small{display:block;margin-top:2px;font-size:13px;font-weight:500;color:var(--fg-2);text-wrap:balance}.cal-ms{color:var(--bad)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px 4px}.cal-heads{margin-bottom:6px;text-align:center;font-size:12px;color:var(--fg-2)}
+.cal-c{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-width:0;height:54px;padding:6px 2px 7px;border:0;border-radius:12px;background:var(--tile);color:var(--fg);font:inherit}
+.cal-c b{font-size:16px;font-weight:600;line-height:20px;font-variant-numeric:tabular-nums}.cal-c.none b,.cal-c.out b{color:var(--fg-2)}.cal-c.out{background:none}
+.cal-ci{display:flex;align-items:center;gap:2px;height:18px}.cal-ci i{font-style:normal;font-size:12px;font-weight:600;color:var(--fg-2)}
+.cal-c .pale{opacity:.45}.cal-c .miss{color:var(--bad)}.cal-c.now{box-shadow:inset 0 0 0 1.5px var(--fg)}.cal-c.free{box-shadow:inset 0 0 0 1.5px var(--acc)}
+.cal-c.sel{background:var(--fg);box-shadow:none}.cal-c.sel b,.cal-c.sel i,.cal-c.sel .cal-ic{color:var(--bg);opacity:1}.cal-c:disabled{opacity:.35}
+.cal-of h3{margin:0 0 var(--sp-3);font-size:18px}.cal-pn{padding-block:var(--sp-1)}.cal-pi+.cal-pi{border-top:1px solid var(--line)}
+.cal-pr{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:60px;padding:var(--sp-2) 0;border:0;background:none;color:inherit;font:inherit;text-align:left}.cal-pr>svg{flex:none;color:var(--fg-2)}
+.cal-pt{flex:1;min-width:0}.cal-pt b{display:block;font-size:17px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.cal-pt small{display:block;margin-top:2px;font-size:13px;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.cal-pb{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2);padding:var(--sp-1) 0 var(--sp-3)}.cal-pb .k-btn{width:100%}
+.cal-xs{padding-bottom:var(--sp-2)}.cal-xs div{display:flex;justify-content:space-between;gap:var(--sp-3);padding:11px 0;border-top:1px solid var(--line)}.cal-xs b{flex:none;font-weight:500;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.cal-mv{display:flex;flex-direction:column;gap:var(--sp-3);padding-block:var(--sp-4)}.cal-mv h3,.cal-mv p{margin:0}
 /* Form and Fitness (ui/screen-form.js) */
 .fm-card{display:flex;flex-direction:column;gap:var(--sp-3)}.fm-card p{margin:0}.fm-card .fm-head:has(.k-info)+p{margin-top:var(--sp-2)}
 .fm-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);font-size:14px;color:var(--fg-2)}
@@ -6258,6 +6257,193 @@ input[data-sug]{color:var(--ph)!important;font-weight:400!important}
 .k-btn.primary{background:var(--fg);color:var(--bg)}
 .k-btn.ghost{background:none}
 .k-btn.danger{color:var(--bad)}
+/* ---------- OVERHUMAN Pro (ui/screen-pro.js; Ivan, 22 Dec: «треба всюди покращити візуал») ----------
+   The violet weight plate is the sign of Pro. One large picture leads each state and stands on the page itself, a few
+   large words under it, never on it. --pro is the plate's own violet: white on it reads at 7:1. No tab bar here. */
+.pro,.pro-ask{--pro:#5B3BB4}
+.pro{--acc:var(--acc-train)}
+html:has(#view .pro){--nav-h:0px}
+html:has(#view .pro) nav.tabbar{display:none}
+.pro .k-screen{gap:0;padding-bottom:calc(var(--sp-6) + env(safe-area-inset-bottom,0px))}
+.pro .k-body{display:flex;flex-direction:column;gap:var(--sp-8)}
+.pro .k-head{position:relative;z-index:1}
+.pro p,.pro dl,.pro dd,.pro h2,.pro h3,.pro-ask p,.pro-ask dl,.pro-ask dd,.pro-ask h3{margin:0}
+.pro img{border:0}
+.pro-hero img{background:none}
+.pro-hero{height:min(400px,48vh);margin:calc(-1*var(--tap)) calc(-1*var(--sp-4)) calc(-1*var(--sp-4));overflow:hidden}
+.pro-hero img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.pro-hero[data-pic="have"]{-webkit-mask-image:linear-gradient(#000 90%,transparent);mask-image:linear-gradient(#000 90%,transparent)}
+.pro-hero[data-pic="mine"]{margin-top:calc(-1*var(--sp-6));height:min(424px,52vh);-webkit-mask-image:linear-gradient(transparent,#000 7%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 7%,#000 88%,transparent)}
+.pro-hero[data-pic="mine"] img{object-fit:cover;object-position:50% 0}
+.pro-hero[data-pic="fail"],.pro-hero[data-pic="rack"]{height:auto;margin-top:0}
+.pro-hero[data-pic="fail"] img,.pro-hero[data-pic="rack"] img{height:auto}
+.pro-top,.pro-why,.pro-fail,.pro-back{display:flex;flex-direction:column;gap:var(--sp-3)}
+.pro-top .k-btn{margin-top:var(--sp-3)}
+.pro-name{display:flex;align-items:center;gap:var(--sp-2);font-family:var(--font-brand);font-size:22px;font-weight:700;line-height:1.3;margin-bottom:var(--sp-2)}
+.pro-now b{display:block;font-size:30px;font-weight:700;line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
+.pro-now small{display:block;margin-top:var(--sp-2);font-size:var(--fs-lg);line-height:1.35;color:var(--fg-2)}
+.pro-num{margin-top:var(--sp-2);font-family:var(--font-brand);font-size:56px;font-weight:800;line-height:1.05;letter-spacing:-.03em}
+.pro-sub{color:var(--fg-2);font-size:var(--fs-lg);line-height:1.4}
+.pro-main{font-size:var(--fs-lg);font-weight:600;line-height:1.4}
+.pro-h{font-size:var(--fs-xl);font-weight:700;line-height:1.2;letter-spacing:-.01em}
+.pro-foot,.pro-foot .pro-sub{color:var(--fg-2);font-size:var(--fs-md);line-height:1.45}
+/* what Pro adds: a strip to swipe, each tile one surface with one large picture */
+.pro-gets{display:flex;flex-direction:column;gap:var(--sp-3)}
+.hstrip.pro-strip{gap:var(--sp-3);overflow-y:hidden;align-items:stretch}
+.pro-tile{flex:0 0 min(72%,300px);scroll-snap-align:start;display:flex;flex-direction:column;gap:var(--sp-1);padding:0 0 var(--sp-5);border-radius:var(--r);background:var(--tile);overflow:hidden}
+.pro-tile>b{font-size:var(--fs-lg);font-weight:700;line-height:1.25;margin:var(--sp-3) var(--sp-4) 0}
+.pro-tile>span{color:var(--fg-2);font-size:var(--fs-md);line-height:1.35;margin:0 var(--sp-4)}
+.pro-pic{height:240px;overflow:hidden}
+.pro-pic img{background:none}
+.pro-pic>div{width:100%;height:100%}
+/* the body map's violet, deepened for a figure this large */
+.pro-chest .bplmap,.pro-parts .bpl{filter:brightness(.86) saturate(1.35) contrast(1.12)}
+.pro-chest{overflow:hidden}
+.pro-chest .bplmap{display:block;width:150%;height:190%;margin:-34% 0 0 -25%}
+.pro-parts{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.pro-parts span{display:flex;justify-content:center;overflow:hidden}
+.pro-parts .bpl{flex:none;width:auto;height:100%;aspect-ratio:1;border-radius:0}
+.pro-swap{position:relative}
+.pro-swap span{position:absolute;width:58%;aspect-ratio:1}
+.pro-swap span:first-child{left:6%;top:3%}
+.pro-swap span:last-child{right:3%;bottom:0}
+.pro-swap img{width:100%;height:100%;object-fit:contain}
+.pro-bar{display:grid;place-items:center;padding:var(--sp-4) var(--sp-4) 0}
+.pro-bar img{width:100%;height:100%;object-fit:contain;filter:brightness(.86) saturate(1.35) contrast(1.12)}
+.pro-man{display:flex;justify-content:center;padding-top:var(--sp-4)}
+.pro-man img{height:100%;width:auto}
+.pro-bars{display:flex;align-items:flex-end;gap:6px;padding:var(--sp-6) var(--sp-4) 0}
+.pro-bars i{flex:1;border-radius:5px 5px 0 0;background:var(--ctl-press)}
+.pro-bars i.now{background:var(--pro)}
+.pro-fat{display:flex;justify-content:space-evenly;padding:var(--sp-4) var(--sp-4) 0}
+.pro-fat .bplmap{flex:none;width:auto;height:100%;aspect-ratio:auto}
+/* a packet's label: white on the dark tile, graphite on the white one */
+.pro-label{display:flex;flex-direction:column;gap:var(--sp-1);width:84%!important;margin:var(--sp-6) auto 0;padding:var(--sp-4);border-radius:10px 10px 0 0;background:var(--fg);color:var(--bg);transform:rotate(-4deg) translateY(4px);transform-origin:50% 100%}
+.pro-label i{font-style:normal;font-size:var(--fs-md);font-weight:600;padding-bottom:var(--sp-1);border-bottom:5px solid currentColor}
+.pro-label p{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-2);padding:5px 0;border-bottom:1px solid color-mix(in srgb,currentColor 25%,transparent);font-size:var(--fs-md)}
+.pro-label p b{font-size:var(--fs-lg);font-weight:800;font-variant-numeric:tabular-nums}
+/* the order: the large plate is the year, the small one the month, and each price stands under its own */
+.pro-sec{display:flex;flex-direction:column;gap:var(--sp-3)}
+.pro-hero[data-pic="order"]{height:236px;margin-bottom:-28px;-webkit-mask-image:linear-gradient(#000 84%,transparent);mask-image:linear-gradient(#000 84%,transparent)}
+.pro-hero[data-pic="order"] img{transform:scale(1.22);object-position:50% 50%}
+.pro-prices{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3);padding-top:var(--sp-5)}
+.pro-price{position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:0;padding:var(--sp-4);border-radius:20px;background:var(--tile);color:var(--fg);text-align:left;font:inherit;box-shadow:inset 0 0 0 1px var(--line)}
+.pro-price span{display:flex;align-items:center;justify-content:space-between;min-height:24px;margin-bottom:14px;font-size:17px;font-weight:600}
+.pro-price span i{display:grid;place-items:center;width:24px;height:24px;border-radius:8px;box-shadow:inset 0 0 0 2px var(--fg-3)}
+.pro-price b{font-family:var(--font-display);font-size:clamp(30px,10.2vw,40px);line-height:1.05;font-weight:800;letter-spacing:-.04em;white-space:nowrap;margin-bottom:var(--sp-2)}
+.pro-price small{font-size:13px;line-height:1.45;color:var(--fg-2)}
+.pro-price em{position:absolute;left:14px;top:-20px;padding:5px 11px;border-radius:9px;background:#7650E8;color:#fff;font-style:normal;font-size:14px;font-weight:700;line-height:1.3;white-space:nowrap}
+.pro-price[aria-checked="true"]{box-shadow:inset 0 0 0 3px #7650E8}
+.pro-price[aria-checked="true"] span i{background:#7650E8;box-shadow:none}
+.pro-price[aria-checked="true"] span i::after{content:"";width:6px;height:11px;margin-top:-3px;border-right:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(45deg)}
+.pro-facts{display:flex;flex-direction:column;gap:var(--sp-1)}
+.pro-facts div{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-4);font-size:var(--fs-md);line-height:1.4}
+.pro-facts dt{color:var(--fg-2)}
+.pro-facts dt{flex:none}
+.pro-facts dd{min-width:0;font-weight:700;text-align:right;overflow-wrap:anywhere}
+.pro-law{color:var(--fg-2);font-size:var(--fs-sm);line-height:1.5}
+.pro .pro-when{margin:0;padding:0}
+.pro-when .pro-cells{grid-template-columns:1fr 1fr}
+.pro-when .pro-cells>div{padding:18px var(--sp-5)}
+.pro-when figcaption{padding:14px var(--sp-5) var(--sp-4);border-top:1px solid var(--line-strong);font-size:15px;line-height:1.4}
+.pro-order .k-screen{padding-bottom:0}
+.pro-order .k-body{padding-bottom:var(--sp-5)}
+.pro-order .k-bar{flex-direction:column;align-items:stretch;gap:10px}
+.pro-order .k-bar p{text-align:center;font-size:14px;line-height:1.4;color:var(--fg-2)}
+.pro-order .k-bar b{color:var(--fg)}
+.pro-jar{position:relative;display:flex;align-items:flex-end;justify-content:center}
+.pro-jar i{position:absolute;left:50%;top:22px;width:112px;height:44px;margin-left:-56px;border-radius:10px 10px 4px 4px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.2) 0 2px,transparent 2px 8px),linear-gradient(90deg,#4a4a4f,#9a9aa0 38%,#6c6c72 70%,#3a3a3f)}
+.pro-jar b{position:relative;width:148px;height:166px;margin-bottom:var(--sp-2);border-radius:22px 22px 16px 16px;display:grid;place-items:center;color:#fff;font-size:20px;font-weight:700;letter-spacing:-.01em;background:linear-gradient(90deg,rgba(0,0,0,.34),rgba(255,255,255,.14) 34%,transparent 62%,rgba(0,0,0,.38)),linear-gradient(180deg,#77777d 0 40px,#7650E8 40px 132px,#77777d 132px)}
+.pro-ok{display:flex;align-items:center;gap:var(--sp-3);min-height:var(--tap);padding:var(--sp-3) var(--sp-5);border-radius:20px;background:var(--tile);font-size:15px;line-height:1.4}
+.pro-ok input{flex:none;width:var(--tap);height:var(--tap);margin:0 calc(-1*var(--sp-2));-webkit-appearance:none;appearance:none;background:none;display:grid;place-items:center}
+.pro-ok input::before{content:"";grid-area:1/1;width:28px;height:28px;border-radius:8px;box-shadow:inset 0 0 0 2px var(--fg-2)}
+.pro-ok input:checked::before{background:#7650E8;box-shadow:none}
+.pro-ok input:checked::after{content:"";grid-area:1/1;width:7px;height:13px;margin-top:-3px;border-right:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(45deg)}
+.pro-need{color:var(--bad);font-size:var(--fs-sm);line-height:1.4}
+.pro-need:empty{display:none}
+#pro_go,#pro_togo,.pro-fail .k-btn{min-height:54px;border-radius:16px;font-size:var(--fs-lg);font-weight:700}
+#pro_go[aria-disabled="true"]{background:var(--ctl);color:var(--fg-2)}
+.pro-links{display:flex;gap:var(--sp-4)}
+.pro-links a{display:inline-flex;align-items:center;min-height:var(--tap);min-width:var(--tap);color:var(--fg);text-decoration:underline;text-underline-offset:3px}
+/* the same family outside the screen: the plate on More and on the two questions, the tag at an AI place */
+.pro-hero[data-pic="finish"]{height:min(384px,48vh)}
+.pro-hero[data-pic="finish"] img{object-position:50% 50%}
+:root[data-theme="light"] .pro-hero[data-pic="finish"] img{filter:brightness(1.24)}
+.pro-top.one{gap:var(--sp-5)}
+.pro-top.one .pro-name{margin-bottom:0}
+.pro-name .k-pro.big{font-size:24px;border-radius:11px;padding:3px 12px}
+.pro-top.one .k-btn{margin-top:0}
+.one .pro-fail,.one .pro-back{gap:var(--sp-6)}
+.pro-fail>div:first-child{display:flex;flex-direction:column;gap:var(--sp-3)}
+.pro-fail .pro-now b{font-size:clamp(28px,8.7vw,34px)}
+.pro-left,.pro-rows,.pro-slip{border-radius:20px;background:var(--tile);padding:var(--sp-5)}
+.pro-left p{display:flex;align-items:center;gap:var(--sp-4)}
+.pro-left b{font-family:var(--font-display);font-size:72px;font-weight:800;line-height:.85;letter-spacing:-.05em}
+.pro-left span{white-space:pre-line;font-size:18px;font-weight:600;line-height:1.35}
+.pro-left>div{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin-top:18px}
+.pro-left i{height:32px;border-radius:5px;background:var(--ctl-press)}
+.pro-left i.on{background:#7650E8}
+.pro-rows>div{display:flex;gap:14px;padding:var(--sp-4) 0;border-top:1px solid var(--line-strong)}
+.pro-rows>div:first-child{border-top:0;padding-top:0}
+.pro-rows>div:last-child{padding-bottom:0}
+.pro-rows svg{flex:none;color:var(--fg-2);margin-top:1px}
+.pro-rows b{display:block;font-size:16px;font-weight:600;line-height:1.3}
+.pro-rows small{display:block;margin-top:3px;color:var(--fg-2);font-size:14px;line-height:1.4}
+.pro-got{display:flex;align-items:center;gap:14px}
+.pro-got .pro-now b{font-size:clamp(24px,7.2vw,28px)}
+.pro-got .pro-sub{margin-top:var(--sp-1)}
+.pro-tick{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--ok)}
+.pro-tick::after{content:"";width:11px;height:20px;margin-top:-5px;border-right:4px solid var(--bg);border-bottom:4px solid var(--bg);transform:rotate(45deg)}
+.pro-slip{padding:0 var(--sp-5) 18px}
+.pro-cells{display:grid;grid-template-columns:auto 1fr}
+.pro-cells>div{padding:18px var(--sp-5) 18px 0}
+.pro-cells>div+div{border-left:1px solid var(--line-strong);padding:18px 0 18px var(--sp-5)}
+.pro-cells dt{color:var(--fg-2);font-size:14px}
+.pro-cells dd{margin-top:var(--sp-1);font-size:clamp(19px,5.9vw,23px);font-weight:800;line-height:1.3;letter-spacing:-.02em}
+.pro-lines>div{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-4);padding:14px 0;border-top:1px solid var(--line-strong);font-size:var(--fs-lg)}
+.pro-lines>div:last-child{padding-bottom:0}
+.pro-lines dt{color:var(--fg-2)}
+.pro-lines dd{font-weight:700;text-align:right}
+/* the payment arrived: the runner comes in over the line, the tick is drawn, the slip follows. Once, under a second. */
+@keyframes pro-run{from{opacity:0;transform:translateX(-28px)}}
+@keyframes pro-pop{0%{opacity:0;transform:scale(.5)}70%{opacity:1;transform:scale(1.08)}}
+@keyframes pro-draw{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}
+@keyframes pro-rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes pro-show{from{opacity:0}}
+@media (prefers-reduced-motion:no-preference){
+.pro-hero:has(+.glad) img{animation:pro-run .6s cubic-bezier(.2,.8,.2,1) both}
+.glad .pro-tick{animation:pro-pop .42s .25s ease-out both}
+.glad .pro-tick::after{animation:pro-draw .28s .55s ease-out both}
+.glad .pro-slip{animation:pro-rise .4s .5s ease-out both}
+}
+@media (prefers-reduced-motion:reduce){
+.glad .pro-tick,.glad .pro-slip{animation:pro-show .3s ease-out both}
+}
+.pro-plate{display:block;flex:none;width:30px;height:30px}
+/* the tester's card on More: words and the hamster, a line, two cells */
+.pro-tester{display:block;width:100%;padding:0;overflow:hidden;text-align:left;color:var(--fg);border-radius:var(--r);background:var(--tile)}
+.pro-tester .top{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-4) var(--sp-3) var(--sp-4) var(--sp-5)}
+.pro-tester .say{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-2);font-size:var(--fs-md);line-height:1.35;color:var(--fg-2)}
+.pro-tester .say .k-pro{font-size:var(--fs-md)}
+.pro-tester .say b{font-size:var(--fs-xl);font-weight:700;line-height:1.15;letter-spacing:-.01em;color:var(--fg);text-wrap:balance}
+.pro-tester img{flex:none;width:36%;max-width:138px;height:auto}
+.pro-tester .cells{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line-strong)}
+.pro-tester .cells>span{display:flex;flex-direction:column;gap:2px;padding:var(--sp-3) var(--sp-4);font-size:var(--fs-sm);line-height:1.35;color:var(--fg-2)}
+.pro-tester .cells>span:first-child{padding-left:var(--sp-5)}
+.pro-tester .cells>span+span{border-left:1px solid var(--line-strong)}
+.pro-tester .cells b{font-size:var(--fs-md);font-weight:700;color:var(--fg)}
+.pro-tester:active{opacity:.85}
+.pro-ask{display:flex;flex-direction:column;gap:var(--sp-3);padding-bottom:var(--sp-5)}
+.pro-ask>img{display:block;width:96px;height:96px}
+.pro-ask h3{font-size:var(--fs-2xl);font-weight:700;line-height:1.15;letter-spacing:-.02em}
+/* the small label (uiPro, ui/kit.js): white on this violet reads at 5.1:1 in both themes; the button around it is 44 px
+   and gives the room back, so a name keeps its line */
+.k-pro{flex:none;display:inline-block;padding:2px 8px;border-radius:8px;background:#7650E8;color:#fff;font-family:var(--font-display);font-size:var(--fs-sm);font-weight:700;line-height:1.35;letter-spacing:0}
+.k-pro.big{font-size:var(--fs-lg);padding:2px 9px}
+.k-probtn{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:var(--tap);min-height:var(--tap);margin-block:-12px;padding:0;background:none;color:inherit;touch-action:manipulation}
+.k-probtn:active .k-pro{opacity:.7}
+.menm{display:flex;align-items:center;gap:var(--sp-1)}
+.menm b{min-width:0}
 /* ---------- My gyms (ui/screen-gyms.js; Ivan, 22 Dec: «Це окей, все, одобрюю») ----------
    The area's hue is Sport's wherever the screen was opened from. The screens have a bar of their own and no tab bar. */
 .gy,.dy{--acc:var(--acc-train)}
@@ -6743,6 +6929,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/core/store.js"></script>
 <script src="js/core/drafts.js"></script>
 <script src="js/core/view.js"></script>
+<script src="js/core/pro.js"></script>
 <script src="js/core/resume.js"></script>
 <script src="js/core/lang.js"></script>
 <script src="js/data/strings/a11y.js"></script>
@@ -6799,6 +6986,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/peak.js"></script>
 <script src="js/data/strings/plans.js"></script>
 <script src="js/data/strings/prio.js"></script>
+<script src="js/data/strings/pro.js"></script>
 <script src="js/data/strings/profile.js"></script>
 <script src="js/data/strings/prog.js"></script>
 <script src="js/data/strings/progshare.js"></script>
@@ -7069,6 +7257,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/garmin-send.js"></script>
 <script src="js/ui/garmin-ex.js"></script>
 <script src="js/ui/screen-claude.js"></script>
+<script src="js/ui/screen-pro.js"></script>
 <script src="js/ui/screen-connect.js"></script>
 <script src="js/ui/export-tables.js"></script>
 <script src="js/ui/screen-erase.js"></script>
@@ -7087,6 +7276,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-sport.js"></script>
 <script src="js/ui/screen-recipes.js"></script>
 <script src="js/ui/screen-cal.js"></script>
+<script src="js/ui/cal-views.js"></script>
 <script src="js/ui/screen-form.js"></script>
 <script src="js/ui/screen-zones.js"></script>
 <script src="js/ui/screen-curve.js"></script>

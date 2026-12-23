@@ -55,6 +55,18 @@ function planResume(m){
   return activateMeso(m);
 }
 
+/* How many programs of one's own stand in the list. A finished block and one put away are history, not a place taken:
+   the next block of the same program is never asked about. */
+const planOwnCount=()=>ST.mesos.filter(m=>m&&!m.archived&&!mesoFinished(m)).length;
+/* Whether one more program can be added: the free plan holds a number of them (core/pro.js proLimit; Ivan, 22 Dec:
+   «якщо ти маєш… більше ніж 5 програм, ти теж маєш мати ПРО»). It is asked only before a NEW one is begun. What is
+   already there, however many, is used, edited, repeated and brought back freely; a program from a file is never
+   limited; and nothing is asked while a workout is on. */
+function planRoom(){
+  const n=proLimit('programmes');
+  return n==null||!!ST.draft||planOwnCount()<n;
+}
+
 /* A copy of the plan's days from week one, standing next to it, not switched on. */
 function planDuplicate(m,name){
   if(!m)return null;

@@ -254,6 +254,15 @@ Recraft (model `nano_banana_3`, some sharpened with its crisp upscale) on a paid
 holder; then cut out and toned to graphite and violet. No real gym, person or brand is in them. Each file says what it is in its
 XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`). `test/gyms-ui.test.js` holds the folder.
 
+## Pictures of OVERHUMAN Pro (`public/img/pro`)
+
+Vendored, cut out on nothing, each for the dark theme (`-dark`) and the light one (`-light`): `have` (the mannequin holding the
+violet plate, 760 px wide), `mine` (the plate in its hands, 800), `pair` (a large plate and a small one, 960), `steps` (climbing,
+800), `fail` (the plate off the bar, 960 and 860), `rack` (five plates on a rack and a sixth beside it, 960 and 860), and `plate`
+(192, both themes). AI illustrations generated on 22 Dec 2026 with Recraft on a paid account, whose output belongs to the account
+holder; then cut out and evened to the page. No real person, brand or text is in them. Each file says what it is in its XMP
+(`DigitalSourceType` = `trainedAlgorithmicMedia`). `test/pro-screen.test.js` holds the folder.
+
 ## Sign-in pictures (`public/img/signin`)
 
 The 15 animals of the sign-in screen (`SIGN_PICS`, `ui/screen-signin.js`), cut out, up to 1200 px on the long side, vendored.

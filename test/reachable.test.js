@@ -75,13 +75,14 @@ t('every routed screen is navigated to from somewhere',function(){
 /* The watch's data had one door, inside the training tab's list of further
    places — not where somebody looks for last night's sleep. The classic
    design also had one in the profile; with one design for everyone (Ivan,
-   15 Dec, ui-inventory.renames.json) the door is Sport's «Activities» row,
-   the one every person sees. Named outright so that losing it says which
+   15 Dec, ui-inventory.renames.json) the door is the «All activities» row of
+   Analytics · Overall, the one every person sees (sleep, HRV and resting
+   heart rate stand on Health itself). Named outright so that losing it says which
    screen lost a door rather than only that some screen did. */
-t('the activities screen, which holds the watch data, is linked from Sport',function(){
+t('the activities screen, the log of what the watch recorded, is linked from Analytics',function(){
   const sport=SRC[path.join(UI,'ui','screen-sport.js')]||'';
   ok(/go\(\\?['"]acts\\?['"]/.test(sport),
-    'Sport no longer leads to Activities: sleep, HRV and resting heart rate have no door again');
+    'Analytics no longer leads to Activities: the runs, swims and rides have no shared list again');
 });
 
 t('and the scan would notice if a door were removed',function(){

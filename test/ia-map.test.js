@@ -62,13 +62,16 @@ const SCREEN_OF={
   /* Location in the profile (Ivan, 14 Dec): its screen, searches, its two questions, and Settings signed in */
   /* the owner's admin panel (ui/screen-admin.js), drawn by layout-lint's ADM_SCREENS */
   'adm-overview':'admin','adm-people':'adminPeople','adm-person':'adminPerson','adm-why':'adminWhy','adm-export':'adminWhy',
-  'adm-data':'adminData','adm-log':'adminLog','adm-places':'adminSec','adm-ai':'adminSec','adm-garmin':'adminSec','adm-sync':'adminSec',
+  'adm-data':'adminData','adm-log':'adminLog','adm-pro':'adminPro','adm-places':'adminSec','adm-ai':'adminSec','adm-garmin':'adminSec','adm-sync':'adminSec',
   'adm-push':'adminSec','adm-row':'viewMe','more-friends':'viewMe','more-nofriends':'viewMe','adm-stale':'admin','adm-code':'adminCode',
   location:'loc','location-proposed':'loc','search-city':'search','search-country':'search',
   'sheet:location still here':'loc','sheet:location remove':'loc','sheet:settings signed in':'setSheet','sheet:profile signed in':'idSheet',
   /* Settings and its sections, screens since 20 Dec (Ivan: «Попереднє меню тоді не має напевно бути попапом») */
   'settings signed in':'settings','profile signed in':'setId','notifications signed in':'setNotif',
   /* the Feed signed in, Find athletes, the one-time «Хто бачить твої тренування» (Ivan, 15 Dec) */
+  /* OVERHUMAN Pro: its states, and the Pro row where AI adds to the app's own answer (Ivan, 22 Dec) */
+  'pro-free':'pro','pro-soon':'pro','pro-hold':'pro','pro-thanks':'pro','me-pro':'viewMe','me-tester':'viewMe','pro-tester':'pro','pro-order':'proorder','pro-need':'proorder','pro-month':'proorder','pro-off':'pro','pro-early':'pro','pro-paid':'pro','pro-ending':'pro','pro-failing':'pro','pro-gift':'pro','pro-none':'pro','pro-left':'pro','pro-age':'pro',
+  'pro-conn':'pro','pro-prog':'pro','pro-why':'pro','pro-stats':'stats','pro-row':'viewMe','pro-weekly':'weekly','pro-swap':'swap','pro-supp':'suppOwn','sheet:pro cancel':'pro','sheet:pro withdraw':'pro','sheet:pro why':'coachSheet',
   'crew-feed':'crew',athletes:'athletes',post:'post','sheet:vis first':'visSheet','sheet:vis teen':'visSheet',
   /* the "⋯" of a post and of a person (Ivan, 22 Dec): one sheet over the Feed or the profile, its steps drawn into it */
   'friend followed':'friend','sheet:post menu':'crew','sheet:post why':'crew','sheet:post reasons':'crew','sheet:post thanks':'crew',
@@ -103,7 +106,7 @@ const SCREEN_OF={
   'nd-history-bike':'endurHist',
   'nd-act':'act','sheet:send a workout: where':'wsSheet','sheet:send a workout: Zwift':'wsPlace','nd-cal-edit':'calEdit','nd-cal-edit-plan':'calEdit','sheet:builder: a step':'sbStep','sheet:builder: a repeat':'sbRepSheet','sheet:builder: a template':'sbTplSheet','nd-act-swim':'act','sheet:workout: what weighted power is':'actNpInfo','sheet:workout: what SWOLF is':'actSwInfo','nd-curve':'curve','nd-curve-empty':'curve','sheet:curve: what the power curve is':'curveInfo','nd-zones':'zones','nd-zones-swim':'zones','nd-thr-edit':'thrEdit','nd-thr-pace':'thrEdit','nd-thr-test':'thrTest','nd-thr-swim':'thrTest','sheet:zones: what a threshold is':'thrInfo',
   'nd-form':'form','nd-form-short':'form','nd-form-all':'form','nd-form-home':'viewTrain','sheet:form: how to read':'formInfo',
-  'nd-cal':'cal','nd-cal-bike':'cal','nd-cal-empty':'cal','nd-cal-item':'calItem','nd-cal-gymday':'calItem','nd-cal-add':'calAdd','nd-cal-add-gym':'calAdd',
+  'nd-cal':'cal','nd-cal-bike':'cal','nd-cal-empty':'cal','nd-cal-month':'cal','nd-cal-moving':'cal','nd-cal-day':'cal','nd-cal-item':'calItem','nd-cal-gymday':'calItem','nd-cal-add':'calAdd','nd-cal-add-gym':'calAdd',
   'sheet:calendar: pause':'calPauseSheet','sheet:calendar: another day':'calDays','sheet:calendar: why likely':'calEstInfo',
   'nd-patterns':'recPat','nd-improve':'recHow',
   /* the chat with reactions, the exercise search, the coach's sheets, the cycle's sheets, the swap's list */

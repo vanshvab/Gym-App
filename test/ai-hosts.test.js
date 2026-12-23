@@ -38,6 +38,7 @@ function is(a, b, m) { const x = JSON.stringify(a), y = JSON.stringify(b); if (x
    model provider: there is exactly one. */
 const HOSTS = {
   'api.anthropic.com': { what: 'Anthropic, the AI provider', ai: true },
+  'api.stripe.com': { what: 'Stripe, payments for Pro' },
   'api.resend.com': { what: 'Resend, sign-in and owner letters' },
   'accounts.google.com': { what: 'Google sign-in' }, 'oauth2.googleapis.com': { what: 'Google sign-in' },
   'connect.garmin.com': { what: 'Garmin' }, 'diauth.garmin.com': { what: 'Garmin' }, 'apis.garmin.com': { what: 'Garmin' },

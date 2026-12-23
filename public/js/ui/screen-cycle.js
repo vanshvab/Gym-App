@@ -54,12 +54,12 @@ function cycleLens(){
 /* ---------- the cycle where a person meets it ----------
    Ivan, 14 Dec: "бо в здоровя він далеко і якийсь дивний", then "ботцей
    дизайн неприйнятний" and "цикл має повністю відкриватись по кліку". So the
-   cycle is one row near the top of Health (and in More, and where the old
-   design kept its card), and one tap on it opens everything: the Cycle
-   screen. Only for someone who has said she has a cycle — the question is
-   asked of those it can concern, and the answer is already intimate. */
+   cycle is one tile among Today's on Health (ui/screen-health.js; Ivan,
+   23 Dec: «Лише в слайдері», so no row repeats it under the strip) and one
+   in More, and one tap on it opens everything: the Cycle screen. The tile is
+   only for someone who has said she has a cycle, and it cannot be hidden. */
 
-/* What today is, once, for the row, the More tile and the screen.
+/* What today is, once, for Today's tile, the More tile and the screen.
    kind: 'off' (not tracking), 'none' (tracking, nothing logged), 'stale'
    (the last first day is too old to count from), 'period', 'day'. */
 function cyState(){
@@ -84,8 +84,6 @@ function cyRecent(m){
   if(!ns.length)return null;
   return{lo:Math.min.apply(null,ns),hi:Math.max.apply(null,ns),med:Math.round(cycMedian(ns)),n:ns.length};
 }
-/* The ring: today's day of the cycle against its usual length, one stroke on
-   a quiet track, drawn the same in the row, in More and on the screen. */
 /* The cycle as phases, each a share of the forecast length: the period, then
    (steady cycles only — the same display rule as the hero) the follicular
    days, the fertile window and the luteal days. Irregular: the period and the rest. */
@@ -101,8 +99,7 @@ function cySegs(s){
   }else segs.push({c:'r',a:pl/L,b:1});
   return segs;
 }
-/* The day of the cycle where the cycle is a row (Health, Strategy) or a
-   tile (More): a square badge, the day's number over a short phase line with
+/* The day of the cycle on Strategy's tile: a square badge, the day's number over a short phase line with
    a square today tick — the hero's line, scaled down. No ring (Ivan, 14 Dec:
    "Не використовуємо круги в календарях та інших місцях у циклах /
    місячних"). The phases are cySegs()'s, the same rule as the screen:
@@ -112,28 +109,6 @@ function cyBadge(s){
   const line=segs.map(function(g){return'<i class="cyph-'+g.c+'" style="left:'+pc(g.a)+';width:'+pc(g.b-g.a)+'"></i>'}).join('');
   return'<span class="cyb" aria-hidden="true"><b class="num">'+s.day+'</b><span class="cybl">'+line+'<em style="left:'+pc(f)+'"></em></span></span>';
 }
-function cyNextLine(p,short){
-  return p.late>0?t('cycle.late',{n:p.late}):t(short?'cycle.rowNextShort':'cycle.rowNext',{range:cyRange(p.next.lo,p.next.hi)});
-}
-/* The row's appear (600 ms: the words fade in) plays once a launch, not on
-   every redraw of Health. Not a view choice: nothing to keep. */
-let CYR_SHOWN=false;
-/* The row in Health. One tap anywhere on it opens the Cycle screen. */
-function cycleRow(){
-  const s=cyState(); if(s.kind==='off')return'';
-  let label,sub,pic;
-  if(s.kind==='none'){label=t('cycle.title');sub=t('cycle.rowFirst');pic=uiPic('drop')}
-  else if(s.kind==='stale'){label=t('cycle.title');sub=t('cycle.staleCard',s);pic=uiPic('drop')}
-  else{pic='<span class="k-ic" aria-hidden="true">'+cyBadge(s)+'</span>';
-    if(s.kind==='period'){label=t('cycle.rowPeriod',{n:s.day});sub=t('cycle.rowStarted',{date:cyDate(s.start)})}
-    else{label=t('cycle.rowDay',{n:s.day});sub=cyNextLine(s.p,1)}}
-  const anim=!CYR_SHOWN; CYR_SHOWN=true;
-  return uiList([uiRow({pic:pic,label:esc(label),sub:esc(sub),raw:true,onclick:"go('cycle')",chev:true,
-    cls:'cyhrow'+(anim?' cyin':''),attr:'data-cycle="row"'})]);
-}
-/* Where the old design draws the card (Strategy) the row stands now: the
-   card's strip, lengths and paragraphs are on the Cycle screen. */
-function cycleCard(){return cycleRow()}
 /* The More tab's tile: [icon html, title, the state, what a tap does]. For
    someone who has said she has no cycle — or not said — it still shows, as the
    way to find the feature: the screen then says how to turn it on. Never for

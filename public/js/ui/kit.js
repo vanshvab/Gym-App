@@ -343,6 +343,14 @@ function uiRow(o){
     (o.value!=null&&o.value!==''?'<span class="k-value">'+esc(tr(String(o.value)))+'</span>':'')+
     (o.end||'')+(o.chev?icon('fwd',14):'')+'</'+end+'>';
 }
+/* The small "Pro" label, the one mark of Pro: beside a name, at an AI place, in the name of the plan. Tapped, it always
+   opens the Pro screen (Ivan, 23 Dec: «по кліку на будь-яке Pro, саме на цю маленьку іконочку, … відкриватися сторінку
+   Pro»). A button of its own, 44 px to the finger; {in:true} is the same shape without one, inside a row that is
+   itself the button to the Pro screen, or on that screen. */
+function uiPro(o){
+  const s='<span class="k-pro'+(o&&o.big?' big':'')+'">Pro</span>';
+  return o&&o.in?s:'<button type="button" class="k-probtn" aria-label="'+esc(t('pro.tagOpen'))+'" onclick="event.stopPropagation();proTap()">'+s+'</button>';
+}
 /* An icon in a tile, the leading picture of a row (uiRow {pic}). */
 function uiPic(name){return'<span class="k-ic" aria-hidden="true">'+icon(name,20)+'</span>'}
 /* A titled list is one group with its own gap, heading to card --sp-2: the heading used to lean on the gap of
@@ -514,8 +522,9 @@ function scopeSet(key,val,was){
   const e=typeof window!=='undefined'?window.event:null, b=e&&e.target&&e.target.closest&&e.target.closest('.k-segrow>button');
   const on=b&&b.parentNode.querySelector('button[aria-selected="true"]');
   if(on&&typeof ntScope==='function')ntScope(+b.getAttribute('data-i')>+on.getAttribute('data-i')?1:-1);
+  const left=typeof tabPageLeave==='function'?tabPageLeave(key,val):null;   // the switch of a tab's page opened from elsewhere (ui/tabs.js)
   viewSet(key,val);render();
-  window.scrollTo(0,SCOPEY[key+':'+val]||0);
+  if(!(left&&left.same))window.scrollTo(0,SCOPEY[key+':'+val]||0);
 }
 /* A tab's pinned switch lives IN the app bar, as its second row (index.html, .appbar.seg): one sticky layer, so
    nothing can drift between header and switch and nothing shows through between them (P0, 12 Dec). render()

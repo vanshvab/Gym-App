@@ -25,16 +25,13 @@ function saveAct(){
 }
 
 /* ---------- screen ----------
-   Top to bottom, in the order the lifter needs it: how recovered the body
-   is today and what to do about it, where those numbers come from, the
-   week's other activity, then the history as short rows that open. */
+   The log of everything that is not a barbell: «+» to write one down, then the history as short rows that open.
+   Recovery is on Health; this week and the triathlon card are on Analytics · Overall, the page this one is
+   opened from (Ivan, 23 Dec: «нічого зайвого бути не має. Дублікатів також»; docs/redesign/ia.md 3.3). */
 function viewActs(){
   /* A sorted copy: a list of days arrives in the order the merge left it (CLAUDE.md, State). */
   const list=actsSorted();
   let h=uiBack()+uiTitle(esc(tr('Активності')),{right:'<button class="iconbtn" aria-label="'+esc(tr('Записати активність'))+'" onclick="actSheet()">'+icon('plus',20)+'</button>'});
-  h+=recoverySection();
-  h+=actWeekCard();
-  const tri=triCard(); if(tri)h+=tri;
   h+='<div class="sectitle">'+esc(tr('Історія'))+'</div>';
   if(!list.length)h+='<div class="card"><p class="muted sm" style="margin:0">'+esc(tr('Силові пишуться на вкладці Тренування. Тут усе інше: біг, вело, плавання, ходьба. Натисни +, щоб записати, або імпортуй архів Garmin.'))+'</p></div>';
   else{
@@ -198,10 +195,9 @@ function recCmp(m){
 
 /* The whole recovery part of the screen. Nothing at all without watch data:
    a lifter with no watch is not shown four empty cards. */
-/* fold: the new design's Health draws Patterns and How to improve as two rows
-   that open them (viewRecPatterns / viewRecImprove), so the section stops after
-   the day's card. Without it — everywhere else — it is drawn whole, as before. */
-function recoverySection(fold){
+/* Patterns and How to improve are two rows under it on Health, each opening its
+   own screen (viewRecPatterns / viewRecImprove): the section ends with the day's card. */
+function recoverySection(){
   if(!recoveryRead())return'';
   const P=recoveryPeriod(RECP.mode,RECP.off); if(!P)return'';
   const canBack=addDays(P.from,-1)>=P.first;
@@ -212,9 +208,6 @@ function recoverySection(fold){
     '<div class="vcweek recnav"><button class="iconbtn sm" aria-label="'+esc(t('rec.earlier'))+'" onclick="recNav(1)" '+(canBack?'':'disabled')+'>'+icon('back',16)+'</button>'+
     '<b>'+esc(label)+'</b><button class="iconbtn sm" aria-label="'+esc(t('rec.later'))+'" onclick="recNav(-1)" '+(RECP.off?'':'disabled')+'>'+icon('fwd',16)+'</button></div>';
   h+=P.n===1?recoveryCard(P.to,!RECP.off):recPeriodCard(recoverySummary(RECP.mode,RECP.off));
-  if(fold)return h;
-  h+=recPatternsHtml(P);
-  h+=recImproveHtml(P);
   return h;
 }
 /* Garmin's API Brand Guidelines: readings that came through Garmin's API

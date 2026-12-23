@@ -62,7 +62,7 @@ Ivan approved the fixes; Ivan decided C10 («дані цифри ми перен
   the state in words (phase, "Irregular cycle", "Period"), "Next period ~range"; monochrome month grid (logged =
   solid circle, expected = hatched dashed band, today = ring; a day up to today opens its log); the lengths as bars;
   "Worth mentioning to a doctor" (`cycleDocSheet`, cycFlags in words with numbers); history (4 rows + "All N");
-  "How the app uses your cycle" (`cycleHowSheet`). The Health row `cycleRow()` right under Today; a More tile
+  "How the app uses your cycle" (`cycleHowSheet`). In Health the Cycle tile of Today (the row `cycleRow()` under it went on 23 Dec, Ivan: «Лише в слайдері»); a More tile
   `cycleMoreTile()` (also for people with tracking off — it opens the turn-on state); Settings `cycleSettingsLink()`;
   the weekly line and the chart note open the screen. The day log `cycleLog(d)` grouped Period / Pain and symptoms /
   How you feel, "Another day", "Clear this day". One colour token `--cy-mark` / `--cy-ink` (index.html).

@@ -90,7 +90,7 @@ const PI_FLAG_TXT={sets:()=>t('imp.f_sets'),reps:()=>t('imp.f_reps'),'reps-order
   'no-sets':()=>t('imp.f_no-sets'),'not-a-number':()=>t('imp.f_not-a-number'),'raw-differs':()=>t('imp.f_raw-differs'),
   'rir-rpe':()=>t('imp.f_rir-rpe'),weight:()=>t('imp.f_weight'),lb:()=>t('imp.f_lb'),'no-date':()=>t('imp.f_no-date')};
 function piRetry(){if(PI_LAST)piRun(PI_LAST)}
-function piByHand(){PIMP=null;NAV=NAV.filter(x=>x.screen!=='progReview'&&x.screen!=='progImport');openBuilder({name:'',kind:'custom',src:'hand',days:[]})}
+function piByHand(){if(proDoor())return;PIMP=null;NAV=NAV.filter(x=>x.screen!=='progReview'&&x.screen!=='progImport');openBuilder({name:'',kind:'custom',src:'hand',days:[]})}
 /* Sending a picture or text to the reader is the person's choice, asked
    once and kept (settings.aiImport, a dated decision: domain/imports.js);
    Settings → Private turns it off and on again (aiImportS). */
