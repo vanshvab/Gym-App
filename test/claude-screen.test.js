@@ -64,6 +64,21 @@ const SIGNIN="CL().token='tok';CL().user={handle:'anna',name:'Anna'};";
       eq(opened,'https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=OVERHUMAN&connectorUrl=https%3A%2F%2Foverhuman.app%2Fmcp','Claude\'s install link');ok(/Read only|Лише читання/.test(s),'read-only');ok(/Nothing connected|нічого не підключено/.test(s),'empty list');
       eq(await wide(),false,'wider than 320 px');
     });
+    /* CI, 23 Dec (main, c5849ce): "no list". The screen was drawn before the old answer was cleared, so while the
+       plan (billing/me) was still on its way the page showed the last visit's list with no wait line. Here the
+       plan is held back; what the page shows until it comes must be the wait, never the old list. */
+    await t(lang+': opened again while the plan is slow: the wait line, not the list of last time',async()=>{
+      let free;const held=new Promise(r=>{free=r});
+      await pg.route('**/api/billing/me',async r=>{await held;await r.fulfill({status:200,contentType:'application/json',body:'{}'})});
+      GRANTS=[{id:'g1',name:'Claude',since:Date.parse('2026-12-01T10:00:00Z'),used:null}];
+      const seen=await ev(async()=>{CSTAT={url:'https://overhuman.app/mcp',grants:[]};NAV=[];TAB='me';claudeOpen();
+        for(let i=0;i<200&&!CSTAT;i++)await new Promise(r=>setTimeout(r,25));
+        const k=document.querySelector('.k-screen');return{answered:!!CSTAT,wait:!!k.querySelector('.k-wait'),old:!!k.querySelector('#c_how')}});
+      free();
+      eq(seen,{answered:true,wait:true,old:false});
+      await pg.waitForFunction(()=>!!document.getElementById('c_list'),null,{timeout:20000});
+      await pg.unroute('**/api/billing/me');
+    });
     await t(lang+': a connection is listed and Disconnect asks first, then sends its id',async()=>{
       GRANTS=[{id:'g1',name:'Claude',since:Date.parse('2026-12-01T10:00:00Z'),used:null}];
       await ev(()=>claudeOpen());await loaded('CSTAT');
