@@ -19,20 +19,22 @@ async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail+
 function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' expected '+JSON.stringify(b)+', got '+JSON.stringify(a))}
 
 (async()=>{
+  let mode='ok', hits=0;
+  const wire=async pg=>{
+    await pg.route('https://world.openfoodfacts.org/**',async route=>{
+      hits++;
+      const code=(route.request().url().match(/product\/(\d+)/)||[])[1];
+      if(mode==='never')return;                                  // no answer at all: the request just hangs
+      if(mode==='slow')await new Promise(r=>setTimeout(r,800));
+      const p=OFF[code];
+      route.fulfill({status:200,contentType:'application/json',
+        body:JSON.stringify(p?{code,status:1,status_verbose:'product found',product:p}:{code,status:0,status_verbose:'product not found'})});
+    });
+  };
   let P;
-  try{P=await boot({lang:'en',seed:'lifter',page:{viewport:{width:390,height:844}}})}catch(e){console.log('boot failed: '+e.message);P=null}
+  try{P=await boot({lang:'en',seed:'lifter',page:{viewport:{width:390,height:844}},wire})}catch(e){console.log('boot failed: '+e.message);P=null}
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
   const pg=P.page, v=e=>P.value(e);
-  let mode='ok', hits=0;
-  await pg.route('https://world.openfoodfacts.org/**',async route=>{
-    hits++;
-    const code=(route.request().url().match(/product\/(\d+)/)||[])[1];
-    if(mode==='never')return;                                  // no answer at all: the request just hangs
-    if(mode==='slow')await new Promise(r=>setTimeout(r,800));
-    const p=OFF[code];
-    route.fulfill({status:200,contentType:'application/json',
-      body:JSON.stringify(p?{code,status:1,status_verbose:'product found',product:p}:{code,status:0,status_verbose:'product not found'})});
-  });
   const settle=ms=>pg.waitForTimeout(ms||150);
   const screen=()=>v("NAV.length?NAV[NAV.length-1].screen:null");
   const sheetOpen=()=>pg.$('#scrim .sheetc').then(Boolean);

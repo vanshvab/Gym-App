@@ -424,6 +424,17 @@ CREATE TABLE IF NOT EXISTS mod_actions (
   seen_at    INTEGER
 );
 CREATE INDEX IF NOT EXISTS idx_mod_actions_user ON mod_actions(user_id, created_at);
+-- "Not interested" in a post and muting a person's posts (worker/safety.js):
+-- left out of this person's own feed on every device; nobody else is affected.
+CREATE TABLE IF NOT EXISTS feed_hides (
+  user_id        TEXT NOT NULL,
+  kind           TEXT NOT NULL,            -- 'workout' | 'user'
+  target_id      TEXT NOT NULL,            -- the workout's id, or the muted person's user id
+  target_user_id TEXT NOT NULL,            -- whose it is: goes with their account
+  at             INTEGER NOT NULL,
+  PRIMARY KEY (user_id, kind, target_id)
+);
+CREATE INDEX IF NOT EXISTS idx_feed_hides_target ON feed_hides(target_user_id);
 
 -- Deleting an account (worker/account.js): the emailed confirmation code, as a
 -- hash, one per person, for 10 minutes. Created by the Worker if missing.
@@ -648,3 +659,143 @@ CREATE TABLE IF NOT EXISTS admin_daily (
 );
 
 CREATE TABLE IF NOT EXISTS schema_meta (k TEXT PRIMARY KEY, at INTEGER NOT NULL);
+
+-- OVERHUMAN Pro (worker/billing.js). One row per subscription, gift or friend
+-- month; an account's Pro is the best row that is in force. The free months of
+-- the first accounts and the 14 days of a new one are computed, never written.
+-- source: 'stripe' | 'grant' | 'friend'; ext_id: Stripe's sub_… or our own id.
+-- status: what Stripe last said, mapped (worker/billing.js billStatus); the
+-- moment-dependent part (is it still inside period_end or grace_end) is decided
+-- on reading. test = 1: a Stripe sandbox row, never Pro for a customer.
+-- terms / asked_at: the version of the terms the order was made under, and when
+-- the buyer asked for Pro to start at once.
+-- withdraw_at / kill: asked for and not finished yet are done by the cron.
+-- No card, no address, no e-mail. On erasure user_id becomes 'erased' and the
+-- note goes; the money rows are kept 5 years (retention.js, bookkeeping).
+CREATE TABLE IF NOT EXISTS billing_subs (
+  id          TEXT PRIMARY KEY,
+  user_id     TEXT,
+  source      TEXT NOT NULL,
+  ext_id      TEXT NOT NULL,
+  status      TEXT NOT NULL,
+  plan        TEXT,
+  renews      INTEGER NOT NULL DEFAULT 0,
+  started_at  INTEGER NOT NULL,
+  period_end  INTEGER,
+  grace_end   INTEGER,
+  ended_at    INTEGER,
+  price_minor INTEGER,
+  currency    TEXT,
+  test        INTEGER NOT NULL DEFAULT 0,
+  lang        TEXT,
+  terms       TEXT,
+  asked_at    INTEGER,
+  note        TEXT,
+  withdraw_at INTEGER,
+  refunded_at INTEGER,
+  kill        INTEGER NOT NULL DEFAULT 0,
+  read_at     INTEGER NOT NULL DEFAULT 0,
+  updated_at  INTEGER NOT NULL,
+  UNIQUE (source, ext_id)
+);
+CREATE INDEX IF NOT EXISTS idx_billing_subs_user ON billing_subs(user_id);
+CREATE INDEX IF NOT EXISTS idx_billing_subs_due ON billing_subs(source, period_end);
+
+-- Stripe's notifications already handled, so one delivered twice is done once.
+-- Only its number, kind and subscription; never the message itself.
+CREATE TABLE IF NOT EXISTS billing_events (
+  ext_id     TEXT PRIMARY KEY,
+  type       TEXT NOT NULL,
+  sub_ext    TEXT,
+  at         INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_billing_events_at ON billing_events(at);
+
+-- Every letter about a subscription, once each: kind 'start' | 'cancel' |
+-- 'withdraw' | 'first' | 'renew' | 'run', k which one of its kind. No address,
+-- no text; sub_id is billing_subs.id.
+CREATE TABLE IF NOT EXISTS billing_msgs (
+  sub_id     TEXT NOT NULL,
+  kind       TEXT NOT NULL,
+  k          TEXT NOT NULL,
+  lang       TEXT NOT NULL,
+  at         INTEGER NOT NULL,
+  PRIMARY KEY (sub_id, kind, k)
+);
+
+-- Which Stripe customer an account is, and the checkout page it opened last
+-- (a new one closes the old one, so nobody pays twice). Gone on erasure.
+CREATE TABLE IF NOT EXISTS billing_ids (
+  user_id     TEXT PRIMARY KEY,
+  customer    TEXT UNIQUE,
+  session_id  TEXT,
+  session_at  INTEGER
+);
+
+-- The order page an erased account had opened last, until Stripe says it is settled (closed, or paid, ended and paid
+-- back). Only the page's number: no account, no customer. The row goes when it is done.
+CREATE TABLE IF NOT EXISTS billing_closed (
+  session_id  TEXT PRIMARY KEY,
+  at          INTEGER NOT NULL,
+  tried_at    INTEGER NOT NULL DEFAULT 0
+);
+
+-- Which items of Pro the owner has switched (worker/billing.js PRO_ITEMS): pro 1 = only with Pro, 0 = free for
+-- everybody; no row = the code's default, Pro. The log has one row per change. No person in either.
+CREATE TABLE IF NOT EXISTS pro_switch (
+  k    TEXT PRIMARY KEY,
+  pro  INTEGER NOT NULL,
+  at   INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS pro_switch_log (
+  id   TEXT PRIMARY KEY,
+  k    TEXT NOT NULL,
+  pro  INTEGER NOT NULL,
+  at   INTEGER NOT NULL
+);
+
+-- Wahoo, Polar, Hammerhead (worker/links.js): the link with its tokens sealed, a sign-in under way,
+-- and the ids of workouts waiting for the person's phone. No workout is stored here.
+CREATE TABLE IF NOT EXISTS link_accounts (
+  user_id     TEXT NOT NULL,
+  service     TEXT NOT NULL,
+  ext_user    TEXT NOT NULL,
+  access_enc  TEXT,
+  refresh_enc TEXT,
+  access_exp  INTEGER,
+  listed_at   INTEGER,
+  lost_at     INTEGER,
+  created_at  INTEGER NOT NULL,
+  PRIMARY KEY (user_id, service)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_link_accounts_ext ON link_accounts(service, ext_user);
+CREATE TABLE IF NOT EXISTS link_flow (
+  state      TEXT PRIMARY KEY,
+  user_id    TEXT NOT NULL,
+  service    TEXT NOT NULL,
+  expires_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS link_waiting (
+  user_id    TEXT NOT NULL,
+  service    TEXT NOT NULL,
+  ext_id     TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  taken_at   INTEGER,
+  PRIMARY KEY (user_id, service, ext_id)
+);
+
+-- A program or a folder sent in a chat (message_id) or behind a link (token);
+-- pack is a snapshot, read through public/js/domain/program-share.js (worker/shares.js).
+CREATE TABLE IF NOT EXISTS program_shares (
+  id         TEXT PRIMARY KEY,
+  user_id    TEXT NOT NULL,
+  message_id TEXT,
+  token      TEXT,
+  ref        TEXT,
+  meta       TEXT NOT NULL,
+  pack       TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_program_shares_msg ON program_shares(message_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_program_shares_token ON program_shares(token);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_program_shares_ref ON program_shares(user_id, ref);

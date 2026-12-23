@@ -585,7 +585,7 @@ function cafAgain(entryId,date){
   const own=e.code?null:dishList().find(function(x){return foodKey(x)===foodKey(e)});
   if(own&&dishDrink(own))return cafDishAdd(own.id,date,e);
   return addFood({date:date||today(),name:e.name,g:e.g,per:Object.assign({},e.per),nut:e.nut?Object.assign({},e.nut):null,
-    nutGap:e.nutGap,drink:e.drink,dk:e.dk,qty:e.qty,unit:e.unit,code:e.code,mid:e.mid})||null;
+    nutGap:e.nutGap,drink:e.drink,dk:e.dk,rcp:e.rcp,qty:e.qty,unit:e.unit,code:e.code,mid:e.mid})||null;
 }
 
 /* The day's entries of each drink, newest first: what the back arrow on More takes, one at a time, like the

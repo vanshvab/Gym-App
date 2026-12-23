@@ -102,3 +102,8 @@ Ivan, 21 Dec, on the three brain ideas (spec `docs/redesign/brain-ideas-2026-12-
 - PR #293 — Б and В (Sport day card, Start question, budget sheet), merged as c26bcf811.
 - A's domain (`learn-cut.js`, S146), merged as 6c27a1894 (#294).
 - A on Food's Suggested changes — this PR (`test/cut-strength-sugg.test.js`).
+
+### 23 Dec — learning reads the log once
+- `learnAll` works inside `lrnPass`: a block's sessions, a session's sets per muscle and its scores are read once and
+  shared, and dropped when it returns. 529 workouts: 40 ms → 11 ms after each save on a computer; answers identical.
+  Test `test/learn-one-reading.test.js` (counts readings, not time).

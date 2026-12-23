@@ -249,7 +249,7 @@ function switchRow(label,on,fn,opt){
    ui/screen-access.js), so they all look the same. Built on the kit's uiRow.
    stTile: the icon on its grey tile. hue — 'train', 'food', 'health' or 'stats' — is for the rows that
    stand for an area (Settings: Training, Food, Health and cycle) and only those (Ivan, 21 Dec: the colour
-   names the area; Access and privacy and the like stay grey). It colours the tile only, never a state.
+   names the area; Access and privacy and the like stay grey). It colours the icon's lines (Ivan, 23 Dec), never the tile and never a state.
    stRow({ic, hue, label, value, ask, onclick, cls, attr}): tile, name, the value in grey (ask: an
    unanswered question, in the warning tone), a chevron when it leads somewhere.
    stGroup(title, rows, foot, cls): a small header, the rows, and a short footer. stPage wraps the groups. */
@@ -264,13 +264,41 @@ function stGroup(title,rows,foot,cls){
     '<div class="k-list">'+rows.join('')+'</div>'+(foot?'<p class="st-foot">'+esc(foot)+'</p>':'')+'</div>';
 }
 function stPage(groups){return'<div class="st-page">'+groups.join('')+'</div>'}
+/* The rest of the Settings rows, on the same component (Ivan, 21 Dec, of the B+ sheets: «Да, підходить тоді.»).
+   stSwitch(label, on, fn, ic, hue, attr): an on/off answer in the row, the kit's switchRow with a tile when the
+   group has them. stCheck(label, on, onclick, o): one answer of a few, the chosen one ticked, the iOS way a
+   multiple choice is asked (o.html: a label with markup, o.dis: shown, not offered yet). stAct(label,
+   onclick, bad): an action, centred, in the warning red when it ends or deletes something. A tile of hue
+   'theme' (stTile) is the one that carries more than one hue: the area hues behind «Aa» (Ivan, 21 Dec:
+   «Тема варіант 2… от це подобається»), index.html. */
+function stSwitch(label,on,fn,ic,hue,attr){
+  return'<button type="button" class="swrow" role="switch" aria-checked="'+(!!on)+'"'+(attr?' '+attr:'')+' onclick="'+fn+'(\''+(on?'0':'1')+'\')">'+
+    (ic?stTile(ic,hue):'')+'<span class="grow"><span class="swl">'+esc(label)+'</span></span><i class="sw" aria-hidden="true"></i></button>';
+}
+function stCheck(label,on,onclick,o){
+  o=o||{};
+  return uiRow({raw:true,label:o.html||esc(label),cls:'st-ck'+(o.dis?' st-dim':''),onclick:o.dis||!onclick?'void 0':onclick,
+    attr:(o.dis?'disabled':'aria-pressed="'+(!!on)+'"')+(o.attr?' '+o.attr:''),end:'<span class="st-tick" aria-hidden="true">'+(on?icon('check',20):'')+'</span>'});
+}
+function stAct(label,onclick,bad){return uiRow({raw:true,label:esc(label),cls:'st-act'+(bad?' st-bad':''),onclick:onclick})}
 function sheet(html){
+  if(typeof signinHolds==='function'&&signinHolds())return;   // nothing opens over the sign-in screen (ui/screen-signin.js)
   const c=SHEET&&$('#scrim .sheetc');
   const to=navSheetShown(html,c&&c.parentNode?c.parentNode.scrollTop:null);   // ui/nav.js: the scroll this sheet comes back to
   SHEET=html;
-  if(c&&c.parentNode){const sh=c.parentNode,y=sh.scrollTop,top0=sheetSizeFrom(sh);sheetFix(sh);sheetAtRest(sh.parentNode);c.innerHTML=tr(html);sheetPadAside(sh.parentNode);sh.scrollTop=to!=null?to:y;sheetSizeGlide(sh,top0);camGuard();return}
+  if(c&&c.parentNode){const sh=c.parentNode,y=sh.scrollTop,top0=sheetSizeFrom(sh),had=sheetFocusKey(c);sheetFix(sh);sheetAtRest(sh.parentNode);c.innerHTML=tr(html);sheetFocusBack(c,had);sheetPadAside(sh.parentNode);sh.scrollTop=to!=null?to:y;sheetSizeGlide(sh,top0);camGuard();return}
   renderSheet();
   if(to!=null){const sh=$('#scrim .sheet');if(sh)sh.scrollTop=to}
+}
+/* A button of the sheet that had the focus has it again once the sheet is drawn anew: a choice made with a reader or
+   a keyboard does not throw the person back to the top of the page. */
+function sheetFocusKey(c){
+  const a=document.activeElement;
+  return a&&a.tagName==='BUTTON'&&c.contains(a)?a.getAttribute('onclick'):null;
+}
+function sheetFocusBack(c,js){
+  const b=js&&Array.prototype.find.call(c.querySelectorAll('button[onclick]'),function(x){return x.getAttribute('onclick')===js});
+  if(b)b.focus({preventScroll:true});
 }
 /* An open sheet whose content changes height — a section stepping back to the
    sheet it belongs to, a row that opens — glides to its new size instead of
@@ -526,6 +554,11 @@ function sheetState(on){
   on=!!on;
   const h=document.documentElement, b=document.body;
   if(on&&!SHEETLOCK)SHEETY=(typeof window!=='undefined'&&window.scrollY)||0;
+  /* The page behind steps back around the middle of what is on the SCREEN. CSS shrinks an element around its own
+     middle, and on a long page that is thousands of px below: the Feed fell out of sight when its "…" opened and
+     climbed back when it closed (Ivan's recording, 22 Dec). */
+  if(on&&!SHEETLOCK&&typeof document.querySelector==='function'){const m=document.querySelector('main');
+    if(m&&m.style&&m.getBoundingClientRect)m.style.transformOrigin='50% '+Math.round(window.innerHeight/2-m.getBoundingClientRect().top)+'px'}
   [h,b].forEach(function(e){if(e&&e.classList&&e.classList.toggle)e.classList.toggle('sheet-open',on)});
   if(!on&&SHEETLOCK&&typeof window!=='undefined'&&typeof window.scrollTo==='function'&&
      Math.abs((window.scrollY||0)-SHEETY)>1)window.scrollTo(0,SHEETY);
@@ -595,7 +628,8 @@ function renderSheet(){
 function dragToClose(scrim){
   const sh=scrim.querySelector('.sheet'), bar=scrim.querySelector('.grabwrap');
   if(!sh)return;
-  let y0=null,t0=0,dy=0,fromBar=false,scr=sh;
+  let y0=null,x0=0,t0=0,dy=0,fromBar=false,scr=sh,pulling=false;
+  const drop=()=>{y0=null;pulling=false;sh.classList.remove('dragging','pulling')};
 
   const start=(e,viaBar)=>{
     if(e.touches&&e.touches.length>1)return;             // a pinch is not a drag
@@ -606,16 +640,27 @@ function dragToClose(scrim){
     const sc=(e.target&&e.target.closest&&e.target.closest('.sfscroll'))||sh;
     if(!viaBar&&sc.scrollTop>0)return;                   // mid-scroll: let it scroll
     scr=sc;
-    fromBar=viaBar; y0=(e.touches?e.touches[0]:e).clientY; t0=Date.now(); dy=0;
+    const p=e.touches?e.touches[0]:e;
+    fromBar=viaBar; pulling=viaBar; y0=p.clientY; x0=p.clientX; t0=Date.now(); dy=0;
     sh.classList.add('dragging');
   };
   const move=e=>{
     if(y0==null)return;
-    const y=(e.touches?e.touches[0]:e).clientY;
+    const p=e.touches?e.touches[0]:e, y=p.clientY;
+    /* The first few pixels say what the finger is doing. Sideways it is on a slider or a strip and the sheet stays
+       where it is until the finger lifts, however far it drifts down: the soreness slider took the whole sheet with
+       it (Ivan, 23 Dec: «Ці стрибки теж виправити треба»). */
+    if(!pulling){
+      const dx=Math.abs(p.clientX-x0), down=y-y0;
+      if(down>dx&&e.cancelable)e.preventDefault();
+      if(Math.max(dx,Math.abs(down))<6)return;
+      if(dx>=Math.abs(down)){drop();return}
+      pulling=true; if(down>0){y0=y;sh.classList.add('pulling')}
+    }
     dy=y-y0;
     if(dy<=0){                                           // pulled back up past the start
       dy=0;sh.style.transform='';scrim.style.background='';
-      if(!fromBar&&scr.scrollTop>0){y0=null;sh.classList.remove('dragging')}
+      if(!fromBar&&scr.scrollTop>0)drop()
       return;
     }
     if(e.cancelable)e.preventDefault();
@@ -628,7 +673,7 @@ function dragToClose(scrim){
   const end=()=>{
     if(y0==null)return;
     const far=dy>(sh.offsetHeight||600)*0.25, fast=dy>40&&dy/Math.max(1,Date.now()-t0)>0.5;
-    y0=null; sh.classList.remove('dragging');
+    drop();
     if(far||fast){
       sh.style.transform='translateY(100%)';scrim.style.background='rgba(0,0,0,0)';
       SCRIMCLOSING=scrimNow()+600;          // the slide-out is on purpose: the guard leaves it alone this long
@@ -777,7 +822,8 @@ function restLabel(sec){
    the CSP (worker/headers.js) does not allow, so it would have silently done
    nothing. A wheel now carries a real function. */
 const WHEEL_ON={};
-function wheelHTML(id,values,cur,label,onpick){
+/* `fmt`: what a value reads as; a length of rest when left out. */
+function wheelHTML(id,values,cur,label,onpick,fmt){
   if(typeof onpick==='function')WHEEL_ON[id]=onpick;else delete WHEEL_ON[id];
   const near=values.reduce((a,b)=>Math.abs(b-cur)<Math.abs(a-cur)?b:a,values[0]);
   return'<div class="wheelbox"><div class="wheel" id="'+id+'" data-val="'+near+'"'+
@@ -785,7 +831,7 @@ function wheelHTML(id,values,cur,label,onpick){
     ' onscroll="wheelScrolled(\''+id+'\')">'+
     '<div class="wpad"></div>'+
     values.map(v=>'<button role="option" data-v="'+v+'" aria-selected="'+(v===near)+'"'+
-      ' onclick="wheelGo(\''+id+'\','+v+')">'+esc(restLabel(v))+'</button>').join('')+
+      ' onclick="wheelGo(\''+id+'\','+v+')">'+esc((fmt||restLabel)(v))+'</button>').join('')+
     '<div class="wpad"></div></div></div>';
 }
 /* Put the current value under the band once the sheet is in the document.
@@ -988,6 +1034,7 @@ function coachNotes(list,o){
    exercise — which the dictionary must leave alone. */
 function coachSheet(i){
   const x=COACHLIST[i]; if(!x)return;
+  COACHI=i;
   let t=esc(tr(x.t)), u=x.s?esc(tr(x.s)):'', marked=false;
   if(abbrHas(t)){t=abbrMark(t);marked=true} else if(abbrHas(u)){u=abbrMark(u);marked=true}
   let h='<div class="anhead"><span class="ansym big '+esc(x.k||'')+'">'+coachSym(x.k)+'</span><div><h3>'+t+'</h3>'+(x.s?'<span class="tiny dim">'+u+'</span>':'')+'</div></div>';
@@ -1018,7 +1065,7 @@ function coachSheet(i){
    nothing. A reply that carries a number the rules did not count is thrown
    away by both sides and nothing is shown — the rule's own explanation is
    already on the screen above. */
-let COACHWHY={};
+let COACHWHY={}, COACHI=0;     // COACHI: the verdict whose sheet is open, for the way back from the Pro screen
 function coachWhy(i){
   const x=COACHLIST[i]; if(!x)return;
   const box=$('#anwhy'); if(!box)return;
@@ -1051,5 +1098,5 @@ function coachWhyRule(note,reason){
   const T=s=>esc(tr(s)), mark=h=>abbrHas(h)?abbrMark(h):h;
   const lim=reason&&typeof reason==='object'?esc(aiLimitText(reason))+' ':'';
   return'<div class="anwhy"><p>'+mark(T(r.why))+'</p><ul>'+r.do.map(d=>'<li>'+T(d)+'</li>').join('')+'</ul>'+
-    '<small>'+lim+T('Загальна порада для такого пункту.')+'</small></div>';
+    '<small>'+lim+T('Загальна порада для такого пункту.')+'</small></div>'+proMark('explain','why');
 }

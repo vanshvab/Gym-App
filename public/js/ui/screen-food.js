@@ -460,10 +460,10 @@ function weekReportCard(){
   const head=function(pill){return'<div class="wrhead"><b class="sm">'+esc(t('food.wrTitle',{range:rng}))+'</b>'+(pill||'')+'</div>'};
   const counted=esc(t('food.wrCounted',{n:w.n}))+
     (w.excluded.length?' · '+esc(w.excluded.map(function(x){return t('food.wrLeft',{day:fdWeekday(x.d),why:t(x.why==='gaps'?'food.wrWhyGaps':'food.wrWhyPartial')})}).join(', ')):'');
-  if(w.n<2)return'<div class="card fdweek wrcard" id="fd_week" style="margin-top:12px">'+head('')+
+  if(w.n<2)return'<div class="card fdweek wrcard" id="fd_week" style="margin-top:var(--sp-8)">'+head('')+
     '<p class="wrfoot">'+counted+'</p><p class="tiny muted" style="margin:0">'+esc(t('food.wrFew'))+'</p></div>';
   const k=w.kcal, st=k.ok?'in':k.diff>0?'over':'under';
-  let h='<div class="card fdweek wrcard" id="fd_week" style="margin-top:12px">'+
+  let h='<div class="card fdweek wrcard" id="fd_week" style="margin-top:var(--sp-8)">'+
     head('<span class="wrpill '+st+'">'+esc(t(st==='in'?'food.wrIn':st==='over'?'food.wrOver':'food.wrUnder'))+'</span>')+
     '<div class="wrbig num">'+esc(fdSign(k.diff))+'<small> '+esc(t('food.wrKcal'))+'</small></div>'+
     '<div class="wrsub">'+esc(t('food.wrVerdictSub',{band:fdNum(k.band),n:w.inDay.length,of:of,pct:fmtNum((w.mode==='pro'?FOOD_PRO_EXACT:FOOD_BAND.kcal[0])*100)}))+'</div>'+
@@ -891,8 +891,8 @@ function mealMenu(mid){
 /* Naming a meal takes typing, so it is a screen: the name, and for a meal of
    your own also its time. */
 let ME=null;
-function mealEdit(mid){
-  const g=mid?foodMeals(foodDay()).find(function(x){return x.id===mid}):null;
+function mealEdit(mid,known){        // known: the meal as My day has it — a weekend one may not be in the diary's day
+  const g=known||(mid?foodMeals(foodDay()).find(function(x){return x.id===mid}):null);
   ME={id:mid,own:!g||!!g.own,name:g?mealName(g):'',t:g?g.t:minsNow()};
   if(SHEET)closeSheet();
   /* ME rides in the entry: after a restart the page is drawn from it, not as
@@ -1116,7 +1116,7 @@ function mealKeySheet(){
   const row=function(k,key){return uiRow({pic:'<i class="fmbar w-'+k+'"></i>',label:t(key)})};
   sheet('<h3>'+esc(t('food.winKey'))+'</h3>'+uiStack(
     uiList([row('best','food.winTraining'),row('good','food.winPlan'),row('avoid','food.winBed')]),
-    uiBtn(t('food.setUp'),'mealSheet()')));
+    uiBtn(t('food.setUp'),'mealTimesOpen()')));
 }
 /* The present, as one thin line across the hours (Ivan, 22 Dec), at its minute: a row is its hour from top to bottom, a
    folded run all its hours, two meals of one hour share it. Beside a card or a folded run the line stops at their
@@ -1252,7 +1252,7 @@ function dayItems(d){
   if(!win&&typeof mwState==='function'&&!mwState().set&&!mwState().later&&d===today())
     h+='<div class="mwhint">'+icon('clock',20)+'<div class="grow"><b>'+esc(t('food.mwHint'))+'</b>'+
       '<span class="tiny">'+esc(t('food.mwHintBody'))+'</span>'+
-      '<div class="row" style="margin-top:10px;gap:8px"><button class="btn sm primary" onclick="mealSheet()">'+esc(t('food.setUp'))+'</button>'+
+      '<div class="row" style="margin-top:10px;gap:8px"><button class="btn sm primary" onclick="mealTimesOpen()">'+esc(t('food.setUp'))+'</button>'+
       '<button class="btn sm ghost" onclick="mwEdit().later=true;save();render()">'+esc(t('food.notNow'))+'</button></div></div></div>';
   if(view==='meals'){
     /* The meals with food in them are cards; the empty ones are one row of
@@ -1934,6 +1934,7 @@ function pickFood(i){const x=fpickGet(i);if(x)openPortion(x)}
    things is four taps, not four trips through the food's page. */
 function quickFood(i){
   const x=fpickGet(i); if(!x)return;
+  if(rcpPicking()){rcpPicked(x);return}
   const g=lastPortion(x);
   if(rcPicking()){rcPut(x,g);return}
   const tip=logFood(Object.assign(foodCore(x),{name:typeof baseName==='function'?baseName(x):x.name,
@@ -2020,6 +2021,7 @@ const SRC_N={off:'Open Food Facts',usda:'USDA FoodData Central',base:'Базов
    a sticky footer that on an iPhone floated mid-screen on a grey slab. */
 let PFST=null;
 function openPortion(f){
+  if(rcpPicking()){rcpPicked(f);return}   // chosen for a recipe's ingredient (ui/screen-recipes.js)
   f=dishNutOf(fixApply(f));   // a dish saved before its parts' nutrients were kept
   PF=f;
   /* What others agreed on for this product, if it is not known yet: the page
@@ -2180,6 +2182,9 @@ function pfUnitPick(i){
   const q=$('#pf_q'); if(q&&typeof padOpen==='function')padOpen(q);
 }
 function pfSource(f){
+  if(f.mvt)return t('food.srcMvt');
+  if(f.rcp&&dishById(f.id))return t('recipes.srcOwn');
+  if(f.rcp){const r=recipeById(f.rcp);return t(r&&r.cook>0?'recipes.srcRaw':'recipes.src')}
   return f.src==='recipe'?t(f.drink?'food.rcSrcDrink':'food.rcSrc'):tr(SRC_N[f.src]||(f.code?'Open Food Facts':'Свій продукт'));
 }
 /* ---------- when it was eaten (Ivan, 14 Dec: "по кліку на той час повинна
@@ -2264,9 +2269,11 @@ function pfFullComp(){
 /* What else can be done to this food. A product from a shop's database
    whose numbers are wrong is corrected under its own code; one that turned
    out to be something else is read off its label again. Your own food is
-   simply changed; a dish is changed, duplicated or deleted. */
+   simply changed; a dish is changed, duplicated or deleted — while it is among my dishes: one opened from a recipe
+   of the catalogue is not kept anywhere yet, so there is nothing to duplicate or delete, and changing it makes it mine. */
 function pfMenuItems(){
   const f=PF; if(!f)return[];
+  if(f.src==='recipe'&&!dishById(f.id))return[[t(f.drink?'food.drinkEdit':'food.dishEdit'),'pfEditDish()']];
   if(f.src==='recipe')return[[t(f.drink?'food.drinkEdit':'food.dishEdit'),'pfEditDish()'],[t('food.dishDup'),'pfDupDish()'],[t(f.drink?'food.drinkDelete':'food.dishDelete'),'pfDelDish()',1]];
   if(f.src==='custom'||f.src==='label')return[[t('food.foodChange'),'pfFix()']];
   if(f.code)return[[t('food.wrongNumbers'),'pfFix()'],[t('food.otherProduct'),'pfOther()']];
@@ -2286,7 +2293,7 @@ function pfDelDish(){
   if(!PF)return;
   const id=PF.id, name=PF.name, ph=PF.ph;
   confirmSheet(t(PF.drink?'food.drinkDelete':'food.dishDelete'),t('food.dishDelBody',{name:name}),'Видалити',function(){
-    if(delDish(id)){if(ph)photoDel('dish:'+id);PF=null;PFST=null;back();toast(t('food.dishDeleted'),{kind:'info',icon:'trash'})}
+    if(delDish(id)){if(ph)photoDel('dish:'+id);PF=null;PFST=null;rcpOwnGone(id);back();toast(t('food.dishDeleted'),{kind:'info',icon:'trash'})}
   });
 }
 /* "Save as a dish" under an hour of the diary: what was eaten then, with
@@ -2673,6 +2680,7 @@ function rcRestore(){
     RC={key:typeof r.key==='string'?r.key:null,id:typeof r.id==='string'?r.id:null,name:r.name,
       w:r.w==null?'':String(r.w),s:r.s==null?'1':String(r.s),
       items:r.items.filter(function(x){return x&&typeof x.name==='string'&&+x.g>0&&x.per}),dirty:!!r.dirty,ph:r.ph?1:0,drink:r.drink?1:0};
+    if(typeof r.rcp==='string')Object.assign(RC,{rcp:r.rcp,n:r.n,was:r.was,pick:r.pick});
   }else{
     /* a record kept before the dish rode in the entry: a new dish, from its draft if there is one */
     const d=typeof formDraftOf==='function'?formDraftOf('rc'):null;
@@ -2686,12 +2694,15 @@ function rcRestore(){
   setTimeout(function(){if(document.getElementById('rc_form'))uiFormDraft(id,'#rc_form')},0);
   return true;
 }
-const rcDraftId=()=>'rc'+(RC.key?':'+RC.key:RC.drink?':drink':'');   // a new drink never fills in a new dish
-const rcPicking=()=>NAV.some(function(n){return n.screen==='recipe'});
+const rcDraftId=()=>RC.rcp?'rc:own:'+(RC.id||RC.rcp):'rc'+(RC.key?':'+RC.key:RC.drink?':drink':'');   // a new drink never fills in a new dish
+/* The page of a recipe made one's own is also the page it is read on: there a food is a part only after "Add an
+   ingredient" or a tap on one (RC.pick, ui/screen-recipes.js). */
+const rcPicking=()=>NAV.some(function(n){const r=n.screen==='recipe'&&(n.params&&n.params.rc||{});return r&&(!r.rcp||r.pick!=null)});
 function rcFields(){return{rc_n:RC.name,rc_w:RC.w,rc_s:RC.s,rc_items:JSON.stringify(RC.items)}}
 /* The ingredient list rides in a hidden field of the form, so the page being
    hidden (which re-reads the form's fields) keeps it with the typed text. */
 function rcKeep(){
+  if(RC.rcp){rcpOwnKeep();return}
   RC.dirty=true;
   const h=$('#rc_items'); if(h)h.value=JSON.stringify(RC.items);
   if(typeof formDraftPut==='function')formDraftPut(rcDraftId(),rcFields());
@@ -2704,6 +2715,7 @@ function rcRead(){
 /* A drink of one's own: the same builder, tuned for a glass (Ivan, 22 Dec: «створювати саме як напій»). */
 function openDrink(){openRecipe(null,1)}
 function openRecipe(food,drink){
+  if(food&&dishById(food.id)&&recipeOfDish(food)){rcpOwnOpen(dishById(food.id));return}
   const key=food&&food.parts?foodKey(food):null, dr=(food?food.drink:drink)?1:0;
   const d=typeof formDraftOf==='function'?formDraftOf('rc'+(key?':'+key:dr?':drink':'')):null;
   if(d&&d.f){
@@ -2756,6 +2768,7 @@ function rcDrinkSum(r,w){
 }
 /* Redraw only what depends on the ingredients; the fields keep the cursor. */
 function rcDraw(){
+  if(RC.rcp){rcpOwnDraw();return}
   const l=$('#rc_list'); if(l)l.innerHTML=tr(rcList());
   const m=$('#rc_sum'); if(m)m.innerHTML=tr(rcSum());
   const b=document.querySelector('.k-bar [data-save]');
@@ -2786,12 +2799,12 @@ function rcItem(f,g){
 /* A food chosen while a recipe is open joins it, in the amount given. */
 function rcPut(f,g){
   if(!RCON)rcRestore();
-  RC.items.push(rcItem(f,g));
+  RC.items.push(rcItem(f,g/(RC.rcp?rcpN(RC):1)));RC.pick=null;
   rcKeep();
   while(NAV.length&&/^(portion|search)$/.test(NAV[NAV.length-1].screen))NAV.pop();
   if(SHEET)closeSheet();
   render();
-  toast(t(RC.drink?'food.rcAddedDrink':'food.rcAdded',{name:RC.items[RC.items.length-1].name}),{kind:'ok'});
+  toast(t(RC.rcp?'recipes.partIn':RC.drink?'food.rcAddedDrink':'food.rcAdded',{name:RC.items[RC.items.length-1].name}),{kind:'ok'});
 }
 /* The dish's photo: chosen from the camera or the gallery, shrunk, and kept on
    this phone only. It is stored when the dish is saved (the id is known then);
@@ -2829,6 +2842,7 @@ function rcPhotoDrop(){
 }
 function viewRecipe(){
   if(!RCON)rcRestore();
+  if(RC.rcp)return viewRcpOwn();
   const r=rcResult();
   const body='<div id="rc_form">'+uiStack(
     uiField({id:'rc_n',label:t(RC.drink?'food.rcNameDrink':'food.rcName'),value:RC.name,oninput:'rcEdited()'}),
@@ -2867,7 +2881,10 @@ function rcSave(){
     done(ph);
   }
 }
-if(typeof uiFormDef==='function')uiFormDef('rc',{title:'Страва',open:function(f,id){openRecipe(null,id==='rc:drink'?1:0)}});
+if(typeof uiFormDef==='function')uiFormDef('rc',{title:'Страва',open:function(f,id){
+  const own=/^rc:own:(.+)$/.exec(id); if(!own){openRecipe(null,id==='rc:drink'?1:0);return}
+  if(dishById(own[1]))openRecipe(dishById(own[1]));else if(recipeById(own[1]))rcpMake(own[1]);else formDraftDrop(id);
+}});
 
 /* ---------- own food: new, copied, or read off a label ---------- */
 let NF=null;
@@ -2965,6 +2982,7 @@ let SCANMODE='barcode';
    and by switching to Barcode. */
 let LABEL_CODE=null;
 function scanSheet(mode,opt){
+  rcpPickOver();
   SCANMODE=mode==='label'?'label':'barcode';
   LABEL_CODE=opt&&opt.code&&SCANMODE==='label'?String(opt.code):null;
   sheet('<h3>Сканер</h3><div class="cam" id="cam" data-mode="'+SCANMODE+'">'+
@@ -2985,10 +3003,13 @@ function scanSheet(mode,opt){
        error in #scanmsg cannot overwrite. */
     (LABEL_CODE?'<p class="sm" id="scancode" style="margin:10px 0 0">'+esc(t('food.missToLabel',{code:LABEL_CODE}))+'</p>':'')+
     '<p class="tiny muted" id="scanmsg" style="margin-top:10px">'+esc(scanHint())+'</p>'+
+    '<div id="scanpro">'+scanPro()+'</div>'+
     (LABEL_CODE?'<button class="btn block ghost sm" id="cm_hand" style="margin-top:6px" onclick="stopScan();newFoodSheet({code:LABEL_CODE})">'+esc(t('food.labelByHand'))+'</button>'
       :'<button class="btn block ghost sm" style="margin-top:6px" onclick="stopScan();codeSheet()">Ввести код вручну</button>'));
   startScan();
 }
+/* On Label, when reading it is what Pro would add (ui/screen-pro.js); nothing otherwise. */
+function scanPro(){return SCANMODE==='label'?proMark('label','label'):''}
 function scanHint(){
   return tr(SCANMODE==='label'?'Наведи на таблицю поживної цінності так, щоб вона вся була в рамці, і натисни кнопку.'
     :'Наведи камеру на штрихкод.');
@@ -3003,6 +3024,7 @@ function scanMode(m){
   if(b)b.setAttribute('aria-selected',String(SCANMODE==='barcode'));
   if(l)l.setAttribute('aria-selected',String(SCANMODE==='label'));
   const msg=$('#scanmsg'); if(msg)msg.textContent=scanHint();
+  const pro=$('#scanpro'); if(pro)pro.innerHTML=scanPro();
 }
 function scanTorch(){
   const tk=SCAN&&SCAN.stream&&SCAN.stream.getVideoTracks()[0];
@@ -3065,7 +3087,7 @@ function labelWait(step){
 }
 /* Why the label could not be read, and the two ways on. */
 const LABEL_FAIL={offline:'food.labelFail_offline',signin:'food.labelFail_signin',limit:'food.labelFail_limit',
-  unread:'food.labelFail_unread',photo:'food.labelFail_photo',unset:'food.labelFail_unset',models:'food.labelFail_models'};
+  unread:'food.labelFail_unread',photo:'food.labelFail_photo',plan:'pro.labelNo',unset:'food.labelFail_unset',models:'food.labelFail_models'};
 const LABEL_MODEL={claude:'Claude'};
 const LABEL_WHY={unset:'food.labelWhy_unset',refused:'food.labelWhy_refused',down:'food.labelWhy_down',slow:'food.labelWhy_slow',
   net:'food.labelWhy_net',shape:'food.labelWhy_shape',limit:'food.labelWhy_limit'};
@@ -3097,8 +3119,9 @@ function labelFail(why,tries){
   sheet('<div id="label_fail"><h3>'+esc(t('food.labelFailTitle'))+'</h3>'+
     '<p class="muted sm">'+esc(say)+'</p>'+
     (detail?'<p class="tiny muted" id="label_why" style="margin:8px 0 0">'+esc(detail)+'</p>':'')+
-    (LABEL_PHOTO?'<button class="btn block primary" style="margin-top:12px" onclick="readLabel(LABEL_PHOTO)">'+esc(t('food.retry'))+'</button>':'')+
-    '<button class="btn block" style="margin-top:8px" onclick="newFoodSheet({src:\'label\',code:LABEL_CODE})">'+esc(t('food.labelByHand'))+'</button></div>');
+    (LABEL_PHOTO&&why!=='plan'?'<button class="btn block primary" style="margin-top:12px" onclick="readLabel(LABEL_PHOTO)">'+esc(t('food.retry'))+'</button>':'')+
+    '<button class="btn block" style="margin-top:8px" onclick="newFoodSheet({src:\'label\',code:LABEL_CODE})">'+esc(t('food.labelByHand'))+'</button>'+
+    (why==='plan'?proMark('label','label'):'')+'</div>');
 }
 /* One step: the answer checked, or {off} / {error}. */
 async function labelAsk(img,step){
@@ -3123,6 +3146,7 @@ async function readLabel(blob){
   const run=++LABEL_RUN, live=function(){return run===LABEL_RUN&&!!$('#label_wait')};
   if(typeof navigator!=='undefined'&&navigator.onLine===false){labelFail('offline');return}
   if(!(typeof signedIn==='function'&&signedIn())){labelFail('signin');return}
+  if(proMarked('label')){labelFail('plan');return}   // the server would refuse it: the photo does not leave the phone for a no
   labelWait(1);
   let img; try{img=await labelJpeg(blob)}catch(e){labelFail('photo');return}
   if(!live())return;                             // closed while the photo was being prepared
@@ -3135,6 +3159,7 @@ async function readLabel(blob){
     const a=await labelAsk(img,step);
     if(!live())return;                           // closed while waiting: nothing opens behind the person's back
     const model='claude';
+    if(a.off==='plan'){labelFail('plan');return}
     if(a.off||a.error){tries.push({model:model,what:a.off||a.error,status:a.status||0,why:a.why||''});if(a.off==='limit'){LABEL_LIMIT=a.limit;break}continue}
     if(a.read&&a.read.ok){best=a.read;break}
     /* Not good enough to stop on: kept if it is the best seen, and the next

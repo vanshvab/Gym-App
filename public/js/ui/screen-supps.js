@@ -308,6 +308,7 @@ function viewSuppOwn(p){
     soField('so_n',t('supp.own.name'),d?d.n:'',{max:40,place:t('supp.own.namePh'),sync:1,mark:'n'}),
     /* a kit row: its icon at the rows' leading inset, nothing of its own around it (Ivan, 20 Dec: «великий відступ … немає ніякої ні іконки») */
     '<div class="solookrow">'+uiList([uiRow({pic:uiPic('search'),label:t('supp.look.btn'),raw:true,onclick:'soLook(this)',cls:'solookbtn'})])+'</div><div id="so_look">'+soLookHtml(d?d.n:'',SO_INFO)+'</div>',
+    proMark('supp'),
     '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.form'))+soMark('form')+'</span>'+soChips('form',SUPP_FORMS.map(f=>[f,t(SO_K.form[f])]),form)+'</div>',
     '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.dose'))+soMark('dose')+'</span><div class="sorow">'+
       soField('so_amt',t('supp.own.amount'),d&&d.amount!=null?String(d.amount).replace('.',LANGUAGE()==='uk'?',':'.'):'',{mode:'decimal',cls:'grow',
@@ -686,7 +687,9 @@ function suppSync(){
   SUPPSYNC=setTimeout(function(){
     if(typeof signedIn!=='function'||!signedIn())return;
     const s=suppState();            // reading, to decide what to send
-    api('supps',{method:'POST',body:{on:!!s.remind&&suppMine().length>0,tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'),items:suppSchedule().map(suppPushName)}}).catch(function(){});
+    /* The names and times go only while the reminder is on. */
+    const on=!!s.remind&&suppMine().length>0;
+    api('supps',{method:'POST',body:{on:on,tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'),items:on?suppSchedule().map(suppPushName):[]}}).catch(function(){});
   },800);
 }
 document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){try{if(suppMine().length)suppSync()}catch(e){}},1500)});

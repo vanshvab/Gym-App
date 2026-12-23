@@ -13,6 +13,7 @@
    so and exits 0 rather than failing a run that cannot do better — a check
    that cannot run is not a check that failed.                              */
 const http=require('http'),fs=require('fs'),path=require('path');
+const {SIGNBACK}=require('./probe.js');
 
 let chromium;
 try{ ({chromium}=require('playwright')) }
@@ -41,10 +42,12 @@ const CYR=/[Ѐ-ӿ]/;
   const port=srv.address().port;
 
   const b=await chromium.launch();
-  const p=await b.newPage({viewport:{width:390,height:844}});
+  /* No service worker: taking the page over it reloads it, and what is asked at that moment finds no app (CI red on #428, 23 Dec). */
+  const p=await b.newPage({viewport:{width:390,height:844},serviceWorkers:'block'});
   const crashes=[];
   p.on('pageerror',e=>crashes.push(String(e).slice(0,120)));
-  await p.goto('http://localhost:'+port+'/',{waitUntil:'networkidle'});
+  await p.goto('http://localhost:'+port+'/',{waitUntil:'load'});  // not networkidle: on a busy machine the network is quiet before the last script has run
+  await p.evaluate(SIGNBACK+'save();render()');       // signed in: without an account there is only the sign-in screen (test/signin-gate.test.js)
   await p.waitForTimeout(900);
   /* The demo data is test scaffolding and is no longer part of the app: a
      button offering to fill a training log with invented sessions has no
@@ -175,7 +178,7 @@ const CYR=/[Ѐ-ӿ]/;
       await p.waitForTimeout(320);
       if(!(await p.evaluate(()=>!!document.querySelector('#scrim')))){fail++;console.log('FAIL sheet: '+name+' did not open');continue}
       report('sheet: '+name, await strings());
-      await p.evaluate(()=>{if(typeof closeSheet==='function')closeSheet();ST.draft=null;CL().token=null;CL().user=null});
+      await p.evaluate("if(typeof closeSheet==='function')closeSheet();ST.draft=null;"+SIGNBACK);
     }catch(e){fail++;console.log('FAIL sheet: '+name+' — '+String(e).slice(0,90))}
   }
   if(skipped.length)console.log('\nSheets not drawn (each is a gap in this check):\n  '+skipped.join('\n  '));

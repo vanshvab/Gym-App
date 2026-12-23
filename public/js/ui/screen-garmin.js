@@ -39,11 +39,21 @@ function garminWant(){
     garminFetch().then(function(){const top=NAV.length?NAV[NAV.length-1]:null;if(top&&top.screen==='garmin'&&typeof renderBg==='function')renderBg()});
   },0);
 }
+/* How fresh the connection is, for the row in the list and the card inside (Ivan, 22 Dec, approved with the
+   mockup). A watch worn every day sends
+   something daily and one missed day is a flat battery; two days of nothing is worth a word (our own choice). */
+const GARMIN_QUIET=48*3600000;
+function garminQuiet(){const c=GSTAT&&GSTAT.connected;return !!(c&&c.lastPush&&Date.now()-c.lastPush>GARMIN_QUIET)}
+function garminBad(){return garminQuiet()||!!(GSTAT&&(GSTAT.error||GSTAT.personal&&GSTAT.personal.error))}
 function garminRowSub(){
   if(!GSTAT)return'';
+  if(GSTAT.error)return t('garmin.rowNoCheck');
+  const last=GSTAT.connected&&GSTAT.connected.lastPush;
+  if(last)return t(garminQuiet()?'garmin.rowQuiet':'garmin.rowFresh',{when:gWhen(last)});
+  if(GSTAT.personal&&GSTAT.personal.error)return t('garmin.rowFailed');
   return t(GSTAT.connected?'garmin.rowOn':GSTAT.waitlist?'garmin.rowWait':'garmin.rowOff');
 }
-const gWhen=ms=>ms?fmtDate(new Date(ms).toISOString().slice(0,10),{day:'numeric',month:'short'})+' '+new Date(ms).toTimeString().slice(0,5):'—';
+const gWhen=ms=>ms?fmtDate(iso(new Date(ms)),{day:'numeric',month:'short'})+' '+new Date(ms).toTimeString().slice(0,5):'—';
 function viewGarmin(){
   const s=GSTAT, p=(x,cls)=>'<p class="'+(cls||'sm')+'" style="margin:0">'+esc(x)+'</p>';
   let body='';
@@ -60,6 +70,7 @@ function viewGarmin(){
       parts.push('<div class="card" id="g_on">'+uiStack('<b class="sm">'+esc(t('garmin.connected'))+'</b>',
         s.connected.device?p(garminSrc(s.connected.device),'sm muted'):'',
         p(last?t('garmin.lastSync',{when:gWhen(last)}):t('garmin.waitFirst'),'sm'),
+        garminQuiet()?p(t('garmin.quietHow'),'sm muted'):'',
         last?'':p(t('garmin.noHistory'),'tiny dim'))+'</div>');
       parts.push(uiBtn(t('garmin.disconnect'),'garminDisconnectAsk()','ghost'));
     }else if(!s.available){
@@ -165,7 +176,12 @@ function garminApply(records){
     const via=r.source==='garmin_personal'?'garmin_personal':'garmin_starter', dev=r.device||null;
     if(r.kind==='activity'){
       const d=r.data||{}; if(!d.ext||gone[d.ext])return;
-      const was=acts().find(function(a){return a.ext===d.ext});
+      const was=acts().find(function(a){return actExts(a).indexOf(d.ext)>=0});
+      /* A workout that came as a file stays that file's record: Garmin's id is noted, so it is not
+         added again, and none of the API's data goes in — withdrawing consent has nothing to take out of it. */
+      if(was&&was.source==='file')return;
+      const tw=was?null:actTwin(acts().filter(function(a){return a.source==='file'}),d);
+      if(tw&&tw.how==='same'){tw.a.srcs=(tw.a.srcs||[]).concat({ext:d.ext,app:'Garmin'});return}
       if(was)Object.assign(was,d,{source:'garmin',via:via,dev:dev||was.dev||null});
       else acts().push(Object.assign({id:uid()},d,{source:'garmin',via:via,dev:dev}));
       return;

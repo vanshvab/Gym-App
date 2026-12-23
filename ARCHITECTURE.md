@@ -69,6 +69,7 @@ public/
 | `core/gym-place.js` | Де мої зали: лише на телефоні, під окремим ключем, не в `ST` |
 | `core/private.js` | Цикл і самопочуття під окремим ключем (`SECURITY.md`) |
 | `core/drafts.js` | Чернетки форм (`ST.forms`): що введено й ще не збережено. Пишеться через `save()`, не синхронізується, зникає після збереження |
+| `core/pro.js` | Що сервер востаннє сказав про план людини (`GET billing/me`): хто має Pro, межі безкоштовного плану (`proLimit`), що взагалі входить у Pro (`proAdds`). Лише в памʼяті; вирішує сервер (`worker/billing.js`). |
 | `core/view.js` | Вибір «на що дивлюсь»: вкладка, період, метрика (`viewOf` / `viewSet` → `ST.settings.view`). Один шар замість `let` у кожному екрані; синхронізується як налаштування (`['settings','view']` у `SYNC_FIELDS`) |
 | `core/resume.js` | Де відкривається застосунок: п'ять правил (перший запуск, посилання, місце ≤ 30 хв, тренування, холодна вкладка) — `resumeTarget(rec, now, has)`; запис `overhuman.ui` читає й пише `ui/workout-bar.js` |
 
@@ -97,6 +98,7 @@ public/
 | `domain/plan-edit.js` | Правка плану, що вже йде |
 | `domain/plan-list.js` | Плани людини списком: який увімкнено, порядок, дії |
 | `domain/plan-folders.js` | Папки програм і вигляд: плоскі мапи в `ST.plans` (назва, порядок, згорнута, колір, іконка папки; де лежить програма, її колір, іконка, опис) і сортування, кожне значення зі своїм штампом у синку |
+| `domain/program-share.js` | Що їде з надісланою програмою чи папкою: дозволені поля, без ваг, історії й даних про тіло; чия програма. Той самий файл читає Worker |
 | `domain/plan-status.js` | Стан програми (активна, не завершено, завершено), що зробить перехід на іншу, повернення після перерви, один активний план після синку (`normalizePlans`) |
 | `domain/week-flow.js` | Як проживається тиждень плану: лише вперед, наступний день |
 | `domain/deload.js` | Делоад раніше: рішення, до/після, скасування |
@@ -143,8 +145,11 @@ public/
 | `domain/thresholds.js` | Пороги (потужність, темп, CSS, пульс) як рішення людини з `at` у `ST.thr`; опори пульсу, зони, пропозиції порогів (load-model.md 2.1, 2.6) |
 | `domain/train-load.js` | Навантаження тренування за джерелом, денний ряд, Фітнес / Втома / Форма, попередження (load-model.md 2.1–2.4) |
 | `domain/cardio-rest.js` | Кардіо → мʼязи ще відновлюються (8/24/48 год за навантаженням), причина `'cardio'` у `muscleTiredness` (load-model.md 2.5) |
+| `domain/endur-records.js` | Найкраща потужність за тривалістю (5 с – 1 год) з файлів заїздів: крива, порівняння двох періодів, що побив новий заїзд. Екрана ще немає |
 | `domain/workout-build.js` | Конструктор тренувань витривалості: кроки, повтори, цілі у % порогу, підсумки (час, відстань, навантаження B1, зони), перевірка, шаблони, збережені `ST.stw` |
+| `domain/workout-file.js` | Тренування конструктора як файл: .ZWO для Zwift (вело, % порогу), .FIT для годинника чи велокомп'ютера кабелем; що не вміщується, називає, а не вгадує |
 | `domain/ble.js` | Bluetooth-датчики без транспорту: пульс 0x2A37, швидкість/каденс 0x2A5B, потужність 0x2A63, дані велотренажера FTMS 0x2AD2, команди й відповіді FTMS 0x2AD9 |
+| `domain/calendar.js` | Календар тренувань: заплановане (`ST.cal`, рішення з `at`), що з нього зроблено, перенесення, серії, пауза чи зсув плану. Екрани — `ui/screen-cal.js` (тиждень, тренування, додавання) і `ui/cal-views.js` (день і місяць) |
 | `domain/ble-session.js` | Жива Bluetooth-сесія: секунди руху, пауза, втрата датчика, середні, зони, зважена потужність, запис активності; керування тренажером (ERG) за кроками конструктора |
 | `domain/day.js` | Мій день: підйом, їжа, дні й час тренувань, сон — одне джерело часу |
 | `domain/geo.js` | Локація: країна й місто (ніколи координати), щомісячна перевірка за країною мережі й часовим поясом, найближче місто на телефоні, перемикачі «Бачать друзі» й «Місцеві пропозиції» (`localOffersOn`) |
@@ -161,6 +166,8 @@ public/
 | `data/foods.js` | Base food rows: USDA SR Legacy per 100 g with fdcId, sugars, fibre, saturates, sodium, free-sugar flag (en, uk, no) |
 | `domain/food-base.js` | Builds FOOD_BASE from data/foods.js; baseAmount / baseTotals (recipe totals), baseRefresh (recents follow corrected rows) |
 | `domain/food-basic.js` | The basic foods of Add food: their groups and the order a person gave them, the usual portion, what is eaten most (`ui/basic-foods.js` draws them) |
+| `data/recipes.js` | The recipe catalogue: 36 dishes as food ids and grams for one portion, minutes, level, meal, picture credit |
+| `domain/recipe-rules.js` | A recipe's macros, true labels, level gates and difficulty from FOOD_BASE; the hearts (`ST.food.rfav`); a product of one's own in place of an ingredient (`ST.food.rswap`). `ui/screen-recipes.js` draws the catalogue and a recipe's page |
 | `domain/food-sources.js` | Відповідь Open Food Facts чи USDA → продукт у формі застосунку |
 | `domain/food-kind.js` | Яку картинку отримує продукт — за назвою чотирма мовами |
 | `domain/food-label.js` | Етикетка, прочитана моделлю, перевірена перед тим, як їй повірити |
@@ -186,12 +193,16 @@ public/
 |---|---|
 | `domain/import-formats.js` | Таблиця форматів, які апка знає. Новий застосунок — рядок тут |
 | `domain/imports.js` | CSV, дати, числа, розпізнавання, план запису, перетини, покриття. Нічого не пише |
+| `domain/export-tables.js` | Свої дані таблицями CSV: підходи, тренування, їжа, вага й заміри; свої колонки `overhuman_*`, за якими застосунок упізнає власний файл і не дублює тренувань |
 | `domain/program-format.js` | Програма так, як її написав автор: блоки, тижні, дні, рядки; читачі клітинок, хто веде (`compat`), стиль, тиждень у формі застосунку (`weekView`), блок як мезоцикл (`blockPlan`). Перенесено з прототипу без зміни логіки (T50) |
 | `domain/import-tables.js` | Таблиці програми з PDF за правилом, без ШІ (T52): слова з координатами pdf.js → колонки за заголовком «Exercise», бічні назви днів, блоки, тижні, дні відпочинку, таблиця вибору; ті самі рядки з Excel / CSV (`ptabFromRows`). `loose` — сторінки, схожі на програму, але без таблиці: лише їх читає ШІ |
 | `domain/import-structure.js` | Форма, яку може повернути ШІ для імпорту, і її перевірка (спільна з Worker) |
 | `domain/program-text.js` | Програма з будь-якого тексту: PDF, нотатка, фото, таблиця |
 | `domain/ocr-columns.js` | Читання картинки з колонками (Hevy «зберегти як зображення») |
-| `domain/fit.js` | Читач FIT рівно настільки, наскільки треба: спорт, старт, сети силових |
+| `domain/fit.js` | Читач FIT: спорт, старт, сети силових; ціле тренування з файла — підсумки, кола, ряди |
+| `domain/import-tracks.js` | Читачі TCX і GPX → та сама форма, що й FIT |
+| `domain/import-rides.js` | Файл тренування → запис активності: зони, кола, найкращі відрізки потужності; план запису |
+| `domain/act-merge.js` | Те саме тренування з двох джерел: чи це одне, що дописати, які джерела памʼятати |
 | `domain/garmin.js` | Експорт Garmin: що з архіву що означає і що варто взяти |
 | `domain/garmin-ex.js` | Коди вправ Garmin (офіційний профіль FIT) і яка з них кожна наша вправа; генерує `scripts/garmin-exercises.js` |
 | `domain/garmin-link.js` | Вправа з годинника → код `g:категорія:назва`, яка наша вправа йому відповідає за таблицею, найближчі кандидати |
@@ -204,6 +215,8 @@ public/
 
 | Файл | Відповідає за |
 |---|---|
+| `data/partner-terms.js` | Умови партнерської програми одним місцем: частки, рівні, виплата (`partnerLevel`). `PARTNER_ON` і `INVITE_REWARD` вимкнені: без них немає ні рядка, ні сторінок, ні обіцянки Pro. |
+| `data/partner-tips.js` | Ідеї для партнерів: які, для кого, в якому порядку (`partnerIdeas`); ті, для яких ще немає функції, сховані за `PARTNER_SOON`. |
 | `data/api.js` | Хмарний клієнт: `api()` з кодами помилок, сесія в стані (`authKeep` / `authForget`), підсумки тренувань у стрічку. Токен сесії — `ST.cloud`. Екрани входу й акаунта — `ui/account.js`, друзі, стрічка, чат і спільні тренування — `ui/screen-crew.js` |
 | `data/tz-country.js` | Часовий пояс → країна (IANA `zone.tab`, суспільне надбання) для Локації; згенеровано `docs/redesign/location-data.py` |
 | `data/sync.js` | Стан акаунта на кожному пристрої: злиття, ревізії, захист рішень і захист історії (запис зникає лише з tombstone), журнал `ST.synclog`, лише за згодою на копію в акаунті (`syncAllowed`) |
@@ -223,9 +236,12 @@ public/
 | `data/workout-import.js` | Тренування, прочитані ШІ з фото чи тексту, — в історію |
 | `data/program-import.js` | Програма звідусіль (Hevy API, фото, текст, файл) → чернетка плану |
 | `data/ex-match.js` | Яка вправа каталогу означає назву з імпорту — без тихих підмін |
+| `data/program-take.js` | Програма чи папка → пакунок для надсилання; отриманий пакунок → власна вимкнена копія |
 | `data/new-exercise.js` | Своя вправа з рядка імпорту, якого немає в каталозі |
+| `data/import-rides.js` | Файли FIT, TCX, GPX (і .gz, і в zip) → один запис журналу імпорту |
 | `data/garmin.js` | Архів Garmin: з zip у `ST.activities` і `ST.daily`, скасування |
 | `data/garmin-link.js` | Пам'ять відповідності «вправа годинника → наша» (`ST.exAliases`, з `at`, синхронізується), кандидати, пропозиція нової вправи |
+| `data/links.js` | Wahoo, Polar, Hammerhead: телефон забирає файли нових тренувань через `worker/links.js` і віддає їх звичайному імпорту; можливий дубль чекає на рішення людини |
 | `data/zip.js` | Zip на пристрої: лише потрібні записи, zip у zip, zip64 |
 | `data/cycle-import.js` | Cycle import on the device: sniff by bytes, Period Calendar .pc reader (cloud.db through sql.js, named columns only), merge plan where her own entry wins |
 | `data/i18n.js` | Старий словник `DICT` (укр → англ) для екранів, ще не переведених на ключі |
@@ -235,8 +251,7 @@ public/
 | `data/eq-icons.js` | Ілюстрації обладнання |
 | `data/basic-art.js` | The pictures of the basic foods' groups (Add food), ours in the food pictures' style |
 | `data/food-icons.js` | Ілюстрації продуктів (68 Fluent Emoji, MIT, решта власні; джерело `design/food-icons/`) |
-| `data/body-plate.js` | Карта м'язів на фото манекена (`img/body/`): контури зон, його і її; малює `ui/body-plate.js` |
-| `data/body-male.js`, `data/body-female.js` | Векторні мапи м'язів із Figma |
+| `data/body-male.js`, `data/body-female.js` | Векторні мапи м'язів із Figma: на якому боці тіла який м'яз; на екрані їх немає з 22 грудня |
 | `data/body-figure.js` | Де в картинках ліпленої фігури (`img/body/`) лежить кожен м'яз; малює `ui/body-figure.js` |
 
 ## ui/
@@ -254,7 +269,8 @@ public/
 | Екрани | `ui/screen-*.js` — по файлу на екран чи область (`ui/screen-erase.js` — видалення акаунта, `ui/screen-admin.js` — адмін-панель власника: рядок у Профілі лише після `owner:true` з `/api/me`, відповіді лише в памʼяті сторінки, `ui/screen-consent.js` — дві згоди й перемикачі в «Приватне»); `ui/plan-sheet.js`, `ui/plan-switch.js`, `ui/plan-drag.js`, `ui/ready-hint.js`, `ui/sore-checkin.js` |
 
 Поза шарами: `js/scan-worker.js` — зчитувач штрихкодів у Web Worker
-(zxing-cpp у WebAssembly).
+(zxing-cpp у WebAssembly); `js/nsfw-worker.js` — модель перевірки 18+
+(TensorFlow.js), щоб екран не завмирав.
 
 ## Сервер
 
@@ -277,19 +293,24 @@ public/
 | `worker/supp-lookup.js` | «Знайти дані» про свій засіб: лише назва йде в Claude, кеш за назвою; будь-яке число у відповіді — відмова |
 | `worker/router.js` | Таблиця маршрутів `/api`: кожен маршрут каже `auth` (`public` / `optional` / `user`) і ліміт; `dispatch()` для всіх однаково — сесія → ліміт → тіло → обробник; 404, 405 з `Allow`. Сама таблиця `ROUTES` — у `index.js` |
 | `worker/admin.js` | Адмін-панель власника (`docs/team/specs/admin-panel.md`): `roleOf` із секрету `OWNER_USER_ID` (без секрету — нікого), рівень `auth:'owner'` у роутері з 404 як на неіснуючий шлях, свіжа сесія 12 год, журнал `admin_access` до будь-яких даних, зведення (люди, міста з N = 5, синхронізація, ШІ, Garmin, пуші), картка людини, дані здоров'я лише з причиною, експорт за ст. 15 зі списку `ERASE`; щоденні підсумки `admin_daily` (лише лічильники) для тренду «Активні 7 дн» |
+| `worker/billing.js` | OVERHUMAN Pro: `entitlement()` — the one answer to who has Pro and what it opens (`proFeatures`), launch and free periods, Stripe over fetch (checkout, portal, cancel, withdraw, signed webhook), the cron that finishes refunds and sends letters, the owner's grants |
+| `worker/billing-mail.js` | Every word of the Pro letters and of the line at Stripe's terms checkbox, in English, Ukrainian and Norwegian |
 | `worker/account.js` | Видалення акаунта: код на пошту, потім усе про людину однією транзакцією; кожна таблиця або в `ERASE`, або в `NOT_PERSONAL` |
-| `worker/safety.js` | Скарги й блокування між людьми (App Store 1.2): блок взаємний і повний (кінець дружби, запрошень, коментарі сховані в обидва боки — `notBlockedSql`), скарга лише на те, що людина бачить, з копією вмісту й одним листом власнику; власник (`OWNER_USER_ID`, `worker/admin.js` `roleOf`) прибирає вміст або відхиляє скаргу; скарга ховає вміст від того, хто скаржився (`notHiddenSql`), три різні люди за тиждень — лише терміновий лист власнику; від усіх до рішення ховає лише скарга `minor` чи `sexual` (`mod_holds`); власник також попереджає, призупиняє на 7 днів чи блокує назавжди (`mod_actions`, з правилом), людина читає рішення з адресою для оскарження й ніколи не дізнається, хто скаржився; призупинені й заблоковані не публікують, не коментують, не пишуть і не знаходяться (`modRefusal`, `discoverableSql`) |
+| `worker/safety.js` | Скарги й блокування між людьми (App Store 1.2): блок взаємний і повний (кінець дружби, запрошень, коментарі сховані в обидва боки — `notBlockedSql`), скарга лише на те, що людина бачить, з копією вмісту й одним листом власнику; власник (`OWNER_USER_ID`, `worker/admin.js` `roleOf`) прибирає вміст або відхиляє скаргу; скарга ховає вміст від того, хто скаржився (`notHiddenSql`), три різні люди за тиждень — лише терміновий лист власнику; від усіх до рішення ховає лише скарга `minor` чи `sexual` (`mod_holds`); власник також попереджає, призупиняє на 7 днів чи блокує назавжди (`mod_actions`, з правилом), людина читає рішення з адресою для оскарження й ніколи не дізнається, хто скаржився; власні приховані дописи й приглушені люди — `feed_hides`, `feedShownSql`; призупинені й заблоковані не публікують, не коментують, не пишуть і не знаходяться (`modRefusal`, `discoverableSql`) |
 | `worker/compete.js` | Сервер змагань друзів: лише між друзями, план друзям — лише за згодою `plan` (`worker/consent.js`), без заблокованих (`notBlockedSql`); віддає таблицю тижня й підсумок |
 | `worker/consent.js` | Згоди, які тримає акаунт: `sync` (без неї `POST /api/state` → 403 `consent.sync`; відкликання видаляє копію) і `ai` (без неї `aiAsk` / `aiAskImage` → `{off, reason:'consent'}`) |
 | `worker/age.js` | Вік, як його знає сервер (`account_age`): молодша з двох дат (надіслана й профіль акаунта), запис під 18 клієнт не робить старшим; ті самі два віки, що й `domain/age-policy.js`, — закрите до 18 сервер вирішує сам, не з запиту |
 | `worker/avatar.js` | Фото профілю для друзів, перевірене за байтами |
+| `worker/avatar-ready.js` | Відбитки готових картинок профілю: свої, тому їх не перевіряють |
 | `worker/moderation.js` | Перевірка 18+ кожного фото, яке бачать інші (Claude Haiku через спільний облік ШІ; неперевірене не публікується), фільтр слів, черга власника |
+| `worker/shares.js` | Програма чи папка в чаті (лише двом у розмові) або за посиланням (без акаунта; вимикається); знімок, а не живий план |
 | `worker/invite.js` | Особисті лінки-запрошення (один живий токен на людину, відкликається), прийняття = дружба в обидва боки, разове записування «хто кого привів» (`invite_attr`) для майбутніх бонусів, пошук людини лише за повним нікнеймом; порядок правила 2, ліміти на людину (`social_hits`) |
 | `worker/social.js` | Стеження й «Хто бачить твої тренування» (`follows`, `social_prefs`): тренування бачать лише сама людина, друзі й прийняті підписники (`canSeeWorkouts` — одне правило для стрічки, вподобань, коментарів і скарг); «Знайди атлетів» (друзі друзів, активні, твоє місто — лише id міста) тільки серед тих, хто обрав «Усі»; до 18: друзі друзів бачать як завжди, серед активних — лише якщо сам увімкнув, у списку міста — ніколи; ліміти на людину (`social_hits`); писати — після підписки й дозволу (`chat_perms`, `canMessage`: друзі одразу, інакше підписка → «Дозволити» від власника → чат; до 18 — лише ті, на кого підписаний сам; дозвіл зі штампом часу, відкликання закриває нові повідомлення, старі лишаються) |
 | `worker/reactions.js` | Реакції на повідомлення, як в iMessage (Ivan, 15 Dec): одна на людину на повідомлення, рішення зі штампом часу (зняти = `''` з новішим `at`, пізніше рішення виграє на будь-якому телефоні); сервер сам перевіряє, що повідомлення твоє (надіслане чи отримане) і ти його ще бачиш (`notHiddenSql`), що ви друзі й між вами немає блоку, що акаунт не призупинено (`modRefusal`), і не більше `REACTS_PER_HOUR` на годину (`social_hits`); стираються разом з акаунтом |
 | `worker/push.js` | Web Push (VAPID), нагадування, таймер відпочинку (Durable Object `RestTimer`) |
 | `worker/mcp.js` | Конектор Claude: MCP-сервер `/mcp` (лише читання знімка стану), власний OAuth (метадані RFC 9728/8414, реєстрація клієнта RFC 7591, PKCE S256, ротація refresh-токенів), згода в застосунку через `/?claude=` — див. `docs/CLAUDE-CONNECTOR.md` |
 | `worker/garmin.js` | Garmin Connect: Starter Access (OAuth2 PKCE, зашифровані токени, стеля активних підключень, черга, вебхуки, нормалізація, cron) і Personal API лише для власника — див. `docs/GARMIN.md` |
+| `worker/links.js` | Wahoo, Polar, Hammerhead: OAuth2, зашифровані токени, підписані вебхуки, черга ідентифікаторів тренувань; файл .FIT проходить крізь сервер і не зберігається. Вимкнено, доки немає ключів — див. `docs/links.md` |
 | `worker/research.js` | Анонімні зведення без сесії, показ лише від K учасників |
 | `worker/lib/crypto.js` | SHA-256, випадкові значення, шестизначні коди, порівняння за сталий час, base64url — одна копія для всіх модулів |
 | `worker/lib/http.js` | Відповіді JSON (`no-store` на кожній) і відмова кодом `fail('area.reason')` |

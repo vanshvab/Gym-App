@@ -49,11 +49,13 @@ const FLOOR=['s_spiderman','s_toe_touch'];
 const DIR=path.join(__dirname,'..','public/img/eq/cardio');
 const FIG={s_treadmill:'treadmill',s_stationary_bike:'bike',s_assault_bike:'airbike',s_elliptical:'elliptical',s_rowing_machine:'row',
   s_stair_climber:'stairs',s_ski_erg:'skierg',s_jump_rope:'jumprope',s_battle_ropes:'ropes',s_swimming:'swim',s_mobility:'yoga',
-  s_walk:'walk',s_running:'run'};
+  s_walk:'walk',s_running:'run',
+  /* Ivan, 22 Dec, a session in the Feed with the flame circled among the mannequins */
+  s_warm_up:'warmup',s_cool_down:'stretch',s_stretching:'stretch'};
 
 (async function(){
-  await t('the folder holds exactly those thirteen, a dark and a light one, each 192 x 192 WebP under 14 KB that says it is an AI illustration',async function(){
-    const have=fs.readdirSync(DIR).sort().join(' '), all=[].concat.apply([],Object.values(FIG).map(function(k){return[k,k+'-l']})), want=all.map(function(k){return k+'.webp'}).sort().join(' ');
+  await t('the folder holds exactly those pictures, a dark and a light one, each 192 x 192 WebP under 14 KB that says it is an AI illustration',async function(){
+    const have=fs.readdirSync(DIR).sort().join(' '), all=[].concat.apply([],[...new Set(Object.values(FIG))].map(function(k){return[k,k+'-l']})), want=all.map(function(k){return k+'.webp'}).sort().join(' ');
     if(have!==want)throw new Error(have);
     all.forEach(function(k){const b=fs.readFileSync(path.join(DIR,k+'.webp'));
       if(b.toString('latin1',0,4)!=='RIFF'||b.toString('latin1',8,16)!=='WEBPVP8X')throw new Error(k+' is no extended WebP');
@@ -98,7 +100,7 @@ const FIG={s_treadmill:'treadmill',s_stationary_bike:'bike',s_assault_bike:'airb
     });
     await t('the plank spiderman and the lying toe touch are the figure, unlit (no honest Tabler glyph)',async function(){
       const r=await p.page.evaluate(function(F){return F.map(function(id){const d=document.createElement('div');d.innerHTML=exPic(exById(id),48,{fig:1});
-        const f=d.querySelector('.exthumb.mt .mtfig,.exthumb.mt .bpl-t');
+        const f=d.querySelector('.exthumb.mt .bpl-t');
         return!!f&&!d.querySelector('use[href^="#eqs-"]')&&!d.querySelector('[fill="var(--pick)"]')&&!/,/.test(f.style.backgroundImage||'')})},FLOOR);
       if(r.some(function(h){return!h}))throw new Error(JSON.stringify(r));
     });
@@ -136,7 +138,7 @@ const FIG={s_treadmill:'treadmill',s_stationary_bike:'bike',s_assault_bike:'airb
         if(th==='light'&&r.ground!=='rgb(210, 210, 217)')throw new Error('the tile is '+r.ground);
       });
     }
-    await t('only those thirteen have such a picture',async function(){
+    await t('only those movements have such a picture',async function(){
       const r=await p.page.evaluate(function(){return CAT.filter(function(e){return /<img/.test(exPic(e,48,{fig:1}))}).map(function(e){return e.id}).sort().join(' ')});
       if(r!==Object.keys(FIG).sort().join(' '))throw new Error(r);
     });

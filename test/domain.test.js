@@ -11,7 +11,9 @@ const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','co
   'domain/cycle.js','domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
   'domain/activities.js','domain/stations.js','domain/gyms.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/session-time.js','domain/coach.js','domain/swap.js','domain/weekly.js','domain/compare.js','domain/stats.js','domain/draft.js','domain/recovery.js',
   /* the words of the notes (core/lang.js reads the device below: Ukrainian, as these tests were written) */
-  'data/strings/coach.js','data/strings/cmp.js','data/strings/mus.js','data/strings/food.js','data/strings/rcv.js'];
+  'data/strings/coach.js','data/strings/cmp.js','data/strings/mus.js','data/strings/food.js','data/strings/rcv.js',
+  /* a movement whose whole card is keyed (the T-GX 2 batch) is put onto its card and its name by exercise-text.js */
+  'data/strings/exd-names.js','domain/exercise-text.js'];
 
 /* `extra` goes into the sandbox as it stands — the nutrition tests pass a
    clock of their own (a Date they can move) to live through weeks of check-ins. */
@@ -1422,7 +1424,8 @@ t('the translation layer reaches the Ukrainian names and the long-length texts',
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,Map,document:{documentElement:{}},render(){},
     localStorage:{getItem:()=>null,setItem(){}},save(){return true}};
   vm.createContext(ctx);
-  const src=['core/dates.js','core/store.js','core/lang.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js','data/i18n.js']
+  const src=['core/dates.js','core/store.js','core/lang.js','data/strings/exd-names.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js',
+    'domain/exercise-detail.js','domain/exercise-text.js','data/i18n.js']   // in index.html's order: keyed names reach EXN before i18n reads it
     .map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
   vm.runInContext(src+';ST.settings.lang="en";globalThis.T={tr,DICT,CAT,EXN,LEN_GEOM,LEN2}',ctx);
   const T=ctx.T;
@@ -2351,7 +2354,8 @@ t('every Ukrainian string of the nutrition engine has its English',()=>{
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,Map,document:{documentElement:{}},render(){},
     localStorage:{getItem:()=>null,setItem(){}},save(){return true}};
   vm.createContext(ctx);
-  const src=['core/dates.js','core/store.js','core/lang.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js','data/i18n.js']
+  const src=['core/dates.js','core/store.js','core/lang.js','data/strings/exd-names.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js',
+    'domain/exercise-detail.js','domain/exercise-text.js','data/i18n.js']   // in index.html's order: keyed names reach EXN before i18n reads it
     .map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
   vm.runInContext(src+';ST.settings.lang="en";globalThis.T={tr}',ctx);
   const tr=ctx.T.tr;
@@ -2932,6 +2936,8 @@ t('only the lifts trained now are checked for a plateau, over the last weeks',()
     for(let k=0;k<5;k++)B.ST.sessions.push({id:B.uid(),date:B.addDays(B.today(),-400-k*7-i),entries:[{exId:e.id,sets:[S(50,10,2)]}]});
   });
   ok(!note(B,'Без прогресу')&&!note(B,'Сила падає'),'old history is history');
+  /* Between the two there were other workouts, so the block does not begin after time off (test/after-break.test.js). */
+  [51,58].forEach(d=>B.ST.sessions.push({id:B.uid(),date:B.addDays(B.today(),-d),entries:[]}));
   /* liftTrend (domain/training.js): the last 3 sessions against the 3
      before, six at least. The bench stands still for six sessions (weeks 2–7,
      a week apart); the row climbs 2.5 kg a week. Week 1 of the block is
@@ -2952,6 +2958,7 @@ t('only the lifts trained now are checked for a plateau, over the last weeks',()
   B.ST.sessions.shift();
   ok(!note(B,'Без прогресу'),'five sessions: not enough to call it');
   /* On a cut holding the weight on the bar is the plan working. */
+  B.ST.sessions.push({id:B.uid(),date:B.addDays(B.today(),-7),entries:[]});   // another workout that day: no time off before the next
   trainDay(B,m,6,0,{back:1,w:100});B.ST.profile.goal='cut';
   ok(!note(B,'Без прогресу'),'a cut: standing still is not a fault');
   /* …and falling is one on any goal: 100×10 down to 100×7 on the newest

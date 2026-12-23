@@ -59,11 +59,14 @@ function addAct(a){
   acts().push(Object.assign({id:uid(),date:today(),source:'manual'},a));
   acts().sort((x,y)=>x.date<y.date?1:-1); save();
 }
+/* Every outside id a record is known by: its own and those of the sources joined to it (domain/act-merge.js). */
+const actExts=a=>[a&&a.ext].concat((a&&a.srcs||[]).map(x=>x&&x.ext)).filter(Boolean);
 /* An activity that came from a watch export is remembered as deleted, so the
    next, newer archive does not bring it back. */
 function rmAct(id){
   const a=acts().find(x=>x.id===id);
-  if(a&&a.ext){ST.extGone=ST.extGone||[];if(ST.extGone.indexOf(a.ext)<0)ST.extGone.push(a.ext)}
+  const exts=actExts(a);                 // every source it came from
+  if(exts.length){ST.extGone=ST.extGone||[];exts.forEach(x=>{if(ST.extGone.indexOf(x)<0)ST.extGone.push(x)})}
   /* And one typed by hand needs the ordinary tombstone: activities are a
      history (SYNC_HISTORY), so without it the next sync does not merely join
      the deleted one back — it puts it back on purpose. */
@@ -110,19 +113,54 @@ function actWeek(n){
    ST.daily holds one object per date (domain/garmin.js lists the fields).
    ============================================================ */
 /* Sorted once per state (stMemo, core/store.js): 938 days were sorted on every call. */
-const dailyDates=()=>stMemo('dailyDates',[],function(){return Object.keys(ST.daily||{}).sort()}).slice();
+const dailyDates=()=>stMemo('dailyDates',[],function(){
+  const o={}; Object.keys(ST.daily||{}).forEach(d=>{o[d]=1}); Object.keys(ST.sleepFix||{}).forEach(d=>{if(sleepFixOn(d))o[d]=1});
+  return Object.keys(o).sort()}).slice();
+/* ---------- a night the person corrected or added (Ivan, 22 Dec, approved with the mockup: «все так») ----------
+   ST.sleepFix[date] = {on, from, to, at}: minutes of the clock, filed under the day it ends, as the watch files a
+   night. Put back to the watch's is on:false. The watch's own record in ST.daily is never touched: dayRead lays
+   the correction over it, and every reader of a night asks dayRead, so no two of them can disagree.
+   The watch's stages and score belong to the night it saw, so a corrected night has none (`man` marks it). */
+const SLEEP_FIX_MAX=960;                                                   // @source S276
+function sleepFixOn(date){const f=(ST.sleepFix||{})[date];return f&&f.on&&isFinite(f.from)&&isFinite(f.to)?f:null}
+/* The two clock times as moments: a start later than the waking was the evening before. Minutes asleep are the
+   time between them, so the night the clocks change is an hour shorter or longer, as it was. */
+function sleepSpan(date,from,to){
+  const y=+date.slice(0,4), m=+date.slice(5,7)-1, d=+date.slice(8,10);
+  const e=new Date(y,m,d,0,to), s=new Date(y,m,from>=to?d-1:d,0,from);
+  return{s:Math.round(s/1000),e:Math.round(e/1000),total:Math.round((e-s)/60000)};
+}
+function sleepFixSet(date,from,to){
+  const n=sleepSpan(date,from,to); if(!(n.total>0&&n.total<=SLEEP_FIX_MAX))return null;
+  if(!ST.sleepFix||typeof ST.sleepFix!=='object')ST.sleepFix={};
+  ST.sleepFix[date]={on:true,from:from,to:to,at:stampAt()};
+  save(); return n;
+}
+function sleepFixOff(date){
+  const f=(ST.sleepFix||{})[date]; if(!f)return;
+  ST.sleepFix[date]={on:false,from:f.from,to:f.to,at:stampAt()}; save();
+}
+/* A day's readings as every rule and screen takes them. */
+function dayRead(date){
+  const x=(ST.daily||{})[date], f=sleepFixOn(date); if(!f)return x;
+  const n=sleepSpan(date,f.from,f.to), w=x&&x.sleep, sl={total:n.total,s:n.s,e:n.e,man:1};
+  if(w&&w.o!=null)sl.o=w.o;
+  return Object.assign({},x||{},{sleep:sl});
+}
 /* The newest day that has the field, with its date, or null. */
 function dailyLast(k){
-  const D=ST.daily||{}, ds=dailyDates();
-  for(let i=ds.length-1;i>=0;i--){const v=D[ds[i]][k];if(v!=null)return{date:ds[i],v:v}}
+  const ds=dailyDates();
+  for(let i=ds.length-1;i>=0;i--){const v=dayRead(ds[i])[k];if(v!=null)return{date:ds[i],v:v}}
   return null;
 }
 /* Mean of a numeric field over the n days up to and including `to`. Days
    without it are left out, not counted as zero; fewer than three: null. */
+/* The day before, worked out once: the load asks for thirty of them for every workout of the history. */
+const PREV_DAY=new Map(), prevDay=d=>PREV_DAY.get(d)||(PREV_DAY.set(d,addDays(d,-1)),PREV_DAY.get(d));
 function dailyAvg(k,n,to,pick){
-  const D=ST.daily||{}, vals=[];
+  const vals=[];
   pick=pick||(x=>x);
-  for(let i=0;i<n;i++){const d=D[addDays(to,-i)];if(!d||d[k]==null)continue;const v=pick(d[k]);if(v!=null&&isFinite(v))vals.push(+v)}
+  for(let i=0,at=addDays(to,0);i<n;i++,at=prevDay(at)){const d=dayRead(at);if(!d||d[k]==null)continue;const v=pick(d[k]);if(v!=null&&isFinite(v))vals.push(+v)}
   return vals.length>=3?Math.round(avg(vals)*10)/10:null;
 }
 
@@ -165,14 +203,14 @@ const readMid=a=>{const s=a.slice().sort((x,y)=>x-y),h=s.length>>1;return s.leng
 const readNight=x=>{const t=x&&x.sleep&&+x.sleep.total;return t>0?t:0};
 /* The days before `date` that carry the reading `get` returns (> 0). */
 function readPrev(date,get,n){
-  const D=ST.daily||{}, out=[];
-  for(let i=1;i<=(n||READ_BASE);i++){const x=D[addDays(date,-i)];const v=x?get(x):0;if(v>0)out.push(v)}
+  const out=[];
+  for(let i=1;i<=(n||READ_BASE);i++){const x=dayRead(addDays(date,-i));const v=x?get(x):0;if(v>0)out.push(v)}
   return out;
 }
 const readHrv=x=>+x.hrv>0?+x.hrv:0, readRhr=x=>+x.rhr>0?+x.rhr:0, readSleepFull=x=>{const v=readNight(x);return v>=READ_NIGHT_MIN?v:0};
 /* {k, v, n, mean, floor, far, dev, pct, lvl:'ok'|'warn'|'bad'|'none', low} or null with no reading that night. */
 function hrvState(date){
-  const x=(ST.daily||{})[date], v=x&&readHrv(x); if(!v)return null;
+  const x=dayRead(date), v=x&&readHrv(x); if(!v)return null;
   const b=readPrev(date,readHrv), out={k:'hrv',v:v,n:b.length,mean:null,floor:null,far:null,dev:null,pct:null,lvl:'none',low:false};
   if(b.length<READ_BASE_MIN)return out;
   const L=b.map(Math.log), m=readMean(L), sd=readSD(L), lv=Math.log(v);
@@ -182,7 +220,7 @@ function hrvState(date){
   return out;
 }
 function rhrState(date){
-  const x=(ST.daily||{})[date], v=x&&readRhr(x); if(!v)return null;
+  const x=dayRead(date), v=x&&readRhr(x); if(!v)return null;
   const b=readPrev(date,readRhr), out={k:'rhr',v:v,n:b.length,mean:null,ceil:null,far:null,dev:null,lvl:'none',high:false};
   if(b.length<READ_BASE_MIN)return out;
   const m=readMean(b), sd=readSD(b);
@@ -191,7 +229,7 @@ function rhrState(date){
   return out;
 }
 function sleepState(date){
-  const x=(ST.daily||{})[date], v=x&&readNight(x); if(!v)return null;
+  const x=dayRead(date), v=x&&readNight(x); if(!v)return null;
   const b=readPrev(date,readSleepFull), out={k:'sleep',v:v,n:b.length,mean:null,median:null,floor:null,lvl:'none',short:false};
   if(v<READ_NIGHT_MIN)return out;
   if(b.length>=READ_BASE_MIN){out.mean=readMean(b);out.median=readMid(b);out.floor=out.mean-READ_SD*readSD(b)}
@@ -226,9 +264,9 @@ function readPeriod(k,vals,from){
    rule above. Body Battery is judged by Garmin's own bands.
    ============================================================ */
 function dailySeries(k,n,to,pick){
-  const D=ST.daily||{}, out=[];
+  const out=[];
   pick=pick||(x=>x);
-  for(let i=n-1;i>=0;i--){const d=D[addDays(to,-i)];const v=d&&d[k]!=null?pick(d[k]):null;out.push(v!=null&&isFinite(v)?+v:null)}
+  for(let i=n-1;i>=0;i--){const d=dayRead(addDays(to,-i));const v=d&&d[k]!=null?pick(d[k]):null;out.push(v!=null&&isFinite(v)?+v:null)}
   return out;
 }
 /* `at`: the day to read; left out, the newest day the watch measured. A day
@@ -237,25 +275,24 @@ function dailySeries(k,n,to,pick){
    nothing about today (audit F5: "Better take it easy" on 15 Dec from 3 Dec). */
 function recoveryRead(at){
   const ds=dailyDates(); if(!ds.length)return null;
-  const D=ST.daily||{};
-  const has=k=>at?(D[at]&&D[at][k]!=null?{date:at,v:D[at][k]}:null):dailyLast(k);
+  const has=k=>{if(!at)return dailyLast(k);const x=dayRead(at);return x&&x[k]!=null?{date:at,v:x[k]}:null};
   if(!has('sleep')&&!has('hrv')&&!has('rhr'))return null;
   const last=at||[has('sleep'),has('hrv'),has('rhr'),has('bb')].filter(Boolean).map(x=>x.date).sort().pop();
   const age=Math.round((new Date(today()+'T00:00:00')-new Date(last+'T00:00:00'))/864e5);
   const M=[];
   const sl=sleepState(last);
   if(sl){
-    const dv=D[last].sleep;
+    const dv=dayRead(last).sleep;
     M.push({k:'sleep',v:sl.v,base:sl.mean,lvl:sl.lvl,
-      series:dailySeries('sleep',14,last,x=>x&&x.total?x.total/60:null),score:dv&&dv.score});
+      series:dailySeries('sleep',14,last,x=>x&&x.total?x.total/60:null),score:dv&&dv.score,man:!!(dv&&dv.man)});
   }
   const hv=hrvState(last);
   if(hv)M.push({k:'hrv',v:hv.v,base:hv.mean,dev:hv.dev,lvl:hv.lvl,series:dailySeries('hrv',14,last)});
   const rh=rhrState(last);
   if(rh)M.push({k:'rhr',v:rh.v,base:rh.mean,dev:rh.dev,lvl:rh.lvl,series:dailySeries('rhr',14,last)});
-  const bb=D[last]&&D[last].bb;
+  const dl=dayRead(last), bb=dl&&dl.bb;
   if(bb&&bb.wake!=null){
-    const w=bb.wake, bv=[];for(let i=1;i<=READ_BASE;i++){const x=D[addDays(last,-i)];if(x&&x.bb&&x.bb.wake!=null&&isFinite(x.bb.wake))bv.push(+x.bb.wake)}
+    const w=bb.wake, bv=[];for(let i=1;i<=READ_BASE;i++){const x=dayRead(addDays(last,-i));if(x&&x.bb&&x.bb.wake!=null&&isFinite(x.bb.wake))bv.push(+x.bb.wake)}
     M.push({k:'bb',v:w,base:bv.length>=READ_BASE_MIN?readMean(bv):null,lvl:bbLevel(w),series:dailySeries('bb',14,last,x=>x&&x.wake!=null?x.wake:null)});
   }
   const bad=M.filter(m=>m.lvl==='bad').length, warn=M.filter(m=>m.lvl==='warn').length;
@@ -295,8 +332,8 @@ function sessCardioType(ex){
 }
 function sessCardio(from,to){
   if(typeof exTrack!=='function'||typeof exById!=='function')return[];
-  const out=[], watch={};
-  acts().forEach(a=>{if(a.source&&a.source!=='manual')watch[a.date+'|'+actGroup(a.type)]=1});
+  const out=[], watch=stMemo('watchDays',[],function(){                // asked for every month of the history: the same list each time
+    const w={};acts().forEach(a=>{if(a.source&&a.source!=='manual')w[a.date+'|'+actGroup(a.type)]=1});return w});
   ((typeof ST!=='undefined'&&ST.sessions)||[]).forEach(s=>{
     if(!s||!s.date||s.date<from||s.date>=to)return;
     (s.entries||[]).forEach((en,i)=>{

@@ -219,7 +219,7 @@ async function fieldPart(P,part,found){
           const fy=()=>pg.evaluate(q=>{const e=document.querySelector(q);if(!e)return null;const r=e.getBoundingClientRect(),sh=e.closest('#scrim .sheet');
             /* The screen's bottom bar stands on the keyboard and covers what is under it: the visible
                part ends at its top (iPhone SE, 20 Dec: the last set's field was typed into under Save). */
-            const bar=!sh&&e.closest('#view .k-screen.has-bar'), b=bar&&bar.querySelector('.k-bar');
+            const bar=!sh&&e.closest('#view .k-screen.has-bar, #view .obn.fs'), b=bar&&bar.querySelector('.k-bar');
             const bt=b&&!b.contains(e)?b.getBoundingClientRect().top:Infinity;
             return{t:r.top-(sh?sh.getBoundingClientRect().top:0),b:r.bottom,vv:Math.min(visualViewport.height,bt)}},q);
           const snap=()=>pg.evaluate(o=>window.__stabSnap(o),o);

@@ -41,9 +41,8 @@ async function wire(page,W){
     const ASK=lang==='en'?'Are you at the gym today?':'Ти сьогодні в залі?';  // cyr-ok the friend's message, as typed
     W.DB.db.prepare('INSERT INTO messages (id,from_id,to_id,body,created_at) VALUES (?,?,?,?,?)').run('d1',dm.id,ivan.id,ASK,Date.now()-10*60000);
     const SIGN=`CL().token=${JSON.stringify(ivan.token)};CL().user={handle:'ivan',name:'Ivan'};`;
-    const P=await boot({lang,seed:'none',state:SIGN});
+    const P=await boot({wire:pg=>wire(pg,W),lang,seed:'none',state:SIGN});
     if(!P){console.log('SKIP: playwright is not installed here');process.exit(0)}
-    await wire(P.page,W);
     await P.page.evaluate(()=>{CHAT=null;openChat('dmytro')});
     await P.page.waitForFunction(()=>CHAT&&CHAT.data&&document.querySelector('#chatv .clb'),null,{timeout:8000});
 

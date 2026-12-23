@@ -1,5 +1,5 @@
 /* OVERHUMAN — the foods every lifter eats, ready without a database
-   The rows live in data/foods.js (USDA SR Legacy, one fdcId each). This file
+   The rows live in data/foods.js (USDA, one fdcId each; Matvaretabellen, one mvt id). This file
    turns them into FOOD_BASE, the shape every food in the app has, and holds
    the arithmetic on them: the nutrients of an amount, the totals of a list of
    ingredients (a recipe), and the refresh of foods kept in recents and
@@ -26,9 +26,12 @@ const BASE_NUT_KEYS=['sugars','added','fiber','sat','sodium'];
    test/food-rows-loaded.test.js holds every loader to the order. */
 if(typeof FOOD_ROWS==='undefined')throw new Error('data/foods.js must be loaded before domain/food-base.js');
 const FOOD_BASE=FOOD_ROWS.map(function(r){
-  return{cat:r[1],base:r[0],fdc:r[2],en:r[3],name:r[4],no:r[5],k:r[6],
+  const x={cat:r[1],base:r[0],en:r[3],name:r[4],no:r[5],k:r[6],
     per:{kcal:r[7][0],p:r[7][1],c:r[7][2],f:r[7][3]},nut:Object.assign({},r[8]),units:r[9],
-    freeSugar:r[10]===1,q:r[11],src:'base'};
+    freeSugar:r[10]===1,src:'base'};
+  /* Whose row it is: USDA's, which can be asked for the full profile, or Matvaretabellen's, which came with it. */
+  if(r[12])x.mvt=r[12];else{x.fdc=r[2];x.q=r[11]}
+  return x;
 });
 const FOOD_BASE_BY={};
 FOOD_BASE.forEach(function(x){FOOD_BASE_BY[x.base]=x});
@@ -56,21 +59,23 @@ function baseNeedsProfile(f){
 /* ---------- the arithmetic ----------
    Both functions take a base food or its id and grams in the state the row
    names (raw rice is raw rice). Every value is per the amount given; a value
-   the row does not have is null. */
+   the row does not have is null. A food of the person's own (a scanned packet, a dish) is read the same way. */
 function baseAmount(food,g){
   const x=typeof food==='string'?baseById(food):food;
   if(!x||!(+g>=0))return null;
   const k=+g/100, out={g:+g};
-  ['kcal','p','c','f'].forEach(function(n){out[n]=x.per[n]*k});
-  BASE_NUT_KEYS.forEach(function(n){out[n]=x.nut&&x.nut[n]!=null?x.nut[n]*k:null});
+  ['kcal','p','c','f'].forEach(function(n){out[n]=x.per[n]==null?null:x.per[n]*k});
+  BASE_NUT_KEYS.forEach(function(n){out[n]=x.nut&&x.nut[n]!=null&&!(x.nutGap&&x.nutGap.indexOf(n)>=0)?x.nut[n]*k:null});
   out.salt=saltFromSodium(out.sodium);
   /* Free sugars (WHO 2015): all the sugars of a food that is itself a free
      sugar or made with added sugar, none of any other. For milk chocolate this
      also counts its milk sugar, a few grams in 50: the line errs high, never low. */
-  out.free=x.freeSugar?out.sugars:0;
+  /* Matvaretabellen measures added sugar on its own, so there it is the figure itself. */
+  /* A packet does not say which of its sugars are free, so all of them count: high, never low; null when it gives none. */
+  out.free=x.src!=='base'||x.freeSugar?out.sugars:x.mvt?out.added:0;
   return out;
 }
-/* A list of ingredients — [{base:'oats-r', g:40}, …] — summed, and divided by
+/* A list of ingredients — [{base:'oats-r', g:40}, …], or {food, g} for one that is no base row — summed, and divided by
    servings when given. `missing` names every base id that is not in the list
    of foods; a total that needed one of them is not given at all (null). */
 function baseTotals(items,servings){
@@ -78,13 +83,13 @@ function baseTotals(items,servings){
   const sum={}, missing=[], unknown={};
   keys.forEach(function(k){sum[k]=0});
   (items||[]).forEach(function(it){
-    const a=it&&baseAmount(it.base,it.g);
+    const a=it&&baseAmount(it.food||it.base,it.g);
     if(!a){missing.push(it&&it.base);return}
     keys.forEach(function(k){if(a[k]==null)unknown[k]=1;else sum[k]+=a[k]});
   });
   keys.forEach(function(k){sum[k]=missing.length||unknown[k]?null:sum[k]/n});
   sum.missing=missing;
-  sum.freeSugar=(items||[]).some(function(it){const x=it&&baseById(it.base);return!!(x&&x.freeSugar)});
+  sum.freeSugar=(items||[]).some(function(it){const x=it&&(it.food||baseById(it.base));return!!(x&&x.freeSugar)});
   return sum;
 }
 
@@ -101,11 +106,11 @@ function baseRefresh(food){
     (Array.isArray(food&&food[list])?food[list]:[]).forEach(function(x){
       const b=x&&x.base&&!x.code?baseById(x.base):null;
       if(!b)return;
-      const now={per:b.per,nut:b.nut,fdc:b.fdc,q:b.q};
+      const now=b.mvt?{per:b.per,nut:b.nut,mvt:b.mvt}:{per:b.per,nut:b.nut,fdc:b.fdc,q:b.q};
       Object.keys(now).forEach(function(k){
         /* A profile fetched from USDA for the same row is fuller than the
            row's few nutrients: it is kept. */
-        if(k==='nut'&&!baseNeedsProfile(x)&&x.fdc===b.fdc)return;
+        if(k==='nut'&&!b.mvt&&!baseNeedsProfile(x)&&x.fdc===b.fdc)return;
         if(JSON.stringify(x[k])!==JSON.stringify(now[k])){x[k]=JSON.parse(JSON.stringify(now[k]));changed++}
       });
     });

@@ -314,6 +314,8 @@ function normalizeFood(){
   if(typeof baseRefresh==='function')baseRefresh(f);
   /* The foods of an imported diary stand in the recents (domain/food.js), for diaries imported before 22 Dec too. */
   recentImported(f);
+  /* Products put in place of a recipe's ingredients (domain/recipe-rules.js). */
+  if(typeof recipeSwapTidy==='function')recipeSwapTidy(f);
   return f;
 }
 
@@ -1629,8 +1631,15 @@ function weekTrainPlan(ws){
   if(k===WTP_K)return WTP_V;
   WTP_K=k; WTP_V=weekTrainPlanRaw(ws); return WTP_V;
 }
+/* The usual weekdays, one rule for this plan and for the calendar (domain/calendar.js): the ones named in My day, else the
+   n most trained, ties by WD_ORDER. */
+function weekUsualDays(n){
+  if(typeof dayState==='function'&&ST.profile&&ST.profile.day)return dayTrainDays();
+  const cnt=weekdayHabit();
+  return[0,1,2,3,4,5,6].sort((a,b)=>(cnt[b]-cnt[a])||(WD_ORDER.indexOf(a)-WD_ORDER.indexOf(b))).slice(0,n);
+}
 function weekTrainPlanRaw(ws){
-  const n=trainDaysPerWeek(), t=today(), cnt=weekdayHabit();
+  const n=trainDaysPerWeek(), t=today();
   const days=[];for(let i=0;i<7;i++)days.push(addDays(ws,i));
   const on={};
   days.forEach(function(d){
@@ -1645,8 +1654,7 @@ function weekTrainPlanRaw(ws){
      simply has fewer training days, and the shift is spread over those. */
   /* The weekdays named in My day, once the person has named them; until then
      the n most trained. */
-  const named=typeof dayState==='function'&&ST.profile&&ST.profile.day?dayTrainDays():null;
-  const usual=named||[0,1,2,3,4,5,6].sort(function(a,b){return (cnt[b]-cnt[a])||(WD_ORDER.indexOf(a)-WD_ORDER.indexOf(b))}).slice(0,n);
+  const usual=weekUsualDays(n);
   days.forEach(function(d){if(on[d]===null)on[d]=usual.indexOf(wdOf(d))>=0});
   return on;
 }

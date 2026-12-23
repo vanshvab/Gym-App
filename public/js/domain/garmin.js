@@ -267,13 +267,14 @@ function garminParcel(src,fits){
   strength.forEach(a=>{const f=findFit(a._start);if(f){a._fit=f;if(a.ex)pairs.push({ex:a.ex,sets:f.sets})}});
   const names=garminLearnNames(pairs);
   strength.forEach(a=>{if(a._fit)garminAttachSets(a,a._fit.sets,names)});
+  const cut=strength.filter(a=>a._fit&&a._fit.cut).length;   // files that stop short: what survived is taken, and the person is told
   acts.forEach(a=>{delete a._fit;delete a._start});
   acts.sort((x,y)=>(x.date+x.t)<(y.date+y.t)?1:-1);
   const days=garminDays(src), dk=Object.keys(days).sort();
   const dates=acts.map(a=>a.date).concat(dk).sort();
   const byType={}; acts.forEach(a=>byType[a.type]=(byType[a.type]||0)+1);
   return{acts:acts,days:days,skipped:skipped,from:dates[0]||null,to:dates[dates.length-1]||null,
-    n:{acts:acts.length,strength:strength.length,sets:strength.filter(a=>a.fit).length,days:dk.length,byType:byType}};
+    n:{cut:cut,acts:acts.length,strength:strength.length,sets:strength.filter(a=>a.fit).length,days:dk.length,byType:byType}};
 }
 
 /* ---------- effort read by the old rule ----------
@@ -303,7 +304,8 @@ function normalizeGarminRpe(){
    later word on the same watch); fields from other sources stay. */
 function garminPlan(view,parcel,want,taken){
   want=want||{acts:true,days:true};
-  const have={}; (view.activities||[]).forEach(a=>{if(a&&a.ext)have[a.ext]=a});
+  const have={}; (view.activities||[]).forEach(a=>actExts(a).forEach(x=>{have[x]=a}));
+  const files=(view.activities||[]).filter(a=>a&&a.source==='file');   // workouts that came as a file: this may be one of them
   (taken||[]).forEach(x=>have[x]=1);                  // what an earlier file of the same pick already adds
   const gone={}; (view.gone||[]).forEach(x=>gone[x]=1);
   /* claim: what this archive holds that is here already. Written by another
@@ -325,6 +327,10 @@ function garminPlan(view,parcel,want,taken){
         if(Object.keys(f).length){out.fill.push({ext:a.ext,f:f});out.n.filled++;if(f.fit)out.n.sets++}
       }
       return}
+    const tw=actTwin(files,a);
+    if(tw&&tw.how==='same'){
+      out.n.actsSame++; out.fill.push({ext:tw.a.ext,f:actFill(tw.a,a),src:a.ext}); out.n.filled++; return;
+    }
     out.acts.push(a); out.n.acts++; if(a.fit)out.n.sets++;
   });
   if(want.days){

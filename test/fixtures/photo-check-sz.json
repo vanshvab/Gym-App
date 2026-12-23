@@ -863,6 +863,126 @@
    "verdict": "replaced",
    "was": "Dumbbell_Shoulder_Press",
    "note": "standing press, dumbbells at the shoulders"
+  },
+  "s_sliding_lateral_lunge": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_single_leg_deadlift_to_row": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_single_arm_dumbbell_deadlift": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_stiff_leg_deadlift_to_row": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_single_leg_foot_elevated_glute_bridge": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_stability_ball_glute_bridge": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_single_leg_donkey_calf_raise": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_single_leg_dumbbell_calf_raise": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_single_leg_bent_knee_calf_raise": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_single_leg_dumbbell_row": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_single_arm_inverted_row": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_weighted_inverted_row": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_suspension_face_pull": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_wide_grip_ez_bar_curl": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_side_lying_internal_rotation": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_single_arm_dumbbell_floor_press": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_stability_ball_dumbbell_press": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_stability_ball_dumbbell_fly": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_suspension_chest_press": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_spiderman_push_up": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_weighted_hanging_leg_raise": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_waiter_carry": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_stability_ball_back_extension": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_suspension_leg_curl": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
   }
  }
 }

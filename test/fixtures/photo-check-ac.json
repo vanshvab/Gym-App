@@ -841,6 +841,61 @@
    "verdict": "removed",
    "was": "External_Rotation_with_Cable",
    "note": "elbow at the side, not raised to shoulder height"
+  },
+  "s_band_glute_bridge": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_band_calf_raise": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_close_grip_ez_bar_curl": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_band_internal_rotation": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_behind_the_back_smith_machine_shrug": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_band_upright_row": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_band_triceps_kickback": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_bent_knee_v_up": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_barbell_lateral_step_up": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_band_leg_curl": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_band_leg_extension": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
   }
  }
 }

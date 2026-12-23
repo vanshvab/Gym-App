@@ -376,7 +376,10 @@ function csvWeek(a){
 
   await t('every verdict says the date it is as of: the last session of that lift',async()=>{
     const read=ROWS.filter(r=>r.dir!=='new');
-    ok(read.length>=3,'precondition: lifts the rule reads ('+read.length+')');
+    /* Two lifts, not three, since the first two weeks after time off are no verdict (Ivan, 23 Dec: «Перші тренування після
+       10 і більше днів паузи не рахувати…»): in the 8 weeks read here the export comes back twice, on 10 March after 17
+       days and on 6 May after 21, counted by hand from the CSV. */
+    ok(read.length>=2,'precondition: lifts the rule reads ('+read.length+')');
     const bad=read.filter(r=>r.line.indexOf(r.lastD)<0);
     ok(!bad.length,bad.map(r=>r.name+': "'+r.line+'" has no '+r.lastD).join(' | '));
   });

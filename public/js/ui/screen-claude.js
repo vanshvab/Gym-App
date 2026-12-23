@@ -11,12 +11,19 @@ let CSTAT=null, CASK=null;
 const CLAUDE_NAME='Claude';
 async function claudeLoad(){
   if(!signedIn()){CSTAT={signedOut:true};return}
-  try{CSTAT=await api('claude/grants')}catch(e){CSTAT={error:e.message}}
+  try{CSTAT=await api('claude/grants');CONNS=CSTAT.services||[]}catch(e){CSTAT={error:e.message}}
 }
-function claudeOpen(){go('claude');CSTAT=null;claudeLoad().then(render)}
+function claudeOpen(){go('claude');CSTAT=null;Promise.all([claudeLoad(),proLoad()]).then(render)}
 function claudeRowSub(){
   if(!CSTAT||!CSTAT.grants)return'';
   return CSTAT.grants.length?t('claude.rowOn'):t('claude.rowOff');
+}
+/* The free plan holds a number of services connected (core/pro.js); connecting again one that is connected is not one
+   more. The list is the server's, which decides for itself when the person allows (worker/mcp.js mcpDecide). */
+const connHeld=()=>signedIn()?CONNS:[];
+function connRoom(name){
+  const n=proLimit('integrations'), held=connHeld();
+  return n==null||held.length<n||(!!name&&held.indexOf(name.toLowerCase())>=0);
 }
 const cWhen=ms=>ms?fmtDate(new Date(ms).toISOString().slice(0,10),{day:'numeric',month:'short'}):'—';
 function viewClaude(params){
@@ -46,6 +53,7 @@ function viewClaude(params){
    Claude still asks the person to confirm, and then sends them here to allow. */
 function claudeConnect(){
   const u=CSTAT&&CSTAT.url; if(!u)return;
+  if(!connRoom(CLAUDE_NAME)){proOpen('integrations');return}
   window.open('https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=OVERHUMAN&connectorUrl='+encodeURIComponent(u),'_blank','noopener');
 }
 async function claudeCopy(){
@@ -86,7 +94,10 @@ async function claudeDecide(btn,id,allow){
   try{const r=await uiBusy(btn,()=>api('claude/decide',{method:'POST',body:{id:id,allow:allow}}));
     if(allow)haptic('success');
     location.href=r.redirect}
-  catch(e){CASK={id:id,error:true};render()}
+  catch(e){
+    /* no room on the free plan: the request is still good, and Back from the Pro screen returns to it */
+    if(e&&e.code==='claude.plan'){await Promise.all([claudeLoad(),proLoad()]);proOpen('integrations');return}
+    CASK={id:id,error:true};render()}
 }
 /* Claude's sign-in hands over as /?claude=<id>. */
 function claudeBack(){

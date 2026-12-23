@@ -69,11 +69,8 @@ const seedSteady=`ST.profile.sex='f';ST.settings.newDesign=true;save();setCycle(
     ok(JSON.stringify(after.nav)===JSON.stringify(before.nav)&&after.tab===before.tab&&after.sheet===before.sheet,name+': Back went to '+JSON.stringify(after)+', not '+JSON.stringify(before));
   };
 
-  await test('one tap on the cycle row in Health opens the whole Cycle screen, and Back is Health again',async()=>{
-    await entry('Health row',"TAB='health'",'[data-cycle="row"]');
-  });
-  await test('one tap on the day badge itself opens it too',async()=>{
-    await entry('badge',"TAB='health'",'[data-cycle="row"] .cyb');
+  await test('one tap on the Cycle tile in Health\'s Today opens the whole Cycle screen, and Back is Health again',async()=>{
+    await entry('Health tile',"TAB='health'",'.ht-tile[data-k="cycle"]');
   });
   await test('the Cycle tile in More says the day and opens the screen; Back is More',async()=>{
     await entry('More tile',"TAB='me'",".metile[onclick=\"go('cycle')\"]");
@@ -81,8 +78,8 @@ const seedSteady=`ST.profile.sex='f';ST.settings.newDesign=true;save();setCycle(
     has(await pr.textOf(".metile[onclick=\"go('cycle')\"]"),/Cycle\s+Day 16/);
   });
   await test('Settings opens the Cycle screen, and Back is Settings again',async()=>{
-    await pg.evaluate(()=>{if(SHEET)closeSheet();NAV=[];TAB='me';render();setSheet()});await pg.waitForTimeout(250);
-    /* Settings is a screen since 20 Dec: the row is on it, and Back from the Cycle screen is Settings again */
+    await pg.evaluate(()=>{if(SHEET)closeSheet();NAV=[];TAB='me';render();setSheet();go('setHealth')});await pg.waitForTimeout(250);
+    /* the row is on Settings › Health & cycle since 21 Dec (Ivan: «Да, підходить тоді.»), and Back from the Cycle screen is that section again */
     ok(await pg.$('#view [data-cycle="settings"]'),'no way into the cycle in Settings');
     await pg.click('#view [data-cycle="settings"]');await onCycle('Settings');
     await pg.evaluate(()=>navBack());await pg.waitForTimeout(400);
@@ -178,9 +175,9 @@ const seedSteady=`ST.profile.sex='f';ST.settings.newDesign=true;save();setCycle(
      holds it, every day badge and calendar day centred in its box. */
   for(const [clock,st] of [['2026-05-10T09:00:00','day 16'],['2026-12-14T09:00:00','233 days unlogged']]){
     pr=await boot({lang:'uk',seed:'lifter',clock,state:seedFile(P),page:{viewport:{width:375,height:667}}});
-    await test('nothing spills out of its shape on iPhone SE in Ukrainian ('+st+'): Health row, Cycle screen, More tile',async()=>{
+    await test('nothing spills out of its shape on iPhone SE in Ukrainian ('+st+'): Health tile, Cycle screen, More tile',async()=>{
       const bad=[];
-      for(const [go,root] of [["TAB='health';NAV=[]",'[data-cycle="row"]'],["NAV=[{screen:'cycle'}]",'.k-screen'],["TAB='me';NAV=[]",'.metiles']]){
+      for(const [go,root] of [["TAB='health';NAV=[]",'.ht-tile[data-k="cycle"]'],["NAV=[{screen:'cycle'}]",'.k-screen'],["TAB='me';NAV=[]",'.metiles']]){
         await pr.page.evaluate(g=>{eval(g);render()},go);await pr.page.waitForTimeout(700);
         ok(await pr.page.$(root),'not drawn: '+root);
         bad.push(...await pr.page.evaluate(function(root){
@@ -209,7 +206,7 @@ const seedSteady=`ST.profile.sex='f';ST.settings.newDesign=true;save();setCycle(
   await test('with tracking off, the More tile still finds the feature and opens the turn-on state, not a second toggle',async()=>{
     await pr.screen("TAB='me';NAV=[]",'.metile');
     ok(await pr.page.$(".metile[onclick=\"go('cycle')\"]"),'no Cycle tile in More with tracking off');
-    ok(!(await pr.page.$('[data-cycle="row"]')),'a cycle row is drawn with tracking off');
+    ok(!(await pr.page.$('.ht-tile[data-k="cycle"]')),'a cycle tile is drawn with tracking off');
     await pr.page.click(".metile[onclick=\"go('cycle')\"]");await pr.page.waitForTimeout(250);
     ok(await pr.page.$('[onclick="setSheet()"]'),'the turn-on state does not lead to Settings');
     ok(!(await pr.page.$('.cycal')),'a calendar is drawn with tracking off');

@@ -33,7 +33,8 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
    calendar: ageNow() counts birthdays by the local date, so between local
    midnight and UTC midnight a UTC date here was a day off (red 20 Dec, 23:05 UTC). */
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-function bdayOf(n){const d=new Date();d.setHours(12,0,0,0);d.setFullYear(d.getFullYear()-n);d.setDate(d.getDate()-1);return ymd(d)}
+const DAY0=Date.now();   // read once, so a run over midnight keeps one birthday
+function bdayOf(n){const d=new Date(DAY0);d.setHours(12,0,0,0);d.setFullYear(d.getFullYear()-n);d.setDate(d.getDate()-1);return ymd(d)}
 /* ... and of someone who turns `n` tomorrow: still n-1. */
 function bdayBefore(n){const d=new Date();d.setHours(12,0,0,0);d.setFullYear(d.getFullYear()-n);d.setDate(d.getDate()+1);return ymd(d)}
 

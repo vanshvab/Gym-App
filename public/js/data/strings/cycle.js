@@ -31,8 +31,6 @@ strings('cycle',{
                uk:{one:'{n} день без записів',few:'{n} дні без записів',many:'{n} днів без записів',other:'{n} дня без записів'}},
   staleGap:   {en:{one:'Nothing logged for {n} day',other:'Nothing logged for {n} days'},
                uk:{one:'{n} день без записів',few:'{n} дні без записів',many:'{n} днів без записів',other:'{n} дня без записів'}},
-  staleCard:  {en:{one:'Last period {range}; nothing logged for {n} day',other:'Last period {range}; nothing logged for {n} days'},
-               uk:{one:'Останні місячні {range}; {n} день без записів',few:'Останні місячні {range}; {n} дні без записів',many:'Останні місячні {range}; {n} днів без записів',other:'Останні місячні {range}; {n} дня без записів'}},
   /* the period list: a past period with no logged end shows the cycle that followed it */
   cycleLen:   {en:{one:'{n}-day cycle',other:'{n}-day cycle'},
                uk:{one:'цикл {n} день',few:'цикл {n} дні',many:'цикл {n} днів',other:'цикл {n} дня'}},
@@ -40,11 +38,7 @@ strings('cycle',{
   setWindow:  ['This sets the window used to measure expenditure.','Від цього залежить вікно, за яким рахуються витрати.'],
   whereNew:   ['The cycle calendar is in {tab}, under Cycle.','Календар циклу — у вкладці «{tab}», блок «Цикл».'],
   /* ---------- the Cycle screen and its entry points (Ivan, 14 Dec: "this design is unacceptable") ---------- */
-  rowDay:     ['Cycle · day {n}','Цикл · день {n}'],
   rowPeriod:  ['Period · day {n}','Місячні · день {n}'],
-  rowStarted: ['Started {date}','Почались {date}'],
-  rowNext:    ['Next period expected {range}','Наступні місячні очікуються {range}'],
-  rowNextShort:['Next period {range}','Наступні {range}'],
   rowFirst:   ['Log the first day of your period','Запиши перший день місячних'],
   off:        ['Off','Вимкнено'],
   heroNone:   ['No period logged yet','Місячних ще не записано'],

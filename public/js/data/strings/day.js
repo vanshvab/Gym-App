@@ -12,6 +12,7 @@ strings('day',{
   meals:        ['Meals', 'Прийоми їжі'],
   meal:         ['Meal {n}', 'Прийом {n}'],
   addMeal:      ['Add a meal', 'Додати прийом'],
+  renameMeal:   ['Rename {meal}', 'Перейменувати: {meal}'],
   removeMeal:   ['Remove meal {n}', 'Прибрати прийом {n}'],
   training:     ['Training', 'Тренування'],
   trainDays:    ['Days', 'Дні'],
@@ -24,6 +25,4 @@ strings('day',{
   open:         ['Change in My day', 'Змінити в «Мій день»'],
   morning:      ['An hour after you get up', 'Через годину після підйому'],
   mealsRemind:  ['Meals', 'Прийоми їжі'],
-  mealsRemindSub:['At the times in My day', 'О годинах із «Мій день»'],
-  waterSub:     ['Four times through your waking day, until the goal is met', 'Чотири рази за день, доки не виконано ціль'],
 });

@@ -1,4 +1,4 @@
-/* OVERHUMAN — what the cycle row, the Cycle screen, its day log and Settings say, read off the running app
+/* OVERHUMAN — what the Cycle tile, the Cycle screen, its day log and Settings say, read off the running app
 
    Each test is named after what a person saw. The history is the real
    de-identified Period Calendar file read through the real reader; the clock
@@ -34,7 +34,6 @@ async function periods(){
 function seed(P,o){return `ST.profile.sex='f';ST.settings.newDesign=${o.nd!==false};save();setCycle(true);
   ${JSON.stringify(P)}.forEach(function(p){addPeriod(p.start);if(p.end)PRIV.ends[p.start]=p.end});
   ${o.noEnd?'':"PRIV.ends['2026-04-25']='2026-04-29';"}psave();`}
-const textOf=html=>html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
 
 (async()=>{
   const P=await periods();
@@ -59,12 +58,12 @@ const textOf=html=>html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
     hasnt(s,/instead of 14|43 days instead/);
     ok(await pr.value('loopWindow()')===39,'the engine window is not 39: the hand-worked expectation or the fixture moved');
   });
-  await test('the row and the Cycle screen do not say "Nothing is predicted" while the app holds a forecast',async()=>{
+  await test('the tile and the Cycle screen do not say "Nothing is predicted" while the app holds a forecast',async()=>{
     ok(await pr.value('!!cycleTile()'),'no forecast on 10 May: the test needs one');
     await pr.screen("NAV=[{screen:'cycle'}]",'.cyhero');
-    const s=textOf(await pr.value('cycleRow()'))+' '+await pr.value(`document.querySelector('.cyhero').parentNode.innerText.replace(/\u00a0/g,' ')`);
+    const s=(await pr.value('cycleTile().sub')).replace(/\u00a0/g,' ')+' '+await pr.value(`document.querySelector('.cyhero').parentNode.innerText.replace(/\u00a0/g,' ')`);
     hasnt(s,/Nothing is predicted|Нічого не прогнозується/);
-    has(s,/Next period 24 May\s?–\s?17 Jun/);  // the row (±12, audit F9)
+    has(s,/Next period in 14–38 days/);  // the tile's line: 24 May − 10 May = 14, 17 Jun − 10 May = 38 (±12, audit F9)
     has(s,/expected 24 May\s?–\s?17 Jun/); // the screen
     await pr.page.evaluate(()=>{NAV=[];render()});
   });
@@ -84,8 +83,8 @@ const textOf=html=>html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
     const s=await pr.value(`(function(){const a=cycleWhereNote();ST.settings.newDesign=false;const b=cycleWhereNote();ST.settings.newDesign=true;return[a,b]})()`);
     has(s[0],/in Health/);hasnt(s[0],/Strategy/);
     has(s[1],/in Health/);hasnt(s[1],/Strategy/);
-    await pr.page.evaluate(()=>{setSheet()});await pr.page.waitForTimeout(150);
-    has(await pr.value(`document.querySelector('#view').innerText`),/The cycle calendar is in Health/,'Settings (a screen since 20 Dec) in the new design');
+    await pr.page.evaluate(()=>{setSheet();go('setHealth')});await pr.page.waitForTimeout(150);
+    has(await pr.value(`document.querySelector('#view').innerText`),/The cycle calendar is in Health/,'Settings › Health & cycle (since 21 Dec)');
     ok(await pr.value(`!!document.querySelector('#view [data-cycle="settings"]')`),'Settings has no row that opens the Cycle screen');
     await pr.page.evaluate(()=>{NAV=[];render()});
   });
@@ -100,8 +99,8 @@ const textOf=html=>html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
   for(const lang of ['en','uk']){
     pr=await open(lang,'2026-12-14T09:00:00');
     await test('a history last logged 7 months ago says "Last period 25–29 Apr" and 233 days — never "No first day logged yet" ('+lang+')',async()=>{
-      const card=textOf(await pr.value('cycleRow()'));
-      has(card,lang==='en'?/Last period 25\s?–\s?29 Apr; nothing logged for 233 days/:/Останні місячні 25\s?–\s?29 квіт\.; 233 дні без записів/);
+      const card=(await pr.value('cycleMoreTile().join(" ")')).replace(/\u00a0/g,' ');   // More's tile
+      has(card,lang==='en'?/233 days not logged/:/233 дні без записів/);
       hasnt(card,/перший день ще не записано|No first day/i);
       await pr.screen("NAV=[{screen:'cycle'}]",'.cyhero');
       const sh=await pr.value(`document.querySelector('.cyhero').innerText`);

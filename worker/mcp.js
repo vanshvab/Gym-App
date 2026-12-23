@@ -131,9 +131,24 @@ export async function mcpRequestInfo(env, url, me) {
   if (!r || r.used_at || r.user_id || r.expires_at < now()) return json({ error: 'claude.expired' }, 410);
   return json({ client: r.name || null, host: hostOf(r.redirect_uri), local: loopback(r.redirect_uri) });
 }
+/* The services connected now, each once however often it was connected again: a grant that still has a token to go on
+   with, and a yes whose code is not traded yet (so two at the same moment are both seen). Claude is one; Claude Code or
+   another app that speaks MCP is another. */
+const serviceKey = (name, client) => String(name || '').trim().toLowerCase() || client;
+export async function mcpServices(env, userId) {
+  await mcpTables(env);
+  const t = now();
+  const { results } = await env.DB.prepare(`SELECT g.client_id, g.client_name AS name FROM mcp_grants g
+      WHERE g.user_id = ?1 AND g.revoked_at IS NULL AND EXISTS (SELECT 1 FROM mcp_tokens k WHERE k.grant_id = g.id AND k.used_at IS NULL AND k.expires_at > ?2)
+    UNION ALL SELECT r.client_id, c.name FROM mcp_requests r JOIN mcp_clients c ON c.client_id = r.client_id
+      WHERE r.user_id = ?1 AND r.used_at IS NULL AND r.code_exp > ?2`).bind(userId, t).all();
+  return [...new Set((results || []).map(g => serviceKey(g.name, g.client_id)))];
+}
 /* Allow or refuse. Either way the request is spent, and the app is told
-   where to send the browser. */
-export async function mcpDecide(env, me, body) {
+   where to send the browser. full(n): the plan has no room for one more beside
+   n (worker/billing.js); refused so, the request is not spent, and connecting
+   again what is connected already is never refused. */
+export async function mcpDecide(env, me, body, full) {
   await mcpTables(env);
   const id = typeof body.id === 'string' ? body.id.slice(0, 40) : '';
   const r = await env.DB.prepare('SELECT r.*, c.name FROM mcp_requests r JOIN mcp_clients c ON c.client_id = r.client_id WHERE r.id = ?1').bind(id).first();
@@ -142,6 +157,8 @@ export async function mcpDecide(env, me, body) {
     await env.DB.prepare('UPDATE mcp_requests SET used_at = ?1 WHERE id = ?2').bind(now(), id).run();
     return json({ redirect: back(r.redirect_uri, { error: 'access_denied', state: r.state }) });
   }
+  const held = full ? await mcpServices(env, me.id) : [];
+  if (full && !held.includes(serviceKey(r.name, r.client_id)) && await full(held.length)) return json({ error: 'claude.plan' }, 402);
   const code = randomHex(32);
   const done = await env.DB.prepare('UPDATE mcp_requests SET user_id = ?1, code_hash = ?2, code_exp = ?3 WHERE id = ?4 AND user_id IS NULL AND used_at IS NULL')
     .bind(me.id, await sha256Hex(code), now() + MCP_CODE_TTL, id).run();
@@ -210,10 +227,10 @@ export async function mcpRevoke(env, form) {
 }
 
 /* ---------- the app's list of connections ---------- */
-export async function mcpGrants(env, me) {
+export async function mcpGrants(env, me, services) {
   await mcpTables(env);
   const { results } = await env.DB.prepare('SELECT id, client_name, created_at, last_used_at FROM mcp_grants WHERE user_id = ?1 AND revoked_at IS NULL ORDER BY created_at DESC LIMIT 50').bind(me.id).all();
-  return json({ url: mcpUrl(env), grants: (results || []).map(g => ({ id: g.id, name: g.client_name || null, since: g.created_at, used: g.last_used_at || null })) });
+  return json({ url: mcpUrl(env), services: services || await mcpServices(env, me.id), grants: (results || []).map(g => ({ id: g.id, name: g.client_name || null, since: g.created_at, used: g.last_used_at || null })) });
 }
 export async function mcpGrantRevoke(env, me, body) {
   await mcpTables(env);
@@ -454,8 +471,12 @@ const TOOLS = [
       const strip = o => { const c = Object.assign({}, o);
         if (c.via === 'garmin_starter' || Array.isArray(c.gk)) { (Array.isArray(c.gk) ? c.gk : GK).forEach(k => { delete c[k]; }); if (c.via === 'garmin_starter') delete c.dev; }
         delete c.via; delete c.at; delete c.gk; return c; };
+      /* A night the person typed over the watch's (domain/activities.js dayRead): their own words, not Garmin's data. */
+      const fix = st.sleepFix && typeof st.sleepFix === 'object' ? st.sleepFix : {};
+      const night = k => { const f = fix[k]; return f && f.on ? { sleep: { total: ((+f.to - +f.from) % 1440 + 1440) % 1440 || 1440, typed_by_hand: true } } : {}; };
       return { range: r,
-        days: Object.keys(d).filter(k => inR(k, r)).sort().reverse().map(k => Object.assign({ date: k }, strip(d[k]))).filter(x => Object.keys(x).length > 1),
+        days: [...new Set(Object.keys(d).concat(Object.keys(fix).filter(k => fix[k] && fix[k].on)))].filter(k => inR(k, r)).sort().reverse()
+          .map(k => Object.assign({ date: k }, strip(d[k] || {}), night(k))).filter(x => Object.keys(x).length > 1),
         activities: (Array.isArray(st.activities) ? st.activities : []).filter(x => x && x.via !== 'garmin_starter' && inR(x.date, r) && !isGone('act', x.id) && !xg.has(x.ext))
           .sort((x, y) => x.date < y.date ? 1 : -1).map(x => ({ date: x.date, time: x.t || null, type: x.type || null, name: x.name || null, duration_min: x.dur || null, distance_km: x.dist || null, avg_hr: x.hr || null, kcal: x.kcal || null, source: x.source || null, device: x.dev || null })) };
     } },

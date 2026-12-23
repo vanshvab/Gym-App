@@ -10,14 +10,9 @@
    tiles that open in a sheet — the shape MacroFactor's More tab and Hevy's
    profile both settled on. The old page stacked every card of settings,
    integrations, weight and data one under another, a scroll of forms. */
-/* Which figure the chart on "More" shows. A choice, so it is kept rather
-   than lost on the next reload (core/view.js). */
-const ME_CHARTS={dur:1,vol:1,sets:1,bw:1};
-const MECH=()=>{const k=viewOf('me.chart','dur');return ME_CHARTS[k]?k:'dur'};
-/* One card, redrawn alone, with the tapped switch kept where the finger is: a full render() let the page above
-   or below change height and carried the control away from the finger (Ivan, 13 Dec, Analytics > Gym). */
-const mechS=(k,el)=>{viewSet('me.chart',k);const e=document.getElementById('mechart');
-  uiKeep(el,()=>{if(e)e.outerHTML=tr(meChart({noWeight:e.getAttribute('data-nw')==='1'}));else render()})};
+/* The three doors under Friends as pictures (Ivan, 23 Dec: «іконки треба переробити… Зал і стан, дуже погана іконка»):
+   a dumbbell with a plaster, a drop, a weight stack with its pin. public/img/more, one file per theme. */
+const mePic=n=>'<img src="img/more/'+n+'-'+bplTheme()+'.webp" alt="" width="44" height="44">';
 function viewMe(){
   const p=ST.profile,bw=p.bw[0],acc=signedIn()?CL().user:null;
   const name=p.name||(acc&&(acc.name||acc.handle))||tr('Профіль');
@@ -27,7 +22,7 @@ function viewMe(){
      (weekStreak, domain/training.js). */
   const streak=weekStreak();
   let h='<div class="mehead" role="button" onclick="setSheet()">'+avaHtml('meava',ini)+''+
-    '<div class="grow"><b>'+esc(name)+'</b><span>'+
+    '<div class="grow"><div class="menm"><b>'+esc(name)+'</b>'+(proOwn()?uiPro():'')+'</div><span>'+
       (acc?'@'+esc(acc.handle)+(first?' · ':''):'')+(first?esc(t('profile.since',{date:fmtDate(first,{day:'numeric',month:'long',year:'numeric'}).replace(/\s*р\.$/,'')})):'')+'</span></div>'+
     '<button class="iconbtn mehgear" aria-label="'+esc(tr('Налаштування'))+'" onclick="event.stopPropagation();setSheet()">'+icon('settings',22)+'</button></div>';
   h+='<div class="mestats">'+
@@ -50,14 +45,15 @@ function viewMe(){
        single number of it. A screen with no way in is a screen that is not
        there. */
     /* the list of all activities is Analytics · Overall → «Усі активності» (Ivan, 11 Dec; ia.md 7 №3) */
-    ['person','Зал і стан',inj?'Травм: '+inj:'Що обходити','gymSheet()'],
+    [mePic('gym'),'Зал і стан',inj?'Травм: '+inj:'Що обходити','gymSheet()'],
     /* the cycle, one tap to all of it (Ivan, 14 Dec: "Може є сенс додати в more?"); its own icon, the ring */
     (typeof cycleMoreTile==='function'?cycleMoreTile():null),
-    ['trendUp','Мої межі',lp?t('learn.props',{n:lp}):t('learn.tile'),"go('learn')",lp]
+    [mePic('limits'),'Мої межі',lp?t('learn.props',{n:lp}):t('learn.tile'),"go('learn')",lp]
     /* import and data is the row «Імпорт і експорт» of More · Data below (Ivan, 11 Dec; ia.md 7 №3) */
   ].filter(Boolean);
   h+='<div class="metiles'+(T.length===3?' three':'')+'">'+T.map(([ic,t,sub,fn,n])=>'<button class="metile" onclick="'+fn+'">'+
     '<span class="metic">'+(ic.charAt(0)==='<'?ic:icon(ic,20))+'</span>'+badge(n||0)+'<b>'+esc(tr(t))+'</b><span>'+esc(tr(sub))+'</span></button>').join('')+'</div>';
+  h+=proMoreRow();           // Plan: OVERHUMAN Pro (ui/screen-pro.js)
   h+=ndDataGroup();          // Connections + Import and export, one group (ui/screen-connect.js)
   return h;
 }
@@ -78,37 +74,6 @@ function meNeeds(){
   return rows.length?uiBlocks([uiStack(uiList(rows,t('profile.needs')))]):'';
 }
 
-/* The chart Hevy keeps at the top of a profile: twelve weeks, one figure at
-   a time, picked under it. Bodyweight is one of the figures, with its own
-   button to log today's weight, so it has no second home. */
-/* noWeight: the new design's Analytics draws it without the Weight mode (R3) — weight lives in Health. */
-function meChart(o){
-  const noW=!!(o&&o.noWeight), mech=noW&&MECH()==='bw'?'dur':MECH();
-  const W=12,w0=weekStart(today()),wk=[];
-  for(let i=W-1;i>=0;i--){const a=addDays(w0,-7*i),ss=ST.sessions.filter(x=>x.date>=a&&x.date<addDays(a,7));
-    wk.push({a,dur:ss.reduce((t,x)=>t+(x.durationMin||0),0),vol:ss.reduce((t,x)=>t+sessionStats(x).vol,0),sets:ss.reduce((t,x)=>t+sessionStats(x).sets,0)})}
-  const cur=wk[wk.length-1];
-  const head={dur:cur.dur>=60?(Math.round(cur.dur/6)/10).toLocaleString(LOC())+' '+tr('год'):cur.dur+' '+tr('хв'),
-    vol:histVol(cur.vol),sets:cur.sets+' '+plural3(cur.sets,'сет','сети','сетів')}[mech];
-  let h='<div class="card mechart" id="mechart" data-nw="'+(noW?1:0)+'"><div class="mech">';
-  let body='';
-  if(mech==='bw'){
-    const bwp=ST.profile.bw.slice(0,40).reverse(),wp=weightPace(),last=ST.profile.bw[0];
-    h+='<div><b class="num">'+(last?fmtNum(last.kg)+' '+tr('кг'):'—')+'</b>'+
-      (wp?'<span>'+esc(tr(weightPaceText(wp)))+'</span>':'<span>'+esc(tr('вага тіла'))+'</span>')+'</div>'+
-      '<button class="btn sm primary" onclick="bwSheet()">'+icon('plus',14)+' '+esc(tr('Вага'))+'</button>';
-    body=bwp.length>1?lineChart(bwp.map(b=>({l:fmtD(b.date),v:b.kg})),{label:'Вага тіла'}):'<p class="muted sm center" style="padding:28px 0">'+esc(tr('Запиши вагу хоча б двічі'))+'</p>';
-  }else{
-    h+='<div><b class="num">'+esc(head)+'</b><span>'+esc(tr('цього тижня'))+'</span></div><span class="tiny dim">'+esc(tr('12 тижнів'))+'</span>';
-    const k=mech, f=v=>k==='vol'?(v>=1000?Math.round(v/100)/10:v):v;
-    body=barChart(wk.map((x,i)=>({l:fmtD(x.a),v:f(k==='dur'?Math.round(x.dur/6)/10:x[k]),c:i===wk.length-1?'var(--hi)':'color-mix(in srgb,var(--hi) 55%,transparent)'})),
-      {h:170,values:false,label:tr('За тижнями')});
-  }
-  h+='</div><div class="mebody">'+body+'</div>'+
-    '<div class="seg mech-seg">'+[['dur','Тривалість'],['vol','Обʼєм'],['sets','Сети'],['bw','Вага']].filter(x=>!(noW&&x[0]==='bw')).map(([k,t])=>
-      '<button aria-pressed="'+(mech===k)+'" data-k="mech-'+k+'" onclick="mechS(\''+k+'\',this)">'+esc(tr(t))+'</button>').join('')+'</div></div>';
-  return h;
-}
 function bwSheet(){
   const p=ST.profile,bw=p.bw[0],bwp=p.bw.slice(0,30).reverse(),wp=weightPace();
   sheet('<h3>Вага тіла</h3>'+
@@ -137,18 +102,18 @@ function bwSheet(){
    sounds, who sees your workouts) is still a sheet, over the Settings screen.
    setSheet(), appSheet(), notifSheet() and idSheet() keep their names: every
    caller, including a sheet's "‹ Settings" link, now lands on the screen. */
-const SET_SCREENS=['settings','setApp','setNotif','setId','access','accAi','accDet'];
+const SET_SCREENS=['settings','setApp','setNotif','setId','access','accAi','accDet','setTrain','setEff','setRest','setFood','setFoodMode','setHealth','setQuiet'];
 const setTop=()=>NAV.length?NAV[NAV.length-1].screen:null;
 function setSheet(){
   if(SHEET)closeSheet();
   const i=NAV.map(x=>x.screen).lastIndexOf('settings');
-  /* Settings is already open (a switch on it was flipped, or a section above
-     it steps back): it is drawn again where it is, at its scroll. */
-  if(i>=0&&NAV.slice(i+1).every(x=>SET_SCREENS.indexOf(x.screen)>=0)){if(i<NAV.length-1)NAV.length=i+1;render()}
+  /* Settings or one of its sections is on top (a switch on it was flipped, a sheet asked from one of its rows
+     was answered, or that sheet's "‹ Settings" link was tapped): what is on top is drawn again where it is, at
+     its scroll — a switch on Training stays on Training. */
+  if(i>=0&&NAV.slice(i+1).every(x=>SET_SCREENS.indexOf(x.screen)>=0))render();
   else go('settings');
   if(typeof askVersion==='function')askVersion();
 }
-/* A section: drawn again where it is when it is already on top, else pushed. */
 /* A section of Settings: true when it has to be pushed (the caller writes the go() itself, so the route is
    reachable as written — test/reachable.test.js); already on top, it is drawn again in place. */
 function setOpen(scr){
@@ -156,82 +121,90 @@ function setOpen(scr){
   if(setTop()===scr){render();return false}
   return true;
 }
+/* The iPhone's Settings (Ivan, 21 Dec: B with coloured tiles «тільки … тренування, харчування, здоров'я і цикл»,
+   the rest grey; «Тема варіант 2… от це подобається»; of the B+ sheets «Да, підходить тоді.»). One row per
+   section, its value in grey on the right; every switch, choice and explanation is a tap away, on the section. */
+/* Every Settings screen: the shared Settings page (ui/shell.js stPage) inside .setpage, the class its rows are known by. */
+const setBody=g=>'<div class="setpage">'+stPage(g)+'</div>';
 function viewSettings(){
-  PREST=ST.settings.rest||150;
-  const sec=t=>'<div class="setsec">'+esc(tr(t))+'</div>';
-  const eff=effortScale(), cc=ST.settings.cycleCarbs===false?'off':'on';
-  let h='';
-  /* Who they are is one row that opens; nobody needs their own name and
-     email laid out every time they come to change the rest time. */
   const p=ST.profile, acc=signedIn()?CL():null, nm=p.name||'';
-  h+=signInTop();
-  h+=sec('Профіль')+'<button class="card idsum" onclick="idSheet()">'+
-    avaHtml('idav',(nm||'?').trim().charAt(0).toUpperCase())+
-    '<span class="grow" style="min-width:0"><b>'+esc(nm||tr('Без імені'))+'</b><small>'+esc(acc&&acc.email?acc.email:tr('Не увійдено'))+'</small></span>'+
-    (acc?'':signDotHtml())+icon('fwd',16)+'</button>';
-  /* The routine every time in the app is read from (ui/screen-day.js). */
-  h+=dayLinkRow();
-  /* Who sees your workouts (ui/screen-crew.js), signed in only. */
-  if(typeof visRow==='function')h+=visRow();
-  h+=sec('Тренування')+'<div class="card setcard">'+
-    '<div class="setrow2"><span>'+esc(tr('Як питати про зусилля'))+'</span><div class="seg">'+
-      Object.keys(EFFORT_SCALES).map(k=>'<button aria-pressed="'+(eff===k)+'" onclick="setEffort(\''+k+'\')">'+esc(tr(EFFORT_SHORT[k]||EFFORT_SCALES[k].n))+'</button>').join('')+'</div>'+
-      '<p class="tiny dim" style="margin:8px 0 0">'+esc(tr(EFFORT_SCALES[eff].d))+'</p></div>'+
-    '<div class="setrow2 setinline"><span>'+esc(tr('Відпочинок між сетами'))+'</span>'+
-      '<b class="num" id="p_rest">'+fmtRest(PREST)+'</b>'+
-      '<span class="istep"><button aria-label="−" onclick="restStep(-1)">'+icon('minus',18)+'</button><i></i><button aria-label="+" onclick="restStep(1)">'+icon('plus',18)+'</button></span></div>'+
-    switchRow(t('warm.auto'),autoWarmOn(),'setAutoWarmS',{sub:t('warm.autoSub')})+
-    /* warm-up and cool-down blocks: the answer, the question a tap away (ui/screen-train.js wcRow) */
-    (typeof wcRow==='function'?wcRow():'')+
-    soundsRow()+
-    switchRow('Рахувати розминкові сети в підсумках',!!ST.settings.countWarm,'setWarmS',{sub:'Сети й тоннаж у тренуванні, історії та графіках. В обʼєм за тиждень проти MEV/MAV/MRV і в прогресію розминка не йде ніколи.'})+
-    (typeof asksWellbeing==='function'?switchRow(t('well.switchL'),asksWellbeing(),'setWellS'):'')+
-    '</div>';
+  const me=uiRow({cls:'st-me',raw:true,pic:avaHtml('idav',(nm||'?').trim().charAt(0).toUpperCase()),label:esc(nm||t('set.noName')),
+    sub:esc(acc&&acc.email?acc.email:t('set.notIn')),end:acc?'':signDotHtml(),onclick:'idSheet()',chev:true,attr:'id="p_me"'});
+  const ps=typeof pushState==='function'?pushState():'none';
+  const nv=t(ps==='on'?(notifPrefs().quiet.on?'set.nQuietOn':'set.on'):{denied:'set.nBlocked',home:'set.nHomeV',none:'set.nNoneV'}[ps]||'set.off');
+  const conn=[stRow({ic:'share',label:t('set.conn'),onclick:'connectOpen()',attr:'id="p_conn"'})];
+  const thN={'':'set.themeSys',dark:'set.themeDark',light:'set.themeLight'}[ST.settings.theme||''];
+  /* signed out: Sign in, first thing (main, #320) */
+  return uiScreen({title:t('profile.settings'),body:setBody([
+    signInTop(),
+    stGroup('',[me]),
+    stGroup('',[
+      stRow({ic:'barbell',hue:'train',label:t('set.train'),onclick:"go('setTrain')",attr:'id="p_train"'}),
+      stRow({ic:'food',hue:'food',label:t('set.food'),onclick:"go('setFood')",attr:'id="p_food"'}),
+      SEX()==='m'?'':stRow({ic:'heart',hue:'health',label:t('set.health'),onclick:"go('setHealth')",attr:'id="p_health"'}),
+      stRow({ic:'clock',label:t('day.title'),value:dayHours(),onclick:'dayOpen()',cls:'daylink',attr:'id="p_day"'})].filter(Boolean)),
+    stGroup('',[typeof accSettingsRow==='function'?accSettingsRow():'',typeof accAiSettingsRow==='function'?accAiSettingsRow():''].concat(conn,
+      signedIn()?[stRow({ic:'bell',label:t('profile.notif'),value:nv,onclick:'notifSheet()',attr:'id="p_notif"'})]:[]).filter(Boolean)),
+    stGroup('',[stRow({ic:'sliders',hue:'theme',label:t('set.look'),value:t(thN),onclick:'appSheet()',attr:'id="p_look"'}),
+      stRow({ic:'more',label:t('tabsc.settingsRow'),onclick:"go('tabsc')",attr:'id="p_tabsc"'})],
+      t('tabsc.settingsSub')),
+    stGroup('',[stRow({ic:'me',label:t('set.account'),onclick:'idSheet()',attr:'id="p_acc"'})]),
+    /* Which build is running, so "is it updated?" has an answer on the phone. */
+    '<p class="st-foot center">OVERHUMAN · <span id="appver">'+esc(APPVER?APPVER.replace('overhuman-',''):'…')+'</span></p>'])});
+}
+/* Settings › Training: every control that was on the Training panel. */
+function viewSetTrain(){
+  PREST=ST.settings.rest||150;
+  const eff=effortScale(), wc=typeof wcChoice==='function'?wcChoice():null;
+  return uiScreen({title:t('set.train'),body:setBody([
+    stGroup('',[
+      stRow({label:t('set.effort'),value:eff==='off'?t('set.effortNone'):EFFORT_SHORT[eff],onclick:"go('setEff')",attr:'id="p_eff"'}),
+      stRow({label:t('set.rest'),value:fmtRest(PREST),onclick:"go('setRest')",attr:'id="p_rest"'}),
+      stRow({label:t('set.sound'),value:sndName(sndChoice('rest')),onclick:'sndOwnLoad().then(soundsSheet)',attr:'id="p_snd"'})]),
+    stGroup(t('set.warmGrp'),[stSwitch(t('warm.auto'),autoWarmOn(),'setAutoWarmS'),
+      typeof wcChoice==='function'?stRow({label:t('wc.set'),value:t(wc===true?'wc.on':wc===false?'wc.off':'wc.unset'),onclick:'wcSheet(true)',attr:'id="p_wc"'}):''].filter(Boolean),t('warm.autoSub')),
+    stGroup('',[stSwitch(t('set.countWarm'),!!ST.settings.countWarm,'setWarmS')],t('set.countWarmF')),
+    typeof asksWellbeing==='function'?stGroup('',[stSwitch(t('well.switchL'),asksWellbeing(),'setWellS')]):''].filter(Boolean))});
+}
+/* Settings › Training › Effort: the scale, ticked; the chosen one explained under it. */
+function viewSetEff(){
+  const eff=effortScale();
+  const lab=k=>'<span class="st-ab">'+k+abbrInfo(k)+'</span>';
+  return uiScreen({title:t('set.effort'),body:setBody([stGroup(t('set.effortAsk'),[
+    stCheck('RIR',eff==='rir',"setEffort('rir')",{html:lab('RIR')}),
+    stCheck('RPE',eff==='rpe',"setEffort('rpe')",{html:lab('RPE')}),
+    stCheck(t('set.effortNone'),eff==='off',"setEffort('off')")],tr(EFFORT_SCALES[eff].d))])});
+}
+/* Settings › Training › Rest between sets: the stepper it always had, 15 seconds a step, 0:15 to 10:00. */
+function viewSetRest(){
+  PREST=ST.settings.rest||150;
+  return uiScreen({title:t('set.rest'),body:setBody([stGroup('',['<div class="k-row st-step"><span class="k-main"><span class="k-label">'+esc(t('set.rest'))+'</span></span>'+
+    '<b class="num" id="p_restv">'+fmtRest(PREST)+'</b>'+
+    '<span class="istep"><button aria-label="−" onclick="restStep(-1)">'+icon('minus',18)+'</button><i></i><button aria-label="+" onclick="restStep(1)">'+icon('plus',18)+'</button></span></div>'])])});
+}
+/* Settings › Nutrition: every control that was on the Nutrition panel. */
+function viewSetFood(){
+  const fm=typeof foodMode==='function'?foodMode():'soft', cc=ST.settings.cycleCarbs!==false;
+  return uiScreen({title:t('set.food'),body:setBody([
+    stGroup('',[stRow({label:t('food.modeLbl'),value:t(fm==='pro'?'food.modePro':'food.modeSoft'),onclick:"go('setFoodMode')",attr:'id="p_fmode"'})]),
+    stGroup('',[stSwitch(t('set.carbs'),cc,'setCCS2')],t('set.carbsF')),
+    stGroup(t('set.cards'),[stSwitch(t('set.water'),waterOn(),'setWaterS'),
+      typeof cafCardOn==='function'?stSwitch(t('food.cafSetRow'),cafCardOn(),'setCafCardS'):''].filter(Boolean),typeof cafCardOn==='function'?t('food.cafSetSub'):''),
+    stGroup('',[stRow({label:t('set.meals'),value:t(typeof mwOn==='function'&&mwOn()?'set.mealsOn':'set.mealsOff'),onclick:'mealTimesOpen()',attr:'id="p_meals"'})])])});
+}
+function viewSetFoodMode(){
   const fm=typeof foodMode==='function'?foodMode():'soft';
-  h+=sec('Харчування')+'<div class="card setcard">'+
-    '<div class="setrow2" id="p_fmode"><span>'+esc(t('food.modeLbl'))+'</span><div class="seg">'+
-      [['pro','food.modePro'],['soft','food.modeSoft']].map(x=>'<button aria-pressed="'+(fm===x[0])+'" onclick="setFoodModeS(\''+x[0]+'\')">'+esc(t(x[1]))+'</button>').join('')+'</div>'+
-      '<p class="tiny dim" style="margin:8px 0 0">'+esc(t(fm==='pro'?'food.modeProSub':'food.modeSoftSub'))+'</p></div>'+
-    switchRow('Більше вуглеводів у дні тренувань',cc==='on','setCCS2',{sub:'Тижнева сума та сама — змінюється лише розподіл по днях'})+
-    switchRow('Трекер води',waterOn(),'setWaterS')+
-    /* the caffeine card under the water (Ivan, 15 Dec: a switch for optional cards; ui/screen-supps.js) */
-    (typeof cafCardOn==='function'?switchRow(t('food.cafSetRow'),cafCardOn(),'setCafCardS',{sub:t('food.cafSetSub')}):'')+
-    /* The hours themselves are asked in a sheet of their own: four questions
-       with the proposed plan under them reads as help, four more fields in a
-       column of settings reads as homework. */
-    '<div class="setrow2 setinline"><span>'+esc(tr('Коли їсти'))+'</span>'+
-      '<button class="btn sm" onclick="mealSheet()">'+
-      esc(tr(typeof mwOn==='function'&&mwOn()?'Налаштовано':'Налаштувати'))+'</button></div>'+
-    '</div>';
-  /* one row to More · Data → Connections, where Garmin and Claude live (Ivan, 11 Dec) */
-  h+=sec('Інтеграції')+'<button class="card idsum" id="p_conn" onclick="connectOpen()"><span class="grow" style="min-width:0"><b>'+esc(t('nd.conn'))+'</b>'+
-    '<small>'+esc(t('nd.connSub'))+'</small></span>'+icon('fwd',16)+'</button>';
-  if(signedIn()){
-    const ps=typeof pushState==='function'?pushState():'none';
-    h+=sec('Сповіщення')+'<button class="card idsum" onclick="notifSheet()"><span class="grow" style="min-width:0"><b>'+esc(tr('Сповіщення'))+'</b>'+
-      '<small>'+esc(tr(ps==='on'&&notifPrefs().quiet.on?'Увімкнено · тихі години':{on:'Увімкнено',off:'Вимкнено',denied:'Заборонено в телефоні',home:'Потрібен значок на головному екрані',none:'Браузер не підтримує'}[ps]||'Вимкнено'))+'</small></span>'+icon('fwd',16)+'</button>';
-  }
-  /* Theme, language and units are set once and then left alone: one row
-     that says what they are, the switches a tap away. */
-  const thN={'':'Як у системі',dark:'Темна',light:'Світла'}[ST.settings.theme||''];
-  h+=sec('Застосунок')+
-    /* the tab shortcuts as a list, for whoever never holds a tab (ui/tabs.js, viewTabsc) */
-    '<button class="card idsum" id="p_tabsc" onclick="go(\'tabsc\')"><span class="grow" style="min-width:0"><b>'+esc(t('tabsc.settingsRow'))+'</b>'+
-      '<small>'+esc(t('tabsc.settingsSub'))+'</small></span>'+icon('fwd',16)+'</button>'+
-    '<button class="card idsum" onclick="appSheet()"><span class="grow" style="min-width:0">'+
-    '<b>'+esc(tr('Тема, мова, одиниці'))+'</b><small>'+esc(tr(thN))+' · '+(LANGUAGE()==='en'?'English':'Українська')+' · '+esc(tr('кг'))+'</small></span>'+icon('fwd',16)+'</button>';
-  /* Asked only of someone it can concern; the answer is already intimate. */
-  /* Every permission in one place (ui/screen-access.js); the switches below stay where they are too. */
-  h+=sec('Приватне')+(typeof accSettingsRow==='function'?'<div class="k-list">'+accSettingsRow()+'</div>':'')+'<div class="card setcard">'+(typeof consentRows==='function'?consentRows():'')+(typeof researchRow==='function'?researchRow():'')+
-    (SEX()==='m'?'':pillRow('Менструальний цикл',[['1','Є цикл'],['0','Немає циклу']],cycleAsked()?(hasCycle()?'1':'0'):'','setCycleS'))+
-    (SEX()!=='m'&&hasCycle()&&typeof cycleWhereNote==='function'?'<p class="tiny dim" style="margin:8px 0 0">'+esc(cycleWhereNote())+'</p>'+cycleSettingsLink():'')+'</div>';
-  /* Signing out and deleting the account live in one place only, the Profile screen this page opens
-     with (viewSetId; Ivan, 21 Dec: «sign out і delete аккаунт повинен бути лише в одному місці … в кабінеті
-     в профайлі»). test/account-one-place.test.js holds it. */
-  /* Which build is running, so "is it updated?" has an answer on the phone. */
-  h+='<p class="tiny dim center" style="margin:22px 0 4px">OVERHUMAN · <span id="appver">'+esc(APPVER?APPVER.replace('overhuman-',''):'…')+'</span></p>';
-  /* one block, so the sections keep the spacing they had (.setsec), not the kit's gap between every row */
-  return uiScreen({title:t('profile.settings'),body:'<div class="setpage">'+h+'</div>'});
+  return uiScreen({title:t('food.modeLbl'),body:setBody([stGroup('',[
+    stCheck(t('food.modePro'),fm==='pro',"setFoodModeS('pro')"),stCheck(t('food.modeSoft'),fm!=='pro',"setFoodModeS('soft')")],
+    t(fm==='pro'?'food.modeProSub':'food.modeSoftSub'))])});
+}
+/* Settings › Health & cycle: asked only of someone it can concern; the answer is already intimate. */
+function viewSetHealth(){
+  const asked=cycleAsked(), has=hasCycle();
+  return uiScreen({title:t('set.health'),body:setBody([
+    stGroup(t('set.cycle'),[stCheck(t('set.cycleYes'),asked&&has,"setCycleS('1')"),stCheck(t('set.cycleNo'),asked&&!has,"setCycleS('0')")],
+      has&&typeof cycleWhereNote==='function'?cycleWhereNote():''),
+    has?stGroup('',[stRow({label:t('cycle.openRow'),onclick:"go('cycle')",attr:'data-cycle="settings"'})]):''].filter(Boolean))});
 }
 const EFFORT_SHORT={rir:'RIR',rpe:'RPE',none:'Не питати'};
 function setWarmS(v){ST.settings.countWarm=v==='1';save();setSheet();render()}
@@ -256,38 +229,28 @@ function setLangS(l){setLang(l);appSheet()}
 function notifSheet(){if(setOpen('setNotif'))go('setNotif')}
 function viewSetNotif(){
   const st=typeof pushState==='function'?pushState():'none', on=st==='on';
-  const sec=t=>'<div class="setsec">'+esc(tr(t))+'</div>';
-  const scr=b=>uiScreen({title:t('profile.notif'),body:'<div id="notifsh">'+b+'</div>'});
-  let h='';
-  if(st==='home')h+='<div class="card setcard"><button class="swrow" onclick="pushHomeSheet()">'+icon('bell',18)+
-    '<span class="grow"><span class="swl">'+esc(tr('Дозволити сповіщення'))+'</span><span class="tiny dim swsub">'+esc(tr('На iPhone — коли OVERHUMAN на головному екрані'))+'</span></span>'+icon('fwd',16)+'</button></div>';
-  else if(st==='none')h+='<div class="card setcard"><div class="swrow">'+icon('bell',18)+'<span class="grow"><span class="swl">'+esc(tr('Дозволити сповіщення'))+'</span><span class="tiny dim swsub">'+esc(tr('Цей браузер не вміє сповіщень'))+'</span></span></div></div>';
-  else if(st==='denied')h+='<div class="card setcard"><div class="swrow">'+icon('bell',18)+'<span class="grow"><span class="swl">'+esc(tr('Дозволити сповіщення'))+'</span><span class="tiny dim swsub">'+esc(tr('Заборонено в налаштуваннях телефона. Дозволь там сповіщення для OVERHUMAN.'))+'</span></span></div></div>';
-  else h+='<div class="card setcard">'+switchRow('Дозволити сповіщення',on,'pushSet',{icon:'bell'})+'</div>';
-  if(!on)return scr(h);
-  const sp=suppState(), hasSupp=suppMine().length>0;
-  const th=trainRemindOn();
-  h+=sec('Тренування')+'<div class="card setcard">'+
-    switchRow('Кінець відпочинку',notifOn('rest'),'notifSetRest',{icon:'timer',sub:'Коли телефон заблоковано'})+
-    switchRow('День тренування',th,'notifSetTrain',{icon:'train',sub:t('day.morning')})+
-'</div>';
-  h+=sec('Друзі')+'<div class="card setcard">'+
-    switchRow('Повідомлення',notifOn('msg'),'notifSetMsg',{icon:'comment'})+
-    switchRow('Запити в друзі',notifOn('friends'),'notifSetFriends',{icon:'crew'})+
-    switchRow('Запрошення на тренування',notifOn('invite'),'notifSetInvite',{icon:'calendar'})+
-    switchRow('За годину до спільного',notifOn('invsoon'),'notifSetInvSoon',{icon:'clock'})+'</div>';
-  h+=sec('Нагадування')+'<div class="card setcard">'+
-    (hasSupp?switchRow('Добавки',!!sp.remind,'notifSetSupp',{icon:'pill',sub:'У час прийому'})
-      :'<button class="swrow" onclick="openTarget(\'supps\')">'+icon('pill',18)+'<span class="grow"><span class="swl">'+esc(tr('Добавки'))+'</span><span class="tiny dim swsub">'+esc(tr('Спершу додай добавки'))+'</span></span>'+icon('fwd',16)+'</button>')+
-    switchRow('Заміри',msSet().on,'notifSetMeasure',{icon:'ruler',sub:'У день замірів'})+
-    switchRow(t('day.mealsRemind'),mealRemindOn(),'notifSetMeals',{icon:'food',sub:t('day.mealsRemindSub')})+
-    (waterOn()?switchRow('Вода',waterRemindOn(),'notifSetWater',{icon:'drop',sub:t('day.waterSub')})
-      :'<button class="swrow" onclick="setSheet()">'+icon('drop',18)+'<span class="grow"><span class="swl">'+esc(tr('Вода'))+'</span><span class="tiny dim swsub">'+esc(tr('Спершу увімкни трекер води'))+'</span></span>'+icon('fwd',16)+'</button>')+'</div>';
+  const scr=g=>uiScreen({title:t('profile.notif'),body:'<div id="notifsh">'+stPage(g)+'</div>'});
+  if(st==='home')return scr([stGroup('',[stRow({ic:'bell',label:t('set.nAllow'),onclick:'pushHomeSheet()'})],t('set.nHome'))]);
+  if(st==='none')return scr([stGroup('',[stRow({ic:'bell',label:t('set.nAllow'),value:t('set.nNoneV')})],t('set.nNone'))]);
+  if(st==='denied')return scr([stGroup('',[stRow({ic:'bell',label:t('set.nAllow'),value:t('set.nBlocked')})],t('set.nDenied'))]);
+  const g=[stGroup('',[stSwitch(t('set.nAllow'),on,'pushSet','bell')])];
+  if(!on)return scr(g);
+  const sp=suppState(), hasSupp=suppMine().length>0, q=notifPrefs().quiet;
+  g.push(stGroup(t('set.nTrain'),[stSwitch(t('set.nRest'),notifOn('rest'),'notifSetRest','timer'),stSwitch(t('set.nDay'),trainRemindOn(),'notifSetTrain','train')],t('set.nTrainF')));
+  g.push(stGroup(t('set.nFriends'),[stSwitch(t('set.nMsg'),notifOn('msg'),'notifSetMsg','comment'),stSwitch(t('set.nReq'),notifOn('friends'),'notifSetFriends','crew'),
+    stSwitch(t('set.nInv'),notifOn('invite'),'notifSetInvite','calendar'),stSwitch(t('set.nSoon'),notifOn('invsoon'),'notifSetInvSoon','clock')]));
+  g.push(stGroup(t('set.nRemind'),[
+    hasSupp?stSwitch(t('set.nSupp'),!!sp.remind,'notifSetSupp','pill'):stRow({ic:'pill',label:t('set.nSupp'),value:t('set.nSuppAdd'),onclick:"openTarget('supps')"}),
+    stSwitch(t('set.nMeasure'),msSet().on,'notifSetMeasure','ruler'),stSwitch(t('day.mealsRemind'),mealRemindOn(),'notifSetMeals','food'),
+    waterOn()?stSwitch(t('set.nWater'),waterRemindOn(),'notifSetWater','drop'):stRow({ic:'drop',label:t('set.nWater'),value:t('set.nWaterOff'),onclick:"go('setFood')"})],t('set.nRemindF')));
+  g.push(stGroup('',[stRow({ic:'sleep',label:t('set.nQuiet'),value:q.on?String(q.from).padStart(2,'0')+':00–'+String(q.to).padStart(2,'0')+':00':t('set.off'),onclick:"go('setQuiet')",attr:'id="p_quiet"'})]));
+  return scr(g);
+}
+/* Settings › Notifications › Quiet hours: the switch, then the hours once it is on. */
+function viewSetQuiet(){
   const q=notifPrefs().quiet;
-  h+='<div class="card setcard" style="margin-top:22px">'+
-    switchRow('Тихі години',!!q.on,'notifSetQuiet',{icon:'sleep',sub:'Без звуку. Кінець відпочинку — завжди зі звуком.'})+
-    (q.on?quietStep('Від','from',q.from)+quietStep('До','to',q.to):'')+'</div>';
-  return scr(h);
+  return uiScreen({title:t('set.nQuiet'),body:setBody([stGroup('',[stSwitch(t('set.nQuiet'),!!q.on,'notifSetQuiet')].concat(
+    q.on?[quietStep(t('set.nFrom'),'from',q.from),quietStep(t('set.nTo'),'to',q.to)]:[]),t('set.nQuietF'))])});
 }
 function hourStep(label,fn,v){
   return'<div class="setrow2 setinline"><span>'+esc(tr(label))+'</span><b class="num">'+String(v).padStart(2,'0')+':00</b>'+
@@ -299,7 +262,7 @@ function notifSetMeals(v){ST.settings.mealRemind=v==='1';save();planSync();notif
 function notifSetInvSoon(v){notifFlip('invsoon',v)}
 function notifSetWater(v){waterState().remind=v==='1';save();planSync();notifSheet()}
 function quietStep(label,k,v){
-  return'<div class="setrow2 setinline"><span>'+esc(tr(label))+'</span><b class="num">'+String(v).padStart(2,'0')+':00</b>'+
+  return'<div class="k-row st-step"><span class="k-main"><span class="k-label">'+esc(label)+'</span></span><b class="num">'+String(v).padStart(2,'0')+':00</b>'+
     '<span class="istep"><button aria-label="−" onclick="notifQuietStep(\''+k+'\',-1)">'+icon('minus',18)+'</button><i></i>'+
     '<button aria-label="+" onclick="notifQuietStep(\''+k+'\',1)">'+icon('plus',18)+'</button></span></div>';
 }
@@ -310,15 +273,15 @@ function notifSetFriends(v){notifFlip('friends',v)}
 function notifSetInvite(v){notifFlip('invite',v)}
 function notifSetSupp(v){suppState().remind=v==='1';save();suppSync();notifSheet()}
 function notifSetMeasure(v){ST.settings.msRemind=v==='1';save();remindSync();notifSheet()}
-function notifSetQuiet(v){notifPrefs().quiet.on=v==='1';save();notifSync();notifSheet()}
-function notifQuietStep(k,d){const q=notifPrefs().quiet;q[k]=((q[k]+d)%24+24)%24;save();notifSync();notifSheet()}
+function notifSetQuiet(v){notifPrefs().quiet.on=v==='1';save();notifSync();render()}
+function notifQuietStep(k,d){const q=notifPrefs().quiet;q[k]=((q[k]+d)%24+24)%24;save();notifSync();render()}
 function appSheet(){if(setOpen('setApp'))go('setApp')}
 function viewSetApp(){
-  return uiScreen({title:t('profile.app'),body:
-    '<div class="setpage"><div class="card setcard">'+
-    setSegRow('Тема',[['','Як у системі'],['dark','Темна'],['light','Світла']],ST.settings.theme||'','setThemeS')+
-    setSegRow('Мова · Language',[['uk','Українська'],['en','English']],LANGUAGE(),'setLangS')+
-    setSegRow(t('profile.units'),[['kg',t('profile.kg')],['lb',t('profile.lbLater')]],'kg','',['lb'])+'</div></div>'});
+  const th=ST.settings.theme||'', lg=LANGUAGE();
+  return uiScreen({title:t('profile.app'),body:setBody([
+    stGroup(t('set.theme'),[['','set.themeSys'],['dark','set.themeDark'],['light','set.themeLight']].map(o=>stCheck(t(o[1]),th===o[0],"setThemeS('"+o[0]+"')"))),
+    stGroup(t('set.lang'),[['uk','Українська'],['en','English']].map(o=>stCheck(o[1],lg===o[0],"setLangS('"+o[0]+"')",{attr:'lang="'+o[0]+'" translate="no"'}))),   // cyr-ok a language's own name
+    stGroup(t('profile.units'),[stCheck(t('profile.kg'),true,''),stCheck(t('profile.lbLater'),false,'',{dis:true})])])});
 }
 /* A setting with two or three answers on the Settings screens is the kit's switch (uiSeg); .setpage in index.html
    draws it the way these rows looked as hand-drawn .seg (Ivan, 20 Dec: «Це мене влаштовує»). `off`: answers
@@ -408,9 +371,9 @@ function meIdentity(keep){
   h+=nameLocked()
     ?'<button class="idrow"'+why('Імʼя можна змінити раз на пів року')+'><span class="idk">Імʼя</span><span class="idv"><b>'+esc(p.name||'—')+'</b></span></button>'
     :'<label class="idrow"><span class="idk">Імʼя</span><span class="idv"><input type="text" id="p_n" value="'+esc(keep?keep.name:(p.name||''))+'" placeholder="'+esc(tr('Як тебе звати'))+'"></span></label>';
-  h+=acc&&acc.email
-    ?'<button class="idrow"'+why('Пошту привʼязано до акаунта, вона не змінюється')+'><span class="idk">'+esc(tr('Пошта'))+'</span><span class="idv"><b>'+esc(acc.email)+'</b></span></button>'
-    :'<div class="idrow"><span class="idk">'+esc(tr('Пошта'))+'</span><span class="idv"><button class="btn sm" onclick="closeSheet();authSheet()">'+esc(tr('Увійти поштою'))+'</button></span></div>';
+  /* The email of the account. A line only when it is known: "Sign in with email" stood here until the app asked for the
+     account before anything else (Ivan, 22 Dec; ui/screen-signin.js). */
+  if(acc&&acc.email)h+='<button class="idrow"'+why('Пошту привʼязано до акаунта, вона не змінюється')+'><span class="idk">'+esc(tr('Пошта'))+'</span><span class="idv"><b>'+esc(acc.email)+'</b></span></button>';
   h+=sx
     ?'<button class="idrow"'+why('Стать задається один раз: від неї залежать формули й норми')+'><span class="idk">'+esc(tr('Стать'))+'</span><span class="idv"><b>'+esc(tr(sx==='m'?'Чоловік':'Жінка'))+'</b></span></button>'
     :'<button type="button" class="idrow" id="p_sx" data-v="" onclick="sexAsk()"><span class="idk">'+esc(t('profile.sex'))+'</span>'+
@@ -465,7 +428,7 @@ function fmtRest(sec){const m=Math.floor(sec/60),s=sec%60;return m+':'+String(s)
 function restStep(d){
   const i=REST_STEPS.indexOf(PREST), j=i<0?REST_STEPS.findIndex(x=>x>=PREST):i;
   PREST=REST_STEPS[clamp(j+d,0,REST_STEPS.length-1)];
-  const el=$('#p_rest'); if(el)el.textContent=fmtRest(PREST);
+  const el=$('#p_restv'); if(el)el.textContent=fmtRest(PREST);
   ST.settings.rest=PREST; save();
 }
 /* Sex, not set yet (Ivan picked variant C of the mockups, 20 Dec): the row opens a short choice;
@@ -498,16 +461,19 @@ if(typeof uiFormDef==='function')uiFormDef('pid',{get title(){return t('profile.
 function viewSetId(keep){
   const nm=ST.profile.name||'', ini=nm.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'O';
   setTimeout(idWire,0);
+  const acc=signedIn()?CL():null;
   return uiScreen({title:t('profile.id'),body:'<div class="setpage">'+
-    '<div class="avaedit">'+avaHtml('meava',ini)+'<button class="avalink" onclick="avaTap()">'+icon('camera',18)+esc(tr(ST.profile.avatar?'Змінити фото':'Додати фото'))+'</button></div>'+
+    '<div class="st-hero"><div class="avaedit">'+avaHtml('meava',ini)+'<b>'+esc(nm||t('set.noName'))+'</b>'+(acc&&acc.email?'<small>'+esc(acc.email)+'</small>':'')+
+      '<button class="avalink" onclick="avaTap()">'+icon('camera',18)+esc(t(ST.profile.avatar?'set.photoChange':'set.photoAdd'))+'</button></div></div>'+
     /* where the photo stands with friends: checking, waiting for review, not shown (data/avatars.js) */
     '<div id="avamod" aria-live="polite">'+(typeof avaModLine==='function'?avaModLine():'')+'</div>'+
     meIdentity(keep)+
-    '<button class="btn block primary holds" id="p_save" style="margin-top:12px" hidden onclick="saveProfile()">'+esc(tr('Зберегти зміни'))+'</button>'+
-    (signedIn()?'<button class="btn block ghost danger" style="margin-top:12px" onclick="signOutAsk()">'+esc(tr('Вийти з акаунта'))+'</button>'+
-      /* Deleting the account sits right under signing out, the one place for both (Ivan, 21 Dec), where
-         App Store review and a person both look for it: Settings → Profile (ui/screen-erase.js). */
-      '<button class="btn block ghost danger" style="margin-top:8px" onclick="eraseAsk()">'+esc(t('account.del'))+'</button>':'')+'</div>'});
+    '<button class="btn block primary holds" id="p_save" style="margin-top:12px" hidden onclick="saveProfile()">'+esc(t('set.saveChanges'))+'</button>'+
+    /* The account's two ways out live here and only here, as under the iPhone's Apple ID (Ivan, 21 Dec: «sign out і
+       delete аккаунт повинен бути лише в одному місці … в кабінеті в профайлі»; test/account-one-place.test.js); deleting
+       is a quiet line right under signing out (Ivan, 23 Dec), where App Store review and a person both look for it (ui/screen-erase.js). */
+    (signedIn()?'<div class="st-page st-out">'+
+      stGroup('',[stAct(t('set.signOut'),'signOutAsk()',true)])+'<button type="button" class="st-quiet" onclick="eraseAsk()">'+esc(t('account.del'))+'</button></div>':'')+'</div>'});
 }
 /* After the Profile screen is drawn: the save button follows the fields, and the form keeps its draft. */
 function idWire(){
@@ -1120,9 +1086,10 @@ if(typeof uiFormDef==='function')uiFormDef('se',{get title(){return t('sedit.for
    the server that friends see (data/avatars.js, worker/avatar.js). */
 function avaHtml(cls,ini,edit){
   const a=ST.profile.avatar;
-  /* no photo: the same outline on a gradient as a friend without one (data/avatars.js) */
-  const inner=a?'<img src="'+a+'" alt="">':avaBlank();
-  const c=cls+(a?' hasimg':' '+avaTint(signedIn()&&CL().user&&CL().user.handle||ST.profile.name||ini));
+  /* no photo: the same animal friends see (data/avatars.js avaAnimal) */
+  const who=signedIn()&&CL().user&&CL().user.handle||ST.profile.name||ini;
+  const inner=a?'<img src="'+a+'" alt="">':avaAnimal(who);
+  const c=cls+(a?' hasimg':' '+avaTint(who));
   if(!edit)return '<span class="'+c+'">'+inner+'</span>';
   return '<button class="'+c+'" aria-label="'+esc(tr('Фото профілю'))+'" onclick="event.stopPropagation();avaTap()">'+inner+'</button>';
 }
@@ -1146,10 +1113,73 @@ function avaTap(){
   const has=!!ST.profile.avatar;
   sheet('<h3>'+esc(tr('Фото профілю'))+'</h3>'+
     '<button class="btn block primary avaown" onclick="avaPick()">'+icon('camera',22)+'<span>'+esc(t('profile.avaOwn'))+'</span></button>'+
+    avaMineRow()+
     '<div class="avaset" role="group" aria-label="'+esc(t('profile.avaSet'))+'">'+Object.keys(AVA_SET).map(function(k){
-      return'<button aria-label="'+esc(t(AVA_SET[k]))+'" onclick="avaChoose(\''+k+'\')"><img src="/img/ava/'+k+'.jpg" alt="" width="256" height="256"></button>'}).join('')+'</div>'+
+      return'<button aria-label="'+esc(t(AVA_SET[k]))+'" onclick="avaView(\''+k+'\',this)"><img src="/img/ava/'+k+'.jpg" alt="" width="256" height="256"></button>'}).join('')+'</div>'+
     '<button class="btn block" style="margin-top:12px" onclick="idSheet()">'+esc(tr('Скасувати'))+'</button>'+
     (has?'<button class="btn block ghost danger" style="margin-top:8px" onclick="avaDrop()">'+esc(tr('Прибрати поточне фото'))+'</button>':''));
+}
+/* A photo just uploaded, and what is happening to it: being checked, seen by friends, waiting, not shown. Ivan, 22 Dec:
+   «Зависло і не було перевірки»: the sheet had stood as it was and only said «updated», before the check had begun. */
+function avaSentSheet(){
+  sheet('<h3>'+esc(t('profile.avaTitle'))+'</h3>'+
+    '<div class="avabig"><img src="'+ST.profile.avatar+'" alt="'+esc(t('profile.avaMineOne'))+'" width="720" height="720"></div>'+
+    '<div id="avastep" class="avastep" aria-live="polite">'+avaStep()+'</div>'+
+    '<button class="btn block primary" onclick="idSheet()">'+esc(t('profile.avaOk'))+'</button>');
+  const h=avaHash(ST.profile.avatar), im=document.querySelector('#scrim .avabig img');
+  if(im)photoGet('avabig-'+h).then(function(u){if(u&&im.isConnected)im.src=u}).catch(function(){});
+}
+/* The person's own photos in a row of their own. */
+function avaMineRow(){
+  const l=avaMine(); if(!l.length)return'';
+  return'<div class="cap avaminecap">'+esc(t('profile.avaMine'))+'</div><div class="hstrip avamine" role="group" aria-label="'+esc(t('profile.avaMine'))+'">'+l.map(function(x,i){
+    return'<button class="avamp" aria-pressed="'+(x.src===ST.profile.avatar)+'" aria-label="'+esc(t('profile.avaMineN',{n:i+1}))+'" onclick="avaView(\'my:'+x.id+'\',this)"><img src="'+x.src+'" alt="" width="256" height="256"></button>'}).join('')+'</div>';
+}
+const avaMineOf=function(v){return String(v).indexOf('my:')===0?avaMine().find(function(y){return'my:'+y.id===v}):null};
+/* One picture large, in the same sheet (Ivan, 22 Dec: «вона масштабується… і там з'являється 2 варіанти: додати як
+   фото профілю або видалити. Тваринки не видаляються»). v: a ready picture's key, or 'my:' and an own photo's id. */
+function avaView(v,from){
+  const x=avaMineOf(v), ready=!x&&AVA_SET[v]; if(!x&&!ready){avaTap();return}
+  const src=x?x.src:'/img/ava/'+v+'.jpg', name=ready?t(ready):t('profile.avaMineOne');
+  const on=x?x.src===ST.profile.avatar:!!ST.profile.avatar&&avaHash(ST.profile.avatar)===AVA_READY[v];
+  const r=from&&from.getBoundingClientRect?from.getBoundingClientRect():null;
+  sheet('<button class="backlink" onclick="avaTap()">‹ '+esc(t('profile.avaTitle'))+'</button>'+
+    '<div class="avabig"><img src="'+src+'" alt="'+esc(name)+'" width="720" height="720"></div>'+
+    '<div class="avaname">'+esc(name)+'</div>'+
+    (on?'<div class="avanow">'+icon('check',18)+esc(t('profile.avaNow'))+'</div>':
+      '<button class="btn block primary" onclick="'+(x?'avaUse(\''+x.id+'\')':'avaChoose(\''+v+'\')')+'">'+esc(t('profile.avaMake'))+'</button>')+
+    (x?'<button class="btn block danger avadel" onclick="avaDelAsk(\''+x.id+'\')">'+esc(t('profile.avaDelOk'))+'</button>':''));
+  const im=document.querySelector('#scrim .avabig img'); if(!im)return;
+  /* it grows out of the tile that was tapped */
+  if(r&&im.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const b=im.getBoundingClientRect(), k=b.width?r.width/b.width:.4, o=b.width?Math.max(0,Math.min(100,(r.left+r.width/2-b.left)/b.width*100)):50;
+    im.style.transformOrigin=o.toFixed(0)+'% 30%';
+    im.animate([{transform:'scale('+k.toFixed(2)+')',opacity:.5},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
+  }
+  /* the small picture stands there until the large one is here */
+  const put=function(u){if(!u)return;const n=new Image();n.onload=function(){if(im.isConnected)im.src=u};n.src=u};
+  if(x)photoGet('avabig-'+x.id).then(put);else put('/img/ava-big/'+v+'.webp');
+}
+function avaUse(id){
+  const x=avaMineOf('my:'+id); if(!x)return;
+  avaKeep(ST.profile.avatar);ST.profile.avatar=x.src;save();idSheet();renderBg();
+  if(typeof avaPush==='function')avaPush();
+}
+function avaDelAsk(id){
+  const x=avaMineOf('my:'+id); if(!x)return;
+  sheet('<h3>'+esc(t('profile.avaDelQ'))+'</h3><p class="muted sm">'+esc(t(x.src===ST.profile.avatar?'profile.avaDelNow':'profile.avaDelTx'))+'</p>'+
+    '<div class="row avadelrow"><button class="btn grow" onclick="avaView(\'my:'+id+'\')">'+esc(t('profile.avaDelNo'))+'</button>'+
+    '<button class="btn danger grow" onclick="avaMineDrop(\''+id+'\')">'+esc(t('profile.avaDelOk'))+'</button></div>');
+}
+function avaMineDrop(id){
+  const x=avaMineOf('my:'+id); if(!x)return;
+  const on=x.src===ST.profile.avatar;
+  dropRec('ava',id);
+  ST.profile.avaMine=(Array.isArray(ST.profile.avaMine)?ST.profile.avaMine:[]).filter(function(y){return y.id!==id});
+  if(on)ST.profile.avatar=null;
+  photoDel('avabig-'+id);
+  save();renderBg();avaTap();
+  if(on&&typeof avaPush==='function')avaPush();
 }
 async function avaChoose(k){
   if(!AVA_SET[k])return;
@@ -1157,14 +1187,15 @@ async function avaChoose(k){
     const r=await fetch('/img/ava/'+k+'.jpg'); if(!r.ok)throw new Error('ava '+r.status);
     const b=await r.blob();
     const url=await new Promise(function(done,no){const f=new FileReader();f.onload=function(){done(f.result)};f.onerror=no;f.readAsDataURL(b)});
-    ST.profile.avatar=String(url).replace(/^data:[^;,]*/,'data:image/jpeg'); save(); idSheet(); renderBg();
+    avaKeep(ST.profile.avatar);ST.profile.avatar=String(url).replace(/^data:[^;,]*/,'data:image/jpeg'); save(); idSheet(); renderBg();
     if(typeof avaPush==='function')avaPush();
   }catch(e){toast(t('profile.avaFail'),{kind:'warn'})}
 }
 function avaDrop(){
-  confirmSheet(tr('Прибрати фото?'),tr('Замість нього знову будуть ініціали.'),tr('Прибрати'),function(){ST.profile.avatar=null;save();render();idSheet();if(typeof avaPush==='function')avaPush()});
+  confirmSheet(tr('Прибрати фото?'),avaIsReady(ST.profile.avatar)?t('profile.avaOffReady'):t('profile.avaOffTx'),tr('Прибрати'),function(){avaKeep(ST.profile.avatar);ST.profile.avatar=null;save();render();idSheet();if(typeof avaPush==='function')avaPush()});
 }
 function avaPick(){
+  if(avaMine().length>=AVA_MINE_MAX){toast(t('profile.avaFull',{n:AVA_MINE_MAX}),{kind:'warn'});return}
   const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
   inp.onchange=function(){const f=inp.files&&inp.files[0];if(f)avaLoad(f)};
   inp.click();
@@ -1175,10 +1206,13 @@ function avaLoad(file){
     const S=256, c=document.createElement('canvas'); c.width=c.height=S;
     const m=Math.min(img.naturalWidth,img.naturalHeight);
     c.getContext('2d').drawImage(img,(img.naturalWidth-m)/2,(img.naturalHeight-m)/2,m,m,0,0,S,S);
+    /* a larger copy for looking at it, on this phone only */
+    const L=Math.min(m,1024), big=document.createElement('canvas'); big.width=big.height=L;
+    big.getContext('2d').drawImage(img,(img.naturalWidth-m)/2,(img.naturalHeight-m)/2,m,m,0,0,L,L);
     URL.revokeObjectURL(url);
-    ST.profile.avatar=c.toDataURL('image/jpeg',.85); save(); renderBg();     // read after an await: the typing on the screen stays
+    avaKeep(ST.profile.avatar);ST.profile.avatar=c.toDataURL('image/jpeg',.85);avaKeep(ST.profile.avatar);photoPut('avabig-'+avaHash(ST.profile.avatar),big.toDataURL('image/jpeg',.86)).catch(function(){});save(); renderBg();     // read after an await: the typing on the screen stays
     if(typeof avaPush==='function')avaPush();      // friends see it too (data/avatars.js)
-    toast(tr('Фото оновлено'),{kind:'ok'});
+    avaSentSheet();
   };
   img.onerror=function(){URL.revokeObjectURL(url);toast(tr('Це фото не відкрилось. Спробуй інше'),{kind:'warn'})};
   img.src=url;

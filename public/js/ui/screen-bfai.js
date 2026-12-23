@@ -156,7 +156,7 @@ function viewBfAi(){
         uiRow({label:t('body.aiPrev'),value:v.prev?fmtD(v.prev):t('body.aiNone'),chev:v.older.length>0,onclick:v.older.length?'bfaiPickPrev()':''})])):
     '<p class="sm muted">'+esc(t('body.aiNoPhoto'))+'</p>';
   const rest=list.filter(r=>r!==shown).slice(0,11);
-  const body=uiStack(limit,set,state)+
+  const body=uiStack(limit,set,state,proMark('bodyfat'))+
     (rest.length?uiList(rest.map(r=>uiRow({label:t('body.aiRange',{lo:fmtNum(r.lo),hi:fmtNum(r.hi)}),
       sub:fmtD(r.src||r.date)+(r.prev&&r.comparable?' · '+bfaiTrend(r):''),
       end:'<button type="button" class="iconbtn plain bfaidel" aria-label="'+esc(t('body.aiDelOne'))+'" onclick="bfaiDelAsk(\''+r.id+'\')">'+icon('trash',18)+'</button>'})),t('body.aiHistory')):'');
@@ -285,6 +285,7 @@ function bfaiErrText(e,c){
 }
 async function bfaiRun(){
   const v=bfaiView(); if(BFAI.busy||bfaiBlocked()||!v.on||!v.now)return;
+  if(proMarked('bodyfat')){proOpen();return}   // the server would refuse it: no photo leaves the phone for a no
   if(!signedIn()){BFAI=Object.assign({},BFAI0,{chk:{sig:bfaiSig(v),need:true,hit:null},err:t('body.aiErrSign')});render();return}
   BFAI=Object.assign({},BFAI0,{busy:true});render();
   const failed={chk:{sig:bfaiSig(v),need:true,hit:null}};        // a failed try leaves the set still to be estimated
@@ -309,6 +310,7 @@ async function bfaiRun(){
   }catch(e){
     const c=(e&&(e.code||(e.data&&e.data.error)))||'bodyai.down';
     if(c==='bodyai.limit')BFAI=Object.assign({},BFAI0,failed,{limit:{data:e.data,until:Date.now()+Math.max(60000,+(e.data&&e.data.retry)||0)}});
+    else if(/(^|\.)plan$/.test(c)){BFAI=Object.assign({},BFAI0,failed);proAsk()}   // Pro is what is missing: the row under the photos says so
     else BFAI=Object.assign({},BFAI0,failed,{err:bfaiErrText(e,c)});
   }
   render();

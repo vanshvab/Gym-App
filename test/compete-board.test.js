@@ -67,9 +67,9 @@ const until=(page,fn,arg)=>page.waitForFunction(fn,arg,{timeout:15000});
     await W.call('POST','workouts',{workouts:[{id:k+n,date:day(n),title:'Push',duration_min:60,volume_kg:1200,sets:3,payload:{exercises:bench(70)}}]},u);
 
   const lang='uk';
-  const A=await boot({lang,seed:'lifter',state:SIGNIN(ivan)});
+  const ac=[];
+  const A=await boot({wire:pg=>wire(pg,W,ac),lang,seed:'lifter',state:SIGNIN(ivan)});
   if(!A){console.log('SKIP: playwright is not installed here');process.exit(0)}
-  const ac=[]; await wire(A.page,W,ac);
   const p=A.page;
 
   /* 1. Friends tab → Competition → Back; a friend's profile → Compare → Back. */
@@ -90,6 +90,13 @@ const until=(page,fn,arg)=>page.waitForFunction(fn,arg,{timeout:15000});
   await press(A,'.cp-vsentry');
   await until(p,()=>NAV.length&&NAV[NAV.length-1].screen==='vs'&&!!document.querySelector('.cp-vr'));
   const vs=await A.value("[...document.querySelectorAll('.cp-vr .cp-v')].map(e=>e.textContent)");
+  /* «Я бачу тільки bench press, back squat, deadlift, overhead press, barbell row» (Ivan, 23 Dec): what only one of the two has done was nowhere */
+  const all=await p.evaluate(()=>{const was=CPVS.data.best,n=()=>[...document.querySelectorAll('.cp-vr b')].map(e=>e.textContent),out={};
+    CPVS.data.best=was.concat([['s_hip_thrust',140],['x_her_own',20]]);render();out.before=n();document.querySelector('.cp-vsall').click();out.after=n();document.querySelector('.cp-vsall').click();out.again=n();out.name=cpExName('s_hip_thrust');CPVS.data.best=was;render();return out});
+  t('"Show all lifts" opens the ones only one of the two has, and folds them back; an unknown id is never shown',function(){
+    ok(!all.before.includes(all.name),'shown before the tap');ok(all.after.includes(all.name),'not shown after the tap: '+JSON.stringify(all.after));
+    ok(!all.after.includes('x_her_own'),'a raw id reached the screen');is(all.again,all.before);
+  });
   await p.evaluate(()=>navBack());
   await A.settled();
   const fromVs=await A.value("NAV[NAV.length-1].screen");
@@ -148,9 +155,9 @@ const until=(page,fn,arg)=>page.waitForFunction(fn,arg,{timeout:15000});
   const afterReload=await A.value("({ask:!!document.querySelector('.cp-ask'),v:ST.settings.planShare.v})");
   t('after a reload the answer is kept and the card is not shown again',function(){is(afterReload,{ask:false,v:'yes'})});
 
-  /* 4. Withdraw in Settings → Privacy. */
-  await A.sheet('setSheet()','#view .setpage #p_plan');   // Settings is a screen since 20 Dec (#224); its row opens the switch in a sheet
-  await press(A,'#view .setpage #p_plan');
+  /* 4. Withdraw in Settings → Access and privacy › Friends and visibility (the old Privacy panel's home since 21 Dec). */
+  await A.sheet("setSheet();go('access')",'#view [onclick="cpShareSheet()"]');   // its row opens the switch in a sheet
+  await press(A,'#view [onclick="cpShareSheet()"]');
   await until(p,()=>!!document.querySelector('#scrim [role=switch][aria-checked=true]'));
   await press(A,'#scrim [role=switch]');
   for(let i=0;i<60&&rows(W,'ivan').length;i++)await p.waitForTimeout(100);
@@ -165,8 +172,8 @@ const until=(page,fn,arg)=>page.waitForFunction(fn,arg,{timeout:15000});
   await A.close();
 
   /* 5. «Не зараз» on Olena's phone. */
-  const B=await boot({lang,seed:'lifter',state:SIGNIN(olena)});
-  const bc=[]; await wire(B.page,W,bc);
+  const bc=[];
+  const B=await boot({wire:pg=>wire(pg,W,bc),lang,seed:'lifter',state:SIGNIN(olena)});
   await B.page.evaluate(()=>{viewSet('compete.tab','plan');viewSet('compete.seen',addDays(weekStart(today()),-7));NAV=[{screen:'crew',params:{}}];TAB='me';go('compete');render()});
   await until(B.page,()=>!!document.querySelector('.cp-ask'));
   await press(B,".cp-ask button[onclick=\"cpAsk('0')\"]");

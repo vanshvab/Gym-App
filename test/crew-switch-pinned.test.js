@@ -26,16 +26,18 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   await W.call('POST','friends/respond',{handle:'ivan',accept:true},masha);
   await W.call('POST','friends/request',{handle:'ivan'},olia);       // waits for Ivan: the Friends tab's badge
   const SIGNIN=`CL().token=${JSON.stringify(ivan.token)};CL().user={handle:'ivan',name:'ivan'};ST.settings.feedVis={v:'all',at:1};`;
-  const P=await boot({lang:'uk',seed:'lifter',state:SIGNIN});
+  const wire=async pg=>{
+    await pg.route('**/api/**',async function(route){
+      const q=route.request(), u=new URL(q.url());
+      const init={method:q.method(),headers:q.headers()}, body=q.postData();
+      if(body!=null&&!/^(GET|HEAD)$/.test(init.method))init.body=body;
+      const res=await W.fetchRaw(new Request('https://overhuman.app'+u.pathname+u.search,init));
+      const hdr={}; res.headers.forEach((v,k)=>{hdr[k]=v});
+      await route.fulfill({status:res.status,headers:hdr,body:Buffer.from(await res.arrayBuffer())});
+    });
+  };
+  const P=await boot({lang:'uk',seed:'lifter',state:SIGNIN,wire});
   if(!P){console.log('FAIL playwright is not installed here');process.exit(1)}
-  await P.page.route('**/api/**',async function(route){
-    const q=route.request(), u=new URL(q.url());
-    const init={method:q.method(),headers:q.headers()}, body=q.postData();
-    if(body!=null&&!/^(GET|HEAD)$/.test(init.method))init.body=body;
-    const res=await W.fetchRaw(new Request('https://overhuman.app'+u.pathname+u.search,init));
-    const hdr={}; res.headers.forEach((v,k)=>{hdr[k]=v});
-    await route.fulfill({status:res.status,headers:hdr,body:Buffer.from(await res.arrayBuffer())});
-  });
   const pay=await P.value("ST.sessions.slice().sort((a,b)=>b.date<a.date?-1:1).slice(0,5).map(s=>{const p=toPayload(s);p.id='m-'+s.id;p.date=today();return p})");
   await W.call('POST','workouts',{workouts:pay},masha);
   await P.screen("TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWBUSY={};crewSet('feed')",'.crewseg');
