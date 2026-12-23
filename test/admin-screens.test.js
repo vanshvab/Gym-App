@@ -100,7 +100,7 @@ function realState() {
     ok(await adminRowThere(), 'no Admin row for the owner');
     const screens = [
       ["go('admin')", '.k-tgrid'], ["go('adminPeople')", '.k-chips'], ["go('adminPerson',{id:'" + pia.id + "'})", '.k-tgrid'],
-      ["go('adminWhy',{id:'" + pia.id + "',m:'health'})", '#adm_note'], ["go('adminLog')", '.k-list'],
+      ["go('adminWhy',{id:'" + pia.id + "',m:'health'})", '#adm_note'], ["go('adminLog')", '.k-list'], ["go('adminPro')", '.swrow'],
       ["go('adminSec',{s:'sync'})", '.k-list'], ["go('adminSec',{s:'ai'})", '.k-list'], ["go('adminSec',{s:'garmin'})", '.k-list'],
       ["go('adminSec',{s:'push'})", '.k-list'], ["go('adminSec',{s:'locations'})", '.k-list'],
     ];
@@ -142,6 +142,29 @@ function realState() {
     await pg.waitForFunction(() => typeof render === 'function');
     is(await pg.evaluate(() => ADMH), null, 'the summary outlived a reload');
     ok(!(await pg.evaluate(() => JSON.stringify(Object.assign({}, localStorage)))).includes('лист 21.12'), 'the note after a reload');
+  });
+
+  /* Ivan, 22 Dec: «Я буду бачити весь список, що входить в Pro, і якщо щось що не входить, я виключу звідти» */
+  await t('What Pro contains: every item of the server has its own words and a switch; a tap is stored, and a refusal puts it back', async () => {
+    await open("NAV=[];go('admin');go('adminPro')");
+    await pg.waitForSelector('.swrow');
+    const view = () => pg.evaluate(() => [...document.querySelectorAll('.swrow')].map(b => [b.querySelector('.swl').innerText, b.querySelector('.swsub').innerText, b.getAttribute('aria-checked')]));
+    const items = (await W.call('GET', 'admin/pro/items', undefined, owner)).data.items, v = await view();
+    is(v.length, items.length, 'rows'); is(v.filter(x => x[2] !== 'true').length, 0);
+    ok(!v.some(x => items.some(i => i.k === x[0])), 'an item is shown by its code: ' + JSON.stringify(v));
+    is(v.filter(x => /\d/.test(x[1])).map(x => x[1].match(/\d/)[0]), ['5', '3', '2'], 'the numbers');
+    const at = items.findIndex(i => i.k === 'label'), tap = () => pg.evaluate(n => document.querySelectorAll('.swrow')[n].click(), at);
+    await tap(); await pg.waitForFunction(n => document.querySelectorAll('.swrow')[n].getAttribute('aria-checked') === 'false', at);
+    for (let i = 0; i < 100 && !W.DB.db.prepare("SELECT 1 FROM pro_switch WHERE k='label' AND pro=0").get(); i++) await pg.waitForTimeout(50);
+    is({ ...W.DB.db.prepare("SELECT k, pro FROM pro_switch").get() }, { k: 'label', pro: 0 });
+    W.DB.db.exec("CREATE TRIGGER no_switch BEFORE UPDATE ON pro_switch BEGIN SELECT RAISE(ABORT,'down'); END");
+    await pg.waitForTimeout(300); await tap();
+    await pg.waitForFunction(() => document.querySelector('#toast, .toast'), null, { timeout: 5000 }).catch(() => {});
+    await pg.waitForFunction(n => document.querySelectorAll('.swrow')[n].getAttribute('aria-checked') === 'false', at, { timeout: 5000 });
+    W.DB.db.exec('DROP TRIGGER no_switch');
+    await pg.evaluate(() => { delete ADMC['pro/items'] }); await open("NAV=[];go('admin');go('adminPro')"); await pg.waitForSelector('.swrow');
+    is((await view()).map(x => x[2]).indexOf('false'), at, 'read back from the server');
+    await pg.reload({ waitUntil: 'load' }); await pg.waitForFunction(() => typeof render === 'function');   // the next cases start with nothing held
   });
 
   const old = () => W.DB.db.prepare('UPDATE sessions SET created_at = ? WHERE user_id = ?').run(Date.now() - 13 * 36e5, owner.id);

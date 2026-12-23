@@ -83,6 +83,7 @@ function viewFor(cur,ob){
     if(cur.screen==='adminWhy')return viewAdminWhy(cur.params);
     if(cur.screen==='adminData')return viewAdminData(cur.params);
     if(cur.screen==='adminLog')return viewAdminLog(cur.params);
+    if(cur.screen==='adminPro')return viewAdminPro();
     if(cur.screen==='adminSec')return viewAdminSec(cur.params);
     if(cur.screen==='adminCode')return viewAdminCode();     // a fresh session for the panel, by a code
     if(cur.screen==='chat'&&CHAT)return viewChat();

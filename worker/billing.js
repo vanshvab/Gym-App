@@ -94,8 +94,23 @@ const API_VERSION = '2026-12-16.endive';
                «обмежувати кількість інтеграцій не для про тарифу»). Garmin and the phone's health store never count
                and are never refused («Garmin, Apple Health, окей, без обмежень взагалі»), nor do files, sensors or the
                sign-in. What is connected stays connected and working: only one more asks for Pro (integrationsFull) */
-export const proFeatures = pro => ({ ai: !!pro, api: !!pro, coach: !!pro, coachSeats: pro ? 1 : 0, cycling: true,
-  programmes: pro ? null : 5, statsMonths: pro ? null : 3, integrations: pro ? null : 2 });
+/* Every item of Pro that exists in the app, in the order the owner's list shows them (Ivan, 22 Dec: «Я буду бачити весь
+   список, що входить в Pro, і якщо щось що не входить, я виключу звідти»). ai: the kinds of AI call it is; free: what
+   the free plan holds of it. The owner's switch (admin/pro/switch, table pro_switch) says whether an item needs Pro;
+   no row: it does. What is planned and not built (the personal API, coaching) is not an item. */
+const PRO_ITEMS = [
+  { k: 'explain', ai: ['explain'] }, { k: 'weekly', ai: ['weekly'] }, { k: 'swap', ai: ['swap'] }, { k: 'draft', ai: ['draft'] },
+  { k: 'label', ai: ['label', 'supplabel'] }, { k: 'supp', ai: ['supp'] }, { k: 'bodyfat', ai: ['bodyfat_photo'] },
+  { k: 'programmes', free: 5 }, { k: 'statsMonths', free: 3 }, { k: 'integrations', free: 2 },
+];
+/* off: the items the owner has made free for everybody. open: each AI item by its name; ai: all of them. */
+export function proFeatures(pro, off = []) {
+  const has = i => !!pro || off.includes(i.k), ai = PRO_ITEMS.filter(i => i.ai);
+  return Object.assign({ ai: ai.every(has), api: !!pro, coach: !!pro, coachSeats: pro ? 1 : 0, cycling: true,
+    open: Object.fromEntries(ai.map(i => [i.k, has(i)])) },
+    Object.fromEntries(PRO_ITEMS.filter(i => i.free).map(i => [i.k, has(i) ? null : i.free])));
+}
+const proOff = async env => { await billingTables(env); return ((await env.DB.prepare('SELECT k FROM pro_switch WHERE pro = 0').all()).results || []).map(r => r.k); };
 /* Kinds of AI call no plan ever closes: reading an imported file (Ivan, 21 Dec:
    «не повинно лімітуватися Pro чи звичайною версією») and photo moderation. */
 const PLAN_FREE = ['import', 'photo_mod'];
@@ -167,6 +182,8 @@ export async function billingTables(env) {
       sub_id TEXT NOT NULL, kind TEXT NOT NULL, k TEXT NOT NULL, lang TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (sub_id, kind, k))`),
     e.DB.prepare(`CREATE TABLE IF NOT EXISTS billing_ids (
       user_id TEXT PRIMARY KEY, customer TEXT UNIQUE, session_id TEXT, session_at INTEGER)`),
+    e.DB.prepare('CREATE TABLE IF NOT EXISTS pro_switch (k TEXT PRIMARY KEY, pro INTEGER NOT NULL, at INTEGER NOT NULL)'),
+    e.DB.prepare('CREATE TABLE IF NOT EXISTS pro_switch_log (id TEXT PRIMARY KEY, k TEXT NOT NULL, pro INTEGER NOT NULL, at INTEGER NOT NULL)'),
   ]));
 }
 
@@ -231,7 +248,7 @@ export async function entitlement(env, userId, now) {
      else simply that the free time is over. */
   const show = best || all.find(x => x.source === 'paid') || all[all.length - 1] || { status: 'none', until: null };
   return { pro: !!best, until: show.until == null ? null : show.until, source: best ? best.source : null,
-    status: show.status, renews: !!show.renews, plan: show.plan || null, features: proFeatures(!!best) };
+    status: show.status, renews: !!show.renews, plan: show.plan || null, features: proFeatures(!!best, await proOff(env)) };
 }
 
 /* The AI gate: true when this call needs Pro and the account has none. One
@@ -239,7 +256,8 @@ export async function entitlement(env, userId, now) {
 export async function planRefuses(env, me, kind) {
   if (PLAN_FREE.includes(kind) || !enforced(env)) return false;
   if (!me || !me.id) return false;
-  return !(await entitlement(env, me.id)).features.ai;
+  const f = (await entitlement(env, me.id)).features, item = PRO_ITEMS.find(i => (i.ai || []).includes(kind));
+  return !(item ? f.open[item.k] : f.ai);                   // a kind nobody has listed yet needs Pro
 }
 
 /* One more service, with `held` connected already: true when the free plan has no room for it. */
@@ -249,7 +267,7 @@ export async function integrationsFull(env, userId, held) {
   return n != null && held >= n;
 }
 /* What the free plan holds, for the Pro screen: the same map, for anyone, signed in or not. */
-export const freePlan = async () => proFeatures(false);
+export const freePlan = async env => proFeatures(false, await proOff(env));
 
 /* ---------- Stripe over fetch ---------- */
 /* Stripe's form encoding: {a:{b:1}, c:[{d:2}]} → a[b]=1&c[0][d]=2 */
@@ -670,4 +688,31 @@ export async function proGrantRoute({ env, p, body, me }) {
   const r = await env.DB.prepare(`UPDATE billing_subs SET ended_at = ?2, status = 'expired', updated_at = ?2
     WHERE user_id = ?1 AND source = 'grant' AND ended_at IS NULL`).bind(id, t).run();
   return json({ ok: true, revoked: (r.meta && r.meta.changes) || 0 });
+}
+
+/* The owner's list of what Pro contains, behind the same gate: read it, or move one item. A change is one row in
+   pro_switch and one in its journal, and holds from the next request for everybody. Moving an item into Pro takes
+   nothing from anyone in a paid, gift or free period: with Pro every item is open (proFeatures). */
+export async function proItemsRoute({ env, p, body, me }) {
+  await billingTables(env);
+  const list = async () => {
+    const { results } = await env.DB.prepare('SELECT k, pro, at FROM pro_switch').all();
+    return json({ items: PRO_ITEMS.map(i => { const r = (results || []).find(x => x.k === i.k); return { k: i.k, free: i.free || null, pro: r ? !!r.pro : true, at: r ? r.at : null }; }) });
+  };
+  const say = note => adminLog(env, me, { route: 'pro/items', scope: 'aggregate', note });
+  try {
+    if (p === 'admin/pro/items') { await say(null); return list(); }
+    const k = str(body.k, 40);
+    if (!PRO_ITEMS.some(i => i.k === k) || typeof body.pro !== 'boolean') return fail('admin.item');
+    await say(k + (body.pro ? ': Pro' : ': free'));
+  } catch (e) { console.log('admin log', e && e.message); return fail('admin.log', 500); }
+  const k = str(body.k, 40), on = body.pro ? 1 : 0, was = await env.DB.prepare('SELECT pro FROM pro_switch WHERE k = ?1').bind(k).first();
+  if ((was ? was.pro : 1) !== on) {
+    const t = Date.now();
+    await env.DB.batch([
+      env.DB.prepare('INSERT INTO pro_switch (k, pro, at) VALUES (?1, ?2, ?3) ON CONFLICT(k) DO UPDATE SET pro = excluded.pro, at = excluded.at').bind(k, on, t),
+      env.DB.prepare('INSERT INTO pro_switch_log (id, k, pro, at) VALUES (?1, ?2, ?3, ?4)').bind(uid(), k, on, t),
+    ]);
+  }
+  return list();
 }

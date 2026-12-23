@@ -118,6 +118,8 @@ export const NOT_PERSONAL = {
   schema_meta: 'which version of schema.sql the database has been brought up to (worker/schema.js): a hash and a time; no user id',
   food_fix_shared:  'a product\'s agreed numbers per 100 g, how many agreed and the day; nothing about who (worker/food-fix.js)',
   food_fix_pending: 'a product\'s numbers waiting for agreement under an HMAC of account and product; no user id. An erased account\'s rows are found by recomputing that HMAC (foodFixForget, below) and go in the same batch',
+  pro_switch: 'which items of Pro the owner has switched, for everybody; no user id',
+  pro_switch_log: 'when an item of Pro was switched; no user id',
   billing_events: 'numbers of the notifications from Stripe already handled, so one is not handled twice; no user id',
   billing_msgs: 'which letter about which subscription left and when; no address, no text, no user id. The subscription row it names loses its person above',
   admin_daily: 'one line a day of totals for the owner\'s panel: accounts and how many were seen in 7 and 30 days; no user id',

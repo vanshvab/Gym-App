@@ -14,6 +14,8 @@ async function t(n, f) { try { await f(); console.log('PASS ' + n); pass++ } cat
 function ok(c, m) { if (!c) throw new Error(m || 'not true') }
 function is(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error((m ? m + ':' : '') + ' got ' + JSON.stringify(a) + ' want ' + JSON.stringify(b)) }
 
+/* the seven AI items, all open or all closed */
+const AIS = v => ({ explain: v, weekly: v, swap: v, draft: v, label: v, supp: v, bodyfat: v });
 const DAY = 864e5, Z = s => Date.parse(s), WH = 'whsec_madeup';
 const isoDay = ms => new Date(ms).toISOString().slice(0, 10);
 const LIVE = { STRIPE_SECRET_KEY: 'rk_live_madeup', STRIPE_WEBHOOK_SECRET: WH, STRIPE_PRICE_MONTH: 'price_month', STRIPE_PRICE_YEAR: 'price_year' };
@@ -94,7 +96,7 @@ async function stand(env, o) {
     const e = await ent(W, a, Z('2027-04-14T23:59:59Z'));
     is([e.pro, e.source, e.status, e.until], [true, 'early', 'early', Z('2027-04-15T00:00:00Z')]);
     const x = await ent(W, a, Z('2027-04-15T00:00:00Z'));
-    is([x.pro, x.source, x.status, x.features], [false, null, 'expired', { ai: false, api: false, coach: false, coachSeats: 0, cycling: true, programmes: 5, statsMonths: 3, integrations: 2 }]);
+    is([x.pro, x.source, x.status, x.features], [false, null, 'expired', { ai: false, api: false, coach: false, coachSeats: 0, cycling: true, open: AIS(false), programmes: 5, statsMonths: 3, integrations: 2 }]);
     is(B.addMonths(Z('2026-11-30T00:00:00Z'), 3), Z('2027-02-28T00:00:00Z'), 'a launch on the 30th of November');
   });
   await t('accounts made at the launch or later have 14 days from their creation, to the second', async () => {
@@ -107,7 +109,7 @@ async function stand(env, o) {
     for (const v of ['', 'soon', '2027-13-45', '2099-01-01']) {
       const W = await stand(Object.assign({}, LIVE, { PRO_LAUNCH: v })), a = W.user('anna'), m = await W.me(a);
       is([m.launched, m.pro, m.enforced, m.canBuy, m.source], [false, true, false, false, null], v);
-      is(m.features, { ai: true, api: true, coach: true, coachSeats: 1, cycling: true, programmes: null, statsMonths: null, integrations: null }, 'nothing is limited before the launch, ' + v);
+      is(m.features, { ai: true, api: true, coach: true, coachSeats: 1, cycling: true, open: AIS(true), programmes: null, statsMonths: null, integrations: null }, 'nothing is limited before the launch, ' + v);
       is((await W.call('POST', 'billing/checkout', { plan: 'month', now: true }, a)).data.error, 'billing.off', v);
     }
   });
@@ -409,6 +411,16 @@ async function stand(env, o) {
     W = await stand(Object.assign({}, LIVE, { PRO_LAUNCH: '' })); await run(W, W.user('anna'), 'not launched');
     W = await stand({ PRO_LAUNCH: LONG_AGO }); await run(W, W.user('anna'), 'no secrets');
   });
+  await t('each AI item switched off opens its own calls and no other', async () => {
+    /* the item every call belongs to, by the name of the call; a supplement's label is read by the label reader */
+    const OF = { 'ai/explain': 'explain', 'ai/swap': 'swap', 'ai/supp-lookup': 'supp', 'ai/supp-label': 'label', 'ai/weekly': 'weekly', 'ai/draft': 'draft', 'ai/bodyfat-photo': 'bodyfat', 'food/label': 'label' };
+    for (const k of Object.keys(AIS(true))) {
+      const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna'), o = W.owner('ivan'); W.DB.db.prepare('UPDATE sessions SET created_at = ? WHERE user_id = ?').run(Date.now(), o.id);
+      is((await W.call('POST', 'admin/pro/switch', { k, pro: false }, o)).status, 200);
+      const open = []; for (const [p, b] of AI) if ((await W.call('POST', p, b, a)).data.reason !== 'plan') open.push(p);
+      is(open.sort(), Object.keys(OF).filter(p => OF[p] === k).sort(), k);
+    }
+  });
   await t('importing a file stays open without Pro', async () => {
     const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna');
     is((await W.call('POST', 'import/structure', { kind: 'program', text: 'Day 1\nBench press 4x6\nRow 4x8' }, a)).data.ok, true);
@@ -506,8 +518,47 @@ async function stand(env, o) {
     const f = await all(false); is(f, await all(true)); ok(!f.some(x => x[1] === 402 || x[1] === 404), JSON.stringify(f));
   });
   await t('what the free plan holds is told to anyone, signed in or not', async () => {
-    const { W, a } = await free(), want = { ai: false, api: false, coach: false, coachSeats: 0, cycling: true, programmes: 5, statsMonths: 3, integrations: 2 };
+    const { W, a } = await free(), want = { ai: false, api: false, coach: false, coachSeats: 0, cycling: true, open: AIS(false), programmes: 5, statsMonths: 3, integrations: 2 };
     is((await W.call('GET', 'billing/plan', undefined, null)).data.free, want); gift(W, a); is((await W.me(a)).free, want);
+  });
+
+  /* ---------- the owner's list (Ivan, 22 Dec: «Я буду бачити весь список, що входить в Pro… я виключу звідти») ---------- */
+  const panel = async () => { const x = await free(), o = x.W.owner('ivan'); x.W.DB.db.prepare('UPDATE sessions SET created_at = ? WHERE user_id = ?').run(Date.now(), o.id); return Object.assign(x, { o, set: (k, pro) => x.W.call('POST', 'admin/pro/switch', { k, pro }, o) }) };
+  const EXPLAIN = { brief: { code: 'x1', title: 'Volume', line: 'Within range' }, lang: 'en' };
+  await t('the owner sees every item of Pro with its number, all on; anyone else gets the 404 of a path that is not there', async () => {
+    const { W, a, o } = await panel(), r = await W.call('GET', 'admin/pro/items', undefined, o); is(r.status, 200);
+    is(r.data.items.map(i => [i.k, i.pro, i.free]), [['explain', true, null], ['weekly', true, null], ['swap', true, null], ['draft', true, null], ['label', true, null], ['supp', true, null], ['bodyfat', true, null], ['programmes', true, 5], ['statsMonths', true, 3], ['integrations', true, 2]]);
+    for (const who of [a, null]) is([(await W.call('GET', 'admin/pro/items', undefined, who)).status, (await W.call('POST', 'admin/pro/switch', { k: 'label', pro: false }, who)).status], [404, 404]);
+    is(W.rows('SELECT * FROM pro_switch').length, 0);
+  });
+  await t('an item switched off is free for everybody: the AI answers, the app is told, and every other item stays closed', async () => {
+    const { W, a, set } = await panel(), say = async () => (await W.call('POST', 'ai/explain', EXPLAIN, a)).data;
+    is((await say()).reason, 'plan'); is(W.log.ai, 0);
+    is((await set('explain', false)).status, 200);
+    const r = await say(); ok(r.reason !== 'plan' && W.log.ai === 1, JSON.stringify(r));
+    is((await W.call('POST', 'ai/supp-lookup', { name: 'creatine', lang: 'en' }, a)).data.reason, 'plan', 'another item');
+    const m = await W.me(a); is([m.pro, m.features.open, m.features.ai, m.free], [false, Object.assign(AIS(false), { explain: true }), false, m.features]);
+    await set('explain', true); is((await say()).reason, 'plan', 'on again');
+  });
+  await t('a limit switched off is no limit: programs, statistics, and a third service connects', async () => {
+    const { W, a, set } = await panel(); await connect(W, a, 'Claude'); await connect(W, a, 'Claude Code'); is((await connect(W, a, 'C')).status, 402);
+    for (const k of ['programmes', 'statsMonths', 'integrations']) await set(k, false);
+    const f = (await W.me(a)).features; is([f.programmes, f.statsMonths, f.integrations], [null, null, null]); is((await connect(W, a, 'C')).status, 200);
+  });
+  await t('an item moved into Pro is not taken from anyone paying, holding a gift or in the free time', async () => {
+    const { W, o, set } = await panel(), paid = W.user('p'), g = W.user('g'), tr = W.user('t'); for (const u of [paid, g]) W.born(u, Date.now() - 100 * DAY); W.born(tr, Date.now() - DAY);
+    await set('label', false); await W.buy(paid); gift(W, g);
+    await set('label', true);
+    for (const [u, src] of [[paid, 'paid'], [g, 'grant'], [tr, 'trial']]) { const m = await W.me(u); is([m.source, m.features.open, m.features.programmes, m.free.open.label], [src, AIS(true), null, false]) }
+  });
+  await t('each change is one row of the journal and one line in the owner log; the same answer twice, or nonsense, writes none', async () => {
+    const { W, set } = await panel();
+    await set('label', false); await set('label', false); await set('label', true); await set('swap', true);
+    is(W.rows('SELECT k, pro FROM pro_switch_log ORDER BY rowid'), [{ k: 'label', pro: 0 }, { k: 'label', pro: 1 }]);
+    is(W.rows('SELECT k, pro FROM pro_switch'), [{ k: 'label', pro: 1 }]);
+    for (const [k, v] of [['coach', false], ['api', false], ['', false], ['label', 'no'], ['label', undefined]]) is((await set(k, v)).status, 400, k + v);
+    is(W.rows('SELECT k FROM pro_switch_log').length, 2);
+    is(W.rows("SELECT note FROM admin_access WHERE route = 'pro/items' ORDER BY rowid").map(r => r.note), ['label: free', 'label: Pro', 'swap: Pro']);
   });
 
   await t('a lost notification is found by the cron within a day', async () => {

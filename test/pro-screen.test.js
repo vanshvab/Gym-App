@@ -185,6 +185,18 @@ const PRICE={en:{month:'49 kr',year:'349 kr',per:'29.08 kr',order:'Order and pay
         eq(r[0],want,k);eq(r[1].length,1,k+': pictures shown');ok(r[1][0].startsWith('/img/pro/'+want+'-'),r[1][0]);seen[r[1][0]]=1}
       eq(Object.keys(seen).length,3);
       await open(A.free,'free');for(const [w,p] of [['stats','steps']]){await ev(w=>{NAV=[];proOpen(w)},w);eq(await ev(()=>document.querySelector('.pro-hero').dataset.pic),p,w)}});
+    await t(lang+': only what the owner has under Pro stands on the screen: switched off, a tile and its words are gone, and nothing unbuilt is named',async()=>{
+      const ids=()=>ev(()=>[...document.querySelectorAll('.pro-tile')].map(e=>e.dataset.tile));
+      const w=over=>{const f=Object.assign({},A.free.features,over);return Object.assign({},A.free,{features:f,free:f})}, open1=o=>Object.assign({},A.free.features.open,o);
+      await open(A.free,'free');eq(await ids(),['explain','label','swap','weekly','stats','programs','integrations','bodyfat']);
+      const s=await ev(()=>document.querySelector('#view').innerText);ok(!/\bAPI\b|coach|тренер/i.test(s),'something not built yet is promised');
+      ok(/Garmin/.test(await text('.pro-top'))&&/\b2\b/.test(await text('.pro-top')),'the free plan does not name the 2 and Garmin');
+      await open(w({open:open1({label:true,swap:true,supp:true}),programmes:null,integrations:null}),'free');
+      eq(await ids(),['explain','swap','weekly','stats','bodyfat']);
+      const top=await text('.pro-top');ok(!/\b5\b|\b2\b/.test(top)&&/\b3\b/.test(top),top);
+      ok(await ev(()=>!/[{}]|pro\./.test(document.querySelector('#view').innerText)),'a raw text');
+      await open(w({open:{explain:true,weekly:true,swap:true,draft:true,label:true,supp:true,bodyfat:true},programmes:null,statsMonths:null,integrations:null}),'free');
+      eq(await ev(()=>[document.querySelectorAll('.pro-gets,.pro-tile').length,document.querySelectorAll('.pro-hero').length]),[0,1],'an empty strip')});
     await t(lang+': the Plan row on More says where the plan stands and opens the screen; Back returns to More',async()=>{
       ME=A.trial;await ev(()=>{PRO={tok:null};NAV=[];TAB='me';render()});
       await pg.waitForFunction(d=>{const e=document.querySelector('#p_plan');return e&&e.innerText.includes(d)},D.d14,{timeout:20000});

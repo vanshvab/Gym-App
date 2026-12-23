@@ -9,11 +9,12 @@
                    the one held, so the caller knows whether to draw again
      proState()    the last answer for the account signed in now, or null
      proError()    why the last question had no answer, or ''
-     proHas(f)     for display only: whether feature f ('ai', 'api') is open.
+     proHas(f)     for display only: whether feature f ('api', or an AI item by its name) is open.
                    Not known yet, not launched or not enforced = open: nothing
                    is ever marked as closed on a guess
      proLimit(k)   the free plan's number for k ('programmes', 'statsMonths', 'integrations'), or null: no limit
      proFree()     the free plan's own map (worker/billing.js proFeatures(false)), whoever is asking, or null: not here yet
+     proAdds(k)    whether item k is part of Pro, as the owner's list has it (admin/pro/items)
      proMarked(f)  whether an AI place carries the PRO tag: the rule is enforced,
                    there is no Pro, and the person has not switched that AI off
      proView(...)  which of the screen's states an answer is; pure, no globals
@@ -47,9 +48,15 @@ function proLoad(){
 function proHas(f){
   const m=proState();
   if(!m||!m.launched||!m.enforced||m.pro)return true;
-  return!!(m.features&&m.features[f]);
+  const x=m.features||{};
+  return!!(x.open&&f in x.open?x.open[f]:x[f]);
 }
 function proFree(){const m=proState();return m&&m.free||PROFREE}
+/* Whether item k is something Pro adds: the free plan has it closed, or holds a number of it. False until the map is here. */
+function proAdds(k){
+  const f=proFree(); if(!f)return false;
+  return f.open&&k in f.open?!f.open[k]:typeof f[k]==='number';
+}
 /* Null whenever nothing is enforced, the person has Pro, or the answer is not here: a limit is never a guess. */
 function proLimit(k){
   const m=proState(), n=m&&m.enforced&&!m.pro&&m.features?m.features[k]:null;
@@ -58,7 +65,7 @@ function proLimit(k){
 /* feat: the feature's name in data/ai-feat.js, so a feature turned off by hand is never advertised. */
 function proMarked(feat){
   const m=proState();
-  if(!m||!m.enforced||m.pro||proHas('ai'))return false;
+  if(!m||!m.enforced||m.pro||proHas(feat))return false;
   return!aiAllOff()&&aiFeatOn(feat);
 }
 

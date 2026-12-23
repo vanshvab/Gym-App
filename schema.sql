@@ -720,3 +720,17 @@ CREATE TABLE IF NOT EXISTS billing_ids (
   session_id  TEXT,
   session_at  INTEGER
 );
+
+-- Which items of Pro the owner has switched (worker/billing.js PRO_ITEMS): pro 1 = only with Pro, 0 = free for
+-- everybody; no row = the code's default, Pro. The log has one row per change. No person in either.
+CREATE TABLE IF NOT EXISTS pro_switch (
+  k    TEXT PRIMARY KEY,
+  pro  INTEGER NOT NULL,
+  at   INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS pro_switch_log (
+  id   TEXT PRIMARY KEY,
+  k    TEXT NOT NULL,
+  pro  INTEGER NOT NULL,
+  at   INTEGER NOT NULL
+);

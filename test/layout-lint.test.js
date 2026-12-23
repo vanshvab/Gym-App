@@ -323,7 +323,7 @@ const ACC_SIGN=CREW_SIGN+"CL().consent={sync:{granted:true,at:Date.parse('2026-1
    where the screen keeps them for this page's life, so the screens draw their data, not their wait. */
 const ADM_FIX=require('./fixtures/admin-replies.json');
 const ADM_SIGN=CREW_SIGN+"(function(){var f="+JSON.stringify(ADM_FIX)+";ADM_TOK=String(CL().token);ADM_OWNER={until:Date.now()+9*36e5,email:'ivan@example.no'};ADM_ASKED=true;"+
-  "['overview','growth','people','locations','sync','ai','garmin','push','access'].forEach(function(k){ADMC[k]={at:Date.now(),data:f[k]}});"+
+  "['overview','growth','people','locations','sync','ai','garmin','push','access','pro/items'].forEach(function(k){ADMC[k]={at:Date.now(),data:f[k]}});"+
   "ADMC['people/'+f.person]={at:Date.now(),data:f['people/'+f.person]};ADMH={id:f.person,handle:'olena_k',data:f.health};window.__admP=f.person})();";
 const ADM_P=ADM_FIX.person;
 const ADM_SCREENS=[
@@ -334,6 +334,7 @@ const ADM_SCREENS=[
   {id:'adm-export',   go:ADM_SIGN+"NAV=[{screen:'adminPerson',params:{id:'"+ADM_P+"'}},{screen:'adminWhy',params:{id:'"+ADM_P+"',m:'export'}}]"},
   {id:'adm-data',     go:ADM_SIGN+"NAV=[{screen:'adminPerson',params:{id:'"+ADM_P+"'}},{screen:'adminData',params:{id:'"+ADM_P+"'}}]"},
   {id:'adm-log',      go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminLog'}]"},
+  {id:'adm-pro',      go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminPro'}]"},
   {id:'adm-places',   go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'locations'}}]"},
   {id:'adm-ai',       go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'ai'}}]"},
   {id:'adm-garmin',   go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminSec',params:{s:'garmin'}}]"},
@@ -365,6 +366,8 @@ const PRO_SCREENS=[
   {id:'pro-age',     go:PRO_SIGN('minor')+"var __b=ST.profile.born;ST.profile.born=null;setTimeout(function(){ST.profile.born=__b},0);"+PRO_AT},
   {id:'pro-row',     go:PRO_SIGN('early')+"NAV=[];TAB='me'"},
   {id:'pro-why', go:PRO_SIGN('free')+"PROUI.why='stats';"+PRO_AT},
+  {id:'pro-conn', go:PRO_SIGN('free')+"CSTAT={url:'https://overhuman.app/mcp',services:['a','b'],grants:[]};PROUI.why='integrations';"+PRO_AT},
+  {id:'pro-prog', go:PRO_SIGN('free')+"window.__room=window.__room||planRoom;planRoom=function(){return false};setTimeout(function(){planRoom=window.__room},0);PROUI.why='programs';"+PRO_AT},
   {id:'pro-stats',   go:PRO_SIGN('free')+"NAV=[{screen:'stats'}]"},
   {id:'pro-weekly',  go:PRO_SIGN('free')+"NAV=[{screen:'weekly'}]"},
   {id:'pro-swap',    go:PRO_SIGN('free')+"NAV=[];ST.draft=null;var m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));NAV=[{screen:'swap',params:{ei:0}}];render();swapWhy('plain')"},

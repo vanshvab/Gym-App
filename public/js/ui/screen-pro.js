@@ -111,7 +111,7 @@ function proFrom(k){
 }
 
 /* ---------- what Pro adds ---------- */
-/* One strip to swipe: a large picture of the thing on the tile's own surface, its name and one line. */
+/* Only what the owner's list has under Pro (proAdds). One strip to swipe: a large picture of the thing on the tile's own surface, its name and one line. */
 function proTile(id,pic,title,text){return'<div class="pro-tile" data-tile="'+id+'"><div class="pro-pic" aria-hidden="true">'+pic+'</div><b>'+esc(title)+'</b><span>'+esc(text)+'</span></div>'}
 const proPair=(a,b)=>'<img class="'+a+'" src="'+b+'" alt="" loading="lazy" decoding="async">';
 const proGym=id=>'<span>'+proPair('pic-dk','/img/eq/gym/'+id+'.webp')+proPair('pic-lt','/img/eq/gym/'+id+'-l.webp')+'</span>';
@@ -129,19 +129,22 @@ function proFig(lit,cls){
   return'<div class="'+cls+'">'+bplOr(bplLite('f','lite'),fig('still'),()=>fig('lite'))+'</div>';
 }
 function proTiles(){
-  const f=proFree()||{}, T=(id,pic,a,b,p)=>proTile(id,pic,t(a),t(b,p)), out=[
-    T('explain',proFig({chest:1},'pro-chest'),'pro.whyT','pro.whyD'),
-    T('label',proLabelPic(),'pro.labelT','pro.labelD'),
-    T('swap','<div class="pro-swap">'+proGym('benchpress')+proGym('dumbbell')+'</div>','pro.swapT','pro.swapD'),
-    T('weekly','<div class="pro-man"><img src="/img/sport-big/gym.webp" alt="" loading="lazy" decoding="async"></div>','pro.weekT','pro.weekD'),
-    T('stats',proYearPic(),'pro.histT','pro.histD'),
-    T('programs','<div class="pro-parts">'+['chest','back','core'].map(k=>'<span>'+bplPart(k)+'</span>').join('')+'</div>','pro.progT','pro.progD')];
-  if(f.integrations)out.push(T('integrations','<div class="pro-bar"><img src="/img/things/barbell.webp" alt="" loading="lazy" decoding="async"></div>','pro.connT','pro.connD',{n:f.integrations}));
+  const f=proFree()||{}, out=[], T=(k,id,pic,a,b,p)=>{if(proAdds(k))out.push(proTile(id,pic,t(a),t(b,p)))};
+  T('explain','explain',proFig({chest:1},'pro-chest'),'pro.whyT','pro.whyD');
+  T('label','label',proLabelPic(),'pro.labelT','pro.labelD');
+  /* swaps and the next block share a tile; with one of them free for everybody it names the other alone */
+  const sw=proAdds('swap'), dr=proAdds('draft');
+  T(sw?'swap':'draft','swap','<div class="pro-swap">'+proGym('benchpress')+proGym('dumbbell')+'</div>',sw&&dr?'pro.swapT':sw?'pro.swapOne':'pro.draftOne','pro.swapD');
+  T('weekly','weekly','<div class="pro-man"><img src="/img/sport-big/gym.webp" alt="" loading="lazy" decoding="async"></div>','pro.weekT','pro.weekD');
+  T('statsMonths','stats',proYearPic(),'pro.histT','pro.histD',{n:f.statsMonths});
+  T('programmes','programs','<div class="pro-parts">'+['chest','back','core'].map(k=>'<span>'+bplPart(k)+'</span>').join('')+'</div>','pro.progT','pro.progD',{n:f.programmes});
+  T('integrations','integrations','<div class="pro-bar"><img src="/img/things/barbell.webp" alt="" loading="lazy" decoding="async"></div>','pro.connT','pro.connD',{n:f.integrations});
   /* the photo estimate is closed under 18 (domain/age-policy.js), so it is not offered to someone known to be */
-  if(!ageMinorNow())out.push(T('bodyfat','<div class="pro-fat">'+bplBody('f',{},null,'','small')+bplBody('b',{},null,'','small')+'</div>','pro.fatT','pro.fatD'));
+  if(!ageMinorNow())T('bodyfat','bodyfat','<div class="pro-fat">'+bplBody('f',{},null,'','small')+bplBody('b',{},null,'','small')+'</div>','pro.fatT','pro.fatD');
+  if(!out.length)return'';
   return'<section class="pro-gets"><h3 class="pro-h">'+esc(t('pro.gets'))+'</h3><div class="hstrip pro-strip" id="pro_strip" tabindex="0" role="group" aria-label="'+esc(t('pro.gets'))+'">'+out.join('')+'</div></section>';
 }
-const proMore=()=>'<p class="pro-foot">'+esc(t('pro.also'))+'</p>';
+const proMore=()=>!proAdds('supp')?'':'<p class="pro-foot">'+esc(t('pro.also'))+'</p>';
 
 /* The server's refusals are codes; each has its own sentence here, anything else is said as it came. */
 const PRO_ERR={off:'pro.errOff',retry:'pro.errRetry',plan:'pro.errRetry',now:'pro.okNeed',age:'pro.age',already:'pro.errAlready',none:'pro.errNone',late:'pro.errLate'};

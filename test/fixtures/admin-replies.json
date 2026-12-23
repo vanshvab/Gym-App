@@ -517,5 +517,69 @@
   ],
   "journal": []
  },
- "person": "u2"
+ "person": "u2",
+ "pro/items": {
+  "items": [
+   {
+    "k": "explain",
+    "free": null,
+    "pro": true,
+    "at": null
+   },
+   {
+    "k": "weekly",
+    "free": null,
+    "pro": true,
+    "at": null
+   },
+   {
+    "k": "swap",
+    "free": null,
+    "pro": true,
+    "at": null
+   },
+   {
+    "k": "draft",
+    "free": null,
+    "pro": true,
+    "at": null
+   },
+   {
+    "k": "label",
+    "free": null,
+    "pro": true,
+    "at": null
+   },
+   {
+    "k": "supp",
+    "free": null,
+    "pro": false,
+    "at": 1797983815338
+   },
+   {
+    "k": "bodyfat",
+    "free": null,
+    "pro": true,
+    "at": null
+   },
+   {
+    "k": "programmes",
+    "free": 5,
+    "pro": true,
+    "at": null
+   },
+   {
+    "k": "statsMonths",
+    "free": 3,
+    "pro": true,
+    "at": null
+   },
+   {
+    "k": "integrations",
+    "free": 2,
+    "pro": true,
+    "at": null
+   }
+  ]
+ }
 }

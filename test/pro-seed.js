@@ -1,10 +1,11 @@
 /* GET billing/me as the server answers it, one answer per state of a person's plan
    (the contract of the Pro server, worker/billing.js; the prices are Ivan's, 49 and 349 kr).
    Shared by the lint walks and test/pro-screen.test.js. Dates stand around `now`. */
+const OF=v=>({explain:v,weekly:v,swap:v,draft:v,label:v,supp:v,bodyfat:v});
 const SHUT={launched:true,canBuy:true,enforced:true,pro:false,until:null,source:null,status:null,renews:false,plan:null,
-  features:{ai:false,api:false,coach:false,coachSeats:0,cycling:true,programmes:5,statsMonths:3,integrations:2},prices:{month:4900,year:34900,currency:'NOK'},manage:null};
+  features:{ai:false,api:false,coach:false,coachSeats:0,cycling:true,open:OF(false),programmes:5,statsMonths:3,integrations:2},prices:{month:4900,year:34900,currency:'NOK'},manage:null};
 SHUT.free=SHUT.features;
-const OPEN=Object.assign({},SHUT,{pro:true,features:{ai:true,api:true,coach:true,coachSeats:1,cycling:true,programmes:null,statsMonths:null,integrations:null}});
+const OPEN=Object.assign({},SHUT,{pro:true,features:{ai:true,api:true,coach:true,coachSeats:1,cycling:true,open:OF(true),programmes:null,statsMonths:null,integrations:null}});
 function proAnswers(now){
   const d=n=>new Date(new Date(now).getTime()+n*864e5).getTime();
   const late=Date.parse(new Date(d(15)).toISOString().slice(0,10)+'T00:00:00+01:00');   // midnight in Oslo after the 14th day

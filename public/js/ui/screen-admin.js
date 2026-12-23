@@ -195,6 +195,7 @@ function viewAdmin(){
       uiRow({label:t('admin.where'),sub:t('admin.whereSub'),pic:uiPic('globe'),chev:1,onclick:"go('adminSec',{s:'locations'})"}),
       uiRow({label:t('admin.sync'),sub:t('admin.syncSub'),pic:uiPic('repeat'),value:o.sync.stuck?fmtNum(o.sync.stuck):'',chev:1,onclick:"go('adminSec',{s:'sync'})"}),
       uiRow({label:t('admin.ai'),sub:t('admin.aiSub'),pic:uiPic('flash'),value:admUsd(o.ai.week.usd),chev:1,onclick:"go('adminSec',{s:'ai'})"}),
+      uiRow({label:t('admin.pro'),sub:t('admin.proSub'),pic:uiPic('star'),chev:1,onclick:"go('adminPro')"}),
       uiRow({label:ADM_GARMIN,sub:t('admin.garminSub'),pic:uiPic('clock'),value:fmtNum(o.garmin.active)+' / '+fmtNum(o.garmin.cap),chev:1,onclick:"go('adminSec',{s:'garmin'})"}),
       uiRow({label:t('admin.push'),sub:t('admin.pushSub'),pic:uiPic('bell'),value:fmtNum(o.push.accounts),chev:1,onclick:"go('adminSec',{s:'push'})"}),
       uiRow({label:t('admin.reports'),pic:uiPic('warn'),value:fmtNum(o.reports.open),chev:1,onclick:'safReports()'}),
@@ -347,7 +348,7 @@ function viewAdminData(p){
 /* ---------- 5 · the access log ---------- */
 function admLogRow(r){
   const sc=String(r.scope||''), what=sc==='aggregate'?t('admin.sAggregate'):sc==='account'?t('admin.sAccount'):sc==='health'?t('admin.sHealth'):sc==='export'?t('admin.sExport'):/^health:session:/.test(sc)?t('admin.sSession'):sc;
-  const route=String(r.route||''), sec={overview:'admin.overview',growth:'admin.overview',people:'admin.people',locations:'admin.where',sync:'admin.sync',ai:'admin.ai',garmin:'',push:'admin.push',access:'admin.log'}[route];
+  const route=String(r.route||''), sec={overview:'admin.overview',growth:'admin.overview',people:'admin.people',locations:'admin.where',sync:'admin.sync',ai:'admin.ai',garmin:'',push:'admin.push',access:'admin.log','pro/items':'admin.pro'}[route];
   const who=r.handle?' · @'+r.handle:'';
   const label=route==='garmin'?ADM_GARMIN:sec?t(sec):sc==='account'?t('admin.card')+who:sc==='export'?t('admin.lExport')+who:t('admin.lHealth')+who;
   const why=r.reason==='request'?t('admin.rReq'):r.reason==='legal'?t('admin.rLaw'):'';
@@ -363,6 +364,30 @@ function viewAdminLog(p){
   const head=k=>k===now.toDateString()?t('admin.dToday'):k===yest.toDateString()?t('admin.dYesterday'):fmtDate(new Date(k));
   return uiScreen({title:t('admin.log'),body:uiStack('<p class="muted sm">'+esc(t('admin.logLead'))+'</p>',
     Object.keys(days).map(k=>uiList(days[k].map(admLogRow),head(k))).join('')||'<p class="sm muted">'+esc(t('admin.nobody'))+'</p>')});
+}
+
+/* ---------- what Pro contains ----------
+   Ivan, 22 Dec: «Я буду бачити весь список, що входить в Pro, і якщо щось що не входить, я виключу звідти». The rows are
+   the server's list (worker/billing.js PRO_ITEMS) and nothing else, so an item is never written down twice; here are
+   only its words. On: only with Pro. Off: free for everybody, from the next request. */
+const ADM_PRO={explain:()=>t('admin.itExplain'),weekly:()=>t('admin.itWeekly'),swap:()=>t('admin.itSwap'),draft:()=>t('admin.itDraft'),label:()=>t('admin.itLabel'),
+  supp:()=>t('admin.itSupp'),bodyfat:()=>t('admin.itFat'),programmes:()=>t('admin.itProg'),statsMonths:()=>t('admin.itStats'),integrations:()=>t('admin.itConn')};
+const ADM_PRO_N={programmes:n=>t('admin.itProgN',{n:n}),statsMonths:n=>t('admin.itStatsN',{n:n}),integrations:n=>t('admin.itConnN',{n:n})};
+function viewAdminPro(){
+  const d=admData('pro/items');
+  if(!d)return uiScreen({title:t('admin.pro'),body:admWait('pro/items')});
+  const row=x=>switchRow(ADM_PRO[x.k]?ADM_PRO[x.k]():x.k,x.pro,"admProSet.bind(null,'"+String(x.k).replace(/\W/g,'')+"')",
+    {sub:!x.pro?t('admin.itFree'):x.free&&ADM_PRO_N[x.k]?ADM_PRO_N[x.k](x.free):t('admin.itOnly')});
+  const part=(num,h,foot)=>stGroup(h,(d.items||[]).filter(x=>!!x.free===num).map(row),foot);
+  return uiScreen({title:t('admin.pro'),body:stPage([part(false,t('admin.proAi')),part(true,t('admin.proNum'),t('admin.proFoot'))])});
+}
+/* Drawn at once, put back when the server says no. */
+async function admProSet(k,v){
+  const c=ADMC['pro/items'], x=c&&c.data&&c.data.items.find(i=>i.k===k); if(!x)return;
+  const was=x.pro; x.pro=v==='1'; render();
+  try{const d=await api('admin/pro/switch',{method:'POST',body:{k:k,pro:x.pro}});ADMC['pro/items']={at:Date.now(),data:d};proLoad()}
+  catch(e){x.pro=was;toast(t('admin.failed'),{kind:'bad'})}
+  renderBg();
 }
 
 /* ---------- the other sections ---------- */
