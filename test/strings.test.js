@@ -143,6 +143,8 @@ FAMILIES['recipes.lb.']=FAMILIES['recipes.lbWhy.']=()=>RCP.lb;
 FAMILIES['recipes.diff.']=()=>['easy','medium','hard'];
 FAMILIES['recipes.u.']=()=>rcpUniq(RCP.u);
 FAMILIES['recipes.tr.']=()=>rcpUniq([].concat(...RCP.R.map(r=>r.trace)));
+FAMILIES['account.stay.']=()=>['title','lead','workouts','sets','days','or','quiet','quietSub','out','outSub','keep','go'];   // the page before deleting (ui/screen-erase.js)
+FAMILIES['account.gone.']=()=>['data','dataSub','people','peopleSub','me','meSub'];
 FAMILIES['bring.h.']=()=>[...fs.readFileSync('public/js/ui/screen-bring.js','utf8').matchAll(/\['(\w+)',\d+,\d+\]/g)].map(m=>m[1]);   // the poster of the day
 FAMILIES['recap.on.']=FAMILIES['mus.name.'];   // the muscle after "sets for …" (ui/screen-recap.js)
 /* Key families keyed by a catalogue id that cover only SOME ids: a movement's own technique and corrected
