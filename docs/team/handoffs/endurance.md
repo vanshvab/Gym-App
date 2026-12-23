@@ -54,6 +54,18 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 - A template workout is stored as `stw:'tpl:<key>'` without a name, so its name follows the language (`calTplName`).
 - The week on screen lives in the route's params, the sport in `cal.scope`. Flows: `test/cal-screen.test.js`.
 
+## 23 Dec: Form and Fitness, and the plan on a sport's page (`ui/screen-form.js`, route `form`)
+- bike.md build order 1 and the home of PR 6. Bike, Run and Swim show today's plan, the next one, the Form and Fitness tiles and the week's load by day;
+  Analytics shows the same tiles, for everything together in Overall. Under 42 days: the week's load, and the date Fitness comes.
+- The taper sentence of the mockup (half the volume in the last two weeks) is left out: the screen cannot know that the plan has a taper.
+- `nd.soonSport` now promises only zones and thresholds, records and gear; the "soon" card of Analytics stays only where there is no load to show.
+
+## 23 Dec: thresholds and zones (`ui/screen-zones.js`, routes `zones`, `thrEdit`, `thrTest`)
+- bike.md build order 2, for bike, run and swim. `zoneEdges` gives the edges as `zoneOf` sorts them: at 250 W zone 3 ends at 226, not at the 225 of
+  the mockup. `thrOffers` is `thrPropose` without what was answered "Not now" (`thrDecline`, stored in `ST.thr` as `no:<kind>:<sport>`, so it syncs).
+- `thrPropose` still offers a first threshold heart rate off any ride when nothing is known; `thrOffers` keeps it off the screen. P2 waits for Ivan.
+- No plan editing follows a new threshold: steps are stored as percent, so planned watts move by themselves.
+
 ## Open
 - F23 / F8 strategy tile (`ui/screen-strategy.js`, nutrition zone): still the ring and the plain mean 43.
 - Expenditure window `lastCycleLen` (`core/private.js`) still the last single cycle (39).
@@ -62,3 +74,10 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 - F2 untouched (needs Ivan's raw rows).
 - Garmin bands (Body Battery, stress) are from Garmin's manual pages read through search; the pages could
   not be fetched here.
+
+## 23 Dec — a night corrected or added by hand (Ivan, 22 Dec, from the mockup: «все так»)
+
+- `ST.sleepFix[date] = {on, from, to, at}`; the watch's own record in `ST.daily` is never touched, so one tap brings it back and a new sync does not undo the correction. It is a decision (`SYNC_DECISIONS`), cleared by `on:false`.
+- Every reader of a day goes through `dayRead(date)` (`domain/activities.js`), never `ST.daily[date]`: a corrected night has the length and the times, and no stages or score, because nobody measured them. The formulas did not change. The MCP answer marks it `typed_by_hand`.
+- The way in is Recovery › Sleep (`recInfo('sleep')`): last night, and the watch's newest night when that is another day. The Recovery card keeps its look; only a card with no Sleep row at all gets «Add sleep».
+- Ceiling 16 h: `SLEEP_FIX_MAX`, S276. Test: `test/sleep-fix.test.js`, on the real de-identified Garmin history.

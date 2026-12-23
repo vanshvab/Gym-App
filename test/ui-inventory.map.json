@@ -8513,6 +8513,41 @@
   "block": "viewFood",
   "view": "як є"
  },
+ "nd-form-all|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "form",
+  "block": "form",
+  "view": "як є"
+ },
+ "nd-form-all|button|How to read it": {
+  "tab": "train",
+  "mode": null,
+  "screen": "form",
+  "block": "form",
+  "view": "як є"
+ },
+ "nd-form-short|button|Add older workouts": {
+  "tab": "train",
+  "mode": null,
+  "screen": "form",
+  "block": "form",
+  "view": "як є"
+ },
+ "nd-form-short|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "form",
+  "block": "form",
+  "view": "як є"
+ },
+ "nd-form|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "form",
+  "block": "form",
+  "view": "як є"
+ },
  "nd-health-edit|button|Add food": {
   "tab": "health",
   "mode": null,
@@ -21708,6 +21743,223 @@
   "mode": "gym",
   "screen": "viewTrain",
   "block": "viewTrain",
+  "view": "як є"
+ },
+ "sheet:form: how to read|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "formInfo",
+  "block": "form: how to read",
+  "view": "як є"
+ },
+ "nd-thr-edit|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "thrEdit",
+  "block": "thrEdit",
+  "view": "як є"
+ },
+ "nd-thr-edit|button|Remove this value: # W": {
+  "tab": "train",
+  "mode": null,
+  "screen": "thrEdit",
+  "block": "thrEdit",
+  "view": "як є"
+ },
+ "nd-thr-edit|date|#th_d": {
+  "tab": "train",
+  "mode": null,
+  "screen": "thrEdit",
+  "block": "thrEdit",
+  "view": "як є"
+ },
+ "nd-thr-edit|textbox|#th_v": {
+  "tab": "train",
+  "mode": null,
+  "screen": "thrEdit",
+  "block": "thrEdit",
+  "view": "як є"
+ },
+ "nd-thr-pace|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "thrEdit",
+  "block": "thrEdit",
+  "view": "як є"
+ },
+ "nd-thr-pace|date|#th_d": {
+  "tab": "train",
+  "mode": null,
+  "screen": "thrEdit",
+  "block": "thrEdit",
+  "view": "як є"
+ },
+ "nd-thr-pace|textbox|min/km, minutes": {
+  "tab": "train",
+  "mode": null,
+  "screen": "thrEdit",
+  "block": "thrEdit",
+  "view": "як є"
+ },
+ "nd-thr-pace|textbox|min/km, seconds": {
+  "tab": "train",
+  "mode": null,
+  "screen": "thrEdit",
+  "block": "thrEdit",
+  "view": "як є"
+ },
+ "nd-thr-swim|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "thrTest",
+  "block": "thrTest",
+  "view": "як є"
+ },
+ "nd-thr-swim|date|#th_d": {
+  "tab": "train",
+  "mode": null,
+  "screen": "thrTest",
+  "block": "thrTest",
+  "view": "як є"
+ },
+ "nd-thr-swim|textbox|# m, minutes": {
+  "tab": "train",
+  "mode": null,
+  "screen": "thrTest",
+  "block": "thrTest",
+  "view": "як є"
+ },
+ "nd-thr-swim|textbox|# m, seconds": {
+  "tab": "train",
+  "mode": null,
+  "screen": "thrTest",
+  "block": "thrTest",
+  "view": "як є"
+ },
+ "nd-thr-test|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "thrTest",
+  "block": "thrTest",
+  "view": "як є"
+ },
+ "nd-thr-test|date|#th_d": {
+  "tab": "train",
+  "mode": null,
+  "screen": "thrTest",
+  "block": "thrTest",
+  "view": "як є"
+ },
+ "nd-thr-test|textbox|#th_a": {
+  "tab": "train",
+  "mode": null,
+  "screen": "thrTest",
+  "block": "thrTest",
+  "view": "як є"
+ },
+ "nd-zones-swim|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "zones",
+  "block": "zones",
+  "view": "як є"
+ },
+ "nd-zones-swim|button|Highest heart rate": {
+  "tab": "train",
+  "mode": null,
+  "screen": "zones",
+  "block": "zones",
+  "view": "як є"
+ },
+ "nd-zones-swim|button|Take the test": {
+  "tab": "train",
+  "mode": null,
+  "screen": "zones",
+  "block": "zones",
+  "view": "як є"
+ },
+ "nd-zones-swim|button|Threshold heart rate": {
+  "tab": "train",
+  "mode": null,
+  "screen": "zones",
+  "block": "zones",
+  "view": "як є"
+ },
+ "nd-zones-swim|button|Type it in": {
+  "tab": "train",
+  "mode": null,
+  "screen": "zones",
+  "block": "zones",
+  "view": "як є"
+ },
+ "nd-zones-swim|button|What a threshold is": {
+  "tab": "train",
+  "mode": null,
+  "screen": "zones",
+  "block": "zones",
+  "view": "як є"
+ },
+ "nd-zones|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "zones",
+  "block": "zones",
+  "view": "як є"
+ },
+ "nd-zones|button|Highest heart rate": {
+  "tab": "train",
+  "mode": null,
+  "screen": "zones",
+  "block": "zones",
+  "view": "як є"
+ },
+ "nd-zones|button|Not now": {
+  "tab": "train",
+  "mode": null,
+  "screen": "zones",
+  "block": "zones",
+  "view": "як є"
+ },
+ "nd-zones|button|Set # W": {
+  "tab": "train",
+  "mode": null,
+  "screen": "zones",
+  "block": "zones",
+  "view": "як є"
+ },
+ "nd-zones|button|Take the test": {
+  "tab": "train",
+  "mode": null,
+  "screen": "zones",
+  "block": "zones",
+  "view": "як є"
+ },
+ "nd-zones|button|Threshold heart rate": {
+  "tab": "train",
+  "mode": null,
+  "screen": "zones",
+  "block": "zones",
+  "view": "як є"
+ },
+ "nd-zones|button|Type it in": {
+  "tab": "train",
+  "mode": null,
+  "screen": "zones",
+  "block": "zones",
+  "view": "як є"
+ },
+ "nd-zones|button|What a threshold is": {
+  "tab": "train",
+  "mode": null,
+  "screen": "zones",
+  "block": "zones",
+  "view": "як є"
+ },
+ "sheet:zones: what a threshold is|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "thrInfo",
+  "block": "zones: what a threshold is",
   "view": "як є"
  }
 }
