@@ -125,6 +125,11 @@ const CONTROLS=[
    read:"ST.profile.swapRun&&ST.profile.swapRun['s_overhead_press']&&ST.profile.swapRun['s_overhead_press'].ask",
    also:x=>is(x,'no','a refusal is a value and must come back as one')},
 
+  {name:'a note typed on an exercise in the running workout, kept with the exercise',
+   do:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));render();editNote(1);const n=document.querySelector('#nt');n.value='Seat 4, wide grip';n.dispatchEvent(new Event('input',{bubbles:true}));window.__nid=ST.draft.entries[1].exId;ST.profile.noteTestId=window.__nid;save()",
+   read:"exNoteFor(ST.profile.noteTestId,'')",
+   also:x=>is(x,'Seat 4, wide grip','the note typed is not the one kept')},
+
   {name:'progress by exercise: the list opened with "Show all"',
    do:"TAB='prog';NAV=[];ST.settings.exProgAll=true;render();(document.querySelector('.pextog')||{click:()=>progExToggle()}).click()",
    read:"viewOf('prog.exOpen',0)",
