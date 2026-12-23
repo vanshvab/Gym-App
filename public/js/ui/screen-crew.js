@@ -611,7 +611,7 @@ function feedPop(id,on){
   const b=feedHeartBtn(id); if(!b)return null;
   b.classList.toggle('on',on);b.classList.toggle('warm',on);b.setAttribute('aria-pressed',on?'true':'false');
   const svg=b.querySelector('svg');
-  if(on)svg.setAttribute('stroke-width','2');else svg.setAttribute('stroke-width','1.75');
+  svg.setAttribute('stroke-width',on?'2.25':'2');
   if(!svg.animate||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))return null;
   svg.style.transformOrigin='50% 50%';
   const m=on?FEED_POP:FEED_UNPOP;

@@ -95,8 +95,7 @@ const ICON={
 "clothesMin": "<path d=\"M6 4h12l1.5 9H14l-2-4-2 4H4.5z\" /> <path d=\"m5.2 13-.7 7h5l1-5\" /> <path d=\"m18.8 13 .7 7h-5l-1-5\" />"
 };
 /* Sports and scopes for the mode switches (Ivan, 11 Dec: the glass switches carry icons). Our own drawings on the
-   24-px grid in the tab bar's line (stroke 1.75, round caps). gym is the tab bar's own Sport glyph.
-   swim is Lucide's person-swimming (Ivan, 14 Dec: «Іконку swim треба замінити», option 1), its filled head drawn as a ring. */
+   24-px grid in the tab bar's line (stroke 2, round caps). gym is the tab bar's own Sport glyph. */
 Object.assign(ICON,{
 "bike": "<circle cx=\"5.2\" cy=\"16\" r=\"3.7\" /><circle cx=\"18.8\" cy=\"16\" r=\"3.7\" /><path d=\"M5.2 16 8.7 9h7.1l-4.3 7z\" /><path d=\"M8.7 9 7.6 6.2\" /><path d=\"M6 6.2h3.2\" /><path d=\"M18.8 16 15.3 5.5h2.9\" />",
 "run": "<circle cx=\"15.8\" cy=\"4.2\" r=\"2\" /><path d=\"M5.5 11.5 8 7.7h4.5l2.8 3.8h4\" /><path d=\"m12.5 7.7-3 6 4 2.8-1 5\" /><path d=\"m9 14.5-1.5 3H3.2\" />",
