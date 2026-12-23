@@ -107,7 +107,9 @@ function clOpenBtn(p,inner,cls){
   return'<button type="button" class="'+cls+'" aria-label="'+esc(t('crewlook.prof.open',{name:clName(p)}))+'" '+
     'onclick="clProfOpen(\''+esc(p.handle)+'\')">'+inner+'</button>';
 }
-function clProfOpen(h){if(SHEET)closeSheet();go('friend',{handle:String(h)})}
+/* o: what the post it was opened from says of a person who is not a friend — {name, follow, chat}. */
+function clProfOpen(h,o){if(SHEET)closeSheet();go('friend',Object.assign({handle:String(h)},o&&o.follow?{name:String(o.name||h),follow:true,chat:String(o.chat||'')}:{}))}
+const CL_REL={};                         // nickname → my follow, changed on a profile this visit
 
 /* ---------- a friend's profile ----------
    A screen of its own (Back returns where it was opened: the chat, the
@@ -128,11 +130,11 @@ function clFeedList(){
   }
   return d===undefined?null:((d||{}).feed||[]);
 }
-function clProfWho(h){
+function clProfWho(h,name){
   const f=clFriendsList().find(function(x){return x.handle===h});
   if(f)return f;
   const w=CHAT&&CHAT.handle===h&&CHAT.data&&CHAT.data.with;
-  return w?{handle:w.handle,name:w.name}:{handle:h,name:h};
+  return w?{handle:w.handle,name:w.name}:{handle:h,name:name||h};
 }
 function clWorkRow(w){
   const bits=[fmtD(w.date),t('crew.min',{n:w.duration_min||0}),t('crewlook.prof.sets',{n:w.sets||0})];
@@ -140,7 +142,10 @@ function clWorkRow(w){
   return uiRow({label:w.title?usr(w.title):esc(t('crew.workout')),raw:true,sub:esc(bits.join(' · ')),pic:uiPic('train')});
 }
 function viewFriend(p){
-  const h=String((p||{}).handle||''), f=clProfWho(h);
+  const h=String((p||{}).handle||''), f=clProfWho(h,(p||{}).name);
+  /* Someone I follow and am not friends with (opened from their post): their workouts, Compare, and a message only as
+     far as they allowed it (worker/social.js); a joint session is between friends. */
+  const only=!!(p||{}).follow&&f.status!=='accepted', rel=only?(CL_REL[h]||'accepted'):'';
   const since=f.since?t('crewlook.prof.since',{date:new Date(f.since).toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'numeric'})}):'';
   const on=clOnline(h);
   const status=(on||since)?'<span class="cl-pstat">'+(on?'<span class="cl-pdot" aria-hidden="true"></span>'+esc(t('crewlook.online')):'')+
@@ -148,13 +153,28 @@ function viewFriend(p){
   const hero='<div class="cl-phero">'+avaFor(h,clName(f),f.ava!=null?f.ava:clAvaV(h),'cl-ava cl-pava')+
     '<b class="cl-pname">'+usr(clName(f))+'</b><span class="cl-h">@'+usr(h)+'</span>'+status+'</div>';
   const feed=clFeedList(), mine=feed?feed.filter(function(w){return w.handle===h}):null;
-  const works=mine===null?uiSkel(2):mine.length?uiList(mine.slice(0,10).map(clWorkRow)):'<p class="cl-quiet">'+esc(t('crewlook.prof.noWorkouts'))+'</p>';
-  const body=uiStack(hero,uiBtn(t('crewlook.message'),"clProfChat('"+esc(h)+"')",'primary'),
+  const works=typeof safMuted==='function'&&safMuted(h)?uiStack('<p class="cl-quiet cl-muted">'+esc(t('crewlook.prof.muted'))+'</p>',uiBtn(t('crewlook.prof.unmute'),"SAF={handle:'"+esc(h)+"',kind:'user'};safMute(false,this)")):
+    mine===null?uiSkel(2):mine.length?uiList(mine.slice(0,10).map(clWorkRow)):'<p class="cl-quiet">'+esc(t('crewlook.prof.noWorkouts'))+'</p>';
+  const body=uiStack(hero,only?clFollowActs(h,rel,mine&&mine[0]?mine[0].chat:p.chat):uiBtn(t('crewlook.message'),"clProfChat('"+esc(h)+"')",'primary'),
     '<div class="k-group"><div class="k-sec">'+esc(t('crewlook.prof.workouts'))+'</div>'+works+'</div>',
-    uiList([uiRow({label:esc(t('crewlook.prof.call')),raw:true,pic:uiPic('calendar'),onclick:"newInvite('"+esc(h)+"')",chev:true}),
+    only&&rel!=='accepted'?'':uiList((only?[]:[uiRow({label:esc(t('crewlook.prof.call')),raw:true,pic:uiPic('calendar'),onclick:"newInvite('"+esc(h)+"')",chev:true})]).concat([
       /* the 1-on-1 Compare (ui/screen-compete.js; Ivan, 20 Dec: variant A) */
-      uiRow({label:esc(t('compete.vs.open')),raw:true,pic:uiPic('barbell'),onclick:"cpVsOpen('"+esc(h)+"')",chev:true,cls:'cp-vsentry'})],t('crewlook.prof.together')));
-  return'<div class="cl-root cl-clean cl-prof">'+uiScreen({right:clMore(f,f.status==='accepted'),body:body})+'</div>';
+      uiRow({label:esc(t('compete.vs.open')),raw:true,pic:uiPic('barbell'),onclick:"cpVsOpen('"+esc(h)+"')",chev:true,cls:'cp-vsentry'})]),t('crewlook.prof.together')));
+  return'<div class="cl-root cl-clean cl-prof">'+uiScreen({right:only?safMenu({handle:h,name:clName(f),kind:'user',follow:rel!=='none'},{cls:'cl-more'}):clMore(f,f.status==='accepted'),body:body})+'</div>';
+}
+/* Under the name of someone I follow: write (they said yes), ask to write, or follow again after unfollowing here. */
+function clFollowActs(h,rel,chat){
+  if(rel==='none')return uiBtn(t('crew.find.follow'),"clFollow('"+esc(h)+"',this)",'primary');
+  if(rel==='pending'||chat==='pending')return'<p class="cl-quiet">'+esc(t('crew.chat.sent'))+'</p>';
+  if(chat==='ok'||chat==='friend')return uiBtn(t('crewlook.message'),"clProfChat('"+esc(h)+"')",'primary');
+  if(chat==='ask')return uiBtn(t('crew.chat.ask'),"chatAsk('"+esc(h)+"',this)",'primary');
+  return'';
+}
+async function clFollow(h,el){
+  try{
+    const r=await uiBusy(el,function(){return api('follow',{method:'POST',body:{handle:h}})});
+    CL_REL[h]=r.status; await safFeedAgain();
+  }catch(e){toast(e.status===429?t('crew.find.many'):t('crew.err.other'),{kind:'warn'})}
 }
 /* Message: back to the thread when the profile was opened from it, otherwise the thread opens over the profile. */
 function clProfChat(h){

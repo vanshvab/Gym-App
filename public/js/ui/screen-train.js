@@ -417,7 +417,7 @@ function beginDay(m,dayIdx,week,off){
     const sets=[];
     for(let i=0;i<n;i++)sets.push(newSetFor(tk,sg?sg.w:''));
     const mk=slotFinisher(m,week,sl,rec);
-    return{exId:sl.exId,src:si,sets,note:sl.note||'',rest:sl.rest>0?sl.rest:null,hint:sg?sg.why:null,ss:groups[si],rec,...(mk?{mini:mk}:{}),
+    return{exId:sl.exId,src:si,sets,...exNoteStart(sl.exId,sl.note),rest:sl.rest>0?sl.rest:null,hint:sg?sg.why:null,ss:groups[si],rec,...(mk?{mini:mk}:{}),
       tgt:{w:sg?sg.w:null,reps:sg?sg.reps:null,rir,lo:timed?null:(sl.repLow||null),hi:timed?null:(sl.repHigh||null),sec:timed?(sl.sec||ts.sec):null}};
   });
   /* Today's soreness answers from the home screen stand in the workout's
@@ -460,7 +460,7 @@ function peakEntry(pd,si,groups){
   /* `gw`: the app chose these loads (validate.js, judgeSet 7) — a peak's 107.5 is not a typo on a 10 kg step */
   if(wk.top)sets.push(Object.assign(newSetFor(tk,wk.top.w),{reps:wk.top.reps,gw:wk.top.w,as:{w:true,reps:true}}));
   for(let i=0;i<wk.sets;i++)sets.push(Object.assign(newSetFor(tk,wk.w),{reps:wk.reps,gw:wk.w,as:{w:true,reps:true}}));
-  return{exId:pd.exId,src:si,sets,note:'',rest:PEAK_REST_SEC,hint:t('peak.hint',{pct:Math.round(wk.pct*100)}),ss:groups[si],rec:false,peak:1,
+  return{exId:pd.exId,src:si,sets,...exNoteStart(pd.exId,''),rest:PEAK_REST_SEC,hint:t('peak.hint',{pct:Math.round(wk.pct*100)}),ss:groups[si],rec:false,peak:1,
     tgt:{w:wk.w,reps:wk.reps,rir:wk.rir,lo:wk.reps,hi:wk.reps,sec:null}};
 }
 
@@ -1310,7 +1310,7 @@ function addEntry(id){
      … Це empty workout»). What needs a range reads entryRange (session.js). */
   const sg=timed?null:suggestLoad(id,null,0,{}), free=!ST.draft.mesoId, rr=free?[null,null]:repRange(exById(id));
   ST.draft.entries.push({exId:id,src:null,sets:[newSetFor(tk,sg?sg.w:'')],
-    note:'',rest:null,hint:null,ss:null,tgt:timed?{w:null,reps:null,rir:null,sec:ts.sec}:{w:null,reps:null,rir:null,lo:rr[0],hi:rr[1],free:free}});
+    ...exNoteStart(id,''),rest:null,hint:null,ss:null,tgt:timed?{w:null,reps:null,rir:null,sec:ts.sec}:{w:null,reps:null,rir:null,lo:rr[0],hi:rr[1],free:free}});
   save();closeSheet();render();
   /* From where the logger was, down to the movement just added, as Hevy does
      (Ivan, 15 Dec: «замість того щоб залишитись там де було/ опуститись
@@ -1418,10 +1418,10 @@ function rmEntry(ei){
 }
 function editNote(ei){
   const en=ST.draft.entries[ei];
-  sheet('<h3>Нотатка</h3><textarea id="nt" rows="3" placeholder="Напр.: стеля RPE 8, не чіпати PR" oninput="ST.draft.entries['+ei+'].note=this.value;save()">'+esc(en.note)+'</textarea>'+
-    '<button class="btn block primary" style="margin-top:12px" onclick="saveNote('+ei+')">Зберегти</button>');
+  sheet('<h3>'+esc(t('exform.note'))+'</h3><textarea id="nt" rows="3" placeholder="'+esc(t('exform.notePh'))+'" oninput="exNoteTyped(ST.draft,'+ei+',this.value);save()">'+esc(en.note)+'</textarea>'+
+    '<button class="btn block primary" style="margin-top:12px" onclick="saveNote('+ei+')">'+esc(t('exform.noteSave'))+'</button>');
 }
-function saveNote(ei){ST.draft.entries[ei].note=$('#nt').value;save();closeSheet();render()}
+function saveNote(ei){exNoteTyped(ST.draft,ei,$('#nt').value);save();closeSheet();render()}
 function editRest(ei){
   const en=ST.draft.entries[ei];
   const cur=restFor(en);
@@ -1432,7 +1432,7 @@ function editRest(ei){
     (warm?'<p class="sm muted">'+esc(t('rest.work'))+'</p>':'')+
     wheelHTML('w_rest',REST_STEPS,cur,'Відпочинок')+
     (warm?'<p class="sm muted">'+esc(t('rest.warm'))+'</p>'+wheelHTML('w_wrest',REST_STEPS,warmRest(en),t('rest.warm')):'')+
-    uiList([uiRow({label:esc(t('rest.sound')),sub:esc(t('rest.soundSub')),raw:true,value:t(restSoundOn()?'rest.on':'rest.off'),onclick:'restSoundToggle()',cls:'rsound'})])+
+    uiList([uiRow({label:esc(t('rest.sound')),sub:esc(t('rest.soundSub')),raw:true,value:t(restSoundOn()?'rest.on':'rest.off'),onclick:'restSoundToggle()',cls:'rsound'}),restSignalRow(ei)])+
     '<button class="btn block primary" style="margin-top:14px" onclick="setRest('+ei+',wheelVal(\'w_rest\')'+(warm?',wheelVal(\'w_wrest\')':'')+')">Готово</button>');
   wheelInit('w_rest');if(warm)wheelInit('w_wrest');
 }
@@ -1445,6 +1445,38 @@ function setRest(ei,v,wv){
   if(wv!=null){en.wrest=0;const rule=warmRest(en);en.wrest=wv===rule?0:wv}
   save();closeSheet();render();
 }
+/* Will the end of the rest be heard with the phone locked (Ivan, 22 Dec, approved with the mockup: «все так»)?
+   The server sends that signal, so it needs an account, the permission and a connection: the first thing
+   missing is named here, and the tap goes to where it is put right. */
+function restSignal(){
+  if(!signedIn())return'out';
+  const st=pushState(); if(st!=='on')return st;
+  if(!notifOn('rest'))return'muted';
+  return navigator.onLine===false?'net':'on';
+}
+const REST_WHY={on:'rest.lock_on',net:'rest.lock_net',out:'rest.lock_out',home:'rest.lock_home',off:'rest.lock_off',denied:'rest.lock_denied',muted:'rest.lock_muted',none:'rest.lock_none'};
+const REST_FIX={out:1,home:1,off:1,denied:1,muted:1};
+function restSignalRow(ei){
+  const k=restSignal();
+  return uiRow({raw:true,cls:'rsignal',label:esc(t('rest.lock')),sub:esc(t(REST_WHY[k])),value:t(k==='on'?'rest.comes':'rest.comesNot'),
+    onclick:REST_FIX[k]?'restSignalFix('+ei+')':''});
+}
+async function restSignalFix(ei){
+  const k=restSignal();
+  if(k==='out'||k==='home'){
+    /* Another sheet takes this one's place: a wheel already turned is kept first. */
+    const en=ST.draft&&ST.draft.entries[ei], v=wheelVal('w_rest'), w=$('#w_wrest')?wheelVal('w_wrest'):null;
+    if(en&&(v!==restFor(en)||(w!=null&&w!==warmRest(en))))setRest(ei,v,w);
+    if(k==='out')authSheet();else pushHomeSheet();
+    return;
+  }
+  if(k==='muted'){notifPrefs().off.rest=false;save();notifSync()}
+  else await pushOn();
+  restSync();
+  const r=$('#scrim .rsignal'); if(r)r.outerHTML=restSignalRow(ei);
+}
+/* A rest started with no connection reaches the server when it is back. */
+window.addEventListener('online',function(){if(ST.draft)restSync()});
 /* The first rest of a lifter whose phone will not say when it ends — the app
    is not on the home screen, or notifications are off — says so once, with
    the button that fixes it (pushOn: the iPhone steps, or the permission). */
@@ -2367,7 +2399,7 @@ function wadvSheet(mid,dayIdx){
    first heavy lift its ramp-up sets go in when the automatic warm-up sets
    are off — the general part is not a substitute for them. */
 function wcBlock(exId,kind,min){
-  return{exId,wc:kind,sets:[newSetFor('dur','')],note:'',rest:ST.settings.rest||150,hint:null,ss:null,rec:false,
+  return{exId,wc:kind,sets:[newSetFor('dur','')],...exNoteStart(exId,''),rest:ST.settings.rest||150,hint:null,ss:null,rec:false,
     tgt:{w:null,reps:null,rir:null,lo:null,hi:null,sec:min*60}};
 }
 function wcApply(d){

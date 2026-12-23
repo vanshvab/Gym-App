@@ -2,7 +2,9 @@
    entered in one place. English first, Ukrainian beside it (core/lang.js). */
 strings('checkin',{
   title:      ['Check-in','Чек-ін'],
-  due:        ['Due today. You can skip any of them.','Сьогодні пора. Кожен пункт можна пропустити.'],
+  dueList:    ['For today: {list}','На сьогодні: {list}'],
+  dueNone:    ['That is all for today','На сьогодні це все'],
+  count:      ['{n} of {of}','{n} з {of}'],
   quiet:      ['Nothing is due today. You can still add anything.','Сьогодні нічого не потрібно. За бажання можна записати будь-що.'],
   weight:     ['Weight','Вага'],
   tape:       ['Measurements','Заміри'],
@@ -29,7 +31,11 @@ strings('checkin',{
   skipA11y:   ['Skip: {what}','Пропустити: {what}'],
   skipDone:   ['Skipped until {d}','Пропущено до {d}'],
   undo:       ['Undo','Скасувати'],
-  done:       ['Done','Готово'],
+  done:       ['Finish check-in','Завершити чек-ін'],
+  doneS:      ['Next you see what is saved and when to come back.','Далі побачиш, що записано і коли наступний раз.'],
+  later:      ['Do it later','Зробити пізніше'],
+  laterS:     ['Nothing is entered yet. The check-in stays on Health.','Поки нічого не введено. Чек-ін чекатиме у «Здоров’ї».'],
+  nothing:    ['Nothing was saved. The check-in is still waiting','Нічого не записано. Чек-ін ще чекає'],
   close:      ['Close','Закрити'],
   allT:       ['Check-in done','Чек-ін зроблено'],
   partT:      ['Saved so far','Частину записано'],
