@@ -18,7 +18,7 @@ function near(a,b,e,m){if(!(Math.abs(a-b)<=e))throw new Error((m||'')+' expected
     state:"ST.settings.newDesign=true;ST.food.log=[];ST.food.custom=[];viewSet('food.scope','recipes');TAB='food';NAV=[];"});
   const pg=P.page, ev=(f,a)=>pg.evaluate(f,a), settle=()=>pg.waitForTimeout(300);
   const txt=s=>ev(q=>{const e=document.querySelector(q);return e?e.textContent.replace(/\s+/g,' ').trim():null},s);
-  const figs=()=>ev(()=>[...document.querySelectorAll('.rcp-fig b')].map(e=>e.textContent.replace(/\D/g,'')*1));
+  const figs=()=>ev(()=>[...document.querySelectorAll('.rcp-kcal b,.rcp-fig b')].map(e=>e.textContent.replace(/\D/g,'')*1));
   await ev(()=>render());await settle();
 
   await t('Food › Recipes shows the 36 dishes in the six meals of the day, and one\'s own dishes under them',async()=>{
@@ -42,10 +42,10 @@ function near(a,b,e,m){if(!(Math.abs(a-b)<=e))throw new Error((m||'')+' expected
   await t('two portions double the grams and the totals; one portion keeps its own figures; it stops at one',async()=>{
     await ev(()=>{NAV=[];render()});await settle();
     await ev(()=>document.querySelector('.rcp-card[onclick*="chili"]').click());await settle();
-    eq(await figs(),[46,540,17,55]);
+    eq(await figs(),[540,46,17,55]);
     eq(await ev(()=>document.querySelector('[data-k="rcp-1"]').disabled),true);
     await pg.tap('[data-k="rcp1"]');await settle();
-    eq(await figs(),[91,1080,33,111]);
+    eq(await figs(),[1080,91,33,111]);
     eq(await txt('.rcp-por b'),'2 portions');eq(await txt('.rcp-por small'),'540 kcal and 46 g protein each');
     eq((await ev(()=>[...document.querySelectorAll('.rcp-ing .rcp-g')].map(e=>e.textContent)))[0],'300 g');
   });

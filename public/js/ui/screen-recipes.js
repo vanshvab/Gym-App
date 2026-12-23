@@ -118,11 +118,13 @@ function viewRcp(p){
   const body='<div class="rcp-hero">'+rcpPic(r.id,'(min-width:700px) 640px, 100vw')+
       '<p class="rcp-cr">'+esc(r.img.kind==='ai'?t('recipes.aiPic'):t('recipes.photoBy',{name:r.img.by}))+'</p></div>'+
     '<div class="rcp-top"><h2 class="k-title">'+esc(rcpName(r.id))+'</h2><p class="rcp-sub">'+esc(rcpT('recipes.r.'+r.id+'.sub'))+'</p>'+
-      '<p class="rcp-meta">'+icon('clock',16)+'<span>'+esc([rcpTime(r),rcpT('recipes.diff.'+recipeDiff(r)),rcpT('recipes.lv.'+r.level)].join(' · '))+'</span></p></div>'+
+      '<p class="rcp-meta">'+icon('clock',16)+'<span>'+esc([rcpTime(r),rcpT('recipes.diff.'+recipeDiff(r)),rcpT('recipes.lm.'+r.level)].join(' · '))+'</span></p></div>'+
     '<div class="rcp-card2"><div class="rcp-por"><span><b>'+esc(t('recipes.portions',{n:n}))+'</b>'+
         (n>1?'<small>'+esc(t('recipes.perOne',{kcal:rcpKcal(m),g:rcpG(m.p)}))+'</small>':'')+'</span>'+
         '<span class="istep">'+step(-1,'minus',t('recipes.less'),n<=1)+'<i></i>'+step(1,'plus',t('recipes.more'),n>=RCP_MAX)+'</span></div>'+
-      '<div class="rcp-figs">'+fig(gr(m.p),t('recipes.mP'),'p')+fig(fmtNum(rcpKcal({kcal:m.kcal*n})),t('recipes.mK'))+fig(gr(m.f),t('recipes.mF'),'f')+fig(gr(m.c),t('recipes.mC'),'c')+'</div>'+
+      '<p class="rcp-kcal"><b class="num">'+fmtNum(rcpKcal({kcal:m.kcal*n}))+'</b><span>'+esc(t('recipes.kcal'))+'</span></p>'+
+      '<div class="rcp-bar" aria-hidden="true">'+[[m.p*4,'p'],[m.f*9,'f'],[m.c*4,'c']].map(function(x){return x[0]>0?'<i class="m-'+x[1]+'" style="flex-grow:'+Math.round(x[0])+'"></i>':''}).join('')+'</div>'+
+      '<div class="rcp-figs">'+fig(gr(m.p),t('recipes.mP'),'p')+fig(gr(m.f),t('recipes.mF'),'f')+fig(gr(m.c),t('recipes.mC'),'c')+'</div>'+
       (tags.length?'<button type="button" class="rcp-tags" aria-haspopup="dialog" onclick="rcpWhy(\''+r.id+'\')"><span>'+esc(tags.map(function(k){return rcpT('recipes.lb.'+k)}).join(' · '))+'</span>'+uiInfoGlyph()+'</button>':'')+'</div>'+
     '<div class="rcp-block"><h3 class="sectitle">'+esc(t('recipes.ingredients'))+'</h3>'+uiList(r.items.map(function(x){return rcpIng(x,n)}))+
       (r.trace.length?'<p class="rcp-taste">'+esc(t('recipes.toTaste',{list:r.trace.map(function(k){return rcpT('recipes.tr.'+k)}).join(', ')}))+'</p>':'')+'</div>'+

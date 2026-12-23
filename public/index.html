@@ -5633,11 +5633,20 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .rcp-por .istep{height:var(--tap);border-radius:var(--r-sm)}
 .rcp-por .istep button{height:var(--tap)}
 .rcp-por .istep button:disabled{opacity:.3}
-.rcp-figs{display:flex;justify-content:space-between;gap:var(--sp-2)}
-.rcp-fig{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rcp-kcal{display:flex;align-items:baseline;gap:var(--sp-2);margin:0;color:var(--fg-2);font-size:var(--fs-lg)}
+.rcp-kcal b{font-size:44px;line-height:1;font-weight:700;letter-spacing:-.04em;color:var(--fg)}
+.rcp-bar{display:flex;gap:var(--sp-1);height:12px}
+.rcp-bar i{flex:1 1 0;min-width:4px;border-radius:4px;background:var(--mk)}
+.rcp-figs{display:flex}
+.rcp-fig{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0}
+.rcp-fig+.rcp-fig{padding-left:var(--sp-3);border-left:1px solid var(--line)}
 .rcp-fig b{font-size:var(--fs-xl);font-weight:700;letter-spacing:-.02em;white-space:nowrap}
-.rcp-fig span{font-size:var(--fs-sm);color:var(--fg-2)}
+.rcp-fig span{font-size:var(--fs-sm);color:var(--fg-2);white-space:nowrap}
 .rcp-fig i{display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:3px;background:var(--mk)}
+/* The card and the ingredients stand clear of the near-black page, with dividers one can see. */
+.rcp-card2,.rcp-block{--tile:#26262C;--line:rgba(255,255,255,.16)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) :is(.rcp-card2,.rcp-block){--tile:#FFFFFF;--line:rgba(11,11,13,.13)}}
+:root[data-theme="light"] :is(.rcp-card2,.rcp-block){--tile:#FFFFFF;--line:rgba(11,11,13,.13)}
 .rcp-tags{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);min-height:var(--tap);padding:var(--sp-3) 0 0;border-top:1px solid var(--line);
   color:var(--fg-2);font-size:var(--fs-sm);line-height:1.4;text-align:left}
 .rcp-block>.sectitle{margin-top:0}
