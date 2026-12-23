@@ -433,11 +433,12 @@ const CREW_SCREENS=[
   {id:'vs', go:CREW_SIGN+COMPETE_DATA+"NAV=[{screen:'crew',params:{}},{screen:'vs',params:{handle:'masha'}}]"},
   /* Share your week (Ivan, 21 Dec): the card editor over the week result, every item on */
   {id:'compete-share', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare={v:'yes',at:1};viewSet('compete.tab','plan');viewSet('compete.seen','open');viewSet('share.cp.off','');NAV=[{screen:'crew',params:{}},{screen:'compete'},{screen:'cpShare',params:{w:addDays(weekStart(today()),-7)}}]"}].concat(PRO_SCREENS,ADM_SCREENS);
+/* The label camera as a free account sees it: with the row of what Pro adds under it. */
+SHEETS.find(x=>x.id==='sheet:label camera').go=PRO_SIGN('free')+"NAV=[];TAB='food';render();scanSheet('label')";
 const CREW_SHEETS=[
   {id:'sheet:pro cancel', go:PRO_SIGN('fresh')+PRO_AT+"render();proCancelAsk()"},
   {id:'sheet:pro withdraw', go:PRO_SIGN('fresh')+PRO_AT+"render();var __u=uiBusy;uiBusy=async function(){return{confirm:'w1',name:'Oleksandra Bondarenko-Hrytsenko',contract:'OVERHUMAN Pro',ordered:Date.now(),to:'oleksandra.bondarenko@example.com',amount:4900,currency:'NOK'}};proWithdrawAsk();uiBusy=__u"},
   {id:'sheet:pro why', go:PRO_SIGN('free')+"NAV=[];TAB='prog';render();var i=Math.max(0,COACHLIST.findIndex(function(x){return x.code==='undermev'}));coachSheet(i);coachWhy(i)"},
-  {id:'sheet:pro label', go:PRO_SIGN('free')+"NAV=[];TAB='food';render();scanSheet('label')"},
   /* the "⋯" of a post (Ivan, 22 Dec: no block on a post) and its steps; then the "⋯" of a friend's profile and of someone
      only followed, where Block, Unfriend and Unfollow are */
   {id:'sheet:post menu', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}];render();"+POST_SAF+"safDraw()"},

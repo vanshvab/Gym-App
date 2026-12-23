@@ -597,7 +597,8 @@ async function exportOf(env, u) {
     /* the log goes in below, as the person's own view of it (no actor) */
     if (!have.has(tb) || tb === 'admin_access') continue;
     const q = exportSelect(sql);
-    if (!q) continue;
+    /* billing_closed is written at the deletion itself: about an account that still stands there is nothing in it */
+    if (!q) { tables[tb] = []; continue; }
     const st = env.DB.prepare(q);
     const rows = ((await (/\?2/.test(q) ? st.bind(u.id, u.email || '') : st.bind(u.id)).all()).results) || [];
     tables[tb] = rows.map(r => {

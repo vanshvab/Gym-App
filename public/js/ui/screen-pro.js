@@ -75,7 +75,8 @@ function proMoreRow(){
 /* Drawn with no answer yet, the plan is asked for, whichever way the person came: also back from the sign-in screen
    onto the page they were at, where nothing else asks and "Checking your plan" stood for good. */
 function proNeed(){if(signedIn()&&!proState()&&!proError())proAsk()}
-/* Asked in the background; drawn again only when the answer changed something. */
+/* Asked in the background; drawn again only when the answer changed something. At the start (below) a question that
+   had no answer changes nothing on the screen, so nothing is drawn again. */
 function proAsk(){
   setTimeout(function(){proLoad().then(function(ch){if(ch)renderBg()})},0);
 }
@@ -376,7 +377,7 @@ function proRetry(btn){uiBusy(btn,()=>proLoad()).then(render)}
 /* The account's plan is asked for once a start, after the first draw; again when the person comes back to the open
    screen (the payment page, the customer's page), and when More is drawn without it. */
 if(typeof window!=='undefined'){
-  window.addEventListener('load',function(){setTimeout(function(){try{proReturn()}catch(e){}if(!proState())proAsk()},900)});
+  window.addEventListener('load',function(){setTimeout(function(){try{proReturn()}catch(e){}if(!proState())proLoad().then(function(ch){if(ch&&proState())renderBg()})},900)});
   const again=function(){if(!document.hidden&&NAV.length&&/^pro(order)?$/.test(NAV[NAV.length-1].screen)&&PROUI.back!=='checking')proAsk()};
   document.addEventListener('visibilitychange',again);
   window.addEventListener('pageshow',function(e){if(e.persisted)again()});

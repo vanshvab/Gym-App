@@ -6307,7 +6307,8 @@ html:has(#view .pro) nav.tabbar{display:none}
 .pro-facts{display:flex;flex-direction:column;gap:var(--sp-1)}
 .pro-facts div{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-4);font-size:var(--fs-md);line-height:1.4}
 .pro-facts dt{color:var(--fg-2)}
-.pro-facts dd{font-weight:700;text-align:right}
+.pro-facts dt{flex:none}
+.pro-facts dd{min-width:0;font-weight:700;text-align:right;overflow-wrap:anywhere}
 .pro-law{color:var(--fg-2);font-size:var(--fs-sm);line-height:1.5}
 .pro .pro-when{margin:0;padding:0}
 .pro-when .pro-cells{grid-template-columns:1fr 1fr}

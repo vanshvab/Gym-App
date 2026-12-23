@@ -24230,7 +24230,7 @@
   "block": "pro cancel",
   "view": "як є"
  },
- "sheet:pro label|button|AI reads the label from a photo": {
+ "sheet:label camera|button|AI reads the label from a photo": {
   "tab": "food",
   "mode": "log",
   "screen": "scanSheet",
