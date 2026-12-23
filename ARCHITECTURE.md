@@ -164,6 +164,8 @@ public/
 | `data/foods.js` | Base food rows: USDA SR Legacy per 100 g with fdcId, sugars, fibre, saturates, sodium, free-sugar flag (en, uk, no) |
 | `domain/food-base.js` | Builds FOOD_BASE from data/foods.js; baseAmount / baseTotals (recipe totals), baseRefresh (recents follow corrected rows) |
 | `domain/food-basic.js` | The basic foods of Add food: their groups and the order a person gave them, the usual portion, what is eaten most (`ui/basic-foods.js` draws them) |
+| `data/recipes.js` | The recipe catalogue: 36 dishes as food ids and grams for one portion, minutes, level, meal, picture credit |
+| `domain/recipe-rules.js` | A recipe's macros, true labels, level gates and difficulty from FOOD_BASE; the hearts (`ST.food.rfav`). `ui/screen-recipes.js` draws the catalogue and a recipe's page |
 | `domain/food-sources.js` | Відповідь Open Food Facts чи USDA → продукт у формі застосунку |
 | `domain/food-kind.js` | Яку картинку отримує продукт — за назвою чотирма мовами |
 | `domain/food-label.js` | Етикетка, прочитана моделлю, перевірена перед тим, як їй повірити |

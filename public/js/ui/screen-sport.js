@@ -116,9 +116,9 @@ function ndSoon(text){
 function viewFoodTab(){
   const sc=scopeOf('food.scope',FOOD_SCOPES,'log');
   const bar=uiScope({key:'food.scope',items:scopeItems(FOOD_SCOPES),cur:sc,label:t('nd.scFood')});
-  return bar+(sc==='log'?viewFood():sc==='strategy'?viewStrategy():viewRecipes());
+  return bar+(sc==='log'?viewFood():sc==='strategy'?viewStrategy():viewRcpCatalogue());
 }
-/* The person's own dishes (a saved food made of parts, ui/screen-food.js), each
+/* Under the catalogue (ui/screen-recipes.js): the person's own dishes (a saved food made of parts, ui/screen-food.js), each
    opening its recipe; a new one starts an empty recipe. */
 function viewRecipes(){
   const list=(ST.food.custom||[]).filter(x=>x&&x.parts&&x.parts.length&&!x.off);

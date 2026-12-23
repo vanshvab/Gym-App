@@ -130,6 +130,19 @@ const FAMILIES={
     const c={console,Math,Object,Array,String,Number,Set};vm.createContext(c);
     vm.runInContext(['domain/stations.js','domain/gyms.js'].map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+';globalThis.IDS='+js,c);
     return c.IDS;}});
+/* the recipe catalogue (data/recipes.js, domain/recipe-rules.js, ui/screen-recipes.js) */
+const RCP=(()=>{const c={console,Math,Object,Array,String,Number};vm.createContext(c);
+  vm.runInContext(['data/recipes.js','domain/recipe-rules.js'].map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+
+    ';globalThis.O={R:RECIPES,meal:RECIPE_MEALS,lv:RECIPE_LEVELS,lb:RECIPE_TAGS,u:Object.values(RECIPE_COUNT).map(x=>x[1])}',c);
+  return c.O})();
+const rcpUniq=a=>Array.from(new Set(a));
+FAMILIES['recipes.r.']=()=>[].concat(...RCP.R.map(r=>['name','sub'].concat(Array.from({length:r.steps},(_,i)=>'s'+(i+1))).map(k=>r.id+'.'+k)));
+FAMILIES['recipes.meal.']=()=>RCP.meal;
+FAMILIES['recipes.lv.']=FAMILIES['recipes.lvSub.']=()=>RCP.lv;
+FAMILIES['recipes.lb.']=FAMILIES['recipes.lbWhy.']=()=>RCP.lb;
+FAMILIES['recipes.diff.']=()=>['easy','medium','hard'];
+FAMILIES['recipes.u.']=()=>rcpUniq(RCP.u);
+FAMILIES['recipes.tr.']=()=>rcpUniq([].concat(...RCP.R.map(r=>r.trace)));
 FAMILIES['recap.on.']=FAMILIES['mus.name.'];   // the muscle after "sets for …" (ui/screen-recap.js)
 /* Key families keyed by a catalogue id that cover only SOME ids: a movement's own technique and corrected
    name (domain/exercise-text.js), written range by range as the catalogue audit goes. A key must name a
