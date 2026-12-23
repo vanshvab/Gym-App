@@ -63,7 +63,8 @@ const is=(got,want,what)=>{if(JSON.stringify(got)===JSON.stringify(want)){pass++
     for(const [name,legs] of [['Upper Heavy',0],['Верх тіла з акцентом на плечі',0],['Гіпертрофія',0],['Lower Heavy',1],['Ноги та сідниці важко',1]]){
       await ev(([n,legs])=>{const m=ST.mesos.find(x=>x.active);window.__k=window.__k||m.days.map(d=>d.name);
         const i=legs?1:0;window.weekRecDay=()=>({day:i,tired:[],passed:-1,because:[],sore:false});m.days[i].name=n;gymSet('main',{name:'Спортивний центр біля роботи'});render()},[name,legs]);
-      await wait(120);const r=await touch();
+      await wait(120);await p.waitForFunction(()=>document.querySelector('.dy-pic svg[data-k$=" base"]'),null,{timeout:15000});   // the pictures are here, not the silhouette before them
+      const r=await touch();
       /* Ivan, 23 Dec, «Ноги 2» on his iPhone: «Обрізало ноги і купа вільного місця» */
       if(legs)is(r.end>=918,true,W+' px, «'+name+'»: the legs are drawn to the soles, not cut under the hips (the body ends at '+r.end+')');
       is([r.bad,r.low],[[],!!legs],W+' px, «'+name+'»: nothing written touches the figure');
