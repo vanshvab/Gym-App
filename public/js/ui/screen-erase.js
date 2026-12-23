@@ -23,7 +23,8 @@ function eraseSay(e){
    by tapping: a paste or a drop is refused with a word why. Capitals, spaces and a full stop do not matter. */
 function eraseAsk(){
   if(SHEET)closeSheet();
-  go(typeof ageBlocked==='function'&&ageBlocked()?'eraseStart':'eraseStay');      // nobody under age is talked into staying
+  if(typeof ageBlocked==='function'&&ageBlocked())go('eraseStart');      // nobody under age is talked into staying
+  else go('eraseStay');
 }
 /* Before it: one honest word for staying (Ivan, 23 Dec: «ти маєш просити людину залишитися»). What the person has here,
    counted from their own records, and the lighter ways out. Once, and the way on is a button like any other. */
