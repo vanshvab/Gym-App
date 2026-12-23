@@ -292,6 +292,7 @@ function render(){
   else if(now==null&&was!=null&&TAB===SCREENTAB&&ROOTY[TAB]!=null)window.scrollTo(0,ROOTY[TAB]);
   else if(popped&&now!=null&&now!==was&&UIYS[NAV.length]!=null){RESUME_Y=UIYS[NAV.length];resumeScroll()}
   else if(now!==was&&(was==='log'||now==='finish'||pushed))window.scrollTo(0,0);
+  if(now!==was&&now!=null&&!popped&&typeof tabPageAt==='function')tabPageAt();   // a tab's own page opened from elsewhere, at its block (ui/tabs.js)
   try{ntPlay(motion)}catch(e){try{ntFinish()}catch(_){}}
   SCREEN=now;SCREENTAB=TAB;saveUI();navHistory();
 }

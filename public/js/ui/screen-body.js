@@ -78,12 +78,10 @@ function msDue(){
 const msIsDue=()=>msDue()<=today();
 
 /* ---------- the screen ---------- */
-function viewBody(){
-  let h=bodyDue();
-  h+=bodyWeight()+bodyTape()+bodyFat()+bodyRecomp()+bodyPhotos()+bodyRemind();   // «Склад тіла» under Body fat (Ivan, 21 Dec; ui/screen-bfai.js)
-  /* On the kit: the icon Back and the title like every other screen (design audit V12). */
-  return uiScreen({title:'Тіло',body:'<div class="bodyscr">'+h+'</div>'});
-}
+/* There is one page about the body, Health; `body` opens it at Weight over whatever was open, with Back pinned at
+   the top (a row of the app bar, uiPin) because the page opens part-way down (ui/tabs.js TAB_PAGES;
+   docs/redesign/ia.md 2). Until 23 Dec this was a second screen with six of Health's blocks on it. */
+function viewBody(){return uiPin(uiBack())+viewHealth()}
 
 /* "Time to measure", when it is: its own function so the new design's Health
    draws the same card (ui/screen-health.js). */
@@ -314,7 +312,7 @@ function msGather(){
 }
 /* How to reopen this form when the app offers to carry on with it. */
 if(typeof uiFormDef==='function')uiFormDef('ms',{title:'Нові заміри',open:function(f){
-  TAB='me';NAV=[{screen:'body',params:{}}];render();msSheet(f&&f.ms_d?f.ms_d:null);
+  TAB='health';NAV=[];render();msSheet(f&&f.ms_d?f.ms_d:null);
 }});
 function msSave(){
   const d=$('#ms_d').value||today(), rec={date:d}; let n=0;

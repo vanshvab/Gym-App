@@ -54,9 +54,8 @@ const PX_DELTA=40, PX_SHARE=0.002;
    html[data-area] follows TAB (tabsArea, ui/tabs.js) and sets --hi, the hue of
    a block's line, so a block drawn after More's took More's hue and the same
    block drawn first took the boot tab's (Body weight on iPhone SE, 14 Dec).
-   Body is reached from More (screen-body.js), the Strategy screen from Food's phase card (screen-food.js). */
+   The Strategy screen is reached from Food's phase card (screen-food.js). */
 const AT={
-  body:"TAB='me';NAV=[{screen:'body'}]",
   strategy:"TAB='food';NAV=[{screen:'strategy'}]",
   me:"NAV=[];TAB='me'",
   /* the one design's tabs (15 Dec): Health, Sport in its Gym mode, Analytics */
@@ -72,12 +71,14 @@ const AT={
 const MOVED=[
   /* first: its words fade in on the first drawing of Health after a launch (class cyin), and others here draw Health too */
   {id:'cycleCard',       fn:'cycleCard',       from:AT.health,   to:null},
-  {id:'bodyWeight',      fn:'bodyWeight',      from:AT.body,     to:null},
-  {id:'bodyTape',        fn:'bodyTape',        from:AT.body,     to:null},
-  {id:'bodyFat',         fn:'bodyFat',         from:AT.body,     to:null},
-  {id:'bodyPhotos',      fn:'bodyPhotos',      from:AT.body,     to:null},
-  {id:'bodyRemind',      fn:'bodyRemind',      from:AT.body,     to:null},
-  {id:'bdue',            sel:'.bdue',          from:AT.body,     to:null},
+  /* 23 Dec: `body` opens Health at Weight, there is no second Body screen (Ivan: «Дублікатів також»); its six blocks are
+     photographed on Health, the one page that draws them. */
+  {id:'bodyWeight',      fn:'bodyWeight',      from:AT.health,   to:null},
+  {id:'bodyTape',        fn:'bodyTape',        from:AT.health,   to:null},
+  {id:'bodyFat',         fn:'bodyFat',         from:AT.health,   to:null},
+  {id:'bodyPhotos',      fn:'bodyPhotos',      from:AT.health,   to:null},
+  {id:'bodyRemind',      fn:'bodyRemind',      from:AT.health,   to:null},
+  {id:'bdue',            sel:'.bdue',          from:AT.health,   to:null},
   /* 23 Dec: Activities no longer repeats these three (Ivan: «Дублікатів також»); each is photographed on the one
      screen that draws it — Recovery on Health, this week and triathlon on Analytics · Overall. */
   {id:'recoverySection', fn:'recoverySection', from:AT.health,   to:null},

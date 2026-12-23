@@ -40,11 +40,11 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     });
     await P.evaluate("CL().token=null;CL().user=null;save()");
 
-    await p.screen("NAV=[{screen:'body',params:{}}]",'.k-screen');
+    await p.screen("NAV=[{screen:'body',params:{}}]",'#hweight');   // Health at Weight since 23 Dec
     const body=await P.evaluate(function(){
       const w=document.querySelector('.bhead b.num').innerText, f=document.getElementById('bwin');
       const tape=[...document.querySelectorAll('.msgrid b.num')].map(b=>b.innerText);
-      return{kit:!!document.querySelector('.k-head .k-back'),old:!!document.querySelector('.backlink'),w,place:f.placeholder,label:f.getAttribute('aria-label'),tape};
+      return{kit:!!document.querySelector('.k-pinrow .k-back'),old:!!document.querySelector('.backlink'),w,place:f.placeholder,label:f.getAttribute('aria-label'),tape};
     });
     t(lang+': V12 — the body screen has the kit\'s icon Back, not the old text link',function(){ok(body.kit,'no kit back');ok(!body.old,'old back link')});
     t(lang+': V1 — the weight and the tape are written the way the language writes them, field and heading alike',function(){

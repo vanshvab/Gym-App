@@ -5505,6 +5505,10 @@ html:has(.appbar.hasseg){scroll-padding-top:calc(var(--abh) + var(--sbar))}
 .appbar.hasseg.haspin.segonly{height:calc(var(--segtop) + var(--sbar) + var(--prow))}
 html:has(.appbar.haspin){scroll-padding-top:calc(var(--abh) + var(--sp-2) + var(--prow))}
 html:has(.appbar.hasseg.haspin){scroll-padding-top:calc(var(--abh) + var(--sbar) + var(--prow))}
+/* A pinned row alone, with neither header nor switch (Back over Health opened at Weight, ui/screen-body.js). */
+.appbar.haspin.segonly:not(.hasseg){padding-top:var(--segtop);height:calc(var(--segtop) + var(--prow))}
+.appbar.haspin.segonly:not(.hasseg) .grow{display:none}
+html:has(.appbar.haspin.segonly:not(.hasseg)){scroll-padding-top:calc(var(--segtop) + var(--prow))}
 html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--sbar))}
 /* the new design's own pieces (ui/screen-health.js, ui/screen-sport.js) */
 .endname{margin:var(--sp-1) 0 0;font-size:var(--fs-xl);line-height:1.15}
