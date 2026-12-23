@@ -76,9 +76,8 @@ const read=p=>p.page.evaluate(()=>{const q=s=>document.querySelector(s);return{
     return new Response(JSON.stringify({content:[{type:'text',text:claudeSays}],usage:{input_tokens:300,output_tokens:80}}),{status:200,headers:{'content-type':'application/json'}});
   }});
   const ivan=W.user('ivan','Ivan');
-  const q=await boot({lang:'uk',seed:'lifter',state:EMPTY+SIGNIN(ivan)+
+  const q=await boot({wire:pg=>wire(pg,W),lang:'uk',seed:'lifter',state:EMPTY+SIGNIN(ivan)+
     "suppSaveCustom({n:'Ozempic',amount:null,unit:'mg',form:'injection',sched:{kind:'every',every:7,start:today()},times:['09:00'],info:{cls:'glp1',status:'rx'}});"});
-  await wire(q.page,W);
   claudeSays=JSON.stringify({what:'Вітамін K2 (менахінон), жиророзчинний вітамін.',cls:'vitamin',status:'supplement',evidence:'moderate',form:'capsule',sched:'daily',side:[]});
   await q.screen("closeSheet();NAV=[];TAB='food';render();suppOwn()",'.soform');
   await q.page.click('label:has(#so_form_powder)');

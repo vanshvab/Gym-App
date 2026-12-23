@@ -33,8 +33,10 @@ Open:
 - Ivan, 22 Dec, on the figures: «Нові фігури так, вони дуже подобаються»; on the filter close-ups: «саме то, що я
   очікував»; on the week, the legs filter, Progress and Injuries: «Да, окей, дуже гарно… Погоджено, молодець».
 - `public/js/ui/body-figure.js` (what draws it), `public/js/data/body-figure.js` (where each piece lies, written with the
-  pictures), `public/img/body/{thumb,map,part,sore,front,back,small}-{man,woman}-{dark,light}-2.webp`. A changed picture takes a new
+  pictures), `public/img/body/{thumb,map,part,sore,front,back,small,side}-{man,woman}-{dark,light}-2.webp`. A changed picture takes a new
   number in its name (`BPL_VER`): the service worker keeps `/img/body/` for good.
+- The side pose (`side-*`, `bplSide`, `BPL_SIDE`): the photo tile and the camera's outline, facing right. Ivan, 22 Dec:
+  «Крутий - Новий манекен збоку: для фото прогресу і підказки в камері».
 - `BODY_PLACES` switches each place on its own; 0 puts the drawing back there. The drawing also stands until a file has
   loaded and for good when it cannot (offline before the first load), so `ui/body.js` and `ui/muscle-icon.js` stay.
 - The light on a lit muscle (Ivan, 22 Dec: «світло на м'язах… не природнє, не є таким, як всюди в інших місцях апки»):
@@ -54,7 +56,6 @@ Open:
   no file → the drawing).
 
 Open:
-- The side pose in progress photos still shows the old drawing: there is no side figure (`bpMan`, `ui/screen-bphoto.js`).
 - The first run draws its own first version of the figures (`ui/body-plate.js`, `img/body/man.webp`,
   `woman.webp`, `fsFig` in `ui/screen-onboard-start.js`). One set for both: `fsFig` → `bplFig(side, w, sex)`, then delete
   those files. It changes a screen Ivan approved, so pictures first.

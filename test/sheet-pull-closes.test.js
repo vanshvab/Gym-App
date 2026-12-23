@@ -40,12 +40,11 @@ const FRIENDS=[
   {id:'friends: weekly plan, from Settings', go:SIGN+"NAV=[{screen:'settings',params:{}}];render();cpShareSheet()"}];
 
 function run(part){(async()=>{
-  const P=await boot({lang:'en',seed:'lifter',clock:L.LINT_CLOCK,
+  /* Signed in with no server behind it: every call fails as it does offline. Nothing in a pull needs one. */
+  const P=await boot({lang:'en',seed:'lifter',clock:L.LINT_CLOCK,wire:q=>q.route('**/api/**',r=>r.abort()),
     page:{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2}});
   if(!P){console.log('0 passed, 1 failed (no browser)');process.exit(1)}
   const pg=P.page;
-  /* Signed in with no server behind it: every call fails as it does offline. Nothing in a pull needs one. */
-  await pg.route('**/api/**',r=>r.abort());
   /* The blur behind a sheet costs this headless browser about a second a frame, drawn in software; the gesture is
      the same without it (dragToClose, ui/shell.js, never reads it), so the run is four minutes shorter. */
   await pg.addStyleTag({content:'.scrim{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}'+

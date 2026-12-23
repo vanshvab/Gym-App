@@ -24,7 +24,7 @@ function bpManVb(s){
   const fig=bodyData(), sp=bodySpan(fig,s), sc=bodyScale(fig);
   return [sp[0]+sp[2]/2-sc[0]/2,sp[1]+sp[3]/2-sc[1]/2,sc[0],sc[1]].map(Math.round).join(' ');
 }
-/* The body map has no figure in profile. The side is the figure Ivan sent for it (his own upload, 15 Dec: "I did send
+/* The drawn profile, until the sculpted one has loaded (bplSide, ui/body-figure.js). It is the figure Ivan sent for it (his own upload, 15 Dec: "I did send
    the side one"), drawn facing left and mirrored about its own middle to face right ("it should face right"): its
    silhouette and dark details ('s') and its muscle plates ('m'), in paint order, coordinates rounded to a tenth. Painted in the mannequin's two greys and framed like the front and the back: the same share of
    the box from the crown to the soles, the box the same shape. BP_SIDE_BOX is the figure's extent in its own units. */
@@ -82,7 +82,7 @@ function bpManSide(outline){
     (outline?BP_SIDE.slice(0,1):BP_SIDE).map(x=>'<path fill="var('+(x[0]==='s'?'--bm-sil':'--bm-base')+')" d="'+x.slice(1)+'"/>').join('')+'</g></svg>';
 }
 function bpMan(p){
-  if(p==='side')return bpManSide();
+  if(p==='side')return bodyPlaceOn('camera')?bplOr('side',bpManSide(),()=>bplSide().replace('bplmap','bpman bplmap')):bpManSide();
   const id=mtSprite(), s=p==='back'?'b':'f', now='<svg class="bpman" viewBox="'+bpManVb(s)+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+
     '<use href="#'+id+'-s'+s+'" fill="var(--bm-sil)"/><use href="#'+id+'-a'+s+'" fill="var(--bm-base)"/></svg>';
   return bodyPlaceOn('camera')?bplOr('map',now,()=>bplFig(s,{}).replace('bplmap','bpman bplmap')):now;
@@ -212,7 +212,7 @@ function viewBpCam(params){
   const okCam=hasCam&&!BPCAM_NO, denied=hasCam&&BPCAM_NO;
   const done=(bpList().find(x=>x.date===day)||{poses:[]}).poses.length;
   const shoot=t('body.shoot');
-  const fig=typeof bodyFig!=='function'?'':pose==='side'?bpManSide(true):bodyPlaceOn('camera')?bplOutline(pose==='back'?'b':'f'):bodyFig(bodyData(),pose==='back'?'b':'f',null);
+  const fig=typeof bodyFig!=='function'?'':pose==='side'&&!bodyPlaceOn('camera')?bpManSide(true):bodyPlaceOn('camera')?bplOutline(pose==='side'?'s':pose==='back'?'b':'f'):bodyFig(bodyData(),pose==='back'?'b':'f',null);
   /* The frame: four corners that mark what must fit, over the head and feet lines. */
   const frame='<span class="bpframe"><svg viewBox="0 0 300 400" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">'+
     '<path d="M14 56V14h42M244 14h42v42M286 344v42h-42M56 386H14v-42"/></svg></span>';

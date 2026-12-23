@@ -68,9 +68,9 @@ function marks(){
   W.DB.db.prepare('UPDATE users SET last_seen=? WHERE id IN (?,?,?)').run(now-60000,fr[0].id,fr[1].id,fr[2].id);
   for(const [lang,theme,dev,w,h] of [['uk','dark','13',390,844],['uk','light','13',390,844],['en','dark','SE',375,667],['en','light','SE',375,667]]){
     const SIGN=`CL().token=${JSON.stringify(ivan.token)};CL().user={handle:'ivan',name:'Іван'};ST.settings.theme=${JSON.stringify(theme)};`;
-    const P=await boot({lang,seed:'none',state:SIGN,page:{viewport:{width:w,height:h},deviceScaleFactor:1}});
+    const P=await boot({wire:pg=>wire(pg,W),lang,seed:'none',state:SIGN,page:{viewport:{width:w,height:h},deviceScaleFactor:1}});
     if(!P){console.log('SKIP: playwright is not installed here');process.exit(0)}
-    await wire(P.page,W); await P.page.evaluate(()=>applyTheme());
+    await P.page.evaluate(()=>applyTheme());
     await P.screen("TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWBUSY={};crewSet('chats')",'.crewseg');
     await P.page.waitForFunction(()=>CREWDATA.chats!=null&&CREWDATA.friends!==undefined,null,{timeout:8000}).catch(()=>{});
     await P.page.evaluate(()=>render());

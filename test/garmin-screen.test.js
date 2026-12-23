@@ -80,8 +80,10 @@ const REC=[{source:'garmin_starter',kind:'activity',ext:'garmin:111',date:'2026-
       ok(/arrives by itself|прийдуть самі/.test(s)&&/earlier days are not included|попередні дні не надходять/.test(s),s);
     });
     /* «Sync goes quiet and does not say» (Ivan, 22 Dec: «все так»): the list of connections says it, in words and colour. */
+    /* The list opens drawn with the status it had and is drawn again when both services have answered: the line is read
+       once it says what the new status says (CI, 23 Dec: it read the screen before that second drawing). */
     const line=async st=>{STATUS=st;await ev(()=>{NAV=[];TAB='me';connectOpen()});
-      for(const end=Date.now()+8000;Date.now()<end;await w(50))if(await ev(()=>GSTAT!==null&&!!document.querySelector('.k-list .k-sub')))break;
+      for(const end=Date.now()+8000;Date.now()<end;await w(50))if(await ev(()=>{const r=[...document.querySelectorAll('.k-row')].find(x=>/garminOpen/.test(x.getAttribute('onclick')||'')),s=r&&r.querySelector('.k-sub');return GSTAT!==null&&!!s&&s.textContent===garminRowSub()}))break;
       return ev(()=>{const r=[...document.querySelectorAll('.k-row')].find(x=>/garminOpen/.test(x.getAttribute('onclick')||'')),s=r&&r.querySelector('.k-sub');return s?[s.textContent,!!s.querySelector('.conn-bad'),s.scrollWidth<=s.clientWidth+1]:null})};
     await t(lang+': the list of connections says when Garmin last sent something, or since when it is silent',async()=>{
       const C=at=>({available:true,connected:{since:1,device:null,lastPush:Date.parse(at)},full:false,waitlist:null});

@@ -42,9 +42,9 @@ const SETTINGS_SW='#view .swrow[onclick^="consentAiImportS"]', ACCESS_SW='#view 
 async function run(){
   const W=await H.boot({net:async()=>{throw new Error('network unavailable in tests')},env:{AI_IMPORT_KEY:'sk-test',AI_PROVIDERS:'claude'}});
   const a=W.user('anna','Anna');
-  const p=await boot({lang:'en',seed:'lifter',state:SIGNIN(a)});
+  const calls=[];
+  const p=await boot({wire:pg=>wire(pg,W,calls),lang:'en',seed:'lifter',state:SIGNIN(a)});
   if(!p)return null;
-  const calls=[]; await wire(p.page,W,calls);
   const ev=s=>p.page.evaluate(s);
   const srv=()=>{const r=W.DB.db.prepare("SELECT granted FROM consents WHERE user_id=? AND kind='ai.import'").get(a.id);return r?!!r.granted:null};
   const reopen=async()=>{await p.page.reload({waitUntil:'load'});await p.page.waitForTimeout(700);await ev('aiFeatSync()')};

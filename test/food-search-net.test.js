@@ -20,14 +20,13 @@ async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail+
 function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' expected '+JSON.stringify(b)+', got '+JSON.stringify(a))}
 
 (async()=>{
-  let P;
-  try{P=await boot({lang:'en',seed:'lifter'})}catch(e){console.log('boot failed: '+e.message);P=null}
+  let P, asked=0, answer=r=>r.abort();      // answer: what the shop database says now, set by serve()
+  try{P=await boot({lang:'en',seed:'lifter',wire:pg=>pg.route(/openfoodfacts/,r=>{asked++;answer(r)})})}catch(e){console.log('boot failed: '+e.message);P=null}
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
   const pg=P.page, v=e=>P.value(e);
   const S={};   // strings as the app has them, read once, compared below
   Object.assign(S,await pg.evaluate(()=>({off:t('food.searchOffline'),down:t('food.searchDown')})));
-  let asked=0;
-  async function serve(fn){await pg.unroute(/openfoodfacts/).catch(()=>{});asked=0;await pg.route(/openfoodfacts/,r=>{asked++;fn(r)})}
+  async function serve(fn){asked=0;answer=fn}
   /* Type a query the way a person does and wait for the status line. */
   async function search(q,ms){
     await pg.evaluate(()=>{NAV=[];setTab('food');openSearch('food')});await pg.waitForTimeout(200);

@@ -132,15 +132,17 @@ await t('coverage does not fall: at least '+FLOOR+' of '+CAT.length,()=>{
 /* ---------- part 2: the card in the running app ---------- */
 const {boot}=require('./probe.js');
 for(const lang of ['en','uk']){
-  const P=await boot({lang,seed:'none',page:{hasTouch:true,isMobile:true,deviceScaleFactor:3}});
+  const wire=async pg=>{
+    /* the network outside the test server is not the point here: answer every
+       YouTube request with an empty page, so the frame "loads" the same everywhere */
+    await pg.route(/youtube-nocookie\.com/,r=>r.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>player</title>'}));
+    /* the poster shown while the player loads: a real 1x1 JPEG is not needed, an empty 404 is what YouTube answers for a missing thumbnail */
+    await pg.route(/i\.ytimg\.com/,r=>r.fulfill({status:404,body:''}));
+  };
+  const P=await boot({lang,seed:'none',page:{hasTouch:true,isMobile:true,deviceScaleFactor:3},wire});
   if(!P){console.log('FAIL playwright is not installed');fail++;break}
   const yt=[];
   P.page.on('request',r=>{const u=r.url();if(/youtube|ytimg|googlevideo|doubleclick|google\./i.test(u))yt.push(u)});
-  /* the network outside the test server is not the point here: answer every
-     YouTube request with an empty page, so the frame "loads" the same everywhere */
-  await P.page.route(/youtube-nocookie\.com/,r=>r.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>player</title>'}));
-  /* the poster shown while the player loads: a real 1x1 JPEG is not needed, an empty 404 is what YouTube answers for a missing thumbnail */
-  await P.page.route(/i\.ytimg\.com/,r=>r.fulfill({status:404,body:''}));
 
   await t(lang+': opening the card asks YouTube for nothing and shows our own box, no iframe',async()=>{
     await P.screen("go('ex',{id:'s_bench_press'});exTabSet('tech')",'.exvid');
