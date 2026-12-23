@@ -12,6 +12,10 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 - Stale watch data (F5): `recoveryRead().stale`; the card names the date and gives no verdict.
 - Patterns (`domain/recovery.js`) on keys (`data/strings/rcv.js`), load from `loadDays` (gym + cardio, F7),
   today's partial steps/stress left out (F13), minimum differences named in `RCV_MIN` (S41).
+- `domain/endur-records.js`: `pwrCurve(from,to)`, `pwrCompare(a,b)`, `pwrNew(id)`. Measured bests only, e-bikes left out, nothing
+  stored. No screen reads it: the look waits for a mockup and Ivan's yes (bike.md, build order 10).
+- `docs/garmin-application.md` brought up to date (tiers of autumn 2026, §10.1 fees, §15.11 AI, a question to send);
+  `docs/partner-applications.md` is new: Wahoo, Polar, Hammerhead. Only Ivan can send them.
 - Activity cards: triathlon on keys with plurals and swim in metres (F10), steps = last 7 finished days
   (F15), empty week is one line (U25), speed vs pace, none for ski/snowboard (F16), durations with units (U17),
   Garmin load (i), sorted copies of the activity list (latent).
@@ -29,9 +33,3 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 - F2 untouched (needs Ivan's raw rows).
 - Garmin bands (Body Battery, stress) are from Garmin's manual pages read through search; the pages could
   not be fetched here.
-
-## 23 Dec: power curve without a screen, texts for the device services
-- `domain/endur-records.js`: `pwrCurve(from,to)`, `pwrCompare(a,b)`, `pwrNew(id)`. Measured bests only, e-bikes left out, nothing
-  stored. No screen reads it: the look waits for a mockup and Ivan's yes (bike.md, build order 10).
-- `docs/garmin-application.md` brought up to date (tiers of autumn 2026, §10.1 fees, §15.11 AI, a question to send);
-  `docs/partner-applications.md` is new: Wahoo, Polar, Hammerhead. Only Ivan can send them.
