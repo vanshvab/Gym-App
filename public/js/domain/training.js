@@ -12,17 +12,19 @@
           indirect sets as one half fits hypertrophy better than counting them
           as zero or as one, so they are shown — beside the direct count, never
           added into the landmark comparison, which would move RP's scale.
-   Warm-up sets count toward neither.                                         */
+   Warm-up sets count toward neither. A set counts by how hard it was for the
+   person (setWorth, stimulus.js; S230): 1 for a hard one, less for an easy one.
+   `raw` counts each set done as 1 — for saying "13 sets, counted as 4". */
 const IND_SET=0.5;   // @source S20 — what one set gives each assisting muscle
-function volumeOf(sessions){
+function volumeOf(sessions,raw){
   const dir={},ind={};
   sessions.forEach(s=>(s.entries||[]).forEach(en=>{
     const ex=exById(en.exId);if(!ex)return;
     if(!exCountsVolume(ex))return;   // cardio and warm-ups are not hypertrophy volume
     /* each set 1, and its mini-sets half a set each, at most 1 more (S153) */
-    const n=sum(dropFold(workSets(en),s).map(setVolume));if(!n)return;   /* an imported drop row is its set's mini-set */
-    ex.pri.forEach(k=>dir[k]=(dir[k]||0)+n);
-    (ex.sec||[]).forEach(k=>ind[k]=(ind[k]||0)+n*IND_SET);
+    const n=sum(dropFold(workSets(en),s).map(x=>raw?1+miniVol(x):setVolume(x,en.exId,s.date)));if(!n)return;   /* an imported drop row is its set's mini-set */
+    ex.pri.forEach(k=>dir[k]=volR((dir[k]||0)+n));
+    (ex.sec||[]).forEach(k=>ind[k]=volR((ind[k]||0)+n*IND_SET));
   }));
   return{dir,ind};
 }
@@ -101,13 +103,24 @@ function volZone(k,dir,ind,hip){
   if(d<mevFor(k,hip))return d>0?'slow':'low';
   return d<=L.mav?'prod':'over';
 }
-const plannedWeeklyVol=(m,w)=>plannedDirect(m,w);
+/* The plan's week in the unit the landmarks are read in: each set by how much it
+   counts (slotWorth), as volumeOf counts the ones done. plannedDirect
+   (meso.js) is the number of sets, which is what the engine moves. */
+function plannedWeeklyVol(m,w){
+  const out={};
+  m.days.forEach((d,di)=>d.slots.forEach((sl,si)=>{
+    const ex=exById(sl.exId);if(!ex||!exCountsVolume(ex))return;
+    const n=plannedSets(m,di,si,w)*slotWorth(sl);
+    ex.pri.forEach(k=>out[k]=volR((out[k]||0)+n));
+  }));
+  return out;
+}
 function plannedIndirect(m,w){
   const out={};
   m.days.forEach((d,di)=>d.slots.forEach((sl,si)=>{
     const ex=exById(sl.exId);if(!ex||!exCountsVolume(ex))return;
-    const n=plannedSets(m,di,si,w);
-    (ex.sec||[]).forEach(k=>out[k]=(out[k]||0)+n*IND_SET);
+    const n=plannedSets(m,di,si,w)*slotWorth(sl);
+    (ex.sec||[]).forEach(k=>out[k]=volR((out[k]||0)+n*IND_SET));
   }));
   return out;
 }
@@ -283,13 +296,35 @@ function exTrend(exId,lim){
    compared), from, last}. Thresholds and windows are conventions; the
    repeatability that makes one rep the step is Grgic 2020 (≈ 4 % per test). */
 const LIFT_DAYS=56, LIFT_RECENT=42, LIFT_K=3, LIFT_MIN=2*LIFT_K, LIFT_STEP=0.025, LIFT_AGREE=8;  // @source S13
+/* ---------- back after time off ----------
+   A gap of BACK.GAP days or more with no workout at all, and for BACK.DAYS after the first one back the
+   strength is still returning (Ivan, 23 Dec: «Перші тренування після 10 і більше днів паузи не рахувати як
+   перевтому, застій чи втрату сили»). The sets of those days are kept and shown like any other; they are not
+   evidence of too much volume (meso.js, learn-obs.js), of a plateau or of lost strength (below), nor of
+   fatigue (deload-signal.js). */
+const BACK={GAP:10,DAYS:14};   // @source S281
+/* The first day of each return, between two dates. Both ends included; the order of the list is not trusted. */
+function backDates(from,to){
+  const ds={}; let prev='';
+  (Array.isArray(ST.sessions)?ST.sessions:[]).forEach(s=>{
+    if(!s||!s.date||s.date>to)return;
+    if(s.date>=from)ds[s.date]=1; else if(s.date>prev)prev=s.date;
+  });
+  const out=[], ms=d=>Date.parse(d+'T00:00:00Z');
+  Object.keys(ds).sort().forEach(d=>{if(prev&&Math.round((ms(d)-ms(prev))/864e5)>=BACK.GAP)out.push(d);prev=d});
+  return out;
+}
+/* Is this day one of the first after time off? */
+function afterBreak(date){return backDates(addDays(date,-BACK.DAYS),date).length>0}
 /* The sessions liftTrend reads: those of the LIFT_DAYS to `asOf` that count as evidence (no deload week, no
+   first days back after time off, no
    recovery entry, no week 1 of a block, a rated or bare best). One function, so the Progress screen can say
    how many such sessions a movement has when the rule says "too few". */
 function liftRowsAll(exId,asOf){
-  const to=asOf||today(), since=addDays(to,-LIFT_DAYS), rows=[];
+  const to=asOf||today(), since=addDays(to,-LIFT_DAYS), rows=[], back=backDates(addDays(since,-BACK.DAYS),to);
   ST.sessions.forEach(s=>{
     if(!s||!s.date||s.date<since||s.date>to)return;
+    if(back.some(b=>b<=s.date&&addDays(b,BACK.DAYS)>=s.date))return;
     const mm=s.mesoId&&ST.mesos.find(x=>x.id===s.mesoId);
     if(mm&&(isDeload(mm,s.week)||(!mm.plain&&s.week===1)))return;
     const ens=(s.entries||[]).filter(e=>e.exId===exId&&!e.rec&&workSets(e).length); if(!ens.length)return;

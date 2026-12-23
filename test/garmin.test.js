@@ -24,7 +24,7 @@ const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js',
  'domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js','domain/meso.js','domain/session.js',
  'domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
- 'domain/activities.js','domain/fit.js','domain/garmin.js','domain/programs.js','domain/rebuild.js','domain/session-time.js','domain/coach.js','domain/swap.js','domain/weekly.js','domain/stats.js','domain/draft.js',
+ 'domain/activities.js','domain/fit.js','domain/act-merge.js','domain/garmin.js','domain/programs.js','domain/rebuild.js','domain/session-time.js','domain/coach.js','domain/swap.js','domain/weekly.js','domain/stats.js','domain/draft.js',
  'domain/import-formats.js','domain/imports.js','data/zip.js','data/import.js','data/import-ai.js','data/hevy.js','data/garmin.js'];
 
 function boot(){
@@ -127,8 +127,8 @@ const DAYS={
   load:[{calendarDate:Date.UTC(2026,7,26),dailyTrainingLoadAcute:0,dailyTrainingLoadChronic:137,dailyAcuteChronicWorkloadRatio:0.4}],
   vo2:[{calendarDate:'2026-08-26',sport:'RUNNING',vo2MaxValue:45}]
 };
-function makeExport(acts){
-  const fitZip=makeZip([{name:'u_1.fit',data:Buffer.concat([makeFit(FIT_STRENGTH),Buffer.alloc(9000)])},   // real ones are tens of KB
+function makeExport(acts,first){
+  const fitZip=makeZip([{name:'u_1.fit',data:first||Buffer.concat([makeFit(FIT_STRENGTH),Buffer.alloc(9000)])},   // real ones are tens of KB
     {name:'u_2.fit',data:Buffer.concat([makeFit({type:32,sport:0,sub:0,start:START}),Buffer.alloc(9000)])},   // monitoring: not a strength file
     {name:'u_3.fit',data:Buffer.concat([makeFit({type:4,sport:2,sub:0,start:START+500}),Buffer.alloc(9000)])}]);
   const F='DI_CONNECT/DI-Connect-Fitness/', W='DI_CONNECT/DI-Connect-Wellness/', M='DI_CONNECT/DI-Connect-Metrics/';
@@ -187,6 +187,28 @@ t('FIT: a file that is not a strength session is left after its first records',(
   is(A.fitRead(new Uint8Array(Buffer.from('not a fit file at all'))),null,'not FIT: ');
 });
 
+/* Users of other apps: a workout from a watch whose battery died is gone and nobody says why (23 Dec, the plan from
+   people's reviews, item 2). The session message with the start stands at the END of a real file, so a file cut short
+   has none. Built here in that order, then cut inside its third set: two sets are whole. */
+function makeCutFit(made){
+  const whole=makeFit({type:4,sport:10,sub:20,start:START+30,sets:FIT_STRENGTH.sets}), u32=v=>{const b=Buffer.alloc(4);b.writeUInt32LE(v);return b};
+  /* file_id again, with time_created; then sport; the session (its definition and data) is left out */
+  const id=Buffer.concat([Buffer.from([0x40,0,0,0,0,2, 0,1,0, 4,4,0x86, 0,4]),u32(made?made-FIT0:0xffffffff)]);
+  const sport=Buffer.from([0x41,0,0,12,0,2, 0,1,0, 1,1,0, 1,10,20]);
+  const sets=whole.subarray(whole.indexOf(Buffer.from([0x43,0,0,225,0]))), row=29, def=6+7*3;
+  /* the readings of a real one, tens of KB nobody asks for: a message of 200 bytes, forty times */
+  const trace=Buffer.concat([Buffer.from([0x42,0,0,20,0,1, 3,200,2])].concat(Array(41).fill(Buffer.concat([Buffer.from([2]),Buffer.alloc(200)]))));
+  const body=Buffer.concat([id,sport,trace,sets.subarray(0,def+2*(row+1)+10)]), h=Buffer.from(whole.subarray(0,14));
+  h.writeUInt32LE(90000,4);                                   // the header still promises the whole file
+  return Buffer.concat([h,body]);
+}
+t('FIT: a strength file that stops short gives its whole sets and its start, and says it is cut',()=>{
+  const A=boot(), a=A.fitRead(new Uint8Array(makeCutFit(START+30)),{strengthOnly:true});
+  is([a.cut,a.start,A.fitIsStrength(a),a.sets.map(s=>s.kg)],[true,START+30,true,[60,null]],'by the time the file was made: ');
+  is(A.fitRead(new Uint8Array(makeCutFit(0)),{strengthOnly:true}).start,START+90,'with none, by its first set: ');
+  is(A.fitRead(new Uint8Array(makeFit(FIT_STRENGTH))).cut,false,'a whole file is not: ');
+});
+
 /* ---------- the archive ---------- */
 t('Garmin: units, types, and what is not training',async()=>{
   const A=boot(), p=await A.garminReadZip(await A.zipOpen(new Blob([makeExport()])));
@@ -210,6 +232,15 @@ t('Garmin: a strength session gets its sets from its FIT file, named from the su
   is(s.ex.map(e=>[e.n,e.sets,e.s]),[['Weighted back squats',2,[[10,60],[10,57.5]]],['Incline barbell bench press',1,[[8,70]]]]);
   ok(!('_start' in s)&&!('_fit' in s),'working fields are not kept');
   is([p.n.strength,p.n.sets],[1,1]);
+});
+t('Garmin: a strength file that stops short in the archive gives the sets it holds and is counted',async()=>{
+  const acts=ACTS.map(a=>a.activityId===3?Object.assign({},a,{summarizedExerciseSets:[{category:'SQUAT',subCategory:'WEIGHTED_BACK_SQUATS',sets:1,reps:10,maxWeight:60000},
+    {category:'BENCH_PRESS',subCategory:'INCLINE_BARBELL_BENCH_PRESS',sets:1,reps:8,maxWeight:70000}]}):a);
+  const A=boot(), p=await A.garminReadZip(await A.zipOpen(new Blob([makeExport(acts,makeCutFit(START+30))])));
+  const s=p.acts.find(a=>a.type==='strength');
+  is(s.ex.map(e=>[e.n,e.sets,e.s]),[['Weighted back squats',1,[[10,60]]],['Incline barbell bench press',1,undefined]],'the lost exercise keeps the summary: ');
+  is([p.n.strength,p.n.sets,p.n.cut],[1,1,1]);
+  is((await A.garminReadZip(await A.zipOpen(new Blob([makeExport()])))).n.cut,0,'a whole archive says nothing: ');
 });
 t('Garmin: one day from six files, the morning readiness, nothing from golf',async()=>{
   const A=boot(), p=await A.garminReadZip(await A.zipOpen(new Blob([makeExport()])));

@@ -9,11 +9,16 @@
    off the muscle count (downward dog, high knees, high knee skips, jumping jack, spiderman, toe touch) had fallen
    back to the push-up too; four get a glyph, the two done on the floor keep it.
 
+   Ivan, 22 Dec: «велотренажер і багато інших приколясів не намальовані, їх треба намалювати», then of the mannequin
+   pictures «давай поки що запустимо то, що є»: thirteen of them show the mannequin doing it (EX_FIG), over their glyph.
+   The glyph is still held here: it is what shows while the picture loads and when it never comes.
+
    The test reads the tile the exercise list draws (exPic(e,48,{fig:1})) and the logger's (exPic(e,40)) in the
    running app and follows its <use> to the symbol on the page.
 
      node test/exercise-icons.test.js
 */
+const fs=require('fs'), path=require('path');
 const {boot,must}=require('./probe.js');
 let pass=0,fail=0;
 async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+'\n    '+e.message)}}
@@ -37,10 +42,28 @@ const WANT={s_treadmill:'treadmill',s_stationary_bike:'bike',s_assault_bike:'bik
   s_stretching:'stretching',s_mobility:'yoga',s_walk:'walk',s_running:'run',
   s_downward_dog:'yoga',s_high_knees:'run-sprint',s_high_knee_skips:'run-sprint',s_jumping_jack:'stretching-2',
   s_battle_ropes:'ripple'};   /* a block of minutes since the stand-ins audit: two ropes in waves */
-/* no honest Tabler glyph: a plank and a lying toe touch keep the bodyweight drawing, a body on the floor */
+/* no honest Tabler glyph and no muscle: the figure itself, unlit (Ivan, 22 Dec, on a row with no known muscle:
+   «Чому там немає іконки? Чому ти не намалював туди нічого?»); it was the bodyweight drawing until then */
 const FLOOR=['s_spiderman','s_toe_touch'];
+/* the thirteen Ivan was shown, by hand from that picture: which movement, which file */
+const DIR=path.join(__dirname,'..','public/img/eq/cardio');
+const FIG={s_treadmill:'treadmill',s_stationary_bike:'bike',s_assault_bike:'airbike',s_elliptical:'elliptical',s_rowing_machine:'row',
+  s_stair_climber:'stairs',s_ski_erg:'skierg',s_jump_rope:'jumprope',s_battle_ropes:'ropes',s_swimming:'swim',s_mobility:'yoga',
+  s_walk:'walk',s_running:'run',
+  /* Ivan, 22 Dec, a session in the Feed with the flame circled among the mannequins */
+  s_warm_up:'warmup',s_cool_down:'stretch',s_stretching:'stretch'};
 
 (async function(){
+  await t('the folder holds exactly those pictures, a dark and a light one, each 192 x 192 WebP under 14 KB that says it is an AI illustration',async function(){
+    const have=fs.readdirSync(DIR).sort().join(' '), all=[].concat.apply([],[...new Set(Object.values(FIG))].map(function(k){return[k,k+'-l']})), want=all.map(function(k){return k+'.webp'}).sort().join(' ');
+    if(have!==want)throw new Error(have);
+    all.forEach(function(k){const b=fs.readFileSync(path.join(DIR,k+'.webp'));
+      if(b.toString('latin1',0,4)!=='RIFF'||b.toString('latin1',8,16)!=='WEBPVP8X')throw new Error(k+' is no extended WebP');
+      if(1+b.readUIntLE(24,3)!==192||1+b.readUIntLE(27,3)!==192)throw new Error(k+' is not 192 x 192');
+      if(/-l$/.test(k)&&!(b[20]&16))throw new Error(k+' is not see-through: the light tile would not show round it');
+      if(!b.includes('trainedAlgorithmicMedia'))throw new Error(k+' does not say it is an AI illustration');
+      if(b.length>=14336)throw new Error(k+' weighs '+b.length)});
+  });
   const p=await boot({lang:'uk',seed:'none'});
   if(!p){console.log('FAIL playwright is not installed\n0 passed, 1 failed');process.exit(1)}
   try{
@@ -75,10 +98,11 @@ const FLOOR=['s_spiderman','s_toe_touch'];
       const extra=await p.page.evaluate(function(a){return CAT.filter(function(e){return !musIconKey(e)}).map(function(e){return e.id}).filter(function(id){return !a[0][id]&&a[1].indexOf(id)<0})},[WANT,FLOOR]);
       if(extra.length)throw new Error('not checked by this test: '+extra.join(', '));
     });
-    await t('the plank spiderman and the lying toe touch keep the bodyweight drawing (no honest Tabler glyph)',async function(){
+    await t('the plank spiderman and the lying toe touch are the figure, unlit (no honest Tabler glyph)',async function(){
       const r=await p.page.evaluate(function(F){return F.map(function(id){const d=document.createElement('div');d.innerHTML=exPic(exById(id),48,{fig:1});
-        const u=d.querySelector('use');return u&&u.getAttribute('href')})},FLOOR);
-      if(r.some(function(h){return h!=='#eqs-bodyweight'}))throw new Error(JSON.stringify(r));
+        const f=d.querySelector('.exthumb.mt .bpl-t');
+        return!!f&&!d.querySelector('use[href^="#eqs-"]')&&!d.querySelector('[fill="var(--pick)"]')&&!/,/.test(f.style.backgroundImage||'')})},FLOOR);
+      if(r.some(function(h){return!h}))throw new Error(JSON.stringify(r));
     });
     await t('the icon sprite takes no line under the page (it lifted the SE bottom bar 22 px off its edge)',async function(){
       const r=await p.page.evaluate(function(){exIconUse('walk');const s=document.getElementById('exisprite'),b=s.getBoundingClientRect();
@@ -90,7 +114,36 @@ const FLOOR=['s_spiderman','s_toe_touch'];
         return{mt:!!d.querySelector('.exthumb.mt'),icon:!!d.querySelector('use[href^="#exi-"]')}});
       if(!r.mt||r.icon)throw new Error(JSON.stringify(r));
     });
-    must(!p.errors.length,'page errors: '+p.errors.join(' | '));
+    /* the picture the theme shows, of the two in the tile (.pic-dk, .pic-lt) */
+    const tile=function(id,bad){return p.page.evaluate(async function(a){
+      const d=document.createElement('div');d.innerHTML=exPic(exById(a[0]),48,{fig:1});
+      if(a[1])d.querySelectorAll('img').forEach(function(m){m.setAttribute('src',a[1])});
+      document.getElementById('view').prepend(d);d.scrollIntoView();
+      const seen=function(){return[...d.querySelectorAll('img')].filter(function(m){return getComputedStyle(m).display!=='none'})};
+      for(let i=0;i<150;i++){const m=seen()[0];if(!m||(m.complete&&m.naturalWidth&&d.querySelector('.in')))break;await new Promise(function(r){setTimeout(r,20)})}
+      const m=seen()[0],g=d.querySelector('i.exart'),b=m&&m.getBoundingClientRect(),r={n:seen().length,src:m&&m.getAttribute('src'),w:m&&m.naturalWidth,box:b&&[b.width,b.height],
+        ground:m&&getComputedStyle(m).backgroundColor,glyph:!!g&&g.getBoundingClientRect().width>20,again:/class="exthumb ph fg in"/.test(exPic(exById(a[0]),48,{fig:1}))};
+      d.remove();return r},[id,bad||''])};
+    await t('a picture that does not arrive leaves the glyph, not an empty tile',async function(){
+      const r=await tile('s_treadmill','/img/eq/cardio/no-such.webp');
+      if(r.src||!r.glyph||r.again)throw new Error(JSON.stringify(r));
+    });
+    for(const th of ['dark','light']){
+      await p.page.evaluate(function(h){ST.settings.theme=h;applyTheme()},th);
+      for(const id of Object.keys(FIG))
+      await t(th+': '+id+' shows the mannequin doing it, one picture filling the tile, and a redraw does not flash the glyph',async function(){
+        const r=await tile(id);
+        if(r.n!==1||r.src!=='/img/eq/cardio/'+FIG[id]+(th==='light'?'-l':'')+'.webp'||r.w!==192||r.box.join()!=='48,48'||r.glyph||!r.again)throw new Error(JSON.stringify(r));
+        /* Ivan's light grey tile, #D2D2D9: on the dark cut the figure could not be seen on a white page */
+        if(th==='light'&&r.ground!=='rgb(210, 210, 217)')throw new Error('the tile is '+r.ground);
+      });
+    }
+    await t('only those movements have such a picture',async function(){
+      const r=await p.page.evaluate(function(){return CAT.filter(function(e){return /<img/.test(exPic(e,48,{fig:1}))}).map(function(e){return e.id}).sort().join(' ')});
+      if(r!==Object.keys(FIG).sort().join(' '))throw new Error(r);
+    });
+    const errs=p.errors.filter(function(e){return !/404|Failed to load resource/.test(e)});
+    must(!errs.length,'page errors: '+errs.join(' | '));
   }finally{await p.close()}
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })();

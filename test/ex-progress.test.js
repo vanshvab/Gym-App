@@ -66,10 +66,11 @@ const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.
     const want=await a.value("(function(){"+
       "const add=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};"+
       "const td=add(today(),0),last={};ST.sessions.forEach(s=>s.entries.forEach(en=>{if(en.sets.some(x=>x.done&&!x.warm&&x.reps>0)&&(!last[en.exId]||s.date>last[en.exId]))last[en.exId]=s.date}));"+
+      "const dn=d=>Math.round(Date.parse(d+'T00:00:00Z')/864e5),all=[...new Set(ST.sessions.map(s=>dn(s.date)))].sort((x,y)=>x-y),ret=all.filter((n,i)=>i&&n-all[i-1]>=10);"+   // the first 14 days back after 10 or more off are no evidence (Ivan, 23 Dec)
       "const out={};[...document.querySelectorAll('[data-ex]')].map(r=>r.dataset.ex).forEach(id=>{"+
       "const asOf=last[id]>=add(td,-42)?td:last[id],rows=[];"+
       "ST.sessions.forEach(s=>{if(s.date<add(asOf,-56)||s.date>asOf)return;const m=s.mesoId&&ST.mesos.find(x=>x.id===s.mesoId);"+
-      "if(m&&!m.plain&&(s.week>m.weeks||s.week===1))return;"+
+      "if(m&&!m.plain&&(s.week>m.weeks||s.week===1)||ret.some(r=>dn(s.date)>=r&&dn(s.date)-r<=14))return;"+
       "let full=0,rated=false,bare=0,any=false;s.entries.filter(e=>e.exId===id&&!e.rec).forEach(e=>e.sets.forEach(x=>{if(!x.done||x.warm||x.odd||!(x.reps>0))return;any=true;"+
       "const r=x.fail?0:(typeof x.rir==='number'&&x.rir>=0?x.rir:null),L=loadOf(x,id,s.date),v=L*(1+(x.reps+(r||0))/30),bv=L*(1+x.reps/30);if(v>full){full=v;rated=r!=null}if(bv>bare)bare=bv}));"+
       "if(any&&full>0)rows.push({d:s.date,at:s.started||0,full,bare,rated})});"+

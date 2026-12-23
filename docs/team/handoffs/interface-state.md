@@ -1,5 +1,29 @@
 # Interface and state — handoff
 
+## Nothing opens without an account (22 Dec) — branch `pr/sign-in-first-1222`, committed, not shipped
+
+- Ivan, 22 Dec: «щоб ти завжди мав бути залогінений». `ui/screen-signin.js` is the one screen of a phone with no session:
+  picture, headline, email → code on the same screen, Google. `gated()` (`app.js`) decides it in `viewFor()`; `sheet()` opens
+  nothing over it, the tab bar and the workout bar are off. Only the ABSENCE of a session gates: no connection, a failing
+  server and a Wi-Fi portal's 401 page leave a signed-in person in the app.
+- Order: an invitation not answered yet → under 16 → sign-in → first run → the app. A yes to the invitation leads here, Back
+  returns to it. Signed in, the first run follows; the age, copy and AI questions come over it as after any sign-in.
+- A session the server ended keeps the state, the place and the open workout; signing in returns there. Records made without
+  an account go into the account signed into; `syncArrive` still refuses another account's data.
+- The pictures: `SIGN_PICS`, one row each (id = the file in `public/img/signin/`, headline key, `wide`, `only` a language).
+  Add a row, a string and a webp up to about 150 KB; nothing else. `signinOpen()` picks one that is not the last, at an
+  opening, a sign-out or a refused session, never while drawing. The last one and the time the code was sent live in `ST.cloud`,
+  not in `viewSet`: settings belong to the account, and writing them signed out would make its copy look unsent.
+- `data/api.js`: only a JSON 401 from our own session check ends the session. A Hevy key Hevy refuses and a wrong admin code
+  used to sign the person out.
+- Tests: `test/signin-gate.test.js`; `test/probe.js` boots signed in, `session:false` is a phone with no session, `SIGNBACK`
+  puts the seeded session back. The lints walk `signin`, `signin-wide`, `signin-code`, `signin-code-error`.
+- Left in the code with nobody to see it: the first run's `auth` step, `fsauth` / `#fskeep`, `signInTop()`, the red dot,
+  the signed-out friends card. Removing them is a ticket of its own.
+- Open: an iOS build that offers Google sign-in must also offer an equivalent login (App Store Review Guideline 4.8): one that
+  takes only name and email, lets the person hide the email and does not track for ads. Sign in with Apple is the known
+  answer; not built. Whether our email code alone passes is to be checked before submitting.
+
 ## Admin panel flow and the way to sign in (21 Dec)
 
 - Ivan, 21 Dec: «дуже заховане… пише sign in again. Я нажимаю sign in, воно пропонує sign out… Це та сама
@@ -11,7 +35,7 @@
 - A session past 12 h: the owner gets "Send code" to his own address (`/api/me` email) → `adminCode` screen → the code
   (`auth/verify`) swaps this session for a fresh one of the SAME account (another account's token is logged out unused),
   and the old session is logged out. No sign-out, no sync leave. A non-owner keeps the old answer.
-- The Admin row is also at the top of More (`adminTop`), with "open for N more h"; the Settings › Profile row stays.
+- The Admin row is at the top of More and only there (Ivan, 22 Dec), with "open for N more h" (`adminItem`, drawn by `frTop`).
 - Signed out: `signInTop()` (`ui/pulse-ui.js`) — one primary Sign in at the top of More and Settings → `authSheet()`;
   a red `--bad` dot (`.tdot`, "Not signed in") on the More tab (`signDot()` after `renderTabs()`) and the Profile row.
 - Tests: `test/admin-screens.test.js` (the regression «after signing in again the admin panel opens…», the code flow
@@ -287,6 +311,34 @@ coordinator: the eye, adding, hiding and reordering happen only inside «Ред�
 - A hand-logged `other` session (padel…) has no MET, so the day's training kcal are unknown that day (as before).
 - Apple Health Mindful minutes → `ST.mind`, and Garmin meditation/breathwork, are not imported yet.
 - FIT/GPX/TCX file import is a separate ticket.
+## Settings the iPhone way (21 Dec)
+
+Updated 21 Dec 2026 (session of the iOS Settings ticket).
+
+### State
+
+- Settings is built like the iPhone's (Ivan, 20 Dec: variant B; 21 Dec: «Тема варіант 2… от це подобається»,
+  B+ «Да, підходить тоді.»). The root has one row per section, with the value in grey. Coloured tiles are used
+  only on Training, Nutrition, and Health & cycle (the area hues). The Theme row has an «Aa» tile on the three
+  hues. Everything else is grey.
+- Sections are screens in `SET_SCREENS`: `setTrain` (› `setEff`, `setRest`), `setFood` (› `setFoodMode`),
+  `setHealth`, `setNotif` (› `setQuiet`), `setApp`, `setId`, plus a4ca's `access` / `accAi` / `accDet`. My day
+  has `dayDays` (training days ticked).
+- `setSheet()` no longer pops to the root. While Settings or a section is on top it redraws in place, so a switch
+  on Training stays on Training and callers in other zones (`wcSheet`, `setCafCardS`, consent) did not change.
+- Shared row helpers live in `ui/shell.js` after a4ca's `stTile` / `stRow` / `stGroup` / `stPage`:
+  `stSwitch`, `stCheck` (a ticked choice; `o.dis` makes a disabled button), and `stAct` (a centred action, red
+  when it ends something). Their CSS is in `index.html` after `.k-row.st-two`. Text is in
+  `data/strings/set.js`.
+- The old Privacy panel left the root (coordinator, 21 Dec): everything in it is in Access. Sign out and Delete
+  account are only on Profile (#255).
+
+### Open
+
+- The MEV/MAV/MRV in the "count warm-ups" footer has no (i). It had none before either, because a footer is
+  plain text.
+- "Export & backup" from the B mock is not on the root, because of Ivan's 11 Dec rule that Settings keeps no
+  second copy of More › Data (`test/new-design.test.js`). It is still a question for Ivan.
 
 ## The bar back to a running session, and its fold (22 Dec)
 
@@ -302,4 +354,71 @@ say the bar is on every screen (`docs/redesign/decisions.md`, Q5). It was never 
   tab shows the rest, else a set timer, else the clock; a finished rest says «Rest is over» there for 5 s (`WKB_SAY`), the sound
   and haptic are `restCue`'s as before. `body.wkfold` keeps 46 px of room instead of 58.
 - Open: mid-scroll the tab, like the bar, floats over the page; only the end of each page is kept clear of it.
+- The tab is carried by the finger (Ivan, 22 Dec: «По правій стороні або по лівій стороні тягати вверх-вниз»): it lands on the
+  nearer side edge at the height it was let go. `viewOf('bar.at')` = `l|r@share`, 0 over the tab bar, 1 under the app bar; the CSS
+  (`.wkbar.fold`, `--wkup`, `--wktop`) turns the share into a place, so there is no JS on rotation. A quick flick inward (< 300 ms)
+  opens it; the open bar thrown at an edge folds to that edge. Tab and bar are one object (`wkbMorph`): the tab is the bar pushed
+  off the edge at 46/58, transform and opacity only, 380 ms on one spring curve (`wkbCurve`), interruptible (`test/bar-motion.test.js`). The open bar itself does not move up or down: it is as wide as the
+  page and a vertical drag on it is the page's scroll. Not checked on a real iPhone: the system's swipe back from the left edge.
 - Tests: `test/return-bar.test.js`; the fold's row in `test/state-persists.test.js`; `nd-runbar*` in `test/sweep.js`.
+
+## OVERHUMAN Pro, the client (22 Dec)
+- `core/pro.js` holds the last answer of `GET billing/me` in memory (never in ST), `proView()` turns it into the state of the screen;
+  `ui/screen-pro.js` is the route `pro`, the "Plan" row on More and `proMark(feat)`, the PRO row at the AI places; texts in
+  `data/strings/pro.js`, one sentence per key. `test/pro-seed.js` = the server's answers, one per state, shared by the lint walks.
+- The Pro row stands only while the server says `enforced`, there is no Pro and AI is on; the app's own answer is never touched.
+- "Payment received" is said only after `billing/me` answers `source:'paid'`; the address `/?pro=done` only starts the asking.
+- Fields the screen reads beyond the first contract: `withdrawUntil` (the last moment to withdraw, null = over).
+- What the free plan holds (Ivan, 22 Dec) comes from one map, `proFeatures` in `worker/billing.js`: `coach`, `coachSeats`, `programmes` (5),
+  `statsMonths` (3). The page reads a number through `proLimit(k)`: null while nothing is enforced, with Pro, or not known.
+  Programs: `planRoom()` (`domain/plan-list.js`), asked by `proDoor()` where a new one is begun; finished and archived ones take no place,
+  a program from a file is never asked about, nothing is asked during a workout, whatever is over the limit stays and works.
+  Statistics: `statsSince()` / `statsOpen(days)` (`domain/stats.js`), asked by the Statistics screen, the trend, the zones by year and
+  the weeks stepped back; the stored choice of a period is kept; recaps, export and import never ask. `test/pro-limits.test.js`.
+- Coach accounts have no screen yet: `features.coach` waits for them. The athlete never pays.
+- Withdrawing is two calls: the first answers what it would be, the second carries `confirm`. Both send the language.
+- The look (Ivan, 22 Dec: «треба всюди покращити візуал, бо поки погано»): the violet weight plate is the sign of Pro. One large
+  picture for each state (`proHero`, `data-pic`: have, mine, fail, rack, steps, pair), pictures in `public/img/pro/`, rows in LICENSES.md.
+  The tiles of `proTiles()` are a sideways strip, listed in `HSCROLL`.
+- Connections (22 Dec: «обмежувати кількість інтеграцій не для про тарифу»): free holds 2 connected services at once, counted by the name
+  of the service (`mcpServices`, `worker/mcp.js`); a third gets 402 `claude.plan` and the request is not spent. Garmin never counts.
+  What is connected stays. The export has no gate in any state (`test/pro-limits.test.js`).
+- The owner's list (22 Dec: «Я буду бачити весь список, що входить в Pro… я виключу звідти»): `PRO_ITEMS` in `worker/billing.js` is the one map.
+  Admin › What Pro contains (`adminPro`) switches an item; tables `pro_switch` and its journal `pro_switch_log`; a missing row means Pro.
+  Off = free for everybody: the AI gate, the limits, `billing/me` and the tiles (`proAdds(k)`, `core/pro.js`) read the same answer.
+  A new Pro feature is a line in `PRO_ITEMS`, its words `admin.it*` and, if it has one, its tile. Never list what is not built.
+- The split without payments (Ivan, 23 Dec: «Уже розподілення повинно бути»): `PRO_SPLIT` in `wrangler.toml`: `"1"` keeps the free plan's
+  limits from `PRO_LAUNCH` on while nothing can be bought; shipped `"0"`: limits start with the shop, nobody loses the AI with no way to buy. `billing/me` says `shop:false`, `proView()` says `soon`: no price, no button,
+  no question about age. `PRO_LAUNCH` must be the day it goes live: accounts made before it have 3 months, later ones 14 days.
+  The first 30 accounts are the testers (Ivan, 23 Dec): a year free, the owner's not counted; `BILL.testerSeats` / `testerMonths`, source `tester`,
+  own place in `billing/me` as `seat:{n,of}`. Shown on More as a card (`proTesterCard()`), only while that year runs.
+  The owner has Pro for good. Prices: `BILL.prices`, 89 kr a month, 649 kr a year.
+  `PRO_LATER` names items that are not finished: free for everybody, in no list and in no tile.
+- The small label is `uiPro()` (`ui/kit.js`), the one mark of Pro: a button of 44 px that always opens the Pro page (`proTap()`);
+  `{in:true}` is the same shape inside a row that is itself the button. It stands beside the own name on Profile while there is Pro.
+  Beside other people's names it is not built: the server does not say it per row.
+- The page asks for the plan whenever it is drawn without an answer (`proNeed()`): after a sign-in onto it nothing else asked.
+- Ivan's picks (23 Dec): the payment that failed (`proFail`: days left, what happened, what to do) and the payment that arrived (`proPaid`:
+  the finish line, a tick, the slip; the reaction plays once, `PROUI.glad`). The order (`viewProOrder`, screen `proorder`) = variant 2
+  with what the year saves, counted from the two prices (`proSaving`); it opens only while `canBuy`.
+  The stay-with-Pro screen waits for his next round. The receipt is said to come by email (the seller's own docs), never to which address.
+- `public/privacy.html` names Stripe and says that nothing can be bought yet: change that sentence the day the shop opens.
+- Before the shop opens (listed 23 Dec, none of it built):
+  - the deletion screen names a running subscription and its refund rule; an account with a paid subscription is asked about it, not deleted silently;
+  - terms, version 2, with the withdrawal form;
+  - the privacy page: how long payment rows are kept;
+  - `PRO_YEARLY`, the seller's address and phone (`SELLER_ADDRESS`, `SELLER_PHONE`).
+- Open: `/terms.html` needs the withdrawal form. Norwegian texts are not built. Not tried with the real Stripe or on a real iPhone.
+
+## Four repeats gone (23 Dec)
+
+Ivan, 23 Dec: «нічого зайвого бути не має. Дублікатів також», the cycle «Лише в слайдері», «Все інше публікуй».
+
+- Analytics › Gym: the «12 weeks» card (`meChart`) is gone; Trend has its figures. All activities is the log alone: Recovery is on
+  Health, This week and Triathlon on Analytics › Overall.
+- `strategy` stays a route on the stack but draws Food's Strategy mode with Back (`TAB_PAGES`, ui/tabs.js); it writes no view choice.
+- Health's one way to the cycle is the tile in Today; `cycleRow()` / `cycleCard()` are gone. The tile is not in `CARD_TILES`, so
+  «Edit screen» cannot hide it. The date range of the next period does not fit its line (118 px): it is on the Cycle screen.
+- Tests: `test/dup-*.test.js`. Block fixtures of `cycleCard` and `meChart` went with the blocks.
+- Waiting for Ivan, only on the old branch `pr/no-duplicates-1223`: the measuring day (d43034d95), Sport with no plan (fda87ba6e),
+  the Body links (3b0737b06).

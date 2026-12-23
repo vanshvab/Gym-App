@@ -30,6 +30,19 @@ const STATS_MAX_MUS=4;
 
 const statsPerOk=p=>STATS_PER.indexOf(p)>=0;
 
+/* How far back the statistics may be looked at, as the first day shown, or null: all of it. The free plan sees the last
+   3 months (core/pro.js proLimit; Ivan, 22 Dec: «до 3 місяців в тебе може бути, статистика без нього. Але річні і
+   місячні зводки повинні бути»). A limit of the view alone: recaps, the weekly report, export and import never ask it. */
+function statsSince(){
+  const n=proLimit('statsMonths');
+  return n==null?null:addDays(today(),-31*n);   // a month at its longest, so three months are never a day short
+}
+/* Whether a view that begins `days` days ago (counted with today) is open; days null = from the first session. */
+function statsOpen(days){
+  const s=statsSince();
+  return s==null||(days!=null&&addDays(today(),-(days-1))>=s);
+}
+
 /* The period ending on asOf (today by default), and the same length before
    it. "All time" starts at the first session and has nothing before it. */
 function statsRange(per,asOf){
@@ -180,6 +193,9 @@ function statsSeriesNote(s){
   const mean=Math.round(sum(done.map(b=>b.val[k]))/4*10)/10;
   const h=holdSets(ST.mesos.find(x=>x.active),k);   // held while the priority muscles grow: not "add sets"
   if(h!=null&&mean>=h&&mean<L.mev)return{k:'prio.advHeld',p:{}};
+  /* under MEV because the sets were easy (S230): harder ones, not more, as the volume card says */
+  const all=mean<L.mev?Math.round(sum(done.map(b=>volumeOf(statsSessions(b.from,b.to),true).dir[k]||0))/4*10)/10:0;
+  if(all-mean>=1)return{k:'stats.noteEasy',p:{v:mean,all:all,mev:L.mev}};
   const key=mean<L.mev?'stats.noteUnder':(mean>L.mrv?'stats.noteOver':'stats.noteIn');
   return{k:key,p:{v:mean,mev:L.mev,mrv:L.mrv}};
 }

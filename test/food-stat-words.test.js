@@ -101,15 +101,18 @@ const text=html=>"(function(){var d=document.createElement('div');d.innerHTML="+
   let p=await boot({lang:'en',seed:'lifter',clock:'2026-12-15T12:00:00',state:MONTH});
   if(!p){console.log('SKIP: playwright is not installed here');console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0)}
   const m={win:await p.value('usableWindow()'),
-    sheet:await p.value("(function(){CK=checkIn();checkInDraw();var s=document.querySelector('#scrim').textContent;closeSheet();return s})()"),
+    sheet:await p.value("(function(){NAV=[];weekAnOpen();var s=document.querySelector('.k-screen').textContent;navBack();return s})()"),
     an:await p.value(text('insights(checkIn())')),
     bar:await p.value("(function(){var d=document.createElement('div');d.innerHTML=insights(checkIn());var b=d.querySelectorAll('.mfill');return b[b.length-1].style.background})()"),
     bal:await p.value('energyBalance()'),
     spark:await p.value("(function(){var d=document.createElement('div');d.innerHTML=insights(checkIn());return d.querySelector('polyline').getAttribute('points').trim().split(/\\s+/).length})()"),
-    due:await p.value("(function(){NAV=[];TAB='food';render();var b=document.querySelector('button[onclick=\"checkInSheet()\"]');return b?b.textContent:null})()"),
+    due:await p.value("(function(){NAV=[];TAB='food';render();var b=document.querySelector('button[onclick=\"weekAnOpen()\"]');return b?b.textContent:null})()"),
+    offer:await p.value('[ST.food.goals.kcal,checkIn().kcal]'),
     phase:await p.value(text('phaseCard(null)')),
     pgms:await p.value("(function(){var d=document.createElement('div');d.innerHTML=stratProgram();return [].map.call(d.querySelectorAll('.pgms'),function(x){return x.textContent})})()")};
   await p.value("(function(){setManualTargets({kcal:2310,p:217,c:246,f:51});return 1})()");
+  /* hand-set targets: nothing to accept, so the card says what it was measured from */
+  m.dueHand=await p.value("(function(){NAV=[];TAB='food';render();var b=document.querySelector('button[onclick=\"weekAnOpen()\"]');return b?b.textContent:null})()");
   m.phaseHand=await p.value(text('phaseCard(null)'));
   await p.close();
 
@@ -121,9 +124,11 @@ const text=html=>"(function(){var d=document.createElement('div');d.innerHTML="+
     ok(/Expenditure ?last 28 days · ±/.test(m.an),m.an);
     ok(/Energy balance ?last 28 days/.test(m.an),m.an);
   });
-  T('N3: the check-in card on the diary says the targets come from 28 days of expenditure',()=>{
+  T('N3: the analysis card on the diary names the new targets, and with hand-set ones the 28 days it measured',()=>{
     ok(m.due,'precondition: the check-in is due and its card is drawn');
-    ok(/from 28 days of expenditure/.test(m.due)&&!/14 days/.test(m.due),m.due);
+    const n=x=>x.toLocaleString('en-US').replace(/,/g,'[^0-9]?');
+    ok(new RegExp('New targets are ready.*'+n(m.offer[0])+' → '+n(m.offer[1])+' kcal a day').test(m.due)&&!/14 days/.test(m.due),m.due+' '+m.offer);
+    ok(/from 28 days of expenditure/.test(m.dueHand)&&!/New targets|14 days/.test(m.dueHand),m.dueHand);
   });
   T('N3: the Expenditure chart draws the 28 days its label names, one point per day of food',()=>{
     /* 28 logged days in the 28-day window → 28 points (it drew the last 14) */

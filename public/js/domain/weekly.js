@@ -88,17 +88,17 @@ function weeklyFacts(from){
   f.food=weeklyFood(from,to);
   f.foodLog=weeklyFoodLog(from,to);
   f.volume=weeklyVolume(sess,m);
+  f.easy=weeklyEasy(sess,f.volume);
   /* The same sets as f.volume, kept as a weekly figure per muscle with the
      indirect half-sets beside them, for the distribution radar (ui/radar.js
      and domain/distribution.js). One week, so `weeks` is 1. */
   f.dist=distSets(sess,1);
   f.lifts=weeklyLifts(from,to);
   f.recovery=weeklyRecovery(from,to);
-  /* Readings that came through Garmin's Starter connection (ui/screen-garmin.js
-     marks them via:'garmin_starter') stay out of what the AI is shown: Garmin's
-     Developer Program Agreement asks for a separate AI consent (§15.10), which
-     the app does not take, so the rules use them and the AI does not. */
-  f.recGarmin=weeklyGarminApi(from,to);
+  /* Readings that came from Garmin's API, either way in (ui/screen-garmin.js marks
+     them via:'garmin_starter' or 'garmin_personal'), stay out of what the AI is
+     shown: the rules use them and the AI does not, as privacy.html says. */
+  f.recGarmin=weeklyGarminApi(addDays(from,-30),to);   // the week and the 30 days its usual is taken from (weeklyRecovery)
   f.photos=weeklyPhotos(from,to);
   return f;
 }
@@ -187,6 +187,12 @@ function weeklyVolume(sess,m){
 }
 /* The fewest sets the muscle is asked for: its MEV, or its maintenance while it is held. */
 const weeklyNeed=x=>x.hold==null?x.mev:x.hold;
+/* The muscles under MEV (a held one: under its maintenance) because their sets were easy: a set or more was taken
+   off the count (S230). What they lack is harder sets, not more of the same. */
+function weeklyEasy(sess,volume){
+  const all=volumeOf(sess,true).dir;
+  return volume.filter(x=>x.v<weeklyNeed(x)&&(all[x.m]||0)-x.v>=1).map(x=>x.m);
+}
 /* A lift's verdict is liftTrend's. A row without one (an older stored
    report) has only its two numbers: the step alone, no agreement check. */
 function weeklyLiftState(x){
@@ -274,9 +280,11 @@ function weeklyDecisions(f){
      because the plan is thin: adding sets would answer the wrong question
      (audit U10: "+2 sets" for 8 muscles after a week with nothing logged). */
   if(w&&f.volume&&f.sessions&&f.sessions.done>0){
+    /* Easy sets first get harder (weeklyEasy): no sets are proposed there. */
+    const easy=f.easy||[];
     const before=plannedDirect(m,w);
     [['setsDown',f.volume.filter(x=>x.v>x.mrv),x=>x.v-x.mrv],
-     ['setsUp',f.volume.filter(x=>x.v<weeklyNeed(x)),x=>Math.min(weeklyNeed(x)-x.v,2)]].forEach(([kind,list,gap])=>{
+     ['setsUp',f.volume.filter(x=>x.v<weeklyNeed(x)&&easy.indexOf(x.m)<0),x=>Math.min(weeklyNeed(x)-x.v,2)]].forEach(([kind,list,gap])=>{
       const want=list.filter(x=>weeklySlotsOf(m,x.m).length).sort((a,b)=>gap(b)-gap(a)||a.m.localeCompare(b.m))
         .map(x=>({m:x.m,n:Math.max(1,gap(x))}));
       if(!want.length)return;
@@ -361,7 +369,9 @@ function weeklySummary(f,decs){
 
   /* What a decision below already does in one tap is not repeated here. */
   if(over.length&&!has('setsDown'))focus.push({k:'weekly.focusOver',mus:ms(over)});
-  if(under.length&&!has('setsUp'))focus.push({k:'weekly.focusUnder',mus:ms(under)});
+  const easy=(f.easy||[]).filter(k=>under.some(x=>x.m===k)), few=under.filter(x=>easy.indexOf(x.m)<0);
+  if(easy.length)focus.push({k:'weekly.focusHarder',mus:easy});
+  if(few.length&&!has('setsUp'))focus.push({k:'weekly.focusUnder',mus:ms(few)});
   if(S.plan&&S.done<S.plan)focus.push({k:'weekly.focusPlan',p:{n:S.plan}});
   if(lowS)focus.push({k:'weekly.focusSleep'});
   if(lowP)focus.push({k:'weekly.focusProtein',p:{goal:f.food.goalP}});
@@ -371,7 +381,7 @@ function weeklySummary(f,decs){
 
 function weeklyGarminApi(from,to){
   const daily=ST.daily&&typeof ST.daily==='object'?ST.daily:{};
-  return Object.keys(daily).some(d=>d>=from&&d<=to&&daily[d]&&(daily[d].via==='garmin_starter'||Array.isArray(daily[d].gk)));
+  return Object.keys(daily).some(d=>d>=from&&d<=to&&daily[d]&&(daily[d].via==='garmin_starter'||daily[d].via==='garmin_personal'||Array.isArray(daily[d].gk)));
 }
 /* What the AI is shown: the facts and the decisions, catalogue ids and
    numbers only. No photo leaves the device — only how many there were. */

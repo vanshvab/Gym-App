@@ -1,6 +1,6 @@
-/* OVERHUMAN — the Food card "Fill the rest of the day" (domain/day-fill.js)
-   Ivan, 21 Dec 2026, of picture v3: «Погоджую, подобається». On «Їжа →
-   Щоденник» under the day's buttons:
+/* OVERHUMAN — the block "Fill the rest of the day" (domain/day-fill.js)
+   Ivan, 21 Dec 2026, of picture v3: «Погоджую, подобається»; inside Add food,
+   folded, since 22 Dec:
      · each row: the grams are a button that opens the app's wheel in place
        (5 g steps, 10–1000 g; a pair has two), with a live line of what else
        moves and "Done";
@@ -105,28 +105,65 @@ function dfillTotHtml(plan){
       (plan.ok?'<span class="dfok">'+icon('check',14)+esc(t('food.fillOk'))+'</span>':'')+'</div>'+
     (plan.ok||!plan.rows.length?'':'<p class="dfnote">'+esc(t('food.fillOffBand'))+'</p>');
 }
+/* Why no set fits, in one line; with several meals ahead it names the one that falls short and by how much. */
+function dfillWhy(plan){
+  if(plan.why==='skip')return t('food.fillWhySkip');
+  if(plan.why==='one')return t('food.fillWhyOne');
+  const g=plan.gap, m=g&&(foodMeals(today())||[]).find(function(x){return x.id===g.slot});
+  if(!m||g.has>=g.of)return t('food.fillWhyProtein');
+  return t(g.by==='p'?'food.fillWhyMealP':'food.fillWhyMealK',{meal:mealName(m),has:dfillN(g.has),of:dfillN(g.of)});
+}
 /* The card can be turned off (Ivan, 21 Dec: «ця штука повинна бути опційною… може відключити її, і
    відповідно їй треба показати, де її потім знову включити»): key 'fill' of the screen cards
    (ui/card-edit.js) — its eye in Food's edit mode, «Hide this card» in its (i). */
+/* Where the block stands (Ivan, 22 Dec: «не виносити його окремо на food, а щоб воно було всередині, коли ти
+   натискаєш add food»; of the pictures, variant B: «Давай бі»): in Add food between Favourites and My dishes,
+   folded to one line until it is opened, from five hours before the day's last meal (dfillLate). */
+/* On the Food tab only while its screen is edited: one line with the eye, the way back to a hidden block. */
 function dfillCard(d){
-  if(d!==today())return'';
-  if(!cardOn('fill')&&!cedOn('food'))return'';
-  const plan=dfillPlan(d); if(!plan)return'';
-  let h='<div class="card dfcard" id="dfcard"><div class="dfhead"><h3>'+esc(t('food.fillTitle'))+'</h3>'+
-    '<button type="button" class="dfib" aria-label="'+esc(t('food.fillHow'))+'" onclick="dfillInfo()">'+uiInfoGlyph()+'</button></div>';
-  if(plan.state==='off')h+='<p class="dfwhy">'+esc(t(plan.why==='skip'?'food.fillWhySkip':plan.why==='one'?'food.fillWhyOne':'food.fillWhyProtein'))+'</p>';
+  if(d!==today()||!cedOn('food'))return'';
+  return cardBlock('fill','<div class="card dfx" id="dfcard"><div class="dfxhead"><span class="dfxt"><b>'+esc(t('food.fillTitle'))+'</b></span></div></div>',{tab:'food'});
+}
+function dfillOpened(){return viewOf('fill.open','0')==='1'}
+function dfillFold(){viewSet('fill.open',dfillOpened()?'0':'1');DFILL_OPEN=null;DFILL_PEND=null;haptic('light');render()}
+/* The block in Add food, or nothing: hidden, a dish being built, another day, too early, or no plan. */
+function dfillBox(){
+  if(rcPicking()||rcpPicking()||foodDay()!==today()||!cardOn('fill')||!dfillLate(today(),minsNow()))return'';
+  const plan=dfillPlan(today()); if(!plan)return'';
+  const open=dfillOpened();
+  return'<div class="card dfx'+(open?' open':'')+'" id="dfcard">'+
+    '<button type="button" class="dfxhead" aria-expanded="'+open+'" onclick="dfillFold()"><span class="dfxt"><b>'+esc(t('food.fillTitle'))+'</b>'+
+      '<span class="dfxl">'+esc(t('food.fillLeft',{kcal:dfillN(plan.L.kcal),p:dfillN(plan.L.p)}))+'</span></span>'+icon(open?'up':'down',18)+'</button>'+
+    (open?dfillBody(plan):'')+'</div>';
+}
+/* The day as two bars: what is eaten, what this set adds, up to the day's target. */
+function dfillBars(plan){
+  const g=dayTargets(today()), T=plan.tot, L=plan.L;
+  const bar=function(name,goal,left,add,txt){
+    const pc=x=>Math.max(0,Math.min(100,x/Math.max(goal,1)*100)), ate=pc(goal-left);
+    return'<div class="dfb"><div class="dfbt"><span>'+esc(name)+'</span><span>'+esc(txt)+'</span></div>'+
+      '<div class="dfbar"><i style="width:'+ate.toFixed(1)+'%"></i><i class="s" style="width:'+Math.min(100-ate,pc(add)).toFixed(1)+'%"></i></div></div>'};
+  return'<div class="dfbars">'+bar(t('food.fillBarK'),g.kcal,L.kcal,T.kcal,t('food.fillBarLeft',{n:dfillN(L.kcal)}))+
+    bar(t('food.fillBarP'),+g.p||0,L.p,T.p,t('food.fillBarLeftP',{n:dfillN(L.p)}))+
+    '<div class="dfleg"><span><i></i>'+esc(t('food.fillLegAte'))+'</span><span><i class="s"></i>'+esc(t('food.fillLegSet'))+'</span>'+
+      '<button type="button" class="dfib" aria-label="'+esc(t('food.fillHow'))+'" onclick="dfillInfo()">'+uiInfoGlyph()+'</button></div></div>';
+}
+function dfillBody(plan){
+  let h=dfillBars(plan);
+  if(plan.state==='off')h+='<p class="dfwhy">'+esc(dfillWhy(plan))+'</p>';
   (plan.slots||[]).forEach(function(s){
     const rows=plan.rows.filter(function(r){return r.slot===s.id}); if(!rows.length)return;
-    h+='<div class="dfmeal">'+esc(dfillSlotName(plan.slots,s.id))+'</div>'+
-      rows.map(function(r,i){return dfillRowHtml(r,plan,i,i===rows.length-1)}).join('');
+    const x=dfillTot(rows);
+    h+='<div class="dfgrp"><div class="dfgh"><b>'+esc(dfillSlotName(plan.slots,s.id))+'</b><span>'+esc(t('food.fillSub',{p:dfillN(x.p),kcal:dfillN(x.kcal)}))+'</span></div>'+
+      rows.map(function(r,i){return dfillRowHtml(r,plan,i,i===rows.length-1)}).join('')+'</div>';
   });
-  if(plan.rows.length)h+=dfillTotHtml(plan)+
-    '<div class="dfbtns">'+uiBtn(t(plan.state==='off'?'food.fillAddPart':'food.fillAddAll'),'dfillAddAll()','primary')+'</div>';
+  if(plan.rows.length)h+=dfillTotHtml(plan)+'<div class="dfbtns">'+uiBtn(t(plan.state==='off'?'food.fillAddPart':'food.fillAddAll'),'dfillAddAll()','primary')+'</div>';
   if(plan.state==='off'&&plan.skips)
     h+='<div class="dfskip"><span>'+esc(t('food.fillSkipped',{n:plan.skips}))+'</span>'+uiBtn(t('food.fillBringBack'),'dfillBringBack()','')+'</div>';
+  h+='<button type="button" class="dfhide" onclick="dfillHide()">'+esc(t('food.fillHide'))+'</button>';
   DFILL_SHOWMV=false;
   if(DFILL_OPEN&&typeof queueMicrotask==='function')queueMicrotask(dfillBind);
-  return cardBlock('fill',h+'</div>',{tab:'food'});
+  return h;
 }
 /* The wheel turns: the live line follows; nothing is kept until Done. */
 function dfillBind(){
@@ -214,7 +251,7 @@ function dfillInfo(){
   const q=[];
   if(L)q.push(t('food.fillInfo2',{left:dfillN(L.kcal),lp:dfillN(L.p),lo:dfillN(L.kcal*(1-DFILL_KCAL_TOL)),hi:dfillN(L.kcal*(1+DFILL_KCAL_TOL)),pmin:dfillN(L.p*DFILL_P_MIN)}));
   if(L&&plan&&plan.ok&&plan.rows&&plan.rows.length)q.push(t('food.fillInfo5',{f:dfillN(plan.tot.f),lf:dfillN(L.f)}));
-  q.push(t('food.fillInfo3'),t('food.fillInfo4'));
+  q.push(t('food.fillInfo6',{over:dfillN(DFILL_MEAL_OVER*100)}),t('food.fillInfo3'),t('food.fillInfo4'));
   const para=x=>'<p class="dfinfo">'+esc(x)+'</p>';
   sheet('<h3>'+esc(t('food.fillHow'))+'</h3>'+uiStack(p.map(para).join('')+win+q.map(para).join('')+
     (cardOn('fill')?uiBtn(t('food.fillHide'),'dfillHide()',''):'')));

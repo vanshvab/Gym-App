@@ -105,7 +105,7 @@ function oldProfile(today){                       // the profile's old rule, for
           hevyImport(csv); ST.activities=acts; save();
           const P=new DOMParser(), num=(h,sel)=>{const e=P.parseFromString(h,'text/html').querySelector(sel);return e?+e.textContent:null};
           return{today:today(),profile:num(viewMe(),'.mestats > div:nth-child(2) b.num'),
-            card:num(activityCard(),'.actstats > div:last-child b.num'),stats:activityStats(1).streak};
+            card:num(activityBlock(),'.acbstk b.num'),stats:activityStats(1).streak};
         },[CSV,ACTS]);
         ok(got.today===p.d,'ASSUMPTION BROKEN: the page clock reads '+got.today);
         ok(got.profile===p.want&&got.card===p.want&&got.stats===p.want,JSON.stringify(got)+', by hand '+p.want);

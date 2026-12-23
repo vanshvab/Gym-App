@@ -31,7 +31,8 @@
    Data from Garmin is never part of it. No route here reads a photo, an avatar
    or a message (A4): a route that does not exist cannot leak, and the Art. 15
    export withholds them by name. No route here calls an AI provider (A5).
-   Nothing here writes anything but the log (A6, read-only); the log itself is
+   Nothing here writes anything but the log (A6, read-only; giving someone Pro is
+   worker/billing.js proGrantRoute, behind this gate and in this log); the log itself is
    append-only: a repeat raises n, the 12-month sweep deletes, erasure removes
    the person and the note, nothing else touches a row.
 
@@ -65,10 +66,11 @@ export const ADMIN = {
   trendDays: 8,             // daily totals drawn on the Active tile: a week and today
   sessions: 10,             // newest sessions listed on a health read
   /* The sync-consent version whose wording tells the person the owner can open
-     their copy when they ask (legal review §2). '1' does not; the new wording
-     and its version come in their own change, after Ivan's yes. Until a consent
+     their copy when they ask (legal review §2). '1' and '2' are other wordings
+     ('2' is the cycle's own question, data/consent.js); this one and its
+     version come in their own change, after Ivan's yes. Until a consent
      at this version exists, 'request' opens nobody's data. */
-  syncConsentV: 2,
+  syncConsentV: 3,
 };
 export const HEALTH_REASONS = ['request', 'legal'];
 
@@ -595,7 +597,8 @@ async function exportOf(env, u) {
     /* the log goes in below, as the person's own view of it (no actor) */
     if (!have.has(tb) || tb === 'admin_access') continue;
     const q = exportSelect(sql);
-    if (!q) continue;
+    /* billing_closed is written at the deletion itself: about an account that still stands there is nothing in it */
+    if (!q) { tables[tb] = []; continue; }
     const st = env.DB.prepare(q);
     const rows = ((await (/\?2/.test(q) ? st.bind(u.id, u.email || '') : st.bind(u.id)).all()).results) || [];
     tables[tb] = rows.map(r => {

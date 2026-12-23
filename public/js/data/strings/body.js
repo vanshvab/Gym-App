@@ -252,6 +252,7 @@ strings('body',{
   /* the due check-in card (Health, Body): Ivan, 20 Dec — «воно зливається з фоном…
      треба його якось візуально виділити, що це саме зараз треба, сьогодні» */
   dueToday:     ['Today', 'Сьогодні'],
+  msNext:       ['Next measurements', 'Наступні заміри'],
   dueTitle:     ['Time to measure', 'Час замірів'],
   dueBadge:     ['Due today', 'Треба сьогодні'],
   dueEvery1:    ['A tape and three photos — every week', 'Сантиметр і три фото — раз на тиждень'],
@@ -333,8 +334,8 @@ strings('body',{
   rcInfoNext:   ['“Shows after N measurements” — if the waist keeps its pace, when its band would leave zero.', '«Стане видно після N замірів» — коли смуга талії вийде за нуль, якщо темп збережеться.'],
   rcInfoCheer:  ['An encouraging line only when a band backs it, such as strength above zero. Never a guess.', 'Підбадьорливе речення — лише коли його підтримує смуга, наприклад сила вище нуля. Ніколи не здогадка.'],
   rcInfoTips:   ['Less error: in the morning before eating, the same spot, the same tape, snug, breathing out normally.', 'Менша похибка: зранку до їжі, те саме місце, та сама рулетка, щільно, на звичайному видиху.'],
-  rcInfoWhy:    ['At a check-in on a cut, when weight stands: why it can. A cause is named only when your data shows it — more carbohydrate in the food log, sleep below your norm, the days before a period; otherwise it is water.',
-                 'На чек-іні на сушці, коли вага стоїть: чому так буває. Причину названо, лише коли її показують твої дані — більше вуглеводів у щоденнику, сон гірший за твою норму, дні перед місячними; інакше — вода.'],
+  rcInfoWhy:    ['In the week analysis on a cut, when weight stands: why it can. A cause is named only when your data shows it — more carbohydrate in the food log, sleep below your norm, the days before a period; otherwise it is water.',
+                 'В аналізі тижня на сушці, коли вага стоїть: чому так буває. Причину названо, лише коли її показують твої дані — більше вуглеводів у щоденнику, сон гірший за твою норму, дні перед місячними; інакше — вода.'],
   rcInfoForecast:['What two weeks of each choice would do to the weight: calories against your measured expenditure, 7,700 kcal a kilogram, with the range of that expenditure.',
                  'Що два тижні кожного вибору зроблять з вагою: калорії проти твоїх виміряних витрат, 7700 ккал на кілограм, з діапазоном цих витрат.'],
   rcInfoWait:   ['“Wait a week” keeps your targets and asks again in a week, after a new measurement.', '«Почекати тиждень» лишає цілі й питає знову за тиждень, після нового заміру.'],

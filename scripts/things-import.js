@@ -12,9 +12,13 @@
      · it is square and at least 512 px;
      · the background is transparent (the four corners are see-through), so the
        picture sits on the card's own colour in dark and in light.
-   A picture that passes is made 256 × 256 WebP in public/img/things/ (with
-   ImageMagick's `convert`, if this machine has it; without it a PNG is kept
-   as it is, after the same checks). Then data/body-things-art.js is written
+   A picture that passes is cut to the object itself (no empty border, so the
+   card can size a plane by its length and a rocket by its height) and made a
+   WebP in public/img/things/ whose longer side is 800 px at most — one object is
+   drawn up to about 950 px wide on the card, and at 512 it was soft — or less
+   where that is what brings it under 60 kB. This needs ImageMagick's
+   `convert`; without it a PNG is kept as it is, after the same checks. Then
+   data/body-things-art.js is written
    from what is in that folder — the list the card reads: an object with no
    picture is never offered. Last, it says which objects still have none.
 
@@ -22,7 +26,7 @@
    Exit 1 when a file was refused, so a bad picture is not missed.           */
 const fs=require('fs'),path=require('path'),zlib=require('zlib'),cp=require('child_process');
 const ROOT=path.join(__dirname,'..');
-const MIN=512, SIZE=256;
+const MIN=512, SIZES=[800,720,640,560,512], BYTES=60000;
 
 function arg(name,def){const i=process.argv.indexOf(name);return i>0&&process.argv[i+1]?process.argv[i+1]:def}
 /* The ids, in the card's order, read off the domain file rather than copied. */
@@ -114,9 +118,13 @@ function main(){
     if(!r.ok){console.log('REFUSED '+f+': '+r.why);bad++;continue}
     if(magick){
       const to=path.join(out,r.id+'.webp');
-      cp.execFileSync('convert',[path.join(src,f)+'[0]','-resize',SIZE+'x'+SIZE,'-quality','88','-define','webp:alpha-quality=100',to]);
+      let size=0;
+      for(size of SIZES){
+        cp.execFileSync('convert',[path.join(src,f)+'[0]','-trim','+repage','-resize',size+'x'+size+'>','-quality','80','-define','webp:method=6',to]);
+        if(fs.statSync(to).size<=BYTES)break;
+      }
       const old=path.join(out,r.id+'.png');if(fs.existsSync(old))fs.unlinkSync(old);
-      console.log('ok      '+f+' -> '+path.relative(ROOT,to)+' ('+SIZE+' px)');
+      console.log('ok      '+f+' -> '+path.relative(ROOT,to)+' ('+size+' px, '+Math.round(fs.statSync(to).size/1000)+' kB)');
     }else{
       if(path.extname(f).toLowerCase()!=='.png'){console.log('REFUSED '+f+': a WebP needs ImageMagick to be made smaller; send a PNG');bad++;continue}
       fs.copyFileSync(path.join(src,f),path.join(out,r.id+'.png'));

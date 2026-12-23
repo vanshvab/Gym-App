@@ -67,7 +67,9 @@ const LEXICAL={
   'підстав':'підстава, genitive plural (grounds)',
   'справ':'справа, genitive plural',
   'вистав':'imperative of виставити (set it)',
+  'чорнослив':'a noun: prunes (data/foods.js)',
   'трав':'«трав.», the abbreviation of травень (May) in a date',
+  'заплив':'noun: a swim',
   'відрив':'noun: the lift-off of the chest from the bench',
 };
 
@@ -78,6 +80,10 @@ const LEXICAL={
    subject. The fragment is matched in any file, which keeps it in step with
    the translation-dictionary keys that repeat the same sentence. */
 const CASES=[
+  {frag:'Прив’язати до місця',word:'прив',why:'the infinitive прив’язати, cut at its apostrophe'},
+  {frag:'Зал прив’язано до цього місця',word:'прив',why:'the impersonal прив’язано, cut at its apostrophe'},
+  {frag:'прив\'язувати локацію до залів',word:'прив',why:'a comment quoting Ivan: прив\'язувати, cut at its apostrophe'},
+  {frag:'зал обирається сам',word:'сам',why:'subject: зал'},
   {frag:'Надрив, розтягнення',word:'надрив',why:'a noun: a tear. The -ив rule cannot tell a noun from a verb'},
   {frag:'Запишу, що сказав лікар',word:'сказав',why:'subject: лікар, a third party and not the reader'},
   {frag:'мʼяз ще не відновився',word:'відновився',why:'subject: мʼяз'},
@@ -97,6 +103,7 @@ const CASES=[
   {frag:'поки рушій не виміряв',word:'виміряв',why:'subject: рушій'},
   {frag:'план не чіпав',word:'чіпав',why:'subject: план'},
   {frag:'зсув обмеженим кроком',word:'зсув',why:'a noun: a shift. The -ув rule cannot tell a noun from a verb'},
+  {frag:'{n} страв від OVERHUMAN',word:'страв',why:'a noun: dishes, the genitive plural after a number. The -ав rule cannot tell a noun from a verb'},
   {frag:'зсув уперся в стелю',word:'зсув',why:'a noun: a shift'},
   {frag:'план витрат лишився як був',word:'був',why:'subject: план'},
   {frag:'сет із цією вагою показав',word:'показав',why:'subject: сет'},

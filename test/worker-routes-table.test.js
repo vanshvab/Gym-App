@@ -83,6 +83,17 @@ function is(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Er
     is(H.log, ['body', 'refuse:large'], 'steps');
   });
 
+  await t('a raw route gets the body as the text that was sent, never parsed: its sender signed those bytes', async () => {
+    const sent = '{ "a": 1,  "a": 2 }';
+    const H = Object.assign(hooks({}), { readRaw: r => r.text() });
+    let got = null;
+    const T = [{ method: 'POST', path: 'x', auth: 'public', handler: async c => { got = c; return new Response('ok'); }, raw: true }];
+    const [, ...rest] = req('POST', 'x');
+    is((await R.dispatch(T, new Request('https://x/api/x', { method: 'POST', body: sent }), ...rest, H)).status, 200);
+    is(got.body, sent, 'the body, byte for byte');
+    is(H.log, [], 'the parsing reader ran');
+  });
+
   await t('GET reads no body; optional passes null for a stranger; a pattern hands over its match', async () => {
     const H = hooks({ me: null });
     let got = null;
@@ -115,7 +126,7 @@ function is(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Er
        nothing personal. A route added to this list is a decision, made here. */
     const want = [
       'POST auth/request', 'GET /^auth\\/([a-z]+)\\/start$/', 'GET /^auth\\/([a-z]+)\\/callback$/', 'POST auth/exchange', 'POST auth/verify',
-      'POST import/hevy', 'POST,DELETE research', 'GET research', 'GET food/usda', 'GET /^food\\/usda\\/(.+)$/', 'GET food/fix',
+      'POST import/hevy', 'POST,DELETE research', 'GET research', 'GET share/open', 'GET food/usda', 'GET /^food\\/usda\\/(.+)$/', 'GET food/fix', 'GET billing/plan',
       /* Garmin: the browser coming back from Garmin's consent page carries no
          session, and Garmin's servers push without one; the push path holds
          a secret compared in constant time (worker/garmin.js). */
@@ -123,6 +134,13 @@ function is(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Er
          the name and nickname behind a live 128-bit token the inviter chose
          to send, rate-limited per network (worker/invite.js inviteWho). */
       'GET invite/who',
+      /* Stripe has no session; its body is signed, checked over the raw bytes in
+         constant time (worker/billing.js stripeSigned). */
+      'POST billing/webhook/stripe',
+      /* Wahoo, Polar, Hammerhead (worker/links.js): the browser coming back
+         from the service, held to a cookie; and the service's notice, which
+         does nothing until its signature or token is proven. */
+      'GET /^links\\/(wahoo|polar|hammerhead)\\/callback$/', 'POST /^links\\/(wahoo|polar|hammerhead)\\/hook$/',
       'GET integrations/garmin/oauth/callback', 'POST /^integrations\\/garmin\\/webhooks\\/([A-Za-z0-9_-]{16,128})\\/([A-Za-z_]{2,40})$/',
     ].sort();
     is(TABLE.filter(r => r.auth === 'public').map(r => r.methods + ' ' + r.path).sort(), want, 'public');

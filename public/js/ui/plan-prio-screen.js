@@ -54,7 +54,7 @@ function viewPlanPrio(p){
   const num=(k,on)=>'<span class="prio-n'+(on?' on':'')+'">'+(now(k)===to(k)?'':fmtNum(now(k))+' <i aria-hidden="true">→</i> ')+'<b>'+fmtNum(to(k))+'</b></span>';
   const row=k=>{
     const on=v.indexOf(k)>=0, why=on?'':prioWhyNot(days,v,k,o.prio);
-    return uiRow({raw:true,cls:'wk-wrap'+(why&&why!=='max'?' pk-dim':''),
+    return uiRow({raw:true,cls:'wk-wrap prio-r'+(why&&why!=='max'?' pk-dim':''),
       pic:'<span class="chk" aria-hidden="true" aria-checked="'+on+'">'+(on?icon('check',16):'')+'</span>',
       label:esc(mnIn(k)),sub:why&&why!=='max'?esc(prioWhyText(why,days)):'',end:num(k,on),
       attr:'aria-pressed="'+on+'"'+(why?' aria-disabled="true"':''),onclick:"prioTap('"+id+"','"+k+"')"});

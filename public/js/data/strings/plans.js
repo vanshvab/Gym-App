@@ -80,7 +80,6 @@ strings('plans',{
   pickEmpty:    ['Every program is already in this folder.', 'Усі програми вже в цій папці.'],
   picked:       ['Added to “{name}”: {n}', 'Додано в «{name}»: {n}'],
   howDir:       ['It will go into the folder “{name}”', 'Потрапить у папку «{name}»'],
-  saveLater:    ['Save for later', 'Зберегти на потім'],
   savedLater:   ['Program saved', 'Програму збережено'],
   waitsHere:    ['It waits in My programs', 'Чекає в «Мої програми»'],
   /* where a program stands */
@@ -93,7 +92,7 @@ strings('plans',{
   folderNewTitle:    ['New folder', 'Нова папка'],
   folderEditTitle:   ['Edit folder', 'Змінити папку'],
   name:              ['Name', 'Назва'],
-  folderPlace:       ['Cut, Bulk, Home gym…', 'Сушка, Маса, Домашній зал…'],
+  folderPlace:       ['Cut, Bulk, Home gym…', 'Сушка, Масонабір, Домашній зал…'],
   lookColor:         ['Color', 'Колір'],
   lookIcon:          ['Icon', 'Іконка'],
   folderCreate:      ['Create folder', 'Створити папку'],

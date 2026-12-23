@@ -39,8 +39,8 @@ const ok=(c,what,d)=>{if(c){pass++;console.log('PASS '+what)}else{fail++;console
     await a.value("(ST.planDraft={mb:{name:'Draft',days:[]}},closeSheet&&closeSheet(),mbDiscardSheet(),1)");
     ok(await a.value("(function(){const b=document.querySelector('#scrim #mbdrop');return !!b&&b.classList.contains('danger')&&!!b.querySelector('svg')})()"),lang+' D10: Delete in the draft sheet is the danger button with the trash icon');
     await a.value("(closeSheet(),1)");
-    await a.screen("NAV=[];ST.draft=null;TAB='train'",'.hero .abbr');
-    const m=await a.value(`(function(){const b=document.querySelector('.hero .abbr'),line=b.parentElement;
+    await a.screen("NAV=[];ST.draft=null;TAB='train'",'.sechead .k-info');
+    const m=await a.value(`(function(){const b=document.querySelector('.sechead .k-info'),line=b.parentElement;
       const r=b.getBoundingClientRect(),h0=line.getBoundingClientRect().height;b.style.display='none';const h1=line.getBoundingClientRect().height;b.style.display='';
       return{w:r.width,h:r.height,dh:Math.abs(h0-h1)}})()`);
     /* Within one layout unit (1/64 px): 44 laid out at a fractional offset

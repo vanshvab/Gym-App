@@ -54,17 +54,15 @@ const PX_DELTA=40, PX_SHARE=0.002;
    html[data-area] follows TAB (tabsArea, ui/tabs.js) and sets --hi, the hue of
    a block's line, so a block drawn after More's took More's hue and the same
    block drawn first took the boot tab's (Body weight on iPhone SE, 14 Dec).
-   Body is reached from More (screen-body.js), Activities from Training's row
-   (screen-train.js), the Strategy screen from Food's phase card (screen-food.js). */
+   Body is reached from More (screen-body.js), the Strategy screen from Food's phase card (screen-food.js). */
 const AT={
   body:"TAB='me';NAV=[{screen:'body'}]",
-  acts:"TAB='train';NAV=[{screen:'acts'}]",
   strategy:"TAB='food';NAV=[{screen:'strategy'}]",
   me:"NAV=[];TAB='me'",
   /* the one design's tabs (15 Dec): Health, Sport in its Gym mode, Analytics */
   health:"NAV=[];TAB='health'",
   sport:"NAV=[];TAB='train';viewSet('sport.scope','gym')",
-  prog:"NAV=[];TAB='prog';viewSet('stats.scope','gym')",
+  all:"NAV=[];TAB='prog';viewSet('stats.scope','all')",
 };
 /* id      the block
    fn      the function that draws it (or sel: a selector, for a block with no function of its own)
@@ -78,17 +76,17 @@ const MOVED=[
   {id:'bodyPhotos',      fn:'bodyPhotos',      from:AT.body,     to:null},
   {id:'bodyRemind',      fn:'bodyRemind',      from:AT.body,     to:null},
   {id:'bdue',            sel:'.bdue',          from:AT.body,     to:null},
-  {id:'recoverySection', fn:'recoverySection', from:AT.acts,     to:null},
+  /* 23 Dec: Activities no longer repeats these three (Ivan: «Дублікатів також»); each is photographed on the one
+     screen that draws it — Recovery on Health, this week and triathlon on Analytics · Overall. */
+  {id:'recoverySection', fn:'recoverySection', from:AT.health,   to:null},
   /* 15 Dec: the classic design is gone (Ivan: «старого дизайну не повинно бути взагалі ні в кого»), and with it
-     the old places of these three. Each lives where the one design has drawn it for everyone since 14 Dec —
-     the cycle row in Health, the history strip in Sport (ia.md 3.1), the twelve-week chart in Analytics
-     without its Weight mode (R3, Ivan 10 Dec) — and was photographed again THERE, so a later change of its
-     look is caught as before. */
-  {id:'cycleCard',       fn:'cycleCard',       from:AT.health,   to:null},
+     the old place of this one. It lives where the one design has drawn it for everyone since 14 Dec, in Sport
+     (ia.md 3.1), and was photographed again THERE, so a later change of its look is caught as before. (Two more were
+     here until 23 Dec and went as repeats: the twelve-week chart, a second Trend — test/dup-gym-weeks.test.js — and
+     the cycle row, a second Cycle tile — test/dup-cycle-row.test.js.) */
   {id:'historyStrip',    fn:'historyStrip',    from:AT.sport,    to:null},
-  {id:'meChart',         fn:'meChart',         from:AT.prog,     to:null, args:[{noWeight:true}]},
-  {id:'actWeekCard',     fn:'actWeekCard',     from:AT.acts,     to:null},
-  {id:'triCard',         fn:'triCard',         from:AT.acts,     to:null},
+  {id:'actWeekCard',     fn:'actWeekCard',     from:AT.all,      to:null},
+  {id:'triCard',         fn:'triCard',         from:AT.all,      to:null},
 ];
 
 /* The state every block is drawn on. Runs in the page after the lifter is seeded. */
@@ -187,6 +185,9 @@ async function bootBlocks(){
   if(!P)return null;
   const pg=P.page;
   await pg.addScriptTag({path:path.join(__dirname,'fixture-lifter.js')});
+  /* The lifter is signed in, and this Chrome has no notifications: the reminder block would add its line about turning them on.
+     The references were taken without it; here they are on, so the block has nothing to add. */
+  await pg.evaluate(function(){Object.defineProperty(Notification,'permission',{configurable:true,get:function(){return'granted'}});ST.settings.push=true});
   const seeded=await pg.evaluate(function(){
     let x=20261207;Math.random=function(){x=(x*1103515245+12345)%2147483648;return x/2147483648};
     seedDemo();save();return ST.sessions.length});
@@ -248,8 +249,21 @@ async function main(){
           if(!fs.existsSync(fj)||!fs.existsSync(fp)){missing.push(r.id+' '+combo);continue}
           const ref=JSON.parse(fs.readFileSync(fj,'utf8'));
           const diff=compare(ref,got);
-          const px=await pg.evaluate(function(o){return window.__DIFF(o)},
-            {a:'data:image/png;base64,'+fs.readFileSync(fp).toString('base64'),b:'data:image/png;base64,'+png.toString('base64'),d:PX_DELTA});
+          const judge=function(b){return pg.evaluate(function(o){return window.__DIFF(o)},
+            {a:'data:image/png;base64,'+fs.readFileSync(fp).toString('base64'),b:'data:image/png;base64,'+b.toString('base64'),d:PX_DELTA})};
+          let px=await judge(png);
+          /* Where the page puts the block, to a fraction of a pixel, is not its look: at 2101.25 px its letters round up,
+             at 1973.63 px down, all by one pixel (22 Dec: the card above History became taller). So a picture that differs
+             is taken again with the page moved by an eighth of a pixel at a time. A change inside the
+             block differs in every one. */
+          for(const q of [1,2,3,4,5,6,7].map(function(n){return n/8})){
+            if(px.size||px.bad/px.total<=PX_SHARE)break;
+            const c=await pg.evaluate(function(a){const v=document.getElementById('view');v.style.marginTop=a.q+'px';
+              const g=window.__READ(a.r);return g&&g.clip},{q,r:{fn:r.fn||null,sel:r.sel||null,args:r.args||null}});
+            const p2=c&&await judge(await pg.screenshot({clip:c,fullPage:true}));
+            await pg.evaluate(function(){document.getElementById('view').style.marginTop=''});
+            if(p2&&!p2.size)px=p2.bad<px.bad?p2:px;
+          }
           if(px.size)diff.push('picture '+px.size);
           else if(px.bad/px.total>PX_SHARE)diff.push('picture: '+px.bad+' of '+px.total+' pixels differ');
           if(diff.length)(problems[r.id]=problems[r.id]||[]).push(combo+': '+diff.join('; '));

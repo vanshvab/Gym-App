@@ -314,6 +314,8 @@ function normalizeFood(){
   if(typeof baseRefresh==='function')baseRefresh(f);
   /* The foods of an imported diary stand in the recents (domain/food.js), for diaries imported before 22 Dec too. */
   recentImported(f);
+  /* Products put in place of a recipe's ingredients (domain/recipe-rules.js). */
+  if(typeof recipeSwapTidy==='function')recipeSwapTidy(f);
   return f;
 }
 
@@ -467,10 +469,26 @@ const cutWeeks=ph=>ph&&ph.kind==='cut'&&phaseDays(ph)!=null?Math.max(0,phaseDays
    first run already swaps a cut for a recomposition, domain/onboard-flow.js):
    a cut asked for by someone known to be 16 or 17 becomes maintenance, and the
    answer says so (`swapped`), wherever it was asked — the phase screen, the
-   wizard, a plan for a later day. */
+   wizard, a plan for a later day.
+   An unknown age is not 18 (ageAllowsNow): a NEW cut waits for the date of
+   birth, which the screens ask for first (ageCutAsk, ui/screen-age.js). A cut
+   that already runs goes on, and may be re-aimed, until the date is known. */
 function phaseKindFor(k){
   const kind=dietKind(k);
-  return kind==='cut'&&typeof ageMinorNow==='function'&&ageMinorNow()?'maintain':kind;
+  if(kind!=='cut'||typeof ageAllowsNow!=='function'||ageAllowsNow('deficit'))return kind;
+  const cur=ST.food&&ST.food.phase;
+  return !ageMinorNow()&&isRec(cur)&&cur.kind==='cut'?kind:'maintain';
+}
+/* A cut that began before the age was known, or a cut planned for later, ends
+   the moment the age says under 18: maintenance from today, targets follow.
+   Called where the date is set and where state arrives. True when it wrote;
+   the caller saves. */
+function phaseAgeCheck(){
+  if(typeof ageMinorNow!=='function'||!ageMinorNow())return false;
+  const ph=ST.food&&ST.food.phase; if(!isRec(ph))return false;
+  if(ph.kind==='cut'){startPhase({kind:'maintain'});return true}
+  if(isRec(ph.next)&&dietKind(ph.next.kind)==='cut'){ph.next=null;ph.at=stampAt();phaseNote('phaseAgeCheck: no cut under 18',ph);return true}
+  return false;
 }
 function startPhase(o){
   o=o||{};
@@ -522,7 +540,9 @@ function phaseStartRange(kind){
 }
 function planPhase(o){
   o=o||{};
-  const cur=curPhase(), asked=dietKind(o.kind||cur.kind), kind=phaseKindFor(asked), r=phaseStartRange(kind);
+  /* `resume`: the same cut after a diet break — it was running already. */
+  const cur=curPhase(), asked=dietKind(o.kind||cur.kind);
+  const kind=o.resume===true&&!(typeof ageMinorNow==='function'&&ageMinorNow())?asked:phaseKindFor(asked), r=phaseStartRange(kind);
   if(!isDay(o.start)||o.start<=today()||o.start>r.max)return null;
   const p=dietPreset(kind,kind===asked?o.preset:undefined), at=Date.now();
   cur.next={id:uid(),kind,preset:p.id,weeks:o.weeks>0?Math.round(o.weeks):null,start:o.start,at,bridge:!!o.bridge};
@@ -750,7 +770,7 @@ function checkIn(){
   /* A contradiction that was held at the last check-in stays on the screen
      through the week that follows: that week is when the log gets checked. */
   else if(cor.why==='soon'&&plan&&plan.last==='held')flags.push({k:'warn',code:'underlogSeen',t:'Вага не сходиться із записаною їжею',
-    p:'Так було на останньому чек-іні, і план витрат лишився як був. До наступного перевір, чи все зʼїдене потрапляє в щоденник: олія, перекуси, вихідні.'});
+    p:nutT('food.heldSeen')});
   if(t.stop)flags.push(stopNote(t.stop));
   /* The target in force is held to the same floor, out loud: one typed in by
      hand, or one worked out before the body-fat estimate the floor now rests
@@ -1290,7 +1310,7 @@ function dietBreak(weeks){
   const preset=curPhase().preset;
   rampStart();
   startPhase({kind:'maintain',weeks:+weeks,start:today()});
-  planPhase({kind:'cut',preset,start:addDays(today(),7*weeks),bridge:true});
+  planPhase({kind:'cut',preset,start:addDays(today(),7*weeks),bridge:true,resume:true});
   return curPhase();
 }
 /* The bridge in force: which week of how many, the next goal and its day. */
@@ -1611,8 +1631,15 @@ function weekTrainPlan(ws){
   if(k===WTP_K)return WTP_V;
   WTP_K=k; WTP_V=weekTrainPlanRaw(ws); return WTP_V;
 }
+/* The usual weekdays, one rule for this plan and for the calendar (domain/calendar.js): the ones named in My day, else the
+   n most trained, ties by WD_ORDER. */
+function weekUsualDays(n){
+  if(typeof dayState==='function'&&ST.profile&&ST.profile.day)return dayTrainDays();
+  const cnt=weekdayHabit();
+  return[0,1,2,3,4,5,6].sort((a,b)=>(cnt[b]-cnt[a])||(WD_ORDER.indexOf(a)-WD_ORDER.indexOf(b))).slice(0,n);
+}
 function weekTrainPlanRaw(ws){
-  const n=trainDaysPerWeek(), t=today(), cnt=weekdayHabit();
+  const n=trainDaysPerWeek(), t=today();
   const days=[];for(let i=0;i<7;i++)days.push(addDays(ws,i));
   const on={};
   days.forEach(function(d){
@@ -1627,8 +1654,7 @@ function weekTrainPlanRaw(ws){
      simply has fewer training days, and the shift is spread over those. */
   /* The weekdays named in My day, once the person has named them; until then
      the n most trained. */
-  const named=typeof dayState==='function'&&ST.profile&&ST.profile.day?dayTrainDays():null;
-  const usual=named||[0,1,2,3,4,5,6].sort(function(a,b){return (cnt[b]-cnt[a])||(WD_ORDER.indexOf(a)-WD_ORDER.indexOf(b))}).slice(0,n);
+  const usual=weekUsualDays(n);
   days.forEach(function(d){if(on[d]===null)on[d]=usual.indexOf(wdOf(d))>=0});
   return on;
 }
@@ -1865,7 +1891,7 @@ function nutritionCoach(){
   nutritionStatus().forEach(x=>out.push(x));
 
   if(e&&g==='bulk'&&e.intake<=e.tdee+50)
-    out.push({k:'bad',t:'Маса без профіциту',s:'їси '+e.intake+' ккал · витрачаєш '+e.tdee+' ккал',
+    out.push({k:'bad',code:'bulkFlat',t:t('food.bulkFlatT'),s:'їси '+e.intake+' ккал · витрачаєш '+e.tdee+' ккал',
       p:'Їжі зараз вистачає лише на те, щоб тримати вагу. Для набору треба їсти трохи більше, ніж витрачаєш: без цього тренування дають менше росту, ніж могли б. Додай 200–300 ккал на день.'});
 
   if(e&&g==='cut'&&sets>0){

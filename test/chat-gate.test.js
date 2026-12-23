@@ -46,9 +46,8 @@ const foot="(function(){const c=document.querySelector("+card+");if(!c)return nu
   await W.call('POST','workouts',{workouts:[{id:'wb',date:new Date().toISOString().slice(0,10),title:'Push',sets:10,payload:{exercises:[{name:'Bench Press',sets:5}]}}]},bohdan);
   const perm=()=>(W.DB.db.prepare('SELECT status FROM chat_perms WHERE asker_id=? AND owner_id=?').get(anna.id,bohdan.id)||{}).status||null;
 
-  const A=await boot({lang:'en',seed:'none',state:SIGNIN(anna)});
+  const A=await boot({wire:pg=>wire(pg,W),lang:'en',seed:'none',state:SIGNIN(anna)});
   if(!A){console.log('FAIL playwright is not installed here');process.exit(1)}
-  await wire(A.page,W);
   await A.screen(FEED,'.crewseg');
   await A.page.waitForSelector('.fcard[data-w="wb"]',{timeout:8000});
   const f0=await A.value(foot);
@@ -66,8 +65,7 @@ const foot="(function(){const c=document.querySelector("+card+");if(!c)return nu
   const f1r=await A.value(foot);
   t('after a reload it still says «Request sent»',function(){is(f1r,{acts:[],sent:'Request sent'})});
 
-  const B=await boot({lang:'uk',seed:'none',state:SIGNIN(bohdan)});
-  await wire(B.page,W);
+  const B=await boot({wire:pg=>wire(pg,W),lang:'uk',seed:'none',state:SIGNIN(bohdan)});
   await B.screen(FRIENDS,'.crewseg');
   await B.page.waitForSelector('.fa-asks',{timeout:8000});
   const asks=await B.value("[...document.querySelectorAll('.fa-asks')].map(g=>({h:g.querySelector('.k-sec').textContent,who:[...g.querySelectorAll('.cl-req')].map(r=>r.textContent)}))");

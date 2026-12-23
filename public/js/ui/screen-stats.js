@@ -24,13 +24,15 @@ const STATS_DASH=['','7 4','2 4','10 3 2 3'];
 
 function statsPref(){
   const s=ST.settings&&ST.settings.stats, o=s&&typeof s==='object'?s:{};
-  return{per:statsPerOk(o.per)?o.per:'d30',step:STATS_STEP.indexOf(o.step)>=0?o.step:'w',
+  const per=statsPerOk(o.per)?o.per:'d30';
+  /* a year chosen while it was open stays the stored choice; three months are drawn until it is open again */
+  return{per:statsOpen(STATS_DAYS[per])?per:'m3',kept:per,step:STATS_STEP.indexOf(o.step)>=0?o.step:'w',
     mus:Array.isArray(o.mus)?o.mus.filter(k=>MUS[k]).slice(0,STATS_MAX_MUS):null};
 }
 /* A choice is stored, then only the parts it changes are redrawn, with the
    tapped chip kept under the finger (uiKeep). */
 function statsPrefSet(k,v,el,parts){
-  const p=statsPref(), next={per:p.per,step:p.step,mus:p.mus||statsDefaultMus(p.per),at:stampAt()};
+  const p=statsPref(), next={per:p.kept,step:p.step,mus:p.mus||statsDefaultMus(p.per),at:stampAt()};
   next[k]=v;
   ST.settings.stats=next;
   save();
@@ -40,7 +42,7 @@ function statsRedraw(el,parts){
   const P={sum:()=>uiRedraw('stsum',statsSumHTML()),body:()=>uiRedraw('stbody',statsBodyHTML()),ser:()=>uiRedraw('stser',statsSeriesHTML(statsPref()))};
   uiKeep(el,()=>{if(!parts.every(k=>P[k]()))render()});
 }
-function statsPer(v,el){statsPrefSet('per',v,el,['sum','ser'])}
+function statsPer(v,el){if(!statsOpen(STATS_DAYS[v])){proOpen('stats');return}statsPrefSet('per',v,el,['sum','ser'])}
 function statsStep(v,el){statsPrefSet('step',v,el,['ser'])}
 function statsMus(k,el){
   const p=statsPref(), cur=(p.mus||statsDefaultMus(p.per)).slice(), i=cur.indexOf(k);
@@ -90,7 +92,7 @@ function statsHelp(key){
 function viewStats(){
   const p=statsPref();
   const body=
-    statsPeriodChips(p.per,'statsPer')+
+    statsPeriodChips(p.per,'statsPer')+proStatsMark()+
     '<div id="stsum" class="wk-flat">'+statsSumHTML()+'</div>'+
     '<div id="stbody" class="wk-flat">'+statsBodyHTML()+'</div>'+
     '<div id="stser" class="wk-flat">'+statsSeriesHTML(p)+'</div>';
@@ -134,12 +136,13 @@ function statsBodyHTML(){
       sub:STATS_UI.zero?esc(v.zero.map(k=>tr(mn(k))).join(', ')):'',cls:'wk-wrap'}));
   }
   return'<div class="k-sec">'+esc(t('stats.secBody'))+'</div>'+nav+chips+
-    '<div class="k-list st-body">'+bodyMap(v.tone,{sex:SEX()})+'</div>'+
+    '<div class="k-list st-body">'+bodyMap(v.tone,{sex:SEX(),place:'stats'})+'</div>'+
     uiList(rows)+statsTail(statsWeekNote(v),'body');
 }
 function statsWeek(dir,el){
   const cur=weekStart(today()), ws=addDays(STATS_UI.ws||cur,7*dir);
   if(ws>cur)return;
+  const since=statsSince(); if(since&&addDays(ws,6)<since){proOpen('stats');return}
   STATS_UI.ws=ws; STATS_UI.day=null;
   statsRedraw(el,['body']);
 }

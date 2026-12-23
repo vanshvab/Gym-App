@@ -407,12 +407,20 @@ function viewVs(p){
     const sum='<div class="cp-sum">'+(!V.both?'<b>'+esc(t('compete.vs.none'))+'</b>':V.ahead?'<b>'+esc(t('compete.vs.summary',{a:V.ahead,n:V.both}))+'</b>'+(V.behind?'<small>'+esc(t('compete.vs.they',{name:first,n:V.behind}))+'</small>':''):
       '<b>'+esc(t('compete.vs.summaryThey',{name:first,a:V.behind,n:V.both}))+'</b>')+'</div>';
     const cols='<div class="cp-cols"><span>'+esc(t('compete.vs.col'))+'</span><span>'+esc(t('compete.you'))+'</span><span>'+usr(first)+'</span></div>';
-    const more=V.more.sort(function(a,b){return cpExName(a.id).localeCompare(cpExName(b.id))});
+    const byName=function(a,b){return cpExName(a.id).localeCompare(cpExName(b.id))}, more=V.more.sort(byName);
+    /* What only one of them has done stays behind «Show all» (Ivan, 23 Dec: «показати всі»). An exercise the friend made
+       up themselves has no name on this phone, so it is left out rather than shown as an id. */
+    const rest=V.rest.filter(function(r){return!!exById(r.id)}).sort(byName), open=cpVsAll();
+    const group=function(k,list){return'<div class="k-group"><div class="k-sec">'+esc(t(k))+'</div><div class="k-list">'+list.map(function(r){return cpVsRow(r,first)}).join('')+'</div></div>'};
     body=uiStack(head,sum,
       '<div class="k-group"><div class="k-sec">'+esc(t('compete.vs.base'))+'</div>'+cols+'<div class="k-list">'+V.base.map(function(r){return cpVsRow(r,first)}).join('')+'</div></div>',
-      more.length?'<div class="k-group"><div class="k-sec">'+esc(t('compete.vs.more'))+'</div><div class="k-list">'+more.map(function(r){return cpVsRow(r,first)}).join('')+'</div></div>':'');
+      more.length?group('compete.vs.more',more):'',
+      rest.length&&open?group('compete.vs.rest',rest):'',
+      rest.length?uiBtn(esc(open?t('compete.vs.less'):t('compete.vs.all',{n:CP_BASE.length+more.length+rest.length})),'cpVsAllTap()','cp-vsall'):'');
   }
   return'<div class="cp-root">'+uiScreen({title:t('compete.vs.title'),compact:true,body:body})+'</div>';
 }
+function cpVsAll(){return viewOf('compete.vsAll','0')==='1'}
+function cpVsAllTap(){viewSet('compete.vsAll',cpVsAll()?'0':'1');render()}
 function cpVsOpen(h){if(SHEET)closeSheet();go('vs',{handle:String(h)})}
 function cpOpen(){if(SHEET)closeSheet();go('compete')}

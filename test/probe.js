@@ -29,12 +29,22 @@ const TYPE={'.html':'text/html','.js':'application/javascript','.css':'text/css'
   '.json':'application/json','.png':'image/png','.svg':'image/svg+xml',
   '.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
 
+/* The account a probe is signed in as: the reply POST /api/auth/verify gives (worker/index.js: token + pub(user)). */
+const SESSION={token:'9c1f0b7e5a2d48c36e90ab14f7d2538c6b0e1f94a7c35d82e6f1094b3a7c58d2',user:{id:'5d0c7a31e94f4b28',handle:'marta_lifts',name:'Marta'}};
+
 /* Thrown for a broken assumption, so it reads differently from a failed
    assertion about the app: this one means the probe is wrong, not the app. */
 class Assumption extends Error{
   constructor(m){super('ASSUMPTION BROKEN — the probe is wrong, not the app: '+m);this.name='Assumption'}
 }
 function must(cond,msg){ if(!cond)throw new Assumption(msg) }
+
+/* Tests that still set their first route after boot(). It may only get shorter
+   (test/probe-wire.test.js): a new test wires with o.wire. */
+const LATE_ROUTES=['age-16-screen','audit-body','avatar-friends','body-ai-screen','first-run',
+  'invite-landing','pdf-long-import','photo-check','share-link-befriends','supp-label-flow',
+  'sync-account-switch','typing-survives'];
+boot.LATE_ROUTES=LATE_ROUTES;
 
 /* Boot the app and PROVE the state it was asked for actually took.
 
@@ -43,6 +53,11 @@ function must(cond,msg){ if(!cond)throw new Assumption(msg) }
    o.seed      'none' | 'lifter' — a fresh install, or the shared fixture.
    o.state     extra code run after seeding, as a string.
    o.onboarded default true; false leaves the first run showing.
+   o.session   default true: signed in, the way the app itself keeps a session
+               (authKeep, data/api.js), because without one there is only the
+               sign-in screen (ui/screen-signin.js; Ivan, 22 Dec). No server
+               answers for it here, which is a signed-in phone whose server
+               cannot be reached. false: signed out, for a test about that.
    o.clock     optional ISO time the page's clock is frozen at.
    o.clockRun  optional ISO time the page's clock starts at and runs from.
    o.wire      optional async (page) => …, run before the page is opened: the
@@ -57,7 +72,13 @@ function must(cond,msg){ if(!cond)throw new Assumption(msg) }
                device (15, 20 and 21 Dec): "The request did not go through
                (404)" twice, nothing reached the Worker and no plan synced.
                Wired here, the route is in place before the worker is even
-               registered (test/second-phone-sync.test.js). */
+               registered (test/second-phone-sync.test.js).
+               So it is a rule, held here: once the page is open, page.route
+               (or its context's) throws unless a route was set in o.wire or
+               the page was opened with serviceWorkers:'block'. Routes added
+               later on top of a wired one are fine: the interception is on
+               since before the page opened. LATE_ROUTES lists the tests not
+               moved yet; for them boot() turns the interception on itself. */
 async function boot(o){
   o=o||{};
   must(o.lang==='uk'||o.lang==='en','boot({lang}) must say which language: a probe that does not set it reads whatever the last one left behind');
@@ -74,9 +95,10 @@ async function boot(o){
   const {headersFor}=require('./asset-headers.js');
   /* One addition, for the tests themselves: they open screens by evaluating
      strings in the page (eval(a.go)). The app may not — test/no-eval.test.js
-     holds the app's own code to that — so the policy is otherwise the real one. */
+     holds the app's own code to that — so the policy is otherwise the real one.
+     o.strictCsp serves the policy exactly as a phone gets it. */
   const secFor=function(u){const h=headersFor(u);
-    if(h['content-security-policy'])h['content-security-policy']=h['content-security-policy'].replace("script-src 'self'","script-src 'self' 'unsafe-eval'");
+    if(!o.strictCsp&&h['content-security-policy'])h['content-security-policy']=h['content-security-policy'].replace("script-src 'self'","script-src 'self' 'unsafe-eval'");
     return h};
   const srv=http.createServer(function(q,r){
     let f=path.join(ROOT,q.url.split('?')[0]);
@@ -105,7 +127,16 @@ async function boot(o){
      Date.now makes every two taps look 0 ms apart, and the double-tap guard
      then eats the second). */
   if(o.clockRun)await page.clock.install({time:new Date(o.clockRun)});
+  /* The order is held, not only advised (o.wire above). */
+  const ctx=page.context(); let wired=(o.page||{}).serviceWorkers==='block', open=false;
+  [page,ctx].forEach(function(x){const set=x.route;
+    x.route=function(){
+      must(!open||wired,'the first page.route() after boot(): the service worker can take the page in that moment and every later request then misses the route. Pass it as boot({wire: async page => …}).');
+      wired=true; return set.apply(x,arguments)}});
   if(o.wire)await o.wire(page);
+  if(!wired&&LATE_ROUTES.includes(path.basename((require.main||{}).filename||'','.test.js')))
+    await page.route('**/__interception_on__',function(r){return r.continue()});
+  open=true;
   await page.goto('http://localhost:'+srv.address().port+'/index.html',{waitUntil:'load'});
   await page.waitForTimeout(700);
 
@@ -113,18 +144,24 @@ async function boot(o){
 
   const got=await page.evaluate(function(a){
     ST.settings.lang=a.lang;
+    /* "As the system": the theme under test is the page's colorScheme, as every test here chooses it. A new person starts in
+       dark (core/store.js), and without this line a test that asks for light would be measuring dark (test/dark-first.test.js
+       opens its own phones). A test may still set a theme in o.state. */
+    ST.settings.theme='';
     if(a.onboarded!==false)ST.onboard={done:true,auth:true,imp:true,you:true};
     if(a.seed==='lifter')seedDemo();
     if(a.state)/* eslint-disable no-eval */ eval(a.state);
+    if(a.session&&!signedIn()){authKeep(a.session);if(typeof VISASKED!=='undefined')VISASKED=true}   // a state that signs in as its own account keeps that one; this one has already been asked who sees the workouts
     save();VW=null;NAV=[];render();
     return{lang:(typeof LANGUAGE==='function')?LANGUAGE():null,
       onboarded:!!(ST.onboard&&ST.onboard.done),
-      sessions:(ST.sessions||[]).length};
-  },{lang:o.lang,seed:o.seed,state:o.state||'',onboarded:o.onboarded});
+      sessions:(ST.sessions||[]).length,gate:gateOn()};
+  },{session:o.session===false?null:SESSION,lang:o.lang,seed:o.seed,state:o.state||'',onboarded:o.onboarded});
 
   /* The three checks that would have caught all three wrong diagnoses. */
   must(got.lang===o.lang,'asked for '+o.lang+', the app is rendering in '+got.lang+
     ' — every word this probe matches would be in the wrong language');
+  if(o.session!==false)must(!got.gate,'the sign-in screen is showing, so no other screen was drawn: the state under test ended the session (o.session:false says that is meant)');
   if(o.onboarded!==false)must(got.onboarded,'the first run is still showing, so the screen under test was never drawn');
   if(o.seed==='lifter')must(got.sessions>0,'the fixture seeded no sessions, so anything measured about training is measuring nothing');
 
@@ -240,4 +277,7 @@ class Probe{
   async close(){ await this.browser.close(); this.srv.close() }
 }
 
-module.exports={boot,must,Assumption};
+/* For a test that signs in as somebody else for one screen: the seeded session back again, as code for the page.
+   (No session at all is the sign-in screen, and nothing after it would be measured.) */
+const SIGNBACK='CL().token='+JSON.stringify(SESSION.token)+';CL().user='+JSON.stringify(SESSION.user)+';';
+module.exports={boot,must,Assumption,SESSION,SIGNBACK};

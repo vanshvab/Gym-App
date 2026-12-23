@@ -13,7 +13,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js',
   'domain/meso.js','domain/plan-list.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
-  'domain/activities.js','domain/stations.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/session-time.js','domain/coach.js','domain/explain.js','domain/swap.js','domain/weekly.js','domain/draft.js','domain/recovery.js'];
+  'domain/activities.js','domain/stations.js','domain/gyms.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/session-time.js','domain/coach.js','domain/explain.js','domain/swap.js','domain/weekly.js','domain/draft.js','domain/recovery.js'];
 function boot(){
   const mem={};
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,Set,render:()=>{},
@@ -72,9 +72,9 @@ t('every combination of choices gives a draft that keeps every rule',()=>{
     });
     /* Time: over the minutes only when it says so. The minutes are worked out
        here from the rule written in claude/time-rule-t38.md — 8 minutes, 6 a
-       compound set, 3 an isolation set, a minute for each of two warm-up sets
+       compound set, 3 an isolation set, 2 a superset one, a minute for each of two warm-up sets
        before a muscle's first compound — not read off session-time.js. */
-    const dayMin=d=>{let m=8;const seen={};d.slots.forEach(sl=>{const e=ex(sl.exId);m+=sl.sets*(e.t==='compound'?6:3);
+    const dayMin=d=>{let m=8;const seen={};d.slots.forEach(sl=>{const e=ex(sl.exId);m+=sl.sets*(sl.ss?2:e.t==='compound'?6:3);
       if(e.t==='compound'&&!seen[e.pri[0]]){seen[e.pri[0]]=1;m+=2}});return m};
     if(r.days.some(d=>dayMin(d)>min+1e-9))ok(r.flags.some(f=>f.t==='Довше, ніж ти маєш, хвилин'),tag+' over time and silent');
     n++;
@@ -218,14 +218,15 @@ try{P=await require('./probe.js').boot({lang:'uk',seed:'none'})}catch(e){console
 if(!P)console.log('SKIP end-to-end: playwright is not installed here');
 else{
   const e2e=async(n,f)=>{try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}};
-  await P.screen("TAB='train';NAV=[{screen:'how',params:{}},{screen:'lib',params:{}}]",'button[onclick="go(\'mesoDraft\')"]');
-  await e2e('"Скласти під мене" on the programs screen opens the draft as a screen of its own',async()=>{
-    await P.page.click('button[onclick="go(\'mesoDraft\')"]'); await P.page.waitForTimeout(150);
-    is(await P.value("NAV[NAV.length-1].screen"),'mesoDraft');
+  await P.screen("TAB='train';NAV=[{screen:'how',params:{}},{screen:'lib',params:{}}]",'#libplan');
+  await e2e('«Склади мені план» on the programs screen asks the goal and the days, then what the draft needs, each a screen of its own',async()=>{
+    await P.page.click('#libplan'); await P.page.waitForTimeout(150);
+    is(await P.value("NAV[NAV.length-1].screen"),'planAsk');
+    for(const s of ['.fs-goal.g-muscle','.fs-row[onclick="lkAns(\'days\',3)"]']){await P.page.click(s);await P.page.waitForTimeout(400)}
+    is(await P.value("NAV[NAV.length-1].screen"),'mesoDraft');is(await P.value("ST.draftIn.goal"),'bulk');
     ok(!(await P.page.$('#scrim .sheetc')),'a sheet is open');
   });
   await e2e('choices are taps, kept the moment they are made, and a draft appears from the rules',async()=>{
-    await P.page.click('button[onclick^="draftDays(\'3\'"]');
     await P.page.click('button[onclick^="draftPrio(\'biceps\'"]');
     await P.page.click('button[onclick="draftMake()"]'); await P.page.waitForTimeout(200);
     is(await P.value("ST.draftIn.days"),3);

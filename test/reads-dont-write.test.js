@@ -29,16 +29,19 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
 
 const SCREENS=[
   "TAB='train';NAV=[]", "TAB='food';NAV=[]", "TAB='prog';NAV=[]",
-  "TAB='me';NAV=[]", "TAB='crew';NAV=[]", "TAB='strat';NAV=[]",
+  "TAB='me';NAV=[]", "TAB='me';NAV=[{screen:'pro',params:{}}]", "TAB='me';NAV=[{screen:'proorder',params:{}}]", "TAB='crew';NAV=[]", "TAB='strat';NAV=[]",
   "NAV=[{screen:'lib',params:{}}]", "NAV=[{screen:'exList',params:{}}]",
   "NAV=[{screen:'ex',params:{id:'s_bench_press'}}]",
   "NAV=[{screen:'acts',params:{}}]", "NAV=[{screen:'history',params:{}}]",
   "TAB='food';NAV=[{screen:'water',params:{}}]",
+  "TAB='health';NAV=[{screen:'checkin',params:{}}]", "NAV=[{screen:'checkin',params:{done:1}}]",
   "NAV=[{screen:'body',params:{}}]", "NAV=[{screen:'day',params:{}}]", "NAV=[{screen:'bpCmp',params:{}}]", "NAV=[{screen:'bpCam',params:{}}]", "NAV=[{screen:'bfAi',params:{}}]", "NAV=[{screen:'how',params:{}}]",
   "NAV=[{screen:'strategy',params:{}}]", "NAV=[{screen:'learn',params:{}}]",
   "NAV=[{screen:'plans',params:{}}]", "NAV=[{screen:'planFolder',params:{}}]", "NAV=[{screen:'planLook',params:{id:ST.mesos[0].id}}]",
   /* Location (ui/screen-location.js): set, as proposed by the monthly check, and its two searches */
   "NAV=[{screen:'loc',params:{}}]", "NAV=[{screen:'cafmore',params:{}}]",
+  /* Food › Analytics: each tile opened (ui/screen-food-an.js) */
+  "TAB='food';NAV=[{screen:'foodAn',params:{k:'exp'}}]", "TAB='food';NAV=[{screen:'foodAn',params:{k:'trend'}}]", "TAB='food';NAV=[{screen:'foodAn',params:{k:'bal'}}]", "TAB='food';NAV=[{screen:'foodAn',params:{k:'goal'}}]",
   "NAV=[{screen:'loc',params:{cc:'SE'}}]", "NAV=[{screen:'search',params:{id:'locCountry'}}]", "NAV=[{screen:'search',params:{id:'locCity',cc:'NO'}}]",
   /* Peak for a record (ui/plan-peak-screen.js): choosing, the plan, the week, the test morning — a block seeded first */
   "NAV=[{screen:'peak',params:{}}]",

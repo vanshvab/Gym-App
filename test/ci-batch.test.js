@@ -102,7 +102,7 @@ t('pilot: catalogue = a fixed set covering Ivan\'s fixed points (squat, leg pres
 t('pilot: strings = the first 10 keys of train.js, both languages, in one request',()=>{
   const p=sel('strings','pilot'); is(p.length,1);
   is(p[0].keys.map(k=>k.key),['train.lbMin','train.lbTime','train.lbSets','train.lbStim','train.lbFinish','train.setRemoved',
-    'train.manage','train.streakLabel','train.actTitle','train.actW']);
+    'train.manage','train.acbDays','train.acbSoFar','train.acbPerWk']);
   is([p[0].keys[0].en,p[0].keys[0].uk],['Collapse workout','Згорнути тренування']);
 });
 t('pilot: sources = register rows S01 to S10; every other job 10 items too',()=>{
@@ -110,12 +110,13 @@ t('pilot: sources = register rows S01 to S10; every other job 10 items too',()=>
   is(sel('stores','pilot').length,10); is(sel('formulas','pilot').length,10);
   is(jobs.food.keyCount(sel('food','pilot')),10); is(jobs.texts.keyCount(sel('texts','pilot')),10);
 });
-t('full: every movement that names a muscle (608 of the 631 left in CAT once the 8 folds are applied), every strings key once',()=>{
+t('full: every movement that names a muscle (662 of the 685 left in CAT once the 8 folds are applied), every strings key once',()=>{
   /* 616: the 617 of 15 Dec less Battle Ropes, now a block of minutes that names no muscle (audit X, stand-ins);
      608: less the 8 movements domain/exercise-merge.js folds at load (EX_MERGED), each of which names a muscle
      (Cable Pallof Press, both Cable Twists, L Sit, Overhead Cable Curl, Pinwheel Curl, Glute Focused Back
-     Extension, Triceps Dip). The run of 20 Dec asked about them as if they were still separate. */
-  is(sel('catalogue','full').length,608);
+     Extension, Triceps Dip). The run of 20 Dec asked about them as if they were still separate.
+     662: plus the 54 movements added for Garmin's list on 22 Dec (T-GX 2), each naming its muscles. */
+  is(sel('catalogue','full').length,662);
   const ids=new Set(sel('catalogue','full').map(x=>x.id));
   is(Object.keys(jobs.catalogue.loadCatalogue(ROOT).EX_MERGED).filter(id=>ids.has(id)),[],'a folded movement is asked about');
   const g=sel('strings','full'), keys=[].concat(...g.map(x=>x.keys.map(k=>k.key)));
@@ -373,8 +374,9 @@ t('photos: 341 entries, the 6 folded movements reported by script and not sent; 
   ok(P.scriptFindings(c).some(f=>/same photos are on s_barbell_curl/.test(f)),JSON.stringify(P.scriptFindings(c)));
   is(sel('photos','pilot').map(x=>x.id),Object.keys(jobs.catalogue.loadCatalogue(ROOT).EXIMG).slice(0,10));
 });
-t('technique: the pilot is its fixed set; the full run is every movement with a card (631); the dumbbell squat is told its steps are the goblet squat\'s',()=>{
-  is(sel('technique','pilot').map(x=>x.id),T.PILOT_IDS); is(sel('technique','full').length,631);
+/* 685: the 631 cards plus the 54 movements added for Garmin's list on 22 Dec (T-GX 2), each with its keyed card */
+t('technique: the pilot is its fixed set; the full run is every movement with a card (685); the dumbbell squat is told its steps are the goblet squat\'s',()=>{
+  is(sel('technique','pilot').map(x=>x.id),T.PILOT_IDS); is(sel('technique','full').length,685);
   const it=sel('technique','pilot').find(x=>x.id==='s_dumbbell_squat');
   const u=T.buildRequest(it).params.messages[0].content;
   ok(/shared by the family "gsquat"/.test(u)&&/Goblet Squat/.test(u),u.slice(0,600));
@@ -396,14 +398,12 @@ t('technique / video / photos: findings come back worst first, and nothing that 
   const tr=T.report(ti,{ok:[{id:tc(ti[0]),data:{findings:[f(1)]}},{id:tc(ti[1]),data:{findings:[f(3)]}},{id:tc(ti[2]),data:{findings:[]}}],failed:[]});
   is(tr.proposals.map(r=>r.severity),[3,1]); ok(/; 1 with none\./.test(tr.markdown),tr.markdown.split('\n')[2]);
 });
-t('mannequin: the dips light chest but not triceps (drawn from the front); the female figure has no neck layer, so a neck curl lights nothing',()=>{
-  /* By hand from domain/body-map.js: triceps layers sit on the back figure only; a dip's first target is chest, so
-     the thumbnail is the front. data/body-female.js has "neck-back" only in the silhouette (s), no neck muscle. */
+t('mannequin: the dips light chest but not triceps (drawn from the front); a neck curl lights her neck as it does his (the drawing before had none)',()=>{
+  /* By hand: the triceps is at the back of the arm; a dip's first target is chest, so the tile is the front. */
   const MC=require('../scripts/batch/mannequin-check.js'), r=MC.check(ROOT);
   const dip=r.figures.m.rows.find(x=>x.id==='s_dip');
   ok(dip&&dip.side==='front'&&dip.priUnlit.join()==='triceps (on the back)',JSON.stringify(dip));
-  ok(r.figures.f.noLayer.includes('neck')&&r.figures.f.noLayer.includes('neckflex')&&!r.figures.m.noLayer.length);
-  const nc=r.figures.f.rows.find(x=>x.id==='s_neck_curl'); ok(nc&&/no layer/.test(nc.priUnlit.join()),JSON.stringify(nc));
+  for(const s of ['m','f']){is(r.figures[s].noLayer,[]);ok(!r.figures[s].rows.find(x=>x.id==='s_neck_curl'&&x.priUnlit.length),s+': a neck curl lights nothing')}
   ok(!r.figures.m.rows.find(x=>x.id==='s_lateral_raise'),'a lateral raise (side delt only) is reported');
   for(const s of ['m','f'])is(r.figures[s].rows.filter(x=>x.extra.length).length,0,s+': a lit muscle the entry does not name');
 });

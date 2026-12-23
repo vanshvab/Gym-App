@@ -25,16 +25,13 @@ function saveAct(){
 }
 
 /* ---------- screen ----------
-   Top to bottom, in the order the lifter needs it: how recovered the body
-   is today and what to do about it, where those numbers come from, the
-   week's other activity, then the history as short rows that open. */
+   The log of everything that is not a barbell: «+» to write one down, then the history as short rows that open.
+   Recovery is on Health; this week and the triathlon card are on Analytics · Overall, the page this one is
+   opened from (Ivan, 23 Dec: «нічого зайвого бути не має. Дублікатів також»; docs/redesign/ia.md 3.3). */
 function viewActs(){
   /* A sorted copy: a list of days arrives in the order the merge left it (CLAUDE.md, State). */
   const list=actsSorted();
   let h=uiBack()+uiTitle(esc(tr('Активності')),{right:'<button class="iconbtn" aria-label="'+esc(tr('Записати активність'))+'" onclick="actSheet()">'+icon('plus',20)+'</button>'});
-  h+=recoverySection();
-  h+=actWeekCard();
-  const tri=triCard(); if(tri)h+=tri;
   h+='<div class="sectitle">'+esc(tr('Історія'))+'</div>';
   if(!list.length)h+='<div class="card"><p class="muted sm" style="margin:0">'+esc(tr('Силові пишуться на вкладці Тренування. Тут усе інше: біг, вело, плавання, ходьба. Натисни +, щоб записати, або імпортуй архів Garmin.'))+'</p></div>';
   else{
@@ -46,8 +43,8 @@ function viewActs(){
 }
 function actRowHtml(a){
   const T=ACT[a.type]||ACT.other, main=a.dist?t('acts.km',{v:fmtNum(fnum(Math.round(a.dist*10)/10,1))}):actTime(a.dur);
-  return'<button class="actrow" onclick="actDetail(\''+safeId(a.id)+'\')"><span class="actic">'+esc(actEmoji(a))+'</span>'+
-    '<span class="grow"><b>'+esc(a.type==='other'&&a.name?a.name:tr(T.n))+'</b><small>'+fmtD(a.date)+(a.dist?' · '+actTime(a.dur):'')+(a.source&&a.source!=='manual'?' · '+esc(a.source==='garmin'?garminSrc(a.dev):a.source==='strava'?'Strava':a.source):'')+'</small></span>'+
+  return'<button class="actrow" onclick="actDetail(\''+safeId(a.id)+'\')"><span class="actic"'+sportAttr(sportOfAct(a))+'>'+esc(actEmoji(a))+actImg(a)+'</span>'+
+    '<span class="grow"><b>'+esc(a.type==='other'&&a.name?a.name:tr(T.n))+'</b><small>'+fmtD(a.date)+(a.dist?' · '+actTime(a.dur):'')+(a.source&&a.source!=='manual'?' · '+esc(a.source==='garmin'?garminSrc(a.dev):a.source==='strava'?'Strava':a.source==='file'?actFileSrc(a):a.source):'')+'</small></span>'+
     '<span class="num actmain">'+esc(main)+'</span></button>';
 }
 function actAllSheet(){
@@ -63,26 +60,14 @@ function actAllSheet(){
   });
   sheet(h+body+'</div>');
 }
-/* One activity in full, and deleting it. */
+/* One activity in full, and deleting it: a screen (ui/screen-act.js), a sheet for a strength record of a watch. */
 function actDetail(id){
   const a=acts().find(x=>safeId(x.id)===id); if(!a)return;
-  const T=ACT[a.type]||ACT.other, p=paceOf(a);
-  const cell=(l,v)=>'<div><span class="tiny dim">'+esc(l)+'</span><b class="num">'+esc(String(v))+'</b></div>';
-  let g='';
-  if(a.dist)g+=cell(t('acts.dist'),a.type==='swim'?t('acts.m',{v:fmtNum(Math.round(a.dist*1000))}):t('acts.km',{v:fmtNum(fnum(Math.round(a.dist*100)/100,2))}));
-  g+=cell(t('acts.time'),actTime(a.dur,1));
-  /* A pace is time per distance; km/h is a speed and says so (audit F16). */
-  if(p)g+=cell(t(paceKind(a)==='speed'?'acts.speed':'acts.pace'),p);
-  if(a.hr)g+=cell(t('acts.hrAvg'),t('acts.bpm',{v:a.hr}));
-  if(a.elev)g+=cell(t('acts.elev'),t('acts.m',{v:a.elev}));
-  if(a.kcal)g+=cell(t('acts.kcal'),a.kcal);
-  if(!a.kcal&&a.akcal)g+=cell(t('acts.akcal'),a.akcal);
-  /* Garmin's own training load, named as Garmin's: the app's Load is another
-     model (load-model.md 2.1, L12) and is never shown under Garmin's number. */
-  if(a.load)g+='<div><span class="tiny dim">'+esc(t('garmin.loadCell'))+uiInfo({label:t('acts.loadInfoT'),onclick:'actLoadInfo()'})+'</span><b class="num">'+esc(String(a.load))+'</b></div>';
-  sheet('<div class="emhead"><span class="actic big">'+esc(actEmoji(a))+'</span><div><h3>'+esc(a.type==='other'&&a.name?a.name:tr(T.n))+'</h3>'+
-      '<span class="tiny dim">'+fmtD(a.date)+(a.t?' · '+esc(a.t):'')+(a.source==='garmin'?' · '+esc(garminSrc(a.dev)):a.source==='strava'?' · Strava':'')+'</span></div></div>'+
-    '<div class="actgrid">'+g+'</div>'+
+  if(a.type!=='strength'){if(SHEET)closeSheet();go('act',{id:id});return}
+  const T=ACT[a.type]||ACT.other;
+  sheet('<div class="emhead"><span class="actic big"'+sportAttr(sportOfAct(a))+'>'+esc(actEmoji(a))+actImg(a)+'</span><div><h3>'+esc(a.type==='other'&&a.name?a.name:tr(T.n))+'</h3>'+
+      '<span class="tiny dim">'+fmtD(a.date)+(a.t?' · '+esc(a.t):'')+(a.source==='garmin'?' · '+esc(garminSrc(a.dev)):a.source==='strava'?' · Strava':a.source==='file'?' · '+esc(actFileSrc(a)):'')+'</span></div></div>'+
+    sportIn(sportOfAct(a),'<div class="actgrid">'+actCells(a)+'</div>')+
     (a.ex&&a.ex.length?actExHtml(a):'')+
     (a.note?'<p class="sm muted" style="margin:14px 0 0">'+esc(a.note)+'</p>':'')+
     '<button class="btn block ghost danger" style="margin-top:18px" onclick="actDelAsk(\''+id+'\')">'+icon('trash',16)+' '+esc(tr('Видалити активність'))+'</button>');
@@ -91,7 +76,7 @@ function actDetail(id){
 function actLoadInfo(){sheet('<h3>'+esc(t('acts.loadInfoT'))+'</h3><p class="anp" style="margin-top:4px">'+esc(t('acts.loadInfo'))+'</p>')}
 function actDelAsk(id){
   const a=acts().find(x=>safeId(x.id)===id); if(!a)return;
-  confirmSheet(tr('Видалити активність?'),tr('Запис зникне з історії.'),tr('Видалити'),function(){rmAct(a.id);closeSheet();render()});
+  confirmSheet(tr('Видалити активність?'),tr('Запис зникне з історії.'),tr('Видалити'),function(){rmAct(a.id);closeSheet();const c=NAV[NAV.length-1];if(c&&c.screen==='act')navBack();else render()});
 }
 /* The week outside the gym, next to the gym. A week with nothing in it is
    one line, not a row of zeros (U25); steps are the last seven finished
@@ -128,7 +113,7 @@ function triCard(){
   const num=k=>k==='swim'?fmtNum(Math.round(by[k].dist*1000)):fmtNum(Math.round(by[k].dist*10)/10||0);
   let h='<div class="sectitle">'+esc(t('acts.triTitle'))+'</div><div class="card">'+
     '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">'+
-    TRI.map(k=>'<div><div class="tiny dim">'+esc(name(k))+'</div>'+
+    TRI.map(k=>'<div><span class="triic"'+sportAttr(k)+' aria-hidden="true">'+icon(k,20)+'</span><div class="tiny dim">'+esc(name(k))+'</div>'+
       '<b class="num" style="font-family:var(--font-display);font-size:22px">'+esc(num(k))+'</b>'+
       '<span class="tiny dim"> '+esc(t(k==='swim'?'nd.m':'nd.km'))+'</span>'+
       '<div class="tiny dim num">'+esc(t('acts.times',{n:by[k].n}))+'</div></div>').join('')+'</div>';
@@ -210,10 +195,9 @@ function recCmp(m){
 
 /* The whole recovery part of the screen. Nothing at all without watch data:
    a lifter with no watch is not shown four empty cards. */
-/* fold: the new design's Health draws Patterns and How to improve as two rows
-   that open them (viewRecPatterns / viewRecImprove), so the section stops after
-   the day's card. Without it — everywhere else — it is drawn whole, as before. */
-function recoverySection(fold){
+/* Patterns and How to improve are two rows under it on Health, each opening its
+   own screen (viewRecPatterns / viewRecImprove): the section ends with the day's card. */
+function recoverySection(){
   if(!recoveryRead())return'';
   const P=recoveryPeriod(RECP.mode,RECP.off); if(!P)return'';
   const canBack=addDays(P.from,-1)>=P.first;
@@ -224,9 +208,6 @@ function recoverySection(fold){
     '<div class="vcweek recnav"><button class="iconbtn sm" aria-label="'+esc(t('rec.earlier'))+'" onclick="recNav(1)" '+(canBack?'':'disabled')+'>'+icon('back',16)+'</button>'+
     '<b>'+esc(label)+'</b><button class="iconbtn sm" aria-label="'+esc(t('rec.later'))+'" onclick="recNav(-1)" '+(RECP.off?'':'disabled')+'>'+icon('fwd',16)+'</button></div>';
   h+=P.n===1?recoveryCard(P.to,!RECP.off):recPeriodCard(recoverySummary(RECP.mode,RECP.off));
-  if(fold)return h;
-  h+=recPatternsHtml(P);
-  h+=recImproveHtml(P);
   return h;
 }
 /* Garmin's API Brand Guidelines: readings that came through Garmin's API
@@ -240,6 +221,7 @@ function recSrc(date){
   const age=Math.round((new Date(today()+'T00:00:00')-new Date(date+'T00:00:00'))/864e5);
   /* Through Garmin Connect: the device named, and no archive to re-import. */
   const dd=(ST.daily||{})[date]||{};
+  if(!(ST.daily||{})[date])return'';   // a day that holds only a night by hand has no watch to name
   if(dd.via)return'<div class="recsrc">'+uiInfoGlyph()+'<span>'+esc(t('garmin.recAuto',{device:garminSrc(dd.dev),date:fmtD(date)}))+'</span></div>';
   return'<div class="recsrc">'+uiInfoGlyph()+'<span>'+esc(age>1?t('rec.srcOld',{date:fmtD(date),n:age}):t('rec.srcAt',{date:fmtD(date)}))+
     /* ' · ' after a date: the Ukrainian one ends in a dot ("06 груд."), so '. ' printed two (as before the keys). */
@@ -255,15 +237,16 @@ function recSrc(date){
    row; stepping back to an old day with the arrows reads that day as before. */
 function recoveryCard(date,newest){
   const R=recoveryRead(date);
-  if(!R||!R.metrics.length)return'<div class="card rec"><p class="muted sm" style="margin:0;padding:16px">'+esc(t('rec.noDay'))+'</p></div>';
+  if(!R||!R.metrics.length)return'<div class="card rec"><p class="muted sm" style="margin:0;padding:16px">'+esc(t('rec.noDay'))+'</p>'+sleepAddRow(null,date,newest)+'</div>';
   const old=!!(newest&&R.stale), V=REC_V[R.verdict];
   let h='<div class="card rec">'+recAttr([R.date]);
   h+=old?'<div class="recv"><i></i><div><b>'+esc(t('rec.staleT',{date:fmtD(R.date)}))+'</b><span>'+esc(t('rec.staleS',{n:R.age}))+'</span></div></div>':
     '<div class="recv '+V[0]+'"><i></i><div><b>'+esc(t(V[1]))+'</b><span>'+esc(t(V[2]))+'</span></div></div>';
   h+=R.metrics.map(m=>{const lv=old?'':(m.lvl==='bad'||m.lvl==='warn'?m.lvl:'');
-    return'<button class="recrow" onclick="recInfo(\''+m.k+'\')"><span class="grow"><span class="recn">'+esc(recN(m.k))+''+uiInfoGlyph()+'</span>'+
-      '<small class="'+lv+'">'+esc(recCmp(m))+'</small></span>'+recSpark(m.series,old?'':m.lvl)+
+    return'<button class="recrow" onclick="recInfo(\''+m.k+'\''+(m.k==='sleep'&&!newest?',\''+R.date+'\'':'')+')"><span class="grow"><span class="recn">'+esc(recN(m.k))+''+uiInfoGlyph()+'</span>'+
+      '<small class="'+lv+'">'+(m.man?esc(t('sleepfix.hand'))+' · ':'')+esc(recCmp(m))+'</small></span>'+recSpark(m.series,old?'':m.lvl)+
       '<b class="num recval">'+esc(recVal(m))+(recUnit(m.k)?'<i>'+esc(recUnit(m.k))+'</i>':'')+'</b></button>'}).join('');
+  h+=sleepAddRow(R,date,newest);
   const tips=old?[]:recTips(R);
   if(tips.length)h+='<div class="rectips"><span class="tiny dim">'+esc(t('rec.todo'))+'</span>'+tips.map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>';
   return h+recSrc(R.date)+'</div>';
@@ -379,6 +362,8 @@ function recPeriodCard(S){
   h+='<div class="recrows">'+S.metrics.map(x=>recRow(x,k)).join('')+'</div>';
   /* the drawn strip opens on the kept metric, without an animation */
   setTimeout(()=>recSlideTo(k,false),0);
+  const man=S.from&&S.to?Array.from({length:Math.max(1,S.n||1)},(_,i)=>addDays(S.from,i)).filter(sleepFixOn).length:0;
+  if(man)h+='<p class="tiny muted recman">'+esc(t('sleepfix.handN',{n:man}))+'</p>';
   return h+recSrc(S.last)+'</div>';
 }
 /* One row of the list under the slider (Ivan picked variant B, 14 Dec 15:09: the old rows with a grey band and
@@ -508,8 +493,8 @@ function recImproveHtml(P){
    bands while How to improve used others; resting pulse said "at night"). */
 const REC_INFO={sleep:['rec.n_sleep','rec.i_sleep'],hrv:['rec.i_hrvT','rec.i_hrv'],rhr:['rec.n_rhr','rec.i_rhr'],
   bb:[null,'rec.i_bb'],stress:['rec.i_stressT','rec.i_stress'],steps:['rec.n_steps','rec.i_steps']};
-function recInfo(k){const x=REC_INFO[k];if(!x)return;sheet('<h3>'+esc(x[0]?t(x[0]):recN(k))+'</h3><p class="anp" style="margin-top:4px">'+esc(t(x[1]))+'</p>'+
-  '<p class="tiny dim" style="margin-top:14px">'+esc(t('rec.i_note'))+'</p>')}
+function recInfo(k,date){const x=REC_INFO[k];if(!x)return;sheet('<h3>'+esc(x[0]?t(x[0]):recN(k))+'</h3><p class="anp" style="margin-top:4px">'+esc(t(x[1]))+'</p>'+
+  '<p class="tiny dim" style="margin-top:14px">'+esc(t('rec.i_note'))+'</p>'+(k==='sleep'?sleepFixRow(date):''))}
 
 /* A duration with its units: "27 min", "1 h 04 min" (U17: "27:18" next to a
    date read as the time of day). The sheet of one activity keeps the seconds

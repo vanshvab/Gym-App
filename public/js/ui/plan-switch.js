@@ -132,7 +132,7 @@ function planWaySheet(id){
 }
 function planWayPlain(id){
   const m=ST.mesos.find(x=>x.id===id); if(!m||ST.draft){closeSheet();return}
-  const r=startPlan({name:m.name,days:planDaysNow(m),run:'plain',kind:m.kind,tpl:m.tpl,focus:m.focus,prio:m.prio});
+  const r=startPlan({name:m.name,days:planDaysNow(m),run:'plain',kind:m.kind,tpl:m.tpl,focus:m.focus,prio:m.prio,orig:m.orig});
   if(!r.ok){closeSheet();return}
   planMove(r.meso,planFolderOf(m));
   const look=planLook(m); if(look.color||look.icon||look.note)planLookSet(r.meso,look);
@@ -170,14 +170,14 @@ function freeAgain(id){
   day.slots.forEach(sl=>{
     const tk=exTrack(exById(sl.exId)), timed=!trackHasReps(tk), sg=timed?null:suggestLoad(sl.exId,null,0,{}), sets=[];
     for(let i=0;i<sl.sets;i++)sets.push(newSetFor(tk,sg?sg.w:''));
-    ST.draft.entries.push({exId:sl.exId,src:null,sets:sets,note:sl.note,rest:sl.rest,hint:null,ss:null,
+    ST.draft.entries.push({exId:sl.exId,src:null,sets:sets,...exNoteStart(sl.exId,sl.note),rest:sl.rest,hint:null,ss:null,
       tgt:timed?{w:null,reps:null,rir:null,sec:trackSlot(tk).sec}:{w:null,reps:null,rir:null,lo:null,hi:null,free:true}});
   });
   save();render();
 }
 /* Made a programme: one day, and the usual question of how to run it, with "save for later" there. */
 function freeSave(id){
-  const s=ST.sessions.find(x=>x.id===id); if(!s)return;
+  const s=ST.sessions.find(x=>x.id===id); if(!s||proDoor())return;
   const name=freeWorkoutName(s); closeSheet();
   runOpen(planState({name:name,src:name,days:[freeWorkoutDay(s,t('plans.freeDay'))],kind:'custom',tpl:null,focus:null}));
 }

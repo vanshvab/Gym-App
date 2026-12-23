@@ -704,6 +704,23 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
     is(C.ST.settings.warmCool,false,'the laptop kept its older yes over the newer no');
   });
 
+  /* Ivan, 22 Dec, a drink of one's own: its caffeine, what had no figure, and its parts in millilitres are fields of
+     the drink, so they arrive with it on the phone that had an older version, and with the glass in the diary. */
+  t('Bumblebee made stronger on one phone keeps its caffeine and its parts on the other, both having changed something',async()=>{
+    const W=await world(), A=W.dev();
+    const dish=(at,caf,g)=>({id:'d1',at,name:'Bumblebee',src:'recipe',drink:1,liquid:true,per:{kcal:40,p:0.6,c:9,f:0.2},
+      nut:{caffeine:caf},nutGap:['sodium'],units:[{n:'склянка',g:230}],parts:[{name:'Espresso',g,ml:1,per:{kcal:9,p:0.1,c:1.7,f:0.2}}],cook:{w:null,s:1}});
+    A.ST.food.custom=[dish(1000,27.65,30)]; A.save(); await A.syncNow(true);
+    const C=W.dev(); await C.syncNow(true);
+    A.ST.food.custom=[dish(2000,55.3,60)];
+    A.ST.food.log=[{id:'g1',at:2000,date:'2026-12-22',t:620,name:'Bumblebee',g:230,drink:1,per:{kcal:40,p:0.6,c:9,f:0.2},nut:{caffeine:55.3},nutGap:['sodium']}];
+    A.save(); await A.syncNow(true);
+    C.ST.profile.name='Ivan'; C.save(); await C.syncNow(false);
+    is(C.ST.food.custom,[dish(2000,55.3,60)],'the drink');
+    is(C.ST.food.log.map(e=>[e.drink,e.nut.caffeine,e.nutGap]),[[1,55.3,['sodium']]],'the glass');
+    is(C.ST.profile.name,'Ivan');
+  });
+
   /* Deleting something is a decision too, and it has to travel.
 
      Arrays are joined by id, so anything the other device still has comes
@@ -928,6 +945,21 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
     B.ST.oddOk=Object.assign({},B.ST.oddOk); B.ST.oddOk[k]={ok:false,at:t1+1000}; B.save();
     await B.syncNow(true); await C.syncNow(true);
     is(C.ST.oddOk[k],{ok:false,at:t1+1000},'the later answer did not win');
+  });
+
+  t('a planned workout moved on one phone and skipped on another: the later decision stands, on every phone',async()=>{
+    const W=await world(), A=W.dev(), B=W.dev(), e=(at,x)=>Object.assign({id:'c1',at,off:false,date:'2026-12-18',skip:false},x);
+    A.ST.sessions=[sess('a1','2026-11-01')]; A.ST.cal={c1:e(1000)}; A.save(); await A.syncNow(true);
+    await B.syncNow(true); is(B.ST.cal&&B.ST.cal.c1,e(1000),'the plan did not reach the other phone');
+    A.ST.cal={c1:e(2000,{date:'2026-12-20'})}; A.save();
+    B.ST.cal={c1:e(3000,{skip:true})}; B.save();
+    await A.syncNow(true); await B.syncNow(true); await A.syncNow(true);
+    is([A.ST.cal.c1,B.ST.cal.c1],[e(3000,{skip:true}),e(3000,{skip:true})],'the two phones disagree');
+    /* switched off; a phone gone back to an old copy pushes: it does not come back */
+    A.ST.cal={c1:e(4000,{off:true})}; A.save(); await A.syncNow(true); await B.syncNow(true);
+    B.ST.cal={}; B.ST.sessions=B.ST.sessions.concat([sess('b2','2026-11-03')]); B.save(); await B.syncNow(false);
+    const C=W.dev(); await C.syncNow(true);
+    is(C.ST.cal.c1,e(4000,{off:true}),'a stale phone brought the workout back');
   });
 
   t('without a session there is no state to read or write',async()=>{

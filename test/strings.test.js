@@ -124,6 +124,30 @@ const FAMILIES={
     vm.runInContext(fs.readFileSync(path.join(ROOT,'domain/muscles.js'),'utf8')+';globalThis.IDS=MUS_GROUPS.map(g=>g.k)',c);
     return c.IDS;},
 };
+/* my gyms (domain/gyms.js): the categories, their subheadings, the pictures, and the things no station names */
+[['cat','GYM_CATS.map(c=>c.id)'],['sub','[].concat(...GYM_CATS.filter(c=>c.subs).map(c=>c.subs.map(s=>s.id)))'],['pic','GYM_PICS'],
+  ['item','GYM_GEAR.concat(GYM_HOME).filter(i=>STATION_ALL.indexOf(i)<0||GYM_RENAMED.has(i))']].forEach(([k,js])=>{FAMILIES['gyms.'+k+'.']=()=>{
+    const c={console,Math,Object,Array,String,Number,Set};vm.createContext(c);
+    vm.runInContext(['domain/stations.js','domain/gyms.js'].map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+';globalThis.IDS='+js,c);
+    return c.IDS;}});
+/* the recipe catalogue (data/recipes.js, domain/recipe-rules.js, ui/screen-recipes.js) */
+const RCP=(()=>{const c={console,Math,Object,Array,String,Number};vm.createContext(c);
+  vm.runInContext(['data/recipes.js','domain/recipe-rules.js'].map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+
+    ';globalThis.O={R:RECIPES,meal:RECIPE_MEALS,lv:RECIPE_LEVELS,lb:RECIPE_TAGS,u:Object.values(RECIPE_COUNT).map(x=>x[1])}',c);
+  return c.O})();
+const rcpUniq=a=>Array.from(new Set(a));
+FAMILIES['recipes.r.']=()=>[].concat(...RCP.R.map(r=>['name','sub'].concat(Array.from({length:r.steps},(_,i)=>'s'+(i+1))).map(k=>r.id+'.'+k)));
+FAMILIES['recipes.meal.']=()=>RCP.meal;
+FAMILIES['recipes.lv.']=FAMILIES['recipes.lm.']=FAMILIES['recipes.lvSub.']=()=>RCP.lv;
+FAMILIES['recipes.lb.']=FAMILIES['recipes.lbWhy.']=()=>RCP.lb;
+FAMILIES['recipes.diff.']=()=>['easy','medium','hard'];
+FAMILIES['recipes.of.']=()=>rcpUniq([].concat(...RCP.R.map(r=>r.items.map(x=>x[0]))));
+FAMILIES['recipes.u.']=()=>rcpUniq(RCP.u);
+FAMILIES['recipes.tr.']=()=>rcpUniq([].concat(...RCP.R.map(r=>r.trace)));
+FAMILIES['account.stay.']=()=>['title','lead','workouts','sets','days','or','quiet','quietSub','out','outSub','keep','go'];   // the page before deleting (ui/screen-erase.js)
+FAMILIES['account.gone.']=()=>['data','dataSub','people','peopleSub','me','meSub'];
+FAMILIES['bring.h.']=()=>[...fs.readFileSync('public/js/ui/screen-bring.js','utf8').matchAll(/\['(\w+)',\d+,\d+\]/g)].map(m=>m[1]);   // the poster of the day
+FAMILIES['recap.on.']=FAMILIES['mus.name.'];   // the muscle after "sets for …" (ui/screen-recap.js)
 /* Key families keyed by a catalogue id that cover only SOME ids: a movement's own technique and corrected
    name (domain/exercise-text.js), written range by range as the catalogue audit goes. A key must name a
    movement that exists; a movement need not have one. */
@@ -133,6 +157,8 @@ const catIds=()=>{const c={console,Math,Object,Array,String,Number};vm.createCon
 const PARTIAL={};
 ['exd.desc.','exd.safe.','exd.s1.','exd.s2.','exd.s3.','exd.s4.','exd.s5.','exd.s6.','exd.m1.','exd.m2.','exd.m3.','exd.m4.','exn.name.','exn.find.','exn.drop.']
   .forEach(p=>{PARTIAL[p]=catIds});
+['t.','l.','s1.','s2.','s3.','s4.'].forEach(p=>{FAMILIES['ptip.'+p]=()=>{const c={Object,Array};vm.createContext(c);
+  vm.runInContext(fs.readFileSync(path.join(ROOT,'data/partner-tips.js'),'utf8')+';globalThis.IDS=[...new Set([].concat(...Object.values(PT_IDEAS)))]',c);return c.IDS}});
 /* Every source file except the string tables and the engine itself. */
 function sources(){
   const out=[];

@@ -29,27 +29,11 @@ function draftSet(k,v){
   const y=window.scrollY; render(); window.scrollTo(0,y);
 }
 /* One handler a question: the kit's chips pass the value as text. */
-function draftGoal(v){draftSet('goal',v)}
-function draftDays(v){draftSet('days',+v)}
 function draftMin(v){draftSet('min',+v)}
 function draftLevel(v){draftSet('level',v)}
 function draftPrio(v){draftSet('prio',v)}
-/* The questions are chips, as every "days a week" in the app is (audit D2). */
-function viewDraft(){
-  const s=draftState();
-  const body=
-    '<p class="k-sub wk-src">'+esc(t('draft.intro'))+'</p>'+
-    '<div class="k-sec">'+esc(t('draft.goal'))+'</div>'+uiChips([['bulk',t('draft.bulk')],['cut',t('draft.cut')],['maintain',t('draft.maintain')]],s.goal,'draftGoal')+
-    '<div class="k-sec">'+esc(t('draft.days'))+'</div>'+uiChips(DRAFT_DAYS.map(n=>[String(n),fmtNum(n)]),String(s.days),'draftDays')+
-    '<div class="k-sec">'+esc(t('draft.min'))+'</div>'+uiChips(DRAFT_MIN.map(n=>[String(n),fmtNum(n)]),String(s.min),'draftMin')+
-    '<div class="k-sec">'+esc(t('draft.level'))+'</div>'+uiChips([['new',t('draft.lvNew')],['mid',t('draft.lvMid')],['adv',t('draft.lvAdv')]],s.level,'draftLevel')+
-    '<div class="k-sec">'+esc(t('draft.prio'))+'</div>'+uiChips(Object.keys(MUS).filter(k=>!MUS[k].opt&&draftFocus(k)).map(k=>[k,tr(mn(k))]),s.prio,'draftPrio')+
-    uiList([uiRow({pic:uiInfoGlyph(),label:esc(t('draft.gym')),raw:true,chev:true,onclick:'gymSheet()'})])+
-    uiBtn(t(s.res?'draft.again':'draft.make'),'draftMake()','primary',DRAFT_UI.busy?' disabled aria-busy="true"':'')+
-    '<div id="dres" class="wk-flat">'+draftResultHTML()+'</div>';
-  return uiScreen({title:t('draft.title'),body:body});
-}
-function draftResultHTML(){
+function viewDraft(){return lkExact()}   // the last step of "Build me a plan" (ui/screen-plan-look.js)
+function draftResultHTML(noBtn){
   const s=draftState(), r=s.res;
   if(!r)return'';
   const pr=draftPlan(r,s);
@@ -61,8 +45,8 @@ function draftResultHTML(){
   h+=uiList([uiRow({label:esc(t('draft.whatRir')),raw:true,chev:true,onclick:'abbrSheet(ABBR_KEY.RIR)'})].concat(
     r.flags&&r.flags.length?[uiRow({pic:uiInfoGlyph(),label:esc(t('draft.flags')),raw:true,chev:true,cls:'wk-wrap',
       end:'<span class="wk-num">'+fmtNum(r.flags.length)+'</span>',onclick:'draftFlags()'})]:[]));
-  h+=uiBtn(t('draft.open'),'draftOpen()','primary')+
-    '<p class="k-sub wk-src" id="dsrc">'+(DRAFT_UI.busy?uiWaitIn(t('draft.srcBusy')):esc(draftSrcText(r)))+'</p>';
+  h+=(noBtn?'':uiBtn(t('draft.open'),'draftOpen()','primary'))+
+    '<p class="k-sub wk-src" id="dsrc">'+(DRAFT_UI.busy?uiWaitIn(t('draft.srcBusy')):esc(draftSrcText(r)))+'</p>'+(r.src==='ai'?'':proMark('draft'));
   return h;
 }
 /* A limit is kept with the moment it was hit, so "try again at 14:30" stays
@@ -101,7 +85,7 @@ async function draftMake(){
   const y=window.scrollY; render(); window.scrollTo(0,y);
 }
 function draftOpen(){
-  const s=draftState(), r=s.res; if(!r)return;
+  const s=draftState(), r=s.res; if(!r||proDoor())return;   // the draft itself stays where it is
   const p=draftPlan(r,s);
   openBuilder({name:t('draft.name')+(s.prio.length?' · '+tr(mn(s.prio[0])):'')+' · '+s.days+'×',days:p.days,kind:'custom',src:tr(p.src)});
   MB.weeks=p.weeks;MB.startRIR=p.startRIR;MB.endRIR=p.endRIR;mbKeep();

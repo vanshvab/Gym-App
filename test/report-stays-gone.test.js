@@ -30,21 +30,23 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     [['d1','see you at six',now-120000],['d2','kjøp proteinet mitt',now-60000]]
       .forEach(r=>W.DB.db.prepare('INSERT INTO messages (id,from_id,to_id,body,created_at) VALUES (?,?,?,?,?)').run(r[0],dm.id,ivan.id,r[1],r[2]));
     const SIGN=`CL().token=${JSON.stringify(ivan.token)};CL().user={handle:'ivan',name:'Ivan'};`;
-    const P=await boot({lang,seed:'none',state:SIGN});
-    if(!P){console.log('SKIP: playwright is not installed here');process.exit(0)}
     /* the Worker behind every /api call; a thread request can be held until let go */
     let hold=false, held=0, release=null;
     const gate=new Promise(r=>{release=r});
-    await P.page.route('**/api/**',async function(route){
-      const q=route.request(), u=new URL(q.url());
-      const init={method:q.method(),headers:q.headers()}, body=q.postData();
-      if(body!=null&&!/^(GET|HEAD)$/.test(init.method))init.body=body;
-      /* the server answers at once (before the report); only the answer's way back is held */
-      const res=await W.fetchRaw(new Request('https://overhuman.app'+u.pathname+u.search,init));
-      if(hold&&q.method()==='GET'&&/\/api\/messages$/.test(u.pathname)&&u.searchParams.get('with')){held++;await gate}
-      const hdr={}; res.headers.forEach((v,k)=>{hdr[k]=v});
-      await route.fulfill({status:res.status,headers:hdr,body:Buffer.from(await res.arrayBuffer())});
-    });
+    const wire=async pg=>{
+      await pg.route('**/api/**',async function(route){
+        const q=route.request(), u=new URL(q.url());
+        const init={method:q.method(),headers:q.headers()}, body=q.postData();
+        if(body!=null&&!/^(GET|HEAD)$/.test(init.method))init.body=body;
+        /* the server answers at once (before the report); only the answer's way back is held */
+        const res=await W.fetchRaw(new Request('https://overhuman.app'+u.pathname+u.search,init));
+        if(hold&&q.method()==='GET'&&/\/api\/messages$/.test(u.pathname)&&u.searchParams.get('with')){held++;await gate}
+        const hdr={}; res.headers.forEach((v,k)=>{hdr[k]=v});
+        await route.fulfill({status:res.status,headers:hdr,body:Buffer.from(await res.arrayBuffer())});
+      });
+    };
+    const P=await boot({lang,seed:'none',state:SIGN,wire});
+    if(!P){console.log('SKIP: playwright is not installed here');process.exit(0)}
     await P.page.evaluate(()=>{CHAT=null;openChat('dmytro')});
     await P.page.waitForFunction(()=>CHAT&&CHAT.data&&document.querySelector('#thread .clb[data-mid="d2"]'),null,{timeout:8000});
 

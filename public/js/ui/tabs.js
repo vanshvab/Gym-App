@@ -42,6 +42,21 @@ const TABS=TABS_NEW.slice();
 const tabLabel=l=>/^nd\./.test(l)?t(l):tr(l);
 /* A name that is not a tab of its own and where it leads. */
 const TAB_ALIAS={crew:{tab:'me',nav:[{screen:'crew',params:{}}]}};
+/* A screen whose page IS a tab's own page, opened over whatever was open: the route stays on the stack, so Back returns
+   to that place and its scroll, and what it draws is the tab's page itself, never a second version of it (Ivan, 23 Dec:
+   «нічого зайвого бути не має. Дублікатів також»; docs/redesign/ia.md 2 and 8).
+     tab   whose page it is: its hue and its button in the bar are the live ones while it is open
+     mode  the mode of the tab's switch it is: [the view choice, its value, the mode a tab with no choice yet opens] */
+const TAB_PAGES={strategy:{tab:'food',mode:['food.scope','strategy','log']}};
+const tabPageNow=()=>{const c=typeof NAV!=='undefined'&&NAV.length?NAV[NAV.length-1]:null;return c&&Object.prototype.hasOwnProperty.call(TAB_PAGES,c.screen)?TAB_PAGES[c.screen]:null};
+/* The tab whose page is on screen. */
+const tabShown=()=>{const p=tabPageNow();return p?p.tab:TAB};
+/* Another mode chosen on the switch of such a page: the person is on the tab itself from here, so the page closes.
+   → was one closed, and is `val` the mode that tab already stands on (then render() puts back its own scroll). */
+function tabPageLeave(key,val){
+  const p=tabPageNow();if(!p||!p.mode||p.mode[0]!==key)return null;
+  TAB=p.tab;NAV=[];return{same:viewOf(key,p.mode[2])===val};
+}
 const tabOf=id=>TABS.find(x=>x.id===id)||null;
 const tabIds=pick=>TABS.filter(pick).map(x=>x.id);
 const tabGym=()=>(TABS.find(x=>x.gym)||TABS[0]).id;
@@ -99,7 +114,7 @@ function renderTabs(){
    area-coloured rule uses (Ivan, 14 Dec: «трошки кольорових фокусів … для спрощення навігації»). */
 function tabsArea(root){
   if(!root||typeof root.getAttribute!=='function'||typeof root.setAttribute!=='function')return;   // a test's small DOM may have no attributes on <html>
-  const x=tabOf(TAB), a=(x&&x.area)||'more';
+  const x=tabOf(tabShown()), a=(x&&x.area)||'more';
   if(root.getAttribute('data-area')!==a)root.setAttribute('data-area',a);
 }
 /* The live tab and the badge, on the buttons already there. In the beta
@@ -111,13 +126,13 @@ function tabsArea(root){
 /* The live pill's spring: the tab bar's pill and a screen's mode switch (kit.js segSettle) move on the same one. */
 const PILL_SPRING={duration:460,easing:'cubic-bezier(.34,1.3,.5,1)'};
 function tabsMark(bar,t,cap,fresh){
-  const btns=[].slice.call(bar.querySelectorAll('button[data-tab]'));
+  const btns=[].slice.call(bar.querySelectorAll('button[data-tab]')), live=tabShown();
   const calm=typeof matchMedia!=='function'||matchMedia('(prefers-reduced-motion: reduce)').matches;
   const pill=cap?bar.querySelector('.tpill'):null, anim=!!(pill&&!fresh&&!calm&&pill.animate);
   const was=anim?btns.map(b=>b.getBoundingClientRect().left):null, pw=anim?pill.getBoundingClientRect():null;
   let moved=false;
   btns.forEach(function(b,i){
-    const x=t[i], on=TAB===x.id, had=b.getAttribute('aria-current')==='page';
+    const x=t[i], on=live===x.id, had=b.getAttribute('aria-current')==='page';
     if(on!==had||fresh){
       if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
       const s=b.querySelector('svg');if(s)s.outerHTML=icon(x.icon,cap?24:26,0,on);

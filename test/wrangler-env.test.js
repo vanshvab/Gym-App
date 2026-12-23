@@ -129,7 +129,16 @@ function tables(){
 }
 const TABLES=tables();
 const TWINLESS=['','vars','migrations'];   /* top-level keys, the vars (tested above), shared migrations */
-Object.keys(TABLES).filter(n=>!/^env\./.test(n)&&TWINLESS.indexOf(n)<0).forEach(function(name){
+/* The reverse case: what the account behind env.legacy does not have. Ivan, 23 Dec: R2 is switched on only in the new
+   account. A binding to a bucket that is not there stops the deploy, so a twin here would stop the live site's. */
+const MAIN_ONLY=['r2_buckets'];
+MAIN_ONLY.forEach(function(name){
+  t('['+name+'] is only in the account that has it: under env.legacy it would stop the live site\'s deploy',function(){
+    ok(TABLES[name],'the main deployment has no ['+name+']');
+    ok(!TABLES['env.legacy.'+name],'[env.legacy.'+name+'] names something that account does not have');
+  });
+});
+Object.keys(TABLES).filter(n=>!/^env\./.test(n)&&TWINLESS.concat(MAIN_ONLY).indexOf(n)<0).forEach(function(name){
   t('['+name+'] is repeated under env.legacy with the same contents',function(){
     const main=TABLES[name], leg=TABLES['env.legacy.'+name];
     ok(leg,'the live deployment has no [env.legacy.'+name+']: a named environment inherits nothing, so it runs without it');
@@ -145,6 +154,18 @@ t('the parser sees every block it is meant to compare',function(){
   /* The loop above passes trivially if the parser finds no tables. */
   ok(['assets','d1_databases','ai','durable_objects.bindings','triggers'].every(n=>TABLES[n]&&TABLES['env.legacy.'+n]),
      'the parser no longer sees the blocks it is meant to compare: '+Object.keys(TABLES).join(', '));
+});
+/* 23 Dec: two pull requests carried the same [[r2_buckets]] block, git kept both, and the new account's deploy stopped. */
+t('a deployment names each of its bindings once',function(){
+  const names={main:[],legacy:[]};
+  Object.keys(TABLES).forEach(function(n){
+    const at=/^env\.legacy\./.test(n)?names.legacy:names.main;
+    TABLES[n].forEach(function(b){const k=b.binding||(/durable_objects\.bindings$/.test(n)&&b.name);if(k)at.push(k)});
+  });
+  Object.keys(names).forEach(function(d){
+    ok(names[d].length>3,'the parser no longer sees the bindings of '+d);
+    is(names[d].filter((k,i)=>names[d].indexOf(k)!==i),[],d+' names a binding twice:');
+  });
 });
 t('both deployments are the same Worker',function(){
   is((TABLES['env.legacy']||[{}])[0].name,TABLES[''][0].name,'name');

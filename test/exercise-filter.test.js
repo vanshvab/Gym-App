@@ -42,7 +42,9 @@ const countOf=(p,ctx)=>p.value(ctx==='ex'
 
 (async()=>{
   for(const lang of ['en','uk']){
-    const P=await boot({lang,seed:'lifter',page:{viewport:{width:320,height:568},reducedMotion:'reduce'}});
+    const P=await boot({lang,seed:'lifter',page:{viewport:{width:320,height:568},reducedMotion:'reduce'},
+      wire:pg=>pg.context().route('**/test-photo.jpg',r=>r.fulfill({status:200,contentType:'image/jpeg',      // the thumbnail check's stand-in photo
+        body:require('fs').readFileSync(require('path').join(__dirname,'fixtures','avatar-256.jpg'))}))});
     if(!P){console.log('SKIP: playwright is not installed here');process.exit(0)}
     for(const ctx of ['ex','pick']){
       const open=async()=>{
@@ -69,11 +71,23 @@ const countOf=(p,ctx)=>p.value(ctx==='ex'
         }
         await reset(P);
       });
-      await t(tag+'every tile has a picture, and the equipment is drawn in the body map\'s three tones',async()=>{
+      /* The sculpted figure's tile (22 Dec) is one cell of a picture: lit when the cell the tile really shows — read
+         back from its computed background — holds the body map's violet. */
+      await P.page.waitForFunction("bplReady('part')");
+      await P.page.evaluate(async()=>{const im=new Image();im.src=bplUrl('part-'+bplSex()+'-'+bplTheme());await im.decode();
+        window.__lit=el=>{const s=getComputedStyle(el),z=s.backgroundSize.split(' ').map(parseFloat),q=s.backgroundPosition.split(' ').map(parseFloat);
+          if(s.backgroundImage.indexOf('/part-')<0||z.some(v=>!(v>100)))return false;
+          const w=im.width*100/z[0],h=im.height*100/z[1],c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+          g.drawImage(im,(im.width-w)*q[0]/100,(im.height-h)*q[1]/100,w,h,0,0,w,h);
+          const d=g.getImageData(0,0,w,h).data;let n=0;for(let k=0;k<d.length;k+=4)if(d[k+3]>200&&d[k+2]-d[k+1]>35)n++;return n/(d.length/4)>0.04}});
+      await t(tag+'every tile has a picture: a drawing in the body map\'s three tones, or the thing itself (stationPic, Ivan, 22 Dec: «Да, публікуємо всі»)',async()=>{
         for(const kind of ['m','eq']){
           for(const v of ['',...(kind==='m'?GROUPS_M:GROUPS_EQ)]){
             await P.page.evaluate(a=>{fltOpen(a.c,a.k);fltBack();if(a.v)fltTile(a.v);if(!document.querySelector('#scrim'))fltOpen(a.c,a.k)},{c:ctx,k:kind,v});
             const bad=await P.page.evaluate(()=>[...document.querySelectorAll('#scrim .flttile')].filter(b=>{
+              const img=[...b.querySelectorAll('.fltfig .stpic img')].map(m=>m.getAttribute('src'));
+              if(img.length)return!/^\/img\/eq\/gym\/([a-z]+)\.webp \/img\/eq\/gym\/\1-l\.webp$/.test(img.join(' '));
+              const pic=b.querySelector('.fltfig .bpl-p');if(pic)return!window.__lit(pic);
               const svg=b.querySelector('.fltfig svg');if(!svg)return true;
               const fills=[...svg.querySelectorAll('[fill],[stroke]')].map(e=>(e.getAttribute('fill')||'')+(e.getAttribute('stroke')||''));
               return !fills.some(f=>/--bm-hi/.test(f))||fills.some(f=>/#[0-9a-f]{3}/i.test(f));
@@ -90,7 +104,7 @@ const countOf=(p,ctx)=>p.value(ctx==='ex'
         for(const g of Object.keys(MUS_PARTS)){
           await P.page.evaluate(a=>{fltOpen(a.c,'m');fltBack();fltTile(a.g)},{c:ctx,g});
           const dark=await P.page.evaluate(()=>[...document.querySelectorAll('#scrim .fltparts .flttile')].filter(b=>
-            !b.querySelector('g[fill="var(--bm-hi)"] path')).map(b=>b.textContent.trim()));
+            !(b.querySelector('.bpl-p')?window.__lit(b.querySelector('.bpl-p')):b.querySelector('g[fill="var(--bm-hi)"] path'))).map(b=>b.textContent.trim()));
           is(dark.join(','),'',g+': a part with nothing lit');
           /* No caption breaks inside a word or spills out of its tile. */
           const broken=await P.page.evaluate(()=>[...document.querySelectorAll('#scrim .fltcap')].filter(c=>{
@@ -114,9 +128,9 @@ const countOf=(p,ctx)=>p.value(ctx==='ex'
         await P.page.evaluate(c=>{fltOpen(c,'m');fltBack();fltTile('chest')},ctx);
         const sel=await P.page.evaluate(()=>{
           const on=document.querySelector('#scrim .fltpane[data-p="0"] .flttile.on'), off=document.querySelector('#scrim .flttile:not(.on)');
-          const lit=on.querySelector('g[fill="var(--bm-hi)"] path');
+          const lit=on.querySelector('g[fill="var(--bm-hi)"] path'),pic=on.querySelector('.bpl-p');
           return {onC:getComputedStyle(on).color,offC:getComputedStyle(off).color,ring:getComputedStyle(on).boxShadow,
-            lit:getComputedStyle(lit).fill,pick:getComputedStyle(document.documentElement).getPropertyValue('--pick').trim()}});
+            lit:pic?(window.__lit(pic)?'rgb(139, 92, 246)':'unlit'):getComputedStyle(lit).fill,pick:getComputedStyle(document.documentElement).getPropertyValue('--pick').trim()}});
         is(sel.onC,sel.offC,'the chosen tile inverted its colours');
         ok(/139, 92, 246/.test(sel.ring),'no violet edge: '+sel.ring);
         is(sel.lit,'rgb(139, 92, 246)','the lit muscle of the chosen tile');
@@ -234,6 +248,25 @@ const countOf=(p,ctx)=>p.value(ctx==='ex'
         ok(pane==='true,false'||pane==='false,true','both levels are reachable at once: '+pane);
         await P.page.evaluate(()=>closeSheet());
       });
+      /* Ivan, 23 Dec, Machines ticked in the Equipment sheet: «Не можу скасувати вибір», «Треба перестрибувати обов'язково
+         на щось інше». Real taps on the ticked tile, on both levels. */
+      await t(tag+'a ticked tile tapped again is let go: a part gives its group back, "All" and a group give everything',async()=>{
+        const st=()=>P.page.evaluate(()=>({eq:FLTOPEN.eq,level:document.querySelector('#scrim .fltsheet').dataset.level,
+          on:[...document.querySelectorAll('#scrim .fltpane:not([inert]) .flttile.on')].map(b=>b.dataset.v),
+          n:+document.querySelector('#fltshow').textContent.replace(/\D/g,'')}));
+        const tap=async(pane,v)=>{await P.page.click('#scrim .fltpane[data-p="'+pane+'"] .flttile[data-v="'+v+'"]');await P.page.waitForTimeout(80)};
+        await reset(P);await P.page.evaluate(c=>fltOpen(c,'eq'),ctx);await P.page.waitForTimeout(350);
+        const all=(await st()).n;
+        await tap(0,'machine');await tap(1,'=cable');is((await st()).eq,'=cable');
+        await tap(1,'=cable');let s=await st();is(s.eq,'machine','the part let go');is(s.on.join(),'machine');is(s.level,'1');
+        await tap(1,'machine');s=await st();is(s.eq,'','the group let go');is(s.level,'0','up at the groups');is(s.on.join(),'','All is ticked: its value is empty');is(s.n,all,'the button counts everything');
+        await tap(0,'band');is((await st()).eq,'band');await tap(0,'band');is((await st()).eq,'','a group without parts');
+        await tap(0,'machine');await tap(1,'=cable');await P.page.click('#scrim .flthead .iconbtn');await P.page.waitForTimeout(80);
+        await tap(0,'machine');s=await st();is(s.eq,'','a group ticked by its part');is(s.level,'0');
+        await P.page.click('#fltshow');await P.page.waitForTimeout(300);
+        is(await P.value(ctx==='ex'?"window.__exeq||''":"window.__pickeq||''"),'','the list is no longer filtered');
+        await reset(P);
+      });
       await t(tag+'every tile counts with the other filter; a tile that would give nothing is dimmed and cannot be chosen',async()=>{
         await reset(P);
         await P.page.evaluate(c=>{const k=FLT[c];window[k.eq]='=barbell';fltOpen(c,'m');fltTile('shoulders')},ctx);
@@ -264,31 +297,30 @@ const countOf=(p,ctx)=>p.value(ctx==='ex'
       });
       await reset(P);
     }
-    await t(lang+': a row shows the movement\'s muscle on the mannequin, from one shared drawing',async()=>{
+    await t(lang+': a row shows the movement\'s muscle on the mannequin, from one shared picture',async()=>{
       await reset(P);
       await P.screen("NAV=[{screen:'exList',params:{}}]",'.exqbtn');
       const r=await P.page.evaluate(()=>{
         const rows=[...document.querySelectorAll('.k-list .k-row')];
-        const lit=rows.filter(rw=>[...rw.querySelectorAll('.exthumb.mt use')].some(u=>u.getAttribute('fill')==='var(--pick)'));
-        /* A movement that names no muscle (a warm-up, a stretch, jumping jacks) shows its equipment instead: nothing to light. */
-        const art=rows.filter(rw=>rw.querySelector('.exthumb .exart:not(.mtfig)')).length;
-        const sprites=document.querySelectorAll('svg[id^="mtsprite-"]').length;
+        /* lit: pieces of the picture laid over the body — a tile of one layer is the body with nothing lit */
+        const lit=rows.filter(rw=>{const f=rw.querySelector('.exthumb.mt .bpl-t');return f&&f.style.backgroundPosition.split(',').length>1});
+        /* A movement that names no muscle (a warm-up, a stretch, jumping jacks) shows what it is instead, or the body unlit. */
+        const none=rows.filter(rw=>!rw.querySelector('.exthumb').getAttribute('aria-label')).length;
+        const from=[...new Set(rows.map(rw=>rw.querySelector('.exthumb .bpl-t')).filter(Boolean).map(f=>getComputedStyle(f).getPropertyValue('--bpl')))];
         const heavy=rows.filter(rw=>rw.querySelector('.exthumb').innerHTML.length>1500).length;
         const noMus=CAT.filter(e=>!(e.pri||[]).some(k=>MUS[k]))[0];
-        return {rows:rows.length,lit:lit.length,art,sprites,heavy,noMus:noMus?exPic(noMus,48):''};
+        return {rows:rows.length,lit:lit.length,none,from,heavy,noMus:noMus?exPic(noMus,48):''};
       });
       ok(r.rows>=40,'premise: a page of rows ('+r.rows+')');
-      
-      ok(r.lit>=r.rows-r.art-3,'rows without their muscle lit: '+(r.rows-r.lit-r.art)+' of '+r.rows+' ('+r.art+' name no muscle)');
-      is(r.sprites,1,'the figure is put on the page once');
+      is(r.lit,r.rows-r.none,'rows with their muscle lit');
+      ok(r.none<r.rows/2,'premise: most rows name a muscle ('+r.none+' of '+r.rows+' do not)');
+      is(r.from.length,1,'all from one picture: '+r.from);
       is(r.heavy,0,'a row carries the drawing itself instead of pointing at it');
-      if(r.noMus)ok(/exart/.test(r.noMus)&&!/mtsprite/.test(r.noMus),'a movement with no muscle shows its equipment');
+      if(r.noMus)ok(/exart/.test(r.noMus)&&!/bpl-t/.test(r.noMus),'a movement with no muscle shows its equipment');
     });
     await t(lang+': a thumbnail is a photo or the mannequin, never both at once',async()=>{
       /* Ivan, the logger, 7 Dec: the photo with a see-through violet mannequin
          over it. A real JPEG from the fixtures stands in for the photo host. */
-      await P.page.context().route('**/test-photo.jpg',r=>r.fulfill({status:200,contentType:'image/jpeg',
-        body:require('fs').readFileSync(require('path').join(__dirname,'fixtures','avatar-256.jpg'))}));
       const id=await P.page.evaluate(()=>CAT.find(e=>EXIMG[e.id]&&(e.pri||[]).some(k=>MUS[k])).id);
       await P.page.evaluate(id=>{const d=document.createElement('div');d.id='thtest';
         d.style.cssText='position:fixed;left:20px;top:20px;z-index:200';

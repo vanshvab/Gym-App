@@ -34,6 +34,14 @@ function zoneOf(kind,pct){
 }
 
 /* ---------- the records ---------- */
+/* What each zone 1–4 reaches, in the threshold's own unit: whole watts or beats as zoneOf would sort them (it rounds the
+   percent, so 226 W of 250 is 90 % and still zone 3), the speed where the next zone begins for pace. */
+function zoneEdges(kind,thr){
+  return ZONES[kind].map(p=>{const e=(p+.5)*thr/100;return kind==='pace'?e:Math.ceil(e-1e-9)-1});
+}
+const THR_TEST20=0.95;   // the best 20 minutes to a threshold  @source S42
+/* Critical swim speed, m/s, of 400 m and 200 m in seconds; null when 400 took no more than twice the 200. Wakayoshi 1992 */
+const thrCss=(t400,t200)=>t400>2*t200*(1-1e-9)&&t200>0?200/(t400-t200):null;
 const thrList=()=>{const o=ST.thr||{};return Object.keys(o).map(k=>o[k]).filter(r=>r&&typeof r==='object')};
 /* The record in force for a kind and sport on a date: set from the latest
    date not after it; two from the same date — the later decision. A sport
@@ -51,6 +59,23 @@ function thrSet(kind,sport,v,from,src){
   ST.thr[r.id]=r; save();
   return r;
 }
+/* The values a sport went through, oldest first: one for a date, the later decision. */
+function thrHistory(kind,sport){
+  const all=thrList().filter(r=>r.kind===kind&&!r.off&&isFinite(r.v)), own=all.filter(r=>r.sport===sport), l=own.length?own:all.filter(r=>r.sport==='all'), by={};
+  l.forEach(r=>{if(!by[r.from]||(by[r.from].at||0)<=(r.at||0))by[r.from]=r});
+  return Object.keys(by).sort().map(d=>by[d]);
+}
+/* "Not now" to a proposal is a decision too, kept beside the thresholds under one id for each kind and sport, so it
+   travels like them. The same or a lower value is not offered again; a higher one is. A threshold heart rate with
+   nothing to compare it with is not offered either: the average of an easy ride would pass for one (see hard above). */
+function thrDecline(o){
+  if(!ST.thr||typeof ST.thr!=='object'||Array.isArray(ST.thr))ST.thr={};
+  const id='no:'+o.kind+':'+o.sport;
+  ST.thr[id]={id:id,kind:'no-'+o.kind,sport:o.sport,v:o.v,from:today(),at:stampAt(),src:'declined',off:false}; save();
+}
+/* The value the way it is said: whole watts and beats, whole seconds of a pace. */
+const thrSaid=(kind,v)=>Math.round(kind==='pace'?1000/v:kind==='css'?100/v:v);
+const thrOffers=date=>thrPropose(date).filter(o=>{if(o.was==null?o.kind==='hr':thrSaid(o.kind,o.v)===thrSaid(o.kind,o.was))return false;const n=(ST.thr||{})['no:'+o.kind+':'+o.sport];return!(n&&!n.off&&o.v<=n.v*(1+1e-9))});
 function thrOff(id){
   const r=ST.thr&&ST.thr[id]; if(!r)return null;
   ST.thr[id]=Object.assign({},r,{off:true,at:Math.max(Date.now(),(r.at||0)+1)}); save();
@@ -66,9 +91,9 @@ function hrMaxSeen(date){
   /* The history sorted once per state (stMemo), then the first three inside the
      24 months: it was filtered and sorted whole for every date asked. The sort
      is stable, so equal maxima keep their order, as before. */
-  const all=stMemo('hrMaxSorted',[],function(){return thrActs().filter(a=>a&&a.hrMax>0).sort((a,b)=>b.hrMax-a.hrMax)});
-  const l=[];
-  for(let i=0;i<all.length&&l.length<3;i++){const a=all[i];if(a.date<=date&&thrDays(a.date,date)<730)l.push(a)}
+  const all=stMemo('hrMaxSorted',[],function(){return thrActs().filter(a=>a&&a.hrMax>0).sort((a,b)=>b.hrMax-a.hrMax).map(a=>({a:a,day:thrDays('2000-01-01',a.date)}))});
+  const l=[], D=thrDays('2000-01-01',date);
+  for(let i=0;i<all.length&&l.length<3;i++){const k=D-all[i].day;if(k>=0&&k<730)l.push(all[i].a)}
   return l.length>=3?{v:l[2].hrMax,act:l[2].id}:null;
 }
 function ageOn(bday,date){
@@ -76,6 +101,17 @@ function ageOn(bday,date){
   let y=+date.slice(0,4)-+bday.slice(0,4);
   if(date.slice(5,10)<bday.slice(5,10))y--;
   return y>0?y:null;
+}
+/* The maximum when none is typed in. The highest beats of workouts are only as high as the person has gone: after three
+   easy rides the third highest was 120, the threshold came out near 111 and every Load too high. So what was seen counts once it
+   comes within one standard error of what the age says (a sign the heart has been near its limit), and from there it
+   is a measurement and wins, higher or lower. Until then the age formula stands (Ivan, 23 Dec). With no birthday there
+   is nothing to compare with and what was seen stands, as before. */
+const HR_AGE_SEE=10.8;   // beats/min, Nes 2013  @source S277
+function hrMaxFound(date){
+  const s=hrMaxSeen(date), age=ageOn((ST.profile||{}).bday,date), f=age?208-0.7*age:null;     // Tanaka 2001
+  if(s&&(f==null||s.v>=f-HR_AGE_SEE))return{v:s.v,src:'seen'};
+  return f!=null?{v:f,src:'age'}:null;
 }
 /* hrOn is asked once per activity on every read of the load (loadDays), so
    the answer is kept per date and sport (stMemo, core/store.js): thrown away
@@ -93,8 +129,7 @@ function hrOn(date,sport){
 function hrCalc(date,sport){
   const p=ST.profile||{};
   let max=thrAt('max',sport,date);
-  if(max==null){const s=hrMaxSeen(date);if(s)max=s.v}
-  if(max==null){const age=ageOn(p.bday,date);if(age)max=208-0.7*age}     // Tanaka 2001
+  if(max==null){const f=hrMaxFound(date);if(f)max=f.v}
   let rest=typeof dailyAvg==='function'?dailyAvg('rhr',30,date):null;
   if(rest==null)rest=thrAt('rest',sport,date);
   if(rest==null)rest=60;
@@ -115,6 +150,8 @@ function hrCalc(date,sport){
    cannot overshoot.                                                       */
 const isEbike=a=>!!(a&&(a.ebike||/^e_bike/.test(a.gtype||'')));
 const flatRun=a=>!(a.elev>0)||a.elev/a.dist<=15;
+/* A ride read from a file knows its best 20 minutes (import-rides.js); any other gives its average, the floor of it. */
+const pwr20=a=>+((a.best||{})[1200])||a.pw;
 function thrPropose(date){
   date=date||today();
   const win=thrActs().filter(a=>a&&a.date<=date&&thrDays(a.date,date)<42);
@@ -129,8 +166,8 @@ function thrPropose(date){
      (A3 audit, D4). A session with no heart rate proves nothing. Against a
      threshold already in force the rule is unchanged: higher by the margin. */
   const hard=a=>{const thr=hrOn(a.date,'all').thr;return a.hr>0&&thr>0&&zoneOf('hr',a.hr/thr)>=4};
-  const bp=best(win.filter(a=>(a.type==='bike'||a.type==='spin')&&!isEbike(a)&&a.dur>=20),a=>a.pw);
-  if(bp){const v=Math.round(bp.v*0.95), cur=thrAt('power','bike',date);
+  const bp=best(win.filter(a=>(a.type==='bike'||a.type==='spin')&&!isEbike(a)&&a.dur>=20),a=>pwr20(a));
+  if(bp){const v=Math.round(bp.v*THR_TEST20), cur=thrAt('power','bike',date);
     if(cur==null?hard(bp.a):v>=cur*1.03)add('power','bike',cur,v,bp.a)}
 
   const br=best(win.filter(a=>(a.type==='run'||a.type==='treadmill')&&a.dur>=30&&a.dist>0&&flatRun(a)),a=>a.dist*1000/(a.dur*60));

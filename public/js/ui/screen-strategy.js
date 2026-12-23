@@ -14,6 +14,7 @@
 function viewStrategy(){
   SXI=[];
   let h=uiTitle(esc(tr('Стратегія')),{sub:esc(tr('План, звідки він узявся і що модель уже вивчила'))});
+  h+=weekAnCard();   // the week's analysis first (Ivan, 22 Dec)
   h+=stratShortcuts();
   h+=stratProgram();
   h+=stratTargets();
@@ -46,8 +47,7 @@ function stratProgram(){
     '<span>'+(ph.start?fmtD(ph.start):esc(tr('початок не задано')))+(ph.weeks?' · '+ph.weeks+' '+esc(tr('тиж')):'')+'</span></div>'+
     (g.kcal>0?'<div class="pgavg"><b class="num">'+fmtNum(fnum(g.kcal))+'</b><span>'+esc(tr('ккал/день у середньому'))+'</span></div>':'')+'</div>';
   if(!(g.kcal>0))
-    return h+'<p class="tiny muted" style="margin:12px 0 0">'+esc(nutT('food.stratNoWeek')+' '+nutT('food.stratLogIt')+' '+measureRuleText())+'</p>'+
-      '<div class="row" style="margin-top:12px"><button class="btn grow" onclick="phaseSheet()">Обрати ціль</button></div></div>';
+    return h+'<p class="tiny muted" style="margin:12px 0 0">'+esc(nutT('food.stratNoWeek')+' '+nutT('food.stratLogIt')+' '+measureRuleText())+'</p></div>';
 
   const flat=days.every(function(x){return x.t.kind==='flat'});
   const mx=Math.max(g.kcal,Math.max.apply(null,days.map(function(x){return x.kcal})))*1.06||1;
@@ -112,29 +112,18 @@ function stratProgram(){
   h+='<p class="tiny dim" style="margin:10px 0 0">'+esc(flat?nutT('food.pgFlat')
       : Math.abs(dWk)<10?nutT('food.pgCycle')
       : nutT(dl?'food.pgCycleDeload':'food.pgCycleFloor',{n:fmtNum(Math.abs(dWk)),sign:dWk>0?'+':'−'}))+'</p>';
-  /* Кнопка дії. Поки програми немає, складання з нуля — головне, що тут
-     можна зробити. Щойно вона є, «Нова програма» головною бути перестає:
-     найпомітніша кнопка на екрані, яка пропонує створити те, що вже
-     створено, читається як «нічого не збереглося», і людина починає
-     сумніватися, чи застосунок узагалі щось памʼятає. Тоді головне — чек-ін,
-     а складання з нуля стає тим, чим воно є: рідкісною дією, яка стирає
-     поточну програму. */
+  /* What can be done with the programme itself, and nothing the screen already offers above: the week's analysis is
+     the card at the top and the goal is its tile (Ivan, 23 Dec: «нічого зайвого бути не має. Дублікатів також»).
+     With no programme yet, making one is the main thing here. Once there is one, starting over is a rare step that
+     replaces it, so it is the quiet button: a loud «new programme» beside a programme that exists read as
+     «nothing was saved». */
   /* curPhase() never comes back empty — it makes a default one when the goal
      changes — so its existence proves nothing. A phase the person actually
      started carries the day they started it; the auto-made one carries null.
      That is the honest test for "is there a program here". */
   const cph=curPhase(), got=!!(cph&&cph.start);
-  if(!got){
-    h+='<button class="btn block primary" style="margin-top:14px" onclick="wizStart()">Скласти програму</button>'+
-       '<div class="row" style="margin-top:8px">'+
-       '<button class="btn grow" onclick="phaseSheet()">Змінити ціль</button>'+
-       '<button class="btn grow" onclick="checkInSheet()">Чек-ін</button></div>';
-  }else{
-    h+='<button class="btn block primary" style="margin-top:14px" onclick="checkInSheet()">Чек-ін</button>'+
-       '<div class="row" style="margin-top:8px">'+
-       '<button class="btn grow" onclick="phaseSheet()">Змінити ціль</button>'+
-       '<button class="btn grow ghost" onclick="wizRestartAsk()">Почати заново</button></div>';
-  }
+  h+=got?'<button class="btn block ghost" style="margin-top:14px" onclick="wizRestartAsk()">'+esc(nutT('food.pgRestart'))+'</button>'
+    :'<button class="btn block primary" style="margin-top:14px" onclick="wizStart()">'+esc(nutT('food.pgMake'))+'</button>';
   return h+'</div>';
 }
 function planSet(d,v){setPlanDay(d,!!v);save();render()}
@@ -153,21 +142,13 @@ function wizRestartAsk(){
 
 /* ---------- shortcuts ----------
    The things done on this tab, one tap away at the top instead of at the
-   end of a long read: the weekly check-in, logging the cycle, changing the
+   end of a long read: logging the cycle, changing the
    goal, setting targets by hand. */
 function stratShortcuts(){
   /* Each tile draws its own state instead of carrying a generic glyph: the
-     week to the check-in as seven days, the cycle as a ring, the goal as
-     the rate it moves weight at, the targets as the day's macro split. */
+     cycle as a ring, the goal as the rate it moves weight at, the targets as
+     the day's macro split. */
   const tiles=[];
-  { // check-in: the seven days since the last one
-    const last=foodState().lastCheckIn, since=last?Math.min(7,dayGap(last,today())):7, due=checkInDue();
-    let d='';for(let i=0;i<7;i++)d+='<i class="'+(i<since?'f':'')+'"></i>';
-    tiles.push(['Чек-ін',due?(last?'Час для чек-іну':'Перший чек-ін'):tr('Через')+' '+(7-since)+' '+plural3(7-since,'день','дні','днів'),
-      /* The seven bars are the days since the last check-in; the count beside
-         them says so in figures (audit D8: the bars had no caption). */
-      '<span class="vis vweek'+(due?' due':'')+'" aria-hidden="true">'+d+'<b class="num">'+since+'/7</b></span>','checkInSheet()',due]);
-  }
   if(typeof hasCycle==='function'&&hasCycle()){ // cycle: the day over its phase line
     /* The cycle zone's badge and its one length (the forecast's, cycModel):
        the ring broke Ivan's no-circles rule (14 Dec) and its "~43" was a
@@ -214,7 +195,7 @@ function todaySheet(){
   const isT=t.kind==='train'||t.kind==='hard', d=Math.round(t.kcal-g.kcal);
   const why=t.kind==='flat'?'Однаково щодня.':(isT?'День тренування: вуглеводи перенесено сюди з днів відпочинку.':(t.kind==='deload'?'Делоад: трохи менше палива.':'День відпочинку: частина вуглеводів переїхала на тренувальні дні.'));
   const from=goalsEstimated()?nutT('food.srcEst')+' '+measureRuleText():
-    (src.kcal==='you'?nutT('food.srcYou'):'Виміряно на чек-іні з твоєї їжі й ваги.');
+    (src.kcal==='you'?nutT('food.srcYou'):nutT('food.srcMeas'));
   sheet('<h3>'+esc(tr('Сьогодні'))+'</h3>'+
     '<div class="tdhead"><div><b class="num">'+fmtNum(fnum(t.kcal))+'<small> '+esc(tr('ккал'))+'</small></b>'+
       (d&&t.kind!=='flat'?'<span>'+(d>0?'+':'−')+fmtNum(fnum(Math.abs(d)))+' '+esc(tr('до середнього'))+' '+fmtNum(fnum(g.kcal))+'</span>':'')+'</div>'+
@@ -249,7 +230,7 @@ function stratTargets(){
       cell(g.c,' '+tr('г'),'Вуглеводи','var(--mc)','c')+'</div>';
   if(!has)h+='<p class="tiny muted">'+esc(t('food.modelBelow'))+'</p>';
   else if(goalsEstimated())h+='<p class="tiny" style="margin:12px 0 0;color:var(--warn)">'+
-    esc(tr('Поки що це оцінка, а не вимір. Записуй їжу й зважуйся — на чек-іні числа стануть твоїми власними.'))+'</p>';
+    esc(t('food.estYet'))+'</p>';
   /* The gap between the plan and the week that actually happened. It is the
      only line here that pushes, and it stays quiet when there is nothing to
      push about. */
@@ -364,7 +345,7 @@ function stratDesign(){
     });
   }
   const i3=sx('Макроси',g.p?fmtNum(fnum(g.p))+' Б · '+fmtNum(fnum(g.f))+' Ж · '+fmtNum(fnum(g.c))+' В':'—',
-    mx?'':'Білок від безжирової маси, жири часткою калорій, решта — вуглеводи. Повний розрахунок із джерелами показує чек-ін.','',mx);
+    mx?'':t('food.macHow'),'',mx);
   const tile=function(i,lab,val,sub){return'<button class="sxtile" onclick="stratInfo('+i+')"><span>'+esc(tr(lab))+'</span><b class="num">'+val+'</b><em>'+esc(tr(sub))+'</em></button>'};
   h+='<div class="sxflow">'+
     tile(i1,'Витрати',tdee?fmtNum(fnum(tdee)):'—',meas?'ккал · вимір':(est?'ккал · оцінка':'ще не виміряно'))+
@@ -454,7 +435,7 @@ function stratInputs(){
 }
 
 /* ---------- what has actually changed ----------
-   Every check-in the engine has written, newest first, with what moved. A
+   Every weekly analysis the engine has written, newest first, with what moved. A
    plan that never changes is not learning; this is the record that it did. */
 function stratCheckins(){
   const hist=(foodState().checkins||[]).filter(function(x){return x.kcal>0});
@@ -613,6 +594,7 @@ function suggInfo(kind){
 function gkName(k){return k==='cut'?t('food.gk_cut'):k==='bulk'?t('food.gk_bulk'):t('food.gk_maintain')}
 let GOALCF=null;
 function goalConfirm(kind,then,preset){
+  if(ageCutAsk(kind,function(){goalConfirm(kind,then,preset)}))return;   // no deficit before the age is known
   const v=goalPreview(kind,preset);
   if(v.same){if(then)then();return}
   const br=bridgeOffer(v.from,v.to);
@@ -672,6 +654,7 @@ function goalDo(){
    confirmation (which calls it again), false when it may go on. */
 let GOALOK=null;
 function goalAsk(kind,then,preset){
+  if(ageCutAsk(kind,then))return true;
   const to=phaseKindFor(kind);
   if(to===curPhase().kind||GOALOK===to)return false;
   goalConfirm(kind,then,preset);
@@ -680,7 +663,7 @@ function goalAsk(kind,then,preset){
 /* The quick plan asks "what are we doing with weight?" — the answer is
    offered as a change of goal once the plan builder is open, not made. */
 function goalAskLater(kind){
-  if(phaseKindFor(kind)===curPhase().kind)return;
+  if(phaseKindFor(kind)===curPhase().kind&&(dietKind(kind)!=='cut'||curPhase().kind==='cut'||ageMinorNow()))return;
   setTimeout(function(){goalConfirm(kind)},0);
 }
 

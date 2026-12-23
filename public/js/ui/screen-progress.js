@@ -10,7 +10,7 @@
    Its own function so picking a column can redraw it in place. */
 function progBody(){
   const wk=addDays(weekStart(today()),-7*VWK),v=weeklyVol(wk),vi=weeklyInd(wk);
-  return bodyMap(bodyForWeek(v,vi),{sex:SEX(),sel:VUSER?VSEL:null,pick:'vcPick'})+
+  return bodyMap(bodyForWeek(v,vi),{sex:SEX(),sel:VUSER?VSEL:null,pick:'vcPick',place:'week'})+
     '<div class="bmlg"><span><i class="p"></i>'+esc(tr('Свої сети'))+'</span><span><i class="s"></i>'+esc(tr('Лише як допоміжний'))+'</span>'+
     (VUSER&&VSEL?'<span><i class="o"></i>'+esc(tr(mn(VSEL)))+'</span>':'')+'</div>';
 }
@@ -25,7 +25,7 @@ function progVolHTML(){
     '<b>'+esc(wl)+'</b><button class="iconbtn sm" aria-label="Наступний тиждень" data-k="vc-next" onclick="vcWeek(-1,this)" '+(VWK?'':'disabled')+'>'+icon('fwd',16)+'</button></div>';
   /* the zone bars or the radar, when the person picked one of them (ui/charts.js musVolProg; Ivan, 14 Dec) */
   const look=musLook('prog'); if(look!=='cols')return musVolProg(look,wk,v,vi,head);
-  return volChart(v,vi,ks,{head,hip:hipDriveIn(weekSessions(wk)),m:ST.mesos.find(function(o){return o.active})})+'<div class="vcbody">'+progBody()+'</div>';
+  return volChart(v,vi,ks,{head,all:volumeOf(weekSessions(wk),true).dir,hip:hipDriveIn(weekSessions(wk)),m:ST.mesos.find(function(o){return o.active})})+'<div class="vcbody">'+progBody()+'</div>';
 }
 /* ---------- Trend (Analytics › Gym; Ivan, 14 Dec: option A) ----------
    «Тренди, треба професійніше, детальніше, з кращим дизайном і слайдером» — and, on the period control, «не кругами».
@@ -38,63 +38,17 @@ function progVolHTML(){
    By month are the period (12 wk is the old ten weeks, 1 yr the old months), and the paragraph about
    stimulating reps sits behind the STIM (i), with the RIR it is missing said on the week itself.
    The numbers are the app's own selectors (weekSessions, countSets, stimIn, sessionStats, volumeOf); records
-   are liftNewBests, read in one pass (trdRecords) — test/trend.test.js holds the pass equal to it. */
+   are liftNewBests, read in one pass (trdRecords, domain/records.js) — test/trend.test.js holds the pass equal to it. */
 const TRD_PER={'4w':{n:4,by:'w'},'12w':{n:12,by:'w'},'6m':{n:26,by:'w'},'1y':{n:12,by:'m'}};
 const TRD_MET=['sets','stim','vol','n','dur'];
 /* The period: its own key, starting from the old By week / By month choice so nobody's pick is lost. */
-const TRDPER=()=>{const v=viewOf('prog.period',viewOf('prog.range','w')==='m'?'1y':'12w');return TRD_PER[v]?v:'12w'};
+const TRDPER=()=>{const v=viewOf('prog.period',viewOf('prog.range','w')==='m'?'1y':'12w');return TRD_PER[v]&&trdOpen(v)?v:'12w'};
+/* 6 months and a year look further back than the free plan's statistics (domain/stats.js statsOpen) */
+const trdOpen=v=>v!=='6m'&&v!=='1y'||statsOpen(TRD_DAYS[v]);
 const TRDMET=()=>{const v=viewOf('prog.metric','sets');return TRD_MET.indexOf(v)>=0?v:'sets'};
 /* the old name, still what the weekly / monthly question reads */
 const PRANGE=()=>TRD_PER[TRDPER()].by==='m'?'m':'w';
 
-/* Every record a session set, for all sessions at once: what liftNewBests says one call at a time (a heavier
-   top set than everything before it; a heavier weight for a rep count already done), in one pass per movement.
-   «Before» a session is every other session up to its day, the same day's included, as liftBests reads it.
-   Calling liftNewBests for each session of half a year took a third of a second on a slowed phone. */
-function trdRecords(since){
-  /* only the movements trained on or after `since` can carry a record the period shows; the rest are skipped */
-  const want=since?{}:null;
-  if(want)(ST.sessions||[]).forEach(s=>{if(s&&s.date>=since)(s.entries||[]).forEach(en=>{if(en&&en.exId)want[en.exId]=1})});
-  const by={};
-  (ST.sessions||[]).forEach(s=>{if(!s||!s.date)return;(s.entries||[]).forEach(en=>{if(!en||!en.exId||(want&&!want[en.exId]))return;
-    const sets=(en.sets||[]).filter(x=>isWork(x)&&x.reps>0&&x.w>=0);
-    (by[en.exId]=by[en.exId]||[]).push({s,sets})})});
-  const out={};                                       // session id → [{exId,n}]
-  Object.keys(by).forEach(exId=>{
-    const rows=by[exId], up=!exAsst(exId), gt=(a,b)=>up?a>b:a<b;   /* assisted: less help is better, as liftNewBests (audit T1) */
-    /* per day: the sets of each session, so a session can be left out of its own «before» */
-    const days={};rows.forEach(r=>{(days[r.s.date]=days[r.s.date]||[]).push(r)});
-    const order=Object.keys(days).sort();
-    let topW=null;const exact={};                    // everything on days before this one
-    const add=(acc,x)=>{const w=x.w||0;if(acc.top==null||gt(w,acc.top))acc.top=w;if(acc.ex[x.reps]==null||gt(w,acc.ex[x.reps]))acc.ex[x.reps]=w};
-    order.forEach(d=>{
-      const list=days[d];
-      /* one session per (session, movement): a movement logged twice in a session is one call of liftNewBests */
-      const seen=new Map();list.forEach(r=>{const k=r.s.id||r.s;if(!seen.has(k))seen.set(k,{s:r.s,sets:[]});seen.get(k).sets.push(...r.sets)});
-      const sess=[...seen.values()];
-      sess.forEach(me=>{
-        /* «before»: the days before, plus the other sessions of this day (no copy when there are none) */
-        let bex=exact,btop=topW;
-        if(sess.length>1){const acc={top:topW,ex:Object.assign({},exact)};sess.forEach(o=>{if(o!==me)o.sets.forEach(x=>add(acc,x))});bex=acc.ex;btop=acc.top}
-        if(btop==null){return}                       // a first time is not a record
-        let n=0,myTop=null;me.sets.forEach(x=>{const w=x.w||0;if(myTop==null||gt(w,myTop))myTop=w});
-        if(myTop!=null&&gt(myTop,btop))n=1;
-        /* for each rep count done before or in this session: the heaviest for that many reps or more, before
-           against with this session — one walk down the rep counts, both sides at once. A count done only
-           now is held against the best for more reps before (audit TRK-10, as liftNewBests) */
-        const ms=me.sets.map(x=>[+x.reps,x.w||0]).sort((x,y)=>y[0]-x[0]),
-          ks=[...new Set(Object.keys(bex).map(Number).concat(ms.map(m=>m[0])))].sort((x,y)=>y-x);
-        let bm=null,mb=null,mi=0;
-        ks.forEach(k=>{if(bex[k]!=null&&(bm==null||gt(bex[k],bm)))bm=bex[k];
-          while(mi<ms.length&&ms[mi][0]>=k){if(mb==null||gt(ms[mi][1],mb))mb=ms[mi][1];mi++}
-          if(bm!=null&&mb!=null&&gt(mb,bm))n++});
-        if(n){const id=me.s.id;(out[id]=out[id]||[]).push({exId,n})}
-      });
-      sess.forEach(o=>o.sets.forEach(x=>{const w=x.w||0;if(topW==null||gt(w,topW))topW=w;if(exact[x.reps]==null||gt(w,exact[x.reps]))exact[x.reps]=w}));
-    });
-  });
-  return out;
-}
 /* One column: a week (by 'w') or a calendar month (by 'm'), a..b exclusive. */
 function trdRow(a,b,cur,mon,rec){
   const ss=ST.sessions.filter(s=>s.date>=a&&s.date<b), x=stimIn(a,b);
@@ -327,6 +281,7 @@ function trdRedraw(){const p=progTrendParts();if(!uiRedraw('progtrend',p.trend))
 /* A switch redraws only its own two blocks, and the switch stays under the finger. The old values ('w', 'm') still work. */
 function progRange(r,el){
   const v=r==='w'?'12w':r==='m'?'1y':r;
+  if(TRD_PER[v]&&!trdOpen(v)){proOpen('stats');return}
   viewSet('prog.period',TRD_PER[v]?v:'12w');
   uiKeep(el,trdRedraw);
 }
@@ -419,15 +374,15 @@ function viewProg(){
   const c=coach();
   /* The week in review: one row, a screen of its own behind it. */
   h+=weeklyOpenRow();
+  h+=recapEntry();
   h+=statsOpenRow();
+  /* The card of every sport (activityCard) is in Overall alone (Ivan, 23 Dec: it makes more sense there). */
   h+='<div class="sectitle">Аналіз</div>'+
      coachNotes(c,{empty:'<div class="card"><p class="muted sm" style="margin:0">Поки нема що сказати: мало даних.</p></div>'});
 
   h+=progVolBlock();
   h+='<div class="sectitle">Динаміка</div><div class="card" id="progtrend">'+progTrendHTML()+'</div>';
   h+=progTrendMusBlock();
-  /* the twelve-week chart, moved here from More, without its Weight mode (R3, Ivan 10 Dec) */
-  h+=meChart({noWeight:true});
 
   /* What is trained now by default; the whole history behind one tap. A summary first: how many are rising,
      holding, falling or too new to tell, and the first few rows; the whole list opens on a tap and stays open

@@ -8,7 +8,6 @@ strings('crewlook',{
   looking:     ['Looking…', 'Шукаю…'],
   nobody:      ['Nobody has the nickname @{h}.', 'Нікнейма @{h} немає.'],
   inviteSub:   ['Your personal link: share it, copy it or show the QR code', 'Твій особистий лінк: поділись, скопіюй або покажи QR-код'],
-  inviteHow:   ['Whoever opens your link and signs in is asked once, and then you are friends.', 'Хто відкриє твій лінк і ввійде, отримає одне запитання — і ви друзі.'],
   qr:          ['QR code of your invite link', 'QR-код твого лінка-запрошення'],
   shareBtn:    ['Share', 'Поділитися'],
   copy:        ['Copy link', 'Скопіювати лінк'],
@@ -84,6 +83,8 @@ strings('crewlook',{
   'prof.workouts':['Workouts', 'Тренування'],
   'prof.noWorkouts':['No workouts shared yet.', 'Ще немає тренувань, якими поділились.'],
   'prof.sets':  {en:{one:'{n} set',other:'{n} sets'},uk:{one:'{n} підхід',few:'{n} підходи',many:'{n} підходів',other:'{n} підходу'}},
+  'prof.muted': ['You muted their posts, so they are not in your Feed.', 'Дописи цієї людини приглушено: у твоїй стрічці їх немає.'],
+  'prof.unmute':['Show posts again', 'Показувати знову'],
   'prof.together':['Together', 'Разом'],
   'prof.call':  ['Call a joint session', 'Покликати на спільне тренування'],
   /* reactions */

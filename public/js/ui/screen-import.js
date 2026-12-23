@@ -48,35 +48,14 @@ function resheet(html){
 /* ============================================================
    1. Pick
    ============================================================ */
+/* The files are chosen on the history's own screen (lkHist, ui/screen-plan-look.js); every way in still calls this. */
 function importFilesSheet(){
   IMP=null; IMPDONE=null;
-  const maps=ST.importMaps||[];
-  sheet('<h3>Імпорт з інших застосунків</h3>'+
-    '<p class="muted sm">Вибери один файл або кілька одразу — тренування, вага, заміри, їжа, з будь-яких застосунків і за будь-які роки. '+
-    'Спершу покажу, що в них є і де джерела перетинаються. Нічого не запишеться, доки не погодишся.</p>'+
-    /* The browser's own file control is a small grey box labelled in English
-       that does not look like a button. On a phone it reads as nothing at
-       all. It stays, because it is the only thing that can open the picker,
-       but it is hidden behind a real one. */
-    /* No accept= filter (Ivan, 21 Dec: «Excel та всі інші типи документів повинні приймати»):
-       iOS greys out whatever a filter leaves out. What a file is, is read from its content. */
-    '<input type="file" multiple id="imp_f" '+
-      'style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" onchange="importPicked(this)">'+
-    '<button class="btn block primary" style="margin-top:16px" onclick="importPick()">Обрати файли</button>'+
-    '<div id="imp_msg" class="tiny muted" style="margin-top:12px"></div>'+
-    '<p class="tiny dim" style="margin-top:12px">Потрібні файли CSV. Hevy: Profile → Settings → Export Data — надійдуть два файли, тренування й заміри. '+
-    'Файл, якого я не впізнаю, покажу по стовпцях і спитаю, що в якому, — і наступного разу такий самий упізнаю.</p>'+
-    '<p class="tiny dim" style="margin-top:8px">Архіви zip теж: розпакую прямо на телефоні. '+
-    'Garmin: garmin.com → Акаунт → Керування даними → Експорт даних. Прийде лист із посиланням на архів — обирай його тут як є, розпаковувати не треба. '+
-    'Візьму активності з підходами силових, сон, HRV, пульс спокою, Body Battery, готовність і навантаження. Решту архіву не читаю.</p>'+
-    '<p class="tiny dim" style="margin-top:8px">'+importQuote(t('imp.bookHint'),{path:IMP_MF_MENU})+'</p>'+
-    '<p class="tiny dim" style="margin-top:8px">'+esc(t('imp.anyHint'))+'</p>'+
-    (maps.length?'<div class="sectitle">Формати, які я вже знаю</div><div class="card">'+
-      maps.map((m,i)=>'<div class="lrow"><div class="grow"><span class="nm sm">'+esc(m.app)+'</span>'+
-        '<div class="tiny dim">'+esc(KIND_N[m.kind]||'')+' · стовпців у відповідності: '+Object.keys(m.cols||{}).length+'</div></div>'+
-        '<button class="btn sm ghost" onclick="importForget('+i+')">Забути</button></div>').join('')+'</div>':'')+
-    (importsLive().length?'<button class="btn block ghost sm" style="margin-top:14px" onclick="coverageSheet()">Що вже імпортовано</button>':'')+
-    '<button class="btn block ghost sm" style="margin-top:8px" onclick="closeSheet()">Скасувати</button>');
+  if(SHEET)closeSheet();
+  const top=NAV[NAV.length-1];
+  if(onboardStep()&&!(top&&top.screen==='histImport')){if(!NAV.length&&obnAt()==='import')render();else fsHist();return}
+  if(top&&top.screen==='histImport'){render();return}
+  go('histImport');window.scrollTo(0,0);
 }
 /* Opening the picker from our own button. */
 function importPick(){const i=$('#imp_f'); if(i)i.click()}
@@ -101,7 +80,7 @@ async function importPicked(inp){
   }catch(e){
     files.push(importRefused(list[0].name,'не вдалося прочитати: '+String((e&&e.message)||e)));
   }finally{try{if(lock)lock.release()}catch(e){}}
-  IMP={choices:{},files:files};
+  IMP={choices:{},files:rideGather(files)};
   importNext();
 }
 const importRefused=(name,why)=>{const x=importInspect(name,'');x.err=why;return x};
@@ -131,8 +110,8 @@ async function importZip(blob,name,say,depth){
     try{return importDocFiles(name,zk,await zipDocText(z,zk),{blob:blob})}
     catch(e){return[importRefused(name,t('imp.docBad'))]}
   }
-  const out=[];
-  const usable=z.entries.filter(e=>!/(^|\/)(__MACOSX|\.)/.test(e.name));
+  const out=[], rides=isRideExport(names);          // another app's archive: its workouts, not its dozens of tables
+  const usable=z.entries.filter(e=>!/(^|\/)(__MACOSX|\.)/.test(e.name)&&(!rides||RIDE_FILE.test(e.name)));
   for(const e of usable){
     const label=name+' › '+e.base;
     if(/\.(csv|tsv|txt)$/i.test(e.base)){
@@ -140,7 +119,7 @@ async function importZip(blob,name,say,depth){
       if(e.size>25*1024*1024){out.push(importRefused(label,'файл більший за 25 МБ'));continue}
       try{out.push(importInspect(label,await z.readText(e)))}
       catch(err){out.push(importRefused(label,'файл в архіві не вдалося розпакувати'))}
-    }else if(IMP_INNER.test(e.base)&&depth<2){
+    }else if((IMP_INNER.test(e.base)||RIDE_FILE.test(e.base))&&depth<2){
       /* a workbook, a document or JSON inside the archive: looked at like a picked file */
       if(e.size>25*1024*1024){out.push(importRefused(label,t('imp.tooBig')));continue}
       try{(await importAnyBlob(new Blob([await z.read(e)]),label,say,depth+1)).forEach(x=>out.push(x))}
@@ -179,9 +158,11 @@ const IMP_LEFT={micro:'imp.left_micro',tape:'imp.left_tape',trend:'imp.left_tren
    reason, or a document offered to the AI read. Never nothing. */
 const IMP_INNER=/\.(xlsx|xlsm|xls|ods|numbers|json|xml|html?|pdf|docx|odt|epub)$/i;
 async function importAnyBlob(blob,name,say,depth){
-  let head=[]; try{head=Array.from(new Uint8Array(await blob.slice(0,8).arrayBuffer()))}catch(e){}
+  let head=[]; try{head=Array.from(new Uint8Array(await blob.slice(0,14).arrayBuffer()))}catch(e){}
   const kind=fileMagic(head);
   if(kind==='zip')return importZip(blob,name,say,depth);
+  if(kind==='gzip')try{return await importAnyBlob(await gunzip(blob),name.replace(/\.gz$/i,''),say,depth+1)}catch(e){return[importRefused(name,t('imp.docBad'))]}
+  if(fitIs(head)){if(depth)say(t('imp.ridesReading',{name:name.split('/').pop()}));return[rideFromBytes(name,new Uint8Array(await blob.arrayBuffer()))]}
   if(kind==='ole')return importWorkbook(blob,name,say,t('imp.oleBad'));
   if(kind==='pdf')return importPdf(blob,name,say);
   if(kind==='media')return /\.(jpe?g|png|heic|heif|webp|gif)$/i.test(name)||head[0]===0xff||head[0]===0x89
@@ -190,6 +171,7 @@ async function importAnyBlob(blob,name,say,depth){
   let text; try{text=await blob.text()}catch(e){return[importRefused(name,t('imp.docBad'))]}
   if(!String(text).trim())return[importRefused(name,t('imp.empty'))];
   if(looksBinary(text))return[importRefused(name,t('imp.binaryNo'))];
+  const ride=rideFromText(name,text); if(ride)return[ride];
   return importTextAny(name,text,blob);
 }
 /* What a zip is, by the names inside it and its `mimetype` entry. Kept beside
@@ -480,7 +462,7 @@ function importPreviewSheet(){
   const ready=plan.ordered, rest=IMP.files.filter(f=>ready.indexOf(f)<0);
   let h='<h3>Що знайдено</h3>', news=0, offAll=false, anyOff=false, anySwitch=false;
   ready.forEach((f,i)=>{
-    const pf=plan.files[i], n=pf.n, L=fileLine(f), p=f.parcel;
+    const pf=plan.files[i], n=pf.n, L=f.kind==='rides'?null:fileLine(f), p=f.parcel;
     if(f.kind==='garmin'){
       news+=n.acts+n.days+(n.fixed||0);   // a repaired effort is a write too
       /* "Everything is switched off" is about what this archive actually
@@ -496,6 +478,7 @@ function importPreviewSheet(){
       }
       h+=garminPreviewCard(f,pf,L);return;
     }
+    if(f.kind==='rides'){news+=ridesNews(n);h+=ridesPreviewCard(f,pf);return}
     const add=[], had=[];
     if(n.sess)add.push('тренувань: '+n.sess); if(n.sessSame)had.push('тренувань: '+n.sessSame);
     if(n.bw+n.bwRep)add.push('днів ваги: '+(n.bw+n.bwRep)); if(n.bwSame)had.push('днів ваги: '+n.bwSame);
@@ -558,7 +541,8 @@ function importGo(){
       '<button class="btn block primary" style="margin-top:14px" onclick="closeSheet();render()">Добре</button>');
     IMP=null;return;
   }
-  IMP=null; IMPDONE=res;
+  const done=IMP.done; IMP=null; IMPDONE=res;
+  if(done)done();                                  // files that came from a connected service (ui/screen-links.js)
   importDoneSheet();
   render();
 }
@@ -586,6 +570,7 @@ function importDoneSheet(){
   R.results.forEach(r=>{
     h+='<div class="sectitle" style="overflow-wrap:anywhere">'+esc(r.app)+' · '+KIND_N[r.kind]+'</div>';
     if(r.kind==='garmin')h+=garminResultHtml(r);
+    else if(r.kind==='rides')h+=ridesResultHtml(r);
     else if(r.kind==='workouts')h+=workoutsResultHtml(r);
     else{
       const n=r.n, cells=[];
@@ -645,7 +630,7 @@ function importDoneSheet(){
       }).join('')+'</div>'+
       '<button class="btn block ghost sm danger" style="margin-top:8px" onclick="impOddDropAsk()">Видалити ці сети: '+odd.length+'</button>';
   }
-  if(R.results.some(r=>r.kind!=='workouts'&&r.kind!=='food'&&r.kind!=='garmin'))h+=bodyOddHtml();
+  if(R.results.some(r=>r.kind!=='workouts'&&r.kind!=='food'&&r.kind!=='garmin'&&r.kind!=='rides'))h+=bodyOddHtml();
   h+='<button class="btn block primary" style="margin-top:16px" onclick="IMPDONE=null;closeSheet();render()">Готово</button>'+
      '<button class="btn block ghost sm" style="margin-top:8px" onclick="coverageSheet()">Що звідки: покриття по датах</button>';
   R.results.forEach(r=>{
@@ -885,6 +870,7 @@ function garminPreviewCard(f,pf,L){
     (n.actsGone?'<div class="tiny muted" style="margin-top:6px">Видалені раніше вручну, тож не повертаю: '+n.actsGone+'.</div>':'')+
     (skN?'<div class="tiny muted" style="margin-top:6px">Не тренування, тож не беру: '+skN+' (польоти, дихальні вправи, переходи тріатлону).</div>':'')+
     (p.fitSkipped?'<div class="tiny muted" style="margin-top:6px">Частину архіву з файлами тренувань пропущено: вона завелика, щоб розпакувати її на телефоні. Підходи силових з неї не взято.</div>':'')+
+    (p.n.cut?'<div class="tiny muted" id="gcut" style="margin-top:6px">'+esc(t('imp.gCut',{n:p.n.cut}))+'</div>':'')+
     (p.n.strength&&p.n.sets<p.n.strength?'<div class="tiny muted" style="margin-top:6px">Силових без файла з підходами: '+(p.n.strength-p.n.sets)+
       '. Для них лишаю те, що дав підсумок Garmin: вправа, сети, повтори, найбільша вага.</div>':'')+
     '</div>';

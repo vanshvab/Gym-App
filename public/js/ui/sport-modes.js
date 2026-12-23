@@ -49,7 +49,7 @@ function smoEditBlock(){
   if(!cedOn('sport'))return'';
   const rows=smoList().map(function(m){
     const nm=smoName(m.k);
-    return uiRow({pic:uiPic(smoIc(m.k)),raw:true,cls:'smo-row'+(m.on?'':' smo-off'),attr:'data-sortrow data-k="'+m.k+'"',
+    return uiRow({pic:sportPic(m.k),raw:true,cls:'smo-row'+(m.on?'':' smo-off'),attr:'data-sortrow data-k="'+m.k+'"',
       label:esc(nm),
       end:(m.on?'':'<span class="ced-hid">'+esc(t('cards.hidden'))+'</span>')+
         '<button type="button" class="ced-b" data-nosort aria-pressed="'+(!m.on)+'" aria-label="'+esc(t(m.on?'cards.hide':'cards.show',{name:nm}))+'" '+
@@ -57,7 +57,7 @@ function smoEditBlock(){
         '<span class="smo-drag" aria-hidden="true">'+icon('drag',18)+'</span>'});
   });
   return'<div class="k-stack smoedit" id="smo_edit"><div class="sectitle">'+esc(t('smode.title'))+'</div>'+
-    uiList([uiRow({pic:uiPic('gym'),raw:true,label:esc(t('nd.gym')),value:t('smode.always')})])+
+    uiList([uiRow({pic:sportPic('gym'),raw:true,label:esc(t('nd.gym')),value:t('smode.always')})])+
     '<div class="k-list" data-sort="smoMoved" id="smo_list">'+rows.join('')+'</div>'+
     '<p class="tiny muted smo-foot">'+esc(t('smode.foot'))+'</p>'+
     uiList([uiRow({pic:uiPic('plus'),raw:true,label:esc(t('smode.add')),onclick:"openSearch('smode')",chev:true,attr:'id="smo_add"'})])+
@@ -72,9 +72,9 @@ function smoPickBody(q){
   const hit=k=>!q||smoName(k).toLowerCase().indexOf(q)>=0||k.indexOf(q)>=0;
   const row=function(k){
     const nm=smoName(k), m=smoList().find(x=>x.k===k), on=k==='gym'||(m&&m.on);
-    if(on)return uiRow({pic:uiPic(smoIc(k)),raw:true,label:esc(nm),sub:esc(k==='gym'?t('smode.always'):smoShows(k)),
+    if(on)return uiRow({pic:sportPic(k),raw:true,label:esc(nm),sub:esc(k==='gym'?t('smode.always'):smoShows(k)),
       end:'<span class="smo-tick" role="img" aria-label="'+esc(t('smode.isOn',{name:nm}))+'">'+icon('check',20)+'</span>'});
-    return uiRow({pic:uiPic(smoIc(k)),raw:true,label:esc(nm),sub:esc(smoShows(k)),onclick:"smoPick('"+k+"')",
+    return uiRow({pic:sportPic(k),raw:true,label:esc(nm),sub:esc(smoShows(k)),onclick:"smoPick('"+k+"')",
       attr:'aria-label="'+esc(t('smode.doAdd',{name:nm}))+'"',end:'<span class="smo-plus" aria-hidden="true">'+icon(m?'eyeOff':'plus',20)+'</span>'});
   };
   let h='';
@@ -117,13 +117,13 @@ function smoEmpty(k){
     (src?'':'<div class="k-stack endact">'+uiBtn(t('smode.connect'),'connectOpen()','',' id="smo_conn"')+'</div>')+'</div>';
 }
 function smoActRow(a,k){
-  const src=a.source==='garmin'?garminSrc(a.dev):a.source==='manual'?t('smode.manual'):a.source||'';
+  const src=a.source==='garmin'?garminSrc(a.dev):a.source==='manual'?t('smode.manual'):a.source==='file'?actFileSrc(a):a.source||'';
   const bits=[fmtD(a.date)+(a.t?' '+a.t:''),actTime(a.dur)];
   if(src)bits.push(src); if(a.rpe&&a.source==='manual')bits.push(t('smode.rpeOf',{n:a.rpe}));
   const m=smoDef(k)||{};
   const main=m.dist&&a.dist?t('acts.km',{v:fmtNum(Math.round(a.dist*10)/10)}):m.elev&&a.elev?fmtNum(Math.round(a.elev))+' '+t('nd.m'):
     (function(){const L=Math.round(loadOfAct(a).load||0);return L?String(L):''})();
-  return uiRow({pic:uiPic(smoIc(k)),raw:true,label:esc(smoName(k)),sub:esc(bits.join(' · ')),
+  return uiRow({pic:sportPic(k),raw:true,label:esc(smoName(k)),sub:esc(bits.join(' · ')),
     end:main?'<span class="num actmain">'+esc(main)+'</span>':'',onclick:"actDetail('"+safeId(a.id)+"')"});
 }
 function smoWeekTiles(list,k){
@@ -179,12 +179,12 @@ function viewSmHist(p){
     rows.push(k==='meditate'?mindRow(a):smoActRow(a,k));
   });
   flush();
-  return uiScreen({title:smoName(k)+' · '+t('nd.history'),body:'<div class="k-stack">'+h+'</div>'});
+  return uiScreen({title:smoName(k)+' · '+t('nd.history'),body:sportIn(k,'<div class="k-stack">'+h+'</div>')});
 }
 
 /* ---------- Meditation ---------- */
 function mindRow(r){
-  return uiRow({pic:uiPic('meditate'),raw:true,cls:'smo-mind',label:esc(r.pat&&breathOf(r.pat)?breathName(r.pat):t('smode.n.meditate')),
+  return uiRow({pic:sportPic('meditate'),raw:true,cls:'smo-mind',label:esc(r.pat&&breathOf(r.pat)?breathName(r.pat):t('smode.n.meditate')),
     /* the note is the person's own words: never translated */
     sub:esc(fmtD(r.date)+(r.t?' '+r.t:'')+' · '+(r.src==='timer'?t('smode.timer'):t('smode.manual')))+(r.note?' · <span translate="no">'+esc(r.note)+'</span>':''),
     end:'<span class="num actmain">'+esc(t('smode.min',{n:fmtNum(r.dur)}))+'</span>'+
@@ -223,11 +223,11 @@ function viewSrun(){
   if(!r)return uiScreen({title:t('nd.scSport'),body:'<p class="sm muted">'+esc(t('smode.nothing'))+'</p>'});
   if(r.br&&!r.t1)return viewBreathRun(r);            // breathing with a rhythm (ui/breath.js)
   const nm=r.br?breathName(r.br.k):smoName(r.k), a=smoHM(r.t0);
-  if(!r.t1)return uiScreen({title:nm,body:'<div class="k-stack smorun">'+
+  if(!r.t1)return uiScreen({title:nm,body:sportIn(r.k,'<div class="k-stack smorun">'+
       '<p class="sm muted">'+esc(t('smode.since',{t:a}))+'</p>'+
       '<b class="num smoclock" id="sr_clock" role="timer" aria-live="off">'+esc(smoClock(r))+'</b>'+
       uiTiles([{label:t('smode.hr'),value:'—',sub:t('smode.hrAfter')},{label:t('smode.started'),value:a,sub:t('smode.todayW')}])+
-      '<p class="tiny muted">'+esc(t('smode.bg',{t:a}))+'</p></div>',
+      '<p class="tiny muted">'+esc(t('smode.bg',{t:a}))+'</p></div>'),
     bar:uiBtn(t('smode.stop'),'smoStopNow()','primary grow',' id="sr_stop"')});
   const b=smoHM(r.t1), mins=Math.max(1,Math.round((r.t1-r.t0)/60000)), mind=r.k==='meditate';
   const w=mind?null:smoOverlap(r.t0,r.t1);

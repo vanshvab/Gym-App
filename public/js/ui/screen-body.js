@@ -40,12 +40,13 @@ const bpList=()=>ST.profile.bp||(ST.profile.bp=[]);
 function msStarted(){
   const days=[];
   (ST.sessions||[]).forEach(function(x){if(x&&x.date)days.push(x.date)});
-  ((ST.profile||{}).bw||[]).forEach(function(x){if(x&&x.d)days.push(x.d)});
+  ((ST.profile||{}).bw||[]).forEach(function(x){const d=x&&(x.date||x.d);if(d)days.push(d)});
   days.sort();
   return days[0]||null;
 }
-function msDue(){
-  const s=msSet(), last=[msLast(),(bpList()[0]||{}).date].filter(Boolean).sort().pop();
+/* The measuring day after `last`, the day the thing was last done (null: never). */
+function msDueAfter(last){
+  const s=msSet();
   const wd=x=>(new Date(x+'T00:00:00').getDay()+6)%7;
   /* Never measured: the clock starts at the first day of use, so the first
      reminder comes after a week of training rather than on the first
@@ -61,6 +62,18 @@ function msDue(){
      sent nothing.) */
   if(d<addDays(today(),-2)){d=today();while(wd(d)!==s.day)d=addDays(d,1)}
   return d;
+}
+const bpLast=()=>{const a=bpList().filter(r=>r&&r.date&&Array.isArray(r.poses)&&r.poses.length).map(r=>r.date).sort();return a.length?a[a.length-1]:null};
+/* The tape and the photos, each on its own clock (Ivan, 22 Dec: «separate dates»); a skip counts as that day
+   (domain/checkin.js). */
+const tapeDue=()=>msDueAfter(ckLater(msLast(),ckSkipped('tape')));
+const photoDue=()=>msDueAfter(ckLater(bpLast(),ckSkipped('photo')));
+/* The round as the reminder, the badge and the "Time to measure" card know it: either of the two done answers
+   it, as it always did, and so does putting off everything of it the person has on screen. */
+function msDue(){
+  const put=[['ms','tape'],['bp','photo']].filter(x=>typeof cardOn!=='function'||cardOn(x[0])).map(x=>ckSkipped(x[1]));
+  const skip=put.length&&put.every(Boolean)?put.sort()[0]:null;
+  return msDueAfter(ckLater(ckLater(msLast(),bpLast()),skip));
 }
 const msIsDue=()=>msDue()<=today();
 
@@ -98,10 +111,11 @@ function bodyWeight(){
   else h+='<p class="tiny dim" style="margin:10px 0 0">'+esc(tr('Зважуйся зранку, після туалету, до їжі. Важить тренд, не окремий день.'))+'</p>';
   return h+'</div>';
 }
-function bodyBW(){
-  const v=decNum($('#bwin').value);
-  if(!(v>25&&v<350)){toast('Введи вагу');return}
-  addBW(Math.round(v*10)/10);toast(tr('Вагу записано'));render();
+/* id: the field it reads — the Weight card's, or the check-in's (ui/screen-checkin.js). Says whether it wrote. */
+function bodyBW(id){
+  const v=decNum($('#'+(id||'bwin')).value);
+  if(!(v>25&&v<350)){toast('Введи вагу');return false}
+  addBW(Math.round(v*10)/10);toast(tr('Вагу записано'));render();return true;
 }
 
 /* ---------- the tape (Measurements, design A — Ivan via the coordinator, 11 Dec) ----------
@@ -143,7 +157,7 @@ function msSpark(s){
 function bodyTape(){
   const ms=msRows(), cur=ms[0];
   let h='<div class="sectitle">'+esc(tr('Заміри'))+'</div><div class="card">';
-  if(!cur)return h+'<p class="sm muted" style="margin:0 0 12px">'+esc(tr('Талія, груди, руки, стегна — те, чого ваги не бачать. На масі талія, що росте швидше за груди, каже, що темп завеликий.'))+'</p>'+
+  if(!cur)return h+'<p class="sm muted" style="margin:0 0 12px">'+esc(t('food.msFirst'))+'</p>'+
     '<button class="btn block primary" onclick="msSheet()">'+icon('ruler',18)+esc(tr('Перші заміри'))+'</button></div>';
   const prevAll=ms[1]?ms[1].date:null;
   h+='<div class="mshead">'+esc(t('body.msLatest',{date:fmtD(cur.date)}))+(prevAll?' · '+esc(t('body.msVs',{date:fmtD(prevAll)})):'')+'</div>';
@@ -257,7 +271,13 @@ function bfInfo(){
 /* One sheet for a whole check-in: the date, every site with the last value
    as its placeholder, and the three photos underneath. Only what is typed is
    written — a day where only the waist was measured keeps the rest blank. */
+/* The «Time to measure» card leads to the check-in, where the tape is one of three (Ivan, 22 Dec). The card's own
+   markup is held as it was photographed (test/block-moved.test.js), so the sheet it names decides: a tap that came
+   from the card opens the check-in, every other caller (Body, Strategy, the tab shortcut, the camera's Back, a draft
+   carried on, the check-in itself) gets the tape. */
+const msFromDue=()=>{const e=typeof window!=='undefined'&&window.event, el=e&&e.target;return !!(el&&el.closest&&el.closest('.bdue'))};
 function msSheet(date){
+  if(!date&&msFromDue()){go('checkin');return}
   const d=date||today(), ms=msRows(), saved=ms.find(r=>r.date===d)||{}, prev=ms.find(r=>r.date<d)||ms[0]||{};
   /* What was typed before the sheet showed a photo's menu comes back as it was. */
   const row=MSDRAFT&&MSDRAFT.date===d?Object.assign({},saved,MSDRAFT.vals):saved;
@@ -321,11 +341,12 @@ const bpId=(d,p)=>'bp-'+d+'-'+p;
    the timer) or the photo library, where several pictures can be picked at
    once. The choice appears inside this same sheet, so what was typed above
    stays where it is. */
-function bpSlots(d){
+/* tap: what a tile runs instead, given its pose (the check-in goes straight to the camera's screen). */
+function bpSlots(d,tap){
   const r=bpList().find(x=>x.date===d)||{poses:[]};
   return'<div class="bpslots">'+BP_POSES.map(function(p){
     const has=r.poses.indexOf(p)>=0;
-    return'<button type="button" class="bpslot'+(has?' has':'')+'" data-pose="'+p+'" aria-label="'+esc(bpPoseName(p))+'" onclick="bpSlotTap(\''+p+'\')">'+
+    return'<button type="button" class="bpslot'+(has?' has':'')+'" data-pose="'+p+'" aria-label="'+esc(bpPoseName(p))+'" onclick="'+(tap||'bpSlotTap')+'(\''+p+'\')">'+
       (has?'<img data-miss="'+esc(t('body.notHereShort'))+'" data-photo="'+bpId(d,p)+'" alt="">':bpMan(p))+
       '<span>'+esc(bpPoseName(p))+'</span></button>';
   }).join('')+'</div>';
@@ -459,12 +480,11 @@ function bodyRemind(){
       '<button aria-pressed="'+(s.day===i)+'" onclick="msSetDay('+i+')">'+esc(new Date(2024,0,1+i).toLocaleDateString(LOC(),{weekday:'short'}).replace(/\.$/,''))+'</button>').join('')+'</div></div>'+
     pillRow('Як часто',[['1','Щотижня'],['2','Раз на 2 тижні']],String(s.every),'msSetEvery')+
     uiRow({cls:'remhour',label:esc(tr('Година')),raw:true,sub:esc(t('day.morning'))+' · '+esc(t('day.open')),value:String(s.hour).padStart(2,'0')+':00',chev:true,onclick:'dayOpen()'});
-  const tms=msTimes(s.hour);
-  h+='<div class="msnext">'+
-    (now?'<div class="msnhead">'+icon('calendar',18)+'<div class="grow"><b>'+esc(tr('Час замірів'))+'</b><span>'+esc(tr('Сантиметр і три фото — дві хвилини.'))+'</span></div>'+
-        '<button class="btn sm primary" onclick="msSheet()">'+esc(tr('Записати'))+'</button></div>'
-      :'<div class="msnhead">'+icon('calendar',18)+'<div class="grow"><span>'+esc(tr('Наступні заміри'))+'</span><b>'+esc(msDayLong(due))+'</b></div></div>')+
-    '<p>'+esc(tr(now&&due===today()?'Сьогодні нагадаю о':'Того дня нагадаю о'))+' '+esc(tms.join(', '))+'. '+esc(tr('Якщо не запишеш — ще по разу в наступні два дні. Щойно заміри записано — нагадування зупиняються.'))+
+  /* On a due day the red card at the top asks for the check-in and «New measurements» stands under the numbers: here
+     are settings only. On any other day the box says when the next is and when the reminders come. */
+  if(!now)h+='<div class="msnext">'+
+    '<div class="msnhead">'+icon('calendar',18)+'<div class="grow"><span>'+esc(t('body.msNext'))+'</span><b>'+esc(msDayLong(due))+'</b></div></div>'+
+    '<p>'+esc(tr('Того дня нагадаю о'))+' '+esc(msTimes(s.hour).join(', '))+'. '+esc(tr('Якщо не запишеш — ще по разу в наступні два дні. Щойно заміри записано — нагадування зупиняються.'))+
       (signedIn()&&typeof pushLive==='function'&&!pushLive()?' '+esc(tr('Щоб нагадування приходили на телефон, увімкни сповіщення в налаштуваннях.')):'')+'</p>'+
     '</div>';
   return h+'</div>';
@@ -489,6 +509,6 @@ function remindBanner(){
   if(!msIsDue()||!msSet().on)return;
   if(ST.settings.msNagged===today())return;
   ST.settings.msNagged=today();save();
-  setTimeout(function(){toast(tr('Час замірів'),{kind:'info',sub:tr('Сантиметр і три фото'),action:{label:tr('Почати'),fn:function(){TAB='me';NAV=[{screen:'body',params:{}}];render();msSheet()}}})},1200);
+  setTimeout(function(){toast(tr('Час замірів'),{kind:'info',sub:tr('Сантиметр і три фото'),action:{label:tr('Почати'),fn:function(){checkinOpen()}}})},1200);
 }
 document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){try{remindBanner();remindSync()}catch(e){}},0)});

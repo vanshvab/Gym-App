@@ -152,6 +152,7 @@ function newMeso(o){
         rest:s.rest>0?s.rest:null,              /* null: the rest in Settings, read live (restFor) */
         ws:wk?Array.from({length:weeks},(_,i)=>clamp(Math.round(wk[Math.min(i,wk.length-1)])||n,1,SLOT_MAX)):Array(weeks).fill(n),
         dl:wk&&s.dlw>0?clamp(Math.round(s.dlw),1,SLOT_MAX):Math.max(1,Math.floor(n/2))};   /* the deload is half the sets, never more: 3 sets were rounded up to 2 (audit T18) */
+      if(wk){sl.wk=wk.slice();if(s.dlw>0)sl.dlw=sl.dl}   /* what the author wrote, kept beside what the block became: a program sent on carries it (program-share.js) */
       if(s.ss)sl.ss=s.ss;
       if(s.pa)sl.pa=1;                        /* added for a priority muscle (plan-prio.js) */
       /* a starting weight the person brought with the program (Hevy) */
@@ -164,6 +165,7 @@ function newMeso(o){
       return sl;
     })}))};
   if(plain)m.plain=true;
+  if(o.orig)m.orig=o.orig;                    /* whose work it is: domain/program-share.js */
   /* The priority muscles these days were built for (plan-prio.js): the same answer, on the new plan. */
   if(o.prio&&Array.isArray(o.prio.v)&&o.prio.at>0){
     m.prio={v:o.prio.v.slice(),at:o.prio.at,was:Object.assign({},o.prio.was),w:1};
@@ -967,6 +969,7 @@ function jpHurt(sess){
           drop (first miss) · mrv (second miss) · recovered · deload · cap · last ·
           weekdone (this week's add already given on an earlier day) ·
           noslot (no day of the plan trains this muscle; `to` names the day an add went to) ·
+          back (weaker, but in the first days after time off: training.js BACK) ·
           heavy (the load was too much) · joint (every movement of the muscle
           that day hurt a joint: the add has nowhere to go)
    What it changes is written down (m.fx, fxNote below), so deleting the
@@ -1010,6 +1013,9 @@ function feedbackRows(m,sess,out){
       if(nx){st.resume=nx;resumeAfterRecovery(m,k,nx,st.mrvWeek||w)}
       return;
     }
+    /* The first days back after time off: fewer reps are the days off, not too much volume. No strike, no limit, no
+       change; what was counted before the break starts over. */
+    if(row.perf===3&&afterBreak(sess.date)){st.strikes=0;row.why='back';return}
     if(row.perf===3){
       st.strikes=(st.strikes||0)+1;
       if(st.strikes>=2){
@@ -1145,7 +1151,8 @@ function fxReadAsSeen(seen,read){
    o.now            the moment of saving, for the duration.
    What was typed at the finish (d.fin: date, duration, note, place, photo)
    is folded into the session; what only the running workout needed — the
-   plan snapshot, the rest timer — is dropped. A set still carrying a flag
+   rest timer, the notes and rests of the plan snapshot — is dropped; what the
+   plan asked for stays as `rx`. A set still carrying a flag
    nobody answered keeps it (`odd`), so it is not later read as normal.      */
 function commitSession(d,o){
   o=o||{};
@@ -1166,7 +1173,12 @@ function commitSession(d,o){
   const odd=draftOdd(d,true);
   d.entries.forEach(en=>en.sets.forEach(s=>{delete s.odd}));
   odd.forEach(x=>{d.entries[x.ei].sets[x.si].odd=x.v.flags.map(fl=>fl.code)});
-  d.entries.forEach(en=>{en.sets=en.sets.filter(s=>s.done);en.sets.forEach(s=>{delete s.ok});delete en.src});
+  /* The plan as it stood at the start stays with the session (session.js planKept). */
+  if(d.plan&&d.plan.length){
+    d.rx=planKept(d.plan);
+    d.entries.forEach(en=>{if(en.src!=null&&d.rx[en.src])en.rx=en.src});
+  }
+  d.entries.forEach(en=>{en.sets=en.sets.filter(s=>s.done);en.sets.forEach(s=>{delete s.ok});delete en.src;delete en.pn;delete en.nb;delete en.nw});
   d.entries=d.entries.filter(en=>en.sets.length);
   d.durationMin=sessionMinutes(d,now);
   if(f.date&&/^\d{4}-\d{2}-\d{2}$/.test(f.date))d.date=f.date;
@@ -1241,18 +1253,21 @@ function endAccumulation(m){
    `zone`, kept inside the 4-6 weeks RP runs — shorter leaves no room for the
    RIR ramp, and past six it is systemic fatigue, not local volume, that ends
    the block. This is a forecast under a stated assumption, not a measurement;
-   during the block, measured performance overrides it (mesoSignals).         */
+   during the block, measured performance overrides it (mesoSignals).
+   The weeks are worked out from the sets done (`sets`): that is what is added
+   and what has to be recovered from. `start` and `st` are the same week as the
+   landmarks read it, an easy set counting for less (slotWorth, S230).      */
 function rampForecast(days){
-  const start={}, rate={};
+  const start={}, rate={}, hard={};
   days.forEach(d=>{
     const seen={};
     d.slots.forEach(s=>{const ex=exById(s.exId);if(!ex)return;
-      ex.pri.forEach(k=>{start[k]=(start[k]||0)+(s.sets||0);seen[k]=1})});
+      ex.pri.forEach(k=>{start[k]=(start[k]||0)+(s.sets||0);hard[k]=volR((hard[k]||0)+(s.sets||0)*slotWorth(s));seen[k]=1})});
     Object.keys(seen).forEach(k=>rate[k]=(rate[k]||0)+1);
   });
   const rows=Object.keys(start).filter(k=>MUS[k]&&start[k]>0).map(k=>{
     const L=lm(k), wk=to=>start[k]>=to?1:1+Math.ceil((to-start[k])/rate[k]);
-    return{k,start:start[k],rate:rate[k],zone:wk(L.mav),mrv:wk(L.mrv),st:volStatus(k,start[k])};
+    return{k,start:hard[k],sets:start[k],rate:rate[k],zone:wk(L.mav),mrv:wk(L.mrv),st:volStatus(k,hard[k])};
   });
   const z=rows.map(r=>r.zone).sort((a,b)=>a-b);
   const raw=z.length?z[Math.floor((z.length-1)/2)]:MESO_MIN;
@@ -1293,7 +1308,7 @@ function mesoForecast(m){
 function weekOneDays(m){
   const from=m.prio&&m.prio.w>1?m.prio.w-1:0;
   return m.days.map(d=>({name:d.name,slots:d.slots.map(sl=>({exId:sl.exId,sets:sl.ws.slice(from).find(n=>n>0)||sl.ws[from]||sl.ws[0],
-    repLow:sl.repLow,repHigh:sl.repHigh,note:sl.note,rest:sl.rest,ss:sl.ss,...(sl.pa?{pa:1}:{})}))}));
+    repLow:sl.repLow,repHigh:sl.repHigh,note:sl.note,rest:sl.rest,ss:sl.ss,tech:sl.tech,...(sl.pa?{pa:1}:{})}))}));
 }
 /* The same days again as a fresh block. */
 function repeatMeso(m){
@@ -1301,7 +1316,7 @@ function repeatMeso(m){
   const mt=/^(.*) · (\d+)$/.exec(m.name);
   const name=mt?mt[1]+' · '+(+mt[2]+1):m.name+' · 2';
   const next=newMeso({name,days,weeks:rampForecast(days).weeks,startRIR:m.startRIR,endRIR:m.endRIR,
-    kind:m.kind,tpl:m.tpl,focus:m.focus,prio:m.prio,plain:!!m.plain});
+    kind:m.kind,tpl:m.tpl,focus:m.focus,prio:m.prio,plain:!!m.plain,orig:m.orig});
   if(!prioGrow(next).length)applyLearnedStarts(next);
   return next;
 }
@@ -1378,7 +1393,7 @@ function startPlan(o){
   const m=newMeso({name:String(o.name||'').trim(),days,plain,
     weeks:o.weeks||rampForecast(days).weeks,
     startRIR:plain?null:o.startRIR,endRIR:plain?null:o.endRIR,
-    kind:o.kind||(o.tpl?'library':'custom'),tpl:o.tpl,focus:o.focus,prio:o.prio});
+    kind:o.kind||(o.tpl?'library':'custom'),tpl:o.tpl,focus:o.focus,prio:o.prio,orig:o.orig});
   /* o.idle — saved for later: the plan is made and stands in the list, and
      whatever is on stays on. */
   /* A starting volume the lifter's own blocks showed and the lifter accepted

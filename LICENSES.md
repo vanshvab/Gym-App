@@ -5,9 +5,8 @@ notice its licence requires kept intact.
 
 ## Lucide — icons
 
-Most icons in `public/js/ui/icons.js` are Lucide, inlined as SVG paths rather
-than loaded from a CDN. Five icons in that file are ours and are not covered
-by this notice; the file says which.
+The line icons in `public/js/ui/icons.js` were Lucide's until 23 Dec 2026. They are now our own set, drawn on the
+same 24-pixel grid. The notice stays for the common shapes (a check mark, an arrow, a pin) that still follow Lucide's.
 
 ```
 ISC License
@@ -80,10 +79,12 @@ https://www.apache.org/licenses/LICENSE-2.0
 
 ## Fluent Emoji (Flat) — food pictures
 
-`public/js/data/food-icons.js` holds 108 of Microsoft's Fluent Emoji in the
-Flat style, taken from `@iconify-json/fluent-emoji-flat` 1.2.6 and unmodified
-apart from being cut down to the food set. Which food gets which picture is
-decided in `domain/food-kind.js`.
+`public/js/data/food-icons.js` holds 68 of Microsoft's Fluent Emoji in the
+Flat style, taken from `@iconify-json/fluent-emoji-flat` 1.2.6; the drawings
+are unmodified, a few of them scaled to the size of the set. Every other
+picture in the file is our own drawing in the same flat style, with its source
+in `design/food-icons/`. Which food gets which picture is decided in
+`domain/food-kind.js`.
 
 ```
 MIT License
@@ -113,11 +114,25 @@ Until 2026-12 the map was `@lucawahlen/human-muscle` 1.0.0 (MIT, Copyright
 element with twenty coarse muscle groups, loaded on demand. It is gone, file
 and all. The figures here name every muscle the designer drew, they go into
 the HTML with the rest of the screen rather than hydrating a frame late, and
-nothing in them paints black and has to be repainted afterwards.
+nothing in them paints black and has to be repainted afterwards. Since 22 Dec 2026 no screen shows them.
+
+The sculpted figure the app shows in their place (`public/img/body/*-2.webp`, `public/js/data/body-figure.js`) is ours too:
+his and hers, front, back and in profile. The figures and their clothes were made with Recraft on 22 Dec 2026 on a paid plan, whose
+terms give the images to the account's holder, commercial use included
+(https://www.recraft.ai/docs/plans-and-billing/commercial-rights-ownership-and-copyright), but not for training AI. The
+muscles, the violet and the red were then drawn over them by our own scripts. No photograph, real person, brand or
+third-party picture was used. Each file says inside (XMP, `DigitalSourceType` = `trainedAlgorithmicMedia`) that it is
+AI-generated.
+
+## The food goal pictures (`public/img/goal`)
+
+Six pictures of the same two mannequins, `<goal>-m.webp` and `<goal>-f.webp` for bulk, cut and recomposition. Made
+with Recraft on 22 Dec 2026 on the same paid plan, from our own mannequin as the only reference; no real person, brand
+or third-party picture was used. Each file says inside (XMP) that it is AI-generated.
 
 ## Lucide
 
-The line icons in `public/js/ui/icons.js` are Lucide, inlined as SVG.
+The line icons in `public/js/ui/icons.js` followed Lucide until 23 Dec 2026; the set is now our own (see the note above).
 
 ISC License
 
@@ -204,11 +219,62 @@ License, Garmin International). The SDK itself is not part of this repository: i
 protocol in our own software but not redistributing the SDK, so it is fetched into a scratch folder only when the table
 is rebuilt. https://developer.garmin.com/fit/
 
+## Sport pictures (`public/img/sport`)
+
+One mannequin per sport, `<sport id>.webp` (160 × 160), vendored. All 26 are AI illustrations generated on 22 Dec 2026 with
+Recraft (model `nano_banana_3`) on Ivan's paid account, whose output belongs to the account holder; then cropped, evened to
+one ground, and the lit muscles set to the sport's hue; `light/<sport id>.webp`
+is the same figure cut out of it for the light theme. No real person, brand or text is in them. Each file says what it is
+in its XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`). `test/sport-pictures.test.js` holds the folder.
+
+The same illustrations cut out large, transparent, for the Activity card stand in `public/img/sport-big` (gym and run are two
+more of the same day and kind). Same note in the XMP; `test/activity-card.test.js` holds the folder.
+
+## Cardio pictures in the exercise list (`public/img/eq/cardio`)
+
+One mannequin per machine or movement that names no muscle (192 × 192), vendored. All 13 are AI illustrations generated on
+22 Dec 2026 with Recraft (model `nano_banana_3`) on a paid account, whose output belongs to the account holder; then cropped,
+evened to one ground, and the lit muscles set to the app's violet. `<name>-l.webp` is the same picture with its ground cut
+away, for the light theme. No real person, brand or text is in them. Each file says
+what it is in its XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`). `test/exercise-icons.test.js` holds the folder.
+
+## Gym equipment pictures (`public/img/eq/gym`)
+
+One picture per station of `domain/stations.js` (69) six more (plate, no equipment, mat, chair, towel, backpack), and the attachments, small kit and household things of «My gyms» (`domain/gyms.js`), twice: `<id>.webp` for the dark theme and `<id>-l.webp` for the light
+one, 160 × 160, cut out, vendored. AI illustrations generated on 22 Dec 2026 with Recraft (model `nano_banana_3`) on a paid
+account, whose output belongs to the account holder; then cut out, toned to graphite and given one violet part. No brand
+is in them. Each file says what it is in its XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`).
+`test/station-pictures.test.js` holds the folder.
+
+## Pictures of gyms (`public/img/places`)
+
+The 21 scenes offered as a gym's picture in «My gyms» (`GYM_PICS`, `domain/gyms.js`), vendored, each cut out on nothing in two
+sizes: `<id>.webp` (900 × 900, the stage) and `<id>-s.webp` (480 × 480, a tile). AI illustrations generated on 22 Dec 2026 with
+Recraft (model `nano_banana_3`, some sharpened with its crisp upscale) on a paid account, whose output belongs to the account
+holder; then cut out and toned to graphite and violet. No real gym, person or brand is in them. Each file says what it is in its
+XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`). `test/gyms-ui.test.js` holds the folder.
+
+## Pictures of OVERHUMAN Pro (`public/img/pro`)
+
+Vendored, cut out on nothing, each for the dark theme (`-dark`) and the light one (`-light`): `have` (the mannequin holding the
+violet plate, 760 px wide), `mine` (the plate in its hands, 800), `pair` (a large plate and a small one, 960), `steps` (climbing,
+800), `fail` (the plate off the bar, 960 and 860), `rack` (five plates on a rack and a sixth beside it, 960 and 860), and `plate`
+(192, both themes). AI illustrations generated on 22 Dec 2026 with Recraft on a paid account, whose output belongs to the account
+holder; then cut out and evened to the page. No real person, brand or text is in them. Each file says what it is in its XMP
+(`DigitalSourceType` = `trainedAlgorithmicMedia`). `test/pro-screen.test.js` holds the folder.
+
+## Sign-in pictures (`public/img/signin`)
+
+The 15 animals of the sign-in screen (`SIGN_PICS`, `ui/screen-signin.js`), cut out, up to 1200 px on the long side, vendored.
+AI illustrations generated on 22 Dec 2026 with Recraft (model `nano_banana_3`) on a paid account, whose output belongs to
+the account holder, and chosen by Ivan. No name, logo or text of a real company is in them. Each file says what it is in its XMP (`DigitalSourceType` =
+`trainedAlgorithmicMedia`). `test/signin-gate.test.js` holds the folder.
+
 ## Recipe pictures (`public/img/recipes`)
 
-One picture per recipe, in two sizes: `<recipe id>.webp` (1200 × 900, the recipe page) and `<recipe id>-s.webp`
-(480 × 360, the card). They are vendored, never hot-linked. `test/recipe-images.test.js` holds this table against the
-folder: every file has a row, every row has both files, and each file carries its own credit or AI mark inside (XMP).
+One picture per recipe, in three sizes: `<recipe id>.webp` (1200 × 900, the recipe page), `<recipe id>-m.webp`
+(720 × 540, the card on a sharp screen) and `<recipe id>-s.webp` (480 × 360, the card). They are vendored, never hot-linked. `test/recipe-images.test.js` holds this table against the
+folder: every file has a row, every row has all three files, and each file carries its own credit or AI mark inside (XMP).
 
 **Photographs — Unsplash License.** Found on unsplash.com with the free-licence filter; the line "Free to use under
 the Unsplash License" was read on each photo's own page on 11 Dec 2026 and the licence text again on 13 Dec 2026
@@ -223,7 +289,7 @@ with the label "Illustration". The originals carry the generators' C2PA manifest
 signature, so each file here says it instead in its XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`), and the
 originals are kept outside the repository (Ivan's Canva uploads, the Figma file "OVERHUMAN recipe illustrations").
 
-**Adding or replacing a picture.** Put both sizes in the folder under the recipe's id and add or change its row below:
+**Adding or replacing a picture.** Put all three sizes in the folder under the recipe's id and add or change its row below:
 `Unsplash photo` with the author and the page, `AI illustration` with the tool, or `Own photo` with whose it is.
 Which photo, why it matches and what was rejected is recorded in the project document `claude/knowledge/recipe-photos.md`.
 
@@ -347,3 +413,20 @@ The test pictures `test/fixtures/fitness-shirtless-body-up.jpg` and
 `test/fixtures/fitness-lower-back-curl.jpg` are `exercises/Body-Up/0.jpg` and
 `exercises/Lower_Back_Curl/0.jpg` of free-exercise-db at the pinned commit
 above (public domain, the Unlicense).
+
+## The tortoise on the page before deleting an account (`public/img/more/tortoise.webp`)
+
+Ours: made for OVERHUMAN with Recraft (22 Dec 2026, a paid plan, which gives the maker the rights to use the result
+commercially).
+
+## Bring a friend and the partner programme (`public/img/bring`, `public/img/partner`)
+
+Both are ours. The ten animals over the code (raccoons, penguins, cat, kangaroo, tortoise, hamster, bear, elephant, geese,
+octopus) and the partner photographs were
+made for OVERHUMAN with Recraft (22 Dec 2026, a paid plan, which gives the maker the rights to use the result commercially)
+and composed by us; nobody in them is a real person.
+
+## The three pictures on More (`public/img/more`)
+
+The dumbbell with a plaster, the drop and the weight stack are ours: made for OVERHUMAN with Recraft (23 Dec 2026, a paid
+plan, which gives the maker the rights to use the result commercially), then cut out and lightened for the dark theme.

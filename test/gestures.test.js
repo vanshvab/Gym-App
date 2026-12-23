@@ -39,7 +39,8 @@ const ok=(c,what)=>is(!!c,true,what);
   const b=await chromium.launch();
   const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true});
   const errs=[];p.on('pageerror',e=>errs.push(String(e).slice(0,140)));
-  await p.goto('http://localhost:'+port+'/',{waitUntil:'networkidle'});
+  await p.goto('http://localhost:'+port+'/',{waitUntil:'load'});  // not networkidle: on a busy machine the network is quiet before the last script has run
+  await p.evaluate(require('./probe.js').SIGNBACK+'save();render()');       // signed in: without an account there is only the sign-in screen (test/signin-gate.test.js)
   await p.waitForTimeout(800);
   await p.addScriptTag({path:path.join(__dirname,'fixture-lifter.js')});
   await p.evaluate(()=>{ST.onboard={done:true,auth:true,imp:true,you:true};save();seedDemo()});

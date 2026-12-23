@@ -20,9 +20,13 @@
 /* The masses, kg. One constant per object so each carries its own source. */
 const THING_BARBELL=20;        // @source S77
 const THING_PLATE=25;          // @source S78
-const THING_LABRADOR=32;       // @source S79
+const THING_LABRADOR=33;       // @source S79
+const THING_GORILLA=180;       // @source S260
 const THING_GRIZZLY=187;       // @source S80
-const THING_PIANO=480;         // @source S81
+const THING_LION=190;          // @source S261
+const THING_MOOSE=480;         // @source S262
+const THING_PIANO=483;         // @source S81
+const THING_CAMEL=500;         // @source S263
 const THING_POLARBEAR=500;     // @source S82
 const THING_COW=680;           // @source S83
 const THING_HELICOPTER=683;    // @source S84
@@ -30,16 +34,20 @@ const THING_CESSNA=762;        // @source S85
 const THING_CURIOSITY=899;     // @source S86
 const THING_LIBERTYBELL=940;   // @source S87
 const THING_HORSE=950;         // @source S88
+const THING_GIRAFFE=1192;      // @source S264
 const THING_HIPPO=1546;        // @source S89
-const THING_CAR=1750;          // @source S90
+const THING_CAR=1540;          // @source S90
+const THING_SHARK=2000;        // @source S265
 const THING_RHINO=2300;        // @source S91
 const THING_ELEPHANT=6000;     // @source S92
+const THING_TREX=8200;         // @source S266
+const THING_ORCA=10000;        // @source S267
 const THING_HUBBLE=12200;      // @source S93
 const THING_BUS=14000;         // @source S94
-const THING_HUMPBACK=40000;    // @source S95
+const THING_HUMPBACK=36000;    // @source S95
 const THING_B737=41000;        // @source S96
 const THING_LOCOMOTIVE=85000;  // @source S97
-const THING_BLUEWHALE=146000;  // @source S98
+const THING_BLUEWHALE=150000;  // @source S98
 const THING_B747=223850;       // @source S99
 const THING_LIBERTY=254000;    // @source S100
 const THING_A380=277000;       // @source S101
@@ -55,22 +63,26 @@ const THING_CARRIER=101605000; // @source S108
 /* id, mass, family (the family picks the sentence the card leads with). */
 const SHARE_THINGS=[
   ['barbell',THING_BARBELL,'gym'],['plate',THING_PLATE,'gym'],
-  ['labrador',THING_LABRADOR,'animal'],['grizzly',THING_GRIZZLY,'animal'],
-  ['piano',THING_PIANO,'thing'],['polarbear',THING_POLARBEAR,'animal'],
+  ['labrador',THING_LABRADOR,'animal'],['gorilla',THING_GORILLA,'animal'],
+  ['grizzly',THING_GRIZZLY,'animal'],['lion',THING_LION,'animal'],
+  ['moose',THING_MOOSE,'animal'],['piano',THING_PIANO,'thing'],
+  ['camel',THING_CAMEL,'animal'],['polarbear',THING_POLARBEAR,'animal'],
   ['cow',THING_COW,'animal'],['helicopter',THING_HELICOPTER,'machine'],
   ['cessna',THING_CESSNA,'machine'],['curiosity',THING_CURIOSITY,'space'],
   ['libertybell',THING_LIBERTYBELL,'thing'],['horse',THING_HORSE,'animal'],
-  ['hippo',THING_HIPPO,'animal'],['car',THING_CAR,'machine'],
+  ['giraffe',THING_GIRAFFE,'animal'],['hippo',THING_HIPPO,'animal'],
+  ['car',THING_CAR,'machine'],['shark',THING_SHARK,'animal'],
   ['rhino',THING_RHINO,'animal'],['elephant',THING_ELEPHANT,'animal'],
+  ['trex',THING_TREX,'animal'],['orca',THING_ORCA,'animal'],
   ['hubble',THING_HUBBLE,'space'],['bus',THING_BUS,'machine'],
   ['humpback',THING_HUMPBACK,'animal'],['b737',THING_B737,'machine'],
   ['locomotive',THING_LOCOMOTIVE,'machine'],['bluewhale',THING_BLUEWHALE,'animal'],
   ['b747',THING_B747,'machine'],['liberty',THING_LIBERTY,'place'],
   ['a380',THING_A380,'machine'],['iss',THING_ISS,'space'],
   ['mriya',THING_MRIYA,'machine'],['shuttle',THING_SHUTTLE,'space'],
-  ['saturnv',THING_SATURNV,'space'],
-  ['eiffel',THING_EIFFEL,'place'],['pisa',THING_PISA,'place'],
-  ['titanic',THING_TITANIC,'machine'],['carrier',THING_CARRIER,'machine']
+  ['saturnv',THING_SATURNV,'space'],['eiffel',THING_EIFFEL,'place'],
+  ['pisa',THING_PISA,'place'],['titanic',THING_TITANIC,'machine'],
+  ['carrier',THING_CARRIER,'machine']
 ].map(r=>({id:r[0],kg:r[1],fam:r[2]}));
 /* A count reads as a picture up to twenty: past that it is a crowd, below one
    it is a fraction nobody pictures. An app convention, not a finding.

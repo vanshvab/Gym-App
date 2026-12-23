@@ -38,7 +38,7 @@ function ok(c,m){if(!c)throw new Error(m)}
     catch(e){console.log('boot failed: '+e.message);P=null}
     if(!P){console.log('SKIP no browser');console.log('\n0 passed, 1 failed');process.exit(1)}
     const pg=P.page, ev=(f,a)=>pg.evaluate(f,a);
-    await ev(()=>{NAV=[];setTab('food');render()});
+    await ev(()=>{ST.food.view='meals'; /* a meal's own + is under By meal: the strip above the hours is gone (Ivan, 22 Dec) */NAV=[];setTab('food');render()});
     await P.settled();
     const add='#view button[onclick^="addToMeal"]';
     if(!(await pg.$(add)))throw new Error('ASSUMPTION BROKEN — the food tab has no add button '+add);
@@ -103,7 +103,7 @@ function ok(c,m){if(!c)throw new Error(m)}
       ok(await pg.$(own),'no Own button under the field');
       await P.tap(own);
       const rows=await ev(()=>[...document.querySelectorAll('#scrim .k-row')].map(r=>r.getAttribute('onclick')));
-      eq(rows,['newFoodSheet()','openRecipe()'],'the choice');
+      eq(rows,['newFoodSheet()','openRecipe()','openDrink()'],'the choice');
       eq(await ev(()=>document.querySelectorAll('#scrim input,#scrim textarea').length),0,'fields to type in on the choice');
       await ev(()=>closeSheet());
     });

@@ -2,7 +2,7 @@
    Layer rule: files under domain/ never touch the DOM.
 
    The gym's bar and the plates it has live with the rest of the gym record
-   (ST.profile.gym, avoid.js): bar in kg, plates as the list of weights the gym
+   (gymState(), avoid.js): bar in kg, plates as the list of weights the gym
    has. Reading does not write them — the defaults below are returned until
    the lifter changes something, and gymEdit() attaches the record then.
 
@@ -17,7 +17,7 @@ const BAR_CHOICES=[20,15,10,7];
 const BAR_DEFAULT=20;
 
 function plateGym(){
-  const g=(ST.profile&&ST.profile.gym)||{};
+  const g=gymState();
   const bar=BAR_CHOICES.indexOf(g.bar)>=0?g.bar:BAR_DEFAULT;
   const plates=Array.isArray(g.plates)&&g.plates.length?g.plates.filter(p=>PLATE_ALL.indexOf(p)>=0):PLATE_DEFAULT.slice();
   return{bar,plates:plates.sort((a,b)=>b-a)};
