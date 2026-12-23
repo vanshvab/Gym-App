@@ -29,3 +29,13 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 - F2 untouched (needs Ivan's raw rows).
 - Garmin bands (Body Battery, stress) are from Garmin's manual pages read through search; the pages could
   not be fetched here.
+
+## 23 Dec: the training calendar, without a screen (`domain/calendar.js`, `ST.cal`)
+- Built: calendar.md K1 (state, sync) and most of K2 (`calPut`, `calMove`, `calSkip`, `calSeries`, `calSerSet`, `calLink`, `calStatus`, `calItems`,
+  `calPlannedLoad`, `calWeekSummary`), and bike.md 2.8 (`calPause` shows, `calPauseDo` does, `calUndo` takes back).
+- Not built: the gym program laid over the days (`calGymForecast`, needs K3), `calAsWeek`, `calSent`, K4, K5, every screen. Screens wait for Ivan.
+- A planned ride's load is the weighted power of its steps, as for a done ride (`calWeighted`), so a workout ridden as written is Done.
+  `stwTotals` is unchanged and still reads such a workout up to 21 % lower: proposal P1 of bike.md 2.5, waits for Ivan.
+- Measured with 2,000 entries, half with steps: 908 KB, a save 3 ms, two months read in 4 ms. That is five years or more of plans; `calTidy` is
+  not switched on, but the size has to be looked at again before a coach fills calendars.
+- Cardio logged inside a gym session (`sessCardio`) is not matched to a plan yet.

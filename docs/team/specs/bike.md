@@ -161,8 +161,8 @@ One PR per line. New files get an `owners.md` row first; strings go through 🌐
 | 1 | Form and Fitness screen and tiles. Domain is ready, so this shows first | sport: `ui/screen-form.js`, `ui/screen-sport.js` | series against hand-worked 42/7 day values; days 13, 14, 41, 42; Back |
 | 2 | Thresholds and zones screen, typed value, test, proposal card; P2 if yes | sport: `ui/screen-zones.js`; endurance: `thresholds.js` | a new value leaves past Load alone; "Not now" survives reload and sync; three easy rides |
 | 3 | Ride screen from fields already imported; effort in the manual form | sport: `ui/screen-act.js`, `ui/screen-activities.js` | every old cell found (`ui-inventory`); rides with power, pulse only, neither |
-| 4 | `ST.cal` in state and sync | tech: `data/sync.js`, `core/**` | two devices move one entry; removal; size with 2,000 entries |
-| 5 | `domain/calendar.js`: plan and done linked, states; P1 if yes | endurance: `calendar.js`, `workout-build.js` | borders 50, 80, 120 %; two rides in a day; each template ridden as written is Done |
+| 4 (built, 23 Dec) | `ST.cal` in state and sync | tech: `data/sync.js`, `core/**` | two devices move one entry; removal; size with 2,000 entries |
+| 5 (built, 23 Dec, no screen) | `domain/calendar.js`: plan and done linked, states; P1 if yes | endurance: `calendar.js`, `workout-build.js` | borders 50, 80, 120 %; two rides in a day; each template ridden as written is Done |
 | 6 | Calendar screens, phone and wide; home shows the plan | design, sport: `ui/screen-cal.js` | totals equal the sum of days; layout-lint on three iPhones and wide |
 | 7 | Builder and "My workouts"; ramp step, effort target | endurance: `workout-build.js`; sport: `ui/screen-build.js` | draft survives reload; steps read back the same; Garmin steps for ramp and effort |
 | 8 | Ride files: .FIT, then .TCX and .GPX; laps, bests, histogram; trace in the device store; P3 | import: `fit.js`, `ride-file.js`, `data/garmin.js`; endurance: `endur-records.js` | real files only; bests by an independent slow search; duplicate of a Garmin ride; state size |
