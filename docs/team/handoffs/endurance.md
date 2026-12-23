@@ -29,3 +29,9 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 - F2 untouched (needs Ivan's raw rows).
 - Garmin bands (Body Battery, stress) are from Garmin's manual pages read through search; the pages could
   not be fetched here.
+
+## 23 Dec: power curve without a screen, texts for the device services
+- `domain/endur-records.js`: `pwrCurve(from,to)`, `pwrCompare(a,b)`, `pwrNew(id)`. Measured bests only, e-bikes left out, nothing
+  stored. No screen reads it: the look waits for a mockup and Ivan's yes (bike.md, build order 10).
+- `docs/garmin-application.md` brought up to date (tiers of autumn 2026, §10.1 fees, §15.11 AI, a question to send);
+  `docs/partner-applications.md` is new: Wahoo, Polar, Hammerhead. Only Ivan can send them.
