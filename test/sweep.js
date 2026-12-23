@@ -138,6 +138,7 @@ const CAL_SEED="ST.cal={};(function(){const T=today(),put=(id,n,x)=>{ST.cal[id]=
 const SHEETS=[
   ['calendar: pause',        CAL_SEED+'calPauseSheet', "3,'shift'"],
   ['calendar: another day',  CAL_SEED+'calDays', "'c2'"],
+  ['zones: what a threshold is', 'thrInfo'],
   ['form: how to read',      'formInfo', "'bike'"],
   ['calendar: why likely',   'ST.cal={};calEstInfo'],
   /* the order of the basic foods' groups (ui/basic-foods.js), one moved, so the way back to the usual order is there */
@@ -334,6 +335,13 @@ const ND_SCREENS=[
   /* Form and Fitness (ui/screen-form.js): a plan with a race ahead, and a history too short; the sport's page with a plan for today */
   ['nd-form',          nd(CAL_SEED+"if(window.__thr0===undefined)window.__thr0=ST.thr||{};ST.thr={p:{id:'p',kind:'power',sport:'bike',v:250,from:'2020-01-01',at:1,src:'typed',off:false}};ST.activities=ST.activities.filter(a=>!/^fmx/.test(a.id)).concat(Array.from({length:30},(_,k)=>({id:'fmx'+k,type:'bike',date:addDays(today(),-2*k-1),dur:60,np:190,dist:28,source:'garmin'})));NAV=[{screen:'form',params:{sc:'bike'}}]")],
   ['nd-form-home',     nd(CAL_SEED+"ST.cal.c5.date=today();"+ndMode('sport.scope','bike')+"NAV=[];TAB='train'")],
+  /* thresholds and zones (ui/screen-zones.js): a value with a history and a proposal, typing it in, the tests */
+  ['nd-zones',         nd("ST.thr={p:{id:'p',kind:'power',sport:'bike',v:250,from:'2020-01-01',at:1,src:'typed',off:false}};ST.thr.o={id:'o',kind:'power',sport:'bike',v:230,from:'2024-01-01',at:2,src:'test',off:false};ST.activities.push({id:'fmxp',type:'bike',date:addDays(today(),-2),dur:42,pw:290,np:292,hr:160,dist:22,source:'garmin'});NAV=[{screen:'zones',params:{sc:'bike'}}]")],
+  ['nd-zones-swim',    nd("NAV=[{screen:'zones',params:{sc:'swim'}}]")],
+  ['nd-thr-edit',      nd("NAV=[{screen:'zones',params:{sc:'bike'}},{screen:'thrEdit',params:{kind:'power',sc:'bike'}}]")],
+  ['nd-thr-pace',      nd("NAV=[{screen:'zones',params:{sc:'run'}},{screen:'thrEdit',params:{kind:'pace',sc:'run'}}]")],
+  ['nd-thr-test',      nd("NAV=[{screen:'zones',params:{sc:'bike'}},{screen:'thrTest',params:{kind:'power',sc:'bike'}}]")],
+  ['nd-thr-swim',      nd("NAV=[{screen:'zones',params:{sc:'swim'}},{screen:'thrTest',params:{kind:'css',sc:'swim'}}]")],
   ['nd-form-short',    nd("ST.cal={};ST.activities=ST.activities.filter(a=>!/^fmx/.test(a.id)).concat({id:'fmx0',type:'swim',date:addDays(today(),-3),dur:40,dist:1.5,source:'manual'});NAV=[{screen:'form',params:{sc:'swim'}}]")],
   ['nd-form-all',      nd("ST.cal={};ST.thr=window.__thr0||{};ST.activities=ST.activities.filter(a=>!/^fmx/.test(a.id));NAV=[{screen:'form',params:{sc:'all'}}]")],
   ['nd-patterns',      nd("NAV=[{screen:'recPat',params:{}}]")],
