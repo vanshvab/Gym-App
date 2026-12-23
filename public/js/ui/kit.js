@@ -143,7 +143,7 @@ function kbReveal(){
   if(typeof document==='undefined'||!document.documentElement.classList.contains('kb'))return;
   const f=document.activeElement;
   if(!f||!f.getBoundingClientRect||f===document.body||f.closest('#scrim'))return;
-  const scr=f.closest('#view .k-screen.has-bar'), bar=scr&&scr.querySelector('.k-bar');
+  const scr=f.closest('#view .k-screen.has-bar, #view .obn.fs'), bar=scr&&scr.querySelector('.k-bar');
   if(!bar||bar.contains(f)||!bar.offsetHeight)return;   // an empty bar is not drawn and covers nothing
   const d=f.getBoundingClientRect().bottom-(bar.getBoundingClientRect().top-KB_CLEAR);
   if(d>0.5)window.scrollBy(0,d);
@@ -241,7 +241,8 @@ function kitFit(){
     if(again&&again.hasAttribute('data-pad')){PADEL=again;again.classList.add('padon')}else padClose();
   }
   const ks=document.querySelectorAll('.k-screen.has-bar');
-  document.body.classList.toggle('k-hasbar',ks.length>0);
+  /* The first run's pages carry the same bar without the kit's screen around it. */
+  document.body.classList.toggle('k-hasbar',ks.length>0||!!document.querySelector('#view .fs-foot.k-bar'));
   if(!ks.length)return;
   const bar=document.getElementById('tabbar'), bs=bar&&getComputedStyle(bar);
   const nav=bs&&bs.display!=='none'&&bs.visibility!=='hidden'&&!document.documentElement.classList.contains('kb')?bar.offsetHeight:0;
@@ -469,10 +470,11 @@ function uiStepFrac(el,x){
 function uiStepDown(e,el){
   if(e.button>0||e.isPrimary===false)return;
   const n=+el.style.getPropertyValue('--n')||1, was=+el.getAttribute('data-cur'), at=function(ev){return Math.round(uiStepFrac(el,ev.clientX)*(n-1))};
-  let i=was, drag=false;
+  let i=was, drag=false, pulled=false;
   try{el.setPointerCapture(e.pointerId)}catch(_){}
   const move=function(ev){
     if(ev.pointerId!==e.pointerId)return;
+    if(!drag&&el.closest('.sheet.pulling')){pulled=true;return}   /* the finger pulls the sheet down: the answer stays */
     if(!drag&&Math.abs(ev.clientX-e.clientX)<5)return;   /* a tap, or the start of a scroll: nothing moves yet */
     drag=true; el.classList.add('k-stepdrag');
     const j=at(ev); uiStepShow(el,j,uiStepFrac(el,ev.clientX));
@@ -482,7 +484,7 @@ function uiStepDown(e,el){
     if(ev.pointerId!==e.pointerId)return;
     el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',end);el.removeEventListener('pointercancel',end);
     el.classList.remove('k-stepdrag');
-    if(ev.type==='pointercancel'){if(drag)uiStepShow(el,was);return}
+    if(ev.type==='pointercancel'||pulled){if(drag)uiStepShow(el,was);return}
     const j=at(ev); if(j!==i)haptic('tap');
     uiStepPick(el,j);
   };
@@ -669,9 +671,10 @@ function uiTile(o){
     '<span class="k-tlv"'+(none||err?'':' data-value="'+esc(val)+'"')+'>'+(err?icon('warn',20):none?'<b>—</b>':'<b>'+esc(val)+'</b>'+(o.unit?'<small>'+esc(o.unit)+'</small>':''))+'</span>'+
     (sub?'<span class="k-tls">'+esc(sub)+'</span>':'')+(none||err?'':uiTileViz(o.viz))+'</button>';
 }
+/* o.aria: the full name, where the visible label is only a part of it ("Minutes" of 400 m). */
 function uiField(o){
   return'<label class="k-field">'+(o.label?'<span class="k-flabel">'+esc(tr(o.label))+'</span>':'')+
-    '<input type="'+(o.type||'text')+'"'+(o.mode?' inputmode="'+o.mode+'"':'')+' id="'+o.id+'" autocomplete="off"'+
+    '<input type="'+(o.type||'text')+'"'+(o.aria?' aria-label="'+esc(o.aria)+'"':'')+(o.mode?' inputmode="'+o.mode+'"':'')+' id="'+o.id+'" autocomplete="off"'+
     (o.place?' placeholder="'+esc(tr(o.place))+'"':'')+(o.oninput?' oninput="'+uiAttr(o.oninput)+'"':'')+
     ' value="'+esc(o.value==null?'':String(o.value))+'"></label>';
 }

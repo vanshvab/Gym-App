@@ -87,6 +87,7 @@ function importInspect(name,text){
   let tbl; try{tbl=parseTable(text)}catch(e){f.err='файл не читається як таблиця';return f}
   f.tbl=tbl;
   if(!tbl.head.length||!tbl.rows.length){f.err='файл порожній або це не таблиця CSV';return f}
+  if(tbl.head.indexOf('overhuman_summary')>=0){f.err=t('imp.ownSummary');return f}
   const hit=importSniff(tbl);
   if(hit){
     const a=hit.adapter;

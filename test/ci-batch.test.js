@@ -396,14 +396,12 @@ t('technique / video / photos: findings come back worst first, and nothing that 
   const tr=T.report(ti,{ok:[{id:tc(ti[0]),data:{findings:[f(1)]}},{id:tc(ti[1]),data:{findings:[f(3)]}},{id:tc(ti[2]),data:{findings:[]}}],failed:[]});
   is(tr.proposals.map(r=>r.severity),[3,1]); ok(/; 1 with none\./.test(tr.markdown),tr.markdown.split('\n')[2]);
 });
-t('mannequin: the dips light chest but not triceps (drawn from the front); the female figure has no neck layer, so a neck curl lights nothing',()=>{
-  /* By hand from domain/body-map.js: triceps layers sit on the back figure only; a dip's first target is chest, so
-     the thumbnail is the front. data/body-female.js has "neck-back" only in the silhouette (s), no neck muscle. */
+t('mannequin: the dips light chest but not triceps (drawn from the front); a neck curl lights her neck as it does his (the drawing before had none)',()=>{
+  /* By hand: the triceps is at the back of the arm; a dip's first target is chest, so the tile is the front. */
   const MC=require('../scripts/batch/mannequin-check.js'), r=MC.check(ROOT);
   const dip=r.figures.m.rows.find(x=>x.id==='s_dip');
   ok(dip&&dip.side==='front'&&dip.priUnlit.join()==='triceps (on the back)',JSON.stringify(dip));
-  ok(r.figures.f.noLayer.includes('neck')&&r.figures.f.noLayer.includes('neckflex')&&!r.figures.m.noLayer.length);
-  const nc=r.figures.f.rows.find(x=>x.id==='s_neck_curl'); ok(nc&&/no layer/.test(nc.priUnlit.join()),JSON.stringify(nc));
+  for(const s of ['m','f']){is(r.figures[s].noLayer,[]);ok(!r.figures[s].rows.find(x=>x.id==='s_neck_curl'&&x.priUnlit.length),s+': a neck curl lights nothing')}
   ok(!r.figures.m.rows.find(x=>x.id==='s_lateral_raise'),'a lateral raise (side delt only) is reported');
   for(const s of ['m','f'])is(r.figures[s].rows.filter(x=>x.extra.length).length,0,s+': a lit muscle the entry does not name');
 });

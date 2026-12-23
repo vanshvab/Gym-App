@@ -57,7 +57,8 @@ function viewTrainBody(m){
     '<button class="btn block ghost" style="margin-top:12px" onclick="go(\'progImport\')">Перенести з іншого застосунку</button>'+
     /* An imported history is shown at once, not only in Progress and Me. */
     (ST.sessions.length?'<div id="nohist" style="margin-top:14px">'+uiList([uiRow({label:t('train.history'),
-      sub:t('train.historySub',{n:ST.sessions.length,date:fmtDate(ST.sessions.reduce((a,x)=>x.date>a?x.date:a,''))}),chev:true,onclick:"go('history')"})])+'</div>'+trainTiles():'');
+      sub:t('train.historySub',{n:ST.sessions.length,date:fmtDate(ST.sessions.reduce((a,x)=>x.date>a?x.date:a,''))}),chev:true,onclick:"go('history')"})])+'</div>'+trainTiles():'')+
+    '<div style="margin-top:var(--sp-3)">'+uiList([calRow('all')])+'</div>';
 
   const cur=mesoWeek(m), w=viewWeek(m), dl=isDeload(m,w), fin=mesoFinished(m);
   const back=canReopenWeek(m), backNow=!!back&&iso(new Date(m.skip[back].at||0))===today();
@@ -118,7 +119,7 @@ function trainAddDay(id){go('mesoEdit',{id:id});peAddDay()}
 function trainManage(m,w){
   const sets=m.days.reduce((a,d,i)=>a+d.slots.reduce((b,_,si)=>b+plannedSets(m,i,si,w),0),0);
   const own=(ST.customEx||[]).length;
-  return'<div id="trainmanage"><div class="sectitle">'+esc(t('train.manage'))+'</div>'+uiList([
+  return'<div id="trainmanage"><div class="sectitle">'+esc(t('train.manage'))+'</div>'+uiList([calRow('gym'),
     uiRow({pic:uiPic('meso'),label:'План і обʼєм',onclick:"go('mesoEdit',{id:'"+m.id+"'})",chev:true,rawSub:true,
       sub:t('train.planLine',{n:sets,name:m.name||''})}),
     /* Peak for a record (ui/plan-peak-screen.js): its state, the test date the moment it moves. */
@@ -417,7 +418,7 @@ function beginDay(m,dayIdx,week,off){
     const sets=[];
     for(let i=0;i<n;i++)sets.push(newSetFor(tk,sg?sg.w:''));
     const mk=slotFinisher(m,week,sl,rec);
-    return{exId:sl.exId,src:si,sets,note:sl.note||'',rest:sl.rest>0?sl.rest:null,hint:sg?sg.why:null,ss:groups[si],rec,...(mk?{mini:mk}:{}),
+    return{exId:sl.exId,src:si,sets,...exNoteStart(sl.exId,sl.note),rest:sl.rest>0?sl.rest:null,hint:sg?sg.why:null,ss:groups[si],rec,...(mk?{mini:mk}:{}),
       tgt:{w:sg?sg.w:null,reps:sg?sg.reps:null,rir,lo:timed?null:(sl.repLow||null),hi:timed?null:(sl.repHigh||null),sec:timed?(sl.sec||ts.sec):null}};
   });
   /* Today's soreness answers from the home screen stand in the workout's
@@ -460,7 +461,7 @@ function peakEntry(pd,si,groups){
   /* `gw`: the app chose these loads (validate.js, judgeSet 7) — a peak's 107.5 is not a typo on a 10 kg step */
   if(wk.top)sets.push(Object.assign(newSetFor(tk,wk.top.w),{reps:wk.top.reps,gw:wk.top.w,as:{w:true,reps:true}}));
   for(let i=0;i<wk.sets;i++)sets.push(Object.assign(newSetFor(tk,wk.w),{reps:wk.reps,gw:wk.w,as:{w:true,reps:true}}));
-  return{exId:pd.exId,src:si,sets,note:'',rest:PEAK_REST_SEC,hint:t('peak.hint',{pct:Math.round(wk.pct*100)}),ss:groups[si],rec:false,peak:1,
+  return{exId:pd.exId,src:si,sets,...exNoteStart(pd.exId,''),rest:PEAK_REST_SEC,hint:t('peak.hint',{pct:Math.round(wk.pct*100)}),ss:groups[si],rec:false,peak:1,
     tgt:{w:wk.w,reps:wk.reps,rir:wk.rir,lo:wk.reps,hi:wk.reps,sec:null}};
 }
 
@@ -1310,7 +1311,7 @@ function addEntry(id){
      … Це empty workout»). What needs a range reads entryRange (session.js). */
   const sg=timed?null:suggestLoad(id,null,0,{}), free=!ST.draft.mesoId, rr=free?[null,null]:repRange(exById(id));
   ST.draft.entries.push({exId:id,src:null,sets:[newSetFor(tk,sg?sg.w:'')],
-    note:'',rest:null,hint:null,ss:null,tgt:timed?{w:null,reps:null,rir:null,sec:ts.sec}:{w:null,reps:null,rir:null,lo:rr[0],hi:rr[1],free:free}});
+    ...exNoteStart(id,''),rest:null,hint:null,ss:null,tgt:timed?{w:null,reps:null,rir:null,sec:ts.sec}:{w:null,reps:null,rir:null,lo:rr[0],hi:rr[1],free:free}});
   save();closeSheet();render();
   /* From where the logger was, down to the movement just added, as Hevy does
      (Ivan, 15 Dec: «замість того щоб залишитись там де було/ опуститись
@@ -1418,10 +1419,10 @@ function rmEntry(ei){
 }
 function editNote(ei){
   const en=ST.draft.entries[ei];
-  sheet('<h3>Нотатка</h3><textarea id="nt" rows="3" placeholder="Напр.: стеля RPE 8, не чіпати PR" oninput="ST.draft.entries['+ei+'].note=this.value;save()">'+esc(en.note)+'</textarea>'+
-    '<button class="btn block primary" style="margin-top:12px" onclick="saveNote('+ei+')">Зберегти</button>');
+  sheet('<h3>'+esc(t('exform.note'))+'</h3><textarea id="nt" rows="3" placeholder="'+esc(t('exform.notePh'))+'" oninput="exNoteTyped(ST.draft,'+ei+',this.value);save()">'+esc(en.note)+'</textarea>'+
+    '<button class="btn block primary" style="margin-top:12px" onclick="saveNote('+ei+')">'+esc(t('exform.noteSave'))+'</button>');
 }
-function saveNote(ei){ST.draft.entries[ei].note=$('#nt').value;save();closeSheet();render()}
+function saveNote(ei){exNoteTyped(ST.draft,ei,$('#nt').value);save();closeSheet();render()}
 function editRest(ei){
   const en=ST.draft.entries[ei];
   const cur=restFor(en);
@@ -2399,7 +2400,7 @@ function wadvSheet(mid,dayIdx){
    first heavy lift its ramp-up sets go in when the automatic warm-up sets
    are off — the general part is not a substitute for them. */
 function wcBlock(exId,kind,min){
-  return{exId,wc:kind,sets:[newSetFor('dur','')],note:'',rest:ST.settings.rest||150,hint:null,ss:null,rec:false,
+  return{exId,wc:kind,sets:[newSetFor('dur','')],...exNoteStart(exId,''),rest:ST.settings.rest||150,hint:null,ss:null,rec:false,
     tgt:{w:null,reps:null,rir:null,lo:null,hi:null,sec:min*60}};
 }
 function wcApply(d){

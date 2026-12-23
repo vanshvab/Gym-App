@@ -21,8 +21,11 @@ function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
 
 const DAY='2026-12-20';
 /* 500 ml at 09:00 and 250 ml at 13:00; a filter coffee (95 mg) at 08:10 — the same entries the water and
-   caffeine cards are drawn from (domain/water.js waterAdd, food log addFood). */
-const SEED="ST.settings.newDesign=true;ST.water={on:true,goal:0,serve:250,serve2:500,log:{},ent:["+
+   caffeine cards are drawn from (domain/water.js waterAdd, food log addFood).
+   msNagged: the day is a Sunday, so «Time to measure» rose once after the first reload, 1.2 s in, over the
+   «Edit screen» button for four seconds, and a tap in that moment went to the notice (main red, 23 Dec). It has
+   been seen today already. */
+const SEED="ST.settings.newDesign=true;ST.settings.msNagged='"+DAY+"';ST.water={on:true,goal:0,serve:250,serve2:500,log:{},ent:["+
   "{id:'w1',date:'"+DAY+"',ml:500,t:new Date(2026,11,20,9,0).getTime()},{id:'w2',date:'"+DAY+"',ml:250,t:new Date(2026,11,20,13,0).getTime()}]};"+
   "(function(){var b=FOOD_BASE.find(function(x){return x.base==='coffee'});addFood({date:'"+DAY+"',t:490,name:b.name,g:237,per:b.per})})();save();";
 const FOOD="if(SHEET)closeSheet();NAV=[];TAB='food';ST.settings.view=Object.assign({},ST.settings.view);";

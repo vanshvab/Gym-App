@@ -101,7 +101,12 @@ const SCREEN_OF={
   'nd-stats-all':'viewProg','nd-stats-gym':'viewProg','nd-stats-bike':'viewProg','nd-stats-swim':'viewProg','nd-stats-other':'viewProg',
   'nd-more':'viewMe','nd-cycle-more':'viewMe','nd-cycle-health':'body',
   'nd-cycle':'cycle','nd-cycle-off':'cycle','nd-connect':'connect','nd-dataio':'dataio',
-  'nd-history-bike':'endurHist','nd-patterns':'recPat','nd-improve':'recHow',
+  'nd-history-bike':'endurHist',
+  'nd-act':'act','sheet:send a workout: where':'wsSheet','sheet:send a workout: Zwift':'wsPlace','nd-cal-edit':'calEdit','nd-cal-edit-plan':'calEdit','sheet:builder: a step':'sbStep','sheet:builder: a repeat':'sbRepSheet','sheet:builder: a template':'sbTplSheet','nd-act-swim':'act','sheet:workout: what weighted power is':'actNpInfo','sheet:workout: what SWOLF is':'actSwInfo','nd-curve':'curve','nd-curve-empty':'curve','sheet:curve: what the power curve is':'curveInfo','nd-zones':'zones','nd-zones-swim':'zones','nd-thr-edit':'thrEdit','nd-thr-pace':'thrEdit','nd-thr-test':'thrTest','nd-thr-swim':'thrTest','sheet:zones: what a threshold is':'thrInfo',
+  'nd-form':'form','nd-form-short':'form','nd-form-all':'form','nd-form-home':'viewTrain','sheet:form: how to read':'formInfo',
+  'nd-cal':'cal','nd-cal-bike':'cal','nd-cal-empty':'cal','nd-cal-item':'calItem','nd-cal-gymday':'calItem','nd-cal-add':'calAdd','nd-cal-add-gym':'calAdd',
+  'sheet:calendar: pause':'calPauseSheet','sheet:calendar: another day':'calDays','sheet:calendar: why likely':'calEstInfo',
+  'nd-patterns':'recPat','nd-improve':'recHow',
   /* the chat with reactions, the exercise search, the coach's sheets, the cycle's sheets, the swap's list */
   'chat-rx':'chat','chat-rxbar':'chat','search-exercises':'search',
   'sheet:coach':'coachSheet','sheet:coach undermev':'coachSheet','sheet:coach why':'coachSheet',
@@ -122,7 +127,7 @@ const SCREEN_OF={
   /* Peak for a record (Ivan, 21 Dec): the test day under way is the test day's route */
   peakTestOn:'peakTest', peakTestHard:'peakTest',
   /* Priority muscles (Ivan, 22 Dec, variant 1): the same screen with three muscles ticked */
-  planPrioOn:'planPrio',
+  planPrioOn:'planPrio', planAskDays:'planAsk',
   /* the check-in's end (Ivan, 22 Dec): the same route with done */
   checkinDone:'checkin',
   /* the week's analysis with too little data in it, and its arithmetic open */
@@ -130,7 +135,7 @@ const SCREEN_OF={
   /* the first run (Ivan, 22 Dec, A2; ui/screen-onboard-start.js): its steps are one view, the empty workout is the
      logger, and after the first saved workout two routes */
   'fr-start':'viewOnboard','fr-start-low':'viewOnboard','fr-start-home':'viewOnboard','fr-goal':'viewOnboard','fr-days':'viewOnboard',
-  'fr-place':'viewOnboard','fr-own':'viewOnboard','fr-import':'viewOnboard','fr-auth':'viewOnboard','fr-tune':'viewOnboard',
+  'fr-place':'viewOnboard','fr-own':'viewOnboard','fr-import':'viewOnboard','fr-auth':'viewOnboard','fr-tune':'viewOnboard','fr-exact':'viewOnboard',
   'fr-food':'viewOnboard','fr-foodbody':'viewOnboard','fr-blank':'log','fr-done':'fsdone','fr-done-auth':'fsauth'
 };
 /* Routes ia.md places in the section of a tab rather than in the table of § 8: the section that names the route

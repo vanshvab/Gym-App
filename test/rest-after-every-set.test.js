@@ -15,7 +15,7 @@
    or the tab bar: the topmost element at its centre is the timer itself) and
    it runs. The first half of a superset starts nothing — the next movement
    follows at once (ssSheet says so); the last half starts the rest. */
-const {boot}=require('./probe.js');
+const {boot,SIGNBACK}=require('./probe.js');
 let pass=0,fail=0;
 async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
 function ok(c,m){if(!c)throw new Error(m||'not true')}
@@ -98,7 +98,7 @@ function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     /* The set is 2.5 kg × 1, no record: a record's toast takes the island instead of the hint and leaves
        the hint for the next rest (doneSet: record, else hint) — the records page's rule since audit T7. */
     await t('one hint to turn notifications on, at the first rest · '+dev,async()=>{
-      const r=await pg.evaluate(async()=>{
+      const r=await pg.evaluate(async back=>{
         const wait=()=>new Promise(r=>setTimeout(r,120));
         const island=()=>{const e=document.querySelector('.island');return e?e.innerText:''};
         CL().token='t';CL().user={id:'u'};ST.settings.restHint=false;ST.settings.push=false;
@@ -109,9 +109,9 @@ function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
         const t1=tick();await wait();const first=island(), flag=ST.settings.restHint;
         document.querySelectorAll('.island').forEach(e=>e.remove());
         tick();await wait();const second=island();
-        CL().token=null;CL().user=null;
+        (0,eval)(back);
         return{st,t1,first,flag,second};
-      });
+      },SIGNBACK);
       ok(r.t1,'no open working set left — the case is out of date');
       ok(r.st==='off'||r.st==='home'||r.st==='denied','assumed notifications off, the page says '+r.st);
       ok(/Увімкни сповіщення|Turn on notifications/.test(r.first),'no hint at the first rest: "'+r.first+'"');

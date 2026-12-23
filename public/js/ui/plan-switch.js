@@ -170,7 +170,7 @@ function freeAgain(id){
   day.slots.forEach(sl=>{
     const tk=exTrack(exById(sl.exId)), timed=!trackHasReps(tk), sg=timed?null:suggestLoad(sl.exId,null,0,{}), sets=[];
     for(let i=0;i<sl.sets;i++)sets.push(newSetFor(tk,sg?sg.w:''));
-    ST.draft.entries.push({exId:sl.exId,src:null,sets:sets,note:sl.note,rest:sl.rest,hint:null,ss:null,
+    ST.draft.entries.push({exId:sl.exId,src:null,sets:sets,...exNoteStart(sl.exId,sl.note),rest:sl.rest,hint:null,ss:null,
       tgt:timed?{w:null,reps:null,rir:null,sec:trackSlot(tk).sec}:{w:null,reps:null,rir:null,lo:null,hi:null,free:true}});
   });
   save();render();

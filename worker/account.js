@@ -30,6 +30,7 @@ import { sha256Hex, sameHex, sixDigits } from './lib/crypto.js';
 import { json } from './lib/http.js';
 import { once } from './lib/db.js';
 import { garminForget } from './garmin.js';
+import { linksForget } from './links.js';
 import { foodFixForget } from './food-fix.js';
 import { billingForget } from './billing.js';
 
@@ -102,6 +103,9 @@ export const ERASE = [
   ['garmin_purges',    'DELETE FROM garmin_purges WHERE user_id = ?1'],
   ['garmin_capture',   'DELETE FROM garmin_capture WHERE user_id = ?1'],
   ['garmin_connections','DELETE FROM garmin_connections WHERE user_id = ?1'],
+  ['link_waiting',     'DELETE FROM link_waiting WHERE user_id = ?1'],
+  ['link_flow',        'DELETE FROM link_flow WHERE user_id = ?1'],
+  ['link_accounts',    'DELETE FROM link_accounts WHERE user_id = ?1'],
   ['mcp_tokens',       'DELETE FROM mcp_tokens WHERE user_id = ?1'],
   ['mcp_grants',       'DELETE FROM mcp_grants WHERE user_id = ?1'],
   ['mcp_requests',     'DELETE FROM mcp_requests WHERE user_id = ?1'],
@@ -124,7 +128,7 @@ export const NOT_PERSONAL = {
   billing_events: 'numbers of the notifications from Stripe already handled, so one is not handled twice; no user id',
   billing_msgs: 'which letter about which subscription left and when; no address, no text, no user id. The subscription row it names loses its person above',
   admin_daily: 'one line a day of totals for the owner\'s panel: accounts and how many were seen in 7 and 30 days; no user id',
-  research:   'anonymous pooled patterns under a code made on the phone; the server cannot link it to an account (withdrawn from the phone)',
+  research:   'anonymous pooled patterns under a code made on the phone; the server cannot link it to an account (withdrawn from the phone, which also does it when the account is deleted there: ui/screen-erase.js)',
 };
 
 export async function accountTables(env) {
@@ -194,6 +198,7 @@ export async function eraseUser(env, me) {
   /* A paid subscription ends with the account: nobody is charged for one that
      no longer exists. */
   await billingForget(env, me);
+  await linksForget(env, me);
   /* Many tables are made on first use (push, avatars, the weekly report…), so
      a database where nobody ever used a feature does not have its table — and
      one statement on a missing table would fail the whole batch, refusing

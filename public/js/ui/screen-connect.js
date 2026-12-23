@@ -30,16 +30,16 @@ const ZWIFT_NAME='Zwift';
    mark goes in only from the service's own brand kit (Ivan, 11 Dec). Zwift is announced, not connected: a row
    that says "Soon", with nothing to tap and no status. */
 function viewConnect(){
-  const row=(ic,name,sub,fn)=>uiRow({pic:uiPic(ic),raw:true,label:'<span translate="no">'+esc(name)+'</span>',sub:esc(sub||''),onclick:fn,chev:true});
+  const row=(ic,name,sub,fn,bad)=>uiRow({pic:uiPic(ic),raw:true,label:'<span translate="no">'+esc(name)+'</span>',sub:sub&&bad?'<span class="conn-bad">'+esc(sub)+'</span>':esc(sub||''),onclick:fn,chev:true});
   const soon=(ic,name,sub)=>uiRow({cls:'conn-soon',pic:uiPic(ic),raw:true,label:'<span translate="no">'+esc(name)+'</span>',sub:esc(sub),value:t('nd.soonTag')});
   return uiScreen({title:t('nd.conn'),body:uiStack(
-    uiList([row('clock',GARMIN_NAME,garminRowSub(),'garminOpen()'),row('comment',CLAUDE_NAME,claudeRowSub(),'claudeOpen()'),
+    uiList([row('watch',GARMIN_NAME,garminRowSub(),'garminOpen()',garminBad()),row('comment',CLAUDE_NAME,claudeRowSub(),'claudeOpen()'),
       uiRow({cls:'conn-soon',pic:uiPic('bike'),raw:true,label:'<span translate="no">'+esc(ZWIFT_NAME)+'</span>',value:t('nd.soonTag')})]),
     /* One connection for every watch that writes to the phone's health store, files from any watch, and a way in for
        the rest (Ivan, 21 Dec: «треба зробити щось універсальне під все»; free only, the native app first). Announced,
        not connected: rows that say "Soon", with nothing to tap. */
-    uiList([soon('heart',t('smode.apple'),'iPhone'),soon('heart',HC_NAME,'Android')],t('smode.allT'))+'<p class="tiny muted">'+smoTxt('smode.allNote',{},{names:'Whoop, Polar, Coros, Oura, Garmin',a:'App Store',b:'Google Play'})+'</p>',
-    uiList([soon('upload',t('smode.fileT'),t('smode.fileSub')),
+    uiList([soon('pulse',t('smode.apple'),'iPhone'),soon('pulse',HC_NAME,'Android')],t('smode.allT'))+'<p class="tiny muted">'+smoTxt('smode.allNote',{},{names:'Whoop, Polar, Coros, Oura, Garmin',a:'App Store',b:'Google Play'})+'</p>',
+    uiList([uiRow({pic:uiPic('upload'),raw:true,label:esc(t('smode.fileT')),sub:esc(t('smode.fileSub')),onclick:'importFilesSheet()',chev:true}),
       uiRow({pic:uiPic('upload'),raw:true,label:esc(t('smode.notSeen')),sub:esc(t('smode.notSeenSub')),onclick:"go('dataio')",chev:true,attr:'id="conn_file"'})]),
     ndSoon(t('nd.connSoon')))});
 }
@@ -52,6 +52,7 @@ function viewDataIo(){
       row('meso','nd.ioProg','nd.ioProgSub',"go('progImport')"),
       has?row('trendUp','nd.ioCov','nd.ioCovSub','coverageSheet()'):null].filter(Boolean),t('nd.ioImport')),
     uiList([row('upload','nd.ioExport','','exportData()'),row('download','nd.ioRestore','','importSheet()')],t('nd.ioCopy')),
-    '<p class="tiny muted">'+esc(t('nd.ioNote'))+'</p>',
+    uiList([row('archive','nd.ioTables','nd.ioTablesSub','exportTablesSheet()')],t('nd.ioYours')),
+    '<p class="tiny muted">'+esc(t(signedIn()?'nd.ioNoteAcc':'nd.ioNote'))+'</p>',
     '<button class="pioff" onclick="wipe()">'+esc(t('nd.ioWipe'))+'</button>')});
 }

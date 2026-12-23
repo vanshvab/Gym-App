@@ -89,10 +89,9 @@ for(const lang of ['en','uk']){
   const L=lang+': ';
   const W=await H.boot({net,env:KEYS});
   const u=W.user('ivan','Ivan');
-  const p=await boot({lang,seed:'lifter',state:SIGNIN(u)});
+  const p=await boot({wire:pg=>wire(pg,W),lang,seed:'lifter',state:SIGNIN(u)});
   if(!p){console.log('SKIP: playwright is not installed here');process.exit(0)}
   try{
-    await wire(p.page,W);
     CALLS=[]; DOWN=false;
     const a=await put(p,scan(3));
     const firstCalls=CALLS.slice();

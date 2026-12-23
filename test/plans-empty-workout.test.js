@@ -12,7 +12,7 @@
         one row, then a "Programs" section) shows the row #plempty: a button
         named "Start empty workout" / "Почати порожнє тренування", with
         "No plan, add as you go" / "Без плану, вправи по ходу" under it,
-        Lucide's plus drawing, 44 px tall at least, its name not cut, inside
+        the plus drawing, 44 px tall at least, its name not cut, inside
         the Quick start section and above the Programs header that holds New
         program / New folder.
      2. A tap opens the logger with a workout of no exercises, no plan
@@ -39,7 +39,7 @@ const is=(got,want,what)=>{if(JSON.stringify(got)===JSON.stringify(want)){pass++
   else{fail++;console.log('FAIL '+what+' — got '+JSON.stringify(got)+', want '+JSON.stringify(want))}};
 const ok=(c,what)=>is(!!c,true,what);
 
-const PLUS=['M5 12h14','M12 5v14'];
+const PLUS=['M4.5 12h15','M12 4.5v15'];
 const SUB={en:'No plan, add as you go',uk:'Без плану, вправи по ходу'};
 const NAME={en:'Start empty workout',uk:'Почати порожнє тренування'};
 const WORD={en:'Workout',uk:'Тренування'};
@@ -63,7 +63,7 @@ const PLAN="JSON.stringify((function(){const m=ST.mesos.find(x=>x.active);return
         inQuick:!!b.closest('#plquick'),above:!!hd&&r.bottom<=hd.getBoundingClientRect().top,headHolds:!!hd&&hd.contains(document.getElementById('plnew'))&&hd.contains(document.getElementById('plnewfolder')),
         cut:s.scrollWidth>s.clientWidth+0.5}})()`);
     is([b.tag,b.name,b.sub],['BUTTON',NAME[lang],SUB[lang]],at+'"Start empty workout" is a row button named by its own text, with its line under it');
-    ok(PLUS.every(d=>b.paths.indexOf(d)>=0),at+'it carries Lucide\'s plus drawing');
+    ok(PLUS.every(d=>b.paths.indexOf(d)>=0),at+'it carries the plus drawing');
     ok(b.h>=44,at+'it is at least 44 px tall (got '+b.h+')');
     is(b.cut,false,at+'its whole name shows');
     is([b.inQuick,b.above,b.headHolds],[true,true,true],at+'it stands in Quick start, above the Programs header that holds New program / New folder');

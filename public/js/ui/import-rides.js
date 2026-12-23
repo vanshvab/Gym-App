@@ -26,6 +26,7 @@ function ridesPreviewCard(f,pf){
   if(no.other)parts.push(line(t('imp.ridesNo_other',{n:no.other})));
   if(no.skip)parts.push(line(t('imp.ridesNo_skip',{n:no.skip})));
   if(no.short)parts.push(line(t('imp.ridesNo_short',{n:no.short})));
+  if(no.cut)parts.push(line(t('imp.ridesCut',{n:no.cut})));
   if(no.unread)parts.push(line(t('imp.ridesNo_unread',{n:no.unread})));
   return'<div class="card" id="imp_rides" style="margin-top:12px">'+uiStack.apply(null,parts)+'</div>';
 }

@@ -60,9 +60,8 @@ const backTap=async p=>{await p.click('#view .k-back');await settle(p)};
     ins.run('w2',dm.id,'2026-12-12',lang==='en'?'Chest and back':'Груди і спина',null,null,55,7210,16,'{}',Date.now());
     ins.run('w3',ol.id,'2026-12-13','Olena run',null,null,40,0,1,'{}',Date.now());
     const SIGN=`CL().token=${JSON.stringify(ivan.token)};CL().user={handle:'ivan',name:'Ivan'};ST.settings.theme=${JSON.stringify(theme)};`;
-    const P=await boot({lang,seed:'none',state:SIGN,page:{deviceScaleFactor:2}});
+    const P=await boot({wire:pg=>wire(pg,W),lang,seed:'none',state:SIGN,page:{deviceScaleFactor:2}});
     if(!P){console.log('SKIP: playwright is not installed here');process.exit(0)}
-    await wire(P.page,W);
     await P.page.evaluate(()=>applyTheme());
     const at=`${lang} ${theme}`;
     const pg=P.page;

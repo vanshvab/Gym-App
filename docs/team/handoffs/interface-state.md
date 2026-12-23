@@ -1,5 +1,29 @@
 # Interface and state — handoff
 
+## Nothing opens without an account (22 Dec) — branch `pr/sign-in-first-1222`, committed, not shipped
+
+- Ivan, 22 Dec: «щоб ти завжди мав бути залогінений». `ui/screen-signin.js` is the one screen of a phone with no session:
+  picture, headline, email → code on the same screen, Google. `gated()` (`app.js`) decides it in `viewFor()`; `sheet()` opens
+  nothing over it, the tab bar and the workout bar are off. Only the ABSENCE of a session gates: no connection, a failing
+  server and a Wi-Fi portal's 401 page leave a signed-in person in the app.
+- Order: an invitation not answered yet → under 16 → sign-in → first run → the app. A yes to the invitation leads here, Back
+  returns to it. Signed in, the first run follows; the age, copy and AI questions come over it as after any sign-in.
+- A session the server ended keeps the state, the place and the open workout; signing in returns there. Records made without
+  an account go into the account signed into; `syncArrive` still refuses another account's data.
+- The pictures: `SIGN_PICS`, one row each (id = the file in `public/img/signin/`, headline key, `wide`, `only` a language).
+  Add a row, a string and a webp up to about 150 KB; nothing else. `signinOpen()` picks one that is not the last, at an
+  opening, a sign-out or a refused session, never while drawing. The last one and the time the code was sent live in `ST.cloud`,
+  not in `viewSet`: settings belong to the account, and writing them signed out would make its copy look unsent.
+- `data/api.js`: only a JSON 401 from our own session check ends the session. A Hevy key Hevy refuses and a wrong admin code
+  used to sign the person out.
+- Tests: `test/signin-gate.test.js`; `test/probe.js` boots signed in, `session:false` is a phone with no session, `SIGNBACK`
+  puts the seeded session back. The lints walk `signin`, `signin-wide`, `signin-code`, `signin-code-error`.
+- Left in the code with nobody to see it: the first run's `auth` step, `fsauth` / `#fskeep`, `signInTop()`, the red dot,
+  the signed-out friends card. Removing them is a ticket of its own.
+- Open: an iOS build that offers Google sign-in must also offer an equivalent login (App Store Review Guideline 4.8): one that
+  takes only name and email, lets the person hide the email and does not track for ads. Sign in with Apple is the known
+  answer; not built. Whether our email code alone passes is to be checked before submitting.
+
 ## Admin panel flow and the way to sign in (21 Dec)
 
 - Ivan, 21 Dec: «дуже заховане… пише sign in again. Я нажимаю sign in, воно пропонує sign out… Це та сама
@@ -287,6 +311,34 @@ coordinator: the eye, adding, hiding and reordering happen only inside «Ред�
 - A hand-logged `other` session (padel…) has no MET, so the day's training kcal are unknown that day (as before).
 - Apple Health Mindful minutes → `ST.mind`, and Garmin meditation/breathwork, are not imported yet.
 - FIT/GPX/TCX file import is a separate ticket.
+## Settings the iPhone way (21 Dec)
+
+Updated 21 Dec 2026 (session of the iOS Settings ticket).
+
+### State
+
+- Settings is built like the iPhone's (Ivan, 20 Dec: variant B; 21 Dec: «Тема варіант 2… от це подобається»,
+  B+ «Да, підходить тоді.»). The root has one row per section, with the value in grey. Coloured tiles are used
+  only on Training, Nutrition, and Health & cycle (the area hues). The Theme row has an «Aa» tile on the three
+  hues. Everything else is grey.
+- Sections are screens in `SET_SCREENS`: `setTrain` (› `setEff`, `setRest`), `setFood` (› `setFoodMode`),
+  `setHealth`, `setNotif` (› `setQuiet`), `setApp`, `setId`, plus a4ca's `access` / `accAi` / `accDet`. My day
+  has `dayDays` (training days ticked).
+- `setSheet()` no longer pops to the root. While Settings or a section is on top it redraws in place, so a switch
+  on Training stays on Training and callers in other zones (`wcSheet`, `setCafCardS`, consent) did not change.
+- Shared row helpers live in `ui/shell.js` after a4ca's `stTile` / `stRow` / `stGroup` / `stPage`:
+  `stSwitch`, `stCheck` (a ticked choice; `o.dis` makes a disabled button), and `stAct` (a centred action, red
+  when it ends something). Their CSS is in `index.html` after `.k-row.st-two`. Text is in
+  `data/strings/set.js`.
+- The old Privacy panel left the root (coordinator, 21 Dec): everything in it is in Access. Sign out and Delete
+  account are only on Profile (#255).
+
+### Open
+
+- The MEV/MAV/MRV in the "count warm-ups" footer has no (i). It had none before either, because a footer is
+  plain text.
+- "Export & backup" from the B mock is not on the root, because of Ivan's 11 Dec rule that Settings keeps no
+  second copy of More › Data (`test/new-design.test.js`). It is still a question for Ivan.
 
 ## The bar back to a running session, and its fold (22 Dec)
 

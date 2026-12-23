@@ -57,7 +57,7 @@
 import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
 import { hmacHex, sameHex, uid, sha256Hex } from './lib/crypto.js';
-import { readRaw, str } from './input.js';
+import { str } from './input.js';
 import { adminLog, roleOf } from './admin.js';
 import { billingLetter, billLang, moneyText, checkoutLine } from './billing-mail.js';
 
@@ -584,11 +584,11 @@ async function subOfPayment(env, pi) {
   return { ext: invoiceSub(b.data), invoice: inv };
 }
 
-export async function stripeWebhook(env, req, dep) {
+/* raw: the body as it came (router `raw`); null never gets here, over the router's own size it is refused there. */
+export async function stripeWebhook(env, raw, headers, dep) {
   if (!env.STRIPE_WEBHOOK_SECRET || !env.STRIPE_SECRET_KEY) return fail('billing.off', 503);
-  const raw = await readRaw(req, BILL.bodyMax);
-  if (raw == null) return fail('billing.size', 413);
-  if (!(await stripeSigned(env.STRIPE_WEBHOOK_SECRET, req.headers.get('stripe-signature'), raw, Date.now()))) return fail('billing.sig');
+  if (raw.length > BILL.bodyMax) return fail('billing.size', 413);
+  if (!(await stripeSigned(env.STRIPE_WEBHOOK_SECRET, headers.get('stripe-signature'), raw, Date.now()))) return fail('billing.sig');
   let ev = null; try { ev = JSON.parse(raw); } catch (e) {}
   const o = ev && ev.data && ev.data.object;
   if (!o || typeof o !== 'object' || !okId(ev.id, 'evt') || typeof ev.type !== 'string') return fail('billing.sig');

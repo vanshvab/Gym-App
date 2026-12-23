@@ -102,7 +102,7 @@ function mbDiscardSheet(){
 function planDraftCard(){
   const d=ST.planDraft; if(!d||!d.mb)return'';
   const mb=d.mb, ex=(mb.days||[]).reduce((n,x)=>n+(x.slots?x.slots.length:0),0);
-  return'<div class="card" style="margin-bottom:12px"><div class="spread"><div>'+
+  return'<div class="card pdraft" style="margin-bottom:12px"><div class="spread"><div>'+
     '<b class="sm">'+esc(mb.name||'План без назви')+'</b>'+
     '<div class="tiny muted" style="margin-top:4px">Незавершений · '+dayWord((mb.days||[]).length)+' · вправ: '+ex+'</div></div>'+
     '<button class="btn sm" onclick="mbResume()&&go(\'mesoNew\')">Продовжити</button></div>'+
@@ -133,72 +133,7 @@ function mbDerived(){
   d.innerHTML=tr(mbDerivedHtml());
   mbKeep();
 }
-function viewMesoNew(){
-  if(!MB&&!mbResume())newBuilder();
-  const has=MB.days.some(d=>d.slots.length);
-  mbKeep();
-  let h='<button class="backlink" onclick="mbLater()">‹ Назад</button>'+
-    '<h2 style="font-size:22px;margin:12px 0">Свій план</h2>'+
-    '<p class="muted sm" style="margin:0 0 12px">Свої дні, вправи, сети й повтори. Як вести план із тижня в тиждень — мезоциклом чи без блоку — оберемо наступним кроком.</p>';
-  if(MB.src)h+='<p class="tiny muted" style="margin:-4px 0 12px;overflow-wrap:anywhere">Основа: <b>'+esc(MB.src)+'</b>. Дні, вправи й сети нижче можна міняти.</p>';
-  h+=fixesNote(MB.fixes);
-
-  h+='<div class="card"><label class="field"><span>Назва</span>'+
-    '<input type="text" id="mb_name" value="'+esc(MB.name)+'" placeholder="Мій план" oninput="MB.name=this.value"></label></div>';
-
-  /* How many days a week. With movements already in the plan, a new number
-     rebuilds it (domain/rebuild.js) instead of cutting days off the end. */
-  /* The selected pill is how many days the plan HAS. Counting only the days
-     that already hold movements made the selection jump to a number the
-     lifter never pressed, and on a plan with empty days it highlighted
-     nothing at all. */
-  h+='<div class="sectitle">Днів на тиждень</div>'+dayPills(MB.days.length,0,'mbDays')+
-    (MB.rb?rebuildNote(MB.rb):'<p class="tiny muted" style="margin:10px 2px 0">'+(has?'Зміниш число — план перебудується під нього: тижневий обʼєм кожної групи лишиться, зміниться розклад по днях.':'Скільки днів на тиждень ти реально маєш?')+'</p>');
-
-  if(has)h+=prioRow(MB,'');
-
-  h+='<div class="sectitle">Дні</div>';
-  MB.days.forEach((d,di)=>{
-    h+='<div class="card" style="margin-bottom:10px"><div class="spread">'+
-      '<input type="text" aria-label="'+esc(t('a11y.dayName'))+'" value="'+esc(d.name)+'" oninput="MB.days['+di+'].name=this.value" style="font-weight:600">'+
-      '<button class="iconbtn" onclick="MB.days.splice('+di+',1);render()">✕</button></div>';
-    d.slots.forEach((s,si)=>{
-      const at='MB.days['+di+'].slots['+si+']', rr=repRange(exById(s.exId)), tk=exTrack(exById(s.exId)), ts=trackSlot(tk);
-      if(ts&&!s.sec)s.sec=ts.sec;
-      const sec=s.sec||0;
-      /* The name was a span. Nothing in the builder could open a movement to
-         read what it trains or how it is done, and nothing could swap one out
-         — the only way past a choice you did not like was to delete the row
-         and add another, losing its sets and reps. The name now opens the
-         movement and the swap button keeps the numbers. */
-      h+='<div class="exrow">'+
-        '<div class="row" style="gap:10px;align-items:center">'+
-          uiExBtn({id:s.exId,size:30,place:'plan',cls:'sm',onclick:"go('ex',{id:'"+s.exId+"'})"})+
-          '<button class="iconbtn" title="Замінити" aria-label="Замінити" onclick="mbSwap('+di+','+si+')">'+icon('repeat',15)+'</button>'+
-        '</div>'+
-        '<div class="nums">'+
-        '<input class="numbox" type="number" inputmode="numeric" min="1" max="8" value="'+s.sets+'" oninput="'+at+'.sets=clamp(+this.value||1,1,8)" onchange="this.value='+at+'.sets;mbDerived()">'+
-        '<span class="tiny dim">×</span>'+
-        /* A hold is planned in seconds, cardio in minutes — not in reps. */
-        (tk==='dist'||tk==='time'?
-          '<input class="numbox" type="number" inputmode="numeric" min="1" max="'+(tk==='dist'?300:600)+'" value="'+(tk==='dist'?Math.round(sec/60):sec)+'" oninput="'+at+'.sec=clamp(+this.value||1,1,'+(tk==='dist'?300:600)+')*'+(tk==='dist'?60:1)+'">'+
-          '<span class="tiny dim grow">'+(tk==='dist'?'хв':'с')+'</span>':
-        '<input class="numbox" type="number" inputmode="numeric" min="1" max="30" value="'+(s.repLow||rr[0])+'" oninput="'+at+'.repLow=clamp(+this.value||1,1,30)">'+
-        '<span class="tiny dim">–</span>'+
-        '<input class="numbox" type="number" inputmode="numeric" min="1" max="50" value="'+(s.repHigh||rr[1])+'" oninput="'+at+'.repHigh=clamp(+this.value||1,1,50)">'+
-        '<span class="tiny dim grow">повт.</span>')+
-        delBtn('Прибрати вправу з дня?','Її можна буде додати знову.',()=>{MB.days[di].slots.splice(si,1);render()})+'</div></div>';
-    });
-    h+='<button class="btn sm block" style="margin-top:9px" onclick="pickExercise(function(id){mbAdd('+di+',id)})">+ Вправа</button></div>';
-  });
-  h+='<button class="btn block" onclick="MB.days.push({name:\'День \'+(MB.days.length+1),slots:[]});render()">+ День</button>';
-
-  h+='<div id="mb_derived">'+mbDerivedHtml()+'</div>';
-  h+='<button class="btn block primary" style="margin-top:16px" onclick="mbNext()">Далі: як вести план</button>'+
-    '<button class="btn block ghost sm" style="margin-top:8px" onclick="mbLater()">Продовжити пізніше</button>'+
-    '<button class="btn block ghost sm" style="margin-top:8px" onclick="mbDiscardSheet()">Видалити чернетку</button>';
-  return h;
-}
+function viewMesoNew(){return lkEditor()}   // ui/screen-plan-look.js
 /* What was changed to fit the gym and the body, said plainly and once.
    Shown above the days so it is read before the plan, not discovered in it. */
 function fixesNote(fixes){
@@ -445,6 +380,17 @@ function viewMesoEdit(p){
   h+='<button class="btn block ghost danger" style="margin-top:10px" onclick="delMeso(\''+m.id+'\')">Видалити план</button>';
   return h;
 }
+/* The slot's note. Words the person first wrote in the gym are kept with the movement (domain/session.js exNoteFor): edited
+   here, they change there too. Counted from what the field opened with, not letter by letter. */
+let PE_NOTE=null;
+function peNoteOpen(di,si){
+  const sl=peM().days[di].slots[si];
+  PE_NOTE={exId:sl.exId,base:exNoteBase(sl.exId),was:sl.note||''};
+}
+function peNote(di,si,v){
+  if(PE_NOTE)exNotePlanTyped(PE_NOTE.exId,PE_NOTE.base,PE_NOTE.was,v.slice(0,300));
+  planSetNote(peM(),di,si,v);
+}
 function peRedraw(){const y=window.scrollY;render();window.scrollTo(0,y)}
 function peSets(di,si,d){
   const m=peM(); if(!m)return; const w=viewWeek(m);
@@ -467,6 +413,7 @@ function peDayMenu(di){
     '<div class="menu" style="margin-top:6px">'+
     '<button onclick="closeSheet();peRenameDay('+di+')"><span>Перейменувати</span><i>›</i></button>'+
     (n>1?'<button id="pedayorder" onclick="peDayOrderSheet()"><span>'+esc(t('train.dayOrder'))+'</span><i>›</i></button>':'')+
+    (d.slots.length&&n<PLAN_DAY_MAX?'<button id="pedaycopy" onclick="peCopyDay('+di+')"><span>'+esc(t('train.dayCopy'))+'</span><i>›</i></button>':'')+
     (di>0?'<button onclick="planMoveDay(peM(),'+di+','+(di-1)+');closeSheet();peRedraw()"><span>Перемістити вище</span><i>↑</i></button>':'')+
     (di<n-1?'<button onclick="planMoveDay(peM(),'+di+','+(di+1)+');closeSheet();peRedraw()"><span>Перемістити нижче</span><i>↓</i></button>':'')+
     '</div>'+
@@ -483,6 +430,12 @@ function peDayOrderSheet(){
     '</div><button class="btn block primary" style="margin-top:14px" onclick="closeSheet()">'+esc(tr('Готово'))+'</button>');
 }
 function peDayOrderMove(_,from,to){planMoveDay(peM(),from,to);peRedraw();peDayOrderSheet()}
+function peCopyDay(di){
+  const m=peM(), d=m&&m.days[di]; if(!d)return;
+  const at=planCopyDay(m,di,t('train.planCopyName',{name:dayBare(d.name)}).slice(0,40)); if(at<0)return;
+  closeSheet();render();toast(t('train.dayCopied'),{kind:'ok'});
+  const el=$('#peday'+at); if(el&&el.scrollIntoView)el.scrollIntoView({block:'center'});
+}
 function peDropDay(di){
   const m=peM(), d=m&&m.days[di]; if(!d)return;
   confirmSheet('Видалити «'+dayBare(d.name)+'»?','Його тренування лишаться в історії. День і його вправи зникнуть із плану.','Видалити',function(){
@@ -524,6 +477,18 @@ function slotAmount(sl){
   if(!trackHasReps(tk))return fmtLen(slotSec(sl));
   return sl.repLow+'–'+sl.repHigh+' '+tr('повт.');
 }
+/* "90 kg × 10, 9, 9": sets on the same weight name it once. */
+function peSetsText(exId,sets){
+  if(!trackHasReps(exTrack(exById(exId))))return sets.map(s=>fmtLen(s.sec||0)).join(', ');
+  const out=[];
+  sets.forEach(s=>{const w=+s.w>0?kgStr(wShow(s.w,exId)):'', g=out[out.length-1];
+    if(g&&g.w===w)g.r.push(s.reps);else out.push({w:w,r:[s.reps]})});
+  return out.map(g=>g.w?t('train.peKg',{w:g.w,r:g.r.join(', ')}):g.r.join(', ')).join(' · ');
+}
+function peLastLine(m,di,si){
+  const x=planLast(m,di,si);
+  return x?'<p class="sm muted num pelast">'+esc(t('train.peLast',{date:fmtD(x.date),v:peSetsText(m.days[di].slots[si].exId,x.sets)}))+'</p>':'';
+}
 function peSlot(di,si){
   const m=peM(), sl=m&&m.days[di]&&m.days[di].slots[si]; if(!sl)return;
   window.__pe={di,si,open:null};
@@ -535,7 +500,7 @@ function peSlot(di,si){
     /* A warm-up is one block of minutes: no repetitions to set and nothing
        to recover from, so neither row is drawn. Showing "Reps 1-1" and
        "Rest 2:30" beside a warm-up is what started this. */
-    '<div class="pegroup">'+
+    peLastLine(m,di,si)+'<div class="pegroup">'+
       (trackHasReps(tk)?
         '<button class="perow" id="pe_r_reps" onclick="peOpen(\'reps\')"><span class="grow">Повторення</span><b class="num" id="pe_rv">'+sl.repLow+'–'+sl.repHigh+'</b>'+icon('fwd',14)+'</button>':
         '<button class="perow" id="pe_r_reps" onclick="peOpen(\'reps\')"><span class="grow">'+(tk==='time'?'Час утримання':'Тривалість')+'</span><b class="num" id="pe_rv">'+slotAmount(sl)+'</b>'+icon('fwd',14)+'</button>')+
@@ -545,7 +510,7 @@ function peSlot(di,si){
         '<div class="pewheel" id="pe_w_rest" hidden></div>':'')+
     '</div>'+
     '<label class="field" style="margin-top:16px"><span>Нотатка</span><textarea id="pe_note" rows="2" maxlength="300" placeholder="Сидіння 4, хват ширше…" '+
-      'oninput="planSetNote(peM(),'+di+','+si+',this.value)" onblur="peRedraw()">'+esc(sl.note||'')+'</textarea></label>'+
+      'onfocus="peNoteOpen('+di+','+si+')" oninput="peNote('+di+','+si+',this.value)" onblur="peRedraw()">'+esc(sl.note||'')+'</textarea></label>'+
     '<div class="row" style="margin-top:16px;gap:10px">'+
       '<button class="btn grow" onclick="peSwap()">'+icon('repeat',16)+' Замінити вправу</button>'+
       '<button class="btn pedel" aria-label="'+esc(tr('Прибрати з дня'))+'" onclick="peDropSlot()">'+icon('trash',18)+'</button></div>');
@@ -589,7 +554,13 @@ function peSwap(){
 function peDropSlot(){
   const p=window.__pe, m=peM(), sl=m.days[p.di].slots[p.si];
   confirmSheet('Прибрати «'+exTitle(sl.exId)+'»?','Записані тренування з нею лишаться в історії.','Прибрати',function(){
-    planDropSlot(peM(),p.di,p.si);peRedraw();
+    const id=m.id, di=p.di, was=planSlotsCopy(m,di);
+    planDropSlot(peM(),di,p.si);peRedraw();
+    const left=JSON.stringify(m.days[di].slots);
+    /* Only while the day is as the removal left it: a later change is never undone with it. */
+    toast(t('train.peGone',{name:exTitle(sl.exId)}),{kind:'info',action:{label:t('swap.undo'),fn:function(){
+      const x=ST.mesos.find(q=>q.id===id);
+      if(x&&x.days[di]&&JSON.stringify(x.days[di].slots)===left){planSlotsBack(x,di,was);peRedraw()}}}});
   });
 }
 function delMeso(id){

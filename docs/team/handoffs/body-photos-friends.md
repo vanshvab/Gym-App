@@ -1,5 +1,16 @@
 # Body, photos, friends — handoff
 
+## State (23 Dec): Friends on More is a strip of cards
+
+- Ivan, 23 Dec, of three pictures: «Мені подобається варіант 1. Але його треба покращити… якщо там дівчина, повинен бути
+  жіночий силует… я повинен мати змогу відразу написати комусь звідси… Або перейти на профіль людини.»
+- `ui/more-friends.js`: one card per friend (`frOne`), latest workout first. Face → profile, workout and mannequin → the
+  post, «Message» → the chat. The heart likes the workout, «⋯» (`frMore`) compares lifts, saves the
+  workout as a programme, opens the profile (Ivan, 23 Dec: «3 + лайк»). No workout in the feed: a narrow card. Requests stand above the strip.
+- The mannequin's sex travels as `payload.fig` with a shared workout (`toPayload`), and `GET feed` / `GET workout` give
+  it to a friend only. When it changes, the five newest shared workouts go once more (`cloudFig`). Until a friend's app
+  is updated their workout stands on the reader's own mannequin. In privacy.html.
+
 ## State (22 Dec): the "⋯" of a post
 
 - Ivan, 22 Dec: «Ти повинен заблокувати користувача, коли ти переходиш на нього, не з поста. Пост ти можеш або
@@ -17,33 +28,38 @@
 Open:
 - A post has no link of its own, so the sheet offers no "Copy link" and no share.
 
-## State (22 Dec): the sculpted figure stands where the drawn mannequin stood
+## State (22 Dec): one figure in the whole app
 
-- Ivan, 22 Dec, on the figures: «Нові фігури так, вони дуже подобаються»; on the filter close-ups: «саме то, що я
-  очікував»; on the week, the legs filter, Progress and Injuries: «Да, окей, дуже гарно… Погоджено, молодець».
+- Ivan, 22 Dec: «Нові фігури так, вони дуже подобаються»; the filter close-ups: «саме то, що я очікував»; the week, the
+  legs filter, Progress and Injuries: «Да, окей, дуже гарно… Погоджено, молодець»; the profile: «Крутий - Новий манекен
+  збоку: для фото прогресу і підказки в камері»; everywhere: «Старого ніде не має бути. Все повинно заміститися новим».
 - `public/js/ui/body-figure.js` (what draws it), `public/js/data/body-figure.js` (where each piece lies, written with the
-  pictures), `public/img/body/{thumb,map,part,sore,front,back,small}-{man,woman}-{dark,light}-2.webp`. A changed picture takes a new
-  number in its name (`BPL_VER`): the service worker keeps `/img/body/` for good.
-- `BODY_PLACES` switches each place on its own; 0 puts the drawing back there. The drawing also stands until a file has
-  loaded and for good when it cannot (offline before the first load), so `ui/body.js` and `ui/muscle-icon.js` stay.
+  pictures), `public/img/body/{thumb,map,part,sore,front,back,small,side}-{man,woman}-{dark,light}-2.webp`. A changed
+  picture takes a new number in its name (`BPL_VER`): the service worker keeps `/img/body/` for good.
+- Until a file has loaded its place waits: a silhouette (map, first run, poses) or a shimmering tile, of the same size;
+  still when the file cannot be had, asked for again when the phone is online (`bplStill`, `bplMissed`). The drawing of
+  before 22 Dec is on no screen; `data/body-male.js` and `body-female.js` stay for which side a muscle is on.
+- Offline: after the first look `bplKeep` fetches the person's own figure, both themes, and `sw.js` holds the pictures in
+  a store of their own (`overhuman-pics`) that a new version does not empty.
 - The light on a lit muscle (Ivan, 22 Dec: «світло на м'язах… не природнє, не є таким, як всюди в інших місцях апки»):
   its lightness is the graphite's own, its colour the violet of the cardio mannequins (`img/eq/cardio`), no white, no glow.
   The bands of the week are shares of that one picture, so there is no `week-*` sheet any more.
 - Light sheets for a screen that opens first: `bplBody(side, w, sex, cls, 'lite')` (one side, crown to below the hips,
-  1.5 px per unit; about 100 KB) and `'small'` (both whole bodies, 0.6). A silhouette of the same size stands until the
-  file is here; the svg that then comes has the class `bplin`. The source plates are about one pixel to a unit.
+  1.5 px per unit; about 100 KB) and `'small'` (both whole bodies, 0.6: the poses, the first run's two figures). The svg
+  that comes after its silhouette has the class `bplin`. The source plates are about one pixel to a unit.
 - Rules from Ivan's words: clothes are never coloured (glutes are lit on the skin beside the brief); no flat paint, every
   shade is the figure's own picture; helper-only is clearly weaker than own sets.
-- Tests: `test/body-figure.test.js` (every muscle on both figures, the shades measured on rendered pictures, the switch,
-  no file → the drawing).
+- Never half a body (Ivan's iPhone, 22 Dec 17:23: everything above the knee missing, there after 5-10 s): a piece is an
+  `<image>` in an svg of its own, not a `<pattern>` fill, and the figure stands only when its sheets are decoded. The cut
+  was reproduced in WebKitGTK 2.52, not on iOS. The map's two sheets also come as `.avif` (`BPL_AVIF`, about 57 % of the
+  webp and nearer the drawing; the webp stands for Safari before 16). `bplKeep` fetches the person's sheets two seconds
+  after start and gives the line up to a waiting screen; `overhuman-pics` (sw.js) keeps them across deploys.
+- Tests: `test/body-figure.test.js` (every muscle on both figures, the shades measured on rendered pictures),
+  `test/old-figure-gone.test.js` (every screen and sheet, his and hers; no pictures → a quiet place, then nothing moves).
 
 Open:
-- The side pose in progress photos still shows the old drawing: there is no side figure (`bpMan`, `ui/screen-bphoto.js`).
-- The first run draws its own first version of the figures (`ui/body-plate.js`, `img/body/man.webp`,
-  `woman.webp`, `fsFig` in `ui/screen-onboard-start.js`). One set for both: `fsFig` → `bplFig(side, w, sex)`, then delete
-  those files. It changes a screen Ivan approved, so pictures first.
-- The year recap, once on main: `place:'recap'` in its rows and `recapFig` for its muscles; the shot it shares copies
-  svg, so the pictures inside must be inlined as data.
+- The goal pictures (`public/img/goal`) are another rendering of the mannequin, approved on their own.
+- The layered sources the pictures were cut from are not in the repository.
 
 ## State (21 Dec): «Body composition» (Склад тіла), version 3
 

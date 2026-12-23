@@ -11,8 +11,8 @@
    both languages, the screen drawn with a folder and three programmes:
      1. #plnew and #plnewfolder are each a <button>, named "New program" /
         "New folder" by their own text, each opening what it did before;
-     2. each carries its own icon: the clipboard-plus and the folder-plus,
-        compared against the paths of Lucide's clipboard-plus / folder-plus;
+     2. each carries its own icon: the clipboard with a plus and the folder with a plus,
+        told apart by the strokes of their plus;
      3. they are the SAME weight — neither is the primary (black) one, the
         same background — so one is not "the selected half";
      4. there is a gap of at least 12 px (--sp-3) between them, and they do not
@@ -37,9 +37,9 @@ const ok=(c,what)=>is(!!c,true,what);
 /* A folder and three programmes, as in Ivan's screenshot. */
 const STATE="(function(){const f=planFolderAdd('Cut 2027');const a=programMeso('fb3',null,3),b=programMeso('ppl6',null,6);"+
   "[a,b].forEach(m=>{m.active=false;if(ST.mesos.indexOf(m)<0)ST.mesos.push(m)});planMove(a,f);save();})()";
-/* Lucide's own drawings: the "+" inside the clipboard and inside the folder. */
-const LUCIDE={plnew:['M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2','M9 14h6','M12 17v-6'],
-  plnewfolder:['M12 10v6','M9 13h6','M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z']};
+/* Our own line set (Ivan, 23 Dec): what tells the two apart is the "+" — two strokes that cross, one upright, one level —
+   inside a clipboard (a clip on a board) and inside a folder (one outline with its tab). */
+const PLUS={plnew:['M12 10.5v6','M9 13.5h6'],plnewfolder:['M12 10.5v5.5','M9.25 13.25h5.5']};
 const NAME={en:{plnew:'New program',plnewfolder:'New folder'},uk:{plnew:'Нова програма',plnewfolder:'Нова папка'}};
 
 (async()=>{
@@ -66,7 +66,7 @@ const NAME={en:{plnew:'New program',plnewfolder:'New folder'},uk:{plnew:'Нов�
     for(const id of ['plnew','plnewfolder']){
       const b=m[id];
       is([b.tag,b.name],['BUTTON',NAME[lang][id]],at+id+' is a button named "'+NAME[lang][id]+'" for VoiceOver');
-      ok(LUCIDE[id].every(d=>b.paths.indexOf(d)>=0),at+id+' carries its own icon ('+(id==='plnew'?'clipboard-plus':'folder-plus')+')');
+      ok(PLUS[id].every(d=>b.paths.indexOf(d)>=0),at+id+' carries its own icon ('+(id==='plnew'?'clipboard-plus':'folder-plus')+')');
       ok(b.h>=44&&Math.abs(b.w-b.h)<0.5,at+id+' is a square at least 44 px (got '+b.w+'x'+b.h+')');
       is(b.inHead,true,at+id+' stands in the Programs header');
     }

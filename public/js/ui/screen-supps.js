@@ -688,7 +688,9 @@ function suppSync(){
   SUPPSYNC=setTimeout(function(){
     if(typeof signedIn!=='function'||!signedIn())return;
     const s=suppState();            // reading, to decide what to send
-    api('supps',{method:'POST',body:{on:!!s.remind&&suppMine().length>0,tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'),items:suppSchedule().map(suppPushName)}}).catch(function(){});
+    /* The names and times go only while the reminder is on. */
+    const on=!!s.remind&&suppMine().length>0;
+    api('supps',{method:'POST',body:{on:on,tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'),items:on?suppSchedule().map(suppPushName):[]}}).catch(function(){});
   },800);
 }
 document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){try{if(suppMine().length)suppSync()}catch(e){}},1500)});

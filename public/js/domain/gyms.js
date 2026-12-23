@@ -23,16 +23,18 @@ const GYM_CATS=[
   ['upper',['chestpress','pecdeck','rowmach','pullmach','shouldermach','lateralmach','armmach','assist','pullover','abmach','neckmach']],
   ['cable',['latpull','lowrow','cable','crossover','smith']],
   ['grips',null,[
-    ['lat',['latwide','latstraight','latneutral','latmulti']],
-    ['row',['rowtriangle','rowmedium']],
-    ['biceps',['shortbar','ezcable']],
-    ['triceps',['triceprope','vbar','pressbar','tricepstrap']],
-    ['one',['singlehandle','handlepair','onerope','ballgrips']],
-    ['core',['corebar','hipbelt','wristcuffs','anklestrap','footstrap']]]],
+    ['lat',['latwide','latfour','latstraight','latmid','latfat','latneutral','latmulti','latladder','latslide','latswivel',
+      'latspreader','magxwide','magwide','magneutral','magmedium']],
+    ['row',['rowtriangle','rowknurl','rowplate','rowfat','magnarrow','magunder','rowdouble','rowbow','rowwide','rowmedium',
+      'rowpair']],
+    ['biceps',['shortbar','shortrubber','fatbar','ezcable','ezrubber','curlmulti','dualbar']],
+    ['triceps',['triceprope','longrope','vbar','vwide','pressbar','tricepstrap','pulleygrips']],
+    ['one',['singlehandle','straphandle','handlepair','stirruphandle','onerope','ballgrips']],
+    ['core',['crunchharness','corebar','hipbelt','neckharness','wristcuffs','anklestrap','footstrap']]]],
   ['hang',['pullbar','doorbar','dipbars','rings','trx','parallettes','push']],
   ['bands',['bands','minibands']],
   ['cardio',['treadmill','bikeerg','elliptical','rower','stairs','airbike','skierg','jumprope']],
-  ['other',['mat','box','step','ball','medball','battleropes','sled','abwheel','sliders','stick','foamroller','grip','wristroller','neckharness','dipbelt','vest']],
+  ['other',['mat','box','step','ball','medball','battleropes','sled','abwheel','sliders','stick','foamroller','grip','wristroller','dipbelt','vest']],
   ['home',['chair','table','sofa','wall','doorway','stairs2','towel','backpack','bottles']]
 ].map(c=>({id:c[0],items:c[1]||[].concat.apply([],c[2].map(s=>s[1])),subs:c[2]?c[2].map(s=>({id:s[0],items:s[1]})):null}));
 const gymCat=id=>GYM_CATS.find(c=>c.id===id);
@@ -41,10 +43,8 @@ const GYM_GEAR=[].concat.apply([],GYM_CATS.filter(c=>c.id!=='home').map(c=>c.ite
 
 /* Things that used to be one station (domain/stations.js) and are marked apart now. Somebody who had said the station is
    not there has none of its parts, until they mark them one by one. */
-const GYM_PART={plate:'barbell',minibands:'bands',jumprope:'medball',battleropes:'medball',sliders:'ball',step:'box',wristroller:'grip',
-  latwide:'cable',latstraight:'cable',latneutral:'cable',latmulti:'cable',rowtriangle:'cable',rowmedium:'cable',shortbar:'cable',ezcable:'cable',
-  triceprope:'cable',vbar:'cable',pressbar:'cable',tricepstrap:'cable',singlehandle:'cable',handlepair:'cable',
-  onerope:'cable',ballgrips:'cable',corebar:'cable',hipbelt:'cable',wristcuffs:'cable',anklestrap:'cable',footstrap:'cable'};
+const GYM_PART={plate:'barbell',minibands:'bands',jumprope:'medball',battleropes:'medball',sliders:'ball',step:'box',wristroller:'grip'};
+gymCat('grips').items.forEach(function(i){if(i!=='neckharness')GYM_PART[i]='cable'});   // a neck harness takes plates too
 /* Named anew (strings/gyms.js, gyms.item.*): the household things, the parts above, and stations whose own name says two
    things at once. The rest keep the station's name. */
 const GYM_RENAMED=new Set(['plate','box','step','ball','sliders','medball','battleropes','jumprope','grip','wristroller','bands','minibands']);

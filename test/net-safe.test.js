@@ -26,15 +26,14 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
 
 (async()=>{
   let P;
-  try{P=await boot({lang:'en',seed:'lifter'})}catch(e){console.log('boot failed: '+e.message);P=null}
+  try{P=await boot({lang:'en',seed:'lifter',
+    wire:pg=>pg.route(/example-html\.openfoodfacts\.org/,r=>r.fulfill({status:200,contentType:'text/html',body:'<!doctype html><html><body>Wi-Fi login</body></html>'}))})}catch(e){console.log('boot failed: '+e.message);P=null}
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
   const pg=P.page, v=e=>P.value(e), ctx=pg.context();
-  /* Answers made up by page.route come first, before the service worker
-     controls the page: Playwright does not route a request a controlling
-     worker has seen, even one it passes on, so under load these would
-     reach the real (absent) network instead. */
+  /* The first made-up answer is wired before the page opens (probe.js o.wire), so
+     the interception is on for good; the ones added below then hold as well,
+     whatever moment the service worker takes the page. */
   const why=code=>pg.evaluate(c=>(new Function('return ('+c+')'))().then(()=>'resolved',e=>e.code+'|'+(e instanceof SyntaxError?'syntax':'')),code);
-  await pg.route(/example-html\.openfoodfacts\.org/,r=>r.fulfill({status:200,contentType:'text/html',body:'<!doctype html><html><body>Wi-Fi login</body></html>'}));
   await t('an outside HTML page with status 200 is "reply", never a SyntaxError',async()=>eq(await why("jsonFetch('https://example-html.openfoodfacts.org/x')"),'reply|'));
   await t('our /api answered by a 404 page (no server here) is "refused" with the status, no SyntaxError',async()=>eq(await why("api('food/usda?q=egg')"),'refused|'));
   await pg.route(/\/api\/food\/usda/,r=>r.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>Wi-Fi</title>'}));

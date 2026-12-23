@@ -286,11 +286,22 @@ const rows = W => W.DB.db.prepare('SELECT * FROM admin_access ORDER BY at').all(
     let r = await ask(p);
     is([r.status, r.data.error], [403, 'admin.consent'], 'consent v1 (today\'s wording)');
     is(rows(W6).length, 0, 'logged though refused');
-    W6.DB.db.prepare("UPDATE consents SET v = '2' WHERE kind = 'sync'").run();
+    /* The version the app asks with today, read from the app itself: its wording
+       does not speak of opening on request, so it opens nothing. */
+    const src = f => fs.readFileSync(path.join(ROOT, 'public', 'js', 'data', f), 'utf8');
+    const nowV = (/CONSENT_V=\{sync:'(\d+)'/.exec(src('consent.js')) || [])[1];
+    ok(nowV, 'CONSENT_V.sync not found');
+    if (!/on (your )?request/i.test((/'sync\.where':\s*\['([^']*)'/.exec(src('strings/consent.js')) || [])[1] || '')) {
+      W6.DB.db.prepare("UPDATE consents SET v = ? WHERE kind = 'sync'").run(nowV);
+      r = await ask(p);
+      is([r.status, r.data.error], [403, 'admin.consent'], 'consent v' + nowV + ', the wording in the app');
+      is(rows(W6).length, 0, 'logged though refused');
+    }
+    W6.DB.db.prepare("UPDATE consents SET v = '3' WHERE kind = 'sync'").run();
     r = await ask(teen);
     is([r.status, r.data.error], [403, 'admin.minor'], 'a 17-year-old');
     r = await ask(p);
-    is(r.status, 200, 'consent v2, adult'); is(r.data.copy, true);
+    is(r.status, 200, 'consent v3, adult'); is(r.data.copy, true);
     is(rows(W6).map(x => [x.scope, x.reason, x.note, x.target_id]), [['health', 'request', 'email 21.12', p.id]]);
     const leg = await W6.call('POST', 'admin/people/' + teen.id + '/health', { reason: 'legal', note: 'politiet ref 123' }, o);
     is(leg.status, 200, 'a legal obligation opens it for anyone');
@@ -393,7 +404,7 @@ const rows = W => W.DB.db.prepare('SELECT * FROM admin_access ORDER BY at').all(
     const calls = [];
     const W12 = await boot({ net: async (u) => { calls.push(String(u)); throw new Error('network'); } });
     const o = W12.owner('ivan'); fresh(W12, o); const p = W12.user('pia'); putState(W12, p, realState());
-    W12.DB.db.prepare("UPDATE consents SET v = '2' WHERE kind = 'sync'").run();
+    W12.DB.db.prepare("UPDATE consents SET v = '3' WHERE kind = 'sync'").run();
     for (const r of ADMIN) {
       const pth = concrete(r).replace('u999', p.id).replace('/s1', '/h0');
       const res = await W12.call(r.methods[0], pth, r.methods[0] === 'POST' ? { reason: 'legal', note: 'x', user_id: p.id, until: null, k: 'label', pro: true } : undefined, o);

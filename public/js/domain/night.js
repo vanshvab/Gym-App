@@ -40,12 +40,12 @@ const nightLen=x=>{const t=x&&x.sleep&&+x.sleep.total;return t>0?t:0};
 /* The night filed under `date` (Garmin files a night under the day it ends),
    read against the 30 nights before it. {ok:false, why} when nothing may be said. */
 function nightOf(date,noRun){
-  const D=(typeof ST!=='undefined'&&ST.daily)||{}, x=D[date];
+  const x=dayRead(date);
   if(!x||!nightLen(x))return{date,ok:false,why:'nosync'};
   const S=sleepState(date), v=S.v;
   if(S.lvl==='none')return{date,ok:false,why:'nonight'};
   if(S.n<READ_BASE_MIN)return{date,ok:false,why:'base',n:S.n};
-  const prev=[];for(let i=1;i<=READ_BASE;i++){const p=D[addDays(date,-i)];if(p)prev.push(p)}
+  const prev=[];for(let i=1;i<=READ_BASE;i++){const p=dayRead(addDays(date,-i));if(p)prev.push(p)}
   const base=prev.filter(p=>nightLen(p)>=READ_NIGHT_MIN);
   /* A time-zone move: the offsets the watch stamped on the nights of the last
      48 h against the one most of the baseline carries. Nights recorded before
@@ -55,7 +55,7 @@ function nightOf(date,noRun){
   if(offs.length){
     const cnt={};offs.forEach(o=>cnt[o]=(cnt[o]||0)+1);
     const usual=+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
-    const recent=[x].concat([1,2].map(i=>D[addDays(date,-i)]).filter(Boolean)).slice(0,Math.ceil(NIGHT_TZ_H/24)+1);
+    const recent=[x].concat([1,2].map(i=>dayRead(addDays(date,-i))).filter(Boolean)).slice(0,Math.ceil(NIGHT_TZ_H/24)+1);
     if(recent.some(p=>off(p)!=null&&off(p)!==usual))return{date,ok:false,why:'tz'};
   }
   const out={date,ok:true,sleep:{v,median:Math.round(S.median),n:S.n,s:x.sleep.s||null,e:x.sleep.e||null},hrv:null,rhr:null};

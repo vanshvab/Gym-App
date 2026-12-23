@@ -1,5 +1,5 @@
 /* OVERHUMAN — the legal pages keep each language in its own half
-   public/privacy.html and public/terms.html hold the English text in
+   public/privacy.html, public/terms.html and public/about.html hold the English text in
    <section id="en"> and the Ukrainian in <section id="uk">. A paragraph pasted
    into the wrong half, or a sentence left untranslated after an edit, shows
    the wrong language to exactly the person reading the small print.
@@ -16,7 +16,7 @@ const fs=require('fs'),path=require('path');
 const NAMES=new Set(['API','Anthropic','Apple','Central','Claude','Cloudflare','Datatilsynet','Ireland','Limited','Facts','Food',
   'FoodData','GDPR','Google','Haiku','Hevy','Mozilla','OVERHUMAN','Open','Opus','Push-','Resend','Sonnet','USDA','app',
   'hello','id','jsDelivr','overhuman','px','Garmin','MacroFactor','CSV','PDF','iPhone','iOS','PWA','AI','Apple',
-  'Connect','HRV','Body','Battery','GPS-','Ltd',
+  'Wahoo','Polar','Hammerhead','Connect','HRV','Body','Battery','GPS-','Ltd',
   /* the technique video player (ui/exercise-video.js) and its address */
   'YouTube','youtube-nocookie','com',
   /* the operator's registered name and address (Brønnøysund register, 20 Dec 2026) */
@@ -24,10 +24,12 @@ const NAMES=new Set(['API','Anthropic','Apple','Central','Claude','Cloudflare','
   /* the city list behind Location, its address and its licence (CC BY 4.0) */
   'GeoNames','geonames','org','CC','BY','Matvaretabellen','Mattilsynet',
   /* age 16+ (15 Dec 2026): the Norwegian eating-disorder service and its address, the Norwegian data act's own name */
-  'ROS','ros','no','personopplysningsloven']);
+  'ROS','ros','no','personopplysningsloven',
+  /* the page about the app: the workout files it reads and the phones' health stores */
+  'FIT','TCX','GPX','Health','Android']);
 let pass=0,fail=0;
 const t=(n,f)=>{try{f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+'\n     '+e.message)}};
-['privacy','terms'].forEach(page=>{
+['privacy','terms','about'].forEach(page=>{
   const html=fs.readFileSync(path.join(__dirname,'..','public',page+'.html'),'utf8');
   const m=html.match(/<section id="en"[^>]*>([\s\S]*?)<\/section>\s*<section id="uk"[^>]*>([\s\S]*?)<\/section>/);
   t(page+': the page has an English and a Ukrainian section',()=>{if(!m)throw new Error('sections not found')});
