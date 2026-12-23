@@ -311,6 +311,34 @@ coordinator: the eye, adding, hiding and reordering happen only inside «Ред�
 - A hand-logged `other` session (padel…) has no MET, so the day's training kcal are unknown that day (as before).
 - Apple Health Mindful minutes → `ST.mind`, and Garmin meditation/breathwork, are not imported yet.
 - FIT/GPX/TCX file import is a separate ticket.
+## Settings the iPhone way (21 Dec)
+
+Updated 21 Dec 2026 (session of the iOS Settings ticket).
+
+### State
+
+- Settings is built like the iPhone's (Ivan, 20 Dec: variant B; 21 Dec: «Тема варіант 2… от це подобається»,
+  B+ «Да, підходить тоді.»). The root has one row per section, with the value in grey. Coloured tiles are used
+  only on Training, Nutrition, and Health & cycle (the area hues). The Theme row has an «Aa» tile on the three
+  hues. Everything else is grey.
+- Sections are screens in `SET_SCREENS`: `setTrain` (› `setEff`, `setRest`), `setFood` (› `setFoodMode`),
+  `setHealth`, `setNotif` (› `setQuiet`), `setApp`, `setId`, plus a4ca's `access` / `accAi` / `accDet`. My day
+  has `dayDays` (training days ticked).
+- `setSheet()` no longer pops to the root. While Settings or a section is on top it redraws in place, so a switch
+  on Training stays on Training and callers in other zones (`wcSheet`, `setCafCardS`, consent) did not change.
+- Shared row helpers live in `ui/shell.js` after a4ca's `stTile` / `stRow` / `stGroup` / `stPage`:
+  `stSwitch`, `stCheck` (a ticked choice; `o.dis` makes a disabled button), and `stAct` (a centred action, red
+  when it ends something). Their CSS is in `index.html` after `.k-row.st-two`. Text is in
+  `data/strings/set.js`.
+- The old Privacy panel left the root (coordinator, 21 Dec): everything in it is in Access. Sign out and Delete
+  account are only on Profile (#255).
+
+### Open
+
+- The MEV/MAV/MRV in the "count warm-ups" footer has no (i). It had none before either, because a footer is
+  plain text.
+- "Export & backup" from the B mock is not on the root, because of Ivan's 11 Dec rule that Settings keeps no
+  second copy of More › Data (`test/new-design.test.js`). It is still a question for Ivan.
 
 ## The bar back to a running session, and its fold (22 Dec)
 

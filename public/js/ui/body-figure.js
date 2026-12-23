@@ -184,9 +184,11 @@ function bplFig(side,w,s,how){
 const bplLite=(side,how)=>how==='lite'?(side==='b'?'back':'front'):how==='small'?'small':'';
 /* The figure, or its silhouette of the same size until its pictures are here. cls: one more class, for where it stands.
    how: 'lite' — one side down to below the hips from a sheet of about 100 KB, for a figure shown large;
-   'small' — both whole bodies from one such sheet. Violet only: volume bands and pain need the full sheets. */
-function bplBody(side,w,s,cls,how){
-  const c=h=>cls?h.replace('class="bplmap','class="bplmap '+cls):h;
+   'small' — both whole bodies from one such sheet. Violet only: volume bands and pain need the full sheets.
+   near: [left, top, width] on the body, the square of it to show close up, held also when the pictures arrive later. */
+function bplBody(side,w,s,cls,how,near){
+  const c=h=>{if(cls)h=h.replace('class="bplmap','class="bplmap '+cls);
+    return near?h.replace('viewBox="322 44 380 944"','viewBox="'+near[0]+' '+near[1]+' '+near[2]+' '+near[2]+'"'):h};
   return bplOr(bplLite(side,how)||bplKind(w),c(bplFig(side,w,s,'still')),()=>c(bplFig(side,w,s,how)),s);
 }
 /* The outline a person stands into for a progress photo: the figure's own silhouette and nothing in it. */

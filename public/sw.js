@@ -269,7 +269,7 @@ self.addEventListener('fetch', e => {
   /* Equipment icons, the sports' and the gyms' pictures and the body figures never change
      under the same name: cache first, so a list of thirty thumbnails costs
      nothing after the first look. */
-  if (url.pathname.startsWith('/img/eq/') || url.pathname.startsWith('/img/sport/') || url.pathname.startsWith('/img/sport-big/') || url.pathname.startsWith('/img/ava-big/') || url.pathname.startsWith('/img/body/') || url.pathname.startsWith('/img/gyms/') || url.pathname.startsWith('/img/places/') || url.pathname.startsWith('/img/ava/') || url.pathname.startsWith('/img/more/') || url.pathname.startsWith('/img/recipes/')) {
+  if (url.pathname.startsWith('/img/eq/') || url.pathname.startsWith('/img/sport/') || url.pathname.startsWith('/img/sport-big/') || url.pathname.startsWith('/img/ava-big/') || url.pathname.startsWith('/img/body/') || url.pathname.startsWith('/img/gyms/') || url.pathname.startsWith('/img/places/') || url.pathname.startsWith('/img/ava/') || url.pathname.startsWith('/img/more/') || url.pathname.startsWith('/img/import/') || url.pathname.startsWith('/img/recipes/')) {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(url.pathname.startsWith('/img/body/') ? PICS : CACHE).then(store => store.put(req, copy)).catch(() => {}); }
       return res;

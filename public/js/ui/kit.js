@@ -143,7 +143,7 @@ function kbReveal(){
   if(typeof document==='undefined'||!document.documentElement.classList.contains('kb'))return;
   const f=document.activeElement;
   if(!f||!f.getBoundingClientRect||f===document.body||f.closest('#scrim'))return;
-  const scr=f.closest('#view .k-screen.has-bar'), bar=scr&&scr.querySelector('.k-bar');
+  const scr=f.closest('#view .k-screen.has-bar, #view .obn.fs'), bar=scr&&scr.querySelector('.k-bar');
   if(!bar||bar.contains(f)||!bar.offsetHeight)return;   // an empty bar is not drawn and covers nothing
   const d=f.getBoundingClientRect().bottom-(bar.getBoundingClientRect().top-KB_CLEAR);
   if(d>0.5)window.scrollBy(0,d);
@@ -241,7 +241,8 @@ function kitFit(){
     if(again&&again.hasAttribute('data-pad')){PADEL=again;again.classList.add('padon')}else padClose();
   }
   const ks=document.querySelectorAll('.k-screen.has-bar');
-  document.body.classList.toggle('k-hasbar',ks.length>0);
+  /* The first run's pages carry the same bar without the kit's screen around it. */
+  document.body.classList.toggle('k-hasbar',ks.length>0||!!document.querySelector('#view .fs-foot.k-bar'));
   if(!ks.length)return;
   const bar=document.getElementById('tabbar'), bs=bar&&getComputedStyle(bar);
   const nav=bs&&bs.display!=='none'&&bs.visibility!=='hidden'&&!document.documentElement.classList.contains('kb')?bar.offsetHeight:0;

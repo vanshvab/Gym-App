@@ -218,14 +218,15 @@ try{P=await require('./probe.js').boot({lang:'uk',seed:'none'})}catch(e){console
 if(!P)console.log('SKIP end-to-end: playwright is not installed here');
 else{
   const e2e=async(n,f)=>{try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}};
-  await P.screen("TAB='train';NAV=[{screen:'how',params:{}},{screen:'lib',params:{}}]",'button[onclick="go(\'mesoDraft\')"]');
-  await e2e('"Скласти під мене" on the programs screen opens the draft as a screen of its own',async()=>{
-    await P.page.click('button[onclick="go(\'mesoDraft\')"]'); await P.page.waitForTimeout(150);
-    is(await P.value("NAV[NAV.length-1].screen"),'mesoDraft');
+  await P.screen("TAB='train';NAV=[{screen:'how',params:{}},{screen:'lib',params:{}}]",'#libplan');
+  await e2e('«Склади мені план» on the programs screen asks the goal and the days, then what the draft needs, each a screen of its own',async()=>{
+    await P.page.click('#libplan'); await P.page.waitForTimeout(150);
+    is(await P.value("NAV[NAV.length-1].screen"),'planAsk');
+    for(const s of ['.fs-goal.g-muscle','.fs-row[onclick="lkAns(\'days\',3)"]']){await P.page.click(s);await P.page.waitForTimeout(400)}
+    is(await P.value("NAV[NAV.length-1].screen"),'mesoDraft');is(await P.value("ST.draftIn.goal"),'bulk');
     ok(!(await P.page.$('#scrim .sheetc')),'a sheet is open');
   });
   await e2e('choices are taps, kept the moment they are made, and a draft appears from the rules',async()=>{
-    await P.page.click('button[onclick^="draftDays(\'3\'"]');
     await P.page.click('button[onclick^="draftPrio(\'biceps\'"]');
     await P.page.click('button[onclick="draftMake()"]'); await P.page.waitForTimeout(200);
     is(await P.value("ST.draftIn.days"),3);
