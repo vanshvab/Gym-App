@@ -199,6 +199,20 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     });
     await t('blocks refused and the plan has none: nothing on the day card, the row opens the workout and goes with the first set done',async()=>{const r=await warm(false,'');inside(r);is([r.row,r.after],[true,false])});
     await t('never asked about the blocks and the plan has none: the same',async()=>{const r=await warm(null,'');inside(r);is([r.row,r.after],[true,false])});
+    await t('«Мої зали» on phones with a notch and a home indicator: Equipment and Settings are whole, above the button, and take the tap; nothing to scroll',async()=>{
+      const c=await P.page.context().newCDPSession(P.page), was=P.page.viewportSize(), got=[];
+      try{
+        for(const [w,h,top,bottom] of [[390,844,47,34],[402,874,62,34],[430,932,59,34]]){
+          await P.page.setViewportSize({width:w,height:h});
+          await c.send('Emulation.setSafeAreaInsetsOverride',{insets:{top,topMax:top,bottom,bottomMax:bottom,left:0,right:0}});
+          await ev(()=>{go('gyms',{});scrollTo(0,0)});await P.page.waitForTimeout(400);
+          got.push(await ev(()=>{const on=e=>{const b=e.getBoundingClientRect();return[.1,.5,.9].every(y=>e.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height*y)))};
+            const d=[...document.querySelectorAll('.gy-door')], g=document.getElementById('gygo'), m=getComputedStyle(document.querySelector('.k-bar'));
+            return{inset:parseFloat(m.paddingBottom)>40,doors:d.map(on),go:on(g),apart:g.getBoundingClientRect().top-d[1].getBoundingClientRect().bottom>=8,scroll:document.scrollingElement.scrollHeight>innerHeight}}));
+        }
+      }finally{await c.send('Emulation.setSafeAreaInsetsOverride',{insets:{}});await P.page.setViewportSize(was)}
+      is(got,got.map(()=>({inset:true,doors:[true,true],go:true,apart:true,scroll:false})));
+    });
     await t('no error on the page',()=>is(P.errors,[]));
   }finally{await P.close()}
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);

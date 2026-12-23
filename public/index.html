@@ -2086,11 +2086,15 @@ button.meava{padding:0;border:0;cursor:pointer}
 .avaedit .meava{width:88px;height:88px;font-size:30px}
 .avaset{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2);margin-top:var(--sp-4)}
 .avaminecap{margin:var(--sp-4) 0 var(--sp-2)}
-.avam{flex:none;width:96px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:var(--sp-2)}
-.avamp{padding:0;border:0;background:none;border-radius:var(--ava-r);cursor:pointer}
+.avamp{flex:none;scroll-snap-align:start;padding:0;border:0;background:none;border-radius:var(--ava-r);cursor:pointer}
 .avamp:active{opacity:.7}
-.avam .iconbtn{width:100%;height:var(--tap);border-radius:var(--r-sm)}
 .avamp img{display:block;width:96px;height:96px;border-radius:var(--ava-r)}
+.avabig{margin:var(--sp-2) 0 var(--sp-3)}
+.avabig img{display:block;width:100%;max-width:min(100%,48vh);height:auto;aspect-ratio:1;margin:0 auto;border-radius:28px}
+.avaname{text-align:center;font-weight:700;font-size:var(--fs-lg);margin-bottom:var(--sp-4)}
+.avanow{display:flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:var(--tap);color:var(--fg-2);font-weight:600}
+.avadel{margin-top:var(--sp-2)}
+.avadelrow{margin-top:var(--sp-4)}
 .avaset button{padding:0;border:0;background:none;border-radius:var(--ava-r);cursor:pointer}
 .avaset button:active{opacity:.7}
 .avaset img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:var(--ava-r)}
@@ -5913,9 +5917,10 @@ img.gy-sc{object-fit:contain!important}
 .gy-list>.k-screen{position:relative}
 .gy-amb{position:fixed;inset:0;pointer-events:none;
   background:linear-gradient(transparent 14%,color-mix(in srgb,var(--acc) 15%,transparent) 46%,transparent 66%)}
-.gy-list .k-bar{background:none;border-top:0}
+/* In the page, never over it: pinned, it lay on Equipment and Settings on every iPhone with a home indicator (Ivan, 23 Dec). */
+.gy-list .k-bar{position:static;background:none;border-top:0}
 .gy-car{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x pan-y;
-  margin:0 -18px;padding:0 11%;height:clamp(170px,calc(var(--vvh,100vh) - 440px),400px)}
+  margin:0 -18px;padding:0 11%;height:clamp(170px,calc(var(--vvh,100vh) - max(448px,424px + var(--topfree)) - env(safe-area-inset-bottom,0px)),400px)}
 .gy-car::-webkit-scrollbar{display:none}
 .gy-card{flex:0 0 100%;min-width:0;scroll-snap-align:center}
 .gy-in{position:relative;display:block;width:100%;height:100%;transform-origin:50% 78%}
