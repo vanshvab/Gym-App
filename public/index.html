@@ -5692,6 +5692,19 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .cal-rep{display:flex;align-items:center;gap:var(--sp-2);min-height:36px;padding:0 var(--sp-4);background:var(--tile-2);color:var(--fg-2);font-size:13px;font-weight:600}
 .cal-durr{display:flex;align-items:center;gap:var(--sp-3)}.cal-durr>span:first-child{flex:1}.card .cal-durr .istep,.card .cal-durr .istep button{height:var(--tap)}
 .cal-wrap .k-label,.cal-wrap .k-sub{white-space:normal;overflow:visible}
+.cal-nav>b{flex:1;min-width:0;padding:0 var(--sp-2);text-align:center}.cal-nav small{display:block;margin-top:2px;font-size:13px;font-weight:500;color:var(--fg-2);text-wrap:balance}.cal-ms{color:var(--bad)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px 4px}.cal-heads{margin-bottom:6px;text-align:center;font-size:12px;color:var(--fg-2)}
+.cal-c{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-width:0;height:54px;padding:6px 2px 7px;border:0;border-radius:12px;background:var(--tile);color:var(--fg);font:inherit}
+.cal-c b{font-size:16px;font-weight:600;line-height:20px;font-variant-numeric:tabular-nums}.cal-c.none b,.cal-c.out b{color:var(--fg-2)}.cal-c.out{background:none}
+.cal-ci{display:flex;align-items:center;gap:2px;height:18px}.cal-ci i{font-style:normal;font-size:12px;font-weight:600;color:var(--fg-2)}
+.cal-c .pale{opacity:.45}.cal-c .miss{color:var(--bad)}.cal-c.now{box-shadow:inset 0 0 0 1.5px var(--fg)}.cal-c.free{box-shadow:inset 0 0 0 1.5px var(--acc)}
+.cal-c.sel{background:var(--fg);box-shadow:none}.cal-c.sel b,.cal-c.sel i,.cal-c.sel .cal-ic{color:var(--bg);opacity:1}.cal-c:disabled{opacity:.35}
+.cal-of h3{margin:0 0 var(--sp-3);font-size:18px}.cal-pn{padding-block:var(--sp-1)}.cal-pi+.cal-pi{border-top:1px solid var(--line)}
+.cal-pr{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:60px;padding:var(--sp-2) 0;border:0;background:none;color:inherit;font:inherit;text-align:left}.cal-pr>svg{flex:none;color:var(--fg-2)}
+.cal-pt{flex:1;min-width:0}.cal-pt b{display:block;font-size:17px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.cal-pt small{display:block;margin-top:2px;font-size:13px;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.cal-pb{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2);padding:var(--sp-1) 0 var(--sp-3)}.cal-pb .k-btn{width:100%}
+.cal-xs{padding-bottom:var(--sp-2)}.cal-xs div{display:flex;justify-content:space-between;gap:var(--sp-3);padding:11px 0;border-top:1px solid var(--line)}.cal-xs b{flex:none;font-weight:500;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.cal-mv{display:flex;flex-direction:column;gap:var(--sp-3);padding-block:var(--sp-4)}.cal-mv h3,.cal-mv p{margin:0}
 /* Form and Fitness (ui/screen-form.js) */
 .fm-card{display:flex;flex-direction:column;gap:var(--sp-3)}.fm-card p{margin:0}.fm-card .fm-head:has(.k-info)+p{margin-top:var(--sp-2)}
 .fm-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);font-size:14px;color:var(--fg-2)}
@@ -7245,6 +7258,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-sport.js"></script>
 <script src="js/ui/screen-recipes.js"></script>
 <script src="js/ui/screen-cal.js"></script>
+<script src="js/ui/cal-views.js"></script>
 <script src="js/ui/screen-form.js"></script>
 <script src="js/ui/screen-zones.js"></script>
 <script src="js/ui/screen-curve.js"></script>
