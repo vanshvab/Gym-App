@@ -102,7 +102,7 @@ function mbDiscardSheet(){
 function planDraftCard(){
   const d=ST.planDraft; if(!d||!d.mb)return'';
   const mb=d.mb, ex=(mb.days||[]).reduce((n,x)=>n+(x.slots?x.slots.length:0),0);
-  return'<div class="card" style="margin-bottom:12px"><div class="spread"><div>'+
+  return'<div class="card pdraft" style="margin-bottom:12px"><div class="spread"><div>'+
     '<b class="sm">'+esc(mb.name||'План без назви')+'</b>'+
     '<div class="tiny muted" style="margin-top:4px">Незавершений · '+dayWord((mb.days||[]).length)+' · вправ: '+ex+'</div></div>'+
     '<button class="btn sm" onclick="mbResume()&&go(\'mesoNew\')">Продовжити</button></div>'+

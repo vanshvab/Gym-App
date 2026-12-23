@@ -2702,7 +2702,7 @@ details.why p span{display:block;color:var(--fg-3);font-size:var(--fs-xs);margin
 .pipaste{display:flex;align-items:flex-end;gap:8px;text-align:left}
 .pipaste textarea{flex:1;min-height:44px;max-height:180px;border:0!important;border-radius:12px!important;background:var(--ctl)!important;
   padding:11px 12px!important;resize:none;font-size:var(--fs-md);line-height:1.4;box-shadow:none!important;outline:0}
-.pipaste textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pipaste textarea::placeholder{color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pipbtn{flex:0 0 auto;height:44px;padding:0 16px;border-radius:12px;background:var(--ctl);color:var(--fg);font-size:var(--fs-sm);font-weight:700}
 .pipbtn.on{background:var(--accent);color:var(--accent-ink)}
 .pipbtn:active{transform:scale(.96)}
@@ -5729,6 +5729,7 @@ body:has(:where(#view) .fs-done) #tabbar,body:has(:where(#view) .fs-in) #tabbar{
 }
 /* The new first run (ui/screen-onboard-new.js, T37 concept, behind ST.settings.obNew). Kit tokens and gaps only.
    obn-pick, obn-fold, obn-step and obn-days are proposed to the Design Director as kit primitives. */
+.pdraft .btn.sm{min-height:44px}
 .obn .k-label,.obn .k-sub{white-space:normal;overflow-wrap:anywhere}
 /* the old first run's step counter in the app bar is not this flow's: the frame draws its own */
 body:has(:where(#view) .obn) .appbar{display:none}
