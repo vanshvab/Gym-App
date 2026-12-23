@@ -48,36 +48,14 @@ function resheet(html){
 /* ============================================================
    1. Pick
    ============================================================ */
+/* The files are chosen on the history's own screen (lkHist, ui/screen-plan-look.js); every way in still calls this. */
 function importFilesSheet(){
   IMP=null; IMPDONE=null;
-  const maps=ST.importMaps||[];
-  sheet('<h3>Імпорт з інших застосунків</h3>'+
-    '<p class="muted sm">Вибери один файл або кілька одразу — тренування, вага, заміри, їжа, з будь-яких застосунків і за будь-які роки. '+
-    'Спершу покажу, що в них є і де джерела перетинаються. Нічого не запишеться, доки не погодишся.</p>'+
-    /* The browser's own file control is a small grey box labelled in English
-       that does not look like a button. On a phone it reads as nothing at
-       all. It stays, because it is the only thing that can open the picker,
-       but it is hidden behind a real one. */
-    /* No accept= filter (Ivan, 21 Dec: «Excel та всі інші типи документів повинні приймати»):
-       iOS greys out whatever a filter leaves out. What a file is, is read from its content. */
-    '<input type="file" multiple id="imp_f" '+
-      'style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" onchange="importPicked(this)">'+
-    '<button class="btn block primary" style="margin-top:16px" onclick="importPick()">Обрати файли</button>'+
-    '<div id="imp_msg" class="tiny muted" style="margin-top:12px"></div>'+
-    '<p class="tiny dim" style="margin-top:12px">Потрібні файли CSV. Hevy: Profile → Settings → Export Data — надійдуть два файли, тренування й заміри. '+
-    'Файл, якого я не впізнаю, покажу по стовпцях і спитаю, що в якому, — і наступного разу такий самий упізнаю.</p>'+
-    '<p class="tiny dim" style="margin-top:8px">Архіви zip теж: розпакую прямо на телефоні. '+
-    'Garmin: garmin.com → Акаунт → Керування даними → Експорт даних. Прийде лист із посиланням на архів — обирай його тут як є, розпаковувати не треба. '+
-    'Візьму активності з підходами силових, сон, HRV, пульс спокою, Body Battery, готовність і навантаження. Решту архіву не читаю.</p>'+
-    '<p class="tiny dim" style="margin-top:8px">'+importQuote(t('imp.bookHint'),{path:IMP_MF_MENU})+'</p>'+
-    '<p class="tiny dim" style="margin-top:8px">'+esc(t('imp.ridesHint'))+'</p>'+
-    '<p class="tiny dim" style="margin-top:8px">'+esc(t('imp.anyHint'))+'</p>'+
-    (maps.length?'<div class="sectitle">Формати, які я вже знаю</div><div class="card">'+
-      maps.map((m,i)=>'<div class="lrow"><div class="grow"><span class="nm sm">'+esc(m.app)+'</span>'+
-        '<div class="tiny dim">'+esc(KIND_N[m.kind]||'')+' · стовпців у відповідності: '+Object.keys(m.cols||{}).length+'</div></div>'+
-        '<button class="btn sm ghost" onclick="importForget('+i+')">Забути</button></div>').join('')+'</div>':'')+
-    (importsLive().length?'<button class="btn block ghost sm" style="margin-top:14px" onclick="coverageSheet()">Що вже імпортовано</button>':'')+
-    '<button class="btn block ghost sm" style="margin-top:8px" onclick="closeSheet()">Скасувати</button>');
+  if(SHEET)closeSheet();
+  const top=NAV[NAV.length-1];
+  if(onboardStep()&&!(top&&top.screen==='histImport')){if(!NAV.length&&obnAt()==='import')render();else fsHist();return}
+  if(top&&top.screen==='histImport'){render();return}
+  go('histImport');window.scrollTo(0,0);
 }
 /* Opening the picker from our own button. */
 function importPick(){const i=$('#imp_f'); if(i)i.click()}

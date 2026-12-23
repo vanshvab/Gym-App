@@ -63,18 +63,10 @@ strings('swap',{
   srcRule:    ['Picked by the rules: the same muscles, a similar movement, the equipment you have','Підібрано за правилами: ті самі мʼязи, схожий рух, доступне обладнання'],
 });
 strings('draft',{
-  title:      ['Block draft','Чернетка блоку'],
-  intro:      ['Answer a few questions to get the week your block starts with. Everything can still change before you start.','Відповідай на кілька питань — отримаєш тиждень, з якого почнеться блок. Перед стартом усе можна змінити.'],
-  goal:       ['Goal','Ціль'],
-  days:       ['Days a week','Днів на тиждень'],
-  min:        ['Minutes a workout','Хвилин на тренування'],
-  level:      ['Level','Рівень'],
   lvNew:      ['Beginner','Новачок'],
   lvMid:      ['Intermediate','Середній'],
   lvAdv:      ['Advanced','Досвідчений'],
-  prio:       ['Bring up — up to two','Що підтягнути — до двох'],
   gym:        ['Equipment — as in your profile','Обладнання — як у профілі'],
-  make:       ['Make a draft','Скласти чернетку'],
   again:      ['Make it again','Скласти ще раз'],
   week1:      ['Week 1','Тиждень 1'],
   setsReps:   ['{s} × {lo}–{hi}','{s} × {lo}–{hi}'],

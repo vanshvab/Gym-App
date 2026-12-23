@@ -229,4 +229,4 @@ function obRunSplit(id,per){
 const OB_MYO_LOW=8;   // @source S214
 const obMyoSlot=s=>{const e=exById(s.exId);return!!(e&&e.t==='isolation'&&s.repLow>=OB_MYO_LOW)};
 /* The days startPlan gets, the mini-sets written into the slots that take them. */
-const obRunDays=(R,myo)=>R.days.map(d=>({name:d.name,slots:d.slots.map(s=>Object.assign({},s,myo&&obMyoSlot(s)?{tech:{kind:'myo',scope:'last'}}:null))}));
+const obRunDays=(R,myo)=>R.days.map(d=>({name:d.name,slots:d.slots.map(s=>Object.assign({},s,myo&&!s.tech&&obMyoSlot(s)?{tech:{kind:'myo',scope:'last'}}:null))}));
