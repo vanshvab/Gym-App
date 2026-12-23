@@ -46,8 +46,9 @@ const TAB_ALIAS={crew:{tab:'me',nav:[{screen:'crew',params:{}}]}};
    to that place and its scroll, and what it draws is the tab's page itself, never a second version of it (Ivan, 23 Dec:
    «нічого зайвого бути не має. Дублікатів також»; docs/redesign/ia.md 2 and 8).
      tab   whose page it is: its hue and its button in the bar are the live ones while it is open
-     at    the block it opens at (the page of `tab` is long) */
-const TAB_PAGES={body:{tab:'health',at:'#hweight'}};
+     at    the block it opens at (the page of `tab` is long)
+     mode  the mode of the tab's switch it is: [the view choice, its value, the mode a tab with no choice yet opens] */
+const TAB_PAGES={body:{tab:'health',at:'#hweight'},strategy:{tab:'food',mode:['food.scope','strategy','log']}};
 const tabPageNow=()=>{const c=typeof NAV!=='undefined'&&NAV.length?NAV[NAV.length-1]:null;return c&&Object.prototype.hasOwnProperty.call(TAB_PAGES,c.screen)?TAB_PAGES[c.screen]:null};
 /* The tab whose page is on screen. */
 const tabShown=()=>{const p=tabPageNow();return p?p.tab:TAB};
@@ -55,6 +56,12 @@ const tabShown=()=>{const p=tabPageNow();return p?p.tab:TAB};
 function tabPageAt(){
   const p=tabPageNow(), e=p&&p.at&&document.querySelector(p.at);
   if(e&&e.scrollIntoView)e.scrollIntoView();
+}
+/* Another mode chosen on the switch of such a page: the person is on the tab itself from here, so the page closes.
+   → was one closed, and is `val` the mode that tab already stands on (then render() puts back its own scroll). */
+function tabPageLeave(key,val){
+  const p=tabPageNow();if(!p||!p.mode||p.mode[0]!==key)return null;
+  TAB=p.tab;NAV=[];return{same:viewOf(key,p.mode[2])===val};
 }
 const tabOf=id=>TABS.find(x=>x.id===id)||null;
 const tabIds=pick=>TABS.filter(pick).map(x=>x.id);
