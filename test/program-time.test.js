@@ -14,8 +14,8 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
     const open=async min=>{await p.page.evaluate(m=>{viewSet('libMin',m);TAB='prog';NAV=[{screen:'prog',params:{id:'ul4'}}];render()},min);await p.page.waitForTimeout(250)};
     const info=()=>p.page.evaluate(()=>{
       const txt=document.body.innerText;
-      const days=[...document.querySelectorAll('.card .spread .tiny.dim.num')].map(e=>e.textContent);
-      return{txt,days,pressed:[...document.querySelectorAll('button.pill[aria-pressed=true]')].map(b=>b.textContent.trim())}});
+      const days=[...document.querySelectorAll('.lk-dh small')].map(e=>e.textContent);
+      return{txt,days,pressed:[...document.querySelectorAll('.lk-time button[aria-pressed=true]')].map(b=>b.textContent.trim())}});
     await open(0);
     const free=await info();
     t(lang+': no limit — every day carries its minutes and nothing is taken out',()=>{

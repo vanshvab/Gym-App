@@ -112,6 +112,14 @@ const TILE={bulk:'muscle',cut:'lose',maintain:'recomp'};
       await a.click('.fs-back');await a.waitForTimeout(250);is(await a.evaluate(()=>JSON.stringify(NAV.map(n=>n.screen))),was)});
   await t('Strava is answered for under «Інший застосунок»',async()=>{
     await a.evaluate(()=>{NAV=[];importFilesSheet()});await A.tap("lkSrc('oth')");ok(/Strava напряму ще не підключається/.test(await a.evaluate(()=>document.querySelector('#scrim').textContent)));await a.evaluate(()=>closeSheet())});
+  await t('on the smallest iPhone every way to train, and its own weeks opened, scroll fully clear of the buttons',async()=>{
+    await a.setViewportSize({width:375,height:667});
+    for(const tune of [false,true]){
+      const r=await a.evaluate(async tune=>{ST.draft=null;NAV=[];go('lib');libPick('ul4');startProgram('ul4');RUN.tune=tune;render();const bad=[],out=[...document.querySelectorAll('#view .fs-sw,#runtune,#view .lk-vol,#view .lk-vol input')];
+        for(const e of out){const seen=()=>{const b=e.getBoundingClientRect(),f=document.querySelector('.lk-foot').getBoundingClientRect();return b.bottom<=f.top};window.scrollTo(0,1e6);await new Promise(r=>setTimeout(r,60));if(!seen())bad.push(e.id||e.className)}
+        return{n:out.length,bad}},tune);
+      is(r,{n:tune?8:4,bad:[]},tune?'weeks open':'weeks closed')}
+    await a.setViewportSize({width:390,height:844})});
   await t('no page error outside the first run',()=>ok(A.clean(),A.errors.join(' ; ')));
   await A.close();
 
