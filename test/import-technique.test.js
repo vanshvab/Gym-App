@@ -36,14 +36,16 @@ const guide=()=>makePdf([['BLOCK 1: FOUNDATION','Read the notes on each table be
   const CALLS=[];
   const W=await H.boot({net:u=>{CALLS.push(u);return Promise.reject(new Error('unexpected host '+u))},env:{AI_IMPORT_KEY:'sk-ant-test',AI_IMPORT_MODEL:'claude-haiku-5-5'}});
   const u=W.user('ivan','Ivan');
-  const P=await boot({lang:'en',seed:'none',page:{acceptDownloads:true},state:`CL().token=${JSON.stringify(u.token)};CL().user={handle:${JSON.stringify(u.handle)},name:${JSON.stringify(u.handle)}};ST.settings.aiImport=true;`}), p=P.page;
-  await p.route('**/api/**',async function(route){
-    const q=route.request(), x=new URL(q.url()), init={method:q.method(),headers:q.headers()}, body=q.postData();
-    if(body!=null&&!/^(GET|HEAD)$/.test(init.method))init.body=body;
-    const res=await W.fetchRaw(new Request('https://overhuman.app'+x.pathname+x.search,init)), hdr={};
-    res.headers.forEach((v,k)=>{hdr[k]=v});
-    await route.fulfill({status:res.status,headers:hdr,body:Buffer.from(await res.arrayBuffer())});
-  });
+  const wire=async pg=>{
+    await pg.route('**/api/**',async function(route){
+      const q=route.request(), x=new URL(q.url()), init={method:q.method(),headers:q.headers()}, body=q.postData();
+      if(body!=null&&!/^(GET|HEAD)$/.test(init.method))init.body=body;
+      const res=await W.fetchRaw(new Request('https://overhuman.app'+x.pathname+x.search,init)), hdr={};
+      res.headers.forEach((v,k)=>{hdr[k]=v});
+      await route.fulfill({status:res.status,headers:hdr,body:Buffer.from(await res.arrayBuffer())});
+    });
+  };
+  const P=await boot({lang:'en',seed:'none',page:{acceptDownloads:true},state:`CL().token=${JSON.stringify(u.token)};CL().user={handle:${JSON.stringify(u.handle)},name:${JSON.stringify(u.handle)}};ST.settings.aiImport=true;`,wire}), p=P.page;
   await p.evaluate("PIMP=null;NAV=[];go('progImport')");
   await p.waitForSelector('#pi_file',{state:'attached'});
   await p.setInputFiles('#pi_file',{name:'guide.pdf',mimeType:'application/pdf',buffer:guide()});

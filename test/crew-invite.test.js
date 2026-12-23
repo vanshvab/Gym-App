@@ -42,9 +42,8 @@ async function wire(page,W){
 
   for(const lang of ['en','uk']){
     W.DB.db.prepare('DELETE FROM friends').run();W.DB.db.prepare('DELETE FROM invite_links').run();W.DB.db.prepare('DELETE FROM invite_attr').run();
-    const A=await boot({lang,seed:'none',state:SIGN(ivan)});
+    const A=await boot({wire:pg=>wire(pg,W),lang,seed:'none',state:SIGN(ivan)});
     if(!A){console.log('SKIP: playwright is not installed here');process.exit(0)}
-    await wire(A.page,W);
     await A.screen("TAB='me';NAV=[{screen:'crew',params:{}}];CREWDATA={};CREWBUSY={};crewSet('chats')",'.crewseg');
     await A.page.waitForSelector('.cl-strip .cl-add',{timeout:8000});
     await A.page.click('.cl-strip .cl-add');await A.page.waitForTimeout(200);
@@ -70,8 +69,7 @@ async function wire(page,W){
     await A.close();
 
     /* Masha opens the old (dead) link, then the new one. */
-    const B=await boot({lang,seed:'none',state:SIGN(masha)});
-    await wire(B.page,W);
+    const B=await boot({wire:pg=>wire(pg,W),lang,seed:'none',state:SIGN(masha)});
     await B.page.evaluate(tk=>{history.replaceState(null,'','/index.html?inv='+tk);invFromUrl();render()},inv.tok);
     await B.page.waitForTimeout(800);
     const dead=await B.value(`({gone:document.querySelectorAll('.cl-land .k-btn').length,face:!!document.querySelector('.cl-land .cl-landface')})`);

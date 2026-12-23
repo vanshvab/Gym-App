@@ -55,8 +55,7 @@ const FEED="TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWB
   await W.call('POST','workouts',{workouts:sent.pay},ivan);
   ok(sent.sets.some(x=>x.warm||x.fail),'the fixture has no warm-up or failure set to check the marks against');
 
-  const B=await boot({lang:'uk',seed:'none',state:SIGNIN(masha)});
-  await wire(B.page,W);
+  const B=await boot({wire:pg=>wire(pg,W),lang:'uk',seed:'none',state:SIGNIN(masha)});
   await B.screen(FEED,'.crewseg');
   await B.page.waitForSelector('.fcard[data-w="'+sent.big+'"] .fopen',{timeout:8000});
   await B.page.waitForTimeout(400);

@@ -42,7 +42,9 @@ const countOf=(p,ctx)=>p.value(ctx==='ex'
 
 (async()=>{
   for(const lang of ['en','uk']){
-    const P=await boot({lang,seed:'lifter',page:{viewport:{width:320,height:568},reducedMotion:'reduce'}});
+    const P=await boot({lang,seed:'lifter',page:{viewport:{width:320,height:568},reducedMotion:'reduce'},
+      wire:pg=>pg.context().route('**/test-photo.jpg',r=>r.fulfill({status:200,contentType:'image/jpeg',      // the thumbnail check's stand-in photo
+        body:require('fs').readFileSync(require('path').join(__dirname,'fixtures','avatar-256.jpg'))}))});
     if(!P){console.log('SKIP: playwright is not installed here');process.exit(0)}
     for(const ctx of ['ex','pick']){
       const open=async()=>{
@@ -299,8 +301,6 @@ const countOf=(p,ctx)=>p.value(ctx==='ex'
     await t(lang+': a thumbnail is a photo or the mannequin, never both at once',async()=>{
       /* Ivan, the logger, 7 Dec: the photo with a see-through violet mannequin
          over it. A real JPEG from the fixtures stands in for the photo host. */
-      await P.page.context().route('**/test-photo.jpg',r=>r.fulfill({status:200,contentType:'image/jpeg',
-        body:require('fs').readFileSync(require('path').join(__dirname,'fixtures','avatar-256.jpg'))}));
       const id=await P.page.evaluate(()=>CAT.find(e=>EXIMG[e.id]&&(e.pri||[]).some(k=>MUS[k])).id);
       await P.page.evaluate(id=>{const d=document.createElement('div');d.id='thtest';
         d.style.cssText='position:fixed;left:20px;top:20px;z-index:200';

@@ -54,9 +54,8 @@ const badge=(p,id)=>p.evaluate(id=>{const b=document.querySelector('#thread .clb
     [['d1',dm,ivan,tx[0],now-50*60000],['i1',ivan,dm,tx[1],now-40*60000],['i2',ivan,dm,tx[2],now-39*60000],['d2',dm,ivan,tx[3],now-20*60000]]
       .forEach(r=>W.DB.db.prepare('INSERT INTO messages (id,from_id,to_id,body,created_at) VALUES (?,?,?,?,?)').run(r[0],r[1].id,r[2].id,r[3],r[4]));
     const SIGN=`CL().token=${JSON.stringify(ivan.token)};CL().user={handle:'ivan',name:'Ivan'};ST.settings.theme=${JSON.stringify(theme)};`;
-    const P=await boot({lang,seed:'none',state:SIGN,page:{deviceScaleFactor:2}});
+    const P=await boot({wire:pg=>wire(pg,W),lang,seed:'none',state:SIGN,page:{deviceScaleFactor:2}});
     if(!P){console.log('SKIP: playwright is not installed here');process.exit(0)}
-    await wire(P.page,W);
     const pg=P.page, at=`${lang} ${theme}`;
     await pg.evaluate(()=>applyTheme());
     await pg.evaluate(()=>openChat('dmytro'));

@@ -38,20 +38,22 @@ const SERVER={en:'The server had a problem — not your doing. Try again in a mo
     await W.call('POST','friends/respond',{handle:'ivan',accept:true},masha);
     await W.call('POST','workouts',{workouts:[{id:'m1',date:'2026-12-14',title:'Legs',sets:12}]},masha);
 
-    const p=await boot({lang,seed:'none',state:`CL().token=${JSON.stringify(ivan.token)};CL().user={handle:'ivan',name:'Ivan'};ST.settings.feedVis={v:'all',at:1};`});  // the one-time visibility question answered before
+    let down=false; const said=[];
+    const wire=async pg=>{
+      await pg.route('**/api/**',async function(route){
+        if(down)return route.abort('internetdisconnected');
+        const q=route.request(), u=new URL(q.url());
+        const init={method:q.method(),headers:q.headers()};
+        const b=q.postData(); if(b!=null&&!/^(GET|HEAD)$/.test(init.method))init.body=b;
+        const res=await W.fetchRaw(new Request('https://overhuman.app'+u.pathname+u.search,init));
+        if(u.pathname==='/api/feed')said.push(res.status);
+        const hdr={}; res.headers.forEach((v,k)=>{hdr[k]=v});
+        await route.fulfill({status:res.status,headers:hdr,body:Buffer.from(await res.arrayBuffer())});
+      });
+    };
+    const p=await boot({lang,seed:'none',state:`CL().token=${JSON.stringify(ivan.token)};CL().user={handle:'ivan',name:'Ivan'};ST.settings.feedVis={v:'all',at:1};`,wire});  // the one-time visibility question answered before
     if(!p){console.log('SKIP: playwright is not installed here');process.exit(0)}
     const P=p.page;
-    let down=false; const said=[];
-    await P.route('**/api/**',async function(route){
-      if(down)return route.abort('internetdisconnected');
-      const q=route.request(), u=new URL(q.url());
-      const init={method:q.method(),headers:q.headers()};
-      const b=q.postData(); if(b!=null&&!/^(GET|HEAD)$/.test(init.method))init.body=b;
-      const res=await W.fetchRaw(new Request('https://overhuman.app'+u.pathname+u.search,init));
-      if(u.pathname==='/api/feed')said.push(res.status);
-      const hdr={}; res.headers.forEach((v,k)=>{hdr[k]=v});
-      await route.fulfill({status:res.status,headers:hdr,body:Buffer.from(await res.arrayBuffer())});
-    });
     const feed=async function(){
       await p.screen("TAB='crew';crewSet('feed');CREWDATA={};CREWBUSY={};NAV=[]",'.crewseg');
       await P.waitForFunction(()=>CREWDATA.feed!==undefined,null,{timeout:8000});
