@@ -171,7 +171,7 @@ function mapLineNames(){
 /* The line alone on plain ground, where the real map cannot be. */
 function mapPlain(slot){
   const w=MAPWANT||{}, r=(w.routes||[]).find(x=>x.id===w.on);
-  mapSay(slot,(r?routeMap({route:{pts:r.pts,km:0},w:358,h:Math.max(180,Math.round(358*slot.offsetHeight/Math.max(1,slot.offsetWidth))),bare:true}):'')+'<p>'+esc(t(MAPDEAD==='gl'?'map.noGl':'map.noNet'))+'</p>');
+  mapSay(slot,(r?routeMap({route:{pts:r.pts,km:0},w:358,h:Math.max(180,Math.round(358*slot.offsetHeight/Math.max(1,slot.offsetWidth))),bare:true}):'')+'<p>'+esc(t(MAPDEAD==='gl'?'map.noGl':MAPDEAD==='none'?'map.none':'map.noNet'))+'</p>');
 }
 /* After every draw of the app (app.js). */
 function mapAfterRender(){
@@ -190,12 +190,12 @@ async function mapShow(slot){
   if(mapShow.gl<0){MAPDEAD='gl';mapPlain(slot);return}
   if(mapShow.busy)return;
   mapShow.busy=true; mapSay(slot,uiWait(t('map.wait')));
-  let G=null,ix=null;
-  try{const r=await Promise.all([mapLib(),mapIndex().catch(()=>null)]);G=r[0];ix=r[1]}catch(e){}
+  let G=null,ix=null,lost=false;
+  try{const r=await Promise.all([mapLib(),mapIndex().catch(()=>{lost=true;return null})]);G=r[0];ix=r[1]}catch(e){}
   mapShow.busy=false;
   const now=mapHere(); if(!now)return;
   if(!G){MAPDEAD='net';mapPlain(now);return}
-  MAPDEAD=ix?'':'net';
+  MAPDEAD=ix?'':lost?'net':'none';
   const el=document.createElement('div'); el.className='ohm-el'; now.querySelector('#ohmap').replaceChildren(el);
   const dark=mapDark(), map=new G.Map({container:el,style:mapFull(dark),center:[10,61.5],zoom:6,minZoom:4,maxZoom:17,attributionControl:false,fadeDuration:mapShow.still?0:200,pitchWithRotate:false,dragRotate:false});
   map.touchZoomRotate.disableRotation(); map.touchPitch.disable();
@@ -219,7 +219,7 @@ const mapFace=()=>{const w=MAPWANT||{};return(w.sport||'')+(w.fog?'/fog'+w.fog.v
 function mapUpdate(){
   const v=MAPV,w=MAPWANT; if(!v||!w)return;
   const slot=mapHere(), dark=mapDark();
-  if(slot&&MAPDEAD!=='net')mapSay(slot,'');
+  if(slot&&MAPDEAD!=='net'&&MAPDEAD!=='none')mapSay(slot,'');
   if(dark!==v.dark||mapFace()!==v.sport){v.dark=dark;v.sport=mapFace();v.map.setStyle(mapFull(dark),{diff:false})}
   else{
     const s=v.map.getSource('rt');if(s)s.setData(mapLines());

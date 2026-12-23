@@ -14,10 +14,10 @@
 
    Pure: no DOM, no storage, no network. The points are read and forgotten here. */
 
-const SUMMIT_NEAR_M=100;   /* @source S310 — metres from the named point that are still the top */
-const SUMMIT_ASK_M=300;    /* @source S310 — metres within which the person is asked */
-const SUMMIT_RISE_M=20;    /* @source S310 — metres up to a top and down from it for it to be one */
-const SUMMIT_OFF_M=60;     /* @source S310 — metres the track's height may differ from the registered one */
+const SUMMIT_NEAR_M=100;   /* @source S334 — metres from the named point that are still the top */
+const SUMMIT_ASK_M=300;    /* @source S334 — metres within which the person is asked */
+const SUMMIT_RISE_M=20;    /* @source S334 — metres up to a top and down from it for it to be one */
+const SUMMIT_OFF_M=60;     /* @source S334 — metres the track's height may differ from the registered one */
 
 /* The file's rows → [{n, lat, lon, h, rough}]; h 0 = no registered height. */
 function summitRows(d){

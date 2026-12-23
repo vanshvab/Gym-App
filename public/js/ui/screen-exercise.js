@@ -555,9 +555,12 @@ function fltPaint(){
   const n=fltCount(cur), s=$('#fltshow');
   if(s)s.textContent=t('exflt.show',{n:n});
 }
-/* A group tile: chooses the group; one with parts also slides them in. */
+/* A group tile: chooses the group; one with parts also slides them in. The ticked one tapped again lets go: back to
+   everything (Ivan, 23 Dec: «Не можу скасувати вибір»). */
 function fltTile(v){
   const o=FLTOPEN; if(!o)return;
+  const cg=fltGroupOf(o.kind,fltCur());
+  if(v&&cg&&cg.k===v)v='';
   if(o.kind==='m')o.m=v; else o.eq=v;
   const g=v?fltGroups(o.kind).filter(x=>x.k===v)[0]:null;
   if(fltHasParts(o.kind,g)){
@@ -567,9 +570,15 @@ function fltTile(v){
   }
   fltPaint();
 }
-/* A part, or "All" of the group. */
+/* A part, or "All" of the group. The ticked part tapped again gives the whole group back; the ticked "All" lets the
+   group go too, and the sheet slides up to the groups. */
 function fltPick(v){
   const o=FLTOPEN; if(!o)return;
+  if(v===fltCur()){
+    const g=fltGroupOf(o.kind,v);
+    v=g&&v!==g.k?g.k:'';
+    if(!v)fltBack();
+  }
   if(o.kind==='m')o.m=v; else o.eq=v;
   fltPaint();
 }

@@ -12,12 +12,12 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
 function ok(v,m){if(!v)throw new Error(m)}
 const ID='osm:1417687', NAME='Gjendesheim\u00a0– Besseggen\u00a0– Memurubu';
 (async()=>{
-  const asked=[]; let net=true;
+  const asked=[]; let net=true, empty=true;
   const P=await boot({lang:'en',seed:'none',page:{geolocation:{latitude:61.49412,longitude:8.81057,accuracy:8},permissions:['geolocation'],serviceWorkers:'block'},wire:async p=>{
     await p.route('**/api/map/**',r=>{
       const u=decodeURIComponent(new URL(r.request().url()).pathname.slice(9)); asked.push(r.request().url()+' '+(r.request().postData()||''));
       if(!net)return r.abort('internetdisconnected');
-      const f=path.join(DIR,u); if(!fs.existsSync(f))return r.fulfill({status:404,body:''});
+      const f=path.join(DIR,u); if(empty||!fs.existsSync(f))return r.fulfill({status:404,body:''});
       const h=/bytes=(\d+)-(\d+)/.exec(r.request().headers().range||''), b=fs.readFileSync(f); if(!h)return r.fulfill({contentType:'application/json',body:b});
       const z=Math.min(b.length-1,+h[2]);
       return r.fulfill({status:206,headers:{'content-type':'application/octet-stream','content-range':`bytes ${h[1]}-${z}/${b.length}`,etag:'"a"'},body:b.subarray(+h[1],z+1)})});
@@ -25,6 +25,13 @@ const ID='osm:1417687', NAME='Gjendesheim\u00a0– Besseggen\u00a0– Memurubu';
   if(!P){console.log('SKIP: playwright is not installed here');process.exit(1)}
   const p=P.page, ev=(f,a)=>p.evaluate(f,a), see=(s,ms)=>p.waitForSelector(s,{timeout:ms||8000}), txt=s=>ev(q=>[...document.querySelectorAll(q)].map(e=>e.innerText.trim()),s);
   await t('no way in until Ivan has seen it',async()=>{is(await ev(()=>['run','bike','hike','walk'].map(routesEntry)),['','','',''])});
+  await t('no maps on the server yet: said calmly on both screens, not as a lost connection; once they are there "Try again" opens them',async()=>{
+    await ev(()=>{TAB='sport';NAV=[];go('routes')}); await p.waitForFunction(()=>/not here yet/.test(document.querySelector('.rt').innerText)); await p.waitForFunction(()=>!document.querySelector('.ohm-say .k-spin,.ohm-say [aria-busy]'),null,{timeout:20000});
+    ok(!/connection/i.test(await ev(()=>document.querySelector('.rt').innerText)),'called a lost connection');
+    await ev(()=>{NAV=[];go('explored')}); await p.waitForFunction(()=>/not here yet/.test(document.querySelector('.ex').innerText)); ok(!/connection/i.test(await ev(()=>document.querySelector('.ex').innerText)),'my map: a lost connection');
+    empty=false; await p.click('.ex .k-btn'); await p.waitForSelector('.ex-h'); await ev(()=>{NAV=[];go('routes');rtAgain()}); await see('.rt-row');
+    await ev(()=>{if(MAPV){MAPV.map.remove();MAPV=null}NAV=[];RT_ROWS=null});
+  });
   await t('the position is asked for on the tap, not on opening; the list then says how the route is',async()=>{
     await ev(()=>{window.__asked=0;const g=navigator.geolocation.getCurrentPosition.bind(navigator.geolocation);navigator.geolocation.getCurrentPosition=(...a)=>{window.__asked++;return g(...a)};TAB='sport';NAV=[];go('routes')});
     await see('.rt-row'); is(await ev(()=>window.__asked),0,'asked on opening');

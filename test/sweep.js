@@ -41,6 +41,7 @@ const TR_SHEET=js=>'(()=>{'+TR_SEED+js+'})';
 const SCREENS=[
   ...GY_SCREENS,
   ...TR_SCREENS,
+  ['pro',           "NAV=[{screen:'pro',params:{}}]"],      // OVERHUMAN Pro, signed out (ui/screen-pro.js)
   ['training one gym', GY_OFF+"TAB='train';NAV=[]"],
   ['training',   "TAB='train';NAV=[]"],
   ['food',       "TAB='food';NAV=[]"],
@@ -61,6 +62,7 @@ const SCREENS=[
      was printed bare there. */
   ['activities: swim and run', "ST.activities=[];addAct({type:'swim',dist:1.4,dur:42,date:addDays(today(),-3)});addAct({type:'run',dist:8.3,dur:47,date:addDays(today(),-1)});addAct({type:'bike',dist:23.7,dur:70,date:addDays(today(),-5)});NAV=[{screen:'acts',params:{}}]"],
   ['my day',     "ST.profile.day={wk:{wake:450,meals:[480,780,1110,1260],sleep:1380},we:{wake:540,meals:[600,840,1200],sleep:1440},train:{days:[0,2,4],at:1080},at:1};NAV=[{screen:'day',params:{}}]"],
+  ['when to eat', "mwEdit().on=true;NAV=[{screen:'mealTimes',params:{}}]"],
   ['body',       "NAV=[{screen:'body',params:{}}]"],
   /* Settings and its sections: screens since 20 Dec (they were the 'profile' sheet) */
   ['settings',   "NAV=[{screen:'settings',params:{}}]"],
@@ -153,6 +155,7 @@ const SHEETS=[
   ['calendar: pause',        CAL_SEED+'calPauseSheet', "3,'shift'"],
   ['calendar: another day',  CAL_SEED+'calDays', "'c2'"],
   ['zones: what a threshold is', 'thrInfo'],
+  ['AI: off everywhere', 'accAiOffSheet'],
   ['curve: what the power curve is', 'curveInfo'],
   ['workout: what weighted power is', 'actNpInfo'],
   ['workout: what SWOLF is', 'actSwInfo'],
@@ -175,10 +178,11 @@ const SHEETS=[
   ['enter code',     'codeSheet'],
   ['coverage',       'coverageSheet'],
   ['food colours',   'mealKeySheet'],   // Diary › By hour: the colour key's sheet (Ivan, 21 Dec, variant B)
-  ['delete account', 'eraseAsk'],
   ['goals',          'goalsSheet'],
-  ['import files',   'importFilesSheet'],
   ['import',         'importSheet'],
+  ['file from Hevy', 'lkSrc', "'hevy'"],
+  ['file from Garmin','lkSrc', "'garmin'"],
+  ['file from another app','lkSrc', "'oth'"],
   ['new food',       'newFoodSheet'],
   /* the food search's Own: own food or own dish (Ivan's variant C, 20 Dec) */
   ['food own',       'foodOwnSheet'],
@@ -189,6 +193,8 @@ const SHEETS=[
   ['stimulus',       'stimSheet'],
   ['undo import',    'undoImportSheet'],
   ['discard draft',  'mbDiscardSheet'],
+  ['eating goal',    'mbGoalSheet'],
+  ['plan half built',"(()=>{const k=ST.planDraft;ST.planDraft={mb:{name:'',days:[{slots:[{}]}]}};mbQuick();ST.planDraft=k})"],
   ['gym and body',   'gymSheet'],
   ['gym choice',     GY_SHEET],
   ['routes filter',  TR_SHEET('rtFilters()')],
@@ -245,6 +251,9 @@ const LANG_SCREENS=[
   ['exercises: nothing found', "window.__exq='zzqqxx';NAV=[{screen:'exList',params:{}}]"],
   ['exercises: filtered',      "window.__exq='';window.__exm='chest';window.__exeq='barbell';NAV=[{screen:'exList',params:{}}]"],
   ['food: diary with entries', "TAB='food';NAV=[];ST.food.log=[];[[LANGUAGE()==='en'?'Kefir':'Кефір',250,{kcal:40,p:3.4,c:4.7,f:1}],[LANGUAGE()==='en'?'Oats':'Вівсянка',80,{kcal:370,p:13,c:60,f:7}],[LANGUAGE()==='en'?'Cola':'Кола',330,{kcal:42,p:0,c:10.6,f:0}]].forEach(function(r,i){addFood({name:r[0],g:r[1],per:r[2],meal:['Сніданок','Обід','Вечеря'][i],t:480+i*240})})"],
+  ['plan: goal',    "NAV=[{screen:'planAsk',params:{at:'goal'}}]"],
+  ['plan: days',    "NAV=[{screen:'planAsk',params:{at:'days'}}]"],
+  ['history files', "NAV=[{screen:'histImport',params:{}}]"],
   ['block draft',   "NAV=[{screen:'mesoDraft',params:{}}];render();if(typeof draftMake==='function')draftMake()"],
 ];
 
@@ -285,9 +294,12 @@ const LANG_SHEETS=[
 const UK_ALLOWED=new Set([
   /* Routes: the places of the one real route in the fixture, the standard its time comes from, a satellite programme */
   'Gjendesheim','Besseggen','Memurubu','Veslfjellet','DIN','Copernicus','Sentinel',
-  'OVERHUMAN','OH','Hevy','Garmin','garmin','MacroFactor','Google','USDA','DRI','Strava','Zwift','Apple','iPhone',
+  'OVERHUMAN','OH','Hevy','Strong','Fitbod','Excel','Sheets','Garmin','garmin','MacroFactor','Google','USDA','DRI','Strava','Zwift','Wahoo','Polar','Hammerhead','Apple','iPhone',
   'CSV','PDF','QR-','zip','https','com',
   'Marta','marta','lifts',  // the name and handle of the seeded session (test/probe.js), on every screen that names the account
+  'http','localhost','prog',   // the address of a program's link on the test server
+  'Olena','olena','Taras','taras',   // the friends a program is sent to (SHR_SCREENS)
+  'Unsplash','Sonny','Mauricio',   // the credit under a recipe's photograph (nd-recipe): the site and its author, spelled as the author spells it
   'HRV','Body','Battery',
   'ROUVY','Hammerhead','Karoo','MyWhoosh','Mac','Windows',  // where a planned workout is sent, and the computers its folder is on
   'SWOLF',                  // seconds and strokes of a pool length: the same abbreviation in every language, explained behind its (i)
@@ -300,7 +312,9 @@ const UK_ALLOWED=new Set([
      stereodescriptor, written in Latin in every language, like EZ- of the EZ bar. */
   'L-',
   /* V-подібна: the bar is named after the shape of the Latin letter. */
-  'V-'
+  'V-',
+  /* The surname of the researcher whose study a meal tip names, «(Res та ін., 2012)»: a name is written as its owner writes it. */
+  'Res'
 ]);
 
 /* Latin words on screen that are data or quotation, not interface text. */
@@ -315,6 +329,8 @@ const UK_KNOWN={
   langPicker:['Language','English'],
   /* Hevy's own menu, quoted so the person can find the export there. */
   hevyMenu:['Profile','Settings','Export','Data'],
+  /* MacroFactor's own menu, quoted for the same reason (the history screen, 23 Dec). */
+  mfMenu:['More','Management'],
   /* Titles and journals of the papers the phase sheet cites — a citation is
      quoted in its own language. */
   citations:['Bulk','Bulking','Eur','Fast','Gain','Garthe','Helms','How','Like','Med','Nippard','Nuckols','Open',
@@ -328,6 +344,8 @@ const UK_KNOWN_SET=new Set([].concat.apply([],Object.keys(UK_KNOWN).map(k=>UK_KN
    go LAST in any list that draws them: after them the setting stays on. A mode is
    put in the view state as its switch would put it. */
 const nd=(go)=>"ST.settings.newDesign=true;"+go;
+/* a recipe of ours made one's own: chicken instead of the beef, a carrot added */
+const ndOwnRcp="ST.food.rswap={};ST.food.custom=ST.food.custom.filter(function(d){return!d.rcp});TAB='food';NAV=[{screen:'rcp',params:{id:'chili',n:1}}];rcpMake('chili');rcpOwnPut(0,baseById('chk-raw'));RC.items=RC.items.concat(rcpPart(baseById('carrot'),80));rcpOwnKeep();";
 const ndMode=(k,v)=>"ST.settings.view=Object.assign({},ST.settings.view,{'"+k+"':'"+v+"'});";
 const CYCLE_STARTS=['2025-07-17','2025-08-25','2025-10-12','2025-11-18','2026-01-01','2026-02-09','2026-03-13',
   '2026-04-16','2026-05-19','2026-07-19','2026-09-07','2026-10-14','2026-11-22'];
@@ -348,6 +366,17 @@ const ND_SCREENS=[
   ['nd-food-log',      nd(ndMode('food.scope','log')+"NAV=[];TAB='food'")],
   ['nd-food-strategy', nd(ndMode('food.scope','strategy')+"NAV=[];TAB='food'")],
   ['nd-food-recipes',  nd(ndMode('food.scope','recipes')+"NAV=[];TAB='food'")],
+  /* a recipe of the catalogue (ui/screen-recipes.js), for one and for two; the catalogue with one meal chosen, then nothing found */
+  ['nd-recipe',        nd("NAV=[{screen:'rcp',params:{id:'chicken-rice-broccoli',n:1}}]")],
+  ['nd-recipe-two',    nd("NAV=[{screen:'rcp',params:{id:'chili',n:2}}]")],
+  ['nd-recipe-own',    nd("ST.food.rswap={'chicken-rice-broccoli/chk-raw':{at:1,f:foodCore(baseById('beef90-r'))}};NAV=[{screen:'rcp',params:{id:'chicken-rice-broccoli',n:1}}]")],
+  ['nd-recipe-mine',   nd(ndOwnRcp+"render()")],
+  ['nd-recipe-kept',   nd(ndOwnRcp+"rcpOwnSave()")],
+  ['nd-recipes-mine',  nd(ndOwnRcp+"rcpOwnSave();"+ndMode('food.scope','recipes')+"NAV=[];TAB='food'")],
+  ['nd-recipes-mine0', nd("ST.food.custom=ST.food.custom.filter(function(d){return!d.rcp});NAV=[];TAB='food'")],
+  ['nd-recipes-meal',  nd(ndMode('food.scope','recipes')+ndMode('rcp.meal','dinner')+ndMode('rcp.level','balanced')+"NAV=[];TAB='food'")],
+  ['nd-recipes-none',  nd(ndMode('food.scope','recipes')+ndMode('rcp.meal','')+ndMode('rcp.level','')+"viewSet('rcp.fav',1);NAV=[];TAB='food'")],
+  ['nd-recipes-reset', nd("viewSet('rcp.fav',0);NAV=[];TAB='food'")],
   ['nd-stats-all',     nd(ndMode('stats.scope','all')+"NAV=[];TAB='prog'")],
   ['nd-stats-gym',     nd(ndMode('stats.scope','gym')+"NAV=[];TAB='prog'")],
   ['nd-stats-bike',    nd(ndMode('stats.scope','bike')+"NAV=[];TAB='prog'")],
@@ -358,13 +387,16 @@ const ND_SCREENS=[
   /* the training calendar (ui/screen-cal.js): all sports, one sport, a workout, a gym day, adding; the last one empties it */
   ['nd-cal',           nd(CAL_SEED+ndMode('cal.scope','all')+"NAV=[{screen:'cal',params:{}}]")],
   ['nd-cal-bike',      nd(CAL_SEED+ndMode('cal.scope','bike')+"NAV=[{screen:'cal',params:{ws:addDays(weekStart(today()),7)}}]")],
+  ['nd-cal-month',     nd(CAL_SEED+ndMode('cal.scope','all')+ndMode('cal.view','m')+"NAV=[{screen:'cal',params:{}}]")],
+  ['nd-cal-moving',    nd(CAL_SEED+ndMode('cal.view','m')+"NAV=[{screen:'cal',params:{mv:'c1'}}]")],
+  ['nd-cal-day',       nd(CAL_SEED+ndMode('cal.view','d')+"NAV=[{screen:'cal',params:{}}]")],
   ['nd-cal-item',      nd(CAL_SEED+"NAV=[{screen:'cal',params:{}},{screen:'calItem',params:{id:'c1'}}]")],
   ['nd-cal-gymday',    nd("ST.cal={};NAV=[{screen:'cal',params:{}},{screen:'calItem',params:(x=>({m:safeId(x.meso.id),w:x.meso.w,d:x.meso.d}))(calGymAhead(addDays(today(),60))[0])}]")],
   ['nd-cal-add',       nd("ST.cal={};NAV=[{screen:'cal',params:{}},{screen:'calAdd',params:{sport:'bike'}}]")],
   ['nd-cal-add-gym',   nd("ST.cal={};NAV=[{screen:'cal',params:{}},{screen:'calAdd',params:{sport:'gym'}}]")],
   ['nd-cal-edit',      nd("ST.cal={};NAV=[{screen:'cal',params:{}},{screen:'calEdit',params:{sport:'bike'}}]")],
   ['nd-cal-edit-plan', nd(CAL_SEED+"NAV=[{screen:'cal',params:{}},{screen:'calItem',params:{id:'c1'}},{screen:'calEdit',params:{cal:'c1'}}]")],
-  ['nd-cal-empty',     nd("ST.cal={};"+ndMode('cal.scope','swim')+"NAV=[{screen:'cal',params:{}}]")],
+  ['nd-cal-empty',     nd("ST.cal={};"+ndMode('cal.view','w')+ndMode('cal.scope','swim')+"NAV=[{screen:'cal',params:{}}]")],
   /* Form and Fitness (ui/screen-form.js): a plan with a race ahead, and a history too short; the sport's page with a plan for today */
   ['nd-form',          nd(CAL_SEED+"if(window.__thr0===undefined)window.__thr0=ST.thr||{};ST.thr={p:{id:'p',kind:'power',sport:'bike',v:250,from:'2020-01-01',at:1,src:'typed',off:false}};ST.activities=ST.activities.filter(a=>!/^fmx/.test(a.id)).concat(Array.from({length:30},(_,k)=>({id:'fmx'+k,type:'bike',date:addDays(today(),-2*k-1),dur:60,np:190,dist:28,source:'garmin'})));NAV=[{screen:'form',params:{sc:'bike'}}]")],
   ['nd-form-home',     nd(CAL_SEED+"ST.cal.c5.date=today();"+ndMode('sport.scope','bike')+"NAV=[];TAB='train'")],
@@ -373,6 +405,10 @@ const ND_SCREENS=[
   /* one workout (ui/screen-act.js): a ride with everything a file and a watch give, a swim, one no longer there */
   ['nd-act',           nd(CAL_SEED+"ST.activities=ST.activities.filter(a=>a.id!=='acx').concat({id:'acx',type:'bike',date:today(),t:'06:20',dur:70,pw:191,np:211,hr:144,hrMax:171,cad:89,dist:36.6,elev:256,kcal:700,load:120,source:'garmin',dev:'Edge 540',zones:[600,1500,1200,600,100],best:{5:700,60:420,300:300,1200:250},laps:[{s:900,pw:149,hr:122},{s:1200,pw:244,hr:161},{s:600,pw:127,hr:128},{s:1500,pw:131,hr:122}],note:'Wet road'});NAV=[{screen:'act',params:{id:'acx'}}]")],
   ['nd-act-swim',      nd("ST.activities=ST.activities.filter(a=>a.id!=='acs').concat({id:'acs',type:'swim',date:addDays(today(),-1),dur:58.1,hr:103,hrMax:133,dist:1.7,kcal:138,swolf:44,pool:25,source:'garmin'});NAV=[{screen:'act',params:{id:'acs'}}]")],
+  ['nd-links',         nd("LINKSTAT={links:[{id:'wahoo',name:'Wahoo',ready:true,on:true},{id:'polar',name:'Polar',ready:true},{id:'hammerhead',name:'Hammerhead',ready:true,lost:true}]};GSTAT=GSTAT||{available:true};CSTAT=CSTAT||{grants:[]};NAV=[{screen:'connect',params:{}}]")],
+  ['nd-link',          nd("LINKSTAT={links:[{id:'wahoo',name:'Wahoo',ready:true,on:true},{id:'polar',name:'Polar',ready:true},{id:'hammerhead',name:'Hammerhead',ready:true,lost:true}]};GSTAT=GSTAT||{available:true};CSTAT=CSTAT||{grants:[]};NAV=[{screen:'connect',params:{}},{screen:'link',params:{p:'polar'}}]")],
+  ['nd-link-on',       nd("LINKSTAT={links:[{id:'wahoo',name:'Wahoo',ready:true,on:true},{id:'polar',name:'Polar',ready:true},{id:'hammerhead',name:'Hammerhead',ready:true,lost:true}]};GSTAT=GSTAT||{available:true};CSTAT=CSTAT||{grants:[]};LINKHOLD.wahoo=[{id:'1',f:null}];NAV=[{screen:'connect',params:{}},{screen:'link',params:{p:'wahoo'}}]")],
+  ['nd-link-lost',     nd("LINKSTAT={links:[{id:'wahoo',name:'Wahoo',ready:true,on:true},{id:'polar',name:'Polar',ready:true},{id:'hammerhead',name:'Hammerhead',ready:true,lost:true}]};GSTAT=GSTAT||{available:true};CSTAT=CSTAT||{grants:[]};NAV=[{screen:'connect',params:{}},{screen:'link',params:{p:'hammerhead'}}]")],
   ['nd-curve',         nd("ST.activities=ST.activities.filter(a=>!/^cv/.test(a.id)).concat([['cv1',-200,934,466,310,262],['cv2',-20,890,452,321,274]].map(x=>({id:x[0],type:'bike',date:addDays(today(),x[1]),dur:70,pw:200,dist:35,source:'garmin',best:{5:x[2],60:x[3],300:x[4],1200:x[5],3600:236}})));NAV=[{screen:'curve',params:{}}]")],
   ['nd-curve-empty',   nd("ST.activities=ST.activities.filter(a=>!/^(cv|ac[xs]$)/.test(a.id));NAV=[{screen:'curve',params:{}}]")],
   ['nd-zones-swim',    nd("NAV=[{screen:'zones',params:{sc:'swim'}}]")],
@@ -445,6 +481,23 @@ const FR_HOLD=(set,after)=>"(function(){var r0=render,own=NAV,n=NAV.length;rende
   "try{r0.apply(this,arguments)}finally{onboardStep=o;st.onboard.at=a;st.onboard.first=f;st.sessions=s;"+(after||'')+"}}})()";
 const FR=(at,more,after)=>"NAV=[];ST.draft=null;"+FR_HOLD("onboardStep=function(){return 'start'};ST.onboard.at='"+at+"';"+(more||''),after);
 const FR_APP=(nav,more,after)=>"ST.draft=null;NAV="+nav+";"+FR_HOLD(more||'',after);
+/* Sending a program (ui/program-send.js): what came, a folder and a program, the card in a thread, the page behind a
+   link, and the sheet that asks who to. The network is not asked: what it would answer is put where it lands. */
+const SHR_D="(function(){const m=ST.mesos[0],p={v:1,folder:null,programs:[Object.assign({},sharePackOf('plan',m.id).programs[0],{note:'3 × 5'})]};"+
+  "SHARED.s1={id:'s1',from:{handle:'olena',name:'Olena'},pack:p};SHARED.s2={id:'s2',from:{handle:'olena',name:'Olena'},pack:{v:1,folder:{name:'2027',color:'blue',icon:'flame'},programs:[p.programs[0],Object.assign({},p.programs[0],{name:'2028'})]}}})();";
+const SHR_CARD="[{id:'a',mine:false,body:'x',at:n-90000,share:Object.assign({id:'s1'},shareMeta(SHARED.s1.pack))},{id:'b',mine:true,body:'y',at:n-60000,share:Object.assign({id:'s2'},shareMeta(SHARED.s2.pack))}]";
+const SHR_SCREENS=[
+  ['shared',       SHR_D+"NAV=[{screen:'shared',params:{id:'s1'}}]"],
+  ['shared folder',SHR_D+"NAV=[{screen:'shared',params:{id:'s2'}}]"],
+  ['shared gone',  "SHARED.s0={gone:true};NAV=[{screen:'shared',params:{id:'s0'}}]"],
+  ['chat program', SHR_D+"{const n=Date.now();CHAT={id:'x',handle:'olena',data:{with:{name:'Olena',handle:'olena'},messages:"+SHR_CARD+"}}};NAV=[{screen:'crew'},{screen:'chat'}]"],
+];
+/* `step` leads the sheet to the one of its states wanted. */
+const SHR_SHEET=step=>"(function(){const L=psLoad;psLoad=function(){};progSendSheet('plan',ST.mesos[0].id);psLoad=L;PSEND.who=[{handle:'olena',name:'Olena'},{handle:'taras_k',name:'Taras'}];"+
+  "PSEND.links=[{id:'k1',token:'0'.repeat(32),meta:shareMeta(sharePackOf('plan',ST.mesos[0].id))}];PSEND.sent={taras_k:1};"+step+"})";
+const SHR_SHEETS=[['send program',SHR_SHEET('psDraw()')],['send link',SHR_SHEET("psLink('k1')")],['send links',SHR_SHEET('psLinks()')],
+  ['send link off',SHR_SHEET("psOffAsk('k1')")],['send ask',SHR_SHEET("PSEND.mine=false;ST.mesos[0].orig='file';psAsk(0);ST.mesos[0].orig='own'")]];
+SCREENS.push(...SHR_SCREENS);SHEETS.push(...SHR_SHEETS);
 const FR_SCREENS=[
   ['fr-start',    FR('welcome',"viewSet('start.place','gym');viewSet('start.prog','fb3');viewSet('start.min',75);")],
   ['fr-start-low',FR('welcome',"viewSet('start.place','gym');viewSet('start.prog','ppl6');viewSet('start.per_ppl6',4);viewSet('start.min',90);")],
@@ -452,7 +505,8 @@ const FR_SCREENS=[
   ['fr-goal',     FR('goal')],
   ['fr-days',     FR('days')],
   ['fr-place',    FR('place')],
-  ['fr-own',      FR('own')],
+  ['fr-exact',    FR('exact')],
+  ['fr-own',      FR_APP("[{screen:'progImport',params:{}}]","onboardStep=function(){return 'start'};")],
   ['fr-import',   FR('import')],
   ['fr-auth',     FR('auth')],
   ['fr-tune',     FR('tune')],
@@ -463,4 +517,4 @@ const FR_SCREENS=[
   ['fr-done-auth',FR_APP("[{screen:'fsauth',params:{id:ST.sessions[ST.sessions.length-1].id}}]")],
 ];
 LANG_SCREENS.push(...FR_SCREENS);
-module.exports={TR_SCREENS,GY_SCREENS,GY_OFF,FR_SCREENS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};
+module.exports={SHR_SCREENS,TR_SCREENS,GY_SCREENS,GY_OFF,FR_SCREENS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};

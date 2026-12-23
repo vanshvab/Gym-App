@@ -351,6 +351,8 @@ t('a break after a short night (Garmin) weighs half',()=>{
   const {api:B}=boot();
   const date=B.addDays(B.today(),-30);
   B.ST.daily={[date]:{sleep:{total:300}}};
+  /* Trained on up to that day, so it is not one of the first after time off (test/after-break.test.js). */
+  for(let d=-72;d<-30;d+=7)B.ST.sessions.push({id:'mid'+d,date:B.addDays(B.today(),d),entries:[]});
   const k=brokenBlock(B,'Block 1','bulk',date);
   is(k.broke.date,date);
   const br=B.learnMRV('chest').obs.find(o=>o.kind==='break');

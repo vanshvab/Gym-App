@@ -100,7 +100,7 @@ track of a walk  ->  summitsOn(points, mountains)  ->  {sure, maybe}  ->  names 
   without its credit `by` is refused, so attribution cannot be forgotten on a screen or in a file.
 - **Mountains** (`domain/summits.js`), the honest rule: a visit is certain when the track itself has a top (20 m up and
   down) within 100 m of the mountain. Up to 300 m we ask "Was this …?". Passing by is not a visit. A track without heights
-  can only ask. Numbers: S310 in `docs/science/sources.md`; they are our own choice, tried on three open tracks.
+  can only ask. Numbers: S334 in `docs/science/sources.md`; they are our own choice, tried on three open tracks.
 - **Height shown**: the registered one, or the track's own marked "≈". GeoNames' terrain estimate is about 150 m too low at
   the median against registered heights in Norway, so it is never shown.
 - **Known gaps of the mountain list**: about 675 of 20,872 have a registered height; hills and cliffs (Preikestolen,
@@ -211,7 +211,7 @@ R2 bucket  ->  GET /api/map/<file> (worker/map.js)  ->  data/map-store.js  ->  u
 - One path that Kartverket keeps as several numbers is joined where the pieces touch; several routes left with one name carry
   the nearest place in the title ("Kyststi Oslo, Bekkelaget"). A line within one metre of height for over 2 km lies on a
   lake (a boat) and is left out. No rise of 10 m in a row reads "no climb", never "0 m".
-- Difficulty: the source's own grade, else an estimate and called one (S312). Time: DIN 33466 (S313), on foot only.
+- Difficulty: the source's own grade, else an estimate and called one (S336). Time: DIN 33466 (S313), on foot only.
 - Kartverket's code for the importance of a route is read as 1-3 = national, regional, local; its code list was closed to
   the build machine, so this reading is unconfirmed. It moves the order only.
 - Kept in the account: hearts, done marks and names of own files, with the square, no coordinates (`ST.trails`). Kept on the
@@ -220,11 +220,12 @@ R2 bucket  ->  GET /api/map/<file> (worker/map.js)  ->  data/map-store.js  ->  u
 
 ### The bucket (owner's step, once; then after each rebuild only step 2)
 
-1. `npx wrangler r2 bucket create overhuman-maps` in the account that serves the site.
+1. Done: the bucket `overhuman-maps` exists and is bound as `MAPS` in `wrangler.toml` (top level only). While it is empty the
+   app says the map is not here yet (404); a bucket that fails answers 503 and the phone opens its own copy.
 2. Upload the output folder with its paths: `index.json`, `world.pmtiles`, `<area>*.pmtiles`, `routes/**`. Files over 300 MB
    need `rclone` with an R2 key; wrangler refuses them. A changed `.pmtiles` gets a new name, because phones keep the old
    one for a month; `index.json` names the current one and goes up last.
-3. Take the `#` off both `r2_buckets` blocks in `wrangler.toml`, deploy, open `/api/map/index.json`.
+3. Open `/api/map/index.json`.
 4. After Ivan's yes: `ROUTES_ON=true` in `ui/screen-routes.js`, and the privacy text (position on a tap, kept routes) first.
 
 ## 11. My map: the fog (23 Dec), built and switched off

@@ -26,14 +26,13 @@ run_worker_first = ["/api/*", "/login", "/login/*", "/mcp", "/oauth/*", "/.well-
 [[d1_databases]]
 binding = "DB"
 database_name = "overhuman"
-database_id = "3062fcac-8301-4d62-8832-b83cd15e5d53"
+database_id = "58a4bc1c-8fc5-4733-b943-773e3ad718f8"
 
-# The maps of Routes (worker/map.js): one R2 bucket with what scripts/maps/ makes. Off until the
-# bucket exists: a binding to a bucket that is not there stops the deploy. Steps, in this order:
-# docs/team/specs/run-hike-routes.md, "The bucket". The same block for the live site stands below.
-# [[r2_buckets]]
-# binding = "MAPS"
-# bucket_name = "overhuman-maps"
+# The maps of Routes: one R2 bucket with what scripts/maps/ makes, open data, the same for everyone. ONLY here, not under
+# [env.legacy]: that account has no R2, and a binding to a bucket that is not there stops its deploy (the live site's).
+[[r2_buckets]]
+binding = "MAPS"
+bucket_name = "overhuman-maps"
 
 [vars]
 # Not a secret: it travels in the authorization URL in every browser that
@@ -122,6 +121,25 @@ GARMIN_CAPTURE = "0"
 # "1" lets workouts go to the watch through the Training API - only after the request body
 # is written against the portal specification (docs/GARMIN.md). Both environments.
 GARMIN_TRAINING_ON = "0"
+# OVERHUMAN Pro (worker/billing.js). PRO_LAUNCH is the ISO date it starts
+# at 00:00 UTC: accounts made before it have Pro for 3 months from it, later ones 14 days.
+# The first 30 accounts have 12 months (testerSeats, testerMonths in worker/billing.js), the owner Pro for good.
+# Empty, nothing is sold and everybody has everything.
+# STRIPE_PRICE_MONTH / STRIPE_PRICE_YEAR are the price_… ids. PRO_YEARLY = "1"
+# offers the yearly plan too. SELLER_PHONE and SELLER_ADDRESS go into the letters.
+# The two secrets are never vars, in both accounts (add --env legacy):
+#   npx wrangler secret put STRIPE_SECRET_KEY
+#   npx wrangler secret put STRIPE_WEBHOOK_SECRET
+PRO_LAUNCH = "2026-12-24"
+# PRO_SPLIT = "1": the free plan's limits hold from PRO_LAUNCH on also while nothing can be bought; "0", only once the
+# shop is open. Nobody is charged either way. PRO_LATER: items of Pro that are not finished: free, shown nowhere.
+PRO_SPLIT = "0"
+PRO_LATER = "integrations"
+PRO_YEARLY = "0"
+STRIPE_PRICE_MONTH = ""
+STRIPE_PRICE_YEAR = ""
+SELLER_PHONE = ""
+SELLER_ADDRESS = ""
 # The owner: the one account that acts on reports between people (worker/safety.js)
 # and opens the admin panel (worker/admin.js). Its users.id, as a SECRET, never a var,
 # in both accounts. Several accounts (a main and a backup) go comma-separated: "id1,id2".
@@ -188,10 +206,6 @@ binding = "DB"
 database_name = "overhuman"
 database_id = "b5d4c7bb-f0e7-4c1b-b614-1750d4afdd47"
 
-# [[env.legacy.r2_buckets]]
-# binding = "MAPS"
-# bucket_name = "overhuman-maps"
-
 # A named environment does NOT inherit the top-level [vars]: wrangler
 # replaces the block wholesale, so anything missing here is missing from the
 # Worker that is actually serving overhuman.app today. This block held only
@@ -242,6 +256,25 @@ GARMIN_CAPTURE = "0"
 # "1" lets workouts go to the watch through the Training API - only after the request body
 # is written against the portal specification (docs/GARMIN.md). Both environments.
 GARMIN_TRAINING_ON = "0"
+# OVERHUMAN Pro (worker/billing.js). PRO_LAUNCH is the ISO date it starts
+# at 00:00 UTC: accounts made before it have Pro for 3 months from it, later ones 14 days.
+# The first 30 accounts have 12 months (testerSeats, testerMonths in worker/billing.js), the owner Pro for good.
+# Empty, nothing is sold and everybody has everything.
+# STRIPE_PRICE_MONTH / STRIPE_PRICE_YEAR are the price_… ids. PRO_YEARLY = "1"
+# offers the yearly plan too. SELLER_PHONE and SELLER_ADDRESS go into the letters.
+# The two secrets are never vars, in both accounts (add --env legacy):
+#   npx wrangler secret put STRIPE_SECRET_KEY
+#   npx wrangler secret put STRIPE_WEBHOOK_SECRET
+PRO_LAUNCH = "2026-12-24"
+# PRO_SPLIT = "1": the free plan's limits hold from PRO_LAUNCH on also while nothing can be bought; "0", only once the
+# shop is open. Nobody is charged either way. PRO_LATER: items of Pro that are not finished: free, shown nowhere.
+PRO_SPLIT = "0"
+PRO_LATER = "integrations"
+PRO_YEARLY = "0"
+STRIPE_PRICE_MONTH = ""
+STRIPE_PRICE_YEAR = ""
+SELLER_PHONE = ""
+SELLER_ADDRESS = ""
 # The owner: the one account that acts on reports between people (worker/safety.js)
 # and opens the admin panel (worker/admin.js). Its users.id, as a SECRET, never a var,
 # in both accounts. Several accounts (a main and a backup) go comma-separated: "id1,id2".

@@ -138,15 +138,20 @@ const clear="setPrivDay(today(),{sleep:null,energy:null,calm:null,mood:null});se
         "TAB='health';NAV=[];render();const today=!!document.querySelector('#view [onclick*=\"feelSheet\"]');return {strat,today,toast:(document.querySelector('#island')||{}).textContent||'',path:t('well.where')}");
       must(!gone.strat&&!gone.today,'with the questions off the Strategy row or the Today tile is still there: '+JSON.stringify(gone));
       must(gone.toast.indexOf(gone.path)>=0,'the toast does not repeat the way back: '+gone.toast);
-      /* the way back is spelled as the app spells it: the Settings screen, its Training group, the switch */
+      /* the way back is spelled as the app spells it: the Settings screen, its Training row, and on the
+         Training screen that row opens, the switch (Settings variant B+: one row per section, #280) */
       const st=await ev("NAV=[];TAB='me';render();setSheet();const p=t('well.where').split(' › ');"+
+        "const title=function(){return (document.querySelector('#view .k-title,#view .k-htitle')||{}).textContent||document.title};"+
+        "const head=title(),root=NAV.map(function(x){return x.screen});"+
+        "const row=[...document.querySelectorAll('#view .k-row')].find(function(b){return (b.querySelector('.k-label')||b).textContent.trim()===p[1]});"+
+        "const secs=[...document.querySelectorAll('#view .k-row')].map(function(e){return (e.querySelector('.k-label')||e).textContent.trim()});"+
+        "if(row)row.click();"+
         "const sw=[...document.querySelectorAll('#view .swrow')].find(function(b){return b.textContent.trim()===p[2]});"+
-        "const secs=[...document.querySelectorAll('#view .setsec,#view .k-sec')].map(function(e){return e.textContent.trim()});"+
-        "const head=(document.querySelector('#view .k-title,#view .k-htitle')||{}).textContent||document.title;"+
-        "return {p,sw:!!sw,on:sw&&sw.getAttribute('aria-checked'),secs,head,nav:NAV.map(function(x){return x.screen})}");
-      must(st.sw&&st.on==='false','no switch named "'+st.p[2]+'" in Settings: '+JSON.stringify(st));
-      must(st.secs.indexOf(st.p[1])>=0,'no "'+st.p[1]+'" group in Settings: '+JSON.stringify(st.secs));
+        "return {p,sw:!!sw,on:sw&&sw.getAttribute('aria-checked'),secs,head,nav:root,sub:title(),subNav:NAV.map(function(x){return x.screen})}");
       must(st.nav[st.nav.length-1]==='settings'&&st.head.indexOf(st.p[0])>=0,'the screen is not called "'+st.p[0]+'": '+JSON.stringify([st.head,st.nav]));
+      must(st.secs.indexOf(st.p[1])>=0,'no "'+st.p[1]+'" row in Settings: '+JSON.stringify(st.secs));
+      must(st.sub.indexOf(st.p[1])>=0&&st.subNav.length===st.nav.length+1,'the "'+st.p[1]+'" row did not open the '+st.p[1]+' screen: '+JSON.stringify([st.sub,st.subNav]));
+      must(st.sw&&st.on==='false','no switch named "'+st.p[2]+'" on Settings › '+st.p[1]+': '+JSON.stringify(st));
       await ev("setWellS('1');"+OPEN);await pg.waitForTimeout(200);
       const b=await pg.evaluate(look,'#view');
       must(b&&b.scales===4,'the switch in Settings did not bring the questions back');

@@ -5,9 +5,8 @@ notice its licence requires kept intact.
 
 ## Lucide — icons
 
-Most icons in `public/js/ui/icons.js` are Lucide, inlined as SVG paths rather
-than loaded from a CDN. Five icons in that file are ours and are not covered
-by this notice; the file says which.
+The line icons in `public/js/ui/icons.js` were Lucide's until 23 Dec 2026. They are now our own set, drawn on the
+same 24-pixel grid. The notice stays for the common shapes (a check mark, an arrow, a pin) that still follow Lucide's.
 
 ```
 ISC License
@@ -133,7 +132,7 @@ or third-party picture was used. Each file says inside (XMP) that it is AI-gener
 
 ## Lucide
 
-The line icons in `public/js/ui/icons.js` are Lucide, inlined as SVG.
+The line icons in `public/js/ui/icons.js` followed Lucide until 23 Dec 2026; the set is now our own (see the note above).
 
 ISC License
 
@@ -255,6 +254,15 @@ Recraft (model `nano_banana_3`, some sharpened with its crisp upscale) on a paid
 holder; then cut out and toned to graphite and violet. No real gym, person or brand is in them. Each file says what it is in its
 XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`). `test/gyms-ui.test.js` holds the folder.
 
+## Pictures of OVERHUMAN Pro (`public/img/pro`)
+
+Vendored, cut out on nothing, each for the dark theme (`-dark`) and the light one (`-light`): `have` (the mannequin holding the
+violet plate, 760 px wide), `mine` (the plate in its hands, 800), `pair` (a large plate and a small one, 960), `steps` (climbing,
+800), `fail` (the plate off the bar, 960 and 860), `rack` (five plates on a rack and a sixth beside it, 960 and 860), and `plate`
+(192, both themes). AI illustrations generated on 22 Dec 2026 with Recraft on a paid account, whose output belongs to the account
+holder; then cut out and evened to the page. No real person, brand or text is in them. Each file says what it is in its XMP
+(`DigitalSourceType` = `trainedAlgorithmicMedia`). `test/pro-screen.test.js` holds the folder.
+
 ## Sign-in pictures (`public/img/signin`)
 
 The 15 animals of the sign-in screen (`SIGN_PICS`, `ui/screen-signin.js`), cut out, up to 1200 px on the long side, vendored.
@@ -264,9 +272,9 @@ the account holder, and chosen by Ivan. No name, logo or text of a real company 
 
 ## Recipe pictures (`public/img/recipes`)
 
-One picture per recipe, in two sizes: `<recipe id>.webp` (1200 × 900, the recipe page) and `<recipe id>-s.webp`
-(480 × 360, the card). They are vendored, never hot-linked. `test/recipe-images.test.js` holds this table against the
-folder: every file has a row, every row has both files, and each file carries its own credit or AI mark inside (XMP).
+One picture per recipe, in three sizes: `<recipe id>.webp` (1200 × 900, the recipe page), `<recipe id>-m.webp`
+(720 × 540, the card on a sharp screen) and `<recipe id>-s.webp` (480 × 360, the card). They are vendored, never hot-linked. `test/recipe-images.test.js` holds this table against the
+folder: every file has a row, every row has all three files, and each file carries its own credit or AI mark inside (XMP).
 
 **Photographs — Unsplash License.** Found on unsplash.com with the free-licence filter; the line "Free to use under
 the Unsplash License" was read on each photo's own page on 11 Dec 2026 and the licence text again on 13 Dec 2026
@@ -281,7 +289,7 @@ with the label "Illustration". The originals carry the generators' C2PA manifest
 signature, so each file here says it instead in its XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`), and the
 originals are kept outside the repository (Ivan's Canva uploads, the Figma file "OVERHUMAN recipe illustrations").
 
-**Adding or replacing a picture.** Put both sizes in the folder under the recipe's id and add or change its row below:
+**Adding or replacing a picture.** Put all three sizes in the folder under the recipe's id and add or change its row below:
 `Unsplash photo` with the author and the page, `AI illustration` with the tool, or `Own photo` with whose it is.
 Which photo, why it matches and what was rejected is recorded in the project document `claude/knowledge/recipe-photos.md`.
 
@@ -429,6 +437,19 @@ Licences read on 22 Dec 2026 unless said otherwise.
 | GeoNames, names and links to Wikipedia | CC BY 4.0 | GeoNames |
 
 `test/fixtures/maps/` is a small piece of the same files around Besseggen, under the same licences.
+
+## The tortoise on the page before deleting an account (`public/img/more/tortoise.webp`)
+
+Ours: made for OVERHUMAN with Recraft (22 Dec 2026, a paid plan, which gives the maker the rights to use the result
+commercially).
+
+## Bring a friend and the partner programme (`public/img/bring`, `public/img/partner`)
+
+Both are ours. The ten animals over the code (raccoons, penguins, cat, kangaroo, tortoise, hamster, bear, elephant, geese,
+octopus) and the partner photographs were
+made for OVERHUMAN with Recraft (22 Dec 2026, a paid plan, which gives the maker the rights to use the result commercially)
+and composed by us; nobody in them is a real person.
+
 ## The three pictures on More (`public/img/more`)
 
 The dumbbell with a plaster, the drop and the weight stack are ours: made for OVERHUMAN with Recraft (23 Dec 2026, a paid

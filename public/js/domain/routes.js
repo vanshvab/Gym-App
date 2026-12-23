@@ -8,7 +8,7 @@
 
    Nothing here is stored or sent. Pure: no DOM, no network. */
 
-const ROUTE_UP_M=5;   /* @source S311 — metres up before it counts as climb, not noise of the height */
+const ROUTE_UP_M=5;   /* @source S335 — metres up before it counts as climb, not noise of the height */
 
 /* `by` is the credit the source's licence asks for ("© OpenStreetMap contributors").
    A route from anybody but the person has no right to be shown without it, so
@@ -82,8 +82,8 @@ function routePack(r){
    sac_scale, a trail's mtb:scale. Without one, a walk gets an estimate by the formula of Shenandoah National Park,
    the root of (climb in feet × 2 × miles), and the screen calls it an estimate. A ride and a run get none: the
    formula is for walking. → {by:'no'|'sac'|'mtb'|'est', v} or null */
-const ROUTE_HARD=[50,100,150,200];   /* @source S312 — the formula's bounds between its five words */
-const ROUTE_FT=3.28084, ROUTE_MI=1.609344;   /* @source S312 — feet in a metre, kilometres in a mile */
+const ROUTE_HARD=[50,100,150,200];   /* @source S336 — the formula's bounds between its five words */
+const ROUTE_FT=3.28084, ROUTE_MI=1.609344;   /* @source S336 — feet in a metre, kilometres in a mile */
 function routeGrade(o){
   const g=o.g||{};
   if(g.no)return{by:'no',v:g.no};

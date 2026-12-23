@@ -55,7 +55,8 @@ function viewWeekly(p){
     uiList([
       isNow?uiRow({label:t('weekly.when',{day:t(WEEKLY_DAYS[weeklyPref().dow]),time:wkTime(weeklyPref().hour)}),chev:true,onclick:'weeklyWhen()'}):'',
       uiRow({label:t('weekly.archive'),chev:true,onclick:"go('weeklyArchive')"})]),
-    '<p class="k-sub wk-src" id="wksrc">'+weeklySrcHtml(isNow)+'</p>'].join('');
+    '<p class="k-sub wk-src" id="wksrc">'+weeklySrcHtml(isNow)+'</p>',
+    isNow&&!WEEKLY_UI.ai?proMark('weekly'):''].join('');
   setTimeout(function(){if(typeof hydratePhotos==='function')hydratePhotos()},0);
   return uiScreen({title:t('weekly.title'),body:body});
 }

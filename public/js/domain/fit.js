@@ -13,7 +13,7 @@
    against a full decoder (fitparse) on a real export: every set of 129
    strength sessions agreed.
 
-     msg 0   file_id   field 0 type (4 = activity)
+     msg 0   file_id   field 0 type (4 = activity), 4 time_created
      msg 12  sport     field 0 sport, 1 sub_sport
      msg 18  session   field 2 start_time, 5 sport, 6 sub_sport
      msg 225 set       field 0 duration (ms), 3 repetitions, 4 weight (1/16 kg),
@@ -30,7 +30,7 @@ const FIT_ACTIVITY=4, FIT_SPORT_TRAINING=10, FIT_SUB_STRENGTH=20;
 /* element size and invalid value per base type (low five bits) */
 const FIT_BT={0:[1,0xff],1:[1,0x7f],2:[1,0xff],3:[2,0x7fff],4:[2,0xffff],5:[4,0x7fffffff],6:[4,0xffffffff],
   7:[1,null],8:[4,null],9:[8,null],10:[1,0],11:[2,0],12:[4,0],13:[1,null],14:[8,null],15:[8,null],16:[8,null]};
-const FIT_WANT={0:{0:1},12:{0:1,1:1},18:{2:1,5:1,6:1},225:{0:1,3:1,4:1,5:1,6:1,7:1,8:1}};
+const FIT_WANT={0:{0:1,4:1},12:{0:1,1:1},18:{2:1,5:1,6:1},225:{0:1,3:1,4:1,5:1,6:1,7:1,8:1}};
 
 function fitVal(v,o,bt,little){
   switch(bt){
@@ -100,15 +100,18 @@ function fitWalk(u8,want,each){
 }
 
 /* opts.strengthOnly: stop as soon as the file is known not to be a strength
-   session, which is most of them. Returns null for a file that is not FIT. */
+   session, which is most of them. Returns null for a file that is not FIT.
+   cut: the file stops short (the battery died). Its session message, which stands at the end and holds the start,
+   is then missing: the start is when the file was made, else its first set. */
 function fitRead(u8,opts){
   opts=opts||{};
-  const out={type:null,sport:null,sub:null,start:null,sets:[]};
+  const out={type:null,sport:null,sub:null,start:null,sets:[],cut:false};
+  let made=null;
   const notStrength=()=>!!opts.strengthOnly&&out.sport!=null&&
     !(out.sport===FIT_SPORT_TRAINING&&(out.sub==null||out.sub===FIT_SUB_STRENGTH));
   const w=fitWalk(u8,FIT_WANT,(g,m)=>{
     if(g===0){
-      if(out.type==null)out.type=m[0];
+      if(out.type==null){out.type=m[0];if(m[4]>=FIT_SYSTEM_TIME)made=m[4]+FIT_EPOCH}
       return!!opts.strengthOnly&&out.type!==FIT_ACTIVITY;
     }
     if(g===12){
@@ -125,7 +128,10 @@ function fitRead(u8,opts){
       dur:m[0]!=null?m[0]/1000:null,reps:m[3],kg:m[4]!=null?Math.round(m[4]/16*100)/100:null,
       cat:cat==null?null:cat,sub:sub==null?null:sub});
   });
-  return w&&(out.type!=null||!w.cut)?out:null;
+  if(!w||(out.type==null&&w.cut))return null;
+  out.cut=w.cut;
+  if(out.start==null)out.start=made!=null?made:(out.sets.find(s=>s.t!=null)||{t:null}).t;
+  return out;
 }
 
 /* ---------- a whole activity: totals, laps and the trace ----------

@@ -21,6 +21,10 @@ export async function hmacSha256(secret, text) {
   const k = await crypto.subtle.importKey('raw', enc.encode(String(secret)), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   return new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode(String(text))));
 }
+/* The same as lowercase hex (Stripe's webhook signature, worker/billing.js). */
+export async function hmacHex(secret, text) {
+  return hex(await hmacSha256(secret, text));
+}
 
 /* `bytes` random bytes as hex (2 characters a byte). */
 export function randomHex(bytes) { const a = new Uint8Array(bytes); crypto.getRandomValues(a); return hex(a); }

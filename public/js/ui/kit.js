@@ -143,7 +143,7 @@ function kbReveal(){
   if(typeof document==='undefined'||!document.documentElement.classList.contains('kb'))return;
   const f=document.activeElement;
   if(!f||!f.getBoundingClientRect||f===document.body||f.closest('#scrim'))return;
-  const scr=f.closest('#view .k-screen.has-bar'), bar=scr&&scr.querySelector('.k-bar');
+  const scr=f.closest('#view .k-screen.has-bar, #view .obn.fs'), bar=scr&&scr.querySelector('.k-bar');
   if(!bar||bar.contains(f)||!bar.offsetHeight)return;   // an empty bar is not drawn and covers nothing
   const d=f.getBoundingClientRect().bottom-(bar.getBoundingClientRect().top-KB_CLEAR);
   if(d>0.5)window.scrollBy(0,d);
@@ -241,7 +241,8 @@ function kitFit(){
     if(again&&again.hasAttribute('data-pad')){PADEL=again;again.classList.add('padon')}else padClose();
   }
   const ks=document.querySelectorAll('.k-screen.has-bar');
-  document.body.classList.toggle('k-hasbar',ks.length>0);
+  /* The first run's pages carry the same bar without the kit's screen around it. */
+  document.body.classList.toggle('k-hasbar',ks.length>0||!!document.querySelector('#view .fs-foot.k-bar'));
   if(!ks.length)return;
   const bar=document.getElementById('tabbar'), bs=bar&&getComputedStyle(bar);
   const nav=bs&&bs.display!=='none'&&bs.visibility!=='hidden'&&!document.documentElement.classList.contains('kb')?bar.offsetHeight:0;
@@ -341,6 +342,14 @@ function uiRow(o){
       (o.sub?'<span class="k-sub">'+(o.raw?o.sub:o.rawSub?esc(o.sub):esc(tr(o.sub)))+'</span>':'')+'</span>'+
     (o.value!=null&&o.value!==''?'<span class="k-value">'+esc(tr(String(o.value)))+'</span>':'')+
     (o.end||'')+(o.chev?icon('fwd',14):'')+'</'+end+'>';
+}
+/* The small "Pro" label, the one mark of Pro: beside a name, at an AI place, in the name of the plan. Tapped, it always
+   opens the Pro screen (Ivan, 23 Dec: «по кліку на будь-яке Pro, саме на цю маленьку іконочку, … відкриватися сторінку
+   Pro»). A button of its own, 44 px to the finger; {in:true} is the same shape without one, inside a row that is
+   itself the button to the Pro screen, or on that screen. */
+function uiPro(o){
+  const s='<span class="k-pro'+(o&&o.big?' big':'')+'">Pro</span>';
+  return o&&o.in?s:'<button type="button" class="k-probtn" aria-label="'+esc(t('pro.tagOpen'))+'" onclick="event.stopPropagation();proTap()">'+s+'</button>';
 }
 /* An icon in a tile, the leading picture of a row (uiRow {pic}). */
 function uiPic(name){return'<span class="k-ic" aria-hidden="true">'+icon(name,20)+'</span>'}
@@ -513,8 +522,9 @@ function scopeSet(key,val,was){
   const e=typeof window!=='undefined'?window.event:null, b=e&&e.target&&e.target.closest&&e.target.closest('.k-segrow>button');
   const on=b&&b.parentNode.querySelector('button[aria-selected="true"]');
   if(on&&typeof ntScope==='function')ntScope(+b.getAttribute('data-i')>+on.getAttribute('data-i')?1:-1);
+  const left=typeof tabPageLeave==='function'?tabPageLeave(key,val):null;   // the switch of a tab's page opened from elsewhere (ui/tabs.js)
   viewSet(key,val);render();
-  window.scrollTo(0,SCOPEY[key+':'+val]||0);
+  if(!(left&&left.same))window.scrollTo(0,SCOPEY[key+':'+val]||0);
 }
 /* A tab's pinned switch lives IN the app bar, as its second row (index.html, .appbar.seg): one sticky layer, so
    nothing can drift between header and switch and nothing shows through between them (P0, 12 Dec). render()

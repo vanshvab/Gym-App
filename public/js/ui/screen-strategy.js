@@ -47,8 +47,7 @@ function stratProgram(){
     '<span>'+(ph.start?fmtD(ph.start):esc(tr('початок не задано')))+(ph.weeks?' · '+ph.weeks+' '+esc(tr('тиж')):'')+'</span></div>'+
     (g.kcal>0?'<div class="pgavg"><b class="num">'+fmtNum(fnum(g.kcal))+'</b><span>'+esc(tr('ккал/день у середньому'))+'</span></div>':'')+'</div>';
   if(!(g.kcal>0))
-    return h+'<p class="tiny muted" style="margin:12px 0 0">'+esc(nutT('food.stratNoWeek')+' '+nutT('food.stratLogIt')+' '+measureRuleText())+'</p>'+
-      '<div class="row" style="margin-top:12px"><button class="btn grow" onclick="phaseSheet()">Обрати ціль</button></div></div>';
+    return h+'<p class="tiny muted" style="margin:12px 0 0">'+esc(nutT('food.stratNoWeek')+' '+nutT('food.stratLogIt')+' '+measureRuleText())+'</p></div>';
 
   const flat=days.every(function(x){return x.t.kind==='flat'});
   const mx=Math.max(g.kcal,Math.max.apply(null,days.map(function(x){return x.kcal})))*1.06||1;
@@ -113,29 +112,18 @@ function stratProgram(){
   h+='<p class="tiny dim" style="margin:10px 0 0">'+esc(flat?nutT('food.pgFlat')
       : Math.abs(dWk)<10?nutT('food.pgCycle')
       : nutT(dl?'food.pgCycleDeload':'food.pgCycleFloor',{n:fmtNum(Math.abs(dWk)),sign:dWk>0?'+':'−'}))+'</p>';
-  /* Кнопка дії. Поки програми немає, складання з нуля — головне, що тут
-     можна зробити. Щойно вона є, «Нова програма» головною бути перестає:
-     найпомітніша кнопка на екрані, яка пропонує створити те, що вже
-     створено, читається як «нічого не збереглося», і людина починає
-     сумніватися, чи застосунок узагалі щось памʼятає. Тоді головне — аналіз тижня,
-     а складання з нуля стає тим, чим воно є: рідкісною дією, яка стирає
-     поточну програму. */
+  /* What can be done with the programme itself, and nothing the screen already offers above: the week's analysis is
+     the card at the top and the goal is its tile (Ivan, 23 Dec: «нічого зайвого бути не має. Дублікатів також»).
+     With no programme yet, making one is the main thing here. Once there is one, starting over is a rare step that
+     replaces it, so it is the quiet button: a loud «new programme» beside a programme that exists read as
+     «nothing was saved». */
   /* curPhase() never comes back empty — it makes a default one when the goal
      changes — so its existence proves nothing. A phase the person actually
      started carries the day they started it; the auto-made one carries null.
      That is the honest test for "is there a program here". */
   const cph=curPhase(), got=!!(cph&&cph.start);
-  if(!got){
-    h+='<button class="btn block primary" style="margin-top:14px" onclick="wizStart()">Скласти програму</button>'+
-       '<div class="row" style="margin-top:8px">'+
-       '<button class="btn grow" onclick="phaseSheet()">Змінити ціль</button>'+
-       '<button class="btn grow" onclick="weekAnOpen()">'+esc(nutT('wan.title'))+'</button></div>';
-  }else{
-    h+='<button class="btn block primary" style="margin-top:14px" onclick="weekAnOpen()">'+esc(nutT('wan.title'))+'</button>'+
-       '<div class="row" style="margin-top:8px">'+
-       '<button class="btn grow" onclick="phaseSheet()">Змінити ціль</button>'+
-       '<button class="btn grow ghost" onclick="wizRestartAsk()">Почати заново</button></div>';
-  }
+  h+=got?'<button class="btn block ghost" style="margin-top:14px" onclick="wizRestartAsk()">'+esc(nutT('food.pgRestart'))+'</button>'
+    :'<button class="btn block primary" style="margin-top:14px" onclick="wizStart()">'+esc(nutT('food.pgMake'))+'</button>';
   return h+'</div>';
 }
 function planSet(d,v){setPlanDay(d,!!v);save();render()}

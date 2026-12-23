@@ -110,12 +110,13 @@ t('pilot: sources = register rows S01 to S10; every other job 10 items too',()=>
   is(sel('stores','pilot').length,10); is(sel('formulas','pilot').length,10);
   is(jobs.food.keyCount(sel('food','pilot')),10); is(jobs.texts.keyCount(sel('texts','pilot')),10);
 });
-t('full: every movement that names a muscle (608 of the 631 left in CAT once the 8 folds are applied), every strings key once',()=>{
+t('full: every movement that names a muscle (662 of the 685 left in CAT once the 8 folds are applied), every strings key once',()=>{
   /* 616: the 617 of 15 Dec less Battle Ropes, now a block of minutes that names no muscle (audit X, stand-ins);
      608: less the 8 movements domain/exercise-merge.js folds at load (EX_MERGED), each of which names a muscle
      (Cable Pallof Press, both Cable Twists, L Sit, Overhead Cable Curl, Pinwheel Curl, Glute Focused Back
-     Extension, Triceps Dip). The run of 20 Dec asked about them as if they were still separate. */
-  is(sel('catalogue','full').length,608);
+     Extension, Triceps Dip). The run of 20 Dec asked about them as if they were still separate.
+     662: plus the 54 movements added for Garmin's list on 22 Dec (T-GX 2), each naming its muscles. */
+  is(sel('catalogue','full').length,662);
   const ids=new Set(sel('catalogue','full').map(x=>x.id));
   is(Object.keys(jobs.catalogue.loadCatalogue(ROOT).EX_MERGED).filter(id=>ids.has(id)),[],'a folded movement is asked about');
   const g=sel('strings','full'), keys=[].concat(...g.map(x=>x.keys.map(k=>k.key)));
@@ -373,8 +374,9 @@ t('photos: 341 entries, the 6 folded movements reported by script and not sent; 
   ok(P.scriptFindings(c).some(f=>/same photos are on s_barbell_curl/.test(f)),JSON.stringify(P.scriptFindings(c)));
   is(sel('photos','pilot').map(x=>x.id),Object.keys(jobs.catalogue.loadCatalogue(ROOT).EXIMG).slice(0,10));
 });
-t('technique: the pilot is its fixed set; the full run is every movement with a card (631); the dumbbell squat is told its steps are the goblet squat\'s',()=>{
-  is(sel('technique','pilot').map(x=>x.id),T.PILOT_IDS); is(sel('technique','full').length,631);
+/* 685: the 631 cards plus the 54 movements added for Garmin's list on 22 Dec (T-GX 2), each with its keyed card */
+t('technique: the pilot is its fixed set; the full run is every movement with a card (685); the dumbbell squat is told its steps are the goblet squat\'s',()=>{
+  is(sel('technique','pilot').map(x=>x.id),T.PILOT_IDS); is(sel('technique','full').length,685);
   const it=sel('technique','pilot').find(x=>x.id==='s_dumbbell_squat');
   const u=T.buildRequest(it).params.messages[0].content;
   ok(/shared by the family "gsquat"/.test(u)&&/Goblet Squat/.test(u),u.slice(0,600));

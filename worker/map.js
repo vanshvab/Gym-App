@@ -19,7 +19,7 @@ export async function mapFile(env, req, m) {
   if (!env.MAPS) return none();
   const tiles = m[2].toLowerCase() === 'pmtiles', range = tiles ? mapRange(req.headers.get('range')) : null;
   if (tiles && !range) return new Response('', { status: 416 });        // a whole map file is never sent
-  const o = await env.MAPS.get(m[1], range ? { range } : undefined).catch(() => null);
+  let o; try { o = await env.MAPS.get(m[1], range ? { range } : undefined) } catch (e) { return new Response('', { status: 503, headers: { 'cache-control': 'no-store' } }) }   // the store failed: the phone uses its kept copy
   if (!o || !o.body) return none();
   const h = { 'content-type': tiles ? 'application/octet-stream' : 'application/json; charset=utf-8', etag: o.httpEtag,
     'cache-control': 'public, max-age=' + (tiles ? 2592000 : 3600) };

@@ -91,7 +91,7 @@ const reply=(W,u)=>{const k=crypto.randomBytes(32).toString('hex');W.DB.db.prepa
     });
     await t('the account deleted: its tracks go from this phone, the workouts stay, and the next person who signs in sees none',async()=>{
       await open(); ok((await txt('.ex-big b'))!=='0%','nothing to lose'); ok((await kept()).some(k=>k.indexOf('exp/@'+anna.id)===0),'nothing worked out');
-      await ev(()=>eraseAsk()); await p.click('#er_ask'); await p.waitForSelector('#er_code'); await p.fill('#er_code',/\b(\d{6})\b/.exec(BOX[BOX.length-1].subject)[1]); await p.click('[onclick^="eraseConfirm"]');
+      await ev(()=>eraseAsk()); await p.click('.er-ways .k-btn:not(.primary)'); await p.waitForSelector('#er_phrase'); await p.locator('#er_phrase').pressSequentially(await ev(()=>t("account.phrase"))); await p.click('#er_ask'); await p.waitForSelector('#er_code'); await p.fill('#er_code',/\b(\d{6})\b/.exec(BOX[BOX.length-1].subject)[1]); await p.click('[onclick^="eraseConfirm"]');
       await p.waitForFunction(()=>!signedIn()); await p.waitForTimeout(400); is(W.DB.db.prepare('SELECT COUNT(*) AS c FROM users WHERE id=?').get(anna.id).c,0);
       is((await kept()).filter(k=>/^trk\//.test(k)||k.indexOf(anna.id+'/')>0),[]); is(await ev(()=>mapKv('trk-own')),'*','the id of a deleted account is kept'); is(await ev(()=>acts().length),1,'the workout'); await open(); await gone();
       await ev(()=>trackPut({id:'after',k:'run',at:'2026-01-01',p:[1,1,1,1]})); is(await ev(()=>trackIds()),['after'],'with nobody signed in'); await land(carl); is(await ev(()=>trackIds()),[]); await open(); is(await txt('.ex-big b'),'0%'); is((await kept()).filter(k=>/^trk\//.test(k)),[]);

@@ -39,7 +39,7 @@ const mapKeys=()=>mapTx('kv','readonly',s=>s.getAllKeys()).catch(()=>[]);
 const MAP_MEM={};
 function mapJson(name){
   if(!MAP_MEM[name])MAP_MEM[name]=fetch(MAP_BASE+name).then(function(r){
-    if(r.status===404)return null;
+    if(r.status===404){MAP_MEM[name]=null;return null}      // not there yet: asked again the next time
     if(!r.ok)throw new Error('map '+r.status);
     return r.json();
   }).then(function(d){if(d)mapKvPut('f/'+name,d).catch(()=>{});return d},
@@ -116,6 +116,7 @@ function mapTilesOf(pts){
    record is not written, and the tiles that came are only a warmer cache. */
 async function mapSave(row,pts,step){
   await loadScript(MAP_PMJS,'pmtiles');
+  if(!await mapIndex())throw new Error('no map');            // else a route would be called saved with no map in it
   const keys=mapTilesOf(pts); let i=0,n=0,bytes=0;
   const one=async function(){
     while(i<keys.length){

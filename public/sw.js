@@ -178,7 +178,7 @@ const SHELL = [
 /* Loaded by code rather than by a <script> tag, so not in index.html's
    list: the barcode reader's worker and its engine. Scanning a barcode needs
    no network (the lookup asks this phone first), so they are kept offline. */
-const LAZY = ['./js/scan-worker.js', './js/vendor/zxing-wasm-3.1.8/zxing-reader.js', './js/vendor/zxing-wasm-3.1.8/zxing_reader.wasm'];
+const LAZY = ['./js/vendor/qrcode-generator-2.0.4.js', './js/scan-worker.js', './js/vendor/zxing-wasm-3.1.8/zxing-reader.js', './js/vendor/zxing-wasm-3.1.8/zxing_reader.wasm'];
 const STATIC = SHELL.filter(u => !u.startsWith('./js/')).concat(LAZY);
 const scriptsOf = html => (String(html).match(/<script src="[^"]+"/g) || [])
   .map(m => /"([^"]+)"/.exec(m)[1]).filter(u => !/^(?:[a-z]+:)?\/\//i.test(u)).map(u => './' + u.replace(/^\.?\//, ''));
@@ -281,9 +281,9 @@ self.addEventListener('fetch', e => {
   /* Equipment icons, the sports' and the gyms' pictures and the body figures never change
      under the same name: cache first, so a list of thirty thumbnails costs
      nothing after the first look. */
-  if (url.pathname.startsWith('/img/eq/') || url.pathname.startsWith('/img/sport/') || url.pathname.startsWith('/img/sport-big/') || url.pathname.startsWith('/img/ava-big/') || url.pathname.startsWith('/img/body/') || url.pathname.startsWith('/img/gyms/') || url.pathname.startsWith('/img/places/') || url.pathname.startsWith('/img/ava/') || url.pathname.startsWith('/img/more/')) {
+  if (url.pathname.startsWith('/img/eq/') || url.pathname.startsWith('/img/bring/') || url.pathname.startsWith('/img/recipes/') || url.pathname.startsWith('/img/sport/') || url.pathname.startsWith('/img/sport-big/') || url.pathname.startsWith('/img/ava-big/') || url.pathname.startsWith('/img/body/') || url.pathname.startsWith('/img/gyms/') || url.pathname.startsWith('/img/places/') || url.pathname.startsWith('/img/ava/') || url.pathname.startsWith('/img/more/') || url.pathname.startsWith('/img/import/') || url.pathname.startsWith('/img/pro/')) {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
-      if (res.ok) { const copy = res.clone(); caches.open(url.pathname.startsWith('/img/body/') ? PICS : CACHE).then(store => store.put(req, copy)).catch(() => {}); }
+      if (res.ok) { const copy = res.clone(); caches.open(/^\/img\/(body|bring)\//.test(url.pathname) ? PICS : CACHE).then(store => store.put(req, copy)).catch(() => {}); }
       return res;
     })));
     return;
@@ -332,7 +332,13 @@ self.addEventListener('fetch', e => {
               status: res.status, statusText: res.statusText, headers: res.headers
             }))
           : Promise.resolve(res);
+        /* An error page is not the app: it is never kept, and a page load the
+           server failed (5xx) opens the copy on this phone, as with no signal —
+           the app, with everything written in it, stays usable while the site is down. */
+        const kept = () => caches.match(req).then(hit => hit || caches.match('./index.html'));
+        if (req.mode === 'navigate' && res.status >= 500) return kept().then(hit => hit || res);
         return clean.then(r => {
+          if (!r.ok) return r;
           const copy = r.clone();
           caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
           return r;

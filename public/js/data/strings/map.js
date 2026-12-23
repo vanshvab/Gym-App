@@ -6,6 +6,7 @@ strings('map',{
   finish:  ['Finish','Фініш'],
   wait:    ['Opening the map','Відкриваю карту'],
   noNet:   ['No connection. Save a route and its map opens without one.','Немає звʼязку. Збережи маршрут, і його карта відкриється без нього.'],
+  none:    ['The map is not here yet. Look in a little later.','Карти тут поки немає. Зазирни трохи пізніше.'],
   noGl:    ['This browser cannot draw the map. The line of the route is here.','Цей браузер не може намалювати карту. Лінія маршруту — тут.'],
   byTitle: ['Map data','Дані карти'],
   'byS.osm': ['Roads, paths, water, places and marked routes','Дороги, стежки, вода, місця та марковані маршрути'],

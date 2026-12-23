@@ -45,7 +45,7 @@ const DAY="(function(){const m=ST.mesos.find(x=>x.active);beginDay(m,0,4);return
     is(await a.value("ST.sessions.find(s=>s.id==='"+sid+"').entries.map(en=>workSets(en).length)"),planned,lang+': warm-ups count towards nothing — the working sets are exactly the planned ones');
 
     /* The switch, kept as false. */
-    await a.screen("TAB='me';NAV=[];setSheet()",'.swrow[onclick*="setAutoWarmS"]');
+    await a.screen("TAB='me';NAV=[];setSheet();go('setTrain')",'.swrow[onclick*="setAutoWarmS"]');
     await p.click('.swrow[onclick*="setAutoWarmS"]');await p.waitForTimeout(150);
     await p.reload({waitUntil:'load'});await p.waitForTimeout(700);
     is(await a.value("ST.settings.autoWarm"),false,lang+': switching it off is stored as false and kept after a reload');

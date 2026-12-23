@@ -127,15 +127,18 @@ function rideTrack(out,rec,recs){
 }
 /* ---------- what was picked, as one parcel ----------
    files: [{name, o}] where o is what a reader returned, or null when the file
-   could not be read. no: why files or legs were left out, counted. */
+   could not be read. no: why files or legs were left out, counted; `cut` alone
+   counts files that were taken, but only as far as they go. */
 function rideParcel(files,maxOf,keep){
-  const tracks={}, acts=[], no={unread:0,other:0,skip:0,date:0,short:0};
+  const tracks={}, acts=[], no={unread:0,other:0,skip:0,date:0,short:0,cut:0};
   const rich={fit:0,tcx:1,gpx:2};
   files.slice().sort((a,b)=>(a.o?rich[a.o.fmt]:9)-(b.o?rich[b.o.fmt]:9)).forEach(f=>{
     if(!f.o){no.unread++;return}
     if(f.o.kind!=null&&f.o.kind!==FIT_ACTIVITY){no.other++;return}                    // a course, a planned workout, settings
     if(!f.o.legs.length){no.unread++;return}
+    const had=acts.length;
     f.o.legs.forEach(l=>{const x=rideRecord(f.o,l,maxOf);if(x.rec){acts.push(x.rec);if(keep)rideTrack(tracks,x.rec,l.recs)}else no[x.why]++});
+    if(f.o.cut&&acts.length>had)no.cut++;                                             // stops short: taken up to there, and said so
   });
   acts.sort((x,y)=>(x.date+x.t)<(y.date+y.t)?1:-1);
   const byType={}; acts.forEach(a=>byType[a.type]=(byType[a.type]||0)+1);

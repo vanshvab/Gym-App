@@ -103,6 +103,7 @@ const CASES=[
   {frag:'поки рушій не виміряв',word:'виміряв',why:'subject: рушій'},
   {frag:'план не чіпав',word:'чіпав',why:'subject: план'},
   {frag:'зсув обмеженим кроком',word:'зсув',why:'a noun: a shift. The -ув rule cannot tell a noun from a verb'},
+  {frag:'{n} страв від OVERHUMAN',word:'страв',why:'a noun: dishes, the genitive plural after a number. The -ав rule cannot tell a noun from a verb'},
   {frag:'зсув уперся в стелю',word:'зсув',why:'a noun: a shift'},
   {frag:'план витрат лишився як був',word:'був',why:'subject: план'},
   {frag:'сет із цією вагою показав',word:'показав',why:'subject: сет'},

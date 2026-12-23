@@ -14,6 +14,10 @@ const bucket={asked:[],get(k,o){this.asked.push(k);const f=path.join(DIR,k);if(!
   const {boot}=require('./worker-harness.js'); const W=await boot({});
   const get=(p,h,e)=>{W.env.MAPS=e?undefined:bucket;return W.fetchRaw(new Request('https://x/api/map/'+p,{headers:h||{}}))};
   await t('without a bucket the map is not there, and nothing breaks',async()=>is((await get('index.json',{},W.env)).status,404));
+  await t('an empty bucket: not there; a bucket that fails: "try later", so the phone opens its own copy',async()=>{
+    const ask=async b=>{W.env.MAPS=b;const r=await W.fetchRaw(new Request('https://x/api/map/index.json'));return[r.status,r.headers.get('cache-control')]};
+    is(await ask({get:async()=>null}),[404,'no-store']); is(await ask({get:async()=>{throw new Error('R2 is down')}}),[503,'no-store']);
+  });
   await t('a part of the map file, with the right numbers on it',async()=>{
     const r=await get('besseggen.pmtiles',{range:'bytes=0-6'}); is(r.status,206); is(Buffer.from(await r.arrayBuffer()).toString(),'PMTiles');
     is(r.headers.get('content-range'),'bytes 0-6/'+fs.statSync(path.join(DIR,'besseggen.pmtiles')).size);

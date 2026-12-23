@@ -107,6 +107,7 @@ function planFolderSheet(id){
   const f=planFolderById(id); if(!f)return;
   sheet('<div class="emhead"><h3 style="overflow-wrap:anywhere">'+esc(f.name)+'</h3></div>'+
     '<div class="menu emenu">'+planAddRows(id)+
+      (planGroups(m=>m.name).some(g=>g.folder&&g.folder.id===id&&g.plans.length)?planMenuRow('send',t('progshare.sendFolder'),"progSendSheet('folder','"+id+"')",t('progshare.sendSub')):'')+
       planMenuRow('edit',t('plans.folderEditTitle'),"closeSheet();go('planFolder',{id:'"+id+"'})",t('plans.folderEdit'))+
       (planFolders().length>1?planMenuRow('drag',t('plans.folderOrder'),'planFolderOrderSheet()'):'')+
     '</div>'+

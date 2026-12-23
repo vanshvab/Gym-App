@@ -180,6 +180,42 @@ async function signIn(p,mail,known){
   const young=await c.evaluate(()=>({draft:!!ST.draft,kind:(curPhase()||{}).kind}));
   t('at 17, «Сушка» starts the workout and no deficit: his phase is maintenance',()=>is(young,{draft:true,kind:'maintain'}));
   await C.close();
+  /* Ivan, 23 Dec, of the goal asked twice: «нічого зайвого бути не має. Дублікатів також». "Build me a plan" asks it once,
+     and every answer leads where it led with two questions: the days advised, the program, the phase. The table is the
+     answers of the flow before the change (656ed3cd4), where all 648 combinations of sex, goal, days and place were
+     compared with this one: a barbell takes full body up to 3 days, upper / lower up to 5, push / pull / legs on 6. */
+  const Q=await fresh('uk'), q=Q.page;
+  const W5=await q.evaluate(async()=>{
+    const clean=JSON.stringify(ST), out={}, bar=()=>document.querySelectorAll('.fs-prog i.on').length+'/'+document.querySelectorAll('.fs-prog i').length;
+    const by=(sel,re)=>[...document.querySelectorAll(sel)].find(b=>re.test(b.getAttribute('onclick'))).click(), skip=()=>document.querySelector('.fs-foot button').click();
+    for(const [g,n,pl] of [['muscle',4,'big'],['lose',6,'garage'],['recomp',3,'street'],['strong',5,'small'],['health',0,'home'],['',0,'big']]){
+      ST=JSON.parse(clean);ST.profile.sex='f';onboard().sexAns=true;NAV=[];render();
+      const bars=[], ats=[], see=()=>{bars.push(bar());ats.push(onboard().at)};
+      by('.fs-quiet button',/'goal'/);see();const tiles=document.querySelectorAll('.fs-goal').length;
+      await Promise.all([...document.querySelectorAll('.fs-gi')].map(x=>x.decode()));
+      g?by('.fs-goal',new RegExp("'"+g+"'")):skip();see();const adv=+document.querySelector('.fs-row.adv .fs-num').textContent;
+      n?by('.fs-row',new RegExp(','+n+'\\)')):skip();see();
+      by('.fs-row',new RegExp("'"+pl+"'"));see();by('.lk-foot button',/^obnGo\('tune'\)$/);see();document.querySelector('#fsnext').click();see();
+      if(onboard().at==='food'){by('.fs-goal',/'lose'/);see()}
+      const back=[];for(const a of ats.slice(0,-1).reverse()){document.querySelector('.fs-back').click();back.push(onboard().at===a)}
+      obnGo('foodbody');ST.profile.height=170;ST.profile.bday='1990-01-01';ST.profile.born=1990;addBW(70);save();render();document.querySelector('#fscount').click();
+      const m=ST.mesos.find(x=>x.active);
+      out[g||'skipped']={tiles,adv,ats:ats.join(' '),bars:bars.join(' '),back:back.every(Boolean),tpl:m.tpl,days:m.days.length,phase:(curPhase()||{}).kind,aim:ST.profile.aim};
+    }
+    return out});
+  const five=(adv,tpl,days,phase,aim)=>({tiles:5,adv,ats:'goal days place exact tune foodbody',bars:'1/6 2/6 3/6 4/6 5/6 6/6',back:true,tpl,days,phase,aim});
+  t('the goal was asked twice on the way of «Склади мені план»: five goals once, then the body, the steps counted as they are, "A little more exact" passed, and Back through each',()=>is(
+    {muscle:W5.muscle,lose:W5.lose,recomp:W5.recomp,strong:W5.strong,health:W5.health},
+    {muscle:five(3,'ul4',4,'bulk','muscle'),lose:five(3,'ppl6',6,'cut','lose'),recomp:five(3,'yard3',3,'maintain','recomp'),
+     strong:five(3,'ul4',5,'maintain','strong'),health:five(2,'bw3',2,'maintain','health')}));
+  t('a goal passed there is asked at the food step, and only there',()=>is(W5.skipped,Object.assign(five(2,'fb3',2,'cut','lose'),
+    {ats:'goal days place exact tune food foodbody',bars:'1/6 2/7 3/7 4/7 5/7 6/7 7/7'})));
+  const short=await q.evaluate(()=>{ST.mesos=[];ST.draft=null;ST.profile.aim='';onboard().done=false;onboard().ask='yes';NAV=[];obnGo('welcome');
+    document.querySelector('#fsgo').click();const a=[onboard().at,document.querySelectorAll('.fs-prog i').length];document.querySelector('#fsnext').click();
+    return a.concat(onboard().at,document.querySelectorAll('.fs-goal').length)});
+  t('from the first screen the goal is still asked after how the plan is run, three goals of three steps',()=>is(short,['tune',3,'food',3]));
+  t('no page error on the way of the questions',()=>ok(Q.clean(),Q.errors.join(' ; ')));
+  await Q.close();
   /* Ivan, 22 Dec: «якщо я хочу ходити там 5 днів на тиждень, але займатися full body» — and a week short of minutes */
   const G=await fresh('en'), g=G.page;
   const full=await g.evaluate(()=>[4,5].map(n=>OB_RUN_MINS.map(m=>{const R=obRun('fb3',n,m);return R.split+'|'+[...new Set(R.days.map(d=>tr(dayBare(d.name)).replace(/ [A-E]$/,'')))].join()})).flat());

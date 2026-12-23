@@ -53,8 +53,9 @@ function frShowsAsks(){return signedIn()&&frAsks().length>0&&frAsks().length>=pu
 function frTop(){
   frLoad();
   const admin=typeof adminItem==='function'?adminItem():'', known=!!CREWDATA.friends, in_=signedIn();
-  const bring=in_&&(!known||frOk().length)?uiRow({pic:uiPic('userPlus'),raw:true,label:esc(t('morefr.bring')),sub:esc(t('morefr.bringSub')),onclick:'clInviteSheet()',chev:true}):'';
-  return uiBlocks([admin||bring?uiStack(uiList([admin,bring].filter(Boolean))):'',frCard(in_,known)]);
+  const bring=in_&&(!known||frOk().length)?uiRow({pic:uiPic('userPlus'),raw:true,label:esc(t('morefr.bring')),sub:esc(t('morefr.bringSub')),onclick:'bringOpen()',chev:true}):'';
+  const partner=PARTNER_ON&&in_?partnerItem():'';
+  return uiBlocks([admin||bring||partner?uiStack(uiList([admin,bring,partner].filter(Boolean))):'',proTesterCard(),frCard(in_,known)]);
 }
 /* One card per friend, whoever trained last first (Ivan, 23 Dec, variant 1: «Мені подобається варіант 1»): the face
    leads to the profile, the workout with the mannequin to the post, «Message» to the chat, the heart likes the workout
@@ -109,7 +110,7 @@ function frCard(in_,known){
   if(none){
     h+='<ul class="frpts">'+[['train',t('morefr.get1')],['target',t('morefr.get2')],['comment',t('morefr.get3')]].map(function(p){
       return'<li><span class="fric" aria-hidden="true">'+icon(p[0],18)+'</span>'+esc(p[1])+'</li>'}).join('')+'</ul>';
-    if(in_)h+=uiBtn(t('morefr.bring'),'clInviteSheet()','primary');
+    if(in_)h+=uiBtn(t('morefr.bring'),'bringOpen()','primary');
   }
   return h+'</div>';
 }

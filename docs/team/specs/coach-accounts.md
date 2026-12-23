@@ -329,6 +329,27 @@ with a coach"). The privacy policy gains the same sentence (legal text 3).
 - Swimming and running ship when their plan body has a validator (6.5). Until then the choice can be made, and offers in that
   sport say "not yet available". Bike needs `ST.cal` (`bike.md`, PR 4).
 
+### 1.10 The athlete's gym (Ivan, 23 Dec) — approved
+
+«кожен тренер може бачити що ти маєш в залі і на базі цього формує пропозицію тренування. тож він повинен мати змогу запросити
+заповнення деталів залу в який ходиш»
+
+- **What the coach sees:** each gym the athlete shares: its name and what is there and what is missing, read from the athlete's own
+  record (`domain/gyms.js`). Never its place, its address, a photo or when the athlete is there. Read-only.
+- **Its own grant, `gym`,** one more row on the consent screen (1.3, 3.1), unticked like the rest. A coach who may not see it
+  reads "not shared", which is not the same as "not filled in": the coach is told which of the two it is only after the grant.
+- **Asking.** «Ask to fill in the gym» sends one card into the chat. The athlete taps Fill in and gets the screen that is there
+  already (`gymMiss`), no second form. After Done: «Show <coach> your gym?», Show or Not now. Filling in alone shares nothing.
+  One open request at a time; asking again is possible once the last one is answered or after 7 days. The card stays in the chat.
+- **Building.** In the coach's builder a movement the shared gym cannot do says what is missing, and the swaps the gym can do
+  come first (`gymNeedMiss`). It is a hint, not a block: the coach may still send it. With several gyms the coach picks which one
+  the program is for.
+- **On the athlete's side** K10 stands: the program is checked once more against the gym as it is on that day.
+- A gym changed after the grant is seen changed; the coach gets a line in the activity, not a notification.
+- Only for a coach who leads `gym` (1.9). Whoever has no gym marks the household things on the same screen.
+- Tests: no grant, no gym, also through the offers route; place and photo are never in the answer; the request twice; fill in and
+  answer Not now, the coach still sees nothing; revoked, the next read is 403; a missing machine flagged and its swap doable.
+
 ## 2. Programs
 
 ### 2.1 Create or view

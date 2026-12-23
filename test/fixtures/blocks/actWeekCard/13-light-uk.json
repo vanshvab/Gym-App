@@ -1,8 +1,11 @@
 {
  "html": "<div class=\"sectitle\">Цей тиждень</div>\n<div class=\"card\"><p class=\"muted sm\" style=\"margin:0\">Цього тижня ще нічого</p></div>",
  "geo": {
-  "margin": "28px 0px 12px 0px",
-  "chain": [],
+  "margin": "0px 0px 12px 0px",
+  "chain": [
+   "div.k-blk",
+   "div.k-blocks"
+  ],
   "boxes": [
    "div 0 0 354 33",
    "div 0 45 354 59.5",

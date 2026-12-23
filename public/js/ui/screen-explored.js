@@ -18,7 +18,8 @@ function exploredEntry(){return EXPLORED_ON?uiRow({pic:uiPic('eye'),raw:true,lab
 async function exLoad(want){
   const M=EXP_M={id:want,wait:true};
   try{
-    const ix=await mapIndex(), list=(ix&&ix.explore)||[], one=list.find(x=>x.id===want)||list[0]; if(!one)throw new Error('no place');
+    const ix=await mapIndex(), list=(ix&&ix.explore)||[], one=list.find(x=>x.id===want)||list[0]; if(EXP_M!==M)return;
+    if(!one){M.wait=false;M.err='none';if(rtTop('explored')||rtTop('exploredMap'))renderBg();return}      // no maps on the server yet
     const d=await mapJson('explore/'+one.id+'.json'), P=explorePlace(d), K=(await trackSweep(ST.extGone),await exploredCount(P,d.v));
     if(EXP_M!==M)return;
     Object.assign(M,{id:one.id,list:list,P:P,kind:d.kind,K:K,n:Object.keys(K.ids).filter(x=>K.ids[x]).length,wait:false,sum:{}}); M.sample=M.n>0&&!K.own;
@@ -40,15 +41,16 @@ function exMap(cls,over){
 /* The switch. Off is how everybody starts: Routes never carries the fog, and no track is kept. */
 function exSwitch(v){ST.settings.explore=v==='1';save();render()}
 function exIntro(){
-  return'<div class="k-stack"><h2 class="ex-h">'+esc(t('explored.offH'))+'</h2><p class="muted ex-note">'+esc(t('explored.offT'))+'</p></div>'+uiBtn(t('explored.on'),"exSwitch('1')",'primary')+'<p class="tiny dim ex-note">'+esc(t('explored.offMine'))+'</p>';
+  const hills=EXP_M.kind==='hills';
+  return'<div class="k-stack"><h2 class="ex-h">'+esc(t(hills?'explored.offHHills':'explored.offH'))+'</h2><p class="muted ex-note">'+esc(t(hills?'explored.offTHills':'explored.offT'))+'</p></div>'+uiBtn(t('explored.on'),"exSwitch('1')",'primary')+'<p class="tiny dim ex-note">'+esc(t('explored.offMine'))+'</p>';
 }
 /* A place's name in the reader's language, when the open data has it. */
 const exNameOf=x=>x?x[LANGUAGE()]||x.n:'', exPlaceName=()=>exNameOf(EXP_M.list.find(x=>x.id===EXP_M.id));
 function viewExplored(){
   const want=viewOf('explored.place','');
   if(!EXP_M||(want&&EXP_M.id!==want&&!EXP_M.wait&&!EXP_M.err))exLoad(want);
-  const M=EXP_M, page=b=>'<div class="rt ex'+(exLook()===4?' ex-paper':mapDark()?' ex-in':'')+'">'+uiScreen({title:t('explored.title'),compact:true,body:b})+'</div>';
-  if(M.err)return page('<p class="muted">'+esc(t('explored.noNet'))+'</p>'+uiBtn(t('explored.again'),'EXP_M=null;render()',''));
+  const M=EXP_M, page=b=>'<div class="rt ex'+(exLook()===4?' ex-paper':mapDark()?' ex-in':'')+(M.wait||M.err||exploring()?'':' ex-off')+'">'+uiScreen({title:t('explored.title'),compact:true,body:b})+'</div>';
+  if(M.err)return page('<p class="muted">'+esc(t(M.err==='none'?'explored.notYet':'explored.noNet'))+'</p>'+uiBtn(t('explored.again'),'EXP_M=null;render()',''));
   if(M.wait)return page(uiWait(t('explored.wait')));
   const S=exSee(), s=exSport(), have=EXPLORED.filter(k=>Object.keys(M.K.ids).some(x=>M.K.ids[x]===k)), city=M.kind==='city';
   const rows=city?S.units.slice().sort((a,b)=>b.share-a.share):[];
@@ -61,7 +63,7 @@ function viewExplored(){
     (S.tops.length?exBar(t('explored.tops'),S.topsN/S.tops.length,t('explored.topsN',{n:fmtNum(S.topsN),all:fmtNum(S.tops.length)}),true):'')+
     (rows.length&&(exploring()||M.n)?'<div class="k-stack"><h3 class="endname">'+esc(t('explored.parts'))+'</h3>'+rows.map(u=>exBar(u.n,u.share,exPct(u.share))).join('')+'</div>':'')+
     (Object.keys(M.K.ids).length?uiList([uiRow({pic:uiPic('trash'),raw:true,label:esc(t('explored.drop')),sub:esc(t('explored.dropS',{n:Object.keys(M.K.ids).length})),onclick:'exDrop()'})]):'')+
-    (exploring()?'<div class="ex-sw">'+switchRow(t('explored.sw'),true,'exSwitch',{sub:t('explored.swS')})+'</div>':''));
+    (exploring()?'<div class="ex-sw">'+switchRow(t(city?'explored.sw':'explored.swHills'),true,'exSwitch',{sub:t('explored.swS')})+'</div>':''));
 }
 function exBar(name,share,val,own){
   return'<div class="ex-row"><span'+(own?'':' translate="no"')+'>'+esc(name)+'</span><b>'+esc(val)+'</b><i aria-hidden="true"><u style="width:'+Math.min(100,share*100).toFixed(1)+'%"></u></i></div>';

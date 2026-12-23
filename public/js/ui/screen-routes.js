@@ -39,6 +39,7 @@ async function rtLoad(){
   const seq=++RT_SEQ, at=RT_AT; RT_ERR=false; RT_ROWS=null;
   try{
     let rows;
+    if(!await mapIndex()){if(seq===RT_SEQ){RT_ERR='none';rtTop('routes')&&renderBg()}return}      // no maps on the server yet
     if(at)rows=await mapRoutes(at);
     else{
       const names=await mapNames(), want={};
@@ -82,7 +83,7 @@ function viewRoutes(){
   const over='<button type="button" class="ohm-btn ohm-tr" aria-label="'+uiAttr(t('trails.near'))+'" onclick="rtNear(this)">'+icon('locate',20)+'</button>';
   const head=RT_AT?(RT_AT.me?t('trails.roundMe'):t('trails.round',{place:RT_AT.n})):t('trails.best');
   let body='';
-  if(RT_ERR)body='<p class="muted">'+esc(t('trails.noNet'))+'</p>'+uiBtn(t('trails.again'),'rtAgain()','');
+  if(RT_ERR)body='<p class="muted">'+esc(t(RT_ERR==='none'?'trails.notYet':'trails.noNet'))+'</p>'+uiBtn(t('trails.again'),'rtAgain()','');
   else if(!RT_ROWS)body=uiWait(t('trails.wait'));
   else if(!list.length)body='<p class="muted">'+esc(t(filtered?'trails.none':'trails.noneAt'))+'</p>'+(filtered?uiBtn(t('trails.clear'),'rtClear()',''):'');
   else body=uiList(show.map(x=>rtRow(x.o,x.d)))+(list.length>show.length?uiBtn(t('trails.more'),'RT_N+=RT_PAGE;render()',''):'');
@@ -129,7 +130,7 @@ searchDef('trail',{
     const hit=routeSame((mapNames.r||[]).filter(o=>o.key.indexOf(s)>=0).sort((a,b)=>w(b)-w(a))).slice(0,20), town=LOC_CITIES?locFind(LOC_CITIES,q,'',3):[];
     const places=town.map(c=>uiRow({pic:uiPic('pin'),raw:true,label:'<span translate="no">'+esc(locRowName(c))+'</span>',sub:esc(locCountryName(c[4])),onclick:'rtTown('+(+c[0])+')',chev:true}));
     const rows=hit.map(o=>uiRow({raw:true,cls:'rt-row',pic:sportPic(rtSport(o.k)),label:'<span translate="no">'+esc(rtTitle(o))+'</span>',sub:esc(rtLine(o)),onclick:"rtShow('"+rtId(o.id)+"','"+rtId(o.c)+"')",chev:true}));
-    if(!rows.length&&!places.length)return'<p class="muted">'+esc(t(RT_ERR?'trails.noNet':'trails.noFind'))+'</p>';
+    if(!rows.length&&!places.length)return'<p class="muted">'+esc(t(RT_ERR&&RT_ERR!=='none'?'trails.noNet':'trails.noFind'))+'</p>';
     const R=rows.length?uiList(rows,t('trails.routes')):'', L=places.length?uiList(places,t('trails.places')):'';
     return town.length&&[town[0][1],locRowName(town[0])].some(n=>searchFold(n)===s)?uiStack(L,R):uiStack(R,L);      // the name of a town: the town first
   }

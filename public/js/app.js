@@ -23,7 +23,8 @@ function viewFor(cur,ob){
      it with. ui/crew-look.js. */
   if(typeof invShown==='function'&&invShown()&&!gated())return viewInvite();
   /* Under 16 the app is this one screen (domain/age-policy.js, ui/screen-age.js). */
-  if(typeof ageBlocked==='function'&&ageBlocked())return viewAgeUnder();
+  /* …except deleting the account, which that screen offers: its pages must open (ui/screen-erase.js). */
+  if(typeof ageBlocked==='function'&&ageBlocked()&&!(cur&&(cur.screen==='eraseStart'||cur.screen==='erase')))return viewAgeUnder();
   /* No session on this phone: the sign-in screen, before the first run and every other screen (Ivan, 22 Dec). */
   if(gated())return viewSignin();
   if(cur){
@@ -36,6 +37,7 @@ function viewFor(cur,ob){
     if(cur.screen==='portion')return viewPortion();
     if(cur.screen==='foodedit')return viewFoodEdit(cur.params);
     if(cur.screen==='recipe')return viewRecipe();
+    if(cur.screen==='rcp')return viewRcp(cur.params);   // a recipe of the catalogue (ui/screen-recipes.js)
     if(cur.screen==='mealedit')return viewMealEdit();
     if(cur.screen==='water')return viewWater();
     if(cur.screen==='weekAn')return viewWeekAn(cur.params);   // the week's analysis, on Strategy (ui/screen-week-an.js)
@@ -48,8 +50,9 @@ function viewFor(cur,ob){
     if(cur.screen==='plans')return viewPlans();
     if(cur.screen==='planFolder')return viewPlanFolder(cur.params);
     if(cur.screen==='planPick')return viewPlanPick(cur.params);
+    if(cur.screen==='shared')return viewShared(cur.params);
     if(cur.screen==='planLook')return viewPlanLook(cur.params);
-    if(cur.screen==='strategy')return viewStrategy();
+    if(cur.screen==='strategy')return viewFoodTab('strategy');
     if(cur.screen==='foodAn')return viewFoodAn(cur.params);   // a tile of Food › Analytics opened (ui/screen-food-an.js)
     if(cur.screen==='suppOwn')return viewSuppOwn(cur.params);
     if(cur.screen==='progImport')return viewProgImport();
@@ -67,17 +70,26 @@ function viewFor(cur,ob){
     if(cur.screen==='recapPhotos')return viewRecapPhotos(cur.params);
     if(cur.screen==='recapShare')return viewRecapShare(cur.params);
     if(cur.screen==='mesoDraft')return viewDraft();
+    if(cur.screen==='planAsk')return viewPlanAsk(cur.params);   // "Build me a plan" outside the first run
+    if(cur.screen==='histImport')return lkHist();
     if(cur.screen==='planPrio')return viewPlanPrio(cur.params);   // priority muscles of a plan (ui/plan-prio-screen.js)
     if(cur.screen==='body')return viewBody();
     if(cur.screen==='garmin')return viewGarmin();
+    if(cur.screen==='link')return viewLink(cur.params);
     if(cur.screen==='claude')return viewClaude(cur.params);
+    if(cur.screen==='proorder')return viewProOrder();
+    if(cur.screen==='pro')return viewPro();                    // OVERHUMAN Pro and the person's plan (ui/screen-pro.js)
     if(cur.screen==='day')return viewDay();
+    if(cur.screen==='mealTimes')return viewMealTimes();     // When to eat (ui/screen-meals.js)
+    if(cur.screen==='dayDays')return viewDayDays();         // My day › Days (ui/screen-day.js)
     if(cur.screen==='loc')return viewLoc(cur.params);
     if(cur.screen==='bpCmp')return viewBpCmp();
     if(cur.screen==='bpCam')return viewBpCam(cur.params);
     if(cur.screen==='bpSort')return viewBpSort();
     if(cur.screen==='bfAi')return viewBfAi();
     if(cur.screen==='erase')return viewErase(cur.params);
+    if(cur.screen==='eraseStart')return viewEraseStart();
+    if(cur.screen==='eraseStay')return viewEraseStay();
     /* the owner's admin panel (ui/screen-admin.js); the server answers anyone else 404 */
     if(cur.screen==='admin')return viewAdmin();
     if(cur.screen==='adminPeople')return viewAdminPeople();
@@ -85,6 +97,7 @@ function viewFor(cur,ob){
     if(cur.screen==='adminWhy')return viewAdminWhy(cur.params);
     if(cur.screen==='adminData')return viewAdminData(cur.params);
     if(cur.screen==='adminLog')return viewAdminLog(cur.params);
+    if(cur.screen==='adminPro')return viewAdminPro();
     if(cur.screen==='adminSec')return viewAdminSec(cur.params);
     if(cur.screen==='adminCode')return viewAdminCode();     // a fresh session for the panel, by a code
     if(cur.screen==='chat'&&CHAT)return viewChat();
@@ -92,6 +105,14 @@ function viewFor(cur,ob){
     if(cur.screen==='crew'){if(CHAT){CHAT=null;if(crewTab()==='chats')crewQuiet('chats')}}
     if(cur.screen==='crew')return uiBack()+'<div class="crewhd">'+uiTitle(esc(tr('Друзі')),{right:typeof crewHeadRight==='function'?crewHeadRight():''})+'</div>'+viewCrew();
     if(cur.screen==='athletes')return viewAthletes();
+    if(cur.screen==='bring')return viewBring();                // Bring a friend: the link and its QR code (ui/screen-bring.js)
+    /* the partner programme, off until PARTNER_ON (ui/screen-partner.js) */
+    if(cur.screen==='partner'&&PARTNER_ON)return viewPartner();
+    if(cur.screen==='partnerTip'&&PARTNER_ON)return viewPartnerTip(cur.params);
+    if(cur.screen==='ambassador'&&PARTNER_ON)return viewAmbassador();
+    if(cur.screen==='partnerHome'&&PARTNER_ON)return viewPartnerHome();
+    if(cur.screen==='partnerMats'&&PARTNER_ON)return viewPartnerMats();
+    if(cur.screen==='partnerMat'&&PARTNER_ON)return viewPartnerMat(cur.params);
     if(cur.screen==='compete')return viewCompete();            // friend competitions (ui/screen-compete.js)
     if(cur.screen==='vs')return viewVs(cur.params);            // the 1-on-1 Compare (ui/screen-compete.js)
     if(cur.screen==='cpShare')return viewCpShare();            // Share your week, the card editor (ui/screen-compete.js)
@@ -142,6 +163,13 @@ function viewFor(cur,ob){
     if(cur.screen==='access')return viewAccess();
     if(cur.screen==='accAi')return viewAccAi();
     if(cur.screen==='accDet')return viewAccDet(cur.params);
+    if(cur.screen==='setTrain')return viewSetTrain();
+    if(cur.screen==='setEff')return viewSetEff();
+    if(cur.screen==='setRest')return viewSetRest();
+    if(cur.screen==='setFood')return viewSetFood();
+    if(cur.screen==='setFoodMode')return viewSetFoodMode();
+    if(cur.screen==='setHealth')return viewSetHealth();
+    if(cur.screen==='setQuiet')return viewSetQuiet();
     if(cur.screen==='connect')return viewConnect();
     if(cur.screen==='dataio')return viewDataIo();
     /* my gyms (ui/screen-gyms.js) */
@@ -177,6 +205,7 @@ let NAVDEPTH=0, BGOWED=false, BGT=0, BGNOW=false, DRAWDAY='';
 function render(){
   BGOWED=false;          // any redraw pays one owed from the background (renderBg, below)
   DRAWDAY=today();       // the day this drawing is of: a resume on another day redraws (below)
+  applyTheme();          // the theme may have arrived with the account's state (data/sync.js draws, never paints)
   /* A row left hanging open would survive a redraw with no way to close it:
      the element it was is gone. See ui/swipe-row.js. */
   if(typeof swrClose==='function')swrClose();
@@ -299,6 +328,7 @@ function render(){
   /* The food tab's strip of days opens on the open day, not on five weeks ago. */
   if(keepX.daystrip==null&&typeof stripCenter==='function')stripCenter(false);
   try{segSettle()}catch(e){}         // the segmented switches: live item in view, the pill's slide (ui/kit.js)
+  try{lkMinIn()}catch(e){}           // the minutes strip opens on the chosen one (ui/screen-plan-look.js)
   try{fSelMount()}catch(e){}
   try{afterRenderEx()}catch(e){}
   try{smoAfterRender(now)}catch(e){}  // a past session and a stopped timer keep what is typed (ui/sport-modes.js)
@@ -423,10 +453,18 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
   clearTimeout(BGT);
   BGT=setTimeout(function(){if(BGOWED&&!renderBgTyping())renderBg()},400);
 });
+let THEMENOW=null;
+const THEME_BAR={dark:'#090909',light:'#F2F2F4'};
 function applyTheme(){
-  const t=ST.settings.theme;
-  if(t)document.documentElement.setAttribute('data-theme',t);
-  else document.documentElement.removeAttribute('data-theme');
+  const t=ST.settings.theme||'', h=document.documentElement;
+  if(t===THEMENOW)return;      // every redraw asks (render): only a change is written
+  THEMENOW=t;
+  if(t)h.setAttribute('data-theme',t);else h.removeAttribute('data-theme');
+  /* The browser's own bar around the page follows the theme chosen here, not only the phone's. */
+  document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){
+    const own=/light/.test(m.media)?'light':'dark', c=THEME_BAR[t||own];
+    if(m.content!==c)m.content=c;
+  });
 }
 window.addEventListener('beforeunload',()=>{camClose();if(SCAN)stopScan()});
 

@@ -27,6 +27,7 @@ strings('trails',{
   noneAt:  ['No signed routes within 40 km of here.','У межах 40 км немає позначених маршрутів.'],
   clear:   ['Show all','Показати всі'],
   noNet:   ['No connection. Your saved routes still open.','Немає звʼязку. Збережені маршрути все одно відкриються.'],
+  notYet:  ['The routes are not here yet. Look in a little later.','Маршрутів тут поки немає. Зазирни трохи пізніше.'],
   again:   ['Try again','Спробувати ще'],
   more:    ['Show more','Показати ще'],
   km:      ['{n} km','{n} км'],
