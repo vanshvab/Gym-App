@@ -186,6 +186,7 @@ import      public/js/ui/screen-progimport.js
 import      public/js/ui/garmin-*.js
 import      public/js/scan-worker.js
 import      worker/garmin.js
+import      worker/links.js
 import      worker/import-ai.js
 
 nutrition   public/js/domain/nutrition.js
