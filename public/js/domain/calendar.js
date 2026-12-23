@@ -169,6 +169,11 @@ function calLink(date){
     return{by:by,loose:facts.filter(f=>!used[key(f)]&&!asked[key(f)])};
   });
 }
+/* The entry of the calendar a workout is the doing of, or null. One linked by hand may stand on another day. */
+function calOfAct(a){
+  const d=calIdx().hand['act:'+a.id]||a.date, by=calLink(d).by, id=Object.keys(by).find(k=>by[k].fact&&by[k].fact.k==='act'&&by[k].fact.id===a.id);
+  return id?calGet(id):null;
+}
 /* 'skipped' | 'ask' | 'done' | 'partial' | 'more' | 'planned' | 'today' | 'missed' */
 function calStatus(x){
   if(x.skip)return'skipped';

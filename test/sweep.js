@@ -139,6 +139,9 @@ const SHEETS=[
   ['calendar: pause',        CAL_SEED+'calPauseSheet', "3,'shift'"],
   ['calendar: another day',  CAL_SEED+'calDays', "'c2'"],
   ['zones: what a threshold is', 'thrInfo'],
+  ['curve: what the power curve is', 'curveInfo'],
+  ['workout: what weighted power is', 'actNpInfo'],
+  ['workout: what SWOLF is', 'actSwInfo'],
   ['form: how to read',      'formInfo', "'bike'"],
   ['calendar: why likely',   'ST.cal={};calEstInfo'],
   /* the order of the basic foods' groups (ui/basic-foods.js), one moved, so the way back to the usual order is there */
@@ -267,6 +270,7 @@ const UK_ALLOWED=new Set([
   'CSV','PDF','QR-','zip','https','com',
   'Marta','marta','lifts',  // the name and handle of the seeded session (test/probe.js), on every screen that names the account
   'HRV','Body','Battery',
+  'SWOLF',                  // seconds and strokes of a pool length: the same abbreviation in every language, explained behind its (i)
   /* watches and platforms named on Connections, the watch file formats, and API (Sport modes, Ivan 21 Dec) */
   'Android','Whoop','Polar','Coros','Oura','FIT','GPX','TCX','API',
   'MEV','MAV','MRV','RIR','RPE','RP','DL','e1RM','kcal','kg','lb',
@@ -346,6 +350,11 @@ const ND_SCREENS=[
   ['nd-form-home',     nd(CAL_SEED+"ST.cal.c5.date=today();"+ndMode('sport.scope','bike')+"NAV=[];TAB='train'")],
   /* thresholds and zones (ui/screen-zones.js): a value with a history and a proposal, typing it in, the tests */
   ['nd-zones',         nd("ST.thr={p:{id:'p',kind:'power',sport:'bike',v:250,from:'2020-01-01',at:1,src:'typed',off:false}};ST.thr.o={id:'o',kind:'power',sport:'bike',v:230,from:'2024-01-01',at:2,src:'test',off:false};ST.activities.push({id:'fmxp',type:'bike',date:addDays(today(),-2),dur:42,pw:290,np:292,hr:160,dist:22,source:'garmin'});NAV=[{screen:'zones',params:{sc:'bike'}}]")],
+  /* one workout (ui/screen-act.js): a ride with everything a file and a watch give, a swim, one no longer there */
+  ['nd-act',           nd(CAL_SEED+"ST.activities=ST.activities.filter(a=>a.id!=='acx').concat({id:'acx',type:'bike',date:today(),t:'06:20',dur:70,pw:191,np:211,hr:144,hrMax:171,cad:89,dist:36.6,elev:256,kcal:700,load:120,source:'garmin',dev:'Edge 540',zones:[600,1500,1200,600,100],best:{5:700,60:420,300:300,1200:250},laps:[{s:900,pw:149,hr:122},{s:1200,pw:244,hr:161},{s:600,pw:127,hr:128},{s:1500,pw:131,hr:122}],note:'Wet road'});NAV=[{screen:'act',params:{id:'acx'}}]")],
+  ['nd-act-swim',      nd("ST.activities=ST.activities.filter(a=>a.id!=='acs').concat({id:'acs',type:'swim',date:addDays(today(),-1),dur:58.1,hr:103,hrMax:133,dist:1.7,kcal:138,swolf:44,pool:25,source:'garmin'});NAV=[{screen:'act',params:{id:'acs'}}]")],
+  ['nd-curve',         nd("ST.activities=ST.activities.filter(a=>!/^cv/.test(a.id)).concat([['cv1',-200,934,466,310,262],['cv2',-20,890,452,321,274]].map(x=>({id:x[0],type:'bike',date:addDays(today(),x[1]),dur:70,pw:200,dist:35,source:'garmin',best:{5:x[2],60:x[3],300:x[4],1200:x[5],3600:236}})));NAV=[{screen:'curve',params:{}}]")],
+  ['nd-curve-empty',   nd("ST.activities=ST.activities.filter(a=>!/^(cv|ac[xs]$)/.test(a.id));NAV=[{screen:'curve',params:{}}]")],
   ['nd-zones-swim',    nd("NAV=[{screen:'zones',params:{sc:'swim'}}]")],
   ['nd-thr-edit',      nd("NAV=[{screen:'zones',params:{sc:'bike'}},{screen:'thrEdit',params:{kind:'power',sc:'bike'}}]")],
   ['nd-thr-pace',      nd("NAV=[{screen:'zones',params:{sc:'run'}},{screen:'thrEdit',params:{kind:'pace',sc:'run'}}]")],

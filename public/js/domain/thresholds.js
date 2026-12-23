@@ -91,9 +91,9 @@ function hrMaxSeen(date){
   /* The history sorted once per state (stMemo), then the first three inside the
      24 months: it was filtered and sorted whole for every date asked. The sort
      is stable, so equal maxima keep their order, as before. */
-  const all=stMemo('hrMaxSorted',[],function(){return thrActs().filter(a=>a&&a.hrMax>0).sort((a,b)=>b.hrMax-a.hrMax)});
-  const l=[];
-  for(let i=0;i<all.length&&l.length<3;i++){const a=all[i];if(a.date<=date&&thrDays(a.date,date)<730)l.push(a)}
+  const all=stMemo('hrMaxSorted',[],function(){return thrActs().filter(a=>a&&a.hrMax>0).sort((a,b)=>b.hrMax-a.hrMax).map(a=>({a:a,day:thrDays('2000-01-01',a.date)}))});
+  const l=[], D=thrDays('2000-01-01',date);
+  for(let i=0;i<all.length&&l.length<3;i++){const k=D-all[i].day;if(k>=0&&k<730)l.push(all[i].a)}
   return l.length>=3?{v:l[2].hrMax,act:l[2].id}:null;
 }
 function ageOn(bday,date){

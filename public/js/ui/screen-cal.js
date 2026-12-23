@@ -64,15 +64,16 @@ function calDayHtml(d,items,all){
   return'<div class="cal-day'+(now?' now':'')+(items.length?'':' rest')+'"'+(now?' aria-current="date"':'')+'><div class="cal-dd"><small>'+esc(calWd(d))+'</small><b>'+(+d.slice(8))+'</b></div>'+
     (items.length?'<div class="cal-its">'+items.map(i=>calItemHtml(i,all)).join('')+'</div>':'<span class="cal-rest">'+esc(t('cal.rest'))+'</span>')+add+'</div>';
 }
+/* Done of planned, with a bar. k: how much of the plan it fills, when that is not a/b. */
+const calMeter=(l,a,b,f,k)=>'<div class="cal-m"><span>'+esc(l)+'</span><b>'+(a==null?'—':esc(f(a)))+(b>0?'<i>'+esc(t('cal.of',{v:f(b)}))+'</i>':'')+'</b>'+
+    (b>0?'<span class="cal-tr" aria-hidden="true"><i style="width:'+Math.min(100,(k==null?a||0:k)/b*100).toFixed(1)+'%"></i></span>':'')+'</div>';
 function calSum(ws,sc){
   const s=calWeekSummary(ws,sc), P=s.plan, D=s.done; if(!P.n&&!D.n)return'';
-  const m=(l,a,b,f,k)=>'<div class="cal-m"><span>'+esc(l)+'</span><b>'+(a==null?'—':esc(f(a)))+(b>0?'<i>'+esc(t('cal.of',{v:f(b)}))+'</i>':'')+'</b>'+
-    (b>0?'<span class="cal-tr" aria-hidden="true"><i style="width:'+Math.min(100,k/b*100).toFixed(1)+'%"></i></span>':'')+'</div>';
   const n=v=>fmtNum(Math.round(v)), end=addDays(ws,6), F=end<today()?loadSeries(end,end,sc==='all'?null:sc)[0]:ws<=today()?loadState(today(),sc==='all'?null:sc):loadForecast(end,sc==='all'?null:sc).rows.pop();
   const c=(v,l)=>'<div><b>'+esc(v)+'</b><small>'+esc(l)+'</small></div>';
   const four=[F&&F.fitness!=null?c(n(F.fitness),t('cal.fitness')):'',F&&F.fatigue!=null?c(n(F.fatigue),t('cal.fatigue')):'',F&&F.form!=null?c(uiSigned(F.form,0)||'0',t('cal.form')):'',
     D.dist>0?c(fmtNum(Math.round(D.dist*10)/10),t('nd.km')):''].filter(Boolean);
-  return'<div class="card cal-sum"><b class="cal-sumt">'+esc(t('cal.week'))+'</b><div class="cal-two">'+m(t('cal.time'),D.min,P.min,calHM,s.kept.min)+m(t('cal.loadT'),s.unread&&!D.load?null:D.load,P.load,n,s.kept.load)+'</div>'+
+  return'<div class="card cal-sum"><b class="cal-sumt">'+esc(t('cal.week'))+'</b><div class="cal-two">'+calMeter(t('cal.time'),D.min,P.min,calHM,s.kept.min)+calMeter(t('cal.loadT'),s.unread&&!D.load?null:D.load,P.load,n,s.kept.load)+'</div>'+
     (four.length?'<div class="cal-four">'+four.join('')+'</div>':'')+(s.unknown?'<p class="tiny muted">'+esc(t('cal.unknown',{n:s.unknown}))+'</p>':'')+(s.unread?'<p class="tiny muted">'+esc(t('cal.unread',{n:s.unread}))+'</p>':'')+'</div>';
 }
 function viewCal(p){

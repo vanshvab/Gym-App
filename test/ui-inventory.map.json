@@ -21961,5 +21961,131 @@
   "screen": "thrInfo",
   "block": "zones: what a threshold is",
   "view": "як є"
+ },
+ "nd-curve-empty|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "curve",
+  "block": "curve",
+  "view": "як є"
+ },
+ "nd-curve|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "curve",
+  "block": "curve",
+  "view": "як є"
+ },
+ "nd-curve|button|What the power curve is": {
+  "tab": "train",
+  "mode": null,
+  "screen": "curve",
+  "block": "curve",
+  "view": "як є"
+ },
+ "nd-curve|tab|# days": {
+  "tab": "train",
+  "mode": null,
+  "screen": "curve",
+  "block": "curve",
+  "view": "як є"
+ },
+ "nd-curve|tab|All time": {
+  "tab": "train",
+  "mode": null,
+  "screen": "curve",
+  "block": "curve",
+  "view": "як є"
+ },
+ "nd-curve|tab|Year": {
+  "tab": "train",
+  "mode": null,
+  "screen": "curve",
+  "block": "curve",
+  "view": "як є"
+ },
+ "sheet:curve: what the power curve is|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "curveInfo",
+  "block": "curve: what the power curve is",
+  "view": "як є"
+ },
+ "nd-act-swim|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "act",
+  "block": "act",
+  "view": "як є"
+ },
+ "nd-act-swim|button|Delete activity": {
+  "tab": "train",
+  "mode": null,
+  "screen": "act",
+  "block": "act",
+  "view": "як є"
+ },
+ "nd-act|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "act",
+  "block": "act",
+  "view": "як є"
+ },
+ "nd-act|button|Delete activity": {
+  "tab": "train",
+  "mode": null,
+  "screen": "act",
+  "block": "act",
+  "view": "як є"
+ },
+ "nd-act|button|Open the plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "act",
+  "block": "act",
+  "view": "як є"
+ },
+ "nd-act|button|Power curve": {
+  "tab": "train",
+  "mode": null,
+  "screen": "act",
+  "block": "act",
+  "view": "як є"
+ },
+ "nd-act|button|What Garmin load is": {
+  "tab": "train",
+  "mode": null,
+  "screen": "act",
+  "block": "act",
+  "view": "як є"
+ },
+ "nd-act|button|What weighted power is": {
+  "tab": "train",
+  "mode": null,
+  "screen": "act",
+  "block": "act",
+  "view": "як є"
+ },
+ "sheet:workout: what weighted power is|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "actNpInfo",
+  "block": "workout: what weighted power is",
+  "view": "як є"
+ },
+ "nd-act-swim|button|What SWOLF is": {
+  "tab": "train",
+  "mode": null,
+  "screen": "act",
+  "block": "act",
+  "view": "як є"
+ },
+ "sheet:workout: what SWOLF is|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "actSwInfo",
+  "block": "workout: what SWOLF is",
+  "view": "як є"
  }
 }
