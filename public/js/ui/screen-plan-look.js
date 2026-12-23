@@ -161,7 +161,7 @@ const lkInfo=k=>k==='myo'?fsInfo(k,planWeeks(RUN)):sheet('<h3>'+esc(t('start.'+k
    write a place's list over the one the person has set. The answers are the draft's own (ST.draftIn), as they were. */
 let LK_LIB=null;
 function lkPlan(){
-  if(!onboardStep()){const c=NAV[NAV.length-1];if(c&&c.screen==='lib')c.params.y=window.scrollY;go('planAsk',{at:'goal'});window.scrollTo(0,0);return}
+  if(!onboardStep()){go('planAsk',{at:'goal'});window.scrollTo(0,0);return}
   LK_LIB=window.scrollY;NAV=[];obnGo('goal');
 }
 function lkPlanSet(k,v){if(draftState()[k]===v)return;const s=draftEdit();s[k]=v;s.res=null;s.at=stampAt();save()}

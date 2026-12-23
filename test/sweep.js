@@ -147,6 +147,9 @@ const SHEETS=[
   ['delete account', 'eraseAsk'],
   ['goals',          'goalsSheet'],
   ['import',         'importSheet'],
+  ['file from Hevy', 'lkSrc', "'hevy'"],
+  ['file from Garmin','lkSrc', "'garmin'"],
+  ['file from another app','lkSrc', "'oth'"],
   ['new food',       'newFoodSheet'],
   /* the food search's Own: own food or own dish (Ivan's variant C, 20 Dec) */
   ['food own',       'foodOwnSheet'],
@@ -275,6 +278,8 @@ const UK_KNOWN={
   langPicker:['Language','English'],
   /* Hevy's own menu, quoted so the person can find the export there. */
   hevyMenu:['Profile','Settings','Export','Data'],
+  /* MacroFactor's own menu, quoted for the same reason (the history screen, 23 Dec). */
+  mfMenu:['More','Management'],
   /* Titles and journals of the papers the phase sheet cites — a citation is
      quoted in its own language. */
   citations:['Bulk','Bulking','Eur','Fast','Gain','Garthe','Helms','How','Like','Med','Nippard','Nuckols','Open',
