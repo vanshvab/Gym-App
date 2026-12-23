@@ -115,7 +115,7 @@ export const NOT_PERSONAL = {
   food_fix_shared:  'a product\'s agreed numbers per 100 g, how many agreed and the day; nothing about who (worker/food-fix.js)',
   food_fix_pending: 'a product\'s numbers waiting for agreement under an HMAC of account and product; no user id. An erased account\'s rows are found by recomputing that HMAC (foodFixForget, below) and go in the same batch',
   admin_daily: 'one line a day of totals for the owner\'s panel: accounts and how many were seen in 7 and 30 days; no user id',
-  research:   'anonymous pooled patterns under a code made on the phone; the server cannot link it to an account (withdrawn from the phone)',
+  research:   'anonymous pooled patterns under a code made on the phone; the server cannot link it to an account (withdrawn from the phone, which also does it when the account is deleted there: ui/screen-erase.js)',
 };
 
 export async function accountTables(env) {
