@@ -1,19 +1,15 @@
 /* OVERHUMAN — the plan screens in the first run's look.
    Import, history, all programs, a program and the plan editor, in the family of ui/screen-onboard-start.js. */
 const lkHead=(back,right)=>'<div class="fs-qh"><button type="button" class="fs-back" aria-label="'+esc(t('crew.back'))+'" onclick="'+back+'">'+icon('back',22)+'</button><span class="lk-r">'+(right||'')+'</span></div>';
-/* The pictures of things: graphite with one violet part, one set with the scenes of "My gyms" (Ivan, 23 Dec: «Стиль іконок
-   як в іншому», «Воно. Всюди тепер так зроби», «І не як глина, якісніше»). An action (add, repeat, undo) stays a line icon. */
-const LK_PIC={clipboardPlus:'clipboard',edit:'notebook',clock:'stopwatch',download:'safe',folder:'folder',target:'target',food:'food',gym:'dumbbell',sliders:'mixer',plus:'bench',lock:'safe'};
-const lkImg=n=>'<img src="img/import/'+n+'.webp" alt="" draggable="false">';
-const lkPic=ic=>'<span class="fs-wic pic" aria-hidden="true">'+lkImg(LK_PIC[ic])+'</span>';
-const lkRow=(ic,label,sub,js)=>'<button type="button" class="fs-row lk-row" onclick="'+js+'">'+(LK_PIC[ic]&&ic!=='plus'?lkPic(ic):'<span class="fs-wic">'+icon(ic,20)+'</span>')+'<span class="fs-wt"><b>'+esc(label)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+icon('fwd',18)+'</button>';
+const lkRow=(ic,label,sub,js)=>'<button type="button" class="fs-row lk-row" onclick="'+js+'"><span class="fs-wic'+({gym:' ic-gym',food:' ic-food'}[ic]||'')+'">'+icon(ic,20)+'</span><span class="fs-wt"><b>'+esc(label)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+icon('fwd',18)+'</button>';
 /* in the first run the page is the whole screen; elsewhere the app's own bars stand around it */
 const lkPage=(cls,h)=>'<div class="'+(onboardStep()?'obn ':'')+'fs lk '+cls+'">'+h+'</div>';
 /* The mannequin stands only where it answers "which muscle": the zone tiles and the exercise rows (Ivan, 23 Dec: it was on
    every changed screen). Elsewhere a block shows what the screen does: files, a week, a day's number. */
 const LK_UP='<svg class="ln" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.25V4M7.25 8.75 12 4l4.75 4.75M4 14.5v2.25A3.25 3.25 0 0 0 7.25 20h9.5A3.25 3.25 0 0 0 20 16.75V14.5"/></svg>';
 const lkPick=js=>'<button type="button" class="k-btn fs-go" onclick="'+js+'">'+LK_UP+'<span>'+esc(t('look.pick'))+'</span></button>';
-const lkFan=()=>'<div class="lk-fan" aria-hidden="true">'+['list','sheet','doc'].map(n=>'<img class="lk-f-'+n+'" src="img/import/'+n+'.webp" alt="" draggable="false">').join('')+'</div>';
+const lkImg=n=>'<img src="img/import/'+n+'.webp" alt="" draggable="false">';
+const lkFan=()=>'<div class="lk-fan" aria-hidden="true">'+['phone','table','doc'].map(n=>'<img class="'+n+'" src="img/import/'+n+'.webp" alt="" draggable="false">').join('')+'</div>';
 const lkChips=L=>'<div class="lk-chips">'+L.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>';
 const lkNo=n=>'<span class="fs-wic lk-no" aria-hidden="true">'+n+'</span>';
 /* legs are looked at from the hips down: a day of legs, or a leg muscle, shows the lower half of the figure */
@@ -84,7 +80,7 @@ const lkFocus=(tile)=>'<div class="lk-foc" id="libfocus" role="group" aria-label
 function lkLib(){
   const n=LIBDAYS, S=PROGRAMS.find(x=>x.spec), srt=(a,b)=>n?((b.per===n)-(a.per===n)):0, L=h=>PROGRAMS.filter(x=>!x.spec&&!!x.home===h).sort(srt), fper=progPer(S), first=!!onboardStep();
   return lkPage('',lkHead('navBack()')+'<h1 class="fs-h1">'+esc(t('look.liT'))+'</h1>'+
-    '<button type="button" class="fs-row adv lk-row" id="libplan" onclick="lkPlan()">'+lkPic('clipboardPlus')+'<span class="fs-wt"><b>'+esc(t('look.meT'))+'</b><small>'+esc(t('look.meS'))+'</small></span>'+icon('fwd',18)+'</button>'+
+    '<button type="button" class="fs-row adv lk-row" id="libplan" onclick="lkPlan()"><span class="fs-wic">'+icon('clipboardPlus',22)+'</span><span class="fs-wt"><b>'+esc(t('look.meT'))+'</b><small>'+esc(t('look.meS'))+'</small></span>'+icon('fwd',18)+'</button>'+
     '<div class="lk-dayl"><span>'+esc(t('look.liDays'))+'</span>'+lkDays(n,'libDays',true)+'</div>'+
     '<h2 class="fs-h2">'+esc(t('look.liFoc'))+'</h2>'+lkFocus(k=>{const f=focusFreq(k,programPlan(S.id,k,fper).days);
       return'<button type="button" onclick="libPick(\''+S.id+'\',\''+k+'\')">'+lkMusFig(FOCUS[k].mus)+'<span class="fs-wt"><b>'+esc(tr(FOCUS[k].n))+'</b><small>'+esc(t('look.foc',{n:f.lo}))+'</small></span></button>'})+
@@ -103,12 +99,12 @@ function lkProgram(P){
     '<section class="lk-hero lk-top"><span class="fs-days"><span class="fs-pm">'+pm(-1)+'<b class="fs-n">'+plan.n+'</b>'+pm(1)+'</span><small>'+esc(fsUnit('start.perWk',plan.n))+'</small></span>'+
       '<div class="lk-cap"><h1 class="fs-t">'+esc(focus?tr(FOCUS[focus].n):lkName(P.id))+'</h1><span class="lk-fq"><small>'+(focus?ff.text:esc(lkFreq(plan)))+'</small>'+lkI(t('look.why'),"lkWhy('"+P.id+"')")+'</span></div>'+fsWeek({per:plan.n})+'</section>'+
     (focus?lkFocus(k=>'<button type="button" aria-pressed="'+(k===PFOCUS)+'" onclick="PFOCUS=\''+k+'\';render()">'+lkMusFig(FOCUS[k].mus)+'<span class="fs-wt"><b>'+esc(tr(FOCUS[k].n))+'</b></span></button>')+progFocusNote(focus,ff):'')+
-    '<div class="lk-tm"><div class="fs-time lk-time" role="group" aria-label="'+esc(t('time.title'))+'">'+[0].concat(TIME_CHOICES).map(m=>'<button type="button" aria-pressed="'+(m===TM)+'"'+(m?' aria-label="'+esc(t('time.min',{n:m}))+'"':'')+' onclick="progMin('+m+')">'+(m||esc(t('time.none')))+'</button>').join('')+'</div>'+
-      lkI(t('look.minT'),"sheet('<h3>'+esc(t('look.minT'))+'</h3>'+lkP(esc(lkMinText())))")+'</div>'+
+    '<section class="lk-tm"><div class="lk-tmh"><h2 class="fs-qt">'+esc(t('look.minH'))+'</h2>'+lkI(t('look.minT'),"sheet('<h3>'+esc(t('look.minT'))+'</h3>'+lkP(esc(lkMinText())))")+'</div>'+
+      '<div class="lk-time" role="group" aria-label="'+esc(t('time.title'))+'">'+[0].concat(TIME_CHOICES).map(m=>'<button type="button" aria-pressed="'+(m===TM)+'" onclick="progMin('+m+')">'+esc(m?t('time.min',{n:m}):t('time.none'))+'</button>').join('')+'</div></section>'+
     rebuildNote(plan)+timeFitNote(fit,TM)+(P.cover?'<p class="fs-gap">'+P.cover+'</p>':'')+
     '<div class="lk-week">'+days.map((d,i)=>{const on=LK_OPEN===i;
       return'<section class="lk-day'+(on?' on':'')+'"><button type="button" class="lk-dh" aria-expanded="'+on+'" onclick="LK_OPEN='+(on?-1:i)+';render()">'+lkNo(i+1)+'<span class="fs-wt"><b>'+esc(tr(dayBare(d.name)))+'</b><small>'+esc(t('start.sets',{n:sets(d)})+' · '+t('time.dayLine',{n:Math.round(fit.minutes[i])}))+'</small></span>'+icon(on?'up':'down',18)+'</button>'+
-        (on?d.slots.map(s=>'<button type="button" class="lk-ex" onclick="go(\'ex\',{id:\''+s.exId+'\'})">'+exPic(exById(s.exId),40,{fig:1})+'<span>'+esc(exTitle(s.exId))+'</span><b>'+s.sets+' × '+s.repLow+'–'+s.repHigh+'</b></button>').join(''):'')+'</section>'}).join('')+'</div>'+
+        (on?d.slots.map(s=>'<button type="button" class="lk-ex" onclick="go(\'ex\',{id:\''+s.exId+'\'})">'+exPic(exById(s.exId),40,{fig:1})+'<span class="fs-wt"><b>'+esc(exTitle(s.exId))+'</b><small>'+esc(t('start.sets',{n:s.sets})+' · '+t('look.repR',{a:s.repLow,n:s.repHigh}))+'</small></span></button>').join(''):'')+'</section>'}).join('')+'</div>'+
     '<div class="lk-vol">'+progVolume(days,focus)+'</div>'+
     '<div class="fs-foot fs-stick lk-foot"><button type="button" class="k-btn fs-go" onclick="startProgram(\''+P.id+'\')">'+esc(t('look.prGo'))+'</button><button type="button" class="k-btn ghost" onclick="editProgram(\''+P.id+'\')">'+esc(t('look.prEd'))+'</button></div>');
 }
@@ -151,7 +147,7 @@ function mbDayAdd(){MB.days.push({name:t('look.addDay')+' '+(MB.days.length+1),s
 function lkRun(){
   const P=RUN, meso=P.run!=='plain', myo=P.myo===true, n=planWeeks(P), first=!!onboardStep(), all=[].concat(...P.days.map(d=>d.slots)), can=all.some(s=>!s.tech&&obMyoSlot(s));
   /* own weeks and RIR belong to the mesocycle: right under its card */
-  const tune=(meso?'<div class="fs-list">'+'<button type="button" class="fs-row lk-row" id="runtune" aria-expanded="'+!!P.tune+'" onclick="RUN.tune=!RUN.tune;runKeep();render()">'+lkPic('sliders')+'<span class="fs-wt"><b>'+esc(t('look.weeks'))+'</b><small id="run_msub">'+esc(lkWeeks())+'</small></span>'+icon(P.tune?'up':'down',18)+'</button></div>'+(P.tune?'<div class="lk-vol">'+runTuneHtml()+'</div>':''):'');
+  const tune=(meso?'<div class="fs-list">'+'<button type="button" class="fs-row lk-row" id="runtune" aria-expanded="'+!!P.tune+'" onclick="RUN.tune=!RUN.tune;runKeep();render()"><span class="fs-wic">'+icon('sliders',20)+'</span><span class="fs-wt"><b>'+esc(t('look.weeks'))+'</b><small id="run_msub">'+esc(lkWeeks())+'</small></span>'+icon(P.tune?'up':'down',18)+'</button></div>'+(P.tune?'<div class="lk-vol">'+runTuneHtml()+'</div>':''):'');
   return lkPage('fs-q fs-tune',lkHead('runBack()')+
     '<section class="lk-hero lk-ed lk-run"><div class="lk-cap"><input type="text" id="run_name" class="fs-t" aria-label="'+esc(t('look.name'))+'" value="'+esc(P.name)+'" placeholder="'+esc(t('look.my'))+'" oninput="RUN.name=this.value" onchange="runKeep()"><small>'+esc(lkSum(P.days))+'</small></div></section>'+
     '<h1 class="fs-h2">'+esc(t('start.how'))+'</h1>'+fsWays({meso,myo,n,flip:'lkFlip',info:'lkInfo',myoOff:!can,tune})+

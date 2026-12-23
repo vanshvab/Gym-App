@@ -76,7 +76,7 @@ function fsHome(){
     '<div class="fs-cards" role="group" aria-label="'+esc(t('start.progs'))+'">'+fsList().map(k=>fsCard(k,k===id)).join('')+
       '<button type="button" class="fs-card all" onclick="go(\'lib\')"><b class="fs-t">'+esc(t('start.all'))+'</b><small>'+esc(t('start.allS'))+'</small></button></div>'+
     '<button type="button" class="k-btn fs-go" id="fsgo" onclick="fsStart()">'+icon('play',20)+'<span>'+esc(t('start.goP',{p:obnT('start.n_'+id)}))+'</span></button>'+
-    '<button type="button" class="fs-empty" id="fsempty" onclick="fsEmpty()">'+lkPic('plus')+'<span class="fs-wt"><b>'+esc(t('start.eT'))+'</b><small>'+esc(t('start.eS'))+'</small></span>'+icon('fwd',18)+'</button>'+
+    '<button type="button" class="fs-empty" id="fsempty" onclick="fsEmpty()"><span class="fs-ei">'+icon('plus',24)+'</span><span class="fs-wt"><b>'+esc(t('start.eT'))+'</b><small>'+esc(t('start.eS'))+'</small></span>'+icon('fwd',18)+'</button>'+
     '<div class="fs-quiet">'+[['clipboardPlus',t('start.plan'),"LK_LIB=null;obnGo('goal')"],['upload',t('start.own'),"go('progImport')"],['fwd',t('start.look'),'obSkipPlan()']].map(x=>'<button type="button" onclick="'+x[2]+'">'+icon(x[0],16)+esc(x[1])+'</button>').join('')+'</div>'+
     '<div class="fs-legal"><span>'+esc(t('start.legal'))+'</span><a href="/terms.html" target="_blank" rel="noopener">'+esc(t('start.terms'))+'</a><a href="/privacy.html" target="_blank" rel="noopener">'+esc(t('start.priv'))+'</a></div>';
 }
@@ -296,7 +296,7 @@ function viewFsDone(id){
   return'<div class="obn fs fs-done"><div class="fs-dfigs" aria-hidden="true">'+fsFig(w,'f',null,'small')+(SEX()?fsFig(w,'b',null,'small'):'')+'</div>'+
     '<h1 class="fs-big">'+esc(t('start.doneTitle'))+'</h1><p class="fs-sub">'+esc(fsWhat(s))+'</p>'+
     '<div class="fs-stats">'+st(W.length,fsUnit('start.sets',W.length))+st(reps,fsUnit('start.st_reps',reps))+(kg?st(kg,t('start.st_kg')):'')+'</div>'+
-    (signedIn()?'':'<section class="fs-keep h-stats">'+lkPic('lock')+'<div><b>'+esc(t('start.keepT'))+'</b><p>'+esc(t('start.keepB'))+'</p></div></section>')+
+    (signedIn()?'':'<section class="fs-keep h-stats"><span class="fs-wic">'+icon('lock',22)+'</span><div><b>'+esc(t('start.keepT'))+'</b><p>'+esc(t('start.keepB'))+'</p></div></section>')+
     '<div class="fs-foot fs-acts">'+(signedIn()?'':'<button type="button" class="k-btn fs-go" id="fskeep" onclick="go(\'fsauth\',{id:\''+s.id+'\'})">'+esc(t('start.keepGo'))+'</button>')+out+'</div></div>';
 }
 /* the sign-in form reached from there; once signed in it is that screen again, with nothing left to ask */
