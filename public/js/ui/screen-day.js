@@ -39,7 +39,7 @@ function viewDay(){
     stRow({label:t('day.trainDays'),value:s.train.days.length?s.train.days.map(dayWdShort).join(' '):t('day.noTrainDays'),onclick:"go('dayDays')",attr:'id="day_wd"'}),
     time('day_tr',t('day.trainAt'),s.train.at,v=>dayTrainAtS(v)),
   ]);
-  return uiScreen({title:t('day.title'),body:stPage([hours,seg,day,meals,train].filter(Boolean))});
+  return uiScreen({title:t('day.title'),body:'<div class="daypg">'+stPage([hours,seg,day,meals,train].filter(Boolean))+'</div>'});
 }
 /* My day › Days: the training days, ticked, the iPhone's "Repeat" list. */
 function viewDayDays(){
