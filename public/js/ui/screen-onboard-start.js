@@ -135,7 +135,7 @@ function fsHist(){NAV=[];obnGo('import')}
 function fsHistBack(){onboard().at='welcome';save();go('progImport')}
 
 /* ---------- "Build me a plan": three questions, then the same card, chosen ---------- */
-const FS_PLACES=[['big','treadmill'],['small','plate'],['garage','barbell'],['home','person'],['street','stretching-2']];
+const FS_PLACES=[['big','gym'],['small','hotelgym'],['garage','rack'],['home','armchair'],['street','street']];   // the scenes of "My gyms" (public/img/places)
 const fsA=()=>{const a=obnA();if(!a.sports||!a.sports.length)a.sports=['strength'];return a};
 const fsAdv=()=>Math.max(OB_RUN_DAYS[0],weekSuggest(Object.assign(fsA(),{level:{strength:'new'}}),7).n.strength||3);
 const fsProgOf=n=>obProgram(Object.assign(fsA(),{place:null,have:null,mins:null}),n).id;
@@ -166,7 +166,7 @@ function fsAsk(at){
     body=fsDayRows(adv,a.n&&a.n.strength,n=>obnT('start.n_'+fsProgOf(n)),n=>"fsAns('days',"+n+')');
   }else{
     title=t('start.qPlace');sub=t('start.qPlaceSub');
-    body='<div class="fs-list">'+FS_PLACES.map(p=>'<button type="button" class="fs-row" aria-pressed="'+(a.place===p[0])+'" onclick="fsAns(\'place\',\''+p[0]+'\')"><span class="fs-wic ic-gym">'+(ICON[p[1]]?icon(p[1],22):exIconUse(p[1]))+'</span><span class="fs-rt"><span>'+esc(obnT('start.p_'+p[0]))+'</span><small>'+esc(STATION_PLACE.find(x=>x[0]===p[0])[LANGUAGE()==='en'?4:2])+'</small></span></button>').join('')+'</div>';
+    body='<div class="fs-list pl">'+FS_PLACES.map(p=>'<button type="button" class="fs-row" aria-pressed="'+(a.place===p[0])+'" onclick="fsAns(\'place\',\''+p[0]+'\')"><img class="fs-pl" src="/img/places/'+p[1]+'-s.webp" width="480" height="480" alt="" decoding="async"><span class="fs-rt"><span>'+esc(obnT('start.p_'+p[0]))+'</span><small>'+esc(STATION_PLACE.find(x=>x[0]===p[0])[LANGUAGE()==='en'?4:2])+'</small></span></button>').join('')+'</div>';
   }
   return'<div class="obn fs fs-q">'+fsBar(at)+'<h1 class="fs-h1">'+esc(title)+'</h1><p class="fs-sub">'+esc(sub)+'</p>'+body+
     '<div class="fs-foot"><button type="button" class="k-btn ghost" onclick="fsAsked(\''+at+'\',true)">'+esc(t('start.skip'))+'</button></div></div>';
