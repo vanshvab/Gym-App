@@ -445,6 +445,17 @@ function viewMesoEdit(p){
   h+='<button class="btn block ghost danger" style="margin-top:10px" onclick="delMeso(\''+m.id+'\')">Видалити план</button>';
   return h;
 }
+/* The slot's note. Words the person first wrote in the gym are kept with the movement (domain/session.js exNoteFor): edited
+   here, they change there too. Counted from what the field opened with, not letter by letter. */
+let PE_NOTE=null;
+function peNoteOpen(di,si){
+  const sl=peM().days[di].slots[si];
+  PE_NOTE={exId:sl.exId,base:exNoteBase(sl.exId),was:sl.note||''};
+}
+function peNote(di,si,v){
+  if(PE_NOTE)exNotePlanTyped(PE_NOTE.exId,PE_NOTE.base,PE_NOTE.was,v.slice(0,300));
+  planSetNote(peM(),di,si,v);
+}
 function peRedraw(){const y=window.scrollY;render();window.scrollTo(0,y)}
 function peSets(di,si,d){
   const m=peM(); if(!m)return; const w=viewWeek(m);
@@ -545,7 +556,7 @@ function peSlot(di,si){
         '<div class="pewheel" id="pe_w_rest" hidden></div>':'')+
     '</div>'+
     '<label class="field" style="margin-top:16px"><span>Нотатка</span><textarea id="pe_note" rows="2" maxlength="300" placeholder="Сидіння 4, хват ширше…" '+
-      'oninput="planSetNote(peM(),'+di+','+si+',this.value)" onblur="peRedraw()">'+esc(sl.note||'')+'</textarea></label>'+
+      'onfocus="peNoteOpen('+di+','+si+')" oninput="peNote('+di+','+si+',this.value)" onblur="peRedraw()">'+esc(sl.note||'')+'</textarea></label>'+
     '<div class="row" style="margin-top:16px;gap:10px">'+
       '<button class="btn grow" onclick="peSwap()">'+icon('repeat',16)+' Замінити вправу</button>'+
       '<button class="btn pedel" aria-label="'+esc(tr('Прибрати з дня'))+'" onclick="peDropSlot()">'+icon('trash',18)+'</button></div>');
