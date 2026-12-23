@@ -155,6 +155,18 @@ t('the parser sees every block it is meant to compare',function(){
   ok(['assets','d1_databases','ai','durable_objects.bindings','triggers'].every(n=>TABLES[n]&&TABLES['env.legacy.'+n]),
      'the parser no longer sees the blocks it is meant to compare: '+Object.keys(TABLES).join(', '));
 });
+/* 23 Dec: two pull requests carried the same [[r2_buckets]] block, git kept both, and the new account's deploy stopped. */
+t('a deployment names each of its bindings once',function(){
+  const names={main:[],legacy:[]};
+  Object.keys(TABLES).forEach(function(n){
+    const at=/^env\.legacy\./.test(n)?names.legacy:names.main;
+    TABLES[n].forEach(function(b){const k=b.binding||(/durable_objects\.bindings$/.test(n)&&b.name);if(k)at.push(k)});
+  });
+  Object.keys(names).forEach(function(d){
+    ok(names[d].length>3,'the parser no longer sees the bindings of '+d);
+    is(names[d].filter((k,i)=>names[d].indexOf(k)!==i),[],d+' names a binding twice:');
+  });
+});
 t('both deployments are the same Worker',function(){
   is((TABLES['env.legacy']||[{}])[0].name,TABLES[''][0].name,'name');
 });
