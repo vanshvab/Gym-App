@@ -7,6 +7,7 @@ function CL(){ if(!ST.cloud)ST.cloud={token:null,user:null,synced:{},email:''}; 
 
 /* How long a request may take before the person is told so. Photos read by
    AI, the AI coach and the whole-state sync are slow by nature. */
+const API_401_OTHER=/^(auth\/|import\/hevy$)/;       // a 401 here is about what was typed, never about the session
 const API_TIMEOUT={normal:30000,slow:90000,slowPaths:/^(ai\/|import\/(vision|suggest)|food\/label|state$)/};
 
 /* One request to the Worker. Every way it can fail ends as an Error with a
@@ -52,13 +53,17 @@ async function api(path,opts){
      JSON did not come from the Worker, so the server was not reached. */
   const r=await jsonRead(res), data=r.data||{};
   if(res.ok&&!r.json)throw fail('unreachable',apiSay('net.unreachable'),res.status);
-  /* The session ended without a sign-out: the state stays, and whose it is is written
+  /* A 401 that is not our server's own word on the session leaves the person signed in: a page that is not JSON is a Wi-Fi
+     portal's, and these paths answer 401 about something else (a mistyped code, a Hevy key Hevy refused).
+     The session ended without a sign-out: the state stays, and whose it is is written
      down first (data/sync.js syncOwner) — the user went with the session, and without
      an owner this state would count as nobody's and join the next account signed into. */
-  if(res.status===401&&CL().token){
+  if(res.status===401&&r.json&&CL().token&&!API_401_OTHER.test(path)){
     const u=CL().user;
     if(CL().owner==null&&u&&u.id!=null){CL().owner=String(u.id);CL().ownerName=u.handle||''}
     CL().token=null;CL().user=null;save();
+    /* The sign-in screen takes over at once, over the same place (ui/screen-signin.js). */
+    if(typeof signinOpen==='function'){signinOpen();renderBg()}
   }
   if(!res.ok){
     const er=data&&data.error, said=typeof er==='string'?er:(er&&typeof er.message==='string'?er.message:'');
@@ -140,8 +145,10 @@ function toPayload(s){
     duration_min:s.durationMin||0,volume_kg:st.vol,sets:st.sets,
     /* id: the feed card draws each movement as the mannequin and names it in the
        reader's language; prs: lifts with a new record, the card's star (liftNewBests,
-       the rule of the session summary). */
-    payload:{stim:st.stim,prs:toPayloadPrs(s),exercises:s.entries.map(e=>toPayloadEx(e,s))}};
+       the rule of the session summary).
+       fig: the man's or the woman's mannequin friends see it drawn on (Ivan, 23 Dec: «якщо там дівчина, повинен бути
+       жіночий силует»); absent while the profile does not say. */
+    payload:{stim:st.stim,prs:toPayloadPrs(s),...(SEX()?{fig:SEX()}:{}),exercises:s.entries.map(e=>toPayloadEx(e,s))}};
 }
 /* One movement as the post shares it (Ivan, 15 Dec: «Екран 1, як у Hevy»): every
    set done — weight, reps, kind (w warm-up, d drop, f failure: the logger's own
@@ -169,8 +176,17 @@ function toPayloadPrs(s){
   (s.entries||[]).forEach(e=>{if(!e||seen[e.exId])return;seen[e.exId]=1;try{if(liftNewBests(e.exId,s).length)n++}catch(x){}});
   return n;
 }
+/* The newest shared workouts go once more when the mannequin friends should see changed, so the change does not
+   wait for the next workout. The server updates the same rows: no new post, no second notice. */
+const FIG_AGAIN=5;
+function cloudFig(){
+  if(!SEX()||CL().figSent===SEX())return;
+  ST.sessions.filter(s=>CL().synced[s.id]).sort((a,b)=>a.date<b.date?1:-1).slice(0,FIG_AGAIN).forEach(s=>{CL().synced[s.id]=0});
+  CL().figSent=SEX();
+}
 async function cloudPush(force){
   if(!signedIn())return;
+  cloudFig();
   const todo=ST.sessions.filter(s=>force||!CL().synced[s.id]).slice(0,40);
   if(!todo.length)return;
   try{

@@ -244,8 +244,8 @@ how often a street was passed is the strength of its line. The clouds are a WebG
   about 0.01 s with a year of tracks. The clouds drift at 15 pictures a
   second without redrawing the map, and stand still with reduce-motion.
 - **Places need tracks, and the app keeps none.** FIT, TCX and GPX import used the positions for nothing or for the distance and
-  dropped them; Garmin's push is stripped of them in the Worker; following a route keeps them in memory. So `EXPLORED_KEEP=false`
-  (`data/map-store.js`): on, an imported file leaves a thinned track (S332) in IndexedDB, about 60 bytes a kilometre.
+  dropped them; Garmin's push is stripped of them in the Worker; following a route keeps them in memory. So with
+  "My map" switched on by the person (`settings.explore`, off for everybody at first; `exploring()` in `data/map-store.js`) an imported file leaves a thinned track (S332) in IndexedDB, about 60 bytes a kilometre.
   Not in the state, so no sync, export, friends or AI. Goes with the workout deleted or the import undone, with "Delete the
   tracks" on the screen, and with "Clear everything". Files imported before have to be picked again.
 - **Whose the tracks are.** Never another person's, so narrower than `syncOwner`, which puts what was made without an account into

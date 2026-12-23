@@ -265,6 +265,7 @@ function stGroup(title,rows,foot,cls){
 }
 function stPage(groups){return'<div class="st-page">'+groups.join('')+'</div>'}
 function sheet(html){
+  if(typeof signinHolds==='function'&&signinHolds())return;   // nothing opens over the sign-in screen (ui/screen-signin.js)
   const c=SHEET&&$('#scrim .sheetc');
   const to=navSheetShown(html,c&&c.parentNode?c.parentNode.scrollTop:null);   // ui/nav.js: the scroll this sheet comes back to
   SHEET=html;
@@ -600,7 +601,8 @@ function renderSheet(){
 function dragToClose(scrim){
   const sh=scrim.querySelector('.sheet'), bar=scrim.querySelector('.grabwrap');
   if(!sh)return;
-  let y0=null,t0=0,dy=0,fromBar=false,scr=sh;
+  let y0=null,x0=0,t0=0,dy=0,fromBar=false,scr=sh,pulling=false;
+  const drop=()=>{y0=null;pulling=false;sh.classList.remove('dragging','pulling')};
 
   const start=(e,viaBar)=>{
     if(e.touches&&e.touches.length>1)return;             // a pinch is not a drag
@@ -611,16 +613,27 @@ function dragToClose(scrim){
     const sc=(e.target&&e.target.closest&&e.target.closest('.sfscroll'))||sh;
     if(!viaBar&&sc.scrollTop>0)return;                   // mid-scroll: let it scroll
     scr=sc;
-    fromBar=viaBar; y0=(e.touches?e.touches[0]:e).clientY; t0=Date.now(); dy=0;
+    const p=e.touches?e.touches[0]:e;
+    fromBar=viaBar; pulling=viaBar; y0=p.clientY; x0=p.clientX; t0=Date.now(); dy=0;
     sh.classList.add('dragging');
   };
   const move=e=>{
     if(y0==null)return;
-    const y=(e.touches?e.touches[0]:e).clientY;
+    const p=e.touches?e.touches[0]:e, y=p.clientY;
+    /* The first few pixels say what the finger is doing. Sideways it is on a slider or a strip and the sheet stays
+       where it is until the finger lifts, however far it drifts down: the soreness slider took the whole sheet with
+       it (Ivan, 23 Dec: «Ці стрибки теж виправити треба»). */
+    if(!pulling){
+      const dx=Math.abs(p.clientX-x0), down=y-y0;
+      if(down>dx&&e.cancelable)e.preventDefault();
+      if(Math.max(dx,Math.abs(down))<6)return;
+      if(dx>=Math.abs(down)){drop();return}
+      pulling=true; if(down>0){y0=y;sh.classList.add('pulling')}
+    }
     dy=y-y0;
     if(dy<=0){                                           // pulled back up past the start
       dy=0;sh.style.transform='';scrim.style.background='';
-      if(!fromBar&&scr.scrollTop>0){y0=null;sh.classList.remove('dragging')}
+      if(!fromBar&&scr.scrollTop>0)drop()
       return;
     }
     if(e.cancelable)e.preventDefault();
@@ -633,7 +646,7 @@ function dragToClose(scrim){
   const end=()=>{
     if(y0==null)return;
     const far=dy>(sh.offsetHeight||600)*0.25, fast=dy>40&&dy/Math.max(1,Date.now()-t0)>0.5;
-    y0=null; sh.classList.remove('dragging');
+    drop();
     if(far||fast){
       sh.style.transform='translateY(100%)';scrim.style.background='rgba(0,0,0,0)';
       SCRIMCLOSING=scrimNow()+600;          // the slide-out is on purpose: the guard leaves it alone this long
@@ -782,7 +795,8 @@ function restLabel(sec){
    the CSP (worker/headers.js) does not allow, so it would have silently done
    nothing. A wheel now carries a real function. */
 const WHEEL_ON={};
-function wheelHTML(id,values,cur,label,onpick){
+/* `fmt`: what a value reads as; a length of rest when left out. */
+function wheelHTML(id,values,cur,label,onpick,fmt){
   if(typeof onpick==='function')WHEEL_ON[id]=onpick;else delete WHEEL_ON[id];
   const near=values.reduce((a,b)=>Math.abs(b-cur)<Math.abs(a-cur)?b:a,values[0]);
   return'<div class="wheelbox"><div class="wheel" id="'+id+'" data-val="'+near+'"'+
@@ -790,7 +804,7 @@ function wheelHTML(id,values,cur,label,onpick){
     ' onscroll="wheelScrolled(\''+id+'\')">'+
     '<div class="wpad"></div>'+
     values.map(v=>'<button role="option" data-v="'+v+'" aria-selected="'+(v===near)+'"'+
-      ' onclick="wheelGo(\''+id+'\','+v+')">'+esc(restLabel(v))+'</button>').join('')+
+      ' onclick="wheelGo(\''+id+'\','+v+')">'+esc((fmt||restLabel)(v))+'</button>').join('')+
     '<div class="wpad"></div></div></div>';
 }
 /* Put the current value under the band once the sheet is in the document.

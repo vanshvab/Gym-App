@@ -13,7 +13,7 @@ const exLook=()=>EXPLORED_FOG===4&&mapDark()?1:EXPLORED_FOG;      // 4, without 
 const exSport=()=>{const v=viewOf('explored.sport','');return EXPLORED.indexOf(v)>=0?v:''};
 const exPct=s=>{const p=s*100;return t('explored.pct',{n:fmtNum(p>0&&p<10?Math.max(.1,Math.round(p*10)/10):Math.round(p))})};
 const exKm=m=>fmtNum(m<10000?Math.round(m/100)/10:Math.round(m/1000));
-function exploredEntry(){return EXPLORED_ON?uiRow({pic:uiPic('eye'),raw:true,label:esc(t('explored.title')),sub:esc(t('explored.entry')),onclick:"go('explored')",chev:true}):''}
+function exploredEntry(){return EXPLORED_ON?uiRow({pic:uiPic('eye'),raw:true,label:esc(t('explored.title')),sub:esc(t(exploring()?'explored.entry':'explored.entryOff')),onclick:"go('explored')",chev:true}):''}
 
 async function exLoad(want){
   const M=EXP_M={id:want,wait:true};
@@ -37,6 +37,11 @@ function exMap(cls,over){
     fog:{key:M.id+'/'+exSport()+'/'+M.n,v:exLook(),open:M.kind==='hills'?6:1,lines:S.open,lat:(P.box[1]+P.box[3])/2},lit:S.lit,tops:S.tops});
   return mapSlot({cls:cls,label:t('explored.map',{place:exPlaceName(),pct:exPct(S.share)}),over:over});
 }
+/* The switch. Off is how everybody starts: Routes never carries the fog, and no track is kept. */
+function exSwitch(v){ST.settings.explore=v==='1';save();render()}
+function exIntro(){
+  return'<div class="k-stack"><h2 class="ex-h">'+esc(t('explored.offH'))+'</h2><p class="muted ex-note">'+esc(t('explored.offT'))+'</p></div>'+uiBtn(t('explored.on'),"exSwitch('1')",'primary')+'<p class="tiny dim ex-note">'+esc(t('explored.offMine'))+'</p>';
+}
 /* A place's name in the reader's language, when the open data has it. */
 const exNameOf=x=>x?x[LANGUAGE()]||x.n:'', exPlaceName=()=>exNameOf(EXP_M.list.find(x=>x.id===EXP_M.id));
 function viewExplored(){
@@ -49,13 +54,14 @@ function viewExplored(){
   const rows=city?S.units.slice().sort((a,b)=>b.share-a.share):[];
   return page((M.list.length>1?uiSeg({key:'explored.place',items:M.list.map(x=>[x.id,exNameOf(x)]),cur:M.id,label:t('explored.places'),act:'exPlace({v})'}):'')+
     exMap('ex-map','<button type="button" class="ohm-btn ohm-tr" aria-label="'+uiAttr(t('explored.big'))+'" onclick="go(\'exploredMap\')">'+icon('expand',20)+'</button>')+
-    '<div class="ex-big"><b>'+esc(exPct(S.share))+'</b><div><span>'+esc(city?t('explored.streets',{place:exPlaceName()}):t('explored.trails'))+'</span>'+
-      '<span class="dim">'+esc(t('explored.km',{n:exKm(S.m),all:exKm(S.all)}))+'</span></div>'+uiInfo({label:t('explored.how'),onclick:'exHow()'})+'</div>'+
-    (M.sample?'<p class="tiny dim ex-note">'+esc(t('explored.sample'))+'</p>':M.n?'':'<p class="muted ex-note">'+esc(t('explored.none'))+'</p>')+
+    (exploring()?'':exIntro())+(exploring()||M.n?'<div class="ex-big"><b>'+esc(exPct(S.share))+'</b><div><span>'+esc(city?t('explored.streets',{place:exPlaceName()}):t('explored.trails'))+'</span>'+
+      '<span class="dim">'+esc(t('explored.km',{n:exKm(S.m),all:exKm(S.all)}))+'</span></div>'+uiInfo({label:t('explored.how'),onclick:'exHow()'})+'</div>':'')+
+    (M.sample?'<p class="tiny dim ex-note">'+esc(t('explored.sample'))+'</p>':M.n||!exploring()?'':'<p class="muted ex-note">'+esc(t('explored.none'))+'</p>')+
     (have.length>1?uiChips([['',t('explored.all')]].concat(have.map(k=>[k,t(EX_SPORT_W[k])])),s,'exSportSet'):'')+
     (S.tops.length?exBar(t('explored.tops'),S.topsN/S.tops.length,t('explored.topsN',{n:fmtNum(S.topsN),all:fmtNum(S.tops.length)}),true):'')+
-    (rows.length?'<div class="k-stack"><h3 class="endname">'+esc(t('explored.parts'))+'</h3>'+rows.map(u=>exBar(u.n,u.share,exPct(u.share))).join('')+'</div>':'')+
-    (Object.keys(M.K.ids).length?uiList([uiRow({pic:uiPic('trash'),raw:true,label:esc(t('explored.drop')),sub:esc(t('explored.dropS',{n:Object.keys(M.K.ids).length})),onclick:'exDrop()'})]):''));
+    (rows.length&&(exploring()||M.n)?'<div class="k-stack"><h3 class="endname">'+esc(t('explored.parts'))+'</h3>'+rows.map(u=>exBar(u.n,u.share,exPct(u.share))).join('')+'</div>':'')+
+    (Object.keys(M.K.ids).length?uiList([uiRow({pic:uiPic('trash'),raw:true,label:esc(t('explored.drop')),sub:esc(t('explored.dropS',{n:Object.keys(M.K.ids).length})),onclick:'exDrop()'})]):'')+
+    (exploring()?'<div class="ex-sw">'+switchRow(t('explored.sw'),true,'exSwitch',{sub:t('explored.swS')})+'</div>':''));
 }
 function exBar(name,share,val,own){
   return'<div class="ex-row"><span'+(own?'':' translate="no"')+'>'+esc(name)+'</span><b>'+esc(val)+'</b><i aria-hidden="true"><u style="width:'+Math.min(100,share*100).toFixed(1)+'%"></u></i></div>';

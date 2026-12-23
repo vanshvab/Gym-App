@@ -19,7 +19,7 @@ const rideMax=(date,type)=>hrOn(date,actmGroup({type:type})).max;
 /* The bytes or the text of one file -> an entry the importer lists. The
    trace is dropped at once: hundreds of files must not stand in memory. */
 function rideFile(name,o){
-  const p=rideParcel([{name:name,o:o}],rideMax,EXPLORED_KEEP);
+  const p=rideParcel([{name:name,o:o}],rideMax,exploring());
   return{name:name,text:'',tbl:null,status:'ready',err:null,app:(o&&o.dev)||RIDE_APP,kind:'rides',conf:1,
     adapter:{id:'ride-file',app:'',kind:'rides',level:'verified'},parcel:p,map:null,learn:null};
 }
@@ -66,7 +66,7 @@ function ridePlanFile(f,choices){
    acts, claim, filled. */
 function rideWrite(pf,batch){
   /* the phone's own store, not the state: once the whole import stands, and only for a workout it left there */
-  if(EXPLORED_KEEP)setTimeout(()=>{const on={};acts().forEach(a=>actExts(a).forEach(x=>{on[x]=1}));(pf.tracks||[]).forEach(r=>{if(on[r.id])trackPut(r).catch(()=>{})})});
+  if(exploring())setTimeout(()=>{const on={};acts().forEach(a=>actExts(a).forEach(x=>{on[x]=1}));(pf.tracks||[]).forEach(r=>{if(on[r.id])trackPut(r).catch(()=>{})})});
   batch.acts=batch.acts||[]; batch.claim={acts:pf.claim.acts.slice(),days:[]};
   bulkWrite(()=>{
     pf.acts.forEach(a=>{

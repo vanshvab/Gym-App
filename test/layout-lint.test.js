@@ -57,7 +57,7 @@
    screen. `--prune` takes fixed ones out of the list. `--rebaseline` rewrites
    it whole (only when Ivan agrees). */
 const fs=require('fs'),path=require('path');
-const {boot}=require('./probe.js');
+const {boot,SIGNBACK}=require('./probe.js');
 const DFILL=require('./day-fill-seed.js');
 const {AN_LINT}=require('./food-an-seed.js');
 const BASE=path.join(__dirname,'layout-lint.baseline.json');
@@ -77,7 +77,7 @@ const LINT_CLOCK='2026-12-05T14:00:00+01:00';
    fit in a switch scrolls sideways. The exception is this component only; a switch drawn any other way is 'seg'. */
 /* .fs-cards, .fs-quiet: the first run's programs and its three quiet ways out (Ivan, 22 Dec: what runs into
    the edge is better made a slider). */
-const HSCROLL='.gy-car,.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow,.recslides,.k-segstrip,.exchips,.rc-pick,.fs-cards,.fs-quiet,.actstrip';
+const HSCROLL='.gy-car,.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow,.recslides,.k-segstrip,.exchips,.rc-pick,.fs-cards,.fs-quiet,.frstrip';
 /* The layers a screen lives in: nothing inside them may be wider than they are. */
 const LAYERS='#view,main,.scrim,.sheet,.sfscroll,.srch,.srchbody,.chatv,.thread';
 const XCHECKS=['h-scroll','off-x','x-scroll','x-axis','x-wide'];
@@ -286,7 +286,7 @@ const SCREENS=[
    signed out, and its rows were gone (`adm-sync|button|#u#`, 22 Dec). The answers a screen needs are in place. */
 const CREW_SIGN="CL().token='t';CL().user={handle:'ivan',name:'Ivan'};ST.settings.feedVis={v:'all',at:1};VISASKED=true;VISSENT=true;"+
   "window.__crew=true;";
-const CREW_OFF="if(window.__crew){window.__crew=false;CL().token=null;CL().user=null}";
+const CREW_OFF="if(window.__crew){window.__crew=false;"+SIGNBACK+"}";   // back to the seeded account: nobody signed out sees any of these screens (22 Dec)
 const CREW_DATA="var __id=function(n){return(CAT.find(function(e){return e.name===n})||{}).id};FIND.busy=false;"+
   "FIND.data={know:[{handle:'taras.m',name:'Taras Melnyk',why:{k:'mutual',n:3},rel:'none'},{handle:'oleksandra.bondarenko_lift',name:'Oleksandra Bondarenko-Hrytsenko',why:{k:'via',name:'Masha Kovalenko-Sydorenko'},rel:'accepted'}],"+
   "active:[{handle:'dmytro',name:'Dmytro Savchenko',why:{k:'active',n:5},rel:'none'},{handle:'iryna.fit',name:'Iryna Shevchuk',why:{k:'active',n:4},rel:'pending'}],near:[]};"+
@@ -308,6 +308,7 @@ const POST_DATA="POST={id:'w1',comms:[{id:'c1',handle:'masha.kovalenko_sydorenko
   "likers:[{handle:'masha',name:'Masha Kovalenko-Sydorenko'},{handle:'andriy',name:'Andriy'},{handle:'olena',name:'Olena'}],"+
   "exercises:[{id:__id('Bench Press'),name:'Bench Press',sets:4,rows:[{w:14,r:12,k:'w',pr:0},{w:28.5,r:10,k:'',pr:1},{w:28,r:9,k:'',pr:0},{w:20,r:8,k:'d',pr:0},{w:28,r:7,k:'f',pr:0}]},"+
   "{id:__id('Pull Up'),name:'Pull Up',sets:3,bw:1,rows:[{w:10,r:8,k:'',pr:0},{w:0,r:7,k:'',pr:0},{w:10,r:6,k:'f',pr:0}]},{name:'Single Arm Dumbbell Row With A Very Long Name',sets:2}]}};";
+const POST_SAF="SAF={handle:'oleksandra.bondarenko_lift',name:'Oleksandra Bondarenko-Hrytsenko',kind:'workout',id:'w1'};";
 /* Friend competitions (Ivan, 20 Dec): long names, ties, a friend with no number, a friend with a shared plan and
    one measured against the usual week; Compare with a long name and a lift only one side has. Answers in place. */
 const COMPETE_DATA="(function(){var T=today(),ws=weekStart(T),B='s_bench_press',S='s_back_squat',R='s_barbell_row';"+
@@ -347,7 +348,15 @@ const ADM_SCREENS=[
   {id:'adm-stale',    go:ADM_SIGN+"ADMC.overview={at:Date.now()+36e5,err:'stale'};NAV=[{screen:'admin'}]"},
   {id:'adm-code',     go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminCode'}]", input:'#adm_code'},
 ];
+/* The sign-in screen (Ivan, 22 Dec): signed out for as long as it stands, CREW_OFF signs the lifter back in. The email step with
+   the tallest and the widest picture, the code step, and an error on each. */
+const SIGN_OUT=(pic,code,msg)=>"window.__crew=true;CL().token=null;CL().user=null;CL().email="+JSON.stringify(code?'marta.kovalenko@example.com':'')+";CL().codeAt="+(code?'Date.now()':'0')+
+  ";SIGN_PIC="+JSON.stringify(pic)+";SIGN_MSG="+(msg||"''")+";NAV=[]";
 const CREW_SCREENS=[
+  {id:'signin', go:SIGN_OUT('rheli')},
+  {id:'signin-wide', go:SIGN_OUT('huskies',false,"t('signin.noMail')")},
+  {id:'signin-code', go:SIGN_OUT('crab',true)},
+  {id:'signin-code-error', go:SIGN_OUT('elephant2',true,"t('signin.noCode')")},
   /* Settings › Access and privacy signed in: the whole list, AI with the master on and off, the details with the most text */
   {id:'acc-list',    go:ACC_SIGN+"NAV=[{screen:'settings'},{screen:'access'}]"},
   {id:'acc-ai',      go:ACC_SIGN+"NAV=[{screen:'settings'},{screen:'access'},{screen:'accAi'}]"},
@@ -358,6 +367,8 @@ const CREW_SCREENS=[
   {id:'crew-feed', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}]", root:'.feed'},
   {id:'athletes',  go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}},{screen:'athletes'}]"},
   /* the post screen (Ivan, 15 Dec: «Екран 1, як у Hevy»): long names, every set kind, a record, a weighted body-weight lift, comments */
+  /* the profile of someone followed, opened from their post (Ivan, 22 Dec) */
+  {id:'friend followed', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}},{screen:'friend',params:{handle:'oleksandra.bondarenko_lift',name:'Oleksandra Bondarenko-Hrytsenko',follow:true,chat:'ask'}}]"},
   {id:'post', go:CREW_SIGN+CREW_DATA+POST_DATA+"NAV=[{screen:'crew',params:{}},{screen:'post',params:{id:'w1'}}]"},
   /* friend competitions (ui/screen-compete.js): the plan board with the consent card, the whole list open, growth, Compare */
   {id:'compete', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare=null;viewSet('compete.tab','plan');viewSet('compete.all','0');viewSet('compete.seen',addDays(weekStart(today()),-7));NAV=[{screen:'crew',params:{}},{screen:'compete'}]"},
@@ -368,6 +379,15 @@ const CREW_SCREENS=[
   /* Share your week (Ivan, 21 Dec): the card editor over the week result, every item on */
   {id:'compete-share', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare={v:'yes',at:1};viewSet('compete.tab','plan');viewSet('compete.seen','open');viewSet('share.cp.off','');NAV=[{screen:'crew',params:{}},{screen:'compete'},{screen:'cpShare',params:{w:addDays(weekStart(today()),-7)}}]"}].concat(ADM_SCREENS);
 const CREW_SHEETS=[
+  /* the "⋯" of a post (Ivan, 22 Dec: no block on a post) and its steps; then the "⋯" of a friend's profile and of someone
+     only followed, where Block, Unfriend and Unfollow are */
+  {id:'sheet:post menu', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}];render();"+POST_SAF+"safDraw()"},
+  {id:'sheet:post why', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}];render();"+POST_SAF+"safWhySeen()"},
+  {id:'sheet:post reasons', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}];render();"+POST_SAF+"safReasons()"},
+  {id:'sheet:post thanks', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}];render();"+POST_SAF+"safPostThanks('selfharm')"},
+  {id:'sheet:friend menu', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}];render();safMore({handle:'oleksandra.bondarenko_lift',name:'Oleksandra',kind:'user',friend:true})"},
+  {id:'sheet:friend card menu', go:CREW_SIGN+MOREFR_DATA+"NAV=[];TAB='me';render();frMore('oleksandra.bondarenko_lift')"},
+  {id:'sheet:followed menu', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}];render();safMore({handle:'oleksandra.bondarenko_lift',name:'Oleksandra',kind:'user',follow:true})"},
   {id:'sheet:plan share', go:CREW_SIGN+"NAV=[];render();cpShareSheet()"},
   {id:'sheet:vis first', go:CREW_SIGN.replace("ST.settings.feedVis={v:'all',at:1};","ST.settings.feedVis=null;")+"NAV=[];render();VISPICK='all';visSheet(true)"},
   /* under 18 (Ivan, 15 Dec, «Це ок»): the extra switch; the birth year goes back on the next tick */
@@ -543,11 +563,14 @@ function LINT(o){
     if(hit)out.push({c:'info-over-text',s:sel(g.parentElement),d:JSON.stringify(hit)});
   });
   /* The end of the page must clear the tab bar. */
+  /* What stands inside a drawing that clips is measured by the drawing: Chrome gives a nested <svg> the box of all it
+     holds, cut away or not, so a figure ending at 244 counted as reaching 678 (22 Dec). */
+  const clipped=e=>{for(let s=e.ownerSVGElement;s;s=s.ownerSVGElement)if(!s.ownerSVGElement)return cs(s).overflow!=='visible';return false};
   const tb=document.getElementById('tabbar');
   if(!o.root&&tb&&vis(tb)){
     window.scrollTo(0,document.documentElement.scrollHeight);
     const top=tb.getBoundingClientRect().top;
-    let low=null;[...root.querySelectorAll('*')].filter(e=>vis(e)&&cs(e).position!=='fixed'&&!e.closest('.k-bar')).forEach(e=>{const b=e.getBoundingClientRect().bottom;if(!low||b>low.b)low={b,e}});
+    let low=null;[...root.querySelectorAll('*')].filter(e=>vis(e)&&cs(e).position!=='fixed'&&!e.closest('.k-bar')&&!clipped(e)).forEach(e=>{const b=e.getBoundingClientRect().bottom;if(!low||b>low.b)low={b,e}});
     if(low&&low.b>top+1)out.push({c:'under-nav',s:sel(low.e),d:Math.round(low.b)+'>'+Math.round(top)});
     window.scrollTo(0,0);
   }
@@ -664,6 +687,23 @@ async function main(part){
   });
   await t('every screen in the lint opened without breaking',async()=>{
     const b=keys.filter(k=>k.split('|')[1]==='broken');if(b.length)throw new Error(b.join('; '));
+  });
+  /* The body figure at the end of a page: with the page's own room it stands clear of the tab bar though the pictures
+     cut inside it reach under it; without that room it ends under the bar and is caught. */
+  if(part!=='sheets')await t('a body figure that does end under the tab bar is still caught, one that ends above it is not',async()=>{
+    await pg.setViewportSize({width:375,height:667});
+    const at=low=>pg.evaluate(async a=>{
+      NAV=[{screen:'ex',params:{id:'s_bench_press'}}];render();exTabSet('tech');
+      const v=document.getElementById('view'), f=document.querySelector('.bmfig'), sp=document.createElement('div');
+      for(let i=0;i<100&&f.querySelector('.bplstill');i++)await new Promise(r=>setTimeout(r,100));
+      sp.style.height='800px';v.innerHTML='';v.append(sp,f);if(a.low)document.body.style.paddingBottom=document.querySelector('main').style.paddingBottom='0px';
+      window.scrollTo(0,1e6);const top=document.getElementById('tabbar').getBoundingClientRect().top, end=e=>e.getBoundingClientRect().bottom;
+      const out={ends:end(f)>top+1,cut:Math.max(...[...f.querySelectorAll('svg svg')].map(end))>top+1};
+      out.said=(0,eval)('('+a.fn+')')({hscroll:'x-none',layers:'x-none',only:['under-nav']}).map(x=>x.s);
+      document.body.style.paddingBottom=document.querySelector('main').style.paddingBottom='';return out},{low,fn:LINT.toString()});
+    const fine=await at(false), low=await at(true), all=JSON.stringify({fine,low});
+    if(fine.ends||!fine.cut||!low.ends)throw new Error('ASSUMPTION BROKEN: '+all);
+    if(fine.said.length||low.said.length!==1||!/bmfig|bplmap/.test(low.said[0]))throw new Error(all);
   });
   if(P.errors.length){console.log('FAIL page errors: '+P.errors.slice(0,3).join(' | '));fail++}
   await P.close();

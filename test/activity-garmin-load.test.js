@@ -32,7 +32,7 @@ const RUN=FIX.acts.find(a=>a.date==='2025-01-05'&&a.type==='run');
       const cells=await P.page.evaluate(a=>{
         ST.activities=[Object.assign({id:'g1'},a)];save();
         actDetail(safeId('g1'));
-        return[...document.querySelectorAll('#scrim .actgrid > div')].map(d=>({l:d.querySelector('span').textContent.trim(),v:d.querySelector('b').textContent.trim()}));
+        return[...document.querySelectorAll('#view .actgrid > div')].map(d=>({l:d.querySelector('span').textContent.trim(),v:d.querySelector('b').textContent.trim()}));
       },RUN);
       const want=lang==='en'?'Garmin load':'Навантаження Garmin', bare=lang==='en'?/^Load$/i:/^Навантаження$/;
       await t(lang+': the cell with 192 is named "'+want+'"',async()=>{

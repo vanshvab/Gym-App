@@ -74,6 +74,9 @@ const SCREEN_OF={
   'route one':'trail','route follow':'trailGo','routes mine':'trailsMine','map credits':'mapBy',
   'my map city':'explored','my map hills':'explored','my map full':'exploredMap','sheet:my map counted':'explored','sheet:my map delete':'explored',
   'sheet:route worked out':'trail','sheet:routes filter':'routes','sheet:routes order':'routes',
+  /* the "⋯" of a post and of a person (Ivan, 22 Dec): one sheet over the Feed or the profile, its steps drawn into it */
+  'friend followed':'friend','sheet:post menu':'crew','sheet:post why':'crew','sheet:post reasons':'crew','sheet:post thanks':'crew',
+  'sheet:friend menu':'friend','sheet:followed menu':'friend',
   /* friend competitions (Ivan, 20 Dec; ui/screen-compete.js) */
   compete:'compete','compete-all':'compete','compete-grow':'compete','compete-result':'compete',vs:'vs','sheet:plan share':'cpShareSheet',
   'sheet:food unit':'pfUnitSheet','sheet:food unit pack':'pfUnitSheet','sheet:food dri':'pfDriInfo',
@@ -99,7 +102,12 @@ const SCREEN_OF={
   'nd-stats-all':'viewProg','nd-stats-gym':'viewProg','nd-stats-bike':'viewProg','nd-stats-swim':'viewProg','nd-stats-other':'viewProg',
   'nd-more':'viewMe','nd-cycle-more':'viewMe','nd-cycle-health':'body',
   'nd-cycle':'cycle','nd-cycle-off':'cycle','nd-connect':'connect','nd-dataio':'dataio',
-  'nd-history-bike':'endurHist','nd-patterns':'recPat','nd-improve':'recHow',
+  'nd-history-bike':'endurHist',
+  'nd-act':'act','sheet:send a workout: where':'wsSheet','sheet:send a workout: Zwift':'wsPlace','nd-cal-edit':'calEdit','nd-cal-edit-plan':'calEdit','sheet:builder: a step':'sbStep','sheet:builder: a repeat':'sbRepSheet','sheet:builder: a template':'sbTplSheet','nd-act-swim':'act','sheet:workout: what weighted power is':'actNpInfo','sheet:workout: what SWOLF is':'actSwInfo','nd-curve':'curve','nd-curve-empty':'curve','sheet:curve: what the power curve is':'curveInfo','nd-zones':'zones','nd-zones-swim':'zones','nd-thr-edit':'thrEdit','nd-thr-pace':'thrEdit','nd-thr-test':'thrTest','nd-thr-swim':'thrTest','sheet:zones: what a threshold is':'thrInfo',
+  'nd-form':'form','nd-form-short':'form','nd-form-all':'form','nd-form-home':'viewTrain','sheet:form: how to read':'formInfo',
+  'nd-cal':'cal','nd-cal-bike':'cal','nd-cal-empty':'cal','nd-cal-item':'calItem','nd-cal-gymday':'calItem','nd-cal-add':'calAdd','nd-cal-add-gym':'calAdd',
+  'sheet:calendar: pause':'calPauseSheet','sheet:calendar: another day':'calDays','sheet:calendar: why likely':'calEstInfo',
+  'nd-patterns':'recPat','nd-improve':'recHow',
   /* the chat with reactions, the exercise search, the coach's sheets, the cycle's sheets, the swap's list */
   'chat-rx':'chat','chat-rxbar':'chat','search-exercises':'search',
   'sheet:coach':'coachSheet','sheet:coach undermev':'coachSheet','sheet:coach why':'coachSheet',

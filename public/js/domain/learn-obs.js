@@ -64,12 +64,12 @@ function normalizeLearn(){
    sleep, or HRV more than one standard deviation under the lifter's own
    previous 30 days (at least ten readings to judge by). */
 function lrnBadNight(date){
-  const D=ST.daily||{}, d=D[date]; if(!d)return false;
+  const d=dayRead(date); if(!d)return false;
   const sl=d.sleep&&+d.sleep.total;
   if(sl>0&&sl<LRN.badSleep)return true;
   const h=+d.hrv; if(!(h>0))return false;
   const vals=[];
-  for(let i=1;i<=30;i++){const x=D[addDays(date,-i)];if(x&&+x.hrv>0)vals.push(+x.hrv)}
+  for(let i=1;i<=30;i++){const x=dayRead(addDays(date,-i));if(x&&+x.hrv>0)vals.push(+x.hrv)}
   if(vals.length<10)return false;
   const m=avg(vals), sd=Math.sqrt(sum(vals.map(v=>(v-m)*(v-m)))/(vals.length-1));
   return h<m-sd;
@@ -84,6 +84,45 @@ const lrnAfterCardio=(s,k)=>typeof cardioTired==='function'&&!!cardioTired(lrnTi
 const lrnLifts=ex=>!!ex&&exCountsVolume(ex);
 const lrnHits=(en,k)=>{const ex=exById(en.exId);return!!(ex&&!en.rec&&lrnLifts(ex)&&ex.pri.indexOf(k)>=0)};
 
+/* ---------- one reading of the log ----------
+   Everything learned is worked out for each muscle from each block, and every one of those questions used to walk the
+   whole log and score the session again: 26 blocks, 529 workouts, 7,900 sets cost 40 ms on a computer after every save,
+   each finished set included (22 Dec). While learnAll works, a block's sessions, a session's sets per muscle and its
+   scores are read once and shared. Kept only until it returns, so nothing here can be older than the log. */
+let LRN_PASS=null;
+function lrnPass(calc){
+  if(LRN_PASS)return calc();
+  LRN_PASS={by:null,work:new Map(),perf:new Map()};
+  try{return calc()}finally{LRN_PASS=null}
+}
+function lrnSessions(m){
+  if(!LRN_PASS)return ST.sessions.filter(s=>s.mesoId===m.id);
+  if(!LRN_PASS.by){
+    const by=LRN_PASS.by=new Map();
+    ST.sessions.forEach(s=>{const l=by.get(s.mesoId);if(l)l.push(s);else by.set(s.mesoId,[s])});
+  }
+  return LRN_PASS.by.get(m.id)||[];
+}
+/* The work sets of a session for one muscle, one list per movement that is evidence about it (lrnHits). */
+function lrnWork(s,k){
+  let by=LRN_PASS&&LRN_PASS.work.get(s);
+  if(!by){
+    by={};
+    (s.entries||[]).forEach(en=>{
+      const ex=en.rec?null:exById(en.exId); if(!ex||!lrnLifts(ex))return;
+      const w=workSets(en);
+      new Set(ex.pri).forEach(p=>{(by[p]=by[p]||[]).push(w)});
+    });
+    if(LRN_PASS)LRN_PASS.work.set(s,by);
+  }
+  return by[k]||[];
+}
+function lrnPerf(m,s){
+  if(!LRN_PASS)return perfByMuscle(m,s);
+  if(!LRN_PASS.perf.has(s))LRN_PASS.perf.set(s,perfByMuscle(m,s));
+  return LRN_PASS.perf.get(s);
+}
+
 /* The evidence one block holds about one muscle: [] or up to one break and
    one hold, plus why a block was left out. */
 /* ---------- weeks that are not evidence ----------
@@ -97,11 +136,10 @@ const lrnHits=(en,k)=>{const ex=exById(en.exId);return!!(ex&&!en.rec&&lrnLifts(e
 const lrnSkipped=(m,w,k)=>{const S=m.skip&&m.skip[w];return !!(S&&(!k||(S.mus||[]).indexOf(k)>=0))};
 const lrnPauseWeeks=m=>(Array.isArray(m.pauseWeeks)?m.pauseWeeks:[]).length;
 function lrnBlockObs(m,k){
-  const ss=ST.sessions.filter(s=>s.mesoId===m.id&&s.week>=1&&!isDeload(m,s.week)&&!s.peak&&
-    (s.entries||[]).some(en=>lrnHits(en,k)&&workSets(en).length));
+  const ss=lrnSessions(m).filter(s=>s.week>=1&&!isDeload(m,s.week)&&!s.peak&&lrnWork(s,k).some(w=>w.length));
   if(!ss.length)return{obs:[],skip:null};
   let all=0,rir=0;
-  ss.forEach(s=>s.entries.forEach(en=>{if(!lrnHits(en,k))return;workSets(en).forEach(x=>{all++;if(setRIR(x)!=null)rir++})}));
+  ss.forEach(s=>lrnWork(s,k).forEach(w=>w.forEach(x=>{all++;if(setRIR(x)!=null)rir++})));
   if(!all||rir/all<LRN.rirShare)return{obs:[],skip:'rir',share:all?rir/all:0};
   const st=(m.mus||{})[k]||{}, out=[];
   if(st.mrv>0){
@@ -116,9 +154,9 @@ function lrnBlockObs(m,k){
   ss.forEach(s=>{if(st.mrvWeek&&s.week>=st.mrvWeek)return;if(lrnSkipped(m,s.week,k))return;(weeks[s.week]=weeks[s.week]||[]).push(s)});
   let best=0,bestW=null;
   Object.keys(weeks).forEach(w=>{
-    const list=weeks[w], scores=list.map(s=>{const p=perfByMuscle(m,s)[k];return p?p.score:null}).filter(x=>x!=null);
+    const list=weeks[w], scores=list.map(s=>{const p=lrnPerf(m,s)[k];return p?p.score:null}).filter(x=>x!=null);
     if(!scores.length||scores.indexOf(3)>=0)return;
-    const v=sum(list.map(s=>sum(s.entries.filter(en=>lrnHits(en,k)).map(en=>workSets(en).length))));
+    const v=sum(list.map(s=>sum(lrnWork(s,k).map(w=>w.length))));
     if(v>best){best=v;bestW=+w}
   });
   if(best>0)out.push({kind:'held',v:best,w:1,block:m.id,name:m.name,week:bestW});
@@ -195,7 +233,7 @@ function lrnBlockWeeks(m){
   if(m.plain)return{obs:[],skip:null};
   const ended=isEnded(m), done=ended||mesoFinished(m);
   if(!done)return{obs:[],skip:null};
-  const ss=ST.sessions.filter(s=>s.mesoId===m.id&&s.week>=1&&!isDeload(m,s.week)&&!s.peak);
+  const ss=lrnSessions(m).filter(s=>s.week>=1&&!isDeload(m,s.week)&&!s.peak);
   if(!ss.length)return{obs:[],skip:null};
   const share=lrnShare(ss);
   if(share<LRN.rirShare)return{obs:[],skip:'rir',share};
@@ -251,17 +289,16 @@ function learnWeeks(){
    Week-1 volume is what the plan held for the muscle (plannedDirect), and
    the answer is what the engine did with week 2 and how week 2 went. */
 function lrnBlockStart(m,k){
-  const all=ST.sessions.filter(s=>s.mesoId===m.id&&(s.week===1||s.week===2)&&!s.peak&&
-    (s.entries||[]).some(en=>lrnHits(en,k)&&workSets(en).length));
+  const all=lrnSessions(m).filter(s=>(s.week===1||s.week===2)&&!s.peak&&lrnWork(s,k).some(w=>w.length));
   const w1=all.filter(s=>s.week===1), w2=all.filter(s=>s.week===2);
   if(lrnSkipped(m,1,k)||lrnSkipped(m,2,k))return{obs:[],skip:'skipped'};
   if(!w1.length||!w2.length||isDeload(m,2))return{obs:[],skip:null};
   let n=0,r=0;
-  all.forEach(s=>s.entries.forEach(en=>{if(!lrnHits(en,k))return;workSets(en).forEach(x=>{n++;if(setRIR(x)!=null)r++})}));
+  all.forEach(s=>lrnWork(s,k).forEach(w=>w.forEach(x=>{n++;if(setRIR(x)!=null)r++})));
   if(!n||r/n<LRN.rirShare)return{obs:[],skip:'rir',share:n?r/n:0};
   const v1=plannedDirect(m,1)[k]||0, v2=plannedDirect(m,2)[k]||0;
   if(!(v1>0))return{obs:[],skip:null};
-  const dropped=w2.some(s=>{const p=perfByMuscle(m,s)[k];return p&&p.score===3});
+  const dropped=w2.some(s=>{const p=lrnPerf(m,s)[k];return p&&p.score===3});
   const sore=w2.some(s=>s.fb&&s.fb[k]&&s.fb[k].sore===3);
   const base={block:m.id,name:m.name,w:1,v1};
   if(dropped||sore||v2<v1)return{obs:[Object.assign({kind:'break',v:v1,how:'high'},base)],skip:null};
@@ -339,7 +376,7 @@ function learnOne(id){
    ceiling, then each muscle's start. */
 function learnAll(){
   const ks=Object.keys(MUS);
-  return[learnWeeks()].concat(ks.map(learnMRV).filter(Boolean),ks.map(learnStart).filter(Boolean));
+  return lrnPass(()=>[learnWeeks()].concat(ks.map(learnMRV).filter(Boolean),ks.map(learnStart).filter(Boolean)));
 }
 function learnProposals(){
   return learnAll().filter(r=>r.propose!=null);

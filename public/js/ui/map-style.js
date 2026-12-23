@@ -6,6 +6,7 @@
 
    The greens, blues and browns are the ground's own, not a hue of the app: they never mark a state.
    Strings and numbers only, no DOM. */
+const SUMMIT_SIGN='▲\n';   // the map's own sign of a top over its name, as on paper maps
 const MAP_INK={
   dark:{land:'#202226',forest:'#22362B',grass:'#2A342A',rock:'#34353B',crop:'#2A2C29',urban:'#2B2C31',snow:'#454C57',wet:'#24343C',ice:'#50606F',green:'#26392B',
     water:'#1B4F80',shore:'#2A6AA3',line:'#3B82BD',cont:'rgba(235,232,225,.12)',cont100:'rgba(235,232,225,.24)',contT:'#B9B5AB',
@@ -68,7 +69,7 @@ function mapStyle(dark,tiles,words){
     text('fallT','name',any('k','fall','ice','park'),12,['match',['get','k'],'park',C.forestT,C.waterT]),
     text('minorT','name',['all',is('k','place'),['>=',['get','r'],30000000]],['interpolate',['linear'],['zoom'],12,12,15,14],C.sub,{'symbol-sort-key':['get','r']}),
     {id:'peak',type:'symbol',source:'base','source-layer':'peak',filter:['any',['has','e'],['>=',['zoom'],13]],
-      layout:{'text-field':['case',['has','e'],['format','▲\n',{'font-scale':.7},['get','n'],{},'\n',{},['concat',['to-string',['get','e']],m],{'font-scale':.86,'text-color':C.sub}],['format','▲\n',{'font-scale':.6},['get','n'],{}]],
+      layout:{'text-field':['case',['has','e'],['format',SUMMIT_SIGN,{'font-scale':.7},['get','n'],{},'\n',{},['concat',['to-string',['get','e']],m],{'font-scale':.86,'text-color':C.sub}],['format',SUMMIT_SIGN,{'font-scale':.6},['get','n'],{}]],
         'text-font':bold,'text-size':['interpolate',['linear'],['zoom'],10,12,15,14.5],'text-anchor':'top','text-offset':[0,-.5],'text-max-width':8,'symbol-sort-key':['get','r'],'text-padding':8,'text-line-height':1.15},
       paint:{'text-color':C.peak,'text-halo-color':C.halo,'text-halo-width':1.8}},
     /* a hut: a small roof over its name */

@@ -101,6 +101,27 @@ t('nothing at all: 208 − 0.7 × age, rest 60',()=>{
   const p=A.hrOn(D); near(p.max,182.8); is(p.rest,60); near(p.thr,164.38); is(p.est,true);
   fresh(); is(A.hrOn(D).max,null,'no age, no watch: no maximum'); is(A.hrOn(D).thr,null);
 });
+/* Ivan, 23 Dec: after three easy rides the threshold came out near 120 and the Load too high */
+t('three easy rides do not lower the maximum: the age formula stands until the heart has been near it',()=>{
+  const at=(hs,bday)=>{const st=fresh(); if(bday)st.profile.bday=bday;
+    st.activities=hs.map((h,i)=>({id:'a'+i,type:'bike',date:A.addDays(D,-i),dur:40,hr:105,hrMax:h})); return A.hrOn(D)};
+  const B='1990-12-10';                      /* 36 years: 182.8; one standard error below is 172.0 */
+  near(at([128,124,120],B).max,182.8); near(at([128,124,120],B).thr,164.38);
+  near(at([190,188,171],B).max,182.8,'171: still under 172.0');
+  is(at([190,188,173],B).max,173,'173: a measurement, though under the formula');
+  is(at([199,198,197],B).max,197,'above the formula');
+  is(at([128,124,120]).max,120,'no birthday: nothing to compare with');
+});
+t('an easy ride weighs no more for having been one of three',()=>{
+  const load=n=>{const st=fresh(); st.profile.bday='1990-12-10'; st.profile.sex='m';
+    st.activities=Array.from({length:n},(_,i)=>({id:'a'+i,type:'bike',date:A.addDays(D,-i),dur:60,hr:105,hrMax:120})); return A.hrOn(D).thr};
+  is(load(3),load(2));
+});
+t('a typed maximum wins over both',()=>{
+  const st=fresh(); st.profile.bday='1990-12-10'; A.thrSet('max','all',160,'2026-01-01');
+  st.activities=[128,124,120].map((h,i)=>({id:'a'+i,type:'bike',date:A.addDays(D,-i),dur:40,hrMax:h}));
+  is(A.hrOn(D).max,160);
+});
 t('the maximum looks back 24 months only',()=>{
   const st=fresh();
   st.activities=[{id:'o',type:'run',date:'2024-11-01',dur:40,hrMax:205},{id:'b',type:'run',date:'2024-11-02',dur:40,hrMax:204},
@@ -130,6 +151,14 @@ t('power: 95 % of the best ride of 20 min or more, if at least 3 % above the cur
   ok(!A.thrPropose(D).some(x=>x.kind==='power'),'266 / 260 = 1.023, under 3 %');
   A.thrSet('power','bike',300,'2026-01-03');
   ok(!A.thrPropose(D).some(x=>x.kind==='power'),'never a lower value');
+});
+t('power: a ride from a file gives its measured best 20 minutes, not its average',()=>{
+  const st=fresh(); A.thrSet('power','bike',250,'2026-01-01');
+  /* two hours at 190 W on average with 20 minutes at 300 W inside: 300 × 0.95 = 285, not 190 × 0.95 = 181 */
+  st.activities=[{id:'f',type:'bike',date:A.addDays(D,-4),dur:120,pw:190,best:{300:330,1200:300}},{id:'w',type:'bike',date:A.addDays(D,-2),dur:30,pw:280}];
+  const p=A.thrPropose(D).find(x=>x.kind==='power'); ok(p,'no proposal'); is([p.v,p.act],[285,'f']);
+  st.activities[0].date=A.addDays(D,-50); A.save();
+  is(A.thrPropose(D).find(x=>x.kind==='power').act,'w','past 42 days: the other ride, by its average (266)');
 });
 t('run pace: the best flat run of 30 min or more, faster than the current',()=>{
   const st=fresh();

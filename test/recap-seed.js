@@ -8,7 +8,7 @@ const FILL="if(!ST.sessions.some(s=>s.id==='rcp0')){window.__rcp=JSON.stringify(
   "ST.sessions.forEach(s=>{if(s.id.indexOf('rcp')===0)s.entries.forEach(e=>e.sets.forEach(x=>{x.done=true;x.w=(x.w||20)+(+s.date.slice(8))/2.5}))});"+
   "ST.profile.bw=ST.profile.bw.filter(b=>b.date.slice(0,7)!=='2026-11');for(let i=1;i<=30;i++){const d='2026-11-'+String(i).padStart(2,'0');ST.daily[d]=Object.assign({},ST.daily[d],{sleep:{total:i%9?430:330}});ST.profile.bw.push({date:d,kg:Math.round((84-i*.06)*10)/10})}"+
   "ST.profile.bw.sort((a,b)=>a.date<b.date?1:-1);for(let i=2;i<=12;i++)ST.food.log.push({id:'rcpf'+i,date:'2026-11-'+String(i).padStart(2,'0'),t:720,name:'x',g:100,per:{kcal:2300,p:150,c:250,f:70},nut:{},meal:'x'});"+
-  "ST.activities=ST.activities.concat([{id:'rcpa',date:'2026-11-08',type:'run',dist:6,dur:35}]);save()}";
+  "ST.activities=(ST.activities||[]).concat([{id:'rcpa',date:'2026-11-08',type:'run',dist:6,dur:35}]);save()}";
 const RCP_UNDO="if(window.__rcp){const o=JSON.parse(window.__rcp);ST.sessions=o.s;ST.daily=o.d;ST.profile.bw=o.b;ST.food.log=o.f;ST.activities=o.a;ST.profile.bp=o.ph||[];ST.profile.born=o.bo;if(o.r)ST.recap=o.r;else delete ST.recap;delete window.__rcp;save()}";
 const at=k=>FILL+";viewSet('recap.look','body');viewSet('recap.at','2026-11:"+k+"');NAV=[{screen:'recapList'},{screen:'recap',params:{ym:'2026-11'}}]";
 const LOOK=(k,v)=>at(k)+";viewSet('recap.look','"+v+"')";
@@ -21,7 +21,7 @@ const SCREENS=['gym','rec','mus','wt','sleep','end'].map(k=>({id:'recap '+k,root
 const YFILL=FILL+";if(!ST.sessions.some(s=>s.id==='rcy0104')){const m=['01','02','03','04','05','06','07','08','09','10'],a=JSON.parse(JSON.stringify(ST.sessions.find(s=>s.id==='rcp0')));"+
   "m.forEach((x,i)=>['04','12','20'].forEach(d=>ST.sessions.push(Object.assign(JSON.parse(JSON.stringify(a)),{id:'rcy'+x+d,date:'2026-'+x+'-'+d}))));"+
   "ST.sessions.forEach(s=>{if(/^rcy/.test(s.id))s.entries.forEach(e=>e.sets.forEach(q=>{q.w=(q.w||20)*(.6+(+s.date.slice(5,7))*.03)}));if(/^rc/.test(s.id))s.started=new Date(s.date+'T18:10:00').getTime()});"+
-  "ST.sessions.sort((x,y)=>x.date<y.date?1:-1);ST.activities=ST.activities.concat([['bike','05-09',42,110],['bike','06-14',61,150],['swim','07-02',1.5,40],['run','07-20',8,48],['yoga','08-08',0,30]].map((x,i)=>({id:'rcya'+i,type:x[0],date:'2026-'+x[1],dist:x[2],dur:x[3]})));save()}";
+  "ST.sessions.sort((x,y)=>x.date<y.date?1:-1);ST.activities=(ST.activities||[]).concat([['bike','05-09',42,110],['bike','06-14',61,150],['swim','07-02',1.5,40],['run','07-20',8,48],['yoga','08-08',0,30]].map((x,i)=>({id:'rcya'+i,type:x[0],date:'2026-'+x[1],dist:x[2],dur:x[3]})));save()}";
 const yat=k=>YFILL+";viewSet('recap.play','off');viewSet('recap.look','body');viewSet('recap.day','all');viewSet('recap.at','2026:"+k+"');NAV=[{screen:'recapList'},{screen:'recap',params:{ym:'2026'}}]";
 /* The photos of the year: days and choices only. The pictures are files of a phone, so here they are missing ones. */
 const PH=YFILL+";ST.profile.born=1990;ST.profile.bp=['2026-11-06','2026-08-20','2026-05-09','2026-01-20'].map(d=>({date:d,poses:['front','side','back']}));ST.recap=ST.recap||{};ST.recap['2026']={ph:{'2026-01':'bp-2026-01-20-front','2026-08':'bp-2026-08-20-side','2026-11':'bp-2026-11-06-back'},at:1};save();viewSet('recap.play','off');viewSet('recap.ph','2026-08')";

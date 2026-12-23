@@ -71,8 +71,15 @@ function check(data){let s=0;const d=data.split('').reverse();d.forEach((c,i)=>{
     }
   });
 
+  const LABEL=JSON.stringify({basis:'g',per100:{kj:525,kcal:125,fat:5.0,sat:2.3,carbs:0.0,sugar:0.0,fiber:null,protein:20.0,salt:0.1},
+    portion:null,name:'Norfersk Karbonadedeig',pack:null,confidence:{kj:.95,kcal:.95,fat:.95,sat:.95,carbs:.95,sugar:.95,fiber:0,protein:.95,salt:.95}});
+  const wire=async pg=>{
+    await pg.route(/world\.openfoodfacts\.org\/api\/v2\/product/,r=>r.fulfill({status:404,contentType:'application/json',
+      body:JSON.stringify({code:N,status:0,status_verbose:'product not found'})}));
+    await pg.route('**/api/food/label',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({text:LABEL,provider:'claude',model:'claude-haiku-5-5'})}));
+  };
   let P;
-  try{P=await boot({lang:'en',seed:'lifter',state:"CL().token='test-token';CL().user={id:'u1',handle:'ivan',name:'Ivan'};"})}
+  try{P=await boot({lang:'en',seed:'lifter',state:"CL().token='test-token';CL().user={id:'u1',handle:'ivan',name:'Ivan'};",wire})}
   catch(e){console.log('boot failed: '+e.message);P=null}
   if(!P){console.log('SKIP no browser');console.log('\n'+pass+' passed, '+fail+' failed');if(fail)process.exitCode=1;return}
   const pg=P.page, v=e=>P.value(e);
@@ -93,11 +100,6 @@ function check(data){let s=0;const d=data.split('').reverse();d.forEach((c,i)=>{
 
   /* End to end. Open Food Facts does not know the code: its v2 API answers
      404 with {"code","status":0,"status_verbose":"product not found"}. */
-  const LABEL=JSON.stringify({basis:'g',per100:{kj:525,kcal:125,fat:5.0,sat:2.3,carbs:0.0,sugar:0.0,fiber:null,protein:20.0,salt:0.1},
-    portion:null,name:'Norfersk Karbonadedeig',pack:null,confidence:{kj:.95,kcal:.95,fat:.95,sat:.95,carbs:.95,sugar:.95,fiber:0,protein:.95,salt:.95}});
-  await pg.route(/world\.openfoodfacts\.org\/api\/v2\/product/,r=>r.fulfill({status:404,contentType:'application/json',
-    body:JSON.stringify({code:N,status:0,status_verbose:'product not found'})}));
-  await pg.route('**/api/food/label',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({text:LABEL,provider:'claude',model:'claude-haiku-5-5'})}));
   await t('a code the database does not know opens the camera on Label, with the code kept and said',async()=>{
     await pg.evaluate(n=>{ST.food.custom=(ST.food.custom||[]).filter(x=>x.code!==n);NAV=[];setTab('food');lookupCode(n)},N);
     await pg.waitForTimeout(800);

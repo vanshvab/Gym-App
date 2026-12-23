@@ -187,6 +187,9 @@ async function bootBlocks(){
   if(!P)return null;
   const pg=P.page;
   await pg.addScriptTag({path:path.join(__dirname,'fixture-lifter.js')});
+  /* The lifter is signed in, and this Chrome has no notifications: the reminder block would add its line about turning them on.
+     The references were taken without it; here they are on, so the block has nothing to add. */
+  await pg.evaluate(function(){Object.defineProperty(Notification,'permission',{configurable:true,get:function(){return'granted'}});ST.settings.push=true});
   const seeded=await pg.evaluate(function(){
     let x=20261207;Math.random=function(){x=(x*1103515245+12345)%2147483648;return x/2147483648};
     seedDemo();save();return ST.sessions.length});

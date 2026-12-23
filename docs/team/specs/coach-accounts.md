@@ -7,7 +7,7 @@ Author: 🛡 Tech Lead (Fable). Visual concept and legal texts are later steps (
 Amended 14 Dec with Ivan's answers: «Для тренера треба можливість додати біо. Та один лінк. До прикладу на соц мережі.»;
 on the coach as a separate (usually paid) account type, as in TrainingPeaks Coach and Hevy Coach: «Тоді так і робимо.
 Покі 1 людина безкоштовно. Потім придумаємо ціни та систему.»; on location: «Треба про це одразу питати»; on switching:
-«Треба свічитись між ними десь в іншому чи профілі»; on photos (Q3): «Фото, так, але користувач обирає сам»; then the answers to Q4–Q15 in section 7 (Q6 still open).
+«Треба свічитись між ними десь в іншому чи профілі»; on photos (Q3): «Фото, так, але користувач обирає сам»; then the answers to Q4–Q15 in section 7 (Q6 on 23 Dec).
 
 ## Коротко для Івана (українською)
 
@@ -494,6 +494,26 @@ Prices, and what is paid, are Ivan's to decide later; nothing here fixes them.
 **Tests:** one per K1–K22 on combined data, K1–K6 first and red on today's code; a program without a coach gives the same sets
 as before; K5 with two devices in both orders.
 
+### 2.7 What people miss in other coach apps (research of 22 Dec) — proposal
+
+Ivan approved adding these to the plan (22 Dec: «тестуй, покращуй, запускай»). On 23 Dec he turned down the redrawn editor
+of `overhuman-reports/step5-2026-12-23/` («дивні кнопки юзаєш для конструктора… не зовсім як для звичайного користувача»):
+**the editor that is there stays as it looks**, for the lifter and for a coach on a phone.
+
+- **Built now for everyone** («давай, але не псуй дизайн, то критично, впроваджуй всі 3 пункти»), three additions inside
+  the existing editor: the last result in an exercise's sheet (not in the row), «Copy day» in the day's menu, and Undo after
+  an exercise is taken out. For a coach the last result needs the athlete's `training` grant; without it the line is absent.
+- **Not in the editor: supersets, sections, tempo, a spare exercise.** A superset is made in the workout and kept in the
+  program; a busy machine is answered by the swap list in the workout; tempo goes in the exercise's note. Whether a coach
+  needs any of them on the desktop (5.1) is asked again with PR 8, with a mockup in the existing design.
+- **Monthly summary** (`domain/coaching-month.js`, rules only, no AI): workouts and sets done of planned, missed ones by
+  name, main lifts from → to, muscles under their minimum. Each part exists only for its granted category and only
+  with enough data; a month with no plan shows the fact alone. The coach may send it to the chat with a note; the app
+  never sends it by itself. Planned sets come from `sess.rx`, so a month before it existed shows done sets only.
+- Tests: the summary against a month counted by hand, and silent for a category that is off; the last result absent without
+  the grant.
+- Build: the summary after PR 10.
+
 ## 3. Consent
 
 ### 3.1 One screen at linking (14 Dec)
@@ -802,7 +822,7 @@ attach to an interval through `sub`. Nothing in Stage 1 has to be reshaped for i
 ## 7. Risks and open questions for Ivan
 
 Each is a short choice. **Bold** is my recommendation; without an answer the recommendation is what gets built.
-Ivan answered on 14 Dec; his words are in each row. Open: **Q6**. Q1 has no answer, so its recommendation is built.
+Ivan answered on 14 Dec; his words are in each row. Q1 has no answer, so its recommendation is built.
 
 | # | Question | Options | Why the recommendation |
 |---|---|---|---|
@@ -811,7 +831,7 @@ Ivan answered on 14 Dec; his words are in each row. Open: **Q6**. Q1 has no answ
 | Q3 | Can a coach see the athlete's photos | **Answered 14 Dec:** yes, but only the photos the athlete chooses (Ivan: «Фото, так, але користувач обирає сам») | Built as 1.8: off by default, shared one by one or a day at a time, unshared at once, its own Art. 9 consent, server copy only while shared, encrypted, never to AI. |
 | Q4 | Minors | **Answered** (15 Dec, correcting the first reading of «Неповнолітні ок.»): «тренер може тренувати і … 16-річних … зробити відповідно до європейської політики» — **16+**, the GDPR Art. 8 default (1.4); under 16 refused | Legal check before launch (1.4). |
 | Q5 | Several coaches per athlete | **Answered:** «Чому ні?» — **yes, up to 3, each with own grants** | A strength coach plus a dietitian is the common case. |
-| Q6 | The grade | **Open** — Ivan: «Оцінка? Що? Що це?»; being explained to him. Recommendation unchanged: **A: three levels in words (on plan · needs work · off plan)** · B: 1–5 · C: comment only | Three levels fit the app's only judging colours (`ok` / `warn` / `bad`); a 5-point scale invites false precision. |
+| Q6 | The grade | **Answered** (Ivan, 23 Dec, of the recommendation: «Роби так як було б правильніше і професійніше»): **A: three levels in words (on plan · needs work · off plan)** · B: 1–5 · C: comment only | Three levels fit the app's only judging colours (`ok` / `warn` / `bad`); a 5-point scale invites false precision. |
 | Q7 | Talking back | **Answered:** «так» — **the existing chat opens between a linked coach and athlete** | One small server rule instead of a second chat. |
 | Q8 | Supplements and medicines | **Answered:** «За бажанням.» — **a separate optional category `supps`**: off by default, its own Art. 9 consent row, never bundled with `nutrition` | Medicines can reveal diagnoses, so they get their own tick. |
 | Q9 | After the link ends | **Answered:** «Так» — **the athlete keeps accepted programs and received notes; the coach loses all access at once, own notes included** | A note is about the athlete's data. |

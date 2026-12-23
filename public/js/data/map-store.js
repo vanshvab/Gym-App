@@ -142,9 +142,9 @@ const mapSaved=async()=>(await mapKeys()).filter(k=>String(k).indexOf('off/')===
    One record per activity with a track: {id, k: run|bike|hike, at, p: [lat, lon, dlat, dlon …] in 1e-5°}. On this phone
    only: it is no part of the state, so the sync, the export, the friends and the AI never see it. Per owner, as the photos are.
 
-   Off: keeping places is Ivan's decision and needs the privacy text first (docs/team/specs/run-hike-routes.md, section 11).
-   With EXPLORED_KEEP on, an imported FIT, TCX or GPX file leaves its thinned track here (data/import-rides.js). */
-const EXPLORED_KEEP=false;
+   Only for somebody who switched "My map" on (Ivan, 23 Dec: for people who explore a place, never in the way of the others).
+   Until then, and after it is switched off, an imported FIT, TCX or GPX file leaves no place here (data/import-rides.js). */
+const exploring=()=>!!(ST.settings&&ST.settings.explore===true);
 const trackKey=id=>'trk/'+(photoOwner()?'@'+photoOwner()+'/':'')+id;
 const trackPut=row=>mapKvPut(trackKey(row.id),row);
 const trackDel=id=>mapKvDel(trackKey(id));

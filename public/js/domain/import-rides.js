@@ -118,7 +118,7 @@ function rideRecord(o,l,maxOf){
 }
 
 /* Where a workout went, for My map (domain/explored.js): beside the record, never in it, because a record is synced, exported
-   and read by the AI. Written only where the caller keeps tracks (EXPLORED_KEEP, data/map-store.js). An indoor or virtual
+   and read by the AI. Written only where the caller keeps tracks (exploring(), data/map-store.js). An indoor or virtual
    ride has no place, though its file may name one. A walk and a ski tour count as a hike. */
 const RIDE_TRACK={run:'run',bike:'bike',hike:'hike',walk:'hike',ski:'hike'};
 function rideTrack(out,rec,recs){

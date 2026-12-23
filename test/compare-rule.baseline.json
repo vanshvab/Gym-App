@@ -75,6 +75,11 @@
    "file": "ui/screen-meso.js",
    "line": "(di<n-1?'<button onclick=\"planMoveDay(peM(),'+di+','+(di+1)+');closeSheet();peRedraw()\"><span>Перемістити нижче</span><i>↓</i></button>':'')+",
    "why": "Not a comparison: the move-day-down button's arrow."
+  },
+  {
+   "file": "ui/map-style.js",
+   "line": "const SUMMIT_SIGN='▲\\n';",
+   "why": "a mountain top's sign on the map, no comparison"
   }
  ]
 }

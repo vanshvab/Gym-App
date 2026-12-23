@@ -14,7 +14,7 @@
       rows closes back onto it.
    3. The browser's back does the same as Back, and a deep link opened with no
       history behind it goes back to its logical parent, not out of the app. */
-const {boot,must}=require('./probe.js');
+const {boot,must,SIGNBACK}=require('./probe.js');
 const {SCREENS}=require('./layout-lint.test.js');
 let pass=0,fail=0;
 function t(n,f){return Promise.resolve().then(f).then(function(){console.log('PASS '+n);pass++},function(e){console.log('FAIL '+n+': '+e.message);fail++})}
@@ -67,8 +67,10 @@ const near=(a,b)=>Math.abs(a-b)<=4;
           if(!stack||!stack.length)continue;
           const parent=stack.slice(0,-1), top=stack[stack.length-1];
           /* the parent, scrolled as far as it goes up to 300 px */
-          const y=await pg.evaluate(function(a){if(SHEET)closeSheet();NAV=a.parent;render();
-            const m=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);window.scrollTo(0,Math.min(300,m));return Math.round(window.scrollY)},{parent});
+          await pg.evaluate(function(a){if(SHEET)closeSheet();NAV=a.parent;render()},{parent});
+          await settle();                             // measured at rest: until the transition ends the page still holds the old screen's app bar, 55 px of it
+          const y=await pg.evaluate(function(){
+            const m=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);window.scrollTo(0,Math.min(300,m));return Math.round(window.scrollY)});
           await settle();
           const tab=await pg.evaluate(function(){return TAB});
           await pg.evaluate(function(top){go(top.screen,top.params)},top);
@@ -144,7 +146,7 @@ const near=(a,b)=>Math.abs(a-b)<=4;
           w=await at();
           if(JSON.stringify([w.tab,w.nav])!==JSON.stringify(['me',[]]))bad.push(name+': the second Back landed on '+w.tab+'/'+w.nav.join('>'));
         }
-        await pg.evaluate(function(){CL().token='';CL().user=null});
+        await pg.evaluate(SIGNBACK);
         if(bad.length)throw new Error(bad.join('\n    '));
       });
 
@@ -167,7 +169,7 @@ const near=(a,b)=>Math.abs(a-b)<=4;
           w=await at();
           eq([w.nav,w.sheet],[back,null],'Back to '+back[back.length-1]);
         }
-        await pg.evaluate(function(){CL().token='';CL().user=null});
+        await pg.evaluate(SIGNBACK);
       });
 
       /* a short answer asked from a row stays a sheet — over the Settings screen, which never moves under it */
@@ -217,7 +219,7 @@ const near=(a,b)=>Math.abs(a-b)<=4;
         eq([w.tab,w.nav,w.sheet],['me',['settings','setId'],null],'after Back');
         must(await pg.evaluate(function(){return !!document.querySelector('#view #p_loc')}),'Back did not return to Profile');
         if(!near(w.y,y0))throw new Error('Profile is at '+w.y+' px, it was left at '+y0);
-        await pg.evaluate(function(){CL().token='';CL().user=null});
+        await pg.evaluate(SIGNBACK);
       });
     }
 

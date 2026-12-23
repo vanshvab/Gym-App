@@ -3,6 +3,11 @@
 Older detail (T44, T43, T56, T-GX 2): the project doc `claude/handoff/training.md`.
 
 ## Done (in main)
+- **My gyms and the day card (Ivan, 22 Dec: «Ти обираєш, що там НЕМА, це легше»; «Це окей, все, одобрюю»; the day card: «Да, перший виглядає окей»; the cable handles: «Рукоятки топ»)** — PR of `domain/gyms.js`, `domain/gym-spot.js`, `core/gym-place.js`, `ui/screen-gyms.js`, then this PR (handles). Spec with every decision: `docs/team/specs/my-gyms.md`.
+  - The gym is never asked before a workout: hand, place, habit, last (`gymChoice`). Place and own photo stay on the phone. An edit of a gym is stamped `at` and merged by id.
+  - The warm-up advice leaves the day card when the workout has a warm-up block (`wadvInside`), and opens from that block; otherwise the row stays.
+  - Handles: 53 in six groups (55 were drawn; Ivan took the rotating and the thick one-hand handle out). `magunder` is the narrow moulded piece with broad paddles, `magnarrow` the one with splayed paddles; what a person marked keeps its key. `corebar` has no shop source found.
+  - Open: the first run and the programme choice still use the place presets (`STATION_PLACE`, `STATION_PRESET`). A handle marked missing changes no movement unless a movement names it (rope, V-bar, ankle cuff, neck harness).
 - **What stands in the rest row's keys stands in their middle (Ivan, 22 Dec: «чому -15, 15 не по центру»; of the picture: «клас, можеш публікувати»)** — this PR. `.k-ink` (index.html, by `.k-stack`): a one-line label whose box is cut to the capitals (`text-box: trim-both cap alphabetic`), so centring the box centres the ink in any font; used by −15, +15, «Відпочинок», the time and Finish. The row's keys stood on half a pixel (44 in 47): `padding-top:1px`. The clock's tile (32 px, same corner) reads rounder than the keys: Ivan saw it, «лишай». Test `test/rest-row-centred.test.js` measures rendered pixels, in Onest and in the system font.
 - **Rest timer's keys are rectangles; Save pinned on every finish (Ivan, 22 Dec: «прямокутні з заокругленими краями»; «щоб вона приклеювалася до екрану»)** — this PR. `.restrow` clock and keys and the logger's collapse key take `--r-sm`; `--lgair` gives the logger's header 4 px over the first row and 4 px between the rows, rest or no rest. The finish of a day CHANGED in the gym had no pinned Save (only two buttons at the page's end): `#finsave` is now always in `uiBar`, and there it opens `finProgSheet()` with the same two answers as the card (`finProgAnswers`, one drawing). Its texts moved from `DICT` to `fin.*`. `.resttimer` / the bare `.rkey` in index.html are drawn by nothing (same corner given, not removed). Test: `test/rest-keys-save-bar.test.js`.
 - **A set counts by how hard it was (Ivan, 22 Dec: home sets by effort, «Да, да, звучить логічно», on condition that it is held against the sources first)** — this PR. `stimulus.js` `setWorth` / `planWorth` / `slotWorth` (S230, S231): reserve under 5 or unknown = 1, "5 or more" = 0.5, an unloaded bodyweight set worked out to be easy for this person = down to 0.1. Read by `volumeOf`, `plannedWeeklyVol`, `coachWeek`, `rampForecast`, `sessPlanVolume`. Test `set-effort.test.js`.
@@ -97,6 +102,12 @@ Older detail (T44, T43, T56, T-GX 2): the project doc `claude/handoff/training.m
     - `historyStrip` pictures (block-moved) recaptured with Ivan's yes (22 Dec): the taller card starts the strip at another fraction of a pixel, and the pictures still showed 20 sets where the markup says 18 since #307. The cards did not change.
     - Gone from the look, kept as numbers: the heat map's shades (sets a day) are in the tap on a day and in the sheet behind the large number.
 
+17. **Plan editor, three additions (23 Dec), Ivan's yes** («давай, але не псуй дизайн, то критично, впроваджуй всі 3 пункти»). Test `test/plan-three.test.js`.
+    - An exercise's sheet says what was done last time on that day (`planLast`, the workout's own `lastPerf`); the list of exercises does not change. A movement never done says nothing.
+    - «Copy day» in the day's «…» menu (`planCopyDay`): a new last day, no sets in the weeks already behind; not offered at `PLAN_DAY_MAX`.
+    - An exercise taken out can be taken back from the toast, only while the day is as the removal left it.
+    - Decided against for the ordinary user's editor: supersets, sections, tempo and a spare exercise there. Supersets and swaps are made in the workout and kept in the plan; the note carries tempo.
+
 ## Open picks for Ivan (pictures)
 Program note, before / after, plan sheet, iPhone 13, en and uk, dark and light (`docs/team/handoffs/img/`):
 - before: `notes-before-sheet-{en,uk}-{dark,light}.png` — the warm-up is one line;
@@ -107,3 +118,9 @@ Question: is this the look you want, and should notes also be longer than 160 ch
 - After a restart on New exercise the caller's callback (the picker's `pickTake`, Garmin's `gxPick`) is gone: Save makes the movement and returns to the screen under the form, without handing it on. The picker itself (`window.__pick`) does not survive a restart either.
 - Never use `scripts/ship.sh` (refused on main); `ship-pr.sh` only. A branch/PR that must wait for a yes is pushed by hand and opened with `gh api` WITHOUT auto-merge.
 - Boot probes through `test/probe.js`; shots by `/tmp`-style scripts with `boot({lang,seed:'lifter',theme})`.
+
+## 22 Dec — a note per exercise (#418) and the rest signal
+- Ivan, 22 Dec: «тестуй, покращуй, запускай», the mockups «все так».
+- #418: a note written on an exercise in the gym is kept with the exercise (`profile.exNote`, `domain/session.js` exNote*), in every program.
+- Rest sheet: the row «Signal on a locked screen» says whether the end of the rest will be heard and what is missing (`restSignal`, `restSignalFix` in `ui/screen-train.js`). A rest started offline reaches the server when the phone is back online. Test: `test/rest-signal.test.js`.
+- `test/rest-row-centred.test.js` is 3 red on macOS on main too (−0.75 px, font rendering); CI is what decides.

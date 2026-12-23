@@ -24,8 +24,7 @@ const reply=(W,u)=>{const k=crypto.randomBytes(32).toString('hex');W.DB.db.prepa
   const W=await H.boot({env:{RESEND_API_KEY:'re_test',MAIL_FROM:'OVERHUMAN <no-reply@overhuman.app>'},net});
   for(const keep of [false,true]){
     const sent=[];
-    const P=await boot({lang:'en',seed:'none',page:{serviceWorkers:'block'},wire:async p=>{
-      if(keep)await p.route('**/js/data/map-store.js*',r=>{const s=fs.readFileSync(path.join(__dirname,'../public/js/data/map-store.js'),'utf8');if(!s.includes('EXPLORED_KEEP=false'))throw new Error('no switch');r.fulfill({contentType:'text/javascript',body:s.replace('EXPLORED_KEEP=false','EXPLORED_KEEP=true')})});
+    const P=await boot({lang:'en',seed:'none',session:!keep,page:{serviceWorkers:'block'},wire:async p=>{
       if(keep)await p.route('**/api/**',async r=>{const q=r.request(),u=new URL(q.url()),i={method:q.method(),headers:q.headers()},b=q.postData();if(b!=null&&!/^(GET|HEAD)$/.test(i.method))i.body=b;
         const a=await W.fetchRaw(new Request('https://overhuman.app'+u.pathname+u.search,i)),h={};a.headers.forEach((v,k)=>{h[k]=v});await r.fulfill({status:a.status,headers:h,body:Buffer.from(await a.arrayBuffer())})});
       await p.route('**/api/map/**',r=>{const f=path.join(DIR,decodeURIComponent(new URL(r.request().url()).pathname.slice(9)));if(!fs.existsSync(f)||/pmtiles/.test(f))return r.fulfill({status:404,body:''});r.fulfill({contentType:'application/json',body:fs.readFileSync(f)})});
@@ -35,13 +34,23 @@ const reply=(W,u)=>{const k=crypto.randomBytes(32).toString('hex');W.DB.db.prepa
     const p=P.page, ev=(f,a)=>p.evaluate(f,a), txt=s=>ev(q=>[...document.querySelectorAll(q)].map(e=>e.innerText.trim()).join(' | '),s);
     const bring=async()=>{await ev(()=>importFilesSheet());await p.setInputFiles('#imp_f',[{name:'run.tcx',mimeType:'application/octet-stream',buffer:FILE}]);await p.waitForFunction(()=>IMP&&IMP.plan,null,{timeout:20000});await ev(()=>importGo());await p.waitForSelector('#imp_rides_done');await p.waitForTimeout(300)};
     const open=async()=>{await ev(()=>{closeSheet();viewSet('explored.place','jotunheimen');EXP_M=null;TAB='sport';NAV=[];go('explored')});await p.waitForSelector('.ex-big')};
+    /* What a phone holds with nobody signed in is measured too, and then the sign-in screen lets no sheet open: it stands aside here.
+       After a sign-out, and for a new person, "My map" is off again: off() says so, then switches it on to look under it. */
+    if(keep)await ev(()=>{window.gateOn=()=>false;render()});
+    const off=async m=>{await ev(()=>{closeSheet();viewSet('explored.place','jotunheimen');EXP_M=null;TAB='sport';NAV=[];go('explored')});await p.waitForSelector('.ex-h');is(await ev(()=>exploring()),false,m||'off');await p.click('.ex .k-btn');await p.waitForSelector('.ex-big');is(await txt('.ex-big b'),'0%')};
     if(!keep){
       await t('no way in until Ivan has chosen, and a file leaves no place behind',async()=>{is(await ev(()=>exploredEntry()),'');await bring();is(await ev(()=>acts().length),1);is(await ev(()=>trackIds()),[])});
-      await t('nobody has been anywhere: 0 %, and what to do about it',async()=>{await open();is((await txt('.ex-big b')),'0%');ok((await txt('.ex-note')).length>20,'no words');is(await ev(()=>!!document.querySelector('.ex .k-row')),false,'a delete with nothing to delete')});
+      await t('off is how everybody starts: the screen says what it is and offers it, with no count and nothing to delete',async()=>{await ev(()=>{closeSheet();viewSet('explored.place','jotunheimen');EXP_M=null;TAB='sport';NAV=[];go('explored')});await p.waitForSelector('.ex-h');
+        is(await ev(()=>[!!document.querySelector('.ex-big'),!!document.querySelector('.ex [role=switch]'),!!document.querySelector('.ex .k-row')]),[false,false,false])});
+      await t('ordinary routes never carry the clouds, switched on or off',async()=>{for(const v of ['0','1']){await ev(v=>{exSwitch(v);NAV=[];rtOpen('run')},v);await p.waitForTimeout(500);is(await ev(()=>[!!document.querySelector('.rt-map'),!!document.querySelector('#view .ex,#view .ex-map'),!!(typeof MAPV!=='undefined'&&MAPV&&MAPV.want&&MAPV.want.fog)]),[true,false,false],v)}await ev(()=>exSwitch('0'))});
+      await t('switched on by a tap: 0 % and what to do about it; the same file now leaves its track; switched off, the next one does not',async()=>{await ev(()=>{NAV=[];go('explored')});await p.waitForSelector('.ex-h');await p.click('.ex .k-btn');await p.waitForSelector('.ex-big');is(await txt('.ex-big b'),'0%');ok((await txt('.ex-note')).length>20,'no words');
+        await ev(()=>rmAct(acts()[0].id));await ev(()=>{ST.extGone=[];save()});await bring();is((await ev(()=>trackIds())).length,1,'on');
+        await ev(()=>rmAct(acts()[0].id));await open();is(await ev(()=>trackIds()),[],'gone with its workout');await p.click('.ex [role=switch]');await p.waitForSelector('.ex-h');
+        await ev(()=>{ST.extGone=[];save()});await bring();is(await ev(()=>trackIds()),[],'off again')});
       await P.close();continue;
     }
     await t('with the switch on, a file opens the trail it went along',async()=>{
-      await bring(); is(await ev(()=>trackIds()),[await ev(()=>acts()[0].ext)]); await open();
+      await ev(()=>exSwitch('1')); await bring(); is(await ev(()=>trackIds()),[await ev(()=>acts()[0].ext)]); await open();
       /* 2.66 km by the domain test, where the distances and the trails are the same; the real place holds 235.9, this cut 15.9 */
       const r=await ev(()=>{const s=exSee();return[s.m/1000,s.all/1000]}); ok(Math.abs(r[0]-2.66)<.3,'opened '+r[0]); ok((await txt('.ex-big b'))===Math.round(r[0]/r[1]*100)+'%',await txt('.ex-big b'));
     });
@@ -68,16 +77,16 @@ const reply=(W,u)=>{const k=crypto.randomBytes(32).toString('hex');W.DB.db.prepa
       await ev(async()=>{await mapKvPut('trk/@one/x',{id:'x'});await mapKvPut('exp/@one/oslo',{v:1});await mapKvPut('gpx-own',1)}); const id=await ev(()=>acts()[0].ext);
       is(await kept(),['exp/@one/oslo','exp/jotunheimen','trk/'+id,'trk/@one/x'].sort());
       await ev(()=>wipe()); await p.click('#scrim .btn.danger'); await p.waitForFunction(()=>!acts().length); await p.waitForTimeout(400);
-      is(await kept(),[]); is(await ev(()=>mapKv('gpx-own')),1,'the wipe took something that is no track'); await open(); is(await txt('.ex-big b'),'0%');
+      is(await kept(),[]); is(await ev(()=>mapKv('gpx-own')),1,'the wipe took something that is no track'); await off('cleared');
     });
     const anna=W.user('anna','Anna'), bob=W.user('bob','Bob'), carl=W.user('carl','Carl');
     await t('the same person goes on: the first account signed into gets what this phone kept, signed out it is not seen, signed in again it is back',async()=>{
       await bring(); const id=await ev(()=>acts()[0].ext); await land(anna); is(await ev(()=>trackIds()),[id]); is(await kept(),['trk-own','trk/@'+anna.id+'/'+id].sort()); await open(); ok((await txt('.ex-big b'))!=='0%','the map is empty after the sign-in');
-      await out(); is(await ev(()=>trackIds()),[],'signed out'); await open(); is(await txt('.ex-big b'),'0%');
+      await out(); is(await ev(()=>trackIds()),[],'signed out'); await off('signed out');
       await ev(()=>trackPut({id:'between',k:'run',at:'2026-01-01',p:[1,1,1,1]})); await land(anna); is((await ev(()=>trackIds())).sort(),['between',id].sort(),'Anna again');
     });
     await t('another person signing in on the same phone finds nothing: not the first one\'s tracks, not those kept with nobody signed in',async()=>{
-      await out(); await ev(()=>trackPut({id:'guest',k:'run',at:'2026-01-01',p:[1,1,1,1]})); await land(bob); is(await ev(()=>trackIds()),[]); await open(); is(await txt('.ex-big b'),'0%');
+      await out(); await ev(()=>trackPut({id:'guest',k:'run',at:'2026-01-01',p:[1,1,1,1]})); await land(bob); is(await ev(()=>trackIds()),[]); await off('Bob');
       ok(!(await kept()).some(k=>/guest/.test(k)),'a track of nobody\'s is still there'); await out(); is(await ev(()=>trackIds()),[]); await land(anna); is((await ev(()=>trackIds())).length,2,'Anna\'s own');
     });
     await t('the account deleted: its tracks go from this phone, the workouts stay, and the next person who signs in sees none',async()=>{

@@ -3,6 +3,13 @@
 strings('explored',{
   title:   ['My map','Моя карта'],
   entry:   ['Streets and trails you have been on','Вулиці та стежки, які вже пройдено'],
+  entryOff:['Walk a city and see how much of it you know','Гуляй містом і дивись, скільки його вже пройдено'],
+  offH:    ['Open up your city','Відкрий своє місто'],
+  offT:    ['The map is under clouds. Where you walk, run or ride, they part, and you see how many of the streets are already yours. Your usual routes stay as they are, without clouds.','Карта захована під хмарами. Де гуляєш, бігаєш чи їдеш, там вони розходяться, і видно, скільки вулиць уже пройдено. Звичайні маршрути лишаються без хмар.'],
+  offMine: ['Tracks are kept on this phone only, and only while this is on.','Треки зберігаються лише на цьому телефоні й лише поки це ввімкнено.'],
+  on:      ['Start exploring','Почати досліджувати'],
+  sw:      ['Explore the city','Досліджувати місто'],
+  swS:     ['Turn it off and new tracks are no longer kept. The ones you have stay until you delete them.','Якщо вимкнути, нові треки не зберігатимуться. Наявні лишаться, доки їх не видалити.'],
   places:  ['Place','Місце'],
   map:     ['Map of {place}: {pct} explored','Карта: {place}, відкрито {pct}'],
   pct:     ['{n}%','{n} %'],

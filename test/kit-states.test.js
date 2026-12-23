@@ -10,7 +10,9 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
 
 (async()=>{
   let P;
-  try{P=await boot({lang:'uk',seed:'lifter',page:{viewport:{width:390,height:844},isMobile:true,hasTouch:true}})}catch(e){P=null}
+  try{P=await boot({lang:'uk',seed:'lifter',page:{viewport:{width:390,height:844},isMobile:true,hasTouch:true},
+    wire:pg=>pg.route(/openfoodfacts/,()=>{})})}                    // the shop database never answers
+  catch(e){P=null}
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
   const pg=P.page;
   /* navigator.vibrate is how Android feels a haptic; record what was asked. */
@@ -74,7 +76,6 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
   });
 
   await t('the barcode lookup waits with the spinner, not still text (Ivan\'s "Searching…" sheet)',async()=>{
-    await pg.route(/openfoodfacts/,()=>{});                        // the answer never comes
     await pg.evaluate(()=>{NAV=[];render();lookupCode('4260686521343')});
     /* Wait for the sheet, not a fixed 150 ms: under the parallel test run the
        sheet can take longer to draw, and the check turned red with nothing wrong. */
