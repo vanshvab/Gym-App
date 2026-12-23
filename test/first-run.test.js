@@ -35,7 +35,9 @@ async function wire(page,W){
   });
 }
 const PHONE={viewport:{width:390,height:844},isMobile:true,hasTouch:true};
-const fresh=lang=>boot({lang,seed:'none',onboarded:false,page:PHONE});
+const fresh=(lang,o)=>boot(Object.assign({lang,seed:'none',onboarded:false,page:PHONE},o));
+/* A phone nobody has signed in on: the email and the code come first (Ivan, 22 Dec), through the real Worker. */
+const OUT=W=>({session:false,wire:pg=>wire(pg,W)});
 const tap=async(p,s)=>{await p.click(s);await p.waitForTimeout(250)};
 const at=p=>p.evaluate(()=>onboardStep()&&onboard().at);
 /* every set of the open workout filled and ticked, then Finish and Save as their own buttons do it */
@@ -46,10 +48,11 @@ async function finish(p){
 }
 /* …and the questions the app asks after it: the copy on the account is agreed to, AI is not. */
 async function signIn(p,mail,known){
-  await tap(p,'#fskeep');await p.waitForSelector('#au_mail');await p.fill('#au_mail',mail);await p.click('#au_go');
+  await p.waitForSelector('#au_mail');await p.fill('#au_mail',mail);await p.click('#au_go');
   await p.waitForSelector('#au_code',{timeout:10000});await p.fill('#au_code',lastCode());
   await p.waitForFunction(()=>signedIn(),null,{timeout:15000});
   if(known)return;                                       // an account that has already answered is not asked again
+  await p.waitForSelector('[data-consent="age"] [data-yes]',{timeout:20000});await tap(p,'[data-consent="age"] [data-yes]');
   await p.waitForSelector('[data-consent="sync"] [data-yes]',{timeout:20000});
   const before=COPIES();
   await tap(p,'[data-consent="sync"] [data-yes]');
@@ -61,9 +64,9 @@ async function signIn(p,mail,known){
 (async function(){
   const W=await H.boot({net,env:{RESEND_API_KEY:'re_test',MAIL_FROM:'OVERHUMAN <no-reply@overhuman.app>'}});
   COPIES=()=>W.DB.db.prepare('SELECT COUNT(*) AS n FROM user_state').get().n;
-  const A=await fresh('en');
+  const A=await fresh('en',OUT(W));
   if(!A){console.log('SKIP: playwright is not installed here');process.exit(0)}
-  const a=A.page; await wire(a,W);
+  const a=A.page;
 
   /* ---------- 1. the arithmetic ---------- */
   const D=await a.evaluate(()=>{
@@ -99,10 +102,14 @@ async function signIn(p,mail,known){
     is(D.myo.filter(x=>x.t!=='isolation'||x.lo<8||x.sc!=='last'),[]);is(D.off,false)});
 
   /* ---------- 2. the walk ---------- */
+  const gate=await a.evaluate(()=>({g:!!document.querySelector('.signin'),fs:!!document.querySelector('.fs')}));
+  t('a new phone asks for the account first, the first run is behind it',()=>is(gate,{g:true,fs:false}));
+  const early=await signIn(a,'first.run@example.no');
+  t('nothing leaves the phone before the yes to a copy on the account; after it the copy is there',()=>is([early,COPIES()],[0,1]));
   const home=await a.evaluate(()=>({on:document.querySelector('.fs-card[data-on="true"]').dataset.p,cards:document.querySelectorAll('.fs-card[data-p]').length,
     links:[...document.querySelectorAll('.fs-legal a')].map(x=>x.getAttribute('href')),sign:!!document.querySelector('.fs-sign')}));
-  t('the first screen: four programs, the first one chosen, sign-in for who has an account, terms and privacy',()=>
-    is(home,{on:'fb3',cards:4,links:['/terms.html','/privacy.html'],sign:true}));
+  t('then the first screen: four programs, the first one chosen, terms and privacy, and no second sign-in',()=>
+    is(home,{on:'fb3',cards:4,links:['/terms.html','/privacy.html'],sign:false}));
   await tap(a,'.fs-sex button:first-child');
   const more='.fs-card[data-p="fb3"] .fs-pm button:last-child';await tap(a,more);
   await tap(a,'#fsgo');
@@ -137,23 +144,25 @@ async function signIn(p,mail,known){
   t('closed in the middle of it: the workout is still there and the first run does not come back',()=>is(mid,true));
   await finish(a);
   const done=await a.evaluate(()=>({scr:NAV.length&&NAV[NAV.length-1].screen,n:ST.sessions.length,keep:!!document.querySelector('#fskeep'),no:!!document.querySelector('#fsnot'),signed:signedIn()}));
-  t('the first workout is saved with no account, and its own screen offers one and a way past it',()=>is(done,{scr:'fsdone',n:1,keep:true,no:true,signed:false}));
-  const early=await signIn(a,'first.run@example.no');
-  const inn=await a.evaluate(()=>({n:ST.sessions.length,scr:NAV.length&&NAV[NAV.length-1].screen,keep:!!document.querySelector('#fskeep')}));
-  t('signed in: the workout stays and nothing is left to ask',()=>is([inn.n,inn.keep],[1,false]));
-  t('nothing leaves the phone before the yes to a copy on the account; after it the copy is there',()=>is([early,COPIES()],[0,1]));
+  t('the first workout is saved, its own screen asks for no account and has one way on',()=>is(done,{scr:'fsdone',n:1,keep:false,no:true,signed:true}));
+  await a.waitForTimeout(500);await a.evaluate(()=>syncNow(true));await a.waitForFunction(()=>!SYNCING,null,{timeout:20000});   // her workout is on the account
   t('no page error on her way',()=>ok(A.clean(),A.errors.join(' ; ')));
   const hers=await a.evaluate(()=>ST.sessions[0].id);
   await A.close();
 
-  /* a second phone: its own first workout, an empty one, then the same account */
-  const B=await fresh('uk'), b=B.page; await wire(b,W);
-  await tap(b,'#fsempty');
-  const blank=await b.evaluate(()=>({draft:!!ST.draft,n:ST.draft&&ST.draft.entries.length,picks:document.querySelectorAll('.fs-picks button').length,add:!!document.querySelector('#fsadd'),plan:ST.mesos.length}));
+  const E0=await fresh('uk'), e0=E0.page;
+  await tap(e0,'#fsempty');
+  const blank=await e0.evaluate(()=>({draft:!!ST.draft,n:ST.draft&&ST.draft.entries.length,picks:document.querySelectorAll('.fs-picks button').length,add:!!document.querySelector('#fsadd'),plan:ST.mesos.length}));
   t('«Пусте тренування»: straight into it, four common exercises to tap, no plan made and nothing asked',()=>is(blank,{draft:true,n:0,picks:4,add:true,plan:0}));
-  await tap(b,'.fs-picks button:first-child');
-  await finish(b);
-  const his=await b.evaluate(()=>ST.sessions.map(s=>s.id));
+  await tap(e0,'.fs-picks button:first-child');
+  await finish(e0);
+  const kept=await e0.evaluate(()=>JSON.stringify(ST.sessions));
+  t('…and it is saved',()=>is(JSON.parse(kept).length,1));
+  await E0.close();
+
+  /* A second phone, used without an account while that was still possible (that very workout is on it), then the same account. */
+  const B=await fresh('uk',Object.assign(OUT(W),{onboarded:true,state:'ST.sessions='+kept+';'})), b=B.page;
+  const his=JSON.parse(kept).map(x=>x.id);
   await signIn(b,'first.run@example.no',true);
   await b.waitForFunction(()=>ST.sessions.length===2,null,{timeout:15000}).catch(()=>{});
   const both=await b.evaluate(()=>ST.sessions.map(s=>s.id).sort());

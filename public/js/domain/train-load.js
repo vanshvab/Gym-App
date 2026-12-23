@@ -92,11 +92,13 @@ function loadZoneBase(date){
         let sum=0,mid=0;
         for(let i=0;i<5;i++){const s=+a.zones[i];if(s>0){sum+=s;mid+=s*LOAD_ZMID[i]}}
         if(!(sum>0)||Math.abs(sum-a.dur*60)>LOAD_ZB.COVER*a.dur*60)return;
-        out.push({date:a.date,v:a.hr/(mid/sum)});
+        out.push({day:loadDiff('2000-01-01',a.date),v:a.hr/(mid/sum)});
       });
-      return out;
+      return out.sort((x,y)=>x.v-y.v);                                   // sorted once; a date only picks out of it
     });
-    const v=all.filter(x=>x.date<=date&&loadDiff(x.date,date)<LOAD_ZB.DAYS).map(x=>x.v).sort((x,y)=>x-y), n=v.length;
+    const D=loadDiff('2000-01-01',date), v=[];
+    for(let i=0;i<all.length;i++){const k=D-all[i].day;if(k>=0&&k<LOAD_ZB.DAYS)v.push(all[i].v)}
+    const n=v.length;
     if(n<LOAD_ZB.MIN)return null;
     return n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2;
   });

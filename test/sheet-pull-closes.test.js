@@ -21,7 +21,7 @@
      node test/sheet-pull-closes.test.js       part 1: (1), and every other sheet of (2)
      node test/sheet-pull-closes-2.test.js     part 2: the rest of (2) — split for the runner's 240 s
 */
-const {boot,must}=require('./probe.js');
+const {boot,must,SIGNBACK}=require('./probe.js');
 const L=require('./layout-lint.test.js');
 let pass=0,fail=0;
 async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
@@ -40,12 +40,11 @@ const FRIENDS=[
   {id:'friends: weekly plan, from Settings', go:SIGN+"NAV=[{screen:'settings',params:{}}];render();cpShareSheet()"}];
 
 function run(part){(async()=>{
-  const P=await boot({lang:'en',seed:'lifter',clock:L.LINT_CLOCK,
+  /* Signed in with no server behind it: every call fails as it does offline. Nothing in a pull needs one. */
+  const P=await boot({lang:'en',seed:'lifter',clock:L.LINT_CLOCK,wire:q=>q.route('**/api/**',r=>r.abort()),
     page:{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2}});
   if(!P){console.log('0 passed, 1 failed (no browser)');process.exit(1)}
   const pg=P.page;
-  /* Signed in with no server behind it: every call fails as it does offline. Nothing in a pull needs one. */
-  await pg.route('**/api/**',r=>r.abort());
   /* The blur behind a sheet costs this headless browser about a second a frame, drawn in software; the gesture is
      the same without it (dragToClose, ui/shell.js, never reads it), so the run is four minutes shorter. */
   await pg.addStyleTag({content:'.scrim{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}'+
@@ -138,7 +137,7 @@ function run(part){(async()=>{
     await t('every sheet pulled down from its body closes onto the place it was opened over (part '+part+' of 2)',async()=>{
       const bad=[];let n=0;
       for(const s of L.SHEETS.concat(L.CREW_SHEETS,FRIENDS).filter((x,i)=>i%2===part-1)){
-        await pg.evaluate(()=>{if(SHEET)closeSheet();CL().token=null;CL().user=null});
+        await pg.evaluate('if(SHEET)closeSheet();'+SIGNBACK);
         try{await pg.evaluate(g=>{(0,eval)(g)},s.go)}catch(e){continue}
         /* a sheet that cannot open on the fixture (it needs what the lifter has not got) is skipped, as in the lint */
         if(!await pg.evaluate(()=>!!document.querySelector('#scrim .sheet')))continue;
@@ -169,7 +168,7 @@ function run(part){(async()=>{
           else if(Math.abs(a.y-b.y0)>1)bad.push(s.id+': the page under it moved from '+b.y0+' to '+a.y+' px');
         }
       }
-      await pg.evaluate(()=>{if(SHEET)closeSheet();CL().token=null;CL().user=null});
+      await pg.evaluate('if(SHEET)closeSheet();'+SIGNBACK);
       must(n>=20,'only '+n+' sheets opened: the lists or the fixture changed');
       ok(!bad.length,bad.length+' of '+n+' sheets:\n  '+bad.join('\n  '));
       console.log('  '+n+' sheets pulled down');

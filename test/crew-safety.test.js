@@ -46,9 +46,8 @@ async function run(lang){
   const cid=(await W.call('POST','comments',{workout_id:'w1',body:'stygg kommentar'},bjorn)).data.id;
   await W.call('POST','messages',{to:'anna',body:'hei du'},bjorn);
 
-  const A=await boot({lang,seed:'none',state:SIGNIN(anna)});
+  const A=await boot({wire:pg=>wire(pg,W),lang,seed:'none',state:SIGNIN(anna)});
   if(!A)return null;
-  await wire(A.page,W);
   const o={};
   const sheetText=()=>A.page.evaluate(()=>{const s=document.querySelector('#scrim .sheetc');return s?s.innerText:''});
 
@@ -116,8 +115,7 @@ async function run(lang){
   await A.close();
 
   /* the owner's phone */
-  const B=await boot({lang,seed:'none',state:SIGNIN(owner)});
-  await wire(B.page,W);
+  const B=await boot({wire:pg=>wire(pg,W),lang,seed:'none',state:SIGNIN(owner)});
   await B.screen("TAB='crew';crewSet('friends');CREWDATA={};NAV=[]",'.crewseg');
   await B.page.waitForSelector('.safreports',{timeout:8000});
   o.ownerCount=await B.page.evaluate(()=>document.querySelector('.safreports .k-value').innerText.trim());

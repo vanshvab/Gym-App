@@ -146,9 +146,9 @@ const SHEETS=[
   /* the profile photo: your own picture or one of the ready avatars (ui/screen-profile.js) */
   ['profile photo',  'avaTap'],
   ['profile photo: own photos', "['ant','bear','camel','cat','cow'].forEach((k,i)=>{ST.profile.avaMine=(ST.profile.avaMine||[]).filter(x=>x.id!=='sw'+i).concat({id:'sw'+i,at:i+1,src:'/img/ava/'+k+'.jpg'})});avaTap"],
+  ['data on this phone','signinData'],           // signing in is a screen of its own since 22 Dec: layout-lint's `signin` rows
   ['profile photo: an animal large', 'avaView', "'raccoon'"],
   ['profile photo: own photo large', "ST.profile.avaMine=[{id:'sw0',at:1,src:'/img/ava/ant.jpg'}];avaView", "'my:sw0'"],
-  ['sign in',        'authSheet'],
   ['enter code',     'codeSheet'],
   ['coverage',       'coverageSheet'],
   ['food colours',   'mealKeySheet'],   // Diary › By hour: the colour key's sheet (Ivan, 21 Dec, variant B)
@@ -256,7 +256,9 @@ const LANG_SHEETS=[
    lifter uses for an exercise. Shared by the Ukrainian sweeps. */
 const UK_ALLOWED=new Set([
   'OVERHUMAN','OH','Hevy','Garmin','garmin','MacroFactor','Google','USDA','DRI','Strava','Zwift','Apple','iPhone',
-  'CSV','PDF','zip','https','com','HRV','Body','Battery',
+  'CSV','PDF','QR-','zip','https','com',
+  'Marta','marta','lifts',  // the name and handle of the seeded session (test/probe.js), on every screen that names the account
+  'HRV','Body','Battery',
   /* watches and platforms named on Connections, the watch file formats, and API (Sport modes, Ivan 21 Dec) */
   'Android','Whoop','Polar','Coros','Oura','FIT','GPX','TCX','API',
   'MEV','MAV','MRV','RIR','RPE','RP','DL','e1RM','kcal','kg','lb',
@@ -331,7 +333,7 @@ const ND_SCREENS=[
   ['nd-cal-empty',     nd("ST.cal={};"+ndMode('cal.scope','swim')+"NAV=[{screen:'cal',params:{}}]")],
   /* Form and Fitness (ui/screen-form.js): a plan with a race ahead, and a history too short; the sport's page with a plan for today */
   ['nd-form',          nd(CAL_SEED+"if(window.__thr0===undefined)window.__thr0=ST.thr||{};ST.thr={p:{id:'p',kind:'power',sport:'bike',v:250,from:'2020-01-01',at:1,src:'typed',off:false}};ST.activities=ST.activities.filter(a=>!/^fmx/.test(a.id)).concat(Array.from({length:30},(_,k)=>({id:'fmx'+k,type:'bike',date:addDays(today(),-2*k-1),dur:60,np:190,dist:28,source:'garmin'})));NAV=[{screen:'form',params:{sc:'bike'}}]")],
-  ['nd-form-home',     nd("ST.cal.c5.date=today();"+ndMode('sport.scope','bike')+"NAV=[];TAB='train'")],
+  ['nd-form-home',     nd(CAL_SEED+"ST.cal.c5.date=today();"+ndMode('sport.scope','bike')+"NAV=[];TAB='train'")],
   ['nd-form-short',    nd("ST.cal={};ST.activities=ST.activities.filter(a=>!/^fmx/.test(a.id)).concat({id:'fmx0',type:'swim',date:addDays(today(),-3),dur:40,dist:1.5,source:'manual'});NAV=[{screen:'form',params:{sc:'swim'}}]")],
   ['nd-form-all',      nd("ST.cal={};ST.thr=window.__thr0||{};ST.activities=ST.activities.filter(a=>!/^fmx/.test(a.id));NAV=[{screen:'form',params:{sc:'all'}}]")],
   ['nd-patterns',      nd("NAV=[{screen:'recPat',params:{}}]")],

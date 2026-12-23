@@ -117,8 +117,8 @@ and all. The figures here name every muscle the designer drew, they go into
 the HTML with the rest of the screen rather than hydrating a frame late, and
 nothing in them paints black and has to be repainted afterwards.
 
-The sculpted figure that stands over those maps (`public/img/body/*-1.webp`, `public/js/data/body-figure.js`) is ours too:
-his and hers, front and back. The figures and their clothes were made with Recraft on 22 Dec 2026 on a paid plan, whose
+The sculpted figure that stands over those maps (`public/img/body/*-2.webp`, `public/js/data/body-figure.js`) is ours too:
+his and hers, front, back and in profile. The figures and their clothes were made with Recraft on 22 Dec 2026 on a paid plan, whose
 terms give the images to the account's holder, commercial use included
 (https://www.recraft.ai/docs/plans-and-billing/commercial-rights-ownership-and-copyright), but not for training AI. The
 muscles, the violet and the red were then drawn over them by our own scripts. No photograph, real person, brand or
@@ -260,6 +260,13 @@ sizes: `<id>.webp` (900 × 900, the stage) and `<id>-s.webp` (480 × 480, a tile
 Recraft (model `nano_banana_3`, some sharpened with its crisp upscale) on a paid account, whose output belongs to the account
 holder; then cut out and toned to graphite and violet. No real gym, person or brand is in them. Each file says what it is in its
 XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`). `test/gyms-ui.test.js` holds the folder.
+
+## Sign-in pictures (`public/img/signin`)
+
+The 15 animals of the sign-in screen (`SIGN_PICS`, `ui/screen-signin.js`), cut out, up to 1200 px on the long side, vendored.
+AI illustrations generated on 22 Dec 2026 with Recraft (model `nano_banana_3`) on a paid account, whose output belongs to
+the account holder, and chosen by Ivan. No name, logo or text of a real company is in them. Each file says what it is in its XMP (`DigitalSourceType` =
+`trainedAlgorithmicMedia`). `test/signin-gate.test.js` holds the folder.
 
 ## Recipe pictures (`public/img/recipes`)
 

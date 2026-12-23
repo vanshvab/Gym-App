@@ -57,7 +57,7 @@
    screen. `--prune` takes fixed ones out of the list. `--rebaseline` rewrites
    it whole (only when Ivan agrees). */
 const fs=require('fs'),path=require('path');
-const {boot}=require('./probe.js');
+const {boot,SIGNBACK}=require('./probe.js');
 const DFILL=require('./day-fill-seed.js');
 const {AN_LINT}=require('./food-an-seed.js');
 const BASE=path.join(__dirname,'layout-lint.baseline.json');
@@ -285,7 +285,7 @@ const SCREENS=[
    signed out, and its rows were gone (`adm-sync|button|#u#`, 22 Dec). The answers a screen needs are in place. */
 const CREW_SIGN="CL().token='t';CL().user={handle:'ivan',name:'Ivan'};ST.settings.feedVis={v:'all',at:1};VISASKED=true;VISSENT=true;"+
   "window.__crew=true;";
-const CREW_OFF="if(window.__crew){window.__crew=false;CL().token=null;CL().user=null}";
+const CREW_OFF="if(window.__crew){window.__crew=false;"+SIGNBACK+"}";   // back to the seeded account: nobody signed out sees any of these screens (22 Dec)
 const CREW_DATA="var __id=function(n){return(CAT.find(function(e){return e.name===n})||{}).id};FIND.busy=false;"+
   "FIND.data={know:[{handle:'taras.m',name:'Taras Melnyk',why:{k:'mutual',n:3},rel:'none'},{handle:'oleksandra.bondarenko_lift',name:'Oleksandra Bondarenko-Hrytsenko',why:{k:'via',name:'Masha Kovalenko-Sydorenko'},rel:'accepted'}],"+
   "active:[{handle:'dmytro',name:'Dmytro Savchenko',why:{k:'active',n:5},rel:'none'},{handle:'iryna.fit',name:'Iryna Shevchuk',why:{k:'active',n:4},rel:'pending'}],near:[]};"+
@@ -347,7 +347,15 @@ const ADM_SCREENS=[
   {id:'adm-stale',    go:ADM_SIGN+"ADMC.overview={at:Date.now()+36e5,err:'stale'};NAV=[{screen:'admin'}]"},
   {id:'adm-code',     go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminCode'}]", input:'#adm_code'},
 ];
+/* The sign-in screen (Ivan, 22 Dec): signed out for as long as it stands, CREW_OFF signs the lifter back in. The email step with
+   the tallest and the widest picture, the code step, and an error on each. */
+const SIGN_OUT=(pic,code,msg)=>"window.__crew=true;CL().token=null;CL().user=null;CL().email="+JSON.stringify(code?'marta.kovalenko@example.com':'')+";CL().codeAt="+(code?'Date.now()':'0')+
+  ";SIGN_PIC="+JSON.stringify(pic)+";SIGN_MSG="+(msg||"''")+";NAV=[]";
 const CREW_SCREENS=[
+  {id:'signin', go:SIGN_OUT('rheli')},
+  {id:'signin-wide', go:SIGN_OUT('huskies',false,"t('signin.noMail')")},
+  {id:'signin-code', go:SIGN_OUT('crab',true)},
+  {id:'signin-code-error', go:SIGN_OUT('elephant2',true,"t('signin.noCode')")},
   /* Settings › Access and privacy signed in: the whole list, AI with the master on and off, the details with the most text */
   {id:'acc-list',    go:ACC_SIGN+"NAV=[{screen:'settings'},{screen:'access'}]"},
   {id:'acc-ai',      go:ACC_SIGN+"NAV=[{screen:'settings'},{screen:'access'},{screen:'accAi'}]"},

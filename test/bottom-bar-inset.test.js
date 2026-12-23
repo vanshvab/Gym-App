@@ -56,8 +56,12 @@ const CASES=[
         const r=await E(()=>{const s=SEEN;window.SEEN=null;return s});
         must(r.length>10,'only '+r.length+' frames were seen');
         const off=Math.max(...r.map(x=>Math.abs(x.bottom-x.edge)));ok(off<=1,'it left its place by '+off.toFixed(1)+' px');
+        /* The finger's glide outlives the finger: on a slow machine it carried the page 20 px back off the end after
+           scrollTo, and the page was read there (CI, 23 Dec). So the page comes to rest first, and is at its end when read. */
+        await E(()=>new Promise((done,no)=>{let y=scrollY,n=0,all=0;const f=()=>{n=scrollY===y?n+1:0;y=scrollY;if(n>=20)return done();if(++all>600)return no(new Error('the page never comes to rest'));requestAnimationFrame(f)};f()}));
         await E(()=>window.scrollTo(0,1e6));await pg.waitForTimeout(80);
         must(await E(()=>window.scrollY)>20,'the page does not scroll');
+        must(await E(()=>document.documentElement.scrollHeight-innerHeight-scrollY)<=1,'the page is not at its end');
         const e=await E(()=>{const b=document.querySelector('#view .k-bar');return{at:AT(),last:b.parentElement.querySelector('.k-body').getBoundingClientRect().bottom}});
         near(e.at.bottom,e.at.edge,'the bar at the end of the page');ok(e.last<=e.at.top+0.5,'the page ends at '+e.last+' under the bar at '+e.at.top)});
       if(C.field)await t(phone+', '+C.id+': on the keyboard it keeps the same room, and comes back',async()=>{
