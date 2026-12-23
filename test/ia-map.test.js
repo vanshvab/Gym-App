@@ -70,6 +70,9 @@ const SCREEN_OF={
   'settings signed in':'settings','profile signed in':'setId','notifications signed in':'setNotif',
   /* the Feed signed in, Find athletes, the one-time «Хто бачить твої тренування» (Ivan, 15 Dec) */
   'crew-feed':'crew',athletes:'athletes',post:'post','sheet:vis first':'visSheet','sheet:vis teen':'visSheet',
+  /* routes on the real map (ui/screen-routes.js); off until Ivan's word */
+  'route one':'trail','route follow':'trailGo','routes mine':'trailsMine','map credits':'mapBy',
+  'sheet:route worked out':'trail','sheet:routes filter':'routes','sheet:routes order':'routes',
   /* friend competitions (Ivan, 20 Dec; ui/screen-compete.js) */
   compete:'compete','compete-all':'compete','compete-grow':'compete','compete-result':'compete',vs:'vs','sheet:plan share':'cpShareSheet',
   'sheet:food unit':'pfUnitSheet','sheet:food unit pack':'pfUnitSheet','sheet:food dri':'pfDriInfo',

@@ -23,7 +23,7 @@ let MAPME=null, MAPV=null, MAPWANT=null, MAPOFF=0, MAPDEAD='';
 
 function mapSlot(o){
   return'<div class="ohm'+(o.cls?' '+o.cls:'')+'" data-ohm role="group" aria-label="'+uiAttr(o.label)+'"><div class="ohm-in" id="ohmap"></div>'+(o.over||'')+
-    '<button type="button" class="ohm-by" translate="no" onclick="go(\'mapBy\')">'+MAP_CREDIT+'</button></div>';
+    '<button type="button" class="ohm-by" translate="no" onclick="go(\'mapBy\')"><span>'+MAP_CREDIT+'</span></button></div>';
 }
 function mapWant(o){MAPWANT=o}
 const mapDark=()=>{const c=getComputedStyle(document.documentElement).colorScheme,a=document.documentElement.getAttribute('data-theme');

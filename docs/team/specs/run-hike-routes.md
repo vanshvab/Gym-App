@@ -186,6 +186,8 @@ scripts/maps/osm_relations.py, kartverket_routes.py, build_routes.py -> routes/{
 R2 bucket  ->  GET /api/map/<file> (worker/map.js)  ->  data/map-store.js  ->  ui/map-view.js, ui/screen-routes.js
 ```
 
+- The routes of the whole of Norway were built once as a trial: 9,182 of them (8,476 hikes, 677 rides, 29 runs), before pieces of
+  one path were joined. As map tiles, Oslo and Jotunheimen are built.
 - MapLibre is 1.5 MB (415 KB compressed), fetched on the first opened map and then kept by the service worker.
 - A square of 1° by 0.5° is the smallest place the server is ever asked about. The position is asked on the tap, stays in
   memory and is never written down.
@@ -194,13 +196,17 @@ R2 bucket  ->  GET /api/map/<file> (worker/map.js)  ->  data/map-store.js  ->  u
 | Route | Ours | Published |
 |---|---|---|
 | Gjendesheim – Besseggen – Memurubu | 14.1 km, 1,041 m | about 14 km, 1,000 to 1,200 m (Visit Norway) |
+| Preikestolen, one way | 4.2 km, 356 m | about 4 km; 500 m is quoted for the whole trip, where ours is 430 m (up both ways) |
+| Trolltunga, one way | 11.1 km, 1,012 m | 27 to 28 km there and back, about 900 m; the route in OpenStreetMap is 2.5 km shorter each way |
+| Romsdalseggen, from Venjesdalen | 10.6 km, 913 m | 10.3 km, 970 m (Visit Norway) |
+| Spiterstulen – Galdhøpiggen, one way | 6.5 km, 1,402 m | 11 to 13 km there and back, about 1,300 m |
 | Maridalsrunden | 19.5 km | 21 km (OSM tag) |
 | Losbyrunden store | 10.3 km | 9.8 km (OSM tag) |
 | Blekslirunden | 7.2 km | 7.5 km (OSM tag) |
 | Kultursti Hogstad | 4.9 km | 5.1 km (OSM tag) |
 | Trulsrunden | 4.4 km | 4.4 km (OSM tag) |
 
-  Climb has a published figure for Besseggen only; the other rows check the length. A route whose line has a real hole or
+  The last five rows check the length only: their source gives no climb. A route whose line has a real hole or
   branches is left out rather than guessed.
 - One path that Kartverket keeps as several numbers is joined where the pieces touch; several routes left with one name carry
   the nearest place in the title ("Kyststi Oslo, Bekkelaget"). A line within one metre of height for over 2 km lies on a

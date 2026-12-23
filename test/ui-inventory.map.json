@@ -20701,5 +20701,341 @@
   "screen": "weekAn",
   "block": "weekAn",
   "view": "як є"
+ },
+ "map credits|button|Back": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapBy",
+  "block": "mapBy",
+  "view": "як є"
+ },
+ "map credits|button|ESA WorldCover project #": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapBy",
+  "block": "mapBy",
+  "view": "як є"
+ },
+ "map credits|button|GeoNames": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapBy",
+  "block": "mapBy",
+  "view": "як є"
+ },
+ "map credits|button|Kartverket": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapBy",
+  "block": "mapBy",
+  "view": "як є"
+ },
+ "map credits|button|MapLibre, PMTiles": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapBy",
+  "block": "mapBy",
+  "view": "як є"
+ },
+ "map credits|button|Natural Earth": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapBy",
+  "block": "mapBy",
+  "view": "як є"
+ },
+ "map credits|button|OpenStreetMap contributors": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapBy",
+  "block": "mapBy",
+  "view": "як є"
+ },
+ "map credits|button|Overture Maps Foundation": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapBy",
+  "block": "mapBy",
+  "view": "як є"
+ },
+ "map credits|button|Terrain Tiles": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapBy",
+  "block": "mapBy",
+  "view": "як є"
+ },
+ "route follow|button|Back": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trailGo",
+  "block": "trailGo",
+  "view": "як є"
+ },
+ "route follow|button|Finish": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trailGo",
+  "block": "trailGo",
+  "view": "як є"
+ },
+ "route follow|button|Show where I am": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trailGo",
+  "block": "trailGo",
+  "view": "як є"
+ },
+ "route follow|button|© OpenStreetMap contributors, Overture, Kartverk": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trailGo",
+  "block": "trailGo",
+  "view": "як є"
+ },
+ "route one|button|Add a photo": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trail",
+  "block": "trail",
+  "view": "як є"
+ },
+ "route one|button|Add to favourites": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trail",
+  "block": "trail",
+  "view": "як є"
+ },
+ "route one|button|Back": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trail",
+  "block": "trail",
+  "view": "як є"
+ },
+ "route one|button|Download GPX": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trail",
+  "block": "trail",
+  "view": "як є"
+ },
+ "route one|button|How this is worked out": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trail",
+  "block": "trail",
+  "view": "як є"
+ },
+ "route one|button|Mark as done": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trail",
+  "block": "trail",
+  "view": "як є"
+ },
+ "route one|button|Save for offline": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trail",
+  "block": "trail",
+  "view": "як є"
+ },
+ "route one|button|Send to a friend": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trail",
+  "block": "trail",
+  "view": "як є"
+ },
+ "route one|button|Start": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trail",
+  "block": "trail",
+  "view": "як є"
+ },
+ "route one|button|© OpenStreetMap contributors, Overture, Kartverk": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trail",
+  "block": "trail",
+  "view": "як є"
+ },
+ "routes mine|button|Back": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trailsMine",
+  "block": "trailsMine",
+  "view": "як є"
+ },
+ "routes mine|tab|Done": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trailsMine",
+  "block": "trailsMine",
+  "view": "як є"
+ },
+ "routes mine|tab|Favourites": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trailsMine",
+  "block": "trailsMine",
+  "view": "як є"
+ },
+ "routes mine|tab|Files": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trailsMine",
+  "block": "trailsMine",
+  "view": "як є"
+ },
+ "routes|button|Add a GPX file": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes",
+  "view": "як є"
+ },
+ "routes|button|Back": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes",
+  "view": "як є"
+ },
+ "routes|button|How the list is ordered": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes",
+  "view": "як є"
+ },
+ "routes|button|Length and climb": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes",
+  "view": "як є"
+ },
+ "routes|button|Near me": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes",
+  "view": "як є"
+ },
+ "routes|button|Search": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes",
+  "view": "як є"
+ },
+ "routes|button|© OpenStreetMap contributors, Overture, Kartverk": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes",
+  "view": "як є"
+ },
+ "routes|tab|Hike": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes",
+  "view": "як є"
+ },
+ "routes|tab|Ride": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes",
+  "view": "як є"
+ },
+ "routes|tab|Run": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes",
+  "view": "як є"
+ },
+ "sheet:route worked out|button|Close": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trail",
+  "block": "route worked out",
+  "view": "як є"
+ },
+ "sheet:routes filter|button|# km+": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes filter",
+  "view": "як є"
+ },
+ "sheet:routes filter|button|# m+": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes filter",
+  "view": "як є"
+ },
+ "sheet:routes filter|button|#–# km": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes filter",
+  "view": "як є"
+ },
+ "sheet:routes filter|button|#–# m": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes filter",
+  "view": "як є"
+ },
+ "sheet:routes filter|button|Any": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes filter",
+  "view": "як є"
+ },
+ "sheet:routes filter|button|Close": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes filter",
+  "view": "як є"
+ },
+ "sheet:routes filter|button|Done": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes filter",
+  "view": "як є"
+ },
+ "sheet:routes filter|button|Up to # km": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes filter",
+  "view": "як є"
+ },
+ "sheet:routes filter|button|Up to # m": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes filter",
+  "view": "як є"
+ },
+ "sheet:routes order|button|Close": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes order",
+  "view": "як є"
  }
 }

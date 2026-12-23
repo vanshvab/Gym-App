@@ -406,9 +406,9 @@ above (public domain, the Unlicense).
 
 ## MapLibre GL JS and PMTiles — the moving map
 
-`public/js/vendor/maplibre-6.23.1/` is the browser build of the npm package `maplibre-gl` 6.23.1 (`maplibre-gl.mjs`, its
+`public/js/vendor/maplibre-6.23.1/` is the browser build of the npm package `maplibre-gl` 6.23.1 (its module files, renamed to `.js`: the map, its
 worker and its style sheet), unmodified. BSD-3-Clause; the full notice, with those of the code it includes, is
-`public/js/vendor/maplibre-6.23.1/LICENSE`. `public/js/vendor/pmtiles-4.5.0.js` is `dist/pmtiles.js` of `pmtiles` 4.5.0,
+`public/js/vendor/maplibre-6.23.1/LICENSE.txt`. `public/js/vendor/pmtiles-4.5.0.js` is `dist/pmtiles.js` of `pmtiles` 4.5.0,
 BSD-3-Clause, Copyright 2021 Protomaps LLC. Both are fetched only when a map is first opened.
 
 ## Map, terrain and routes (served from our bucket, made by `scripts/maps/`)

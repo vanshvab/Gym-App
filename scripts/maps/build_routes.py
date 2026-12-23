@@ -33,7 +33,8 @@ GAP = 60             # metres two pieces may stand apart and still be one line (
 HOLE = 200           # the same between two loose ends (one short way redrawn since), HOLES of the length in all at most
 HOLES = .02
 WHOLE = .9           # the share of a branching route its longest line must hold to stand for it
-LOWER = 50           # metres one end stands lower than the other: the route then begins at the lower end
+LOWER = 50           # metres one end stands lower than the other: the route then begins at the lower end, unless its source
+                     # gives an order (OpenStreetMap) and the high end is not the top itself (Romsdalseggen starts high)
 NEAR = 200           # metres from a named place that still count as passing it
 MIN_KM, MAX_KM = 1, 400
 KIND = {'hiking': 'hike', 'foot': 'hike', 'walking': 'hike', 'running': 'run', 'fitness_trail': 'run', 'bicycle': 'bike', 'mtb': 'bike'}
@@ -235,6 +236,8 @@ def from_osm(o, count):
         easy = sum(length(p) for c, p in ps if c in EASY) / max(.001, sum(length(p) for _, p in ps))
         net = t.get('network') or ''; lvl = LEVEL.get(net[:1], 0) if re.fullmatch(r'[inrl][wchs]n', net) else 0
         g = {'sac': t['sac_scale']} if t.get('sac_scale') else {'mtb': t['mtb:scale']} if t.get('mtb:scale') else None
+        mid = lambda m: (lambda q: q[len(q) // 2])(ways[m[1]][0][1]); at = lambda p: min(range(len(line)), key=lambda i: km(line[i], p))
+        a, z = at(mid(main[0])), at(mid(main[-1])); line = line[::-1] if a > z else line      # the way round the relation lists it
         yield {'id': 'osm:%d' % r['id'], 'k': k, 'n': t['name'], 'lvl': lvl, 'easy': round(easy, 2), 'g': g, 'op': t.get('operator'), 'wiki': 1 if t.get('wikipedia') or t.get('wikidata') else None, 'tag': t}, line
 
 
@@ -312,7 +315,8 @@ def main(o):
         part = todo[a:a + 300]; dem.fetch(sorted(set().union(*(dem.tiles_of(even(t[2], 300)) for t in part))))
         for src, r, line, L in part:
             tag = r.pop('tag', None)
-            if dem.at(*line[0]) - dem.at(*line[-1]) > LOWER: line = line[::-1]
+            e0, e1 = dem.at(*line[0]), dem.at(*line[-1]); high = max(dem.at(*q) for q in even(line, 100))
+            if e0 - e1 > LOWER and (src == 'kv' or high - e0 < LOWER): line = line[::-1]
             up, down, top, low, prof = heights(line, dem); f = fame.on(even(line, 60), r['n'])
             if tag and (tag.get('distance') or tag.get('ascent')): check.write(json.dumps({'id': r['id'], 'n': r['n'], 'k': r['k'], 'km': round(L, 2), 'up': up, 'distance': tag.get('distance'), 'ascent': tag.get('ascent')}, ensure_ascii=False) + '\n')
             if top - low <= 1 and L > 2: count[src + ': left out, lies on the water (a boat)'] += 1; continue
