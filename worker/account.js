@@ -30,6 +30,7 @@ import { sha256Hex, sameHex, sixDigits } from './lib/crypto.js';
 import { json } from './lib/http.js';
 import { once } from './lib/db.js';
 import { garminForget } from './garmin.js';
+import { linksForget } from './links.js';
 import { foodFixForget } from './food-fix.js';
 
 export const ERASE_TTL = 10 * 60 * 1000;      // a code works for 10 minutes
@@ -97,6 +98,9 @@ export const ERASE = [
   ['garmin_purges',    'DELETE FROM garmin_purges WHERE user_id = ?1'],
   ['garmin_capture',   'DELETE FROM garmin_capture WHERE user_id = ?1'],
   ['garmin_connections','DELETE FROM garmin_connections WHERE user_id = ?1'],
+  ['link_waiting',     'DELETE FROM link_waiting WHERE user_id = ?1'],
+  ['link_flow',        'DELETE FROM link_flow WHERE user_id = ?1'],
+  ['link_accounts',    'DELETE FROM link_accounts WHERE user_id = ?1'],
   ['mcp_tokens',       'DELETE FROM mcp_tokens WHERE user_id = ?1'],
   ['mcp_grants',       'DELETE FROM mcp_grants WHERE user_id = ?1'],
   ['mcp_requests',     'DELETE FROM mcp_requests WHERE user_id = ?1'],
@@ -182,6 +186,7 @@ export async function eraseUser(env, me) {
   /* Garmin is told the consent is withdrawn before its tokens are erased
      (its terms require it), and the freed slot goes to the waitlist. */
   await garminForget(env, me);
+  await linksForget(env, me);
   /* Many tables are made on first use (push, avatars, the weekly report…), so
      a database where nobody ever used a feature does not have its table — and
      one statement on a missing table would fail the whole batch, refusing

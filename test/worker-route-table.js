@@ -15,7 +15,7 @@ function routeTable(src) {
   if (a < 0) throw new Error('the route table is not in worker/index.js');
   const b = src.indexOf('\n]);', a);
   const block = src.slice(a, b);
-  const head = /^ (?:method: ([^\n]+?), path: ([^\n]+?), auth: '(\w+)'(?:, rate: '(\w+)')?, handler: async \(\{ ([^}]*) \}\) =>)/;
+  const head = /^ (?:method: ([^\n]+?), path: ([^\n]+?), auth: '(\w+)'(?:, rate: '(\w+)')?(?:, raw: true)?, handler: async \(\{ ([^}]*) \}\) =>)/;
   const parts = block.split('\n  { method:').slice(1);
   const out = parts.map(e => {
     const m = head.exec(' method: ' + e);
