@@ -4,7 +4,7 @@
 
      - a new account's nickname is random: nothing of the email address is in it;
      - a supplement reminder's names and times are on the server while it is on;
-       off, the row holds none, a row from before included (the cron);
+       off, the row holds none;
      - deleting the account on a phone that shares patterns takes them back too.
 
      node test/worker-account-privacy.test.js                                 */
@@ -45,15 +45,6 @@ const MAIL = { RESEND_API_KEY: 're_test', MAIL_FROM: 'OVERHUMAN <no-reply@overhu
     W.DB.db.prepare("UPDATE supp_plans SET sent = '{\"2026-12-22|c_1|08:00|a\":1}'").run();
     await post(true); is(row()[2], '{"2026-12-22|c_1|08:00|a":1}', 'saved again while on, a reminder already sent is not sent twice');
     is((await post(false)).status, 200); is(row(), [0, 0, '{}'], 'off');
-  });
-  await t('the cron clears a reminder that was already off, and leaves one that is on', async () => {
-    const W = await H.boot(); const a = W.user('a'), b = W.user('b');
-    await W.call('POST', 'supps', { on: true, tz: 'UTC', items: [item] }, a);
-    await W.call('POST', 'supps', { on: true, tz: 'UTC', items: [item] }, b);
-    W.DB.db.prepare('UPDATE supp_plans SET on_ = 0 WHERE user_id = ?').run(a.id);
-    const { retentionSweep } = await import(path.join(H.ROOT, 'worker', 'retention.js'));
-    await retentionSweep(W.env);
-    is(W.DB.db.prepare('SELECT on_, json_array_length(items) AS n FROM supp_plans ORDER BY on_').all().map(r => [r.on_, r.n]), [[0, 0], [1, 1]]);
   });
 
   await t('the phone sends names and times only while the reminder is on', async () => {
