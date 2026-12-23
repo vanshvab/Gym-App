@@ -197,6 +197,34 @@ async function signIn(p,mail,known){
     t('the two mannequins stand clear of the program\'s name and all three cards stand above the button, '+lang+' '+w+'x'+h,()=>is(bad,[]));
     await K.close();
   }
+  /* the first run kept an older, paler mannequin of its own after the rest of the app had moved to the graphite one */
+  /* no service worker here: what it fetches passes by the route and the request events below */
+  const NOSW=Object.assign({serviceWorkers:'block'},PHONE), files=[];
+  const M=await boot({lang:'uk',seed:'none',onboarded:false,page:NOSW,wire:q=>q.on('request',x=>{const f=new URL(x.url()).pathname;if(f.startsWith('/img/body/'))files.push(f)})});
+  const figs=await M.page.evaluate(async()=>{
+    const out={};
+    for(const [n,at] of [['home','welcome'],['plan','tune']]){
+      onboard().at=at;NAV=[];render();
+      for(let i=0;i<50&&document.querySelector('[data-bpl]');i++)await new Promise(r=>setTimeout(r,100));
+      out[n]=[...document.querySelectorAll('.fs-fig')].map(x=>x.matches('.bplmap:not(.bplstill)')&&!!x.querySelector('[data-k$=" base"]'));
+      out[n+'Lit']=[...document.querySelectorAll(n==='home'?'.fs-card[data-p="fb3"] .fs-fig':'.fs-mini .fs-fig')].map(x=>!!x.querySelector('[data-k="front chest-m"]'));
+    }
+    return out});
+  t('every figure of the first run is the app\'s graphite one, his and hers, with the chest of «Все тіло» lit; the older picture is not even fetched',()=>{
+    is([...new Set(figs.home.concat(figs.plan))],[true]);is([figs.homeLit,figs.planLit],[[true,true],[true,true]]);
+    is(files.filter(x=>/\/(wo)?man\.webp$/.test(x)),[]);['man','woman'].forEach(k=>ok(files.some(x=>x.includes('front-'+k)),'no '+k))});
+  await M.close();
+  const S=await boot({lang:'uk',seed:'none',onboarded:false,page:NOSW,wire:q=>q.route('**/img/body/**',r=>r.abort())});
+  const L=await fresh('uk');
+  const where=async p=>{const o={};for(const at of ['welcome','tune'])o[at]=await p.evaluate(async([at,sel])=>{onboard().at=at;NAV=[];render();window.scrollTo(0,0);await document.fonts.ready;
+    for(let i=0;i<20&&document.querySelector('[data-bpl]');i++)await new Promise(r=>setTimeout(r,100));
+    return[...document.querySelectorAll(sel)].map(x=>{const r=x.getBoundingClientRect();return[x.classList.contains('bplstill'),Math.round(r.left),Math.round(r.top),Math.round(r.width)]})},
+    [at,at==='tune'?'.fs-mini .fs-fig':'.fs-card[data-p="fb3"] .fs-fig']);return o};
+  const still=await where(S.page), drawn=await where(L.page);
+  t('with no picture yet her silhouette and his stand exactly where the figures will, not one on top of the other',()=>['welcome','tune'].forEach(k=>{
+    is([still[k].map(x=>x[0]),drawn[k].map(x=>x[0])],[[true,true],[false,false]],k);
+    is(still[k].map(x=>x.slice(1)),drawn[k].map(x=>x.slice(1)),k);ok(still[k][1][1]-still[k][0][1]>30,k+': on top of each other')}));
+  await S.close();await L.close();
   const E=await boot({lang:'uk',page:PHONE});
   const old=await E.page.evaluate(()=>({step:onboardStep(),fs:!!document.querySelector('.fs'),blank:(beginEmpty(),!!document.querySelector('.fs-blank')),first:onboard().first===true}));
   t('a person who already uses the app sees none of it',()=>is([old.fs,old.first,!old.step,old.blank],[false,false,true,false]));

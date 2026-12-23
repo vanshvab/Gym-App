@@ -1120,9 +1120,10 @@ if(typeof uiFormDef==='function')uiFormDef('se',{get title(){return t('sedit.for
    the server that friends see (data/avatars.js, worker/avatar.js). */
 function avaHtml(cls,ini,edit){
   const a=ST.profile.avatar;
-  /* no photo: the same outline on a gradient as a friend without one (data/avatars.js) */
-  const inner=a?'<img src="'+a+'" alt="">':avaBlank();
-  const c=cls+(a?' hasimg':' '+avaTint(signedIn()&&CL().user&&CL().user.handle||ST.profile.name||ini));
+  /* no photo: the same animal friends see (data/avatars.js avaAnimal) */
+  const who=signedIn()&&CL().user&&CL().user.handle||ST.profile.name||ini;
+  const inner=a?'<img src="'+a+'" alt="">':avaAnimal(who);
+  const c=cls+(a?' hasimg':' '+avaTint(who));
   if(!edit)return '<span class="'+c+'">'+inner+'</span>';
   return '<button class="'+c+'" aria-label="'+esc(tr('Фото профілю'))+'" onclick="event.stopPropagation();avaTap()">'+inner+'</button>';
 }
@@ -1225,7 +1226,7 @@ async function avaChoose(k){
   }catch(e){toast(t('profile.avaFail'),{kind:'warn'})}
 }
 function avaDrop(){
-  confirmSheet(tr('Прибрати фото?'),avaIsReady(ST.profile.avatar)?tr('Замість нього знову будуть ініціали.'):t('profile.avaOffTx'),tr('Прибрати'),function(){avaKeep(ST.profile.avatar);ST.profile.avatar=null;save();render();idSheet();if(typeof avaPush==='function')avaPush()});
+  confirmSheet(tr('Прибрати фото?'),avaIsReady(ST.profile.avatar)?t('profile.avaOffReady'):t('profile.avaOffTx'),tr('Прибрати'),function(){avaKeep(ST.profile.avatar);ST.profile.avatar=null;save();render();idSheet();if(typeof avaPush==='function')avaPush()});
 }
 function avaPick(){
   if(avaMine().length>=AVA_MINE_MAX){toast(t('profile.avaFull',{n:AVA_MINE_MAX}),{kind:'warn'});return}
