@@ -38,7 +38,7 @@ function lkImport(){
    them is one tap away. In the first run it is a step (onboard().at 'import'); elsewhere a route of its own, histImport. */
 /* keys read by a name put together (obnT), written out so the strings test sees them used */
 const LK_DYN=['look.hiK1','look.hiK2','look.hiK3','look.hiK4','look.a_hevy','look.a_garmin','look.a_mf','look.a_othS','look.go_bulk','look.go_cut','look.go_maintain'];
-const LK_SRC=[['Hevy','a_hevy','hevy','phone'],['Garmin','a_garmin','garmin','watch'],['MacroFactor','a_mf','mf','chart'],['','a_othS','oth','table']]   // the last: a picture of the kind of thing the file comes from, never the app's own mark;
+const LK_SRC=[['Hevy','a_hevy','hevy','list'],['Garmin','a_garmin','garmin','watch'],['MacroFactor','a_mf','mf','chart'],['','a_othS','oth','sheet']]   // the last: a picture of the kind of thing the file comes from, never the app's own mark;
 function lkHist(){
   const first=!!onboardStep(), S=ST.sessions.filter(s=>s.imp||s.hevy), n=S.length, last=lastImport('workouts'), maps=ST.importMaps||[];
   const pick=lkPick('importPick()');
