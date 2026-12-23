@@ -16,7 +16,7 @@ function progSendSheet(kind,id){
   psDraw();psLoad();
 }
 const psOpen=s=>PSEND===s&&!!document.querySelector('#scrim .ps-sheet');
-const psName=()=>PSEND.kind==='folder'?planFolderById(PSEND.id).name:ST.mesos.find(m=>m.id===PSEND.id).name;
+const psName=()=>PSEND.kind==='folder'?planFolderById(PSEND.id).name:tr(ST.mesos.find(m=>m.id===PSEND.id).name);   // a ready program's name is shown in the reader's language
 const psPack=()=>sharePackOf(PSEND.kind,PSEND.id,PSEND.notes);
 async function psLoad(){
   const s=PSEND; s.who=undefined;psDraw();
@@ -47,7 +47,7 @@ function psAsk(i){
   const s=PSEND, pack=psPack(), ask=shareAsk(i<0?{programs:shareLinkable(pack)}:pack);
   if(!ask.length||s.mine){psGo(i);return}
   s.step='ask';
-  psShow(t(ask.length>1?'progshare.mineQn':'progshare.mineQ'),['<p class="sm" style="overflow-wrap:anywhere">'+esc(t('progshare.mineWhy',{names:ask.map(p=>'«'+p.name+'»').join(', ')}))+'</p>',
+  psShow(t(ask.length>1?'progshare.mineQn':'progshare.mineQ'),['<p class="sm" style="overflow-wrap:anywhere">'+esc(t('progshare.mineWhy',{names:ask.map(p=>'«'+tr(p.name)+'»').join(', ')}))+'</p>',
     uiBtn(t('progshare.mineYes'),'PSEND.mine=true;psGo('+i+',this)','primary',' id="psmine"'),uiBtn(t('progshare.back'),'psDraw()')]);
 }
 function psErr(e){
@@ -80,17 +80,17 @@ const psLinkOf=id=>PSEND.links.find(x=>x.id===id);
 function psLinks(){
   PSEND.step='links';
   psShow(t('progshare.links'),[uiList(PSEND.links.map(l=>uiRow({raw:true,pic:planTile(planIconOk(l.meta.icon)||(l.meta.folder?'folder':'meso'),planColorOk(l.meta.color)),
-    label:usr(l.meta.name),sub:esc(shareSub(l.meta)),chev:true,onclick:"psLink('"+l.id+"')"}))),uiBtn(t('progshare.back'),'psDraw()')]);
+    label:usr(shareNm(l.meta)),sub:esc(shareSub(l.meta)),chev:true,onclick:"psLink('"+l.id+"')"}))),uiBtn(t('progshare.back'),'psDraw()')]);
 }
 function psLink(id){
   const l=psLinkOf(id); if(!l){psDraw();return}
   PSEND.step='link';
-  psShow(t('progshare.linkT',{name:l.meta.name}),['<p class="sm muted">'+esc(t('progshare.linkWhat'))+'</p>','<p class="cl-link">'+esc(psUrl(l))+'</p>',
+  psShow(t('progshare.linkT',{name:shareNm(l.meta)}),['<p class="sm muted">'+esc(t('progshare.linkWhat'))+'</p>','<p class="cl-link">'+esc(psUrl(l))+'</p>',
     '<div class="cl-invacts">'+uiBtn(t('progshare.shareIt'),"psShare('"+id+"')",'primary')+uiBtn(t('progshare.copy'),"psCopy('"+id+"')")+'</div>',
     uiBtn(t('progshare.off'),"psOffAsk('"+id+"')",'ghost sm',' id="psoff"')]);
 }
 async function psShare(id){
-  const l=psLinkOf(id), data={title:'OVERHUMAN',text:t('progshare.shareText',{name:l.meta.name}),url:psUrl(l)};
+  const l=psLinkOf(id), data={title:'OVERHUMAN',text:t('progshare.shareText',{name:shareNm(l.meta)}),url:psUrl(l)};
   try{if(navigator.share&&(!navigator.canShare||navigator.canShare(data))){await navigator.share(data);return}}
   catch(e){if(e&&e.name==='AbortError')return}
   psCopy(id);
@@ -112,6 +112,9 @@ async function psOff(id,el){
 }
 
 /* ---------- the card in a thread ---------- */
+/* A ready program is stored under its Ukrainian name: the person who gets it reads it in their own language. A folder's
+   name was typed by somebody and stays. */
+const shareNm=m=>m.folder?m.name:tr(m.name);
 const shareSub=m=>m.folder?t('progshare.folderSub',{n:t('plans.entryN',{n:m.n})}):t('train.planSub',{days:m.days,ex:m.ex});
 const shareTile=m=>planTile(planIconOk(m.icon)||(m.folder?'folder':'meso'),planColorOk(m.color));
 /* Add is for the one who received it; the sender has the program already. */
@@ -121,7 +124,7 @@ function shareAddBtn(id,n,only,label,cls){
 }
 function shareCard(m){
   const s=m.share, id=esc(String(s.id));
-  return'<div class="sharecard">'+uiList([uiRow({raw:true,pic:shareTile(s),label:usr(s.name),sub:esc(shareSub(s))})])+
+  return'<div class="sharecard">'+uiList([uiRow({raw:true,pic:shareTile(s),label:usr(shareNm(s)),sub:esc(shareSub(s))})])+
     '<div class="sharebtns">'+uiBtn(t('progshare.view'),"go('shared',{id:'"+id+"'})",'',' data-share="view"')+
     (m.mine?'':shareAddBtn(id,s.n,null,t('progshare.add')))+'</div></div>';
 }
@@ -161,18 +164,18 @@ function shareSets(s){
 function shareProgBody(p,from){
   const own={};p.own.forEach(e=>{own[e.id]=e});
   const m={folder:false,name:p.name,color:p.color,icon:p.icon,days:p.days.length,ex:p.days.reduce((a,d)=>a+d.slots.length,0)};
-  return uiStack.apply(null,[uiList([uiRow({raw:true,cls:'wk-wrap',pic:shareTile(m),label:usr(p.name),sub:esc(t('progshare.from',{name:''}))+usr(from.name)+' · '+esc(shareSub(m))})]),
+  return uiStack.apply(null,[uiList([uiRow({raw:true,cls:'wk-wrap',pic:shareTile(m),label:usr(tr(p.name)),sub:esc(t('progshare.from',{name:''}))+usr(from.name)+' · '+esc(shareSub(m))})]),
     p.note?'<p class="sm" style="overflow-wrap:anywhere">'+usr(p.note)+'</p>':'','<p class="muted sm">'+esc(t('progshare.about'))+'</p>'].filter(Boolean)
     .concat(p.days.map(d=>uiList(d.slots.map(s=>{
       const e=own[s.x]||exById(s.x)||{name:s.n};
       return uiRow({raw:true,cls:s.note?'wk-wrap':'',pic:exPic(e,40,{fig:1}),label:own[s.x]||!e.id?usr(exTitle(e)||s.n):esc(exTitle(e)),sub:s.note?usr(s.note):'',value:esc(shareSets(s))});
-    }),d.name||' '))));
+    }),d.name?tr(d.name):' '))));
 }
 /* What the page shows of a pack: the folder's list, or one program. `open` is how a folder's row opens. */
 function sharePage(d,i,open){
   const F=d.pack.folder, one=F&&i==null?null:d.pack.programs[i||0];
   if(!one)return{title:usr(F.name),body:uiStack('<p class="muted sm">'+esc(t('progshare.from',{name:''}))+usr(d.from.name)+'. '+esc(t('progshare.folderHow'))+'</p>',
-    uiList(d.pack.programs.map((p,k)=>uiRow({raw:true,attr:'data-prog="'+k+'"',pic:shareTile(p),label:usr(p.name),
+    uiList(d.pack.programs.map((p,k)=>uiRow({raw:true,attr:'data-prog="'+k+'"',pic:shareTile(p),label:usr(tr(p.name)),
       sub:esc(t('train.planSub',{days:p.days.length,ex:p.days.reduce((a,x)=>a+x.slots.length,0)})),value:shareGot(d.id,k)?esc(t('progshare.added')):'',chev:true,onclick:open(k)})))),
     add:()=>shareAddBtn(d.id,d.pack.programs.length,null,t('progshare.addAll'))};
   return{title:t('progshare.title'),body:shareProgBody(one,d.from),add:()=>shareAddBtn(d.id,1,i||0,t('progshare.add'))};

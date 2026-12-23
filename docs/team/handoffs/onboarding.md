@@ -74,3 +74,19 @@ reads the page with `:has()` must name the live page (`:where(#view)`): the page
 - Delete the older mannequin's four files (body zone; see "Borrowed").
 - No recorded program file with a technique exists here; `test/import-technique.test.js` uses a page written for it.
 - Proposal to write: a mixed program (some days split, some full body). No build.
+
+## Plan screens in the first run's look, 23 Dec (local, not pushed: waits for Ivan's yes)
+Ivan: «Так є ж оновлений онбординг», «Тобто нічого зайвого бути не має. Дублікатів також».
+- Branch `pr/first-run-old-two-1223`, the short path: "I have a program" opens the import, "All programs" the library, the
+  goal is asked once. Test: `test/first-run.test.js`.
+- Branch `pr/first-run-newlook-1223`, on top of it: import, history, all programs, a program, own plan and "How do you
+  train?" in `ui/screen-plan-look.js` + `data/strings/look.js`. Test: `test/plan-look.test.js`.
+- One of each: "Build me a plan" (`planAsk`, then `mesoDraft` as its last step) replaced the separate form; `histImport` is
+  a screen instead of a screen and a sheet; `lkRun` asks how every plan is run, with the first run's own cards (`fsWays`).
+- Outside the first run "Build me a plan" does not ask the place: it opens the profile's equipment instead of writing over it.
+- Open: `test/ui-inventory.test.js` is red on purpose. Its gone controls are renames or parts of the replaced screens, and
+  only Ivan's typed yes puts them in `ui-inventory.renames.json`.
+- "From scratch" opens the editor itself (`mbQuick`), three empty days as the four-question sheet gave. The one question only
+  the sheet asked, the eating goal, is a row of an own plan's editor (`mbGoalSheet`, confirmed by `goalConfirm`). A plan
+  half built is not written over by that tap. The same answers give the same plan: `test/plan-look.test.js`.
+- An earlier local commit had stripped `white-space:nowrap` from 84 lines of `index.html`; put back in the merge with main.
