@@ -105,7 +105,7 @@ function lkProgram(P){
     rebuildNote(plan)+timeFitNote(fit,TM)+(P.cover?'<p class="fs-gap">'+P.cover+'</p>':'')+
     '<div class="lk-week">'+days.map((d,i)=>{const on=LK_OPEN===i;
       return'<section class="lk-day'+(on?' on':'')+'"><button type="button" class="lk-dh" aria-expanded="'+on+'" onclick="LK_OPEN='+(on?-1:i)+';render()"><span class="fs-wt"><b>'+esc(tr(dayBare(d.name)))+'</b><small>'+esc(t('start.sets',{n:sets(d)})+' · '+t('time.dayLine',{n:Math.round(fit.minutes[i])}))+'</small></span>'+icon(on?'up':'down',18)+'</button>'+
-        (on?d.slots.map((s,i)=>'<button type="button" class="lk-ex" onclick="go(\'ex\',{id:\''+s.exId+'\'})">'+'<span class="lk-exn">'+lkNo(i+1)+exPic(exById(s.exId),48,{fig:1})+'<b>'+esc(exTitle(s.exId))+'</b></span><span class="lk-exv"><span><b>'+s.sets+'</b>'+esc(fsUnit('start.sets',s.sets))+'</span><span><b>'+s.repLow+'–'+s.repHigh+'</b>'+esc(t('look.repR',{a:s.repLow,n:s.repHigh}).replace(s.repLow+'–'+s.repHigh,'').trim())+'</span></span></button>').join(''):'')+'</section>'}).join('')+'</div>'+
+        (on?d.slots.map((s,i)=>'<button type="button" class="lk-ex" onclick="go(\'ex\',{id:\''+s.exId+'\'})">'+exPic(exById(s.exId),80,{fig:1})+'<span class="lk-exb"><b class="lk-ext">'+esc(exTitle(s.exId))+'</b><span class="lk-exv"><span><b>'+s.sets+'</b>'+esc(fsUnit('start.sets',s.sets))+'</span><span><b>'+s.repLow+'–'+s.repHigh+'</b>'+esc(t('look.repR',{a:s.repLow,n:s.repHigh}).replace(s.repLow+'–'+s.repHigh,'').trim())+'</span></span></span>'+lkNo(i+1)+'</button>').join(''):'')+'</section>'}).join('')+'</div>'+
     '<div class="lk-vol">'+progVolume(days,focus)+'</div>'+
     '<div class="fs-foot fs-stick lk-foot"><button type="button" class="k-btn fs-go" onclick="startProgram(\''+P.id+'\')">'+esc(t('look.prGo'))+'</button><button type="button" class="k-btn ghost" onclick="editProgram(\''+P.id+'\')">'+esc(t('look.prEd'))+'</button></div>');
 }
@@ -142,9 +142,9 @@ function lkSlot(s,di,si){
   const at='MB.days['+di+'].slots['+si+']', e=exById(s.exId), rr=repRange(e), tk=exTrack(e), ts=trackSlot(tk), min=tk==='dist';
   if(ts&&!s.sec)s.sec=ts.sec;
   const box=(lab,k,v,lo,hi,set)=>'<input class="lk-nb" type="number" inputmode="numeric" aria-label="'+esc(lab+': '+exTitle(s.exId))+'" min="'+lo+'" max="'+hi+'" value="'+v+'" oninput="'+at+'.'+k+'='+(set||'clamp(+this.value||1,'+lo+','+hi+')')+'"'+(k==='sets'?' onchange="this.value='+at+'.sets;mbDerived()"':' onchange="mbKeep()"')+'>';
-  return'<div class="lk-edx"><button type="button" class="lk-edn" onclick="go(\'ex\',{id:\''+s.exId+'\'})">'+lkNo(si+1)+exPic(e,48,{fig:1})+'<span>'+esc(exTitle(s.exId))+'</span></button><div class="lk-nums"><span class="lk-f"><span>'+box(t('look.sets'),'sets',s.sets,1,8)+'</span><small>'+esc(t('look.sets'))+'</small></span><span class="lk-f"><span>'+
+  return'<div class="lk-edx"><button type="button" class="lk-edn" onclick="go(\'ex\',{id:\''+s.exId+'\'})">'+exPic(e,64,{fig:1})+'<span class="lk-ext">'+esc(exTitle(s.exId))+'</span>'+lkNo(si+1)+'</button><div class="lk-nums"><span class="lk-f"><small>'+esc(t('look.sets'))+'</small><span>'+box(t('look.sets'),'sets',s.sets,1,8)+'</span></span><span class="lk-f"><small>'+esc(t(min?'look.mins':tk==='time'?'look.sec':'look.reps'))+'</small><span>'+
     (min||tk==='time'?box(t(min?'look.mins':'look.sec'),'sec',min?Math.round((s.sec||0)/60):s.sec||0,1,min?300:600,'clamp(+this.value||1,1,'+(min?300:600)+')*'+(min?60:1))
-      :box(t('look.lo'),'repLow',s.repLow||rr[0],1,30)+'<i>–</i>'+box(t('look.hi'),'repHigh',s.repHigh||rr[1],1,50))+'</span><small>'+esc(t(min?'look.mins':tk==='time'?'look.sec':'look.reps'))+'</small></span>'+
+      :box(t('look.lo'),'repLow',s.repLow||rr[0],1,30)+'<i>–</i>'+box(t('look.hi'),'repHigh',s.repHigh||rr[1],1,50))+'</span></span>'+
     '<span class="grow"></span><button type="button" class="lk-x" aria-label="'+esc(t('look.swap'))+'" onclick="mbSwap('+di+','+si+')">'+icon('repeat',18)+'</button>'+delBtn(t('look.dEx'),t('look.dExS'),()=>{MB.days[di].slots.splice(si,1);render()})+'</div></div>';
 }
 function mbDayAdd(){MB.days.push({name:t('look.addDay')+' '+(MB.days.length+1),slots:[]});render()}
