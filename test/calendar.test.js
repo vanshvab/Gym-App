@@ -59,7 +59,7 @@ t('the planned load of a ride is what the ride written that way would give',()=>
   fresh();[['sweetspot',73.332,71],['vo2',61.358,50],['recovery',12.5,30]].forEach(([k,l,m])=>{const p=A.calPlan(A.calPut({date:day(1)},A.stwFromTpl(k,'bike')));near(p.load,l,k);is(p.min,m,k)})});
 t('every bike template ridden exactly as written is Done',()=>{
   Object.keys(A.STW_TPL).filter(k=>A.STW_TPL[k].sports.includes('bike')).forEach(k=>{fresh();const w=A.stwFromTpl(k,'bike'),x=A.calPut({date:T},w);
-    act({dur:A.stwTotals(w).sec/60,np:A.calWeighted(w.steps)*250});is(A.calStatus(x),'done',k);near(A.calLink(T).by[x.id].share,1,k)})});
+    act({dur:A.stwTotals(w).sec/60,np:A.stwWeighted(A.stwFlat(w.steps).map(s=>({f:A.stwF(s.tgt),sec:s.dur.v})))*250});is(A.calStatus(x),'done',k);near(A.calLink(T).by[x.id].share,1,k)})});
 t('a simple workout in a zone; with no zone, the middle of six weeks; with no history, not known',()=>{
   fresh();near(A.calPlan(A.calPut({date:day(1),sport:'bike',dur:60,zone:2})).load,(0.655*0.655)*100);
   is(A.calPlan(A.calPut({date:day(1),sport:'bike',dur:60})).load,null);

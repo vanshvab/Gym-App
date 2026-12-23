@@ -84,19 +84,6 @@ function calSerSet(id,patch){
 }
 
 /* ---------- how much is planned ---------- */
-/* The power a ride of these steps comes to, as a share of the threshold: the 30-second average to the fourth power,
-   the way a done ride's weighted power is counted (load-model.md 2.1, row 1). null when a step names no power. */
-function calWeighted(steps){
-  const flat=stwFlat(steps), f=[];
-  for(const s of flat){
-    if(!s.tgt||s.tgt.m!=='power'||s.dur.t!=='time')return null;
-    for(let i=Math.round(s.dur.v);i>0;i--)f.push(stwF(s.tgt));
-  }
-  if(!f.length)return null;
-  const W=30; let run=0,s4=0,n=0;                                    // @source S07 — the 30 s of weighted power
-  for(let i=0;i<f.length;i++){run+=f[i];if(i>=W)run-=f[i-W];if(i>=W-1){s4+=Math.pow(run/W,4);n++}}
-  return n?Math.pow(s4/n,0.25):run/f.length;
-}
 /* What was done, each workout once: {k, id, date, sport, rec, t}, by its day, by its id and by its gym day. */
 const calDone=()=>stMemo('calDone',[],function(){
   const r={day:{},id:{},gym:{}}, seen={}, put=f=>{(r.day[f.date]=r.day[f.date]||[]).push(f);r.id[f.k+':'+f.id]=f};
@@ -129,8 +116,8 @@ const calRate=sport=>stMemo('calRate',[sport,today()],function(){
 function calPlan(x){
   return stMemoOf('calPlan',x,function(){
     if(x.src==='stw'){
-      const q=stwTotals({sport:x.sport,steps:x.steps},x.date), wp=x.sport==='bike'?calWeighted(x.steps):null, min=q.unknown?null:q.sec/60;
-      return{min:min,load:wp!=null?min/60*wp*wp*100:q.open||q.unknown?null:q.load,dist:q.m>0?q.m/1000:null};
+      const q=stwTotals({sport:x.sport,steps:x.steps},x.date), min=q.unknown?null:q.sec/60;
+      return{min:min,load:q.open||q.unknown?null:q.load,dist:q.m>0?q.m/1000:null};
     }
     if(x.src==='meso')return{min:null,load:loadOfPlanDay((ST.mesos||[]).find(m=>m&&m.id===x.meso.id),x.meso.w,x.meso.d),dist:null};
     const m=({bike:'power',run:'pace',swim:'css'})[x.sport], g=x.zone&&m?stwZoneTgt(m,x.zone):null;

@@ -92,10 +92,10 @@ The body of a coach's bike workout is the same `stw` steps in % of threshold. Ac
 entry with `by:{k:'coach'}`; watts are resolved on the athlete's device. A coach's threshold arrives as a `thr` proposal
 and shows in the same card as the app's own. Lap numbers are stable, so a note can attach through `sub`.
 
-### 2.5 Proposed changes to existing calculations (none made; each needs Ivan's yes)
+### 2.5 Proposed changes to existing calculations (none made; P1 done 23 Dec; the others each need Ivan's yes)
 
-- **P1. Planned bike load.** `stwTotals` adds squares step by step, while a done ride uses weighted power, so a workout
-  ridden exactly as written reads high. Measured on our templates: recovery 1.00, endurance 1.02, sweet spot 1.10,
+- **P1. Planned bike load. DONE** (Ivan, 23 Dec: «думаю так, роби професійно»). `stwTotals` added squares step by step, while a done ride uses weighted power, so a workout
+  ridden exactly as written read high. Measured on our templates: recovery 1.00, endurance 1.02, sweet spot 1.10,
   threshold 1.11, short hard intervals 50.7 → 61.4 = **1.21, that is "Over plan"**. Proposal: plan the load through
   the weighted power of the expanded steps, the same formula as the done ride. The mockups show P1.
   Heart-rate workouts were not measured; the same check on them belongs to that PR.
@@ -181,7 +181,8 @@ pauses as fixtures. PRs 1, 3 and 6 also need an independent look by 🔍 before 
 |---|---|---|
 | A | The look, the home order, and the ride details as a screen in place of a sheet | Yes, as in the mockups |
 | B | Workout files for Zwift and others | **Yes** (Ivan, 22 Dec: «давай додамо»), replacing his no of 11 Dec (`queue.md`). How: 2.7 |
-| C | P1 and P2, two corrections of calculations | Yes to both. Without P1 a perfect hard workout reads "Over plan" |
+| A | The look, answered | **A answered** (Ivan, 23 Dec, of the mockups: «починай, вони ок»), with rounded rectangles in place of every oval and circle |
+| C | P1 and P2, two corrections of calculations | **P1: yes** (Ivan, 23 Dec). P2 still open |
 | D | The second-by-second trace: this phone only, or the account too | Phone only at first; summaries, laps and bests sync |
 | E | Is there, or will there be, a power meter or smart trainer? | **Answered** (Ivan, 22 Dec): «професійні атлети мають все, деякі люди без. маємо бути готові до всього». Both are full paths: `devices.md` 3. The power curve follows ride files |
 
