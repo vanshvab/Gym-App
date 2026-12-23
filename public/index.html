@@ -5194,7 +5194,7 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 .k-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);min-height:var(--tap)}
 .k-headr{display:flex;align-items:center;gap:var(--sp-2)}
 .k-back{display:inline-flex;align-items:center;justify-content:center;width:var(--tap);height:var(--tap);margin-left:-12px;color:var(--fg);background:none}
-.k-title{margin:0;font-size:var(--fs-2xl);font-weight:700;line-height:1.15}
+.k-title{margin:0;overflow-wrap:anywhere;font-size:var(--fs-2xl);font-weight:700;line-height:1.15}
 .k-htitle{flex:1 1 auto;min-width:0;margin:0;font-size:var(--fs-md);font-weight:700;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .k-hsp{flex:0 0 var(--tap)}
 /* uiTitle: a screen's title (and its line under it) as one block with the one
@@ -5579,6 +5579,13 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .zn-big{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--sp-2)}.zn-big b{font-size:36px;line-height:1.1;font-variant-numeric:tabular-nums}.zn-big span{font-size:14px;color:var(--fg-2)}
 .zn-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:var(--sp-2)}.zn-steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:var(--sp-2);font-size:var(--fs-md)}
 .zn-was{display:flex;align-items:flex-end;gap:var(--sp-3)}.zn-was small{display:block;font-size:12px;color:var(--fg-2)}.zn-was b{font-size:24px;font-variant-numeric:tabular-nums}.zn-was svg{margin-bottom:6px;color:var(--fg-3)}
+/* one workout (ui/screen-act.js). The (i) reaches for its 44 px to the left, over its own label: to the right is the card's edge */
+.fm-card>.actgrid .k-info{justify-items:end;margin-right:0;margin-left:-22px}
+.ac-head{margin:0}.fm-card>.actgrid{column-gap:8px}.fm-card>.actgrid b{font-size:clamp(16px,4.4vw,20px);word-spacing:-.16em}.fm-card>.actgrid b i{margin-left:0;font-size:12px;color:var(--fg-2)}.ac-head b{display:block}.ac-z{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) 76px;align-items:center;gap:var(--sp-3);font-size:14px}.ac-z b{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ac-b i{display:block;height:14px;border-radius:4px;background:var(--sport,var(--acc))}.cv-t .on td:first-child{font-weight:600}
+/* the power curve (ui/screen-curve.js) */
+.cv-ch .cv-big{font-size:14px}.cv-t{width:100%;border-collapse:collapse;font-size:clamp(12px,3.7vw,14px);font-variant-numeric:tabular-nums}.cv-t th{font-size:12px;font-weight:500;color:var(--fg-2)}
+.cv-t th,.cv-t td{padding:10px 0 10px 4px;text-align:right;white-space:nowrap}.cv-t th{white-space:normal}.cv-t th:first-child,.cv-t td:first-child{text-align:left;padding-left:0}.cv-t tbody tr{background:linear-gradient(var(--line),var(--line)) 0 0/100% 1px no-repeat}
 .zn-offer{margin-bottom:var(--sp-2)}.zn-hist .iconbtn{width:44px;height:44px}.zn-row .k-sub,.zn-row .k-label{white-space:normal;overflow:visible;text-overflow:clip}.zn-row .k-value,.zn-row .k-val{white-space:nowrap;font-variant-numeric:tabular-nums}
 /* the new design's own pieces (ui/screen-health.js, ui/screen-sport.js) */
 .endname{margin:var(--sp-1) 0 0;font-size:var(--fs-xl);line-height:1.15}
@@ -6425,6 +6432,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/a11y.js"></script>
 <script src="js/data/strings/access.js"></script>
 <script src="js/data/strings/account.js"></script>
+<script src="js/data/strings/act.js"></script>
 <script src="js/data/strings/admin.js"></script>
 <script src="js/data/strings/age.js"></script>
 <script src="js/data/strings/ai.js"></script>
@@ -6441,6 +6449,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/consent.js"></script>
 <script src="js/data/strings/crew.js"></script>
 <script src="js/data/strings/crewlook.js"></script>
+<script src="js/data/strings/curve.js"></script>
 <script src="js/data/strings/cycle.js"></script>
 <script src="js/data/strings/day.js"></script>
 <script src="js/data/strings/dist.js"></script>
@@ -6743,6 +6752,8 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-cal.js"></script>
 <script src="js/ui/screen-form.js"></script>
 <script src="js/ui/screen-zones.js"></script>
+<script src="js/ui/screen-curve.js"></script>
+<script src="js/ui/screen-act.js"></script>
 <script src="js/ui/sport-modes.js"></script>
 <script src="js/ui/breath.js"></script>
 <script src="js/app.js"></script>

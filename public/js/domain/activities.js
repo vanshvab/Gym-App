@@ -332,8 +332,8 @@ function sessCardioType(ex){
 }
 function sessCardio(from,to){
   if(typeof exTrack!=='function'||typeof exById!=='function')return[];
-  const out=[], watch={};
-  acts().forEach(a=>{if(a.source&&a.source!=='manual')watch[a.date+'|'+actGroup(a.type)]=1});
+  const out=[], watch=stMemo('watchDays',[],function(){                // asked for every month of the history: the same list each time
+    const w={};acts().forEach(a=>{if(a.source&&a.source!=='manual')w[a.date+'|'+actGroup(a.type)]=1});return w});
   ((typeof ST!=='undefined'&&ST.sessions)||[]).forEach(s=>{
     if(!s||!s.date||s.date<from||s.date>=to)return;
     (s.entries||[]).forEach((en,i)=>{

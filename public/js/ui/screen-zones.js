@@ -17,7 +17,7 @@ function thrSay(kind,v,bare){
 }
 const thrUnit=k=>t(k==='power'?'zones.wU':k==='pace'?'zones.kmU':k==='css'?'zones.m100U':'zones.bpmU');
 /* A day of another year says the year: "20 Dec" would read as three days ago. */
-const dateY=d=>d.slice(0,4)===today().slice(0,4)?calDate(d):fmtDate(d,{day:'numeric',month:'short',year:'numeric'});
+const dateY=d=>d.slice(0,4)===today().slice(0,4)?calDate(d):fmtDate(d,{day:'numeric',month:'short',year:'numeric'}).replace(/\.? (\d{4}).*$/,' $1');
 function thrSrc(r){return t(r.src==='test'?'zones.srcTest':r.src==='offer'?'zones.srcOffer':'zones.srcTyped',{date:dateY(r.from)})}
 const thrKg=()=>((ST.profile||{}).bw||[])[0]||null;
 const thrWkg=v=>fmtNum(Math.round(v/thrKg().kg*100)/100);
@@ -154,5 +154,5 @@ function thrProfile(sc){
   if(!THR_MAIN[sc])return'';
   const go="go('zones',{sc:'"+sc+"'})", R=calList().filter(x=>x.kind==='race'&&x.sport===sc&&!x.skip&&x.date>=today())[0], d=R?loadDiff(today(),R.date):0;
   return'<div class="k-group"><div class="sectitle">'+esc(t(sc==='bike'?'zones.secBike':sc==='run'?'zones.secRun':'zones.secSwim'))+'</div>'+thrOfferCard(sc)+
-    uiList([thrRow(THR_MAIN[sc],sc,go),thrRow('hr',sc,go),R?uiRow({pic:uiPic('calendar'),raw:true,label:esc(calName(R)+' · '+calDate(R.date)),sub:esc(d?t('zones.raceIn',{n:d}):t('cal.today')),chev:true,onclick:"go('calItem',{id:"+calArg(R.id)+"})"}):''].filter(Boolean))+'</div>';
+    uiList([thrRow(THR_MAIN[sc],sc,go),thrRow('hr',sc,go),sc==='bike'?curveRow():'',R?uiRow({pic:uiPic('calendar'),raw:true,label:esc(calName(R)+' · '+calDate(R.date)),sub:esc(d?t('zones.raceIn',{n:d}):t('cal.today')),chev:true,onclick:"go('calItem',{id:"+calArg(R.id)+"})"}):''].filter(Boolean))+'</div>';
 }
