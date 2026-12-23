@@ -21,13 +21,19 @@
    by its name. Before this change the battery hit 207 of 262 (79 %), the
    held-out lines 50 of 65 (77 %).
 
+   On 23 Dec the longer list (data/foods-more.js) joined, and the lines are
+   read against both as the screen shows them. Four lines also name the food
+   that is now their plain answer: french fries, sparkling water, berries,
+   olives for "oliv".
+
      node test/food-search-corpus.test.js          the check
      node test/food-search-corpus.test.js -v       every line that misses   */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const c={console};vm.createContext(c);
-for(const f of ['domain/nutrients.js','domain/food.js','data/foods.js','domain/food-base.js','domain/food-sources.js'])
+for(const f of ['domain/nutrients.js','domain/food.js','data/foods.js','domain/food-base.js','domain/food-sources.js','data/foods-more.js'])
   vm.runInContext(fs.readFileSync(path.join(ROOT,f),'utf8').replace(/^(const|let) /gm,'var '),c);
+c.foodMoreReady();
 const OFF=require('./fixtures/real/off-products.json');
 const SHOP=Object.values(OFF).map(p=>c.offFood(p)).filter(Boolean);
 const VERBOSE=process.argv.includes('-v');
@@ -85,10 +91,10 @@ const BATTERY=[
  ['synonym','minced beef',BEEF],['synonym','mince',BEEF+'|turkey-gr'],['synonym','porridge','oats-c'],
  ['synonym','rolled oats','oats-r'],['synonym','oat flakes','oats-r'],['synonym','макрель','mackerel-r'],
  ['synonym','протеїн','whey'],['synonym','protein powder','whey'],['synonym','арахісове масло','pb'],
- ['synonym','french fries','fries-oven'],['synonym','scrambled eggs','egg-scr'],['synonym','omelette','egg-scr'],
+ ['synonym','french fries','fries-oven|n06.738|bX654042'],['synonym','scrambled eggs','egg-scr'],['synonym','omelette','egg-scr'],
  ['synonym','яєчня','egg-fry|egg-scr'],['synonym','вершкове масло','butter'],['synonym','олія','olive-oil|canola-oil|coconut-oil|avocado-oil'],
  ['synonym','квасоля','bean-c|kidney-can|whitebean-can|pinto-c'],['synonym','ground beef',BEEF],['synonym','curd',COTT],
- ['synonym','sparkling water','water'],['synonym','oatmeal','oats-c|oats-r'],['synonym','spaghetti',PASTA],
+ ['synonym','sparkling water','water|sparkling'],['synonym','oatmeal','oats-c|oats-r'],['synonym','spaghetti',PASTA],
 
  ['forms','яйця',EGG],['forms','яєчко',EGG],['forms','яєць',EGG],['forms','яєчний білок','egg-white'],['forms','білки','egg-white'],
  ['forms','бананів','banana'],['forms','банани','banana'],['forms','яблука','apple'],['forms','помідори','tomato|tom-can'],
@@ -141,19 +147,25 @@ const HELD_OUT=[
  ['synonym','кукурудза','corn-can|corn-fro'],['synonym','чорний хліб','bread-rye'],['synonym','whole milk','milk-32'],['synonym','skim milk','milk-0'],
  ['synonym','hard boiled egg','egg-boil'],['synonym','ground turkey','turkey-gr'],['synonym','minced turkey','turkey-gr'],['synonym','pollock','saithe-r'],
  ['forms','курячого філе',CHK],['forms','яйцями',EGG],['forms','бананом','banana'],['forms','вівсянки',OATS],['forms','картоплею',POT],
- ['forms','berries','blueb|strawb|raspb|blackb|blueb-fro|strawb-fro|raspb-fro'],['forms','oranges','orange'],['forms','avocados','avocado'],
+ ['forms','berries','berrymix|blueb|strawb|raspb|blackb|blueb-fro|strawb-fro|raspb-fro'],['forms','oranges','orange'],['forms','avocados','avocado'],
  ['forms','grønnsaker','veg-mix-fro'],['forms','bønner','bean-c|kidney-can|whitebean-can|pinto-c|greenbean'],
  ['order','oil olive','olive-oil'],['order','масло оливкове','olive-oil'],['order','білок яєчний','egg-white'],['order','yoghurt naturell',YOG],
- ['partial','гречк',BUCK],['partial','tun','tuna-can|tuna-r'],['partial','oliv','olive-oil'],['partial','кіно','quinoa-c|quinoa-r'],
+ ['partial','гречк',BUCK],['partial','tun','tuna-can|tuna-r'],['partial','oliv','olive-oil|olives'],['partial','кіно','quinoa-c|quinoa-r'],
  ['norwegian','grovbrød','bread-ww'],['norwegian','kokosmelk','coconutmilk'],['norwegian','sei','saithe-r'],['norwegian','hyse','haddock-r'],
  ['norwegian','lettmelk','milk-1'],['norwegian','helmelk','milk-32'],['norwegian','kalkun',TURKEY],['norwegian','pølse',''],['norwegian','fiskekaker','']
 ];
 
 /* What the screen draws for a query, in order (screen-food.js, searchDef('food').body). */
+/* The rows of the two lists as the screen takes them (screen-food.js body): twelve basics, then six of the longer list or
+   as many as make twelve. */
+function onScreen(q){
+  const a=c.baseFind(q), nb=Math.min(12,a.filter(x=>!x.more).length);let lb=nb, lm=Math.max(6,12-nb);
+  return a.filter(x=>x.more?lm-->0:lb-->0);
+}
 function shown(q,mine){
-  const m=c.foodMatches(q,mine), b=c.foodMatches(q,c.FOOD_BASE);
-  if(!m.length&&!b.length&&q.trim().length>=3)return c.foodSuggest(q,mine.concat(c.FOOD_BASE)).foods;
-  return m.slice(0,8).concat(b.slice(0,12));
+  const m=c.foodMatches(q,mine), b=onScreen(q);
+  if(!m.length&&!b.length&&q.trim().length>=3)return c.foodSuggest(q,mine.concat(c.FOOD_ALL)).foods;
+  return m.slice(0,8).concat(b);
 }
 const id=x=>x.base||x.code;
 const top3=(cat,q)=>shown(q,cat==='brand'?SHOP:[]).slice(0,3).map(id);

@@ -23,6 +23,8 @@ const NAMES=new Set(['API','Anthropic','Apple','Central','Claude','Cloudflare','
   'Shvab','Systems','enkeltpersonforetak','Flatekvålsvegen','Skulestadmo',
   /* the city list behind Location, its address and its licence (CC BY 4.0) */
   'GeoNames','geonames','org','CC','BY','Matvaretabellen','Mattilsynet',
+  /* the food tables and who publishes them (23 Dec) */
+  'SR','Legacy','FNDDS','Bundeslebensmittelschlüssel','BLS','Max','Rubner-Institut','Ciqual','Anses',
   /* age 16+ (15 Dec 2026): the Norwegian eating-disorder service and its address, the Norwegian data act's own name */
   'ROS','ros','no','personopplysningsloven',
   /* the page about the app: the workout files it reads and the phones' health stores */
