@@ -261,6 +261,13 @@ Recraft (model `nano_banana_3`, some sharpened with its crisp upscale) on a paid
 holder; then cut out and toned to graphite and violet. No real gym, person or brand is in them. Each file says what it is in its
 XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`). `test/gyms-ui.test.js` holds the folder.
 
+## Sign-in pictures (`public/img/signin`)
+
+The 15 animals of the sign-in screen (`SIGN_PICS`, `ui/screen-signin.js`), cut out, up to 1200 px on the long side, vendored.
+AI illustrations generated on 22 Dec 2026 with Recraft (model `nano_banana_3`) on a paid account, whose output belongs to
+the account holder, and chosen by Ivan. No name, logo or text of a real company is in them. Each file says what it is in its XMP (`DigitalSourceType` =
+`trainedAlgorithmicMedia`). `test/signin-gate.test.js` holds the folder.
+
 ## Recipe pictures (`public/img/recipes`)
 
 One picture per recipe, in two sizes: `<recipe id>.webp` (1200 × 900, the recipe page) and `<recipe id>-s.webp`

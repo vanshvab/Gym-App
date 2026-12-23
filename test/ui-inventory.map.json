@@ -21100,5 +21100,614 @@
   "screen": "viewProg",
   "block": "viewProg",
   "view": "як є"
+ },
+ "nd-cal-add-gym|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add-gym|button|Bike": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add-gym|button|Day": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add-gym|button|Gym": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add-gym|button|Other": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add-gym|button|Run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add-gym|button|Swim": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|button|# weeks": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|button|Add to the calendar": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|button|Bike": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|button|Day": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|button|Easy": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|button|Endurance": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|button|Gym": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|button|Intervals": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|button|Long": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|button|Longer": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|button|Once": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|button|Other": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|button|Race": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|button|Recovery": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|button|Run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|button|Short hard # × #": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|button|Shorter": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|button|Sweet spot # × #": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|button|Swim": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|button|Tempo": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-add|button|Threshold # × #": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calAdd",
+  "block": "calAdd",
+  "view": "як є"
+ },
+ "nd-cal-bike|button|All": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-bike|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-bike|button|Bike": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-bike|button|Gym": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-bike|button|Next week": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-bike|button|Other": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-bike|button|Pause the plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-bike|button|Plan a workout": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-bike|button|Previous week": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-bike|button|Run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-bike|button|Swim": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-bike|button|This week": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-empty|button|All": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-empty|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-empty|button|Bike": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-empty|button|Gym": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-empty|button|Next week": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-empty|button|Other": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-empty|button|Plan a workout": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-empty|button|Previous week": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-empty|button|Run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-empty|button|Swim": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal-gymday|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calItem",
+  "block": "calItem",
+  "view": "як є"
+ },
+ "nd-cal-gymday|button|Put on a date": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calItem",
+  "block": "calItem",
+  "view": "як є"
+ },
+ "nd-cal-gymday|button|Start": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calItem",
+  "block": "calItem",
+  "view": "як є"
+ },
+ "nd-cal-item|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calItem",
+  "block": "calItem",
+  "view": "як є"
+ },
+ "nd-cal-item|button|Leave out": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calItem",
+  "block": "calItem",
+  "view": "як є"
+ },
+ "nd-cal-item|button|Move": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calItem",
+  "block": "calItem",
+  "view": "як є"
+ },
+ "nd-cal-item|button|Remove from the calendar": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calItem",
+  "block": "calItem",
+  "view": "як є"
+ },
+ "nd-cal|button|All": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal|button|Bike": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal|button|Endurance": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal|button|Gym": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal|button|Next week": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal|button|Other": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal|button|Pause the plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal|button|Plan a workout": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal|button|Previous week": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal|button|Run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal|button|Short hard # × #": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal|button|Swim": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-cal|button|Threshold # × #": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cal",
+  "block": "cal",
+  "view": "як є"
+ },
+ "nd-sport-bike|button|Calendar": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-edit|button|Calendar": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym-edit|button|Calendar": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym|button|Calendar": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-other|button|Calendar": {
+  "tab": "train",
+  "mode": "other",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run|button|Calendar": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim|button|Calendar": {
+  "tab": "train",
+  "mode": "swim",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "sheet:calendar: another day|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calDays",
+  "block": "calendar: another day",
+  "view": "як є"
+ },
+ "sheet:calendar: another day|button|Two more weeks": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calDays",
+  "block": "calendar: another day",
+  "view": "як є"
+ },
+ "sheet:calendar: pause|button|# days": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calPauseSheet",
+  "block": "calendar: pause",
+  "view": "як є"
+ },
+ "sheet:calendar: pause|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calPauseSheet",
+  "block": "calendar: pause",
+  "view": "як є"
+ },
+ "sheet:calendar: pause|radio|Leave these days out": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calPauseSheet",
+  "block": "calendar: pause",
+  "view": "як є"
+ },
+ "sheet:calendar: pause|radio|Move everything by # days": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calPauseSheet",
+  "block": "calendar: pause",
+  "view": "як є"
+ },
+ "sheet:calendar: why likely|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "calEstInfo",
+  "block": "calendar: why likely",
+  "view": "як є"
+ },
+ "tab-train|button|Calendar": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
  }
 }

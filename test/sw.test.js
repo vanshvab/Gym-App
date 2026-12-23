@@ -201,6 +201,25 @@ T2.push(['a stamped script already in the cache is served from it without the ne
   const r=await serve(SW,KIT,{cache:{[KIT]:'cached'},net:()=>{throw new Error('network asked')}});
   is2(await r.res.text(),'cached');is2(r.calls,0,'network calls');
 }]);
+/* 22 Dec: the figures are pictures now, three megabytes of them, and a deploy a day dropped every one: a gym with no
+   signal opened on empty tiles. They stand in a store a new version does not empty. */
+T2.push(['the body figures stay on the phone when a new version takes over',async()=>{
+  const FIG='https://overhuman.app/img/body/map-man-dark-2.avif', EQ='https://overhuman.app/img/eq/cable-1.webp';
+  const stores={}, handlers={}, name=(/const CACHE = '([^']+)'/.exec(SW)||[])[1];
+  const self={addEventListener:(k,f)=>handlers[k]=f,location:{origin:'https://overhuman.app',href:'https://overhuman.app/'},skipWaiting:()=>Promise.resolve(),clients:{claim:()=>Promise.resolve()}};
+  const caches={match:async r=>{const u=r.url||r;for(const k in stores)if(stores[k][u])return new Response(stores[k][u]);return undefined},
+    open:async k=>({put:async(r,res)=>{(stores[k]=stores[k]||{})[r.url||r]=await res.text()}}),keys:async()=>Object.keys(stores),delete:async k=>delete stores[k]};
+  let net=0;
+  const run=async sw=>{new Function('self','caches','fetch','Request','Response',sw)(self,caches,async()=>{net++;return new Response('picture',{status:200})},Request,Response)};
+  const get=async u=>{let p;handlers.fetch({request:new Request(u),respondWith:x=>p=x,waitUntil(){}});const r=await p;await new Promise(r=>setTimeout(r,5));return r.text()};
+  await run(SW); await get(FIG); await get(EQ);
+  ok(stores[name]&&stores[name][EQ],'premise: an ordinary picture is kept with the version');
+  is2(net,2,'both came over the network');
+  const NEXT=SW.replace("'"+name+"'","'overhuman-v9999'"); await run(NEXT);
+  let done; handlers.activate({waitUntil:p=>done=p}); await done;
+  ok(!stores[name],'premise: the version before is dropped');
+  is2(await get(FIG),'picture'); is2(net,2,'the figure is there without the network');
+}]);
 function is2(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 
 (async()=>{

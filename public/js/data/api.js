@@ -7,6 +7,7 @@ function CL(){ if(!ST.cloud)ST.cloud={token:null,user:null,synced:{},email:''}; 
 
 /* How long a request may take before the person is told so. Photos read by
    AI, the AI coach and the whole-state sync are slow by nature. */
+const API_401_OTHER=/^(auth\/|import\/hevy$)/;       // a 401 here is about what was typed, never about the session
 const API_TIMEOUT={normal:30000,slow:90000,slowPaths:/^(ai\/|import\/(vision|suggest)|food\/label|state$)/};
 
 /* One request to the Worker. Every way it can fail ends as an Error with a
@@ -52,13 +53,17 @@ async function api(path,opts){
      JSON did not come from the Worker, so the server was not reached. */
   const r=await jsonRead(res), data=r.data||{};
   if(res.ok&&!r.json)throw fail('unreachable',apiSay('net.unreachable'),res.status);
-  /* The session ended without a sign-out: the state stays, and whose it is is written
+  /* A 401 that is not our server's own word on the session leaves the person signed in: a page that is not JSON is a Wi-Fi
+     portal's, and these paths answer 401 about something else (a mistyped code, a Hevy key Hevy refused).
+     The session ended without a sign-out: the state stays, and whose it is is written
      down first (data/sync.js syncOwner) — the user went with the session, and without
      an owner this state would count as nobody's and join the next account signed into. */
-  if(res.status===401&&CL().token){
+  if(res.status===401&&r.json&&CL().token&&!API_401_OTHER.test(path)){
     const u=CL().user;
     if(CL().owner==null&&u&&u.id!=null){CL().owner=String(u.id);CL().ownerName=u.handle||''}
     CL().token=null;CL().user=null;save();
+    /* The sign-in screen takes over at once, over the same place (ui/screen-signin.js). */
+    if(typeof signinOpen==='function'){signinOpen();renderBg()}
   }
   if(!res.ok){
     const er=data&&data.error, said=typeof er==='string'?er:(er&&typeof er.message==='string'?er.message:'');

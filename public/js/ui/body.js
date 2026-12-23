@@ -159,8 +159,9 @@ function bodyMap(weights,o){
   SELG=o.sel||null; BODYPICK=o.pick||null;
   /* o.place: where the map stands (BODY_PLACES, ui/body-figure.js). There the sculpted figure takes the drawing's
      place once its file has loaded, with the same muscle singled out and the same taps. */
-  const plate=function(s){return function(){SELG=o.sel||null; BODYPICK=o.pick||null; const h=bplFig(s,w); SELG=null; BODYPICK=null; return h}};
-  const draw=(s,now)=>bodyPlaceOn(o.place)&&fig===bodyData()?bplOr(bplKind(w),now,plate(s)):now;
+  const plate=function(s,how){return function(){SELG=o.sel||null; BODYPICK=o.pick||null; const h=bplFig(s,w,undefined,how); SELG=null; BODYPICK=null; return h}};
+  /* Until then its silhouette stands, whole and with the same taps (Ivan, 22 Dec, of the old drawing: «Старого ніде не має бути»). */
+  const draw=(s,now)=>domReady()&&bodyPlaceOn(o.place)&&fig===bodyData()?bplOr(bplKind(w),plate(s,'still')(),plate(s)):now;
   const fv=bodyFig(fig,'f',w), bv=bodyFig(fig,'b',w);
   SELG=null; BODYPICK=null;
   const f0=draw('f',fv), b0=draw('b',bv);

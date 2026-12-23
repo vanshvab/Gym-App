@@ -57,7 +57,7 @@
    screen. `--prune` takes fixed ones out of the list. `--rebaseline` rewrites
    it whole (only when Ivan agrees). */
 const fs=require('fs'),path=require('path');
-const {boot}=require('./probe.js');
+const {boot,SIGNBACK}=require('./probe.js');
 const DFILL=require('./day-fill-seed.js');
 const {AN_LINT}=require('./food-an-seed.js');
 const BASE=path.join(__dirname,'layout-lint.baseline.json');
@@ -285,7 +285,7 @@ const SCREENS=[
    signed out, and its rows were gone (`adm-sync|button|#u#`, 22 Dec). The answers a screen needs are in place. */
 const CREW_SIGN="CL().token='t';CL().user={handle:'ivan',name:'Ivan'};ST.settings.feedVis={v:'all',at:1};VISASKED=true;VISSENT=true;"+
   "window.__crew=true;";
-const CREW_OFF="if(window.__crew){window.__crew=false;CL().token=null;CL().user=null}";
+const CREW_OFF="if(window.__crew){window.__crew=false;"+SIGNBACK+"}";   // back to the seeded account: nobody signed out sees any of these screens (22 Dec)
 const CREW_DATA="var __id=function(n){return(CAT.find(function(e){return e.name===n})||{}).id};FIND.busy=false;"+
   "FIND.data={know:[{handle:'taras.m',name:'Taras Melnyk',why:{k:'mutual',n:3},rel:'none'},{handle:'oleksandra.bondarenko_lift',name:'Oleksandra Bondarenko-Hrytsenko',why:{k:'via',name:'Masha Kovalenko-Sydorenko'},rel:'accepted'}],"+
   "active:[{handle:'dmytro',name:'Dmytro Savchenko',why:{k:'active',n:5},rel:'none'},{handle:'iryna.fit',name:'Iryna Shevchuk',why:{k:'active',n:4},rel:'pending'}],near:[]};"+
@@ -347,7 +347,15 @@ const ADM_SCREENS=[
   {id:'adm-stale',    go:ADM_SIGN+"ADMC.overview={at:Date.now()+36e5,err:'stale'};NAV=[{screen:'admin'}]"},
   {id:'adm-code',     go:ADM_SIGN+"NAV=[{screen:'admin'},{screen:'adminCode'}]", input:'#adm_code'},
 ];
+/* The sign-in screen (Ivan, 22 Dec): signed out for as long as it stands, CREW_OFF signs the lifter back in. The email step with
+   the tallest and the widest picture, the code step, and an error on each. */
+const SIGN_OUT=(pic,code,msg)=>"window.__crew=true;CL().token=null;CL().user=null;CL().email="+JSON.stringify(code?'marta.kovalenko@example.com':'')+";CL().codeAt="+(code?'Date.now()':'0')+
+  ";SIGN_PIC="+JSON.stringify(pic)+";SIGN_MSG="+(msg||"''")+";NAV=[]";
 const CREW_SCREENS=[
+  {id:'signin', go:SIGN_OUT('rheli')},
+  {id:'signin-wide', go:SIGN_OUT('huskies',false,"t('signin.noMail')")},
+  {id:'signin-code', go:SIGN_OUT('crab',true)},
+  {id:'signin-code-error', go:SIGN_OUT('elephant2',true,"t('signin.noCode')")},
   /* Settings › Access and privacy signed in: the whole list, AI with the master on and off, the details with the most text */
   {id:'acc-list',    go:ACC_SIGN+"NAV=[{screen:'settings'},{screen:'access'}]"},
   {id:'acc-ai',      go:ACC_SIGN+"NAV=[{screen:'settings'},{screen:'access'},{screen:'accAi'}]"},
@@ -554,11 +562,14 @@ function LINT(o){
     if(hit)out.push({c:'info-over-text',s:sel(g.parentElement),d:JSON.stringify(hit)});
   });
   /* The end of the page must clear the tab bar. */
+  /* What stands inside a drawing that clips is measured by the drawing: Chrome gives a nested <svg> the box of all it
+     holds, cut away or not, so a figure ending at 244 counted as reaching 678 (22 Dec). */
+  const clipped=e=>{for(let s=e.ownerSVGElement;s;s=s.ownerSVGElement)if(!s.ownerSVGElement)return cs(s).overflow!=='visible';return false};
   const tb=document.getElementById('tabbar');
   if(!o.root&&tb&&vis(tb)){
     window.scrollTo(0,document.documentElement.scrollHeight);
     const top=tb.getBoundingClientRect().top;
-    let low=null;[...root.querySelectorAll('*')].filter(e=>vis(e)&&cs(e).position!=='fixed'&&!e.closest('.k-bar')).forEach(e=>{const b=e.getBoundingClientRect().bottom;if(!low||b>low.b)low={b,e}});
+    let low=null;[...root.querySelectorAll('*')].filter(e=>vis(e)&&cs(e).position!=='fixed'&&!e.closest('.k-bar')&&!clipped(e)).forEach(e=>{const b=e.getBoundingClientRect().bottom;if(!low||b>low.b)low={b,e}});
     if(low&&low.b>top+1)out.push({c:'under-nav',s:sel(low.e),d:Math.round(low.b)+'>'+Math.round(top)});
     window.scrollTo(0,0);
   }
@@ -675,6 +686,23 @@ async function main(part){
   });
   await t('every screen in the lint opened without breaking',async()=>{
     const b=keys.filter(k=>k.split('|')[1]==='broken');if(b.length)throw new Error(b.join('; '));
+  });
+  /* The body figure at the end of a page: with the page's own room it stands clear of the tab bar though the pictures
+     cut inside it reach under it; without that room it ends under the bar and is caught. */
+  if(part!=='sheets')await t('a body figure that does end under the tab bar is still caught, one that ends above it is not',async()=>{
+    await pg.setViewportSize({width:375,height:667});
+    const at=low=>pg.evaluate(async a=>{
+      NAV=[{screen:'ex',params:{id:'s_bench_press'}}];render();exTabSet('tech');
+      const v=document.getElementById('view'), f=document.querySelector('.bmfig'), sp=document.createElement('div');
+      for(let i=0;i<100&&f.querySelector('.bplstill');i++)await new Promise(r=>setTimeout(r,100));
+      sp.style.height='800px';v.innerHTML='';v.append(sp,f);if(a.low)document.body.style.paddingBottom=document.querySelector('main').style.paddingBottom='0px';
+      window.scrollTo(0,1e6);const top=document.getElementById('tabbar').getBoundingClientRect().top, end=e=>e.getBoundingClientRect().bottom;
+      const out={ends:end(f)>top+1,cut:Math.max(...[...f.querySelectorAll('svg svg')].map(end))>top+1};
+      out.said=(0,eval)('('+a.fn+')')({hscroll:'x-none',layers:'x-none',only:['under-nav']}).map(x=>x.s);
+      document.body.style.paddingBottom=document.querySelector('main').style.paddingBottom='';return out},{low,fn:LINT.toString()});
+    const fine=await at(false), low=await at(true), all=JSON.stringify({fine,low});
+    if(fine.ends||!fine.cut||!low.ends)throw new Error('ASSUMPTION BROKEN: '+all);
+    if(fine.said.length||low.said.length!==1||!/bmfig|bplmap/.test(low.said[0]))throw new Error(all);
   });
   if(P.errors.length){console.log('FAIL page errors: '+P.errors.slice(0,3).join(' | '));fail++}
   await P.close();

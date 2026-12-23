@@ -21,7 +21,7 @@
      node test/sheet-pull-closes.test.js       part 1: (1), and every other sheet of (2)
      node test/sheet-pull-closes-2.test.js     part 2: the rest of (2) — split for the runner's 240 s
 */
-const {boot,must}=require('./probe.js');
+const {boot,must,SIGNBACK}=require('./probe.js');
 const L=require('./layout-lint.test.js');
 let pass=0,fail=0;
 async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
@@ -138,7 +138,7 @@ function run(part){(async()=>{
     await t('every sheet pulled down from its body closes onto the place it was opened over (part '+part+' of 2)',async()=>{
       const bad=[];let n=0;
       for(const s of L.SHEETS.concat(L.CREW_SHEETS,FRIENDS).filter((x,i)=>i%2===part-1)){
-        await pg.evaluate(()=>{if(SHEET)closeSheet();CL().token=null;CL().user=null});
+        await pg.evaluate('if(SHEET)closeSheet();'+SIGNBACK);
         try{await pg.evaluate(g=>{(0,eval)(g)},s.go)}catch(e){continue}
         /* a sheet that cannot open on the fixture (it needs what the lifter has not got) is skipped, as in the lint */
         if(!await pg.evaluate(()=>!!document.querySelector('#scrim .sheet')))continue;
@@ -169,7 +169,7 @@ function run(part){(async()=>{
           else if(Math.abs(a.y-b.y0)>1)bad.push(s.id+': the page under it moved from '+b.y0+' to '+a.y+' px');
         }
       }
-      await pg.evaluate(()=>{if(SHEET)closeSheet();CL().token=null;CL().user=null});
+      await pg.evaluate('if(SHEET)closeSheet();'+SIGNBACK);
       must(n>=20,'only '+n+' sheets opened: the lists or the fixture changed');
       ok(!bad.length,bad.length+' of '+n+' sheets:\n  '+bad.join('\n  '));
       console.log('  '+n+' sheets pulled down');
