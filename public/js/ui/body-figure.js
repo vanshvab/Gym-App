@@ -8,6 +8,7 @@
      front-, back-   one side from the crown to below the hips, sharper and light: for a screen that opens first
      small-  both whole bodies, small and light
      thumb-  the same muscles framed for a 34-64 px tile, one background layer each: six hundred rows share one file
+     side-   the figure in profile, for the third pose of a progress photo
      part-   one ready tile per muscle group and per muscle, close up: the filter
    Where each piece lies is in data/body-figure.js, written with the pictures.
 
@@ -187,9 +188,15 @@ function bplBody(side,w,s,cls,how){
 /* The outline a person stands into for a progress photo: the figure's own silhouette and nothing in it. */
 function bplOutline(side){
   /* From the crown to the soles, so they stand on the guide's two lines. */
-  const y=bplSex()==='woman'?[51,934]:[68,918];
+  const P=side==='s'&&BPL_SIDE[bplSex()], y=P?[P.b[1],P.b[3]]:bplSex()==='woman'?[51,934]:[68,918];
+  const d=P?P.d:BPL_PATH[bplSex()+(side==='b'?'-back':'-front')].body;
   return'<svg viewBox="342 '+y[0]+' 340 '+y[1]+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path class="bplout" transform="scale(.5)" d="'+
-    BPL_PATH[bplSex()+(side==='b'?'-back':'-front')].body+'"/></svg>';
+    d+'"/></svg>';
+}
+/* The side pose, facing right (Ivan, 15 Dec): the same figure in profile, one picture, in the box of the other two. */
+function bplSide(){
+  const sex=bplSex(), b=BPL_SIDE[sex].b;
+  return'<svg class="bplmap" viewBox="322 44 380 944" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><image href="'+bplUrl('side-'+sex+'-'+bplTheme())+'" '+bplBox([0,0].concat(b))+'/></svg>';
 }
 /* Muscles drawn with a neighbour's shape: a tap on it opens the neighbour, as on today's map. */
 const BODY_SHARED={sdelt:1,neckflex:1};
