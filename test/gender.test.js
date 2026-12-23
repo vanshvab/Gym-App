@@ -67,6 +67,7 @@ const LEXICAL={
   'підстав':'підстава, genitive plural (grounds)',
   'справ':'справа, genitive plural',
   'вистав':'imperative of виставити (set it)',
+  'чорнослив':'a noun: prunes (data/foods.js)',
   'трав':'«трав.», the abbreviation of травень (May) in a date',
   'заплив':'noun: a swim',
   'відрив':'noun: the lift-off of the chest from the bench',

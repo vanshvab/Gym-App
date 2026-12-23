@@ -27,7 +27,7 @@ const GYM_CATS=[
     ['row',['rowtriangle','rowmedium']],
     ['biceps',['shortbar','ezcable']],
     ['triceps',['triceprope','vbar','pressbar','tricepstrap']],
-    ['one',['singlehandle','handlepair','steelhandle','thickhandle','onerope','ballgrips']],
+    ['one',['singlehandle','handlepair','onerope','ballgrips']],
     ['core',['corebar','hipbelt','wristcuffs','anklestrap','footstrap']]]],
   ['hang',['pullbar','doorbar','dipbars','rings','trx','parallettes','push']],
   ['bands',['bands','minibands']],
@@ -43,7 +43,7 @@ const GYM_GEAR=[].concat.apply([],GYM_CATS.filter(c=>c.id!=='home').map(c=>c.ite
    not there has none of its parts, until they mark them one by one. */
 const GYM_PART={plate:'barbell',minibands:'bands',jumprope:'medball',battleropes:'medball',sliders:'ball',step:'box',wristroller:'grip',
   latwide:'cable',latstraight:'cable',latneutral:'cable',latmulti:'cable',rowtriangle:'cable',rowmedium:'cable',shortbar:'cable',ezcable:'cable',
-  triceprope:'cable',vbar:'cable',pressbar:'cable',tricepstrap:'cable',singlehandle:'cable',handlepair:'cable',steelhandle:'cable',thickhandle:'cable',
+  triceprope:'cable',vbar:'cable',pressbar:'cable',tricepstrap:'cable',singlehandle:'cable',handlepair:'cable',
   onerope:'cable',ballgrips:'cable',corebar:'cable',hipbelt:'cable',wristcuffs:'cable',anklestrap:'cable',footstrap:'cable'};
 /* Named anew (strings/gyms.js, gyms.item.*): the household things, the parts above, and stations whose own name says two
    things at once. The rest keep the station's name. */
@@ -114,9 +114,14 @@ function gymNeedMiss(e,g){
 }
 
 /* ---------- the list of gyms ---------- */
-const GYM_PICS=['eu-iron','eu-club','eu-power','eu-cardio','eu-boxing','eu-gymn','eu-tramp','eu-flat','eu-garage','big','sky','basement','cross','office','hotel','home','garage'];
+/* The pictures offered (Ivan, 22 Dec: «запропонованого мають бути саме заглушки, в нашому стилі, але не фото»; he chose these 21
+   by number). A new gym takes the next one, so two gyms look different before anyone picks. */
+const GYM_PICS=['gym','armchair','hotelgym','locker','rack','changing','machines','cardio','street','functional','boxing','cycle','pool','boulder','yoga','school','suitcase','toolbox','balcony','desk','beach'];
+/* The photos offered before them («їх всі треба видалити»): a gym that kept one shows the nearest scene. */
+const GYM_PIC_WAS={'eu-iron':'rack','eu-club':'gym','eu-power':'rack','eu-cardio':'cardio','eu-boxing':'boxing','eu-gymn':'street','eu-tramp':'school','eu-flat':'armchair','eu-garage':'toolbox',
+  big:'gym',sky:'machines',basement:'rack',cross:'functional',office:'desk',hotel:'hotelgym',home:'armchair',garage:'toolbox'};
 /* The picture before anyone chose one, for the gym the first run described. */
-const GYM_PIC_OF={small:'hotel',garage:'eu-garage',home:'eu-flat',street:'eu-gymn'};
+const GYM_PIC_OF={small:'locker',garage:'toolbox',home:'armchair',street:'street'};
 const gymMap=()=>(ST.profile&&ST.profile.gyms)||{};
 /* The gyms, 'main' first and the others as they were added. There is always one: two phones that each deleted the other's
    last gym still leave main. */
@@ -126,8 +131,8 @@ function gymIds(){
 }
 /* One gym as a screen draws it. */
 function gymFace(id){
-  const r=gymMap()[id]||{}, place=id==='main'&&ST.profile&&ST.profile.gym&&ST.profile.gym.place;
-  return{id:id,name:r.name||'',desc:r.desc||'',own:r.pic==='own',has:!!r.has,pic:GYM_PICS.indexOf(r.pic)>=0?r.pic:GYM_PIC_OF[place]||GYM_PICS[0]};
+  const r=gymMap()[id]||{}, place=id==='main'&&ST.profile&&ST.profile.gym&&ST.profile.gym.place, pic=GYM_PIC_WAS[r.pic]||r.pic;
+  return{id:id,name:r.name||'',desc:r.desc||'',own:r.pic==='own',has:!!r.has,pic:GYM_PICS.indexOf(pic)>=0?pic:GYM_PIC_OF[place]||GYM_PICS[0]};
 }
 /* Name, description, picture: what is written on the gym itself. */
 function gymSet(id,o){

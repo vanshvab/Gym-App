@@ -1093,7 +1093,7 @@ function commitSession(d,o){
     d.rx=planKept(d.plan);
     d.entries.forEach(en=>{if(en.src!=null&&d.rx[en.src])en.rx=en.src});
   }
-  d.entries.forEach(en=>{en.sets=en.sets.filter(s=>s.done);en.sets.forEach(s=>{delete s.ok});delete en.src});
+  d.entries.forEach(en=>{en.sets=en.sets.filter(s=>s.done);en.sets.forEach(s=>{delete s.ok});delete en.src;delete en.pn;delete en.nb;delete en.nw});
   d.entries=d.entries.filter(en=>en.sets.length);
   d.durationMin=sessionMinutes(d,now);
   if(f.date&&/^\d{4}-\d{2}-\d{2}$/.test(f.date))d.date=f.date;

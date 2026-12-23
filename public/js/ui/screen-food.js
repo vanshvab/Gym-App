@@ -2180,6 +2180,7 @@ function pfUnitPick(i){
   const q=$('#pf_q'); if(q&&typeof padOpen==='function')padOpen(q);
 }
 function pfSource(f){
+  if(f.mvt)return t('food.srcMvt');
   return f.src==='recipe'?t(f.drink?'food.rcSrcDrink':'food.rcSrc'):tr(SRC_N[f.src]||(f.code?'Open Food Facts':'Свій продукт'));
 }
 /* ---------- when it was eaten (Ivan, 14 Dec: "по кліку на той час повинна

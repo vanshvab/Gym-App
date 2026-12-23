@@ -114,6 +114,7 @@ function avaModLine(){
 /* The same under a photo just uploaded, where the end of the check is said too (screen-profile.js avaSent). */
 function avaStep(){
   const say=function(ic,cls,text){return'<div class="avanow '+cls+'">'+(ic?icon(ic,18):'')+'<span>'+esc(text)+'</span></div>'};
+  if(!ST.profile.avatar)return'';      // taken off while the sheet stands open
   if(AVACHECK)return uiWait(t('profile.avaChecking'),{start:1});
   const line=avaModLine(); if(line)return line;
   if(typeof signedIn!=='function'||!signedIn())return say('check','ok',t('profile.avaDone'));

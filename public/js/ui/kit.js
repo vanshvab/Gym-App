@@ -411,12 +411,12 @@ function uiSeg(o){
      o.cur    the stop answered (0..n-1), or null
      o.fn     the name of the global function a choice calls: fn(index, element, o.arg)
      o.arg    passed through to fn (the muscle, say)
-     o.ramp   the colours it fills with: 'sore' | 'pump' | 'load' (--ramp-* in index.html); without one, plain
+     o.ramp   the colours it fills with: 'sore' | 'pump' | 'load' | 'hurt' (--ramp-* in index.html); without one, plain
      o.small  the quiet size for a row that holds other things too (the workout's soreness): fewer and lower marks in
               soft colour, and the answer's name small and plain under them, in the slider itself (.k-stepval)
      o.label  what is asked, for VoiceOver;  o.none  the name shown while unanswered
    Nothing is written while drawing; fn decides what a choice stores. The whole scale is the tap target (44 px). */
-const STEP_TONE={sore:['','mint','green','coral'],pump:['','green','amber'],load:['','green','coral']};
+const STEP_TONE={sore:['','mint','green','coral'],pump:['','green','amber'],load:['','green','coral'],hurt:['','amber','coral']};
 function uiStepTone(ramp,i){return i!=null&&i>=0&&STEP_TONE[ramp]&&STEP_TONE[ramp][i]||''}
 /* 43 marks, or 25 in the small size: with three stops and with four each one stands on a mark. */
 const STEP_MARKS=43, STEP_MARKS_S=25;
@@ -469,10 +469,11 @@ function uiStepFrac(el,x){
 function uiStepDown(e,el){
   if(e.button>0||e.isPrimary===false)return;
   const n=+el.style.getPropertyValue('--n')||1, was=+el.getAttribute('data-cur'), at=function(ev){return Math.round(uiStepFrac(el,ev.clientX)*(n-1))};
-  let i=was, drag=false;
+  let i=was, drag=false, pulled=false;
   try{el.setPointerCapture(e.pointerId)}catch(_){}
   const move=function(ev){
     if(ev.pointerId!==e.pointerId)return;
+    if(!drag&&el.closest('.sheet.pulling')){pulled=true;return}   /* the finger pulls the sheet down: the answer stays */
     if(!drag&&Math.abs(ev.clientX-e.clientX)<5)return;   /* a tap, or the start of a scroll: nothing moves yet */
     drag=true; el.classList.add('k-stepdrag');
     const j=at(ev); uiStepShow(el,j,uiStepFrac(el,ev.clientX));
@@ -482,7 +483,7 @@ function uiStepDown(e,el){
     if(ev.pointerId!==e.pointerId)return;
     el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',end);el.removeEventListener('pointercancel',end);
     el.classList.remove('k-stepdrag');
-    if(ev.type==='pointercancel'){if(drag)uiStepShow(el,was);return}
+    if(ev.type==='pointercancel'||pulled){if(drag)uiStepShow(el,was);return}
     const j=at(ev); if(j!==i)haptic('tap');
     uiStepPick(el,j);
   };
@@ -750,8 +751,8 @@ function padReveal(el){
   const pb=vh-(p?p.offsetHeight:0)-(bar&&bar.offsetHeight?bar.offsetHeight:0);
   const gap=8;
   let d=0;
-  if(r.top<hb+gap)d=r.top-hb-gap;
-  else if(r.bottom>pb-gap)d=Math.min(r.bottom-pb+gap,r.top-hb-gap);
+  if(r.top<hb)d=r.top-hb-gap;
+  else if(r.bottom>pb)d=Math.min(r.bottom-pb+gap,r.top-hb-gap);
   if(Math.abs(d)<1)return;
   const calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   window.scrollTo({top:Math.max(0,window.scrollY+d),behavior:calm?'auto':'smooth'});

@@ -85,7 +85,7 @@ function viewTrainBody(m){
 
   /* A peak that is on stands above the days it changes (ui/plan-peak-screen.js). */
   if(peakOn(m))h+='<div id="peakrow">'+uiList([peakRow(m)])+'</div>';
-  h+='<div class="sectitle">Дні</div><div class="stack">';
+  h+='<div class="sectitle">'+esc(t('day.trainDays'))+'</div><div class="stack even">';
   let doneN=0;
   const recIdx=(!fin&&w===cur)?weekRecDay(m,w).day:-1;
   m.days.forEach((d,i)=>{
@@ -99,9 +99,9 @@ function viewTrainBody(m){
   });
   h+='</div>';
   /* A day more, where the days are (22 Dec): it was only behind Manage › Plan and volume. */
-  if(!fin&&m.days.length<PLAN_DAY_MAX)h+='<button class="btn block" id="addday" style="margin-top:10px" onclick="trainAddDay(\''+m.id+'\')">'+icon('plus',18)+' '+esc(t('train.addDay'))+'</button>';
+  if(!fin&&m.days.length<PLAN_DAY_MAX)h+='<button class="btn block" id="addday" style="margin-top:var(--sp-3)" onclick="trainAddDay(\''+m.id+'\')">'+icon('plus',18)+' '+esc(t('train.addDay'))+'</button>';
   if(!fin&&w===cur&&doneN<m.days.length&&(doneN>0||weekOverdue(m,w)))
-    h+='<button class="btn sm ghost block" id="endweek" style="margin-top:10px" onclick="endWeekSheet(\''+m.id+'\')">'+esc(t('train.endWeek'))+'</button>';
+    h+='<button class="btn sm ghost block" id="endweek" style="margin-top:var(--sp-3)" onclick="endWeekSheet(\''+m.id+'\')">'+esc(t('train.endWeek'))+'</button>';
   /* From the day after, the way back to the ended week waits here, not as a card over the page. */
   if(back&&!backNow)h+='<button class="btn sm ghost block" id="reopenweek" style="margin-top:10px" onclick="reopenWeekDo(\''+m.id+'\')">'+esc(t('train.reopenWeekN',{w:back}))+'</button>';
 
@@ -142,7 +142,8 @@ function emptyDay(id,i,w){
 function otherDaySheet(id){
   const m=ST.mesos.find(x=>x.id===id); if(!m)return;
   const w=mesoWeek(m), rec=weekRecDay(m,w).day, recent=muscleTiredness();
-  sheet('<h3>'+esc(t('train.otherDayTitle'))+'</h3><div class="menu emenu">'+
+  const done=m.days.length-openDays(m,w).length;
+  sheet('<h3>'+esc(t('train.otherDayTitle'))+'</h3><p class="tiny dim" id="weekdone">'+esc(t('train.weekDone',{n:done,m:m.days.length}))+'</p><div class="menu emenu">'+
     openDays(m,w).map(i=>{
       const d=m.days[i], tired=dayMuscles(m,i).filter(k=>recent[k]);
       return'<button data-day="'+i+'" onclick="closeSheet();startDay(\''+id+'\','+i+','+w+')"><span class="emic"><b>D'+(i+1)+'</b></span><span class="grow">'+esc(dayBare(d.name))+
@@ -171,7 +172,7 @@ function reopenWeekDo(id){reopenWeek(ST.mesos.find(x=>x.id===id));VW=null;render
 /* A week ended by hand today: it can still be taken back. */
 function reopenCard(m){
   const w=canReopenWeek(m); if(!w)return'';
-  return'<div class="card" id="reopencard" style="margin-bottom:14px"><b class="sm">'+esc(t('train.weekEndedCard',{w:w,n:(m.skip[w].days||[]).length}))+'</b>'+
+  return'<div class="card" id="reopencard" style="margin-bottom:var(--sp-3)"><b class="sm">'+esc(t('train.weekEndedCard',{w:w,n:(m.skip[w].days||[]).length}))+'</b>'+
     '<p class="tiny muted" style="margin:7px 0 0">'+esc(t('train.reopenUntil'))+'</p>'+
     '<button class="btn sm block" style="margin-top:12px" onclick="reopenWeekDo(\''+m.id+'\')">'+esc(t('train.reopenWeek'))+'</button></div>';
 }
@@ -179,7 +180,7 @@ function reopenCard(m){
 function overdueCard(m,w){
   const d=weekOverdue(m,w); if(!d)return'';
   const open=openDays(m,w).length, rec=weekRecDay(m,w).day;
-  return'<div class="card" id="overduecard" style="margin-bottom:14px"><b class="sm">'+esc(t('train.weekRuns',{w:w,n:d}))+' · '+esc(t('train.daysLeft',{n:open}))+'</b>'+
+  return'<div class="card" id="overduecard" style="margin-bottom:var(--sp-3)"><b class="sm">'+esc(t('train.weekRuns',{w:w,n:d}))+' · '+esc(t('train.daysLeft',{n:open}))+'</b>'+
     '<div class="row" style="margin-top:12px"><button class="btn sm primary grow wkstart" onclick="startDay(\''+m.id+'\','+rec+','+w+')">'+esc(t('train.doRest'))+'</button>'+
     '<button class="btn sm grow" onclick="endWeekSheet(\''+m.id+'\')">'+esc(t('train.endWeek'))+'</button></div></div>';
 }
@@ -300,46 +301,15 @@ function dayFigures(m,di,w,ex,sets){
 function trainBento(m,w){
   const planned=m?m.days.length:0;
   const fin=!!m&&mesoFinished(m);
-  const inWeek=m?m.days.filter((d,i)=>dayDone(m,w,i)).length:0;
   /* Any open day of the week may be next; the one recommended is the one
      whose muscles have had the most rest (domain/week-flow.js). */
   const nextIdx=(m&&!fin)?weekRecDay(m,w).day:-1;
   const next=nextIdx>=0?m.days[nextIdx]:null;
-  const pct=planned?Math.round(inWeek/planned*100):0;
 
-  /* The next session, as the thing the screen is for rather than as one tile
-     among six. It used to be a square in a grid: tappable, but nothing about
-     it said "this is what you came here to do", and the name wrapped to two
-     lines inside a 150px box next to a progress ring nobody could read. A
-     person opening this app in a gym wants one button. */
+  /* The next session is the thing the screen is for: one block, one button (ui/day-card.js). */
   let h='';
   if(next){
-    /* A slot in a block does not carry a set count: the number for this week
-       comes from its ramp (plannedSets), and reading slot.sets gave zero on
-       every screen it was shown. */
-    const ex=(next.slots||[]).length;
-    const sets=(next.slots||[]).reduce((a,x,si)=>a+(plannedSets(m,nextIdx,si,w)||0),0);
-    /* A day added to the plan and not written yet. It is trained the same
-       way — start it, add movements as they are done, and the finish screen
-       writes them into this day — or filled in first. */
-    const top=gyDayTop('<div class="tiny dim">D'+(nextIdx+1)+' · тиждень '+w+(dlNow(m,w)?' · розвантаження':'')+' · '+abbr('RIR','RIR '+rirLabel(m,w))+'</div>'+
-        '<h3 class="dc-name">'+esc(next.name)+'</h3>');
-    if(!ex)h+='<div class="hero dc">'+top+
-      '<div class="tiny muted" style="margin-top:5px">У плані цей день ще порожній. Почни й додавай вправи по ходу — після тренування вони стануть цим днем.</div>'+
-      '<button class="btn block primary wkstart" style="margin-top:14px" onclick="startDay(\''+m.id+'\','+nextIdx+','+w+')">Почати й додавати по ходу</button>'+
-      '<button class="btn block" style="margin-top:8px" onclick="go(\'mesoEdit\',{id:\''+m.id+'\'})">Заповнити зараз</button>'+
-      '</div>';
-    else h+='<div class="hero dc">'+
-      top+
-      dayFigures(m,nextIdx,w,ex,sets)+
-      '<div class="dc-week"><span aria-hidden="true">'+m.days.map((d,i)=>'<s'+(i<inWeek?' class="y"':'')+'></s>').join('')+'</span>'+esc(t('train.weekDone',{n:inWeek,m:planned}))+'</div>'+
-      (wadvInside(next)?'':wadvRow(m,nextIdx))+
-      /* The legs after cardio and today's budget (🧠 ui/ready-hint.js). */
-      (typeof brainDayRows==='function'?brainDayRows(m,w,nextIdx):'')+
-      '<button class="btn block primary wkstart" style="margin-top:14px" onclick="startDay(\''+m.id+'\','+nextIdx+','+w+')">Почати</button>'+
-      (openDays(m,w).length>1?'<button class="btn block ghost dc-other" id="otherday" onclick="otherDaySheet(\''+m.id+'\')">'+esc(t('train.otherDay'))+'</button>':'')+
-      soreBlock(m,w,nextIdx)+
-      '</div>';
+    h+=gymDayCard(m,w,nextIdx);
   }else{
     h+='<div class="hero">'+
       '<h3 style="margin:0;font-size:22px">'+(fin?'Блок завершено':'Тиждень закрито')+'</h3>'+
@@ -355,7 +325,7 @@ function trainBento(m,w){
    rather than look empty. */
 function trainTiles(){
   const wk=weekStart(today()), st=stimIn(wk,addDays(wk,7)), bw=ST.profile.bw[0], wp=weightPace();
-  let h='<div class="bento">';
+  let h='<div class="bento even">';
   /* The pace is weightPace(), the line every screen shows; its text never
      carries a signed zero. With too few weigh-ins for a pace it says nothing. */
   h+=tile({cap:'Вага тіла',sub:wp?weightPaceText(wp):(bw?'':'запиши в профілі'),
@@ -365,7 +335,7 @@ function trainTiles(){
      blank and the screen read as a layout that had failed. */
   h+=tile({cap:'Стим. повтори',capInfo:'STIM',sub:'цього тижня'+(st.unrated?' · без RIR: '+st.unrated+' сетів':''),cls:'tall',
     value:st.stim,unit:'повт.',onclick:'stimSheet()'});
-  h+=activityCard();
+  h+=activityBlock();
   h+='</div>';
   return h;
 }
@@ -447,7 +417,7 @@ function beginDay(m,dayIdx,week,off){
     const sets=[];
     for(let i=0;i<n;i++)sets.push(newSetFor(tk,sg?sg.w:''));
     const mk=slotFinisher(m,week,sl,rec);
-    return{exId:sl.exId,src:si,sets,note:sl.note||'',rest:sl.rest>0?sl.rest:null,hint:sg?sg.why:null,ss:groups[si],rec,...(mk?{mini:mk}:{}),
+    return{exId:sl.exId,src:si,sets,...exNoteStart(sl.exId,sl.note),rest:sl.rest>0?sl.rest:null,hint:sg?sg.why:null,ss:groups[si],rec,...(mk?{mini:mk}:{}),
       tgt:{w:sg?sg.w:null,reps:sg?sg.reps:null,rir,lo:timed?null:(sl.repLow||null),hi:timed?null:(sl.repHigh||null),sec:timed?(sl.sec||ts.sec):null}};
   });
   /* Today's soreness answers from the home screen stand in the workout's
@@ -490,7 +460,7 @@ function peakEntry(pd,si,groups){
   /* `gw`: the app chose these loads (validate.js, judgeSet 7) — a peak's 107.5 is not a typo on a 10 kg step */
   if(wk.top)sets.push(Object.assign(newSetFor(tk,wk.top.w),{reps:wk.top.reps,gw:wk.top.w,as:{w:true,reps:true}}));
   for(let i=0;i<wk.sets;i++)sets.push(Object.assign(newSetFor(tk,wk.w),{reps:wk.reps,gw:wk.w,as:{w:true,reps:true}}));
-  return{exId:pd.exId,src:si,sets,note:'',rest:PEAK_REST_SEC,hint:t('peak.hint',{pct:Math.round(wk.pct*100)}),ss:groups[si],rec:false,peak:1,
+  return{exId:pd.exId,src:si,sets,...exNoteStart(pd.exId,''),rest:PEAK_REST_SEC,hint:t('peak.hint',{pct:Math.round(wk.pct*100)}),ss:groups[si],rec:false,peak:1,
     tgt:{w:wk.w,reps:wk.reps,rir:wk.rir,lo:wk.reps,hi:wk.reps,sec:null}};
 }
 
@@ -631,6 +601,7 @@ function viewLog(){
   if(dh&&dh.hold)h+='<div class="logsub logdiet"><button class="link tiny" onclick="dietHoldSheet()">'+esc(t('train.dietHold'))+'</button></div>';
   /* After a short night the lifter's own history proves costly: an offer, never a change (ui/night-offer.js). */
   h+=nightOfferHTML(d,m);
+  h+=wadvRow(d,m);
 
   /* First session ever: say what RIR is before asking for it. */
   if(!ST.sessions.length)h+='<p class="tiny muted" style="margin:0 2px 14px">RIR — скільки повторів лишилось у запасі. '+
@@ -1339,7 +1310,7 @@ function addEntry(id){
      … Це empty workout»). What needs a range reads entryRange (session.js). */
   const sg=timed?null:suggestLoad(id,null,0,{}), free=!ST.draft.mesoId, rr=free?[null,null]:repRange(exById(id));
   ST.draft.entries.push({exId:id,src:null,sets:[newSetFor(tk,sg?sg.w:'')],
-    note:'',rest:null,hint:null,ss:null,tgt:timed?{w:null,reps:null,rir:null,sec:ts.sec}:{w:null,reps:null,rir:null,lo:rr[0],hi:rr[1],free:free}});
+    ...exNoteStart(id,''),rest:null,hint:null,ss:null,tgt:timed?{w:null,reps:null,rir:null,sec:ts.sec}:{w:null,reps:null,rir:null,lo:rr[0],hi:rr[1],free:free}});
   save();closeSheet();render();
   /* From where the logger was, down to the movement just added, as Hevy does
      (Ivan, 15 Dec: «замість того щоб залишитись там де було/ опуститись
@@ -1447,10 +1418,10 @@ function rmEntry(ei){
 }
 function editNote(ei){
   const en=ST.draft.entries[ei];
-  sheet('<h3>Нотатка</h3><textarea id="nt" rows="3" placeholder="Напр.: стеля RPE 8, не чіпати PR" oninput="ST.draft.entries['+ei+'].note=this.value;save()">'+esc(en.note)+'</textarea>'+
-    '<button class="btn block primary" style="margin-top:12px" onclick="saveNote('+ei+')">Зберегти</button>');
+  sheet('<h3>'+esc(t('exform.note'))+'</h3><textarea id="nt" rows="3" placeholder="'+esc(t('exform.notePh'))+'" oninput="exNoteTyped(ST.draft,'+ei+',this.value);save()">'+esc(en.note)+'</textarea>'+
+    '<button class="btn block primary" style="margin-top:12px" onclick="saveNote('+ei+')">'+esc(t('exform.noteSave'))+'</button>');
 }
-function saveNote(ei){ST.draft.entries[ei].note=$('#nt').value;save();closeSheet();render()}
+function saveNote(ei){exNoteTyped(ST.draft,ei,$('#nt').value);save();closeSheet();render()}
 function editRest(ei){
   const en=ST.draft.entries[ei];
   const cur=restFor(en);
@@ -1461,7 +1432,7 @@ function editRest(ei){
     (warm?'<p class="sm muted">'+esc(t('rest.work'))+'</p>':'')+
     wheelHTML('w_rest',REST_STEPS,cur,'Відпочинок')+
     (warm?'<p class="sm muted">'+esc(t('rest.warm'))+'</p>'+wheelHTML('w_wrest',REST_STEPS,warmRest(en),t('rest.warm')):'')+
-    uiList([uiRow({label:esc(t('rest.sound')),sub:esc(t('rest.soundSub')),raw:true,value:t(restSoundOn()?'rest.on':'rest.off'),onclick:'restSoundToggle()',cls:'rsound'})])+
+    uiList([uiRow({label:esc(t('rest.sound')),sub:esc(t('rest.soundSub')),raw:true,value:t(restSoundOn()?'rest.on':'rest.off'),onclick:'restSoundToggle()',cls:'rsound'}),restSignalRow(ei)])+
     '<button class="btn block primary" style="margin-top:14px" onclick="setRest('+ei+',wheelVal(\'w_rest\')'+(warm?',wheelVal(\'w_wrest\')':'')+')">Готово</button>');
   wheelInit('w_rest');if(warm)wheelInit('w_wrest');
 }
@@ -1474,6 +1445,38 @@ function setRest(ei,v,wv){
   if(wv!=null){en.wrest=0;const rule=warmRest(en);en.wrest=wv===rule?0:wv}
   save();closeSheet();render();
 }
+/* Will the end of the rest be heard with the phone locked (Ivan, 22 Dec, approved with the mockup: «все так»)?
+   The server sends that signal, so it needs an account, the permission and a connection: the first thing
+   missing is named here, and the tap goes to where it is put right. */
+function restSignal(){
+  if(!signedIn())return'out';
+  const st=pushState(); if(st!=='on')return st;
+  if(!notifOn('rest'))return'muted';
+  return navigator.onLine===false?'net':'on';
+}
+const REST_WHY={on:'rest.lock_on',net:'rest.lock_net',out:'rest.lock_out',home:'rest.lock_home',off:'rest.lock_off',denied:'rest.lock_denied',muted:'rest.lock_muted',none:'rest.lock_none'};
+const REST_FIX={out:1,home:1,off:1,denied:1,muted:1};
+function restSignalRow(ei){
+  const k=restSignal();
+  return uiRow({raw:true,cls:'rsignal',label:esc(t('rest.lock')),sub:esc(t(REST_WHY[k])),value:t(k==='on'?'rest.comes':'rest.comesNot'),
+    onclick:REST_FIX[k]?'restSignalFix('+ei+')':''});
+}
+async function restSignalFix(ei){
+  const k=restSignal();
+  if(k==='out'||k==='home'){
+    /* Another sheet takes this one's place: a wheel already turned is kept first. */
+    const en=ST.draft&&ST.draft.entries[ei], v=wheelVal('w_rest'), w=$('#w_wrest')?wheelVal('w_wrest'):null;
+    if(en&&(v!==restFor(en)||(w!=null&&w!==warmRest(en))))setRest(ei,v,w);
+    if(k==='out')authSheet();else pushHomeSheet();
+    return;
+  }
+  if(k==='muted'){notifPrefs().off.rest=false;save();notifSync()}
+  else await pushOn();
+  restSync();
+  const r=$('#scrim .rsignal'); if(r)r.outerHTML=restSignalRow(ei);
+}
+/* A rest started with no connection reaches the server when it is back. */
+window.addEventListener('online',function(){if(ST.draft)restSync()});
 /* The first rest of a lifter whose phone will not say when it ends — the app
    is not on the home screen, or notifications are off — says so once, with
    the button that fixes it (pushOn: the iPhone steps, or the permission). */
@@ -2040,34 +2043,41 @@ function fbkInjUndo(o){
   save();
 }
 
-/* ---------- activity ----------
-   D1, chosen by Ivan on 22 Dec: how many days had training (his word that day, not "movement": a workout, or any
-   activity logged or read from the watch, the rule of trainedDays in domain/training.js), large; the mannequin doing the sport shown; the
-   days; and the sports to choose from, each with its days. All of them together lead with the period's most frequent
-   sport in its colour and keep the rest grey: one colour at a time. A week is columns of minutes, a month the dates, three
-   months a column a week, a year (January to December) a column a month. The arrows page back in every period. Every other
-   number the card had is one tap away: on the large one (actDetails) or on a day (actTap). */
+/* ---------- the month and the year by sport, in Statistics ----------
+   Ivan, 22 Dec: «Повинно бути з цим чувачком. Там усе, зал, біг, похід, вело… як місячна зводка чи річна зводка». The days
+   trained and their time, large; the mannequin doing the sport shown; under them each sport with its days as a line, the
+   most frequent first, so a short history is a short card and never an empty chart. A tap on a sport shows it, a second tap
+   shows all of them again. The day-by-day card is on Sport (ui/activity-block.js). */
 let ACTOFF=0;
 const ACT_RANGES=[['w','train.actW'],['m','train.actM'],['q','train.actQ'],['y','train.actY']];
-/* The period used to be ST.settings.actRange: still read, so nobody's choice is lost. */
+/* The period of the card on Sport. It used to be ST.settings.actRange: still read, so nobody's choice is lost. */
 function actRange(){const v=viewOf('act.range',(ST.settings&&ST.settings.actRange)||'m');return ACT_RANGES.some(x=>x[0]===v)?v:'m'}
-function setActRange(r){ACTOFF=0;viewSet('act.range',r);render()}
-function actShift(n){ACTOFF=Math.min(0,ACTOFF+n);render()}
+const actSumRange=()=>viewOf('act.sum','m')==='y'?'y':'m';
+function setActSum(r){ACTOFF=0;viewSet('act.sum',r);actDraw()}
+function actShift(n){ACTOFF=Math.min(0,ACTOFF+n);actDraw()}
+/* Only the card is drawn again, not the page: another month never moves what is around it (Ivan, 22 Dec: «Жахливо лагає,
+   стрибає»). The button just used keeps the focus. */
+function actDraw(){
+  const c=document.querySelector('#view .tile.act'); if(!c){render();return}
+  const at=[...c.querySelectorAll('button')].indexOf(document.activeElement);
+  const n=document.createElement('div'); n.innerHTML=tr(activityCard()); const e=n.firstElementChild; c.replaceWith(e);
+  const b=at>=0&&e.querySelectorAll('button')[at]; if(b)b.focus({preventScroll:true});
+}
 /* One sport, or 'all'. A sport with no record any more shows everything. */
 function actPick(D){const v=viewOf('act.sport','all');return v==='all'||Object.values((D||actDays()).by).some(x=>x[v])?v:'all'}
 /* The figure changes in one step: the new picture is decoded before the card is drawn again, and never waited for long. */
 function setActSport(k){
-  viewSet('act.sport',k); haptic('tap'); ACT_SEEN.strip=1;
-  const D=actDays(), src=sportBigSrc(actLead(actCount(actWindow(actRange()),D),actPick(D)));
-  if(!src||ACT_SEEN[src]){render();return}
-  Promise.race([actLoad(src),new Promise(r=>setTimeout(r,400))]).then(()=>render());
+  viewSet('act.sport',actPick()===k?'all':k); haptic('tap'); ACT_SEEN.strip=1;
+  const D=actDays(), src=sportBigSrc(actLead(actCount(actWindow(actSumRange(),ACTOFF),D),actPick(D)));
+  if(!src||ACT_SEEN[src]){actDraw();return}
+  Promise.race([actLoad(src),new Promise(r=>setTimeout(r,400))]).then(()=>actDraw());
 }
 const ACT_SEEN={};
 function actLoad(src){const i=new Image();i.src=src;return i.decode().then(()=>{ACT_SEEN[src]=i},()=>{})}
-/* Once the card's own figure is on screen, the figures of the other sports in the strip are fetched quietly. */
+/* Once the card's own figure is on screen, the figures of the other sports in the list are fetched quietly. */
 function actFigSeen(e){
   const s=e.getAttribute('src'); if(!ACT_SEEN[s])actLoad(s);
-  document.querySelectorAll('#actstrip [data-big]').forEach(b=>{const x=b.getAttribute('data-big');if(!ACT_SEEN[x])actLoad(x)});
+  document.querySelectorAll('.acsrows [data-big]').forEach(b=>{const x=b.getAttribute('data-big');if(!ACT_SEEN[x])actLoad(x)});
 }
 /* What each day held: working sets, and by[day][sport]={m,u}: its minutes, and u when some of it has no recorded
    time. A time nobody recorded is never made up. Strength a watch recorded on the day of a logged workout is that
@@ -2089,23 +2099,19 @@ function actDays(){
 /* The sports of a day; with one chosen, that one or nothing. */
 const actKinds=(x,pick)=>Object.keys(x||{}).filter(k=>pick==='all'||k===pick);
 const actName=k=>k==='other'?t('train.legendOther'):smoName(k);
-function actWindow(r){
+function actWindow(r,off){
   const t=today();
-  if(r==='w'){const ws=addDays(weekStart(t),7*ACTOFF);return{from:ws,to:addDays(ws,6)}}
-  if(r==='m'){const d=new Date(t+'T12:00:00');d.setDate(1);d.setMonth(d.getMonth()+ACTOFF);
+  if(r==='w'){const ws=addDays(weekStart(t),7*off);return{from:ws,to:addDays(ws,6)}}
+  if(r==='m'){const d=new Date(t+'T12:00:00');d.setDate(1);d.setMonth(d.getMonth()+off);
     const f=iso(d);d.setMonth(d.getMonth()+1);d.setDate(0);return{from:f,to:iso(d)}}
-  if(r==='q'){const ws=addDays(weekStart(t),7*13*ACTOFF);return{from:addDays(ws,-7*12),to:addDays(ws,6)}}
-  const y=+t.slice(0,4)+ACTOFF;return{from:y+'-01-01',to:y+'-12-31'};
+  const y=+t.slice(0,4)+off;return{from:y+'-01-01',to:y+'-12-31'};
 }
-/* The words after the count: "in December", "14 – 20 December", "in 3 months", "in 2026". */
+/* The words after the count: "in December", "in 2026". */
 const ACT_IN=['train.actIn1','train.actIn2','train.actIn3','train.actIn4','train.actIn5','train.actIn6','train.actIn7','train.actIn8','train.actIn9','train.actIn10','train.actIn11','train.actIn12'];
 function actWhen(r,W){
   const y=W.from.slice(0,4), old=W.to.slice(0,4)!==today().slice(0,4);
   if(r==='y')return t('train.actInY',{y:y});
-  if(r==='m')return t(ACT_IN[+W.from.slice(5,7)-1])+(old?' '+y:'');
-  if(r==='q'&&!ACTOFF)return t('train.actInQ');
-  const o={day:'numeric',month:W.from.slice(0,7)===W.to.slice(0,7)?'long':'short'};if(old)o.year='numeric';
-  return new Intl.DateTimeFormat(LOC(),o).formatRange(new Date(W.from+'T12:00:00'),new Date(W.to+'T12:00:00'));
+  return t(ACT_IN[+W.from.slice(5,7)-1])+(old?' '+y:'');
 }
 /* How many days of the window each sport was done on, any of them ('all'), and the minutes that settle a tie. */
 function actCount(W,D){
@@ -2117,61 +2123,44 @@ function actCount(W,D){
 const actLead=(N,pick)=>pick!=='all'?pick:N.ks[0]||'gym';
 const ACT_DAYS={all:'train.actDays',gym:'train.actDaysGym',run:'train.actDaysRun',bike:'train.actDaysBike',swim:'train.actDaysSwim'};
 const actDaysTxt=(k,n)=>ACT_DAYS[k]?t(ACT_DAYS[k],{n:n}):t('train.actDaysOf',{n:n,sport:actName(k)});
+/* The minutes of the window, of one sport or of all; 0 when nobody recorded a time. */
+function actMins(W,D,pick){let m=0;for(let d=W.from;d<=W.to;d=addDays(d,1))actKinds(D.by[d],pick).forEach(k=>{m+=D.by[d][k].m});return m}
 function activityCard(){
-  const r=actRange(), W=actWindow(r), D=actDays(), pick=actPick(D), N=actCount(W,D), n=N.n[pick]||0, lead=actLead(N,pick);
-  const days=actDaysTxt(pick,n), num=fmtNum(n), when=actWhen(r,W), big=sportBigSrc(lead);
-  const st=weekStreak(), sk=t('train.streakLabel',{n:st});
+  const r=actSumRange(), W=actWindow(r,ACTOFF), D=actDays(), pick=actPick(D), N=actCount(W,D), n=N.n[pick]||0, lead=actLead(N,pick);
+  const days=actDaysTxt(pick,n), num=fmtNum(n), when=actWhen(r,W), big=sportBigSrc(lead), min=actMins(W,D,pick);
   const ks=N.ks.slice(); if(pick!=='all'&&ks.indexOf(pick)<0)ks.push(pick);
-  const cut=(s,x)=>s.replace(x,'').trim();
-  /* the strip's pictures are on the screen already when a sport is tapped: drawn again at once, without a blink */
+  const title=r==='y'?W.from.slice(0,4):new Date(W.from+'T12:00:00').toLocaleDateString(LOC(),{month:'long',year:'numeric'}), top=Math.max(1,...ks.map(k=>N.n[k]||0));
+  /* the pictures are on the screen already when a sport is tapped: drawn again at once, without a blink */
   const pic=k=>ACT_SEEN.strip?sportPic(k).replace(/loading="lazy" decoding="async"/g,'decoding="sync"'):sportPic(k);
-  const tile=k=>'<button type="button" aria-pressed="'+(k===pick)+'"'+(k!=='all'&&sportBigSrc(k)?' data-big="'+sportBigSrc(k)+'"':'')+' onclick="setActSport(\''+k+'\')">'+
-    (k==='all'?'<span class="p all'+(ks.length<2?' o1':'')+'">'+ks.slice(0,4).map(pic).join('')+'</span>':'<span class="p">'+pic(k)+'</span>')+
-    '<b class="num">'+fmtNum(N.n[k]||0)+'</b><span class="nm">'+esc(k==='all'?t('train.actAll'):actName(k))+'</span><u></u></button>';
+  const row=k=>{const m=actMins(W,D,k);
+    return'<button type="button" class="acsrow" aria-pressed="'+(k===pick)+'"'+(sportBigSrc(k)?' data-big="'+sportBigSrc(k)+'"':'')+' onclick="setActSport(\''+k+'\')"><span class="p">'+pic(k)+'</span>'+
+      '<span class="nm"><b>'+esc(actName(k))+'</b><small>'+esc(m?trdHM(m):t('train.actNoTime'))+'</small></span>'+
+      '<b class="num">'+fmtNum(N.n[k]||0)+'</b><i class="ln'+(k===lead?' s':'')+'" style="--w:'+((N.n[k]||0)/top*100).toFixed(1)+'%"></i></button>'};
   return'<div class="tile w2 act" role="region" aria-label="'+esc(t('train.actTitle'))+'" style="--sc:'+sportHue(lead)+'">'+
-    '<div class="actper">'+ACT_RANGES.map(([k,l])=>
-      '<button type="button" aria-pressed="'+(r===k)+'" onclick="setActRange(\''+k+'\')">'+esc(t(l))+'</button>').join('')+
-      '<div class="nav"><button type="button" aria-label="'+esc(t('train.actBack'))+'" onclick="actShift(-1)">'+icon('back',22)+'</button>'+
-      '<button type="button" aria-label="'+esc(t('train.actFwd'))+'"'+(ACTOFF>=0?' disabled':'')+' onclick="actShift(1)">'+icon('fwd',22)+'</button></div></div>'+
+    uiSeg({id:'actsum',items:[['m',t('train.actM')],['y',t('train.actY')]],cur:r,act:'setActSum({v})',label:t('train.actTitle')})+
     '<div class="acthero">'+
       '<div class="actfig'+(SPORT_TILED.indexOf(lead)<0?'':' tl')+'" aria-hidden="true">'+(big?'<img src="'+big+'" alt="" '+(ACT_SEEN[big]?'decoding="sync"':'loading="lazy" decoding="async"')+' onload="actFigSeen(this)" onerror="this.remove()">':
         '<div class="noimg">'+sportPic(lead)+'</div>')+'</div>'+
-      '<button type="button" class="actbig n'+Math.min(3,num.length)+(num.indexOf('1')<0?' w':'')+'" aria-label="'+esc(t('train.actMore',{days:days,when:when}))+'" onclick="actDetails()"><b class="num">'+esc(num)+'</b>'+
-        '<span><strong>'+esc(cut(days,num))+'</strong>'+esc(when)+'</span></button>'+
-      '<div class="actstk"><b class="num">'+fmtNum(st)+'</b><span>'+esc(cut(sk,fmtNum(st)))+uiInfo({label:t('train.streakTitle'),onclick:'actStreakInfo()'})+'</span></div></div>'+
-    ({w:actWeekBars,m:actCalendar,q:actWeeks,y:actYear})[r](W,D,pick,lead)+
-    (ks.length?'<div class="actstrip'+(ks.length===4?' five':'')+'" id="actstrip" role="group" aria-label="'+esc(t('train.actSports'))+'">'+['all'].concat(ks).map(tile).join('')+'</div>':'')+'</div>';
+      '<div class="actnav"><button type="button" aria-label="'+esc(t('train.actBack'))+'" onclick="actShift(-1)">'+icon('back',18)+'</button><b>'+esc(title)+'</b>'+
+        '<button type="button" aria-label="'+esc(t('train.actFwd'))+'"'+(ACTOFF>=0?' disabled':'')+' onclick="actShift(1)">'+icon('fwd',18)+'</button></div>'+
+      '<button type="button" class="actbig" aria-label="'+esc(t('train.actMore',{days:days,when:when}))+'" onclick="actDetails()"><b class="num">'+esc(num)+'</b>'+
+        '<span>'+esc(days.replace(num,'').trim())+'</span></button>'+
+      (min?'<div class="acttime">'+esc(trdHM(min))+'</div>':'')+'</div>'+
+    (ks.length?'<div class="acsrows" role="group" aria-label="'+esc(t('train.actSports'))+'">'+ks.map(row).join('')+'</div>':'')+'</div>';
 }
 /* The numbers behind the large one, for the whole period and every sport. */
 function actDetails(){
-  const r=actRange(), W=actWindow(r), D=actDays(), now=today(), end=W.to<now?W.to:now;
+  const r=actSumRange(), W=actWindow(r,ACTOFF), D=actDays(), now=today(), end=W.to<now?W.to:now;
   let lifted=0,sets=0;
   for(let d=W.from;d<=end;d=addDays(d,1)){lifted+=D.log[d]||(D.by[d]&&D.by[d].gym?1:0);sets+=D.sets[d]||0}
   const span=Math.max(1,Math.round((new Date(end)-new Date(W.from))/864e5)+1), open=r==='m'&&W.to>now;
   const row=(l,v)=>uiRow({raw:true,label:esc(t(l)),end:'<b class="num">'+esc(v)+'</b>'});
   sheet('<h3>'+esc(t('train.actTitle')+' · '+actWhen(r,W))+'</h3>'+uiList([
     row('train.actRowDays',fmtNum(actCount(W,D).n.all)),row('train.actRowLift',fmtNum(lifted)),
-    r==='w'?'':open?row('train.actRowSoFar',fmtNum(span)):row('train.actRowPerWk',fmtNum(fnum(lifted/(span/7),1))),
+    open?row('train.actRowSoFar',fmtNum(span)):row('train.actRowPerWk',fmtNum(fnum(lifted/(span/7),1))),
     row('train.actRowSets',fmtNum(sets))]));
 }
 const WD7=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'];
-/* One thin column: the sport shown (a) at the foot, the rest (b) above it. */
-function actBar(a,b,mx,txt){
-  const h=v=>'height:'+(v/mx*164).toFixed(1)+'px';
-  return'<span class="bar">'+(txt?'<b class="num">'+txt+'</b>':'')+(b>0?'<i style="'+h(b)+'"></i>':'')+(a>0?'<i class="s" style="'+h(a)+'"></i>':'')+(txt?'':'<i class="z"></i>')+'</span>';
-}
-/* A column a day, in minutes. A day with no recorded time is the shortest column and a dash; with some of it missing the
-   figure carries a plus. */
-function actWeekBars(W,D,pick,lead){
-  const now=today(), ds=[0,1,2,3,4,5,6].map(i=>addDays(W.from,i));
-  const sum=(d,f)=>actKinds(D.by[d],pick).filter(f).reduce((a,k)=>a+D.by[d][k].m,0), mx=Math.max(60,...ds.map(d=>sum(d,()=>true)));
-  return'<div class="actcols" role="group" aria-label="'+esc(t('train.mapName'))+'" onclick="actTap(event)">'+ds.map((d,i)=>{
-    const ks=actKinds(D.by[d],pick), a=sum(d,k=>k===lead), b=sum(d,k=>k!==lead), u=ks.some(k=>D.by[d][k].u), least=mx*4/164;
-    const txt=!ks.length?'':a+b?fmtNum(Math.round(a+b))+(u?'+':''):'—';
-    return'<div data-d="'+d+'" class="'+(ks.length?'on':'')+(d===now?' today':'')+'"'+(ks.length?' role="img" aria-label="'+esc(fmtD(d)+': '+ks.map(k=>actName(k)+' '+actMinsTxt(D.by[d][k])).join(', '))+'"':'')+'>'+
-      actBar(a||(ks.indexOf(lead)>=0?least:0),b||(ks.some(k=>k!==lead)?least:0),mx,txt)+
-      '<span class="d"><em>'+(+d.slice(8))+'</em></span><small>'+tr(WD7[i])+'</small></div>'}).join('')+'</div>';
-}
 const actMinsTxt=x=>x.m?t('train.actMin',{n:fmtNum(Math.round(x.m))+(x.u?'+':'')}):t('train.actNoTime');
 function actCalendar(W,D,pick,lead){
   const now=today(), lead0=(new Date(W.from+'T12:00:00').getDay()+6)%7;
@@ -2183,36 +2172,6 @@ function actCalendar(W,D,pick,lead){
       (ks.length?'<span class="m">'+(s?'<i class="s"></i>':'')+(ks.length>(s?1:0)?'<i></i>':'')+'</span>':'')+'</div>';
   }
   return'<div class="actcal" role="group" aria-label="'+esc(t('train.mapName'))+'" onclick="actTap(event)">'+c+'</div>';
-}
-/* The days of a span: the sport shown, and those with only others. */
-function actSpan(from,to,D,pick,lead){
-  let a=0,b=0;for(let d=from;d<=to;d=addDays(d,1)){const ks=actKinds(D.by[d],pick);if(ks.indexOf(lead)>=0)a++;else if(ks.length)b++}
-  return{a:a,b:b,n:a+b};
-}
-/* Thirteen weeks, days a week; a month is named under its first Monday's week. A tap opens the week. */
-function actWeeks(W,D,pick,lead){
-  const now=weekStart(today()); let h='';
-  for(let i=0;i<13;i++){
-    const ws=addDays(W.from,7*i), x=actSpan(ws,addDays(ws,6),D,pick,lead), mon=new Date(ws+'T12:00:00');
-    h+='<button type="button" class="'+(ws===now?'now':'')+'" aria-label="'+esc(t('train.actWeekOf',{d:fmtD(ws),days:actDaysTxt(pick,x.n)}))+'" onclick="actOpen(\'w\',\''+ws+'\')">'+actBar(x.a,x.b,7,x.n||'')+
-      '<small>'+(+ws.slice(8)<=7?esc(mon.toLocaleDateString(LOC(),{month:'short'}).replace(/\.$/,'')):'&nbsp;')+'</small></button>';
-  }
-  return'<div class="actcols many wk13">'+h+'</div>';
-}
-/* A year, days a month. A tap opens the month. */
-function actYear(W,D,pick,lead){
-  const cur=today().slice(0,7), ms=[];
-  for(let i=1;i<=12;i++){const k=W.from.slice(0,4)+'-'+pad2(i);ms.push({k:k,x:actSpan(k+'-01',k+'-'+pad2(new Date(+k.slice(0,4),i,0).getDate()),D,pick,lead)})}
-  const mx=Math.max(8,...ms.map(m=>m.x.n));
-  return'<div class="actcols many">'+ms.map(m=>{const d=new Date(m.k+'-01T12:00:00');
-    return'<button type="button" class="'+(m.k===cur?'now':'')+'"'+(m.k>cur?' disabled':'')+' aria-label="'+esc(d.toLocaleDateString(LOC(),{month:'long'})+': '+actDaysTxt(pick,m.x.n))+'" onclick="actOpen(\'m\',\''+m.k+'\')">'+actBar(m.x.a,m.x.b,mx,m.x.n||'')+
-      '<small>'+esc(d.toLocaleDateString(LOC(),{month:'short'}).replace(/\.$/,'').slice(0,3))+'</small></button>'}).join('')+'</div>';
-}
-/* A week or a month opened from a longer period. */
-function actOpen(r,k){
-  const now=today(); viewSet('act.range',r);
-  ACTOFF=Math.min(0,r==='w'?Math.round((new Date(k+'T12:00:00')-new Date(weekStart(now)+'T12:00:00'))/6048e5):(+k.slice(0,4)-+now.slice(0,4))*12+(+k.slice(5)-+now.slice(5,7)));
-  render();
 }
 /* A tap on a day says what was there, with its sets and times; a day with a workout offers to open it. */
 function actTap(e){
@@ -2412,18 +2371,16 @@ function wadvLine(l){
 function wadvHtml(adv){
   return'<div class="k-stack wadv">'+adv.lines.map(l=>'<p class="sm" style="margin:0">'+esc(wadvLine(l))+'</p>').join('')+'</div>';
 }
-/* The day card: one row that says how long and what, the advice a tap away. */
-function wadvRow(m,dayIdx){
-  const day=m&&m.days&&m.days[dayIdx], adv=day?warmupAdvice(day):null;
-  if(!adv||!adv.lines.length)return'';
+/* The warm-up is read inside the workout and never on the day card (Ivan, 22 Dec: «розминка переноситься всередині
+   тренування, не треба вона тут»). A workout of the plan that opens with no warm-up of its own (the blocks refused or not
+   asked about yet) has this row at its top: how long and what, the advice a tap away. It goes with the first set done. */
+function wadvRow(d,m){
+  if(!m||wcHas(d).warm||d.entries.some(en=>en.wc==='warm'||en.sets.some(s=>s.done)))return'';
+  const adv=warmupAdvice(d); if(!adv.lines.length)return'';
   const R={legs:'wadv.rLegs',hinge:'wadv.rHinge',push:'wadv.rPush',pull:'wadv.rPull'};
-  return'<div id="wadvrow" style="margin-top:12px">'+uiList([uiRow({pic:uiPic('flame'),label:t('wadv.sum',{min:adv.min}),
-    sub:adv.regions.map(r=>t(R[r])).join(' · '),rawSub:true,chev:true,onclick:"wadvSheet('"+safeId(m.id)+"',"+dayIdx+")"})])+'</div>';
+  return'<div id="wadvrow" class="wadvrow">'+uiList([uiRow({pic:uiPic('flame'),label:t('wadv.sum',{min:adv.min}),
+    sub:adv.regions.map(r=>t(R[r])).join(' · '),rawSub:true,chev:true,onclick:'wadvSheet()'})])+'</div>';
 }
-/* Will the workout of this day open with a warm-up, its plan's own or the block the app adds? Then the advice is read
-   there and not before the start (Ivan, 22 Dec: «розминка переноситься всередині тренування, не треба вона тут»). With
-   the blocks refused or not asked about yet the row stays on the day card: nowhere else would say it. */
-function wadvInside(day){return wcChoice()===true||wcHas(day).warm}
 /* The warm-up inside the workout: his short line (21 Dec: «маленька рекомендація для 5 хвилин»), and a tap on it opens
    the day's whole advice. A plan's own warm-up may be a treadmill first: it is the first movement then. */
 function wadvLineHtml(d,ei){
@@ -2442,7 +2399,7 @@ function wadvSheet(mid,dayIdx){
    first heavy lift its ramp-up sets go in when the automatic warm-up sets
    are off — the general part is not a substitute for them. */
 function wcBlock(exId,kind,min){
-  return{exId,wc:kind,sets:[newSetFor('dur','')],note:'',rest:ST.settings.rest||150,hint:null,ss:null,rec:false,
+  return{exId,wc:kind,sets:[newSetFor('dur','')],...exNoteStart(exId,''),rest:ST.settings.rest||150,hint:null,ss:null,rec:false,
     tgt:{w:null,reps:null,rir:null,lo:null,hi:null,sec:min*60}};
 }
 function wcApply(d){
