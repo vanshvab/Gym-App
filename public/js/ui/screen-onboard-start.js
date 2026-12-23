@@ -38,10 +38,12 @@ function fsRun(id,per,min){
 /* muscle -> 2 trained, 1 assisting */
 function fsMus(slots){const w={};(slots||[]).forEach(s=>{const e=exById(s.exId);if(!e)return;(e.sec||[]).forEach(k=>{w[k]=w[k]||1});(e.pri||[]).forEach(k=>{w[k]=2})});return w}
 function fsSide(w){const n=L=>L.filter(k=>w[k]===2).length;return n(['back','hams','glutes','traps','rdelt'])>n(['chest','quads','fdelt','biceps','abs'])?'b':'f'}
-/* The person's own figure; with no sex answered both stand there, so nothing is assumed. */
-function fsFig(w,side,sx){
-  const s=sx||SEX(), v={}; Object.keys(w||{}).forEach(k=>v[k]=w[k]===2?1:'sec');
-  const one=x=>bpfReady(x,true)?bpfFig(x,side,v,null,false).replace('<svg ','<svg class="fs-fig" '):'<svg class="fs-fig" viewBox="-14 0 372 952" aria-hidden="true"></svg>';
+/* The person's own figure, the one the rest of the app shows (ui/body-figure.js); with no sex answered both stand there,
+   so nothing is assumed. `how`: 'lite' (to below the hips, a light file: this is the first screen a phone loads) where
+   the legs fade out or are cut, 'small' where the whole body stands. */
+function fsFig(w,side,sx,how){
+  const s=sx||SEX(), v={}; Object.keys(w||{}).forEach(k=>v[k]=w[k]===2?1:.1);   /* the target, and what assists (bplLay) */
+  const one=x=>bplBody(side,v,x,'fs-fig',how||'lite');
   return s?one(s):'<span class="fs-pair">'+one('f')+one('m')+'</span>';
 }
 
@@ -270,7 +272,7 @@ function viewFsDone(id){
   const W=[].concat(...s.entries.map(e=>e.sets.filter(x=>x.done&&!x.warm).map(x=>({r:+x.reps||0,kg:(+x.w||0)*(+x.reps||0)*(wPair(e.exId)&&!wSingle(e.exId)?2:1)}))));
   const st=(n,l)=>'<div><b>'+fmtNum(n)+'</b><span>'+esc(l)+'</span></div>', reps=sum(W.map(x=>x.r)), kg=Math.round(sum(W.map(x=>x.kg)));
   const out='<button type="button" class="k-btn'+(signedIn()?' fs-go':'')+'" id="fsnot" onclick="NAV=[];setTab(\'train\')">'+esc(signedIn()?t('start.doneGo'):t('start.keepNo'))+'</button>';
-  return'<div class="obn fs fs-done"><div class="fs-dfigs" aria-hidden="true">'+fsFig(w,'f')+(SEX()?fsFig(w,'b'):'')+'</div>'+
+  return'<div class="obn fs fs-done"><div class="fs-dfigs" aria-hidden="true">'+fsFig(w,'f',null,'small')+(SEX()?fsFig(w,'b',null,'small'):'')+'</div>'+
     '<h1 class="fs-big">'+esc(t('start.doneTitle'))+'</h1><p class="fs-sub">'+esc(fsWhat(s))+'</p>'+
     '<div class="fs-stats">'+st(W.length,fsUnit('start.sets',W.length))+st(reps,fsUnit('start.st_reps',reps))+(kg?st(kg,t('start.st_kg')):'')+'</div>'+
     (signedIn()?'':'<section class="fs-keep h-stats"><span class="fs-wic">'+icon('lock',22)+'</span><div><b>'+esc(t('start.keepT'))+'</b><p>'+esc(t('start.keepB'))+'</p></div></section>')+

@@ -1,5 +1,29 @@
 # Interface and state — handoff
 
+## Nothing opens without an account (22 Dec) — branch `pr/sign-in-first-1222`, committed, not shipped
+
+- Ivan, 22 Dec: «щоб ти завжди мав бути залогінений». `ui/screen-signin.js` is the one screen of a phone with no session:
+  picture, headline, email → code on the same screen, Google. `gated()` (`app.js`) decides it in `viewFor()`; `sheet()` opens
+  nothing over it, the tab bar and the workout bar are off. Only the ABSENCE of a session gates: no connection, a failing
+  server and a Wi-Fi portal's 401 page leave a signed-in person in the app.
+- Order: an invitation not answered yet → under 16 → sign-in → first run → the app. A yes to the invitation leads here, Back
+  returns to it. Signed in, the first run follows; the age, copy and AI questions come over it as after any sign-in.
+- A session the server ended keeps the state, the place and the open workout; signing in returns there. Records made without
+  an account go into the account signed into; `syncArrive` still refuses another account's data.
+- The pictures: `SIGN_PICS`, one row each (id = the file in `public/img/signin/`, headline key, `wide`, `only` a language).
+  Add a row, a string and a webp up to about 150 KB; nothing else. `signinOpen()` picks one that is not the last, at an
+  opening, a sign-out or a refused session, never while drawing. The last one and the time the code was sent live in `ST.cloud`,
+  not in `viewSet`: settings belong to the account, and writing them signed out would make its copy look unsent.
+- `data/api.js`: only a JSON 401 from our own session check ends the session. A Hevy key Hevy refuses and a wrong admin code
+  used to sign the person out.
+- Tests: `test/signin-gate.test.js`; `test/probe.js` boots signed in, `session:false` is a phone with no session, `SIGNBACK`
+  puts the seeded session back. The lints walk `signin`, `signin-wide`, `signin-code`, `signin-code-error`.
+- Left in the code with nobody to see it: the first run's `auth` step, `fsauth` / `#fskeep`, `signInTop()`, the red dot,
+  the signed-out friends card. Removing them is a ticket of its own.
+- Open: an iOS build that offers Google sign-in must also offer an equivalent login (App Store Review Guideline 4.8): one that
+  takes only name and email, lets the person hide the email and does not track for ads. Sign in with Apple is the known
+  answer; not built. Whether our email code alone passes is to be checked before submitting.
+
 ## Admin panel flow and the way to sign in (21 Dec)
 
 - Ivan, 21 Dec: «дуже заховане… пише sign in again. Я нажимаю sign in, воно пропонує sign out… Це та сама

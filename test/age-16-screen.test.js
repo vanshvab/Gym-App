@@ -19,8 +19,10 @@ function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 const CYR=/[А-Яа-яІіЇїЄєҐґ]/;
-/* Born `n` years and one day ago: `n` today, worked out by hand. */
-function bdayOf(n){const d=new Date();d.setUTCHours(12,0,0,0);d.setUTCFullYear(d.getUTCFullYear()-n);d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)}
+/* Born `n` years and one day ago: `n` today, worked out by hand. The day is read once: a run that crosses
+   midnight would otherwise put one date in the profile and expect the next. */
+const DAY0=Date.now();
+function bdayOf(n){const d=new Date(DAY0);d.setUTCHours(12,0,0,0);d.setUTCFullYear(d.getUTCFullYear()-n);d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)}
 const AGED=n=>`ST.profile.born=${+bdayOf(n).slice(0,4)};ST.profile.bday=${JSON.stringify(bdayOf(n))};`;
 
 async function wire(page,W,calls){

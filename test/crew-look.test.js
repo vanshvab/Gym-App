@@ -70,9 +70,9 @@ function overlaps(){
   const SIGN=`CL().token=${JSON.stringify(ivan.token)};CL().user={handle:'ivan',name:'Ivan'};`;
   for(const lang of ['en','uk']){
     W.DB.db.prepare("DELETE FROM messages WHERE id NOT IN ('m1','m2')").run();   // each language starts from the same thread
-    const P=await boot({lang,seed:'none',state:SIGN});
+    const calls=[];
+    const P=await boot({wire:pg=>wire(pg,W,calls),lang,seed:'none',state:SIGN});
     if(!P){console.log('SKIP: playwright is not installed here');process.exit(0)}
-    const calls=[]; await wire(P.page,W,calls);
     const open=async function(tab){
       await P.screen(`TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWBUSY={};crewSet('${tab}')`,'.crewseg');
       await P.page.waitForFunction(()=>CREWDATA[crewTab()]!==undefined&&CREWDATA[crewTab()]!==null,null,{timeout:8000});

@@ -47,8 +47,9 @@ function sportBarSub(){
 const SPORT_FIRST={bike:'bike',run:'run',swim:'swim',other:'hike'};
 
 function viewEndur(sc){
-  const list=sportList(sc), T=today(), parts=[];
-  const td=list.find(a=>a.date===T);
+  const list=sportList(sc), T=today(), parts=[], plan=sc==='other'?{html:'',facts:[]}:formToday(sc);
+  if(plan.html)parts.push(plan.html);
+  const td=list.find(a=>a.date===T&&plan.facts.indexOf(a.id)<0);
   if(td)parts.push('<div class="hero"><div class="tiny dim">'+esc(t('nd.todayAct'))+'</div>'+
     '<h3 class="endname">'+esc(td.type==='other'&&td.name?td.name:tr((ACT[td.type]||ACT.other).n))+'</h3>'+
     '<div class="tiny muted">'+esc((td.dist?fmtNum(Math.round(td.dist*10)/10)+' '+t('nd.km')+' · ':'')+actTime(td.dur))+'</div>'+
@@ -56,17 +57,20 @@ function viewEndur(sc){
   /* Nothing in this mode yet: say so and how it fills (a watch, or by hand). The action itself is the one row below. */
   else if(!list.length)parts.push('<div class="card ndsoon"><p class="sm muted">'+esc(sc==='other'?t('nd.logOther'):t('nd.empty'))+'</p>'+
     (sc==='other'?'':'<div class="k-stack endact">'+uiBtn(t('smode.connect'),'connectOpen()','')+'</div>')+'</div>');
+  if(sc!=='other')parts.push(formTiles(sc,1));
   if(list.length){
     parts.push(endurWeek(list,sc));
+    parts.push(thrProfile(sc));
     parts.push('<div class="sectitle">'+esc(t('nd.recent'))+'</div><div class="card actlist">'+list.slice(0,5).map(actRowHtml).join('')+
       (list.length>5?'<button class="exmore" onclick="go(\'endurHist\',{sc:\''+sc+'\'})">'+esc(t('nd.allHist',{n:list.length}))+'</button>':'')+'</div>');
   }
+  if(!list.length)parts.push(thrProfile(sc));
   parts.push(sportLogRow(sc));
   /* All activities together live in Analytics · Overall (Ivan, 11 Dec): each mode has its own recent and history. */
-  parts.push('<div class="sectitle">'+esc(t('nd.manage'))+'</div>'+uiList([
+  parts.push('<div class="sectitle">'+esc(t('nd.manage'))+'</div>'+uiList([calRow(sc),
     uiRow({pic:uiPic('download'),raw:true,label:'<span translate="no">'+esc(GARMIN_NAME)+'</span>',sub:esc(typeof garminRowSub==='function'?garminRowSub():''),onclick:"go('garmin')",chev:true})]));
   if(sc!=='other')parts.push(ndSoon(t('nd.soonSport')));
-  return parts;
+  return parts.filter(Boolean);
 }
 /* The one place a workout is logged from, the same main button on every mode (Gym has its own logger).
    It is the main button of the concept canvas (Ivan, 10 Dec); QA found it as a big card on Other and a quiet row on Bike/Run. */
@@ -77,10 +81,10 @@ function sportLogRow(sc){
    A week with nothing in it says so and when the last one was; it does not compare nothing with nothing. */
 function endurWeek(list,sc){
   const ws=weekStart(today()), w=endurSum(list,sc,ws,addDays(ws,7)), p=endurSum(list,sc,addDays(ws,-7),ws);
-  const hrs=v=>Math.round(v/6)/10;
+  const hrs=v=>Math.round(v/6)/10, strip=sc==='other'?'':formWeekStrip(sc);
   if(!w.n){
     const last=list.reduce((m,a)=>a.date>m?a.date:m,'');
-    return'<div class="sectitle">'+esc(t('nd.week'))+'</div><div class="card ndsoon ndweek0"><p class="sm muted">'+esc(t('nd.weekNone',{d:fmtD(last).replace(/ /g,'\u00a0')}))+'</p></div>';
+    return'<div class="sectitle">'+esc(t('nd.week'))+'</div>'+strip+'<div class="card ndsoon ndweek0"><p class="sm muted">'+esc(t('nd.weekNone',{d:fmtD(last).replace(/ /g,'\u00a0')}))+'</p></div>';
   }
   const d=hrs(w.dur)-hrs(p.dur);
   const swim=sc==='swim';
@@ -88,7 +92,7 @@ function endurWeek(list,sc){
     {label:t('nd.time'),value:fmtNum(hrs(w.dur))+' '+t('nd.h'),sub:d||p.dur?t('nd.vsLast',{d:fmtSigned(Math.round(d*10)/10,1)||'0',u:t('nd.h')}):''}];
   if(w.dist)tiles.push({label:t('nd.distance'),value:swim?fmtNum(Math.round(w.dist*1000))+' '+t('nd.m'):fmtNum(Math.round(w.dist*10)/10)+' '+t('nd.km')});
   if(w.elev&&!swim)tiles.push({label:t('nd.climb'),value:fmtNum(Math.round(w.elev))+' '+t('nd.m')});
-  return'<div class="sectitle">'+esc(t('nd.week'))+'</div>'+uiTiles(tiles);
+  return'<div class="sectitle">'+esc(t('nd.week'))+'</div>'+strip+uiTiles(tiles);
 }
 /* One sport's whole history, by month, with the same rows. */
 function viewEndurHist(p){
@@ -133,7 +137,7 @@ function viewAnalytics(){
   let h='';
   if(sc==='gym')h=viewProg();
   /* Overall is overall (Ivan, 11 Dec): the gym's volume block on top, the same function as in Gym */
-  else if(sc==='all')h=uiBlocks([progVolBlock(),weeklyOpenRow(),recapEntry(),actWeekCard(),triCard(),
+  else if(sc==='all')h=uiBlocks([progVolBlock(),weeklyOpenRow(),recapEntry(),activityCard(),actWeekCard(),formTiles('all'),triCard(),
     uiList([uiRow({pic:uiPic('heart'),raw:true,label:esc(t('nd.acts')),sub:esc(t('nd.actsSub')),onclick:"go('acts')",chev:true})])]);
   else h=sportIn(sc,uiBlocks(ENDUR_SPORTS.indexOf(sc)>=0?statsSport(sc):smoStats(sc)));
   return bar+h;
@@ -178,5 +182,5 @@ function statsSport(sc){
   parts.push('<div class="sectitle">'+esc(t('nd.sum4'))+'</div>'+uiTiles(tiles));
   const wk=endurWeeks(list,sc,12,T);
   parts.push('<div class="sectitle">'+esc(t('nd.weeks12'))+'</div><div class="card">'+weeksChart(wk)+'</div>');
-  return parts.concat(ndSoon(t('nd.soonStats')));
+  return parts.concat(sc!=='other'&&formTiles(sc)||ndSoon(t('nd.soonStats')));
 }

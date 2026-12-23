@@ -106,11 +106,12 @@ function roundShapes(root){
       });
       await test('no circle where the cycle stands elsewhere — the Health row, the More tile: '+st+', '+pal+', '+th,async()=>{
         const out={};
-        for(const [nm,go,sel] of [['Health row',"TAB='health';NAV=[]",'#view [data-cycle="row"]'],
-                                  ['More tile',"TAB='me';NAV=[]",'#view .metile[onclick="go(\'cycle\')"]']]){
+        /* the tile carries a picture of a drop since 23 Dec (Ivan: «іконки треба переробити»), the row the day badge */
+        for(const [nm,go,sel,pic] of [['Health row',"TAB='health';NAV=[]",'#view [data-cycle="row"]',' .cyb'],
+                                  ['More tile',"TAB='me';NAV=[]",'#view .metile[onclick="go(\'cycle\')"]',' .metic img']]){
           await pr.screen(go,sel);
           await pr.page.evaluate(p=>{const h=document.documentElement;if(p==='n1')h.removeAttribute('data-pal');else h.setAttribute('data-pal',p)},pal);
-          ok(await pr.page.$(sel+' .cyb'),nm+': no day badge drawn, so there is nothing to count');
+          ok(await pr.page.$(sel+pic),nm+': its picture is not drawn, so there is nothing to count');
           const r=await pr.page.evaluate(roundShapes,sel);
           if(r.length)out[nm]=r;
         }

@@ -63,9 +63,10 @@ async function bodyai(lang){
   const W=await H.boot({net,env:{AI_IMPORT_KEY:'sk-test',AI_STRONG_DAY:'5'}});
   const u=W.user('ivan');
   const signin=`CL().token=${JSON.stringify(u.token)};CL().user={handle:'ivan',name:'Ivan'};`;
-  const p=await boot({lang,seed:'none',state:signin+PROFILE});
+  const calls=[];
+  const p=await boot({wire:pg=>wire(pg,W,calls),lang,seed:'none',state:signin+PROFILE});
   if(!p)return null;
-  const calls=[]; await wire(p.page,W,calls); await p.page.evaluate(SEED);
+  await p.page.evaluate(SEED);
   const n0=SENT.length;
   const row=()=>{const r=W.DB.db.prepare("SELECT granted,at FROM consents WHERE user_id=? AND kind='bodyai'").get(u.id);return r?r.granted:null};
   const o={};
@@ -121,9 +122,9 @@ async function bodyai(lang){
 }
 
 async function aiImport(lang){
-  const p=await boot({lang,seed:'none',state:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};"});
+  const p=await boot({lang,seed:'none',state:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};",
+    wire:pg=>pg.route('**/api/**',r=>r.fulfill({status:503,body:'{}'}))});
   if(!p)return null;
-  await p.page.route('**/api/**',r=>r.fulfill({status:503,body:'{}'}));
   const o={};
   o.before=await p.value('aiImportOk()');
   await p.page.evaluate('piConsentYes()');

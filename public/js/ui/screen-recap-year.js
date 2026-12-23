@@ -70,9 +70,9 @@ const recapYDark=()=>{const a=document.documentElement.getAttribute('data-theme'
 /* The sculpted figure (ui/body-figure.js) with every muscle by its share of the most trained one: four steps of the
    violet the week's volume bands already use, so that more sets still read as brighter. */
 function recapYFig(side,w){
-  const now=bodyFig(bodyData(),side,w), v={};if(!bodyPlaceOn('recap'))return now;
+  const v={};
   Object.keys(w).forEach(m=>{v[m]=w[m]>.75?'mav':w[m]>.5?'mev':w[m]>.25?'low':'sec'});
-  return bplOr(bplKind(v),now,()=>bplFig(side,v));
+  return bplBody(side,v);
 }
 Object.assign(RECAP_SCREENS,{
 ydays(R){

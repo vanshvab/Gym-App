@@ -58,7 +58,7 @@ const MEASURE=()=>{
     /* the same call a swipe-delete makes */
     await p.evaluate(()=>{const k=delKey('','',function(){return rmSet(0,1)},t('train.setRemoved',{n:2}));askDel(k)});
     await p.waitForTimeout(500);
-    await p.evaluate(()=>document.getAnimations().forEach(a=>a.finish()));
+    await p.evaluate(()=>document.getAnimations().forEach(a=>{if(a.effect&&a.effect.getComputedTiming().endTime!==Infinity)a.finish()}));
     const m=await p.evaluate(MEASURE);
     await t(at+': the toast is there',async()=>ok(m,'no #island'));
     if(!m){await A.close();continue}

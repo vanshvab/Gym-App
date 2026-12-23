@@ -4,8 +4,11 @@
    треба заходити»; he chose variant 2. The running app against the real Worker over the real schema.sql
    (test/worker-harness.js), so what a friend shares, a block and a request are the server's own answers.
    What is held, each worked out from the accounts this file makes:
-   - the card shows accepted friends' faces and the latest workout of a FRIEND: not one's own, not of someone only
-     followed, not of someone blocked;
+   - one card per accepted friend with their latest workout: not one's own, not of someone only followed, not of someone
+     blocked; the face leads to the profile, the workout to the post, «Message» to the chat (Ivan, 23 Dec);
+   - the workout is drawn on the friend's own mannequin, a woman's for a woman, whatever the reader's sex; it is sent by
+     their phone, shown to a friend only, and a change of it reaches the newest posts without a new one;
+   - the date stands once: an unnamed workout stored as «Тренування · 21 груд.» is «Training» here;
    - a request is accepted on the card, on the server too, and the red count goes with it;
    - no friends yet: three reasons and one «Bring a friend», which opens the existing invite link;
    - a server that does not answer is quiet, and «Friend requests» stays reachable;
@@ -28,9 +31,9 @@ const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
     is((await W.call('POST', 'friends/request', { handle: b.handle }, a)).status, 200, 'request');
     is((await W.call('POST', 'friends/respond', { handle: a.handle, accept: true }, b)).status, 200, 'accept');
   };
-  const train = async (who, id, ago, title) => is((await W.call('POST', 'workouts', { workouts: [{ id, date: day(ago), title, duration_min: 58, sets: 16 }] }, who)).status, 200, 'workout ' + id);
+  const train = async (who, id, ago, title, payload) => is((await W.call('POST', 'workouts', { workouts: [{ id, date: day(ago), title, duration_min: 58, sets: 16, payload: payload || {} }] }, who)).status, 200, 'workout ' + id);
   await befriend(me, masha); await befriend(me, taras);
-  await train(taras, 'wt', 3, 'Legs'); await train(masha, 'wm', 1, 'Upper body');
+  await train(taras, 'wt', 3, 'Legs'); await train(masha, 'wm', 1, 'Upper body', { fig: 'f', exercises: [{ id: 'bench', name: 'Bench Press', sets: 4 }] });
   await train(me, 'wi', 0, 'My own day'); await train(stranger, 'ws', 0, 'Followed only');
   W.DB.db.prepare("INSERT INTO follows (follower_id, followee_id, status, created_at) VALUES (?,?,'accepted',1)").run(me.id, stranger.id);
   for (const p of [nazar, olena]) is((await W.call('POST', 'friends/request', { handle: 'ivan' }, p)).status, 200, 'asks');
@@ -55,7 +58,7 @@ const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
     if (who) await pg.evaluate(() => pulse());
     await pg.waitForTimeout(700);
   };
-  const card = () => pg.evaluate(() => { const c = document.querySelector('.frcard'); return { text: c.innerText.replace(/\s+/g, ' '), faces: c.querySelectorAll('.frfaces .fava').length,
+  const card = () => pg.evaluate(() => { const c = document.querySelector('.frsec') || document.querySelector('.frcard'); return { text: c.innerText.replace(/\s+/g, ' '), faces: c.querySelectorAll('.frone .frwho .fava').length,
     bring: document.querySelectorAll('[onclick="clInviteSheet()"]').length, need: [...document.querySelectorAll('[data-need="friends"]')].map(e => !!e.closest('.frcard')),
     tab: (document.querySelector('[data-tab="me"] .badge') || {}).textContent || '' }; });
 
@@ -63,16 +66,69 @@ const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
     await more(me);
     const c = await card();
     is(c.faces, 2, 'faces');
-    ok(/Masha · Upper body/.test(c.text) && /58 min · 16 sets/.test(c.text), c.text);
-    ok(!/Legs|My own day|Followed only|Stranger/.test(c.text), c.text);
+    ok(/ Masha Yesterday Upper body 58 min · 16 sets Message Taras .* Legs 58 min/.test(c.text), c.text);
+    ok(!/My own day|Followed only|Stranger/.test(c.text), c.text);
     is(c.bring, 1, 'Bring a friend');
     is(P.errors, []);
   });
   await t('a tap on the workout opens that post, and Back returns to More', async () => {
-    await pg.evaluate(() => [...document.querySelectorAll('.frcard .frrow button')].find(b => /postOpen/.test(b.getAttribute('onclick'))).click());
+    await pg.evaluate(() => document.querySelector('.frone .frwk').click());
     is(await pg.evaluate(() => [NAV[NAV.length - 1].screen, NAV[NAV.length - 1].params.id]), ['post', 'wm']);
     await pg.evaluate(() => navBack()); await pg.waitForTimeout(300);
-    ok(await pg.evaluate(() => !NAV.length && TAB === 'me' && !!document.querySelector('.frcard')), 'not back on More');
+    ok(await pg.evaluate(() => !NAV.length && TAB === 'me' && !!document.querySelector('.frsec')), 'not back on More');
+  });
+  await t('the face opens the friend\'s profile, Message opens the chat with them, and Back returns to More', async () => {
+    await more(me);
+    await pg.evaluate(() => document.querySelector('.frone .frwho').click()); await pg.waitForTimeout(200);
+    is(await pg.evaluate(() => [NAV[NAV.length - 1].screen, NAV[NAV.length - 1].params.handle]), ['friend', 'masha']);
+    await pg.evaluate(() => navBack()); await pg.waitForTimeout(300);
+    await pg.evaluate(() => document.querySelector('.frone .frsay').click()); await pg.waitForTimeout(500);
+    is(await pg.evaluate(() => [NAV[NAV.length - 1].screen, CHAT && CHAT.handle]), ['chat', 'masha']);
+    await pg.evaluate(() => navBack()); await pg.waitForTimeout(300);
+    ok(await pg.evaluate(() => !NAV.length && TAB === 'me' && !!document.querySelector('.frsec')), 'not back on More');
+  });
+  await t('the heart on the card likes that workout on the server, and once more takes it back', async () => {
+    await more(me);
+    const liked = async () => (await W.call('GET', 'feed', undefined, me)).data.feed.find(w => w.id === 'wm').liked;
+    const heart = () => pg.evaluate(() => { const b = document.querySelector('.frone[data-w="wm"] .fact[aria-pressed]'); return [b.getAttribute('aria-pressed'), b.getAttribute('aria-label')]; });
+    is([!!(await liked()), await heart()], [false, ['false', 'Liked']]);
+    await pg.evaluate(() => document.querySelector('.frone[data-w="wm"] .fact[aria-pressed]').click()); await pg.waitForTimeout(900);
+    is([!!(await liked()), (await heart())[0]], [true, 'true']);
+    await pg.evaluate(() => document.querySelector('.frone[data-w="wm"] .fact[aria-pressed]').click()); await pg.waitForTimeout(900);
+    is([!!(await liked()), (await heart())[0]], [false, 'false']);
+  });
+  await t('«More» on a friend\'s card compares lifts, saves the workout as a programme and opens the profile', async () => {
+    await more(me);
+    const open = h => pg.evaluate(h => { frMore(h); return [document.querySelector('.frmoresheet h3').textContent, [...document.querySelectorAll('.frmoresheet .k-row, .frmoresheet [class*="saf"]')].map(e => ['safcompare', 'safsave', 'safprofile'].find(c => e.classList.contains(c))).filter(Boolean)]; }, h);
+    is(await pg.evaluate(() => document.querySelector('.frone .frmore').getAttribute('aria-label')), 'More about Masha');
+    is(await open('masha'), ['Masha', ['safcompare', 'safsave', 'safprofile']]);
+    await pg.evaluate(() => document.querySelector('.frmoresheet .safcompare').click()); await pg.waitForTimeout(300);
+    is(await pg.evaluate(() => [NAV[NAV.length - 1].screen, NAV[NAV.length - 1].params.handle]), ['vs', 'masha']);
+    await pg.evaluate(() => navBack()); await pg.waitForTimeout(300);
+    is(await open('taras'), ['Taras', ['safcompare', 'safprofile']], 'no exercises, nothing to save: ');
+    await pg.evaluate(() => document.querySelector('.frmoresheet .safprofile').click()); await pg.waitForTimeout(300);
+    is(await pg.evaluate(() => [NAV[NAV.length - 1].screen, NAV[NAV.length - 1].params.handle]), ['friend', 'taras']);
+  });
+  await t('a woman\'s workout is drawn on the woman\'s mannequin for a man reading it, and only a friend is told whose', async () => {
+    await more(me);
+    const drawn = () => pg.evaluate(() => { ST.profile.sex = 'm'; const seen = [], real = bplFig; bplFig = function (a, w, s, h) { seen.push(s); return real(a, w, s, h); };
+      try { frCard(true, true); } finally { bplFig = real; } return [...new Set(seen)]; });
+    is(await drawn(), ['f', ''], 'Masha\'s, then Taras\'s who has not said');
+    await train(stranger, 'ws', 0, 'Followed only', { fig: 'f' }); await train(taras, 'wt', 3, 'Legs', { fig: '<b>' });
+    const f = {}; (await W.call('GET', 'feed', undefined, me)).data.feed.forEach(w => { f[w.id] = w.fig; });
+    is([f.wm, f.ws, f.wt], ['f', null, null], 'fig');
+  });
+  await t('the phone sends the mannequin with a workout, and once more for the newest ones when it changes', async () => {
+    const r = await pg.evaluate(async () => { const keep = [ST.profile.sex, CL().synced, CL().figSent, api, CL().token, CL().user], sent = [];
+      api = async (p, o) => { sent.push(o.body.workouts.map(w => w.payload.fig)); return {}; }; CL().token = 't'; CL().user = { handle: 'x' };
+      CL().synced = {}; ST.sessions.forEach(s => { CL().synced[s.id] = 1; }); CL().figSent = 'm'; ST.profile.sex = 'f';
+      try { await cloudPush(); await cloudPush(); ST.profile.sex = ''; await cloudPush(); return [sent, ST.sessions.length >= 5]; }
+      finally { [ST.profile.sex, CL().synced, CL().figSent, api, CL().token, CL().user] = keep; } });
+    is(r, [[['f', 'f', 'f', 'f', 'f']], true]);
+  });
+  await t('an unnamed workout says Training once, with no date in another language; a real name with a dot stays', async () => {
+    is(await pg.evaluate(() => ['Тренування · 21 груд.', 'Workout · 21 Dec', '', 'Workout · Legs', 'D1 · Upper · W3'].map(x => frTitle({ title: x }))),
+      ['Training', 'Training', 'Training', 'Workout · Legs', 'D1 · Upper · W3']);
   });
   await t('two requests wait: the count is on the card, its row leads to Friends, and nothing repeats it below', async () => {
     await more(me);
@@ -94,7 +150,7 @@ const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
     is((await W.call('POST', 'blocks', { handle: 'masha' }, me)).status, 200);
     await more(me);
     const c = await card();
-    is(c.faces, 2, 'faces'); ok(!/Masha/.test(c.text) && /Taras · Legs/.test(c.text), c.text);
+    is(c.faces, 2, 'faces'); ok(!/Masha/.test(c.text) && /Taras .* Legs/.test(c.text), c.text);
   });
   await t('the friends arriving do not take the weight being typed', async () => {
     let go; hold = new Promise(r => { go = r; });
@@ -127,9 +183,10 @@ const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
     ok(!(await pg.evaluate(() => !!document.querySelector('.toast'))), 'an error was shown');
     down = false;
   });
-  await t('signed out: the card leads to sign in and invites nobody', async () => {
+  await t('signed out: the sign-in screen stands there, no friends card and nobody to invite', async () => {
     await more(null);
-    is(await pg.evaluate(() => [document.querySelector('.frcard .frhead').getAttribute('onclick'), document.querySelectorAll('[onclick="clInviteSheet()"]').length]), ['authSheet()', 0]);
+    is(await pg.evaluate(() => [!!document.querySelector('.signin #au_mail'), document.querySelectorAll('.frcard').length, document.querySelectorAll('[onclick="clInviteSheet()"]').length]), [true, 0, 0]);
+    await more(me);
   });
   await t('three tiles stand in one row of equal width, on the narrowest phone too', async () => {
     for (const w of [375, 390, 430]) {

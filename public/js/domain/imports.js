@@ -41,11 +41,20 @@ function parseCSV(text,delim){
    for showing. A line that is not a row of the table — a title above the
    header, as some exports have — has one cell and is dropped by parseCSV. */
 const normHead=h=>String(h==null?'':h).replace(/^\uFEFF/,'').trim().toLowerCase();
+/* A file of this app's own (domain/export-tables.js) is known by its overhuman_* columns. */
+const EXT_MARK=/^overhuman_/;
+const extUntext=v=>/^'[=+\-@\t\r]/.test(v)?v.slice(1):v;
+function extVarRead(s){
+  const o={}; String(s||'').split('+').forEach(p=>{const m=/^([a-z]\w{0,19})=([\w-]{1,30})$/i.exec(p);if(m)o[m[1]]=m[2]});
+  return Object.keys(o).length?o:null;
+}
 function parseTable(text){
   text=String(text==null?'':text).replace(/^\uFEFF/,'');
   const delim=csvDelimiter(text), all=parseCSV(text,delim);
   if(all.length<2)return{head:[],raw:[],rows:[],delim:delim};
-  return{head:all[0].map(normHead),raw:all[0].map(h=>String(h).trim()),rows:all.slice(1),delim:delim};
+  const head=all[0].map(normHead), rows=all.slice(1);
+  /* A file of ours: the apostrophe put before a text that looked like a formula comes off. */
+  return{head:head,raw:all[0].map(h=>String(h).trim()),rows:head.some(h=>EXT_MARK.test(h))?rows.map(r=>r.map(extUntext)):rows,delim:delim};
 }
 /* ---------- a workbook (.xlsx, .xls, .ods) ----------
    The vendored reader (data/import.js xlsxSheets) hands the sheets over as
@@ -138,6 +147,7 @@ function fileMagic(b){
   /* a picture, a sound, a film: nothing a table import can take */
   if((b[0]===0xff&&b[1]===0xd8)||(b[0]===0x89&&b[1]===0x50&&b[2]===0x4e&&b[3]===0x47)||
      (b[4]===0x66&&b[5]===0x74&&b[6]===0x79&&b[7]===0x70)||(b[0]===0x47&&b[1]===0x49&&b[2]===0x46))return'media';
+  if(b[0]===0x1f&&b[1]===0x8b)return'gzip';
   return'text';
 }
 const XML_ENT={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' '};
@@ -522,7 +532,7 @@ function readDays(tbl,map,app){
    matching of movement names — is the adapter's run(). */
 function peekWorkouts(tbl,map,app){
   const c=map.cols||{}, ix=k=>c[k]?tbl.head.indexOf(c[k]):-1;
-  const iD=ix('date'), iE=ix('ex'), iW=ix('w'), iR=ix('reps');
+  const iD=ix('date'), iE=ix('ex'), iW=ix('w'), iR=ix('reps'), iS=ix('sid');
   if(iD<0||iE<0)refuse('у файлі немає стовпця з початком тренування або з назвою вправи');
   const p={bw:[],ms:[],food:[],sessions:[],rows:0,bad:0,sets:0}, by={}, ex={}, dates=[];
   tbl.rows.forEach(r=>{
@@ -530,7 +540,9 @@ function peekWorkouts(tbl,map,app){
     p.rows++;
     const start=String(r[iD]), date=parseDay(start,map.order);
     if(!date){p.bad++;return}
-    if(!by[start]){by[start]=1;p.sessions.push({key:workoutKey(app,start),date:date});dates.push(date)}
+    /* a file of ours names the workout itself */
+    const key=(iS>=0&&r[iS])||workoutKey(app,start);
+    if(!by[key]){by[key]=1;p.sessions.push({key:key,date:date});dates.push(date)}
     ex[String(r[iE]).trim()]=1;
     if((iR>=0&&parseNum(r[iR])>0)||(iW>=0&&parseNum(r[iW])>0))p.sets++;
   });
@@ -638,8 +650,11 @@ function normalizeAiImport(){
 function normalizeSessions(){
   const list=ST.sessions||[]; if(list.length<2)return 0;
   const byKey={}, byLook={}, gone=new Map();
+  /* A copy read from a file of ours, and then the original arrives with the sync: the original stays. */
+  const ids={}; list.forEach(x=>{if(x)ids[x.id]=1});
+  list.forEach(x=>{if(x&&x.oid&&x.oid!==x.id&&ids[x.oid])gone.set(x.id,x.oid)});
   for(const x of list){
-    if(!sessImported(x))continue;
+    if(!sessImported(x)||gone.has(x.id))continue;
     const k=sessImpKey(x), l=sessLook(x);
     const twin=(k&&byKey[k])||(l&&byLook[l]);
     if(twin&&twin!==x&&!gone.has(twin.id)){
@@ -681,7 +696,7 @@ function planImport(view,files,choices){
   });
   food.forEach(d=>{d.src=Object.keys(d.srcs).sort().join(' + ')});
   (view.sessions||[]).forEach(s=>{
-    const k=s.hevy||s.ext; if(k)sessKey[k]=1;
+    const k=s.hevy||s.ext; if(k)sessKey[k]=1; if(s.id)sessKey[s.id]=1; if(s.oid)sessKey[s.oid]=1;
     (sessDay[s.date]=sessDay[s.date]||{})[sessionSrc(s)]=1;
   });
 
@@ -698,6 +713,9 @@ function planImport(view,files,choices){
         def:b.winner,choice:ch,why:b.why,unsure:!!b.unsure,a:b.a||{},b:b.b||{},diff:b.diff});
       return ch==='new';
     };
+    /* The same app twice: its newer file is the later word. A file of ours is only a
+       copy of what was here once, so what is here stays unless the person says so. */
+    const sameApp=()=>app===SRC_HERE?{winner:'old',why:'tie',unsure:true}:{winner:'new',why:'sameapp'};
     const groupBy=(list,fn)=>{const g={};list.forEach(x=>{const k=fn(x);(g[k]=g[k]||[]).push(x)});return g};
 
     /* ---- weight ---- */
@@ -714,7 +732,7 @@ function planImport(view,files,choices){
       let nOld=0; bw.forEach((e,d)=>{if(e.src===old&&d>=a&&d<=z)nOld++});
       const nNew=p.bw.filter(x=>x.date>=a&&x.date<=z).length;
       let b;
-      if(old===app)b={winner:'new',why:'sameapp'};
+      if(old===app)b=sameApp();
       else if(nNew>nOld*DENSER)b={winner:'new',why:'denser'};
       else if(nOld>nNew*DENSER)b={winner:'old',why:'denser'};
       else b={winner:'old',why:'tie',unsure:true};
@@ -736,7 +754,7 @@ function planImport(view,files,choices){
     Object.keys(mg).forEach(old=>{
       const list=mg[old], du={}; list.forEach(c=>du[c.x.date]=1);
       const days=Object.keys(du).sort();
-      const b=old===app?{winner:'new',why:'sameapp'}:{winner:'old',why:'tie',unsure:true};
+      const b=old===app?sameApp():{winner:'old',why:'tie',unsure:true};
       b.a={n:list.length}; b.b={n:list.length};
       if(settle('ms',old,days,b))list.forEach(c=>{r.acts.ms.push({date:c.x.date,k:c.x.k,v:c.x.v,rep:true});r.n.msRep++;md[c.x.date]=1});
       else r.n.msLost+=list.length;
@@ -762,7 +780,7 @@ function planImport(view,files,choices){
       const list=fg[old], days=list.map(c=>c.d);
       const mOld=avg(list.map(c=>c.e.kcal)), mNew=avg(list.map(c=>c.kcal));
       let b;
-      if(old===app)b={winner:'new',why:'sameapp'};
+      if(old===app)b=sameApp();
       else if(mNew>mOld*FULLER)b={winner:'new',why:'fuller'};
       else if(mOld>mNew*FULLER)b={winner:'old',why:'fuller'};
       else b={winner:'old',why:'tie',unsure:true};

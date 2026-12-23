@@ -101,6 +101,7 @@ function wkbKinds(){
   return d&&r&&!r.t1&&r.t0>new Date(d.started).getTime()?k.reverse():k;
 }
 function workoutBarShown(){
+  if(typeof gateOn==='function'&&gateOn())return false;   // signed out: the sign-in screen is alone (ui/screen-signin.js)
   const kinds=wkbKinds(); if(!kinds.length)return false;
   const top=NAV.length?NAV[NAV.length-1].screen:null;
   if(top==='log'||top==='finish'||top==='srun')return false;
@@ -259,6 +260,11 @@ function wkbRoom(el){
    counting for where it was heading, at the height it was let go, with the speed the finger had. A short quick flick inward still opens it.
    Under 8 px of travel either one is a tap. */
 const WKB_FLICK=300;                     // ms: longer than this in the hand is carrying, not a flick
+/* A finger the phone took away (the app left, a call, its own edge gesture) sends no end of its own: the bar is let
+   go here, or it would stay where it was dragged, half off the screen (Ivan, 22 Dec). */
+let WKBDROP=null;
+const wkbDrop=()=>{if(WKBDROP)WKBDROP()};
+document.addEventListener('visibilitychange',wkbDrop); window.addEventListener('pagehide',wkbDrop); window.addEventListener('blur',wkbDrop);
 function wkbSwipe(el){
   if(!el.addEventListener)return;
   let x0=null,y0=0,dx=0,dy=0,t0=0,id=null,on=false,at=0,fold=false,from=null,room=null,trail=[],off=[0,0];
@@ -268,7 +274,10 @@ function wkbSwipe(el){
   el.addEventListener('keydown',function(){el.classList.remove('byhand')});
   el.addEventListener('pointerdown',function(e){
     el.classList.add('byhand');
-    if(x0!=null||(e.pointerType==='mouse'&&e.button!==0))return;
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    if(x0!=null){if(!e.isPrimary)return;drop()}   // a second finger waits; a new first one means the last was lost
+    /* In the hand it is not redrawn: a redraw takes the pressed key away, and its finger's moves with it. */
+    el.held=true;
     x0=e.clientX;y0=e.clientY;dx=dy=0;t0=e.timeStamp;id=e.pointerId;on=false;at=0;fold=wkbFolded();trail=[]});
   el.addEventListener('pointermove',function(e){
     if(x0==null||e.pointerId!==id)return;
@@ -280,7 +289,7 @@ function wkbSwipe(el){
       /* Caught on its way, it is taken from where it is, not from where it was going. */
       if(fold){
         const v=el.getBoundingClientRect(); wkbStill(el); el.style.transition='none';
-        el.held=true;room=wkbRoom(el);from=el.getBoundingClientRect();off=[v.left-from.left,v.top-from.top];el.classList.add('held');
+        room=wkbRoom(el);from=el.getBoundingClientRect();off=[v.left-from.left,v.top-from.top];el.classList.add('held');
       }
     }
     trail.push([e.timeStamp,e.clientX]);while(trail.length>2&&e.timeStamp-trail[0][0]>100)trail.shift();
@@ -288,16 +297,20 @@ function wkbSwipe(el){
     const L=wall(), x=Math.max(L,Math.min(innerWidth-from.width,from.left+off[0]+dx)), y=Math.max(room.high,Math.min(room.low,from.top+off[1]+dy));
     el.style.translate=(x-from.left)+'px '+(y-from.top)+'px';
   });
+  /* What changed while it was in the hand is drawn once the tap that may follow has been answered. */
+  const later=()=>setTimeout(function(){if(el.stale&&!el.held&&!el.going&&el.isConnected){el.stale=false;renderWorkoutBar()}},350);
+  const drop=function(){if(x0!=null)end({type:'pointercancel',pointerId:id,pointerType:'',timeStamp:0})};
+  WKBDROP=drop;
   const end=function(e){
     if(x0==null||e.pointerId!==id)return;
-    x0=null; const up=e.type==='pointerup';
+    x0=null; el.held=false; const up=e.type==='pointerup';
     /* Its touch is kept from the browser (below), so a finger's tap is answered here. */
-    if(!on){if(fold&&up&&e.pointerType==='touch'){at=Date.now();wkbFold(0)}return}
-    on=false; at=Date.now(); el.held=false;
+    if(!on){if(fold&&up&&e.pointerType==='touch'){at=Date.now();wkbFold(0)}else later();return}
+    on=false; at=Date.now();
     const a=trail[0], z=trail[trail.length-1], v=up&&z[0]>a[0]&&e.timeStamp-z[0]<80?(z[1]-a[1])/(z[0]-a[0]):0;   // px a millisecond
     if(!fold){
       if(up&&Math.abs(dx)>=48)return wkbFold(1,dx,Math.max(0,dx<0?-v:v)*1000);
-      el.style.transition=islandCalm()?'none':'translate .2s ease-out'; el.style.translate='0px';return;
+      el.style.transition=islandCalm()?'none':'translate .2s ease-out'; el.style.translate='0px';later();return;
     }
     const was=el.getBoundingClientRect(), L=wall(), mid=(L+innerWidth)/2, c=was.left+was.width/2, left=wkbPlace().left;
     if(up&&(left?dx:-dx)>=24&&Math.abs(dx)>Math.abs(dy)&&e.timeStamp-t0<WKB_FLICK&&(c<mid)===left)return wkbFold(0,0,Math.abs(v)*1000);
@@ -311,6 +324,8 @@ function wkbSwipe(el){
     wkbGo(el,el.animate(way.map(k=>({transform:'translate('+X*k+'px,'+Y*k+'px)'})),ms));
   };
   el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end);
+  /* Its own capture only: taking the finger over from the pressed key says «lost» of that key too. */
+  el.addEventListener('lostpointercapture',function(e){if(e.target===el&&e.pointerId===id&&on)drop()});
   /* The tab stands at the very edge, where iOS starts its own swipe back: the touch is the tab's alone. */
   el.addEventListener('touchstart',function(e){if(wkbFolded()&&e.cancelable)e.preventDefault()},{passive:false});
   /* The click that follows a flick belongs to the flick. */

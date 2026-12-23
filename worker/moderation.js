@@ -55,6 +55,7 @@
 import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
 import { sha256BytesHex } from './lib/crypto.js';
+import { AVATAR_READY } from './avatar-ready.js';
 import { MINOR_SYSTEM, minorScreen, minorLog } from './age.js';
 import { jpegSize } from './avatar.js';
 import { ownerAlert } from './ai-guard.js';
@@ -209,6 +210,7 @@ async function modVerdict(env, me, b64, sha, cls, dep) {
 export async function photoModerate(env, me, kind, ref, bytes, dep) {
   await modTables(env);
   const at = Date.now(), b64 = toB64(bytes), sha = await bytesSha(bytes);
+  const ready = kind === 'avatar' && AVATAR_READY.has(sha);   // one of our own pictures: nothing to check
   /* Written FIRST, unpublished: if anything below stops the Worker, the photo
      stays where nobody but its author has it, and the owner's queue shows it
      once it is MOD.stale old. */
@@ -220,7 +222,7 @@ export async function photoModerate(env, me, kind, ref, bytes, dep) {
   let cls = 'unknown';
   try { const a = await dep.ageOf(env, me.id); cls = (a && a.cls) || 'unknown'; } catch (e) { cls = 'unknown'; }
   let v;
-  try { v = await modVerdict(env, me, b64, sha, cls, dep); }
+  try { v = ready ? { verdict: 'allow', category: null, cached: true } : await modVerdict(env, me, b64, sha, cls, dep); }
   catch (e) { v = { verdict: 'unsure', category: null, why: 'error' }; }
   if ((cls === 'minor' || cls === 'under') && !v.cached) await minorLog(env, me.id, 'photo_mod', v.verdict);
   return settle(env, { kind, ref, user_id: me.id, sha, data: b64, at }, v, cls, me.handle);
