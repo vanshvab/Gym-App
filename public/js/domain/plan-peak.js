@@ -134,7 +134,7 @@ function peakCands(asOf){
 }
 
 /* ---------- when not to ---------- */
-/* {block, why:'loss'|'long'|'', mild, pace (% a week, signed), cutEnd, after} — the
+/* {block, why:'loss'|'long'|'', loss, long (each on its own: both can hold at once), mild, pace (% a week, signed), cutEnd, after} — the
    weight trend of weightPace() (the one every screen shows) and the phase as it is
    stored. Read only: curPhase() would create a phase on a draw. */
 function peakGate(asOf){
@@ -144,7 +144,7 @@ function peakGate(asOf){
   const long=cut&&dayGap(ph.start,day)>PEAK_LONG_CUT;
   const why=loss>PEAK_LOSS?'loss':(long?'long':'');
   const end=cutEnd&&cutEnd>day?cutEnd:day;
-  return{block:!!why,why:why,mild:!why&&loss>=PEAK_MILD,pace:p?p.pct:null,cutEnd:cutEnd,
+  return{block:!!why,why:why,loss:loss>PEAK_LOSS,long:long,mild:!why&&loss>=PEAK_MILD,pace:p?p.pct:null,cutEnd:cutEnd,
     after:addDays(end,PEAK_AFTER_CUT)};
 }
 
