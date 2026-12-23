@@ -25,7 +25,7 @@ const thrWkg=v=>fmtNum(Math.round(v/thrKg().kg*100)/100);
 function thrNow(kind,sc){
   const sp=thrSport(kind,sc), r=thrRec(kind,kind==='hr'||kind==='max'?sc:sp,today()); if(r)return{v:r.v,sub:thrSrc(r),rec:r};
   if(kind==='hr'){const h=hrOn(today(),sc);return h.thr?{v:h.thr,sub:t('zones.estAge'),est:true}:{v:null,sub:t(sc==='swim'?'zones.needM':'zones.needV')}}
-  if(kind==='max'){const h=hrOn(today(),sc);return h.max?{v:h.max,sub:t(hrMaxSeen(today())?'zones.seen':'zones.estAge'),est:true}:{v:null,sub:t('zones.needM')}}
+  if(kind==='max'){const h=hrOn(today(),sc);return h.max?{v:h.max,sub:t((hrMaxFound(today())||{}).src==='seen'?'zones.seen':'zones.estAge'),est:true}:{v:null,sub:t('zones.needM')}}
   return{v:null,sub:t(kind==='power'?'zones.needP':'zones.needV')};
 }
 function thrRow(kind,sc,go){
@@ -72,7 +72,7 @@ function thrOfferCard(sc){
   const o=thrOffersFor(sc)[0]; if(!o)return'';
   const est=o.kind==='hr'&&o.was!=null&&!thrRec('hr',o.sport,today());   // compared with the app's own estimate
   const a=o.act&&(ST.activities||[]).find(x=>x.id===o.act), v=thrSay(o.kind,o.v), d=o.date?calDate(o.date):'';
-  const why=o.kind==='power'?t('zones.whyPower',{date:d,v:thrSay('power',a?a.pw:o.v/THR_TEST20),n:v}):t(o.kind==='pace'?'zones.whyPace':o.kind==='css'?'zones.whyCss':o.kind==='hr'?'zones.whyHr':'zones.whyMax',{date:d,n:v});
+  const why=o.kind==='power'?t(a&&(a.best||{})[1200]>0?'zones.whyP20':'zones.whyPower',{date:d,v:thrSay('power',a?pwr20(a):o.v/THR_TEST20),n:v}):t(o.kind==='pace'?'zones.whyPace':o.kind==='css'?'zones.whyCss':o.kind==='hr'?'zones.whyHr':'zones.whyMax',{date:d,n:v});
   return'<div class="card fm-card zn-offer"><b>'+esc(t(o.kind==='max'?'zones.offerMax':est?'zones.offerEst':o.was==null?'zones.offerNew':'zones.offerT'))+'</b><div class="zn-was">'+(o.was==null?'':'<span><small>'+esc(t('zones.now'))+'</small><b>'+(est?'≈ ':'')+esc(thrSay(o.kind,o.was,1))+'</b></span>'+icon('fwd',18))+
     '<span><small>'+esc(t(o.was==null?THR_NAME[o.kind]:'zones.willBe'))+'</small><b>'+esc(v)+'</b></span></div><p class="sm muted">'+esc(why+' '+t('zones.offerEnd'))+'</p>'+
     '<div class="zn-two">'+uiBtn(t('zones.yes',{v:v}),"thrOfferYes('"+o.kind+"','"+sc+"')",'primary')+uiBtn(t('zones.no'),"thrOfferNo('"+o.kind+"','"+sc+"')",'')+'</div></div>';
