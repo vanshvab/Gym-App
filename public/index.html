@@ -9,6 +9,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="OVERHUMAN">
+<!-- The first paint already has the theme: read out of the stored state without parsing it (js/app.js applyTheme sets it again).
+     Nobody has been here yet: dark. -->
+<script>try{var s=localStorage.getItem('overhuman.v1')||localStorage.getItem('meso.v1'),m=s&&/"settings":\{[^{}]*?"theme":"(dark|light)"/.exec(s);if(!s||m)document.documentElement.setAttribute('data-theme',m?m[1]:'dark')}catch(e){}</script>
 <link rel="apple-touch-icon" href="icon-180.png?v=3">
 <link rel="icon" href="icon.png?v=3">
 <link rel="manifest" href="manifest.webmanifest">

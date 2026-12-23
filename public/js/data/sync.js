@@ -688,6 +688,8 @@ function syncApply(state){
 function syncCombine(server){
   const local=syncSnapshot(), fresh=!CL().rev, d=blank();
   const out=syncTidy(fresh?syncMerge(server,local,d):syncMerge(local,server,d));
+  /* The theme's '' is an answer, "as the system", not a blank: a new phone nobody has set must not darken the account. */
+  if(fresh&&syncRec(server.settings)&&!server.settings.theme&&syncRec(local.settings)&&local.settings.theme===d.settings.theme)out.settings.theme='';
   /* A device that has never synced takes the account's answers whole, which
      is the rule above; after that, each tracked field goes to whichever side
      answered it later — a cleared value cannot win on its own, because it

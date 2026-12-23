@@ -144,6 +144,10 @@ async function boot(o){
 
   const got=await page.evaluate(function(a){
     ST.settings.lang=a.lang;
+    /* "As the system": the theme under test is the page's colorScheme, as every test here chooses it. A new person starts in
+       dark (core/store.js), and without this line a test that asks for light would be measuring dark (test/dark-first.test.js
+       opens its own phones). A test may still set a theme in o.state. */
+    ST.settings.theme='';
     if(a.onboarded!==false)ST.onboard={done:true,auth:true,imp:true,you:true};
     if(a.seed==='lifter')seedDemo();
     if(a.state)/* eslint-disable no-eval */ eval(a.state);
