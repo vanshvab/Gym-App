@@ -78,6 +78,38 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       await open();const a=await text('.cal-nav b');await tap('.cal-nav button','Next week');must(await text('.cal-nav b')!==a,'did not move');
       await tap('.k-btn','This week');is(await text('.cal-nav b'),a);
     });
+    /* a day and a month at a time (ui/cal-views.js); «перший значок і +1, +2» */
+    const month=async()=>{await reset();await ev(()=>{let h=6;ST.mesos.forEach(m=>{if(!('was' in m))m.was=m.active;m.active=false});const w=(d,sport,n)=>calWrite([calEntry({date:d,sport,kind:'easy',dur:n,t:h++*60})]);
+      w('2026-12-08','bike',60);w('2026-12-09','bike',60);w('2026-12-12','bike',50);w('2026-12-12','run',30);w('2026-12-12','swim',40);w('2026-12-14','run',35);w('2026-12-14','bike',35);
+      ST.activities.push({id:'r1',type:'bike',date:'2026-12-09',dur:62,dist:30,source:'garmin'});save();viewSet('cal.view','w');NAV=[];TAB='train';viewSet('cal.scope','all');render();go('cal')});await wait();await tap('.k-seg button','Month')};
+    const cell=d=>ev(d=>{const c=document.querySelector('.cal-c[data-d="'+d+'"]');return[c.querySelectorAll('svg').length,(c.querySelector('i')||{}).textContent||'']},d);
+    await t('a month: one icon a day and +1, +2 for the rest; done, ahead and missed are counted',async()=>{
+      await month();is([await cell('2026-12-12'),await cell('2026-12-14'),await cell('2026-12-09'),await cell('2026-12-11')],[[1,'+2'],[1,'+1'],[1,''],[0,'']]);
+      const s=(await text('.cal-nav b'));must(/December 2026/.test(s)&&/1 done/.test(s)&&/1 missed/.test(s),s);
+      must(/5 ahead/.test(s),s);
+    });
+    await t('a day tapped in the month shows its workouts; the first stands open, a tap opens another, and only that one moves',async()=>{
+      await month();await tap('.cal-c','12 December');is(await ev(()=>[...document.querySelectorAll('.cal-pi')].map(e=>!!e.querySelector('.cal-pb'))),[true,false,false]);
+      await tap('.cal-pr[aria-expanded=false]','Run');is(await ev(()=>[...document.querySelectorAll('.cal-pi')].findIndex(e=>e.querySelector('.cal-pb'))),await ev(()=>[...document.querySelectorAll('.cal-pi')].findIndex(e=>/Run/.test(e.textContent))));
+      await tap('.cal-pb .k-btn','Move');is(await ev(()=>[document.querySelector('.cal-c[data-d="2026-12-09"]').disabled,document.querySelector('.cal-c[data-d="2026-12-13"]').disabled]),[true,false]);
+      await tap('.cal-c','13 December');is((await live()).filter(x=>x.date==='2026-12-12').map(x=>x.sport).sort(),['bike','swim']);is((await live()).filter(x=>x.date==='2026-12-13').map(x=>x.sport),['run']);
+      is(await ev(()=>NAV[NAV.length-1].screen+' '+document.querySelector('.cal-c.sel').dataset.d),'cal 2026-12-13');
+      await tap('#island button','Undo');is((await live()).filter(x=>x.date==='2026-12-12').length,3,'undone');
+    });
+    await t('Cancel leaves the move with nothing changed',async()=>{
+      await month();const a=await live();await tap('.cal-c','14 December');await tap('.cal-pb .k-btn','Move');await tap('.cal-mv .k-btn','Cancel');is(await live(),a);must(await ev(()=>!document.querySelector('.cal-mv')),'still moving');
+    });
+    await t('a finger drawn sideways turns the month, and Back to today returns; a scroll down does not turn it',async()=>{
+      await month();const sw=(dx,dy)=>ev(([dx,dy])=>{const e=document.querySelector('.cal-page'),f=(n,x,y)=>{const c=new Touch({identifier:1,target:e,clientX:x,clientY:y});e.dispatchEvent(new TouchEvent(n,{bubbles:true,touches:n==='touchend'?[]:[c],changedTouches:[c]}))};f('touchstart',250,300);f('touchend',250+dx,300+dy)},[dx,dy]).then(()=>wait(500));
+      await sw(-20,-160);must(/December/.test(await text('.cal-nav b')),'a scroll turned it');await sw(-140,10);must(/January 2027/.test(await text('.cal-nav b')),await text('.cal-nav b'));
+      await tap('.k-btn','Back to today');must(/December/.test(await text('.cal-nav b')),'not back');await sw(140,10);must(/November/.test(await text('.cal-nav b')),await text('.cal-nav b'));
+    });
+    await t('a day: the arrows walk one day, and the program day shows its exercises',async()=>{
+      await month();await ev(()=>{ST.mesos.forEach(m=>{m.active=m.was;delete m.was});save();viewSet('cal.scope','gym');calTo(calItems(today(),'2026-12-31','gym')[0].date)});await tap('.k-seg button','Day');
+      const n=await ev(()=>{const x=calItems(calAt(calNav()),calAt(calNav()),'gym')[0].plan;return ST.mesos.find(m=>m.id===x.meso.id).days[x.meso.d].slots.length});must(n>0,'no program day');
+      is(await ev(()=>document.querySelectorAll('.cal-xs>div').length),n);const a=await ev(()=>calAt(calNav()));await tap('.cal-nav button','Next day');is(await ev(()=>calAt(calNav())),await ev(a=>addDays(a,1),a));
+    });
+    await ev(()=>{viewSet('cal.view','w');viewSet('cal.scope','bike')});
     /* what the review of 23 Dec found, each as a person met it */
     await t('a pause that only drops workouts says so and its button is not "Move"',async()=>{
       await reset();await ev(()=>{calPut({date:'2026-12-10',sport:'bike',kind:'easy',dur:60});calPut({date:'2026-12-13',sport:'bike',kind:'easy',dur:60});calPut({date:'2026-12-21',sport:'bike',kind:'race',dur:120})});await open();

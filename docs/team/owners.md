@@ -103,6 +103,7 @@ design      public/js/ui/charts.js
 
 sport       public/js/ui/screen-sport.js
 sport       public/js/ui/screen-cal.js
+sport       public/js/ui/cal-views.js
 sport       public/js/ui/screen-form.js
 sport       public/js/ui/screen-zones.js
 sport       public/js/ui/screen-curve.js
