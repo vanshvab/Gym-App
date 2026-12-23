@@ -66,10 +66,9 @@ const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-function handleFromEmail(email) {
-  const base = email.split('@')[0].replace(/[^a-z0-9_]/gi, '').toLowerCase().slice(0, 16) || 'athlete';
-  return base + randomHex(2);
-}
+/* The nickname a new account starts with, until the person picks their own:
+   random, the same for every way of signing in. */
+const newHandle = () => 'athlete' + randomHex(4);
 const validHandle = h => /^[a-z0-9_]{3,20}$/.test(h);
 
 /* ---------- auth ---------- */
@@ -356,11 +355,11 @@ async function userForEmail(env, email) {
   let u = await env.DB.prepare('SELECT * FROM users WHERE email = ?1').bind(email).first();
   if (u) return u;
   const id = uid();
-  let handle = handleFromEmail(email);
+  let handle = newHandle();
   for (let i = 0; i < 5; i++) {
     const taken = await env.DB.prepare('SELECT 1 FROM users WHERE handle = ?1').bind(handle).first();
     if (!taken) break;
-    handle = handleFromEmail(email);
+    handle = newHandle();
   }
   await env.DB.prepare(
     'INSERT INTO users (id, email, handle, name, created_at) VALUES (?1,?2,?3,?4,?5)'

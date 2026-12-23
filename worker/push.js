@@ -322,11 +322,12 @@ export async function saveSupps(env, userId, b) {
   await suppTables(env);
   let tz = String(b.tz || 'UTC').slice(0, 64);
   try { new Intl.DateTimeFormat('en', { timeZone: tz }); } catch (e) { tz = 'UTC'; }
-  const items = recs(b.items, 200).filter(x =>
+  /* Turned off, the reminder keeps nothing: neither the names nor the times. */
+  const items = !b.on ? [] : recs(b.items, 200).filter(x =>
     /^\d{4}-\d\d-\d\d$/.test(x.date) && /^\d\d:\d\d$/.test(x.time)).map(x => ({
       date: x.date, time: x.time, id: String(x.id).slice(0, 40), name: nameIn(x.name, 40), taken: !!x.taken }));
   await env.DB.prepare(`INSERT INTO supp_plans (user_id,on_,tz,items,sent) VALUES (?1,?2,?3,?4,'{}')
-    ON CONFLICT(user_id) DO UPDATE SET on_=?2, tz=?3, items=?4`).bind(userId, b.on ? 1 : 0, tz, JSON.stringify(items)).run();
+    ON CONFLICT(user_id) DO UPDATE SET on_=?2, tz=?3, items=?4, sent=CASE WHEN ?2=1 THEN supp_plans.sent ELSE '{}' END`).bind(userId, b.on ? 1 : 0, tz, JSON.stringify(items)).run();
   return true;
 }
 const minOf = t => { const m = /^(\d\d):(\d\d)$/.exec(t || ''); return m ? (+m[1]) * 60 + (+m[2]) : null; };
