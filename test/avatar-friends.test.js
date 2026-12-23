@@ -87,7 +87,7 @@ const SIGNIN=u=>`CL().token=${JSON.stringify(u.token)};CL().user={handle:${JSON.
   const shows=async function(){
     await B.page.waitForFunction(()=>document.querySelector('.fava'),null,{timeout:8000});
     await B.page.waitForTimeout(600);
-    return B.page.evaluate(function(){return[...document.querySelectorAll('.fava')].map(e=>{const i=e.querySelector('img');return i?i.src.split(',')[1]:'blank:'+(e.className.match(/\bag\d\b/)||[''])[0]+':'+(e.querySelector('svg.avasil')?'outline':'text '+e.textContent)})});
+    return B.page.evaluate(function(){return[...document.querySelectorAll('.fava')].map(e=>{const i=e.querySelector('img');return i?(i.classList.contains('avaani')?new URL(i.src).pathname+(i.complete&&i.naturalWidth?'':' not loaded'):i.src.split(',')[1]):'blank:'+(e.className.match(/\bag\d\b/)||[''])[0]+':'+(e.querySelector('svg.avasil')?'outline':'text '+e.textContent)})});
   };
   await B.screen("TAB='crew';crewSet('feed');CREWDATA={};NAV=[]",'.crewseg');
   const feed=await shows();
@@ -103,8 +103,15 @@ const SIGNIN=u=>`CL().token=${JSON.stringify(u.token)};CL().user={handle:${JSON.
   await B.page.reload({waitUntil:'load'});await B.page.waitForTimeout(700);
   await B.screen("TAB='crew';crewSet('friends');CREWDATA={};NAV=[]",'.crewseg');
   const gone=await shows();
-  /* no photo: the outline on his gradient — avaTint('ivan'): h=h*31+code per letter (i105 v118 a97 n110) = 3244570, mod 8 = 2 */
-  t('removed, and after a reload she sees the outline on his own gradient instead',function(){is(gone,['blank:ag2:outline'])});
+  /* no photo: his animal. By hand for 'ivan': h=h*31+code per letter (i105 v118 a97 n110) = 3244570 (105*29791
+     + 118*961 + 97*31 + 110); 3244570 mod 56 = 42; number 42 from zero of the 56 files of img/ava by name. */
+  const files=fs.readdirSync(path.join(__dirname,'..','public','img','ava')).filter(f=>/\.jpg$/.test(f)).sort();
+  is(files.length,56,'the ready animals'); const HIS='/img/ava/'+files[42];
+  t('removed, and after a reload she sees his animal instead',function(){is(gone,[HIS])});
+  const mine=await A.value("(function(){const d=document.createElement('div');d.innerHTML=avaHtml('meava','I');return new URL(d.querySelector('img').src).pathname})()");
+  t('and he sees the same animal on his own profile',function(){is(mine,HIS)});
+  const more=await B.value("(function(){const p=function(h,v){const d=document.createElement('div');d.innerHTML=avaFor(h,h,v);const i=d.querySelector('img');return i?new URL(i.src).pathname:'outline'};const s={};'anna bohdan olena petro maria taras ira oleh'.split(' ').forEach(function(h){s[p(h,0)]=1});return{kinds:Object.keys(s).length,same:p('Anna',0)===p('anna',0),coming:p('anna',5)}})()");
+  t('different people get different animals, a photo on its way shows the outline first',function(){ok(more.kinds>=5,'only '+more.kinds+' animals for eight people');is(more.same,true);is(more.coming,'outline')});
 
   /* A picture the server will not take (a PNG): said once, not retried forever. */
   const png=fs.readFileSync(path.join(__dirname,'..','public','icon-180.png')).toString('base64');
