@@ -5,6 +5,7 @@ const OF=v=>({explain:v,weekly:v,swap:v,draft:v,label:v,supp:v,bodyfat:v});
 const SHUT={launched:true,canBuy:true,enforced:true,pro:false,until:null,source:null,status:null,renews:false,plan:null,
   features:{ai:false,api:false,coach:false,coachSeats:0,cycling:true,open:OF(false),programmes:5,statsMonths:3,integrations:2},prices:{month:4900,year:34900,currency:'NOK'},manage:null};
 SHUT.free=SHUT.features;
+const SHIP=Object.assign({},SHUT.features,{integrations:null});   // as deployed: connections wait in PRO_LATER, so nothing limits them
 const OPEN=Object.assign({},SHUT,{pro:true,features:{ai:true,api:true,coach:true,coachSeats:1,cycling:true,open:OF(true),programmes:null,statsMonths:null,integrations:null}});
 function proAnswers(now){
   const d=n=>new Date(new Date(now).getTime()+n*864e5).getTime();
@@ -13,7 +14,7 @@ function proAnswers(now){
   const contract=Object.assign({},paid);delete contract.withdrawUntil;
   return{
     off:Object.assign({},OPEN,{pro:false,launched:false,canBuy:false,enforced:false}),
-    early:Object.assign({},OPEN,{source:'early',canBuy:false,enforced:false,until:d(90)}),
+    early:Object.assign({},OPEN,{source:'early',canBuy:false,shop:false,until:d(90)}),
     trial:Object.assign({},OPEN,{source:'trial',until:d(14)}),
     free:SHUT,
     monthOnly:Object.assign({},SHUT,{prices:{month:4900,year:null,currency:'NOK'}}),
@@ -26,6 +27,8 @@ function proAnswers(now){
     hold:Object.assign({},SHUT,{status:'on_hold',canBuy:false,manage:'stripe',plan:'month',withdrawUntil:null}),
     gift:Object.assign({},OPEN,{source:'grant',canBuy:false,until:d(30)}),
     good:Object.assign({},OPEN,{source:'friend',canBuy:false}),
+    /* the split stands and nothing can be bought (PRO_SPLIT, no Stripe secrets) */
+    soon:Object.assign({},SHUT,{canBuy:false,shop:false,features:SHIP,free:SHIP}),
     minor:Object.assign({},SHUT,{canBuy:false})
   };
 }

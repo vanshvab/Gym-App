@@ -6061,7 +6061,7 @@ input[data-sug]{color:var(--ph)!important;font-weight:400!important}
 /* ---------- OVERHUMAN Pro (ui/screen-pro.js; Ivan, 22 Dec: «треба всюди покращити візуал») ----------
    The violet weight plate is the sign of Pro. One large picture leads each state and stands on the page itself, a few
    large words under it, never on it. --pro is the plate's own violet: white on it reads at 7:1. No tab bar here. */
-.pro,.pro-ask,.pro-tag{--pro:#5B3BB4}
+.pro,.pro-ask{--pro:#5B3BB4}
 .pro{--acc:var(--acc-train)}
 html:has(#view .pro){--nav-h:0px}
 html:has(#view .pro) nav.tabbar{display:none}
@@ -6080,11 +6080,9 @@ html:has(#view .pro) nav.tabbar{display:none}
 .pro-hero[data-pic="fail"] img,.pro-hero[data-pic="rack"] img{height:auto}
 .pro-top,.pro-why,.pro-fail,.pro-back{display:flex;flex-direction:column;gap:var(--sp-2)}
 .pro-top .k-btn{margin-top:var(--sp-3)}
-.pro-name{font-family:var(--font-brand);font-size:var(--fs-md);font-weight:700;line-height:1.3}
-.pro-name.big{font-size:56px;font-weight:800;line-height:1;letter-spacing:-.03em}
+.pro-name{display:flex;align-items:center;gap:var(--sp-2);font-family:var(--font-brand);font-size:var(--fs-md);font-weight:700;line-height:1.3}
 .pro-now b{display:block;font-size:30px;font-weight:700;line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
 .pro-now small{display:block;margin-top:var(--sp-2);font-size:var(--fs-lg);line-height:1.35;color:var(--fg-2)}
-.pro-name.big~.pro-now b{font-size:var(--fs-xl)}
 .pro-num{font-family:var(--font-brand);font-size:56px;font-weight:800;line-height:1.05;letter-spacing:-.03em}
 .pro-sub{color:var(--fg-2);font-size:var(--fs-lg);line-height:1.4}
 .pro-main{font-size:var(--fs-lg);font-weight:600;line-height:1.4}
@@ -6165,7 +6163,14 @@ html:has(#view .pro) nav.tabbar{display:none}
 .pro-ask{display:flex;flex-direction:column;gap:var(--sp-3);padding-bottom:var(--sp-5)}
 .pro-ask>img{display:block;width:96px;height:96px}
 .pro-ask h3{font-size:var(--fs-2xl);font-weight:700;line-height:1.15;letter-spacing:-.02em}
-.pro-tag{flex:none;padding:4px 8px;border-radius:7px;background:var(--pro);color:#fff;font-size:var(--fs-xs);font-weight:800;letter-spacing:.04em}
+/* the small label (uiPro, ui/kit.js): white on this violet reads at 5.1:1 in both themes; the button around it is 44 px
+   and gives the room back, so a name keeps its line */
+.k-pro{flex:none;display:inline-block;padding:2px 8px;border-radius:8px;background:#7650E8;color:#fff;font-family:var(--font-display);font-size:var(--fs-sm);font-weight:700;line-height:1.35;letter-spacing:0}
+.k-pro.big{font-size:var(--fs-lg);padding:2px 9px}
+.k-probtn{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:var(--tap);min-height:var(--tap);margin-block:-12px;padding:0;background:none;color:inherit;touch-action:manipulation}
+.k-probtn:active .k-pro{opacity:.7}
+.menm{display:flex;align-items:center;gap:var(--sp-1)}
+.menm b{min-width:0}
 /* ---------- My gyms (ui/screen-gyms.js; Ivan, 22 Dec: «Це окей, все, одобрюю») ----------
    The area's hue is Sport's wherever the screen was opened from. The screens have a bar of their own and no tab bar. */
 .gy,.dy{--acc:var(--acc-train)}

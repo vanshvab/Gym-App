@@ -2,7 +2,7 @@
    English first, Ukrainian beside it (core/lang.js). One sentence, one key: the final legal wording is
    checked separately, and each sentence can then be changed on its own. */
 strings('pro',{
-  tag:        ['PRO', 'PRO'],
+  tagOpen:    ['Pro: what it adds', 'Pro: що він додає'],
   money:      ['{n}\u00a0kr', '{n}\u00a0кр'],
   /* the row on More */
   row:        ['Plan', 'План'],
@@ -35,6 +35,9 @@ strings('pro',{
   gift:       ['A gift: Pro until {date}', 'Подарунок: Pro до {date}'],
   giftGood:   ['A gift: Pro for good', 'Подарунок: Pro назавжди'],
   giftSub:    ['Nothing to pay and nothing to cancel.', 'Нічого платити й нічого скасовувати.'],
+  rec:        ['We recommend Pro', 'Радимо перейти на Pro'],
+  recSub:     ['You get more out of everything you already record.', 'Отримаєш більше з усього, що вже записуєш.'],
+  soon:       ['Pro cannot be bought yet. When it can, you will do it here.', 'Купити Pro ще не можна. Коли буде можна, це робитиметься тут.'],
   free:       ['You are on the free plan', 'У тебе безкоштовний план'],
   freeSub:    ['Logging, food, recaps, import and export are free.', 'Записи, їжа, підсумки, імпорт та експорт безкоштовні.'],
   freeProg:   ['Up to {n} programs.', 'До {n} програм.'],

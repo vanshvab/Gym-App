@@ -166,9 +166,12 @@ const PRICE={en:{month:'49 kr',year:'349 kr',per:'29.08 kr',order:'Order and pay
       await open(A.trial,'trial',2010);await noBuy();await noSum()});
     await t(lang+': no date of birth: says so, with the way to add it',async()=>{
       await open(A.minor,'free',null);await noBuy();await pg.click('#pro_age button');eq(await ev(()=>NAV[NAV.length-1].screen),'setId')});
-    await t(lang+': signed out: what Pro adds and a sign-in, no price',async()=>{
-      await ev(()=>{CL().token=null;CL().user=null;NAV=[];TAB='me';render();proOpen()});await wait('#pro_now[data-state=signedout]');await noBuy();ok(await has('.pro-tile'),'no examples');
-      await ev(s=>{(0,eval)(s)},SIGNIN)});
+    await t(lang+': signed out: the sign-in screen stands before Pro, with no price and no order; signed in again, the Pro screen is back',async()=>{
+      await open(A.free,'free');
+      try{await ev(()=>{CL().token=null;CL().user=null;render()});await wait('.signin #au_mail');await noBuy();await noSum();ok(!await has('#pro_now'),'Pro drawn with nobody signed in');
+        await pg.waitForTimeout(400)}   // the asking of before is over: what is asked after the sign-in, the page asks itself
+      finally{await ev(s=>{(0,eval)(s)},SIGNIN)}
+      await ev(()=>render());await wait('#pro_now[data-state=free]')});
     await t(lang+': the server cannot be reached: its reason and a retry that works',async()=>{
       FAIL='me';await ev(()=>{PRO={tok:null};NAV=[];TAB='me';render();proOpen()});
       await pg.waitForFunction(()=>/The server said no/.test(document.querySelector('.pro-top').innerText),null,{timeout:20000});await noBuy();
@@ -202,7 +205,21 @@ const PRICE={en:{month:'49 kr',year:'349 kr',per:'29.08 kr',order:'Order and pay
       await pg.waitForFunction(d=>{const e=document.querySelector('#p_plan');return e&&e.innerText.includes(d)},D.d14,{timeout:20000});
       await pg.click('#p_plan');await wait('#pro_now');await pg.click('#view .k-back');eq(await ev(()=>[TAB,NAV.length]),['me',0])});
 
-    /* the PRO row at the AI places */
+    /* the split before the payments (Ivan, 23 Dec) */
+    await t(lang+': the free plan while nothing can be bought: recommends Pro, says it cannot be bought yet, no price, no button, no question about age',async()=>{
+      for(const born of [1995,null]){await open(A.soon,'free',born);await noBuy();await noSum();ok(!(await has('#pro_togo'))&&!(await has('#pro_age')),'a way that leads nowhere');
+        const x=await text('.pro-top'),w=await ev(()=>[t('pro.rec'),t('pro.recSub'),t('pro.soon')]);for(const k of w)ok(x.includes(k),k+' is not in: '+x);ok(await has('.pro-tile'),'no benefits')}});
+    /* the small label: Ivan, 23 Dec: «по кліку на будь-яке Pro… повинна відкриватися сторінка Pro» */
+    await t(lang+': the label beside the own name: 44 px to a real finger, opens the Pro screen and nothing else, Back returns; none without Pro or before the launch',async()=>{
+      const me=async m=>{ME=m;await ev(js=>{(0,eval)(js)},"if(SHEET)closeSheet();"+proSet(m)+"NAV=[];TAB='me';render()")};
+      await me(A.early);const r=await ev(()=>{const b=document.querySelector('.mehead .k-probtn').getBoundingClientRect();return[b.width,b.height,document.querySelector('.mehead .k-probtn').tagName,document.querySelector('.mehead .k-pro').textContent]});
+      ok(r[0]>=44&&r[1]>=44,'the tap: '+r);eq(r.slice(2),['BUTTON','Pro']);
+      await pg.tap('.mehead .k-probtn .k-pro');await wait('#pro_now');eq(await ev(()=>[NAV.map(x=>x.screen),!!SHEET]),[['pro'],false]);ok(await has('.pro-tile'),'no benefits');
+      await pg.tap('#view .k-back');eq(await ev(()=>[TAB,NAV.length]),['me',0]);
+      for(const k of ['free','off','soon']){await me(A[k]);eq(await ev(()=>document.querySelectorAll('.mehead .k-pro').length),0,k)}});
+    await t(lang+': the name of the plan carries the label in every state, and every "Pro" label is the one shape of the kit',async()=>{
+      for(const k of Object.keys(A)){await ev(js=>{(0,eval)(js);NAV=[];TAB='me';go('pro')},proSet(A[k]));eq(await ev(()=>document.querySelector('.pro-name').textContent+'|'+document.querySelectorAll('.pro-name .k-pro').length),'OVERHUMAN Pro|1',k)}});
+    /* the Pro row at the AI places */
     /* AI is asked first: its waiting line turns until the answer, then the app's own answer stands */
     const rest=()=>pg.waitForFunction(()=>!document.querySelector('#view .k-spin,#view .k-wait,#scrim .k-wait,#scrim .k-spin,#scrim .k-skel'),null,{timeout:20000});
     const at=async(me,js)=>{ME=me;await ev(()=>{if(SHEET)closeSheet();PRO={tok:null};return proLoad()});await ev(js=>{(0,eval)('{'+js+'}')},js);await rest();return ev(()=>document.querySelectorAll('.pro-mark').length)};
@@ -220,7 +237,7 @@ const PRICE={en:{month:'49 kr',year:'349 kr',per:'29.08 kr',order:'Order and pay
       for(const k in PLACES)eq(await at(A.free,"const c=CL();c.consent=Object.assign({},c.consent,{ai:{granted:false,at:1,v:'1'}});"+PLACES[k]),0,k);
       await ev(()=>{delete CL().consent.ai})});
     await t(lang+': the row opens the Pro screen; Back returns to the sheet it stood on',async()=>{
-      await at(A.free,PLACES.why);await pg.click('.pro-mark');await wait('#pro_now');ok(!(await has('#scrim .sheet')),'the sheet stays over the screen');
+      await at(A.free,PLACES.why);eq(await text('.pro-mark .k-pro'),'Pro');await pg.tap('.pro-mark .k-pro');await wait('#pro_now');ok(!(await has('#scrim .sheet')),'the sheet stays over the screen');
       await pg.click('#view .k-back');await wait('#scrim .sheet');eq(await ev(()=>[TAB,NAV.length]),['prog',0])});
     await t(lang+': the plan never goes into the synced state',async()=>{
       const s=await ev(()=>JSON.stringify(ST));ok(!/"canBuy"|"enforced"|withdrawUntil/.test(s),'the plan is in ST')});

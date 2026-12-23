@@ -83,13 +83,15 @@ function is(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Er
     is(H.log, ['body', 'refuse:large'], 'steps');
   });
 
-  await t('a raw route gets the request unread; every other keeps the parsed body', async () => {
-    const H = hooks({});
+  await t('a raw route gets the body as the text that was sent, never parsed: its sender signed those bytes', async () => {
+    const sent = '{ "a": 1,  "a": 2 }';
+    const H = Object.assign(hooks({}), { readRaw: r => r.text() });
     let got = null;
     const T = [{ method: 'POST', path: 'x', auth: 'public', handler: async c => { got = c; return new Response('ok'); }, raw: true }];
-    is((await R.dispatch(T, ...req('POST', 'x'), H)).status, 200);
-    is(H.log, [], 'the body was read before the handler');
-    is(got.body, {}, 'the body is a plain object');
+    const [, ...rest] = req('POST', 'x');
+    is((await R.dispatch(T, new Request('https://x/api/x', { method: 'POST', body: sent }), ...rest, H)).status, 200);
+    is(got.body, sent, 'the body, byte for byte');
+    is(H.log, [], 'the parsing reader ran');
   });
 
   await t('GET reads no body; optional passes null for a stranger; a pattern hands over its match', async () => {

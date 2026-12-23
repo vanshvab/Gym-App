@@ -18,10 +18,13 @@
    Both are computed; no row is written for them. PRO_YEARLY = "1" offers the
    yearly plan too; without it only the monthly one exists.
 
-   ENFORCED (the AI gate refuses) only when launched AND the shop is open for
-   real: both secrets, the monthly price and a live key. While nobody can buy,
-   nobody loses anything. Importing and photo moderation are never gated
-   (PLAN_FREE).
+   ENFORCED (the free plan's limits hold) only when launched AND either the shop
+   is open for real (both secrets, the monthly price and a live key) or
+   PRO_SPLIT = "1": the split between free and Pro stands before the payments do
+   (Ivan, 23 Dec: «воно вже є, і оплат просто немає. Уже розподілення повинно
+   бути»). Nothing can be bought or charged then: canBuy and shop are false.
+   Importing and photo moderation are never gated (PLAN_FREE). PRO_LATER names
+   items not finished yet: free for everybody and in no list.
 
    STRIPE (Managed Payments: Stripe's Link is the seller; hosted Checkout and
    hosted portal, no Stripe script in our page), over plain fetch, API version
@@ -110,7 +113,9 @@ export function proFeatures(pro, off = []) {
     open: Object.fromEntries(ai.map(i => [i.k, has(i)])) },
     Object.fromEntries(PRO_ITEMS.filter(i => i.free).map(i => [i.k, has(i) ? null : i.free])));
 }
-const proOff = async env => { await billingTables(env); return ((await env.DB.prepare('SELECT k FROM pro_switch WHERE pro = 0').all()).results || []).map(r => r.k); };
+const proLater = env => String(env.PRO_LATER || '').split(',').map(s => s.trim()).filter(Boolean);
+const proItems = env => PRO_ITEMS.filter(i => !proLater(env).includes(i.k));
+const proOff = async env => { await billingTables(env); return ((await env.DB.prepare('SELECT k FROM pro_switch WHERE pro = 0').all()).results || []).map(r => r.k).concat(proLater(env)); };
 /* Kinds of AI call no plan ever closes: reading an imported file (Ivan, 21 Dec:
    «не повинно лімітуватися Pro чи звичайною версією») and photo moderation. */
 const PLAN_FREE = ['import', 'photo_mod'];
@@ -130,7 +135,8 @@ const yearly = env => String(env.PRO_YEARLY || '') === '1' && !!env.STRIPE_PRICE
 const rehearsal = (env, userId) => !!env.STRIPE_SECRET_KEY && !liveKey(env) && roleOf(env, { id: userId }) === 'owner';
 /* Is the shop open for this account at this moment? */
 const shopOpen = (env, userId, t) => shopSet(env) && (liveKey(env) ? launched(env, t) : rehearsal(env, userId));
-export const enforced = (env, t) => launched(env, t || Date.now()) && shopSet(env) && liveKey(env);
+const shopLive = env => shopSet(env) && liveKey(env);
+export const enforced = (env, t) => launched(env, t || Date.now()) && (shopLive(env) || String(env.PRO_SPLIT || '') === '1');
 
 /* ---------- days ---------- */
 /* The same day `n` months later, the last day of a shorter month (30 Nov → 28 Feb). */
@@ -450,7 +456,7 @@ export async function billingMe(env, me, dep) {
   let canBuy = shopOpen(env, me.id, t) && !rows.some(alive);
   if (canBuy) canBuy = (await dep.ageOf(env, me.id)).cls === 'adult';
   const w = env.STRIPE_SECRET_KEY ? withdrawable(rows, t) : null;
-  return Object.assign({ launched: launched(env, t), canBuy, enforced: enforced(env, t) }, e,
+  return Object.assign({ launched: launched(env, t), canBuy, shop: shopOpen(env, me.id, t), enforced: enforced(env, t) }, e,
     { free: await freePlan(env), prices: { month: BILL.prices.month, year: yearly(env) ? BILL.prices.year : null, currency: BILL.prices.currency },
       manage: ids.customer && env.STRIPE_SECRET_KEY && rows.some(r => r.source === 'stripe') ? 'stripe' : null,
       /* the first moment billing/withdraw is no longer taken, or null: when to draw it */
@@ -697,13 +703,13 @@ export async function proItemsRoute({ env, p, body, me }) {
   await billingTables(env);
   const list = async () => {
     const { results } = await env.DB.prepare('SELECT k, pro, at FROM pro_switch').all();
-    return json({ items: PRO_ITEMS.map(i => { const r = (results || []).find(x => x.k === i.k); return { k: i.k, free: i.free || null, pro: r ? !!r.pro : true, at: r ? r.at : null }; }) });
+    return json({ items: proItems(env).map(i => { const r = (results || []).find(x => x.k === i.k); return { k: i.k, free: i.free || null, pro: r ? !!r.pro : true, at: r ? r.at : null }; }) });
   };
   const say = note => adminLog(env, me, { route: 'pro/items', scope: 'aggregate', note });
   try {
     if (p === 'admin/pro/items') { await say(null); return list(); }
     const k = str(body.k, 40);
-    if (!PRO_ITEMS.some(i => i.k === k) || typeof body.pro !== 'boolean') return fail('admin.item');
+    if (!proItems(env).some(i => i.k === k) || typeof body.pro !== 'boolean') return fail('admin.item');
     await say(k + (body.pro ? ': Pro' : ': free'));
   } catch (e) { console.log('admin log', e && e.message); return fail('admin.log', 500); }
   const k = str(body.k, 40), on = body.pro ? 1 : 0, was = await env.DB.prepare('SELECT pro FROM pro_switch WHERE k = ?1').bind(k).first();

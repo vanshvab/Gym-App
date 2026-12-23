@@ -1,4 +1,4 @@
-/* OVERHUMAN — the Pro screen, the "Plan" row on More, and the PRO tag at the AI places.
+/* OVERHUMAN — the Pro screen, the "Plan" row on More, and the Pro label at the AI places.
 
    Ivan, 22 Dec: «З приводу преміуму і цього всього теж публікуй, воно вже має бути на апці.»
    Everything shown here is the server's answer (core/pro.js, GET billing/me): who has Pro, until when, whether
@@ -7,7 +7,7 @@
 
    What it never does: open by itself, remind, count down, or show a button that leads nowhere. With payments not
    connected there is no price; a person under 18 sees none either. Cancelling is two taps: the button, then yes. */
-const PRO_NAME='OVERHUMAN Pro', PRO_SELLER={name:'Shvab Systems',org:'931 868 535',mail:'hello@overhuman.app'};
+const PRO_SELLER={name:'Shvab Systems',org:'931 868 535',mail:'hello@overhuman.app'};
 /* ok: the request to start at once, ticked by the person each time — never remembered, never ticked for them.
    back: '' | 'checking' | 'done' | 'none', the return from the payment page; 'left' after a withdrawal, `at` its moment. */
 let PROUI={ok:false,need:false,back:'',run:0,why:''};   // why: 'programs' | 'stats' | 'integrations', what was tapped to come here
@@ -57,14 +57,19 @@ function proRowSub(){
   return t(v.k==='paid'?'pro.rowPaid':'pro.rowEnds',d);
 }
 function proMoreRow(){
-  if(signedIn()&&!proState()&&!proError())proAsk();
+  proNeed();
   return uiBlocks([uiStack(uiList([uiRow({pic:PRO_PLATE,raw:true,label:esc(t('pro.row')),sub:esc(proRowSub()),onclick:'proOpen()',chev:true,attr:'id="p_plan"'})]))]);
 }
+/* Drawn with no answer yet, the plan is asked for, whichever way the person came: also back from the sign-in screen
+   onto the page they were at, where nothing else asks and "Checking your plan" stood for good. */
+function proNeed(){if(signedIn()&&!proState()&&!proError())proAsk()}
 /* Asked in the background; drawn again only when the answer changed something. */
 function proAsk(){
   setTimeout(function(){proLoad().then(function(ch){if(ch)renderBg()})},0);
 }
 function proOpen(why){PROUI={ok:false,need:false,back:'',run:PROUI.run+1,why:typeof why==='string'?why:''};go('pro');proAsk()}
+/* The label itself was tapped. */
+function proTap(){if(SHEET)closeSheet();proOpen()}
 /* The one door a new program goes through. True: the free places are taken, and the Pro screen says so instead. */
 function proDoor(){
   if(planRoom())return false;
@@ -73,7 +78,7 @@ function proDoor(){
 }
 /* The free plan in short sentences: what is free without a number, then each number it has. */
 function proFreeSay(){
-  const f=proFree()||{}, n=k=>typeof f[k]==='number'?{n:f[k]}:null, out=[t('pro.freeSub')];
+  const f=proFree()||{}, n=k=>typeof f[k]==='number'?{n:f[k]}:null, out=signedIn()?[t('pro.free')+'.',t('pro.freeSub')]:[t('pro.freeSub')];
   if(n('programmes'))out.push(t('pro.freeProg',n('programmes')));
   if(n('statsMonths'))out.push(t('pro.freeStats',n('statsMonths')));
   if(n('integrations'))out.push(t('pro.freeConn',n('integrations')),t('pro.freeGarmin'));
@@ -90,17 +95,17 @@ function proWhyBlock(){
 }
 function proStatsMark(){
   if(!statsSince())return'';
-  return uiList([uiRow({label:esc(t('pro.markStats')),raw:true,cls:'wk-wrap pro-mark',chev:true,end:'<span class="pro-tag">'+esc(t('pro.tag'))+'</span>',onclick:"proOpen('stats')"})]);
+  return uiList([uiRow({label:esc(t('pro.markStats')),raw:true,cls:'wk-wrap pro-mark',chev:true,end:uiPro({in:true}),onclick:"proOpen('stats')"})]);
 }
 
-/* ---------- the PRO tag ---------- */
+/* ---------- the Pro label (uiPro, ui/kit.js) ---------- */
 /* One row under a rule-made answer: what the AI would add, and the way to the Pro screen. Nothing is taken away for
    it. `from`: the call that draws the sheet the row stands on, so Back returns to that sheet. */
 const PRO_MARK={explain:'pro.markWhy',weekly:'pro.markWeek',swap:'pro.markSwap',draft:'pro.markDraft',label:'pro.markLabel',supp:'pro.markSupp',bodyfat:'pro.markFat'};
 function proMark(feat,from){
   if(!proMarked(feat))return'';
   return uiList([uiRow({label:esc(t(PRO_MARK[feat])),sub:feat==='label'?esc(t('pro.labelFree')):'',raw:true,cls:'wk-wrap pro-mark',chev:true,
-    end:'<span class="pro-tag">'+esc(t('pro.tag'))+'</span>',onclick:from?"proFrom('"+from+"')":'proOpen()'})]);
+    end:uiPro({in:true}),onclick:from?"proFrom('"+from+"')":'proOpen()'})]);
 }
 const PRO_SHEETS={why:()=>'coachSheet('+COACHI+')',label:()=>"scanSheet('label')"};
 function proFrom(k){
@@ -141,10 +146,9 @@ function proTiles(){
   T('integrations','integrations','<div class="pro-bar"><img src="/img/things/barbell.webp" alt="" loading="lazy" decoding="async"></div>','pro.connT','pro.connD',{n:f.integrations});
   /* the photo estimate is closed under 18 (domain/age-policy.js), so it is not offered to someone known to be */
   if(!ageMinorNow())T('bodyfat','bodyfat','<div class="pro-fat">'+bplBody('f',{},null,'','small')+bplBody('b',{},null,'','small')+'</div>','pro.fatT','pro.fatD');
-  if(!out.length)return'';
-  return'<section class="pro-gets"><h3 class="pro-h">'+esc(t('pro.gets'))+'</h3><div class="hstrip pro-strip" id="pro_strip" tabindex="0" role="group" aria-label="'+esc(t('pro.gets'))+'">'+out.join('')+'</div></section>';
+  const supp=proAdds('supp'); if(!out.length&&!supp)return'';
+  return'<section class="pro-gets"><h3 class="pro-h">'+esc(t('pro.gets'))+'</h3>'+(out.length?'<div class="hstrip pro-strip" id="pro_strip" tabindex="0" role="group" aria-label="'+esc(t('pro.gets'))+'">'+out.join('')+'</div>':'')+(supp?'<p class="pro-foot">'+esc(t('pro.also'))+'</p>':'')+'</section>';
 }
-const proMore=()=>!proAdds('supp')?'':'<p class="pro-foot">'+esc(t('pro.also'))+'</p>';
 
 /* The server's refusals are codes; each has its own sentence here, anything else is said as it came. */
 const PRO_ERR={off:'pro.errOff',retry:'pro.errRetry',plan:'pro.errRetry',now:'pro.okNeed',age:'pro.age',already:'pro.errAlready',none:'pro.errNone',late:'pro.errLate'};
@@ -162,7 +166,7 @@ function proStand(v,m){
   const price=ageMinorNow()?'':proMonthPrice(m);
   if((v.k==='open'||v.k==='early'||v.k==='trial')&&!price)return(v.until?h('pro.ending',d):h('pro.off'))+aiOff;
   if(v.k==='open')return two('pro.open',{price:price})+aiOff;
-  if(v.k==='free')return h('pro.free')+proFreeSay()+go;
+  if(v.k==='free')return h('pro.rec')+proP('pro.recSub','','pro-main')+go+(v.soon?proP('pro.soon'):'')+proFreeSay();
   if(v.k==='early'||v.k==='trial')return two(v.k==='early'?'pro.early':'pro.trial',{date:d.date,price:price})+aiOff+go;
   if(v.k==='gift')return h(v.until?'pro.gift':'pro.giftGood',d)+proP('pro.giftSub')+aiOff;
   if(v.k==='ending')return h('pro.ending',d)+proP('pro.endingSub')+aiOff;
@@ -174,7 +178,7 @@ function proStand(v,m){
 /* What happens when the free time ends, after the examples: a thank-you, and that nothing is charged by itself. */
 function proAfterwards(v){
   if(v.k!=='open'&&v.k!=='early'&&v.k!=='trial')return'';
-  return'<div class="pro-foot">'+(v.k==='early'?proP('pro.earlySub'):'')+(v.k==='open'?proP('pro.openSub'):proP('pro.after'))+'</div>';
+  return'<div class="pro-foot">'+(v.k==='early'?proP('pro.earlySub'):'')+(v.k==='open'?proP('pro.openSub'):proP('pro.after')+(v.soon?proP('pro.soon'):''))+'</div>';
 }
 function proToBuy(){const e=document.getElementById('pro_buy');if(e)e.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}
 function proAge(v){
@@ -309,15 +313,16 @@ function proBackBlock(){
 
 /* ---------- the screen ---------- */
 function viewPro(){
-  const m=proState(), v=proNow(), why=proWhyNow(), own=v&&(v.k==='paid'||v.k==='ending')&&!why;
+  const m=proState(), v=proNow(), why=proWhyNow();
   let mid;
+  proNeed();
   if(!signedIn())mid='<p class="pro-now" id="pro_now" data-state="signedout"><b>'+esc(t('pro.signT'))+'</b></p>'+proFreeSay()+uiBtn(t('morefr.signIn'),'authSheet()','primary');
   else if(!m&&proError())mid='<p class="pro-sub" role="status">'+esc(proError())+'</p>'+uiBtn(t('food.retry'),'proRetry(this)');
   else if(!m)mid=uiWait(t('pro.load'),{start:true});
-  else mid=why?(v.buy?uiBtn(t('pro.goBuy'),'proToBuy()','primary',' id="pro_togo"'):''):proStand(v,m);
+  else mid=why?proP('pro.recSub','','pro-main')+(v.buy?uiBtn(t('pro.goBuy'),'proToBuy()','primary',' id="pro_togo"'):v.soon?proP('pro.soon'):''):proStand(v,m);
   const body=proHero(v)+
-    '<div class="pro-top"><h2 class="pro-name'+(own?' big':'')+'" translate="no">'+(own?'Pro':PRO_NAME)+'</h2>'+proBackBlock()+proWhyBlock()+mid+'</div>'+
-    (m&&v?proManage(v,m):'')+proTiles()+(m&&v?proAfterwards(v)+proBuyBlock(v,m)+proAge(v):'')+proMore();
+    '<div class="pro-top"><h2 class="pro-name" translate="no">OVERHUMAN '+uiPro({in:true,big:true})+'</h2>'+proBackBlock()+proWhyBlock()+mid+'</div>'+
+    (m&&v?proManage(v,m):'')+proTiles()+(m&&v?proAfterwards(v)+proBuyBlock(v,m)+proAge(v):'');
   return'<div class="pro">'+uiScreen({body:body})+'</div>';
 }
 function proRetry(btn){uiBusy(btn,()=>proLoad()).then(render)}

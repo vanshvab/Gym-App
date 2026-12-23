@@ -366,7 +366,7 @@ say the bar is on every screen (`docs/redesign/decisions.md`, Q5). It was never 
 - `core/pro.js` holds the last answer of `GET billing/me` in memory (never in ST), `proView()` turns it into the state of the screen;
   `ui/screen-pro.js` is the route `pro`, the "Plan" row on More and `proMark(feat)`, the PRO row at the AI places; texts in
   `data/strings/pro.js`, one sentence per key. `test/pro-seed.js` = the server's answers, one per state, shared by the lint walks.
-- The PRO row stands only while the server says `enforced`, there is no Pro and AI is on; the app's own answer is never touched.
+- The Pro row stands only while the server says `enforced`, there is no Pro and AI is on; the app's own answer is never touched.
 - "Payment received" is said only after `billing/me` answers `source:'paid'`; the address `/?pro=done` only starts the asking.
 - Fields the screen reads beyond the first contract: `withdrawUntil` (the last moment to withdraw, null = over).
 - What the free plan holds (Ivan, 22 Dec) comes from one map, `proFeatures` in `worker/billing.js`: `coach`, `coachSeats`, `programmes` (5),
@@ -387,5 +387,13 @@ say the bar is on every screen (`docs/redesign/decisions.md`, Q5). It was never 
   Admin › What Pro contains (`adminPro`) switches an item; tables `pro_switch` and its journal `pro_switch_log`; a missing row means Pro.
   Off = free for everybody: the AI gate, the limits, `billing/me` and the tiles (`proAdds(k)`, `core/pro.js`) read the same answer.
   A new Pro feature is a line in `PRO_ITEMS`, its words `admin.it*` and, if it has one, its tile. Never list what is not built.
+- The split without payments (Ivan, 23 Dec: «Уже розподілення повинно бути»): `PRO_SPLIT = "1"` in `wrangler.toml` keeps the free plan's
+  limits from `PRO_LAUNCH` on while nothing can be bought. `billing/me` says `shop:false`, `proView()` says `soon`: no price, no button,
+  no question about age. `PRO_LAUNCH` must be the day it goes live: accounts made before it have 3 months, later ones 14 days.
+  `PRO_LATER` names items that are not finished: free for everybody, in no list and in no tile.
+- The small label is `uiPro()` (`ui/kit.js`), the one mark of Pro: a button of 44 px that always opens the Pro page (`proTap()`);
+  `{in:true}` is the same shape inside a row that is itself the button. It stands beside the own name on Profile while there is Pro.
+  Beside other people's names it is not built: the server does not say it per row.
+- The page asks for the plan whenever it is drawn without an answer (`proNeed()`): after a sign-in onto it nothing else asked.
 - Open: `public/privacy.html` does not name Stripe, so `test/docs-match-code.test.js` is red until the legal text is in (both languages).
   `/terms.html` needs the withdrawal form. Norwegian texts are not built. Not tried with the real Stripe or on a real iPhone.

@@ -13,9 +13,10 @@
                    Not known yet, not launched or not enforced = open: nothing
                    is ever marked as closed on a guess
      proLimit(k)   the free plan's number for k ('programmes', 'statsMonths', 'integrations'), or null: no limit
+     proOwn()      whether this account has Pro, for the label beside its name
      proFree()     the free plan's own map (worker/billing.js proFeatures(false)), whoever is asking, or null: not here yet
      proAdds(k)    whether item k is part of Pro, as the owner's list has it (admin/pro/items)
-     proMarked(f)  whether an AI place carries the PRO tag: the rule is enforced,
+     proMarked(f)  whether an AI place carries the Pro label: the rule is enforced,
                    there is no Pro, and the person has not switched that AI off
      proView(...)  which of the screen's states an answer is; pure, no globals
 
@@ -51,6 +52,8 @@ function proHas(f){
   const x=m.features||{};
   return!!(x.open&&f in x.open?x.open[f]:x[f]);
 }
+/* Whether the account signed in has Pro, for the label beside its name. False before the launch: then everybody has everything. */
+function proOwn(){const m=proState();return!!(m&&m.launched&&m.pro)}
 function proFree(){const m=proState();return m&&m.free||PROFREE}
 /* Whether item k is something Pro adds: the free plan has it closed, or holds a number of it. False until the map is here. */
 function proAdds(k){
@@ -80,6 +83,7 @@ function proMarked(feat){
      gift       given by the owner or a friend; until null = for good
      free       no Pro
    buy   the price and the button are shown: the server allows it and the person is not known to be under 18
+   soon  the server says the shop is not open at all: no price to order, and it is said
    why   when nobody can buy here although buying is open: 'age' */
 const PRO_FAILING=['grace','on_hold','paused'];
 function proView(m,minor,adult){
@@ -93,8 +97,9 @@ function proView(m,minor,adult){
     m.enforced&&!m.pro?'free':'open';
   const own=k==='paid'||k==='ending'||k==='failing';
   const buy=!!(m.launched&&m.canBuy&&!own&&k!=='gift'&&!minor&&m.prices&&m.prices.month>0);
-  return{k:k,until:m.until||null,plan:m.plan==='year'?'year':m.plan==='month'?'month':null,buy:buy,
-    why:!buy&&!adult&&m.enforced&&(k==='free'||k==='early'||k==='trial')?'age':null};
+  const soon=!!m.launched&&m.shop===false&&!own&&k!=='gift';
+  return{k:k,soon:soon,until:m.until||null,plan:m.plan==='year'?'year':m.plan==='month'?'month':null,buy:buy,
+    why:!buy&&!soon&&!adult&&m.enforced&&(k==='free'||k==='early'||k==='trial')?'age':null};
 }
 /* One month or one year after a day (step -1: before it), the way a subscription counts it: the 31st becomes the
    month's last day. */

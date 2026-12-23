@@ -517,6 +517,36 @@ async function stand(env, o) {
       return out };
     const f = await all(false); is(f, await all(true)); ok(!f.some(x => x[1] === 402 || x[1] === 404), JSON.stringify(f));
   });
+  /* ---------- the split before the payments (Ivan, 23 Dec: «воно вже є, і оплат просто немає. Уже розподілення повинно бути») ----------
+     The settings are the ones in wrangler.toml, both environments, with no Stripe secret: what the first day looks like. */
+  const TOML = fs.readFileSync(path.join(ROOT, 'wrangler.toml'), 'utf8');
+  const shipped = k => { const v = [...TOML.matchAll(new RegExp('^' + k + ' = "([^"]*)"', 'gm'))].map(m => m[1]); is([v.length, new Set(v).size], [2, 1], k + ' differs between the environments'); return v[0] };
+  const DAY1 = () => Object.fromEntries(['PRO_LAUNCH', 'PRO_SPLIT', 'PRO_LATER', 'STRIPE_PRICE_MONTH'].map(k => [k, shipped(k)]));
+  const bare = async over => stand(Object.assign({ STRIPE_SECRET_KEY: '', STRIPE_WEBHOOK_SECRET: '' }, DAY1(), over));
+  await t('as shipped, with no payments: an account from before has Pro for 3 months from the start, a new one for 14 days, then the free plan', async () => {
+    const W = await bare(), at = Z(DAY1().PRO_LAUNCH + 'T00:00:00Z'), a = W.user('anna'), b = W.user('ben'); W.born(a, at - DAY); W.born(b, at + DAY);
+    is(DAY1().PRO_LAUNCH, '2026-12-24'); let e = await ent(W, a, at + DAY); is([e.pro, e.source, e.until], [true, 'early', Z('2027-03-24T00:00:00Z')]);
+    e = await ent(W, b, at + 2 * DAY); is([e.pro, e.source, e.until], [true, 'trial', Z('2027-01-08T00:00:00Z')]);
+    e = await ent(W, b, Z('2027-01-08T00:00:00Z')); is([e.pro, e.features], [false, { ai: false, api: false, coach: false, coachSeats: 0, cycling: true, open: AIS(false), programmes: 5, statsMonths: 3, integrations: null }]);
+  });
+  await t('the split without payments: the AI is refused by the server, a file is still read, nothing can be ordered and Stripe is never called', async () => {
+    const W = await bare({ PRO_LAUNCH: LONG_AGO }), a = W.user('anna'); W.born(a, Date.now() - 100 * DAY);
+    const m = await W.me(a); is([m.pro, m.enforced, m.canBuy, m.shop, m.manage], [false, true, false, false, null]);
+    is((await W.call('POST', 'ai/explain', { brief: { code: 'x1', title: 'Volume', line: 'Within range' }, lang: 'en' }, a)).data.reason, 'plan'); is(W.log.ai, 0);
+    for (const p of ['checkout', 'portal']) ok((await W.call('POST', 'billing/' + p, { plan: 'month', now: true, lang: 'en' }, a)).status >= 400, p);
+    is([W.rows('SELECT * FROM billing_subs').length, W.log.mail.length], [0, 0]);
+    is(B.enforced(W.env), true); is(await B.planRefuses(W.env, a, 'import'), false, 'importing'); is(await B.planRefuses(W.env, a, 'photo_mod'), false, 'moderation');
+  });
+  await t('PRO_SPLIT off and no payments: nobody loses anything; PRO_LAUNCH empty: as before Pro', async () => {
+    let W = await bare({ PRO_LAUNCH: LONG_AGO, PRO_SPLIT: '0' }), a = W.user('anna'); W.born(a, Date.now() - 100 * DAY); is([(await W.me(a)).enforced, await B.planRefuses(W.env, a, 'explain')], [false, false]);
+    W = await bare({ PRO_LAUNCH: '' }); a = W.user('anna'); const m = await W.me(a); is([m.launched, m.enforced, m.pro], [false, false, true]);
+  });
+  await t('an item not finished yet is free for everybody and stands in no list, and the owner cannot switch it on', async () => {
+    const { W, a } = await free({ PRO_LATER: 'integrations' }), o = W.owner('ivan'); W.DB.db.prepare('UPDATE sessions SET created_at = ? WHERE user_id = ?').run(Date.now(), o.id);
+    for (const n of ['A', 'B', 'C']) is((await connect(W, a, n)).status, 200, n);
+    is((await W.me(a)).free.integrations, null); is((await W.call('GET', 'admin/pro/items', undefined, o)).data.items.some(i => i.k === 'integrations'), false);
+    is((await W.call('POST', 'admin/pro/switch', { k: 'integrations', pro: true }, o)).status, 400);
+  });
   await t('what the free plan holds is told to anyone, signed in or not', async () => {
     const { W, a } = await free(), want = { ai: false, api: false, coach: false, coachSeats: 0, cycling: true, open: AIS(false), programmes: 5, statsMonths: 3, integrations: 2 };
     is((await W.call('GET', 'billing/plan', undefined, null)).data.free, want); gift(W, a); is((await W.me(a)).free, want);

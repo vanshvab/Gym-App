@@ -69,8 +69,8 @@ const SCREEN_OF={
   /* Settings and its sections, screens since 20 Dec (Ivan: «Попереднє меню тоді не має напевно бути попапом») */
   'settings signed in':'settings','profile signed in':'setId','notifications signed in':'setNotif',
   /* the Feed signed in, Find athletes, the one-time «Хто бачить твої тренування» (Ivan, 15 Dec) */
-  /* OVERHUMAN Pro: its states, and the PRO row where AI adds to the app's own answer (Ivan, 22 Dec) */
-  'pro-free':'pro','pro-need':'pro','pro-month':'pro','pro-off':'pro','pro-early':'pro','pro-paid':'pro','pro-ending':'pro','pro-failing':'pro','pro-gift':'pro','pro-none':'pro','pro-left':'pro','pro-age':'pro',
+  /* OVERHUMAN Pro: its states, and the Pro row where AI adds to the app's own answer (Ivan, 22 Dec) */
+  'pro-free':'pro','pro-soon':'pro','me-pro':'viewMe','pro-need':'pro','pro-month':'pro','pro-off':'pro','pro-early':'pro','pro-paid':'pro','pro-ending':'pro','pro-failing':'pro','pro-gift':'pro','pro-none':'pro','pro-left':'pro','pro-age':'pro',
   'pro-conn':'pro','pro-prog':'pro','pro-why':'pro','pro-stats':'stats','pro-row':'viewMe','pro-weekly':'weekly','pro-swap':'swap','pro-supp':'suppOwn','sheet:pro cancel':'pro','sheet:pro withdraw':'pro','sheet:pro why':'coachSheet','sheet:pro label':'scanSheet',
   'crew-feed':'crew',athletes:'athletes',post:'post','sheet:vis first':'visSheet','sheet:vis teen':'visSheet',
   /* the "⋯" of a post and of a person (Ivan, 22 Dec): one sheet over the Feed or the profile, its steps drawn into it */

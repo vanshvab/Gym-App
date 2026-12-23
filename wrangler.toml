@@ -116,13 +116,18 @@ GARMIN_CAPTURE = "0"
 # is written against the portal specification (docs/GARMIN.md). Both environments.
 GARMIN_TRAINING_ON = "0"
 # OVERHUMAN Pro (worker/billing.js). PRO_LAUNCH is the ISO date it starts
-# ("2027-01-15"); empty, nothing is sold and everybody has everything.
+# at 00:00 UTC: accounts made before it have Pro for 3 months from it, later ones 14 days.
+# Empty, nothing is sold and everybody has everything.
 # STRIPE_PRICE_MONTH / STRIPE_PRICE_YEAR are the price_… ids. PRO_YEARLY = "1"
 # offers the yearly plan too. SELLER_PHONE and SELLER_ADDRESS go into the letters.
 # The two secrets are never vars, in both accounts (add --env legacy):
 #   npx wrangler secret put STRIPE_SECRET_KEY
 #   npx wrangler secret put STRIPE_WEBHOOK_SECRET
-PRO_LAUNCH = ""
+PRO_LAUNCH = "2026-12-24"
+# PRO_SPLIT = "1": the free plan's limits hold from PRO_LAUNCH on also while nothing can be bought; "0", only once the
+# shop is open. Nobody is charged either way. PRO_LATER: items of Pro that are not finished: free, shown nowhere.
+PRO_SPLIT = "1"
+PRO_LATER = "integrations"
 PRO_YEARLY = "0"
 STRIPE_PRICE_MONTH = ""
 STRIPE_PRICE_YEAR = ""
@@ -245,13 +250,18 @@ GARMIN_CAPTURE = "0"
 # is written against the portal specification (docs/GARMIN.md). Both environments.
 GARMIN_TRAINING_ON = "0"
 # OVERHUMAN Pro (worker/billing.js). PRO_LAUNCH is the ISO date it starts
-# ("2027-01-15"); empty, nothing is sold and everybody has everything.
+# at 00:00 UTC: accounts made before it have Pro for 3 months from it, later ones 14 days.
+# Empty, nothing is sold and everybody has everything.
 # STRIPE_PRICE_MONTH / STRIPE_PRICE_YEAR are the price_… ids. PRO_YEARLY = "1"
 # offers the yearly plan too. SELLER_PHONE and SELLER_ADDRESS go into the letters.
 # The two secrets are never vars, in both accounts (add --env legacy):
 #   npx wrangler secret put STRIPE_SECRET_KEY
 #   npx wrangler secret put STRIPE_WEBHOOK_SECRET
-PRO_LAUNCH = ""
+PRO_LAUNCH = "2026-12-24"
+# PRO_SPLIT = "1": the free plan's limits hold from PRO_LAUNCH on also while nothing can be bought; "0", only once the
+# shop is open. Nobody is charged either way. PRO_LATER: items of Pro that are not finished: free, shown nowhere.
+PRO_SPLIT = "1"
+PRO_LATER = "integrations"
 PRO_YEARLY = "0"
 STRIPE_PRICE_MONTH = ""
 STRIPE_PRICE_YEAR = ""
