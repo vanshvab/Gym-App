@@ -217,6 +217,8 @@ strings('imp',{
   ridesNo_other:['Not a finished workout (a course, a plan, settings): {n}. Left out.','Не завершене тренування (маршрут, план, налаштування): {n}. Не беру.'],
   ridesNo_skip: ['Transitions, sleep and the like: {n}. Left out.','Переходи між видами спорту, сон тощо: {n}. Не беру.'],
   ridesNo_short:['Under a minute: {n}. Left out.','Коротші за хвилину: {n}. Не беру.'],
+  ridesCut:     ['Damaged files that end early: {n}. I take the workout up to that point.','Пошкоджені файли, що обриваються: {n}. Беру тренування до місця обриву.'],
+  gCut:         ['Damaged strength files that end early: {n}. I take the sets that survived.','Пошкоджені файли силових, що обриваються: {n}. Беру підходи, які вціліли.'],
   ridesNo_unread:['Damaged files that could not be read: {n}.','Пошкоджені файли, які не вдалося прочитати: {n}.'],
   /* {apps}: the apps and formats, quoted by their own names */
   docSupported: ['Read without AI: the exports of {apps}, and any table — you say which column is which.',
