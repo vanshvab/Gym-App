@@ -1,127 +1,32 @@
-/* OVERHUMAN — building your own: the four questions first
+/* OVERHUMAN — building your own plan opens the editor itself
 
-   Pressing "build your own" used to land straight in the full editor: a
-   name, a row of day pills, and empty days waiting for movements. Everything
-   was there and nothing was decided, so the first thing a person met was the
-   hardest screen in the app.
-
-   The nutrition side already answers this well — one question per screen,
-   each one answerable without thinking — so the same shape is used here
-   rather than a second idea for the same problem.
-
-   The four, and why each is first rather than later:
-
-     philosophy  a mesocycle ramps RIR week by week and ends in a deload; a
-                 plain plan just repeats and adjusts. It was asked AFTER the
-                 days were built, which is backwards: it changes what the
-                 numbers in those days mean.
-     name        one line, and the plan stops being "Unnamed plan" in every
-                 list it appears in.
-     strategy    cut, bulk or maintain. Training and eating were two islands:
-                 a plan knew nothing about the phase, so nothing could say
-                 "these are maintenance calories under a growth block".
-     the first day   something to put movements into. The rest are added the
-                 same way afterwards, to this plan or a new one.
-
-   Nothing here creates anything. The answers seed the builder, and the plan
-   is still made where it was made before. Backing out loses four taps, not
-   twenty minutes of work.                                                 */
-
-let MQ=null;
-
+   Four questions used to stand before it in a sheet: how the plan runs, its name, the diet goal, the days a week. The
+   editor holds the name and the days, "How do you want to train?" after it asks how the plan runs, so three were asked
+   twice (Ivan, 23 Dec: «Тобто нічого зайвого бути не має. Дублікатів також»). The fourth, the goal, is a row of the
+   editor (lkEditor, ui/screen-plan-look.js) that opens the sheet below. The start is the one the sheet gave: no name,
+   three empty days, a mesocycle, the goal as it stands. */
+const MB_DAYS=3;   // days a week an own plan starts with, as the sheet had it
 function mbQuick(from){
-  /* A ready-made program already answers all four — it has its days, its
-     name and its shape — so it goes straight to the editor as before. */
   if(from)return openBuilder(from);
-  MQ={i:0,run:'meso',name:'',goal:ST.profile.goal||'',per:3};
-  mqDraw();
+  /* a plan half built is not written over by one tap */
+  const d=(ST.planDraft||{}).mb;
+  if(d&&(d.days||[]).some(x=>(x.slots||[]).length))
+    return sheet('<h3>'+esc(t('look.haveT'))+'</h3><p class="sm muted" style="margin-top:8px">'+esc(t('look.haveS',{n:d.name||t('look.my')}))+'</p>'+
+      uiStack(uiBtn(t('look.haveGo'),"closeSheet();mbResume()&&go('mesoNew')",'primary'),uiBtn(t('look.haveNew'),'mbFresh()','ghost')));
+  mbFresh();
 }
-function mqSteps(){
-  return[
-    {k:'run',  q:'Як вести план?',        body:mqRun},
-    {k:'name', q:'Назва плану',           body:mqName},
-    {k:'goal', q:'Що робимо з вагою?',    body:mqGoal},
-    {k:'days', q:'Скільки днів на тиждень?',body:mqDays}
-  ];
-}
-function mqGo(d){
-  const st=mqSteps();
-  if(d>0&&!mqReady(st[MQ.i]))return;
-  const i=MQ.i+d;
-  if(i<0)return mqClose();
-  if(i>=st.length)return mqApply();
-  MQ.i=i;mqDraw();
-}
-function mqReady(s){
-  if(!s)return true;
-  if(s.k==='run')return !!MQ.run;
-  if(s.k==='goal')return !!MQ.goal;
-  return true;                       /* a name and a day count have defaults */
-}
-function mqPick(k,v){MQ[k]=v;mqDraw();setTimeout(function(){mqGo(1)},160)}
-function mqClose(){MQ=null;closeSheet()}
-
-function mqDraw(){
-  const st=mqSteps(), s=st[MQ.i], pct=Math.round((MQ.i+1)/st.length*100);
-  sheet('<div class="wizbar"><i style="width:'+pct+'%"></i></div>'+
-    '<h3 style="margin-top:16px">'+esc(tr(s.q))+'</h3>'+
-    s.body()+
-    '<div class="row" style="margin-top:20px">'+
-      '<button class="btn grow" onclick="mqGo(-1)">'+esc(tr(MQ.i?'Назад':'Скасувати'))+'</button>'+
-      '<button class="btn primary grow"'+(mqReady(s)?'':' disabled style="opacity:.45"')+
-        ' onclick="mqGo(1)">'+esc(tr(MQ.i===st.length-1?'Далі до вправ':'Далі'))+'</button>'+
-    '</div>');
-}
-function mqCard(k,v,title,sub){
-  const on=MQ[k]===v;
-  return'<button class="choice" role="radio" aria-checked="'+on+'" onclick="mqPick(\''+k+'\',\''+esc(v)+'\')">'+
-    '<span class="dot"></span><span class="grow"><b>'+esc(tr(title))+'</b>'+
-    (sub?'<span class="tiny dim" style="display:block;margin-top:3px">'+esc(tr(sub))+'</span>':'')+
-    '</span></button>';
-}
-function mqRun(){
-  return'<div class="stack" style="gap:8px">'+
-    mqCard('run','meso','Мезоцикл',
-      'Блок із тижнів росту й розвантаження в кінці. Запас до відмови меншає щотижня. Якщо не знаєш, що обрати — це.')+
-    mqCard('run','plain','Простий план',
-      'Без блоку й без розвантаження за розкладом. План просто повторюється, а сети підлаштовуються після кожного тренування.')+
-    '</div>';
-}
-function mqName(){
-  return'<label class="field"><span>'+esc(tr('Назва'))+'</span>'+
-    '<input type="text" id="mq_name" value="'+esc(MQ.name)+'" placeholder="'+esc(tr('Мій план'))+'" '+
-    'oninput="MQ.name=this.value"></label>'+
-    '<p class="tiny muted" style="margin:10px 0 0">'+
-    esc(tr('Можна лишити порожнім — тоді план називатиметься «Мій план».'))+'</p>';
-}
-function mqGoal(){
-  const sub={bulk:'Їсти понад витрати, рости',cut:'Їсти менше за витрати, худнути',
-             maintain:'Тримати вагу на місці'};
-  return'<div class="stack" style="gap:8px">'+
-    DIET_KINDS.map(function(k){return mqCard('goal',k,DIET_KIND_N[k],sub[k]||'')}).join('')+'</div>'+
-    '<p class="tiny muted" style="margin:12px 0 0">'+
-    esc(tr('Це звʼязує план із харчуванням: цілі на день рахуються під цю фазу. Самі калорії задаються у «Стратегії» — тут лише напрям.'))+'</p>';
-}
-function mqDays(){
-  return'<div style="margin-top:4px">'+dayPills(MQ.per,0,'mqPer')+'</div>'+
-    '<p class="tiny muted" style="margin:12px 0 0">'+
-    esc(tr('Скільки днів ти реально маєш. Потім можна додати ще день або прибрати зайвий.'))+'</p>';
-}
-function mqPer(v){MQ.per=Math.max(1,Math.min(7,+v||3));mqDraw()}
-
-/* The answers become a draft and the editor opens on it. The phase is only
-   pointed at, not started: starting one would invent calorie targets from
-   nothing, and the nutrition side refuses to do that for a reason. */
-function mqApply(){
-  const q=MQ; MQ=null;
+function mbFresh(){
+  if(SHEET)closeSheet();
   newBuilder();
-  MB.run=q.run==='plain'?'plain':'meso';
-  MB.name=(q.name||'').trim();
-  MB.days=[];
-  for(let i=0;i<q.per;i++)MB.days.push({name:tr('День')+' '+(i+1),slots:[]});
-  if(q.goal&&DIET_KINDS.indexOf(q.goal)>=0)goalAskLater(q.goal);   // offered with a confirmation, not switched (ui/screen-strategy.js)
-  mbKeep();save();
-  closeSheet();
-  go('mesoNew');window.scrollTo(0,0);
+  MB.days=Array.from({length:MB_DAYS},(_,i)=>({name:t('look.addDay')+' '+(i+1),slots:[]}));
+  mbKeep();go('mesoNew');window.scrollTo(0,0);
 }
-
+/* What the plan is eaten for. The answer is offered as a change of goal with a confirmation, never switched here
+   (goalAskLater, ui/screen-strategy.js); the calories themselves are set in Strategy. */
+function mbGoalSheet(){
+  sheet('<h3>'+esc(t('look.goQ'))+'</h3><div class="stack" style="gap:8px;margin-top:12px" role="radiogroup" aria-label="'+esc(t('look.goQ'))+'">'+
+    DIET_KINDS.map(k=>'<button type="button" class="choice" role="radio" aria-checked="'+(ST.profile.goal===k)+'" onclick="mbGoal(\''+k+'\')"><span class="dot"></span><span class="grow"><b>'+esc(DIET_KIND_N[k])+'</b>'+
+      '<span class="tiny dim" style="display:block;margin-top:3px">'+esc(obnT('look.go_'+k))+'</span></span></button>').join('')+'</div>'+
+    '<p class="tiny muted" style="margin:12px 0 0">'+esc(t('look.goS'))+'</p>');
+}
+function mbGoal(k){closeSheet();goalAskLater(k)}
