@@ -31,7 +31,7 @@ function lkImport(){
    them is one tap away. In the first run it is a step (onboard().at 'import'); elsewhere a route of its own, histImport. */
 const LK_PAPER='<span class="lk-paper" aria-hidden="true"><i><u></u><u></u><u></u></i><i>'+[3,4,3,5].map(n=>'<em>'+'<u></u>'.repeat(n)+'</em>').join('')+'</i></span>';
 /* keys read by a name put together (obnT), written out so the strings test sees them used */
-const LK_DYN=['look.a_hevy','look.a_garmin','look.a_mf','look.a_othS'];
+const LK_DYN=['look.a_hevy','look.a_garmin','look.a_mf','look.a_othS','look.go_bulk','look.go_cut','look.go_maintain'];
 const LK_SRC=[['Hevy','a_hevy','hevy'],['Garmin','a_garmin','garmin'],['MacroFactor','a_mf','mf'],['','a_othS','oth']];
 function lkHist(){
   const first=!!onboardStep(), S=ST.sessions.filter(s=>s.imp||s.hevy), n=S.length, last=lastImport('workouts'), maps=ST.importMaps||[];
@@ -111,12 +111,13 @@ function lkWhy(id){const P=progById(id);sheet('<h3>'+esc(t('look.why'))+'</h3>'+
 function lkEditor(){
   if(!MB&&!mbResume())newBuilder();
   mbKeep();
-  const all=[].concat(...MB.days.map(d=>d.slots)), pv=prioOf(MB);
+  const all=[].concat(...MB.days.map(d=>d.slots)), pv=prioOf(MB), own=!MB.tpl&&!MB.src;   // a plan from nothing: its goal was not asked on the way
   return lkPage('fs-q',lkHead('mbLater()','<button type="button" class="fs-back lk-del" aria-label="'+esc(t('look.del'))+'" onclick="mbDiscardSheet()">'+icon('trash',20)+'</button>')+
     '<section class="lk-hero lk-ed">'+lkFig(all)+'<div class="lk-cap"><input type="text" id="mb_name" class="fs-t" aria-label="'+esc(t('look.name'))+'" value="'+esc(MB.name)+'" placeholder="'+esc(t('look.my'))+'" oninput="MB.name=this.value"><small>'+esc(lkSum(MB.days))+'</small>'+(MB.src?'<small>'+esc(t('look.src',{n:tr(MB.src)}))+'</small>':'')+'</div></section>'+
     '<div class="lk-dayl"><span>'+esc(t('look.liDays'))+'</span>'+lkDays(MB.days.length,'mbDays')+'</div>'+
     fixesNote(MB.fixes)+(MB.rb?rebuildNote(MB.rb):'')+
-    (all.length?'<div class="fs-list">'+lkRow('target',t('prio.title'),pv.length?prioNames(pv):t('prio.none'),"go('planPrio',{id:''})")+'</div>':'')+
+    (own||all.length?'<div class="fs-list">'+(all.length?lkRow('target',t('prio.title'),pv.length?prioNames(pv):t('prio.none'),"go('planPrio',{id:''})"):'')+
+      (own?lkRow('food',t('look.goT'),ST.profile.goal?DIET_KIND_N[dietKind(ST.profile.goal)]:t('look.goNo'),'mbGoalSheet()'):'')+'</div>':'')+
     MB.days.map((d,di)=>'<section class="lk-day on"><div class="lk-dh">'+lkFig(d.slots)+'<input type="text" aria-label="'+esc(t('a11y.dayName'))+'" value="'+esc(d.name)+'" oninput="MB.days['+di+'].name=this.value">'+delBtn(t('look.dDay'),t('look.dDayS'),()=>{MB.days.splice(di,1);render()})+'</div>'+
       d.slots.map((s,si)=>lkSlot(s,di,si)).join('')+
       '<button type="button" class="lk-add" onclick="pickExercise(function(id){mbAdd('+di+',id)})">'+icon('plus',20)+esc(t('look.add'))+'</button></section>').join('')+

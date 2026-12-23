@@ -104,6 +104,29 @@ const TILE={bulk:'muscle',cut:'lose',maintain:'recomp'};
     await a.click('.fs-back');await a.waitForTimeout(250);is(await A.top(),'lib');await A.reload();
     is(await a.evaluate(()=>[ST.planDraft.mb.name,ST.planDraft.mb.days.map(d=>d.slots.length)]),['Руки вдома',[1,1,2]])});
 
+  /* What the four questions and the editor gave for these answers before the sheet went (commit 3e5dc4c98, tapped in it):
+     name, plain, kind, weeks, RIR, days with their sets by week, the deload and the reps, and the goal after. */
+  const DAY=(n,x)=>['День '+n,x], BENCH='s_bench_press ',SQ='s_back_squat ',LAT='s_lat_pulldown ',CURL='s_barbell_curl ',W='3,3,3,3,3,3 1 ',R=[3,3,2,2,1,0];
+  for(const [run,name,goal,per,want] of [
+    ['meso','','',3,['Мій план',false,'custom',6,R,[DAY(1,BENCH+W+'5 10'),DAY(2,SQ+W+'5 10'),DAY(3,LAT+W+'8 12')],'bulk']],
+    ['meso','Руки','bulk',4,['Руки',false,'custom',6,R,[DAY(1,BENCH+W+'5 10'),DAY(2,SQ+W+'5 10'),DAY(3,LAT+W+'8 12'),DAY(4,CURL+W+'10 20')],'bulk']],
+    ['plain','Дім','maintain',2,['Дім',true,'custom',1,[2],[DAY(1,BENCH+'3 1 5 10'),DAY(2,SQ+'3 1 5 10')],'maintain']]])
+    await t('«Зібрати з нуля» opens the editor itself, and '+[run,name||'no name',goal||'goal as it is',per+' days'].join(', ')+' still give the plan the four questions gave',async()=>{
+      await a.evaluate(()=>{ST.draft=null;ST.planDraft=null;MB=null;NAV=[{screen:'lib',params:{}}];render()});
+      await A.tap('mbQuick()');is([await A.top(),await a.evaluate(()=>!!document.querySelector('#scrim .sheet'))],['mesoNew',false]);
+      is(await a.evaluate(()=>MB.days.length),3,'three days to start with');
+      if(name)await a.fill('#mb_name',name);if(per!==3)await A.tap('mbDays('+per+')');
+      if(goal){await A.tap('mbGoalSheet()');await A.tap("mbGoal('"+goal+"')");await a.waitForTimeout(300);if(await a.$('#goalcf'))await A.tap('goalDo()');await a.waitForTimeout(300)}
+      await a.evaluate(()=>MB.days.forEach((d,i)=>mbAdd(i,['s_bench_press','s_back_squat','s_lat_pulldown','s_barbell_curl'][i])));
+      await A.tap('mbNext()');if(run==='plain')await A.tap("lkFlip('reg')");await a.click('#rungo');await a.waitForTimeout(300);
+      is(await a.evaluate(()=>{const m=ST.mesos.find(x=>x.active);return[m.name,!!m.plain,m.kind,m.weeks,m.rirs,m.days.map(d=>[d.name,d.slots.map(s=>[s.exId,s.ws.join(),s.dl,s.repLow,s.repHigh].join(' ')).join('|')]),ST.profile.goal]}),want)});
+  await t('a plan half built was written over by one tap on «Зібрати з нуля»',async()=>{
+    await a.evaluate(()=>{MB=null;NAV=[{screen:'lib',params:{}}];openBuilder({name:'Руки',days:[{name:'А',slots:[{exId:'s_barbell_curl',sets:3,repLow:8,repHigh:12}]}],kind:'custom'});MB=null;NAV=[{screen:'lib',params:{}}];render()});
+    await A.tap('mbQuick()');is(await a.evaluate(()=>ST.planDraft.mb.name),'Руки');
+    await A.tap('closeSheet();mbResume()');is(await a.evaluate(()=>[NAV[NAV.length-1].screen,MB.name,MB.days[0].slots.length]),['mesoNew','Руки',1]);
+    await a.click('.fs-back');await a.waitForTimeout(300);await A.tap('mbQuick()');await A.tap('mbFresh()');
+    is(await a.evaluate(()=>[NAV[NAV.length-1].screen,MB.name,MB.days.map(d=>d.slots.length)]),['mesoNew','',[0,0,0]])});
+
   for(const [from,js] of [['Settings and Import','NAV=[{screen:"dataio",params:{}}]'],['the program import','NAV=[{screen:"how",params:{}},{screen:"progImport",params:{}}]']])
     await t('the history opened from '+from+' is a screen, shows no figure that is not a workout, and Back returns there',async()=>{
       await a.evaluate(s=>{(0,eval)(s);render()},js);const was=await a.evaluate(()=>JSON.stringify(NAV.map(n=>n.screen)));

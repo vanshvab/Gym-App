@@ -98,15 +98,12 @@ function app(mem){
   return A;
 }
 
-/* "Build your own" now asks four questions before the editor: how the plan
-   runs, its name, the phase it belongs to, and how many days. These tests
-   are about what happens AFTER that, so they answer it the way a person
-   would and go on. The quick start has its own test below. */
+/* "Build your own" opens the editor itself (Ivan, 23 Dec: «Дублікатів також»). These tests work on the number of
+   days they name; the three it starts with have their own test below. */
 function ownPlan(a,o){
   o=o||{};
   a.tap(o.label||'Свій план');
-  a.js('MQ.run="'+(o.run||'meso')+'";MQ.goal="'+(o.goal||'bulk')+'";MQ.per='+(o.per||1));
-  a.js('mqApply()');
+  a.js('MB.days.splice('+(o.per||1)+');render()');
 }
 
 
@@ -328,26 +325,19 @@ t('from the training tab, with the app set up: both ways again, and a new start 
   is(a.top,'mesoNew');is(a.js('MB.days.map(d=>d.slots.length)'),[0]);
 });
 
-t('building your own asks four questions before the hardest screen in the app',()=>{
-  /* It used to open the full editor straight away: a name, a row of day
-     pills and empty days. Everything was there and nothing was decided. */
+t('building your own opens the editor at once: three empty days, no name, and what the four questions asked is asked once',()=>{
   const a=atWhat();
   a.tap('Свій план');
-  ok(a.top!=='mesoNew','still on the question — the editor has not opened yet');
-  ok(a.has('Мезоцикл')&&a.has('Простий план'),'first: how the plan runs');
-  /* the sheet is not in a.view, so each step is read by what it offers */
-  a.js('mqGo(1)');a.type('mq_name','Руки');is(a.js('MQ.name'),'Руки','then its name');
-  a.js('mqGo(1)');ok(a.has('Масонабір')&&a.has('Сушка'),'then the phase it belongs to');
-  a.js('mqGo(1)');ok(a.has('3 дні')||a.has('3 дн'),'then how many days');
-  a.js('mqApply()');
-  is(a.top,'mesoNew','and only then the editor');
+  is(a.top,'mesoNew','the editor, with no question before it');
+  is([a.js('MB.name'),a.js('MB.run'),a.js('MB.days.map(d=>[d.name,d.slots.length])')],['','meso',[['День 1',0],['День 2',0],['День 3',0]]]);
+  ok(a.has('Ціль харчування'),'the one question the editor had not');
+  a.tap('Ціль харчування');ok(a.has('Масонабір')&&a.has('Сушка')&&a.has('Рекомпозиція'),'three goals');
 });
 
-t('the four answers are what the editor starts from',()=>{
+t('the eating goal of an own plan is offered as a change of goal, not switched by a tap',()=>{
   const a=atWhat();
-  ownPlan(a,{run:'plain',goal:'cut',per:3});
-  is(a.js('MB.run'),'plain','the philosophy was chosen first, not after the days were built');
-  is(a.js('MB.days.length'),3,'three days, as asked');
+  ownPlan(a,{per:3});
+  a.js("mbGoal('cut')");
   /* Ivan, 21 Dec: the diet goal changes only knowingly — the answer is offered
      as a change of goal with a confirmation (ui/screen-strategy.js goalConfirm),
      and the person says yes to it here, with no maintenance break. */
@@ -401,7 +391,7 @@ t('a screen name nothing answers to says so, and offers a way out',()=>{
 
 t('a plan run without a block, trained from the tab: the next week is there, and the finish asks how it went',()=>{
   const a=atWhat();
-  ownPlan(a,{run:'plain'});a.js("mbAdd(0,'s_bench_press')");
+  ownPlan(a);a.js("mbAdd(0,'s_bench_press')");
   a.act('mbNext()').act("lkFlip('reg')").act('runStart()');
   const done=()=>{a.js("ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=60;s.reps=8;s.rir=2;s.done=true})})");
     a.tap('Завершити');is(a.top,'finish');};
@@ -433,7 +423,7 @@ t('a plan run without a block, trained from the tab: the next week is there, and
    has decided to stop is standing. */
 t('the unfinished-workout sheet offers a way out, and it is not the first thing',()=>{
   const a=atWhat();
-  ownPlan(a,{run:'plain'});a.js("mbAdd(0,'s_bench_press')");
+  ownPlan(a);a.js("mbAdd(0,'s_bench_press')");
   a.act('mbNext()').act("lkFlip('reg')").act('runStart()');
   a.tap('D1');
   /* Nothing ticked — exactly the state in the report. */
@@ -461,7 +451,7 @@ t('the unfinished-workout sheet offers a way out, and it is not the first thing'
    reload costs nothing unless the person is actually inside the logger. */
 t('an open workout does not stop the app updating itself',()=>{
   const a=atWhat();
-  ownPlan(a,{run:'plain'});a.js("mbAdd(0,'s_bench_press')");
+  ownPlan(a);a.js("mbAdd(0,'s_bench_press')");
   a.act('mbNext()').act("lkFlip('reg')").act('runStart()');
   a.tap('D1');
   is(a.js('swSafe()'),false,'inside the logger a reload would yank the person out: ');
