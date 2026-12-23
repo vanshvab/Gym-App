@@ -8,6 +8,7 @@ const lkPage=(cls,h)=>'<div class="'+(onboardStep()?'obn ':'')+'fs lk '+cls+'">'
    every changed screen). Elsewhere a block shows what the screen does: files, a week, a day's number. */
 const LK_UP='<svg class="ln" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.25V4M7.25 8.75 12 4l4.75 4.75M4 14.5v2.25A3.25 3.25 0 0 0 7.25 20h9.5A3.25 3.25 0 0 0 20 16.75V14.5"/></svg>';
 const lkPick=js=>'<button type="button" class="k-btn fs-go" onclick="'+js+'">'+LK_UP+'<span>'+esc(t('look.pick'))+'</span></button>';
+const lkImg=n=>'<img src="img/import/'+n+'.webp" alt="" draggable="false">';
 const lkFan=()=>'<div class="lk-fan" aria-hidden="true">'+['phone','table','doc'].map(n=>'<img class="'+n+'" src="img/import/'+n+'.webp" alt="" draggable="false">').join('')+'</div>';
 const lkChips=L=>'<div class="lk-chips">'+L.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>';
 const lkNo=n=>'<span class="fs-wic lk-no" aria-hidden="true">'+n+'</span>';
@@ -37,22 +38,22 @@ function lkImport(){
    them is one tap away. In the first run it is a step (onboard().at 'import'); elsewhere a route of its own, histImport. */
 /* keys read by a name put together (obnT), written out so the strings test sees them used */
 const LK_DYN=['look.hiK1','look.hiK2','look.hiK3','look.hiK4','look.a_hevy','look.a_garmin','look.a_mf','look.a_othS','look.go_bulk','look.go_cut','look.go_maintain'];
-const LK_SRC=[['Hevy','a_hevy','hevy'],['Garmin','a_garmin','garmin'],['MacroFactor','a_mf','mf'],['','a_othS','oth']];
+const LK_SRC=[['Hevy','a_hevy','hevy','phone'],['Garmin','a_garmin','garmin','watch'],['MacroFactor','a_mf','mf','chart'],['','a_othS','oth','table']]   // the last: a picture of the kind of thing the file comes from, never the app's own mark;
 function lkHist(){
   const first=!!onboardStep(), S=ST.sessions.filter(s=>s.imp||s.hevy), n=S.length, last=lastImport('workouts'), maps=ST.importMaps||[];
   const pick=lkPick('importPick()');
   const D=S.map(s=>s.date).sort();
   const hero=n?'<section class="lk-hero lk-low"><div class="lk-cap"><b class="lk-n">'+fmtNum(n)+'</b><small>'+esc(fsUnit('look.hiN',n))+'</small><small>'+esc(fmtShort(D[0])+' – '+fmtShort(D[n-1]))+'</small></div>'+
       (first?'<button type="button" class="k-btn fs-go" onclick="obSet(\'imp\')"><span>'+esc(t('look.hiGo'))+'</span></button>':pick)+'</section>'
-    :'<section class="lk-hero lk-low"><div class="lk-cap"><b class="fs-t">'+esc(t('look.hiH'))+'</b></div><div class="lk-kinds">'+
-      [['barbell','hiK1','gym'],['weight','hiK2','health'],['ruler','hiK3','health'],['food','hiK4','food']].map(x=>'<span><i class="ic-'+x[2]+'">'+icon(x[0],20)+'</i>'+esc(obnT('look.'+x[1]))+'</span>').join('')+'</div>'+pick+'</section>';
+    :'<section class="lk-hero lk-low"><div class="lk-kinds">'+[['dumbbell','hiK1'],['scale','hiK2'],['tape','hiK3'],['food','hiK4']].map(x=>'<span>'+lkImg(x[0])+esc(obnT('look.'+x[1]))+'</span>').join('')+'</div>'+pick+
+      '<small class="lk-safe">'+esc(t('look.hiSafe'))+'</small></section>';
   const rows=(n&&first?lkRow('plus',t('look.hiMore'),t('look.hiMoreS'),'importPick()'):'')+
     (last?lkRow('repeat',t('look.hiRe'),t('look.hiReS'),'obRedoImport()')+lkRow('undo',t('look.hiUn'),t('look.hiUnS'),'obUndoImport()'):'')+
     (importsLive().length?lkRow('folder',t('look.cov'),'','coverageSheet()'):'');
   return lkPage('',lkHead(first?'fsHistBack()':'navBack()')+'<h1 class="fs-h1">'+esc(t('look.hiT'))+'</h1><p class="fs-sub">'+esc(t('look.hiS'))+'</p>'+hero+
-    '<div id="imp_msg" class="fs-gap" role="status">'+(n?'':esc(t('look.hiSafe')))+'</div>'+
+    '<div id="imp_msg" class="fs-gap" role="status"></div>'+
     (rows?'<div class="fs-list">'+rows+'</div>':'')+
-    '<h2 class="fs-h2">'+esc(t('look.hiW'))+'</h2><div class="lk-grid">'+LK_SRC.map(x=>'<button type="button" class="lk-src" onclick="lkSrc(\''+x[2]+'\')"><b>'+esc(x[0]||t('look.a_oth'))+'</b><small>'+esc(obnT('look.'+x[1]))+'</small>'+icon('fwd',16)+'</button>').join('')+'</div>'+
+    '<h2 class="fs-h2">'+esc(t('look.hiW'))+'</h2><div class="fs-list">'+LK_SRC.map(x=>'<button type="button" class="fs-row lk-row lk-src" onclick="lkSrc(\''+x[2]+'\')">'+lkImg(x[3])+'<span class="fs-wt"><b>'+esc(x[0]||t('look.a_oth'))+'</b><small>'+esc(obnT('look.'+x[1]))+'</small></span>'+icon('fwd',18)+'</button>').join('')+'</div>'+
     (maps.length?'<h2 class="fs-h2">'+esc(t('look.known'))+'</h2><div class="fs-list">'+maps.map((m,i)=>'<div class="fs-row lk-row"><span class="fs-wt"><b>'+esc(m.app)+'</b></span><button type="button" class="btn sm ghost" onclick="importForget('+i+')">'+esc(t('look.forget'))+'</button></div>').join('')+'</div>':'')+
     '<input type="file" multiple id="imp_f" hidden aria-label="'+esc(t('look.pick'))+'" onchange="importPicked(this)">');
 }

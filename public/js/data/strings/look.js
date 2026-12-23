@@ -11,7 +11,7 @@ strings('look',{
   unfin: ['Unfinished · {d} · {e}','Незавершений · {d} · {e}'],
   bak:   ['Restore a backup','Відновити резервну копію'], bakS:['A file saved from this app','Файл, збережений із застосунку'],
   hiT:   ['Workout history','Історія тренувань'], hiS:['Records and weights to use from day one.','Рекорди й підказки ваги з першого дня.'],
-  hiH:   ['Your files','Твої файли'], hiK1:['Workouts','Тренування'], hiK2:['Weight','Вага'], hiK3:['Measurements','Заміри'], hiK4:['Food','Їжа'],
+  hiK1:['Workouts','Тренування'], hiK2:['Weight','Вага'], hiK3:['Measurements','Заміри'], hiK4:['Food','Їжа'],
   hiW:   ['Where is the file?','Де взяти файл?'],
   a_hevy:['In Settings, Export Data','У Settings, Export Data'], a_garmin:['Zip archive from garmin.com','Архів zip із garmin.com'], a_mf:['In More, Data Management','У More, Data Management'],
   a_oth: ['Another app','Інший застосунок'], a_othS:['Strava, a watch, a spreadsheet','Strava, годинник, таблиця'],
