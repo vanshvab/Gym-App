@@ -27,8 +27,8 @@ import { inviteRoute, inviteWho, socialWithin, PENDING_OUT_MAX } from './invite.
 import { socialRoute, socialTables, canSeeWorkouts, followRequests, followStateOf, canMessage, chatStateOf, chatRequests } from './social.js';
 import { reactRoute, reactionsFor } from './reactions.js';
 import { competeRoute } from './compete.js';
-import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpGrantRevoke, mcpSweep } from './mcp.js';
-import { linksStatus, linkConnect, linkCallback, linkDisconnect, linkWaiting, linkFile, linkTaken, linkHook, linksSweep } from './links.js';
+import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpServices, mcpGrantRevoke, mcpSweep } from './mcp.js';
+import { linksStatus, linkConnect, linkCallback, linkDisconnect, linkWaiting, linkFile, linkTaken, linkHook, linksSweep, linksHeld } from './links.js';
 import { garminStatus, garminConnect, garminCallback, garminDisconnect, garminWaitlist, garminData, garminWebhook, garminPersonalKey, garminPersonalPull, garminCron, garminCapture, garminWorkouts, gmStateFromCookie } from './garmin.js';
 import { sha256Hex as sha256, randomHex, sixDigits, sameHex, uid } from './lib/crypto.js';
 import { json, fail } from './lib/http.js';
@@ -1405,6 +1405,10 @@ const INVITE_DEP = { areFriends, followState: followStateOf, chatState: chatStat
 /* Every /api route, in one table (worker/router.js applies auth, the rate
    limit and the body read in that order, the same for all). The sign-in
    routes are public by nature; everything else that is public says why. */
+/* The other services an account holds connected, one list for the plan's limit: apps that read it (worker/mcp.js) and
+   the bike computers and watches (worker/links.js). Garmin never counts (worker/billing.js). */
+const servicesHeld = async (env, id) => [...await mcpServices(env, id), ...await linksHeld(env, id)];
+const servicesFull = env => async id => integrationsFull(env, id, (await servicesHeld(env, id)).length);
 const ROUTES = checkRoutes([
   /* --- public --- */
   { method: 'POST', path: 'auth/request', auth: 'public', rate: 'auth', handler: async ({ env, url, body }) => {
@@ -1533,9 +1537,9 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: /^integrations\/garmin\/webhooks\/([A-Za-z0-9_-]{16,128})\/([A-Za-z_]{2,40})$/, auth: 'public', rate: 'garmin', handler: async ({ env, later, body, m }) => garminWebhook(env, m[1], body, later) },
   { method: ['POST', 'DELETE'], path: 'integrations/garmin/personal/key', auth: 'user', handler: async ({ env, method, body, me }) => garminPersonalKey(env, me, method, body) },
   /* --- Wahoo, Polar, Hammerhead (worker/links.js, docs/links.md) --- */
-  { method: 'GET', path: 'links/status', auth: 'user', handler: async ({ env, me }) => linksStatus(env, me) },
-  { method: 'POST', path: /^links\/(wahoo|polar|hammerhead)\/connect$/, auth: 'user', handler: async ({ env, url, me, m }) => linkConnect(env, url, me, m[1]) },
-  { method: 'GET', path: /^links\/(wahoo|polar|hammerhead)\/callback$/, auth: 'public', handler: async ({ req, env, url, m }) => linkCallback(env, url, m[1], req.headers.get('cookie')) },
+  { method: 'GET', path: 'links/status', auth: 'user', handler: async ({ env, me }) => linksStatus(env, me, await servicesHeld(env, me.id)) },
+  { method: 'POST', path: /^links\/(wahoo|polar|hammerhead)\/connect$/, auth: 'user', handler: async ({ env, url, me, m }) => linkConnect(env, url, me, m[1], servicesFull(env)) },
+  { method: 'GET', path: /^links\/(wahoo|polar|hammerhead)\/callback$/, auth: 'public', handler: async ({ req, env, url, m }) => linkCallback(env, url, m[1], req.headers.get('cookie'), servicesFull(env)) },
   { method: 'POST', path: /^links\/(wahoo|polar|hammerhead)\/disconnect$/, auth: 'user', handler: async ({ env, me, m }) => linkDisconnect(env, me, m[1]) },
   { method: 'GET', path: /^links\/(wahoo|polar|hammerhead)\/waiting$/, auth: 'user', handler: async ({ env, me, m }) => linkWaiting(env, me, m[1]) },
   { method: 'GET', path: /^links\/(wahoo|polar|hammerhead)\/file\/([A-Za-z0-9._-]{1,100})$/, auth: 'user', handler: async ({ env, me, m }) => linkFile(env, me, m[1], m[2]) },
@@ -1546,8 +1550,8 @@ const ROUTES = checkRoutes([
   /* Connecting one's own Claude account stays 18+: claude.ai itself is (worker/age.js). */
   { method: 'POST', path: 'claude/decide', auth: 'user', handler: async ({ env, body, me }) => {
     if (body && body.allow === true && /^(minor|under)$/.test((await accountAge(env, me.id, stateProfile)).cls)) return json({ error: 'claude.age' }, 403);
-    return mcpDecide(env, me, body, n => integrationsFull(env, me.id, n)); } },
-  { method: 'GET', path: 'claude/grants', auth: 'user', handler: async ({ env, me }) => mcpGrants(env, me) },
+    return mcpDecide(env, me, body, () => servicesFull(env)(me.id)); } },
+  { method: 'GET', path: 'claude/grants', auth: 'user', handler: async ({ env, me }) => mcpGrants(env, me, await servicesHeld(env, me.id)) },
   { method: 'POST', path: 'claude/revoke', auth: 'user', handler: async ({ env, body, me }) => mcpGrantRevoke(env, me, body) },
   { method: 'POST', path: 'integrations/garmin/personal/pull', auth: 'user', handler: async ({ env, body, me }) => garminPersonalPull(env, me, body) },
   /* Reporting and blocking (worker/safety.js). */

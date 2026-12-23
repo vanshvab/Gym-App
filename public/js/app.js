@@ -75,6 +75,7 @@ function viewFor(cur,ob){
     if(cur.screen==='planPrio')return viewPlanPrio(cur.params);   // priority muscles of a plan (ui/plan-prio-screen.js)
     if(cur.screen==='body')return viewBody();
     if(cur.screen==='garmin')return viewGarmin();
+    if(cur.screen==='link')return viewLink(cur.params);
     if(cur.screen==='claude')return viewClaude(cur.params);
     if(cur.screen==='proorder')return viewProOrder();
     if(cur.screen==='pro')return viewPro();                    // OVERHUMAN Pro and the person's plan (ui/screen-pro.js)

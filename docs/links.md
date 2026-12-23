@@ -1,6 +1,7 @@
 # Wahoo, Polar and Hammerhead: the server part
 
-`worker/links.js`, tests in `test/worker-links.test.js`. Off until the keys are set; no screen uses it yet.
+`worker/links.js`, tests in `test/worker-links.test.js`. Off until the keys are set; the rows appear in Connections only for a service whose keys are set
+(`public/js/data/links.js`, `public/js/ui/screen-links.js`, tests in `test/links-screen.test.js`).
 
 ## How a workout gets from a device to the app
 
@@ -8,7 +9,9 @@
 2. The service sends us a notice that a workout is there. We keep its id, nothing else.
 3. The phone asks for waiting ids, fetches each .FIT through us, reads it with `domain/fit.js` like a file picked by
    hand, and says it has it. The file is never stored on the server.
-4. At most every 6 hours the service is also asked for its latest list, so a lost notice loses no workout.
+4. A workout that might be a double of one already there is not added: the service's screen asks, through the
+   importer's own preview.
+5. At most every 6 hours the service is also asked for its latest list, so a lost notice loses no workout.
 
 | Route (`/api/links/…`) | What |
 |---|---|
@@ -46,9 +49,9 @@ Then the owner enters the secrets, each with `npx wrangler secret put NAME`:
 | Notice is proven by | our token inside the body | HMAC-SHA256, hex | HMAC-SHA256; hex or base64 is not stated, both are read |
 | A failed notice | repeated | whether it is repeated is not stated; 7 days of failures switch the webhook off, and it is then turned on by hand | not repeated, so the list matters |
 
+The three count in the free plan's limit of connected services (`worker/billing.js`, integrations); Garmin does not.
+
 ## Not done yet
 
-- The rows in the app where a person connects a service (shown to Ivan first).
-- Reading the waiting files on the phone.
 - Sending a planned workout to Wahoo and Hammerhead.
 - A check against each real service: everything so far ran against a stand-in built from the documentation.

@@ -181,6 +181,7 @@ import      public/js/domain/program-text.js
 import      public/js/domain/program-format.js
 import      public/js/domain/ocr-columns.js
 import      public/js/data/garmin*.js
+import      public/js/data/links.js
 import      public/js/data/hevy.js
 import      public/js/data/import*.js
 import      public/js/data/program-import.js
@@ -189,6 +190,7 @@ import      public/js/data/ex-match.js
 import      public/js/data/new-exercise.js
 import      public/js/data/zip.js
 import      public/js/ui/screen-garmin.js
+import      public/js/ui/screen-links.js
 import      public/js/ui/screen-import.js
 import      public/js/ui/import-rides.js
 import      public/js/domain/act-merge.js
