@@ -6,23 +6,23 @@ a real watch. The code side is in `docs/GARMIN.md`. Requirements were checked ag
 
 ---
 
-## 0. Before applying: the blocker
+## 0. Before applying (checked again 22 December 2026)
 
-**Starter is for businesses, not private people.** The request form says it is "intended for businesses,
-organizations and other commercial entities". It must be filed by the organization that owns the app, under its
-legal company name, by someone with legal authority to represent it. Garmin's FAQ adds that the program is
-"only for business use".
-— https://www.garmin.com/en-US/forms/StarterGarminConnectDeveloperAccess/ · https://developer.garmin.com/gc-developer-program/program-faq/
-
-The privacy page now names the operator as "a private person in Norway". So, first:
-
-1. Register an organization. In Norway the simplest is an *enkeltpersonforetak* (ENK) in Brønnøysundregistrene
-   (altinn.no → "Registrere enkeltpersonforetak"). It gives an organisation number and a legal name.
-2. Change "Who is responsible" in `public/privacy.html` (both languages) to that legal name, its organisation
-   number and its address. Garmin checks the privacy policy URL; the form calls it "a legal requirement".
-3. Use a contact email on the app's own domain (for example `ivan@overhuman.app`). Developers report that Garmin
-   turns down free-mail and generic inboxes (`gmail.com`, `info@`, `support@`). This is a developer report, not
-   one of Garmin's own pages: https://github.com/the-momentum/open-wearables/blob/main/docs/providers/garmin-api-integration.mdx
+- **Starter is for businesses.** The form says it is "intended for businesses, organizations and other commercial
+  entities". The operator is now a registered sole proprietorship (*enkeltpersonforetak*), named with its number on the
+  privacy page, so nothing holds the application back. Garmin does not say anything about the legal form.
+  — https://www.garmin.com/en-US/forms/StarterGarminConnectDeveloperAccess/
+- **Use a contact address on the app's own domain.** Developers report that free-mail and generic inboxes are turned
+  down. This is their report, not one of Garmin's pages:
+  https://github.com/the-momentum/open-wearables/blob/main/docs/providers/garmin-api-integration.mdx
+- **The programme changed in autumn 2026.** Three tiers: Personal, Starter, Enterprise. Starter: "Push only", history
+  "Not included", "User Capacity Limited" (the number is not on Garmin's pages; press says 1,000).
+  — https://developer.garmin.com/gc-developer-program/overview/
+- **Read the agreement shown in the portal before accepting it, and save a copy.** The public text of 14 October 2026 has
+  clauses that the version read on 10 December did not: Garmin may charge fees (§10.1), and §15.11 forbids to "create or
+  maintain any AI model, AI system or AI generated knowledge base" with its data without written permission. The public
+  PDFs name a Garmin company in China; the portal may show another version. If a fee is asked, stop and decide first.
+- **One question to send with the application** (section 2.6).
 
 ---
 
@@ -53,9 +53,9 @@ here is answered from the texts in section 2.
 
 ### 2.1 What the app is (short)
 
-> OVERHUMAN is a training app for natural, drug-free muscle building. It plans strength training by
-> evidence-based volume (sets per muscle between minimum and maximum recoverable volume), logs workouts and food,
-> and shows how recovery is going. It is a progressive web app at overhuman.app, used in English and Ukrainian.
+> OVERHUMAN is a training app for people who lift, ride, run and swim. It plans strength training by evidence-based
+> volume (sets per muscle between minimum and maximum recoverable volume), logs workouts and food, counts endurance
+> training in the same training load, and shows how recovery is going. It is a progressive web app at overhuman.app, used in English and Ukrainian.
 
 ### 2.2 Why Garmin data (long)
 
@@ -99,7 +99,16 @@ here is answered from the texts in section 2.
 
 > Garmin-sourced data is attributed as "Garmin [device model]" (or "Garmin" when the model is not known)
 > directly beneath the title of each card and list that shows it, following the Garmin API Brand Guidelines.
-> Garmin data is not exported or shared outside the app.
+> When a person downloads their own workouts as a table, or a backup of their own account, each workout from a Garmin device
+> keeps that attribution in its row of the table. The app itself passes Garmin data to nobody.
+
+### 2.6 A question to send with the application
+
+> Our app has an optional AI feature that is off until the person allows it. We currently keep all Garmin data out of it.
+> Please tell us whether §15.11(c) also covers showing one person's own readings to a language model, with that person's
+> explicit consent, only to answer that person, with no training and no storage by the model provider. Until you confirm
+> in writing, nothing changes. We would also like to know whether a coach the athlete has chosen may see the athlete's
+> Garmin workouts inside our app, with the athlete's explicit and revocable consent.
 
 ---
 
@@ -141,7 +150,7 @@ included") and makes no backfill call.
 | Garmin requires | Source | In the app |
 |---|---|---|
 | "Garmin [device model]" beneath or next to the title of a primary display, never in a tooltip or footnote; "Garmin" when the model is unknown | API Brand Guidelines (PDF, V 6.30.2025) | `garminSrc()`; top line of the Recovery card (`recAttr`); activity rows and detail; Garmin screen |
-| Attribution on exports and on anything shared | same | Garmin data is not exported or shared; the Claude connector leaves it out |
+| Attribution on exports and on anything shared | same | The person's own table of workouts names "Garmin [device model]" in each row (`extOrigin`, `domain/export-tables.js`); nothing is shared by the app; the Claude connector leaves Garmin data out |
 | Don't alter or animate the Garmin logo; full app name "Garmin Connect™", not abbreviated | same | Text only, no logo; "Garmin Connect" in full |
 | No passing End User Data to a third party's product without Garmin's written approval (§5.2(o)) | Developer Program Agreement | `worker/mcp.js` `get_recovery` drops Starter readings and activities |
 | No selling of End User Personal Data (§15.5); use limited to display in the app (§4.1(b)) | same | Privacy page; nothing sold, no ads |
@@ -159,7 +168,7 @@ Links:
 - OAuth2 PKCE specification: https://developerportal.garmin.com/sites/default/files/OAuth2PKCE_1.pdf
 - Garmin's privacy policy, linked from ours: https://www.garmin.com/privacy/connect/
 
-Not legal advice. These are the published terms as read on 10 December 2026. The agreement Garmin sends with the
+Not legal advice. These are the published terms as read on 10 December 2026; section 0 says what a newer text of October 2026 adds. The agreement Garmin sends with the
 approval is the one that binds, so read it once before accepting.
 
 ---
@@ -167,7 +176,7 @@ approval is the one that binds, so read it once before accepting.
 ## 5. Ivan's checklist
 
 **A. Before applying**
-- [ ] Organization registered (section 0) and the privacy page's "Who is responsible" changed to it.
+- [x] Organization registered (section 0) and named on the privacy page.
 - [ ] An email address on overhuman.app.
 - [ ] Form filed with the texts from section 2.
 

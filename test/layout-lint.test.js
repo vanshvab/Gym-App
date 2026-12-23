@@ -77,7 +77,7 @@ const LINT_CLOCK='2026-12-05T14:00:00+01:00';
    fit in a switch scrolls sideways. The exception is this component only; a switch drawn any other way is 'seg'. */
 /* .fs-cards, .fs-quiet: the first run's programs and its three quiet ways out (Ivan, 22 Dec: what runs into
    the edge is better made a slider). */
-const HSCROLL='.gy-car,.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow,.recslides,.k-segstrip,.exchips,.rc-pick,.fs-cards,.fs-quiet';
+const HSCROLL='.gy-car,.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow,.recslides,.k-segstrip,.exchips,.rc-pick,.fs-cards,.fs-quiet,.frstrip';
 /* The layers a screen lives in: nothing inside them may be wider than they are. */
 const LAYERS='#view,main,.scrim,.sheet,.sfscroll,.srch,.srchbody,.chatv,.thread';
 const XCHECKS=['h-scroll','off-x','x-scroll','x-axis','x-wide'];
@@ -385,6 +385,7 @@ const CREW_SHEETS=[
   {id:'sheet:post reasons', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}];render();"+POST_SAF+"safReasons()"},
   {id:'sheet:post thanks', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}];render();"+POST_SAF+"safPostThanks('selfharm')"},
   {id:'sheet:friend menu', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}];render();safMore({handle:'oleksandra.bondarenko_lift',name:'Oleksandra',kind:'user',friend:true})"},
+  {id:'sheet:friend card menu', go:CREW_SIGN+MOREFR_DATA+"NAV=[];TAB='me';render();frMore('oleksandra.bondarenko_lift')"},
   {id:'sheet:followed menu', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}];render();safMore({handle:'oleksandra.bondarenko_lift',name:'Oleksandra',kind:'user',follow:true})"},
   {id:'sheet:plan share', go:CREW_SIGN+"NAV=[];render();cpShareSheet()"},
   {id:'sheet:vis first', go:CREW_SIGN.replace("ST.settings.feedVis={v:'all',at:1};","ST.settings.feedVis=null;")+"NAV=[];render();VISPICK='all';visSheet(true)"},

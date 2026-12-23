@@ -265,6 +265,9 @@ function render(){
   const pushed=now!=null&&now!==was&&NAV.length>NAVDEPTH;
   const popped=NAV.length<NAVDEPTH;   // a level closed: the one under it comes back at its scroll (ui/nav.js)
   NAVDEPTH=NAV.length;
+  /* The first run is one question at a time: no tabs to wander off into. Before kitFit, which gives the page its height
+     down to the tab bar: asked after it, the first run's button stood a tab bar's height too high until the next redraw. */
+  $('#tabbar').style.display=gate||ob||inv||(typeof ageBlocked==='function'&&ageBlocked())?'none':'';
   /* Only when the redraw actually moved the page: scrolling to where the page
      already is stops a flick dead on an iPhone (a sync redraw mid-scroll). */
   /* The screen's height first: a page drawn anew has lost the min-height
@@ -287,8 +290,6 @@ function render(){
   try{bpCamSync(now)}catch(e){}       // the camera runs only on its own screen
   camGuard();                         // and any camera whose element is gone is off (ui/camera.js)
   try{kitFit()}catch(e){}
-  /* The first run is one question at a time: no tabs to wander off into. */
-  $('#tabbar').style.display=gate||ob||inv||(typeof ageBlocked==='function'&&ageBlocked())?'none':'';
   renderTabs();
   try{signDot()}catch(e){}           // the red dot on More while signed out (ui/pulse-ui.js)
   /* The running workout follows the lifter to every screen but its own. */

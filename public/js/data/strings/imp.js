@@ -145,6 +145,7 @@ strings('imp',{
   startHint:    ['Starting weight from the imported program', 'Стартова вага з перенесеної програми'],
   hevyLeft:     ['Not everything came across: Hevy has more routines than one import can read.',
                  'Перенесено не все: у Hevy більше програм, ніж може прочитати один імпорт.'],
+  ownSummary:   ['This is the summary of your workouts. To bring them back, choose the sets file.','Це підсумок тренувань. Щоб повернути їх сюди, обери файл із підходами.'],
   noWeightCol:  ['The file names a weight column, "{col}", that is not in it. Nothing was imported, so no set is stored as 0 kg.',
                  'Файл називає стовпець ваги «{col}», якого в ньому немає. Нічого не імпортовано, тож жоден сет не записано як 0 кг.'],
   wkUpdated:    {en:{one:'{n} workout in the file differs from the copy here, so it was updated from the file. Undo puts it back as it was.',other:'{n} workouts in the file differ from the copies here, so they were updated from the file. Undo puts them back as they were.'},
