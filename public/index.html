@@ -2164,12 +2164,8 @@ button.meava{padding:0;border:0;cursor:pointer}
   --cy-mark:var(--cy-period);--cy-ink:var(--cy-period-ink)}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--cy-period:var(--acc-health,#9D3D8E);--cy-period-ink:#FFFFFF;--cy-fertile:#2A5FB8;--cy-phase:#6E6E7A}}
 :root[data-theme="light"]{--cy-period:var(--acc-health,#9D3D8E);--cy-period-ink:#FFFFFF;--cy-fertile:#2A5FB8;--cy-phase:#6E6E7A}
-.cyhrow .k-label{font-weight:600}
-.cyhrow .k-sub,.cywrap .k-sub,.cywrap .k-label{white-space:normal;overflow:visible;text-overflow:clip}
-.cyin .k-main{animation:cy-fade .6s ease-out both}
-@keyframes cy-fade{from{opacity:0}}
-@media (prefers-reduced-motion:reduce){.cyin .k-main{animation:none}}
-/* the day badge in the Health / Strategy row and the More tile: the day over a short phase line, a square tick for today */
+.cywrap .k-sub,.cywrap .k-label{white-space:normal;overflow:visible;text-overflow:clip}
+/* the day badge on Strategy's tile: the day over a short phase line, a square tick for today */
 .cyb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .cyb>b.num{display:block;margin:0;font-size:var(--fs-md);font-weight:700;line-height:1}
 .cybl{position:relative;display:block;width:24px;height:8px}
@@ -2305,8 +2301,6 @@ html[data-pal="classic"][data-theme="light"]{--cy-p:color-mix(in srgb,var(--fg) 
 .sttc b{display:block;font-family:var(--font-brand);font-size:var(--fs-lg);font-weight:700;line-height:1.1;white-space:nowrap}
 .sttc small{font-family:var(--font-ui);font-size:var(--fs-xs);font-weight:500;color:var(--fg-3)}
 .sttc span{display:block;margin-top:3px;font-size:var(--fs-xs);color:var(--fg-3)}
-.mechart{margin-top:18px;padding:18px 16px 14px}
-.mech{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
 /* Progress by exercise: the summary is four equal cells, the toggle sits under the rows */
 #progex .pexsum{margin-top:var(--sp-3)}
 #progex .pxphead{margin-top:var(--sp-3)}
@@ -2443,12 +2437,6 @@ html[data-pal="classic"][data-theme="light"]{--cy-p:color-mix(in srgb,var(--fg) 
 .pxpsp .stepb.up{stroke:var(--ok)} .pxpsp .stepb.down{stroke:var(--warn)}
 .pxpends{grid-column:1/-1;justify-self:end;text-align:right;font-variant-numeric:tabular-nums}
 .pxpnote{margin:var(--sp-2) 0 0}
-.mech b{display:block;font-family:var(--font-brand);font-size:var(--fs-xl);font-weight:700;line-height:1.1}
-.mech span{display:block;font-size:var(--fs-xs);color:var(--fg-3);margin-top:4px}
-.mech .btn svg{vertical-align:-2px;margin-right:2px}
-.mebody{min-height:150px}
-.mech-seg{margin-top:12px;width:100%}
-.mech-seg button{flex:1}
 .mebanner{display:flex;align-items:center;gap:12px;width:100%;margin-top:16px;padding:14px 16px;border-radius:var(--r);background:var(--tile);text-align:left}
 .mebanner b{display:block;font-size:var(--fs-md);font-weight:600}
 .mebanner .grow>span{display:block;font-size:var(--fs-sm);color:var(--fg-3);margin-top:2px}
@@ -5616,11 +5604,9 @@ button.k-tl:active{background:var(--tile-2)}
 :root:not([data-pal="classic"]) .sportin:not([data-sport="other"]) :is(.k-tvalue,.smoclock,.actgrid>:first-child b){color:var(--sport)}
 :root:not([data-pal="classic"]) .actic[data-sport]:not([data-sport="other"]){background:var(--sport-soft)}
 :root:not([data-pal="classic"]) .k-ic[data-sport]:not([data-sport="other"]){background:var(--sport-soft);color:var(--sport)}
-/* The three disciplines' icons on the triathlon card, and the gym's twelve weeks (Time, Volume, Sets) in Statistics in
-   the gym's violet (Ivan's yes to the picture, 22 Dec). The same chart with weight in it is not the gym's alone: no hue. */
+/* The three disciplines' icons on the triathlon card (Ivan's yes to the picture, 22 Dec). */
 .triic{display:grid;place-items:center;width:36px;height:36px;margin-bottom:var(--sp-2);border-radius:var(--r-sm);background:var(--ctl);color:var(--fg)}
 :root:not([data-pal="classic"]) .triic{background:var(--sport-soft);color:var(--sport)}
-:root:not([data-pal="classic"]) .mechart[data-nw="1"]{--hi:var(--mode-gym)}
 /* A picture tile in two themes, one rule for every set (sports here, cardio and equipment in .exthumb). Dark keeps the
    picture with its own dark ground; light shows a cut-out in its dark graphite on a light grey tile (Ivan, 22 Dec: «перше
    для світлого фона… а то, що зараз для чорного фону»). Both <img> stand in the tile, .pic-dk and .pic-lt; the theme shows

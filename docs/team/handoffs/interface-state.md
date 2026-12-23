@@ -409,3 +409,16 @@ say the bar is on every screen (`docs/redesign/decisions.md`, Q5). It was never 
   - the privacy page: how long payment rows are kept;
   - `PRO_YEARLY`, the seller's address and phone (`SELLER_ADDRESS`, `SELLER_PHONE`).
 - Open: `/terms.html` needs the withdrawal form. Norwegian texts are not built. Not tried with the real Stripe or on a real iPhone.
+
+## Four repeats gone (23 Dec)
+
+Ivan, 23 Dec: «нічого зайвого бути не має. Дублікатів також», the cycle «Лише в слайдері», «Все інше публікуй».
+
+- Analytics › Gym: the «12 weeks» card (`meChart`) is gone; Trend has its figures. All activities is the log alone: Recovery is on
+  Health, This week and Triathlon on Analytics › Overall.
+- `strategy` stays a route on the stack but draws Food's Strategy mode with Back (`TAB_PAGES`, ui/tabs.js); it writes no view choice.
+- Health's one way to the cycle is the tile in Today; `cycleRow()` / `cycleCard()` are gone. The tile is not in `CARD_TILES`, so
+  «Edit screen» cannot hide it. The date range of the next period does not fit its line (118 px): it is on the Cycle screen.
+- Tests: `test/dup-*.test.js`. Block fixtures of `cycleCard` and `meChart` went with the blocks.
+- Waiting for Ivan, only on the old branch `pr/no-duplicates-1223`: the measuring day (d43034d95), Sport with no plan (fda87ba6e),
+  the Body links (3b0737b06).
