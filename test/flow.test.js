@@ -71,6 +71,21 @@ function app(mem){
       if(A.view.indexOf('Не вдалось показати екран')>=0)throw new Error('after "'+label+'" the screen could not be drawn: '+A.view.slice(-120));
       return A;
     },
+    /* Tap the one button whose text holds these words: a card that opens with its figure, "4 days a week". */
+    card(words){
+      const hit=buttons().filter(b=>b.label.indexOf(words)>=0);
+      if(hit.length!==1)throw new Error(hit.length+' cards hold "'+words+'" on '+A.top+': '+buttons().map(b=>b.label.slice(0,40)).join(' | '));
+      js(hit[0].on);return A;
+    },
+    /* Tap the one button of the screen that does this: an icon, or one of two buttons with the same word on a page
+       that keeps the last sheet's markup in this stand-in for the DOM. */
+    act(on){
+      const hit=[...els.view.innerHTML.matchAll(/<button\b([^>]*)>/g)].map(m=>(/\bonclick="([^"]*)"/.exec(m[1])||[])[1]||'').filter(o=>o===on);
+      if(hit.length!==1)throw new Error(hit.length+' buttons do "'+on+'" on '+A.top);
+      js(hit[0]);return A;
+    },
+    /* The ways to train that are on: the first run's own cards, for every plan since 23 Dec. */
+    ways:()=>buttons().filter(b=>b.checked&&b.on.indexOf('lkFlip(')===0).map(b=>b.on.slice(8,-2)),
     /* Type into the field with this id: its oninput, then its onchange. */
     type(id,value){
       const m=new RegExp('<(?:input|textarea)\\b[^>]*\\bid="'+id+'"[^>]*>').exec(screen());
@@ -135,7 +150,7 @@ t('"I have a program" is the import itself, and a plan of my own, the history an
   const cards=a.buttons().map(b=>b.label), n=re=>cards.filter(l=>re.test(l)).length;
   is([n(/^Свій план/),n(/^Історія тренувань/),n(/^Відновити резервну копію/),n(/^Тренування, вага/),n(/^Обрати файли/)],[1,1,1,0,1],cards.join(' | '));
   ok(a.view.indexOf('Що тренуємо?')<0&&!a.has('Готова програма'),'the screen between is gone');
-  a.tap('Історія тренувань');is([a.top,at(a)],[null,'import']);ok(a.has('Так, маю файли'),'the history is asked about');
+  a.tap('Історія тренувань');is([a.top,at(a)],[null,'import']);ok(a.has('Hevy')&&a.has('Garmin')&&a.has('Обрати файли'),'the files are chosen on it, one screen');
   a.js('fsHistBack()');is([a.top,at(a)],['progImport','welcome'],'back to where it was opened');
   a.js('navBack()');ok(a.has('Пусте тренування'),'and back to the first screen');
 });
@@ -143,22 +158,22 @@ t('"I have a program" is the import itself, and a plan of my own, the history an
 t('first run, ready program, mesocycle: the advice is chosen already and explained next to the plan',()=>{
   const a=atLib();
   ok(a.view.indexOf('Новий мезоцикл')<0,'the library has one face');
-  a.tap('Верх / низ');is(a.top,'prog');
-  ok(!a.has('Задати тижні й RIR самому'),'weeks and RIR are no longer a button on the program');
+  a.card('Верх / низ');is(a.top,'prog');
+  ok(!a.has('Свої тижні й RIR'),'weeks and RIR are no longer a button on the program');
   a.tap('Обрати цю програму');
   is([a.top,at(a)],['run','welcome'],'how it is run is a step of its own');
-  ok(a.view.indexOf('Як вести цей план?')>=0);
+  ok(a.view.indexOf('Як тренуємось?')>=0);
   /* the plan is on the screen */
-  is(a.js('document.querySelector("#view").innerHTML.match(/id="run_name" value="([^"]*)"/)[1]'),'Верх / низ');
-  ok(a.view.indexOf('4 дні · вправ:')>=0&&a.view.indexOf('D4')>=0,'its days are listed');
+  is(a.js('document.querySelector("#view").innerHTML.match(/id="run_name"[^>]* value="([^"]*)"/)[1]'),'Верх / низ');
+  ok(a.view.indexOf('4 дні · ')>=0,'its days, exercises and sets are counted');
   /* the default, and why */
-  is(a.checked().length,1);ok(a.checked()[0].indexOf('Мезоцикл Радимо')===0,'the mesocycle is chosen when the screen opens: '+a.checked());
-  ok(a.view.indexOf('Що таке мезоцикл і навіщо розвантаження')>=0,'the explanation is here');
-  ok(a.view.indexOf('Renaissance Periodization')>=0&&a.view.indexOf('Чому радимо його.')>=0,'and the reason for the advice');
-  ok(a.has('Просто тренуватись'),'the other choice is in plain sight');
-  ok(a.has('Пізніше — покажи застосунок'),'and so is the way past');
+  is(a.ways(),['meso'],'the mesocycle is chosen when the screen opens');
+  const why=a.js("runWhat(true)");
+  ok(why.indexOf('Тиждень розвантаження')>=0&&why.indexOf('Renaissance Periodization')>=0&&why.indexOf('Чому радимо його.')>=0,'the explanation and the reason are behind its (i)');
+  ok(a.view.indexOf('Звичайне тренування')>=0,'the other choice is in plain sight');
+  ok(a.has('Роздивитись застосунок'),'and so is the way past');
   const weeks=a.js('rampForecast(RUN.days).weeks');
-  a.tap('Почати мезоцикл');
+  a.act('runStart()');
   const m=usable(a,'library/meso');
   is([m.plain,m.kind,m.tpl,m.weeks,m.rirs],[undefined,'library','ul4',weeks,a.js('rirSchedule('+weeks+',3,0)')]);
   /* The week strip is shown, not tapped (weeks only go forward), so it is read off the markup. */
@@ -169,17 +184,16 @@ t('first run, ready program, mesocycle: the advice is chosen already and explain
 
 t('first run, a focus program, simply: the other choice says what it keeps and what it gives up',()=>{
   const a=atLib();
-  a.tap('Руки').tap('Обрати цю програму');
+  a.card('Руки').tap('Обрати цю програму');
   is(a.top,'run');
-  a.tap('Просто тренуватись');
-  ok(a.checked()[0].indexOf('Просто тренуватись')===0&&a.checked().length===1,'chosen');
-  ok(a.view.indexOf('Що означає «просто тренуватись»')>=0);
+  a.act("lkFlip('reg')");
+  is(a.ways(),['reg'],'chosen');
+  const says=a.js('runWhat(false)').replace(/<[^>]*>/g,'');
   ['Що лишається.','Чого немає.','Тижня розвантаження в розкладі немає','сети на наступний тиждень додаються або ні','наступне її тренування буде легким']
-    .forEach(s=>ok(a.view.indexOf(s)>=0,'says: '+s));
-  ok(a.view.indexOf('Що таке мезоцикл і навіщо')<0,'one explanation at a time');
-  ok(!a.has('Задати тижні й RIR самому'),'no block, no weeks to set');
-  a.tap('Мезоцикл');ok(a.view.indexOf('Що таке мезоцикл')>=0,'and back again, nothing is hidden');
-  a.tap('Просто тренуватись').tap('Почати без блоку');
+    .forEach(s=>ok(says.indexOf(s)>=0,'its (i) says: '+s));
+  ok(!a.has('Свої тижні й RIR'),'no block, no weeks to set');
+  a.act("lkFlip('meso')");is(a.ways(),['meso']);ok(a.has('Свої тижні й RIR'),'and back again');
+  a.act("lkFlip('reg')").act('runStart()');
   const m=usable(a,'focus/plain');
   is([m.plain,m.tpl,m.focus,m.weeks,m.rirs,m.name],[true,'uls','arms',1,[2],'Фокус · Руки']);
   ok(!a.has('DL'),'no deload on the strip');
@@ -188,32 +202,32 @@ t('first run, a focus program, simply: the other choice says what it keeps and w
   /* where the plan is looked at, the way to the other choice is kept open */
   a.tap('План і обʼєм');ok(a.view.indexOf('Без блоку')>=0);
   a.tap('Почати на цьому плані мезоцикл');
-  is(a.top,'run');ok(a.checked()[0].indexOf('Мезоцикл')===0);
+  is(a.top,'run');is(a.ways(),['meso']);
 });
 
 t('first run, own plan from nothing, mesocycle with weeks and RIR set by hand',()=>{
   const a=atWhat();
   ownPlan(a);is([a.top,at(a)],['mesoNew','welcome']);
   ok(a.view.indexOf('Тижнів росту')<0&&a.view.indexOf('RIR на старті')<0,'the builder asks what, not how');
-  a.tap('Далі: як вести план');
+  a.act('mbNext()');
   is(a.top,'mesoNew','an empty plan does not go on');is(a.toasts.slice(-1),['Додай хоча б одну вправу']);
   a.type('mb_name','CUT MESO2');
   a.js("mbAdd(0,'s_bench_press');mbAdd(0,'s_barbell_row');MB.days.push({name:'День 2',slots:[]});mbAdd(1,'s_back_squat')");
-  a.tap('Далі: як вести план');
+  a.act('mbNext()');
   is([a.top,at(a)],['run','welcome']);
-  ok(a.view.indexOf('2 дні · вправ: 3')>=0,'the plan just built is what the question is about');
+  ok(a.view.indexOf('2 дні · 3 вправи')>=0,'the plan just built is what the question is about');
   /* back loses nothing */
-  a.tap('‹ Назад');is(a.top,'mesoNew');
+  a.act('runBack()');is(a.top,'mesoNew');
   is(a.js('MB.days.map(d=>d.slots.length)'),[2,1]);is(a.js('MB.name'),'CUT MESO2');
-  a.tap('Далі: як вести план');
-  a.tap('Задати тижні й RIR самому');
+  a.act('mbNext()');
+  a.tap('Свої тижні й RIR');
   ok(a.view.indexOf('Тижнів росту')>=0&&a.view.indexOf('Довжина блоку')>=0,'the three fields and the reason for the length');
   const fields=a.html.slice(a.html.indexOf('class="fieldrow"'));
   const ids=[...fields.matchAll(/<input type="number"[^>]*oninput="RUN\.(\w+)=/g)].map(m=>m[1]).slice(0,3);
   is(ids,['weeks','startRIR','endRIR']);
   a.type('run_weeks','5');a.js('RUN.startRIR=2;RUN.endRIR=1;runDerived()');
   ok(a.view.indexOf('2 → 2 → 2 → 1 → 1')>=0||a.view.indexOf(a.js('rirSchedule(5,2,1).join(" → ")'))>=0,'the schedule on screen follows the fields');
-  a.tap('Почати мезоцикл');
+  a.act('runStart()');
   const m=usable(a,'own/meso');
   is([m.name,m.plain,m.kind,m.tpl,m.weeks,m.rirs,m.days.length],['CUT MESO2',undefined,'custom',null,5,a.js('rirSchedule(5,2,1)'),2]);
   is(a.st.planDraft,null,'the draft became the plan');
@@ -223,7 +237,7 @@ t('first run, own plan, simply',()=>{
   const a=atWhat();
   ownPlan(a);
   a.js("mbAdd(0,'s_lat_pulldown')");
-  a.tap('Далі: як вести план').tap('Просто тренуватись').tap('Почати без блоку');
+  a.act('mbNext()').act("lkFlip('reg')").act('runStart()');
   const m=usable(a,'own/plain');
   is([m.name,m.plain,m.kind,m.weeks,m.rirs],['Мій план',true,'custom',1,[2]],'an unnamed plan gets a name, not a refusal');
 });
@@ -241,34 +255,34 @@ t('the first run can be left at every step, and going back never strands anyone'
   a.tap('Обрати готову програму');ok(a.view.indexOf('Що тренуємо?')>=0&&a.has('‹ Назад'),'and the same question is one tap away');
 
   /* later, from the second question */
-  a=atLib();a.tap('Все тіло').tap('Обрати цю програму').tap('Пізніше — покажи застосунок');
+  a=atLib();a.card('Все тіло').tap('Обрати цю програму').tap('Роздивитись застосунок');
   is([a.st.onboard.done,a.st.mesos.length,a.tabs,a.top,a.st.planDraft],[true,0,true,null,null]);
 
   /* back, all the way down and up again */
-  a=atLib();a.tap('Штовхай / тягни / ноги').tap('Обрати цю програму');
-  a.tap('‹ Назад');is(a.top,'prog');is(a.js('RUN'),null);is(a.st.planDraft,null,'looking is not building: no draft');
-  a.tap('‹ Назад');is(a.top,'lib');
-  a.tap('‹ Назад');is([a.top,at(a)],[null,'welcome']);
+  a=atLib();a.card('Штовхай / тягни / ноги').tap('Обрати цю програму');
+  a.act('runBack()');is(a.top,'prog');is(a.js('RUN'),null);is(a.st.planDraft,null,'looking is not building: no draft');
+  a.act('libBack()');is(a.top,'lib');
+  a.act('navBack()');is([a.top,at(a)],[null,'welcome']);
   ok(a.has('Роздивитись застосунок')&&a.has('Пусте тренування')&&!a.st.onboard.done,'on the first screen again, still in the first run');
 
   /* a plan half built, left for later: kept, found again, and its answer to "how" with it */
   a=atWhat();ownPlan(a);
   a.js("mbAdd(0,'s_bench_press')");
-  a.tap('Далі: як вести план').tap('Просто тренуватись').tap('‹ Назад').tap('Продовжити пізніше');
+  a.act('mbNext()').act("lkFlip('reg')").act('runBack()').act('mbLater()');
   is([a.top,at(a)],['progImport','welcome']);
   ok(a.view.indexOf('Незавершений')>=0,'the draft is shown where a plan is started');
   const b=app(a.mem);                                   // the app closed and opened again
   b.tap('Маю програму');
-  b.tap('Продовжити');is(b.top,'mesoNew');
-  b.tap('Далі: як вести план');
-  ok(b.checked()[0].indexOf('Просто тренуватись')===0,'what was chosen is still chosen');
-  b.tap('Почати без блоку');
+  b.act("mbResume()&&go('mesoNew')");is(b.top,'mesoNew');
+  b.act('mbNext()');
+  is(b.ways(),['reg'],'what was chosen is still chosen');
+  b.act('runStart()');
   is([plan(b).plain,b.st.planDraft,b.st.onboard.done],[true,null,true]);
 });
 
 t('from the training tab, with the app set up: both ways again, and a new start of the plan already there',()=>{
   const a=atLib();
-  a.tap('Верх / низ').tap('Обрати цю програму').tap('Почати мезоцикл');
+  a.card('Верх / низ').tap('Обрати цю програму').act('runStart()');
   const first=plan(a);
 
   /* a plan half built must not be lost by looking at a ready program */
@@ -280,16 +294,16 @@ t('from the training tab, with the app set up: both ways again, and a new start 
   ok(a.has('Верх / низ'),'the plan already there is offered');
   a.js('back()');is(a.top,'how');
   ownPlan(a);a.js("mbAdd(0,'s_barbell_curl')");a.type('mb_name','Руки вдома');
-  a.tap('Продовжити пізніше');is(a.top,'how');
-  a.tap('Готова програма').tap('Спліт по групах').tap('Обрати цю програму');
+  a.act('mbLater()');is(a.top,'how');
+  a.tap('Готова програма').card('Спліт по групах').tap('Обрати цю програму');
   is(a.st.planDraft.mb.name,'Руки вдома','the draft is untouched by a program that was only picked');
-  a.tap('Просто тренуватись').tap('Почати без блоку');
+  a.act("lkFlip('reg')").act('runStart()');
   let m=usable(a,'tab/library/plain');
   is([m.plain,m.tpl,first.active,a.st.mesos.length],[true,'bro5',false,2],'the new plan is active, the old one kept');
   is(a.st.planDraft.mb.name,'Руки вдома','and still untouched once that program is started');
 
   /* own plan, from the draft, as a mesocycle */
-  a.tap('Інша програма').tap('Продовжити').tap('Далі: як вести план').tap('Почати мезоцикл');
+  a.tap('Інша програма').tap('Продовжити').act('mbNext()').act('runStart()');
   m=usable(a,'tab/own/meso');
   is([m.name,m.plain,m.kind,a.st.mesos.length,a.st.planDraft],['Руки вдома',undefined,'custom',3,null]);
 
@@ -302,9 +316,9 @@ t('from the training tab, with the app set up: both ways again, and a new start 
   is(rows.map(b=>/тиждень \d+ з \d+/.test(b.label)?'мезоцикл':'без блоку'),['мезоцикл','без блоку','мезоцикл'],'the plan on first, the rest newest first, and each says how it was run');
   ok(/Активна/.test(rows[0].label)&&!/Активна/.test(rows[1].label),'and only the first is marked as on');
   a.tap('Спліт по групах').tap('Почати заново');
-  is(a.top,'run');ok(a.checked()[0].indexOf('Мезоцикл')===0,'the advice is the same whatever it was run as');
+  is(a.top,'run');is(a.ways(),['meso'],'the advice is the same whatever it was run as');
   ok(a.js('RUN.name')==='Спліт по групах · 2','a new start is numbered');
-  a.tap('Почати мезоцикл');
+  a.act('runStart()');
   m=usable(a,'tab/again/meso');
   is([m.name,m.plain,m.tpl,m.kind],['Спліт по групах · 2',undefined,'bro5','library']);
 
@@ -350,7 +364,7 @@ t('a name left empty is a name, not a refusal',()=>{
   const a=atWhat();
   ownPlan(a);
   a.js("mbAdd(0,'s_bench_press')");
-  a.tap('Далі: як вести план').tap('Почати мезоцикл');
+  a.act('mbNext()').act('runStart()');
   is(a.js('ST.mesos[ST.mesos.length-1].name'),'Мій план');
 });
 
@@ -358,7 +372,7 @@ t('another day goes onto the plan that is running, in place, without starting it
   const a=atWhat();
   ownPlan(a,{per:1});
   a.js("mbAdd(0,'s_bench_press')");
-  a.tap('Далі: як вести план').tap('Почати мезоцикл');
+  a.act('mbNext()').act('runStart()');
   const before=a.js('ST.mesos.length'), id=a.js('ST.mesos[ST.mesos.length-1].id');
   a.js("go('mesoEdit',{id:'"+id+"'})");
   a.tap('+ Додати день');
@@ -388,7 +402,7 @@ t('a screen name nothing answers to says so, and offers a way out',()=>{
 t('a plan run without a block, trained from the tab: the next week is there, and the finish asks how it went',()=>{
   const a=atWhat();
   ownPlan(a,{run:'plain'});a.js("mbAdd(0,'s_bench_press')");
-  a.tap('Далі: як вести план').tap('Просто тренуватись').tap('Почати без блоку');
+  a.act('mbNext()').act("lkFlip('reg')").act('runStart()');
   const done=()=>{a.js("ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=60;s.reps=8;s.rir=2;s.done=true})})");
     a.tap('Завершити');is(a.top,'finish');};
   a.tap('D1');done();
@@ -420,7 +434,7 @@ t('a plan run without a block, trained from the tab: the next week is there, and
 t('the unfinished-workout sheet offers a way out, and it is not the first thing',()=>{
   const a=atWhat();
   ownPlan(a,{run:'plain'});a.js("mbAdd(0,'s_bench_press')");
-  a.tap('Далі: як вести план').tap('Просто тренуватись').tap('Почати без блоку');
+  a.act('mbNext()').act("lkFlip('reg')").act('runStart()');
   a.tap('D1');
   /* Nothing ticked — exactly the state in the report. */
   a.tap('Завершити');
@@ -448,7 +462,7 @@ t('the unfinished-workout sheet offers a way out, and it is not the first thing'
 t('an open workout does not stop the app updating itself',()=>{
   const a=atWhat();
   ownPlan(a,{run:'plain'});a.js("mbAdd(0,'s_bench_press')");
-  a.tap('Далі: як вести план').tap('Просто тренуватись').tap('Почати без блоку');
+  a.act('mbNext()').act("lkFlip('reg')").act('runStart()');
   a.tap('D1');
   is(a.js('swSafe()'),false,'inside the logger a reload would yank the person out: ');
   /* Minimised, or simply somewhere else in the app. */

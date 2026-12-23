@@ -34,30 +34,7 @@ function obAuth(own){
 
 /* Progress made elsewhere. Only Hevy is real; Strava and Garmin are
    named as not built, never offered as if they worked. */
-function obImport(){
-  const n=ST.sessions.filter(s=>s.imp||s.hevy).length;
-  let h=uiTitle(esc(tr('Є прогрес в інших застосунках?')),{sub:esc(tr('Рекорди й підказки ваги працюватимуть з першого дня.'))});
-  /* With history already in, the step used to offer only "next" and "add
-     another file". Both move forward. A file picked by mistake had no way
-     back and no way past: the lifter was stuck with it. These three are the
-     ways out, and the dangerous one asks first. */
-  const last=typeof lastImport==='function'?lastImport('workouts'):null;
-  if(n)h+='<div class="card" style="margin-top:16px"><div class="readout"><b class="num">'+n+'</b><span>тренувань перенесено</span></div>'+
-    '<button class="btn block primary" style="margin-top:14px" onclick="obSet(\'imp\')">Далі</button>'+
-    '<button class="btn block ghost sm" style="margin-top:8px" onclick="importFilesSheet()">Додати ще файл</button>'+
-    (last?'<button class="btn block ghost sm" style="margin-top:8px" onclick="obRedoImport()">Обрати інший файл</button>'+
-          '<button class="btn block ghost sm" style="margin-top:8px" onclick="obUndoImport()">Скасувати цей імпорт</button>':'')+
-    '</div>'+
-    '<button class="btn block ghost sm" style="margin-top:10px" onclick="obSet(\'imp\')">Зроблю пізніше</button>';
-  else h+='<div class="stack" style="margin-top:16px">'+
-    '<button class="card" style="width:100%;text-align:left" onclick="importFilesSheet()"><div class="spread"><div>'+
-      '<b>Так, маю файли</b><div class="tiny muted" style="margin-top:4px">Hevy, MacroFactor, будь-який CSV. Можна кілька одразу.</div></div>'+
-      '<span class="dim">›</span></div></button>'+
-    '<div class="card flat"><b class="sm">Strava · Garmin</b>'+
-      '<div class="tiny muted" style="margin-top:4px">Напряму ще не підключаються. Файл експорту з них можна імпортувати вже зараз.</div></div>'+
-    '<button class="btn block" onclick="obSet(\'imp\')">Ні, починаю з нуля</button></div>';
-  return h;
-}
+function obImport(){return lkHist()}   // one screen with the files (ui/screen-plan-look.js)
 /* Undoing is destructive and the numbers behind it are not visible from here,
    so it says what will go before it goes. */
 function obUndoImport(){
@@ -160,12 +137,6 @@ function runBack(){
 }
 function runPick(v){RUN.run=v==='plain'?'plain':'meso';runKeep();render()}
 const weekWord=n=>n+(n===1?' тиждень':n>4?' тижнів':' тижні');
-function runMesoSub(){
-  /* The schedule is one thing and wraps as one: broken after its first
-     number it reads as a stray "3" and a row of arrows. */
-  return weekWord(planWeeks(RUN))+' росту і тиждень розвантаження. Запас до відмови (RIR) меншає щотижня: <span class="num" style="white-space:nowrap">'+
-    rirSchedule(planWeeks(RUN),RUN.startRIR,RUN.endRIR).join(' → ')+'.</span>';
-}
 function runRirLine(){
   return'RIR по тижнях: <b class="num">'+rirSchedule(planWeeks(RUN),RUN.startRIR,RUN.endRIR).join(' → ')+'</b>, далі розвантаження.'+
     (RUN.weeks&&RUN.weeks!==blockWeeksRec(RUN.days).weeks?' <button class="tiny link" onclick="RUN.weeks=null;runKeep();render()">Повернути розрахункову довжину</button>':'');
@@ -177,72 +148,43 @@ function runDerived(){
   const a=$('#run_rirs'), f=$('#run_fc'), s=$('#run_msub'), w=$('#run_weeks');
   if(!RUN||!f){render();return}
   if(a)a.innerHTML=tr(runRirLine());
-  if(s)s.innerHTML=tr(runMesoSub());
+  if(s)s.textContent=lkWeeks();
   f.innerHTML=tr(forecastCard(rampForecast(RUN.days),planWeeks(RUN),true));
   if(w&&document.activeElement!==w)w.value=planWeeks(RUN);
   runKeep();
 }
 function viewRun(){
   if(!RUN&&mbResume())RUN=MB;
-  if(!RUN)return'<button class="backlink" onclick="navBack()">‹ Назад</button>'+
+  if(!RUN)return uiBack()+
     '<div class="empty"><b>План не обрано</b><p class="sm">Спершу обери програму або склади свій план.</p>'+
     /* The way out is a button, not only a sentence (audit D6). */
     '<div class="k-stack" style="margin-top:12px">'+uiBtn(t('train.pickPlan'),"go('how')",'primary',' id="runpick"')+'</div></div>';
-  const P=RUN, meso=P.run!=='plain', first=!!onboardStep();
-  const days=P.days.filter(d=>d.slots.length), setsOf=d=>sum(d.slots.map(s=>+s.sets||0));
-  const choice=(v,title,tag,sub)=>'<button class="choice" role="radio" aria-checked="'+((v==='meso')===meso)+'" onclick="runPick(\''+v+'\')">'+
-    '<span class="dot" aria-hidden="true"></span><span class="grow"><span class="spread"><b>'+title+'</b>'+
-    (tag?'<span class="pill">'+tag+'</span>':'')+'</span>'+sub+'</span></button>';
+  return lkRun();
+}
+/* What each way is, behind its (i): what a mesocycle is for and why it is the advice, or what simply training keeps and
+   gives up. */
+function runWhat(meso){
   const para=(t,top)=>'<p class="muted sm" style="margin:'+(top==null?10:top)+'px 0 0">'+t+'</p>';
-
-  let h='<button class="backlink" onclick="runBack()">‹ Назад</button>'+
-    '<h2 style="font-size:22px;margin:12px 0 4px">Як вести цей план?</h2>'+
-    '<p class="muted sm" style="margin:8px 0 14px">Що тренуємо — вирішено. Лишилось одне: як вести план із тижня в тиждень.</p>';
-
-  /* The plan itself, so the question is asked about something visible. */
-  h+='<div class="card"><label class="field"><span>Назва</span>'+
-    '<input type="text" id="run_name" value="'+esc(P.name)+'" placeholder="Мій план" oninput="RUN.name=this.value" onchange="runKeep()"></label>'+
-    '<p class="tiny muted" style="margin:12px 0 2px">'+dayWord(days.length)+' · вправ: '+sum(days.map(d=>d.slots.length))+' · сетів на тиждень: <span class="num">'+sum(days.map(setsOf))+'</span></p>'+
-    days.map((d,i)=>'<div class="lrow" style="padding:8px 0"><span class="tiny dim num" style="flex:0 0 26px">D'+(i+1)+'</span>'+
-      '<span class="grow sm" style="overflow-wrap:anywhere">'+esc(d.name)+'</span>'+
-      '<span class="tiny muted num" style="flex:0 0 auto">'+setsOf(d)+' сетів</span></div>').join('')+'</div>';
-
-  h+='<div class="stack" role="radiogroup" aria-label="Як вести цей план?" style="margin-top:12px">'+
-    choice('meso','Мезоцикл','Радимо','<span class="tiny muted" id="run_msub" style="display:block;margin-top:4px">'+runMesoSub()+'</span>')+
-    choice('plain','Просто тренуватись','','<span class="tiny muted" style="display:block;margin-top:4px">Без блоку й без розвантаження за розкладом. '+
-      'Запас до відмови щотижня той самий: RIR <span class="num">'+PLAIN_RIR+'</span>.</span>')+'</div>';
-
-  if(meso){
-    h+='<div class="sectitle">Що таке мезоцикл і навіщо розвантаження</div><div class="card">'+
-      para('Мезоцикл — не окремий вид плану, а спосіб вести цей: кілька тижнів, де навантаження росте, і тиждень розвантаження в кінці.',0)+
+  return meso?para('Мезоцикл — не окремий вид плану, а спосіб вести цей: кілька тижнів, де навантаження росте, і тиждень розвантаження в кінці.',0)+
       para('Починаєш із запасом і з малого обʼєму. Щотижня запас до відмови меншає, а сети додаються — поки тіло встигає відновлюватись.')+
       para('Разом із навантаженням росте втома, і з часом саме вона, а не мʼяз, не дає повторити повтори минулого тижня. Тиждень розвантаження — половина сетів і повторів — знімає її, і наступний блок знову починається з малого обʼєму.')+
       para('<b style="color:var(--fg);font-weight:500">Чому радимо його.</b> Застосунок побудований на цьому методі — Renaissance Periodization Майка Ізраетеля. '+
-        'Навантаження не може рости без кінця: підйом закінчує або план, або втома, — і в мезоциклі це робить план.')+'</div>';
-    if(P.tune){
-      h+='<div class="sectitle">Тижні й RIR</div><div class="card"><div class="fieldrow">'+
+        'Навантаження не може рости без кінця: підйом закінчує або план, або втома, — і в мезоциклі це робить план.')
+    :para('Той самий план і той самий облік, але без блоку навколо: тижні йдуть один за одним, і план не закінчується, доки ти його не змінеш.',0)+
+      para('<b style="color:var(--fg);font-weight:500">Що лишається.</b> Після тренування відповідаєш, як відновлюєшся, — і сети на наступний тиждень додаються або ні, окремо для кожної групи мʼязів. Вагу й повтори на наступний раз застосунок підказує так само.')+
+      para('<b style="color:var(--fg);font-weight:500">Чого немає.</b> Запас до відмови не меншає з тижня в тиждень: ціль щоразу RIR '+PLAIN_RIR+'. Тижня розвантаження в розкладі немає — коли відпочити, вирішуєш ти.')+
+      para('Одна страховка є: якщо група мʼязів двічі поспіль не повторить повтори минулого тижня, наступне її тренування буде легким — половина сетів, повторів і ваги, — і далі вона піде з меншим обʼємом.')+
+      para('Мезоцикл на цьому плані можна почати будь-коли: «План і обʼєм» на вкладці тренувань.');
+}
+/* The weeks and the two ends of the RIR ramp by hand, with what follows from them. */
+function runTuneHtml(){
+  const P=RUN;
+  return'<div class="sectitle">Тижні й RIR</div><div class="card"><div class="fieldrow">'+
         '<label class="field"><span>Тижнів росту</span><input type="number" inputmode="numeric" id="run_weeks" min="3" max="8" value="'+planWeeks(P)+'" oninput="RUN.weeks=clamp(+this.value||0,3,8)" onchange="this.value=planWeeks(RUN);runDerived()"></label>'+
         '<label class="field"><span>'+abbr('RIR')+' '+tr('на старті')+'</span><input type="number" inputmode="numeric" min="1" max="4" value="'+P.startRIR+'" oninput="RUN.startRIR=clamp(+this.value||0,0,4)" onchange="this.value=RUN.startRIR;runDerived()"></label>'+
         '<label class="field"><span>'+abbr('RIR')+' '+tr('у кінці')+'</span><input type="number" inputmode="numeric" min="0" max="2" value="'+P.endRIR+'" oninput="RUN.endRIR=clamp(+this.value||0,0,3)" onchange="this.value=RUN.endRIR;runDerived()"></label></div>'+
         '<p class="tiny muted" id="run_rirs" style="margin:10px 0 0">'+runRirLine()+'</p></div>'+
         '<div id="run_fc">'+forecastCard(rampForecast(P.days),planWeeks(P),true)+'</div>';
-    } else h+='<button class="btn block ghost sm" style="margin-top:12px" onclick="RUN.tune=true;runKeep();render()">Задати тижні й RIR самому</button>';
-  } else {
-    h+='<div class="sectitle">Що означає «просто тренуватись»</div><div class="card">'+
-      para('Той самий план і той самий облік, але без блоку навколо: тижні йдуть один за одним, і план не закінчується, доки ти його не змінеш.',0)+
-      para('<b style="color:var(--fg);font-weight:500">Що лишається.</b> Після тренування відповідаєш, як відновлюєшся, — і сети на наступний тиждень додаються або ні, окремо для кожної групи мʼязів. Вагу й повтори на наступний раз застосунок підказує так само.')+
-      para('<b style="color:var(--fg);font-weight:500">Чого немає.</b> Запас до відмови не меншає з тижня в тиждень: ціль щоразу RIR '+PLAIN_RIR+'. Тижня розвантаження в розкладі немає — коли відпочити, вирішуєш ти.')+
-      para('Одна страховка є: якщо група мʼязів двічі поспіль не повторить повтори минулого тижня, наступне її тренування буде легким — половина сетів, повторів і ваги, — і далі вона піде з меншим обʼємом.')+
-      para('Мезоцикл на цьому плані можна почати будь-коли: «План і обʼєм» на вкладці тренувань.')+'</div>';
-  }
-
-  h+='<button class="btn block primary" style="margin-top:16px" onclick="runStart()">'+(meso?'Почати мезоцикл':'Почати без блоку')+'</button>'+
-    /* Made, filed and left for another day: whatever is on stays on. Not on
-       the first run, where there is nothing else to train. */
-    (first||P.onto?'':'<button class="btn block" id="runlater" style="margin-top:8px" onclick="runStartNow(true)">'+esc(t('plans.saveLater'))+'</button>')+
-    /* The same way past as on the step before: nobody is held here. */
-    (first?'<button class="btn block ghost sm" style="margin-top:12px" onclick="obSkipPlan()">Пізніше — покажи застосунок</button>':'');
-  return h;
 }
 /* The one place a plan is started from the interface. The deciding is
    domain/meso.js (startPlan); this reads the screen, reports and moves on. */
@@ -257,7 +199,7 @@ function runStart(){
 /* later — save it for later: the plan is made and filed, nothing is switched. */
 function runStartNow(later){
   const P=RUN; if(!P)return;
-  const r=startPlan({name:String(P.name||'').trim()||P.src||'Мій план',days:P.days,run:P.run,idle:later===true,
+  const r=startPlan({name:String(P.name||'').trim()||P.src||'Мій план',days:P.myo===true?obRunDays({days:P.days},true):P.days,run:P.run,idle:later===true,
     weeks:planWeeks(P),startRIR:P.startRIR,endRIR:P.endRIR,kind:P.kind,tpl:P.tpl,focus:P.focus,prio:P.prio});
   if(!r.ok){toast('Додай хоча б одну вправу');return}
   /* A day added to a plan that was already running replaces it rather than
@@ -337,73 +279,7 @@ function focusBaseLine(r){
   return r.same?'Основа: '+progById(focusBase(r.n)).n.split(' · ')[0]+'.'
     :'Окремо на '+dayWord(r.n)+' не написано — перебудовано: було '+dayWord(r.from)+'.';
 }
-/* One line of the library. Shared by the gym list and the home list so the
-   two cannot drift apart in what they show. */
-function libCard(p){
-  const per=progPer(p), r=programPlan(p.id,null,per), own=r.same;
-  return'<button class="card" style="width:100%;text-align:left" onclick="libPick(\''+p.id+'\')"><div class="spread"><div class="grow">'+
-    '<b>'+p.n.split(' · ')[0]+' · '+dayWord(r.n)+'</b><div class="tiny muted" style="margin-top:4px">'+p.who+'</div>'+
-    '<div class="row wrap tiny" style="margin-top:10px">'+
-    (own?'':'<span class="pill cool">перебудовано: було '+dayWord(p.per)+'</span>')+
-    '<span class="pill">'+timeRange(r.days)+' хв</span>'+
-    '<span class="pill '+((own?p.weak:r.dropped.length)?'warn':'ok')+'">'+freqLabel(r)+'</span>'+
-    (r.trimmed.length?'<span class="pill warn">обʼєм урізано</span>':'')+'</div>'+
-    (p.cover?'<div class="tiny dim" style="margin-top:8px">'+p.cover+'</div>':'')+
-    '</div><span class="dim">›</span></div></button>';
-}
-function viewLib(){
-  if(LK)return lkLib();
-  const n=LIBDAYS, S=PROGRAMS.find(x=>x.spec);
-  /* Split by equipment, not by split: what separates these from the rest is
-     the gym, and a lifter without one should not have to read nine cards to
-     find the four that apply to him. */
-  const srt=(a,b)=>n?((b.per===n)-(a.per===n)):0;
-  const list=PROGRAMS.filter(x=>!x.spec&&!x.home).sort(srt);
-  const home=PROGRAMS.filter(x=>x.home).sort(srt);
-  let h='<button class="backlink" onclick="navBack()">‹ Назад</button>'+
-    '<h2 style="font-size:22px;margin:12px 0 4px">Готові програми</h2>'+
-    /* Or none of these: a week drafted from the lifter's own answers
-       (screen-draft.js) — the library fitted by rules, or laid out by the AI
-       and judged by the same rules. */
-    '<button class="card wkopen" style="margin:8px 0 12px" onclick="go(\'mesoDraft\')">'+icon('sliders',20)+'<span class="grow"><b>'+esc(tr('Скласти під мене'))+'</b>'+
-    '<small>'+esc(tr('Шість питань — і тиждень під твої дні, час, зал і пріоритети.'))+'</small></span>'+icon('fwd',16)+'</button>'+
-    '<p class="muted sm">Скільки днів на тиждень ти реально маєш?</p>'+
-    '<div style="margin:12px 0 6px">'+dayPills(n,0,'libDays')+'</div>'+
-    /* Nothing is said until a number is picked: with the pills right above
-       it, "programs are shown as they were written, pick a number and any of
-       them is rebuilt around it" was a sentence explaining the control the
-       reader was already looking at. */
-    (n?'<p class="tiny muted" style="margin:0 2px">Написані під інше число днів перебудовано.</p>':'')+
-    /* The focus programs start below the first screenful. This line is what
-       says, before any scrolling, that they exist and which zones they are. */
-    '<button class="tiny muted" style="display:block;text-align:left;margin:12px 2px 0;padding:0" onclick="libToFocus()">'+
-    '<span style="text-decoration:underline;color:var(--fg)">Програми з фокусом — нижче</span>: '+Object.keys(FOCUS).map(k=>FOCUS[k].n).join(' · ')+'</button>';
-  h+='<div class="sectitle">У залі</div><div class="stack">'+list.map(libCard).join('')+'</div>';
-
-  /* Without a gym. The `cover` line is shown, not hidden behind the card:
-     the honest thing about a bodyweight program is what it cannot train, and
-     that belongs where the choice is made, not after it. */
-  if(home.length)h+='<div class="sectitle">Вдома й на майданчику</div>'+
-    '<p class="tiny muted" style="margin:0 2px 10px">Без залу. Під кожною програмою написано, що вона тренує і чого не тренує.</p>'+
-    '<div class="stack">'+home.map(libCard).join('')+'</div>';
-
-  /* The focus programs, on the lifter's number of days. */
-  const fper=progPer(S), any=programPlan(S.id,null,fper);
-  h+='<div class="sectitle" id="libfocus" style="scroll-margin-top:96px">З фокусом на одній зоні · '+dayWord(any.n)+'</div>'+
-    '<p class="tiny muted" style="margin:0 2px 10px">'+S.who+' '+focusBaseLine(any)+'</p>'+
-    '<div class="card" style="padding:4px 18px">'+Object.keys(FOCUS).map(k=>{
-      const f=focusFreq(k,programPlan(S.id,k,fper).days);
-      return'<button class="lrow" style="width:100%;text-align:left" onclick="libPick(\''+S.id+'\',\''+k+'\')">'+
-        '<span class="grow"><b>'+FOCUS[k].n+'</b>'+
-        '<span class="tiny'+(f.lo<3?'':' muted')+'" style="display:block;margin-top:3px'+(f.lo<3?';color:var(--warn)':'')+'">'+f.text+'</span></span>'+
-        '<span class="dim">›</span></button>'}).join('')+'</div>';
-
-  /* From nothing: still here, and plainly the exception. */
-  h+='<div class="sectitle">Без програми</div>'+
-    '<button class="btn block ghost" onclick="mbQuick()">Зібрати з нуля</button>'+
-    '<p class="tiny muted" style="margin:8px 2px 0">Порожній план: дні, вправи й сети додаєш самостійно.</p>';
-  return h;
-}
+function viewLib(){return lkLib()}   // ui/screen-plan-look.js
 /* A line of the library was pressed: the program opens. */
 function libPick(id,focus){
   if(focus)PFOCUS=focus;
@@ -412,7 +288,6 @@ function libPick(id,focus){
   const cur=NAV[NAV.length-1]; if(cur&&cur.screen==='lib')cur.params.y=window.scrollY;
   go('prog',{id:id});window.scrollTo(0,0);
 }
-function libToFocus(){const e=$('#libfocus');if(e)e.scrollIntoView()}
 /* Back from a program to the library, at the place it was left. */
 function libBack(){
   back();
@@ -422,76 +297,30 @@ function libBack(){
 let PFOCUS='necktraps';
 function viewProgram(p){
   const P=progById(p.id); if(!P)return viewLib();
-  if(LK)return lkProgram(p);
-  const focus=P.spec?PFOCUS:null, per=progPer(P), plan=programPlan(P.id,focus,per);
-  /* The minutes the lifter has for a session (T38): the week is fitted to them
-     here, so every number below — sets, frequency, volume against MEV — is the
-     fitted week's, not the written one's. */
-  const TMIN=viewOf('libMin',0), fit=programFit(plan.days,TMIN), days=fit.days;
-  const fc=rampForecast(days), fq=programFrequency(days);
-  let h='<button class="backlink" onclick="libBack()">‹ Назад</button>'+
-    '<h2 style="font-size:22px;margin:12px 0 4px">'+programName(P.id,focus)+' · '+dayWord(plan.n)+'</h2>'+
-    '<p class="muted sm">'+P.who+'</p>';
-  /* A focus is written three times over — for three, four and six days — so
-     no single number is "as written" and the pills carry no such mark; the
-     line under them says which week this one stands on. */
-  h+='<div class="sectitle">Днів на тиждень</div>'+dayPills(plan.n,P.spec?0:P.per,'progDays')+
-    (P.spec&&plan.same?'<p class="tiny muted" style="margin:10px 2px 0">'+focusBaseLine(plan)+' На 3, 4 і 6 днів фокус написано окремо; на 2 і 5 — перебудовано.</p>':'')+
-    rebuildNote(plan);
-  h+='<div class="sectitle">'+esc(t('time.title'))+'</div>'+timePills(TMIN,'progMin')+
-    '<p class="tiny muted" style="margin:10px 2px 0">'+(fit.scale.ok?esc(t('time.tuned',{n:fit.scale.n,x:fmtFix(fit.scale.scale,2)})):esc(t('time.hint')))+'</p>'+timeFitNote(fit,TMIN);
-  if(P.spec){
-    const ff=focusFreq(focus,days);
-    h+='<div class="sectitle">Що ростимо</div><div class="row wrap">'+
-      Object.keys(FOCUS).map(k=>'<button class="pill '+(PFOCUS===k?'acc':'')+'" aria-pressed="'+(PFOCUS===k)+'" onclick="PFOCUS=\''+k+'\';render()">'+FOCUS[k].n+'</button>').join('')+'</div>'+
-      '<p class="tiny muted" style="margin:10px 2px 0">'+ff.text+'.</p>';
-    /* The method is three visits a week or more. Two days cannot give that,
-       and the screen says so instead of keeping the name and losing the thing. */
-    if(ff.lo<3)h+='<p class="tiny" style="margin:6px 2px 0;color:var(--warn)">Спеціалізація — це 3–4 тренування зони на тиждень, а тут виходить менше. '+
-      'Зона отримує більше обʼєму, ніж решта, але спеціалізацією це вже не є.</p>';
-    if(focus==='necktraps')h+='<p class="tiny muted" style="margin:10px 0 0">Шия стоїть у кінці тренувань: втомлена шия під штангою чи у важкій тязі — зайвий ризик. '+
-      'Обʼєм на старті малий: нетренована шия дуже болить.</p>';
-  }
-  /* Why the week is laid out the way it is. The length of a block used to be
-     read out here; it is an answer to "how is it run", and is given where
-     that is asked. */
-  h+='<div class="card" style="margin-top:16px">'+
-    '<p class="tiny muted" style="margin:0">'+(plan.same?P.why:'Частота після перебудови: '+freqLabel(plan)+'. Дві сесії на групу на тиждень — частота, нижче якої ріст у метааналізі був меншим (Schoenfeld та ін., 2016).')+'</p></div>';
-
-  h+='<div class="sectitle">Тиждень</div>';
-  days.forEach((d,i)=>{
-    h+='<div class="card" style="margin-bottom:10px"><div class="spread"><b class="sm">D'+(i+1)+' · '+d.name+'</b>'+
-      '<span class="tiny dim num">'+sum(d.slots.map(s=>s.sets))+' сетів · '+esc(t('time.dayLine',{n:Math.round(fit.minutes[i])}))+'</span></div>'+
-      d.slots.map(s=>'<div class="lrow" style="padding:9px 0"><span class="grow">'+exLink(s.exId,'sm')+'</span>'+
-        '<span class="num tiny muted">'+s.sets+' × '+s.repLow+'–'+s.repHigh+'</span></div>').join('')+'</div>';
-  });
-
-  const F=focus?FOCUS[focus].mus:[];
-  h+='<div class="sectitle">Обʼєм 1-го тижня проти орієнтирів</div><div class="card">'+
+  return lkProgram(P);
+}
+/* Under a focus: too few visits, and what the neck asks for. */
+function progFocusNote(focus,ff){
+  return(ff.lo<3?'<p class="tiny" style="margin:6px 2px 0;color:var(--warn)">Спеціалізація — це 3–4 тренування зони на тиждень, а тут виходить менше. '+
+      'Зона отримує більше обʼєму, ніж решта, але спеціалізацією це вже не є.</p>':'')+
+    (focus==='necktraps'?'<p class="tiny muted" style="margin:10px 0 0">Шия стоїть у кінці тренувань: втомлена шия під штангою чи у важкій тязі — зайвий ризик. '+
+      'Обʼєм на старті малий: нетренована шия дуже болить.</p>':'');
+}
+/* Why the week is laid out the way it is, with its source. */
+const progWhy=(P,plan)=>(plan.same?P.why:'Частота після перебудови: '+freqLabel(plan)+'. Дві сесії на групу на тиждень — частота, нижче якої ріст у метааналізі був меншим (Schoenfeld та ін., 2016).')+(P.spec?' '+focusBaseLine(plan):'');
+function progVolume(days,focus){
+  const fc=rampForecast(days), fq=programFrequency(days), F=focus?FOCUS[focus].mus:[];
+  return'<div class="sectitle">Обʼєм 1-го тижня проти орієнтирів</div><div class="card">'+
     '<p class="tiny muted" style="margin:0 0 4px">'+
     (focus?'Обрана зона стартує між MEV і MAV, решта — на підтримці.':'Старт між MEV і MAV: є куди рости.')+
     (fc.rows.some(r=>MUS[r.k].prov)?' * Для шиї орієнтирів RP немає — це обережна стеля.':'')+'</p>'+
     volChart(Object.fromEntries(fc.rows.map(r=>[r.k,r.start])),{},fc.rows.slice().sort((a,b)=>(F.indexOf(b.k)>=0)-(F.indexOf(a.k)>=0)).map(r=>r.k),{all:Object.fromEntries(fc.rows.map(r=>[r.k,r.sets]))})+
     '<p class="tiny muted" style="margin:8px 0 0">Частота: '+fc.rows.map(r=>mn(r.k)+' '+fq[r.k]+'×').join(' · ')+'</p></div>';
-
-  /* The program is the "what". Taking it leads to the "how": a mesocycle of
-     the forecast length is chosen there already, so the lifter who wants the
-     program as written is two taps from training — this button and "почати".
-     Weeks and RIR by hand used to be a third button here; they are a control
-     on that screen now. */
-  h+='<button class="btn block primary" style="margin-top:16px" onclick="startProgram(\''+P.id+'\')">Обрати цю програму</button>'+
-     '<p class="tiny muted center" style="margin:8px 2px 0">Далі — як її вести: мезоциклом на '+weekWord(fc.weeks)+' росту з розвантаженням або без блоку.</p>'+
-     '<button class="btn block ghost" style="margin-top:12px" onclick="editProgram(\''+P.id+'\')">Змінити вправи перед стартом</button>';
-  return h;
 }
 function progDays(n){LIBDAYS=n;render()}
 /* The minutes a session may take: a choice that has to survive iOS stopping
    the app, so it is a view choice, not a variable of this screen. */
 function progMin(n){viewSet('libMin',viewOf('libMin',0)===n?0:n);render()}
-function timePills(cur,fn){
-  return'<div class="row wrap">'+[0].concat(TIME_CHOICES).map(n=>
-    '<button class="pill '+(cur===n?'acc':'')+'" aria-pressed="'+(cur===n)+'" onclick="'+fn+'('+n+')">'+esc(n?t('time.min',{n:n}):t('time.none'))+'</button>').join('')+'</div>';
-}
 /* What fitting took out, and what that left below MEV — with the numbers. */
 function timeFitNote(fit,min){
   if(!min)return'';

@@ -18,7 +18,7 @@
 const FS_DYN=['start.pl_gym','start.pl_home','start.pl_yard','start.pls_gym','start.pls_home','start.pls_yard','start.n_fb3','start.n_ul4','start.n_ppl6','start.n_bro5','start.n_db4','start.n_bw3','start.n_yard3','start.n_yard4','start.sp3','start.sp4','start.sp5','start.sp6','start.g_strong','start.g_health','start.p_big','start.p_small','start.p_garage','start.p_home','start.p_street','start.gs_recomp','start.gs_muscle','start.gs_lose','start.gs_strong','start.gs_health'];
 /* The words of a counted string, for a number that is drawn on its own, large. */
 const fsUnit=(k,n)=>t(k,{n}).replace(String(n),'').trim();
-const FS_ASKS=['goal','days','place'];
+const FS_ASKS=['goal','days','place'], FS_PLAN=FS_ASKS.concat('exact');   // 'exact' is the last step, which can be passed (ui/screen-plan-look.js)
 const fsPlace=()=>OB_RUN[viewOf('start.place','gym')]?viewOf('start.place','gym'):'gym';
 const fsList=()=>OB_RUN[fsPlace()];
 const fsCur=()=>{const L=fsList(),c=viewOf('start.prog',L[0]);return L.indexOf(c)>=0?c:L[0]};
@@ -55,6 +55,7 @@ function viewStart(){
   if(at==='auth')return fsWrap(uiBack("obnGo('welcome',-1)")+obAuth(true));
   if(at==='import')return lkHist();
   if(at==='tune')return fsTune();
+  if(at==='exact')return lkExact();
   if(at==='food')return fsFood();
   if(at==='foodbody')return fsFoodBody();
   if(FS_ASKS.indexOf(at)>=0)return fsAsk(at);
@@ -76,7 +77,7 @@ function fsHome(){
       '<button type="button" class="fs-card all" onclick="go(\'lib\')"><b class="fs-t">'+esc(t('start.all'))+'</b><small>'+esc(t('start.allS'))+'</small></button></div>'+
     '<button type="button" class="k-btn fs-go" id="fsgo" onclick="fsStart()">'+icon('play',20)+'<span>'+esc(t('start.goP',{p:obnT('start.n_'+id)}))+'</span></button>'+
     '<button type="button" class="fs-empty" id="fsempty" onclick="fsEmpty()"><span class="fs-ei">'+icon('plus',24)+'</span><span class="fs-wt"><b>'+esc(t('start.eT'))+'</b><small>'+esc(t('start.eS'))+'</small></span>'+icon('fwd',18)+'</button>'+
-    '<div class="fs-quiet">'+[['clipboardPlus',t('start.plan'),"obnGo('goal')"],['upload',t('start.own'),"go('progImport')"],['fwd',t('start.look'),'obSkipPlan()']].map(x=>'<button type="button" onclick="'+x[2]+'">'+icon(x[0],16)+esc(x[1])+'</button>').join('')+'</div>'+
+    '<div class="fs-quiet">'+[['clipboardPlus',t('start.plan'),"LK_LIB=null;obnGo('goal')"],['upload',t('start.own'),"go('progImport')"],['fwd',t('start.look'),'obSkipPlan()']].map(x=>'<button type="button" onclick="'+x[2]+'">'+icon(x[0],16)+esc(x[1])+'</button>').join('')+'</div>'+
     '<div class="fs-legal"><span>'+esc(t('start.legal'))+'</span><a href="/terms.html" target="_blank" rel="noopener">'+esc(t('start.terms'))+'</a><a href="/privacy.html" target="_blank" rel="noopener">'+esc(t('start.priv'))+'</a></div>';
 }
 function fsCard(k,on){
@@ -130,8 +131,6 @@ function fsTo(k){
 /* ---------- "I have a program" ----------
    The import screen, with nothing in between (Ivan, 23 Dec: «нічого зайвого бути не має. Дублікатів також»). What the
    screen between them held besides it stands there on a first run: a plan of one's own, a plan half built, the history. */
-const fsOwnRow=()=>uiRow({raw:true,label:esc(t('start.scratch')),sub:esc(t('start.scratchS')),cls:'wk-wrap',onclick:'mbQuick()',chev:true});
-const fsHistRow=()=>uiRow({raw:true,label:esc(t('start.hist')),sub:importQuote(t('start.histS'),{apps:'Hevy, Strong, Garmin'}),cls:'wk-wrap',onclick:'fsHist()',chev:true});
 function fsHist(){NAV=[];obnGo('import')}
 function fsHistBack(){onboard().at='welcome';save();go('progImport')}
 
@@ -143,16 +142,20 @@ const fsProgOf=n=>obProgram(Object.assign(fsA(),{place:null,have:null,mins:null}
 /* The screens of the way the person is on. onboard().ask is the way: '' from the first screen's program, 'yes' when
    "Build me a plan" has its goal, 'no' when the goal was passed there; only then does the food step ask it. */
 function fsPath(){
-  const k=onboard().ask, plan=k==='yes'||k==='no'||FS_ASKS.indexOf(obnAt())>=0;
-  return(plan?FS_ASKS:[]).concat('tune',plan&&k!=='no'?[]:'food','foodbody');
+  const k=onboard().ask, plan=k==='yes'||k==='no'||FS_PLAN.indexOf(obnAt())>=0;
+  return(plan?FS_PLAN:[]).concat('tune',plan&&k!=='no'?[]:'food','foodbody');
 }
 const fsAfterTune=()=>obnGo(fsPath()[fsPath().indexOf('tune')+1]);
 function fsStart(){onboard().ask='';obnGo('tune')}
 function fsBar(at){
-  const P=fsPath(), on=P.indexOf(at)+1, of=P.length, back=P[on-2]||'welcome';
-  return'<div class="fs-qh"><button type="button" class="fs-back" aria-label="'+esc(t('crew.back'))+'" onclick="obnGo(\''+back+'\',-1)">'+icon('back',22)+'</button>'+
+  const P=fsPath(), on=P.indexOf(at)+1, of=P.length, back=P[on-2]?"obnGo('"+P[on-2]+"',-1)":at==='goal'?'fsPlanBack()':"obnGo('welcome',-1)";
+  return'<div class="fs-qh"><button type="button" class="fs-back" aria-label="'+esc(t('crew.back'))+'" onclick="'+back+'">'+icon('back',22)+'</button>'+
     '<span class="fs-prog" role="img" aria-label="'+esc(t('start.stepOf',{n:on,m:of}))+'">'+Array.from({length:of},(_,k)=>'<i'+(k<on?' class="on"':'')+'></i>').join('')+'</span></div>';
 }
+/* the goal asked from "All programs" goes back to it, at the place it was left */
+function fsPlanBack(){const y=LK_LIB;LK_LIB=null;obnGo('welcome',-1);if(y!=null){go('lib',{y});window.scrollTo(0,y)}}
+const fsDayRows=(adv,cur,name,on)=>'<div class="fs-list">'+[2,3,4,5,6].map(n=>'<button type="button" class="fs-row'+(n===adv?' adv':'')+'" aria-pressed="'+(cur===n)+'" onclick="'+on(n)+'"><b class="fs-num">'+n+'</b><span class="fs-rt"><span>'+esc(name(n))+(n===adv?'<em>'+esc(t('start.advised'))+'</em>':'')+'</span>'+
+  '<span class="fs-dots">'+[0,1,2,3,4,5,6].map(d=>'<i'+(OB_RUN_WD[n].indexOf(d)>=0?' class="on"':'')+'></i>').join('')+'</span></span></button>').join('')+'</div>';
 function fsAsk(at){
   const a=fsA(); let title,sub,body;
   if(at==='goal'){
@@ -160,8 +163,7 @@ function fsAsk(at){
     body=fsGoals(FS_FOOD.map(g=>g[0]).concat(FS_MORE),g=>"fsAns('goal','"+g+"')");
   }else if(at==='days'){
     const adv=fsAdv();title=t('start.qDays');sub=t('start.qDaysSub');
-    body='<div class="fs-list">'+[2,3,4,5,6].map(n=>'<button type="button" class="fs-row'+(n===adv?' adv':'')+'" aria-pressed="'+!!(a.n&&a.n.strength===n)+'" onclick="fsAns(\'days\','+n+')"><b class="fs-num">'+n+'</b><span class="fs-rt"><span>'+esc(obnT('start.n_'+fsProgOf(n)))+(n===adv?'<em>'+esc(t('start.advised'))+'</em>':'')+'</span>'+
-      '<span class="fs-dots">'+[0,1,2,3,4,5,6].map(d=>'<i'+(OB_RUN_WD[n].indexOf(d)>=0?' class="on"':'')+'></i>').join('')+'</span></span></button>').join('')+'</div>';
+    body=fsDayRows(adv,a.n&&a.n.strength,n=>obnT('start.n_'+fsProgOf(n)),n=>"fsAns('days',"+n+')');
   }else{
     title=t('start.qPlace');sub=t('start.qPlaceSub');
     body='<div class="fs-list">'+FS_PLACES.map(p=>'<button type="button" class="fs-row" aria-pressed="'+(a.place===p[0])+'" onclick="fsAns(\'place\',\''+p[0]+'\')"><span class="fs-wic">'+(ICON[p[1]]?icon(p[1],22):exIconUse(p[1]))+'</span><span class="fs-rt"><span>'+esc(obnT('start.p_'+p[0]))+'</span><small>'+esc(STATION_PLACE.find(x=>x[0]===p[0])[LANGUAGE()==='en'?4:2])+'</small></span></button>').join('')+'</div>';
@@ -181,7 +183,7 @@ function fsAsked(at,skip){
   const L=FS_ASKS, i=L.indexOf(at); if(i<L.length-1){obnGo(L[i+1],1);return}
   const a=fsA(), n=(a.n&&a.n.strength)||fsAdv(), id=obProgram(a,n).id;
   viewSet('start.place',Object.keys(OB_RUN).find(k=>OB_RUN[k].indexOf(id)>=0));viewSet('start.prog',id);viewSet('start.per_'+id,obRunPer(n));
-  obnGo('tune',1);
+  lkSeed();obnGo('exact',1);
 }
 
 /* ---------- step 1: how the plan is run ---------- */
@@ -193,20 +195,25 @@ function fsFlip(k){
   else viewSet('start.'+k,(k==='meso'?fsMeso():fsMyo())?'off':'on');
   haptic('tap');render();
 }
-function fsTune(){
-  const P=fsRun(fsCur()), d=P.days[0], w=fsMus(d.slots), meso=fsMeso(), myo=fsMyo(), n=P.weeks;
+/* the three cards of "How do you want to train?": here and for every other plan (lkRun) */
+function fsWays(o){
+  const meso=o.meso, myo=o.myo, n=o.n;
   const bars=h=>'<span class="fs-bars" aria-hidden="true">'+Array.from({length:n+1},(_,i)=>'<i style="height:'+h(i)+'%"'+(h(i)===34?' class="lt"':'')+'></i>').join('')+'</span>';
   const mini='<span class="fs-minis" aria-hidden="true"><i></i><em>'+esc(t('start.secs',{n:MINI_REST.myo}))+'</em><i></i><em></em><i></i><em></em><i></i></span>';
-  const row=(k,on,title,sub,art)=>'<div class="fs-sw'+(on?' on':'')+'"><button type="button" role="switch" aria-checked="'+on+'" aria-label="'+esc(title)+'" onclick="fsFlip(\''+k+'\')">'+art+'<span class="fs-st"><span class="fs-tk">'+(on?icon('check',18):'')+'</span><b>'+esc(title)+'</b></span><small>'+esc(sub)+'</small></button>'+uiInfo({label:title,onclick:"fsInfo('"+k+"')"})+'</div>';
+  const row=(k,on,title,sub,art)=>'<div class="fs-sw'+(on?' on':'')+'"><button type="button" role="switch" aria-checked="'+on+'" aria-label="'+esc(title)+'" onclick="'+o.flip+'(\''+k+'\')">'+art+'<span class="fs-st"><span class="fs-tk">'+(on?icon('check',18):'')+'</span><b>'+esc(title)+'</b></span><small>'+esc(sub)+'</small></button>'+uiInfo({label:title,onclick:o.info+"('"+k+"')"})+'</div>';
+  return row('meso',meso,t('start.meso'),t('start.mesoOn',{n:n,m:n+1}),bars(i=>i<n?46+Math.round(54*i/(n-1||1)):34))+(o.tune||'')+
+    (o.myoOff?'':row('myo',myo,t('mini.myo'),t('start.myoS',{n:MINI_REST.myo}),mini))+
+    row('reg',!meso&&!myo,t('start.reg'),t('start.regS'),bars(()=>62));
+}
+function fsTune(){
+  const P=fsRun(fsCur()), d=P.days[0], w=fsMus(d.slots), meso=fsMeso(), myo=fsMyo(), n=P.weeks;
   return'<div class="obn fs fs-q fs-tune">'+fsBar('tune')+
     '<div class="fs-mini"><span aria-hidden="true">'+fsFig(w,fsSide(w))+'</span><div><h1 class="fs-h1">'+esc(obnT('start.n_'+P.id))+'</h1><p>'+esc(t('start.perWk',{n:P.per}))+'</p><p>'+esc(t('start.day1',{d:tr(dayBare(d.name))}))+'</p></div></div>'+
     '<h2 class="fs-h2">'+esc(t('start.how'))+'</h2>'+
-    row('meso',meso,t('start.meso'),t('start.mesoOn',{n:n,m:n+1}),bars(i=>i<n?46+Math.round(54*i/(n-1||1)):34))+
-    row('myo',myo,t('mini.myo'),t('start.myoS',{n:MINI_REST.myo}),mini)+
-    row('reg',!meso&&!myo,t('start.reg'),t('start.regS'),bars(()=>62))+
+    fsWays({meso,myo,n,flip:'fsFlip',info:'fsInfo'})+
     '<div class="fs-foot fs-stick"><button type="button" class="k-btn fs-go" id="fsnext" onclick="fsAfterTune()">'+esc(t('start.go2'))+'</button><p class="fs-note">'+esc(t('start.chg'))+'</p></div></div>';
 }
-function fsInfo(k){const n=fsRun(fsCur()).weeks;
+function fsInfo(k,w){const n=w||fsRun(fsCur()).weeks;
   sheet('<h3>'+esc(k==='myo'?t('mini.myo'):t('start.'+k))+'</h3><p class="sm">'+esc(k==='meso'?t('start.mesoI',{n:n,m:n+1}):k==='myo'?t('start.myoI',{s:MINI_REST.myo}):t('start.regI'))+'</p>')}
 
 /* ---------- the goal: the food step's three, or all five where a plan is being built ---------- */
@@ -220,7 +227,7 @@ const FS_MORE=['strong','health'];
 /* A goal that is a food phase carries the phase's own name (DIET_KIND_N), so Strategy says the same words. */
 const fsGoalName=g=>{const f=FS_FOOD.find(x=>x[0]===g);return f?DIET_KIND_N[f[1]]:obnT('start.g_'+g)};
 const fsGoalPic=g=>'<img class="fs-gi'+(g==='muscle'&&SEX()==='f'?' side':'')+'" src="img/goal/'+g+'-'+(SEX()==='f'?'f':'m')+'.webp" alt="" height="705">';
-const fsGoals=(L,on)=>'<div class="fs-goals'+(L.length>3?' five':'')+'">'+L.map(g=>'<button type="button" class="fs-goal g-'+g+'" aria-pressed="'+(ST.profile.aim===g)+'" onclick="'+on(g)+'">'+fsGoalPic(g)+
+const fsGoals=(L,on,cur)=>'<div class="fs-goals'+(L.length>3?' five':'')+'">'+L.map(g=>'<button type="button" class="fs-goal g-'+g+'" aria-pressed="'+((cur||ST.profile.aim)===g)+'" onclick="'+on(g)+'">'+fsGoalPic(g)+
   '<span class="fs-wt"><b>'+esc(fsGoalName(g))+'</b><small>'+esc(obnT('start.gs_'+g))+'</small></span></button>').join('')+'</div>';
 function fsFood(){
   return'<div class="obn fs fs-q">'+fsBar('food')+'<h1 class="fs-h1">'+esc(t('start.fT'))+'</h1><p class="fs-sub">'+esc(t('start.fS'))+'</p>'+

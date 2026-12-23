@@ -186,7 +186,7 @@ async function signIn(p,mail,known){
       await Promise.all([...document.querySelectorAll('.fs-gi')].map(x=>x.decode()));
       g?by('.fs-goal',new RegExp("'"+g+"'")):skip();see();const adv=+document.querySelector('.fs-row.adv .fs-num').textContent;
       n?by('.fs-row',new RegExp(','+n+'\\)')):skip();see();
-      by('.fs-row',new RegExp("'"+pl+"'"));see();document.querySelector('#fsnext').click();see();
+      by('.fs-row',new RegExp("'"+pl+"'"));see();by('.lk-foot button',/^obnGo\('tune'\)$/);see();document.querySelector('#fsnext').click();see();
       if(onboard().at==='food'){by('.fs-goal',/'lose'/);see()}
       const back=[];for(const a of ats.slice(0,-1).reverse()){document.querySelector('.fs-back').click();back.push(onboard().at===a)}
       obnGo('foodbody');ST.profile.height=170;ST.profile.bday='1990-01-01';ST.profile.born=1990;addBW(70);save();render();document.querySelector('#fscount').click();
@@ -194,13 +194,13 @@ async function signIn(p,mail,known){
       out[g||'skipped']={tiles,adv,ats:ats.join(' '),bars:bars.join(' '),back:back.every(Boolean),tpl:m.tpl,days:m.days.length,phase:(curPhase()||{}).kind,aim:ST.profile.aim};
     }
     return out});
-  const five=(adv,tpl,days,phase,aim)=>({tiles:5,adv,ats:'goal days place tune foodbody',bars:'1/5 2/5 3/5 4/5 5/5',back:true,tpl,days,phase,aim});
-  t('the goal was asked twice on the way of «Склади мені план»: five goals once, then the body, the steps counted as they are, and Back through each',()=>is(
+  const five=(adv,tpl,days,phase,aim)=>({tiles:5,adv,ats:'goal days place exact tune foodbody',bars:'1/6 2/6 3/6 4/6 5/6 6/6',back:true,tpl,days,phase,aim});
+  t('the goal was asked twice on the way of «Склади мені план»: five goals once, then the body, the steps counted as they are, "A little more exact" passed, and Back through each',()=>is(
     {muscle:W5.muscle,lose:W5.lose,recomp:W5.recomp,strong:W5.strong,health:W5.health},
     {muscle:five(3,'ul4',4,'bulk','muscle'),lose:five(3,'ppl6',6,'cut','lose'),recomp:five(3,'yard3',3,'maintain','recomp'),
      strong:five(3,'ul4',5,'maintain','strong'),health:five(2,'bw3',2,'maintain','health')}));
   t('a goal passed there is asked at the food step, and only there',()=>is(W5.skipped,Object.assign(five(2,'fb3',2,'cut','lose'),
-    {ats:'goal days place tune food foodbody',bars:'1/5 2/6 3/6 4/6 5/6 6/6'})));
+    {ats:'goal days place exact tune food foodbody',bars:'1/6 2/7 3/7 4/7 5/7 6/7 7/7'})));
   const short=await q.evaluate(()=>{ST.mesos=[];ST.draft=null;ST.profile.aim='';onboard().done=false;onboard().ask='yes';NAV=[];obnGo('welcome');
     document.querySelector('#fsgo').click();const a=[onboard().at,document.querySelectorAll('.fs-prog i').length];document.querySelector('#fsnext').click();
     return a.concat(onboard().at,document.querySelectorAll('.fs-goal').length)});

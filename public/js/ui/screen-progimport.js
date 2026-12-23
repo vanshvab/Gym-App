@@ -11,40 +11,7 @@ let PIMP=null;   // {progs:[...], draft, busy, msg}
    account key or plain text. A link is not opened (Ivan, 20 Dec): reading
    Hevy's web pages is scraping, so Hevy comes in only by its official routes,
    the API key in this field or its CSV export through the history import. Hevy is one app among many. */
-function viewProgImport(){
-  if(LK)return lkImport();
-  const first=!!onboardStep();
-  const chip=(ic,t)=>'<span>'+icon(ic,14)+t+'</span>';
-  const hero=PIMP&&PIMP.read?piReadHtml():
-    /* One card, two ways in: a file, or whatever was copied. The fanned
-       tiles say "anything goes" before a word is read. */
-    '<div class="pihero">'+
-      '<div class="pifan" aria-hidden="true"><span>'+icon('camera',22)+'</span><span>'+icon('note',24)+'</span><span>'+icon('meso',22)+'</span></div>'+
-      '<b>'+esc(t('imp.heroTitle'))+'</b>'+
-      '<p>Розпізнаю дні, вправи, сети й повтори</p>'+
-      '<button class="btn block primary" onclick="piPickFile()">'+icon('upload',18)+' Обрати файли</button>'+
-      '<div class="pichips">'+chip('camera','Скриншот')+chip('note','PDF')+chip('meso','Excel · CSV')+'</div>'+
-      '<div class="pisep"></div>'+
-      /* the field's name is said out loud too, not only shown as a placeholder (audit D15) */
-      '<div class="pipaste">'+
-        '<textarea id="pi_in" rows="1" aria-label="'+esc(t('imp.pasteLabel'))+'" placeholder="'+esc(t('imp.pasteLabel'))+'" oninput="piSense(this.value)"></textarea>'+
-        '<button class="pipbtn" id="pi_go" onclick="piPasteOrRead()">'+esc(tr('Вставити'))+'</button></div>'+
-      '<span id="pi_kind" class="pikind" aria-live="polite"></span>'+
-      /* where the share-link reader was: the two official ways from Hevy */
-      '<p class="muted sm">'+esc(t('imp.hevyRoutes'))+'</p>'+
-    '</div>';
-  /* On the kit (audit V12): its own Back, title and spacing; the reading or
-     failed state stands where the card was — same place, nothing jumps. */
-  return uiScreen({title:'Перенести програму',body:uiStack(
-    '<p class="muted sm">З будь-якого застосунку, від тренера чи з інтернету. Спершу покажу прочитане — ти перевіриш.</p>',
-    hero,
-    '<input type="file" id="pi_file" hidden accept="image/*,.pdf,.xlsx,.xls,.xlsm,.ods,.numbers,.csv,.tsv,.txt,.md,text/plain,text/csv,application/pdf" multiple onchange="piFile(this)">'+
-    '<p class="piapps">'+esc(tr('Наприклад, з'))+' <b>Hevy</b>, <b>Strong</b>, <b>Fitbod</b> '+esc(tr('чи'))+' <b>Google Sheets</b></p>',
-    /* a first run comes straight here from "I have a program" (ui/screen-onboard-start.js): a plan of one's own and the history stand here once */
-    (first?planDraftCard()+uiList([fsOwnRow()]):'')+
-    uiList([first?fsHistRow():uiRow({label:'Тренування, вага, заміри з файлів',cls:'wk-wrap',onclick:'importFilesSheet()',chev:true}),
-            uiRow({label:'Відновити резервну копію',onclick:'importSheet()',chev:true})],'Не програма, а історія?'))});
-}
+function viewProgImport(){return lkImport()}   // ui/screen-plan-look.js
 /* Empty field: the button pastes from the clipboard. Something in it: the
    same button reads it. One control, never a dead one. */
 async function piPasteOrRead(){

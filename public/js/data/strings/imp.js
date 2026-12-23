@@ -1,8 +1,6 @@
 /* OVERHUMAN — strings: bringing a program or workouts in (ui/screen-progimport.js).
    English first, Ukrainian beside it (core/lang.js). */
 strings('imp',{
-  heroTitle:    ['Photo, file or text', 'Фото, файл чи текст'],
-  pasteLabel:   ['Text or Hevy API key', 'Текст чи ключ API Hevy'],
   hevyRoutes:   ['From Hevy: paste your API key here, or add its CSV export under history below.',
                  'З Hevy: сюди можна вставити ключ API або додати його експорт CSV в історії нижче.'],
   hevyLinkNo:   ['Hevy links aren\'t opened', 'Посилання Hevy не відкриваються'],

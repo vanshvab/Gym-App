@@ -146,7 +146,6 @@ const SHEETS=[
   ['food colours',   'mealKeySheet'],   // Diary › By hour: the colour key's sheet (Ivan, 21 Dec, variant B)
   ['delete account', 'eraseAsk'],
   ['goals',          'goalsSheet'],
-  ['import files',   'importFilesSheet'],
   ['import',         'importSheet'],
   ['new food',       'newFoodSheet'],
   /* the food search's Own: own food or own dish (Ivan's variant C, 20 Dec) */
@@ -209,6 +208,9 @@ const LANG_SCREENS=[
   ['exercises: nothing found', "window.__exq='zzqqxx';NAV=[{screen:'exList',params:{}}]"],
   ['exercises: filtered',      "window.__exq='';window.__exm='chest';window.__exeq='barbell';NAV=[{screen:'exList',params:{}}]"],
   ['food: diary with entries', "TAB='food';NAV=[];ST.food.log=[];[[LANGUAGE()==='en'?'Kefir':'Кефір',250,{kcal:40,p:3.4,c:4.7,f:1}],[LANGUAGE()==='en'?'Oats':'Вівсянка',80,{kcal:370,p:13,c:60,f:7}],[LANGUAGE()==='en'?'Cola':'Кола',330,{kcal:42,p:0,c:10.6,f:0}]].forEach(function(r,i){addFood({name:r[0],g:r[1],per:r[2],meal:['Сніданок','Обід','Вечеря'][i],t:480+i*240})})"],
+  ['plan: goal',    "NAV=[{screen:'planAsk',params:{at:'goal'}}]"],
+  ['plan: days',    "NAV=[{screen:'planAsk',params:{at:'days'}}]"],
+  ['history files', "NAV=[{screen:'histImport',params:{}}]"],
   ['block draft',   "NAV=[{screen:'mesoDraft',params:{}}];render();if(typeof draftMake==='function')draftMake()"],
 ];
 
@@ -383,6 +385,7 @@ const FR_SCREENS=[
   ['fr-goal',     FR('goal')],
   ['fr-days',     FR('days')],
   ['fr-place',    FR('place')],
+  ['fr-exact',    FR('exact')],
   ['fr-own',      FR_APP("[{screen:'progImport',params:{}}]","onboardStep=function(){return 'start'};")],
   ['fr-import',   FR('import')],
   ['fr-auth',     FR('auth')],
