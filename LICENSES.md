@@ -404,3 +404,8 @@ The test pictures `test/fixtures/fitness-shirtless-body-up.jpg` and
 `test/fixtures/fitness-lower-back-curl.jpg` are `exercises/Body-Up/0.jpg` and
 `exercises/Lower_Back_Curl/0.jpg` of free-exercise-db at the pinned commit
 above (public domain, the Unlicense).
+
+## The three pictures on More (`public/img/more`)
+
+The dumbbell with a plaster, the drop and the weight stack are ours: made for OVERHUMAN with Recraft (23 Dec 2026, a paid
+plan, which gives the maker the rights to use the result commercially), then cut out and lightened for the dark theme.

@@ -79,6 +79,20 @@ const REC=[{source:'garmin_starter',kind:'activity',ext:'garmin:111',date:'2026-
       const s=await view({available:true,connected:{since:1,device:null,lastPush:null},full:false,waitlist:null});
       ok(/arrives by itself|прийдуть самі/.test(s)&&/earlier days are not included|попередні дні не надходять/.test(s),s);
     });
+    /* «Sync goes quiet and does not say» (Ivan, 22 Dec: «все так»): the list of connections says it, in words and colour. */
+    const line=async st=>{STATUS=st;await ev(()=>{NAV=[];TAB='me';connectOpen()});
+      for(const end=Date.now()+8000;Date.now()<end;await w(50))if(await ev(()=>GSTAT!==null&&!!document.querySelector('.k-list .k-sub')))break;
+      return ev(()=>{const r=[...document.querySelectorAll('.k-row')].find(x=>/garminOpen/.test(x.getAttribute('onclick')||'')),s=r&&r.querySelector('.k-sub');return s?[s.textContent,!!s.querySelector('.conn-bad'),s.scrollWidth<=s.clientWidth+1]:null})};
+    await t(lang+': the list of connections says when Garmin last sent something, or since when it is silent',async()=>{
+      const C=at=>({available:true,connected:{since:1,device:null,lastPush:Date.parse(at)},full:false,waitlist:null});
+      /* the page stands at 9 Dec, 10:00 */
+      const a=await line(C('2026-12-09T00:12:00'));ok(/^(Updated|Оновлено) .*9.*00:12$/.test(a[0])&&!a[1]&&a[2],'fresh, a little after midnight: '+a);
+      const b=await line(C('2026-12-07T10:30:00'));ok(!b[1],'47.5 h is not silence yet: '+b);
+      const c=await line(C('2026-12-06T07:00:00'));ok(/^(No new data since|Немає нових даних з) .*6.*07:00$/.test(c[0])&&c[1]&&c[2],'silent: '+c);
+      ok(/let the watch sync|дай годиннику синхронізуватися/.test(await view(C('2026-12-06T07:00:00'))),'what to do is said inside');
+      ok(!/let the watch sync|дай годиннику синхронізуватися/.test(await view(C('2026-12-09T08:00:00'))),'and only when it is needed');
+      const d=await line({available:true,connected:null,personal:{ready:true,key:true,lastPull:1,error:'401'}});ok(/failed|не вдалося/.test(d[0])&&d[1],'a failed pull: '+d);
+    });
     await t(lang+': full and not in the queue — why, and Join; no "number —"',async()=>{
       const s=await view({available:true,connected:null,full:true,waitlist:null});
       ok(/Join the queue|Стати в чергу/.test(s)&&/48/.test(s),s); ok(!/—/.test(s.replace(GARMIN_NAME_RX,'')),'a dash for a position: '+s);
@@ -120,12 +134,14 @@ const REC=[{source:'garmin_starter',kind:'activity',ext:'garmin:111',date:'2026-
       eq(r.ids,['hand1']); ok(r.gone,'the removed activity has its tombstone');
       eq(r.merged,[r.one,r.one],'the other phone\'s copy does not join the readings back, either way round');
     });
-    await t(lang+': Garmin Starter readings stay out of what the weekly AI is shown',async()=>{
+    await t(lang+': what Garmin sent, Starter or Personal, stays out of what the weekly AI is shown',async()=>{
       const r=await ev(()=>{const f={week:'2026-W50',recovery:{sleep:{now:7,norm:7.5}},recGarmin:weeklyGarminApi('2026-12-07','2026-12-13')};
         ST.daily['2026-12-09']={hrv:60,via:'garmin_starter',gk:['hrv']};
         const on=weeklyGarminApi('2026-12-07','2026-12-13'), off=weeklyGarminApi('2026-11-30','2026-12-06');
-        return{on,off,sent:weeklyRequest(Object.assign(f,{recGarmin:on}),[],'en').facts.recovery,kept:weeklyRequest(Object.assign({},f,{recGarmin:false}),[],'en').facts.recovery}});
-      eq([r.on,r.off,r.sent],[true,false,null]); eq(r.kept,{sleep:{now:7,norm:7.5}});
+        ST.daily['2026-11-25']={hrv:60,via:'garmin_personal'};
+        const own=weeklyGarminApi('2026-11-23','2026-11-29'); delete ST.daily['2026-11-25'];
+        return{on,off,own,sent:weeklyRequest(Object.assign(f,{recGarmin:on}),[],'en').facts.recovery,kept:weeklyRequest(Object.assign({},f,{recGarmin:false}),[],'en').facts.recovery}});
+      eq([r.on,r.off,r.own,r.sent],[true,false,true,null]); eq(r.kept,{sleep:{now:7,norm:7.5}});
     });
     await t(lang+': the Recovery card names "Garmin [model]" at its top',async()=>{
       eq(await ev(()=>{ST.daily['2026-12-09']={hrv:60,via:'garmin_starter',gk:['hrv'],dev:'Forerunner 965'};return recAttr(['2026-12-08','2026-12-09'])}),'<div class="recattr">Garmin Forerunner 965</div>');

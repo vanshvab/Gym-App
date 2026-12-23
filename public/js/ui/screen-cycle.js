@@ -143,8 +143,7 @@ function cycleMoreTile(){
   const s=cyState();
   const sub=s.kind==='off'?t('cycle.off'):s.kind==='none'?t('cycle.rowFirst'):s.kind==='stale'?t('cycle.staleTile',s):
     s.kind==='period'?t('cycle.rowPeriod',{n:s.day}):t('cycle.day',{n:s.day});
-  const pic=s.kind==='day'||s.kind==='period'?cyBadge(s):icon('drop',20);
-  return[pic,t('cycle.title'),sub,"go('cycle')"];
+  return[mePic('cycle'),t('cycle.title'),sub,"go('cycle')"];
 }
 /* Every old way in ("cycleSheet()" in Strategy's tile and anywhere else)
    now opens the whole cycle, not a sheet with part of it. */

@@ -139,8 +139,10 @@ function toPayload(s){
     duration_min:s.durationMin||0,volume_kg:st.vol,sets:st.sets,
     /* id: the feed card draws each movement as the mannequin and names it in the
        reader's language; prs: lifts with a new record, the card's star (liftNewBests,
-       the rule of the session summary). */
-    payload:{stim:st.stim,prs:toPayloadPrs(s),exercises:s.entries.map(e=>toPayloadEx(e,s))}};
+       the rule of the session summary).
+       fig: the man's or the woman's mannequin friends see it drawn on (Ivan, 23 Dec: «якщо там дівчина, повинен бути
+       жіночий силует»); absent while the profile does not say. */
+    payload:{stim:st.stim,prs:toPayloadPrs(s),...(SEX()?{fig:SEX()}:{}),exercises:s.entries.map(e=>toPayloadEx(e,s))}};
 }
 /* One movement as the post shares it (Ivan, 15 Dec: «Екран 1, як у Hevy»): every
    set done — weight, reps, kind (w warm-up, d drop, f failure: the logger's own
@@ -168,8 +170,17 @@ function toPayloadPrs(s){
   (s.entries||[]).forEach(e=>{if(!e||seen[e.exId])return;seen[e.exId]=1;try{if(liftNewBests(e.exId,s).length)n++}catch(x){}});
   return n;
 }
+/* The newest shared workouts go once more when the mannequin friends should see changed, so the change does not
+   wait for the next workout. The server updates the same rows: no new post, no second notice. */
+const FIG_AGAIN=5;
+function cloudFig(){
+  if(!SEX()||CL().figSent===SEX())return;
+  ST.sessions.filter(s=>CL().synced[s.id]).sort((a,b)=>a.date<b.date?1:-1).slice(0,FIG_AGAIN).forEach(s=>{CL().synced[s.id]=0});
+  CL().figSent=SEX();
+}
 async function cloudPush(force){
   if(!signedIn())return;
+  cloudFig();
   const todo=ST.sessions.filter(s=>force||!CL().synced[s.id]).slice(0,40);
   if(!todo.length)return;
   try{
