@@ -138,6 +138,7 @@ const CAL_SEED="ST.cal={};(function(){const T=today(),put=(id,n,x)=>{ST.cal[id]=
 const SHEETS=[
   ['calendar: pause',        CAL_SEED+'calPauseSheet', "3,'shift'"],
   ['calendar: another day',  CAL_SEED+'calDays', "'c2'"],
+  ['form: how to read',      'formInfo', "'bike'"],
   ['calendar: why likely',   'ST.cal={};calEstInfo'],
   /* the order of the basic foods' groups (ui/basic-foods.js), one moved, so the way back to the usual order is there */
   ['basic foods order', "basicOrderSet(['veg'].concat(basicOrder().filter(k=>k!=='veg')));bzOrderSheet"],
@@ -328,6 +329,11 @@ const ND_SCREENS=[
   ['nd-cal-add',       nd("ST.cal={};NAV=[{screen:'cal',params:{}},{screen:'calAdd',params:{sport:'bike'}}]")],
   ['nd-cal-add-gym',   nd("ST.cal={};NAV=[{screen:'cal',params:{}},{screen:'calAdd',params:{sport:'gym'}}]")],
   ['nd-cal-empty',     nd("ST.cal={};"+ndMode('cal.scope','swim')+"NAV=[{screen:'cal',params:{}}]")],
+  /* Form and Fitness (ui/screen-form.js): a plan with a race ahead, and a history too short; the sport's page with a plan for today */
+  ['nd-form',          nd(CAL_SEED+"if(window.__thr0===undefined)window.__thr0=ST.thr||{};ST.thr={p:{id:'p',kind:'power',sport:'bike',v:250,from:'2020-01-01',at:1,src:'typed',off:false}};ST.activities=ST.activities.filter(a=>!/^fmx/.test(a.id)).concat(Array.from({length:30},(_,k)=>({id:'fmx'+k,type:'bike',date:addDays(today(),-2*k-1),dur:60,np:190,dist:28,source:'garmin'})));NAV=[{screen:'form',params:{sc:'bike'}}]")],
+  ['nd-form-home',     nd("ST.cal.c5.date=today();"+ndMode('sport.scope','bike')+"NAV=[];TAB='train'")],
+  ['nd-form-short',    nd("ST.cal={};ST.activities=ST.activities.filter(a=>!/^fmx/.test(a.id)).concat({id:'fmx0',type:'swim',date:addDays(today(),-3),dur:40,dist:1.5,source:'manual'});NAV=[{screen:'form',params:{sc:'swim'}}]")],
+  ['nd-form-all',      nd("ST.cal={};ST.thr=window.__thr0||{};ST.activities=ST.activities.filter(a=>!/^fmx/.test(a.id));NAV=[{screen:'form',params:{sc:'all'}}]")],
   ['nd-patterns',      nd("NAV=[{screen:'recPat',params:{}}]")],
   ['nd-improve',       nd("NAV=[{screen:'recHow',params:{}}]")],
   ['nd-connect',       nd("NAV=[{screen:'connect'}]")],
