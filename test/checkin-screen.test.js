@@ -165,7 +165,11 @@ const DUE="ST.settings.msDay=5;ST.settings.msEvery=1;ST.profile.bw=[{date:'2026-
     ok(await pg.isVisible('#scrim #ms_waist'),'the check-in did not open the tape');
     await pg.evaluate(()=>{closeSheet();navBack()});
     is(await pg.evaluate(()=>[TAB,NAV.length]),['health',0]);
+    /* on the due day the red card is the one way in on the page (Ivan, 23 Dec: «Дублікатів також»); the day the tape
+       is written, New measurements stands under it again */
     await pg.evaluate("NAV=[{screen:'body'}];render()");
+    is(await pg.locator('#view button[onclick="msSheet()"]').count(),1,'only the red card asks on a due day');
+    await pg.evaluate("ST.profile.ms.unshift({date:today(),waist:84.5});render()");
     await pg.locator('#view button[onclick="msSheet()"]').last().click();
     ok(await pg.isVisible('#scrim #ms_waist'),'New measurements on Body did not open the tape');
     await pg.evaluate("closeSheet();NAV=[];render()");

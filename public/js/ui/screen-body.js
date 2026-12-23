@@ -179,7 +179,9 @@ function bodyTape(){
   }).join('')+'</details>';
   if(ms.length>1)h+='<details class="msmore"><summary><span><b>'+esc(tr('Історія'))+'</b><small>'+esc(t('body.msChecks',{n:ms.length,date:fmtD(ms[ms.length-1].date)}))+'</small></span><i aria-hidden="true">›</i></summary>'+ms.slice(0,24).map(r=>
     '<button class="msline" onclick="msSheet(\''+r.date+'\')"><span>'+esc(fmtD(r.date))+'</span><b class="num">'+(r.waist!=null?esc(tr('Талія'))+' '+msFmt(r.waist):'')+'</b><em>›</em></button>').join('')+'</details>';
-  h+='<button class="btn block" style="margin-top:12px" onclick="msSheet()">'+icon('plus',18)+esc(tr('Нові заміри'))+'</button>';
+  /* On a due day the red «Time to measure» card above is the way in; a second button for the same check-in would
+     only repeat it (Ivan, 23 Dec: «Дублікатів також»). On any other day the button is here. */
+  if(!msIsDue())h+='<button class="btn block" style="margin-top:12px" onclick="msSheet()">'+icon('plus',18)+esc(t('body.msNew'))+'</button>';
   return h+'</div>';
 }
 /* One site's history: every check-in that measured it, newest first, each
@@ -481,10 +483,9 @@ function bodyRemind(){
     pillRow('Як часто',[['1','Щотижня'],['2','Раз на 2 тижні']],String(s.every),'msSetEvery')+
     uiRow({cls:'remhour',label:esc(tr('Година')),raw:true,sub:esc(t('day.morning'))+' · '+esc(t('day.open')),value:String(s.hour).padStart(2,'0')+':00',chev:true,onclick:'dayOpen()'});
   const tms=msTimes(s.hour);
+  /* Settings only: on a due day the check-in is asked for by the red card at the top, not here again. */
   h+='<div class="msnext">'+
-    (now?'<div class="msnhead">'+icon('calendar',18)+'<div class="grow"><b>'+esc(tr('Час замірів'))+'</b><span>'+esc(tr('Сантиметр і три фото — дві хвилини.'))+'</span></div>'+
-        '<button class="btn sm primary" onclick="msSheet()">'+esc(tr('Записати'))+'</button></div>'
-      :'<div class="msnhead">'+icon('calendar',18)+'<div class="grow"><span>'+esc(tr('Наступні заміри'))+'</span><b>'+esc(msDayLong(due))+'</b></div></div>')+
+    (now?'':'<div class="msnhead">'+icon('calendar',18)+'<div class="grow"><span>'+esc(t('body.msNext'))+'</span><b>'+esc(msDayLong(due))+'</b></div></div>')+
     '<p>'+esc(tr(now&&due===today()?'Сьогодні нагадаю о':'Того дня нагадаю о'))+' '+esc(tms.join(', '))+'. '+esc(tr('Якщо не запишеш — ще по разу в наступні два дні. Щойно заміри записано — нагадування зупиняються.'))+
       (signedIn()&&typeof pushLive==='function'&&!pushLive()?' '+esc(tr('Щоб нагадування приходили на телефон, увімкни сповіщення в налаштуваннях.')):'')+'</p>'+
     '</div>';
