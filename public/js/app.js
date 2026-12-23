@@ -121,6 +121,7 @@ function viewFor(cur,ob){
     if(cur.screen==='calAdd')return viewCalAdd(cur.params);
     if(cur.screen==='form')return viewForm(cur.params);
     if(cur.screen==='zones')return viewZones(cur.params);
+    if(cur.screen==='calEdit')return viewCalEdit(cur.params);
     if(cur.screen==='act')return viewAct(cur.params);
     if(cur.screen==='curve')return viewCurve();
     if(cur.screen==='thrEdit')return viewThrEdit(cur.params);
