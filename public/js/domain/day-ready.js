@@ -210,6 +210,74 @@ function budgetDecide(choice,pts,date){
   learnState().dec['budget:'+(date||today())]={choice:choice==='take'?'take':'plan',pts:+pts||0,at:Date.now()};
 }
 
+/* What the budget can still change in a workout that is running, or null when nothing is left to change
+   (Ivan, 24 Dec: «виконані підходи ніколи не зникають, прибираються лише невиконані робочі, розминкові
+   лишаються»). The figures are the workout's own, as it stands now: with nothing ticked they are the plan's. */
+const budgetOwn=d=>d.entries.filter(en=>!en.wc&&!en.rec&&en.src!=null);
+const budgetWork=en=>en.sets.filter(s=>!s.warm);
+function budgetLeft(d,b){
+  if(!d||!d.entries||!b||!b.pts)return null;
+  const own=budgetOwn(d), cut=[], ease=[]; let before=0;
+  own.forEach(en=>{
+    const work=budgetWork(en), open=work.filter(s=>!s.done); before+=work.length;
+    if(!open.length)return;
+    if(b.cut[en.src]&&work.length>1)cut.push({en,set:open[open.length-1]});
+    const ex=exById(en.exId);
+    if(b.mode==='reps'&&ex&&ex.t==='compound'&&!en.tgtPlan&&legsTarget(en.tgt)!==en.tgt)ease.push(en);
+  });
+  if(!cut.length&&!ease.length)return null;
+  return Object.assign({},b,{sets:{before,after:before-cut.length},take:{cut,ease},begun:own.some(en=>en.sets.some(s=>s.done))});
+}
+/* One rep fewer, one more in reserve; the plan's target stays on the entry. True when it changed. */
+function budgetEase(en){
+  const a=legsTarget(en.tgt); if(a===en.tgt)return false;
+  en.tgtPlan=en.tgtPlan||Object.assign({},en.tgt); en.tgt=a;
+  return true;
+}
+/* The answer put into the workout. What it took is kept on the draft (`off`: the set and where it stood;
+   `eased`: the movements), so one tap gives it back exactly as it was. */
+function budgetApply(d,b,B){
+  const off=[], eased=[], L=B.choice==='take'?budgetLeft(d,b):null;
+  if(L){
+    L.take.ease.forEach(en=>{if(budgetEase(en))eased.push({src:en.src,exId:en.exId})});
+    L.take.cut.forEach(c=>{
+      const at=c.en.sets.lastIndexOf(c.set), P=d.plan&&d.plan[c.en.src];
+      c.en.sets.splice(at,1);
+      off.push({src:c.en.src,exId:c.en.exId,at,set:c.set,rec:!!(P&&P.rec)});
+      if(P)P.rec=true;
+    });
+  }
+  d.budget={choice:B.choice,pts:b.pts,at:B.at,off,eased};
+  /* The night's offer was answered here: the logger does not ask again. */
+  if(b.night&&!d.night){
+    const n=b.night.night;
+    d.night={k:B.choice==='take'?'budget':'plan',at:B.at,sleep:n.sleep.v,hrv:n.hrv?n.hrv.v:null,rhr:n.rhr?n.rhr.v:null,drop:b.night.proof.drop};
+  }
+}
+/* Undo: the sets go back where they stood and the targets are the plan's again. A movement swapped since
+   gets its set back empty and keeps its own target. Everything ticked meanwhile stays. */
+function budgetUndo(d){
+  const B=d&&d.budget; if(!B||B.choice!=='take')return false;
+  const at=Date.now(), of=src=>d.entries.find(en=>en.src===src&&!en.wc);
+  (B.off||[]).forEach(o=>{
+    const en=of(o.src); if(!en)return;
+    en.sets.splice(Math.min(o.at,en.sets.length),0,en.exId===o.exId?o.set:Object.assign({},o.set,{w:'',reps:''}));
+    if(d.plan&&d.plan[o.src])d.plan[o.src].rec=!!o.rec;
+  });
+  (B.eased||[]).forEach(o=>{const en=of(o.src);if(en&&en.exId===o.exId&&en.tgtPlan){en.tgt=en.tgtPlan;en.tgtPlan=null}});
+  d.budget={choice:'plan',pts:B.pts,at,off:[],eased:[]};
+  if(d.night&&d.night.k==='budget')d.night=Object.assign({},d.night,{k:'plan',at});
+  budgetDecide('plan',B.pts,d.date);
+  return true;
+}
+/* The movements of the day whose own floor is above the week's RIR (catalogue `rirMin`, targetRIR): the week
+   says RIR 0 and the bench still says RIR 1. {week, rir, ids} or null. */
+function dayRirFloor(m,dayIdx,w){
+  if(!m||!m.days||!m.days[dayIdx]||isDeload(m,w))return null;
+  const week=rirFor(m,w), ids=m.days[dayIdx].slots.map(sl=>sl.exId).filter(id=>targetRIR(m,w,id)>week);
+  return ids.length?{week,rir:targetRIR(m,w,ids[0]),ids}:null;
+}
+
 /* The day's answers, put into a workout as it begins (ui beginDay, after the
    plan snapshot): the lighter legs, and the budget's step. A set taken off
    by the budget is for today only, so the snapshot marks it as the recovery
@@ -220,7 +288,7 @@ function dayBrainApply(d,m){
   if(!d||!m||!d.entries)return false;
   let changed=false;
   const own=d.entries.filter(en=>!en.wc&&!en.rec&&en.src!=null);
-  const ease=en=>{const a=legsTarget(en.tgt);if(a!==en.tgt){en.tgtPlan=en.tgtPlan||Object.assign({},en.tgt);en.tgt=a;changed=true}};
+  const ease=en=>{if(budgetEase(en))changed=true};
   const L=legsDecision(d.date);
   if(L&&L.choice==='rir'){
     const o=legsLighter(m,d.dayIdx,d.week);
@@ -228,24 +296,6 @@ function dayBrainApply(d,m){
     d.legs={k:'rir',at:L.at};changed=true;
   }else if(L)d.legs={k:'plan',at:L.at};
   const B=budgetDecision(d.date), b=B?dayBudget(m,d.dayIdx,d.week):null;
-  if(B&&b){
-    if(B.choice==='take'){
-      if(b.mode==='reps')own.forEach(en=>{const ex=exById(en.exId);if(ex&&ex.t==='compound'&&!en.tgtPlan)ease(en)});
-      own.forEach(en=>{
-        if(!b.cut[en.src])return;
-        const work=en.sets.filter(s=>!s.warm&&!s.done);
-        if(work.length<2)return;
-        en.sets.splice(en.sets.lastIndexOf(work[work.length-1]),1);
-        if(d.plan&&d.plan[en.src])d.plan[en.src].rec=true;
-        changed=true;
-      });
-    }
-    d.budget={choice:B.choice,pts:b.pts,at:B.at};changed=true;
-    /* The night's offer was answered here: the logger does not ask again. */
-    if(b.night&&!d.night){
-      const n=b.night.night;
-      d.night={k:B.choice==='take'?'budget':'plan',at:B.at,sleep:n.sleep.v,hrv:n.hrv?n.hrv.v:null,rhr:n.rhr?n.rhr.v:null,drop:b.night.proof.drop};
-    }
-  }
+  if(B&&b){budgetApply(d,b,B);changed=true}
   return changed;
 }

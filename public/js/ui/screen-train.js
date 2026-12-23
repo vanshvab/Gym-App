@@ -604,6 +604,8 @@ function viewLog(){
   if(dh&&dh.hold)h+='<div class="logsub logdiet"><button class="link tiny" onclick="dietHoldSheet()">'+esc(t('train.dietHold'))+'</button></div>';
   /* After a short night the lifter's own history proves costly: an offer, never a change (ui/night-offer.js). */
   h+=nightOfferHTML(d,m);
+  /* The day's budget, one line, whichever way the workout was started (ui/ready-hint.js). */
+  h+=readyRowHTML(d,m);
   h+=wadvRow(d,m);
 
   /* First session ever: say what RIR is before asking for it. */

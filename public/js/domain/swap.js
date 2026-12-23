@@ -360,7 +360,7 @@ function draftSwap(d,ei,id,how){
   if(how==='wrong')en.was=en.was&&en.was!==id?en.was:null;
   else{const orig=en.was||en.exId; en.was=orig===id?null:orig}
   exNoteSwap(en,id,how==='wrong');
-  en.exId=id; en.hint=sg?sg.why:null; en.tgt=tgt;
+  en.exId=id; en.hint=sg?sg.why:null; en.tgt=tgt; en.tgtPlan=null;
   /* the plan's finisher: back with the plan's own movement, gone on a multi-joint one (session.js) */
   const sl=en.src!=null&&m&&m.days&&m.days[d.dayIdx]&&m.days[d.dayIdx].slots[en.src];
   if(sl&&sl.exId===id){const k=slotFinisher(m,d.week,sl,en.rec);if(k||en.mini)en.mini=k}
