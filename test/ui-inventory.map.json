@@ -21023,5 +21023,733 @@
   "screen": "weekAn",
   "block": "weekAn",
   "view": "як є"
+ },
+ "adm-overview|button|What Pro contains": {
+  "tab": "me",
+  "mode": null,
+  "screen": "admin",
+  "block": "admin",
+  "view": "як є"
+ },
+ "adm-pro|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPro",
+  "block": "adminPro",
+  "view": "як є"
+ },
+ "adm-pro|switch|Body fat from photos": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPro",
+  "block": "adminPro",
+  "view": "як є"
+ },
+ "adm-pro|switch|Drafts the next block": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPro",
+  "block": "adminPro",
+  "view": "як є"
+ },
+ "adm-pro|switch|Label from a photo": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPro",
+  "block": "adminPro",
+  "view": "як є"
+ },
+ "adm-pro|switch|More connections": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPro",
+  "block": "adminPro",
+  "view": "як є"
+ },
+ "adm-pro|switch|More programs": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPro",
+  "block": "adminPro",
+  "view": "як є"
+ },
+ "adm-pro|switch|Older statistics": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPro",
+  "block": "adminPro",
+  "view": "як є"
+ },
+ "adm-pro|switch|Picks a swap": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPro",
+  "block": "adminPro",
+  "view": "як є"
+ },
+ "adm-pro|switch|Supplement by its name": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPro",
+  "block": "adminPro",
+  "view": "як є"
+ },
+ "adm-pro|switch|Weekly report in plain words": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPro",
+  "block": "adminPro",
+  "view": "як є"
+ },
+ "adm-pro|switch|Why, and what to do": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminPro",
+  "block": "adminPro",
+  "view": "як є"
+ },
+ "adm-row|button|Plan": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "як є"
+ },
+ "pro-age|button|Add the date of birth": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-age|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-conn|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-conn|button|Choose Month or Year": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-conn|button|Order and pay": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-conn|checkbox|#pro_ok": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-conn|link|Privacy": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-conn|link|Terms and withdrawal form": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-conn|radio|Month": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-conn|radio|Year": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-early|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-ending|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-ending|button|Card and receipts": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-failing|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-failing|button|Cancel subscription": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-failing|button|Card and receipts": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-failing|button|Update the card": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-free|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-free|button|Choose Month or Year": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-free|button|Order and pay": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-free|checkbox|#pro_ok": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-free|link|Privacy": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-free|link|Terms and withdrawal form": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-free|radio|Month": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-free|radio|Year": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-gift|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-left|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-left|button|Choose Month or Year": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-left|button|Order and pay": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-left|checkbox|#pro_ok": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-left|link|Privacy": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-left|link|Terms and withdrawal form": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-left|radio|Month": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-left|radio|Year": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-month|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-month|button|Choose Month or Year": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-month|button|Order and pay": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-month|checkbox|#pro_ok": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-month|link|Privacy": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-month|link|Terms and withdrawal form": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-need|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-need|button|Choose Month or Year": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-need|button|Order and pay": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-need|checkbox|#pro_ok": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-need|link|Privacy": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-need|link|Terms and withdrawal form": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-need|radio|Month": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-need|radio|Year": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-none|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-none|button|Check again": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-none|button|Choose Month or Year": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-none|button|Order and pay": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-none|checkbox|#pro_ok": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-none|link|Privacy": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-none|link|Terms and withdrawal form": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-none|radio|Month": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-none|radio|Year": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-off|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-paid|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-paid|button|Cancel subscription": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-paid|button|Card and receipts": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-paid|button|Withdraw from contract": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-prog|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-prog|button|Choose Month or Year": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-prog|button|Order and pay": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-prog|checkbox|#pro_ok": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-prog|link|Privacy": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-prog|link|Terms and withdrawal form": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-prog|radio|Month": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-prog|radio|Year": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-row|button|Plan": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "як є"
+ },
+ "pro-stats|button|Statistics older than # months": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "stats",
+  "block": "stats",
+  "view": "як є"
+ },
+ "pro-supp|button|AI finds a supplement by its name": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "suppOwn",
+  "block": "suppOwn",
+  "view": "як є"
+ },
+ "pro-swap|button|AI picks from this list for you": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "swap",
+  "block": "swap",
+  "view": "як є"
+ },
+ "pro-weekly|button|Your week in short, in plain words": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "weekly",
+  "block": "weekly",
+  "view": "як є"
+ },
+ "pro-why|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-why|button|Choose Month or Year": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-why|button|Order and pay": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-why|checkbox|#pro_ok": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-why|link|Privacy": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-why|link|Terms and withdrawal form": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-why|radio|Month": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "pro-why|radio|Year": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro",
+  "view": "як є"
+ },
+ "sheet:pro cancel|button|Cancel subscription": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro cancel",
+  "view": "як є"
+ },
+ "sheet:pro cancel|button|Close": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro cancel",
+  "view": "як є"
+ },
+ "sheet:pro cancel|button|Keep Pro": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro cancel",
+  "view": "як є"
+ },
+ "sheet:pro label|button|AI reads the label from a photo": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "scanSheet",
+  "block": "pro label",
+  "view": "як є"
+ },
+ "sheet:pro why|button|An explanation on your own numbers": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "coachSheet",
+  "block": "pro why",
+  "view": "як є"
+ },
+ "sheet:pro withdraw|button|Close": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro withdraw",
+  "view": "як є"
+ },
+ "sheet:pro withdraw|button|Confirm withdrawal": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro withdraw",
+  "view": "як є"
+ },
+ "sheet:pro withdraw|button|Keep Pro": {
+  "tab": "me",
+  "mode": null,
+  "screen": "pro",
+  "block": "pro withdraw",
+  "view": "як є"
  }
 }

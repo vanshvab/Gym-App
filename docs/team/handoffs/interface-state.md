@@ -325,3 +325,15 @@ say the bar is on every screen (`docs/redesign/decisions.md`, Q5). It was never 
   the weeks stepped back; the stored choice of a period is kept; recaps, export and import never ask. `test/pro-limits.test.js`.
 - Coach accounts have no screen yet: `features.coach` waits for them. The athlete never pays.
 - Withdrawing is two calls: the first answers what it would be, the second carries `confirm`. Both send the language.
+- The look (Ivan, 22 Dec: «треба всюди покращити візуал, бо поки погано»): the violet weight plate is the sign of Pro. One large
+  picture for each state (`proHero`, `data-pic`: have, mine, fail, rack, steps, pair), pictures in `public/img/pro/`, rows in LICENSES.md.
+  The tiles of `proTiles()` are a sideways strip, listed in `HSCROLL`.
+- Connections (22 Dec: «обмежувати кількість інтеграцій не для про тарифу»): free holds 2 connected services at once, counted by the name
+  of the service (`mcpServices`, `worker/mcp.js`); a third gets 402 `claude.plan` and the request is not spent. Garmin never counts.
+  What is connected stays. The export has no gate in any state (`test/pro-limits.test.js`).
+- The owner's list (22 Dec: «Я буду бачити весь список, що входить в Pro… я виключу звідти»): `PRO_ITEMS` in `worker/billing.js` is the one map.
+  Admin › What Pro contains (`adminPro`) switches an item; tables `pro_switch` and its journal `pro_switch_log`; a missing row means Pro.
+  Off = free for everybody: the AI gate, the limits, `billing/me` and the tiles (`proAdds(k)`, `core/pro.js`) read the same answer.
+  A new Pro feature is a line in `PRO_ITEMS`, its words `admin.it*` and, if it has one, its tile. Never list what is not built.
+- Open: `public/privacy.html` does not name Stripe, so `test/docs-match-code.test.js` is red until the legal text is in (both languages).
+  `/terms.html` needs the withdrawal form. Norwegian texts are not built. Not tried with the real Stripe or on a real iPhone.

@@ -74,7 +74,7 @@ strings('pro',{
   progT:      ['As many programs as you like', 'Скільки завгодно програм'],
   progD:      ['The free plan has room for {n}.', 'У безкоштовному плані є місце для {n}.'],
   connT:      ['Connect everything you use', 'Скільки завгодно підключень'],
-  connD:      ['The free plan has room for {n}. Garmin is always free.', 'У безкоштовному плані є місце для {n}. Garmin завжди безкоштовно.'],
+  connD:      ['The free plan has room for {n}.', 'У безкоштовному плані є місце для {n}.'],
   also:       ['Pro also tells you what a supplement is, by its name.', 'Ще Pro за назвою розкаже, що це за добавка.'],
   /* what was tapped to come here */
   whyCount:   ['{n} of {k}', '{n} із {k}'],
