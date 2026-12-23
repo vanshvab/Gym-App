@@ -1,0 +1,93 @@
+/* OVERHUMAN — Bring a friend: a friend's camera reads MY link off the screen
+
+   What must hold for the person: the code on the page is their own link and nothing else, read by a reader that has
+   nothing to do with the library that drew it (zxing-cpp, js/scan-worker.js) from a picture of the screen — in dark
+   and light, on iPhone SE and 13, with the app's sign over the middle; Share hands over that same link; Share is
+   reachable on the SE without a scroll; no reward is promised while INVITE_REWARD is off, and the partner programme
+   has no row and no page while PARTNER_ON is off; with no server the page says so and can be tried again.
+     node test/bring.test.js */
+const fs=require('fs'),path=require('path');
+const {boot}=require('./probe.js');
+let pass=0,fail=0;
+async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
+function ok(c,m){if(!c)throw new Error(m||'not true')}
+function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
+const TOK='5e0c1d9a72b34f688d1e2f3a4b5c6d7e';      // 32 hex, the shape worker/invite.js makes
+const SIGN="CL().token='t';CL().user={handle:'demo',name:'Demo'};";
+let down=false, on=false;
+const wire=async function(p){
+  await p.route('**/api/**',function(r){return !down&&r.request().url().includes('/invite/link')
+    ?r.fulfill({contentType:'application/json',body:JSON.stringify({token:TOK})}):r.fulfill({status:503,contentType:'application/json',body:'{"error":"server"}'})});
+  /* the same app with the programme switched on: the pages must be whole on the day the constant is turned */
+  await p.route('**/data/partner-terms.js*',function(r){const s=fs.readFileSync(path.join(__dirname,'../public/js/data/partner-terms.js'),'utf8');
+    return r.fulfill({contentType:'text/javascript',body:on?s.replace('PARTNER_ON=false, INVITE_REWARD=false','PARTNER_ON=true, INVITE_REWARD=true'):s})});
+};
+const open=function(w,h){return boot({lang:'en',seed:'lifter',state:SIGN,wire:wire,page:{viewport:{width:w,height:h},deviceScaleFactor:2,hasTouch:true,isMobile:true,serviceWorkers:'block'}})};
+/* The screenshot goes to the app's own barcode worker, the way a camera frame does. */
+async function read(pg,png){
+  return pg.evaluate(async function(b64){
+    const bmp=await createImageBitmap(await (await fetch('data:image/png;base64,'+b64)).blob());
+    const w=new Worker('js/scan-worker.js');
+    try{return await new Promise(function(res,rej){
+      setTimeout(function(){rej(new Error('the reader did not answer'))},20000);
+      w.onerror=function(e){rej(new Error(e.message))}; w.onmessage=function(e){if(e.data&&e.data.id===1)res(e.data.text)};
+      w.postMessage({id:1,frame:bmp,still:true},[bmp]);
+    })}finally{w.terminate()}
+  },png.toString('base64'));
+}
+(async function(){
+  for(const [w,h] of [[375,667],[390,844]]){
+    const P=await open(w,h); if(!P){console.log('SKIP: playwright is not installed here');process.exit(0)}
+    const pg=P.page;
+    for(const th of ['dark','light'])await t(w+' '+th+': another reader gets my own link off the screen',async function(){
+      await pg.evaluate(function(th){ST.settings.theme=th;applyTheme();NAV=[];TAB='me';bringOpen()},th);
+      await pg.waitForSelector('.br-qr',{timeout:8000}); await pg.waitForTimeout(400);
+      is(await read(pg,await pg.screenshot()),new URL(pg.url()).origin+'/?inv='+TOK);
+    });
+    await t(w+': Share stands above the tab bar without a scroll, and hands over the same link',async function(){
+      const g=await pg.evaluate(function(){window.scrollTo(0,0);const b=document.querySelector('.br-acts .k-btn').getBoundingClientRect();
+        return{bottom:b.bottom,bar:document.querySelector('[data-tab="me"]').getBoundingClientRect().top}});
+      ok(g.bottom<g.bar,'Share ends at '+g.bottom+', the bar starts at '+g.bar);
+      const got=await pg.evaluate(async function(){let d=null;Object.defineProperty(navigator,'share',{configurable:true,value:async function(x){d=x}});navigator.canShare=function(){return true};
+        document.querySelector('.br-acts .k-btn').click();await new Promise(function(r){setTimeout(r,100)});return d&&d.url});
+      is(got,new URL(pg.url()).origin+'/?inv='+TOK);
+    });
+    await t(w+': no reward is promised, and there is no partner programme to be seen',async function(){
+      ok(!/\bpro\b|reward|month|free/i.test(await pg.evaluate(function(){return document.querySelector('#view').innerText})),'a reward is promised');
+      const p=await pg.evaluate(function(){NAV=[];TAB='me';render();const row=!!document.querySelector('[onclick*="partner"]');NAV=[{screen:'partner'}];render();return[row,!!document.querySelector('.pt-lead')]});
+      is(p,[false,false]);
+    });
+    await P.close();
+  }
+  await t('no server: the page says so, and trying again brings the code',async function(){
+    down=true; const P=await open(390,844), pg=P.page;
+    await pg.evaluate(function(){CLINVTOK=null;bringOpen()});
+    await pg.waitForSelector('[onclick="brAgain()"]',{timeout:8000});
+    is(await pg.evaluate(function(){return document.querySelectorAll('.br-qr,.br-acts').length}),0);
+    down=false; await pg.click('[onclick="brAgain()"]'); await pg.waitForSelector('.br-qr',{timeout:8000});
+    await P.close();
+  });
+  await t('switched on: every partner page opens from More, holds its pictures and nothing runs past the edge',async function(){
+    on=true; const P=await open(375,667), pg=P.page;
+    await pg.evaluate(function(){NAV=[];TAB='me';render();document.querySelector('[onclick*="\'partner\'"]').click()});
+    for(const k of ['shop','gym','coach','creator','ambassador','partnerHome']){
+      const r=await pg.evaluate(async function(k){
+        if(k==='ambassador'||k==='partnerHome')go(k);else{viewSet('partner.kind',k);render()}
+        const im=[...document.querySelectorAll('#view img')].filter(function(i){return getComputedStyle(i).display!=='none'});
+        im.forEach(function(i){i.loading='eager'});
+        const bad=[];for(const i of im){try{await i.decode()}catch(e){bad.push(i.src)}}
+        return{n:im.length,bad:bad,wide:document.documentElement.scrollWidth,text:document.querySelector('#view').innerText};
+      },k);
+      is([r.bad,r.wide],[[],375],k);
+      ok(r.n>=(k==='partnerHome'?0:5),k+' shows '+r.n+' pictures');
+      ok(!/pyramid|multi-?level|recruit/i.test(r.text),k);
+    }
+    await P.close();
+  });
+  await t('the share follows the people who ever started paying: 25, then 30, 35, 40, 45 at 10, 20, 50, 100',function(){
+    const f=new Function(fs.readFileSync(path.join(__dirname,'../public/js/data/partner-terms.js'),'utf8')+';return partnerLevel')();
+    is([0,9,10,19,20,49,50,99,100,500].map(function(n){return f(n).rate}),[25,25,30,30,35,35,40,40,45,45]);
+    is([f(24).left,f(24).next,f(100).next],[26,40,null]);
+  });
+  console.log('\n'+pass+' passed, '+fail+' failed'); process.exit(fail?1:0);
+})();

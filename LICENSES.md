@@ -406,6 +406,12 @@ The test pictures `test/fixtures/fitness-shirtless-body-up.jpg` and
 `exercises/Lower_Back_Curl/0.jpg` of free-exercise-db at the pinned commit
 above (public domain, the Unlicense).
 
+## Bring a friend and the partner programme (`public/img/bring`, `public/img/partner`)
+
+Both are ours. The two people over the code are cut from our own figures (`public/img/body`). The partner photographs were
+made for OVERHUMAN with Recraft (22 Dec 2026, a paid plan, which gives the maker the rights to use the result commercially)
+and composed by us; nobody in them is a real person.
+
 ## The three pictures on More (`public/img/more`)
 
 The dumbbell with a plaster, the drop and the weight stack are ours: made for OVERHUMAN with Recraft (23 Dec 2026, a paid

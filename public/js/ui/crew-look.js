@@ -615,7 +615,7 @@ searchDef('crewAdd',{
   get placeholder(){return t('crewlook.nickPh')},
   label:function(){return t('crewlook.nickPh')},
   head:function(){
-    return uiList([uiRow({label:esc(t('crewlook.invite')),raw:true,sub:esc(t('crewlook.inviteSub')),pic:uiPic('share'),onclick:'clInviteSheet()',chev:true,cls:'cl-invrow'})]);
+    return uiList([uiRow({label:esc(t('crewlook.invite')),raw:true,sub:esc(t('crewlook.inviteSub')),pic:uiPic('share'),onclick:'bringOpen()',chev:true,cls:'cl-invrow'})]);
   },
   body:function(q){
     const h=String(q||'').trim().replace(/^@/,'').toLowerCase();
@@ -661,8 +661,7 @@ searchDef('athletes',{
   }
 });
 
-/* ---------- the invite link: share, copy, QR, a new link ---------- */
-let CLINV=null;                          // {token} while the sheet is open
+/* ---------- the invite link; its page with the QR code is ui/screen-bring.js ---------- */
 let CLINVTOK=null;                       // the live invite token, fetched ahead for "Share your link" (screen-crew.js)
 let CLINVWANT=false;
 /* Asked once per visit, when a screen with "Share your link" is drawn. */
@@ -676,55 +675,7 @@ async function clInvToken(){
   try{CLINVTOK=(await api('invite/link')).token}catch(e){CLINVTOK=null}
   return CLINVTOK;
 }
-const CL_QR='js/vendor/qrcode-generator-2.0.4.js';
 const clInvUrl=function(tok){return location.origin+'/?inv='+tok};
-async function clInviteSheet(){
-  CLINV={token:null};
-  sheet('<div class="cl-invsheet">'+uiStack('<h3>'+esc(t('crewlook.invite'))+'</h3>',uiWait(t('crewlook.loading')))+'</div>');
-  try{CLINV.token=CLINVTOK=(await api('invite/link')).token}catch(e){toast(t('crew.err.other'),{kind:'warn'});closeSheet();return}
-  clInviteDraw();
-}
-function clQrSvg(text){
-  if(typeof qrcode!=='function')return'';
-  const q=qrcode(0,'M'); q.addData(text); q.make();
-  const n=q.getModuleCount(), m=2; let d='';
-  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+='M'+(c+m)+' '+(r+m)+'h1v1h-1z';
-  return'<svg class="cl-qr" viewBox="0 0 '+(n+2*m)+' '+(n+2*m)+'" role="img" aria-label="'+esc(t('crewlook.qr'))+'" shape-rendering="crispEdges">'+
-    '<rect width="100%" height="100%" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>';
-}
-async function clInviteDraw(){
-  if(!CLINV||!CLINV.token||!document.querySelector('#scrim .cl-invsheet'))return;
-  try{await loadScript(CL_QR,'qrcode')}catch(e){}
-  if(!CLINV||!document.querySelector('#scrim .cl-invsheet'))return;
-  const url=clInvUrl(CLINV.token);
-  sheet('<div class="cl-invsheet">'+uiStack('<h3>'+esc(t('crewlook.invite'))+'</h3>',
-    '<p class="sm muted">'+esc(t('crewlook.inviteHow'))+'</p>',
-    clQrSvg(url),
-    '<p class="cl-link">'+esc(url)+'</p>',
-    '<div class="cl-invacts">'+uiBtn(t('crewlook.shareBtn'),'clInviteShare(this)','primary')+uiBtn(t('crewlook.copy'),'clInviteCopy()')+'</div>',
-    uiBtn(t('crewlook.newLink'),'clInviteRevokeAsk()','ghost sm'))+'</div>');
-}
-async function clInviteShare(el){
-  const url=clInvUrl(CLINV.token), me=(CL().user||{}).handle||'';
-  const data={title:'OVERHUMAN',text:t('crew.inviteText',{h:me}),url:url};
-  try{if(navigator.share&&(!navigator.canShare||navigator.canShare(data))){await navigator.share(data);return}}
-  catch(e){if(e&&e.name==='AbortError')return}
-  clInviteCopy();
-}
-async function clInviteCopy(){
-  try{await navigator.clipboard.writeText(clInvUrl(CLINV.token));toast(t('crew.linkCopied'),{kind:'ok'})}
-  catch(e){toast(t('crewlook.copyNo'),{kind:'warn'})}
-}
-/* A new link is the next step in the same sheet (no popup over a popup). */
-function clInviteRevokeAsk(){
-  sheet('<div class="cl-invsheet">'+uiStack('<h3>'+esc(t('crewlook.newLinkQ'))+'</h3>','<p class="sm">'+esc(t('crewlook.newLinkWhat'))+'</p>',
-    uiBtn(t('crewlook.newLink'),'clInviteRevoke(this)','danger'),uiBtn(t('crew.back'),'clInviteDraw()'))+'</div>');
-}
-async function clInviteRevoke(el){
-  try{const r=await uiBusy(el,function(){return api('invite/link',{method:'POST',body:{revoke:true}})});CLINV.token=CLINVTOK=r.token;toast(t('crewlook.newLinkDone'),{kind:'ok'})}
-  catch(e){toast(t('crew.err.other'),{kind:'warn'})}
-  clInviteDraw();
-}
 
 /* ---------- a link that invites: ?add=<nickname> or ?inv=<token> ----------
    Ivan, 14 Dec: he opened his own ?add= link in Telegram, which has a browser
