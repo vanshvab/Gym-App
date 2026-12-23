@@ -320,7 +320,13 @@ self.addEventListener('fetch', e => {
               status: res.status, statusText: res.statusText, headers: res.headers
             }))
           : Promise.resolve(res);
+        /* An error page is not the app: it is never kept, and a page load the
+           server failed (5xx) opens the copy on this phone, as with no signal —
+           the app, with everything written in it, stays usable while the site is down. */
+        const kept = () => caches.match(req).then(hit => hit || caches.match('./index.html'));
+        if (req.mode === 'navigate' && res.status >= 500) return kept().then(hit => hit || res);
         return clean.then(r => {
+          if (!r.ok) return r;
           const copy = r.clone();
           caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
           return r;
