@@ -103,37 +103,36 @@ function exploreTops(P,pts){
 }
 /* ---------- what was counted so far ----------
    {v, n, ids: {track: sport, or '' for one outside the place}, hit: Map piece → number, tops: {track: [numbers]}, open: {sport: lines}, own}
-   The number of a piece: three bits for the sports that passed it, two for the sport that did so last, then that day. So
+   The number of a piece: three bits for each sport, how many of its tracks passed it (7 is seven or more). So
    tracks may come in any order, each is read once in its life, and years of them cost what the newest one costs. */
 const EXPLORED=['run','bike','hike'];
 const exploreNew=(P,v)=>({v:v,n:P.n,ids:{},hit:new Map(),tops:{},open:{run:[],bike:[],hike:[]},own:false});
 function exploreAdd(K,P,row,pts){
   const s=EXPLORED.indexOf(row.k), b=P.box;
   if(s<0||!pts.some(p=>p.lon>=b[0]&&p.lon<=b[2]&&p.lat>=b[1]&&p.lat<=b[3])){K.ids[row.id]='';return K}
-  const day=Math.max(0,Math.min(65535,Math.floor(Date.parse(String(row.at).slice(0,10))/864e5-10957)))||0;
-  explorePass(P,pts).forEach(function(id){
-    const was=K.hit.get(id)||0; K.hit.set(id,(was&7)|1<<s|(day>=was>>5?(s<<3|day<<5):was&~7));
-  });
+  explorePass(P,pts).forEach(function(id){const was=K.hit.get(id)||0;if((was>>3*s&7)<7)K.hit.set(id,was+(1<<3*s))});
   const tops=exploreTops(P,pts); if(tops.length)K.tops[row.id]=tops;
   exploreOpen([pts]).forEach(l=>K.open[row.k].push(l));
   K.ids[row.id]=row.k; if(!row.sample)K.own=true;
   return K;
 }
-/* What one choice of sport shows ('' is all of them): pieces → sport, the summits' numbers, the opened ground. */
+/* How often a street was passed, for the strength of its line: 1 once, 2 now and then, 3 often. @source S330 */
+const EXPLORE_OFTEN=[2,5];
+/* What one choice of sport shows ('' is all of them): pieces → how often, the summits' numbers, the opened ground. */
 function exploreSee(K,sport){
   const s=EXPLORED.indexOf(sport), passed=new Map(), tops={};
-  K.hit.forEach((x,id)=>{if(s<0||x&1<<s)passed.set(id,s<0?EXPLORED[x>>3&3]:sport)});
+  K.hit.forEach((x,id)=>{const n=s<0?(x&7)+(x>>3&7)+(x>>6&7):x>>3*s&7;if(n)passed.set(id,n<EXPLORE_OFTEN[0]?1:n<EXPLORE_OFTEN[1]?2:3)});
   Object.keys(K.tops).forEach(id=>{if(s<0||K.ids[id]===sport)K.tops[id].forEach(i=>{tops[i]=1})});
   return{passed:passed,tops:Object.keys(tops).map(Number),open:s<0?[].concat(K.open.run,K.open.bike,K.open.hike):K.open[sport]};
 }
-/* passed: Map piece → sport → {m, all, share, units: [{n, m, all, share}]} */
+/* passed: Map piece → how often → {m, all, share, units: [{n, m, all, share}]} */
 function exploreSum(P,passed){
   const u=P.units.map(x=>({n:x.n,m:0,all:x.m})); passed.forEach((s,id)=>{u[P.unit[id]].m+=P.m[id]});
   u.forEach(x=>{x.share=x.all?x.m/x.all:0});
   const m=u.reduce((s,x)=>s+x.m,0), all=u.reduce((s,x)=>s+x.all,0);
   return{m:m,all:all,share:all?m/all:0,units:u};
 }
-/* The passed pieces as lines for the map, joined where one follows the other: [{s: sport, c: [[lon, lat]…]}] */
+/* The passed pieces as lines for the map, joined where one follows the other: [{s: how often, c: [[lon, lat]…]}] */
 function exploreLines(P,passed){
   const out=[]; let last=-2,cur=null;
   [...passed.keys()].sort((a,b)=>a-b).forEach(function(id){

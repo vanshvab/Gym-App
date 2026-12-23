@@ -38,7 +38,6 @@ function mapLib(){
     const got=await Promise.all([import(MAP_JS),loadScript(MAP_PMJS,'pmtiles')]), G=got[0];
     G.setWorkerUrl(MAP_WORKER);
     G.addProtocol('ohm',async function(p,abort){
-      const g=/^ohm:\/\/fog\/(\d+)\/(\d+)\/(\d+)/.exec(p.url); if(g)return{data:await fogPicture(+g[1],+g[2],+g[3])};
       const m=/^ohm:\/\/(\w+)\/(\d+)\/(\d+)\/(\d+)/.exec(p.url), d=await mapTile(m[1],+m[2],+m[3],+m[4],abort&&abort.signal);
       return{data:d||(m[1]==='dem'?await mapFlat():new ArrayBuffer(0))};
     });
@@ -56,37 +55,36 @@ function mapFlat(){
   return mapFlat.p.then(b=>b.slice(0));
 }
 function mapFull(dark){
-  const s=mapStyle(dark,{base:'ohm://base/{z}/{x}/{y}',dem:'ohm://dem/{z}/{x}/{y}',world:'ohm://world/{z}/{x}/{y}'},{m:t('map.m')},!!(MAPWANT&&MAPWANT.fog)), C=MAP_INK[dark?'dark':'light'];
+  const at0={base:'ohm://base/{z}/{x}/{y}',dem:'ohm://dem/{z}/{x}/{y}',world:'ohm://world/{z}/{x}/{y}'}, fog=MAPWANT&&MAPWANT.fog;
+  if(fog){fogSet(fog);return mapMine(fog.v,fog.open>1,at0)}
+  const s=mapStyle(dark,at0,{m:t('map.m')});
   const edge=dark?'#FFFFFF':'#1A1A1D', hue=mapHue((MAPWANT&&MAPWANT.sport)||'hike'), on=['==',['get','on'],1], at=s.layers.findIndex(l=>l.type==='symbol');
   s.sources.rt={type:'geojson',data:mapLines(),promoteId:'id'};
   const line=(id,f,c,w,o)=>({id:id,type:'line',source:'rt',filter:f,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':c,'line-width':w,'line-opacity':o||1}});
   s.layers.splice(at<0?s.layers.length:at,0,
     line('rtE',['!',on],edge,mapW(8,4,15,8),.8),line('rt',['!',on],hue,mapW(8,2.6,15,5.5)),
     line('rtOnE',on,edge,mapW(8,6,15,10)),line('rtOn',on,hue,mapW(8,4,15,7)));
-  if(MAPWANT&&MAPWANT.fog)mapFogOn(s,dark,C);
   return s;
 }
-/* My map: the fog over everything but the big names, then what the person passed, each in its sport's colour, and the
-   summits, bright where they have been. w.fog {key, v, lines, lat}; w.lit [{s, c}]; w.tops [{n, h, lat, lon, on}] */
-const mapFogUrl=()=>'ohm://fog/{z}/{x}/{y}?'+FOG.rev;
+/* My map (mapMine, ui/map-style.js): what the person passed, by how often, and the summits. w.fog: the clouds (ui/map-fog.js);
+   w.lit [{s: 1…3, c}]; w.tops [{n, h, lat, lon, on}] */
 const mapLit=()=>({type:'FeatureCollection',features:((MAPWANT&&MAPWANT.lit)||[]).map(l=>({type:'Feature',properties:{s:l.s},geometry:{type:'LineString',coordinates:l.c}}))});
-const mapTops=()=>({type:'FeatureCollection',features:((MAPWANT&&MAPWANT.tops)||[]).map(p=>({type:'Feature',properties:{n:p.n,e:p.h,on:p.on?1:0},geometry:{type:'Point',coordinates:[p.lon,p.lat]}}))});
-function mapFogOn(s,dark,C){
-  fogSet(Object.assign({dark:dark},MAPWANT.fog));
-  s.sources.fog={type:'raster',tiles:[mapFogUrl()],tileSize:256,minzoom:4,maxzoom:16};
-  s.sources.lit={type:'geojson',data:mapLit()}; s.sources.tops={type:'geojson',data:mapTops()};
-  const hue=['match',['get','s'],'run',mapHue('run'),'bike',mapHue('bike'),mapHue('hike')], on=['==',['get','on'],1];
-  const lit=(id,c,w,o)=>({id:id,type:'line',source:'lit',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':c,'line-width':w,'line-opacity':o}});
-  const names=s.layers.find(l=>l.id==='alongT');                     // of the opened ground only, and whole: mapLineNames puts them
-  names.paint['text-color']=['match',['get','k'],'e',C.contT,'w',C.waterT,C.text];
-  s.layers=s.layers.filter(l=>['peak','alongT','waterT','fallT','minorT'].concat(FOG.open>1?[]:['hutT']).indexOf(l.id)<0);
-  s.layers.splice(s.layers.findIndex(l=>l.type==='symbol'),0,{id:'fog',type:'raster',source:'fog',paint:{'raster-fade-duration':0,'raster-resampling':'linear'}},
-    lit('litE',dark?'#0B0B0D':'#FFFFFF',mapW(10,2.4,13,4.6,16,11),.75),lit('lit',hue,mapW(10,1.4,13,2.8,16,7),1),names);
-  const top=(id,f,p,z)=>({id:id,type:'symbol',source:'tops',filter:f,minzoom:z,layout:{'text-field':['format','\u25B2\n',{'font-scale':.8},['get','n'],{},'\n',{},['concat',['to-string',['get','e']],' '+t('map.m')],{'font-scale':.86}],
-    'text-font':['Onest SemiBold','sans-serif'],'text-size':14,'text-anchor':'top','text-offset':[0,-.5],'text-max-width':8,'text-line-height':1.15,'text-padding':6,'symbol-sort-key':['-',0,['get','e']]},paint:p});
-  const tri=(id,f,c,z,o)=>({id:id,type:'symbol',source:'tops',filter:f,maxzoom:z,layout:{'text-field':'\u25B2','text-font':['Onest SemiBold','sans-serif'],'text-size':['interpolate',['linear'],['zoom'],8,8,11,12],'text-allow-overlap':true,'text-ignore-placement':true},paint:{'text-color':c,'text-opacity':o,'text-halo-color':C.halo,'text-halo-width':1}});
-  s.layers.push(tri('triOff',['!',on],C.sub,10.5,.45),top('topOff',['!',on],{'text-color':C.sub,'text-opacity':.6},10.5),top('topOn',on,{'text-color':C.peak,'text-halo-color':C.halo,'text-halo-width':1.8},7));
-  s.layers.forEach(function(l){if(l.id==='placeT'||l.id==='hutT'||l.id==='townT')l.paint['text-opacity']=.8});
+/* The summits reached stand over the clouds, which would cut their names; the higher first, none over another or over an edge. */
+function mapTops(){
+  const v=MAPV,w=MAPWANT; if(!v)return; const key=w&&w.fog?w.fog.key:'';
+  if(v.topKey!==key){
+    v.topKey=key; (v.tops||[]).forEach(m=>m.remove());
+    v.tops=((key&&w.tops)||[]).filter(p=>p.on).sort((a,b)=>b.h-a.h).map(function(p){
+      const e=document.createElement('div'); e.className='ohm-top'; e.innerHTML='<i></i><b translate="no">'+esc(p.n)+'</b><span>'+p.h+' '+esc(t('map.m'))+'</span>';
+      return new v.G.Marker({element:e,anchor:'top'}).setLngLat([p.lon,p.lat]).addTo(v.map);
+    });
+  }
+  const W=v.el.offsetWidth,H=mapSeen(v.el),put=[],slot=v.el.closest('[data-ohm]'),top=slot&&parseFloat(getComputedStyle(slot).marginTop)<0?-parseFloat(getComputedStyle(slot).marginTop):4;
+  v.tops.forEach(function(m){
+    const q=v.map.project(m.getLngLat()),e=m.getElement(),x=(e.offsetWidth||90)/2+2,y=e.offsetHeight||44;
+    const ok=q.x>x+6&&q.x<W-x-6&&q.y>top&&q.y+y<H-26&&!(q.x+x>W-62&&q.y<top+62)&&!put.some(o=>Math.abs(o.x-q.x)<o.w+x&&Math.abs(o.y-q.y)<y);
+    e.style.visibility=ok?'':'hidden'; if(ok)put.push({x:q.x,y:q.y,w:x});
+  });
 }
 function mapLines(){
   const w=MAPWANT||{};
@@ -157,10 +155,10 @@ function mapLineNames(){
       }
     });
   });
-  if(fog&&z>=10.5){          // lakes, parks and quarters, which the map itself would draw cut by the fog
+  if(fog&&z>=11){          // lakes, parks and quarters, which the map itself would draw cut by the fog
     const had={};
     m.querySourceFeatures('base',{sourceLayer:'name'}).forEach(function(f){
-      const n=f.properties.n, k=f.properties.k; if(!n||had[n]||['water','park','place'].indexOf(k)<0||(k==='place'&&(+f.properties.r||0)<30000000)||out.length>=36)return;
+      const n=f.properties.n, k=f.properties.k; if(!n||had[n]||['water','park','place'].indexOf(k)<0||out.length>=36)return;
       const c=f.geometry.coordinates, q=m.project(c), L=n.length*6.6;
       if(q.x<L/2+P||q.x>w-L/2-P||q.y<P||q.y>h-P-24||put.some(o=>Math.abs(o.x-q.x)<L/2+50&&Math.abs(o.y-q.y)<26)||!fogClear(c[1],c[0],z,L/2))return;
       had[n]=1; put.push({x:q.x,y:q.y,n:n}); out.push({type:'Feature',properties:{n:n,a:0,k:k==='water'?'w':'p'},geometry:f.geometry});
@@ -206,7 +204,7 @@ async function mapShow(slot){
     if(f)w.tap(f.properties.id);
   });
   map.on('dragstart',function(){if(MAPWANT&&MAPWANT.drag)MAPWANT.drag()});
-  const rest=()=>{if(MAPV){MAPV.dirty=true;mapNamesIn();if(MAPWANT&&MAPWANT.fog)exRest(MAPV.map)}}; map.on('moveend',rest); map.on('resize',rest); map.on('idle',mapLineNames);
+  const rest=()=>{if(MAPV){MAPV.dirty=true;mapNamesIn();mapTops();if(MAPWANT&&MAPWANT.fog)exRest(MAPV.map)}}; map.on('moveend',rest); map.on('resize',rest); map.on('idle',mapLineNames);
   map.on('style.load',function(){if(MAPV)MAPV.own={};rest()});
   map.on('error',function(){});
   map.on('idle',function(){MAPV&&(MAPV.idle=(MAPV.idle||0)+1)});
@@ -215,7 +213,7 @@ async function mapShow(slot){
   mapUpdate();
 }
 /* What the style itself is made for: the sport's colour, and whether there is fog. */
-const mapFace=()=>((MAPWANT||{}).sport||'')+((MAPWANT||{}).fog?'/fog':'');
+const mapFace=()=>{const w=MAPWANT||{};return(w.sport||'')+(w.fog?'/fog'+w.fog.v+(w.fog.open>1?'h':''):'')};
 function mapUpdate(){
   const v=MAPV,w=MAPWANT; if(!v||!w)return;
   const slot=document.querySelector('[data-ohm]'), dark=mapDark();
@@ -224,11 +222,12 @@ function mapUpdate(){
   else{
     const s=v.map.getSource('rt');if(s)s.setData(mapLines());
     if(w.fog&&v.map.getSource('lit')){
-      const was=FOG&&FOG.rev; fogSet(Object.assign({dark:dark},w.fog));
-      if(FOG.rev!==was){v.map.getSource('fog').setTiles([mapFogUrl()]);v.map.getSource('lit').setData(mapLit());v.map.getSource('tops').setData(mapTops())}
+      const was=FOG&&FOG.rev; fogSet(w.fog);
+      if(FOG.rev!==was){v.map.getSource('lit').setData(mapLit())}
     }
   }
   if(v.key!==w.key){v.key=w.key;mapLook(false)}
+  fogOn(); mapTops();
   ['dragPan','scrollZoom','touchZoomRotate','doubleClickZoom'].forEach(k=>v.map[k][w.still?'disable':'enable']());
   if(!w.still)v.map.touchZoomRotate.disableRotation();
   mapEnds(); mapMe(w.me?MAPME:null);

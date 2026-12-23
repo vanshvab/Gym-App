@@ -19,10 +19,8 @@ const MAP_INK={
 /* A width that grows with the zoom: mapW(11,.6,16,3). */
 const mapW=(...a)=>['interpolate',['exponential',1.5],['zoom'],...a];
 /* tiles: {base, dem, world} addresses with {z}/{x}/{y}; words: {m} the unit after a height. */
-/* Out of the fog the dark map is a step brighter, or the opened ground would be as dark as the fog. */
-const MAP_LIFT={land:'#2C2F35',forest:'#2C4739',grass:'#3A4839',rock:'#474851',urban:'#3A3C43',snow:'#5C6472',green:'#33503B',big:'#A3A3AE',mid:'#8E8E99',small:'#74747F',edge:'#17181C',path:'#F4F0E6',track:'#CFC7B8',water:'#2360A0',shore:'#3B82C4'};
-function mapStyle(dark,tiles,words,lift){
-  const C=dark&&lift?Object.assign({},MAP_INK.dark,MAP_LIFT):MAP_INK[dark?'dark':'light'], is=(k,v)=>['==',['get',k],v], any=(k,...v)=>['in',['get',k],['literal',v]];
+function mapStyle(dark,tiles,words){
+  const C=MAP_INK[dark?'dark':'light'], is=(k,v)=>['==',['get',k],v], any=(k,...v)=>['in',['get',k],['literal',v]];
   const bold=['Onest SemiBold','sans-serif'], plain=['Onest Medium','sans-serif'], m=' '+((words&&words.m)||'m');
   const fill=(id,layer,color,filter,op)=>Object.assign({id:id,type:'fill',source:'base','source-layer':layer,paint:{'fill-color':color,'fill-antialias':false,'fill-opacity':op==null?1:op}},filter?{filter:filter}:{});
   const line=(id,layer,filter,color,width,more)=>Object.assign({id:id,type:'line',source:'base','source-layer':layer,filter:filter,
@@ -83,3 +81,48 @@ function mapStyle(dark,tiles,words,lift){
 /* The layers of names that stand at a point, with the room each needs round it: a name nearer the map's edge than this is
    left out, so none is cut in half (mapNamesIn, ui/map-view.js). [left and right, above, below] in pixels. */
 const MAP_NAMES={waterT:[62,24,24],fallT:[56,18,18],minorT:[56,18,18],peak:[66,12,54],hutT:[66,14,48],placeT:[64,24,24],townT:[60,14,14]};
+
+/* My map: the opened ground under the clouds, in graphite in both themes, one colour for where the person went. No building
+   outlines in our data, so the shape of a town is its blocks: the ground lifted, its streets cut out of it. Zoomed out the
+   cuts close and the town is one shape. look, the same number as in FOGS (ui/map-fog.js): 1 the lantern, 2 relief, 3 blocks, 4 on paper, no clouds. */
+const MINE_INK={
+  1:{land:'#2A2A31',dark:'#212127',water:'#08080B',street:'#45454F',glow:'#7C52F0',name:'#FFFFFF',halo:'#101014',up:.42,shade:'#060609',lit:'#8A8A99',cont:'rgba(255,255,255,.07)',trail:'#8D8D99'},
+  2:{land:'#34343C',dark:'#2A2A31',water:'#0A0B11',street:'#50505B',glow:'#7C52F0',name:'#FFFFFF',halo:'#121217',up:.85,shade:'#030305',lit:'#B4B4C4',cont:'rgba(255,255,255,.04)',trail:'#9C9CA8'},
+  3:{land:'#4A4A55',dark:'#1E1E24',water:'#050507',street:'#0A0A0D',glow:'#8A62F5',name:'#FFFFFF',halo:'#0A0A0D',up:.5,shade:'#050507',lit:'#9A9AAA',cont:'rgba(255,255,255,.06)',trail:'#8D8D99',cut:1},
+  4:{land:'#1B1B21',dark:'#A9A9B6',water:'#D3D4DE',street:'#F4F4F6',glow:'#7C52F0',name:'#0B0B0D',halo:'#F4F4F6',up:.3,shade:'#000000',lit:'#6A6A78',cont:'rgba(255,255,255,.1)',trail:'#DADAE2',cut:1}
+};
+function mapMine(look,hills,tiles){
+  const C=MINE_INK[look], is=(k,v)=>['==',['get',k],v], cut=C.cut&&!hills, z=(...a)=>['interpolate',['linear'],['zoom'],...a];
+  const fill=(id,layer,color,filter)=>Object.assign({id:id,type:'fill',source:'base','source-layer':layer,paint:{'fill-color':color,'fill-antialias':false}},filter?{filter:filter}:{});
+  const line=(id,layer,c,color,width,more)=>({id:id,type:'line',source:'base','source-layer':layer,filter:c,layout:{'line-cap':'round','line-join':'round'},paint:Object.assign({'line-color':color,'line-width':width},more||{})});
+  const road=(id,c,w,o)=>line(id,'road',is('c',c),C.street,w,o?{'line-opacity':o}:null), bold=['Onest SemiBold','sans-serif'];
+  /* walked: once, now and then, often (EXPLORE_OFTEN) - a stronger line, never another colour; far out only the strong ones stay */
+  const lit=(id,s,w,o)=>({id:id,type:'line',source:'lit',filter:is('s',s),layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':C.glow,'line-width':w,'line-opacity':o}}), h=hills?1:0;
+  const e=look===4||cut?'#FFFFFF':C.name;
+  return{version:8,sources:{
+    ln:{type:'geojson',data:{type:'FeatureCollection',features:[]}},
+    lit:{type:'geojson',data:mapLit(),tolerance:.8},
+    base:{type:'vector',tiles:[tiles.base],minzoom:6,maxzoom:14},
+    dem:{type:'raster-dem',tiles:[tiles.dem],tileSize:256,minzoom:6,maxzoom:12,encoding:'terrarium'}},
+  layers:[
+    {id:'land',type:'background',paint:{'background-color':hills&&look!==4?MINE_INK[2].land:C.land}},
+    /* the land cover takes a garden suburb for a wood, so in a town with blocks only the parks are darker */
+    ...(cut?[]:[fill('cover','cover',C.dark,['in',['get','c'],['literal',hills?['forest']:['forest','grass','shrub','moss','crop','wetland']]])]),
+    fill('green','green',C.dark),
+    {id:'relief',type:'hillshade',source:'dem',paint:{'hillshade-shadow-color':C.shade,'hillshade-highlight-color':C.lit,'hillshade-accent-color':C.shade,'hillshade-illumination-direction':315,
+      'hillshade-exaggeration':cut?.12:hills?Math.min(1,C.up+.1):z(9,C.up,13,C.up*.9,16,C.up*.6)}},
+    line('contour','contour',is('m',0),C.cont,mapW(13,.6,16,1)),line('contour100','contour',is('m',1),C.cont,mapW(11,.6,16,1.3)),
+    line('stream','stream',is('c','river'),C.water,mapW(9,.6,16,5)),
+    fill('water','water',C.water),
+    road('small','small',cut?mapW(11,.15,13,.9,14.5,4.2,17,18):mapW(12,.3,14,1.1,17,7),cut?null:z(11.5,0,13,1)),
+    road('mid','mid',cut?mapW(10,.3,13,1.6,14.5,6,17,24):mapW(10,.3,14,1.9,17,10)),
+    road('big','big',cut?mapW(9,.5,13,2.4,14.5,8,17,28):mapW(9,.6,14,2.8,17,13)),
+    line('track','road',is('c','track'),C.trail,mapW(12,.5,16,1.6),{'line-opacity':hills?.4:0}),
+    line('path','road',is('c','path'),C.trail,mapW(9,.6,14,1.2,17,2.4),{'line-dasharray':[2,2],'line-opacity':hills?.7:z(13.5,0,14.5,.35)}),
+    lit('lit1',1,h?mapW(8,1.6,12,2.2,16,5):mapW(10,.5,12,1,14.5,2.6,17,7),h?.75:z(10.5,.3,12.5,.6,14,.8)),
+    lit('lit2',2,h?mapW(8,2.2,12,3,16,6):mapW(10,.9,12,1.8,14.5,4,17,10),h?.9:z(10.5,.75,13,.95)),
+    lit('lit3',3,h?mapW(8,3,12,4,16,8):mapW(10,1.9,12,3,14.5,6,17,14),1),
+    {id:'alongT',type:'symbol',source:'ln',layout:{'text-field':['get','n'],'text-font':['case',is('k','p'),['literal',bold],['literal',['Onest Medium','sans-serif']]],'text-size':['case',is('k','p'),14,12],'text-rotate':['get','a'],'text-rotation-alignment':'map','text-max-width':8,'text-padding':4,'symbol-sort-key':['case',is('k','p'),0,1]},
+      paint:{'text-color':e,'text-halo-color':cut?'#0B0B0D':C.halo,'text-halo-width':1.8}}
+  ]};
+}

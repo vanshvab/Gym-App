@@ -230,14 +230,17 @@ R2 bucket  ->  GET /api/map/<file> (worker/map.js)  ->  data/map-store.js  ->  u
 ## 11. My map: the fog (23 Dec), built and switched off
 
 Ivan, 23 Dec: the map is under fog, and the streets, towns and mountains come out of it where one has run, ridden or walked,
-with the share of the city passed. `EXPLORED_ON=false` (`ui/screen-explored.js`), three looks (`EXPLORED_FOG` 1 clouds, 2 flat
-darkness, 3 lantern) until he chooses.
+with the share of the city passed. `EXPLORED_ON=false` (`ui/screen-explored.js`), looks (`EXPLORED_FOG` 1 clouds
+with a lantern, 2 clouds over relief, 3 night clouds; 4 no clouds, light theme only) until he chooses. Ivan, 23 Dec: «Робимо хмари,
+але з апдейтом», «Хмари теж круті але не на білому фоні»: so under clouds the map stays dark in the light theme too. One colour;
+how often a street was passed is the strength of its line. The clouds are a WebGL picture over the map (`ui/map-fog.js`).
 
 - **The share** is the length of street passed over the length of all public streets inside the districts (S330); in the mountains
   marked trails and summits (S331). `explore/<id>.json` per place, `scripts/maps/build_explore.py`: Oslo 436 KB (141 KB gzipped,
   1 241 km), Jotunheimen 63 KB (24 KB). `index.json` lists them under `explore`. Paths in parks are not counted.
 - **Speed.** A track is counted once; the result is kept as piece numbers. 2 065 tracks, 3.5 million points: 9 s the first time,
-  the screen alive meanwhile, then half a second when one is added (desktop browser). A fog tile takes 40 to 110 ms there.
+  the screen alive meanwhile, then half a second when one is added (desktop browser). The clouds drift at 15 pictures a
+  second without redrawing the map, and stand still with reduce-motion.
 - **Places need tracks, and the app keeps none.** FIT, TCX and GPX import used the positions for nothing or for the distance and
   dropped them; Garmin's push is stripped of them in the Worker; following a route keeps them in memory. So `EXPLORED_KEEP=false`
   (`data/map-store.js`): on, an imported file leaves a thinned track (S332) in IndexedDB, about 60 bytes a kilometre.

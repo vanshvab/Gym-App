@@ -44,10 +44,14 @@ t('a point a second, wobbling 1.5 m to each side at a walk, still counts as alon
 t('a summit counts from 95 m away and not from 105',()=>{
   const at=e=>X.exploreTops(TOWN,walk(300,800,10,m=>north(m,e))); is(at(95),[0]); is(at(105),[]);
 });
-t('the sports: each its own share, all of them together, the colour of the latest whatever the order they came in',()=>{
+t('the sports: each its own share, all of them together, the same whatever the order they came in',()=>{
   const a={id:'a',k:'run',at:'2026-05-01'},b={id:'b',k:'bike',at:'2026-04-01'}, A=walk(0,500,10), B=walk(0,1000,10);
-  const see=list=>{const K=X.exploreNew(TOWN,1);list.forEach(([r,p])=>X.exploreAdd(K,TOWN,r,p));return['','run','bike','hike'].map(s=>{const q=X.exploreSee(K,s);return[q.passed.size,[...q.passed].filter(e=>e[1]==='run').length]})};
-  is(see([[a,A],[b,B]]),[[20,10],[10,10],[20,0],[0,0]]); is(see([[b,B],[a,A]]),see([[a,A],[b,B]]));
+  const see=list=>{const K=X.exploreNew(TOWN,1);list.forEach(([r,p])=>X.exploreAdd(K,TOWN,r,p));return['','run','bike','hike'].map(s=>{const q=X.exploreSee(K,s);return[q.passed.size,[...q.passed].filter(e=>e[1]===2).length]})};
+  is(see([[a,A],[b,B]]),[[20,10],[10,0],[20,0],[0,0]]); is(see([[b,B],[a,A]]),see([[a,A],[b,B]]));
+});
+t('how often: once, now and then from 2, often from 5; one walk up and down a street is once',()=>{
+  const K=X.exploreNew(TOWN,1), got=[]; for(let i=1;i<=20;i++){X.exploreAdd(K,TOWN,{id:'r'+i,k:i%2?'run':'hike',at:'2026-05-01'},walk(0,500,10).concat(walk(0,500,10).reverse()));got.push(X.exploreSee(K,'').passed.get(0))}
+  is(got.slice(0,6),[1,2,2,2,3,3]); is(got[19],3); is(X.exploreSee(K,'bike').passed.size,0);
 });
 t('a track outside the place changes nothing, and is not read again',()=>{
   const K=X.exploreNew(TOWN,1); X.exploreAdd(K,TOWN,{id:'far',k:'run',at:'2026-05-01'},walk(9000,9500,10)); is([K.hit.size,K.ids],[0,{far:''}]);

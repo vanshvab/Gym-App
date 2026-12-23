@@ -5534,9 +5534,18 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .rt-off span{color:var(--fg-2)}.rt-off b{display:block;font-size:var(--fs-xl);color:var(--fg)}
 /* My map (ui/screen-explored.js): the map from edge to edge, one big figure, a thin bar per district */
 /* as tall as leaves the figure, the sports and the next heading above the tab bar */
-.ex-map{height:clamp(240px,calc(100vh - 480px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),460px);margin-inline:calc(-1*var(--sp-4));border-radius:0}
+.ex-map{height:clamp(240px,calc(100vh - 480px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),460px);margin-inline:calc(50% - 50vw);border-radius:0;background:var(--exg)}
+.ex{--exg:#08080A}.ex .ohm-by>span{background:none;color:#C9C9D2;text-shadow:0 0 3px #000,0 0 3px #000}.ex .ohm-btn{background:#1D1D21;color:#fff}
+.ex .rt-full .ohm-by>span{background:#141417}
+.ex-paper{--exg:var(--bg)}.ex-paper .ohm-by>span{color:#4A4A52;text-shadow:none}.ex-paper .rt-full .ohm-by>span{background:var(--tile)}.ex-paper .ohm-btn{background:var(--tile);color:var(--fg)}
+/* dark: the map begins at the top of the screen, under the title, and runs out into the page with no frame */
+.ex-in .ex-map{--exup:calc(150px + env(safe-area-inset-top));height:clamp(390px,calc(100vh - 330px - env(safe-area-inset-bottom)),640px);margin-top:calc(-1*var(--exup))}
+.ex-in .ex-map:first-child{--exup:calc(74px + env(safe-area-inset-top))}
+.ex-in :is(.k-head,.k-seg){position:relative;z-index:3}
+.ex-in .ex-map .ohm-in{-webkit-mask-image:linear-gradient(#0003,#000 34%,#000 82%,#0000);mask-image:linear-gradient(#0003,#000 34%,#000 82%,#0000)}
+.ex-in .ex-map .ohm-tr{top:calc(var(--exup) + var(--sp-2))}
 .ex-big{display:flex;align-items:center;gap:var(--sp-4)}
-.ex-big b{font-size:56px;line-height:1;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.ex-big b{font-family:var(--font-brand);font-size:50px;line-height:1;font-weight:700;letter-spacing:-.04em;white-space:nowrap}
 .ex-big div{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:var(--fs-md);font-weight:600}
 .ex-big .dim{font-weight:500}
 .ex-note{margin:0}
@@ -5544,6 +5553,10 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .ex-row span{font-weight:600;min-width:0}.ex-row b{font-weight:600;font-variant-numeric:tabular-nums}
 .ex-row i{grid-column:1/-1;height:6px;border-radius:3px;background:var(--tile);overflow:hidden}
 .ex-row u{display:block;height:100%;border-radius:3px;background:var(--fg)}
+.ohm-top{display:flex;flex-direction:column;align-items:center;margin-top:-5px;color:#fff;font-size:12px;line-height:15px;font-weight:500;pointer-events:none;z-index:2;text-shadow:0 0 3px #08080A,0 0 3px #08080A,0 0 5px #08080A}
+.ohm-top b{font-size:14px;line-height:17px;font-weight:600;white-space:nowrap}
+.ohm-top i{border:5px solid transparent;border-top:0;border-bottom:8px solid #fff}
+.ohm-fog{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .ex-panel .ex-big{justify-content:center}
 html.rt-on :is(#tabbar,.appbar){display:none!important}
 /* the new design's own pieces (ui/screen-health.js, ui/screen-sport.js) */

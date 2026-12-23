@@ -9,6 +9,7 @@
 const EXPLORED_ON=false, EXPLORED_FOG=1;
 const EX_SPORT_W={run:'explored.run',bike:'explored.bike',hike:'explored.hike'};
 let EXP_M=null;                                       // {id, list, P, hit, tops, open, sample, err}
+const exLook=()=>EXPLORED_FOG===4&&mapDark()?1:EXPLORED_FOG;      // 4, without clouds, is for the light page only
 const exSport=()=>{const v=viewOf('explored.sport','');return EXPLORED.indexOf(v)>=0?v:''};
 const exPct=s=>{const p=s*100;return t('explored.pct',{n:fmtNum(p>0&&p<10?Math.max(.1,Math.round(p*10)/10):Math.round(p))})};
 const exKm=m=>fmtNum(m<10000?Math.round(m/100)/10:Math.round(m/1000));
@@ -33,7 +34,7 @@ function exSee(){
 function exMap(cls,over){
   const M=EXP_M, S=exSee(), P=M.P, b=S.box||(S.box=exploreBox(P,S.lit));
   mapWant({key:'ex/'+M.id+cls,box:b,pad:{top:10,bottom:10,left:6,right:6},max:16,
-    fog:{key:M.id+'/'+exSport()+'/'+M.n,v:EXPLORED_FOG,open:M.kind==='hills'?6:1,lines:S.open,lat:(P.box[1]+P.box[3])/2},lit:S.lit,tops:S.tops});
+    fog:{key:M.id+'/'+exSport()+'/'+M.n,v:exLook(),open:M.kind==='hills'?6:1,lines:S.open,lat:(P.box[1]+P.box[3])/2},lit:S.lit,tops:S.tops});
   return mapSlot({cls:cls,label:t('explored.map',{place:exPlaceName(),pct:exPct(S.share)}),over:over});
 }
 /* A place's name in the reader's language, when the open data has it. */
@@ -41,7 +42,7 @@ const exNameOf=x=>x?x[LANGUAGE()]||x.n:'', exPlaceName=()=>exNameOf(EXP_M.list.f
 function viewExplored(){
   const want=viewOf('explored.place','');
   if(!EXP_M||(want&&EXP_M.id!==want&&!EXP_M.wait&&!EXP_M.err))exLoad(want);
-  const M=EXP_M, page=b=>'<div class="rt ex">'+uiScreen({title:t('explored.title'),compact:true,body:b})+'</div>';
+  const M=EXP_M, page=b=>'<div class="rt ex'+(exLook()===4?' ex-paper':mapDark()?' ex-in':'')+'">'+uiScreen({title:t('explored.title'),compact:true,body:b})+'</div>';
   if(M.err)return page('<p class="muted">'+esc(t('explored.noNet'))+'</p>'+uiBtn(t('explored.again'),'EXP_M=null;render()',''));
   if(M.wait)return page(uiWait(t('explored.wait')));
   const S=exSee(), s=exSport(), have=EXPLORED.filter(k=>Object.keys(M.K.ids).some(x=>M.K.ids[x]===k)), city=M.kind==='city';
@@ -71,7 +72,7 @@ function exHow(){
 /* The map alone, to look at one street; the district under its middle is named with its share. */
 function viewExploredMap(){
   if(!EXP_M||EXP_M.wait||EXP_M.err)return viewExplored();
-  return'<div class="rt rt-go ex">'+exMap('rt-full','<button type="button" class="ohm-btn ohm-tl" aria-label="'+uiAttr(t('explored.back'))+'" onclick="back()">'+icon('back',22)+'</button>')+
+  return'<div class="rt rt-go ex'+(exLook()===4?' ex-paper':'')+'">'+exMap('rt-full','<button type="button" class="ohm-btn ohm-tl" aria-label="'+uiAttr(t('explored.back'))+'" onclick="back()">'+icon('back',22)+'</button>')+
     '<div class="rt-panel ex-panel" id="rtpanel" role="status">'+exPanel()+'</div></div>';
 }
 function exPanel(){
