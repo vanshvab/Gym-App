@@ -37,6 +37,7 @@ function viewFor(cur,ob){
     if(cur.screen==='portion')return viewPortion();
     if(cur.screen==='foodedit')return viewFoodEdit(cur.params);
     if(cur.screen==='recipe')return viewRecipe();
+    if(cur.screen==='rcp')return viewRcp(cur.params);   // a recipe of the catalogue (ui/screen-recipes.js)
     if(cur.screen==='mealedit')return viewMealEdit();
     if(cur.screen==='water')return viewWater();
     if(cur.screen==='weekAn')return viewWeekAn(cur.params);   // the week's analysis, on Strategy (ui/screen-week-an.js)

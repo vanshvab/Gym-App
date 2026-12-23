@@ -464,6 +464,70 @@ async function stand(env, o) {
       is((await W.me(b)).source, 'paid');
     }
   });
+  /* ---------- an order page and an erased account: whichever comes first ---------- */
+  const page = async (over) => { const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna');
+    const sid = (await W.call('POST', 'billing/checkout', { plan: 'month', now: true, lang: 'en' }, a)).data.url.split('/').pop();
+    const { eraseUser } = await import(path.join(ROOT, 'worker/account.js'));
+    return { W, a, sid, erase: () => eraseUser(W.env, { id: a.id, email: 'anna@example.no' }) } };
+  const settled = (W, sub, note) => { is([sub.status, W.S.refunds.map(r => r.amount), W.rows('SELECT * FROM billing_closed').length], ['canceled', [4900], 0], note);
+    is(W.rows('SELECT user_id, status FROM billing_subs'), [{ user_id: 'erased', status: 'refunded' }], note) };
+  await t('erased with the page open: the page is closed and nothing is left', async () => {
+    const { W, sid, erase } = await page(); await erase();
+    is([W.S.sessions[sid].status, W.rows('SELECT * FROM billing_closed').length, W.rows('SELECT * FROM billing_subs').length], ['expired', 0, 0]);
+  });
+  await t('paid, the notification not here yet, then erased: ended and paid back once, also when the notification comes after', async () => {
+    for (const down of [false, true]) {
+      const { W, sid, erase } = await page(), sub = W.S.pay(sid); W.S.down = down; await erase();
+      if (down) { is([sub.status, W.S.refunds.length], ['active', 0]); await W.cron(); is(W.rows('SELECT session_id FROM billing_closed').map(r => r.session_id), [sid], 'forgotten while Stripe did not answer'); W.S.down = false; await W.cron() }
+      settled(W, sub, 'down ' + down);
+      for (const x of ['customer.subscription.created', 'checkout.session.completed']) is((await W.send(x, x[1] === 'u' ? sub : W.S.sessions[sid])).status, 200);
+      await W.cron(); settled(W, sub, 'again'); is(W.log.mail.length, 0, 'a letter about it');
+    }
+  });
+  await t('erased while Stripe does not answer, then paid: the first notification ends it and pays it back; without one the cron does', async () => {
+    for (const first of ['customer.subscription.created', 'checkout.session.completed', null]) {
+      const { W, sid, erase } = await page(); W.S.down = true; await erase(); W.S.down = false;
+      is(W.S.sessions[sid].status, 'open'); const sub = W.S.pay(sid);
+      if (first) is((await W.send(first, first[1] === 'u' ? sub : W.S.sessions[sid])).status, 200); else await W.cron();
+      settled(W, sub, String(first)); await W.cron(); settled(W, sub, first + ' again'); is(W.log.mail.length, 0, 'a letter about it');
+    }
+  });
+  await t('ended but the refund did not go through: the cron repeats it, once and in full', async () => {
+    const { W, sid, erase } = await page(), sub = W.S.pay(sid), ans = W.S.answer;
+    W.S.answer = (m, p, q) => p === 'refunds' ? [500, { error: { type: 'api_error' } }] : ans(m, p, q); await erase();
+    is([sub.status, W.S.refunds.length], ['canceled', 0]); W.S.answer = ans; W.S.keys = {};      // Stripe keeps an answer under its key for a day; that day is over
+    await W.cron(); await W.cron(); settled(W, sub);
+  });
+  await t('the notification was being written while the account went: the row under the old id is ended and paid back too', async () => {
+    const { W, a, sid, erase } = await page(), sub = W.S.pay(sid); W.S.down = true; await erase(); W.S.down = false;
+    W.DB.db.prepare("INSERT INTO billing_subs (id,user_id,source,ext_id,status,renews,started_at,period_end,updated_at) VALUES ('late',?,'stripe',?,'active',1,1,?,1)").run(a.id, sub.id, Date.now() + DAY);
+    W.DB.db.prepare('INSERT INTO billing_ids (user_id, customer) VALUES (?, ?)').run(a.id, sub.customer);
+    await W.cron(); settled(W, sub); is(W.rows('SELECT * FROM billing_ids'), []);
+  });
+  await t('a subscription of nobody\'s is still only reported while a page is noted, never ended', async () => {
+    const { W, erase } = await page(); W.S.down = true; await erase(); W.S.down = false;
+    const s = W.S.sub({ metadata: { oh_user: 'someone-else' } }); is((await W.send('customer.subscription.created', s)).status, 200);
+    is([s.status, W.S.refunds.length, W.rows('SELECT user_id FROM billing_subs')], ['active', 0, [{ user_id: null }]]);
+  });
+  await t('an erasure the database refused changes nothing at Stripe, and the next try does it all', async () => {
+    const { eraseUser } = await import(path.join(ROOT, 'worker/account.js'));
+    const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna'), s = await W.buy(a), n = W.S.calls.length;
+    const DB = W.env.DB, batch = DB.batch, go = () => eraseUser(W.env, { id: a.id, email: 'anna@example.no' }); let refused = 0;
+    DB.batch = function (l) { if (l.length > 20) { refused++; throw new Error('D1_ERROR') } return batch.call(DB, l) };
+    let threw = false; try { await go() } catch (e) { threw = true } DB.batch = batch;
+    is([threw, refused, s.status, W.S.calls.length - n], [true, 1, 'active', 0]);
+    is([(await W.me(a)).source, (await W.me(a)).renews, W.rows('SELECT kill FROM billing_subs')[0].kill], ['paid', true, 0]);
+    await go(); is([s.status, W.rows('SELECT user_id FROM billing_subs')[0].user_id], ['canceled', 'erased']);
+  });
+  await t('the order page and every letter name the same way to the plan', async () => {
+    const M = await import(path.join(ROOT, 'worker/billing-mail.js')), src = fs.readFileSync(path.join(ROOT, 'public/js/data/strings/pro.js'), 'utf8'), how = /howCancel:\s*\['(.*?)', '(.*?)'\]/.exec(src);
+    is([how[1].includes('More → Plan'), how[2].includes('Інше → План')], [true, true]);
+    const d = { plan: 'year', price: '349 kr', trial: true, started: 1, asked: 1, next: 2, until: 2, withdrawUntil: 3, at: 1, terms: '2026-12-21', phone: '', address: '' };
+    for (const [lang, want] of [['en', 'More → Plan'], ['uk', 'Інше → План'], ['no', 'More → Plan']]) for (const kind of ['start', 'cancel', 'withdraw', 'first', 'renew', 'run']) {
+      const x = JSON.stringify(M.billingLetter(kind, lang, d)), ways = x.match(/[A-Za-zА-Яа-яІіЇї]+ → [A-Za-zА-Яа-яІіЇї]+/g) || [];
+      if (['start', 'first', 'renew', 'run'].includes(kind)) ok(ways.length, kind + ' ' + lang + ' names no way'); is(ways.filter(w => w !== want), [], kind + ' ' + lang);
+    }
+  });
   /* ---------- connected services (Ivan, 22 Dec: «обмежувати кількість інтеграцій не для про тарифу») ---------- */
   const CB = 'https://claude.ai/api/mcp/auth_callback', crypto = require('crypto');
   /* One service connected the way Claude does it: registers, asks, the person allows, the code is traded. */

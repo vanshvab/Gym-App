@@ -2181,6 +2181,7 @@ function pfUnitPick(i){
 }
 function pfSource(f){
   if(f.mvt)return t('food.srcMvt');
+  if(f.rcp){const r=recipeById(f.rcp);return t(r&&r.cook>0?'recipes.srcRaw':'recipes.src')}
   return f.src==='recipe'?t(f.drink?'food.rcSrcDrink':'food.rcSrc'):tr(SRC_N[f.src]||(f.code?'Open Food Facts':'Свій продукт'));
 }
 /* ---------- when it was eaten (Ivan, 14 Dec: "по кліку на той час повинна
@@ -2265,9 +2266,11 @@ function pfFullComp(){
 /* What else can be done to this food. A product from a shop's database
    whose numbers are wrong is corrected under its own code; one that turned
    out to be something else is read off its label again. Your own food is
-   simply changed; a dish is changed, duplicated or deleted. */
+   simply changed; a dish is changed, duplicated or deleted — while it is among my dishes: one opened from a recipe
+   of the catalogue is not kept anywhere yet, so there is nothing to duplicate or delete, and changing it makes it mine. */
 function pfMenuItems(){
   const f=PF; if(!f)return[];
+  if(f.src==='recipe'&&!dishById(f.id))return[[t(f.drink?'food.drinkEdit':'food.dishEdit'),'pfEditDish()']];
   if(f.src==='recipe')return[[t(f.drink?'food.drinkEdit':'food.dishEdit'),'pfEditDish()'],[t('food.dishDup'),'pfDupDish()'],[t(f.drink?'food.drinkDelete':'food.dishDelete'),'pfDelDish()',1]];
   if(f.src==='custom'||f.src==='label')return[[t('food.foodChange'),'pfFix()']];
   if(f.code)return[[t('food.wrongNumbers'),'pfFix()'],[t('food.otherProduct'),'pfOther()']];

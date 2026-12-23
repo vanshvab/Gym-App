@@ -272,9 +272,9 @@ the account holder, and chosen by Ivan. No name, logo or text of a real company 
 
 ## Recipe pictures (`public/img/recipes`)
 
-One picture per recipe, in two sizes: `<recipe id>.webp` (1200 × 900, the recipe page) and `<recipe id>-s.webp`
-(480 × 360, the card). They are vendored, never hot-linked. `test/recipe-images.test.js` holds this table against the
-folder: every file has a row, every row has both files, and each file carries its own credit or AI mark inside (XMP).
+One picture per recipe, in three sizes: `<recipe id>.webp` (1200 × 900, the recipe page), `<recipe id>-m.webp`
+(720 × 540, the card on a sharp screen) and `<recipe id>-s.webp` (480 × 360, the card). They are vendored, never hot-linked. `test/recipe-images.test.js` holds this table against the
+folder: every file has a row, every row has all three files, and each file carries its own credit or AI mark inside (XMP).
 
 **Photographs — Unsplash License.** Found on unsplash.com with the free-licence filter; the line "Free to use under
 the Unsplash License" was read on each photo's own page on 11 Dec 2026 and the licence text again on 13 Dec 2026
@@ -289,7 +289,7 @@ with the label "Illustration". The originals carry the generators' C2PA manifest
 signature, so each file here says it instead in its XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`), and the
 originals are kept outside the repository (Ivan's Canva uploads, the Figma file "OVERHUMAN recipe illustrations").
 
-**Adding or replacing a picture.** Put both sizes in the folder under the recipe's id and add or change its row below:
+**Adding or replacing a picture.** Put all three sizes in the folder under the recipe's id and add or change its row below:
 `Unsplash photo` with the author and the page, `AI illustration` with the tool, or `Own photo` with whose it is.
 Which photo, why it matches and what was rejected is recorded in the project document `claude/knowledge/recipe-photos.md`.
 

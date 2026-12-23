@@ -8,6 +8,7 @@
      api/invoices/object           parent.subscription_details.subscription
      api/invoice-payment/list      payment.payment_intent; filters payment[type], payment[payment_intent]
      api/refunds/create            a second refund → 400 charge_already_refunded
+     api/checkout/sessions/list    filter subscription
      api/checkout/sessions         status open | complete | expired; only an open one expires
      api/idempotent_requests       the same key gives the first answer; with other
                                    parameters, 400 idempotency_error
@@ -88,6 +89,7 @@ function stripeStand(o) {
       return [200, X.sessions[sid] = { id: sid, object: 'checkout.session', status: 'open', payment_status: 'unpaid', customer: q.get('customer'), subscription: null, livemode: X.live,
         url: 'https://checkout.stripe.com/c/pay/' + sid, price: q.get('line_items[0][price]'), submeta }];
     }
+    if (path === 'checkout/sessions' && m === 'GET') return [200, { object: 'list', has_more: false, data: Object.values(X.sessions).filter(s => s.subscription === q.get('subscription')) }];
     if ((k = path.match(/^checkout\/sessions\/(\w+)(\/expire)?$/))) {
       const s = X.sessions[k[1]];
       if (!s) return err(404, 'resource_missing', 'session');

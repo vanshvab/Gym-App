@@ -188,6 +188,7 @@ export async function billingTables(env) {
       sub_id TEXT NOT NULL, kind TEXT NOT NULL, k TEXT NOT NULL, lang TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (sub_id, kind, k))`),
     e.DB.prepare(`CREATE TABLE IF NOT EXISTS billing_ids (
       user_id TEXT PRIMARY KEY, customer TEXT UNIQUE, session_id TEXT, session_at INTEGER)`),
+    e.DB.prepare('CREATE TABLE IF NOT EXISTS billing_closed (session_id TEXT PRIMARY KEY, at INTEGER NOT NULL, tried_at INTEGER NOT NULL DEFAULT 0)'),
     e.DB.prepare('CREATE TABLE IF NOT EXISTS pro_switch (k TEXT PRIMARY KEY, pro INTEGER NOT NULL, at INTEGER NOT NULL)'),
     e.DB.prepare('CREATE TABLE IF NOT EXISTS pro_switch_log (id TEXT PRIMARY KEY, k TEXT NOT NULL, pro INTEGER NOT NULL, at INTEGER NOT NULL)'),
   ]));
@@ -345,7 +346,7 @@ async function sayDue(env, row, t, dep) {
 /* ---------- the row a subscription becomes ---------- */
 /* `readAt` is when the read was STARTED: an answer that was asked for earlier
    never overwrites one asked for later. Returns the row as it now stands. */
-async function storeSub(env, sub, readAt, dep, refundedInvoice) {
+async function storeSub(env, sub, readAt, dep, refundedInvoice, closed) {
   await billingTables(env);
   const t = Date.now(), ext = sub.id, meta = sub.metadata || {}, customer = idOf(sub.customer);
   const prev = await env.DB.prepare("SELECT user_id, refunded_at, withdraw_at FROM billing_subs WHERE source = 'stripe' AND ext_id = ?1").bind(ext).first();
@@ -359,6 +360,9 @@ async function storeSub(env, sub, readAt, dep, refundedInvoice) {
     if (own) user = said && said !== own.user_id ? null : own.user_id;
     else user = said && await env.DB.prepare('SELECT 1 AS y FROM users WHERE id = ?1').bind(said).first() ? said : null;
   }
+  /* Bought on a page whose account was erased meanwhile (billing_closed): no one's, and to be ended and paid back. */
+  const was = user, gone = user === 'erased' ? null : closed || (user ? null : await closedOf(env, ext));
+  if (gone) user = 'erased';
   const item = (sub.items && sub.items.data && sub.items.data[0]) || {}, price = item.price || {};
   const ms = s => typeof s === 'number' ? s * 1000 : null;
   const back = refundedInvoice && refundedInvoice === idOf(sub.latest_invoice) ? t : null;
@@ -380,6 +384,10 @@ async function storeSub(env, sub, readAt, dep, refundedInvoice) {
       status === 'grace' ? (ms(item.current_period_start) || t) + BILL.graceDays * DAY : null, ended,
       typeof price.unit_amount === 'number' ? price.unit_amount : null, price.currency || null, sub.livemode ? 0 : 1,
       billLang(meta.lang), str(meta.terms, 20) || null, Date.parse(meta.asked_at) || null, back, readAt, t).run();
+  if (gone) await env.DB.batch([
+    env.DB.prepare("UPDATE billing_subs SET user_id = 'erased', kill = 1, withdraw_at = COALESCE(withdraw_at, ?2) WHERE source = 'stripe' AND ext_id = ?1").bind(ext, t),
+    env.DB.prepare('DELETE FROM billing_ids WHERE user_id = ?1').bind(was || ''),
+    env.DB.prepare('DELETE FROM billing_closed WHERE session_id = ?1').bind(gone)]);
   const row = await env.DB.prepare("SELECT * FROM billing_subs WHERE source = 'stripe' AND ext_id = ?1").bind(ext).first();
   if (!row.user_id) {
     if (!prev) await dep.ownerAlert(env, 'billing:unclaimed', 'a subscription without an account',
@@ -395,11 +403,11 @@ async function storeSub(env, sub, readAt, dep, refundedInvoice) {
 }
 /* Read again from Stripe. null when Stripe has no such subscription; throws
    when Stripe could not be read, so the caller answers "later". */
-async function syncSub(env, ext, dep, refundedInvoice) {
+async function syncSub(env, ext, dep, refundedInvoice, closed) {
   const at = Date.now(), r = await stripe(env, 'GET', 'subscriptions/' + ext);
   if (r.status === 404) return null;
   if (!r.ok || r.data.id !== ext) throw new Error('billing: subscription not read');
-  return storeSub(env, r.data, at, dep, refundedInvoice);
+  return storeSub(env, r.data, at, dep, refundedInvoice, closed);
 }
 
 /* ---------- ending one now, with or without the money back ---------- */
@@ -511,6 +519,13 @@ async function checkout(env, me, url, body, dep) {
   if (!to || !okId(r.data.id, 'cs')) return fail('billing.retry', 503);
   await env.DB.prepare(`INSERT INTO billing_ids (user_id, session_id, session_at) VALUES (?1, ?2, ?3)
     ON CONFLICT(user_id) DO UPDATE SET session_id = ?2, session_at = ?3`).bind(me.id, r.data.id, t).run();
+  /* The account was erased while Stripe made the page: the page is closed too. */
+  if (!(await env.DB.prepare('SELECT 1 AS y FROM users WHERE id = ?1').bind(me.id).first())) {
+    await env.DB.batch([env.DB.prepare('INSERT OR IGNORE INTO billing_closed (session_id, at) VALUES (?1, ?2)').bind(r.data.id, t),
+      env.DB.prepare('DELETE FROM billing_ids WHERE user_id = ?1').bind(me.id)]);
+    await closeSession(env, r.data.id, dep).catch(() => false);
+    return fail('billing.retry', 503);
+  }
   return json({ url: to });
 }
 
@@ -612,7 +627,11 @@ export async function stripeWebhook(env, raw, headers, dep) {
       const x = await subOfPayment(env, idOf(o.payment_intent));
       if (x) { ext = x.ext; if (ev.type === 'charge.refunded' && o.refunded === true) refunded = x.invoice; }
     }
-    if (okId(ext, 'sub')) await syncSub(env, ext, dep, refunded); else ext = '';
+    if (okId(ext, 'sub')) {
+      const row = await syncSub(env, ext, dep, refunded);
+      /* an erased account's, still to be ended: now, or by the cron */
+      if (row && row.user_id === 'erased' && row.kill && (!row.ended_at || (row.withdraw_at && !row.refunded_at))) await finishRow(env, row, dep).catch(() => false);
+    } else ext = '';
   } catch (e) {
     /* No row for the event: Stripe sends it again for up to three days. */
     console.log('billing webhook', ev.type, e && e.message);
@@ -641,6 +660,13 @@ export async function billingCron(env, dep, now) {
     if (r.withdraw_at && t - r.withdraw_at > DAY) await dep.ownerAlert(env, 'billing:refund', 'a refund is waiting',
       `Stripe subscription ${r.ext_id}: a withdrawal older than a day is not refunded yet. Refund it in the Stripe Dashboard.`);
   }
+  const pages = await env.DB.prepare('SELECT session_id, at FROM billing_closed ORDER BY tried_at LIMIT ?1').bind(BILL.sweep).all();
+  for (const r of pages.results || []) {
+    if (await closeSession(env, r.session_id, dep).catch(() => false)) continue;
+    await env.DB.prepare('UPDATE billing_closed SET tried_at = ?2 WHERE session_id = ?1').bind(r.session_id, t).run();
+    if (t - r.at > DAY) await dep.ownerAlert(env, 'billing:page', 'an order page is waiting',
+      `Stripe checkout page ${r.session_id}: not settled for more than a day. Look it up in the Stripe Dashboard.`);
+  }
   const unsaid = await env.DB.prepare(`SELECT s.* FROM billing_subs s WHERE s.withdraw_at > ?1 AND s.user_id != 'erased'
     AND NOT EXISTS (SELECT 1 FROM billing_msgs m WHERE m.sub_id = s.id AND m.kind = 'withdraw') LIMIT ?2`).bind(t - 14 * DAY, BILL.sweep).all();
   for (const r of unsaid.results || []) await say(env, r, 'withdraw', '1', dep);
@@ -657,18 +683,46 @@ export async function billingCron(env, dep, now) {
 }
 
 /* ---------- deleting an account (worker/account.js) ---------- */
-/* Before the rows lose their person: every subscription is marked to end now
-   and the open checkout page is closed. Stripe not answering never stops an
-   erasure — the mark stays on the row and the cron finishes it. */
-export async function billingForget(env, me) {
+/* The erasure's own transaction marks every subscription to end (kill) and keeps the number of the last order page in
+   billing_closed. Read before it: what to finish. Called after it: finish it at Stripe now. What Stripe does not
+   answer is left on those two rows, and the cron repeats it until it is done. */
+export async function billingOwed(env, me) {
   await billingTables(env);
-  await env.DB.prepare("UPDATE billing_subs SET kill = 1 WHERE user_id = ?1 AND source = 'stripe' AND ended_at IS NULL").bind(me.id).run();
+  const { results } = await env.DB.prepare("SELECT id FROM billing_subs WHERE user_id = ?1 AND source = 'stripe' AND ended_at IS NULL").bind(me.id).all();
+  return { subs: (results || []).map(r => r.id), session: (await idsOf(env, me.id)).session_id || null };
+}
+const QUIET = { ownerAlert: async () => false, mail: async () => false };
+export async function billingClose(env, owed) {
   if (!env.STRIPE_SECRET_KEY) return;
-  const { results } = await env.DB.prepare('SELECT * FROM billing_subs WHERE user_id = ?1 AND kill = 1 AND ended_at IS NULL').bind(me.id).all();
-  const quiet = { ownerAlert: async () => false, mail: async () => false };
-  for (const r of results || []) await finishRow(env, r, quiet).catch(() => false);
-  const ids = await idsOf(env, me.id);
-  if (ids.session_id && Date.now() - ids.session_at < DAY) await stripe(env, 'POST', 'checkout/sessions/' + ids.session_id + '/expire');
+  for (const id of owed.subs) {
+    const r = await env.DB.prepare('SELECT * FROM billing_subs WHERE id = ?1 AND kill = 1').bind(id).first();
+    if (r) await finishRow(env, r, QUIET).catch(() => false);
+  }
+  if (owed.session) await closeSession(env, owed.session, QUIET).catch(() => false);
+}
+/* An order page whose account is gone. Still open: closed. Paid: the subscription ends and everything paid goes back,
+   unless the account had it (its row is there), then it only ends. True when the page is settled and its row is gone. */
+async function closeSession(env, sid, dep) {
+  const drop = async () => { await env.DB.prepare('DELETE FROM billing_closed WHERE session_id = ?1').bind(sid).run(); return true; };
+  if ((await stripe(env, 'POST', 'checkout/sessions/' + sid + '/expire')).ok) return drop();
+  const s = await stripe(env, 'GET', 'checkout/sessions/' + sid);
+  if (s.status === 404 || (s.ok && s.data.status === 'expired')) return drop();
+  const ext = s.ok && s.data.status === 'complete' ? idOf(s.data.subscription) : '';
+  if (!okId(ext, 'sub')) return false;
+  const row = await syncSub(env, ext, dep, null, sid);
+  await drop();                                              // the subscription's own row carries what is left to do
+  if (row && (row.kill || row.withdraw_at)) await finishRow(env, row, dep);
+  return true;
+}
+/* The noted order page a subscription nobody has was bought on, or null. Asked only while a page is noted. */
+async function closedOf(env, ext) {
+  if (!(await env.DB.prepare('SELECT 1 AS y FROM billing_closed LIMIT 1').first())) return null;
+  const r = await stripe(env, 'GET', 'checkout/sessions', { subscription: ext, limit: 1 });
+  if (!r.ok) throw new Error('billing: order page not read');
+  const s = (r.data.data || [])[0], sid = idOf(s);
+  if (!sid || !(await env.DB.prepare('SELECT 1 AS y FROM billing_closed WHERE session_id = ?1').bind(sid).first())) return null;
+  if (s.status !== 'complete') throw new Error('billing: order not settled yet');      // the money first; Stripe sends it again
+  return sid;
 }
 
 /* ---------- Pro given by the owner ---------- */

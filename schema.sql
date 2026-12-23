@@ -732,6 +732,14 @@ CREATE TABLE IF NOT EXISTS billing_ids (
   session_at  INTEGER
 );
 
+-- The order page an erased account had opened last, until Stripe says it is settled (closed, or paid, ended and paid
+-- back). Only the page's number: no account, no customer. The row goes when it is done.
+CREATE TABLE IF NOT EXISTS billing_closed (
+  session_id  TEXT PRIMARY KEY,
+  at          INTEGER NOT NULL,
+  tried_at    INTEGER NOT NULL DEFAULT 0
+);
+
 -- Which items of Pro the owner has switched (worker/billing.js PRO_ITEMS): pro 1 = only with Pro, 0 = free for
 -- everybody; no row = the code's default, Pro. The log has one row per change. No person in either.
 CREATE TABLE IF NOT EXISTS pro_switch (

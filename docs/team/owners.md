@@ -125,6 +125,7 @@ onboard     public/js/ui/screen-wizard.js
 onboard     public/js/domain/onboard-flow.js
 foodui      public/js/ui/screen-food.js
 foodui      public/js/ui/screen-food-an.js
+foodui      public/js/ui/screen-recipes.js
 foodui      public/js/ui/basic-foods.js
 foodui      public/js/data/basic-art.js
 foodui      public/js/ui/screen-meals.js
@@ -214,6 +215,8 @@ nutrition   worker/supp-lookup.js
 
 food        public/js/domain/food*.js
 food        public/js/data/foods.js
+food        public/js/data/recipes.js
+food        public/js/domain/recipe-rules.js
 food        public/js/data/food-icons.js
 
 endurance   public/js/domain/train-load.js

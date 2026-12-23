@@ -278,6 +278,7 @@ const UK_ALLOWED=new Set([
   'Marta','marta','lifts',  // the name and handle of the seeded session (test/probe.js), on every screen that names the account
   'http','localhost','prog',   // the address of a program's link on the test server
   'Olena','olena','Taras','taras',   // the friends a program is sent to (SHR_SCREENS)
+  'Unsplash','Sonny','Mauricio',   // the credit under a recipe's photograph (nd-recipe): the site and its author, spelled as the author spells it
   'HRV','Body','Battery',
   'ROUVY','Hammerhead','Karoo','MyWhoosh','Mac','Windows',  // where a planned workout is sent, and the computers its folder is on
   'SWOLF',                  // seconds and strokes of a pool length: the same abbreviation in every language, explained behind its (i)
@@ -342,6 +343,12 @@ const ND_SCREENS=[
   ['nd-food-log',      nd(ndMode('food.scope','log')+"NAV=[];TAB='food'")],
   ['nd-food-strategy', nd(ndMode('food.scope','strategy')+"NAV=[];TAB='food'")],
   ['nd-food-recipes',  nd(ndMode('food.scope','recipes')+"NAV=[];TAB='food'")],
+  /* a recipe of the catalogue (ui/screen-recipes.js), for one and for two; the catalogue with one meal chosen, then nothing found */
+  ['nd-recipe',        nd("NAV=[{screen:'rcp',params:{id:'chicken-rice-broccoli',n:1}}]")],
+  ['nd-recipe-two',    nd("NAV=[{screen:'rcp',params:{id:'chili',n:2}}]")],
+  ['nd-recipes-meal',  nd(ndMode('food.scope','recipes')+ndMode('rcp.meal','dinner')+ndMode('rcp.level','balanced')+"NAV=[];TAB='food'")],
+  ['nd-recipes-none',  nd(ndMode('food.scope','recipes')+ndMode('rcp.meal','')+ndMode('rcp.level','')+"viewSet('rcp.fav',1);NAV=[];TAB='food'")],
+  ['nd-recipes-reset', nd("viewSet('rcp.fav',0);NAV=[];TAB='food'")],
   ['nd-stats-all',     nd(ndMode('stats.scope','all')+"NAV=[];TAB='prog'")],
   ['nd-stats-gym',     nd(ndMode('stats.scope','gym')+"NAV=[];TAB='prog'")],
   ['nd-stats-bike',    nd(ndMode('stats.scope','bike')+"NAV=[];TAB='prog'")],

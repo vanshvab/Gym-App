@@ -32,7 +32,7 @@ import { once } from './lib/db.js';
 import { garminForget } from './garmin.js';
 import { linksForget } from './links.js';
 import { foodFixForget } from './food-fix.js';
-import { billingForget } from './billing.js';
+import { billingOwed, billingClose } from './billing.js';
 
 export const ERASE_TTL = 10 * 60 * 1000;      // a code works for 10 minutes
 export const ERASE_TRIES = 5;                 // wrong tries before the code burns
@@ -69,8 +69,10 @@ export const ERASE = [
      note (it may quote their request) — worker/admin.js. */
   ['admin_access',     "UPDATE admin_access SET target_id = 'erased', note = NULL WHERE target_id = ?1"],
   /* What was paid stays in the books without the person (retention.js); a
-     subscription is ended before this (billingForget, below). */
-  ['billing_subs',     "UPDATE billing_subs SET user_id = 'erased', note = NULL WHERE user_id = ?1"],
+     subscription is marked to end and the last order page is noted in the same
+     transaction; Stripe is told after it (billingClose, below, then the cron). */
+  ['billing_subs',     "UPDATE billing_subs SET user_id = 'erased', note = NULL, kill = CASE WHEN source = 'stripe' AND ended_at IS NULL THEN 1 ELSE kill END WHERE user_id = ?1"],
+  ['billing_closed',   'INSERT OR IGNORE INTO billing_closed (session_id, at) SELECT session_id, CAST(unixepoch() * 1000 AS INTEGER) FROM billing_ids WHERE user_id = ?1 AND session_id IS NOT NULL'],
   ['billing_ids',      'DELETE FROM billing_ids WHERE user_id = ?1'],
   ['ai_weekly',        'DELETE FROM ai_weekly WHERE user_id = ?1'],
   ['weekly_prefs',     'DELETE FROM weekly_prefs WHERE user_id = ?1'],
@@ -127,6 +129,7 @@ export const NOT_PERSONAL = {
   pro_switch: 'which items of Pro the owner has switched, for everybody; no user id',
   pro_switch_log: 'when an item of Pro was switched; no user id',
   billing_events: 'numbers of the notifications from Stripe already handled, so one is not handled twice; no user id',
+  billing_closed: 'the number of an order page whose account is gone, until Stripe says it is settled; no user id, no address, nothing about who',
   billing_msgs: 'which letter about which subscription left and when; no address, no text, no user id. The subscription row it names loses its person above',
   admin_daily: 'one line a day of totals for the owner\'s panel: accounts and how many were seen in 7 and 30 days; no user id',
   research:   'anonymous pooled patterns under a code made on the phone; the server cannot link it to an account (withdrawn from the phone, which also does it when the account is deleted there: ui/screen-erase.js)',
@@ -196,9 +199,7 @@ export async function eraseUser(env, me) {
   /* Garmin is told the consent is withdrawn before its tokens are erased
      (its terms require it), and the freed slot goes to the waitlist. */
   await garminForget(env, me);
-  /* A paid subscription ends with the account: nobody is charged for one that
-     no longer exists. */
-  await billingForget(env, me);
+  const owed = await billingOwed(env, me);
   await linksForget(env, me);
   /* Many tables are made on first use (push, avatars, the weekly report…), so
      a database where nobody ever used a feature does not have its table — and
@@ -210,4 +211,7 @@ export async function eraseUser(env, me) {
     const st = env.DB.prepare(sql);
     return /\?2/.test(sql) ? st.bind(me.id, me.email || '') : st.bind(me.id);
   }).concat(await foodFixForget(env, me.id)));
+  /* A paid subscription ends with the account. Stripe is told only now: an erasure that failed has changed
+     nothing there, and one that went through is finished by the cron if Stripe does not answer. */
+  await billingClose(env, owed).catch(e => console.log('billing close', e && e.message));
 }

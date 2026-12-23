@@ -48,7 +48,7 @@ strings('pro',{
   more:       ['More from what you already record', 'Більше з того, що вже записуєш'],
   moreSub:    ['Explanations, reports and your whole history.', 'Пояснення, звіти й уся історія.'],
   signT:      ['Sign in to see your plan', 'Увійди, щоб побачити свій план'],
-  aiOff:      ['AI is switched off in Access and privacy. Pro waits until you switch it on.', 'AI вимкнено в розділі «Доступи і приватність». Pro чекає, поки ввімкнеш.'],
+  aiOff:      ['AI is off, so the parts of Pro that use it do not work. The time runs on.', 'AI вимкнено, тож частини Pro з AI не працюють. Час Pro іде далі.'],
   age:        ['Pro can be bought from the age of 18.', 'Купити Pro можна з 18 років.'],
   ageBorn:    ['Your date of birth is not in the profile yet.', 'У профілі ще немає твоєї дати народження.'],
   ageBtn:     ['Add the date of birth', 'Додати дату народження'],

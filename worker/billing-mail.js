@@ -24,6 +24,9 @@ const day = (ms, lang) => fmt(ms, lang, { day: 'numeric', month: 'long', year: '
 const OSLO = { en: ' (Oslo time)', uk: ' (час Осло)', no: ' (norsk tid)' };
 const clock = (ms, lang) => ms ? fmt(ms, lang, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) + OSLO[lang] : '';
 
+/* Where the plan is in the app: the path the order page names too (pro.howCancel; test/worker-billing.test.js holds them
+   equal). The app has no Norwegian, so a Norwegian letter names the English buttons. */
+export const PRO_PATH = { en: 'More → Plan', uk: 'Інше → План', no: 'More → Plan' };
 /* 4900, 'nok' → '49 kr'; 490, 'eur' → '4.90 EUR'. */
 export function moneyText(minor, currency) {
   const c = String(currency || 'nok').toUpperCase(), v = (minor || 0) / 100;
@@ -43,8 +46,8 @@ const TEXT = {
         ['What you ordered', `OVERHUMAN Pro, ${v.plan === 'year' ? 'yearly' : 'monthly'} — a digital service in the OVERHUMAN app.`],
         ['Price', `${v.price} ${v.per}, VAT included. ` + (v.trial ? `The first payment is on ${v.next}, then on the same date every ${v.plan}.` : `The first payment was on ${v.started}, the next is on ${v.next}, then on the same date every ${v.plan}.`)],
         ['Term', 'It runs until you cancel. No minimum term.'],
-        ['How to cancel', `Profile → Subscription → Cancel, by email to hello@overhuman.app${v.phone ? ', or by phone on ' + v.phone : ''}. Cancelling takes effect from the next payment period.` + (v.trial ? ` Cancel before ${v.next} and you pay nothing.` : '')],
-        ['Right to withdraw', `You can withdraw up to and including ${v.withdrawUntil}. Use “Withdraw from contract” in Profile → Subscription, or email us. You get back everything you paid within 14 days.` + (v.asked ? ` On ${v.asked} you asked for Pro to start straight away.` : '')],
+        ['How to cancel', `${PRO_PATH.en} → Cancel subscription, by email to hello@overhuman.app${v.phone ? ', or by phone on ' + v.phone : ''}. Cancelling takes effect from the next payment period.` + (v.trial ? ` Cancel before ${v.next} and you pay nothing.` : '')],
+        ['Right to withdraw', `You can withdraw up to and including ${v.withdrawUntil}. Use “Withdraw from contract” in ${PRO_PATH.en}, or email us. You get back everything you paid within 14 days.` + (v.asked ? ` On ${v.asked} you asked for Pro to start straight away.` : '')],
         ['Price changes', 'We email you at least 30 days ahead. You can then cancel at no cost.'],
         ['Payment', 'Card payment is handled by Stripe (Link). Your receipt comes from Link.'],
         ['Your data', 'When Pro ends you keep everything you recorded, and the free version works as before.'],
@@ -59,11 +62,11 @@ const TEXT = {
       rows: [['Agreement', `OVERHUMAN Pro, ordered on ${v.started}.`], ['Your statement', 'I withdraw from this agreement.']],
       foot: 'The subscription has ended. Your account and everything in it stay as they are.' }),
     first: v => ({ subject: `OVERHUMAN Pro: your first payment is on ${v.next}`, heading: 'Your first payment is coming',
-      lead: `Your free period ends on ${v.next}. From then on OVERHUMAN Pro is ${v.price} ${v.per}, VAT included.`, foot: `Cancel before ${v.next} in Profile → Subscription, or by replying to this email, and you pay nothing.` }),
+      lead: `Your free period ends on ${v.next}. From then on OVERHUMAN Pro is ${v.price} ${v.per}, VAT included.`, foot: `Cancel before ${v.next} in ${PRO_PATH.en}, or by replying to this email, and you pay nothing.` }),
     renew: v => ({ subject: `OVERHUMAN Pro renews on ${v.next}`, heading: 'Your subscription renews soon',
-      lead: `Your OVERHUMAN Pro renews on ${v.next}: ${v.price} ${v.per}, VAT included.`, foot: `You don’t want it? Cancel before ${v.next} in Profile → Subscription, or by replying to this email.` }),
+      lead: `Your OVERHUMAN Pro renews on ${v.next}: ${v.price} ${v.per}, VAT included.`, foot: `You don’t want it? Cancel before ${v.next} in ${PRO_PATH.en}, or by replying to this email.` }),
     run: v => ({ subject: 'Your OVERHUMAN Pro is still running', heading: 'Your subscription is still running',
-      lead: `Your OVERHUMAN Pro subscription is still running: ${v.price} ${v.per}, next payment ${v.next}. You can cancel any time in Profile → Subscription or by replying to this email.` }),
+      lead: `Your OVERHUMAN Pro subscription is still running: ${v.price} ${v.per}, next payment ${v.next}. You can cancel any time in ${PRO_PATH.en} or by replying to this email.` }),
     accept: v => `I accept the [terms](${TERMS_URL}) and order OVERHUMAN Pro with an obligation to pay: ${v.price} ${v.per}, VAT included, from today until I cancel.`,
   },
   uk: {
@@ -73,8 +76,8 @@ const TEXT = {
         ['Що замовлено', `OVERHUMAN Pro ${v.per} — цифрова послуга в застосунку OVERHUMAN.`],
         ['Ціна', `${v.price} ${v.per} з ПДВ. ` + (v.trial ? `Перше списання — ${v.next}, далі того самого числа ${v.plan === 'year' ? 'щороку' : 'щомісяця'}.` : `Перше списання — ${v.started}, наступне — ${v.next}, далі того самого числа ${v.plan === 'year' ? 'щороку' : 'щомісяця'}.`)],
         ['Строк', 'Діє, доки не скасуєш. Мінімального строку немає.'],
-        ['Як скасувати', `Профіль → Підписка → Скасувати${v.phone ? ', листом на hello@overhuman.app або телефоном ' + v.phone : ' або листом на hello@overhuman.app'}. Скасування діє з наступного платіжного періоду.` + (v.trial ? ` Якщо скасуєш до ${v.next}, не заплатиш нічого.` : '')],
-        ['Право відмовитися', `Відмовитися від договору можна до ${v.withdrawUntil} включно. Натисни «Відмовитися від договору» в Профіль → Підписка або напиши нам. Усе сплачене повернемо протягом 14 днів.` + (v.asked ? ` Запит почати Pro одразу записано: ${v.asked}.` : '')],
+        ['Як скасувати', `${PRO_PATH.uk} → Скасувати підписку${v.phone ? ', листом на hello@overhuman.app або телефоном ' + v.phone : ' або листом на hello@overhuman.app'}. Скасування діє з наступного платіжного періоду.` + (v.trial ? ` Якщо скасуєш до ${v.next}, не заплатиш нічого.` : '')],
+        ['Право відмовитися', `Відмовитися від договору можна до ${v.withdrawUntil} включно. Натисни «Відмовитися від договору» у розділі ${PRO_PATH.uk} або напиши нам. Усе сплачене повернемо протягом 14 днів.` + (v.asked ? ` Запит почати Pro одразу записано: ${v.asked}.` : '')],
         ['Зміна ціни', 'Повідомимо листом щонайменше за 30 днів. Тоді можна скасувати без витрат.'],
         ['Оплата', 'Картку обробляє Stripe (Link). Квитанція прийде від Link.'],
         ['Твої дані', 'Коли Pro закінчиться, усі записи лишаться з тобою, а безкоштовна версія працюватиме як раніше.'],
@@ -89,11 +92,11 @@ const TEXT = {
       rows: [['Договір', `OVERHUMAN Pro, замовлено ${v.started}.`], ['Твоя заява', 'Відмовляюся від цього договору.']],
       foot: 'Підписку завершено. Акаунт і все в ньому лишаються як були.' }),
     first: v => ({ subject: `OVERHUMAN Pro: перше списання ${v.next}`, heading: 'Наближається перше списання',
-      lead: `Безкоштовний період закінчується ${v.next}. Відтоді OVERHUMAN Pro коштує ${v.price} ${v.per} з ПДВ.`, foot: `Скасуй до ${v.next} у Профіль → Підписка або відповіддю на цей лист — і не заплатиш нічого.` }),
+      lead: `Безкоштовний період закінчується ${v.next}. Відтоді OVERHUMAN Pro коштує ${v.price} ${v.per} з ПДВ.`, foot: `Скасуй до ${v.next} у розділі ${PRO_PATH.uk} або відповіддю на цей лист — і не заплатиш нічого.` }),
     renew: v => ({ subject: `OVERHUMAN Pro продовжиться ${v.next}`, heading: 'Підписка скоро продовжиться',
-      lead: `Твій OVERHUMAN Pro продовжиться ${v.next}: ${v.price} ${v.per} з ПДВ.`, foot: `Не потрібно? Скасуй до ${v.next} у Профіль → Підписка або відповіддю на цей лист.` }),
+      lead: `Твій OVERHUMAN Pro продовжиться ${v.next}: ${v.price} ${v.per} з ПДВ.`, foot: `Не потрібно? Скасуй до ${v.next} у розділі ${PRO_PATH.uk} або відповіддю на цей лист.` }),
     run: v => ({ subject: 'Твій OVERHUMAN Pro триває', heading: 'Твоя підписка триває',
-      lead: `Твоя підписка OVERHUMAN Pro триває: ${v.price} ${v.per}, наступне списання ${v.next}. Скасувати можна будь-коли в Профіль → Підписка або відповіддю на цей лист.` }),
+      lead: `Твоя підписка OVERHUMAN Pro триває: ${v.price} ${v.per}, наступне списання ${v.next}. Скасувати можна будь-коли у розділі ${PRO_PATH.uk} або відповіддю на цей лист.` }),
     accept: v => `Приймаю [умови](${TERMS_URL}) і замовляю OVERHUMAN Pro з обов’язком оплати: ${v.price} ${v.per} з ПДВ, від сьогодні й доки не скасую.`,
   },
   no: {
@@ -103,8 +106,8 @@ const TEXT = {
         ['Hva du har bestilt', `OVERHUMAN Pro, ${v.plan === 'year' ? 'årsabonnement' : 'månedsabonnement'} — en digital tjeneste i appen OVERHUMAN.`],
         ['Pris', `${v.price} ${v.per} inkl. mva. ` + (v.trial ? `Første trekk er ${v.next}, deretter samme dato ${v.plan === 'year' ? 'hvert år' : 'hver måned'}.` : `Første trekk var ${v.started}, neste er ${v.next}, deretter samme dato ${v.plan === 'year' ? 'hvert år' : 'hver måned'}.`)],
         ['Varighet', 'Abonnementet løper til du sier det opp. Ingen bindingstid.'],
-        ['Slik sier du opp', `Profil → Abonnement → Si opp${v.phone ? ', på e-post til hello@overhuman.app eller på telefon ' + v.phone : ' eller på e-post til hello@overhuman.app'}. Oppsigelsen gjelder fra neste betalingsperiode.` + (v.trial ? ` Sier du opp før ${v.next}, betaler du ingenting.` : '')],
-        ['Angrerett', `Du kan angre avtalen til og med ${v.withdrawUntil}. Bruk «Angre avtalen» under Profil → Abonnement, eller send oss en e-post. Da får du tilbake alt du har betalt, innen 14 dager.` + (v.asked ? ` Du ba ${v.asked} om at Pro skulle starte med en gang.` : '')],
+        ['Slik sier du opp', `${PRO_PATH.no} → Cancel subscription${v.phone ? ', på e-post til hello@overhuman.app eller på telefon ' + v.phone : ' eller på e-post til hello@overhuman.app'}. Oppsigelsen gjelder fra neste betalingsperiode.` + (v.trial ? ` Sier du opp før ${v.next}, betaler du ingenting.` : '')],
+        ['Angrerett', `Du kan angre avtalen til og med ${v.withdrawUntil}. Bruk «Withdraw from contract» under ${PRO_PATH.no}, eller send oss en e-post. Da får du tilbake alt du har betalt, innen 14 dager.` + (v.asked ? ` Du ba ${v.asked} om at Pro skulle starte med en gang.` : '')],
         ['Prisendring', 'Vi varsler deg på e-post minst 30 dager før. Du kan da si opp uten kostnad.'],
         ['Betaling', 'Kortbetalingen går gjennom Stripe (Link). Kvitteringen får du fra Link.'],
         ['Dataene dine', 'Når Pro slutter, beholder du alt du har registrert, og gratisversjonen fungerer som før.'],
@@ -119,11 +122,11 @@ const TEXT = {
       rows: [['Avtale', `OVERHUMAN Pro, bestilt ${v.started}.`], ['Meldingen din', 'Jeg angrer denne avtalen.']],
       foot: 'Abonnementet er avsluttet. Kontoen din og alt i den blir som før.' }),
     first: v => ({ subject: `OVERHUMAN Pro: første trekk ${v.next}`, heading: 'Første trekk nærmer seg',
-      lead: `Gratisperioden din varer til ${v.next}. Fra da av koster OVERHUMAN Pro ${v.price} ${v.per} inkl. mva.`, foot: `Sier du opp før ${v.next} under Profil → Abonnement, eller ved å svare på denne e-posten, betaler du ingenting.` }),
+      lead: `Gratisperioden din varer til ${v.next}. Fra da av koster OVERHUMAN Pro ${v.price} ${v.per} inkl. mva.`, foot: `Sier du opp før ${v.next} under ${PRO_PATH.no}, eller ved å svare på denne e-posten, betaler du ingenting.` }),
     renew: v => ({ subject: `OVERHUMAN Pro fornyes ${v.next}`, heading: 'Abonnementet fornyes snart',
-      lead: `OVERHUMAN Pro fornyes ${v.next}: ${v.price} ${v.per} inkl. mva.`, foot: `Vil du ikke fortsette? Si opp før ${v.next} under Profil → Abonnement, eller ved å svare på denne e-posten.` }),
+      lead: `OVERHUMAN Pro fornyes ${v.next}: ${v.price} ${v.per} inkl. mva.`, foot: `Vil du ikke fortsette? Si opp før ${v.next} under ${PRO_PATH.no}, eller ved å svare på denne e-posten.` }),
     run: v => ({ subject: 'Abonnementet ditt på OVERHUMAN Pro løper fortsatt', heading: 'Abonnementet ditt løper fortsatt',
-      lead: `Abonnementet ditt på OVERHUMAN Pro løper fortsatt: ${v.price} ${v.per}, neste trekk ${v.next}. Du kan si opp når som helst under Profil → Abonnement eller ved å svare på denne e-posten.` }),
+      lead: `Abonnementet ditt på OVERHUMAN Pro løper fortsatt: ${v.price} ${v.per}, neste trekk ${v.next}. Du kan si opp når som helst under ${PRO_PATH.no} eller ved å svare på denne e-posten.` }),
     accept: v => `Jeg godtar [vilkårene](${TERMS_URL}) og bestiller OVERHUMAN Pro med betalingsplikt: ${v.price} ${v.per} inkl. mva., fra i dag og til jeg sier opp.`,
   },
 };

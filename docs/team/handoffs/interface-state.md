@@ -400,4 +400,9 @@ say the bar is on every screen (`docs/redesign/decisions.md`, Q5). It was never 
   with what the year saves, counted from the two prices (`proSaving`); it opens only while `canBuy`.
   The stay-with-Pro screen waits for his next round. The receipt is said to come by email (the seller's own docs), never to which address.
 - `public/privacy.html` names Stripe and says that nothing can be bought yet: change that sentence the day the shop opens.
+- Before the shop opens (listed 23 Dec, none of it built):
+  - the deletion screen names a running subscription and its refund rule; an account with a paid subscription is asked about it, not deleted silently;
+  - terms, version 2, with the withdrawal form;
+  - the privacy page: how long payment rows are kept;
+  - `PRO_YEARLY`, the seller's address and phone (`SELLER_ADDRESS`, `SELLER_PHONE`).
 - Open: `/terms.html` needs the withdrawal form. Norwegian texts are not built. Not tried with the real Stripe or on a real iPhone.

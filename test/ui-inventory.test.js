@@ -50,6 +50,7 @@ const DATA_ROWS=[
   {sel:'.exrow',name:'rows: exercise'},                         // a movement of the catalogue (exList, search, pick, swap)
   {sel:'[onclick^="locPickCountry("]',name:'rows: country'},      // the country search of Location
   {sel:'[onclick^="locPickCity("]',name:'rows: city'},            // the city search of Location (data/cities.json)
+  {sel:'.rcp-card',name:'rows: recipe'},                        // a dish of the recipe catalogue (data/recipes.js)
   {sel:'.bzt',name:'rows: basic food'}                          // a food of the catalogue (data/foods.js) on Add food
 ];
 
