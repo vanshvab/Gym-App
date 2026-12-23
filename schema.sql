@@ -659,3 +659,33 @@ CREATE TABLE IF NOT EXISTS admin_daily (
 );
 
 CREATE TABLE IF NOT EXISTS schema_meta (k TEXT PRIMARY KEY, at INTEGER NOT NULL);
+
+-- Wahoo, Polar, Hammerhead (worker/links.js): the link with its tokens sealed, a sign-in under way,
+-- and the ids of workouts waiting for the person's phone. No workout is stored here.
+CREATE TABLE IF NOT EXISTS link_accounts (
+  user_id     TEXT NOT NULL,
+  service     TEXT NOT NULL,
+  ext_user    TEXT NOT NULL,
+  access_enc  TEXT,
+  refresh_enc TEXT,
+  access_exp  INTEGER,
+  listed_at   INTEGER,
+  lost_at     INTEGER,
+  created_at  INTEGER NOT NULL,
+  PRIMARY KEY (user_id, service)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_link_accounts_ext ON link_accounts(service, ext_user);
+CREATE TABLE IF NOT EXISTS link_flow (
+  state      TEXT PRIMARY KEY,
+  user_id    TEXT NOT NULL,
+  service    TEXT NOT NULL,
+  expires_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS link_waiting (
+  user_id    TEXT NOT NULL,
+  service    TEXT NOT NULL,
+  ext_id     TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  taken_at   INTEGER,
+  PRIMARY KEY (user_id, service, ext_id)
+);

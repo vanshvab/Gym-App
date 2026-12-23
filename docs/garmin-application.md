@@ -28,13 +28,16 @@ a real watch. The code side is in `docs/GARMIN.md`. Requirements were checked ag
 
 ## 1. The form
 
+The answers in the order of the form as read on 23 December 2026 (business service, industry, vendors, business model) are in
+`partner-applications.md`, section Garmin; where the two differ, that page is newer.
+
 Garmin's form is drawn by JavaScript. The fields below are the ones Garmin's page text names; any field not listed
 here is answered from the texts in section 2.
 
 | Field | Answer |
 |---|---|
 | Company Name | *the ENK's legal name* |
-| Company Website URL | `https://overhuman.app` |
+| Company Website URL | `https://overhuman.app/about` |
 | Company Privacy Policy URL | `https://overhuman.app/privacy.html#garmin` |
 | Contact Name | Ivan *(surname)* |
 | Job Title | Founder / Owner |
