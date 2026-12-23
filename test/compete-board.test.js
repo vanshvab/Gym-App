@@ -148,9 +148,9 @@ const until=(page,fn,arg)=>page.waitForFunction(fn,arg,{timeout:15000});
   const afterReload=await A.value("({ask:!!document.querySelector('.cp-ask'),v:ST.settings.planShare.v})");
   t('after a reload the answer is kept and the card is not shown again',function(){is(afterReload,{ask:false,v:'yes'})});
 
-  /* 4. Withdraw in Settings → Privacy. */
-  await A.sheet('setSheet()','#view .setpage #p_plan');   // Settings is a screen since 20 Dec (#224); its row opens the switch in a sheet
-  await press(A,'#view .setpage #p_plan');
+  /* 4. Withdraw in Settings → Access and privacy › Friends and visibility (the old Privacy panel's home since 21 Dec). */
+  await A.sheet("setSheet();go('access')",'#view [onclick="cpShareSheet()"]');   // its row opens the switch in a sheet
+  await press(A,'#view [onclick="cpShareSheet()"]');
   await until(p,()=>!!document.querySelector('#scrim [role=switch][aria-checked=true]'));
   await press(A,'#scrim [role=switch]');
   for(let i=0;i<60&&rows(W,'ivan').length;i++)await p.waitForTimeout(100);

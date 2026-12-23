@@ -161,12 +161,12 @@ const asked=a=>a.value("!!document.querySelector('#scrim #wcq')");
   is(await a.value("ST.draft.entries.some(en=>en.wc)"),false,'and no blocks are added');
   await a.value("(closeSheet(),ST.draft=null,save(),1)");
 
-  /* The Settings row changes it to "Yes". */
-  await a.screen("TAB='me';NAV=[];setSheet()",'#p_wc');
-  await p.click('#p_wc button'); await p.waitForTimeout(150);
+  /* The Settings › Training row changes it to "Yes" (Settings in sections, Ivan, 21 Dec: «Да, підходить тоді.»). */
+  await a.screen("TAB='me';NAV=[];setSheet();go('setTrain')",'#p_wc');
+  await p.click('#p_wc'); await p.waitForTimeout(150);
   await p.click('#wcyes'); await p.waitForTimeout(150);
   is(await a.value("ST.settings.warmCool"),true,'the Settings row changes the answer to yes');
-  is(await a.value("!SHEET&&NAV.length===1&&NAV[0].screen==='settings'&&!!document.querySelector('#view #p_wc')"),true,'and goes back to Settings');   // a screen since 20 Dec
+  is(await a.value("!SHEET&&NAV.map(x=>x.screen).join()==='settings,setTrain'&&!!document.querySelector('#view #p_wc')"),true,'and goes back to Settings › Training');
   await a.value("(closeSheet(),1)");
 
   /* "Yes": the blocks are in, they are no sets, and the plan is not offered them. */
