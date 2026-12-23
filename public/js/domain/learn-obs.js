@@ -147,7 +147,8 @@ function lrnBlockObs(m,k){
     /* The session that broke: the last one in that week to work the muscle. */
     const last=ss.filter(s=>wk==null||s.week===wk).sort((a,b)=>a.date<b.date?1:-1)[0];
     const bad=!!(last&&lrnBadNight(last.date)), cardio=!!(last&&lrnAfterCardio(last,k));
-    out.push({kind:'break',v:st.mrv,w:bad||cardio?LRN.half:1,block:m.id,name:m.name,date:last?last.date:null,bad,cardio});
+    /* A limit found in the first days back after time off measured the days off (training.js, BACK): no evidence. */
+    if(!last||!afterBreak(last.date))out.push({kind:'break',v:st.mrv,w:bad||cardio?LRN.half:1,block:m.id,name:m.name,date:last?last.date:null,bad,cardio});
   }
   /* The most a whole week carried with no drop in it, before any break. */
   const weeks={};

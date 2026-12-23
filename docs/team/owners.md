@@ -116,6 +116,10 @@ health      public/js/ui/screen-health.js
 health      public/js/ui/screen-connect.js
 health      public/js/ui/sleep-fix.js
 health      public/js/ui/more-friends.js
+health      public/js/ui/screen-bring.js
+health      public/js/ui/screen-partner.js
+health      public/js/data/partner-terms.js
+health      public/js/data/partner-tips.js
 onboard     public/js/ui/screen-onboard*.js
 onboard     public/js/ui/screen-wizard.js
 onboard     public/js/domain/onboard-flow.js
@@ -135,6 +139,10 @@ training    public/js/domain/training.js
 training    public/js/domain/meso.js
 training    public/js/domain/session*.js
 training    public/js/domain/plan-*.js
+training    public/js/domain/program-share.js
+training    public/js/data/program-take.js
+training    public/js/ui/program-send.js
+training    worker/shares.js
 training    public/js/domain/programs.js
 training    public/js/domain/swap.js
 training    public/js/domain/warmup.js

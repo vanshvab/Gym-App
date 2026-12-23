@@ -105,6 +105,20 @@ function planReturnAdvice(m,now){
   return{kind:canRepeat?'repeat':'go',gap,week,canRepeat};
 }
 
+/* The same question for the plan that is on, before a day of it is started (Ivan, 23 Dec: «Коли після довгої перерви
+   починаєш тренування, показувати вікно»): planReturnAdvice, or null when there is nothing to ask. Somebody who kept
+   training off the plan had no break, so a workout of any kind in the last PAUSE_DAYS counts, unless it is itself one
+   of the first after time off. The answer is kept once per break, ST.learn.dec['back:<block>:<last day trained>'] =
+   {choice, at}: a decision like the others there, so neither a reload nor the other device asks again. */
+const planBackKey=m=>'back:'+m.id+':'+planLastUsed(m);
+function planBackDue(m,now){
+  const adv=planReturnAdvice(m,now); if(adv.kind==='go'||!m.active)return null;
+  if(learnRead().dec[planBackKey(m)])return null;
+  const day=iso(new Date(now||Date.now())), from=addDays(day,-PAUSE_DAYS);
+  return ST.sessions.some(s=>s&&s.date>=from&&s.date<=day)&&!afterBreak(day)?null:adv;
+}
+function planBackDecide(m,choice){learnState().dec[planBackKey(m)]={choice:choice,at:stampAt()}}
+
 /* ---------- one plan on, whatever arrived ----------
    Two devices can each switch a different programme on while apart. Joined,
    the state can hold two plans marked on, or a plan still marked on that the

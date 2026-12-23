@@ -373,10 +373,10 @@ const nm=e=>e.name.toLowerCase();
 const credits=(e,ks,priOnly)=>(priOnly?e.pri:e.pri.concat(e.sec||[])).filter(k=>ks.indexOf(k)>=0);
 const RULES=[
   ['no press, push-up, dip or fly credits a leg muscle or the lower back',
-    e=>/\b(bench press|chest press|floor press|push ?-?ups?|dips?|squeeze press|svend press|pec deck|fly|flye|crossover|shoulder press|overhead press|military press|arnold press|z press)\b/.test(nm(e))&&!/burpee|reverse|rear|walk|squat|lunge|pike|thruster|push press/.test(nm(e)),
+    e=>/\b(bench press|chest press|floor press|push ?-?ups?|dips?|squeeze press|svend press|pec deck|fly|flye|crossover|shoulder press|overhead press|military press|arnold press|z press)\b/.test(nm(e))&&!/burpee|reverse|rear|walk|squat|lunge|pike|thruster|push press|step ?-?up/.test(nm(e)),   // the crossover step up is a leg movement
     e=>credits(e,LEGS.concat(['erectors']))],
   ['no curl of the arm credits a leg, the chest or the back',
-    e=>/\bcurl\b/.test(nm(e))&&!/leg curl|ham|nordic|neck|wrist|glute|sissy|jefferson/.test(nm(e)),
+    e=>/\bcurl\b/.test(nm(e))&&!/leg curl|ham|nordic|neck|wrist|glute|sissy|jefferson|curl up/.test(nm(e)),   // McGill's curl up is a crunch
     e=>credits(e,LEGS.concat(['chest','back','erectors','abs']))],
   ['no press, curl, raise, fly, row or pulldown credits the hamstrings',
     e=>/\b(press|curl|raise|fly|pushdown|row|pulldown)\b/.test(nm(e))&&!/leg|ham|nordic|hip|glute|calf|good morning|push press|thruster|deadlift|swing|knee|back extension|toe|reverse hyper|jefferson/.test(nm(e)),
@@ -388,7 +388,7 @@ const RULES=[
     e=>/\b(squat|leg press|hack squat)\b/.test(nm(e))&&!/row|press$|and press|thruster|overhead|burpee/.test(nm(e)),
     e=>credits(e,['chest','back','biceps'])],
   ['a row or pulldown never credits the chest or a leg',
-    e=>/\brows?\b|pulldown|pull ?-?ups?\b|chin ?-?ups?\b/.test(nm(e))&&!/upright|squat row|rowing|renegade|muscle up|burpee/.test(nm(e)),
+    e=>/\brows?\b|pulldown|pull ?-?ups?\b|chin ?-?ups?\b/.test(nm(e))&&!/upright|squat row|rowing|renegade|muscle up|burpee|deadlift to row/.test(nm(e)),   // a deadlift to row hinges on the legs first
     e=>credits(e,LEGS.concat(['chest']))],
   ['a lateral raise targets the side delts and nothing of the back or chest',
     e=>/lateral raise/.test(nm(e))&&!/leg|hip/.test(nm(e)),

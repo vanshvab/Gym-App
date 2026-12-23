@@ -59,7 +59,7 @@ function planResume(m){
 function planDuplicate(m,name){
   if(!m)return null;
   const c=newMeso({name:name||m.name,days:weekOneDays(m),weeks:m.weeks,startRIR:m.startRIR,endRIR:m.endRIR,
-    kind:m.kind,tpl:m.tpl,focus:m.focus,prio:m.prio,plain:!!m.plain});
+    kind:m.kind,tpl:m.tpl,focus:m.focus,prio:m.prio,plain:!!m.plain,orig:m.orig});
   c.active=false;
   ST.mesos.push(c);save();
   return c;

@@ -352,6 +352,8 @@ function stimSheet(){
 /* ---------- start / resume a session ---------- */
 function startDay(mesoId,dayIdx,week){
   if(ST.draft){toast('Спочатку заверши поточне тренування');openLog();return}
+  /* After a long break: how to come back to the block (ui/plan-sheet.js). */
+  if(planBackAsk(mesoId,dayIdx,week))return;
   /* Legs still recovering from cardio: a short choice first (🧠 ui/ready-hint.js). */
   if(typeof legsAsk==='function'&&legsAsk(mesoId,dayIdx,week))return;
   /* The start's sound (ui/sounds.js; none unless chosen), from this tap. */
@@ -1875,7 +1877,7 @@ function finishTickFilled(){
 }
 /* What each reading did to next week, in words. */
 const FBWHY={add:'fbk.wAdd',enough:'fbk.wEnough',intime:'fbk.wIntime',sore:'fbk.wSore',sorehard:'fbk.wSorehard',hard:'fbk.wHard',
-  nodata:'fbk.wNodata',drop:'fbk.wDrop',cap:'fbk.wCap',diethold:'fbk.wDiethold',dietcap:'fbk.wDietcap',last:'fbk.wLast',
+  nodata:'fbk.wNodata',drop:'fbk.wDrop',back:'fbk.wBack',cap:'fbk.wCap',diethold:'fbk.wDiethold',dietcap:'fbk.wDietcap',last:'fbk.wLast',
   recovered:'fbk.wRecovered',heavy:'fbk.wHeavy',joint:'fbk.wJoint',
   weekdone:'train.fbWeekDone',noslot:'train.fbNoSlot',held:'prio.fbHeld'};
 /* The reason a row shows, in plain words with its numbers (Ivan, 21 Dec:

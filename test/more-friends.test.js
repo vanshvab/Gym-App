@@ -51,15 +51,19 @@ const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
   const P = await probe({ lang: 'en', seed: 'lifter', wire });
   if (!P) { console.log('SKIP: playwright is not installed here'); process.exit(1); }
   const pg = P.page;
+  /* The card is read once its own load has been answered and drawn, not a set time after it was asked: on a busy machine
+     700 ms was too soon and the card was not on the page yet (CI, 23 Dec). A load that never ends fails here. */
+  const answered = async () => { await pg.waitForFunction(() => !FRM.busy, null, { timeout: 20000 });
+    await pg.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); };
   /* A fresh look at More for this account, as after opening the app. */
   const more = async who => {
     await pg.evaluate(w => { closeSheet && closeSheet(); if (w) { CL().token = w.token; CL().user = { id: w.id, handle: w.handle, name: w.name }; } else { CL().token = null; CL().user = null; }
       FRM.at = 0; NAV = []; CHAT = null; TAB = 'me'; render(); }, who);
     if (who) await pg.evaluate(() => pulse());
-    await pg.waitForTimeout(700);
+    await pg.waitForTimeout(700); await answered();
   };
   const card = () => pg.evaluate(() => { const c = document.querySelector('.frsec') || document.querySelector('.frcard'); return { text: c.innerText.replace(/\s+/g, ' '), faces: c.querySelectorAll('.frone .frwho .fava').length,
-    bring: document.querySelectorAll('[onclick="clInviteSheet()"]').length, need: [...document.querySelectorAll('[data-need="friends"]')].map(e => !!e.closest('.frcard')),
+    bring: document.querySelectorAll('[onclick="bringOpen()"]').length, need: [...document.querySelectorAll('[data-need="friends"]')].map(e => !!e.closest('.frcard')),
     tab: (document.querySelector('[data-tab="me"] .badge') || {}).textContent || '' }; });
 
   await t('the card shows the two friends and the latest workout of a friend, not mine and not of someone only followed', async () => {
@@ -156,7 +160,7 @@ const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
     let go; hold = new Promise(r => { go = r; });
     await pg.evaluate(() => { CREWDATA = {}; FRM.at = 0; NAV = []; TAB = 'me'; render(); bwSheet(); });
     await pg.click('#bwin'); await pg.keyboard.type('83.4');
-    go(); hold = null; await pg.waitForTimeout(700);
+    go(); hold = null; await pg.waitForTimeout(700); await answered();
     is(await pg.evaluate(() => [document.activeElement.id, document.querySelector('#bwin').value, !!CREWDATA.friends]), ['bwin', '83.4', true]);
     await pg.evaluate(() => closeSheet());
   });
@@ -167,9 +171,9 @@ const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
     const c = await card();
     is([c.faces, c.bring], [0, 1]);
     is(await pg.evaluate(() => [...document.querySelectorAll('.frpts li')].map(e => e.innerText.trim())), ['See each other\'s workouts', 'Compete week by week', 'Chat and train together']);
-    await pg.evaluate(() => document.querySelector('.frcard [onclick="clInviteSheet()"]').click());
-    await pg.waitForSelector('#scrim .cl-invsheet .cl-link', { timeout: 5000 });
-    ok(/\/\?inv=\w+/.test(await pg.evaluate(() => document.querySelector('.cl-link').textContent)), 'no invite link');
+    await pg.evaluate(() => document.querySelector('.frcard [onclick="bringOpen()"]').click());
+    await pg.waitForSelector('.br-qr', { timeout: 5000 });
+    ok(/\/\?inv=\w+/.test(await pg.evaluate(() => clInvUrl(CLINV.token))), 'no invite link');
     ok(!/[€$%]|reward|discount|premium|free/i.test(await pg.evaluate(() => document.querySelector('#view').innerText)), 'a reward is promised');
   });
   await t('no answer from the server: no error, no "No friends yet", and Friend requests stays reachable', async () => {
@@ -185,7 +189,7 @@ const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
   });
   await t('signed out: the sign-in screen stands there, no friends card and nobody to invite', async () => {
     await more(null);
-    is(await pg.evaluate(() => [!!document.querySelector('.signin #au_mail'), document.querySelectorAll('.frcard').length, document.querySelectorAll('[onclick="clInviteSheet()"]').length]), [true, 0, 0]);
+    is(await pg.evaluate(() => [!!document.querySelector('.signin #au_mail'), document.querySelectorAll('.frcard').length, document.querySelectorAll('[onclick="bringOpen()"]').length]), [true, 0, 0]);
     await more(me);
   });
   await t('three tiles stand in one row of equal width, on the narrowest phone too', async () => {

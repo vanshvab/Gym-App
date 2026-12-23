@@ -652,6 +652,56 @@
    "photo": "Trail_Running_Walking",
    "verdict": "added",
    "note": "running outdoors"
+  },
+  "s_quarter_squat": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_overhead_dumbbell_squat": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_overhead_dumbbell_split_squat": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_overhead_dumbbell_reverse_lunge": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_offset_dumbbell_lunge": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_reverse_ez_bar_curl": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_push_up_plus": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_mcgill_curl_up": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_plank_with_arm_raise": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
+  },
+  "s_overhead_carry": {
+   "photo": null,
+   "verdict": "none",
+   "note": "added 22 Dec (T-GX 2): no photo is shown until one is looked at against this movement"
   }
  }
 }
