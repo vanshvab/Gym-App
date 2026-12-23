@@ -891,8 +891,8 @@ function mealMenu(mid){
 /* Naming a meal takes typing, so it is a screen: the name, and for a meal of
    your own also its time. */
 let ME=null;
-function mealEdit(mid){
-  const g=mid?foodMeals(foodDay()).find(function(x){return x.id===mid}):null;
+function mealEdit(mid,known){        // known: the meal as My day has it — a weekend one may not be in the diary's day
+  const g=known||(mid?foodMeals(foodDay()).find(function(x){return x.id===mid}):null);
   ME={id:mid,own:!g||!!g.own,name:g?mealName(g):'',t:g?g.t:minsNow()};
   if(SHEET)closeSheet();
   /* ME rides in the entry: after a restart the page is drawn from it, not as
@@ -1116,7 +1116,7 @@ function mealKeySheet(){
   const row=function(k,key){return uiRow({pic:'<i class="fmbar w-'+k+'"></i>',label:t(key)})};
   sheet('<h3>'+esc(t('food.winKey'))+'</h3>'+uiStack(
     uiList([row('best','food.winTraining'),row('good','food.winPlan'),row('avoid','food.winBed')]),
-    uiBtn(t('food.setUp'),'mealSheet()')));
+    uiBtn(t('food.setUp'),'mealTimesOpen()')));
 }
 /* The present, as one thin line across the hours (Ivan, 22 Dec), at its minute: a row is its hour from top to bottom, a
    folded run all its hours, two meals of one hour share it. Beside a card or a folded run the line stops at their
@@ -1252,7 +1252,7 @@ function dayItems(d){
   if(!win&&typeof mwState==='function'&&!mwState().set&&!mwState().later&&d===today())
     h+='<div class="mwhint">'+icon('clock',20)+'<div class="grow"><b>'+esc(t('food.mwHint'))+'</b>'+
       '<span class="tiny">'+esc(t('food.mwHintBody'))+'</span>'+
-      '<div class="row" style="margin-top:10px;gap:8px"><button class="btn sm primary" onclick="mealSheet()">'+esc(t('food.setUp'))+'</button>'+
+      '<div class="row" style="margin-top:10px;gap:8px"><button class="btn sm primary" onclick="mealTimesOpen()">'+esc(t('food.setUp'))+'</button>'+
       '<button class="btn sm ghost" onclick="mwEdit().later=true;save();render()">'+esc(t('food.notNow'))+'</button></div></div></div>';
   if(view==='meals'){
     /* The meals with food in them are cards; the empty ones are one row of

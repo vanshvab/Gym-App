@@ -208,6 +208,7 @@ const SCREENS=[
   {id:'setHealth', go:"NAV=[{screen:'settings'},{screen:'setHealth'}]"},
   {id:'setQuiet',  go:"notifPrefs().quiet.on=true;NAV=[{screen:'settings'},{screen:'setNotif'},{screen:'setQuiet'}]"},
   {id:'dayDays',   go:"NAV=[{screen:'day'},{screen:'dayDays'}]"},
+  {id:'mealTimes', go:"NAV=[{screen:'settings'},{screen:'mealTimes'}]"},
   /* the water card's gear: its entries, the week, the goal and the two amounts (14 Dec) */
   {id:'water',     go:"TAB='food';setWaterOn(true);if(!waterEntries(today()).length){waterAdd(250);waterAdd(500)}NAV=[{screen:'water'}]", input:'#w_goal'},
   /* the check-in (Ivan, 22 Dec): what is due, one done and one put off, and the end of it */

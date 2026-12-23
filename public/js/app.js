@@ -76,6 +76,7 @@ function viewFor(cur,ob){
     if(cur.screen==='garmin')return viewGarmin();
     if(cur.screen==='claude')return viewClaude(cur.params);
     if(cur.screen==='day')return viewDay();
+    if(cur.screen==='mealTimes')return viewMealTimes();     // When to eat (ui/screen-meals.js)
     if(cur.screen==='dayDays')return viewDayDays();         // My day › Days (ui/screen-day.js)
     if(cur.screen==='loc')return viewLoc(cur.params);
     if(cur.screen==='bpCmp')return viewBpCmp();

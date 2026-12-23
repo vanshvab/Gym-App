@@ -44,8 +44,10 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     const set=await ev(()=>{const b=[...document.querySelectorAll('#scrim button')].find(b=>b.textContent.trim()==='Set up');return!!b});
     eq(set,true,'Set up is in the sheet');
     await ev(()=>[...document.querySelectorAll('#scrim button')].find(b=>b.textContent.trim()==='Set up').click());await settle();
-    must(await pg.$('#scrim .mscard'),'Set up did not open the meal hours sheet');
-    await ev(()=>closeSheet());await settle();
+    /* the meal hours are a page of their own, not a sheet (Ivan, 23 Dec: «Це меню не повино бути попапом») */
+    eq(await ev(()=>({at:(NAV[NAV.length-1]||{}).screen,card:!!document.querySelector('.mscard'),sheet:!!document.querySelector('#scrim .mscard')})),{at:'mealTimes',card:true,sheet:false},'Set up opens the meal hours page');
+    await ev(()=>back());await settle();
+    if(await ev(()=>!!SHEET)){await ev(()=>closeSheet());await settle()}
   });
   await t('with the windows off there is no key, and the switch is alone',async()=>{
     await draw(false);await settle();
