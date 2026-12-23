@@ -578,7 +578,7 @@ function feedDblLike(id){
   if(!w||w.liked||FEED_LIKING[id]){feedPop(id,true);return}
   toggleLike(id,true);
 }
-function feedHeartBtn(id){return document.querySelector('.fcard[data-w="'+String(id).replace(/["\\]/g,'')+'"] .ffoot .fact')}
+function feedHeartBtn(id){const w='[data-w="'+String(id).replace(/["\\]/g,'')+'"]';return document.querySelector('.fcard'+w+' .ffoot .fact,.frone'+w+' .fact')}
 /* The like's motion (Ivan, 21 Dec, of the variants: «Давай лайк першим
    варіантом поки зробимо» — v2 «Pop»; and «Взагалі не зафарбовуй»). Only the
    heart's own drawing moves, around its middle, and nothing is drawn around
