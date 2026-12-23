@@ -5247,14 +5247,15 @@ html.pad body.k-hasbar main{padding-bottom:var(--kbhold,0px)}
 .k-row>svg:last-child{flex:none;color:var(--fg-3)}
 .k-ic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:var(--r-sm);background:var(--ctl);color:var(--fg)}
 /* The iOS Settings look Ivan chose (variant B, 20 Dec), shared by every Settings section (ui/shell.js stTile,
-   stRow, stGroup, stPage). Tiles are grey; only a row that stands for an area wears its hue, on the tile only,
-   never a state; the glyph takes the page colour so it reads on the pale hues of the dark theme and the deep
-   ones of the light. */
+   stRow, stGroup, stPage). Tiles are grey; only a row that stands for an area wears its hue, in the lines of its
+   icon, never a state. */
 .st-page{display:flex;flex-direction:column;gap:var(--sp-5)}
-.k-ic.st-train{background:var(--acc-train);color:var(--bg)}
-.k-ic.st-food{background:var(--acc-food);color:var(--bg)}
-.k-ic.st-health{background:var(--acc-health);color:var(--bg)}
-.k-ic.st-stats{background:var(--acc-stats);color:var(--bg)}
+/* the area's hue is in the lines, the tile stays grey like its neighbours (Ivan, 23 Dec: «лінії були кольором а не шейп», variant 1) */
+.k-ic.st-train>svg,.k-ic.st-food>svg,.k-ic.st-health>svg{width:22px;height:22px}
+.k-ic.st-train{color:var(--acc-train)}
+.k-ic.st-food{color:var(--acc-food)}
+.k-ic.st-health{color:var(--acc-health)}
+.k-ic.st-stats{color:var(--acc-stats)}
 .st-foot{margin:0;padding:0 var(--sp-4);font-size:var(--fs-sm);line-height:1.35;color:var(--fg-2)}
 .k-value.st-ask{color:var(--warn)}
 .st-dim .k-label,.st-dim .k-value{color:var(--fg-3)}

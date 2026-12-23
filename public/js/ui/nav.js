@@ -60,7 +60,18 @@ function navWrapSheets(){
     w.__nav=1;window[n]=w;
   });
 }
-function navRun(js){try{(0,eval)(js)}catch(e){}}
+/* Draws a sheet again from its expression, "rirSet(0,1)": the name is looked up and called with its plain values.
+   Never eval: the page's Content-Security-Policy refuses it, so on every phone the parent was silently not drawn,
+   the pulled-down sheet left its blurred backdrop over the page and came back by itself (Ivan, 23 Dec: «Це не
+   повинно так працювати»). -> false when nothing was called. */
+function navRun(js){
+  const m=/^\s*([A-Za-z_$][\w$]*)\(([\s\S]*)\)\s*;?\s*$/.exec(String(js||'')), f=m&&typeof window!=='undefined'?window[m[1]]:null;
+  if(typeof f!=='function')return false;
+  let a;
+  try{a=JSON.parse('['+m[2].replace(/'([^'"\\]*)'/g,'"$1"')+']')}catch(e){return false}
+  f.apply(window,a);
+  return true;
+}
 /* sheet() is about to show `html`; `prevY` is the open sheet's scroll, if one is open.
    -> the scroll the new content should have, or null to leave it alone. */
 function navSheetShown(html,prevY){
@@ -78,9 +89,14 @@ function navSheetShown(html,prevY){
    button, the browser's back). -> true when that was a step up to its parent. */
 function navSheetDismiss(){
   if(!NAVPARENT)return false;
-  const p=NAVPARENT;NAVUP=p;
-  navRun(p);
-  return true;
+  const p=NAVPARENT, was=SHEET;NAVUP=p;
+  let ok=false;
+  try{ok=navRun(p)}catch(e){console.error(e)}
+  /* The parent drew itself, or closed the sheet (Settings is a screen). Neither: the sheet the person closed is
+     still the open one, and it goes all the same — never a backdrop with nothing on it. */
+  if(ok&&SHEET!==was)return true;
+  NAVUP=null;
+  return false;
 }
 /* The code closed the sheet: remember it for the screen it may be opening. */
 function navSheetClosed(y){
@@ -102,7 +118,7 @@ function navBack(){
   if(!NAV.length)return;
   const e=NAV[NAV.length-1];
   back();
-  if(e&&e.from){NAVUP=e.from;navRun(e.from)}
+  if(e&&e.from){NAVUP=e.from;if(!navRun(e.from))NAVUP=null}
 }
 
 /* ---------- the browser's back ---------- */

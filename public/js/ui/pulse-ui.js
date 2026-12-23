@@ -150,7 +150,7 @@ function openTarget(v,over){
   if(v==='start'){CHAT=null;
     if(ST.draft){openLog();return}
     const m=ST.mesos.find(x=>x.active);
-    const w=m&&!mesoFinished(m)?mesoWeek(m):0, i=w?m.days.findIndex((d,k)=>!dayDone(m,w,k)):-1;
+    const w=m&&!mesoFinished(m)?mesoWeek(m):0, i=w?weekRecDay(m,w).day:-1;   // the day the Sport card and Health recommend, not merely the first undone one
     TAB='train';NAV=[];render();
     if(i>=0&&(m.days[i].slots||[]).length)startDay(m.id,i,w);
     return}
