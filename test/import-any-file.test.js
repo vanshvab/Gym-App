@@ -28,7 +28,7 @@ const head=n=>Array.from(fs.readFileSync(PATHS[n]).subarray(0,8));
 /* what the page made of the picked files, by the name each one was picked as */
 const summary=pg=>pg.evaluate(()=>IMP.files.map(f=>({name:f.name,status:f.status,app:f.app||'',doc:f.doc?f.doc.kind:null,pages:f.doc?f.doc.pages:0,err:f.err||null})));
 async function pick(P,names){
-  await P.sheet('importFilesSheet()','#imp_f');
+  await P.page.evaluate(()=>{IMP=null;NAV=[];render();importFilesSheet()});await P.page.waitForSelector('#view #imp_f',{state:'attached'});   // a screen of its own since 23 Dec
   await P.page.setInputFiles('#imp_f',names.map(n=>PATHS[n]));
   /* the preview is drawn once every file is read: it names each picked file */
   await P.page.waitForFunction(n=>typeof IMP!=='undefined'&&IMP&&IMP.files&&IMP.files.length>=n&&!!document.querySelector('#scrim .sheet'),names.length,{timeout:30000});

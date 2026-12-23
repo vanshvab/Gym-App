@@ -77,7 +77,7 @@ const LINT_CLOCK='2026-12-05T14:00:00+01:00';
    fit in a switch scrolls sideways. The exception is this component only; a switch drawn any other way is 'seg'. */
 /* .fs-cards, .fs-quiet: the first run's programs and its three quiet ways out (Ivan, 22 Dec: what runs into
    the edge is better made a slider). */
-const HSCROLL='.gy-car,.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow,.recslides,.k-segstrip,.exchips,.rc-pick,.fs-cards,.fs-quiet,.frstrip';
+const HSCROLL='.gy-car,.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow,.recslides,.k-segstrip,.exchips,.rc-pick,.fs-cards,.fs-quiet,.lk-foc,.lk-mus,.lk-time,.frstrip';
 /* The layers a screen lives in: nothing inside them may be wider than they are. */
 const LAYERS='#view,main,.scrim,.sheet,.sfscroll,.srch,.srchbody,.chatv,.thread';
 const XCHECKS=['h-scroll','off-x','x-scroll','x-axis','x-wide'];
@@ -199,6 +199,15 @@ const SCREENS=[
   {id:'access',    go:"NAV=[{screen:'settings'},{screen:'access'}]"},
   {id:'accAi',     go:"NAV=[{screen:'settings'},{screen:'access'},{screen:'accAi'}]"},
   {id:'accDet',    go:"NAV=[{screen:'settings'},{screen:'access'},{screen:'accDet',params:{k:'explain'}}]"},
+  /* its sections laid out the iPhone way (Ivan, 21 Dec: «Да, підходить тоді.») */
+  {id:'setTrain',  go:"NAV=[{screen:'settings'},{screen:'setTrain'}]"},
+  {id:'setEff',    go:"NAV=[{screen:'settings'},{screen:'setTrain'},{screen:'setEff'}]"},
+  {id:'setRest',   go:"NAV=[{screen:'settings'},{screen:'setTrain'},{screen:'setRest'}]"},
+  {id:'setFood',   go:"NAV=[{screen:'settings'},{screen:'setFood'}]"},
+  {id:'setFoodMode',go:"NAV=[{screen:'settings'},{screen:'setFood'},{screen:'setFoodMode'}]"},
+  {id:'setHealth', go:"NAV=[{screen:'settings'},{screen:'setHealth'}]"},
+  {id:'setQuiet',  go:"notifPrefs().quiet.on=true;NAV=[{screen:'settings'},{screen:'setNotif'},{screen:'setQuiet'}]"},
+  {id:'dayDays',   go:"NAV=[{screen:'day'},{screen:'dayDays'}]"},
   /* the water card's gear: its entries, the week, the goal and the two amounts (14 Dec) */
   {id:'water',     go:"TAB='food';setWaterOn(true);if(!waterEntries(today()).length){waterAdd(250);waterAdd(500)}NAV=[{screen:'water'}]", input:'#w_goal'},
   /* the check-in (Ivan, 22 Dec): what is due, one done and one put off, and the end of it */
@@ -228,6 +237,9 @@ const SCREENS=[
   {id:'mesoEdit',  go:"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}]"},
   {id:'mesoNew',   go:"NAV=[];openBuilder()"},
   {id:'lib',       go:"NAV=[{screen:'lib'}]"},
+  {id:'planAsk',   go:"NAV=[{screen:'planAsk',params:{at:'goal'}}]"},
+  {id:'planAskDays',go:"NAV=[{screen:'planAsk',params:{at:'days'}}]"},
+  {id:'histImport',go:"NAV=[{screen:'histImport',params:{}}]"},
   {id:'plans',     go:"if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'plans'}]"},
   {id:'planFolder',go:"NAV=[{screen:'planFolder',params:{}}]", input:'#pf_name'},
   {id:'planPick',  go:"if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'planPick',params:{folder:planFolders()[1].id,fresh:true}}]"},
@@ -362,6 +374,8 @@ const CREW_SCREENS=[
   {id:'acc-ai-off',  go:ACC_SIGN+"CL().consent.ai={granted:false,at:1,v:'1'};NAV=[{screen:'settings'},{screen:'access'},{screen:'accAi'}]"},
   {id:'acc-bodyfat', go:ACC_SIGN+"NAV=[{screen:'settings'},{screen:'access'},{screen:'accDet',params:{k:'bodyfat'}}]"},
   {id:'acc-sync',    go:ACC_SIGN+"NAV=[{screen:'settings'},{screen:'access'},{screen:'accDet',params:{k:'sync'}}]"},
+  /* reading programs with AI: the switch that stood on the Settings root until it became sections (21 Dec) */
+  {id:'acc-import',  go:ACC_SIGN+"NAV=[{screen:'settings'},{screen:'access'},{screen:'accAi'},{screen:'accDet',params:{k:'import'}}]"},
   /* the posts and the strip only: the tab switch above them is the crew's own, not this change's */
   {id:'crew-feed', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}]", root:'.feed'},
   {id:'athletes',  go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}},{screen:'athletes'}]"},

@@ -67,11 +67,14 @@ function viewFor(cur,ob){
     if(cur.screen==='recapPhotos')return viewRecapPhotos(cur.params);
     if(cur.screen==='recapShare')return viewRecapShare(cur.params);
     if(cur.screen==='mesoDraft')return viewDraft();
+    if(cur.screen==='planAsk')return viewPlanAsk(cur.params);   // "Build me a plan" outside the first run
+    if(cur.screen==='histImport')return lkHist();
     if(cur.screen==='planPrio')return viewPlanPrio(cur.params);   // priority muscles of a plan (ui/plan-prio-screen.js)
     if(cur.screen==='body')return viewBody();
     if(cur.screen==='garmin')return viewGarmin();
     if(cur.screen==='claude')return viewClaude(cur.params);
     if(cur.screen==='day')return viewDay();
+    if(cur.screen==='dayDays')return viewDayDays();         // My day › Days (ui/screen-day.js)
     if(cur.screen==='loc')return viewLoc(cur.params);
     if(cur.screen==='bpCmp')return viewBpCmp();
     if(cur.screen==='bpCam')return viewBpCam(cur.params);
@@ -142,6 +145,13 @@ function viewFor(cur,ob){
     if(cur.screen==='access')return viewAccess();
     if(cur.screen==='accAi')return viewAccAi();
     if(cur.screen==='accDet')return viewAccDet(cur.params);
+    if(cur.screen==='setTrain')return viewSetTrain();
+    if(cur.screen==='setEff')return viewSetEff();
+    if(cur.screen==='setRest')return viewSetRest();
+    if(cur.screen==='setFood')return viewSetFood();
+    if(cur.screen==='setFoodMode')return viewSetFoodMode();
+    if(cur.screen==='setHealth')return viewSetHealth();
+    if(cur.screen==='setQuiet')return viewSetQuiet();
     if(cur.screen==='connect')return viewConnect();
     if(cur.screen==='dataio')return viewDataIo();
     /* my gyms (ui/screen-gyms.js) */
@@ -291,6 +301,7 @@ function render(){
   /* The food tab's strip of days opens on the open day, not on five weeks ago. */
   if(keepX.daystrip==null&&typeof stripCenter==='function')stripCenter(false);
   try{segSettle()}catch(e){}         // the segmented switches: live item in view, the pill's slide (ui/kit.js)
+  try{lkMinIn()}catch(e){}           // the minutes strip opens on the chosen one (ui/screen-plan-look.js)
   try{fSelMount()}catch(e){}
   try{afterRenderEx()}catch(e){}
   try{smoAfterRender(now)}catch(e){}  // a past session and a stopped timer keep what is typed (ui/sport-modes.js)
