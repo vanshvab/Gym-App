@@ -102,6 +102,7 @@ design      public/js/ui/drag-sort.js
 design      public/js/ui/charts.js
 
 sport       public/js/ui/screen-sport.js
+sport       public/js/ui/screen-cal.js
 sport       public/js/ui/screen-activities.js
 sport       public/js/ui/volchart.js
 sport       public/js/ui/sport-hue.js
@@ -201,6 +202,7 @@ endurance   public/js/domain/train-load.js
 endurance   public/js/domain/thresholds.js
 endurance   public/js/domain/workout-build.js
 endurance   public/js/domain/ble*.js
+endurance   public/js/domain/calendar.js
 endurance   public/js/domain/endur-stats.js
 endurance   public/js/domain/cardio-rest.js
 endurance   public/js/domain/sport-map.js

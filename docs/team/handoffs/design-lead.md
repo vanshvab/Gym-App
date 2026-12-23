@@ -194,3 +194,8 @@ Muscle volume now has three looks the person picks between: Columns (volchart, u
 - The Sport switch showed two sports because "Ski & snowboard" (#286) stretched every item to its width. In a pinned switch each item is now its own content and one padding, so the gap between neighbours is the same everywhere (Ivan, 22 Dec: «вони не однорідні»). Spare width is shared equally when all fit. `test/seg.test.js` measures the gaps (Friends included); it no longer asks for one width.
 - `test/top-clear.test.js` sets the safe area through the browser (62 / 59 / 47 px) and sweeps every lint screen and sheet. It is red with the old files.
 - Open: not seen on a real iPhone 18 Pro. The depth of the iOS fade is the one measured for the search on 21 Dec.
+
+## 23 Dec: no ovals and no circles
+- Every `999px` and `50%` radius in `public/index.html` is a rounded corner now, by the size of the thing: up to 6 px 2, to 15 px 3, to 26 px 7,
+  to 36 px 10, 44 px `--r-sm`, above it 16 or `--r`. `--meter-r` is 3 px. Sizes, colours and places are untouched.
+- `test/no-ovals.test.js` sweeps 293 screens and sheets by computed style. Left round: `.k-spin`, svg drawings.
