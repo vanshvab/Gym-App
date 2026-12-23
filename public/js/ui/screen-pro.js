@@ -14,7 +14,7 @@ let PROUI={ok:false,need:false,back:'',run:0,why:''};   // why: 'programs' | 'st
 const PRO_CHECK_MS=2500, PRO_CHECKS=8;       // the payment page's news reaches the server in seconds; asked for 20 s, then by hand
 
 const proDay=d=>{const x=new Date(d);return fmtDate(/^\d{4}-\d{2}-\d{2}$/.test(String(d))?String(d):x,{day:'numeric',month:'long',year:'numeric'}).replace(/\s*р\.$/,'')};   // cyr-ok the "р." Intl puts after a Ukrainian year
-/* Prices come in the currency's hundredths (4900 = 49 kr). */
+/* Prices come in the currency's hundredths (1200 = 12 kr). */
 function proMoney(n,cur){
   const v=n/100;
   if(cur&&cur!=='NOK')return new Intl.NumberFormat(LOC(),{style:'currency',currency:cur}).format(v);
@@ -40,7 +40,7 @@ function proHero(v){
     v&&v.k==='failing'?'fail':v&&(v.k==='paid'||v.k==='ending')?'mine':'have';
   return'<div class="pro-hero" data-pic="'+k+'" aria-hidden="true">'+proImg(k)+'</div>';
 }
-/* One sentence, said large up to its first comma and quietly after it: "Free until 5 January, | then 49 kr a month". */
+/* One sentence, said large up to its first comma and quietly after it: "Free until 5 January, | then so much a month". */
 function proSplit(x,cut){
   const i=x.indexOf(cut); if(i<0)return esc(x);
   return'<b>'+esc(x.slice(0,i))+'</b> <small>'+esc(x.slice(i+1).trim())+'</small>';

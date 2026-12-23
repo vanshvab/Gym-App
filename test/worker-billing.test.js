@@ -191,7 +191,7 @@ async function stand(env, o) {
   });
   await t('a refund made in the Stripe Dashboard, then the end of the subscription: refunded', async () => {
     const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna'), s = await W.buy(a);
-    await W.send('charge.refunded', { id: 'ch_1', object: 'charge', refunded: true, amount_refunded: 4900, payment_intent: W.S.pi(s) });
+    await W.send('charge.refunded', { id: 'ch_1', object: 'charge', refunded: true, amount_refunded: 8900, payment_intent: W.S.pi(s) });
     is((await W.me(a)).pro, true, 'money back alone is a gift, not an end');
     Object.assign(s, { status: 'canceled', ended_at: Math.floor(Date.now() / 1000) });
     await W.send('customer.subscription.deleted', s);
@@ -206,15 +206,15 @@ async function stand(env, o) {
     const q = Object.fromEntries(W.S.calls.find(c => c.path === 'checkout/sessions').q);
     is([q.mode, q['managed_payments[enabled]'], q['line_items[0][price]'], q['line_items[0][quantity]'], q.locale, q.customer_email, q['consent_collection[terms_of_service]']],
       ['subscription', 'true', 'price_month', '1', 'nb', 'anna@example.no', 'required']);
-    ok(/betalingsplikt: 49 kr per måned inkl\. mva\./.test(q['custom_text[terms_of_service_acceptance][message]']), 'the price is not beside the checkbox');
+    ok(/betalingsplikt: 89 kr per måned inkl\. mva\./.test(q['custom_text[terms_of_service_acceptance][message]']), 'the price is not beside the checkbox');
     /* only an opaque id, the address, the language, the terms and the time leave us */
     is(Object.keys(q).filter(k => /metadata/.test(k)).map(k => k.match(/\[(\w+)\]$/)[1]).sort(), ['asked_at', 'asked_at', 'lang', 'lang', 'oh_user', 'oh_user', 'terms', 'terms']);
     const m = await W.me(a);
     is([m.pro, m.source, m.status, m.plan, m.renews, m.canBuy, m.manage, m.enforced], [true, 'paid', 'active', 'month', true, false, 'stripe', true]);
-    is(m.prices, { month: 4900, year: null, currency: 'NOK' });
+    is(m.prices, { month: 8900, year: null, currency: 'NOK' });
     const l = W.log.mail[0];
     is([l.to, l.subject, l.reply_to], [['anna@example.no'], 'Bekreftelse på OVERHUMAN Pro', 'hello@overhuman.app']);
-    ok(/49 kr per måned/.test(l.html) && /Angrerett/.test(l.html) && /931 868 535/.test(l.html) && /lang="no"/.test(l.html), 'the letter lacks the agreement');
+    ok(/89 kr per måned/.test(l.html) && /Angrerett/.test(l.html) && /931 868 535/.test(l.html) && /lang="no"/.test(l.html), 'the letter lacks the agreement');
     ok(!/tlf\./.test(l.html), 'an empty phone shows');
     is(W.rows('SELECT terms, lang FROM billing_subs'), [{ terms: B.BILL.terms, lang: 'no' }]);
     is((await W.call('POST', 'billing/checkout', { plan: 'month', now: true }, a)).data.error, 'billing.already');
@@ -223,11 +223,18 @@ async function stand(env, o) {
     const page = fs.readFileSync(path.join(ROOT, 'public/terms.html'), 'utf8').match(/updated (\d{1,2} \w+ \d{4})/)[1];
     is(B.BILL.terms, isoDay(Date.parse(page + ' UTC')));
   });
+  await t('Pro is 89 kr a month, and the prices are written in one place: no text, screen or page holds a copy', () => {
+    is(B.BILL.prices, { month: 8900, year: 64900, currency: 'NOK' });
+    const files = ['worker/billing-mail.js', 'public/js/ui/screen-pro.js', 'public/js/core/pro.js', 'public/terms.html', 'public/privacy.html',
+      ...fs.readdirSync(path.join(ROOT, 'public/js/data/strings')).map(f => 'public/js/data/strings/' + f)];
+    const held = files.filter(f => /(^|[^\d.,])(49|89|649)([.,]\d\d)?(\s|&nbsp;|\\u00a0)*(kr|кр|NOK)\b/i.test(fs.readFileSync(path.join(ROOT, f), 'utf8')) || /(^|[^\d.,])(49|89|649)(\s|\\u00a0)*кр/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
+    is(held, []);
+  });
   await t('the yearly plan is off until its own switch is on', async () => {
     const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna');
     is((await W.call('POST', 'billing/checkout', { plan: 'year', now: true }, a)).data.error, 'billing.plan');
     W.env.PRO_YEARLY = '1';
-    is((await W.me(a)).prices.year, 34900);
+    is((await W.me(a)).prices.year, 64900);
     await W.buy(a, { plan: 'year' });
     is((await W.me(a)).plan, 'year');
   });
@@ -313,16 +320,16 @@ async function stand(env, o) {
     const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna', 'Anna'), s = await W.buy(a);
     ok((await W.me(a)).withdrawUntil > Date.now(), 'the button has no date');
     const one = (await W.call('POST', 'billing/withdraw', { lang: 'en' }, a)).data;
-    is([one.name, one.contract, one.to, one.amount, one.currency], ['Anna', 'OVERHUMAN Pro', 'anna@example.no', 4900, 'NOK']);
+    is([one.name, one.contract, one.to, one.amount, one.currency], ['Anna', 'OVERHUMAN Pro', 'anna@example.no', 8900, 'NOK']);
     is([s.status, W.S.refunds.length, (await W.me(a)).pro], ['active', 0, true], 'the first step did something');
     is((await W.call('POST', 'billing/withdraw', { confirm: 'another' }, a)).data.error, 'billing.none');
     is((await W.call('POST', 'billing/withdraw', { confirm: one.confirm }, W.user('ben'))).data.error, 'billing.none', 'somebody else');
     const two = (await W.call('POST', 'billing/withdraw', { confirm: one.confirm, lang: 'en' }, a)).data;
     is([two.ok, two.refund, two.pro, two.status, two.withdrawUntil], [true, 'done', false, 'refunded', null]);
-    is([s.status, W.S.refunds.map(r => [r.payment_intent, r.amount])], ['canceled', [[W.S.pi(s), 4900]]]);
+    is([s.status, W.S.refunds.map(r => [r.payment_intent, r.amount])], ['canceled', [[W.S.pi(s), 8900]]]);
     const l = W.log.mail[1], d = new Date(two.at);
     const clock = d.toLocaleTimeString('en-GB', { timeZone: 'Europe/Oslo', hour: '2-digit', minute: '2-digit' }), day = d.toLocaleDateString('en-GB', { timeZone: 'Europe/Oslo', day: 'numeric', month: 'long', year: 'numeric' });
-    ok(l.subject === 'We have received your withdrawal' && l.html.includes(day + ' at ' + clock) && l.html.includes('49 kr'), 'the receipt: ' + l.subject);
+    ok(l.subject === 'We have received your withdrawal' && l.html.includes(day + ' at ' + clock) && l.html.includes('89 kr'), 'the receipt: ' + l.subject);
     /* asked again: the same answer, no second refund, no second letter */
     is((await W.call('POST', 'billing/withdraw', { confirm: one.confirm }, a)).data.refund, 'done');
     is([W.S.refunds.length, W.log.mail.length], [1, 2]);
@@ -456,7 +463,7 @@ async function stand(env, o) {
       W.S.down = false;
       if (down) { is(s.status, 'active'); await W.cron() }
       is([s.status, sb.status], ['canceled', 'active'], 'down ' + down);
-      is(W.rows('SELECT user_id, price_minor, note FROM billing_subs WHERE ext_id = ?', s.id), [{ user_id: 'erased', price_minor: 4900, note: null }]);
+      is(W.rows('SELECT user_id, price_minor, note FROM billing_subs WHERE ext_id = ?', s.id), [{ user_id: 'erased', price_minor: 8900, note: null }]);
       is(W.rows('SELECT user_id FROM billing_ids').map(r => r.user_id), [b.id]);
       /* Stripe's own news of the end arrives after: the row stays nobody's */
       await W.send('customer.subscription.deleted', s);
@@ -469,7 +476,7 @@ async function stand(env, o) {
     const sid = (await W.call('POST', 'billing/checkout', { plan: 'month', now: true, lang: 'en' }, a)).data.url.split('/').pop();
     const { eraseUser } = await import(path.join(ROOT, 'worker/account.js'));
     return { W, a, sid, erase: () => eraseUser(W.env, { id: a.id, email: 'anna@example.no' }) } };
-  const settled = (W, sub, note) => { is([sub.status, W.S.refunds.map(r => r.amount), W.rows('SELECT * FROM billing_closed').length], ['canceled', [4900], 0], note);
+  const settled = (W, sub, note) => { is([sub.status, W.S.refunds.map(r => r.amount), W.rows('SELECT * FROM billing_closed').length], ['canceled', [8900], 0], note);
     is(W.rows('SELECT user_id, status FROM billing_subs'), [{ user_id: 'erased', status: 'refunded' }], note) };
   await t('erased with the page open: the page is closed and nothing is left', async () => {
     const { W, sid, erase } = await page(); await erase();
@@ -522,7 +529,7 @@ async function stand(env, o) {
   await t('the order page and every letter name the same way to the plan', async () => {
     const M = await import(path.join(ROOT, 'worker/billing-mail.js')), src = fs.readFileSync(path.join(ROOT, 'public/js/data/strings/pro.js'), 'utf8'), how = /howCancel:\s*\['(.*?)', '(.*?)'\]/.exec(src);
     is([how[1].includes('More → Plan'), how[2].includes('Інше → План')], [true, true]);
-    const d = { plan: 'year', price: '349 kr', trial: true, started: 1, asked: 1, next: 2, until: 2, withdrawUntil: 3, at: 1, terms: '2026-12-21', phone: '', address: '' };
+    const d = { plan: 'year', price: '649 kr', trial: true, started: 1, asked: 1, next: 2, until: 2, withdrawUntil: 3, at: 1, terms: '2026-12-21', phone: '', address: '' };
     for (const [lang, want] of [['en', 'More → Plan'], ['uk', 'Інше → План'], ['no', 'More → Plan']]) for (const kind of ['start', 'cancel', 'withdraw', 'first', 'renew', 'run']) {
       const x = JSON.stringify(M.billingLetter(kind, lang, d)), ways = x.match(/[A-Za-zА-Яа-яІіЇї]+ → [A-Za-zА-Яа-яІіЇї]+/g) || [];
       if (['start', 'first', 'renew', 'run'].includes(kind)) ok(ways.length, kind + ' ' + lang + ' names no way'); is(ways.filter(w => w !== want), [], kind + ' ' + lang);

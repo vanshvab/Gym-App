@@ -28,14 +28,14 @@ function stripeStand(o) {
     const end = over.end || new Date(new Date(at).setUTCMonth(new Date(at).getUTCMonth() + (plan === 'year' ? 12 : 1))).getTime();
     const inv = id('in'), pi = id('pi');
     const paid = over.paid !== false && over.status !== 'incomplete' && over.status !== 'trialing';
-    X.invoices[inv] = { id: inv, object: 'invoice', amount_paid: paid ? (plan === 'year' ? 34900 : 4900) : 0, currency: 'nok', status: 'paid', livemode: X.live,
+    X.invoices[inv] = { id: inv, object: 'invoice', amount_paid: paid ? (plan === 'year' ? 64900 : 8900) : 0, currency: 'nok', status: 'paid', livemode: X.live,
       parent: { type: 'subscription_details', quote_details: null, subscription_details: { metadata: over.metadata || {}, subscription: ext } } };
     if (paid) X.pays.push({ id: id('inpay'), object: 'invoice_payment', amount_paid: X.invoices[inv].amount_paid, currency: 'nok', invoice: inv, is_default: true, livemode: X.live,
       payment: { type: 'payment_intent', payment_intent: pi }, status: 'paid', status_transitions: { canceled_at: null, paid_at: S(at) } });
     return X.subs[ext] = { id: ext, object: 'subscription', cancel_at: null, cancel_at_period_end: false, canceled_at: null, created: S(at), currency: 'nok',
       customer: over.customer || id('cus'), ended_at: null,
       items: { object: 'list', data: [{ id: id('si'), object: 'subscription_item', current_period_start: S(over.pstart || at), current_period_end: S(end),
-        price: { id: over.price || (plan === 'year' ? 'price_year' : 'price_month'), object: 'price', currency: 'nok', recurring: { interval: plan, interval_count: 1 }, tax_behavior: 'inclusive', unit_amount: plan === 'year' ? 34900 : 4900 } }] },
+        price: { id: over.price || (plan === 'year' ? 'price_year' : 'price_month'), object: 'price', currency: 'nok', recurring: { interval: plan, interval_count: 1 }, tax_behavior: 'inclusive', unit_amount: plan === 'year' ? 64900 : 8900 } }] },
       latest_invoice: inv, livemode: X.live, metadata: over.metadata || {}, start_date: S(at), status: over.status || 'active', trial_end: over.trial ? S(over.trial) : null };
   };
   X.pi = sub => X.pays.find(p => p.invoice === sub.latest_invoice).payment.payment_intent;

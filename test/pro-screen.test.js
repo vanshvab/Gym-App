@@ -16,13 +16,13 @@ async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail+
 function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' expected '+JSON.stringify(b)+', got '+JSON.stringify(a))}
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 /* 22 December 2026, noon in Oslo. Worked out on a calendar: +14 days is 5 January 2027, +31 is 22 January,
-   +90 is 22 March, +365 is 22 December 2027, +9 is 31 December 2026, +30 is 21 January 2027. 349 / 12 = 29.083. */
+   +90 is 22 March, +365 is 22 December 2027, +9 is 31 December 2026, +30 is 21 January 2027. 649 / 12 = 54.083. */
 const NOW='2026-12-22T12:00:00+01:00', A=proAnswers(NOW);
 const SIGNIN="CL().token='tok';CL().user={handle:'anna',name:'Anna'};CL().email='anna@example.com';ST.profile.born=1995;";
 const DATES={en:{d14:'5 January 2027',next:'22 January 2027',year:'22 December 2027',early:'22 March 2027',fail:'31 December 2026',gift:'21 January 2027'},
   uk:{d14:'5 січня 2027',next:'22 січня 2027',year:'22 грудня 2027',early:'22 березня 2027',fail:'31 грудня 2026',gift:'21 січня 2027'}};
-const PRICE={en:{month:'49 kr',year:'349 kr',per:'29.08 kr',order:'Order and pay',wd:'Withdraw from contract',wdOk:'Confirm withdrawal',free:/\bfree\b/i},
-  uk:{month:'49 кр',year:'349 кр',per:'29,08 кр',order:'Замовити з обовʼязком оплати',wd:'Відмовитися від договору',wdOk:'Підтвердити відмову від договору',free:/безкоштовн/i}};
+const PRICE={en:{month:'89 kr',year:'649 kr',per:'54.08 kr',order:'Order and pay',wd:'Withdraw from contract',wdOk:'Confirm withdrawal',free:/\bfree\b/i},
+  uk:{month:'89 кр',year:'649 кр',per:'54,08 кр',order:'Замовити з обовʼязком оплати',wd:'Відмовитися від договору',wdOk:'Підтвердити відмову від договору',free:/безкоштовн/i}};
 (async()=>{
   await t('the pictures: both themes of each, light enough, marked as made by AI, and in LICENSES.md',async()=>{
     const fs=require('fs'),D=__dirname+'/../public/img/pro/',F=fs.readdirSync(D).sort(),N=['fail','have','mine','pair','rack','steps'];
@@ -44,7 +44,7 @@ const PRICE={en:{month:'49 kr',year:'349 kr',per:'29.08 kr',order:'Order and pay
       if(FAIL===p)return J({error:'The server said no'},503);
       if(p==='plan')return J({free:A.free.features});
       if(p==='me')return J(ME);
-      if(p==='withdraw'&&!(q.postDataJSON()||{}).confirm)return J({confirm:'w1',name:'Anna',contract:'OVERHUMAN Pro',plan:'month',ordered:new Date(NOW).getTime(),to:'anna@example.com',amount:4900,currency:'NOK',until:ME.withdrawUntil});
+      if(p==='withdraw'&&!(q.postDataJSON()||{}).confirm)return J({confirm:'w1',name:'Anna',contract:'OVERHUMAN Pro',plan:'month',ordered:new Date(NOW).getTime(),to:'anna@example.com',amount:8900,currency:'NOK',until:ME.withdrawUntil});
       if(after[p])ME=after[p];
       if(p==='checkout')return J({url:'https://pay.example.test/session'});
       if(p==='portal')return J({url:'https://pay.example.test/portal'});
@@ -75,7 +75,7 @@ const PRICE={en:{month:'49 kr',year:'349 kr',per:'29.08 kr',order:'Order and pay
       await open(A.trial,'trial');const x=await text('#pro_now');ok(x.includes(D.d14)&&x.includes(K.month),x);ok(await has('#pro_togo'),'no way to buy')});
     await t(lang+': "free" about Pro never stands without a price',async()=>{
       const bad=await ev(re=>{const r=new RegExp(re,'i'),out=[];['open','early','trial','rowOpen','rowEnds','rowPaid','noNeed','buy','today','barMonth','barYear','save','yearVs','after','soon','markWhy','markWeek','markSwap','markDraft','markSupp','markFat'].forEach(k=>{
-        const s=t('pro.'+k,{price:'49 kr',date:'1.1',mail:'x'});if(r.test(s)&&!/49 kr/.test(s))out.push(k)});return out},K.free.source);eq(bad,[])});
+        const s=t('pro.'+k,{price:'89 kr',date:'1.1',mail:'x'});if(r.test(s)&&!/89 kr/.test(s))out.push(k)});return out},K.free.source);eq(bad,[])});
     await t(lang+': above the consent: the plan, the price, first and next payment, renewal, cancelling, 14 days; above the button also the seller; Back returns to the Pro screen',async()=>{
       await ev(()=>viewSet('pro.plan','month'));await order(A.free,'free');
       const f=await facts();ok(f.length===2&&f.every(x=>x.endsWith(K.month))&&f[1].includes(D.next),JSON.stringify(f));
@@ -86,13 +86,13 @@ const PRICE={en:{month:'49 kr',year:'349 kr',per:'29.08 kr',order:'Order and pay
       ok((await text('.pro-price[data-plan=year]')).includes(K.per),'the year does not say what a month of it costs');
       eq(await ev(()=>[...document.querySelectorAll('.pro-links a')].map(a=>a.getAttribute('href'))),['/terms.html','/privacy.html']);
       await pg.click('#view .k-back');eq(await ev(()=>NAV.map(x=>x.screen)),['pro']);await pg.click('#pro_togo');await wait('#pro_go')});
-    await t(lang+': the year says what it saves, 12 × 49 − 349 = 239, counted from the two prices; the cards are of one size; a year that saves nothing claims nothing',async()=>{
+    await t(lang+': the year says what it saves, 12 × 89 = 1068, less 649 is 419, counted from the two prices; the cards are of one size; a year that saves nothing claims nothing',async()=>{
       await ev(()=>{viewSet('pro.plan','month');render()});
       const cards=()=>ev(()=>[...document.querySelectorAll('.pro-price')].map(e=>{const r=e.getBoundingClientRect();return[Math.round(r.top),Math.round(r.width),Math.round(r.height)]}));
       const c=await cards();eq(c[0],c[1],'the cards');eq(await ev(()=>document.querySelector('.pro-price[data-plan=month]').getAttribute('aria-checked')),'true');
-      ok(/\b239\b/.test(await text('.pro-price[data-plan=year] em')),await text('.pro-price[data-plan=year]'));ok(!/588/.test(await text('#pro_buy')),'the comparison stands with the month picked');
-      await pg.click('.pro-price[data-plan=year]');ok(/\b588\b/.test(await text('.pro-when figcaption')),'the 12 months');ok(!(await has('#pro_buy s,#pro_buy del')),'a price struck through');
-      const want=await ev(()=>[proSaving({month:4900,year:34900}),proSaving({month:4900,year:58800}),proSaving({month:4900,year:60000}),proSaving({month:4900,year:null})]);eq(want,[{all:58800,less:23900},null,null,null]);
+      ok(/\b419\b/.test(await text('.pro-price[data-plan=year] em')),await text('.pro-price[data-plan=year]'));ok(!/1[\s,]?068/.test(await text('#pro_buy')),'the comparison stands with the month picked');
+      await pg.click('.pro-price[data-plan=year]');ok(/\b1[\s,]?068\b/.test(await text('.pro-when figcaption')),'the 12 months');ok(!(await has('#pro_buy s,#pro_buy del')),'a price struck through');
+      const want=await ev(()=>[proSaving({month:8900,year:64900}),proSaving({month:8900,year:106800}),proSaving({month:8900,year:110000}),proSaving({month:8900,year:null})]);eq(want,[{all:106800,less:41900},null,null,null]);
       await ev(()=>{viewSet('pro.plan','month');render()})});
     await t(lang+': on an iPhone SE the sums and the button are on screen wherever the order is scrolled, over no tab bar, and all of it can be scrolled clear of them',async()=>{
       await pg.setViewportSize({width:375,height:667});
@@ -126,7 +126,7 @@ const PRICE={en:{month:'49 kr',year:'349 kr',per:'29.08 kr',order:'Order and pay
     await t(lang+': only the month is on sale: one price, no empty choice, and the order is a month whatever was picked before',async()=>{
       await ev(()=>viewSet('pro.plan','year'));await order(A.monthOnly,'free');
       eq(await ev(()=>[document.querySelectorAll('.pro-price[role]').length,document.querySelectorAll('.pro-one').length]),[0,1]);
-      ok(!/NaN|null|349/.test(await text('#pro_buy')),await text('#pro_buy'));ok((await facts())[1].includes(D.next),'the next payment');
+      ok(!/NaN|null|649/.test(await text('#pro_buy')),await text('#pro_buy'));ok((await facts())[1].includes(D.next),'the next payment');
       await pg.click('.pro-ok');await pg.click('#pro_go');await wait('#pay');
       eq(calls.filter(c=>/checkout/.test(c)),['POST checkout {"plan":"month","now":true,"lang":"'+lang+'"}']);await back('',A.free)});
     await t(lang+': paid monthly: the renewal day and the sum; no buying',async()=>{

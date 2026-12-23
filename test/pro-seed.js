@@ -1,9 +1,9 @@
 /* GET billing/me as the server answers it, one answer per state of a person's plan
-   (the contract of the Pro server, worker/billing.js; the prices are Ivan's, 49 and 349 kr).
+   (the contract of the Pro server, worker/billing.js; the prices are Ivan's, 89 a month; 649 a year waits for his final word).
    Shared by the lint walks and test/pro-screen.test.js. Dates stand around `now`. */
 const OF=v=>({explain:v,weekly:v,swap:v,draft:v,label:v,supp:v,bodyfat:v});
 const SHUT={launched:true,canBuy:true,enforced:true,pro:false,until:null,source:null,status:null,renews:false,plan:null,
-  features:{ai:false,api:false,coach:false,coachSeats:0,cycling:true,open:OF(false),programmes:5,statsMonths:3,integrations:2},prices:{month:4900,year:34900,currency:'NOK'},manage:null};
+  features:{ai:false,api:false,coach:false,coachSeats:0,cycling:true,open:OF(false),programmes:5,statsMonths:3,integrations:2},prices:{month:8900,year:64900,currency:'NOK'},manage:null};
 SHUT.free=SHUT.features;
 const SHIP=Object.assign({},SHUT.features,{integrations:null});   // as deployed: connections wait in PRO_LATER, so nothing limits them
 const OPEN=Object.assign({},SHUT,{pro:true,features:{ai:true,api:true,coach:true,coachSeats:1,cycling:true,open:OF(true),programmes:null,statsMonths:null,integrations:null}});
@@ -17,7 +17,7 @@ function proAnswers(now){
     early:Object.assign({},OPEN,{source:'early',canBuy:false,shop:false,until:d(90),free:SHIP}),
     trial:Object.assign({},OPEN,{source:'trial',until:d(14)}),
     free:SHUT,
-    monthOnly:Object.assign({},SHUT,{prices:{month:4900,year:null,currency:'NOK'}}),
+    monthOnly:Object.assign({},SHUT,{prices:{month:8900,year:null,currency:'NOK'}}),
     paid:paid,
     fresh:Object.assign({},paid,{withdrawUntil:late}),
     contract:contract,                                       // the answer without withdrawUntil, ordered today

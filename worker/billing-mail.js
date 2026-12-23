@@ -27,7 +27,7 @@ const clock = (ms, lang) => ms ? fmt(ms, lang, { hour: '2-digit', minute: '2-dig
 /* Where the plan is in the app: the path the order page names too (pro.howCancel; test/worker-billing.test.js holds them
    equal). The app has no Norwegian, so a Norwegian letter names the English buttons. */
 export const PRO_PATH = { en: 'More → Plan', uk: 'Інше → План', no: 'More → Plan' };
-/* 4900, 'nok' → '49 kr'; 490, 'eur' → '4.90 EUR'. */
+/* 1200, 'nok' → '12 kr'; 490, 'eur' → '4.90 EUR'. */
 export function moneyText(minor, currency) {
   const c = String(currency || 'nok').toUpperCase(), v = (minor || 0) / 100;
   const n = Number.isInteger(v) ? String(v) : v.toFixed(2);

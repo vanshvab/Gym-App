@@ -66,7 +66,7 @@ import { billingLetter, billLang, moneyText, checkoutLine } from './billing-mail
 
 const DAY = 864e5;
 export const BILL = {
-  prices: { month: 4900, year: 34900, currency: 'NOK' },   // øre, VAT included; what is charged is the Stripe price
+  prices: { month: 8900, year: 64900, currency: 'NOK' },   // øre, VAT included: the one place they are written (the month is decided, 23 Dec; the year waits for the final word); what is charged is the Stripe price
   terms: '2026-12-21',            // the date on public/terms.html: kept with each order (test/worker-billing.test.js holds the two equal)
   earlyMonths: 3,                 // accounts that existed at launch
   trialDays: 14,                  // accounts made since, no card
