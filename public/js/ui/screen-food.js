@@ -2183,6 +2183,7 @@ function pfUnitPick(i){
 }
 function pfSource(f){
   if(f.mvt)return t('food.srcMvt');
+  if(f.rcp&&dishById(f.id))return t('recipes.srcOwn');
   if(f.rcp){const r=recipeById(f.rcp);return t(r&&r.cook>0?'recipes.srcRaw':'recipes.src')}
   return f.src==='recipe'?t(f.drink?'food.rcSrcDrink':'food.rcSrc'):tr(SRC_N[f.src]||(f.code?'Open Food Facts':'Свій продукт'));
 }
@@ -2292,7 +2293,7 @@ function pfDelDish(){
   if(!PF)return;
   const id=PF.id, name=PF.name, ph=PF.ph;
   confirmSheet(t(PF.drink?'food.drinkDelete':'food.dishDelete'),t('food.dishDelBody',{name:name}),'Видалити',function(){
-    if(delDish(id)){if(ph)photoDel('dish:'+id);PF=null;PFST=null;back();toast(t('food.dishDeleted'),{kind:'info',icon:'trash'})}
+    if(delDish(id)){if(ph)photoDel('dish:'+id);PF=null;PFST=null;rcpOwnGone(id);back();toast(t('food.dishDeleted'),{kind:'info',icon:'trash'})}
   });
 }
 /* "Save as a dish" under an hour of the diary: what was eaten then, with
@@ -2679,6 +2680,7 @@ function rcRestore(){
     RC={key:typeof r.key==='string'?r.key:null,id:typeof r.id==='string'?r.id:null,name:r.name,
       w:r.w==null?'':String(r.w),s:r.s==null?'1':String(r.s),
       items:r.items.filter(function(x){return x&&typeof x.name==='string'&&+x.g>0&&x.per}),dirty:!!r.dirty,ph:r.ph?1:0,drink:r.drink?1:0};
+    if(typeof r.rcp==='string')Object.assign(RC,{rcp:r.rcp,n:r.n,was:r.was,pick:r.pick});
   }else{
     /* a record kept before the dish rode in the entry: a new dish, from its draft if there is one */
     const d=typeof formDraftOf==='function'?formDraftOf('rc'):null;
@@ -2692,12 +2694,15 @@ function rcRestore(){
   setTimeout(function(){if(document.getElementById('rc_form'))uiFormDraft(id,'#rc_form')},0);
   return true;
 }
-const rcDraftId=()=>'rc'+(RC.key?':'+RC.key:RC.drink?':drink':'');   // a new drink never fills in a new dish
-const rcPicking=()=>NAV.some(function(n){return n.screen==='recipe'});
+const rcDraftId=()=>RC.rcp?'rc:own:'+(RC.id||RC.rcp):'rc'+(RC.key?':'+RC.key:RC.drink?':drink':'');   // a new drink never fills in a new dish
+/* The page of a recipe made one's own is also the page it is read on: there a food is a part only after "Add an
+   ingredient" or a tap on one (RC.pick, ui/screen-recipes.js). */
+const rcPicking=()=>NAV.some(function(n){const r=n.screen==='recipe'&&(n.params&&n.params.rc||{});return r&&(!r.rcp||r.pick!=null)});
 function rcFields(){return{rc_n:RC.name,rc_w:RC.w,rc_s:RC.s,rc_items:JSON.stringify(RC.items)}}
 /* The ingredient list rides in a hidden field of the form, so the page being
    hidden (which re-reads the form's fields) keeps it with the typed text. */
 function rcKeep(){
+  if(RC.rcp){rcpOwnKeep();return}
   RC.dirty=true;
   const h=$('#rc_items'); if(h)h.value=JSON.stringify(RC.items);
   if(typeof formDraftPut==='function')formDraftPut(rcDraftId(),rcFields());
@@ -2710,6 +2715,7 @@ function rcRead(){
 /* A drink of one's own: the same builder, tuned for a glass (Ivan, 22 Dec: «створювати саме як напій»). */
 function openDrink(){openRecipe(null,1)}
 function openRecipe(food,drink){
+  if(food&&dishById(food.id)&&recipeOfDish(food)){rcpOwnOpen(dishById(food.id));return}
   const key=food&&food.parts?foodKey(food):null, dr=(food?food.drink:drink)?1:0;
   const d=typeof formDraftOf==='function'?formDraftOf('rc'+(key?':'+key:dr?':drink':'')):null;
   if(d&&d.f){
@@ -2762,6 +2768,7 @@ function rcDrinkSum(r,w){
 }
 /* Redraw only what depends on the ingredients; the fields keep the cursor. */
 function rcDraw(){
+  if(RC.rcp){rcpOwnDraw();return}
   const l=$('#rc_list'); if(l)l.innerHTML=tr(rcList());
   const m=$('#rc_sum'); if(m)m.innerHTML=tr(rcSum());
   const b=document.querySelector('.k-bar [data-save]');
@@ -2792,12 +2799,12 @@ function rcItem(f,g){
 /* A food chosen while a recipe is open joins it, in the amount given. */
 function rcPut(f,g){
   if(!RCON)rcRestore();
-  RC.items.push(rcItem(f,g));
+  RC.items.push(rcItem(f,g/(RC.rcp?rcpN(RC):1)));RC.pick=null;
   rcKeep();
   while(NAV.length&&/^(portion|search)$/.test(NAV[NAV.length-1].screen))NAV.pop();
   if(SHEET)closeSheet();
   render();
-  toast(t(RC.drink?'food.rcAddedDrink':'food.rcAdded',{name:RC.items[RC.items.length-1].name}),{kind:'ok'});
+  toast(t(RC.rcp?'recipes.partIn':RC.drink?'food.rcAddedDrink':'food.rcAdded',{name:RC.items[RC.items.length-1].name}),{kind:'ok'});
 }
 /* The dish's photo: chosen from the camera or the gallery, shrunk, and kept on
    this phone only. It is stored when the dish is saved (the id is known then);
@@ -2835,6 +2842,7 @@ function rcPhotoDrop(){
 }
 function viewRecipe(){
   if(!RCON)rcRestore();
+  if(RC.rcp)return viewRcpOwn();
   const r=rcResult();
   const body='<div id="rc_form">'+uiStack(
     uiField({id:'rc_n',label:t(RC.drink?'food.rcNameDrink':'food.rcName'),value:RC.name,oninput:'rcEdited()'}),
@@ -2873,7 +2881,10 @@ function rcSave(){
     done(ph);
   }
 }
-if(typeof uiFormDef==='function')uiFormDef('rc',{title:'Страва',open:function(f,id){openRecipe(null,id==='rc:drink'?1:0)}});
+if(typeof uiFormDef==='function')uiFormDef('rc',{title:'Страва',open:function(f,id){
+  const own=/^rc:own:(.+)$/.exec(id); if(!own){openRecipe(null,id==='rc:drink'?1:0);return}
+  if(dishById(own[1]))openRecipe(dishById(own[1]));else if(recipeById(own[1]))rcpMake(own[1]);else formDraftDrop(id);
+}});
 
 /* ---------- own food: new, copied, or read off a label ---------- */
 let NF=null;
