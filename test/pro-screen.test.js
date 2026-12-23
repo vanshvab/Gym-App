@@ -241,6 +241,12 @@ const PRICE={en:{month:'49 kr',year:'349 kr',per:'29.08 kr',order:'Order and pay
         eq(times(all,W[1]),1,'said twice or never');ok((await text('.pro-foot')).includes(W[1]),'not under the benefits');ok(!all.includes(W[2]),'recommends what cannot be bought');
         ok(n[0]<=1&&n[1]<=2,'too much text: '+n);if(st==='free'&&!why)ok(all.includes(W[0]),all);ok(await has('.pro-tile'),'no benefits');
         await ev(()=>go('proorder'));ok(!(await has('#pro_go')),'the order opens while the shop is closed')}});
+    await t(lang+': with the AI off during the free time: said plainly that its parts do not work and the time runs on, with no push to switch it on',async()=>{
+      await open(A.early,'early');const line=await ev(()=>t('pro.aiOff'));ok(!(await text('.pro-top')).includes(line),'said with the AI on');
+      await ev(()=>{const c=CL();c.consent=Object.assign({},c.consent,{ai:{granted:false,at:1,v:'1'}});render()});
+      try{ok((await text('.pro-top')).includes(line),'not said');ok(lang==='en'?/do not work/.test(line)&&/time runs on/.test(line):/не працюють/.test(line)&&/іде далі/.test(line),line);
+        ok(!/wait|switch it on|turn it on|чека|ввімкн|увімкн/i.test(line),'pushes the AI or says Pro waits: '+line)}
+      finally{await ev(()=>{delete CL().consent.ai})}});
     await t(lang+': once it can be bought the page recommends it, with the way to the order',async()=>{await open(A.free,'free');ok((await text('.pro-top')).includes(await ev(()=>t('pro.rec'))),'no recommendation');ok(await has('#pro_togo'))});
     /* the small label: Ivan, 23 Dec: «по кліку на будь-яке Pro… повинна відкриватися сторінка Pro» */
     await t(lang+': the label beside the own name: 44 px to a real finger, opens the Pro screen and nothing else, Back returns; none without Pro or before the launch',async()=>{
