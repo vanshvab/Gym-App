@@ -32,79 +32,6 @@ function bodySide(fig,ent){
   return x<fig.w/2?'f':'b';
 }
 
-/* The extent of one side, silhouette and muscles together. */
-function bodySpan(fig,side){
-  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
-  ['s',side].forEach(function(p){
-    Object.keys(fig[p]).forEach(function(id){
-      const ent=fig[p][id]; if(bodySide(fig,ent)!==side)return;
-      const a=ent.split(','), x=+a[0], y=+a[1];
-      if(x<x0)x0=x; if(y<y0)y0=y;
-      if(x+(+a[2])>x1)x1=x+(+a[2]); if(y+(+a[3])>y1)y1=y+(+a[3]);
-    });
-  });
-  return [x0,y0,x1-x0,y1-y0];
-}
-/* One box size for both figures, so the two are drawn at the same scale the
-   way they are in the frame: a back that came out a tenth larger than the
-   front reads as a different body, and the switch between them flickers. */
-function bodyScale(fig){
-  if(fig._vb)return fig._vb;
-  const f=bodySpan(fig,'f'), b=bodySpan(fig,'b'), pad=24;
-  return fig._vb=[Math.max(f[2],b[2])+pad*2, Math.max(f[3],b[3])+pad*2];
-}
-
-/* One figure: the silhouette underneath, then its muscles, each tinted by the
-   strongest of the groups that claim it. */
-function bodyFig(fig,side,w){
-  const sil=[], mus=[], lit=[];
-  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
-  function take(id,ent,into,attr){
-    if(bodySide(fig,ent)!==side)return;
-    const a=ent.split(','), x=+a[0], y=+a[1], bw=+a[2], bh=+a[3];
-    const d=a.slice(4).join(',');
-    if(x<x0)x0=x; if(y<y0)y0=y;
-    if(x+bw>x1)x1=x+bw; if(y+bh>y1)y1=y+bh;
-    into.push('<path transform="translate('+x+' '+y+')" d="'+d+'"'+(attr||'')+'/>');
-  }
-  Object.keys(fig.s).forEach(function(id){take(id,fig.s[id],sil,'')});
-  Object.keys(fig[side]).forEach(function(id){
-    /* The strongest claim wins: the two deltoid shapes answer to three of our
-       groups and the glute shape to two, so a lateral raise and a press do
-       not have to agree about how bright the shoulder is. */
-    let best=null, isSel=false;
-    bodyGroups(id).forEach(function(g){
-      if(SELG&&SELG===g)isSel=true;
-      const v=w&&w[g]; if(v===undefined||v===null)return;
-      const st=bodyState(v);
-      if(st&&(!best||st.o>best.o))best=st;
-    });
-    /* Every muscle is drawn in the base colour first and the lit ones again
-       on top. Painting the highlight at an opacity straight onto the card
-       would blend it towards the card instead: on a dark screen a muscle at
-       a third of the way up would come out DARKER than an untrained one,
-       which says the opposite of what it means. Over the base it only ever
-       goes from grey towards the highlight. */
-    const pg=BODYPICK?bodyGroups(id).filter(g=>MUS[g]):[], tag=pg.length?' data-g="'+(pg.indexOf(SELG)>=0?SELG:pg[0])+'"':'';
-    take(id,fig[side][id],mus,tag);
-    if(best)take(id,fig[side][id],lit,tag+
-      (best.c?' fill="'+best.c+'"':'')+
-      ' fill-opacity="'+best.o+'"'+
-      /* Past MRV is not more of the same colour. It is the one band that
-         means stop, so it is outlined in the colour the rest of the app
-         uses to say exactly that. */
-      (best.over?' stroke="var(--bad)" stroke-width="9" stroke-linejoin="round"':(isSel?' stroke="var(--fg)" stroke-width="10" stroke-linejoin="round"':'')));
-    else if(isSel)take(id,fig[side][id],lit,tag+' fill="none" stroke="var(--fg)" stroke-width="10" stroke-linejoin="round" stroke-dasharray="18 14"');
-  });
-  /* The shared box, centred on this side's own content. */
-  const sc=bodyScale(fig);
-  const vb=[(x0+x1)/2-sc[0]/2,(y0+y1)/2-sc[1]/2,sc[0],sc[1]].join(' ');
-  return '<svg viewBox="'+vb+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+
-    '<g fill="var(--bm-sil)">'+sil.join('')+'</g>'+
-    '<g fill="var(--bm-base)">'+mus.join('')+'</g>'+
-    '<g fill="var(--bm-hi)">'+lit.join('')+'</g></svg>';
-}
-
 /* A weight into a paint state. Two kinds of caller: a week of training passes
    a band name from domain/body-map.js, and a single exercise or session
    passes a plain 0..1 strength, because "this movement trains that" has
@@ -156,15 +83,10 @@ function bodyMap(weights,o){
   const side=o.side||bodyBestSide(fig,w);
   /* One group can be singled out — the muscle opened under the volume chart —
      and is outlined wherever it is drawn. */
-  SELG=o.sel||null; BODYPICK=o.pick||null;
-  /* o.place: where the map stands (BODY_PLACES, ui/body-figure.js). There the sculpted figure takes the drawing's
-     place once its file has loaded, with the same muscle singled out and the same taps. */
-  const plate=function(s,how){return function(){SELG=o.sel||null; BODYPICK=o.pick||null; const h=bplFig(s,w,undefined,how); SELG=null; BODYPICK=null; return h}};
-  /* Until then its silhouette stands, whole and with the same taps (Ivan, 22 Dec, of the old drawing: «Старого ніде не має бути»). */
-  const draw=(s,now)=>domReady()&&bodyPlaceOn(o.place)&&fig===bodyData()?bplOr(bplKind(w),plate(s,'still')(),plate(s)):now;
-  const fv=bodyFig(fig,'f',w), bv=bodyFig(fig,'b',w);
-  SELG=null; BODYPICK=null;
-  const f0=draw('f',fv), b0=draw('b',bv);
+  /* The figure and its waiting silhouette both read what is singled out and what can be tapped as they are drawn. */
+  const draw=s=>bplOr(bplKind(w),pick(()=>bplFig(s,w,o.sex,'still')),()=>pick(()=>bplFig(s,w,o.sex)),o.sex);
+  const pick=f=>{SELG=o.sel||null; BODYPICK=o.pick||null; const h=f(); SELG=null; BODYPICK=null; return h};
+  const f0=draw('f'), b0=draw('b');
   /* With a pick handler every muscle is a button: a tap opens that group. */
   return'<div class="bm'+(o.cls?' '+o.cls:'')+(o.pick?' pick':'')+'" id="'+id+'" data-side="'+side+'"'+
     /* A picking map is a group VoiceOver can find and name (audit D14). */
