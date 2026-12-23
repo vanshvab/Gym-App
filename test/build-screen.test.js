@@ -21,7 +21,7 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     });
     await t('one step by taps: kind, length, zone with its watts, exact range',async()=>{
       await reset();await tap('.k-row','Build your own');await tap('.sb-node .k-row','Work · 30 min');must(/228–263 W/.test(await text('.sheet .k-row')),await text('.sheet .k-row'));
-      await tap('.sheet .k-row','4 · Threshold');await tap('.sheet button','Shorter');await tap('.sheet button','To higher');await tap('.sheet .k-chip','Warm-up');
+      await tap('.sheet .k-row','4 · Threshold');await tap('.sheet button','Shorter');await tap('.sheet button','To higher');await tap('.sheet .k-segrow button','Warm-up');
       is((await steps())[1],{k:'warm',dur:{t:'time',v:1740},tgt:{m:'power',lo:91,hi:106}});await tap('.sheet .k-btn','Done');must(!(await ev(()=>!!SHEET)),'the sheet stayed');
     });
     await t('the lower edge pushed over the upper one takes it along: never a range upside down',async()=>{
@@ -40,7 +40,7 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       await tap('.sb-node .k-row','Warm-up');await tap('.sheet .k-row','Move up');is((await steps()).map(x=>x.k),['warm','work','cool']);await ev(()=>closeSheet());
     });
     await t('aimed by heart rate the zones stay the same ones',async()=>{
-      await ev(()=>sbTpl('vo2'));const z=()=>ev(()=>stwFlat(SB.steps).map(s=>sbZone(s))), was=await z();await tap('.k-chip','Heart rate');is(await z(),was);is(await ev(()=>[...new Set(stwFlat(SB.steps).map(s=>s.tgt.m))]),['hr']);
+      await ev(()=>sbTpl('vo2'));const z=()=>ev(()=>stwFlat(SB.steps).map(s=>sbZone(s))), was=await z();await tap('.k-segrow button','Heart rate');is(await z(),was);is(await ev(()=>[...new Set(stwFlat(SB.steps).map(s=>s.tgt.m))]),['hr']);
     });
     await t('what is being built is there after iOS stops the app, and Back does not add it',async()=>{
       await reset();await tap('.k-row','Build your own');await ev(()=>sbTpl('sweetspot'));await wait(600);const was=await steps();await p.reload();await p.waitForFunction(()=>typeof ST!=='undefined'&&ST.thr);await wait(700);
@@ -56,7 +56,7 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       await tap('.sb-mine .iconbtn','Change: Mine');await tap('.k-btn','Remove from My workouts');is(await ev(()=>stwList().length),1,'gone unasked');await tap('.sheet .btn','Remove');is(await ev(()=>stwList().length),0);is((await cal()).length,1);
     });
     await t('a swim is built in metres; without a threshold the screen offers to set one and draws no invented pace',async()=>{
-      await reset('swim');await tap('.k-row','Build your own');await tap('.sb-node .k-row','Work');await tap('.sheet .k-chip','Distance');await tap('.sheet button','Longer');is((await steps())[1].dur,{t:'dist',v:225});must(/225 m/.test(await text('.sheet h3')),await text('.sheet h3'));await ev(()=>closeSheet());
+      await reset('swim');await tap('.k-row','Build your own');await tap('.sb-node .k-row','Work');await tap('.sheet .k-segrow button','Distance');await tap('.sheet button','Longer');is((await steps())[1].dur,{t:'dist',v:225});must(/225 m/.test(await text('.sheet h3')),await text('.sheet h3'));await ev(()=>closeSheet());
       must(/Set your threshold/.test(await text('.k-row')),'no offer');must(/^—/.test(await text('.cal-four')),'a time out of nothing: '+await text('.cal-four'));
     });
     await t('"Other" has no steps to build: the row is not offered, so it cannot turn into a bike workout',async()=>{
@@ -64,8 +64,8 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     });
     await t('heart rate and back to power brings the exact targets back; the change has Undo',async()=>{
       const open=async()=>{await reset();await tap('.k-row','Build your own');await ev(()=>sbTpl('sweetspot'));await wait()};
-      await open();const was=(await steps());await tap('.k-chip','Heart rate');must(JSON.stringify(await steps())!==JSON.stringify(was),'no change');await tap('.k-chip','Power');is(await steps(),was);
-      await tap('.k-chip','Heart rate');await tap('#island button','Undo');is(await steps(),was);
+      await open();const was=(await steps());await tap('.k-segrow button','Heart rate');must(JSON.stringify(await steps())!==JSON.stringify(was),'no change');await tap('.k-segrow button','Power');is(await steps(),was);
+      await tap('.k-segrow button','Heart rate');await tap('#island button','Undo');is(await steps(),was);
     });
     await t('90 seconds and 90 minutes read differently',async()=>{
       await ev(()=>sbSet(stwIds([stwS('work',90),stwS('cool',1.5)])));await wait();const s=await text('.sb-node .k-row');must(/Work · 90 min/.test(s)&&/Cool-down · 1 min 30 s/.test(s),s);
@@ -74,7 +74,7 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       const s=await text('.cal-four');must(/—load/.test(s),s);
     });
     await t('no targets at all: the measure can still be chosen, and the next zone is of it',async()=>{
-      await tap('.k-chip','Heart rate');await ev(()=>sbHard(safeId(SB.steps[0].id),2));is((await steps())[0].tgt.m,'hr');await ev(()=>closeSheet());
+      await tap('.k-segrow button','Heart rate');await ev(()=>sbHard(safeId(SB.steps[0].id),2));is((await steps())[0].tgt.m,'hr');await ev(()=>closeSheet());
     });
     await t('the top heart-rate zone ends at the highest pulse, not at 150 % of the threshold',async()=>{
       /* threshold 170, highest 187: 187 / 170 = 110 % */
@@ -87,10 +87,10 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       await ev(()=>{sbSet(stwIds([stwS('warm',10,'power',50,60),stwR(3,[stwS('work',5,'power',90,95)]),stwS('cool',5,'power',50,55)]));sbOpenRep(safeId(SB.steps[1].id))});must(/Undo/.test(await text('#island')),'no Undo');await ev(()=>{sbLong(safeId(SB.steps[0].id),1);closeSheet()});must(!/Undo/.test(await text('#island')),'Undo stayed');is((await steps())[0].dur.v,660);
     });
     await t('exact targets come back even when a length was changed in between',async()=>{
-      await ev(()=>{sbTpl('sweetspot')});const g=await ev(()=>stwFlat(SB.steps).map(x=>x.tgt));await tap('.k-chip','Heart rate');await ev(()=>{sbLong(safeId(SB.steps[0].id),1);closeSheet()});await tap('.k-chip','Power');is(await ev(()=>stwFlat(SB.steps).map(x=>x.tgt)),g);
+      await ev(()=>{sbTpl('sweetspot')});const g=await ev(()=>stwFlat(SB.steps).map(x=>x.tgt));await tap('.k-segrow button','Heart rate');await ev(()=>{sbLong(safeId(SB.steps[0].id),1);closeSheet()});await tap('.k-segrow button','Power');is(await ev(()=>stwFlat(SB.steps).map(x=>x.tgt)),g);
     });
     await t('a draft opened for another day or other weeks: the screen stands still and the steps are there',async()=>{
-      await reset();await tap('.k-row','Build your own');await ev(()=>{sbLong(safeId(SB.steps[0].id),1);closeSheet()});await wait(400);await ev(()=>navBack());await wait();await tap('.k-chip','8 weeks');await tap('.k-row','Build your own');await wait();
+      await reset();await tap('.k-row','Build your own');await ev(()=>{sbLong(safeId(SB.steps[0].id),1);closeSheet()});await wait(400);await ev(()=>navBack());await wait();await tap('.k-segrow button','8 weeks');await tap('.k-row','Build your own');await wait();
       const n=await ev(()=>new Promise(ok=>{let n=0;const v=document.querySelector('#view'),o=new MutationObserver(()=>n++);o.observe(v,{childList:true,subtree:true});setTimeout(()=>{o.disconnect();ok(n)},700)}));is(n,0);is((await steps())[0].dur.v,660);must(/Add 8/.test(await text('.k-bar')),'weeks');
     });
     await t('a draft of a planned workout comes back when the plan is the same, also after a reload',async()=>{
@@ -121,7 +121,7 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       await ev(()=>sbSet([stwR(84,Array.from({length:6},()=>stwS('work',.5)))]));await wait(100);must(/500 steps/.test(await text('#island')),await text('#island'));
     });
     await t('eight weeks chosen: the button says so, and a draft carried on after a restart keeps the day and the weeks',async()=>{
-      await reset();await tap('.k-chip','8 weeks');await tap('.k-row','Build your own');must(/Add 8, weekly from Sat 12 Dec/.test(await text('.k-bar')),await text('.k-bar'));await ev(()=>sbRep&&sbLong(safeId(SB.steps[1].id),1));await ev(()=>closeSheet());await wait(500);
+      await reset();await tap('.k-segrow button','8 weeks');await tap('.k-row','Build your own');must(/Add 8, weekly from Sat 12 Dec/.test(await text('.k-bar')),await text('.k-bar'));await ev(()=>sbRep&&sbLong(safeId(SB.steps[1].id),1));await ev(()=>closeSheet());await wait(500);
       await ev(()=>{NAV=[];SB=null;render();const id=Object.keys(ST.forms).find(k=>/^sb:n/.test(k));FORM_DEFS.sb.open({},id)});await wait(500);must(/Add 8, weekly from Sat 12 Dec/.test(await text('.k-bar')),await text('.k-bar'));
       await tap('.k-bar .k-btn','Add 8');const c=await cal();is([c.length,c[0][0],c[7][0]],[8,'2026-12-12','2027-01-30']);must(/Endurance 35 min/.test(c[0][1]),c[0][1]);
     });
