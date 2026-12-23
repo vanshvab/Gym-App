@@ -115,14 +115,28 @@ function feedEx(x){
   const e=byId||(x&&x.name?CAT.find(function(c){return c.name===x.name||(hasOwn(EXN,c.id)&&EXN[c.id][0]===x.name)}):null);
   return{e:e,name:e?esc(exNameIn(e)):usr(x&&x.name||'')};
 }
+/* The face and the name on a post are one button that opens the person's profile: blocking lives there and not on
+   the post (Ivan, 22 Dec), so it stays one tap away. On your own post they are not a button. */
+function feedWho(w,inner){
+  return w.mine?'<div class="fwho">'+inner+'</div>':
+    '<button type="button" class="fwho" aria-label="'+esc(t('crewlook.prof.open',{name:clName(w)}))+'" onclick="feedProfile(\''+esc(w.id)+'\')">'+inner+'</button>';
+}
+/* A post by its id, from the feed or the post screen. */
+function feedRow(id){
+  return((CREWDATA.feed||{}).feed||[]).find(function(x){return x.id===id})||(POST&&POST.data&&POST.data.id===id?POST.data:null);
+}
+function feedProfile(id){
+  const w=feedRow(id);
+  if(w)clProfOpen(w.handle,{name:clName(w),follow:w.friend===false,chat:w.chat||''});
+}
 function feedCard(w){
   const ex=(w.exercises||[]), n=Math.max(+w.ex_n||0,ex.length), more=n-Math.min(FEED_EX,ex.length);
   const stat=function(k,v){return'<span class="fcol"><span>'+esc(t(k))+'</span><b class="num">'+esc(v)+'</b></span>'};
   const counts=[w.likes?t('crew.nLikes',{n:w.likes}):'',w.comments?t('crew.nComments',{n:w.comments}):''].filter(Boolean).join(' · ');
-  const menu=w.mine?'':safMenu({handle:w.handle,kind:'workout',id:w.id,friend:w.friend!==false},{cls:'fact fmenu'});
+  const menu=w.mine?'':safMenu({handle:w.handle,name:clName(w),kind:'workout',id:w.id,friend:w.friend!==false},{cls:'fact fmenu'});
   return'<article class="card fcard" data-w="'+esc(w.id)+'">'+
-    '<div class="fhead">'+avaFor(w.handle,w.name,w.ava)+'<div class="grow"><b class="fname">'+usr(w.name)+'</b>'+
-      '<span class="fwhen">'+esc(feedWhen(w))+'</span></div>'+menu+'</div>'+
+    '<div class="fhead">'+feedWho(w,avaFor(w.handle,w.name,w.ava)+'<span class="grow"><b class="fname">'+usr(clName(w))+'</b>'+
+      '<span class="fwhen">'+esc(feedWhen(w))+'</span></span>')+menu+'</div>'+
     /* The body of the card is one button: it opens the post (Ivan, 15 Dec:
        «Екран 1, як у Hevy»). Spans only inside, so it stays valid in a button. */
     '<button type="button" class="fopen" aria-label="'+esc(t('crew.post.open',{title:w.title||t('crew.workout')}))+'" onclick="feedTap(event,\''+esc(w.id)+'\')">'+
@@ -182,7 +196,7 @@ function postExCard(x){
 function postComms(list){
   if(!list.length)return'<p class="muted sm">'+esc(t('crew.noComments'))+'</p>';
   return'<div class="pd-card pdcomms">'+list.map(function(m){
-    return'<div class="pd-com">'+avaFor(m.handle,m.name,0)+'<div class="grow"><div class="nm"><b>'+usr(m.name)+'</b><small>'+esc(commWhen(m.at))+'</small></div>'+
+    return'<div class="pd-com">'+avaFor(m.handle,m.name,0)+'<div class="grow"><div class="nm"><b>'+usr(clName(m))+'</b><small>'+esc(commWhen(m.at))+'</small></div>'+
       '<p>'+usr(m.body)+'</p></div>'+
       (m.mine?'<button class="fact" aria-label="'+esc(t('crew.delete'))+'" onclick="postDelComment(\''+m.id+'\')">'+icon('trash',17)+'</button>'
         :safMenu({handle:m.handle,kind:'comment',id:m.id},{cls:'fact',size:17}))+
@@ -197,10 +211,10 @@ function viewPost(){
   if(w===undefined)return uiScreen({title:t('crew.workout'),body:uiWait(t('crew.loading'))});
   if(w===null)return uiScreen({title:t('crew.workout'),body:'<div class="empty"><p class="sm">'+esc(POST.err&&POST.err.status===404?t('crew.post.gone'):t('crew.noNet'))+'</p></div>'});
   const stat=function(k,v){return'<span class="fcol"><span>'+esc(t(k))+'</span><b class="num">'+esc(v)+'</b></span>'};
-  const who='<div class="pd-who">'+avaFor(w.handle,w.name,w.ava)+'<div class="grow"><b class="fname">'+usr(w.name)+
+  const who='<div class="pd-who">'+feedWho(w,avaFor(w.handle,w.name,w.ava)+'<span class="grow"><b class="fname">'+usr(clName(w))+
       (w.mine?'<span class="pd-you"> · '+esc(t('crew.you'))+'</span>':'')+'</b>'+
       '<span class="fwhen">'+esc(feedWhen(w))+'</span>'+
-      (w.meso?'<span class="fwhen pd-meso">'+usr(w.meso)+(w.week?' · '+esc(t('crew.post.week',{n:+w.week})):'')+'</span>':'')+'</div></div>';
+      (w.meso?'<span class="fwhen pd-meso">'+usr(w.meso)+(w.week?' · '+esc(t('crew.post.week',{n:+w.week})):'')+'</span>':'')+'</span>')+'</div>';
   const cols='<div class="fcols">'+stat('crew.stat.time',feedDur(w.duration_min))+
       stat('crew.stat.volume',t('crew.kg',{n:Math.round(w.volume_kg||0)}))+stat('crew.stat.sets',String(w.sets||0))+
       (w.stim!=null?stat('crew.stat.stim',String(w.stim)):'')+'</div>';
@@ -209,7 +223,7 @@ function viewPost(){
       '<span class="grow">'+esc(others?t('crew.post.likedMore',{a:lk[0].name,n:others}):t('crew.post.liked',{a:lk[0].name}))+'</span></div>':'';
   const acts='<div class="pd-acts">'+feedAct(w.liked,'heart',0,t('crew.like'),'postLike('+(w.liked?'false':'true')+')',true)+
       feedAct(false,'comment',0,t('crew.comments'),'postToComments(true)')+feedChat(w)+'</div>';
-  const menu=w.mine?'':safMenu({handle:w.handle,kind:'workout',id:w.id,friend:w.friend!==false},{size:22});
+  const menu=w.mine?'':safMenu({handle:w.handle,name:clName(w),kind:'workout',id:w.id,friend:w.friend!==false},{size:22});
   const list=POST.comms||[];
   return'<div class="pd">'+uiScreen({
     title:w.title||t('crew.workout'), right:menu,
@@ -666,7 +680,8 @@ function unfriend(handle,name){
 /* ---------- reporting and blocking (worker/safety.js, App Store 1.2) ----------
    One sheet of actions for a person or something of theirs, then the next
    step drawn into the same sheet (a popup never opens over another): the
-   reasons, then the thank-you with the offer to block. Choices only, no
+   reasons, then the thank-you with the offer to block. A post has a sheet of
+   its own (safPost): useful things first, no block. Choices only, no
    typing. o = {handle, name?, kind: 'workout'|'comment'|'message'|'user', id?,
    friend?, back?} — a comment's actions open over the post screen, which
    stays where it was once the sheet closes.
@@ -676,9 +691,11 @@ function unfriend(handle,name){
 let SAF=null;
 /* code → key, each key written out whole (test/strings.test.js); the sheet's order is MOD_REASONS */
 const SAF_WHY={spam:'crew.why.spam',selling:'crew.why.selling',abuse:'crew.why.abuse',hate:'crew.why.hate',propaganda:'crew.why.propaganda',
-  sexual:'crew.why.sexual',violence:'crew.why.violence',impersonation:'crew.why.impersonation',minor:'crew.why.minor',other:'crew.why.other'};
+  sexual:'crew.why.sexual',violence:'crew.why.violence',impersonation:'crew.why.impersonation',minor:'crew.why.minor',other:'crew.why.other',
+  bullying:'crew.why.bullying',selfharm:'crew.why.selfharm',harm:'crew.why.harm',restricted:'crew.why.restricted',fraud:'crew.why.fraud',falseinfo:'crew.why.falseinfo',ip:'crew.why.ip'};
 const SAF_WHYD={spam:'crew.whyd.spam',selling:'crew.whyd.selling',abuse:'crew.whyd.abuse',hate:'crew.whyd.hate',propaganda:'crew.whyd.propaganda',
-  sexual:'crew.whyd.sexual',violence:'crew.whyd.violence',impersonation:'crew.whyd.impersonation',minor:'crew.whyd.minor',other:'crew.whyd.other'};
+  sexual:'crew.whyd.sexual',violence:'crew.whyd.violence',impersonation:'crew.whyd.impersonation',minor:'crew.whyd.minor',other:'crew.whyd.other',
+  bullying:'crew.whyd.bullying',selfharm:'crew.whyd.selfharm',harm:'crew.whyd.harm',restricted:'crew.whyd.restricted',fraud:'crew.whyd.fraud',falseinfo:'crew.whyd.falseinfo',ip:'crew.whyd.ip'};
 const SAF_KIND={comment:'crew.kind.comment',message:'crew.kind.message',workout:'crew.kind.workout',user:'crew.kind.user'};
 function safMore(o){SAF=o;safDraw()}
 /* The one "⋯" for a person or something of theirs, wherever they appear —
@@ -690,6 +707,7 @@ function safMenu(o,opt){
   if(o.id!=null)q.id=String(o.id);
   if(o.name)q.name=String(o.name).replace(/['"<>]/g,'');
   if(o.friend)q.friend=true;
+  if(o.follow)q.follow=true;
   if(o.back)q.back=String(o.back);
   return'<button type="button" class="iconbtn plain safmenu'+(p.cls?' '+p.cls:'')+'" aria-label="'+esc(t('crew.more'))+'" '+
     'onclick="safMore('+esc(JSON.stringify(q))+')">'+icon('more',p.size||20)+'</button>';
@@ -698,16 +716,130 @@ function safMenu(o,opt){
 function safDone(){SAF=null;closeSheet()}
 function safDraw(){
   const o=SAF; if(!o)return;
-  const h=o.handle, rows=[];
-  const what={workout:t('crew.reportPost'),comment:t('crew.reportComment'),message:t('crew.reportMessage'),user:t('crew.reportUser',{h:h})}[o.kind];
+  if(o.kind==='workout'){safPost();return}
+  const h=o.handle, rows=[], friend=o.friend||(o.kind==='user'&&safFriend(h));
+  /* Their posts in my Feed, off and on again: only where there are any to see. */
+  if(o.kind==='user'&&(friend||o.follow))rows.push(safMuteRow(h));
+  const what={comment:t('crew.reportComment'),message:t('crew.reportMessage'),user:t('crew.reportUser',{h:h})}[o.kind];
   if(what)rows.push(uiRow({label:esc(what),raw:true,pic:uiPic('warn'),onclick:'safReasons()',cls:'safreport'}));
   /* In their conversation: one of the messages they sent, picked from the last few. */
   if(o.kind==='user'&&safTheirs(h).length)rows.push(uiRow({label:esc(t('crew.reportMessage')),raw:true,pic:uiPic('comment'),onclick:'safMsgPick()',cls:'safreportmsg'}));
   rows.push(uiRow({label:esc(t('crew.block',{h:h})),raw:true,pic:uiPic('close'),onclick:'safBlockAsk()',cls:'safblock'}));
   if(CHAT&&CHAT.data&&CHAT.data.revoke&&CHAT.data.with&&CHAT.data.with.handle===h)
     rows.push(uiRow({label:esc(t('crew.chat.stop',{h:h})),raw:true,pic:uiPic('lock'),onclick:"chatStopAsk('"+esc(h)+"')",cls:'safchat'}));
-  if(o.friend)rows.push(uiRow({label:esc(t('crew.unfriend')),raw:true,pic:uiPic('trash'),onclick:"SAF=null;unfriend('"+esc(h)+"','"+esc(o.name||h).replace(/'/g,'')+"')",cls:'safunfriend'}));
+  if(o.kind==='user'&&o.follow&&!friend)rows.push(uiRow({label:esc(t('crew.unfollow')),raw:true,pic:uiPic('minus'),onclick:'safUnfollow(this)',cls:'safunfollow'}));
+  if(friend)rows.push(uiRow({label:esc(t('crew.unfriend')),raw:true,pic:uiPic('trash'),onclick:"SAF=null;unfriend('"+esc(h)+"','"+esc(o.name||h).replace(/'/g,'')+"')",cls:'safunfriend'}));
   sheet('<div class="safsheet">'+uiStack('<h3>@'+usr(h)+'</h3>',uiList(rows),uiBtn(t(o.back?'crew.back':'crew.cancel'),'safDone()'))+'</div>');
+}
+function safFriend(h){return(((CREWDATA.friends||{}).friends)||[]).some(function(f){return f.handle===h&&f.status==='accepted'})}
+/* ---------- the "⋯" of a post (Ivan, 22 Dec) ----------
+   «Ти повинен заблокувати користувача, коли ти переходиш на нього, не з поста. Пост ти можеш або приховати, або не
+   показувати і вибрати чому, але там повинно бути і дуже багато інших функцій… why am I seeing this, not interested,
+   report.» Useful things first: their workout as my own programme, their profile (where Block, Report the person,
+   Unfriend and Unfollow are). Then what I see: why this post is here, mute the person, not interested. Report last. */
+function safPost(){
+  const o=SAF; if(!o)return;
+  const h=o.handle, w=feedRow(o.id);
+  const useful=[];
+  if(!w||(w.exercises||[]).length)useful.push(uiRow({label:esc(t('crew.pm.save')),raw:true,pic:uiPic('clipboardPlus'),onclick:'safSave(this)',cls:'safsave'}));
+  useful.push(uiRow({label:esc(t('compete.vs.open')),raw:true,pic:uiPic('barbell'),onclick:'safCompare()',cls:'safcompare',chev:true}));
+  useful.push(uiRow({label:esc(t('crew.pm.profile')),raw:true,pic:uiPic('me'),onclick:'safProfile()',cls:'safprofile',chev:true}));
+  sheet('<div class="safsheet safpost">'+uiStack('<h3>@'+usr(h)+'</h3>',uiList(useful),uiList([
+    uiRow({label:esc(t('crew.pm.why')),raw:true,pic:uiPic('info'),onclick:'safWhySeen()',cls:'safseen',chev:true}),
+    safMuteRow(h),
+    uiRow({label:esc(t('crew.pm.hide')),raw:true,pic:uiPic('eyeOff'),onclick:'safHide(this)',cls:'safhide'}),
+    uiRow({label:esc(t('crew.reportPost')),raw:true,pic:uiPic('warn'),onclick:'safReasons()',cls:'safreport',chev:true})]),
+    uiBtn(t('crew.cancel'),'safDone()'))+'</div>');
+}
+function safMuted(h){return((CREWDATA.feed||{}).muted||[]).indexOf(h)>=0}
+function safMuteRow(h){
+  const on=safMuted(h);
+  return uiRow({label:esc(t(on?'crew.pm.unmute':'crew.pm.mute')),raw:true,pic:uiPic(on?'sound':'soundoff'),onclick:'safMute('+!on+',this)',cls:'safmute'});
+}
+/* The true reason a post is in the Feed: the server puts there only friends' posts and those of people you follow,
+   by date (worker/index.js GET feed). */
+function safWhySeen(){
+  const o=SAF; if(!o)return;
+  sheet('<div class="safsheet safwhyseen">'+uiStack('<h3>'+esc(t('crew.pm.why'))+'</h3>',
+    '<p>'+esc(t(o.friend?'crew.pm.whyFriend':'crew.pm.whyFollow',{h:o.handle}))+'</p>',
+    '<p class="sm muted">'+esc(t(o.friend?'crew.pm.whyHowFriend':'crew.pm.whyHowFollow'))+'</p>',
+    uiList([uiRow({label:esc(t('crew.pm.profile')),raw:true,pic:uiPic('me'),onclick:'safProfile()',cls:'safprofile',chev:true}),safMuteRow(o.handle)]),
+    uiBtn(t('crew.back'),'safDraw()'))+'</div>');
+}
+function safProfile(){
+  const o=SAF; if(!o)return;
+  const w=feedRow(o.id); SAF=null;
+  clProfOpen(o.handle,{name:o.name||o.handle,follow:!o.friend,chat:w&&w.chat||''});
+}
+function safCompare(){const o=SAF; if(!o)return; safDone();cpVsOpen(o.handle)}
+/* The post is put away: off its own screen, back to where it was opened from. */
+function safLeavePost(id){
+  const top=NAV.length?NAV[NAV.length-1]:null;
+  if(top&&top.screen==='post'&&top.params&&String(top.params.id)===String(id))back();
+}
+/* Not interested: out of my Feed on every device (the server keeps it), the friendship stays, nobody is told. */
+async function safHide(el){
+  const o=SAF; if(!o)return;
+  try{
+    await uiBusy(el,()=>api('feed/hide',{method:'POST',body:{id:o.id}}));
+    if(SAF===o)safDone();
+    safHideLocal(o);safLeavePost(o.id);renderBg();
+    toast(t('crew.pm.hidden'),{kind:'ok',icon:'eyeOff',action:{label:t('crew.pm.undo'),fn:function(){safFeedUndo('feed/hide',{id:o.id})}}});
+  }catch(e){toast(safErr(e),{kind:'warn'})}
+}
+async function safMute(on,el){
+  const o=SAF; if(!o)return;
+  const h=o.handle;
+  try{
+    await uiBusy(el,()=>api('feed/mute',{method:on?'POST':'DELETE',body:{handle:h}}));
+    if(SAF===o)safDone();
+    if(!on){await safFeedAgain();toast(t('crew.pm.unmuted'),{kind:'ok',icon:'sound'});return}
+    const d=CREWDATA.feed;
+    if(d&&Array.isArray(d.feed)){d.feed=d.feed.filter(function(w){return w.handle!==h});d.muted=(d.muted||[]).filter(function(x){return x!==h}).concat(h)}
+    if(o.kind==='workout')safLeavePost(o.id);
+    renderBg();
+    toast(t('crew.pm.muted'),{kind:'ok',icon:'soundoff',action:{label:t('crew.pm.undo'),fn:function(){safFeedUndo('feed/mute',{handle:h})}}});
+  }catch(e){toast(safErr(e),{kind:'warn'})}
+}
+async function safFeedUndo(route,body){
+  try{await api(route,{method:'DELETE',body:body});await safFeedAgain()}catch(e){toast(safErr(e),{kind:'warn'})}
+}
+/* The Feed read again in place: the old list stays until the new one is here. */
+async function safFeedAgain(){CREWDATA.feed=await api('feed');renderBg()}
+/* Their workout as a programme of my own: the movements I have in the catalogue, as many working sets as they did,
+   the catalogue's repetitions — never their weights. Then the usual question of how to run it, as "Save as a program"
+   asks of my own workout (ui/plan-switch.js freeSave). */
+function safPostDay(w){
+  const slots=[];
+  (w.exercises||[]).forEach(function(x){
+    const e=feedEx(x).e; if(!e)return;
+    const rr=repRange(e);
+    slots.push({exId:e.id,sets:clamp(+x.sets||1,1,SLOT_MAX),repLow:rr[0],repHigh:rr[1],note:'',rest:null});
+  });
+  return{name:t('plans.freeDay'),slots:slots};
+}
+async function safSave(el){
+  const o=SAF; if(!o)return;
+  try{
+    const w=POST&&POST.id===o.id&&POST.data?POST.data:(await uiBusy(el,()=>api('workout?id='+encodeURIComponent(o.id)))).workout;
+    if(SAF!==o)return;
+    const day=safPostDay(w), left=(w.exercises||[]).length-day.slots.length;
+    if(!day.slots.length){toast(t('crew.pm.saveNone'),{kind:'warn'});return}
+    safDone();
+    const name=w.title||t('crew.workout');
+    runOpen(planState({name:name,src:name,days:[day],kind:'custom',tpl:null,focus:null}));
+    if(left>0)toast(t('crew.pm.saveLeft',{n:left}),{kind:'info'});
+  }catch(e){toast(e&&e.status===404?t('crew.post.gone'):t('crew.err.other'),{kind:'warn'})}
+}
+async function safUnfollow(el){
+  const o=SAF; if(!o)return;
+  try{
+    const r=await uiBusy(el,()=>api('follow',{method:'DELETE',body:{handle:o.handle}}));
+    if(SAF===o)safDone();
+    CL_REL[o.handle]=r.status;FIND.data=undefined;
+    await safFeedAgain();
+    toast(t('crew.unfollowed',{h:o.handle}),{kind:'ok'});
+  }catch(e){toast(safErr(e),{kind:'warn'})}
 }
 /* The messages the other person sent in the open conversation, newest first. */
 function safTheirs(h){
@@ -729,11 +861,33 @@ function safMsgSet(id){
 }
 function safReasons(){
   const o=SAF; if(!o)return;
-  const order=typeof MOD_REASONS!=='undefined'?MOD_REASONS:Object.keys(SAF_WHY);
+  if(o.kind==='workout'){safPostReasons();return}
+  const order=typeof MOD_LIST!=='undefined'?MOD_LIST:Object.keys(SAF_WHY);
   sheet('<div class="safsheet">'+uiStack('<h3>'+esc(t('crew.why'))+'</h3>',
     uiList(order.filter(k=>SAF_WHY[k]).map(k=>uiRow({label:esc(t(SAF_WHY[k])),raw:true,sub:esc(t(SAF_WHYD[k])),
       onclick:"safSend('"+k+"',this)",cls:'safwhy','attr':'data-why="'+k+'"'}))),
     uiBtn(t('crew.back'),o.from?'safBackFrom()':'safDraw()'))+'</div>');
+}
+/* The reasons for a post, as Ivan listed them (domain/moderation.js MOD_LIST_POST), one line each. "I just don't like
+   it" breaks no rule: it hides the post instead of reporting anyone. */
+function safPostReasons(){
+  const row=(k,l,fn)=>uiRow({label:esc(l),raw:true,onclick:fn,cls:'safwhy',attr:'data-why="'+k+'"'});
+  sheet('<div class="safsheet safpostwhy">'+uiStack('<h3>'+esc(t('crew.pm.reportQ'))+'</h3>','<p class="sm muted">'+esc(t('crew.pm.reportAnon'))+'</p>',
+    uiList([row('dislike',t('crew.pm.dislike'),'safHide(this)')].concat(MOD_LIST_POST.map(k=>row(k,t(k==='sexual'?'crew.pm.nudity':SAF_WHY[k]),"safSend('"+k+"',this)")))),
+    uiBtn(t('crew.back'),'safDraw()'))+'</div>');
+}
+/* Thanks for a report on a post: it is hidden from the reporter already. Words of support after a report about
+   self-harm; the profile, where the person can be blocked, is offered and not pushed. */
+function safPostThanks(reason){
+  sheet('<div class="safsheet safthanks">'+uiStack('<h3>'+esc(t('crew.pm.thanks'))+'</h3>','<p class="sm">'+esc(t('crew.pm.reported'))+'</p>',
+    reason==='selfharm'?'<p class="sm safcare">'+esc(t('crew.pm.care'))+'</p>':'',
+    '<p class="sm muted">'+esc(t('crew.pm.thanksHow'))+'</p>',
+    uiBtn(t('crew.pm.profile'),'safThanksGo(true)'),uiBtn(t('crew.done'),'safThanksGo(false)','primary'))+'</div>');
+}
+function safThanksGo(profile){
+  const o=SAF; if(!o){closeSheet();return}
+  safDone();safLeavePost(o.id);
+  if(profile)clProfOpen(o.handle,{name:o.name||o.handle,follow:!o.friend});
 }
 /* Back from the reasons for a message picked out of a conversation: the person's sheet again. */
 function safBackFrom(){if(SAF&&SAF.from)SAF=SAF.from;safDraw()}
@@ -757,12 +911,13 @@ async function safSend(reason,el){
     if(SAF!==o)return;
     safHideLocal(o);
     if((o.kind==='workout'&&crewTab()==='feed')||o.kind==='comment')renderBg();
+    if(o.kind==='workout'){safPostThanks(reason);return}
     sheet('<div class="safsheet safthanks">'+uiStack('<h3>'+esc(t('crew.done'))+'</h3>','<p class="sm">'+esc(t('crew.reported'))+'</p>',
       uiBtn(t('crew.block',{h:o.handle}),'safBlockAsk()','danger'),uiBtn(t('crew.done'),'safDone()','primary'))+'</div>');
   }catch(e){toast(safErr(e),{kind:'warn'})}
 }
 function safErr(e){
-  const k={'report.own':'crew.err.report.own','report.gone':'crew.err.report.gone','report.many':'crew.err.report.many',
+  const k={'report.own':'crew.err.report.own','report.gone':'crew.err.report.gone','feed.gone':'crew.err.report.gone','report.many':'crew.err.report.many',
     'mod.suspended':'crew.err.mod.suspended','mod.banned':'crew.err.mod.banned'}[e&&e.code];
   return t(k||'crew.err.other');
 }
@@ -779,6 +934,9 @@ async function safBlock(h){
     if(typeof haptic==='function')haptic('ok');
     /* Out of their conversation, and every list redrawn without them. */
     if(CHAT&&CHAT.handle===h){CHAT=null;NAV=[];}
+    /* and off their profile and their post, back to what they were opened from */
+    NAV=NAV.filter(function(x){const p=x.params||{};
+      return!((x.screen==='friend'&&p.handle===h)||(x.screen==='post'&&POST&&POST.data&&POST.data.handle===h&&String(p.id)===String(POST.id)))});
     CREWDATA={};setCrew(crewTab());if(typeof pulse==='function')pulse();
   }catch(e){toast(safErr(e),{kind:'warn'})}
 }

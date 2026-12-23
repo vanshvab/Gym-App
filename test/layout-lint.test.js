@@ -77,7 +77,7 @@ const LINT_CLOCK='2026-12-05T14:00:00+01:00';
    fit in a switch scrolls sideways. The exception is this component only; a switch drawn any other way is 'seg'. */
 /* .fs-cards, .fs-quiet: the first run's programs and its three quiet ways out (Ivan, 22 Dec: what runs into
    the edge is better made a slider). */
-const HSCROLL='.gy-car,.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow,.recslides,.k-segstrip,.exchips,.rc-pick,.fs-cards,.fs-quiet,.actstrip';
+const HSCROLL='.gy-car,.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow,.recslides,.k-segstrip,.exchips,.rc-pick,.fs-cards,.fs-quiet';
 /* The layers a screen lives in: nothing inside them may be wider than they are. */
 const LAYERS='#view,main,.scrim,.sheet,.sfscroll,.srch,.srchbody,.chatv,.thread';
 const XCHECKS=['h-scroll','off-x','x-scroll','x-axis','x-wide'];
@@ -307,6 +307,7 @@ const POST_DATA="POST={id:'w1',comms:[{id:'c1',handle:'masha.kovalenko_sydorenko
   "likers:[{handle:'masha',name:'Masha Kovalenko-Sydorenko'},{handle:'andriy',name:'Andriy'},{handle:'olena',name:'Olena'}],"+
   "exercises:[{id:__id('Bench Press'),name:'Bench Press',sets:4,rows:[{w:14,r:12,k:'w',pr:0},{w:28.5,r:10,k:'',pr:1},{w:28,r:9,k:'',pr:0},{w:20,r:8,k:'d',pr:0},{w:28,r:7,k:'f',pr:0}]},"+
   "{id:__id('Pull Up'),name:'Pull Up',sets:3,bw:1,rows:[{w:10,r:8,k:'',pr:0},{w:0,r:7,k:'',pr:0},{w:10,r:6,k:'f',pr:0}]},{name:'Single Arm Dumbbell Row With A Very Long Name',sets:2}]}};";
+const POST_SAF="SAF={handle:'oleksandra.bondarenko_lift',name:'Oleksandra Bondarenko-Hrytsenko',kind:'workout',id:'w1'};";
 /* Friend competitions (Ivan, 20 Dec): long names, ties, a friend with no number, a friend with a shared plan and
    one measured against the usual week; Compare with a long name and a lift only one side has. Answers in place. */
 const COMPETE_DATA="(function(){var T=today(),ws=weekStart(T),B='s_bench_press',S='s_back_squat',R='s_barbell_row';"+
@@ -357,6 +358,8 @@ const CREW_SCREENS=[
   {id:'crew-feed', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}]", root:'.feed'},
   {id:'athletes',  go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}},{screen:'athletes'}]"},
   /* the post screen (Ivan, 15 Dec: «Екран 1, як у Hevy»): long names, every set kind, a record, a weighted body-weight lift, comments */
+  /* the profile of someone followed, opened from their post (Ivan, 22 Dec) */
+  {id:'friend followed', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}},{screen:'friend',params:{handle:'oleksandra.bondarenko_lift',name:'Oleksandra Bondarenko-Hrytsenko',follow:true,chat:'ask'}}]"},
   {id:'post', go:CREW_SIGN+CREW_DATA+POST_DATA+"NAV=[{screen:'crew',params:{}},{screen:'post',params:{id:'w1'}}]"},
   /* friend competitions (ui/screen-compete.js): the plan board with the consent card, the whole list open, growth, Compare */
   {id:'compete', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare=null;viewSet('compete.tab','plan');viewSet('compete.all','0');viewSet('compete.seen',addDays(weekStart(today()),-7));NAV=[{screen:'crew',params:{}},{screen:'compete'}]"},
@@ -367,6 +370,14 @@ const CREW_SCREENS=[
   /* Share your week (Ivan, 21 Dec): the card editor over the week result, every item on */
   {id:'compete-share', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare={v:'yes',at:1};viewSet('compete.tab','plan');viewSet('compete.seen','open');viewSet('share.cp.off','');NAV=[{screen:'crew',params:{}},{screen:'compete'},{screen:'cpShare',params:{w:addDays(weekStart(today()),-7)}}]"}].concat(ADM_SCREENS);
 const CREW_SHEETS=[
+  /* the "⋯" of a post (Ivan, 22 Dec: no block on a post) and its steps; then the "⋯" of a friend's profile and of someone
+     only followed, where Block, Unfriend and Unfollow are */
+  {id:'sheet:post menu', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}];render();"+POST_SAF+"safDraw()"},
+  {id:'sheet:post why', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}];render();"+POST_SAF+"safWhySeen()"},
+  {id:'sheet:post reasons', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}];render();"+POST_SAF+"safReasons()"},
+  {id:'sheet:post thanks', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}];render();"+POST_SAF+"safPostThanks('selfharm')"},
+  {id:'sheet:friend menu', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}];render();safMore({handle:'oleksandra.bondarenko_lift',name:'Oleksandra',kind:'user',friend:true})"},
+  {id:'sheet:followed menu', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}];render();safMore({handle:'oleksandra.bondarenko_lift',name:'Oleksandra',kind:'user',follow:true})"},
   {id:'sheet:plan share', go:CREW_SIGN+"NAV=[];render();cpShareSheet()"},
   {id:'sheet:vis first', go:CREW_SIGN.replace("ST.settings.feedVis={v:'all',at:1};","ST.settings.feedVis=null;")+"NAV=[];render();VISPICK='all';visSheet(true)"},
   /* under 18 (Ivan, 15 Dec, «Це ок»): the extra switch; the birth year goes back on the next tick */

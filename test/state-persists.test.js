@@ -125,6 +125,11 @@ const CONTROLS=[
    read:"ST.profile.swapRun&&ST.profile.swapRun['s_overhead_press']&&ST.profile.swapRun['s_overhead_press'].ask",
    also:x=>is(x,'no','a refusal is a value and must come back as one')},
 
+  {name:'a note typed on an exercise in the running workout, kept with the exercise',
+   do:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));render();editNote(1);const n=document.querySelector('#nt');n.value='Seat 4, wide grip';n.dispatchEvent(new Event('input',{bubbles:true}));window.__nid=ST.draft.entries[1].exId;ST.profile.noteTestId=window.__nid;save()",
+   read:"exNoteFor(ST.profile.noteTestId,'')",
+   also:x=>is(x,'Seat 4, wide grip','the note typed is not the one kept')},
+
   {name:'progress by exercise: the list opened with "Show all"',
    do:"TAB='prog';NAV=[];ST.settings.exProgAll=true;render();(document.querySelector('.pextog')||{click:()=>progExToggle()}).click()",
    read:"viewOf('prog.exOpen',0)",
@@ -202,10 +207,13 @@ const CONTROLS=[
    read:"({m:viewOf('ex.metric',''),p:viewOf('ex.period',''),gm:exMetric(),gp:exPer()})",
    also:x=>is(x,{m:'vol',p:'month',gm:'vol',gp:'month'},'the card came back on another metric or period')},
 
-  {name:'the Activity card: a year, and the gym chosen in its strip (D1, 22 Dec)',
-   /* tapped on the card itself; read back through the card's own getters */
-   do:"NAV=[];TAB='train';render();document.querySelectorAll('.actper>button')[3].click();[].find.call(document.querySelectorAll('.actstrip button'),b=>/setActSport\\('gym'/.test(b.getAttribute('onclick'))).click()",
-   read:"({r:viewOf('act.range',''),k:viewOf('act.sport',''),gr:actRange(),gk:actPick()})",
+  {name:'the Activity card on Sport: a year',
+   do:"NAV=[];TAB='train';render();document.querySelectorAll('.acb .k-seg button')[3].click()",
+   read:"({r:viewOf('act.range',''),gr:actRange()})",
+   also:x=>is(x,{r:'y',gr:'y'},'the card came back on another period')},
+  {name:'the summary by sport in Statistics: a year, and the gym chosen',
+   do:"viewSet('stats.scope','gym');NAV=[];TAB='prog';render();document.querySelectorAll('.act .k-seg button')[1].click();[].find.call(document.querySelectorAll('.acsrow'),b=>/setActSport\\('gym'/.test(b.getAttribute('onclick'))).click()",
+   read:"({r:viewOf('act.sum',''),k:viewOf('act.sport',''),gr:actSumRange(),gk:actPick()})",
    also:x=>is(x,{r:'y',k:'gym',gr:'y',gk:'gym'},'the card came back on another period or sport')},
 
   {name:'the muscle distribution period: week, block or year, through its own switch',
@@ -372,7 +380,7 @@ const CONTROLS=[
    read:"ST.mesos.filter(m=>m.name!=='Block length probe').map(m=>[m.archived||false,typeof m.ord])"},
 
   {name:'soreness today, from its own popup',
-   do:"soreSheet(1);sorePick('chest:strong');sorePick('back:bit');soreDone()",
+   do:"soreSheet(1);soreAll();[['chest',2],['back',1]].forEach(([k,i])=>uiStepPick(document.querySelector('#sorelist [data-m='+k+'] [role=slider]'),i));soreDone()",
    read:"[soreNow('chest')&&soreNow('chest').level,soreNow('back')&&soreNow('back').level]",
    also:x=>is(x,[2,1],'strongly is 2 and a bit is 1 on the day\'s answer (soreCheck)')},
 

@@ -51,14 +51,18 @@ function ckCard(x,edit){
   if(w){
     if(x.done&&!edit)return'<div class="card ck" data-ck="weight">'+head(change('ckEdit()')+tick)+'</div>';
     const v=x.done?fmtNum(bw.kg,{maximumFractionDigits:1}):'';
-    body='<div class="bwin"><input type="text" inputmode="decimal" autocomplete="off" id="ck_w" aria-label="'+esc(t('body.bwLabel'))+'" value="'+esc(v)+'" placeholder="'+(bw?fmtNum(bw.kg,{maximumFractionDigits:1}):'—')+'">'+
-      '<button type="button" class="btn primary" onclick="ckWeight()">'+esc(t('checkin.log'))+'</button></div>'+(skip?'<div class="ck-b">'+skip+'</div>':'');
+    body='<div class="bwin"><input type="text" inputmode="decimal" autocomplete="off" id="ck_w" oninput="ckTyped(this)" aria-label="'+esc(t('body.bwLabel'))+'" value="'+esc(v)+'" placeholder="'+(bw?fmtNum(bw.kg,{maximumFractionDigits:1}):'—')+'">'+
+      '<button type="button" class="btn'+(x.due||edit?' primary':'')+'" onclick="ckWeight()">'+esc(t('checkin.log'))+'</button></div>'+(skip?'<div class="ck-b">'+skip+'</div>':'');
   }else{
     const run=x.k==='tape'?'msSheet()':"go('bpCam')", lb=t(x.k==='tape'?'checkin.measure':'checkin.camera');
     if(x.done)return'<div class="card ck" data-ck="'+x.k+'">'+head(change(run)+tick)+'</div>';
     body=(x.k==='photo'?bpSlots(today(),'ckShot'):'')+'<div class="ck-b">'+skip+uiBtn(lb,run,x.due?'primary':'')+'</div>';
   }
   return'<div class="card ck" data-ck="'+x.k+'">'+head('')+body+'</div>';
+}
+/* A weight being typed is something entered already: finishing logs it. */
+function ckTyped(f){
+  const e=document.querySelector('.ck-end'); if(e)e.outerHTML=ckEnd(ckItems(),f.value!==f.defaultValue&&!!f.value.trim());
 }
 function ckShot(pose){go('bpCam',{pose:pose})}
 function viewCheckin(p){
@@ -68,8 +72,21 @@ function viewCheckin(p){
   /* What is typed in the weight field is kept like any form's (ui/form-draft.js); set after the drawing. */
   setTimeout(function(){const c=NAV[NAV.length-1];if(c&&c.screen==='checkin'&&document.getElementById('ck_w'))uiFormDraft(ckDraftId(),'.k-screen')},0);
   return uiScreen({title:t('checkin.title'),
-    body:uiStack('<p class="sm muted">'+esc(t(I.some(x=>x.due)?'checkin.due':'checkin.quiet'))+'</p>',uiStack.apply(null,I.map(x=>ckCard(x,p.edit)))),
-    bar:uiBtn(t('checkin.done'),'ckFinish()','primary')});
+    body:uiStack(ckProgress(I),uiStack.apply(null,I.map(x=>ckCard(x,p.edit))),ckEnd(I))});
+}
+/* Where the person is: one line a thing, filled as each is entered, and in words what is asked today.
+   Ivan, 22 Dec: «не зрозуміло що ця кнопка робить… Жодної реакції». */
+function ckProgress(I){
+  const due=I.filter(x=>x.due), n=I.filter(x=>x.done).length;
+  return'<div class="ck-pr"><div class="ck-prt"><span>'+esc(due.length?t('checkin.dueList',{list:ckList(due)}):t(n?'checkin.dueNone':'checkin.quiet'))+'</span>'+
+    '<b class="num">'+esc(t('checkin.count',{n:n,of:I.length}))+'</b></div>'+
+    '<div class="ck-prb" aria-hidden="true">'+I.map(x=>'<i class="'+(x.done?'on':x.skipped?'skip':'')+'"></i>').join('')+'</div></div>';
+}
+/* The end of the page says what the tap will do: finish what is entered, or leave with nothing written down. */
+function ckEnd(I,typed){
+  const some=typed||I.some(x=>x.done||x.skipped);
+  return'<div class="ck-end">'+uiBtn(t(some?'checkin.done':'checkin.later'),'ckFinish()',some?'primary':'')+
+    '<p class="sm muted">'+esc(t(some?'checkin.doneS':'checkin.laterS'))+'</p></div>';
 }
 const ckDraftId=()=>'checkin:'+today();
 if(typeof uiFormDef==='function')uiFormDef('checkin',{get title(){return t('checkin.title')},open:function(){checkinOpen()}});
@@ -92,7 +109,7 @@ function ckFinish(){
   const f=document.getElementById('ck_w');
   if(f&&f.value!==f.defaultValue&&f.value.trim()){if(!bodyBW('ck_w'))return;uiFormDone(ckDraftId())}
   const c=ckTop(); if(!c)return;
-  if(!ckItems().some(x=>x.done||x.skipped)){navBack();return}
+  if(!ckItems().some(x=>x.done||x.skipped)){navBack();toast(t('checkin.nothing'),{kind:'info'});return}
   c.params={done:1};render();window.scrollTo(0,0);
 }
 function ckDoneView(I){
