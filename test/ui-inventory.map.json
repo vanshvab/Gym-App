@@ -8513,6 +8513,41 @@
   "block": "viewFood",
   "view": "як є"
  },
+ "nd-form-all|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "form",
+  "block": "form",
+  "view": "як є"
+ },
+ "nd-form-all|button|How to read it": {
+  "tab": "train",
+  "mode": null,
+  "screen": "form",
+  "block": "form",
+  "view": "як є"
+ },
+ "nd-form-short|button|Add older workouts": {
+  "tab": "train",
+  "mode": null,
+  "screen": "form",
+  "block": "form",
+  "view": "як є"
+ },
+ "nd-form-short|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "form",
+  "block": "form",
+  "view": "як є"
+ },
+ "nd-form|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "form",
+  "block": "form",
+  "view": "як є"
+ },
  "nd-health-edit|button|Add food": {
   "tab": "health",
   "mode": null,
@@ -21708,6 +21743,13 @@
   "mode": "gym",
   "screen": "viewTrain",
   "block": "viewTrain",
+  "view": "як є"
+ },
+ "sheet:form: how to read|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "formInfo",
+  "block": "form: how to read",
   "view": "як є"
  }
 }

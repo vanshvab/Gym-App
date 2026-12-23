@@ -92,11 +92,13 @@ function loadZoneBase(date){
         let sum=0,mid=0;
         for(let i=0;i<5;i++){const s=+a.zones[i];if(s>0){sum+=s;mid+=s*LOAD_ZMID[i]}}
         if(!(sum>0)||Math.abs(sum-a.dur*60)>LOAD_ZB.COVER*a.dur*60)return;
-        out.push({date:a.date,v:a.hr/(mid/sum)});
+        out.push({day:loadDiff('2000-01-01',a.date),v:a.hr/(mid/sum)});
       });
-      return out;
+      return out.sort((x,y)=>x.v-y.v);                                   // sorted once; a date only picks out of it
     });
-    const v=all.filter(x=>x.date<=date&&loadDiff(x.date,date)<LOAD_ZB.DAYS).map(x=>x.v).sort((x,y)=>x-y), n=v.length;
+    const D=loadDiff('2000-01-01',date), v=[];
+    for(let i=0;i<all.length;i++){const k=D-all[i].day;if(k>=0&&k<LOAD_ZB.DAYS)v.push(all[i].v)}
+    const n=v.length;
     if(n<LOAD_ZB.MIN)return null;
     return n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2;
   });
@@ -219,6 +221,10 @@ function loadWord(pct){
    its load, the end-of-day Fitness and Fatigue, and the morning's Form.
    ahead: load still planned, by day (calPlannedLoad), added to what was done. */
 function loadRun(to,sport,ahead){
+  /* asked several times for one drawing (the tiles, the series, the state): kept until the next change (core/store.js) */
+  return ahead?loadRunCalc(to,sport,ahead):stMemo('loadRun',[to,sport||'all'],function(){return loadRunCalc(to,sport)});
+}
+function loadRunCalc(to,sport,ahead){
   const first=loadFirstDay(), rows=[];
   if(!first||first>to)return{rows:rows,first:null};
   const days=loadDays(first,to), kF=1-Math.exp(-1/LOAD.TAU_FIT), kT=1-Math.exp(-1/LOAD.TAU_FAT);
@@ -249,6 +255,8 @@ function loadRow(r){
   const fit=r.n>=LOAD.NEED_FIT, f=loadForm(r.F0,r.T0);
   return{date:r.date,load:r.load,
     fitness:fit?r.F:null, fatigue:r.n>=LOAD.NEED_FAT?r.T:null,
+    /* the morning's, which form is the difference of */
+    fit0:fit?r.F0:null, fat0:r.n>=LOAD.NEED_FAT?r.T0:null,
     form:fit?f.form:null, formPct:fit?f.pct:null, word:fit?loadWord(f.pct):null};
 }
 /* [{date, load, fitness, fatigue, form, formPct, word}] for from…to. */
@@ -257,7 +265,7 @@ function loadSeries(from,to,sport){
   run.rows.forEach(r=>{by[r.date]=r});
   const out=[];
   for(let d=from;d<=to;d=addDays(d,1))
-    out.push(by[d]?loadRow(by[d]):{date:d,load:0,fitness:null,fatigue:null,form:null,formPct:null,word:null});
+    out.push(by[d]?loadRow(by[d]):{date:d,load:0,fitness:null,fatigue:null,fit0:null,fat0:null,form:null,formPct:null,word:null});
   return out;
 }
 /* The morning of `date`: Fitness and Fatigue as yesterday ended, before
@@ -283,12 +291,12 @@ function loadForecast(to,sport){
   const now=today(), all=!sport||sport==='all', ahead=to>=now?calPlannedLoad(now,to):{};
   const mine=o=>all||o.bySport[sport]!=null||!!o.unknown[sport];
   const until=Object.keys(ahead).filter(d=>mine(ahead[d])).sort().pop()||null;
-  const have=loadRun(now,sport).rows.pop(), n=have?have.n:0, rows=[];
+  const have=loadRun(now,sport).rows.slice(-1)[0], n=have?have.n:0, rows=[];
   loadRun(to,sport,ahead).rows.forEach(function(r){
     if(r.date<now)return;
     const o=ahead[r.date], x=loadRow(r);
-    if(n<LOAD.NEED_FIT)x.fitness=x.form=x.formPct=x.word=null;
-    if(n<LOAD.NEED_FAT)x.fatigue=null;
+    if(n<LOAD.NEED_FIT)x.fitness=x.fit0=x.form=x.formPct=x.word=null;
+    if(n<LOAD.NEED_FAT)x.fatigue=x.fat0=null;
     x.known=!o||(all?o.known:!o.unknown[sport]);
     rows.push(x);
   });

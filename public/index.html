@@ -5557,6 +5557,20 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + var(--s
 .cal-rep{display:flex;align-items:center;gap:var(--sp-2);min-height:36px;padding:0 var(--sp-4);background:var(--tile-2);color:var(--fg-2);font-size:13px;font-weight:600}
 .cal-durr{display:flex;align-items:center;gap:var(--sp-3)}.cal-durr>span:first-child{flex:1}.card .cal-durr .istep,.card .cal-durr .istep button{height:var(--tap)}
 .cal-wrap .k-label,.cal-wrap .k-sub{white-space:normal;overflow:visible}
+/* Form and Fitness (ui/screen-form.js) */
+.fm-card{display:flex;flex-direction:column;gap:var(--sp-3)}.fm-card p{margin:0}.fm-card .fm-head:has(.k-info)+p{margin-top:var(--sp-2)}
+.fm-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);font-size:14px;color:var(--fg-2)}
+.fm-ch{display:block;width:100%;touch-action:pan-y}.fm-ch text{font-size:11px;fill:var(--fg-2);font-family:inherit;font-variant-numeric:tabular-nums}.fm-ch .hi{fill:var(--fg);font-weight:600}
+.fm-lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--fg-2)}.fm-lg span{display:inline-flex;align-items:center;gap:6px}
+.fm-lg i{width:12px;height:12px;border-radius:3px;box-sizing:border-box}.fm-lg .fit{width:16px;height:3px;background:var(--sport,var(--acc))}.fm-lg .fat{width:16px;height:2px;background:var(--fg-3)}
+.fm-lg .pl{width:16px;height:0;border-top:2px dashed var(--fg-3);border-radius:0}.fm-lg .dn,.fm-week .dn{background:var(--sport,var(--acc))}.fm-lg .ou,.fm-week .ou{border:1.5px dashed var(--fg-3)}
+.fm-three{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-2)}.fm-three b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.fm-three small{font-size:12px;color:var(--fg-2)}
+.fm-soon{display:grid;grid-template-columns:20px 1fr auto;align-items:center;gap:var(--sp-3);font-size:14px;color:var(--fg-2)}.fm-soon.ok{color:var(--fg)}
+.fm-soon i{display:grid;place-items:center;width:20px;height:20px;border-radius:5px;background:var(--ctl);color:var(--ok)}.fm-soon small{font-size:12px;color:var(--fg-2)}
+.fm-after{margin-top:var(--sp-2)}.fm-stack{display:flex;flex-direction:column;gap:var(--sp-2)}.fm-strip{margin-bottom:var(--sp-2)}
+.fm-day{flex:1;font-size:13px;color:var(--fg-2)}
+.fm-week{display:grid;grid-template-columns:repeat(7,1fr);gap:var(--sp-1);text-align:center}.fm-week b{display:block;font-size:13px;font-variant-numeric:tabular-nums}.fm-week small{font-size:12px;color:var(--fg-2)}.fm-week .now small{color:var(--fg);font-weight:700}
+.fm-bar{position:relative;display:block;height:78px;margin-bottom:6px}.fm-bar i{position:absolute;left:50%;bottom:0;width:26px;margin-left:-13px;border-radius:6px;box-sizing:border-box}.fm-bar .no{height:3px;width:16px;margin-left:-8px;border-radius:1.5px;background:var(--ctl)}
 /* the new design's own pieces (ui/screen-health.js, ui/screen-sport.js) */
 .endname{margin:var(--sp-1) 0 0;font-size:var(--fs-xl);line-height:1.15}
 .hero .endname + .tiny{margin-top:var(--sp-1)}
@@ -6427,6 +6441,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/fbk.js"></script>
 <script src="js/data/strings/food.js"></script>
 <script src="js/data/strings/food-an.js"></script>
+<script src="js/data/strings/form.js"></script>
 <script src="js/data/strings/garmin.js"></script>
 <script src="js/data/strings/gyms.js"></script>
 <script src="js/data/strings/imp.js"></script>
@@ -6714,6 +6729,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/sport-hue.js"></script>
 <script src="js/ui/screen-sport.js"></script>
 <script src="js/ui/screen-cal.js"></script>
+<script src="js/ui/screen-form.js"></script>
 <script src="js/ui/sport-modes.js"></script>
 <script src="js/ui/breath.js"></script>
 <script src="js/app.js"></script>
