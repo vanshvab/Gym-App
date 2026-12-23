@@ -36,6 +36,14 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
       ok(/(Нижче MEV|Below MEV)/.test(cut.txt),'no below-MEV block');
       ok(/\d+ (із|of) \d+/.test(cut.txt),'no numbers');
     });
+    const seen=()=>p.page.evaluate(()=>{const b=document.querySelector('.lk-time [aria-pressed=true]'),r=b.getBoundingClientRect();return{t:b.textContent,l:r.left,r:r.right,w:innerWidth}});
+    await open(90);
+    const again=await seen();
+    t(lang+': the screen opened with 90 chosen shows the 90, not a strip standing at its start',()=>ok(/90/.test(again.t)&&again.l>=0&&again.r<=again.w,JSON.stringify(again)));
+    await p.page.evaluate(()=>{const s=document.querySelector('.lk-time');s.scrollLeft=9999;s.querySelector('button:nth-last-child(2)').click()});await p.page.waitForTimeout(250);
+    const tapped=await seen();
+    t(lang+': a length tapped at the end of the strip stays in view',()=>ok(/75/.test(tapped.t)&&tapped.l>=0&&tapped.r<=tapped.w,JSON.stringify(tapped)));
+    await open(45);
     await p.page.reload({waitUntil:'load'});await p.page.waitForTimeout(700);
     const back=await p.page.evaluate(()=>viewOf('libMin',0));
     t(lang+': after a real reload the 45 minutes are still chosen',()=>ok(back===45,'got '+back));

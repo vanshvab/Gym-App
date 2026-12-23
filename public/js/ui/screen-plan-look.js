@@ -90,6 +90,8 @@ function lkLib(){
     (first?'':'<div class="fs-list">'+lkRow('edit',t('look.scr'),t('look.scrS'),'mbQuick()')+'</div>'));
 }
 
+/* Each set by its number (Ivan, 23 Dec: «Де нумерація сетів?»), then the reps of every one of them. */
+const lkSets=s=>'<span class="lk-sets"><span class="lk-sn" role="img" aria-label="'+esc(t('start.sets',{n:s.sets}))+'">'+Array.from({length:s.sets},(_,i)=>'<i>'+(i+1)+'</i>').join('')+'</span><small>'+esc(t('look.repR',{a:s.repLow,n:s.repHigh}))+'</small></span>';
 let LK_OPEN=0;
 function lkProgram(P){
   const focus=P.spec?PFOCUS:null, per=progPer(P), TM=viewOf('libMin',0), plan=programPlan(P.id,focus,per), fit=programFit(plan.days,TM), days=fit.days, ff=focus?focusFreq(focus,days):null;
@@ -100,13 +102,18 @@ function lkProgram(P){
       '<div class="lk-cap"><h1 class="fs-t">'+esc(focus?tr(FOCUS[focus].n):lkName(P.id))+'</h1><span class="lk-fq"><small>'+(focus?ff.text:esc(lkFreq(plan)))+'</small>'+lkI(t('look.why'),"lkWhy('"+P.id+"')")+'</span></div>'+fsWeek({per:plan.n})+'</section>'+
     (focus?lkFocus(k=>'<button type="button" aria-pressed="'+(k===PFOCUS)+'" onclick="PFOCUS=\''+k+'\';render()">'+lkMusFig(FOCUS[k].mus)+'<span class="fs-wt"><b>'+esc(tr(FOCUS[k].n))+'</b></span></button>')+progFocusNote(focus,ff):'')+
     '<section class="lk-tm"><div class="lk-tmh"><h2 class="fs-qt">'+esc(t('look.minH'))+'</h2>'+lkI(t('look.minT'),"sheet('<h3>'+esc(t('look.minT'))+'</h3>'+lkP(esc(lkMinText())))")+'</div>'+
-      '<div class="lk-time" role="group" aria-label="'+esc(t('time.title'))+'">'+[0].concat(TIME_CHOICES).map(m=>'<button type="button" aria-pressed="'+(m===TM)+'" onclick="progMin('+m+')">'+esc(m?t('time.min',{n:m}):t('time.none'))+'</button>').join('')+'</div></section>'+
+      '<div class="lk-time" id="lkmin" role="group" aria-label="'+esc(t('time.title'))+'">'+[0].concat(TIME_CHOICES).map(m=>'<button type="button" aria-pressed="'+(m===TM)+'" onclick="progMin('+m+')">'+esc(m?t('time.min',{n:m}):t('time.none'))+'</button>').join('')+'</div></section>'+
     rebuildNote(plan)+timeFitNote(fit,TM)+(P.cover?'<p class="fs-gap">'+P.cover+'</p>':'')+
     '<div class="lk-week">'+days.map((d,i)=>{const on=LK_OPEN===i;
       return'<section class="lk-day'+(on?' on':'')+'"><button type="button" class="lk-dh" aria-expanded="'+on+'" onclick="LK_OPEN='+(on?-1:i)+';render()">'+lkNo(i+1)+'<span class="fs-wt"><b>'+esc(tr(dayBare(d.name)))+'</b><small>'+esc(t('start.sets',{n:sets(d)})+' · '+t('time.dayLine',{n:Math.round(fit.minutes[i])}))+'</small></span>'+icon(on?'up':'down',18)+'</button>'+
-        (on?d.slots.map(s=>'<button type="button" class="lk-ex" onclick="go(\'ex\',{id:\''+s.exId+'\'})">'+exPic(exById(s.exId),40,{fig:1})+'<span class="fs-wt"><b>'+esc(exTitle(s.exId))+'</b><small>'+esc(t('start.sets',{n:s.sets})+' · '+t('look.repR',{a:s.repLow,n:s.repHigh}))+'</small></span></button>').join(''):'')+'</section>'}).join('')+'</div>'+
+        (on?d.slots.map(s=>'<button type="button" class="lk-ex" onclick="go(\'ex\',{id:\''+s.exId+'\'})">'+exPic(exById(s.exId),40,{fig:1})+'<span class="fs-wt"><b>'+esc(exTitle(s.exId))+'</b>'+lkSets(s)+'</span></button>').join(''):'')+'</section>'}).join('')+'</div>'+
     '<div class="lk-vol">'+progVolume(days,focus)+'</div>'+
     '<div class="fs-foot fs-stick lk-foot"><button type="button" class="k-btn fs-go" onclick="startProgram(\''+P.id+'\')">'+esc(t('look.prGo'))+'</button><button type="button" class="k-btn ghost" onclick="editProgram(\''+P.id+'\')">'+esc(t('look.prEd'))+'</button></div>');
+}
+/* The minutes strip shows the chosen length: a screen opened again with 90 chosen opened on "No limit", 90 past the edge. */
+function lkMinIn(){
+  const s=document.getElementById('lkmin'),on=s&&s.querySelector('[aria-pressed="true"]');if(!on)return;
+  const l=on.offsetLeft-s.offsetLeft;if(l<s.scrollLeft||l+on.offsetWidth>s.scrollLeft+s.clientWidth)s.scrollLeft=l-(s.clientWidth-on.offsetWidth)/2;
 }
 function lkMinText(){const P=progById((NAV[NAV.length-1].params||{}).id);if(!P)return t('time.hint');
   const sc=programFit(programPlan(P.id,P.spec?PFOCUS:null,progPer(P)).days,viewOf('libMin',0)).scale;return(sc.ok?t('time.tuned',{n:sc.n,x:fmtFix(sc.scale,2)})+' ':'')+t('time.hint')}
