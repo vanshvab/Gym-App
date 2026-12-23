@@ -1,18 +1,19 @@
-/* Reading programs with AI has one switch in two places, and they always agree.
+/* Reading programs with AI has one switch, and the import's own question and the account agree with it.
 
-   The coordinator's decision (21 Dec), for Ivan's «доступи до AI мають бути…
-   все дуже зручно і якісно розбито»: Settings › Private «Read programs with AI»
-   (consentAiImportS, the program import's ask-once answer) and Settings › Access
-   and privacy › AI › Programs and files (accFeatS) are one decision in two places.
-   Both read and write the one stamped record, ST.settings.aiImport = {v, at},
-   mirrored to the account as consent kind ai.import. «Nothing goes»: both stay.
+   Since 21 Dec the Settings root has no Privacy panel (the coordinator's decision for Settings variant B+,
+   Ivan: «Да, підходить тоді.»): everything that was on it lives in Settings › Access and privacy, so the
+   «Read programs with AI» switch is now the Access one alone. What this file held stays held: the answer
+   given at the import and the Access switch are one stamped record, and the account mirrors it.
+
+   Before, the coordinator's decision (21 Dec), for Ivan's «доступи до AI мають бути… все дуже зручно і
+   якісно розбито», kept two switches for it (Settings › Private and Access › AI › Programs and files); both
+   read and write the one stamped record, ST.settings.aiImport = {v, at}, mirrored to the account as consent
+   kind ai.import. The Private one is now that same Access switch (test/ui-inventory.renames.json).
 
    Expected (from that decision, not read off the code):
-     - answered yes at the import, then switched off in Settings › Private and the
-       app reopened: the Access switch shows off, the account's ai.import is off,
-       and nothing goes to import/structure;
-     - switched on in Access and the app reopened: the Settings switch shows on,
-       the account's ai.import is on;
+     - answered yes at the import: the Access switch shows on; switched off there and the app reopened: it
+       shows off, the account's ai.import is off, and nothing goes to import/structure;
+     - switched on in Access and the app reopened: it shows on, the account's ai.import is on;
      - there is one record: no ST.settings.aiFeat.import is ever written.
    Through the running app and the REAL Worker (every /api call handed to
    worker/index.js over the real schema), with a real reload. If Playwright is
@@ -37,7 +38,7 @@ async function wire(page,W,calls){
 }
 const SIGNIN=u=>`CL().token=${JSON.stringify(u.token)};CL().user={handle:${JSON.stringify(u.handle)},name:${JSON.stringify(u.handle)}};`;
 /* Each switch the way its own screen draws it: its state as the person sees it. */
-const SETTINGS_SW='#view .swrow[onclick^="consentAiImportS"]', ACCESS_SW='#view .swrow[onclick^="accFeatS"]';
+const ACCESS_SW='#view .swrow[onclick^="accFeatS"]';
 
 async function run(){
   const W=await H.boot({net:async()=>{throw new Error('network unavailable in tests')},env:{AI_IMPORT_KEY:'sk-test',AI_PROVIDERS:'claude'}});
@@ -54,11 +55,12 @@ async function run(){
   await ev("consentLoad()");
   /* yes once, at the import's own question */
   await ev("piConsentYes()");
-  /* off in Settings › Private, by its switch */
-  await ev("setSheet()");await p.page.waitForTimeout(250);
-  await p.page.click(SETTINGS_SW);await p.page.waitForTimeout(400);
+  /* off in Settings › Access and privacy › AI › Programs and files, by its switch */
+  const ACC="NAV=[{screen:'settings'},{screen:'access'},{screen:'accDet',params:{k:'import'}}];render()";
+  o.accessAtYes=await sw(ACC,ACCESS_SW);
+  await p.page.click(ACCESS_SW);await p.page.waitForTimeout(400);
   await reopen();
-  o.accessAfterSettingsOff=await sw("NAV=[{screen:'settings'},{screen:'access'},{screen:'accDet',params:{k:'import'}}];render()",ACCESS_SW);
+  o.accessAfterSettingsOff=await sw(ACC,ACCESS_SW);
   o.serverAfterSettingsOff=srv();
   const n0=calls.filter(c=>c==='POST /api/import/structure').length;
   o.answerOff=await ev(`api('import/structure',{method:'POST',body:{kind:'auto',text:'Squat 3x5',images:[]}}).then(r=>r,e=>({code:e.code}))`);
@@ -67,7 +69,7 @@ async function run(){
   /* on in Access › AI › Programs and files, by its switch */
   await p.page.click(ACCESS_SW);await p.page.waitForTimeout(400);
   await reopen();
-  o.settingsAfterAccessOn=await sw("setSheet()",SETTINGS_SW);
+  o.settingsAfterAccessOn=await sw(ACC,ACCESS_SW);
   o.serverAfterAccessOn=srv();
   o.okAfterAccessOn=await ev("aiImportOk()");
 
@@ -80,10 +82,11 @@ async function run(){
 (async function(){
   const o=await run();
   if(!o){console.log('SKIP: playwright is not installed here');process.exit(0)}
-  t('off in Settings › Private, the app reopened: the Access switch shows off',function(){is(o.accessAfterSettingsOff,'false')});
-  t('off in Settings › Private: the account holds the same no',function(){is(o.serverAfterSettingsOff,false)});
+  t('yes at the import: the Access switch shows on',function(){is(o.accessAtYes,'true')});
+  t('off in Access, the app reopened: the switch shows off',function(){is(o.accessAfterSettingsOff,'false')});
+  t('off in Access: the account holds the same no',function(){is(o.serverAfterSettingsOff,false)});
   t('off: nothing goes to import/structure',function(){is([o.sentOff,o.answerOff&&o.answerOff.reason],[0,'consent'])});
-  t('on in Access, the app reopened: the Settings switch shows on',function(){is([o.settingsAfterAccessOn,o.okAfterAccessOn],['true',true])});
+  t('on in Access, the app reopened: the switch shows on and the import may read',function(){is([o.settingsAfterAccessOn,o.okAfterAccessOn],['true',true])});
   t('on in Access: the account holds the same yes',function(){is(o.serverAfterAccessOn,true)});
   t('one record: settings.aiImport, never a second one under aiFeat',function(){is(o.records,{imp:true,feat:false})});
   t('no page errors',function(){is(o.errors,[])});

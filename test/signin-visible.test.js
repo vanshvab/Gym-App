@@ -49,7 +49,7 @@ function ok(c, m) { if (!c) throw new Error(m || 'not true'); }
 
     await t(lang + ': signing in again brings the place back', async () => {
       await pg.evaluate(SIGNBACK); await draw("NAV=[{screen:'settings'}]");
-      ok(await pg.evaluate(() => !document.querySelector('.signin') && !!document.querySelector('#view .idsum')), 'Settings did not come back');
+      ok(await pg.evaluate(() => !document.querySelector('.signin') && !!document.querySelector('#view #p_me')), 'Settings did not come back');
     });
     await P.close();
   }

@@ -64,18 +64,24 @@ async function run(lang){
   await p.page.reload({waitUntil:'load'});await p.page.waitForTimeout(1500);
   o.askedAgain=await asked();
 
-  /* Settings → Private: the copy on (Settings is a screen since 20 Dec) */
-  await p.sheet('setSheet()','#view .setpage');
-  o.rows=await p.page.evaluate(()=>[...document.querySelectorAll('#view .swrow')].filter(r=>/consent(Sync|Ai)S/.test(r.getAttribute('onclick')||'')).map(r=>r.getAttribute('aria-checked')));
-  await p.page.evaluate(()=>[...document.querySelectorAll('#view .swrow')].find(r=>/consentSyncS/.test(r.getAttribute('onclick')||'')).click());
+  /* Settings → Access and privacy: the copy on. The two switches of the root's old Privacy panel live there since
+     Settings took the iPhone's shape (21 Dec): the copy on its own screen, AI as the master of AI features. */
+  const SYNC="setSheet();go('access');go('accDet',{k:'sync'})", AIALL="setSheet();go('access');go('accAi')";
+  const sw=fn=>p.page.evaluate(f=>{const r=[...document.querySelectorAll('#view .swrow')].find(r=>(r.getAttribute('onclick')||'').indexOf(f+'(')===0);return r?r.getAttribute('aria-checked'):'none'},fn);
+  await p.sheet(SYNC,'#view .swrow[onclick^="accSyncS"]');
+  const syncRow=await sw('accSyncS');
+  await p.sheet(AIALL,'#view .swrow[onclick^="accAiAllS"]');
+  o.rows=[syncRow,await sw('accAiAllS')];
+  await p.sheet(SYNC,'#view .swrow[onclick^="accSyncS"]');
+  await p.page.click('#view .swrow[onclick^="accSyncS"]');
   await p.page.waitForFunction(()=>CL().consent&&CL().consent.sync&&CL().consent.sync.granted,null,{timeout:8000});
   await p.page.waitForTimeout(1200);
   o.pushedWith=calls.filter(c=>c==='POST /api/state').length;
   o.copyWith=q('SELECT COUNT(*) n FROM user_state_parts').n;
 
   /* and off: asked first, then the copy is gone and the phone keeps its data */
-  await p.sheet('setSheet()','#view .setpage');
-  await p.page.evaluate(()=>[...document.querySelectorAll('#view .swrow')].find(r=>/consentSyncS/.test(r.getAttribute('onclick')||'')).click());
+  await p.sheet(SYNC,'#view .swrow[onclick^="accSyncS"]');
+  await p.page.click('#view .swrow[onclick^="accSyncS"]');
   await p.page.waitForSelector('#scrim .btn.danger',{timeout:4000});
   o.confirm=await p.page.evaluate(()=>document.querySelector('#scrim .sheetc').innerText);
   await p.page.click('#scrim .btn.danger');
@@ -164,9 +170,9 @@ async function runNew(lang){
   o.afterYes=stored();
   o.footerAfter=await p.page.evaluate(()=>cyPrivText());
   /* Settings → Private: the cycle's own switch, on; off asks first */
-  await p.sheet('setSheet()','#view .setpage .swrow[onclick^="consentCycleS"]');   // Settings is a screen since 20 Dec (#224)
-  o.row=await p.page.evaluate(()=>{const r=document.querySelector('#view .setpage .swrow[onclick^="consentCycleS"]');return r?r.getAttribute('aria-checked'):null});
-  await p.page.click('#view .setpage .swrow[onclick^="consentCycleS"]');
+  await p.sheet("go('access')",'#view .st-page .swrow[onclick^="consentCycleS"]');   // Settings › Access and privacy › Data since 21 Dec (#280)
+  o.row=await p.page.evaluate(()=>{const r=document.querySelector('#view .st-page .swrow[onclick^="consentCycleS"]');return r?r.getAttribute('aria-checked'):null});
+  await p.page.click('#view .st-page .swrow[onclick^="consentCycleS"]');
   await p.page.waitForSelector('#scrim .btn.danger',{timeout:4000});
   o.confirm=await p.page.evaluate(()=>document.querySelector('#scrim .sheetc').innerText);
   await p.page.click('#scrim .btn.danger');
@@ -182,8 +188,8 @@ async function runNew(lang){
   await p.page.waitForTimeout(2500);
   o.askedAfterOff=await asked();
   o.cardAfterOff=await p.page.evaluate(()=>{if(SHEET)closeSheet();NAV=[];go('cycle');return !!document.querySelector('[data-cycle="ask"]')});
-  await p.sheet('setSheet()','#view .setpage .swrow[onclick^="consentCycleS"]');
-  o.rowAfterOff=await p.page.evaluate(()=>document.querySelector('#view .setpage .swrow[onclick^="consentCycleS"]').getAttribute('aria-checked'));
+  await p.sheet("go('access')",'#view .st-page .swrow[onclick^="consentCycleS"]');   // the same switch as above, Settings › Access and privacy (#280)
+  o.rowAfterOff=await p.page.evaluate(()=>document.querySelector('#view .st-page .swrow[onclick^="consentCycleS"]').getAttribute('aria-checked'));
   o.errors=p.errors.slice();
   await p.close();
   /* The other phone of the same account, with a cycle of its own on it: the withdrawal made on the first one is

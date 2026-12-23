@@ -80,6 +80,10 @@ function viewAccess(){
   const s=signedIn(), g=[];
   const data=[];
   if(s)data.push(stRow(Object.assign({ic:'upload',label:t('access.sync'),onclick:"go('accDet',{k:'sync'})"},accConsentV('sync'))));
+  /* The cycle's own consent (#222), moved here from the old Privacy panel with the rest of it: shown once
+     there is a copy and a cycle to keep in it (or it was given); off asks first (consentCycleS). */
+  if(s&&typeof consentCycleS==='function'&&consentOk('sync')&&(consentOk('cycle')||(typeof hasPrivate==='function'&&hasPrivate())))
+    data.push(switchRow(t('consent.row.cycle'),consentOk('cycle'),'consentCycleS',{sub:t('consent.row.cycleSub')}));
   data.push(stRow({ic:'crew',label:t('access.research'),value:accOnOff(researchOn()),onclick:"go('accDet',{k:'research'})"}));
   g.push(stGroup(t('access.g.data'),data,t('access.f.data')));
   g.push(stGroup(t('access.g.ai'),[stRow({ic:'flash',label:t('access.ai'),
