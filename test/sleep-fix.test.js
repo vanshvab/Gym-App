@@ -26,7 +26,8 @@ let pass=0,fail=0;const ok=(n,c,m)=>{if(c){pass++;console.log('PASS '+n)}else{fa
   await open();
   ok('Save is not there before anything changed',await p.evaluate(()=>getComputedStyle($('#slsave')).visibility==='hidden'),0);
   const h0=await p.evaluate(()=>document.querySelector('#scrim .sheet').offsetHeight);
-  await turn('w_slA',1410);await turn('w_slB',420);await p.waitForFunction(()=>wheelVal('w_slA')===1410&&wheelVal('w_slB')===420&&/^7/.test($('#slsum').textContent),null,{timeout:5000}).catch(()=>{});
+  /* the line under the wheels is written 140 ms after the last step of a wheel, so the whole of it is waited for */
+  await turn('w_slA',1410);await turn('w_slB',420);await p.waitForFunction(()=>wheelVal('w_slA')===1410&&wheelVal('w_slB')===420&&/^7 год 30 хв/.test($('#slsum').textContent),null,{timeout:5000}).catch(()=>{});
   ok('two wheels: 23:30 to 07:00 reads 7 h 30 min, by hand',/^7 год 30 хв вручну$/.test(await p.evaluate(()=>$('#slsum').textContent)),await p.evaluate(()=>$('#slsum').textContent));
   ok('the sheet keeps its height',await p.evaluate(()=>document.querySelector('#scrim .sheet').offsetHeight)===h0,h0);
   await p.locator('#slsave').click();await p.waitForTimeout(600);
