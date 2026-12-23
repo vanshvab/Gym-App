@@ -244,6 +244,17 @@ T2.push(['the site is down with an error page: the app on this phone opens, and 
   const well=await pageLoad(200,true);
   is2(well.text,'from the server'); is2(well.put.length,1,'a good page is kept for offline:');
 }]);
+/* 23 Dec, the visitor counter switched on: Cloudflare adds it to a page only when the request asks for HTML (measured
+   on the live site: Accept text/html has it, Accept star does not). The worker's own request carried no Accept, so from
+   the second visit on — every phone that has the app — nobody was counted. */
+T2.push(['a page opened through the worker is asked for as HTML, so the visitor counter is on it',async()=>{
+  const handlers={}, asked=[];
+  const self={addEventListener:(k,f)=>handlers[k]=f,location:{origin:'https://overhuman.app',href:'https://overhuman.app/'},skipWaiting:()=>Promise.resolve(),clients:{claim:()=>Promise.resolve()}};
+  const caches={match:async()=>undefined,open:async()=>({put:async()=>{}})};
+  new Function('self','caches','fetch','Request','Response',SW)(self,caches,async(u,o)=>{asked.push(new Request(u,o));return new Response('page',{status:200})},Request,Response);
+  let p;handlers.fetch({request:{method:'GET',mode:'navigate',url:'https://overhuman.app/'},respondWith:x=>p=x});await p;
+  is2(asked.length,1); ok(/^text\/html\b/.test(asked[0].headers.get('accept')||''),'Accept sent: '+asked[0].headers.get('accept'));
+}]);
 function is2(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 
 (async()=>{

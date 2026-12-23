@@ -289,9 +289,11 @@ self.addEventListener('fetch', e => {
      nothing). Without it Safari may answer from its own HTTP cache by
      heuristic freshness, and the app kept running yesterday's scripts even
      though this worker fetched "from the network". Navigations are re-made
-     from the URL: a navigate-mode Request cannot be copied with new options. */
+     from the URL: a navigate-mode Request cannot be copied with new options.
+     That drops the browser's Accept, and Cloudflare adds the visitor counter
+     only to a request that asks for HTML, so it is asked for by name. */
   const fresh = req.mode === 'navigate'
-    ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })
+    ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin', headers: { Accept: 'text/html,*/*;q=0.8' } })
     : fetch(new Request(req, { cache: 'no-cache' }));
   e.respondWith(
     fresh
