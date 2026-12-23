@@ -91,7 +91,7 @@ const PRICE={en:{month:'49 kr',year:'349 kr',per:'29.08 kr',order:'Order and pay
       const cards=()=>ev(()=>[...document.querySelectorAll('.pro-price')].map(e=>{const r=e.getBoundingClientRect();return[Math.round(r.top),Math.round(r.width),Math.round(r.height)]}));
       const c=await cards();eq(c[0],c[1],'the cards');eq(await ev(()=>document.querySelector('.pro-price[data-plan=month]').getAttribute('aria-checked')),'true');
       ok(/\b239\b/.test(await text('.pro-price[data-plan=year] em')),await text('.pro-price[data-plan=year]'));ok(!/588/.test(await text('#pro_buy')),'the comparison stands with the month picked');
-      await pg.click('.pro-price[data-plan=year]');ok(/\b588\b/.test(await text('.pro-when p')),'the 12 months');ok(!(await has('#pro_buy s,#pro_buy del')),'a price struck through');
+      await pg.click('.pro-price[data-plan=year]');ok(/\b588\b/.test(await text('.pro-when figcaption')),'the 12 months');ok(!(await has('#pro_buy s,#pro_buy del')),'a price struck through');
       const want=await ev(()=>[proSaving({month:4900,year:34900}),proSaving({month:4900,year:58800}),proSaving({month:4900,year:60000}),proSaving({month:4900,year:null})]);eq(want,[{all:58800,less:23900},null,null,null]);
       await ev(()=>{viewSet('pro.plan','month');render()})});
     await t(lang+': on an iPhone SE the sums and the button are on screen wherever the order is scrolled, over no tab bar, and all of it can be scrolled clear of them',async()=>{

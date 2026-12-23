@@ -226,8 +226,8 @@ function proOrder(v,m){
   return'<div class="pro-hero" data-pic="order" aria-hidden="true">'+proImg('rack')+'</div>'+
     '<div class="pro-top one"><h2 class="pro-name" translate="no">OVERHUMAN '+uiPro({in:true,big:true})+'</h2>'+
       (two?'<div class="pro-prices" role="radiogroup" aria-label="'+esc(t('pro.pick'))+'">'+card('month',mon)+card('year',year)+'</div>':'<div class="pro-price pro-one"><span>'+esc(t('pro.month'))+'</span>'+inside('month',mon[0],mon[1])+'</div>')+'</div>'+
-    sec('pro.when','<div class="pro-slip pro-when"><dl class="pro-cells">'+cell(t('pro.today'),sum)+cell(proDay(proAfter(plan,Date.now())),sum)+'</dl>'+
-      (yr&&gain?'<p>'+esc(t('pro.yearVs',{price:M(gain.all)}))+'</p>':'')+'</div>')+
+    sec('pro.when','<figure class="pro-slip pro-when"><dl class="pro-cells">'+cell(t('pro.today'),sum)+cell(proDay(proAfter(plan,Date.now())),sum)+'</dl>'+
+      (yr&&gain?'<figcaption>'+esc(t('pro.yearVs',{price:M(gain.all)}))+'</figcaption>':'')+'</figure>')+
     sec('pro.law',proRows([law('repeat',yr?'pro.renewYear':'pro.renewMonth',yr?t('pro.mailYear',{n:PRO_NOTICE}):t('pro.noTerm')),law('close','pro.howCancel'),law('undo','pro.days14')]))+
     '<div class="pro-sec"><label class="pro-ok"><input type="checkbox" id="pro_ok"'+(PROUI.ok?' checked':'')+' onchange="proTick(this.checked)"><span>'+esc(t('pro.ok'))+'</span></label>'+
       '<p class="pro-need" id="pro_need" role="alert">'+(PROUI.need?esc(t('pro.okNeed')):'')+'</p>'+
